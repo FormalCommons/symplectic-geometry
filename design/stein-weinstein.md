@@ -8894,20 +8894,224 @@ containing `ι '' closedBall 0 1`:
         `λ ≤ max 9 (5 / (128 * θ τ)) ≤ 5 / (128 * γ_e ^ 2) ≤ 5 / (512 * γ ^ 2)`,
         as `θ τ ≥ θ τ_H ≥ γ_e ^ 2` and `γ_e ≤ 1 / 200`; on the blend
         `λ ≤ max λ_G λ_θ`, as in *For the bounds of #12993* of #12998.
+    - *The speed and the second derivatives in the parameter*, for every
+      `τ ∈ Ioc (τ₁ - 1 / 2) τ_B` and `y > 0`, in
+      `Q τ y = flatteningProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀`, with
+      `λ = y * ∂(log Q)/∂y` and the speed
+      `k = (λ - 1) / 2 + (1 / ε) * ∂(log Q)/∂τ` of #12910 and #12975.
+      From `τ_A` on write `σ = ε * (τ - τ_A)` and `T σ s = Q τ (√s) ^ 2`,
+      so that `(1 / ε) * ∂/∂τ = ∂/∂σ` and
+      `2 * T * k = s * ∂T/∂s - T + ∂T/∂σ` (*The label* of #12998). The
+      glues at `τ_s` and `τ_A` are equalities on open sets of
+      parameters, and past `τ_A` the third formula is one function of
+      `(σ, s)`, so every derivative below is that of the piece named.
+      - *Up to `τ_A`*, read off *The speed in `τ`* and *Second
+        derivatives* of #12910 (with the bottom's alternative below
+        `τ₁ + 1 / 4`), *The speed* and *Second derivatives* of #13008 on
+        `Icc τ_g τ_h`, of #13009 on `Icc τ_h τ_s` and of #13010 on
+        `Ioc τ_s τ_A`: `k ≥ 1 / 2` where `λ ≤ 6 / 5`, `k ≥ λ / 14`
+        elsewhere off the standard part (on the lead-in, and where `M`
+        has weight), `k ≥ λ / 5` from the crossing to the standard part
+        away from `M`, and `k = (λ - 1) / 2` on the standard part, which
+        is at rest, with `λ = y ^ 2 / (y ^ 2 - 1) > 1`. So `k ≥ 3 / 35`
+        off the standard part. Every inward term of `∂(log Q)/∂τ` is at
+        most `λ / 4` times `ε` (*The sign of the motion* of #12910, kept
+        by the later items). From above, `k` and the second derivatives
+        `(1 / ε) ^ 2 * ∂²(log Q)/∂τ²` and `(1 / ε) * y * ∂²(log Q)/∂τ∂y`
+        are as those items bound them: the second derivatives within a
+        power of `1 / γ` of `k ^ 2 + 1`.
+      - *On `Ioc τ_A (τ_A + σ₀ / ε)`*, where the leaf is `G σ`
+        (`rampBlend_of_le`): `handoverFamilySq_speed`, that is
+        `k ≥ 3 / 2` on the cylinder and the lead-in, `k ≥ 6 / 5` from
+        the crossing with `M` to the standard part, and
+        `k = 1 / (2 * (s - 1))` on the standard part `s ≥ 6 / 5`, at
+        rest. No part moves inward: `0 ≤ ∂G/∂σ` by (G2). The bounds
+        from above and on the second derivatives are those of (G5)
+        below.
+      - *(G5), the motion of `G` in the parameter.* With
+        `ρ_G σ y = √(G σ (y ^ 2))` and `λ_G = y * ∂(log ρ_G)/∂y`: for
+        `σ ∈ Icc 0 σ₁` and `y > 0`, `∂(log ρ_G)/∂σ ∈ Icc 0 6`,
+        `|∂²(log ρ_G)/∂σ²| ≤ C_G` and
+        `|y * ∂²(log ρ_G)/∂σ∂y| ≤ C_G * (1 + λ_G)`, with `C_G` a power of
+        `1 / γ_e`, uniformly in `δ₀`. The bound *within a power of
+        `1 / γ_e` of `k ^ 2 + 1`* of *For the bounds of #12993* of
+        #13071 is not enough for the blend below: where `G` is steep
+        (`λ_G` of order `1 / δ`, on the lead-in and on `M`) and carries
+        only part of the weight, it would cost a factor of order
+        `λ_G`, and `δ`, through the factor `exp (-4 / d₀ ^ 2)` of
+        `δ'_B`, is below every power of `γ_e`. (G5) holds because past
+        `τ_A` only the scale moves, at the fixed label rate `2`, with
+        `a = 0` and `σ_h = τ_d` (*The motion past `τ_A`* of #13010): `M`,
+        the line, its join with `Θ_A` and `Θ_A` are at rest, where all
+        three quantities vanish; on the cylinder and the lead-in `ρ_G`
+        depends on `σ` only through the scale, and
+        `∂(log ρ_G)/∂σ = 2 * ∂(log ρ)/∂(log δ')`, which lies in
+        `Icc 2 6` (*The scale* of #12910 below `ŷ_h`, and
+        `2 * (1 + (y_h - y) / (2 * δ'))` with `y_h - y ≤ 4 * δ'` on the
+        exponential part), with a second derivative in `log δ'`
+        bounded in the same way and a mixed one at most a multiple of
+        `λ_G` (on the exponential part `y * ∂/∂y` of
+        `(y_h - y) / δ'` is `-2 * λ_G`); at the crossing of the lead-in
+        with `M`, of width `h = δ / 100` fixed in `σ`,
+        `iteratedDeriv_two_smoothedMin_weighted` adds at most
+        `C * ρ / h` times the square of the difference of the
+        `∂(log ρᵢ)/∂σ`, at most `36 * 7000 * C` as `ρ ≤ 7000 * h`
+        there, and in the mixed derivative `C * y / h` times the
+        difference of the slopes, at most a multiple of `λ_G` as
+        `λ_M ≥ 1 / (10 ^ 6 * δ)` there.
+      - *A lower bound on the leaves.* From `τ_e` on the radius of the
+        axis only grows (`k ≥ 1 / 2` on the cylinder, where `λ = 0`, so
+        `∂(log Q)/∂τ ≥ ε`), and every leaf is nondecreasing in `y`. So
+        `Q τ y ≥ r_e` for `τ ≥ τ_e` and `y > 0`, with `r_e` the cylinder
+        radius of the end leaf of #12910 in `y`, at least
+        `δ'_e / (28 * exp (201 / 100) * (1 + √(Λ'_e / 2)))` by *The top
+        end* of #12910. It is a function of `γ_e` alone, and
+        `log (1 / r_e) ≤ 2 * Λ'_e ≤ 3 / γ_e ^ 2`. On the blend
+        `T ≥ (1 - χ) * G + χ * G = G ≥ r_e ^ 2`, by (G4).
+      - *On the blend, `Ioc (τ_A + σ₀ / ε) τ_H`.* Write
+        `T = (1 - χ) * G + χ * T_θ` with `χ = χ σ`, `T_θ = T_{θ σ}` and
+        `A = a_A * exp σ = θ + 1 / 128`, so that
+        `∂T_θ/∂σ = A * m x` with `m x = ∂T_θ/∂A ∈ Icc 0 1`. By *The
+        speed* of #12998, with `2 * G * k_G = s * ∂G/∂s - G + ∂G/∂σ`,
+        `2 * T * k = (1 - χ) * 2 * G * k_G + χ * (1 + F' x) / 128 + χ' * (T_θ - G)`,
+        three nonnegative terms. Only `s ≤ 5 / 2` needs a bound: for
+        `s ≥ 5 / 2` both `G σ` and `T_θ` are the standard leaf, for
+        every `σ` (*The standard part* of #12998), so `T` is at rest
+        there with `k = 1 / (2 * (s - 1))`, `λ = s / (s - 1) > 1`, and
+        every derivative in `σ` vanishes. For `s ≤ 5 / 2`,
+        `G ≤ T_θ ≤ 3 / 128` (by (G4), and the pieces of `T_θ` with
+        `s₀ ≤ 5 / 2`), so `handoverFamilySq_speed` gives
+        `2 * G * k_G ≥ min (2 * G) (1 / 64) ≥ 2 * G / 3`, and
+        `(1 + F' x) / 128 ≥ T_θ / 3`; hence `2 * T * k ≥ T / 3`, that is
+        `k ≥ 1 / 6`, at every such point. The bound
+        `min (s * G' - G + ∂G/∂σ) (1 / 128)` of #12998 alone gives no
+        such bound where `G` is small against `T_θ`, so the
+        combination is kept term by term. No part moves inward:
+        `∂T/∂σ ≥ 0` (*The motion is outward* of #12998). From above,
+        `k ≤ λ / 2 + ∂(log T)/∂σ / 2` with
+        `λ ≤ (5 / 4) / r_e ^ 2` (`∂T/∂s ≤ 1 / 2`) and
+        `∂T/∂σ ≤ 12 * G + χ' * T_θ + A`, so `k` is at most a fixed
+        multiple of `1 / (γ_e ^ 2 * r_e ^ 2)`; this enters only the upper
+        speed of #12993, not its second-derivative constant.
+      - *Its second derivatives.* With `L = log Q = (log T) / 2`,
+        `∂²L/∂σ² = ∂²T/∂σ² / (2 * T) - 2 * (∂L/∂σ) ^ 2` and
+        `y * ∂²L/∂σ∂y = s * (∂²T/∂σ∂s / T - (∂T/∂σ) * (∂T/∂s) / T ^ 2)`,
+        and
+        `∂²T/∂σ² = (1 - χ) * ∂²G/∂σ² - 2 * χ' * ∂G/∂σ + 2 * χ' * A * m x + χ'' * (T_θ - G) + χ * (A * m x + A ^ 2 * ∂²T_θ/∂A²)`,
+        `∂²T/∂σ∂s = (1 - χ) * ∂²G/∂σ∂s + χ' * (∂T_θ/∂s - ∂G/∂s) + χ * A * ∂²T_θ/∂A∂s`.
+        Write `a = (1 - χ) * G / T ∈ Icc 0 1` and
+        `X = (T_θ - G) / (2 * T) ≥ 0`. Then `k ≥ a * k_G`, `k ≥ χ' * X`,
+        `λ ≥ a * λ_G`, `0 ≤ ∂L/∂σ ≤ k + 1 / 2` and `λ ≤ 2 * k + 1`, and
+        term by term, for `s ≤ 5 / 2`:
+        - the terms of `G`: `(1 - χ) * |∂²G/∂σ²| / T ≤ a * (2 * C_G + 4 * 36)`
+          and `s * (1 - χ) * |∂²G/∂σ∂s| / T ≤ a * (C_G * (1 + λ_G) + 12 * λ_G)`,
+          by (G5), at most a multiple of `C_G * (1 + λ)`;
+        - the terms of `χ'`: if `G ≤ T_θ / 2`, then
+          `T_θ - G ≥ T_θ / 2 ≥ γ_e ^ 2 / 2`, so
+          `χ' / T ≤ 4 * χ' * X / γ_e ^ 2 ≤ 4 * k / γ_e ^ 2`, and
+          `χ' * G / T ≤ 2 * χ' * X ≤ 2 * k`; otherwise
+          `T ≥ T_θ / 2 ≥ γ_e ^ 2 / 2` and `χ' ≤ 1 / (50 * γ_e ^ 2)`.
+          With `A ≤ 1 / 64`, `∂T_θ/∂s ≤ 1 / 64`, `∂G/∂s ≤ 1 / 2`,
+          `s * ∂G/∂s ≤ 5 / 4` and `∂G/∂σ ≤ 12 * G`, each is at most a
+          power of `1 / γ_e` times `k + 1`;
+        - the terms of `T_θ`: `T ≥ χ * T_θ` and `T_θ ≥ θ ≥ γ_e ^ 2`,
+          with `A ^ 2 * ∂²T_θ/∂A² ≤ 8 * A` and
+          `|A * ∂²T_θ/∂A∂s| ≤ 1 / 16` (*The motion in `θ`* of the upper
+          stretch), so at most a fixed multiple of `1 / γ_e ^ 2`;
+        - the term of `χ''`, the only one that needs more than the
+          size of `χ''`: `|χ''| * X`, with `X ≤ T_θ / (2 * G) ≤ Z`,
+          `Z = 3 / (256 * r_e ^ 2)`, so `log Z ≤ 7 / γ_e ^ 2`. Here
+          `χ = F' x'` with `x' = (σ - σ₀) / (σ₁ - σ₀)` and
+          `F' = smoothTransition`, as `F y = y - concaveTruncation 0 1 y`,
+          so `χ' = ψ' x' / w` and `χ'' = ψ'' x' / w ^ 2` with
+          `ψ = smoothTransition` and `w = σ₁ - σ₀ = 100 * γ_e ^ 2`. The
+          bound `|χ''| ≤ C_F / (10 ^ 4 * γ_e ^ 4)` alone would leave the
+          factor `Z`, of order `exp (6 / γ_e ^ 2)`, uniform in `δ₀` but
+          no power of `1 / γ_e`. The flatness of `ψ` at the ends of
+          `Icc 0 1` gives instead, for an absolute `C_ψ`, every `x'` and
+          `0 ≤ X ≤ Z` with `1 ≤ Z`:
+          `|ψ'' x'| * X ≤ C_ψ * (1 + log Z) ^ 2 * (1 + (ψ' x' * X) ^ 2)`.
+          Near `0`, `|ψ''| ≤ C * ψ' / x' ^ 2` and
+          `|ψ''| ≤ C * exp (-1 / x') / x' ^ 4`: where
+          `1 / x' ≤ 2 * log Z + C'` the first gives the factor
+          `(1 + log Z) ^ 2` times `ψ' * X ≤ (1 + (ψ' * X) ^ 2) / 2`;
+          below, `exp (-1 / (2 * x')) ≤ 1 / Z`, and the second gives
+          `|ψ''| * Z ≤ C * sup (exp (-1 / (2 * x')) / x' ^ 4)`. Near `1`
+          the same by `ψ (1 - x) = 1 - ψ x`, and in between `ψ'` is
+          bounded below. So
+          `|χ''| * X ≤ C_ψ * (1 + log Z) ^ 2 * (1 / w ^ 2 + k ^ 2)`, a
+          power of `1 / γ_e` times `k ^ 2 + 1`;
+        - and `2 * (∂L/∂σ) ^ 2` and `s * (∂T/∂σ) * (∂T/∂s) / T ^ 2 = 2 * λ * ∂L/∂σ`,
+          at most `(2 * k + 1) ^ 2`.
+        So `|∂²L/∂σ²|` and `|y * ∂²L/∂σ∂y|` are at most
+        `C_E * (k ^ 2 + 1)`, with `C_E` a power of `1 / γ_e` (and of
+        `C_G`), uniformly in `δ₀`; as `k ≥ 1 / 6` for `s ≤ 5 / 2`, this is
+        at most `37 * C_E * k ^ 2`, and beyond both vanish.
+      - *On `Icc τ_H τ_B`, the ramp leaves.* There `T = T_θ` with
+        `θ τ = a_A * exp (ε * (τ - τ_A)) - 1 / 128`, so `A = θ + 1 / 128`
+        has `∂A/∂σ = A`, the equality case of *The hand-over* of
+        #12975, and in the dilated picture of the upper stretch `A' = 0`.
+        The identity `s * ∂T/∂s - T + A * ∂T/∂A = (1 + F' x) / 128` (the
+        first building issue of #12998) gives at every `s ≥ 0`
+        `2 * T * k = (1 + F' x) / 128 ∈ Icc (1 / 128) (1 / 64)`: on the
+        cylinder `s ≤ p`, where the leaf moves outward with
+        `∂(log Q)/∂σ = A / (2 * θ)` and `λ = 0`; on the ramp `Icc p s₀`;
+        and on the standard part, at rest, where `k = 1 / (2 * (s - 1))`.
+        So `k ≥ 1 / (256 * T) ≥ 1 / 6` for `s ≤ 5 / 2`, and
+        `k ≤ 1 / (128 * θ) ≤ 1 / (128 * γ_e ^ 2)` everywhere. The
+        derivatives in `σ` vanish for `s ≥ 128 * A + 1 / 2`, an open
+        condition, so for `s ≥ 5 / 2`; for `s ≤ 5 / 2`, with
+        `∂T/∂σ = A * m x ≤ A ≤ 5 / 384`,
+        `∂²T/∂σ² = A * m x + A ^ 2 * ∂²T/∂A² ∈ Icc 0 (9 * A)`,
+        `∂²T/∂σ∂s ∈ Icc (-1 / 16) 0`, `∂T/∂s ≤ 1 / 64` and
+        `1 / T ≤ 256 * k`:
+        `|∂²L/∂σ²| ≤ 15 * k + 6 * k ^ 2 ≤ 96 * k ^ 2` and
+        `|y * ∂²L/∂σ∂y| ≤ 40 * k + 34 * k ^ 2 ≤ 274 * k ^ 2`, absolute.
+        These are the bounds of *What the dilation (#12796) can use
+        where `m` vanishes* in the upper stretch with `A' = A'' = 0`,
+        read in `σ` and `y`.
+      - *Positivity on every range of `y`.* Together: at every point of
+        every leaf of `Ioc (τ₁ - 1 / 2) τ_B`, either the leaf is the
+        standard leaf at rest near it, with `k = (λ - 1) / 2 > 0`, or
+        `k ≥ 3 / 35`. The range `y ∈ Ioo y_* √s₀` of the approving
+        review of #12978, where a leaf of #12910 is standard and `g_f`
+        is still on its ramp, does not arise here: this family never
+        mixes a leaf of #12910 with a ramp leaf. The blend starts from
+        the leaves `G σ` of `handoverProfile`, whose speed
+        `handoverFamilySq_speed` holds at every `s`, and its ramp term
+        brings `(1 + F' x) / 128 ≥ 1 / 128` at every `s` through the
+        moving height, not through `λ`. Where `G σ` is standard and
+        `T_θ` is on its ramp (`s ∈ Icc (6 / 5) s₀`),
+        `2 * T * k ≥ (1 - χ) / 64 + χ / 128 ≥ 1 / 128`. So
+        `λ_f = s * g_f' / g_f > 1` on the ramp of `g_f`, and the
+        convexity of `s * T' - T` that would give it, are not needed.
+      - *In the scale of the speed at the point.* Off the standard part
+        `k ≥ 3 / 35`, so `k ^ 2 + 1 ≤ 138 * k ^ 2`, and each
+        second-derivative bound above is a power of `1 / γ` times
+        `k ^ 2`: the form of *The motion in `v`* in the item of #12719,
+        with `|h ^ 2 - ∂h/∂u|` within a power of `1 / γ` of `h ^ 2`
+        (approving review of #12698) once the dilation of #12993 makes
+        `h = k / u`. On the standard part at rest the leaf is the
+        standard leaf on an open set of parameters, and *Why the scale
+        of the speed at the point* in the item of #12587 applies. Past
+        `τ_A` the constants are powers of `1 / γ_e`, so of `1 / γ`, as
+        `γ ≤ γ_e / 2`, uniformly in `δ₀`.
     - *What #12993 reads.* The bounds in `y` are those of *The bounds
-      on each leaf* above. The speed and the second
-      derivatives of each leaf are those of the item that owns it, as
-      the glues are equalities of functions on open sets of parameters:
-      #12910, #13008, #13009 and #13010 up to `τ_A + σ₀ / ε`, *For the
-      bounds of #12993* of #13071 and of #12998 beyond, with
-      `∂/∂τ = ε * ∂/∂σ`. The positive speed at the start of the blend,
-      which its hypotheses do not give (approving review of #13001), is
-      `handoverFamilySq_speed`. The range of labels is that of the
+      on each leaf* above. The speed and the second derivatives in the
+      parameter are those of *The speed and the second derivatives in
+      the parameter* above: up to `τ_A + σ₀ / ε` those of the item that
+      owns the leaf, as the glues are equalities of functions on open
+      sets of parameters, and beyond those derived there from (G5), the
+      speed of the blend term by term and the moving height of the ramp
+      leaves, with `∂/∂τ = ε * ∂/∂σ`. The positive speed at the start
+      of the blend, which its hypotheses do not give (approving review
+      of #13001), is `handoverFamilySq_speed`. The range of labels is that of the
       stretches up to `τ_A` and the factor `exp (1 / 2)` of #12998
       from `τ_A` to `τ_B`.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
-      for margins read off a shape. The gluing is this design's.
+      for margins read off a shape. The gluing, and the bounds on the
+      motion past `τ_A`, are this design's.
     - *Building issues*, in order, each with its blockers:
       - `flatteningRampParam`, `flatteningLeafParam`,
         `flatteningEndParam`, `flatteningProfile` and their `_def`
@@ -8969,10 +9173,55 @@ containing `ι '' closedBall 0 1`:
         square of the rescaled leaf of `handoverProfile` for
         `s ≥ 1 / 256`, which the approving review of #13153 asks of it),
         and by the first building issue of #12975 (the bounds and the
-        log-slope of the leaves `T_θ`). This item defines no predicate;
-        #12993 states the family with `IsMarginLeafFamily` from these
-        and from `flatteningProfile`.
-
+        log-slope of the leaves `T_θ`).
+      - The flatness bound of the smooth transition: an absolute `C_ψ`
+        such that, for every `x` and `0 ≤ X ≤ Z` with `1 ≤ Z`,
+        `|iteratedDeriv 2 smoothTransition x| * X ≤ C_ψ * (1 + log Z) ^ 2 * (1 + (deriv smoothTransition x * X) ^ 2)`,
+        as `Real.smoothTransition.exists_abs_iteratedDeriv_two_mul_le`
+        (`Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`), from
+        `|ψ''| ≤ C * ψ' / x ^ 2` and `|ψ''| ≤ C * exp (-1 / x) / x ^ 4`
+        on `Ioc 0 (1 / 2)`, the symmetry `ψ (1 - x) = 1 - ψ x` and a
+        positive lower bound of `ψ'` on `Icc (1 / 4) (3 / 4)`, about
+        200 lines, blocked by none.
+      - (G5) for `handoverFamilySq` on `Icc 0 σ₁`: `0 ≤ ∂(log ρ_G)/∂σ ≤ 6`,
+        `|∂²(log ρ_G)/∂σ²| ≤ C_G` and
+        `|y * ∂²(log ρ_G)/∂σ∂y| ≤ C_G * (1 + λ_G)` with `C_G` a power of
+        `1 / γ_e` (`Surround/HandoverFamily.lean`), about 250 lines,
+        blocked by the building issue of #13071 and by the fourth
+        building issue of #13010, from whose pieces past `τ_A`
+        (`exists_handoverProfile_motion`) it is read; that issue may
+        state (G5) itself if it is not built yet.
+      - The speed of the blend term by term: under (G1)–(G4), with
+        `s * ∂G/∂s - G + ∂G/∂σ ≥ min (2 * G) (1 / 64)` on `Icc 0 σ₁`,
+        for `σ ∈ Icc 0 (1 / 2)`: the formula of `2 * T * k` as the sum of
+        its three nonnegative terms, `s * ∂T/∂s - T + ∂T/∂σ ≥ T / 3` and
+        `T ≤ 3 / 128` for `s ∈ Icc 0 (5 / 2)`, and `T σ s = (s - 1) / 64`
+        with `∂T/∂σ = 0` for `s ≥ 5 / 2` (`Surround/RampBlend.lean`),
+        about 150 lines, blocked by the third building issue of #12998.
+      - The second derivatives past `τ_A`: for `σ ∈ Icc 0 (1 / 2)` and
+        `s ∈ Icc 0 (5 / 2)`, `|∂²L/∂σ²|` and `|y * ∂²L/∂σ∂y|` at most
+        `C_E * (k ^ 2 + 1)` on the blend and `96 * k ^ 2`, `274 * k ^ 2` on
+        the ramp leaves, with the lower bound `T ≥ r_e ^ 2`, in a new
+        file `Surround/FlatteningMotion.lean` importing
+        `Surround/FlatteningProfile.lean` and
+        `Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`, about
+        350 lines, blocked by the first, by the sixth, seventh and
+        eighth, by the building issue of the derivatives in the height
+        of the upper stretch (#12800, for `∂²T_θ/∂A²` and `∂²T_θ/∂A∂s`)
+        and by the `growthProfile` building issue of #12910 (the
+        cylinder radius at `τ_e`).
+      - `exists_flatteningProfile_motion`: under the hypotheses of the
+        first, for every `τ ∈ Ioc (τ₁ - 1 / 2) τ_B` and `y > 0`, either
+        `Q` is the standard leaf on a neighbourhood of `(τ, y)` or
+        `k ≥ 3 / 35`, and the two second derivatives are at most a power
+        of `1 / γ` times `k ^ 2 + 1` (same file as the ninth), about 300
+        lines, blocked by the ninth, by the motion building issues of
+        #12910 (`exists_growthProfile_motion`), of #13008 and #13009
+        (`exists_slopeProfile_motion`) and of #13010
+        (`exists_handoverProfile_motion`), and by the building issue of
+        #13071 (`handoverFamilySq_speed`).
+      This item defines no predicate; #12993 states the family with
+      `IsMarginLeafFamily` from these and from `flatteningProfile`.
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
     family of leaves can move in a given range of labels, used by
     *An obstruction* (#13109) below and by the routes past it. It
