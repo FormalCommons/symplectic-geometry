@@ -229,8 +229,7 @@ smooth on that complement, a real `T` and a function `H : W → ℝ` such that
   `T` on the interior, and its derivative along `Y` is `1` wherever `H ≥ 0`.
 
 The last two points go beyond Giroux's statement; they are what the Weinstein domain built on
-the complement needs. In the construction, `W` is a truncation `{completionHeight ≤ T}` of the
-completion of a smaller filling and `H` is the restriction of `completionHeight`.
+the complement needs.
 
 Compared with Giroux's statement: he takes `M ∖ Z` with a Liouville form that differs from the
 primitive `λ_s = -(2πk)⁻¹ β` of `σ` by an exact form `dh` supported near `Z`, `β` being the
