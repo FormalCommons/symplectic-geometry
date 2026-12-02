@@ -21,7 +21,9 @@ In a T1 space a finite set is closed, so the complement of a finite set `B` is a
 `B.complOpens` (`Finset.complOpens`), with `Finset.coe_complOpens`, `Finset.mem_complOpens` and
 `Finset.complOpens_empty`;
 an equivalence `e` maps the complement of the image of `B` under `e⁻¹` onto that of `B`
-(`Finset.mem_complOpens_map_equiv_symm_iff`).
+(`Finset.mem_complOpens_map_equiv_symm_iff`), and a map that sends exactly the points off `B'`
+to points off `B` sends exactly the points of `B'` into `B`
+(`Finset.mem_iff_apply_mem_of_mem_complOpens_iff`).
 It carries the manifold structure of an open subset, for instance as the domain of a map defined
 away from finitely many points.
 -/
@@ -70,6 +72,13 @@ theorem mem_complOpens_map_equiv_symm_iff {Y : Type*} [TopologicalSpace Y] [T1Sp
     (e : X ≃ Y) (B : Finset Y) (x : X) :
     x ∈ (B.map e.symm.toEmbedding).complOpens ↔ e x ∈ B.complOpens := by
   simp [Finset.mem_map_equiv]
+
+/-- If a map `f` sends exactly the points off `B'` to points off `B`, then it sends exactly the
+points of `B'` into `B`. -/
+theorem mem_iff_apply_mem_of_mem_complOpens_iff {Y : Type*} [TopologicalSpace Y] [T1Space Y]
+    {B' : Finset X} {B : Finset Y} {f : X → Y}
+    (hB : ∀ x, x ∈ B'.complOpens ↔ f x ∈ B.complOpens) (x : X) : x ∈ B' ↔ f x ∈ B := by
+  simpa using (hB x).not
 
 end Finset
 

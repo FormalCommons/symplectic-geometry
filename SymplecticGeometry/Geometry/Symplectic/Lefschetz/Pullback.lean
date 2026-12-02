@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
@@ -232,9 +233,8 @@ theorem pullback (h : IsLefschetzPencil σ J B π) (φ : X ≃ₘ⟮I, I'⟯ Y)
       SmoothAlmostComplexStructure.restrictOpen_pullback φ hB]
     exact h.isLefschetzFibration.pullback (φ.subtype hB)
   exists_chart b hb := by
-    have hφb : φ b ∈ B := by
-      simpa using (hB b).not.1 (by simpa using hb)
-    obtain ⟨ψ, hψ⟩ := h.exists_chart (φ b) hφb
+    obtain ⟨ψ, hψ⟩ :=
+      h.exists_chart (φ b) ((Finset.mem_iff_apply_mem_of_mem_complOpens_iff hB b).1 hb)
     refine ⟨φ.toPartialDiffeomorph.trans ψ, .trans φ.toPartialDiffeomorph (by simpa using hψ)
       (by simp) (fun y _ ↦ ?_) (fun x _ ↦ ⟨by simpa using (hB x).1 x.property, ?_⟩)⟩
     · simpa using isPseudoholomorphic_iff.1
@@ -253,14 +253,9 @@ theorem isLefschetzPencil_pullback_iff [T1Space X] [T1Space Y] {σ : SmoothTwoFo
     IsLefschetzPencil (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) B'
         (π ∘ φ.subtype hB) ↔ IsLefschetzPencil σ J B π := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.pullback φ hB⟩
-  have hB' : ∀ y, y ∈ B.complOpens ↔ φ.symm y ∈ B'.complOpens := fun y ↦ by
-    rw [hB, Diffeomorph.apply_symm_apply]
-  have h' := h.pullback φ.symm hB'
-  have hπ : (π ∘ φ.subtype hB) ∘ φ.symm.subtype hB' = π :=
-    funext fun y ↦ congrArg π (Subtype.ext (by
-      rw [φ.subtype_apply_coe, φ.symm.subtype_apply_coe, φ.apply_symm_apply]))
+  have h' := h.pullback φ.symm (φ.mem_iff_symm_apply_mem hB)
   rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
-    hπ] at h'
+    Function.comp_assoc, Diffeomorph.subtype_comp_symm_subtype, Function.comp_id] at h'
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ X] [FiniteDimensional ℝ E'] [IsManifold I' ∞ Y] in
 /-- The fibre closures of the pull-back `π ∘ φ.subtype hB` of a map `π` on the complement of `B`

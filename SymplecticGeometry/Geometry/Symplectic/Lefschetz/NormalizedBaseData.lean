@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 
@@ -205,10 +206,8 @@ theorem IsNormalizedBaseData.pullback {τ : SmoothTwoForm I' Y}
     (hB : ∀ x, x ∈ B'.complOpens ↔ φ x ∈ B.complOpens) :
     IsNormalizedBaseData (SmoothForm.mpullback φ φ.contMDiff τ) (J.pullback φ) B'
       (π ∘ φ.subtype hB) δ (fun b ↦ φ.symm ∘ ψ (φ b)) (g ∘ φ) := by
-  have hmem : ∀ {b : X}, b ∈ B' → φ b ∈ B := fun {b} hb ↦ by
-    simpa using (hB b).not.1 (by simpa using hb)
-  have hφ : IsPseudoholomorphic J (J.pullback φ) φ.symm := by
-    simpa using SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ.symm (J.pullback φ)
+  have hmem : ∀ {b : X}, b ∈ B' → φ b ∈ B := fun {b} ↦
+    (Finset.mem_iff_apply_mem_of_mem_complOpens_iff hB b).1
   refine ⟨(SmoothTwoForm.compatible_mpullback_iff φ).2 hD.compatible, hD.pos,
     fun b hb b' hb' hbb' ↦ ?_, fun b hb ↦ ⟨?_, ?_, ?_, fun z hz h0 ↦ ?_⟩⟩
   · simp only [Function.onFun, Set.image_comp]
@@ -217,8 +216,8 @@ theorem IsNormalizedBaseData.pullback {τ : SmoothTwoForm I' Y}
   · rw [← isSymplecticBallEmbedding_diffeomorph_comp_iff]
     simpa [Function.comp_def] using hD.isSymplecticBallEmbedding (hmem hb)
   · simp [hD.apply_zero (hmem hb)]
-  · exact (hφ.isPseudoholomorphicOn univ).comp (hD.isPseudoholomorphicOn (hmem hb))
-      (mapsTo_univ _ _)
+  · exact ((J.isPseudoholomorphic_symm_pullback φ).isPseudoholomorphicOn univ).comp
+      (hD.isPseudoholomorphicOn (hmem hb)) (mapsTo_univ _ _)
   · refine ⟨⟨φ.symm (ψ (φ b) z), (hB _).2 (by
       simpa using Finset.mem_complOpens.2 (hD.apply_notMem (hmem hb) hz h0))⟩, rfl, ?_⟩
     simp only [Function.comp_apply]
@@ -238,12 +237,7 @@ theorem isNormalizedBaseData_pullback_iff {τ : SmoothTwoForm I' Y}
         (π ∘ φ.subtype hB) δ (fun b ↦ φ.symm ∘ ψ (φ b)) (g ∘ φ) ↔
       IsNormalizedBaseData τ J B π δ ψ g := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.pullback φ hB⟩
-  have hB' : ∀ y, y ∈ B.complOpens ↔ φ.symm y ∈ B'.complOpens := fun y ↦ by
-    rw [hB, Diffeomorph.apply_symm_apply]
-  have h' := h.pullback φ.symm hB'
-  have hπ : (π ∘ φ.subtype hB) ∘ φ.symm.subtype hB' = π :=
-    funext fun y ↦ congrArg π (Subtype.ext (by
-      rw [φ.subtype_apply_coe, φ.symm.subtype_apply_coe, φ.apply_symm_apply]))
+  have h' := h.pullback φ.symm (φ.mem_iff_symm_apply_mem hB)
   have hψ : (fun b ↦ φ.symm.symm ∘ (φ.symm ∘ ψ (φ (φ.symm b)))) = ψ := by
     ext b z
     simp
@@ -251,7 +245,7 @@ theorem isNormalizedBaseData_pullback_iff {τ : SmoothTwoForm I' Y}
     ext b
     simp
   rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
-    hπ, hψ, hg] at h'
+    Function.comp_assoc, Diffeomorph.subtype_comp_symm_subtype, Function.comp_id, hψ, hg] at h'
 
 variable (Φ : H ≃ₘ⟮I, I'⟯ H') (B : Finset (Remodel Φ X))
 

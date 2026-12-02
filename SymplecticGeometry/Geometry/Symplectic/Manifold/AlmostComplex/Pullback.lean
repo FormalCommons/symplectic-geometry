@@ -30,7 +30,8 @@ do the same for an almost complex structure that descends along a surjective loc
 diffeomorphism.
 
 Since `φ` is pseudoholomorphic from `φ^* J` to `J` (Tau Ceti's
-`SmoothAlmostComplexStructure.isPseudoholomorphic_pullback`), and `φ⁻¹` from `J` to `φ^* J`, Tau
+`SmoothAlmostComplexStructure.isPseudoholomorphic_pullback`), and `φ⁻¹` from `J` to `φ^* J`
+(`SmoothAlmostComplexStructure.isPseudoholomorphic_symm_pullback`), Tau
 Ceti's chain rule `IsPseudoholomorphicAt.comp` shows that a map `u` into `M` is pseudoholomorphic
 at a point for `φ^* J` exactly when `φ ∘ u` is for `J`
 (`Diffeomorph.isPseudoholomorphicAt_diffeomorph_comp_iff`).
@@ -80,6 +81,11 @@ complex structure back. -/
 theorem pullback_pullback_symm (φ : M ≃ₘ⟮I, I'⟯ N) (K : SmoothAlmostComplexStructure I M) :
     (K.pullback φ.symm).pullback φ = K := by
   simpa using pullback_symm_pullback φ.symm K
+
+/-- The inverse of a diffeomorphism `φ` is pseudoholomorphic from `J` to the pull-back `φ^* J`. -/
+theorem isPseudoholomorphic_symm_pullback (φ : M ≃ₘ⟮I, I'⟯ N)
+    (J : SmoothAlmostComplexStructure I' N) : IsPseudoholomorphic J (J.pullback φ) φ.symm := by
+  simpa using isPseudoholomorphic_pullback φ.symm (J.pullback φ)
 
 /-- Pulling back along the identity of the diffeomorphism group does nothing. -/
 @[simp]
@@ -163,10 +169,8 @@ theorem isPseudoholomorphicAt_diffeomorph_comp_iff (φ : M ≃ₘ⟮I, I'⟯ N)
   refine ⟨fun h ↦ ?_, fun h ↦
     (isPseudoholomorphic_iff.1
       (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) (u x)).comp h⟩
-  have hφ := SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ.symm (J.pullback φ)
-  rw [SmoothAlmostComplexStructure.pullback_symm_pullback] at hφ
   simpa only [Function.comp_def, symm_apply_apply] using
-    (isPseudoholomorphic_iff.1 hφ _).comp (u := φ ∘ u) h
+    (isPseudoholomorphic_iff.1 (J.isPseudoholomorphic_symm_pullback φ) _).comp (u := φ ∘ u) h
 
 end Diffeomorph
 

@@ -667,7 +667,7 @@ theorem fiberClosure_comp_eq_preimage {X' : Type*} [TopologicalSpace X'] [T1Spac
     {g : B'.complOpens → B.complOpens} (hg : ∀ x, (g x : X) = f x) (π : B.complOpens → Y)
     (t : Y) : fiberClosure B' (π ∘ g) t = f ⁻¹' fiberClosure B π t := by
   ext x
-  have hB' : x ∈ B' ↔ f x ∈ B := by simpa using (hB x).not
+  have hB' := Finset.mem_iff_apply_mem_of_mem_complOpens_iff hB x
   rw [mem_preimage, mem_fiberClosure_iff, mem_fiberClosure_iff]
   refine or_congr hB' ⟨fun ⟨hx, h⟩ ↦ ⟨(hB x).1 hx, ?_⟩, fun ⟨hx, h⟩ ↦ ⟨(hB x).2 hx, ?_⟩⟩
   · rw [← h, Function.comp_apply]
