@@ -33,10 +33,10 @@ This file collects smooth functions of one real variable built from `Real.smooth
 For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransition (c (L x - s))`
 along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
 (`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
-(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), and that on `ℝ`, with `L` the identity and
-`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`) and vanishes on `(-∞, s]`
-(`TauCeti.linearCutoff_id_eq_zero`), and with slope `w⁻¹`, `0 < w`, it is one on `[s + w, ∞)`
-(`TauCeti.linearCutoff_id_inv_eq_one`); it also tags
+(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
+(`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
+`s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), and that on `ℝ`, with `L` the
+identity and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`); it also tags
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
 `linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
@@ -333,6 +333,18 @@ theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x 
     (hx : c * (L x - s) ≤ 0) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
   simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
 
+/-- For a nonnegative slope `c`, the cutoff along a linear functional vanishes where
+`L x ≤ s`. -/
+theorem linearCutoff_eq_zero_of_le {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hc : 0 ≤ c)
+    (hx : L x ≤ s) : linearCutoff L c s x = 0 :=
+  linearCutoff_eq_zero (mul_nonpos_of_nonneg_of_nonpos hc (by linarith))
+
+/-- For `0 < w`, the cutoff `x ↦ smoothTransition ((L x - s) / w)` along a linear functional is
+one where `s + w ≤ L x`. -/
+theorem linearCutoff_inv_eq_one_of_add_le {L : F →L[ℝ] ℝ} {w s : ℝ} {x : F} (hw : 0 < w)
+    (hx : s + w ≤ L x) : linearCutoff L w⁻¹ s x = 1 :=
+  linearCutoff_eq_one (by rw [inv_mul_eq_div, one_le_div hw]; linarith)
+
 end linearCutoff
 
 /-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
@@ -341,20 +353,6 @@ theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
     Monotone (linearCutoff (.id ℝ ℝ) c s) := fun t u htu ↦ by
   simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
   exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
-
-/-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` vanishes
-for `t ≤ s`. -/
-theorem linearCutoff_id_eq_zero {c s t : ℝ} (hc : 0 ≤ c) (ht : t ≤ s) :
-    linearCutoff (.id ℝ ℝ) c s t = 0 :=
-  linearCutoff_eq_zero (mul_nonpos_of_nonneg_of_nonpos hc (by simpa using ht))
-
-/-- For `0 < w`, the cutoff `t ↦ smoothTransition ((t - s) / w)` on `ℝ`, the step from `s` to
-`s + w`, is one for `s + w ≤ t`. -/
-theorem linearCutoff_id_inv_eq_one {w s t : ℝ} (hw : 0 < w) (ht : s + w ≤ t) :
-    linearCutoff (.id ℝ ℝ) w⁻¹ s t = 1 :=
-  linearCutoff_eq_one (by
-    rw [ContinuousLinearMap.id_apply, inv_mul_eq_div, one_le_div hw]
-    linarith)
 
 end TauCeti
 

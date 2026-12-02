@@ -115,11 +115,13 @@ private theorem cutoff_eventuallyEq_zero (i₀ : Fin m) {μ : ℝ → ℝ}
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   rcases lt_or_ge (x.1 i₀) (c - 2 * w) with hx' | hx'
   · filter_upwards [hcore.eventually (gt_mem_nhds hx')] with y hy
-    simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy.le,
-      TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) (by linarith : y.1 i₀ ≤ c + w)]
+    simp [cutoff, TauCeti.linearCutoff_eq_zero_of_le (L := .id ℝ ℝ) (inv_nonneg.2 hw.le) hy.le,
+      TauCeti.linearCutoff_eq_zero_of_le (L := .id ℝ ℝ) (inv_nonneg.2 hw.le)
+        (by linarith : y.1 i₀ ≤ c + w)]
   · filter_upwards [hcore.eventually (gt_mem_nhds (by linarith : x.1 i₀ < c + w)),
       (ℓ.continuous.tendsto x).eventually (lt_mem_nhds (hℓ hx'))] with y hy hy'
-    simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy.le, hμ _ hy'.le]
+    simp [cutoff, TauCeti.linearCutoff_eq_zero_of_le (L := .id ℝ ℝ) (inv_nonneg.2 hw.le) hy.le,
+      hμ _ hy'.le]
 
 /-- After the crossing the cutoff is `1` near `x`: either `x` lies after the right step, or the
 transverse step is `1` near `x`. -/
@@ -132,11 +134,12 @@ private theorem cutoff_eventuallyEq_one (i₀ : Fin m) {μ : ℝ → ℝ}
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   rcases lt_or_ge (c + 2 * w) (x.1 i₀) with hx' | hx'
   · filter_upwards [hcore.eventually (lt_mem_nhds hx')] with y hy
-    simp [cutoff, TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c + w + w ≤ y.1 i₀)]
+    simp [cutoff, TauCeti.linearCutoff_inv_eq_one_of_add_le (L := .id ℝ ℝ) hw
+      (by linarith : c + w + w ≤ y.1 i₀)]
   · filter_upwards [hcore.eventually (lt_mem_nhds (by linarith : c - w < x.1 i₀)),
       (ℓ.continuous.tendsto x).eventually (gt_mem_nhds (hℓ hx'))] with y hy hy'
-    simp [cutoff, TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c - 2 * w + w ≤ y.1 i₀),
-      hμ _ hy'.le]
+    simp [cutoff, TauCeti.linearCutoff_inv_eq_one_of_add_le (L := .id ℝ ℝ) hw
+      (by linarith : c - 2 * w + w ≤ y.1 i₀), hμ _ hy'.le]
 
 /-- Between the two steps the cutoff is the transverse step `μ ∘ ℓ`. -/
 private theorem cutoff_eventuallyEq_comp (i₀ : Fin m) (μ : ℝ → ℝ)
@@ -147,8 +150,9 @@ private theorem cutoff_eventuallyEq_comp (i₀ : Fin m) (μ : ℝ → ℝ)
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   filter_upwards [hcore.eventually (lt_mem_nhds hx), hcore.eventually (gt_mem_nhds hx')]
     with y hy hy'
-  simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy'.le,
-    TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c - 2 * w + w ≤ y.1 i₀)]
+  simp [cutoff, TauCeti.linearCutoff_eq_zero_of_le (L := .id ℝ ℝ) (inv_nonneg.2 hw.le) hy'.le,
+    TauCeti.linearCutoff_inv_eq_one_of_add_le (L := .id ℝ ℝ) hw
+      (by linarith : c - 2 * w + w ≤ y.1 i₀)]
 
 /-- The transverse coordinate `vⱼ`, scaled by `-σ / r` with `|σ| = 1`, has operator norm at most
 `1 / r` in the sup norm. -/
