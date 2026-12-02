@@ -6,19 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -335,7 +335,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
   obtain ⟨W, tW, cW, mW, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb, hHi,
     hHY⟩ := hasCollapsingFilling_def.1 hfill
   -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
-  set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖ with hφ_def
+  set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖
   have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
     funext x
     exact congrArg (fun y ↦ -Real.log ‖s y‖) (hqΨ x)
