@@ -6890,9 +6890,12 @@ containing `ι '' closedBall 0 1`:
   - *The cut of a leaf by a cylinder over `s` (#12964).* One operation
     on leaves written over `s`, `t = g s`: replace the part of the leaf
     below the height `θ` by the cylinder `t = θ`, with a corner of width
-    `W` in `t`. The ramp of `N` is one case of it, and #12965 applies it
-    to the leaves of #12910. Write `F`, `κ` as in the item of `N`;
-    besides the properties listed there, `F'` is continuous, `F'' = 0`
+    `W` in `t`. The ramp of `N` is one case of it. No leaf of #12910 is
+    cut: the lower stretch takes `θ₁ = θ_f` (*Fixing `θ₁`*), and the
+    flattening family of #12992 uses no cut. What the design uses of the
+    operation is its identity with the ramp, for `T_θ ≥ θ` and
+    `T_θ s ≥ (s - 1) / 64` (#12975 and #13010). Write `F`, `κ` as in the
+    item of `N`; besides the properties listed there, `F'` is continuous, `F'' = 0`
     off `Ioo 0 1`, and `F' x ≥ 2 * x - 1` on `Icc 0 1` (from `F'' ≤ 2`
     and `F' 1 = 1`), so `1 - κ = F 1 ≥ 1 / 4` and `κ ≤ 3 / 4`.
     - *The formula*, in a new file `Surround/CylinderCut.lean`,
@@ -6948,91 +6951,28 @@ containing `ι '' closedBall 0 1`:
         `ℓ_θ = -1`, `ℓ_W = -(x - κ)`, `ℓ_t = 1`, and `|x - κ| ≤ 1` where
         `F'' x ≠ 0`. So `∂²/∂θ² = F'' x / W ∈ Icc 0 (2 / W)` and
         `∂²/∂W² = F'' x * (x - κ) ^ 2 / W ∈ Icc 0 (2 / W)`.
-      - For a family, with `θ`, `W` and `g` depending on a parameter
-        `τ` (and `g` on `s`), the chain rule gives, at `x` taken at
-        `g τ s`,
-        `T_τ = (1 - F' x) * θ_τ + n x * W_τ + F' x * g_τ` and
-        `T_ττ = (1 - F' x) * θ_ττ + n x * W_ττ + F' x * g_ττ + F'' x / W * ℓ ^ 2`
-        with `ℓ = g_τ - θ_τ - (x - κ) * W_τ`, and the same with `τ`
-        replaced by `s` in one or both places (`θ` and `W` do not depend
-        on `s`, so `T_s = F' x * g_s` and
-        `T_ss = F' x * g_ss + F'' x / W * g_s ^ 2`). As the weights
-        `1 - F' x` and `F' x` add up to `1`, the speed `T_τ` lies
-        between `θ_τ` and `g_τ`, up to `n x * W_τ ∈ Icc 0 W_τ` when
-        `0 ≤ W_τ`; and `|T_ττ|` is at most
-        `|θ_ττ| + |W_ττ| + |g_ττ| + 2 * (|g_τ| + |θ_τ| + |W_τ|) ^ 2 / W`,
-        whose last term is nonzero only on the corner. These are the
-        forms in which #12965 reads the speed of its family and its
-        second derivatives in the scale of the speed, as *The motion in
-        `θ`* of the upper stretch does for `rampLeafSq`: with
-        `θ = A - u / 128` and `W = A`, `∂/∂θ + ∂/∂W = 1 - F' x + n x`
-        is the `m x` there.
-    - *Slopes over `y`.* Write `ρ_g = √g`, `ρ = √T` over `y` with
-      `s = y ^ 2`, primes in `y`, and assume `0 < g` and `0 ≤ g_s`. Then
-      `ρ ≥ max (√θ) ρ_g`, and from `ρ * ρ' = y * T_s = F' x * ρ_g * ρ_g'`:
-      `0 ≤ ρ' ≤ ρ_g'` and `ρ * ρ' ≤ ρ_g * ρ_g'`, everywhere, with no
-      condition on `W`. With `s * g_s ^ 2 = ρ_g ^ 2 * ρ_g' ^ 2` and
-      `ρ * ρ'' = T_s + 2 * s * T_ss - ρ' ^ 2`,
-      `ρ * ρ'' = F' x * (ρ_g * ρ_g'' + ρ_g' ^ 2) + 2 * F'' x * ρ_g ^ 2 * ρ_g' ^ 2 / W - ρ' ^ 2`,
-      so `ρ * |ρ''| ≤ ρ_g * |ρ_g''| + ρ_g' ^ 2 + 4 * ρ_g ^ 2 * ρ_g' ^ 2 / W`,
-      the last term only on the corner. The corner costs the term of
-      order `s * g_s ^ 2 / W` that the bounds on `W` below control.
-    - *Margin.* Off the corner the cut has the margin of what it equals:
-      where `x ≤ 0`, `T = θ`, `T_s = 0`, `T_ss = 0`, margin `1 / 2` by
-      `isShapeLevelMarginAt_of_graph`; where `x ≥ 1`, `T`, `T_s`, `T_ss`
-      are those of `g` at `s` (`F' = 1`, `F'' = 0` there), so the
-      margin of the graph of `g` at `s`, as `IsShapeLevelMarginAt` of a
-      graph depends on `s`, `t`, `T'` and `T''` only. On the corner the
-      cut keeps a margin only in the sufficient form:
-      - `isShapeLevelMarginAt_cylinderCut`: for `0 < W`, `s ≥ 0`,
-        `ε ∈ Icc 0 (1 / 2)`, `g` `C²` at `s` with
-        `g_s + 2 * s * max g_ss 0 ≤ 1 - 2 * ε` and
-        `4 * s * g_s ^ 2 ≤ ε * W`, the graph of `T` has margin `ε / 2`
-        at `s`. Proof: `max T_ss 0 ≤ F' x * max g_ss 0 + F'' x / W * g_s ^ 2`,
-        so `T_s + 2 * s * max T_ss 0 ≤ F' x * (1 - 2 * ε) + ε ≤ 1 - ε`,
-        and `isShapeLevelMarginAt_of_graph`. Over `y` the hypotheses are
-        `ρ_g * ρ_g'' + ρ_g' ^ 2 ≤ 1 - 2 * ε` where `g_ss ≥ 0`,
-        `ρ_g * ρ_g' ≤ (1 - 2 * ε) * y` where `g_ss < 0`, and
-        `4 * ρ_g ^ 2 * ρ_g' ^ 2 ≤ ε * W`: the lower bound on `W` is
-        `4 / ε` times `s * g_s ^ 2` on the corner, and then
-        `ρ * |ρ''| ≤ ρ_g * |ρ_g''| + ρ_g' ^ 2 + ε` there.
-      - Where `g` has its margin only through the terms in `s * T' ^ 2`
-        of `isShapeLevelMarginAt_iff_of_graph`, that is, where it is
-        steep, the cut has no margin on its corner, for any `θ` and
-        `W`. At a point with `0 < s`, `0 < g s` and `F' x = 1 / 4`
-        (every corner has one, as `F'` is continuous from `0` to `1`),
-        `T_s + 2 * s * T_ss ≥ (g_s + 2 * s * g_ss) / 4` and
-        `s * T_s ^ 2 / T ≤ s * g_s ^ 2 / (16 * g)`, so the last
-        inequality of that iff, for any `ε ≥ 0`, forces
-        `ρ_g * ρ_g'' + ρ_g' ^ 2 / 2 ≤ 4`. A part of `g` with
-        `ρ_g'' ≥ 0` and `ρ_g' > 2 * √2`, such as a line of slope above
-        `3`, therefore cannot be under the corner:
-        `not_isShapeLevelMarginAt_cylinderCut` states this. The reason
-        is the shape of the corner, not its width: where `F' x = 1 / 4`,
-        `ρ * ρ''` is at least a quarter of `ρ_g * ρ_g'' + ρ_g' ^ 2`
-        less `ρ' ^ 2 ≤ ρ_g' ^ 2 / 16`, while the margin over `y`
-        (`isShapeLevelMarginAt_shapeGraphOverR_iff`) allows it at most
-        `1 + ρ' ^ 2`.
-      - What #12965 can use. A cut whose corner rises through a leaf
-        `g` keeps a margin while the corner stays where `g` meets the
-        sufficient form above (on the leaves of #12910, the cylinder and
-        the lead-in, with `W` at least `4 / ε` times
-        `ρ_g ^ 2 * ρ_g' ^ 2` there), and again once the corner is on the
-        standard part. It cannot pass the heights of the steep parts of
-        those leaves: the line `y = ℓ' + d' * r` of #12909, of slope
-        `1 / d'` over `y`, and the parts beside it where `ρ_g'' ≥ 0`
-        and `ρ_g' > 2 * √2`. So step 2 of the route that #12965
-        proposes, a corner rising through the whole leaf, fails as
-        stated: before the corner reaches those heights, the family has
-        to make the leaf less steep there by another motion. Which
-        motion is for #12965.
+    - *No cut over steep parts.* Where `g` has its margin only through
+      the terms in `s * T' ^ 2` of `isShapeLevelMarginAt_iff_of_graph`,
+      that is, where it is steep, the cut has no margin on its corner,
+      for any `θ` and `W`. Write `ρ_g = √g` over `y`, with `s = y ^ 2`;
+      by the chain rule `T_s = F' x * g_s` and
+      `T_ss = F' x * g_ss + F'' x / W * g_s ^ 2`.
+      At a point with `0 < s`, `0 < g s` and `F' x = 1 / 4` (every corner
+      has one, as `F'` is continuous from `0` to `1`),
+      `T_s + 2 * s * T_ss ≥ (g_s + 2 * s * g_ss) / 4` and
+      `s * T_s ^ 2 / T ≤ s * g_s ^ 2 / (16 * g)`, so the last inequality
+      of that iff, for any `ε ≥ 0`, forces
+      `ρ_g * ρ_g'' + ρ_g' ^ 2 / 2 ≤ 4`. A part of `g` with `ρ_g'' ≥ 0`
+      and `ρ_g' > 2 * √2`, such as a line of slope above `3`, therefore
+      cannot be under the corner. The cause is the shape of the corner,
+      not its width. This is why no leaf of #12910 is cut; it is a
+      reason for that choice, and no lemma states it.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, the leaves of the model handle, with Proposition 4.30 for
-      margins read off a shape. The cut and its bounds generalize the ramp
-      of `N` and *The bounds on each leaf* of the upper stretch
-      (#12800), and are this design's.
-    - *Building issues*, in order, after the `rampLeafSq` building
-      issue of #12587, each with its blockers:
+      margins read off a shape. The cut generalizes the ramp of `N` of
+      the upper stretch (#12800), and is this design's.
+    - *Building issue*, after the `rampLeafSq` building issue of
+      #12587:
       - `cylinderCut` and `cylinderCut_def`, its exact values and bounds
         (`θ ≤`, `t ≤`, the values for `x ≤ 0` and `x ≥ 1`), the
         identity with `rampLeafSq` and
@@ -7043,14 +6983,6 @@ containing `ι '' closedBall 0 1`:
         `F' x ≥ 2 * x - 1` and `κ ≤ 3 / 4` beside the other bounds of
         the ramp (`Surround/CylinderCut.lean`), about 350 lines, blocked
         by the `rampLeafSq` building issue of #12587.
-      - The bounds on a cut leaf: the slopes and `ρ * |ρ''|` of *Slopes
-        over `y`*, the margins off the corner,
-        `isShapeLevelMarginAt_cylinderCut` and
-        `not_isShapeLevelMarginAt_cylinderCut` (same file), about
-        300 lines, blocked by the first and by the building issues of
-        `isShapeLevelMarginAt_iff_of_graph`,
-        `isShapeLevelMarginAt_of_graph` and
-        `isShapeLevelMarginAt_shapeGraphOverR_iff`.
 
   - *The end leaf of the flattening (#12975).* One leaf over `y > 0`,
     in the variable `y` of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, written over
@@ -7083,23 +7015,16 @@ containing `ι '' closedBall 0 1`:
       and the standard line `t = (s - 1) / 64` for `s ≥ s₀`. From
       `1 / 4 ≤ 1 - κ ≤ 1` and `1 / 128 < a_f ≤ 1 / 64`:
       `p_f ∈ Icc (5 / 8) (3 / 2)` and `s₀ ∈ Icc (9 / 8) (5 / 2)`.
-    - *The sufficient form of the cut*, with `ε_c = 3 / 8` for the `ε` of
-      `isShapeLevelMarginAt_cylinderCut`. Its first condition holds at
-      every `s ≥ 0`, not only on the ramp; its second holds for
-      `W ≥ 1 / 128` only on `Icc 0 s₀`. `g_f' = F' / 64 ∈ Icc 0 (1 / 64)`,
-      and `g_f'' = F'' / (4096 * a_f) ∈ Icc 0 (1 / (2048 * a_f))` is
+    - *The sufficient form of the ramp leaves.* For every `T_θ` with
+      `0 < θ ≤ 1 / 128`, `g_f` among them, at every `s ≥ 0`, not only on
+      the ramp, `T_θ' + 2 * s * max T_θ'' 0 ≤ 13 / 64`, which is at most
+      `1 - 2 * ε` for every `ε ≤ 3 / 8`. For `g_f`:
+      `g_f' = F' / 64 ∈ Icc 0 (1 / 64)`, and
+      `g_f'' = F'' / (4096 * a_f) ∈ Icc 0 (1 / (2048 * a_f))` is
       nonzero only for `s < s₀ ≤ 128 * a_f + 1 / 2 < 192 * a_f`, so
-      `2 * s * max g_f'' 0 ≤ 3 / 16` and
-      `g_f' + 2 * s * max g_f'' 0 ≤ 13 / 64 ≤ 1 - 2 * ε_c = 1 / 4`.
-      `g_f ≥ θ_f > 0`. For `s ≤ s₀`, `s * g_f' ^ 2 ≤ s₀ / 4096 ≤ 5 / 8192`,
-      so `4 * s * g_f' ^ 2 ≤ ε_c * W` for every `W ≥ 1 / 128`. On the
-      standard line `s * g_f' ^ 2 = s / 4096`, above `5 / 8192` once
-      `s > 5 / 2`; there the second condition needs `W ≥ s / 384`. So
-      `W ≥ max (1 / 128) (s / 384)` suffices at every `s ≥ 0`. The same
-      holds for every `T_θ` with `0 < θ ≤ 1 / 128`, with the same
-      constants. Over `y`, with `φ = ρ ^ 2`, the left side is
-      `max (φ'' / 2) (φ' / (2 * y))`, so this is the form of the
-      constraint of #12964 in one expression.
+      `2 * s * max g_f'' 0 ≤ 3 / 16`; the same holds for every such
+      `T_θ`, with the same constants. `g_f ≥ θ_f > 0`. Over `y`, with
+      `φ = ρ ^ 2`, the left side is `max (φ'' / 2) (φ' / (2 * y))`.
     - *The bounds of a leaf*, for every `T_θ` with
       `θ ∈ Icc (γ_e ^ 2) (1 / 128)`, `g_f` among them, at every `y > 0`,
       in the form that `IsMarginLeafFamily` takes. Write `ρ = √(T_θ (y ^ 2))`.
@@ -7164,21 +7089,11 @@ containing `ι '' closedBall 0 1`:
       `∂θ/∂τ ≥ ε * (θ + 1 / 128)`, and it gives the speed there,
       standard part included.
     - *What #12974 can use.* The leaf `g_f` is `rampLeafSq (θ_f + 1 / 128) 1`
-      exactly, so its cuts are not needed: the leaves of the upper
-      stretch for `θ ≥ θ_f` already continue it, with margin `1 / 3`,
-      `G = 1` and `B = 13 / 64`, so #12974 can take `θ₁ = θ_f` or any
-      `θ₁` in the range of `θ` of the hand-over. *What depends on `θ₁`*
-      then reads `Q ≥ √θ₁ ≥ γ_e`. Should #12974 still cut `g_f`, its
-      data are: the cylinder radius `√θ_f = 2 * γ_e ∈ Ioc 0 (1 / 100)`;
-      `s₀ = p_f + 64 * a_f ∈ Icc (9 / 8) (5 / 2)`, with `0 ≤ g_f'` and
-      `g_f` standard on `Ici s₀`; the height
-      `(s₀ - 1) / 64 = θ_f + a_f * (1 - κ)`, past which
-      `cylinderCut_comp_eq_rampLeafSq` applies to the cut at height `θ`
-      and width `θ + 1 / 128` once
-      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`; and `ε_c = 3 / 8` for
-      `isShapeLevelMarginAt_cylinderCut`, with any `W ≥ 1 / 128` at the
-      points `s ≤ s₀` of the corner and `W ≥ s / 384` at those past
-      `s₀`.
+      exactly, so it is not cut: the leaves of the upper stretch for `θ`
+      near `θ_f` continue it, with margin `1 / 3`, `G = 1` and
+      `B = 13 / 64`, and #12974 takes `θ₁ = θ_f` (*Fixing `θ₁`* in the
+      lower stretch). *What depends on `θ₁`* then reads
+      `Q ≥ √θ₁ = 2 * γ_e`.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Proposition 4.30 for margins read off a shape. The
       choice of the end leaf and the comparison with the leaves of
@@ -7186,10 +7101,9 @@ containing `ι '' closedBall 0 1`:
     - *Building issues*, in order, each with its blockers:
       - The sufficient form and the log-slope of the ramp leaves: for
         `θ ∈ Ioc 0 (1 / 128)`, at every `s ≥ 0`,
-        `deriv T_θ s + 2 * s * max (deriv^[2] T_θ s) 0 ≤ 13 / 64`; for
-        `s ∈ Icc 0 s₀`, `s * deriv T_θ s ^ 2 ≤ 5 / 8192`; the ranges of
-        `p` and `s₀`; and
-        the three bounds of the log-slope (`Surround/RampFamily.lean`),
+        `deriv T_θ s + 2 * s * max (deriv^[2] T_θ s) 0 ≤ 13 / 64`; the
+        ranges of `p` and `s₀`; and the three bounds of the log-slope
+        (`Surround/RampFamily.lean`),
         about 150 lines, blocked by the bounds building issue of the
         upper stretch (#12800).
       - The comparison of *The leaves of #12910 lie below*: for
@@ -7202,7 +7116,7 @@ containing `ι '' closedBall 0 1`:
         about 200 lines, blocked by the `growthProfile` and bounds
         building issues of #12910 (the pieces, the end leaf and
         `0 ≤ ∂G/∂Y`), by the `lineSqrtJoin` building issue of #12886
-        and by the first `cylinderCut` building issue of #12964.
+        and by the `cylinderCut` building issue of #12964.
 
   - *The slope raised to `1 / 2` at a growing scale (#13008).* The
     first stretch of the family of #12997, along the route of #13132
@@ -8153,9 +8067,10 @@ containing `ι '' closedBall 0 1`:
         `smoothedMin h M (O τ)`, which keeps a margin at every crossing
         (`isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`)
         and moves outward when its arguments do; a smoothed maximum
-        has no margin over steep parts (`not_isShapeLevelMarginAt_cylinderCut`,
-        so its pointwise form, which the approving review of #12969
-        asks for, is not needed here). For the minimum to be `M` on the
+        has no margin over steep parts (*No cut over steep parts* in
+        the sub-item of #12964, which no lemma states, so its pointwise
+        form, which the approving review of #12969 asks for, is not
+        needed here). For the minimum to be `M` on the
         Struwe piece and `O τ_d` on the line, `M` lies below the first
         and crosses the second outward.
       - `M` cannot simply be the hyperbola `ρ ^ 2 = c + (y - y₀) ^ 2 / d_A ^ 2`
@@ -8587,7 +8502,7 @@ containing `ι '' closedBall 0 1`:
         `exists_handoverProfile_bounds` and
         `exists_handoverProfile_motion` (same file), about 400 lines,
         blocked by the second and third, by the fourth and fifth
-        building issues of #13009 and by the first `cylinderCut`
+        building issues of #13009 and by the `cylinderCut`
         building issue of #12964 (for `T_θ ≥ θ` and
         `T_θ s ≥ (s - 1) / 64`). This item defines no predicate;
         #12993 states the family with `IsMarginLeafFamily` from these.
@@ -8828,13 +8743,14 @@ containing `ι '' closedBall 0 1`:
       `γ ≤ γ'_A ≤ 1 / 160`, `γ ^ 2 / 13 ≤ 1 / 4`, so one margin
       serves the whole family, a power of `γ`, uniformly in `δ₀`. The
       steep parts of the leaves of #12910, on which a cylinder cut has
-      no margin (`not_isShapeLevelMarginAt_cylinderCut`), are never cut:
+      no margin (*No cut over steep parts* in the sub-item of #12964),
+      are never cut:
       #13008 and #13009 raise the slope of the line and grow the scale
       instead, and #13010 replaces the Struwe piece and its join by the
       turn `M` before the blend starts. So the family uses no
-      `cylinderCut`, and the pointwise form of
-      `not_isShapeLevelMarginAt_cylinderCut` and the chain-rule forms of
-      the cut (approving review of #12969) are not needed here.
+      `cylinderCut`, and a lemma for that obstruction, in pointwise form,
+      and the chain-rule forms of the cut (approving review of #12969)
+      are not needed here.
     - *The bounds on each leaf*, for every `τ ∈ Ioc (τ₁ - 1 / 2) τ_B`
       and every `y > 0`, in
       `Q τ y = flatteningProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀`,
@@ -9916,8 +9832,9 @@ containing `ι '' closedBall 0 1`:
       `c ∈ Icc 0 1` and `C²` functions `T₁`, `T₂` at `s`,
       `L ((1 - c) * T₁ + c * T₂) s ≤ (1 - c) * L T₁ s + c * L T₂ s`.
       With `L G ≤ 1 - 2 * ε_A` (G2) and `L T_θ ≤ 13 / 64 ≤ 1 - 2 * (3 / 8)`
-      (*The sufficient form of the cut*, for every `θ ∈ Ioc 0 (1 / 128)`),
-      every leaf has `L (T σ) ≤ 1 - 2 * ε_A`, as `ε_A ≤ 3 / 8`, and
+      (*The sufficient form of the ramp leaves* of #12975, for every
+      `θ ∈ Ioc 0 (1 / 128)`), every leaf has `L (T σ) ≤ 1 - 2 * ε_A`, as
+      `ε_A ≤ 3 / 8`, and
       `isShapeLevelMarginAt_of_graph` gives the margin `ε_A` at every
       `s ≥ 0`, the axis included, with no corner to control. Over `y`,
       `isShapeLevelMarginAt_shapeGraphOverR_iff` moves it to
