@@ -145,12 +145,13 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
-/-! Most results of this file take the same hypotheses: those below, on the connection form `α`,
-the symplectic tube `Ψ`, the section `s`, the function `h`, the band `|r| < r₁` (`hbandr`) and
-the tube primitive `hprim`, and in each of the two sections that follow, the data `W`, `ι`, `ε`
-and `e` of the gluing. They are section variables, and each result includes the ones it uses. -/
+/-! Most results of this file take the same hypotheses: those below, on the dimension of `E`
+(`hn`), the connection form `α`, the symplectic tube `Ψ`, the section `s`, the function `h`, the
+band `|r| < r₁` (`hbandr`) and the tube primitive `hprim`, and in each of the two sections that
+follow, the data `W`, `ι`, `ε` and `e` of the gluing. They are section variables, and each
+result includes the ones it uses. -/
 
-variable
+variable (hn : Module.finrank ℝ E = n + 1)
   (hk : 0 < k) (hα : IsCircleConnectionForm α)
   (hασ : hα.curvature = -(2 * π) • σ)
   {τ : SmoothForm IB B ℝ 2}
@@ -444,6 +445,7 @@ theorem mpullback_completionMap_completionEnd_apply
 
 omit [I.Boundaryless] [T2Space M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
+include hn in
 /-- **A map of a strong filling pulling back `σ` is a local diffeomorphism on the interior.**
 Let `ι : W → M` take values in `nonzeroOpens hs`, be smooth as a map to `nonzeroOpens hs`, and
 pull the restriction of `σ` to `nonzeroOpens hs` back to the symplectic form `σ_W` of a strong
@@ -454,14 +456,14 @@ theorem isLocalDiffeomorphAt_of_mpullback_nonzeroOpens (hW : IsStrongFilling σW
     {ι : C(W, M)} (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
     (hισ : SmoothForm.mpullback _ hιs
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-    (hdim : Module.finrank ℝ E = n + 1) :
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW) :
     ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p := fun _ hp ↦
   IsLocalDiffeomorphAt.subtypeVal_comp_iff.2
     (((SmoothTwoForm.isSymplecticMap_iff_mpullback_eq hιs).2 hισ).isLocalDiffeomorphAt
-      hW.isSymplectic.isNondegenerate hιs (finrank_euclideanSpace_fin.trans hdim.symm) hp)
+      hW.isSymplectic.isNondegenerate hιs (finrank_euclideanSpace_fin.trans hn.symm) hp)
 
-include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι in
+include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ
+  hιY hεr hcollar in
 /-- **The interior diffeomorphism of the truncation is symplectic.** In the setting of
 `truncationInteriorDiffeomorph` and of `mpullback_radialMap_eq_completionForm`, suppose that `ι`,
 read as a smooth map to `nonzeroOpens hs`, pulls the restriction of `σ` back to `σ_W` and sends
@@ -474,20 +476,11 @@ restriction of `σ` to `nonzeroOpens hs` back to the restriction to that interio
 `W'`, the pull-back of `completionForm` along the inclusion of `W'` in the completion. -/
 theorem isSymplecticMap_truncationInteriorDiffeomorph
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     (hιinj : Function.Injective ι)
     (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
-        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
-    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
-    (hισ : SmoothForm.mpullback _ hιs
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
-      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩) :
+        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     haveI := hW.isManifold_truncationChartedSpace
       (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
@@ -502,9 +495,9 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph
           hW.completionForm))
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ)
       (truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε
-        (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar hιinj
+        (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
         hband hcover) := by
-  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
   have _ := hW.isManifold_truncationChartedSpace hT.le
@@ -653,7 +646,8 @@ theorem correctedPrimitive_apply_mfderiv_completionMap
       ((neg_neg_of_pos hW.collarWidth_pos).trans_le ht.1) ht.2
       ((radialRadius_le (Int.cast_pos.2 hk) hε.le hkε.le ht.1).trans_lt hεr) x htc hGd hG v
 
-include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι in
+include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ
+  hιY hεr hcollar in
 /-- **The interior diffeomorphism of the truncation pulls the corrected primitive back to the
 Liouville primitive.** In the setting of `isSymplecticMap_truncationInteriorDiffeomorph`, the
 diffeomorphism `truncationInteriorDiffeomorph`, from the charted interior of the truncation
@@ -663,26 +657,17 @@ of `ι_{Y'} σ_{W'}`, where `σ_{W'}` and `Y'` are the pull-backs of `completion
 `completionField` along the inclusion of `W'` in the completion. -/
 theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     (hιinj : Function.Injective ι)
     (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
-        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
-    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
-    (hισ : SmoothForm.mpullback _ hιs
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
-      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩) :
+        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     haveI := hW.isManifold_truncationChartedSpace
       (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     mpullback (𝓡 (n + 1)) I
         (truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε
-          (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar hιinj
+          (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
           hband hcover)
         (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
           ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
@@ -695,7 +680,7 @@ theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive
                 (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le)
               finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight)
             hW.completionForm).val) := by
-  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
   have _ := hW.isManifold_truncationChartedSpace hT.le

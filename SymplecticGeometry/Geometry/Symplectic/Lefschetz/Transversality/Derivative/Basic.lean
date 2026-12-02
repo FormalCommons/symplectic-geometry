@@ -115,7 +115,10 @@ so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotien
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The same argument for
 the `(1,0)`-part of the derivative of a section is
 `SymplecticGeometry.RescaledUnitaryCharts.oneZeroPart_powerConnection_chart_symm_eq_zero_iff`;
-both go through `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`.
+both go through `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`. At the
+centre `0` the pushed-forward structure is `J₀` and the inverse chart sends `0` to `x`, so the
+reading of `∂` vanishes at `0` exactly when `∂` of the pencil quotient vanishes at `x`
+(`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_zero_eq_zero_iff`).
 
 ## At the centre of the chart
 
@@ -540,6 +543,17 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
     stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
       (J.chartPushforward_mul_self _ hz) hJ, delFunction_symm_eq_zero_iff (D.chart k x) hz,
     flatDelWith_def, funext (D.quotientReading_eq_pencilQuotient k x s)]
+
+/-- **The reading of `∂` of the pencil quotient vanishes at the centre exactly where `∂` of the
+quotient vanishes at `x`.** For `k₀ ≤ k`, the reading of `∂` of the pencil quotient in the chart
+centred at `x` is zero at `0` if and only if `J.delFunction (pencilQuotient k s)` vanishes at
+`x`. -/
+theorem quotientDelReading_zero_eq_zero_iff [DecidableEq ι] {k : ℕ} (hk : k₀ ≤ k) {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} :
+    D.quotientDelReading k x s 0 = 0 ↔ J.delFunction (pencilQuotient k s) x = 0 := by
+  rw [D.quotientDelReading_eq_zero_iff (D.zero_mem_chart_target hk x)
+    (by rw [D.chartPushforward_zero_eq hk x, sub_self, norm_zero]; exact one_pos),
+    D.chart_symm_zero hk x]
 
 /-- At the centre of the chart, where the pushed-forward structure is `J₀`, the coordinates of
 the reading of `∂` of the pencil quotient are the values of the flat `∂`
