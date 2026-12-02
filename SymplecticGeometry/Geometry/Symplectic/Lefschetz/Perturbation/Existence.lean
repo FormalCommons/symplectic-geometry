@@ -126,9 +126,9 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
               D.jetNorm k 2 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam) ∧
             IsLefschetzPencil σ J' B (fun y : B.complOpens ↦ pencilMap k s y) ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-              ProjectiveLine.zeroOne ∧
+              (ProjectiveLine.coordinatePoint 1) ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-              ProjectiveLine.oneZero ∧
+              (ProjectiveLine.coordinatePoint 0) ∧
             (∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
               IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
               ‖J.dbarFunction (pencilQuotient k s) y‖ <
@@ -194,7 +194,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     rw [← Finset.mem_coe, hT, mem_union, mem_ofPred_eq]
   -- The shifts of the critical values, which also keep them off `[0 : 1]` and `[1 : 0]`.
   set F : Set (Projectivization ℂ (Fin 2 → ℂ)) :=
-    {ProjectiveLine.zeroOne, ProjectiveLine.oneZero}
+    {ProjectiveLine.coordinatePoint 1, ProjectiveLine.coordinatePoint 0}
   let j : M → Fin 2 := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then 0 else 1
   let q : M → ℂ := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then
     D.quotientReading k a (s₀ k) 0 else D.quotientReading k a (fun y ↦ (s₀ k y).swap) 0

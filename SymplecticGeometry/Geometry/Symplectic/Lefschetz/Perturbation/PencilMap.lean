@@ -105,20 +105,22 @@ same point (`SymplecticGeometry.pencilMap_eq_mk_inner`). -/
 noncomputable def pencilMap (k : ℤ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
     ℙ ℂ (Fin 2 → ℂ) :=
   let e := if (s y).1 = 0 then (s y).2 else (s y).1
-  if h : ![inner ℂ e (s y).1, inner ℂ e (s y).2] = 0 then ProjectiveLine.oneZero else mk ℂ _ h
+  if h : ![inner ℂ e (s y).1, inner ℂ e (s y).2] = 0 then ProjectiveLine.coordinatePoint 0
+  else mk ℂ _ h
 
 open Classical in
 theorem pencilMap_def (k : ℤ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
     pencilMap k s y =
       let e := if (s y).1 = 0 then (s y).2 else (s y).1
-      if h : ![inner ℂ e (s y).1, inner ℂ e (s y).2] = 0 then ProjectiveLine.oneZero
+      if h : ![inner ℂ e (s y).1, inner ℂ e (s y).2] = 0 then ProjectiveLine.coordinatePoint 0
       else mk ℂ _ h :=
   (rfl)
 
 variable {s : Π y, PowerBundle P k y × PowerBundle P k y}
 
 /-- Where both components of the pair vanish, the pencil map is `[1 : 0]`. -/
-theorem pencilMap_of_eq_zero (h : s y = 0) : pencilMap k s y = ProjectiveLine.oneZero := by
+theorem pencilMap_of_eq_zero (h : s y = 0) :
+    pencilMap k s y = ProjectiveLine.coordinatePoint 0 := by
   rw [pencilMap_def]
   simp [h]
 
@@ -292,9 +294,9 @@ theorem affineChart_pencilMap_of_mem_affineOpen (h : pencilMap k s y ∈ affineO
   by_cases h₁ : (s y).1 = 0
   · by_cases h₂ : (s y).2 = 0
     · have hs : s y = 0 := Prod.ext h₁ h₂
-      rw [pencilMap_of_eq_zero hs, ProjectiveLine.oneZero_def,
-        pencilQuotient_eq_zero_of_fst_eq_zero h₁, affineChart_mk]
-      simp
+      rw [pencilMap_of_eq_zero hs, pencilQuotient_eq_zero_of_fst_eq_zero h₁,
+        ProjectiveLine.affineChart_coordinatePoint]
+      exact Pi.zero_def
     · have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
         (PowerBundle.finrank_eq_one P k y) (w := s y) h₂).2 fun hs ↦ h₂ (congrArg Prod.snd hs)
       rw [pencilMap_eq_mk_inner h₀, mk_mem_affineOpen_iff] at h
@@ -307,8 +309,7 @@ theorem snd_ne_zero_of_pencilMap_mem_affineOpen_one (h : pencilMap k s y ∈ aff
     (s y).2 ≠ 0 := by
   intro h₂
   by_cases h₁ : (s y).1 = 0
-  · rw [pencilMap_of_eq_zero (Prod.ext h₁ h₂), ProjectiveLine.oneZero_def,
-      mk_mem_affineOpen_iff] at h
+  · rw [pencilMap_of_eq_zero (Prod.ext h₁ h₂)] at h
     simp at h
   · have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
       (PowerBundle.finrank_eq_one P k y) (w := s y) h₁).2 fun hs ↦ h₁ (congrArg Prod.fst hs)

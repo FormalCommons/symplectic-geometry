@@ -69,7 +69,7 @@ the count reads `χ(X) = 4 - 4g + ℓ`.
 
 public section
 
-open Set TauCeti Module Projectivization
+open Set TauCeti Module Projectivization SymplecticGeometry.ProjectiveLine
 open scoped Manifold LinearAlgebra.Projectivization
 
 namespace SymplecticGeometry
