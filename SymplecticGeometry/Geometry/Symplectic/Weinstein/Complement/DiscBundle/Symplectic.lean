@@ -1022,7 +1022,7 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens {n :
       hprim hW ι hε hkε hsrc e he hι hpq hn hεr hcollar hιs hισ hιY hιinj hband,
     fun φ r hr hkr ↦ ?_,
     notMem_image_discBundleEmbedding_iff f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε
-      hkε hsrc e he hι hpq hn hεr hcollar hιinj hband hcover hιs hισ hιY⟩
+      hkε hsrc e he hι hpq hn hεr hcollar hιs hισ hιY hιinj hband hcover⟩
   · rw [hΘ, discBundleEmbedding_discBundleZeroSection]
   · have hx := discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs
       h0 hι hpq φ hr hkr
