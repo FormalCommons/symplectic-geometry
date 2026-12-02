@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import Mathlib.Algebra.Order.Star.Real
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -95,7 +96,9 @@ derivative of the chart: since `ω₀(u, J₀ u) = ‖u‖ ^ 2`, the two differ 
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le_of_norm_le_one`), and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le` bounds the derivative
   of `J_z` by `bound 1 / √k`, so at the centre by `bound 1 * k ^ (-1/2)`
-  (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`).
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`), and there
+  by `max (bound 1) 0` for every `k ≠ 0`
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le_max_bound`).
 * `SymplecticGeometry.RescaledUnitaryCharts.isSymplecticBallEmbedding_chart_symm_smul`: the
   inverse of the chart centred at `x`, precomposed with the dilation by `√(2π k)`, is a symplectic
   embedding of the closed ball of radius `δ` into `(M, σ)` when `√(2π k) δ < ρ₀ √k`.
@@ -655,6 +658,17 @@ theorem norm_fderiv_chartPushforward_zero_le (hρ₀ : 0 < ρ₀) {k : ℕ} (hk 
       D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
   rw [← Real.inv_sqrt_eq_rpow]
   exact D.norm_fderiv_chartPushforward_le hk x (zero_mem_ball hρ₀ hk0)
+
+/-- For `ρ₀ > 0` and `k ≠ 0`, the derivative at the centre `0` of the structure `J` pushed
+forward by the chart centred at `x` has operator norm at most `max (D.bound 1) 0`, a bound
+independent of `k` and `x`. -/
+theorem norm_fderiv_chartPushforward_zero_le_max_bound (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (x : M) :
+    ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ ≤
+      max (D.bound 1) 0 :=
+  (D.norm_fderiv_chartPushforward_le hk x (zero_mem_ball hρ₀ hk0)).trans <|
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (inv_nonneg.2 (Real.sqrt_nonneg _))).trans
+      (mul_le_of_le_one_right (le_max_right _ _) (Real.inv_sqrt_natCast_le_one k))
 
 /-- On a boundaryless manifold, the structure `J` pushed forward by the chart centred at `x` is
 differentiable at the centre `0`. -/
