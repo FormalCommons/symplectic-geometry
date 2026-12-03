@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Density.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Measure
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
+import SymplecticGeometry.LinearAlgebra.Alternating.Sign
 import TauCeti.Geometry.Manifold.Density.TopForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Operations
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
@@ -45,14 +46,15 @@ against `|φ|` over a piece is computed in coordinates by
 `TauCeti.setIntegral_chartRiemannianVolume`. The chart coefficient of `φ`, with the signs of an
 orientation lift, is the chart coefficient of the density `φ.toDensity o`
 (`TauCeti.RoughDensity.inChartAt_toDensity`), and under the sign condition that density is `|φ|`
-(`TauCeti.RoughForm.toDensity_apply_eq_abs`).
+(`TauCeti.RoughForm.toDensity_apply_eq_abs`, the pointwise form of
+`AlternatingMap.toDensity_apply_eq_abs`).
 
 ## Main results
 
 * `TauCeti.RoughForm.setIntegral_measure_of_subset`: the integral against `|φ|` over a
   measurable subset of a chart source, in coordinates.
-* `TauCeti.RoughForm.toDensity_apply_eq_abs`: for a form nonnegative for the orientation, its
-  density is its absolute value.
+* `TauCeti.RoughForm.toDensity_apply_eq_abs`: at a point where a form is nonnegative for the
+  orientation, its density there is its absolute value.
 * `TauCeti.signBasis_mul_signedInChartAt_eq_abs`: for a form nonnegative for the orientation,
   the signed chart coefficient is the absolute value of the chart coefficient.
 * `TauCeti.signBasis_orientationAt_mul_nonneg_of_iff`: the sign condition on `φ`, for an
@@ -79,24 +81,21 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsManifold I 1 M] {k : ℕ}
 
 /-- **The density of a top form nonnegative for the orientation.** Let `φ` be a top form which,
-at every point, is nonnegative on the positively oriented bases of the tangent space and
-nonpositive on the negatively oriented ones. Then its density `φ.toDensity o` is `|φ|`: on every
-tuple `v` of tangent vectors it takes the value `|φ(v)|`. -/
+at the point `x`, is nonnegative on the positively oriented bases of the tangent space and
+nonpositive on the negatively oriented ones. Then its density `φ.toDensity o` at `x` is `|φ x|`:
+on every tuple `v` of tangent vectors at `x` it takes the value `|φ x v|`. -/
 theorem RoughForm.toDensity_apply_eq_abs (o : Manifold.Orientation I M (Fin k))
-    {φ : RoughForm I M ℝ k}
-    (hφ : ∀ x (c : Basis (Fin k) ℝ (TangentSpace I x)),
+    {φ : RoughForm I M ℝ k} {x : M}
+    (hφ : ∀ c : Basis (Fin k) ℝ (TangentSpace I x),
       0 ≤ (Orientation.signBasis (o.orientationAt x) c : ℝ) * φ x c)
-    (x : M) (v : Fin k → TangentSpace I x) : φ.toDensity o x v = |φ x v| := by
+    (v : Fin k → TangentSpace I x) : φ.toDensity o x v = |φ x v| := by
   have := o.fact_finrank_tangentSpace x
+  -- `RoughForm.toDensity` is not exposed, so pass to the linear-algebra density through a basis.
   let c := finBasisOfFinrankEq ℝ (TangentSpace I x) (Fact.out : finrank ℝ (TangentSpace I x) = k)
-  have h := congrArg (fun f ↦ f v) (AlternatingMap.eq_smul_basis_det c (φ x).toAlternatingMap)
-  simp only [smul_apply, smul_eq_mul, ContinuousAlternatingMap.coe_toAlternatingMap] at h
-  have hs : |((o.orientationAt x).signBasis c : ℝ)| = 1 := by
-    rw [← Int.cast_abs, Int.isUnit_iff_abs_eq.1 (Units.isUnit _), Int.cast_one]
-  have hc := hφ x c
-  rw [← φ.toDensity_apply_basis] at hc
-  rw [(φ.toDensity o x).apply_eq_abs_det_mul c, ← abs_of_nonneg hc, φ.toDensity_apply_basis,
-    abs_mul, hs, one_mul, h, abs_mul, mul_comm]
+  rw [(φ.toDensity o x).apply_eq_abs_det_mul c, φ.toDensity_apply_basis,
+    ← ContinuousAlternatingMap.coe_toAlternatingMap,
+    ← AlternatingMap.toDensity_apply_basis, ← Density.apply_eq_abs_det_mul,
+    AlternatingMap.toDensity_apply_eq_abs hφ]
 
 /-- **The signed chart coefficient of a nonnegative top form.** Let `φ` be a top form which, at
 every point, is nonnegative on the positively oriented bases of the orientation of the lift `l`
@@ -113,7 +112,8 @@ theorem signBasis_mul_signedInChartAt_eq_abs (l : Manifold.OrientationLift I M (
       |φ.inChartAt α (extChartAt I α x) b| := by
   rw [← RoughDensity.inChartAt_toDensity,
     RoughDensity.inChartAt_of_mem_target _ _ _ ((extChartAt I α).map_source hx),
-    RoughForm.toDensity_apply_eq_abs _ (by simpa using hφ), RoughForm.inChartAt_apply]
+    RoughForm.toDensity_apply_eq_abs _ (fun c ↦ by simpa using hφ _ c),
+    RoughForm.inChartAt_apply]
 
 namespace RoughForm
 
