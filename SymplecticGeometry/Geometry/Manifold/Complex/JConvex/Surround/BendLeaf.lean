@@ -10,6 +10,10 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Axis
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweMargin
 
 /-!
 # The bent leaf past the Struwe stretch
@@ -72,7 +76,20 @@ It then defines the bent leaf itself, a radius over the height `R`:
   (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`), `1 / d` on the line, and between
   the two on the join.
   So the leaf is monotone (`SymplecticGeometry.monotone_bendLeaf`) and at least its cylinder
-  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`).
+  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`);
+* its margin `d² / 50`, under `82 K δ ≤ ℓ d³`, at every height `R > 0` where it is at most
+  `ℓ d³ / 2` (`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`), proved piece by piece:
+  - up to `H + δ / 5`, the cylinder and the turn have the margin `1 / 10`
+    (`SymplecticGeometry.isShapeLevelMarginAt_mul_axisStruweLeaf_sub_div_of_le`), that of
+    `axisStruweLeaf` rescaled by `δ` (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`) and moved
+    out by `H - 7 δ` (`IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`);
+  - the Struwe piece, up to the radius `2 K δ`, has `1 / (8 (1 + log (2 K))) ≥ d² / 50`
+    (`SymplecticGeometry.isShapeLevelMarginAt_mul_axisStruweLeaf_of_le`), read over `R` through
+    `SymplecticGeometry.struweShape_exp_mul_axisStruweLeaf`;
+  - from `H + δ` on, the join with the line keeps `d² / 50`
+    (`SymplecticGeometry.isShapeLevelMarginAt_smoothedMin_mul_axisStruweLeaf`): the line has
+    `d² / (8 (1 + d²))` there, and near the crossing the gaps above place the profile in
+    `(K δ / 2, 2 K δ]`, where its slope is at most `3 / d`.
 
 ## References
 
@@ -412,6 +429,22 @@ theorem struweShape_exp_eq_add_mul (hδ : 0 < δ) (ℓ d : ℝ) {r : ℝ} (hr : 
   field_simp
   ring
 
+/-- **The Struwe piece of the profile, read back over `r`.** For `0 < δ`, `K = exp (4 / d²)`,
+`H = ℓ + δ * struweLineOffset d` and a height `R` with `(R - H) / δ ≥ 1 / 10`, Struwe's shape
+with value `ℓ + d K δ` at `K δ` takes the value `R` at the radius `δ * A ((R - H) / δ)` of the
+profile, `A = SymplecticGeometry.axisStruweLeaf`. -/
+theorem struweShape_exp_mul_axisStruweLeaf (hδ : 0 < δ) {ℓ R : ℝ}
+    (hv : 1 / 10 ≤ (R - (ℓ + δ * struweLineOffset d)) / δ) :
+    struweShape δ (exp (4 / d ^ 2)) (ℓ + d * exp (4 / d ^ 2) * δ)
+      (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) = R := by
+  set v := (R - (ℓ + δ * struweLineOffset d)) / δ with hv_def
+  have hA : 1 < axisStruweLeaf v :=
+    axisStruweLeaf_eqOn_struweOverR hv ▸ one_lt_struweOverR (by linarith)
+  rw [struweShape_exp_eq_add_mul hδ ℓ d (by nlinarith), mul_div_cancel_left₀ _ hδ.ne',
+    struweShape_axisStruweLeaf hv, hv_def]
+  field_simp
+  ring
+
 /-- **The line of the bent leaf.** For `0 < δ` and `0 < d`, the bent leaf is the line
 `(R - ℓ) / d` at every height `R` where the profile `δ * A ((R - H) / δ)` of
 `SymplecticGeometry.bendLeaf` is at least `2 K δ`, with `K = exp (4 / d²)` and
@@ -441,10 +474,7 @@ theorem bendLeaf_eq_of_le (hδ : 0 < δ) (hd : 0 < d) {ℓ R : ℝ}
     rw [not_le, hRv]
     nlinarith
   -- At the height `R`, the Struwe piece is at the radius `δ * A v`.
-  have hS : struweShape δ K (ℓ + d * K * δ) (δ * axisStruweLeaf v) = R := by
-    rw [struweShape_exp_eq_add_mul hδ ℓ d (by nlinarith), mul_div_cancel_left₀ _ hδ.ne',
-      struweShape_axisStruweLeaf (by linarith), hRv]
-    ring
+  have hS := struweShape_exp_mul_axisStruweLeaf (d := d) (ℓ := ℓ) hδ (show 1 / 10 ≤ v by linarith)
   have h := struweShape_sub_div_add_le_of_le hd hδ le_rfl ℓ hR
   rw [hS] at h
   rw [bendLeaf_def, ite_eq_right hRH]
@@ -543,6 +573,301 @@ theorem axisTurnRadius_mul_le_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d �
   · exact (bendLeaf_eqOn_Iic hδ ℓ d h).ge
   · exact (bendLeaf_eqOn_Iic hδ ℓ d (le_refl R₀)).symm.le.trans
       (monotone_bendLeaf hδ hd hd₂ ℓ h)
+
+/-! ### The margin -/
+
+/-- **The margin of the profile on its cylinder and turn.** For `0 < δ`, `7 δ ≤ H`, `0 < R` and
+`R ≤ H + δ / 5`, the profile `r = δ * A ((R - H) / δ)`, `A = SymplecticGeometry.axisStruweLeaf`,
+has the margin `1 / 10` at its point over `R`: below `H - 7 δ` it is the cylinder `r = κ₀ δ`, of
+margin `1 / 2`, and above it is the curve `r = A (y - 7)` of
+`SymplecticGeometry.isShapeLevelMarginAt_axisStruweLeaf_of_le_one_fifth`, rescaled by `δ` and
+shifted outwards by `H - 7 δ`. -/
+theorem isShapeLevelMarginAt_mul_axisStruweLeaf_sub_div_of_le (hδ : 0 < δ) {H R : ℝ}
+    (hH : 7 * δ ≤ H) (hR : 0 < R) (hRH : R ≤ H + δ / 5) :
+    IsShapeLevelMarginAt (1 / 10) (shapeGraphOverR fun R ↦ δ * axisStruweLeaf ((R - H) / δ))
+      (R ^ 2, (δ * axisStruweLeaf ((R - H) / δ)) ^ 2) := by
+  have hA₀ (v : ℝ) : 0 < axisStruweLeaf v := by linarith [le_axisStruweLeaf v]
+  rcases le_or_gt R (H - 7 * δ) with h | h
+  · -- On the cylinder `r = κ₀ δ` the margin is `1 / 2`.
+    have he : (fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) =ᶠ[𝓝 R]
+        fun _ ↦ axisTurnRadius * δ := by
+      filter_upwards [Iio_mem_nhds (show R < H - 2 * δ / 9 by linarith)] with R' hR'
+      have hv : (R' - H) / δ ∈ Iic (-2 / 9) := by
+        rw [mem_Iic, div_le_iff₀ hδ]
+        linarith [mem_Iio.1 hR']
+      rw [axisStruweLeaf_eqOn_Iic hv, mul_comm]
+    have hκ : 0 < axisTurnRadius * δ := mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) hδ
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
+    rw [isShapeLevelMarginAt_shapeGraphOverR_iff contDiffAt_const hR hκ]
+    have h₂ : iteratedDeriv 2 (fun _ : ℝ ↦ axisTurnRadius * δ) R = 0 := by
+      simp [iteratedDeriv_succ]
+    rw [deriv_const, h₂]
+    have h₁ : 2 * (1 / 10 : ℝ) / (axisTurnRadius * δ) ≤ 1 / (axisTurnRadius * δ) :=
+      div_le_div_of_nonneg_right (by norm_num) hκ.le
+    refine ⟨by norm_num, ?_, ?_, ?_⟩ <;> simpa using h₁
+  -- On the turn, the curve `r = A (y - 7)` rescaled by `δ` and shifted by `H - 7 δ`.
+  set y := (R - (H - 7 * δ)) / δ with hy_def
+  have hy : 0 < y := div_pos (by linarith) hδ
+  have hδy : δ * y = R - (H - 7 * δ) := by
+    rw [hy_def]
+    field_simp
+  have hA : ContDiff ℝ 2 axisStruweLeaf := contDiff_axisStruweLeaf.of_le (by simp)
+  have h₀ := isShapeLevelMarginAt_axisStruweLeaf_of_le_one_fifth ⟨le_rfl, by norm_num⟩ hy
+    (by rw [hy_def, sub_le_iff_le_add, div_le_iff₀ hδ]; linarith)
+  have hc : ContDiffAt ℝ 2 (fun y ↦ axisStruweLeaf (y - 7)) y :=
+    hA.contDiffAt.comp y (contDiffAt_id.sub contDiffAt_const)
+  -- The curve `r = A (y - 7)` rescaled by `δ` is `r = ρ R`.
+  set ρ : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - 7 * δ) / δ) with hρ_def
+  have hρ (y : ℝ) : ρ (δ * y) = δ * axisStruweLeaf (y - 7) := by
+    simp only [hρ_def]
+    rw [show δ * y - 7 * δ = δ * (y - 7) by ring, mul_div_cancel_left₀ _ hδ.ne']
+  have hρc : ContDiffAt ℝ 2 ρ (R - (H - 7 * δ)) :=
+    contDiffAt_const.mul (hA.comp ((contDiff_id.sub contDiff_const).div_const δ)).contDiffAt
+  have h₁ : IsShapeLevelMarginAt (1 / 10) (shapeGraphOverR ρ)
+      ((R - (H - 7 * δ)) ^ 2, ρ (R - (H - 7 * δ)) ^ 2) := by
+    have h := h₀.shapeGraphOverR_rescale hδ hc hy (hA₀ _)
+    have e : (fun R' ↦ δ * (fun y ↦ axisStruweLeaf (y - 7)) (R' / δ)) = ρ := funext fun R' ↦ by
+      rw [← hρ, mul_div_cancel₀ _ hδ.ne']
+    rwa [e, ← hρ, hδy] at h
+  have h₂ := h₁.shapeGraphOverR_comp_sub (by linarith) hρc (by linarith) (mul_pos hδ (hA₀ _))
+    (deriv_const_mul_comp_sub_div_const hδ.ne' _ _ _ ▸ deriv_axisStruweLeaf_nonneg _)
+  have e : (fun R' ↦ ρ (R' - (H - 7 * δ))) = fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
+    funext fun R' ↦ by simp only [hρ_def]; ring_nf
+  rwa [e, show ρ (R - (H - 7 * δ)) = δ * axisStruweLeaf ((R - H) / δ) from congrFun e R] at h₂
+
+/-- **The margin of the profile on its Struwe piece.** Let `0 < δ`, `0 < d ≤ 1 / 2`,
+`K = exp (4 / d²)`, `H = ℓ + δ * struweLineOffset d` and `82 K δ ≤ ℓ d³`. At every height `R` with
+`(R - H) / δ > 1 / 5` where the profile `r = δ * A ((R - H) / δ)`,
+`A = SymplecticGeometry.axisStruweLeaf`, is at most `2 K δ`, it has the margin `d² / 50`: it is
+Struwe's shape with value `ℓ + d K δ` at `K δ` read over `R`, whose margin on `(δ, 2 K δ]` is
+`1 / (8 (1 + log (2 K)))` (`SymplecticGeometry.isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`,
+with `m = ℓ`), and `log (2 K) ≤ 47 / (10 d²)`. -/
+theorem isShapeLevelMarginAt_mul_axisStruweLeaf_of_le (hδ : 0 < δ) (hd : 0 < d)
+    (hd₂ : d ≤ 1 / 2) {ℓ R : ℝ} (hℓ : 82 * exp (4 / d ^ 2) * δ ≤ ℓ * d ^ 3)
+    (hv : 1 / 5 < (R - (ℓ + δ * struweLineOffset d)) / δ)
+    (hR : δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ) ≤
+      2 * exp (4 / d ^ 2) * δ) :
+    IsShapeLevelMarginAt (d ^ 2 / 50)
+      (shapeGraphOverR fun R ↦ δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ))
+      (R ^ 2, (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) ^ 2) := by
+  set K := exp (4 / d ^ 2)
+  set H := ℓ + δ * struweLineOffset d with hH_def
+  set S := struweShape δ K (ℓ + d * K * δ) with hS_def
+  set r := δ * axisStruweLeaf ((R - H) / δ) with hr_def
+  have hK : 1 ≤ K := one_le_exp (by positivity)
+  have hΨ := mul_exp_div_four_le_struweLineOffset hd hd₂
+  have hℓ₀ : 0 < ℓ := by
+    by_contra! h
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg h (pow_pos hd 3).le, exp_pos (4 / d ^ 2)]
+  have hA : 1 < axisStruweLeaf ((R - H) / δ) := by
+    rw [axisStruweLeaf_eqOn_struweOverR (mem_Ici.2 (by linarith : (1 / 10 : ℝ) ≤ (R - H) / δ))]
+    exact one_lt_struweOverR (by linarith)
+  have hr : δ < r := by nlinarith
+  have hR₀ : 0 < R := by
+    have := (lt_div_iff₀ hδ).1 hv
+    have : 0 ≤ δ * struweLineOffset d := mul_nonneg hδ.le (le_trans (by positivity) hΨ)
+    linarith
+  have hSr : S r = R := struweShape_exp_mul_axisStruweLeaf hδ (by linarith)
+  -- The radius `ρ (R)` of the profile inverts Struwe's shape near `r`.
+  have hP : ContinuousAt (fun r' ↦ struweShape 1 1 0 (r' / δ)) r :=
+    ((contDiffOn_struweShape (n := 0) one_pos le_rfl 0).continuousOn.continuousAt
+      (Ioi_mem_nhds ((one_lt_div hδ).2 hr))).comp (f := fun r' ↦ r' / δ) (by fun_prop)
+  have hPr : struweShape 1 1 0 (r / δ) = (R - H) / δ := by
+    rw [hr_def, mul_div_cancel_left₀ _ hδ.ne', struweShape_axisStruweLeaf (by linarith)]
+  have hinv : ∀ᶠ r' in 𝓝 r, δ * axisStruweLeaf ((S r' - H) / δ) = r' := by
+    filter_upwards [Ioi_mem_nhds hr, hP.eventually (lt_mem_nhds (show (1 / 10 : ℝ) <
+      struweShape 1 1 0 (r / δ) by rw [hPr]; linarith))] with r' hr' hP'
+    have hr'' : 1 < r' / δ := (one_lt_div hδ).2 hr'
+    rw [hS_def, struweShape_exp_eq_add_mul hδ ℓ d (le_of_lt hr'), hH_def,
+      show ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (r' / δ)) -
+        (ℓ + δ * struweLineOffset d) = δ * struweShape 1 1 0 (r' / δ) by ring,
+      mul_div_cancel_left₀ _ hδ.ne', axisStruweLeaf_struweShape hr'' hP'.le,
+      mul_div_cancel₀ _ hδ.ne']
+  -- The margin of Struwe's shape over `r`, with `log (2 K) ≤ 47 / (10 d²)`.
+  have hlog : log (2 * K * δ / δ) = log 2 + 4 / d ^ 2 := by
+    rw [mul_div_cancel_right₀ _ hδ.ne', log_mul two_ne_zero (exp_pos _).ne', log_exp]
+  have hl2 : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos two_pos]
+  have hL : log (2 * K * δ / δ) * d ^ 2 ≤ 47 / 10 := by
+    rw [hlog, add_mul, div_mul_cancel₀ _ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hd₂ hd.le]
+  have hL₀ : 0 ≤ log (2 * K * δ / δ) := by rw [hlog]; positivity
+  set t := √(log (2 * K * δ / δ))
+  have ht₀ : 0 ≤ t := sqrt_nonneg _
+  have ht : (t * d) ^ 2 ≤ 47 / 10 := by rw [mul_pow, sq_sqrt hL₀]; exact hL
+  have htd : t * d ≤ 2.17 := by nlinarith [mul_nonneg ht₀ hd.le]
+  have hd3 : d ^ 3 ≤ d := by nlinarith [pow_pos hd 2]
+  have hS₀ : ℓ ≤ S δ := by
+    rw [hS_def, struweShape_exp_apply_self hδ.ne']
+    nlinarith [exp_pos (4 / d ^ 2)]
+  have h₁ : 4 * (2 * K * δ) * t ≤ 3 * ℓ := by
+    have : 8 * K * δ * (t * d) ≤ 8 * K * δ * 2.17 :=
+      mul_le_mul_of_nonneg_left htd (by positivity)
+    nlinarith [exp_pos (4 / d ^ 2)]
+  have h₂ : 4 * (2 * K * δ) * t ^ 3 ≤ ℓ := by
+    have h3 : (t * d) ^ 3 ≤ 10.25 := by nlinarith [mul_nonneg ht₀ hd.le]
+    have : 8 * K * δ * (t * d) ^ 3 ≤ 8 * K * δ * 10.25 :=
+      mul_le_mul_of_nonneg_left h3 (by positivity)
+    nlinarith [exp_pos (4 / d ^ 2)]
+  have hm := isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc hδ hK hS₀ h₁ h₂ ⟨hr, hR⟩
+  have hε : d ^ 2 / 50 ≤ 1 / (8 * (1 + log (2 * K * δ / δ))) := by
+    rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+    nlinarith
+  -- Read over `R`.
+  have hSc : ContDiffAt ℝ 2 S r :=
+    (contDiffOn_struweShape (n := 2) hδ hK _).contDiffAt (Ioi_mem_nhds hr)
+  have hSd : 0 < deriv S r := by
+    rw [hS_def, deriv_struweShape hδ hK _ hr]
+    exact one_div_pos.2 (sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr)))
+  have h := (isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph
+    (ρ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) hSc (hδ.trans hr)
+    (by rwa [hSr]) hSd hinv).2 (hm.mono hε)
+  rwa [hSr] at h
+
+/-- **The margin of the join of the profile with the line.** Let `0 < δ`, `0 < d ≤ 1 / 2`,
+`K = exp (4 / d²)`, `H = ℓ + δ * struweLineOffset d` and `82 K δ ≤ ℓ d³`. At every height
+`R ≥ H + δ` where the smoothed minimum of width `K δ / 10` of the profile
+`δ * A ((R - H) / δ)` and of the line `(R - ℓ) / d` is at most `ℓ d³ / 2`, that smoothed minimum
+has the margin `d² / 50`: the profile has it where it is at most `2 K δ`
+(`SymplecticGeometry.isShapeLevelMarginAt_mul_axisStruweLeaf_of_le`), the line has
+`d² / (8 (1 + d²))` up to `3 ℓ d³ / 4`
+(`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear`),
+and where the two are within `K δ / 10` of each other the profile lies in `(K δ / 2, 2 K δ]`
+(`SymplecticGeometry.add_le_struweShape_sub_div_of_mem_Icc`,
+`SymplecticGeometry.struweShape_sub_div_add_le_of_le`), with slope at most `3 / d`. -/
+theorem isShapeLevelMarginAt_smoothedMin_mul_axisStruweLeaf (hδ : 0 < δ) (hd : 0 < d)
+    (hd₂ : d ≤ 1 / 2) {ℓ R : ℝ} (hℓ : 82 * exp (4 / d ^ 2) * δ ≤ ℓ * d ^ 3)
+    (hRH : ℓ + δ * struweLineOffset d + δ ≤ R)
+    (hRℓ : smoothedMin (exp (4 / d ^ 2) * δ / 10)
+      (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) ((R - ℓ) / d) ≤
+        ℓ * d ^ 3 / 2) :
+    IsShapeLevelMarginAt (d ^ 2 / 50)
+      (shapeGraphOverR fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10)
+        (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) ((R - ℓ) / d))
+      (R ^ 2, (smoothedMin (exp (4 / d ^ 2) * δ / 10)
+        (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) ((R - ℓ) / d)) ^ 2) := by
+  set K := exp (4 / d ^ 2)
+  set H := ℓ + δ * struweLineOffset d
+  set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ) with hf_def
+  set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d with hg_def
+  have hK0 : 0 < K := exp_pos _
+  have hΨ := mul_exp_div_four_le_struweLineOffset hd hd₂
+  have hℓ₀ : 0 < ℓ := by
+    by_contra! h
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg h (pow_pos hd 3).le]
+  have hd3 : d ^ 3 ≤ d := by nlinarith [pow_pos hd 2]
+  have hHℓ : ℓ ≤ H := by
+    have : 0 ≤ δ * struweLineOffset d := mul_nonneg hδ.le (le_trans (by positivity) hΨ)
+    linarith
+  have hR : 0 < R := by linarith
+  have hv : 1 ≤ (R - H) / δ := by rw [le_div_iff₀ hδ]; linarith
+  have hSr := struweShape_exp_mul_axisStruweLeaf (d := d) (ℓ := ℓ) hδ
+    (show 1 / 10 ≤ (R - H) / δ by linarith)
+  have hA : 1 < axisStruweLeaf ((R - H) / δ) := by
+    rw [axisStruweLeaf_eqOn_struweOverR (mem_Ici.2 (by linarith : (1 / 10 : ℝ) ≤ (R - H) / δ))]
+    exact one_lt_struweOverR (by linarith)
+  have hr : δ < f R := by
+    simp only [hf_def]
+    nlinarith
+  -- The horizontal gaps between the profile and the line.
+  have hgap₁ (h : f R ≤ K * δ / 2) : f R + K * δ / 5 ≤ g R := by
+    have := add_le_struweShape_sub_div_of_mem_Icc hd hd₂ hδ ℓ ⟨hr.le, h⟩
+    rwa [hSr] at this
+  have hgap₂ (h : 2 * K * δ ≤ f R) : g R + K * δ / 2 ≤ f R := by
+    have := struweShape_sub_div_add_le_of_le hd hδ le_rfl ℓ h
+    rwa [hSr] at this
+  have hf2 (h : f R ≤ g R + K * δ / 10) : f R ≤ 2 * K * δ := by
+    by_contra! h'
+    linarith [hgap₂ h'.le, mul_pos hK0 hδ]
+  have hfc : ContDiffAt ℝ 2 f R :=
+    contDiffAt_const.mul ((contDiff_axisStruweLeaf.of_le (by simp)).comp
+      ((contDiff_id.sub contDiff_const).div_const δ)).contDiffAt
+  have hgc : ContDiffAt ℝ 2 g R := by fun_prop
+  have hg' : deriv g R = 1 / d := by simp [hg_def]
+  refine isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp hfc hgc hR (by positivity)
+    (by positivity) (fun h ↦ isShapeLevelMarginAt_mul_axisStruweLeaf_of_le hδ hd hd₂ hℓ
+      (by linarith) (hf2 h)) (fun h ↦ ?_) (fun h ↦ ?_)
+  · -- The line, up to `3 ℓ d³ / 4`.
+    have hmin := min_sub_le_smoothedMin (show 0 < K * δ / 10 by positivity) (f R) (g R)
+    have hRℓ' : smoothedMin (K * δ / 10) (f R) (g R) ≤ ℓ * d ^ 3 / 2 := hRℓ
+    have hKδ := mul_pos hK0 hδ
+    have hgR : g R ≤ 3 / 4 * ℓ * d ^ 3 := by
+      rcases le_total (f R) (g R) with h' | h'
+      · rw [min_eq_left h'] at hmin
+        nlinarith
+      · rw [min_eq_right h'] at hmin
+        nlinarith
+    have hRℓ₁ : R - ℓ ≤ 3 / 4 * ℓ * d ^ 4 := by
+      have : R - ℓ ≤ 3 / 4 * ℓ * d ^ 3 * d := (div_le_iff₀ hd).1 hgR
+      linarith
+    have hm := isShapeLevelMarginAt_shapeGraphOverR_linear (R := R) hℓ₀ hd (by linarith) hRℓ₁
+    refine hm.mono ?_
+    rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+    nlinarith [pow_pos hd 2]
+  · -- Near the crossing, the profile lies in `(K δ / 2, 2 K δ]`.
+    obtain ⟨h₁, h₂⟩ := abs_le.1 h
+    have hfK : K * δ / 2 < f R := by
+      by_contra! h'
+      linarith [hgap₁ h']
+    have hf₂ := hf2 (by linarith)
+    have hf' := deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ hf₂
+    have hf₀ : 0 ≤ deriv f R :=
+      deriv_const_mul_comp_sub_div_const hδ.ne' _ _ _ ▸ deriv_axisStruweLeaf_nonneg _
+    have hdf : d * deriv f R ≤ 3 := by rwa [le_div_iff₀' hd] at hf'
+    have hdg : d * deriv g R = 1 := by rw [hg']; field_simp
+    rw [abs_of_nonneg hf₀, abs_of_nonneg (by rw [hg']; positivity)]
+    refine ⟨by linarith, by linarith, ?_, ?_, ?_⟩
+    · nlinarith [mul_nonneg hd.le hf₀]
+    · nlinarith [mul_pos hd hd]
+    · have : d * (K * δ / 10 * (deriv f R + deriv g R)) ≤ d * (2 * R) := by
+        nlinarith
+      exact le_of_mul_le_mul_left this hd
+
+/-- **The margin of the bent leaf.** Let `0 < δ`, `0 < d ≤ 1 / 2`, `K = exp (4 / d²)` and
+`82 K δ ≤ ℓ d³`. At every height `R > 0` where the bent leaf is at most `ℓ d³ / 2`, the curve
+`r = bendLeaf δ ℓ d R` has the margin `d² / 50`: on its cylinder and turn it has `1 / 10`
+(`SymplecticGeometry.isShapeLevelMarginAt_mul_axisStruweLeaf_sub_div_of_le`), on its Struwe piece
+`d² / 50` (`SymplecticGeometry.isShapeLevelMarginAt_mul_axisStruweLeaf_of_le`), and from
+`H + δ` on, with `H = ℓ + δ * struweLineOffset d`, where it is the join of that piece with the
+line, `d² / 50` as well
+(`SymplecticGeometry.isShapeLevelMarginAt_smoothedMin_mul_axisStruweLeaf`). -/
+theorem isShapeLevelMarginAt_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) {ℓ R : ℝ}
+    (hℓ : 82 * exp (4 / d ^ 2) * δ ≤ ℓ * d ^ 3) (hR : 0 < R)
+    (hRℓ : bendLeaf δ ℓ d R ≤ ℓ * d ^ 3 / 2) :
+    IsShapeLevelMarginAt (d ^ 2 / 50) (shapeGraphOverR (bendLeaf δ ℓ d))
+      (R ^ 2, bendLeaf δ ℓ d R ^ 2) := by
+  set H := ℓ + δ * struweLineOffset d
+  have hΨ := mul_exp_div_four_le_struweLineOffset hd hd₂
+  have hℓ₀ : 0 < ℓ := by
+    by_contra! h
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg h (pow_pos hd 3).le, exp_pos (4 / d ^ 2)]
+  rcases lt_or_ge R (H + δ) with h | h
+  · -- Below `H + δ`, the profile.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
+      Filter.mem_of_superset (Iio_mem_nhds h) fun R' h' ↦
+        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
+    rcases le_or_gt R (H + δ / 5) with h' | h'
+    · refine (isShapeLevelMarginAt_mul_axisStruweLeaf_sub_div_of_le hδ ?_ hR h').mono ?_
+      · have h₁ : 0 ≤ δ * struweLineOffset d := mul_nonneg hδ.le (le_trans (by positivity) hΨ)
+        have h₂ : ℓ * d ^ 3 ≤ ℓ :=
+          mul_le_of_le_one_right hℓ₀.le (pow_le_one₀ hd.le (by linarith))
+        have h₃ : δ ≤ exp (4 / d ^ 2) * δ :=
+          le_mul_of_one_le_left hδ.le (one_le_exp (by positivity))
+        linarith
+      · rw [div_le_div_iff₀ (by norm_num) (by norm_num)]
+        nlinarith
+    · have hv : 1 / 5 < (R - H) / δ := by rw [lt_div_iff₀ hδ]; linarith
+      refine isShapeLevelMarginAt_mul_axisStruweLeaf_of_le hδ hd hd₂ hℓ hv ?_
+      have hA := axisStruweLeaf_le_two (show (R - H) / δ ≤ 1 by rw [div_le_one hδ]; linarith)
+      nlinarith [one_le_exp (show 0 ≤ 4 / d ^ 2 by positivity)]
+  · -- From `H + δ` on, the join of the profile with the line.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10)
+        (δ * axisStruweLeaf ((R - H) / δ)) ((R - ℓ) / d) :=
+      Filter.mem_of_superset (Ioi_mem_nhds (by linarith : H < R)) fun R' h' ↦
+        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (le_of_lt h')
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
+    exact isShapeLevelMarginAt_smoothedMin_mul_axisStruweLeaf hδ hd hd₂ hℓ h
+      ((bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (by linarith))).symm.trans_le hRℓ)
 
 end SymplecticGeometry
 
