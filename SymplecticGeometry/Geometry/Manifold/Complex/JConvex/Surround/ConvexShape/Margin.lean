@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
@@ -43,6 +44,10 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
 * `SymplecticGeometry.IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm`: for `H` `C²` at
   `shape p` and `0 ≤ ε`, the margin gives `ε Hₜ ‖v‖² ≤ Re L_{H ∘ shape}(p)(v, v)` on every
   complex tangency `v` of `H ∘ shape` at `p`.
+* `SymplecticGeometry.IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape`: if moreover
+  `1 ≤ B`, `|c| ≤ B`, `s |κ| ≤ B`, `s ≤ B²` and `t ≤ B²`, the level of `H ∘ shape` through `p`
+  has the margin `ε / (10 B²)` of `SymplecticGeometry.IsLeviPosLevelMarginAt`, with no lower
+  bound on `s` or `t`.
 
 The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
 in the shape coordinates.
@@ -177,6 +182,64 @@ theorem IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm {k m : ℕ} {ε : ℝ} {
     _ = β * (ε * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2)) := by ring
     _ ≤ _ := key
     _ = _ := by field_simp; ring
+
+/-- **The margin of the level of `H ∘ shape`.** Let `H` be `C²` at `q = shape p = (s, t)`, with
+first partial derivatives `Hₛ`, `Hₜ` and second partial derivatives `Hₛₛ`, `Hₛₜ`, `Hₜₜ` there,
+let `0 ≤ ε`, and let `H` have the margin `ε` at `q`. Write `c = -Hₛ / Hₜ` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`. If `1 ≤ B`, `|c| ≤ B`, `s |κ| ≤ B`, `s ≤ B²` and `t ≤ B²`,
+then the level of `H ∘ shape` through `p` has the margin `ε / (10 B²)`. No lower bound on `s`
+or `t` is needed. -/
+theorem IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape {k m : ℕ} {ε B c κ : ℝ}
+    {H : ℝ × ℝ → ℝ} {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (h : IsShapeLevelMarginAt ε H (shape p)) (hH : ContDiffAt ℝ 2 H (shape p)) (hε : 0 ≤ ε)
+    (hc : c = -fderiv ℝ H (shape p) (1, 0) / fderiv ℝ H (shape p) (0, 1))
+    (hκ : κ = (fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0) +
+      2 * c * fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1) +
+      c ^ 2 * fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)) / fderiv ℝ H (shape p) (0, 1))
+    (hB : 1 ≤ B) (hcB : |c| ≤ B) (hκB : (shape p).1 * |κ| ≤ B) (hsB : (shape p).1 ≤ B ^ 2)
+    (htB : (shape p).2 ≤ B ^ 2) :
+    IsLeviPosLevelMarginAt (ε / (10 * B ^ 2)) (H ∘ shape) p := by
+  set β := fderiv ℝ H (shape p) (0, 1)
+  have hβ0 : 0 < β := h.pos
+  have hcβ : fderiv ℝ H (shape p) (1, 0) + c * β = 0 := by
+    rw [hc]
+    field_simp
+    ring
+  have hα : |fderiv ℝ H (shape p) (1, 0)| = |c| * β := by
+    rw [eq_neg_of_add_eq_zero_left hcβ, abs_neg, abs_mul, abs_of_pos hβ0]
+  have hB0 : 0 ≤ B := zero_le_one.trans hB
+  have hs : √(shape p).1 ≤ B := Real.sqrt_le_iff.2 ⟨hB0, hsB⟩
+  have ht : √(shape p).2 ≤ B := Real.sqrt_le_iff.2 ⟨hB0, htB⟩
+  have hB2 : B ≤ B ^ 2 := by nlinarith
+  have hcβB : |c| * β ≤ B * β := mul_le_mul_of_nonneg_right hcB hβ0.le
+  refine isLeviPosLevelMarginAt_iff.2
+    ⟨10 * B ^ 2 * β, by positivity, ?_, fun y z hy hz ↦ ?_, fun v hv₁ hv₂ ↦ ?_⟩
+  · -- `‖Du p‖ ≤ 3 (√s |Hₛ| + √t Hₜ) ≤ 6 B² Hₜ`.
+    refine (norm_fderiv_comp_shape_le (hH.differentiableAt (by norm_num))).trans ?_
+    rw [hα, abs_of_pos hβ0]
+    have h1 := mul_le_mul hs hcβB (by positivity) hB0
+    have h2 := mul_le_mul_of_nonneg_right ht hβ0.le
+    nlinarith
+  · -- On the kernel, `|D²u p y z| ≤ Hₜ (4 + 2 |c| + 4 s |κ|) ‖y‖ ‖z‖ ≤ 10 B² Hₜ ‖y‖ ‖z‖`.
+    refine (abs_fderiv_fderiv_comp_shape_apply_le_of_fderiv_eq_zero hH hβ0.ne' hcβ hy hz).trans ?_
+    have hκ' : |fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0) +
+        2 * c * fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1) +
+        c ^ 2 * fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)| = |κ| * β := by
+      rw [hκ, abs_div, abs_of_pos hβ0, div_mul_cancel₀ _ hβ0.ne']
+    rw [hκ', hα, abs_of_pos hβ0]
+    have hsκ : (shape p).1 * (|κ| * β) ≤ B * β := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hκB hβ0.le
+    have hyz := mul_nonneg (norm_nonneg y) (norm_nonneg z)
+    have key : 4 * β + 2 * (|c| * β) + 4 * (shape p).1 * (|κ| * β) ≤ 10 * B ^ 2 * β := by
+      nlinarith
+    rw [mul_assoc, mul_assoc (10 * B ^ 2 * β)]
+    exact mul_le_mul_of_nonneg_right key hyz
+  · -- `IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm`, with `ε / (10 B²) A = ε Hₜ`.
+    have e : ε / (10 * B ^ 2) * (10 * B ^ 2 * β) = ε * β := by
+      field_simp
+    rw [e]
+    exact h.mul_norm_sq_le_re_leviForm hH hε hv₁ hv₂
 
 end SymplecticGeometry
 
