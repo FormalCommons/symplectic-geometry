@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AxisFamily
 
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
+import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 
 /-!
@@ -57,7 +58,21 @@ It then defines the bent leaf itself, a radius over the height `R`:
   `r = κ₀ δ` on `(-∞, H - 2 δ / 9]` (`SymplecticGeometry.bendLeaf_eqOn_Iic`);
 * its smoothness: in `(δ, ℓ, d, R)` on `δ > 0`, `0 < d < 1 / 2`
   (`SymplecticGeometry.contDiffAt_bendLeaf`, `SymplecticGeometry.contDiffOn_bendLeaf`), and in
-  `R` for `δ > 0`, `0 < d ≤ 1 / 2` (`SymplecticGeometry.contDiff_bendLeaf`).
+  `R` for `δ > 0`, `0 < d ≤ 1 / 2` (`SymplecticGeometry.contDiff_bendLeaf`);
+* its line: from `δ` on, Struwe's shape through the line at `K δ` is
+  `ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (r / δ))`
+  (`SymplecticGeometry.struweShape_exp_eq_add_mul`), so the profile `δ * A ((R - H) / δ)` is
+  that shape read over the height, and where it is at least `2 K δ` the line lies more than
+  `K δ / 10` to its left and the leaf is the line `(R - ℓ) / d`
+  (`SymplecticGeometry.bendLeaf_eq_of_le`, for `0 < δ`, `0 < d`);
+* for `0 < δ` and `0 < d ≤ 1 / 2`, its slope lies in `[0, 3 / d]`
+  (`SymplecticGeometry.deriv_bendLeaf_mem_Icc`): that of `A`
+  (`deriv_const_mul_comp_sub_div_const`), at most `√(log (2 K)) ≤ 3 / d`
+  where the profile is at most `2 K δ`
+  (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`), `1 / d` on the line, and between
+  the two on the join.
+  So the leaf is monotone (`SymplecticGeometry.monotone_bendLeaf`) and at least its cylinder
+  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`).
 
 ## References
 
@@ -268,13 +283,7 @@ theorem smoothedMin_axisStruweLeaf_eq_left_of_mem_Icc (hδ : 0 < δ) (hd : 0 < d
   have hv : v ≤ 1 := by
     rw [div_le_one hδ]
     linarith [hR.2]
-  have hA : axisStruweLeaf v ≤ 2 := by
-    refine (monotone_axisStruweLeaf hv).trans ?_
-    rw [axisStruweLeaf_eqOn_struweOverR (by norm_num : (1 : ℝ) ∈ Ici (1 / 10))]
-    refine (struweOverR_le_exp one_pos).trans ?_
-    have := exp_bound_div_one_sub_of_interval' (x := 1 ^ 2 / 4) (by norm_num) (by norm_num)
-    norm_num at this ⊢
-    linarith
+  have hA := axisStruweLeaf_le_two hv
   refine smoothedMin_eq_left (by positivity) ?_
   rw [le_div_iff₀ hd]
   nlinarith [mul_le_mul_of_nonneg_left hA (mul_nonneg hδ.le hd.le),
@@ -386,6 +395,154 @@ theorem contDiff_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ
     (fun x _ ↦ h₂.contDiffAt) (fun R hR ↦ ?_) ⟨by linarith, by linarith⟩
   exact (bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (le_of_lt hR.1)).symm.trans
     (bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt hR.2))
+
+
+/-! ### The line, the slope and the lower bound -/
+
+/-- **Struwe's shape through the line at `K δ`, from `δ` on**, with `K = exp (4 / d²)`: for
+`0 < δ ≤ r` it is `ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (r / δ))`, the height of the
+foot of the Struwe piece plus `δ` times the shape of width `1` vanishing at `1`. -/
+theorem struweShape_exp_eq_add_mul (hδ : 0 < δ) (ℓ d : ℝ) {r : ℝ} (hr : δ ≤ r) :
+    struweShape δ (exp (4 / d ^ 2)) (ℓ + d * exp (4 / d ^ 2) * δ) r =
+      ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (r / δ)) := by
+  rw [struweShape_eq_struweShape_apply_mul hδ (one_le_exp (by positivity)) le_rfl _ hr, one_mul,
+    struweShape_exp_apply_self hδ.ne', struweShape_eq_mul_struweShape_one hδ.ne']
+  beta_reduce
+  rw [struweShape_eq_add_struweShape_zero 1 1 ((ℓ + δ * struweLineOffset d) / δ)]
+  field_simp
+  ring
+
+/-- **The line of the bent leaf.** For `0 < δ` and `0 < d`, the bent leaf is the line
+`(R - ℓ) / d` at every height `R` where the profile `δ * A ((R - H) / δ)` of
+`SymplecticGeometry.bendLeaf` is at least `2 K δ`, with `K = exp (4 / d²)` and
+`H = ℓ + δ * struweLineOffset d`: there the line lies at least `K δ / 2` to the left of the
+Struwe piece (`SymplecticGeometry.struweShape_sub_div_add_le_of_le`), more than the width
+`K δ / 10` of the smoothed minimum. -/
+theorem bendLeaf_eq_of_le (hδ : 0 < δ) (hd : 0 < d) {ℓ R : ℝ}
+    (hR : 2 * exp (4 / d ^ 2) * δ ≤
+      δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) :
+    bendLeaf δ ℓ d R = (R - ℓ) / d := by
+  set K := exp (4 / d ^ 2)
+  set H := ℓ + δ * struweLineOffset d
+  set v := (R - H) / δ with hv_def
+  have hK : 1 < K := one_lt_exp_iff.2 (by positivity)
+  have hAv : 2 * K ≤ axisStruweLeaf v := by
+    rw [← mul_le_mul_iff_of_pos_right hδ]
+    linarith
+  -- The profile is at most `2` up to `v = 1`, so `v > 1`.
+  have hv : 1 < v := by
+    by_contra! h
+    linarith [axisStruweLeaf_le_two h]
+  have hRv : R = H + δ * v := by
+    rw [hv_def]
+    field_simp
+    ring
+  have hRH : ¬R ≤ H + δ / 2 := by
+    rw [not_le, hRv]
+    nlinarith
+  -- At the height `R`, the Struwe piece is at the radius `δ * A v`.
+  have hS : struweShape δ K (ℓ + d * K * δ) (δ * axisStruweLeaf v) = R := by
+    rw [struweShape_exp_eq_add_mul hδ ℓ d (by nlinarith), mul_div_cancel_left₀ _ hδ.ne',
+      struweShape_axisStruweLeaf (by linarith), hRv]
+    ring
+  have h := struweShape_sub_div_add_le_of_le hd hδ le_rfl ℓ hR
+  rw [hS] at h
+  rw [bendLeaf_def, ite_eq_right hRH]
+  exact smoothedMin_eq_right (by positivity) (by nlinarith [exp_pos (4 / d ^ 2)])
+
+/-- **The slope bound of the profile** of `SymplecticGeometry.bendLeaf`: for `0 < δ`,
+`0 < d ≤ 1 / 2`, `K = exp (4 / d²)` and any `H`, the slope of `R ↦ δ * A ((R - H) / δ)`,
+`A = SymplecticGeometry.axisStruweLeaf`, is at most `3 / d` wherever the profile is at most
+`2 K δ`: on the turn it is at most `0.109`, and on the Struwe piece it is
+`√(log (A ((R - H) / δ))) ≤ √(log (2 K))`, with `log (2 K) ≤ 9 / d²`. -/
+theorem deriv_mul_axisStruweLeaf_sub_div_le (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
+    {H R : ℝ} (hR : δ * axisStruweLeaf ((R - H) / δ) ≤ 2 * exp (4 / d ^ 2) * δ) :
+    deriv (fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) R ≤ 3 / d := by
+  set v := (R - H) / δ
+  rw [deriv_const_mul_comp_sub_div_const hδ.ne' _ H R]
+  have hd₆ : 6 ≤ 3 / d := by
+    rw [le_div_iff₀ hd]
+    linarith
+  rcases lt_or_ge v (3 / 20) with h | h
+  · rw [deriv_axisStruweLeaf_eq_deriv_axisLeaf h]
+    linarith [(deriv_axisLeaf_mem_Icc v).2]
+  have hAv : axisStruweLeaf v ≤ 2 * exp (4 / d ^ 2) := by
+    rw [← mul_le_mul_iff_of_pos_right hδ]
+    linarith
+  have hlog : log (axisStruweLeaf v) ≤ (3 / d) ^ 2 := by
+    have hA0 : 0 < axisStruweLeaf v := by linarith [le_axisStruweLeaf v]
+    have h2 : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos two_pos]
+    have h5 : 1 ≤ 5 / d ^ 2 := by
+      rw [le_div_iff₀ (by positivity)]
+      nlinarith
+    refine (log_le_log hA0 hAv).trans ?_
+    rw [log_mul two_ne_zero (exp_pos _).ne', log_exp, div_pow,
+      show (3 : ℝ) ^ 2 / d ^ 2 = 4 / d ^ 2 + 5 / d ^ 2 by ring]
+    linarith
+  rw [deriv_axisStruweLeaf_of_lt (by linarith), ← axisStruweLeaf_eqOn_struweOverR
+    (show v ∈ Ici (1 / 10) from mem_Ici.2 (by linarith))]
+  exact (sqrt_le_sqrt hlog).trans (sqrt_sq (by positivity)).le
+
+/-- **The slope of the bent leaf** lies in `[0, 3 / d]` for `0 < δ` and `0 < d ≤ 1 / 2`: on the
+cylinder, the turn and the Struwe piece of the profile `δ * A ((R - H) / δ)` the slope is that of
+`A`, which is at most `3 / d` where the profile is at most `2 K δ`
+(`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`); on the line it is `1 / d`; where the
+profile is joined to the line it lies between the two
+(`SymplecticGeometry.deriv_smoothedMin_nonneg`, `SymplecticGeometry.deriv_smoothedMin_le_max`). -/
+theorem deriv_bendLeaf_mem_Icc (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ R : ℝ) :
+    deriv (bendLeaf δ ℓ d) R ∈ Icc 0 (3 / d) := by
+  set K := exp (4 / d ^ 2)
+  set H := ℓ + δ * struweLineOffset d
+  set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)
+  set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d
+  have hfd : Differentiable ℝ f := by
+    have := contDiff_axisStruweLeaf.differentiable (by simp)
+    fun_prop
+  have hgd : Differentiable ℝ g := by fun_prop
+  have hd₁ : 1 / d ≤ 3 / d := by gcongr; norm_num
+  have hg₀ : ∀ R, deriv g R = 1 / d := fun R ↦ by simp [g]
+  have hf₀ : ∀ R, 0 ≤ deriv f R := fun R ↦
+    deriv_const_mul_comp_sub_div_const hδ.ne' _ H R ▸ deriv_axisStruweLeaf_nonneg _
+  rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
+  · -- On the line, the slope is `1 / d`.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g :=
+      Filter.mem_of_superset ((isOpen_lt continuous_const hfd.continuous).mem_nhds hR)
+        fun R' h ↦ bendLeaf_eq_of_le hδ hd (le_of_lt h)
+    rw [he.deriv_eq, hg₀]
+    exact ⟨by positivity, hd₁⟩
+  rcases lt_or_ge R (H + δ) with h | h
+  · -- On the profile, the slope is that of `A`.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] f :=
+      Filter.mem_of_superset (Iio_mem_nhds h) fun R' h' ↦
+        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+    rw [he.deriv_eq]
+    exact ⟨hf₀ R, deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ hR⟩
+  · -- On the join, the slope lies between those of the profile and of the line.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (K * δ / 10) (f R) (g R) :=
+      Filter.mem_of_superset (Ioi_mem_nhds (by linarith : H < R)) fun R' h' ↦
+        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (le_of_lt h')
+    rw [he.deriv_eq]
+    exact ⟨deriv_smoothedMin_nonneg (hfd R) (hgd R) (hf₀ R) (by rw [hg₀]; positivity),
+      (deriv_smoothedMin_le_max (hfd R) (hgd R)).trans
+        (max_le (deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ hR) (hg₀ R ▸ hd₁))⟩
+
+/-- **The bent leaf is monotone** for `0 < δ` and `0 < d ≤ 1 / 2`, as its slope is
+nonnegative. -/
+theorem monotone_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ : ℝ) :
+    Monotone (bendLeaf δ ℓ d) :=
+  monotone_of_deriv_nonneg ((contDiff_bendLeaf hδ hd hd₂ ℓ).differentiable (by simp))
+    fun R ↦ (deriv_bendLeaf_mem_Icc hδ hd hd₂ ℓ R).1
+
+/-- **The bent leaf stays outside the cylinder** `r = κ₀ δ`,
+`κ₀ = SymplecticGeometry.axisTurnRadius`, for `0 < δ` and `0 < d ≤ 1 / 2`: it is that cylinder
+up to `H - 2 δ / 9`, with `H = ℓ + δ * struweLineOffset d`, and monotone. -/
+theorem axisTurnRadius_mul_le_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ R : ℝ) :
+    axisTurnRadius * δ ≤ bendLeaf δ ℓ d R := by
+  set R₀ := ℓ + δ * struweLineOffset d - 2 * δ / 9
+  rcases le_total R R₀ with h | h
+  · exact (bendLeaf_eqOn_Iic hδ ℓ d h).ge
+  · exact (bendLeaf_eqOn_Iic hδ ℓ d (le_refl R₀)).symm.le.trans
+      (monotone_bendLeaf hδ hd hd₂ ℓ h)
 
 end SymplecticGeometry
 
