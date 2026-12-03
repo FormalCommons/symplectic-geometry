@@ -201,6 +201,17 @@ theorem iteratedDeriv_two_sqrt_mul_sq_add_nonneg {a c : ℝ} (ha : 0 ≤ a) (hc 
   rw [iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
   positivity
 
+/-- For `0 ≤ a` and `0 < c`, the second derivative of `r ↦ √(a r² + c)` is at most `a / √c`
+at every `r`. -/
+theorem iteratedDeriv_two_sqrt_mul_sq_add_le {a c : ℝ} (ha : 0 ≤ a) (hc : 0 < c) (r : ℝ) :
+    iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 + c)) r ≤ a / √c := by
+  have hs : √c ^ 3 ≤ √(a * r ^ 2 + c) ^ 3 :=
+    pow_le_pow_left₀ (sqrt_nonneg c) (sqrt_le_sqrt (by nlinarith [mul_nonneg ha (sq_nonneg r)])) 3
+  rw [iteratedDeriv_two_sqrt_mul_sq_add (by positivity),
+    div_le_div_iff₀ (by positivity) (sqrt_pos.2 hc), mul_assoc]
+  refine mul_le_mul_of_nonneg_left (le_of_eq_of_le ?_ hs) ha
+  rw [pow_succ, sq_sqrt hc.le]
+
 /-- The second derivative of `√·` at `x > 0` is `-1 / (4 x √x)`. -/
 theorem iteratedDeriv_two_sqrt {x : ℝ} (hx : 0 < x) :
     iteratedDeriv 2 (√·) x = -1 / (4 * x * √x) := by
