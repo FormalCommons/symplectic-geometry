@@ -15039,7 +15039,10 @@ complex structure read in each is multiplication by `Complex.I`.
   Issue 19d1, stability of total reality under `C^1`-small changes of the
   map (note of the review of #13656: Tau Ceti's
   `exists_pos_forall_isMaximalTotallyReal_of_isCompact` perturbs the
-  structure, not the map). `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`:
+  structure, not the map). `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`,
+  stated for maps `F → M` from any finite-dimensional real `F` with
+  `finrank ℝ F = finrank ℂ E` (19d3 applies it with `F = ι → ℝ`, through
+  `Module.finrank_fintype_fun_eq_card`):
   if `φ` is `C^1` on `U` with maximal totally real tangent images at the
   points of `⋃ j, C j`, there is `ε > 0` such that every `ψ` that is
   differentiable at the points of each `C j`, maps `C j` into

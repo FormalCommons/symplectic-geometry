@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import TauCeti.Analysis.Normed.Module.TotallyReal
+import TauCeti.Geometry.Manifold.Complex.Orientation
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
@@ -16,8 +18,8 @@ import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 Let `M` be a complex manifold, seen as a real manifold whose complex structure is Tau Ceti's
 `ofComplexManifold E M`. This file shows that maximal total reality of the tangent images of a
-real `C¹` map `φ : (ι → ℝ) → M` of half the real dimension of `M` survives `C¹`-small changes of
-`φ` on compact sets.
+real `C¹` map `φ : F → M`, from a finite-dimensional real space `F` of half the real dimension of
+`M`, survives `C¹`-small changes of `φ` on compact sets.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
 on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
@@ -26,7 +28,7 @@ their closeness is assumed.
 
 ## Main results
 
-* `SymplecticGeometry.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp`: in a
+* `MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp`: in a
   holomorphic chart `e`, the tangent image of a map `f` is maximal totally real exactly when the
   range of the derivative of `e ∘ f` is maximal totally real for multiplication by `i`. The real
   derivative of a holomorphic chart is a real linear isomorphism that commutes with `i`.
@@ -50,13 +52,11 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
-namespace SymplecticGeometry
-
 /-- In a holomorphic chart `e` of a complex manifold `M` whose source contains `f x`, the tangent
 image at `x` of a real map `f`, differentiable at `x`, is maximal totally real for the complex
 structure of `M` exactly when the range of the derivative at `x` of `e ∘ f` is maximal totally
 real for multiplication by `i` on `E`. -/
-theorem isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp
+theorem MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) {f : F → M} {x : F}
     (hx : f x ∈ e.source) (hf : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) f x) :
@@ -66,18 +66,10 @@ theorem isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp
         (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
   have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x) := mdifferentiableAt_atlas he hx
   have hC : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) e (f x) := mdifferentiableAt_atlas he hx
-  have hext : (e.extend 𝓘(ℝ, E) : M → E) = e := by
-    rw [OpenPartialHomeomorph.extend_coe, modelWithCornersSelf_coe, Function.id_comp]
-  obtain ⟨D, hD⟩ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x)).IsInvertible := by
-    have h := isInvertible_mfderiv_extend
-      (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
-    rwa [hext] at h
+  obtain ⟨D, hD⟩ :=
+    isInvertible_mfderiv_chart (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
   have key (v : F) : fderiv ℝ (e ∘ f) x v = D (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x v) := by
-    have h := congr($(mfderiv_comp x hR hf) v)
-    rw [mfderiv_eq_fderiv, ← hD] at h
-    -- `NormedSpace.fromTangentSpace` is the identity of `E`, by definition, and Mathlib states
-    -- no lemma for its action; so `h` is the claim up to unfolding it.
-    exact h
+    rw [fderiv_comp_apply_eq_mfderiv hR hf, ← hD, ContinuousLinearEquiv.coe_coe]
   refine (D.toLinearEquiv.isMaximalTotallyReal_map_iff
     (K := (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap)
     (LinearMap.ext fun v ↦ ?_)).symm.trans ?_
@@ -99,39 +91,37 @@ theorem isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp
     -- `hr` identifies the two submodules of `E` up to the definition of the tangent space.
     exact Iff.rfl
 
-end SymplecticGeometry
-
-open SymplecticGeometry
-
-/-- **Total reality is stable under `C¹`-small changes of the map.** Let `ι` have as many
-elements as the complex dimension of `M`, and let `φ : (ι → ℝ) → M` be `C¹` on an open set `U`.
+/-- **Total reality is stable under `C¹`-small changes of the map.** Let `F` be a
+finite-dimensional real space whose dimension is the complex dimension of `M`, and let
+`φ : F → M` be `C¹` on an open set `U`.
 Let `e k`, for `k` in a finite type `κ`, be holomorphic charts of `M`, and `C k ⊆ U` compact
 sets that `φ` maps into the sources of `e k`. If the tangent images of `φ` at the points of each
 `C k` are maximal totally real for the complex structure of `M`, there is `ε > 0` such that so are
 those of every map `ψ` that is differentiable at the points of each `C k`, maps `C k` into the
 source of `e k`, and has `‖fderiv ℝ (e k ∘ ψ) x - fderiv ℝ (e k ∘ φ) x‖ < ε` for `x ∈ C k`. -/
-theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {ι κ : Type*} [Fintype ι] [Finite κ]
-    (hι : Fintype.card ι = finrank ℂ E) {e : κ → OpenPartialHomeomorph M E}
-    (he : ∀ k, e k ∈ atlas E M) {C : κ → Set (ι → ℝ)} (hC : ∀ k, IsCompact (C k))
-    {U : Set (ι → ℝ)} (hU : IsOpen U) (hCU : ∀ k, C k ⊆ U) {φ : (ι → ℝ) → M}
-    (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) 1 φ U) (hφe : ∀ k, MapsTo φ (C k) (e k).source)
+theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Finite κ] (hF : finrank ℝ F = finrank ℂ E)
+    {e : κ → OpenPartialHomeomorph M E} (he : ∀ k, e k ∈ atlas E M)
+    {C : κ → Set F} (hC : ∀ k, IsCompact (C k)) {U : Set F} (hU : IsOpen U)
+    (hCU : ∀ k, C k ⊆ U) {φ : F → M} (hφ : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 1 φ U)
+    (hφe : ∀ k, MapsTo φ (C k) (e k).source)
     (hφC : ∀ k, ∀ x ∈ C k,
       IsMaximalTotallyReal ((ofComplexManifold E M).almostComplexStructureAt (φ x)).toLinearMap
-        (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x).toLinearMap)) :
-    ∃ ε > 0, ∀ ψ : (ι → ℝ) → M,
-      (∀ k, ∀ x ∈ C k, MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x) →
+        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap)) :
+    ∃ ε > 0, ∀ ψ : F → M,
+      (∀ k, ∀ x ∈ C k, MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ψ x) →
       (∀ k, MapsTo ψ (C k) (e k).source) →
       (∀ k, ∀ x ∈ C k, ‖fderiv ℝ (e k ∘ ψ) x - fderiv ℝ (e k ∘ φ) x‖ < ε) →
       ∀ k, ∀ x ∈ C k,
         IsMaximalTotallyReal ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
-          (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x).toLinearMap) := by
+          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ψ x).toLinearMap) := by
   set Jc : E →L[ℝ] E := Complex.I • ContinuousLinearMap.id ℝ E
   have hJc : Function.Injective Jc := fun v w h ↦ by
     simpa [Jc, Complex.I_ne_zero] using h
-  have hdim : 2 * finrank ℝ (ι → ℝ) = finrank ℝ E := by
-    rw [Module.finrank_fintype_fun_eq_card, hι, finrank_real_of_complex, mul_comm]
+  have hdim : 2 * finrank ℝ F = finrank ℝ E := by
+    rw [hF, finrank_real_of_complex, mul_comm]
   -- One radius for each chart, from the linear stability theorem along `C k`.
-  have hrad (k : κ) : ∃ ε > 0, ∀ x ∈ C k, ∀ B : (ι → ℝ) →L[ℝ] E,
+  have hrad (k : κ) : ∃ ε > 0, ∀ x ∈ C k, ∀ B : F →L[ℝ] E,
       ‖B - fderiv ℝ (e k ∘ φ) x‖ < ε →
         IsMaximalTotallyReal Jc.toLinearMap (LinearMap.range B.toLinearMap) := by
     have hW : IsOpen (U ∩ φ ⁻¹' (e k).source) :=
@@ -142,13 +132,13 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {ι κ : Type*} [Fin
           (hφ.mono inter_subset_left) fun _ hx ↦ hx.2
     have hcont : ContinuousOn (fun x ↦ fderiv ℝ (e k ∘ φ) x) (C k) :=
       (hd.continuousOn_fderiv_of_isOpen hW le_rfl).mono fun x hx ↦ ⟨hCU k hx, hφe k hx⟩
-    have hL (x : ι → ℝ) (hx : x ∈ C k) :
+    have hL (x : F) (hx : x ∈ C k) :
         IsMaximalTotallyReal Jc.toLinearMap
           (LinearMap.range (fderiv ℝ (e k ∘ φ) x).toLinearMap) :=
-      (isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k) (hφe k hx)
-        ((hφ.mdifferentiableOn one_ne_zero x (hCU k hx)).mdifferentiableAt
+      (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k)
+        (hφe k hx) ((hφ.mdifferentiableOn one_ne_zero x (hCU k hx)).mdifferentiableAt
           (hU.mem_nhds (hCU k hx)))).1 (hφC k x hx)
-    have hA (x : ι → ℝ) (hx : x ∈ C k) : Function.Injective (fderiv ℝ (e k ∘ φ) x) :=
+    have hA (x : F) (hx : x ∈ C k) : Function.Injective (fderiv ℝ (e k ∘ φ) x) :=
       IsMaximalTotallyReal.injective_of_two_mul_finrank_eq (hL x hx)
         (hJc.comp Subtype.val_injective) hdim
     obtain ⟨ε, hε, h⟩ := exists_pos_isMaximalTotallyReal_range_of_continuousOn (hC k) hcont
@@ -160,5 +150,5 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {ι κ : Type*} [Fin
   · exact ⟨1, one_pos, fun _ _ _ _ k ↦ isEmptyElim k⟩
   obtain ⟨k₀, hk₀⟩ := Finite.exists_min ε
   refine ⟨ε k₀, hε k₀, fun ψ hψ hψe hψφ k x hx ↦ ?_⟩
-  exact (isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k) (hψe k hx)
-    (hψ k x hx)).2 (hrad k x hx _ ((hψφ k x hx).trans_le (hk₀ k)))
+  exact (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k)
+    (hψe k hx) (hψ k x hx)).2 (hrad k x hx _ ((hψφ k x hx).trans_le (hk₀ k)))
