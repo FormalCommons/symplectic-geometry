@@ -9,11 +9,13 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basi
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweStretch
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Order.Monotone.InvFunOn
 
@@ -46,6 +48,12 @@ value `0` at `1`, `P = struweShape 1 1 0`, in this way.
   `ρ = struweOverR` solves `ρ ρ'' = 1 / 2`
   (`SymplecticGeometry.struweOverR_mul_iteratedDeriv_two`), Struwe's equation read over the
   height.
+* `SymplecticGeometry.isShapeLevelMarginAt_struweOverR_of_le_exp`: for `7 ≤ c`, `0 < v` and
+  `struweOverR v ≤ exp (9 / c ^ 2)`, the curve `r = struweOverR (y - c)` over the height has the
+  margin `1 / 10` at `y = c + v`. As `struweShape 1 1 c = c + P`, this curve is, near the point,
+  the graph of `struweShape 1 1 c` read the other way, so the margin of
+  `SymplecticGeometry.isShapeLevelMarginAt_struweShape_of_le_exp` passes to it by
+  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`.
 
 The leaf near the axis leaves its cylinder by a turn `Q`, a function of `v = y - c` for the
 height `y` over the leaf's width and a shift `c`. It is built from two ramps of slope `1 / 18`
@@ -262,6 +270,84 @@ theorem struweOverR_mul_iteratedDeriv_two {v : ℝ} (hv : 0 < v) :
   have : 0 < struweOverR v := zero_lt_one.trans (one_lt_struweOverR hv)
   rw [iteratedDeriv_two_struweOverR hv]
   field_simp
+
+/-- **The margin of Struwe's shape read over the height.** For `7 ≤ c`, `0 < v` and
+`struweOverR v ≤ exp (9 / c ^ 2)`, the curve `r = struweOverR (y - c)` over the height `y` has
+the margin `1 / 10` at its point `((c + v) ^ 2, struweOverR v ^ 2)`. -/
+theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (hv : 0 < v)
+    (hσ : struweOverR v ≤ exp (9 / c ^ 2)) :
+    IsShapeLevelMarginAt (1 / 10) (shapeGraphOverR fun y ↦ struweOverR (y - c))
+      ((c + v) ^ 2, struweOverR v ^ 2) := by
+  set x := struweOverR v
+  have hx : 1 < x := one_lt_struweOverR hv
+  have hx₀ : 0 < x := zero_lt_one.trans hx
+  set P := struweShape 1 1 c with hPdef
+  -- `P = c + struweShape 1 1 0`, so `P ≥ c` on `[1, ∞)` and `P x = c + v`.
+  have hP : ∀ x', 1 ≤ x' → c ≤ P x' := fun x' hx' ↦ by
+    rw [hPdef, struweShape_eq_add_struweShape_zero]
+    linarith [two_mul_sqrt_log_le_struweShape hx', sqrt_nonneg (log x')]
+  have hPx : P x = c + v := by
+    have h := struweShape_struweOverR hv
+    rw [hPdef, struweShape_eq_add_struweShape_zero, h]
+  have hPx₀ : 0 < P x := by linarith [hP x hx.le]
+  have hPd : HasDerivAt P (1 / √(log x)) x := by
+    simpa using hasDerivAt_struweShape one_pos le_rfl c hx
+  have hPc : ContDiffAt ℝ 2 P x :=
+    (contDiffOn_struweShape (n := 2) one_pos le_rfl c).contDiffAt (Ioi_mem_nhds hx)
+  have hsx : √(x ^ 2) = x := sqrt_sq hx₀.le
+  have hsP : √(P x ^ 2) = P x := sqrt_sq hPx₀.le
+  -- The curve `γ` runs along the graph of `P`; it is also the curve `r = struweOverR (y - c)`.
+  set γ : ℝ → ℝ × ℝ := fun x' ↦ (P x' ^ 2, x' ^ 2) with hγdef
+  have hγx : γ x = ((c + v) ^ 2, x ^ 2) := by simp only [hγdef, hPx]
+  have hγ : ContDiffAt ℝ 2 γ x := (hPc.pow 2).prodMk (contDiffAt_id.pow 2)
+  have hγ' : deriv γ x ≠ 0 := by
+    rw [((hPd.fun_pow 2).prodMk (hasDerivAt_pow 2 x)).deriv]
+    intro h
+    have := congrArg Prod.snd h
+    norm_num at this
+    exact hx₀.ne' this
+  have hH : ContDiffAt ℝ 2 (shapeGraph P) (γ x) :=
+    contDiffAt_shapeGraph (by rwa [hsx]) (by positivity) (by positivity)
+  have hσc : ContDiffAt ℝ 2 (fun y ↦ struweOverR (y - c)) (√(P x ^ 2)) := by
+    have h : ContDiffAt ℝ 2 struweOverR (P x - c) := by
+      rw [hPx, add_sub_cancel_left]
+      exact (contDiffOn_struweOverR.contDiffAt (Ioi_mem_nhds hv)).of_le (by simp)
+    rw [hsP]
+    exact h.comp (P x) (contDiffAt_id.sub contDiffAt_const)
+  have hH' : ContDiffAt ℝ 2 (shapeGraphOverR fun y ↦ struweOverR (y - c)) (γ x) :=
+    contDiffAt_shapeGraphOverR hσc (by positivity) (by positivity)
+  have hpos : 0 < fderiv ℝ (shapeGraph P) (γ x) (0, 1) := by
+    have hPd' : DifferentiableAt ℝ P (√(x ^ 2)) := by
+      rw [hsx]
+      exact hPd.differentiableAt
+    rw [fderiv_shapeGraph_apply hPd' (by positivity) (by positivity), hsx, hPd.deriv]
+    have : 0 < √(log x) := sqrt_pos.2 (log_pos hx)
+    simp only [neg_zero, zero_div, zero_add, one_mul]
+    positivity
+  have hpos' : 0 < fderiv ℝ (shapeGraphOverR fun y ↦ struweOverR (y - c)) (γ x) (0, 1) := by
+    rw [fderiv_shapeGraphOverR_apply (hσc.differentiableAt two_ne_zero) (by positivity)
+      (by positivity), hsx]
+    simp only [neg_zero, zero_mul, zero_div, zero_add]
+    positivity
+  -- Both functions vanish along `γ` on `(1, ∞)`.
+  have hzero : ∀ x', 1 < x' → shapeGraph P (γ x') = 0 :=
+    fun x' hx' ↦ shapeGraph_sq_sq (by linarith [hP x' hx'.le]) (by linarith)
+  have hzero' : ∀ x', 1 < x' → shapeGraphOverR (fun y ↦ struweOverR (y - c)) (γ x') = 0 := by
+    intro x' hx'
+    have h : struweOverR (P x' - c) = x' := by
+      rw [hPdef, struweShape_eq_add_struweShape_zero, add_sub_cancel_left,
+        struweOverR_struweShape hx']
+    simpa [hγdef, h] using shapeGraphOverR_sq_sq (ρ := fun y ↦ struweOverR (y - c))
+      (R := P x') (by linarith [hP x' hx'.le]) (by rw [h]; linarith)
+  have hnear : ∀ᶠ x' in 𝓝[≥] x, 1 < x' := mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hx)
+  have hm := isShapeLevelMarginAt_struweShape_of_le_exp (δ := 1) (c := c) one_pos (by linarith)
+    (r := x) ⟨hx, by simpa using hσ⟩
+  rw [← hγx]
+  refine (isShapeLevelMarginAt_iff_of_curve hγ hγ' hH hH' hpos hpos' ?_ ?_).1 hm
+  · filter_upwards [hnear] with x' hx'
+    rw [hzero x' hx', hzero x hx]
+  · filter_upwards [hnear] with x' hx'
+    rw [hzero' x' hx', hzero' x hx]
 
 /-- **The radius factor `κ₀` of the cylinders near the axis.** It is
 `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, that is `999 / 1000 - f 0` for the
