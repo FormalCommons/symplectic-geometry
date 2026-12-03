@@ -27,6 +27,10 @@ For `g c + δ < c`, the function equal to `smoothedMax δ x (g x)` for `x > c` a
   which collects these facts).
 * It is the identity up to any `x₀` with `g x₀ + δ ≤ x₀` (`ite_smoothedMax_eq_left`), and `g`
   from any `x₁ > c` with `x₁ + δ ≤ g x₁` on (`ite_smoothedMax_eq_right`).
+* For `h` convex on `[α, ∞)` with `h α < h β` and `α < β`, some function `A * h + c₀` with
+  `A > 0` is joined to the identity by a `Cⁿ` function of slope at least `1` and nonnegative
+  second derivative: the identity up to `α`, and `A * h + c₀` from `β` on
+  (`ConvexOn.exists_contDiff_eq_id_eq_mul_add`).
 
 ## References
 
@@ -173,5 +177,36 @@ theorem exists_orderIso_ite_smoothedMax {n : ℕ∞} (hδ : 0 < δ) (hgc : Conve
 end ite
 
 end SymplecticGeometry
+
+open SymplecticGeometry in
+/-- If `h` is `Cⁿ`, `n ≠ 0`, and convex on `[α, ∞)`, and `h α < h β` for some `β > α`, then there
+are `A > 0`, a real `c₀` and a `Cⁿ` function `κ` with `1 ≤ κ'` everywhere and, if `2 ≤ n`,
+`0 ≤ κ''` everywhere, such that `κ y = y` for `y ≤ α` and `κ y = A * h y + c₀` for `y ≥ β`. -/
+theorem ConvexOn.exists_contDiff_eq_id_eq_mul_add {n : ℕ∞} {h : ℝ → ℝ} {α β : ℝ}
+    (hhc : ConvexOn ℝ (Ici α) h) (hh : ContDiff ℝ n h) (hn : n ≠ 0) (hαβ : α < β)
+    (hhαβ : h α < h β) :
+    ∃ A > 0, ∃ c₀ : ℝ, ∃ κ : ℝ → ℝ, ContDiff ℝ n κ ∧ (∀ y, 1 ≤ deriv κ y) ∧
+      (2 ≤ n → ∀ y, 0 ≤ iteratedDeriv 2 κ y) ∧ (∀ y ≤ α, κ y = y) ∧
+      ∀ y, β ≤ y → κ y = A * h y + c₀ := by
+  -- Join the identity to `g = A * h + c₀` by `smoothedMax 1`, where `g α = α - 2` and
+  -- `g β = β + 1`.
+  set A := (β - α + 3) / (h β - h α)
+  have hA : 0 < A := div_pos (by linarith) (by linarith)
+  set c₀ := α - 2 - A * h α
+  set g : ℝ → ℝ := fun y ↦ A * h y + c₀
+  have hgc : ConvexOn ℝ (Ici α) g := (hhc.smul hA.le).add_const c₀
+  have hgn : ContDiff ℝ n g := (contDiff_const.mul hh).add contDiff_const
+  have hgα : g α + 1 < α := by simp only [g, c₀]; linarith
+  have hgβ : β + 1 ≤ g β := by
+    have : A * (h β - h α) = β - α + 3 := div_mul_cancel₀ _ (by linarith)
+    simp only [g, c₀]
+    linarith
+  have hn' : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast hn
+  refine ⟨A, hA, c₀, fun x ↦ if α < x then smoothedMax 1 x (g x) else x,
+    contDiff_ite_smoothedMax one_pos hgn hgα,
+    one_le_deriv_ite_smoothedMax one_pos hgc (hgn.differentiable hn') hgα,
+    fun h2 ↦ iteratedDeriv_two_ite_smoothedMax_nonneg one_pos hgc
+      (hgn.of_le (WithTop.coe_le_coe.2 h2)) hgα, fun y hy ↦ by simp [not_lt.2 hy],
+    fun y hy ↦ ite_smoothedMax_eq_right one_pos hgc hgα.le hαβ hgβ hy⟩
 
 end

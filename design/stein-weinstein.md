@@ -13760,13 +13760,10 @@ needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
   `0 ≤ iteratedDeriv 2 h` everywhere, and `α < β`, there are `A > 0`, a
   real `c₀` and a smooth `κ : ℝ → ℝ` with `0 < deriv κ`,
   `0 ≤ iteratedDeriv 2 κ`, `κ y = y` for `y ≤ α`, and
-  `κ y = A * h y + c₀` for `β ≤ y`. Proof: take
-  `A = 1 + 1 / deriv h α`, so that `1 ≤ A * deriv h y` for `y ≥ α`, and a
-  smooth monotone `χ` that is `0` up to `α` and `1` from `β` on. Let
-  `κ' = 1 + χ * (A * deriv h - 1)`, which is positive and monotone on
-  `[α, ∞)` as a product of two nonnegative monotone functions, and let
-  `κ y = y` up to `α` and `κ y = α + ∫ α..y, κ'` beyond. Then `c₀` is
-  `κ β - A * h β`.
+  `κ y = A * h y + c₀` for `β ≤ y`. Proof: choose `A` and `c₀` with
+  `A * h α + c₀ = α - 2` and `A * h β + c₀ = β + 1`, and take for `κ` the
+  function of `SmoothedMax/OrderIso.lean` that is the identity up to `α`
+  and `smoothedMax 1 y (A * h y + c₀)` beyond.
 - The function. With `φ`, `ψ`, `h` and `U` as in `exists_surround`,
   `a₁ ≤ α < β < 0` and `U ∩ {x | φ x ≤ β} = ∅`, take `κ`, `A`, `c₀` as
   above for `α` and some `β' ∈ Ioo α β`, and put
