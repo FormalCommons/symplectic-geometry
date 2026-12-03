@@ -247,9 +247,10 @@ In the namespace `TauCeti.Bundle.ContinuousComplexStructure`, for
 continuous complex structures `J₁`, `J₂` on real bundles `V₁`, `V₂` over
 one base and fibrewise real-linear equivalences `Φ`:
 
-- `fiberEquivOfCommute`: if `Φ` intertwines `J₁` with `J₂`, the
-  complex-linear equivalences `J₁.Fiber b ≃L[ℂ] J₂.Fiber b`, and
-  `continuous_fiberEquivOfCommute` (continuous on total spaces, for any
+- Tau Ceti's `fiberEquivOfIntertwines` (with `f := id`): if `Φ`
+  intertwines `J₁` with `J₂`, the complex-linear equivalences
+  `J₁.Fiber b ≃L[ℂ] J₂.Fiber b`, and Tau Ceti's
+  `continuous_fiberEquivOfIntertwines` (continuous on total spaces, for any
   complex models, when `Φ` is);
 - `fiberEquivConjOfAnticommute`: if `Φ` intertwines `J₁` with `-J₂`, the
   complex-linear equivalences from `J₁.Fiber b` to the conjugate

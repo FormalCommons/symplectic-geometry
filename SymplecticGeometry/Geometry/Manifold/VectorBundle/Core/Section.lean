@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # `C^n` sections of a vector bundle core in its charts
@@ -45,7 +46,6 @@ theorem contMDiff_section_iff [ContMDiffVectorBundle n F Z.Fiber IB] (s : ∀ x,
       ∀ i, ContMDiffOn IB 𝓘(𝕜, F) n (fun x ↦ Z.coordChange (Z.indexAt x) i x (s x))
         (Z.baseSet i) := by
   have key (i : ι) := by
-    have : MemTrivializationAtlas (Z.localTriv i) := ⟨⟨i, rfl⟩⟩
     exact (Z.localTriv i).contMDiffOn_section_iff (IB := IB) (n := n) (s := s)
       (Z.isOpen_baseSet i) subset_rfl
   have hcover : ⋃ i, Z.baseSet i = univ :=

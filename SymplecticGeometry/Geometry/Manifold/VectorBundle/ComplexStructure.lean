@@ -549,19 +549,19 @@ theorem continuous_pullbackFiberEquiv [FiniteDimensional ℝ F] (G : Type*) [Nor
       TotalSpace.mk' G (E := (f : N → M) *ᵖ J.toContinuousComplexStructure.Fiber) p.proj
         (J.pullbackFiberEquiv f hf p.proj p.snd) := by
   refine Pullback.continuous_iff.2 ⟨FiberBundle.continuous_proj G _, ?_⟩
-  refine (TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteAlong
-    (K₁ := (J.pullback f hf).toContinuousComplexStructure) (K₂ := J.toContinuousComplexStructure)
-    (g := f) (Ψ := fun y ↦ ContinuousLinearEquiv.refl ℝ (V (f y)))
-    (hΨ := fun y v ↦ J.pullback_apply f hf y v) (G₁ := G) (G₂ := G)
+  refine (TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfIntertwines
+    (J := (J.pullback f hf).toContinuousComplexStructure) (K := J.toContinuousComplexStructure)
+    (f := f) (e := fun y ↦ ContinuousLinearEquiv.refl ℝ (V (f y)))
+    (he := fun y v ↦ J.pullback_apply f hf y v) (G := G) (G' := G)
     ((Pullback.continuous_lift F V f).congr fun p ↦ ?_)).congr fun p ↦ ?_
   · exact (Pullback.lift_mk f p.proj p.snd).trans
       (congrArg (TotalSpace.mk (f p.proj)) (ContinuousLinearEquiv.refl_apply ℝ _ p.snd).symm)
   · simp only [pullbackFiberEquiv_apply, Pullback.lift_mk]
-    -- `fiberEquivOfCommuteAlong_apply` cannot be rewritten here, since `Ψ` has type
+    -- `fiberEquivOfIntertwines_apply` cannot be rewritten here, since `e` has type
     -- `V (f y) ≃L[ℝ] V (f y)` rather than `(f *ᵖ V) y ≃L[ℝ] V (f y)`; it is applied by `exact`.
     exact congrArg (TotalSpace.mk (f p.proj))
-      ((TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteAlong_apply
-        _ _ _ _ _ _ _).trans (congrArg _ (ContinuousLinearEquiv.refl_apply ℝ _ _)))
+      ((TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines_apply
+        _ _ _ _ _ _).trans (congrArg _ (ContinuousLinearEquiv.refl_apply ℝ _ _)))
 
 end Pullback
 

@@ -72,8 +72,8 @@ Chern number of the determinant line
 
 For `realFirstChernClass_pushforward`, the isomorphism `Φ` is complex-linear from
 `J.toContinuousComplexStructure.Fiber` to `J'.toContinuousComplexStructure.Fiber`
-(`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommute`), and smooth on total spaces
-(`SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_fiberEquivOfCommute`), so it
+(`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines`), and smooth on total spaces
+(`SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_fiberEquivOfIntertwines`), so it
 induces a smooth map of determinant lines (`TauCeti.DetBundle.contMDiff_congrModelHomeomorph`).
 That map is a smooth `ℂ`-linear isomorphism of determinant lines, so
 `Bundle.ContMDiffRiemannianMetric.realFirstChernClass_congr` applies to it.
@@ -212,12 +212,13 @@ theorem realFirstChernClass_pushforward (J : ContMDiffComplexStructure I ⊤ F V
   have hK : ∀ x v, Φ x (K x v) = J'.toContinuousComplexStructure x (Φ x v) := fun x v ↦ by
     rw [J.toContinuousComplexStructure_apply, J'.toContinuousComplexStructure_apply, hJ]
   -- `Φ` as a smooth complex-linear isomorphism of the complex bundles.
-  set e := K.fiberEquivOfCommute J'.toContinuousComplexStructure Φ hK
+  set e : ∀ x, K.Fiber x ≃L[ℂ] J'.toContinuousComplexStructure.Fiber x :=
+    K.fiberEquivOfIntertwines J'.toContinuousComplexStructure (f := id) Φ hK
   rw [realFirstChernClass_def, realFirstChernClass_def]
   exact ContMDiffRiemannianMetric.realFirstChernClass_congr _ _ _ _
     (DetBundle.congrModelEquiv (F₁ := G) (F' := G') e)
     ((DetBundle.contMDiff_congrModelHomeomorph e
-      (J.contMDiff_fiberEquivOfCommute G J' G' Φ hΦ hK)).congr fun _ ↦
+      (J.contMDiff_fiberEquivOfIntertwines G J' G' Φ hΦ hK)).congr fun _ ↦
         (DetBundle.congrModelHomeomorph_apply ..).symm)
 
 /-- **The real first Chern class of a smooth complex structure does not depend on the complex

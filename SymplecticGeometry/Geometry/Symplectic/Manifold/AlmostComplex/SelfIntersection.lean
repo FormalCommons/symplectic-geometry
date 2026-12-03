@@ -23,7 +23,6 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
-import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
 
 /-!
@@ -255,11 +254,12 @@ theorem selfIntersectionNumber_eq_of_comp (f : SmoothEmbedding (𝓡 2) I ∞ M 
     rw [normalComplexStructure_apply, normalComplexStructure_apply]
     exact normalSpaceEquivOfComp_normalComplexStructureAt f f' hn hn hφ x (hφd x) (hJ x) (hJ' x)
       (hφJ x) v
+  have hcont := (f.normalComplexStructure hn J hdim hJ).continuous_fiberEquivOfIntertwines ℂ
+    (f'.normalComplexStructure hn J' hdim' hJ') Φ hc ℂ
+    (f.continuous_normalSpaceEquivOfComp_of_contMDiffAt f' hn hn hφ₁ hφd hφ)
   rw [selfIntersectionNumber_def, selfIntersectionNumber_def,
     complexEulerClass_eq_of_fiberwise (finrank_self ℂ) (finrank_self ℂ)
-      ((f.normalComplexStructure hn J hdim hJ).continuous_fiberEquivOfCommute
-        (G₁ := ℂ) (G₂ := ℂ) (f'.normalComplexStructure hn J' hdim' hJ') Φ hc
-        (f.continuous_normalSpaceEquivOfComp_of_contMDiffAt f' hn hn hφ₁ hφd hφ))]
+      (E := (f'.normalComplexStructure hn J' hdim' hJ').Fiber) hcont]
 
 end Number
 

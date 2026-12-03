@@ -31,9 +31,9 @@ coefficients of `TauCeti.thomMap`, and so also carries Thom classes to Thom clas
 ## Main results
 
 * `TauCeti.IsThomClass.singularCohomologyChainCoefficientMap`,
-  `TauCeti.IsThomClass.singularCohomologyValueMap`,
   `TauCeti.IsThomClass.singularCohomologyLinearCongr`: the changes of coefficients preserve Thom
-  classes, and `TauCeti.IsThomClass.uliftIntegralCohomologyEquiv` for their combination.
+  classes (for cochain values Tau Ceti has `TauCeti.IsThomClass.homologyMap_linearYonedaObjMap`),
+  and `TauCeti.IsThomClass.uliftIntegralCohomologyEquiv` for their combination.
 * `TauCeti.eulerClass_uliftIntegralCohomologyEquiv`: the combination commutes with the Euler
   class, a consequence of `TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv` and the
   naturality of the conversions for spaces.
@@ -73,18 +73,6 @@ theorem IsThomClass.singularCohomologyChainCoefficientMap {R R' : C} {k : Type*}
     ← TopPair.singularCohomologyChainCoefficientIso_hom]
   exact (Iso.toLinearEquiv _).span_singleton_apply_eq_top_iff.2 ((isThomClass_iff.1 hu).2 b)
 
-/-- **A change of cochain values along an isomorphism carries Thom classes to Thom classes.** -/
-theorem IsThomClass.singularCohomologyValueMap {R : C} {k : Type*} [Ring k] [Linear k C]
-    {M M' : C} (e : M ≅ M')
-    {u : (thomPair F E).singularCohomology R k M (finrank ℝ F)} (hu : IsThomClass F E u) :
-    IsThomClass F E
-      ((thomPair F E).singularCohomologyValueMap R k e.hom (finrank ℝ F) u) := by
-  refine isThomClass_iff.2 ⟨(isThomClass_iff.1 hu).1, fun b ↦ ?_⟩
-  have := (LinearEquiv.span_singleton_apply_eq_top_iff
-    (TopPair.singularCohomologyValueIso _ R k e _).toLinearEquiv).2 ((isThomClass_iff.1 hu).2 b)
-  rwa [Iso.toLinearEquiv_apply, TopPair.singularCohomologyValueIso_hom,
-    elementwise_of% TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap] at this
-
 /-- **A change of the linear structure of the coefficients carries Thom classes to Thom
 classes.** -/
 theorem IsThomClass.singularCohomologyLinearCongr {R M : C} {k : Type*} [Ring k]
@@ -113,8 +101,12 @@ theorem IsThomClass.uliftIntegralCohomologyEquiv
     @IsThomClass _ _ _ _ (ModuleCat.of ℤ ℤ) ℤ _ ModuleCat.instLinear (ModuleCat.of ℤ ℤ) B _ F _ E
       _ _ _ _ _ _ ((thomPair F E).uliftIntegralCohomologyEquiv (finrank ℝ F) U) := by
   rw [TopPair.uliftIntegralCohomologyEquiv_apply]
-  exact ((hU.singularCohomologyValueMap uliftIntIso).singularCohomologyChainCoefficientMap
-    uliftIntIso.symm).singularCohomologyLinearCongr _
+  have hsurj (b : B) := (ConcreteCategory.bijective_of_isIso
+    (TopPair.singularCohomologyValueIso (TopPair.ofSubset (X := TopCat.of (E b)) {0}ᶜ)
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ uliftIntIso (finrank ℝ F)).hom).2
+  simp only [TopPair.singularCohomologyValueIso_hom] at hsurj
+  have hu := hU.homologyMap_linearYonedaObjMap uliftIntIso.hom hsurj
+  exact (hu.singularCohomologyChainCoefficientMap uliftIntIso.symm).singularCohomologyLinearCongr _
 
 end Integral
 

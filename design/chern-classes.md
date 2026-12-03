@@ -654,7 +654,8 @@ their compatibility with `TopPair.singularCohomologyπ`.
 
 The three changes of `PairChangeOfCoefficients.lean` carry Thom classes to
 Thom classes (`TauCeti.IsThomClass.singularCohomologyChainCoefficientMap`,
-`…ValueMap`, `…LinearCongr`, and their combination
+`…LinearCongr`, Tau Ceti's `TauCeti.IsThomClass.homologyMap_linearYonedaObjMap`
+for the values, and their combination
 `TauCeti.IsThomClass.uliftIntegralCohomologyEquiv`); that combination
 commutes with `TauCeti.eulerClass`
 (`TauCeti.eulerClass_uliftIntegralCohomologyEquiv`). Imports

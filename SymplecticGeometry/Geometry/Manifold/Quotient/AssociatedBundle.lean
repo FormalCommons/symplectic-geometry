@@ -61,7 +61,6 @@ theorem sectionLinearization_comp_mfderiv {y : E} (hpd : MDifferentiableAt I IB 
     (TauCeti.sectionLinearization (F := F) IB id σ (p y)).comp (mfderiv I IB p y) =
       (((hp.associatedCore ρ).localTriv y).symmL 𝕜 (p y)).comp
         (mvfderiv I (hp.associatedSectionEquiv ρ σ : E → F) y) := by
-  have : MemTrivializationAtlas ((hp.associatedCore ρ).localTriv y) := ⟨⟨y, rfl⟩⟩
   have hy := hp.mem_associatedCore_baseSet_self ρ y
   have hfy := hp.eventuallyEq_localTriv_associatedSectionEquiv ρ σ y
   have hs : MDifferentiableAt IB 𝓘(𝕜, F)

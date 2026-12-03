@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
+public import TauCeti.Topology.VectorBundle.Complex.Structure
 import TauCeti.Geometry.Manifold.VectorBundle.ComplexStructure
 
 /-!
@@ -40,7 +40,7 @@ complex structures.
 * `SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_pullbackFiberEquiv`: along a
   `Cⁿ` map, the identification of the complex bundle of the pull-back of `J` with the pull-back
   of the complex bundle of `J` is `Cⁿ` on total spaces.
-* `SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_fiberEquivOfCommute`: a `Cⁿ`
+* `SymplecticGeometry.Bundle.ContMDiffComplexStructure.contMDiff_fiberEquivOfIntertwines`: a `Cⁿ`
   isomorphism of real bundles that carries `J` to a second `Cⁿ` complex structure is `Cⁿ` as an
   isomorphism of their complex bundles.
 
@@ -118,9 +118,9 @@ omit [ContMDiffVectorBundle n F V I] in
 Let `J` and `J'` be `Cⁿ` complex structures on `V` and on a second real vector bundle `V'`,
 with complex models `G` and `G'`. If real-linear isomorphisms `Φ x : V x ≃ V' x` that carry `J`
 to `J'` are `Cⁿ` on total spaces, then so are the complex-linear isomorphisms
-`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommute` that they give from the complex
+`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines` that they give from the complex
 bundle of `J` to that of `J'`. -/
-theorem contMDiff_fiberEquivOfCommute {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℝ F']
+theorem contMDiff_fiberEquivOfIntertwines {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℝ F']
     [FiniteDimensional ℝ F'] {V' : M → Type*} [∀ x, AddCommGroup (V' x)] [∀ x, Module ℝ (V' x)]
     [∀ x, TopologicalSpace (V' x)] [∀ x, IsTopologicalAddGroup (V' x)]
     [∀ x, ContinuousSMul ℝ (V' x)] [TopologicalSpace (TotalSpace F' V')]
@@ -134,13 +134,14 @@ theorem contMDiff_fiberEquivOfCommute {F' : Type*} [NormedAddCommGroup F'] [Norm
       J'.toContinuousComplexStructure x (Φ x v)) :
     ContMDiff (I.prod 𝓘(ℝ, G)) (I.prod 𝓘(ℝ, G')) n
       fun p : TotalSpace G J.toContinuousComplexStructure.Fiber ↦
-        TotalSpace.mk' G' p.proj (J.toContinuousComplexStructure.fiberEquivOfCommute
-          J'.toContinuousComplexStructure Φ hJ p.proj p.snd) :=
+        TotalSpace.mk' G' (E := J'.toContinuousComplexStructure.Fiber) p.proj
+          (J.toContinuousComplexStructure.fiberEquivOfIntertwines (f := id)
+            J'.toContinuousComplexStructure Φ hJ p.proj p.snd) :=
   ((J'.toContinuousComplexStructure.contMDiff_totalSpace_fiberEquiv_symm G'
     J'.contMDiff_toContinuousComplexStructure).comp
     (hΦ.comp (J.toContinuousComplexStructure.contMDiff_totalSpace_fiberEquiv G
       J.contMDiff_toContinuousComplexStructure))).congr fun p ↦ by
-      simp [TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommute_apply]
+      simp [TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines_apply]
 
 end SymplecticGeometry.Bundle.ContMDiffComplexStructure
 

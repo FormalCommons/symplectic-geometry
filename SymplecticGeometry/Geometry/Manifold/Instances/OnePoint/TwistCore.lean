@@ -27,8 +27,7 @@ smooth real vector bundle over the underlying real surface, by restriction of sc
 degree `k`:
 
 * the instances `ContinuousSMul ℝ` on its fibres, `ContMDiffVectorBundle n ℂ _ 𝓘(ℝ, ℂ)` for
-  every `n` (from Tau Ceti's `ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf`), and
-  `MemTrivializationAtlas` for its local trivializations `(twistCore k).localTriv y`;
+  every `n` (from Tau Ceti's `ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf`);
 * `OnePoint.twistTransition_ne_zero`: the transition functions do not vanish on chart overlaps;
 * `OnePoint.div_eventuallyEq_coordRatio_twistCore`: near a point `x`, the quotient of two sections
   of `𝒪(k)` is their ratio read in the trivialization `(twistCore k).localTriv x`;
@@ -86,11 +85,6 @@ instance (k : ℤ) {n : ℕ∞ω} : ContMDiffVectorBundle n ℂ (twistCore (𝕜
   have : ContMDiffVectorBundle n ℂ (twistCore (𝕜 := ℂ) k).Fiber 𝓘(ℂ, ℂ) :=
     ContMDiffVectorBundle.of_le le_top
   ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf ℝ this
-
-/-- The local trivializations of `𝒪(k)` belong to its trivialization atlas. -/
-instance (k : ℤ) (y : OnePoint ℂ) :
-    MemTrivializationAtlas ((twistCore (𝕜 := ℂ) k).localTriv y) :=
-  ⟨⟨y, rfl⟩⟩
 
 /-- Over the chart at `y`, the frame of the trivialization of `𝒪(k)` at `y` is multiplication by
 the transition function from the chart at `y` to the chart at the point. -/

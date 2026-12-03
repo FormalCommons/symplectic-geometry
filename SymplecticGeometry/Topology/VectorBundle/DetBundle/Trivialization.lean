@@ -9,7 +9,6 @@ public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Topology.VectorBundle.Determinant
 import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.Trivialization
-import all TauCeti.Topology.VectorBundle.Determinant
 
 /-!
 # Trivializations of the determinant line from arbitrary linear trivializations
@@ -23,11 +22,6 @@ it is a trivialization for every linear `e`: read in the trivialization of the d
 at a point, it is multiplication by the determinant of the coordinate change of `E`, which is
 continuous since the model is finite-dimensional
 (`Bundle.Trivialization.continuousOn_coordChangeL`).
-
-Conversely, every trivialization in the atlas of the determinant line is
-`TauCeti.DetBundle.trivialization e` for some `e` in the atlas of `E`. Tau Ceti does not expose
-the atlas of its prebundle `TauCeti.DetBundle.vectorPrebundle`, so this file imports all of
-`TauCeti.Topology.VectorBundle.Determinant` to read it off.
 
 For a continuous map `f : B' → B`, the preferred trivializations of the pull-back of `det E` and
 of the determinant line of `f *ᵖ E` both read a fibre in the chart coordinate of the
@@ -44,8 +38,6 @@ that coordinate. The proof is the step of Tau Ceti's proof of the continuity of
   (`TauCeti.DetBundle.trivializationOfIsLinear_eq_trivialization`).
 * `TauCeti.DetBundle.coordChangeL_trivializationOfIsLinear`: the coordinate changes of these
   trivializations are the determinants of those of `E`.
-* `TauCeti.DetBundle.exists_eq_trivialization`: every trivialization in the atlas of `det E` is
-  `TauCeti.DetBundle.trivialization e` for some `e` in the atlas of `E`.
 * `TauCeti.DetBundle.snd_trivializationAt_pullbackEquiv`: in the preferred trivializations,
   Tau Ceti's map `TauCeti.DetBundle.pullbackEquiv` from the pull-back of `det E` to the
   determinant line of the pull-back keeps the coordinate.
@@ -189,17 +181,6 @@ theorem trivializationOfIsLinear_eq_trivialization (e : Trivialization F (π F E
   Trivialization.toPretrivialization_injective <|
     (trivializationOfIsLinear_toPretrivialization e).trans
       (trivialization_toPretrivialization e).symm
-
-/-- Every trivialization in the atlas of the determinant line is induced by a trivialization in
-the atlas of `E`. -/
-theorem exists_eq_trivialization (e : Trivialization 𝕜 (π 𝕜 (DetBundle 𝕜 F E)))
-    [he : MemTrivializationAtlas e] :
-    ∃ (e₀ : Trivialization F (π F E)) (_ : MemTrivializationAtlas e₀), e = trivialization e₀ := by
-  obtain ⟨_, he', rfl⟩ := he.out
-  obtain ⟨e₀, he₀, rfl⟩ : ∃ (e₀ : Trivialization F (π F E)) (_ : MemTrivializationAtlas e₀),
-      _ = pretrivialization e₀ := he'
-  exact ⟨e₀, he₀, rfl⟩
-
 
 section Pullback
 

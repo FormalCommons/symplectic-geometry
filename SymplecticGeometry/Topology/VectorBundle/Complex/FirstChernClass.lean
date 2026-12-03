@@ -12,7 +12,6 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.ContinuousMap.Defs
-import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
 # The first Chern class and the first Chern number
@@ -30,8 +29,6 @@ homologically oriented surface `M`, the integer `⟨c₁(E), [M]⟩`.
 
 * `TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_model`: the class of the
   complex bundle of a continuous complex structure does not depend on the complex model;
-* `firstChernClass_detBundle`: the determinant line has the same class as the bundle
-  (from `TauCeti.firstChernClass_eq_lineFirstChernClass`);
 * `firstChernClass_pullback_coe`: naturality along a map of any type `K` with
   `[ContinuousMapClass K X B]`, from `TauCeti.firstChernClass_pullback` along `(f : C(X, B))`;
 * `firstChernClass_eq_complexEulerClass`: for a line bundle it is the Euler class of the bundle
@@ -74,13 +71,6 @@ variable {B : Type} [TopologicalSpace B]
   [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace G E)]
   [FiberBundle G E] [VectorBundle ℂ G E]
 
-/-- **The determinant line has the same first Chern class as the bundle**:
-`c₁(det E) = c₁(E)`, where `det E` is the complex line bundle `TauCeti.DetBundle ℂ G E`. -/
-@[simp]
-theorem firstChernClass_detBundle :
-    firstChernClass ℂ (DetBundle ℂ G E) = firstChernClass G E := by
-  rw [firstChernClass_eq_lineFirstChernClass (finrank_self ℂ), firstChernClass_def]
-
 /-- **Naturality of the first Chern class along a map of any `ContinuousMapClass`**:
 `c₁(f* E) = f* c₁(E)` for `f : K` with `[ContinuousMapClass K X B]`. The pull-back `(⇑f) *ᵖ E`
 carries the instances found through `K`, not those of `⇑(f : C(X, B)) *ᵖ E` in
@@ -112,8 +102,9 @@ theorem _root_.TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_m
   -- The identity of `V` intertwines `J` with itself.
   have hc : ∀ x v, ContinuousLinearEquiv.refl ℝ (V x) (J x v) =
       J x (ContinuousLinearEquiv.refl ℝ (V x) v) := fun _ _ ↦ rfl
-  exact (firstChernClass_eq_of_fiberwise (φ := J.fiberEquivOfCommute J _ hc)
-    (J.continuous_fiberEquivOfCommute J _ hc (continuous_id.congr fun _ ↦ rfl))).symm
+  exact (firstChernClass_eq_of_fiberwise (E := J.Fiber)
+    (φ := J.fiberEquivOfIntertwines J (f := id) _ hc)
+    (J.continuous_fiberEquivOfIntertwines _ J _ hc _ (continuous_id.congr fun _ ↦ rfl))).symm
 
 /-- **The first Chern class of a line bundle** is the Euler class of the bundle itself, with the
 orientation of a complex line.
@@ -189,7 +180,7 @@ theorem chernNumber_congr
 @[simp]
 theorem chernNumber_detBundle :
     chernNumber o hn ℂ (DetBundle ℂ G E) = chernNumber o hn G E := by
-  rw [chernNumber_def, chernNumber_def, firstChernClass_detBundle]
+  rw [chernNumber_def, chernNumber_def, TauCeti.firstChernClass_detBundle]
 
 /-- **The trivial bundle has first Chern number zero.** -/
 @[simp] theorem chernNumber_trivial (G : Type) [NormedAddCommGroup G] [NormedSpace ℂ G]
