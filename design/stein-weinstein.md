@@ -13486,11 +13486,15 @@ containing `ι '' closedBall 0 1`:
     `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
     an open set containing `ι '' closedBall 0 1`. There are:
     - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`; of their properties the
-      statement keeps that `σ` fixes the sphere and preserves the open
-      unit ball, that `ι ∘ σ` is attached, that `Φ ∘ modelDisc k m = ι ∘ σ`
-      with `IsHolomorphicToOrderAlongCore 8 Φ`, and that `θ` is smooth,
-      the model level on `V₀` and `φ` near every point off `W₀`;
+      `O = univ`, for `U` and for `N = 8`, with the radial factor `τ`;
+      of their properties the statement keeps that `τ` is smooth,
+      positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
+      the sphere and preserves the open unit ball, that `ι ∘ σ` is
+      attached, that `Φ ∘ modelDisc k m = ι ∘ σ` with
+      `IsHolomorphicToOrderAlongCore 8 Φ`, and that `θ` is smooth, the
+      model level on `V₀`, `φ` near every point off `W₀`, between `φ`
+      and the model level on `W₀`, strictly plurisubharmonic on
+      `W₀ ∪ {θ ≤ 0}` and with nonzero differential on `W₀`;
     - open sets `V₁ ⊆ W₁` with `ι '' sphere 0 1 ⊆ V₁` and
       `W₁ ⊆ V₀ ∩ Φ.target`, and a smooth `θ' : M → ℝ` with
       `θ' = (1 + Ψst) ∘ Φ.symm` on `V₁`, `θ' =ᶠ[𝓝 x] θ` for every
@@ -13559,12 +13563,11 @@ containing `ι '' closedBall 0 1`:
        `γ`, and `h y = g (y - 1) - g (-1)`, so that
        `h ∘ (1 + Ψ) = g ∘ Ψ - g (-1)`. `h` depends on `γ` and on `Φ`,
        and nothing is chosen after it.
-    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on
-       `H γ₂`, a neighbourhood of `H γ`, and with compact support inside
-       `H γ'`: Mathlib's `exists_contDiff_support_eq_eq_one_iff` for the
-       closed set `H γ₂` and the open set
-       `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`, `γ < γ₂ < γ'' < γ'`,
-       whose closure `H γ''` lies in `H γ'`. As `β = 1` near `H γ`,
+    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` near
+       every point of `H γ`, and with compact support inside `H γ'`: Tau
+       Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one` for the
+       compact set `H γ` and the open set
+       `{p | t p < γ' ^ 2 ∧ s p < (1 + γ') ^ 2}`. As `β = 1` near `H γ`,
        `f` is the model near every point of `Φ '' H γ`. Then
        `f = θ' + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ')` on `Φ.target`,
        and `f = θ'` elsewhere.

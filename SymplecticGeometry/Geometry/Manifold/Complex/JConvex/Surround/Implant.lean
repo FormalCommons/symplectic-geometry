@@ -11,8 +11,10 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
+import SymplecticGeometry.Topology.MetricSpace.Ball
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
 # The model handle function joined to the normal form near the attaching sphere
@@ -47,10 +49,10 @@ The file then assembles Step 5. After the normal form (`exists_normalForm`, with
 hypersurface on a handle `H γ = {t ≤ γ², s ≤ (1 + γ)²}`, read through `Φ`. The widths are chosen
 with the lemmas of `Surround/Shape/Handle.lean`: a shell around the sphere inside the set where
 `θ' = (1 + Ψst) ∘ Φ.symm`, and a handle `H γ'` inside `U` on whose part `s ≤ (1 - ε)²` the
-function `φ` is positive. A cutoff `β` between two handles
-(`exists_contDiff_eq_one_setOfPred_shape_le`) joins `θ'` to `(1 + Ψ) ∘ Φ.symm`: off `H γ` and
-where `s ≤ 4` we have `Ψ = Ψst`, so the join changes nothing near the shell, and below the
-shell both functions are positive.
+function `φ` is positive. A cutoff `β` equal to `1` near `H γ` and supported in the open handle
+of width `γ'` (Tau Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one`) joins `θ'` to
+`(1 + Ψ) ∘ Φ.symm`: off `H γ` and where `s ≤ 4` we have `Ψ = Ψst`, so the join changes nothing
+near the shell, and below the shell both functions are positive.
 
 ## Main results
 
@@ -178,11 +180,14 @@ plurisubharmonic on `{φ ≤ 0}` and with `0` a regular value, and let `ι : ℝ
 embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`, with
 `ι '' closedBall 0 1` inside an open set `U`. Write `(s, t) = shape p`,
 `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`. Then there are
-* a diffeomorphism `σ` of `ℝᵏ` fixing the sphere and preserving the open unit ball, with
-  `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`, a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`,
-  holomorphic to order `8` along the core, and a smooth `θ` equal to the model level through
-  `Φ` on an open `V₀ ⊇ ι '' sphere 0 1` and to `φ` near every point off an open
-  `W₀ ⊆ U ∩ Φ.target` containing `V₀`, as `exists_normalForm` gives them;
+* a smooth `τ : ℝᵏ → ℝ`, positive and equal to `1` near `0`, and the diffeomorphism
+  `σ x = τ x • x` of `ℝᵏ`, fixing the sphere and preserving the open unit ball, with
+  `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`;
+* a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`, holomorphic to order `8` along the core;
+* open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ Φ.target`, and a smooth `θ`
+  equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`, between
+  `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}` and without
+  critical points on `W₀`;
 * a smooth `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on `V₁ ⊇ ι '' sphere 0 1`, to `θ` near every
   point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, and strictly plurisubharmonic
   without critical points on `W₁`;
@@ -205,10 +210,12 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
     (hdim : Module.finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι)
     {U : Set M} (hU : IsOpen U) (hιU : ι '' closedBall 0 1 ⊆ U) :
-    ∃ (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
+    ∃ (τ : EuclideanSpace ℝ (Fin k) → ℝ)
+      (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
         𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k))
       (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
         𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞),
+      ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧ τ =ᶠ[𝓝 0] 1 ∧ (∀ x, σ x = τ x • x) ∧
       (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
       IsJOrthogonallyAttached E φ (ι ∘ σ) ∧
       range (modelDisc k m) ⊆ Φ.source ∧ (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
@@ -217,6 +224,10 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         W₀ ⊆ U ∩ Φ.target ∧
       ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V₀ ∧
         (∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ) ∧
+        (∀ x ∈ W₀, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
+          θ x ≤ max (φ x) (modelLevel k m (Φ.symm x))) ∧
+        (∀ x ∈ W₀ ∪ {x | θ x ≤ 0}, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
+        (∀ x ∈ W₀, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧
       ∃ V₁ W₁ : Set M, IsOpen V₁ ∧ IsOpen W₁ ∧ ι '' sphere 0 1 ⊆ V₁ ∧ V₁ ⊆ W₁ ∧
         W₁ ⊆ V₀ ∩ Φ.target ∧
       ∃ θ' : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ' ∧
@@ -251,24 +262,15 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
   classical
   -- Step 1: the normal form, with `N = 8`.
-  obtain ⟨τ, σ, -, -, -, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, hsrc, -, hval, -, hΦ,
+  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, hsrc, -, hval, -, hΦ,
       V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim isOpen_univ (subset_univ _) hU
       ((image_mono sphere_subset_closedBall).trans hιU) (by norm_num)
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
-  have hσle (x : EuclideanSpace ℝ (Fin k)) : ‖σ x‖ ≤ 1 ↔ ‖x‖ ≤ 1 := by
-    constructor
-    · intro hx
-      by_contra hx1
-      have h1 : ‖σ x‖ = 1 := le_antisymm hx (not_lt.1 fun h ↦ hx1 ((hball x).1 h).le)
-      have := σ.injective (hσs (σ x) h1)
-      rw [this] at h1
-      exact hx1 h1.le
-    · intro hx
-      rcases hx.lt_or_eq with hx | hx
-      · exact ((hball x).2 hx).le
-      · rw [hσs x hx, hx]
+  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
+    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hball)
+      fun x hx ↦ hσs x (by simpa using hx)
   have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
     image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
   -- Step 2: the second interpolation `θ'`.
@@ -299,7 +301,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨hsrc (mem_range_self y), ?_⟩
       rw [mem_preimage, hdisc]
-      exact hιU ⟨σ y, by simpa [hσle] using hy, rfl⟩) hε.1
+      exact hιU ⟨σ y, hσcb ▸ mem_image_of_mem σ hy, rfl⟩) hε.1
   obtain ⟨γ₂, hγ₂, hγ₂φ⟩ := exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset
     (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source
       (isOpen_lt continuous_const hφ.continuous)) (r := 1 - ε) (by linarith [hε.1])
@@ -329,17 +331,25 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hγγ' : γ < γ' := by linarith
   obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨreg, hΨcrit, hΨdisc, he⟩ :=
     hmodel γ ⟨hγ0, by linarith [hε.2]⟩
-  -- Step 7: the cutoff `β`, equal to `1` on `H (γ' / 2)` and supported in `H (3 γ' / 4)`.
+  have hsymm {p} (hp : p ∈ Φ.source) : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
+    simpa only [ContinuousAt, hleft hp] using
+      Φ.symm.contMDiffOn.continuousOn.continuousAt (Φ.open_target.mem_nhds (Φ.map_source hp))
+  -- Step 7: the cutoff `β`, equal to `1` near `H γ` and supported in the open handle of
+  -- width `γ'`.
   have hshape := continuous_shape (k := k) (m := m)
-  obtain ⟨β, hβ, hβ01, hβ1, hβ0⟩ :=
-    exists_contDiff_eq_one_setOfPred_shape_le (k := k) (m := m) (a := γ' / 2) (b := 3 * γ' / 4)
-      (by positivity) (by linarith)
-  replace hβ0 (p) (hp : p ∉ Hs (3 * γ' / 4)) : β p = 0 :=
-    not_not.1 fun h ↦ hp ⟨(hβ0 p h).1.le, (hβ0 p h).2.le⟩
-  -- The handle `H (3 γ' / 4)` and its image `K`, outside which `f` is `θ'`.
-  have hγ₄ : Hs (3 * γ' / 4) ⊆ Hs γ' := hHmono (by positivity) (by linarith)
-  set K := Φ '' Hs (3 * γ' / 4)
-  have hKc : IsCompact K := (isCompact_setOfPred_shape_le _ _).image_of_continuousOn
+  obtain ⟨β, hβ, hβ01, hβ1, hβc, hβs⟩ :=
+    (isCompact_setOfPred_shape_le (k := k) (m := m) (γ ^ 2)
+      ((1 + γ) ^ 2)).exists_contDiff_cutoff_eventuallyEq_one
+      (U := {q | (shape q).2 < γ' ^ 2 ∧ (shape q).1 < (1 + γ') ^ 2})
+      ((isOpen_lt (continuous_snd.comp hshape) continuous_const).inter
+        (isOpen_lt (continuous_fst.comp hshape) continuous_const))
+      (fun p hp ↦ ⟨hp.1.trans_lt (pow_lt_pow_left₀ hγγ' hγ0.le two_ne_zero),
+        hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩)
+  have hβ0 (p) (hp : p ∉ tsupport β) : β p = 0 := image_eq_zero_of_notMem_tsupport hp
+  have hγ₄ : tsupport β ⊆ Hs γ' := fun p hp ↦ ⟨(hβs hp).1.le, (hβs hp).2.le⟩
+  -- The image `K` of the support of `β`, outside which `f` is `θ'`.
+  set K := Φ '' tsupport β
+  have hKc : IsCompact K := hβc.isCompact.image_of_continuousOn
     (Φ.contMDiffOn.continuousOn.mono fun p hp ↦ (hγ'U (hγ₄ hp)).1)
   set Ψ₁ : M → ℝ := (fun p ↦ 1 + Ψ p) ∘ Φ.symm
   set f : M → ℝ := fun x ↦
@@ -370,19 +380,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- On a neighbourhood of `Φ '' H γ`, `f` is `(1 + Ψ) ∘ Φ.symm`.
   have hfΨ (p) (hp : p ∈ Hs γ) : f =ᶠ[𝓝 (Φ p)] Ψ₁ := by
     have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
-    have hO : IsOpen (Φ.target ∩ Φ.symm ⁻¹'
-        {q | (shape q).2 < (γ' / 2) ^ 2 ∧ (shape q).1 < (1 + γ' / 2) ^ 2}) :=
-      Φ.symm.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_target
-        ((isOpen_lt (continuous_snd.comp hshape) continuous_const).inter
-          (isOpen_lt (continuous_fst.comp hshape) continuous_const))
-    have hpO : Φ p ∈ Φ.target ∩ Φ.symm ⁻¹'
-        {q | (shape q).2 < (γ' / 2) ^ 2 ∧ (shape q).1 < (1 + γ' / 2) ^ 2} := by
-      refine ⟨Φ.map_source hpsrc, ?_⟩
-      rw [mem_preimage, hleft hpsrc]
-      exact ⟨hp.1.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero),
-        hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩
-    filter_upwards [hO.mem_nhds hpO] with y ⟨hyt, hy⟩
-    simp only [hfdef, hyt, ↓reduceIte, hβ1 _ hy.1.le hy.2.le, one_mul, add_sub_cancel]
+    filter_upwards [Φ.open_target.mem_nhds (Φ.map_source hpsrc), hsymm hpsrc (hβ1 p hp)]
+      with y hyt (hy : β (Φ.symm y) = 1)
+    simp only [hfdef, hyt, ↓reduceIte, hy, one_mul, add_sub_cancel]
   -- The main check: near a point of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm`.
   have hcases (x) (hx : f x ≤ 0) : f =ᶠ[𝓝 x] θ' ∨ x ∈ Φ '' Hs γ ∧ f =ᶠ[𝓝 x] Ψ₁ := by
     by_cases hxK : x ∉ K
@@ -390,15 +390,13 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     obtain ⟨p, hp, rfl⟩ := not_not.1 hxK
     by_cases hpγ : p ∈ Hs γ
     · exact .inr ⟨⟨p, hpγ, rfl⟩, hfΨ p hpγ⟩
-    have hpsrc : p ∈ Φ.source := (hγ'U (hγ₄ hp)).1
+    replace hp := hγ₄ hp
+    have hpsrc : p ∈ Φ.source := (hγ'U hp).1
     have hs4 : (shape p).1 < 4 :=
       hp.2.trans_lt (by nlinarith [hγ'ε, hε1, hγ'0])
     -- Off `H γ` and where `s < 4`, `Ψ = Ψst`.
     have hΨloc : ∀ᶠ q in 𝓝 p, Ψ q = modelHandle k m 1 64 q := by
-      have hHc : IsClosed (Hs γ) :=
-        (isClosed_le (continuous_snd.comp hshape) continuous_const).inter
-          (isClosed_le (continuous_fst.comp hshape) continuous_const)
-      filter_upwards [hHc.isOpen_compl.mem_nhds hpγ,
+      filter_upwards [(isCompact_setOfPred_shape_le _ _).isClosed.isOpen_compl.mem_nhds hpγ,
         (isOpen_lt (continuous_fst.comp hshape) continuous_const).mem_nhds hs4] with q hq hq4
       refine hΨst q hq4.le ?_
       by_contra hn
@@ -407,14 +405,10 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     by_cases hs : (1 - ε) ^ 2 ≤ (shape p).1
     · -- In the shell, `θ' = 1 + Ψst = 1 + Ψ` near `Φ p`.
       left
-      have hpV₁ : Φ p ∈ V₁ := (hεV₁ ⟨hp.1.trans (by gcongr; linarith), hs,
-        hp.2.trans (by gcongr; linarith)⟩).2
-      have hsymm : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
-        simpa only [ContinuousAt, hleft hpsrc] using
-          Φ.symm.contMDiffOn.continuousOn.continuousAt
-            (Φ.open_target.mem_nhds (Φ.map_source hpsrc))
+      have hpV₁ : Φ p ∈ V₁ := (hεV₁ ⟨hp.1.trans (by gcongr), hs,
+        hp.2.trans (by gcongr)⟩).2
       filter_upwards [hV₁.mem_nhds hpV₁, Φ.open_target.mem_nhds (Φ.map_source hpsrc),
-        hsymm hΨloc] with y hyV hyt hyΨ
+        hsymm hpsrc hΨloc] with y hyV hyt hyΨ
       have h1 : Ψ (Φ.symm y) = modelHandle k m 1 64 (Φ.symm y) := hyΨ
       have h2 : θ' y = 1 + modelHandle k m 1 64 (Φ.symm y) := hθ'V₁ hyV
       simp only [hfdef, hyt, ↓reduceIte, Ψ₁, Function.comp_apply]
@@ -423,7 +417,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     · -- Below the shell, `f > 0`.
       exfalso
       push Not at hs
-      have hφp : 0 < φ (Φ p) := hγ'φ p (hγ₄ hp) hs.le
+      have hφp : 0 < φ (Φ p) := hγ'φ p hp hs.le
       have hΨp : Ψ p = modelHandle k m 1 64 p := hΨloc.self_of_nhds
       have hst : 0 < 1 + modelHandle k m 1 64 p := by
         rw [modelHandle_def]
@@ -439,7 +433,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         refine (lt_min hθp ?_).trans_le (hθ'b _).1
         rwa [hleft hpsrc]
       rw [hfΦ p hpsrc, hΨp] at hx
-      obtain ⟨hb0, hb1⟩ := hβ01 p
+      obtain ⟨hb0, hb1⟩ := hβ01 (mem_range_self p)
       nlinarith [mul_nonneg hb0 hst.le, mul_nonneg (sub_nonneg.2 hb1) hθ'p.le,
         mul_nonneg hb0 (sub_nonneg.2 (min_le_left (θ' (Φ p)) (1 + modelHandle k m 1 64 p))),
         lt_min hθ'p hst, mul_nonneg (sub_nonneg.2 hb1)
@@ -459,8 +453,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hderiv2 (y) : iteratedDeriv 2 hh y = iteratedDeriv 2 g (y - 1) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv, deriv_comp_sub_const, iteratedDeriv_succ,
       iteratedDeriv_one]
-  refine ⟨σ, Φ, hball, hσs, h', hsrc, hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ,
-    hθV₀, hθφ, V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c,
+  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hsrc, hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀,
+    hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ',
+    hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
     fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, he, f, hfsm, ?_, ?_,
     hcases, ?_, ?_, hh, fun _ ↦ rfl, by simp [hhdef], fun y ↦ by rw [hderiv]; exact hg1 _,
@@ -490,30 +485,21 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       rw [isRegularValue_iff_notMem_image_criticalPoints] at hφ0
       exact hφ0 ⟨x, hxc, h0⟩
     · have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
-      rw [hΨx.mem_criticalPoints_iff, mem_criticalPoints] at hxc
+      rw [hΨx.mem_criticalPoints_iff] at hxc
       have hΨp : Ψ p = -1 := by
         have := hΨx.eq_of_nhds ▸ hx0
         simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
         linarith
-      refine hΨreg p (hp.2.trans (by nlinarith [hγγ', hγ'ε, hε1])) hΨp ?_
-      refine ContinuousLinearMap.ext fun w ↦ ?_
-      have := congrArg (fun L ↦ L (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) ×
-        EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p w)) hxc
-      simp only [zero_apply] at this
-      rw [mvfderiv_comp_apply_of_differentiableAt
-        ((contDiff_const.add hΨ).differentiable (by simp) _)
-        (Φ.symm.mdifferentiableAt (by simp) (Φ.map_source hpsrc)),
-        mvfderiv_apply_eq_mfderiv_apply] at this
-      have hinv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-          Φ.symm (Φ p) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-            𝓘(ℝ, E) Φ p w) = w := Φ.mfderiv_symm_apply_mfderiv_apply (by simp) hpsrc w
-      rw [hinv, hleft hpsrc, fderiv_const_add] at this
-      exact this
+      rw [(Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hpsrc)).mem_criticalPoints_comp_iff
+        (by simp), hleft hpsrc, mem_criticalPoints_iff_fderiv_eq_zero,
+        fderiv_const_add] at hxc
+      exact hΨreg p (hp.2.trans (by nlinarith [hγγ', hγ'ε, hε1])) hΨp hxc
   · -- The disc lies in `{f < 0}`.
     rintro _ ⟨y, hy, rfl⟩
-    set z := σ.symm y
-    have hzy : ι y = Φ (modelDisc k m z) := by rw [hdisc, σ.apply_symm_apply]
-    have hz : ‖z‖ ≤ 1 := (hσle z).1 (by rw [σ.apply_symm_apply]; exact mem_closedBall_zero_iff.1 hy)
+    rw [← hσcb] at hy
+    obtain ⟨z, hz, rfl⟩ := hy
+    have hzy : ι (σ z) = Φ (modelDisc k m z) := (hdisc z).symm
+    replace hz : ‖z‖ ≤ 1 := mem_closedBall_zero_iff.1 hz
     have hpH : modelDisc k m z ∈ Hs γ := by
       simp only [hHs, mem_ofPred_eq, shape_modelDisc]
       constructor
