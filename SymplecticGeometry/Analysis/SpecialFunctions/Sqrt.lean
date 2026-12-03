@@ -31,9 +31,15 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.deriv_sqrt_mul_sq_add_le`: for `0 ≤ a` and `0 ≤ c`, the slope of `r ↦ √(a r² + c)` is at
   most `√a` at every `r`, and `Real.sqrt_div_two_le_deriv_sqrt_mul_sq_add`: for `0 ≤ a` it is
   at least `√a / 2` at each `r ≥ 0` with `0 < a r² + c` and `c ≤ 3 a r²`.
+* `Real.eight_mul_le_sqrt_sixtyFour_mul_sq_add`: `8 r ≤ √(64 r² + ℓ²)`;
+  `Real.sqrt_sixtyFour_mul_sq_add_le`: `√(64 r² + ℓ²) ≤ 8 r + ℓ` for `ℓ, r ≥ 0`; and
+  `Real.deriv_sqrt_sixtyFour_mul_sq_add_le`: the slope of `r ↦ √(64 r² + ℓ²)` is at most `8`,
+  the case `a = 64`, `c = ℓ²` of `Real.deriv_sqrt_mul_sq_add_le`.
 * `Real.iteratedDeriv_two_sqrt_mul_sq_add`: the second derivative of `r ↦ √(a r² + c)` is
   `a c / √(a r² + c)³` at each `r` with `a r² + c ≠ 0`; where `a r² + c > 0` it is the case
   `b = 0` of Tau Ceti's `TauCeti.deriv_deriv_sqrt_quadratic`.
+  `Real.iteratedDeriv_two_sqrt_mul_sq_add_nonneg`: for `0 ≤ a` and `0 < c` it is nonnegative
+  at every `r`.
 * `Real.iteratedDeriv_two_sqrt`: the second derivative of `√·` at `x > 0` is
   `-1 / (4 x √x)`. It is the case `a = c = 0`, `b = 1` of Tau Ceti's
   `TauCeti.deriv_deriv_sqrt_quadratic`.
@@ -145,6 +151,21 @@ theorem deriv_sqrt_mul_sq_add_le {a c r : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
   · rw [← h, sqrt_zero, div_zero]
     exact sqrt_nonneg a
 
+/-- `√(64 r² + ℓ²)` is at least `8 r`. -/
+theorem eight_mul_le_sqrt_sixtyFour_mul_sq_add (ℓ r : ℝ) : 8 * r ≤ √(64 * r ^ 2 + ℓ ^ 2) :=
+  le_sqrt_of_sq_le (by nlinarith [sq_nonneg ℓ])
+
+/-- The slope of `r ↦ √(64 r² + ℓ²)` is at most `8` at every `r`. -/
+theorem deriv_sqrt_sixtyFour_mul_sq_add_le (ℓ r : ℝ) :
+    deriv (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) r ≤ 8 :=
+  (deriv_sqrt_mul_sq_add_le (by norm_num) (sq_nonneg ℓ)).trans_eq
+    (by rw [show (64 : ℝ) = 8 ^ 2 by norm_num]; exact sqrt_sq (by norm_num))
+
+/-- For `ℓ, r ≥ 0`, `√(64 r² + ℓ²)` is at most `8 r + ℓ`. -/
+theorem sqrt_sixtyFour_mul_sq_add_le {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
+  (sqrt_le_left (by positivity)).2 (by nlinarith)
+
 /-- For `0 ≤ a`, the slope of `r ↦ √(a r² + c)` is at least `√a / 2` at each `r ≥ 0` with
 `0 < a r² + c` and `c ≤ 3 a r²`. -/
 theorem sqrt_div_two_le_deriv_sqrt_mul_sq_add {a c r : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r)
@@ -172,6 +193,13 @@ theorem iteratedDeriv_two_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0
   rw [deriv_deriv_sqrt_quadratic (by linarith [e r]), ← e, pow_succ _ 2, sq_sqrt h.le]
   field_simp
   ring
+
+/-- For `0 ≤ a` and `0 < c`, the second derivative of `r ↦ √(a r² + c)` is nonnegative at
+every `r`. -/
+theorem iteratedDeriv_two_sqrt_mul_sq_add_nonneg {a c : ℝ} (ha : 0 ≤ a) (hc : 0 < c) (r : ℝ) :
+    0 ≤ iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 + c)) r := by
+  rw [iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
+  positivity
 
 /-- The second derivative of `√·` at `x > 0` is `-1 / (4 x √x)`. -/
 theorem iteratedDeriv_two_sqrt {x : ℝ} (hx : 0 < x) :

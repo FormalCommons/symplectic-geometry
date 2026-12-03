@@ -14,6 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
+import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Polynomial.RealCubic
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
@@ -21,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.Order.Piecewise
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.Deriv.Second
 import TauCeti.Analysis.Real.Sqrt
 
@@ -33,7 +35,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
 * `SymplecticGeometry.struweShape δ K c`: the function
   `r ↦ c + ∫ u in K * δ..r, 1 / √(log (u / δ))`. For `r > δ` its slope is `1 / √(log (r / δ))`
   (`SymplecticGeometry.deriv_struweShape`), and its second derivative is `-χ'³ / (2 r)`
-  (`SymplecticGeometry.iteratedDeriv_two_struweShape`), so that it solves Struwe's equation
+  (`SymplecticGeometry.iteratedDeriv_two_struweShape`,
+  `SymplecticGeometry.hasDerivAt_deriv_struweShape`), so that it solves Struwe's equation
   `χ'' + χ'³ / (2 r) = 0`, with an infinite slope at `δ` and the value `c` and the slope
   `1 / √(log K)` at `K δ` (`SymplecticGeometry.deriv_struweShape_mul`). It is
   smooth on `(δ, ∞)` and continuous and strictly increasing on `[δ, ∞)`
@@ -50,7 +53,11 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   its value at `δ` is `c` less `δ` times the rise of the shape of width `1` from `1` to `K`
   (`SymplecticGeometry.struweShape_apply_self`). The shape of width `1` rises by at most
   `√2 * √(r ^ 2 - 1)` from `1` to `r ≥ 1`
-  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`).
+  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`). The height
+  `r ↦ χ r - r * χ' r` at which its tangent at `r` meets the axis `r = 0` is strictly
+  increasing on `(δ, ∞)` (`SymplecticGeometry.strictMonoOn_struweShape_sub_mul_deriv`), since
+  the derivative of `r ↦ a * χ r - r * χ' r` is `(a - 1) * χ' r + χ' r ^ 3 / 2`
+  (`SymplecticGeometry.hasDerivAt_mul_struweShape_sub_mul_deriv`).
 * `SymplecticGeometry.isConvexShapeAt_struweShape_of_lt`: at `r > δ`, Struwe's shape is an
   `i`-convex shape once its value at `r` exceeds `r √L` and `2 r √L³`, with `L = log (r / δ)`.
   On a whole interval `(δ, R]` it suffices that its value at `δ` bounds both quantities at `R`
@@ -82,7 +89,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   `√(ℓ² + a r²)` somewhere, the two meet at exactly two points, with the quadratic shape below
   between them and above outside (`SymplecticGeometry.exists_crossings_quadratic_sqrt`):
   there `(ℓ + b r + c r² / (2 ℓ))² - ℓ² - a r²` is `r` times a cubic whose coefficients of `1`
-  and `r³` are positive, whose sign `SymplecticGeometry.exists_two_roots_cubic_of_neg` gives.
+  and `r³` are positive (`SymplecticGeometry.quadratic_sq_sub_eq_mul_cubic`), whose sign
+  `SymplecticGeometry.exists_two_roots_cubic_of_neg` gives.
 * `SymplecticGeometry.exists_isConvexShapeAt_eq_linear_eq_sqrt`: for `1 < a` and `0 < γ`, a
   smooth `i`-convex shape on `(0, ∞)` that is `1 + d r`, for some `d ∈ (0, 1)`, near `0` and
   `√(1 + a r²)` on `[γ, ∞)`, and whose tangents at `r ≥ 0` meet the vertical axis above `0`.
@@ -311,6 +319,54 @@ theorem contDiffOn_struweShape {n : ℕ∞} (hδ : 0 < δ) (hK : 1 ≤ K) (c : �
       (div_pos (hδ.trans hu) hδ).ne').sqrt fun u hu ↦ (hL u hu).ne')
       fun u hu ↦ (sqrt_pos.2 (hL u hu)).ne'
   exact hf.congr fun r hr ↦ deriv_struweShape hδ hK c hr
+
+/-- The slope of Struwe's shape is differentiable at `r > δ`, with derivative
+`-(1 / √(log (r / δ))) ^ 3 / (2 * r)`. -/
+theorem hasDerivAt_deriv_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {r : ℝ} (hr : δ < r) :
+    HasDerivAt (deriv (struweShape δ K c)) (-(1 / √(log (r / δ))) ^ 3 / (2 * r)) r := by
+  have hd : DifferentiableAt ℝ (deriv (struweShape δ K c)) r :=
+    ((contDiffOn_struweShape hδ hK c).contDiffAt (Ioi_mem_nhds hr)).differentiableAt_deriv_two
+  rw [← iteratedDeriv_two_struweShape hδ hK c hr]
+  simpa [iteratedDeriv_succ] using hd.hasDerivAt
+
+/-- For Struwe's shape `χ = struweShape δ K c` and `r > δ`, with `t = 1 / √(log (r / δ))` its
+slope at `r`, the derivative of
+`r ↦ a * χ r - r * χ' r` at `r` is `(a - 1) * t + t ^ 3 / 2`. -/
+theorem hasDerivAt_mul_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (a c : ℝ) {r : ℝ}
+    (hr : δ < r) :
+    HasDerivAt (fun r ↦ a * struweShape δ K c r - r * deriv (struweShape δ K c) r)
+      ((a - 1) * (1 / √(log (r / δ))) + (1 / √(log (r / δ))) ^ 3 / 2) r := by
+  have hr₀ : r ≠ 0 := (hδ.trans hr).ne'
+  have h := ((hasDerivAt_struweShape hδ hK c hr).const_mul a).sub
+    ((hasDerivAt_id' r).mul (hasDerivAt_deriv_struweShape hδ hK c hr))
+  convert h using 1
+  rw [deriv_struweShape hδ hK c hr]
+  field_simp
+  ring
+
+/-- `r ↦ a * χ r - r * χ' r` is continuous on `(δ, ∞)`, for Struwe's shape `χ`. -/
+theorem continuousOn_mul_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (a c : ℝ) :
+    ContinuousOn (fun r ↦ a * struweShape δ K c r - r * deriv (struweShape δ K c) r)
+      (Ioi δ) := fun _ hr ↦
+  (hasDerivAt_mul_struweShape_sub_mul_deriv hδ hK a c hr).continuousAt.continuousWithinAt
+
+/-- For Struwe's shape `χ`, `r ↦ χ r - r * χ' r`, the height at which the tangent at `r` meets
+the axis `r = 0`, is strictly increasing on `(δ, ∞)`: its derivative is `χ' r ^ 3 / 2`. -/
+theorem strictMonoOn_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :
+    StrictMonoOn (fun r ↦ struweShape δ K c r - r * deriv (struweShape δ K c) r) (Ioi δ) := by
+  have h := fun r (hr : δ < r) ↦ hasDerivAt_mul_struweShape_sub_mul_deriv hδ hK 1 c hr
+  simp only [one_mul, sub_self, zero_mul, zero_add] at h
+  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioi δ)
+    (fun r hr ↦ (h r hr).continuousAt.continuousWithinAt)
+    (fun r hr ↦ (h r (by rwa [interior_Ioi] at hr)).hasDerivWithinAt) fun r hr ↦ ?_
+  rw [interior_Ioi] at hr
+  have : 0 < √(log (r / δ)) := sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr))
+  positivity
+
+/-- The slope of Struwe's shape of width `1` at `exp t`, for `t > 0`, is `1 / √t`. -/
+theorem deriv_struweShape_one_exp (hK : 1 ≤ K) (c : ℝ) {t : ℝ} (ht : 0 < t) :
+    deriv (struweShape 1 K c) (exp t) = 1 / √t := by
+  rw [deriv_struweShape one_pos hK c (one_lt_exp_iff.2 ht), div_one, log_exp]
 
 /-- Struwe's shape is smooth jointly in its value `c` at `K δ` and in `r`, on `ℝ × (δ, ∞)`:
 it is `c` plus the shape with value `0` at `K δ`. -/
@@ -866,6 +922,15 @@ theorem quadratic_eq_linear_iff {ℓ b c d r : ℝ} (hℓ : 0 < ℓ) (hc : 0 < c
   eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (quadratic_lt_linear_iff hℓ hc hr)
     (linear_lt_quadratic_iff hℓ hc hr)
 
+/-- For `ℓ ≠ 0`, the square of the quadratic shape `ℓ + b r + c r² / (2 ℓ)` minus `ℓ² + a r²` is
+`r p r`, with the cubic `p r = 2 ℓ b + (b² + c - a) r + (b c / ℓ) r² + (c² / (4 ℓ²)) r³`. -/
+theorem quadratic_sq_sub_eq_mul_cubic {ℓ : ℝ} (hℓ : ℓ ≠ 0) (a b c r : ℝ) :
+    (ℓ + b * r + c * r ^ 2 / (2 * ℓ)) ^ 2 - (ℓ ^ 2 + a * r ^ 2) =
+      r * (2 * ℓ * b + (b ^ 2 + c - a) * r + b * c / ℓ * r ^ 2 +
+        c ^ 2 / (4 * ℓ ^ 2) * r ^ 3) := by
+  field_simp
+  ring
+
 /-- **The crossings of the quadratic and square-root shapes** (Cieliebak–Eliashberg,
 Lemma 4.18). Let `0 < ℓ`, `0 < b` and `0 < c`, and suppose that the quadratic shape
 `ℓ + b r + c r² / (2 ℓ)` is below `√(ℓ² + a r²)` at some `r₀ > 0`. Then on `(0, ∞)` the two
@@ -880,12 +945,9 @@ theorem exists_crossings_quadratic_sqrt {ℓ a b c r₀ : ℝ} (hℓ : 0 < ℓ) 
   -- For `r > 0`, the square of the quadratic minus `ℓ² + a r²` is `r p(r)`, `p` a cubic whose
   -- coefficients of `1` and `r³` are positive.
   set p : ℝ → ℝ := fun r ↦
-    2 * ℓ * b + (b ^ 2 + c - a) * r + b * c / ℓ * r ^ 2 + c ^ 2 / (4 * ℓ ^ 2) * r ^ 3 with hp
-  have hsq : ∀ r, (ℓ + b * r + c * r ^ 2 / (2 * ℓ)) ^ 2 - (ℓ ^ 2 + a * r ^ 2) = r * p r := by
-    intro r
-    simp only [hp]
-    field_simp
-    ring
+    2 * ℓ * b + (b ^ 2 + c - a) * r + b * c / ℓ * r ^ 2 + c ^ 2 / (4 * ℓ ^ 2) * r ^ 3
+  have hsq : ∀ r, (ℓ + b * r + c * r ^ 2 / (2 * ℓ)) ^ 2 - (ℓ ^ 2 + a * r ^ 2) = r * p r :=
+    quadratic_sq_sub_eq_mul_cubic hℓ.ne' a b c
   have hlt : ∀ r, 0 < r → (ℓ + b * r + c * r ^ 2 / (2 * ℓ) < √(ℓ ^ 2 + a * r ^ 2) ↔ p r < 0) :=
     fun r hr ↦ by
       rw [lt_sqrt (by positivity), ← sub_neg, hsq]
@@ -962,9 +1024,8 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
     rw [iteratedDeriv_two_quadratic]
     positivity
   have hS₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 S r := by
-    rw [show S = fun r ↦ √(a * r ^ 2 + ℓ ^ 2) by simp only [S, add_comm (ℓ ^ 2)],
-      iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
-    exact div_nonneg (by nlinarith [sq_nonneg ℓ]) (by positivity)
+    simpa only [S, add_comm (ℓ ^ 2)] using
+      iteratedDeriv_two_sqrt_mul_sq_add_nonneg (by linarith) (by positivity) r
   -- From the linear to the quadratic shape, across `x`, on `[x / 4, 3 x / 2]`.
   obtain ⟨φ, hφs, hφc, hφL, hφQ, hφ₁, hφ₂, hφcv⟩ := exists_isConvexShapeAt_eqOn_Iic_Ici
     (r₁ := x / 4) (u := x / 2) (v := 5 * x / 4) (r₂ := 3 * x / 2) le_top hLs hQs (by linarith)
@@ -1056,22 +1117,14 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt {a γ : ℝ} (ha : 1 < a) (hγ 
   have hψS' (r : ℝ) (hr : γ ≤ r) : ψ r = √(1 + a * r ^ 2) := by simpa using hψS r (hγγ'.trans hr)
   refine ⟨d, ⟨lt_trans (by have := sub_pos.2 ha; positivity) hd.1, hd.2⟩, β,
     ⟨hβ.1, hβ.2.trans_le hγγ'⟩, ψ, hψs, hψc, hψS', hψL, fun r hr₀ ↦ ?_⟩
-  -- Since `ψ` is convex, `r ↦ ψ r - r ψ' r`, whose derivative is `-r ψ'' r`, is antitone
-  -- on `[0, ∞)`.
+  -- Since `ψ` is convex, `r ↦ ψ r - r ψ' r` is antitone on `[0, ∞)`.
+  have hψd : Differentiable ℝ ψ := hψs.differentiable (by simp)
   have hψ' : Differentiable ℝ (deriv ψ) := by
     simpa using hψs.differentiable_iteratedDeriv 1 (by simp)
-  have hanti : AntitoneOn (fun r ↦ ψ r - r * deriv ψ r) (Ici 0) := by
-    have hg (r : ℝ) : HasDerivAt (fun r ↦ ψ r - r * deriv ψ r)
-        (-(r * iteratedDeriv 2 ψ r)) r := by
-      have h := ((hψs.differentiable (by simp)) r).hasDerivAt.fun_sub
-        ((hasDerivAt_id' r).fun_mul (hψ' r).hasDerivAt)
-      convert h using 1
-      simp only [iteratedDeriv_succ, iteratedDeriv_zero]
-      ring
-    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
-      (HasDerivAt.continuousOn fun r _ ↦ hg r) (fun r _ ↦ (hg r).hasDerivWithinAt) fun r hr ↦ ?_
-    rw [interior_Ici, mem_Ioi] at hr
-    nlinarith [hψ₂ r]
+  have hanti : AntitoneOn (fun r ↦ ψ r - r * deriv ψ r) (Ici 0) :=
+    ((convexOn_univ_of_deriv2_nonneg hψd hψ' fun r ↦ by
+      simpa [iteratedDeriv_eq_iterate] using hψ₂ r).subset (subset_univ _)
+      (convex_Ici 0)).antitoneOn_sub_mul_deriv subset_rfl fun r _ ↦ hψd r
   -- Beyond `γ`, `ψ - r ψ'` is `1 / √(1 + a r²) > 0`.
   set t := max r γ + 1
   have hrt : r ≤ t := by linarith [le_max_left r γ]
