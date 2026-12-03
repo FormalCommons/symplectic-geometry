@@ -55,6 +55,8 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   bound on `s` or `t`.
 * `SymplecticGeometry.isShapeLevelMarginAt_comp_const_smul_iff`: for `0 < l`, the margins of
   `q' ↦ H (l • q')` at `q` are those of `H` at `l • q`, with no regularity of `H`.
+* `SymplecticGeometry.slope_eq_of_curve`: along a differentiable curve `γ` with `γ₁' ≠ 0` on
+  which `H` is constant to the right of `x`, the slope at `γ x` is `c = γ₂' / γ₁'`.
 * `SymplecticGeometry.slope_curvature_eq_of_curve`: along a `C²` curve `γ` with `γ' ≠ 0` on
   which `H` is constant to the right of `x`, `c` and `κ` at `γ x` are given by `γ'` and `γ''`
   alone. Hence `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`: two `C²` functions with
@@ -75,9 +77,8 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff` is
   `isShapeLevelMarginAt_iff_of_graph` written in `R`, `ρ R`, `ρ'` and `ρ''`: the inequalities
   of `isConvexShapeOverRAt_iff` with a margin, and `ε ≤ 1`.
-* The quantity `√s |c| + √t` on a leaf over `r` or over `R`. Differentiating `H` along the
-  leaf (`SymplecticGeometry.fderiv_apply_mul_add_fderiv_apply_mul_eq_zero_of_sq_sq`) gives the
-  slope `c`, hence
+* The quantity `√s |c| + √t` on a leaf over `r` or over `R`. Reading the slope `c` along the
+  leaf with `SymplecticGeometry.slope_eq_of_curve` gives
   `SymplecticGeometry.sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_one_div_deriv`,
   `√s |c| + √t = r (1 + 1 / χ')` on the graph `R = χ (r)`, and
   `SymplecticGeometry.sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`,
@@ -318,6 +319,25 @@ theorem isShapeLevelMarginAt_comp_const_smul_iff {ε l : ℝ} {H : ℝ × ℝ �
       mul_le_mul_of_nonneg_left hS₂ (sq_nonneg l)])
   convert this using 2
   ring
+
+/-- **The slope of a level, read along a curve in it.** Let `γ` be differentiable at `x` with
+`γ₁' = (deriv γ x).1 ≠ 0`, let `H` be differentiable at `q = γ x` with `Hₜ ≠ 0`, and let `H ∘ γ`
+be constant on `[x, x + δ)` for some `δ > 0`. Then the slope `c = -Hₛ / Hₜ` is `γ₂' / γ₁'`. -/
+theorem slope_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ × ℝ → ℝ}
+    (hγ : DifferentiableAt ℝ γ x) (hγ₁ : (deriv γ x).1 ≠ 0)
+    (hH : DifferentiableAt ℝ H (γ x)) (hβ : fderiv ℝ H (γ x) (0, 1) ≠ 0)
+    (hHγ : ∀ᶠ x' in 𝓝[≥] x, H (γ x') = H (γ x)) :
+    -fderiv ℝ H (γ x) (1, 0) / fderiv ℝ H (γ x) (0, 1) = (deriv γ x).2 / (deriv γ x).1 := by
+  -- Differentiating `H ∘ γ` gives `Hₛ γ₁' + Hₜ γ₂' = 0`.
+  have E1 := deriv_eq_zero_of_eventually_nhdsGE (f := H ∘ γ) hHγ
+  rw [fderiv_comp_deriv x hH hγ] at E1
+  generalize deriv γ x = v at *
+  obtain ⟨v₁, v₂⟩ := v
+  have hv : ((v₁, v₂) : ℝ × ℝ) = v₁ • ((1 : ℝ), (0 : ℝ)) + v₂ • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp
+  rw [hv, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at E1
+  field_simp
+  linear_combination -E1
 
 /-- **The slope and `κ` of a level, read along a curve in it.** Let `γ` be `C²` at `x` with
 `γ' = deriv γ x ≠ 0` and `γ'' = iteratedDeriv 2 γ x`, let `H` be `C²` at `q = γ x` with
@@ -612,28 +632,6 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_iff {ε : ℝ} {ρ : ℝ → ℝ} {
     ring
   rw [k₂, k₃, k₄]
 
-/-- **Differentiating a level along a curve of squares.** If `H` is differentiable at
-`(f x ^ 2, g x ^ 2)`, `f` and `g` are differentiable at `x`, and `H (f x' ^ 2, g x' ^ 2)` is
-constant for `x'` near `x`, then `Hₛ f f' + Hₜ g g' = 0` at `x`. -/
-theorem fderiv_apply_mul_add_fderiv_apply_mul_eq_zero_of_sq_sq {H : ℝ × ℝ → ℝ} {f g : ℝ → ℝ}
-    {x : ℝ} (hH : DifferentiableAt ℝ H (f x ^ 2, g x ^ 2)) (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x)
-    (hlev : ∀ᶠ x' in 𝓝 x, H (f x' ^ 2, g x' ^ 2) = H (f x ^ 2, g x ^ 2)) :
-    fderiv ℝ H (f x ^ 2, g x ^ 2) (1, 0) * (f x * deriv f x) +
-      fderiv ℝ H (f x ^ 2, g x ^ 2) (0, 1) * (g x * deriv g x) = 0 := by
-  set γ : ℝ → ℝ × ℝ := fun x' ↦ (f x' ^ 2, g x' ^ 2)
-  have hγ : HasDerivAt γ (2 * f x * deriv f x, 2 * g x * deriv g x) x := by
-    simpa using (hf.hasDerivAt.pow 2).prodMk (hg.hasDerivAt.pow 2)
-  have h0 : deriv (H ∘ γ) x = 0 := by
-    rw [(show H ∘ γ =ᶠ[𝓝 x] fun _ ↦ H (γ x) from hlev).deriv_eq, deriv_const]
-  rw [fderiv_comp_deriv x hH hγ.differentiableAt, hγ.deriv] at h0
-  have hv : ((2 * f x * deriv f x, 2 * g x * deriv g x) : ℝ × ℝ) =
-      (2 * f x * deriv f x) • ((1 : ℝ), (0 : ℝ)) +
-        (2 * g x * deriv g x) • ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  rw [hv, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at h0
-  linear_combination h0 / 2
-
 /-- **The product `√s |c| + √t` along a leaf over `r`.** Let the leaf of `H` through
 `q = (χ r ^ 2, r ^ 2)` be the curve `R = χ (r)`: `H (χ r' ^ 2, r' ^ 2) = H q` for `r'` near `r`.
 If `H` is differentiable at `q` with `Hₜ ≠ 0`, `χ` is differentiable at `r`, `0 < r`,
@@ -646,14 +644,16 @@ theorem sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_one_div_deriv {H : ℝ × ℝ �
     (hχ : DifferentiableAt ℝ χ r) (hr : 0 < r) (hχr : 0 < χ r) (hχ' : 0 < deriv χ r) :
     √(χ r ^ 2) * |-fderiv ℝ H (χ r ^ 2, r ^ 2) (1, 0) / fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1)| +
       √(r ^ 2) = r * (1 + 1 / deriv χ r) := by
-  have h := fderiv_apply_mul_add_fderiv_apply_mul_eq_zero_of_sq_sq (g := id) hH hχ
-    differentiableAt_id hlev
-  rw [deriv_id, mul_one] at h
-  simp only [id_eq] at h
+  -- The leaf is the curve `γ r' = (χ r' ^ 2, r' ^ 2)`, with `γ' = (2 χ χ', 2 r)`.
+  set γ : ℝ → ℝ × ℝ := fun r' ↦ (χ r' ^ 2, r' ^ 2)
+  have hγ : HasDerivAt γ (2 * χ r * deriv χ r, 2 * r) r := by
+    simpa using (hχ.hasDerivAt.pow 2).prodMk ((hasDerivAt_id r).pow 2)
   have hc : -fderiv ℝ H (χ r ^ 2, r ^ 2) (1, 0) / fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1) =
       r / (χ r * deriv χ r) := by
+    have h := slope_eq_of_curve (γ := γ) hγ.differentiableAt
+      (by rw [hγ.deriv]; positivity) hH hβ (hlev.filter_mono nhdsWithin_le_nhds)
+    rw [h, hγ.deriv]
     field_simp
-    linear_combination -h
   rw [hc, Real.sqrt_sq hχr.le, Real.sqrt_sq hr.le, abs_of_pos (by positivity)]
   field_simp
   ring
@@ -670,14 +670,16 @@ theorem sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv {H : ℝ × ℝ → �
     (hρ : DifferentiableAt ℝ ρ R) (hR : 0 < R) (hr : 0 < ρ R) :
     √(R ^ 2) * |-fderiv ℝ H (R ^ 2, ρ R ^ 2) (1, 0) / fderiv ℝ H (R ^ 2, ρ R ^ 2) (0, 1)| +
       √(ρ R ^ 2) = ρ R * (1 + |deriv ρ R|) := by
-  have h := fderiv_apply_mul_add_fderiv_apply_mul_eq_zero_of_sq_sq (f := id) hH
-    differentiableAt_id hρ hlev
-  rw [deriv_id, mul_one] at h
-  simp only [id_eq] at h
+  -- The leaf is the curve `γ R' = (R' ^ 2, ρ R' ^ 2)`, with `γ' = (2 R, 2 ρ ρ')`.
+  set γ : ℝ → ℝ × ℝ := fun R' ↦ (R' ^ 2, ρ R' ^ 2)
+  have hγ : HasDerivAt γ (2 * R, 2 * ρ R * deriv ρ R) R := by
+    simpa using ((hasDerivAt_id R).pow 2).prodMk (hρ.hasDerivAt.pow 2)
   have hc : -fderiv ℝ H (R ^ 2, ρ R ^ 2) (1, 0) / fderiv ℝ H (R ^ 2, ρ R ^ 2) (0, 1) =
       ρ R * deriv ρ R / R := by
+    have h := slope_eq_of_curve (γ := γ) hγ.differentiableAt
+      (by rw [hγ.deriv]; positivity) hH hβ (hlev.filter_mono nhdsWithin_le_nhds)
+    rw [h, hγ.deriv]
     field_simp
-    linear_combination -h
   rw [hc, Real.sqrt_sq hR.le, Real.sqrt_sq hr.le, abs_div, abs_mul, abs_of_pos hr,
     abs_of_pos hR]
   field_simp
