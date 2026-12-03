@@ -115,10 +115,12 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   there the two are joined by `SymplecticGeometry.exists_isConvexShapeAt_eqOn_Iic_Ici`, applied
   to a smooth function on `ℝ` that is Struwe's shape near `[K δ / 4, 2 K δ]` (Tau Ceti's
   `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`).
-* Two estimates from concavity that the other Struwe pieces use: from `a > δ` to `r ≥ a`, the
+* Three estimates from concavity that the other Struwe pieces use: from `a > δ` to `r ≥ a`, the
   shape rises by at most `(r - a) / s` for `0 < s ≤ √(log (a / δ))`
-  (`SymplecticGeometry.struweShape_sub_struweShape_le_div`), and it lies above a line on
-  `[a, b]` once it does at `a` and `b` (`SymplecticGeometry.linear_le_struweShape_of_mem_Icc`).
+  (`SymplecticGeometry.struweShape_sub_struweShape_le_div`); from `δ ≤ a` to `r ≥ a`, it rises
+  by at least `(r - a) / √(log (r / δ))` (`SymplecticGeometry.le_struweShape_sub_struweShape`);
+  and it lies above a line on `[a, b]` once it does at `a` and `b`
+  (`SymplecticGeometry.linear_le_struweShape_of_mem_Icc`).
 * `SymplecticGeometry.IsSurroundShape`: the properties of the shape of Proposition 4.21, for a
   radius `δ`, a height `γ` and a slope `a`.
 * `SymplecticGeometry.exists_convexShape_surround`: for `1 < a` and `0 < γ`, some `δ ∈ (0, γ)` and
