@@ -364,7 +364,7 @@ Bundles from clutching data, and isomorphisms from homotopies.
   the pointwise ratio of the two loops then has index `0`, so it is
   null-homotopic, by the converse of the homotopy axiom from *Maslov index*.
   Realize the null-homotopy as a smooth map on the disc (Tau Ceti's smooth
-  approximation, `Geometry/Manifold/SmoothApprox.lean`). Change the
+  approximation, `Geometry/Manifold/SmoothApprox/Basic.lean`). Change the
   frame over the disc of one bundle by it, so that its transition loop
   becomes the other's. Then the frames of the two bundles match into a global
   symplectic isomorphism. The existence of the outer frame is *Symplectic
@@ -1316,8 +1316,9 @@ issues, in an order where each issue's blockers come before it.
    disjoint open cover of a compact space has finite index, in
    `Topology/Compactness/LocallyFinite.lean`. The orientation of the
    capped surface is glued from the interior and the discs by
-   `TauCeti.Manifold.Orientation.iGlue`, Tau Ceti's `glue` for a family
-   of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
+   `TauCeti.Manifold.Orientation.glueFamily`, which glues one piece and a
+   family of pieces of one type through `iGlue`, Tau Ceti's `glue` for a
+   family of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
    On the annuli, the orientation of the caps is compared with that of
    the surface through the collar, by
    `TauCeti.SmoothCollar.orientationSign_eq_neg_one_pow` in
@@ -1459,9 +1460,12 @@ proved again. Its smooth structure is Tau Ceti's
     `WithEnd.endMap`)
     sends `(s, x)` to `Double.inl c (c (x, -s))` for `s ∈ (-1, 0]` and
     to `Double.inr c (c (x, s))` for `s ∈ [0, 1)`; the two agree at
-    `s = 0` by `inl_coe_eq_inr`. With `bandMap_of_nonpos`,
-    `bandMap_of_nonneg`, `injOn_bandMap` and `isOpen_bandMap_image` on
-    `Ioo (-1) 1 ×ˢ univ`, whose image is open. The pieces are the
+    `s = 0`. It is defined as Tau Ceti's seam collar
+    `BoundaryPushout.seamCollar c c e` at `(x, -s)`, so `bandMap_of_nonpos`
+    and `bandMap_of_nonneg` come from `BoundaryPushout.seamCollar_of_nonneg`
+    and `seamCollar_of_nonpos`, and `injOn_bandMap` and
+    `isOpen_bandMap_image` on `Ioo (-1) 1 ×ˢ univ`, whose image is open,
+    from `BoundaryPushout.isOpenEmbedding_seamCollar`. The pieces are the
     interior of `W` (Tau Ceti's charted interior `(𝓡∂ (n + 1)).interior W`), embedded twice by
     `Double.inlInterior` and `Double.inrInterior`, `Double.inl` and
     `Double.inr` on the interior (`inlInterior_apply`,
@@ -1470,7 +1474,8 @@ proved again. Its smooth structure is Tau Ceti's
     `BoundaryPushout.isOpenEmbedding_inr_interior`, and the band
     `(-1, 1) × ∂W` re-modelled on `ℝⁿ⁺¹`
     (`SymplecticGeometry.Remodel`), embedded by `bandMap`. They cover
-    `c.Double`. Its smooth structure over `𝓡 (n + 1)` is Tau Ceti's
+    `c.Double` (`BoundaryPushout.compl_seam_eq_union_interiors`). Its
+    smooth structure over `𝓡 (n + 1)` is Tau Ceti's
     `BoundaryPushout.chartedSpace c c e` with `BoundaryPushout.isManifold`.
     Then `isLocalDiffeomorph_inlInterior` and
     `isLocalDiffeomorph_inrInterior`, from
@@ -1502,20 +1507,20 @@ proved again. Its smooth structure is Tau Ceti's
     `isOrientationPreservingAt_inrInterior` (from `-o`) and
     `eq_orientation_iff` (the two properties characterize it), as
     `capDiscs.orientation` has. It is glued by
-    `TauCeti.Manifold.Orientation.iGlue` from three pieces: the two copies
-    of the interior, oriented by `o` and `-o`, and the band. No orientation
+    `TauCeti.Manifold.Orientation.glueFamily` from three pieces: the band,
+    and the two copies of the interior, oriented by `o` and `-o`. No orientation
     of `W` or of `∂W` enters, so `orientationSign_eq_neg_one_pow` is not
     used.
     - *The band piece.* 18f makes the band piece of `Double/Basic.lean`
-      public and uses it, instead of building a second one: `bandInterval`
-      (the open interval `(-1, 1)`), `BandPiece` (`bandInterval × ∂W`,
+      public and uses it, instead of building a second one: `BandPiece`
+      (`BoundaryPushout.signedDepth × ∂W`, Tau Ceti's open interval
+      `(-1, 1)` of signed depths,
       re-modelled on `ℝⁿ⁺¹` by
       `SymplecticGeometry.Remodel (EuclideanSpace.consDiffeomorph n ∞)`), `bandIncl`,
       `isOpenEmbedding_bandIncl`, a new public `isLocalDiffeomorph_bandIncl`,
       and
-      `bandIncl_remodelDiffeomorph` stated with `bandMap` in place of the private
-      `bandPt`: `bandIncl c (remodelDiffeomorph _ _ p) = bandMap c (p.1, p.2)`
-      (by `bandMap_coe`, as `bandMap_bandCoord` is).
+      `bandIncl_remodelDiffeomorph`:
+      `bandIncl c (remodelDiffeomorph _ _ p) = bandMap c (p.1, p.2)`.
       So 18f edits `Double/Basic.lean` too. The sharing of the collar depth
       and coordinate maps with `Collar/End.lean` edits the same file but
       none of these statements, so the two need no order: whichever lands
@@ -1526,7 +1531,7 @@ proved again. Its smooth structure is Tau Ceti's
       charted interior by `ModelWithCorners.interiorOpensDiffeomorph`, as `collarPoint` is in
       `Gluing/CapDiscs/Orientation.lean`; `β` is smooth with invertible
       derivative since `c` is a diffeomorphism onto its open range
-      (`diffeomorphOpensRange`). Orient `bandInterval × ∂W` by
+      (`diffeomorphOpensRange`). Orient `signedDepth × ∂W` by
       `TauCeti.Manifold.Orientation.pullback` of `o` along `β`, and the band
       piece by the pull-back of that along the remodelling diffeomorphism.
     - *The first copy.* The band meets `range inlInterior` exactly in the

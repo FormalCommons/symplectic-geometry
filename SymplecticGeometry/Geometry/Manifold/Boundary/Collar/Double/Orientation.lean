@@ -36,8 +36,8 @@ is reflected from one copy to the other: the point `(s, x)` of the band is `c (x
 first copy and `c (x, s)` in the second. No orientation of `W` or of `∂W` is used, and the
 construction holds in every dimension.
 
-The orientation is glued by `TauCeti.Manifold.Orientation.iGlue` from the two copies of the
-interior and the band piece `bandIncl c`. The band is oriented by pulling `o` back along the
+The orientation is glued by `TauCeti.Manifold.Orientation.glueFamily` from the band piece
+`bandIncl c` and the two copies of the interior. The band is oriented by pulling `o` back along the
 map `(s, x) ↦ c (x, 1/2 - s/4)` into the interior, a local diffeomorphism since the collar is
 one. Where the band meets the first copy, `s < 0`, the band parameters carry into the interior
 by `(s, x) ↦ c (x, -s)`. That map is `C¹` with invertible derivative, so its orientation sign
@@ -86,6 +86,8 @@ noncomputable section
 namespace TauCeti.SmoothCollar.Double
 open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace
   _root_.TauCeti.Manifold.Orientation
+open _root_.TauCeti.BoundaryPushout
+  (signedDepth mem_signedDepth neg_one_lt_signedDepth signedDepth_lt_one)
 
 universe u
 
@@ -94,26 +96,26 @@ variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHal
 
 variable (n W) in
 /-- The parameters `(s, x)` of the band, `s ∈ (-1, 1)` and `x ∈ ∂W`. -/
-private abbrev BandParam : Type u := bandInterval × (𝓡∂ (n + 1)).boundary W
+private abbrev BandParam : Type u := signedDepth × (𝓡∂ (n + 1)).boundary W
 
 /-! ### The depth map of the band -/
 
 /-- The depth `1/2 - s/4 ∈ (1/4, 3/4)` of the collar at the parameter `s ∈ (-1, 1)`. -/
-private def bandDepth (s : bandInterval) : normalIioOpens 1 :=
-  normalIioRay ⟨1 / 2 - s / 4, by rw [mem_Iio]; have := (mem_bandInterval.1 s.property).1; linarith⟩
+private def bandDepth (s : signedDepth) : normalIioOpens 1 :=
+  normalIioRay ⟨1 / 2 - s / 4, by rw [mem_Iio]; have := neg_one_lt_signedDepth s; linarith⟩
 
-private theorem bandDepth_coe_apply (s : bandInterval) :
+private theorem bandDepth_coe_apply (s : signedDepth) :
     (bandDepth s : EuclideanHalfSpace 1).val 0 = 1 / 2 - s / 4 :=
   normalIioRay_coe_apply_of_nonneg _
-    (by have := (mem_bandInterval.1 s.property).2; linarith)
+    (by have := signedDepth_lt_one s; linarith)
 
-private theorem bandDepth_pos (s : bandInterval) :
+private theorem bandDepth_pos (s : signedDepth) :
     0 < (bandDepth s : EuclideanHalfSpace 1).val 0 := by
   rw [bandDepth_coe_apply]
-  have := (mem_bandInterval.1 s.property).2
+  have := signedDepth_lt_one s
   linarith
 
-private theorem bandDepth_eq {s : bandInterval} {r : ℝ} (hr : r < 1) (h : 1 / 2 - s / 4 = r) :
+private theorem bandDepth_eq {s : signedDepth} {r : ℝ} (hr : r < 1) (h : 1 / 2 - s / 4 = r) :
     bandDepth s = normalIioRay ⟨r, hr⟩ :=
   congrArg normalIioRay (Subtype.ext h)
 
@@ -190,26 +192,26 @@ private theorem isOrientationPreservingAt_remodelBand (p : BandParam n W) :
 
 /-- The map `s ↦ a + b s` of `(-1, 1)`, where it stays in `(-1, 1)`; elsewhere the identity. Only
 its germ at a fixed point is used. -/
-private def bandAffine (a b : ℝ) (s : bandInterval) : bandInterval :=
-  if h : a + b * s ∈ Ioo (-1) 1 then ⟨a + b * s, mem_bandInterval.2 h⟩ else s
+private def bandAffine (a b : ℝ) (s : signedDepth) : signedDepth :=
+  if h : a + b * s ∈ Ioo (-1) 1 then ⟨a + b * s, mem_signedDepth.2 h⟩ else s
 
-private theorem bandAffine_apply_of_mem {a b : ℝ} {s : bandInterval}
+private theorem bandAffine_apply_of_mem {a b : ℝ} {s : signedDepth}
     (h : a + b * s ∈ Ioo (-1) 1) : (bandAffine a b s : ℝ) = a + b * s := by
   simp [bandAffine, h]
 
-private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀) :
+private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
     Subtype.val ∘ bandAffine a b =ᶠ[𝓝 s₀] (fun r : ℝ ↦ a + b * r) ∘ Subtype.val := by
-  have hmem : (fun s : bandInterval ↦ a + b * s) ⁻¹' Ioo (-1) 1 ∈ 𝓝 s₀ :=
+  have hmem : (fun s : signedDepth ↦ a + b * s) ⁻¹' Ioo (-1) 1 ∈ 𝓝 s₀ :=
     (isOpen_Ioo.preimage (by fun_prop)).mem_nhds (by
-      rw [mem_preimage, h]; exact mem_bandInterval.1 s₀.property)
+      rw [mem_preimage, h]; exact mem_signedDepth.1 s₀.property)
   filter_upwards [hmem] with s hs using bandAffine_apply_of_mem hs
 
-private theorem bandAffine_of_eq {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀) :
+private theorem bandAffine_of_eq {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
     bandAffine a b s₀ = s₀ :=
-  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_bandInterval.1 s₀.property
+  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_signedDepth.1 s₀.property
   Subtype.ext ((bandAffine_apply_of_mem hm).trans h)
 
-private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : bandInterval}
+private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) : IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (bandAffine a b) s₀ := by
   have he : (fun r : ℝ ↦ a + b * r) = Diffeomorph.smulAdd ∞ b a hb :=
     funext fun r ↦ by rw [Diffeomorph.smulAdd_apply, smul_eq_mul, add_comm]
@@ -220,7 +222,7 @@ private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀
     (((isLocalDiffeomorph_subtype_val s₀).comp (hg := hA _)).congr_of_eventuallyEq
       (eventuallyEq_bandAffine h))
 
-private theorem mfderiv_bandAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀)
+private theorem mfderiv_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀)
     (v : TangentSpace 𝓘(ℝ) s₀) : mfderiv 𝓘(ℝ) 𝓘(ℝ) (bandAffine a b) s₀ v = b • v := by
   have hd : HasFDerivAt (fun r : ℝ ↦ a + b * r) (b • ContinuousLinearMap.id ℝ ℝ) s₀ := by
     simpa [smul_eq_mul] using ((hasFDerivAt_id (s₀ : ℝ)).const_smul b).const_add a
@@ -238,7 +240,7 @@ private theorem bandParamAffine_snd (a b : ℝ) (p : BandParam n W) :
   (rfl)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem det_mfderiv_bandParamAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : bandInterval}
+private theorem det_mfderiv_bandParamAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W) :
     (mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓘(ℝ).prod (𝓡 n)) (bandParamAffine a b) (s₀, x) :
       ℝ × EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ × EuclideanSpace ℝ (Fin n)).det = b := by
@@ -329,7 +331,7 @@ private theorem isLocalDiffeomorphAt_copyParam
 the band point is the point of the copy `j` at `bandInterior c (a + b s, x)`, then the band
 parameters carry into the copy `j` with the sign of `b`, from the band orientation to `o`. -/
 private theorem orientationSign_copyParam_of_eventuallyEq {a b : ℝ} (hb : b ≠ 0)
-    {s₀ : bandInterval} (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W)
+    {s₀ : signedDepth} (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W)
     (hβ : ∀ᶠ p in 𝓝 (s₀, x), j (bandInterior c (bandParamAffine a b p)) = bandPoint c p) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (s₀, x) = SignType.sign b := by
   have hfix : bandParamAffine a b (s₀, x) = (s₀, x) := Prod.ext (bandAffine_of_eq h) rfl
@@ -350,16 +352,16 @@ points lie on the copy `j`, the sign of the map into the copy is constant along 
 private theorem orientationSign_copyParam_eq
     (hjd : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j) {I : Set ℝ} (hI : IsPreconnected I)
     (hIsub : I ⊆ Ioo (-1) 1) (hmem : ∀ p : BandParam n W, (p.1 : ℝ) ∈ I → bandPoint c p ∈ range j)
-    (x : (𝓡∂ (n + 1)).boundary W) {s s' : bandInterval} (hs : (s : ℝ) ∈ I)
+    (x : (𝓡∂ (n + 1)).boundary W) {s s' : signedDepth} (hs : (s : ℝ) ∈ I)
     (hs' : (s' : ℝ) ∈ I) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (s, x) =
       orientationSign (bandParamOrientation c o) o (copyParam hj) (s', x) := by
-  have hpre : IsPreconnected (Subtype.val ⁻¹' I : Set bandInterval) := by
+  have hpre : IsPreconnected (Subtype.val ⁻¹' I : Set signedDepth) := by
     refine Topology.IsInducing.subtypeVal.isPreconnected_image.1
       (Eq.subst (motive := IsPreconnected) ?_ hI)
     ext r
-    exact ⟨fun hr ↦ ⟨⟨r, mem_bandInterval.2 (hIsub hr)⟩, hr, rfl⟩, fun ⟨_, ht, h⟩ ↦ h ▸ ht⟩
-  have hS := hpre.image (fun s : bandInterval ↦ (s, x)) (by fun_prop)
+    exact ⟨fun hr ↦ ⟨⟨r, mem_signedDepth.2 (hIsub hr)⟩, hr, rfl⟩, fun ⟨_, ht, h⟩ ↦ h ▸ ht⟩
+  have hS := hpre.image (fun s : signedDepth ↦ (s, x)) (by fun_prop)
   refine hS.orientationSign_eq ?_ ?_ ⟨s, hs, rfl⟩ ⟨s', hs', rfl⟩
   · rintro _ ⟨t, ht, rfl⟩
     exact (isLocalDiffeomorphAt_copyParam hj hjd (hmem (t, x) ht)).contMDiffAt.of_le (by simp)
@@ -374,31 +376,31 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inlInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inlInterior c) ↔ (p.1 : ℝ) < 0 := by
   rw [bandPoint_apply]
-  exact bandMap_mem_range_inlInterior_iff c (mem_bandInterval.1 p.1.property) p.2
+  exact bandMap_mem_range_inlInterior_iff c (mem_signedDepth.1 p.1.property) p.2
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inrInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inrInterior c) ↔ 0 < (p.1 : ℝ) := by
   rw [bandPoint_apply]
-  exact bandMap_mem_range_inrInterior_iff c (mem_bandInterval.1 p.1.property) p.2
+  exact bandMap_mem_range_inrInterior_iff c (mem_signedDepth.1 p.1.property) p.2
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(s₀, x)`, the parameter `s` lies in an open set `U` and the affine map `s ↦ a + b s`
 has the value `a + b s`. -/
-private theorem eventually_bandParamAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀)
+private theorem eventually_bandParamAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀)
     {U : Set ℝ} (hU : IsOpen U) (hs₀ : (s₀ : ℝ) ∈ U) (x : (𝓡∂ (n + 1)).boundary W) :
     ∀ᶠ p : BandParam n W in 𝓝 (s₀, x),
       (p.1 : ℝ) ∈ U ∧ ((bandParamAffine a b p).1 : ℝ) = a + b * p.1 := by
-  have h₁ : ∀ᶠ s : bandInterval in 𝓝 s₀, (s : ℝ) ∈ U ∧ (bandAffine a b s : ℝ) = a + b * s :=
+  have h₁ : ∀ᶠ s : signedDepth in 𝓝 s₀, (s : ℝ) ∈ U ∧ (bandAffine a b s : ℝ) = a + b * s :=
     (Filter.eventually_of_mem ((hU.preimage continuous_subtypeVal).mem_nhds hs₀)
       fun _ h ↦ h).and (eventuallyEq_bandAffine h)
   exact (continuous_fst.tendsto ((s₀, x) : BandParam n W)).eventually h₁
 
 /-- The point `(-2/3, ·)` of the band, a fixed point of `s ↦ 2 + 4 s`. -/
-private def inlRef : bandInterval := ⟨-2 / 3, mem_bandInterval.2 ⟨by norm_num, by norm_num⟩⟩
+private def inlRef : signedDepth := ⟨-2 / 3, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
 /-- The point `(2/5, ·)` of the band, a fixed point of `s ↦ 2 - 4 s`. -/
-private def inrRef : bandInterval := ⟨2 / 5, mem_bandInterval.2 ⟨by norm_num, by norm_num⟩⟩
+private def inrRef : signedDepth := ⟨2 / 5, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
 /-- Near `(-2/3, x)`, the band point is `c (x, 1/2 - (2 + 4 s)/4) = c (x, -s)` of the first
 copy. -/
@@ -409,8 +411,8 @@ private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
     (by norm_num [inlRef]) isOpen_Iio (show (inlRef : ℝ) ∈ Iio 0 by norm_num [inlRef]) x]
     with p ⟨hp, hA⟩
   rw [inlInterior_apply, val_bandInterior, bandParamAffine_snd, bandPoint_apply,
-    bandMap_of_nonpos c (le_of_lt hp) (mem_bandInterval.1 p.1.property).1,
-    bandDepth_eq (r := -p.1) (by have := (mem_bandInterval.1 p.1.property).1; linarith)
+    bandMap_of_nonpos c (le_of_lt hp) (neg_one_lt_signedDepth p.1),
+    bandDepth_eq (r := -p.1) (by have := neg_one_lt_signedDepth p.1; linarith)
       (by rw [hA]; ring)]
 
 /-- Near `(2/5, x)`, the band point is `c (x, 1/2 - (2 - 4 s)/4) = c (x, s)` of the second
@@ -422,8 +424,8 @@ private theorem eventually_inrInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
     (by norm_num [inrRef]) isOpen_Ioi (show (inrRef : ℝ) ∈ Ioi 0 by norm_num [inrRef]) x]
     with p ⟨hp, hA⟩
   rw [inrInterior_apply, val_bandInterior, bandParamAffine_snd, bandPoint_apply,
-    bandMap_of_nonneg c (le_of_lt hp) (mem_bandInterval.1 p.1.property).2,
-    bandDepth_eq (r := p.1) (mem_bandInterval.1 p.1.property).2 (by rw [hA]; ring)]
+    bandMap_of_nonneg c (le_of_lt hp) (signedDepth_lt_one p.1),
+    bandDepth_eq (r := p.1) (signedDepth_lt_one p.1) (by rw [hA]; ring)]
 
 /-- The parameters `(s, x)` with `s < 0` carry into the first copy preserving orientation, from
 the band orientation to `o`. -/
@@ -434,7 +436,7 @@ private theorem isOrientationPreservingAt_copyParam_inl {p : BandParam n W} (hp 
   rw [← orientationSign_eq_one_iff, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inlInterior c) isPreconnected_Ioo hsub
       (fun q hq ↦ (bandPoint_mem_range_inlInterior_iff c q).2 hq.2) p.2
-      ⟨(mem_bandInterval.1 p.1.property).1, hp⟩
+      ⟨neg_one_lt_signedDepth p.1, hp⟩
       (show (inlRef : ℝ) ∈ Ioo (-1) 0 by norm_num [inlRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inlRef]) p.2
       (eventually_inlInterior_bandInterior c p.2)]
@@ -449,7 +451,7 @@ private theorem isOrientationPreservingAt_copyParam_inr {p : BandParam n W} (hp 
   rw [← orientationSign_eq_one_iff, orientationSign_neg_right, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inrInterior c) isPreconnected_Ioo hsub
       (fun q hq ↦ (bandPoint_mem_range_inrInterior_iff c q).2 hq.1) p.2
-      ⟨hp, (mem_bandInterval.1 p.1.property).2⟩
+      ⟨hp, signedDepth_lt_one p.1⟩
       (show (inrRef : ℝ) ∈ Ioo 0 1 by norm_num [inrRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inrRef]) p.2
       (eventually_inrInterior_bandInterior c p.2)]
@@ -483,97 +485,61 @@ private theorem map_orientationAt_eq_bandIncl
     (mdifferentiableAt_of_isInvertible_mfderiv hρ₂.isInvertible_mfderiv)
     (eventuallyEq_copyParam hj hp)
 
-/-- The index of the three patches of the double: the two copies of the interior of `W`, and the
-band. -/
-private inductive Patch
-  | inl | inr | band
-
-private instance : Nonempty Patch := ⟨.inl⟩
-
-variable (n W) in
-/-- The manifold of a patch. -/
-private def patch : Patch → Type u
-  | .inl | .inr => (𝓡∂ (n + 1)).interior W
-  | .band => BandPiece n W
-
-private instance instTopologicalSpacePatch : ∀ k, TopologicalSpace (patch n W k)
-  | .inl | .inr => inferInstanceAs (TopologicalSpace ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (TopologicalSpace (BandPiece n W))
-
-private instance instChartedSpacePatch :
-    ∀ k, ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) (patch n W k)
-  | .inl | .inr => inferInstanceAs (ChartedSpace _ ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (ChartedSpace _ (BandPiece n W))
-
-private instance instIsManifoldPatch : ∀ k, IsManifold (𝓡 (n + 1)) ∞ (patch n W k)
-  | .inl | .inr => inferInstanceAs (IsManifold _ ∞ ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (IsManifold _ ∞ (BandPiece n W))
-
-/-- The map of a patch into the double. -/
-private def patchMap : ∀ k, patch n W k → c.Double
-  | .inl => inlInterior c
-  | .inr => inrInterior c
-  | .band => bandIncl c
-
-private theorem isLocalDiffeomorph_patchMap :
-    ∀ k, IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (patchMap c (n := n) (W := W) k)
-  | .inl => isLocalDiffeomorph_inlInterior c
-  | .inr => isLocalDiffeomorph_inrInterior c
-  | .band => isLocalDiffeomorph_bandIncl c
+/-- Each copy of the interior of `W` in the double, `inlInterior c` for `true` and
+`inrInterior c` for `false`, is a local diffeomorphism. -/
+private theorem isLocalDiffeomorph_cond_inlInterior_inrInterior :
+    ∀ b, IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (cond b (inlInterior c) (inrInterior c))
+  | true => isLocalDiffeomorph_inlInterior c
+  | false => isLocalDiffeomorph_inrInterior c
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The three patches cover the double. -/
-private theorem iUnion_range_patchMap : ⋃ k, range (patchMap c (n := n) (W := W) k) = univ := by
-  refine eq_univ_of_forall fun z ↦ mem_iUnion.2 ?_
+/-- The band and the two copies of the interior cover the double. -/
+private theorem range_bandIncl_union_iUnion_range_cond :
+    range (bandIncl c) ∪ ⋃ b, range (cond b (inlInterior c) (inrInterior c)) = univ := by
+  refine eq_univ_of_forall fun z ↦ ?_
   rcases (range_inlInterior_union_range_inrInterior_union c ▸ mem_univ z :
     z ∈ range (inlInterior c) ∪ range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))
     with (hz | hz) | hz
-  · exact ⟨.inl, hz⟩
-  · exact ⟨.inr, hz⟩
-  · exact ⟨.band, (range_bandIncl c).symm ▸ hz⟩
+  · exact .inr (mem_iUnion.2 ⟨true, hz⟩)
+  · exact .inr (mem_iUnion.2 ⟨false, hz⟩)
+  · exact .inl ((range_bandIncl c).symm ▸ hz)
 
-/-- The orientations of the patches: `o` on the first copy of the interior, `-o` on the second, and
-the band orientation on the band. -/
-private def patchOrientation :
-    ∀ k, Manifold.Orientation (𝓡 (n + 1)) (patch n W k) (Fin (n + 1))
-  | .inl => o
-  | .inr => -o
-  | .band => bandOrientation c o
-
-/-- The patches carry their orientations to the same orientation wherever they meet. -/
-private theorem map_orientationAt_patchMap (k l : Patch) (x : patch n W k) (y : patch n W l)
-    (h : patchMap c k x = patchMap c l y) :
+/-- Where the band meets a copy of the interior, they carry the band orientation and `o` on the
+first copy, `-o` on the second, to the same tangent orientation of the double. -/
+private theorem map_orientationAt_bandIncl_cond (b : Bool) (x : BandPiece n W)
+    (y : (𝓡∂ (n + 1)).interior W) (h : bandIncl c x = cond b (inlInterior c) (inrInterior c) y) :
     _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_patchMap c k x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((patchOrientation c o k).orientationAt x) =
+        ((isLocalDiffeomorph_bandIncl c x).mfderivToContinuousLinearEquiv
+          (NeZero.ne _)).toLinearEquiv ((bandOrientation c o).orientationAt x) =
       _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_patchMap c l y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((patchOrientation c o l).orientationAt y) := by
-  have hinl : ∀ p, bandPoint c p ∈ range (inlInterior c) →
-      IsOrientationPreservingAt (bandParamOrientation c o) o
-        (copyParam (isOpenEmbedding_inlInterior c)) p := fun p hp ↦
-    isOrientationPreservingAt_copyParam_inl c o ((bandPoint_mem_range_inlInterior_iff c p).1 hp)
-  have hinr : ∀ p, bandPoint c p ∈ range (inrInterior c) →
-      IsOrientationPreservingAt (bandParamOrientation c o) (-o)
-        (copyParam (isOpenEmbedding_inrInterior c)) p := fun p hp ↦
-    isOrientationPreservingAt_copyParam_inr c o ((bandPoint_mem_range_inrInterior_iff c p).1 hp)
-  cases k <;> cases l
-  · obtain rfl : x = y := (isOpenEmbedding_inlInterior c).injective h
-    rfl
-  · exact absurd h ((disjoint_range_inlInterior_inrInterior c).ne_of_mem ⟨x, rfl⟩ ⟨y, rfl⟩)
-  · exact map_orientationAt_eq_bandIncl c o (isOpenEmbedding_inlInterior c)
-      (isLocalDiffeomorph_inlInterior c) hinl h
-  · exact absurd h.symm ((disjoint_range_inlInterior_inrInterior c).ne_of_mem ⟨y, rfl⟩ ⟨x, rfl⟩)
-  · obtain rfl : x = y := (isOpenEmbedding_inrInterior c).injective h
-    rfl
-  · exact map_orientationAt_eq_bandIncl c o (isOpenEmbedding_inrInterior c)
-      (isLocalDiffeomorph_inrInterior c) hinr h
-  · exact (map_orientationAt_eq_bandIncl c o (isOpenEmbedding_inlInterior c)
-      (isLocalDiffeomorph_inlInterior c) hinl h.symm).symm
+        ((isLocalDiffeomorph_cond_inlInterior_inrInterior c b y).mfderivToContinuousLinearEquiv
+          (NeZero.ne _)).toLinearEquiv ((cond b o (-o)).orientationAt y) := by
+  cases b
   · exact (map_orientationAt_eq_bandIncl c o (isOpenEmbedding_inrInterior c)
-      (isLocalDiffeomorph_inrInterior c) hinr h.symm).symm
-  · obtain rfl : x = y := (isOpenEmbedding_bandIncl c).injective h
-    rfl
+      (isLocalDiffeomorph_inrInterior c) (fun p hp ↦ isOrientationPreservingAt_copyParam_inr c o
+        ((bandPoint_mem_range_inrInterior_iff c p).1 hp)) h.symm).symm
+  · exact (map_orientationAt_eq_bandIncl c o (isOpenEmbedding_inlInterior c)
+      (isLocalDiffeomorph_inlInterior c) (fun p hp ↦ isOrientationPreservingAt_copyParam_inl c o
+        ((bandPoint_mem_range_inlInterior_iff c p).1 hp)) h.symm).symm
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The two copies of the interior of `W` in the double, `inlInterior c` for `true` and
+`inrInterior c` for `false`, are injective. -/
+private theorem injective_cond_inlInterior_inrInterior :
+    ∀ b, Injective (cond b (inlInterior c) (inrInterior c))
+  | true => (isOpenEmbedding_inlInterior c).injective
+  | false => (isOpenEmbedding_inrInterior c).injective
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The two copies of the interior of `W` in the double have disjoint ranges. -/
+private theorem pairwise_disjoint_range_cond_inlInterior_inrInterior :
+    Pairwise fun b b' : Bool ↦ Disjoint (range (cond b (inlInterior c) (inrInterior c)))
+      (range (cond b' (inlInterior c) (inrInterior c))) := by
+  rintro (_ | _) (_ | _) h
+  · exact absurd rfl h
+  · exact (disjoint_range_inlInterior_inrInterior c).symm
+  · exact disjoint_range_inlInterior_inrInterior c
+  · exact absurd rfl h
 
 /-! ### The orientation of the double -/
 
@@ -582,13 +548,26 @@ on `ℝⁿ⁺¹`, the orientation of the double `c.Double` for which the first c
 preserves orientation from `o` (`Double.isOrientationPreservingAt_inlInterior`) and the second
 copy preserves orientation from `-o` (`Double.isOrientationPreservingAt_inrInterior`). -/
 def orientation : Manifold.Orientation (𝓡 (n + 1)) c.Double (Fin (n + 1)) :=
-  iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c) (o := patchOrientation c o)
-    (map_orientationAt_patchMap c o)
+  glueFamily (isLocalDiffeomorph_bandIncl c) (isLocalDiffeomorph_cond_inlInterior_inrInterior c)
+    (range_bandIncl_union_iUnion_range_cond c)
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c))
 
 private theorem orientation_def :
     orientation c o =
-      iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c) (o := patchOrientation c o)
-        (map_orientationAt_patchMap c o) :=
+      glueFamily (isLocalDiffeomorph_bandIncl c)
+        (isLocalDiffeomorph_cond_inlInterior_inrInterior c)
+        (range_bandIncl_union_iUnion_range_cond c)
+        (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+          (isOpenEmbedding_bandIncl c).injective)
+        (map_orientationAt_bandIncl_cond c o)
+        (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+          (injective_cond_inlInterior_inrInterior c)
+          (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) :=
   (rfl)
 
 /-- The first copy of the interior of `W` preserves orientation, from `o` to the orientation of
@@ -596,16 +575,28 @@ the double. -/
 theorem isOrientationPreservingAt_inlInterior (p : (𝓡∂ (n + 1)).interior W) :
     IsOrientationPreservingAt o (orientation c o) (inlInterior c) p := by
   rw [orientation_def]
-  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c)
-    (map_orientationAt_patchMap c o) .inl p
+  exact isOrientationPreservingAt_glueFamily_right (isLocalDiffeomorph_bandIncl c)
+    (isLocalDiffeomorph_cond_inlInterior_inrInterior c) (range_bandIncl_union_iUnion_range_cond c)
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) true p
 
 /-- The second copy of the interior of `W` preserves orientation, from `-o` to the orientation of
 the double: the collar coordinate is reflected from one copy to the other. -/
 theorem isOrientationPreservingAt_inrInterior (p : (𝓡∂ (n + 1)).interior W) :
     IsOrientationPreservingAt (-o) (orientation c o) (inrInterior c) p := by
   rw [orientation_def]
-  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c)
-    (map_orientationAt_patchMap c o) .inr p
+  exact isOrientationPreservingAt_glueFamily_right (isLocalDiffeomorph_bandIncl c)
+    (isLocalDiffeomorph_cond_inlInterior_inrInterior c) (range_bandIncl_union_iUnion_range_cond c)
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) false p
 
 /-- **The orientation of the double is characterized by the copies.** An orientation of the
 double is `Double.orientation c o` exactly when the first copy of the interior of `W` preserves
