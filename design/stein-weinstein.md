@@ -15033,16 +15033,21 @@ For maps into `ι → ℂ` closeness on `K` is the plain condition on values
 and `fderiv` at the points of `K`. The charts are holomorphic, so the
 complex structure read in each is multiplication by `Complex.I`.
 
-- `Geometry/Manifold/Complex/AnalyticApproximation.lean` (issues 19d1,
-  19d2, 19d3).
+- `Geometry/Manifold/Complex/AnalyticApproximation.lean` (issues 19d2,
+  19d3); 19d1 is in `Geometry/Manifold/Complex/TotallyReal/Stability.lean`.
 
   Issue 19d1, stability of total reality under `C^1`-small changes of the
   map (note of the review of #13656: Tau Ceti's
   `exists_pos_forall_isMaximalTotallyReal_of_isCompact` perturbs the
-  structure, not the map). `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`:
+  structure, not the map). `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`,
+  stated for maps `F → M` from any finite-dimensional real `F` with
+  `finrank ℝ F = finrank ℂ E` (19d3 applies it with `F = ι → ℝ`, through
+  `Module.finrank_fintype_fun_eq_card`):
   if `φ` is `C^1` on `U` with maximal totally real tangent images at the
-  points of `⋃ j, C j`, there is `ε > 0` such that every `ψ` that is `C^1`
-  on `U` and `C^1`-close to `φ` within `ε` along `(e, C)` has maximal
+  points of `⋃ j, C j`, there is `ε > 0` such that every `ψ` that is
+  differentiable at the points of each `C j`, maps `C j` into
+  `(e j).source`, and has `fderiv ℝ (e j ∘ ψ)` within `ε` of
+  `fderiv ℝ (e j ∘ φ)` on `C j` has maximal
   totally real tangent images at the points of `⋃ j, C j`. Proof: on each
   `C j`, apply Tau Ceti's linear
   `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn` with
@@ -16877,7 +16882,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19a | Analytic approximation on a compact set of a Euclidean space | `Analysis/Analytic/HeatApproximation.lean` | — | 350 |
 | 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
 | 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
-| 19d1 | Total reality is stable under `C^1`-small changes of the map | `Complex/AnalyticApproximation.lean` | — | 150 |
+| 19d1 | Total reality is stable under `C^1`-small changes of the map | `Complex/TotallyReal/Stability.lean` | — | 150 |
 | 19d2 | A holomorphic chart near a totally real compact set | `Complex/AnalyticApproximation.lean` | — | 250 |
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
 | 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
