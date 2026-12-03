@@ -21,6 +21,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.LocalPotential
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Affine
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
@@ -90,6 +91,12 @@ written as `dθ ξ₀`. The change of local section is that law for `τ = σ •
 transition `TauCeti.PrincipalBundle.division` from `σ` to `τ`. The local form is the same law for
 the identity of the total space, written as `y ↦ σ (π y) • θ y` with `θ` the fibre coordinate of
 the trivialization of `σ`, together with the chain rule for `σ ∘ π`.
+
+The affine structure is Tau Ceti's for a commutative structure group,
+`TauCeti.PrincipalBundle.IsConnectionForm.add_mpullback_proj` and
+`TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_add_mpullback_proj`, applied to `α ξ₀`.
+The `𝔤`-valued form on the base that it gives is turned back into a real one by a left inverse of
+`r ↦ r ξ₀` (`TauCeti.SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id`).
 
 ## References
 
@@ -283,45 +290,47 @@ theorem IsCircleConnectionForm.add_mpullback (hα : IsCircleConnectionForm α)
     (a : SmoothForm IB B ℝ 1) :
     IsCircleConnectionForm (α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
-      (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a) where
-  mpullback_op_smul z := by
-    rw [map_add, hα.mpullback_op_smul, PrincipalBundle.mpullback_op_smul_mpullback_proj]
-  apply_rightFundamentalVectorField x := by
-    rw [SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
-      hα.apply_rightFundamentalVectorField, SmoothForm.mpullback_apply_one,
-      -- Tau Ceti states the vanishing of `dπ` on fundamental fields with the projection written
-      -- out.
-      ManifoldTotalSpace.coe_projContMDiffMap,
-      PrincipalBundle.mfderiv_proj_rightFundamentalVectorField,
-      (a.val _).map_coord_zero (0 : Fin 1) rfl, add_zero]
+      (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a) := by
+  have h := (isConnectionForm_mapCoeff_iff.mpr hα).add_mpullback_proj
+    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) a)
+  rw [SmoothForm.mpullback_mapCoeff, ← map_add] at h
+  -- `h` pulls back along Tau Ceti's `ManifoldTotalSpace.proj Circle P`, which is the map underlying
+  -- `projContMDiffMap` by definition.
+  exact isConnectionForm_mapCoeff_iff.mp h
 
 variable [IB.Boundaryless]
 
 /-- Two connection forms differ by the pull-back of a unique `1`-form on the base. The base is
-assumed boundaryless, as for the curvature, because Tau Ceti's descent of basic forms along
-submersions (`SmoothForm.descendedForm`) assumes it. -/
+assumed boundaryless, as for the curvature, because Tau Ceti's
+`TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_add_mpullback_proj` assumes it. -/
 theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConnectionForm α)
     {β : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hβ : IsCircleConnectionForm β) :
     ∃! a : SmoothForm IB B ℝ 1, β = α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
-  have hsurj := ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1)
-  have hsub := ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)
-  -- The difference `β - α` is invariant and vanishes on vertical vectors, so it is basic.
-  have hbasic := PrincipalBundle.isBasic_of_mpullback_op_smul (n := ∞) (β := β - α)
-    (fun z ↦ by rw [map_sub, hα.mpullback_op_smul, hβ.mpullback_op_smul])
-    (RoughForm.isSemibasic_iff_of_degree_one.mpr fun x v hv ↦ by
-      obtain ⟨c, rfl⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
-        circleLieGenerator_ne_zero hv
-      rw [ContinuousAlternatingMap.vecCons_smul, SmoothBundleForm.sub_apply,
-        ContinuousAlternatingMap.sub_apply, hα.apply_rightFundamentalVectorField,
-        hβ.apply_rightFundamentalVectorField, sub_self, smul_zero])
-  refine ⟨SmoothForm.descendedForm hsub hsurj (β - α) hbasic, ?_,
-    fun a' ha' ↦ SmoothForm.eq_descendedForm_iff.mpr ?_⟩
-  · beta_reduce
-    rw [SmoothForm.mpullback_descendedForm, add_sub_cancel]
-  · rw [ha', add_sub_cancel_left]
+  -- `r ↦ r ξ₀` is injective, so it has a left inverse `L`, continuous in finite dimension.
+  obtain ⟨L, hL⟩ := (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
+    circleLieGenerator : ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 1)).exists_leftInverse_of_injective
+    (LinearMap.ker_eq_bot.mpr toSpanSingleton_circleLieGenerator_injective)
+  have hL' : (LinearMap.toContinuousLinearMap L).comp (ContinuousLinearMap.toSpanSingleton ℝ
+      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) = ContinuousLinearMap.id ℝ ℝ :=
+    ContinuousLinearMap.coe_injective hL
+  obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
+    (isConnectionForm_mapCoeff_iff.mpr hβ)
+  refine ⟨SmoothForm.mapCoeff (LinearMap.toContinuousLinearMap L) a, ?_, fun a' ha' ↦ ?_⟩
+  · have h := congrArg (SmoothForm.mapCoeff (LinearMap.toContinuousLinearMap L)) ha
+    rw [map_add, ← SmoothForm.mpullback_mapCoeff, SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL',
+      SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL'] at h
+    -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
+    exact h
+  · refine (SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL' a').symm.trans
+      (congrArg _ (huniq _ ?_))
+    beta_reduce
+    rw [ha', map_add, SmoothForm.mpullback_mapCoeff]
+    -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
+    rfl
 
 /-- Adding the pull-back of a `1`-form `a` on the base to a connection form adds `d a` to its
 curvature. -/
