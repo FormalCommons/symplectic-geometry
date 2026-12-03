@@ -30,7 +30,7 @@ Conversely, if `σ` and `σ'` are symplectic and their symplectic orientations a
 there is such a `ψ` with positive determinant, smooth on an open `O ∋ p` inside `U`, with
 `ψ^* σ = σ'` on `O`: the inverse of a Darboux chart of `σ` after a Darboux chart of `σ'`,
 both onto the standard model and centred at `p`
-(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`).
+(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq`).
 
 ## Main results
 
@@ -142,10 +142,11 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
     rw [Fintype.card_fin]
     exact (Nat.two_mul_div_two_of_even
       (hσ.isNondegenerate.symplecticFormAt p : SymplecticForm E).even_finrank).symm
-  obtain ⟨φ, hpφ, -, hφp, hφ⟩ :=
-    hσ.exists_darbouxChart_stdForm hE (p := p) (s := Set.univ) Filter.univ_mem
-  obtain ⟨χ, hpχ, -, hχp, hχ⟩ :=
-    hσ'.exists_darbouxChart_stdForm hE (p := ⟨p, hp⟩) (s := Set.univ) Filter.univ_mem
+  have hW := SymplecticGeometry.finrank_stdSpace.trans hE.symm
+  obtain ⟨φ, hpφ, hφp, hφ⟩ := hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq hW
+    (SymplecticGeometry.stdForm (Fin n)) p
+  obtain ⟨χ, hpχ, hχp, hχ⟩ := hσ'.exists_darbouxChart_of_symplecticForm_of_finrank_eq hW
+    (SymplecticGeometry.stdForm (Fin n)) ⟨p, hp⟩
   -- `χ` as a chart on `M`, with source in `U`, and the change of chart `Θ = φ⁻¹ ∘ χ`.
   let ι := PartialDiffeomorph.subtypeVal 𝓘(ℝ, E) ∞ U ⟨⟨p, hp⟩⟩
   let Θ := (ι.symm.trans χ).trans φ.symm

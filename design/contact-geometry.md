@@ -327,8 +327,8 @@ review of #420 raise four more.
 
 ### `Geometry/Manifold/DifferentialForm/Flow/Family.lean`
 
-Named like Tau Ceti's file, in the namespace `TauCeti`. A theorem on
-local time-dependent flows, then the slice and velocity lemmas described at
+Named like Tau Ceti's file, in the namespace `TauCeti`. The slice
+and velocity lemmas described at
 the end of this section. The rescaling form of Moser's principle along a
 single trajectory, which `Gray.lean` uses, is not in this file: it is Tau
 Ceti's
@@ -341,22 +341,10 @@ The invariance of a closed form whose contractions are closed, which
 `mpullback_timeDependentFlowOf_apply_of_mextDeriv_interior_eq_zero`, in
 `TauCeti/Geometry/Manifold/DifferentialForm/Flow/TimeDependent.lean`.
 
-The theorem of the file, added by *Contact geometry* for `Contact/Hamiltonian.lean`, is
-Tau Ceti's
-`mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_exp_integral_smul_of_mem`
-for the constant family of a form satisfying the eigenform equation, whose
-slices Tau Ceti's `SmoothForm.mpullback_prodMk_mpullback_snd`
-identifies:
-
-```lean
-theorem mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul_of_mlieDerivForm_eq
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    {β : SmoothForm I M F k} {g : ℝ × M → ℝ} (hg : Continuous g)
-    (hβ : ∀ u, mlieDerivForm (X u) β.val = fun y ↦ g (u, y) • β.val y)
-    {s t : ℝ} {x : M} (h : ((s, t), x) ∈ timeDependentFlowDomain X) :
-    mpullback I I (timeDependentFlowOf X s t) β.val x =
-      Real.exp (∫ u in s..t, g (u, timeDependentFlowOf X s u x)) • β.val x
-```
+The rescaling of a form satisfying the eigenform equation
+`L_{X_u} β = g_u • β` by the time-dependent flow is not in this file
+either: it is Tau Ceti's `mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`, in
+`TauCeti/Geometry/Manifold/DifferentialForm/Flow/TimeDependent.lean`.
 
 Tau Ceti has, in `TauCeti.SmoothForm`,
 `mpullback_prodMk_timeDeriv_mpullback_prodMap`: the slices of

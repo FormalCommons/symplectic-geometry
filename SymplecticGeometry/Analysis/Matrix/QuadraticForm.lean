@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Algebra.CharP.Invertible
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.Analysis.Matrix.Normed
 
 /-!
 # Nondegeneracy of the quadratic form of a nearly symmetric matrix
@@ -52,14 +53,10 @@ theorem separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec {H : Matrix
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans (hδ hn.some hn.some)
   have hbound : ‖(H - Hᵀ) *ᵥ x‖ ≤ Fintype.card n * δ * ‖x‖ := by
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
-    calc ‖((H - Hᵀ) *ᵥ x) i‖ ≤ ∑ j, ‖(H - Hᵀ) i j‖ * ‖x j‖ := by
-          simp only [mulVec, dotProduct]
-          exact (norm_sum_le _ _).trans (by simp)
-      _ ≤ ∑ _j : n, δ * ‖x‖ := by
-          gcongr with j
-          · exact hδ i j
-          · exact norm_le_pi_norm x j
-      _ = _ := by simp [mul_assoc]
+    refine (norm_mulVec_apply_le _ x i).trans ?_
+    gcongr
+    calc ∑ j, ‖(H - Hᵀ) i j‖ ≤ ∑ _j : n, δ := Finset.sum_le_sum fun j _ ↦ hδ i j
+      _ = _ := by simp
   -- Since `Hᵀ *ᵥ x = -(H *ᵥ x)`, the antisymmetric part sends `x` to `2 • H *ᵥ x`.
   have h2 : (H - Hᵀ) *ᵥ x = (2 : 𝕜) • (H *ᵥ x) := by
     rw [sub_mulVec, two_smul, eq_neg_of_add_eq_zero_right ((add_mulVec _ _ _).symm.trans hsym)]

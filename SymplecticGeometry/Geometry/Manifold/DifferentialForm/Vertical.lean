@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Vertical
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -38,8 +38,8 @@ slice section `(t, y) ↦ σ t y` (`SymplecticGeometry.sliceSection σ`).
 
 The direct direction of `TauCeti.contMDiffAt_verticalForm_iff` is
 `SymplecticGeometry.contMDiffAt_sliceSection_of_eventually_eq_mpullback`, applied to the family
-of inclusions `y ↦ (t, y)`; the converse one is `ContMDiffAt.mpullback_form_family_of_family_along`,
-applied to the projection.
+of inclusions `y ↦ (t, y)`; the converse one is Tau Ceti's
+`ContMDiffAt.mpullback_form_family_of_family`, applied to the projection.
 -/
 
 public section
@@ -120,8 +120,9 @@ theorem contMDiffAt_verticalForm_iff {m : WithTop ℕ∞} (β : N → RoughForm 
       (g := Prod.mk) (n := ω) h contMDiffAt_id le_top
       (Eventually.of_forall fun q ↦ by rw [mpullback_prodMk_verticalForm])
   · rw [SymplecticGeometry.sliceSection_def] at h
-    have := ContMDiffAt.mpullback_form_family_of_family_along (φ := fun q : N × M ↦ β q.1)
-      (f := fun _ ↦ Prod.snd) (g := id) (n := ω) h
+    have := ContMDiffAt.mpullback_form_family_of_family (φ := fun q : N × M ↦ β q.1)
+      (f := fun _ ↦ Prod.snd) (g := id) (n := ω)
+      (h.comp (p, p.2) ((contMDiffAt_fst.comp _ contMDiffAt_fst).prodMk contMDiffAt_snd))
       (contMDiff_snd.comp contMDiff_snd).contMDiffAt contMDiffAt_id le_top
     refine this.congr_of_eventuallyEq (Eventually.of_forall fun q ↦ ?_)
     simp only [id_eq, verticalForm_apply_eq_mpullback_snd]
