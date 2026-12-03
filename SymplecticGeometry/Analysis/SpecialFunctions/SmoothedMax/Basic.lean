@@ -238,15 +238,6 @@ theorem deriv_smoothedMax_weighted {f g : ℝ → ℝ} {x : ℝ} (hf : Different
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) * deriv g x :=
   (hasDerivAt_smoothedMax_weighted hf.hasDerivAt hg.hasDerivAt).deriv
 
-/-- The derivative of the smoothed maximum of two functions differentiable at `x` is at least
-the smaller of their derivatives. -/
-theorem min_deriv_le_deriv_smoothedMax {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) :
-    min (deriv f x) (deriv g x) ≤ deriv (fun x ↦ smoothedMax δ (f x) (g x)) x := by
-  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
-  rw [deriv_smoothedMax_weighted hf hg, ← smul_eq_mul, ← smul_eq_mul (1 - _)]
-  exact Convex.min_le_combo _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
-
 /-- If `f` and `g` have Fréchet derivatives `f'` and `g'` at `x`, the Fréchet derivative of
 their smoothed maximum at `x`, applied to a vector `v`, is at least `min (f' v) (g' v)`. -/
 theorem min_le_fderiv_smoothedMax_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -283,14 +274,21 @@ theorem fderiv_smoothedMax_apply_nonpos {E : Type*} [NormedAddCommGroup E] [Norm
     fderiv ℝ (fun y ↦ smoothedMax δ (f y) (g y)) x v ≤ 0 :=
   (fderiv_smoothedMax_apply_le_max hf hg v).trans (max_le hf' hg')
 
+/-- The derivative of the smoothed maximum of two functions differentiable at `x` is at least
+the smaller of their derivatives. -/
+theorem min_deriv_le_deriv_smoothedMax {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) :
+    min (deriv f x) (deriv g x) ≤ deriv (fun x ↦ smoothedMax δ (f x) (g x)) x := by
+  simpa only [fderiv_apply_one_eq_deriv] using
+    min_le_fderiv_smoothedMax_apply (δ := δ) hf.hasFDerivAt hg.hasFDerivAt 1
+
 /-- The derivative of the smoothed maximum of two functions differentiable at `x` is at most
 the larger of their derivatives. -/
 theorem deriv_smoothedMax_le_max {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     deriv (fun x ↦ smoothedMax δ (f x) (g x)) x ≤ max (deriv f x) (deriv g x) := by
-  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
-  rw [deriv_smoothedMax_weighted hf hg, ← smul_eq_mul, ← smul_eq_mul (1 - _)]
-  exact Convex.combo_le_max _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+  simpa only [fderiv_apply_one_eq_deriv] using
+    fderiv_smoothedMax_apply_le_max (δ := δ) hf.hasFDerivAt hg.hasFDerivAt 1
 
 /-- For `δ > 0`, if `g x ≤ f x`, `f' > 0` and `g' ≥ 0`, then the smoothed maximum of `f` and `g`
 has positive derivative at `x`: the weight of `f'` in `hasDerivAt_smoothedMax_weighted` is at
