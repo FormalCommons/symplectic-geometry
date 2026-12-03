@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
-# Margins of the leaves of shapes: rescaling, and convexity from a margin
+# Margins of the leaves of shapes: rescaling, scaling, shifting, and convexity from a margin
 
 This file collects facts about the margin `SymplecticGeometry.IsShapeLevelMarginAt` of the
 defining functions `SymplecticGeometry.shapeGraph χ` (leaves `R = χ (r)`) and
@@ -19,6 +20,11 @@ Eliashberg's model handle.
   `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`: the margin of a leaf is
   kept by the rescaling of the plane of `(r, R)` by `ℓ > 0`; these are the forms with a margin of
   `SymplecticGeometry.IsConvexShapeAt.rescale`.
+* `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`: the margin of a leaf
+  `r = ρ (R)` with `ρ' ≥ 0` carries over to the leaf `r = q ρ (R) - b`, for `0 < q ≤ 1` and
+  `0 ≤ b`, where its radius is positive and `2 ε (1 + ρ'²) ≤ 1`.
+* `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`: the margin of a leaf
+  `r = ρ (R)` with `ρ' ≥ 0` carries over to its outward shift `r = ρ (R - H)`, `0 ≤ H`.
 * `SymplecticGeometry.IsShapeLevelMarginAt.isConvexShapeAt` and
   `SymplecticGeometry.IsShapeLevelMarginAt.isConvexShapeOverRAt`: a positive margin of a leaf
   over `r` or over `R` gives the strict `i`-convexity of its shape,
@@ -74,6 +80,83 @@ theorem IsShapeLevelMarginAt.shapeGraphOverR_rescale {ε ℓ R : ℝ} {ρ : ℝ 
   rw [shapeGraphOverR_const_mul_comp_div_const hℓ]
   exact (isShapeLevelMarginAt_const_mul_comp_const_smul_iff hℓ (by positivity) (by rwa [hq])).2
     (by rwa [hq])
+
+/-- **The margin of a leaf over `R`, scaled and lowered.** Let `0 < q ≤ 1` and `0 ≤ b`, let `ρ`
+be `C²` at `R` with `0 < R`, and write `ρ'` for its derivative at `R`. If `0 ≤ ρ'`,
+`0 < q ρ R - b`, `2 ε (1 + ρ'²) ≤ 1`, and `shapeGraphOverR ρ` has the margin `ε` at
+`(R ², ρ R ²)`, then the defining function of the leaf `r = q ρ (R) - b` has the margin `ε` at
+`(R ², (q ρ R - b) ²)`. -/
+theorem IsShapeLevelMarginAt.shapeGraphOverR_mul_sub {ε q b R : ℝ} {ρ : ℝ → ℝ} (hq : 0 < q)
+    (hq₁ : q ≤ 1) (hb : 0 ≤ b) (hρ : ContDiffAt ℝ 2 ρ R) (hR : 0 < R) (hd : 0 ≤ deriv ρ R)
+    (hp : 0 < q * ρ R - b) (hε : 2 * ε * (1 + deriv ρ R ^ 2) ≤ 1)
+    (h : IsShapeLevelMarginAt ε (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2)) :
+    IsShapeLevelMarginAt ε (shapeGraphOverR fun R' ↦ q * ρ R' - b)
+      (R ^ 2, (q * ρ R - b) ^ 2) := by
+  have hpP : q * ρ R - b ≤ q * ρ R := sub_le_self _ hb
+  have hP : 0 < ρ R := pos_of_mul_pos_right (hp.trans_le hpP) hq.le
+  have hD : deriv (fun R' ↦ q * ρ R' - b) = fun R' ↦ q * deriv ρ R' :=
+    funext fun x ↦ by rw [deriv_sub_const, deriv_const_mul_field']
+  have hDD : iteratedDeriv 2 (fun R' ↦ q * ρ R' - b) R = q * iteratedDeriv 2 ρ R := by
+    rw [iteratedDeriv_sub_const two_pos, iteratedDeriv_const_mul_field]
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := (isShapeLevelMarginAt_shapeGraphOverR_iff hρ hR hP).1 h
+  refine (isShapeLevelMarginAt_shapeGraphOverR_iff (ρ := fun R' ↦ q * ρ R' - b)
+    ((contDiffAt_const.mul hρ).sub contDiffAt_const) hR hp).2 ?_
+  rw [hDD, hD]
+  dsimp only
+  -- With `u = (q ρ R - b)⁻¹` and `v = (ρ R)⁻¹`, the new radius is at most `q ρ R`, so
+  -- `v ≤ q u`; and `1 - 2 ε (1 + q² ρ'²) ≥ q² (1 - 2 ε (1 + ρ'²))`.
+  have hu : (ρ R)⁻¹ ≤ q * (q * ρ R - b)⁻¹ := by
+    rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ hP hp]
+    linarith
+  have hu₀ : 0 ≤ (q * ρ R - b)⁻¹ := by positivity
+  have hw : 0 ≤ R⁻¹ := by positivity
+  simp only [div_eq_mul_inv, one_mul] at h₁ h₂ h₃ ⊢
+  generalize (q * ρ R - b)⁻¹ = u at *
+  generalize (ρ R)⁻¹ = v at *
+  generalize R⁻¹ = w at *
+  generalize deriv ρ R = d at *
+  generalize iteratedDeriv 2 ρ R = e at *
+  have hε' : 0 ≤ 1 - 2 * ε := by nlinarith [sq_nonneg d]
+  have hq₂ : q * q ≤ 1 := by nlinarith
+  have hdw : 0 ≤ d * w := mul_nonneg hd hw
+  have hd3 : 0 ≤ d ^ 3 * w := by positivity
+  refine ⟨h₀, ?_, ?_, ?_⟩
+  · nlinarith [mul_le_mul_of_nonneg_left hu hε']
+  · have hB : 0 ≤ 1 - 2 * ε * (1 + d ^ 2) := by linarith
+    have hA : q ^ 2 * (1 - 2 * ε * (1 + d ^ 2)) ≤ 1 - 2 * ε * (1 + (q * d) ^ 2) := by
+      nlinarith
+    have h3 : q ^ 3 * (d ^ 3 * w) ≤ q * (d ^ 3 * w) :=
+      mul_le_mul_of_nonneg_right (by nlinarith) hd3
+    nlinarith [mul_le_mul_of_nonneg_right hA hu₀,
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu hB) hq.le]
+  · have hC : 0 ≤ (1 + d ^ 2) * (1 - 2 * ε) := by positivity
+    have hA : q ^ 2 * ((1 + d ^ 2) * (1 - 2 * ε)) ≤ (1 + (q * d) ^ 2) * (1 - 2 * ε) := by
+      nlinarith [sq_nonneg d]
+    nlinarith [mul_le_mul_of_nonneg_right hA hu₀,
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu hC) hq.le]
+
+/-- **The margin of a leaf over `R`, shifted outwards.** Let `0 ≤ H`, and let `ρ` be `C²` at
+`R - H` with `0 < R - H`, `0 < ρ (R - H)` and `0 ≤ ρ' (R - H)`. If `shapeGraphOverR ρ` has the
+margin `ε` at `((R - H) ², ρ (R - H) ²)`, then the defining function of the shifted leaf
+`r = ρ (R - H)` has the margin `ε` at `(R ², ρ (R - H) ²)`. -/
+theorem IsShapeLevelMarginAt.shapeGraphOverR_comp_sub {ε H R : ℝ} {ρ : ℝ → ℝ} (hH : 0 ≤ H)
+    (hρ : ContDiffAt ℝ 2 ρ (R - H)) (hR : 0 < R - H) (hρR : 0 < ρ (R - H))
+    (hd : 0 ≤ deriv ρ (R - H))
+    (h : IsShapeLevelMarginAt ε (shapeGraphOverR ρ) ((R - H) ^ 2, ρ (R - H) ^ 2)) :
+    IsShapeLevelMarginAt ε (shapeGraphOverR fun R' ↦ ρ (R' - H)) (R ^ 2, ρ (R - H) ^ 2) := by
+  have hD : deriv (fun R' ↦ ρ (R' - H)) = fun R' ↦ deriv ρ (R' - H) :=
+    funext fun x ↦ deriv_comp_sub_const ρ H x
+  have hDD : iteratedDeriv 2 (fun R' ↦ ρ (R' - H)) R = iteratedDeriv 2 ρ (R - H) := by
+    rw [iteratedDeriv_comp_sub_const]
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := (isShapeLevelMarginAt_shapeGraphOverR_iff hρ hR hρR).1 h
+  refine (isShapeLevelMarginAt_shapeGraphOverR_iff (ρ := fun R' ↦ ρ (R' - H))
+    (hρ.comp R (contDiffAt_id.sub contDiffAt_const)) (by linarith) hρR).2 ?_
+  rw [hDD, hD]
+  -- `R` enters only through `ρ' / R` and `ρ'³ / R`, which decrease from `R - H` to `R`.
+  have hle : R - H ≤ R := sub_le_self _ hH
+  have k₁ := div_le_div_of_nonneg_left hd hR hle
+  have k₂ := div_le_div_of_nonneg_left (pow_nonneg hd 3) hR hle
+  exact ⟨h₀, by linarith, by linarith, h₃⟩
 
 /-- **A positive margin of a leaf over `r` gives an `i`-convex shape.** Let `χ` be `C²` at `r`
 with `0 < r` and `0 < χ r`, and let `0 < ε`. If `shapeGraph χ` has the margin `ε` at
