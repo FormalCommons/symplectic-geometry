@@ -97,11 +97,16 @@ theorem sqrtJoinScale_le (hγ : γ ∈ Ioc 0 (1 / 100)) : sqrtJoinScale γ ≤ �
     _ ≤ (63 / 16) ^ 4 / 100 * (γ ^ 2 * (1 / 10000)) := by gcongr
     _ ≤ γ ^ 2 / 1000 := by nlinarith [sq_nonneg γ]
 
-/-- For `γ ∈ (0, 1 / 100]`, the scale `η = sqrtJoinScale γ` is less than `1`. -/
-theorem sqrtJoinScale_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) : sqrtJoinScale γ < 1 := by
+/-- For `γ ∈ (0, 1 / 100]`, the scale `η = sqrtJoinScale γ` is at most `1 / 1000`. -/
+theorem sqrtJoinScale_le_one_div_thousand (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    sqrtJoinScale γ ≤ 1 / 1000 := by
   have := sqrtJoinScale_le hγ
   have : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
   linarith
+
+/-- For `γ ∈ (0, 1 / 100]`, the scale `η = sqrtJoinScale γ` is less than `1`. -/
+theorem sqrtJoinScale_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) : sqrtJoinScale γ < 1 :=
+  (sqrtJoinScale_le_one_div_thousand hγ).trans_lt (by norm_num)
 
 /-- `D x / 2 = 25 η`, with `D = lineSqrtLeafSlope γ`, `x = lineSqrtLeafCrossing γ` and
 `η = sqrtJoinScale γ`: the line of `lineSqrtLeafOverR γ` reaches the height `1 + 25 η`. -/
@@ -127,11 +132,10 @@ theorem sqrtBendLabel_le (hγ : 0 < γ) (hℓ : 0 ≤ ℓ) (α u : ℝ) : sqrtBe
 theorem sqrtBendLabel_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 ≤ ℓ) (hαu : 0 ≤ α * u) :
     sqrtBendLabel α γ ℓ u ∈ Icc (99 * ℓ / 100) ℓ := by
   refine ⟨?_, sqrtBendLabel_le hγ.1 hℓ α u⟩
-  have hη := sqrtJoinScale_le hγ
+  have hη := sqrtJoinScale_le_one_div_thousand hγ
   have hη₀ := sqrtJoinScale_pos hγ.1
   have he : exp (-α * γ ^ 2 * u) ≤ 1 :=
     exp_le_one_iff.2 (by nlinarith [mul_nonneg hαu (sq_nonneg γ)])
-  have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
   have h : sqrtJoinScale γ * exp (-α * γ ^ 2 * u) ≤ 1 / 100 := by
     nlinarith [mul_le_mul_of_nonneg_left he hη₀.le]
   rw [sqrtBendLabel_def]
@@ -157,8 +161,7 @@ theorem sqrtJoin_label_ge (hℓ' : ℓ - sqrtJoinScale γ * ℓ / 20 ≤ ℓ')
 `η = sqrtJoinScale γ`. -/
 theorem sqrtJoin_label_pos (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ m) : 0 < m := by
-  have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
-  have hη : sqrtJoinScale γ ≤ 1 / 1000 := by linarith [sqrtJoinScale_le hγ]
+  have hη := sqrtJoinScale_le_one_div_thousand hγ
   nlinarith [mul_le_mul_of_nonneg_right hη hℓ.le]
 
 /-- **The crossing of the two lines of the join.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0`,
@@ -272,9 +275,8 @@ theorem sqrtJoin_gap_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
 theorem mul_lineSqrtLeafOverR_div_of_le_sqrtJoin (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ m) (hR : R ≤ ℓ + 3 * sqrtJoinScale γ * ℓ) :
     m * lineSqrtLeafOverR γ (R / m) = (R - m) / lineSqrtLeafSlope γ := by
-  have hη := sqrtJoinScale_le hγ
+  have hη := sqrtJoinScale_le_one_div_thousand hγ
   have hη₀ := sqrtJoinScale_pos hγ.1
-  have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
   have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
   refine mul_lineSqrtLeafOverR_div_of_le hγ hm₀ ?_
   rw [lineSqrtLeafSlope_mul_crossing]
