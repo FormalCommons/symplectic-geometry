@@ -211,9 +211,9 @@ private theorem homologyMap_singularHomologyCrossRel_singularHomology₀Section
     {p : ℕ} {t : ℝ} (ht : t ≠ 0)
     (a : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p : ModuleCat.{0} ℤ)) :
-    HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-          (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0}))) p
+    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ)))
+        {x | (x : F × ℝ).1 ≠ 0}).singularHomologyCoefficientMap
+        (ModuleCat.uliftTensorSelfIso ℤ).hom p
       (TopPair.singularHomologyMap prodComplZeroInnerPairMap
         (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p
         (TopPair.singularHomologyMap
@@ -229,9 +229,7 @@ private theorem homologyMap_singularHomologyCrossRel_singularHomology₀Section
   rw [← ConcreteCategory.comp_apply (TopPair.singularHomologyMap
       (TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ))) _ p),
     ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
-    ← TopPair.singularHomologyCoefficientMap_def,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    TopPair.singularHomologyCoefficientMap_def, ConcreteCategory.comp_apply]
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap, ConcreteCategory.comp_apply]
   have h := TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso
     (TopCat.of F) (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ({0}ᶜ : Set (TopCat.of F)) p
     (⟨t, ht⟩ : ({0}ᶜ : Set ℝ)) a
@@ -257,15 +255,13 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
         {x | (x : F × ℝ).1 ≠ 0}).singularHomologyπ (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
       ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))).singularHomologyδ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
-        (HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-          (ModuleCat.uliftTensorSelfIso ℤ).hom).app
-            (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))))) (m + 2)
+        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))).singularHomologyCoefficientMap
+          (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 2)
           (TopPair.singularHomologyMap (TopPair.ofSubsetMap _
             (mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : ℝ)))
             (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) y))) =
-    HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-          (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0})))
+    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ)))
+        {x | (x : F × ℝ).1 ≠ 0}).singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom
       (m + 1)
       (TopPair.singularHomologyMap prodComplZeroInnerPairMap
         (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)
@@ -278,7 +274,7 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
             y))) := by
   have h₀ := TopPair.singularHomologyδ_coefficient_naturality (ModuleCat.uliftTensorSelfIso ℤ).hom
     (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))) (m + 2) (m + 1) rfl
-  rw [TopPair.singularHomologyCoefficientMap_def, singularHomologyFunctor_map_app] at h₀
+  rw [singularHomologyFunctor_map_app] at h₀
   have h₁ := fun x ↦ (ConcreteCategory.comp_apply _ _ x).symm.trans
     ((ConcreteCategory.congr_hom h₀ x).trans (ConcreteCategory.comp_apply _ _ x))
   -- `h₁` comes from Tau Ceti's statement through the singular homology functor, and its terms
@@ -288,7 +284,7 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
     (SSetPair.homologyπ_coefficient_naturality (TopPair.toSSetPair.obj
       (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0}))
       (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 1))
-  simp only [ConcreteCategory.comp_apply] at h₂
+  simp only [ConcreteCategory.comp_apply, ← TopPair.singularHomologyCoefficientMap_def] at h₂
   -- The homology of `(F × ℝ) ∖ {0}` is that of the subspace of `(F × ℝ, (F × ℝ) ∖ {0})` and that
   -- of the ambient space of the next pair, which agree only up to unfolding: hence `erw`.
   erw [h₂]

@@ -197,8 +197,7 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
           (isOpen_subtypeVal_preimage_preimage_snd_union hB) p q (p + q) rfl
           (TopPair.singularCohomologyMap
             (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p u)
-          (HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-            (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) (p + q)
+          (TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ (p + q)
             (singularHomologyCrossRelPair X Y A B (ModuleCat.of ℤ (ULift.{0} ℤ))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) p q (p + q) rfl (o ⊗ₜ x)))) =
       ((TopPair.ofSubset A).singularKronecker ℤ p u o).down • x := by
@@ -260,23 +259,14 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
     -- The two sides differ only in instance arguments, which `rw` does not unfold.
     with_reducible_and_instances rfl
   -- The multiplication of the homology coefficients and its inverse cancel.
-  have hc : ∀ z, HomologicalComplex.homologyMap
-      (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).inv).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) (p + q)
-      (HomologicalComplex.homologyMap
-        (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-          (ModuleCat.uliftTensorSelfIso ℤ).hom).app
-            (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))))
-        (p + q) z) = z := fun z ↦ by
-    rw [← ModuleCat.comp_apply, ← TopPair.singularHomologyCoefficientMap_def,
-      ← TopPair.singularHomologyCoefficientMap_def, ← TopPair.singularHomologyCoefficientMap_comp,
+  have hc : ∀ z, (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+      (ModuleCat.uliftTensorSelfIso ℤ).inv (p + q)
+      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+        (ModuleCat.uliftTensorSelfIso ℤ).hom (p + q) z) = z := fun z ↦ by
+    rw [← ModuleCat.comp_apply, ← TopPair.singularHomologyCoefficientMap_comp,
       Iso.hom_inv_id, TopPair.singularHomologyCoefficientMap_id, ModuleCat.id_apply]
-  have he : HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-      (𝟙 (ModuleCat.of ℤ (ULift.{0} ℤ)))).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset (snd X Y ⁻¹' B)))) q = 𝟙 _ := by
-    simp
-  rw [← hα, hcap, he, Category.comp_id, ModuleCat.comp_apply, hc,
+  rw [← hα, hcap, TopPair.singularHomologyCoefficientMap_id, Category.comp_id,
+    ModuleCat.comp_apply, hc,
     singularRelativeCap_singularHomologyCrossRelPair_of_linearInt hA hB,
     TopPair.singularKronecker_def, TauCeti.ChainComplex.kronecker_coefficient_naturality,
     ModuleCat.comp_apply, TauCeti.integralCoeffIso_hom_apply, TopPair.singularKronecker_def]

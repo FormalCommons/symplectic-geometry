@@ -116,28 +116,24 @@ theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h 
             ((localHomologyCross x y p q n h).hom (o ⊗ₜ z)))) =
       ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularKronecker ℤ p u o).down • z := by
   subst h
-  have hcancel : ∀ (T : SSetPair) w, HomologicalComplex.homologyMap
-      (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app T) (p + q)
-      (HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).inv).app T) (p + q) w) = w := fun T w ↦ by
-    rw [← ModuleCat.comp_apply, ← HomologicalComplex.homologyMap_comp, ← NatTrans.comp_app,
-      ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
-      HomologicalComplex.homologyMap_id, ModuleCat.id_apply]
   -- The local cross product, read back relative to `(X ∖ x) × Y ∪ X × (Y ∖ y)`, is the cross
   -- product of the pairs with its coefficients multiplied.
   have hback : TopPair.singularHomologyMap (TopPair.ofSubsetMap _
         (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (p + q)
         ((localHomologyCross x y p q (p + q) rfl).hom (o ⊗ₜ z)) =
-      HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) (p + q)
+      TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ (p + q)
         (TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q (p + q) rfl
           (o ⊗ₜ z)) := by
     rw [← localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv_apply x y p q (p + q) rfl]
     -- The multiplication of the coefficients and its inverse cancel.
-    exact (hcancel _ _).symm
+    have hc := TopPair.singularHomologyCoefficientMap_comp (ModuleCat.uliftTensorSelfIso ℤ).inv
+      (ModuleCat.uliftTensorSelfIso ℤ).hom
+      (TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) (p + q)
+    rw [Iso.inv_hom_id, TopPair.singularHomologyCoefficientMap_id] at hc
+    exact ConcreteCategory.congr_hom hc _
   rw [hback]
   exact TopCat.singularRelativeCap_singularHomologyCrossRelPair_ulift isOpen_compl_singleton
     isOpen_compl_singleton u o z

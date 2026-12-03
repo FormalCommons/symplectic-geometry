@@ -269,11 +269,10 @@ theorem singularRelativeCap_coefficient_naturality (u : T ⟶ R ⊗ S) (u' : T' 
           (((SSetPair.chainComplexFunctor C).map a).app
             (TopPair.toSSetPair.obj (TopPair.ofSubset U))).op ≫
             ((TopPair.ofSubset U).singularChainComplex R').linearYonedaObjMap k v) p α) =
-      homologyMap (((SSetPair.chainComplexFunctor C).map c).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (U ∪ V)))) n ≫
+      (TopPair.ofSubset (U ∪ V)).singularHomologyCoefficientMap c n ≫
         singularRelativeCap k u μ U V hU hV p q n h α ≫
-          homologyMap (((SSetPair.chainComplexFunctor C).map e).app
-            (TopPair.toSSetPair.obj (TopPair.ofSubset V))) q := by
+          (TopPair.ofSubset V).singularHomologyCoefficientMap e q := by
+  rw [TopPair.singularHomologyCoefficientMap_def, TopPair.singularHomologyCoefficientMap_def]
   have := isIso_homologyMap_smallSingularSubcomplexPairToUnion U V T' hU hV n
   -- The small-chain isomorphisms commute with the change of chain coefficients along `c`.
   rw [← cancel_epi (SSetPair.homologyMap (smallSingularSubcomplexPairToUnion U V) T' n),
