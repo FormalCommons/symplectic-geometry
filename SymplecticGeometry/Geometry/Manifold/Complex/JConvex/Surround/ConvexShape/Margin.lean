@@ -12,10 +12,12 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Normed.Group.Prod
+import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!
 # The margin of a level function of the shape coordinates
@@ -380,18 +382,14 @@ theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ
   -- Differentiating `H ∘ γ` twice gives `D²H (γ', γ') + Hₛ γ₁'' + Hₜ γ₂'' = 0`.
   have E2 := iteratedDeriv_eq_zero_of_eventually_nhdsGE two_ne_zero hf'
   rw [iteratedDeriv_two_comp hH hγ] at E2
-  have hsymm := hH.isSymmSndFDerivAt (by simp)
   generalize deriv γ x = v at *
   generalize iteratedDeriv 2 γ x = w at *
   obtain ⟨v₁, v₂⟩ := v
   obtain ⟨w₁, w₂⟩ := w
-  have hv : ((v₁, v₂) : ℝ × ℝ) = v₁ • ((1 : ℝ), (0 : ℝ)) + v₂ • ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  have hw : ((w₁, w₂) : ℝ × ℝ) = w₁ • ((1 : ℝ), (0 : ℝ)) + w₂ • ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  rw [hv, hw] at E2
-  simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
-    hsymm (0, 1) (1, 0)] at E2
+  rw [ContinuousLinearMap.apply_mk_apply_mk_eq_smul_add_smul_add_smul
+      (hH.isSymmSndFDerivAt (by simp) (0, 1) (1, 0)),
+    ContinuousLinearMap.apply_mk_eq_smul_add_smul _ w₁] at E2
+  simp only [smul_eq_mul] at E2
   generalize fderiv ℝ H (γ x) (1, 0) = α at *
   generalize fderiv ℝ H (γ x) (0, 1) = β at *
   generalize fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (1, 0) = A at *
