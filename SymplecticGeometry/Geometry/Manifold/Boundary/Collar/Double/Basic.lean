@@ -14,7 +14,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The double of a manifold along a smooth collar
@@ -56,6 +56,11 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
 
 ## Main results
 
+* `TauCeti.BoundaryPushout.seamInl_eq_ofHom_subtypeVal`,
+  `TauCeti.BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal`: the first attaching map of
+  Tau Ceti's gluing, and the second for the identity of the boundary, are the inclusion of `∂M`.
+* `TauCeti.SmoothCollar.Double.inl_def`, `inr_def`: the two copies of `W` are Tau Ceti's
+  `pushout.inl` and `pushout.inr`; `contMDiff_inl`, `contMDiff_inr`: both are smooth.
 * `TauCeti.SmoothCollar.Double.isOpenEmbedding_inlInterior`, `isOpenEmbedding_inrInterior`,
   `isLocalDiffeomorph_inlInterior`, `isLocalDiffeomorph_inrInterior`.
 * `TauCeti.SmoothCollar.Double.bandMap_of_nonpos`, `bandMap_of_nonneg`: the gluing formulas;
@@ -90,10 +95,31 @@ open scoped Manifold ContDiff
 
 noncomputable section
 
+universe u
+
+namespace TauCeti.BoundaryPushout
+
+variable {n : ℕ} {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- The first attaching map of Tau Ceti's boundary gluing is the inclusion of the boundary, as a
+morphism of topological spaces. -/
+theorem seamInl_eq_ofHom_subtypeVal :
+    seamInl (n := n) M = TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary M)) := by
+  ext x
+  exact seamInl_apply x
+
+/-- For the identity diffeomorphism of the boundary, the second attaching map of Tau Ceti's
+boundary gluing is the inclusion of the boundary, as a morphism of topological spaces. -/
+theorem seamInr_refl_eq_ofHom_subtypeVal (k : ℕ∞ω) :
+    seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary M) k).toHomeomorph =
+      TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary M)) := by
+  ext x
+  exact (seamInr_apply _ x).trans (by simp [Diffeomorph.coe_refl])
+
+end TauCeti.BoundaryPushout
+
 namespace TauCeti.SmoothCollar
 open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace
-
-universe u
 
 variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
 
@@ -123,41 +149,29 @@ def inr : C(W, c.Double) :=
   (pushout.inr (BoundaryPushout.seamInl W)
     (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)).hom
 
-/- `c.Double` is `BoundaryPushout _` by definition: the proofs below use the API of
-`BoundaryPushout` through these two equalities. -/
-private theorem coe_inl : ⇑(inl c) = pushout.inl (BoundaryPushout.seamInl W)
+/-- The first copy of `W` is the inclusion `pushout.inl` of the first piece into Tau Ceti's
+boundary gluing `TauCeti.BoundaryPushout`. -/
+theorem inl_def : ⇑(inl c) = pushout.inl (BoundaryPushout.seamInl W)
     (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph) :=
   (rfl)
 
-private theorem coe_inr : ⇑(inr c) = pushout.inr (BoundaryPushout.seamInl W)
+/-- The second copy of `W` is the inclusion `pushout.inr` of the second piece into Tau Ceti's
+boundary gluing `TauCeti.BoundaryPushout`. -/
+theorem inr_def : ⇑(inr c) = pushout.inr (BoundaryPushout.seamInl W)
     (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph) :=
   (rfl)
-
-/-- The first attaching map of the double is the inclusion of the boundary, as for
-`TauCeti.DoubleAlong`. -/
-private theorem seamInl_eq :
-    BoundaryPushout.seamInl W =
-      TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary W)) := by
-  ext x
-  exact BoundaryPushout.seamInl_apply x
-
-/-- The second attaching map of the double is the inclusion of the boundary, as for
-`TauCeti.DoubleAlong`. -/
-private theorem seamInr_refl :
-    BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph =
-      TopCat.ofHom (ContinuousMap.subtypeVal _) := by
-  ext x
-  exact (BoundaryPushout.seamInr_apply _ x).trans (by simp [Diffeomorph.coe_refl])
 
 /-- The double is Tau Ceti's double `TauCeti.DoubleAlong` of `W` along its boundary: the two are
 pushouts of the same maps. -/
 def homeomorphDoubleAlong : c.Double ≃ₜ DoubleAlong ((𝓡∂ (n + 1)).boundary W) :=
-  TopCat.homeoOfIso (pushout.congrHom seamInl_eq seamInr_refl)
+  TopCat.homeoOfIso (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
+    (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal ∞))
 
 @[simp]
 theorem homeomorphDoubleAlong_inl (x : W) :
     homeomorphDoubleAlong c (inl c x) = DoubleAlong.inl _ x := by
-  have h : pushout.inl _ _ ≫ (pushout.congrHom seamInl_eq (seamInr_refl (n := n) (W := W))).hom =
+  have h : pushout.inl _ _ ≫ (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
+      (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal (M := W) (n := n) ∞)).hom =
       pushout.inl _ _ := by simp
   rw [DoubleAlong.inl_eq_pushout_inl]
   -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
@@ -166,7 +180,8 @@ theorem homeomorphDoubleAlong_inl (x : W) :
 @[simp]
 theorem homeomorphDoubleAlong_inr (x : W) :
     homeomorphDoubleAlong c (inr c x) = DoubleAlong.inr _ x := by
-  have h : pushout.inr _ _ ≫ (pushout.congrHom seamInl_eq (seamInr_refl (n := n) (W := W))).hom =
+  have h : pushout.inr _ _ ≫ (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
+      (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal (M := W) (n := n) ∞)).hom =
       pushout.inr _ _ := by simp
   rw [DoubleAlong.inr_eq_pushout_inr]
   -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
@@ -520,14 +535,14 @@ private theorem inlInterior_eq_domRestrict :
     inlInterior c = ((𝓡∂ (n + 1)).interior W).domRestrict
       (pushout.inl (BoundaryPushout.seamInl W) (BoundaryPushout.seamInr
         (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)) :=
-  funext fun p ↦ by rw [inlInterior_apply, coe_inl, domRestrict_apply]
+  funext fun p ↦ by rw [inlInterior_apply, inl_def, domRestrict_apply]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem inrInterior_eq_domRestrict :
     inrInterior c = ((𝓡∂ (n + 1)).interior W).domRestrict
       (pushout.inr (BoundaryPushout.seamInl W) (BoundaryPushout.seamInr
         (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)) :=
-  funext fun p ↦ by rw [inrInterior_apply, coe_inr, domRestrict_apply]
+  funext fun p ↦ by rw [inrInterior_apply, inr_def, domRestrict_apply]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The first copy of the interior of `W` is an open embedding into the double. -/
@@ -553,6 +568,16 @@ instance instChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) c.Do
 instance instIsManifold : IsManifold (𝓡 (n + 1)) ∞ c.Double :=
   BoundaryPushout.isManifold c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
 
+/-- The first copy of `W` is a smooth map into the double. -/
+theorem contMDiff_inl : ContMDiff (𝓡∂ (n + 1)) (𝓡 (n + 1)) ∞ (inl c) := by
+  rw [inl_def]
+  exact BoundaryPushout.contMDiff_inl c c _
+
+/-- The second copy of `W` is a smooth map into the double. -/
+theorem contMDiff_inr : ContMDiff (𝓡∂ (n + 1)) (𝓡 (n + 1)) ∞ (inr c) := by
+  rw [inr_def]
+  exact BoundaryPushout.contMDiff_inr c c _
+
 /-- The first copy of the interior of `W` is a smooth local diffeomorphism into the double. -/
 theorem isLocalDiffeomorph_inlInterior :
     IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (inlInterior c) := by
@@ -575,14 +600,10 @@ private theorem coe_negDepth (s : bandInterval) :
   (rfl)
 
 private theorem isLocalDiffeomorph_negDepth : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) ∞ negDepth := by
-  intro s
   have h : (Subtype.val ∘ negDepth : bandInterval → ℝ) = Neg.neg ∘ Subtype.val :=
     funext coe_negDepth
-  refine IsLocalDiffeomorphAt.of_comp_left (f := Subtype.val) ?_
-    (isLocalDiffeomorph_subtype_val _) ?_
-  · rw [h]
-    exact (isLocalDiffeomorph_subtype_val s).comp (hg := isLocalDiffeomorph_neg _)
-  · exact ((continuous_neg.comp continuous_subtypeVal).subtype_mk _).continuousAt
+  rw [← IsLocalDiffeomorph.subtypeVal_comp_iff, h]
+  exact fun s ↦ (isLocalDiffeomorph_subtype_val s).comp (hg := isLocalDiffeomorph_neg _)
 
 /-- The point `(s, x)` of the band, as the point `(x, -s)` of Tau Ceti's cylinder around the
 seam. -/
@@ -606,11 +627,11 @@ private theorem bandPt_eq_seamCollar (p : bandInterval × (𝓡∂ (n + 1)).boun
   obtain ⟨s, x⟩ := p
   rcases le_total (s : ℝ) 0 with hs | hs
   · rw [bandPt_of_nonpos c hs, BoundaryPushout.seamCollar_of_nonneg _ _ _ _
-      (by rw [toSeam, coe_negDepth]; linarith), coe_inl]
+      (by rw [toSeam, coe_negDepth]; linarith), inl_def]
     congr 3
     exact Subtype.ext (by simp [toSeam, coe_negDepth, coe_negNormalIioRay])
   · rw [bandPt_of_nonneg c hs, BoundaryPushout.seamCollar_of_nonpos _ _ _ _
-      (by rw [toSeam, coe_negDepth]; linarith), coe_inr]
+      (by rw [toSeam, coe_negDepth]; linarith), inr_def]
     congr 3
     exact Subtype.ext (by simp [toSeam, coe_negDepth, posNormalIioRay_def])
 
