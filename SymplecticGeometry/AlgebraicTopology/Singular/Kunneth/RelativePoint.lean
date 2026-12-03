@@ -125,8 +125,7 @@ private theorem singularHomology₀Section_singularHomologyCrossRel_map_fst (y :
         singularHomologyCrossRel X Y B R S p 0 p (add_zero p) ≫
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ B)) (R ⊗ S) p =
-      homologyMap (((SSetPair.chainComplexFunctor C).map ((ρ_ R).inv ≫ R ◁ t)).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset B))) p := by
+      (TopPair.ofSubset B).singularHomologyCoefficientMap ((ρ_ R).inv ≫ R ◁ t) p := by
   have hi : cyclesCross ((TopPair.ofSubset B).singularChainComplex R)
       ((toSSet.obj Y).chainComplex S) p 0 p (add_zero p) ≫
       ((TopPair.ofSubset B).singularChainComplex R ⊗ (toSSet.obj Y).chainComplex S).iCycles p =
@@ -167,7 +166,8 @@ private theorem singularHomology₀Section_singularHomologyCrossRel_map_fst (y :
       homologyπ_tensorHom_homologyCross_assoc]
     simp only [homologyπ_naturality_assoc, homologyπ_naturality]
     rw [← cyclesMap_comp_assoc, reassoc_of% hcycles]
-  rw [singularHomologyCrossRel_def, TauCeti.singularHomology₀Section_def]
+  rw [singularHomologyCrossRel_def, TauCeti.singularHomology₀Section_def,
+    TopPair.singularHomologyCoefficientMap_def]
   exact key
 
 /-- **The relative cross product with the class of a point.** For a point `y` of `Y` and a
@@ -179,8 +179,7 @@ coefficient map `R ≅ R ⊗ 𝟙_ C ⟶ R ⊗ S`, `r ↦ r ⊗ t`, followed by 
 theorem singularHomology₀Section_singularHomologyCrossRel (y : Y) (t : 𝟙_ C ⟶ S) :
     (ρ_ _).inv ≫ (_ ◁ (t ≫ TauCeti.singularHomology₀Section S y)) ≫
         singularHomologyCrossRel X Y B R S p 0 p (add_zero p) =
-      homologyMap (((SSetPair.chainComplexFunctor C).map ((ρ_ R).inv ≫ R ◁ t)).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset B))) p ≫
+      (TopPair.ofSubset B).singularHomologyCoefficientMap ((ρ_ R).inv ≫ R ◁ t) p ≫
         TopPair.singularHomologyMap
           (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y)))
             (fun _ h ↦ h)) (R ⊗ S) p := by
@@ -216,9 +215,8 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
     (X Y : TopCat.{0}) (B : Set X) (p : ℕ) (y : Y)
     (a : ((TopPair.ofSubset B).singularHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) p :
       ModuleCat.{0} ℤ)) :
-    homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' B)))) p
+    (TopPair.ofSubset (fst X Y ⁻¹' B)).singularHomologyCoefficientMap
+        (ModuleCat.uliftTensorSelfIso ℤ).hom p
       (singularHomologyCrossRel X Y B (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p (add_zero p)
         (a ⊗ₜ TauCeti.singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) y 1)) =
@@ -235,19 +233,15 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
     (Eq.trans rfl hpt).trans rfl
   let f : TopPair.ofSubset B ⟶ TopPair.ofSubset (fst X Y ⁻¹' B) :=
     TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h)
-  have key : homologyMap (((SSetPair.chainComplexFunctor (ModuleCat ℤ)).map
-          (ρ_ (ModuleCat.of ℤ (ULift.{0} ℤ))).inv).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset B)) ≫
-        ((SSetPair.chainComplexFunctor (ModuleCat ℤ)).map (ModuleCat.of ℤ (ULift.{0} ℤ) ◁
-          ModuleCat.ofHom (ULift.moduleEquiv.symm : ℤ ≃ₗ[ℤ] ULift.{0} ℤ).toLinearMap)).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset B))) p ≫
+  have key : (TopPair.ofSubset B).singularHomologyCoefficientMap
+        ((ρ_ (ModuleCat.of ℤ (ULift.{0} ℤ))).inv ≫ (ModuleCat.of ℤ (ULift.{0} ℤ) ◁
+          ModuleCat.ofHom (ULift.moduleEquiv.symm : ℤ ≃ₗ[ℤ] ULift.{0} ℤ).toLinearMap)) p ≫
       TopPair.singularHomologyMap f
         (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p ≫
-      homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-        (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) p =
+      (TopPair.ofSubset (fst X Y ⁻¹' B)).singularHomologyCoefficientMap
+        (ModuleCat.uliftTensorSelfIso ℤ).hom p =
       TopPair.singularHomologyMap f (ModuleCat.of ℤ (ULift.{0} ℤ)) p := by
-    rw [homologyMap_comp, ← TopPair.singularHomologyCoefficientMap_def,
-      ← TopPair.singularHomologyCoefficientMap_def, ← TopPair.singularHomologyCoefficientMap_def,
+    rw [TopPair.singularHomologyCoefficientMap_comp,
       TopPair.singularHomologyMap_singularHomologyCoefficientMap, Category.assoc,
       ← TopPair.singularHomologyCoefficientMap_comp_assoc,
       ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc,

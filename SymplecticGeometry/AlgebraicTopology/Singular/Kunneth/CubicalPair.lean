@@ -249,10 +249,10 @@ theorem ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair (p q n : 
         (fun q ↦ (ofSubset B).singularHomology (ModuleCat.of k k) q) p q n h ≫
       singularHomologyKunnethPair k A B n =
       TopCat.singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) p q n h ≫
-        homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{u} k)).map
-            (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app
-          (TopPair.toSSetPair.obj (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) n := by
-  rw [ι_singularHomologyKunnethPair, TopCat.singularHomologyCrossRelPair_def,
+        (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+          (λ_ (𝟙_ (ModuleCat.{u} k))).hom n := by
+  rw [TopPair.singularHomologyCoefficientMap_def, ι_singularHomologyKunnethPair,
+    TopCat.singularHomologyCrossRelPair_def,
     ← cancel_epi ((TopPair.singularCubicalHomologyIso k (ofSubset A) p).inv ⊗ₘ
       (TopPair.singularCubicalHomologyIso k (ofSubset B) q).inv),
     tensorHom_comp_tensorHom_assoc, Iso.inv_hom_id, Iso.inv_hom_id, id_tensorHom_id,

@@ -529,9 +529,8 @@ theorem singularHomologyCrossRelPair_assoc :
         (TopPair.ofSubset D).singularHomology T r ≫
       singularHomologyCrossRelPair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D (R ⊗ S) T
           pq r n hn ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map (α_ R S T).hom).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-            snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
+        (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
+            snd (X ⊗ Y) Z ⁻¹' D)).singularHomologyCoefficientMap (α_ R S T).hom n ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap (α_ X Y Z).hom
             (mapsTo_associator_hom_preimage_union X Y Z A B D)) (R ⊗ (S ⊗ T)) n =
       (α_ _ _ _).hom ≫
@@ -549,7 +548,8 @@ theorem singularHomologyCrossRelPair_assoc :
     (shufflePair Y Z B D S T) (shufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R (S ⊗ T))
     (shufflePairAssocHomotopy X Y Z A B D R S T) p q r pq qr n hpq hqr hn hn'
   simp only [homologyMap_comp] at this
-  simp only [singularHomologyCrossRelPair_def, Category.assoc]
+  simp only [singularHomologyCrossRelPair_def, TopPair.singularHomologyCoefficientMap_def,
+    Category.assoc]
   exact this
 
 variable {R} in
@@ -561,30 +561,27 @@ the map of pairs induced by the associator `(X × Y) × Z ≅ X × (Y × Z)` sen
 theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
     (hμ : (μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ) :
     (singularHomologyCrossRelPair X Y A B R R p q pq hpq ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map μ).app (TopPair.toSSetPair.obj
-          (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) pq) ▷
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap μ pq) ▷
         (TopPair.ofSubset D).singularHomology R r ≫
       singularHomologyCrossRelPair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D R R pq r n hn ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map μ).app (TopPair.toSSetPair.obj
-          (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
-            snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
+        (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
+            snd (X ⊗ Y) Z ⁻¹' D)).singularHomologyCoefficientMap μ n ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap (α_ X Y Z).hom
             (mapsTo_associator_hom_preimage_union X Y Z A B D)) R n =
       (α_ _ _ _).hom ≫
         (TopPair.ofSubset A).singularHomology R p ◁
           (singularHomologyCrossRelPair Y Z B D R R q r qr hqr ≫
-            homologyMap (((SSetPair.chainComplexFunctor C).map μ).app (TopPair.toSSetPair.obj
-              (TopPair.ofSubset (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)))) qr) ≫
+            (TopPair.ofSubset (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)).singularHomologyCoefficientMap
+              μ qr) ≫
         singularHomologyCrossRelPair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R R p qr n hn' ≫
-          homologyMap (((SSetPair.chainComplexFunctor C).map μ).app (TopPair.toSSetPair.obj
-            (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
-              snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))))) n := by
+          (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
+            snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).singularHomologyCoefficientMap
+              μ n := by
   have h₁ := singularHomologyCrossRelPair_coefficient_naturality
     (A := fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) (B := D) (p := pq) (q := r) (n := n) (h := hn) μ (𝟙 R)
   have h₂ := singularHomologyCrossRelPair_coefficient_naturality (A := A)
     (B := fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) (p := p) (q := qr) (n := n) (h := hn') (𝟙 R) μ
-  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, homologyMap_id, tensorHom_id,
-    id_tensorHom] at h₁ h₂
+  simp only [TopPair.singularHomologyCoefficientMap_id, tensorHom_id, id_tensorHom] at h₁ h₂
   have h₃ := singularHomologyCrossRelPair_assoc X Y Z A B D R R R p q r pq qr n hpq hqr hn hn'
   have h₄ (P : TopPair.{w}) :
       P.singularHomologyCoefficientMap (μ ▷ R) n ≫ P.singularHomologyCoefficientMap μ n =
@@ -596,7 +593,6 @@ theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
     (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
       (TopPair.ofSubsetMap (α_ X Y Z).hom
         (mapsTo_associator_hom_preimage_union X Y Z A B D)) n).symm
-  simp only [TopPair.singularHomologyCoefficientMap_def] at h₄ h₅
   rw [comp_whiskerRight_assoc, reassoc_of% h₁, reassoc_of% h₄, h₅, reassoc_of% h₅,
     reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
 
@@ -615,16 +611,14 @@ map of pairs induced by the associator `(X × Y) × Z ≅ X × (Y × Z)` sends `
 theorem singularHomologyCrossRelPair_uliftTensorSelfIso_assoc :
     (singularHomologyCrossRelPair X Y A B (ModuleCat.of ℤ (ULift.{0} ℤ))
           (ModuleCat.of ℤ (ULift.{0} ℤ)) p q pq hpq ≫
-        homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-          (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-            (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) pq) ▷
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+          (ModuleCat.uliftTensorSelfIso ℤ).hom pq) ▷
         (TopPair.ofSubset D).singularHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) r ≫
       singularHomologyCrossRelPair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) pq r n hn ≫
-        homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-          (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-            (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
-              snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
+        (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
+            snd (X ⊗ Y) Z ⁻¹' D)).singularHomologyCoefficientMap
+          (ModuleCat.uliftTensorSelfIso ℤ).hom n ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap (α_ X Y Z).hom
             (mapsTo_associator_hom_preimage_union X Y Z A B D))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) n =
@@ -632,15 +626,13 @@ theorem singularHomologyCrossRelPair_uliftTensorSelfIso_assoc :
         (TopPair.ofSubset A).singularHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) p ◁
           (singularHomologyCrossRelPair Y Z B D (ModuleCat.of ℤ (ULift.{0} ℤ))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q r qr hqr ≫
-            homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-              (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-                (TopPair.ofSubset (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)))) qr) ≫
+            (TopPair.ofSubset (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)).singularHomologyCoefficientMap
+              (ModuleCat.uliftTensorSelfIso ℤ).hom qr) ≫
         singularHomologyCrossRelPair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)
             (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p qr n hn' ≫
-          homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-            (ModuleCat.uliftTensorSelfIso ℤ).hom).app (TopPair.toSSetPair.obj
-              (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
-                snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))))) n :=
+          (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
+            snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).singularHomologyCoefficientMap
+              (ModuleCat.uliftTensorSelfIso ℤ).hom n :=
   singularHomologyCrossRelPair_mul_assoc X Y Z A B D p q r pq qr n hpq hqr hn hn'
     (ModuleCat.uliftTensorSelfIso ℤ).hom (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ)))
 

@@ -307,15 +307,15 @@ theorem singularHomologyCrossRelPair_coefficient_naturality
     [PreservesColimitsOfShape WalkingParallelPair
       (tensorRight
         (((TopPair.ofSubset B).singularChainComplex S').X ((ComplexShape.down ℕ).prev q)))] :
-    (homologyMap (((SSetPair.chainComplexFunctor C).map φ).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset A))) p ⊗ₘ
-        homologyMap (((SSetPair.chainComplexFunctor C).map ψ).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset B))) q) ≫
+    ((TopPair.ofSubset A).singularHomologyCoefficientMap φ p ⊗ₘ
+        (TopPair.ofSubset B).singularHomologyCoefficientMap ψ q) ≫
         singularHomologyCrossRelPair X Y A B R' S' p q n h =
       singularHomologyCrossRelPair X Y A B R S p q n h ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map (φ ⊗ₘ ψ)).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) n := by
-  rw [singularHomologyCrossRelPair_def, singularHomologyCrossRelPair_def, Category.assoc,
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+          (φ ⊗ₘ ψ) n := by
+  rw [TopPair.singularHomologyCoefficientMap_def, TopPair.singularHomologyCoefficientMap_def,
+    TopPair.singularHomologyCoefficientMap_def, singularHomologyCrossRelPair_def,
+    singularHomologyCrossRelPair_def, Category.assoc,
     ← homologyMap_comp, ← shufflePair_coefficient_naturality, homologyMap_comp]
   -- `homologyCross_naturality` writes the tensor product of chain maps as
   -- `HomologicalComplex.tensorHom`, which is `⊗ₘ` only up to unfolding the monoidal structure
