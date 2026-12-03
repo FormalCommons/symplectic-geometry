@@ -774,9 +774,8 @@ theorem isShapeLevelMarginAt_axisLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ) 8) (
   rcases lt_or_ge (y - c) (1 / 1000) with h | h
   · have he : (fun y ↦ axisLeaf (y - c)) =ᶠ[𝓝 y] fun y ↦ axisTurn (y - c) :=
       (axisLeaf_eventuallyEq_axisTurn h).comp_tendsto hsub
-    rw [he.eq_of_nhds]
-    exact ((isShapeLevelMarginAt_axisTurn_sub hc₇ hy).mono (by norm_num)).congr_of_eventuallyEq
-      (he.shapeGraphOverR hy.le _)
+    exact ((isShapeLevelMarginAt_axisTurn_sub hc₇ hy).mono (by norm_num))
+      |>.congr_of_eventuallyEq_shapeGraphOverR he hy.le
   obtain ⟨v, rfl⟩ : ∃ v, y = c + v := ⟨y - c, by ring⟩
   rw [add_sub_cancel_left] at h ⊢
   have hv : 0 < v := by linarith
@@ -814,9 +813,9 @@ theorem isShapeLevelMarginAt_axisLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ) 8) (
     have he : (fun y ↦ struweOverRClamp (y - c)) =ᶠ[𝓝 (c + v)] fun y ↦ struweOverR (y - c) :=
       (struweOverRClamp_eventuallyEq hv).comp_tendsto (by
         simpa using (continuous_id.sub continuous_const).tendsto (c + v) (f := fun y ↦ y - c))
-    simp only [add_sub_cancel_left, hclamp]
-    exact (isShapeLevelMarginAt_struweOverR_of_le_exp hc₇ hv hexp).congr_of_eventuallyEq
-      (he.shapeGraphOverR (by linarith) _)
+    have hm := isShapeLevelMarginAt_struweOverR_of_le_exp hc₇ hv hexp
+    rw [show struweOverR v = struweOverR (c + v - c) by rw [add_sub_cancel_left]] at hm
+    exact hm.congr_of_eventuallyEq_shapeGraphOverR he (by linarith)
   · -- The turn.
     intro _
     exact (isShapeLevelMarginAt_axisTurn_sub hc₇ (by linarith)).mono (by norm_num)

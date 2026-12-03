@@ -641,8 +641,7 @@ theorem isShapeLevelMarginAt_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0
     rw [deriv_quadratic_lineSqrtLeaf]; positivity
   have hS₀ : 1 ≤ √(1 + 64 * r ^ 2) := one_le_sqrt.2 (by nlinarith)
   rcases lineSqrtLeaf_eventuallyEq hγ r with ⟨h₁, h⟩ | ⟨h₁, h⟩ | ⟨h₁, h⟩ | ⟨-, h⟩ <;>
-    rw [h.eq_of_nhds] <;>
-    refine IsShapeLevelMarginAt.congr_of_eventuallyEq ?_ (h.shapeGraph hr.le _)
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraph ?_ h hr.le
   · exact isShapeLevelMarginAt_linear_lineSqrtLeaf hγ hr (by linarith)
   · have hw := lineSqrtLeaf_width₁_pos hγ.1
     refine isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp hL hQ hr hw
