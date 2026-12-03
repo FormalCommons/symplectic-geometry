@@ -9,7 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Symplectic.Complex.Matrix
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
-public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
+public import TauCeti.Analysis.Matrix.L2OpNorm
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
 import TauCeti.RepresentationTheory.Continuous.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace
@@ -45,7 +46,9 @@ they take `J x` to multiplication by `Complex.I`
 (`TauCeti.AlmostComplexStructure.inner_apply_right`). This is the hypothesis on the derivative of
 the representation in `SymplecticGeometry.exists_mem_nonzeroPeriods_tendsto_smul_zero`.
 
-The statements are for a given basis `b`, so the case `S = 0` needs no special treatment.
+The statements are for a given basis `b`, so the case `S = 0` needs no special treatment. The
+matrices carry the `ℓ²` operator norm of `Matrix.Norms.L2Operator`, the norm for which Tau Ceti
+makes `unitary (Matrix ι ι ℂ)` a Lie group.
 
 ## Main results
 
@@ -55,7 +58,7 @@ The statements are for a given basis `b`, so the case `S = 0` needs no special t
   entries, in terms of the real inner product of `T_x M`.
 * `SymplecticGeometry.IsComplexifiedAction.repr_sliceRepresentation_apply`: the coordinates of
   `dg_x v` in `b` are the matrix of `g` times those of `v`.
-* `SymplecticGeometry.IsComplexifiedAction.sliceMatrix_toHom_mem_unitarySubgroup`: the image of the
+* `SymplecticGeometry.IsComplexifiedAction.sliceMatrix_toHom_mem_unitary`: the image of the
   identity component of the stabilizer of `x` in `G` consists of unitary matrices.
 * `SymplecticGeometry.IsComplexifiedAction.mfderiv_sliceMatrix_one_cplx`: the derivative at `1` of
   the matrix in the direction `cplx Z` is `Complex.I` times that in the direction `Z`.
@@ -70,8 +73,9 @@ The statements are for a given basis `b`, so the case `S = 0` needs no special t
 public section
 
 open Set Manifold MulAction TauCeti TauCeti.Lie _root_.Bundle
-open scoped Manifold ContDiff RealInnerProductSpace Matrix Matrix.Norms.Operator
-  TauCeti.Lie.MatrixUnitary
+open scoped Manifold ContDiff RealInnerProductSpace Matrix Matrix.Norms.L2Operator
+
+attribute [local instance] Matrix.l2OpNormedAlgebraReal
 
 namespace SymplecticGeometry
 
@@ -155,7 +159,7 @@ private noncomputable def sliceMatrixCLM
     ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.pi fun j ↦ sliceEntry b i ∘L
       ContinuousLinearMap.apply ℝ E' ((b j : complexOrbitNormal I G J x) : TangentSpace I' x)
 
-omit [I'.Boundaryless] [T2Space M] in
+omit [I'.Boundaryless] [T2Space M] [DecidableEq ι] in
 private theorem sliceMatrixCLM_apply_apply
     (b : letI := complexOrbitNormalInnerProductSpace I G hg x;
       OrthonormalBasis ι ℂ (complexOrbitNormal I G J x)) (A : E' →L[ℝ] E') (i j : ι) :
@@ -301,7 +305,7 @@ stabilizer of `x` in `G`, and `Gc₀` that in `Gc`, a complexification of `H₀`
 (`IsComplexifiedAction.stabilizerComplexification`). Then for `u` in `H₀`, the matrix
 `IsComplexifiedAction.sliceMatrix` of the image of `u` in `Gc₀` is unitary: `u` acts on the complex
 orbit normal space by an isometry (`SymplecticGeometry.isUnitary_tangentRepresentation`). -/
-theorem IsComplexifiedAction.sliceMatrix_toHom_mem_unitarySubgroup
+theorem IsComplexifiedAction.sliceMatrix_toHom_mem_unitary
     (u : (stabilizer G x).ambientConnectedComponentOfOne) :
     let dH := EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer I G I' x
     let dK := EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer IC Gc I' x
@@ -309,11 +313,12 @@ theorem IsComplexifiedAction.sliceMatrix_toHom_mem_unitarySubgroup
     let _ := dK.chartedSpace
     let _ := dH.lieGroup
     let _ := dK.lieGroup
-    h.sliceMatrix hμ hg hJi hJG hx hK hσG b ((h.stabilizerComplexification hμ hg hx).toHom u) ∈
-      unitarySubgroup (GL ι ℂ) := by
+    (h.sliceMatrix hμ hg hJi hJG hx hK hσG b ((h.stabilizerComplexification hμ hg hx).toHom u) :
+      Matrix ι ι ℂ) ∈ unitary (Matrix ι ι ℂ) := by
   intro dH dK _ _ _ _
-  refine Representation.matrixOrthonormal_mem_unitarySubgroup
-    (ρ := (h.sliceRepresentation hμ hg hJi hJG hx hK hσG).toRepresentation) _ b fun v ↦ ?_
+  refine mem_unitarySubgroup_GL_iff_mem_unitaryGroup.1 <|
+    Representation.matrixOrthonormal_mem_unitarySubgroup
+      (ρ := (h.sliceRepresentation hμ hg hJi hJG hx hK hσG).toRepresentation) _ b fun v ↦ ?_
   rw [ContRepresentation.toRepresentation_apply]
   have hu : (u : G) ∈ stabilizer G x :=
     (stabilizer G x).ambientConnectedComponentOfOne_le u.property
