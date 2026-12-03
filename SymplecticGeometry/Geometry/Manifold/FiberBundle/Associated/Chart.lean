@@ -119,9 +119,8 @@ theorem trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] {b b' : B}
         b).toOpenPartialHomeomorph.symm (b', u) =
       chartedMk G F P (PrincipalBundle.preferredSection G P b b', u) := by
   have : Nonempty F := ⟨u⟩
-  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_symm_apply, PrincipalBundle.preferredSection_def]
-  beta_reduce
-  rw [← PrincipalBundle.localSection_def, chartedMk_homeomorph]
+  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_symm_apply, PrincipalBundle.preferredSection_apply,
+    chartedMk_homeomorph]
   -- Reduce the projections of the point `⟨b', localSection G P b b'⟩`.
   dsimp only
   rw [← trivializationAt_symm_eq_mk hb', Trivialization.mk_symm]

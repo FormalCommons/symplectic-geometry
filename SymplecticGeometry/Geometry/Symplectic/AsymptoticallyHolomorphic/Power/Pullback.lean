@@ -135,7 +135,7 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
   -- at `f (h z)`; near `h z`, the preferred section of `f *ᵖ P` at `h z` is `τ ∘ f`.
   have hτ : preferredSection Circle P (f (h z)) =ᶠ[𝓝 (f (h z))] fun y ↦
       ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P (f (h z)) y⟩ :=
-    .of_eq (by simp only [preferredSection_def, localSection_def])
+    .of_eq (preferredSection_eq_homeomorph_mk_localSection Circle P (f (h z)))
   have hτf := preferredSection_pullback (G := Circle) (P := P) f (h z)
   set g := sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z))
   set c : ℂ := Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
