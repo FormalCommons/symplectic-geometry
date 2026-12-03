@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
@@ -752,28 +751,15 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_iff {ε : ℝ} {ρ : ℝ → ℝ} {
   have hρ' : ContDiffAt ℝ 2 ρ (√(R ^ 2)) := by rwa [hsR]
   -- The leaf is the graph `t = T s` of `T = (ρ ∘ √·) ^ 2`, with `T' = ρ ρ' / R` and
   -- `T'' = (2 ρ'² + 2 ρ ρ'') / (4 R²) - 2 ρ ρ' / (4 R³)` at `s = R²`.
-  have hsq : ContDiffAt ℝ 2 (fun y : ℝ ↦ y ^ 2) (ρ R) := (contDiff_id.pow 2).contDiffAt
-  have hg : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R := hsq.comp R hρ
-  have hdg : deriv ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R = 2 * ρ R * deriv ρ R := by
-    rw [deriv_comp R (by fun_prop) (hρ.differentiableAt two_ne_zero)]
-    simp
-  have hd2g : iteratedDeriv 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R =
-      2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R := by
-    rw [iteratedDeriv_comp_two hsq hρ]
-    simp [iteratedDeriv_succ]
-  have hg' : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) (√(R ^ 2)) := by rwa [hsR]
-  set T : ℝ → ℝ := ((fun y : ℝ ↦ y ^ 2) ∘ ρ) ∘ fun s ↦ √s with hTdef
-  have hT : ContDiffAt ℝ 2 T (R ^ 2) := hg'.comp (R ^ 2) (Real.contDiffAt_sqrt hR2.ne')
+  set T : ℝ → ℝ := fun s ↦ ρ (√s) ^ 2 with hTdef
+  have hT : ContDiffAt ℝ 2 T (R ^ 2) := (hρ'.comp (R ^ 2) (Real.contDiffAt_sqrt hR2.ne')).pow 2
   have hTq : T (R ^ 2) = ρ R ^ 2 := by simp [T, hsR]
   have hdT : deriv T (R ^ 2) = ρ R * deriv ρ R / R := by
-    rw [hTdef, deriv_comp _ (hg'.differentiableAt two_ne_zero)
-      (Real.hasDerivAt_sqrt hR2.ne').differentiableAt, hsR, hdg,
-      (Real.hasDerivAt_sqrt hR2.ne').deriv, hsR]
-    field_simp
+    rw [hTdef, Real.deriv_sq_comp_sqrt (hρ'.differentiableAt two_ne_zero) hR2, hsR]
   have hd2T : iteratedDeriv 2 T (R ^ 2) =
       (2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R) / (4 * R ^ 2) -
         2 * ρ R * deriv ρ R / (4 * R ^ 2 * R) := by
-    rw [hTdef, Real.iteratedDeriv_two_comp_sqrt hg' hR2, hsR, hdg, hd2g]
+    rw [hTdef, Real.iteratedDeriv_two_sq_comp_sqrt hρ' hR2, hsR]
   have hpos : 0 < fderiv ℝ (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) (0, 1) := by
     rw [fderiv_shapeGraphOverR_apply (hρ'.differentiableAt two_ne_zero) hR2 (by positivity),
       Real.sqrt_sq hr.le]
