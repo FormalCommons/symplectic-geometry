@@ -1316,8 +1316,9 @@ issues, in an order where each issue's blockers come before it.
    disjoint open cover of a compact space has finite index, in
    `Topology/Compactness/LocallyFinite.lean`. The orientation of the
    capped surface is glued from the interior and the discs by
-   `TauCeti.Manifold.Orientation.iGlue`, Tau Ceti's `glue` for a family
-   of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
+   `TauCeti.Manifold.Orientation.glueFamily`, which glues one piece and a
+   family of pieces of one type through `iGlue`, Tau Ceti's `glue` for a
+   family of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
    On the annuli, the orientation of the caps is compared with that of
    the surface through the collar, by
    `TauCeti.SmoothCollar.orientationSign_eq_neg_one_pow` in
@@ -1502,8 +1503,8 @@ proved again. Its smooth structure is Tau Ceti's
     `isOrientationPreservingAt_inrInterior` (from `-o`) and
     `eq_orientation_iff` (the two properties characterize it), as
     `capDiscs.orientation` has. It is glued by
-    `TauCeti.Manifold.Orientation.iGlue` from three pieces: the two copies
-    of the interior, oriented by `o` and `-o`, and the band. No orientation
+    `TauCeti.Manifold.Orientation.glueFamily` from three pieces: the band,
+    and the two copies of the interior, oriented by `o` and `-o`. No orientation
     of `W` or of `∂W` enters, so `orientationSign_eq_neg_one_pow` is not
     used.
     - *The band piece.* 18f makes the band piece of `Double/Basic.lean`

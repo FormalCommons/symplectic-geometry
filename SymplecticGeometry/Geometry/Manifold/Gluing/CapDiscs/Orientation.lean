@@ -35,8 +35,8 @@ the inclusion `inl` of the interior of `S` preserves orientation from `o` and ev
 `inr i` of the ball of radius `2` of `ℂ` preserves orientation from the standard orientation
 `Complex.orientation` of `ℂ`.
 
-The orientation is glued from the pieces by `TauCeti.Manifold.Orientation.iGlue`, and the pieces
-agree on each annulus `1 < ‖z‖ < 2`. Parametrize it by `(θ, t)`, `t > 0`, in
+The orientation is glued from the pieces by `TauCeti.Manifold.Orientation.glueFamily`, and the
+pieces agree on each annulus `1 < ‖z‖ < 2`. Parametrize it by `(θ, t)`, `t > 0`, in
 `AddCircle 1 × [0, 1)`, with the product of the two standard orientations. The point `(θ, t)` is
 `c (γ i θ, t)` in the interior and `(1 + t) · toCircle θ` in the disc
 (`SymplecticGeometry.capDiscs.inr_ofReal_mul_toCircle_eq_inl`). Polar coordinates reverse
@@ -123,29 +123,11 @@ private theorem coe_ballDiffeomorph (z : ball) :
     (ballDiffeomorph z : EuclideanSpace ℝ (Fin 2)) = orthonormalBasisOneI.repr z := by
   simp [ballDiffeomorph]
 
-variable (S ι) in
-/-- The pieces of the capped surface: the interior of `S`, and one disc for each `i : ι`. -/
-private def piece : Option ι → Type
-  | none => (𝓡∂ 2).interior S
-  | some _ => discOpens
-
-private instance instTopologicalSpacePiece : ∀ k : Option ι, TopologicalSpace (piece S ι k)
-  | none => inferInstanceAs (TopologicalSpace ((𝓡∂ 2).interior S))
-  | some _ => inferInstanceAs (TopologicalSpace discOpens)
-
-private instance instChartedSpacePiece :
-    ∀ k : Option ι, ChartedSpace (EuclideanSpace ℝ (Fin 2)) (piece S ι k)
-  | none => inferInstanceAs (ChartedSpace _ ((𝓡∂ 2).interior S))
-  | some _ => inferInstanceAs (ChartedSpace _ discOpens)
-
-private instance instIsManifoldPiece : ∀ k : Option ι, IsManifold (𝓡 2) ∞ (piece S ι k)
-  | none => inferInstanceAs (IsManifold _ ∞ ((𝓡∂ 2).interior S))
-  | some _ => inferInstanceAs (IsManifold _ ∞ discOpens)
-
-/-- The maps of the pieces into the capped surface. -/
-private def pieceMap : ∀ k : Option ι, piece S ι k → capDiscs c γ hγ hinj
-  | none => fun x ↦ inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x)
-  | some i => fun v ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v)
+private theorem isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm :
+    IsLocalDiffeomorph (𝓡 2) (𝓡 2) ∞ fun x : (𝓡∂ 2).interior S ↦
+      inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) :=
+  fun x ↦ (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.isLocalDiffeomorph x).comp
+    (hg := isLocalDiffeomorph_inl c γ hγ hinj _)
 
 private theorem isLocalDiffeomorph_inr_ballDiffeomorph_symm (i : ι) :
     IsLocalDiffeomorph (𝓡 2) (𝓡 2) ∞
@@ -157,27 +139,19 @@ private theorem injective_inr_ballDiffeomorph_symm (i : ι) :
     Injective fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v) :=
   (isOpenEmbedding_capDiscs_inr c γ hγ hinj i).injective.comp ballDiffeomorph.symm.injective
 
-private theorem isLocalDiffeomorph_pieceMap :
-    ∀ k : Option ι, IsLocalDiffeomorph (𝓡 2) (𝓡 2) ∞ (pieceMap c γ hγ hinj k)
-  | none => fun x ↦ (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.isLocalDiffeomorph x).comp
-      (hg := isLocalDiffeomorph_inl c γ hγ hinj _)
-  | some i => isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i
-
-private theorem iUnion_range_pieceMap : ⋃ k, range (pieceMap c γ hγ hinj k) = univ := by
+/-- The interior of `S` and the discs cover the capped surface. -/
+private theorem range_inl_symm_union_iUnion_range_inr_symm :
+    (range fun x : (𝓡∂ 2).interior S ↦
+        inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x)) ∪
+      ⋃ i, range (fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v)) = univ := by
   refine eq_univ_of_forall fun p ↦ ?_
   rcases exists_inl_or_exists_inr c γ hγ hinj p with ⟨q, rfl⟩ | ⟨i, z, rfl⟩
-  · exact mem_iUnion.2 ⟨none, ((𝓡∂ 2).interiorOpensDiffeomorph S ∞) q, by simp [pieceMap]⟩
-  · exact mem_iUnion.2 ⟨some i, ballDiffeomorph z, by simp [pieceMap]⟩
+  · exact .inl ⟨((𝓡∂ 2).interiorOpensDiffeomorph S ∞) q, by simp⟩
+  · exact .inr (mem_iUnion.2 ⟨i, ballDiffeomorph z, by simp⟩)
 
 /-- The standard orientation of `ℝ²` on the ball of radius `2`. -/
 private def discOrientation : Manifold.Orientation (𝓡 2) discOpens (Fin 2) :=
   (Manifold.Orientation.euclideanSpace 2).restrict discOpens
-
-/-- The orientations of the pieces: `o` on the interior, and the standard orientation of `ℝ²` on
-the discs. -/
-private def pieceOrientation : ∀ k : Option ι, Manifold.Orientation (𝓡 2) (piece S ι k) (Fin 2)
-  | none => (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
-  | some _ => discOrientation
 
 /-- The coordinates `z ↦ (re z, im z)` of the ball of `ℂ` preserve orientation. -/
 private theorem isOrientationPreservingAt_ballDiffeomorph (z : ball) :
@@ -289,51 +263,16 @@ private theorem isOrientationPreservingAt_polarPoint (u : annulusParam) :
     isOrientationPreservingAt_neg_left]
   exact hpol.comp_preserving ((isOrientationPreservingAt_id _ u.val.1).prodMap (hd _))
 
-include hrev in
-/-- On the annuli, the interior piece and the `i`-th disc carry their orientations to the same
-orientation of the capped surface. -/
-private theorem map_orientationAt_eq (i : ι) {x : piece S ι none} {y : piece S ι (some i)}
-    (u : annulusParam)
-    (hx : (𝓡∂ 2).interiorOpensDiffeomorph S ∞ (collarPoint (c := c) (γ := γ) i u) = x)
-    (hy : ballDiffeomorph (polarPoint u) = y) :
-    _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_pieceMap c γ hγ hinj none x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation o none).orientationAt x) =
-      _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_pieceMap c γ hγ hinj (some i) y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation o (some i)).orientationAt y) := by
-  subst hx hy
-  have hρ := (isOrientationPreservingAt_interiorOpensDiffeomorph _ ∞ _).comp
-    (isOrientationPreservingAt_collarPoint c γ hrev i u)
-  have hρ' := (isOrientationPreservingAt_ballDiffeomorph _).comp
-    (isOrientationPreservingAt_polarPoint u)
-  refine map_orientationAt_eq_of_comp_eventuallyEq (isLocalDiffeomorph_pieceMap c γ hγ hinj none)
-    (isLocalDiffeomorph_pieceMap c γ hγ hinj (some i)) (o₁ := pieceOrientation o none)
-    (o₂ := pieceOrientation o (some i))
-    (ρ₁ := fun u ↦
-      ((𝓡∂ 2).interiorOpensDiffeomorph S ∞ (collarPoint (c := c) (γ := γ) i u) : piece S ι none))
-    (ρ₂ := fun u ↦ (ballDiffeomorph (polarPoint u) : piece S ι (some i))) hρ hρ'
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ.isInvertible_mfderiv)
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ'.isInvertible_mfderiv)
-    (Filter.Eventually.of_forall fun u ↦ ?_)
-  -- On the two pieces, `pieceMap` is `inl ∘ ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm` and
-  -- `inr i ∘ ballDiffeomorph.symm`.
-  exact (congrArg (inl c γ hγ hinj) (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm_apply_apply _)
-    ).trans
-    ((inl_collarPoint c γ hγ hinj i u).trans
-      (congrArg (inr c γ hγ hinj i) (ballDiffeomorph.symm_apply_apply _)).symm)
-
 include hγ hinj in
 /-- A point where the interior piece meets the `i`-th disc is given by parameters of the annulus. -/
-private theorem exists_annulusParam (i : ι) {x : piece S ι none} {y : piece S ι (some i)}
-    (h : pieceMap c γ hγ hinj none x = pieceMap c γ hγ hinj (some i) y) :
+private theorem exists_annulusParam (i : ι) {x : (𝓡∂ 2).interior S} {y : discOpens}
+    (h : inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) =
+      inr c γ hγ hinj i (ballDiffeomorph.symm y)) :
     ∃ u : annulusParam,
       (𝓡∂ 2).interiorOpensDiffeomorph S ∞ (collarPoint (c := c) (γ := γ) i u) = x ∧
       ballDiffeomorph (polarPoint u) = y := by
   set z := ballDiffeomorph.symm y with hzy
-  have h' : inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) =
-    inr c γ hγ hinj i z := h
-  have hz : 1 < ‖(z : ℂ)‖ := (inr_mem_range_inl_iff c γ hγ hinj).1 ⟨_, h'⟩
+  have hz : 1 < ‖(z : ℂ)‖ := (inr_mem_range_inl_iff c γ hγ hinj).1 ⟨_, h⟩
   let u : annulusParam := ⟨(((arg z / (2 * π) : ℝ) : AddCircle (1 : ℝ)), (gluingCoord γ i z).2), by
     rw [mem_annulusParam, coe_gluingCoord_snd, normalRay_coe_apply]
     exact lt_max_of_lt_left (by linarith)⟩
@@ -345,32 +284,75 @@ private theorem exists_annulusParam (i : ι) {x : piece S ι none} {y : piece S 
   refine ⟨u, ?_, hy⟩
   have hc : collarPoint (c := c) (γ := γ) i u = ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x := by
     refine (isOpenEmbedding_capDiscs_inl c γ hγ hinj).injective ?_
-    rw [inl_collarPoint c γ hγ hinj, hP, h']
+    rw [inl_collarPoint c γ hγ hinj, hP, h]
   rw [hc]
   exact ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).apply_symm_apply x
 
 include hrev in
-/-- The pieces carry their orientations to the same orientation wherever they meet. -/
-private theorem map_orientationAt_pieceMap (k l : Option ι) (x : piece S ι k) (y : piece S ι l)
-    (h : pieceMap c γ hγ hinj k x = pieceMap c γ hγ hinj l y) :
+/-- Where the interior piece meets the `i`-th disc, on the annuli, they carry their orientations to
+the same orientation of the capped surface. -/
+private theorem map_orientationAt_inl_inr (i : ι) (x : (𝓡∂ 2).interior S) (y : discOpens)
+    (h : inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) =
+      inr c γ hγ hinj i (ballDiffeomorph.symm y)) :
     _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_pieceMap c γ hγ hinj k x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation o k).orientationAt x) =
+        ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
+          x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt x) =
       _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_pieceMap c γ hγ hinj l y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation o l).orientationAt y) := by
-  rcases k with _ | i <;> rcases l with _ | j
-  · obtain rfl : x = y := ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.injective
-      ((isOpenEmbedding_capDiscs_inl c γ hγ hinj).injective h)
-    rfl
-  · obtain ⟨u, hx, hy⟩ := exists_annulusParam c γ hγ hinj j h
-    exact map_orientationAt_eq c γ hγ hinj hrev j u hx hy
-  · obtain ⟨u, hx, hy⟩ := exists_annulusParam c γ hγ hinj i h.symm
-    exact (map_orientationAt_eq c γ hγ hinj hrev i u hx hy).symm
-  · obtain rfl : i = j := by_contra fun hij ↦
-      (disjoint_range_inr c γ hγ hinj hij).ne_of_mem ⟨_, rfl⟩ ⟨_, rfl⟩ h
-    obtain rfl : x = y := injective_inr_ballDiffeomorph_symm c γ hγ hinj i h
-    rfl
+        ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i
+          y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        (discOrientation.orientationAt y) := by
+  obtain ⟨u, rfl, rfl⟩ := exists_annulusParam c γ hγ hinj i h
+  have hρ := (isOrientationPreservingAt_interiorOpensDiffeomorph _ ∞ _).comp
+    (isOrientationPreservingAt_collarPoint c γ hrev i u)
+  have hρ' := (isOrientationPreservingAt_ballDiffeomorph _).comp
+    (isOrientationPreservingAt_polarPoint u)
+  refine map_orientationAt_eq_of_comp_eventuallyEq
+    (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
+    (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i)
+    (ρ₁ := fun u ↦ (𝓡∂ 2).interiorOpensDiffeomorph S ∞ (collarPoint (c := c) (γ := γ) i u))
+    (ρ₂ := fun u ↦ ballDiffeomorph (polarPoint u)) hρ hρ'
+    (mdifferentiableAt_of_isInvertible_mfderiv hρ.isInvertible_mfderiv)
+    (mdifferentiableAt_of_isInvertible_mfderiv hρ'.isInvertible_mfderiv)
+    (Filter.Eventually.of_forall fun u ↦ ?_)
+  exact (congrArg (inl c γ hγ hinj) (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm_apply_apply _)
+    ).trans
+    ((inl_collarPoint c γ hγ hinj i u).trans
+      (congrArg (inr c γ hγ hinj i) (ballDiffeomorph.symm_apply_apply _)).symm)
+
+/-- The interior piece carries `o` to one orientation of the capped surface at each point: it is
+injective. -/
+private theorem map_orientationAt_inl_inl (x y : (𝓡∂ 2).interior S)
+    (h : inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) =
+      inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm y)) :
+    _root_.Orientation.map (Fin 2)
+        ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
+          x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt x) =
+      _root_.Orientation.map (Fin 2)
+        ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
+          y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt y) := by
+  obtain rfl : x = y := ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.injective
+    ((isOpenEmbedding_capDiscs_inl c γ hγ hinj).injective h)
+  rfl
+
+/-- The discs carry the standard orientation of `ℝ²` to one orientation of the capped surface at
+each point: each is injective, and they are disjoint. -/
+private theorem map_orientationAt_inr_inr (i j : ι) (x y : discOpens)
+    (h : inr c γ hγ hinj i (ballDiffeomorph.symm x) = inr c γ hγ hinj j (ballDiffeomorph.symm y)) :
+    _root_.Orientation.map (Fin 2)
+        ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i
+          x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        (discOrientation.orientationAt x) =
+      _root_.Orientation.map (Fin 2)
+        ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj j
+          y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
+        (discOrientation.orientationAt y) := by
+  obtain rfl : i = j := by_contra fun hij ↦
+    (disjoint_range_inr c γ hγ hinj hij).ne_of_mem ⟨_, rfl⟩ ⟨_, rfl⟩ h
+  obtain rfl : x = y := injective_inr_ballDiffeomorph_symm c γ hγ hinj i h
+  rfl
 
 /-! ### The orientation of the capped surface -/
 
@@ -382,28 +364,63 @@ preserves orientation from `o` (`capDiscs.isOrientationPreservingAt_inl`) and th
 each disc preserves orientation from the standard orientation of `ℂ`
 (`capDiscs.isOrientationPreservingAt_inr`). -/
 def orientation : Manifold.Orientation (𝓡 2) (capDiscs c γ hγ hinj) (Fin 2) :=
-  iGlue (isLocalDiffeomorph_pieceMap c γ hγ hinj) (iUnion_range_pieceMap c γ hγ hinj)
-    (o := pieceOrientation o) (map_orientationAt_pieceMap c γ hγ hinj hrev)
+  glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
+    (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
+    (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
+    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_inr_inr c γ hγ hinj)
 
 private theorem orientation_def :
     orientation c γ hγ hinj o hrev =
-      iGlue (isLocalDiffeomorph_pieceMap c γ hγ hinj) (iUnion_range_pieceMap c γ hγ hinj)
-        (o := pieceOrientation o) (map_orientationAt_pieceMap c γ hγ hinj hrev) :=
+      glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
+        (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
+        (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
+        (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
+        (map_orientationAt_inr_inr c γ hγ hinj) :=
   (rfl)
+
+/-- The interior piece preserves orientation, from `o` to the orientation of the capped
+surface. -/
+private theorem isOrientationPreservingAt_inl_interiorOpensDiffeomorph_symm
+    (x : (𝓡∂ 2).interior S) :
+    IsOrientationPreservingAt (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+      (orientation c γ hγ hinj o hrev)
+      (fun x : (𝓡∂ 2).interior S ↦
+        inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x)) x := by
+  rw [orientation_def]
+  exact isOrientationPreservingAt_glueFamily_left
+    (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
+    (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
+    (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
+    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_inr_inr c γ hγ hinj) x
+
+/-- Each disc piece preserves orientation, from the standard orientation of `ℝ²` to the orientation
+of the capped surface. -/
+private theorem isOrientationPreservingAt_inr_ballDiffeomorph_symm (i : ι) (v : discOpens) :
+    IsOrientationPreservingAt discOrientation (orientation c γ hγ hinj o hrev)
+      (fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v)) v := by
+  rw [orientation_def]
+  exact isOrientationPreservingAt_glueFamily_right
+    (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
+    (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
+    (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
+    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_inr_inr c γ hγ hinj) i v
 
 /-- The inclusion of the interior of `S` preserves orientation, from `o` to the orientation of the
 capped surface. -/
 theorem isOrientationPreservingAt_inl (p : (𝓡∂ 2).interiorOpens S) :
     IsOrientationPreservingAt (o.restrict ((𝓡∂ 2).interiorOpens S))
       (orientation c γ hγ hinj o hrev) (inl c γ hγ hinj) p := by
-  have h := isOrientationPreservingAt_iGlue (isLocalDiffeomorph_pieceMap c γ hγ hinj)
-    (iUnion_range_pieceMap c γ hγ hinj) (map_orientationAt_pieceMap c γ hγ hinj hrev) none
-    (((𝓡∂ 2).interiorOpensDiffeomorph S ∞) p)
-  have he : inl c γ hγ hinj = pieceMap c γ hγ hinj none ∘ ((𝓡∂ 2).interiorOpensDiffeomorph S ∞) :=
+  have he : inl c γ hγ hinj = (fun x : (𝓡∂ 2).interior S ↦
+      inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x)) ∘
+        ((𝓡∂ 2).interiorOpensDiffeomorph S ∞) :=
     funext fun q ↦ (congrArg (inl c γ hγ hinj)
       (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm_apply_apply q)).symm
   rw [he]
-  exact h.comp (isOrientationPreservingAt_interiorOpensDiffeomorph _ ∞ p)
+  exact (isOrientationPreservingAt_inl_interiorOpensDiffeomorph_symm c γ hγ hinj hrev _).comp
+    (isOrientationPreservingAt_interiorOpensDiffeomorph _ ∞ p)
 
 /-- The inclusion of each disc preserves orientation, from the standard orientation of `ℂ` to the
 orientation of the capped surface. -/
@@ -411,13 +428,12 @@ theorem isOrientationPreservingAt_inr (i : ι) (z : ball) :
     IsOrientationPreservingAt
       (Manifold.Orientation.complex.restrict ball)
       (orientation c γ hγ hinj o hrev) (inr c γ hγ hinj i) z := by
-  have h := isOrientationPreservingAt_iGlue (isLocalDiffeomorph_pieceMap c γ hγ hinj)
-    (iUnion_range_pieceMap c γ hγ hinj) (map_orientationAt_pieceMap c γ hγ hinj hrev) (some i)
-    (ballDiffeomorph z)
-  have he : inr c γ hγ hinj i = pieceMap c γ hγ hinj (some i) ∘ ballDiffeomorph :=
+  have he : inr c γ hγ hinj i =
+      (fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v)) ∘ ballDiffeomorph :=
     funext fun q ↦ (congrArg (inr c γ hγ hinj i) (ballDiffeomorph.symm_apply_apply q)).symm
   rw [he]
-  exact h.comp (isOrientationPreservingAt_ballDiffeomorph z)
+  exact (isOrientationPreservingAt_inr_ballDiffeomorph_symm c γ hγ hinj hrev i _).comp
+    (isOrientationPreservingAt_ballDiffeomorph z)
 
 /-- **The orientation of the capped surface is characterized by the pieces.** An orientation of the
 capped surface is `capDiscs.orientation` exactly when the inclusion of the interior of `S`
@@ -434,10 +450,9 @@ theorem eq_orientation_iff {o' : Manifold.Orientation (𝓡 2) (capDiscs c γ h�
   · rintro rfl
     exact ⟨isOrientationPreservingAt_inl c γ hγ hinj hrev,
       isOrientationPreservingAt_inr c γ hγ hinj hrev⟩
-  refine (eq_iGlue_iff _ _ _).2 fun k x ↦ ?_
-  rcases k with _ | i
-  · exact (hl _).comp (isOrientationPreservingAt_interiorOpensDiffeomorph_symm _ ∞ x)
-  · exact (hr i _).comp (isOrientationPreservingAt_ballDiffeomorph_symm x)
+  rw [orientation_def, eq_glueFamily_iff]
+  exact ⟨fun x ↦ (hl _).comp (isOrientationPreservingAt_interiorOpensDiffeomorph_symm _ ∞ x),
+    fun i v ↦ (hr i _).comp (isOrientationPreservingAt_ballDiffeomorph_symm v)⟩
 
 /-! ### The caps as coordinate discs -/
 
@@ -484,9 +499,8 @@ private theorem isOrientationPreservingAt_discChart (i : ι) {x : capDiscs c γ 
       (Manifold.Orientation.euclideanSpace 2) (discChart c γ hγ hinj i) x := by
   have h : IsOrientationPreservingAt discOrientation (orientation c γ hγ hinj o hrev)
       (discPartialDiffeomorph c γ hγ hinj i) ((discPartialDiffeomorph c γ hγ hinj i).symm x) := by
-    rw [coe_discPartialDiffeomorph, orientation_def]
-    exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_pieceMap c γ hγ hinj)
-      (iUnion_range_pieceMap c γ hγ hinj) (map_orientationAt_pieceMap c γ hγ hinj hrev) (some i) _
+    rw [coe_discPartialDiffeomorph]
+    exact isOrientationPreservingAt_inr_ballDiffeomorph_symm c γ hγ hinj hrev i _
   rw [coe_discChart]
   exact (isOrientationPreservingAt_restrict _ discOpens _).comp
     (h.partialDiffeomorph_symm (mem_discPartialDiffeomorph_target c γ hγ hinj hx) (by simp))

@@ -31,15 +31,25 @@ from a chosen preimage, the hypothesis makes it independent of the choice, and i
 constant by `IsLocalDiffeomorphAt.eventually_mapOrientation_eq`, so that
 `TauCeti.Manifold.Orientation.ofVectorBundleOrientation` makes it an orientation.
 
+A gluing often has one piece `f : A → X` and a family `g k : B → X` of pieces of one type, such
+as the interior of a surface and its capping discs. `TauCeti.Manifold.Orientation.glueFamily`
+glues these through `iGlue` over `Option κ`, so that its users need no family of types indexed
+by the pieces, nor their manifold instances.
+
 ## Main definitions
 
 * `TauCeti.Manifold.Orientation.iGlue`: the orientation glued from the orientations of the pieces.
+* `TauCeti.Manifold.Orientation.glueFamily`: the orientation glued from one piece and a family of
+  pieces of one type.
 
 ## Main results
 
 * `TauCeti.Manifold.Orientation.isOrientationPreservingAt_iGlue`: each `f k` preserves orientation
   from `o k` to the glued orientation.
 * `TauCeti.Manifold.Orientation.eq_iGlue_iff`: this property characterizes the glued orientation.
+* `TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_left`,
+  `TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_right`,
+  `TauCeti.Manifold.Orientation.eq_glueFamily_iff`: the same for `glueFamily`.
 
 ## References
 
@@ -131,5 +141,146 @@ theorem eq_iGlue_iff {o' : Orientation I X ι} :
   ext p
   obtain ⟨k, x, rfl⟩ := mem_iUnion.1 (hcov ▸ mem_univ p)
   exact (ho k x).orientationAt_eq (isOrientationPreservingAt_iGlue hf hcov h k x)
+
+end TauCeti.Manifold.Orientation
+
+/-! ### One piece and a family of pieces of a common type -/
+
+namespace TauCeti.Manifold.Orientation
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {n : WithTop ℕ∞} [NeZero n] {κ : Type*}
+  {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I 1 X] {ι : Type*} [Fintype ι]
+
+universe u
+
+variable {A B : Type u} [TopologicalSpace A] [ChartedSpace H A] [IsManifold I 1 A]
+  [TopologicalSpace B] [ChartedSpace H B] [IsManifold I 1 B]
+
+variable (A B κ) in
+/-- The pieces of `glueFamily`, indexed by `Option κ`: `A` for `none`, and `B` for each `some k`. -/
+private def familyPiece : Option κ → Type u
+  | none => A
+  | some _ => B
+
+private instance instTopologicalSpaceFamilyPiece : ∀ k, TopologicalSpace (familyPiece κ A B k)
+  | none => inferInstanceAs (TopologicalSpace A)
+  | some _ => inferInstanceAs (TopologicalSpace B)
+
+private instance instChartedSpaceFamilyPiece : ∀ k, ChartedSpace H (familyPiece κ A B k)
+  | none => inferInstanceAs (ChartedSpace H A)
+  | some _ => inferInstanceAs (ChartedSpace H B)
+
+private instance instIsManifoldFamilyPiece : ∀ k, IsManifold I 1 (familyPiece κ A B k)
+  | none => inferInstanceAs (IsManifold I 1 A)
+  | some _ => inferInstanceAs (IsManifold I 1 B)
+
+variable {f : A → X} {g : κ → B → X}
+
+/-- The maps of the pieces of `glueFamily`. -/
+private def familyMap (f : A → X) (g : κ → B → X) : ∀ k, familyPiece κ A B k → X
+  | none => f
+  | some k => g k
+
+variable (hf : IsLocalDiffeomorph I I n f) (hg : ∀ k, IsLocalDiffeomorph I I n (g k))
+
+omit [FiniteDimensional ℝ E] [NeZero n] [IsManifold I 1 X] [IsManifold I 1 A] [IsManifold I 1 B] in
+include hf hg in
+private theorem isLocalDiffeomorph_familyMap :
+    ∀ k, IsLocalDiffeomorph I I n (familyMap (κ := κ) f g k)
+  | none => hf
+  | some k => hg k
+
+variable (hcov : range f ∪ ⋃ k, range (g k) = univ)
+
+omit [TopologicalSpace X] [TopologicalSpace A] [TopologicalSpace B] in
+include hcov in
+private theorem iUnion_range_familyMap : ⋃ k, range (familyMap f g k) = univ := by
+  refine eq_univ_of_forall fun p ↦ mem_iUnion.2 ?_
+  rcases (hcov ▸ mem_univ p : p ∈ range f ∪ ⋃ k, range (g k)) with hp | hp
+  · exact ⟨none, hp⟩
+  · obtain ⟨k, hk⟩ := mem_iUnion.1 hp
+    exact ⟨some k, hk⟩
+
+/-- The orientations of the pieces of `glueFamily`. -/
+private def familyOrientation (oA : Orientation I A ι) (oB : κ → Orientation I B ι) :
+    ∀ k, Orientation I (familyPiece κ A B k) ι
+  | none => oA
+  | some k => oB k
+
+variable {oA : Orientation I A ι} {oB : κ → Orientation I B ι}
+  (hff : ∀ x y, f x = f y →
+    _root_.Orientation.map ι ((hf x).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        (oA.orientationAt x) =
+      _root_.Orientation.map ι ((hf y).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        (oA.orientationAt y))
+  (hfg : ∀ k x y, f x = g k y →
+    _root_.Orientation.map ι ((hf x).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        (oA.orientationAt x) =
+      _root_.Orientation.map ι ((hg k y).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        ((oB k).orientationAt y))
+  (hgg : ∀ k l x y, g k x = g l y →
+    _root_.Orientation.map ι ((hg k x).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        ((oB k).orientationAt x) =
+      _root_.Orientation.map ι ((hg l y).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        ((oB l).orientationAt y))
+
+omit [IsManifold I 1 X] in
+include hff hfg hgg in
+private theorem map_orientationAt_familyMap (k l : Option κ) (x : familyPiece κ A B k)
+    (y : familyPiece κ A B l) (h : familyMap f g k x = familyMap f g l y) :
+    _root_.Orientation.map ι
+        ((isLocalDiffeomorph_familyMap hf hg k x).mfderivToContinuousLinearEquiv
+          (NeZero.ne n)).toLinearEquiv ((familyOrientation oA oB k).orientationAt x) =
+      _root_.Orientation.map ι
+        ((isLocalDiffeomorph_familyMap hf hg l y).mfderivToContinuousLinearEquiv
+          (NeZero.ne n)).toLinearEquiv ((familyOrientation oA oB l).orientationAt y) := by
+  rcases k with _ | k <;> rcases l with _ | l
+  · exact hff x y h
+  · exact hfg l x y h
+  · exact (hfg k y x h.symm).symm
+  · exact hgg k l x y h
+
+/-- **Gluing an orientation from one piece and a family of pieces of a common type.** Let
+`f : A → X` and `g k : B → X`, `k : κ`, be `C^n` local diffeomorphisms, `n ≠ 0`, whose ranges
+cover `X`, and let `oA` orient `A` and `oB k` orient `B`. If any two of these maps, the same map
+taken twice included, carry their orientations to the same tangent orientation wherever they
+meet, then `X` carries the orientation for which `f` preserves orientation from `oA`
+(`TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_left`) and each `g k` from
+`oB k` (`TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_right`). It is `iGlue`
+over `Option κ`, given without a family of types indexed by the pieces; `κ` may be empty. -/
+def glueFamily : Orientation I X ι :=
+  iGlue (isLocalDiffeomorph_familyMap hf hg) (iUnion_range_familyMap hcov)
+    (o := familyOrientation oA oB) (map_orientationAt_familyMap hf hg hff hfg hgg)
+
+private theorem glueFamily_def :
+    glueFamily hf hg hcov hff hfg hgg =
+      iGlue (isLocalDiffeomorph_familyMap hf hg) (iUnion_range_familyMap hcov)
+        (o := familyOrientation oA oB) (map_orientationAt_familyMap hf hg hff hfg hgg) :=
+  (rfl)
+
+/-- The map `f` preserves orientation from `oA` to the glued orientation. -/
+theorem isOrientationPreservingAt_glueFamily_left (x : A) :
+    IsOrientationPreservingAt oA (glueFamily hf hg hcov hff hfg hgg) f x := by
+  rw [glueFamily_def]
+  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_familyMap hf hg)
+    (iUnion_range_familyMap hcov) (map_orientationAt_familyMap hf hg hff hfg hgg) none x
+
+/-- Each map `g k` preserves orientation from `oB k` to the glued orientation. -/
+theorem isOrientationPreservingAt_glueFamily_right (k : κ) (y : B) :
+    IsOrientationPreservingAt (oB k) (glueFamily hf hg hcov hff hfg hgg) (g k) y := by
+  rw [glueFamily_def]
+  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_familyMap hf hg)
+    (iUnion_range_familyMap hcov) (map_orientationAt_familyMap hf hg hff hfg hgg) (some k) y
+
+/-- **The orientation glued from one piece and a family is characterized by the pieces.** An
+orientation of `X` is `glueFamily` exactly when `f` preserves orientation from `oA` and every
+`g k` from `oB k`, at every point. -/
+theorem eq_glueFamily_iff {o' : Orientation I X ι} :
+    o' = glueFamily hf hg hcov hff hfg hgg ↔
+      (∀ x, IsOrientationPreservingAt oA o' f x) ∧
+        ∀ k y, IsOrientationPreservingAt (oB k) o' (g k) y := by
+  rw [glueFamily_def, eq_iGlue_iff]
+  exact ⟨fun h ↦ ⟨h none, fun k ↦ h (some k)⟩, fun ⟨hl, hr⟩ k ↦ k.rec hl hr⟩
 
 end TauCeti.Manifold.Orientation
