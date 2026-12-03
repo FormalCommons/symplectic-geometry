@@ -59,7 +59,7 @@ imaginary part on `EuclideanSpace ℂ ι'`), then so has `G - f`, with another c
 These are the gluing steps of the proof of Proposition 5.55 of [CieliebakEliashberg2012], where
 local maps that agree with each other to order `N + 1` along the real points are patched with a
 partition of unity. The Leibniz bound is Tau Ceti's
-`TauCeti.norm_iteratedFDeriv_smul_le_of_isOpen`.
+`TauCeti.norm_iteratedFDeriv_smul_le_of_uniform_bounds`.
 
 ## References
 

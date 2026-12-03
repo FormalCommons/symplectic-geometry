@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.EvenFunction
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
 import TauCeti.Analysis.Calculus.ContDiff.Even
 import TauCeti.Analysis.Calculus.Deriv.Parity
@@ -19,10 +18,10 @@ Whitney's theorem: a smooth even function `f : ℝ → ℝ` is `g (t ^ 2)` for a
 smooth odd one is `t * g (t ^ 2)`. Hence `v ↦ f ‖v‖` is smooth on a real inner product space
 for every smooth even `f`.
 
-Tau Ceti proves Whitney's theorem in finite order: an even function of class `C^{2k}` is
+Tau Ceti proves Whitney's theorem in finite order: an even `f` of class `C^{2k}` is
 `E (x ^ 2)` with `E` of class `C^k` (`Function.Even.exists_contDiff_apply_sq_eq`), and an odd
 function of class `C^{k + 1}` is `x • D x` with `D` even of class `C^k`
-(`Function.Odd.exists_contDiff_eq_smul`). On `[0, ∞)` the function `E` is `s ↦ e (√s)` for
+(`Function.Odd.exists_contDiff_eq_smul`). On `[0, ∞)` the function `E` is `s ↦ f (√s)` for
 every `k`, so for a smooth even `f` the function `s ↦ f (√s)` is smooth on `[0, ∞)`, and Seeley's
 extension (`SymplecticGeometry.contDiff_seeleyExtend`) gives a smooth function on `ℝ` that
 agrees with it there.
