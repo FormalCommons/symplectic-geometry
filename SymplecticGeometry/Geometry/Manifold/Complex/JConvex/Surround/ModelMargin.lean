@@ -9,9 +9,17 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Bent
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
+import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NormalForm
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import TauCeti.Topology.MetricSpace.HausdorffDistance
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The function inside the bent hypersurface of the model handle
@@ -78,12 +86,34 @@ the surrounding function (`SymplecticGeometry.fderiv_symm_bentSurroundMax_ne_zer
 critical point of it with `s ≤ 4` at which it is at most `-1` is the origin
 (`SymplecticGeometry.eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero`).
 
+The last part reads all this on a complex manifold `M` through a partial diffeomorphism `Φ`
+from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core:
+
+* `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`:
+  if `ℓ ∘ Φ⁻¹` has `J`-convex levels at the images of the zeros of `ℓ` in a compact `H`, then
+  `exp (A ℓ) ∘ Φ⁻¹` is strictly plurisubharmonic at the images of the points of `H` where `|ℓ|`
+  is small, for some `A > 0`;
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_bentSurroundMax_comp_symm`:
+  `bentSurroundMax k m γ g₀ ∘ Φ⁻¹` is strictly plurisubharmonic where both `Ψst ∘ Φ⁻¹` and,
+  on the collar `ℓ ≥ -τ`, `g₀ ∘ ℓ ∘ Φ⁻¹` are;
+* `SymplecticGeometry.exists_modelSurround_comp_modelChart_symm`: for `Φ` holomorphic to order
+  `N ≥ 8` along the core and every small `γ`, a smooth function `Ψ` on `ℂᵏ × ℂᵐ` and a convex
+  increasing `g` such that `g ∘ Ψ ∘ Φ⁻¹` is strictly plurisubharmonic on the part `Ψ ≤ -1` of
+  the handle, `Ψ` is `Ψst` off the bend and a reparametrization of `Ψst` near the axis, `-1` is
+  a regular value of `Ψ` where `s ≤ 4`, the origin is its only critical point with `Ψ ≤ -1` in
+  the handle, and the core lies in `Ψ < -1`. The margin `c γ⁶` of the leaf is carried to `M` by
+  `SymplecticGeometry.isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`,
+  and the convex function `g₀ = κ + l exp (A y)` of the level is chosen on `M`, after `Φ` and
+  `γ`.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   §4.7 and Theorem 4.2: the hypersurface around the cylinder, of which this is the function
   inside; Step 5 of the proof of Theorem 8.5: the smoothed maximum of the standard function and
-  a convex function of the level.
+  a convex function of the level; Proposition 3.38: a convex function of a function with
+  `J`-convex levels, here on a compact set of `M`; Theorem 4.2 (iv): the `J`-convexity of the
+  bent hypersurface for a complex structure close to the standard one.
 -/
 
 public section
@@ -626,6 +656,228 @@ theorem eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 
   · exact ((symm_bentSurroundMax_eq_neg_one_iff hγ hτ hm h0 he p).1 h).le
 
 end SmoothedMax
+
+/-! ### The function inside the bent hypersurface, read on the manifold -/
+
+section Manifold
+
+open TauCeti Metric Manifold
+
+variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- **A convex function of a defining function near a compact piece of its zero level, read
+through a partial diffeomorphism.** Let `Φ` be a smooth partial diffeomorphism from a real normed
+space `F` to `M`, let `H ⊆ Φ.source` be compact, and let `ℓ` be a `C²` function on `F` such that
+at each zero `p ∈ H` of `ℓ` the Levi form of `ℓ ∘ Φ⁻¹` at `Φ p` is positive on the complex
+tangencies of its level. Then there are `A > 0` and `τ > 0` such that `exp (A ℓ) ∘ Φ⁻¹` is
+strictly plurisubharmonic at `Φ p` for every `p ∈ H` with `|ℓ p| ≤ τ`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
+    [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M ∞) {H : Set F} (hH : IsCompact H)
+    (hHΦ : H ⊆ Φ.source) {ℓ : F → ℝ} (hℓ : ContDiff ℝ 2 ℓ)
+    (hlev : ∀ p ∈ H, ℓ p = 0 → IsManifoldLeviPosLevelAt E (ℓ ∘ Φ.symm) (Φ p)) :
+    ∃ A > 0, ∃ τ > 0, ∀ p ∈ H, |ℓ p| ≤ τ →
+      IsManifoldStrictlyPlurisubharmonicAt E ((fun y ↦ Real.exp (A * y)) ∘ ℓ ∘ Φ.symm) (Φ p) := by
+  have hcomp {f : F → ℝ} (hf : ContDiff ℝ 2 f) {x : M} (hx : x ∈ Φ.target) :
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) x :=
+    hf.contMDiff.contMDiffAt.comp _
+      ((Φ.symm.contMDiffAt hx).of_le (by simp))
+  -- The image `K` of the zeros of `ℓ` in `H` is compact, and `ℓ ∘ Φ⁻¹` has `J`-convex levels
+  -- at its points; so `exp (A ℓ) ∘ Φ⁻¹` is strictly plurisubharmonic on `K` for large `A`.
+  have hK : IsCompact (Φ '' (H ∩ ℓ ⁻¹' {0})) :=
+    Φ.isCompact_image_of_subset_source
+      (hH.inter_right (isClosed_singleton.preimage hℓ.continuous)) (inter_subset_left.trans hHΦ)
+  have hKt : ∀ x ∈ Φ '' (H ∩ ℓ ⁻¹' {0}), x ∈ Φ.target := by
+    rintro _ ⟨p, hp, rfl⟩
+    exact Φ.map_source (hHΦ hp.1)
+  obtain ⟨C, hC, hCg⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK
+    (f := ℓ ∘ Φ.symm) (fun x hx ↦ hcomp hℓ (hKt x hx)) (by
+      rintro _ ⟨p, ⟨hp, hp0⟩, rfl⟩
+      exact hlev p hp hp0)
+  have hA : 0 < C + 1 := by positivity
+  set g : ℝ → ℝ := fun y ↦ 0 + 1 * Real.exp ((C + 1) * y) with hgdef
+  have hgs : ContDiff ℝ 2 g := by fun_prop
+  have hg := hCg g (fun _ _ ↦ hgs.contDiffAt)
+    (fun y _ ↦ by rw [hgdef, deriv_const_add_mul_exp]; positivity)
+    (fun y _ ↦ mul_deriv_le_iteratedDeriv_two_const_add_mul_exp zero_le_one hA.le (by linarith) y)
+  -- By openness, it is so on an open set `O ⊇ K`, which contains `Φ p` wherever `|ℓ p|` is small.
+  set O := interior {x : M | IsManifoldStrictlyPlurisubharmonicAt E (g ∘ ℓ ∘ Φ.symm) x}
+  obtain ⟨τ, hτ, hτO⟩ := hH.exists_pos_forall_mem_of_norm_le hℓ.continuous.continuousOn
+    continuousOn_id
+      (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source (isOpen_interior (s := _)))
+    fun p hp h0 ↦ ⟨hHΦ hp, mem_interior_iff_mem_nhds.2 ((hg _ ⟨p, ⟨hp, h0⟩, rfl⟩).eventually
+      (hcomp (hgs.comp hℓ) (hKt _ ⟨p, ⟨hp, h0⟩, rfl⟩)))⟩
+  refine ⟨C + 1, hA, τ, hτ, fun p hp hpτ ↦ ?_⟩
+  have := interior_subset (hτO p hp p (by simpa using hpτ) (by simpa using hτ.le)).2
+  simpa [hgdef] using this
+
+variable {γ τ : ℝ} {g₀ : ℝ → ℝ} in
+/-- **The smoothed maximum inside the bent hypersurface, read through a partial
+diffeomorphism.** Let `γ ∈ (0, 1 / 100]`, let `g₀` be smooth and strictly increasing with
+`g₀ (-τ) = -5`, and let `Φ` be a smooth partial diffeomorphism from `ℂᵏ × ℂᵐ` to `M`. Let `p`
+in the source of `Φ` have `s ≤ 4`, let `Ψst ∘ Φ⁻¹` be strictly plurisubharmonic at `Φ p`, for
+`Ψst = modelHandle k m 1 64`, and, if `-τ ≤ ℓ p` for `ℓ = bentSurroundLevel γ ∘ shape`, let also
+`g₀ ∘ ℓ ∘ Φ⁻¹` be. Then `bentSurroundMax k m γ g₀ ∘ Φ⁻¹` is strictly plurisubharmonic at `Φ p`:
+below the collar `ℓ ≥ -τ` it is `Ψst ∘ Φ⁻¹` near `Φ p`, and otherwise the smoothed maximum of the
+two. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_bentSurroundMax_comp_symm
+    (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : ContDiff ℝ ∞ g₀) (hg₀m : StrictMono g₀)
+    (hτ : g₀ (-τ) = -5)
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : p ∈ Φ.source)
+    (hs : (shape p).1 ≤ 4)
+    (hst : IsManifoldStrictlyPlurisubharmonicAt E (modelHandle k m 1 64 ∘ Φ.symm) (Φ p))
+    (hg : -τ ≤ bentSurroundLevel γ (shape p) →
+      IsManifoldStrictlyPlurisubharmonicAt E (g₀ ∘ bentSurroundLevel γ ∘ shape ∘ Φ.symm) (Φ p)) :
+    IsManifoldStrictlyPlurisubharmonicAt E (bentSurroundMax k m γ g₀ ∘ Φ.symm) (Φ p) := by
+  have hx : Φ p ∈ Φ.target := Φ.map_source hp
+  have hcomp {f : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ}
+      (hf : ContDiff ℝ ∞ f) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) (Φ p) :=
+    (hf.of_le (by simp)).contMDiff.contMDiffAt.comp _
+      ((Φ.symm.contMDiffAt hx).of_le (by simp))
+  rcases lt_or_ge (bentSurroundLevel γ (shape p)) (-τ) with hlt | hge
+  · -- Below the collar, `bentSurroundMax = Ψst` near `p`.
+    have hT : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
+      simpa only [ContinuousAt, Φ.left_inv hp] using (Φ.symm.contMDiffAt hx).continuousAt
+    exact hst.congr_of_eventuallyEq
+      ((bentSurroundMax_eventuallyEq_modelHandle hγ hg₀.continuous hg₀m hτ hs hlt).comp_tendsto hT)
+  · -- On the collar, both pieces are strictly plurisubharmonic at `Φ p`.
+    have hF : bentSurroundMax k m γ g₀ ∘ Φ.symm = fun y ↦ smoothedMax 1
+        ((modelHandle k m 1 64 ∘ Φ.symm) y) ((g₀ ∘ bentSurroundLevel γ ∘ shape ∘ Φ.symm) y) :=
+      funext fun y ↦ bentSurroundMax_def γ g₀ _
+    rw [hF]
+    exact hst.smoothedMax zero_le_one (hg hge) (hcomp (contDiff_modelHandle 1 64))
+      (hcomp (hg₀.comp ((contDiff_bentSurroundLevel hγ).comp contDiff_shape)))
+
+/-- **The function inside the bent hypersurface, read through a chart along the core.** Let
+`Φ` be a smooth partial diffeomorphism from `ℂᵏ × ℂᵐ` to `M` that is holomorphic to order
+`N ≥ 8` along the core (`IsHolomorphicToOrderAlongCore`). Then there is `γ₀ ∈ (0, 1 / 100]` such
+that for `0 < γ < γ₀` the handle `H γ = {p | t p ≤ γ² ∧ s p ≤ (1 + γ)²}` lies in the source of
+`Φ`, and there are smooth `Ψ` on `ℂᵏ × ℂᵐ` and `g : ℝ → ℝ` with `g' > 0` and `g'' ≥ 0` such
+that, with `Ψst = modelHandle k m 1 64` and `(s, t) = shape p`:
+* `g ∘ Ψ ∘ Φ⁻¹` is strictly plurisubharmonic at `Φ p` for every `p ∈ H γ` with `Ψ p ≤ -1`;
+* `Ψ = Ψst` where `s ≤ 4` and `γ² ≤ t` or `(1 + γ)² ≤ s`;
+* the differential of `Ψ` does not vanish where `s ≤ 4` and `Ψ = -1`;
+* the only critical point of `Ψ` in `H γ` at which `Ψ ≤ -1` is `0`;
+* `Ψ < -1` on the image of the closed unit ball under `modelDisc k m`;
+* there are a smooth `e` with `e' > 0` and `t₀ > 0` such that `Ψ = e ∘ Ψst` where `s ≤ 4` and
+  `t < t₀`. -/
+theorem exists_modelSurround_comp_modelChart_symm [FiniteDimensional ℂ E]
+    [IsManifold 𝓘(ℂ, E) 2 M] [IsManifold 𝓘(ℝ, E) ∞ M] {N : ℕ}
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 8 ≤ N) :
+    ∃ γ₀ ∈ Ioc (0 : ℝ) (1 / 100), ∀ γ ∈ Ioo 0 γ₀,
+      {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+      ∃ (Ψ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ) (g : ℝ → ℝ),
+        ContDiff ℝ ∞ Ψ ∧ ContDiff ℝ ∞ g ∧ (∀ y, 0 < deriv g y) ∧
+        (∀ y, 0 ≤ iteratedDeriv 2 g y) ∧
+        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
+          IsManifoldStrictlyPlurisubharmonicAt E (g ∘ Ψ ∘ Φ.symm) (Φ p)) ∧
+        (∀ p, (shape p).1 ≤ 4 → γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1 →
+          Ψ p = modelHandle k m 1 64 p) ∧
+        (∀ p, (shape p).1 ≤ 4 → Ψ p = -1 → fderiv ℝ Ψ p ≠ 0) ∧
+        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
+          fderiv ℝ Ψ p = 0 → p = 0) ∧
+        (∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, Ψ (modelDisc k m x) < -1) ∧
+        ∃ e : ℝ → ℝ, ContDiff ℝ ∞ e ∧ (∀ y, 0 < deriv e y) ∧ ∃ t₀ > 0, ∀ p,
+          (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p) := by
+  -- Step 1: the constants that do not depend on `γ`.
+  obtain ⟨c, hc, hmargin⟩ := exists_isLeviPosLevelMarginAt_bentSurroundLevel
+  obtain ⟨γ₁, hγ₁, hlev⟩ :=
+    isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt Φ hΦ hc
+      (N₀ := 6) (by omega)
+  obtain ⟨γ₂, hγ₂, hst⟩ :=
+    exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm Φ hΦ
+      (by omega) (a := 1) (b := 64) (by norm_num) (by norm_num)
+  refine ⟨min (min γ₁ γ₂) (1 / 100),
+    ⟨lt_min (lt_min hγ₁.1 hγ₂.1) (by norm_num), min_le_right _ _⟩, fun γ hγ ↦ ?_⟩
+  have hγ' : γ ∈ Ioc 0 (1 / 100) := ⟨hγ.1, hγ.2.le.trans (min_le_right _ _)⟩
+  obtain ⟨hHΦ, hlev⟩ :=
+    hlev γ ⟨hγ.1, hγ.2.trans_le ((min_le_left _ _).trans (min_le_left _ _))⟩
+  have hstγ := (hst γ ⟨hγ.1, hγ.2.trans_le ((min_le_left _ _).trans (min_le_right _ _))⟩).2 0
+  refine ⟨hHΦ, ?_⟩
+  set H := {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
+    (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}
+  have hs4 {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+      (hs : (shape p).1 ≤ (1 + γ) ^ 2) : (shape p).1 ≤ 4 :=
+    hs.trans (by nlinarith [hγ'.1, hγ'.2])
+  set ℓ := bentSurroundLevel γ ∘ shape (k := k) (m := m)
+  have hℓ : ContDiff ℝ ∞ ℓ := (contDiff_bentSurroundLevel hγ').comp contDiff_shape
+  -- Step 2: a convex function `exp (A ℓ)` read through `Φ` is strictly plurisubharmonic on the
+  -- collar `|ℓ| ≤ τ₁` of the leaf in `H γ`.
+  obtain ⟨A, hA, τ₁, hτ₁, hO⟩ :=
+    exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact Φ
+      (isCompact_setOfPred_shape_le _ _) hHΦ (hℓ.of_le (by simp)) fun p ⟨ht, hs⟩ hp0 ↦
+      hlev p ht hs ℓ (hℓ.of_le (by simp)) (hmargin hγ' p hp0 ht hs)
+  -- Step 3: the width `τ` of the collar.
+  set r₀ := axisTurnRadius * bentHandleScale γ
+  have hr₀ : 0 < r₀ := axisTurnRadius_mul_bentHandleScale_pos hγ'
+  set τ := min (min (r₀ ^ 2 / 4) (1 / 64)) τ₁
+  have hτ0 : 0 < τ := lt_min (lt_min (by positivity) (by norm_num)) (by positivity)
+  have hτr : τ ≤ r₀ ^ 2 / 4 := (min_le_left _ _).trans (min_le_left _ _)
+  have hτ3 : τ < 3 / 64 := ((min_le_left _ _).trans (min_le_right _ _)).trans_lt (by norm_num)
+  have hττ₁ : τ ≤ τ₁ := min_le_right _ _
+  -- Step 4: the convex function `g₀ = κ + l exp (A y)` with `g₀ (-τ) = -5` and
+  -- `g₀ 0 = 64 γ² + 2`.
+  have hE : Real.exp (A * -τ) < 1 := by rw [← Real.exp_zero]; exact Real.exp_lt_exp.2 (by nlinarith)
+  set l := (64 * γ ^ 2 + 7) / (1 - Real.exp (A * -τ))
+  have hl : 0 < l := div_pos (by positivity) (by linarith)
+  set κ := -5 - l * Real.exp (A * -τ) with hκdef
+  set g₀ : ℝ → ℝ := fun y ↦ κ + l * Real.exp (A * y) with hg₀def
+  have hg₀τ : g₀ (-τ) = -5 := by simp only [hg₀def, hκdef]; ring
+  have hg₀0 : g₀ 0 = 64 * γ ^ 2 + 2 := by
+    have hne : 1 - Real.exp (A * -τ) ≠ 0 := (sub_pos.2 hE).ne'
+    have hl1 : l * (1 - Real.exp (A * -τ)) = 64 * γ ^ 2 + 7 := div_mul_cancel₀ _ hne
+    simp only [hg₀def, hκdef, mul_zero, Real.exp_zero, mul_one]
+    linarith
+  have hg₀s : ContDiff ℝ ∞ g₀ := by fun_prop
+  have hg₀m : StrictMono g₀ := strictMono_const_add_mul_exp hl hA
+  have hg₀d : ∀ y, 0 < deriv g₀ y := fun y ↦ by
+    rw [hg₀def, deriv_const_add_mul_exp]
+    positivity
+  have hg₀D : Differentiable ℝ g₀ := hg₀s.differentiable (by simp)
+  -- Step 5: the smoothed maximum `F` of `Ψst` and `g₀ ∘ ℓ`, and the reparametrization `e`.
+  obtain ⟨e, he, hed, hes, h1, h2, hes'⟩ := exists_orderIso_bentSurroundReparam hτ3 hg₀s
+    ((convexOn_const_add_mul_exp hl.le).subset (subset_univ _) (convex_Ici _)) hg₀τ
+  set F := bentSurroundMax k m γ g₀ with hFdef
+  have hes'' : ∀ y, deriv e.symm y ≠ 0 := fun y ↦ (hes' y).ne'
+  refine ⟨⇑e.symm ∘ F, e, hes.comp (contDiff_bentSurroundMax hγ' hg₀s), hed,
+    fun y ↦ one_pos.trans_le (h1 y), h2, fun p ht hs hp ↦ ?_,
+    fun p hs hp ↦ symm_bentSurroundMax_eq_modelHandle hγ' hg₀m.monotone hg₀τ he hs hp,
+    fun p _ hp ↦ fderiv_symm_bentSurroundMax_ne_zero hγ' hτ0 hg₀D hg₀d hg₀0 he hes'' hp,
+    fun p _ hs hp hd ↦ eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero hγ' hτ0
+      (by nlinarith) hg₀D hg₀d hg₀τ hg₀0 he hes'' (hs4 hs) hp hd,
+    fun x _ ↦ symm_bentSurroundMax_modelDisc_lt_neg_one hγ' hτ0 hg₀m hg₀0 he x,
+    ⇑e.symm, hes, hes', r₀ ^ 2 / 2, by positivity, fun p hs ht ↦ ?_⟩
+  swap
+  · rw [Function.comp_apply, hFdef,
+      bentSurroundMax_eq_modelHandle_of_lt hγ' (by linarith) hg₀m.monotone hg₀τ hs ht]
+  -- Step 6: strict plurisubharmonicity, where `ℓ ≤ 0`; on the collar, `g₀ ∘ ℓ ∘ Φ⁻¹` is
+  -- an increasing affine function of `exp (A ℓ) ∘ Φ⁻¹`.
+  have hgF : ⇑e ∘ (⇑e.symm ∘ F) ∘ Φ.symm = F ∘ Φ.symm := funext fun _ ↦ e.apply_symm_apply _
+  have hlp : ℓ p ≤ 0 := by
+    rcases hp.lt_or_eq with h | h
+    · exact ((symm_bentSurroundMax_lt_neg_one_iff hγ' hτ0 hg₀m hg₀0 he p).1 h).le
+    · exact ((symm_bentSurroundMax_eq_neg_one_iff hγ' hτ0 hg₀m hg₀0 he p).1 h).le
+  have hpΦ : p ∈ Φ.source := hHΦ ⟨ht, hs⟩
+  rw [hgF]
+  refine isManifoldStrictlyPlurisubharmonicAt_bentSurroundMax_comp_symm hγ' hg₀s hg₀m hg₀τ Φ hpΦ
+    (hs4 hs) (by simpa using hstγ p ht hs) fun hge ↦ ?_
+  have hx : Φ p ∈ Φ.target := Φ.map_source hpΦ
+  have hℓp : ℓ p = bentSurroundLevel γ (shape p) := rfl
+  have := (hO p ⟨ht, hs⟩ (abs_le.2 ⟨by linarith, by linarith⟩)).scalar_comp
+    (φ := fun z ↦ κ + l * z) (by fun_prop)
+    ((((by fun_prop : ContDiff ℝ ∞ fun y ↦ Real.exp (A * y)).comp hℓ).of_le
+      (by simp)).contMDiff.contMDiffAt.comp _
+      ((Φ.symm.contMDiffAt hx).of_le (by simp)))
+    (by simp [hl]) (by simp [iteratedDeriv_succ])
+  exact this
+
+end Manifold
 
 end SymplecticGeometry
 
