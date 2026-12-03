@@ -66,6 +66,9 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   alone. Hence `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`: two `C²` functions with
   `0 < Hₜ` that are both constant along such a curve have the same margins at `γ x`. This holds
   for every kind of leaf at once, graphs over `r`, over `R` or over `s`.
+* `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph`: when `ρ` inverts
+  `χ` near `r`, the leaf of `shapeGraph χ` over `r` is that of `shapeGraphOverR ρ` over `R`, so
+  the two have the same margins at `(χ r ^ 2, r ^ 2)`.
 * Leaves written as graphs `t = T s'` near `s`. Along the curve `x ↦ (x, T x)`,
   `SymplecticGeometry.slope_curvature_eq_of_curve` gives `c = T'(s)` and `κ = -T''(s)`, so the
   margin depends only on `s`, `t`, `T'` and `T''`
@@ -429,6 +432,49 @@ theorem isShapeLevelMarginAt_iff_of_curve {ε x : ℝ} {γ : ℝ → ℝ × ℝ}
   obtain ⟨-, hc', hκ'⟩ := slope_curvature_eq_of_curve hγ hγ' hH' hpos'.ne' hH'γ
   exact isShapeLevelMarginAt_congr (iff_of_true hpos hpos') (fun _ ↦ hc.trans hc'.symm)
     (fun _ ↦ hκ.trans hκ'.symm)
+
+/-- **A margin over `r` is a margin over `R`.** Let `χ` be `C²` at `r`, with `0 < r`, `0 < χ r`
+and `0 < χ'(r)`, and let `ρ` be `C²` at `χ r` with `ρ (χ r') = r'` for `r'` near `r`. Then the
+leaf over `r` of `shapeGraph χ` and the leaf over `R` of `shapeGraphOverR ρ` are the same curve
+near `(χ r ^ 2, r ^ 2)`, so the two functions have the same margins there
+(`isShapeLevelMarginAt_iff_of_curve`). -/
+theorem isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph {ε r : ℝ} {χ ρ : ℝ → ℝ}
+    (hχ : ContDiffAt ℝ 2 χ r) (hr : 0 < r) (hχr : 0 < χ r) (hd : 0 < deriv χ r)
+    (hρ : ContDiffAt ℝ 2 ρ (χ r)) (hρχ : ∀ᶠ r' in 𝓝 r, ρ (χ r') = r') :
+    IsShapeLevelMarginAt ε (shapeGraphOverR ρ) (χ r ^ 2, r ^ 2) ↔
+      IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) := by
+  have hsr : √(r ^ 2) = r := Real.sqrt_sq hr.le
+  have hsχ : √(χ r ^ 2) = χ r := Real.sqrt_sq hχr.le
+  have hχd := hχ.differentiableAt two_ne_zero
+  -- Both functions vanish along the curve `γ r' = (χ r' ^ 2, r' ^ 2)` near `r`.
+  set γ : ℝ → ℝ × ℝ := fun r' ↦ (χ r' ^ 2, r' ^ 2) with hγdef
+  have hγ : ContDiffAt ℝ 2 γ r := (hχ.pow 2).prodMk (contDiffAt_id.pow 2)
+  have hγ' : deriv γ r ≠ 0 := by
+    rw [((hχd.hasDerivAt.fun_pow 2).prodMk (hasDerivAt_pow 2 r)).deriv]
+    intro h
+    have := congrArg Prod.snd h
+    norm_num at this
+    exact hr.ne' this
+  have hnear : ∀ᶠ r' in 𝓝 r, 0 < r' ∧ 0 < χ r' :=
+    (lt_mem_nhds hr).and (hχ.continuousAt.eventually (lt_mem_nhds hχr))
+  have hρ' : ContDiffAt ℝ 2 ρ (√(χ r ^ 2)) := by rwa [hsχ]
+  refine isShapeLevelMarginAt_iff_of_curve (γ := γ) hγ hγ'
+    (contDiffAt_shapeGraphOverR hρ' (by positivity) (by positivity))
+    (contDiffAt_shapeGraph (by rwa [hsr]) (by positivity) (by positivity)) ?_ ?_ ?_ ?_
+  · rw [fderiv_shapeGraphOverR_apply (hρ'.differentiableAt two_ne_zero) (by positivity)
+      (by positivity), hsr]
+    simp only [neg_zero, zero_mul, zero_div, zero_add]
+    positivity
+  · rw [fderiv_shapeGraph_apply (by rwa [hsr]) (by positivity) (by positivity), hsr]
+    simp only [neg_zero, zero_div, zero_add, one_mul]
+    positivity
+  · have hzero : ∀ᶠ r' in 𝓝 r, shapeGraphOverR ρ (γ r') = 0 := by
+      filter_upwards [hnear, hρχ] with r' ⟨hr', hχr'⟩ h
+      simpa [hγdef, h] using shapeGraphOverR_sq_sq (ρ := ρ) hχr'.le (by rw [h]; exact hr'.le)
+    filter_upwards [nhdsWithin_le_nhds hzero] with r' h
+    rw [h, hzero.self_of_nhds]
+  · filter_upwards [nhdsWithin_le_nhds hnear] with r' ⟨hr', hχr'⟩
+    rw [shapeGraph_sq_sq hχr'.le hr'.le, shapeGraph_sq_sq hχr.le hr.le]
 
 /-- For a leaf of `H` through `q` written as the graph `t = T s'`, the margin at `q` depends
 only on `q`, `T' = T'(q.1)` and `T'' = T''(q.1)`: it is the condition of the predicate with
