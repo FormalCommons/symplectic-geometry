@@ -222,26 +222,14 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
     (TopPair.singularCohomologyMap (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p
       ((TopPair.ofSubset A).singularCohomologyValueMap _ ℤ TauCeti.integralCoeffIso.hom p u))
   -- Changing the values of `pr₁^* u` to `ℤ` and back gives `pr₁^* u`.
-  have hα : HomologicalComplex.homologyMap
-      ((TauCeti.ChainComplex.linearYonedaFunctor ℤ (𝟙_ (ModuleCat.{0} ℤ))).map
-        (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map (𝟙 _)).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A)))).op ≫
-        ((TopPair.ofSubset (fst X Y ⁻¹' A)).singularChainComplex _).linearYonedaObjMap ℤ
-          TauCeti.integralCoeffIso.inv) p
+  have hα : ((TopPair.ofSubset (fst X Y ⁻¹' A)).singularCohomologyChainCoefficientMap ℤ
+        (𝟙_ (ModuleCat.{0} ℤ)) (𝟙 (ModuleCat.of ℤ (ULift.{0} ℤ))) p ≫
+        (TopPair.ofSubset (fst X Y ⁻¹' A)).singularCohomologyValueMap
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ TauCeti.integralCoeffIso.inv p)
       (TopPair.singularCohomologyMap (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p
         ((TopPair.ofSubset A).singularCohomologyValueMap _ ℤ TauCeti.integralCoeffIso.hom p u)) =
       TopPair.singularCohomologyMap (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p
         u := by
-    have h1 : HomologicalComplex.homologyMap
-        ((TauCeti.ChainComplex.linearYonedaFunctor ℤ (𝟙_ (ModuleCat.{0} ℤ))).map
-          (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-            (𝟙 (ModuleCat.of ℤ (ULift.{0} ℤ)))).app
-              (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A)))).op ≫
-          ((TopPair.ofSubset (fst X Y ⁻¹' A)).singularChainComplex _).linearYonedaObjMap ℤ
-            TauCeti.integralCoeffIso.inv) p =
-        (TopPair.ofSubset (fst X Y ⁻¹' A)).singularCohomologyValueMap
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ TauCeti.integralCoeffIso.inv p := by
-      simp
     have h2 : TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p ≫
         (TopPair.ofSubset (fst X Y ⁻¹' A)).singularCohomologyValueMap
@@ -253,11 +241,9 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
       rw [← TopPair.singularCohomologyValueMap_comp, Iso.hom_inv_id,
         TopPair.singularCohomologyValueMap_id, Category.comp_id]
     rw [← Category.assoc, TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap] at h2
-    rw [h1]
+    rw [TopPair.singularCohomologyChainCoefficientMap_id, Category.id_comp]
     conv_rhs => rw [← h2]
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
-    -- The two sides differ only in instance arguments, which `rw` does not unfold.
-    with_reducible_and_instances rfl
   rw [← hα, hcap, TopPair.singularHomologyCoefficientMap_id, Category.comp_id,
     ModuleCat.comp_apply, TopPair.singularHomologyCoefficientMap_hom_inv_id_apply,
     singularRelativeCap_singularHomologyCrossRelPair_of_linearInt hA hB,

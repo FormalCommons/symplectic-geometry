@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoefficients
 public import TauCeti.Algebra.Homology.Monoidal.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
 public import TauCeti.AlgebraicTopology.Cohomology.Cup.Relative
@@ -265,13 +266,15 @@ theorem singularRelativeCap_coefficient_naturality (u : T ⟶ R ⊗ S) (u' : T' 
     (hV : IsOpen ((↑) ⁻¹' V : Set ↥(U ∪ V))) (p q n : ℕ) (h : p + q = n)
     (α : (TopPair.ofSubset U).singularCohomology R k M p) :
     singularRelativeCap k u' μ' U V hU hV p q n h
-        (homologyMap ((TauCeti.ChainComplex.linearYonedaFunctor k M).map
-          (((SSetPair.chainComplexFunctor C).map a).app
-            (TopPair.toSSetPair.obj (TopPair.ofSubset U))).op ≫
-            ((TopPair.ofSubset U).singularChainComplex R').linearYonedaObjMap k v) p α) =
+        (((TopPair.ofSubset U).singularCohomologyChainCoefficientMap k M a p ≫
+          (TopPair.ofSubset U).singularCohomologyValueMap R' k v p) α) =
       (TopPair.ofSubset (U ∪ V)).singularHomologyCoefficientMap c n ≫
         singularRelativeCap k u μ U V hU hV p q n h α ≫
           (TopPair.ofSubset V).singularHomologyCoefficientMap e q := by
+  -- The change of chain coefficients followed by the change of values is the map induced by the
+  -- composite cochain map.
+  refine (congrArg (singularRelativeCap k u' μ' U V hU hV p q n h)
+    (ConcreteCategory.congr_hom (homologyMap_comp _ _ p) α).symm).trans ?_
   rw [TopPair.singularHomologyCoefficientMap_def, TopPair.singularHomologyCoefficientMap_def]
   have := isIso_homologyMap_smallSingularSubcomplexPairToUnion U V T' hU hV n
   -- The small-chain isomorphisms commute with the change of chain coefficients along `c`.
