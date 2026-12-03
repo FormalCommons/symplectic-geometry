@@ -26,11 +26,11 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 Steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): the smooth functions
 of one real variable from which the cylinder leaves are built. Two of them, `Q` and `S`, have slopes
-that rise monotonically between constant values and come from the slope ramp
-`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`. The radius `R₀`, a smooth nondecreasing step
-between two constants, comes from Tau Ceti's `TauCeti.exists_contDiff_antitone_cutoff`; the radii
-`R_p` and `R_s` are smoothed maxima built from it. The radius `c` of the leaves and the
-nonincreasing shift `V` of the curve are built from the same cutoff.
+that rise monotonically between constant values and come from the ramp `Real.concaveTruncationRamp`.
+The radius `R₀`, a smooth nondecreasing step between two constants, comes from Tau Ceti's
+`TauCeti.exists_contDiff_antitone_cutoff`; the radii `R_p` and `R_s` are smoothed maxima built from
+it. The radius `c` of the leaves and the nonincreasing shift `V` of the curve are built from the
+same cutoff.
 
 * `SymplecticGeometry.exists_cylinderLeafProfile`: for `0 < R_q`, `3 R_q ≤ C_L + δ`, `0 < δ` and
   `1 / 2 ≤ M₀`, a smooth `Q` that vanishes on `(-∞, R_q]`, whose slope is monotone, `0` on
@@ -120,15 +120,40 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
       (∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q)) ∧
       (∀ x ≤ C_L + δ, Q x ≤ (x - R_q) ^ 2 / (4 * R_q)) ∧
       (∀ x, (x - 3 * R_q) / 2 ≤ Q x) ∧ ∀ x, 0 ≤ Q x := by
-  obtain ⟨f, hf, hf0, hfm, hf', hfb, -, hf'', hfnn, hfle, hfge, -, -, -⟩ :=
-    Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := 1 / 2)
-      (show R_q < 3 * R_q by linarith) (by norm_num)
-  obtain ⟨g, hg, hg0, hgm, hg', hgb, hgI, -, hgnn, -, -, -, -, -⟩ :=
-    Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - 1 / 2)
-      (show C_L + δ < C_L + 2 * δ by linarith) (by linarith)
+  have hRq : R_q < 3 * R_q := by linarith
+  have hCL : C_L + δ < C_L + 2 * δ := by linarith
+  have hs : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have hM' : (0 : ℝ) ≤ M₀ - 1 / 2 := by linarith
+  set f := Real.concaveTruncationRamp R_q (3 * R_q) (1 / 2)
+  set g := Real.concaveTruncationRamp (C_L + δ) (C_L + 2 * δ) (M₀ - 1 / 2)
+  have hf : ContDiff ℝ ∞ f := Real.contDiff_concaveTruncationRamp _ _ _
+  have hg : ContDiff ℝ ∞ g := Real.contDiff_concaveTruncationRamp _ _ _
+  have hf0 : EqOn f (fun _ ↦ 0) (Iic R_q) := fun x hx ↦
+    Real.concaveTruncationRamp_of_le_left hRq.le hx
+  have hg0 : EqOn g (fun _ ↦ 0) (Iic (C_L + δ)) := fun x hx ↦
+    Real.concaveTruncationRamp_of_le_left hCL.le hx
+  have hfm : Monotone (deriv f) := Real.monotone_deriv_concaveTruncationRamp hRq.le hs
+  have hgm : Monotone (deriv g) := Real.monotone_deriv_concaveTruncationRamp hCL.le hM'
+  have hf' : EqOn (deriv f) (fun _ ↦ 0) (Iic R_q) := fun x hx ↦
+    Real.deriv_concaveTruncationRamp_of_le_left hRq.le hx
+  have hg' : EqOn (deriv g) (fun _ ↦ 0) (Iic (C_L + δ)) := fun x hx ↦
+    Real.deriv_concaveTruncationRamp_of_le_left hCL.le hx
+  have hfb : EqOn (deriv f) (fun _ ↦ 1 / 2) (Ici (3 * R_q)) := fun x hx ↦
+    Real.deriv_concaveTruncationRamp_of_right_le hRq hx
+  have hgb : EqOn (deriv g) (fun _ ↦ M₀ - 1 / 2) (Ici (C_L + 2 * δ)) := fun x hx ↦
+    Real.deriv_concaveTruncationRamp_of_right_le hCL hx
+  have hgI (x : ℝ) : deriv g x ∈ Icc 0 (M₀ - 1 / 2) :=
+    Real.deriv_concaveTruncationRamp_mem_Icc hM' _ _ x
+  have hf'' (x : ℝ) : deriv (deriv f) x ≤ 2 * (1 / 2) / (3 * R_q - R_q) :=
+    Real.deriv_deriv_concaveTruncationRamp_le hRq.le hs x
+  have hfnn (x : ℝ) : 0 ≤ f x := Real.concaveTruncationRamp_nonneg hRq.le hs x
+  have hgnn (x : ℝ) : 0 ≤ g x := Real.concaveTruncationRamp_nonneg hCL.le hM' x
+  have hfle (x : ℝ) : f x ≤ 1 / 2 * (x - R_q) ^ 2 / (3 * R_q - R_q) :=
+    Real.concaveTruncationRamp_le_mul_sub_sq_div hRq.le hs x
+  have hfge (x : ℝ) : 1 / 2 * (x - 3 * R_q) ≤ f x := Real.mul_sub_le_concaveTruncationRamp hRq hs x
   have hg'' := eqOn_deriv_zero_Iic_of_le hg' fun x ↦ (hgI x).1
-  have hf1 : Differentiable ℝ f := hf.differentiable (by simp)
-  have hg1 : Differentiable ℝ g := hg.differentiable (by simp)
+  have hf1 : Differentiable ℝ f := Real.differentiable_concaveTruncationRamp _ _ _
+  have hg1 : Differentiable ℝ g := Real.differentiable_concaveTruncationRamp _ _ _
   have hd : deriv (fun x ↦ f x + g x) = fun x ↦ deriv f x + deriv g x :=
     funext fun x ↦ deriv_add (hf1 x) (hg1 x)
   have hdd : ∀ x, deriv (deriv (fun x ↦ f x + g x)) x = deriv (deriv f) x + deriv (deriv g) x :=
@@ -158,17 +183,21 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
 
 /-- For `0 < δ` and `s₀ ≤ M₀` there is a smooth, nondecreasing and nonnegative function `S` that
 vanishes on `(-∞, 0]`, whose slope is monotone with values in `[0, M₀ - s₀]`, `0` on `(-∞, 0]`
-and `M₀ - s₀` on `[δ / 5, ∞)`. It is the ramp `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on
-`[0, δ / 5]`. -/
+and `M₀ - s₀` on `[δ / 5, ∞)`. It is the ramp `Real.concaveTruncationRamp 0 (δ / 5) (M₀ - s₀)`. -/
 theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ ≤ M₀) :
     ∃ S : ℝ → ℝ, ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
       EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)) ∧
       (∀ x, deriv S x ∈ Icc 0 (M₀ - s₀)) ∧ Monotone S ∧ ∀ x, 0 ≤ S x := by
-  obtain ⟨S, hS, hS0, hSm, hS', hSb, hSI, -, hSnn, -, -, -, -, -⟩ :=
-    Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - s₀)
-      (show (0 : ℝ) < δ / 5 by positivity) (sub_nonneg.2 hs)
-  exact ⟨S, hS, hS0, hSm, hS', hSb, hSI,
-    monotone_of_deriv_nonneg (hS.differentiable (by simp)) fun x ↦ (hSI x).1, hSnn⟩
+  have hδ5 : (0 : ℝ) < δ / 5 := by positivity
+  have hs' : 0 ≤ M₀ - s₀ := sub_nonneg.2 hs
+  have hSI (x : ℝ) := Real.deriv_concaveTruncationRamp_mem_Icc hs' 0 (δ / 5) x
+  exact ⟨Real.concaveTruncationRamp 0 (δ / 5) (M₀ - s₀), Real.contDiff_concaveTruncationRamp _ _ _,
+    fun x hx ↦ Real.concaveTruncationRamp_of_le_left hδ5.le hx,
+    Real.monotone_deriv_concaveTruncationRamp hδ5.le hs',
+    fun x hx ↦ Real.deriv_concaveTruncationRamp_of_le_left hδ5.le hx,
+    fun x hx ↦ Real.deriv_concaveTruncationRamp_of_right_le hδ5 hx, hSI,
+    monotone_of_deriv_nonneg (Real.differentiable_concaveTruncationRamp _ _ _) fun x ↦ (hSI x).1,
+    Real.concaveTruncationRamp_nonneg hδ5.le hs'⟩
 
 open TauCeti in
 /-- For `R_q ≤ R_T` and `u_V < u_T` there is a smooth nondecreasing function `R₀` that is `R_q`

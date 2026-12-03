@@ -3682,7 +3682,7 @@ containing `ι '' closedBall 0 1`:
     `e = y * ρ' / ρ` of about `7 * ρ'`, and where `e > 1` the dilation
     moves the leaf against its cylinder (*What the new families do
     instead*). The turn is built from the same ramp,
-    `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`, with a smaller
+    `Real.concaveTruncationRamp`, with a smaller
     slope: take `f₁` for `(a, b, s) = (-2 / 9, 0, 1 / 18)` and `f₂` for
     `(-1 / 100, 0, 1 / 18)`, and
     `Q v = 999 / 1000 + f₁ v - f₁ 0 - f₂ (v - 11 / 50)`. Then `Q` is
@@ -5306,8 +5306,8 @@ containing `ι '' closedBall 0 1`:
       `pos_and_deriv_smoothedMin_sqrt_sub_div_eight_sq`, against the
       suggestion of the approving review of #12580, but over `s`, where
       the cylinder `t = c ^ 2` and the standard leaf `t = (s - u) / 64`
-      are both lines and the ramp of
-      `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` joins them with
+      are both lines and the ramp
+      `Real.concaveTruncationRamp` joins them with
       an explicit second derivative.
     - *The family.* Let `F y = y - TauCeti.concaveTruncation 0 1 y`, the
       ramp with `(a, b, s) = (0, 1, 1)`: smooth, `0` on `Iic 0`, `F'`
@@ -5436,7 +5436,7 @@ containing `ι '' closedBall 0 1`:
     - `rampLeafSq`, `rampFamily`, their API and
       `isMarginLeafFamily_rampFamily` (`Surround/RampFamily.lean`,
       importing `Surround/MarginLeafFamily.lean` and the file of
-      `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`), about 350
+      `Real.concaveTruncationRamp`), about 350
       lines, blocked by the first and by the building issues of
       `isShapeLevelMarginAt_iff_of_graph` and
       `isShapeLevelMarginAt_shapeGraphOverR_iff`.
