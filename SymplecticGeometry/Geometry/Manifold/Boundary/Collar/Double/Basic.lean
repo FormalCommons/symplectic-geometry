@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
-public import TauCeti.Geometry.Manifold.Gluing.Basic
+public import TauCeti.Geometry.Manifold.Gluing.Boundary
 public import TauCeti.Topology.Constructions.DoubleAlong.Separation
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
@@ -20,24 +20,24 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 # The double of a manifold along a smooth collar
 
 For a manifold `W` with boundary, modelled on the half-space, and a smooth collar `c` of its
-boundary, the double `c.Double` is Tau Ceti's topological double `TauCeti.DoubleAlong` of `W`
-along `∂W`: two copies of `W` glued by the identity along the boundary. The collar gives it the
-structure of a smooth manifold without boundary over `ℝⁿ⁺¹`, glued (by Tau Ceti's
-`TauCeti.chartedSpaceOfIsOpenEmbedding`) from three open pieces: the two copies of the interior of
-`W`, as Tau Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the band `(-1, 1) × ∂W`,
-re-modelled along `TauCeti.SmoothCollar.endModelDiffeomorph`. The point `(s, x)` of the band is
-the collar point `c (x, -s)` of the first copy for `s ≤ 0`, and `c (x, s)` of the second copy for
-`s ≥ 0`; so the collar coordinate is reflected from one copy to the other.
+boundary, the double `c.Double` is Tau Ceti's gluing `TauCeti.BoundaryPushout` of `W` with
+itself along the identity diffeomorphism of `∂W`: two copies of `W` glued along the boundary.
+Its smooth structure, a manifold without boundary over `ℝⁿ⁺¹`, is Tau Ceti's
+`TauCeti.BoundaryPushout.chartedSpace` and `TauCeti.BoundaryPushout.isManifold` for the collar
+`c` on both sides. As a topological space it is the double `TauCeti.DoubleAlong` of `W` along
+`∂W` (`Double.homeomorphDoubleAlong`), with the two copies of `W` as `Double.inl` and
+`Double.inr`.
 
-The transition maps between the pieces are read in `c.WithEnd` (`Boundary/Collar/End.lean`): in
-it, the first copy of the interior and the band are the interior of `W` and a part of its end,
-and the same holds for the second copy and the band reflected by `s ↦ -s`. Each transition map
-is then a local inverse of a local diffeomorphism into `c.WithEnd` composed with another
-(`IsLocalDiffeomorphAt.exists_contMDiffAt_transition`).
+The file describes the double by three open pieces: the two copies of the interior of `W`, as Tau
+Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the band `(-1, 1) × ∂W`, re-modelled
+along `TauCeti.SmoothCollar.endModelDiffeomorph`. The point `(s, x)` of the band is the collar
+point `c (x, -s)` of the first copy for `s ≤ 0`, and `c (x, s)` of the second copy for `s ≥ 0`;
+so it is the point `(x, -s)` of Tau Ceti's seam collar `TauCeti.BoundaryPushout.seamCollar`.
+That the three pieces are smooth local diffeomorphisms into the double comes from
+`TauCeti.BoundaryPushout.isLocalDiffeomorph_inl_interior`, `isLocalDiffeomorph_inr_interior` and
+`isLocalDiffeomorph_seamCollar`.
 
-The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`;
-its topology is that of `TauCeti.DoubleAlong` (`Double.homeomorphDoubleAlong`), with the two
-copies of `W` as `Double.inl` and `Double.inr`.
+The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`.
 
 ## Main definitions
 
@@ -48,10 +48,10 @@ copies of `W` as `Double.inl` and `Double.inr`.
 * `TauCeti.SmoothCollar.Double.bandMap`: the band `(-1, 1) × ∂W` in the double.
 * `TauCeti.SmoothCollar.Double.bandInterval`, `Double.BandPiece`, `Double.bandIncl`: the
   interval `(-1, 1)`, the band `(-1, 1) × ∂W` re-modelled on `ℝⁿ⁺¹`, and its map into the
-  double, one of the three pieces of the atlas.
-* `TauCeti.SmoothCollar.Double.Piece`, `Double.piece`, `Double.pieceMap`: the three pieces of
-  the atlas, the two copies `(𝓡∂ (n + 1)).interior W` of the interior and the band, as manifolds
-  over `ℝⁿ⁺¹`, with their maps into the double.
+  double, one of the three pieces.
+* `TauCeti.SmoothCollar.Double.Piece`, `Double.piece`, `Double.pieceMap`: the three pieces, the
+  two copies `(𝓡∂ (n + 1)).interior W` of the interior and the band, as manifolds over `ℝⁿ⁺¹`,
+  with their maps into the double.
 * `TauCeti.SmoothCollar.Double.bandProj`: the projection of the band onto `∂W`.
 
 ## Main results
@@ -75,20 +75,17 @@ copies of `W` as `Double.inl` and `Double.inr`.
   `dense_range_inlInterior_union_range_inrInterior`: the two copies are dense.
 * `TauCeti.SmoothCollar.Double.bandProj_bandMap`, `contMDiffOn_bandProj`.
 
-The construction follows the gluing of `TauCeti.SmoothCollar.WithEnd`, and the open embeddings of
-the interiors follow Tau Ceti's `TauCeti.SchottkyDouble.isOpenEmbedding_interiorInl`.
-
 ## References
 
 * M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 * John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Chapter 1 (the smooth manifold chart lemma).
+  Theorem 9.29 (attaching smooth manifolds along their boundaries).
 -/
 
 public section
 
-open Set Function Topology Manifold TopologicalSpace SymplecticGeometry
+open Set Function Topology Manifold TopologicalSpace SymplecticGeometry CategoryTheory Limits
 open scoped Manifold ContDiff
 
 noncomputable section
@@ -101,43 +98,104 @@ universe u
 variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
 
 /-- The double of `W` along the smooth collar `c`: two copies of `W` glued by the identity along
-the boundary `∂W`, Tau Ceti's `TauCeti.DoubleAlong`. The collar `c` determines its smooth
-structure (`TauCeti.SmoothCollar.Double.instChartedSpace`). -/
-@[nolint unusedArguments]
-def Double (_c : SmoothCollar n ∞ W) : Type u := DoubleAlong ((𝓡∂ (n + 1)).boundary W)
+the boundary `∂W`, Tau Ceti's boundary gluing `TauCeti.BoundaryPushout` of `W` with itself along
+the identity diffeomorphism of `∂W`. The collar `c` determines its smooth structure
+(`TauCeti.SmoothCollar.Double.instChartedSpace`). -/
+@[expose, nolint unusedArguments]
+def Double (_c : SmoothCollar n ∞ W) : Type u :=
+  BoundaryPushout (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph
 
 variable (c : SmoothCollar n ∞ W)
 
 instance : TopologicalSpace c.Double :=
-  inferInstanceAs (TopologicalSpace (DoubleAlong ((𝓡∂ (n + 1)).boundary W)))
+  inferInstanceAs (TopologicalSpace
+    (BoundaryPushout (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph))
 
 namespace Double
 
 /-- The first copy of `W` in the double. -/
-def inl : C(W, c.Double) := DoubleAlong.inl ((𝓡∂ (n + 1)).boundary W)
+def inl : C(W, c.Double) :=
+  (pushout.inl (BoundaryPushout.seamInl W)
+    (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)).hom
 
 /-- The second copy of `W` in the double. -/
-def inr : C(W, c.Double) := DoubleAlong.inr ((𝓡∂ (n + 1)).boundary W)
+def inr : C(W, c.Double) :=
+  (pushout.inr (BoundaryPushout.seamInl W)
+    (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)).hom
 
-/- `c.Double` is `DoubleAlong _` by definition: the proofs below use the API of `DoubleAlong`
-through these two equalities. -/
-private theorem coe_inl : ⇑(inl c) = DoubleAlong.inl ((𝓡∂ (n + 1)).boundary W) := (rfl)
+/- `c.Double` is `BoundaryPushout _` by definition: the proofs below use the API of
+`BoundaryPushout` through these two equalities. -/
+private theorem coe_inl : ⇑(inl c) = pushout.inl (BoundaryPushout.seamInl W)
+    (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph) :=
+  (rfl)
 
-private theorem coe_inr : ⇑(inr c) = DoubleAlong.inr ((𝓡∂ (n + 1)).boundary W) := (rfl)
+private theorem coe_inr : ⇑(inr c) = pushout.inr (BoundaryPushout.seamInl W)
+    (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph) :=
+  (rfl)
+
+/-- The first attaching map of the double is the inclusion of the boundary, as for
+`TauCeti.DoubleAlong`. -/
+private theorem seamInl_eq :
+    BoundaryPushout.seamInl W =
+      TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary W)) := by
+  ext x
+  exact BoundaryPushout.seamInl_apply x
+
+/-- The second attaching map of the double is the inclusion of the boundary, as for
+`TauCeti.DoubleAlong`. -/
+private theorem seamInr_refl :
+    BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph =
+      TopCat.ofHom (ContinuousMap.subtypeVal _) := by
+  ext x
+  exact (BoundaryPushout.seamInr_apply _ x).trans (by simp [Diffeomorph.coe_refl])
+
+/-- The double is Tau Ceti's double `TauCeti.DoubleAlong` of `W` along its boundary: the two are
+pushouts of the same maps. -/
+def homeomorphDoubleAlong : c.Double ≃ₜ DoubleAlong ((𝓡∂ (n + 1)).boundary W) :=
+  TopCat.homeoOfIso (pushout.congrHom seamInl_eq seamInr_refl)
+
+@[simp]
+theorem homeomorphDoubleAlong_inl (x : W) :
+    homeomorphDoubleAlong c (inl c x) = DoubleAlong.inl _ x := by
+  have h : pushout.inl _ _ ≫ (pushout.congrHom seamInl_eq (seamInr_refl (n := n) (W := W))).hom =
+      pushout.inl _ _ := by simp
+  rw [DoubleAlong.inl_eq_pushout_inl]
+  -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
+  exact ConcreteCategory.congr_hom h x
+
+@[simp]
+theorem homeomorphDoubleAlong_inr (x : W) :
+    homeomorphDoubleAlong c (inr c x) = DoubleAlong.inr _ x := by
+  have h : pushout.inr _ _ ≫ (pushout.congrHom seamInl_eq (seamInr_refl (n := n) (W := W))).hom =
+      pushout.inr _ _ := by simp
+  rw [DoubleAlong.inr_eq_pushout_inr]
+  -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
+  exact ConcreteCategory.congr_hom h x
+
+private theorem symm_comp_doubleAlong_inl :
+    (homeomorphDoubleAlong c).symm ∘ DoubleAlong.inl _ = inl c :=
+  funext fun x ↦ (homeomorphDoubleAlong c).symm_apply_eq.2 (homeomorphDoubleAlong_inl c x).symm
+
+private theorem symm_comp_doubleAlong_inr :
+    (homeomorphDoubleAlong c).symm ∘ DoubleAlong.inr _ = inr c :=
+  funext fun x ↦ (homeomorphDoubleAlong c).symm_apply_eq.2 (homeomorphDoubleAlong_inr c x).symm
 
 /-- The two copies of a boundary point are the same point of the double. -/
 theorem inl_coe_eq_inr (x : (𝓡∂ (n + 1)).boundary W) : inl c x = inr c x := by
-  rw [coe_inl, coe_inr]
+  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
+    homeomorphDoubleAlong_inr]
   exact DoubleAlong.inl_coe_eq_inr _ x
 
 /-- The first copy of `W` is injective. -/
 theorem inl_injective : Injective (inl c) := fun _ _ h ↦ by
-  rw [coe_inl] at h
+  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
+    homeomorphDoubleAlong_inl] at h
   exact (DoubleAlong.inl_eq_inl_iff _).1 h
 
 /-- The second copy of `W` is injective. -/
 theorem inr_injective : Injective (inr c) := fun _ _ h ↦ by
-  rw [coe_inr] at h
+  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inr,
+    homeomorphDoubleAlong_inr] at h
   exact (DoubleAlong.inr_eq_inr_iff _).1 h
 
 /-- Two points of the first copy are equal exactly when the points of `W` are. -/
@@ -151,36 +209,23 @@ theorem inr_eq_inr_iff {x y : W} : inr c x = inr c y ↔ x = y := (inr_injective
 /-- A point of the first copy is a point of the second exactly on the boundary. -/
 @[simp]
 theorem inl_eq_inr_iff {x y : W} : inl c x = inr c y ↔ x = y ∧ x ∈ (𝓡∂ (n + 1)).boundary W := by
-  rw [coe_inl, coe_inr]
+  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
+    homeomorphDoubleAlong_inr]
   exact DoubleAlong.inl_eq_inr_iff _
 
 /-- Every point of the double lies on one of the two copies of `W`. -/
 theorem exists_inl_or_inr (z : c.Double) : (∃ x, inl c x = z) ∨ ∃ x, inr c x = z := by
-  rw [coe_inl, coe_inr]
-  exact DoubleAlong.exists_inl_or_inr _ z
+  obtain ⟨x, hx⟩ | ⟨x, hx⟩ := DoubleAlong.exists_inl_or_inr _ (homeomorphDoubleAlong c z)
+  · exact .inl ⟨x, (homeomorphDoubleAlong c).injective (by rw [homeomorphDoubleAlong_inl, hx])⟩
+  · exact .inr ⟨x, (homeomorphDoubleAlong c).injective (by rw [homeomorphDoubleAlong_inr, hx])⟩
 
 /-- A set is open in the double exactly when its preimages in both copies of `W` are open. -/
 theorem isOpen_iff {s : Set c.Double} : IsOpen s ↔ IsOpen (inl c ⁻¹' s) ∧ IsOpen (inr c ⁻¹' s) := by
-  refine ⟨fun h ↦ ⟨h.preimage (inl c).continuous, h.preimage (inr c).continuous⟩,
-    fun ⟨h₁, h₂⟩ ↦ isClosed_compl_iff.1 ?_⟩
-  rw [coe_inl] at h₁
-  rw [coe_inr] at h₂
-  -- The topology of `c.Double` is that of `DoubleAlong`, by definition.
-  exact (DoubleAlong.isClosed_iff _ sᶜ).2 ⟨h₁.isClosed_compl, h₂.isClosed_compl⟩
-
-/-- The double is Tau Ceti's double `TauCeti.DoubleAlong` of `W` along its boundary. -/
-def homeomorphDoubleAlong : c.Double ≃ₜ DoubleAlong ((𝓡∂ (n + 1)).boundary W) :=
-  Homeomorph.refl _
-
-@[simp]
-theorem homeomorphDoubleAlong_inl (x : W) :
-    homeomorphDoubleAlong c (inl c x) = DoubleAlong.inl _ x :=
-  (rfl)
-
-@[simp]
-theorem homeomorphDoubleAlong_inr (x : W) :
-    homeomorphDoubleAlong c (inr c x) = DoubleAlong.inr _ x :=
-  (rfl)
+  rw [← (homeomorphDoubleAlong c).symm.isOpen_preimage, ← symm_comp_doubleAlong_inl,
+    ← symm_comp_doubleAlong_inr, preimage_comp, preimage_comp, ← isClosed_compl_iff,
+    ← isClosed_compl_iff, ← isClosed_compl_iff, ← preimage_compl, ← preimage_compl,
+    ← preimage_compl]
+  exact DoubleAlong.isClosed_iff _ _
 
 /-! ### Depths in the collar -/
 
@@ -470,19 +515,118 @@ theorem range_inrInterior : range (inrInterior c) = inr c '' (𝓡∂ (n + 1)).i
   rw [image_eq_range]
   exact congrArg range (funext (inrInterior_apply c))
 
-/-- The first copy of the interior of `W` is an open embedding into the double. -/
-theorem isOpenEmbedding_inlInterior : IsOpenEmbedding (inlInterior c) :=
-  (DoubleAlong.isOpenEmbedding_inl_compl _ ((𝓡∂ (n + 1)).isClosed_boundary
-    (n := ∞) (by simp))).comp
-    (Homeomorph.setCongr (𝓡∂ (n + 1)).compl_boundary.symm).isOpenEmbedding
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem inlInterior_eq_domRestrict :
+    inlInterior c = ((𝓡∂ (n + 1)).interior W).domRestrict
+      (pushout.inl (BoundaryPushout.seamInl W) (BoundaryPushout.seamInr
+        (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)) :=
+  funext fun p ↦ by rw [inlInterior_apply, coe_inl, domRestrict_apply]
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem inrInterior_eq_domRestrict :
+    inrInterior c = ((𝓡∂ (n + 1)).interior W).domRestrict
+      (pushout.inr (BoundaryPushout.seamInl W) (BoundaryPushout.seamInr
+        (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph)) :=
+  funext fun p ↦ by rw [inrInterior_apply, coe_inr, domRestrict_apply]
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The first copy of the interior of `W` is an open embedding into the double. -/
+theorem isOpenEmbedding_inlInterior : IsOpenEmbedding (inlInterior c) := by
+  rw [inlInterior_eq_domRestrict]
+  exact BoundaryPushout.isOpenEmbedding_inl_interior _
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The second copy of the interior of `W` is an open embedding into the double. -/
-theorem isOpenEmbedding_inrInterior : IsOpenEmbedding (inrInterior c) :=
-  (DoubleAlong.isOpenEmbedding_inr_compl _ ((𝓡∂ (n + 1)).isClosed_boundary
-    (n := ∞) (by simp))).comp
-    (Homeomorph.setCongr (𝓡∂ (n + 1)).compl_boundary.symm).isOpenEmbedding
+theorem isOpenEmbedding_inrInterior : IsOpenEmbedding (inrInterior c) := by
+  rw [inrInterior_eq_domRestrict]
+  exact BoundaryPushout.isOpenEmbedding_inr_interior _
 
 /-! ### The smooth structure -/
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The atlas of the double: Tau Ceti's atlas `TauCeti.BoundaryPushout.chartedSpace` of the
+gluing of `W` with itself along the identity of `∂W`, for the collar `c` on both sides. -/
+instance instChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) c.Double :=
+  BoundaryPushout.chartedSpace c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+
+/-- The double of `W` along a smooth collar is a smooth manifold without boundary. -/
+instance instIsManifold : IsManifold (𝓡 (n + 1)) ∞ c.Double :=
+  BoundaryPushout.isManifold c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+
+/-- The first copy of the interior of `W` is a smooth local diffeomorphism into the double. -/
+theorem isLocalDiffeomorph_inlInterior :
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (inlInterior c) := by
+  rw [inlInterior_eq_domRestrict]
+  exact BoundaryPushout.isLocalDiffeomorph_inl_interior c c _
+
+/-- The second copy of the interior of `W` is a smooth local diffeomorphism into the double. -/
+theorem isLocalDiffeomorph_inrInterior :
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (inrInterior c) := by
+  rw [inrInterior_eq_domRestrict]
+  exact BoundaryPushout.isLocalDiffeomorph_inr_interior c c _
+
+/-- The reflection `s ↦ -s` of `(-1, 1)`, with values in Tau Ceti's signed depths. -/
+private def negDepth (s : bandInterval) : BoundaryPushout.signedDepth :=
+  ⟨-s, BoundaryPushout.mem_signedDepth.2 ⟨by linarith [(mem_bandInterval.1 s.property).2],
+    by linarith [(mem_bandInterval.1 s.property).1]⟩⟩
+
+private theorem coe_negDepth (s : bandInterval) :
+    ((negDepth s : BoundaryPushout.signedDepth) : ℝ) = -s :=
+  (rfl)
+
+private theorem isLocalDiffeomorph_negDepth : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) ∞ negDepth := by
+  intro s
+  have h : (Subtype.val ∘ negDepth : bandInterval → ℝ) = Neg.neg ∘ Subtype.val :=
+    funext coe_negDepth
+  refine IsLocalDiffeomorphAt.of_comp_left (f := Subtype.val) ?_
+    (isLocalDiffeomorph_subtype_val _) ?_
+  · rw [h]
+    exact (isLocalDiffeomorph_subtype_val s).comp (hg := isLocalDiffeomorph_neg _)
+  · exact ((continuous_neg.comp continuous_subtypeVal).subtype_mk _).continuousAt
+
+/-- The point `(s, x)` of the band, as the point `(x, -s)` of Tau Ceti's cylinder around the
+seam. -/
+private def toSeam (p : bandInterval × (𝓡∂ (n + 1)).boundary W) :
+    (𝓡∂ (n + 1)).boundary W × BoundaryPushout.signedDepth :=
+  (p.2, negDepth p.1)
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem isLocalDiffeomorph_toSeam :
+    IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) ((𝓡 n).prod 𝓘(ℝ)) ∞ (toSeam (n := n) (W := W)) :=
+  fun p ↦ ((isLocalDiffeomorph_negDepth p.1).prodMap (isLocalDiffeomorph_id p.2)).comp
+    (hg := (Diffeomorph.prodComm 𝓘(ℝ) (𝓡 n) BoundaryPushout.signedDepth
+      ((𝓡∂ (n + 1)).boundary W) ∞).isLocalDiffeomorph _)
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The band is Tau Ceti's seam collar, with the depth reflected. -/
+private theorem bandPt_eq_seamCollar (p : bandInterval × (𝓡∂ (n + 1)).boundary W) :
+    bandPt c p =
+      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+        (toSeam p) := by
+  obtain ⟨s, x⟩ := p
+  rcases le_total (s : ℝ) 0 with hs | hs
+  · rw [bandPt_of_nonpos c hs, BoundaryPushout.seamCollar_of_nonneg _ _ _ _
+      (by rw [toSeam, coe_negDepth]; linarith), coe_inl]
+    congr 3
+    exact Subtype.ext (by simp [toSeam, coe_negDepth, coe_negNormalIioRay])
+  · rw [bandPt_of_nonneg c hs, BoundaryPushout.seamCollar_of_nonpos _ _ _ _
+      (by rw [toSeam, coe_negDepth]; linarith), coe_inr]
+    congr 3
+    exact Subtype.ext (by simp [toSeam, coe_negDepth, posNormalIioRay_def])
+
+/-- Tau Ceti's seam collar is a smooth local diffeomorphism into the double. -/
+private theorem isLocalDiffeomorph_seamCollar :
+    IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) :=
+  BoundaryPushout.isLocalDiffeomorph_seamCollar c c _
+
+/-- The band piece is a smooth local diffeomorphism into the double. -/
+theorem isLocalDiffeomorph_bandIncl :
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandIncl c (n := n)) := fun q ↦
+  (((remodelDiffeomorph (endModelDiffeomorph n) _).symm.isLocalDiffeomorph q).comp
+    (hg := isLocalDiffeomorph_toSeam _)).comp
+    (hg := isLocalDiffeomorph_seamCollar c _) |>.congr_of_eventuallyEq
+    (.of_forall fun _ ↦ bandPt_eq_seamCollar c _)
 
 /-- The three pieces of the double: the two copies of the interior of `W`, and the band. -/
 inductive Piece
@@ -529,11 +673,6 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 @[simp] theorem pieceMap_band : pieceMap c .band = bandIncl c := (rfl)
 
-private theorem isOpenEmbedding_pieceMap : ∀ j, IsOpenEmbedding (pieceMap c j)
-  | .inl => isOpenEmbedding_inlInterior c
-  | .inr => isOpenEmbedding_inrInterior c
-  | .band => isOpenEmbedding_bandIncl c
-
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem exists_pieceMap_eq (z : c.Double) : ∃ j y, pieceMap c j y = z := by
   have h0 : (0 : ℝ) ∈ bandInterval := by simp
@@ -556,61 +695,12 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 theorem iUnion_range_pieceMap : ⋃ j, range (pieceMap c (n := n) (W := W) j) = univ :=
   eq_univ_of_forall fun z ↦ mem_iUnion.2 <| (exists_pieceMap_eq c z).imp fun _ ↦ id
 
-/-! The transition maps between the pieces are read in `c.WithEnd`: the first copy of the interior
-and the band sit in it as the interior of `W` and the end piece `(-1, 1) × ∂W`, and so do the
-second copy and the band reflected by `s ↦ -s`. -/
-
-private theorem endMap_of_nonpos {s : bandInterval} (hs : (s : ℝ) ≤ 0)
-    (x : (𝓡∂ (n + 1)).boundary W) :
-    WithEnd.endMap c (s, x) =
-      WithEnd.inclusion c (c (x, negNormalIioRay bandInterval_subset s)) := by
-  have h := WithEnd.endMap_neg_eq_inclusion c x (negNormalIioRay bandInterval_subset s)
-  rwa [negNormalIioRay_coe_apply_of_nonpos bandInterval_subset hs, neg_neg] at h
-
-private theorem endMap_neg_of_nonneg {s : bandInterval} (hs : 0 ≤ (s : ℝ))
-    (x : (𝓡∂ (n + 1)).boundary W) :
-    WithEnd.endMap c (-s, x) =
-      WithEnd.inclusion c (c (x, posNormalIioRay bandInterval_subset_Iio s)) := by
-  have h := WithEnd.endMap_neg_eq_inclusion c x (posNormalIioRay bandInterval_subset_Iio s)
-  rwa [posNormalIioRay_coe_apply_of_nonneg bandInterval_subset_Iio hs] at h
-
-private theorem inl_eq_bandPt_iff (p : (𝓡∂ (n + 1)).interior W)
-    (q : bandInterval × (𝓡∂ (n + 1)).boundary W) :
-    inl c p.val = bandPt c q ↔ WithEnd.inclusion c p.val = WithEnd.endMap c (q.1, q.2) := by
-  obtain ⟨s, x⟩ := q
-  rcases le_total (s : ℝ) 0 with hs | hs
-  · rw [bandPt_of_nonpos c hs, endMap_of_nonpos c hs]
-    exact ⟨fun h ↦ congrArg _ (inl_injective c h),
-      fun h ↦ congrArg _ (WithEnd.inclusion_injective c h)⟩
-  · rw [bandPt_of_nonneg c hs]
-    refine iff_of_false
-      (fun h ↦ disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary p.property
-        ((inl_eq_inr_iff c).1 h).2) fun h ↦ ?_
-    exact disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary p.property
-      ((WithEnd.eq_of_inclusion_eq_endMap c hs h).symm ▸ x.property)
-
-private theorem inr_eq_bandPt_iff (p : (𝓡∂ (n + 1)).interior W)
-    (q : bandInterval × (𝓡∂ (n + 1)).boundary W) :
-    inr c p.val = bandPt c q ↔ WithEnd.inclusion c p.val = WithEnd.endMap c (-q.1, q.2) := by
-  obtain ⟨s, x⟩ := q
-  rcases le_total 0 (s : ℝ) with hs | hs
-  · rw [bandPt_of_nonneg c hs, endMap_neg_of_nonneg c hs]
-    exact ⟨fun h ↦ congrArg _ (inr_injective c h),
-      fun h ↦ congrArg _ (WithEnd.inclusion_injective c h)⟩
-  · rw [bandPt_of_nonpos c hs]
-    refine iff_of_false (fun h ↦ ?_) fun h ↦ ?_
-    · obtain ⟨h₁, h₂⟩ := (inl_eq_inr_iff c).1 h.symm
-      exact (disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary p.property) (h₁ ▸ h₂)
-    · exact (disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary p.property)
-        ((WithEnd.eq_of_inclusion_eq_endMap c (neg_nonneg.2 hs) h).symm ▸ x.property)
-
-/-- The interior of `W`, in `c.WithEnd`. -/
-private def interiorEnd (p : (𝓡∂ (n + 1)).interior W) : c.WithEnd := WithEnd.inclusion c p.val
-
-private theorem isLocalDiffeomorph_interiorEnd :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (interiorEnd c) := fun p ↦
-  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
-    (hg := WithEnd.isLocalDiffeomorphAt_inclusion c p.property)
+/-- Each piece is a smooth local diffeomorphism into the double. -/
+theorem isLocalDiffeomorph_pieceMap : ∀ j : Piece,
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (pieceMap c j)
+  | .inl => isLocalDiffeomorph_inlInterior c
+  | .inr => isLocalDiffeomorph_inrInterior c
+  | .band => isLocalDiffeomorph_bandIncl c
 
 /-- The coordinates `(s, x)` of a point of the band, as a point of `ℝ × ∂W`. -/
 private def bandCoord : BandPiece n W → ℝ × (𝓡∂ (n + 1)).boundary W :=
@@ -629,86 +719,6 @@ private theorem isLocalDiffeomorph_bandCoord :
     IsLocalDiffeomorph (𝓡 (n + 1)) (𝓘(ℝ).prod (𝓡 n)) ∞ (bandCoord (n := n) (W := W)) :=
   fun q ↦ ((remodelDiffeomorph (endModelDiffeomorph n) _).symm.isLocalDiffeomorph q).comp
     (hg := (isLocalDiffeomorph_subtype_val.prodMap isLocalDiffeomorph_id) _)
-
-/-- The band, in `c.WithEnd`. -/
-private def bandEnd (q : BandPiece n W) : c.WithEnd := WithEnd.endMap c (bandCoord q)
-
-/-- The band reflected by `s ↦ -s`, in `c.WithEnd`. -/
-private def bandEndNeg (q : BandPiece n W) : c.WithEnd :=
-  WithEnd.endMap c (Prod.map Neg.neg id (bandCoord q))
-
-private theorem isLocalDiffeomorph_bandEnd :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandEnd c) := fun q ↦
-  (isLocalDiffeomorph_bandCoord q).comp (hg := WithEnd.isLocalDiffeomorphOn_endMap c
-    ⟨bandCoord q, (bandCoord_mem q).1.1, trivial⟩)
-
-private theorem isLocalDiffeomorph_bandEndNeg :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandEndNeg c) := fun q ↦
-  ((isLocalDiffeomorph_bandCoord q).comp
-    (hg := (isLocalDiffeomorph_neg _).prodMap (isLocalDiffeomorph_id _))).comp
-    (hg := WithEnd.isLocalDiffeomorphOn_endMap c
-      ⟨Prod.map Neg.neg id (bandCoord q), neg_lt_neg (bandCoord_mem q).1.2, trivial⟩)
-
-private theorem exists_transition : ∀ (j k : Piece) (x : piece n W j) (y : piece n W k),
-    pieceMap c j x = pieceMap c k y → ∃ T : piece n W j → piece n W k,
-      ContMDiffAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ T x ∧ pieceMap c k ∘ T =ᶠ[𝓝 x] pieceMap c j
-  | .inl, .inl, _, _, _ | .inr, .inr, _, _, _ | .band, .band, _, _, _ =>
-    ⟨id, contMDiffAt_id, .rfl⟩
-  | .inl, .inr, x, _, h =>
-    absurd ((inl_eq_inr_iff c).1 h).2
-      (disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary x.property)
-  | .inr, .inl, _, y, h =>
-    absurd ((inl_eq_inr_iff c).1 h.symm).2
-      (disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary y.property)
-  | .inl, .band, x, y, h =>
-    (isLocalDiffeomorph_interiorEnd c x).exists_contMDiffAt_transition
-      (isLocalDiffeomorph_bandEnd c y) ((inl_eq_bandPt_iff c x _).1 h)
-      fun u _ huv ↦ (inl_eq_bandPt_iff c u _).2 huv
-  | .band, .inl, x, y, h =>
-    (isLocalDiffeomorph_bandEnd c x).exists_contMDiffAt_transition
-      (isLocalDiffeomorph_interiorEnd c y) ((inl_eq_bandPt_iff c y _).1 h.symm).symm
-      fun _ v huv ↦ ((inl_eq_bandPt_iff c v _).2 huv.symm).symm
-  | .inr, .band, x, y, h =>
-    (isLocalDiffeomorph_interiorEnd c x).exists_contMDiffAt_transition
-      (isLocalDiffeomorph_bandEndNeg c y) ((inr_eq_bandPt_iff c x _).1 h)
-      fun u _ huv ↦ (inr_eq_bandPt_iff c u _).2 huv
-  | .band, .inr, x, y, h =>
-    (isLocalDiffeomorph_bandEndNeg c x).exists_contMDiffAt_transition
-      (isLocalDiffeomorph_interiorEnd c y) ((inr_eq_bandPt_iff c y _).1 h.symm).symm
-      fun _ v huv ↦ ((inr_eq_bandPt_iff c v _).2 huv.symm).symm
-
-/-- The atlas of the double, glued from those of the two copies of the interior of `W` and of the
-band `(-1, 1) × ∂W`. -/
-@[instance_reducible]
-def chartedSpaceDouble : ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) c.Double :=
-  chartedSpaceOfIsOpenEmbedding (isOpenEmbedding_pieceMap c) (exists_pieceMap_eq c)
-
-instance instChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) c.Double :=
-  chartedSpaceDouble c
-
-/-- The double of `W` along a smooth collar is a smooth manifold without boundary. -/
-instance instIsManifold : IsManifold (𝓡 (n + 1)) ∞ c.Double :=
-  isManifold_chartedSpaceOfIsOpenEmbedding _ _ (exists_transition c)
-
-/-- Each piece is a smooth local diffeomorphism into the double. -/
-theorem isLocalDiffeomorph_pieceMap (j : Piece) :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (pieceMap c j) :=
-  isLocalDiffeomorph_chartedSpaceOfIsOpenEmbedding _ _ (exists_transition c) j
-
-/-- The band piece is a smooth local diffeomorphism into the double. -/
-theorem isLocalDiffeomorph_bandIncl :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandIncl c (n := n)) :=
-  isLocalDiffeomorph_pieceMap c .band
-
-/-- The first copy of the interior of `W` is a smooth local diffeomorphism into the double. -/
-theorem isLocalDiffeomorph_inlInterior :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (inlInterior c) :=
-  isLocalDiffeomorph_pieceMap c .inl
-
-/-- The second copy of the interior of `W` is a smooth local diffeomorphism into the double. -/
-theorem isLocalDiffeomorph_inrInterior :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (inrInterior c) :=
-  isLocalDiffeomorph_pieceMap c .inr
 
 /-- On `(-1, 1) × ∂W`, the band map is a smooth local diffeomorphism. -/
 theorem isLocalDiffeomorphOn_bandMap :
@@ -840,21 +850,14 @@ theorem bandProj_bandMap {s : ℝ} (hs : s ∈ Ioo (-1) 1) (x : (𝓡∂ (n + 1)
 /-- The projection of the band onto `∂W` is smooth on the band. -/
 theorem contMDiffOn_bandProj :
     ContMDiffOn (𝓡 (n + 1)) (𝓡 n) ∞ (bandProj c) (bandMap c '' (Ioo (-1) 1 ×ˢ univ)) := by
-  have himage : bandMap c '' (Ioo (-1) 1 ×ˢ univ) = range (pieceMap c .band) :=
-    (range_bandIncl c).symm
-  have hcomp (q : BandPiece n W) : bandProj c (bandIncl c q) = (bandCoord q).2 := by
-    rw [← bandMap_bandCoord, bandProj_bandMap c (bandCoord_mem q).1]
-  have : Nonempty (piece n W .band) :=
-    ⟨remodelDiffeomorph (endModelDiffeomorph n) (bandInterval × (𝓡∂ (n + 1)).boundary W)
-      (⟨0, by simp⟩, Classical.arbitrary _)⟩
-  have hsymm := contMDiffOn_symm_chartedSpaceOfIsOpenEmbedding (isOpenEmbedding_pieceMap c)
-    (exists_pieceMap_eq c) (exists_transition c) .band
-  rw [himage]
-  refine ((contMDiff_snd.comp (isLocalDiffeomorph_bandCoord.contMDiff)).comp_contMDiffOn
-    hsymm).congr ?_
+  rw [← range_bandIncl]
   rintro _ ⟨q, rfl⟩
-  exact (hcomp q).trans (congrArg (Prod.snd ∘ bandCoord)
-    ((isOpenEmbedding_pieceMap c .band).toOpenPartialHomeomorph_left_inv _ (x := q)).symm)
+  -- Read on the band piece, the projection is the second coordinate.
+  have hcomp : bandProj c ∘ bandIncl c = Prod.snd ∘ bandCoord (n := n) (W := W) := funext fun q ↦ by
+    rw [comp_apply, ← bandMap_bandCoord, bandProj_bandMap c (bandCoord_mem q).1, comp_apply]
+  refine (((isLocalDiffeomorph_bandIncl c q).contMDiffAt_comp_iff le_rfl).1 ?_).contMDiffWithinAt
+  rw [hcomp]
+  exact (contMDiff_snd.comp isLocalDiffeomorph_bandCoord.contMDiff).contMDiffAt
 
 end Double
 
