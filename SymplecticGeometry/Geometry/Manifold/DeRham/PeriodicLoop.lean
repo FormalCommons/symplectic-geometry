@@ -18,20 +18,20 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 /-!
 # Exactness of closed `1`-forms from their periods on periodic loops
 
-Tau Ceti's `TauCeti.mem_exactForms_one_iff_forall_pathIntegral_eq_zero` detects exactness of a
-closed smooth real `1`-form by its integrals along smooth curves `γ : ℝ → M` with
-`γ 0 = γ 1 = x₀`. Such a curve need not be periodic. This file shows that the integrals along
-smooth `1`-periodic curves `c : ℝ → M` over `[0, 1]` detect exactness as well.
+Tau Ceti's `TauCeti.mem_exactForms_one_iff_forall_loop_pathIntegral_eq_zero` detects exactness of
+a closed smooth real `1`-form by its integrals along smooth curves `γ : ℝ → M` with
+`γ 0 = γ 1`. Such a curve need not be periodic. This file shows that the integrals along
+smooth `1`-periodic curves `c : ℝ → M` over `[0, 1]` detect exactness as well, on any
+finite-dimensional Hausdorff manifold, connected or not, with or without boundary. A curve `γ`
+with `γ 0 = γ 1` is first flattened near both ends by the collared smooth transition
+`ρ = TauCeti.collaredSmoothTransition` and then periodized: `c t = γ (ρ (fract t))`, which is
+smooth by `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`. On `(0, 1)` the curve `c` is
+`γ ∘ ρ`, whose integral is that of `γ` by reparametrization invariance
+(`TauCeti.pathIntegral_comp`).
 
-There are two versions, neither of which implies the other. The first needs a preconnected
-manifold, which may have a boundary. A curve `γ` with `γ 0 = γ 1` is first flattened near both
-ends by the collared smooth transition `ρ = TauCeti.collaredSmoothTransition` and then
-periodized: `c t = γ (ρ (fract t))`, which is smooth by
-`TauCeti.contMDiff_comp_collaredSmoothTransition_fract`. On `(0, 1)` the curve `c` is `γ ∘ ρ`,
-whose integral is that of `γ` by reparametrization invariance (`TauCeti.pathIntegral_comp`).
-
-The second needs a manifold without boundary, connected or not, and goes through the periods on
-`H₁(M; ℤ)` (`TauCeti.deRhamCohomology.homologyPeriod`), which determine a class of degree one.
+On a manifold without boundary, a class of degree one is zero as soon as its periods
+(`TauCeti.deRhamCohomology.homologyPeriod`) vanish on the classes in `H₁(M; ℤ)` of the loops
+given by smooth `1`-periodic curves.
 The classes of loops generate `H₁(M; ℤ)`
 (`TauCeti.HurewiczOne.mem_of_forall_H₁AddEquivHomology_loopClass_mem`), and each loop is
 homotopic to one given by a smooth `1`-periodic curve (`Path.exists_homotopic_contMDiff_periodic`).
@@ -41,15 +41,11 @@ homotopic to one given by a smooth `1`-periodic curve (`Path.exists_homotopic_co
 * `TauCeti.pathIntegral_comp_collaredSmoothTransition_fract`: the integral over `[0, 1]` along
   the periodization `t ↦ γ (ρ (fract t))` of a curve `γ` is that along `γ`.
 * `TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`: a closed smooth real
-  `1`-form on a preconnected manifold is exact exactly when its integrals over `[0, 1]` along all
-  smooth `1`-periodic curves vanish.
+  `1`-form is exact exactly when its integrals over `[0, 1]` along all smooth `1`-periodic curves
+  vanish.
 * `TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`: on a Hausdorff
   manifold without boundary, a class of degree one whose periods vanish on the classes of loops
   given by smooth `1`-periodic curves is zero.
-* `TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`: the
-  previous result read through line integrals. On a Hausdorff manifold without boundary,
-  connected or not, a closed smooth real `1`-form is exact exactly when its integrals over
-  `[0, 1]` along all smooth `1`-periodic curves vanish.
 
 ## References
 
@@ -90,26 +86,20 @@ theorem pathIntegral_comp_collaredSmoothTransition_fract [IsManifold I 1 M]
       (hρ.continuous_deriv le_rfl).continuousOn,
     collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
-/-- **Periodic loops detect exactness.** A closed smooth real `1`-form on a preconnected manifold
-is exact exactly when its integral over `[0, 1]` along every smooth `1`-periodic curve vanishes.
-
-On a manifold without boundary, connected or not, see
-`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`. -/
+/-- **Periodic loops detect exactness.** A closed smooth real `1`-form on a finite-dimensional
+Hausdorff manifold, connected or not, is exact exactly when its integral over `[0, 1]` along
+every smooth `1`-periodic curve vanishes. -/
 theorem mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero [FiniteDimensional ℝ E]
-    [T2Space M] [IsManifold I ∞ M] [PreconnectedSpace M] {φ : SmoothForm I M ℝ 1}
-    (hφ : φ ∈ closedForms I M 1) :
+    [T2Space M] [IsManifold I ∞ M] {φ : SmoothForm I M ℝ 1} (hφ : φ ∈ closedForms I M 1) :
     φ ∈ exactForms I M 1 ↔ ∀ c : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I ∞ c → Function.Periodic c 1 →
       pathIntegral (φ : RoughForm I M ℝ 1) c 0 1 = 0 := by
   refine ⟨fun he c hc hcp ↦ pathIntegral_eq_zero_of_mem_exactForms he (hc.of_le (by simp))
     (by simpa using (hcp 0).symm), fun h ↦ ?_⟩
-  rcases isEmpty_or_nonempty M with hM | ⟨⟨x₀⟩⟩
-  · convert (exactForms I M 1).zero_mem
-    exact SmoothBundleForm.ext fun x ↦ isEmptyElim x
-  rw [mem_exactForms_one_iff_forall_pathIntegral_eq_zero hφ x₀]
-  intro γ hγ hγ₀ hγ₁
+  rw [mem_exactForms_one_iff_forall_loop_pathIntegral_eq_zero hφ]
+  intro γ hγ hγ₀₁
   rw [← pathIntegral_comp_collaredSmoothTransition_fract (φ.isSmoothForm.of_le (by simp))
     (hγ.of_le (by simp))]
-  exact h _ (contMDiff_comp_collaredSmoothTransition_fract le_rfl hγ (hγ₀.trans hγ₁.symm))
+  exact h _ (contMDiff_comp_collaredSmoothTransition_fract le_rfl hγ hγ₀₁)
     ((Int.fract_periodic ℝ).comp (γ ∘ collaredSmoothTransition))
 
 section Boundaryless
@@ -126,7 +116,8 @@ every loop that agrees on `[0, 1]` with a smooth `1`-periodic curve is zero. The
 not be connected.
 
 For the same criterion stated with line integrals see
-`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`. -/
+`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`, which needs no boundary
+hypothesis. -/
 theorem deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
     {c : deRhamCohomology I M 1}
     (h : ∀ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I ∞ γ → Function.Periodic γ 1 →
@@ -140,25 +131,6 @@ theorem deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
   obtain ⟨γ, hγ, hγp, q, hq, hpq⟩ := Path.exists_homotopic_contMDiff_periodic (J := I) ⊤ p
   rw [AddMonoidHom.mem_ker, loopClass_eq_of_homotopic hpq]
   exact h γ hγ hγp q hq
-
-/-- **Periodic loops detect exactness on a manifold without boundary.** On a Hausdorff manifold
-without boundary, connected or not, a closed smooth real `1`-form is exact exactly when its
-integral over `[0, 1]` along every smooth `1`-periodic curve vanishes.
-
-This is `TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero` read
-through line integrals. On a preconnected manifold, which may have a boundary, see
-`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`. -/
-theorem mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless
-    {φ : SmoothForm I M ℝ 1} (hφ : φ ∈ closedForms I M 1) :
-    φ ∈ exactForms I M 1 ↔ ∀ c : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I ∞ c → Function.Periodic c 1 →
-      pathIntegral (φ : RoughForm I M ℝ 1) c 0 1 = 0 := by
-  refine ⟨fun he c hc hcp ↦ pathIntegral_eq_zero_of_mem_exactForms he (hc.of_le (by simp))
-    (by simpa using (hcp 0).symm), fun h ↦ ?_⟩
-  rw [← deRhamCohomology.mk_eq_zero_iff I 1 ⟨φ, hφ⟩]
-  refine deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
-    fun γ hγ hγp x q hq ↦ ?_
-  rw [deRhamCohomology.homologyPeriod_mk_loopClass _ (hγ.of_le (by simp)) hq]
-  exact h γ hγ hγp
 
 end Boundaryless
 

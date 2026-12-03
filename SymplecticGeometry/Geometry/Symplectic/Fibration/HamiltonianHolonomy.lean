@@ -103,7 +103,7 @@ curvature of [McDuffSalamon2017] is its negative.
   Hamiltonian holonomy around discs; the fibre need not be connected. For a vertically closed
   connection two-form, the period formula above and the vanishing of its inner integral kill every
   period of `ι(X_s)σ` on a smooth periodic loop. Since `ι(X_s)σ` is closed, it is exact
-  (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`), so the
+  (`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), so the
   holonomy diffeotopy is Hamiltonian and its end, the holonomy of the boundary loop, lies in the
   Hamiltonian group.
 * `HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero`, in the namespace
@@ -553,7 +553,7 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature
   -- Every period of `ι(X_s)σ` on a smooth periodic loop vanishes, so the diffeotopy is
   -- Hamiltonian.
   have hHam := (Diffeotopy.isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms hΦ).2
-    fun s ↦ (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless
+    fun s ↦ (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero
       (Diffeotopy.interiorₗ_smoothVelocity_mem_closedForms _ hσ.isClosed hΦ s)).2 fun c hc hcp ↦ by
         have hs : Δ ((s : ℝ), 0) ∈ (A.trivAt b).baseSet := (hΔ.apply_seam s).symm ▸ hb
         rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ

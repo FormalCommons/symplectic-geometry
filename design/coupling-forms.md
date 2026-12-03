@@ -299,7 +299,7 @@ and `HamiltonianCurvature.lean`; the latter imports `Curvature.lean` through
   loop $\theta\mapsto C(s,t,\theta)$ in one fibre, plus a $\theta$-derivative
   that integrates to zero. If the curvature is Hamiltonian, every period of
   $\iota(X_s)\sigma$ vanishes, so it is exact, connected `F` or not
-  (`mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero_of_boundaryless`), the diffeotopy is
+  (`mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`), the diffeotopy is
   Hamiltonian by `isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms`,
   and its end, the holonomy, lies in `hamiltonianGroup`.
 - `hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy` (1 ⇒ 2): fix `b`,
