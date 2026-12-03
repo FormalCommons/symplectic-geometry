@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Data.Matrix.Mul
 import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
+import TauCeti.Analysis.Matrix.EntrywiseOpNorm
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
@@ -217,6 +218,7 @@ theorem contDiff_toEuclideanCLM_symmKernelChart (a : σ) {k : WithTop ℕ∞} :
   exact toEuclideanCLMContinuousLinearEquiv.contDiff.comp
     (contDiff_pi.2 fun i ↦ contDiff_pi.2 fun j ↦ hentry i j)
 
+open scoped Matrix.Norms.L2Operator in
 /-- The chart is bounded where its variables are: if all coordinates of `y` have norm at most
 `B ≥ 1`, then `symmKernelChart a y` has operator norm at most `(1 + √n B)² n² B`, where
 `n = card σ`. -/
@@ -239,16 +241,16 @@ theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
   have hT : ‖toEuclideanCLM (n := σ) (𝕜 := ℂ)
       (of (fun i j ↦ if h : i ≠ a ∧ j ≠ a then y (.inr s(⟨i, h.1⟩, ⟨j, h.2⟩)) else 0))‖ ≤
         Fintype.card σ ^ 2 * B := by
-    refine (norm_toEuclideanCLM_le_sum_norm_apply _).trans ?_
     have (i j : σ) : ‖of (fun i j ↦ if h : i ≠ a ∧ j ≠ a then
         y (.inr s(⟨i, h.1⟩, ⟨j, h.2⟩)) else 0) i j‖ ≤ B := by
       rw [of_apply]
       split_ifs
       · exact hy _
       · simpa using zero_le_one.trans hB
-    calc _ ≤ ∑ _i : σ, ∑ _j : σ, B :=
-          Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ this i j
-      _ = Fintype.card σ ^ 2 * B := by simp [sq, mul_assoc]
+    rw [l2_opNorm_toEuclideanCLM]
+    refine (l2_opNorm_le_card_mul_of_norm_apply_le this).trans ?_
+    gcongr
+    exact_mod_cast Nat.le_self_pow two_ne_zero _
   rw [symmKernelChart_def, map_mul, map_mul]
   refine (norm_mul_le _ _).trans
     ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
