@@ -212,12 +212,13 @@ theorem baseSet_clutching (x : X × ℙ ℂ (Fin 2 → ℂ)) :
 /-- The transitions of the clutched core: the chart expressions, in the charts of the pullback of
 `E`, of the gluing cocycle of `clutchingAut E f` from the side of one chart to that of the other.
 -/
-theorem coordChange_clutching (x y b : X × ℙ ℂ (Fin 2 → ℂ)) :
+theorem coordChange_clutching {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
+    (hb : b ∈ (E.clutching f).core.baseSet x ∩ (E.clutching f).core.baseSet y) :
     (E.clutching f).core.coordChange x y b =
       (E.pullback ContinuousMap.fst).core.inChartCoordinates (E.pullback ContinuousMap.fst).core
         x y b (glueCocycle (clutchingAut E f) (glueIndex (Prod.snd ⁻¹' innerDisc) x)
           (glueIndex (Prod.snd ⁻¹' innerDisc) y) b) :=
-  coordChange_glue _ _ _ _ _ x y b
+  coordChange_glue _ _ _ _ _ hb
 
 /-- **The clutched core over each disc.** The restriction of `E.clutching f` to `X × innerDisc`
 (for `s = true`) or to `X × outerDisc` (for `s = false`) is isomorphic to that of the pullback of
@@ -279,13 +280,15 @@ of `X` with the annulus, the transition of the clutched core is the fibre map of
 retraction of `b`, read in the two charts of `E`. -/
 theorem coordChange_clutching_of_notMem_of_mem {x y : X × ℙ ℂ (Fin 2 → ℂ)}
     (hx : x.2 ∉ innerDisc) (hy : y.2 ∈ innerDisc)
-    {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc) :
+    {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc)
+    (hb' : b.1 ∈ E.core.baseSet x.1 ∩ E.core.baseSet y.1) :
     (E.clutching f).core.coordChange x y b =
       (E.core.coordChange b.1 y.1 b.1).comp
         ((f.hom.fiberMap (clutchingMap X ⟨b, hb⟩)).comp (E.core.coordChange x.1 b.1 b.1)) := by
   refine (coordChange_glue_of_notMem_of_mem (U := Prod.snd ⁻¹' innerDisc)
     (V := Prod.snd ⁻¹' outerDisc)
-    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb).trans ?_
+    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb
+    ⟨mem_baseSet_pullback.2 hb'.1, mem_baseSet_pullback.2 hb'.2⟩).trans ?_
   simp only [fiberMap_clutchingAut_hom, coordChange_pullback, ContinuousMap.fst_apply]
 
 /-- From a chart over the inner disc to a chart over the outer disc, at a point `b` of the product
@@ -293,13 +296,15 @@ of `X` with the annulus, the transition of the clutched core is the fibre map of
 radial retraction of `b`, read in the two charts of `E`. -/
 theorem coordChange_clutching_of_mem_of_notMem {x y : X × ℙ ℂ (Fin 2 → ℂ)}
     (hx : x.2 ∈ innerDisc) (hy : y.2 ∉ innerDisc)
-    {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc) :
+    {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc)
+    (hb' : b.1 ∈ E.core.baseSet x.1 ∩ E.core.baseSet y.1) :
     (E.clutching f).core.coordChange x y b =
       (E.core.coordChange b.1 y.1 b.1).comp
         ((f.inv.fiberMap (clutchingMap X ⟨b, hb⟩)).comp (E.core.coordChange x.1 b.1 b.1)) := by
   refine (coordChange_glue_of_mem_of_notMem (U := Prod.snd ⁻¹' innerDisc)
     (V := Prod.snd ⁻¹' outerDisc)
-    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb).trans ?_
+    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb
+    ⟨mem_baseSet_pullback.2 hb'.1, mem_baseSet_pullback.2 hb'.2⟩).trans ?_
   simp only [fiberMap_clutchingAut_inv, coordChange_pullback, ContinuousMap.fst_apply]
 
 /-! ### Clutching by the identity -/
@@ -395,29 +400,52 @@ theorem clutchingAut_tensorIsoPullback :
 
 /-- The transitions of the clutching of `E₁ ⊕ E₂` by the block-diagonal family of `f₁` and `f₂`
 are those of the Whitney sum of the clutching of `E₁` by `f₁` and that of `E₂` by `f₂`. -/
-theorem coordChange_clutching_whitneyMapIsoPullback (x y b : X × ℙ ℂ (Fin 2 → ℂ)) :
+theorem coordChange_clutching_whitneyMapIsoPullback {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
+    (hb : b ∈ (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet x ∩
+      (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet y) :
     ((whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂)).core.coordChange x y b =
       (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.coordChange x y b := by
   have hc := clutching_def (whitneySum E₁ E₂) (whitneyMapIsoPullback f₁ f₂)
   rw [clutchingAut_whitneyMapIsoPullback, glue_eqToIso_trans_trans_eqToIso _ _ _
     (pullback_whitneySum E₁ E₂ _) _ (pullback_whitneySum _ _ _), ← whitneyMapIsoPullback_def] at hc
   refine eq_of_heq ((congr_arg_heq (fun A ↦ A.core.coordChange x y b) hc).trans
-    (heq_of_eq (coordChange_glue_whitneyMapIsoPullback _ _ _ _ _ x y b) |>.trans ?_))
+    (heq_of_eq (coordChange_glue_whitneyMapIsoPullback _ _ _ _ _ hb) |>.trans ?_))
   exact congr_arg_heq (fun A ↦ A.core.coordChange x y b)
     (congrArg₂ whitneySum (clutching_def E₁ f₁) (clutching_def E₂ f₂)).symm
 
 /-- The transitions of the clutching of `E₁ ⊗ E₂` by the tensor product of `f₁` and `f₂` are those
 of the tensor product of the clutching of `E₁` by `f₁` and that of `E₂` by `f₂`. -/
-theorem coordChange_clutching_tensorIsoPullback (x y b : X × ℙ ℂ (Fin 2 → ℂ)) :
+theorem coordChange_clutching_tensorIsoPullback {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
+    (hb : b ∈ (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet x ∩
+      (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet y) :
     ((E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂)).core.coordChange x y b =
       (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.coordChange x y b := by
   have hc := clutching_def (E₁ ⊗ E₂) (tensorIsoPullback f₁ f₂)
   rw [clutchingAut_tensorIsoPullback, glue_eqToIso_trans_trans_eqToIso _ _ _
     (pullback_tensorObj E₁ E₂ _) _ (pullback_tensorObj _ _ _), ← tensorIsoPullback_def] at hc
   refine eq_of_heq ((congr_arg_heq (fun A ↦ A.core.coordChange x y b) hc).trans
-    (heq_of_eq (coordChange_glue_tensorIsoPullback _ _ _ _ _ x y b) |>.trans ?_))
+    (heq_of_eq (coordChange_glue_tensorIsoPullback _ _ _ _ _ hb) |>.trans ?_))
   exact congr_arg_heq (fun A ↦ A.core.coordChange x y b)
     (congrArg₂ (· ⊗ ·) (clutching_def E₁ f₁) (clutching_def E₂ f₂)).symm
+
+/-- The charts of the clutching of `E₁ ⊕ E₂` lie in those of the Whitney sum of the clutchings. -/
+private theorem baseSet_clutching_whitneyMapIsoPullback_subset (x : X × ℙ ℂ (Fin 2 → ℂ)) :
+    ((whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂)).core.baseSet x ⊆
+      (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet x := by
+  intro b hb
+  rw [baseSet_clutching] at hb
+  exact ⟨by rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩,
+    by rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩⟩
+
+/-- The charts of the clutching of `E₁ ⊗ E₂` lie in those of the tensor product of the
+clutchings. -/
+private theorem baseSet_clutching_tensorIsoPullback_subset (x : X × ℙ ℂ (Fin 2 → ℂ)) :
+    ((E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂)).core.baseSet x ⊆
+      (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet x := by
+  intro b hb
+  rw [baseSet_clutching] at hb
+  exact ⟨by rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩,
+    by rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩⟩
 
 /-- **Clutching a Whitney sum.** The clutching of `E₁ ⊕ E₂` by the block-diagonal family of `f₁`
 and `f₂` is isomorphic to the Whitney sum of the clutching of `E₁` by `f₁` and that of `E₂` by
@@ -425,9 +453,11 @@ and `f₂` is isomorphic to the Whitney sum of the clutching of `E₁` by `f₁`
 def clutchingWhitneySumIso :
     (whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂) ≅
       whitneySum (E₁.clutching f₁) (E₂.clutching f₂) :=
-  constIso (fun _ _ hb ↦ ⟨⟨hb.1.1, hb.2⟩, hb.1.2, hb.2⟩) (ContinuousLinearEquiv.refl 𝕜 _)
-    fun x y b _ _ ↦ by
-      rw [coordChange_clutching_whitneyMapIsoPullback]
+  constIso (baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂) (ContinuousLinearEquiv.refl 𝕜 _)
+    fun x y b hx hy ↦ by
+      rw [coordChange_clutching_whitneyMapIsoPullback f₁ f₂
+        ⟨baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂ x hx,
+          baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂ y hy⟩]
       -- Composition with the identity, once the ranks of the fibre models are unfolded.
       rfl
 
@@ -456,9 +486,11 @@ families `f₁` and `f₂` is isomorphic to the tensor product of the clutching 
 that of `E₂` by `f₂`, by the identity in coordinates. -/
 def clutchingTensorIso :
     (E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂) ≅ E₁.clutching f₁ ⊗ E₂.clutching f₂ :=
-  constIso (fun _ _ hb ↦ ⟨⟨hb.1.1, hb.2⟩, hb.1.2, hb.2⟩) (ContinuousLinearEquiv.refl 𝕜 _)
-    fun x y b _ _ ↦ by
-      rw [coordChange_clutching_tensorIsoPullback]
+  constIso (baseSet_clutching_tensorIsoPullback_subset f₁ f₂) (ContinuousLinearEquiv.refl 𝕜 _)
+    fun x y b hx hy ↦ by
+      rw [coordChange_clutching_tensorIsoPullback f₁ f₂
+        ⟨baseSet_clutching_tensorIsoPullback_subset f₁ f₂ x hx,
+          baseSet_clutching_tensorIsoPullback_subset f₁ f₂ y hy⟩]
       -- Composition with the identity, once the ranks of the fibre models are unfolded.
       rfl
 
@@ -875,9 +907,10 @@ private theorem continuous_lineEquiv :
     exact ContinuousAt.comp (g := discSection (side X y)) (f := fun p : CT X ↦ p.proj.2)
       (x := p₀) (continuousAt_discSection (mem_disc_side X y))
       (continuous_snd.comp (FiberBundle.continuous_proj _ _)).continuousAt
-  · filter_upwards [hdisc] with p hp
+  · filter_upwards [hdisc, hsrc] with p hp hs
     refine Eq.trans ?_ (coe_lineEquiv_apply X p.proj p.snd).symm
-    rw [VectorBundleCore.localTriv_apply, indexAt_eq, coordChange_clutching]
+    rw [VectorBundleCore.localTriv_apply, indexAt_eq, coordChange_clutching _ _
+      ⟨(clutchedLine X).mem_baseSet_self p.proj, (VectorBundleCore.mem_localTriv_source _ _ _).1 hs⟩]
     dsimp only
     -- Name the vector at the fibre type of the pullback of the trivial line, the source of the
     -- chart transition; the clutched core's fibre agrees with it only up to unfolding its rank.
