@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.ReducedSpace
 public import SymplecticGeometry.GroupTheory.GroupAction.SubMulAction
 public import TauCeti.Geometry.Manifold.PullbackGroupoid
 import SymplecticGeometry.Topology.Algebra.ProperAction.Basic
+import TauCeti.Algebra.Lie.Submodule.Finrank
 import TauCeti.Geometry.Lie.Subgroup.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
@@ -423,7 +424,7 @@ theorem finrank_quotientModelSpace_zeroLevel (z : h.zeroLevel) :
     (Lie.isotropy_eq_bot_of_stabilizer_eq_bot (hfree z hz))
     ((h.isSubmersion_quotientMk_zeroLevel hσ hfree hn).surjective_mfderiv (by simp) z)
     (h.ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator hσ hfree hn z)
-  rw [lieAnnihilator_zero, LieSubalgebra.topEquiv.toLinearEquiv.finrank_eq] at this
+  rw [lieAnnihilator_zero, LieSubalgebra.finrank_top] at this
   omega
 
 end Quotient
