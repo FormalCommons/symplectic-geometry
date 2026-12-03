@@ -125,25 +125,12 @@ theorem π_tensorHom_π_cubicalCrossProductPairToSingular :
       cubicalCrossProductToSingularApp k X Y ≫
         TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
           (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) := by
-  have h₂ := whiskerLeft_π_cubicalCrossProductRel k (ofSubset A).fst (ofSubset B)
-  have h₄ := π_cubicalToSingularRel k ((ofSubset B).prodLeft (ofSubset A).fst)
-  have h₅ := singularRelπ_naturality k (prodLeftToPreimageUnion A B)
-  rw [cubicalCrossProductPairToSingular_def, tensorHom_def'_assoc,
-    whiskerRight_π_cubicalCrossProductPair_assoc,
-    π_cubicalChainComplexProdToSingular, ← Category.assoc, ← Category.assoc, h₂,
-    cubicalCrossProductToSingularApp_def]
-  have key : cokernel.π ((normalizedCubicalChainComplex k).map ((ofSubset B).prodLeft X).map) ≫
-      cubicalToSingularRel k ((ofSubset B).prodLeft (ofSubset A).fst) ≫
-        TopPair.singularChainComplexMap (prodLeftToPreimageUnion A B) (ModuleCat.of k k) =
-      (cubicalToSingular k).app (X ⊗ Y) ≫ TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
-          (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) := by
-    refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h₄)).trans ?_
-    rw [Category.assoc, ← h₅]
-    exact congrArg (_ ≫ ·) ((congrArg (· ≫ _) ((congrArg (singularChains k).map
-      (prodLeftToPreimageUnion_fst A B)).trans ((singularChains k).map_id _))).trans
-        ((Category.id_comp _).trans (singularRelπ_eq k _)))
-  exact (Category.assoc (cubicalCrossProduct k X Y) _ _).trans
-    ((congrArg (cubicalCrossProduct k X Y ≫ ·) key).trans (Category.assoc _ _ _).symm)
+  rw [cubicalCrossProductPairToSingular_def, cubicalCrossProductToSingularApp_def]
+  -- The ambient space of the pair is `X ⊗ Y` only up to unfolding, so `rw` does not reach
+  -- `singularRelπ` there, and the composites are matched by terms.
+  exact (tensorHom_π_cubicalCrossProductPair_cubicalChainComplexProdToSingular k A B).trans
+    ((congrArg (cubicalCrossProduct k X Y ≫ (cubicalToSingular k).app (X ⊗ Y) ≫ ·)
+      (singularRelπ_eq k _)).trans (Category.assoc _ _ _).symm)
 
 /-- On `N(X; k) ⊗ N(Y; k)`, the comparison maps of the pairs followed by the shuffle map of the
 pairs are the absolute ones, `TauCeti.singularCrossProductOfCubicalApp`, followed by the

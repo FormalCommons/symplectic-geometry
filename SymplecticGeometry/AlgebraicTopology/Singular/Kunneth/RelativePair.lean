@@ -62,12 +62,8 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
 * `TopCat.shufflePair_coefficient_naturality` and
   `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
   objects.
-* `TopCat.singularHomologyCross_comp_singularHomologyπ_eq_singularHomologyCrossRelPair`: on
-  absolute classes, the cross product of the pairs is the absolute cross product followed by the
-  map to relative homology.
 
-The proofs adapt those of `TopCat.singularHomologyCrossRel_naturality` and
-`TopCat.singularHomologyCross_comp_singularHomologyπ` (Tau Ceti,
+The proofs adapt that of `TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
 `TauCeti/AlgebraicTopology/Singular/Kunneth/Relative.lean`) from the relative shuffle map
 `TopCat.shuffleRel` to the shuffle map of a product of pairs. The coefficient naturality adapts
 Tau Ceti's `TopCat.singularHomologyCross_coefficient_naturality`
@@ -326,38 +322,6 @@ theorem singularHomologyCrossRelPair_coefficient_naturality
   exact homologyCross_naturality_assoc _ _ p q n h _
 
 end Coefficients
-
-/-- **The cross product of two pairs on absolute classes.** Mapping the cross product `a × b` of
-`a ∈ Hₚ(X; R)` and `b ∈ H_q(Y; S)` to the relative homology of `(X × Y, A × Y ∪ X × B)` gives the
-cross product of the images of `a` in `Hₚ(X, A; R)` and of `b` in `H_q(Y, B; S)`. -/
-@[reassoc]
-theorem singularHomologyCross_comp_singularHomologyπ_eq_singularHomologyCrossRelPair
-    [PreservesColimitsOfShape WalkingParallelPair
-      (tensorLeft (((toSSet.obj X).chainComplex R).homology p))]
-    [PreservesColimitsOfShape WalkingParallelPair
-      (tensorRight (((toSSet.obj Y).chainComplex S).cycles q))]
-    [PreservesColimitsOfShape WalkingParallelPair
-      (tensorRight (((toSSet.obj Y).chainComplex S).X ((ComplexShape.down ℕ).prev q)))] :
-    singularHomologyCross X Y R S p q n h ≫
-        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyπ (R ⊗ S) n =
-      ((TopPair.ofSubset A).singularHomologyπ R p ⊗ₘ (TopPair.ofSubset B).singularHomologyπ S q) ≫
-        singularHomologyCrossRelPair X Y A B R S p q n h := by
-  -- Naturality of the algebraic cross product along `π ⊗ π`, and the defining property of the
-  -- shuffle map of the pairs; the singular homology maps are by definition maps on homology.
-  have hn := homologyCross_naturality_assoc (K := (toSSet.obj X).chainComplex R)
-    (L := (toSSet.obj Y).chainComplex S) ((TopPair.ofSubset A).singularChainComplexπ R)
-    ((TopPair.ofSubset B).singularChainComplexπ S) p q n h (homologyMap (shufflePair X Y A B R S) n)
-  rw [← homologyMap_comp] at hn
-  rw [TopPair.singularHomologyπ_ofSubset_eq_homologyMap]
-  -- `singularHomologyCross` writes the homology of `X × Y` as `singularHomologyFunctor`, which is
-  -- that of its singular chains only up to unfolding
-  dsimp only [TauCeti.singularHomologyFunctor_obj_obj_eq_toSSet_homology]
-  rw [singularHomologyCross_def, singularHomologyCrossRelPair_def, Category.assoc,
-    ← homologyMap_comp,
-    ← singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair]
-  -- `homologyCross_naturality` writes the tensor product of chain maps as
-  -- `HomologicalComplex.tensorHom`, which is `⊗ₘ` only up to unfolding the monoidal structure
-  exact hn.symm
 
 end CrossRelPair
 

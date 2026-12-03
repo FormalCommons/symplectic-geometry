@@ -256,8 +256,8 @@ theorem singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross (x : 
       ((congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
         (SSet.homologyMap_id _ _ n))
   replace hπ := hπ.symm.trans ((congrArg (· ≫ _) hid).trans (Category.id_comp _))
-  rw [localHomologyCross, ← Category.assoc,
-    ← TopCat.singularHomologyCross_comp_singularHomologyπ_eq_singularHomologyCrossRelPair]
+  rw [localHomologyCross, TopCat.singularHomologyCrossRelPair_def, ← Category.assoc,
+    ← TopCat.singularHomologyCross_comp_singularHomologyπ_union]
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((reassoc_of% hπ) _))
 
 /-- **Naturality of the cross product of local homology classes.** For maps `f : X → X'` and
