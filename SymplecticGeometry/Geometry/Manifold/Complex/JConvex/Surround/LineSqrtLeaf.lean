@@ -9,13 +9,16 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
+import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
 /-!
-# The profile from a line to the standard leaf
+# The profile from a line to the standard leaf, and its inverse
 
 For `γ ∈ (0, 1 / 100]`, `SymplecticGeometry.lineSqrtLeaf γ` is an explicit smooth convex profile
 `ψ : ℝ → ℝ` that is the line `L r = 1 + D r` near `0` and the standard shape
@@ -53,6 +56,26 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   the radii `r < 2 x` where `Q ≤ L + w₁`, and `S` has `63 / 128`. The joins keep it by
   `SymplecticGeometry.isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`, since there
   `w₁ ≤ x / 4`, `w₂ ≤ γ / 16` and all slopes are at most `1`.
+* The profile over `R`: `SymplecticGeometry.lineSqrtLeafOverR γ`, written `Θ`, is the inverse
+  of `ψ`, which is a strictly increasing bijection of `ℝ`
+  (`SymplecticGeometry.strictMono_lineSqrtLeaf`, `SymplecticGeometry.surjective_lineSqrtLeaf`).
+  It is smooth (`SymplecticGeometry.contDiff_lineSqrtLeafOverR`, by
+  `ContDiff.exists_orderIso_eq_contDiff_symm`), `(R - 1) / D` for `R ≤ 1 + D x / 2` and
+  `√(R² - 1) / 8` from `√(1 + 16 γ²) = S (γ / 2)` on
+  (`SymplecticGeometry.lineSqrtLeafOverR_eq_of_le`,
+  `SymplecticGeometry.lineSqrtLeafOverR_eq_of_ge`).
+  Its slope is `1 / ψ' (Θ R) ∈ [1 / 8, 1 / D]` and its second derivative
+  `-ψ'' (Θ R) / ψ' (Θ R)³ ≤ 0` (`SymplecticGeometry.deriv_lineSqrtLeafOverR_mem_Icc`,
+  `SymplecticGeometry.iteratedDeriv_two_lineSqrtLeafOverR`), by
+  `ContDiffAt.hasStrictDerivAt_to_local_left_inverse` and
+  `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`.
+* Its log-slope `e = R Θ' / Θ` over `R > 1`: `e - 1 = (ψ - r ψ') / (r ψ')` at `r = Θ R`
+  (`SymplecticGeometry.mul_deriv_lineSqrtLeafOverR_div_sub_one`), so `e > 1`, `e` is antitone,
+  and `e - 1 ≤ 1 / (D Θ R)`; it is `1 / (R - 1)` on the line and `1 / (R² - 1)` on the
+  standard part.
+* The margin over `R` (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtLeafOverR`): for `R > 1`
+  the leaf `r = Θ R` has the margin `b² / 65` of `ψ` at `Θ R`, by
+  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve` on the curve `R' ↦ (R'², Θ R'²)`.
 
 ## References
 
@@ -102,6 +125,11 @@ theorem lineSqrtLeafQuadSlope_pos (hγ : 0 < γ) : 0 < lineSqrtLeafQuadSlope γ 
 
 theorem lineSqrtLeafQuadSlope_le (hγ : γ ≤ 1 / 100) : lineSqrtLeafQuadSlope γ ≤ 1 / 25 := by
   rw [lineSqrtLeafQuadSlope_def]; linarith
+
+/-- For `γ > 0`, the slope `D = lineSqrtLeafSlope γ` is positive. -/
+theorem lineSqrtLeafSlope_pos (hγ : 0 < γ) : 0 < lineSqrtLeafSlope γ := by
+  have := lineSqrtLeafQuadSlope_pos hγ
+  rw [lineSqrtLeafSlope_def]; positivity
 
 /-- `D = b + 65 x / 4`, with `b = lineSqrtLeafQuadSlope γ` and `x = lineSqrtLeafCrossing γ`. -/
 theorem lineSqrtLeafSlope_eq (γ : ℝ) :
@@ -640,6 +668,334 @@ theorem isShapeLevelMarginAt_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0
       nlinarith [h₁.2, hγ.2]
     nlinarith [mul_le_mul hw₂ hd (by positivity) (by linarith [hγ.1]), h₁.1]
   · exact isShapeLevelMarginAt_sqrt_lineSqrtLeaf hγ hr
+
+/-! ### The profile over `R` -/
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeaf γ` is strictly increasing, its slope being at least
+`D > 0`. -/
+theorem strictMono_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) : StrictMono (lineSqrtLeaf γ) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  exact strictMono_of_deriv_pos fun r ↦ hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ r).1
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeaf γ` tends to `-∞` at `-∞`, where it is the line. -/
+theorem tendsto_lineSqrtLeaf_atBot (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    Tendsto (lineSqrtLeaf γ) atBot atBot := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  refine (tendsto_atBot_add_const_left _ 1 (tendsto_id.const_mul_atBot hD₀)).congr' ?_
+  filter_upwards [eventually_le_atBot (lineSqrtLeafCrossing γ / 2)] with r hr
+  exact (lineSqrtLeaf_eq_linear hr).symm
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeaf γ` tends to `∞` at `∞`, where it is
+`√(1 + 64 r²) ≥ 8 r`. -/
+theorem tendsto_lineSqrtLeaf_atTop (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    Tendsto (lineSqrtLeaf γ) atTop atTop := by
+  refine tendsto_atTop_mono' _ ?_ (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8))
+  filter_upwards [eventually_ge_atTop (γ / 2)] with r hr
+  rw [lineSqrtLeaf_eq_sqrt hγ hr, id]
+  exact Real.le_sqrt_of_sq_le (by nlinarith)
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeaf γ` is onto `ℝ`. -/
+theorem surjective_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) : Function.Surjective (lineSqrtLeaf γ) :=
+  (contDiff_lineSqrtLeaf hγ).continuous.surjective (tendsto_lineSqrtLeaf_atTop hγ)
+    (tendsto_lineSqrtLeaf_atBot hγ)
+
+/-- The profile over `R` of `lineSqrtLeaf γ`: its inverse `Θ`, so that the leaf `R = ψ r`,
+`ψ = lineSqrtLeaf γ`, is the graph `r = Θ R`. For `γ ∈ (0, 1 / 100]`, `ψ` is a bijection of `ℝ`
+(`SymplecticGeometry.lineSqrtLeaf_lineSqrtLeafOverR`,
+`SymplecticGeometry.lineSqrtLeafOverR_lineSqrtLeaf`). -/
+def lineSqrtLeafOverR (γ : ℝ) : ℝ → ℝ := Function.invFun (lineSqrtLeaf γ)
+
+theorem lineSqrtLeafOverR_def (γ : ℝ) :
+    lineSqrtLeafOverR γ = Function.invFun (lineSqrtLeaf γ) := (rfl)
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` is a right inverse of `lineSqrtLeaf γ`. -/
+theorem lineSqrtLeaf_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    lineSqrtLeaf γ (lineSqrtLeafOverR γ R) = R := by
+  rw [lineSqrtLeafOverR_def]
+  exact Function.rightInverse_invFun (surjective_lineSqrtLeaf hγ) R
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` is a left inverse of `lineSqrtLeaf γ`. -/
+theorem lineSqrtLeafOverR_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (r : ℝ) :
+    lineSqrtLeafOverR γ (lineSqrtLeaf γ r) = r := by
+  rw [lineSqrtLeafOverR_def]
+  exact Function.leftInverse_invFun (strictMono_lineSqrtLeaf hγ).injective r
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` is strictly increasing. -/
+theorem strictMono_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    StrictMono (lineSqrtLeafOverR γ) := fun a b hab ↦ by
+  rwa [← (strictMono_lineSqrtLeaf hγ).lt_iff_lt, lineSqrtLeaf_lineSqrtLeafOverR hγ,
+    lineSqrtLeaf_lineSqrtLeafOverR hγ]
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` is smooth: it is the inverse of the order
+isomorphism `lineSqrtLeaf γ`, whose slope is positive. -/
+theorem contDiff_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    ContDiff ℝ ∞ (lineSqrtLeafOverR γ) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  obtain ⟨e, he, hs⟩ := (contDiff_lineSqrtLeaf hγ).exists_orderIso_eq_contDiff_symm (by simp)
+    (fun r ↦ hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ r).1) (tendsto_lineSqrtLeaf_atBot hγ)
+    (tendsto_lineSqrtLeaf_atTop hγ)
+  convert hs using 1
+  funext R
+  apply (strictMono_lineSqrtLeaf hγ).injective
+  rw [lineSqrtLeaf_lineSqrtLeafOverR hγ, ← he, e.apply_symm_apply]
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ 1 = 0`, as `lineSqrtLeaf γ 0 = 1`. -/
+theorem lineSqrtLeafOverR_one (hγ : γ ∈ Ioc 0 (1 / 100)) : lineSqrtLeafOverR γ 1 = 0 := by
+  have h : lineSqrtLeaf γ 0 = 1 := by
+    rw [lineSqrtLeaf_eq_linear (by linarith [lineSqrtLeafCrossing_pos hγ.1])]; ring
+  rw [← h, lineSqrtLeafOverR_lineSqrtLeaf hγ]
+
+/-- For `γ ∈ (0, 1 / 100]` and `R > 1`, `lineSqrtLeafOverR γ R > 0`. -/
+theorem lineSqrtLeafOverR_pos (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ} (hR : 1 < R) :
+    0 < lineSqrtLeafOverR γ R :=
+  lineSqrtLeafOverR_one hγ ▸ strictMono_lineSqrtLeafOverR hγ hR
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ R = (R - 1) / D` on the line, for
+`R ≤ 1 + D x / 2`, `D = lineSqrtLeafSlope γ`, `x = lineSqrtLeafCrossing γ`. -/
+theorem lineSqrtLeafOverR_eq_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : R ≤ 1 + lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 2) :
+    lineSqrtLeafOverR γ R = (R - 1) / lineSqrtLeafSlope γ := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hr : (R - 1) / lineSqrtLeafSlope γ ≤ lineSqrtLeafCrossing γ / 2 := by
+    rw [div_le_iff₀ hD₀]; linarith
+  have h : lineSqrtLeaf γ ((R - 1) / lineSqrtLeafSlope γ) = R := by
+    rw [lineSqrtLeaf_eq_linear hr]; field_simp; ring
+  exact (congrArg (lineSqrtLeafOverR γ) h).symm.trans (lineSqrtLeafOverR_lineSqrtLeaf hγ _)
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ R = √(R² - 1) / 8` on the standard part, for
+`R ≥ √(1 + 16 γ²)`, the value of `√(1 + 64 r²)` at `r = γ / 2`. -/
+theorem lineSqrtLeafOverR_eq_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : √(1 + 16 * γ ^ 2) ≤ R) : lineSqrtLeafOverR γ R = √(R ^ 2 - 1) / 8 := by
+  have h1 : 1 ≤ √(1 + 16 * γ ^ 2) := one_le_sqrt.2 (by nlinarith)
+  have hR2 : 1 + 16 * γ ^ 2 ≤ R ^ 2 := by
+    nlinarith [sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + 16 * γ ^ 2)]
+  have hs := sq_sqrt (by nlinarith : (0 : ℝ) ≤ R ^ 2 - 1)
+  have hr : γ / 2 ≤ √(R ^ 2 - 1) / 8 := by
+    rw [le_div_iff₀ (by norm_num)]
+    exact Real.le_sqrt_of_sq_le (by nlinarith [hγ.1])
+  have h : lineSqrtLeaf γ (√(R ^ 2 - 1) / 8) = R := by
+    rw [lineSqrtLeaf_eq_sqrt hγ hr, div_pow, hs]
+    rw [show 1 + 64 * ((R ^ 2 - 1) / 8 ^ 2) = R ^ 2 by ring, sqrt_sq (by linarith)]
+  exact (congrArg (lineSqrtLeafOverR γ) h).symm.trans (lineSqrtLeafOverR_lineSqrtLeaf hγ _)
+
+/-- For `γ ∈ (0, 1 / 100]`, the slope of `Θ = lineSqrtLeafOverR γ` at `R` is `1 / ψ' (Θ R)`,
+`ψ = lineSqrtLeaf γ`. -/
+theorem hasDerivAt_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    HasDerivAt (lineSqrtLeafOverR γ) (deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R))⁻¹ R := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have h := ((contDiff_lineSqrtLeaf hγ).contDiffAt (x := lineSqrtLeafOverR γ R)
+    ).hasStrictDerivAt_to_local_left_inverse (by simp)
+    (hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ _).1).ne'
+    (Eventually.of_forall (lineSqrtLeafOverR_lineSqrtLeaf hγ))
+  rw [lineSqrtLeaf_lineSqrtLeafOverR hγ] at h
+  exact h.hasDerivAt
+
+/-- For `γ ∈ (0, 1 / 100]`, the slope of `Θ = lineSqrtLeafOverR γ` at `R` is `1 / ψ' (Θ R)`,
+`ψ = lineSqrtLeaf γ`. -/
+theorem deriv_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    deriv (lineSqrtLeafOverR γ) R = (deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R))⁻¹ :=
+  (hasDerivAt_lineSqrtLeafOverR hγ R).deriv
+
+/-- For `γ ∈ (0, 1 / 100]`, the slope of `lineSqrtLeafOverR γ` lies in `[1 / 8, 1 / D]`,
+`D = lineSqrtLeafSlope γ`. -/
+theorem deriv_lineSqrtLeafOverR_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    deriv (lineSqrtLeafOverR γ) R ∈ Icc (1 / 8) (1 / lineSqrtLeafSlope γ) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have h := deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ R)
+  rw [deriv_lineSqrtLeafOverR hγ, one_div, one_div]
+  exact ⟨inv_anti₀ (hD₀.trans_le h.1) h.2, inv_anti₀ hD₀ h.1⟩
+
+/-- For `γ ∈ (0, 1 / 100]`, the second derivative of `Θ = lineSqrtLeafOverR γ` at `R` is
+`-ψ'' (Θ R) / ψ' (Θ R) ³`, `ψ = lineSqrtLeaf γ`. -/
+theorem iteratedDeriv_two_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    iteratedDeriv 2 (lineSqrtLeafOverR γ) R =
+      -iteratedDeriv 2 (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R) /
+        deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R) ^ 3 := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have h := ((contDiff_infty.1 (contDiff_lineSqrtLeaf hγ) 2).contDiffAt (x := lineSqrtLeafOverR γ R)
+    ).iteratedDeriv_two_to_local_left_inverse
+    (hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ _).1).ne'
+    (Eventually.of_forall (lineSqrtLeafOverR_lineSqrtLeaf hγ))
+  rwa [lineSqrtLeaf_lineSqrtLeafOverR hγ] at h
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` is concave: its second derivative is at most
+`0`. -/
+theorem iteratedDeriv_two_lineSqrtLeafOverR_nonpos (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    iteratedDeriv 2 (lineSqrtLeafOverR γ) R ≤ 0 := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have h := hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ R)).1
+  rw [iteratedDeriv_two_lineSqrtLeafOverR hγ, neg_div]
+  exact neg_nonpos.2 (div_nonneg (iteratedDeriv_two_lineSqrtLeaf_nonneg hγ _) (by positivity))
+
+/-! ### The log-slope over `R` -/
+
+/-- For `γ ∈ (0, 1 / 100]` and `r ≥ 0`, `ψ r - r ψ' r > 0`, `ψ = lineSqrtLeaf γ`: it is
+antitone and `1 / √(1 + 64 r²)` from `γ / 2` on. -/
+theorem lineSqrtLeaf_sub_mul_deriv_pos (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0 ≤ r) :
+    0 < lineSqrtLeaf γ r - r * deriv (lineSqrtLeaf γ) r := by
+  have hm : γ / 2 ≤ max r (γ / 2) := le_max_right _ _
+  have h := antitoneOn_lineSqrtLeaf_sub_mul_deriv hγ (mem_Ici.2 hr)
+    (mem_Ici.2 (hr.trans (le_max_left r (γ / 2)))) (le_max_left r (γ / 2))
+  dsimp only at h
+  rw [lineSqrtLeaf_sub_mul_deriv_of_ge hγ hm] at h
+  exact (by positivity : (0 : ℝ) < 1 / √(1 + 64 * max r (γ / 2) ^ 2)).trans_le h
+
+/-- For `γ ∈ (0, 1 / 100]` and `R > 1`, the log-slope `e = R Θ' R / Θ R` of
+`Θ = lineSqrtLeafOverR γ` satisfies `e - 1 = (ψ r - r ψ' r) / (r ψ' r)` at `r = Θ R`,
+`ψ = lineSqrtLeaf γ`. -/
+theorem mul_deriv_lineSqrtLeafOverR_div_sub_one (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : 1 < R) :
+    R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R - 1 =
+      (lineSqrtLeaf γ (lineSqrtLeafOverR γ R) -
+          lineSqrtLeafOverR γ R * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R)) /
+        (lineSqrtLeafOverR γ R * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ R)) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hr := lineSqrtLeafOverR_pos hγ hR
+  have hd := hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ R)).1
+  rw [deriv_lineSqrtLeafOverR hγ, lineSqrtLeaf_lineSqrtLeafOverR hγ]
+  field_simp
+
+/-- For `γ ∈ (0, 1 / 100]` and `R > 1`, the log-slope `e = R Θ' R / Θ R` of
+`Θ = lineSqrtLeafOverR γ` is larger than `1`. -/
+theorem one_lt_mul_deriv_lineSqrtLeafOverR_div (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : 1 < R) :
+    1 < R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hr := lineSqrtLeafOverR_pos hγ hR
+  have hd := hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ R)).1
+  have h := mul_deriv_lineSqrtLeafOverR_div_sub_one hγ hR
+  have := lineSqrtLeaf_sub_mul_deriv_pos hγ hr.le
+  have : 0 < R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R - 1 := by
+    rw [h]; positivity
+  linarith
+
+/-- For `γ ∈ (0, 1 / 100]` and `R > 1`, the log-slope `e = R Θ' R / Θ R` of
+`Θ = lineSqrtLeafOverR γ` satisfies `e - 1 ≤ 1 / (D Θ R)`, `D = lineSqrtLeafSlope γ`. -/
+theorem mul_deriv_lineSqrtLeafOverR_div_sub_one_le (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : 1 < R) :
+    R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R - 1 ≤
+      1 / (lineSqrtLeafSlope γ * lineSqrtLeafOverR γ R) := by
+  have hD := (deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ R)).1
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hr := lineSqrtLeafOverR_pos hγ hR
+  -- `ψ r - r ψ' r ≤ 1`, its value at `0`.
+  have h₁ := antitoneOn_lineSqrtLeaf_sub_mul_deriv hγ (mem_Ici.2 le_rfl) (mem_Ici.2 hr.le) hr.le
+  dsimp only at h₁
+  rw [lineSqrtLeaf_sub_mul_deriv_of_le (r := 0) hγ
+    (by linarith [lineSqrtLeafCrossing_pos hγ.1])] at h₁
+  rw [mul_deriv_lineSqrtLeafOverR_div_sub_one hγ hR]
+  exact div_le_div₀ zero_le_one h₁ (by positivity) (by rw [mul_comm]; gcongr)
+
+/-- For `γ ∈ (0, 1 / 100]`, the log-slope `R Θ' R / Θ R` of `Θ = lineSqrtLeafOverR γ` is
+antitone on `(1, ∞)`. -/
+theorem antitoneOn_mul_deriv_lineSqrtLeafOverR_div (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    AntitoneOn (fun R ↦ R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R) (Ioi 1) := by
+  intro a (ha : 1 < a) b (hb : 1 < b) hab
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hra := lineSqrtLeafOverR_pos hγ ha
+  have hrab := (strictMono_lineSqrtLeafOverR hγ).monotone hab
+  have hrb := hra.trans_le hrab
+  have hda := hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ (lineSqrtLeafOverR γ a)).1
+  have hab' := monotone_deriv_lineSqrtLeaf hγ hrab
+  have h := antitoneOn_lineSqrtLeaf_sub_mul_deriv hγ (mem_Ici.2 hra.le)
+    (mem_Ici.2 (hra.le.trans hrab)) hrab
+  dsimp only at h
+  have hb₀ := lineSqrtLeaf_sub_mul_deriv_pos hγ (hra.le.trans hrab)
+  have := mul_deriv_lineSqrtLeafOverR_div_sub_one hγ ha
+  have := mul_deriv_lineSqrtLeafOverR_div_sub_one hγ hb
+  have : (lineSqrtLeaf γ (lineSqrtLeafOverR γ b) -
+          lineSqrtLeafOverR γ b * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ b)) /
+        (lineSqrtLeafOverR γ b * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ b)) ≤
+      (lineSqrtLeaf γ (lineSqrtLeafOverR γ a) -
+          lineSqrtLeafOverR γ a * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ a)) /
+        (lineSqrtLeafOverR γ a * deriv (lineSqrtLeaf γ) (lineSqrtLeafOverR γ a)) :=
+    div_le_div₀ (by linarith) h (by positivity) (by gcongr)
+  dsimp only
+  linarith
+
+/-- For `γ ∈ (0, 1 / 100]`, the log-slope `e = R Θ' R / Θ R` of `Θ = lineSqrtLeafOverR γ`
+satisfies `e - 1 = 1 / (R - 1)` on the line, for `1 < R ≤ 1 + D x / 2`. -/
+theorem mul_deriv_lineSqrtLeafOverR_div_sub_one_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : 1 < R) (hRx : R ≤ 1 + lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 2) :
+    R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R - 1 = 1 / (R - 1) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hr : lineSqrtLeafOverR γ R ≤ lineSqrtLeafCrossing γ / 2 := by
+    rw [lineSqrtLeafOverR_eq_of_le hγ hRx, div_le_iff₀ hD₀]; linarith
+  rw [deriv_lineSqrtLeafOverR hγ, deriv_lineSqrtLeaf_of_le hγ hr, lineSqrtLeafOverR_eq_of_le hγ hRx]
+  have : R - 1 ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- For `γ ∈ (0, 1 / 100]`, the log-slope `e = R Θ' R / Θ R` of `Θ = lineSqrtLeafOverR γ`
+satisfies `e - 1 = 1 / (R² - 1)` on the standard part, for `R ≥ √(1 + 16 γ²)`. -/
+theorem mul_deriv_lineSqrtLeafOverR_div_sub_one_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : √(1 + 16 * γ ^ 2) ≤ R) :
+    R * deriv (lineSqrtLeafOverR γ) R / lineSqrtLeafOverR γ R - 1 = 1 / (R ^ 2 - 1) := by
+  have h1 : 1 < √(1 + 16 * γ ^ 2) := by rw [Real.lt_sqrt zero_le_one]; nlinarith [hγ.1]
+  have hR1 : 1 < R := h1.trans_le hR
+  have hsub := mul_deriv_lineSqrtLeafOverR_div_sub_one hγ hR1
+  have hge : γ / 2 ≤ lineSqrtLeafOverR γ R := by
+    have h := (strictMono_lineSqrtLeafOverR hγ).monotone hR
+    have hS : √(1 + 16 * γ ^ 2) = lineSqrtLeaf γ (γ / 2) := by
+      rw [lineSqrtLeaf_eq_sqrt hγ le_rfl]; congr 1; ring
+    rwa [hS, lineSqrtLeafOverR_lineSqrtLeaf hγ] at h
+  rw [hsub, lineSqrtLeaf_sub_mul_deriv_of_ge hγ hge, deriv_lineSqrtLeaf_of_ge hγ hge,
+    lineSqrtLeafOverR_eq_of_ge hγ hR]
+  have hs := sq_sqrt (by nlinarith : (0 : ℝ) ≤ R ^ 2 - 1)
+  have hpos : 0 < R ^ 2 - 1 := by nlinarith
+  have hq : 1 + 64 * (√(R ^ 2 - 1) / 8) ^ 2 = R ^ 2 := by rw [div_pow, hs]; ring
+  rw [hq, sqrt_sq (by linarith)]
+  have : 0 < √(R ^ 2 - 1) := sqrt_pos.2 hpos
+  field_simp
+  rw [hs]
+  ring
+
+/-! ### The margin over `R` -/
+
+/-- **The margin of `lineSqrtLeafOverR`.** For `γ ∈ (0, 1 / 100]` and `R > 1`, the leaf
+`r = lineSqrtLeafOverR γ R` has the margin `b ² / 65`, `b = lineSqrtLeafQuadSlope γ`, at the
+point over `R`: the margin of `lineSqrtLeaf γ` at `lineSqrtLeafOverR γ R`, both leaves being the
+curve `R' ↦ (R' ², Θ R' ²)`. -/
+theorem isShapeLevelMarginAt_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : 1 < R) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65)
+      (shapeGraphOverR (lineSqrtLeafOverR γ)) (R ^ 2, lineSqrtLeafOverR γ R ^ 2) := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  have hR₀ : 0 < R := one_pos.trans hR
+  have hr := lineSqrtLeafOverR_pos hγ hR
+  have hψ := contDiff_infty.1 (contDiff_lineSqrtLeaf hγ) 2
+  have hΘ := contDiff_infty.1 (contDiff_lineSqrtLeafOverR hγ) 2
+  have h := isShapeLevelMarginAt_lineSqrtLeaf hγ hr
+  rw [lineSqrtLeaf_lineSqrtLeafOverR hγ] at h
+  have hd : deriv (fun R' ↦ (R' ^ 2, lineSqrtLeafOverR γ R' ^ 2)) R =
+      (↑2 * R ^ (2 - 1), ↑2 * lineSqrtLeafOverR γ R ^ (2 - 1) * deriv (lineSqrtLeafOverR γ) R) :=
+    ((hasDerivAt_pow 2 R).prodMk ((hΘ.differentiable (by simp) R).hasDerivAt.pow 2)).deriv
+  have hlev : ∀ᶠ R' in 𝓝[≥] R, 1 < R' :=
+    nhdsWithin_le_nhds (Ioi_mem_nhds hR)
+  refine (isShapeLevelMarginAt_iff_of_curve (H := shapeGraph (lineSqrtLeaf γ))
+    (γ := fun R' ↦ (R' ^ 2, lineSqrtLeafOverR γ R' ^ 2)) (x := R)
+    ((contDiffAt_id.pow 2).prodMk (hΘ.contDiffAt.pow 2)) ?_
+    (contDiffAt_shapeGraph hψ.contDiffAt (by positivity) (by positivity))
+    (contDiffAt_shapeGraphOverR hΘ.contDiffAt (by positivity) (by positivity)) ?_ ?_ ?_ ?_).1 h
+  · rw [hd]
+    intro h0
+    have := congrArg Prod.fst h0
+    norm_num at this
+    linarith
+  · rw [fderiv_shapeGraph_apply (hψ.differentiable (by simp) _) (by positivity) (by positivity),
+      sqrt_sq hr.le]
+    simp only [neg_zero, zero_div, zero_add, one_mul]
+    exact div_pos (hD₀.trans_le (deriv_lineSqrtLeaf_mem_Icc hγ _).1) (by positivity)
+  · rw [fderiv_shapeGraphOverR_apply (hΘ.differentiable (by simp) _) (by positivity)
+      (by positivity)]
+    simp only [neg_zero, zero_mul, zero_div, zero_add]
+    positivity
+  · filter_upwards [hlev] with R' hR'
+    simp only [shapeGraph_def, sqrt_sq (lineSqrtLeafOverR_pos hγ hR').le, sqrt_sq hr.le,
+      sqrt_sq (one_pos.trans hR').le, sqrt_sq hR₀.le, lineSqrtLeaf_lineSqrtLeafOverR hγ, sub_self]
+  · filter_upwards [hlev] with R' hR'
+    rw [shapeGraphOverR_sq_sq (one_pos.trans hR').le (lineSqrtLeafOverR_pos hγ hR').le,
+      shapeGraphOverR_sq_sq hR₀.le hr.le]
 
 end SymplecticGeometry
 
