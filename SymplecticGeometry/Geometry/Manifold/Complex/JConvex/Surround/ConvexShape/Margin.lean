@@ -1,0 +1,183 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import TauCeti.Analysis.Calculus.SecondDerivative
+import TauCeti.Analysis.Normed.Group.Prod
+
+/-!
+# The margin of a level function of the shape coordinates
+
+On `V = ℂᵏ × ℂᵐ`, with the shape coordinates `(s, t) = shape p`
+(`SymplecticGeometry.shape`), the level sets of a function `H ∘ shape` are the hypersurfaces of
+Cieliebak and Eliashberg's model handle. This file states, in terms of the 2-jet of `H` at a
+point `q` of the quadrant, a quantitative form of the `i`-convexity of the level of `H ∘ shape`
+over `q`, and shows that it bounds the Levi form of `H ∘ shape` on the complex tangencies from
+below.
+
+Write `Hₛ`, `Hₜ` for the first and `Hₛₛ`, `Hₛₜ`, `Hₜₜ` for the second partial derivatives of
+`H` at `q = (s, t)`, and, where `Hₜ ≠ 0`, `c = -Hₛ / Hₜ` for the slope of the leaf of `H`
+through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
+
+* `SymplecticGeometry.IsShapeLevelMarginAt ε H q`: `0 < Hₜ`, and for all `a, b, S ≥ 0` with
+  `S ≤ s a` and `(t + c² s) S ≤ s t (a + b)`, `ε (a + b) ≤ (1 - c) a / 2 + b + κ S`. By
+  `SymplecticGeometry.re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`, the right side, with
+  `a = |v₁|²`, `b = |v₂|²` and `S = |σ|²`, is the real part of the Levi form of `H ∘ shape` on a
+  complex tangency `v`, divided by `Hₜ`, and the two constraints on `S` are the Cauchy–Schwarz
+  bounds of that lemma. So the predicate says that this Levi form is at least `ε Hₜ (a + b)`
+  under these bounds alone.
+* `SymplecticGeometry.isShapeLevelMarginAt_congr`: the predicate depends on `H` only through
+  the sign of `Hₜ`, `c` and `κ`. Hence
+  `SymplecticGeometry.IsShapeLevelMarginAt.congr_of_eventuallyEq` (only the germ of `H` at `q`
+  matters) and `SymplecticGeometry.isShapeLevelMarginAt_comp_iff`: for `g` of one variable
+  `C²` at `H q` with `0 < g'(H q)`, `g ∘ H` has the same `c` and `κ`, since `g''` enters
+  through `(Hₛ + c Hₜ)² = 0`. So the predicate is a property of the leaf through `q`, not of
+  the function whose level it is.
+* `SymplecticGeometry.IsShapeLevelMarginAt.mono`: a margin `ε` gives every smaller one.
+* `SymplecticGeometry.IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm`: for `H` `C²` at
+  `shape p` and `0 ≤ ε`, the margin gives `ε Hₜ ‖v‖² ≤ Re L_{H ∘ shape}(p)(v, v)` on every
+  complex tangency `v` of `H ∘ shape` at `p`.
+
+The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
+in the shape coordinates.
+
+## References
+
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  §4.7
+-/
+
+public section
+
+namespace SymplecticGeometry
+
+open TauCeti Complex Filter Topology
+
+/-- **A margin for the `i`-convexity of the leaf of `H` through `q`.** With `Hₛ`, `Hₜ` the first
+and `Hₛₛ`, `Hₛₜ`, `Hₜₜ` the second partial derivatives of `H` at `q = (s, t)`,
+`c = -Hₛ / Hₜ` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`: `Hₜ` is positive, and
+`ε (a + b) ≤ (1 - c) a / 2 + b + κ S` for all `a, b, S ≥ 0` with `S ≤ s a` and
+`(t + c² s) S ≤ s t (a + b)`. -/
+structure IsShapeLevelMarginAt (ε : ℝ) (H : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : Prop where
+  /-- The partial derivative `Hₜ` is positive. -/
+  pos : 0 < fderiv ℝ H q (0, 1)
+  /-- The Levi form of `H ∘ shape` on a complex tangency, divided by `Hₜ`, is at least `ε` times
+  `a + b`, under the two Cauchy–Schwarz bounds on `S`. -/
+  levi : ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
+    (q.2 + (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) ^ 2 * q.1) * S ≤
+      q.1 * q.2 * (a + b) →
+    ε * (a + b) ≤ (1 - -fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) * a / 2 + b +
+      (fderiv ℝ (fderiv ℝ H) q (1, 0) (1, 0) +
+        2 * (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) *
+          fderiv ℝ (fderiv ℝ H) q (1, 0) (0, 1) +
+        (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) ^ 2 *
+          fderiv ℝ (fderiv ℝ H) q (0, 1) (0, 1)) / fderiv ℝ H q (0, 1) * S
+
+/-- The margin depends on `H` only through the sign of `Hₜ`, the slope `c = -Hₛ / Hₜ` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`: if `H'` and `H` have `0 < Hₜ` together, and the same `c`
+and `κ` where `0 < Hₜ`, they have the same margins at `q`. -/
+theorem isShapeLevelMarginAt_congr {ε : ℝ} {H H' : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hpos : 0 < fderiv ℝ H' q (0, 1) ↔ 0 < fderiv ℝ H q (0, 1))
+    (hc : 0 < fderiv ℝ H q (0, 1) →
+      -fderiv ℝ H' q (1, 0) / fderiv ℝ H' q (0, 1) = -fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1))
+    (hκ : 0 < fderiv ℝ H q (0, 1) →
+      (fderiv ℝ (fderiv ℝ H') q (1, 0) (1, 0) +
+        2 * (-fderiv ℝ H' q (1, 0) / fderiv ℝ H' q (0, 1)) *
+          fderiv ℝ (fderiv ℝ H') q (1, 0) (0, 1) +
+        (-fderiv ℝ H' q (1, 0) / fderiv ℝ H' q (0, 1)) ^ 2 *
+          fderiv ℝ (fderiv ℝ H') q (0, 1) (0, 1)) / fderiv ℝ H' q (0, 1) =
+      (fderiv ℝ (fderiv ℝ H) q (1, 0) (1, 0) +
+        2 * (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) *
+          fderiv ℝ (fderiv ℝ H) q (1, 0) (0, 1) +
+        (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) ^ 2 *
+          fderiv ℝ (fderiv ℝ H) q (0, 1) (0, 1)) / fderiv ℝ H q (0, 1)) :
+    IsShapeLevelMarginAt ε H' q ↔ IsShapeLevelMarginAt ε H q := by
+  constructor
+  · intro h
+    have h0 := hpos.1 h.pos
+    refine ⟨h0, ?_⟩
+    rw [← hκ h0, ← hc h0]
+    exact h.levi
+  · intro h
+    refine ⟨hpos.2 h.pos, ?_⟩
+    rw [hκ h.pos, hc h.pos]
+    exact h.levi
+
+/-- A margin `ε` gives every smaller margin. -/
+theorem IsShapeLevelMarginAt.mono {ε ε' : ℝ} {H : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (h : IsShapeLevelMarginAt ε H q) (hε : ε' ≤ ε) : IsShapeLevelMarginAt ε' H q :=
+  ⟨h.pos, fun a b S ha hb hS h₁ h₂ ↦
+    (mul_le_mul_of_nonneg_right hε (add_nonneg ha hb)).trans (h.levi a b S ha hb hS h₁ h₂)⟩
+
+/-- The margin at `q` depends only on the germ of `H` at `q`. -/
+theorem IsShapeLevelMarginAt.congr_of_eventuallyEq {ε : ℝ} {H H' : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (h : IsShapeLevelMarginAt ε H q) (hH : H' =ᶠ[𝓝 q] H) : IsShapeLevelMarginAt ε H' q := by
+  have h₁ : fderiv ℝ H' q = fderiv ℝ H q := hH.fderiv_eq
+  have h₂ : fderiv ℝ (fderiv ℝ H') q = fderiv ℝ (fderiv ℝ H) q := hH.fderiv.fderiv_eq
+  exact (isShapeLevelMarginAt_congr (by rw [h₁]) (fun _ ↦ by rw [h₁])
+    (fun _ ↦ by rw [h₁, h₂])).2 h
+
+/-- **The margin is a property of the leaf.** For `H` `C²` at `q` and `g` of one variable `C²`
+at `H q` with `0 < g'(H q)`, `g ∘ H` has the same margins at `q` as `H`: its slope `c` is that
+of `H`, and `g''(H q)` enters `κ` through `(Hₛ + c Hₜ)² = 0`. -/
+theorem isShapeLevelMarginAt_comp_iff {ε : ℝ} {H : ℝ × ℝ → ℝ} {g : ℝ → ℝ} {q : ℝ × ℝ}
+    (hg : ContDiffAt ℝ 2 g (H q)) (hH : ContDiffAt ℝ 2 H q) (hg' : 0 < deriv g (H q)) :
+    IsShapeLevelMarginAt ε (g ∘ H) q ↔ IsShapeLevelMarginAt ε H q := by
+  have hD (u : ℝ × ℝ) : fderiv ℝ (g ∘ H) q u = fderiv ℝ H q u * deriv g (H q) := by
+    rw [fderiv_scalar_comp (hg.differentiableAt (by norm_num)) (hH.differentiableAt
+      (by norm_num)), ContinuousLinearMap.smulRight_apply, smul_eq_mul]
+  have hD2 (u w : ℝ × ℝ) : fderiv ℝ (fderiv ℝ (g ∘ H)) q u w =
+      fderiv ℝ H q u * fderiv ℝ H q w * iteratedDeriv 2 g (H q) +
+        fderiv ℝ (fderiv ℝ H) q u w * deriv g (H q) := by
+    rw [fderiv_fderiv_scalar_comp_apply hg hH, smul_eq_mul, smul_eq_mul]
+  refine isShapeLevelMarginAt_congr ?_ (fun h ↦ ?_) (fun h ↦ ?_)
+  · rw [hD]
+    exact ⟨fun h ↦ pos_of_mul_pos_left h hg'.le, fun h ↦ mul_pos h hg'⟩
+  · rw [hD, hD]
+    field_simp
+  · simp only [hD, hD2]
+    field_simp
+    ring
+
+/-- **The margin bounds the Levi form on the complex tangencies.** Let `H` be `C²` at
+`shape p`, `0 ≤ ε`, and let `H` have the margin `ε` at `shape p`. Then
+`ε Hₜ ‖v‖² ≤ Re L_{H ∘ shape}(p)(v, v)` for every complex tangency `v` of `H ∘ shape` at `p`,
+that is every `v` with `d(H ∘ shape)_p v = 0` and `d(H ∘ shape)_p (i v) = 0`. -/
+theorem IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm {k m : ℕ} {ε : ℝ} {H : ℝ × ℝ → ℝ}
+    {p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (h : IsShapeLevelMarginAt ε H (shape p)) (hH : ContDiffAt ℝ 2 H (shape p)) (hε : 0 ≤ ε)
+    (hv₁ : fderiv ℝ (H ∘ shape) p v = 0) (hv₂ : fderiv ℝ (H ∘ shape) p (I • v) = 0) :
+    ε * fderiv ℝ H (shape p) (0, 1) * ‖v‖ ^ 2 ≤ (leviForm (H ∘ shape) p v v).re := by
+  set β := fderiv ℝ H (shape p) (0, 1) with hβ
+  set c := -fderiv ℝ H (shape p) (1, 0) / β with hc
+  have hβ0 : 0 < β := h.pos
+  have hcβ : fderiv ℝ H (shape p) (1, 0) + c * β = 0 := by
+    rw [hc]
+    field_simp
+    ring
+  obtain ⟨-, hL, h₁, h₂⟩ :=
+    re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero hH hβ0.ne' hcβ hv₁ hv₂
+  set S := ‖∑ j, ((p.1 j).re : ℂ) * v.1 j‖ ^ 2
+  have hlevi := h.levi _ _ S (sq_nonneg _) (sq_nonneg _) (sq_nonneg _) h₁ h₂
+  rw [← hβ, ← hc] at hlevi
+  have hv : ‖v‖ ^ 2 ≤ ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2 := by
+    simpa using Prod.min_mul_norm_pow_le_add v 2 (a := 1) (b := 1) (by norm_num)
+  have hεβ : 0 ≤ ε * β := mul_nonneg hε hβ0.le
+  have key := mul_le_mul_of_nonneg_left hlevi hβ0.le
+  rw [hL]
+  have e : fderiv ℝ H (shape p) (1, 0) = -(c * β) := by linarith
+  rw [e]
+  calc ε * β * ‖v‖ ^ 2 ≤ ε * β * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2) := mul_le_mul_of_nonneg_left hv hεβ
+    _ = β * (ε * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2)) := by ring
+    _ ≤ _ := key
+    _ = _ := by field_simp; ring
+
+end SymplecticGeometry
+
+end

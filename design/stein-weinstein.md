@@ -2451,8 +2451,8 @@ containing `ι '' closedBall 0 1`:
     `1`, which step 3 of the route of `exists_modelSurround` needs.
     Taking `a = 0` shows `ε ≤ 1`. Its API: `IsShapeLevelMarginAt.mono`
     (a smaller `ε`), `IsShapeLevelMarginAt.congr_of_eventuallyEq` (the
-    2-jet only), and `isShapeLevelMarginAt_comp_iff`: for `g` `C²` at
-    `H q` with `0 < deriv g (H q)`, `g ∘ H` has the same `c` and `κ`,
+    2-jet only), and `isShapeLevelMarginAt_comp_iff`: for `H` `C²` at `q`,
+    `g` `C²` at `H q` with `0 < deriv g (H q)`, `g ∘ H` has the same `c` and `κ`,
     since `g''` enters `κ * Hₜ` through `(Hₛ + c * Hₜ) ^ 2 = 0`; so the
     predicate is a property of the leaf through `q`, not of the
     parametrization of the levels.
