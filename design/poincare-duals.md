@@ -126,7 +126,7 @@ the only `dualClass` is a private helper of local orientations.
   `VectorBundleOrientation.thomClass`, its Euler class, `complexEulerClass`
   and the fundamental classes take `ULift ℤ`. The library converts Thom
   classes between them (`IsThomClass.singularCohomologyChainCoefficientMap`,
-  `IsThomClass.singularCohomologyValueMap` and
+  Tau Ceti's `IsThomClass.homologyMap_linearYonedaObjMap` and
   `IsThomClass.uliftIntegralCohomologyEquiv`) and Euler classes
   (`eulerClass_uliftIntegralCohomologyEquiv`), in
   `Topology/VectorBundle/Thom/ChangeOfCoefficients.lean`. So the
