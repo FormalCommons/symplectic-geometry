@@ -32,7 +32,9 @@ that the slope is at least `20 / 21` there
 
 For `0 < d`, the ratio `K` of the radii `K δ` and `δ` of a Struwe shape satisfies `1 < K`,
 `0 < log K` and `2 ≤ d * √(log K)` once `exp (4 / d ^ 2) ≤ K`
-(`Real.one_lt_and_log_pos_and_two_le_mul_sqrt_log`).
+(`Real.one_lt_and_log_pos_and_two_le_mul_sqrt_log`). For `K = exp (4 / d ^ 2)` and
+`0 < d ≤ c`, the exponent is at least `4 / c ^ 2`, and `K` is at least the quadratic Taylor
+polynomial of `exp` at `4 / c ^ 2` (`Real.four_div_sq_le_and_quadratic_le_exp`).
 
 ## References
 
@@ -135,6 +137,16 @@ theorem one_lt_and_log_pos_and_two_le_mul_sqrt_log {d K : ℝ} (hd : 0 < d)
   have := sqrt_le_sqrt hlog
   rw [h4, div_le_iff₀ hd] at this
   linarith
+
+/-- Lower bounds for the parameter `K = exp (4 / d²)` of Struwe's shape when `d` is small: for
+`0 < d ≤ c`, the exponent `4 / d²` is at least `4 / c²`, and `exp (4 / d²)` is at least the
+quadratic Taylor polynomial `1 + x + x² / 2` of `exp` at `x = 4 / c²`. -/
+theorem four_div_sq_le_and_quadratic_le_exp {c d : ℝ} (hd : 0 < d) (hdc : d ≤ c) :
+    4 / c ^ 2 ≤ 4 / d ^ 2 ∧ 1 + 4 / c ^ 2 + (4 / c ^ 2) ^ 2 / 2 ≤ exp (4 / d ^ 2) := by
+  have h : 4 / c ^ 2 ≤ 4 / d ^ 2 :=
+    div_le_div_of_nonneg_left (by norm_num) (by positivity) (pow_le_pow_left₀ hd.le hdc 2)
+  refine ⟨h, le_trans ?_ (quadratic_le_exp_of_nonneg (by positivity))⟩
+  gcongr
 
 end Real
 

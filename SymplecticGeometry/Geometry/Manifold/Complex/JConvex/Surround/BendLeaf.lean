@@ -117,11 +117,9 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
   set K := exp (4 / d ^ 2) with hK_def
   set c := ℓ + d * K * δ
   have hK1 : 1 ≤ K := one_le_exp (by positivity)
-  have hx : 16 ≤ 4 / d ^ 2 := by
-    rw [le_div_iff₀ (by positivity)]
-    nlinarith
-  have hK20 : 20 ≤ K := by
-    nlinarith [quadratic_le_exp_of_nonneg (x := 4 / d ^ 2) (by positivity)]
+  obtain ⟨hx, hK20⟩ := four_div_sq_le_and_quadratic_le_exp hd hd₂
+  norm_num at hx hK20
+  replace hK20 : 20 ≤ K := by linarith
   have hδK : δ < K * δ / 2 := by nlinarith
   -- At `δ`, the gap is at least `K δ d / 4 - d δ`.
   have hP := struweShape_one_one_zero_exp_le hd hd₂
@@ -264,10 +262,9 @@ theorem smoothedMin_axisStruweLeaf_eq_left_of_mem_Icc (hδ : 0 < δ) (hd : 0 < d
   set v := (R - (ℓ + δ * struweLineOffset d)) / δ
   have hΨ := mul_exp_div_four_le_struweLineOffset hd hd₂
   have hK : 17 ≤ K := by
-    have : 16 ≤ 4 / d ^ 2 := by
-      rw [le_div_iff₀ (by positivity)]
-      nlinarith
-    linarith [add_one_le_exp (4 / d ^ 2)]
+    have := (four_div_sq_le_and_quadratic_le_exp hd hd₂).2
+    norm_num at this
+    linarith
   have hv : v ≤ 1 := by
     rw [div_le_one hδ]
     linarith [hR.2]

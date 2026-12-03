@@ -1245,10 +1245,9 @@ theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     exists_isConvexShapeAt_eq_linear_eq_sqrt ha hγ
   obtain ⟨K, hKd⟩ : ∃ K, K = exp (4 / d ^ 2) := ⟨_, rfl⟩
   have hK₄ : 4 < K := by
-    have h4 : 4 ≤ 4 / d ^ 2 := by
-      rw [le_div_iff₀ (by have := hd.1; positivity)]
-      nlinarith [hd.1, hd.2]
-    linarith [add_one_le_exp (4 / d ^ 2)]
+    have := (four_div_sq_le_and_quadratic_le_exp hd.1 hd.2.le (c := 1)).2
+    norm_num at this
+    linarith
   have hK : 1 < K := by linarith
   -- A small `δ`.
   have ev : ∀ c e : ℝ, 0 < e → ∀ᶠ δ in 𝓝[>] (0 : ℝ), c * δ < e := fun c e he ↦
