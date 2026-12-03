@@ -554,16 +554,9 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
     ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv g y u) x‖ ≤
       ‖iteratedFDeriv ℝ (k + 1) g x‖ * ‖u‖ := by
   -- `y ↦ ∂g(y) u` is `Dg` followed by the real-linear map `Ψ ↦ Ψ.complexLinearPart u`.
-  let L : (V →L[ℝ] W) →L[ℝ] W := LinearMap.mkContinuous
-    { toFun := fun Ψ ↦ Ψ.complexLinearPart u
-      map_add' := fun Ψ Φ ↦ by
-        rw [ContinuousLinearMap.complexLinearPart_add, add_apply]
-      map_smul' := fun c Ψ ↦ by
-        rw [ContinuousLinearMap.complexLinearPart_smul, smul_apply,
-          RingHom.id_apply] }
-    ‖u‖ fun Ψ ↦ by
-      simpa only [LinearMap.coe_mk, AddHom.coe_mk, mul_comm ‖u‖] using
-        Ψ.norm_complexLinearPart_apply_le u
+  let L : (V →L[ℝ] W) →L[ℝ] W :=
+    ((ContinuousLinearMap.apply ℂ W u).restrictScalars ℝ) ∘L
+      ContinuousLinearMap.complexLinearPartL
   have h : (fun y ↦ wirtingerDeriv g y u) = L ∘ fderiv ℝ g := by
     funext y
     simp [L, wirtingerDeriv_eq_complexLinearPart]
