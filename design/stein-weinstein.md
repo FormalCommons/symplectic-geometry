@@ -15197,7 +15197,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
 - `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` (issue 19e1).
   For `T : E →ₗ.[𝕜] F` closed and densely defined between Hilbert spaces
   (`[RCLike 𝕜]`):
-  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint`: if
+  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint`: if `0 ≤ C` and
     `‖⟪g, f⟫‖ ≤ C * ‖T† f‖` for every `f` in the domain of `T†`, there is
     `u` in the domain of `T` with `T u = g` and `‖u‖ ≤ C`. Proof: the
     functional `T† f ↦ ⟪f, g⟫` is well defined and bounded on the range
@@ -15245,7 +15245,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   `ψ`, `μ_ψ = (μ.restrict Ω).withDensity (fun x ↦ ENNReal.ofReal (exp (-ψ x)))`;
   functions are `Lp ℂ 2 μ_ψ`, and `(0,1)`- and `(0,2)`-forms are the
   closed subspaces of forms of type `(0,1)` and `(0,2)` (Tau Ceti's
-  `SmoothForm.IsOfType`, read pointwise) in the `TauCeti.LpSection` of
+  `ContinuousAlternatingMap.IsOfType` at each point) in the `TauCeti.LpSection` of
   complex-valued `1`- and `2`-forms, with the Hermitian metric that `g`
   gives. `weakDbar g Ω ψ₁ ψ₂` from functions to `(0,1)`-forms and
   `weakDbarOne g Ω ψ₂ ψ₃` from `(0,1)`- to `(0,2)`-forms are the
