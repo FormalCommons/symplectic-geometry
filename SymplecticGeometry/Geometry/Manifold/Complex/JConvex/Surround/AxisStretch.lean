@@ -834,7 +834,7 @@ theorem isShapeLevelMarginAt_axisLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ) 8) (
       (struweOverRClamp_eventuallyEq hv).comp_tendsto (by
         simpa using (continuous_id.sub continuous_const).tendsto (c + v) (f := fun y ↦ y - c))
     have hm := isShapeLevelMarginAt_struweOverR_of_le_exp hc₇ hv hexp
-    nth_rw 2 [← add_sub_cancel_left c v] at hm
+    rw [show struweOverR v = struweOverR (c + v - c) by rw [add_sub_cancel_left]] at hm
     exact hm.congr_of_eventuallyEq_shapeGraphOverR he (by linarith)
   · -- The turn.
     intro _
