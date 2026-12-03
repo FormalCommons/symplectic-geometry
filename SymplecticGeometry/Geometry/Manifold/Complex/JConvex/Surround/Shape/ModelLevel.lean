@@ -74,11 +74,8 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.modelLevel_zero`), so its zero level is a J-convex level
   (`SymplecticGeometry.isJConvexLevel_modelLevel`).
   The real part of its Levi form on `v = (v₁, v₂)` is `|v₁|² / 2 + 2 |v₂|²` at every point
-  (`SymplecticGeometry.re_leviForm_modelLevel_apply_self`), and on a bounded set its Levi form
-  is at least a fixed multiple of `max ‖D²φ₀‖ ‖Dφ₀‖ ‖v‖²`
-  (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelLevel`, from the same general
-  bound), the kind of margin
-  that `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` takes.
+  (`SymplecticGeometry.re_leviForm_modelLevel_apply_self`). Its margin on bounded sets is that
+  of the model handle function with `a = 1` and `b = 2`.
 * `SymplecticGeometry.isJOrthogonallyAttached_model`: the model disc is attached J-orthogonally
   to `{φ₀ ≤ 0}`, the model case of `SymplecticGeometry.IsJOrthogonallyAttached`. Along the disc
   `φ₀ (ι₀ x) = 1 - |x|²` (`SymplecticGeometry.modelLevel_modelDisc`), and the differential of
@@ -495,18 +492,6 @@ theorem re_leviForm_modelLevel_apply_self
     (leviForm (modelLevel k m) p v v).re = ‖v.1‖ ^ 2 / 2 + 2 * ‖v.2‖ ^ 2 := by
   rw [modelLevel_eq, leviForm_const_add, re_leviForm_modelHandle_apply_self]
   norm_num
-
-/-- **The margin of the model level on bounded sets.** For every `R` there is `c > 0` such that
-at every point `p` with `‖p‖ ≤ R`, the real part of the Levi form of the model level is at
-least `c max ‖D²φ₀ p‖ ‖Dφ₀ p‖ ‖v‖²`. -/
-theorem exists_pos_mul_max_norm_le_re_leviForm_modelLevel (R : ℝ) :
-    ∃ c > 0, ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m), ‖p‖ ≤ R → ∀ v,
-      c * max ‖fderiv ℝ (fderiv ℝ (modelLevel k m)) p‖ ‖fderiv ℝ (modelLevel k m) p‖ *
-        ‖v‖ ^ 2 ≤ (leviForm (modelLevel k m) p v v).re := by
-  have hK := isCompact_closedBall (0 : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) R
-  simpa only [mem_closedBall_zero_iff] using
-    hK.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt
-      (fun _ _ ↦ contDiff_modelLevel.contDiffAt) fun p _ ↦ isStrictlyPlurisubharmonicAt_modelLevel p
 
 /-- On the model disc, the model level is `φ₀ (ι₀ x) = 1 - |x|²`. -/
 theorem modelLevel_modelDisc (x : EuclideanSpace ℝ (Fin k)) :
