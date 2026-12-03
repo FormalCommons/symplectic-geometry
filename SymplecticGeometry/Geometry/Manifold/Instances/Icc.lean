@@ -53,7 +53,8 @@ ends of the interval included (`mfderiv_apply_zero_one_of_eq_add_smul_Icc`).
 Between two points `s` and `t` of `[x, y]`, the derivative of Mathlib's convex combination
 `Set.Icc.convexComb s t`, from the unit interval, sends the unit vector to `t - s` times the
 unit vector (`Set.Icc.mfderiv_convexComb_one`); its smoothness is Tau Ceti's
-`ContMDiff.convexComb`.
+`ContMDiff.convexComb`. Both derivatives come from Tau Ceti's
+`HasDerivAt.mvfderiv_comp_subtypeVal_Icc_one`, the derivative of `g ∘ Subtype.val` at `1`.
 
 Mathlib's affine homeomorphism `iccHomeoI x y h : [x, y] ≃ₜ [0, 1]` and its inverse are smooth,
 up to both ends (`contMDiff_iccHomeoI`, `contMDiff_iccHomeoI_symm`), since their composites with
