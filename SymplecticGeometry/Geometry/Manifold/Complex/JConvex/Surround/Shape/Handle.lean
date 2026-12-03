@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+import SymplecticGeometry.Topology.Order.Compact
 
 /-!
 # Handles around the model disc
@@ -20,10 +21,35 @@ around `ι₀ (closedBall 0 1)`.
 * `SymplecticGeometry.iInter_setOfPred_shape_le_eq`: the intersection of the handles for
   `0 < γ < 1` is the model disc `ι₀ (closedBall 0 1)`.
 
+The shells `{t ≤ ε², (1 - ε)² ≤ s ≤ (1 + ε)²}` play the same part for the boundary sphere
+`ι₀ (sphere 0 1)`:
+
+* `SymplecticGeometry.isCompact_setOfPred_shape_shell`: the shells are compact;
+* `SymplecticGeometry.setOfPred_shape_shell_subset_setOfPred_shape_shell`: they grow with
+  `ε ∈ [0, 1]`;
+* `SymplecticGeometry.iInter_setOfPred_shape_shell_eq`: their intersection for `0 < ε < 1` is
+  `ι₀ (sphere 0 1)`.
+
+Since these families of compact sets decrease to the disc and to its boundary sphere, an open
+neighbourhood of either contains a member of arbitrarily small width
+(`exists_mem_Ioo_subset_of_monotoneOn`, which applies `exists_subset_nhds_of_isCompact`):
+
+* `SymplecticGeometry.exists_setOfPred_shape_shell_subset`: a shell inside an open set around
+  `ι₀ (sphere 0 1)`;
+* `SymplecticGeometry.exists_setOfPred_shape_le_inter_subset`: the part of a handle in a closed
+  set `C` inside an open set around the part of `ι₀ (closedBall 0 1)` in `C`;
+* `SymplecticGeometry.exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset`: the part
+  `{s ≤ r²}` of a handle inside an open set around `ι₀ (closedBall 0 r)`;
+* `SymplecticGeometry.exists_setOfPred_shape_le_subset`: a handle inside an open set around
+  `ι₀ (closedBall 0 1)`.
+
+These are the choices of small constants by compactness in the proof of Theorem 8.5 of
+[CieliebakEliashberg2012] (its Step 5).
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Chapter 4 (shapes of `i`-convex hypersurfaces).
+  Chapter 4 (shapes of `i`-convex hypersurfaces) and Theorem 8.5.
 -/
 
 public section
@@ -114,6 +140,106 @@ theorem iInter_setOfPred_shape_le_eq :
     refine ⟨by simpa using sq_nonneg (γ : ℝ), ?_⟩
     simp only [shape_modelDisc]
     nlinarith [hγ.1, norm_nonneg x]
+
+/-- The shells `{p | t p ≤ a ∧ b ≤ s p ∧ s p ≤ c}` of the shape coordinates
+`(s, t) = shape p` are compact. -/
+theorem isCompact_setOfPred_shape_shell (a b c : ℝ) :
+    IsCompact {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
+      (shape p).2 ≤ a ∧ b ≤ (shape p).1 ∧ (shape p).1 ≤ c} := by
+  refine (isCompact_setOfPred_shape_le a c).of_isClosed_subset ?_ fun p hp ↦ ⟨hp.1, hp.2.2⟩
+  have hc := continuous_shape (k := k) (m := m)
+  exact (isClosed_le (continuous_snd.comp hc) continuous_const).inter
+    ((isClosed_le continuous_const (continuous_fst.comp hc)).inter
+      (isClosed_le (continuous_fst.comp hc) continuous_const))
+
+/-- The shells `{p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2}` grow with
+`ε ∈ [0, 1]`. -/
+theorem setOfPred_shape_shell_subset_setOfPred_shape_shell {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 1) :
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
+      (shape p).2 ≤ a ^ 2 ∧ (1 - a) ^ 2 ≤ (shape p).1 ∧ (shape p).1 ≤ (1 + a) ^ 2} ⊆
+      {p | (shape p).2 ≤ b ^ 2 ∧ (1 - b) ^ 2 ≤ (shape p).1 ∧ (shape p).1 ≤ (1 + b) ^ 2} :=
+  fun _ hp ↦ ⟨hp.1.trans (by gcongr),
+    (pow_le_pow_left₀ (by linarith) (by linarith) 2).trans hp.2.1, hp.2.2.trans (by gcongr)⟩
+
+/-- The shells `{p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2}` for `0 < ε < 1`
+have the boundary sphere `ι₀ (sphere 0 1)` of the model disc as their intersection. -/
+theorem iInter_setOfPred_shape_shell_eq :
+    ⋂ ε : Ioo (0 : ℝ) 1, {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
+      (shape p).2 ≤ (ε : ℝ) ^ 2 ∧ (1 - (ε : ℝ)) ^ 2 ≤ (shape p).1 ∧
+        (shape p).1 ≤ (1 + (ε : ℝ)) ^ 2} =
+      modelDisc k m '' sphere 0 1 := by
+  ext p
+  constructor
+  · intro hp
+    have hd : p ∈ modelDisc k m '' closedBall 0 1 := iInter_setOfPred_shape_le_eq.subset <|
+      mem_iInter.2 fun ε ↦ ⟨(mem_iInter.1 hp ε).1, (mem_iInter.1 hp ε).2.2⟩
+    obtain ⟨x, hx, rfl⟩ := hd
+    -- The lower bounds `(1 - ε) ^ 2 ≤ ‖x‖ ^ 2` give `1 ≤ ‖x‖ ^ 2` as `ε → 0`.
+    have h1 : (1 - (0 : ℝ)) ^ 2 ≤ ‖x‖ ^ 2 :=
+      ContinuousWithinAt.closure_le (f := fun ε : ℝ ↦ (1 - ε) ^ 2) (g := fun _ ↦ ‖x‖ ^ 2)
+        (s := Ioo 0 1) (by rw [closure_Ioo zero_ne_one]; simp) (by fun_prop)
+        continuousWithinAt_const fun ε hε ↦ by simpa using (mem_iInter.1 hp ⟨ε, hε⟩).2.1
+    rw [mem_closedBall, dist_zero_right] at hx
+    refine ⟨x, ?_, rfl⟩
+    rw [mem_sphere, dist_zero_right]
+    nlinarith [norm_nonneg x]
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_sphere, dist_zero_right] at hx
+    refine mem_iInter.2 fun ε ↦ ?_
+    simp only [mem_ofPred_eq, shape_modelDisc, hx]
+    exact ⟨by positivity, by nlinarith [ε.property.1, ε.property.2], by nlinarith [ε.property.1]⟩
+
+/-- An open set `O` around the boundary sphere `ι₀ (sphere 0 1)` of the model disc contains the
+shell `{p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2}` for some `ε ∈ (0, ε₀)`. -/
+theorem exists_setOfPred_shape_shell_subset
+    {O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hO : IsOpen O)
+    (hSO : modelDisc k m '' sphere 0 1 ⊆ O) {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
+    ∃ ε ∈ Ioo 0 ε₀, {p | (shape p).2 ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ (shape p).1 ∧
+      (shape p).1 ≤ (1 + ε) ^ 2} ⊆ O :=
+  exists_mem_Ioo_subset_of_monotoneOn
+    (fun _ ha _ hb hab ↦ setOfPred_shape_shell_subset_setOfPred_shape_shell ha.1.le hab hb.2.le)
+    (fun _ _ ↦ isCompact_setOfPred_shape_shell _ _ _)
+    (hO.mem_nhdsSet.2 (iInter_setOfPred_shape_shell_eq.subset.trans hSO)) hε₀
+
+/-- For a closed set `C`, an open set `O` around the part in `C` of the model disc
+`ι₀ (closedBall 0 1)` contains the part in `C` of the handle
+`{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}` for some `γ ∈ (0, γ₀)`. -/
+theorem exists_setOfPred_shape_le_inter_subset
+    {C O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hC : IsClosed C)
+    (hO : IsOpen O) (hCO : modelDisc k m '' closedBall 0 1 ∩ C ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
+    ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩ C ⊆ O :=
+  exists_mem_Ioo_subset_of_monotoneOn (b := 1)
+    (fun _ ha _ _ hab ↦ inter_subset_inter_left C <|
+      setOfPred_shape_le_subset_setOfPred_shape_le ha.1.le hab)
+    (fun _ _ ↦ (isCompact_setOfPred_shape_le _ _).inter_right hC)
+    (hO.mem_nhdsSet.2 (by
+      have := nonempty_Ioo_subtype (zero_lt_one' ℝ)
+      rwa [← iInter_inter, iInter_setOfPred_shape_le_eq])) hγ₀
+
+/-- An open set `O` around the model disc `ι₀ (closedBall 0 r)` of radius `r ≥ 0` contains the
+part `{p | s p ≤ r ^ 2}` of the handle `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}` for some
+`γ ∈ (0, γ₀)`. -/
+theorem exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset
+    {O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hO : IsOpen O) {r : ℝ}
+    (hr : 0 ≤ r) (hrO : modelDisc k m '' closedBall 0 r ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
+    ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩
+      {p | (shape p).1 ≤ r ^ 2} ⊆ O := by
+  refine exists_setOfPred_shape_le_inter_subset
+    (isClosed_le (continuous_fst.comp continuous_shape) continuous_const) hO ?_ hγ₀
+  rintro _ ⟨⟨x, -, rfl⟩, hx⟩
+  refine hrO ⟨x, ?_, rfl⟩
+  simp only [mem_ofPred_eq, Function.comp_apply, shape_modelDisc] at hx
+  rw [mem_closedBall, dist_zero_right]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg x) hr two_ne_zero).1 hx
+
+/-- An open set `O` around the model disc `ι₀ (closedBall 0 1)` contains the handle
+`{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}` for some `γ ∈ (0, γ₀)`. -/
+theorem exists_setOfPred_shape_le_subset
+    {O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hO : IsOpen O)
+    (hDO : modelDisc k m '' closedBall 0 1 ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
+    ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ O := by
+  simpa using exists_setOfPred_shape_le_inter_subset isClosed_univ hO (by simpa using hDO) hγ₀
 
 end Handle
 

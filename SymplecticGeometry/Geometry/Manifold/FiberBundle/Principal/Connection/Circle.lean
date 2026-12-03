@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
 
 /-!
 # Circle connection forms as Lie-algebra-valued connection forms
@@ -72,34 +71,16 @@ theorem _root_.TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_mapCoeff
       IsCircleConnectionForm α ∧ A = SmoothForm.mapCoeff
         (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
         α := by
-  -- Name the generator as an element of the model space, where the forms take their values.
-  obtain ⟨ξ₀, hξ₀⟩ : ∃ ξ₀ : EuclideanSpace ℝ (Fin 1), ξ₀ = circleLieGenerator := ⟨_, rfl⟩
-  have hne : ξ₀ ≠ 0 := by
-    rw [hξ₀]
-    exact circleLieGenerator_ne_zero
-  have hcirc : IsConnectionForm A →
-      ∀ α, A = SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ₀) α →
-        IsCircleConnectionForm α := fun hA α h ↦ by
-    rw [h, hξ₀] at hA
-    exact isConnectionForm_mapCoeff_iff.mp hA
-  rw [← hξ₀]
-  obtain ⟨f, hf⟩ := SeparatingDual.exists_eq_one (R := ℝ) hne
-  have hLf : (ContinuousLinearMap.toSpanSingleton ℝ ξ₀).comp f =
-      ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1)) := by
-    refine ContinuousLinearMap.coe_injective <|
-      LinearMap.ext_of_finrank_eq_one finrank_euclideanSpace_fin hne ?_
-    simp [hf]
-  have hfL : f.comp (ContinuousLinearMap.toSpanSingleton ℝ ξ₀) = ContinuousLinearMap.id ℝ ℝ := by
-    ext
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply, map_smul, hf,
-      smul_eq_mul, mul_one, ContinuousLinearMap.id_apply]
-  have hA' : A = SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ₀)
-      (SmoothForm.mapCoeff f A) := by
-    rw [← LinearMap.comp_apply, ← SmoothForm.mapCoeff_comp, hLf, SmoothForm.mapCoeff_id,
-      LinearMap.id_apply]
-  refine ⟨SmoothForm.mapCoeff f A, ⟨hcirc hA _ hA', hA'⟩, fun α hα ↦ ?_⟩
-  rw [hα.2, ← LinearMap.comp_apply, ← SmoothForm.mapCoeff_comp, hfL, SmoothForm.mapCoeff_id,
-    LinearMap.id_apply]
+  rw [← coe_circleLieGeneratorEquiv]
+  have hA' : A = SmoothForm.mapCoeff (circleLieGeneratorEquiv : ℝ →L[ℝ] _)
+      (SmoothForm.mapCoeff (circleLieGeneratorEquiv.symm : _ →L[ℝ] ℝ) A) := by
+    rw [SmoothForm.mapCoeff_mapCoeff, ContinuousLinearEquiv.coe_comp_coe_symm,
+      SmoothForm.mapCoeff_id, LinearMap.id_apply]
+  refine ⟨SmoothForm.mapCoeff (circleLieGeneratorEquiv.symm : _ →L[ℝ] ℝ) A,
+    ⟨isConnectionForm_mapCoeff_iff.mp ?_, hA'⟩, fun α hα ↦ ?_⟩
+  · rwa [hA', coe_circleLieGeneratorEquiv] at hA
+  · rw [hα.2, SmoothForm.mapCoeff_mapCoeff, ContinuousLinearEquiv.coe_symm_comp_coe,
+      SmoothForm.mapCoeff_id, LinearMap.id_apply]
 
 /-- **The curvature of a circle connection form.** For a circle connection form `α` on a
 principal `Circle`-bundle over a boundaryless base, the curvature of the `𝔤`-valued form `α ξ₀`,
