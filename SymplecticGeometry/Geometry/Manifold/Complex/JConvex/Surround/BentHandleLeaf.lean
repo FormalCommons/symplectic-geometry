@@ -542,15 +542,11 @@ theorem bentHandleLevel_eq_zero_iff_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : �
   have hγ₀ := hγ.1
   have hγ₁ := hγ.2
   have h16 : √(1 + 16 * γ ^ 2) ≤ 1 + γ := sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
-  rw [bentHandleLevel_def]
   rcases le_or_gt √(1 + 16 * γ ^ 2) √q.1 with h | h
-  · have h1 : 1 ≤ q.1 := by
-      have := (sqrt_le_sqrt (by nlinarith : (1 : ℝ) ≤ 1 + 16 * γ ^ 2)).trans h
-      rwa [sqrt_one, one_le_sqrt] at this
-    rw [bentHandleLeaf_eq_sqrt hγ h, div_pow, sq_sqrt (by rw [sq_sqrt hs]; linarith),
-      sq_sqrt hs]
+  · rw [bentHandleLevel_eq_of_le hγ ((sqrt_le_sqrt_iff hs).1 h)]
     constructor <;> intro e <;> linarith
-  · have hq' : γ ^ 2 ≤ q.2 := hq.resolve_right fun h' ↦ by
+  · rw [bentHandleLevel_def]
+    have hq' : γ ^ 2 ≤ q.2 := hq.resolve_right fun h' ↦ by
       have := (sqrt_le_sqrt h').trans_lt h
       rw [sqrt_sq (by linarith)] at this
       linarith

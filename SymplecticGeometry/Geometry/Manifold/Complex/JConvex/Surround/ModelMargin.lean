@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BentHandleLeaf
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # The function inside the bent hypersurface of the model handle
@@ -23,6 +24,8 @@ which is `Real.smoothTransition (2 t / γ² - 1)`, `0` for `t ≤ γ² / 2` and 
 Its API, for `γ ∈ (0, 1 / 100]`, with `r₀ = κ₀ δ` the radius of the cylinder of the leaf
 (`κ₀ = axisTurnRadius`, `δ = bentHandleScale γ`):
 
+* `SymplecticGeometry.bentSurroundLevel_eq_bentHandleLevel`: it is `bentHandleLevel γ` where
+  `t ≤ γ² / 2`, as `χ = 0` there, for every `γ`;
 * `SymplecticGeometry.contDiff_bentSurroundLevel`: it is smooth on `ℝ × ℝ`;
 * `SymplecticGeometry.bentSurroundLevel_eq_standard`: it is the standard level function where
   `γ² ≤ t`, as `χ = 1`, or `1 + 16 γ² ≤ s`, where the leaf is the standard one;
@@ -69,12 +72,12 @@ theorem bentSurroundLevel_def (γ : ℝ) (q : ℝ × ℝ) :
         ((1 + 64 * q.2 - q.1) / 64 - bentHandleLevel γ q) :=
   (rfl)
 
-/-- **The function inside the bent hypersurface below the cutoff.** For `γ ∈ (0, 1 / 100]` and
-`q` with `q.2 ≤ γ² / 2`, the cutoff vanishes, so `bentSurroundLevel γ q = bentHandleLevel γ q`. -/
-theorem bentSurroundLevel_eq_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ}
-    (ht : q.2 ≤ γ ^ 2 / 2) : bentSurroundLevel γ q = bentHandleLevel γ q := by
-  rw [bentSurroundLevel_def, TauCeti.linearCutoff_eq_zero (mul_nonpos_of_nonneg_of_nonpos
-    (by have := hγ.1; positivity) (by simpa using ht)), zero_mul, add_zero]
+/-- **The function inside the bent hypersurface below the cutoff.** For `q` with
+`q.2 ≤ γ² / 2`, the cutoff vanishes, so `bentSurroundLevel γ q = bentHandleLevel γ q`. -/
+theorem bentSurroundLevel_eq_bentHandleLevel {q : ℝ × ℝ} (ht : q.2 ≤ γ ^ 2 / 2) :
+    bentSurroundLevel γ q = bentHandleLevel γ q := by
+  rw [bentSurroundLevel_def, TauCeti.linearCutoff_eq_zero_of_le (by positivity) ht, zero_mul,
+    add_zero]
 
 /-- **The function inside the bent hypersurface is smooth** on `ℝ × ℝ`, for
 `γ ∈ (0, 1 / 100]`. -/
@@ -98,9 +101,7 @@ theorem bentSurroundLevel_eq_standard (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ ×
   have hγ₀ := hγ.1
   rw [bentSurroundLevel_def]
   rcases hq with ht | hs
-  · rw [TauCeti.linearCutoff_eq_one (by
-      rw [ContinuousLinearMap.coe_snd', div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      linarith)]
+  · rw [← inv_div, TauCeti.linearCutoff_inv_eq_one_of_add_le (by positivity) (by simp; linarith)]
     ring
   · rw [bentHandleLevel_eq_of_le hγ hs]
     ring
@@ -133,7 +134,7 @@ theorem bentSurroundLevel_eventuallyEq (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ �
   have hγ₀ := hγ.1
   rcases lt_or_ge q.2 (γ ^ 2 / 2) with ht | ht
   · filter_upwards [continuous_snd.continuousAt.eventually (gt_mem_nhds ht)] with x hx
-    exact bentSurroundLevel_eq_bentHandleLevel hγ hx.le
+    exact bentSurroundLevel_eq_bentHandleLevel hx.le
   · have hs : 1 + 16 * γ ^ 2 < q.1 := by
       by_contra! hs
       have := le_bentSurroundLevel hγ ht hs
@@ -151,7 +152,7 @@ theorem bentSurroundLevel_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ} (ht
   have h := axisTurnRadius_mul_le_bentHandleLeaf hγ √q.1
   have h₀ : 0 ≤ axisTurnRadius * bentHandleScale γ :=
     mul_nonneg (by linarith [axisTurnRadius_mem_Icc.1]) (bentHandleScale_pos hγ).le
-  rw [bentSurroundLevel_eq_bentHandleLevel hγ ht.le, bentHandleLevel_def]
+  rw [bentSurroundLevel_eq_bentHandleLevel ht.le, bentHandleLevel_def]
   nlinarith
 
 /-- **The margin of the bent hypersurface, read on the function inside it.** There is `c > 0`
