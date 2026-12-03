@@ -120,14 +120,13 @@ theorem HasWeakFDerivOn.eLpNorm_complexLinearPart_le_eLpNorm_complexAntilinearPa
   have hDl : LocallyIntegrable D volume := hD.locallyIntegrable one_le_two
   -- Mollify `v` by Tau Ceti's shrinking normalized bumps.
   let φ : ℕ → ContDiffBump (0 : ℂ) := ContDiffBump.shrinking one_pos
-  let w : ℕ → ℂ → F := fun n ↦ v ⋆[(lsmul ℝ ℝ).flip, volume] (φ n).normed volume
+  let w : ℕ → ℂ → F := fun n ↦ (φ n).normed volume ⋆[lsmul ℝ ℝ, volume] v
   have hw (n : ℕ) : ContDiff ℝ ∞ (w n) :=
-    (φ n).hasCompactSupport_normed.contDiff_convolution_right _ hvl (φ n).contDiff_normed
-  have hwc (n : ℕ) : HasCompactSupport (w n) := hv.convolution _ (φ n).hasCompactSupport_normed
-  have hdw (n : ℕ) : fderiv ℝ (w n) = (φ n).normed volume ⋆[lsmul ℝ ℝ, volume] D := by
-    ext1 z
-    rw [h.fderiv_convolution_right hvl hDl _ (φ n).contDiff_normed (φ n).hasCompactSupport_normed
-      z fun _ _ ↦ trivial, convolution_flip]
+    (φ n).hasCompactSupport_normed.contDiff_convolution_left _ (φ n).contDiff_normed hvl
+  have hwc (n : ℕ) : HasCompactSupport (w n) := (φ n).hasCompactSupport_normed.convolution _ hv
+  have hdw (n : ℕ) : fderiv ℝ (w n) = (φ n).normed volume ⋆[lsmul ℝ ℝ, volume] D := funext fun z ↦
+    h.fderiv_convolution_left hvl hDl _ (φ n).contDiff_normed (φ n).hasCompactSupport_normed z
+      fun _ _ ↦ trivial
   have hconv :=
     tendsto_eLpNorm_normed_convolution_sub (by norm_num) (ContDiffBump.tendsto_rOut_shrinking
       (c := (0 : ℂ)) one_pos) hD
