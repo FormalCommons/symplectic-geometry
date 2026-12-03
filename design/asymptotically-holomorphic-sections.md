@@ -579,7 +579,7 @@ and the prerequisites, placed by topic.
   (`RescaledChart/Basic.lean`) are charts centred at every point with
   derivative at the centre complex
   linear for $J$, with uniform $C^r$ bounds. They come from finitely many
-  `IsSymplectic.exists_darbouxChart_stdForm`
+  `IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset`
   charts, composed with translations and unitary symplectic linear maps,
   by compactness. `RescaledUnitaryCharts k₀ ρ₀` (`RescaledChart/Unitary.lean`)
   adds the rescaling and the
