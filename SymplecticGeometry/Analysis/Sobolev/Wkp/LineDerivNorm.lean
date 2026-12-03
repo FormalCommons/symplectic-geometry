@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Wkp.LineDeriv.Basic
-import TauCeti.Analysis.Sobolev.Wkp.LineDeriv.Seminorm
+import TauCeti.Analysis.Sobolev.Wkp.LineDeriv.Assembly
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.Basic
 
 /-!
@@ -22,8 +22,9 @@ along the basis, with a constant that depends only on `k`:
 It is a converse of Tau Ceti's `TauCeti.Wkp.norm_lineDerivL_apply_le`, which bounds each
 `‖∂ᵥu‖` by `√2 ‖v‖ ‖u‖`. The proof is by induction on `k`, through Tau Ceti's
 `TauCeti.Wkp.lowerOrder_lineDerivL`, by which directional derivatives commute with forgetting the
-highest weak derivative. At order zero, the weak gradient is bounded by the case `j = 0` of
-Tau Ceti's `TauCeti.Wkp.norm_iteratedGradient_le_sum_norm_iteratedLineDerivZeroL`.
+highest weak derivative. At order zero it is the case `k = 0` of Tau Ceti's
+`TauCeti.Wkp.norm_le_norm_value_add_sum_norm_lineDerivL`, whose constant `∑_{j ≤ k} nʲ`, for
+`n` the size of the basis, grows with the dimension when `k > 0`; the bound here does not.
 -/
 
 public section
@@ -47,17 +48,8 @@ theorem norm_le_mul_norm_value_add_sum_norm_lineDerivL (b : OrthonormalBasis ι 
     ∀ (k : ℕ) (u : Wkp mu Omega p (k + 1)),
       ‖u‖ ≤ (k + 1) * (‖value (k + 1) u‖ + ∑ i, ‖lineDerivL (b i) k u‖)
   | 0, u => by
-    have hg : ‖iteratedGradient 0 u‖ ≤ ∑ i, ‖lineDerivL (b i) 0 u‖ := by
-      -- the order-zero case of Tau Ceti's bound by iterated directional derivatives, whose sum
-      -- runs over the one-element tuples of basis indices
-      refine (norm_iteratedGradient_le_sum_norm_iteratedLineDerivZeroL 0 b u).trans_eq ?_
-      exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) ι) _ _ fun r => by
-        simp [iteratedLineDerivZeroL_one, Equiv.funUnique_apply, Fin.default_eq_zero]
-    have hv : ‖lowerOrder 0 u‖ = ‖value 1 u‖ := by rw [value_succ, value_zero]
-    calc ‖u‖ ≤ ‖lowerOrder 0 u‖ + ‖iteratedGradient 0 u‖ :=
-          norm_le_norm_lowerOrder_add_norm_iteratedGradient 0 u
-      _ ≤ ‖value 1 u‖ + ∑ i, ‖lineDerivL (b i) 0 u‖ := by rw [hv]; gcongr
-      _ = ((0 : ℕ) + 1) * (‖value (0 + 1) u‖ + ∑ i, ‖lineDerivL (b i) 0 u‖) := by simp
+    -- the order-zero case of Tau Ceti's bound, whose sum of powers is `1`
+    simpa using norm_le_norm_value_add_sum_norm_lineDerivL b 0 u
   | k + 1, u => by
     have hlow : ‖lowerOrder (k + 1) u‖ ≤
         (k + 1) * (‖value (k + 2) u‖ + ∑ i, ‖lineDerivL (b i) (k + 1) u‖) := by
