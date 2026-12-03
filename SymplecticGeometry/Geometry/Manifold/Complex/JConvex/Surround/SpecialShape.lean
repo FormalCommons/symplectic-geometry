@@ -1019,8 +1019,9 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
   set S : ℝ → ℝ := fun r ↦ √(ℓ ^ 2 + a * r ^ 2)
   have hLs : ContDiff ℝ ∞ L := by fun_prop
   have hQs : ContDiff ℝ ∞ Q := by fun_prop
-  have hSs : ContDiff ℝ ∞ S :=
-    ContDiff.sqrt (by fun_prop) fun r ↦ (by positivity : 0 < ℓ ^ 2 + a * r ^ 2).ne'
+  have hSs : ContDiff ℝ ∞ S := by
+    simpa only [S, add_comm (ℓ ^ 2)] using
+      contDiff_sqrt_mul_sq_add (by linarith : (0 : ℝ) ≤ a) (by positivity : 0 < ℓ ^ 2)
   have hLc : ∀ r ∈ Ioo 0 (2 * x), IsConvexShapeAt L r := fun r hr ↦
     isConvexShapeAt_linear hℓ (hb.trans hbd) ⟨hr.1, hr.2.trans hxd⟩
   have hQc : ∀ r, 0 < r → IsConvexShapeAt Q r := fun r hr ↦
@@ -1245,10 +1246,9 @@ theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     exists_isConvexShapeAt_eq_linear_eq_sqrt ha hγ
   obtain ⟨K, hKd⟩ : ∃ K, K = exp (4 / d ^ 2) := ⟨_, rfl⟩
   have hK₄ : 4 < K := by
-    have h4 : 4 ≤ 4 / d ^ 2 := by
-      rw [le_div_iff₀ (by have := hd.1; positivity)]
-      nlinarith [hd.1, hd.2]
-    linarith [add_one_le_exp (4 / d ^ 2)]
+    have := (four_div_sq_le_and_quadratic_le_exp hd.1 hd.2.le (c := 1)).2
+    norm_num at this
+    linarith
   have hK : 1 < K := by linarith
   -- A small `δ`.
   have ev : ∀ c e : ℝ, 0 < e → ∀ᶠ δ in 𝓝[>] (0 : ℝ), c * δ < e := fun c e he ↦

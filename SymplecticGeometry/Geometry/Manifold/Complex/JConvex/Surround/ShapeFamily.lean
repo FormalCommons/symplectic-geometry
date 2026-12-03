@@ -386,14 +386,10 @@ theorem exists_convexShapeFamily_struweShape_sqrt {γ : ℝ} (hγ : 0 < γ) :
   obtain ⟨d, ⟨hd₀, hd₁⟩, β, ⟨hβ₀, -⟩, φ, -, hφc, hφs, -, hφm, hφS, hφL, -⟩ :=
     exists_convexShapeFamily_sqrt (a := 64) (by norm_num) hγ'₀
   set K := exp (4 / d ^ 2)
-  -- `K ≥ exp 4 = exp 2 ^ 2 ≥ 9`.
   have hK₉ : 9 ≤ K := by
-    have h2 : 3 ≤ exp 2 := by linarith [add_one_le_exp (2 : ℝ)]
-    have h4 : (4 : ℝ) ≤ 4 / d ^ 2 :=
-      (le_div_iff₀ (by positivity)).2 (by nlinarith [mul_pos hd₀ hd₀])
-    calc (9 : ℝ) ≤ exp 2 * exp 2 := by nlinarith
-      _ = exp 4 := by rw [← exp_add]; norm_num
-      _ ≤ K := exp_le_exp.2 h4
+    have := (four_div_sq_le_and_quadratic_le_exp hd₀ hd₁.le (c := 1)).2
+    norm_num at this
+    linarith
   obtain ⟨C₁, -, hF⟩ := exists_convexShapeFamily_struweShape hd₀ le_rfl (by linarith) hβ₀
     hφs hφc hφm hφL
   -- Only lower bounds on `C` are used below, so every `C` above this maximum works.

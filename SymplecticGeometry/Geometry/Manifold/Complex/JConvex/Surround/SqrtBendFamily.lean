@@ -303,8 +303,10 @@ theorem mul_lineSqrtLeafOverR_div_of_le_sqrtJoin (hγ : γ ∈ Ioc 0 (1 / 100)) 
   have hη₀ := sqrtJoinScale_pos hγ.1
   have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
   refine mul_lineSqrtLeafOverR_div_of_le hγ hm₀ ?_
-  rw [lineSqrtLeafSlope_mul_crossing]
-  nlinarith [mul_le_mul_of_nonneg_left hm (by positivity : (0 : ℝ) ≤ 25 * sqrtJoinScale γ),
+  rw [show 3 * lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 4 =
+      3 / 2 * (lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 2) by ring,
+    lineSqrtLeafSlope_mul_crossing]
+  nlinarith [mul_le_mul_of_nonneg_left hm (by positivity : (0 : ℝ) ≤ 75 / 2 * sqrtJoinScale γ),
     mul_pos hη₀ hℓ]
 
 /-! ### The family -/

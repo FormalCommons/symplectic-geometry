@@ -28,8 +28,8 @@ interval. This file puts the two together into one profile of a leaf, read over 
   `SymplecticGeometry.axisStruweLeaf_eqOn_struweOverR`), and so smooth on all of `ℝ`
   (`SymplecticGeometry.contDiff_axisStruweLeaf`).
 * Its values: the cylinder `κ₀ = SymplecticGeometry.axisTurnRadius` on `(-∞, -2 / 9]`, at most
-  `999 / 1000` on `(-∞, 0]`, at least `0.986` everywhere, and the inverse of Struwe's shape
-  `struweShape 1 1 0` from `v = 1 / 10` on.
+  `999 / 1000` on `(-∞, 0]`, at most `2` on `(-∞, 1]`, at least `0.986` everywhere, and the
+  inverse of Struwe's shape `struweShape 1 1 0` from `v = 1 / 10` on.
 * Its slope: nonnegative, so that it is monotone (`SymplecticGeometry.monotone_axisStruweLeaf`),
   `√(log (struweOverR v))` for `v > 1 / 10`, and in `[0, 3 / 7]` for
   `v ≤ struweShape 1 1 0 (exp (9 / 49))`
@@ -168,6 +168,16 @@ theorem deriv_axisStruweLeaf_nonneg (v : ℝ) : 0 ≤ deriv axisStruweLeaf v := 
 theorem monotone_axisStruweLeaf : Monotone axisStruweLeaf :=
   monotone_of_deriv_nonneg (contDiff_axisStruweLeaf.differentiable (by simp))
     deriv_axisStruweLeaf_nonneg
+
+/-- Up to `v = 1` the profile stays at most `2`: it is monotone, and
+`struweOverR 1 ≤ exp (1 / 4) < 2`. -/
+theorem axisStruweLeaf_le_two {v : ℝ} (hv : v ≤ 1) : axisStruweLeaf v ≤ 2 := by
+  refine (monotone_axisStruweLeaf hv).trans ?_
+  rw [axisStruweLeaf_eqOn_struweOverR (by norm_num : (1 : ℝ) ∈ Ici (1 / 10))]
+  refine (struweOverR_le_exp one_pos).trans ?_
+  have := exp_bound_div_one_sub_of_interval' (x := 1 ^ 2 / 4) (by norm_num) (by norm_num)
+  norm_num at this ⊢
+  linarith
 
 /-- **The slope of the profile up to `struweShape 1 1 0 (exp (9 / 49))`** lies in `[0, 3 / 7]`:
 below `3 / 20` it is that of the leaf near the axis, at most `0.109`; above `1 / 10` it is
