@@ -316,14 +316,14 @@ noncomputable def wirtingerCoordsCLM :
   ((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
     ContinuousLinearMap.pi fun i ↦
       ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
-        ContinuousLinearMap.complexLinearPartCLM
+        ContinuousLinearMap.complexLinearPartL
 
 variable {σ}
 
 @[simp]
 theorem wirtingerCoordsCLM_apply (L : EuclideanSpace ℂ σ →L[ℝ] ℂ) (i : σ) :
     wirtingerCoordsCLM σ L i = L.complexLinearPart (EuclideanSpace.single i 1) := by
-  simp [wirtingerCoordsCLM, ContinuousLinearMap.complexLinearPartCLM_apply]
+  simp [wirtingerCoordsCLM, ContinuousLinearMap.complexLinearPartL_apply]
 
 /-- Coordinate `i` of `wirtingerCoordsCLM σ (Dg(z))` is the Wirtinger derivative `∂g/∂zᵢ (z)`. -/
 theorem wirtingerCoordsCLM_fderiv_apply (g : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ)
@@ -476,10 +476,10 @@ operators, is `C^m` at `x`. -/
 theorem _root_.ContDiffAt.wirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDiffAt ℝ n g x)
     (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (TauCeti.wirtingerDeriv g) x := by
   have h : TauCeti.wirtingerDeriv g =
-      fun y ↦ ContinuousLinearMap.complexLinearPartCLM (fderiv ℝ g y) :=
+      fun y ↦ ContinuousLinearMap.complexLinearPartL (fderiv ℝ g y) :=
     funext fun y ↦ by simp [wirtingerDeriv_eq_complexLinearPart]
   rw [h]
-  exact ContinuousLinearMap.complexLinearPartCLM.contDiff.contDiffAt.comp x
+  exact ContinuousLinearMap.complexLinearPartL.contDiff.contDiffAt.comp x
     (hg.fderiv_right hmn)
 
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
