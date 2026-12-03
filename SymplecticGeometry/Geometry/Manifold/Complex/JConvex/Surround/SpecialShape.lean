@@ -1019,8 +1019,9 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
   set S : ℝ → ℝ := fun r ↦ √(ℓ ^ 2 + a * r ^ 2)
   have hLs : ContDiff ℝ ∞ L := by fun_prop
   have hQs : ContDiff ℝ ∞ Q := by fun_prop
-  have hSs : ContDiff ℝ ∞ S :=
-    ContDiff.sqrt (by fun_prop) fun r ↦ (by positivity : 0 < ℓ ^ 2 + a * r ^ 2).ne'
+  have hSs : ContDiff ℝ ∞ S := by
+    simpa only [S, add_comm (ℓ ^ 2)] using
+      contDiff_sqrt_mul_sq_add (by linarith : (0 : ℝ) ≤ a) (by positivity : 0 < ℓ ^ 2)
   have hLc : ∀ r ∈ Ioo 0 (2 * x), IsConvexShapeAt L r := fun r hr ↦
     isConvexShapeAt_linear hℓ (hb.trans hbd) ⟨hr.1, hr.2.trans hxd⟩
   have hQc : ∀ r, 0 < r → IsConvexShapeAt Q r := fun r hr ↦
