@@ -16,26 +16,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
-# Moser's principle along local flows, and slices of families of forms
+# Slices of families of forms on `ℝ × M`
 
-Let `X` be a jointly `C²` time-dependent vector field on a finite-dimensional manifold `M`
-without boundary, with time-dependent flow `φ_{s,t}` (`TauCeti.timeDependentFlowOf`), and let `α`
-be a form on `ℝ × M` with slices `α_u = ι_u^* α`. Tau Ceti proves that if the rate
-`ι_u^* L_{∂_t} α + L_{X_u} α_u` equals `g_u • α_u` everywhere, then
-`(φ_{s,t}^* α_t)ₓ = exp (∫ₛᵗ g (u, φ_{s,u} x) du) • (α_s)ₓ`
-(`TauCeti.mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_exp_integral_smul_of_mem`),
-and also the form of this identity that needs the rate only along the trajectory of `x`, for `u`
-between `s` and `t` (the variant of that theorem ending in `…_smul_of_forall_mem_uIcc`), which
-Gray's argument uses.
-
-This file treats the constant family `(u, y) ↦ β_y` of a form `β` on `M`, whose slices
-are all `β` (`TauCeti.SmoothForm.mpullback_prodMk_mpullback_snd`). If `L_{X_u} β = g_u • β`
-for every time `u`, with `g` continuous, then
-`(φ_{s,t}^* β)ₓ = exp (∫ₛᵗ g (u, φ_{s,u} x) du) • βₓ` wherever the flow is defined: this is Tau
-Ceti's `TauCeti.mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_exp_integral_smul_of_mem`
-for the constant family. Contact Hamiltonian flows use it.
-
-The file also records how time derivatives of slices behave under pullback along
+This file records how time derivatives of slices behave under pullback along
 `id × f : ℝ × M → ℝ × N`, for a smooth `f : M → N`. The slice of `(id × f)^* α` at time `t` is
 `f^* α_t` (Tau Ceti's `TauCeti.SmoothForm.mpullback_prodMk_mpullback_prodMap`), and the slice at
 time `t` of its time derivative (`TauCeti.SmoothForm.timeDeriv`) is the pullback along `f` of
@@ -64,9 +47,6 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
 
 ## Main results
 
-* `TauCeti.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul_of_mlieDerivForm_eq`: a smooth
-  form with `L_{X_u} β = g_u • β` satisfies `(φ_{s,t}^* β)ₓ = exp (∫ₛᵗ g (u, φ_{s,u} x) du) • βₓ`
-  wherever the flow is defined.
 * `TauCeti.SmoothForm.mpullback_prodMk_timeDeriv_mpullback_prodMap'`: the slices of the time
   derivative, for a reparametrization `c` of time,
   `ι_t^* ∂_t ((c × f)^* α) = c'(t) f^* ι_{c t}^* ∂_t α`; the case `c = id` is Tau Ceti's
@@ -86,8 +66,6 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
 
 ## References
 
-* Hansjörg Geiges, *An Introduction to Contact Topology*, Cambridge University Press, 2008,
-  Theorem 2.2.2 (Gray stability, whose proof integrates this rescaling).
 * John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2012, Chapter 22 (the
   derivative of pullbacks of a time-dependent family of forms along a time-dependent flow).
 * John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2012, Theorem 14.35
@@ -101,53 +79,6 @@ noncomputable section
 open Set Bundle
 
 open scoped ContDiff Manifold
-
-namespace TauCeti
-
-variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M] [T2Space M]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-  {X : ℝ → (x : M) → TangentSpace I x} {α : RoughForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F k}
-
-/-- **Local time-dependent flows rescale eigenforms of the Lie derivatives.** Let `X` be a
-jointly `C²` time-dependent vector field and `β` a smooth form with `L_{X_u} β = g_u • β` for
-every time `u`, where `g : ℝ × M → ℝ` is continuous. Wherever the time-dependent flow `φ` of `X`
-from `(s, x)` is defined up to time `t`, it satisfies
-`(φ_{s,t}^* β)ₓ = exp (∫ₛᵗ g (u, φ_{s,u} x) du) • βₓ`. The suspension of `X` need not be
-complete. -/
-theorem mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul_of_mlieDerivForm_eq
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    {β : SmoothForm I M F k} {g : ℝ × M → ℝ} (hg : Continuous g)
-    (hβ : ∀ u, mlieDerivForm (X u) β.val = fun y ↦ g (u, y) • β.val y)
-    {s t : ℝ} {x : M} (h : ((s, t), x) ∈ timeDependentFlowDomain X) :
-    mpullback I I (timeDependentFlowOf X s t) β.val x =
-      Real.exp (∫ u in s..t, g (u, timeDependentFlowOf X s u x)) • β.val x := by
-  -- The constant family `p ↦ β (p.2)` on `ℝ × M`, whose slices are all `β`.
-  set α := SmoothForm.mpullback (Prod.snd : ℝ × M → M)
-    (contMDiff_snd : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (Prod.snd : ℝ × M → M)) β
-  have hslice (u : ℝ) : mpullback (F := F) (k := k) I (𝓘(ℝ, ℝ).prod I)
-      (Prod.mk u : M → ℝ × M) α.val = β.val := by
-    rw [← SmoothForm.coe_mpullback (Prod.mk u) (contMDiff_const.prodMk contMDiff_id),
-      SmoothForm.mpullback_prodMk_mpullback_snd]
-  have hL (u : ℝ) : mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk u)
-        (mlieDerivForm (fun _ ↦ ((1 : ℝ), (0 : E))) α.val) +
-      mlieDerivForm (X u) (mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk u : M → ℝ × M) α.val) =
-      fun y ↦ g (u, y) • mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk u : M → ℝ × M) α.val y := by
-    funext y
-    -- The slices of the constant family do not move, so their time derivative vanishes.
-    have hd := hasDerivAt_mpullback_prodMk u y (α.mdifferentiable (u, y))
-    simp only [hslice] at hd
-    rw [Pi.add_apply, hd.unique (hasDerivAt_const u _), hslice, hβ u]
-    -- The zero derivative is taken in the model space of forms, the sum in the fibre at `y`.
-    exact zero_add _
-  simpa only [hslice] using
-    mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_exp_integral_smul_of_mem hX
-      ordConnected_univ hg.continuousOn (α.contMDiff.of_le (by simp)) (fun u _ ↦ hL u)
-      (mem_univ s) (mem_univ t) h
-
-end TauCeti
 
 namespace TauCeti.SmoothForm
 

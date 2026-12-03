@@ -17,7 +17,9 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 import Mathlib.Tactic.Module
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -107,9 +109,10 @@ The cohomological condition is proved with the homotopy operator
 from `P × [0, 1]`; the homotopy formula makes `β = h (Φ^* σ)` a primitive of
 `π^* (τ t - τ s)`, the difference of the end slices
 (`TauCeti.SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator`). The form `β` is invariant,
-by naturality of the homotopy operator (`TauCeti.SmoothForm.mpullback_homotopyOperator`). The
-field `(X, 0)` is the Hamiltonian vector field of `-t` in Tau Ceti's sign `ι_X σ = d f`, and `-t`
-moves linearly along `Φ` with slope `-(t - s)`, so `β` takes the value `t - s` on `X`
+since `Φ` intertwines the actions
+(`TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq`). The field `(X, 0)` is the
+Hamiltonian vector field of `-t` in Tau Ceti's sign `ι_X σ = d f`, and `-t` moves linearly
+along `Φ` with slope `-(t - s)`, so `β` takes the value `t - s` on `X`
 (`TauCeti.SmoothTwoForm.IsHamiltonianVectorField.homotopyOperator_mpullback_apply_eq_neg`), and
 `(2π)⁻¹ (t - s)` on the fundamental field of `circleLieGenerator`. So for a connection form `α`,
 the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B`
@@ -203,6 +206,19 @@ structure IsCouplingForm
     SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff (τ t)
 
+omit [PrincipalBundle Circle P] in
+/-- The field `(X, 0)` is a Hamiltonian vector field of `-t` for a two-form `σ`, in Tau Ceti's
+sign `ι_X σ = d f`, if and only if its contraction with `σ` is `-dt`, the condition
+`IsCouplingForm.interior_eq` of a coupling form. -/
+theorem isHamiltonianVectorField_couplingField_iff
+    {σ : SmoothTwoForm ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
+      (ManifoldTotalSpace Circle P × Set.Icc a b)} :
+    σ.IsHamiltonianVectorField (fun y ↦ -(y.2 : ℝ)) (couplingField IB P a b) ↔
+      RoughForm.interior (couplingField IB P a b) σ.val =
+        -mextDeriv (RoughForm.ofFunction ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
+          fun x : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (x.2 : ℝ)) := by
+  rw [SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq, mextDeriv_ofFunction_fun_neg]
+
 namespace IsCouplingForm
 
 variable {σ σ₀ σ₁ :
@@ -221,22 +237,6 @@ theorem apply_couplingField (h : IsCouplingForm σ τ)
     mextDeriv_ofFunction_apply] at this
   -- `this` states the same equation in the fibre `Bundle.Trivial _ ℝ x`, which is `ℝ`.
   exact this
-
-omit [PrincipalBundle Circle P] in
-/-- The field `(X, 0)` is a Hamiltonian vector field of `-t` for a two-form `σ`, in Tau Ceti's
-sign `ι_X σ = d f`, if and only if its contraction with `σ` is `-dt`, the condition
-`IsCouplingForm.interior_eq` of a coupling form. -/
-theorem _root_.SymplecticGeometry.isHamiltonianVectorField_couplingField_iff
-    {σ : SmoothTwoForm ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
-      (ManifoldTotalSpace Circle P × Set.Icc a b)} :
-    σ.IsHamiltonianVectorField (fun y ↦ -(y.2 : ℝ)) (couplingField IB P a b) ↔
-      RoughForm.interior (couplingField IB P a b) σ.val =
-        -mextDeriv (RoughForm.ofFunction ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
-          fun x : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (x.2 : ℝ)) := by
-  rw [SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq, ← mextDeriv_neg]
-  congr! 2
-  ext x v
-  simp only [Pi.neg_apply, ContinuousAlternatingMap.neg_apply, RoughForm.ofFunction_apply]
 
 /-- For a coupling form `σ`, the field `(X, 0)` is the Hamiltonian vector field of `-t` in Tau
 Ceti's sign `ι_X σ = d f`. -/
@@ -432,15 +432,17 @@ private theorem mpullback_smul_primitive (h : IsCouplingForm σ τ) (s t : Set.I
     (z : Circle) :
     SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
       (contMDiff_const_smul (op z)) (primitive σ s t) = primitive σ s t := by
-  rw [primitive, SmoothForm.mpullback_homotopyOperator]
-  have hcomp : segmentMap P s t ∘ Prod.map (fun x ↦ op z • x) id =
-      (fun x : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (op z • x.1, x.2)) ∘
-        segmentMap P s t :=
-    -- both maps send `(p, u)` to `(op z • p, (1 - u) s + u t)`
-    funext fun _ ↦ rfl
-  rw [SmoothForm.mpullback_mpullback]
-  conv_rhs => rw [← h.mpullback_smul z, SmoothForm.mpullback_mpullback]
-  simp only [hcomp]
+  rw [SmoothForm.mpullback_eq_iff, primitive, SmoothForm.coe_homotopyOperator,
+    SmoothForm.coe_mpullback]
+  -- `Φ` intertwines `op z • ·` on the total space with the action on the first factor.
+  exact TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq
+    ((contMDiff_segmentMap P s t).mdifferentiable (by simp))
+    (SmoothForm.coe_mpullback _ (contMDiff_segmentMap P s t) σ ▸
+      (SmoothForm.mpullback _ (contMDiff_segmentMap P s t) σ).isSmoothForm.of_le (by simp))
+    ((contMDiff_const_smul (op z)).mdifferentiable (n := ∞) (by simp))
+    ((((contMDiff_const_smul (op z)).comp contMDiff_fst).prodMk contMDiff_snd).mdifferentiable
+      (n := ∞) (by simp))
+    ((SmoothForm.mpullback_eq_iff _).1 (h.mpullback_smul z)) fun _ _ ↦ rfl
 
 /-- The primitive takes the value `(2π)⁻¹ (t - s)` on the fundamental vector field of `1`. -/
 private theorem primitive_apply_rightFundamentalVectorField (h : IsCouplingForm σ τ)
