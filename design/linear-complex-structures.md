@@ -102,10 +102,11 @@ These settle the questions that `DESIGN.md` leaves to this file.
    bijection from the quotient is open, hence a homeomorphism. Its hypotheses
    hold: `GL (ι ⊕ ι) ℝ` is σ-compact, and the space of complex structures is
    closed in the finite-dimensional space of operators (the condition
-   $J^2=-1$), so it is locally compact and Hausdorff, hence Baire. The general
-   statement goes into a file of its own, at the path of Tau Ceti's compact
-   version so that it can move there, with its name in the namespace
-   `MulAction` rather than `TauCeti`.
+   $J^2=-1$), so it is locally compact and Hausdorff, hence Baire. Tau Ceti's
+   `TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`
+   (`Topology/Algebra/GroupAction/Transitive.lean`) gives the homeomorphism,
+   and `TauCeti.isOpenQuotientMap_smul_of_sigmaCompact` the open quotient map
+   that the clopen result uses.
 3. **The model of GL(2n,ℝ)/GL(n,ℂ)** is
    Mathlib's quotient `GL (ι ⊕ ι) ℝ ⧸ (Matrix.GeneralLinearGroup.realify ι ℂ).range`
    by the realified group, with its quotient topology.
@@ -161,7 +162,7 @@ These settle the questions that `DESIGN.md` leaves to this file.
 Files are under `SymplecticGeometry/`. Each of the part's files has
 the topic its path says. Besides the standard model, the orbit space and the
 oriented components, they hold the actions on complex structures, their
-general topology, general lemmas on complex linear maps, the general orbit–stabilizer homeomorphism, the units of
+general topology, general lemmas on complex linear maps, the units of
 square $-1$, the inverse of
 an element and of a matrix of square $-1$, the agreement of the
 matrices given by `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin`, a star-ring
