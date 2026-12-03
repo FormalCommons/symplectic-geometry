@@ -33,7 +33,8 @@ in the range of labels of that statement. Its API, for `γ ∈ (0, 1 / 100]`:
   `SymplecticGeometry.contDiff_bendLeaf`);
 * `SymplecticGeometry.bentHandleLeaf_of_le_one`: it is the cylinder `κ₀ δ` for `R ≤ 1`, since
   `1 ≤ H - 2 δ / 9` for the height `H = ℓ₁ + δ * struweLineOffset d` at which the Struwe piece of
-  the bent leaf starts (`SymplecticGeometry.one_le_lineSqrtJoinCenter_add_mul_struweLineOffset_sub`,
+  the bent leaf starts
+  (`SymplecticGeometry.one_le_lineSqrtJoinCenter_add_bentHandleScale_mul_struweLineOffset_sub`,
   `SymplecticGeometry.bendLeaf_eqOn_Iic`);
 * `SymplecticGeometry.bentHandleLeaf_eq_sqrt`: it is `√(R² - 1) / 8` for `R ≥ √(1 + 16 γ²)`, by
   `SymplecticGeometry.lineSqrtJoin_eq_sqrt`;
@@ -44,11 +45,8 @@ in the range of labels of that statement. Its API, for `γ ∈ (0, 1 / 100]`:
   (`SymplecticGeometry.axisTurnRadius_mul_le_bentHandleLeaf`);
 * `SymplecticGeometry.exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le`: an absolute `C₀` with
   `|σ R σ''(R)| ≤ C₀ / γ²`, `σ = bentHandleLeaf γ`. Beyond the bent leaf this is
-  `SymplecticGeometry.exists_struweLineJoin_mul_abs_iteratedDeriv_two_le`; on its Struwe piece,
-  join and line it is `SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le` with
-  `d ≥ γ`; on the cylinder and the turn, `σ σ''` is `A A''` at `(R - H) / δ` for
-  `A = SymplecticGeometry.axisStruweLeaf`, bounded by
-  `SymplecticGeometry.exists_abs_iteratedDeriv_two_axisStruweLeaf_le` and `A ≤ 2`.
+  `SymplecticGeometry.exists_struweLineJoin_mul_abs_iteratedDeriv_two_le`, and on the bent leaf
+  it is `SymplecticGeometry.exists_abs_bendLeaf_mul_iteratedDeriv_two_le` with `d ≥ γ`.
 
 The margin of the leaf and its level function are not part of this file.
 
@@ -127,7 +125,8 @@ theorem mul_exp_mul_bentHandleScale_le (hγ : γ ∈ Ioc 0 (1 / 100)) :
 `δ = bentHandleScale γ` and `H = ℓ₁ + δ * struweLineOffset d` the height at which the Struwe
 piece of the bent leaf starts, `d = lineSqrtJoinSlope γ`, `ℓ₁ = lineSqrtJoinCenter γ`: the offset is
 at least `d K / 4 ≥ 1 / d ≥ 25`, `K = exp (4 / d²)`. -/
-theorem one_le_lineSqrtJoinCenter_add_mul_struweLineOffset_sub (hγ : γ ∈ Ioc 0 (1 / 100)) :
+theorem one_le_lineSqrtJoinCenter_add_bentHandleScale_mul_struweLineOffset_sub
+    (hγ : γ ∈ Ioc 0 (1 / 100)) :
     1 ≤ lineSqrtJoinCenter γ + bentHandleScale γ * struweLineOffset (lineSqrtJoinSlope γ) -
       2 * bentHandleScale γ / 9 := by
   have hℓ := one_le_lineSqrtJoinCenter hγ
@@ -153,7 +152,8 @@ theorem bentHandleLeaf_of_le_one (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ} (hR : 
   rw [bentHandleLeaf_def, struweLineJoin_of_le _ _ _
     (hR.trans (one_lt_lineSqrtJoinCenter_mul hγ).le)]
   exact bendLeaf_eqOn_Iic (bentHandleScale_pos hγ) _ _
-    (mem_Iic.2 (hR.trans (one_le_lineSqrtJoinCenter_add_mul_struweLineOffset_sub hγ)))
+    (mem_Iic.2 (hR.trans
+      (one_le_lineSqrtJoinCenter_add_bentHandleScale_mul_struweLineOffset_sub hγ)))
 
 /-- **The standard part.** For `γ ∈ (0, 1 / 100]` and `R ≥ √(1 + 16 γ²)`,
 `bentHandleLeaf γ R = √(R² - 1) / 8`, the leaf of the level `64 t - s = -1`. -/
@@ -230,11 +230,11 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
     ∃ C₀, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ R,
       |bentHandleLeaf γ R * iteratedDeriv 2 (bentHandleLeaf γ) R| ≤ C₀ / γ ^ 2 := by
   obtain ⟨C₁, hC₁⟩ := exists_struweLineJoin_mul_abs_iteratedDeriv_two_le
-  obtain ⟨C₂, hC₂⟩ := exists_bendLeaf_mul_abs_iteratedDeriv_two_le
-  obtain ⟨C₃, hC₃⟩ := exists_abs_mul_axisStruweLeaf_mul_iteratedDeriv_two_le
-  have hC₃₀ : 0 ≤ C₃ := (abs_nonneg _).trans (hC₃ 1 one_pos 0 0 (by norm_num))
-  have hM : 0 ≤ max (max C₁ C₂) C₃ := hC₃₀.trans (le_max_right _ _)
-  refine ⟨max (max C₁ C₂) C₃, fun γ hγ R ↦ ?_⟩
+  obtain ⟨C₂, hC₂⟩ := exists_abs_bendLeaf_mul_iteratedDeriv_two_le
+  have hC₂₀ : 0 ≤ C₂ := by
+    simpa using (abs_nonneg _).trans (hC₂ 1 one_pos (1 / 2) ⟨by norm_num, le_rfl⟩ 0 0)
+  have hM : 0 ≤ max C₁ C₂ := hC₂₀.trans (le_max_right _ _)
+  refine ⟨max C₁ C₂, fun γ hγ R ↦ ?_⟩
   have hγ₂ : 0 < γ ^ 2 := pow_pos hγ.1 2
   have hd := lineSqrtJoinSlope_pos hγ.1
   have hd₂ : lineSqrtJoinSlope γ ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
@@ -248,39 +248,18 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
   set ℓ₁ := lineSqrtJoinCenter γ
   set d := lineSqrtJoinSlope γ
   rcases lt_or_ge R (ℓ₁ * (1 + sqrtJoinScale γ / 2)) with hB | hB
-  · have he := struweLineJoin_eventuallyEq_of_lt (δ' := δ) (ℓ' := ℓ₁) hB
+  · -- On the bent leaf, with `γ ≤ d`.
+    have he := struweLineJoin_eventuallyEq_of_lt (δ' := δ) (ℓ' := ℓ₁) hB
     rw [he.iteratedDeriv_eq, he.eq_of_nhds]
-    set H := ℓ₁ + δ * struweLineOffset d
-    rcases lt_or_ge (1 / 10) ((R - ℓ₁) / δ - struweLineOffset d) with hv | hv
-    · -- Past the turn: the Struwe piece, the join and the line of the bent leaf.
-      rw [abs_mul, abs_of_pos (bendLeaf_pos hδ hd hd₂ ℓ₁ R)]
-      refine (hC₂ δ hδ d ⟨hd, hd₂⟩ ℓ₁ R hv).trans ?_
-      have hγd : γ ^ 2 ≤ d ^ 2 := pow_le_pow_left₀ hγ.1.le (by linarith [hγ.1]) 2
-      calc C₂ / d ^ 2 ≤ max (max C₁ C₂) C₃ / d ^ 2 :=
-            div_le_div_of_nonneg_right ((le_max_right _ _).trans (le_max_left _ _))
-              (by positivity)
-        _ ≤ max (max C₁ C₂) C₃ / γ ^ 2 := div_le_div_of_nonneg_left hM hγ₂ hγd
-    · -- On the cylinder and the turn, the bent leaf is the profile `δ A ((R - H) / δ)`.
-      have hvH : (R - H) / δ ≤ 1 / 10 := by
-        rw [show (R - H) / δ = (R - ℓ₁) / δ - struweLineOffset d by
-          simp only [H]; field_simp; ring]
-        exact hv
-      have hRH : R < H + δ := by
-        have := (div_le_iff₀ hδ).1 hvH
-        linarith
-      have he' : bendLeaf δ ℓ₁ d =ᶠ[𝓝 R] fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
-        Filter.mem_of_superset (Iio_mem_nhds hRH) fun R' h' ↦
-          bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ₁ (le_of_lt h')
-      rw [he'.iteratedDeriv_eq, he'.eq_of_nhds]
-      have hγ₁ : γ ^ 2 ≤ 1 := by nlinarith [hγ.1, hγ.2]
-      refine (hC₃ δ hδ H R (by linarith)).trans ?_
-      rw [le_div_iff₀ hγ₂]
-      nlinarith [le_max_right (max C₁ C₂) C₃]
+    have hγd : γ ^ 2 ≤ d ^ 2 := pow_le_pow_left₀ hγ.1.le (by linarith [hγ.1]) 2
+    calc _ ≤ C₂ / d ^ 2 := hC₂ δ hδ d ⟨hd, hd₂⟩ ℓ₁ R
+      _ ≤ max C₁ C₂ / d ^ 2 := div_le_div_of_nonneg_right (le_max_right _ _) (by positivity)
+      _ ≤ max C₁ C₂ / γ ^ 2 := div_le_div_of_nonneg_left hM hγ₂ hγd
   · have hy := (sub_le_self _ (by positivity : 0 ≤ δ / 4)).trans
       ((struweLineJoinThirdHeight_lt hγ hℓ.2 hδ hδ').le.trans hB)
     rw [abs_mul, abs_of_pos (struweLineJoin_pos hγ hℓ hδ hδ' hy)]
-    exact (hC₁ γ hγ ℓ₁ hℓ δ hδ hδ' R hy).trans (div_le_div_of_nonneg_right
-      ((le_max_left _ _).trans (le_max_left _ _)) hγ₂.le)
+    exact (hC₁ γ hγ ℓ₁ hℓ δ hδ hδ' R hy).trans
+      (div_le_div_of_nonneg_right (le_max_left _ _) hγ₂.le)
 
 end SymplecticGeometry
 
