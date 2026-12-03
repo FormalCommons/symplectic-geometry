@@ -956,9 +956,8 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
     rw [iteratedDeriv_two_quadratic]
     positivity
   have hS₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 S r := by
-    rw [show S = fun r ↦ √(a * r ^ 2 + ℓ ^ 2) by simp only [S, add_comm (ℓ ^ 2)],
-      iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
-    exact div_nonneg (by nlinarith [sq_nonneg ℓ]) (by positivity)
+    simpa only [S, add_comm (ℓ ^ 2)] using
+      iteratedDeriv_two_sqrt_mul_sq_add_nonneg (by linarith) (by positivity) r
   -- From the linear to the quadratic shape, across `x`, on `[x / 4, 3 x / 2]`.
   obtain ⟨φ, hφs, hφc, hφL, hφQ, hφ₁, hφ₂, hφcv⟩ := exists_isConvexShapeAt_eqOn_Iic_Ici
     (r₁ := x / 4) (u := x / 2) (v := 5 * x / 4) (r₂ := 3 * x / 2) le_top hLs hQs (by linarith)

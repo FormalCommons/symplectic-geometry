@@ -34,6 +34,8 @@ import TauCeti.Analysis.Real.Sqrt
 * `Real.iteratedDeriv_two_sqrt_mul_sq_add`: the second derivative of `r ↦ √(a r² + c)` is
   `a c / √(a r² + c)³` at each `r` with `a r² + c ≠ 0`; where `a r² + c > 0` it is the case
   `b = 0` of Tau Ceti's `TauCeti.deriv_deriv_sqrt_quadratic`.
+  `Real.iteratedDeriv_two_sqrt_mul_sq_add_nonneg`: for `0 ≤ a` and `0 < c` it is nonnegative
+  at every `r`.
 * `Real.iteratedDeriv_two_sqrt`: the second derivative of `√·` at `x > 0` is
   `-1 / (4 x √x)`. It is the case `a = c = 0`, `b = 1` of Tau Ceti's
   `TauCeti.deriv_deriv_sqrt_quadratic`.
@@ -172,6 +174,13 @@ theorem iteratedDeriv_two_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0
   rw [deriv_deriv_sqrt_quadratic (by linarith [e r]), ← e, pow_succ _ 2, sq_sqrt h.le]
   field_simp
   ring
+
+/-- For `0 ≤ a` and `0 < c`, the second derivative of `r ↦ √(a r² + c)` is nonnegative at
+every `r`. -/
+theorem iteratedDeriv_two_sqrt_mul_sq_add_nonneg {a c : ℝ} (ha : 0 ≤ a) (hc : 0 < c) (r : ℝ) :
+    0 ≤ iteratedDeriv 2 (fun r ↦ √(a * r ^ 2 + c)) r := by
+  rw [iteratedDeriv_two_sqrt_mul_sq_add (by positivity)]
+  positivity
 
 /-- The second derivative of `√·` at `x > 0` is `-1 / (4 x √x)`. -/
 theorem iteratedDeriv_two_sqrt {x : ℝ} (hx : 0 < x) :
