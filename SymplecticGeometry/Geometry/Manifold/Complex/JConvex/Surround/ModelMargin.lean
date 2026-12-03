@@ -63,7 +63,7 @@ the bend (`SymplecticGeometry.symm_bentSurroundMax_eq_modelHandle`), and `bentSu
 exactly where `ℓ = 0` and below `-1` exactly where `ℓ < 0`
 (`SymplecticGeometry.symm_bentSurroundMax_eq_neg_one_iff`,
 `SymplecticGeometry.symm_bentSurroundMax_lt_neg_one_iff`), so on the core
-(`SymplecticGeometry.symm_bentSurroundMax_modelDisc_lt`). Near a point where `ℓ = 0`,
+(`SymplecticGeometry.symm_bentSurroundMax_modelDisc_lt_neg_one`). Near a point where `ℓ = 0`,
 `bentSurroundMax` is `g₀ ∘ ℓ`, and near a point with `s ≤ 4` and `ℓ < -τ` it is `Ψst`
 (`SymplecticGeometry.bentSurroundMax_eventuallyEq_of_eq_zero`,
 `SymplecticGeometry.bentSurroundMax_eventuallyEq_modelHandle`).
@@ -254,13 +254,16 @@ theorem exists_orderIso_bentSurroundReparam (hτ : τ < 3 / 64) (hg₀ : ContDif
   set g : ℝ → ℝ := fun y ↦ g₀ ((1 + y) / 64)
   have hg : ContDiff ℝ ∞ g := hg₀.comp ((contDiff_const.add contDiff_id).div_const _)
   have hgc : ConvexOn ℝ (Ici (-1 - 64 * τ)) g := by
-    refine ⟨convex_Ici _, fun x hx y hy a b ha hb hab ↦ ?_⟩
-    have hx' : (1 + x) / 64 ∈ Ici (-τ) := by simp only [mem_Ici] at hx ⊢; linarith
-    have hy' : (1 + y) / 64 ∈ Ici (-τ) := by simp only [mem_Ici] at hy ⊢; linarith
-    have h := hconv.2 hx' hy' ha hb hab
-    simp only [smul_eq_mul, g] at h ⊢
-    convert h using 2
-    linear_combination (-1 / 64 : ℝ) * hab
+    convert hconv.comp_affineMap
+      (AffineMap.const ℝ ℝ (1 / 64 : ℝ) + (1 / 64 : ℝ) • AffineMap.id ℝ ℝ) using 1
+    · ext y
+      simp only [mem_Ici, mem_preimage, add_apply, AffineMap.const_apply,
+        smul_apply, AffineMap.id_apply, smul_eq_mul]
+      constructor <;> intro <;> linarith
+    · ext y
+      simp only [g, Function.comp_apply, add_apply, AffineMap.const_apply,
+        smul_apply, AffineMap.id_apply, smul_eq_mul]
+      ring_nf
   have hc : g (-1 - 64 * τ) + 1 < -1 - 64 * τ := by
     simp only [g, show (1 + (-1 - 64 * τ)) / 64 = -τ by ring, hτg]
     linarith
@@ -486,7 +489,7 @@ theorem bentSurroundLevel_shape_modelDisc_neg (hγ : γ ∈ Ioc 0 (1 / 100))
 /-- **The surrounding function is below `-1` on the core.** For `γ ∈ (0, 1 / 100]`, `0 < τ`,
 `g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, and `e` an order isomorphism of `ℝ` equal to
 `bentSurroundReparam τ g₀`, `e⁻¹ (bentSurroundMax k m γ g₀ (ι₀ x)) < -1` for every `x`. -/
-theorem symm_bentSurroundMax_modelDisc_lt (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
+theorem symm_bentSurroundMax_modelDisc_lt_neg_one (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
     (hg₀ : StrictMono g₀) (h0 : g₀ 0 = 64 * γ ^ 2 + 2) {e : ℝ ≃o ℝ}
     (he : ⇑e = bentSurroundReparam τ g₀) (x : EuclideanSpace ℝ (Fin k)) :
     e.symm (bentSurroundMax k m γ g₀ (modelDisc k m x)) < -1 :=
