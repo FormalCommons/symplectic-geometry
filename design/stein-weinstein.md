@@ -14637,6 +14637,171 @@ functions), with the condition at infinity of the homotopy.
 
 Expected size: 500 lines each.
 
+#### Real analytic approximation and complexification
+
+Two analytic steps of the proof of Proposition 8.12 for one disc in
+[CieliebakEliashberg2012], which the design of the integrable structure
+across one handle (#13649) builds on: a totally real band of full
+dimension `n` near the attaching sphere is replaced by a real analytic
+one, and the real analytic band is extended to a holomorphic chart on an
+open set of `ℂⁿ`. The design uses Theorem 5.53 only in the form of the
+approximation below and Lemma 5.40 only in the form of the
+complexification below; the building issues compare these forms with the
+book and record a difference in `ERRATA.md`.
+
+*What exists.* Mathlib has `AnalyticAt` and `AnalyticOnNhd` over `ℝ` and
+`ℂ`, `AnalyticAt.restrictScalars`, `ContDiffAt.analyticAt` for `ω`, the
+identity theorem `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`,
+`C^ω` manifolds (`IsManifold I ω M`), convolution with its derivatives
+(`HasCompactSupport.hasFDerivAt_convolution_left`) and differentiation
+under the integral (`hasFDerivAt_integral_of_dominated_of_fderiv_le`); it
+has no approximation of `C^r` functions of several variables by analytic
+ones. Tau Ceti has:
+
+- complex manifolds as real analytic manifolds
+  (`IsManifold.restrictScalars_of_ne_zero`,
+  `IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`,
+  `Geometry/Manifold/Complex/Analytic.lean`), and the analyticity of
+  holomorphic maps of several variables
+  (`DifferentiableOn.analyticOnNhd_of_finiteDimensional`);
+- the complexification of real analytic maps `(ι → ℝ) → (κ → ℝ)` at a
+  point and on an open set, with the identity theorem on real points
+  (`AnalyticAt.exists_complexification_pi`,
+  `AnalyticOnNhd.exists_complexification_pi`,
+  `AnalyticAt.eventuallyEq_of_eventually_real`,
+  `AnalyticOnNhd.exists_eqOn_of_forall_real`, in
+  `Analysis/Analytic/Complexification/`); these are statements about
+  maps into `κ → ℂ`, not into a complex manifold;
+- the heat kernel `TauCeti.heatKernel` on a Euclidean space, of mass one,
+  with `tendstoUniformly_heatKernel_convolution`
+  (`Analysis/PDE/HeatKernel/`);
+- the holomorphic inverse function theorem
+  (`isLocalDiffeomorphAt_of_bijective_mfderiv`,
+  `Geometry/Manifold/Complex/InverseFunction.lean`), and totally real
+  maps with their stability under small perturbations on compact sets
+  (`IsMaximalTotallyRealMap`,
+  `exists_pos_forall_isMaximalTotallyReal_of_isCompact`).
+
+Neither library approximates a smooth map into a manifold by real
+analytic maps, or extends a real analytic map into a complex manifold
+holomorphically.
+
+*What the gluing needs.* #13649 glues the collar and the model along an
+open overlap. So the approximant needs no real analytic hypersurface
+through the attaching sphere, and no values are interpolated on it: it
+only has to be `C^1`-close to the given band on a compact set, so that it
+is still a totally real embedding there (Tau Ceti's stability) and a
+small diffeomorphism moves the one to the other. The local approximation
+costs no more in `C^r`, so it is stated for every `r`.
+
+- `Analysis/Analytic/HeatApproximation.lean` (issue 19a): analytic
+  approximation on a compact set of a Euclidean space.
+
+  ```lean
+  theorem ContDiff.exists_analyticOnNhd_near {ι F : Type*} [Fintype ι]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+      {f : EuclideanSpace ℝ ι → F} {r : ℕ} (hf : ContDiff ℝ r f)
+      {K : Set (EuclideanSpace ℝ ι)} (hK : IsCompact K) {ε : ℝ} (hε : 0 < ε) :
+      ∃ g : EuclideanSpace ℝ ι → F, AnalyticOnNhd ℝ g Set.univ ∧
+        ∀ x ∈ K, ∀ i ≤ r, ‖iteratedFDeriv ℝ i g x - iteratedFDeriv ℝ i f x‖ < ε
+  ```
+
+  Steps. (1) Multiply `f` by a `ContDiffBump` equal to `1` near `K`; the
+  product `h` is `C^r` with compact support and has the derivatives of
+  `f` on `K`. (2) `g_t = heatKernel t ⋆ h`: by induction from
+  `HasCompactSupport.hasFDerivAt_convolution_left`, its `i`-th derivative
+  is `heatKernel t ⋆ iteratedFDeriv ℝ i h`, and each
+  `iteratedFDeriv ℝ i h` is bounded and uniformly continuous, so
+  `tendstoUniformly_heatKernel_convolution` gives a `t` with all `r + 1`
+  bounds. (3) `g_t` is analytic: in a basis of `F`, each component of
+  `h` gives `G z = ∫ y, c_t * cexp (-(∑ j, (z j - y j) ^ 2) / (4 * t)) * h y`
+  on `ι → ℂ`, differentiable over `ℂ` everywhere by differentiation under
+  the integral (the compact support of `h` bounds the integrand for `z`
+  in a bounded set), hence analytic; it equals `g_t` at real points, and
+  `AnalyticAt.restrictScalars` composed with the real-linear inclusion of
+  real points gives analyticity over `ℝ`. Expected size: 350 lines.
+
+- `Geometry/Manifold/Complex/Complexification.lean` (issues 19b and
+  19c): the holomorphic extension of a real analytic map into a complex
+  manifold. Here `M` is a complex manifold as in *Signs and setting*,
+  with `[T2Space M]`, `ι` is finite, real points are written
+  `fun i ↦ (x i : ℂ)` as in Tau Ceti's `Complexification/` files, and `φ`
+  is real analytic in the sense
+  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω φ U`, for the real analytic
+  structure of `M` given by Tau Ceti's
+  `IsManifold.restrictScalars_of_ne_zero`.
+
+  Issue 19b, the extension and its uniqueness.
+  - `ContMDiffAt.exists_complexification`: if `φ` is `C^ω` at `x`, there
+    are `s > 0` and `Φ : (ι → ℂ) → M`, `MDifferentiableOn 𝓘(ℂ, ι → ℂ)
+    𝓘(ℂ, E)` on the ball of radius `s` about the real point of `x`,
+    with `Φ` equal to `φ` at the real points of that ball. Proof: the
+    holomorphic chart at `φ x` is a real analytic chart, so `φ` read in it
+    is analytic at `x` (`ContDiffAt.analyticAt`); its coordinates in a real
+    basis `b` of `E` complexify by `AnalyticAt.exists_complexification_pi`
+    to `F_j`; `∑ j, F j • b j` is holomorphic with values in `E`, and
+    the inverse chart of it, on a ball that it maps into the chart's
+    target, is `Φ`.
+  - `MDifferentiableOn.eqOn_of_forall_real`: two maps holomorphic on an
+    open convex set `C ⊆ ι → ℂ` that contains the real part of each of its
+    points and agree at the real points of `C` agree on `C`. Proof: the
+    set of points near which they agree is open; it is nonempty by
+    `AnalyticAt.eventuallyEq_of_eventually_real` read in a chart at a
+    common value at a real point; it is closed in `C` by `T2Space M` and
+    Mathlib's identity theorem in a chart; and `C` is preconnected. This
+    follows Tau Ceti's `eqOn_of_preconnected_of_eventuallyEq_of_contMDiffAt`
+    for maps into a manifold instead of out of it, and the file credits it.
+  - `ContMDiffOn.exists_complexification`: for `U` open and `φ` `C^ω` on
+    `U`, there are an open `W ⊆ ι → ℂ` whose real points are exactly those
+    of `U` and `Φ` holomorphic on `W` with `Φ` equal to `φ` at the real
+    points of `U`. Proof: the local extensions on balls (for the sup
+    norm) about real points of `U`, shrunk so that their real points lie
+    in `U`, agree on intersections by the previous lemma, since an
+    intersection of such balls is convex and contains the real parts of
+    its points; so they glue. This follows the proof of Tau Ceti's
+    `AnalyticOnNhd.exists_complexification`, whose gluing step is private
+    and stated for maps into a normed space, and the file credits it.
+
+  Expected size: 350 lines.
+
+  Issue 19c, the extension is biholomorphic near a compact set.
+  `ContMDiffOn.exists_injOn_complexification`: assume moreover
+  `Fintype.card ι = Module.finrank ℂ E`, that the tangent images of `φ`
+  on `U` are maximal totally real for the complex structure of `M` (Tau
+  Ceti's `IsMaximalTotallyReal`, applied as `IsMaximalTotallyRealMap` does
+  to `ofComplexManifold E M`), and let `Φ` be holomorphic on `W` and equal
+  to `φ` at the real points of `U`. Then for every compact `K ⊆ U` on
+  which `φ` is injective there is an open `V ⊆ W` containing the real
+  points of `K` such that `Φ` is injective on `V` and `mfderiv Φ z` is
+  bijective for every `z ∈ V`, so that Tau Ceti's inverse function theorem
+  makes `Φ` a biholomorphism of `V` onto an open set of `M`. Proof: at a
+  real point the differential of `Φ` is the complex-linear extension of
+  that of `φ`, which is bijective exactly when the tangent image is
+  maximal totally real; bijectivity is an open condition; and a map that
+  is injective near each point of a compact set and injective on the set
+  is injective on a neighbourhood of it, by a compactness argument in the
+  Hausdorff space `M`. Expected size: 200 lines.
+
+*The approximation into a complex manifold (not designed).* The step that
+#13649 needs is the approximation, in `C^1` on a compact set `K ⊆ U ⊆ ℝⁿ`,
+of a smooth totally real embedding `φ : U → M` by maps that are `C^ω` on
+a neighbourhood of `K`. It does not follow from issue 19a chart by
+chart: analytic local approximants cannot be patched together with a
+partition of unity, and approximants chosen independently in two charts
+do not agree on the overlap. The proofs we know need a global result
+that neither library has: either an analytic embedding of a
+neighbourhood of `φ K` in a Euclidean space with an analytic retraction
+of a tube around it (Grauert 1958; Morrey 1958 for compact manifolds),
+after which issue 19a applies componentwise and the retraction brings the
+approximant back into `M`; or the approximation of smooth functions on a
+totally real submanifold by holomorphic functions on a neighbourhood of
+it (Hörmander and Wermer 1968), through Stein neighbourhoods and
+`L²` estimates for `∂̄`. Neither is a building issue of a few hundred
+lines. As #13643 asks, the design stops here: issue 19d designs this step
+(the notion of `C^1`-closeness of maps into `M` included), and #13649
+waits for it. Issues 19a–19c give it the case in which `φ K` lies in the
+source of one holomorphic chart, and every route above uses them.
+
 ### `Geometry/Symplectic/Weinstein/Complement/`
 
 Giroux's paper, for a closed integral symplectic manifold, in the
@@ -16151,6 +16316,10 @@ In this order; each is blocked by the ones listed. All are parts of
 | 18g4 | Gluing local Weinstein homotopies with disjoint supports | `Weinstein/Homotopy.lean` | 18g3 | 350 |
 | 18g | Removing birth–death points | `Handle/Homotopy/BirthDeath.lean` | 18g2, 18g4 | 200 |
 | 18 | Normal forms of Weinstein homotopies | `Weinstein/Rescale.lean`, `Handle/Homotopy/` | 18a, 18d, 18f, 18g | — |
+| 19a | Analytic approximation on a compact set of a Euclidean space | `Analysis/Analytic/HeatApproximation.lean` | — | 350 |
+| 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
+| 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
+| 19d | Design: real analytic approximation into a complex manifold | this file | 19a, 19b | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
@@ -16239,3 +16408,9 @@ Theorem 13.9 that the page omits, records it in `ERRATA.md`.
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017],
   Theorems 1 and 2, Remark 3, Corollary 4, Section A (Proposition 5, Lemma 7,
   Corollary 8), Sections B and C.
+* H. Grauert, *On Levi's problem and the imbedding of real-analytic
+  manifolds*, Ann. of Math. 68 (1958), 460–472; C. B. Morrey, *The
+  analytic embedding of abstract real-analytic manifolds*, Ann. of Math.
+  68 (1958), 159–201; L. Hörmander, J. Wermer, *Uniform approximation on
+  compact sets in $\mathbb C^n$*, Math. Scand. 23 (1968), 5–21: the routes
+  to the real analytic approximation into a complex manifold (issue 19d).
