@@ -96,11 +96,8 @@ is smooth by `TauCeti.AssociatedBundle.contMDiff_sectionFunction`; the section i
 since Tau Ceti's comparison `TauCeti.AssociatedBundle.pullbackHomeomorph` of `Q ×_G F` with the
 pull-back of `M` to `M` is smooth (`TauCeti.AssociatedBundle.contMDiff_pullbackHomeomorph_iff`).
 
-Tau Ceti's lemmas composing a submersion with a local diffeomorphism need one model on both
-sides, and `Φ` changes the model. So the submersion property of `q` is read off its derivative,
-which is surjective as that of `π_Q` composed with an isomorphism; Tau Ceti's
-`ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv` turns this into a submersion, for
-finite-dimensional manifolds without boundary.
+Since `q` is `π_Q ∘ Φ`, it is a submersion by Tau Ceti's `Manifold.IsSubmersion.comp_diffeomorph`,
+which composes a submersion with a diffeomorphism and allows `Φ` to change the model.
 
 The derivative of `Φ` on fundamental vectors comes from the chain rule along the orbit map of the
 diagonal action, which `Φ` turns into the orbit map of `Q` (`pullbackProjDiffeomorph_smul`). Its
@@ -549,17 +546,12 @@ onto `P ×_G F` is a `C^n` submersion. -/
 theorem isSubmersion_chartedMk (hn : 1 ≤ n) :
     Manifold.IsSubmersion ((IB.prod IG).prod IF) (IB.prod IF) n (chartedMk G F P) := by
   have := TauCeti.nonempty_fiber_of_nonempty G P
-  have hn₀ : n ≠ 0 := (zero_lt_one.trans_le hn).ne'
   have : ContMDiffFiberBundle n F (AssociatedBundle G P F) IB IF := contMDiffFiberBundle IG
   -- The quotient map is the projection of `Q` composed with the diffeomorphism `Φ`.
   set Φ := pullbackProjDiffeomorph n IB IG IF (G := G) (F := F) (P := P)
   have hπ := ManifoldTotalSpace.isSubmersion_projContMDiffMap n G Q (IB.prod IF) IG
   rw [← projContMDiffMap_comp_pullbackProjDiffeomorph n IB IG IF]
-  refine (ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv
-    (hπ.contMDiff.comp Φ.contMDiff) hn fun x ↦ ?_).isSubmersion
-  rw [mfderiv_comp x (hπ.contMDiff.mdifferentiableAt hn₀) (Φ.mdifferentiable hn₀ x)]
-  exact (hπ.surjective_mfderiv hn₀ _).comp
-    (Φ.isInvertible_mfderiv hn₀).surjective
+  exact hπ.comp_diffeomorph Φ hn
 
 omit [FiniteDimensional 𝕜 EB] [IB.Boundaryless] [FiniteDimensional 𝕜 EG] [IG.Boundaryless]
   [FiniteDimensional 𝕜 EF] [IF.Boundaryless] in
