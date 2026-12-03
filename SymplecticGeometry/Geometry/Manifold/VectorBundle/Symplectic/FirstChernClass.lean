@@ -91,8 +91,10 @@ theorem firstChernClass_pushforward
   have hc : ∀ x v, Φ x (J.toContinuousComplexStructure x v) =
       (J.pushforward Φ hΦ).toContinuousComplexStructure x (Φ x v) := fun x v ↦ by
     simp [pushforward_apply]
-  exact (TauCeti.firstChernClass_eq_of_fiberwise (φ := fiberEquivOfCommute _ _ Φ hc)
-    (continuous_fiberEquivOfCommute _ _ Φ hc hΦ.continuous)).symm
+  exact (TauCeti.firstChernClass_eq_of_fiberwise
+    (E := (J.pushforward Φ hΦ).toContinuousComplexStructure.Fiber)
+    (φ := fiberEquivOfIntertwines _ _ (f := id) Φ hc)
+    (continuous_fiberEquivOfIntertwines _ _ _ Φ hc _ hΦ.continuous)).symm
 
 /-- **Negating a complex structure negates the first Chern class.** The complex bundle of `-J`
 has the opposite of the first Chern class of the complex bundle of `J`: through the identity of
@@ -134,8 +136,10 @@ theorem Tames.firstChernClass_eq {m' : ℕ∞} {ω : ContMDiffTwoForm I n F V}
   have hc : ∀ x v, Ψ x ((J.ofLE zero_le).toContinuousComplexStructure x v) =
       (J'.ofLE zero_le).toContinuousComplexStructure x (Ψ x v) := fun x v ↦ by
     simpa only [ContMDiffComplexStructure.toContinuousComplexStructure_apply] using hJ x v
-  exact (TauCeti.firstChernClass_eq_of_fiberwise (φ := fiberEquivOfCommute _ _ Ψ hc)
-    (continuous_fiberEquivOfCommute _ _ Ψ hc hΨ.continuous)).symm
+  exact (TauCeti.firstChernClass_eq_of_fiberwise
+    (E := (J'.ofLE zero_le).toContinuousComplexStructure.Fiber)
+    (φ := fiberEquivOfIntertwines _ _ (f := id) Ψ hc)
+    (continuous_fiberEquivOfIntertwines _ _ _ Ψ hc _ hΨ.continuous)).symm
 
 end ContMDiffTwoForm
 

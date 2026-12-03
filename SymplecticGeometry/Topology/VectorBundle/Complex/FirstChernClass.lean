@@ -103,8 +103,9 @@ theorem _root_.TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_m
   -- The identity of `V` intertwines `J` with itself.
   have hc : ∀ x v, ContinuousLinearEquiv.refl ℝ (V x) (J x v) =
       J x (ContinuousLinearEquiv.refl ℝ (V x) v) := fun _ _ ↦ rfl
-  exact (firstChernClass_eq_of_fiberwise (φ := J.fiberEquivOfCommute J _ hc)
-    (J.continuous_fiberEquivOfCommute J _ hc (continuous_id.congr fun _ ↦ rfl))).symm
+  exact (firstChernClass_eq_of_fiberwise (E := J.Fiber)
+    (φ := J.fiberEquivOfIntertwines J (f := id) _ hc)
+    (J.continuous_fiberEquivOfIntertwines _ J _ hc _ (continuous_id.congr fun _ ↦ rfl))).symm
 
 /-- **The first Chern class of a line bundle** is the Euler class of the bundle itself, with the
 orientation of a complex line.

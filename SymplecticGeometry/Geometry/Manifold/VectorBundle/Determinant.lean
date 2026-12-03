@@ -130,8 +130,10 @@ a smooth complex vector bundle over a real manifold is a smooth complex line bun
 instance contMDiffVectorBundle_of_restrictScalars :
     ContMDiffVectorBundle n 𝕜' (DetBundle 𝕜' G E) I where
   contMDiffOn_coordChangeL e e' _ _ := by
-    obtain ⟨e₀, _, rfl⟩ := exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e›
-    obtain ⟨e₀', _, rfl⟩ := exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e'›
+    obtain ⟨e₀, _, rfl⟩ :=
+      exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e›
+    obtain ⟨e₀', _, rfl⟩ :=
+      exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e'›
     rw [trivialization_baseSet, trivialization_baseSet]
     have hdet : ContMDiffOn I 𝓘(𝕜, 𝕜') n
         (fun b ↦ (e₀.coordChangeL 𝕜' e₀' b : G →L[𝕜'] G).det)

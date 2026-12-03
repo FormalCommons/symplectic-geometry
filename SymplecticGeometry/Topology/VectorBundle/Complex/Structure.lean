@@ -17,29 +17,22 @@ import TauCeti.Topology.FiberBundle.Pullback
 # Maps of real bundles that intertwine complex structures
 
 Let `K₁` and `K₂` be continuous complex structures on real vector bundles `U₁` over `B₁` and
-`U₂` over `B₂`, `g : B₁ → B₂` a map of bases, and `Ψ b : U₁ b ≃ U₂ (g b)` real-linear
-equivalences of the fibres. If `Ψ` intertwines `K₁` with `K₂`, it is a complex-linear
-equivalence `K₁.Fiber b ≃ K₂.Fiber (g b)`
-(`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteAlong`). At each `b` this is the
-pointwise statement: one real-linear equivalence `U₁ b₁ ≃ U₂ b₂` that intertwines `K₁ b₁` with
-`K₂ b₂` is complex linear (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteAt`),
-which also serves where such an equivalence is given only at some points. Such pointwise
+`U₂` over `B₂`. A real-linear equivalence `U₁ b₁ ≃ U₂ b₂` of two fibres that intertwines `K₁ b₁`
+with `K₂ b₂` is complex linear
+(`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteAt`). For a family of such
+equivalences over a map of bases this is Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines`; the pointwise form serves
+where an equivalence is given only at some points. Such pointwise
 equivalences `U₁ (f x) ≃ U₂ (g x)` along a continuous map `f : X → B₁` are continuous from the
 total space of `f *ᵖ K₁.Fiber` when they are from that of `f *ᵖ U₁`
 (`TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteAt_pullback`).
 
 Now let `J₁` and `J₂` be continuous complex structures on real vector bundles `V₁` and `V₂` over
-the same base, and `Φ x : V₁ x ≃ V₂ x` real-linear equivalences of the fibres.
-
-* If `Φ` intertwines `J₁` with `J₂`, it is a complex-linear equivalence of the complex bundles
-  `J₁.Fiber` and `J₂.Fiber` (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommute`),
-  the case of `fiberEquivOfCommuteAlong` over the identity of the base.
-* If `Φ` intertwines `J₁` with `-J₂`, it is a complex-linear equivalence of `J₁.Fiber` with the
-  conjugate bundle of `J₂.Fiber`
-  (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivConjOfAnticommute`).
-
-When `Φ` is continuous on total spaces, so are these equivalences, for any complex models of the
-two complex bundles.
+the same base, and `Φ x : V₁ x ≃ V₂ x` real-linear equivalences of the fibres. If `Φ` intertwines
+`J₁` with `-J₂`, it is a complex-linear equivalence of `J₁.Fiber` with the conjugate bundle of
+`J₂.Fiber` (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivConjOfAnticommute`). When `Φ` is
+continuous on total spaces, so is this equivalence, for any complex models of the two complex
+bundles.
 
 In the same way, a frame of `V` along a map `f : X → B` by real-linear equivalences
 `Ψ x : E ≃ V (f x)` from a complex normed space, that carries multiplication by `I` to `J`, is a
@@ -123,45 +116,10 @@ theorem fiberEquiv_fiberEquivOfCommuteAt (v : K₁.Fiber b₁) :
 
 end At
 
-variable (g : B₁ → B₂) (Ψ : ∀ b, U₁ b ≃L[ℝ] U₂ (g b)) (hΨ : ∀ b v, Ψ b (K₁ b v) = K₂ (g b) (Ψ b v))
-
-/-- A family of real-linear equivalences `Ψ b : U₁ b ≃ U₂ (g b)` over a map `g` of bases that
-intertwines `K₁` with `K₂`, as complex-linear equivalences `K₁.Fiber b ≃ K₂.Fiber (g b)`: at each
-`b`, this is `fiberEquivOfCommuteAt`. Over the identity of the base this is
-`fiberEquivOfCommute`. -/
-def fiberEquivOfCommuteAlong (b : B₁) : K₁.Fiber b ≃L[ℂ] K₂.Fiber (g b) :=
-  K₁.fiberEquivOfCommuteAt K₂ (Ψ b) (hΨ b)
-
-theorem fiberEquivOfCommuteAlong_eq_fiberEquivOfCommuteAt (b : B₁) :
-    K₁.fiberEquivOfCommuteAlong K₂ g Ψ hΨ b = K₁.fiberEquivOfCommuteAt K₂ (Ψ b) (hΨ b) :=
-  (rfl)
-
-theorem fiberEquivOfCommuteAlong_apply (b : B₁) (v : K₁.Fiber b) :
-    K₁.fiberEquivOfCommuteAlong K₂ g Ψ hΨ b v =
-      (K₂.fiberEquiv (g b)).symm (Ψ b (K₁.fiberEquiv b v)) := by
-  rw [fiberEquivOfCommuteAlong_eq_fiberEquivOfCommuteAt, fiberEquivOfCommuteAt_apply]
-
-@[simp]
-theorem fiberEquiv_fiberEquivOfCommuteAlong (b : B₁) (v : K₁.Fiber b) :
-    K₂.fiberEquiv (g b) (K₁.fiberEquivOfCommuteAlong K₂ g Ψ hΨ b v) =
-      Ψ b (K₁.fiberEquiv b v) := by
-  rw [fiberEquivOfCommuteAlong_eq_fiberEquivOfCommuteAt, fiberEquiv_fiberEquivOfCommuteAt]
-
 variable {G₁ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
   [FiniteDimensional ℝ F₁] [Fact (finrank ℝ F₁ = 2 * finrank ℂ G₁)]
   {G₂ : Type*} [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
   [FiniteDimensional ℝ F₂] [Fact (finrank ℝ F₂ = 2 * finrank ℂ G₂)]
-
-/-- If `Ψ` is continuous on total spaces, so is `fiberEquivOfCommuteAlong`. -/
-theorem continuous_fiberEquivOfCommuteAlong
-    (hc : Continuous fun p : TotalSpace F₁ U₁ ↦ TotalSpace.mk' F₂ (E := U₂) (g p.proj)
-      (Ψ p.proj p.snd)) :
-    Continuous fun p : TotalSpace G₁ K₁.Fiber ↦ TotalSpace.mk' G₂ (E := K₂.Fiber) (g p.proj)
-      (K₁.fiberEquivOfCommuteAlong K₂ g Ψ hΨ p.proj p.snd) := by
-  refine ((K₂.totalSpaceHomeomorph G₂).symm.continuous.comp
-    (hc.comp (K₁.totalSpaceHomeomorph G₁).continuous)).congr fun p ↦ ?_
-  rw [Function.comp_apply, Function.comp_apply, totalSpaceHomeomorph_apply,
-    totalSpaceHomeomorph_symm_apply, fiberEquivOfCommuteAlong_apply]
 
 /-- A family of real-linear equivalences `Ψ x : U₁ (f x) ≃ U₂ (g x)`, over a continuous map
 `f : X → B₁` and a map `g : X → B₂`, that intertwines `K₁` with `K₂` and is continuous from the
@@ -184,49 +142,6 @@ theorem continuous_fiberEquivOfCommuteAt_pullback {X : Type*} [TopologicalSpace 
     (K₁.fiberEquivOfCommuteAt_apply K₂ (Ψ p.proj) (hΨ p.proj) p.snd).symm
 
 end CommuteAlong
-
-/-! ### Complex-linear maps -/
-
-section Commute
-
-variable (hΦ : ∀ b v, Φ b (J₁ b v) = J₂ b (Φ b v))
-
-/-- A family of real-linear equivalences `Φ` that intertwines `J₁` with `J₂`, as complex-linear
-equivalences `J₁.Fiber b ≃ J₂.Fiber b`: `fiberEquivOfCommuteAlong` over the identity of `B`. -/
-def fiberEquivOfCommute (b : B) : J₁.Fiber b ≃L[ℂ] J₂.Fiber b :=
-  J₁.fiberEquivOfCommuteAlong J₂ id Φ hΦ b
-
-theorem fiberEquivOfCommute_eq_fiberEquivOfCommuteAlong (b : B) :
-    J₁.fiberEquivOfCommute J₂ Φ hΦ b = J₁.fiberEquivOfCommuteAlong J₂ id Φ hΦ b :=
-  (rfl)
-
-theorem fiberEquivOfCommute_apply (b : B) (v : J₁.Fiber b) :
-    J₁.fiberEquivOfCommute J₂ Φ hΦ b v = (J₂.fiberEquiv b).symm (Φ b (J₁.fiberEquiv b v)) := by
-  rw [fiberEquivOfCommute_eq_fiberEquivOfCommuteAlong, fiberEquivOfCommuteAlong_apply]
-  -- The base point `id b` reduces to `b`.
-  rfl
-
-@[simp]
-theorem fiberEquiv_fiberEquivOfCommute (b : B) (v : J₁.Fiber b) :
-    J₂.fiberEquiv b (J₁.fiberEquivOfCommute J₂ Φ hΦ b v) = Φ b (J₁.fiberEquiv b v) := by
-  rw [fiberEquivOfCommute_eq_fiberEquivOfCommuteAlong]
-  exact J₁.fiberEquiv_fiberEquivOfCommuteAlong J₂ id Φ hΦ b v
-
-variable {G₁ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
-  [FiniteDimensional ℝ F₁] [Fact (finrank ℝ F₁ = 2 * finrank ℂ G₁)]
-  {G₂ : Type*} [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
-  [FiniteDimensional ℝ F₂] [Fact (finrank ℝ F₂ = 2 * finrank ℂ G₂)]
-
-/-- If `Φ` is continuous on total spaces, so is `fiberEquivOfCommute`. -/
-theorem continuous_fiberEquivOfCommute
-    (hc : Continuous fun p : TotalSpace F₁ V₁ ↦ TotalSpace.mk' F₂ (E := V₂) p.proj
-      (Φ p.proj p.snd)) :
-    Continuous fun p : TotalSpace G₁ J₁.Fiber ↦ TotalSpace.mk' G₂ (E := J₂.Fiber) p.proj
-      (J₁.fiberEquivOfCommute J₂ Φ hΦ p.proj p.snd) := by
-  simp_rw [fiberEquivOfCommute_eq_fiberEquivOfCommuteAlong]
-  exact J₁.continuous_fiberEquivOfCommuteAlong J₂ id Φ hΦ hc
-
-end Commute
 
 /-! ### Maps to the conjugate bundle -/
 

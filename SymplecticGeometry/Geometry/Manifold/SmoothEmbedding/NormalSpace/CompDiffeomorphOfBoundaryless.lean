@@ -413,7 +413,7 @@ theorem complexEulerClass_normalComplexStructure_compDiffeomorphOfBoundaryless
         ν).trans (normalComplexStructure_apply f hn J hν hJ (e x) _).symm)
   exact complexEulerClass_eq_singularCohomologyMap_of_fiberwise hG hG
     (g := (e.toHomeomorph : C(M', M)))
-    (Bundle.ContinuousComplexStructure.continuous_fiberEquivOfCommuteAlong Kg Kf _ _ hΦ
+    (Kg.continuous_fiberEquivOfIntertwines _ Kf _ hΦ _
       (f.continuous_normalSpaceEquivCompDiffeomorphOfBoundaryless e h1))
 
 end EulerClass

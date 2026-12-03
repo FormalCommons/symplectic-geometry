@@ -87,11 +87,6 @@ instance (k : ℤ) {n : ℕ∞ω} : ContMDiffVectorBundle n ℂ (twistCore (𝕜
     ContMDiffVectorBundle.of_le le_top
   ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf ℝ this
 
-/-- The local trivializations of `𝒪(k)` belong to its trivialization atlas. -/
-instance (k : ℤ) (y : OnePoint ℂ) :
-    MemTrivializationAtlas ((twistCore (𝕜 := ℂ) k).localTriv y) :=
-  ⟨⟨y, rfl⟩⟩
-
 /-- Over the chart at `y`, the frame of the trivialization of `𝒪(k)` at `y` is multiplication by
 the transition function from the chart at `y` to the chart at the point. -/
 theorem twistCore_localTriv_symmL_apply {y x : OnePoint ℂ} (hx : x ∈ (chartAt ℂ y).source)
