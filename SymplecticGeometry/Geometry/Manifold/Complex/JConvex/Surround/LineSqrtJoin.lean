@@ -198,7 +198,9 @@ theorem lineSqrtJoin_eq_sqrt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
       sqrtBendLabel 0 γ' (lineSqrtJoinCenter γ') ℓ' := by
     rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ]; linarith
   rw [lineSqrtJoin_def, sqrtJoinFamily_eq_sqrt _ hγ hℓ₁ hm
-    (by rwa [sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul]),
+    (by
+      rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul]
+      exact (Real.sqrt_le_sqrt (by nlinarith [sq_nonneg γ'])).trans hy),
     sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_pow]
 
 /-! ### The line and its margin -/
