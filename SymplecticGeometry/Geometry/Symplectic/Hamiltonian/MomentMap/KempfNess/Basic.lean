@@ -345,9 +345,10 @@ theorem lieMap_mem_isotropy [CompleteSpace E'] [ContMDiffSMul I I' ∞ G M]
     (h : IsComplexifiedAction C J) {x : M}
     (ξ : (InfinitesimalAction.fundamental I G I' M).isotropy x) :
     C.lieMap ξ ∈ (InfinitesimalAction.fundamental IC Gc I' M).isotropy x := by
-  rw [InfinitesimalAction.mem_isotropy_iff, InfinitesimalAction.fundamental_apply,
-    h.fundamentalVectorField_lieMap, ← InfinitesimalAction.fundamental_apply]
-  exact (InfinitesimalAction.mem_isotropy_iff _ x).1 ξ.property
+  rw [LieComplexification.lieMap_def, ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom]
+  exact (C.toHom.toMonoidHom.groupLieAlgebraMap_mem_isotropy_fundamental_iff
+    (C.toHom.contMDiff_toFun.mdifferentiableAt (by simp))
+    (fun u y ↦ (h.toHom_smul u y).symm)).2 ξ.property
 
 /-- For a complexified action, if `ξ` lies in the isotropy algebra of `x` for the action of `G`,
 then `C.cplx (C.lieMap ξ)` lies in the isotropy algebra of `x` for the action of `Gc`. -/

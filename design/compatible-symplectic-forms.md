@@ -84,9 +84,11 @@ The paragraph *The design file decides* of part 49 asks for two things.
      beside the integral `TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`.
 
   The determinant line is Tau Ceti's `TauCeti.DetBundle`
-  (`Topology/VectorBundle/Determinant.lean` of Tau Ceti),
-  which is only a topological bundle today; this part makes it a smooth
-  one. The vertical bundle $\mathrm{Ver}=\ker d\pi$ gets the symplectic
+  (`Topology/VectorBundle/Determinant.lean` of Tau Ceti). Tau Ceti also
+  proves it a smooth line bundle
+  (`TauCeti.DetBundle.contMDiffVectorBundle_restrictScalars`); this part
+  only makes that theorem a scoped instance for a complex bundle with its
+  real structure. The vertical bundle $\mathrm{Ver}=\ker d\pi$ gets the symplectic
   structure $\tau|_{\mathrm{Ver}}$ of any form $\tau$ that restricts to
   the fibre forms; it does not depend on $\tau$.
 
@@ -187,9 +189,11 @@ For a smooth real vector bundle `V` over `M` with finite-dimensional model
 and a smooth complex structure `J` (so that `J.toContinuousComplexStructure.Fiber`
 is a complex bundle), the determinant line `TauCeti.DetBundle ℂ G _`:
 
-- an instance `ContMDiffVectorBundle ∞` on it: its coordinate changes are
-  determinants of the smooth coordinate changes of `V`, smooth since `det`
-  is polynomial;
+- the scoped instance
+  `VectorBundle.ComplexToReal.contMDiffVectorBundle_detBundle` of
+  `ContMDiffVectorBundle ∞` on it: Tau Ceti's
+  `TauCeti.DetBundle.contMDiffVectorBundle_restrictScalars`, for the real
+  structure of the scoped instance `VectorBundle.ComplexToReal.vectorBundle`;
 - the smoothness of `TauCeti.DetBundle.congrModelHomeomorph`: a smooth
   fibrewise complex-linear isomorphism of such bundles (for instance
   `Tames.exists_complex_bundleEquiv`) induces a smooth isomorphism of
@@ -203,9 +207,7 @@ is a complex bundle), the determinant line `TauCeti.DetBundle ℂ G _`:
   `TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I`;
 - `TauCeti.DetBundle.lineHomeomorph` is smooth for a line bundle.
 
-About 300 lines. The coordinate changes of `TauCeti.DetBundle` are the
-determinants of those of `V` (`TauCeti.DetBundle.coordChangeL_trivialization`),
-so their smoothness follows from that of `V`'s.
+About 300 lines.
 
 ### `Geometry/Manifold/VectorBundle/ChernNumber/RealChernClass.lean`
 
@@ -482,7 +484,7 @@ ones it waits for.
 
 1. **Naturality of the real first Chern class of a circle bundle**
    (`FiberBundle/Principal/RealChernClass.lean`). Waits for nothing.
-2. **The smooth determinant line** (`VectorBundle/Determinant.lean`).
+2. **Smooth maps of determinant lines** (`VectorBundle/Determinant.lean`).
    Waits for nothing.
 3. **The real first Chern class of a complex vector bundle**
    (`VectorBundle/ChernNumber/RealChernClass.lean`). Waits for 1 and 2.

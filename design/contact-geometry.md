@@ -87,8 +87,7 @@ Mathlib has none of these notions. What is missing, and what this part adds:
 
 1. a type of contact vector fields and the one equivalence between them and
    smooth functions; the characterization of contact fields by their local
-   flows; the rescaling formula for time-dependent contact Hamiltonians; and
-   $X_H$ as the Reeb field of $\alpha/H$;
+   flows; and $X_H$ as the Reeb field of $\alpha/H$;
 2. the normal form in the page's signs, $\sum_ip_i\,dq_i-dz$ with Reeb field
    $-\partial_z$;
 3. smooth families of contact structures over $[0,1]$ that need not be
@@ -343,9 +342,8 @@ The invariance of a closed form whose contractions are closed, which
 `TauCeti/Geometry/Manifold/DifferentialForm/Flow/TimeDependent.lean`.
 
 The rescaling of a form satisfying the eigenform equation
-`L_{X_u} β = g_u • β` by the time-dependent flow, which
-`Contact/Hamiltonian.lean` uses, is not in this file either: it is Tau
-Ceti's `mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`, in
+`L_{X_u} β = g_u • β` by the time-dependent flow is not in this file
+either: it is Tau Ceti's `mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`, in
 `TauCeti/Geometry/Manifold/DifferentialForm/Flow/TimeDependent.lean`.
 
 Tau Ceti has, in `TauCeti.SmoothForm`,
@@ -434,16 +432,15 @@ Named like Tau Ceti's file, in `TauCeti.SmoothForm`.
   (hf : ContMDiff (J.prod I) 𝓘(ℝ) (n + 1) (Function.uncurry f))`, for
   `f : N → M → ℝ`: the field `(p, y) ↦ X_{f p}(y)` is jointly `C^n` as a map
   `N × M → TM`; for `N = ℝ` it is the time-dependent field.
-- `IsContactForm.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`
-  (`[I.Boundaryless] [T2Space M]`): for `f : ℝ → M → ℝ` jointly `C³` and any
-  `X` with `∀ t, α.IsContactHamiltonianVectorField (f t) (X t)`, for every
-  `((s, t), x) ∈ timeDependentFlowDomain X`,
+- Tau Ceti's `IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField (hα)
+  (hG)`, for `G : ℝ → M → ℝ` jointly `C²` and `X u = α.contactHamiltonianVectorField (G u)`:
+  for every `((s, t), x) ∈ timeDependentFlowDomain X`,
   `TauCeti.mpullback I I (timeDependentFlowOf X s t) α.val x =
-   Real.exp (∫ u in s..t, mvfderiv I (f u) (timeDependentFlowOf X s u x)
+   Real.exp (∫ u in s..t, mvfderiv I (G u) (timeDependentFlowOf X s u x)
      (α.reebVectorField (timeDependentFlowOf X s u x))) • α.val x`.
-  From Tau Ceti's `mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`,
-  with $g(t,y)=R(f_t)(y)$ and Gray's equation given by
-  `IsContactHamiltonianVectorField.mlieDerivForm_eq`.
+  The milestone's clause takes any `X` with
+  `∀ t, α.IsContactHamiltonianVectorField (f t) (X t)`, which is this field by
+  `IsContactForm.isContactHamiltonianVectorField_iff_eq`.
 - **Milestone theorem** `IsContactForm.contactVectorFields_correspondence (hα)`,
   the conjunction of: for the smooth fields
   `X : (LieAlgebroid.tangent I M).Sections`, membership in
@@ -487,14 +484,9 @@ Named like Tau Ceti's file, in `TauCeti.SmoothForm.IsContactForm`, with
   `σ.toDiffeomorph.toPartialDiffeomorph` (`PartialDiffeomorph.trans`), whose
   differential is Tau Ceti's `ContinuousLinearEquiv.mvfderiv_comp_apply`; the form identity holds
   because $\sigma$ pulls `innerProductContactForm V` back to its negative.
-  The Reeb clause: the chart carries $R_\alpha$ to the Reeb field of
-  `-innerProductContactForm V`, by
-  `IsContactForm.mfderiv_reebVectorField_of_eventuallyEq_mpullback` (in
-  `Geometry/Contact/Pullback.lean`), the pointwise form of
-  `IsContactForm.mfderiv_reebVectorField_mpullback` for a map that pulls one
-  form back to the other only near the point; that field is $-\partial_z$
-  by `IsContactForm.reebVectorField_neg` and
-  Tau Ceti's `reebVectorField_innerProductContactForm`. Both new files are named like Tau Ceti's.
+  The Reeb clause: Tau Ceti's strict chart carries $R_\alpha$ to $\partial_z$, by Tau Ceti's
+  `PartialDiffeomorph.mvfderiv_reebVectorField_of_innerProductContactForm`, and $\sigma$ sends
+  $\partial_z$ to $-\partial_z$. The new file is named like Tau Ceti's.
   The last clause, the kernels, follows from the first. Milestone: *Contact
   Darboux theorem*.
 - For a contact structure that need not be the kernel of a form, the page's
@@ -765,8 +757,8 @@ In this order; each is blocked by the ones listed, and all are sub-issues of
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | H1 | Contact vector fields and their equivalence with functions | `Geometry/Manifold/DifferentialForm/LieDeriv.lean` (with its flat lemmas in `Analysis/Calculus/DifferentialForm/LieDeriv.lean`), `Geometry/Manifold/DifferentialForm/DegreeOne.lean`, `Geometry/Contact/Hamiltonian.lean` (the two characterizations of contact vector fields, the Reeb field of `α/H` and its coorientation) | — | 300 |
-| H2 | Time-dependent contact Hamiltonians and the milestone | `Geometry/Contact/Hamiltonian.lean` (joint smoothness, rescaling formula, `contactVectorFields_correspondence`) | H1 | 200 |
-| D | The contact Darboux theorem in the page's signs | `Geometry/Contact/Darboux/Strict.lean`, `Geometry/Contact/Pullback.lean` | — | 200 |
+| H2 | Time-dependent contact Hamiltonians and the milestone | `Geometry/Contact/Hamiltonian.lean` (`contactVectorFields_correspondence`) | H1 | 200 |
+| D | The contact Darboux theorem in the page's signs | `Geometry/Contact/Darboux/Strict.lean` | — | 200 |
 | G0 | Moser's principle along one trajectory, rescaling case | `Geometry/Manifold/DifferentialForm/Flow/Family.lean` | — | 100 |
 | G1 | Smooth families of contact structures | `Geometry/Contact/Family.lean` (`IsContactFamily` and its API, `grayVectorField_eq_of_eventuallyEq_smul`), `Geometry/Contact/Levi.lean` (`of_forall_eventuallyEq_kerDistribution`), `Geometry/Contact/Moser.lean` (`contactMoserVectorField_apply_of_eventuallyEq_smul`) | — | 250 |
 | G2 | Local defining families over `ℝ` | `Geometry/Contact/Family.lean` (`exists_local_extension`) | G1, the issue of *Smooth families* that adds `DifferentialForm/TimeExtension.lean` | 150 |

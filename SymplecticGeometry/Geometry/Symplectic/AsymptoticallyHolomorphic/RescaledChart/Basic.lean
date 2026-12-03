@@ -40,11 +40,12 @@ gives for any family of recentred charts whose linear parts are bounded with the
 On a compact manifold of dimension `2 * card ι` with `σ` closed, the structure
 `CenteredDarbouxCharts σ J ι` collects such charts centred at every point, with one radius and one
 bound for each order of derivative. They exist: Darboux charts into `StdSpace ι` at every point
-(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`) give compact neighbourhoods of
-every point on which the recentred charts have uniform bounds, finitely many of these cover `M`,
-and the smallest of their radii and the largest of their bounds work for all centres. Taking each
-Darboux chart with source inside a given neighbourhood `U p` of its point `p` puts the source of
-every centred chart inside one of the sets `U p`.
+(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq` for
+`stdForm ι`) give compact neighbourhoods of every point on which the recentred charts have
+uniform bounds, finitely many of these cover `M`, and the smallest of their radii and the largest
+of their bounds work for all centres. Taking each Darboux chart with source inside a given
+neighbourhood `U p` of its point `p` puts the source of every centred chart inside one of the
+sets `U p`.
 
 Rescaling a centred chart `D.chart x` by a nonzero real `c`, that is, following it by
 `z ↦ c • z`, gives the chart `D.rescaledChart c x`. It is still centred at `x`, its target contains
@@ -215,7 +216,8 @@ theorem exists_centeredDarbouxCharts_source_subset [FiniteDimensional ℝ E] [Co
   -- A Darboux chart `φ p` at every point `p`, with source in `U p`, and a compact neighbourhood
   -- `K p` of `p` in its source, on which the charts recentred from `φ p` have uniform bounds.
   choose φ hpφ hφU _ hφ using fun p ↦
-    SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm hE ⟨hσ, hJ.isNondegenerate⟩ (hU p)
+    SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq
+      (finrank_stdSpace.trans hE.symm) ⟨hσ, hJ.isNondegenerate⟩ (stdForm ι) (hU p)
   choose K hK hpK hKφ using fun p ↦ exists_compact_subset (φ p).open_source (hpφ p)
   choose A C₀ ρ hρ hA hC using fun p ↦
     exists_transAffine_darbouxCharts_of_isCompact hJ (φ p) (hφ p) (hK p) (hKφ p)

@@ -318,9 +318,8 @@ private theorem exists_twistOneDelBarSobolev_eq_ofContMDiffSection (k : ℕ)
   refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦
     (FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i).2 ?_
   have h1 := chartValueL_twistOneDelBarSobolev_ofContMDiffSection_ae_coord 𝒊 k t' i
-  have h2 := (FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i).1
-    (SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1).tangentHom volume 2 k
-      (ContMDiffSection.ofLE ENat.LEInfty.out α) i)
+  have h2 := SobolevSection.chartValueL_ofContMDiffSection_tangentHom_ae (twistCoreAtlas 1) volume 2
+    k (ContMDiffSection.ofLE ENat.LEInfty.out α) i
   filter_upwards [h1, h2] with y hy1 hy2
   rw [hy1, hy2, ContMDiffSection.coe_ofLE, hDt]
 

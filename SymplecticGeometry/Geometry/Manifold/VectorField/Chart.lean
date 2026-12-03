@@ -60,7 +60,7 @@ the `C^n` maximal atlas is `C^m` at each point of its target where `V` is `C^m`,
 `VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
 a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
 `e|U` has coordinate field equal to `Z` near the image of each point of `U`; extending that
-pullback by `0` (`VectorField.extendByZeroOfOpens`) gives such a field on the whole manifold
+pullback by `0` (`TauCeti.extendSectionByZero`) gives such a field on the whole manifold
 (`VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq`).
 
 For a chart `e` of the maximal atlas over any model with corners, at a point whose image has the
@@ -391,10 +391,11 @@ theorem VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq
       (∀ x (hx : x ∈ U), V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩) ∧
       ∀ x ∈ U, mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm V =ᶠ[𝓝 (e x)] Z := by
   -- The extension by `0` of the pullback of `Z` along `e|U`.
-  set V := extendByZeroOfOpens (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z)
+  set V := TauCeti.extendSectionByZero (V := TangentSpace 𝓘(𝕜, E))
+    (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z)
   have hV (x : M') (hx : x ∈ U) :
       V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩ :=
-    extendByZeroOfOpens_apply_of_mem _ hx
+    extendSectionByZero_tangentSpace_of_mem _ hx
   exact ⟨V, hV, fun x hx ↦ mpullback_symm_eventuallyEq_of_forall_eq_mpullback he hU Z hV hx⟩
 
 end MaximalAtlas

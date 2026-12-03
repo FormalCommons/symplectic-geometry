@@ -83,7 +83,7 @@ theorem exists_compatible_mapsTo {f : SmoothEmbedding I' I ∞ Z X}
   -- Extend the projection onto the tangent images to a smooth endomorphism field on `X`.
   obtain ⟨P, hP, -⟩ := f.isEmbedding.exists_contMDiffSection_extension
     (K := Set.univ) (fun z _ ↦ f.isImmersion.isImmersionAt z) (by simpa using hf)
-    isOpen_univ (Set.subset_univ _) _ (f.contMDiff_symplecticTangentProjection h)
+    isOpen_univ (Set.subset_univ _) _ (f.contMDiff_symplecticTangentProjection h hn)
   obtain ⟨g₀⟩ := nonempty_contMDiffRiemannianMetric (IB := I) (n := ⊤) (F := E)
     (E := fun x : X ↦ TangentSpace I x)
   let g := g₀.projectionSplit P P.contMDiff
@@ -91,14 +91,15 @@ theorem exists_compatible_mapsTo {f : SmoothEmbedding I' I ∞ Z X}
   let : IsContMDiffRiemannianBundle I ∞ E (fun x : X ↦ TangentSpace I x) :=
     Bundle.instIsContMDiffRiemannianBundle g
   refine ⟨hσ.polarComplexStructure, hσ.compatible_polarComplexStructure, fun z v hv ↦ ?_⟩
-  have hPz : P (f z) = f.symplecticTangentProjection h z := hP z (Set.mem_univ z)
+  have hPz : P (f z) = f.symplecticTangentProjection h z hn := hP z (Set.mem_univ z)
   have hidem : IsIdempotentElem (P (f z)) :=
-    hPz ▸ f.isIdempotentElem_symplecticTangentProjection h z
+    hPz ▸ f.isIdempotentElem_symplecticTangentProjection h z hn
   rw [SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply]
   refine (hσ.symplecticFormAt (f z)).mapsTo_polarComplexStructure (fun w hw ↦ ?_) hv
   -- A vector `w` orthogonal to the tangent image for `g` is killed by `P (f z)`: `P w` lies in
   -- the tangent image, and is `g`-orthogonal to `w - P w`, so `g (P w, P w) = g (P w, w) = 0`.
-  rw [← f.ker_symplecticTangentProjection h z hn, ← hPz, LinearMap.mem_ker]
+  rw [← f.symplecticNormalSpace_def, ← f.ker_symplecticTangentProjection h z hn, ← hPz,
+    LinearMap.mem_ker]
   have h₁ : ⟪P (f z) w, w⟫ = 0 :=
     Submodule.inner_right_of_mem_orthogonal
       (hPz ▸ f.symplecticTangentProjection_apply_mem h z hn w) hw

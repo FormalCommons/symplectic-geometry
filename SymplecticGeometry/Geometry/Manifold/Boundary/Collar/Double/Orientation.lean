@@ -483,23 +483,72 @@ private theorem map_orientationAt_eq_bandIncl
     (mdifferentiableAt_of_isInvertible_mfderiv hρ₂.isInvertible_mfderiv)
     (eventuallyEq_copyParam hj hp)
 
-/-- The orientations of the pieces: `o` on the first copy of the interior, `-o` on the second, and
+/-- The index of the three patches of the double: the two copies of the interior of `W`, and the
+band. -/
+private inductive Patch
+  | inl | inr | band
+
+private instance : Nonempty Patch := ⟨.inl⟩
+
+variable (n W) in
+/-- The manifold of a patch. -/
+private def patch : Patch → Type u
+  | .inl | .inr => (𝓡∂ (n + 1)).interior W
+  | .band => BandPiece n W
+
+private instance instTopologicalSpacePatch : ∀ k, TopologicalSpace (patch n W k)
+  | .inl | .inr => inferInstanceAs (TopologicalSpace ((𝓡∂ (n + 1)).interior W))
+  | .band => inferInstanceAs (TopologicalSpace (BandPiece n W))
+
+private instance instChartedSpacePatch :
+    ∀ k, ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) (patch n W k)
+  | .inl | .inr => inferInstanceAs (ChartedSpace _ ((𝓡∂ (n + 1)).interior W))
+  | .band => inferInstanceAs (ChartedSpace _ (BandPiece n W))
+
+private instance instIsManifoldPatch : ∀ k, IsManifold (𝓡 (n + 1)) ∞ (patch n W k)
+  | .inl | .inr => inferInstanceAs (IsManifold _ ∞ ((𝓡∂ (n + 1)).interior W))
+  | .band => inferInstanceAs (IsManifold _ ∞ (BandPiece n W))
+
+/-- The map of a patch into the double. -/
+private def patchMap : ∀ k, patch n W k → c.Double
+  | .inl => inlInterior c
+  | .inr => inrInterior c
+  | .band => bandIncl c
+
+private theorem isLocalDiffeomorph_patchMap :
+    ∀ k, IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (patchMap c (n := n) (W := W) k)
+  | .inl => isLocalDiffeomorph_inlInterior c
+  | .inr => isLocalDiffeomorph_inrInterior c
+  | .band => isLocalDiffeomorph_bandIncl c
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The three patches cover the double. -/
+private theorem iUnion_range_patchMap : ⋃ k, range (patchMap c (n := n) (W := W) k) = univ := by
+  refine eq_univ_of_forall fun z ↦ mem_iUnion.2 ?_
+  rcases (range_inlInterior_union_range_inrInterior_union c ▸ mem_univ z :
+    z ∈ range (inlInterior c) ∪ range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))
+    with (hz | hz) | hz
+  · exact ⟨.inl, hz⟩
+  · exact ⟨.inr, hz⟩
+  · exact ⟨.band, (range_bandIncl c).symm ▸ hz⟩
+
+/-- The orientations of the patches: `o` on the first copy of the interior, `-o` on the second, and
 the band orientation on the band. -/
-private def pieceOrientation :
-    ∀ k, Manifold.Orientation (𝓡 (n + 1)) (piece n W k) (Fin (n + 1))
+private def patchOrientation :
+    ∀ k, Manifold.Orientation (𝓡 (n + 1)) (patch n W k) (Fin (n + 1))
   | .inl => o
   | .inr => -o
   | .band => bandOrientation c o
 
-/-- The pieces carry their orientations to the same orientation wherever they meet. -/
-private theorem map_orientationAt_pieceMap (k l : Piece) (x : piece n W k) (y : piece n W l)
-    (h : pieceMap c k x = pieceMap c l y) :
+/-- The patches carry their orientations to the same orientation wherever they meet. -/
+private theorem map_orientationAt_patchMap (k l : Patch) (x : patch n W k) (y : patch n W l)
+    (h : patchMap c k x = patchMap c l y) :
     _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_pieceMap c k x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation c o k).orientationAt x) =
+        ((isLocalDiffeomorph_patchMap c k x).mfderivToContinuousLinearEquiv
+          (NeZero.ne _)).toLinearEquiv ((patchOrientation c o k).orientationAt x) =
       _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_pieceMap c l y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((pieceOrientation c o l).orientationAt y) := by
+        ((isLocalDiffeomorph_patchMap c l y).mfderivToContinuousLinearEquiv
+          (NeZero.ne _)).toLinearEquiv ((patchOrientation c o l).orientationAt y) := by
   have hinl : ∀ p, bandPoint c p ∈ range (inlInterior c) →
       IsOrientationPreservingAt (bandParamOrientation c o) o
         (copyParam (isOpenEmbedding_inlInterior c)) p := fun p hp ↦
@@ -533,13 +582,13 @@ on `ℝⁿ⁺¹`, the orientation of the double `c.Double` for which the first c
 preserves orientation from `o` (`Double.isOrientationPreservingAt_inlInterior`) and the second
 copy preserves orientation from `-o` (`Double.isOrientationPreservingAt_inrInterior`). -/
 def orientation : Manifold.Orientation (𝓡 (n + 1)) c.Double (Fin (n + 1)) :=
-  iGlue (isLocalDiffeomorph_pieceMap c) (iUnion_range_pieceMap c) (o := pieceOrientation c o)
-    (map_orientationAt_pieceMap c o)
+  iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c) (o := patchOrientation c o)
+    (map_orientationAt_patchMap c o)
 
 private theorem orientation_def :
     orientation c o =
-      iGlue (isLocalDiffeomorph_pieceMap c) (iUnion_range_pieceMap c) (o := pieceOrientation c o)
-        (map_orientationAt_pieceMap c o) :=
+      iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c) (o := patchOrientation c o)
+        (map_orientationAt_patchMap c o) :=
   (rfl)
 
 /-- The first copy of the interior of `W` preserves orientation, from `o` to the orientation of
@@ -547,16 +596,16 @@ the double. -/
 theorem isOrientationPreservingAt_inlInterior (p : (𝓡∂ (n + 1)).interior W) :
     IsOrientationPreservingAt o (orientation c o) (inlInterior c) p := by
   rw [orientation_def]
-  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_pieceMap c) (iUnion_range_pieceMap c)
-    (map_orientationAt_pieceMap c o) .inl p
+  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c)
+    (map_orientationAt_patchMap c o) .inl p
 
 /-- The second copy of the interior of `W` preserves orientation, from `-o` to the orientation of
 the double: the collar coordinate is reflected from one copy to the other. -/
 theorem isOrientationPreservingAt_inrInterior (p : (𝓡∂ (n + 1)).interior W) :
     IsOrientationPreservingAt (-o) (orientation c o) (inrInterior c) p := by
   rw [orientation_def]
-  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_pieceMap c) (iUnion_range_pieceMap c)
-    (map_orientationAt_pieceMap c o) .inr p
+  exact isOrientationPreservingAt_iGlue (isLocalDiffeomorph_patchMap c) (iUnion_range_patchMap c)
+    (map_orientationAt_patchMap c o) .inr p
 
 /-- **The orientation of the double is characterized by the copies.** An orientation of the
 double is `Double.orientation c o` exactly when the first copy of the interior of `W` preserves
