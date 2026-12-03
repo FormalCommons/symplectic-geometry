@@ -2847,7 +2847,7 @@ containing `ι '' closedBall 0 1`:
     (shapeGraph fun r ↦ ℓ + d * r) ((ℓ + d * r) ^ 2, r ^ 2)`; `θ`
     measures how far `r` lies inside `Ioo 0 (ℓ * d ^ 3)`, and
     `0 < θ` follows. With `χ' = d`, `χ'' = 0`
-    (`iteratedDeriv_two_linear`) and this `ε`, the second inequality is
+    (`iteratedDeriv_two_const_add_mul`) and this `ε`, the second inequality is
     `r ≤ θ * d ^ 3 * (ℓ + d * r)`, true since `r ≤ θ * ℓ * d ^ 3`; the
     first is `r ≤ (1 - 2 * ε) * d * (ℓ + d * r)` with
     `1 - 2 * ε = (1 + θ * d ^ 2) / (1 + d ^ 2)`, and from
