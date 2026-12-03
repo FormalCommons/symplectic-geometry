@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -19,7 +18,6 @@ import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.HalfSqRadius
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.MeasureTheory.Measure.Subtype
-import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
