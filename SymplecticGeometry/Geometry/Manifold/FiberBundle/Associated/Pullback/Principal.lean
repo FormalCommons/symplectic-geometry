@@ -49,8 +49,7 @@ form on `M`.
 * `TauCeti.AssociatedBundle.pullbackProjDiffeomorph_apply` and
   `TauCeti.AssociatedBundle.pullbackProjDiffeomorph_symm_apply`: `Φ` and its inverse on points.
 * `TauCeti.AssociatedBundle.proj_pullbackProjDiffeomorph`: `π_Q ∘ Φ = q`, at each point, and
-  `TauCeti.AssociatedBundle.projContMDiffMap_comp_pullbackProjDiffeomorph`: the same as an
-  equality of maps, with `π_Q` the `C^n` projection.
+  `TauCeti.AssociatedBundle.proj_comp_pullbackProjDiffeomorph`: the same as an equality of maps.
 * `TauCeti.AssociatedBundle.pullbackProjDiffeomorph_smul`: `Φ` is equivariant for the diagonal
   action on the source and the principal action on the target.
 * `TauCeti.AssociatedBundle.pullbackProjSection`: the tautological section `m ↦ m` of the
@@ -423,14 +422,10 @@ theorem proj_pullbackProjDiffeomorph (x : ManifoldTotalSpace G P × F) :
     pullbackProjMk_proj]
 
 variable (n IB IG IF) in
-/-- **The quotient map factors through `Φ`**: it is the `C^n` projection of `Q` composed with
-`Φ`. -/
-theorem projContMDiffMap_comp_pullbackProjDiffeomorph :
-    ⇑(ManifoldTotalSpace.projContMDiffMap n G Q (IB.prod IF) IG) ∘
-        pullbackProjDiffeomorph n IB IG IF = chartedMk G F P :=
-  funext fun x ↦ by
-    rw [Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap]
-    exact proj_pullbackProjDiffeomorph x
+/-- **The quotient map factors through `Φ`**: it is the projection of `Q` composed with `Φ`. -/
+theorem proj_comp_pullbackProjDiffeomorph :
+    ManifoldTotalSpace.proj G Q ∘ pullbackProjDiffeomorph n IB IG IF = chartedMk G F P :=
+  funext proj_pullbackProjDiffeomorph
 
 /-- The image of `Φ (p, v)` in the total space of `P` is `p`. -/
 @[simp]
@@ -559,8 +554,8 @@ theorem isSubmersion_chartedMk (hn : 1 ≤ n) :
   have : ContMDiffFiberBundle n F (AssociatedBundle G P F) IB IF := contMDiffFiberBundle IG
   -- The quotient map is the projection of `Q` composed with the diffeomorphism `Φ`.
   set Φ := pullbackProjDiffeomorph n IB IG IF (G := G) (F := F) (P := P)
-  have hπ := ManifoldTotalSpace.isSubmersion_projContMDiffMap n G Q (IB.prod IF) IG
-  rw [← projContMDiffMap_comp_pullbackProjDiffeomorph n IB IG IF]
+  have hπ := ManifoldTotalSpace.isSubmersion_proj n G Q (IB.prod IF) IG
+  rw [← proj_comp_pullbackProjDiffeomorph n IB IG IF]
   exact hπ.comp_diffeomorph Φ hn
 
 omit [FiniteDimensional 𝕜 EB] [IB.Boundaryless] [FiniteDimensional 𝕜 EG] [IG.Boundaryless]
@@ -582,7 +577,7 @@ theorem mfderiv_chartedMk_eq_zero_iff (hn : 1 ≤ n) (x : ManifoldTotalSpace G P
   have h0 : mfderiv ((IB.prod IG).prod IF) (IB.prod IF) (chartedMk G F P) x w =
       mfderiv ((IB.prod IF).prod IG) (IB.prod IF) (ManifoldTotalSpace.proj G Q) (Φ x)
         (mfderiv ((IB.prod IG).prod IF) ((IB.prod IF).prod IG) Φ x w) := by
-    rw [← funext (proj_pullbackProjDiffeomorph (n := n) (IB := IB) (IG := IG) (IF := IF))]
+    rw [← proj_comp_pullbackProjDiffeomorph n IB IG IF]
     exact mfderiv_comp_apply x (ManifoldTotalSpace.mdifferentiableAt_proj _)
       (Φ.mdifferentiable hn₀ x) w
   have : LieGroup IG 1 G := .of_le hn

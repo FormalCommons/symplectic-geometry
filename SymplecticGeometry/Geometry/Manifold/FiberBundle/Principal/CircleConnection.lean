@@ -138,7 +138,6 @@ theorem exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero {n : 
     ∃ c : ℝ, v = c • rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x := by
   have hv' : v ∈ LinearMap.range (PrincipalBundle.rightFundamentalLinearMap IB (𝓡 1) x) := by
     rw [PrincipalBundle.range_rightFundamentalLinearMap_eq_ker_mfderiv_proj]
-    rw [ManifoldTotalSpace.coe_projContMDiffMap] at hv
     exact hv
   obtain ⟨η, rfl⟩ := hv'
   obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle hξ η
@@ -227,7 +226,6 @@ theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionFor
   PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
     (fun z ↦ by rw [← SmoothForm.mextDerivₗ_mpullback, hα.mpullback_op_smul])
     (SmoothForm.isSemibasic_iff.mpr fun x v j hv ↦ by
-      rw [ManifoldTotalSpace.coe_projContMDiffMap] at hv
       have h := (isConnectionForm_mapCoeff_iff.mpr hα)
         |>.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero
           GroupLieAlgebra.bracketL_apply_eq_lie v hv
@@ -425,8 +423,8 @@ theorem IsCircleConnectionForm.apply_eq_mpullback_add_mpullback (hα : IsCircleC
     obtain ⟨q, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle P).surjective y
     simp only [hθdef, hs, hp, Function.comp_apply, id_eq, Trivialization.manifoldSnd_homeomorph,
       PrincipalBundle.trivializationOfSection_apply, ManifoldTotalSpace.coe_projContMDiffMap,
-      ManifoldTotalSpace.smul_homeomorph, ManifoldTotalSpace.proj]
-    rw [Homeomorph.symm_apply_apply, PrincipalBundle.smul_division]
+      ManifoldTotalSpace.smul_homeomorph]
+    rw [ManifoldTotalSpace.proj_homeomorph_apply, PrincipalBundle.smul_division]
   have h := hα.mpullback_op_smul_apply (hsd.comp x hpd) hθd
   rw [hid, mpullback_id, mpullback_comp_at hpd hsd] at h
   rw [h, add_comm]
