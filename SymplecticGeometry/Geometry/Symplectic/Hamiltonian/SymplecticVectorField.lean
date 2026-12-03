@@ -38,7 +38,7 @@ open scoped ContDiff Manifold
 namespace TauCeti.SmoothTwoForm
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
 
 /-- On a finite-dimensional Hausdorff manifold, connected or not, a symplectic vector field `X`

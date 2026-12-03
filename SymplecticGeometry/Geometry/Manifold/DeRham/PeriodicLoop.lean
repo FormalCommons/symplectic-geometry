@@ -11,8 +11,6 @@ public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Algebra.Order.Floor.Ring
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 
 /-!
@@ -29,12 +27,10 @@ smooth by `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`. On `(0, 1)` t
 `γ ∘ ρ`, whose integral is that of `γ` by reparametrization invariance
 (`TauCeti.pathIntegral_comp`).
 
-On a manifold without boundary, a class of degree one is zero as soon as its periods
+Hence a class of degree one is zero as soon as its periods
 (`TauCeti.deRhamCohomology.homologyPeriod`) vanish on the classes in `H₁(M; ℤ)` of the loops
-given by smooth `1`-periodic curves.
-The classes of loops generate `H₁(M; ℤ)`
-(`TauCeti.HurewiczOne.mem_of_forall_H₁AddEquivHomology_loopClass_mem`), and each loop is
-homotopic to one given by a smooth `1`-periodic curve (`Path.exists_homotopic_contMDiff_periodic`).
+given by smooth `1`-periodic curves: such a period is the integral along the curve
+(`TauCeti.deRhamCohomology.homologyPeriod_mk_loopClass`).
 
 ## Main results
 
@@ -43,9 +39,9 @@ homotopic to one given by a smooth `1`-periodic curve (`Path.exists_homotopic_co
 * `TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`: a closed smooth real
   `1`-form is exact exactly when its integrals over `[0, 1]` along all smooth `1`-periodic curves
   vanish.
-* `TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`: on a Hausdorff
-  manifold without boundary, a class of degree one whose periods vanish on the classes of loops
-  given by smooth `1`-periodic curves is zero.
+* `TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`: on a
+  finite-dimensional Hausdorff manifold, a class of degree one whose periods vanish on the
+  classes of loops given by smooth `1`-periodic curves is zero.
 
 ## References
 
@@ -102,37 +98,39 @@ theorem mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero [FiniteDimen
   exact h _ (contMDiff_comp_collaredSmoothTransition_fract le_rfl hγ hγ₀₁)
     ((Int.fract_periodic ℝ).comp (γ ∘ collaredSmoothTransition))
 
-section Boundaryless
+section LoopClass
 
 open HurewiczOne
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
-  [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M] [BoundarylessManifold I M]
+  [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
 
-/-- **Smooth periodic loops detect classes of degree one.** On a Hausdorff manifold without
-boundary, a de Rham class `c` of degree one whose period vanishes on the class in `H₁(M; ℤ)` of
+/-- **Smooth periodic loops detect classes of degree one.** On a finite-dimensional Hausdorff
+manifold, a de Rham class `c` of degree one whose period vanishes on the class in `H₁(M; ℤ)` of
 every loop that agrees on `[0, 1]` with a smooth `1`-periodic curve is zero. The manifold need
-not be connected.
-
-For the same criterion stated with line integrals see
-`TauCeti.mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero`, which needs no boundary
-hypothesis. -/
+not be connected, and may have a boundary. -/
 theorem deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
     {c : deRhamCohomology I M 1}
     (h : ∀ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I ∞ γ → Function.Periodic γ 1 →
       ∀ {x : M} (q : Path x x), (∀ t : unitInterval, q t = γ t) →
         homologyPeriod c (H₁AddEquivHomology ℤ (.of M) (loopClass ℤ (X := .of M) q)) = 0) :
     c = 0 := by
-  refine homologyPeriod_injective (AddMonoidHom.ext fun z ↦ ?_)
-  rw [map_zero, AddMonoidHom.zero_apply, ← AddMonoidHom.mem_ker]
-  -- The classes on which the period of `c` vanishes form a subgroup containing those of loops.
-  refine mem_of_forall_H₁AddEquivHomology_loopClass_mem (RingEquiv.refl ℤ) (fun x p ↦ ?_) z
-  obtain ⟨γ, hγ, hγp, q, hq, hpq⟩ := Path.exists_homotopic_contMDiff_periodic (J := I) ⊤ p
-  rw [AddMonoidHom.mem_ker, loopClass_eq_of_homotopic hpq]
-  exact h γ hγ hγp q hq
+  obtain ⟨φ, rfl⟩ := deRhamCohomology.mk_surjective I 1 c
+  rw [deRhamCohomology.mk_eq_zero_iff,
+    mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero φ.property]
+  intro γ hγ hγp
+  -- The loop at `γ 0` that `γ` traces out on `[0, 1]`.
+  let q : Path (γ 0) (γ 0) :=
+    { toFun := fun t ↦ γ t
+      continuous_toFun := hγ.continuous.comp continuous_subtypeVal
+      source' := rfl
+      target' := by simpa using hγp 0 }
+  rw [← deRhamCohomology.homologyPeriod_mk_loopClass φ (hγ.of_le (by simp)) (q := q)
+    fun _ ↦ rfl]
+  exact h γ hγ hγp q fun _ ↦ rfl
 
-end Boundaryless
+end LoopClass
 
 end TauCeti
 
