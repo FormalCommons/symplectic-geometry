@@ -69,7 +69,7 @@ Below, `σ : TauCeti.closedForms J M 2` is a closed two-form on a manifold
   and `sub_sum_classCoordinates_smul_periodDualForm_mem_exactForms`.
 - **Periods** (`Geometry/Manifold/DeRham/Period.lean`,
   `DeRham/HomologyPeriod.lean`, `SmoothSingular/Period.lean`):
-  `deRhamCohomology.period` with `period_injective` (connected `M`),
+  `deRhamCohomology.period` with `period_injective` (preconnected `M`),
   `homologyPeriodHom` with `homologyPeriodHom_loopClass` and
   `homologyPeriodHom_hurewicz₁`, and `closedFormHomologyPeriod φ` (the
   periods of a closed `p`-form on `H_p(M; ℤ)`, through the smoothing
