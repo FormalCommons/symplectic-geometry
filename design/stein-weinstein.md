@@ -12593,11 +12593,11 @@ containing `ι '' closedBall 0 1`:
   1. *The level of the leaf, made standard off the bend*
      (`Surround/ModelMargin.lean`). `bentHandleLevel γ` is `t - ϱ (√s) ^ 2`
      everywhere, which at `t ≥ γ ^ 2` and small `s` is not a function
-     of `Ψst`. So, with Mathlib's `Real.smoothTransition`,
+     of `Ψst`. So, with Tau Ceti's `TauCeti.linearCutoff`,
      `bentSurroundLevel γ q = bentHandleLevel γ q +
-     Real.smoothTransition (2 * q.2 / γ ^ 2 - 1) *
+     TauCeti.linearCutoff (.snd ℝ ℝ ℝ) (2 / γ ^ 2) (γ ^ 2 / 2) q *
      ((1 + 64 * q.2 - q.1) / 64 - bentHandleLevel γ q)`, with
-     `bentSurroundLevel_def`. For `γ ∈ Ioo 0 (1 / 100)` and `q` in the
+     `bentSurroundLevel_def`. For `γ ∈ Ioc 0 (1 / 100)` and `q` in the
      quadrant:
      - `contDiff_bentSurroundLevel`: `ContDiff ℝ ∞` on `ℝ × ℝ`.
      - `bentSurroundLevel_eq_standard`: if `γ ^ 2 ≤ q.2` or
@@ -12621,7 +12621,7 @@ containing `ι '' closedBall 0 1`:
      - `bentSurroundLevel_le`: if `q.2 < γ ^ 2 / 2`, then
        `bentSurroundLevel γ q ≤ q.2 - r₀ ^ 2`, from `r₀ ≤ ϱ`.
      - `exists_isLeviPosLevelMarginAt_bentSurroundLevel`: there is
-       `c > 0` such that for `γ ∈ Ioo 0 (1 / 100)` and every `p` of
+       `c > 0` such that for `γ ∈ Ioc 0 (1 / 100)` and every `p` of
        `H γ` with `bentSurroundLevel γ (shape p) = 0`,
        `IsLeviPosLevelMarginAt (c * γ ^ 6) (bentSurroundLevel γ ∘ shape) p`.
        It is `exists_isLeviPosLevelMarginAt_bentHandleLevel` moved by
