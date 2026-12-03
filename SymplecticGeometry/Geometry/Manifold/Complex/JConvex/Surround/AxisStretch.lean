@@ -11,8 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Spec
 
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
-import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Order.Monotone.InvFunOn
@@ -54,7 +54,10 @@ height `y` over the leaf's width and a shift `c`. It is built from two ramps of 
 rises from `0` to `1 / 18` on `[-2 / 9, 0]` and falls back to `0` on `[21 / 100, 11 / 50]`.
 
 * `SymplecticGeometry.axisTurnRadius`: the constant `κ₀ = 999 / 1000 - f₁ 0` that `Q` takes on
-  `(-∞, -2 / 9]`, the radius factor of the cylinders near the axis, with
+  `(-∞, -2 / 9]`, the radius factor of the cylinders near the axis. As
+  `f₁ x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18`, it is defined in closed form as
+  `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, and the bounds on the truncation
+  (`TauCeti.concaveTruncation_le_self`, `TauCeti.sub_sq_div_le_concaveTruncation`) give
   `999 / 1000 - 1 / 81 ≤ κ₀ ≤ 999 / 1000` (`SymplecticGeometry.axisTurnRadius_mem_Icc`).
 * `SymplecticGeometry.exists_axisTurnProfile`: `Q` is smooth and nondecreasing, equal to `κ₀`
   on `(-∞, -2 / 9]`, to `999 / 1000 + v / 18` on `[0, 21 / 100]` and to a constant in
@@ -260,29 +263,25 @@ theorem struweOverR_mul_iteratedDeriv_two {v : ℝ} (hv : 0 < v) :
   rw [iteratedDeriv_two_struweOverR hv]
   field_simp
 
-/-- **The radius factor `κ₀` of the cylinders near the axis.** It is `999 / 1000 - f 0`, for `f`
-the ramp of `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on `[-2 / 9, 0]` of slope
-`1 / 18`, chosen once: the value of the turn of `SymplecticGeometry.exists_axisTurnProfile` on
-`(-∞, -2 / 9]`. -/
+/-- **The radius factor `κ₀` of the cylinders near the axis.** It is
+`999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, that is `999 / 1000 - f 0` for the
+ramp `f x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18` of
+`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on `[-2 / 9, 0]` of slope `1 / 18`: the value
+of the turn of `SymplecticGeometry.exists_axisTurnProfile` on `(-∞, -2 / 9]`. -/
 def axisTurnRadius : ℝ :=
-  999 / 1000 - (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
-    (s := 1 / 18) (by norm_num) (by norm_num)).choose 0
+  999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18
 
 /-- The definition of `SymplecticGeometry.axisTurnRadius`. -/
-theorem axisTurnRadius_def : axisTurnRadius = 999 / 1000 -
-    (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
-      (s := 1 / 18) (by norm_num) (by norm_num)).choose 0 := (rfl)
+theorem axisTurnRadius_def :
+    axisTurnRadius = 999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18 := (rfl)
 
 /-- **The radius factor of the cylinders near the axis lies in
 `[999 / 1000 - 1 / 81, 999 / 1000]`.** -/
 theorem axisTurnRadius_mem_Icc : axisTurnRadius ∈ Icc (999 / 1000 - 1 / 81) (999 / 1000) := by
-  obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -⟩ :=
-    (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
-      (s := 1 / 18) (by norm_num) (by norm_num)).choose_spec
-  have h1 := hle 0
-  have h0 := hnn 0
+  have h₁ := TauCeti.concaveTruncation_le_self (a := -2 / 9) (b := 0) (by norm_num) 0
+  have h₀ := TauCeti.sub_sq_div_le_concaveTruncation (a := -2 / 9) (b := 0) (by norm_num) 0
   rw [axisTurnRadius_def]
-  norm_num at h1 ⊢
+  norm_num at h₀ h₁ ⊢
   constructor <;> linarith
 
 /-- The margin `1 / 5` of the curve `r = Q (y - c)` over the height, for a turn `Q` with the
@@ -329,20 +328,28 @@ private theorem isShapeLevelMarginAt_axisTurn {Q : ℝ → ℝ} (hQ : ContDiff �
       ring
     nlinarith
 
-/-- The ramp on `[-2 / 9, 0]` of slope `1 / 18` that defines `SymplecticGeometry.axisTurnRadius`.
--/
-private def axisTurnRamp₁ : ℝ → ℝ :=
-  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
-    (s := 1 / 18) (by norm_num) (by norm_num)).choose
+/-- The ramp on `[-2 / 9, 0]` of slope `1 / 18` of
+`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`, whose value at `0` gives
+`SymplecticGeometry.axisTurnRadius`. -/
+private def axisTurnRamp₁ (x : ℝ) : ℝ :=
+  1 / 18 * (x - TauCeti.concaveTruncation (-2 / 9) 0 x)
 
-/-- A ramp on `[-1 / 100, 0]` of slope `1 / 18`. -/
-private def axisTurnRamp₂ : ℝ → ℝ :=
-  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -1 / 100) (b := 0)
-    (s := 1 / 18) (by norm_num) (by norm_num)).choose
+private theorem axisTurnRamp₁_def (x : ℝ) :
+    axisTurnRamp₁ x = 1 / 18 * (x - TauCeti.concaveTruncation (-2 / 9) 0 x) :=
+  (rfl)
 
-private theorem axisTurnRadius_eq : axisTurnRadius = 999 / 1000 - axisTurnRamp₁ 0 :=
-  -- `axisTurnRamp₁` is by definition the ramp chosen in `axisTurnRadius_def`.
-  axisTurnRadius_def
+/-- The ramp on `[-1 / 100, 0]` of slope `1 / 18` of
+`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`. -/
+private def axisTurnRamp₂ (x : ℝ) : ℝ :=
+  1 / 18 * (x - TauCeti.concaveTruncation (-1 / 100) 0 x)
+
+private theorem axisTurnRamp₂_def (x : ℝ) :
+    axisTurnRamp₂ x = 1 / 18 * (x - TauCeti.concaveTruncation (-1 / 100) 0 x) :=
+  (rfl)
+
+private theorem axisTurnRadius_eq : axisTurnRadius = 999 / 1000 - axisTurnRamp₁ 0 := by
+  rw [axisTurnRadius_def, axisTurnRamp₁_def]
+  ring
 
 private theorem axisTurnRamp₁_spec : ContDiff ℝ ∞ axisTurnRamp₁ ∧
     EqOn axisTurnRamp₁ (fun _ ↦ 0) (Iic (-2 / 9)) ∧ Monotone (deriv axisTurnRamp₁) ∧
@@ -353,9 +360,13 @@ private theorem axisTurnRamp₁_spec : ContDiff ℝ ∞ axisTurnRamp₁ ∧
     (∀ x, 0 ≤ axisTurnRamp₁ x) ∧
     (∀ x, axisTurnRamp₁ x ≤ 1 / 18 * (x - -2 / 9) ^ 2 / (0 - -2 / 9)) ∧
     (∀ x, 1 / 18 * (x - 0) ≤ axisTurnRamp₁ x) ∧
-    ∀ x, -2 / 9 ≤ x → axisTurnRamp₁ x ≤ 1 / 18 * (x - -2 / 9) :=
-  -- `axisTurnRamp₁` is by definition the ramp that this `choose_spec` describes.
-  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (by norm_num) (by norm_num)).choose_spec
+    (∀ x, -2 / 9 ≤ x → axisTurnRamp₁ x ≤ 1 / 18 * (x - -2 / 9)) ∧
+    ∀ x, 0 ≤ x → axisTurnRamp₁ x = axisTurnRamp₁ 0 + 1 / 18 * (x - 0) := by
+  obtain ⟨f, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, rfl⟩ :=
+    Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0) (s := 1 / 18)
+      (by norm_num) (by norm_num)
+  rw [funext axisTurnRamp₁_def]
+  exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂⟩
 
 private theorem axisTurnRamp₂_spec : ContDiff ℝ ∞ axisTurnRamp₂ ∧
     EqOn axisTurnRamp₂ (fun _ ↦ 0) (Iic (-1 / 100)) ∧ Monotone (deriv axisTurnRamp₂) ∧
@@ -366,21 +377,23 @@ private theorem axisTurnRamp₂_spec : ContDiff ℝ ∞ axisTurnRamp₂ ∧
     (∀ x, 0 ≤ axisTurnRamp₂ x) ∧
     (∀ x, axisTurnRamp₂ x ≤ 1 / 18 * (x - -1 / 100) ^ 2 / (0 - -1 / 100)) ∧
     (∀ x, 1 / 18 * (x - 0) ≤ axisTurnRamp₂ x) ∧
-    ∀ x, -1 / 100 ≤ x → axisTurnRamp₂ x ≤ 1 / 18 * (x - -1 / 100) :=
-  -- `axisTurnRamp₂` is by definition the ramp that this `choose_spec` describes.
-  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (by norm_num) (by norm_num)).choose_spec
+    (∀ x, -1 / 100 ≤ x → axisTurnRamp₂ x ≤ 1 / 18 * (x - -1 / 100)) ∧
+    ∀ x, 0 ≤ x → axisTurnRamp₂ x = axisTurnRamp₂ 0 + 1 / 18 * (x - 0) := by
+  obtain ⟨f, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, rfl⟩ :=
+    Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -1 / 100) (b := 0) (s := 1 / 18)
+      (by norm_num) (by norm_num)
+  rw [funext axisTurnRamp₂_def]
+  exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂⟩
 
 private theorem axisTurnRamp₁_eq {v : ℝ} (hv : 0 ≤ v) :
-    axisTurnRamp₁ v = axisTurnRamp₁ 0 + 1 / 18 * (v - 0) :=
-  eq_add_mul_sub_of_deriv_eq_Ioi axisTurnRamp₁_spec.1.continuous.continuousOn
-    (axisTurnRamp₁_spec.1.differentiable (by simp)).differentiableOn
-    (fun y hy ↦ axisTurnRamp₁_spec.2.2.2.2.1 (mem_Ici.2 (mem_Ioi.1 hy).le)) hv
+    axisTurnRamp₁ v = axisTurnRamp₁ 0 + 1 / 18 * (v - 0) := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h⟩ := axisTurnRamp₁_spec
+  exact h v hv
 
 private theorem axisTurnRamp₂_eq {v : ℝ} (hv : 0 ≤ v) :
-    axisTurnRamp₂ v = axisTurnRamp₂ 0 + 1 / 18 * (v - 0) :=
-  eq_add_mul_sub_of_deriv_eq_Ioi axisTurnRamp₂_spec.1.continuous.continuousOn
-    (axisTurnRamp₂_spec.1.differentiable (by simp)).differentiableOn
-    (fun y hy ↦ axisTurnRamp₂_spec.2.2.2.2.1 (mem_Ici.2 (mem_Ioi.1 hy).le)) hv
+    axisTurnRamp₂ v = axisTurnRamp₂ 0 + 1 / 18 * (v - 0) := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h⟩ := axisTurnRamp₂_spec
+  exact h v hv
 
 /-- The turn `Q` of `SymplecticGeometry.exists_axisTurnProfile`. -/
 private def axisTurn (v : ℝ) : ℝ :=
@@ -435,7 +448,7 @@ private theorem axisTurn_eqOn_Ici :
 
 private theorem axisTurn_end_mem_Icc :
     999 / 1000 + 11 / 900 - axisTurnRamp₂ 0 ∈ Icc (1.0106 : ℝ) 1.0113 := by
-  obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -⟩ := axisTurnRamp₂_spec
+  obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -, -⟩ := axisTurnRamp₂_spec
   have h₁ := hle 0
   have h₀ := hnn 0
   norm_num at h₁ ⊢

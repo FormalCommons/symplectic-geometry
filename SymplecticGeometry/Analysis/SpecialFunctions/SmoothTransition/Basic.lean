@@ -15,6 +15,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
+public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
@@ -95,8 +96,9 @@ second derivative in `SymplecticGeometry/Analysis/SpecialFunctions/ConcaveTrunca
 that for `0 ≤ s` the function `x ↦ s (x - concaveTruncation a b x)` is a smooth ramp: it
 is `0` up to `a`, its slope `s τ((x - a) / (b - a))` lies in `[0, s]` and rises monotonically
 from `0` on `(-∞, a]` to `s` on `[b, ∞)`, its second derivative is at most `2 s / (b - a)`,
-and it lies between `max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, and below `s (x - a)`
-from `a` on (`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`).
+and it lies between `max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, below `s (x - a)`
+from `a` on, and affine of slope `s` from `b` on
+(`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`).
 
 It also gives a smooth map `c : ℝ → ℝ` that is the identity on a closed interval `[a, b]`,
 takes its values in the open interval `(a - ε, b + ε)`, and is constant outside it
@@ -529,15 +531,17 @@ open TauCeti in
 /-- For `a < b` and `0 ≤ s` there is a smooth function `f : ℝ → ℝ` that is `0` on `(-∞, a]`,
 whose derivative is monotone, `0` on `(-∞, a]`, `s` on `[b, ∞)` and in `[0, s]` everywhere, and
 whose second derivative is at most `2 s / (b - a)`. Moreover `0 ≤ f`,
-`f x ≤ s (x - a) ^ 2 / (b - a)` and `s (x - b) ≤ f x` for every `x`, and `f x ≤ s (x - a)` for
-`a ≤ x`. It is `x ↦ s (x - TauCeti.concaveTruncation a b x)`, whose derivative is
+`f x ≤ s (x - a) ^ 2 / (b - a)` and `s (x - b) ≤ f x` for every `x`, `f x ≤ s (x - a)` for
+`a ≤ x`, and `f` is affine of slope `s` on `[b, ∞)`: `f x = f b + s (x - b)` for `b ≤ x`.
+Finally, `f` is the function `x ↦ s (x - TauCeti.concaveTruncation a b x)`, whose derivative is
 `s τ((x - a) / (b - a))`. -/
 theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b) (hs : 0 ≤ s) :
     ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ EqOn f (fun _ ↦ 0) (Iic a) ∧ Monotone (deriv f) ∧
       EqOn (deriv f) (fun _ ↦ 0) (Iic a) ∧ EqOn (deriv f) (fun _ ↦ s) (Ici b) ∧
       (∀ x, deriv f x ∈ Icc 0 s) ∧ (∀ x, deriv (deriv f) x ≤ 2 * s / (b - a)) ∧ (∀ x, 0 ≤ f x) ∧
       (∀ x, f x ≤ s * (x - a) ^ 2 / (b - a)) ∧ (∀ x, s * (x - b) ≤ f x) ∧
-      ∀ x, a ≤ x → f x ≤ s * (x - a) := by
+      (∀ x, a ≤ x → f x ≤ s * (x - a)) ∧ (∀ x, b ≤ x → f x = f b + s * (x - b)) ∧
+      f = fun x ↦ s * (x - concaveTruncation a b x) := by
   have hba := sub_pos.2 hab
   set σ : ℝ → ℝ := linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a with hσdef
   have hd : ∀ x, HasDerivAt (fun y ↦ s * (y - concaveTruncation a b y)) (s * σ x) x := fun x ↦ by
@@ -549,7 +553,7 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
   refine ⟨fun y ↦ s * (y - concaveTruncation a b y),
     contDiff_const.mul (contDiff_id.sub (contDiff_concaveTruncation a b)), fun x hx ↦ ?_, ?_,
     fun x hx ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_,
-    fun x hx ↦ ?_⟩
+    fun x hx ↦ ?_, fun x hx ↦ ?_, rfl⟩
   · simp [concaveTruncation_of_le_left hab.le hx]
   · rw [hD]
     exact fun x y hxy ↦ mul_le_mul_of_nonneg_left
@@ -579,6 +583,8 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
     have := min_le_concaveTruncation a b x
     rw [min_eq_right hx] at this
     linarith
+  · simp only [concaveTruncation_of_right_le hab hx]
+    ring
 
 end Real
 
