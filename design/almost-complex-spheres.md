@@ -37,7 +37,8 @@ merged declaration named below was checked against the library at
 - **Chern classes** are *Chern classes*' `Bundle.chernClass G E k` and
   `Bundle.totalChernClass G E`, in Tau Ceti's `TopCat.integralCohomology`
   and the even integral cohomology ring `TopCat.EvenIntegralCohomology`
-  (`design/chern-classes.md`). They need fibres `E : B → Type` over
+  (`design/chern-classes.md`, which says why it is not Tau Ceti's
+  `TopCat.evenSingularCohomologyGCommRing`). They need fibres `E : B → Type` over
   `B : Type`; every bundle of this part lives in `Type`.
 - **Evaluation.** For an orientation `o` of the sphere, classes of degree
   $2n$ are evaluated on the fundamental class by Tau Ceti's

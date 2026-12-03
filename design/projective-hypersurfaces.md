@@ -55,7 +55,9 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   `𝕜 = ℂ`, model `ℂ`).
 - **Cohomology and $h$.** Chern classes are *Chern classes*' `chernClass` and
   `totalChernClass`, in `TopCat.integralCohomology` and in the ring
-  `TopCat.EvenIntegralCohomology`. The page's $h$ is *Chern classes*'
+  `TopCat.EvenIntegralCohomology`, not Tau Ceti's
+  `TopCat.evenSingularCohomologyGCommRing` (`design/chern-classes.md` says
+  why). The page's $h$ is *Chern classes*'
   `Projectivization.hyperplaneClass`, which is $c_1$ of `twistCore 1` by
   `Projectivization.complexEulerClass_twistCore_one` (#1040), and
   $\iota^*h$ is `X.hyperplaneClass` (issue 8), its pull-back by
