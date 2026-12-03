@@ -127,14 +127,16 @@ open scoped Manifold ContDiff Topology
 namespace SymplecticGeometry
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W]
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W}
   {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
 namespace IsStrongFilling
 
-variable (h : IsStrongFilling σ U Y)
+section
+
+variable [CompactSpace ((𝓡∂ (n + 1)).boundary W)] (h : IsStrongFilling σ U Y)
 
 /-- A smooth function on the completion that is the end coordinate `s` at the points `(s, x)` of
 the end with `s ≥ -ε / 4`, `ε = h.collarWidth`, and below `-ε / 4` elsewhere: the function of
@@ -374,24 +376,6 @@ theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [h.collarWidth_pos, hq.1])]
       exact hq.2
 
-/-- When `W` is compact, every sublevel `{f ≤ T}` of `f = completionHeight` is compact, for
-every real `T`, negative ones included. -/
-theorem isCompact_setOf_completionHeight_le [CompactSpace W] (T : ℝ) :
-    IsCompact {z | h.completionHeight z ≤ T} := by
-  have hK : IsCompact {z | h.completionHeight z ≤ max T 0} := by
-    rw [setOf_completionHeight_le (le_max_right T 0)]
-    exact (isCompact_range h.contMDiff_toCompletion.continuous).union
-      (h.isCompact_completionEnd_image_Icc (by linarith [h.collarWidth_pos]))
-  exact hK.of_isClosed_subset
-    (isClosed_le h.contMDiff_completionHeight.continuous continuous_const)
-    fun _ hz ↦ le_trans hz (le_max_left T 0)
-
-/-- When `W` is compact, every truncation `{f ≤ T}` of the completion, `f = completionHeight`,
-is a compact space. -/
-instance compactSpace_setOf_completionHeight_le [CompactSpace W] (T : ℝ) :
-    CompactSpace {z | h.completionHeight z ≤ T} :=
-  isCompact_iff_compactSpace.1 (isCompact_setOf_completionHeight_le T)
-
 /-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
 interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
 theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
@@ -469,25 +453,6 @@ theorem completionHeight_flowOf_completionField_completionEnd_zero {u : ℝ}
   have hε := h.collarWidth_pos
   rw [h.flowOf_completionField_completionEnd (neg_lt_zero.2 hε) (by linarith), zero_add,
     completionHeight_completionEnd (by linarith)]
-
-/-- **The flow-out of the boundary stays below a positive height before that time.** For a
-strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the
-Liouville field of its completion, and `0 < T`, the point `ψ_u (0, x)` with `u < T` lies in the
-strict sublevel `{completionHeight < T}`. -/
-theorem completionHeight_flowOf_completionField_completionEnd_zero_lt [CompactSpace W]
-    (h : IsStrongFilling σ univ Y) {T u : ℝ} (hT : 0 < T) (hu : u < T)
-    (x : (𝓡∂ (n + 1)).boundary W) :
-    h.completionHeight (flowOf h.completionField u (h.completionEnd (0, x))) < T := by
-  rcases le_or_gt u 0 with hu0 | hu0
-  · -- Up to time `0` the flow stays in the image of `W`, where the height is nonpositive.
-    obtain ⟨p, hp⟩ := (h.isLiouvilleCompletion_completion.flowOf_mem_iff_of_mem_frontier
-      h.interior_completionField_completionForm
-      (h.range_completionEnd_zero ▸ mem_range_self x)).2 hu0
-    rw [← hp]
-    exact (completionHeight_toCompletion_nonpos p).trans_lt hT
-  · rw [h.completionHeight_flowOf_completionField_completionEnd_zero
-      (by linarith [h.collarWidth_pos]) x]
-    exact hu
 
 /-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
 atlas `truncationChartedSpace`, consists of its points in the slice `{T} × ∂W` of the end. -/
@@ -614,6 +579,49 @@ theorem mvfderiv_completionHeight_comp_subtypeVal_of_nonneg {T : ℝ} (hT : 0 �
       (h.contMDiff_completionHeight.of_le (by simp)) (isRegularValue_completionHeight hT)
       finrank_euclideanSpace_fin z)]
   exact mvfderiv_completionHeight_of_eq hz rfl
+
+end
+
+/-! ### Compact `W` -/
+
+variable [CompactSpace W]
+
+/-- When `W` is compact, every sublevel `{f ≤ T}` of `f = completionHeight` is compact, for
+every real `T`, negative ones included. -/
+theorem isCompact_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
+    IsCompact {z | h.completionHeight z ≤ T} := by
+  have hK : IsCompact {z | h.completionHeight z ≤ max T 0} := by
+    rw [setOf_completionHeight_le (le_max_right T 0)]
+    exact (isCompact_range h.contMDiff_toCompletion.continuous).union
+      (h.isCompact_completionEnd_image_Icc (by linarith [h.collarWidth_pos]))
+  exact hK.of_isClosed_subset
+    (isClosed_le h.contMDiff_completionHeight.continuous continuous_const)
+    fun _ hz ↦ le_trans hz (le_max_left T 0)
+
+/-- When `W` is compact, every truncation `{f ≤ T}` of the completion, `f = completionHeight`,
+is a compact space. -/
+instance compactSpace_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
+    CompactSpace {z | h.completionHeight z ≤ T} :=
+  isCompact_iff_compactSpace.1 (isCompact_setOf_completionHeight_le T)
+
+/-- **The flow-out of the boundary stays below a positive height before that time.** For a
+strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the
+Liouville field of its completion, and `0 < T`, the point `ψ_u (0, x)` with `u < T` lies in the
+strict sublevel `{completionHeight < T}`. -/
+theorem completionHeight_flowOf_completionField_completionEnd_zero_lt
+    (h : IsStrongFilling σ univ Y) {T u : ℝ} (hT : 0 < T) (hu : u < T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionHeight (flowOf h.completionField u (h.completionEnd (0, x))) < T := by
+  rcases le_or_gt u 0 with hu0 | hu0
+  · -- Up to time `0` the flow stays in the image of `W`, where the height is nonpositive.
+    obtain ⟨p, hp⟩ := (h.isLiouvilleCompletion_completion.flowOf_mem_iff_of_mem_frontier
+      h.interior_completionField_completionForm
+      (h.range_completionEnd_zero ▸ mem_range_self x)).2 hu0
+    rw [← hp]
+    exact (completionHeight_toCompletion_nonpos p).trans_lt hT
+  · rw [h.completionHeight_flowOf_completionField_completionEnd_zero
+      (by linarith [h.collarWidth_pos]) x]
+    exact hu
 
 end IsStrongFilling
 

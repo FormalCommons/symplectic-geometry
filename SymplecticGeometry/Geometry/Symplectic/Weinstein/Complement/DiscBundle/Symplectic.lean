@@ -170,7 +170,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W]
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
 /-! ### The disc bundle embedding, as a predicate -/
@@ -331,6 +331,10 @@ variable (ι : C(W, M))
   (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
     correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
 
+section
+
+variable [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+
 include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ
   hιY in
 /-- **The interior diffeomorphism of the truncation carries the completion field to the corrected
@@ -430,6 +434,8 @@ private theorem correctedPrimitive_apply_mfderiv_slice
   funext i
   fin_cases i
   rfl
+
+end
 
 /-! ### The setting of the disc bundle embedding
 
