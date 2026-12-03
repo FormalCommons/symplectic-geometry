@@ -15,6 +15,8 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Algebra.Order.Ring.Basic
+import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
@@ -95,13 +97,16 @@ level at `modelDisc k m x` (`fderiv_modelLevel_apply`) takes the same values. Si
 `dΦ`, which is onto, the two differentials at `ι x` agree. This is the comparison of 1-jets in
 Step 3 of the proof of Theorem 8.5 of Cieliebak–Eliashberg.
 
-Finally, it carries the model level `φ₀ = modelLevel k m` to `M` through a chart `Φ`
-along a disc that is holomorphic to order `N ≥ 2` along the core, as in Step 4 of the proof of
-Theorem 8.5. Its Levi form has a margin of the form that
+Finally, it carries the model handle function `Ψ = modelHandle k m a b`, for `0 < b` and
+`a < b`, to `M` through a chart `Φ` along a disc that is holomorphic to order `N ≥ 2` along the
+core, as in Step 4 of the proof of Theorem 8.5. On a bounded set containing the handles, its
+Levi form has a margin of the form that
 `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` takes with
-`N₀ = 0` (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelLevel`, on a bounded
-set containing the handles), so `φ₀ ∘ Φ⁻¹` is strictly plurisubharmonic on the image of a thin
-handle, and so on an open neighbourhood of the image of the unit sphere.
+`N₀ = 0` (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelHandle`), and a
+constant `c₀` changes neither the derivatives nor the Levi form. So `(c₀ + Ψ) ∘ Φ⁻¹` is strictly
+plurisubharmonic on the image of a thin handle, and so on an open neighbourhood of the image of
+the unit sphere. The model level `φ₀ = modelLevel k m` is the case `c₀ = 1`, `a = 1`, `b = 2`
+(`SymplecticGeometry.modelLevel_eq`).
 
 These pieces assemble into the normal form of `φ` near the attaching sphere,
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm`. After the radial
@@ -133,9 +138,13 @@ Cieliebak–Eliashberg.
 * `SymplecticGeometry.IsJOrthogonallyAttached.apply_eq_modelLevel_symm_apply` and
   `SymplecticGeometry.IsJOrthogonallyAttached.mvfderiv_eq_mvfderiv_modelLevel_comp_symm`: on the
   sphere, `φ` and `modelLevel k m ∘ Φ.symm` have the same value and the same differential.
-* `exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`:
-  `modelLevel k m ∘ Φ.symm` is strictly plurisubharmonic on `Φ` of every thin enough handle.
-* `exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`:
+* `exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm`:
+  for `0 < b` and `a < b`, `(c₀ + modelHandle k m a b) ∘ Φ.symm` is strictly plurisubharmonic
+  on `Φ` of every thin enough handle, and
+  `exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm` is its case
+  `modelLevel k m ∘ Φ.symm`.
+* `exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm`
+  and `exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`:
   the same on an open set of `Φ.target` containing `Φ (ι₀ (sphere 0 1))`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm`: after a radial
   reparametrization of the disc and in a chart along it, `φ` is changed near the attaching
@@ -145,7 +154,8 @@ Cieliebak–Eliashberg.
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Corollary 8.1, Proposition 3.26, and Steps 2, 3 and 4 of the proof of Theorem 8.5.
+  Corollary 8.1, Proposition 3.26, §4.7 (the model handle function), and Steps 2, 3 and 4 of
+  the proof of Theorem 8.5.
 -/
 
 public section
@@ -628,6 +638,40 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 2 M]
   [IsManifold 𝓘(ℝ, E) ∞ M] {N : ℕ}
 
+/-- **The model handle function through the chart along a disc.** Let `Φ` be a smooth partial
+diffeomorphism from `ℂᵏ × ℂᵐ` to `M` that is holomorphic to order `N ≥ 2` along the core, as
+`SymplecticGeometry.exists_modelChart` gives it, and let `0 < b` and `a < b`. Then there is
+`γ₀ ∈ (0, 1]` such that, for `0 < γ < γ₀`, the handle `{p | t p ≤ γ² ∧ s p ≤ (1 + γ)²}` lies in
+the source of `Φ`, and `(c₀ + Ψ) ∘ Φ⁻¹` is strictly plurisubharmonic at `Φ p` for every
+constant `c₀` and every `p` in the handle, where `Ψ = modelHandle k m a b` and
+`(s, t) = shape p`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N) {a b : ℝ} (hb : 0 < b) (hab : a < b) :
+    ∃ γ₀ ∈ Ioc (0 : ℝ) 1, ∀ γ ∈ Ioo 0 γ₀,
+      {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+      ∀ c₀ : ℝ, ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+        IsManifoldStrictlyPlurisubharmonicAt E
+          ((fun q ↦ c₀ + modelHandle k m a b q) ∘ Φ.symm) (Φ p) := by
+  -- The handles of width at most `1` are bounded, so the model handle function has a margin on
+  -- them; adding `c₀` changes neither its derivatives nor its Levi form.
+  obtain ⟨R, hR⟩ := isBounded_iff_forall_norm_le.1
+    (isCompact_setOfPred_shape_le (k := k) (m := m) (1 ^ 2) ((1 + 1) ^ 2)).isBounded
+  obtain ⟨c, hc, hmargin⟩ :=
+    exists_pos_mul_max_norm_le_re_leviForm_modelHandle (k := k) (m := m) hb hab R
+  obtain ⟨γ₀, hγ₀, h⟩ :=
+    isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm Φ hΦ hc (N₀ := 0) hN
+  refine ⟨γ₀, hγ₀, fun γ hγ ↦ ⟨(h γ hγ).1, fun c₀ p ht hs ↦ ?_⟩⟩
+  have hd : fderiv ℝ (fun q ↦ c₀ + modelHandle k m a b q) = fderiv ℝ (modelHandle k m a b) :=
+    funext fun _ ↦ fderiv_const_add c₀
+  refine (h γ hγ).2 _ (contDiff_const.add (contDiff_modelHandle a b)) (fun q ht' hs' ↦ ?_) p ht hs
+  have hq := hR q (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le
+    (hγ.2.le.trans hγ₀.2) ⟨ht', hs'⟩)
+  refine ⟨(isStrictlyPlurisubharmonicAt_const_add_iff _ _ _).2
+    (isStrictlyPlurisubharmonicAt_modelHandle hb hab q), fun v ↦ ?_⟩
+  simpa [hd] using hmargin q hq v
+
 /-- **The model level through the chart along a disc.** Let `Φ` be a smooth partial
 diffeomorphism from `ℂᵏ × ℂᵐ` to `M` that is holomorphic to order `N ≥ 2` along the core, as
 `SymplecticGeometry.exists_modelChart` gives it. Then there is `γ₀ ∈ (0, 1]` such that, for
@@ -642,31 +686,29 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_s
       {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
       ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
         IsManifoldStrictlyPlurisubharmonicAt E (modelLevel k m ∘ Φ.symm) (Φ p) := by
-  -- The handles of width at most `1` are bounded, so the model level has a margin on them.
-  obtain ⟨R, hR⟩ := isBounded_iff_forall_norm_le.1
-    (isCompact_setOfPred_shape_le (k := k) (m := m) (1 ^ 2) ((1 + 1) ^ 2)).isBounded
-  obtain ⟨c, hc, hmargin⟩ := exists_pos_mul_max_norm_le_re_leviForm_modelLevel (k := k) (m := m) R
   obtain ⟨γ₀, hγ₀, h⟩ :=
-    isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm Φ hΦ hc (N₀ := 0) hN
-  refine ⟨γ₀, hγ₀, fun γ hγ ↦ ⟨(h γ hγ).1, fun p ht hs ↦ ?_⟩⟩
-  refine (h γ hγ).2 (modelLevel k m) contDiff_modelLevel (fun q ht' hs' ↦ ?_) p ht hs
-  have hq := hR q (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le
-    (hγ.2.le.trans hγ₀.2) ⟨ht', hs'⟩)
-  exact ⟨isStrictlyPlurisubharmonicAt_modelLevel q, fun v ↦ by simpa using hmargin q hq v⟩
+    exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm Φ hΦ hN
+      two_pos one_lt_two
+  rw [modelLevel_eq]
+  exact ⟨γ₀, hγ₀, fun γ hγ ↦ ⟨(h γ hγ).1, (h γ hγ).2 1⟩⟩
 
-/-- **An open neighbourhood of the attaching sphere on which the model level is strictly
-plurisubharmonic.** For `Φ` as in
-`exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`, there is an open
-set `V ⊆ Φ.target` of `M` that contains the image under `Φ ∘ ι₀` of the unit sphere, at every
-point of which `modelLevel k m ∘ Φ⁻¹` is strictly plurisubharmonic. -/
-theorem exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm
+/-- **An open neighbourhood of the attaching sphere on which the model handle function is
+strictly plurisubharmonic.** For `Φ` as in
+`exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm`, and
+`0 < b`, `a < b`, there is an open set `V ⊆ Φ.target` of `M` that contains the image under
+`Φ ∘ ι₀` of the unit sphere, at every point of which `(c₀ + modelHandle k m a b) ∘ Φ⁻¹` is
+strictly plurisubharmonic for every constant `c₀`. -/
+theorem
+    exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
-    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N) :
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N) {a b : ℝ} (hb : 0 < b) (hab : a < b) :
     ∃ V : Set M, IsOpen V ∧ V ⊆ Φ.target ∧ Φ '' (modelDisc k m '' sphere 0 1) ⊆ V ∧
-      ∀ x ∈ V, IsManifoldStrictlyPlurisubharmonicAt E (modelLevel k m ∘ Φ.symm) x := by
+      ∀ c₀ : ℝ, ∀ x ∈ V, IsManifoldStrictlyPlurisubharmonicAt E
+        ((fun q ↦ c₀ + modelHandle k m a b q) ∘ Φ.symm) x := by
   obtain ⟨γ₀, hγ₀, h⟩ :=
-    exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm Φ hΦ hN
+    exists_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm Φ hΦ hN
+      hb hab
   have hγ : γ₀ / 2 ∈ Ioo 0 γ₀ := ⟨half_pos hγ₀.1, half_lt_self hγ₀.1⟩
   obtain ⟨hsub, hpsh⟩ := h _ hγ
   set U := {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
@@ -684,8 +726,25 @@ theorem exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_model
     · simp [hγ.1]
     · simp only [shape_modelDisc, mem_sphere_zero_iff_norm.1 hx]
       nlinarith [hγ.1]
-  · rintro _ ⟨p, hp, rfl⟩
-    exact hpsh p hp.1.le hp.2.le
+  · rintro c₀ _ ⟨p, hp, rfl⟩
+    exact hpsh c₀ p hp.1.le hp.2.le
+
+/-- **An open neighbourhood of the attaching sphere on which the model level is strictly
+plurisubharmonic.** For `Φ` as in
+`exists_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`, there is an open
+set `V ⊆ Φ.target` of `M` that contains the image under `Φ ∘ ι₀` of the unit sphere, at every
+point of which `modelLevel k m ∘ Φ⁻¹` is strictly plurisubharmonic. -/
+theorem exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N) :
+    ∃ V : Set M, IsOpen V ∧ V ⊆ Φ.target ∧ Φ '' (modelDisc k m '' sphere 0 1) ⊆ V ∧
+      ∀ x ∈ V, IsManifoldStrictlyPlurisubharmonicAt E (modelLevel k m ∘ Φ.symm) x := by
+  obtain ⟨V, hV, hVt, hsph, h⟩ :=
+    exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm
+      Φ hΦ hN two_pos one_lt_two
+  rw [modelLevel_eq]
+  exact ⟨V, hV, hVt, hsph, h 1⟩
 
 end ModelLevel
 
