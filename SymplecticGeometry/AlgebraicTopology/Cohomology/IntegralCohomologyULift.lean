@@ -40,8 +40,8 @@ has over `ℤ`. These two structures are not definitionally equal, but they are 
 equality, by `TopCat.singularCohomologyLinearCongr` (`LinearCongr.lean`). Tau Ceti gives the
 equivalence with its naturality, its Kronecker pairings and its compatibility with cup products
 (`TopCat.integralCohomologyEquiv_integralCup`); this file adds its values, its naturality and
-an external cup product read through its inverse, and its value on the unit class. The values
-are read off Tau Ceti's definition, which is why the file imports all of
+an external cup product read through its inverse. The values are read off Tau Ceti's
+definition, which is why the file imports all of
 `TauCeti.AlgebraicTopology.Cohomology.IntegralCup`.
 
 ## Main definitions
