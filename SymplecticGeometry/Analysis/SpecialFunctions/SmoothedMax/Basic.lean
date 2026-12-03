@@ -290,14 +290,12 @@ theorem min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax {f g : ℝ → �
     min (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) ≤
       iteratedDeriv 2 (fun x ↦ smoothedMax δ (f x) (g x)) x := by
   rw [iteratedDeriv_two_smoothedMax hf hg]
-  have hs := abs_le.1 (abs_smoothedSign_le_one δ (f x - g x))
-  have h₁ := mul_le_mul_of_nonneg_left (min_le_left (iteratedDeriv 2 f x) (iteratedDeriv 2 g x))
-    (by linarith : 0 ≤ 1 + smoothedSign δ (f x - g x))
-  have h₂ := mul_le_mul_of_nonneg_left (min_le_right (iteratedDeriv 2 f x) (iteratedDeriv 2 g x))
-    (by linarith : 0 ≤ 1 - smoothedSign δ (f x - g x))
-  have h₃ := mul_nonneg (iteratedDeriv_two_smoothedAbs_nonneg hδ (f x - g x))
-    (sq_nonneg (deriv f x - deriv g x))
-  linarith
+  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
+  have h := Convex.min_le_combo (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) hw.1
+    (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+  simp only [smul_eq_mul] at h
+  linarith [mul_nonneg (iteratedDeriv_two_smoothedAbs_nonneg hδ (f x - g x))
+    (sq_nonneg (deriv f x - deriv g x))]
 
 /-- For `δ ≥ 0`, the second derivative at `x` of the smoothed maximum of two functions `f` and
 `g` that are `C²` at `x` is nonnegative if those of `f` and `g` are. -/
@@ -461,30 +459,6 @@ theorem abs_deriv_smoothedMax_sub_le {f g : ℝ → ℝ} {x : ℝ} (hf : Differe
     (Set.mem_univ _) hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
 
 /-- The second derivative at `x` of the smoothed maximum of two functions `f` and `g` that are
-`C²` at `x` is as close to any `φ` as the farther of their second derivatives, up to
-`C (f' - g')² / (2 δ)` where `C / δ` bounds the curvature of `smoothedAbs δ` at `f x - g x`
-(`exists_forall_iteratedDeriv_two_smoothedAbs_le` gives such a `C` for all `δ > 0`). -/
-theorem abs_iteratedDeriv_two_smoothedMax_sub_le {f g : ℝ → ℝ} {C x : ℝ}
-    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) (hδ : 0 ≤ δ)
-    (hC : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) ≤ C / δ) (φ : ℝ) :
-    |iteratedDeriv 2 (fun x ↦ smoothedMax δ (f x) (g x)) x - φ| ≤
-      max |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ| +
-        C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
-  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
-  have h := (convexOn_univ_dist φ).le_on_segment' (Set.mem_univ (iteratedDeriv 2 f x))
-    (Set.mem_univ (iteratedDeriv 2 g x)) hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
-  simp only [smul_eq_mul, Real.dist_eq] at h
-  replace h := abs_le.1 h
-  have hp := iteratedDeriv_two_smoothedAbs_nonneg hδ (f x - g x)
-  have hsq := sq_nonneg (deriv f x - deriv g x)
-  have hB : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) * (deriv f x - deriv g x) ^ 2 / 2 ≤
-      C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
-    rw [mul_comm (2 : ℝ), ← div_div, mul_div_right_comm C]
-    gcongr
-  rw [iteratedDeriv_two_smoothedMax hf hg, abs_le]
-  constructor <;> linarith [mul_nonneg hp hsq]
-
-/-- The second derivative at `x` of the smoothed maximum of two functions `f` and `g` that are
 `C²` at `x` is at most the larger of their second derivatives plus
 `C (f' - g')² / (2 δ)`, where `C / δ` bounds the curvature of `smoothedAbs δ` at `f x - g x`
 (`exists_forall_iteratedDeriv_two_smoothedAbs_le` gives such a `C` for all `δ > 0`). -/
@@ -504,6 +478,37 @@ theorem iteratedDeriv_two_smoothedMax_le {f g : ℝ → ℝ} {C x : ℝ}
     rw [mul_comm (2 : ℝ), ← div_div, mul_div_right_comm C]
     gcongr
   linarith
+
+/-- The second derivative at `x` of the smoothed maximum of two functions `f` and `g` that are
+`C²` at `x` is as close to any `φ` as the farther of their second derivatives, up to
+`C (f' - g')² / (2 δ)` where `C / δ` bounds the curvature of `smoothedAbs δ` at `f x - g x`
+(`exists_forall_iteratedDeriv_two_smoothedAbs_le` gives such a `C` for all `δ > 0`). -/
+theorem abs_iteratedDeriv_two_smoothedMax_sub_le {f g : ℝ → ℝ} {C x : ℝ}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) (hδ : 0 ≤ δ)
+    (hC : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) ≤ C / δ) (φ : ℝ) :
+    |iteratedDeriv 2 (fun x ↦ smoothedMax δ (f x) (g x)) x - φ| ≤
+      max |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ| +
+        C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+  have hup := iteratedDeriv_two_smoothedMax_le hf hg hC
+  have hlo := min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax hf hg hδ
+  -- the curvature bound `0 ≤ (smoothedAbs δ)'' ≤ C / δ` makes the error term nonnegative
+  have hB : 0 ≤ C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+    have hC₀ := (iteratedDeriv_two_smoothedAbs_nonneg hδ (f x - g x)).trans hC
+    rw [show C * (deriv f x - deriv g x) ^ 2 / (2 * δ) =
+      C / δ * (deriv f x - deriv g x) ^ 2 / 2 by ring]
+    positivity
+  have hm₁ := le_max_left |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ|
+  have hm₂ := le_max_right |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ|
+  have hf₁ := le_abs_self (iteratedDeriv 2 f x - φ)
+  have hf₂ := neg_abs_le (iteratedDeriv 2 f x - φ)
+  have hg₁ := le_abs_self (iteratedDeriv 2 g x - φ)
+  have hg₂ := neg_abs_le (iteratedDeriv 2 g x - φ)
+  rw [abs_le]
+  constructor
+  · rcases min_choice (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) with h | h <;>
+      rw [h] at hlo <;> linarith
+  · rcases max_choice (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) with h | h <;>
+      rw [h] at hup <;> linarith
 
 /-- For `δ > 0` and `a, b > 0`, the reciprocal of the smoothed maximum of `a` and `b` is at most
 the convex combination of `1 / a` and `1 / b` with the weights `(1 ± smoothedSign δ (a - b)) / 2`
