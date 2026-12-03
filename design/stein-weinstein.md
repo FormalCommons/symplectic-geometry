@@ -12761,8 +12761,7 @@ containing `ι '' closedBall 0 1`:
      `0 < b`, `a < b` and every `R` there is `c > 0` with
      `c * max ‖D² (modelHandle k m a b) p‖ ‖D (modelHandle k m a b) p‖ * ‖v‖ ^ 2 ≤
      (leviForm (modelHandle k m a b) p v v).re` for `‖p‖ ≤ R` and all
-     `v` (at `a = 1`, the case `1 < b`). It and
-     `exists_pos_mul_max_norm_le_re_leviForm_modelLevel` both come from
+     `v` (at `a = 1`, the case `1 < b`). It comes from
      the general bound
      `IsCompact.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt`
      on a closed ball.
