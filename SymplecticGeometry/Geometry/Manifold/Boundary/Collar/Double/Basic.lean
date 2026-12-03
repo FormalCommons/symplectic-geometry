@@ -39,7 +39,9 @@ injectivity and openness come from `TauCeti.BoundaryPushout.seamCollar_of_nonneg
 band are smooth local diffeomorphisms into the double comes from
 `TauCeti.BoundaryPushout.isLocalDiffeomorph_inl_interior`, `isLocalDiffeomorph_inr_interior`
 and `isLocalDiffeomorph_seamCollar`; that they cover the double, from
-`TauCeti.BoundaryPushout.compl_seam_eq_union_interiors`.
+`TauCeti.BoundaryPushout.compl_seam_eq_union_interiors`. Which points of the two copies lie in
+the range of the seam collar comes from `TauCeti.BoundaryPushout.range_seamCollar` and
+`TauCeti.SmoothCollar.coe_opensGlue`.
 
 The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`.
 
@@ -72,6 +74,9 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
 * `TauCeti.SmoothCollar.Double.seamCollar_eq_inl`, `seamCollar_eq_inr`, `seamCollar_zero`:
   Tau Ceti's seam collar in terms of the two copies of `W`; `inl_apply_eq_seamCollar`,
   `inr_apply_eq_seamCollar`: collar points of the two copies on the seam collar;
+  `range_seamCollar_eq_inl_image_union_inr_image`: the range of the seam collar is the union of
+  the collars of the two copies; `inl_mem_range_seamCollar_iff`, `inr_mem_range_seamCollar_iff`:
+  a point of either copy lies in that range exactly when it lies in the collar;
   `bandMap_image_eq_range_seamCollar`: the band is the range of the seam collar.
 * `TauCeti.SmoothCollar.Double.range_inlInterior_union_range_inrInterior_union`: the three pieces
   cover the double; `disjoint_range_inlInterior_inrInterior`; `range_inlInterior`,
@@ -378,6 +383,39 @@ theorem inr_apply_eq_seamCollar (x : (𝓡∂ (n + 1)).boundary W) (t : normalIi
   rw [seamCollar_eq_inr c x (neg_nonpos.2 (t : EuclideanHalfSpace 1).property)]
   congr 3
   exact ((homeomorphNormalIioOpens 1).symm_apply_eq.2 (Subtype.ext (by simp))).symm
+
+/-- The range of Tau Ceti's seam collar is the union of the collars of the two copies of `W`. -/
+theorem range_seamCollar_eq_inl_image_union_inr_image :
+    range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) =
+      inl c '' range c ∪ inr c '' range c := by
+  rw [inl_def, inr_def]
+  -- `exact` identifies `Set c.Double` with the set type of Tau Ceti's boundary pushout.
+  exact (BoundaryPushout.range_seamCollar c c _).trans (SmoothCollar.coe_opensGlue c c _)
+
+/-- A point of the first copy of `W` lies in the range of Tau Ceti's seam collar exactly when it
+lies in the collar. -/
+theorem inl_mem_range_seamCollar_iff {w : W} :
+    inl c w ∈ range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) ↔
+      w ∈ range c := by
+  rw [range_seamCollar_eq_inl_image_union_inr_image]
+  refine ⟨?_, fun hw ↦ Or.inl ⟨w, hw, rfl⟩⟩
+  rintro (⟨v, hv, h⟩ | ⟨v, hv, h⟩)
+  · rwa [← (inl_eq_inl_iff c).1 h]
+  · rwa [((inl_eq_inr_iff c).1 h.symm).1]
+
+/-- A point of the second copy of `W` lies in the range of Tau Ceti's seam collar exactly when it
+lies in the collar. -/
+theorem inr_mem_range_seamCollar_iff {w : W} :
+    inr c w ∈ range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) ↔
+      w ∈ range c := by
+  rw [range_seamCollar_eq_inl_image_union_inr_image]
+  refine ⟨?_, fun hw ↦ Or.inr ⟨w, hw, rfl⟩⟩
+  rintro (⟨v, hv, h⟩ | ⟨v, hv, h⟩)
+  · rwa [← ((inl_eq_inr_iff c).1 h).1]
+  · rwa [← (inr_eq_inr_iff c).1 h]
 
 /-- The image of `(-1, 1) × ∂W` under the band map is the range of Tau Ceti's seam collar. -/
 theorem bandMap_image_eq_range_seamCollar :
