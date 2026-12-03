@@ -207,7 +207,7 @@ omit [NormedSpace ℝ F] in
 /-- The relative cross product of a class `a` of `(F, F ∖ {0})` with the class of the point `t` of
 `ℝ ∖ {0}`, carried to `((F × ℝ) ∖ {0}, (F ∖ {0}) × ℝ)` and to the coefficients `ULift ℤ`, is the
 image of `a` under the sheet `x ↦ (x, t)`. -/
-private theorem homologyMap_singularHomologyCrossRel_singularHomology₀Section
+private theorem singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section
     {p : ℕ} {t : ℝ} (ht : t ≠ 0)
     (a : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p : ModuleCat.{0} ℤ)) :
@@ -377,8 +377,8 @@ theorem LocalOrientation.singularHomologyπ_singularHomologyδ_cross {m : ℕ}
   congr 1
   erw [singularHomologyδ_localOrientation_real, TensorProduct.tmul_sub, map_sub, map_sub, map_sub,
     map_sub,
-    homologyMap_singularHomologyCrossRel_singularHomology₀Section,
-    homologyMap_singularHomologyCrossRel_singularHomology₀Section]
+    singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section,
+    singularHomologyCoefficientMap_singularHomologyCrossRel_singularHomology₀Section]
 
 /-- **The sign of the cross product with the line.** The sign `crossSign m 0`, by which the cross
 product of a local orientation of a real vector space of dimension `m + 1` with a local

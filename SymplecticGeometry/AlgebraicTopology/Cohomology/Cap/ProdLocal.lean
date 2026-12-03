@@ -33,7 +33,7 @@ the same construction applied to the local homology cross product
 (`SymplecticGeometry.singularRelativeCap_localHomologyCross`). This is
 `TopCat.singularRelativeCap_singularHomologyCrossRelPair_ulift`, once the local cross product is
 read back as the cross product of the pairs
-(`SymplecticGeometry.localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv`).
+(`localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
 
 Take for `o` the local orientation of `ω` and for `u` the generator, so that `⟨u, o⟩ = 1`
 (`Orientation.kronecker_localCohomologyClass`). Then the construction gives back any local class
@@ -126,7 +126,8 @@ theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h 
         (TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q (p + q) rfl
           (o ⊗ₜ z)) := by
-    rw [← localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv_apply x y p q (p + q) rfl]
+    rw [← localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv_apply
+      x y p q (p + q) rfl]
     -- The multiplication of the coefficients and its inverse cancel.
     have hc := TopPair.singularHomologyCoefficientMap_comp (ModuleCat.uliftTensorSelfIso ℤ).inv
       (ModuleCat.uliftTensorSelfIso ℤ).hom

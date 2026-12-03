@@ -32,7 +32,8 @@ orientation `ω₁.prod ω₂`, reindexed to `Fin (d + 1)`
 
 The product of the generators pairs with the cross product of the two local orientations to one
 (`TauCeti.singularKronecker_complZeroPairCross_int`, in `Cohomology/Cup/RelativeKronecker.lean`,
-whose hypothesis is `SymplecticGeometry.localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv`
+whose hypothesis is
+`SymplecticGeometry.localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`
 with the diagonal `TauCeti.integralCoeffComul` as the inverse of the multiplication),
 and that cross product is `(-1) ^ ((m + 1) * (n + 1))` times the local orientation selected by
 `ω₁.prod ω₂` (`TauCeti.LocalOrientation.coe_cross_localOrientation_eq_neg_one_pow_smul`, in
@@ -101,8 +102,8 @@ theorem complZeroPairCross_localCohomologyClass (hF₁ : finrank ℝ F₁ = m + 
     (ω₂.localCohomologyClass hF₂) (ω₁.localOrientation hF₁).val (ω₂.localOrientation hF₂).val
     (LocalOrientation.cross hF₁ hF₂ h (ω₁.localOrientation hF₁) (ω₂.localOrientation hF₂)).val (by
       rw [integralCoeffComul_eq_uliftTensorSelfIso_inv, LocalOrientation.coe_cross]
-      exact localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv_apply (0 : F₁) (0 : F₂) _ _ _
-        h _)
+      exact localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv_apply
+        (0 : F₁) (0 : F₂) _ _ _ h _)
   have h1 := (eq_localCohomologyClass_iff _ (finrank_prod_eq_succ hF₁ hF₂ h)
     ((-1 : ℤ) ^ ((m + 1) * (n + 1)) • complZeroPairCross ℤ F₁ F₂ integralCoeffComul
       (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 1) (n + 1) (d + 1) h

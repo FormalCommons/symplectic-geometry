@@ -33,7 +33,7 @@ classes coming from absolute homology it is the absolute cross product
 (`SymplecticGeometry.singularHomologyπ_tensorHom_singularHomologyπ_localHomologyCross`). Read back
 relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split again by the inverse of
 `ModuleCat.uliftTensorSelfIso`, it is the cross product of pairs
-(`SymplecticGeometry.localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv`).
+(`localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
@@ -148,8 +148,8 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
 `ModuleCat.uliftTensorSelfIso ℤ`, is the cross product of the pairs `(X, X ∖ {x})` and
 `(Y, Y ∖ {y})`. -/
 @[elementwise]
-theorem localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv (x : X) (y : Y)
-    (p q n : ℕ) (h : p + q = n) :
+theorem localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv
+    (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomologyCross x y p q n h ≫
       TopPair.singularHomologyMap (TopPair.ofSubsetMap _
         (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y)) _ n ≫
