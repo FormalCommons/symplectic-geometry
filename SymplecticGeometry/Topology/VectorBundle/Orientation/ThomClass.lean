@@ -330,7 +330,7 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv_modelThomGenerator_zer
         (TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).fst.singularCohomologyZeroOne := by
   rw [TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv,
     uliftIntegralCohomologyIso_singularCohomologyπ_modelThomGenerator_zero, map_zsmul,
-    ← TopCat.integralCohomologyEquiv_symm_singularCohomologyZeroOne, LinearEquiv.apply_symm_apply]
+    TopCat.integralCohomologyEquiv_integralCohomologyOne]
 
 open Classical in
 /-- In rank zero, the generator of the model pair selected by `ω`, read in `H⁰(P; ℤ)` as in
