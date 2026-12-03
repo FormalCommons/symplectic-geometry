@@ -218,7 +218,8 @@ variable [FiniteDimensional ℝ E]
 theorem toHom_mulInvariantExp [T2Space G] [BoundarylessManifold I G] (ξ : GroupLieAlgebra I G) :
     C.toHom (mulInvariantExp ξ) = mulInvariantExp (C.lieMap ξ) := by
   have := C.finiteDimensional
-  exact C.toHom.map_mulInvariantExp_groupLieAlgebraLieHom ξ
+  rw [lieMap_def, ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom]
+  exact C.toHom.map_mulInvariantExp ξ
 
 /-- The Lie algebra map of the inclusion of `G` into its complexification is injective. -/
 theorem lieMap_injective : Injective C.lieMap := by

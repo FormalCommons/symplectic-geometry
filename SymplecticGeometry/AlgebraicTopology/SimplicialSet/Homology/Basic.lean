@@ -19,8 +19,8 @@ coefficient objects `g : S ⟶ S'`.
 * `SSet.homologyMap_coefficient_naturality`: the map on homology induced by a map of simplicial
   sets commutes with a change of coefficients.
 
-This is the absolute form of `SSetPair.homologyMap_chainComplexFunctor_map_comp_homologyMap`
-(`SymplecticGeometry/AlgebraicTopology/SimplicialSet/Homology/Relative/Pairing.lean`), and its
+This is the absolute form of Tau Ceti's `SSetPair.homologyMap_coefficient_naturality`
+(`TauCeti/AlgebraicTopology/SimplicialSet/Homology/Relative/Basic.lean`), and its
 proof is the same: the naturality of the natural transformation
 `(SSet.chainComplexFunctor C).map g`, passed to homology.
 -/

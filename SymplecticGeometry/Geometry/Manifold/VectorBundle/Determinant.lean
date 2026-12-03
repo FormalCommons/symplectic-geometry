@@ -70,15 +70,15 @@ directions by the same lemma. Neither `f` nor `E` needs to be smooth.
 
 For a `Cⁿ` complex structure `J` on a `Cⁿ` real vector bundle over a σ-compact Hausdorff
 manifold, the determinant line of the complex bundle `J.toContinuousComplexStructure.Fiber` is a
-`Cⁿ` complex line bundle (`TauCeti.DetBundle.contMDiffVectorBundle`), and Tau Ceti's
-`TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I` gives it a `Cⁿ` real metric that
-multiplication by `Complex.I` preserves. The real scalar multiplication on its fibres is
+`Cⁿ` complex line bundle (`TauCeti.DetBundle.contMDiffVectorBundle_of_restrictScalars`), and
+Tau Ceti's `TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I` gives it a `Cⁿ` real metric
+that multiplication by `Complex.I` preserves. The real scalar multiplication on its fibres is
 continuous by the scoped instance `VectorBundle.ComplexToReal.continuousSMul`.
 
 ## Main results
 
-* `TauCeti.DetBundle.contMDiffVectorBundle`: the determinant line of a `C^n` vector bundle is a
-  `C^n` vector bundle.
+* `TauCeti.DetBundle.contMDiffVectorBundle_of_restrictScalars`: the determinant line of a `C^n`
+  vector bundle over `𝕜'` that is `C^n` over `𝕜` is a `C^n` line bundle over `𝕜'`.
 * `TauCeti.DetBundle.contMDiff_congrModelHomeomorph`,
   `TauCeti.DetBundle.contMDiff_congrModelHomeomorph_symm`: a `C^n` fibrewise isomorphism of
   vector bundles, with possibly different models, induces a `C^n` map of their determinant lines,
@@ -127,7 +127,8 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 G] [∀ x, Module 𝕜 (E 
 the same trivializations, the coordinate changes of its determinant line, multiplication by the
 determinants over `𝕜'` of those of `E`, are `C^n` over `𝕜`. For instance, the determinant line of
 a smooth complex vector bundle over a real manifold is a smooth complex line bundle. -/
-instance contMDiffVectorBundle : ContMDiffVectorBundle n 𝕜' (DetBundle 𝕜' G E) I where
+instance contMDiffVectorBundle_of_restrictScalars :
+    ContMDiffVectorBundle n 𝕜' (DetBundle 𝕜' G E) I where
   contMDiffOn_coordChangeL e e' _ _ := by
     obtain ⟨e₀, _, rfl⟩ := exists_eq_trivialization e
     obtain ⟨e₀', _, rfl⟩ := exists_eq_trivialization e'

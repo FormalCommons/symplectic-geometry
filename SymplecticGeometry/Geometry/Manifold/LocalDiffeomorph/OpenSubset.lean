@@ -11,7 +11,7 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
-# Maps into open subsets, and inclusions between them, as local diffeomorphisms
+# Maps into open subsets as local diffeomorphisms
 
 Let `W` be an open subset of a manifold `N`, charted by the restrictions of the charts of `N`. A
 map `g` into `W` is a `C^n` local diffeomorphism at `x` exactly when its composite
@@ -22,10 +22,10 @@ assumed, since either side gives it, `W` carrying the subspace topology. So a ma
 local diffeomorphism at `x`, with `f x` in `W`, lifts, near `x`, to a map into `W` that is one
 too (`IsLocalDiffeomorphAt.exists_subtypeVal_comp_eventuallyEq`): `f` is continuous at `x`, so it
 maps a neighbourhood of `x` into `W`; take `f y` where it lies in `W`, and `f x` elsewhere. The
-domain of `g` is any manifold, for instance a nested open subset. In particular, for open subsets
-`U ≤ W` of `M` the inclusion `Opens.inclusion h : U → W` is a `C^n` local diffeomorphism, and a
-map that is a local diffeomorphism at each point of an open subset `U`, and maps `U` into an open
-subset `V`, restricts to a local diffeomorphism from `U` to `V`
+domain of `g` is any manifold, for instance a nested open subset; for open subsets `U ≤ W` of `M`,
+Tau Ceti's `TauCeti.isLocalDiffeomorph_inclusion` makes the inclusion `U → W` a `C^n` local
+diffeomorphism. A map that is a local diffeomorphism at each point of an open subset `U`, and
+maps `U` into an open subset `V`, restricts to a local diffeomorphism from `U` to `V`
 (`IsLocalDiffeomorphOn.mapsToRestrict`). Read as a map from `U` to `N`, without the open subset
 of the target, such a restriction is a local diffeomorphism too
 (`IsLocalDiffeomorphOn.comp_subtypeVal`). For instance, a chart of the maximal atlas restricted

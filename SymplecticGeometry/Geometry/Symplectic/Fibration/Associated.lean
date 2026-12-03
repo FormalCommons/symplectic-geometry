@@ -696,7 +696,7 @@ theorem mpullback_chartedMk_left_associatedForm {σ : SmoothTwoForm IF F}
 
 /-- The associated form **along the section through a fixed point**: for a point `v₀` of `F`
 fixed by `G`, the pull-back of the associated form along the section `b ↦ [p, v₀]`
-(`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq`), pulled back further to the total space of
+(`TauCeti.AssociatedBundle.fixedPointSection`), pulled back further to the total space of
 `P`, is `μ(v₀)(F_A)`, the curvature `F_A` of `A` paired with `μ(v₀)`. -/
 theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
@@ -707,14 +707,14 @@ theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTw
     SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG)
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff
         (SmoothForm.mpullback (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-            ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq G P hv₀ b⟩)
-          (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ IB IF hv₀)
+            ⟨b, AssociatedBundle.fixedPointSection (P := P) ⟨_, hv₀⟩ b⟩)
+          (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ IB IF hv₀)
           (associatedForm σ hμ hσG hA)) =
       SmoothForm.mapCoeff (momentMapCLM μ hμ.toIsMomentMap.contMDiff_of_neg v₀)
         (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
   rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMk contMDiff_const)
     (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF)
-    (AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap hv₀),
+    (AssociatedBundle.fixedPointSection_comp_projContMDiffMap hv₀),
     SmoothForm.mpullback_mpullback]
   exact mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀
 
@@ -878,8 +878,8 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) {v₀ : F} (hv₀ : ∀ g : Circle, g • v₀ = v₀) :
     SmoothForm.mpullback (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle Circle P F)
-          ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P hv₀ b⟩)
-        (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ IB IF hv₀)
+          ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P) ⟨_, hv₀⟩ b⟩)
+        (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ IB IF hv₀)
         (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)) =
       μ v₀ circleLieGenerator • hα.curvature := by
   refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_

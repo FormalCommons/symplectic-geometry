@@ -36,17 +36,14 @@ Let `P` be a smooth principal `G`-bundle over `B`, with charted total space
 action of `G`, so a form pulled back from `B` is invariant. Conversely, a form on the total space
 that is invariant under the action and vanishes as soon as one of its arguments is vertical is
 basic for `π` (`TauCeti.RoughForm.IsBasic`), hence a pull-back from `B` when Tau Ceti's descent
-applies: the points of a fibre are related by the action, through the division map
-`TauCeti.PrincipalBundle.division`.
+applies: the points of a fibre are related by the action
+(`TauCeti.PrincipalBundle.exists_op_smul_eq_of_proj_eq`).
 
 ## Main results
 
 * `TauCeti.PrincipalBundle.proj_comp_op_smul`,
   `TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_op_smul`: the projection and its differential
   are invariant under the action.
-* `TauCeti.PrincipalBundle.exists_op_smul_eq_of_proj_homeomorph_symm_eq`: two points of one
-  fibre differ by the action; Tau Ceti's `TauCeti.PrincipalBundle.exists_op_smul_eq_of_proj_eq`
-  is the variant stated with `TauCeti.ManifoldTotalSpace.proj` and acting on the other point.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
   invariant under the action.
 * `TauCeti.PrincipalBundle.isBasic_of_mpullback_op_smul`: an invariant form that is semibasic
@@ -133,19 +130,6 @@ section Basic
 variable [IsManifold IB ∞ B] [ContMDiffMul IG ∞ G] [ContMDiffFiberBundle ∞ G P IB IG]
   [PrincipalBundle G P]
 
-omit [IsManifold IB ∞ B] [ContMDiffMul IG ∞ G] [ContMDiffFiberBundle ∞ G P IB IG] in
-/-- Two points of the charted total space of a principal bundle with the same projection differ by
-the right action of an element of the structure group. -/
-theorem exists_op_smul_eq_of_proj_homeomorph_symm_eq {x y : ManifoldTotalSpace G P}
-    (hxy : ((ManifoldTotalSpace.homeomorph G P).symm x).proj =
-      ((ManifoldTotalSpace.homeomorph G P).symm y).proj) :
-    ∃ g : G, op g • y = x := by
-  obtain ⟨⟨b, p⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective x
-  obtain ⟨⟨b', q⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective y
-  simp only [Homeomorph.symm_apply_apply] at hxy
-  subst hxy
-  exact ⟨division G q p, by rw [ManifoldTotalSpace.smul_homeomorph, smul_division]⟩
-
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
 /-- The differential of the projection of the charted total space of a principal bundle is
 invariant under the right action: at `op g • x`, its value on the image of `v` under the
@@ -187,7 +171,7 @@ theorem isBasic_of_mpullback_op_smul {F : Type*} [NormedAddCommGroup F] [NormedS
     ManifoldTotalSpace.mdifferentiable_projContMDiffMap
     (fun g ↦ (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp))
     proj_comp_op_smul
-    (fun x y hxy ↦ Or.inr (exists_op_smul_eq_of_proj_homeomorph_symm_eq hxy.symm))
+    (fun x y hxy ↦ Or.inr (exists_op_smul_eq_of_proj_eq hxy))
     (RoughForm.isSemibasic_iff.mp hvert) fun g ↦ ?_
   rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul (op g)), hβ]
 

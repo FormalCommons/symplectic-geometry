@@ -21,9 +21,7 @@ Tau Ceti's `TauCeti.inner_complexToRealEuclidean` and `Matrix.re_star_dotProduct
   `EuclideanSpace ℂ ι`, is a real linear isometry onto `EuclideanSpace ℝ (ι ⊕ ι)`, and the two
   have the same real dimension
   (`SymplecticGeometry.finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex`);
-* `TauCeti.norm_complexToRealEuclidean_eq_norm_equiv_symm`: so the norm of
-  `complexToRealEuclidean ι u` is the Hermitian norm of `u`, read in `EuclideanSpace ℂ ι`;
-* `TauCeti.norm_complexToRealEuclidean_single`: in particular `Pi.single i a` goes to a vector
+* `TauCeti.norm_complexToRealEuclidean_single`: then `Pi.single i a` goes to a vector
   of norm `‖a‖`, and the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`
   have norm one (`TauCeti.norm_complexToRealEuclideanIsometry_single_one`);
 * `TauCeti.complexToRealEuclideanCoord ι j`: the `j`-th complex coordinate of
@@ -94,14 +92,6 @@ theorem complexToRealEuclideanIsometry_symm_apply (x : EuclideanSpace ℝ (ι �
     (complexToRealEuclideanIsometry ι).symm x =
       WithLp.toLp 2 ((complexToRealEuclidean ι).symm x) :=
   (rfl)
-
-/-- `complexToRealEuclidean ι` preserves the norm: the Euclidean norm of the real coordinates of
-`u : ι → ℂ` is the Hermitian norm of `u`, read in `EuclideanSpace ℂ ι`. -/
-theorem norm_complexToRealEuclidean_eq_norm_equiv_symm (u : ι → ℂ) :
-    ‖complexToRealEuclidean ι u‖ = ‖(EuclideanSpace.equiv ι ℂ).symm u‖ := by
-  rw [← (complexToRealEuclideanIsometry ι).norm_map ((EuclideanSpace.equiv ι ℂ).symm u),
-    complexToRealEuclideanIsometry_apply]
-  simp
 
 /-- The real coordinates of the complex vector `Pi.single i a` have norm `‖a‖`. -/
 @[simp]

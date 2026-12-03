@@ -278,7 +278,7 @@ theorem singularRelativeCap_coefficient_naturality (u : T ⟶ R ⊗ S) (u' : T' 
   -- The small-chain isomorphisms commute with the change of chain coefficients along `c`.
   rw [← cancel_epi (SSetPair.homologyMap (smallSingularSubcomplexPairToUnion U V) T' n),
     homologyMap_smallSingularSubcomplexPairToUnion_singularRelativeCap,
-    ← SSetPair.homologyMap_chainComplexFunctor_map_comp_homologyMap_assoc,
+    SSetPair.homologyMap_coefficient_naturality_assoc,
     homologyMap_smallSingularSubcomplexPairToUnion_singularRelativeCap_assoc]
   -- The action square of the coefficient pairings on the relative chains of `(X, V)`.
   have ha : (NatTrans.mapHomologicalComplex ((tensoringLeft C).map v) _).app

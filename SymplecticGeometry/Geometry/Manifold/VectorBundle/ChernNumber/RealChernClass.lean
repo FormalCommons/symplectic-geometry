@@ -20,7 +20,7 @@ Let `J : ContMDiffComplexStructure I ⊤ F V` be a smooth complex structure on a
 bundle `V` over a boundaryless, finite-dimensional, Hausdorff, σ-compact smooth manifold `M`, and
 let `G` be a complex model with `dim_ℝ F = 2 dim_ℂ G`. The determinant line
 `TauCeti.DetBundle ℂ G J.toContinuousComplexStructure.Fiber` is a smooth complex line bundle
-(`TauCeti.DetBundle.contMDiffVectorBundle`) with a smooth Hermitian metric
+(`TauCeti.DetBundle.contMDiffVectorBundle_of_restrictScalars`) with a smooth Hermitian metric
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.exists_hermitianMetric_detBundle`). This
 file defines the real first Chern class of `J` as the real first Chern class
 `Bundle.ContMDiffRiemannianMetric.realFirstChernClass` of the unitary frame bundle of the

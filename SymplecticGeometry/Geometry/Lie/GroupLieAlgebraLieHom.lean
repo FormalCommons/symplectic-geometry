@@ -26,8 +26,6 @@ real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with t
 
 ## Main results
 
-* `ContMDiffMonoidMorphism.map_mulInvariantExp_groupLieAlgebraLieHom`: a smooth homomorphism
-  `φ` satisfies `φ (exp ξ) = exp (φ.groupLieAlgebraLieHom ξ)`.
 * `ContMDiffMonoidMorphism.groupLieAlgebraLieHom_injective`: the Lie algebra map of an injective
   smooth homomorphism is injective.
 * `Subgroup.injective_groupLieAlgebraMap_subtype`: its case for the inclusion of a subgroup that
@@ -136,22 +134,6 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 attribute [local instance] ContMDiffMul.boundarylessManifold
 
 namespace ContMDiffMonoidMorphism
-
-/-- A smooth homomorphism intertwines the exponentials through its Lie algebra map:
-`φ (exp ξ) = exp (φ.groupLieAlgebraLieHom ξ)`. This is Tau Ceti's
-`ContMDiffMonoidMorphism.map_mulInvariantExp`, stated with `φ.groupLieAlgebraLieHom`. -/
-theorem map_mulInvariantExp_groupLieAlgebraLieHom [T2Space G] [T2Space G']
-    (φ : ContMDiffMonoidMorphism I I' ∞ G G')
-    (ξ : GroupLieAlgebra I G) :
-    φ (mulInvariantExp ξ) = mulInvariantExp (φ.groupLieAlgebraLieHom ξ) := by
-  obtain ⟨D, rfl⟩ := (leftInvariantDerivationEquivGroupLieAlgebra (I := I) (G := G)
-    BoundarylessManifold.isInteriorPoint).surjective ξ
-  have h := map_lieExp φ D
-  simp only [lieExp_eq_mulInvariantExp] at h
-  rw [h, ← leftInvariantDerivationLieEquivGroupLieAlgebra_apply,
-    ← leftInvariantDerivationLieEquivGroupLieAlgebra_apply,
-    ← leftInvariantDerivationLieEquivGroupLieAlgebra_symm_groupLieAlgebraMap,
-    LieEquiv.apply_symm_apply, coe_groupLieAlgebraLieHom]
 
 /-- The Lie algebra map of an injective smooth homomorphism is injective. -/
 theorem groupLieAlgebraLieHom_injective (φ : ContMDiffMonoidMorphism I I' ∞ G G')

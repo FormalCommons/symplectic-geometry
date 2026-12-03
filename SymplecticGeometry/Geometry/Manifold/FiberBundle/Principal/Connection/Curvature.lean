@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
@@ -30,10 +31,6 @@ the properties of the curvature of a connection form on the total space of a pri
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul_gaugeCurvature_bracketL`: the
-  curvature of a connection form is equivariant, `R_g^* F_A = Ad(g⁻¹) ∘ F_A`; Tau Ceti's
-  `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul_gaugeCurvature` states it for any
-  bilinear map equal to the bracket.
 * `TauCeti.PrincipalBundle.IsConnectionForm.isSemibasic_gaugeCurvature`,
   `TauCeti.PrincipalBundle.IsConnectionForm.isTensorialForm_gaugeCurvature`: the curvature of a
   connection form vanishes as soon as one of its arguments is vertical, so it is a tensorial form
@@ -74,27 +71,6 @@ variable {EG HG G : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] [FiniteD
   [Group G] [LieGroup IG ∞ G]
 
 namespace IsConnectionForm
-
-/-- **The curvature of a connection form is equivariant**: its pull-back by the action of `g` is
-its image under `Ad(g⁻¹)`. -/
-theorem mpullback_op_smul_gaugeCurvature_bracketL
-    {EB HB B : Type*}
-    [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
-    {IB : ModelWithCorners ℝ EB HB}
-    [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
-    {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
-    [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
-    [ContMDiffFiberBundle ∞ G P IB IG]
-    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
-    (hA : IsConnectionForm A) (g : G) :
-    SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ op g • x)
-        (contMDiff_const_smul (op g))
-        (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) =
-      SmoothForm.mapCoeff (F := EG) (G := EG) (adjointContinuousLinearMap (I := IG) g⁻¹)
-        (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
-  rw [mpullback_gaugeCurvature, hA.mpullback_op_smul,
-    ← mapCoeff_gaugeCurvature (𝔨 := EG) (𝔩 := EG) _ _ _ fun a b ↦
-      GroupLieAlgebra.adjointContinuousLinearMap_bracketL (I := IG) g⁻¹ a b]
 
 section Tensorial
 
@@ -144,7 +120,11 @@ theorem isSemibasic_gaugeCurvature {n : ℕ∞ω}
 theorem isTensorialForm_gaugeCurvature
     (hA : IsConnectionForm A) :
     IsTensorialForm (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) where
-  mpullback_op_smul := hA.mpullback_op_smul_gaugeCurvature_bracketL
+  mpullback_op_smul := hA.mpullback_op_smul_gaugeCurvature fun a b ↦ by
+    rw [GroupLieAlgebra.bracketL_def]
+    -- `GroupLieAlgebra IG G` is the model space `EG` by definition; `lieL_apply` reads `a` and `b`
+    -- in the Lie algebra, the goal in `EG`.
+    exact lieL_apply a b
   isSemibasic := hA.isSemibasic_gaugeCurvature
 
 end Tensorial

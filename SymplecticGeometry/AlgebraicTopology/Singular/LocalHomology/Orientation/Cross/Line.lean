@@ -275,12 +275,14 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
             snd (TopCat.of F) (TopCat.of ℝ) ⁻¹' ({0}ᶜ : Set (TopCat.of ℝ)))).singularHomologyδ
             (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
             y))) := by
-  have h₁ := ConcreteCategory.congr_hom
-    (TopPair.singularHomologyδ_comp_homologyMap_chainComplexFunctor_map
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))) (ModuleCat.uliftTensorSelfIso ℤ).hom
-      (m + 2) (m + 1) rfl)
-  simp only [ConcreteCategory.comp_apply] at h₁
-  rw [← h₁]
+  have h₀ := TopPair.singularHomologyδ_coefficient_naturality (ModuleCat.uliftTensorSelfIso ℤ).hom
+    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))) (m + 2) (m + 1) rfl
+  rw [TopPair.singularHomologyCoefficientMap_def, singularHomologyFunctor_map_app] at h₀
+  have h₁ := fun x ↦ (ConcreteCategory.comp_apply _ _ x).symm.trans
+    ((ConcreteCategory.congr_hom h₀ x).trans (ConcreteCategory.comp_apply _ _ x))
+  -- `h₁` comes from Tau Ceti's statement through the singular homology functor, and its terms
+  -- match those of the goal only up to unfolding: hence `erw`.
+  erw [← h₁]
   have h₂ := ConcreteCategory.congr_hom
     (SSetPair.homologyπ_coefficient_naturality (TopPair.toSSetPair.obj
       (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0}))
