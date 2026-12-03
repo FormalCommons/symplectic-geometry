@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.LocalSection
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # The preferred local section of a principal bundle, in the charted total space
@@ -80,8 +81,7 @@ theorem preferredSection_pullback [∀ b, Nonempty (P b)] {B' : Type*} [Topologi
       ManifoldTotalSpace.homeomorph G ((f : B' → B) *ᵖ P)
         ⟨y, (localSection G P (f b) (f y) : ((f : B' → B) *ᵖ P) y)⟩ := by
   filter_upwards [(map_continuous f).continuousAt.preimage_mem_nhds
-      ((trivializationAt G P (f b)).open_baseSet.mem_nhds
-        (mem_baseSet_trivializationAt G P (f b)))] with y hfy
+      (FiberBundle.eventually_mem_baseSet_trivializationAt G P (f b))] with y hfy
   rw [preferredSection_apply, localSection_pullback f hfy]
 
 variable {G P} in

@@ -129,8 +129,8 @@ theorem map_proj_singularCap_tubeFundamentalClass
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
-    _ _ _ (fun z ↦ (trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).open_baseSet
-      |>.mem_nhds (mem_baseSet_trivializationAt P _ z)) fun z S _ hS hSc hSe h0 ↦ ?_
+    _ _ _ (FiberBundle.eventually_mem_baseSet_trivializationAt P
+      (fun x ↦ f.isImmersion.NormalSpace x hn)) fun z S _ hS hSc hSe h0 ↦ ?_
   rw [Manifold.Orientation.localHomologyMap_centeredExtChartAt_toHomologicalOrientation hE oZ z]
   exact localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientation
     _ rfl hP (trivializationAt P _ z) hS hSc hSe
@@ -166,8 +166,8 @@ theorem map_proj_singularCap_tubeFundamentalClass_of_finrank_fiber_eq_zero
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
-    _ _ _ (fun z ↦ (trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).open_baseSet
-      |>.mem_nhds (mem_baseSet_trivializationAt P _ z)) fun z S _ hS hSc hSe h0 ↦ ?_
+    _ _ _ (FiberBundle.eventually_mem_baseSet_trivializationAt P
+      (fun x ↦ f.isImmersion.NormalSpace x hn)) fun z S _ hS hSc hSe h0 ↦ ?_
   rw [Manifold.Orientation.localHomologyMap_centeredExtChartAt_toHomologicalOrientation hE oZ z]
   exact localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_zero
     _ rfl hP (trivializationAt P _ z) hS hSc hSe
@@ -204,8 +204,8 @@ theorem map_proj_singularCap_tubeFundamentalClass_of_finrank_eq_zero
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
-    _ _ _ (fun z ↦ (trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).open_baseSet
-      |>.mem_nhds (mem_baseSet_trivializationAt P _ z)) fun z S _ hS hSc hSe h0 ↦ ?_
+    _ _ _ (FiberBundle.eventually_mem_baseSet_trivializationAt P
+      (fun x ↦ f.isImmersion.NormalSpace x hn)) fun z S _ hS hSc hSe h0 ↦ ?_
   rw [Manifold.Orientation.localHomologyMap_sourceRestrict_toHomologicalOrientationOfZeroDim oZ
       (centeredExtChartAt I z) (mem_centeredExtChartAt_source I z) (centeredExtChartAt_self I z)]
   exact localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientation
@@ -246,8 +246,8 @@ theorem
   have : T1Space (TotalSpace P fun x ↦ f.isImmersion.NormalSpace x hn) :=
     Φ.toHomeomorph.isEmbedding.t1Space
   refine HomologicalOrientation.map_proj_singularCap_eq_fundamentalClass_of_nhds (I := I) _ hE
-    _ _ _ (fun z ↦ (trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) z).open_baseSet
-      |>.mem_nhds (mem_baseSet_trivializationAt P _ z)) fun z S _ hS hSc hSe h0 ↦ ?_
+    _ _ _ (FiberBundle.eventually_mem_baseSet_trivializationAt P
+      (fun x ↦ f.isImmersion.NormalSpace x hn)) fun z S _ hS hSc hSe h0 ↦ ?_
   rw [Manifold.Orientation.localHomologyMap_sourceRestrict_toHomologicalOrientationOfZeroDim oZ
       (centeredExtChartAt I z) (mem_centeredExtChartAt_source I z) (centeredExtChartAt_self I z)]
   exact localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_zero

@@ -203,7 +203,8 @@ theorem eventually_ne_zero_of_coe_eq_sectionLinearization {b : M → B} {s : ∀
   have h1 := hA.eventually_ne (c := 0) ⟨_, Λ.antilipschitzWith⟩
   filter_upwards [(I.tendsto_extChartAt_nhdsNE z).eventually h1,
     nhdsWithin_le_nhds (extChartAt_source_mem_nhds (I := I) z),
-    nhdsWithin_le_nhds (hb.preimage_mem_nhds (e.open_baseSet.mem_nhds hze))]
+    nhdsWithin_le_nhds (hb.preimage_mem_nhds
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F E (b z)))]
     with y hy hys hye hsy
   refine hy ?_
   -- The point is the base of a dependent pair; stating it lets `rw` move both occurrences.

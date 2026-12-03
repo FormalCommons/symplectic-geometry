@@ -87,8 +87,7 @@ theorem eventually_eq_mk_localSection_trivializationAt [Nonempty F]
     (s : Π b, AssociatedBundle G P F b) (b : B) :
     ∀ᶠ y in 𝓝 b, s y = mk G (localSection G P b y)
       (trivializationAt F (AssociatedBundle G P F) b ⟨y, s y⟩).2 := by
-  filter_upwards [(trivializationAt G P b).open_baseSet.mem_nhds
-    (mem_baseSet_trivializationAt G P b)] with y hy
+  filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt G P b] with y hy
   exact (mk_localSection_trivializationAt hy (s y)).symm
 
 end TauCeti.AssociatedBundle

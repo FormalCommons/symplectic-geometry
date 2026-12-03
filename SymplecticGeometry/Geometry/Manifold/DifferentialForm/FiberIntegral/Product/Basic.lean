@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # The fibre integral on a product
@@ -512,7 +513,7 @@ private theorem isSmoothForm_prodFiberIntegralRoughForm [T2Space F]
       fun y hy ↦ by rw [e.symmL_apply hy]
   simpa only [prodFiberIntegralRoughForm_apply, comp_def] using
     (contMDiffOn_integralTopForm_prodFiberIntegrand (n := ⊤) o α.isSmoothForm e.open_baseSet
-      hX).contMDiffAt (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt E (TangentSpace I) x))
+      hX).contMDiffAt (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x)
 
 variable [T2Space F]
 

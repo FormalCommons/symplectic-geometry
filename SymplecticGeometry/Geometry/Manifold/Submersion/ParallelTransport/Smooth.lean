@@ -366,8 +366,7 @@ theorem exists_diffeomorph_eqOn_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff
   -- It holds between two times of an interval that `γ` maps into the base set of one
   -- trivialization.
   obtain ⟨Ψ, hΨ⟩ := hγ.continuous.induction₂_of_mapsTo_nhds
-    (fun b ↦ (trivializationAt F (TangentSpace J) b).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt' b)) R
+    (FiberBundle.eventually_mem_baseSet_trivializationAt F (TangentSpace J)) R
     (fun _ _ _ hmaps _ hu _ hv ↦
       hD.exists_diffeomorph_eqOn_parallelTransport_of_mapsTo_baseSet hn hf hfp hγ _ hmaps hu hv)
     s t
@@ -423,8 +422,7 @@ theorem exists_contMDiff_parallelTransport_param (hn : 1 ≤ n) (hf : ContMDiff 
   -- It holds between two times of an interval that the curve at `a₀` maps into the base set of
   -- one trivialization.
   refine (hΓc a₀).continuous.induction₂_of_mapsTo_nhds
-    (fun b ↦ (trivializationAt F (TangentSpace J) b).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt' b)) R
+    (FiberBundle.eventually_mem_baseSet_trivializationAt F (TangentSpace J)) R
     (fun _ _ _ hmaps u hu v hv ↦ ?_) s t
   obtain ⟨U, hU, hΨ⟩ :=
     hD.exists_contMDiff_parallelTransport_param_of_mapsTo_baseSet hn hf hfp hΓ _ hmaps
