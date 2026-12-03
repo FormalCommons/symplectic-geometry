@@ -37,7 +37,7 @@ For `γ' ∈ (0, 1 / 100]` and `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η'
   `(ℓ', ℓ' + d' ⁴ / 30]`, where its leaf has the margin `2 d' ² / 5`
   (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtJoin_of_mem_Ioc`, from
   `SymplecticGeometry.isShapeLevelMarginAt_linear` with `θ = 1 / 30`);
-* it is the standard leaf `√(y² - 1) / 8` for `y ≥ √(1 + 16 γ'²)`
+* it is the standard leaf `√(y² - 1) / 8` for `y ≥ √(1 + 9 γ'²)`
   (`SymplecticGeometry.lineSqrtJoin_eq_sqrt`);
 * it is smooth in `y` on `(0, ∞)` (`SymplecticGeometry.contDiffOn_lineSqrtJoin`).
 
@@ -186,10 +186,10 @@ theorem lineSqrtJoin_of_ge (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
   rw [lineSqrtJoin_def, sqrtJoinFamily_of_ge _ hγ.1 hℓ₁ (by linarith),
     sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul, div_one]
 
-/-- **The standard part.** For `γ' ∈ (0, 1 / 100]` and `y ≥ √(1 + 16 γ'²)`,
+/-- **The standard part.** For `γ' ∈ (0, 1 / 100]` and `y ≥ √(1 + 9 γ'²)`,
 `lineSqrtJoin γ' ℓ' y` is the standard leaf `√(y² - 1) / 8`. -/
 theorem lineSqrtJoin_eq_sqrt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
-    (hy : √(1 + 16 * γ' ^ 2) ≤ y) :
+    (hy : √(1 + 9 * γ' ^ 2) ≤ y) :
     lineSqrtJoin γ' ℓ' y = √(y ^ 2 - 1) / 8 := by
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
   have h₁ := lineSqrtJoinCenter_mul hγ

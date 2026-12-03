@@ -30,7 +30,8 @@ interval. This file puts the two together into one profile of a leaf, read over 
 * Its values: the cylinder `κ₀ = SymplecticGeometry.axisTurnRadius` on `(-∞, -2 / 9]`, at most
   `999 / 1000` on `(-∞, 0]`, at least `0.986` everywhere, and the inverse of Struwe's shape
   `struweShape 1 1 0` from `v = 1 / 10` on.
-* Its slope: nonnegative, `√(log (struweOverR v))` for `v > 1 / 10`, and in `[0, 3 / 7]` for
+* Its slope: nonnegative, so that it is monotone (`SymplecticGeometry.monotone_axisStruweLeaf`),
+  `√(log (struweOverR v))` for `v > 1 / 10`, and in `[0, 3 / 7]` for
   `v ≤ struweShape 1 1 0 (exp (9 / 49))`
   (`SymplecticGeometry.deriv_axisStruweLeaf_mem_Icc`).
 * Its second derivative: `0` below `-2 / 9`, `1 / (2 * struweOverR v)` above `1 / 10`, and so
@@ -163,6 +164,11 @@ theorem deriv_axisStruweLeaf_nonneg (v : ℝ) : 0 ≤ deriv axisStruweLeaf v := 
   · rw [deriv_axisStruweLeaf_of_lt (by linarith)]
     exact sqrt_nonneg _
 
+/-- The profile is monotone, as its slope is nonnegative. -/
+theorem monotone_axisStruweLeaf : Monotone axisStruweLeaf :=
+  monotone_of_deriv_nonneg (contDiff_axisStruweLeaf.differentiable (by simp))
+    deriv_axisStruweLeaf_nonneg
+
 /-- **The slope of the profile up to `struweShape 1 1 0 (exp (9 / 49))`** lies in `[0, 3 / 7]`:
 below `3 / 20` it is that of the leaf near the axis, at most `0.109`; above `1 / 10` it is
 `√(log (struweOverR v))`, and `struweOverR v ≤ exp (9 / 49)` there. -/
@@ -225,16 +231,14 @@ theorem isShapeLevelMarginAt_axisStruweLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ
   rcases lt_or_ge (y - c) (3 / 20) with h | h
   · have he : (fun y ↦ axisStruweLeaf (y - c)) =ᶠ[𝓝 y] fun y ↦ axisLeaf (y - c) :=
       (axisStruweLeaf_eventuallyEq_axisLeaf h).comp_tendsto hsub
-    rw [he.eq_of_nhds]
-    exact (isShapeLevelMarginAt_axisLeaf hc hy).congr_of_eventuallyEq (he.shapeGraphOverR hy.le _)
+    exact (isShapeLevelMarginAt_axisLeaf hc hy).congr_of_eventuallyEq_shapeGraphOverR he hy.le
   · have hv₀ : 0 < y - c := by linarith
     have he : (fun y ↦ axisStruweLeaf (y - c)) =ᶠ[𝓝 y] fun y ↦ struweOverR (y - c) :=
       (axisStruweLeaf_eventuallyEq_struweOverR (by linarith)).comp_tendsto hsub
     have hσ := (struweOverR_le_iff_le_struweShape hv₀ (one_le_exp (by positivity))).2 hv
     have hm := isShapeLevelMarginAt_struweOverR_of_le_exp hc.1 hv₀ hσ
     rw [add_sub_cancel] at hm
-    rw [he.eq_of_nhds]
-    exact hm.congr_of_eventuallyEq (he.shapeGraphOverR hy.le _)
+    exact hm.congr_of_eventuallyEq_shapeGraphOverR he hy.le
 
 /-- **The margin of the profile up to the end of the Struwe stretch.** For `γ ∈ (0, 1)` and
 `c ∈ [7, 8]`, the curve `r = axisStruweLeaf (y - c)` over the height `y` has the margin `1 / 10`

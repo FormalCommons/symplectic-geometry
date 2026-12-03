@@ -13,7 +13,6 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
@@ -142,8 +141,6 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
     Real.deriv_concaveTruncationRamp_of_right_le hRq hx
   have hgb : EqOn (deriv g) (fun _ ↦ M₀ - 1 / 2) (Ici (C_L + 2 * δ)) := fun x hx ↦
     Real.deriv_concaveTruncationRamp_of_right_le hCL hx
-  have hgI (x : ℝ) : deriv g x ∈ Icc 0 (M₀ - 1 / 2) :=
-    Real.deriv_concaveTruncationRamp_mem_Icc hM' _ _ x
   have hf'' (x : ℝ) : deriv (deriv f) x ≤ 2 * (1 / 2) / (3 * R_q - R_q) :=
     Real.deriv_deriv_concaveTruncationRamp_le hRq.le hs x
   have hfnn (x : ℝ) : 0 ≤ f x := Real.concaveTruncationRamp_nonneg hRq.le hs x
@@ -151,7 +148,8 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
   have hfle (x : ℝ) : f x ≤ 1 / 2 * (x - R_q) ^ 2 / (3 * R_q - R_q) :=
     Real.concaveTruncationRamp_le_mul_sub_sq_div hRq.le hs x
   have hfge (x : ℝ) : 1 / 2 * (x - 3 * R_q) ≤ f x := Real.mul_sub_le_concaveTruncationRamp hRq hs x
-  have hg'' := eqOn_deriv_zero_Iic_of_le hg' fun x ↦ (hgI x).1
+  have hg'' : EqOn (deriv (deriv g)) (fun _ ↦ 0) (Iic (C_L + δ)) := fun _ hx ↦
+    Real.deriv_deriv_concaveTruncationRamp_of_le_left hCL.le hx
   have hf1 : Differentiable ℝ f := Real.differentiable_concaveTruncationRamp _ _ _
   have hg1 : Differentiable ℝ g := Real.differentiable_concaveTruncationRamp _ _ _
   have hd : deriv (fun x ↦ f x + g x) = fun x ↦ deriv f x + deriv g x :=
@@ -196,7 +194,7 @@ theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ 
     Real.monotone_deriv_concaveTruncationRamp hδ5.le hs',
     fun x hx ↦ Real.deriv_concaveTruncationRamp_of_le_left hδ5.le hx,
     fun x hx ↦ Real.deriv_concaveTruncationRamp_of_right_le hδ5 hx, hSI,
-    monotone_of_deriv_nonneg (Real.differentiable_concaveTruncationRamp _ _ _) fun x ↦ (hSI x).1,
+    Real.monotone_concaveTruncationRamp hs' _ _,
     Real.concaveTruncationRamp_nonneg hδ5.le hs'⟩
 
 open TauCeti in

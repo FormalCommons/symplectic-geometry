@@ -46,6 +46,13 @@ These are quantitative forms of the `i`-convexity of the same shapes,
 `SymplecticGeometry.isConvexShapeAt_linear` (Cieliebak and Eliashberg's Lemma 4.17 (a), (b),
 (e)). None of the margins depends on `ℓ`.
 
+Written as graphs `r = ρ R` over `R`, the leaves `L` and `S` keep these margins, by
+`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph`:
+`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear` for the line
+`r = (R - ℓ) / d`, where `R - ℓ ≤ θ ℓ d⁴`, and
+`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_sqrt_sq_sub` for the standard leaf
+`r = √(R² - m²) / 8`, with the margin `63 / 128`.
+
 The margins are those of the cylinders, the standard leaves and the leaves `S`, `Q`, `L` in
 Cieliebak and Eliashberg's Lemma 4.32 (a), (b), (e), measured as in their Proposition 4.30.
 
@@ -241,6 +248,60 @@ theorem isShapeLevelMarginAt_linear {θ ℓ d r : ℝ} (hℓ : 0 < ℓ) (hd : 0 
     rw [e]
     refine div_nonneg ?_ (by positivity)
     nlinarith [mul_pos (mul_pos hθ (pow_pos hd 4)) hr]
+
+open Filter in
+/-- **The margin of the leaf `L` over `R`.** For `0 < ℓ`, `0 < d`, `ℓ < R` and
+`R - ℓ ≤ θ ℓ d⁴`, the line `r = (R - ℓ) / d` has the margin `(1 - θ) d² / (2 (1 + d²))` at the
+point over `R`: it is the leaf `R = ℓ + d r` of `isShapeLevelMarginAt_linear` at
+`r = (R - ℓ) / d`, written over `R`. -/
+theorem isShapeLevelMarginAt_shapeGraphOverR_linear {θ ℓ d R : ℝ} (hℓ : 0 < ℓ) (hd : 0 < d)
+    (hR : ℓ < R) (hRθ : R - ℓ ≤ θ * ℓ * d ^ 4) :
+    IsShapeLevelMarginAt ((1 - θ) * d ^ 2 / (2 * (1 + d ^ 2)))
+      (shapeGraphOverR fun R ↦ (R - ℓ) / d) (R ^ 2, ((R - ℓ) / d) ^ 2) := by
+  have hr : 0 < (R - ℓ) / d := div_pos (by linarith) hd
+  have hχ : ℓ + d * ((R - ℓ) / d) = R := by field_simp; ring
+  have h := isShapeLevelMarginAt_linear (θ := θ) hℓ hd hr (by
+    rw [div_le_iff₀ hd]; linarith)
+  have h' := (isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph (ρ := fun R ↦ (R - ℓ) / d)
+    (χ := fun r ↦ ℓ + d * r) (by fun_prop) hr (by positivity) (by simpa using hd)
+    (Eventually.of_forall fun r' ↦ by field_simp; ring)).2 h
+  simpa only [hχ] using h'
+
+open Filter Topology in
+/-- **The margin of the standard leaf over `R`.** For `0 < R` and `m² < R²`, the leaf
+`r = √(R² - m²) / 8` has the margin `63 / 128` at the point over `R`: it is the leaf
+`R = √(m² + 64 r²)` of `isShapeLevelMarginAt_sqrt`, written over `R`. -/
+theorem isShapeLevelMarginAt_shapeGraphOverR_sqrt_sq_sub {m R : ℝ} (hR : 0 < R)
+    (hmR : m ^ 2 < R ^ 2) :
+    IsShapeLevelMarginAt (63 / 128) (shapeGraphOverR fun R ↦ √(R ^ 2 - m ^ 2) / 8)
+      (R ^ 2, (√(R ^ 2 - m ^ 2) / 8) ^ 2) := by
+  have hpos : 0 < R ^ 2 - m ^ 2 := by linarith
+  set r := √(R ^ 2 - m ^ 2) / 8
+  have hr : 0 < r := by positivity
+  have hr2 : 64 * r ^ 2 = R ^ 2 - m ^ 2 := by
+    simp only [r, div_pow, Real.sq_sqrt hpos.le]; ring
+  have hχ : √(m ^ 2 + 64 * r ^ 2) = R := by
+    rw [hr2, show m ^ 2 + (R ^ 2 - m ^ 2) = R ^ 2 by ring, Real.sqrt_sq hR.le]
+  have hd : 0 < deriv (fun r ↦ √(m ^ 2 + 64 * r ^ 2)) r := by
+    rw [show (fun r ↦ √(m ^ 2 + 64 * r ^ 2)) = fun r ↦ √(64 * r ^ 2 + m ^ 2) by
+      funext; ring_nf, Real.deriv_sqrt_mul_sq_add]
+    positivity
+  -- Near `r`, the leaf over `R` is the inverse of the leaf over `r`.
+  have hinv : ∀ᶠ r' in 𝓝 r, √(√(m ^ 2 + 64 * r' ^ 2) ^ 2 - m ^ 2) / 8 = r' :=
+    (lt_mem_nhds hr).mono fun r' hr' ↦ by
+      rw [Real.sq_sqrt (by positivity), show m ^ 2 + 64 * r' ^ 2 - m ^ 2 = (8 * r') ^ 2 by ring,
+        Real.sqrt_sq (by linarith)]
+      ring
+  have h₀ : IsShapeLevelMarginAt (63 / 128) (shapeGraph fun r ↦ √(m ^ 2 + 64 * r ^ 2))
+      (√(m ^ 2 + 64 * r ^ 2) ^ 2, r ^ 2) := by
+    rw [Real.sq_sqrt (by positivity)]
+    have h := isShapeLevelMarginAt_sqrt (a := 64) (ℓ := m) (by norm_num) hr
+    norm_num at h ⊢
+    exact h
+  have h' := (isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph (ε := 63 / 128)
+    (ρ := fun R ↦ √(R ^ 2 - m ^ 2) / 8) (χ := fun r ↦ √(m ^ 2 + 64 * r ^ 2))
+    (ContDiffAt.sqrt (by fun_prop) (by positivity)) hr (by positivity) hd hinv).2 h₀
+  simpa only [hχ] using h'
 
 end SymplecticGeometry
 
