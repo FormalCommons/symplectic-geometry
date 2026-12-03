@@ -136,11 +136,9 @@ theorem integrationCochain_iCycles_eq_integralTopForm (hE' : finrank ℝ E' = 2)
   have hd : (integrationCochain (R := ℤ) ψ).hom ((κ.f 2).hom
       (((smoothSingularSubcomplex 𝓘(ℝ, E') C : SSet).chainComplex
       (ModuleCat.of ℤ (ULift.{0} ℤ))).d 3 2 b)) = 0 := by
-    have h : ((smoothSingularSubcomplex 𝓘(ℝ, E') C : SSet).chainComplex
-        (ModuleCat.of ℤ (ULift.{0} ℤ))).d 3 2 ≫ κ.f 2 ≫ integrationCochain (R := ℤ) ψ = 0 := by
-      rw [← HomologicalComplex.Hom.comm_assoc, d_comp_integrationCochain_eq_zero (p := 2) hψ
-        (mextDeriv_eq_zero_of_finrank_le hE'.le ψ), Limits.comp_zero]
-    simpa using ConcreteCategory.congr_hom h b
+    simpa using ConcreteCategory.congr_hom (HomologicalComplex.d_comp_f_comp_eq_zero κ
+      (d_comp_integrationCochain_eq_zero (p := 2) hψ (mextDeriv_eq_zero_of_finrank_le hE'.le ψ)))
+      b
   have hc : (integrationCochain (R := ℤ) ψ).hom ((κ.f 2).hom ((SSet.chainComplexMap
       (smoothSingularSubcomplexMap (Subtype.val : W → C) (contMDiff_subtypeVal (I := 𝓘(ℝ, E'))))
         (ModuleCat.of ℤ (ULift.{0} ℤ))).f 2 c)) = 0 := by
