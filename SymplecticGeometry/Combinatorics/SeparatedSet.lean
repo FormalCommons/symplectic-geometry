@@ -7,18 +7,18 @@ module
 
 public import Mathlib.Basic.Rel.Cover
 public import Mathlib.Data.Finset.Card
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Order.Preorder.Finite
+import Mathlib.Data.Set.Finite.Basic
+import TauCeti.Basic.Rel.Separated
 
 /-!
 # Separated finite sets that cannot be enlarged
 
 Let `U` be a reflexive symmetric relation on `α`. If the finite `U`-separated sets have bounded
-size, then one of largest size is maximal among the `U`-separated sets, so it is a `U`-cover of
-the whole of `α`.
+size, then a maximal `U`-separated set is finite, and it is a `U`-cover of the whole of `α`.
 
-The maximal set is given by `Set.Finite.exists_maximalFor'`, applied to the size of the finite
-separated sets, and the cover by `SetRel.IsCover.of_maximal_isSeparated`.
+The maximal set is given by Tau Ceti's `SetRel.IsSeparated.exists_le_maximal`, the bound on the
+size of its finite subsets makes it finite, and `SetRel.IsCover.of_maximal_isSeparated` makes it
+a cover.
 
 The second result is the case of the relation `d x y < r` for a symmetric function `d` with
 values in a linear order and a value `r` above every `d x x`.
@@ -43,20 +43,14 @@ most `K` points, then there is a finite `U`-separated set that is a `U`-cover of
 theorem exists_finset_isSeparated_isCover {U : SetRel α α} [U.IsRefl] [U.IsSymm] {K : ℕ}
     (hK : ∀ S : Finset α, U.IsSeparated (S : Set α) → S.card ≤ K) :
     ∃ S : Finset α, U.IsSeparated (S : Set α) ∧ U.IsCover Set.univ S := by
-  classical
-  obtain ⟨S, hS, hmax⟩ := Set.Finite.exists_maximalFor' Finset.card
-    {S : Finset α | U.IsSeparated (S : Set α)}
-    ((Set.finite_Iic K).subset (by rintro _ ⟨S, hS, rfl⟩; exact hK S hS)) ⟨∅, by simp⟩
-  refine ⟨S, hS, IsCover.of_maximal_isSeparated ⟨⟨Set.subset_univ _, hS⟩, ?_⟩⟩
-  rintro N ⟨-, hN⟩ hSN x hx
-  by_contra hxS
-  rw [Finset.mem_coe] at hxS
-  have hins : U.IsSeparated (insert x S : Finset α) := by
-    rw [Finset.coe_insert]
-    exact hN.mono_right (Set.insert_subset hx hSN)
-  have h := hmax hins (by rw [Finset.card_insert_of_notMem hxS]; omega)
-  rw [Finset.card_insert_of_notMem hxS] at h
-  omega
+  obtain ⟨N, -, hN⟩ := IsSeparated.empty.exists_le_maximal (R := U) (Set.empty_subset Set.univ)
+  have hfin : N.Finite := by
+    by_contra h
+    obtain ⟨S, hSN, hS⟩ := Set.Infinite.exists_subset_card_eq h (K + 1)
+    have := hK S (hN.prop.2.mono_right hSN)
+    omega
+  refine ⟨hfin.toFinset, ?_, ?_⟩ <;> rw [Set.Finite.coe_toFinset]
+  exacts [hN.prop.2, IsCover.of_maximal_isSeparated hN]
 
 end SetRel
 
