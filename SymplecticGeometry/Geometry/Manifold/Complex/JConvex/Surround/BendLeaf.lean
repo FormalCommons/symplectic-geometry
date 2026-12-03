@@ -1021,7 +1021,7 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
     have hKδ : 0 < K * δ := by positivity
     have hf₂ : iteratedDeriv 2 f R = 1 / (2 * (δ * struweOverR v)) := by
       simp only [f]
-      rw [iteratedDeriv_two_const_mul_comp_sub_div_const hδ.ne', ← hvH,
+      rw [iteratedDeriv_two_const_mul_comp_sub_div_const δ, ← hvH,
         iteratedDeriv_two_axisStruweLeaf_of_lt hv]
       field_simp
     have hf₂' : |iteratedDeriv 2 f R| ≤ 1 / (K * δ) := by
