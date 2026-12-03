@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 
 import Mathlib.Analysis.Convex.Mul
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
-import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 
 /-!
@@ -47,13 +46,14 @@ Over `R`, two leaves `r = ρ₁ (R)` and `r = ρ₂ (R)` are joined by the smoot
   least each `1 / ρᵢ`, each inequality is written so that `1 / ρ` has a nonnegative coefficient,
   `1 - 2 ε` or `1 - 2 ε (1 + ρ'²)`; the latter is at least the combination of the
   `1 - 2 ε (1 + ρᵢ'²)` with the weights of `deriv_smoothedMin_weighted`, by the convexity of the
-  square. The cube of the slope is handled by
-  `abs_mul_pow_three_add_mul_pow_three_sub_pow_three_le`, and what the cube and the square lose
-  is paid by the curvature of the smoothing (`one_sub_smoothedSign_sq_div_two_mul_le`), as in
-  `SymplecticGeometry.le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two` and
-  `SymplecticGeometry.le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two`, whose arguments the
-  proof adapts with the margin terms. The cap on `ε` by the slopes cannot be dropped: where the
-  two leaves agree near `R`, the join is that leaf moved down by a constant, which raises `1 / ρ`.
+  square. With these coefficients the three inequalities for the join follow from the weighted
+  bounds `SymplecticGeometry.le_div_smoothedMin_sub_deriv_div`,
+  `SymplecticGeometry.le_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two` and
+  `SymplecticGeometry.le_mul_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two` of
+  `ConvexShape/SmoothedMax.lean`, and what the cube and the square of the slope lose there is
+  paid by the curvature of the smoothing (`one_sub_smoothedSign_sq_div_two_mul_le`). The cap on
+  `ε` by the slopes cannot be dropped: where the two leaves agree near `R`, the join is that
+  leaf moved down by a constant, which raises `1 / ρ`.
 * `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`: the same with
   the hypotheses on each leaf needed only where it is within `δ` of the other, adapting the proof
   of `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_of_imp`.
@@ -179,8 +179,17 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_smoothedMin {ε δ : ℝ} {ρ₁ ρ
     (isShapeLevelMarginAt_shapeGraphOverR_iff h₁ hR (hδ.trans_le hδ₁)).1 hm₁
   obtain ⟨-, hA₂, hB₂, hC₂⟩ :=
     (isShapeLevelMarginAt_shapeGraphOverR_iff h₂ hR (hδ.trans_le hδ₂)).1 hm₂
-  have hk₁ := one_div_le_one_div_smoothedMin_left hδ hδ₁ hδ₂
-  have hk₂ := one_div_le_one_div_smoothedMin_right hδ hδ₁ hδ₂
+  have hd₁ := h₁.differentiableAt two_ne_zero
+  have hd₂ := h₂.differentiableAt two_ne_zero
+  have ha : 0 ≤ 1 - 2 * ε := by linarith [mul_nonneg hε (sq_nonneg (deriv ρ₁ R))]
+  have ha₁ : 0 ≤ 1 - 2 * ε * (1 + deriv ρ₁ R ^ 2) := by linarith
+  have ha₂ : 0 ≤ 1 - 2 * ε * (1 + deriv ρ₂ R ^ 2) := by linarith
+  -- Each inequality, written with the margin term in `1 / ρ`, is at least the combination of
+  -- those of the `ρᵢ`, up to the curvature terms.
+  have hA := le_div_smoothedMin_sub_deriv_div hd₁ hd₂ hδ hδ₁ hδ₂ ha
+  have hB := le_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two h₁ h₂ hδ hR hδ₁
+    hδ₂ ha₁ ha₂
+  have hC := le_mul_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two h₁ h₂ hδ hδ₁ hδ₂ ha
   -- The curvature that the smoothing adds pays for the loss in the cube of the slope, under the
   -- width condition, and for the loss in its square, since the join is at least `δ / 2`.
   have hT : (|deriv ρ₁ R| + |deriv ρ₂ R|) / R ≤ 2 / δ := by
@@ -188,47 +197,27 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_smoothedMin {ε δ : ℝ} {ρ₁ ρ
     linarith
   have hc := one_sub_smoothedSign_sq_div_two_mul_le hδ (sq_nonneg (deriv ρ₁ R - deriv ρ₂ R)) hT
     (ρ₂ R - ρ₁ R)
-  have hT' : 1 / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R)) ≤ 2 / δ := by
+  have hT' : (1 - 2 * ε) / (2 * smoothedMin δ (ρ₁ R) (ρ₂ R)) ≤ 2 / δ := by
     rw [div_le_div_iff₀ (by linarith) hδ]
-    linarith
+    linarith [mul_nonneg hε hδ.le]
   have hc' := one_sub_smoothedSign_sq_div_two_mul_le hδ (sq_nonneg (deriv ρ₁ R - deriv ρ₂ R))
     hT' (ρ₂ R - ρ₁ R)
-  refine (isShapeLevelMarginAt_shapeGraphOverR_iff (h₁.smoothedMin h₂ δ) hR hv).2 ?_
-  rw [deriv_smoothedMin_weighted (h₁.differentiableAt two_ne_zero)
-    (h₂.differentiableAt two_ne_zero), iteratedDeriv_two_smoothedMin_weighted h₁ h₂]
+  -- The square of the slope of the join is at most the combination of the squares.
   obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc δ (ρ₂ R - ρ₁ R)
-  set x := deriv ρ₁ R
-  set y := deriv ρ₂ R
-  set s := smoothedSign δ (ρ₂ R - ρ₁ R)
-  set p := iteratedDeriv 2 (smoothedAbs δ) (ρ₂ R - ρ₁ R)
-  set v := smoothedMin δ (ρ₁ R) (ρ₂ R)
-  set w := (1 + s) / 2 with hw
-  have hs : 1 - s ^ 2 = 4 * (w * (1 - w)) := by rw [hw]; ring
-  rw [hs] at hc hc'
-  have hw' : 0 ≤ 1 - w := sub_nonneg.2 hw₁
-  have hww : 0 ≤ w * (1 - w) := mul_nonneg hw₀ hw'
-  have hE := (neg_le_abs _).trans
-    (abs_mul_pow_three_add_mul_pow_three_sub_pow_three_le (x := x) (y := y) hw₀ hw₁)
-  have hRi : 0 ≤ R⁻¹ := inv_nonneg.2 hR.le
-  have hvi : 0 ≤ v⁻¹ := inv_nonneg.2 hv.le
-  have hE' := mul_le_mul_of_nonneg_right hE hRi
-  have hk₁' : 0 ≤ v⁻¹ - (ρ₁ R)⁻¹ := by simpa [one_div] using hk₁
-  have hk₂' : 0 ≤ v⁻¹ - (ρ₂ R)⁻¹ := by simpa [one_div] using hk₂
-  have ha : 0 ≤ 1 - 2 * ε := by linarith [mul_nonneg hε (sq_nonneg x)]
-  have ha₁ : 0 ≤ 1 - 2 * ε * (1 + x ^ 2) := by linarith
-  have ha₂ : 0 ≤ 1 - 2 * ε * (1 + y ^ 2) := by linarith
-  have hxy : 0 ≤ (x - y) ^ 2 := sq_nonneg _
-  simp only [div_eq_mul_inv, one_mul, mul_inv] at hA₁ hA₂ hB₁ hB₂ hC₁ hC₂ hc hc' hE' ⊢
+  have hw' : 0 ≤ (1 - smoothedSign δ (ρ₂ R - ρ₁ R)) / 2 := by linarith
+  have hsq : deriv (fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)) R ^ 2 ≤
+      (1 + smoothedSign δ (ρ₂ R - ρ₁ R)) / 2 * deriv ρ₁ R ^ 2 +
+        (1 - smoothedSign δ (ρ₂ R - ρ₁ R)) / 2 * deriv ρ₂ R ^ 2 := by
+    rw [deriv_smoothedMin_weighted hd₁ hd₂]
+    nlinarith [mul_nonneg (mul_nonneg hw₀ hw') (sq_nonneg (deriv ρ₁ R - deriv ρ₂ R))]
+  have hsq' := mul_le_mul_of_nonneg_left hsq
+    (mul_nonneg (mul_nonneg (zero_le_two (α := ℝ)) hε) (inv_nonneg.2 hv.le))
+  refine (isShapeLevelMarginAt_shapeGraphOverR_iff (h₁.smoothedMin h₂ δ) hR hv).2 ?_
+  simp only [div_eq_mul_inv, one_mul] at hA₁ hA₂ hB₁ hB₂ hC₁ hC₂ hA hB hC hc hc' hsq' ⊢
   refine ⟨by linarith, ?_, ?_, ?_⟩
-  · linarith [mul_le_mul_of_nonneg_left hA₁ hw₀, mul_le_mul_of_nonneg_left hA₂ hw',
-      mul_nonneg (mul_nonneg hw₀ ha) hk₁', mul_nonneg (mul_nonneg hw' ha) hk₂']
-  · linarith [mul_le_mul_of_nonneg_left hB₁ hw₀, mul_le_mul_of_nonneg_left hB₂ hw',
-      mul_nonneg (mul_nonneg hw₀ ha₁) hk₁', mul_nonneg (mul_nonneg hw' ha₂) hk₂',
-      mul_nonneg (mul_nonneg (mul_nonneg hε hww) hxy) hvi]
-  · linarith [mul_le_mul_of_nonneg_left hC₁ hw₀, mul_le_mul_of_nonneg_left hC₂ hw',
-      mul_nonneg (mul_nonneg (mul_nonneg hw₀ ha) (by positivity : (0 : ℝ) ≤ 1 + x ^ 2)) hk₁',
-      mul_nonneg (mul_nonneg (mul_nonneg hw' ha) (by positivity : (0 : ℝ) ≤ 1 + y ^ 2)) hk₂',
-      mul_nonneg (mul_nonneg (mul_nonneg hε hww) hxy) hvi]
+  · linarith [mul_le_mul_of_nonneg_left hA₁ hw₀, mul_le_mul_of_nonneg_left hA₂ hw']
+  · linarith [mul_le_mul_of_nonneg_left hB₁ hw₀, mul_le_mul_of_nonneg_left hB₂ hw']
+  · linarith [mul_le_mul_of_nonneg_left hC₁ hw₀, mul_le_mul_of_nonneg_left hC₂ hw']
 
 /-- **The smoothed minimum of two leaves over `R`, piece by piece.** Let `ρ₁`, `ρ₂` be `C²` at
 `R > 0`, `δ > 0` and `ε ≥ 0`. Suppose that `shapeGraphOverR ρ₁` has the margin `ε` at
