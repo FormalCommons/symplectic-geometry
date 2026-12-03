@@ -90,7 +90,7 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   by at most a multiple of the squared slope gap over the width
   (`SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le`), which stays bounded: the gap
   is of order `x` against `w₁` of order `x²`, and of order `γ` against `w₂` of order `γ²`.
-  Hence `Θ |Θ''| ≤ C / γ²` for `R ≥ 1`
+  Hence `Θ |Θ''| ≤ C / γ²`
   (`SymplecticGeometry.exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`): below the
   standard part `Θ ≤ γ / 2` and `|Θ''| = ψ'' / ψ'³ ≤ C / b³`, and on it
   `Θ |Θ''| = 1 / (4096 Θ²)`.
@@ -1080,13 +1080,6 @@ private theorem iteratedDeriv_two_sqrt_lineSqrtLeaf (r : ℝ) :
   simpa only [add_comm (1 : ℝ), mul_one] using
     iteratedDeriv_two_sqrt_mul_sq_add (a := 64) (c := 1) (r := r) (by positivity)
 
-/-- The second derivative of the standard piece `√(1 + 64 r²)` lies in `[0, 64]`. -/
-private theorem iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc (r : ℝ) :
-    iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r ∈ Icc 0 64 := by
-  rw [iteratedDeriv_two_sqrt_lineSqrtLeaf]
-  exact ⟨by positivity,
-    div_le_self (by norm_num) (one_le_pow₀ (one_le_sqrt.2 (by nlinarith [sq_nonneg r])))⟩
-
 /-- On `(x / 4, ∞)`, the second derivative of the first join of `lineSqrtLeaf γ` is at most
 `c + 585 |C₀|`, `c = 65 / 2`, where `C₀ / δ` bounds the curvature of `smoothedAbs δ`. -/
 private theorem iteratedDeriv_two_smoothedMax_linear_quadratic_le (hγ : 0 < γ) {C₀ : ℝ}
@@ -1139,7 +1132,9 @@ private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Io
       (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) r ≤
         64 + 14000 * |C₀| := by
   have hw := lineSqrtLeaf_width₂_pos hγ.1
-  have hS₂ := iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc r
+  have hS₂ : iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r ≤ 64 := by
+    simpa only [add_comm (1 : ℝ), sqrt_one, div_one] using
+      iteratedDeriv_two_sqrt_mul_sq_add_le (a := 64) (by norm_num) one_pos r
   rcases lt_or_ge (3 * γ / 8) r with h₂ | h₂
   · have h : (fun r ↦ smoothedMax (γ * lineSqrtLeafQuadSlope γ / 64)
         (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) =ᶠ[𝓝 r]
@@ -1147,8 +1142,11 @@ private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Io
       filter_upwards [Ioo_mem_nhds h₂ hr.2] with s hs
       exact smoothedMax_quadratic_sqrt_lineSqrtLeaf_eq_sqrt hγ ⟨hs.1.le, hs.2.le⟩
     rw [h.iteratedDeriv_eq]
-    linarith [hS₂.2, abs_nonneg C₀]
+    linarith [hS₂, abs_nonneg C₀]
   have hr₀ : 0 < r := by linarith [hr.1, hγ.1]
+  have hS₂₀ : 0 ≤ iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r := by
+    simpa only [add_comm (1 : ℝ)] using
+      iteratedDeriv_two_sqrt_mul_sq_add_nonneg (a := 64) (by norm_num) one_pos r
   have hQ : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
     fun_prop
   have hS : ContDiff ℝ 2 fun r : ℝ ↦ √(1 + 64 * r ^ 2) := contDiff_sqrt_one_add
@@ -1158,7 +1156,7 @@ private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Io
     deriv_sqrt_lineSqrtLeaf] at h
   have hmax : max |(65 / 2 : ℝ) - 0|
       |iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r - 0| ≤ 64 :=
-    max_le (by norm_num) (by rw [sub_zero, abs_of_nonneg hS₂.1]; exact hS₂.2)
+    max_le (by norm_num) (by rw [sub_zero, abs_of_nonneg hS₂₀]; exact hS₂)
   have ht : 64 * r / √(1 + 64 * r ^ 2) ∈ Icc 0 (64 * r) :=
     ⟨by positivity, div_le_self (by positivity) (one_le_sqrt.2 (by nlinarith))⟩
   have hb := lineSqrtLeafQuadSlope_def γ
@@ -1190,7 +1188,10 @@ theorem exists_iteratedDeriv_two_lineSqrtLeaf_le :
   · rw [iteratedDeriv_two_linear]; positivity
   · linarith [iteratedDeriv_two_smoothedMax_linear_quadratic_le hγ.1 hC₀ hr.1]
   · exact iteratedDeriv_two_smoothedMax_quadratic_sqrt_le hγ hC₀ hr
-  · linarith [(iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc r).2]
+  · have hS₂ : iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r ≤ 64 := by
+      simpa only [add_comm (1 : ℝ), sqrt_one, div_one] using
+        iteratedDeriv_two_sqrt_mul_sq_add_le (a := 64) (by norm_num) one_pos r
+    linarith
 
 /-- For `γ ∈ (0, 1 / 100]` and `Θ = lineSqrtLeafOverR γ` on the standard part, where
 `r = Θ R ≥ γ / 2`: `Θ |Θ''| = 1 / (4096 r²) ≤ 1 / (1024 γ²)`. -/
@@ -1203,7 +1204,8 @@ private theorem lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le_of_ge (hγ : γ �
     filter_upwards [Ioi_mem_nhds (by linarith [hγ.1] : 3 * γ / 8 < r)] with s hs
     exact lineSqrtLeaf_eq_sqrt_of_three_eighths_le hγ (le_of_lt hs)
   rw [iteratedDeriv_two_lineSqrtLeafOverR hγ, ← hr_def, h.iteratedDeriv_eq,
-    iteratedDeriv_two_sqrt_lineSqrtLeaf, deriv_lineSqrtLeaf_of_ge hγ hr, neg_div, abs_neg,
+    iteratedDeriv_two_sqrt_lineSqrtLeaf, deriv_lineSqrtLeaf_of_ge hγ (by linarith [hγ.1]),
+    neg_div, abs_neg,
     abs_of_nonneg (by positivity)]
   have e : r * (64 / √(1 + 64 * r ^ 2) ^ 3 / (64 * r / √(1 + 64 * r ^ 2)) ^ 3) =
       1 / (4096 * r ^ 2) := by
@@ -1214,22 +1216,20 @@ private theorem lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le_of_ge (hγ : γ �
     (by nlinarith [mul_le_mul hr hr (by linarith [hγ.1]) hr₀.le])
 
 /-- `lineSqrtLeafOverR γ R · |Θ''(R)|`, `Θ = lineSqrtLeafOverR γ`, is at most `C / γ²` for an
-absolute `C`, for every `γ ∈ (0, 1 / 100]` and every `R ≥ 1`. -/
+absolute `C`, for every `γ ∈ (0, 1 / 100]` and every `R`. -/
 theorem exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le :
-    ∃ C, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ R ≥ 1,
+    ∃ C, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ R,
       lineSqrtLeafOverR γ R * |iteratedDeriv 2 (lineSqrtLeafOverR γ) R| ≤ C / γ ^ 2 := by
   obtain ⟨C, hC⟩ := exists_iteratedDeriv_two_lineSqrtLeaf_le
   have hC₀ : 0 ≤ C := (iteratedDeriv_two_lineSqrtLeaf_nonneg ⟨by norm_num, le_rfl⟩ 0).trans
     (hC _ ⟨by norm_num, le_rfl⟩ 0)
-  refine ⟨C + 1, fun γ hγ R hR ↦ ?_⟩
+  refine ⟨C + 1, fun γ hγ R ↦ ?_⟩
   have hγ₂ : 0 < γ ^ 2 := pow_pos hγ.1 2
   rcases le_total (γ / 2) (lineSqrtLeafOverR γ R) with hr | hr
   · refine (lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le_of_ge hγ hr).trans ?_
     rw [div_le_div_iff₀ (by positivity) hγ₂]
     nlinarith
   set r := lineSqrtLeafOverR γ R with hr_def
-  have hr₀ : 0 ≤ r := by
-    rw [hr_def, ← lineSqrtLeafOverR_one hγ]; exact (strictMono_lineSqrtLeafOverR hγ).monotone hR
   have hb := lineSqrtLeafQuadSlope_pos hγ.1
   have hd : lineSqrtLeafQuadSlope γ ≤ deriv (lineSqrtLeaf γ) r :=
     (lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2).1.trans (deriv_lineSqrtLeaf_mem_Icc hγ r).1
