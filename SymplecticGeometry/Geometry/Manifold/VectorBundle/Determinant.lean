@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import SymplecticGeometry.Topology.VectorBundle.DetBundle.CongrModel
 public import TauCeti.Topology.VectorBundle.Determinant
+public import TauCeti.Geometry.Manifold.VectorBundle.Determinant
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
@@ -23,23 +24,21 @@ import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 
 /-!
-# The determinant line of a smooth vector bundle is smooth
+# Smooth maps of determinant lines of vector bundles
 
 Let `𝕜'` be a complete normed field that is a normed algebra over the complete field `𝕜`, and let
 `E` be a vector bundle over `𝕜'` with finite-dimensional model `G`, over a manifold `B` with a
-model `I` over `𝕜`. Suppose that `E` is also a vector bundle over `𝕜`, with the same
-trivializations, and that it is `C^n` over `𝕜`. The main case is a complex vector bundle over a
-real manifold, with its real structure from `open scoped VectorBundle.ComplexToReal` (and the
-finite dimension of `G` over `ℝ` from `FiniteDimensional.complexToReal`); the case `𝕜 = 𝕜'` is
-that of a `C^n` vector bundle over `𝕜`.
+model `I` over `𝕜`. The main case is a complex vector bundle over a real manifold, with its real
+structure from `open scoped VectorBundle.ComplexToReal` (and the finite dimension of `G` over `ℝ`
+from `FiniteDimensional.complexToReal`).
 
-This file shows that Tau Ceti's determinant line `TauCeti.DetBundle 𝕜' G E` is then a `C^n` line
-bundle over `𝕜`. Its trivializations are induced by those of `E`
-(`TauCeti.DetBundle.exists_eq_trivialization_of_memTrivializationAtlas`), and its coordinate
-changes are multiplication by the determinants over `𝕜'` of the coordinate changes of `E`
-(`TauCeti.DetBundle.coordChangeL_trivialization`). The coordinate changes of `E` over `𝕜'` are
-`C^n` over `𝕜` (`contMDiffOn_coordChangeL_of_restrictScalars`), and the determinant is a
-polynomial, so it is `C^n` over `𝕜'` (`ContinuousLinearMap.contDiff_det`), hence over `𝕜`.
+That the determinant line `TauCeti.DetBundle 𝕜' G E` of a `C^n` bundle is a `C^n` line bundle is
+Tau Ceti's: the instance `TauCeti.DetBundle.contMDiffVectorBundle` for `𝕜 = 𝕜'`, and
+`TauCeti.DetBundle.contMDiffVectorBundle_restrictScalars` for a complex bundle whose underlying
+real bundle is `C^n`. The latter is a theorem about the real structure obtained by restricting
+scalars; this file makes it the scoped instance
+`VectorBundle.ComplexToReal.contMDiffVectorBundle_detBundle`, for the real structure of the scoped
+instance `VectorBundle.ComplexToReal.vectorBundle`.
 
 A fibrewise isomorphism `e x : E x ≃ E' x` of vector bundles over `𝕜'`, whose models `G` and `G'`
 may differ, induces the map `TauCeti.DetBundle.congrModelHomeomorph` of the total spaces of the
@@ -70,15 +69,15 @@ directions by the same lemma. Neither `f` nor `E` needs to be smooth.
 
 For a `Cⁿ` complex structure `J` on a `Cⁿ` real vector bundle over a σ-compact Hausdorff
 manifold, the determinant line of the complex bundle `J.toContinuousComplexStructure.Fiber` is a
-`Cⁿ` complex line bundle (`TauCeti.DetBundle.contMDiffVectorBundle_of_restrictScalars`), and
+`Cⁿ` complex line bundle (`VectorBundle.ComplexToReal.contMDiffVectorBundle_detBundle`), and
 Tau Ceti's `TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I` gives it a `Cⁿ` real metric
 that multiplication by `Complex.I` preserves. The real scalar multiplication on its fibres is
 continuous by the scoped instance `VectorBundle.ComplexToReal.continuousSMul`.
 
 ## Main results
 
-* `TauCeti.DetBundle.contMDiffVectorBundle_of_restrictScalars`: the determinant line of a `C^n`
-  vector bundle over `𝕜'` that is `C^n` over `𝕜` is a `C^n` line bundle over `𝕜'`.
+* `VectorBundle.ComplexToReal.contMDiffVectorBundle_detBundle`: Tau Ceti's smoothness of the
+  determinant line of a complex bundle that is `C^n` as a real bundle, as a scoped instance.
 * `TauCeti.DetBundle.contMDiff_congrModelHomeomorph`,
   `TauCeti.DetBundle.contMDiff_congrModelHomeomorph_symm`: a `C^n` fibrewise isomorphism of
   vector bundles, with possibly different models, induces a `C^n` map of their determinant lines,
@@ -115,39 +114,6 @@ variable {𝕜 𝕜' : Type*} [NontriviallyNormedField 𝕜]
   {E : B → Type*} [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜' (E x)]
   [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace G E)]
   [FiberBundle G E] [VectorBundle 𝕜' G E]
-
-section Smooth
-
-variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 G] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 G E]
-  [ContMDiffVectorBundle n G E I]
-  [∀ x, Module 𝕜 (DetBundle 𝕜' G E x)] [VectorBundle 𝕜 𝕜' (DetBundle 𝕜' G E)]
-
-/-- **The determinant line of a `C^n` vector bundle is a `C^n` line bundle.** For a vector bundle
-`E` over `𝕜'` with finite-dimensional model, which is also a `C^n` vector bundle over `𝕜` with
-the same trivializations, the coordinate changes of its determinant line, multiplication by the
-determinants over `𝕜'` of those of `E`, are `C^n` over `𝕜`. For instance, the determinant line of
-a smooth complex vector bundle over a real manifold is a smooth complex line bundle. -/
-instance contMDiffVectorBundle_of_restrictScalars :
-    ContMDiffVectorBundle n 𝕜' (DetBundle 𝕜' G E) I where
-  contMDiffOn_coordChangeL e e' _ _ := by
-    obtain ⟨e₀, _, rfl⟩ :=
-      exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e›
-    obtain ⟨e₀', _, rfl⟩ :=
-      exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e'›
-    rw [trivialization_baseSet, trivialization_baseSet]
-    have hdet : ContMDiffOn I 𝓘(𝕜, 𝕜') n
-        (fun b ↦ (e₀.coordChangeL 𝕜' e₀' b : G →L[𝕜'] G).det)
-        (e₀.baseSet ∩ e₀'.baseSet) :=
-      (ContDiff.restrict_scalars 𝕜 ContinuousLinearMap.contDiff_det).contMDiff.comp_contMDiffOn
-        (contMDiffOn_coordChangeL_of_restrictScalars e₀ e₀')
-    refine ((ContinuousLinearMap.mul 𝕜 𝕜').contMDiff.comp_contMDiffOn hdet).congr fun b hb ↦ ?_
-    ext c
-    rw [Function.comp_apply, ContinuousLinearMap.mul_apply',
-      ← coordChangeL_trivialization e₀ e₀' hb c,
-      ← Trivialization.restrictScalars_coordChangeL 𝕜 𝕜', ContinuousLinearMap.coe_restrictScalars',
-      ContinuousLinearEquiv.coe_coe]
-
-end Smooth
 
 section CongrModel
 
@@ -318,6 +284,26 @@ theorem contMDiff_pullbackHomeomorph_symm :
 end Pullback
 
 end TauCeti.DetBundle
+
+namespace VectorBundle.ComplexToReal
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {I : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] {n : WithTop ℕ∞}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
+  [FiniteDimensional ℂ F]
+  {E : B → Type*} [∀ x, AddCommGroup (E x)] [∀ x, Module ℂ (E x)] [∀ x, Module ℝ (E x)]
+  [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace F E)] [FiberBundle F E]
+  [VectorBundle ℝ F E] [VectorBundle ℂ F E] [ContMDiffVectorBundle n F E I]
+
+/-- The complex determinant line of a complex vector bundle over a real manifold whose underlying
+real bundle is `C^n` is a `C^n` line bundle, for the real structure of the scoped instance
+`VectorBundle.ComplexToReal.vectorBundle`. This is Tau Ceti's
+`TauCeti.DetBundle.contMDiffVectorBundle_restrictScalars`, made available to instance search. -/
+scoped instance contMDiffVectorBundle_detBundle :
+    ContMDiffVectorBundle n ℂ (TauCeti.DetBundle ℂ F E) I :=
+  TauCeti.DetBundle.contMDiffVectorBundle_restrictScalars
+
+end VectorBundle.ComplexToReal
 
 namespace SymplecticGeometry.Bundle.ContMDiffComplexStructure
 

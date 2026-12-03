@@ -205,15 +205,12 @@ theorem gramInChart_extChartPartialDiffeomorph [FiniteDimensional ℝ E] [IsMani
   have hyt : y ∈ (extChartAt I x).target := interior_subset hy
   have hI : range I ∈ 𝓝 y := mem_interior_iff_mem_nhds.mp
     (interior_mono (extChartAt_target_subset_range x) hy)
-  have hsrc : (extChartAt I x).symm y ∈ (chartAt H x).source := by
-    rw [← extChartAt_source I]
-    exact (extChartAt I x).map_target hyt
   have hframe (c : Fin (finrank ℝ E)) : Riemannian.Tensor.chartLocalFrame (I := I) x c
       ((extChartAt I x).symm y) = mfderiv 𝓘(ℝ, E) I (extChartAt I x).symm y (finBasis ℝ E c) := by
-    rw [Riemannian.Tensor.chartLocalFrame_eq_symmL, TangentBundle.symmL_trivializationAt hsrc,
-      (extChartAt I x).right_inv hyt, mfderivWithin_of_mem_nhds hI]
-    -- The two sides differ only in the types `E` and `TangentSpace 𝓘(ℝ, E) y` of the vector.
-    rfl
+    simpa only [Module.Basis.reindex_refl, Equiv.refl_symm, Equiv.refl_apply,
+      mfderivWithin_of_mem_nhds hI] using
+      (Riemannian.Tensor.mfderivWithin_extChartAt_symm_finBasis_reindex_eq_chartLocalFrame
+        (I := I) (Equiv.refl _) x hyt c).symm
   rw [gramInChart_apply, Riemannian.Tensor.chartGramMatrix_apply, hframe, hframe, hsymm]
 
 variable [IsManifold I 1 M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
