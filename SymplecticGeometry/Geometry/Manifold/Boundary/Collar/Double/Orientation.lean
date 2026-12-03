@@ -86,6 +86,8 @@ noncomputable section
 namespace TauCeti.SmoothCollar.Double
 open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace
   _root_.TauCeti.Manifold.Orientation
+open _root_.TauCeti.BoundaryPushout
+  (signedDepth mem_signedDepth neg_one_lt_signedDepth signedDepth_lt_one)
 
 universe u
 
@@ -94,26 +96,26 @@ variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHal
 
 variable (n W) in
 /-- The parameters `(s, x)` of the band, `s ∈ (-1, 1)` and `x ∈ ∂W`. -/
-private abbrev BandParam : Type u := bandInterval × (𝓡∂ (n + 1)).boundary W
+private abbrev BandParam : Type u := signedDepth × (𝓡∂ (n + 1)).boundary W
 
 /-! ### The depth map of the band -/
 
 /-- The depth `1/2 - s/4 ∈ (1/4, 3/4)` of the collar at the parameter `s ∈ (-1, 1)`. -/
-private def bandDepth (s : bandInterval) : normalIioOpens 1 :=
-  normalIioRay ⟨1 / 2 - s / 4, by rw [mem_Iio]; have := (mem_bandInterval.1 s.property).1; linarith⟩
+private def bandDepth (s : signedDepth) : normalIioOpens 1 :=
+  normalIioRay ⟨1 / 2 - s / 4, by rw [mem_Iio]; have := neg_one_lt_signedDepth s; linarith⟩
 
-private theorem bandDepth_coe_apply (s : bandInterval) :
+private theorem bandDepth_coe_apply (s : signedDepth) :
     (bandDepth s : EuclideanHalfSpace 1).val 0 = 1 / 2 - s / 4 :=
   normalIioRay_coe_apply_of_nonneg _
-    (by have := (mem_bandInterval.1 s.property).2; linarith)
+    (by have := signedDepth_lt_one s; linarith)
 
-private theorem bandDepth_pos (s : bandInterval) :
+private theorem bandDepth_pos (s : signedDepth) :
     0 < (bandDepth s : EuclideanHalfSpace 1).val 0 := by
   rw [bandDepth_coe_apply]
-  have := (mem_bandInterval.1 s.property).2
+  have := signedDepth_lt_one s
   linarith
 
-private theorem bandDepth_eq {s : bandInterval} {r : ℝ} (hr : r < 1) (h : 1 / 2 - s / 4 = r) :
+private theorem bandDepth_eq {s : signedDepth} {r : ℝ} (hr : r < 1) (h : 1 / 2 - s / 4 = r) :
     bandDepth s = normalIioRay ⟨r, hr⟩ :=
   congrArg normalIioRay (Subtype.ext h)
 
@@ -190,26 +192,26 @@ private theorem isOrientationPreservingAt_remodelBand (p : BandParam n W) :
 
 /-- The map `s ↦ a + b s` of `(-1, 1)`, where it stays in `(-1, 1)`; elsewhere the identity. Only
 its germ at a fixed point is used. -/
-private def bandAffine (a b : ℝ) (s : bandInterval) : bandInterval :=
-  if h : a + b * s ∈ Ioo (-1) 1 then ⟨a + b * s, mem_bandInterval.2 h⟩ else s
+private def bandAffine (a b : ℝ) (s : signedDepth) : signedDepth :=
+  if h : a + b * s ∈ Ioo (-1) 1 then ⟨a + b * s, mem_signedDepth.2 h⟩ else s
 
-private theorem bandAffine_apply_of_mem {a b : ℝ} {s : bandInterval}
+private theorem bandAffine_apply_of_mem {a b : ℝ} {s : signedDepth}
     (h : a + b * s ∈ Ioo (-1) 1) : (bandAffine a b s : ℝ) = a + b * s := by
   simp [bandAffine, h]
 
-private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀) :
+private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
     Subtype.val ∘ bandAffine a b =ᶠ[𝓝 s₀] (fun r : ℝ ↦ a + b * r) ∘ Subtype.val := by
-  have hmem : (fun s : bandInterval ↦ a + b * s) ⁻¹' Ioo (-1) 1 ∈ 𝓝 s₀ :=
+  have hmem : (fun s : signedDepth ↦ a + b * s) ⁻¹' Ioo (-1) 1 ∈ 𝓝 s₀ :=
     (isOpen_Ioo.preimage (by fun_prop)).mem_nhds (by
-      rw [mem_preimage, h]; exact mem_bandInterval.1 s₀.property)
+      rw [mem_preimage, h]; exact mem_signedDepth.1 s₀.property)
   filter_upwards [hmem] with s hs using bandAffine_apply_of_mem hs
 
-private theorem bandAffine_of_eq {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀) :
+private theorem bandAffine_of_eq {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
     bandAffine a b s₀ = s₀ :=
-  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_bandInterval.1 s₀.property
+  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_signedDepth.1 s₀.property
   Subtype.ext ((bandAffine_apply_of_mem hm).trans h)
 
-private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : bandInterval}
+private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) : IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (bandAffine a b) s₀ := by
   have he : (fun r : ℝ ↦ a + b * r) = Diffeomorph.smulAdd ∞ b a hb :=
     funext fun r ↦ by rw [Diffeomorph.smulAdd_apply, smul_eq_mul, add_comm]
@@ -220,7 +222,7 @@ private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀
     (((isLocalDiffeomorph_subtype_val s₀).comp (hg := hA _)).congr_of_eventuallyEq
       (eventuallyEq_bandAffine h))
 
-private theorem mfderiv_bandAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀)
+private theorem mfderiv_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀)
     (v : TangentSpace 𝓘(ℝ) s₀) : mfderiv 𝓘(ℝ) 𝓘(ℝ) (bandAffine a b) s₀ v = b • v := by
   have hd : HasFDerivAt (fun r : ℝ ↦ a + b * r) (b • ContinuousLinearMap.id ℝ ℝ) s₀ := by
     simpa [smul_eq_mul] using ((hasFDerivAt_id (s₀ : ℝ)).const_smul b).const_add a
@@ -238,7 +240,7 @@ private theorem bandParamAffine_snd (a b : ℝ) (p : BandParam n W) :
   (rfl)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem det_mfderiv_bandParamAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : bandInterval}
+private theorem det_mfderiv_bandParamAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W) :
     (mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓘(ℝ).prod (𝓡 n)) (bandParamAffine a b) (s₀, x) :
       ℝ × EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ × EuclideanSpace ℝ (Fin n)).det = b := by
@@ -329,7 +331,7 @@ private theorem isLocalDiffeomorphAt_copyParam
 the band point is the point of the copy `j` at `bandInterior c (a + b s, x)`, then the band
 parameters carry into the copy `j` with the sign of `b`, from the band orientation to `o`. -/
 private theorem orientationSign_copyParam_of_eventuallyEq {a b : ℝ} (hb : b ≠ 0)
-    {s₀ : bandInterval} (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W)
+    {s₀ : signedDepth} (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W)
     (hβ : ∀ᶠ p in 𝓝 (s₀, x), j (bandInterior c (bandParamAffine a b p)) = bandPoint c p) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (s₀, x) = SignType.sign b := by
   have hfix : bandParamAffine a b (s₀, x) = (s₀, x) := Prod.ext (bandAffine_of_eq h) rfl
@@ -350,16 +352,16 @@ points lie on the copy `j`, the sign of the map into the copy is constant along 
 private theorem orientationSign_copyParam_eq
     (hjd : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j) {I : Set ℝ} (hI : IsPreconnected I)
     (hIsub : I ⊆ Ioo (-1) 1) (hmem : ∀ p : BandParam n W, (p.1 : ℝ) ∈ I → bandPoint c p ∈ range j)
-    (x : (𝓡∂ (n + 1)).boundary W) {s s' : bandInterval} (hs : (s : ℝ) ∈ I)
+    (x : (𝓡∂ (n + 1)).boundary W) {s s' : signedDepth} (hs : (s : ℝ) ∈ I)
     (hs' : (s' : ℝ) ∈ I) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (s, x) =
       orientationSign (bandParamOrientation c o) o (copyParam hj) (s', x) := by
-  have hpre : IsPreconnected (Subtype.val ⁻¹' I : Set bandInterval) := by
+  have hpre : IsPreconnected (Subtype.val ⁻¹' I : Set signedDepth) := by
     refine Topology.IsInducing.subtypeVal.isPreconnected_image.1
       (Eq.subst (motive := IsPreconnected) ?_ hI)
     ext r
-    exact ⟨fun hr ↦ ⟨⟨r, mem_bandInterval.2 (hIsub hr)⟩, hr, rfl⟩, fun ⟨_, ht, h⟩ ↦ h ▸ ht⟩
-  have hS := hpre.image (fun s : bandInterval ↦ (s, x)) (by fun_prop)
+    exact ⟨fun hr ↦ ⟨⟨r, mem_signedDepth.2 (hIsub hr)⟩, hr, rfl⟩, fun ⟨_, ht, h⟩ ↦ h ▸ ht⟩
+  have hS := hpre.image (fun s : signedDepth ↦ (s, x)) (by fun_prop)
   refine hS.orientationSign_eq ?_ ?_ ⟨s, hs, rfl⟩ ⟨s', hs', rfl⟩
   · rintro _ ⟨t, ht, rfl⟩
     exact (isLocalDiffeomorphAt_copyParam hj hjd (hmem (t, x) ht)).contMDiffAt.of_le (by simp)
@@ -374,31 +376,31 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inlInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inlInterior c) ↔ (p.1 : ℝ) < 0 := by
   rw [bandPoint_apply]
-  exact bandMap_mem_range_inlInterior_iff c (mem_bandInterval.1 p.1.property) p.2
+  exact bandMap_mem_range_inlInterior_iff c (mem_signedDepth.1 p.1.property) p.2
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inrInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inrInterior c) ↔ 0 < (p.1 : ℝ) := by
   rw [bandPoint_apply]
-  exact bandMap_mem_range_inrInterior_iff c (mem_bandInterval.1 p.1.property) p.2
+  exact bandMap_mem_range_inrInterior_iff c (mem_signedDepth.1 p.1.property) p.2
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(s₀, x)`, the parameter `s` lies in an open set `U` and the affine map `s ↦ a + b s`
 has the value `a + b s`. -/
-private theorem eventually_bandParamAffine {a b : ℝ} {s₀ : bandInterval} (h : a + b * s₀ = s₀)
+private theorem eventually_bandParamAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀)
     {U : Set ℝ} (hU : IsOpen U) (hs₀ : (s₀ : ℝ) ∈ U) (x : (𝓡∂ (n + 1)).boundary W) :
     ∀ᶠ p : BandParam n W in 𝓝 (s₀, x),
       (p.1 : ℝ) ∈ U ∧ ((bandParamAffine a b p).1 : ℝ) = a + b * p.1 := by
-  have h₁ : ∀ᶠ s : bandInterval in 𝓝 s₀, (s : ℝ) ∈ U ∧ (bandAffine a b s : ℝ) = a + b * s :=
+  have h₁ : ∀ᶠ s : signedDepth in 𝓝 s₀, (s : ℝ) ∈ U ∧ (bandAffine a b s : ℝ) = a + b * s :=
     (Filter.eventually_of_mem ((hU.preimage continuous_subtypeVal).mem_nhds hs₀)
       fun _ h ↦ h).and (eventuallyEq_bandAffine h)
   exact (continuous_fst.tendsto ((s₀, x) : BandParam n W)).eventually h₁
 
 /-- The point `(-2/3, ·)` of the band, a fixed point of `s ↦ 2 + 4 s`. -/
-private def inlRef : bandInterval := ⟨-2 / 3, mem_bandInterval.2 ⟨by norm_num, by norm_num⟩⟩
+private def inlRef : signedDepth := ⟨-2 / 3, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
 /-- The point `(2/5, ·)` of the band, a fixed point of `s ↦ 2 - 4 s`. -/
-private def inrRef : bandInterval := ⟨2 / 5, mem_bandInterval.2 ⟨by norm_num, by norm_num⟩⟩
+private def inrRef : signedDepth := ⟨2 / 5, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
 /-- Near `(-2/3, x)`, the band point is `c (x, 1/2 - (2 + 4 s)/4) = c (x, -s)` of the first
 copy. -/
@@ -409,8 +411,8 @@ private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
     (by norm_num [inlRef]) isOpen_Iio (show (inlRef : ℝ) ∈ Iio 0 by norm_num [inlRef]) x]
     with p ⟨hp, hA⟩
   rw [inlInterior_apply, val_bandInterior, bandParamAffine_snd, bandPoint_apply,
-    bandMap_of_nonpos c (le_of_lt hp) (mem_bandInterval.1 p.1.property).1,
-    bandDepth_eq (r := -p.1) (by have := (mem_bandInterval.1 p.1.property).1; linarith)
+    bandMap_of_nonpos c (le_of_lt hp) (neg_one_lt_signedDepth p.1),
+    bandDepth_eq (r := -p.1) (by have := neg_one_lt_signedDepth p.1; linarith)
       (by rw [hA]; ring)]
 
 /-- Near `(2/5, x)`, the band point is `c (x, 1/2 - (2 - 4 s)/4) = c (x, s)` of the second
@@ -422,8 +424,8 @@ private theorem eventually_inrInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
     (by norm_num [inrRef]) isOpen_Ioi (show (inrRef : ℝ) ∈ Ioi 0 by norm_num [inrRef]) x]
     with p ⟨hp, hA⟩
   rw [inrInterior_apply, val_bandInterior, bandParamAffine_snd, bandPoint_apply,
-    bandMap_of_nonneg c (le_of_lt hp) (mem_bandInterval.1 p.1.property).2,
-    bandDepth_eq (r := p.1) (mem_bandInterval.1 p.1.property).2 (by rw [hA]; ring)]
+    bandMap_of_nonneg c (le_of_lt hp) (signedDepth_lt_one p.1),
+    bandDepth_eq (r := p.1) (signedDepth_lt_one p.1) (by rw [hA]; ring)]
 
 /-- The parameters `(s, x)` with `s < 0` carry into the first copy preserving orientation, from
 the band orientation to `o`. -/
@@ -434,7 +436,7 @@ private theorem isOrientationPreservingAt_copyParam_inl {p : BandParam n W} (hp 
   rw [← orientationSign_eq_one_iff, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inlInterior c) isPreconnected_Ioo hsub
       (fun q hq ↦ (bandPoint_mem_range_inlInterior_iff c q).2 hq.2) p.2
-      ⟨(mem_bandInterval.1 p.1.property).1, hp⟩
+      ⟨neg_one_lt_signedDepth p.1, hp⟩
       (show (inlRef : ℝ) ∈ Ioo (-1) 0 by norm_num [inlRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inlRef]) p.2
       (eventually_inlInterior_bandInterior c p.2)]
@@ -449,7 +451,7 @@ private theorem isOrientationPreservingAt_copyParam_inr {p : BandParam n W} (hp 
   rw [← orientationSign_eq_one_iff, orientationSign_neg_right, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inrInterior c) isPreconnected_Ioo hsub
       (fun q hq ↦ (bandPoint_mem_range_inrInterior_iff c q).2 hq.1) p.2
-      ⟨hp, (mem_bandInterval.1 p.1.property).2⟩
+      ⟨hp, signedDepth_lt_one p.1⟩
       (show (inrRef : ℝ) ∈ Ioo 0 1 by norm_num [inrRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inrRef]) p.2
       (eventually_inrInterior_bandInterior c p.2)]
