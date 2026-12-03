@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Polynomial.RealCubic
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Order.Interval.Set.Piecewise
@@ -204,21 +205,6 @@ section Struwe
 
 variable {δ K : ℝ}
 
-/-- The derivative of `u ↦ √(log (u / δ))` for `u > δ > 0`. -/
-private theorem hasDerivAt_sqrt_log (hδ : 0 < δ) {u : ℝ} (hu : δ < u) :
-    HasDerivAt (fun u ↦ √(log (u / δ))) (1 / (2 * u * √(log (u / δ)))) u := by
-  have hu₀ : 0 < u := hδ.trans hu
-  have hL : 0 < log (u / δ) := log_pos ((one_lt_div hδ).2 hu)
-  have h := (((hasDerivAt_id' u).div_const δ).log (div_pos hu₀ hδ).ne').sqrt hL.ne'
-  convert h using 1
-  field_simp
-
-private theorem continuousOn_sqrt_log (hδ : 0 < δ) (b : ℝ) :
-    ContinuousOn (fun u ↦ √(log (u / δ))) (Icc δ b) := by
-  refine (ContinuousOn.log (continuousOn_id.div_const δ) fun u hu ↦ ?_).sqrt
-  have : 0 < u / δ := div_pos (hδ.trans_le hu.1) hδ
-  exact this.ne'
-
 private theorem measurable_struwe (δ : ℝ) : Measurable fun u ↦ 1 / √(log (u / δ)) := by
   fun_prop
 
@@ -228,8 +214,8 @@ private theorem measurable_struwe (δ : ℝ) : Measurable fun u ↦ 1 / √(log 
 private theorem intervalIntegrable_deriv_sqrt_log (hδ : 0 < δ) {b : ℝ} (hb : δ ≤ b) :
     IntervalIntegrable (fun u ↦ 1 / (2 * u * √(log (u / δ)))) volume δ b :=
   (intervalIntegrable_iff_integrableOn_Ioc_of_le hb).2 <|
-    integrableOn_deriv_of_nonneg (continuousOn_sqrt_log hδ b)
-      (fun u hu ↦ hasDerivAt_sqrt_log hδ hu.1) fun u hu ↦ by
+    integrableOn_deriv_of_nonneg ((Real.continuousOn_sqrt_log_div hδ).mono Icc_subset_Ici_self)
+      (fun u hu ↦ Real.hasDerivAt_sqrt_log_div hδ hu.1) fun u hu ↦ by
         have := hδ.trans hu.1
         positivity
 
@@ -288,7 +274,7 @@ theorem iteratedDeriv_two_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {r
   have hS : 0 < √(log (r / δ)) := sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr))
   have hr₀ : 0 < r := hδ.trans hr
   simp only [iteratedDeriv_succ, iteratedDeriv_zero]
-  have h := (hasDerivAt_sqrt_log hδ hr).inv hS.ne'
+  have h := (Real.hasDerivAt_sqrt_log_div hδ hr).inv hS.ne'
   rw [heq.deriv_eq, h.deriv]
   field_simp
 
@@ -652,8 +638,9 @@ theorem integral_one_div_sqrt_log_div_le {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
   have hlhs : ∫ u in δ..K * δ, (f u - d) = (∫ u in δ..K * δ, f u) - (K * δ - δ) * d := by
     rw [integral_sub hfi intervalIntegrable_const, intervalIntegral.integral_const, smul_eq_mul]
   have hftc : ∫ u in δ..K * δ, 1 / (2 * u * √(log (u / δ))) = √(log K) := by
-    rw [integral_eq_sub_of_hasDerivAt_of_le hδK (continuousOn_sqrt_log hδ (K * δ))
-      (fun u hu ↦ hasDerivAt_sqrt_log hδ hu.1) hint₁]
+    rw [integral_eq_sub_of_hasDerivAt_of_le hδK
+      ((Real.continuousOn_sqrt_log_div hδ).mono Icc_subset_Ici_self)
+      (fun u hu ↦ Real.hasDerivAt_sqrt_log_div hδ hu.1) hint₁]
     simp [hδ.ne']
   have hrhs : ∫ u in δ..K * δ, g u = u₀ * (2 * √(log K) - d * log K) := by
     simp only [g]
