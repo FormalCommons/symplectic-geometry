@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.ODE.ExistUnique
+import TauCeti.Analysis.ODE.UniformTime
 
 /-!
 # Local solutions of a time-dependent equation on a uniform time interval
@@ -18,11 +18,14 @@ the time-dependent equation `y' = W y (ξ t)` has, for every initial time `t₀`
 interval `[a, b]`, a solution with `y t₀ = x₀` on `(t₀ - ε, t₀ + ε)`, for one `ε > 0` that does
 not depend on `t₀`, and that these solutions stay in any given neighbourhood of `x₀`.
 
-`W` is Lipschitz and bounded on a small closed ball around `x₀`, and `ξ` is bounded on
-`[a - 1, b + 1]`, so the field satisfies the hypotheses of Mathlib's Picard–Lindelöf theorem
-(`IsPicardLindelof`) on that ball, with constants that do not depend on `t₀`. The proof takes the
-solution as a fixed point of the Picard iteration, as Mathlib's
-`IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt` does, to keep it in the ball.
+The proof follows from Tau Ceti's
+`TauCeti.exists_forall_mem_Ioo_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt_and_mem`
+by compactness of `[a, b]`. Around each time `c`, applied to the field `(t, y) ↦ W y (ξ t)`,
+which is Lipschitz in `y` near `(c, x₀)` because `W` is `C¹` at `x₀` and `ξ` is bounded near
+`c`, that theorem gives one interval of existence for all initial times near `c`. A Lebesgue
+number of the resulting cover of `[a, b]` is then a length `ε` that serves every initial time of
+`[a, b]`. Tau Ceti's theorem gives a common interval only for initial times near a single time;
+the result here gives one for all initial times of a compact interval.
 Tau Ceti's `ContDiffAt.exists_forall_mem_ball_exists_eq_forall_mem_Ioo_hasDerivAt_and_mem` is the
 autonomous counterpart, for a field `y ↦ g y` that does not depend on time.
 
@@ -40,6 +43,7 @@ open scoped NNReal Topology
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
+open TauCeti in
 /-- If `W : E → (V →L[ℝ] E)` is `C¹` at `x₀` and `ξ : ℝ → V` is continuous, then for every compact
 interval `[a, b]` and every neighbourhood `s` of `x₀` there is `ε > 0` such that, for each
 `t₀ ∈ [a, b]`, the equation `y' = W y (ξ t)` has a solution `y` with `y t₀ = x₀` that stays in `s`
@@ -50,52 +54,43 @@ theorem ContDiffAt.exists_pos_forall_mem_Icc_exists_eq_forall_mem_Ioo_hasDerivAt
     ∃ ε > 0, ∀ t₀ ∈ Icc a b, ∃ y : ℝ → E, y t₀ = x₀ ∧
       ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε), HasDerivAt y (W (y t) (ξ t)) t ∧ y t ∈ s := by
   obtain ⟨K, U, hU, hK⟩ := hW.exists_lipschitzOnWith
-  have hWx₀ : ∀ᶠ y in 𝓝 x₀, ‖W y‖ ≤ ‖W x₀‖ + 1 :=
-    (hW.continuousAt.norm.eventually (gt_mem_nhds (lt_add_one ‖W x₀‖))).mono fun _ h ↦ h.le
-  obtain ⟨ρ, hρ, hρU⟩ := nhds_basis_closedBall.mem_iff.mp
-    (Filter.inter_mem (Filter.inter_mem hU hWx₀) hs)
-  obtain ⟨B, hB⟩ := (isCompact_Icc (a := a - 1) (b := b + 1)).exists_bound_of_continuousOn
-    hξ.continuousOn
-  let B₀ : ℝ≥0 := ⟨max B 0, le_max_right _ _⟩
-  let M₀ : ℝ≥0 := ⟨‖W x₀‖ + 1, by positivity⟩
-  let L : ℝ≥0 := M₀ * B₀ + 1
-  have hL : (0 : ℝ) < L := by positivity
-  refine ⟨min 1 (ρ / L), lt_min one_pos (div_pos hρ hL), fun t₀ ht₀ ↦ ?_⟩
-  set ε := min 1 (ρ / L)
-  have hε : 0 < ε := lt_min one_pos (div_pos hρ hL)
-  let t₀' : Icc (t₀ - ε) (t₀ + ε) := ⟨t₀, by constructor <;> linarith⟩
-  have hBt : ∀ t ∈ Icc (t₀ - ε) (t₀ + ε), ‖ξ t‖ ≤ B₀ := fun t ht ↦
-    (hB t ⟨by linarith [ht.1, ht₀.1, min_le_left 1 (ρ / L)],
-      by linarith [ht.2, ht₀.2, min_le_left 1 (ρ / L)]⟩).trans (le_max_left _ _)
-  let ρ₀ : ℝ≥0 := ⟨ρ, hρ.le⟩
-  have hPL : IsPicardLindelof (fun t y ↦ W y (ξ t)) t₀' x₀ ρ₀ 0 L (K * B₀) := by
-    refine ⟨fun t ht ↦ LipschitzOnWith.of_dist_le_mul fun y hy y' hy' ↦ ?_, fun y _ ↦
-      ((W y).continuous.comp hξ).continuousOn, fun t ht y hy ↦ ?_, ?_⟩
-    · rw [dist_eq_norm, ← sub_apply]
-      calc ‖(W y - W y') (ξ t)‖ ≤ (K * dist y y') * B₀ :=
-            (W y - W y').le_of_opNorm_le_of_le
-              (by rw [← dist_eq_norm]; exact hK.dist_le_mul y (hρU hy).1.1 y' (hρU hy').1.1)
-              (hBt t ht)
-        _ = ↑(K * B₀) * dist y y' := by push_cast; ring
-    · calc ‖W y (ξ t)‖ ≤ M₀ * B₀ := (W y).le_of_opNorm_le_of_le (hρU hy).1.2 (hBt t ht)
-        _ ≤ L := by simp [L]
-    · have hmax : max (t₀ + ε - t₀) (t₀ - (t₀ - ε)) = ε := by simp
-      simp only [t₀', hmax, ρ₀, NNReal.coe_zero, sub_zero]
-      calc (L : ℝ) * ε ≤ L * (ρ / L) := by gcongr; exact min_le_right _ _
-        _ = ρ := mul_div_cancel₀ _ hL.ne'
-  -- As in `IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt`, the solution is a fixed
-  -- point of the Picard iteration, which keeps it in the closed ball.
-  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hPL (mem_closedBall_self (by simp))
-  have hα₀ : α.compProj t₀ = x₀ := by
-    rw [ODE.FunSpace.compProj_val (t := t₀')]
-    exact α.apply_of_zero
-  refine ⟨α.compProj, hα₀,
-    fun t ht ↦ ⟨?_, (hρU (α.compProj_mem_closedBall hPL.mul_max_le)).2⟩⟩
-  have ht' : t ∈ Icc (t₀ - ε) (t₀ + ε) := Ioo_subset_Icc_self ht
-  refine (ODE.hasDerivWithinAt_picard_Icc t₀'.property hPL.continuousOn_uncurry
-    α.continuous_compProj.continuousOn (fun _ _ ↦ α.compProj_mem_closedBall hPL.mul_max_le) x₀ ht'
-    |>.congr_of_mem (fun t' ht' ↦ ?_) ht').hasDerivAt (Icc_mem_nhds ht.1 ht.2)
-  nth_rw 1 [← hα]
-  rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+  -- Around each time `c`, Tau Ceti's uniform-time theorem gives a radius `τ c` that works for
+  -- every initial time within `τ c` of `c`.
+  have hloc (c : ℝ) : ∃ τ > (0 : ℝ), ∀ t₁ ∈ Ioo (c - τ) (c + τ), ∃ y : ℝ → E, y t₁ = x₀ ∧
+      ∀ t ∈ Ioo (c - τ) (c + τ), HasDerivAt y (W (y t) (ξ t)) t ∧ y t ∈ s := by
+    obtain ⟨B, hB⟩ := (isCompact_Icc (a := c - 1) (b := c + 1)).exists_bound_of_continuousOn
+      hξ.continuousOn
+    have hVc : ∀ᶠ p in 𝓝 (c, x₀), ContinuousAt (fun p : ℝ × E ↦ W p.2 (ξ p.1)) p := by
+      filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds
+        (hW.eventually (by simp))] with p (hp : ContDiffAt ℝ 1 W p.2)
+      exact (hp.continuousAt.comp continuous_snd.continuousAt).clm_apply
+        (hξ.comp continuous_fst).continuousAt
+    have hVL : ∃ (K' : ℝ≥0) (s' : Set (ℝ × E)), s' ∈ 𝓝 (c, x₀) ∧
+        ∀ r, LipschitzOnWith K' (fun x ↦ W x (ξ r)) {x | (r, x) ∈ s'} := by
+      refine ⟨K * B.toNNReal, Icc (c - 1) (c + 1) ×ˢ U,
+        prod_mem_nhds (Icc_mem_nhds (by linarith) (by linarith)) hU, fun r ↦
+        LipschitzOnWith.of_dist_le_mul fun x hx x' hx' ↦ ?_⟩
+      rw [dist_eq_norm, ← sub_apply]
+      calc ‖(W x - W x') (ξ r)‖ ≤ (K * dist x x') * B.toNNReal :=
+            (W x - W x').le_of_opNorm_le_of_le
+              (by rw [← dist_eq_norm]; exact hK.dist_le_mul x hx.2 x' hx'.2)
+              ((hB r hx.1).trans (Real.le_coe_toNNReal B))
+        _ = ↑(K * B.toNNReal) * dist x x' := by push_cast; ring
+    obtain ⟨r, hr, τ, hτ, h⟩ :=
+      exists_forall_mem_Ioo_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt_and_mem
+        hVc hVL (prod_mem_nhds Filter.univ_mem hs)
+    refine ⟨τ, hτ, fun t₁ ht₁ ↦ ?_⟩
+    obtain ⟨y, hy₀, hy⟩ := h t₁ ht₁ x₀ (mem_closedBall_self hr.le)
+    exact ⟨y, hy₀, fun t ht ↦ ⟨(hy t ht).1, (hy t ht).2.2⟩⟩
+  -- A Lebesgue number of the cover of `[a, b]` by these intervals is one length for all of it.
+  choose τ hτ hsol using hloc
+  obtain ⟨ε, hε, hετ⟩ := lebesgue_number_lemma_of_metric (isCompact_Icc (a := a) (b := b))
+    (c := fun c ↦ ball c (τ c)) (fun _ ↦ isOpen_ball)
+    (fun t _ ↦ mem_iUnion.2 ⟨t, mem_ball_self (hτ t)⟩)
+  refine ⟨ε, hε, fun t₀ ht₀ ↦ ?_⟩
+  obtain ⟨c, hc⟩ := hετ t₀ ht₀
+  rw [Real.ball_eq_Ioo, Real.ball_eq_Ioo] at hc
+  obtain ⟨y, hy₀, hy⟩ := hsol c t₀ (hc ⟨by linarith, by linarith⟩)
+  exact ⟨y, hy₀, fun t ht ↦ hy t (hc ht)⟩
 
 end

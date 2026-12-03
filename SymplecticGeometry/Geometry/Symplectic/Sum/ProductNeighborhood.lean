@@ -333,8 +333,10 @@ theorem mem_orthogonal_tangentRange_zeroSlice {τ : SmoothTwoForm J Q}
       ((zeroSlice J Q).isImmersion.tangentRange q ENat.coe_top_ne_zero) := by
   refine SymplecticForm.mem_orthogonal_iff.2 fun u hu ↦ ?_
   have hu2 : u.2 = 0 := (snd_eq_zero_iff_mem_tangentRange_zeroSlice q u).2 hu
-  rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, SmoothTwoForm.eval₂_prod_eq_add, hv,
-    hu2]
+  rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
+  refine (SmoothTwoForm.eval₂_prod_mk τ stdComplexSymplecticForm.constSmooth _
+    u.1 v.1 u.2 v.2).trans ?_
+  rw [hv, hu2]
   exact (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_right τ _ _)
     (SmoothBundleForm.eval₂_zero_left _ _ _)).trans (add_zero 0)
 
@@ -361,7 +363,7 @@ theorem symplecticNormalForm_zeroSlice {τ : SmoothTwoForm J Q}
     ((SmoothEmbedding.symplecticNormalSpace_def _ hτ q _).ge
       (mem_orthogonal_tangentRange_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl))).trans ?_
   -- The components of the vertical vectors `(0, z)` and `(0, z')` are `0` and `z`, `z'`.
-  exact ((SmoothTwoForm.eval₂_prod_eq_add τ _ _ ((0, z) : EQ × ℂ) ((0, z') : EQ × ℂ)).trans
+  exact ((SmoothTwoForm.eval₂_prod_mk τ _ _ 0 0 z z').trans
     (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_left τ _ _)
       (SymplecticForm.constSmooth_apply _ _ z z'))).trans (zero_add _)
 

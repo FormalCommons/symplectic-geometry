@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices
-import SymplecticGeometry.LinearAlgebra.FiniteDimensional.RestrictScalars
+import TauCeti.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.LineReach
 
 /-!
@@ -31,8 +31,8 @@ the volume of the ball of radius `2` in `E`
 
 That `A` is closed makes the set measurable
 (`IsClosed.setOfPred_exists_mem_add_smul_mem`, for the compact disc `closedBall 0 ρ`
-of `ℂ`); zero sets of polynomials are closed. A complex line has real dimension `2` by the
-tower law `Submodule.finrank_restrictScalars`.
+of `ℂ`); zero sets of polynomials are closed. A complex line has real dimension `2` by
+Tau Ceti's `Submodule.finrank_restrictScalars_real`.
 
 ## Main results
 
@@ -161,7 +161,7 @@ theorem volume_setOfPred_exists_add_smul_mem_le {A : Set E} (hA : IsClosed A) (v
         (volume (ball (0 : K) 1) * volume (ball (0 : Kᗮ) 1)) := by
       rw [lintegral_indicator_const measurableSet_ball, Measure.addHaar_closedBall _ _
         (by positivity)]
-      simp [K, Submodule.finrank_restrictScalars, finrank_span_singleton hv]
+      simp [K, Submodule.finrank_restrictScalars_real, finrank_span_singleton hv]
       ring
     _ ≤ N * ENNReal.ofReal ((ρ * ‖v‖) ^ 2) * volume (ball (0 : E) 2) := by
       gcongr

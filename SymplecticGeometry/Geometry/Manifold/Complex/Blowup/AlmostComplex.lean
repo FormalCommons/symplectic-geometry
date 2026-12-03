@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # The almost complex blowup
@@ -103,7 +104,7 @@ private theorem mem_cover_true {z : Blowup c} :
 
 /-- The two open sets cover the blowup. -/
 private theorem isOpenCover_cover : IsOpenCover (cover c) := by
-  refine IsOpenCover.mk (eq_top_iff.2 fun z _ ↦ Opens.mem_iSup.2 ?_)
+  refine IsOpenCover.of_forall_exists_mem fun z ↦ ?_
   rcases (Set.ext_iff.1 (GluedAlong.range_inl_union_range_inr (gluingHomeomorph c)) z).2
     (mem_univ z) with h | h
   · exact ⟨false, (mem_offDivisorOpens c).2 (by rwa [range_inl] at h)⟩
