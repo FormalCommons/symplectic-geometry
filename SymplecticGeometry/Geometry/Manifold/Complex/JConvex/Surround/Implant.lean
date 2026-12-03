@@ -10,11 +10,9 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Norm
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # The model handle function joined to the normal form near the attaching sphere
@@ -44,6 +42,16 @@ set `K = sphere 0 1`, with `O = Φ.target` and with `V₀` as the open set that 
 change. It gives `θ'`, smooth on `Φ.target` and equal to `θ` near every point off a set inside
 `Φ.target`, hence smooth on `M`.
 
+The file then assembles Step 5. After the normal form (`exists_normalForm`, with `N = 8`) and
+`θ'`, `exists_modelSurround_comp_modelChart_symm` gives the function `Ψ` inside the bent
+hypersurface on a handle `H γ = {t ≤ γ², s ≤ (1 + γ)²}`, read through `Φ`. The widths are chosen
+with the lemmas of `Surround/Shape/Handle.lean`: a shell around the sphere inside the set where
+`θ' = (1 + Ψst) ∘ Φ.symm`, and a handle `H γ'` inside `U` on whose part `s ≤ (1 - ε)²` the
+function `φ` is positive. A cutoff `β` between two handles
+(`exists_contDiff_eq_one_setOfPred_shape_le`) joins `θ'` to `(1 + Ψ) ∘ Φ.symm`: off `H γ` and
+where `s ≤ 4` we have `Ψ = Ψst`, so the join changes nothing near the shell, and below the
+shell both functions are positive.
+
 ## Main results
 
 * `SymplecticGeometry.exists_interpolate_const_add_modelHandle_comp_symm`: open sets
@@ -51,6 +59,10 @@ change. It gives `θ'`, smooth on `Φ.target` and equal to `θ` near every point
   `(1 + Ψst) ∘ Φ.symm` on `V`, to `θ` near every point off `W`, between the two everywhere,
   and strictly plurisubharmonic and without critical points on `W`, if `θ` has no critical
   point on `ι '' sphere 0 1`.
+* `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant`: a smooth `f` equal
+  to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with `0` a regular
+  value and the disc in `{f < 0}`, and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly
+  plurisubharmonic on `{f ≤ 0}`.
 
 ## References
 
@@ -166,15 +178,18 @@ plurisubharmonic on `{φ ≤ 0}` and with `0` a regular value, and let `ι : ℝ
 embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`, with
 `ι '' closedBall 0 1` inside an open set `U`. Write `(s, t) = shape p`,
 `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`. Then there are
-* a radial reparametrization `σ` of the disc fixing the sphere, and a chart `Φ` along `ι ∘ σ`,
-  holomorphic to order `8` along the core, with `θ` equal to the model level through `Φ` on
-  `V₀ ⊇ ι '' sphere 0 1` and to `φ` near every point off `W₀ ⊆ U ∩ Φ.target`, as
-  `exists_normalForm` gives them;
+* a diffeomorphism `σ` of `ℝᵏ` fixing the sphere and preserving the open unit ball, with
+  `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`, a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`,
+  holomorphic to order `8` along the core, and a smooth `θ` equal to the model level through
+  `Φ` on an open `V₀ ⊇ ι '' sphere 0 1` and to `φ` near every point off an open
+  `W₀ ⊆ U ∩ Φ.target` containing `V₀`, as `exists_normalForm` gives them;
 * a smooth `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on `V₁ ⊇ ι '' sphere 0 1`, to `θ` near every
   point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, and strictly plurisubharmonic
   without critical points on `W₁`;
-* `0 < γ < γ' < 1` with `H γ' ⊆ Φ.source` and `Φ '' H γ' ⊆ U`, and a smooth `Ψ` and `g` as
-  `exists_modelSurround_comp_modelChart_symm` gives them for `Φ` and `γ`;
+* `0 < γ < γ' < 1` with `H γ' ⊆ Φ.source` and `Φ '' H γ' ⊆ U`, and smooth `Ψ` and `g` as
+  `exists_modelSurround_comp_modelChart_symm` gives them for `Φ` and `γ`: `Ψ = Ψst` off `H γ`
+  where `s ≤ 4`, every critical point of `Ψ` in `H γ ∩ {Ψ ≤ -1}` is `0`, and `Ψ = e ∘ Ψst`
+  near the core where `s ≤ 4`, for a smooth `e` with `e' > 0`;
 * a smooth `f : M → ℝ` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
   `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal near every point of `{f ≤ 0}` to `θ'` or, at the
   points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, with `0` a regular value and
@@ -316,21 +331,11 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     hmodel γ ⟨hγ0, by linarith [hε.2]⟩
   -- Step 7: the cutoff `β`, equal to `1` on `H (γ' / 2)` and supported in `H (3 γ' / 4)`.
   have hshape := continuous_shape (k := k) (m := m)
-  obtain ⟨β, hβ, hβr, hβs, hβ1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
-    (s := {p | (shape p).2 < (3 * γ' / 4) ^ 2 ∧ (shape p).1 < (1 + 3 * γ' / 4) ^ 2})
-    (t := Hs (γ' / 2))
-    ((isOpen_lt (continuous_snd.comp hshape) continuous_const).inter
-      (isOpen_lt (continuous_fst.comp hshape) continuous_const))
-    ((isClosed_le (continuous_snd.comp hshape) continuous_const).inter
-      (isClosed_le (continuous_fst.comp hshape) continuous_const))
-    (fun p hp ↦ ⟨hp.1.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero),
-      hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩)
-  have hβ01 (p) : 0 ≤ β p ∧ β p ≤ 1 := hβr (mem_range_self p)
-  have hβ0 (p) (hp : p ∉ Hs (3 * γ' / 4)) : β p = 0 := by
-    by_contra hne
-    have : p ∈ Function.support β := hne
-    rw [hβs] at this
-    exact hp ⟨this.1.le, this.2.le⟩
+  obtain ⟨β, hβ, hβ01, hβ1, hβ0⟩ :=
+    exists_contDiff_eq_one_setOfPred_shape_le (k := k) (m := m) (a := γ' / 2) (b := 3 * γ' / 4)
+      (by positivity) (by linarith)
+  replace hβ0 (p) (hp : p ∉ Hs (3 * γ' / 4)) : β p = 0 :=
+    not_not.1 fun h ↦ hp ⟨(hβ0 p h).1.le, (hβ0 p h).2.le⟩
   -- The handle `H (3 γ' / 4)` and its image `K`, outside which `f` is `θ'`.
   have hγ₄ : Hs (3 * γ' / 4) ⊆ Hs γ' := hHmono (by positivity) (by linarith)
   set K := Φ '' Hs (3 * γ' / 4)
@@ -377,7 +382,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       exact ⟨hp.1.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero),
         hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩
     filter_upwards [hO.mem_nhds hpO] with y ⟨hyt, hy⟩
-    simp only [hfdef, hyt, ↓reduceIte, (hβ1 _).1 ⟨hy.1.le, hy.2.le⟩, one_mul, add_sub_cancel]
+    simp only [hfdef, hyt, ↓reduceIte, hβ1 _ hy.1.le hy.2.le, one_mul, add_sub_cancel]
   -- The main check: near a point of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm`.
   have hcases (x) (hx : f x ≤ 0) : f =ᶠ[𝓝 x] θ' ∨ x ∈ Φ '' Hs γ ∧ f =ᶠ[𝓝 x] Ψ₁ := by
     by_cases hxK : x ∉ K
@@ -443,7 +448,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hθ'psh (x) (hx : θ' x ≤ 0) : IsManifoldStrictlyPlurisubharmonicAt E θ' x := by
     by_cases hxW : x ∈ W₁
     · exact hθ's x hxW
-    exact (hθs x (.inr (by simpa [(hθ'θ x hxW).eq_of_nhds] using hx))).congr_of_eventuallyEq (hθ'θ x hxW)
+    exact (hθs x (.inr (by simpa [(hθ'θ x hxW).eq_of_nhds] using hx))).congr_of_eventuallyEq
+      (hθ'θ x hxW)
   -- The reparametrization `h`.
   set hh : ℝ → ℝ := fun y ↦ g (y - 1) - g (-1) with hhdef
   have hhd : ContDiff ℝ ∞ hh := (hg.comp (contDiff_id.sub contDiff_const)).sub contDiff_const

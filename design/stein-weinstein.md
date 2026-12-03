@@ -3035,7 +3035,7 @@ containing `ι '' closedBall 0 1`:
     no `g` and 14d20 took its `h` by compactness (item 5 of *The route
     past the points of slope one (#12632)*). On the route of one bent
     hypersurface, 14d8 gives `g`, 14d20 sets `h y = g (y - 1) - g (-1)`,
-    and the one choice by compactness is made inside 14d8 (item 6 of
+    and the one choice by compactness that `h` needs is made inside 14d8 (item 6 of
     *The function inside the bent hypersurface (#13192)*).
   - *What #12158 and #12159 must give.* Constants that depend on `a`,
     `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
@@ -12758,8 +12758,8 @@ containing `ι '' closedBall 0 1`:
   6. *Where `h` is chosen, and 14d20.* The only choice by compactness
      is `C` in step 2 of item 4. It comes after `Φ` and `γ`, and
      nothing depends on it but `g₀`, `ω`, `F` and `Ψ`. Row 14d20 takes
-     `Ψ` and `g` from item 3 and `h y = g (y - 1) - g (-1)`, and makes
-     no choice by compactness of its own; its statement, the order of
+     `Ψ` and `g` from item 3 and `h y = g (y - 1) - g (-1)`, and needs
+     no choice by compactness for `h`; its statement, the order of
      its choices and its checks are those of *`Surround/Implant.lean`*
      (row 14d20) below. The statements of
      `IsJOrthogonallyAttached.exists_surround` and
@@ -13466,7 +13466,7 @@ containing `ι '' closedBall 0 1`:
   `Ψ ≤ -1` by row 14d8. Elsewhere on `{f ≤ 0}` it holds because `θ'`
   is strictly plurisubharmonic there and `h` is convex and increasing
   (Tau Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`). The
-  one choice by compactness is made inside row 14d8, after `Φ` and
+  one choice by compactness that `h` needs is made inside row 14d8, after `Φ` and
   `γ`. Outside `U`, `h ∘ f` is `h ∘ φ`, which is why `exists_surround`
   is stated with an `h`. No neighbourhood depends on `h`.
 
@@ -13486,17 +13486,23 @@ containing `ι '' closedBall 0 1`:
     `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
     an open set containing `ι '' closedBall 0 1`. There are:
     - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`;
+      `O = univ`, for `U` and for `N = 8`; of their properties the
+      statement keeps that `σ` fixes the sphere and preserves the open
+      unit ball, that `ι ∘ σ` is attached, that `Φ ∘ modelDisc k m = ι ∘ σ`
+      with `IsHolomorphicToOrderAlongCore 8 Φ`, and that `θ` is smooth,
+      the model level on `V₀` and `φ` near every point off `W₀`;
     - open sets `V₁ ⊆ W₁` with `ι '' sphere 0 1 ⊆ V₁` and
       `W₁ ⊆ V₀ ∩ Φ.target`, and a smooth `θ' : M → ℝ` with
       `θ' = (1 + Ψst) ∘ Φ.symm` on `V₁`, `θ' =ᶠ[𝓝 x] θ` for every
-      `x ∉ W₁`, and, at every point of `W₁`, `θ'` between `θ` and
-      `(1 + Ψst) ∘ Φ.symm`, strictly plurisubharmonic and with nonzero
-      differential;
+      `x ∉ W₁`, `θ'` between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and,
+      at every point of `W₁`, `θ'` strictly plurisubharmonic and with
+      nonzero differential;
     - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source` and
       `Φ '' H γ' ⊆ U`;
     - `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` (row
-      14d8) gives them for `Φ` and `γ`;
+      14d8) gives them for `Φ` and `γ`, with their smoothness, `Ψ = Ψst`
+      off `H γ` where `s ≤ 4`, the critical points of `Ψ` and
+      `Ψ = e ∘ Ψst` near the core;
     - a smooth `f : M → ℝ`.
     They satisfy:
     - `f =ᶠ[𝓝 x] φ` for every `x ∉ W₀ ∪ Φ '' H γ'`;
@@ -13553,12 +13559,14 @@ containing `ι '' closedBall 0 1`:
        `γ`, and `h y = g (y - 1) - g (-1)`, so that
        `h ∘ (1 + Ψ) = g ∘ Ψ - g (-1)`. `h` depends on `γ` and on `Φ`,
        and nothing is chosen after it.
-    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on `H γ`
-       and with compact support inside `H γ'`: Mathlib's
-       `exists_contDiff_support_eq_eq_one_iff` for the closed set `H γ`
-       and the open set `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`,
-       `γ < γ'' < γ'`,
-       whose closure `H γ''` lies in `H γ'`. Then
+    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on
+       `H γ₂`, a neighbourhood of `H γ`, and with compact support inside
+       `H γ'`: `exists_contDiff_eq_one_setOfPred_shape_le`
+       (`Surround/Shape/Handle.lean`, from Mathlib's
+       `exists_contDiff_support_eq_eq_one_iff`) for `γ < γ₂ < γ'' < γ'`,
+       vanishing off `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`,
+       whose closure `H γ''` lies in `H γ'`. As `β = 1` near `H γ`,
+       `f` is the model near every point of `Φ '' H γ`. Then
        `f = θ' + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ')` on `Φ.target`,
        and `f = θ'` elsewhere.
 

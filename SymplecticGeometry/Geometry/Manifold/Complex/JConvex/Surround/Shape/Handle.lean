@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 import SymplecticGeometry.Topology.Order.Compact
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # Handles around the model disc
@@ -42,6 +43,12 @@ neighbourhood of either contains a member of arbitrarily small width
   `{s ≤ r²}` of a handle inside an open set around `ι₀ (closedBall 0 r)`;
 * `SymplecticGeometry.exists_setOfPred_shape_le_subset`: a handle inside an open set around
   `ι₀ (closedBall 0 1)`.
+
+A smooth cutoff between two handles:
+
+* `SymplecticGeometry.exists_contDiff_eq_one_setOfPred_shape_le`: for `0 ≤ a < b`, a smooth
+  function with values in `[0, 1]`, equal to `1` on the handle of width `a` and vanishing
+  off the open handle `{t < b², s < (1 + b)²}`.
 
 These are the choices of small constants by compactness in the proof of Theorem 8.5 of
 [CieliebakEliashberg2012] (its Step 5).
@@ -240,6 +247,29 @@ theorem exists_setOfPred_shape_le_subset
     (hDO : modelDisc k m '' closedBall 0 1 ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ O := by
   simpa using exists_setOfPred_shape_le_inter_subset isClosed_univ hO (by simpa using hDO) hγ₀
+
+/-- For `0 ≤ a < b` there is a smooth `β` with values in `[0, 1]`, equal to `1` on the handle
+`{p | t p ≤ a ^ 2 ∧ s p ≤ (1 + a) ^ 2}` and vanishing off the open handle
+`{p | t p < b ^ 2 ∧ s p < (1 + b) ^ 2}`. -/
+theorem exists_contDiff_eq_one_setOfPred_shape_le {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
+    ∃ β : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ ∞ β ∧
+      (∀ p, β p ∈ Icc 0 1) ∧
+      (∀ p, (shape p).2 ≤ a ^ 2 → (shape p).1 ≤ (1 + a) ^ 2 → β p = 1) ∧
+      ∀ p, β p ≠ 0 → (shape p).2 < b ^ 2 ∧ (shape p).1 < (1 + b) ^ 2 := by
+  have hc := continuous_shape (k := k) (m := m)
+  obtain ⟨β, hβ, hβr, hβs, hβ1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
+    (s := {p | (shape p).2 < b ^ 2 ∧ (shape p).1 < (1 + b) ^ 2})
+    (t := {p | (shape p).2 ≤ a ^ 2 ∧ (shape p).1 ≤ (1 + a) ^ 2})
+    ((isOpen_lt (continuous_snd.comp hc) continuous_const).inter
+      (isOpen_lt (continuous_fst.comp hc) continuous_const))
+    ((isClosed_le (continuous_snd.comp hc) continuous_const).inter
+      (isClosed_le (continuous_fst.comp hc) continuous_const))
+    (fun p hp ↦ ⟨hp.1.trans_lt (pow_lt_pow_left₀ hab ha two_ne_zero),
+      hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by linarith) two_ne_zero)⟩)
+  refine ⟨β, hβ, fun p ↦ hβr (mem_range_self p), fun p ht hs ↦ (hβ1 p).1 ⟨ht, hs⟩,
+    fun p hp ↦ ?_⟩
+  have : p ∈ Function.support β := hp
+  rwa [hβs] at this
 
 end Handle
 
