@@ -98,7 +98,7 @@ open scoped ContDiff
 namespace SymplecticGeometry
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace W]
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W}
   {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
@@ -109,7 +109,7 @@ namespace IsStrongFilling
 Liouville on all of `W` and `W` compact, the points `ψ_u (0, x)` of the completion, `u ∈ ℝ`,
 `x ∈ ∂W`, where `ψ` is the flow of its Liouville field, are exactly those whose forward
 trajectory leaves the image of `W`. -/
-theorem range_flowOf_completionField_completionEnd_zero [CompactSpace W]
+theorem range_flowOf_completionField_completionEnd_zero
     (h : IsStrongFilling σ univ Y) :
     range (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         flowOf h.completionField p.1 (h.completionEnd (0, p.2))) =
@@ -120,7 +120,7 @@ theorem range_flowOf_completionField_completionEnd_zero [CompactSpace W]
 /-- **The flow-out of the boundary is injective.** For a strong filling `(W, σ, Y)` with `Y`
 Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to the
 completion, where `ψ` is the flow of its Liouville field, is injective. -/
-theorem injective_flowOf_completionField_completionEnd_zero [CompactSpace W]
+theorem injective_flowOf_completionField_completionEnd_zero
     (h : IsStrongFilling σ univ Y) :
     Injective (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         flowOf h.completionField p.1 (h.completionEnd (0, p.2))) :=
@@ -133,7 +133,7 @@ theorem injective_flowOf_completionField_completionEnd_zero [CompactSpace W]
 with `Y` Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to
 the completion, where `ψ` is the flow of its Liouville field, is a smooth local
 diffeomorphism. -/
-theorem isLocalDiffeomorph_flowOf_completionField_completionEnd_zero [CompactSpace W]
+theorem isLocalDiffeomorph_flowOf_completionField_completionEnd_zero
     (h : IsStrongFilling σ univ Y) :
     IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) ∞
       (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦

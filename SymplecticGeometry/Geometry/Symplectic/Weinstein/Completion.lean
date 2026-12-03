@@ -82,12 +82,16 @@ open scoped Manifold ContDiff Topology
 namespace SymplecticGeometry
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W]
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
   {f : W → ℝ} {c : ℝ}
 
 namespace IsWeinsteinDomain
+
+section
+
+variable [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
 
 /-! ### The function on the end -/
 
@@ -154,46 +158,6 @@ private theorem completionFunction_toCompletion (hδ0 : 0 < δ) (hδ : 2 * δ < 
   · exact completionFunction_toCompletion_of_not hz
 
 /-! ### The derivative of `f` along the collar -/
-
-/-- On a thin collar `[-2δ, 0] × ∂W`, the derivative `df(Y)` along the lines of `Φ` is bounded
-below by a positive constant. -/
-private theorem exists_lt_mvfderiv [CompactSpace W] (hW : IsWeinsteinDomain σ Y f c) :
-    ∃ a > 0, ∃ δ > 0, 2 * δ < hW.isStrongFilling.collarWidth ∧
-      ∀ s ∈ Icc (-(2 * δ)) 0, ∀ x,
-        a < mvfderiv (𝓡∂ (n + 1)) f (hW.isStrongFilling.collarFlow (s, x))
-        (Y (hW.isStrongFilling.collarFlow (s, x))) := by
-  set h := hW.isStrongFilling
-  have hD : Continuous fun p ↦ mvfderiv (𝓡∂ (n + 1)) f p (Y p) :=
-    (hW.contMDiff.contMDiff_mvfderiv_apply (m := 0) (by simp)).continuous.comp
-      h.isOutwardPointingField.contMDiff.continuous
-  -- A positive lower bound on the compact boundary.
-  obtain ⟨b, hb, hbx⟩ := isCompact_univ.exists_forall_le'
-    (hD.comp continuous_subtypeVal).continuousOn (a := 0) fun x _ ↦ hW.mvfderiv_pos x.val x.property
-  -- The set where `df(Y) > b / 2` is the trace of an open set of the completion.
-  obtain ⟨O, hO, hOp⟩ := (h.contMDiff_toCompletion.continuous.isClosedEmbedding
-    h.injective_toCompletion).isInducing.isOpen_iff.1 (isOpen_lt (continuous_const (y := b / 2)) hD)
-  -- By the tube lemma, the end map sends a uniform neighbourhood of `{0} × ∂W` into it.
-  have hev : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ (univ : Set ((𝓡∂ (n + 1)).boundary W)),
-      h.completionEnd (s, x) ∈ O := by
-    refine isCompact_univ.eventually_forall_of_forall_eventually fun x _ ↦ ?_
-    have hq : ((0 : ℝ), x) ∈ Ioi (-h.collarWidth) ×ˢ (univ : Set ((𝓡∂ (n + 1)).boundary W)) :=
-      ⟨neg_lt_zero.2 h.collarWidth_pos, trivial⟩
-    have hc := h.contMDiffOn_completionEnd.continuousOn.continuousAt
-      ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq)
-    refine hc.preimage_mem_nhds (hO.mem_nhds ?_)
-    rw [h.completionEnd_zero, ← mem_preimage, hOp]
-    exact (half_lt_self hb).trans_le (hbx x (mem_univ x))
-  obtain ⟨η, hη, hηO⟩ := Metric.eventually_nhds_iff.1 hev
-  have hε := h.collarWidth_pos
-  refine ⟨b / 2, half_pos hb, min η h.collarWidth / 4, by positivity, by
-    linarith [min_le_right η h.collarWidth], fun s hs x ↦ ?_⟩
-  have hsη : dist s 0 < η := by
-    rw [Real.dist_eq, sub_zero, abs_of_nonpos hs.2]
-    linarith [hs.1, min_le_left η h.collarWidth]
-  have hsε : s ∈ Ioc (-h.collarWidth) 0 := ⟨by linarith [hs.1, min_le_right η h.collarWidth], hs.2⟩
-  have := hηO hsη x (mem_univ x)
-  rw [h.completionEnd_eq_toCompletion hsε, ← mem_preimage, hOp] at this
-  exact this
 
 /-- On the thin collar, `f ∘ Φ` lies below `c + a s`. -/
 private theorem comp_collarFlow_le (hW : IsWeinsteinDomain σ Y f c) {a δ : ℝ}
@@ -352,8 +316,54 @@ private theorem le_completionFunction (hε : 0 < ε) (hδ0 : 0 < δ) (hδ : 2 * 
     rw [completionFunction_toCompletion_of_not hz]
     exact (min_le_left _ _).trans (hm p)
 
+end
+
+/-! ### Compact `W` -/
+
+variable [CompactSpace W] {ε δ : ℝ}
+
+/-- On a thin collar `[-2δ, 0] × ∂W`, the derivative `df(Y)` along the lines of `Φ` is bounded
+below by a positive constant. -/
+private theorem exists_lt_mvfderiv (hW : IsWeinsteinDomain σ Y f c) :
+    ∃ a > 0, ∃ δ > 0, 2 * δ < hW.isStrongFilling.collarWidth ∧
+      ∀ s ∈ Icc (-(2 * δ)) 0, ∀ x,
+        a < mvfderiv (𝓡∂ (n + 1)) f (hW.isStrongFilling.collarFlow (s, x))
+        (Y (hW.isStrongFilling.collarFlow (s, x))) := by
+  set h := hW.isStrongFilling
+  have hD : Continuous fun p ↦ mvfderiv (𝓡∂ (n + 1)) f p (Y p) :=
+    (hW.contMDiff.contMDiff_mvfderiv_apply (m := 0) (by simp)).continuous.comp
+      h.isOutwardPointingField.contMDiff.continuous
+  -- A positive lower bound on the compact boundary.
+  obtain ⟨b, hb, hbx⟩ := isCompact_univ.exists_forall_le'
+    (hD.comp continuous_subtypeVal).continuousOn (a := 0) fun x _ ↦ hW.mvfderiv_pos x.val x.property
+  -- The set where `df(Y) > b / 2` is the trace of an open set of the completion.
+  obtain ⟨O, hO, hOp⟩ := (h.contMDiff_toCompletion.continuous.isClosedEmbedding
+    h.injective_toCompletion).isInducing.isOpen_iff.1 (isOpen_lt (continuous_const (y := b / 2)) hD)
+  -- By the tube lemma, the end map sends a uniform neighbourhood of `{0} × ∂W` into it.
+  have hev : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ (univ : Set ((𝓡∂ (n + 1)).boundary W)),
+      h.completionEnd (s, x) ∈ O := by
+    refine isCompact_univ.eventually_forall_of_forall_eventually fun x _ ↦ ?_
+    have hq : ((0 : ℝ), x) ∈ Ioi (-h.collarWidth) ×ˢ (univ : Set ((𝓡∂ (n + 1)).boundary W)) :=
+      ⟨neg_lt_zero.2 h.collarWidth_pos, trivial⟩
+    have hc := h.contMDiffOn_completionEnd.continuousOn.continuousAt
+      ((isOpen_Ioi.prod isOpen_univ).mem_nhds hq)
+    refine hc.preimage_mem_nhds (hO.mem_nhds ?_)
+    rw [h.completionEnd_zero, ← mem_preimage, hOp]
+    exact (half_lt_self hb).trans_le (hbx x (mem_univ x))
+  obtain ⟨η, hη, hηO⟩ := Metric.eventually_nhds_iff.1 hev
+  have hε := h.collarWidth_pos
+  refine ⟨b / 2, half_pos hb, min η h.collarWidth / 4, by positivity, by
+    linarith [min_le_right η h.collarWidth], fun s hs x ↦ ?_⟩
+  have hsη : dist s 0 < η := by
+    rw [Real.dist_eq, sub_zero, abs_of_nonpos hs.2]
+    linarith [hs.1, min_le_left η h.collarWidth]
+  have hsε : s ∈ Ioc (-h.collarWidth) 0 := ⟨by linarith [hs.1, min_le_right η h.collarWidth], hs.2⟩
+  have := hηO hsη x (mem_univ x)
+  rw [h.completionEnd_eq_toCompletion hsε, ← mem_preimage, hOp] at this
+  exact this
+
 /-- The sublevels of the function on the completion are compact. -/
-private theorem isCompact_preimage_Iic_completionFunction [CompactSpace W]
+private theorem isCompact_preimage_Iic_completionFunction
     (hW : IsWeinsteinDomain σ Y f c) (hε : 0 < ε) (hδ0 : 0 < δ)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) (b : ℝ) :
     IsCompact (completionFunction hW.isStrongFilling f c ε δ ⁻¹' Iic b) := by
@@ -390,7 +400,7 @@ proper and bounded below, such that
 * `F` is `f` on `W` away from the image of `(-δ, 0] × ∂W` under the collar map;
 * `F (s, x) = c + ε (eˢ − 1)` on the end `s ≥ 0`;
 * `dF(Ŷ) > 0` on the image of `(-2δ, ∞) × ∂W`. -/
-theorem exists_completion_function [CompactSpace W] (hW : IsWeinsteinDomain σ Y f c) :
+theorem exists_completion_function (hW : IsWeinsteinDomain σ Y f c) :
     ∃ ε > 0, ∃ δ > 0, 2 * δ < hW.isStrongFilling.collarWidth ∧
       ∃ F : hW.isStrongFilling.Completion → ℝ, ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ F ∧
         (∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
@@ -422,7 +432,7 @@ compact Weinstein domain, and `Ŵ` the completion of its Liouville domain, with 
 `F : Ŵ → ℝ` a smooth function, proper and bounded below, that is `f` on `W` away from the image
 of `(-δ, 0] × ∂W` under the collar map, with `dF(Ŷ) > 0` on the image of `(-2δ, ∞) × ∂W` under
 the end map. Then `(ω̂, Ŷ, F)` is a Weinstein structure on `Ŵ`. -/
-theorem isWeinsteinStructure_completion [CompactSpace W] (hW : IsWeinsteinDomain σ Y f c)
+theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
     (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
     {F : hW.isStrongFilling.Completion → ℝ}
     (hF : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ F)
@@ -479,7 +489,7 @@ structure on `Ŵ` and
 * `F` is `f` on `W` away from the image of `(-δ, 0] × ∂W` under the collar map;
 * `F (s, x) = c + ε (eˢ − 1)` on the end `s ≥ 0`;
 * `dF(Ŷ) > 0` on the image of `(-2δ, ∞) × ∂W`. -/
-theorem exists_isWeinsteinStructure_completion [CompactSpace W]
+theorem exists_isWeinsteinStructure_completion
     (hW : IsWeinsteinDomain σ Y f c) :
     ∃ ε > 0, ∃ δ > 0, 2 * δ < hW.isStrongFilling.collarWidth ∧
       ∃ F : hW.isStrongFilling.Completion → ℝ,
