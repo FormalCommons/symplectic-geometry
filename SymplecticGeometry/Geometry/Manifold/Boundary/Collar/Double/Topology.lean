@@ -35,7 +35,7 @@ collar is a closed connected manifold. The instance `T2Space` follows Tau Ceti's
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 -/
 

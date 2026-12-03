@@ -102,7 +102,7 @@ depth less than `1 / 2`, and the closed discs of radius `3 / 2`, then satisfy th
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §2.7 (the first Chern number of bundles over surfaces).
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 * John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
   Chapter 1 (the smooth manifold chart lemma, and the Hausdorff condition on a glued space).

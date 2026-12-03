@@ -104,8 +104,7 @@ and for `-ω`; neither needs `L` to be compact.
 ## References
 
 * [P. Seidel, *Floer homology and the symplectic isotopy problem*][Seidel1997Thesis], Lemma 2.2(b).
-* M. Hirsch, *Differential Topology*, Graduate Texts in Mathematics 33, Springer, 1976,
-  Chapter 4, §5.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, §5.
 -/
 
 public section

@@ -38,7 +38,7 @@ fixes a neighbourhood of `A`.
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 8, §8.1.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §8.1.
 -/
 
 public noncomputable section
