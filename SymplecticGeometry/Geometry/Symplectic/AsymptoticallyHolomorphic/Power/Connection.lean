@@ -214,6 +214,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
   rw [AssociatedBundle.connectionTerm_apply_apply, AssociatedBundle.localPotential_apply,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
     RoughForm.mapCoeff_apply, toSpanSingleton_circleLieGenerator_apply,
+    smul_circleLieGeneratorModel,
     PowerModel.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
   -- At `x`, `e` reads `[σ_x x, z]` as `z`, so it commutes with complex scalars.
   rw [Trivialization.symmL_apply _ hxe, Trivialization.continuousLinearMapAt_apply,
@@ -317,7 +318,7 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
   rw [powerConnection_def, AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
-    toSpanSingleton_circleLieGenerator_apply,
+    toSpanSingleton_circleLieGenerator_apply, smul_circleLieGeneratorModel,
     PowerModel.fundamentalLinearMap_smul_circleLieGenerator]
 
 /-! ### Smoothness -/
