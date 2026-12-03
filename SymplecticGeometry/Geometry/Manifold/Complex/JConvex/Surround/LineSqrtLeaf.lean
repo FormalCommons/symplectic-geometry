@@ -163,6 +163,15 @@ theorem lineSqrtLeafSlope_mem_Icc (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1 / 100) 
   have h₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
   constructor <;> nlinarith [pow_nonneg hb 3, h₂]
 
+/-- For `γ ∈ (0, 1 / 100]`, `D ≤ 11 b / 10`, with `b = lineSqrtLeafQuadSlope γ` and
+`D = lineSqrtLeafSlope γ`. -/
+theorem lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    lineSqrtLeafSlope γ ≤ 11 * lineSqrtLeafQuadSlope γ / 10 := by
+  have hb₀ := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  rw [lineSqrtLeafSlope_def]
+  nlinarith [mul_pos hb₀ hb₀, mul_le_mul_of_nonneg_left hb₁ (mul_pos hb₀ hb₀).le]
+
 /-! ### The profile -/
 
 /-- **The profile from the line `1 + D r` to the standard shape `√(1 + 64 r²)`.** With
