@@ -29,7 +29,7 @@ chart expression of `glueCocycle g s t b`, where `s = glueIndex U x` and `t = gl
 the sides of `x` and `y` (`true` for `U`): the identity for charts on the same side, the fibre
 map of `g.hom` from `V` to `U`, and that of `g.inv` from `U` to `V`. Its continuity comes from
 that of the chart expressions, in charts of `A` at arbitrary points, of a morphism between
-pullbacks to a subset (`continuousOn_inChartCoordinates_fiberMap_pullback_subtypeVal`), and the
+pullbacks to a subset (Tau Ceti's `continuousOn_pullback_inChartCoordinates`), and the
 cocycle condition from `g.hom ≫ g.inv = 𝟙` and `g.inv ≫ g.hom = 𝟙` (`glueCocycle_comp`).
 
 ## Main definitions and results
@@ -175,43 +175,6 @@ section ChartExpression
 
 variable {A D : FiniteRankBundleCore 𝕜 B} {W : Set B}
 
-/-- The chart expression, in any two charts of `A` and `D`, of a morphism between the
-restrictions of `A` and `D` to a subset `W` is continuous where both charts are defined. -/
-theorem continuousOn_inChartCoordinates_fiberMap_pullback_subtypeVal
-    (a : A.pullback (ContinuousMap.subtypeVal W) ⟶ D.pullback (ContinuousMap.subtypeVal W))
-    (x y : B) :
-    ContinuousOn (fun w : W ↦ A.core.inChartCoordinates D.core x y w (a.fiberMap w))
-      (Subtype.val ⁻¹' (A.core.baseSet x ∩ D.core.baseSet y)) := by
-  have hopen : ∀ s : Set B, IsOpen s → IsOpen (Subtype.val ⁻¹' s : Set W) :=
-    fun s hs ↦ hs.preimage continuous_subtypeVal
-  intro w₀ hw₀
-  set b₀ : B := w₀.val
-  -- Read the morphism in the charts at `b₀` of the two pullbacks, then change charts.
-  set S : Set W := Subtype.val ⁻¹' (A.core.baseSet b₀ ∩ D.core.baseSet b₀)
-  have hS : IsOpen S := hopen _ ((A.core.isOpen_baseSet _).inter (D.core.isOpen_baseSet _))
-  have hw₀S : w₀ ∈ S := ⟨A.mem_baseSet_self b₀, D.mem_baseSet_self b₀⟩
-  have h₁ : ContinuousAt (fun w : W ↦ A.core.inChartCoordinates D.core b₀ b₀ w (a.fiberMap w))
-      w₀ := by
-    have := VectorBundleCore.continuousOn_inChartCoordinates (i := w₀) (j := w₀)
-      a.continuous_fiberMap.continuousOn
-    simp only [inChartCoordinates_pullback] at this
-    exact this.continuousAt (hS.mem_nhds hw₀S)
-  have hcc : ∀ (C : FiniteRankBundleCore 𝕜 B) (i j : B), b₀ ∈ C.core.baseSet i →
-      b₀ ∈ C.core.baseSet j → ContinuousAt (fun w : W ↦ C.core.coordChange i j w) w₀ :=
-    fun C i j hi hj ↦ ((C.core.continuousOn_coordChange i j).continuousAt
-      (((C.core.isOpen_baseSet i).inter (C.core.isOpen_baseSet j)).mem_nhds ⟨hi, hj⟩)).comp
-      continuous_subtypeVal.continuousAt
-  have h₂ := hcc D b₀ y (D.mem_baseSet_self b₀) hw₀.2
-  have h₃ := hcc A x b₀ hw₀.1 (A.mem_baseSet_self b₀)
-  refine ((h₂.clm_comp (h₁.clm_comp h₃)).congr ?_).continuousWithinAt
-  have hT : IsOpen (S ∩ Subtype.val ⁻¹' (A.core.baseSet x ∩ D.core.baseSet y)) :=
-    hS.inter (hopen _ ((A.core.isOpen_baseSet _).inter (D.core.isOpen_baseSet _)))
-  filter_upwards [hT.mem_nhds ⟨hw₀S, hw₀⟩] with w hw
-  ext v
-  simp only [ContinuousLinearMap.comp_apply, inChartCoordinates_core_apply]
-  rw [D.core.coordChange_comp _ _ _ _ ⟨⟨D.mem_baseSet_self _, hw.1.2⟩, hw.2.2⟩,
-    A.core.coordChange_comp _ _ _ _ ⟨⟨hw.2.1, hw.1.1⟩, A.mem_baseSet_self _⟩]
-
 /-- The chart expression, in any two charts of `A` and `D`, of a family of fibre maps that agrees
 over an open set `W` with a morphism between the restrictions of `A` and `D` to `W` is continuous
 where both charts are defined and on `W`. -/
@@ -221,13 +184,15 @@ theorem continuousOn_inChartCoordinates_of_eq_fiberMap_pullback_subtypeVal (hW :
     (x y : B) :
     ContinuousOn (fun b ↦ A.core.inChartCoordinates D.core x y b (f b))
       (A.core.baseSet x ∩ D.core.baseSet y ∩ W) := by
+  have ha := continuousOn_pullback_inChartCoordinates a x y
+  simp only [ContinuousMap.subtypeVal_apply, ← inChartCoordinates_core] at ha
   intro b hb
   have hopen : IsOpen (A.core.baseSet x ∩ D.core.baseSet y) :=
     (A.core.isOpen_baseSet x).inter (D.core.isOpen_baseSet y)
   refine ContinuousAt.continuousWithinAt ?_
   rw [← hW.isOpenEmbedding_subtypeVal.continuousAt_iff (x := ⟨b, hb.2⟩)]
-  refine ((continuousOn_inChartCoordinates_fiberMap_pullback_subtypeVal a x y ⟨b, hb.2⟩
-    hb.1).continuousAt ((hopen.preimage continuous_subtypeVal).mem_nhds hb.1)).congr
+  refine ((ha ⟨b, hb.2⟩ hb.1).continuousAt
+    ((hopen.preimage (ContinuousMap.subtypeVal W).continuous).mem_nhds hb.1)).congr
     (Eventually.of_forall fun w ↦ ?_)
   simp only [Function.comp_apply, hf]
 

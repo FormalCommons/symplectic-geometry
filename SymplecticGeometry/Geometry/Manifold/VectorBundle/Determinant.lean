@@ -35,8 +35,8 @@ that of a `C^n` vector bundle over `𝕜`.
 
 This file shows that Tau Ceti's determinant line `TauCeti.DetBundle 𝕜' G E` is then a `C^n` line
 bundle over `𝕜`. Its trivializations are induced by those of `E`
-(`TauCeti.DetBundle.exists_eq_trivialization`), and its coordinate changes are multiplication by
-the determinants over `𝕜'` of the coordinate changes of `E`
+(`TauCeti.DetBundle.exists_eq_trivialization_of_memTrivializationAtlas`), and its coordinate
+changes are multiplication by the determinants over `𝕜'` of the coordinate changes of `E`
 (`TauCeti.DetBundle.coordChangeL_trivialization`). The coordinate changes of `E` over `𝕜'` are
 `C^n` over `𝕜` (`contMDiffOn_coordChangeL_of_restrictScalars`), and the determinant is a
 polynomial, so it is `C^n` over `𝕜'` (`ContinuousLinearMap.contDiff_det`), hence over `𝕜`.
@@ -130,8 +130,8 @@ a smooth complex vector bundle over a real manifold is a smooth complex line bun
 instance contMDiffVectorBundle_of_restrictScalars :
     ContMDiffVectorBundle n 𝕜' (DetBundle 𝕜' G E) I where
   contMDiffOn_coordChangeL e e' _ _ := by
-    obtain ⟨e₀, _, rfl⟩ := exists_eq_trivialization e
-    obtain ⟨e₀', _, rfl⟩ := exists_eq_trivialization e'
+    obtain ⟨e₀, _, rfl⟩ := exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e›
+    obtain ⟨e₀', _, rfl⟩ := exists_eq_trivialization_of_memTrivializationAtlas ‹MemTrivializationAtlas e'›
     rw [trivialization_baseSet, trivialization_baseSet]
     have hdet : ContMDiffOn I 𝓘(𝕜, 𝕜') n
         (fun b ↦ (e₀.coordChangeL 𝕜' e₀' b : G →L[𝕜'] G).det)
