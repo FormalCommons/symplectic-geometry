@@ -161,16 +161,6 @@ def struweShape (δ K c r : ℝ) : ℝ :=
 theorem struweShape_def (δ K c r : ℝ) :
     struweShape δ K c r = c + ∫ u in K * δ..r, 1 / √(log (u / δ)) := (rfl)
 
-/-- Lower bounds for the parameter `K = exp (4 / d²)` of Struwe's shape when `d` is small: for
-`0 < d ≤ c`, the exponent `4 / d²` is at least `4 / c²`, and `exp (4 / d²)` is at least the
-quadratic Taylor polynomial `1 + x + x² / 2` of `exp` at `x = 4 / c²`. -/
-theorem four_div_sq_le_and_quadratic_le_exp {c d : ℝ} (hd : 0 < d) (hdc : d ≤ c) :
-    4 / c ^ 2 ≤ 4 / d ^ 2 ∧ 1 + 4 / c ^ 2 + (4 / c ^ 2) ^ 2 / 2 ≤ exp (4 / d ^ 2) := by
-  have h : 4 / c ^ 2 ≤ 4 / d ^ 2 :=
-    div_le_div_of_nonneg_left (by norm_num) (by positivity) (pow_le_pow_left₀ hd.le hdc 2)
-  refine ⟨h, le_trans ?_ (quadratic_le_exp_of_nonneg (by positivity))⟩
-  gcongr
-
 /-- Raising the value of Struwe's shape at `K δ` by `a` raises the whole shape by `a`. -/
 theorem struweShape_add (δ K a c r : ℝ) :
     struweShape δ K (a + c) r = a + struweShape δ K c r := by
