@@ -3169,7 +3169,7 @@ containing `ι '' closedBall 0 1`:
   - `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`, the same
     with the hypotheses of each piece needed only where it is within `δ`
     of the other, as over `r`, and
-    `Filter.EventuallyEq.shapeGraphOverR`: `ρ =ᶠ[𝓝 R] ρ'` and `0 < R`
+    `Filter.EventuallyEq.shapeGraphOverR`: `ρ =ᶠ[𝓝 R] ρ'` and `0 ≤ R`
     give `shapeGraphOverR ρ =ᶠ[𝓝 (R ^ 2, t)] shapeGraphOverR ρ'` for
     every `t`.
   - *The width, in place of compactness.* On `[r₁, r₂]` with `0 < r₁`,
