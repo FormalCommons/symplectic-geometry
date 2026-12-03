@@ -996,7 +996,8 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     -- Tau Ceti's lemmas on sections are stated for `fun y ↦ homeomorph ⟨y, τ y⟩`.
     have hsec : preferredSection Circle P b =ᶠ[𝓝 y.1] fun y ↦
         ManifoldTotalSpace.homeomorph Circle P ⟨y, PrincipalBundle.localSection Circle P b y⟩ :=
-      PrincipalBundle.preferredSection_eventuallyEq hy
+      .of_eq (by
+        simp only [PrincipalBundle.preferredSection_def, PrincipalBundle.localSection_def])
     replace hs := hs.congr_of_eventuallyEq hsec.symm
     rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply, hsec.mfderiv_eq, hsec.eq_of_nhds]
     congr 1

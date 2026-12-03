@@ -321,9 +321,12 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
   -- local sections of `P`, which are smooth on the base sets.
   have hsec (x : M) : ContMDiffOn I (I.prod (𝓡 1)) ∞ (fun y ↦ ManifoldTotalSpace.homeomorph
       Circle P ⟨y, TauCeti.PrincipalBundle.localSection Circle P (c x) y⟩)
-      ((D.chart x).symm '' ball 0 D.radius) :=
-    (TauCeti.PrincipalBundle.contMDiffOn_homeomorph_mk_localSection ∞ I (𝓡 1) (c x)).mono
-      (Set.image_subset_iff.2 fun z hz ↦
+      ((D.chart x).symm '' ball 0 D.radius) := by
+    have h := TauCeti.PrincipalBundle.contMDiffOn_preferredSection (G := Circle) (P := P)
+      (n := ∞) (IB := I) (IG := 𝓡 1) (c x)
+    rw [TauCeti.PrincipalBundle.preferredSection_def] at h
+    simp only [TauCeti.PrincipalBundle.localSection_def]
+    exact h.mono (Set.image_subset_iff.2 fun z hz ↦
         hc x ((D.chart x).map_target (D.ball_subset_target x hz)))
   have hframe (x : M) := hα.exists_mpullback_symm_mpullback_eq_stdConnectionForm hασ (D.chart x)
     (D.eval₂_eq x) ((convex_ball (0 : StdSpace ι) D.radius).starConvex

@@ -489,7 +489,8 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩)
       (trivializationAt Circle P x).baseSet := by
-    exact contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x
+    simpa only [τ, preferredSection_def, localSection_def] using
+      contMDiffOn_preferredSection (P := P) (n := ∞) (IB := IB) (IG := 𝓡 1) x
   have hU := (trivializationAt Circle P x).open_baseSet
   rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
       ((contMDiffAt_section_iff x).1 hs) hsf hX hY,
