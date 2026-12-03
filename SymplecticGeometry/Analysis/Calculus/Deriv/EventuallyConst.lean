@@ -6,25 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Derivatives of functions constant on half-lines
 
-A real function that is constant on `(-∞, a]` and nowhere below that constant has a minimum at
-every point of `(-∞, a]`, so its derivative vanishes on the closed half-line, its end point
-included. Also, a function that is constant on `[x, x + δ)` for some `δ > 0` has all its
-derivatives of positive order zero at `x`, with no regularity assumed: where it is differentiable,
-its derivative is the one-sided one, that of a constant, and elsewhere `deriv` is zero by
-convention.
+A function that is constant on `[x, x + δ)` for some `δ > 0` has all its derivatives of
+positive order zero at `x`, with no regularity assumed: where it is differentiable, its derivative
+is the one-sided one, that of a constant, and elsewhere `deriv` is zero by convention.
 
 For a function constant on `(-∞, a]` and on `[b, ∞)`, Tau Ceti's
 `TauCeti.deriv_eq_zero_of_not_mem_Ioo` gives a zero derivative outside `(a, b)`.
 
 ## Main results
 
-* `eqOn_deriv_zero_Iic_of_le`: a real function equal to `c` on `(-∞, a]` and at least `c`
-  everywhere has derivative zero on `(-∞, a]`.
 * `eventually_deriv_eq_zero_of_eventually_nhdsGE`: a function constant on `[x, x + δ)` has
   derivative zero at every point of `[x, x + δ')` for some `δ' > 0`.
 * `deriv_eq_zero_of_eventually_nhdsGE` and `iteratedDeriv_eq_zero_of_eventually_nhdsGE`: a
@@ -33,18 +27,6 @@ For a function constant on `(-∞, a]` and on `[b, ∞)`, Tau Ceti's
 -/
 
 public section
-
-namespace SymplecticGeometry
-
-open Set Filter
-
-/-- A real function equal to `c` on `(-∞, a]` and at least `c` everywhere has a minimum at every
-point of `(-∞, a]`, so its derivative vanishes there. -/
-theorem eqOn_deriv_zero_Iic_of_le {f : ℝ → ℝ} {a c : ℝ} (hfa : EqOn f (fun _ ↦ c) (Iic a))
-    (hf : ∀ x, c ≤ f x) : EqOn (deriv f) (fun _ ↦ 0) (Iic a) := fun x hx ↦
-  IsLocalMin.deriv_eq_zero (Eventually.of_forall fun y ↦ by simpa [hfa hx] using hf y)
-
-end SymplecticGeometry
 
 open Filter Topology
 
