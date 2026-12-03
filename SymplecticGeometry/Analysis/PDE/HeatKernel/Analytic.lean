@@ -7,9 +7,9 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.PDE.HeatKernel.Basic
-import TauCeti.Analysis.Calculus.FDeriv.Prod
-import TauCeti.Analysis.Calculus.ParametricIntegral.CompactSupport
+import SymplecticGeometry.Analysis.Complex.GaussianTransform
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import TauCeti.Analysis.Convolution.Basic
 
 /-!
 # Heat kernel smoothings are real analytic
@@ -21,8 +21,10 @@ analytic on the whole space.
 The proof extends the Gaussian integral to complex arguments. For a continuous compactly
 supported `g : EuclideanSpace ℝ ι → ℂ` and `c : ℂ`, the map
 `z ↦ ∫ y, g y * exp (-c ∑ⱼ (z j - y j)²)` on `ι → ℂ` is complex differentiable everywhere, by
-differentiation under the integral sign over the fixed compact support of `g`; on a
-finite-dimensional complex space it is therefore analytic. At the real points `z j = x j` its
+differentiation under the integral sign over the fixed compact support of `g`
+(`TauCeti.differentiable_integral_mul_cexp_neg_mul_sum_sub_sq`, in
+`SymplecticGeometry/Analysis/Complex/GaussianTransform.lean`); on a finite-dimensional complex
+space it is therefore analytic. At the real points `z j = x j` its
 value is a multiple of the real heat kernel smoothing, and restricting scalars to `ℝ` gives the
 real analyticity of `heatKernel t ⋆ h` for real-valued `h`. A basis of the target reduces the
 general case to this one.
@@ -39,9 +41,6 @@ constant `A` given by Mathlib's conventions, and the argument goes through uncha
 
 ## Main declarations
 
-* `TauCeti.differentiable_integral_mul_cexp_neg_mul_sum_sub_sq`: Gaussian transforms of
-  continuous compactly supported functions on `EuclideanSpace ℝ ι` extend to entire functions on
-  `ι → ℂ`.
 * `TauCeti.analyticOnNhd_heatKernel_convolution`: heat kernel smoothings of continuous
   compactly supported maps are real analytic.
 
@@ -59,27 +58,6 @@ open MeasureTheory Complex Set
 open scoped Convolution
 
 variable {ι : Type*} [Fintype ι]
-
-/-- **Gaussian transforms on a Euclidean space are entire.** For a continuous compactly supported
-`g : EuclideanSpace ℝ ι → ℂ` and `c : ℂ`, the map `z ↦ ∫ y, g y * exp (-c ∑ⱼ (z j - y j)²)` is
-complex differentiable on all of `ι → ℂ`. -/
-theorem differentiable_integral_mul_cexp_neg_mul_sum_sub_sq {g : EuclideanSpace ℝ ι → ℂ}
-    (hg : Continuous g) (hgs : HasCompactSupport g) (c : ℂ) :
-    Differentiable ℂ fun z : ι → ℂ ↦ ∫ y, g y * cexp (-c * ∑ j, (z j - y j) ^ 2) := by
-  set Φ : (ι → ℂ) × (ι → ℂ) → ℂ := fun p ↦ cexp (-c * ∑ j, (p.1 j - p.2 j) ^ 2)
-  have hΦ : ContDiff ℂ 1 Φ := by fun_prop
-  let emb : EuclideanSpace ℝ ι → ι → ℂ := fun y j ↦ (y j : ℂ)
-  have hemb : Continuous emb := by fun_prop
-  intro z₀
-  refine (hasFDerivAt_integral_of_compact_support (μ := volume) (U := univ) (K := tsupport g)
-    (D := fun z y ↦ g y * Φ (z, emb y))
-    (D₁ := fun z y ↦ g y • (fderiv ℂ Φ (z, emb y)).comp (ContinuousLinearMap.inl ℂ _ _))
-    Filter.univ_mem hgs (fun z _ ↦ ?_) ?_ (fun z _ y ↦ ?_) (fun z _ y hy ↦ ?_)).differentiableAt
-  · exact hg.mul (hΦ.continuous.comp (continuous_const.prodMk hemb))
-  · exact ((hg.comp continuous_snd).smul (((hΦ.continuous_fderiv one_ne_zero).comp
-      (continuous_fst.prodMk (hemb.comp continuous_snd))).clm_comp continuous_const)).continuousOn
-  · exact ((hΦ.differentiable one_ne_zero (z, emb y)).hasFDerivAt_slice_fst).const_mul (g y)
-  · simp [image_eq_zero_of_notMem_tsupport hy]
 
 /-- The real-valued case of `analyticOnNhd_heatKernel_convolution`. -/
 private theorem analyticAt_heatKernel_convolution_of_real {h : EuclideanSpace ℝ ι → ℝ}
@@ -101,12 +79,7 @@ private theorem analyticAt_heatKernel_convolution_of_real {h : EuclideanSpace �
         ((A * h y : ℝ) : ℂ) * cexp (-c * ∑ j, (emb x j - y j) ^ 2) =
           ((heatKernel t (x - y) • h y : ℝ) : ℂ) := by
       rw [heatKernel_apply, smul_eq_mul, EuclideanSpace.norm_sq_eq]
-      simp only [emb, c, A, ContinuousLinearMap.pi_apply, ContinuousLinearMap.coe_comp,
-        Function.comp_apply, PiLp.proj_apply, ofRealCLM_apply, PiLp.sub_apply,
-        Real.norm_eq_abs, sq_abs]
-      push_cast
-      rw [mul_right_comm]
-      congr 2
+      simp [emb, c, A]
       ring_nf
     simp_rw [G, hy]
     rw [integral_complex_ofReal, ofReal_re]
@@ -123,12 +96,10 @@ theorem analyticOnNhd_heatKernel_convolution {F : Type*} [NormedAddCommGroup F]
   intro x₀ _
   let L := (Module.finBasis ℝ F).equivFunL
   have hL (i) (x) : L ((heatKernel t ⋆ h) x) i = (heatKernel t ⋆ fun y ↦ L (h y) i) x := by
-    let P : F →L[ℝ] ℝ :=
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) i).comp (L : F →L[ℝ] _)
     have hint := hs.convolutionExists_right (ContinuousLinearMap.lsmul ℝ ℝ)
       ((contDiff_heatKernel t (k := 0)).continuous.locallyIntegrable (μ := volume)) hc x
-    rw [convolution_def, convolution_def]
-    simpa [P] using (P.integral_comp_comm hint).symm
+    exact (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) i).comp
+      (L : F →L[ℝ] _)).convolution_lsmul_comp_comm hint).symm
   have hfun : heatKernel t ⋆ h =
       (L.symm : (_ → ℝ) →L[ℝ] F) ∘ fun x i ↦ (heatKernel t ⋆ fun y ↦ L (h y) i) x := by
     funext x
