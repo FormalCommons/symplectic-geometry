@@ -42,7 +42,7 @@ theorem nonneg_of_forall_notMem_nonneg {L : Submodule ℝ E} (hL : L ≠ ⊤)
 
 section Prod
 
-variable {𝕜 G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+variable {𝕜 G : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
 
 /-- A continuous bilinear map `B` on `𝕜 × 𝕜` that takes the same value on `((0, 1), (1, 0))` as on
 `((1, 0), (0, 1))`, such as a second derivative, is given by its values on pairs of coordinate
