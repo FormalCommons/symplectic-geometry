@@ -16319,7 +16319,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19a | Analytic approximation on a compact set of a Euclidean space | `Analysis/Analytic/HeatApproximation.lean` | — | 350 |
 | 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
 | 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
-| 19d | Design: real analytic approximation into a complex manifold | this file | 19a, 19b | — |
+| 19d | Design: real analytic approximation into a complex manifold | this file | — | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
