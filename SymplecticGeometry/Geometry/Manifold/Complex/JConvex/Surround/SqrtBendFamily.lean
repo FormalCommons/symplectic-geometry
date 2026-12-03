@@ -56,12 +56,13 @@ is allowed. Under them:
 Past the line, that is for `R > ℓ + 3 η ℓ / 8`, the leaves have explicit bounds, for every `α`:
 
 * the margin `D² / 200` of `SymplecticGeometry.IsShapeLevelMarginAt`
-  (`SymplecticGeometry.isShapeLevelMarginAt_sqrtJoinFamily`). On the interval of the join both
-  pieces are lines, whose margins
-  (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear`) the smoothed minimum
-  keeps (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`, as the slopes
-  are at most `2 / D`); beyond, the leaf is the dilated profile, with the margin `b² / 65` of
-  `lineSqrtLeafOverR` (`SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`).
+  (`SymplecticGeometry.isShapeLevelMarginAt_sqrtJoinFamily`): the dilated profile has the
+  margin `b² / 65` of `lineSqrtLeafOverR`
+  (`SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`),
+  the line of `A` has a larger one on the interval of the join
+  (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear`), and the smoothed minimum
+  keeps `D² / 200` (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`,
+  as both slopes are at most `2 / D` there).
   On the standard part the margin is `63 / 128`
   (`SymplecticGeometry.isShapeLevelMarginAt_sqrtJoinFamily_of_ge`);
 * the slope, in `[1 / 8, 2 / D]` (`SymplecticGeometry.deriv_sqrtJoinFamily_mem_Icc`);
@@ -540,9 +541,10 @@ theorem sqrtJoinFamily_eventuallyEq_of_gt (A : ℝ → ℝ → ℝ) (hγ : 0 < �
 /-- **The margin past the line.** Under the hypotheses of `sqrtJoinFamily_eq_smoothedMin`, for
 every `R > ℓ + 3 η ℓ / 8` the leaf `r = ρ R` of `ρ = sqrtJoinFamily A α γ ℓ u` has the margin
 `D² / 200` at the point over `R`, whatever `α`, in particular for `α = 0`. Here
-`η = sqrtJoinScale γ` and `D = lineSqrtLeafSlope γ`. On the interval of the join both pieces
-are lines, with margins about `D² / 16`; beyond, the leaf is the dilated profile, with the
-margin `b² / 65 ≥ D² / 200` of `lineSqrtLeafOverR γ`, `b = lineSqrtLeafQuadSlope γ`. -/
+`η = sqrtJoinScale γ` and `D = lineSqrtLeafSlope γ`. The dilated profile has the margin
+`b² / 65 ≥ D² / 200` of `lineSqrtLeafOverR γ`, `b = lineSqrtLeafQuadSlope γ`, and on the
+interval of the join the line of `A` has a margin of about `D² / 16`; the smoothed minimum keeps
+`D² / 200`, as both slopes are at most `2 / D` there. -/
 theorem isShapeLevelMarginAt_sqrtJoinFamily {A : ℝ → ℝ → ℝ} (hγ : γ ∈ Ioc 0 (1 / 100))
     (hℓ : 0 < ℓ)
     (hd : d' ∈ Icc (lineSqrtLeafSlope γ / 2) (11 * lineSqrtLeafSlope γ / 20))
@@ -569,42 +571,45 @@ theorem isShapeLevelMarginAt_sqrtJoinFamily {A : ℝ → ℝ → ℝ} (hγ : γ 
     have := sqrtJoinScale_le hγ; nlinarith [hγ.1, hγ.2]
   have hE := mul_pos hη hℓ
   have hR₀ : 0 < R := by nlinarith
+  have hD2 : D ^ 2 ≤ 1 := by nlinarith
+  -- The dilated profile `B` has the margin `b² / 65 ≥ D² / 200` of `lineSqrtLeafOverR γ`.
+  set B : ℝ → ℝ := fun R ↦ m * lineSqrtLeafOverR γ (R / m) with hBdef
+  have hBs : ContDiff ℝ 2 B :=
+    contDiff_const.mul (((contDiff_lineSqrtLeafOverR hγ).of_le (by simp)).comp
+      (contDiff_id.div_const m))
+  have hBm : IsShapeLevelMarginAt (D ^ 2 / 200) (shapeGraphOverR B) (R ^ 2, B R ^ 2) := by
+    have hRm : 1 < R / m := by rw [one_lt_div hm₀]; nlinarith
+    have h := (isShapeLevelMarginAt_lineSqrtLeafOverR hγ hRm).shapeGraphOverR_rescale hm₀
+      ((contDiff_lineSqrtLeafOverR hγ).contDiffAt.of_le (by simp)) (by positivity)
+      (lineSqrtLeafOverR_pos hγ hRm)
+    rw [mul_div_cancel₀ R hm₀.ne'] at h
+    refine h.mono ?_
+    have := pow_le_pow_left₀ hD.le (lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope hγ) 2
+    nlinarith
   obtain ⟨hd₁, hd₂⟩ := hd
   have hd₀ : 0 < d' := by linarith
   rcases lt_or_ge R (ℓ + 3 * η * ℓ) with h₃ | h₃
-  · have heq := sqrtJoinFamily_eventuallyEq_smoothedMin hγ hℓ ⟨hd₁, hd₂⟩ hℓ' hm hA ⟨hR, h₃⟩
+  · have heq : sqrtJoinFamily A α γ ℓ u =ᶠ[𝓝 R] fun R ↦
+        smoothedMin (η * ℓ / (10 * D)) ((R - ℓ') / d') (B R) := by
+      filter_upwards [isOpen_Ioo.mem_nhds ⟨hR, h₃⟩] with R' hR'
+      have hR'' := Ioo_subset_Icc_self hR'
+      rw [sqrtJoinFamily_eq_smoothedMin hγ hℓ ⟨hd₁, hd₂⟩ hℓ' hm hA hR'', hA R' hR'']
     rw [heq.eq_of_nhds]
     refine IsShapeLevelMarginAt.congr_of_eventuallyEq ?_ (heq.shapeGraphOverR hR₀.le _)
     have hw : 0 < η * ℓ / (10 * D) := by positivity
+    have hBR : B R = (R - m) / D := mul_lineSqrtLeafOverR_div_of_le_sqrtJoin hγ hℓ hm₁ h₃.le
     have e₁ : deriv (fun R ↦ (R - ℓ') / d') R = 1 / d' := by simp
-    have e₂ : deriv (fun R ↦ (R - m) / D) R = 1 / D := by simp
+    have hB' : deriv B R ∈ Icc (1 / 8) (1 / D) := by
+      rw [hBdef, deriv_const_mul_comp_div_const hm₀.ne']
+      exact deriv_lineSqrtLeafOverR_mem_Icc hγ _
     have hinv : 1 / d' ≤ 2 / D := by
       rw [div_le_div_iff₀ hd₀ hD]; linarith
     have hD4 : D ^ 4 / 16 ≤ d' ^ 4 := by
       linarith [pow_le_pow_left₀ (by positivity) hd₁ 4, show (D / 2) ^ 4 = D ^ 4 / 16 by ring]
     have hℓ'₀ : 0 < ℓ' := by nlinarith [hℓ'.1]
-    have hD2 : D ^ 2 ≤ 1 := by nlinarith
-    refine isShapeLevelMarginAt_shapeGraphOverR_smoothedMin (by fun_prop) (by fun_prop) hR₀ hw
-      ?_ ?_ (by positivity) ?_ ?_ ?_ ?_ ?_
-    · rw [div_le_div_iff₀ (by positivity) hd₀]
-      nlinarith [hℓ'.2, mul_le_mul_of_nonneg_left hd₂ hE.le]
-    · rw [div_le_div_iff₀ (by positivity) hD]
-      nlinarith
-    · rw [e₁]
-      have h1 : (1 / d') ^ 2 ≤ (2 / D) ^ 2 := pow_le_pow_left₀ (by positivity) hinv 2
-      have h2 : D ^ 2 * (2 / D) ^ 2 = 4 := by field_simp; ring
-      nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg D)]
-    · rw [e₂]
-      have h2 : D ^ 2 * (1 / D) ^ 2 = 1 := by field_simp
-      nlinarith
-    · rw [e₁, e₂, abs_of_pos (by positivity), abs_of_pos (by positivity)]
-      have h1 : η * ℓ / (10 * D) * (1 / d' + 1 / D) ≤ η * ℓ / (10 * D) * (3 / D) := by
-        gcongr; linarith [show 2 / D + 1 / D = 3 / D by ring]
-      have h2 : η * ℓ / (10 * D) * (3 / D) = 3 * (η * ℓ) / (10 * D ^ 2) := by field_simp
-      have h3 : 3 * (η * ℓ) / (10 * D ^ 2) ≤ ℓ := by
-        rw [div_le_iff₀ (by positivity)]
-        nlinarith [mul_le_mul_of_nonneg_right hη₄ hℓ.le, pow_pos hD 2]
-      nlinarith
+    refine isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp (by fun_prop)
+      hBs.contDiffAt hR₀ hw (by positivity) (fun _ ↦ ?_) (fun _ ↦ hBm)
+      (fun _ ↦ ⟨?_, ?_, ?_, ?_, ?_⟩)
     · -- The line of `A`, with `θ = 1 / 2`.
       refine (isShapeLevelMarginAt_shapeGraphOverR_linear (θ := 1 / 2) hℓ'₀ hd₀
         (by nlinarith [hℓ'.2]) ?_).mono ?_
@@ -614,25 +619,30 @@ theorem isShapeLevelMarginAt_sqrtJoinFamily {A : ℝ → ℝ → ℝ} (hγ : γ 
         have h1 : (D / 2) ^ 2 ≤ d' ^ 2 := pow_le_pow_left₀ (by positivity) hd₁ 2
         have h2 : d' ^ 2 ≤ 1 := by nlinarith
         nlinarith [mul_le_mul_of_nonneg_left h2 (sq_nonneg D)]
-    · -- The line of the dilated profile, with `θ = 1 / 2`.
-      refine (isShapeLevelMarginAt_shapeGraphOverR_linear (θ := 1 / 2) hm₀ hD
-        (by nlinarith) ?_).mono ?_
-      · nlinarith [mul_le_mul_of_nonneg_right hη₄ hℓ.le, pow_pos hD 4,
-          mul_le_mul_of_nonneg_left hm₁ (pow_pos hD 4).le]
-      · rw [div_le_div_iff₀ (by norm_num) (by positivity)]
-        nlinarith [mul_le_mul_of_nonneg_left hD2 (sq_nonneg D)]
+    · rw [div_le_div_iff₀ (by positivity) hd₀]
+      nlinarith [hℓ'.2, mul_le_mul_of_nonneg_left hd₂ hE.le]
+    · rw [hBR, div_le_div_iff₀ (by positivity) hD]
+      nlinarith
+    · rw [e₁]
+      have h1 : (1 / d') ^ 2 ≤ (2 / D) ^ 2 := pow_le_pow_left₀ (by positivity) hinv 2
+      have h2 : D ^ 2 * (2 / D) ^ 2 = 4 := by field_simp; ring
+      nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg D)]
+    · have h1 : deriv B R ^ 2 ≤ (1 / D) ^ 2 :=
+        pow_le_pow_left₀ (by linarith [hB'.1]) hB'.2 2
+      have h2 : D ^ 2 * (1 / D) ^ 2 = 1 := by field_simp
+      nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg D)]
+    · rw [e₁, abs_of_pos (by positivity), abs_of_pos (by linarith [hB'.1])]
+      have h1 : η * ℓ / (10 * D) * (1 / d' + deriv B R) ≤ η * ℓ / (10 * D) * (3 / D) := by
+        gcongr; linarith [hB'.2, show 2 / D + 1 / D = 3 / D by ring]
+      have h2 : η * ℓ / (10 * D) * (3 / D) = 3 * (η * ℓ) / (10 * D ^ 2) := by field_simp
+      have h3 : 3 * (η * ℓ) / (10 * D ^ 2) ≤ ℓ := by
+        rw [div_le_iff₀ (by positivity)]
+        nlinarith [mul_le_mul_of_nonneg_right hη₄ hℓ.le, pow_pos hD 2]
+      nlinarith
   · have heq := sqrtJoinFamily_eventuallyEq_of_gt A (α := α) (u := u) (R := R) hγ.1 hℓ
       (by nlinarith)
     rw [heq.eq_of_nhds]
-    refine IsShapeLevelMarginAt.congr_of_eventuallyEq ?_ (heq.shapeGraphOverR hR₀.le _)
-    have hRm : 1 < R / m := by rw [one_lt_div hm₀]; nlinarith
-    have h := (isShapeLevelMarginAt_lineSqrtLeafOverR hγ hRm).shapeGraphOverR_rescale hm₀
-      ((contDiff_lineSqrtLeafOverR hγ).contDiffAt.of_le (by simp)) (by positivity)
-      (lineSqrtLeafOverR_pos hγ hRm)
-    rw [mul_div_cancel₀ R hm₀.ne'] at h
-    refine h.mono ?_
-    have := pow_le_pow_left₀ hD.le (lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope hγ) 2
-    nlinarith
+    exact hBm.congr_of_eventuallyEq (heq.shapeGraphOverR hR₀.le _)
 
 /-- For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label `ℓ̂ u ≥ ℓ - 106 η ℓ / 100`, the leaf `u` of
 `sqrtJoinFamily A α γ ℓ` is the standard leaf `√(R² - ℓ̂ u²) / 8` for `R > ℓ̂ u √(1 + 9 γ²)`,
