@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
@@ -68,6 +68,13 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   is the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and
   `t b = s T'² a`. `SymplecticGeometry.isShapeLevelMarginAt_of_graph` is the sufficient
   condition `ε ≤ 1`, `T' + 2 s max T'' 0 ≤ 1 - 2 ε`, which uses only the bound `S ≤ s a`.
+* Leaves over `r`, the zero level of `SymplecticGeometry.shapeGraph χ` near
+  `(χ r ^ 2, r ^ 2)`. `SymplecticGeometry.slope_curvature_shapeGraph_sq_sq` computes `Hₜ`, `c`
+  and `κ` there from `χ'` and `χ''` at `r`, and
+  `SymplecticGeometry.isShapeLevelMarginAt_shapeGraph_iff` writes the margin, for `0 < r`,
+  `0 < χ r` and `0 < χ'`, as the two inequalities of `isConvexShapeAt_iff` with margins. Its
+  proof compares the leaf with the parabola `t = T s` that has the same `c` and `κ`, and applies
+  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_graph` to it.
 
 The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
 in the shape coordinates.
@@ -512,6 +519,124 @@ theorem isShapeLevelMarginAt_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : �
     nlinarith [mul_le_mul_of_nonneg_left hSa hm₀]
   nlinarith [mul_nonneg (sub_nonneg.2 hε) hb, mul_nonneg ha (show 0 ≤ 1 - 2 * ε -
     deriv T q.1 - 2 * q.1 * max (iteratedDeriv 2 T q.1) 0 by linarith)]
+
+/-- **The slope and `κ` of the leaf over `r` of a shape.** For `χ` `C²` at `r`, `0 < r` and
+`0 < χ r`, write `χ'`, `χ''` for the derivatives of `χ` at `r`. At `q = (χ r ^ 2, r ^ 2)`, the
+defining function `shapeGraph χ` has `Hₜ = χ' / (2 r)`, slope `c = -Hₛ / Hₜ = r / (χ r χ')` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ = r / (2 χ r³ χ') + (r χ'' - χ') / (2 χ r² χ'³)`. -/
+theorem slope_curvature_shapeGraph_sq_sq {r : ℝ} {χ : ℝ → ℝ} (hχ : ContDiffAt ℝ 2 χ r)
+    (hr : 0 < r) (hχr : 0 < χ r) :
+    fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) = deriv χ r / (2 * r) ∧
+      -fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+          fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) = r / (χ r * deriv χ r) ∧
+      (fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (1, 0) (1, 0) +
+          2 * (-fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+            fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1)) *
+            fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (1, 0) (0, 1) +
+          (-fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+            fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1)) ^ 2 *
+            fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (0, 1) (0, 1)) /
+          fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) =
+        r / (2 * χ r ^ 3 * deriv χ r) +
+          (r * iteratedDeriv 2 χ r - deriv χ r) / (2 * χ r ^ 2 * deriv χ r ^ 3) := by
+  have hs : 0 < χ r ^ 2 := by positivity
+  have ht : 0 < r ^ 2 := by positivity
+  have hst : √(r ^ 2) = r := Real.sqrt_sq hr.le
+  have hχ' : ContDiffAt ℝ 2 χ √(r ^ 2) := by rwa [hst]
+  simp only [fderiv_shapeGraph_apply (hχ'.differentiableAt two_ne_zero) hs ht,
+    fderiv_fderiv_shapeGraph_apply hχ' hs ht, hst, Real.sqrt_sq hχr.le]
+  rcases eq_or_ne (deriv χ r) 0 with hd | hd
+  · simp [hd]
+  refine ⟨by ring, by field_simp; ring, ?_⟩
+  field_simp
+  ring
+
+/-- **The margin of a leaf over `r`.** Let `χ` be `C²` at `r`, with `0 < r`, `0 < χ r` and
+`0 < χ'`, where `χ'`, `χ''` are the derivatives of `χ` at `r`. Then the defining function
+`shapeGraph χ` has the margin `ε` at `(χ r ^ 2, r ^ 2)` if and only if
+`2 ε χ' / r ≤ χ' / r - 1 / χ r` and `2 ε (χ'³ + χ') / r ≤ χ'' + χ'³ / r - 1 / χ r`: the two
+inequalities of `isConvexShapeAt_iff` with margins relative to `χ' / r` and `(χ'³ + χ') / r`.
+
+The first inequality forces `ε < 1 / 2`. No sign of `ε` is assumed. -/
+theorem isShapeLevelMarginAt_shapeGraph_iff {ε r : ℝ} {χ : ℝ → ℝ} (hχ : ContDiffAt ℝ 2 χ r)
+    (hr : 0 < r) (hχr : 0 < χ r) (hd : 0 < deriv χ r) :
+    IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) ↔
+      2 * ε * deriv χ r / r ≤ deriv χ r / r - 1 / χ r ∧
+      2 * ε * (deriv χ r ^ 3 + deriv χ r) / r ≤
+        iteratedDeriv 2 χ r + deriv χ r ^ 3 / r - 1 / χ r := by
+  obtain ⟨hβ, hc, hκ⟩ := slope_curvature_shapeGraph_sq_sq hχ hr hχr
+  have hpos : 0 < fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) := by rw [hβ]; positivity
+  obtain ⟨D, hD⟩ : ∃ D, r / (χ r * deriv χ r) = D := ⟨_, rfl⟩
+  obtain ⟨E, hE⟩ : ∃ E, r / (2 * χ r ^ 3 * deriv χ r) +
+      (r * iteratedDeriv 2 χ r - deriv χ r) / (2 * χ r ^ 2 * deriv χ r ^ 3) = -E :=
+    ⟨-_, (neg_neg _).symm⟩
+  rw [hD] at hc
+  rw [hE] at hκ
+  -- The level function `H (s', t') = t' - T s'`, whose leaf through the point is the parabola
+  -- `t' = T s'` with `T' = D` and `T'' = E` at `χ r ^ 2`, has the same slope and `κ` there, so
+  -- the same margins; `isShapeLevelMarginAt_iff_of_graph` computes them.
+  obtain ⟨T, hTdef⟩ : ∃ T : ℝ → ℝ,
+      T = fun x ↦ r ^ 2 + D * (x - χ r ^ 2) + E / 2 * (x - χ r ^ 2) ^ 2 := ⟨_, rfl⟩
+  have hTd (x : ℝ) : HasDerivAt T (D + E * (x - χ r ^ 2)) x := by
+    rw [hTdef]
+    have h₁ := (hasDerivAt_id' x).sub_const (χ r ^ 2)
+    convert ((h₁.const_mul D).const_add (r ^ 2)).add ((h₁.pow 2).const_mul (E / 2)) using 1
+    simp
+    ring
+  have hT : ContDiffAt ℝ 2 T (χ r ^ 2) := by rw [hTdef]; fun_prop
+  have hdT : deriv T = fun x ↦ D + E * (x - χ r ^ 2) := funext fun x ↦ (hTd x).deriv
+  have hT1 : deriv T (χ r ^ 2) = D := by simp [hdT]
+  have hT2 : iteratedDeriv 2 T (χ r ^ 2) = E := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hdT]
+    simp [((((hasDerivAt_id' (χ r ^ 2)).sub_const (χ r ^ 2)).const_mul E).const_add D).deriv]
+  have hTq : T (χ r ^ 2) = r ^ 2 := by simp [hTdef]
+  obtain ⟨H, hH⟩ : ∃ H : ℝ × ℝ → ℝ, H = fun p ↦ p.2 - T p.1 := ⟨_, rfl⟩
+  have hHd : HasFDerivAt H (ContinuousLinearMap.snd ℝ ℝ ℝ -
+      (D + E * (χ r ^ 2 - χ r ^ 2)) • ContinuousLinearMap.fst ℝ ℝ ℝ) (χ r ^ 2, r ^ 2) := by
+    rw [hH]
+    exact (hasFDerivAt_snd (𝕜 := ℝ)).sub ((hTd (χ r ^ 2)).comp_hasFDerivAt (f := Prod.fst)
+      ((χ r ^ 2, r ^ 2) : ℝ × ℝ) hasFDerivAt_fst)
+  have hH2 : ContDiffAt ℝ 2 H (χ r ^ 2, r ^ 2) := by
+    rw [hH]
+    exact contDiffAt_snd.sub (hT.comp (f := Prod.fst) ((χ r ^ 2, r ^ 2) : ℝ × ℝ) contDiffAt_fst)
+  have hHpos : 0 < fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1) := by simp [hHd.fderiv]
+  have hlev : ∀ᶠ x in 𝓝 (χ r ^ 2), H (x, T x) = H (χ r ^ 2, r ^ 2) := by simp [hH, hTq]
+  rw [show IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) ↔
+      IsShapeLevelMarginAt ε H (χ r ^ 2, r ^ 2) by
+      rw [isShapeLevelMarginAt_iff_forall_of_graph hH2 hHpos hT hTq hlev, hT1, hT2]
+      refine ⟨fun h ↦ ?_, fun h ↦ ⟨hpos, ?_⟩⟩
+      · have := h.levi
+        rwa [hκ, hc] at this
+      · rw [hκ, hc]
+        exact h,
+    isShapeLevelMarginAt_iff_of_graph hH2 hHpos hT hTq hlev (by positivity) (by positivity),
+    hT1, hT2]
+  subst hD
+  obtain rfl : E = -(r / (2 * χ r ^ 3 * deriv χ r) +
+      (r * iteratedDeriv 2 χ r - deriv χ r) / (2 * χ r ^ 2 * deriv χ r ^ 3)) := by
+    rw [hE, neg_neg]
+  generalize χ r = X at hχr ⊢
+  generalize deriv χ r = d at hd ⊢
+  generalize iteratedDeriv 2 χ r = e
+  -- The second and third inequalities of the leaf form are positive multiples of the two
+  -- inequalities in `χ`; the first and the fourth follow from them.
+  have key {P Q P' Q' k : ℝ} (hk : 0 < k) (h : Q' - P' = k * (Q - P)) : P ≤ Q ↔ P' ≤ Q' := by
+    rw [← sub_nonneg, ← sub_nonneg (a := Q'), h, mul_nonneg_iff_of_pos_left hk]
+  have hA := key (P := r / (X * d)) (Q := 1 - 2 * ε) (P' := 2 * ε * d / r)
+    (Q' := d / r - 1 / X) (k := d / r) (by positivity) (by field_simp; ring)
+  have hB := key (P := 2 * ε * (r ^ 2 + X ^ 2 * (r / (X * d)) ^ 2))
+    (Q := r ^ 2 * (1 - r / (X * d) - 2 * X ^ 2 * -(r / (2 * X ^ 3 * d) +
+      (r * e - d) / (2 * X ^ 2 * d ^ 3))) + X ^ 2 * (r / (X * d)) ^ 2 * (1 - r / (X * d)))
+    (P' := 2 * ε * (d ^ 3 + d) / r) (Q' := e + d ^ 3 / r - 1 / X) (k := d ^ 3 / r ^ 3)
+    (by positivity) (by field_simp; ring)
+  rw [hA, hB]
+  refine ⟨fun h ↦ ⟨h.2.1, h.2.2.1⟩, fun ⟨h₁, h₂⟩ ↦ ⟨?_, h₁, h₂, ?_⟩⟩
+  · have : 0 < 1 / X := by positivity
+    have h₃ : 2 * ε * (d / r) ≤ 1 * (d / r) := by rw [← mul_div_assoc]; linarith
+    linarith [le_of_mul_le_mul_right h₃ (by positivity)]
+  · refine (hB.2 h₂).trans ?_
+    have : 0 ≤ X ^ 2 * (r / (X * d)) ^ 2 * (1 + r / (X * d)) := by positivity
+    linarith
 
 end SymplecticGeometry
 
