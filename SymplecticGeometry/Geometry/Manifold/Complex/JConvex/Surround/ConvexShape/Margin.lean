@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
@@ -74,7 +73,8 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   `χ` near `r`, the leaf of `shapeGraph χ` over `r` is that of `shapeGraphOverR ρ` over `R`, so
   the two have the same margins at `(χ r ^ 2, r ^ 2)`.
 * Leaves written as graphs `t = T s'` near `s`. Along the curve `x ↦ (x, T x)`,
-  `SymplecticGeometry.slope_curvature_eq_of_curve` gives `c = T'(s)` and `κ = -T''(s)`, so the
+  `SymplecticGeometry.slope_curvature_eq_of_curve` gives `c = T'(s)` and `κ = -T''(s)`
+  (`SymplecticGeometry.slope_curvature_eq_of_graph`), so the
   margin depends only on `s`, `t`, `T'` and `T''`
   (`SymplecticGeometry.isShapeLevelMarginAt_iff_forall_of_graph`).
   `SymplecticGeometry.forall_shapeLevelMargin_iff` writes the condition of the predicate with
@@ -499,15 +499,20 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph {ε r : ℝ} {χ ρ 
   · filter_upwards [nhdsWithin_le_nhds hnear] with r' ⟨hr', hχr'⟩
     rw [shapeGraph_sq_sq hχr'.le hr'.le, shapeGraph_sq_sq hχr.le hr.le]
 
-/-- For a leaf of `H` through `q` written as the graph `t = T s'`, the margin at `q` depends
-only on `q`, `T' = T'(q.1)` and `T'' = T''(q.1)`: it is the condition of the predicate with
-`c = T'` and `κ = -T''`. -/
-theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ}
-    {q : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1))
-    (hT : ContDiffAt ℝ 2 T q.1) (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
-    IsShapeLevelMarginAt ε H q ↔ ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
-      (q.2 + deriv T q.1 ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
-      ε * (a + b) ≤ (1 - deriv T q.1) * a / 2 + b + -iteratedDeriv 2 T q.1 * S := by
+/-- **The slope and `κ` of a leaf written as a graph.** Let the leaf of `H` through `q` be the
+graph `t = T s'` near `s = q.1`: `T` is `C²` at `s`, `T s = q.2` and `H (s', T s') = H q` near
+`s`, and let `H` be `C²` at `q` with `Hₜ ≠ 0`. Then the slope `c = -Hₛ / Hₜ` is `T'(s)` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ` is `-T''(s)`. -/
+theorem slope_curvature_eq_of_graph {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
+    (hH : ContDiffAt ℝ 2 H q) (hβ : fderiv ℝ H q (0, 1) ≠ 0) (hT : ContDiffAt ℝ 2 T q.1)
+    (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
+    -fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1) = deriv T q.1 ∧
+      (fderiv ℝ (fderiv ℝ H) q (1, 0) (1, 0) +
+          2 * (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) *
+            fderiv ℝ (fderiv ℝ H) q (1, 0) (0, 1) +
+          (-fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1)) ^ 2 *
+            fderiv ℝ (fderiv ℝ H) q (0, 1) (0, 1)) / fderiv ℝ H q (0, 1) =
+        -iteratedDeriv 2 T q.1 := by
   -- The graph is the curve `γ x = (x, T x)`, with `γ' = (1, T')` near `q.1` and
   -- `γ'' = (0, T'')` at `q.1`; `slope_curvature_eq_of_curve` reads `c` and `κ` off it.
   set γ : ℝ → ℝ × ℝ := fun x ↦ (x, T x)
@@ -527,11 +532,23 @@ theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → 
     rw [hγs]
     exact hlev.filter_mono nhdsWithin_le_nhds
   obtain ⟨-, hc, hκ⟩ := slope_curvature_eq_of_curve hγ (by simp [hdγs]) (hγs ▸ hH)
-    (hγs ▸ hpos).ne' hlev'
+    (hγs ▸ hβ) hlev'
   rw [hγs, hdγs] at hc
   rw [hγs, hdγs, hd2γ] at hκ
   dsimp only at hc hκ
   simp only [div_one, mul_zero, zero_sub, one_pow] at hc hκ
+  exact ⟨hc, hκ⟩
+
+/-- For a leaf of `H` through `q` written as the graph `t = T s'`, the margin at `q` depends
+only on `q`, `T' = T'(q.1)` and `T'' = T''(q.1)`: it is the condition of the predicate with
+`c = T'` and `κ = -T''`. -/
+theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ}
+    {q : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1))
+    (hT : ContDiffAt ℝ 2 T q.1) (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
+    IsShapeLevelMarginAt ε H q ↔ ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
+      (q.2 + deriv T q.1 ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
+      ε * (a + b) ≤ (1 - deriv T q.1) * a / 2 + b + -iteratedDeriv 2 T q.1 * S := by
+  obtain ⟨hc, hκ⟩ := slope_curvature_eq_of_graph hH hpos.ne' hT hTq hlev
   constructor
   · intro h
     have h' := h.levi
@@ -734,28 +751,15 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_iff {ε : ℝ} {ρ : ℝ → ℝ} {
   have hρ' : ContDiffAt ℝ 2 ρ (√(R ^ 2)) := by rwa [hsR]
   -- The leaf is the graph `t = T s` of `T = (ρ ∘ √·) ^ 2`, with `T' = ρ ρ' / R` and
   -- `T'' = (2 ρ'² + 2 ρ ρ'') / (4 R²) - 2 ρ ρ' / (4 R³)` at `s = R²`.
-  have hsq : ContDiffAt ℝ 2 (fun y : ℝ ↦ y ^ 2) (ρ R) := (contDiff_id.pow 2).contDiffAt
-  have hg : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R := hsq.comp R hρ
-  have hdg : deriv ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R = 2 * ρ R * deriv ρ R := by
-    rw [deriv_comp R (by fun_prop) (hρ.differentiableAt two_ne_zero)]
-    simp
-  have hd2g : iteratedDeriv 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R =
-      2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R := by
-    rw [iteratedDeriv_comp_two hsq hρ]
-    simp [iteratedDeriv_succ]
-  have hg' : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) (√(R ^ 2)) := by rwa [hsR]
-  set T : ℝ → ℝ := ((fun y : ℝ ↦ y ^ 2) ∘ ρ) ∘ fun s ↦ √s with hTdef
-  have hT : ContDiffAt ℝ 2 T (R ^ 2) := hg'.comp (R ^ 2) (Real.contDiffAt_sqrt hR2.ne')
+  set T : ℝ → ℝ := fun s ↦ ρ (√s) ^ 2 with hTdef
+  have hT : ContDiffAt ℝ 2 T (R ^ 2) := (hρ'.comp (R ^ 2) (Real.contDiffAt_sqrt hR2.ne')).pow 2
   have hTq : T (R ^ 2) = ρ R ^ 2 := by simp [T, hsR]
   have hdT : deriv T (R ^ 2) = ρ R * deriv ρ R / R := by
-    rw [hTdef, deriv_comp _ (hg'.differentiableAt two_ne_zero)
-      (Real.hasDerivAt_sqrt hR2.ne').differentiableAt, hsR, hdg,
-      (Real.hasDerivAt_sqrt hR2.ne').deriv, hsR]
-    field_simp
+    rw [hTdef, Real.deriv_sq_comp_sqrt (hρ'.differentiableAt two_ne_zero) hR2, hsR]
   have hd2T : iteratedDeriv 2 T (R ^ 2) =
       (2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R) / (4 * R ^ 2) -
         2 * ρ R * deriv ρ R / (4 * R ^ 2 * R) := by
-    rw [hTdef, Real.iteratedDeriv_two_comp_sqrt hg' hR2, hsR, hdg, hd2g]
+    rw [hTdef, Real.iteratedDeriv_two_sq_comp_sqrt hρ' hR2, hsR]
   have hpos : 0 < fderiv ℝ (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) (0, 1) := by
     rw [fderiv_shapeGraphOverR_apply (hρ'.differentiableAt two_ne_zero) hR2 (by positivity),
       Real.sqrt_sq hr.le]

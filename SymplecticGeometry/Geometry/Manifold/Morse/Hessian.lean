@@ -57,7 +57,8 @@ self-model of the product (`TauCeti.criticalHessian_modelWithCornersSelf_prod`,
 `chartedSpaceSelf_prod`.
 
 It also says how the critical Hessian meets sums and products at an interior point where the
-functions are `C²`: it is additive (`TauCeti.criticalHessian_add_of_contMDiffAt`,
+functions are `C²`: it is additive (`TauCeti.criticalHessian_add_of_contMDiffAt`, which is Tau
+Ceti's `TauCeti.criticalHessian_add` with its hypotheses read on the manifold, and
 `TauCeti.criticalHessian_sum`), and at a point where `g` and its differential vanish, the
 critical Hessian of `f * g` is `f x` times that of `g`
 (`TauCeti.criticalHessian_mul_of_mem_criticalPoints`), by the Leibniz rule for the second
@@ -132,9 +133,8 @@ theorem criticalHessian_zero : criticalHessian I (0 : M → ℝ) x = 0 :=
 of their critical Hessians. -/
 theorem criticalHessian_add_of_contMDiffAt (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) (hx : I.IsInteriorPoint x) :
-    criticalHessian I (f + g) x = criticalHessian I f x + criticalHessian I g x := by
-  rw [criticalHessian_def, criticalHessian_def, criticalHessian_def]
-  exact fderiv_fderiv_add (hf.contDiffAt_comp_extChartAt_symm_of_isInteriorPoint hx)
+    criticalHessian I (f + g) x = criticalHessian I f x + criticalHessian I g x :=
+  criticalHessian_add (hf.contDiffAt_comp_extChartAt_symm_of_isInteriorPoint hx)
     (hg.contDiffAt_comp_extChartAt_symm_of_isInteriorPoint hx)
 
 /-- At an interior point where the functions `f i`, `i ∈ s`, are `C²`, the critical Hessian of
