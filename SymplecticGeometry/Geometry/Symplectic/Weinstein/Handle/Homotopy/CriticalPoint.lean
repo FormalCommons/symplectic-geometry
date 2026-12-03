@@ -1171,7 +1171,7 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
       min (2 * a) b / (‖L.symm.toContinuousLinearMap‖ + 1) ^ 2 * ‖v‖ ^ 2 ≤ Q v (A v) := by
     refine le_of_le_of_eq (L.mul_norm_sq_le_comp
       (q := fun w ↦ fderiv ℝ (modelHandle k m a b) w (modelHandleField k m w))
-      (le_min (by linarith) hb.le) (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb)
+      (le_min (by linarith) hb.le) (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb.le)
       v) ?_
     simp only [Q, ContinuousLinearMap.bilinearComp_apply, ContinuousLinearEquiv.coe_coe, hLA,
       modelHandleBilin_apply]
