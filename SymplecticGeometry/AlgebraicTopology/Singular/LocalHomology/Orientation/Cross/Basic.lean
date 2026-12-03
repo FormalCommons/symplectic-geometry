@@ -218,8 +218,10 @@ theorem localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv (x : X) (y : 
         (ModuleCat.uliftTensorSelfIso ℤ).inv).app _) n =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-    rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp]
-    simp [← HomologicalComplex.homologyMap_comp, ← NatTrans.comp_app, ← Functor.map_comp]
+    rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp,
+      ← TopPair.singularHomologyCoefficientMap_def, ← TopPair.singularHomologyCoefficientMap_def,
+      ← TopPair.singularHomologyCoefficientMap_comp, Iso.hom_inv_id,
+      TopPair.singularHomologyCoefficientMap_id, Category.comp_id]
   rw [TopPair.singularHomologyMap_comp
     (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
   rw [localHomologyCross_eq, Category.assoc, Category.assoc]
@@ -308,11 +310,9 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCross (f : C(X,
   have h1 := congrArg (TopPair.singularHomologyMap ·
     (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) n) hpair
   simp only [TopPair.singularHomologyMap_comp] at h1
-  have h2 := congrArg (HomologicalComplex.homologyMap · n)
-    (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-      (ModuleCat.uliftTensorSelfIso ℤ).hom).naturality
-        (TopPair.toSSetPair.map (TopPair.ofSubsetMap _ hL)))
-  simp only [HomologicalComplex.homologyMap_comp] at h2
+  have h2 := TopPair.singularHomologyMap_singularHomologyCoefficientMap
+    (ModuleCat.uliftTensorSelfIso ℤ).hom (TopPair.ofSubsetMap _ hL) n
+  simp only [TopPair.singularHomologyCoefficientMap_def] at h2
   rw [reassoc_of% h1, localHomologyMap_def]
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)
 
@@ -336,18 +336,16 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
             TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (ModuleCat.of ℤ ℤ) n := by
   -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`.
-  have e := congrArg (fun φ ↦ HomologicalComplex.homologyMap
-    (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map φ).app
-      (TopPair.toSSetPair.obj (TopPair.ofSubset
-        (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-          snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))))) n)
+  have e := congrArg (fun φ ↦ TopPair.singularHomologyCoefficientMap φ (TopPair.ofSubset
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n)
     (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
       (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
-  simp only [Functor.map_comp, NatTrans.comp_app, HomologicalComplex.homologyMap_comp] at e
+  simp only [TopPair.singularHomologyCoefficientMap_comp] at e
   simp only [TopPair.uliftIntSingularHomologyIso_hom]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap]
-  simp only [TopPair.singularHomologyCoefficientMap_def]
+  simp only [TopPair.singularHomologyCoefficientMap_def] at e ⊢
   rw [reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
       ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
