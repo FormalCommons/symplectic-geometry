@@ -849,11 +849,10 @@ theorem two_le_sqrtAddLeaf_sub_struweShape (L : ℝ) {ℓ r : ℝ} (hℓ : ℓ �
     linarith [hℓ.2]
   -- The slope of `T` is at most `5 / 4` from `2` on.
   have hslope : T r - T 2 ≤ 5 / 4 * (r - 2) := by
-    have h := struweShape_sub_struweShape_le one_pos le_rfl (2 * ℓ - 47 / 8) one_lt_two hr
     have hs : 4 / 5 ≤ √(log (2 / 1)) :=
       le_sqrt_of_sq_le (by rw [div_one]; linarith [log_two_gt_d9])
-    calc T r - T 2 ≤ (r - 2) / √(log (2 / 1)) := h
-      _ ≤ (r - 2) / (4 / 5) := div_le_div_of_nonneg_left (by linarith) (by norm_num) hs
+    calc T r - T 2 ≤ (r - 2) / (4 / 5) :=
+          struweShape_sub_struweShape_le_div one_pos le_rfl _ one_lt_two hr (by norm_num) hs
       _ = 5 / 4 * (r - 2) := by ring
   -- The leaf is at least `8 √(r² - 1) ≥ 8 r - 3`.
   have hA := eight_mul_sqrt_le_sqrtAddLeaf L zero_le_one hℓ.1 r

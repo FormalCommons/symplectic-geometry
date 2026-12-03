@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
+
 /-!
 # The bent leaf past the Struwe stretch
 
@@ -54,7 +56,7 @@ theorem struweShape_one_one_zero_exp_le (hd : 0 < d) (hd₂ : d ≤ 1 / 2) :
     struweShape 1 1 0 (exp (4 / d ^ 2)) ≤ 3 * exp (4 / d ^ 2) * d / 4 := by
   set d₁ := 5 * d / 4 with hd₁_def
   have hd₁ : 0 < d₁ := by positivity
-  have hK₁ : 1 < exp (4 / d₁ ^ 2) := one_lt_exp_iff.2 (by positivity)
+  obtain ⟨hK₁, -, hs⟩ := one_lt_and_log_pos_and_two_le_mul_sqrt_log hd₁ le_rfl
   -- The split point `K₁ = exp (4 / d₁²)` is at most `K / 10`.
   have hK₁K : 10 * exp (4 / d₁ ^ 2) ≤ exp (4 / d ^ 2) := by
     have h4 : 4 / d ^ 2 = 4 / d₁ ^ 2 + 36 / (25 * d ^ 2) := by
@@ -75,12 +77,10 @@ theorem struweShape_one_one_zero_exp_le (hd : 0 < d) (hd₂ : d ≤ 1 / 2) :
       ∫ u in (1 : ℝ)..exp (4 / d₁ ^ 2), 1 / √(log (u / 1)) := by
     rw [struweShape_def, zero_add, mul_one]
   -- Beyond `K₁`, the integrand is at most `d₁ / 2`.
-  have h₂ := struweShape_sub_struweShape_le one_pos le_rfl 0 hK₁ (le_of_lt (by linarith) :
-    exp (4 / d₁ ^ 2) ≤ exp (4 / d ^ 2))
-  have hs : √(log (exp (4 / d₁ ^ 2) / 1)) = 2 / d₁ := by
-    rw [div_one, log_exp, sqrt_div' _ (by positivity), show (4 : ℝ) = 2 ^ 2 by norm_num,
-      sqrt_sq (by norm_num), sqrt_sq hd₁.le]
-  rw [hs, div_div_eq_mul_div] at h₂
+  have h₂ := struweShape_sub_struweShape_le_div one_pos le_rfl 0 hK₁ (le_of_lt (by linarith) :
+    exp (4 / d₁ ^ 2) ≤ exp (4 / d ^ 2)) (by positivity : (0 : ℝ) < 2 / d₁)
+    (by rw [div_one, div_le_iff₀' hd₁]; exact hs)
+  rw [div_div_eq_mul_div] at h₂
   nlinarith [mul_le_mul_of_nonneg_left hK₁K hd.le]
 
 /-- **The Struwe piece above the line.** For `0 < d ≤ 1 / 2`, `K = exp (4 / d²)` and `δ > 0`,
@@ -99,17 +99,10 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
   have hK20 : 20 ≤ K := by
     nlinarith [quadratic_le_exp_of_nonneg (x := 4 / d ^ 2) (by positivity)]
   have hδK : δ < K * δ / 2 := by nlinarith
-  have hc : ConcaveOn ℝ (Ici δ) (fun x ↦ struweShape δ K c x - (ℓ + d * x)) :=
-    (strictConcaveOn_struweShape hδ hK1 c).concaveOn.sub
-      ((convexOn_const ℓ (convex_Ici δ)).add ((convexOn_id (convex_Ici δ)).smul hd.le))
-  have h := hc.ge_on_segment (x := δ) (y := K * δ / 2) self_mem_Ici (mem_Ici.2 hδK.le)
-    (by rw [segment_eq_Icc hδK.le]; exact hr)
   -- At `δ`, the gap is at least `K δ d / 4 - d δ`.
   have hP := struweShape_one_one_zero_exp_le hd hd₂
   have e := struweShape_apply_self hδ.ne' K c
   -- At `K δ / 2`, the slope of Struwe's shape is at most `3 d / 5`.
-  have h₂ := struweShape_sub_struweShape_le hδ hK1 c hδK (by linarith : K * δ / 2 ≤ K * δ)
-  rw [struweShape_apply_mul] at h₂
   have hlog : log (K * δ / 2 / δ) = 4 / d ^ 2 - log 2 := by
     rw [show K * δ / 2 / δ = K / 2 by field_simp, log_div (by positivity) two_ne_zero, hK_def,
       log_exp]
@@ -120,19 +113,18 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
   have hs : 5 / (3 * d) ≤ √(log (K * δ / 2 / δ)) := by
     rw [le_sqrt (by positivity) (by rw [hlog]; linarith), hlog, h25]
     linarith
-  have h₃ : (K * δ - K * δ / 2) / √(log (K * δ / 2 / δ)) ≤ 3 * K * δ * d / 10 := by
-    calc (K * δ - K * δ / 2) / √(log (K * δ / 2 / δ)) ≤ (K * δ - K * δ / 2) / (5 / (3 * d)) :=
-          div_le_div_of_nonneg_left (by nlinarith) (by positivity) hs
-      _ = 3 * K * δ * d / 10 := by
-          field_simp
-          ring
-  have hm : K * δ * d / 5 ≤ min (struweShape δ K c δ - (ℓ + d * δ))
-      (struweShape δ K c (K * δ / 2) - (ℓ + d * (K * δ / 2))) := by
-    refine le_min ?_ (by linarith)
+  have h₂ := struweShape_sub_struweShape_le_div hδ hK1 c hδK (by linarith : K * δ / 2 ≤ K * δ)
+    (by positivity) hs
+  have h₃ : (K * δ - K * δ / 2) / (5 / (3 * d)) = 3 * K * δ * d / 10 := by
+    field_simp
+    ring
+  rw [struweShape_apply_mul, h₃] at h₂
+  have ha : ℓ + K * δ * d / 5 + d * δ ≤ struweShape δ K c δ := by
     rw [e]
     nlinarith [mul_le_mul_of_nonneg_left hP hδ.le,
       mul_nonneg (mul_nonneg hd.le hδ.le) (sub_nonneg.2 hK20)]
-  linarith
+  have hb : ℓ + K * δ * d / 5 + d * (K * δ / 2) ≤ struweShape δ K c (K * δ / 2) := by linarith
+  linarith [linear_le_struweShape_of_mem_Icc hδ hK1 le_rfl ha hb hr]
 
 /-- **The line above the Struwe piece.** For `0 < d`, `δ > 0` and `K ≥ exp (4 / d²)`, the line
 `ℓ + d r` exceeds Struwe's shape with value `ℓ + d K δ` at `K δ` by at least `K δ d / 2` from
@@ -140,20 +132,12 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
 theorem struweShape_add_le_linear_of_le (hd : 0 < d) (hδ : 0 < δ) (hK : exp (4 / d ^ 2) ≤ K)
     (ℓ : ℝ) {r : ℝ} (hr : 2 * K * δ ≤ r) :
     struweShape δ K (ℓ + d * K * δ) r + K * δ * d / 2 ≤ ℓ + d * r := by
-  have hlog : 4 / d ^ 2 ≤ log K := by simpa using log_le_log (exp_pos _) hK
-  have hK1 : 1 < K := (one_lt_exp_iff.2 (by positivity)).trans_le hK
+  obtain ⟨hK1, -, hs⟩ := one_lt_and_log_pos_and_two_le_mul_sqrt_log hd hK
   have hδK : δ < K * δ := lt_mul_of_one_lt_left hδ hK1
-  have h := struweShape_sub_struweShape_le hδ hK1.le (ℓ + d * K * δ) hδK
-    (by nlinarith : K * δ ≤ r)
-  rw [struweShape_apply_mul, mul_div_cancel_right₀ _ hδ.ne'] at h
-  have hs : 2 / d ≤ √(log K) := by
-    rw [le_sqrt (by positivity) ((by positivity : (0 : ℝ) ≤ 4 / d ^ 2).trans hlog), div_pow]
-    norm_num
-    exact hlog
-  have h₃ : (r - K * δ) / √(log K) ≤ (r - K * δ) * d / 2 := by
-    calc (r - K * δ) / √(log K) ≤ (r - K * δ) / (2 / d) :=
-          div_le_div_of_nonneg_left (by nlinarith) (by positivity) hs
-      _ = (r - K * δ) * d / 2 := by rw [div_div_eq_mul_div]
+  have h := struweShape_sub_struweShape_le_div hδ hK1.le (ℓ + d * K * δ) hδK
+    (by nlinarith : K * δ ≤ r) (by positivity : (0 : ℝ) < 2 / d)
+    (by rw [mul_div_cancel_right₀ _ hδ.ne', div_le_iff₀' hd]; exact hs)
+  rw [struweShape_apply_mul, div_div_eq_mul_div] at h
   nlinarith
 
 /-- **The horizontal gap below the crossing.** Under the hypotheses of

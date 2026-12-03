@@ -79,24 +79,20 @@ theorem neg_mul_le_struweShape_four_zero_self (hδ : 0 < δ) :
 /-- For `δ > 0`, Struwe's shape with value `0` at `4 δ` is at least `-3 δ / 4` at `7 δ / 2`. -/
 private theorem neg_le_struweShape_four_zero (hδ : 0 < δ) :
     -(3 * δ / 4) ≤ struweShape δ 4 0 (7 * δ / 2) := by
-  have h := struweShape_sub_struweShape_le hδ (by norm_num : (1 : ℝ) ≤ 4) 0
-    (by linarith : δ < 7 * δ / 2) (by linarith : 7 * δ / 2 ≤ 4 * δ)
+  have h := struweShape_sub_struweShape_le_div hδ (by norm_num : (1 : ℝ) ≤ 4) 0
+    (by linarith : δ < 7 * δ / 2) (by linarith : 7 * δ / 2 ≤ 4 * δ) (by norm_num)
+    (two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 7 * δ / 2))
   rw [struweShape_apply_mul] at h
-  have hs := two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 7 * δ / 2)
-  have : (4 * δ - 7 * δ / 2) / √(log (7 * δ / 2 / δ)) ≤ (4 * δ - 7 * δ / 2) / (2 / 3) :=
-    div_le_div_of_nonneg_left (by linarith) (by norm_num) hs
   linarith
 
 /-- For `δ > 0` and `r ≥ 4 δ`, Struwe's shape with value `0` at `4 δ` is at most
 `3 / 2 (r - 4 δ)`. -/
 private theorem struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 4 * δ ≤ r) :
     struweShape δ 4 0 r ≤ 3 / 2 * (r - 4 * δ) := by
-  have h := struweShape_sub_struweShape_le hδ (by norm_num : (1 : ℝ) ≤ 4) 0
-    (by linarith : δ < 4 * δ) hr
+  have h := struweShape_sub_struweShape_le_div hδ (by norm_num : (1 : ℝ) ≤ 4) 0
+    (by linarith : δ < 4 * δ) hr (by norm_num)
+    (two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 4 * δ))
   rw [struweShape_apply_mul, sub_zero] at h
-  have hs := two_div_three_le_sqrt_log_div hδ (by linarith : 2 * δ ≤ 4 * δ)
-  have : (r - 4 * δ) / √(log (4 * δ / δ)) ≤ (r - 4 * δ) / (2 / 3) :=
-    div_le_div_of_nonneg_left (by linarith) (by norm_num) hs
   linarith
 
 /-- For `δ > 0` and `r ≥ 2 δ`, the slope of Struwe's shape based at `4 δ` is at most `3 / 2`. -/
@@ -109,17 +105,10 @@ private theorem deriv_struweShape_four_zero_le (hδ : 0 < δ) {r : ℝ} (hr : 2 
 on `[δ, 7 δ / 2]`: the difference is concave, and at least `δ / 4` at both ends. -/
 private theorem linear_add_le_struweShape (hδ : 0 < δ) {r : ℝ} (hr : r ∈ Icc δ (7 * δ / 2)) :
     2 * r - 8 * δ + δ / 4 ≤ struweShape δ 4 0 r := by
-  have hc : ConcaveOn ℝ (Ici δ) (fun x ↦ struweShape δ 4 0 x - (2 * x - 8 * δ)) :=
-    (strictConcaveOn_struweShape hδ (by norm_num) 0).concaveOn.sub
-      (convexOn_id (convex_Ici δ) |>.smul (by norm_num : (0 : ℝ) ≤ 2) |>.sub
-        (concaveOn_const _ (convex_Ici δ)))
-  have h := hc.ge_on_segment (x := δ) (y := 7 * δ / 2) self_mem_Ici
-    (mem_Ici.2 (by linarith)) (by rw [segment_eq_Icc (by linarith)]; exact hr)
   have h₁ := neg_mul_le_struweShape_four_zero_self hδ
   have h₂ := neg_le_struweShape_four_zero hδ
-  have hm : δ / 4 ≤ min (struweShape δ 4 0 δ - (2 * δ - 8 * δ))
-      (struweShape δ 4 0 (7 * δ / 2) - (2 * (7 * δ / 2) - 8 * δ)) :=
-    le_min (by nlinarith) (by linarith)
+  have h := linear_le_struweShape_of_mem_Icc (K := 4) (c := 0) (ℓ := -(8 * δ) + δ / 4) (m := 2)
+    hδ (by norm_num) le_rfl (by linarith) (by linarith) hr
   linarith
 
 /-- For `δ > 0`, the line `2 r - 8 δ` exceeds Struwe's shape based at `4 δ` by at least `δ / 4`
