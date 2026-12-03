@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 
-import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
@@ -574,11 +573,8 @@ theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤ 1 / 2 :
 /-- On `[0, ∞)` the second derivative of the turn is at most `0`. -/
 theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
     deriv (deriv axisTurn) v ≤ 0 := by
-  have h₁ : deriv (deriv (Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18))) v = 0 :=
-    deriv_eq_zero_of_eventually_nhdsGE (by
-      filter_upwards [self_mem_nhdsWithin] with x hx
-      rw [Real.deriv_concaveTruncationRamp_of_right_le (by norm_num) (hv.trans hx),
-        Real.deriv_concaveTruncationRamp_of_right_le (by norm_num) hv])
+  have h₁ := Real.deriv_deriv_concaveTruncationRamp_of_right_le (a := -2 / 9) (s := 1 / 18)
+    (by norm_num) hv
   have h₂ := Real.deriv_deriv_concaveTruncationRamp_nonneg (a := -1 / 100) (b := 0)
     (s := 1 / 18) (by norm_num) (by norm_num) (v - 11 / 50)
   rw [deriv_deriv_axisTurn, h₁]
