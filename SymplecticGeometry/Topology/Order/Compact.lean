@@ -11,7 +11,7 @@ public import Mathlib.Topology.Algebra.Group.Defs
 import Mathlib.Topology.Maps.Proper.Basic
 
 /-!
-# Uniform gaps between two functions on a compact set, and compact bands
+# Uniform gaps on compact sets, compact bands, and monotone families of compact sets
 
 * `IsCompact.exists_pos_forall_add_le_of_forall_lt`: if `f < g` on a compact set `s`, with `f` and
   `g` continuous on `s` with values in a nontrivial linearly ordered topological additive group,
@@ -31,6 +31,10 @@ import Mathlib.Topology.Maps.Proper.Basic
   compact, such as `ℝ`, the band `{p : X × α | |p.2| ≤ r}` is compact
   (`isCompact_setOf_abs_snd_le`). It is the preimage of `[-r, r]` under the projection
   `Prod.snd`, which is proper by Mathlib's `isProperMap_snd_of_compactSpace`.
+* For a family `V` of compact sets in a Hausdorff space, monotone on an open interval `(a, b)` of
+  a densely ordered index set, a neighbourhood of `⋂ ε ∈ (a, b), V ε` contains `V ε` for some `ε`
+  arbitrarily close to `a` (`exists_mem_Ioo_subset_of_monotoneOn`). It applies Mathlib's
+  `exists_subset_nhds_of_isCompact` to the family indexed by `(a, b)`, then monotonicity.
 -/
 
 public section
@@ -84,5 +88,22 @@ theorem isCompact_setOf_abs_snd_le {X α : Type*} [TopologicalSpace X] [CompactS
     (isCompact_Icc (a := -r) (b := r)) using 1
   ext p
   simp [abs_le]
+
+/-- Let `V` be a family of compact sets in a Hausdorff space, monotone on an open interval
+`(a, b)` of a densely ordered index set. A neighbourhood `U` of `⋂ ε ∈ (a, b), V ε` contains
+`V ε` for some `ε ∈ (a, ε₀)`, for every `ε₀ > a`. -/
+theorem exists_mem_Ioo_subset_of_monotoneOn {α X : Type*} [LinearOrder α] [DenselyOrdered α]
+    [TopologicalSpace X] [T2Space X] {V : α → Set X} {a b : α} (hab : a < b)
+    (hV : MonotoneOn V (Ioo a b)) (hc : ∀ ε ∈ Ioo a b, IsCompact (V ε)) {U : Set X}
+    (hU : U ∈ 𝓝ˢ (⋂ ε : Ioo a b, V ε)) {ε₀ : α} (hε₀ : a < ε₀) :
+    ∃ ε ∈ Ioo a ε₀, V ε ⊆ U := by
+  have := nonempty_Ioo_subtype hab
+  obtain ⟨⟨ε₁, hε₁⟩, hε₁U⟩ := exists_subset_nhds_of_isCompact (V := fun ε : Ioo a b ↦ V ε)
+    (Monotone.directed_ge fun x y hxy ↦ hV x.property y.property hxy)
+    (fun ε ↦ hc ε ε.property) hU
+  obtain ⟨ε, hε⟩ := exists_between (lt_min hε₁.1 hε₀)
+  have hεε₁ : ε ≤ ε₁ := hε.2.le.trans (min_le_left _ _)
+  exact ⟨ε, ⟨hε.1, hε.2.trans_le (min_le_right _ _)⟩,
+    (hV ⟨hε.1, hεε₁.trans_lt hε₁.2⟩ hε₁ hεε₁).trans hε₁U⟩
 
 end

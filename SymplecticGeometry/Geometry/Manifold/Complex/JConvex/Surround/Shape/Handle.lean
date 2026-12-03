@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+import SymplecticGeometry.Topology.Order.Compact
 
 /-!
 # Handles around the model disc
@@ -30,8 +31,8 @@ The shells `{t ≤ ε², (1 - ε)² ≤ s ≤ (1 + ε)²}` play the same part fo
   `ι₀ (sphere 0 1)`.
 
 Since these families of compact sets decrease to the disc and to its boundary sphere, an open
-neighbourhood of either contains a member of arbitrarily small width (Mathlib's
-`exists_subset_nhds_of_isCompact`):
+neighbourhood of either contains a member of arbitrarily small width
+(`exists_mem_Ioo_subset_of_monotoneOn`, which applies `exists_subset_nhds_of_isCompact`):
 
 * `SymplecticGeometry.exists_setOfPred_shape_shell_subset`: a shell inside an open set around
   `ι₀ (sphere 0 1)`;
@@ -176,10 +177,9 @@ theorem iInter_setOfPred_shape_shell_eq :
     obtain ⟨x, hx, rfl⟩ := hd
     -- The lower bounds `(1 - ε) ^ 2 ≤ ‖x‖ ^ 2` give `1 ≤ ‖x‖ ^ 2` as `ε → 0`.
     have h1 : (1 - (0 : ℝ)) ^ 2 ≤ ‖x‖ ^ 2 :=
-      haveI := left_nhdsWithin_Ioo_neBot (zero_lt_one' ℝ)
-      le_of_tendsto (((by fun_prop : Continuous fun ε : ℝ ↦ (1 - ε) ^ 2).tendsto 0).mono_left
-        nhdsWithin_le_nhds) (eventually_nhdsWithin_of_forall fun ε hε ↦ by
-          simpa using (mem_iInter.1 hp ⟨ε, hε⟩).2.1)
+      ContinuousWithinAt.closure_le (f := fun ε : ℝ ↦ (1 - ε) ^ 2) (g := fun _ ↦ ‖x‖ ^ 2)
+        (s := Ioo 0 1) (by rw [closure_Ioo zero_ne_one]; simp) (by fun_prop)
+        continuousWithinAt_const fun ε hε ↦ by simpa using (mem_iInter.1 hp ⟨ε, hε⟩).2.1
     rw [mem_closedBall, dist_zero_right] at hx
     refine ⟨x, ?_, rfl⟩
     rw [mem_sphere, dist_zero_right]
@@ -196,25 +196,11 @@ theorem exists_setOfPred_shape_shell_subset
     {O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hO : IsOpen O)
     (hSO : modelDisc k m '' sphere 0 1 ⊆ O) {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
     ∃ ε ∈ Ioo 0 ε₀, {p | (shape p).2 ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ (shape p).1 ∧
-      (shape p).1 ≤ (1 + ε) ^ 2} ⊆ O := by
-  have : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
-  have hmin (a b : Ioo (0 : ℝ) 1) : min (a : ℝ) b ∈ Ioo (0 : ℝ) 1 :=
-    ⟨lt_min a.property.1 b.property.1, (min_le_left _ _).trans_lt a.property.2⟩
-  obtain ⟨⟨ε₁, hε₁⟩, hε₁O⟩ := exists_subset_nhds_of_isCompact
-    (V := fun ε : Ioo (0 : ℝ) 1 ↦ {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
-      (shape p).2 ≤ (ε : ℝ) ^ 2 ∧ (1 - (ε : ℝ)) ^ 2 ≤ (shape p).1 ∧
-        (shape p).1 ≤ (1 + (ε : ℝ)) ^ 2})
-    (fun a b ↦ ⟨⟨_, hmin a b⟩,
-      setOfPred_shape_shell_subset_setOfPred_shape_shell (hmin a b).1.le (min_le_left _ _)
-        a.property.2.le,
-      setOfPred_shape_shell_subset_setOfPred_shape_shell (hmin a b).1.le (min_le_right _ _)
-        b.property.2.le⟩)
-    (fun _ ↦ isCompact_setOfPred_shape_shell _ _ _)
-    (hO.mem_nhdsSet.2 (iInter_setOfPred_shape_shell_eq.subset.trans hSO))
-  refine ⟨min ε₁ (ε₀ / 2), ⟨lt_min hε₁.1 (by positivity),
-    (min_le_right _ _).trans_lt (by linarith)⟩,
-    (setOfPred_shape_shell_subset_setOfPred_shape_shell (le_min hε₁.1.le (by positivity))
-      (min_le_left _ _) hε₁.2.le).trans hε₁O⟩
+      (shape p).1 ≤ (1 + ε) ^ 2} ⊆ O :=
+  exists_mem_Ioo_subset_of_monotoneOn zero_lt_one
+    (fun _ ha _ hb hab ↦ setOfPred_shape_shell_subset_setOfPred_shape_shell ha.1.le hab hb.2.le)
+    (fun _ _ ↦ isCompact_setOfPred_shape_shell _ _ _)
+    (hO.mem_nhdsSet.2 (iInter_setOfPred_shape_shell_eq.subset.trans hSO)) hε₀
 
 /-- For a closed set `C`, an open set `O` around the part in `C` of the model disc
 `ι₀ (closedBall 0 1)` contains the part in `C` of the handle
@@ -222,24 +208,14 @@ theorem exists_setOfPred_shape_shell_subset
 theorem exists_setOfPred_shape_le_inter_subset
     {C O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hC : IsClosed C)
     (hO : IsOpen O) (hCO : modelDisc k m '' closedBall 0 1 ∩ C ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
-    ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩ C ⊆ O := by
-  have : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
-  have hmin (a b : Ioo (0 : ℝ) 1) : min (a : ℝ) b ∈ Ioo (0 : ℝ) 1 :=
-    ⟨lt_min a.property.1 b.property.1, (min_le_left _ _).trans_lt a.property.2⟩
-  obtain ⟨⟨γ₁, hγ₁⟩, hγ₁O⟩ := exists_subset_nhds_of_isCompact
-    (V := fun γ : Ioo (0 : ℝ) 1 ↦ {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
-      (shape p).2 ≤ (γ : ℝ) ^ 2 ∧ (shape p).1 ≤ (1 + (γ : ℝ)) ^ 2} ∩ C)
-    (fun a b ↦ ⟨⟨_, hmin a b⟩,
-      inter_subset_inter_left C <| setOfPred_shape_le_subset_setOfPred_shape_le
-        (hmin a b).1.le (min_le_left _ _),
-      inter_subset_inter_left C <| setOfPred_shape_le_subset_setOfPred_shape_le
-        (hmin a b).1.le (min_le_right _ _)⟩)
-    (fun _ ↦ (isCompact_setOfPred_shape_le _ _).inter_right hC)
-    (hO.mem_nhdsSet.2 (by rwa [← iInter_inter, iInter_setOfPred_shape_le_eq]))
-  refine ⟨min γ₁ (γ₀ / 2), ⟨lt_min hγ₁.1 (by positivity),
-    (min_le_right _ _).trans_lt (by linarith)⟩,
-    (inter_subset_inter_left C <| setOfPred_shape_le_subset_setOfPred_shape_le
-      (le_min hγ₁.1.le (by positivity)) (min_le_left _ _)).trans hγ₁O⟩
+    ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩ C ⊆ O :=
+  exists_mem_Ioo_subset_of_monotoneOn zero_lt_one
+    (fun _ ha _ _ hab ↦ inter_subset_inter_left C <|
+      setOfPred_shape_le_subset_setOfPred_shape_le ha.1.le hab)
+    (fun _ _ ↦ (isCompact_setOfPred_shape_le _ _).inter_right hC)
+    (hO.mem_nhdsSet.2 (by
+      have := nonempty_Ioo_subtype (zero_lt_one' ℝ)
+      rwa [← iInter_inter, iInter_setOfPred_shape_le_eq])) hγ₀
 
 /-- An open set `O` around the model disc `ι₀ (closedBall 0 r)` of radius `r ≥ 0` contains the
 part `{p | s p ≤ r ^ 2}` of the handle `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}` for some
