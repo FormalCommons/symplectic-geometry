@@ -774,7 +774,8 @@ Let `M : Type` be compact, `Q : Set M`, `U : Opens M` with `Q ⊆ U`, and let
   the `z_j`. Those periods are smooth in `t`, by
   `IsSmoothFamily.contMDiff_homologyPeriodHom` in
   `Geometry/Manifold/DeRham/HomologyPeriod.lean`: each singular simplex is
-  homotopic to a smooth path (Tau Ceti's `Geometry/Manifold/SmoothApprox.lean`),
+  homotopic to a smooth path (Tau Ceti's
+  `Geometry/Manifold/SmoothApprox/Basic.lean`),
   and along a smooth path the period is the change of a jointly smooth
   primitive of the pulled-back family on `ℝ`.
 - `TauCeti.NDRPair.exists_forall_exact`: for NDR data on `Q` there

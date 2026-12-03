@@ -364,7 +364,7 @@ Bundles from clutching data, and isomorphisms from homotopies.
   the pointwise ratio of the two loops then has index `0`, so it is
   null-homotopic, by the converse of the homotopy axiom from *Maslov index*.
   Realize the null-homotopy as a smooth map on the disc (Tau Ceti's smooth
-  approximation, `Geometry/Manifold/SmoothApprox.lean`). Change the
+  approximation, `Geometry/Manifold/SmoothApprox/Basic.lean`). Change the
   frame over the disc of one bundle by it, so that its transition loop
   becomes the other's. Then the frames of the two bundles match into a global
   symplectic isomorphism. The existence of the outer frame is *Symplectic
