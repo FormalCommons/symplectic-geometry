@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.FixedComponent
 /-!
 # The convexity theorem of Atiyah and Guillemin–Sternberg
 
-Let a torus `G` act smoothly on a compact connected symplectic manifold `(M, σ)` without
+Let a torus `G` act smoothly on a compact preconnected symplectic manifold `(M, σ)` without
 boundary, preserving `σ`, with moment map `μ : M → 𝔤*`. The theorem of Atiyah and
 Guillemin–Sternberg collects the following facts about `μ` and the fixed set `M^G`:
 
@@ -34,8 +34,7 @@ Guillemin–Sternberg collects the following facts about `μ` and the fixed set 
 The results of Tau Ceti are stated in Tau Ceti's sign for moment maps; the theorem
 `SymplecticGeometry.atiyah_guillemin_sternberg` is stated in the opposite sign, that of the plan,
 for which `fun x ↦ -μ x` is a moment map in Tau Ceti's sense. Convexity, the convex hull and the
-fibres are unchanged by the sign, up to negation. Tau Ceti's global results assume `M`
-connected; here `M` need only be preconnected, the empty manifold being trivial.
+fibres are unchanged by the sign, up to negation.
 
 ## Main results
 
@@ -74,8 +73,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 /-- **The convexity theorem of Atiyah and Guillemin–Sternberg.** Let a torus `G` act smoothly on a
-compact connected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment map
-`μ`, in the sign for which `-μ` is a moment map in Tau Ceti's sense. Then:
+compact preconnected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment
+map `μ`, in the sign for which `-μ` is a moment map in Tau Ceti's sense. Then:
 
 * the fixed set `M^G` has finitely many connected components;
 * each of them is a symplectic submanifold of `M`, modelled on a subspace `L` of the model space;
@@ -117,13 +116,9 @@ theorem atiyah_guillemin_sternberg
       (connectedComponentIn_subset _ _) hy (mem_connectedComponentIn hx)
   · rw [himage]
     exact (h.finite_image_fixedPoints).neg
-  · rcases isEmpty_or_nonempty M with hM | hM
-    · simp [range_eq_empty, eq_empty_of_isEmpty]
-    have : ConnectedSpace M := { toNonempty := hM }
-    rw [← image_univ, himage, himage, convexHull_neg, image_univ,
+  · rw [← image_univ, himage, himage, convexHull_neg, image_univ,
       h.range_eq_convexHull_image_fixedPoints hσ hG]
   · obtain ⟨x, rfl⟩ := hη
-    have : ConnectedSpace M := { toNonempty := ⟨x⟩ }
     refine ⟨⟨x, rfl⟩, ?_⟩
     rw [hμν, preimage_comp, neg_preimage, neg_singleton]
     exact h.isPreconnected_preimage_singleton hσ hG _
