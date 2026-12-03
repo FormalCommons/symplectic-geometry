@@ -259,7 +259,7 @@ theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → 
     IsShapeLevelMarginAt ε H q ↔ ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
       (q.2 + deriv T q.1 ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
       ε * (a + b) ≤ (1 - deriv T q.1) * a / 2 + b + -iteratedDeriv 2 T q.1 * S := by
-  have h₁ := fderiv_add_deriv_mul_eq_zero_of_graph (hH.differentiableAt two_ne_zero)
+  have h₁ := fderiv_add_deriv_smul_eq_zero_of_graph (hH.differentiableAt two_ne_zero)
     (hT.differentiableAt two_ne_zero) hTq hlev
   have h₂ := fderiv_fderiv_add_iteratedDeriv_mul_eq_zero_of_graph hH hT hTq hlev
   rw [smul_eq_mul] at h₁
