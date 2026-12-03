@@ -84,6 +84,16 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   Dilated by `m > 0`, `m Θ (R / m)` has the same margin at every `R > m`
   (`SymplecticGeometry.isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div`), by
   `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+* The second derivatives, uniformly in `γ`: `ψ'' ≤ C` for an absolute `C`
+  (`SymplecticGeometry.exists_iteratedDeriv_two_lineSqrtLeaf_le`), as `ψ''` is `0` on the
+  line, `c` on `Q` and at most `64` on `S`, and on each join it exceeds the larger of these
+  by at most a multiple of the squared slope gap over the width
+  (`SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le`), which stays bounded: the gap
+  is of order `x` against `w₁` of order `x²`, and of order `γ` against `w₂` of order `γ²`.
+  Hence `Θ |Θ''| ≤ C / γ²` for `R ≥ 1`
+  (`SymplecticGeometry.exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`): below the
+  standard part `Θ ≤ γ / 2` and `|Θ''| = ψ'' / ψ'³ ≤ C / b³`, and on it
+  `Θ |Θ''| = 1 / (4096 Θ²)`.
 
 ## References
 
@@ -1063,6 +1073,181 @@ theorem isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div (hγ : γ ∈ Ioc 0 (1 / 
     ((contDiff_lineSqrtLeafOverR hγ).contDiffAt.of_le (by simp)) (by positivity)
     (lineSqrtLeafOverR_pos hγ hRm)
   rwa [mul_div_cancel₀ R hm.ne'] at h
+
+/-! ### Bounds on the second derivatives -/
+
+/-- The second derivative of the standard piece `√(1 + 64 r²)` is `64 / √(1 + 64 r²)³`. -/
+private theorem iteratedDeriv_two_sqrt_lineSqrtLeaf (r : ℝ) :
+    iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r = 64 / √(1 + 64 * r ^ 2) ^ 3 := by
+  simpa only [add_comm (1 : ℝ), mul_one] using
+    iteratedDeriv_two_sqrt_mul_sq_add (a := 64) (c := 1) (r := r) (by positivity)
+
+/-- The second derivative of the standard piece `√(1 + 64 r²)` lies in `[0, 64]`. -/
+private theorem iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc (r : ℝ) :
+    iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r ∈ Icc 0 64 := by
+  rw [iteratedDeriv_two_sqrt_lineSqrtLeaf]
+  exact ⟨by positivity,
+    div_le_self (by norm_num) (one_le_pow₀ (one_le_sqrt.2 (by nlinarith [sq_nonneg r])))⟩
+
+/-- On `(x / 4, ∞)`, the second derivative of the first join of `lineSqrtLeaf γ` is at most
+`c + 585 |C₀|`, `c = 65 / 2`, where `C₀ / δ` bounds the curvature of `smoothedAbs δ`. -/
+private theorem iteratedDeriv_two_smoothedMax_linear_quadratic_le (hγ : 0 < γ) {C₀ : ℝ}
+    (hC₀ : ∀ δ > 0, ∀ t, iteratedDeriv 2 (smoothedAbs δ) t ≤ C₀ / δ)
+    (hr : lineSqrtLeafCrossing γ / 4 < r) :
+    iteratedDeriv 2 (fun r ↦ smoothedMax (65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16)
+      (1 + lineSqrtLeafSlope γ * r) (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2)) r ≤
+        65 / 2 + 585 * |C₀| := by
+  have hx := lineSqrtLeafCrossing_pos hγ
+  have hw := lineSqrtLeaf_width₁_pos hγ
+  rcases lt_or_ge (2 * lineSqrtLeafCrossing γ) r with h₂ | h₂
+  · have h : (fun r ↦ smoothedMax (65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16)
+        (1 + lineSqrtLeafSlope γ * r) (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2))
+          =ᶠ[𝓝 r] fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
+      filter_upwards [Ioi_mem_nhds h₂] with s hs
+      exact smoothedMax_linear_quadratic_lineSqrtLeaf_eq_quadratic hγ (le_of_lt hs)
+    rw [h.iteratedDeriv_eq, iteratedDeriv_two_quadratic_lineSqrtLeaf]
+    linarith [abs_nonneg C₀]
+  have hL : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafSlope γ * r := by fun_prop
+  have hQ : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
+    fun_prop
+  have h := abs_iteratedDeriv_two_smoothedMax_sub_le (x := r) hL.contDiffAt hQ.contDiffAt hw.le
+    (hC₀ _ hw _) 0
+  have hd : deriv (fun r ↦ 1 + lineSqrtLeafSlope γ * r) r =
+      lineSqrtLeafQuadSlope γ + 65 / 4 * lineSqrtLeafCrossing γ := by
+    simp [lineSqrtLeafSlope_eq]
+  rw [iteratedDeriv_two_linear, iteratedDeriv_two_quadratic_lineSqrtLeaf,
+    deriv_quadratic_lineSqrtLeaf, hd] at h
+  have hq : (lineSqrtLeafQuadSlope γ + 65 / 4 * lineSqrtLeafCrossing γ -
+      (lineSqrtLeafQuadSlope γ + 65 / 2 * r)) ^ 2 /
+        (2 * (65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16)) ≤ 585 := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * lineSqrtLeafCrossing γ - r)
+      (by linarith : (0 : ℝ) ≤ r + lineSqrtLeafCrossing γ)]
+  have hm := (mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)).trans
+    (mul_le_mul_of_nonneg_left hq (abs_nonneg C₀))
+  rw [← mul_div_assoc] at hm
+  have hmax : max |(0 : ℝ) - 0| |65 / 2 - 0| ≤ 65 / 2 := max_le (by norm_num) (by norm_num)
+  linarith [le_abs_self (iteratedDeriv 2 (fun r ↦ smoothedMax
+    (65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16) (1 + lineSqrtLeafSlope γ * r)
+      (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2)) r - 0)]
+
+/-- On `(γ / 16, γ)`, for `γ ∈ (0, 1 / 100]`, the second derivative of the second join of
+`lineSqrtLeaf γ` is at most `64 + 14000 |C₀|`, where `C₀ / δ` bounds the curvature of
+`smoothedAbs δ`. -/
+private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Ioc 0 (1 / 100))
+    {C₀ : ℝ} (hC₀ : ∀ δ > 0, ∀ t, iteratedDeriv 2 (smoothedAbs δ) t ≤ C₀ / δ)
+    (hr : r ∈ Ioo (γ / 16) γ) :
+    iteratedDeriv 2 (fun r ↦ smoothedMax (γ * lineSqrtLeafQuadSlope γ / 64)
+      (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) r ≤
+        64 + 14000 * |C₀| := by
+  have hw := lineSqrtLeaf_width₂_pos hγ.1
+  have hS₂ := iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc r
+  rcases lt_or_ge (3 * γ / 8) r with h₂ | h₂
+  · have h : (fun r ↦ smoothedMax (γ * lineSqrtLeafQuadSlope γ / 64)
+        (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) =ᶠ[𝓝 r]
+          fun r ↦ √(1 + 64 * r ^ 2) := by
+      filter_upwards [Ioo_mem_nhds h₂ hr.2] with s hs
+      exact smoothedMax_quadratic_sqrt_lineSqrtLeaf_eq_sqrt hγ ⟨hs.1.le, hs.2.le⟩
+    rw [h.iteratedDeriv_eq]
+    linarith [hS₂.2, abs_nonneg C₀]
+  have hr₀ : 0 < r := by linarith [hr.1, hγ.1]
+  have hQ : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
+    fun_prop
+  have hS : ContDiff ℝ 2 fun r : ℝ ↦ √(1 + 64 * r ^ 2) := contDiff_sqrt_one_add
+  have h := abs_iteratedDeriv_two_smoothedMax_sub_le (x := r) hQ.contDiffAt hS.contDiffAt hw.le
+    (hC₀ _ hw _) 0
+  rw [iteratedDeriv_two_quadratic_lineSqrtLeaf, deriv_quadratic_lineSqrtLeaf,
+    deriv_sqrt_lineSqrtLeaf] at h
+  have hmax : max |(65 / 2 : ℝ) - 0|
+      |iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r - 0| ≤ 64 :=
+    max_le (by norm_num) (by rw [sub_zero, abs_of_nonneg hS₂.1]; exact hS₂.2)
+  have ht : 64 * r / √(1 + 64 * r ^ 2) ∈ Icc 0 (64 * r) :=
+    ⟨by positivity, div_le_self (by positivity) (one_le_sqrt.2 (by nlinarith))⟩
+  have hb := lineSqrtLeafQuadSlope_def γ
+  have hq : (lineSqrtLeafQuadSlope γ + 65 / 2 * r - 64 * r / √(1 + 64 * r ^ 2)) ^ 2 /
+      (2 * (γ * lineSqrtLeafQuadSlope γ / 64)) ≤ 14000 := by
+    rw [div_le_iff₀ (by positivity)]
+    have h₁ : lineSqrtLeafQuadSlope γ + 65 / 2 * r - 64 * r / √(1 + 64 * r ^ 2) ≤ 24 * γ := by
+      linarith [ht.1]
+    have h₂ : -(24 * γ) ≤ lineSqrtLeafQuadSlope γ + 65 / 2 * r - 64 * r / √(1 + 64 * r ^ 2) := by
+      linarith [ht.2, hγ.1]
+    rw [hb]
+    nlinarith [mul_nonneg (sub_nonneg.2 h₁) (neg_le_iff_add_nonneg.1 h₂)]
+  have hm := (mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)).trans
+    (mul_le_mul_of_nonneg_left hq (abs_nonneg C₀))
+  rw [← mul_div_assoc] at hm
+  linarith [le_abs_self (iteratedDeriv 2 (fun r ↦ smoothedMax (γ * lineSqrtLeafQuadSlope γ / 64)
+    (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) r - 0)]
+
+/-- The second derivative of `lineSqrtLeaf γ` is bounded uniformly in `γ ∈ (0, 1 / 100]`: there
+is an absolute `C` with `ψ'' ≤ C` for all such `γ` and every `r`, `ψ = lineSqrtLeaf γ`.
+`iteratedDeriv_two_lineSqrtLeaf_nonneg` gives the lower bound `0`. -/
+theorem exists_iteratedDeriv_two_lineSqrtLeaf_le :
+    ∃ C, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ r, iteratedDeriv 2 (lineSqrtLeaf γ) r ≤ C := by
+  obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
+  refine ⟨64 + 14000 * |C₀|, fun γ hγ r ↦ ?_⟩
+  have hC := abs_nonneg C₀
+  rcases lineSqrtLeaf_eventuallyEq hγ r with ⟨-, h⟩ | ⟨hr, h⟩ | ⟨hr, h⟩ | ⟨-, h⟩ <;>
+    rw [h.iteratedDeriv_eq]
+  · rw [iteratedDeriv_two_linear]; positivity
+  · linarith [iteratedDeriv_two_smoothedMax_linear_quadratic_le hγ.1 hC₀ hr.1]
+  · exact iteratedDeriv_two_smoothedMax_quadratic_sqrt_le hγ hC₀ hr
+  · linarith [(iteratedDeriv_two_sqrt_lineSqrtLeaf_mem_Icc r).2]
+
+/-- For `γ ∈ (0, 1 / 100]` and `Θ = lineSqrtLeafOverR γ` on the standard part, where
+`r = Θ R ≥ γ / 2`: `Θ |Θ''| = 1 / (4096 r²) ≤ 1 / (1024 γ²)`. -/
+private theorem lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le_of_ge (hγ : γ ∈ Ioc 0 (1 / 100))
+    {R : ℝ} (hr : γ / 2 ≤ lineSqrtLeafOverR γ R) :
+    lineSqrtLeafOverR γ R * |iteratedDeriv 2 (lineSqrtLeafOverR γ) R| ≤ 1 / (1024 * γ ^ 2) := by
+  set r := lineSqrtLeafOverR γ R with hr_def
+  have hr₀ : 0 < r := by linarith [hγ.1]
+  have h : lineSqrtLeaf γ =ᶠ[𝓝 r] fun r ↦ √(1 + 64 * r ^ 2) := by
+    filter_upwards [Ioi_mem_nhds (by linarith [hγ.1] : 3 * γ / 8 < r)] with s hs
+    exact lineSqrtLeaf_eq_sqrt_of_three_eighths_le hγ (le_of_lt hs)
+  rw [iteratedDeriv_two_lineSqrtLeafOverR hγ, ← hr_def, h.iteratedDeriv_eq,
+    iteratedDeriv_two_sqrt_lineSqrtLeaf, deriv_lineSqrtLeaf_of_ge hγ hr, neg_div, abs_neg,
+    abs_of_nonneg (by positivity)]
+  have e : r * (64 / √(1 + 64 * r ^ 2) ^ 3 / (64 * r / √(1 + 64 * r ^ 2)) ^ 3) =
+      1 / (4096 * r ^ 2) := by
+    field_simp
+    ring
+  rw [e]
+  exact one_div_le_one_div_of_le (by have := hγ.1; positivity)
+    (by nlinarith [mul_le_mul hr hr (by linarith [hγ.1]) hr₀.le])
+
+/-- `lineSqrtLeafOverR γ R · |Θ''(R)|`, `Θ = lineSqrtLeafOverR γ`, is at most `C / γ²` for an
+absolute `C`, for every `γ ∈ (0, 1 / 100]` and every `R ≥ 1`. -/
+theorem exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le :
+    ∃ C, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ R ≥ 1,
+      lineSqrtLeafOverR γ R * |iteratedDeriv 2 (lineSqrtLeafOverR γ) R| ≤ C / γ ^ 2 := by
+  obtain ⟨C, hC⟩ := exists_iteratedDeriv_two_lineSqrtLeaf_le
+  have hC₀ : 0 ≤ C := (iteratedDeriv_two_lineSqrtLeaf_nonneg ⟨by norm_num, le_rfl⟩ 0).trans
+    (hC _ ⟨by norm_num, le_rfl⟩ 0)
+  refine ⟨C + 1, fun γ hγ R hR ↦ ?_⟩
+  have hγ₂ : 0 < γ ^ 2 := pow_pos hγ.1 2
+  rcases le_total (γ / 2) (lineSqrtLeafOverR γ R) with hr | hr
+  · refine (lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le_of_ge hγ hr).trans ?_
+    rw [div_le_div_iff₀ (by positivity) hγ₂]
+    nlinarith
+  set r := lineSqrtLeafOverR γ R with hr_def
+  have hr₀ : 0 ≤ r := by
+    rw [hr_def, ← lineSqrtLeafOverR_one hγ]; exact (strictMono_lineSqrtLeafOverR hγ).monotone hR
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hd : lineSqrtLeafQuadSlope γ ≤ deriv (lineSqrtLeaf γ) r :=
+    (lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2).1.trans (deriv_lineSqrtLeaf_mem_Icc hγ r).1
+  rw [iteratedDeriv_two_lineSqrtLeafOverR hγ, ← hr_def, neg_div, abs_neg,
+    abs_of_nonneg (div_nonneg (iteratedDeriv_two_lineSqrtLeaf_nonneg hγ r)
+      (pow_nonneg (hb.le.trans hd) 3))]
+  calc r * (iteratedDeriv 2 (lineSqrtLeaf γ) r / deriv (lineSqrtLeaf γ) r ^ 3)
+      ≤ γ / 2 * (C / lineSqrtLeafQuadSlope γ ^ 3) := by
+        exact mul_le_mul hr (div_le_div₀ hC₀ (hC γ hγ r) (pow_pos hb 3)
+          (pow_le_pow_left₀ hb.le hd 3)) (div_nonneg (iteratedDeriv_two_lineSqrtLeaf_nonneg hγ r)
+            (pow_nonneg (hb.le.trans hd) 3)) (by linarith [hγ.1])
+    _ = C * (2048 / 250047) / γ ^ 2 := by
+        rw [lineSqrtLeafQuadSlope_def]
+        field_simp
+        ring
+    _ ≤ (C + 1) / γ ^ 2 := by gcongr; linarith
 
 end SymplecticGeometry
 
