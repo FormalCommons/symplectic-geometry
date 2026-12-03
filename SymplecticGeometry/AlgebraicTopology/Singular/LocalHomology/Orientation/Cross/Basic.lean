@@ -13,7 +13,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 import SymplecticGeometry.Topology.Constructions.SumProd
 
 /-!
@@ -145,7 +144,9 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
         (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) n ≫
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) _ n := by
-  rw [localHomologyCross_def, TopPair.singularHomologyMap_coefficient_naturality]
+  rw [localHomologyCross_def, ← TopPair.singularHomologyCoefficientMap_def,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopPair.singularHomologyCoefficientMap_def]
 
 /-- The local homology cross product, read back in the homology of `X × Y` relative to
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` with the coefficients split again by the inverse of
@@ -178,8 +179,10 @@ theorem localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv (x : X) (y : 
         (ModuleCat.uliftTensorSelfIso ℤ).inv).app _) n =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-    rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp]
-    simp [← HomologicalComplex.homologyMap_comp, ← NatTrans.comp_app, ← Functor.map_comp]
+    rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp,
+      ← TopPair.singularHomologyCoefficientMap_def, ← TopPair.singularHomologyCoefficientMap_def,
+      ← TopPair.singularHomologyCoefficientMap_comp, Iso.hom_inv_id,
+      TopPair.singularHomologyCoefficientMap_id, Category.comp_id]
   rw [TopPair.singularHomologyMap_comp
     (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
   rw [localHomologyCross_eq, Category.assoc, Category.assoc]
@@ -268,11 +271,9 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCross (f : C(X,
   have h1 := congrArg (TopPair.singularHomologyMap ·
     (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) n) hpair
   simp only [TopPair.singularHomologyMap_comp] at h1
-  have h2 := congrArg (HomologicalComplex.homologyMap · n)
-    (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
-      (ModuleCat.uliftTensorSelfIso ℤ).hom).naturality
-        (TopPair.toSSetPair.map (TopPair.ofSubsetMap _ hL)))
-  simp only [HomologicalComplex.homologyMap_comp] at h2
+  have h2 := TopPair.singularHomologyMap_singularHomologyCoefficientMap
+    (ModuleCat.uliftTensorSelfIso ℤ).hom (TopPair.ofSubsetMap _ hL) n
+  simp only [TopPair.singularHomologyCoefficientMap_def] at h2
   rw [reassoc_of% h1, localHomologyMap_def]
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)
 
@@ -296,17 +297,17 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
             TopPair.singularHomologyMap (TopPair.ofSubsetMap _
               (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (ModuleCat.of ℤ ℤ) n := by
   -- The multiplication of `ULift ℤ`, read in `ℤ`, is the left unitor of `ℤ`.
-  have e := congrArg (fun φ ↦ HomologicalComplex.homologyMap
-    (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map φ).app
-      (TopPair.toSSetPair.obj (TopPair.ofSubset
-        (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-          snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))))) n)
+  have e := congrArg (fun φ ↦ TopPair.singularHomologyCoefficientMap φ (TopPair.ofSubset
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) n)
     (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
       (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
-  simp only [Functor.map_comp, NatTrans.comp_app, HomologicalComplex.homologyMap_comp] at e
-  simp only [TopPair.uliftIntSingularHomologyIso_hom, TopPair.singularHomologyCoefficientMap_def]
+  simp only [TopPair.singularHomologyCoefficientMap_comp] at e
+  simp only [TopPair.uliftIntSingularHomologyIso_hom]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
-    ← TopPair.singularHomologyMap_coefficient_naturality, reassoc_of% e,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  simp only [TopPair.singularHomologyCoefficientMap_def] at e ⊢
+  rw [reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
       ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
     TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
@@ -396,11 +397,10 @@ theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (
   rw [localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq]
   simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
   rw [reassoc_of% hnatL, reassoc_of% hnatR]
-  rw [← reassoc_of% (TopPair.singularHomologyMap_coefficient_naturality _
-      (ModuleCat.uliftTensorSelfIso ℤ).hom n),
-    ← reassoc_of% (TopPair.singularHomologyMap_coefficient_naturality _
-      (ModuleCat.uliftTensorSelfIso ℤ).hom n)]
-  simp only [localHomologyMap_def]
+  simp only [← TopPair.singularHomologyCoefficientMap_def (ModuleCat.uliftTensorSelfIso ℤ).hom]
+  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  simp only [localHomologyMap_def, TopPair.singularHomologyCoefficientMap_def]
   -- Both sides now start with the two sides of `hA`; the maps of pairs that follow agree.
   rw [← reassoc_of% hA, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,

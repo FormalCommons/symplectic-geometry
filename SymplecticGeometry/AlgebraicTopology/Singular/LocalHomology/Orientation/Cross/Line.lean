@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 
 /-!
 # The sign of the cross product of local orientations with the real line
@@ -230,7 +229,9 @@ private theorem homologyMap_singularHomologyCrossRel_singularHomology₀Section
   rw [← ConcreteCategory.comp_apply (TopPair.singularHomologyMap
       (TopPair.prodExcisionFst ({0}ᶜ : Set (TopCat.of F)) ({0}ᶜ : Set (TopCat.of ℝ))) _ p),
     ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
-    ← TopPair.singularHomologyMap_coefficient_naturality, ConcreteCategory.comp_apply]
+    ← TopPair.singularHomologyCoefficientMap_def,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopPair.singularHomologyCoefficientMap_def, ConcreteCategory.comp_apply]
   have h := TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso
     (TopCat.of F) (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℝ))).snd ({0}ᶜ : Set (TopCat.of F)) p
     (⟨t, ht⟩ : ({0}ᶜ : Set ℝ)) a
