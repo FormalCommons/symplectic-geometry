@@ -332,8 +332,8 @@ Symplectic loops. Named like Tau Ceti's file, which it extends. The first
 three items are in the namespace `TauCeti.GLSymplectic`, the rest in
 `SymplecticGeometry`.
 
-- `maslovPhase_reindex` and `maslovIndex_reindex`: reindexing keeps $\rho$ and
-  the index of a loop.
+- `maslovPhase_reindex`: reindexing keeps $\rho$. That it keeps the index of a
+  loop is Tau Ceti's `maslovIndex_eq_of_coe_eq_submatrix`.
 - `maslovIndex_eq_iff_homotopic {A} {γ γ' : Path A A} :
   maslovIndex γ = maslovIndex γ' ↔ γ.Homotopic γ'`. The ← half is Tau Ceti's
   `maslovIndex_eq_of_homotopic`. For `ι` empty the group is trivial.
@@ -364,7 +364,8 @@ three items are in the namespace `TauCeti.GLSymplectic`, the rest in
   `GLSymplectic (Fin (n + 1)) ℝ`: `γ` is freely homotopic to the direct sum of
   `Path.refl 1` in dimension `n` and
   `symplecticRotationLoop (maslovIndex γ)`, reindexed along `finSumFinEquiv`. From `homotopicWith_iff_maslovIndex_eq`,
-  `maslovIndex_sum`, `maslovIndex_refl` and `maslovIndex_reindex`.
+  `maslovIndex_sum`, `maslovIndex_refl` and Tau Ceti's
+  `maslovIndex_eq_of_coe_eq_submatrix`.
 - `structure IsMaslovIndex (μ : (n : ℕ) → (A : GLSymplectic (Fin n) ℝ) → Path A A → ℤ) : Prop`
   with the fields of the milestone, each for all `n` and all loops:
   `homotopicWith_iff : γ ≈ γ' ↔ μ n A γ = μ n B γ'`;
@@ -877,8 +878,7 @@ the interface items named.
    `homotopicWith_iff_maslovIndex_eq`. Blocked by #11 and #22. (Part of #34.)
 2. **Symplectic loops: uniqueness.** `GLSymplectic.reindex` with its API and
    continuity (in their own files), `symplecticRotationLoop`,
-   `homotopicWith_reindex_sum_symplecticRotationLoop`, `maslovPhase_reindex`,
-   `maslovIndex_reindex`, `IsMaslovIndex`,
+   `homotopicWith_reindex_sum_symplecticRotationLoop`, `maslovPhase_reindex`, `IsMaslovIndex`,
    `isMaslovIndex_iff`. Blocked by 1.
    (Part of #34; with 1 it completes the symplectic milestone.)
 3. **Lagrangian loops: phase and index.** `Maslov/Basic.lean`. Blocked by
