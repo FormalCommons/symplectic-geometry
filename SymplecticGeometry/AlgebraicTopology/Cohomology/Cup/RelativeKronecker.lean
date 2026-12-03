@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.AlgebraicTopology.Cohomology.Local.Cross
@@ -37,10 +38,11 @@ shuffle map, the relative cross product is therefore the cross product of cochai
 algebraic identity `ChainComplex.homologyCross_comp_kronecker_cup` applies.
 
 For a coefficient morphism `u : T ⟶ R ⊗ S`, the relative cup product along `u` is the one along
-the identity of `R ⊗ S` followed by the change of chain coefficients along `u`
-(`TopCat.singularRelativeCup_eq_homologyMap_singularRelativeCup`). With it, the Kronecker pairing
-of the relative cup product of classes pulled back along the two projections, restricted to any
-`Z ⊆ A × Y ∪ X × B`, is computed from the relative cross product
+the identity of `R ⊗ S` followed by the change of chain coefficients along `u`,
+`TopPair.singularCohomologyChainCoefficientMap`
+(`TopCat.singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup`).
+With it, the Kronecker pairing of the relative cup product of classes pulled back along the two
+projections, restricted to any `Z ⊆ A × Y ∪ X × B`, is computed from the relative cross product
 (`TopCat.singularKronecker_singularRelativeCupPullback_fst_snd`). For the pairs `(V, V ∖ {0})`
 this evaluates Tau Ceti's product of local classes `TauCeti.complZeroPairCross`
 (`TauCeti.singularKronecker_complZeroPairCross`).
@@ -51,8 +53,8 @@ this evaluates Tau Ceti's product of local classes `TauCeti.complZeroPairCross`
   Kronecker pairing of the relative cross products.
 * `TopCat.homologyMap_shufflePair_singularRelativeCross`: the relative cross product pulled
   back along the shuffle map of the pairs.
-* `TopCat.singularRelativeCup_eq_homologyMap_singularRelativeCup`: the relative cup product
-  along a coefficient morphism.
+* `TopCat.singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup`: the
+  relative cup product along a coefficient morphism.
 * `TopCat.singularKronecker_singularRelativeCupPullback_fst_snd`: the Kronecker pairing of the
   relative cup product of classes pulled back along the projections of a product.
 * `TauCeti.singularKronecker_complZeroPairCross`: the Kronecker pairing of the product of classes
@@ -117,15 +119,13 @@ theorem relativeAlexanderWhitneyDiagonal_eq_comp (U V : Set X) (u : T ⟶ R ⊗ 
 cup product along `u : T ⟶ R ⊗ S` is the relative cup product along the identity of `R ⊗ S`,
 followed by the map `Hⁿ(X, U ∪ V; R ⊗ S, L) ⟶ Hⁿ(X, U ∪ V; T, L)` that precomposes relative
 cochains with the chain map induced by `u`. -/
-theorem singularRelativeCup_eq_homologyMap_singularRelativeCup (u : T ⟶ R ⊗ S) (μ : M ⊗ N ⟶ L)
-    (U V : Set X) (hU : IsOpen ((↑) ⁻¹' U : Set ↥(U ∪ V)))
+theorem singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup
+    (u : T ⟶ R ⊗ S) (μ : M ⊗ N ⟶ L) (U V : Set X) (hU : IsOpen ((↑) ⁻¹' U : Set ↥(U ∪ V)))
     (hV : IsOpen ((↑) ⁻¹' V : Set ↥(U ∪ V))) (p q n : ℕ) (h : p + q = n)
     (a : (TopPair.ofSubset U).singularCohomology R k M p)
     (b : (TopPair.ofSubset V).singularCohomology S k N q) :
     singularRelativeCup k u μ U V hU hV p q n h a b =
-      homologyMap ((TauCeti.ChainComplex.linearYonedaFunctor k L).map
-        (((SSetPair.chainComplexFunctor C).map u).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (U ∪ V)))).op) n
+      (TopPair.ofSubset (U ∪ V)).singularCohomologyChainCoefficientMap k L u n
         (singularRelativeCup k (𝟙 (R ⊗ S)) μ U V hU hV p q n h a b) := by
   -- Both sides are determined by their images under the small-chain isomorphism, which commutes
   -- with the change of coefficients.
@@ -170,7 +170,8 @@ theorem singularKronecker_singularRelativeCupPullback_fst_snd (u : T ⟶ R ⊗ S
             (TauCeti.singularRelativeCross k X Y hA hB μ p q n h a b) := by
   rw [TopPair.singularHomologyCoefficientMap_def, singularRelativeCupPullback_apply,
     TopPair.singularKronecker_naturality,
-    singularRelativeCup_eq_homologyMap_singularRelativeCup, TauCeti.singularRelativeCross_apply,
+    singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup,
+    TauCeti.singularRelativeCross_apply,
     TopPair.singularKronecker_def, TopPair.singularKronecker_def]
   exact congrArg (_ ≫ ·) (TauCeti.ChainComplex.kronecker_naturality (k := k) (Y := L)
     (X := (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularChainComplex (R ⊗ S))

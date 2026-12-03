@@ -41,9 +41,7 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.mdifferentiable_projContMDiffMap`: the projection is differentiable.
 * `TauCeti.ManifoldTotalSpace.isSemibasic_projContMDiffMap_iff`: whether a form is semibasic for
   `projContMDiffMap n` (`TauCeti.RoughForm.IsSemibasic`) does not depend on `n`.
-* `TauCeti.ManifoldTotalSpace.surjective_projContMDiffMap`,
-  `TauCeti.ManifoldTotalSpace.isSubmersion_projContMDiffMap`: the projection is a surjective
-  submersion.
+* `TauCeti.ManifoldTotalSpace.isSubmersion_projContMDiffMap`: the projection is a submersion.
 * `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk`: a section is a right inverse
   of the projection.
 * `TauCeti.ManifoldTotalSpace.zeroSection`: the zero section of a vector bundle, as a map into
@@ -131,14 +129,6 @@ theorem coe_projContMDiffMap :
 theorem mdifferentiable_projContMDiffMap :
     MDifferentiable (IB.prod IF) IB (projContMDiffMap n F E IB IF) :=
   mdifferentiableAt_proj
-
-variable (n F E IB IF) in
-/-- The projection of the charted total space of a fibre bundle with nonempty fibre is
-surjective. -/
-theorem surjective_projContMDiffMap [Nonempty F] :
-    Function.Surjective (projContMDiffMap n F E IB IF) := by
-  rw [coe_projContMDiffMap]
-  exact (FiberBundle.surjective_proj F E).comp (homeomorph F E).symm.surjective
 
 variable (n F E IB IF) in
 /-- The projection of the charted total space of a `C^n` fibre bundle over a `C^n` manifold, with
@@ -319,7 +309,7 @@ bundle with nonempty manifold fibre is injective: the projection is a surjective
 theorem mpullback_projContMDiffMap_injective [Nonempty F] :
     Function.Injective (SmoothForm.mpullback (F := G) (k := k) (projContMDiffMap ∞ F E IB IF)
       (projContMDiffMap ∞ F E IB IF).contMDiff) :=
-  SmoothForm.mpullback_injective_of_surjective _ (surjective_projContMDiffMap ∞ F E IB IF)
+  SmoothForm.mpullback_injective_of_surjective _ (by simpa using proj_surjective F E)
     ((isSubmersion_projContMDiffMap ∞ F E IB IF).surjective_mfderiv (by simp))
 
 end Pullback

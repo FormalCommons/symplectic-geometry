@@ -214,7 +214,7 @@ noncomputable section
 
 open Bundle Manifold TauCeti TauCeti.Lie OrthonormalFrameBundle
 open TauCeti.PrincipalBundle (IsConnectionForm)
-open TauCeti.ManifoldTotalSpace (projContMDiffMap surjective_projContMDiffMap
+open TauCeti.ManifoldTotalSpace (projContMDiffMap proj_surjective
   isSubmersion_projContMDiffMap mpullback_projContMDiffMap_injective)
 open scoped Manifold ContDiff
 
@@ -360,7 +360,8 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
     (hA : IsConnectionForm A) {b : B} (hτ : (τ.bilinFormAt b).Nondegenerate) :
     ((modelForm k τ hA).bilinFormAt
       (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b)).Nondegenerate := by
-  obtain ⟨q, rfl⟩ := surjective_projContMDiffMap ∞ Circle Q IB (𝓡 1) b
+  obtain ⟨q, rfl⟩ : ∃ q, projContMDiffMap ∞ Circle Q IB (𝓡 1) q = b := by
+    simpa using proj_surjective Circle Q b
   have hπ := isSubmersion_projContMDiffMap ∞ Circle Q IB (𝓡 1)
   set F := AssociatedBundle.chartedMk Circle (PowerModel k) Q
   set dπ := mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q
