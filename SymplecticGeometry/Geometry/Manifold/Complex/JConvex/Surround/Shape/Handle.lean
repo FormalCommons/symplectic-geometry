@@ -209,7 +209,7 @@ theorem exists_setOfPred_shape_le_inter_subset
     {C O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hC : IsClosed C)
     (hO : IsOpen O) (hCO : modelDisc k m '' closedBall 0 1 ∩ C ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩ C ⊆ O :=
-  exists_mem_Ioo_subset_of_monotoneOn
+  exists_mem_Ioo_subset_of_monotoneOn (b := 1)
     (fun _ ha _ _ hab ↦ inter_subset_inter_left C <|
       setOfPred_shape_le_subset_setOfPred_shape_le ha.1.le hab)
     (fun _ _ ↦ (isCompact_setOfPred_shape_le _ _).inter_right hC)
