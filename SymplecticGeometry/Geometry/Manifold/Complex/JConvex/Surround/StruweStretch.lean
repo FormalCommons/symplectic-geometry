@@ -42,6 +42,13 @@ in `(1, exp (9 / c ^ 2)]`.
 * `SymplecticGeometry.existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv`: for `γ ∈ (0, 1)`
   and `7 ≤ c`, the second function has exactly one zero in `(1, exp (9 / c ^ 2)]`, and it lies
   beyond the zero of the first.
+* `SymplecticGeometry.struweStretchEnd γ c`: that zero, as a point, with its characterizing
+  lemmas `struweStretchEnd_mem_Ioc`,
+  `one_sub_mul_struweShape_one_struweStretchEnd_eq_mul_deriv`,
+  `eq_struweStretchEnd` and `struweStretchEnd_mem_Ioo`;
+  `SymplecticGeometry.sep_struweShape_one_sub_mul_deriv_le_eq_Ioc` shows that the points of
+  `(1, exp (9 / c ^ 2)]` where `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x` form the interval
+  `(1, struweStretchEnd γ c]`.
 
 The zeros are found by the intermediate value theorem (`intermediate_value_Ioo`) and are unique
 by strict monotonicity (`StrictMonoOn.injOn`). The bounds on `P c` come from
@@ -238,6 +245,113 @@ theorem existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv {γ c : ℝ} (hγ 
   refine ⟨X, hX, sub_eq_zero.1 hgX, fun y hy hgy ↦ hg.injOn hy hX1 ?_⟩
   simp only [g] at hgX ⊢
   rw [hgX, hgy, sub_self]
+
+/-- For `γ ∈ (0, 1)` and `7 ≤ c`, with `P c = struweShape 1 1 c`, some
+`X ∈ (1, exp (9 / c ^ 2)]` has `(1 - γ ^ 2 / 2) * P c X = X * deriv (P c) X`. -/
+private theorem exists_mem_Ioc_one_sub_mul_struweShape_one_eq_mul_deriv {γ c : ℝ}
+    (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c) :
+    ∃ X ∈ Ioc 1 (exp (9 / c ^ 2)),
+      (1 - γ ^ 2 / 2) * struweShape 1 1 c X = X * deriv (struweShape 1 1 c) X := by
+  obtain ⟨xₑ, hxₑ, heq, -⟩ := existsUnique_struweShape_one_eq_mul_deriv hc
+  have hxₑ1 : 1 < xₑ := (one_lt_exp_iff.2 (by positivity)).trans hxₑ.1
+  obtain ⟨X, hX, hgX, -⟩ :=
+    existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv hγ hc hxₑ1 heq
+  exact ⟨X, ⟨hxₑ1.trans hX.1, hX.2.le⟩, hgX⟩
+
+/-- **The end of the Struwe stretch.** With `P c = struweShape 1 1 c`, `struweStretchEnd γ c`
+is a zero in `(1, exp (9 / c ^ 2)]` of `x ↦ (1 - γ ^ 2 / 2) * P c x - x * deriv (P c) x`, chosen
+by `Function.invFunOn`, if there is one (otherwise it is an unspecified real number). For
+`γ ∈ (0, 1)` and `7 ≤ c` it is the only such zero (`eq_struweStretchEnd`), and
+`x ∈ (1, exp (9 / c ^ 2)]` satisfies `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x` exactly
+when `x ≤ struweStretchEnd γ c` (`sep_struweShape_one_sub_mul_deriv_le_eq_Ioc`). -/
+noncomputable def struweStretchEnd (γ c : ℝ) : ℝ :=
+  Function.invFunOn
+    (fun x ↦ (1 - γ ^ 2 / 2) * struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x)
+    (Ioc 1 (exp (9 / c ^ 2))) 0
+
+/-- The body of `struweStretchEnd`. -/
+theorem struweStretchEnd_def (γ c : ℝ) :
+    struweStretchEnd γ c =
+      Function.invFunOn
+        (fun x ↦ (1 - γ ^ 2 / 2) * struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x)
+        (Ioc 1 (exp (9 / c ^ 2))) 0 := (rfl)
+
+/-- For `γ ∈ (0, 1)` and `7 ≤ c`, the end of the Struwe stretch lies in
+`(1, exp (9 / c ^ 2)]`. -/
+theorem struweStretchEnd_mem_Ioc {γ c : ℝ} (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c) :
+    struweStretchEnd γ c ∈ Ioc 1 (exp (9 / c ^ 2)) := by
+  obtain ⟨X, hX, hgX⟩ := exists_mem_Ioc_one_sub_mul_struweShape_one_eq_mul_deriv hγ hc
+  rw [struweStretchEnd_def]
+  exact (Function.invFunOn_pos (f := fun x ↦
+    (1 - γ ^ 2 / 2) * struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x)
+    ⟨X, hX, sub_eq_zero.2 hgX⟩).1
+
+/-- For `γ ∈ (0, 1)` and `7 ≤ c`, the end `X` of the Struwe stretch satisfies
+`(1 - γ ^ 2 / 2) * P c X = X * deriv (P c) X`, where `P c = struweShape 1 1 c`. -/
+theorem one_sub_mul_struweShape_one_struweStretchEnd_eq_mul_deriv {γ c : ℝ}
+    (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c) :
+    (1 - γ ^ 2 / 2) * struweShape 1 1 c (struweStretchEnd γ c) =
+      struweStretchEnd γ c * deriv (struweShape 1 1 c) (struweStretchEnd γ c) := by
+  obtain ⟨X, hX, hgX⟩ := exists_mem_Ioc_one_sub_mul_struweShape_one_eq_mul_deriv hγ hc
+  rw [struweStretchEnd_def]
+  exact sub_eq_zero.1 (Function.invFunOn_pos (f := fun x ↦
+    (1 - γ ^ 2 / 2) * struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x)
+    ⟨X, hX, sub_eq_zero.2 hgX⟩).2
+
+/-- For `γ ∈ (0, 1)` and `7 ≤ c`, the end of the Struwe stretch is the only
+`y ∈ (1, exp (9 / c ^ 2)]` with `(1 - γ ^ 2 / 2) * P c y = y * deriv (P c) y`, where
+`P c = struweShape 1 1 c`. -/
+theorem eq_struweStretchEnd {γ c y : ℝ} (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c)
+    (hy : y ∈ Ioc 1 (exp (9 / c ^ 2)))
+    (hgy : (1 - γ ^ 2 / 2) * struweShape 1 1 c y = y * deriv (struweShape 1 1 c) y) :
+    y = struweStretchEnd γ c := by
+  have h := (strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv (c := c) hγ.1
+    (by linarith [hγ.2])).injOn.leftInvOn_invFunOn hy
+  simp only [hgy, sub_self] at h
+  rw [struweStretchEnd_def]
+  exact h.symm
+
+/-- For `γ ∈ (0, 1)` and `7 ≤ c`, the end of the Struwe stretch lies beyond the point
+`xₑ > 1` where `P c xₑ = xₑ * deriv (P c) xₑ`, and before `exp (9 / c ^ 2)`, where
+`P c = struweShape 1 1 c`. -/
+theorem struweStretchEnd_mem_Ioo {γ c : ℝ} (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c) {xₑ : ℝ}
+    (hxₑ : 1 < xₑ) (heq : struweShape 1 1 c xₑ = xₑ * deriv (struweShape 1 1 c) xₑ) :
+    struweStretchEnd γ c ∈ Ioo xₑ (exp (9 / c ^ 2)) := by
+  obtain ⟨X, hX, hgX, -⟩ :=
+    existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv hγ hc hxₑ heq
+  rwa [← eq_struweStretchEnd hγ hc ⟨hxₑ.trans hX.1, hX.2.le⟩ hgX]
+
+/-- For `γ ∈ (0, 1)`, `7 ≤ c` and `x ∈ (1, exp (9 / c ^ 2)]`, with `P c = struweShape 1 1 c`,
+`P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x` if and only if `x` is at most the end of the
+Struwe stretch. -/
+theorem struweShape_one_sub_mul_deriv_le_iff_le_struweStretchEnd {γ c x : ℝ}
+    (hγ : γ ∈ Ioo 0 1) (hc : 7 ≤ c) (hx : x ∈ Ioc 1 (exp (9 / c ^ 2))) :
+    struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x ≤ γ ^ 2 / 2 * struweShape 1 1 c x ↔
+      x ≤ struweStretchEnd γ c := by
+  have hg := (strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv (c := c) hγ.1
+    (by linarith [hγ.2])).le_iff_le hx (struweStretchEnd_mem_Ioc hγ hc)
+  simp only [one_sub_mul_struweShape_one_struweStretchEnd_eq_mul_deriv hγ hc, sub_self] at hg
+  rw [← hg]
+  constructor <;> intro h <;> linarith
+
+/-- **The Struwe stretch.** For `γ ∈ (0, 1)` and `7 ≤ c`, with `P c = struweShape 1 1 c`, the
+points `x ∈ (1, exp (9 / c ^ 2)]` with `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x` form
+the interval `(1, struweStretchEnd γ c]`. -/
+theorem sep_struweShape_one_sub_mul_deriv_le_eq_Ioc {γ c : ℝ} (hγ : γ ∈ Ioo 0 1)
+    (hc : 7 ≤ c) :
+    {x ∈ Ioc 1 (exp (9 / c ^ 2)) |
+        struweShape 1 1 c x - x * deriv (struweShape 1 1 c) x ≤
+          γ ^ 2 / 2 * struweShape 1 1 c x} =
+      Ioc 1 (struweStretchEnd γ c) := by
+  ext x
+  rw [mem_sep_iff]
+  constructor
+  · rintro ⟨hx, h⟩
+    exact ⟨hx.1, (struweShape_one_sub_mul_deriv_le_iff_le_struweStretchEnd hγ hc hx).1 h⟩
+  · rintro ⟨hx1, hxX⟩
+    have hx : x ∈ Ioc 1 (exp (9 / c ^ 2)) :=
+      ⟨hx1, hxX.trans (struweStretchEnd_mem_Ioc hγ hc).2⟩
+    exact ⟨hx, (struweShape_one_sub_mul_deriv_le_iff_le_struweStretchEnd hγ hc hx).2 hxX⟩
 
 end SymplecticGeometry
 

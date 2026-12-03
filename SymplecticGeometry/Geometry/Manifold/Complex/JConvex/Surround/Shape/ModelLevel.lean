@@ -73,9 +73,8 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.criticalPoints_modelLevel`), where it takes the value `1`
   (`SymplecticGeometry.modelLevel_zero`), so its zero level is a J-convex level
   (`SymplecticGeometry.isJConvexLevel_modelLevel`).
-  The real part of its Levi form on `v = (v₁, v₂)` is `|v₁|² / 2 + 2 |v₂|²` at every point
-  (`SymplecticGeometry.re_leviForm_modelLevel_apply_self`). Its margin on bounded sets is that
-  of the model handle function with `a = 1` and `b = 2`.
+  Through `SymplecticGeometry.modelLevel_eq`, its Levi form and its margin on bounded sets are
+  those of the model handle function with `a = 1` and `b = 2`.
 * `SymplecticGeometry.isJOrthogonallyAttached_model`: the model disc is attached J-orthogonally
   to `{φ₀ ≤ 0}`, the model case of `SymplecticGeometry.IsJOrthogonallyAttached`. Along the disc
   `φ₀ (ι₀ x) = 1 - |x|²` (`SymplecticGeometry.modelLevel_modelDisc`), and the differential of
@@ -484,14 +483,6 @@ theorem isJConvexLevel_modelLevel :
   subst hp
   rw [modelLevel_zero] at hp0
   exact one_ne_zero hp0
-
-/-- The Levi form of the model level `φ₀ = 1 - s + 2 t` on `v = (v₁, v₂)` has real part
-`|v₁|² / 2 + 2 |v₂|²`, at every point. -/
-theorem re_leviForm_modelLevel_apply_self
-    (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    (leviForm (modelLevel k m) p v v).re = ‖v.1‖ ^ 2 / 2 + 2 * ‖v.2‖ ^ 2 := by
-  rw [modelLevel_eq, leviForm_const_add, re_leviForm_modelHandle_apply_self]
-  norm_num
 
 /-- On the model disc, the model level is `φ₀ (ι₀ x) = 1 - |x|²`. -/
 theorem modelLevel_modelDisc (x : EuclideanSpace ℝ (Fin k)) :
