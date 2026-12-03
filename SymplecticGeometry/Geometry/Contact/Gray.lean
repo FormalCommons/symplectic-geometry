@@ -672,8 +672,7 @@ private theorem eulerianField_smoothTransitionFamily_eq (hξ : IsContactFamily �
   have hD := hasDerivAt_mpullback_timeDependentFlowOf_mpullback_prodMk (hZU.of_le (by simp))
     (mem_timeDependentFlowDomain_self (hZU.of_le (by simp)) u y')
     ((β'.contMDiff.of_le (by simp)).contMDiffAt)
-  rw [show timeDependentFlowOf ZU u u = id from funext (timeDependentFlowOf_self ZU u),
-    TauCeti.mpullback_id] at hD
+  rw [mpullback_timeDependentFlowOf_self] at hD
   -- It vanishes on the kernel of `β_{s u}`, so `s'(u)⁻¹ • ZU u y'` is the Gray vector of `β`.
   have hgv : (deriv Real.smoothTransition u)⁻¹ • ZU u y' =
       β.grayVectorField (Real.smoothTransition u) y' := by
