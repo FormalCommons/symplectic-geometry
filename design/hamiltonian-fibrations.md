@@ -41,7 +41,7 @@ declarations of that part's design file once it is merged.
   transport from time `0` to time `1`. A continuous loop
   `Path b b` is replaced by a smooth one in its class with Tau Ceti's
   `Path.exists_homotopic_contMDiff_extend`
-  (`Geometry/Manifold/SmoothApprox.lean`), reparametrized by
+  (`Geometry/Manifold/SmoothApprox/Basic.lean`), reparametrized by
   `Real.smoothTransition` so that it is constant near the ends and extends
   periodically.
 - **First homology.** $H_1(B;\mathbb Z)$ is
