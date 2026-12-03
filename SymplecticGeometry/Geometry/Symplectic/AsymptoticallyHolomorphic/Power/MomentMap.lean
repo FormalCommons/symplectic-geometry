@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Analysis.InnerProductSpace.IsometricSMul
 import TauCeti.Geometry.Lie.FundamentalVectorField
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
@@ -25,7 +26,9 @@ form that Weinstein's construction `SymplecticGeometry.associatedForm`
 * The area form `σ = dx ∧ dy` is the constant two-form `(u, v) ↦ Im (conj u * v)`, Tau Ceti's
   `TauCeti.imInnerSymplecticForm` as a constant form (`TauCeti.SymplecticForm.constSmooth`). It is
   symplectic, and the circle acts on it by linear symplectomorphisms, since `g ^ k` has modulus
-  one, so it is invariant (Tau Ceti's `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
+  one, so that the action is isometric and preserves the Hermitian product
+  (`TauCeti.inner_smul_smul_of_isIsometricSMul`); hence the form is invariant (Tau Ceti's
+  `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
 * The flow of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
   `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`, the velocity of
   the orbit at time zero (`TauCeti.mfderiv_fundamentalVectorField_eq_of_hasDerivAt`).
@@ -119,10 +122,8 @@ theorem isSymplectic_areaForm : (areaForm k).IsSymplectic :=
 theorem imInnerSymplecticForm_smul_smul (g : Circle) (u v : PowerModel k) :
     imInnerSymplecticForm (PowerModel k) (g • u) (g • v) =
       imInnerSymplecticForm (PowerModel k) u v := by
-  have hg : starRingEnd ℂ ((g : ℂ) ^ k) * (g : ℂ) ^ k = 1 := by
-    rw [Complex.conj_mul', norm_zpow, Circle.norm_coe, one_zpow, Complex.ofReal_one, one_pow]
-  rw [imInnerSymplecticForm_apply, imInnerSymplecticForm_apply, smul_def, smul_def,
-    inner_smul_left, inner_smul_right, ← mul_assoc, hg, one_mul]
+  rw [imInnerSymplecticForm_apply, imInnerSymplecticForm_apply,
+    TauCeti.inner_smul_smul_of_isIsometricSMul]
 
 variable (k) in
 /-- **The area form is invariant under the action of weight `k`**: its pull-back along
