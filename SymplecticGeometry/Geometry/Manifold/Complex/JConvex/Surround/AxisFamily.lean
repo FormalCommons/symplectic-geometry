@@ -30,7 +30,8 @@ interval. This file puts the two together into one profile of a leaf, read over 
 * Its values: the cylinder `κ₀ = SymplecticGeometry.axisTurnRadius` on `(-∞, -2 / 9]`, at most
   `999 / 1000` on `(-∞, 0]`, at least `0.986` everywhere, and the inverse of Struwe's shape
   `struweShape 1 1 0` from `v = 1 / 10` on.
-* Its slope: nonnegative, `√(log (struweOverR v))` for `v > 1 / 10`, and in `[0, 3 / 7]` for
+* Its slope: nonnegative, so that it is monotone (`SymplecticGeometry.monotone_axisStruweLeaf`),
+  `√(log (struweOverR v))` for `v > 1 / 10`, and in `[0, 3 / 7]` for
   `v ≤ struweShape 1 1 0 (exp (9 / 49))`
   (`SymplecticGeometry.deriv_axisStruweLeaf_mem_Icc`).
 * Its second derivative: `0` below `-2 / 9`, `1 / (2 * struweOverR v)` above `1 / 10`, and so
@@ -162,6 +163,11 @@ theorem deriv_axisStruweLeaf_nonneg (v : ℝ) : 0 ≤ deriv axisStruweLeaf v := 
     exact (deriv_axisLeaf_mem_Icc v).1
   · rw [deriv_axisStruweLeaf_of_lt (by linarith)]
     exact sqrt_nonneg _
+
+/-- The profile is monotone, as its slope is nonnegative. -/
+theorem monotone_axisStruweLeaf : Monotone axisStruweLeaf :=
+  monotone_of_deriv_nonneg (contDiff_axisStruweLeaf.differentiable (by simp))
+    deriv_axisStruweLeaf_nonneg
 
 /-- **The slope of the profile up to `struweShape 1 1 0 (exp (9 / 49))`** lies in `[0, 3 / 7]`:
 below `3 / 20` it is that of the leaf near the axis, at most `0.109`; above `1 / 10` it is

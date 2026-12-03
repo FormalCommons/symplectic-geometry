@@ -18,7 +18,8 @@ the smoothed maximum of `SmoothedMax/Basic.lean` gives.
 * `SymplecticGeometry.smoothedMin`: the smoothed minimum, with
   `smoothedMin_def`, its smoothness (`contDiff_smoothedMin`, `ContDiff.smoothedMin`,
   `ContDiffAt.smoothedMin`, `ContDiffWithinAt.smoothedMin`, `ContDiffOn.smoothedMin`,
-  `ContinuousOn.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
+  `ContinuousOn.smoothedMin`, and jointly in a nonzero width, `contDiffAt_smoothedMin`),
+  monotonicity (`monotone_smoothedMin_left`,
   `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`, `Monotone.smoothedMin`),
   `smoothedMin_comm`, `smoothedMin_eq_min`, `smoothedMin_eq_left`, `smoothedMin_eq_right`,
   their versions near a point for arguments continuous there
@@ -87,6 +88,16 @@ theorem _root_.ContDiffAt.smoothedMin {E : Type*} [NormedAddCommGroup E] [Normed
     {n : ℕ∞} {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ n f x) (hg : ContDiffAt ℝ n g x)
     (δ : ℝ) : ContDiffAt ℝ n (fun y ↦ smoothedMin δ (f y) (g y)) x :=
   (contDiff_smoothedMin δ).contDiffAt.comp x (hf.prodMk hg)
+
+/-- The smoothed minimum is smooth jointly in its width and its two arguments where the width
+does not vanish: if `η`, `f` and `g` are `Cⁿ` at `x` and `η x ≠ 0`, then
+`y ↦ smoothedMin (η y) (f y) (g y)` is `Cⁿ` at `x`. -/
+theorem contDiffAt_smoothedMin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ∞}
+    {η f g : E → ℝ} {x : E} (hη : ContDiffAt ℝ n η x) (hη₀ : η x ≠ 0)
+    (hf : ContDiffAt ℝ n f x) (hg : ContDiffAt ℝ n g x) :
+    ContDiffAt ℝ n (fun y ↦ smoothedMin (η y) (f y) (g y)) x := by
+  simp only [smoothedMin_def]
+  exact (contDiffAt_smoothedMax hη hη₀ hf.neg hg.neg).neg
 
 /-- The smoothed minimum of two functions that are `Cⁿ` within `s` at `x` is `Cⁿ` within `s` at
 `x`. -/
