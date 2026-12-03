@@ -23,11 +23,6 @@ Struwe/line shape `SymplecticGeometry.struweLineShape δ` of
 `SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.StruweLineShape`, with
 `S = struweShape δ 4 0`.
 
-* The standard leaf `√(64 r² + ℓ²)` is at least `8 r`
-  (`SymplecticGeometry.eight_mul_le_sqrt_sixtyFour_mul_sq_add`), at most `8 r + ℓ` for
-  `ℓ, r ≥ 0` (`SymplecticGeometry.sqrt_sixtyFour_mul_sq_add_le`), and has slope at most `8`
-  (`SymplecticGeometry.deriv_sqrt_sixtyFour_mul_sq_add_le`).
-
 Every bridge leaf is `SymplecticGeometry.bridgeLeaf δ η G t`, the smoothed maximum of width `η` of
 a shape `G` and `r ↦ struweLineShape δ r + t`; it is `G` or the raised shape where one of them is
 `η` above the other (`SymplecticGeometry.bridgeLeaf_eq_left`,
@@ -97,25 +92,6 @@ open Real Set Filter Topology
 open scoped ContDiff
 
 variable {δ : ℝ}
-
-/-! ### The standard leaf -/
-
-/-- The standard leaf `√(64 r² + ℓ²)` is at least `8 r`. -/
-theorem eight_mul_le_sqrt_sixtyFour_mul_sq_add (ℓ r : ℝ) : 8 * r ≤ √(64 * r ^ 2 + ℓ ^ 2) :=
-  le_sqrt_of_sq_le (by nlinarith [sq_nonneg ℓ])
-
-/-- The slope of the standard leaf `r ↦ √(64 r² + ℓ²)` is at most `8`. -/
-theorem deriv_sqrt_sixtyFour_mul_sq_add_le (ℓ r : ℝ) :
-    deriv (fun x ↦ √(64 * x ^ 2 + ℓ ^ 2)) r ≤ 8 :=
-  (deriv_sqrt_mul_sq_add_le (by norm_num) (sq_nonneg ℓ)).trans_eq
-    (by rw [show (64 : ℝ) = 8 ^ 2 by norm_num]; exact sqrt_sq (by norm_num))
-
-/-- For `ℓ, r ≥ 0`, the standard leaf `√(64 r² + ℓ²)` is at most `8 r + ℓ`. -/
-theorem sqrt_sixtyFour_mul_sq_add_le {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
-    √(64 * r ^ 2 + ℓ ^ 2) ≤ 8 * r + ℓ :=
-  (sqrt_le_left (by positivity)).2 (by nlinarith)
-
-/-! ### The bridge leaves -/
 
 /-- **The bridge leaf** over the cylinder of radius `δ`: the smoothed maximum, of width `η`, of a
 shape `G` and the Struwe/line shape raised by `t`. Every stage of the bridge is of this form, for
