@@ -210,7 +210,7 @@ and `τ : Set.Icc a b → SmoothTwoForm IB B`:
 - `IsCouplingForm.mk_sub_mk_eq_neg_smul_realFirstChernClass (h)`: the page's condition,
   `mk (τ λ) - mk (τ ν) = -((λ : ℝ) - ν) • realFirstChernClass IB P` for all
   $\lambda,\nu$. Proof: along the segment $s\mapsto(p,\nu+s(\lambda-\nu))$
-  the homotopy formula of `DifferentialForm/HomotopyOperator.lean` writes
+  Tau Ceti's `SmoothForm.mpullback_sub_eq_mextDeriv_homotopyOperator` writes
   $\pi^*(\tau_\lambda-\tau_\nu)$, the difference of the two slices, as
   $d\beta$ for an invariant one-form $\beta$ on $P$ with
   $\beta(X)=\lambda-\nu$. By the affine structure of connection forms

@@ -17,6 +17,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Orientation
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.Geometry.Convex.FullSimplex
+import TauCeti.Analysis.Complex.SlitPlane
 
 /-!
 # The local class of the standard 2-simplex in the plane
@@ -78,22 +79,14 @@ namespace TopPair
 
 /-! ### Lifts of the direction of a segment -/
 
-/-- For `ζ` off the real axis, the points `1 + t (ζ - 1)`, `t ∈ [0, 1]`, of the segment from `1`
-to `ζ` lie in the slit plane. -/
-private lemma one_add_mul_sub_one_mem_slitPlane {ζ : ℂ} (hζ : ζ.im ≠ 0) (t : I) :
-    1 + (t : ℝ) * (ζ - 1) ∈ Complex.slitPlane := by
-  rcases eq_or_ne (t : ℝ) 0 with ht | ht
-  · simp [ht]
-  · refine Complex.mem_slitPlane_iff.2 (Or.inr ?_)
-    simpa using mul_ne_zero ht hζ
-
 /-- The continuous lift `t ↦ c + arg (1 + t (ζ - 1))` of the direction of the segment from `1` to
 `ζ`, turned by the angle `c`. -/
 private def segmentLift (c : ℝ) (ζ : ℂ) (hζ : ζ.im ≠ 0) : C(I, ℝ) where
   toFun t := c + Complex.arg (1 + (t : ℝ) * (ζ - 1))
   continuous_toFun := continuous_const.add <| continuous_iff_continuousAt.2 fun t ↦
     ContinuousAt.comp (g := Complex.arg) (f := fun t : I ↦ 1 + ((t : ℝ) : ℂ) * (ζ - 1))
-      (Complex.continuousAt_arg (one_add_mul_sub_one_mem_slitPlane hζ t)) (by fun_prop)
+      (Complex.continuousAt_arg
+        (TauCeti.one_add_ofReal_mul_mem_slitPlane (by simpa using hζ) t)) (by fun_prop)
 
 private lemma segmentLift_apply (c : ℝ) (ζ : ℂ) (hζ : ζ.im ≠ 0) (t : I) :
     segmentLift c ζ hζ t = c + Complex.arg (1 + (t : ℝ) * (ζ - 1)) :=
@@ -112,7 +105,8 @@ private lemma coe_exp_segmentLift {A B : ℂ} (hA : A ≠ 0) (hζ : (B / A).im �
     (hc : (Circle.exp c : ℂ) = A / ‖A‖) (t : I) :
     (Circle.exp (segmentLift c (B / A) hζ t) : ℂ) =
       (A + (t : ℝ) * (B - A)) / ‖A + (t : ℝ) * (B - A)‖ := by
-  have hw := Complex.slitPlane_ne_zero (one_add_mul_sub_one_mem_slitPlane hζ t)
+  have hw := Complex.slitPlane_ne_zero
+    (TauCeti.one_add_ofReal_mul_mem_slitPlane (c := B / A - 1) (by simpa using hζ) t)
   have hAw : A + (t : ℝ) * (B - A) = A * (1 + (t : ℝ) * (B / A - 1)) := by
     field_simp
   rw [segmentLift_apply, Circle.exp_add, Circle.coe_mul, hc, Circle.coe_exp,
@@ -259,7 +253,8 @@ private lemma toComplex_segment_sub (a b p : EuclideanSpace ℝ (Fin 2)) (t : I)
 private lemma segment_ne {a b p : EuclideanSpace ℝ (Fin 2)} (hA : toComplex (a - p) ≠ 0)
     (hζ : (toComplex (b - p) / toComplex (a - p)).im ≠ 0) (t : I) : Path.segment a b t ≠ p := by
   intro h
-  have hw := Complex.slitPlane_ne_zero (one_add_mul_sub_one_mem_slitPlane hζ t)
+  have hw := Complex.slitPlane_ne_zero <| TauCeti.one_add_ofReal_mul_mem_slitPlane
+    (c := toComplex (b - p) / toComplex (a - p) - 1) (by simpa using hζ) t
   have h0 := toComplex_segment_sub a b p t
   rw [h, sub_self, map_zero] at h0
   refine mul_ne_zero hA hw ?_

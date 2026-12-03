@@ -323,19 +323,19 @@ theorem contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm :
   exact (zeroSliceNormalBundleDiffeomorph J Q).symm.contMDiff.congr
     fun x ↦ (zeroSliceNormalBundleDiffeomorph_symm_apply x).symm
 
-/-- The symplectic complement of the zero slice for `τ ⊕ ω₀` contains the vertical vectors: a
+/-- The symplectic normal space of the zero slice for `τ ⊕ ω₀` contains the vertical vectors: a
 tangent vector of `Q × ℂ` at `(q, 0)` with vanishing `Q`-component pairs to zero with every vector
 tangent to the zero slice. -/
-theorem mem_orthogonal_tangentRange_zeroSlice {τ : SmoothTwoForm J Q}
+theorem mem_symplecticNormalSpace_zeroSlice {τ : SmoothTwoForm J Q}
     (hτ : (τ.prod stdComplexSymplecticForm.constSmooth).IsNondegenerate) (q : Q)
     {v : TangentSpace (J.prod 𝓘(ℝ, ℂ)) (zeroSlice J Q q)} (hv : v.1 = 0) :
-    v ∈ (hτ.symplecticFormAt (zeroSlice J Q q)).orthogonal
-      ((zeroSlice J Q).isImmersion.tangentRange q ENat.coe_top_ne_zero) := by
-  refine SymplecticForm.mem_orthogonal_iff.2 fun u hu ↦ ?_
-  have hu2 : u.2 = 0 := (snd_eq_zero_iff_mem_tangentRange_zeroSlice q u).2 hu
-  rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
+    v ∈ (zeroSlice J Q).symplecticNormalSpace hτ q ENat.coe_top_ne_zero := by
+  refine SmoothEmbedding.mem_symplecticNormalSpace_iff.2 fun u ↦ ?_
+  set w := mfderiv J (J.prod 𝓘(ℝ, ℂ)) (zeroSlice J Q) q u
+  have hu2 : w.2 = 0 := (snd_eq_zero_iff_mem_tangentRange_zeroSlice q w).2
+    (((zeroSlice J Q).isImmersion.mem_tangentRange_iff q _ _).2 ⟨u, rfl⟩)
   refine (SmoothTwoForm.eval₂_prod_mk τ stdComplexSymplecticForm.constSmooth _
-    u.1 v.1 u.2 v.2).trans ?_
+    w.1 v.1 w.2 v.2).trans ?_
   rw [hv, hu2]
   exact (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_right τ _ _)
     (SmoothBundleForm.eval₂_zero_left _ _ _)).trans (add_zero 0)
@@ -360,8 +360,7 @@ theorem symplecticNormalForm_zeroSlice {τ : SmoothTwoForm J Q}
   rw [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
     normalSpaceEquivOfLevel_zeroSlice_symm_apply, normalSpaceEquivOfLevel_zeroSlice_symm_apply]
   refine ((zeroSlice J Q).symplecticNormalForm_normalClass_normalClass h q _ ((0, z) : EQ × ℂ)
-    ((SmoothEmbedding.symplecticNormalSpace_def _ hτ q _).ge
-      (mem_orthogonal_tangentRange_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl))).trans ?_
+    (mem_symplecticNormalSpace_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl)).trans ?_
   -- The components of the vertical vectors `(0, z)` and `(0, z')` are `0` and `z`, `z'`.
   exact ((SmoothTwoForm.eval₂_prod_mk τ _ _ 0 0 z z').trans
     (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_left τ _ _)
