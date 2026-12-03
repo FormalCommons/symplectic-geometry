@@ -96,7 +96,9 @@ The affine structure is Tau Ceti's for a commutative structure group,
 `TauCeti.PrincipalBundle.IsConnectionForm.add_mpullback_proj` and
 `TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_add_mpullback_proj`, applied to `α ξ₀`.
 The `𝔤`-valued form on the base that it gives is turned back into a real one by a left inverse of
-`r ↦ r ξ₀` (`TauCeti.SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id`).
+`r ↦ r ξ₀`, given by Mathlib's
+`ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional`, with
+`TauCeti.SmoothForm.mapCoeff_mapCoeff`.
 
 ## References
 
@@ -310,23 +312,24 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     ∃! a : SmoothForm IB B ℝ 1, β = α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
-  -- `r ↦ r ξ₀` is injective, so it has a left inverse `L`, continuous in finite dimension.
-  obtain ⟨L, hL⟩ := (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-    circleLieGenerator : ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 1)).exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.mpr toSpanSingleton_circleLieGenerator_injective)
-  have hL' : (LinearMap.toContinuousLinearMap L).comp (ContinuousLinearMap.toSpanSingleton ℝ
+  -- `r ↦ r ξ₀` is injective, so it has a continuous left inverse `L` in finite dimension.
+  obtain ⟨L, hL⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional
+    toSpanSingleton_circleLieGenerator_injective
+  have hL' : L.comp (ContinuousLinearMap.toSpanSingleton ℝ
       (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) = ContinuousLinearMap.id ℝ ℝ :=
-    ContinuousLinearMap.coe_injective hL
+    ContinuousLinearMap.ext hL
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
-  refine ⟨SmoothForm.mapCoeff (LinearMap.toContinuousLinearMap L) a, ?_, fun a' ha' ↦ ?_⟩
-  · have h := congrArg (SmoothForm.mapCoeff (LinearMap.toContinuousLinearMap L)) ha
-    rw [map_add, ← SmoothForm.mpullback_mapCoeff, SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL',
-      SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL'] at h
+  refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩
+  · have h := congrArg (SmoothForm.mapCoeff L) ha
+    rw [map_add, ← SmoothForm.mpullback_mapCoeff, SmoothForm.mapCoeff_mapCoeff,
+      SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
     -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
     exact h
-  · refine (SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id hL' a').symm.trans
-      (congrArg _ (huniq _ ?_))
+  · suffices h : SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+        (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) a' = a by
+      rw [← h, SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply]
+    refine huniq _ ?_
     beta_reduce
     rw [ha', map_add, SmoothForm.mpullback_mapCoeff]
     -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.

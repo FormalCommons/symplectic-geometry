@@ -20,8 +20,8 @@ map is the image of a form under a coefficient map, pointwise.
 
 * `TauCeti.RoughForm.mapCoeff_injective`, `TauCeti.SmoothForm.mapCoeff_injective`: the coefficient
   map along an injective continuous linear map is injective, on rough and on smooth forms.
-* `TauCeti.SmoothForm.mapCoeff_mapCoeff_of_comp_eq_id`: the coefficient map along a left inverse
-  of `L` undoes the one along `L`.
+* `TauCeti.SmoothForm.mapCoeff_mapCoeff`: coefficient maps of smooth forms compose as the maps of
+  coefficients do, as Tau Ceti's `TauCeti.RoughForm.mapCoeff_mapCoeff` says for rough forms.
 * `TauCeti.SmoothForm.mapCoeff_funSMulₗ`: the coefficient map of smooth forms commutes with
   `TauCeti.SmoothForm.funSMulₗ g`, multiplication by a smooth real function `g`.
 * `TauCeti.SmoothForm.mpullback_eq_mapCoeff_iff`: `f^* φ = L ∘ ψ` holds as forms exactly when it
@@ -56,12 +56,13 @@ theorem mapCoeff_injective {L : F →L[ℝ] G} (hL : Function.Injective L) :
   Subtype.ext <| RoughForm.mapCoeff_injective hL <| by
     simpa only [coe_mapCoeff] using congrArg Subtype.val h
 
-/-- If `L'` is a left inverse of `L`, then the coefficient map along `L'` undoes the one along
-`L`: `L' ∘ (L ∘ φ) = φ`. -/
-theorem mapCoeff_mapCoeff_of_comp_eq_id {L : F →L[ℝ] G} {L' : G →L[ℝ] F}
-    (h : L'.comp L = ContinuousLinearMap.id ℝ F) (φ : SmoothForm I M F k) :
-    mapCoeff L' (mapCoeff L φ) = φ := by
-  rw [← LinearMap.comp_apply, ← mapCoeff_comp, h, mapCoeff_id, LinearMap.id_apply]
+/-- Applying the coefficient map along `L` and then the one along `L'` to a smooth form is
+applying the coefficient map along `L' ∘ L`. -/
+@[simp]
+theorem mapCoeff_mapCoeff {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
+    (L' : G →L[ℝ] G') (L : F →L[ℝ] G) (φ : SmoothForm I M F k) :
+    mapCoeff L' (mapCoeff L φ) = mapCoeff (L'.comp L) φ :=
+  (LinearMap.congr_fun (mapCoeff_comp L' L) φ).symm
 
 /-- The coefficient map of smooth forms along a continuous linear map `L` commutes with
 multiplication by a smooth real function `g`: `L (g φ) = g (L φ)`. -/
