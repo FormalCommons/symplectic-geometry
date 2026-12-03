@@ -97,7 +97,8 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   sign of `shapeGraph χ` when `ρ` is the inverse of an increasing `χ`, and is minus
   `shapeGraph ρ` with the coordinates exchanged
   (`SymplecticGeometry.shapeGraphOverR_eq_neg_shapeGraph_swap`), from which its smoothness, its
-  differential and its zeros follow.
+  differential, its zeros and its dependence on the germ of `ρ` alone
+  (`Filter.EventuallyEq.shapeGraphOverR`) follow.
   `SymplecticGeometry.IsConvexShapeOverRAt ρ R` asks that the real part of the Levi form of
   `shapeGraphOverR ρ ∘ shape`, as `re_leviForm_comp_shape_apply_self` writes it on a complex
   tangency, be positive under the two Cauchy–Schwarz bounds on `|σ|²`. `isConvexShapeOverRAt_iff`
@@ -762,6 +763,16 @@ theorem shapeGraphOverR_def (ρ : ℝ → ℝ) (q : ℝ × ℝ) : shapeGraphOver
 theorem shapeGraphOverR_eq_neg_shapeGraph_swap (ρ : ℝ → ℝ) (q : ℝ × ℝ) :
     shapeGraphOverR ρ q = -shapeGraph ρ q.swap := by
   rw [shapeGraphOverR_def, shapeGraph_def, Prod.fst_swap, Prod.snd_swap, neg_sub]
+
+open Filter Topology in
+/-- For `R ≥ 0`, `shapeGraphOverR ρ` near a point `(R ², t)` depends only on the germ of `ρ` at
+`R`, since `√s` is near `R` there. -/
+theorem _root_.Filter.EventuallyEq.shapeGraphOverR {R : ℝ} {ρ ρ' : ℝ → ℝ} (h : ρ =ᶠ[𝓝 R] ρ')
+    (hR : 0 ≤ R) (t : ℝ) : shapeGraphOverR ρ =ᶠ[𝓝 (R ^ 2, t)] shapeGraphOverR ρ' := by
+  filter_upwards [(h.shapeGraph hR t).comp_tendsto (continuous_swap.tendsto (R ^ 2, t))]
+    with z hz
+  rw [shapeGraphOverR_eq_neg_shapeGraph_swap, shapeGraphOverR_eq_neg_shapeGraph_swap]
+  exact congrArg Neg.neg hz
 
 /-- `shapeGraphOverR ρ` is minus `shapeGraph ρ` composed with the continuous linear equivalence
 `prodComm` that exchanges the two coordinates; the form to differentiate through. -/

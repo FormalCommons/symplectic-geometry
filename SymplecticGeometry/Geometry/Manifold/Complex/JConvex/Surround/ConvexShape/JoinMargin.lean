@@ -42,8 +42,6 @@ Over `R`, two leaves `r = ρ₁ (R)` and `r = ρ₂ (R)` are joined by the smoot
 `ρ = fun R ↦ smoothedMin δ (ρ₁ R) (ρ₂ R)`, which keeps a margin `ε ≥ 0` of both leaves once
 `δ ≤ ρᵢ R`, `δ (|ρ₁' R| + |ρ₂' R|) ≤ 2 R` and `2 ε (1 + ρᵢ' R ²) ≤ 1`.
 
-* `Filter.EventuallyEq.shapeGraphOverR`: near `(R ², t)`, `shapeGraphOverR ρ` depends only on the
-  germ of `ρ` at `R`.
 * `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`: the pointwise statement,
   read through `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`. Since `1 / ρ` is at
   least each `1 / ρᵢ`, each inequality is written so that `1 / ρ` has a nonnegative coefficient,
@@ -154,18 +152,6 @@ theorem isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp {ε δ : ℝ} {χ₁ 
     (hm₂ h)
 
 /-! ### The smoothed minimum of two leaves over `R` -/
-
-open Filter Topology in
-/-- For `R ≥ 0`, `shapeGraphOverR ρ` near a point `(R ², t)` depends only on the germ of `ρ` at
-`R`, since `√s` is near `R` there. -/
-theorem _root_.Filter.EventuallyEq.shapeGraphOverR {R : ℝ} {ρ ρ' : ℝ → ℝ} (h : ρ =ᶠ[𝓝 R] ρ')
-    (hR : 0 ≤ R) (t : ℝ) : shapeGraphOverR ρ =ᶠ[𝓝 (R ^ 2, t)] shapeGraphOverR ρ' := by
-  have hsqrt : Tendsto (fun z : ℝ × ℝ ↦ √z.1) (𝓝 (R ^ 2, t)) (𝓝 R) := by
-    have h := (Real.continuous_sqrt.comp continuous_fst).tendsto (R ^ 2, t)
-    rwa [Function.comp_apply, Real.sqrt_sq hR] at h
-  filter_upwards [h.comp_tendsto hsqrt] with z hz
-  rw [shapeGraphOverR_def, shapeGraphOverR_def]
-  exact congrArg (√z.2 - ·) hz
 
 variable {R : ℝ}
 

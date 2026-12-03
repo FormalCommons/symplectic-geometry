@@ -3169,9 +3169,9 @@ containing `ι '' closedBall 0 1`:
   - `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`, the same
     with the hypotheses of each piece needed only where it is within `δ`
     of the other, as over `r`, and
-    `Filter.EventuallyEq.shapeGraphOverR`: `ρ =ᶠ[𝓝 R] ρ'` and `0 ≤ R`
-    give `shapeGraphOverR ρ =ᶠ[𝓝 (R ^ 2, t)] shapeGraphOverR ρ'` for
-    every `t`.
+    `Filter.EventuallyEq.shapeGraphOverR`, in `ConvexShape/Basic.lean`:
+    `ρ =ᶠ[𝓝 R] ρ'` and `0 ≤ R` give
+    `shapeGraphOverR ρ =ᶠ[𝓝 (R ^ 2, t)] shapeGraphOverR ρ'` for every `t`.
   - *The width, in place of compactness.* On `[r₁, r₂]` with `0 < r₁`,
     let both leaves have positive values and slopes and the margins
     `ε₁, ε₂ ≥ 0` there, let `O` contain their crossings in `[r₁, r₂]`,
@@ -3256,10 +3256,10 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`
       (`ConvexShape/JoinMargin.lean`), about 200 lines, blocked by the
       building issue of `isShapeLevelMarginAt_shapeGraph_iff` above.
-    - `Filter.EventuallyEq.shapeGraphOverR`,
+    - `Filter.EventuallyEq.shapeGraphOverR` (`ConvexShape/Basic.lean`),
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` and
-      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp` (same
-      file), about 300 lines, blocked by the first two.
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`
+      (`ConvexShape/JoinMargin.lean`), about 300 lines, blocked by the first two.
 
   *The tools for families of leaves with margins (#12344).* The
   families of #12345 and #12346 are built from the leaves with margins
