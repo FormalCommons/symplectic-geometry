@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Line
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Comp
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
@@ -49,7 +48,7 @@ is allowed. Under them:
 * The family is smooth on `U × (0, ∞)` when `A` is and the line hypotheses hold on `U`
   (`SymplecticGeometry.contDiffOn_uncurry_sqrtJoinFamily`), and so is each of its leaves
   (`SymplecticGeometry.contDiffOn_sqrtJoinFamily`).
-* It is the standard leaf `√(R² - ℓ̂ u²) / 8` from `ℓ̂ u √(1 + 16 γ²)` on
+* It is the standard leaf `√(R² - ℓ̂ u²) / 8` from `ℓ̂ u √(1 + 9 γ²)` on
   (`SymplecticGeometry.sqrtJoinFamily_eq_sqrt`), in particular for `R ≥ 1 + γ` when
   `ℓ ≤ 1 + γ / 2` (`SymplecticGeometry.sqrtJoinFamily_eq_sqrt_of_one_add_le`).
 
@@ -58,7 +57,7 @@ Past the line, that is for `R > ℓ + 3 η ℓ / 8`, the leaves have explicit bo
 * the margin `D² / 200` of `SymplecticGeometry.IsShapeLevelMarginAt`
   (`SymplecticGeometry.isShapeLevelMarginAt_sqrtJoinFamily`): the dilated profile has the
   margin `b² / 65` of `lineSqrtLeafOverR`
-  (`SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`),
+  (`SymplecticGeometry.isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div`),
   the line of `A` has a larger one on the interval of the join
   (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear`), and the smoothed minimum
   keeps `D² / 200` (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`,
@@ -384,23 +383,23 @@ theorem sqrtJoinFamily_eq_smoothedMin {A : ℝ → ℝ → ℝ} (hγ : γ ∈ Io
 
 /-- **The agreement with the standard leaves.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label
 `ℓ̂ u ≥ ℓ - 106 η ℓ / 100`, the leaf `u` of `sqrtJoinFamily A α γ ℓ`, for any `A`, is the
-standard leaf `√(R² - ℓ̂ u²) / 8` for `R ≥ ℓ̂ u √(1 + 16 γ²)`. Here `η = sqrtJoinScale γ` and
+standard leaf `√(R² - ℓ̂ u²) / 8` for `R ≥ ℓ̂ u √(1 + 9 γ²)`. Here `η = sqrtJoinScale γ` and
 `ℓ̂ = sqrtBendLabel α γ ℓ`; the hypotheses on the line of `sqrtJoinFamily_eq_smoothedMin` give
 the bound on the label by `sqrtJoin_label_ge`. -/
 theorem sqrtJoinFamily_eq_sqrt (A : ℝ → ℝ → ℝ) (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ sqrtBendLabel α γ ℓ u)
-    (hR : sqrtBendLabel α γ ℓ u * √(1 + 16 * γ ^ 2) ≤ R) :
+    (hR : sqrtBendLabel α γ ℓ u * √(1 + 9 * γ ^ 2) ≤ R) :
     sqrtJoinFamily A α γ ℓ u R = √(R ^ 2 - sqrtBendLabel α γ ℓ u ^ 2) / 8 := by
   set m := sqrtBendLabel α γ ℓ u
   have hη := sqrtJoinScale_le hγ
   have hη₀ := sqrtJoinScale_pos hγ.1
   have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
   have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
-  have hs : 1 + 7 * γ ^ 2 ≤ √(1 + 16 * γ ^ 2) :=
+  have hs : 1 + 4 * γ ^ 2 ≤ √(1 + 9 * γ ^ 2) :=
     Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg γ, mul_le_mul_of_nonneg_left hγ₂ (sq_nonneg γ)])
   have hR' : ℓ + 2 * sqrtJoinScale γ * ℓ ≤ R := by
-    have h₁ : m * (1 + 7 * γ ^ 2) ≤ R := (mul_le_mul_of_nonneg_left hs hm₀.le).trans hR
-    have h₂ : (ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100) * (1 + 7 * γ ^ 2) ≤ m * (1 + 7 * γ ^ 2) :=
+    have h₁ : m * (1 + 4 * γ ^ 2) ≤ R := (mul_le_mul_of_nonneg_left hs hm₀.le).trans hR
+    have h₂ : (ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100) * (1 + 4 * γ ^ 2) ≤ m * (1 + 4 * γ ^ 2) :=
       mul_le_mul_of_nonneg_right hm (by positivity)
     nlinarith [mul_pos hη₀ hℓ, mul_le_mul_of_nonneg_left hη (mul_pos hη₀ hℓ).le,
       mul_le_mul_of_nonneg_left hη hℓ.le]
@@ -415,9 +414,9 @@ theorem sqrtJoinFamily_eq_sqrt_of_one_add_le (A : ℝ → ℝ → ℝ) (hγ : γ
   refine sqrtJoinFamily_eq_sqrt A hγ hℓ hm ?_
   obtain ⟨hγ₀, hγ₁⟩ := hγ
   have hm₁ := sqrtBendLabel_le hγ₀ hℓ.le α u
-  have hs : √(1 + 16 * γ ^ 2) ≤ 1 + 8 * γ ^ 2 :=
+  have hs : √(1 + 9 * γ ^ 2) ≤ 1 + 8 * γ ^ 2 :=
     Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith [sq_nonneg γ, pow_nonneg hγ₀.le 4]⟩
-  calc sqrtBendLabel α γ ℓ u * √(1 + 16 * γ ^ 2) ≤ ℓ * (1 + 8 * γ ^ 2) :=
+  calc sqrtBendLabel α γ ℓ u * √(1 + 9 * γ ^ 2) ≤ ℓ * (1 + 8 * γ ^ 2) :=
         mul_le_mul hm₁ hs (sqrt_nonneg _) hℓ.le
     _ ≤ (1 + γ / 2) * (1 + 8 * γ ^ 2) := by gcongr
     _ ≤ R := by nlinarith
@@ -584,13 +583,9 @@ theorem isShapeLevelMarginAt_sqrtJoinFamily {A : ℝ → ℝ → ℝ} (hγ : γ 
     contDiff_const.mul (((contDiff_lineSqrtLeafOverR hγ).of_le (by simp)).comp
       (contDiff_id.div_const m))
   have hBm : IsShapeLevelMarginAt (D ^ 2 / 200) (shapeGraphOverR B) (R ^ 2, B R ^ 2) := by
-    have hRm : 1 < R / m := by rw [one_lt_div hm₀]; nlinarith
-    have h := (isShapeLevelMarginAt_lineSqrtLeafOverR hγ hRm).shapeGraphOverR_rescale hm₀
-      ((contDiff_lineSqrtLeafOverR hγ).contDiffAt.of_le (by simp)) (by positivity)
-      (lineSqrtLeafOverR_pos hγ hRm)
-    rw [mul_div_cancel₀ R hm₀.ne'] at h
-    refine h.mono ?_
-    have := pow_le_pow_left₀ hD.le (lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope hγ) 2
+    refine (isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div hγ hm₀ (by nlinarith)).mono ?_
+    have := pow_le_pow_left₀ hD.le
+      (lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope hγ.1.le hγ.2) 2
     nlinarith
   obtain ⟨hd₁, hd₂⟩ := hd
   have hd₀ : 0 < d' := by linarith
@@ -650,43 +645,6 @@ theorem isShapeLevelMarginAt_sqrtJoinFamily {A : ℝ → ℝ → ℝ} (hγ : γ 
     rw [heq.eq_of_nhds]
     exact hBm.congr_of_eventuallyEq (heq.shapeGraphOverR hR₀.le _)
 
-/-- For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label `ℓ̂ u ≥ ℓ - 106 η ℓ / 100`, the leaf `u` of
-`sqrtJoinFamily A α γ ℓ` is the standard leaf `√(R² - ℓ̂ u²) / 8` for `R > ℓ̂ u √(1 + 9 γ²)`,
-an open set that contains the range of `sqrtJoinFamily_eq_sqrt`. -/
-private theorem sqrtJoinFamily_eq_sqrt_of_gt (A : ℝ → ℝ → ℝ) (hγ : γ ∈ Ioc 0 (1 / 100))
-    (hℓ : 0 < ℓ) (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ sqrtBendLabel α γ ℓ u)
-    (hR : sqrtBendLabel α γ ℓ u * √(1 + 9 * γ ^ 2) < R) :
-    sqrtJoinFamily A α γ ℓ u R = √(R ^ 2 - sqrtBendLabel α γ ℓ u ^ 2) / 8 := by
-  set m := sqrtBendLabel α γ ℓ u with hmdef
-  have hη := sqrtJoinScale_le hγ
-  have hη₀ := sqrtJoinScale_pos hγ.1
-  have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
-  have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
-  have hs : 1 + 4 * γ ^ 2 ≤ √(1 + 9 * γ ^ 2) :=
-    Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg γ, mul_le_mul_of_nonneg_left hγ₂ (sq_nonneg γ)])
-  have hR' : ℓ + 2 * sqrtJoinScale γ * ℓ ≤ R := by
-    have h₁ : m * (1 + 4 * γ ^ 2) ≤ R := (mul_le_mul_of_nonneg_left hs hm₀.le).trans hR.le
-    have h₂ : (ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100) * (1 + 4 * γ ^ 2) ≤ m * (1 + 4 * γ ^ 2) :=
-      mul_le_mul_of_nonneg_right hm (by positivity)
-    nlinarith [mul_pos hη₀ hℓ, mul_le_mul_of_nonneg_left hη (mul_pos hη₀ hℓ).le,
-      mul_le_mul_of_nonneg_left hη hℓ.le]
-  rw [sqrtJoinFamily_of_ge A hγ.1 hℓ hR', ← hmdef]
-  have hRm : √(1 + 9 * γ ^ 2) < R / m := by rwa [lt_div_iff₀ hm₀, mul_comm]
-  have h1 : 1 ≤ √(1 + 9 * γ ^ 2) := one_le_sqrt.2 (by nlinarith)
-  have hR2 : 1 + 9 * γ ^ 2 ≤ (R / m) ^ 2 := by
-    nlinarith [h1, sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + 9 * γ ^ 2)]
-  have hsq := sq_sqrt (by nlinarith : (0 : ℝ) ≤ (R / m) ^ 2 - 1)
-  have hr : 3 * γ / 8 ≤ √((R / m) ^ 2 - 1) / 8 := by
-    rw [le_div_iff₀ (by norm_num)]
-    exact Real.le_sqrt_of_sq_le (by nlinarith [hγ.1])
-  have hΘ : lineSqrtLeafOverR γ (R / m) = √((R / m) ^ 2 - 1) / 8 := by
-    refine (lineSqrtLeafOverR_eq_iff hγ).2 ?_
-    rw [lineSqrtLeaf_eq_sqrt_of_three_eighths_le hγ hr, div_pow, hsq,
-      show 1 + 64 * (((R / m) ^ 2 - 1) / 8 ^ 2) = (R / m) ^ 2 by ring, sqrt_sq (by linarith)]
-  rw [hΘ, show (R / m) ^ 2 - 1 = (R ^ 2 - m ^ 2) / m ^ 2 by field_simp,
-    sqrt_div' _ (sq_nonneg m), sqrt_sq hm₀.le]
-  field_simp
-
 /-- **The margin of the standard part.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label
 `ℓ̂ u ≥ ℓ - 106 η ℓ / 100`, `η = sqrtJoinScale γ`, the leaf `r = ρ R` of
 `ρ = sqrtJoinFamily A α γ ℓ u`, for any `A`, has the margin `63 / 128` at the point over every
@@ -706,10 +664,20 @@ theorem isShapeLevelMarginAt_sqrtJoinFamily_of_ge (A : ℝ → ℝ → ℝ) (hγ
     nlinarith
   have heq : sqrtJoinFamily A α γ ℓ u =ᶠ[𝓝 R] fun R ↦ √(R ^ 2 - m ^ 2) / 8 := by
     filter_upwards [isOpen_Ioi.mem_nhds h₁] with R' hR'
-    exact sqrtJoinFamily_eq_sqrt_of_gt A hγ hℓ hm hR'
+    exact sqrtJoinFamily_eq_sqrt A hγ hℓ hm hR'.le
   rw [heq.eq_of_nhds]
   exact (isShapeLevelMarginAt_shapeGraphOverR_sqrt_sq_sub (by linarith) (by nlinarith)
     ).congr_of_eventuallyEq (heq.shapeGraphOverR (by linarith) _)
+
+/-- **The slope beyond the join.** For `γ > 0`, `ℓ > 0`, `ℓ̂ u ≠ 0` and
+`R > ℓ + 2 η ℓ`, the slope of the leaf `u` of `sqrtJoinFamily A α γ ℓ` at `R` is
+`Θ' (R / ℓ̂ u)`. Here `η = sqrtJoinScale γ`, `ℓ̂ = sqrtBendLabel α γ ℓ` and
+`Θ = lineSqrtLeafOverR γ`. -/
+theorem deriv_sqrtJoinFamily_of_gt (A : ℝ → ℝ → ℝ) (hγ : 0 < γ) (hℓ : 0 < ℓ)
+    (hm : sqrtBendLabel α γ ℓ u ≠ 0) (hR : ℓ + 2 * sqrtJoinScale γ * ℓ < R) :
+    deriv (sqrtJoinFamily A α γ ℓ u) R =
+      deriv (lineSqrtLeafOverR γ) (R / sqrtBendLabel α γ ℓ u) := by
+  rw [(sqrtJoinFamily_eventuallyEq_of_gt A hγ hℓ hR).deriv_eq, deriv_const_mul_comp_div_const hm]
 
 /-- **The slopes past the line.** Under the hypotheses of `sqrtJoinFamily_eq_smoothedMin`, for
 every `R > ℓ + 3 η ℓ / 8` the slope of the leaf `u` of `sqrtJoinFamily A α γ ℓ` at `R` lies in
@@ -751,8 +719,7 @@ theorem deriv_sqrtJoinFamily_mem_Icc {A : ℝ → ℝ → ℝ} (hγ : γ ∈ Ioc
     have hD₂ : 1 / 8 ≤ 1 / lineSqrtLeafSlope γ := one_div_le_one_div_of_le hD (by linarith)
     rw [(sqrtJoinFamily_eventuallyEq_smoothedMin hγ hℓ hd hℓ' hm hA ⟨hR, h₃⟩).deriv_eq]
     exact ⟨(le_min hd₁ hD₂).trans hlo, hhi.trans (max_le hd₂ hD₃)⟩
-  · rw [(sqrtJoinFamily_eventuallyEq_of_gt A (R := R) hγ.1 hℓ (by nlinarith)).deriv_eq,
-      deriv_const_mul_comp_div_const hm₀.ne']
+  · rw [deriv_sqrtJoinFamily_of_gt A hγ.1 hℓ hm₀.ne' (by nlinarith)]
     obtain ⟨h₁, h₂⟩ := deriv_lineSqrtLeafOverR_mem_Icc hγ (R / sqrtBendLabel α γ ℓ u)
     exact ⟨h₁, h₂.trans hD₃⟩
 
@@ -802,16 +769,6 @@ theorem abs_iteratedDeriv_two_sqrtJoinFamily_le {A : ℝ → ℝ → ℝ} {C : �
   have h := mul_le_mul hs₁ hsq (sq_nonneg _) (hs₀.trans hs₁)
   rw [show C * (2 / D) ^ 2 / (2 * w) = C / w * (2 / D) ^ 2 / 2 by field_simp, abs_le]
   constructor <;> nlinarith [mul_nonneg hs₀ (sq_nonneg (1 / d' - 1 / D))]
-
-/-- **The slope beyond the join.** For `γ > 0`, `ℓ > 0`, `ℓ̂ u ≠ 0` and
-`R > ℓ + 2 η ℓ`, the slope of the leaf `u` of `sqrtJoinFamily A α γ ℓ` at `R` is
-`Θ' (R / ℓ̂ u)`. Here `η = sqrtJoinScale γ`, `ℓ̂ = sqrtBendLabel α γ ℓ` and
-`Θ = lineSqrtLeafOverR γ`. -/
-theorem deriv_sqrtJoinFamily_of_gt (A : ℝ → ℝ → ℝ) (hγ : 0 < γ) (hℓ : 0 < ℓ)
-    (hm : sqrtBendLabel α γ ℓ u ≠ 0) (hR : ℓ + 2 * sqrtJoinScale γ * ℓ < R) :
-    deriv (sqrtJoinFamily A α γ ℓ u) R =
-      deriv (lineSqrtLeafOverR γ) (R / sqrtBendLabel α γ ℓ u) := by
-  rw [(sqrtJoinFamily_eventuallyEq_of_gt A hγ hℓ hR).deriv_eq, deriv_const_mul_comp_div_const hm]
 
 /-- **The second derivative beyond the join.** For `γ > 0`, `ℓ > 0` and
 `R > ℓ + 2 η ℓ`, the second derivative of the leaf `u` of `sqrtJoinFamily A α γ ℓ` at `R` is

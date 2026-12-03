@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
@@ -61,11 +62,11 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   (`SymplecticGeometry.strictMono_lineSqrtLeaf`, `SymplecticGeometry.surjective_lineSqrtLeaf`).
   It is smooth (`SymplecticGeometry.contDiff_lineSqrtLeafOverR`, by
   `ContDiff.exists_orderIso_eq_contDiff_symm`), `(R - 1) / D` for `R ≤ 1 + D x / 2` and
-  `√(R² - 1) / 8` from `√(1 + 16 γ²) = S (γ / 2)` on
+  `√(R² - 1) / 8` from `√(1 + 9 γ²) = S (3 γ / 8)` on
   (`SymplecticGeometry.lineSqrtLeafOverR_eq_of_le`,
   `SymplecticGeometry.lineSqrtLeafOverR_eq_of_ge`).
   Dilated by `m > 0`, `m Θ (R / m)` is `(R - m) / D` for `R ≤ m (1 + D x / 2)` and
-  `√(R² - m²) / 8` for `R ≥ m √(1 + 16 γ²)`
+  `√(R² - m²) / 8` for `R ≥ m √(1 + 9 γ²)`
   (`SymplecticGeometry.mul_lineSqrtLeafOverR_div_of_le`,
   `SymplecticGeometry.mul_lineSqrtLeafOverR_div_of_ge`).
   Its slope is `1 / ψ' (Θ R) ∈ [1 / 8, 1 / D]` and its second derivative
@@ -80,6 +81,9 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
 * The margin over `R` (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtLeafOverR`): for `R > 1`
   the leaf `r = Θ R` has the margin `b² / 65` of `ψ` at `Θ R`, by
   `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve` on the curve `R' ↦ (R'², Θ R'²)`.
+  Dilated by `m > 0`, `m Θ (R / m)` has the same margin at every `R > m`
+  (`SymplecticGeometry.isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div`), by
+  `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
 
 ## References
 
@@ -163,14 +167,14 @@ theorem lineSqrtLeafSlope_mem_Icc (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1 / 100) 
   have h₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
   constructor <;> nlinarith [pow_nonneg hb 3, h₂]
 
-/-- For `γ ∈ (0, 1 / 100]`, `D ≤ 11 b / 10`, with `b = lineSqrtLeafQuadSlope γ` and
+/-- For `γ ∈ [0, 1 / 100]`, `D ≤ 11 b / 10`, with `b = lineSqrtLeafQuadSlope γ` and
 `D = lineSqrtLeafSlope γ`. -/
-theorem lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope (hγ : γ ∈ Ioc 0 (1 / 100)) :
+theorem lineSqrtLeafSlope_le_mul_lineSqrtLeafQuadSlope (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1 / 100) :
     lineSqrtLeafSlope γ ≤ 11 * lineSqrtLeafQuadSlope γ / 10 := by
-  have hb₀ := lineSqrtLeafQuadSlope_pos hγ.1
-  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  have hb₀ : 0 ≤ lineSqrtLeafQuadSlope γ := by rw [lineSqrtLeafQuadSlope_def]; positivity
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ₁
   rw [lineSqrtLeafSlope_def]
-  nlinarith [mul_pos hb₀ hb₀, mul_le_mul_of_nonneg_left hb₁ (mul_pos hb₀ hb₀).le]
+  nlinarith [mul_nonneg hb₀ hb₀, mul_le_mul_of_nonneg_left hb₁ (mul_nonneg hb₀ hb₀)]
 
 /-! ### The profile -/
 
@@ -793,18 +797,18 @@ theorem lineSqrtLeafOverR_eq_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
   exact (lineSqrtLeafOverR_eq_iff hγ).2 h
 
 /-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ R = √(R² - 1) / 8` on the standard part, for
-`R ≥ √(1 + 16 γ²)`, the value of `√(1 + 64 r²)` at `r = γ / 2`. -/
+`R ≥ √(1 + 9 γ²)`, the value of `√(1 + 64 r²)` at `r = 3 γ / 8`. -/
 theorem lineSqrtLeafOverR_eq_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
-    (hR : √(1 + 16 * γ ^ 2) ≤ R) : lineSqrtLeafOverR γ R = √(R ^ 2 - 1) / 8 := by
-  have h1 : 1 ≤ √(1 + 16 * γ ^ 2) := one_le_sqrt.2 (by nlinarith)
-  have hR2 : 1 + 16 * γ ^ 2 ≤ R ^ 2 := by
-    nlinarith [sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + 16 * γ ^ 2)]
+    (hR : √(1 + 9 * γ ^ 2) ≤ R) : lineSqrtLeafOverR γ R = √(R ^ 2 - 1) / 8 := by
+  have h1 : 1 ≤ √(1 + 9 * γ ^ 2) := one_le_sqrt.2 (by nlinarith)
+  have hR2 : 1 + 9 * γ ^ 2 ≤ R ^ 2 := by
+    nlinarith [sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + 9 * γ ^ 2)]
   have hs := sq_sqrt (by nlinarith : (0 : ℝ) ≤ R ^ 2 - 1)
-  have hr : γ / 2 ≤ √(R ^ 2 - 1) / 8 := by
+  have hr : 3 * γ / 8 ≤ √(R ^ 2 - 1) / 8 := by
     rw [le_div_iff₀ (by norm_num)]
     exact Real.le_sqrt_of_sq_le (by nlinarith [hγ.1])
   have h : lineSqrtLeaf γ (√(R ^ 2 - 1) / 8) = R := by
-    rw [lineSqrtLeaf_eq_sqrt hγ hr, div_pow, hs]
+    rw [lineSqrtLeaf_eq_sqrt_of_three_eighths_le hγ hr, div_pow, hs]
     rw [show 1 + 64 * ((R ^ 2 - 1) / 8 ^ 2) = R ^ 2 by ring, sqrt_sq (by linarith)]
   exact (lineSqrtLeafOverR_eq_iff hγ).2 h
 
@@ -819,9 +823,9 @@ theorem mul_lineSqrtLeafOverR_div_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {m R : �
   field_simp
 
 /-- For `γ ∈ (0, 1 / 100]` and `m > 0`, the profile `lineSqrtLeafOverR γ` dilated by `m` is the
-standard leaf `√(R² - m²) / 8` for `R ≥ m √(1 + 16 γ²)`. -/
+standard leaf `√(R² - m²) / 8` for `R ≥ m √(1 + 9 γ²)`. -/
 theorem mul_lineSqrtLeafOverR_div_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {m R : ℝ} (hm : 0 < m)
-    (hR : m * √(1 + 16 * γ ^ 2) ≤ R) :
+    (hR : m * √(1 + 9 * γ ^ 2) ≤ R) :
     m * lineSqrtLeafOverR γ (R / m) = √(R ^ 2 - m ^ 2) / 8 := by
   rw [lineSqrtLeafOverR_eq_of_ge hγ (by rw [le_div_iff₀ hm]; linarith),
     show (R / m) ^ 2 - 1 = (R ^ 2 - m ^ 2) / m ^ 2 by field_simp,
@@ -990,7 +994,8 @@ theorem mul_deriv_lineSqrtLeafOverR_div_sub_one_of_ge (hγ : γ ∈ Ioc 0 (1 / 1
     rw [le_lineSqrtLeafOverR_iff hγ, lineSqrtLeaf_eq_sqrt hγ le_rfl]
     convert hR using 3; ring
   rw [hsub, lineSqrtLeaf_sub_mul_deriv_of_ge hγ hge, deriv_lineSqrtLeaf_of_ge hγ hge,
-    lineSqrtLeafOverR_eq_of_ge hγ hR]
+    lineSqrtLeafOverR_eq_of_ge hγ
+      ((Real.sqrt_le_sqrt (by nlinarith [sq_nonneg γ] : 1 + 9 * γ ^ 2 ≤ 1 + 16 * γ ^ 2)).trans hR)]
   have hs := sq_sqrt (by nlinarith : (0 : ℝ) ≤ R ^ 2 - 1)
   have hpos : 0 < R ^ 2 - 1 := by nlinarith
   have hq : 1 + 64 * (√(R ^ 2 - 1) / 8) ^ 2 = R ^ 2 := by rw [div_pow, hs]; ring
@@ -1045,6 +1050,20 @@ theorem isShapeLevelMarginAt_lineSqrtLeafOverR (hγ : γ ∈ Ioc 0 (1 / 100)) {R
   · filter_upwards [hlev] with R' hR'
     rw [shapeGraphOverR_sq_sq (one_pos.trans hR').le (lineSqrtLeafOverR_pos hγ hR').le,
       shapeGraphOverR_sq_sq hR₀.le hr.le]
+
+/-- **The margin of the dilated profile.** For `γ ∈ (0, 1 / 100]`, `m > 0` and `R > m`, the leaf
+`r = m Θ (R / m)` of the profile `Θ = lineSqrtLeafOverR γ` dilated by `m` has the margin
+`b² / 65`, `b = lineSqrtLeafQuadSlope γ`, at the point over `R`. -/
+theorem isShapeLevelMarginAt_mul_lineSqrtLeafOverR_div (hγ : γ ∈ Ioc 0 (1 / 100)) {m R : ℝ}
+    (hm : 0 < m) (hR : m < R) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65)
+      (shapeGraphOverR fun R' ↦ m * lineSqrtLeafOverR γ (R' / m))
+      (R ^ 2, (m * lineSqrtLeafOverR γ (R / m)) ^ 2) := by
+  have hRm : 1 < R / m := by rwa [one_lt_div hm]
+  have h := (isShapeLevelMarginAt_lineSqrtLeafOverR hγ hRm).shapeGraphOverR_rescale hm
+    ((contDiff_lineSqrtLeafOverR hγ).contDiffAt.of_le (by simp)) (by positivity)
+    (lineSqrtLeafOverR_pos hγ hRm)
+  rwa [mul_div_cancel₀ R hm.ne'] at h
 
 end SymplecticGeometry
 
