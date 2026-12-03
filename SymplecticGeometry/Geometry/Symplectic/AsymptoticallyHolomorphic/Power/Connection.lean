@@ -377,13 +377,15 @@ theorem powerConnection_eq_frameCovariantDerivative_add (hα : IsCircleConnectio
     filter_upwards [(trivializationAt Circle P b).open_baseSet.mem_nhds hx] with y hy
     exact (AssociatedBundle.mk_localSection_trivializationAt hy (s y)).symm
   have hσ : MDifferentiableAt IB (IB.prod (𝓡 1))
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P b y⟩) x :=
-    ((PrincipalBundle.contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) b).contMDiffAt
-      ((trivializationAt Circle P b).open_baseSet.mem_nhds hx)).mdifferentiableAt (by simp)
+      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P b y⟩) x := by
+    simpa only [PrincipalBundle.preferredSection_def, localSection_def] using
+      PrincipalBundle.mdifferentiableAt_preferredSection_of_mem_baseSet (P := P) (n := ∞)
+        (IB := IB) (IG := 𝓡 1) (by simp) hx
   ext v
   rw [powerConnection_apply_frame α k hα hσ hf hsf v,
     frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_mk α k hx hf hsf v,
-    (PrincipalBundle.preferredSection_eventuallyEq hx).mpullback_eq]
+    PrincipalBundle.preferredSection_def]
+  simp only [localSection_def]
 
 /-- The one-form `powerConnectionForm α k b` is smooth over the base set of the preferred
 trivialization of `P` at `b`, as a section of the bundle of linear maps from `PowerBundle P k`
@@ -627,7 +629,8 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩)
       (trivializationAt Circle P x).baseSet := by
-    exact contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x
+    simpa only [τ, preferredSection_def, localSection_def] using
+      contMDiffOn_preferredSection (P := P) (n := ∞) (IB := IB) (IG := 𝓡 1) x
   have hU := (trivializationAt Circle P x).open_baseSet
   rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
       ((contMDiffAt_section_iff x).1 hs) hsf hX hY,

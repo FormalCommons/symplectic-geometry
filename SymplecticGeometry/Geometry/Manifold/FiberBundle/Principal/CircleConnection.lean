@@ -232,13 +232,13 @@ smooth `2`-form on `B` whose pull-back along the projection is `d α`
 is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
   SmoothForm.descendedForm (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
+    (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
     (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
     hα.curvature = SmoothForm.descendedForm
       (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-      (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
+      (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
       (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ :=
   (rfl)
 
@@ -306,7 +306,8 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     ∃! a : SmoothForm IB B ℝ 1, β = α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
-  have hsurj := ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1)
+  have hsurj : Function.Surjective (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)) := by
+    simpa using ManifoldTotalSpace.proj_surjective Circle P
   have hsub := ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)
   -- The difference `β - α` is invariant and vanishes on vertical vectors, so it is basic.
   have hbasic := PrincipalBundle.isBasic_of_mpullback_op_smul (n := ∞) (β := β - α)

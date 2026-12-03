@@ -216,7 +216,7 @@ of the closed form `σ` at `t`, and pull-back along the submersion `π` detects 
 theorem isClosed_apply (h : IsCouplingForm σ τ) (t : Set.Icc a b) : (τ t).IsClosed := by
   have hπ := ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)
   rw [← hπ.isClosed_mpullback_iff
-      (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1)),
+      (by simpa using ManifoldTotalSpace.proj_surjective Circle P),
     ← h.mpullback_slice t]
   exact h.isClosed.mpullback _ _
 
