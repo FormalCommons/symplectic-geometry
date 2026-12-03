@@ -279,31 +279,19 @@ def glueData : OpenCoverData 𝕜 B where
   rank_eq := rfl
   overlapIso := g.symm
 
-/-- The overlap map of `glueData`, from the copy of `A` over `U` to that over `V`, is `g.inv`. -/
-theorem glueData_overlapIso_hom_fiberMap (x : ↥(U ∩ V)) :
-    (A.glueData hU hV hUV g).overlapIso.hom.fiberMap x = g.inv.fiberMap x :=
-  (rfl)
-
-/-- The inverse overlap map of `glueData`, from the copy of `A` over `V` to that over `U`, is
-`g.hom`. -/
-theorem glueData_overlapIso_inv_fiberMap (x : ↥(U ∩ V)) :
-    (A.glueData hU hV hUV g).overlapIso.inv.fiberMap x = g.hom.fiberMap x :=
+/-- The overlap isomorphism of `glueData`, from the copy of `A` over `U` to that over `V`, is
+`g⁻¹`. -/
+@[simp]
+theorem glueData_overlapIso : (A.glueData hU hV hUV g).overlapIso = g.symm :=
   (rfl)
 
 /-- The two cores of `glueData` have the same rank, so the reindexing of the right coordinates is
 the identity. -/
 @[simp]
-theorem glueData_rightModelEquiv_apply (v : Fin A.rank → 𝕜) :
-    (A.glueData hU hV hUV g).rightModelEquiv v = v := by
-  ext i
-  rw [OpenCoverData.rightModelEquiv_apply]
-  rfl
-
-@[simp]
-theorem glueData_rightModelEquiv_symm_apply (v : Fin A.rank → 𝕜) :
-    (A.glueData hU hV hUV g).rightModelEquiv.symm v = v :=
-  (A.glueData hU hV hUV g).rightModelEquiv.injective (by
-    rw [ContinuousLinearEquiv.apply_symm_apply, glueData_rightModelEquiv_apply])
+theorem glueData_rightModelEquiv :
+    (A.glueData hU hV hUV g).rightModelEquiv = ContinuousLinearEquiv.refl 𝕜 _ := by
+  ext v i
+  simp
 
 /-- **The gluing of `A` over `U` and `V` by `g`.** The core over `B` that is `A` over `U` and over
 `V`, a vector `v` over `b ∈ U ∩ V` in the copy over `V` being the vector `g_b v` in the copy over
@@ -325,14 +313,12 @@ theorem baseSet_glue (x : B) :
     (A.glue hU hV hUV g).core.baseSet x = A.core.baseSet x ∩ glueSide U V (glueIndex U x) := by
   by_cases hx : x ∈ U
   · refine ((A.glueData hU hV hUV g).glue_baseSet_left ⟨x, hx⟩).trans ?_
-    rw [glueIndex_of_mem hx]
-    ext b
-    exact ⟨fun ⟨⟨b, hb⟩, hb', h⟩ ↦ h ▸ ⟨hb', hb⟩, fun ⟨hb', hb⟩ ↦ ⟨⟨b, hb⟩, hb', rfl⟩⟩
+    rw [glueIndex_of_mem hx, inter_comm]
+    exact Subtype.image_preimage_val U _
   · have hxV : x ∈ V := by simpa [hx] using mem_glueSide_glueIndex hUV x
     refine ((A.glueData hU hV hUV g).glue_baseSet_right ⟨x, hxV⟩ hx).trans ?_
-    rw [glueIndex_of_notMem hx]
-    ext b
-    exact ⟨fun ⟨⟨b, hb⟩, hb', h⟩ ↦ h ▸ ⟨hb', hb⟩, fun ⟨hb', hb⟩ ↦ ⟨⟨b, hb⟩, hb', rfl⟩⟩
+    rw [glueIndex_of_notMem hx, inter_comm]
+    exact Subtype.image_preimage_val V _
 
 @[simp]
 theorem localTriv_baseSet_glue (x : B) :
@@ -353,9 +339,8 @@ theorem coordChange_glue {x y b : B}
   have hys := mem_glueSide_glueIndex hUV y
   ext1 v
   rw [inChartCoordinates_core_apply]
-  -- The cores of `glueData` are pullbacks of `A`; their transitions and the overlap map are those
-  -- of `A` and `g.inv` by `coordChange_pullback` and `glueData_overlapIso_hom_fiberMap`, which
-  -- hold by `rfl`, and the closing steps below use this.
+  -- The cores of `glueData` are pullbacks of `A`; their transitions are those of `A` by
+  -- `coordChange_pullback`, and its overlap isomorphism is `g.symm` by `glueData_overlapIso`.
   by_cases hx : x ∈ U <;> by_cases hy : y ∈ U <;>
     simp only [glueIndex_of_mem, glueIndex_of_notMem, hx, hy, not_false_eq_true, glueSide,
       Bool.cond_true, Bool.cond_false] at hsx hsy hxs hys ⊢
@@ -368,16 +353,24 @@ theorem coordChange_glue {x y b : B}
   · refine ((A.glueData hU hV hUV g).glue_coordChange_left_right ⟨x, hx⟩ ⟨y, hys⟩ hy
       ⟨b, hsx, hsy⟩ hbx hby v).trans ?_
     rw [glueCocycle_true_false g ⟨hsx, hsy⟩]
-    exact glueData_rightModelEquiv_apply A hU hV hUV g _
+    simp only [glueData_rightModelEquiv, glueData_overlapIso, Iso.symm_hom,
+      ContinuousLinearEquiv.refl_apply]
+    -- The cores of `glueData` are pullbacks of `A`, with the transitions of `A`
+    -- (`coordChange_pullback`, which holds by `rfl`).
+    rfl
   · refine ((A.glueData hU hV hUV g).glue_coordChange_right_left ⟨x, hxs⟩ ⟨y, hy⟩ hx
       ⟨b, hsy, hsx⟩ hbx hby v).trans ?_
-    rw [glueCocycle_false_true g ⟨hsy, hsx⟩, glueData_rightModelEquiv_symm_apply]
+    simp only [glueCocycle_false_true g ⟨hsy, hsx⟩, glueData_rightModelEquiv,
+      glueData_overlapIso, Iso.symm_inv, ContinuousLinearEquiv.refl_symm]
+    -- The cores of `glueData` are pullbacks of `A`, with the transitions of `A`
+    -- (`coordChange_pullback`, which holds by `rfl`).
     rfl
   · refine ((A.glueData hU hV hUV g).glue_coordChange_right_right ⟨x, hxs⟩ ⟨y, hys⟩ ⟨b, hsx⟩
       hx hy hbx hby v).trans ?_
     rw [glueCocycle_self, ContinuousLinearMap.id_apply,
       A.core.coordChange_comp _ _ _ _ ⟨⟨hbx, A.mem_baseSet_self b⟩, hby⟩,
-      glueData_rightModelEquiv_symm_apply, glueData_rightModelEquiv_apply]
+      glueData_rightModelEquiv, ContinuousLinearEquiv.refl_symm,
+      ContinuousLinearEquiv.coe_refl', id]
     exact congrArg (· v)
       (coordChange_pullback A (ContinuousMap.subtypeVal V) ⟨x, hxs⟩ ⟨y, hys⟩ ⟨b, hsx⟩)
 
@@ -451,11 +444,16 @@ theorem fiberMap_glueRestrictIso_hom (s : Bool) (x : glueSide U V s) :
   · rw [glueRestrictIso, OpenCoverData.restrictRightIso_hom]
     by_cases hx : (x : B) ∈ U
     · rw [glueIndex_of_mem hx, glueCocycle_true_false g ⟨hx, x.property⟩]
-      exact ((A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_mem_left x hx v).trans
-        (congrArg (· v) (glueData_overlapIso_hom_fiberMap A hU hV hUV g ⟨x, hx, x.property⟩))
+      rw [(A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_mem_left x hx v,
+        glueData_overlapIso, Iso.symm_hom]
+      -- Both sides agree once the ranks of the fibre models are unfolded.
+      rfl
     · rw [glueIndex_of_notMem hx, glueCocycle_self]
-      exact ((A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_notMem_left x hx v).trans
-        (glueData_rightModelEquiv_symm_apply A hU hV hUV g v)
+      rw [(A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_notMem_left x hx v,
+        glueData_rightModelEquiv, ContinuousLinearEquiv.refl_symm]
+      -- The two sides are stated over the same fibre model once its rank is unfolded.
+      exact (ContinuousLinearEquiv.refl_apply (R₁ := 𝕜) (x := v)).trans
+        (ContinuousLinearMap.id_apply v).symm
   · rw [glueRestrictIso, OpenCoverData.restrictLeftIso_hom,
       glueIndex_of_mem (U := U) x.property, glueCocycle_self]
     exact (A.glueData hU hV hUV g).restrictLeftHom_fiberMap_apply x v
@@ -467,11 +465,15 @@ theorem fiberMap_glueRestrictIso_inv (s : Bool) (x : glueSide U V s) :
   · rw [glueRestrictIso]
     by_cases hx : (x : B) ∈ U
     · rw [glueIndex_of_mem hx, glueCocycle_false_true g ⟨hx, x.property⟩]
-      exact ((A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_mem_left x hx v).trans
-        (congrArg (· v) (glueData_overlapIso_inv_fiberMap A hU hV hUV g ⟨x, hx, x.property⟩))
+      rw [(A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_mem_left x hx v,
+        glueData_overlapIso, Iso.symm_inv]
+      -- Both sides agree once the ranks of the fibre models are unfolded.
+      rfl
     · rw [glueIndex_of_notMem hx, glueCocycle_self]
-      exact ((A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_notMem_left x hx v).trans
-        (glueData_rightModelEquiv_apply A hU hV hUV g v)
+      rw [(A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_notMem_left x hx v,
+        glueData_rightModelEquiv, ContinuousLinearEquiv.refl_apply]
+      -- The two sides are stated over the same fibre model once its rank is unfolded.
+      exact (ContinuousLinearMap.id_apply v).symm
   · rw [glueRestrictIso, glueIndex_of_mem (U := U) x.property, glueCocycle_self]
     exact (A.glueData hU hV hUV g).restrictLeftIso_inv_fiberMap x v
 
@@ -895,6 +897,22 @@ theorem glueCocycle_tensorIsoPullback (s t : Bool) (b : B) :
     (try simp only [h, ↓reduceDIte]) <;>
     first | exact ContinuousLinearMap.id_kronecker_id.symm | rfl
 
+/-- The charts of the gluing of `A ⊕ D` by the direct sum of `g₁` and `g₂` are those of the
+Whitney sum of the gluing of `A` by `g₁` and that of `D` by `g₂`. -/
+theorem baseSet_glue_whitneyMapIsoPullback (i : B) :
+    ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.baseSet i =
+      (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.baseSet i := by
+  simp only [VectorBundleCore.baseSet_at, localTriv_baseSet_whitneySum, localTriv_baseSet_glue]
+  exact inter_inter_distrib_right _ _ _
+
+/-- The charts of the gluing of `A ⊗ D` by the tensor product of `g₁` and `g₂` are those of the
+tensor product of the gluing of `A` by `g₁` and that of `D` by `g₂`. -/
+theorem baseSet_glue_tensorIsoPullback (i : B) :
+    ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.baseSet i =
+      (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.baseSet i := by
+  simp only [VectorBundleCore.baseSet_at, localTriv_baseSet_tensorObj, localTriv_baseSet_glue]
+  exact inter_inter_distrib_right _ _ _
+
 /-- Where two charts of the Whitney sum of the gluing of `A` by `g₁` and that of `D` by `g₂` are
 both defined, the transitions of the gluing of `A ⊕ D` by the direct sum of `g₁` and `g₂` are those
 of that Whitney sum. -/
@@ -903,13 +921,10 @@ theorem coordChange_glue_whitneyMapIsoPullback {i j b : B}
       (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.baseSet j) :
     ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.coordChange i j b =
       (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.coordChange i j b := by
+  rw [coordChange_glue _ hU hV hUV _ (by
+      rwa [baseSet_glue_whitneyMapIsoPullback, baseSet_glue_whitneyMapIsoPullback]),
+    glueCocycle_whitneyMapIsoPullback]
   obtain ⟨⟨hAi, hDi⟩, hAj, hDj⟩ := hb
-  have hAD : b ∈ ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.baseSet i ∩
-      ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.baseSet j := by
-    rw [baseSet_glue] at hAi hDi hAj hDj ⊢
-    rw [baseSet_glue]
-    exact ⟨⟨⟨hAi.1, hDi.1⟩, hAi.2⟩, ⟨hAj.1, hDj.1⟩, hAj.2⟩
-  rw [coordChange_glue _ hU hV hUV _ hAD, glueCocycle_whitneyMapIsoPullback]
   refine (inChartCoordinates_whitneySum_prodMap A A D D _ _ i j b).trans ?_
   rw [← coordChange_glue A hU hV hUV g₁ ⟨hAi, hAj⟩, ← coordChange_glue D hU hV hUV g₂ ⟨hDi, hDj⟩]
   -- The transition of a Whitney sum is block diagonal by its definition.
@@ -923,19 +938,16 @@ theorem coordChange_glue_tensorIsoPullback {i j b : B}
       (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.baseSet j) :
     ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.coordChange i j b =
       (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.coordChange i j b := by
+  rw [coordChange_glue _ hU hV hUV _ (by
+      rwa [baseSet_glue_tensorIsoPullback, baseSet_glue_tensorIsoPullback]),
+    glueCocycle_tensorIsoPullback]
   obtain ⟨⟨hAi, hDi⟩, hAj, hDj⟩ := hb
-  have hAD : b ∈ ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.baseSet i ∩
-      ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.baseSet j := by
-    rw [baseSet_glue] at hAi hDi hAj hDj ⊢
-    rw [baseSet_glue]
-    exact ⟨⟨⟨hAi.1, hDi.1⟩, hAi.2⟩, ⟨hAj.1, hDj.1⟩, hAj.2⟩
-  rw [coordChange_glue _ hU hV hUV _ hAD, glueCocycle_tensorIsoPullback]
   -- The monoidal product `A ⊗ D` is Tau Ceti's `tensor A D` by the definition of its
   -- `MonoidalCategoryStruct` instance. Tau Ceti states neither that equality nor
   -- `inChartCoordinates_tensor_kronecker` for `⊗`, so this step unfolds the instance.
   refine (inChartCoordinates_tensor_kronecker A A D D _ _ i j b).trans ?_
   rw [← coordChange_glue A hU hV hUV g₁ ⟨hAi, hAj⟩, ← coordChange_glue D hU hV hUV g₂ ⟨hDi, hDj⟩]
-  rfl
+  exact (coordChange_tensorObj _ _ i j b).symm
 
 end Operations
 

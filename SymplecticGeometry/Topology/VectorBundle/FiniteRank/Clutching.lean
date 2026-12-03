@@ -37,13 +37,15 @@ and the fibres may be over any nontrivially normed field.
   `SymplecticGeometry.ProjectiveLine.clutchingMap`.
 * `TauCeti.FiniteRankBundleCore.clutching`: the clutched core, of rank `E.rank`
   (`rank_clutching`).
-* `TauCeti.FiniteRankBundleCore.coordChange_clutching`: its transitions, through the gluing cocycle.
+* `TauCeti.FiniteRankBundleCore.coordChange_clutching`: its transitions where both charts are
+  defined, through the gluing cocycle.
 * `TauCeti.FiniteRankBundleCore.clutchingRestrictIso`: over `X × innerDisc` (`true`) and over
   `X × outerDisc` (`false`), the clutched core is isomorphic to the pullback of `E`.
 * `TauCeti.FiniteRankBundleCore.coordChange_clutching_of_notMem_of_mem` and
-  `coordChange_clutching_of_mem_of_notMem`: over the annulus, the transitions of the clutched
-  core between a chart over the outer disc and one over the inner disc are the fibre maps of `f`
-  and of its inverse at the radial retraction of the point.
+  `coordChange_clutching_of_mem_of_notMem`: over the annulus, where both charts of `E` are
+  defined, the transitions of the clutched core between a chart over the outer disc and one over
+  the inner disc are the fibre maps of `f` and of its inverse at the radial retraction of the
+  point.
 * `TauCeti.FiniteRankBundleCore.clutchingOneIso` and `clutching_one`: the clutching by the
   identity is isomorphic to the pullback of `E` along `Prod.fst`.
 * `TauCeti.FiniteRankBundleCore.clutchingWhitneySumIso` and `clutching_whitneySum`: the
@@ -432,24 +434,28 @@ theorem coordChange_clutching_tensorIsoPullback {x y b : X × ℙ ℂ (Fin 2 →
   exact congr_arg_heq (fun A ↦ A.core.coordChange x y b)
     (congrArg₂ (· ⊗ ·) (clutching_def E₁ f₁) (clutching_def E₂ f₂)).symm
 
-/-- The charts of the clutching of `E₁ ⊕ E₂` lie in those of the Whitney sum of the clutchings. -/
-private theorem baseSet_clutching_whitneyMapIsoPullback_subset (x : X × ℙ ℂ (Fin 2 → ℂ)) :
-    ((whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂)).core.baseSet x ⊆
+/-- The charts of the clutching of `E₁ ⊕ E₂` are those of the Whitney sum of the clutchings. -/
+theorem baseSet_clutching_whitneyMapIsoPullback (x : X × ℙ ℂ (Fin 2 → ℂ)) :
+    ((whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂)).core.baseSet x =
       (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet x := by
-  intro b hb
-  rw [baseSet_clutching] at hb
-  exact ⟨by rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩,
-    by rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩⟩
+  ext b
+  rw [baseSet_clutching]
+  refine ⟨fun hb ↦ ⟨?_, ?_⟩, fun ⟨h₁, h₂⟩ ↦ ?_⟩
+  · rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩
+  · rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩
+  · rw [baseSet_clutching] at h₁ h₂; exact ⟨⟨h₁.1, h₂.1⟩, h₁.2⟩
 
-/-- The charts of the clutching of `E₁ ⊗ E₂` lie in those of the tensor product of the
+/-- The charts of the clutching of `E₁ ⊗ E₂` are those of the tensor product of the
 clutchings. -/
-private theorem baseSet_clutching_tensorIsoPullback_subset (x : X × ℙ ℂ (Fin 2 → ℂ)) :
-    ((E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂)).core.baseSet x ⊆
+theorem baseSet_clutching_tensorIsoPullback (x : X × ℙ ℂ (Fin 2 → ℂ)) :
+    ((E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂)).core.baseSet x =
       (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet x := by
-  intro b hb
-  rw [baseSet_clutching] at hb
-  exact ⟨by rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩,
-    by rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩⟩
+  ext b
+  rw [baseSet_clutching]
+  refine ⟨fun hb ↦ ⟨?_, ?_⟩, fun ⟨h₁, h₂⟩ ↦ ?_⟩
+  · rw [baseSet_clutching]; exact ⟨hb.1.1, hb.2⟩
+  · rw [baseSet_clutching]; exact ⟨hb.1.2, hb.2⟩
+  · rw [baseSet_clutching] at h₁ h₂; exact ⟨⟨h₁.1, h₂.1⟩, h₁.2⟩
 
 /-- **Clutching a Whitney sum.** The clutching of `E₁ ⊕ E₂` by the block-diagonal family of `f₁`
 and `f₂` is isomorphic to the Whitney sum of the clutching of `E₁` by `f₁` and that of `E₂` by
@@ -457,11 +463,12 @@ and `f₂` is isomorphic to the Whitney sum of the clutching of `E₁` by `f₁`
 def clutchingWhitneySumIso :
     (whitneySum E₁ E₂).clutching (whitneyMapIsoPullback f₁ f₂) ≅
       whitneySum (E₁.clutching f₁) (E₂.clutching f₂) :=
-  constIso (baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂) (ContinuousLinearEquiv.refl 𝕜 _)
+  constIso (fun x ↦ (baseSet_clutching_whitneyMapIsoPullback f₁ f₂ x).le)
+    (ContinuousLinearEquiv.refl 𝕜 _)
     fun x y b hx hy ↦ by
       rw [coordChange_clutching_whitneyMapIsoPullback f₁ f₂
-        ⟨baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂ x hx,
-          baseSet_clutching_whitneyMapIsoPullback_subset f₁ f₂ y hy⟩]
+        ⟨(baseSet_clutching_whitneyMapIsoPullback f₁ f₂ x).le hx,
+          (baseSet_clutching_whitneyMapIsoPullback f₁ f₂ y).le hy⟩]
       -- Composition with the identity, once the ranks of the fibre models are unfolded.
       rfl
 
@@ -490,11 +497,12 @@ families `f₁` and `f₂` is isomorphic to the tensor product of the clutching 
 that of `E₂` by `f₂`, by the identity in coordinates. -/
 def clutchingTensorIso :
     (E₁ ⊗ E₂).clutching (tensorIsoPullback f₁ f₂) ≅ E₁.clutching f₁ ⊗ E₂.clutching f₂ :=
-  constIso (baseSet_clutching_tensorIsoPullback_subset f₁ f₂) (ContinuousLinearEquiv.refl 𝕜 _)
+  constIso (fun x ↦ (baseSet_clutching_tensorIsoPullback f₁ f₂ x).le)
+    (ContinuousLinearEquiv.refl 𝕜 _)
     fun x y b hx hy ↦ by
       rw [coordChange_clutching_tensorIsoPullback f₁ f₂
-        ⟨baseSet_clutching_tensorIsoPullback_subset f₁ f₂ x hx,
-          baseSet_clutching_tensorIsoPullback_subset f₁ f₂ y hy⟩]
+        ⟨(baseSet_clutching_tensorIsoPullback f₁ f₂ x).le hx,
+          (baseSet_clutching_tensorIsoPullback f₁ f₂ y).le hy⟩]
       -- Composition with the identity, once the ranks of the fibre models are unfolded.
       rfl
 
