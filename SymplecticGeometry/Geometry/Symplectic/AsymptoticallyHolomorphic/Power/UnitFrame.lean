@@ -223,7 +223,6 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
   set U := (trivializationAt Circle P x).baseSet
   set A := TauCeti.mpullback IB (IB.prod (𝓡 1))
     (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) α.val with hAdef
-  have hxU : x ∈ U := mem_baseSet_trivializationAt Circle P x
   have hU : IsOpen U := (trivializationAt Circle P x).open_baseSet
   have hsf (y : B) (hy : y ∈ U) : u y = AssociatedBundle.mk Circle (τ y) (f y) :=
     (AssociatedBundle.mk_localSection_trivializationAt hy (u y)).symm
@@ -235,7 +234,8 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
   -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are of class `C^n`.
   have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y (A y)) x :=
-    (ContMDiffAt.mpullback_form (α.contMDiff _) (hτ.contMDiffAt (hU.mem_nhds hxU))
+    (ContMDiffAt.mpullback_form (α.contMDiff _) (hτ.contMDiffAt
+      (FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x))
       (by simp)).of_le hn
   have hdf : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB →L[ℝ] PowerModel k)) n
       (fun y ↦ TotalSpace.mk' (EB →L[ℝ] PowerModel k)
@@ -257,7 +257,7 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
   refine ((contMDiffAt_ofSubsingleton_iff.2 hLdf).add_section
     (hA.const_smul_section (a := (k : ℝ)))).congr_of_eventuallyEq ?_
   -- Near `x`, the local formula in the frame `τ` computes the form.
-  filter_upwards [hU.mem_nhds hxU, hnorm,
+  filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x, hnorm,
     ((contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).1 (hf.of_le le_add_self))]
     with y hy hny hfy
   have hfn : ‖f y‖ = 1 := by rw [← hny, hsf y hy, AssociatedBundle.norm_mk]

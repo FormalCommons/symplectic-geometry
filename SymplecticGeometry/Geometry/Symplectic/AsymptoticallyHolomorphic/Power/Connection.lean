@@ -495,7 +495,8 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   have hU := (trivializationAt Circle P x).open_baseSet
   rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
       ((contMDiffAt_section_iff x).1 hs) hsf hX hY,
-    hα.curvature_apply_eq_mextDeriv_mpullback (hτ.contMDiffAt (hU.mem_nhds hxU))]
+    hα.curvature_apply_eq_mextDeriv_mpullback
+      (hτ.contMDiffAt (FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x))]
 
 end SymplecticGeometry
 
