@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Algebra.Module.Equiv.AutCongr
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.MomentMap
@@ -64,6 +65,8 @@ composite sends it to `ξ_M(x)`.
 * `SymplecticGeometry.LocalModelData.ofPoint_σ`,
   `SymplecticGeometry.LocalModelData.isSymplectomorphism_ofPoint_σ`: `eV` is a linear
   symplectomorphism onto the symplectic slice with its reduced form.
+* `SymplecticGeometry.LocalModelData.ofPoint_rep`: the representation is the one of the
+  stabilizer on the slice, conjugated by `eV` (`LinearEquiv.autCongr`).
 * `SymplecticGeometry.LocalModelData.ofPoint_rep_apply`,
   `SymplecticGeometry.LocalModelData.ofPoint_ρ_apply`: `eV` intertwines the representation and
   its infinitesimal map with those of the stabilizer and of the isotropy algebra on the slice.
@@ -261,21 +264,24 @@ def LocalModelData.ofPoint :
     adjointRepresentation_mem_𝔮 k _ hξ := 𝔮.apply_mem_toSubmodule k hξ
     σ := ((hσ.symplecticFormAt x).reduction ((hσ.symplecticFormAt x).orthogonal
       ((InfinitesimalAction.fundamental I G I' M).orbitTangent x))).transport eV.symm
-    rep :=
-      { toFun k := eV.trans ((hσ.symplecticSliceRepresentation hσG k).trans eV.symm)
-        map_one' := by ext; simp
-        map_mul' k l := by ext; simp }
-    isSymplectomorphism_rep k :=
-      have he := SymplecticForm.isSymplectomorphism_iff_transport_eq.2
-        (SymplecticForm.transport_transport_symm _ eV)
-      he.trans ((hσ.isSymplectomorphism_symplecticSliceRepresentation hσG k).trans he.symm)
+    rep := (LinearEquiv.autCongr eV.symm).toMonoidHom.comp (hσ.symplecticSliceRepresentation hσG)
+    isSymplectomorphism_rep k := by
+      rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply,
+        LinearEquiv.symm_symm]
+      exact
+        have he := SymplecticForm.isSymplectomorphism_iff_transport_eq.2
+          (SymplecticForm.transport_transport_symm _ eV)
+        he.trans ((hσ.isSymplectomorphism_symplecticSliceRepresentation hσG k).trans he.symm)
     contMDiff_rep := by
-      simp only [MonoidHom.coe_mk, OneHom.coe_mk, LinearEquiv.trans_apply]
+      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply,
+        LinearEquiv.symm_symm]
       exact hσ.contMDiff_symplecticSliceRepresentation_apply hσG eV d
     ρ := (skewAdjointLieSubalgebraEquiv _ eV).symm.toLinearEquiv.toLinearMap ∘ₗ
       hσ.symplecticSliceIsotropyAction hσG
     mfderiv_rep_apply_of_mem ξ hξ v := by
-      simp only [MonoidHom.coe_mk, OneHom.coe_mk, LinearEquiv.trans_apply]
+      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
+      rw [funext fun k ↦ LinearEquiv.autCongr_apply_apply eV.symm
+        (hσ.symplecticSliceRepresentation hσG k) v, LinearEquiv.symm_symm]
       -- The ascription states the rest in `V` rather than in the tangent space `T V`.
       refine (hσ.mfderiv_symplecticSliceRepresentation_apply_one hσG eV d ξ v).trans
         (?_ : (_ : V) = _)
@@ -347,6 +353,16 @@ theorem isSymplectomorphism_ofPoint_σ :
   SymplecticForm.isSymplectomorphism_iff_transport_eq.2
     (SymplecticForm.transport_transport_symm _ eV)
 
+/-- The representation of the local model at `x` is the representation `[u] ↦ [dh_x u]` of the
+stabilizer on the symplectic slice, conjugated by `eV` to act on `V`. -/
+theorem ofPoint_rep :
+    let _ := d.chartedSpace
+    let _ := d.lieGroup
+    let _ := d.contMDiffSMul (I'' := I) (M := G)
+    (ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).rep =
+      (LinearEquiv.autCongr eV.symm).toMonoidHom.comp (hσ.symplecticSliceRepresentation hσG) :=
+  (rfl)
+
 /-- `eV` intertwines the representation of the local model at `x` with the representation
 `[u] ↦ [dh_x u]` of the stabilizer on the symplectic slice. -/
 @[simp]
@@ -357,7 +373,8 @@ theorem ofPoint_rep_apply :
     ∀ (k : stabilizer G x) (v : V), eV ((ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV eA).rep k v) =
       hσ.symplecticSliceRepresentation hσG k (eV v) := by
   intro _ _ _ k v
-  exact eV.apply_symm_apply _
+  rw [ofPoint_rep, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply]
 
 /-- `eV` intertwines the infinitesimal map `ρ` of the local model at `x` with the action
 `[u] ↦ [A_ξ u]` of the isotropy algebra on the symplectic slice. -/

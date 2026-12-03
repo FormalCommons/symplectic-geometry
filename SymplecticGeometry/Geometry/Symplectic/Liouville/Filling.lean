@@ -156,13 +156,13 @@ theorem of_contMDiffOn [T2Space W] [SigmaCompactSpace W] (hσ : σ.IsSymplectic)
     .intro hY' fun x hx ↦ by rw [hYV (hbV hx)]; exact hout x hx, fun x hx ↦ ?_⟩
   have hYx : MDifferentiableAt (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent (T% Y) x :=
       ((hY.contMDiffAt (hU.mem_nhds (hVU hx))).mdifferentiableAt (by simp))
-  -- Cartan's formula `L_Z σ = d(ι_Z σ)` at `x`, for the closed form `σ`, turns the claim into
-  -- the equality of `d(ι_(g • Y) σ)` and `d(ι_Y σ)` at `x`.
+  -- `ι_Y σ` is a primitive of `σ` at `x` by Cartan's formula, and `ι_(g • Y) σ` equals it
+  -- near `x`.
   have hσx := (σ.contMDiff x).mdifferentiableAt (n := ∞) (by simp)
   have hdσ := congrFun ((SmoothForm.isClosed_def σ).1 hσ.isClosed) x
-  rw [mlieDerivForm_eq_mextDeriv_interior_apply hσx ((hY' x).mdifferentiableAt (by simp)) hdσ,
-    ← hYσ x (hVU hx), mlieDerivForm_eq_mextDeriv_interior_apply hσx hYx hdσ]
-  refine mextDeriv_congr_of_eventuallyEq ?_
+  refine mlieDerivForm_apply_eq_self_of_eventually_interior_eq hσx
+    ((hY' x).mdifferentiableAt (by simp)) hdσ
+    (by rw [← mlieDerivForm_eq_mextDeriv_interior_apply hσx hYx hdσ, hYσ x (hVU hx)]) ?_
   filter_upwards [hVo.mem_nhds hx] with y hy
   ext v
   simp [RoughForm.interior_apply, hYV hy]
