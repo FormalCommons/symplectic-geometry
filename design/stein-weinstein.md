@@ -3747,7 +3747,7 @@ containing `ι '' closedBall 0 1`:
     `-∂(log ρ)/∂u = α * (1 - (y - 2 * γ ^ 2 * c̃ u) * F' / F)`, with
     `F = axisLeaf` and `F'` at `v`. Here `F' ≥ 0`
     (`deriv_smoothedMin_nonneg`), so the speed is at most `α`, and equal
-    to `α` on the cylinders. For the lower bound, `F' ≤ 0.108`
+    to `α` on the cylinders. For the lower bound, `F' ≤ 0.109`
     everywhere: where `F` is one piece its slope is `Q' ≤ 1 / 18` or
     `√(log σ)` with `σ ≤ Q ≤ 1.0113`, and in between
     `deriv_smoothedMin_le_max` with `σ ≤ 1.0118`; `F ≥ 0.986` by
