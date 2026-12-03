@@ -51,7 +51,9 @@ Written as graphs `r = ρ R` over `R`, the leaves `L` and `S` keep these margins
 `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_linear` for the line
 `r = (R - ℓ) / d`, where `R - ℓ ≤ θ ℓ d⁴`, and
 `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_sqrt_sq_sub` for the standard leaf
-`r = √(R² - m²) / 8`, with the margin `63 / 128`.
+`r = √(R² - m²) / 8`, with the margin `63 / 128`. The cylinder `r = c` over `R` has the margin
+`1 / 2` (`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_const`), read off
+`SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`.
 
 The margins are those of the cylinders, the standard leaves and the leaves `S`, `Q`, `L` in
 Cieliebak and Eliashberg's Lemma 4.32 (a), (b), (e), measured as in their Proposition 4.30.
@@ -266,6 +268,13 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_linear {θ ℓ d R : ℝ} (hℓ : 0
     (χ := fun r ↦ ℓ + d * r) (by fun_prop) hr (by positivity) (by simpa using hd)
     (Eventually.of_forall fun r' ↦ by field_simp; ring)).2 h
   simpa only [hχ] using h'
+
+/-- **The margin of a cylinder over `R`.** For `0 < R` and `0 < c`, the cylinder `r = c`, the
+graph over `R` of a constant, has the margin `1 / 2` at its point over `R`. -/
+theorem isShapeLevelMarginAt_shapeGraphOverR_const {c R : ℝ} (hR : 0 < R) (hc : 0 < c) :
+    IsShapeLevelMarginAt (1 / 2) (shapeGraphOverR fun _ ↦ c) (R ^ 2, c ^ 2) := by
+  rw [isShapeLevelMarginAt_shapeGraphOverR_iff contDiffAt_const hR hc]
+  norm_num [iteratedDeriv_succ]
 
 open Filter Topology in
 /-- **The margin of the standard leaf over `R`.** For `0 < R` and `m² < R²`, the leaf

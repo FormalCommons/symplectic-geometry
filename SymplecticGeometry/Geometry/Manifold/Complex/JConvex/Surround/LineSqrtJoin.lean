@@ -56,6 +56,15 @@ Write `ρ = lineSqrtJoin γ' ℓ'`. For the same `γ'` and `ℓ'`, the first-ord
 * the log-slope `y ρ' / ρ` is at least `12` on `(ℓ', √(1 + 16 γ'²)]`
   (`SymplecticGeometry.twelve_le_mul_deriv_lineSqrtJoin_div`).
 
+For an absolute `C`, `ρ y |ρ''(y)| ≤ C / γ'²` for every `y`
+(`SymplecticGeometry.exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le`): `ρ''` vanishes on the
+line (`SymplecticGeometry.iteratedDeriv_two_lineSqrtJoin_of_lt`), is bounded on the join by
+`abs_iteratedDeriv_two_sqrtJoinFamily_le`, and beyond the join `ρ'' = Θ_{γ'}''`
+(`SymplecticGeometry.iteratedDeriv_two_lineSqrtJoin_of_gt`), with `ρ = Θ_{γ'}` there, whose bound
+is `exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`.
+`SymplecticGeometry.exists_lineSqrtJoin_bounds` collects, for one such `C`, all the bounds above
+at every `y > ℓ'`.
+
 Smoothness in the parameters `(γ', ℓ')` and the agreement with `bendSqrtFamily` at one point of
 the parameters are not part of this file.
 
@@ -205,6 +214,15 @@ theorem deriv_lineSqrtJoin_of_lt
   rw [(lineSqrtJoin_eventuallyEq_of_lt hy).deriv_eq]
   simp [div_eq_mul_inv]
 
+/-- **The second derivative on the line.** For `y < ℓ₁ (1 + η' / 2)`, the second derivative of
+`lineSqrtJoin γ' ℓ'` at `y` vanishes. Here `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
+theorem iteratedDeriv_two_lineSqrtJoin_of_lt
+    (hy : y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) :
+    iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y = 0 := by
+  rw [(lineSqrtJoin_eventuallyEq_of_lt hy).iteratedDeriv_eq 2]
+  simp [iteratedDeriv_succ]
+
 /-- **The join.** For `γ' ∈ (0, 1 / 100]`, `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and
 `y ∈ [ℓ₁ (1 + 3 η' / 8), ℓ₁ (1 + 3 η')]`, `lineSqrtJoin γ' ℓ' y` is the smoothed minimum of width
 `η' ℓ₁ / (10 D')` of the line `(y - ℓ') / d'` and `lineSqrtLeafOverR γ' y`. Here
@@ -235,6 +253,16 @@ theorem lineSqrtJoin_of_ge (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
   rw [lineSqrtJoin_def, sqrtJoinFamily_of_ge _ hγ.1 hℓ₁ (by linarith),
     sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul, div_one]
+
+/-- **The second derivative beyond the join.** For `γ' ∈ (0, 1 / 100]` and `y > ℓ₁ (1 + 2 η')`,
+the second derivative of `lineSqrtJoin γ' ℓ'` at `y` is that of `lineSqrtLeafOverR γ'`. Here
+`ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem iteratedDeriv_two_lineSqrtJoin_of_gt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
+    (hy : lineSqrtJoinCenter γ' * (1 + 2 * sqrtJoinScale γ') < y) :
+    iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y = iteratedDeriv 2 (lineSqrtLeafOverR γ') y := by
+  have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
+  rw [funext (lineSqrtJoin_def γ' ℓ'), iteratedDeriv_two_sqrtJoinFamily_of_gt _ hγ.1 hℓ₁
+    (by linarith), sqrtBendLabel_zero_lineSqrtJoinCenter hγ, div_one, div_one]
 
 /-- **The standard part.** For `γ' ∈ (0, 1 / 100]` and `y ≥ √(1 + 9 γ'²)`,
 `lineSqrtJoin γ' ℓ' y` is the standard leaf `√(y² - 1) / 8`. -/
@@ -543,6 +571,93 @@ theorem twelve_le_mul_deriv_lineSqrtJoin_div (hγ : γ' ∈ Ioc 0 (1 / 100))
     mul_le_mul (by linarith) hρ' (by norm_num) (by linarith)
   rw [le_div_iff₀ hρ]
   linarith [hγ.2]
+
+/-! ### The second derivative and the collected bounds -/
+
+/-- **The second derivative.** There is an absolute `C` such that for `γ' ∈ (0, 1 / 100]`,
+`ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and every real `y`, `ρ y |ρ''(y)| ≤ C / γ'²`, where
+`ρ = lineSqrtJoin γ' ℓ'`. Below `ℓ₁ (1 + η' / 2)`, `ρ''` vanishes
+(`iteratedDeriv_two_lineSqrtJoin_of_lt`). On `[ℓ₁ (1 + η' / 2), ℓ₁ (1 + 3 η'))`, `|ρ''|` is
+bounded by `abs_iteratedDeriv_two_sqrtJoinFamily_le`, with the constant of
+`exists_forall_iteratedDeriv_two_smoothedAbs_le`, and `ρ y ≤ (y - 1) / D'`. From `ℓ₁ (1 + 3 η')`
+on, `ρ` and `ρ''` are those of `lineSqrtLeafOverR γ'`, bounded by
+`exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`. Here `ℓ₁ = lineSqrtJoinCenter γ'`,
+`η' = sqrtJoinScale γ'` and `D' = lineSqrtLeafSlope γ'`. -/
+theorem exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le :
+    ∃ C, ∀ γ' ∈ Ioc (0 : ℝ) (1 / 100),
+      ∀ ℓ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
+        (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100)), ∀ y,
+        lineSqrtJoin γ' ℓ' y * |iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y| ≤ C / γ' ^ 2 := by
+  obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
+  obtain ⟨C₁, hC₁⟩ := exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le
+  have hC₀₀ : 0 ≤ C₀ := by
+    simpa using (iteratedDeriv_two_smoothedAbs_nonneg zero_le_one 0).trans (hC₀ 1 one_pos 0)
+  refine ⟨max (80 * C₀) C₁, fun γ' hγ ℓ' hℓ' y ↦ ?_⟩
+  have hγ₂ : 0 < γ' ^ 2 := pow_pos hγ.1 2
+  have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
+  have hη := sqrtJoinScale_pos hγ.1
+  have hE := mul_pos hη hℓ₁
+  have hc := lineSqrtJoinCenter_mul hγ
+  have hD := lineSqrtLeafSlope_pos hγ.1
+  rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with h₁ | h₁
+  · -- On the line, `ρ'' = 0`.
+    rw [iteratedDeriv_two_lineSqrtJoin_of_lt h₁, abs_zero, mul_zero]
+    exact div_nonneg ((mul_nonneg (by norm_num) hC₀₀).trans (le_max_left _ _)) hγ₂.le
+  rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + 3 * sqrtJoinScale γ')) with h₂ | h₂
+  · -- On the join.
+    obtain ⟨hℓ'', hm⟩ := lineSqrtJoin_line_mem_Icc hγ hℓ'
+    set D := lineSqrtLeafSlope γ'
+    set E := sqrtJoinScale γ' * lineSqrtJoinCenter γ'
+    have hw : 0 < E / (10 * D) := by positivity
+    have h := abs_iteratedDeriv_two_sqrtJoinFamily_le
+      (A := fun ℓ'' R ↦ (R - ℓ'') / lineSqrtJoinSlope γ') (α := 0) (u := ℓ') (C := C₀) hγ hℓ₁
+      (lineSqrtJoinSlope_mem_Icc hγ.1) hℓ'' hm (fun _ _ ↦ rfl) (hC₀ _ hw)
+      (R := y) ⟨by linarith, by linarith⟩
+    rw [← funext (lineSqrtJoin_def γ' ℓ')] at h
+    have hρ₁ : lineSqrtJoin γ' ℓ' y ≤ 4 * E / D :=
+      (lineSqrtJoin_le_sub_one_div hγ hℓ' y).trans
+        (div_le_div_of_nonneg_right (by linarith) hD.le)
+    have e : 4 * E / D * (C₀ * (2 / D) ^ 2 / (2 * (E / (10 * D)))) = 80 * C₀ / D ^ 2 := by
+      field_simp; ring
+    obtain ⟨hb, -⟩ := lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2
+    rw [lineSqrtLeafQuadSlope_def] at hb
+    have hDγ : γ' ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hγ.1.le (by linarith [hγ.1]) 2
+    calc lineSqrtJoin γ' ℓ' y * |iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y|
+        ≤ 4 * E / D * (C₀ * (2 / D) ^ 2 / (2 * (E / (10 * D)))) :=
+          mul_le_mul hρ₁ h (abs_nonneg _) (by positivity)
+      _ = 80 * C₀ / D ^ 2 := e
+      _ ≤ 80 * C₀ / γ' ^ 2 := div_le_div_of_nonneg_left (by positivity) hγ₂ hDγ
+      _ ≤ max (80 * C₀) C₁ / γ' ^ 2 := div_le_div_of_nonneg_right (le_max_left _ _) hγ₂.le
+  · -- Beyond the join, `ρ = Θ_{γ'}`.
+    rw [lineSqrtJoin_of_ge hγ ℓ' (by linarith),
+      iteratedDeriv_two_lineSqrtJoin_of_gt hγ ℓ' (by linarith)]
+    exact (hC₁ γ' hγ y).trans (div_le_div_of_nonneg_right (le_max_right _ _) hγ₂.le)
+
+/-- **The bounds on each leaf.** There is an absolute `C` such that for `γ' ∈ (0, 1 / 100]`,
+`ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and `y > ℓ'`, with `ρ = lineSqrtJoin γ' ℓ'`:
+`ρ y > 0`; the leaf over `y` has the margin `γ'² / 13` at the point over `y`, and `63 / 128` if
+`y ≥ √(1 + 16 γ'²)`; `ρ'(y) ∈ [1 / 8, 1 / γ']`; `ρ y ρ'(y) ≤ y / γ'²`;
+`ρ y |ρ''(y)| ≤ C / γ'²`; and the log-slope `y ρ'(y) / ρ y` is at least `12` if
+`y ≤ √(1 + 16 γ'²)`. Here `ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem exists_lineSqrtJoin_bounds :
+    ∃ C, ∀ γ' ∈ Ioc (0 : ℝ) (1 / 100),
+      ∀ ℓ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
+        (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100)), ∀ y > ℓ',
+        0 < lineSqrtJoin γ' ℓ' y ∧
+        IsShapeLevelMarginAt (γ' ^ 2 / 13) (shapeGraphOverR (lineSqrtJoin γ' ℓ'))
+          (y ^ 2, lineSqrtJoin γ' ℓ' y ^ 2) ∧
+        (√(1 + 16 * γ' ^ 2) ≤ y → IsShapeLevelMarginAt (63 / 128)
+          (shapeGraphOverR (lineSqrtJoin γ' ℓ')) (y ^ 2, lineSqrtJoin γ' ℓ' y ^ 2)) ∧
+        deriv (lineSqrtJoin γ' ℓ') y ∈ Icc (1 / 8) (1 / γ') ∧
+        lineSqrtJoin γ' ℓ' y * deriv (lineSqrtJoin γ' ℓ') y ≤ y / γ' ^ 2 ∧
+        lineSqrtJoin γ' ℓ' y * |iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y| ≤ C / γ' ^ 2 ∧
+        (y ≤ √(1 + 16 * γ' ^ 2) →
+          12 ≤ y * deriv (lineSqrtJoin γ' ℓ') y / lineSqrtJoin γ' ℓ' y) := by
+  obtain ⟨C, hC⟩ := exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le
+  exact ⟨C, fun γ' hγ ℓ' hℓ' y hy ↦ ⟨lineSqrtJoin_pos hγ hℓ' hy,
+    isShapeLevelMarginAt_lineSqrtJoin hγ hℓ' hy, isShapeLevelMarginAt_lineSqrtJoin_of_ge hγ ℓ',
+    deriv_lineSqrtJoin_mem_Icc hγ hℓ' y, lineSqrtJoin_mul_deriv_le hγ hℓ' hy,
+    hC γ' hγ ℓ' hℓ' y, twelve_le_mul_deriv_lineSqrtJoin_div hγ hℓ' hy⟩⟩
 
 end SymplecticGeometry
 

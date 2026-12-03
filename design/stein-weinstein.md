@@ -4158,10 +4158,15 @@ containing `ι '' closedBall 0 1`:
     `log (2 * K) ≤ 47 / (10 * d ^ 2)`, with
     `ε = 1 / (8 * (1 + log (2 * K))) ≥ d ^ 2 / 50`; the cylinder of the
     profile has the margin `1 / 2`; the line with
-    `θ = 1 / 2`, `d ^ 2 / 8`; the join by the over-`R` width lemma with
+    `θ = 3 / 4`, `d ^ 2 / (8 * (1 + d ^ 2)) ≥ d ^ 2 / 50`, not
+    `θ = 1 / 2`: the hypothesis bounds the smoothed minimum, so where
+    the line is at most the profile plus the width `K * δ / 10` its
+    radius is at most `ℓ * d ^ 3 / 2 + 3 * K * δ / 20 ≤ 3 * ℓ * d ^ 3 / 4`
+    (`min_sub_le_smoothedMin`); the join by the over-`R` width lemma with
     `G = 3 / d` and `m = K * δ / 2`, whose cap
-    `1 / (2 * (1 + G ^ 2))` is at least `d ^ 2 / 20`. These over-`r`
-    margins are read over `R` by `isShapeLevelMarginAt_iff_of_curve`.
+    `1 / (2 * (1 + G ^ 2))` is at least `d ^ 2 / 20`. The over-`r`
+    margins of the Struwe piece and of the line are read over `R` by
+    `isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph`.
     On 4 the margin is that of the profile at the same `R`, by
     `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`, since
     `x₁ * λ ≤ q * x₁ * δ₀`. Two lemmas of `ConvexShape/GraphMargin.lean`
@@ -4386,7 +4391,7 @@ containing `ι '' closedBall 0 1`:
     the standard part near `t = γ ^ 2` alike. The second derivatives are
     powers of `1 / γ` over `ℓ`: on `ψ`, `c`, `a` and the terms
     `(χ₁' - χ₂') ^ 2 / w` of the two joins
-    (`abs_iteratedDeriv_two_smoothedMax_sub_le`), whose slopes differ by
+    (`iteratedDeriv_two_smoothedMax_le`), whose slopes differ by
     at most `3 * c * x / 2` and `32 * γ`; on `Θ`,
     `ψ'' / ψ' ^ 3 ≤ ψ'' / D ^ 3`; on the join of `A` and `B`, the term
     `(2 / D) ^ 2 / w₀`.
@@ -4509,7 +4514,7 @@ containing `ι '' closedBall 0 1`:
     `C` is the one constant not written out: it is a universal multiple
     of the `C` of `exists_axisFamily_margin` and of the constant of
     `exists_forall_iteratedDeriv_two_smoothedAbs_le`, through which
-    `abs_iteratedDeriv_two_smoothedMax_sub_le` bounds the second
+    `iteratedDeriv_two_smoothedMax_le` bounds the second
     derivatives of the joins; the docstring says so, and `C ≥ 1` is
     what the level lemma asks for. The `deriv` in `u` at
     the ends of `Icc 0 u₂` is that of a smooth function, as the family's own
@@ -7829,8 +7834,9 @@ containing `ι '' closedBall 0 1`:
         `m = ℓ` and `R = 2 * K * δ`: for `d ≥ 1 / 2`,
         `log (2 * K) ≤ log 2 + 16 ≤ 16.7`, so its conditions follow from
         `656 * K * δ ≤ ℓ` (`8 * 16.7 ^ (3 / 2) ≤ 546`), with
-        `ε ≥ 1 / (8 * 17.7) ≥ 1 / 150`; the line with `θ = 1 / 2`,
-        `d ^ 2 / (4 * (1 + d ^ 2)) ≥ 1 / 20`; the join with `G = 3 / d`
+        `ε ≥ 1 / (8 * 17.7) ≥ 1 / 150`; the line with `θ = 3 / 4` as
+        in #12494 (`3 * K * δ / 20 ≤ ℓ * d ^ 3 / 4` holds here too),
+        `d ^ 2 / (8 * (1 + d ^ 2)) ≥ 1 / 40`; the join with `G = 3 / d`
         and `m = K * δ / 2`, whose cap `d ^ 2 / (2 * (d ^ 2 + 9))` is at
         least `1 / 74`; the turn and the cylinder as in #12494, as
         `H - 7 * δ ≥ 0`. So the margin `d̄ ^ 2 / 50` of #12494 holds at
