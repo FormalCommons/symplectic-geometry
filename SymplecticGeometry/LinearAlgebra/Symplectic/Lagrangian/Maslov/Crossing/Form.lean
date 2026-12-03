@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.UnitInterval
 public import TauCeti.Analysis.Matrix.ContinuousBilinearForm
 public import TauCeti.Analysis.Matrix.Hermitian.Signature.Matrix
+public import TauCeti.Geometry.Symplectic.Lagrangian.Crossing
 public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 import TauCeti.Analysis.Matrix.Hermitian.Signature.Crossing
@@ -30,7 +31,9 @@ crossing-form formula for the Maslov index needs.
 ## Main definitions
 
 * `SymplecticGeometry.lagrangianCrossingForm Z Z' V`: the quadratic form
-  `u ↦ ω₀(Z u, Z' u)` on `V.comap (toEuclideanLin Z)`; it is homogeneous in `Z'`
+  `u ↦ ω₀(Z u, Z' u)` on `V.comap (toEuclideanLin Z)`, Tau Ceti's
+  `TauCeti.SymplecticForm.lagrangianCrossingForm` of the frame `toEuclideanLin Z` with velocity
+  `toEuclideanLin Z'`; it is homogeneous in `Z'`
   (`lagrangianCrossingForm_smul`) and vanishes where the image of `Z` meets `V` only in `0`
   (`lagrangianCrossingForm_eq_zero_of_inf_eq_bot`).
 
@@ -45,9 +48,11 @@ crossing-form formula for the Maslov index needs.
   bilinear form of the crossing form.
 * `SymplecticGeometry.lagrangianCrossingForm_mul_apply`, `lagrangianCrossingForm_mul_equivalent`:
   the form does not depend on the frame: under a change of frame `Z ↦ Z * g`, with derivative
-  `Z' * g + Z * h`, it is the same form read in new coordinates.
-* `SymplecticGeometry.lagrangianCrossingForm_symplectic_mul_apply`,
-  `lagrangianCrossingForm_symplectic_mul_equivalent`: naturality under symplectic matrices.
+  `Z' * g + Z * h`, it is the same form read in new coordinates. For invertible `g` this is Tau
+  Ceti's `TauCeti.SymplecticForm.lagrangianCrossingFormFrameChangeIsometryEquiv`.
+* `SymplecticGeometry.lagrangianCrossingForm_symplectic_mul_equivalent`: naturality under
+  symplectic matrices, from Tau Ceti's
+  `TauCeti.SymplecticForm.lagrangianCrossingFormMapIsometryEquiv`.
 * `SymplecticGeometry.LagrangianGrassmannian.eventually_not_crossing_of_regular`: a crossing with
   nondegenerate crossing form is isolated, for a family on `[0, 1]`;
   `eventually_nhdsNE_not_crossing_of_regular` is the same for a family on `ℝ`, and
@@ -82,21 +87,19 @@ local notation "ℒ" ι => LagrangianGrassmannian (stdForm ι)
 /-! ### The crossing form -/
 
 /-- The **crossing form** of a frame `Z` and a matrix `Z'` relative to a subspace `V`: the
-quadratic form `u ↦ ω₀(Z u, Z' u)` on the vectors `u` with `Z u ∈ V`. For a frame `Z t` of a path
-of Lagrangians `Λ t` with derivative `Z'`, this is Robbin and Salamon's crossing form on
-`Λ t ∩ V`, read in the coordinates of the frame; for `Z = fromRows X Y` and `Z' = fromRows X' Y'`
-it is `u ↦ ⟪X u, Y' u⟫ - ⟪Y u, X' u⟫`. -/
+quadratic form `u ↦ ω₀(Z u, Z' u)` on the vectors `u` with `Z u ∈ V`, that is, Tau Ceti's
+crossing form `TauCeti.SymplecticForm.lagrangianCrossingForm` of the frame `toEuclideanLin Z`
+with velocity `toEuclideanLin Z'`. For a frame `Z t` of a path of Lagrangians `Λ t` with
+derivative `Z'`, this is Robbin and Salamon's crossing form on `Λ t ∩ V`, read in the coordinates
+of the frame; for `Z = fromRows X Y` and `Z' = fromRows X' Y'` it is
+`u ↦ ⟪X u, Y' u⟫ - ⟪Y u, X' u⟫`. -/
 noncomputable def lagrangianCrossingForm (Z Z' : Matrix (ι ⊕ ι) ι ℝ)
     (V : Submodule ℝ (StdSpace ι)) : QuadraticForm ℝ (V.comap (toEuclideanLin Z)) :=
-  (LinearMap.BilinMap.toQuadraticMap
-    ((stdForm ι).toBilinForm.compl₁₂ (toEuclideanLin Z) (toEuclideanLin Z'))).restrict
-    (V.comap (toEuclideanLin Z))
+  (stdForm ι).lagrangianCrossingForm V (toEuclideanLin Z) (toEuclideanLin Z')
 
 theorem lagrangianCrossingForm_def (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (V : Submodule ℝ (StdSpace ι)) :
     lagrangianCrossingForm Z Z' V =
-      (LinearMap.BilinMap.toQuadraticMap
-        ((stdForm ι).toBilinForm.compl₁₂ (toEuclideanLin Z) (toEuclideanLin Z'))).restrict
-        (V.comap (toEuclideanLin Z)) :=
+      (stdForm ι).lagrangianCrossingForm V (toEuclideanLin Z) (toEuclideanLin Z') :=
   (rfl)
 
 @[simp]
@@ -104,7 +107,7 @@ theorem lagrangianCrossingForm_apply (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (V : Sub
     (u : V.comap (toEuclideanLin Z)) :
     lagrangianCrossingForm Z Z' V u =
       stdForm ι (toEuclideanLin Z (u : EuclideanSpace ℝ ι)) (toEuclideanLin Z' u) := by
-  simp [lagrangianCrossingForm_def]
+  rw [lagrangianCrossingForm_def, SymplecticForm.lagrangianCrossingForm_apply]
 
 /-- The crossing form is linear in the derivative: scaling `Z'` by `c` scales the form by `c`. -/
 theorem lagrangianCrossingForm_smul (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (c : ℝ)
@@ -235,31 +238,16 @@ theorem lagrangianCrossingForm_mul_equivalent {Z : Matrix (ι ⊕ ι) ι ℝ}
     (lagrangianCrossingForm Z Z' V).Equivalent
       (lagrangianCrossingForm (Z * (g : Matrix ι ι ℝ)) (Z' * (g : Matrix ι ι ℝ) + Z * h)
         V) := by
-  let e := ((g : Matrix ι ι ℝ).toEuclideanCLE g.det_ne_zero).symm.toLinearEquiv
-  have hmap : (V.comap (toEuclideanLin Z)).map (e : EuclideanSpace ℝ ι →ₗ[ℝ] _) =
-      V.comap (toEuclideanLin (Z * (g : Matrix ι ι ℝ))) := by
-    rw [Submodule.map_equiv_eq_comap_symm]
-    ext w
-    simp [e, toLpLin_mul_same]
-  refine ⟨⟨LinearEquiv.ofSubmodules e _ _ hmap, fun u ↦ ?_⟩⟩
-  have hu := ContinuousLinearEquiv.apply_symm_apply
-    ((g : Matrix ι ι ℝ).toEuclideanCLE g.det_ne_zero) (u : EuclideanSpace ℝ ι)
-  rw [toEuclideanCLE_apply] at hu
-  rw [lagrangianCrossingForm_mul_apply hZ]
-  congr 1
-  exact Subtype.ext hu
-/-- **Naturality of the crossing form.** A symplectic matrix `Ψ` carries the crossing form of `Z`
-and `Z'` relative to `V` to that of `Ψ * Z` and `Ψ * Z'` relative to `Ψ V`, on the same vectors
-`u`. -/
-theorem lagrangianCrossingForm_symplectic_mul_apply {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ}
-    (hΨ : Ψ ∈ symplecticGroup ι ℝ) (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (V : Submodule ℝ (StdSpace ι))
-    {u : EuclideanSpace ℝ ι} (hu : toEuclideanLin Z u ∈ V) :
-    lagrangianCrossingForm (Ψ * Z) (Ψ * Z') (V.map (toEuclideanLin Ψ)) ⟨u, by
-        rw [Submodule.mem_comap, toLpLin_mul_same, LinearMap.comp_apply]
-        exact Submodule.mem_map_of_mem hu⟩ =
-      lagrangianCrossingForm Z Z' V ⟨u, hu⟩ := by
-  simp only [lagrangianCrossingForm_apply, toLpLin_mul_same, LinearMap.comp_apply]
-  exact mem_symplecticGroup_iff_forall_stdForm.1 hΨ _ _
+  let e := ((g : Matrix ι ι ℝ).toEuclideanCLE g.det_ne_zero).toLinearEquiv
+  have he : (e : EuclideanSpace ℝ ι →ₗ[ℝ] _) = toEuclideanLin (g : Matrix ι ι ℝ) :=
+    toLinearMap_toLinearEquiv_toEuclideanCLE _ _
+  have h₁ : toEuclideanLin (Z * (g : Matrix ι ι ℝ)) = toEuclideanLin Z ∘ₗ e.toLinearMap := by
+    rw [he, toLpLin_mul_same]
+  have h₂ : toEuclideanLin (Z' * (g : Matrix ι ι ℝ) + Z * h) =
+      toEuclideanLin Z' ∘ₗ e.toLinearMap + toEuclideanLin Z ∘ₗ toEuclideanLin h := by
+    rw [he, map_add, toLpLin_mul_same, toLpLin_mul_same]
+  rw [lagrangianCrossingForm_def, lagrangianCrossingForm_def, h₁, h₂]
+  exact ⟨((stdForm ι).lagrangianCrossingFormFrameChangeIsometryEquiv hZ _ e _).symm⟩
 
 /-- **Naturality of the crossing form**, up to isometry: for a symplectic matrix `Ψ`, the
 crossing forms of `Z`, `Z'` relative to `V` and of `Ψ * Z`, `Ψ * Z'` relative to `Ψ V` are
@@ -270,12 +258,12 @@ theorem lagrangianCrossingForm_symplectic_mul_equivalent {Ψ : Matrix (ι ⊕ ι
       (lagrangianCrossingForm (Ψ * Z) (Ψ * Z') (V.map (toEuclideanLin Ψ))) := by
   have hinj : Function.Injective (toEuclideanLin Ψ) := fun a b hab ↦
     (Ψ.toEuclideanCLE (SymplecticGroup.symplectic_det hΨ).ne_zero).injective (by simpa using hab)
-  have hdom : V.comap (toEuclideanLin Z) =
-      (V.map (toEuclideanLin Ψ)).comap (toEuclideanLin (Ψ * Z)) := by
-    rw [toLpLin_mul_same, Submodule.comap_comp,
-      Submodule.comap_map_eq_of_injective hinj]
-  refine ⟨⟨LinearEquiv.ofEq _ _ hdom, fun u ↦ ?_⟩⟩
-  exact lagrangianCrossingForm_symplectic_mul_apply hΨ Z Z' V u.property
+  have e := (stdForm ι).lagrangianCrossingFormMapIsometryEquiv
+    (mem_symplecticGroup_iff_forall_stdForm.1 hΨ) (V.map (toEuclideanLin Ψ)) (toEuclideanLin Z)
+    (toEuclideanLin Z')
+  rw [Submodule.comap_map_eq_of_injective hinj] at e
+  rw [lagrangianCrossingForm_def, lagrangianCrossingForm_def, toLpLin_mul_same, toLpLin_mul_same]
+  exact ⟨e.symm⟩
 
 /-! ### Regular crossings are isolated -/
 

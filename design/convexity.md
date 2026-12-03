@@ -79,9 +79,8 @@ every fibre, and whether it needs an induction on the torus.
 - **A boundaryless group.** Tau Ceti's convexity results need
   `[I.Boundaryless]` for the model `I` of `G`, and so does the milestone. A
   torus is modelled on a vector space, so this loses nothing.
-- **A preconnected manifold.** Tau Ceti's global results ask for
-  `ConnectedSpace M`. The milestone asks only for `PreconnectedSpace M`, and
-  treats the empty manifold apart.
+- **A preconnected manifold.** Tau Ceti's global results, and the milestone,
+  ask only for `PreconnectedSpace M`, which allows the empty manifold.
 - **Signs.** Convexity and connectedness are unchanged by $\mu\mapsto-\mu$.
   Everything except the milestone is stated in Tau Ceti's sign, in Tau Ceti's
   namespaces, so that it can move there. The milestone is stated in the page's
@@ -130,8 +129,7 @@ compact connected boundaryless manifold, `σ.IsSymplectic` and `hG`:
   as the convex hull of the image of the fixed set are Tau Ceti's
   `TauCeti.SmoothTwoForm.IsMomentMap.convex_range`,
   `isPreconnected_preimage_singleton` and
-  `range_eq_convexHull_image_fixedPoints`, for a connected `M`; the
-  milestone takes `M` preconnected and treats the empty manifold apart;
+  `range_eq_convexHull_image_fixedPoints`, for a preconnected `M`;
 - the milestone, in the page's sign, with the model `𝓘(ℝ, E')` and, as Tau
   Ceti's results need, a boundaryless model `[I.Boundaryless]` of `G`:
 

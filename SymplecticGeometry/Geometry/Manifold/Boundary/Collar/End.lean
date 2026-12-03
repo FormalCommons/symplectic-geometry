@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 import SymplecticGeometry.Geometry.Manifold.Gluing.Pair
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # Attaching an end along a smooth collar
@@ -652,8 +653,7 @@ def endPart : Opens c.WithEnd :=
 
 /-- The image of the interior of `W` and the image of `(-1, ∞) × ∂W` cover `c.WithEnd`. -/
 theorem isOpenCover : IsOpenCover ![interiorPart c, endPart c] := by
-  refine IsOpenCover.mk (eq_top_iff.2 fun z _ ↦ ?_)
-  rw [Opens.mem_iSup]
+  refine IsOpenCover.of_forall_exists_mem fun z ↦ ?_
   rcases GluedAlong.exists_inl_or_exists_inr _ z with ⟨p, hp⟩ | ⟨q, hq⟩
   · refine ⟨0, ?_⟩
     rw [Matrix.cons_val_zero, ← SetLike.mem_coe, coe_interiorPart, image_inclusion_interior]

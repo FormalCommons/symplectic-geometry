@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
-import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
+import SymplecticGeometry.Geometry.Symplectic.Flux.Truncate
 import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Manifold.Flow.Eulerian

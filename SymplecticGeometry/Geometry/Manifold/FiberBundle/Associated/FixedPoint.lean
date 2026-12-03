@@ -150,10 +150,8 @@ theorem contMDiff_homeomorph_fixedPointSection (hv : ∀ g : G, g • v = v) :
         ⟨b, fixedPointSection ⟨v, hv⟩ b⟩ := by
   intro b₀
   rw [ManifoldTotalSpace.contMDiffAt_iff]
-  refine ⟨contMDiffAt_id, (contMDiffAt_const (c := v)).congr_of_eventuallyEq ?_⟩
-  filter_upwards [(trivializationAt G P b₀).open_baseSet.mem_nhds
-    (FiberBundle.mem_baseSet_trivializationAt G P b₀)] with b hb
-  exact trivializationAt_fixedPointSection_snd ⟨v, hv⟩ hb
+  refine ⟨contMDiffAt_id, (contMDiffAt_const (c := v)).congr_of_eventuallyEq
+    (eventually_trivializationAt_fixedPointSection_snd ⟨v, hv⟩ b₀)⟩
 
 end TauCeti.AssociatedBundle
 

@@ -269,12 +269,14 @@ theorem preimage_height_Iio : height c ⁻¹' Iio 0 = range (inlInterior c) := b
 
 /-! ### The two open sets around the copies of `W` -/
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The first copy of the interior of `W` together with the band is open in the double. -/
 theorem isOpen_range_inlInterior_union_bandMap_image :
     IsOpen (range (inlInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ)) :=
   (isOpenEmbedding_inlInterior c).isOpen_range.union
     (isOpen_bandMap_image c subset_rfl (isOpen_Ioo.prod isOpen_univ))
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The second copy of the interior of `W` together with the band is open in the double. -/
 theorem isOpen_range_inrInterior_union_bandMap_image :
     IsOpen (range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ)) :=

@@ -30,6 +30,7 @@ import TauCeti.AlgebraicTopology.LocalCoefficient.Representation
 import TauCeti.GroupTheory.CoprodI
 import TauCeti.GroupTheory.FreeGroup.Basic
 import TauCeti.Topology.Homotopy.DeformationRetract
+import TauCeti.Topology.UnitInterval.Half
 
 /-!
 # The plane minus real points: a free basis of loops, and the large circle
@@ -1075,8 +1076,8 @@ private theorem exists_ofPath_loop_eq (k : ι) :
     ext t
     simp only [coe_loop_apply, loopInPlane_def, Path.trans_apply, Path.symm_apply,
       apply_dite Subtype.val, Path.codRestrict_coe, Function.comp_apply, sX, αX, CX]
-  let h : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
-  have hh : (h : ℝ) = 1 / 2 := rfl
+  let h : unitInterval := unitInterval.half
+  have hh : (h : ℝ) = 1 / 2 := unitInterval.coe_half
   -- Cut the small circle where it meets the real axis, at `c k - r`, and compare its two halves,
   -- and the approach, with the paths `via` in the closed half-planes.
   have hC : ofPath h0 CX = ofPath h0 (CX.subpath h 1) * ofPath h0 (CX.subpath 0 h) := by

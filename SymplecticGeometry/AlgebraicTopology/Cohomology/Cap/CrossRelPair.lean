@@ -269,9 +269,9 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
           (ModuleCat.uliftTensorSelfIso ℤ).hom).app
             (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))))
         (p + q) z) = z := fun z ↦ by
-    rw [← ModuleCat.comp_apply, ← HomologicalComplex.homologyMap_comp, ← NatTrans.comp_app,
-      ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
-      HomologicalComplex.homologyMap_id, ModuleCat.id_apply]
+    rw [← ModuleCat.comp_apply, ← TopPair.singularHomologyCoefficientMap_def,
+      ← TopPair.singularHomologyCoefficientMap_def, ← TopPair.singularHomologyCoefficientMap_comp,
+      Iso.hom_inv_id, TopPair.singularHomologyCoefficientMap_id, ModuleCat.id_apply]
   have he : HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
       (𝟙 (ModuleCat.of ℤ (ULift.{0} ℤ)))).app
         (TopPair.toSSetPair.obj (TopPair.ofSubset (snd X Y ⁻¹' B)))) q = 𝟙 _ := by

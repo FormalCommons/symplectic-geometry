@@ -34,8 +34,8 @@ in `X` along the identity of points. The model of the zero set is any finite-dim
 `E` are chosen once from transversality.
 
 This transport adapts Tau Ceti's construction for regular levels, in
-`TauCeti/Geometry/Manifold/RegularValue/Level.lean`, from level sets of maps to zero sets of
-sections: the private `TransverseZeroSet.sec`, `TransverseZeroSet.zeroHomeomorph` and
+`TauCeti/Geometry/Manifold/RegularValue/Level/Basic.lean`, from level sets of maps to zero sets
+of sections: the private `TransverseZeroSet.sec`, `TransverseZeroSet.zeroHomeomorph` and
 `TransverseZeroSet.coe_zeroHomeomorph_symm` follow `TauCeti.RegularLevel.sec`,
 `TauCeti.RegularLevel.zeroHomeomorph` and `TauCeti.RegularLevel.coe_zeroHomeomorph_symm`;
 `transverseZeroSetChartedSpace` is the pullback form of `TauCeti.regularLevelChartedSpace`

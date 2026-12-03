@@ -324,6 +324,15 @@ theorem lineSqrtJoin_eq_sqrt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
 
 /-! ### The line and its margin -/
 
+/-- For `γ' ∈ (0, 1 / 100]`, the upper end `ℓ₁ (1 + η' / 100)` of the range of `ℓ'` lies below
+the end `ℓ₁ (1 + η' / 2)` of the line of `lineSqrtJoin γ' ℓ'`. Here `ℓ₁ = lineSqrtJoinCenter γ'`
+and `η' = sqrtJoinScale γ'`. -/
+theorem lineSqrtJoinCenter_mul_lt_mul (hγ : γ' ∈ Ioc 0 (1 / 100)) :
+    lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100) <
+      lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2) :=
+  mul_lt_mul_of_pos_left (by linarith [sqrtJoinScale_pos hγ.1])
+    (by linarith [one_le_lineSqrtJoinCenter hγ])
+
 /-- For `γ' ∈ (0, 1 / 100]` and `ℓ' ≤ ℓ₁ (1 + η' / 100)`, the line of `lineSqrtJoin γ' ℓ'` runs
 past `ℓ' + d' ⁴ / 30`: `ℓ' + d' ⁴ / 30 < ℓ₁ (1 + η' / 2)`. Here `d' = lineSqrtJoinSlope γ'`,
 `ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
