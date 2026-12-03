@@ -55,8 +55,7 @@ place of `Real.smoothTransition`.
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Graduate Texts in Mathematics 33, Springer (1976),
-  Chapter 8, §1, Theorems 1.3 and 1.4.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §1, Theorems 1.3 and 1.4.
 * R. T. Seeley, *Extension of `C^∞` functions defined in a half space*, Proc. Amer. Math. Soc.
   15 (1964), 625–626.
 -/

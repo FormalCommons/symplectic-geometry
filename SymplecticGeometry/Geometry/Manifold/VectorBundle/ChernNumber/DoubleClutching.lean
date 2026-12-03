@@ -28,10 +28,10 @@ from `o`. Its height function `Double.height c` splits it into the two copies of
 
 For a map `Ψ : ∂S → Sp(2k)`, smooth as a map into `Matrix.symplecticGroup κ ℝ`, this file glues
 the trivial bundles with fibre `ℝ²ᵏ` over `U₁ = inl(int S) ∪ band` and `U₂ = inr(int S) ∪ band`
-along `Ψ ∘ bandProj` on `U₁ ∩ U₂ = band`, where the band is the image of `(-1, 1) × ∂S` and
-`bandProj` its projection onto `∂S` (`symplecticClutchingCore` of
-`Symplectic/Clutching.lean`). The first Chern number of this bundle is the boundary Maslov index
-of `Ψ` on `S`.
+along `Ψ ∘ bandProj` on `U₁ ∩ U₂ = band`, where the band is the range of Tau Ceti's seam collar
+`BoundaryPushout.seamCollar c c (.refl _ _ _)`, the cylinder `∂S × (-1, 1)` around the seam, and
+`bandProj` its projection onto `∂S` (`symplecticClutchingCore` of `Symplectic/Clutching.lean`).
+The first Chern number of this bundle is the boundary Maslov index of `Ψ` on `S`.
 
 The proof applies the splitting formula `symplecticChernNumber_eq_boundaryMaslovIndex` to the
 height function, with the two frames of the charts, which are symplectic over `U₁ ⊇ {height ≤ 0}`
@@ -80,7 +80,7 @@ instances of a bundle over it as projections of the bundle. The instances of the
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7
   (bundles over a surface clutched along a curve, and the first Chern number through a splitting).
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 -/
 
@@ -107,7 +107,7 @@ def sublevelBoundaryBandProj :
   toFun z := bandProj c ((z : height c ⁻¹' Iic 0) : c.Double)
   continuous_toFun := (contMDiffOn_bandProj c).continuousOn.comp_continuous
     (continuous_subtypeVal.comp continuous_subtypeVal) fun z ↦
-      image_mono (prod_mono (by simp) subset_rfl)
+      image_subset_range _ _
         ((preimage_height_zero c).subset (mem_sublevelBoundary_iff_eq_zero.1 z.property))
 
 @[simp]
@@ -170,10 +170,11 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
     ext1 z
     simp only [ContinuousMap.comp_apply, sublevelBoundaryBandProj_apply]
     have hz : ((g z : height c ⁻¹' Iic 0) : c.Double) =
-        bandMap c
-          (0, ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
-      (coe_homeomorphSublevel c _).trans (bandMap_zero c (ContinuousMap.inclusion _ z)).symm
-    rw [hz, bandProj_bandMap c (by norm_num)]
+        BoundaryPushout.seamCollar c c (.refl _ _ _)
+          (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z,
+            ⟨0, BoundaryPushout.mem_signedDepth.2 ⟨neg_one_lt_zero, one_pos⟩⟩) :=
+      (coe_homeomorphSublevel c _).trans (seamCollar_zero c (ContinuousMap.inclusion _ z)).symm
+    rw [hz, bandProj_seamCollar]
   have := compactSpace_preimage_Iic (contMDiff_height c).continuous
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
@@ -238,11 +239,14 @@ private theorem contMDiffOn_clutchingMap
     (hΨ : ContMDiff (𝓡 1) 𝓘(ℝ, Lie.SymplecticGroupModel κ ℝ) ∞
       fun x ↦ (symplecticGroupContinuousMulEquiv κ ℝ).symm (Ψ x)) :
     ContMDiffOn (𝓡 2) 𝓘(ℝ, Lie.SymplecticGroupModel κ ℝ) ∞ (clutchingMap c hS Ψ)
-      ((range (inlInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ)) ∩
-        (range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))) :=
+      ((range (inlInterior c) ∪
+          range (α := c.Double) (BoundaryPushout.seamCollar c c (.refl _ _ _))) ∩
+        (range (inrInterior c) ∪
+          range (α := c.Double) (BoundaryPushout.seamCollar c c (.refl _ _ _)))) :=
   haveI := hS.to_subtype
   hΨ.comp_contMDiffOn ((contMDiffOn_bandProj c).mono
-    (range_inlInterior_union_bandMap_image_inter_range_inrInterior_union_bandMap_image c).subset)
+    ((range_inlInterior_union_range_seamCollar_inter_range_inrInterior_union_range_seamCollar
+      c).le))
 
 /-- The vector bundle core clutched by `Ψ ∘ bandProj`. -/
 private abbrev clutchingCore
@@ -250,9 +254,9 @@ private abbrev clutchingCore
       fun x ↦ (symplecticGroupContinuousMulEquiv κ ℝ).symm (Ψ x)) :
     VectorBundleCore ℝ c.Double (StdSpace κ) Bool :=
   symplecticClutchingCore (IM := 𝓡 2) _ _ (clutchingMap c hS Ψ)
-    (isOpen_range_inlInterior_union_bandMap_image c)
-    (isOpen_range_inrInterior_union_bandMap_image c)
-    (range_inlInterior_union_bandMap_image_union_range_inrInterior_union_bandMap_image c)
+    (isOpen_range_inlInterior_union_range_seamCollar c)
+    (isOpen_range_inrInterior_union_range_seamCollar c)
+    (range_inlInterior_union_range_seamCollar_union_range_inrInterior_union_range_seamCollar c)
     (contMDiffOn_clutchingMap c hS Ψ hΨ)
 
 end Core
@@ -292,9 +296,9 @@ def doubleClutching (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic κ ℝ))
   contMDiffVectorBundle :=
     (inferInstance : ContMDiffVectorBundle ∞ (StdSpace κ) (clutchingCore c hS Ψ hΨ).Fiber (𝓡 2))
   form := symplecticClutchingForm _ _ (clutchingMap c hS Ψ)
-    (isOpen_range_inlInterior_union_bandMap_image c)
-    (isOpen_range_inrInterior_union_bandMap_image c)
-    (range_inlInterior_union_bandMap_image_union_range_inrInterior_union_bandMap_image c)
+    (isOpen_range_inlInterior_union_range_seamCollar c)
+    (isOpen_range_inrInterior_union_range_seamCollar c)
+    (range_inlInterior_union_range_seamCollar_union_range_inrInterior_union_range_seamCollar c)
     (contMDiffOn_clutchingMap c hS Ψ hΨ) ⊤
   isNondegenerate := isNondegenerate_symplecticClutchingForm _ _ _ _ _ _ _ _
 
@@ -320,16 +324,16 @@ band (`isSymplecticFrameOn_doubleClutchingFrame_false`), and they differ by `Ψ 
 def doubleClutchingFrame (b : Bool) (z : ClosedConnectedOrientedSurface.double c o hS) :
     StdSpace κ ≃L[ℝ] (doubleClutching c o hS Ψ hΨ).V z :=
   symplecticClutchingFrame _ _ (clutchingMap c hS Ψ)
-    (isOpen_range_inlInterior_union_bandMap_image c)
-    (isOpen_range_inrInterior_union_bandMap_image c)
-    (range_inlInterior_union_bandMap_image_union_range_inrInterior_union_bandMap_image c)
+    (isOpen_range_inlInterior_union_range_seamCollar c)
+    (isOpen_range_inrInterior_union_range_seamCollar c)
+    (range_inlInterior_union_range_seamCollar_union_range_inrInterior_union_range_seamCollar c)
     (contMDiffOn_clutchingMap c hS Ψ hΨ) b z
 
 /-- The frame `true` of the clutched bundle is a symplectic frame over the first copy of the
 interior of `S` and the band. -/
 theorem isSymplecticFrameOn_doubleClutchingFrame_true :
     (doubleClutching c o hS Ψ hΨ).form.IsSymplecticFrameOn (stdForm κ)
-      (range (inlInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))
+      (range (inlInterior c) ∪ range (α := c.Double) (BoundaryPushout.seamCollar c c (.refl _ _ _)))
       (doubleClutchingFrame c o hS Ψ hΨ true) :=
   (isSymplecticFrameOn_symplecticClutchingFrame _ _ _ _ _ _ _ ⊤ true).mono
     (baseSet_twoChartCore_true _ _ _ _ _ _ _ _).symm.subset
@@ -338,7 +342,7 @@ theorem isSymplecticFrameOn_doubleClutchingFrame_true :
 interior of `S` and the band. -/
 theorem isSymplecticFrameOn_doubleClutchingFrame_false :
     (doubleClutching c o hS Ψ hΨ).form.IsSymplecticFrameOn (stdForm κ)
-      (range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))
+      (range (inrInterior c) ∪ range (α := c.Double) (BoundaryPushout.seamCollar c c (.refl _ _ _)))
       (doubleClutchingFrame c o hS Ψ hΨ false) :=
   (isSymplecticFrameOn_symplecticClutchingFrame _ _ _ _ _ _ _ ⊤ false).mono
     (baseSet_twoChartCore_false _ _ _ _ _ _ _ _).symm.subset
@@ -358,9 +362,9 @@ theorem doubleClutchingFrame_false_apply (z : ClosedConnectedOrientedSurface.dou
     rw [toEuclideanCLM_apply]
     exact congrArg (fun A ↦ toEuclideanLin A v) (coe_clutchingMap c hS Ψ z)
   exact (symplecticClutchingFrame_false_apply _ _ (clutchingMap c hS Ψ)
-    (isOpen_range_inlInterior_union_bandMap_image c)
-    (isOpen_range_inrInterior_union_bandMap_image c)
-    (range_inlInterior_union_bandMap_image_union_range_inrInterior_union_bandMap_image c)
+    (isOpen_range_inlInterior_union_range_seamCollar c)
+    (isOpen_range_inrInterior_union_range_seamCollar c)
+    (range_inlInterior_union_range_seamCollar_union_range_inrInterior_union_range_seamCollar c)
     (contMDiffOn_clutchingMap c hS Ψ hΨ) z v).trans
     (congrArg _ hT)
 
@@ -384,16 +388,16 @@ theorem symplecticChernNumber_doubleClutching :
     finrank_euclideanSpace_fin (contMDiff_height c) (isRegularValue_height_zero c)
     (Φ₁ := fun x ↦ doubleClutchingFrame c o hS Ψ hΨ true x.val)
     (h₁.contMDiffOn.continuousOn.comp_continuous (continuous_subtypeVal.prodMap continuous_id)
-      fun q ↦ ⟨preimage_height_Iic_subset_range_inlInterior_union_bandMap_image c
+      fun q ↦ ⟨preimage_height_Iic_subset_range_inlInterior_union_range_seamCollar c
         q.1.property, mem_univ _⟩)
     (fun x ↦ h₁.map_bilinFormAt x.val
-      (preimage_height_Iic_subset_range_inlInterior_union_bandMap_image c x.property))
+      (preimage_height_Iic_subset_range_inlInterior_union_range_seamCollar c x.property))
     (Φ₂ := fun x ↦ doubleClutchingFrame c o hS Ψ hΨ false x.val)
     (h₂.contMDiffOn.continuousOn.comp_continuous (continuous_subtypeVal.prodMap continuous_id)
-      fun q ↦ ⟨preimage_height_Ici_subset_range_inrInterior_union_bandMap_image c
+      fun q ↦ ⟨preimage_height_Ici_subset_range_inrInterior_union_range_seamCollar c
         q.1.property, mem_univ _⟩)
     (fun x ↦ h₂.map_bilinFormAt x.val
-      (preimage_height_Ici_subset_range_inrInterior_union_bandMap_image c x.property)) _
+      (preimage_height_Ici_subset_range_inrInterior_union_range_seamCollar c x.property)) _
     fun z v ↦ doubleClutchingFrame_false_apply c o hS Ψ hΨ _ v
 
 end Bundle.SymplecticSurfaceBundle

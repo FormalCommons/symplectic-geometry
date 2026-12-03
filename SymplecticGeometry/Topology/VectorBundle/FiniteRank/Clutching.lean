@@ -40,7 +40,8 @@ and the fibres may be over any nontrivially normed field.
 * `TauCeti.FiniteRankBundleCore.coordChange_clutching`: its transitions where both charts are
   defined, through the gluing cocycle.
 * `TauCeti.FiniteRankBundleCore.clutchingRestrictIso`: over `X × innerDisc` (`true`) and over
-  `X × outerDisc` (`false`), the clutched core is isomorphic to the pullback of `E`.
+  `X × outerDisc` (`false`), the clutched core is isomorphic to the pullback of `E`, by Tau Ceti's
+  `OpenCoverData.restrictLeftIso` and `OpenCoverData.restrictRightIso` of its cover data.
 * `TauCeti.FiniteRankBundleCore.coordChange_clutching_of_notMem_of_mem` and
   `coordChange_clutching_of_mem_of_notMem`: over the annulus, where both charts of `E` are
   defined, the transitions of the clutched core between a chart over the outer disc and one over
@@ -231,51 +232,63 @@ def clutchingRestrictIso (s : Bool) :
         (glueSide (Prod.snd ⁻¹' innerDisc) (Prod.snd ⁻¹' outerDisc) s)) ≅
       (E.pullback ContinuousMap.fst).pullback (ContinuousMap.subtypeVal
         (glueSide (Prod.snd ⁻¹' innerDisc) (Prod.snd ⁻¹' outerDisc) s)) :=
-  glueRestrictIso _ _ _ _ _ s
+  match s with
+  | true => OpenCoverData.restrictLeftIso _
+  | false => OpenCoverData.restrictRightIso _
 
 /-- Over the inner disc, the isomorphism of the clutched core with the pullback of `E` is the
 identity in coordinates. -/
 @[simp]
 theorem fiberMap_clutchingRestrictIso_true_hom
     (x : ↥(Prod.snd ⁻¹' innerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))) :
-    (E.clutchingRestrictIso f true).hom.fiberMap x = .id 𝕜 _ :=
-  fiberMap_glueRestrictIso_true_hom _ _ _ _ _ x
+    (E.clutchingRestrictIso f true).hom.fiberMap x = .id 𝕜 _ := by
+  rw [clutchingRestrictIso, OpenCoverData.restrictLeftIso_hom]
+  -- The two sides are stated over the same fibre model once its rank is unfolded.
+  exact glueData_restrictLeftHom_fiberMap _ _ _ _ _ x
 
 /-- Over the outer disc, at a point of the annulus, the isomorphism of the clutched core with the
 pullback of `E` is the fibre map of `f⁻¹` at the radial retraction of the point. -/
 theorem fiberMap_clutchingRestrictIso_false_hom
     {x : ↥(Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))} (hx : (x.val.2 : _) ∈ innerDisc) :
     (E.clutchingRestrictIso f false).hom.fiberMap x =
-      f.inv.fiberMap (clutchingMap X ⟨x, hx, x.property⟩) :=
-  (fiberMap_glueRestrictIso_false_hom _ _ _ _ _ hx).trans (fiberMap_clutchingAut_inv E f _)
+      f.inv.fiberMap (clutchingMap X ⟨x, hx, x.property⟩) := by
+  rw [clutchingRestrictIso, OpenCoverData.restrictRightIso_hom,
+    glueData_restrictRightHom_fiberMap_of_mem _ _ _ _ _ x hx, fiberMap_clutchingAut_inv]
 
 /-- Over the outer disc, at a point outside the inner disc, the isomorphism of the clutched core
 with the pullback of `E` is the identity in coordinates. -/
 theorem fiberMap_clutchingRestrictIso_false_hom_of_notMem
     {x : ↥(Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))} (hx : (x.val.2 : _) ∉ innerDisc) :
-    (E.clutchingRestrictIso f false).hom.fiberMap x = .id 𝕜 _ :=
-  fiberMap_glueRestrictIso_false_hom_of_notMem _ _ _ _ _ hx
+    (E.clutchingRestrictIso f false).hom.fiberMap x = .id 𝕜 _ := by
+  rw [clutchingRestrictIso, OpenCoverData.restrictRightIso_hom]
+  -- The two sides are stated over the same fibre model once its rank is unfolded.
+  exact glueData_restrictRightHom_fiberMap_of_notMem _ _ _ _ _ x hx
 
 @[simp]
 theorem fiberMap_clutchingRestrictIso_true_inv
     (x : ↥(Prod.snd ⁻¹' innerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))) :
-    (E.clutchingRestrictIso f true).inv.fiberMap x = .id 𝕜 _ :=
-  fiberMap_glueRestrictIso_true_inv _ _ _ _ _ x
+    (E.clutchingRestrictIso f true).inv.fiberMap x = .id 𝕜 _ := by
+  rw [clutchingRestrictIso]
+  -- The two sides are stated over the same fibre model once its rank is unfolded.
+  exact glueData_restrictLeftIso_inv_fiberMap _ _ _ _ _ x
 
 /-- Over the outer disc, at a point of the annulus, the inverse isomorphism, from the pullback of
 `E` to the clutched core, is the fibre map of `f` at the radial retraction of the point. -/
 theorem fiberMap_clutchingRestrictIso_false_inv
     {x : ↥(Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))} (hx : (x.val.2 : _) ∈ innerDisc) :
     (E.clutchingRestrictIso f false).inv.fiberMap x =
-      f.hom.fiberMap (clutchingMap X ⟨x, hx, x.property⟩) :=
-  (fiberMap_glueRestrictIso_false_inv _ _ _ _ _ hx).trans (fiberMap_clutchingAut_hom E f _)
+      f.hom.fiberMap (clutchingMap X ⟨x, hx, x.property⟩) := by
+  rw [clutchingRestrictIso, glueData_restrictRightIso_inv_fiberMap_of_mem _ _ _ _ _ x hx,
+    fiberMap_clutchingAut_hom]
 
 /-- Over the outer disc, at a point outside the inner disc, the inverse isomorphism, from the
 pullback of `E` to the clutched core, is the identity in coordinates. -/
 theorem fiberMap_clutchingRestrictIso_false_inv_of_notMem
     {x : ↥(Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))} (hx : (x.val.2 : _) ∉ innerDisc) :
-    (E.clutchingRestrictIso f false).inv.fiberMap x = .id 𝕜 _ :=
-  fiberMap_glueRestrictIso_false_inv_of_notMem _ _ _ _ _ hx
+    (E.clutchingRestrictIso f false).inv.fiberMap x = .id 𝕜 _ := by
+  rw [clutchingRestrictIso]
+  -- The two sides are stated over the same fibre model once its rank is unfolded.
+  exact glueData_restrictRightIso_inv_fiberMap_of_notMem _ _ _ _ _ x hx
 
 /-- From a chart over the outer disc to a chart over the inner disc, at a point `b` of the product
 of `X` with the annulus whose first coordinate lies in both charts of `E`, the transition of the
@@ -288,10 +301,14 @@ theorem coordChange_clutching_of_notMem_of_mem {x y : X × ℙ ℂ (Fin 2 → �
     (E.clutching f).core.coordChange x y b =
       (E.core.coordChange b.1 y.1 b.1).comp
         ((f.hom.fiberMap (clutchingMap X ⟨b, hb⟩)).comp (E.core.coordChange x.1 b.1 b.1)) := by
-  refine (coordChange_glue_of_notMem_of_mem (U := Prod.snd ⁻¹' innerDisc)
-    (V := Prod.snd ⁻¹' outerDisc)
-    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb
-    ⟨mem_baseSet_pullback.2 hb'.1, mem_baseSet_pullback.2 hb'.2⟩).trans ?_
+  have hx' : x ∉ Prod.snd ⁻¹' innerDisc := hx
+  have hy' : y ∈ Prod.snd ⁻¹' innerDisc := hy
+  rw [coordChange_clutching E f (by
+      rw [baseSet_clutching, baseSet_clutching, glueIndex_of_notMem hx', glueIndex_of_mem hy']
+      exact ⟨⟨mem_baseSet_pullback.2 hb'.1, hb.2⟩, mem_baseSet_pullback.2 hb'.2, hb.1⟩),
+    glueIndex_of_notMem hx', glueIndex_of_mem hy', glueCocycle_false_true _
+      (show b ∈ Prod.snd ⁻¹' innerDisc ∩ Prod.snd ⁻¹' outerDisc from hb),
+    inChartCoordinates_core]
   simp only [fiberMap_clutchingAut_hom, coordChange_pullback, ContinuousMap.fst_apply]
 
 /-- From a chart over the inner disc to a chart over the outer disc, at a point `b` of the product
@@ -305,10 +322,14 @@ theorem coordChange_clutching_of_mem_of_notMem {x y : X × ℙ ℂ (Fin 2 → �
     (E.clutching f).core.coordChange x y b =
       (E.core.coordChange b.1 y.1 b.1).comp
         ((f.inv.fiberMap (clutchingMap X ⟨b, hb⟩)).comp (E.core.coordChange x.1 b.1 b.1)) := by
-  refine (coordChange_glue_of_mem_of_notMem (U := Prod.snd ⁻¹' innerDisc)
-    (V := Prod.snd ⁻¹' outerDisc)
-    (E.pullback ContinuousMap.fst) _ _ _ (clutchingAut E f) hx hy hb
-    ⟨mem_baseSet_pullback.2 hb'.1, mem_baseSet_pullback.2 hb'.2⟩).trans ?_
+  have hx' : x ∈ Prod.snd ⁻¹' innerDisc := hx
+  have hy' : y ∉ Prod.snd ⁻¹' innerDisc := hy
+  rw [coordChange_clutching E f (by
+      rw [baseSet_clutching, baseSet_clutching, glueIndex_of_mem hx', glueIndex_of_notMem hy']
+      exact ⟨⟨mem_baseSet_pullback.2 hb'.1, hb.1⟩, mem_baseSet_pullback.2 hb'.2, hb.2⟩),
+    glueIndex_of_mem hx', glueIndex_of_notMem hy', glueCocycle_true_false _
+      (show b ∈ Prod.snd ⁻¹' innerDisc ∩ Prod.snd ⁻¹' outerDisc from hb),
+    inChartCoordinates_core]
   simp only [fiberMap_clutchingAut_inv, coordChange_pullback, ContinuousMap.fst_apply]
 
 /-! ### Clutching by the identity -/

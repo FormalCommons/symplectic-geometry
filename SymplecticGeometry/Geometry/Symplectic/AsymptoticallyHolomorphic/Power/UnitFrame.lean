@@ -229,7 +229,7 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     (AssociatedBundle.mk_localSection_trivializationAt hy (u y)).symm
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) U := by
-    simpa only [τ, PrincipalBundle.preferredSection_def, PrincipalBundle.localSection_def] using
+    simpa only [τ, PrincipalBundle.preferredSection_eq_homeomorph_mk_localSection] using
       PrincipalBundle.contMDiffOn_preferredSection (P := P) (n := ∞) (IB := IB) (IG := 𝓡 1) x
   have hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) (n + 1) f x := (contMDiffAt_section_iff x).1 hu
   -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are of class `C^n`.

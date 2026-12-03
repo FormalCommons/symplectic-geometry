@@ -657,7 +657,8 @@ collar of `∂S` (one exists: the instance `Nonempty (SmoothCollar n ∞ W)` of
   `TauCeti.GLSymplectic.symplecticGroupContinuousMulEquiv`): the bundle
   `symplecticClutchingCore` (18c) over `c.Double` with
   `U₁ = range inlInterior ∪ band`, `U₂ = range inrInterior ∪ band`, where
-  `band` is the open image of `(-1, 1) × ∂S`, and `T = Ψ ∘ bandProj` on
+  `band` is the open range of the seam collar
+  `BoundaryPushout.seamCollar c c (.refl _ _ _)`, and `T = Ψ ∘ bandProj` on
   `U₁ ∩ U₂ = band`.
   `U₁` contains `{height ≤ 0}` and `U₂` contains `{height ≥ 0}`.
 - `symplecticChernNumber_doubleClutching`: its number is
@@ -1483,8 +1484,11 @@ proved again. Its smooth structure is Tau Ceti's
     `Ioo (-1) 1 ×ˢ univ`, from
     `BoundaryPushout.isLocalDiffeomorph_seamCollar` (the band point `(s, x)`
     is the seam collar at `(x, -s)`), the cover by the three ranges, and
-    `Double.bandProj : c.Double → ∂W` for nonempty `∂W`, smooth on the band,
-    with `bandProj (bandMap (s, x)) = x` for `s ∈ (-1, 1)`. Can start at once.
+    `Double.bandProj : c.Double → ∂W` for nonempty `∂W`, smooth on the range
+    of the seam collar (`contMDiffOn_bandProj`, from
+    `BoundaryPushout.isLocalDiffeomorph_seamCollar`), with
+    `bandProj (seamCollar c c e (x, t)) = x` (`bandProj_seamCollar`). Can start
+    at once.
 18e. **The double is a closed manifold.** The topology of `c.Double` is
     Tau Ceti's, except connectedness, which it lacks.
     `TauCeti.DoubleAlong.connectedSpace` in
@@ -1552,11 +1556,13 @@ proved again. Its smooth structure is Tau Ceti's
 18g. **The height function of the double.**
     `Geometry/Manifold/Boundary/Collar/Double/Height.lean`:
     `Double.height : c.Double → ℝ`, `-1` on the first copy away from the
-    collar, `1` on the second, and on the band an odd function of `s` equal
-    to `s` near `0` and nonzero for `s ≠ 0`; `contMDiff_height`,
+    collar, `1` on the second, and at the point `(x, t)` of Tau Ceti's
+    seam collar `BoundaryPushout.seamCollar c c (.refl _ _ _)` an odd
+    function of `t` equal to `-t` near `0` and nonzero for `t ≠ 0`;
+    `contMDiff_height`,
     `isRegularValue_height_zero`, `preimage_height_Iic` (the range of
     `Double.inl`), `preimage_height_Iio` (the range of `inlInterior`),
-    `preimage_height_zero` (`bandMap '' ({0} ×ˢ univ)`), and
+    `preimage_height_zero` (the seam collar's image of depth `0`), and
     `Double.homeomorphSublevel : W ≃ₜ height ⁻¹' Iic 0`, from
     `Double.inl`, which maps the interior onto `{height < 0}`. Blocked
     by 18e.

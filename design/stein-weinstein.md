@@ -439,13 +439,16 @@ Expected size: 400 lines each for issues 10–12.
 
 ### `Geometry/Manifold/Complex/JConvex/Surround/`
 
-Cieliebak–Eliashberg's $J$-convex surrounding: a domain
-$W=\{\varphi\le0\}$ with $J$-convex boundary, together with a totally real
-disc $\Delta$ attached to $\partial W$ along its boundary sphere, has
-arbitrarily small neighbourhoods $\{\psi\le0\}$ with $J$-convex boundary,
-where $\psi$ agrees with a convex reparametrization of $\varphi$ away from
-$\Delta$ and has one new
-critical point, of index $\dim\Delta$, on $\Delta$. It is what issue 19
+Cieliebak–Eliashberg's $J$-convex surrounding: given a domain
+$W=\{\varphi\le0\}$ with $J$-convex boundary and a totally real
+disc $\Delta$ attached to $\partial W$ along its boundary sphere, for every
+open $U\supseteq\Delta$ there is $\psi$ whose sublevel $\{\psi\le0\}$ has
+$J$-convex boundary, contains $\Delta$ in its interior and agrees with $W$
+outside $U$, where $\psi$ is a convex reparametrization of $\varphi$
+outside $U$ and has one new
+critical point, of index $\dim\Delta$, on $\Delta$. That $W$ lies in
+$\{\psi\le0\}$ is not asserted (see *Comparison with `φ`* below).
+It is what issue 19
 needs to extend a Stein function across a handle. The work is more than one
 file of 1000 lines, so it is a folder. Each file is in `SymplecticGeometry`,
 on a complex manifold as in *Signs and setting*.
@@ -13639,8 +13642,10 @@ containing `ι '' closedBall 0 1`:
   design does not say whether such a correction exists.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
-  `IsJOrthogonallyAttached.exists_surround`, Cieliebak–Eliashberg's
-  Theorem 8.4 (§8.2) in the form of *The statements* above. The book
+  `IsJOrthogonallyAttached.exists_surround`, a weaker form of
+  Cieliebak–Eliashberg's Theorem 8.4 (§8.2), as *The statements* above
+  give it: `W ⊆ {ψ ≤ 0}` is not asserted, so its docstring does not
+  claim Theorem 8.4 unqualified. The book
   deduces Theorem 8.4 from its Theorem 8.5 through Lemma 8.7 and
   Corollary 8.9. The design follows the proof of Theorem 8.5 instead,
   for one disc and the integrable `J` of this section, and states
@@ -13683,9 +13688,215 @@ containing `ι '' closedBall 0 1`:
   reparametrization of `Ψst` (row 14d8), so it repeats
   steps 1–3 with the further data that 14d20 gives.
 
+**Across one critical level (#13650).** What rows 14d and 14e give to
+the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
+parameter space, which is the route of issue 19 (#13643, item 2), and
+what rows 14f–14h add. The book's text was not at hand for this
+section. Its account of Theorem 8.5 as that proof uses it is taken from
+#13643. Nothing below rests on the wording of Theorem 8.5: the needs are
+those of the steps after the surrounding, as this design states them
+(row 18f, and the identification of the new sublevel with the
+cobordism).
+
+Setting. As issue 19 applies 14d and 14e: `φ` is the Morse function of
+the elementary cobordism, shifted so that the lower boundary of the
+handle is the level `0`, and `{φ ≤ 0}` is Stein for `J`. The disc `ι` is
+the part of the stable disc of `p = ι 0` above that level. `M` is the
+open set on which the integrable `J` of Proposition 8.12 (#13649) is
+defined, a neighbourhood of `{φ ≤ 0} ∪ ι '' closedBall 0 1`. Let
+`φ ≥ a₀` hold on the cobordism, and let `[a₀, a₁]`, `a₁ < 0`, be a range
+of regular values on which `J` is the old structure, `X` is
+`dCLiouvilleField φ`, and `ω` is `ω_φ`. This is the lower Stein germ.
+
+What the steps after the surrounding need (#13643, item 2), and what is
+there:
+
+1. *A strictly plurisubharmonic function on a neighbourhood of the
+   collar and the disc.* `exists_surround` gives `ψ` strictly
+   plurisubharmonic on `{ψ ≤ 0}`, which contains the disc in its
+   interior. The library's `IsManifoldStrictlyPlurisubharmonicAt.eventually`
+   then makes `ψ` strictly plurisubharmonic on an open set around
+   `{ψ ≤ 0}`. Given.
+2. *A regular level surrounding the collar and the disc.* `0` is a
+   regular value of `ψ`, the disc lies in `{ψ < 0}`, and every point of
+   `{φ ≤ 0}` outside `U` lies in `{ψ ≤ 0}`, since `h 0 = 0` and `h` is
+   increasing. Inside `U`, `{φ ≤ 0} ⊆ {ψ ≤ 0}` is not given (see
+   *Comparison with `φ`*). The identification of sublevels does not need
+   it: the new sublevel has to contain only the collar `{φ ≤ a₁}`, and
+   that lies outside `U` once `U ⊆ {φ > β}` for some `β` with
+   `a₁ < β < 0`. Such a `U` exists, since the
+   disc lies in `{φ ≥ 0}`, and `exists_surround` takes any open `U`
+   around the disc. Given, for that `U`.
+3. *The given function, up to a target reparametrization, near the
+   boundary of the neighbourhood.* `ψ =ᶠ[𝓝 x] h ∘ φ` for `x ∉ U`.
+   Given.
+4. *The given function itself on a smaller neighbourhood of the collar.*
+   Not given: outside `U` the function is `h ∘ φ` and not `φ`, and
+   `h⁻¹` is concave, so `h⁻¹ ∘ ψ` need not be plurisubharmonic. Row 14h
+   adds it below (target normalization).
+5. *No critical point besides the new one.* `exists_surround_critical`
+   gives, in `U ∩ {ψ ≤ 0}`, only `ι 0` and critical points of `φ`, near
+   which `ψ = h ∘ φ`. Outside `U` the critical points of `ψ` are those of
+   `φ`. Given.
+6. *The given function near the disc, and its Weinstein germ.* Not given,
+   and not to be had from lemmas after 14e. Near the disc, `ψ` is the
+   model read through the chart `Φ` of 14d13, not `φ`. Near the
+   attaching sphere it differs from `h ∘ φ` even inside `{φ ≤ 0}`,
+   where 14d19 and 14d20 change the function on `W₀ ∪ Φ '' H γ'`. The
+   index and the radial monotonicity of 14e do not identify the stable
+   disc of `dCLiouvilleField ψ`. Changing the Kähler metric
+   `ω_ψ(·, J ·)` near the disc changes the gradient and leaves the index
+   and the radial monotonicity unchanged. The gradient is tangent to the
+   disc exactly where `dψ` vanishes on the orthogonal complement of the
+   tangent space of the disc, which depends on the metric. Rows
+   14f and 14g give the stable disc. The Weinstein germ is the open
+   point below.
+
+**Target normalization (row 14h).** It is stated for any `φ`, `ψ` and
+`h`, so it waits for none of 14d–14g. Applied to the surrounding, it
+needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
+
+- The real function. For smooth `h` with `0 < deriv h` and
+  `0 ≤ iteratedDeriv 2 h` everywhere, and `α < β`, there are `A > 0`, a
+  real `c₀` and a smooth `κ : ℝ → ℝ` with `0 < deriv κ`,
+  `0 ≤ iteratedDeriv 2 κ`, `κ y = y` for `y ≤ α`, and
+  `κ y = A * h y + c₀` for `β ≤ y`. Proof: take
+  `A = 1 + 1 / deriv h α`, so that `1 ≤ A * deriv h y` for `y ≥ α`, and a
+  smooth monotone `χ` that is `0` up to `α` and `1` from `β` on. Let
+  `κ' = 1 + χ * (A * deriv h - 1)`, which is positive and monotone on
+  `[α, ∞)` as a product of two nonnegative monotone functions, and let
+  `κ y = y` up to `α` and `κ y = α + ∫ α..y, κ'` beyond. Then `c₀` is
+  `κ β - A * h β`.
+- The function. With `φ`, `ψ`, `h` and `U` as in `exists_surround`,
+  `a₁ ≤ α < β < 0` and `U ∩ {x | φ x ≤ β} = ∅`, take `κ`, `A`, `c₀` as
+  above for `α` and some `β' ∈ Ioo α β`, and put
+  `ψ' x = if φ x ≤ β then κ (φ x) else A * ψ x + c₀`. A point with
+  `φ x = β` lies outside `U`, so near it `ψ = h ∘ φ` (item 3) and
+  `φ > β'`, and the two expressions agree there.
+  So `ψ'` is smooth and `ψ' = φ` on `{φ ≤ α}`. It is strictly
+  plurisubharmonic on `{φ ≤ β}`, where `φ` is, and on `{ψ ≤ 0}`, by
+  Tau Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp` for the
+  convex `κ` and for the affine `A * · + c₀`. Its level `c₀` is the level
+  `0` of `ψ`, and it has the critical points of `ψ`, with the same
+  Morse indices. Its Stein structure on `{φ ≤ α}` is that of `φ`, so the
+  given lower Stein germ is kept on `{a₀ ≤ φ ≤ α}`, as long as
+  Proposition 8.12 (#13649) keeps `J` there.
+- The value at `p` is `A * ψ (ι 0) + c₀`, which the choice of `A` and
+  `c₀` fixes. If issue 19
+  needs it equal to `φ p`, as Corollary 12.13 (row 18d) asks, it moves
+  the critical value of the Weinstein structure by row 18c, within its
+  barriers. This section does not decide that.
+
+**The disc read through the chart (row 14f).** A lemma after 14d20, in
+`Surround/Core.lean` so that it does not wait for 14d and 14e.
+`IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: under
+the hypotheses of `exists_surround`, the conclusions of
+`exists_surround` hold for some `h` and `ψ`, together with:
+
+- a linear isometry equivalence `L` and `σ` as in step 1 of 14d and in
+  14d19, and `Φ : PartialDiffeomorph 𝓘(ℝ, V) 𝓘(ℝ, E) V M ∞` with
+  `IsHolomorphicToOrderAlongCore 8 Φ` and
+  `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, for `k = finrank ℝ F` and
+  `finrank ℂ E = k + m`;
+- an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target`, and a smooth
+  `k₁ : ℝ → ℝ` with `∀ y, 0 < deriv k₁ y`, such that
+  `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`.
+
+Proof: steps 1–3 of 14d. On `Φ '' H γ`, 14d20 gives
+`f = (1 + Ψ) ∘ Φ.symm`, and row 14d8 gives `Ψ = e ∘ Ψst` where
+`s ≤ 4` and `t < t₀`. The core points with `s ≤ 1` lie in the interior
+of `H γ`. So `O` is the image under `Φ` of the interior of
+`H γ ∩ {p | t p < t₀}`, and `k₁ y = h (1 + e y)`. 14e's nondegeneracy,
+index and radial monotonicity at `ι 0` follow from this, since
+`Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
+and `-s` on the core. This answers the note of the review of #6050
+that 14e repeats steps 1–3. 14d and 14e (#4960, #4962) keep their
+statements and do not wait. If 14f is merged before 14e, 14e takes its
+reading near `ι 0` from 14f. Otherwise a refactor issue moves 14e's
+proof onto 14f.
+
+**The stable disc of the Stein gradient (row 14g).** In
+`Surround/StableDisc.lean`, after 14f.
+
+- Tangency. With `ψ`, `Φ`, `O` and `k₁` as in 14f, for
+  `x ∈ closedBall 0 1`, `dCLiouvilleField ψ (ι x)` lies in
+  `LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x)`. Proof: at a core
+  point `q = Φ (modelDisc k m y)` the tangent space of the disc is
+  `dΦ` of the real directions `ℝ^k`. Let `N` be `dΦ` of the
+  complementary directions `iℝ^k ⊕ ℂ^m`. `dΨst` vanishes on these at
+  core points, so `dψ q` vanishes on `N`. `dΦ` is complex linear along
+  the core, so `d^cψ q` vanishes on the tangent space of the disc. In
+  `ω_ψ(·, J ·)` for `ψ = k₁ ∘ θ`, the terms in `k₁''` are products of
+  `dθ` and `d^cθ`, and they vanish on pairs (tangent, `N`). The term
+  `k₁' * ω_θ(·, J ·)` vanishes there too: `Φ` is holomorphic to order
+  `8 ≥ 2` along the core, so at core points the Levi form of
+  `θ = Ψst ∘ Φ.symm`, read through `Φ`, is that of `Ψst` (row 14d14).
+  For a function of `s` and `t`, the mixed second derivatives between
+  `x` and `(y, w)` vanish at `y = 0, w = 0`, and so do those between `y`
+  and `w`. So `N` is the orthogonal complement of the tangent space of
+  the disc, and the gradient lies in that tangent space.
+- Stable disc. Then for every `x ∈ closedBall 0 1` there is a curve
+  `γ : ℝ → M`, an integral curve of `dCLiouvilleField ψ` on `Ici 0`
+  (Mathlib's `IsMIntegralCurveOn`), with `γ 0 = ι x`,
+  `γ t ∈ ι '' closedBall 0 1` for `t ≥ 0`, and
+  `Tendsto γ atTop (𝓝 (ι 0))`. The pulled-back field on the ball is the
+  gradient of `ψ ∘ ι` for the pulled-back metric. It points inward on
+  the sphere, since `ψ ∘ ι` decreases along radii, and its only zero
+  is `0`. `ψ ∘ ι` increases along the curves, so their limit points are
+  zeros. State the dynamical part for any field tangent to an embedded
+  closed ball that is gradient-like for a function whose restriction
+  has only that zero. Search Tau Ceti's `Flow` and
+  `Morse/GradientLike.lean` first. Under `ψ' = A * ψ + c₀` (row 14h)
+  the field is unchanged, since the metric is scaled by `A`. So the
+  disc lies in the stable set of the Weinstein structure of `ψ'` near
+  the disc, once issue 8's completeness makes a flow of it.
+
+**The Weinstein germ: an open point for issue 19 (#13651).** Row 18f,
+through which issue 19 homotopes the given structure `(ω, X, φ)` near
+the disc, asks the local structure, here
+`(ω_ψ', dCLiouvilleField ψ', ψ')`, to agree with `(ω, X, φ)` on an open
+set around the attaching sphere and `p`, and in field and function at
+every point of the disc. Rows 14d–14h give the stable disc (row 14g)
+and agreement on `{φ ≤ α}` (row 14h). Near `p`, row 18d can make the
+given structure agree with that of `ψ'`, which has the same index, once
+the critical values agree (row 14h).
+Near the sphere, and along the disc, the two structures differ:
+there `ψ'` is `A * k₁ ∘ Ψst ∘ Φ.symm + c₀`, while the given field is
+`X`. The book avoids this because its surrounding keeps the given
+function near the collar and the disc, which Steps 1–2 of the proof of
+Proposition 13.12 made `J`-convex with `X` its gradient on the disc.
+Two ways are open, and issue 19's design chooses:
+
+- lengthen the disc downwards into `{φ ≤ α}`, where `ψ' = φ`, so that
+  the agreement near its boundary sphere holds, and add a statement that
+  two Weinstein structures that agree near `p` and near the boundary
+  sphere, and whose stable sets contain the same disc, are homotopic
+  near it relative to both (in the style of Lemma 12.9 and
+  Proposition 9.23 (a), which 18f's proof already uses for the forms);
+- or a relative surrounding, which keeps a function given near the
+  disc, as the book's Theorem 8.5 does. That is a new design of
+  14d19–14d20, not a lemma after 14e, since 14d19 replaces `φ` near the
+  sphere by the model level.
+
+Rows 14f–14h are needed by either way. The rewrite of row 19's entry
+and of its *Builds on* is #13651's (#13643, item 3).
+
+**The notes of earlier reviews (#13650).**
+
+- #5857: `exists_modelSurround` now gives `0 < deriv e` (row 14d7), and
+  row 14d8 gives it for its `e`. Settled.
+- #6050, the opening of this section: corrected above. It now says
+  that `{ψ ≤ 0}` agrees with `W` outside `U`, and that `W ⊆ {ψ ≤ 0}` is
+  not asserted. The entry of `Surround/Basic.lean` now says that
+  `exists_surround` is weaker than Theorem 8.4 there.
+- #6050, 14e repeating 14d's steps: row 14f, as above.
+- #5807, `ψ ≤ φ`: settled on `main`. `exists_surround` asks neither
+  `ψ ≤ φ` nor `ψ ≤ h ∘ φ` (*Decision* above), and row 14h needs neither.
+
 Expected sizes: 300 lines for each of issues 14a and 14b, 400 for 14c,
 the sizes of the table below for the numbered parts of 14d,
-150 for 14d and 400 for 14e.
+150 for 14d and 400 for 14e, and the sizes of the table below for
+14f–14h.
 
 ### `Geometry/Symplectic/Weinstein/Handle/`
 
@@ -14636,6 +14847,171 @@ over an exhaustion by regular sublevels (Tau Ceti's
 functions), with the condition at infinity of the homotopy.
 
 Expected size: 500 lines each.
+
+#### Real analytic approximation and complexification
+
+Two analytic steps of the proof of Proposition 8.12 for one disc in
+[CieliebakEliashberg2012], which the design of the integrable structure
+across one handle (#13649) builds on: a totally real band of full
+dimension `n` near the attaching sphere is replaced by a real analytic
+one, and the real analytic band is extended to a holomorphic chart on an
+open set of `ℂⁿ`. The design uses Theorem 5.53 only in the form of the
+approximation below and Lemma 5.40 only in the form of the
+complexification below; the building issues compare these forms with the
+book and record a difference in `ERRATA.md`.
+
+*What exists.* Mathlib has `AnalyticAt` and `AnalyticOnNhd` over `ℝ` and
+`ℂ`, `AnalyticAt.restrictScalars`, `ContDiffAt.analyticAt` for `ω`, the
+identity theorem `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`,
+`C^ω` manifolds (`IsManifold I ω M`), convolution with its derivatives
+(`HasCompactSupport.hasFDerivAt_convolution_left`) and differentiation
+under the integral (`hasFDerivAt_integral_of_dominated_of_fderiv_le`); it
+has no approximation of `C^r` functions of several variables by analytic
+ones. Tau Ceti has:
+
+- complex manifolds as real analytic manifolds
+  (`IsManifold.restrictScalars_of_ne_zero`,
+  `IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`,
+  `Geometry/Manifold/Complex/Analytic.lean`), and the analyticity of
+  holomorphic maps of several variables
+  (`DifferentiableOn.analyticOnNhd_of_finiteDimensional`);
+- the complexification of real analytic maps `(ι → ℝ) → (κ → ℝ)` at a
+  point and on an open set, with the identity theorem on real points
+  (`AnalyticAt.exists_complexification_pi`,
+  `AnalyticOnNhd.exists_complexification_pi`,
+  `AnalyticAt.eventuallyEq_of_eventually_real`,
+  `AnalyticOnNhd.exists_eqOn_of_forall_real`, in
+  `Analysis/Analytic/Complexification/`); these are statements about
+  maps into `κ → ℂ`, not into a complex manifold;
+- the heat kernel `TauCeti.heatKernel` on a Euclidean space, of mass one,
+  with `tendstoUniformly_heatKernel_convolution`
+  (`Analysis/PDE/HeatKernel/`);
+- the holomorphic inverse function theorem
+  (`isLocalDiffeomorphAt_of_bijective_mfderiv`,
+  `Geometry/Manifold/Complex/InverseFunction.lean`), and totally real
+  maps with their stability under small perturbations on compact sets
+  (`IsMaximalTotallyRealMap`,
+  `exists_pos_forall_isMaximalTotallyReal_of_isCompact`).
+
+Neither library approximates a smooth map into a manifold by real
+analytic maps, or extends a real analytic map into a complex manifold
+holomorphically.
+
+*What the gluing needs.* #13649 glues the collar and the model along an
+open overlap. So the approximant needs no real analytic hypersurface
+through the attaching sphere, and no values are interpolated on it: it
+only has to be `C^1`-close to the given band on a compact set, so that it
+is still a totally real embedding there (Tau Ceti's stability) and a
+small diffeomorphism moves the one to the other. The local approximation
+costs no more in `C^r`, so it is stated for every `r`.
+
+- `Analysis/Analytic/HeatApproximation.lean` (issue 19a): analytic
+  approximation on a compact set of a Euclidean space.
+
+  ```lean
+  theorem ContDiff.exists_analyticOnNhd_near {ι F : Type*} [Fintype ι]
+      [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+      {f : EuclideanSpace ℝ ι → F} {r : ℕ} (hf : ContDiff ℝ r f)
+      {K : Set (EuclideanSpace ℝ ι)} (hK : IsCompact K) {ε : ℝ} (hε : 0 < ε) :
+      ∃ g : EuclideanSpace ℝ ι → F, AnalyticOnNhd ℝ g Set.univ ∧
+        ∀ x ∈ K, ∀ i ≤ r, ‖iteratedFDeriv ℝ i g x - iteratedFDeriv ℝ i f x‖ < ε
+  ```
+
+  Steps. (1) Multiply `f` by a `ContDiffBump` equal to `1` near `K`; the
+  product `h` is `C^r` with compact support and has the derivatives of
+  `f` on `K`. (2) `g_t = heatKernel t ⋆ h`: by induction from
+  `HasCompactSupport.hasFDerivAt_convolution_left`, its `i`-th derivative
+  is `heatKernel t ⋆ iteratedFDeriv ℝ i h`, and each
+  `iteratedFDeriv ℝ i h` is bounded and uniformly continuous, so
+  `tendstoUniformly_heatKernel_convolution` gives a `t` with all `r + 1`
+  bounds. (3) `g_t` is analytic: in a basis of `F`, each component of
+  `h` gives `G z = ∫ y, c_t * cexp (-(∑ j, (z j - y j) ^ 2) / (4 * t)) * h y`
+  on `ι → ℂ`, differentiable over `ℂ` everywhere by differentiation under
+  the integral (the compact support of `h` bounds the integrand for `z`
+  in a bounded set), hence analytic; it equals `g_t` at real points, and
+  `AnalyticAt.restrictScalars` composed with the real-linear inclusion of
+  real points gives analyticity over `ℝ`. Expected size: 350 lines.
+
+- `Geometry/Manifold/Complex/Complexification.lean` (issues 19b and
+  19c): the holomorphic extension of a real analytic map into a complex
+  manifold. Here `M` is a complex manifold as in *Signs and setting*,
+  with `[T2Space M]`, `ι` is finite, real points are written
+  `fun i ↦ (x i : ℂ)` as in Tau Ceti's `Complexification/` files, and `φ`
+  is real analytic in the sense
+  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω φ U`, for the real analytic
+  structure of `M` given by Tau Ceti's
+  `IsManifold.restrictScalars_of_ne_zero`.
+
+  Issue 19b, the extension and its uniqueness.
+  - `ContMDiffAt.exists_complexification`: if `φ` is `C^ω` at `x`, there
+    are `s > 0` and `Φ : (ι → ℂ) → M`, `MDifferentiableOn 𝓘(ℂ, ι → ℂ)
+    𝓘(ℂ, E)` on the ball of radius `s` about the real point of `x`,
+    with `Φ` equal to `φ` at the real points of that ball. Proof: the
+    holomorphic chart at `φ x` is a real analytic chart, so `φ` read in it
+    is analytic at `x` (`ContDiffAt.analyticAt`); its coordinates in a real
+    basis `b` of `E` complexify by `AnalyticAt.exists_complexification_pi`
+    to `F_j`; `∑ j, F j • b j` is holomorphic with values in `E`, and
+    the inverse chart of it, on a ball that it maps into the chart's
+    target, is `Φ`.
+  - `MDifferentiableOn.eqOn_of_forall_real`: two maps holomorphic on an
+    open convex set `C ⊆ ι → ℂ` that contains the real part of each of its
+    points and agree at the real points of `C` agree on `C`. Proof: the
+    set of points near which they agree is open; it is nonempty by
+    `AnalyticAt.eventuallyEq_of_eventually_real` read in a chart at a
+    common value at a real point; it is closed in `C` by `T2Space M` and
+    Mathlib's identity theorem in a chart; and `C` is preconnected. This
+    follows Tau Ceti's `eqOn_of_preconnected_of_eventuallyEq_of_contMDiffAt`
+    for maps into a manifold instead of out of it, and the file credits it.
+  - `ContMDiffOn.exists_complexification`: for `U` open and `φ` `C^ω` on
+    `U`, there are an open `W ⊆ ι → ℂ` whose real points are exactly those
+    of `U` and `Φ` holomorphic on `W` with `Φ` equal to `φ` at the real
+    points of `U`. Proof: the local extensions on balls (for the sup
+    norm) about real points of `U`, shrunk so that their real points lie
+    in `U`, agree on intersections by the previous lemma, since an
+    intersection of such balls is convex and contains the real parts of
+    its points; so they glue. This follows the proof of Tau Ceti's
+    `AnalyticOnNhd.exists_complexification`, whose gluing step is private
+    and stated for maps into a normed space, and the file credits it.
+
+  Expected size: 350 lines.
+
+  Issue 19c, the extension is biholomorphic near a compact set.
+  `ContMDiffOn.exists_injOn_complexification`: assume moreover
+  `Fintype.card ι = Module.finrank ℂ E`, that the tangent images of `φ`
+  on `U` are maximal totally real for the complex structure of `M` (Tau
+  Ceti's `IsMaximalTotallyReal`, applied as `IsMaximalTotallyRealMap` does
+  to `ofComplexManifold E M`), and let `Φ` be holomorphic on `W` and equal
+  to `φ` at the real points of `U`. Then for every compact `K ⊆ U` on
+  which `φ` is injective there is an open `V ⊆ W` containing the real
+  points of `K` such that `Φ` is injective on `V` and `mfderiv Φ z` is
+  bijective for every `z ∈ V`, so that Tau Ceti's inverse function theorem
+  makes `Φ` a biholomorphism of `V` onto an open set of `M`. Proof: at a
+  real point the differential of `Φ` is the complex-linear extension of
+  that of `φ`, which is bijective exactly when the tangent image is
+  maximal totally real; bijectivity is an open condition; and a map that
+  is injective near each point of a compact set and injective on the set
+  is injective on a neighbourhood of it, by a compactness argument in the
+  Hausdorff space `M`. Expected size: 200 lines.
+
+*The approximation into a complex manifold (not designed).* The step that
+#13649 needs is the approximation, in `C^1` on a compact set `K ⊆ U ⊆ ℝⁿ`,
+of a smooth totally real embedding `φ : U → M` by maps that are `C^ω` on
+a neighbourhood of `K`. It does not follow from issue 19a chart by
+chart: analytic local approximants cannot be patched together with a
+partition of unity, and approximants chosen independently in two charts
+do not agree on the overlap. The proofs we know need a global result
+that neither library has: either an analytic embedding of a
+neighbourhood of `φ K` in a Euclidean space with an analytic retraction
+of a tube around it (Grauert 1958; Morrey 1958 for compact manifolds),
+after which issue 19a applies componentwise and the retraction brings the
+approximant back into `M`; or the approximation of smooth functions on a
+totally real submanifold by holomorphic functions on a neighbourhood of
+it (Hörmander and Wermer 1968), through Stein neighbourhoods and
+`L²` estimates for `∂̄`. Neither is a building issue of a few hundred
+lines. As #13643 asks, the design stops here: issue 19d designs this step
+(the notion of `C^1`-closeness of maps into `M` included), and #13649
+waits for it. Issues 19a–19c give it the case in which `φ K` lies in the
+source of one holomorphic chart, and every route above uses them.
 
 ### `Geometry/Symplectic/Weinstein/Complement/`
 
@@ -16123,6 +16499,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
+| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/Core.lean` | 14d20 | 250 |
+| 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
+| 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
 | 15a | Design: stable discs | this file | 15 | — |
 | 15b | The bounded parameter derivative of local stable solutions | `LyapunovPerron/ParameterDerivative.lean` | 15a | 250 |
@@ -16151,6 +16530,10 @@ In this order; each is blocked by the ones listed. All are parts of
 | 18g4 | Gluing local Weinstein homotopies with disjoint supports | `Weinstein/Homotopy.lean` | 18g3 | 350 |
 | 18g | Removing birth–death points | `Handle/Homotopy/BirthDeath.lean` | 18g2, 18g4 | 200 |
 | 18 | Normal forms of Weinstein homotopies | `Weinstein/Rescale.lean`, `Handle/Homotopy/` | 18a, 18d, 18f, 18g | — |
+| 19a | Analytic approximation on a compact set of a Euclidean space | `Analysis/Analytic/HeatApproximation.lean` | — | 350 |
+| 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
+| 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
+| 19d | Design: real analytic approximation into a complex manifold | this file | — | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
@@ -16239,3 +16622,9 @@ Theorem 13.9 that the page omits, records it in `ERRATA.md`.
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017],
   Theorems 1 and 2, Remark 3, Corollary 4, Section A (Proposition 5, Lemma 7,
   Corollary 8), Sections B and C.
+* H. Grauert, *On Levi's problem and the imbedding of real-analytic
+  manifolds*, Ann. of Math. 68 (1958), 460–472; C. B. Morrey, *The
+  analytic embedding of abstract real-analytic manifolds*, Ann. of Math.
+  68 (1958), 159–201; L. Hörmander, J. Wermer, *Uniform approximation on
+  compact sets in $\mathbb C^n$*, Math. Scand. 23 (1968), 5–21: the routes
+  to the real analytic approximation into a complex manifold (issue 19d).
