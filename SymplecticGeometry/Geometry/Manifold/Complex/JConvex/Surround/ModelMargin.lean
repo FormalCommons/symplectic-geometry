@@ -505,13 +505,10 @@ theorem symm_bentSurroundMax_modelDisc_lt_neg_one (hγ : γ ∈ Ioc 0 (1 / 100))
 /-- **The smoothed maximum inside the bent hypersurface is differentiable**, for
 `γ ∈ (0, 1 / 100]` and differentiable `g₀`. -/
 theorem differentiable_bentSurroundMax (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : Differentiable ℝ g₀) :
-    Differentiable ℝ (bentSurroundMax k m γ g₀) := fun p ↦ by
+    Differentiable ℝ (bentSurroundMax k m γ g₀) := by
   rw [bentSurroundMax_eq]
-  exact (hasFDerivAt_smoothedMax_weighted
-    ((contDiff_modelHandle (n := 1) 1 64).differentiable one_ne_zero p).hasFDerivAt
-    ((hg₀ _).hasDerivAt.comp_hasFDerivAt p (((contDiff_bentSurroundLevel hγ).comp
-      contDiff_shape).differentiable (by simp) p).hasFDerivAt)).differentiableAt
-
+  exact ((contDiff_modelHandle (n := 1) 1 64).differentiable one_ne_zero).smoothedMax
+    (hg₀.comp (((contDiff_bentSurroundLevel hγ).comp contDiff_shape).differentiable (by simp))) 1
 /-- **The smoothed maximum inside the bent hypersurface has no critical point where the function
 inside the bent hypersurface vanishes.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with
 `0 < g₀'` everywhere and `g₀ 0 = 64 γ² + 2`, the differential of `bentSurroundMax k m γ g₀`
@@ -567,27 +564,19 @@ theorem eq_zero_of_fderiv_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100))
     simp only [H, Function.comp_apply, bentSurroundMax_def, modelHandle_def, hx]
   have hHd : DifferentiableAt ℝ (bentHandleLevel γ) (shape p) :=
     (contDiff_bentHandleLevel hγ).differentiable (by simp) _
-  have hH : HasFDerivAt H _ (shape p) := hasFDerivAt_smoothedMax_weighted (δ := 1)
-    (((hasFDerivAt_snd (𝕜 := ℝ) (p := shape p)).const_mul 64).sub
-      ((hasFDerivAt_fst (𝕜 := ℝ) (p := shape p)).const_mul 1))
-    ((hg₀ _).hasDerivAt.comp_hasFDerivAt (shape p) hHd.hasFDerivAt)
-  refine absurd (hF.fderiv_eq.symm.trans hd) (fderiv_comp_shape_ne_zero hH.differentiableAt ?_ ?_)
+  have hf := ((hasFDerivAt_snd (𝕜 := ℝ) (p := shape p)).const_mul 64).sub
+    ((hasFDerivAt_fst (𝕜 := ℝ) (p := shape p)).const_mul 1)
+  have hg := (hg₀ _).hasDerivAt.comp_hasFDerivAt (shape p) hHd.hasFDerivAt
+  refine absurd (hF.fderiv_eq.symm.trans hd)
+    (fderiv_comp_shape_ne_zero (hf.differentiableAt.smoothedMax hg.differentiableAt 1) ?_ ?_)
   · have hb := hev.eq_of_nhds ▸ hlτ
     have hr := axisTurnRadius_mul_le_bentHandleLeaf hγ √(shape p).1
     have hr₀ := (axisTurnRadius_mul_bentHandleScale_pos hγ).le
     rw [bentHandleLevel_def] at hb
     nlinarith
-  · have hw := one_add_smoothedSign_div_two_mem_Icc 1
-      (64 * (shape p).2 - 1 * (shape p).1 - g₀ (bentHandleLevel γ (shape p)))
-    have hg := hg₀' (bentHandleLevel γ (shape p))
-    rw [hH.fderiv]
-    simp only [add_apply, smul_apply,
-      sub_apply, ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_fst',
-      fderiv_bentHandleLevel_apply hγ, smul_eq_mul, mul_zero, sub_zero, mul_one]
-    refine ne_of_gt ?_
-    rcases le_total 64 (deriv g₀ (bentHandleLevel γ (shape p))) with h | h
-    · nlinarith [mul_nonneg (sub_nonneg.2 hw.2) (sub_nonneg.2 h)]
-    · nlinarith [mul_nonneg hw.1 (sub_nonneg.2 h)]
+  · refine (fderiv_smoothedMax_apply_pos (v := ((0 : ℝ), (1 : ℝ))) hf hg ?_ ?_).ne'
+    · simp
+    · simpa [fderiv_bentHandleLevel_apply hγ] using hg₀' (bentHandleLevel γ (shape p))
 
 /-- **The level `-1` of the surrounding function inside the bent hypersurface is regular.** For
 `γ ∈ (0, 1 / 100]`, `0 < τ`, `g₀` differentiable with `0 < g₀'` everywhere and
