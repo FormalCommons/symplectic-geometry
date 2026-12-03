@@ -76,13 +76,16 @@ rises from `0` to `1 / 18` on `[-2 / 9, 0]` and falls back to `0` on `[21 / 100,
   margin `1 / 5` at every `y > 0`, by `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`:
   `Q'` vanishes unless `y > c - 2 / 9 ≥ 61 / 9`, so `Q' / y ≤ 1 / 100`, and `Q'' ≤ 1 / 2` with
   `Q ≤ 1.0113` leaves room in the curvature conditions. Its witness is
-  `SymplecticGeometry.axisTurn`, written in closed form through the truncation.
+  `SymplecticGeometry.axisTurn`, written in closed form through the truncation, and each of these
+  properties is also a lemma about `axisTurn` (`SymplecticGeometry.contDiff_axisTurn`,
+  `SymplecticGeometry.axisTurn_eqOn_Ici`, `SymplecticGeometry.isShapeLevelMarginAt_axisTurn_sub`
+  and their neighbours), with the end value written as `axisTurn (11 / 50)`.
 
 The leaf near the axis joins the turn to the Struwe piece by a smoothed minimum of width
 `w = 1 / 2000`.
 
-* `SymplecticGeometry.axisLeaf`: `v ↦ smoothedMin w (σ̂ v) (axisTurn v)`, where `σ̂` is
-  `struweOverR` on `(0, ∞)` and `1` on `(-∞, 0]`.
+* `SymplecticGeometry.axisLeaf`: `v ↦ smoothedMin w (σ̂ v) (axisTurn v)`, where
+  `σ̂ = SymplecticGeometry.struweOverRClamp` is `struweOverR` on `(0, ∞)` and `1` on `(-∞, 0]`.
 * Its values. Below `v = 1 / 1000` the turn is at most `1 - w`, so the leaf is the turn there
   (`SymplecticGeometry.axisLeaf_eventuallyEq_axisTurn`): the kink of `σ̂` at `0` is never seen,
   the leaf is the cylinder `κ₀` on `(-∞, -2 / 9]` (`SymplecticGeometry.axisLeaf_eqOn_Iic`) and
@@ -281,6 +284,33 @@ theorem hasDerivAt_struweOverR {v : ℝ} (hv : 0 < v) :
 theorem deriv_struweOverR {v : ℝ} (hv : 0 < v) :
     deriv struweOverR v = √(log (struweOverR v)) :=
   (hasDerivAt_struweOverR hv).deriv
+
+/-- **The slope of `struweOverR` near its start.** For `v > 0` with `struweOverR v ≤ 1.0118`,
+the slope `√(log (struweOverR v))` of `struweOverR` at `v` is at most `0.1087`, as
+`log x ≤ x - 1`. -/
+theorem deriv_struweOverR_le {v : ℝ} (hv : 0 < v) (h : struweOverR v ≤ 1.0118) :
+    deriv struweOverR v ≤ 0.1087 := by
+  rw [deriv_struweOverR hv, show (0.1087 : ℝ) = √(0.1087 ^ 2) by rw [sqrt_sq (by norm_num)]]
+  refine sqrt_le_sqrt ?_
+  have := log_le_sub_one_of_pos (zero_lt_one.trans (one_lt_struweOverR hv))
+  norm_num at h ⊢
+  linarith
+
+/-- **`struweOverR` has left `[1, 1.0118]` by `v = 11 / 50`.** For `11 / 50 ≤ v`,
+`1.0118 < struweOverR v`: otherwise `v = struweShape 1 1 0 (struweOverR v)` would be at most
+`2 * 1.0118 * 0.1087 < 11 / 50`, by the upper bound `2 x √(log x)` on Struwe's shape. -/
+theorem lt_struweOverR_of_le {v : ℝ} (hv : 11 / 50 ≤ v) : 1.0118 < struweOverR v := by
+  have hv₀ : 0 < v := by linarith
+  by_contra! h
+  have h₁ := one_lt_struweOverR hv₀
+  have hs := deriv_struweOverR_le hv₀ h
+  rw [deriv_struweOverR hv₀] at hs
+  have hP := struweShape_le_two_mul_mul_sqrt_log h₁.le
+  rw [struweShape_struweOverR hv₀] at hP
+  have : struweOverR v * √(log (struweOverR v)) ≤ 1.0118 * 0.1087 :=
+    mul_le_mul h hs (sqrt_nonneg _) (by norm_num)
+  norm_num at this hv
+  linarith
 
 /-- For `v > 0`, the second derivative of `struweOverR` at `v` is `1 / (2 struweOverR v)`. -/
 theorem iteratedDeriv_two_struweOverR {v : ℝ} (hv : 0 < v) :
@@ -536,7 +566,8 @@ private theorem axisTurn_eq (v : ℝ) :
   rw [axisTurn_def, axisTurnRadius_eq, axisTurnRamp₁_def v, axisTurnRamp₂_def]
   ring
 
-private theorem contDiff_axisTurn : ContDiff ℝ ∞ axisTurn := by
+/-- The turn `SymplecticGeometry.axisTurn` is smooth. -/
+theorem contDiff_axisTurn : ContDiff ℝ ∞ axisTurn := by
   have h₂ := axisTurnRamp₂_spec.1.comp
     (contDiff_id.sub contDiff_const : ContDiff ℝ ∞ fun v : ℝ ↦ v - 11 / 50)
   rw [funext axisTurn_eq]
@@ -558,36 +589,42 @@ private theorem deriv_deriv_axisTurn (v : ℝ) : deriv (deriv axisTurn) v =
   rw [funext deriv_axisTurn]
   exact (h₁.sub h₂).deriv
 
-private theorem axisTurn_eqOn_Iic : EqOn axisTurn (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) :=
+/-- On `(-∞, -2 / 9]` the turn is the cylinder radius `SymplecticGeometry.axisTurnRadius`. -/
+theorem axisTurn_eqOn_Iic : EqOn axisTurn (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) :=
   fun v hv ↦ by
     have hv : v ≤ -2 / 9 := hv
     rw [axisTurn_eq, axisTurnRamp₁_spec.2.1 (mem_Iic.2 hv),
       axisTurnRamp₂_spec.2.1 (show v - 11 / 50 ≤ -1 / 100 by linarith), axisTurnRadius_eq]
     ring
 
-private theorem axisTurn_eqOn_Icc :
+/-- On `[0, 21 / 100]` the turn is `999 / 1000 + v / 18`. -/
+theorem axisTurn_eqOn_Icc :
     EqOn axisTurn (fun v ↦ 999 / 1000 + v / 18) (Icc 0 (21 / 100)) := fun v hv ↦ by
   rw [axisTurn_eq, axisTurnRamp₁_eq hv.1,
     axisTurnRamp₂_spec.2.1 (show v - 11 / 50 ≤ -1 / 100 by linarith [hv.2])]
   ring
 
-private theorem axisTurn_eqOn_Ici :
-    EqOn axisTurn (fun _ ↦ 999 / 1000 + 11 / 900 - axisTurnRamp₂ 0) (Ici (11 / 50)) :=
-  fun v hv ↦ by
-    have hv : 11 / 50 ≤ v := hv
-    rw [axisTurn_eq, axisTurnRamp₁_eq (by linarith),
-      axisTurnRamp₂_eq (show 0 ≤ v - 11 / 50 by linarith)]
-    ring
+private theorem axisTurn_eq_of_le {v : ℝ} (hv : 11 / 50 ≤ v) :
+    axisTurn v = 999 / 1000 + 11 / 900 - axisTurnRamp₂ 0 := by
+  rw [axisTurn_eq, axisTurnRamp₁_eq (by linarith),
+    axisTurnRamp₂_eq (show 0 ≤ v - 11 / 50 by linarith)]
+  ring
 
-private theorem axisTurn_end_mem_Icc :
-    999 / 1000 + 11 / 900 - axisTurnRamp₂ 0 ∈ Icc (1.0106 : ℝ) 1.0113 := by
+/-- On `[11 / 50, ∞)` the turn is constant, equal to its value at `11 / 50`. -/
+theorem axisTurn_eqOn_Ici : EqOn axisTurn (fun _ ↦ axisTurn (11 / 50)) (Ici (11 / 50)) :=
+  fun _ hv ↦ by rw [axisTurn_eq_of_le hv, axisTurn_eq_of_le le_rfl]
+
+/-- The constant value of the turn on `[11 / 50, ∞)` lies in `[1.0106, 1.0113]`. -/
+theorem axisTurn_end_mem_Icc : axisTurn (11 / 50) ∈ Icc (1.0106 : ℝ) 1.0113 := by
+  rw [axisTurn_eq_of_le le_rfl]
   obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -, -⟩ := axisTurnRamp₂_spec
   have h₁ := hle 0
   have h₀ := hnn 0
   norm_num at h₁ ⊢
   constructor <;> linarith
 
-private theorem deriv_axisTurn_mem_Icc (v : ℝ) : deriv axisTurn v ∈ Icc 0 (1 / 18) := by
+/-- The slope of the turn lies in `[0, 1 / 18]`. -/
+theorem deriv_axisTurn_mem_Icc (v : ℝ) : deriv axisTurn v ∈ Icc 0 (1 / 18) := by
   obtain ⟨-, -, -, -, hb₁, hI₁, -⟩ := axisTurnRamp₁_spec
   obtain ⟨-, -, -, h₀₂, -, hI₂, -⟩ := axisTurnRamp₂_spec
   rw [deriv_axisTurn]
@@ -598,7 +635,8 @@ private theorem deriv_axisTurn_mem_Icc (v : ℝ) : deriv axisTurn v ∈ Icc 0 (1
     have := hI₂ (v - 11 / 50)
     constructor <;> linarith [this.1, this.2]
 
-private theorem deriv_axisTurn_eq_zero {v : ℝ} (hv : v ∉ Ioo (-2 / 9) (11 / 50)) :
+/-- The slope of the turn vanishes outside `(-2 / 9, 11 / 50)`. -/
+theorem deriv_axisTurn_eq_zero {v : ℝ} (hv : v ∉ Ioo (-2 / 9) (11 / 50)) :
     deriv axisTurn v = 0 := by
   obtain ⟨-, -, -, h₀₁, hb₁, -⟩ := axisTurnRamp₁_spec
   obtain ⟨-, -, -, h₀₂, hb₂, -⟩ := axisTurnRamp₂_spec
@@ -609,14 +647,16 @@ private theorem deriv_axisTurn_eq_zero {v : ℝ} (hv : v ∉ Ioo (-2 / 9) (11 / 
   · rw [hb₁ (show (0 : ℝ) ≤ v by linarith), hb₂ (show (0 : ℝ) ≤ v - 11 / 50 by linarith),
       sub_self]
 
-private theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤ 1 / 2 := by
+/-- The second derivative of the turn is at most `1 / 2`. -/
+theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤ 1 / 2 := by
   have h₁ := axisTurnRamp₁_spec.2.2.2.2.2.2.1 v
   have h₂ : 0 ≤ deriv (deriv axisTurnRamp₂) (v - 11 / 50) := axisTurnRamp₂_spec.2.2.1.deriv_nonneg
   rw [deriv_deriv_axisTurn]
   norm_num at h₁
   linarith
 
-private theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
+/-- On `[0, ∞)` the second derivative of the turn is at most `0`. -/
+theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
     deriv (deriv axisTurn) v ≤ 0 := by
   have h₁ : deriv (deriv axisTurnRamp₁) v = 0 := deriv_eq_zero_of_eventually_nhdsGE (by
     filter_upwards [self_mem_nhdsWithin] with x hx
@@ -626,15 +666,19 @@ private theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
   rw [deriv_deriv_axisTurn, h₁]
   linarith
 
-private theorem monotone_axisTurn : Monotone axisTurn :=
+/-- The turn is nondecreasing. -/
+theorem monotone_axisTurn : Monotone axisTurn :=
   monotone_of_deriv_nonneg (contDiff_axisTurn.differentiable (by simp))
     fun v ↦ (deriv_axisTurn_mem_Icc v).1
 
-private theorem axisTurn_mem_Icc (v : ℝ) : axisTurn v ∈ Icc (999 / 1000 - 1 / 81) 1.0113 :=
+/-- The values of the turn lie in `[999 / 1000 - 1 / 81, 1.0113]`. -/
+theorem axisTurn_mem_Icc (v : ℝ) : axisTurn v ∈ Icc (999 / 1000 - 1 / 81) 1.0113 :=
   ⟨axisTurnRadius_mem_Icc.1.trans (monotone_axisTurn.le_of_eqOn_Iic axisTurn_eqOn_Iic v),
     (monotone_axisTurn.ge_of_eqOn_Ici axisTurn_eqOn_Ici v).trans axisTurn_end_mem_Icc.2⟩
 
-private theorem isShapeLevelMarginAt_axisTurn_sub {c y : ℝ} (hc : 7 ≤ c) (hy : 0 < y) :
+/-- For `7 ≤ c` the curve `r = axisTurn (y - c)` over the height `y` has the margin `1 / 5` at
+every point `(y ^ 2, axisTurn (y - c) ^ 2)` with `y > 0`. -/
+theorem isShapeLevelMarginAt_axisTurn_sub {c y : ℝ} (hc : 7 ≤ c) (hy : 0 < y) :
     IsShapeLevelMarginAt (1 / 5) (shapeGraphOverR fun y ↦ axisTurn (y - c))
       (y ^ 2, axisTurn (y - c) ^ 2) := by
   have h := axisTurn_mem_Icc (y - c)
@@ -663,41 +707,49 @@ theorem exists_axisTurnProfile :
     fun _ hc _ hy ↦ isShapeLevelMarginAt_axisTurn_sub hc hy⟩
 
 
+/-- The Struwe piece `struweOverR v` for `v > 0`, clamped to `1` for `v ≤ 0`: the first argument
+of the smoothed minimum `SymplecticGeometry.axisLeaf`. -/
+def struweOverRClamp (v : ℝ) : ℝ :=
+  if 0 < v then struweOverR v else 1
+
+/-- The definition of `SymplecticGeometry.struweOverRClamp`. -/
+theorem struweOverRClamp_def (v : ℝ) :
+    struweOverRClamp v = if 0 < v then struweOverR v else 1 :=
+  (rfl)
+
+/-- For `v > 0` the clamped Struwe piece is `struweOverR v`. -/
+theorem struweOverRClamp_of_pos {v : ℝ} (hv : 0 < v) :
+    struweOverRClamp v = struweOverR v := by
+  rw [struweOverRClamp_def, ite_eq_left hv]
+
+/-- For `v ≤ 0` the clamped Struwe piece is `1`. -/
+theorem struweOverRClamp_of_nonpos {v : ℝ} (hv : v ≤ 0) : struweOverRClamp v = 1 := by
+  rw [struweOverRClamp_def, ite_eq_right hv.not_gt]
+
+/-- The clamped Struwe piece is at least `1`. -/
+theorem one_le_struweOverRClamp (v : ℝ) : 1 ≤ struweOverRClamp v := by
+  rcases lt_or_ge 0 v with h | h
+  · exact (struweOverRClamp_of_pos h).symm ▸ (one_lt_struweOverR h).le
+  · exact (struweOverRClamp_of_nonpos h).ge
+
+/-- Near each `v > 0` the clamped Struwe piece is `struweOverR`. -/
+theorem struweOverRClamp_eventuallyEq {v : ℝ} (hv : 0 < v) :
+    struweOverRClamp =ᶠ[𝓝 v] struweOverR := by
+  filter_upwards [Ioi_mem_nhds hv] with x hx
+  exact struweOverRClamp_of_pos hx
+
 /-- **The leaf near the axis, of width `1`.** The smoothed minimum, of width `1 / 2000`, of the
-Struwe piece `struweOverR v`, clamped to `1` for `v ≤ 0`, and the turn
+Struwe piece `SymplecticGeometry.struweOverRClamp v` and the turn
 `SymplecticGeometry.axisTurn v`. Read over the height `y = c + v`, it runs along the cylinder
 `r = κ₀` for `v ≤ -2 / 9`, turns up, follows Struwe's shape on `[1 / 10, 3 / 20]`, and is the
 constant end value of the turn from `v = 11 / 50` on, where Struwe's shape has passed it. -/
 def axisLeaf (v : ℝ) : ℝ :=
-  smoothedMin (1 / 2000) (if 0 < v then struweOverR v else 1) (axisTurn v)
+  smoothedMin (1 / 2000) (struweOverRClamp v) (axisTurn v)
 
 /-- The definition of `SymplecticGeometry.axisLeaf`. -/
 theorem axisLeaf_def (v : ℝ) :
-    axisLeaf v = smoothedMin (1 / 2000) (if 0 < v then struweOverR v else 1) (axisTurn v) :=
-  (rfl)
-
-/-- The Struwe piece clamped to `1` for `v ≤ 0`, the first argument of the smoothed minimum
-`SymplecticGeometry.axisLeaf`. -/
-private def struweOverRClamp (v : ℝ) : ℝ :=
-  if 0 < v then struweOverR v else 1
-
-private theorem axisLeaf_eq (v : ℝ) :
     axisLeaf v = smoothedMin (1 / 2000) (struweOverRClamp v) (axisTurn v) :=
   (rfl)
-
-private theorem struweOverRClamp_of_pos {v : ℝ} (hv : 0 < v) :
-    struweOverRClamp v = struweOverR v := by
-  simp only [struweOverRClamp, hv, ↓reduceIte]
-
-private theorem one_le_struweOverRClamp (v : ℝ) : 1 ≤ struweOverRClamp v := by
-  rcases lt_or_ge 0 v with h | h
-  · exact (struweOverRClamp_of_pos h).symm ▸ (one_lt_struweOverR h).le
-  · simp only [struweOverRClamp, h.not_gt, ↓reduceIte, le_refl]
-
-private theorem struweOverRClamp_eventuallyEq {v : ℝ} (hv : 0 < v) :
-    struweOverRClamp =ᶠ[𝓝 v] struweOverR := by
-  filter_upwards [Ioi_mem_nhds hv] with x hx
-  exact struweOverRClamp_of_pos hx
 
 /-- Below `v = 1 / 1000` the turn lies at least `1 / 2000` below `1`, so the leaf is the turn. -/
 private theorem axisLeaf_eqOn_Iio : EqOn axisLeaf axisTurn (Iio (1 / 1000)) := fun v hv ↦ by
@@ -705,7 +757,7 @@ private theorem axisLeaf_eqOn_Iio : EqOn axisLeaf axisTurn (Iio (1 / 1000)) := f
   have h₁ := monotone_axisTurn hv.le
   have h₂ : axisTurn (1 / 1000) = 999 / 1000 + 1 / 1000 / 18 :=
     axisTurn_eqOn_Icc ⟨by norm_num, by norm_num⟩
-  rw [axisLeaf_eq]
+  rw [axisLeaf_def]
   exact smoothedMin_eq_right (by norm_num) (by linarith [one_le_struweOverRClamp v])
 
 /-- **Near `(-∞, 0]` the leaf near the axis is the turn.** For `v < 1 / 1000`,
@@ -735,7 +787,7 @@ turn. -/
 private theorem axisLeaf_eventuallyEq_smoothedMin {v : ℝ} (hv : 0 < v) :
     axisLeaf =ᶠ[𝓝 v] fun x ↦ smoothedMin (1 / 2000) (struweOverR x) (axisTurn x) := by
   filter_upwards [struweOverRClamp_eventuallyEq hv] with x hx
-  rw [axisLeaf_eq, hx]
+  rw [axisLeaf_def, hx]
 
 /-- **The hand-over to the Struwe piece.** On `[1 / 10, 3 / 20]` the leaf near the axis is
 `struweOverR`: there the turn `999 / 1000 + v / 18` lies at least `1 / 2000` above
@@ -754,7 +806,7 @@ theorem axisLeaf_eqOn_struweOverR : EqOn axisLeaf struweOverR (Icc (1 / 10) (3 /
       have : v ^ 4 ≤ (3 / 20) ^ 4 := pow_le_pow_left₀ hv₀.le hv₂ 4
       norm_num at this ⊢
       linarith
-    rw [axisLeaf_eq, struweOverRClamp_of_pos hv₀,
+    rw [axisLeaf_def, struweOverRClamp_of_pos hv₀,
       axisTurn_eqOn_Icc ⟨hv₀.le, by linarith⟩]
     refine smoothedMin_eq_left (by norm_num) ?_
     nlinarith [mul_nonneg (sub_nonneg.2 hv₁) (sub_nonneg.2 hv₂)]
@@ -763,41 +815,13 @@ theorem axisLeaf_eqOn_struweOverR : EqOn axisLeaf struweOverR (Icc (1 / 10) (3 /
 theorem axisLeaf_mem_Icc (v : ℝ) : axisLeaf v ∈ Icc (0.986 : ℝ) 1.0113 := by
   have hQ := axisTurn_mem_Icc v
   have h₁ := one_le_struweOverRClamp v
-  have hm := min_sub_le_smoothedMin (δ := 1 / 2000) (by norm_num) (struweOverRClamp v)
-    (axisTurn v)
-  rw [← axisLeaf_eq] at hm
-  refine ⟨?_, (smoothedMin_le_right (by norm_num) _ _).trans hQ.2⟩
-  have : 999 / 1000 - 1 / 81 ≤ min (struweOverRClamp v) (axisTurn v) :=
-    le_min (by linarith [hQ.1]) hQ.1
-  calc (0.986 : ℝ) ≤ 999 / 1000 - 1 / 81 - 1 / 2000 / 2 := by norm_num
-    _ ≤ _ := by linarith
-
-/-- **The slope of `struweOverR` near its start.** For `v > 0` with `struweOverR v ≤ 1.0118`,
-the slope `√(log (struweOverR v))` of `struweOverR` at `v` is at most `0.1087`, as
-`log x ≤ x - 1`. -/
-theorem deriv_struweOverR_le {v : ℝ} (hv : 0 < v) (h : struweOverR v ≤ 1.0118) :
-    deriv struweOverR v ≤ 0.1087 := by
-  rw [deriv_struweOverR hv, show (0.1087 : ℝ) = √(0.1087 ^ 2) by rw [sqrt_sq (by norm_num)]]
-  refine sqrt_le_sqrt ?_
-  have := log_le_sub_one_of_pos (zero_lt_one.trans (one_lt_struweOverR hv))
-  norm_num at h ⊢
-  linarith
-
-/-- **`struweOverR` has left `[1, 1.0118]` by `v = 11 / 50`.** For `11 / 50 ≤ v`,
-`1.0118 < struweOverR v`: otherwise `v = struweShape 1 1 0 (struweOverR v)` would be at most
-`2 * 1.0118 * 0.1087 < 11 / 50`, by the upper bound `2 x √(log x)` on Struwe's shape. -/
-theorem lt_struweOverR_of_le {v : ℝ} (hv : 11 / 50 ≤ v) : 1.0118 < struweOverR v := by
-  have hv₀ : 0 < v := by linarith
-  by_contra! h
-  have h₁ := one_lt_struweOverR hv₀
-  have hs := deriv_struweOverR_le hv₀ h
-  rw [deriv_struweOverR hv₀] at hs
-  have hP := struweShape_le_two_mul_mul_sqrt_log h₁.le
-  rw [struweShape_struweOverR hv₀] at hP
-  have : struweOverR v * √(log (struweOverR v)) ≤ 1.0118 * 0.1087 :=
-    mul_le_mul h hs (sqrt_nonneg _) (by norm_num)
-  norm_num at this hv
-  linarith
+  rw [axisLeaf_def]
+  refine ⟨le_smoothedMin_of_add_le (by norm_num) ?_ ?_,
+    (smoothedMin_le_right (by norm_num) _ _).trans hQ.2⟩
+  · linarith
+  · have := hQ.1
+    norm_num at this ⊢
+    linarith
 
 /-- Where the leaf near the axis is not the turn alone, at `v > 0` with
 `struweOverR v ≤ axisTurn v + 1 / 2000`, the Struwe piece is at most `1.0118`. -/
@@ -899,7 +923,7 @@ theorem isShapeLevelMarginAt_axisLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ) 8) (
   have hσ₁ := one_lt_struweOverR hv
   have hm := isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp (ε := 1 / 10)
     (δ := 1 / 2000) h₁ h₂ (by linarith) (by norm_num) (by norm_num) ?_ ?_ ?_
-  · simpa only [add_sub_cancel_left, ← axisLeaf_eq] using hm
+  · simpa only [add_sub_cancel_left, ← axisLeaf_def] using hm
   · -- The Struwe piece, where it is within `1 / 2000` above the turn.
     intro hle
     simp only [add_sub_cancel_left, hclamp] at hle

@@ -3704,8 +3704,7 @@ containing `ι '' closedBall 0 1`:
     the leaf stays at `r ≤ (1 - 2 * w) * λ u`
     (`smoothedMin_le_right`), so it contains no segment of its own
     cylinder `r = δ` below its Struwe piece, and the corner point
-    `(R, r) = (c̃ u * δ, δ)` of that piece is not on it. The point lies on
-    another leaf, on that leaf's cylinder or turn, where it is smooth.
+    `(R, r) = (c̃ u * δ, δ)` of that piece is not on it.
     The leaves are disjoint because `∂ρ/∂u < 0` everywhere (below), as
     *The corner* of the route says; their distinct `δ` do not give it.
   - *The hand-over to the Struwe piece.* At `v = 1 / 9`,
