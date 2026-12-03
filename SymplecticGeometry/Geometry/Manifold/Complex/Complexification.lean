@@ -8,12 +8,17 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Geometry.Manifold.Complex.IdentityTheorem
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Analytic.Complexification.Basic
 import TauCeti.Analysis.Complex.PiBall
+import TauCeti.Geometry.Manifold.Complex.InverseFunction
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
 # Holomorphic extension of a real analytic map into a complex manifold
@@ -21,7 +26,10 @@ import TauCeti.Analysis.Complex.PiBall
 Let `M` be a complex manifold modelled on `𝓘(ℂ, E)`, seen as a real analytic manifold modelled on
 `𝓘(ℝ, E)` with the same charts (Tau Ceti's `IsManifold.restrictScalars_of_ne_zero`), and let `ι`
 be finite. A map `φ : (ι → ℝ) → M` that is `C^ω` extends holomorphically to a neighbourhood of the
-real points in `ι → ℂ`, and such an extension is unique.
+real points in `ι → ℂ`, and such an extension is unique. When `ι` has as many elements as the
+complex dimension of `M` and the real tangent images of `φ` are maximal totally real, the extension
+is a biholomorphism onto its image from a neighbourhood of the real points of a compact set on
+which `φ` is injective.
 
 ## Main results
 
@@ -33,6 +41,12 @@ real points in `ι → ℂ`, and such an extension is unique.
 * `ContMDiffOn.exists_complexification`: a map that is `C^ω` on an open set `U ⊆ ι → ℝ` agrees at
   the points of `U` with a map holomorphic on an open set `W ⊆ ι → ℂ` whose real points are
   exactly those of `U`.
+* `MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal`: at a real point where the real
+  tangent image of `φ` is maximal totally real, and `ι` has as many elements as the complex
+  dimension of `E`, the complex differential of a holomorphic extension `Φ` is bijective.
+* `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv`: if moreover `φ` is injective on a
+  compact set `K`, then `Φ` is injective, with bijective differentials, on an open neighbourhood of
+  the real points of `K`.
 
 The first is proved in a chart, from Tau Ceti's `AnalyticAt.exists_complexification_pi` applied to
 the coordinates in a real basis. The second applies the identity theorem
@@ -40,7 +54,13 @@ the coordinates in a real basis. The second applies the identity theorem
 `AnalyticAt.eventuallyEq_of_eventually_real`, read in a chart, giving a real point near which the
 maps agree. The third glues the local extensions as the proof of Tau Ceti's
 `AnalyticOnNhd.exists_complexification` does (its private gluing step
-`exists_complexification_of_local`, there for functions into a normed space).
+`exists_complexification_of_local`, there for functions into a normed space). For the fourth, the
+real differential of `φ` is the complex differential of `Φ` on real vectors (Tau Ceti's
+`MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply`), so the image of the
+complex differential contains the tangent image and its image under `i`, which span. The fifth
+applies Tau Ceti's holomorphic inverse function theorem
+`MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv` at the real points of `K`, and
+Tau Ceti's `Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn`.
 
 ## References
 
@@ -51,7 +71,7 @@ maps agree. The third glues the local extensions as the proof of Tau Ceti's
 public section
 
 open Set Metric Filter
-open scoped Topology Manifold ContDiff
+open scoped Topology Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
@@ -200,6 +220,94 @@ theorem _root_.ContMDiffOn.exists_complexification {φ : (ι → ℝ) → M} {U 
       (eventually_of_mem (isOpen_ball.mem_nhds hx) fun z' hz' ↦ hG x hz')
       |>.mdifferentiableWithinAt
   · rw [hG ⟨x, hx⟩ (mem_ball_self (hr _)), hΦφ ⟨x, hx⟩ x (mem_ball_self (hr _))]
+
+omit [T2Space M] in
+/-- **The differential of a holomorphic extension at a totally real point.** Let `Φ` be
+holomorphic at the real point of `x` and agree with `φ` at the real points near `x`, let `ι` have
+as many elements as the complex dimension of `E`, and let the image of the real differential of
+`φ` at `x` be maximal totally real for the complex structure of `M`. Then the complex differential
+of `Φ` at the real point of `x` is bijective. -/
+theorem _root_.MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal
+    {φ : (ι → ℝ) → M} {Φ : (ι → ℂ) → M} {x : ι → ℝ}
+    (hΦ : MDifferentiableAt 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ fun i ↦ (x i : ℂ))
+    (hΦφ : φ =ᶠ[𝓝 x] fun y ↦ Φ fun i ↦ (y i : ℂ))
+    (hcard : Fintype.card ι = Module.finrank ℂ E)
+    (htr : TauCeti.IsMaximalTotallyReal
+      ((TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+        (φ x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x).toLinearMap)) :
+    Function.Bijective (mfderiv 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ fun i ↦ (x i : ℂ)) := by
+  set D : (ι → ℂ) →L[ℂ] E := mfderiv 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ fun i ↦ (x i : ℂ)
+  let u : (ι → ℝ) →L[ℝ] (ι → ℂ) := ContinuousLinearMap.piMap fun _ ↦ Complex.ofRealCLM
+  have hu (y : ι → ℝ) : u y = fun i ↦ (y i : ℂ) := by
+    ext i; simp [u]
+  -- the real derivative of `φ` is that of `Φ` along the real points
+  have hR : MDifferentiableAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) Φ (u x) := by
+    simpa only [modelWithCornersSelf_restrictScalars, hu] using hΦ.restrictScalars ℝ
+  have hD (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x v = D (u v) := by
+    have hcomp : (fun y : ι → ℝ ↦ Φ fun i ↦ (y i : ℂ)) = Φ ∘ u := by
+      ext y; simp [hu]
+    rw [hΦφ.mfderiv_eq, hcomp, mfderiv_comp x hR u.mdifferentiableAt, u.mfderiv_eq]
+    have := hΦ.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ (u v)
+    simp only [hu] at this ⊢
+    exact this
+  set L : (ι → ℝ) →L[ℝ] E := mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x
+  have hJ : TauCeti.IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
+      (LinearMap.range L.toLinearMap) := by
+    rw [TauCeti.SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold] at htr
+    -- `htr` states this with the module instances of the tangent spaces, which are `E`'s
+    exact htr
+  have hsurj : Function.Surjective D := by
+    intro w
+    obtain ⟨⟨⟨a, v₁, rfl⟩, ⟨b, ⟨b', ⟨v₂, rfl⟩, rfl⟩⟩⟩, rfl, -⟩ := hJ.existsUnique_add w
+    refine ⟨u v₁ + Complex.I • u v₂, ?_⟩
+    simp only [map_add, map_smul, ContinuousLinearMap.coe_coe, smul_apply,
+      ContinuousLinearMap.id_apply]
+    rw [← hD, ← hD]
+    -- the two sides differ only in the module instances of the tangent spaces, which are `E`'s
+    rfl
+  refine ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).2 hsurj, hsurj⟩
+  simp [hcard]
+
+/-- **A holomorphic extension is biholomorphic near a compact totally real set.** Let `Φ` be
+holomorphic on an open set `W ⊆ ι → ℂ` and agree with `φ` at the real points of an open set
+`U ⊆ ι → ℝ`, all of which lie in `W`, and let `ι` have as many elements as the complex dimension of
+`E`. If `K ⊆ U` is compact, `φ` is injective on `K`, and the image of the real differential of `φ`
+at each point of `K` is maximal totally real for the complex structure of `M`, then there is an
+open `V ⊆ W` containing the real points of `K` on which `Φ` is injective with bijective complex
+differentials. By `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv`, `Φ` is then a
+biholomorphism from `V` onto its image, which is open. -/
+theorem _root_.MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv
+    {φ : (ι → ℝ) → M} {U : Set (ι → ℝ)} {W : Set (ι → ℂ)} {Φ : (ι → ℂ) → M}
+    (hΦ : MDifferentiableOn 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ W) (hW : IsOpen W) (hU : IsOpen U)
+    (hUW : ∀ x ∈ U, (fun i ↦ (x i : ℂ)) ∈ W) (hΦφ : ∀ x ∈ U, Φ (fun i ↦ (x i : ℂ)) = φ x)
+    (hcard : Fintype.card ι = Module.finrank ℂ E) {K : Set (ι → ℝ)} (hK : IsCompact K)
+    (hKU : K ⊆ U) (hinj : InjOn φ K)
+    (htr : ∀ x ∈ K, TauCeti.IsMaximalTotallyReal
+      ((TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+        (φ x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x).toLinearMap)) :
+    ∃ V : Set (ι → ℂ), IsOpen V ∧ V ⊆ W ∧ (∀ x ∈ K, (fun i ↦ (x i : ℂ)) ∈ V) ∧ InjOn Φ V ∧
+      ∀ z ∈ V, Function.Bijective (mfderiv 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ z) := by
+  have hcont : Continuous fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ) :=
+    continuous_pi fun i ↦ Complex.continuous_ofReal.comp (continuous_apply i)
+  -- `Φ` is injective on the real points of `K`, and a local biholomorphism at each of them
+  have hinj' : InjOn Φ ((fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ)) '' K) :=
+    (hinj.congr fun x hx ↦ (hΦφ x (hKU hx)).symm).image_of_comp
+  have hloc : ∀ z ∈ (fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ)) '' K,
+      IsLocalDiffeomorphAt 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) 1 Φ z := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hWx := hW.mem_nhds (hUW x (hKU hx))
+    refine hΦ.isLocalDiffeomorphAt_of_bijective_mfderiv hWx
+      ((hΦ.mdifferentiableAt hWx).bijective_mfderiv_of_isMaximalTotallyReal ?_ hcard (htr x hx))
+    filter_upwards [hU.mem_nhds (hKU hx)] with y hy using (hΦφ y hy).symm
+  obtain ⟨V, hVo, hKV, hVinj, hVloc⟩ :=
+    hinj'.exists_isOpen_superset_isLocalDiffeomorphOn (hK.image hcont) hloc
+  refine ⟨V ∩ W, hVo.inter hW, inter_subset_right,
+    fun x hx ↦ ⟨hKV (mem_image_of_mem _ hx), hUW x (hKU hx)⟩, hVinj.mono inter_subset_left,
+    fun z hz ↦ ?_⟩
+  exact (hΦ.isLocalDiffeomorphAt_iff_bijective_mfderiv (hW.mem_nhds hz.2) one_ne_zero).1
+    (hVloc ⟨z, hz.1⟩)
 
 end SymplecticGeometry
 

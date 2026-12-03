@@ -14973,14 +14973,14 @@ costs no more in `C^r`, so it is stated for every `r`.
   Expected size: 350 lines.
 
   Issue 19c, the extension is biholomorphic near a compact set.
-  `ContMDiffOn.exists_injOn_complexification`: assume moreover
+  `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv`: assume
   `Fintype.card ι = Module.finrank ℂ E`, that the tangent images of `φ`
-  on `U` are maximal totally real for the complex structure of `M` (Tau
+  on `K` are maximal totally real for the complex structure of `M` (Tau
   Ceti's `IsMaximalTotallyReal`, applied as `IsMaximalTotallyRealMap` does
-  to `ofComplexManifold E M`), and let `Φ` be holomorphic on `W` and equal
-  to `φ` at the real points of `U`. Then for every compact `K ⊆ U` on
-  which `φ` is injective there is an open `V ⊆ W` containing the real
-  points of `K` such that `Φ` is injective on `V` and `mfderiv Φ z` is
+  to `ofComplexManifold E M`), and let `Φ` be holomorphic on an open `W` that
+  contains the real points of `U`, and equal to `φ` there. Then for every
+  compact `K ⊆ U` on which `φ` is injective there is an open `V ⊆ W`
+  containing the real points of `K` such that `Φ` is injective on `V` and `mfderiv Φ z` is
   bijective for every `z ∈ V`, so that Tau Ceti's inverse function theorem
   makes `Φ` a biholomorphism of `V` onto an open set of `M`. Proof: at a
   real point the differential of `Φ` is the complex-linear extension of
