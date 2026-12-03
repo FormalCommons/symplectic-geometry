@@ -92,11 +92,11 @@ the blowdown.
 * `SymplecticGeometry.exists_isNormalizedAt`: on a Hausdorff σ-compact manifold, a symplectic
   form is normalized at every point, for some compatible `J`, radius and map. The map is the
   inverse of a Darboux chart onto `StdSpace (Fin (n + 1))`
-  (`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`), restricted to a closed ball
-  in its target; `J` is a compatible structure for which the inverse of the chart is
-  pseudoholomorphic from `J₀` at the points of that ball, Tau Ceti's relative extension of a
-  pushed-forward structure (`PartialDiffeomorph.exists_compatible_mfderiv_apply_eq`). This is
-  McDuff–Salamon, Remark 7.1.18 (i).
+  (`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq`),
+  restricted to a closed ball in its target; `J` is a compatible structure for which the inverse
+  of the chart is pseudoholomorphic from `J₀` at the points of that ball, Tau Ceti's relative
+  extension of a pushed-forward structure (`PartialDiffeomorph.exists_compatible_mfderiv_apply_eq`).
+  This is McDuff–Salamon, Remark 7.1.18 (i).
 * `SymplecticGeometry.IsNormalizedBallEmbedding.ballLift_of_mem_openNbhd`,
   `SymplecticGeometry.IsNormalizedBallEmbedding.ballLift_of_blowdown_ne_zero`: the two
   descriptions of the lift.
@@ -351,7 +351,8 @@ theorem exists_isNormalizedAt [T2Space M] [SigmaCompactSpace M] (hσ : σ.IsSymp
     Complex.finrank_real_pi _
   -- A Darboux chart `χ` onto `StdSpace (Fin (n + 1))` centred at `p₀`, and a closed ball `B(δ)`
   -- inside its target. The inverse of `χ` is a symplectic embedding of `B(δ)`.
-  obtain ⟨χ, hp, -, hp0, hχ⟩ := hσ.exists_darbouxChart_stdForm hE (s := univ) Filter.univ_mem
+  obtain ⟨χ, hp, hp0, hχ⟩ := hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq
+    (finrank_stdSpace.trans hE.symm) (stdForm (Fin (n + 1))) p₀
   obtain ⟨ε, hε, hεt⟩ := isOpen_iff.1 χ.open_target 0 (hp0 ▸ χ.map_source hp)
   have hδt : closedBall (0 : StdSpace (Fin (n + 1))) (ε / 2) ⊆ χ.target :=
     (closedBall_subset_ball (by linarith)).trans hεt
