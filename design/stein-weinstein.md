@@ -14919,8 +14919,8 @@ costs no more in `C^r`, so it is stated for every `r`.
 
   Steps. (1) Multiply `f` by a `ContDiffBump` equal to `1` near `K`; the
   product `h` is `C^r` with compact support and has the derivatives of
-  `f` on `K`. (2) `g_t = heatKernel t ⋆ h`: by induction from
-  `HasCompactSupport.hasFDerivAt_convolution_left`, its `i`-th derivative
+  `f` on `K`. (2) `g_t = heatKernel t ⋆ h`: by
+  `HasCompactSupport.iteratedFDeriv_convolution_right`, its `i`-th derivative
   is `heatKernel t ⋆ iteratedFDeriv ℝ i h`, and each
   `iteratedFDeriv ℝ i h` is bounded and uniformly continuous, so
   `tendstoUniformly_heatKernel_convolution` gives a `t` with all `r + 1`
