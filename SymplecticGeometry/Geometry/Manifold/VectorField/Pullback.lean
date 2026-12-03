@@ -270,6 +270,8 @@ theorem mpullback_subtypeVal_extendSectionByZero {U : Opens M}
       (TauCeti.extendSectionByZero (V := TangentSpace I) X) = X := by
   funext x
   rw [mpullback_subtypeVal_apply]
+  -- The tangent spaces of `U` and of `M` at `x` agree only after unfolding `TangentSpace`, so the
+  -- family of fibres is given and the lemma is applied with `exact`.
   exact TauCeti.extendSectionByZero_apply_coe (V := TangentSpace I) X x
 
 end VectorField
