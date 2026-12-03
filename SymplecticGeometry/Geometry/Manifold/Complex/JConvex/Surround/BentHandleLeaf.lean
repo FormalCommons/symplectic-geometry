@@ -54,11 +54,8 @@ in the range of labels of that statement. Its API, for `γ ∈ (0, 1 / 100]`:
 The margin of the leaf:
 
 * `SymplecticGeometry.isShapeLevelMarginAt_bentHandleLeaf`: for `R > 0` the leaf has the margin
-  `γ² / 13` at its point over `R`. From the height
-  `y_s = struweLineJoinThirdHeight δ γ ℓ₁ - δ / 4` on, this is
-  `SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`; below it the leaf is `bendLeaf δ ℓ₁ d`,
-  with the margin `d² / 50` of `SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, and
-  `γ² / 13 ≤ d² / 50` as `d ≥ 63 γ / 32`.
+  `γ² / 13` at its point over `R`, as `SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`
+  holds at every positive height.
 
 The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
 
@@ -128,6 +125,11 @@ def bentHandleLeaf (γ R : ℝ) : ℝ :=
 theorem bentHandleLeaf_def (γ R : ℝ) :
     bentHandleLeaf γ R = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) R :=
   (rfl)
+
+/-- `bentHandleLeaf_def` as an equality of functions. -/
+theorem bentHandleLeaf_eq_struweLineJoin (γ : ℝ) :
+    bentHandleLeaf γ = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) :=
+  funext (bentHandleLeaf_def γ)
 
 theorem bentHandleScale_pos (hγ : γ ∈ Ioc 0 (1 / 100)) : 0 < bentHandleScale γ := by
   have := sqrtJoinScale_pos hγ.1
@@ -208,8 +210,7 @@ theorem contDiff_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) : ContDiff ℝ �
   have hd := lineSqrtJoinSlope_pos hγ.1
   have hd₂ : lineSqrtJoinSlope γ ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
   have hδ := bentHandleScale_pos hγ
-  rw [show bentHandleLeaf γ = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) from
-    funext (bentHandleLeaf_def γ)]
+  rw [bentHandleLeaf_eq_struweLineJoin]
   refine contDiff_iff_contDiffAt.2 fun R ↦ ?_
   rcases lt_or_ge R 1 with h | h
   · exact (contDiff_bendLeaf hδ hd hd₂ _).contDiffAt.congr_of_eventuallyEq
@@ -230,8 +231,7 @@ theorem deriv_bentHandleLeaf_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
   have hδ := bentHandleScale_pos hγ
   have hδ' := mul_exp_mul_bentHandleScale_le hγ
   have hℓ := lineSqrtJoinCenter_mem_Icc hγ
-  rw [show bentHandleLeaf γ = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) from
-    funext (bentHandleLeaf_def γ)]
+  rw [bentHandleLeaf_eq_struweLineJoin]
   rcases lt_or_ge R (lineSqrtJoinCenter γ * (1 + sqrtJoinScale γ / 2)) with hB | hB
   · rw [(struweLineJoin_eventuallyEq_of_lt hB).deriv_eq]
     obtain ⟨h₀, h₁⟩ := deriv_bendLeaf_mem_Icc hδ hd hd₂ (lineSqrtJoinCenter γ) R
@@ -283,8 +283,7 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
   have hδ := bentHandleScale_pos hγ
   have hδ' := mul_exp_mul_bentHandleScale_le hγ
   have hℓ := lineSqrtJoinCenter_mem_Icc hγ
-  rw [show bentHandleLeaf γ = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) from
-    funext (bentHandleLeaf_def γ)]
+  rw [bentHandleLeaf_eq_struweLineJoin]
   set δ := bentHandleScale γ
   set ℓ₁ := lineSqrtJoinCenter γ
   set d := lineSqrtJoinSlope γ
@@ -305,41 +304,15 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
 /-! ### The margin -/
 
 /-- **The margin of the bent leaf of the model handle.** For `γ ∈ (0, 1 / 100]` and `R > 0`, the
-curve `r = bentHandleLeaf γ R` has the margin `γ² / 13` at its point over `R`. From the height
-`y_s = struweLineJoinThirdHeight δ γ ℓ₁ - δ / 4` on, this is
-`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`. Below `y_s` the leaf is
-`bendLeaf δ ℓ₁ d` near `R`, at most `ℓ₁ d³ / 2` there
-(`SymplecticGeometry.struweLineJoin_le_of_le`), so it has the margin `d² / 50` of
-`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, and `γ² / 13 ≤ d² / 50` as
-`d ≥ 63 γ / 32`. Here `δ = bentHandleScale γ`, `ℓ₁ = lineSqrtJoinCenter γ` and
-`d = lineSqrtJoinSlope γ`. -/
+curve `r = bentHandleLeaf γ R` has the margin `γ² / 13` at its point over `R`: this is
+`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin` at `δ = bentHandleScale γ` and
+`ℓ₁ = lineSqrtJoinCenter γ`. -/
 theorem isShapeLevelMarginAt_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ} (hR : 0 < R) :
     IsShapeLevelMarginAt (γ ^ 2 / 13) (shapeGraphOverR (bentHandleLeaf γ))
       (R ^ 2, bentHandleLeaf γ R ^ 2) := by
-  have hd := lineSqrtJoinSlope_pos hγ.1
-  have hd₂ : lineSqrtJoinSlope γ ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
-  have hdγ := mul_le_lineSqrtJoinSlope hγ
-  have hδ := bentHandleScale_pos hγ
-  have hδ' := mul_exp_mul_bentHandleScale_le hγ
-  have hℓ := lineSqrtJoinCenter_mem_Icc hγ
-  rw [show bentHandleLeaf γ = struweLineJoin (bentHandleScale γ) γ (lineSqrtJoinCenter γ) from
-    funext (bentHandleLeaf_def γ)]
-  set δ := bentHandleScale γ
-  set ℓ₁ := lineSqrtJoinCenter γ
-  set d := lineSqrtJoinSlope γ
-  set y := struweLineJoinThirdHeight δ γ ℓ₁ - δ / 4
-  rcases le_or_gt y R with hy | hy
-  · exact isShapeLevelMarginAt_struweLineJoin hγ hℓ hδ hδ' hy
-  -- Below `y`, the bent leaf.
-  have hyB : y ≤ ℓ₁ * (1 + sqrtJoinScale γ / 2) :=
-    (sub_le_self _ (by positivity)).trans (struweLineJoinThirdHeight_lt hγ hℓ.2 hδ hδ').le
-  have he := struweLineJoin_eventuallyEq_of_lt (δ' := δ) (ℓ' := ℓ₁) (hy.trans_le hyB)
-  refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
-  have hle := struweLineJoin_le_of_le hγ hℓ hδ hδ' (hy.le.trans hyB)
-  rw [struweLineJoin_of_le δ γ ℓ₁ (hy.le.trans hyB)] at hle
-  refine (isShapeLevelMarginAt_bendLeaf hδ hd hd₂ hδ' hR hle).mono ?_
-  rw [div_le_div_iff₀ (by norm_num) (by norm_num)]
-  nlinarith [hγ.1]
+  rw [bentHandleLeaf_eq_struweLineJoin]
+  exact isShapeLevelMarginAt_struweLineJoin hγ (lineSqrtJoinCenter_mem_Icc hγ)
+    (bentHandleScale_pos hγ) (mul_exp_mul_bentHandleScale_le hγ) hR
 
 /-! ### The leaf as a graph over `s` -/
 

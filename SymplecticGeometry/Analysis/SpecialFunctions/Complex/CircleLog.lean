@@ -9,7 +9,6 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Topology.Circle.FreeLoop
 public import SymplecticGeometry.Topology.Sets.Annulus
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Topology.Circle.FreeLoop
@@ -17,7 +16,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Topology.Covering.LiftOn
+import TauCeti.Topology.Covering.Convex
 
 /-!
 # Smooth real logarithms of circle-valued maps on an annulus
@@ -34,8 +33,8 @@ function `h` that is `C^n` on `A`
 (`Circle.exists_contDiffOn_exp_eq_of_circleDegree_eq_zero`).
 
 The proof pulls `u` back along the universal covering `Complex.exp` of `A` by the vertical strip
-`S = exp⁻¹ A`, which is convex, so simply connected. The lifting criterion for covering maps, in
-Tau Ceti's form for maps continuous on a set (`IsCoveringMap.exists_continuousOn_lift`), lifts
+`S = exp⁻¹ A`, which is convex. The lifting criterion for covering maps, in Tau Ceti's form for
+maps continuous on a convex set (`IsCoveringMap.exists_continuousOn_lift_of_convex`), lifts
 `u ∘ exp` through `Circle.exp` to a function `G` continuous on `S`. The lifts `G (w + 2πi)`
 and `G w` of the same map differ by a constant multiple of `2π` (Tau Ceti's
 `Circle.exists_int_forall_eq_add_of_exp_eq`), which on the line `Re w = log r` is the degree of
@@ -143,7 +142,6 @@ theorem exists_contDiffOn_exp_eq_of_circleDegree_eq_zero {n : WithTop ℕ∞} {a
   have hA : IsOpen A := (annulus ℂ a b).isOpen
   -- the strip `S = exp⁻¹ A` covers the annulus
   set S : Set ℂ := Complex.exp ⁻¹' A
-  have hSo : IsOpen S := hA.preimage Complex.continuous_exp
   have hSc : Convex ℝ S := by
     have : S = re ⁻¹' (Real.exp ⁻¹' Ioo a b) := by ext w; simp [S, A, norm_exp]
     rw [this]
@@ -152,10 +150,9 @@ theorem exists_contDiffOn_exp_eq_of_circleDegree_eq_zero {n : WithTop ℕ∞} {a
   have hrS : ((Real.log r : ℝ) : ℂ) ∈ S := by
     simp [S, A, norm_exp, Real.exp_log hr, har, hrb]
   have hshift (w : ℂ) : w + 2 * π * I ∈ S ↔ w ∈ S := by simp [S, exp_periodic w]
-  have : ContractibleSpace S := hSc.contractibleSpace ⟨_, hrS⟩
-  have : LocallyPathConnectedSpace S := hSo.locallyPathConnectedSpace
+  have : PreconnectedSpace S := Subtype.preconnectedSpace hSc.isPreconnected
   -- lift `u ∘ exp` through `Circle.exp` on `S`, and take the lift to be `0` off `S`
-  obtain ⟨G₀, hG₀c, -, hG₀⟩ := isCoveringMap_exp.exists_continuousOn_lift
+  obtain ⟨G₀, hG₀c, -, hG₀⟩ := isCoveringMap_exp.exists_continuousOn_lift_of_convex hSc
     (f := fun w ↦ u (Complex.exp w))
     (hu.continuousOn.comp Complex.continuous_exp.continuousOn fun _ hw ↦ hw) hrS (exp_arg _)
   classical

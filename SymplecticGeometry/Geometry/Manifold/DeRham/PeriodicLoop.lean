@@ -28,7 +28,8 @@ manifold, which may have a boundary. A curve `γ` with `γ 0 = γ 1` is first fl
 ends by the collared smooth transition `ρ = TauCeti.collaredSmoothTransition` and then
 periodized: `c t = γ (ρ (fract t))`, which is smooth by
 `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`. On `(0, 1)` the curve `c` is `γ ∘ ρ`,
-whose integral is that of `γ` by reparametrization invariance (`TauCeti.pathIntegral_comp`).
+whose integral is that of `γ` by reparametrization invariance
+(`TauCeti.pathIntegral_comp_of_contDiff`).
 
 The second needs a manifold without boundary, connected or not, and goes through the periods on
 `H₁(M; ℤ)` (`TauCeti.deRhamCohomology.homologyPeriod`), which determine a class of degree one.
@@ -85,9 +86,7 @@ theorem pathIntegral_comp_collaredSmoothTransition_fract [IsManifold I 1 M]
     (Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition)).mono
       ((uIoo_of_le zero_le_one).trans_subset Ioo_subset_Ico_self)
   rw [pathIntegral_congr_of_eqOn_uIoo hfr,
-    pathIntegral_comp hφ hγ (σ' := deriv collaredSmoothTransition)
-      (fun t _ ↦ (hρ.differentiable one_ne_zero t).hasDerivAt)
-      (hρ.continuous_deriv le_rfl).continuousOn,
+    pathIntegral_comp_of_contDiff hφ hγ hρ,
     collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
 /-- **Periodic loops detect exactness.** A closed smooth real `1`-form on a preconnected manifold

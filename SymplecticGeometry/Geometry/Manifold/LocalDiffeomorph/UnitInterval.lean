@@ -10,8 +10,8 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
+import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
@@ -26,9 +26,6 @@ apply to it directly.
 
 ## Main results
 
-* `ContDiffOn.isLocalDiffeomorphAt_fst_prodMk`: if `g : G × E → F` is smooth near a point and
-  its partial derivative in the second variable is invertible there, then
-  `(s, u) ↦ (s, g (s, u))` is a local diffeomorphism at that point.
 * `IsLocalDiffeomorphAt.restrict_unitInterval`: a local diffeomorphism `(s, u) ↦ (s, g (s, u))` of
   `ℝ × M → ℝ × N` restricts to a local diffeomorphism of `unitInterval × M → unitInterval × N`.
 * `ContMDiff.isLocalDiffeomorphAt_prodMk_unitInterval`: the pointwise version of the next result.
@@ -41,14 +38,10 @@ Near `(t₀, x₀)`, in the charts at `x₀` and at `f (t₀, x₀)`, the family
 `[a, b] × U`, for an interval `[a, b]` that is a neighbourhood of `t₀` in `[0, 1]`
 (`Continuous.exists_Icc_prod_extChartAt`, `ContMDiff.contDiffOn_extChartAt_comp_projIcc`).
 Seeley's extension (`SymplecticGeometry.exists_contDiffOn_eqOn_Icc_prod`) extends it to a map `g`
-smooth on `ℝ × U`. The map `(s, u) ↦ (s, g (s, u))` has a block triangular derivative at
-`(t₀, u₀)`, whose diagonal blocks are the identity and the derivative of `f (t₀, ·)` in charts, so
-it is invertible (Tau Ceti's `ContinuousLinearMap.isInvertible_iff_of_fst_comp_eq`) and the inverse
-function theorem (`TauCeti.isLocalDiffeomorphAt_of_fderiv_eq`) makes the map a local
-diffeomorphism. It preserves the time, so it restricts to `unitInterval × U`; composing with the
-charts gives the result. This adapts the proof of Tau Ceti's
-`TauCeti.isLocalDiffeomorph_fst_prodMk`, which works on boundaryless parameter manifolds, to the
-parameter space `[0, 1]`.
+smooth on `ℝ × U`. The derivative of `g (t₀, ·)` at `u₀` is that of `f (t₀, ·)` in charts,
+so it is invertible, and Tau Ceti's `TauCeti.isLocalDiffeomorphAt_fst_prodMk`, on the boundaryless
+parameter space `ℝ`, makes `(s, u) ↦ (s, g (s, u))` a local diffeomorphism. It preserves the
+time, so it restricts to `unitInterval × U`; composing with the charts gives the result.
 `Diffeomorph.contMDiff_symm_eval_unitInterval`, on the inverses of a family of diffeomorphisms, is
 a consequence.
 
@@ -62,35 +55,6 @@ public section
 
 open Set Filter Function
 open scoped Manifold ContDiff Topology
-
-/-- If `g : G × E → F` is `C^n` on an open set containing `p`, with `1 ≤ n`, and its partial
-derivative `fderiv ℝ g p ∘L inr` in the second variable is invertible, then
-`(s, u) ↦ (s, g (s, u))` is a `C^n` local diffeomorphism of `G × E → G × F` at `p`, for the
-products of the self-models of the factors. -/
-theorem ContDiffOn.isLocalDiffeomorphAt_fst_prodMk {G E F : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] [CompleteSpace G] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {n : WithTop ℕ∞} {g : G × E → F} {t : Set (G × E)}
-    {p : G × E} (hg : ContDiffOn ℝ n g t) (ht : IsOpen t) (hp : p ∈ t) (hn : 1 ≤ n)
-    (hinv : (fderiv ℝ g p ∘L ContinuousLinearMap.inr ℝ G E).IsInvertible) :
-    IsLocalDiffeomorphAt (𝓘(ℝ, G).prod 𝓘(ℝ, E)) (𝓘(ℝ, G).prod 𝓘(ℝ, F)) n
-      (fun q ↦ (q.1, g q)) p := by
-  -- Read the statement with the self-models of `G × E` and `G × F`, those of Tau Ceti's
-  -- `TauCeti.isLocalDiffeomorphAt_of_fderiv_eq`.
-  rw [← modelWithCornersSelf_prod, ← modelWithCornersSelf_prod, chartedSpaceSelf_prod,
-    chartedSpaceSelf_prod]
-  have hgd := ((hg.contDiffAt (ht.mem_nhds hp)).differentiableAt
-    (ne_of_gt (lt_of_lt_of_le zero_lt_one hn))).hasFDerivAt
-  -- The derivative of `(s, u) ↦ (s, g (s, u))` is block triangular, with invertible diagonal
-  -- blocks.
-  set T := (ContinuousLinearMap.fst ℝ G E).prod (fderiv ℝ g p)
-  have hT : T.IsInvertible := by
-    refine (ContinuousLinearMap.isInvertible_iff_of_fst_comp_eq
-      (ContinuousLinearMap.ext fun _ ↦ by simp [T])).2 ?_
-    convert hinv using 1
-    exact ContinuousLinearMap.ext fun _ ↦ by simp [T]
-  obtain ⟨L, hL⟩ := hT
-  exact TauCeti.isLocalDiffeomorphAt_of_fderiv_eq (contDiffOn_fst.prodMk hg) ht hp hn
-    (hL.trans (hasFDerivAt_fst.prodMk hgd).fderiv.symm)
 
 variable {E H M E' H' N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
@@ -181,23 +145,24 @@ theorem ContMDiff.isLocalDiffeomorphAt_prodMk_unitInterval {f : unitInterval × 
   have hg₀ : g ((t₀ : ℝ), u₀) = e' (f (t₀, x₀)) := by
     rw [hgf' ht₀ hu₀]
     simp only [u₀, e, extChartAt_to_inv]
-  -- The partial derivative of `g` in the space variable is the derivative of `f (t₀, ·)` in
-  -- charts, which is invertible.
-  have hgd := ((hg.contDiffAt (x := ((t₀ : ℝ), u₀))
-    (prod_mem_nhds univ_mem (hU.mem_nhds hu₀))).differentiableAt
-    (by simp)).hasFDerivAt
+  -- The derivative of the slice `g (t₀, ·)` at `u₀` is that of `f (t₀, ·)` in charts, which is
+  -- invertible.
   have hfd : HasFDerivAt (writtenInExtChartAt I J x₀ (fun x ↦ f (t₀, x)))
       (mfderiv I J (fun x ↦ f (t₀, x)) x₀) u₀ :=
     (((hd.mdifferentiableAt (by simp)).hasMFDerivAt).2).hasFDerivAt
       (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)
-  have hpartial : fderiv ℝ g ((t₀ : ℝ), u₀) ∘L ContinuousLinearMap.inr ℝ ℝ E =
+  have hslice : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') (fun u ↦ g ((t₀ : ℝ), u)) u₀ =
       mfderiv I J (fun x ↦ f (t₀, x)) x₀ :=
-    (hgd.comp u₀ (hasFDerivAt_prodMk_right (t₀ : ℝ) u₀)).congr_of_eventuallyEq hgt₀.symm
-      |>.unique hfd
+    (hfd.congr_of_eventuallyEq hgt₀).hasMFDerivAt.mfderiv
+  -- `g` is smooth for the product of the self-models of `ℝ` and `E`.
+  have hg' : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E') ∞ g (univ ×ˢ U) := by
+    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
+    exact hg.contMDiffOn
   have hK : IsLocalDiffeomorphAt (𝓘(ℝ).prod 𝓘(ℝ, E)) (𝓘(ℝ).prod 𝓘(ℝ, E')) ∞
       (fun q ↦ (q.1, g q)) ((t₀ : ℝ), u₀) :=
-    hg.isLocalDiffeomorphAt_fst_prodMk (isOpen_univ.prod hU) ⟨mem_univ _, hu₀⟩ (by simp)
-      (hpartial ▸ hd.isInvertible_mfderiv (by simp))
+    TauCeti.isLocalDiffeomorphAt_fst_prodMk hg' (isOpen_univ.prod hU) ⟨mem_univ _, hu₀⟩
+      BoundarylessManifold.isInteriorPoint (by simp)
+      (hslice ▸ hd.isInvertible_mfderiv (by simp))
   have hint : u₀ ∈ interior e.target :=
     (ModelWithCorners.isInteriorPoint_iff (I := I)).mp BoundarylessManifold.isInteriorPoint
   have hint' : g ((t₀ : ℝ), u₀) ∈ interior e'.target :=
