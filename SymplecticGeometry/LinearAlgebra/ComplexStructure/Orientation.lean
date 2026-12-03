@@ -32,8 +32,6 @@ orientation meets direct sums and short exact sequences of complex-linear maps.
   of `J` for two equal dimensions differ by reindexing.
 * `TauCeti.AlmostComplexStructure.orientation_prod`: the orientation of the direct sum `J₁ × J₂`
   is the product of the orientations of `J₁` and `J₂`.
-* `TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`: in real dimension two, a
-  basis `(e, J e)` induces the orientation of `J`.
 * `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
   real basis `(e, i e)` induces the canonical orientation of the complex vector space.
 * `TauCeti.AlmostComplexStructure.shortExact_orientation`: for a short exact sequence of
@@ -128,34 +126,6 @@ theorem orientation_prod (J₁ : AlmostComplexStructure V) (J₂ : AlmostComplex
   -- Both sides reindex the same orientation along casts between the same index types.
   rfl
 
-/-- In real dimension two, a basis `(e, J e)` induces the orientation of `J`. -/
-theorem orientation_eq_of_apply_one_eq (J : AlmostComplexStructure V) (hV : finrank ℝ V = 2)
-    (b : Basis (Fin 2) ℝ V) (hb : b 1 = J (b 0)) :
-    b.orientation = Orientation.reindex ℝ V (finCongr hV) (J.orientation rfl) := by
-  let := J.complexModule
-  have := J.complexModule_isScalarTower
-  have := J.finiteDimensional_complexModule
-  have h1 : 1 = finrank ℂ V := by
-    have := finrank_real_eq_two_mul_finrank_complex (V := V)
-    omega
-  -- The complex basis `(e)` of the complex line `(V, J)`, whose real basis is `(e, J e)`.
-  let c : Basis (Fin 1) ℂ V := basisOfLinearIndependentOfCardEqFinrank
-    (linearIndependent_unique_iff.2 (b.ne_zero 0) : LinearIndependent ℂ fun _ : Fin 1 ↦ b 0)
-    (by simpa using h1)
-  have he (k : Fin 2) : (TauCeti.complexRealIndexEquiv 1).symm k = (0, k) :=
-    (Equiv.symm_apply_eq _).2
-      (Fin.ext ((TauCeti.complexRealIndexEquiv_apply_val 1 0 k).trans (by simp)).symm)
-  have hc : c.complexToReal.reindex (TauCeti.complexRealIndexEquiv 1) = b := by
-    refine Basis.eq_of_apply_eq fun k ↦ ?_
-    rw [Basis.reindex_apply, he, Basis.complexToReal_apply]
-    fin_cases k
-    · simp [c]
-    · simp [c, hb]
-  rw [orientation_eq_complexOrientation, ← Orientation.reindex_trans, ← hc,
-    Basis.orientation_reindex, c.complexOrientation_eq_reindex h1]
-  -- Both sides reindex the same orientation along equal equivalences of index types.
-  rfl
-
 /-- On a complex line `E`, a real basis `(e, i e)` induces the canonical orientation
 `TauCeti.complexOrientation E` of `E`, reindexed to `Fin 2`. -/
 theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul
@@ -165,9 +135,9 @@ theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_
     c.orientation = Orientation.reindex ℝ E (finCongr (by rw [h])) (complexOrientation E) := by
   have := FiniteDimensional.trans ℝ ℂ E
   have hE : finrank ℝ E = 2 := SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one h
-  rw [orientation_eq_of_apply_one_eq (ofComplexModule E) hE c
-      (by rw [hc, ofComplexModule_apply]),
-    orientation_ofComplexModule, ← Orientation.reindex_trans]
+  rw [← (ofComplexModule E).orientation_eq_basis_orientation (n := 1) (b := c)
+      (fun i ↦ by fin_cases i; simpa [ofComplexModule_apply] using hc) hE,
+    orientation_eq_reindex _ hE, orientation_ofComplexModule, ← Orientation.reindex_trans]
   -- Both sides reindex the same orientation along casts between the same index types.
   rfl
 
