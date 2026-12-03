@@ -96,9 +96,8 @@ the trivialization of `σ`, together with the chain rule for `σ ∘ π`.
 The affine structure is Tau Ceti's for a commutative structure group,
 `TauCeti.PrincipalBundle.IsConnectionForm.add_mpullback_proj` and
 `TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_add_mpullback_proj`, applied to `α ξ₀`.
-The `𝔤`-valued form on the base that it gives is turned back into a real one by a left inverse of
-`r ↦ r ξ₀`, given by Mathlib's
-`ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional`, with
+The `𝔤`-valued form on the base that it gives is turned back into a real one by the inverse of
+`r ↦ r ξ₀`, `SymplecticGeometry.circleLieGeneratorEquiv.symm`, with
 `TauCeti.SmoothForm.mapCoeff_mapCoeff`.
 
 ## References
@@ -315,12 +314,11 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     ∃! a : SmoothForm IB B ℝ 1, β = α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
-  -- `r ↦ r ξ₀` is injective, so it has a continuous left inverse `L` in finite dimension.
-  obtain ⟨L, hL⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional
-    toSpanSingleton_circleLieGenerator_injective
+  -- `r ↦ r ξ₀` is `circleLieGeneratorEquiv`, whose inverse `L` is a left inverse of it.
+  set L := (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
   have hL' : L.comp (ContinuousLinearMap.toSpanSingleton ℝ
-      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) = ContinuousLinearMap.id ℝ ℝ :=
-    ContinuousLinearMap.ext hL
+      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) = ContinuousLinearMap.id ℝ ℝ := by
+    rw [← coe_circleLieGeneratorEquiv, ContinuousLinearEquiv.coe_symm_comp_coe]
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
   refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩

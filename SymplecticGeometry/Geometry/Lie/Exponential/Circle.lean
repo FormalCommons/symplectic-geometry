@@ -33,6 +33,8 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`.
 * `SymplecticGeometry.toSpanSingleton_circleLieGenerator_injective`: the map `r ↦ r • ξ₀` from
   `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of `𝓡 1`, with
   `ξ₀ = circleLieGenerator`, is injective.
+* `SymplecticGeometry.circleLieGeneratorEquiv`: the same map as a continuous linear equivalence
+  `ℝ ≃L[ℝ] EuclideanSpace ℝ (Fin 1)`.
 * `SymplecticGeometry.leftInvariantDerivationEquivGroupLieAlgebra_circleExpGenerator`: Tau Ceti's
   `circleExpGenerator` corresponds to `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circleLieGenerator`: the one-parameter subgroup of
@@ -65,12 +67,12 @@ theorem circleLieGenerator_def : circleLieGenerator = mfderiv 𝓘(ℝ) (𝓡 1)
 theorem circleLieGenerator_ne_zero : circleLieGenerator ≠ 0 := fun h ↦
   one_ne_zero (α := ℝ) <| injective_mfderiv_circleExp 0 (h.trans (map_zero _).symm)
 
-/-! The two lemmas below state `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`, as a continuous linear
-map into `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`,
-which is `GroupLieAlgebra (𝓡 1) Circle` by definition. The forms that this map is applied to by
-`SmoothForm.mapCoeff` need a normed coefficient space, and the tangent space carries no norm, so
-the codomain is the model vector space. As the two types agree only after unfolding, Mathlib's
-`ContinuousLinearMap.toSpanSingleton_apply` does not rewrite these terms, and
+/-! The declarations below state `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`, as a
+continuous linear map into `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with
+corners `𝓡 1`, which is `GroupLieAlgebra (𝓡 1) Circle` by definition. The forms that this map is
+applied to by `SmoothForm.mapCoeff` need a normed coefficient space, and the tangent space carries
+no norm, so the codomain is the model vector space. As the two types agree only after unfolding,
+Mathlib's `ContinuousLinearMap.toSpanSingleton_apply` does not rewrite these terms, and
 `toSpanSingleton_circleLieGenerator_apply` does. -/
 
 /-- The map `r ↦ r ξ₀` from `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the
@@ -88,6 +90,28 @@ theorem toSpanSingleton_circleLieGenerator_injective :
   fun a b h ↦ smul_left_injective ℝ circleLieGenerator_ne_zero
     ((toSpanSingleton_circleLieGenerator_apply a).symm.trans
       (h.trans (toSpanSingleton_circleLieGenerator_apply b)))
+
+/-- The map `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`, as a continuous linear equivalence from
+`ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`. -/
+def circleLieGeneratorEquiv : ℝ ≃L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+  (LinearMap.linearEquivOfInjective
+    (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator :
+      ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 1))
+    toSpanSingleton_circleLieGenerator_injective
+    (by rw [Module.finrank_self, finrank_euclideanSpace_fin])).toContinuousLinearEquiv
+
+/-- `circleLieGeneratorEquiv`, as a continuous linear map, is the map `r ↦ r ξ₀`, with
+`ξ₀ = circleLieGenerator`. -/
+theorem coe_circleLieGeneratorEquiv :
+    (circleLieGeneratorEquiv : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) =
+      ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator :=
+  (rfl)
+
+/-- `circleLieGeneratorEquiv` sends `r` to `r • ξ₀`, with `ξ₀ = circleLieGenerator`. -/
+@[simp]
+theorem circleLieGeneratorEquiv_apply (r : ℝ) :
+    circleLieGeneratorEquiv r = r • circleLieGenerator :=
+  toSpanSingleton_circleLieGenerator_apply r
 
 /-- The Lie algebra of `Circle` is a real vector space of dimension one. -/
 theorem finrank_groupLieAlgebra_circle :
