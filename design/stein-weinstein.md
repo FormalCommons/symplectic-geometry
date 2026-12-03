@@ -3221,7 +3221,7 @@ containing `ι '' closedBall 0 1`:
     below.
   - *The second density product as a property of a leaf.* In
     `ConvexShape/Margin.lean`, next to `IsShapeLevelMarginAt`, for `H`
-    differentiable at `q` with `0 < Hₜ` and `c = -Hₛ / Hₜ`:
+    differentiable at `q` with `Hₜ ≠ 0` and `c = -Hₛ / Hₜ`:
     `sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_one_div_deriv`: if the
     leaf of `H` through `q = (χ r ^ 2, r ^ 2)` is the graph of `χ`
     (`H (χ r' ^ 2, r' ^ 2) = H q` for `r'` near `r`), `χ`
