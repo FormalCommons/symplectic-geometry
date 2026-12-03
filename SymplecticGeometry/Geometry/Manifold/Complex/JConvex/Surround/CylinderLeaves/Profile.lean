@@ -196,7 +196,7 @@ theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ 
     Real.monotone_deriv_concaveTruncationRamp hδ5.le hs',
     fun x hx ↦ Real.deriv_concaveTruncationRamp_of_le_left hδ5.le hx,
     fun x hx ↦ Real.deriv_concaveTruncationRamp_of_right_le hδ5 hx, hSI,
-    monotone_of_deriv_nonneg (Real.differentiable_concaveTruncationRamp _ _ _) fun x ↦ (hSI x).1,
+    Real.monotone_concaveTruncationRamp hs' _ _,
     Real.concaveTruncationRamp_nonneg hδ5.le hs'⟩
 
 open TauCeti in
