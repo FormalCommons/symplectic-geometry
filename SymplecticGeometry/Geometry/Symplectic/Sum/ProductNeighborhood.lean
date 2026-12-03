@@ -330,11 +330,10 @@ theorem mem_symplecticNormalSpace_zeroSlice {τ : SmoothTwoForm J Q}
     (hτ : (τ.prod stdComplexSymplecticForm.constSmooth).IsNondegenerate) (q : Q)
     {v : TangentSpace (J.prod 𝓘(ℝ, ℂ)) (zeroSlice J Q q)} (hv : v.1 = 0) :
     v ∈ (zeroSlice J Q).symplecticNormalSpace hτ q ENat.coe_top_ne_zero := by
-  rw [SmoothEmbedding.symplecticNormalSpace_def]
-  refine SymplecticForm.mem_orthogonal_iff.2 fun u hu ↦ ?_
-  have hu2 : u.2 = 0 := (snd_eq_zero_iff_mem_tangentRange_zeroSlice q u).2 hu
-  rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply, SmoothTwoForm.eval₂_prod_eq_add, hv,
-    hu2]
+  refine SmoothEmbedding.mem_symplecticNormalSpace_iff.2 fun u ↦ ?_
+  have hu2 := (snd_eq_zero_iff_mem_tangentRange_zeroSlice q _).2
+    (((zeroSlice J Q).isImmersion.mem_tangentRange_iff q _ _).2 ⟨u, rfl⟩)
+  rw [SmoothTwoForm.eval₂_prod_eq_add, hv, hu2]
   exact (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_right τ _ _)
     (SmoothBundleForm.eval₂_zero_left _ _ _)).trans (add_zero 0)
 
