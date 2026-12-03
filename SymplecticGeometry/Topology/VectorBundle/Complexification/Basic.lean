@@ -9,7 +9,6 @@ public import TauCeti.Topology.VectorBundle.Complexification
 public import TauCeti.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.Algebra.Module.Complexification
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
-import SymplecticGeometry.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv
 import TauCeti.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Whitney
@@ -157,7 +156,7 @@ theorem continuous_complexificationProdEquiv_totalSpace :
       TotalSpace.mk' (Complexification F₁ × Complexification F₂)
         (E := (fun x ↦ ℂ ⊗[ℝ] E₁ x) ×ᵇ (fun x ↦ ℂ ⊗[ℝ] E₂ x)) v.proj
         (complexificationProdEquiv (E₁ v.proj) (E₂ v.proj) v.snd) := by
-  rw [Bundle.Prod.continuous_totalSpace_prod_iff]
+  rw [FiberBundle.Prod.continuous_iff]
   obtain ⟨hre, him⟩ := (continuous_complexification_totalSpace_iff (F := F₁ × F₂)
     (E := E₁ ×ᵇ E₂)).1 continuous_id
   constructor <;> refine (continuous_complexification_totalSpace_iff).2 ⟨?_, ?_⟩

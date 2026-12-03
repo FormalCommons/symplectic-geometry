@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import TauCeti.Topology.Homeomorph.Prod
 
 /-!
 # Extending trivializations compatible with a structure group
@@ -121,10 +122,8 @@ theorem exists_trivialization_twist (e : Trivialization Z p)
   have hgU := hg.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
   have hgU' := hg_inv.comp_contMDiff hincl fun q ↦ ⟨hU q.1.property, mem_univ _⟩
   -- `Ψ (x, v) = (x, (g x)⁻¹ v)` on `U × Z`; the twisted trivialization is `e` followed by `Ψ⁻¹`.
-  let Ψ : U × Z ≃ₜ U × Z :=
-    { toEquiv := (Equiv.refl U).prodShear fun x ↦ ((g x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).toEquiv
-      continuous_toFun := continuous_fst.prodMk hgU'.continuous
-      continuous_invFun := continuous_fst.prodMk hgU.continuous }
+  let Ψ : U × Z ≃ₜ U × Z := .prodShear (.refl U) (fun x ↦ ((g x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹).toEquiv)
+    hgU'.continuous hgU.continuous
   have hΨ (q : U × Z) : Ψ q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ q.2) := rfl
   have hΨ_symm (q : U × Z) : Ψ.symm q = (q.1, (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2) := rfl
   refine ⟨e.transFiberwiseHomeomorph hU Ψ.symm (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΨ),

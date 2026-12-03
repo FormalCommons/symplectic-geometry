@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Topology.Order.IntermediateValue
 
 /-!
 # An energy barrier for gradient-like fields, read in a chart
@@ -130,22 +131,11 @@ theorem mem_source_and_norm_centeredExtChartAt_le_of_tendsto (hX : IsGradientLik
   -- `a` is the last time before `b` at which `γ` is within `s` of `p` in the chart.
   have hcont : ContinuousOn (fun τ ↦ κ (γ τ)) (Icc 0 b) :=
     κ.continuousOn.comp hγc.continuousOn fun τ h ↦ (hsrc τ h).1
-  set B := Icc 0 b ∩ (fun τ ↦ κ (γ τ)) ⁻¹' closedBall 0 s
-  have hBbdd : BddAbove B := ⟨b, fun τ h ↦ h.1.2⟩
-  have haB : sSup B ∈ B :=
-    (hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_closedBall).csSup_mem
-      ⟨0, ⟨le_rfl, hb0.le⟩, mem_closedBall_zero_iff.2 hs⟩ hBbdd
-  set a := sSup B
-  have haB' : ‖κ (γ a)‖ ≤ s := mem_closedBall_zero_iff.1 haB.2
-  have hab : a < b := lt_of_le_of_ne haB.1.2 fun h ↦ by rw [h] at haB'; linarith
-  have hafter : Icc a b ⊆ Icc 0 b ∩ (fun τ ↦ κ (γ τ)) ⁻¹' {w | s ≤ ‖w‖} := by
-    rw [← closure_Ioc hab.ne]
-    refine closure_minimal (fun τ hτ ↦ ⟨⟨haB.1.1.trans hτ.1.le, hτ.2⟩, ?_⟩)
-      (hcont.preimage_isClosed_of_isClosed isClosed_Icc
-        (isClosed_le continuous_const continuous_norm))
-    by_contra hh
-    exact hτ.1.not_ge (le_csSup hBbdd ⟨⟨haB.1.1.trans hτ.1.le, hτ.2⟩,
-      mem_closedBall_zero_iff.2 (not_le.1 hh).le⟩)
+  obtain ⟨a, haI, haeq, hge⟩ := hcont.norm.exists_last_eq_of_le_of_lt hb0.le hs (hsr.trans_le hbr)
+  have haB' : ‖κ (γ a)‖ ≤ s := haeq.le
+  have hab : a < b := lt_of_le_of_ne haI.2 fun h ↦ by rw [h] at haB'; linarith
+  have hafter : Icc a b ⊆ Icc 0 b ∩ (fun τ ↦ κ (γ τ)) ⁻¹' {w | s ≤ ‖w‖} :=
+    fun τ hτ ↦ ⟨⟨haI.1.trans hτ.1, hτ.2⟩, hge τ hτ⟩
   -- Between `a` and `b`, `γ` crosses the annulus, and `f` rises by `c` times the displacement.
   have hmv := (hγ.isMIntegralCurveOn _).mul_norm_sub_le_sub (fun τ _ ↦ hf (γ τ)) hc hab.le
     (fun τ hτ ↦ mdifferentiableAt_centeredExtChartAt (hsrc τ (hafter hτ).1).1)
@@ -155,7 +145,7 @@ theorem mem_source_and_norm_centeredExtChartAt_le_of_tendsto (hX : IsGradientLik
   have hdisp : r - s ≤ ‖κ (γ b) - κ (γ a)‖ := by
     have := norm_sub_norm_le (κ (γ b)) (κ (γ a))
     linarith
-  have hfa : f (γ 0) ≤ f (γ a) := hmono haB.1.1
+  have hfa : f (γ 0) ≤ f (γ a) := hmono haI.1
   nlinarith [hle b, mul_le_mul_of_nonneg_left hdisp hc]
 
 /-- **Confinement near an isolated critical point.** Let `X` be continuous and gradient-like for a

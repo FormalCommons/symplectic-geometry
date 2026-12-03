@@ -11,6 +11,7 @@ public import TauCeti.Topology.Algebra.SymplecticGroup
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Analysis.Matrix.Polar.Deformation
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import TauCeti.Topology.UnitInterval.Half
 
 /-!
 # Continuous families of compatible complex structures on the standard model
@@ -109,8 +110,7 @@ theorem exists_continuous_GLSymplectic_smul_stdComplexStructure_eq {X : Type*}
     (GLSymplectic.symplecticGroupContinuousMulEquiv ι ℝ).continuous.comp
       (hScont.subtype_mk hSsymp)
   have hval (x : X) : ((Ss x : GL (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) = S x := by simp [Ss]
-  let half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
-  let Φ : X → GLSymplectic ι ℝ := fun x ↦ GLSymplectic.polarHomotopy (half, Ss x)
+  let Φ : X → GLSymplectic ι ℝ := fun x ↦ GLSymplectic.polarHomotopy (unitInterval.half, Ss x)
   refine ⟨fun x ↦ (Φ x)⁻¹,
     ((GLSymplectic.polarHomotopy (n := ι)).continuous.comp
       (continuous_const.prodMk hSscont)).inv, fun x ↦ ?_⟩
