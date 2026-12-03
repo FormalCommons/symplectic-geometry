@@ -690,8 +690,8 @@ lines.
    homomorphism* (`Family.lean`).
 5. **Fibre classes.** `FiberClass.lean`. Waits for 1.
 6. **The flux homomorphism.** `FluxHomomorphism.lean` and
-   `GroupTheory/TorsionLift.lean`. Waits for 3, for
-   *Flux homomorphism* (`Kernel.lean`) and for *Coupling forms*
+   `GroupTheory/TorsionLift.lean`. Waits for 3 and for
+   *Coupling forms*
    (`HamiltonianCoupling.lean`).
 7. **The characterization over loops.** `Characterization.lean`. Waits for
    2, 4, 5, 6 and for *Compatible symplectic forms* (`Thurston.lean`).

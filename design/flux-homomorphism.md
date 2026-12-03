@@ -5,14 +5,14 @@ part has no milestone of its own. It proves results from McDuff–Salamon
 [McDuffSalamon2017], §10.2, that *Coupling forms* and *Hamiltonian
 fibrations* (page `atlas/symplectic-fibrations.md`) use:
 
-- Theorem 10.2.5: on a closed symplectic manifold, a symplectic isotopy
-  with zero flux ends at a Hamiltonian diffeomorphism, and is homotopic
-  with fixed ends to a Hamiltonian isotopy. So the kernel of Tau Ceti's
-  endpoint flux is $\mathrm{Ham}$.
 - The countability of the flux group $\Gamma_\sigma$ (the paragraph after
   Definition 10.2.9).
 - Proposition 10.2.12: a smooth path of Hamiltonian diffeomorphisms is a
   Hamiltonian isotopy.
+
+Theorem 10.2.5, that a symplectic isotopy of a closed symplectic manifold
+with zero flux is homotopic to a Hamiltonian isotopy, so that the kernel of
+the endpoint flux is $\mathrm{Ham}$, is Tau Ceti's; the part only uses it.
 
 All declarations of Tau Ceti and Mathlib named below were checked against
 the pinned Tau Ceti `c9d170eed5a8` and its Mathlib. Paths of Tau Ceti files
@@ -113,8 +113,7 @@ These settle the questions that `DESIGN.md` leaves to this file.
    cohomology*. The flux is Tau Ceti's, with the page's sign. A closed
    manifold is `[CompactSpace M] [T2Space M] [J.Boundaryless]
    [FiniteDimensional ℝ E]`. Each statement takes only the hypotheses its
-   proof uses: Theorem 10.2.5 needs a symplectic `σ` but not a connected
-   `M`, and Proposition 10.2.12 and the countability need only a closed
+   proof uses: Proposition 10.2.12 and the countability need only a closed
    `σ`, and not a connected `M`.
 
 2. **Initial pieces of a diffeotopy.** For `T : unitInterval`,
@@ -123,38 +122,19 @@ These settle the questions that `DESIGN.md` leaves to this file.
    of $\phi$ up to time $T$; in period coordinates it is
    $\int_0^T\langle[\iota_{X_t}\sigma],c_i\rangle\,dt$ (from
    `flux_eq_mk_eulerianFluxForm`, with velocity $T\,X_{Tt}$). This is how
-   Theorem 10.2.5 and Proposition 10.2.12 differentiate a flux in time. A
+   Proposition 10.2.12 differentiates a flux in time. A
    diffeotopy that preserves `σ` at every time is Hamiltonian as soon as
    all its initial pieces have zero flux: the integrands then vanish, so
    every $\iota_{X_t}\sigma$ is exact, which is the library's criterion
    `isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms`.
 
-3. **The proof of Theorem 10.2.5** was McDuff–Salamon's, in Tau Ceti's
-   terms, until Tau Ceti's theorem replaced it; that theorem's homotopy
-   runs through maps preserving `σ`. Let `Φ` preserve `σ` at every time,
-   with zero flux. First
-   replace `Φ` by its reparametrization along a smooth transition function
-   that is constant near both ends (`reparam`, `reparam_homotopic`,
-   `flux_reparam`); then its velocity vanishes near both ends. Take the
-   period-dual basis classes $\theta_i$ (`periodDualBasis`) and symplectic fields
-   $Y_i$ with $[\iota_{Y_i}\sigma]=\theta_i$
-   (`IsNondegenerate.interiorClass_surjective`), complete since `M` is
-   compact. Let $g_i(t)$ be the $i$-th class coordinate of
-   $\iota_{X_t}\sigma$ and $A_i(t)=\int_0^tg_i$; these are smooth on
-   $\mathbb R$ once $g_i$ is extended by zero, and $A_i(1)=0$ because the
-   flux is zero. Let $\theta$ be the ordered flow of the $Y_i$ with times
-   $A_i$ (`orderedGlobalFlowDiffeotopy`) and $\Psi=$ `Φ.trans θ.symm`,
-   that is $\theta_t^{-1}\circ\phi_t$. The initial pieces of $\theta$ are
-   ordered flows with times $A_i(Tt)$, so by `flux_trans`, `flux_symm`
-   and `flux_orderedGlobalFlowDiffeotopy` every initial piece of $\Psi$ has
-   zero flux, and $\Psi$ is Hamiltonian by Decision 2. Since every
-   $A_i(1)=0$, $\theta$ ends at the identity, so $\Psi$ ends where `Φ`
-   does. And $\theta$ is homotopic to the constant diffeotopy relative to
-   both ends (`isHomotopy_orderedGlobalFlowDiffeotopy_refl`),
-   so `Φ` is homotopic to $\Psi$ (`Homotopic.trans_congr`).
-   The homotopy is stated with Tau Ceti's `Diffeotopy.Homotopic`, which
-   does not ask that the intermediate maps preserve `σ`. The construction
-   gives that as well, but nothing downstream uses it.
+3. **Theorem 10.2.5 is Tau Ceti's.** The part does not prove it: Tau Ceti's
+   `exists_isHamiltonian_homotopicWith_of_flux_eq_zero` gives, for a
+   nondegenerate `σ` and a diffeotopy `Φ` preserving `σ` at every time with
+   zero flux, a Hamiltonian diffeotopy homotopic to `Φ` through maps that
+   preserve `σ` (`HomotopicWith (diffeomorphStabilizer σ.val)`). Tau Ceti
+   also proves `final_mem_hamiltonianGroup_of_flux_eq_zero` and
+   `ker_endpointFlux` there.
 
 4. **The route to countability is through periods, not the Weinstein
    chart.** McDuff–Salamon argue that $\mathrm{Symp}_0$ is locally
@@ -213,7 +193,7 @@ New files of the library, with the topic of each:
 - `Geometry/Manifold/SmoothSingular/Rectangle.lean`: rectangle integrals of
   closed two-forms over doubly periodic maps are periods on
   $H_2(M;\mathbb Z)$.
-- `Geometry/Symplectic/Flux/Kernel.lean`: fluxes of initial pieces and the
+- `Geometry/Symplectic/Flux/Truncate.lean`: fluxes of initial pieces and the
   Hamiltonian criterion of Decision 2.
 - `Geometry/Symplectic/Flux/Countable.lean`: periods of fluxes of loops,
   and the countability of $\Gamma_\sigma$.
@@ -243,7 +223,7 @@ $\mathrm{Ham}$ are Tau Ceti's.
 Throughout, `[FiniteDimensional ℝ E] [J.Boundaryless] [T2Space M]
 [CompactSpace M]` unless said otherwise, and `σ : closedForms J M 2`.
 
-`Kernel.lean`:
+`Flux/Truncate.lean`:
 
 - `TauCeti.Diffeotopy.homologyPeriod_flux_truncate`: for `Φ` preserving
   `σ` at every time and an integral class $c\in H_1(M;\mathbb Z)$,
@@ -299,7 +279,7 @@ above).
   `DeRham/HomologyPeriod.lean`. Nothing of *Symplectic neighbourhoods*
   (Decision 4).
 - Used by: *Coupling forms* (`Family.lean`) and *Hamiltonian
-  fibrations* (`Kernel.lean`, and `Family.lean` with what it builds on).
+  fibrations* (`Family.lean` and what it builds on).
 
 ## Building issues
 
@@ -308,13 +288,13 @@ Each is a few hundred lines; each is blocked by the issues it names.
 1. **Truncations of diffeotopies.** `Diffeotopy/Truncate.lean`, all of
    it. About 250 lines. No blockers.
 2. **Fluxes of initial pieces and the Hamiltonian criterion.** In
-   `Kernel.lean`: `homologyPeriod_flux_truncate` and
+   `Flux/Truncate.lean`: `homologyPeriod_flux_truncate` and
    `isHamiltonian_of_forall_flux_truncate_eq_zero`. About 250 lines.
    Blocked by 1.
 3. **Theorem 10.2.5 and the kernel of the endpoint flux.** Now Tau Ceti's
    `exists_isHamiltonian_homotopicWith_of_flux_eq_zero`,
    `final_mem_hamiltonianGroup_of_flux_eq_zero` and `ker_endpointFlux`.
-   About 350 lines. Blocked by 2.
+   Nothing to build here.
 4. **Rectangle integrals as periods.** `SmoothSingular/Rectangle.lean`,
    all of it. About 350 lines. No blockers.
 5. **The flux group is countable.** `Countable.lean`. About 200 lines.
@@ -322,8 +302,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 6. **Smooth paths in $\mathrm{Ham}$.** `Family.lean`. About 200 lines.
    Blocked by 2 and 5.
 
-Issues 1 and 4 can start at once. *Coupling forms* waits for 6;
-*Hamiltonian fibrations* waits for 3 and 6.
+Issues 1 and 4 can start at once. *Coupling forms* and *Hamiltonian
+fibrations* wait for 6.
 
 ## References
 

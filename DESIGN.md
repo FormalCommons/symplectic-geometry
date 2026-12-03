@@ -3448,7 +3448,7 @@ Differential topology and complex analysis only; it waits for no part of
 ### 52. Flux homomorphism (needs `design/flux-homomorphism.md`)
 
 - **Files:** in Tau Ceti's folder `Geometry/Symplectic/Flux/`, beside the
-  library's `Hamiltonian.lean` and `CompactSupport.lean`: `Kernel.lean`
+  library's `Hamiltonian.lean` and `CompactSupport.lean`: `Truncate.lean`
   (fluxes of the initial pieces of a symplectic diffeotopy; McDuff–Salamon,
   Theorem 10.2.5, and the kernel $\mathrm{Ham}$ of `TauCeti.endpointFlux`
   are Tau Ceti's `TauCeti.Diffeotopy.exists_isHamiltonian_homotopicWith_of_flux_eq_zero`

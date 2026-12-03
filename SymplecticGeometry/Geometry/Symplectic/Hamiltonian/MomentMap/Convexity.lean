@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.FixedComponent
 /-!
 # The convexity theorem of Atiyah and Guillemin–Sternberg
 
-Let a torus `G` act smoothly on a compact connected symplectic manifold `(M, σ)` without
+Let a torus `G` act smoothly on a compact preconnected symplectic manifold `(M, σ)` without
 boundary, preserving `σ`, with moment map `μ : M → 𝔤*`. The theorem of Atiyah and
 Guillemin–Sternberg collects the following facts about `μ` and the fixed set `M^G`:
 
@@ -73,8 +73,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 /-- **The convexity theorem of Atiyah and Guillemin–Sternberg.** Let a torus `G` act smoothly on a
-compact connected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment map
-`μ`, in the sign for which `-μ` is a moment map in Tau Ceti's sense. Then:
+compact preconnected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment
+map `μ`, in the sign for which `-μ` is a moment map in Tau Ceti's sense. Then:
 
 * the fixed set `M^G` has finitely many connected components;
 * each of them is a symplectic submanifold of `M`, modelled on a subspace `L` of the model space;
