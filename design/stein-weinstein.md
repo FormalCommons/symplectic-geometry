@@ -4172,7 +4172,7 @@ containing `ι '' closedBall 0 1`:
       old ones, and each inequality of the iff, divided by `q`, follows
       from the old one, as `1 / q ≥ q`.
     - `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`: for `0 ≤ H`,
-      `0 < R - H`, `ρ` `C²` at `R - H` and `0 ≤ ρ'` there, the margin of
+      `0 < R - H`, `ρ` `C²` at `R - H`, `0 < ρ (R - H)` and `0 ≤ ρ'` there, the margin of
       `shapeGraphOverR ρ` at `((R - H) ^ 2, ρ (R - H) ^ 2)` gives that of
       `shapeGraphOverR fun R' ↦ ρ (R' - H)` at `(R ^ 2, ρ (R - H) ^ 2)`:
       `R` enters the iff only through `ρ' / R` and `ρ' ^ 3 / R`.
