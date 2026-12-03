@@ -294,7 +294,7 @@ theorem unitaryProjectivizationMoment_mk_apply (ξ : 𝔤[n]) {v : Fin (n + 1) �
   field_simp
 
 /-- `unitaryProjectivizationMoment n` is equivariant for the coadjoint representation of the
-matrix unitary Lie group. -/
+unitary group `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)`. -/
 theorem unitaryProjectivizationMoment_smul (g : unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
     unitaryProjectivizationMoment n (g • x) =
