@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweLineJoin
 
+import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+
 /-!
 # The bent leaf of the model handle
 
@@ -42,7 +45,8 @@ in the range of labels of that statement. Its API, for `γ ∈ (0, 1 / 100]`:
   on the bent leaf (`SymplecticGeometry.deriv_bendLeaf_mem_Icc`), with `3 / d ≤ 2 / γ`, and beyond
   in `[1 / 8, 2 / γ]` (`SymplecticGeometry.deriv_struweLineJoin_mem_Icc`). So it is monotone
   (`SymplecticGeometry.monotone_bentHandleLeaf`) and at least `κ₀ δ`
-  (`SymplecticGeometry.axisTurnRadius_mul_le_bentHandleLeaf`);
+  (`SymplecticGeometry.axisTurnRadius_mul_le_bentHandleLeaf`), so positive
+  (`SymplecticGeometry.bentHandleLeaf_pos`);
 * `SymplecticGeometry.exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le`: an absolute `C₀` with
   `|σ R σ''(R)| ≤ C₀ / γ²`, `σ = bentHandleLeaf γ`. Beyond the bent leaf this is
   `SymplecticGeometry.exists_struweLineJoin_mul_abs_iteratedDeriv_two_le`, and on the bent leaf
@@ -57,14 +61,33 @@ The margin of the leaf:
   with the margin `d² / 50` of `SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, and
   `γ² / 13 ≤ d² / 50` as `d ≥ 63 γ / 32`.
 
-Its level function is not part of this file.
+The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
+
+* `SymplecticGeometry.contDiff_bentHandleLeaf_sqrt_sq`: `T` is smooth on all of `ℝ`, as it is
+  constant for `s ≤ 1` (`SymplecticGeometry.bentHandleLeaf_sqrt_sq_of_le_one`), with its first
+  two derivatives in `SymplecticGeometry.deriv_bentHandleLeaf_sqrt_sq` for `s > 0`;
+* `SymplecticGeometry.bentHandleLevel γ q = q.2 - T q.1`, smooth on `ℝ × ℝ`
+  (`SymplecticGeometry.contDiff_bentHandleLevel`), unlike `shapeGraphOverR σ` at `t = 0`, with
+  `∂/∂t = 1`, and with the slope `T'` and `κ = -T''` on its zero level
+  (`SymplecticGeometry.slope_curvature_bentHandleLevel`);
+* `SymplecticGeometry.bentHandleLevel_eq_zero_iff_of_le`: in the quadrant, for `γ² ≤ t` or
+  `(1 + γ)² ≤ s`, its zero level is the standard level `64 t - s = -1`;
+* `SymplecticGeometry.isShapeLevelMarginAt_bentHandleLevel`: it has the margin `γ² / 13` at the
+  points of its zero level with `s ≥ 0`, that of the leaf for `s ≥ 1`
+  (`SymplecticGeometry.isShapeLevelMarginAt_iff_of_graph` for both level functions), and from
+  `T' = T'' = 0` for `s < 1`;
+* `SymplecticGeometry.exists_isLeviPosLevelMarginAt_bentHandleLevel`: an absolute `c > 0` such
+  that on the handle `t ≤ γ²`, `s ≤ (1 + γ)²` the level of `bentHandleLevel γ ∘ shape` has the
+  margin `c γ⁶` of `SymplecticGeometry.IsLeviPosLevelMarginAt`, by
+  `SymplecticGeometry.IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape` with a bound
+  `B` of order `1 / γ²` on the slope and on `s |κ|`.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   §4.7: Lemma 4.31 for the Struwe piece, Lemma 4.32 for the pieces that end on the standard leaf,
-  Proposition 4.33 for putting them together, and Theorem 4.2 for the hypersurface around the
-  cylinder.
+  Proposition 4.30 for the margin conditions read on the level function, Proposition 4.33 for
+  putting them together, and Theorem 4.2 for the hypersurface around the cylinder.
 -/
 
 public section
@@ -231,6 +254,11 @@ theorem axisTurnRadius_mul_le_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (R :
   · exact (bentHandleLeaf_of_le_one hγ h).ge
   · exact (bentHandleLeaf_of_le_one hγ le_rfl).symm.le.trans (monotone_bentHandleLeaf hγ h)
 
+/-- **The bent leaf of the model handle is positive** for `γ ∈ (0, 1 / 100]`. -/
+theorem bentHandleLeaf_pos (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) : 0 < bentHandleLeaf γ R :=
+  (mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) (bentHandleScale_pos hγ)).trans_le
+    (axisTurnRadius_mul_le_bentHandleLeaf hγ R)
+
 /-! ### The second derivative -/
 
 /-- **The second derivative of the bent leaf of the model handle.** There is an absolute `C₀` such
@@ -308,6 +336,292 @@ theorem isShapeLevelMarginAt_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) {R : 
   refine (isShapeLevelMarginAt_bendLeaf hδ hd hd₂ hδ' hR hle).mono ?_
   rw [div_le_div_iff₀ (by norm_num) (by norm_num)]
   nlinarith [hγ.1]
+
+/-! ### The leaf as a graph over `s` -/
+
+/-- **The bent leaf over `s`.** For `γ ∈ (0, 1 / 100]` and `s ≤ 1`,
+`bentHandleLeaf γ (√s) ^ 2 = (κ₀ δ) ^ 2`, with `κ₀ = axisTurnRadius` and
+`δ = bentHandleScale γ`. -/
+theorem bentHandleLeaf_sqrt_sq_of_le_one (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ} (hs : s ≤ 1) :
+    bentHandleLeaf γ (√s) ^ 2 = (axisTurnRadius * bentHandleScale γ) ^ 2 := by
+  rw [bentHandleLeaf_of_le_one hγ ((sqrt_le_sqrt hs).trans_eq sqrt_one)]
+
+/-- For `γ ∈ (0, 1 / 100]` and `s < 1`, the leaf over `s`, `s' ↦ bentHandleLeaf γ (√s') ^ 2`, is
+constant near `s`. -/
+theorem bentHandleLeaf_sqrt_sq_eventuallyEq (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ} (hs : s < 1) :
+    (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) =ᶠ[𝓝 s]
+      fun _ ↦ (axisTurnRadius * bentHandleScale γ) ^ 2 := by
+  filter_upwards [Iio_mem_nhds hs] with x hx using bentHandleLeaf_sqrt_sq_of_le_one hγ hx.le
+
+/-- **The leaf over `s` is smooth** on all of `ℝ`, for `γ ∈ (0, 1 / 100]`: it is constant for
+`s < 1`, and the composition of smooth maps for `s > 0`. -/
+theorem contDiff_bentHandleLeaf_sqrt_sq (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    ContDiff ℝ ∞ fun s ↦ bentHandleLeaf γ (√s) ^ 2 := by
+  refine contDiff_iff_contDiffAt.2 fun s ↦ ?_
+  rcases lt_or_ge s 1 with h | h
+  · exact contDiffAt_const.congr_of_eventuallyEq (bentHandleLeaf_sqrt_sq_eventuallyEq hγ h)
+  · exact ((contDiff_bentHandleLeaf hγ).contDiffAt.comp s
+      (contDiffAt_sqrt (by linarith))).pow 2
+
+/-- **The derivatives of the leaf over `s` near the core.** For `γ ∈ (0, 1 / 100]` and `s < 1`,
+the first and second derivatives of `s' ↦ bentHandleLeaf γ (√s') ^ 2` vanish at `s`. -/
+theorem deriv_bentHandleLeaf_sqrt_sq_of_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ} (hs : s < 1) :
+    deriv (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 ∧
+      iteratedDeriv 2 (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 := by
+  have he := bentHandleLeaf_sqrt_sq_eventuallyEq hγ hs
+  rw [he.deriv_eq, he.iteratedDeriv_eq, iteratedDeriv_const]
+  simp
+
+/-- **The derivatives of the leaf over `s`.** For `γ ∈ (0, 1 / 100]` and `s > 0`, write
+`R = √s`, `σ = bentHandleLeaf γ`, and `σ'`, `σ''` for its derivatives at `R`. Then
+`s' ↦ σ (√s') ^ 2` has the derivative `σ R σ' / R` and the second derivative
+`(2 σ'² + 2 σ R σ'') / (4 s) - 2 σ R σ' / (4 s R)` at `s`. -/
+theorem deriv_bentHandleLeaf_sqrt_sq (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ} (hs : 0 < s) :
+    deriv (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s =
+        bentHandleLeaf γ (√s) * deriv (bentHandleLeaf γ) (√s) / √s ∧
+      iteratedDeriv 2 (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s =
+        (2 * deriv (bentHandleLeaf γ) (√s) ^ 2 +
+            2 * bentHandleLeaf γ (√s) * iteratedDeriv 2 (bentHandleLeaf γ) (√s)) / (4 * s) -
+          2 * bentHandleLeaf γ (√s) * deriv (bentHandleLeaf γ) (√s) / (4 * s * √s) := by
+  set σ := bentHandleLeaf γ
+  have hσ : ContDiffAt ℝ 2 σ (√s) := (contDiff_bentHandleLeaf hγ).contDiffAt.of_le (by simp)
+  have hsq : ContDiffAt ℝ 2 (fun y : ℝ ↦ y ^ 2) (σ (√s)) := (contDiff_id.pow 2).contDiffAt
+  have hg : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ σ) (√s) := hsq.comp _ hσ
+  have hdg : deriv ((fun y : ℝ ↦ y ^ 2) ∘ σ) (√s) = 2 * σ (√s) * deriv σ (√s) := by
+    rw [deriv_comp _ (by fun_prop) (hσ.differentiableAt two_ne_zero)]
+    simp
+  have hd2g : iteratedDeriv 2 ((fun y : ℝ ↦ y ^ 2) ∘ σ) (√s) =
+      2 * deriv σ (√s) ^ 2 + 2 * σ (√s) * iteratedDeriv 2 σ (√s) := by
+    rw [iteratedDeriv_comp_two hsq hσ]
+    simp [iteratedDeriv_succ]
+  have hR : 0 < √s := sqrt_pos.2 hs
+  have e : (fun s' ↦ σ (√s') ^ 2) = ((fun y : ℝ ↦ y ^ 2) ∘ σ) ∘ fun s' ↦ √s' := rfl
+  refine ⟨?_, ?_⟩
+  · rw [e, deriv_comp _ (hg.differentiableAt two_ne_zero)
+      (hasDerivAt_sqrt hs.ne').differentiableAt, hdg, (hasDerivAt_sqrt hs.ne').deriv]
+    field_simp
+  · rw [e, iteratedDeriv_two_comp_sqrt hg hs, hdg, hd2g]
+
+/-! ### The level function -/
+
+/-- **The level function of the bent leaf of the model handle**: `t - σ (√s) ^ 2` at
+`q = (s, t)`, with `σ = bentHandleLeaf γ`. In the quadrant its zero level is the leaf
+`r = σ R`, `R = √s`, `r = √t`. Unlike `shapeGraphOverR σ`, it is smooth on all of `ℝ × ℝ`. -/
+def bentHandleLevel (γ : ℝ) (q : ℝ × ℝ) : ℝ :=
+  q.2 - bentHandleLeaf γ (√q.1) ^ 2
+
+theorem bentHandleLevel_def (γ : ℝ) (q : ℝ × ℝ) :
+    bentHandleLevel γ q = q.2 - bentHandleLeaf γ (√q.1) ^ 2 :=
+  (rfl)
+
+/-- A point lies on the zero level of `bentHandleLevel γ` if and only if it lies on the graph
+`t = bentHandleLeaf γ (√s) ^ 2`. -/
+theorem bentHandleLevel_eq_zero_iff {q : ℝ × ℝ} :
+    bentHandleLevel γ q = 0 ↔ bentHandleLeaf γ (√q.1) ^ 2 = q.2 := by
+  rw [bentHandleLevel_def, sub_eq_zero, eq_comm]
+
+/-- **The level function is smooth** on `ℝ × ℝ`, for `γ ∈ (0, 1 / 100]`. -/
+theorem contDiff_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    ContDiff ℝ ∞ (bentHandleLevel γ) := by
+  rw [show bentHandleLevel γ = fun q ↦ q.2 - bentHandleLeaf γ (√q.1) ^ 2 from
+    funext (bentHandleLevel_def γ)]
+  exact contDiff_snd.sub ((contDiff_bentHandleLeaf_sqrt_sq hγ).comp contDiff_fst)
+
+/-- **The differential of the level function.** For `γ ∈ (0, 1 / 100]`, the differential of
+`bentHandleLevel γ` at `q` sends `(a, b)` to `b - T' a`, with `T'` the derivative of the leaf
+over `s`, `s ↦ bentHandleLeaf γ (√s) ^ 2`, at `q.1`. So `∂/∂t = 1`. -/
+theorem fderiv_bentHandleLevel_apply (hγ : γ ∈ Ioc 0 (1 / 100)) (q : ℝ × ℝ) (a b : ℝ) :
+    fderiv ℝ (bentHandleLevel γ) q (a, b) =
+      b - deriv (fun s ↦ bentHandleLeaf γ (√s) ^ 2) q.1 * a := by
+  have hT := ((contDiff_bentHandleLeaf_sqrt_sq hγ).differentiable (by simp) q.1).hasDerivAt
+  have h := hasFDerivAt_snd.sub (hT.comp_hasFDerivAt q (hasFDerivAt_fst (𝕜 := ℝ) (p := q)))
+  rw [show bentHandleLevel γ = Prod.snd - (fun s ↦ bentHandleLeaf γ (√s) ^ 2) ∘ Prod.fst from
+    funext (bentHandleLevel_def γ), h.fderiv]
+  simp [mul_comm]
+
+/-- **The slope and `κ` of the level function.** For `γ ∈ (0, 1 / 100]` and `q` on the zero
+level of `bentHandleLevel γ`, the slope `c = -Hₛ / Hₜ` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ` of `H = bentHandleLevel γ` at `q` are `T'` and `-T''`, the
+first and second derivatives of the leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, at `q.1`. -/
+theorem slope_curvature_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ}
+    (hq : bentHandleLevel γ q = 0) :
+    -fderiv ℝ (bentHandleLevel γ) q (1, 0) / fderiv ℝ (bentHandleLevel γ) q (0, 1) =
+        deriv (fun s ↦ bentHandleLeaf γ (√s) ^ 2) q.1 ∧
+      (fderiv ℝ (fderiv ℝ (bentHandleLevel γ)) q (1, 0) (1, 0) +
+          2 * (-fderiv ℝ (bentHandleLevel γ) q (1, 0) / fderiv ℝ (bentHandleLevel γ) q (0, 1)) *
+            fderiv ℝ (fderiv ℝ (bentHandleLevel γ)) q (1, 0) (0, 1) +
+          (-fderiv ℝ (bentHandleLevel γ) q (1, 0) / fderiv ℝ (bentHandleLevel γ) q (0, 1)) ^ 2 *
+            fderiv ℝ (fderiv ℝ (bentHandleLevel γ)) q (0, 1) (0, 1)) /
+          fderiv ℝ (bentHandleLevel γ) q (0, 1) =
+        -iteratedDeriv 2 (fun s ↦ bentHandleLeaf γ (√s) ^ 2) q.1 :=
+  slope_curvature_eq_of_graph ((contDiff_bentHandleLevel hγ).contDiffAt.of_le (by simp))
+    (by simp [fderiv_bentHandleLevel_apply hγ])
+    ((contDiff_bentHandleLeaf_sqrt_sq hγ).contDiffAt.of_le (by simp))
+    (bentHandleLevel_eq_zero_iff.1 hq)
+    (Eventually.of_forall fun x ↦ by rw [hq, bentHandleLevel_def, sub_self])
+
+/-- **The standard part of the level.** For `γ ∈ (0, 1 / 100]` and `q` with `0 ≤ q.1` and
+`γ ^ 2 ≤ q.2` or `(1 + γ) ^ 2 ≤ q.1`, `q` lies on the zero level of `bentHandleLevel γ` if and
+only if it lies on the standard level `64 t - s = -1`. Where `R = √q.1 ≥ √(1 + 16 γ²)` the leaf
+is the standard one; below, it is at most `γ / 2`, so neither level passes through `q`. -/
+theorem bentHandleLevel_eq_zero_iff_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ} (hs : 0 ≤ q.1)
+    (hq : γ ^ 2 ≤ q.2 ∨ (1 + γ) ^ 2 ≤ q.1) :
+    bentHandleLevel γ q = 0 ↔ 64 * q.2 - q.1 = -1 := by
+  have hγ₀ := hγ.1
+  have hγ₁ := hγ.2
+  have h16 : √(1 + 16 * γ ^ 2) ≤ 1 + γ := sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
+  rw [bentHandleLevel_def]
+  rcases le_or_gt √(1 + 16 * γ ^ 2) √q.1 with h | h
+  · have h1 : 1 ≤ q.1 := by
+      have := (sqrt_le_sqrt (by nlinarith : (1 : ℝ) ≤ 1 + 16 * γ ^ 2)).trans h
+      rwa [sqrt_one, one_le_sqrt] at this
+    rw [bentHandleLeaf_eq_sqrt hγ h, div_pow, sq_sqrt (by rw [sq_sqrt hs]; linarith),
+      sq_sqrt hs]
+    constructor <;> intro e <;> linarith
+  · have hq' : γ ^ 2 ≤ q.2 := hq.resolve_right fun h' ↦ by
+      have := (sqrt_le_sqrt h').trans_lt h
+      rw [sqrt_sq (by linarith)] at this
+      linarith
+    have hσ : bentHandleLeaf γ √q.1 ≤ γ / 2 := by
+      have := monotone_bentHandleLeaf hγ h.le
+      rwa [bentHandleLeaf_eq_sqrt hγ le_rfl, sq_sqrt (by positivity), add_sub_cancel_left,
+        show (16 : ℝ) * γ ^ 2 = (4 * γ) ^ 2 by ring, sqrt_sq (by linarith),
+        show 4 * γ / 8 = γ / 2 by ring] at this
+    have hσ₀ := bentHandleLeaf_pos hγ √q.1
+    have hsq : q.1 < 1 + 16 * γ ^ 2 := by
+      rw [← sqrt_lt_sqrt_iff hs]
+      exact h
+    refine iff_of_false (fun e ↦ ?_) (fun e ↦ ?_) <;> nlinarith
+
+/-- **The margin of the level function.** For `γ ∈ (0, 1 / 100]` and `q` on the zero level of
+`bentHandleLevel γ` with `0 ≤ q.1`, the level function has the margin `γ ^ 2 / 13` at `q`. For
+`q.1 < 1` the leaf over `s` is constant near `q.1`; for `q.1 ≥ 1` the margin is that of
+`isShapeLevelMarginAt_bentHandleLeaf` at `R = √q.1`, read off the graph
+`t = bentHandleLeaf γ (√s) ^ 2` by `isShapeLevelMarginAt_iff_of_graph` for both level
+functions. -/
+theorem isShapeLevelMarginAt_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ}
+    (hs : 0 ≤ q.1) (hq : bentHandleLevel γ q = 0) :
+    IsShapeLevelMarginAt (γ ^ 2 / 13) (bentHandleLevel γ) q := by
+  set T : ℝ → ℝ := fun s ↦ bentHandleLeaf γ (√s) ^ 2 with hTdef
+  have hTq : T q.1 = q.2 := bentHandleLevel_eq_zero_iff.1 hq
+  have ht : 0 < q.2 := hTq ▸ pow_pos (bentHandleLeaf_pos hγ _) 2
+  have hT : ContDiffAt ℝ 2 T q.1 := (contDiff_bentHandleLeaf_sqrt_sq hγ).contDiffAt.of_le (by simp)
+  rw [isShapeLevelMarginAt_iff_of_graph ((contDiff_bentHandleLevel hγ).contDiffAt.of_le (by simp))
+    (by simp [fderiv_bentHandleLevel_apply hγ]) hT hTq
+    (Eventually.of_forall fun x ↦ by rw [hq, bentHandleLevel_def, sub_self]) hs ht]
+  rcases lt_or_ge q.1 1 with h1 | h1
+  · obtain ⟨hd, hd2⟩ := deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1
+    rw [hd, hd2]
+    have hε : 2 * (γ ^ 2 / 13) ≤ 1 := by nlinarith [hγ.1, hγ.2]
+    refine ⟨by linarith, by linarith, ?_, ?_⟩ <;> nlinarith [mul_le_mul_of_nonneg_right hε ht.le]
+  -- For `q.1 ≥ 1`, the margin of the leaf over `R`.
+  have hs' : 0 < q.1 := by linarith
+  have hR : 0 < √q.1 := sqrt_pos.2 hs'
+  have hσ : ContDiffAt ℝ 2 (bentHandleLeaf γ) (√q.1) :=
+    (contDiff_bentHandleLeaf hγ).contDiffAt.of_le (by simp)
+  have hm := isShapeLevelMarginAt_bentHandleLeaf hγ hR
+  rw [sq_sqrt hs, show bentHandleLeaf γ (√q.1) ^ 2 = q.2 from hTq] at hm
+  have hlev : ∀ᶠ x in 𝓝 q.1,
+      shapeGraphOverR (bentHandleLeaf γ) (x, T x) = shapeGraphOverR (bentHandleLeaf γ) q := by
+    refine Eventually.of_forall fun x ↦ ?_
+    rw [shapeGraphOverR_def, shapeGraphOverR_def, ← hTq]
+    simp only [T, sqrt_sq (bentHandleLeaf_pos hγ _).le, sub_self]
+  have hpos : 0 < fderiv ℝ (shapeGraphOverR (bentHandleLeaf γ)) q (0, 1) := by
+    rw [fderiv_shapeGraphOverR_apply (hσ.differentiableAt two_ne_zero) hs' ht]
+    simpa using sqrt_pos.2 ht
+  exact (isShapeLevelMarginAt_iff_of_graph (contDiffAt_shapeGraphOverR hσ hs' ht) hpos hT hTq
+    hlev hs ht).1 hm
+
+/-! ### The margin on the complex tangencies -/
+
+/-- **The margin of the bent hypersurface of the model handle.** There is `c > 0` such that for
+`γ ∈ (0, 1 / 100]` and every `p` with `bentHandleLevel γ (shape p) = 0`,
+`(shape p).2 ≤ γ ^ 2` and `(shape p).1 ≤ (1 + γ) ^ 2`, the level of
+`bentHandleLevel γ ∘ shape` through `p` has the margin `c γ⁶` of `IsLeviPosLevelMarginAt`.
+
+It is `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape` with the margin `γ² / 13` of
+`isShapeLevelMarginAt_bentHandleLevel` and the bound `B = (5 + |C₀|) / γ²` on the slope
+`c = σ σ' / R ≤ 2` and on `s |κ| = |f'' - f' / R| / 4`, `f = σ ²`, `σ = bentHandleLeaf γ`,
+with `C₀` the constant of `exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le`. -/
+theorem exists_isLeviPosLevelMarginAt_bentHandleLevel :
+    ∃ c > 0, ∀ {k m : ℕ} {γ : ℝ}, γ ∈ Ioc 0 (1 / 100) →
+      ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
+        bentHandleLevel γ (shape p) = 0 → (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+        IsLeviPosLevelMarginAt (c * γ ^ 6) (bentHandleLevel γ ∘ shape) p := by
+  obtain ⟨C₀, hC₀⟩ := exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le
+  set A := 5 + |C₀|
+  have hA : 5 ≤ A := by linarith [abs_nonneg C₀]
+  refine ⟨1 / (130 * A ^ 2), by positivity, fun {k m γ} hγ p hp ht hs ↦ ?_⟩
+  have hγ₀ := hγ.1
+  have hγ₁ := hγ.2
+  set q := shape p
+  set T : ℝ → ℝ := fun s ↦ bentHandleLeaf γ (√s) ^ 2
+  have hs₀ : 0 ≤ q.1 := shape_fst_nonneg p
+  have hm := isShapeLevelMarginAt_bentHandleLevel hγ hs₀ hp
+  obtain ⟨hc, hκ⟩ := slope_curvature_bentHandleLevel hγ hp
+  set g := 1 / γ ^ 2 with hg
+  have hg₀ : 10000 ≤ g := by
+    rw [hg, le_div_iff₀ (by positivity)]
+    nlinarith
+  set B := A * g
+  -- The bounds on `c` and `s |κ|`.
+  have hbounds : |deriv T q.1| ≤ B ∧ q.1 * |-iteratedDeriv 2 T q.1| ≤ B := by
+    have hB : 0 ≤ B := by positivity
+    rcases lt_or_ge q.1 1 with h1 | h1
+    · obtain ⟨hd, hd2⟩ : deriv T q.1 = 0 ∧ iteratedDeriv 2 T q.1 = 0 :=
+        deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1
+      simp [hd, hd2, hB]
+    have hs' : 0 < q.1 := by linarith
+    have hR1 : 1 ≤ √q.1 := by rw [one_le_sqrt]; exact h1
+    obtain ⟨hd, hd2⟩ := deriv_bentHandleLeaf_sqrt_sq hγ hs'
+    change deriv T q.1 = _ at hd
+    change iteratedDeriv 2 T q.1 = _ at hd2
+    set R := √q.1
+    set σ := bentHandleLeaf γ R
+    set u := deriv (bentHandleLeaf γ) R
+    set w := iteratedDeriv 2 (bentHandleLeaf γ) R
+    have hσ₀ : 0 < σ := bentHandleLeaf_pos hγ R
+    have hσγ : σ ≤ γ := by
+      have hσq : σ ^ 2 = q.2 := bentHandleLevel_eq_zero_iff.1 hp
+      nlinarith
+    obtain ⟨hu₀, hu₁⟩ := deriv_bentHandleLeaf_mem_Icc hγ R
+    have hσu : σ * u ≤ 2 := by
+      calc σ * u ≤ γ * (2 / γ) := mul_le_mul hσγ hu₁ hu₀ hγ₀.le
+        _ = 2 := by field_simp
+    have hu2 : u ^ 2 ≤ 4 * g := by
+      calc u ^ 2 ≤ (2 / γ) ^ 2 := pow_le_pow_left₀ hu₀ hu₁ 2
+        _ = 4 * g := by rw [hg]; ring
+    have hw : |σ * w| ≤ C₀ * g := by
+      have := hC₀ γ hγ R
+      rwa [hg, mul_one_div]
+    have hCg : C₀ * g ≤ |C₀| * g := mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)
+    have hR : 0 < R := by linarith
+    have hv : 0 ≤ σ * u / R := by positivity
+    have hv₁ : σ * u / R ≤ 2 := (div_le_self (by positivity) hR1).trans hσu
+    have hsR : q.1 = R ^ 2 := (sq_sqrt hs₀).symm
+    constructor
+    · rw [hd, abs_of_nonneg hv]
+      nlinarith
+    · have e : q.1 * iteratedDeriv 2 T q.1 = u ^ 2 / 2 + σ * w / 2 - σ * u / R / 2 := by
+        rw [hd2, hsR]
+        field_simp
+        ring
+      rw [abs_neg, show q.1 * |iteratedDeriv 2 T q.1| = |q.1 * iteratedDeriv 2 T q.1| by
+        rw [abs_mul, abs_of_nonneg hs₀], e]
+      have hwa := abs_le.1 hw
+      rw [abs_le]
+      constructor <;> nlinarith
+  have hB1 : 1 ≤ B := by nlinarith
+  have hsB : q.1 ≤ B ^ 2 := by nlinarith
+  have htB : q.2 ≤ B ^ 2 := by nlinarith
+  have e : γ ^ 2 / 13 / (10 * B ^ 2) = 1 / (130 * A ^ 2) * γ ^ 6 := by
+    rw [show B = A * (1 / γ ^ 2) from rfl]
+    field_simp
+    ring
+  rw [← e]
+  exact hm.isLeviPosLevelMarginAt_comp_shape
+    ((contDiff_bentHandleLevel hγ).contDiffAt.of_le (by simp)) (by positivity) rfl rfl hB1
+    (by rw [hc]; exact hbounds.1) (by rw [hκ]; exact hbounds.2) hsB htB
 
 end SymplecticGeometry
 

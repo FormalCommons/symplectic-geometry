@@ -2270,7 +2270,7 @@ containing `ι '' closedBall 0 1`:
   *The function inside the bent hypersurface (#13192)* below states
   them. That statement is what issue 14d20 takes from row 14d8. It
   reads the model through the chart `Φ` of 14d13 and is proved on `M`:
-  the margin it rests on is the margin `c * γ ^ 4` of the regular level
+  the margin it rests on is the margin `c * γ ^ 6` of the regular level
   of one leaf, which the transfer of 14d15b carries through `Φ`, and it
   asks no margin of one function on all of `H γ`. *What the route of
   one bent hypersurface keeps (#13193)* below lists the items of this
@@ -12350,10 +12350,10 @@ containing `ι '' closedBall 0 1`:
   `64 * t - s = -1` of `Ψst`, with the margin `γ ^ 2 / 13` of
   `IsShapeLevelMarginAt` at every point and second derivatives within
   `C / γ ^ 2` of the scale of the leaf. Then the level function
-  `t - σ (√s) ^ 2` gets `IsLeviPosLevelMarginAt (c * γ ^ 4)` at every
+  `t - σ (√s) ^ 2` gets `IsLeviPosLevelMarginAt (c * γ ^ 6)` at every
   point of the leaf in `H γ`. That is the hypothesis of
   `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`
-  (`Surround/ChartLeviForm.lean`), with `N₀ = 4`. What #3538 builds
+  (`Surround/ChartLeviForm.lean`), with `N₀ = 6`. What #3538 builds
   inside the leaf, and what replaces `exists_modelSurround_margin`, is
   for #13192.
   - *The leaf is a profile of #12909 at one point of its parameters.*
@@ -12523,31 +12523,30 @@ containing `ι '' closedBall 0 1`:
       `∂/∂t = 1`. The function `shapeGraphOverR σ` is `√t - σ (√s)`, which
       is not smooth at `t = 0`; the chart lemma asks for
       `ContDiff ℝ 2 u`, so `bentHandleLevel` is the defining function
-      that it gets. Its margin at the points of the leaf with `R > 0`
+      that it gets. Its margin at the points of the leaf with `R ≥ 1`
       comes from `isShapeLevelMarginAt_iff_of_graph`, applied to both
-      functions with the same `T s = σ (√s) ^ 2`. At `R = 0` it is
-      `isShapeLevelMarginAt_snd` through
-      `isShapeLevelMarginAt_comp_iff`, as the function is `t` minus a
-      constant near the point.
+      functions with the same `T s = σ (√s) ^ 2`. For `R < 1` it is
+      `isShapeLevelMarginAt_iff_of_graph` alone, as `T` is constant
+      near the point.
     - `exists_isLeviPosLevelMarginAt_bentHandleLevel`: there is `c > 0`
-      such that for `γ ∈ Ioo 0 (1 / 100)` and every `p` with
+      such that for `γ ∈ Ioc 0 (1 / 100)` and every `p` with
       `bentHandleLevel γ (shape p) = 0`, `(shape p).2 ≤ γ ^ 2` and
       `(shape p).1 ≤ (1 + γ) ^ 2`,
-      `IsLeviPosLevelMarginAt (c * γ ^ 4) (bentHandleLevel γ ∘ shape) p`.
+      `IsLeviPosLevelMarginAt (c * γ ^ 6) (bentHandleLevel γ ∘ shape) p`.
       Also, for `q` in the quadrant with `γ ^ 2 ≤ q.2` or
       `(1 + γ) ^ 2 ≤ q.1`, `bentHandleLevel γ q = 0` holds if and only
       if `64 * q.2 - q.1 = -1`. Off the standard part the leaf lies in
       `r < γ` and `R < 1 + γ`, as `S` is standard from `r = γ / 2` on.
       Proof: by the margin of a regular level read off a shape level,
-      as #13190 designs it. With `Hₜ = 1`, the ratio of item 2 of
-      *The route past the points of slope one (#12632)* is
-      `ε / max Λ (6 * |c| + 3)`. Here `ε = γ ^ 2 / 13`, `|c|` is at most
+      as #13190 designs it, through
+      `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape`, which
+      gives `ε / (10 * B ^ 2)`. Here `ε = γ ^ 2 / 13`, `|c|` is at most
       `σ * σ' / R ≤ γ * (2 / γ) = 2` on `H γ` (`σ' ≠ 0` only for
-      `R ≥ 1`), and
-      `Λ = 4 * (1 + |c|) + 2 * |f'' - f' / R|` with `f = σ ^ 2`, at most
-      `C / γ ^ 2` by the bounds on `σ'` and `σ * σ''`. So the margin is
-      at least `γ ^ 4` times an absolute constant. With the chart of
-      14d13 of order `N ≥ 6`, the chart lemma then makes the image of
+      `R ≥ 1`), and `s * |κ| = |f'' - f' / R| / 4` with `f = σ ^ 2` is
+      at most `C / γ ^ 2` by the bounds on `σ'` and `σ * σ''`, so
+      `B = C / γ ^ 2`. So the margin is at least `γ ^ 6` times an
+      absolute constant. With the chart of
+      14d13 of order `N ≥ 8`, the chart lemma then makes the image of
       the leaf in `Φ '' H γ` `J`-convex for small `γ`.
   - *Building issues*, in order, after those of #12909 (its third,
     `exists_struweLineJoin_bounds`) and so of #12886, and after the
@@ -12624,7 +12623,7 @@ containing `ι '' closedBall 0 1`:
      - `exists_isLeviPosLevelMarginAt_bentSurroundLevel`: there is
        `c > 0` such that for `γ ∈ Ioo 0 (1 / 100)` and every `p` of
        `H γ` with `bentSurroundLevel γ (shape p) = 0`,
-       `IsLeviPosLevelMarginAt (c * γ ^ 4) (bentSurroundLevel γ ∘ shape) p`.
+       `IsLeviPosLevelMarginAt (c * γ ^ 6) (bentSurroundLevel γ ∘ shape) p`.
        It is `exists_isLeviPosLevelMarginAt_bentHandleLevel` moved by
        `IsLeviPosLevelMarginAt.congr_of_eventuallyEq` and
        `bentSurroundLevel_eventuallyEq`. With the API of `bentHandleLeaf`
@@ -12660,7 +12659,7 @@ containing `ι '' closedBall 0 1`:
      `exists_modelSurround` in 14d20.
      `exists_modelSurround_comp_modelChart_symm`: for
      `Φ : PartialDiffeomorph 𝓘(ℝ, V) 𝓘(ℝ, E) V M ∞` with
-     `IsHolomorphicToOrderAlongCore N Φ` and `6 ≤ N`, there is
+     `IsHolomorphicToOrderAlongCore N Φ` and `8 ≤ N`, there is
      `γ₀ ∈ Ioc 0 (1 / 100)` such that for every `γ ∈ Ioo 0 γ₀`,
      `H γ ⊆ Φ.source`, and there are smooth `Ψ : V → ℝ` and
      `g : ℝ → ℝ` with `∀ y, 0 < deriv g y`,
@@ -12682,7 +12681,7 @@ containing `ι '' closedBall 0 1`:
      1. *Constants before `γ`.* `c` of
         `exists_isLeviPosLevelMarginAt_bentSurroundLevel`, and the `γ₀`
         of `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`
-        for `Φ`, `c` and `N₀ = 4` (so `6 ≤ N`); the `γ₀` of
+        for `Φ`, `c` and `N₀ = 6` (so `8 ≤ N`); the `γ₀` of
         `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` for
         `Ψst` with `N₀ = 0`, with the margin of item 7 on a bounded set;
         and `1 / 100`, below which `1 + 16 * γ ^ 2 ≤ (1 + γ) ^ 2`. Take
@@ -12951,7 +12950,7 @@ containing `ι '' closedBall 0 1`:
   `C * √(t p) ^ (N - 1) * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2` on the handle, and
   a margin `c * γ ^ N₀` absorbs it for small `γ` as soon as
   `N₀ + 2 ≤ N`. On the route of row 14d8 the margin is that of the
-  bent level, with `N₀ = 4`, so issue 14d20 takes `N = 6`.
+  bent level, with `N₀ = 6`, so issue 14d20 takes `N = 8`.
 
 - `Surround/ComplexFrame.lean` (issue 14d9): complex frames along a
   disc. `exists_complexFrame_mfderiv`: for `ι` a smooth embedding of
@@ -13484,7 +13483,7 @@ containing `ι '' closedBall 0 1`:
     `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
     an open set containing `ι '' closedBall 0 1`. There are:
     - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 6`;
+      `O = univ`, for `U` and for `N = 8`;
     - open sets `V₁ ⊆ W₁` with `ι '' sphere 0 1 ⊆ V₁` and
       `W₁ ⊆ V₀ ∩ Φ.target`, and a smooth `θ' : M → ℝ` with
       `θ' = (1 + Ψst) ∘ Φ.symm` on `V₁`, `θ' =ᶠ[𝓝 x] θ` for every
@@ -13515,8 +13514,8 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `U` and `N = 6`, so that `Φ` has
-       `IsHolomorphicToOrderAlongCore 6 Φ`. None of these depends on
+       for `O = univ`, `U` and `N = 8`, so that `Φ` has
+       `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
        `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate` (14d17)
