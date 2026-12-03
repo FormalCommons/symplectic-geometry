@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicTopology.Singular.Reduced
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.AlgebraicTopology.Singular.CrossProduct
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 
 /-!
 # The relative cross product with the class of a point
@@ -247,7 +246,9 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
       homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
         (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) p =
       TopPair.singularHomologyMap f (ModuleCat.of ℤ (ULift.{0} ℤ)) p := by
-    rw [← TopPair.singularHomologyMap_coefficient_naturality, ← Category.assoc, ← homologyMap_comp,
+    rw [← TopPair.singularHomologyCoefficientMap_def (ModuleCat.uliftTensorSelfIso ℤ).hom,
+      TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+      TopPair.singularHomologyCoefficientMap_def, ← Category.assoc, ← homologyMap_comp,
       ← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp, ← Functor.map_comp,
       Category.assoc, ← ModuleCat.one_ulift, ← ModuleCat.mul_ulift, MonObj.mul_one,
       Iso.inv_hom_id,

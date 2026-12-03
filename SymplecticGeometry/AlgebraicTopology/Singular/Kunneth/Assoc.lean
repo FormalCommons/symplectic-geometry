@@ -11,7 +11,6 @@ public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
 import SymplecticGeometry.Algebra.Homology.Monoidal.SplitMono
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
 
@@ -603,8 +602,11 @@ theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
             (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
               snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n := by
     simp only [← homologyMap_comp, ← NatTrans.comp_app, ← Functor.map_comp, hμ]
-  have h₅ {R₁ R₂ : C} (φ : R₁ ⟶ R₂) := TopPair.singularHomologyMap_coefficient_naturality
-    (TopPair.ofSubsetMap (α_ X Y Z).hom (mapsTo_associator_hom_preimage_union X Y Z A B D)) φ n
+  have h₅ {R₁ R₂ : C} (φ : R₁ ⟶ R₂) :=
+    (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
+      (TopPair.ofSubsetMap (α_ X Y Z).hom
+        (mapsTo_associator_hom_preimage_union X Y Z A B D)) n).symm
+  simp only [TopPair.singularHomologyCoefficientMap_def] at h₅
   rw [comp_whiskerRight_assoc, reassoc_of% h₁, reassoc_of% h₄, h₅, reassoc_of% h₅,
     reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
 

@@ -13,7 +13,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 
@@ -184,7 +183,9 @@ theorem localHomologyCross_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
         (ModuleCat.uliftTensorSelfIso ℤ).hom).app _) n ≫
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) _ n := by
-  rw [localHomologyCross_def, TopPair.singularHomologyMap_coefficient_naturality]
+  rw [localHomologyCross_def, ← TopPair.singularHomologyCoefficientMap_def,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopPair.singularHomologyCoefficientMap_def]
 
 /-- The local homology cross product, read back in the homology of `X × Y` relative to
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` with the coefficients split again by the inverse of
@@ -343,9 +344,11 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
     (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
       (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
   simp only [Functor.map_comp, NatTrans.comp_app, HomologicalComplex.homologyMap_comp] at e
-  simp only [TopPair.uliftIntSingularHomologyIso_hom, TopPair.singularHomologyCoefficientMap_def]
+  simp only [TopPair.uliftIntSingularHomologyIso_hom]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
-    ← TopPair.singularHomologyMap_coefficient_naturality, reassoc_of% e,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  simp only [TopPair.singularHomologyCoefficientMap_def]
+  rw [reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
       ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
     TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
@@ -440,11 +443,10 @@ theorem localHomologyCross_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ) (
   rw [localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq, localHomologyCross_eq]
   simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
   rw [reassoc_of% hnatL, reassoc_of% hnatR]
-  rw [← reassoc_of% (TopPair.singularHomologyMap_coefficient_naturality _
-      (ModuleCat.uliftTensorSelfIso ℤ).hom n),
-    ← reassoc_of% (TopPair.singularHomologyMap_coefficient_naturality _
-      (ModuleCat.uliftTensorSelfIso ℤ).hom n)]
-  simp only [localHomologyMap_def]
+  simp only [← TopPair.singularHomologyCoefficientMap_def (ModuleCat.uliftTensorSelfIso ℤ).hom]
+  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  simp only [localHomologyMap_def, TopPair.singularHomologyCoefficientMap_def]
   -- Both sides now start with the two sides of `hA`; the maps of pairs that follow agree.
   rw [← reassoc_of% hA, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
