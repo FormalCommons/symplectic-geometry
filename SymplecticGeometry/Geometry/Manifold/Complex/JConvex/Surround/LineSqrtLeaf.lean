@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Spec
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
+import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
@@ -513,10 +514,8 @@ theorem deriv_lineSqrtLeaf_of_le (hγ : γ ∈ Ioc 0 (1 / 100))
   -- derivatives there, and hence their derivatives, agree; this covers `r = 3 x / 4`.
   have hs : EqOn (lineSqrtLeaf γ) (fun r ↦ 1 + lineSqrtLeafSlope γ * r) (Iic r) := fun s hs ↦
     lineSqrtLeaf_eq_linear_of_le_three_quarters hγ ((mem_Iic.1 hs).trans hr)
-  rw [← ((contDiff_lineSqrtLeaf hγ).differentiable (by simp) r).derivWithin
-      (uniqueDiffWithinAt_Iic r), derivWithin_congr hs (hs self_mem_Iic),
-    ((by fun_prop : Differentiable ℝ fun r ↦ 1 + lineSqrtLeafSlope γ * r) r).derivWithin
-      (uniqueDiffWithinAt_Iic r)]
+  rw [(uniqueDiffWithinAt_Iic r).deriv_eq_of_eqOn self_mem_Iic
+    ((contDiff_lineSqrtLeaf hγ).differentiable (by simp) r) (by fun_prop) hs]
   simp
 
 /-- For `γ ∈ (0, 1 / 100]`, the slope of `lineSqrtLeaf γ` is `64 r / √(1 + 64 r²)` on
@@ -529,9 +528,8 @@ theorem deriv_lineSqrtLeaf_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 3 * γ / 8
     lineSqrtLeaf_eq_sqrt_of_three_eighths_le hγ (hr.trans hs)
   have hS : ContDiff ℝ 1 fun r : ℝ ↦ √(1 + 64 * r ^ 2) := by
     simpa only [add_comm (1 : ℝ)] using contDiff_sqrt_mul_sq_add (a := 64) (by norm_num) one_pos
-  rw [← ((contDiff_lineSqrtLeaf hγ).differentiable (by simp) r).derivWithin
-      (uniqueDiffWithinAt_Ici r), derivWithin_congr hs (hs self_mem_Ici),
-    (hS.differentiable one_ne_zero r).derivWithin (uniqueDiffWithinAt_Ici r)]
+  rw [(uniqueDiffWithinAt_Ici r).deriv_eq_of_eqOn self_mem_Ici
+    ((contDiff_lineSqrtLeaf hγ).differentiable (by simp) r) (hS.differentiable one_ne_zero r) hs]
   simpa only [add_comm (1 : ℝ)] using deriv_sqrt_mul_sq_add 64 1 r
 
 /-- For `γ ∈ (0, 1 / 100]`, the slope of `lineSqrtLeaf γ` is monotone. -/
