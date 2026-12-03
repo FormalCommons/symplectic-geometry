@@ -8,6 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NormalForm
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelMargin
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # The model handle function joined to the normal form near the attaching sphere
@@ -150,6 +157,390 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
   by_cases hx : x ∈ Φ.target
   · exact hθ'O.contMDiffAt (Φ.open_target.mem_nhds hx)
   · exact (hθ x).congr_of_eventuallyEq (hθ'θ x fun hxW ↦ hx (hWV₀ hxW).2)
+
+namespace IsJOrthogonallyAttached
+
+/-- **The model handle joined to the normal form near the attaching sphere.** Let `φ : M → ℝ` be
+smooth on a Hausdorff complex manifold modelled on `E` with `dim_ℂ E = k + m`, strictly
+plurisubharmonic on `{φ ≤ 0}` and with `0` a regular value, and let `ι : ℝᵏ → M` be a smooth
+embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`, with
+`ι '' closedBall 0 1` inside an open set `U`. Write `(s, t) = shape p`,
+`H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`. Then there are
+* a radial reparametrization `σ` of the disc fixing the sphere, and a chart `Φ` along `ι ∘ σ`,
+  holomorphic to order `8` along the core, with `θ` equal to the model level through `Φ` on
+  `V₀ ⊇ ι '' sphere 0 1` and to `φ` near every point off `W₀ ⊆ U ∩ Φ.target`, as
+  `exists_normalForm` gives them;
+* a smooth `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on `V₁ ⊇ ι '' sphere 0 1`, to `θ` near every
+  point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, and strictly plurisubharmonic
+  without critical points on `W₁`;
+* `0 < γ < γ' < 1` with `H γ' ⊆ Φ.source` and `Φ '' H γ' ⊆ U`, and a smooth `Ψ` and `g` as
+  `exists_modelSurround_comp_modelChart_symm` gives them for `Φ` and `γ`;
+* a smooth `f : M → ℝ` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
+  `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal near every point of `{f ≤ 0}` to `θ'` or, at the
+  points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, with `0` a regular value and
+  `ι '' closedBall 0 1 ⊆ {f < 0}`;
+* the function `h y = g (y - 1) - g (-1)`, smooth with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, such
+  that `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`. -/
+theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
+    (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0)
+    {ι : EuclideanSpace ℝ (Fin k) → M}
+    (hι : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
+    (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
+    (hdim : Module.finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι)
+    {U : Set M} (hU : IsOpen U) (hιU : ι '' closedBall 0 1 ⊆ U) :
+    ∃ (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
+        𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k))
+      (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+        𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞),
+      (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
+      IsJOrthogonallyAttached E φ (ι ∘ σ) ∧
+      range (modelDisc k m) ⊆ Φ.source ∧ (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
+      IsHolomorphicToOrderAlongCore 8 Φ ∧
+      ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
+        W₀ ⊆ U ∩ Φ.target ∧
+      ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V₀ ∧
+        (∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ) ∧
+      ∃ V₁ W₁ : Set M, IsOpen V₁ ∧ IsOpen W₁ ∧ ι '' sphere 0 1 ⊆ V₁ ∧ V₁ ⊆ W₁ ∧
+        W₁ ⊆ V₀ ∩ Φ.target ∧
+      ∃ θ' : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ' ∧
+        EqOn θ' ((fun p ↦ 1 + modelHandle k m 1 64 p) ∘ Φ.symm) V₁ ∧
+        (∀ x ∉ W₁, θ' =ᶠ[𝓝 x] θ) ∧
+        (∀ x, min (θ x) (1 + modelHandle k m 1 64 (Φ.symm x)) ≤ θ' x ∧
+          θ' x ≤ max (θ x) (1 + modelHandle k m 1 64 (Φ.symm x))) ∧
+        (∀ x ∈ W₁, IsManifoldStrictlyPlurisubharmonicAt E θ' x) ∧
+        (∀ x ∈ W₁, mvfderiv 𝓘(ℝ, E) θ' x ≠ 0) ∧
+      ∃ γ ∈ Ioo (0 : ℝ) 1, ∃ γ' ∈ Ioo γ 1,
+        {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ Φ.source ∧
+        Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ U ∧
+      ∃ (Ψ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ) (g : ℝ → ℝ),
+        ContDiff ℝ ∞ Ψ ∧ ContDiff ℝ ∞ g ∧
+        (∀ p, (shape p).1 ≤ 4 → γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1 →
+          Ψ p = modelHandle k m 1 64 p) ∧
+        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
+          fderiv ℝ Ψ p = 0 → p = 0) ∧
+        (∃ e : ℝ → ℝ, ContDiff ℝ ∞ e ∧ (∀ y, 0 < deriv e y) ∧ ∃ t₀ > 0, ∀ p,
+          (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p)) ∧
+      ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧
+        (∀ x ∉ W₀ ∪ Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2},
+          f =ᶠ[𝓝 x] φ) ∧
+        EqOn f ((fun p ↦ 1 + Ψ p) ∘ Φ.symm)
+          (Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}) ∧
+        (∀ x, f x ≤ 0 → f =ᶠ[𝓝 x] θ' ∨
+          x ∈ Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∧
+            f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm) ∧
+        IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 ∧ ι '' closedBall 0 1 ⊆ {x | f x < 0} ∧
+      ∃ hh : ℝ → ℝ, (∀ y, hh y = g (y - 1) - g (-1)) ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
+        (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContDiff ℝ ∞ hh ∧
+        ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
+  classical
+  -- Step 1: the normal form, with `N = 8`.
+  obtain ⟨τ, σ, -, -, -, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, hsrc, -, hval, -, hΦ,
+      V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -⟩ :=
+    h.exists_normalForm (N := 8) hφ hφs hι hιR hdim isOpen_univ (subset_univ _) hU
+      ((image_mono sphere_subset_closedBall).trans hιU) (by norm_num)
+  have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
+    rw [hσ, hτ1 x hx, one_smul]
+  have hσle (x : EuclideanSpace ℝ (Fin k)) : ‖σ x‖ ≤ 1 ↔ ‖x‖ ≤ 1 := by
+    constructor
+    · intro hx
+      by_contra hx1
+      have h1 : ‖σ x‖ = 1 := le_antisymm hx (not_lt.1 fun h ↦ hx1 ((hball x).1 h).le)
+      have := σ.injective (hσs (σ x) h1)
+      rw [this] at h1
+      exact hx1 h1.le
+    · intro hx
+      rcases hx.lt_or_eq with hx | hx
+      · exact ((hball x).2 hx).le
+      · rw [hσs x hx, hx]
+  have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
+    image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
+  -- Step 2: the second interpolation `θ'`.
+  obtain ⟨V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c⟩ :=
+    exists_interpolate_const_add_modelHandle_comp_symm (N := 8)
+      (isSmoothEmbedding_comp_diffeomorph σ hι)
+      (fun x _ ↦ (hιR (σ x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
+        (σ.contMDiff.mdifferentiableAt (by simp)))
+      Φ hsrc hval hΦ (by norm_num) hV₀ (hsph ▸ hsV₀) hθ hθV₀
+      (fun x hx ↦ hθc x (hV₀W₀ (hsV₀ (hsph ▸ hx))))
+  replace hsV₁ : ι '' sphere 0 1 ⊆ V₁ := by rw [← hsph]; exact hsV₁
+  -- Step 3: the constant `γ₀` of the function inside the bent hypersurface.
+  obtain ⟨γ₀, hγ₀, hmodel⟩ := exists_modelSurround_comp_modelChart_symm Φ hΦ le_rfl
+  have hdisc (y : EuclideanSpace ℝ (Fin k)) : Φ (modelDisc k m y) = ι (σ y) := hval y
+  -- Step 4: the shell of width `ε` lies in `V₁`.
+  obtain ⟨ε, hε, hεV₁⟩ := exists_setOfPred_shape_shell_subset
+    (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source hV₁)
+    (by
+      rintro _ ⟨y, hy, rfl⟩
+      refine ⟨hsrc (mem_range_self y), ?_⟩
+      rw [mem_preimage, hdisc, hσs y (by simpa using hy)]
+      exact hsV₁ ⟨y, hy, rfl⟩) hγ₀.1
+  have hε1 : ε < 1 := hε.2.trans_le (hγ₀.2.trans (by norm_num))
+  -- Step 5: `γ'`, with the handle in `U` and `φ > 0` on its part with `s ≤ (1 - ε) ^ 2`.
+  obtain ⟨γ₁, hγ₁, hγ₁U⟩ := exists_setOfPred_shape_le_subset
+    (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source hU)
+    (by
+      rintro _ ⟨y, hy, rfl⟩
+      refine ⟨hsrc (mem_range_self y), ?_⟩
+      rw [mem_preimage, hdisc]
+      exact hιU ⟨σ y, by simpa [hσle] using hy, rfl⟩) hε.1
+  obtain ⟨γ₂, hγ₂, hγ₂φ⟩ := exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset
+    (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source
+      (isOpen_lt continuous_const hφ.continuous)) (r := 1 - ε) (by linarith [hε.1])
+    (by
+      rintro _ ⟨y, hy, rfl⟩
+      refine ⟨hsrc (mem_range_self y), ?_⟩
+      rw [mem_preimage, hdisc, mem_ofPred_eq]
+      refine h.pos (σ y) ((hball y).2 ?_)
+      have := mem_closedBall_zero_iff.1 hy
+      linarith [hε.1]) hε.1
+  have hleft {p} (hp : p ∈ Φ.source) : Φ.symm (Φ p) = p := Φ.left_inv hp
+  have hright {x} (hx : x ∈ Φ.target) : Φ (Φ.symm x) = x := Φ.right_inv hx
+  set Hs : ℝ → Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
+    fun a ↦ {p | (shape p).2 ≤ a ^ 2 ∧ (shape p).1 ≤ (1 + a) ^ 2} with hHs
+  have hHmono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : Hs a ⊆ Hs b :=
+    setOfPred_shape_le_subset_setOfPred_shape_le ha hab
+  set γ' := min γ₁ γ₂ with hγ'
+  have hγ'0 : 0 < γ' := lt_min hγ₁.1 hγ₂.1
+  have hγ'ε : γ' < ε := (min_le_left _ _).trans_lt hγ₁.2
+  have hγ'U : Hs γ' ⊆ Φ.source ∩ Φ ⁻¹' U :=
+    (hHmono hγ'0.le (min_le_left _ _)).trans hγ₁U
+  have hγ'φ (p) (hp : p ∈ Hs γ') (hs : (shape p).1 ≤ (1 - ε) ^ 2) : 0 < φ (Φ p) :=
+    (hγ₂φ ⟨hHmono hγ'0.le (min_le_right _ _) hp, hs⟩).2
+  -- Step 6: `Ψ` and `g` for `γ = γ' / 4`.
+  set γ := γ' / 4 with hγdef
+  have hγ0 : 0 < γ := by positivity
+  have hγγ' : γ < γ' := by linarith
+  obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨreg, hΨcrit, hΨdisc, he⟩ :=
+    hmodel γ ⟨hγ0, by linarith [hε.2]⟩
+  -- Step 7: the cutoff `β`, equal to `1` on `H (γ' / 2)` and supported in `H (3 γ' / 4)`.
+  have hshape := continuous_shape (k := k) (m := m)
+  obtain ⟨β, hβ, hβr, hβs, hβ1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
+    (s := {p | (shape p).2 < (3 * γ' / 4) ^ 2 ∧ (shape p).1 < (1 + 3 * γ' / 4) ^ 2})
+    (t := Hs (γ' / 2))
+    ((isOpen_lt (continuous_snd.comp hshape) continuous_const).inter
+      (isOpen_lt (continuous_fst.comp hshape) continuous_const))
+    ((isClosed_le (continuous_snd.comp hshape) continuous_const).inter
+      (isClosed_le (continuous_fst.comp hshape) continuous_const))
+    (fun p hp ↦ ⟨hp.1.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero),
+      hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩)
+  have hβ01 (p) : 0 ≤ β p ∧ β p ≤ 1 := hβr (mem_range_self p)
+  have hβ0 (p) (hp : p ∉ Hs (3 * γ' / 4)) : β p = 0 := by
+    by_contra hne
+    have : p ∈ Function.support β := hne
+    rw [hβs] at this
+    exact hp ⟨this.1.le, this.2.le⟩
+  -- The handle `H (3 γ' / 4)` and its image `K`, outside which `f` is `θ'`.
+  have hγ₄ : Hs (3 * γ' / 4) ⊆ Hs γ' := hHmono (by positivity) (by linarith)
+  set K := Φ '' Hs (3 * γ' / 4)
+  have hKc : IsCompact K := (isCompact_setOfPred_shape_le _ _).image_of_continuousOn
+    (Φ.contMDiffOn.continuousOn.mono fun p hp ↦ (hγ'U (hγ₄ hp)).1)
+  set Ψ₁ : M → ℝ := (fun p ↦ 1 + Ψ p) ∘ Φ.symm
+  set f : M → ℝ := fun x ↦
+    if x ∈ Φ.target then θ' x + β (Φ.symm x) * (Ψ₁ x - θ' x) else θ' x with hfdef
+  have hfΦ (p) (hp : p ∈ Φ.source) :
+      f (Φ p) = θ' (Φ p) + β p * (1 + Ψ p - θ' (Φ p)) := by
+    simp only [hfdef, Ψ₁, Function.comp_apply, (Φ.map_source hp), ↓reduceIte, hleft hp]
+  have hfθ' (x) (hx : x ∉ K) : f =ᶠ[𝓝 x] θ' := by
+    filter_upwards [hKc.isClosed.isOpen_compl.mem_nhds hx] with y hy
+    simp only [hfdef]
+    split_ifs with hyt
+    · rw [hβ0 _ fun hp ↦ hy ⟨_, hp, hright hyt⟩, zero_mul, add_zero]
+    · rfl
+  have hfsm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := by
+    have hon : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞
+        (fun x ↦ θ' x + β (Φ.symm x) * (Ψ₁ x - θ' x)) Φ.target :=
+      hθ'.contMDiffOn.add ((hβ.contMDiff.comp_contMDiffOn Φ.symm.contMDiffOn).mul
+        (((contDiff_const.add hΨ).contMDiff.comp_contMDiffOn Φ.symm.contMDiffOn).sub
+          hθ'.contMDiffOn))
+    intro x
+    by_cases hx : x ∈ Φ.target
+    · refine (hon.contMDiffAt (Φ.open_target.mem_nhds hx)).congr_of_eventuallyEq ?_
+      filter_upwards [Φ.open_target.mem_nhds hx] with y hy
+      simp only [hfdef, hy, ↓reduceIte]
+    · refine (hθ' x).congr_of_eventuallyEq (hfθ' x fun hxK ↦ hx ?_)
+      obtain ⟨p, hp, rfl⟩ := hxK
+      exact Φ.map_source (hγ'U (hγ₄ hp)).1
+  -- On a neighbourhood of `Φ '' H γ`, `f` is `(1 + Ψ) ∘ Φ.symm`.
+  have hfΨ (p) (hp : p ∈ Hs γ) : f =ᶠ[𝓝 (Φ p)] Ψ₁ := by
+    have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+    have hO : IsOpen (Φ.target ∩ Φ.symm ⁻¹'
+        {q | (shape q).2 < (γ' / 2) ^ 2 ∧ (shape q).1 < (1 + γ' / 2) ^ 2}) :=
+      Φ.symm.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_target
+        ((isOpen_lt (continuous_snd.comp hshape) continuous_const).inter
+          (isOpen_lt (continuous_fst.comp hshape) continuous_const))
+    have hpO : Φ p ∈ Φ.target ∩ Φ.symm ⁻¹'
+        {q | (shape q).2 < (γ' / 2) ^ 2 ∧ (shape q).1 < (1 + γ' / 2) ^ 2} := by
+      refine ⟨Φ.map_source hpsrc, ?_⟩
+      rw [mem_preimage, hleft hpsrc]
+      exact ⟨hp.1.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero),
+        hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by positivity) two_ne_zero)⟩
+    filter_upwards [hO.mem_nhds hpO] with y ⟨hyt, hy⟩
+    simp only [hfdef, hyt, ↓reduceIte, (hβ1 _).1 ⟨hy.1.le, hy.2.le⟩, one_mul, add_sub_cancel]
+  -- The main check: near a point of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm`.
+  have hcases (x) (hx : f x ≤ 0) : f =ᶠ[𝓝 x] θ' ∨ x ∈ Φ '' Hs γ ∧ f =ᶠ[𝓝 x] Ψ₁ := by
+    by_cases hxK : x ∉ K
+    · exact .inl (hfθ' x hxK)
+    obtain ⟨p, hp, rfl⟩ := not_not.1 hxK
+    by_cases hpγ : p ∈ Hs γ
+    · exact .inr ⟨⟨p, hpγ, rfl⟩, hfΨ p hpγ⟩
+    have hpsrc : p ∈ Φ.source := (hγ'U (hγ₄ hp)).1
+    have hs4 : (shape p).1 < 4 :=
+      hp.2.trans_lt (by nlinarith [hγ'ε, hε1, hγ'0])
+    -- Off `H γ` and where `s < 4`, `Ψ = Ψst`.
+    have hΨloc : ∀ᶠ q in 𝓝 p, Ψ q = modelHandle k m 1 64 q := by
+      have hHc : IsClosed (Hs γ) :=
+        (isClosed_le (continuous_snd.comp hshape) continuous_const).inter
+          (isClosed_le (continuous_fst.comp hshape) continuous_const)
+      filter_upwards [hHc.isOpen_compl.mem_nhds hpγ,
+        (isOpen_lt (continuous_fst.comp hshape) continuous_const).mem_nhds hs4] with q hq hq4
+      refine hΨst q hq4.le ?_
+      by_contra hn
+      push Not at hn
+      exact hq ⟨hn.1.le, hn.2.le⟩
+    by_cases hs : (1 - ε) ^ 2 ≤ (shape p).1
+    · -- In the shell, `θ' = 1 + Ψst = 1 + Ψ` near `Φ p`.
+      left
+      have hpV₁ : Φ p ∈ V₁ := (hεV₁ ⟨hp.1.trans (by gcongr; linarith), hs,
+        hp.2.trans (by gcongr; linarith)⟩).2
+      have hsymm : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
+        simpa only [ContinuousAt, hleft hpsrc] using
+          Φ.symm.contMDiffOn.continuousOn.continuousAt
+            (Φ.open_target.mem_nhds (Φ.map_source hpsrc))
+      filter_upwards [hV₁.mem_nhds hpV₁, Φ.open_target.mem_nhds (Φ.map_source hpsrc),
+        hsymm hΨloc] with y hyV hyt hyΨ
+      have h1 : Ψ (Φ.symm y) = modelHandle k m 1 64 (Φ.symm y) := hyΨ
+      have h2 : θ' y = 1 + modelHandle k m 1 64 (Φ.symm y) := hθ'V₁ hyV
+      simp only [hfdef, hyt, ↓reduceIte, Ψ₁, Function.comp_apply]
+      rw [h1, h2]
+      ring
+    · -- Below the shell, `f > 0`.
+      exfalso
+      push Not at hs
+      have hφp : 0 < φ (Φ p) := hγ'φ p (hγ₄ hp) hs.le
+      have hΨp : Ψ p = modelHandle k m 1 64 p := hΨloc.self_of_nhds
+      have hst : 0 < 1 + modelHandle k m 1 64 p := by
+        rw [modelHandle_def]
+        nlinarith [shape_snd_nonneg p, hε.1, hε1]
+      have hθp : 0 < θ (Φ p) := by
+        by_cases hW : Φ p ∈ W₀
+        · refine (lt_min hφp ?_).trans_le (hθb _ hW).1
+          rw [hleft hpsrc, modelLevel_def]
+          nlinarith [shape_snd_nonneg p, hε.1, hε1]
+        · rw [(hθφ _ hW).eq_of_nhds]
+          exact hφp
+      have hθ'p : 0 < θ' (Φ p) := by
+        refine (lt_min hθp ?_).trans_le (hθ'b _).1
+        rwa [hleft hpsrc]
+      rw [hfΦ p hpsrc, hΨp] at hx
+      obtain ⟨hb0, hb1⟩ := hβ01 p
+      nlinarith [mul_nonneg hb0 hst.le, mul_nonneg (sub_nonneg.2 hb1) hθ'p.le,
+        mul_nonneg hb0 (sub_nonneg.2 (min_le_left (θ' (Φ p)) (1 + modelHandle k m 1 64 p))),
+        lt_min hθ'p hst, mul_nonneg (sub_nonneg.2 hb1)
+          (sub_nonneg.2 (min_le_right (θ' (Φ p)) (1 + modelHandle k m 1 64 p)))]
+  -- `θ'` is strictly plurisubharmonic at the points of `{θ' ≤ 0}`.
+  have hθ'psh (x) (hx : θ' x ≤ 0) : IsManifoldStrictlyPlurisubharmonicAt E θ' x := by
+    by_cases hxW : x ∈ W₁
+    · exact hθ's x hxW
+    exact (hθs x (.inr (by simpa [(hθ'θ x hxW).eq_of_nhds] using hx))).congr_of_eventuallyEq (hθ'θ x hxW)
+  -- The reparametrization `h`.
+  set hh : ℝ → ℝ := fun y ↦ g (y - 1) - g (-1) with hhdef
+  have hhd : ContDiff ℝ ∞ hh := (hg.comp (contDiff_id.sub contDiff_const)).sub contDiff_const
+  have hderiv : deriv hh = fun y ↦ deriv g (y - 1) := by
+    funext y
+    simp only [hhdef, deriv_sub_const, deriv_comp_sub_const]
+  have hderiv2 (y) : iteratedDeriv 2 hh y = iteratedDeriv 2 g (y - 1) := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv, deriv_comp_sub_const, iteratedDeriv_succ,
+      iteratedDeriv_one]
+  refine ⟨σ, Φ, hball, hσs, h', hsrc, hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ,
+    hθV₀, hθφ, V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c,
+    γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
+    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, he, f, hfsm, ?_, ?_,
+    hcases, ?_, ?_, hh, fun _ ↦ rfl, by simp [hhdef], fun y ↦ by rw [hderiv]; exact hg1 _,
+    fun y ↦ by rw [hderiv2]; exact hg2 _, hhd, ?_⟩
+  · -- Off `W₀ ∪ Φ '' H γ'`, `f` is `φ`.
+    intro x hx
+    rw [mem_union, not_or] at hx
+    have hxK : x ∉ K := fun ⟨p, hp, hpx⟩ ↦ hx.2 ⟨p, hγ₄ hp, hpx⟩
+    exact ((hfθ' x hxK).trans (hθ'θ x fun hxW ↦ hx.1 (hV₀W₀ (hW₁V₀ hxW).1))).trans
+      (hθφ x hx.1)
+  · rintro _ ⟨p, hp, rfl⟩
+    exact (hfΨ p hp).eq_of_nhds
+  · -- The regular value `0`.
+    rw [isRegularValue_iff_notMem_image_criticalPoints]
+    rintro ⟨x, hxc, hx0⟩
+    rcases hcases x hx0.le with hθ'x | ⟨⟨p, hp, rfl⟩, hΨx⟩
+    · rw [hθ'x.mem_criticalPoints_iff] at hxc
+      have h0 : θ' x = 0 := hθ'x.eq_of_nhds ▸ hx0
+      by_cases hxW : x ∈ W₁
+      · exact hθ'c x hxW (mem_criticalPoints.1 hxc)
+      rw [(hθ'θ x hxW).mem_criticalPoints_iff] at hxc
+      rw [(hθ'θ x hxW).eq_of_nhds] at h0
+      by_cases hxW₀ : x ∈ W₀
+      · exact hθc x hxW₀ (mem_criticalPoints.1 hxc)
+      rw [(hθφ x hxW₀).mem_criticalPoints_iff] at hxc
+      rw [(hθφ x hxW₀).eq_of_nhds] at h0
+      rw [isRegularValue_iff_notMem_image_criticalPoints] at hφ0
+      exact hφ0 ⟨x, hxc, h0⟩
+    · have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+      rw [hΨx.mem_criticalPoints_iff, mem_criticalPoints] at hxc
+      have hΨp : Ψ p = -1 := by
+        have := hΨx.eq_of_nhds ▸ hx0
+        simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
+        linarith
+      refine hΨreg p (hp.2.trans (by nlinarith [hγγ', hγ'ε, hε1])) hΨp ?_
+      refine ContinuousLinearMap.ext fun w ↦ ?_
+      have := congrArg (fun L ↦ L (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) ×
+        EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p w)) hxc
+      simp only [zero_apply] at this
+      rw [mvfderiv_comp_apply_of_differentiableAt
+        ((contDiff_const.add hΨ).differentiable (by simp) _)
+        (Φ.symm.mdifferentiableAt (by simp) (Φ.map_source hpsrc)),
+        mvfderiv_apply_eq_mfderiv_apply] at this
+      have hinv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+          Φ.symm (Φ p) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+            𝓘(ℝ, E) Φ p w) = w := Φ.mfderiv_symm_apply_mfderiv_apply (by simp) hpsrc w
+      rw [hinv, hleft hpsrc, fderiv_const_add] at this
+      exact this
+  · -- The disc lies in `{f < 0}`.
+    rintro _ ⟨y, hy, rfl⟩
+    set z := σ.symm y
+    have hzy : ι y = Φ (modelDisc k m z) := by rw [hdisc, σ.apply_symm_apply]
+    have hz : ‖z‖ ≤ 1 := (hσle z).1 (by rw [σ.apply_symm_apply]; exact mem_closedBall_zero_iff.1 hy)
+    have hpH : modelDisc k m z ∈ Hs γ := by
+      simp only [hHs, mem_ofPred_eq, shape_modelDisc]
+      constructor
+      · positivity
+      · nlinarith [norm_nonneg z]
+    rw [mem_ofPred_eq, hzy, (hfΨ _ hpH).eq_of_nhds]
+    simp only [Ψ₁, Function.comp_apply, hleft (hsrc (mem_range_self z))]
+    linarith [hΨdisc z (mem_closedBall_zero_iff.2 hz)]
+  · -- `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`.
+    intro x hx
+    have hhx : 0 < deriv hh (f x) := by rw [hderiv]; exact hg1 _
+    have hhx2 : 0 ≤ iteratedDeriv 2 hh (f x) := by rw [hderiv2]; exact hg2 _
+    rcases hcases x hx with hθ'x | ⟨⟨p, hp, rfl⟩, hΨx⟩
+    · have := ((hθ'psh x (hθ'x.eq_of_nhds ▸ hx)).scalar_comp (φ := hh)
+        (hhd.contDiffAt.of_le (by simp)) ((hθ' x).of_le (by simp))
+        (hθ'x.eq_of_nhds ▸ hhx) (hθ'x.eq_of_nhds ▸ hhx2))
+      exact this.congr_of_eventuallyEq (hθ'x.fun_comp hh)
+    · have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+      have hΨp : Ψ p ≤ -1 := by
+        have := hΨx.eq_of_nhds ▸ hx
+        simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
+        linarith
+      have hG := hpsh p hp.1 hp.2 hΨp
+      have hGs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (g ∘ Ψ ∘ Φ.symm) (Φ p) :=
+        (((hg.comp hΨ).contMDiff.comp_contMDiffOn Φ.symm.contMDiffOn).contMDiffAt
+          (Φ.open_target.mem_nhds (Φ.map_source hpsrc))).of_le (by simp)
+      have := hG.scalar_comp (φ := fun y ↦ y - g (-1)) (contDiffAt_id.sub contDiffAt_const)
+        hGs (by simp) (by simp [iteratedDeriv_succ])
+      refine this.congr_of_eventuallyEq ?_
+      filter_upwards [hΨx] with y hy
+      simp only [Function.comp_apply, hy, Ψ₁, hhdef, add_sub_cancel_left]
+
+end IsJOrthogonallyAttached
 
 end SymplecticGeometry
 
