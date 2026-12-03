@@ -88,7 +88,7 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   (`SymplecticGeometry.exists_iteratedDeriv_two_lineSqrtLeaf_le`), as `ψ''` is `0` on the
   line, `c` on `Q` and at most `64` on `S`, and on each join it exceeds the larger of these
   by at most a multiple of the squared slope gap over the width
-  (`SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le`), which stays bounded: the gap
+  (`SymplecticGeometry.iteratedDeriv_two_smoothedMax_le`), which stays bounded: the gap
   is of order `x` against `w₁` of order `x²`, and of order `γ` against `w₂` of order `γ²`.
   Hence `Θ |Θ''| ≤ C / γ²`
   (`SymplecticGeometry.exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`): below the
@@ -1134,8 +1134,7 @@ private theorem iteratedDeriv_two_smoothedMax_linear_quadratic_le (hγ : 0 < γ)
   have hL : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafSlope γ * r := by fun_prop
   have hQ : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
     fun_prop
-  have h := abs_iteratedDeriv_two_smoothedMax_sub_le (x := r) hL.contDiffAt hQ.contDiffAt hw.le
-    (hC₀ _ hw _) 0
+  have h := iteratedDeriv_two_smoothedMax_le (x := r) hL.contDiffAt hQ.contDiffAt (hC₀ _ hw _)
   have hd : deriv (fun r ↦ 1 + lineSqrtLeafSlope γ * r) r =
       lineSqrtLeafQuadSlope γ + 65 / 4 * lineSqrtLeafCrossing γ := by
     simp [lineSqrtLeafSlope_eq]
@@ -1150,10 +1149,8 @@ private theorem iteratedDeriv_two_smoothedMax_linear_quadratic_le (hγ : 0 < γ)
   have hm := (mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)).trans
     (mul_le_mul_of_nonneg_left hq (abs_nonneg C₀))
   rw [← mul_div_assoc] at hm
-  have hmax : max |(0 : ℝ) - 0| |65 / 2 - 0| ≤ 65 / 2 := max_le (by norm_num) (by norm_num)
-  linarith [le_abs_self (iteratedDeriv 2 (fun r ↦ smoothedMax
-    (65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16) (1 + lineSqrtLeafSlope γ * r)
-      (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2)) r - 0)]
+  have hmax : max (0 : ℝ) (65 / 2) ≤ 65 / 2 := max_le (by norm_num) le_rfl
+  linarith
 
 /-- On `(γ / 16, γ)`, for `γ ∈ (0, 1 / 100]`, the second derivative of the second join of
 `lineSqrtLeaf γ` is at most `64 + 14000 |C₀|`, where `C₀ / δ` bounds the curvature of
@@ -1177,20 +1174,15 @@ private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Io
     rw [h.iteratedDeriv_eq]
     linarith [hS₂, abs_nonneg C₀]
   have hr₀ : 0 < r := by linarith [hr.1, hγ.1]
-  have hS₂₀ : 0 ≤ iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r := by
-    simpa only [add_comm (1 : ℝ)] using
-      iteratedDeriv_two_sqrt_mul_sq_add_nonneg (a := 64) (by norm_num) one_pos r
   have hQ : ContDiff ℝ 2 fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by
     fun_prop
   have hS : ContDiff ℝ 2 fun r : ℝ ↦ √(1 + 64 * r ^ 2) := by
     simpa only [add_comm (1 : ℝ)] using contDiff_sqrt_mul_sq_add (a := 64) (by norm_num) one_pos
-  have h := abs_iteratedDeriv_two_smoothedMax_sub_le (x := r) hQ.contDiffAt hS.contDiffAt hw.le
-    (hC₀ _ hw _) 0
+  have h := iteratedDeriv_two_smoothedMax_le (x := r) hQ.contDiffAt hS.contDiffAt (hC₀ _ hw _)
   rw [iteratedDeriv_two_quadratic_lineSqrtLeaf, deriv_quadratic_lineSqrtLeaf,
     deriv_sqrt_lineSqrtLeaf] at h
-  have hmax : max |(65 / 2 : ℝ) - 0|
-      |iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r - 0| ≤ 64 :=
-    max_le (by norm_num) (by rw [sub_zero, abs_of_nonneg hS₂₀]; exact hS₂)
+  have hmax : max (65 / 2 : ℝ) (iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r) ≤ 64 :=
+    max_le (by norm_num) hS₂
   have ht : 64 * r / √(1 + 64 * r ^ 2) ∈ Icc 0 (64 * r) :=
     ⟨by positivity, div_le_self (by positivity) (one_le_sqrt.2 (by nlinarith))⟩
   have hb := lineSqrtLeafQuadSlope_def γ
@@ -1206,8 +1198,7 @@ private theorem iteratedDeriv_two_smoothedMax_quadratic_sqrt_le (hγ : γ ∈ Io
   have hm := (mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)).trans
     (mul_le_mul_of_nonneg_left hq (abs_nonneg C₀))
   rw [← mul_div_assoc] at hm
-  linarith [le_abs_self (iteratedDeriv 2 (fun r ↦ smoothedMax (γ * lineSqrtLeafQuadSlope γ / 64)
-    (1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) √(1 + 64 * r ^ 2)) r - 0)]
+  linarith
 
 /-- The second derivative of `lineSqrtLeaf γ` is bounded uniformly in `γ ∈ (0, 1 / 100]`: there
 is an absolute `C` with `ψ'' ≤ C` for all such `γ` and every `r`, `ψ = lineSqrtLeaf γ`.

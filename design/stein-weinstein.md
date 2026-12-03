@@ -4386,7 +4386,7 @@ containing `ι '' closedBall 0 1`:
     the standard part near `t = γ ^ 2` alike. The second derivatives are
     powers of `1 / γ` over `ℓ`: on `ψ`, `c`, `a` and the terms
     `(χ₁' - χ₂') ^ 2 / w` of the two joins
-    (`abs_iteratedDeriv_two_smoothedMax_sub_le`), whose slopes differ by
+    (`iteratedDeriv_two_smoothedMax_le`), whose slopes differ by
     at most `3 * c * x / 2` and `32 * γ`; on `Θ`,
     `ψ'' / ψ' ^ 3 ≤ ψ'' / D ^ 3`; on the join of `A` and `B`, the term
     `(2 / D) ^ 2 / w₀`.
@@ -4509,7 +4509,7 @@ containing `ι '' closedBall 0 1`:
     `C` is the one constant not written out: it is a universal multiple
     of the `C` of `exists_axisFamily_margin` and of the constant of
     `exists_forall_iteratedDeriv_two_smoothedAbs_le`, through which
-    `abs_iteratedDeriv_two_smoothedMax_sub_le` bounds the second
+    `iteratedDeriv_two_smoothedMax_le` bounds the second
     derivatives of the joins; the docstring says so, and `C ≥ 1` is
     what the level lemma asks for. The `deriv` in `u` at
     the ends of `Icc 0 u₂` is that of a smooth function, as the family's own

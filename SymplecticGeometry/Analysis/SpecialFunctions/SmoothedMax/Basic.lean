@@ -57,7 +57,9 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   and `SymplecticGeometry.abs_iteratedDeriv_two_smoothedMax_sub_le`: the value and the first two
   derivatives of the smoothed maximum of two functions are as close to any target as the farther
   of the two functions is, up to `δ / 2` for the value and `C (f' - g')² / (2 δ)` for the second
-  derivative, where `C / δ` bounds the curvature of `smoothedAbs δ`.
+  derivative, where `C / δ` bounds the curvature of `smoothedAbs δ`. From above alone, the
+  second derivative is at most the larger of the two second derivatives plus the same term
+  (`SymplecticGeometry.iteratedDeriv_two_smoothedMax_le`).
 
 ## References
 
@@ -481,6 +483,27 @@ theorem abs_iteratedDeriv_two_smoothedMax_sub_le {f g : ℝ → ℝ} {C x : ℝ}
     gcongr
   rw [iteratedDeriv_two_smoothedMax hf hg, abs_le]
   constructor <;> linarith [mul_nonneg hp hsq]
+
+/-- The second derivative at `x` of the smoothed maximum of two functions `f` and `g` that are
+`C²` at `x` is at most the larger of their second derivatives plus
+`C (f' - g')² / (2 δ)`, where `C / δ` bounds the curvature of `smoothedAbs δ` at `f x - g x`
+(`exists_forall_iteratedDeriv_two_smoothedAbs_le` gives such a `C` for all `δ > 0`). -/
+theorem iteratedDeriv_two_smoothedMax_le {f g : ℝ → ℝ} {C x : ℝ}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x)
+    (hC : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) ≤ C / δ) :
+    iteratedDeriv 2 (fun x ↦ smoothedMax δ (f x) (g x)) x ≤
+      max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) +
+        C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+  rw [iteratedDeriv_two_smoothedMax hf hg]
+  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
+  have h := Convex.combo_le_max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) hw.1
+    (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+  simp only [smul_eq_mul] at h
+  have hB : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) * (deriv f x - deriv g x) ^ 2 / 2 ≤
+      C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+    rw [mul_comm (2 : ℝ), ← div_div, mul_div_right_comm C]
+    gcongr
+  linarith
 
 /-- For `δ > 0` and `a, b > 0`, the reciprocal of the smoothed maximum of `a` and `b` is at most
 the convex combination of `1 / a` and `1 / b` with the weights `(1 ± smoothedSign δ (a - b)) / 2`
