@@ -41,13 +41,13 @@ contact vector fields, the smooth vector fields preserving `ker α`, by `f ↦ X
   (`TauCeti.SmoothForm.IsContactForm.reebVectorField_eq_contactHamiltonianVectorField_of_eq_smul`);
   the identity map carries the coorientation of `α` to that of `f⁻¹ α` exactly when `f` is
   positive (`Diffeomorph.preservesCoorientation_refl_iff_pos`, for any nowhere vanishing
-  one-form `α`);
   one-form `α`).
 
 The theorem `TauCeti.SmoothForm.IsContactForm.contactVectorFields_correspondence` collects these
 statements, together with Tau Ceti's rescaling of `α` by the time-dependent flow of the contact
 Hamiltonian vector fields of a time-dependent function
 (`TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField`).
+
 The file extends Tau Ceti's file of the same path, in its namespace. The multiplier of a contact
 vector field comes from Tau Ceti's
 `TauCeti.SmoothForm.IsContactForm.preservesDistribution_kerDistribution_iff` and
@@ -64,7 +64,6 @@ of
 `TauCeti.SmoothForm.IsContactForm.mfderiv_contactHamiltonianVectorField_inv`, which needs `f⁻¹ α`
 to be contact; this file proves that too, with
 `TauCeti.SmoothForm.isContactForm_iff_of_eq_smul`.
-
 
 ## References
 

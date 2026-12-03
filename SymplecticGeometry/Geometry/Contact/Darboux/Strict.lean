@@ -50,8 +50,8 @@ with the kernel of `innerProductContactForm`, which is that of `-innerProductCon
 
 public section
 
-open Filter Module
-open scoped Manifold ContDiff Topology
+open Module
+open scoped Manifold ContDiff
 
 namespace TauCeti
 

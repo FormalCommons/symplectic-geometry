@@ -87,8 +87,7 @@ Mathlib has none of these notions. What is missing, and what this part adds:
 
 1. a type of contact vector fields and the one equivalence between them and
    smooth functions; the characterization of contact fields by their local
-   flows; the rescaling formula for time-dependent contact Hamiltonians; and
-   $X_H$ as the Reeb field of $\alpha/H$;
+   flows; and $X_H$ as the Reeb field of $\alpha/H$;
 2. the normal form in the page's signs, $\sum_ip_i\,dq_i-dz$ with Reeb field
    $-\partial_z$;
 3. smooth families of contact structures over $[0,1]$ that need not be
@@ -770,7 +769,7 @@ In this order; each is blocked by the ones listed, and all are sub-issues of
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | H1 | Contact vector fields and their equivalence with functions | `Geometry/Manifold/DifferentialForm/LieDeriv.lean` (with its flat lemmas in `Analysis/Calculus/DifferentialForm/LieDeriv.lean`), `Geometry/Manifold/DifferentialForm/DegreeOne.lean`, `Geometry/Contact/Hamiltonian.lean` (the two characterizations of contact vector fields, the Reeb field of `α/H` and its coorientation) | — | 300 |
-| H2 | Time-dependent contact Hamiltonians and the milestone | `Geometry/Contact/Hamiltonian.lean` (joint smoothness, rescaling formula, `contactVectorFields_correspondence`) | H1 | 200 |
+| H2 | Time-dependent contact Hamiltonians and the milestone | `Geometry/Contact/Hamiltonian.lean` (`contactVectorFields_correspondence`) | H1 | 200 |
 | D | The contact Darboux theorem in the page's signs | `Geometry/Contact/Darboux/Strict.lean` | — | 200 |
 | G0 | Moser's principle along one trajectory, rescaling case | `Geometry/Manifold/DifferentialForm/Flow/Family.lean` | — | 100 |
 | G1 | Smooth families of contact structures | `Geometry/Contact/Family.lean` (`IsContactFamily` and its API, `grayVectorField_eq_of_eventuallyEq_smul`), `Geometry/Contact/Levi.lean` (`of_forall_eventuallyEq_kerDistribution`), `Geometry/Contact/Moser.lean` (`contactMoserVectorField_apply_of_eventuallyEq_smul`) | — | 250 |
