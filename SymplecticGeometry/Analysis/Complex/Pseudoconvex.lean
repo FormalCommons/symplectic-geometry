@@ -24,6 +24,11 @@ is at least `c * ‖v‖ ^ 2` for a single `c > 0`:
 
 * `IsCompact.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt`.
 
+Since the first two derivatives of `f` are bounded on that set, the Levi form is then also at least
+`c * max ‖D²f z‖ ‖Df z‖ * ‖v‖ ^ 2` there:
+
+* `IsCompact.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt`.
+
 Adding a constant to `f` does not change whether it is strictly plurisubharmonic, in any dimension
 (`TauCeti.isStrictlyPlurisubharmonicAt_const_add_iff`).
 
@@ -91,6 +96,31 @@ theorem _root_.IsCompact.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlur
     fun z hz v hv ↦ ?_
   rw [← leviForm_def]
   exact isStrictlyPlurisubharmonicAt_iff.1 (hfs z hz) v hv
+
+/-- **A margin against the derivatives on compact sets.** If `f` is `C²` and strictly
+plurisubharmonic at every point of a compact set `K`, then there is `c > 0` with
+`c * max ‖D²f z‖ ‖Df z‖ * ‖v‖ ^ 2 ≤ (leviForm f z v v).re` for all `z ∈ K` and all vectors
+`v`. -/
+theorem _root_.IsCompact.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt
+    {K : Set V} (hK : IsCompact K) (hf : ∀ z ∈ K, ContDiffAt ℝ 2 f z)
+    (hfs : ∀ z ∈ K, IsStrictlyPlurisubharmonicAt f z) :
+    ∃ c > 0, ∀ z ∈ K, ∀ v,
+      c * max ‖fderiv ℝ (fderiv ℝ f) z‖ ‖fderiv ℝ f z‖ * ‖v‖ ^ 2 ≤ (leviForm f z v v).re := by
+  obtain ⟨μ, hμ, hμK⟩ :=
+    hK.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt hf hfs
+  have hc : ContinuousOn (fun z ↦ max ‖fderiv ℝ (fderiv ℝ f) z‖ ‖fderiv ℝ f z‖) K :=
+    fun z hz ↦ (ContinuousAt.sup
+      (((hf z hz).fderiv_right (m := 1) le_rfl).continuousAt_fderiv (by simp)).norm
+      ((hf z hz).continuousAt_fderiv (by simp)).norm).continuousWithinAt
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hc
+  refine ⟨μ / (|B| + 1), by positivity, fun z hz v ↦ le_trans ?_ (hμK z hz v)⟩
+  have hzB := hB z hz
+  rw [Real.norm_of_nonneg (le_max_of_le_right (norm_nonneg _))] at hzB
+  have hmax : μ / (|B| + 1) * max ‖fderiv ℝ (fderiv ℝ f) z‖ ‖fderiv ℝ f z‖ ≤ μ := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    gcongr
+    linarith [le_abs_self B]
+  exact mul_le_mul_of_nonneg_right hmax (sq_nonneg _)
 
 end TauCeti
 
