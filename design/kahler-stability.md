@@ -847,8 +847,9 @@ its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
   `TauCeti.ComplexProjectiveSpace.unitaryAction` at `dρ ξ`, an
   identification Tau Ceti leaves open.
 - `projectivizationMoment I φ : ℙ ℂ V → Module.Dual ℝ 𝔤`, for any
-  `φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ)` (here `ρ ∘ C.toHom` with
-  values in the unitary group), a constant multiple
+  `φ : G →* unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)`, Tau Ceti's Lie group
+  for the `ℓ²` operator norm (here `ρ ∘ C.toHom` with values in the unitary
+  group, `Unitary.toUnits ∘ φ = ρ ∘ C.toHom`), a constant multiple
   of Tau Ceti's `TauCeti.ComplexProjectiveSpace.unitaryMomentMap` composed
   with `dφ` and `(diffeomorphProjectivization n ω).restrictScalars' ℝ`, and
   `isEquivariantMomentMap_neg_projectivizationMoment` for the *Sign*

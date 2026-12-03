@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 public import SymplecticGeometry.Geometry.Lie.Exponential.Periods
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Projective
 import SymplecticGeometry.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
-import SymplecticGeometry.Geometry.Manifold.Instances.Matrix
+import TauCeti.Geometry.Manifold.Instances.Unitary.Special
 
 /-!
 # The linear Hilbert–Mumford criterion on the complex orbit normal space
@@ -32,13 +32,13 @@ The proof reads the representation in an orthonormal basis of `S` for the comple
 complexification, act on `ℂⁿ⁺¹`. This action is a complexified action
 (`SymplecticGeometry.isComplexifiedAction_of_smul_eq_mulVec`, with
 `SymplecticGeometry.IsComplexifiedAction.mfderiv_sliceMatrix_one_cplx`), and `H₀` acts by unitary
-matrices (`SymplecticGeometry.IsComplexifiedAction.sliceMatrix_toHom_mem_unitarySubgroup`). So
+matrices (`SymplecticGeometry.IsComplexifiedAction.sliceMatrix_toHom_mem_unitary`). So
 `SymplecticGeometry.exists_mem_nonzeroPeriods_tendsto_smul_zero`, Theorem 12.4 of
 [GeorgoulasRobbinSalamon2021], applies to the coordinates of `v`. The coordinate map is a linear
 isometry onto `EuclideanSpace ℂ (Fin (n + 1))`
 (`SymplecticGeometry.IsComplexifiedAction.repr_sliceRepresentation_apply`), which carries the
 conclusion back to `S`. The action of `Gc₀` on `ℂⁿ⁺¹` is smooth since the matrices act smoothly
-on column vectors, `Matrix.instContMDiffSMulMulVecLinftyOp`.
+on column vectors, `Matrix.instContMDiffSMulMulVec`.
 
 ## Main results
 
@@ -55,8 +55,10 @@ on column vectors, `Matrix.instContMDiffSMulMulVecLinftyOp`.
 public section
 
 open Set Filter Topology Manifold MulAction TauCeti TauCeti.Lie _root_.Bundle
-open scoped Manifold ContDiff RealInnerProductSpace Matrix Matrix.Norms.Operator
-  TauCeti.Lie.MatrixUnitary
+open scoped Manifold ContDiff RealInnerProductSpace Matrix Matrix.Norms.L2Operator
+
+attribute [local instance] Matrix.l2OpNormedAlgebraReal
+  LieGroup.minSmoothness_of_isRCLikeNormedField
 
 namespace SymplecticGeometry
 
@@ -147,9 +149,9 @@ theorem IsComplexifiedAction.exists_mem_nonzeroPeriods_tendsto_sliceRepresentati
       u • w = (ρ (C₀.toHom u) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w :=
     MulAction.compHom_smul_def (f.comp C₀.toHom.toMonoidHom) u w
   have hC := isComplexifiedAction_of_smul_eq_mulVec ρ h.mfderiv_sliceMatrix_one_cplx hsmul hsmulG
-  let φ : H₀ →* unitarySubgroup (GL (Fin (n + 1)) ℂ) :=
-    (ρ.toMonoidHom.comp C₀.toHom.toMonoidHom).codRestrict _
-      fun u ↦ h.sliceMatrix_toHom_mem_unitarySubgroup u
+  let φ : H₀ →* unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
+    (f.comp C₀.toHom.toMonoidHom).codRestrict _
+      fun u ↦ h.sliceMatrix_toHom_mem_unitary u
   have : CompactSpace H₀ := isCompact_iff_compactSpace.1 (hK.of_isClosed_subset
     (MulAction.isClosed_ambientConnectedComponentOfOne_stabilizer
       (ContMDiffSMul.contMDiff_smul_const (I := I) (I' := I') (n := ∞) (G := G) x).continuous)
@@ -167,8 +169,9 @@ theorem IsComplexifiedAction.exists_mem_nonzeroPeriods_tendsto_sliceRepresentati
     simpa using map_mem_closure (t := orbit Gc₀ w) hc h0
       (by rintro _ ⟨g, rfl⟩; exact ⟨g, (hsmul g w).trans (hcoord g)⟩)
   obtain ⟨l, hl, hanti, htend⟩ := exists_mem_nonzeroPeriods_tendsto_smul_zero hC ρ φ
-    (fun u ↦ by simp only [φ, C₀, MonoidHom.codRestrict_apply, MonoidHom.comp_apply,
-      ContMDiffMonoidMorphism.coe_toMonoidHom]) h.mfderiv_sliceMatrix_one_cplx hsmul hw h0'
+    (fun u ↦ Units.ext (by
+      -- `φ u` is `ρ (C₀.toHom u)`, read in the unitary group.
+      rw [Unitary.val_toUnits_apply]; rfl)) h.mfderiv_sliceMatrix_one_cplx hsmul hw h0'
   refine ⟨l, hl, fun s t hst ↦ ?_, ?_⟩
   · have := hanti hst
     simpa only [hcoord, WithLp.toLp_ofLp, LinearIsometryEquiv.norm_map] using this
