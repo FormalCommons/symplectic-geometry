@@ -3389,15 +3389,19 @@ Differential topology and complex analysis only; it waits for no part of
 
 - **Files:** in `Geometry/Manifold/FiberBundle/Principal/`, beside the
   merged `CircleConnection.lean` and `BasicForm.lean`: `Connection/`
-  (`Basic.lean` and `Curvature.lean`: connection
+  (`Basic.lean`: connection
   one-forms with values in the model space of `G`, which is
   `GroupLieAlgebra I G`,
   `TauCeti.PrincipalBundle.IsConnectionForm`: $A(p\xi)=\xi$ and
-  $A_{pg}(vg)=\mathrm{Ad}(g^{-1})A_p(v)$; their horizontal spaces; existence
+  $A_{pg}(vg)=\mathrm{Ad}(g^{-1})A_p(v)$; their horizontal spaces (Tau
+  Ceti's `TauCeti.PrincipalBundle.horizontalDistribution`); existence
   over a paracompact base (Tau Ceti's
   `TauCeti.PrincipalBundle.exists_isConnectionForm`) and the affine structure over
-  $\Omega^1(B,\mathrm{ad}P)$; the curvature $F_A=dA+\tfrac12[A\wedge A]$,
-  horizontal and equivariant, with $F_A(X,Y)=-A([X,Y])$ on horizontal
+  $\Omega^1(B,\mathrm{ad}P)$ (Tau Ceti's
+  `TauCeti.PrincipalBundle.IsConnectionForm.isConnectionForm_iff_isAdTensorialForm_sub`);
+  the curvature $F_A=dA+\tfrac12[A\wedge A]$,
+  horizontal and equivariant (Tau Ceti's, in its
+  `Principal/Curvature.lean`), with $F_A(X,Y)=-A([X,Y])$ on horizontal
   $X,Y$; and the comparison with `IsCircleConnectionForm` for
   `G = Circle`); in `Geometry/Manifold/FiberBundle/Associated/`:
   `Connection.lean` (the connection induced on $P\times_GF$, Exercise

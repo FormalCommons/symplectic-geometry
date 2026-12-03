@@ -143,10 +143,10 @@ two more.
 This file corrects part 50 of `DESIGN.md` in the same pull request:
 
 - `Principal/Connection.lean` becomes the folder `Principal/Connection/`,
-  with `Basic.lean` (connection forms, horizontal spaces, the affine
-  structure) and `Curvature.lean`,
-  so that several issues do not write one file. The comparison of curvatures
-  with the circle case is in `Connection/Circle.lean`.
+  with `Basic.lean` (the API of Tau Ceti's `IsConnectionForm`) and
+  `Circle.lean` (the comparison with the circle case),
+  so that several issues do not write one file. The horizontal spaces, the
+  affine structure and the curvature results are Tau Ceti's.
 - The curvature is Tau Ceti's
   `TauCeti.gaugeCurvature (GroupLieAlgebra.bracketL IG G) A`,
   defined for every $\mathfrak g$-valued one-form: it needs no proof that
@@ -230,6 +230,7 @@ left-invariant fields.
 ### The curvature of a connection form
 
 All of it is Tau Ceti's, in
+`TauCeti/Geometry/Manifold/DifferentialForm/Gauge/Curvature.lean`,
 `TauCeti/Geometry/Manifold/FiberBundle/Principal/Curvature.lean` and
 `.../Principal/Connection/Affine.lean`, except where a library file is named.
 
@@ -298,7 +299,8 @@ The connection induced by a connection form on $P\times_GF$
   representative, by equivariance of $A$ and invariance of $q$.
 - `IsConnectionForm.isEhresmannConnection_associatedHorizontal`: Tau
   Ceti's `IsEhresmannConnection` for $\pi_M$. Complementarity with the
-  vertical space follows from that of `horizontal` on $P$, since
+  vertical space follows from that of `horizontalDistribution` on $P$
+  (`IsConnectionForm.isCompl_horizontalDistribution`), since
   $\pi_M\circ[\cdot,v]=\pi_P$; smoothness of the distribution is
   checked in a local section of $q$, where it is the image of a smooth frame.
 - `IsConnectionForm.mfderiv_chartedMk_horizontalLift`: the horizontal

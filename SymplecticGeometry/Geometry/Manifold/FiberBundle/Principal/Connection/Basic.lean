@@ -14,9 +14,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 # Connection forms on principal bundles
 
 Let `P` be a smooth principal `G`-bundle over `B`, with charted total space
-`TauCeti.ManifoldTotalSpace G P` and Lie algebra `𝔤 = GroupLieAlgebra IG G`. Write
-`R_g x = x • g` for the right action, `ξ^♯` for the fundamental vector field of `ξ ∈ 𝔤` and `Ad`
-for Tau Ceti's adjoint action `TauCeti.Lie.adjointContinuousLinearMap`.
+`TauCeti.ManifoldTotalSpace G P` and Lie algebra `𝔤 = GroupLieAlgebra IG G`. Write `ξ^♯` for the
+fundamental vector field of `ξ ∈ 𝔤` and `Ad` for Tau Ceti's adjoint action
+`TauCeti.Lie.adjointContinuousLinearMap`.
 
 Connection forms are Tau Ceti's `TauCeti.PrincipalBundle.IsConnectionForm`: smooth `𝔤`-valued
 one-forms `A` on the total space with `A(ξ^♯) = ξ` for every `ξ`, and equivariant at every point.
