@@ -93,7 +93,10 @@ It then defines the bent leaf itself, a radius over the height `R`:
   (`SymplecticGeometry.bendLeaf_add_mul_struweShape`), and below `K δ / 2`
   (`SymplecticGeometry.bendLeaf_eventuallyEq_mul_struweOverR_of_mem_Ico`) its slope at `Y r`
   is `√(log (r / δ))` (`SymplecticGeometry.deriv_bendLeaf_add_mul_struweShape`) and
-  `r ρ'' = 1 / 2` (`SymplecticGeometry.mul_iteratedDeriv_two_bendLeaf_add_mul_struweShape`);
+  `r ρ'' = 1 / 2` (`SymplecticGeometry.mul_iteratedDeriv_two_bendLeaf_add_mul_struweShape`).
+  The radius `exp (1 / 9) δ`, where that slope is `1 / 3`, is in this range
+  (`SymplecticGeometry.exp_one_div_nine_mul_mem_Ico`), and `P₀ (exp (1 / 9)) ≥ 2 / 3`
+  (`SymplecticGeometry.two_div_three_le_struweShape_one_one_zero_exp_one_div_nine`);
 * for `0 < δ` and `0 < d ≤ 1 / 2`, its slope lies in `[0, 3 / d]`
   (`SymplecticGeometry.deriv_bendLeaf_mem_Icc`): that of `A`
   (`deriv_const_mul_comp_sub_div_const`), at most `√(log (2 K)) ≤ 3 / d`
@@ -627,6 +630,15 @@ theorem one_div_ten_lt_struweShape_one_one_zero {x : ℝ} (hx : exp (1 / 9) - 1 
     linarith
   linarith [two_mul_sqrt_log_le_struweShape (by linarith : (1 : ℝ) ≤ x)]
 
+/-- At `exp (1 / 9)`, Struwe's shape of width `1` vanishing at `1` is at least `2 / 3`, as it is
+at least `2 √(log x)` (`SymplecticGeometry.two_mul_sqrt_log_le_struweShape`). -/
+theorem two_div_three_le_struweShape_one_one_zero_exp_one_div_nine :
+    2 / 3 ≤ struweShape 1 1 0 (exp (1 / 9)) := by
+  have h := two_mul_sqrt_log_le_struweShape (one_le_exp (by norm_num : (0 : ℝ) ≤ 1 / 9))
+  rw [log_exp, (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)]
+    at h
+  linarith
+
 /-- **The Struwe piece of the bent leaf over the height.** For `0 < δ` and `0 < d ≤ 1 / 2`,
 write `K = exp (4 / d²)` and `v = (R - ℓ) / δ - struweLineOffset d`. At a height `R` with
 `1 / 10 ≤ v` and `δ * struweOverR v ≤ K δ / 2`, the bent leaf is `δ * struweOverR v`: up to
@@ -718,6 +730,22 @@ theorem one_div_ten_lt_and_mul_struweOverR_eq (hδ : 0 < δ) (ℓ d : ℝ) {r : 
     struweOverR_struweShape (by linarith [add_one_le_exp (1 / 9 : ℝ)]),
     mul_div_cancel₀ _ hδ.ne']
   exact ⟨one_div_ten_lt_struweShape_one_one_zero hx, rfl⟩
+
+/-- For `0 < δ` and `0 < d ≤ 1 / 2`, the radius `exp (1 / 9) δ` lies in the range
+`[exp (1 / 9) δ - δ / 12, K δ / 2)`, `K = exp (4 / d²)`, of
+`SymplecticGeometry.bendLeaf_add_mul_struweShape` and
+`SymplecticGeometry.deriv_bendLeaf_add_mul_struweShape`. -/
+theorem exp_one_div_nine_mul_mem_Ico (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) :
+    exp (1 / 9) * δ ∈ Ico (exp (1 / 9) * δ - δ / 12) (exp (4 / d ^ 2) * δ / 2) := by
+  -- `2 exp (1 / 9) ≤ exp 1 * exp (1 / 9) = exp (10 / 9) < K`, as `4 / d² ≥ 16`.
+  have h₂ : 2 ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
+  have hK : exp 1 * exp (1 / 9) < exp (4 / d ^ 2) := by
+    rw [← exp_add, exp_lt_exp, lt_div_iff₀ (by positivity)]
+    nlinarith
+  have he := exp_pos (1 / 9 : ℝ)
+  constructor
+  · linarith
+  · nlinarith [mul_le_mul_of_nonneg_right h₂ he.le]
 
 /-- **The bent leaf inverts the Struwe piece.** For `0 < δ` and `0 < d ≤ 1 / 2`, on the radii
 `r ∈ [exp (1 / 9) δ - δ / 12, K δ / 2]`, `K = exp (4 / d²)`, the bent leaf takes the value `r`

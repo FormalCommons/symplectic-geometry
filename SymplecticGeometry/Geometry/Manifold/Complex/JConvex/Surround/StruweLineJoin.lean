@@ -19,6 +19,10 @@ read over the height `y` as `(y - ℓ') / d'`: the first from the height `ℓ' +
 (`SymplecticGeometry.lineSqrtJoin_of_le`). This file glues them along that line, at fixed
 parameters `(δ', γ', ℓ')`.
 
+The profile `struweLineJoin` is a radius over the height `y`, glued from `bendLeaf` and
+`lineSqrtJoin`. It is not `SymplecticGeometry.struweLineShape`, the smoothed maximum of a Struwe
+shape and a line of slope `2` read over the radius, which the bridge leaves use.
+
 * `SymplecticGeometry.struweLineJoin δ' γ' ℓ' y` is
   `bendLeaf δ' ℓ' d' y + (lineSqrtJoin γ' ℓ' y - (y - ℓ') / d')`.
 * It is `bendLeaf δ' ℓ' d'` for `y ≤ ℓ₁ (1 + η' / 2)`, for any parameters
@@ -33,13 +37,11 @@ parameters `(δ', γ', ℓ')`.
 * `SymplecticGeometry.struweLineJoinThirdHeight δ' γ' ℓ'`, the height
   `ℓ' + δ' (struweLineOffset d' + I (exp (1 / 9)))` with `I = struweShape 1 1 0`, is the point
   of the Struwe piece of slope `1 / 3`. In the ranges of the parameters the radius `exp (1 / 9) δ'`
-  lies on the Struwe piece of the bent leaf (`SymplecticGeometry.exp_one_div_nine_mul_mem_Ico`),
-  and the height lies below `ℓ₁ (1 + η' / 2)`
+  lies on the Struwe piece of the bent leaf (`SymplecticGeometry.exp_one_div_nine_mul_mem_Ico`,
+  in `BendLeaf.lean`, at `d = d'`), and the height lies below `ℓ₁ (1 + η' / 2)`
   (`SymplecticGeometry.struweLineJoinThirdHeight_lt`), so there the profile is `exp (1 / 9) δ'`
   (`SymplecticGeometry.struweLineJoin_struweLineJoinThirdHeight`) and its slope `1 / 3`
-  (`SymplecticGeometry.deriv_struweLineJoin_struweLineJoinThirdHeight`). As `I ≥ 2 √(log x)`,
-  `I (exp (1 / 9)) ≥ 2 / 3`
-  (`SymplecticGeometry.two_div_three_le_struweShape_one_one_zero_exp_one_div_nine`).
+  (`SymplecticGeometry.deriv_struweLineJoin_struweLineJoinThirdHeight`).
 * In the ranges of `γ'` and `ℓ'` and for `0 < δ'`, it is smooth in `y` on `(0, ∞)`
   (`SymplecticGeometry.contDiffOn_struweLineJoin`), as the sum of the smooth bent leaf and of
   `lineSqrtJoin γ' ℓ'` minus its line.
@@ -75,7 +77,9 @@ variable {δ' γ' ℓ' y : ℝ}
 
 /-- **The Struwe piece of the bent leaf glued to `lineSqrtJoin`.** With
 `d' = lineSqrtJoinSlope γ'`, the bent leaf `bendLeaf δ' ℓ' d'` plus the difference of
-`lineSqrtJoin γ' ℓ'` and the line `(y - ℓ') / d'` that both contain. -/
+`lineSqrtJoin γ' ℓ'` and the line `(y - ℓ') / d'` that both contain. It is a radius over the
+height `y`, glued from `bendLeaf` and `lineSqrtJoin`, and is not
+`SymplecticGeometry.struweLineShape`, which is read over the radius. -/
 def struweLineJoin (δ' γ' ℓ' y : ℝ) : ℝ :=
   bendLeaf δ' ℓ' (lineSqrtJoinSlope γ') y +
     (lineSqrtJoin γ' ℓ' y - (y - ℓ') / lineSqrtJoinSlope γ')
@@ -163,33 +167,6 @@ theorem struweLineJoinThirdHeight_def (δ' γ' ℓ' : ℝ) :
       ℓ' + δ' * (struweLineOffset (lineSqrtJoinSlope γ') + struweShape 1 1 0 (exp (1 / 9))) :=
   (rfl)
 
-/-- `I (exp (1 / 9)) ≥ 2 / 3` for `I = struweShape 1 1 0`, as `I x ≥ 2 √(log x)`
-(`SymplecticGeometry.two_mul_sqrt_log_le_struweShape`). -/
-theorem two_div_three_le_struweShape_one_one_zero_exp_one_div_nine :
-    2 / 3 ≤ struweShape 1 1 0 (exp (1 / 9)) := by
-  have h := two_mul_sqrt_log_le_struweShape (one_le_exp (by norm_num : (0 : ℝ) ≤ 1 / 9))
-  rw [log_exp, (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)]
-    at h
-  linarith
-
-/-- For `γ' ∈ (0, 1 / 100]` the radius `exp (1 / 9) δ'` lies on the Struwe piece of
-`SymplecticGeometry.bendLeaf_add_mul_struweShape` at the slope `d' = lineSqrtJoinSlope γ'`:
-`exp (1 / 9) δ' ∈ [exp (1 / 9) δ' - δ' / 12, K' δ' / 2)`, `K' = exp (4 / d'²)`. -/
-theorem exp_one_div_nine_mul_mem_Ico (hγ : γ' ∈ Ioc 0 (1 / 100)) (hδ : 0 < δ') :
-    exp (1 / 9) * δ' ∈
-      Ico (exp (1 / 9) * δ' - δ' / 12) (exp (4 / lineSqrtJoinSlope γ' ^ 2) * δ' / 2) := by
-  have hd := lineSqrtJoinSlope_pos hγ.1
-  have hd₁ := lineSqrtJoinSlope_le hγ
-  -- `2 exp (1 / 9) ≤ exp 1 * exp (1 / 9) = exp (10 / 9) < K'`, as `d' ≤ 1 / 25`.
-  have h₂ : 2 ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
-  have hK : exp 1 * exp (1 / 9) < exp (4 / lineSqrtJoinSlope γ' ^ 2) := by
-    rw [← exp_add, exp_lt_exp, lt_div_iff₀ (by positivity)]
-    nlinarith
-  have he := exp_pos (1 / 9 : ℝ)
-  constructor
-  · linarith
-  · nlinarith [mul_le_mul_of_nonneg_right h₂ he.le]
-
 /-- **The point of slope `1 / 3` is on the bent leaf.** In the ranges of the parameters,
 `struweLineJoinThirdHeight δ' γ' ℓ' < ℓ₁ (1 + η' / 2)`, so that `struweLineJoin δ' γ' ℓ'` is the
 bent leaf near it: the height is at most `ℓ' + d' K' δ'`, as `I (exp (1 / 9)) ≤ I K'`. Here
@@ -224,9 +201,10 @@ theorem struweLineJoin_struweLineJoinThirdHeight (hγ : γ' ∈ Ioc 0 (1 / 100))
     (hℓ' : ℓ' ≤ lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100)) (hδ : 0 < δ')
     (hδ' : 82 * exp (4 / lineSqrtJoinSlope γ' ^ 2) * δ' ≤ ℓ' * lineSqrtJoinSlope γ' ^ 3) :
     struweLineJoin δ' γ' ℓ' (struweLineJoinThirdHeight δ' γ' ℓ') = exp (1 / 9) * δ' := by
-  have h := bendLeaf_add_mul_struweShape hδ (lineSqrtJoinSlope_pos hγ.1)
-    ((lineSqrtJoinSlope_le hγ).trans (by norm_num)) ℓ'
-    (Ico_subset_Icc_self (exp_one_div_nine_mul_mem_Ico hγ hδ))
+  have hd := lineSqrtJoinSlope_pos hγ.1
+  have hd₂ : lineSqrtJoinSlope γ' ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
+  have h := bendLeaf_add_mul_struweShape hδ hd hd₂ ℓ'
+    (Ico_subset_Icc_self (exp_one_div_nine_mul_mem_Ico hδ hd hd₂))
   rw [mul_div_cancel_right₀ _ hδ.ne', ← struweLineJoinThirdHeight_def] at h
   rw [struweLineJoin_of_le δ' γ' ℓ' (struweLineJoinThirdHeight_lt hγ hℓ' hδ hδ').le, h]
 
@@ -236,8 +214,10 @@ theorem deriv_struweLineJoin_struweLineJoinThirdHeight (hγ : γ' ∈ Ioc 0 (1 /
     (hℓ' : ℓ' ≤ lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100)) (hδ : 0 < δ')
     (hδ' : 82 * exp (4 / lineSqrtJoinSlope γ' ^ 2) * δ' ≤ ℓ' * lineSqrtJoinSlope γ' ^ 3) :
     deriv (struweLineJoin δ' γ' ℓ') (struweLineJoinThirdHeight δ' γ' ℓ') = 1 / 3 := by
-  have h := deriv_bendLeaf_add_mul_struweShape hδ (lineSqrtJoinSlope_pos hγ.1)
-    ((lineSqrtJoinSlope_le hγ).trans (by norm_num)) ℓ' (exp_one_div_nine_mul_mem_Ico hγ hδ)
+  have hd := lineSqrtJoinSlope_pos hγ.1
+  have hd₂ : lineSqrtJoinSlope γ' ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
+  have h := deriv_bendLeaf_add_mul_struweShape hδ hd hd₂ ℓ'
+    (exp_one_div_nine_mul_mem_Ico hδ hd hd₂)
   rw [mul_div_cancel_right₀ _ hδ.ne', ← struweLineJoinThirdHeight_def, log_exp,
     (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
   rw [(struweLineJoin_eventuallyEq_of_lt (struweLineJoinThirdHeight_lt hγ hℓ' hδ hδ')).deriv_eq,
