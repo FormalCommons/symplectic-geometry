@@ -23,10 +23,11 @@ sends a tangent vector `u` to `(u, D u)`, where `D` is the derivative at `b` of 
 trivialization at `b` (`Bundle.mfderiv_section_apply`). In a smooth real vector bundle with fibre
 `F` over a Hausdorff manifold with finite-dimensional model `E`, for every vector `p` over `q`,
 every covector `ξ : E →L[ℝ] ℝ` and every `b : F` there is a global smooth section `s` through `p`
-with `D u = ξ u • b` (`ContMDiffSection.exists_mfderiv_eq`). It is `s₀ + (f - f q) • s₁`, where
-`s₀` and `s₁` are the sections `FiberBundle.contMDiffExtend` through `p` and through the vector
-with coordinate `b`, and `f` is a smooth function with differential `ξ` at `q`
-(`SmoothBumpFunction.bumpCovector`).
+with `D u = ξ u • b` (`ContMDiffSection.exists_mfderiv_eq`). Near `q` it reads, in the
+trivialization at `q`, as `y ↦ e p + (f y - f q) • b`, where `f` is a smooth function with
+differential `ξ` at `q` (`SmoothBumpFunction.bumpCovector`); Tau Ceti's
+`Bundle.Trivialization.exists_contMDiffSection_snd_eventuallyEq` gives a global section with
+this coordinate.
 
 ## Main results
 
@@ -93,35 +94,26 @@ fibre `F` over a Hausdorff manifold with finite-dimensional model `E`, let `p` b
 theorem exists_mfderiv_eq (q : M) (p : V q) (ξ : E →L[ℝ] ℝ) (b : F) :
     ∃ s : ContMDiffSection I F ∞ V, s q = p ∧ ∀ u : TangentSpace I q,
       mfderiv I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (s y)) q u = (u, ξ u • b) := by
-  set e := trivializationAt F V q with he
+  set e := trivializationAt F V q
   have hq : q ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt _ _ q
-  -- A function with differential `ξ` at `q`, and global sections through `p` and `e.symm q b`
-  -- that are constant in the trivialization `e` near `q`.
+  -- A function with differential `ξ` at `q`, and a global section that reads, in the
+  -- trivialization `e` near `q`, as `y ↦ e p + (f y - f q) • b`.
   set f : M → ℝ := ⇑((Classical.arbitrary (SmoothBumpFunction I q)).bumpCovector (n := ⊤) ξ)
   have hf : ContMDiff I 𝓘(ℝ) ∞ f := ContMDiffMap.contMDiff _
-  set s₀ := FiberBundle.contMDiffExtend I F p
-  set s₁ := FiberBundle.contMDiffExtend I F (e.symm q b)
-  let s : ContMDiffSection I F ∞ V :=
-    ⟨fun y ↦ s₀ y + (f y - f q) • s₁ y,
-      (FiberBundle.contMDiff_contMDiffExtend I F p).add_section
-        ((hf.sub contMDiff_const).smul_section
-          (FiberBundle.contMDiff_contMDiffExtend I F (e.symm q b)))⟩
-  refine ⟨s, by simp [s, s₀], fun u ↦ ?_⟩
+  set g : M → F := fun y ↦ (e ⟨q, p⟩).2 + (f y - f q) • b
+  have hg : ContMDiff I 𝓘(ℝ, F) ∞ g :=
+    contMDiff_const.add ((hf.sub contMDiff_const).smul contMDiff_const)
+  obtain ⟨s, -, -, hev⟩ := e.exists_contMDiffSection_snd_eventuallyEq isCompact_singleton
+    e.open_baseSet (Set.singleton_subset_iff.2 hq) le_rfl hg.contMDiffOn
+  rw [nhdsSet_singleton] at hev
+  have hsq : s q = p := (e.continuousLinearEquivAt ℝ q hq).injective <| by
+    simpa [g] using hev.eq_of_nhds
+  refine ⟨s, hsq, fun u ↦ ?_⟩
   rw [Bundle.mfderiv_section_apply ((s.contMDiff q).mdifferentiableAt (by simp))]
   congr 1
-  -- Near `q`, the section read in `e` is `y ↦ e p + (f y - f q) • b`.
-  have hev : (fun y ↦ (e ⟨y, s y⟩).2) =ᶠ[𝓝 q] fun y ↦ (e ⟨q, p⟩).2 + (f y - f q) • b := by
-    filter_upwards [e.open_baseSet.mem_nhds hq,
-      FiberBundle.eventually_contMDiffExtend_eq_extend I F p,
-      FiberBundle.eventually_contMDiffExtend_eq_extend I F (e.symm q b)] with y hy h₀ h₁
-    have hlin := e.linear ℝ hy
-    -- The section `s` is `s₀ + (f - f q) • s₁` by definition.
-    change (e ⟨y, s₀ y + (f y - f q) • s₁ y⟩).2 = _
-    rw [hlin.map_add, hlin.map_smul, show s₀ y = _ from h₀, show s₁ y = _ from h₁]
-    simp only [FiberBundle.extend, ← he, e.apply_mk_symm hy, e.apply_mk_symm hq]
   have hfd : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ f y - f q) q :=
     ((hf.sub contMDiff_const) q).mdifferentiableAt (by simp)
-  have hd : mvfderiv I (fun y ↦ (e ⟨q, p⟩).2 + (f y - f q) • b) q u = ξ u • b := by
+  have hd : mvfderiv I g q u = ξ u • b := by
     rw [TauCeti.mvfderiv_const_add, mvfderiv_fun_smul hfd mdifferentiableAt_const, mvfderiv_const,
       mvfderiv_sub_const, SmoothBumpFunction.mvfderiv_bumpCovector, smul_zero, zero_add]
     -- `ξ` is a covector on the model space, read on the tangent space `TangentSpace I q = E`.
