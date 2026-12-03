@@ -109,7 +109,7 @@ theorem existsUnique_isSymplectic_mpullback_projContMDiffMap_eq {σ : SmoothTwoF
   refine hμ.isEquivariantMomentMap_circle.existsUnique_isSymplectic_mpullback_eq_mpullback
     (K := Circleᵐᵒᵖ) hσ hσs hφ hc (fun p ↦ ?_)
     (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1)) (fun p ↦ ?_)
+    (by simpa using ManifoldTotalSpace.proj_surjective Circle P) (fun p ↦ ?_)
     (fun k ↦ contMDiff_const_smul k) (fun k p ↦ ?_) (fun p p' hpp' ↦ ?_) unop fun k p ↦ ?_
   · -- The level tangent space of `μ` is `ker dH`.
     rw [hμ.ker_differential_circle]

@@ -187,7 +187,7 @@ theorem mextDeriv_apply_eq_sum_fderivWithin {k : ℕ} {φ : RoughForm I M F k} {
         (extChartAt I x x) (V p) := by
   rw [mextDeriv_def]
   exact extDerivWithin_apply hφ
-    (I.uniqueDiffOn _ (extChartAt_target_subset_range x (mem_extChartAt_target x))) V
+    (I.uniqueDiffOn _ (Manifold.extChartAt_mem_range I x x)) V
 
 /-- **The exterior derivative of `χ • φ` where `φ` has a zero first jet.** Let `φ` be a form with
 values in a normed space `F` that vanishes at `x`, and whose coordinate expression in the chart
@@ -216,7 +216,7 @@ theorem mextDeriv_fun_smul_apply_eq_zero {k : ℕ} {φ : RoughForm I M F k} {χ 
     convert hχ'.hasFDerivWithinAt.smul hφ using 1
     rw [h₀, smul_zero, ContinuousLinearMap.smulRight_zero, add_zero]
   rw [mextDeriv_def, extDerivWithin, hd.fderivWithin
-    (I.uniqueDiffOn _ (extChartAt_target_subset_range x (mem_extChartAt_target x))),
+    (I.uniqueDiffOn _ (Manifold.extChartAt_mem_range I x x)),
     ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply]
   exact map_zero _
 

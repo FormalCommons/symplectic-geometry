@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Immersion.Interior
 public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.Immersion.ModelChange
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
+import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
@@ -26,13 +27,14 @@ import TauCeti.Topology.Sets.OpenCover
 For a manifold `W` with boundary, modelled on the half-space, and a smooth collar `c` of its
 boundary, `c.WithEnd` is `W` with the half-cylinder `[0, ∞) × ∂W` attached along `∂W`. It is the
 space `SymplecticGeometry.GluedAlong` (`Gluing/Pair.lean`) of two manifolds over `ℝⁿ⁺¹`, the
-charted interior `(𝓡∂ (n + 1)).interior W` of `W` and `(-1, ∞) × ∂W`, re-modelled along a linear
-equivalence (`SymplecticGeometry.Remodel`), glued along the diffeomorphism `(s, x) ↦ c (x, -s)`
-for `s ∈ (-1, 0)` between open subsets of them. The gluing maps are read in the collar
-coordinates `TauCeti.SmoothCollar.interiorCoord` (`Boundary/Collar/Interior.lean`), in which
-they are local diffeomorphisms. So `c.WithEnd` takes its topology, atlas and smooth structure
-from `GluedAlong`: it is a boundaryless smooth manifold, Hausdorff when `W` is; no compactness is
-assumed.
+charted interior `(𝓡∂ (n + 1)).interior W` of `W` and `(-1, ∞) × ∂W`, re-modelled
+(`SymplecticGeometry.Remodel`) along Tau Ceti's linear diffeomorphism
+`EuclideanSpace.consDiffeomorph` of `ℝ × ℝⁿ` with `ℝⁿ⁺¹`, glued along the diffeomorphism
+`(s, x) ↦ c (x, -s)` for `s ∈ (-1, 0)` between open subsets of them. The gluing maps are read
+in the collar coordinates `TauCeti.SmoothCollar.interiorCoord` (`Boundary/Collar/Interior.lean`),
+in which they are local diffeomorphisms. So `c.WithEnd` takes its topology, atlas and smooth
+structure from `GluedAlong`: it is a boundaryless smooth manifold, Hausdorff when `W` is; no
+compactness is assumed.
 
 ## Main definitions
 
@@ -81,24 +83,6 @@ private theorem endInterval_subset : (endInterval : Set ℝ) ⊆ Ioi (-1) :=
 private theorem Ioc_subset_endInterval : Ioc (-1) 0 ⊆ (endInterval : Set ℝ) :=
   fun _ h ↦ mem_endInterval.2 h.1
 
-private def endModelEquiv (n : ℕ) :
-    (ℝ × EuclideanSpace ℝ (Fin n)) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
-  (ContinuousLinearEquiv.prodComm ℝ ℝ (EuclideanSpace ℝ (Fin n))).trans
-    (euclideanHalfSpaceBoundaryNormalEquiv n)
-
-/-- The identification of the model `ℝ × ℝⁿ` with `ℝⁿ⁺¹` that makes the first factor the first
-coordinate, a linear diffeomorphism. -/
-def endModelDiffeomorph (n : ℕ) :
-    ModelProd ℝ (EuclideanSpace ℝ (Fin n)) ≃ₘ^∞⟮𝓘(ℝ).prod (𝓡 n), 𝓡 (n + 1)⟯
-      EuclideanSpace ℝ (Fin (n + 1)) where
-  toEquiv := (endModelEquiv n).toEquiv
-  contMDiff_toFun := by
-    rw [← modelWithCornersSelf_prod]
-    exact (endModelEquiv n).contDiff.contMDiff
-  contMDiff_invFun := by
-    rw [← modelWithCornersSelf_prod]
-    exact (endModelEquiv n).symm.contDiff.contMDiff
-
 universe u
 
 variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
@@ -106,7 +90,7 @@ variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHal
 variable (n W) in
 /-- The end piece `(-1, ∞) × ∂W`, re-modelled on `ℝⁿ⁺¹`. -/
 private abbrev EndPiece : Type u :=
-  Remodel (endModelDiffeomorph n) (endInterval × (𝓡∂ (n + 1)).boundary W)
+  Remodel (EuclideanSpace.consDiffeomorph n ∞) (endInterval × (𝓡∂ (n + 1)).boundary W)
 
 variable (c : SmoothCollar n ∞ W)
 
@@ -248,7 +232,7 @@ private theorem isLocalDiffeomorph_interiorToEndPt :
     IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ c.interiorToEndPt := fun q ↦ by
   have h := ((c.isLocalDiffeomorph_interiorCoord q).comp
     (hg := isLocalDiffeomorphAt_collarToEnd (c.interiorCoord_snd_pos q))).comp
-    (hg := (remodelDiffeomorph (endModelDiffeomorph n)
+    (hg := (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
       (endInterval × (𝓡∂ (n + 1)).boundary W)).isLocalDiffeomorph _)
   convert h using 1
   funext q
@@ -413,16 +397,18 @@ end WithEnd
 private theorem isImmersionAt_endIncl_collarToEnd
     (q : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
     IsImmersionAt ((𝓡 n).prod (𝓡∂ 1)) (𝓡 (n + 1)) ∞
-      (fun p ↦ c.endIncl (remodelDiffeomorph (endModelDiffeomorph n) _ (collarToEnd p))) q := by
+      (fun p ↦ c.endIncl (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _
+        (collarToEnd p))) q := by
   have h₁ : IsImmersionAt ((𝓡 n).prod (𝓡∂ 1)) ((𝓡 n).prod 𝓘(ℝ)) ∞
       (Prod.map id (negNormalCoord Ioc_subset_endInterval)) q :=
     ((IsImmersion.id (I := 𝓡 n) (n := ∞)
       (M := ↥((𝓡∂ (n + 1)).boundary W))).isImmersionAt q.1).prodMap
       (isImmersionAt_negNormalCoord Ioc_subset_endInterval q.2)
   let e := (Diffeomorph.prodComm (𝓡 n) 𝓘(ℝ) ↥((𝓡∂ (n + 1)).boundary W) endInterval ∞).trans
-    (remodelDiffeomorph (endModelDiffeomorph n) (endInterval × (𝓡∂ (n + 1)).boundary W))
+    (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
+      (endInterval × (𝓡∂ (n + 1)).boundary W))
   have hB : ((ContinuousLinearEquiv.prodComm ℝ (EuclideanSpace ℝ (Fin n)) ℝ).trans
-      (endModelEquiv n)) '' range ((𝓡 n).prod 𝓘(ℝ)) = range (𝓡 (n + 1)) := by
+      (EuclideanSpace.consEquivL ℝ n)) '' range ((𝓡 n).prod 𝓘(ℝ)) = range (𝓡 (n + 1)) := by
     simp
   have h₂ := isImmersionAt_diffeomorph_comp_of_image_range_eq _ hB e le_rfl h₁
   exact isImmersionAt_isLocalDiffeomorphAt_comp (GluedAlong.isLocalDiffeomorph_inr _ _) h₂
@@ -431,7 +417,8 @@ namespace WithEnd
 
 private theorem inclusion_comp_collar :
     inclusion c ∘ c =
-      fun p ↦ c.endIncl (remodelDiffeomorph (endModelDiffeomorph n) _ (collarToEnd p)) :=
+      fun p ↦ c.endIncl
+        (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ (collarToEnd p)) :=
   funext fun p ↦ by
     rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]; exact inclusion_apply_collar c p
 
@@ -528,7 +515,7 @@ private theorem isLocalDiffeomorph_endIntervalVal :
 
 private theorem endMap_comp_endIntervalVal :
     endMap c ∘ (Prod.map Subtype.val id : endInterval × (𝓡∂ (n + 1)).boundary W → _) =
-      fun q ↦ c.endIncl (remodelDiffeomorph (endModelDiffeomorph n) _ q) := by
+      fun q ↦ c.endIncl (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ q) := by
   funext ⟨s, x⟩
   rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]
   exact endMap_of_lt c s.property x
@@ -541,7 +528,7 @@ theorem isLocalDiffeomorphOn_endMap :
       (endMap c ∘ (Prod.map Subtype.val id : endInterval × (𝓡∂ (n + 1)).boundary W → _))
       (⟨s, hs⟩, x) := by
     rw [endMap_comp_endIntervalVal]
-    exact ((remodelDiffeomorph (endModelDiffeomorph n) _).isLocalDiffeomorph _).comp
+    exact ((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).isLocalDiffeomorph _).comp
       (hg := GluedAlong.isLocalDiffeomorph_inr _ _)
   exact h.of_comp_right (isLocalDiffeomorph_endIntervalVal _)
 

@@ -175,7 +175,7 @@ private theorem isOrientationPreservingAt_bandInterior (p : BandParam n W) :
 variable (n W) in
 /-- The re-modelling of the parameters of the band as the band piece. -/
 private abbrev remodelBand : BandParam n W ≃ₘ^∞⟮𝓘(ℝ).prod (𝓡 n), 𝓡 (n + 1)⟯ BandPiece n W :=
-  remodelDiffeomorph (endModelDiffeomorph n) (BandParam n W)
+  remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) (BandParam n W)
 
 /-- The orientation of the band piece. -/
 private def bandOrientation : Manifold.Orientation (𝓡 (n + 1)) (BandPiece n W) (Fin (n + 1)) :=

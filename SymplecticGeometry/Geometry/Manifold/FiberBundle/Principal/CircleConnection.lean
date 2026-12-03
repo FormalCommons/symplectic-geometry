@@ -244,13 +244,13 @@ smooth `2`-form on `B` whose pull-back along the projection is `d α`
 is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
   SmoothForm.descendedForm (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-    (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
+    (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
     (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
     hα.curvature = SmoothForm.descendedForm
       (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1))
-      (ManifoldTotalSpace.surjective_projContMDiffMap ∞ Circle P IB (𝓡 1))
+      (by simpa using ManifoldTotalSpace.proj_surjective Circle P)
       (mextDerivₗ (IB.prod (𝓡 1)) 1 α) hα.isBasic_mextDerivₗ :=
   (rfl)
 
