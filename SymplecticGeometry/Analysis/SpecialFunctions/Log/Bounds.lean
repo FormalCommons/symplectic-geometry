@@ -30,8 +30,9 @@ there (`Real.one_div_sqrt_log_div_le_three_div_two`); it is at most `1` up to `2
 that the slope is at least `20 / 21` there
 (`Real.twenty_div_twenty_one_le_one_div_sqrt_log_div`).
 
-For `0 < d`, a width `K` of a Struwe shape with `exp (4 / d ^ 2) ≤ K` has `1 < K`,
-`0 < log K` and `2 ≤ d * √(log K)` (`Real.one_lt_and_log_pos_and_two_le_mul_sqrt_log`).
+For `0 < d`, the ratio `K` of the radii `K δ` and `δ` of a Struwe shape satisfies `1 < K`,
+`0 < log K` and `2 ≤ d * √(log K)` once `exp (4 / d ^ 2) ≤ K`
+(`Real.one_lt_and_log_pos_and_two_le_mul_sqrt_log`).
 
 ## References
 
