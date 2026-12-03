@@ -382,7 +382,7 @@ variable {M N : C} (P : TopPair.{w})
 
 /-- The changes of coefficients of relative singular homology along an isomorphism `e : M ≅ N`
 and along its inverse compose to the identity of `Hₙ(P; M)`. -/
-@[reassoc (attr := simp), elementwise]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma singularHomologyCoefficientMap_hom_inv_id (e : M ≅ N) (n : ℕ) :
     P.singularHomologyCoefficientMap e.hom n ≫ P.singularHomologyCoefficientMap e.inv n =
       𝟙 _ := by
@@ -390,7 +390,7 @@ lemma singularHomologyCoefficientMap_hom_inv_id (e : M ≅ N) (n : ℕ) :
 
 /-- The changes of coefficients of relative singular homology along the inverse of an
 isomorphism `e : M ≅ N` and along `e` compose to the identity of `Hₙ(P; N)`. -/
-@[reassoc (attr := simp), elementwise]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma singularHomologyCoefficientMap_inv_hom_id (e : M ≅ N) (n : ℕ) :
     P.singularHomologyCoefficientMap e.inv n ≫ P.singularHomologyCoefficientMap e.hom n =
       𝟙 _ := by
