@@ -12,9 +12,10 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TauCeti.Algebra.MvPolynomial.Degrees
 import TauCeti.RingTheory.MvPolynomial.Dehomogenization
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
-import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
+import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 import TauCeti.RingTheory.MvPolynomial.Finrank
 import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
+import TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous
 
 /-!
 # Images of polynomial and rational maps lie on hypersurfaces
@@ -41,9 +42,10 @@ vanishes at `(N₀(x) / q(x), …, Nₙ(x) / q(x))` wherever `q(x) ≠ 0`
 (`SymplecticGeometry.exists_mvPolynomial_ne_zero_eval_div_eq_zero`). No assumption on `K` is
 needed. The proof homogenizes: the polynomial case, applied to the `n + 2` polynomials
 `T * Nᵢ` and `T * q` in `n + 1` variables, gives a relation `Q`; reading it as a polynomial in
-`T`, every homogeneous component of `Q` vanishes at `(N, q)`
-(`MvPolynomial.coeff_aeval_C_mul_X_eq_aeval`). Setting the last variable of the top homogeneous
-component to `1` (Tau Ceti's `TauCeti.dehomogenize`) gives the relation for `N / q`.
+`T`, every homogeneous component of `Q` vanishes at `(N, q)` (Tau Ceti's
+`MvPolynomial.aeval_single_eq_zero_iff`, for the weights `1`). Setting the last variable of the
+top homogeneous component to `1` (Tau Ceti's `TauCeti.dehomogenize`) gives the relation for
+`N / q`.
 
 This is the algebraic step of Auroux's avoidance estimate [Auroux2000], Proposition 2; the
 degree bound is the one that the dimension count gives.
@@ -149,7 +151,11 @@ theorem exists_mvPolynomial_ne_zero_eval_div_eq_zero
       have h : (optionEquivLeft K σ).toAlgHom.comp (rename some) = Polynomial.CAlgHom := by
         ext i : 1; simp [optionEquivLeft_X_some]
       simpa [optionEquivLeft_X_none] using congrArg (· (y j)) h
-    rw [← coeff_aeval_C_mul_X_eq_aeval, ← hT, hQ, map_zero, Polynomial.coeff_zero]
+    have h0 : aeval (fun j ↦ Polynomial.C (y j) * Polynomial.X) Q = 0 := by
+      rw [← hT, hQ, map_zero]
+    simp only [Polynomial.C_mul_X_eq_monomial, ← Polynomial.single_eq_monomial] at h0
+    rw [← weightedHomogeneousComponent_one]
+    exact (aeval_single_eq_zero_iff 1 y Q).1 h0 k
   -- Set the last variable of the top homogeneous component to `1`.
   set k := Q.totalDegree
   have hk := homogeneousComponent_totalDegree_ne_zero Q hQ0

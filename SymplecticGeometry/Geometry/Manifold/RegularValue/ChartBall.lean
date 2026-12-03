@@ -12,6 +12,7 @@ import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.RegularValue.NormSq
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 
 /-!
@@ -37,8 +38,6 @@ ball, the open ball and the sphere follows the proof of Tau Ceti's
 
 ## Main results
 
-* `SymplecticGeometry.isRegularPoint_norm_sub_sq_sub`: every point other than `c` is a regular
-  point of `z ↦ ‖z - c‖² - t` on `E`.
 * `OpenPartialHomeomorph.exists_isRegularValue_image_closedBall`: a smooth `f` with regular value
   `0` such that `{f ≤ 0}`, `{f < 0}` and `{f = 0}` are the images under `e.symm` of the closed
   ball, the open ball and the sphere.
@@ -55,26 +54,6 @@ public section
 
 open Function Metric Set TauCeti Topology
 open scoped Manifold ContDiff
-
-namespace SymplecticGeometry
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {c : E}
-
-/-- Every point `y ≠ c` of `E` is a regular point of `z ↦ ‖z - c‖² - t`. -/
-theorem isRegularPoint_norm_sub_sq_sub {y : E} (hy : y ≠ c) (t : ℝ) :
-    IsRegularPoint 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ ‖z - c‖ ^ 2 - t) y := by
-  set D : E →L[ℝ] ℝ := 2 • (innerSL ℝ (y - c)).comp (ContinuousLinearMap.id ℝ E)
-  have hD : HasFDerivAt (fun z : E ↦ ‖z - c‖ ^ 2) D y := ((hasFDerivAt_id y).sub_const c).norm_sq
-  rw [isRegularPoint_iff_surjective_fderiv, fderiv_sub_const, hD.fderiv]
-  have hne : D (y - c) ≠ 0 := by
-    simp only [D, smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-      innerSL_apply_apply, real_inner_self_eq_norm_sq, nsmul_eq_mul, Nat.cast_ofNat]
-    have := norm_pos_iff.2 (sub_ne_zero.2 hy)
-    positivity
-  intro s
-  exact ⟨(s / D (y - c)) • (y - c), by rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ hne]⟩
-
-end SymplecticGeometry
 
 namespace OpenPartialHomeomorph
 
@@ -182,10 +161,14 @@ theorem exists_isRegularValue_image_closedBall [IsManifold 𝓘(ℝ, E) ∞ M]
     have hz2 := hz.2
     rw [mem_preimage, mem_ball, dist_eq_norm] at hz2
     rw [hfs z hz.1, Function.comp_apply, hφeq _ hz2]
+  -- `‖· - c‖²` has the regular value `ρ²`, and subtracting `ρ²` keeps its derivative.
+  have hreg : IsRegularPoint 𝓘(ℝ, E) 𝓘(ℝ) (fun y ↦ ‖y - c‖ ^ 2 - ρ ^ 2) (e x) := by
+    have h := (isRegularValue_norm_sub_sq c (pow_ne_zero 2 hρ.ne')).isRegularPoint
+      (show ‖e x - c‖ ^ 2 = ρ ^ 2 by rw [hxc])
+    rw [isRegularPoint_iff_surjective_fderiv] at h ⊢
+    rwa [fderiv_sub_const]
   exact (((e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hx'.1).isRegularPoint_comp_iff
-    (by simp)).2 (SymplecticGeometry.isRegularPoint_norm_sub_sq_sub (c := c) (fun h0 ↦ by
-      rw [h0, sub_self, norm_zero] at hxc; exact hρ.ne' hxc.symm) (ρ ^ 2))).congr_of_eventuallyEq
-    hev
+    (by simp)).2 hreg).congr_of_eventuallyEq hev
 
 /-- **The complement of a ball in a chart is a regular sublevel set.** Under the hypotheses of
 `exists_isRegularValue_image_closedBall`, there is a smooth function `g : M → ℝ` with regular

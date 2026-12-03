@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
-import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
+import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Kernel
 import TauCeti.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Path
 
@@ -50,7 +50,7 @@ connection with symplectic trivializations along loops its holonomy flux is the 
 `γ₁` and `γ₂`.
 
 On a closed fibre with `σ` symplectic, the kernel of the endpoint flux is the Hamiltonian group
-(`TauCeti.ker_endpointFlux'`). So `holonomyFlux` vanishes exactly when the holonomy is
+(`TauCeti.ker_endpointFlux`). So `holonomyFlux` vanishes exactly when the holonomy is
 Hamiltonian, and a symplectic connection is Hamiltonian exactly when `holonomyFlux` vanishes on
 all smooth `1`-periodic loops; over a connected base the loops at one point suffice
 (`TauCeti.IsEhresmannConnection.IsHamiltonian.of_forall_loop_at`).
@@ -256,7 +256,7 @@ theorem holonomyFlux_eq_zero_iff (hD : IsEhresmannConnection IM IB n proj D)
     (hφ : φ ∈ SmoothForm.isotopyStabilizer σ.val)
     (h : ⇑φ = hD.parallelTransportIn e₀ e₀ γ 0 1) :
     hD.holonomyFlux σ e₀ γ = 0 ↔ φ ∈ SmoothForm.hamiltonianGroup σ.val := by
-  rw [hD.holonomyFlux_of_mem hφ h, toAdd_eq_zero, ← MonoidHom.mem_ker, ker_endpointFlux' hσ,
+  rw [hD.holonomyFlux_of_mem hφ h, toAdd_eq_zero, ← MonoidHom.mem_ker, ker_endpointFlux σ hσ,
     Subgroup.mem_subgroupOf]
 
 end Kernel

@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
+import TauCeti.Geometry.Manifold.DifferentialForm.ParametricIntegral
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
@@ -34,10 +35,11 @@ The argument has three steps.
   identity of `M` to `g • ·`, so by homotopy invariance
   (`TauCeti.SmoothForm.mpullback_sub_mem_exactForms_of_homotopy`) the closed form
   `(g •)^* γ - γ` is exact, in every degree.
-* Along a smooth curve `c`, the integrand `(g •)^* γ` evaluated on the velocity of `c` is jointly
-  continuous in the time and in `g`: it comes from a smooth family of one-forms on `ℝ` indexed by
-  `G` (`SymplecticGeometry.IsSmoothFamily.continuous_apply_one`). Fubini's theorem on the compact
-  `[a, b] × G` then exchanges the line integral and the average.
+* The pullbacks `(g •)^* γ` form a smooth family of forms over `G`
+  (`SymplecticGeometry.IsSmoothFamily.mpullback_family`), and the average is its parametric
+  integral `TauCeti.RoughForm.parametricIntegral` over `G` (both evaluate by
+  `TauCeti.SmoothForm.measureAverage_apply`), so Tau Ceti's
+  `TauCeti.RoughForm.pathIntegral_parametricIntegral` exchanges the line integral and the average.
 * Around a smooth loop, each `(g •)^* γ` has the same integral as `γ`, hence so does their
   average against a probability measure. A closed one-form on a preconnected manifold whose loop
   integrals vanish is exact (`mem_exactForms_one_iff_forall_pathIntegral_eq_zero`).
@@ -108,31 +110,6 @@ theorem mpullback_smul_sub_mem_exactForms [FiniteDimensional ℝ E'] [J.Boundary
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-include J in
-/-- Along a smooth curve `c`, the pullbacks of a smooth one-form `γ` by the action, evaluated on
-the velocity of `c`, depend jointly continuously on the time and the group element. -/
-theorem continuous_mpullback_smul_apply_curveVelocity (γ : SmoothForm I M F 1)
-    {c : ℝ → M} (hc : ContMDiff 𝓘(ℝ, ℝ) I ∞ c) :
-    Continuous fun q : ℝ × G ↦
-      TauCeti.mpullback (F := F) I I (q.2 • ·) γ.val (c q.1)
-        (fun _ ↦ Manifold.curveVelocity I c q.1) := by
-  have hf : ContMDiff (J.prod 𝓘(ℝ, ℝ)) I ∞ fun q : G × ℝ ↦ q.1 • c q.2 :=
-    (contMDiff_smul (I := J) (I' := I)).comp (contMDiff_fst.prodMk (hc.comp contMDiff_snd))
-  have key : ∀ q : ℝ × G, TauCeti.mpullback (F := F) I I (q.2 • ·) γ.val (c q.1)
-      (fun _ ↦ Manifold.curveVelocity I c q.1) =
-      (SmoothForm.mpullback (fun s ↦ q.2 • c s)
-        (hf.comp (contMDiff_const.prodMk contMDiff_id)) γ).val q.1 (fun _ ↦ 1) := by
-    intro q
-    rw [SmoothForm.mpullback_apply, TauCeti.mpullback_apply, Manifold.curveVelocity_apply]
-    congr 1
-    funext _
-    exact (mfderiv_comp_apply (I' := I) q.1
-      ((ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) q.2).mdifferentiableAt (n := ∞)
-        (by simp)) ((hc q.1).mdifferentiableAt (by simp)) 1).symm
-  simp_rw [key]
-  exact ((SymplecticGeometry.isSmoothFamily_const (J := J) (N := G) γ).mpullback_family
-    hf).continuous_apply_one.comp continuous_swap
-
 variable [MeasurableSpace G] [OpensMeasurableSpace G] [CompactSpace G] [T2Space G] (μ : Measure G)
 
 section Invariant
@@ -171,16 +148,29 @@ theorem pathIntegral_measureAverage [CompleteSpace F] [IsFiniteMeasure μ]
       ∫ g, pathIntegral (mpullback (g • ·)
         (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) γ : RoughForm I M F 1)
           c a b ∂μ := by
-  have hint : Integrable (Function.uncurry fun (t : ℝ) (g : G) ↦
-      TauCeti.mpullback (F := F) I I (g • ·) γ.val (c t)
-        (fun _ ↦ Manifold.curveVelocity I c t)) ((volume.restrict (uIoc a b)).prod μ) := by
-    rw [← Measure.restrict_univ (μ := μ), Measure.prod_restrict, ← IntegrableOn]
-    exact ((continuous_mpullback_smul_apply_curveVelocity J γ hc).continuousOn.integrableOn_compact
-      (isCompact_uIcc.prod isCompact_univ)).mono_set (prod_mono uIoc_subset_uIcc subset_rfl)
-  simp only [pathIntegral_def, coe_mpullback]
-  rw [← intervalIntegral_integral_swap hint]
-  refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  simp only [measureAverage_apply, TauCeti.mpullback_apply]
+  -- The pullbacks `(g •)^* γ` form a smooth family over `G`.
+  have hθ : ∀ x, ∀ g ∈ (univ : Set G), ContMDiffAt (J.prod I)
+      (I.prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] F)) 0
+      (fun q : G × M ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] F)
+        (E := fun y : M ↦ TangentSpace I y [⋀^Fin 1]→L[ℝ] Trivial M F y) q.2
+          ((mpullback (q.1 • ·) (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) q.1)
+            γ : RoughForm I M F 1) q.2)) (g, x) := by
+    have hs := SymplecticGeometry.isSmoothFamily_iff_contMDiff.mp
+      ((SymplecticGeometry.isSmoothFamily_const (J := J) (N := G) γ).mpullback_family
+        (contMDiff_smul (I := J) (I' := I)))
+    rw [SymplecticGeometry.sliceSection_def] at hs
+    exact fun x g _ ↦ (hs.of_le (by simp)).contMDiffAt
+  -- The average is the parametric integral of that family over `G`.
+  have hval : (measureAverage J μ γ : RoughForm I M F 1) =
+      RoughForm.parametricIntegral (μ.restrict univ) fun g ↦ (mpullback (g • ·)
+        (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) γ : RoughForm I M F 1) := by
+    funext x
+    ext v
+    rw [measureAverage_apply, RoughForm.parametricIntegral_restrict_apply isCompact_univ
+      (measure_ne_top μ univ) (hθ x), Measure.restrict_univ]
+    simp only [coe_mpullback, TauCeti.mpullback_apply]
+  rw [hval, RoughForm.pathIntegral_parametricIntegral isCompact_univ (measure_ne_top μ univ) hθ
+    (hc.of_le (by simp)), Measure.restrict_univ]
 
 /-- **Averaging a closed one-form changes it by an exact form.** Let a group `G` that is a
 compact, path-connected smooth manifold act smoothly on a Hausdorff, preconnected, boundaryless

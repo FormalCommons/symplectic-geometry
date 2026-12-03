@@ -29,9 +29,7 @@ first rewriting steps of Tau Ceti's `TauCeti.integralTopForm_mpullback_prod`
 their integrals.
 
 On a slice `x ↦ (x, c)` of `M × N` the product form restricts to `σ`
-(`TauCeti.SmoothTwoForm.mpullback_prodMk_left_prod`). On two tangent vectors of `M × N`, which
-are pairs, the product form is the sum of the factor forms on their components
-(`TauCeti.SmoothTwoForm.eval₂_prod_eq_add`).
+(`TauCeti.SmoothTwoForm.mpullback_prodMk_left_prod`).
 -/
 
 public section
@@ -83,13 +81,6 @@ theorem mpullback_prodMk_left_prod (σ : SmoothTwoForm I M) (τ : SmoothTwoForm 
       (σ.prod τ) = σ := by
   simp only [mpullback_prod, Function.comp_def, SmoothForm.mpullback_const, add_zero]
   exact SmoothForm.mpullback_eq_self_of_eq_id _ rfl σ
-
-/-- The product form evaluates on two tangent vectors of `M × N`, which are pairs, as the sum of
-the factor forms on their components. -/
-theorem eval₂_prod_eq_add (σ : SmoothTwoForm I M) (τ : SmoothTwoForm J N) (p : M × N)
-    (v w : TangentSpace (I.prod J) p) :
-    (σ.prod τ).eval₂ p v w = σ.eval₂ p.1 v.1 w.1 + τ.eval₂ p.2 v.2 w.2 := by
-  rw [eval₂_prod, Manifold.tangentSpaceProdEquiv_apply, Manifold.tangentSpaceProdEquiv_apply]
 
 end TauCeti.SmoothTwoForm
 

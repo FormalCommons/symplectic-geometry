@@ -25,7 +25,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
@@ -110,8 +109,8 @@ In the example, the radial field `x / 2` is Liouville for the constant form by
 nondegenerate, by `TauCeti.fderiv_norm_sq_eq_zero_iff` and
 `TauCeti.isNondegenerateCriticalPoint_norm_sq`. The
 field `x / 2` is a quarter of the gradient `2 x` of `‖x‖ ^ 2` for the flat metric
-`riemannianMetricVectorSpace`, so it is gradient-like by `isGradientLike_mgradient` and
-`IsGradientLike.smul`.
+`riemannianMetricVectorSpace` (`TauCeti.Manifold.fromTangentSpace_mgradient_norm_sq_model_space`),
+so it is gradient-like by `isGradientLike_mgradient` and `IsGradientLike.smul`.
 
 For a Weinstein domain the interior of `W` is Tau Ceti's charted interior
 `(𝓡∂ (n + 1)).interior W` (`ModelWithCorners.instChartedSpaceInterior`), whose charts are the
@@ -356,11 +355,9 @@ theorem isWeinsteinStructure_constSmooth_norm_sq (ω : SymplecticForm V) :
       (fun x : V ↦ ‖x‖ ^ 2)).smul (a := fun _ ↦ (4 : ℝ)⁻¹) continuous_const
       (fun _ ↦ by norm_num)
     refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mpr hg
-    have h2 : gradient (fun y : V ↦ ‖y‖ ^ 2) x = (2 : ℝ) • x := by
-      simpa using gradient_norm_sq_sub (0 : V) x
-    rw [mgradient_eq_gradient_of_eq
-      (inst := ⟨((riemannianMetricVectorSpace V).ofLE le_top).toRiemannianMetric⟩)
-      (ContMDiffRiemannianMetric.toRiemannianMetric_ofLE _ _), h2]
+    rw [ContMDiffRiemannianMetric.toRiemannianMetric_ofLE,
+      ← NormedSpace.fromTangentSpace_apply x (mgradient _ _ x),
+      fromTangentSpace_mgradient_norm_sq_model_space]
     -- The two sides live in `TangentSpace 𝓘(ℝ, V) x`, which is `V` only up to unfolding, so
     -- `smul_smul` is applied to the statement in `V`.
     exact (by rw [smul_smul]; norm_num : (2⁻¹ : ℝ) • x = (4⁻¹ : ℝ) • (2 : ℝ) • x)

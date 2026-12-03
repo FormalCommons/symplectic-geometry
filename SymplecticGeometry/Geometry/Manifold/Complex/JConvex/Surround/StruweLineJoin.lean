@@ -62,9 +62,14 @@ For the bounds on each leaf, write `ρ = struweLineJoin δ' γ' ℓ'` and
   (`SymplecticGeometry.struweLineJoin_eventuallyEq_lineSqrtJoin`), whose bounds are those of
   `SymplecticGeometry.exists_lineSqrtJoin_bounds`; below it, `ρ` is the bent leaf, of radius at
   most `ℓ' d'³ / 2` (`SymplecticGeometry.struweLineJoin_le_of_le`).
-* At every `y ≥ y_s`: `ρ y > 0` (`SymplecticGeometry.struweLineJoin_pos`); the margin `γ'² / 13`
-  (`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`), from the margin `d'² / 50` of the bent
-  leaf and `d' ≥ 63 γ' / 32` (`SymplecticGeometry.mul_le_lineSqrtJoinSlope`); the slope in
+* At every real `y`, `ρ y > 0` (`SymplecticGeometry.struweLineJoin_pos`): below
+  `ℓ₁ (1 + η' / 2)` the bent leaf is positive, and from there on `y > ℓ'`.
+* At every `y > 0`, the margin `γ'² / 13`
+  (`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`): below `ℓ₁ (1 + η' / 2)`, from the
+  margin `d'² / 50` of the bent leaf and `d' ≥ 63 γ' / 32`
+  (`SymplecticGeometry.mul_le_lineSqrtJoinSlope`); from there on, from that of
+  `lineSqrtJoin γ' ℓ'` (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtJoin`).
+* At every `y ≥ y_s`: the slope in
   `[1 / 8, 2 / γ']` (`SymplecticGeometry.deriv_struweLineJoin_mem_Icc`, from
   `SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`);
   `ρ ρ' ≤ (2 / γ')² y` (`SymplecticGeometry.struweLineJoin_mul_deriv_le`);
@@ -392,49 +397,51 @@ theorem deriv_struweLineJoin_mem_Icc (hγ : γ' ∈ Ioc 0 (1 / 100))
     have h := deriv_lineSqrtJoin_mem_Icc hγ hℓ' y
     exact ⟨h.1, h.2.trans (div_le_div_of_nonneg_right (by norm_num) hγ.1.le)⟩
 
-/-- **Positivity.** In the ranges of the parameters, `struweLineJoin δ' γ' ℓ' y > 0` for
-`y ≥ struweLineJoinThirdHeight δ' γ' ℓ' - δ' / 4`. -/
+/-- **Positivity.** In the ranges of the parameters, `struweLineJoin δ' γ' ℓ' y > 0` for every
+real `y`: below `ℓ₁ (1 + η' / 2)` the profile is the bent leaf, which is positive, and from there
+on `y > ℓ'`, where `lineSqrtJoin γ' ℓ'` is positive. Here `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
 theorem struweLineJoin_pos (hγ : γ' ∈ Ioc 0 (1 / 100))
     (hℓ' : ℓ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
       (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100))) (hδ : 0 < δ')
     (hδ' : 82 * exp (4 / lineSqrtJoinSlope γ' ^ 2) * δ' ≤ ℓ' * lineSqrtJoinSlope γ' ^ 3)
-    (hy : struweLineJoinThirdHeight δ' γ' ℓ' - δ' / 4 ≤ y) :
-    0 < struweLineJoin δ' γ' ℓ' y := by
+    (y : ℝ) : 0 < struweLineJoin δ' γ' ℓ' y := by
   have hd := lineSqrtJoinSlope_pos hγ.1
   have hd₂ : lineSqrtJoinSlope γ' ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
   rcases le_or_gt y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with hB | hB
   · rw [struweLineJoin_of_le δ' γ' ℓ' hB]
     exact bendLeaf_pos hδ hd hd₂ ℓ' y
   · rw [(struweLineJoin_eventuallyEq_lineSqrtJoin hγ hℓ'.2 hδ hδ' hB.le).eq_of_nhds]
-    exact lineSqrtJoin_pos hγ hℓ' ((lt_struweLineJoinThirdHeight_sub hγ hδ).trans_le hy)
+    exact lineSqrtJoin_pos hγ hℓ' (hℓ'.2.trans_lt ((lineSqrtJoinCenter_mul_lt_mul hγ).trans hB))
 
-/-- **The margin.** In the ranges of the parameters and for
-`y ≥ struweLineJoinThirdHeight δ' γ' ℓ' - δ' / 4`, the leaf over `y` of `struweLineJoin δ' γ' ℓ'`
-has the margin `γ'² / 13` at the point over `y`: the bent leaf has `d'² / 50 ≥ γ'² / 13`
-(`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, with `d' ≥ 63 γ' / 32`), and
-`lineSqrtJoin γ' ℓ'` has `γ'² / 13` (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtJoin`). -/
+/-- **The margin.** In the ranges of the parameters and for `y > 0`, the leaf over `y` of
+`struweLineJoin δ' γ' ℓ'` has the margin `γ'² / 13` at the point over `y`. Below
+`ℓ₁ (1 + η' / 2)` the bent leaf has `d'² / 50 ≥ γ'² / 13`
+(`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, with `d' ≥ 63 γ' / 32`); from there on
+`y > ℓ'`, and `lineSqrtJoin γ' ℓ'` has `γ'² / 13`
+(`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtJoin`). Here `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
 theorem isShapeLevelMarginAt_struweLineJoin (hγ : γ' ∈ Ioc 0 (1 / 100))
     (hℓ' : ℓ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
       (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100))) (hδ : 0 < δ')
     (hδ' : 82 * exp (4 / lineSqrtJoinSlope γ' ^ 2) * δ' ≤ ℓ' * lineSqrtJoinSlope γ' ^ 3)
-    (hy : struweLineJoinThirdHeight δ' γ' ℓ' - δ' / 4 ≤ y) :
+    (hy : 0 < y) :
     IsShapeLevelMarginAt (γ' ^ 2 / 13) (shapeGraphOverR (struweLineJoin δ' γ' ℓ'))
       (y ^ 2, struweLineJoin δ' γ' ℓ' y ^ 2) := by
   have hd := lineSqrtJoinSlope_pos hγ.1
   have hd₂ : lineSqrtJoinSlope γ' ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
   have hdγ := mul_le_lineSqrtJoinSlope hγ
-  have hℓy := (lt_struweLineJoinThirdHeight_sub hγ hδ).trans_le hy
-  have hℓ'₁ := one_le_of_lineSqrtJoinCenter_mul_le hγ hℓ'.1
   rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with hB | hB
   · refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_
-      (struweLineJoin_eventuallyEq_of_lt hB) (by linarith)
+      (struweLineJoin_eventuallyEq_of_lt hB) hy.le
     have hρ := struweLineJoin_le_of_le hγ hℓ' hδ hδ' hB.le
     rw [struweLineJoin_of_le δ' γ' ℓ' hB.le] at hρ
-    refine (isShapeLevelMarginAt_bendLeaf hδ hd hd₂ hδ' (by linarith) hρ).mono ?_
+    refine (isShapeLevelMarginAt_bendLeaf hδ hd hd₂ hδ' hy hρ).mono ?_
     have h₂ : (63 * γ' / 32) ^ 2 ≤ lineSqrtJoinSlope γ' ^ 2 :=
       pow_le_pow_left₀ (by linarith [hγ.1]) hdγ 2
     nlinarith
-  · exact IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR
+  · have hℓy : ℓ' < y := hℓ'.2.trans_lt ((lineSqrtJoinCenter_mul_lt_mul hγ).trans_le hB)
+    exact IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR
       (isShapeLevelMarginAt_lineSqrtJoin hγ hℓ' hℓy)
       (struweLineJoin_eventuallyEq_lineSqrtJoin hγ hℓ'.2 hδ hδ' hB) (by linarith)
 
@@ -458,7 +465,7 @@ theorem struweLineJoin_mul_deriv_le (hγ : γ' ∈ Ioc 0 (1 / 100))
     rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ hγ₂]; nlinarith
   rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with hB | hB
   · have hρ := struweLineJoin_le_of_le hγ hℓ' hδ hδ' hB.le
-    have hρ₀ := (struweLineJoin_pos hγ hℓ' hδ hδ' hy).le
+    have hρ₀ := (struweLineJoin_pos hγ hℓ' hδ hδ' y).le
     rw [(struweLineJoin_eventuallyEq_of_lt hB).deriv_eq]
     have h' := (deriv_bendLeaf_mem_Icc hδ hd hd₂ ℓ' y).2
     set d := lineSqrtJoinSlope γ'
@@ -489,7 +496,7 @@ theorem twelve_le_mul_deriv_struweLineJoin_div (hγ : γ' ∈ Ioc 0 (1 / 100))
   have hℓ'₁ := one_le_of_lineSqrtJoinCenter_mul_le hγ hℓ'.1
   rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with hB | hB
   · have hρ := struweLineJoin_le_of_le hγ hℓ' hδ hδ' hB.le
-    have hρ₀ := struweLineJoin_pos hγ hℓ' hδ hδ' hy
+    have hρ₀ := struweLineJoin_pos hγ hℓ' hδ hδ' y
     have hρ' := (deriv_struweLineJoin_mem_Icc hγ hℓ' hδ hδ' hy).1
     have hη := sqrtJoinScale_le_one_div_thousand hγ
     have hℓ₁ := lineSqrtJoinCenter_mul hγ
@@ -572,7 +579,9 @@ theorem exists_struweLineJoin_bounds :
   obtain ⟨C, hC⟩ := exists_struweLineJoin_mul_abs_iteratedDeriv_two_le
   exact ⟨C, fun γ' hγ ℓ' hℓ' δ' hδ hδ' ↦ ⟨lt_struweLineJoinThirdHeight_sub hγ hδ,
     struweLineJoin_mem_Icc_struweLineJoinThirdHeight_sub hγ hℓ'.2 hδ hδ', fun y hy ↦
-    ⟨struweLineJoin_pos hγ hℓ' hδ hδ' hy, isShapeLevelMarginAt_struweLineJoin hγ hℓ' hδ hδ' hy,
+    ⟨struweLineJoin_pos hγ hℓ' hδ hδ' y, isShapeLevelMarginAt_struweLineJoin hγ hℓ' hδ hδ'
+      ((one_pos.trans_le (one_le_of_lineSqrtJoinCenter_mul_le hγ hℓ'.1)).trans
+        ((lt_struweLineJoinThirdHeight_sub hγ hδ).trans_le hy)),
       deriv_struweLineJoin_mem_Icc hγ hℓ' hδ hδ' hy, struweLineJoin_mul_deriv_le hγ hℓ' hδ hδ' hy,
       hC γ' hγ ℓ' hℓ' δ' hδ hδ' y hy, twelve_le_mul_deriv_struweLineJoin_div hγ hℓ' hδ hδ' hy⟩⟩⟩
 
