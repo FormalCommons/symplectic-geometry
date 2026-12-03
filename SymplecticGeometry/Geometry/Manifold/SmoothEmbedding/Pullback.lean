@@ -39,7 +39,7 @@ the same steps inline, for instance in the private diffeomorphisms of its
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 1, for immersions and
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 1, for immersions and
   embeddings and their behaviour under composition.
 -/
 

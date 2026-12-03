@@ -52,7 +52,7 @@ outside the collar.
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 -/
 

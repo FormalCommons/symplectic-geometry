@@ -80,7 +80,7 @@ instances of a bundle over it as projections of the bundle. The instances of the
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7
   (bundles over a surface clutched along a curve, and the first Chern number through a splitting).
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 8, §2 (gluing manifolds
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
 -/
 

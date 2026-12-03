@@ -57,8 +57,7 @@ whole space without parameters.
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Graduate Texts in Mathematics 33, Springer, 1976,
-  Chapter 4, §5.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, §5.
 -/
 
 public section
