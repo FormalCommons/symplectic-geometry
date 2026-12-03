@@ -280,14 +280,13 @@ theorem contMDiffAt_sectionAlong_continuousAlternatingMap_of_bilinear [CompleteS
   rw [contMDiffAt_continuousAlternatingMap_bundle]
   refine ⟨hb, TauCeti.contMDiffAt_continuousAlternatingMap_apply.2 fun v ↦ ?_⟩
   let e := trivializationAt F₁ V₁ (b y₀)
-  have he : b y₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt F₁ V₁ (b y₀)
   -- The sections `x ↦ e.symm x (v i)` of `V₁` near `b y₀`, composed with `b`.
   have hs (i : Fin 2) : ContMDiffAt IN (I.prod 𝓘(𝕜, F₁)) n
       (fun y ↦ TotalSpace.mk' F₁ (b y) (e.symm (b y) (v i))) y₀ := by
     refine ContMDiffAt.comp (g := fun x ↦ TotalSpace.mk' F₁ x (e.symm x (v i))) y₀ ?_ hb
     rw [contMDiffAt_section_iff]
     refine (contMDiffAt_const (c := v i)).congr_of_eventuallyEq ?_
-    filter_upwards [e.open_baseSet.mem_nhds he] with x hx
+    filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F₁ V₁ (b y₀)] with x hx
     exact congr(Prod.snd $(e.apply_mk_symm hx (v i)))
   have hc := (contMDiffAt_totalSpace_iff.1 (hβ.clm_bundle_apply₂ (hs 0) (hs 1))).2
   refine hc.congr_of_eventuallyEq ?_

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Restricting the scalars of `C^n` sections and of coordinate expressions of fibrewise linear maps
@@ -118,20 +119,19 @@ theorem contMDiffAt_continuousLinearMapAt_comp_symmL_of_restrictScalars
         ((φ x).comp ((trivializationAt F E a).symmL 𝕜' x))) a := by
   set t := trivializationAt F E a
   set t' := trivializationAt F' E' a
-  have ht : a ∈ t.baseSet := mem_baseSet_trivializationAt F E a
-  have ht' : a ∈ t'.baseSet := mem_baseSet_trivializationAt F' E' a
   -- It suffices that the scalar restrictions of the expressions are `C^n`, applied to each `w`.
   refine contMDiffAt_clm_restrictScalars_iff.1 (TauCeti.contMDiffAt_clm_apply.2 fun w ↦ ?_)
   -- The section `x ↦ t.symm x w` is `C^n` near `a`: read in `t`, it is constant.
   have hs : ContMDiffAt IB (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F x (t.symm x w)) a := by
     rw [contMDiffAt_section_iff]
     refine (contMDiffAt_const (c := w)).congr_of_eventuallyEq ?_
-    filter_upwards [t.open_baseSet.mem_nhds ht] with x hx
+    filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F E a] with x hx
     exact congr(Prod.snd $(t.apply_mk_symm hx w))
   -- Applying `φ` to this section and reading the result in `t'` gives the coordinate expression.
   have h := (contMDiffAt_totalSpace_iff.1 ((hφ _).comp a hs)).2
   refine h.congr_of_eventuallyEq ?_
-  filter_upwards [t.open_baseSet.mem_nhds ht, t'.open_baseSet.mem_nhds ht'] with x hx hx'
+  filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F E a,
+    FiberBundle.eventually_mem_baseSet_trivializationAt F' E' a] with x hx hx'
   simp [t, t', t.symmL_apply hx, Trivialization.continuousLinearMapAt_apply_of_mem 𝕜' t' hx']
 
 end Coordinates

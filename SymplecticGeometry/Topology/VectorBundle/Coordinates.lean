@@ -152,7 +152,8 @@ theorem ContinuousOn.continuousWithinAt_inCoordinates [CompleteSpace 𝕜] [Fini
   have he₂ : g x₀ ∈ e₂.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g x₀)
   set t := e₁.baseSet ∩ g ⁻¹' e₂.baseSet
   have ht : t ∈ 𝓝[K] x₀ := Filter.inter_mem (mem_nhdsWithin_of_mem_nhds
-    (e₁.open_baseSet.mem_nhds he₁)) (hg (e₂.open_baseSet.mem_nhds he₂))
+    (FiberBundle.eventually_mem_baseSet_trivializationAt F₁ E₁ x₀))
+    (hg (FiberBundle.eventually_mem_baseSet_trivializationAt F₂ E₂ (g x₀)))
   rw [← continuousWithinAt_inter' ht]
   refine continuousWithinAt_clm_apply.2 fun u ↦ ?_
   -- Applied to `u`, the field is the coordinate of `L x` applied to the vector of coordinate `u`.
