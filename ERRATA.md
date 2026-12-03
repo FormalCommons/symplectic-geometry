@@ -422,8 +422,8 @@ Each entry has this form:
 - **Fix:** the library does not use the book's bound. The margin of the
   quadratic piece is `isShapeLevelMarginAt_quadratic`
   (`Geometry/Manifold/Complex/JConvex/Surround/ConvexShape/SpecialMargin.lean`),
-  proved from `isShapeLevelMarginAt_shapeGraph_iff`, whose hypothesis
-  `2 c ε b ≤ b³` asks `ε` of order `b²`. The leaf of the model handle that
+  whose hypothesis `2 c ε b ≤ b³` asks `ε` of order `b²`; it is proved from
+  `isShapeLevelMarginAt_shapeGraph_iff`. The leaf of the model handle that
   replaces the book's shape of Proposition 4.33 has the margin `γ²/13` at
   every point, by `isShapeLevelMarginAt_bentHandleLeaf`
   (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).

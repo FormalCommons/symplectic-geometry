@@ -276,8 +276,9 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
 curve `r = bentHandleLeaf γ R` has the margin `γ² / 13` at its point over `R`. From the height
 `y_s = struweLineJoinThirdHeight δ γ ℓ₁ - δ / 4` on, this is
 `SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`. Below `y_s` the leaf is
-`bendLeaf δ ℓ₁ d` near `R`, at most `exp (1 / 9) δ ≤ ℓ₁ d³ / 2` there, so it has the margin
-`d² / 50` of `SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, and `γ² / 13 ≤ d² / 50` as
+`bendLeaf δ ℓ₁ d` near `R`, at most `ℓ₁ d³ / 2` there
+(`SymplecticGeometry.struweLineJoin_le_of_le`), so it has the margin `d² / 50` of
+`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`, and `γ² / 13 ≤ d² / 50` as
 `d ≥ 63 γ / 32`. Here `δ = bentHandleScale γ`, `ℓ₁ = lineSqrtJoinCenter γ` and
 `d = lineSqrtJoinSlope γ`. -/
 theorem isShapeLevelMarginAt_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ} (hR : 0 < R) :
@@ -302,16 +303,8 @@ theorem isShapeLevelMarginAt_bentHandleLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) {R : 
     (sub_le_self _ (by positivity)).trans (struweLineJoinThirdHeight_lt hγ hℓ.2 hδ hδ').le
   have he := struweLineJoin_eventuallyEq_of_lt (δ' := δ) (ℓ' := ℓ₁) (hy.trans_le hyB)
   refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
-  have hK : exp (1 / 9) ≤ exp (4 / d ^ 2) := by
-    refine exp_le_exp.2 ?_
-    rw [div_le_div_iff₀ (by norm_num) (by positivity)]
-    nlinarith
-  have hle : bendLeaf δ ℓ₁ d R ≤ ℓ₁ * d ^ 3 / 2 := by
-    calc bendLeaf δ ℓ₁ d R ≤ bendLeaf δ ℓ₁ d y := monotone_bendLeaf hδ hd hd₂ ℓ₁ hy.le
-      _ = struweLineJoin δ γ ℓ₁ y := (struweLineJoin_of_le δ γ ℓ₁ hyB).symm
-      _ ≤ exp (1 / 9) * δ := (struweLineJoin_mem_Icc_struweLineJoinThirdHeight_sub hγ hℓ.2 hδ hδ').2
-      _ ≤ exp (4 / d ^ 2) * δ := mul_le_mul_of_nonneg_right hK hδ.le
-      _ ≤ ℓ₁ * d ^ 3 / 2 := by nlinarith [exp_pos (4 / d ^ 2)]
+  have hle := struweLineJoin_le_of_le hγ hℓ hδ hδ' (hy.le.trans hyB)
+  rw [struweLineJoin_of_le δ γ ℓ₁ (hy.le.trans hyB)] at hle
   refine (isShapeLevelMarginAt_bendLeaf hδ hd hd₂ hδ' hR hle).mono ?_
   rw [div_le_div_iff₀ (by norm_num) (by norm_num)]
   nlinarith [hγ.1]
