@@ -97,6 +97,9 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `shapeGraph ρ` with the coordinates exchanged
   (`SymplecticGeometry.shapeGraphOverR_eq_neg_shapeGraph_swap`), from which its smoothness, its
   differential and its zeros follow.
+  `SymplecticGeometry.shapeGraph_const_mul_comp_div_const` and
+  `SymplecticGeometry.shapeGraphOverR_const_mul_comp_div_const` write the defining function of a
+  shape rescaled by `ℓ > 0` as `ℓ` times the old one composed with the dilation by `(ℓ ²)⁻¹`.
   `SymplecticGeometry.IsConvexShapeOverRAt ρ R` asks that the real part of the Levi form of
   `shapeGraphOverR ρ ∘ shape`, as `re_leviForm_comp_shape_apply_self` writes it on a complex
   tangency, be positive under the two Cauchy–Schwarz bounds on `|σ|²`. `isConvexShapeOverRAt_iff`
@@ -558,6 +561,15 @@ theorem shapeGraph_eq_comp_fst_add_comp_snd (χ : ℝ → ℝ) :
   funext q
   simp [shapeGraph_def, sub_eq_neg_add]
 
+/-- **The defining function of a rescaled shape.** For `0 < ℓ`, the defining function of the
+shape `r' ↦ ℓ χ (r' / ℓ)` is `q ↦ ℓ shapeGraph χ ((ℓ ²)⁻¹ • q)`. -/
+theorem shapeGraph_const_mul_comp_div_const {ℓ : ℝ} (hℓ : 0 < ℓ) (χ : ℝ → ℝ) :
+    shapeGraph (fun r' ↦ ℓ * χ (r' / ℓ)) = fun q ↦ ℓ * shapeGraph χ ((ℓ ^ 2)⁻¹ • q) := by
+  funext q
+  simp only [shapeGraph_def, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+    Real.sqrt_mul (inv_nonneg.2 (sq_nonneg ℓ)), Real.sqrt_inv, Real.sqrt_sq hℓ.le]
+  field_simp
+
 /-- `shapeGraph χ` is `Cⁿ` at `(s, t)` with `s, t > 0` if `χ` is `Cⁿ` at `√t`. -/
 theorem contDiffAt_shapeGraph {n : WithTop ℕ∞} {s t : ℝ} (hχ : ContDiffAt ℝ n χ (√t))
     (hs : 0 < s) (ht : 0 < t) : ContDiffAt ℝ n (shapeGraph χ) (s, t) := by
@@ -763,6 +775,16 @@ theorem shapeGraphOverR_eq_comp_fst_add_comp_snd (ρ : ℝ → ℝ) :
     shapeGraphOverR ρ = (-(ρ ∘ fun s ↦ √s)) ∘ Prod.fst + (fun t ↦ √t) ∘ Prod.snd := by
   funext q
   simp [shapeGraphOverR_def, sub_eq_neg_add]
+
+/-- **The defining function of a rescaled shape over `R`.** For `0 < ℓ`, the defining function
+of the leaf `r = ℓ ρ (R / ℓ)` is `q ↦ ℓ shapeGraphOverR ρ ((ℓ ²)⁻¹ • q)`. -/
+theorem shapeGraphOverR_const_mul_comp_div_const {ℓ : ℝ} (hℓ : 0 < ℓ) (ρ : ℝ → ℝ) :
+    shapeGraphOverR (fun R' ↦ ℓ * ρ (R' / ℓ)) =
+      fun q ↦ ℓ * shapeGraphOverR ρ ((ℓ ^ 2)⁻¹ • q) := by
+  funext q
+  simp only [shapeGraphOverR_def, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+    Real.sqrt_mul (inv_nonneg.2 (sq_nonneg ℓ)), Real.sqrt_inv, Real.sqrt_sq hℓ.le]
+  field_simp
 
 /-- `shapeGraphOverR ρ` is `Cⁿ` at `(s, t)` with `s, t > 0` if `ρ` is `Cⁿ` at `√s`. -/
 theorem contDiffAt_shapeGraphOverR {ρ : ℝ → ℝ} {n : WithTop ℕ∞} {s t : ℝ}

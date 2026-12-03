@@ -15,12 +15,6 @@ defining functions `SymplecticGeometry.shapeGraph χ` (leaves `R = χ (r)`) and
 `SymplecticGeometry.shapeGraphOverR ρ` (leaves `r = ρ (R)`) of the shapes of Cieliebak and
 Eliashberg's model handle.
 
-* `SymplecticGeometry.IsShapeLevelMarginAt.const_mul_comp_const_smul`: for `0 < a`, `0 < l`
-  and `H` `C²` at `l • q`, a margin of `H` at `l • q` is one of `q' ↦ a H (l • q')` at `q`.
-* `SymplecticGeometry.shapeGraph_const_mul_comp_div_const` and
-  `SymplecticGeometry.shapeGraphOverR_const_mul_comp_div_const`: for `0 < ℓ`, the defining
-  function of the rescaled shape `r' ↦ ℓ χ (r' / ℓ)` is `ℓ` times that of `χ` composed with the
-  dilation by `(ℓ ²)⁻¹`, and the same over `R`.
 * `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraph_rescale` and
   `SymplecticGeometry.IsShapeLevelMarginAt.shapeGraphOverR_rescale`: the margin of a leaf is
   kept by the rescaling of the plane of `(r, R)` by `ℓ > 0`; these are the forms with a margin of
@@ -47,38 +41,6 @@ namespace SymplecticGeometry
 
 open Filter Topology
 
-/-- **A margin under a dilation and a positive factor.** For `0 < a`, `0 < l` and `H` `C²` at
-`l • q`, a margin `ε` of `H` at `l • q` is a margin of `q' ↦ a H (l • q')` at `q`. -/
-theorem IsShapeLevelMarginAt.const_mul_comp_const_smul {ε a l : ℝ} {H : ℝ × ℝ → ℝ}
-    {q : ℝ × ℝ} (ha : 0 < a) (hl : 0 < l) (hH : ContDiffAt ℝ 2 H (l • q))
-    (h : IsShapeLevelMarginAt ε H (l • q)) :
-    IsShapeLevelMarginAt ε (fun q' ↦ a * H (l • q')) q := by
-  have hHl : ContDiffAt ℝ 2 (fun q' ↦ H (l • q')) q :=
-    hH.comp q (contDiff_const_smul l).contDiffAt
-  have hg : ContDiffAt ℝ 2 (fun x : ℝ ↦ a * x) (H (l • q)) := by fun_prop
-  have hg' : 0 < deriv (fun x : ℝ ↦ a * x) (H (l • q)) := by simpa using ha
-  exact (isShapeLevelMarginAt_comp_iff (H := fun q' ↦ H (l • q')) hg hHl hg').2
-    ((isShapeLevelMarginAt_comp_const_smul_iff hl).2 h)
-
-/-- **The defining function of a rescaled shape.** For `0 < ℓ`, the defining function of the
-shape `r' ↦ ℓ χ (r' / ℓ)` is `q ↦ ℓ shapeGraph χ ((ℓ ²)⁻¹ • q)`. -/
-theorem shapeGraph_const_mul_comp_div_const {ℓ : ℝ} (hℓ : 0 < ℓ) (χ : ℝ → ℝ) :
-    shapeGraph (fun r' ↦ ℓ * χ (r' / ℓ)) = fun q ↦ ℓ * shapeGraph χ ((ℓ ^ 2)⁻¹ • q) := by
-  funext q
-  simp only [shapeGraph_def, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
-    Real.sqrt_mul (inv_nonneg.2 (sq_nonneg ℓ)), Real.sqrt_inv, Real.sqrt_sq hℓ.le]
-  field_simp
-
-/-- **The defining function of a rescaled shape over `R`.** For `0 < ℓ`, the defining function
-of the leaf `r = ℓ ρ (R / ℓ)` is `q ↦ ℓ shapeGraphOverR ρ ((ℓ ²)⁻¹ • q)`. -/
-theorem shapeGraphOverR_const_mul_comp_div_const {ℓ : ℝ} (hℓ : 0 < ℓ) (ρ : ℝ → ℝ) :
-    shapeGraphOverR (fun R' ↦ ℓ * ρ (R' / ℓ)) =
-      fun q ↦ ℓ * shapeGraphOverR ρ ((ℓ ^ 2)⁻¹ • q) := by
-  funext q
-  simp only [shapeGraphOverR_def, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
-    Real.sqrt_mul (inv_nonneg.2 (sq_nonneg ℓ)), Real.sqrt_inv, Real.sqrt_sq hℓ.le]
-  field_simp
-
 /-- **The margin of a rescaled leaf over `r`.** Let `0 < ℓ`, and let `χ` be `C²` at `r` with
 `0 < r` and `0 < χ r`. If `shapeGraph χ` has the margin `ε` at `(χ r ², r ²)`, then the defining
 function of the rescaled shape `r' ↦ ℓ χ (r' / ℓ)` has the margin `ε` at
@@ -93,7 +55,8 @@ theorem IsShapeLevelMarginAt.shapeGraph_rescale {ε ℓ r : ℝ} {χ : ℝ → �
   have hH : ContDiffAt ℝ 2 (shapeGraph χ) (χ r ^ 2, r ^ 2) :=
     contDiffAt_shapeGraph (by rwa [Real.sqrt_sq hr.le]) (by positivity) (by positivity)
   rw [shapeGraph_const_mul_comp_div_const hℓ]
-  exact .const_mul_comp_const_smul hℓ (by positivity) (by rwa [hq]) (by rwa [hq])
+  exact (isShapeLevelMarginAt_const_mul_comp_const_smul_iff hℓ (by positivity) (by rwa [hq])).2
+    (by rwa [hq])
 
 /-- **The margin of a rescaled leaf over `R`.** Let `0 < ℓ`, and let `ρ` be `C²` at `R` with
 `0 < R` and `0 < ρ R`. If `shapeGraphOverR ρ` has the margin `ε` at `(R ², ρ R ²)`, then the
@@ -109,7 +72,8 @@ theorem IsShapeLevelMarginAt.shapeGraphOverR_rescale {ε ℓ R : ℝ} {ρ : ℝ 
   have hH : ContDiffAt ℝ 2 (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) :=
     contDiffAt_shapeGraphOverR (by rwa [Real.sqrt_sq hR.le]) (by positivity) (by positivity)
   rw [shapeGraphOverR_const_mul_comp_div_const hℓ]
-  exact .const_mul_comp_const_smul hℓ (by positivity) (by rwa [hq]) (by rwa [hq])
+  exact (isShapeLevelMarginAt_const_mul_comp_const_smul_iff hℓ (by positivity) (by rwa [hq])).2
+    (by rwa [hq])
 
 /-- **A positive margin of a leaf over `r` gives an `i`-convex shape.** Let `χ` be `C²` at `r`
 with `0 < r` and `0 < χ r`, and let `0 < ε`. If `shapeGraph χ` has the margin `ε` at
