@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
+public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
@@ -54,6 +55,10 @@ becoming the slices `t = const`, and the reduced form at level `t` becoming `τ 
 ## Main results
 
 * `SymplecticGeometry.IsCouplingForm.apply_couplingField`: pointwise, `σ((X, 0), v) = -dt(v)`.
+* `SymplecticGeometry.isHamiltonianVectorField_couplingField_iff` and
+  `SymplecticGeometry.IsCouplingForm.isHamiltonianVectorField_couplingField`: the condition
+  `ι_{(X, 0)} σ = -dt` says that `(X, 0)` is the Hamiltonian vector field of `-t` in Tau Ceti's
+  sign `ι_X σ = d f` (`TauCeti.SmoothTwoForm.IsHamiltonianVectorField`).
 * `SymplecticGeometry.IsCouplingForm.isClosed_apply`: each `τ t` is closed, since its pull-back
   along the submersion `π` is the closed slice of `σ`; so it has a de Rham class.
 * `SymplecticGeometry.IsCouplingForm.lineMap`: coupling forms for the same `τ` form an affine
@@ -118,6 +123,9 @@ the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B
   of circle bundles).
 * [R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §4 (the
   homotopy operator).
+* J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form
+  of the reduced phase space*, Invent. Math. 69 (1982), 259–268 (the variation of the classes of
+  reduced forms, here `[τ t] - [τ s] = -(t - s) c₁(P)`).
 -/
 
 public section
@@ -213,6 +221,28 @@ theorem apply_couplingField (h : IsCouplingForm σ τ)
     mextDeriv_ofFunction_apply] at this
   -- `this` states the same equation in the fibre `Bundle.Trivial _ ℝ x`, which is `ℝ`.
   exact this
+
+omit [PrincipalBundle Circle P] in
+/-- The field `(X, 0)` is a Hamiltonian vector field of `-t` for a two-form `σ`, in Tau Ceti's
+sign `ι_X σ = d f`, if and only if its contraction with `σ` is `-dt`, the condition
+`IsCouplingForm.interior_eq` of a coupling form. -/
+theorem _root_.SymplecticGeometry.isHamiltonianVectorField_couplingField_iff
+    {σ : SmoothTwoForm ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
+      (ManifoldTotalSpace Circle P × Set.Icc a b)} :
+    σ.IsHamiltonianVectorField (fun y ↦ -(y.2 : ℝ)) (couplingField IB P a b) ↔
+      RoughForm.interior (couplingField IB P a b) σ.val =
+        -mextDeriv (RoughForm.ofFunction ((IB.prod (𝓡 1)).prod (𝓡∂ 1))
+          fun x : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (x.2 : ℝ)) := by
+  rw [SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq, ← mextDeriv_neg]
+  congr! 2
+  ext x v
+  simp only [Pi.neg_apply, ContinuousAlternatingMap.neg_apply, RoughForm.ofFunction_apply]
+
+/-- For a coupling form `σ`, the field `(X, 0)` is the Hamiltonian vector field of `-t` in Tau
+Ceti's sign `ι_X σ = d f`. -/
+theorem isHamiltonianVectorField_couplingField (h : IsCouplingForm σ τ) :
+    σ.IsHamiltonianVectorField (fun y ↦ -(y.2 : ℝ)) (couplingField IB P a b) :=
+  isHamiltonianVectorField_couplingField_iff.2 h.interior_eq
 
 /-- Each form `τ t` of a coupling form is closed: its pull-back along the projection is the slice
 of the closed form `σ` at `t`, and pull-back along the submersion `π` detects closedness. -/
@@ -418,11 +448,7 @@ private theorem primitive_apply_rightFundamentalVectorField (h : IsCouplingForm 
     (primitive σ s t).val p ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p] =
       (2 * Real.pi)⁻¹ * ((t : ℝ) - s) := by
   -- `(X, 0)` is the Hamiltonian vector field of `-t`, in Tau Ceti's sign `ι_X σ = d f`
-  have hH : σ.IsHamiltonianVectorField (fun y ↦ -(y.2 : ℝ)) (couplingField IB P a b) := by
-    rw [SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq, h.interior_eq, ← mextDeriv_neg]
-    congr 1
-    ext x v
-    simp only [Pi.neg_apply, ContinuousAlternatingMap.neg_apply, RoughForm.ofFunction_apply]
+  have hH := h.isHamiltonianVectorField_couplingField
   have hX : rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p = (2 * Real.pi)⁻¹ •
       rightFundamentalVectorField (IB.prod (𝓡 1)) circlePeriodOneGenerator p := by
     rw [rightFundamentalVectorField_circlePeriodOneGenerator, Pi.smul_apply, smul_smul,
