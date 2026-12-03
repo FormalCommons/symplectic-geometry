@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Reindex
 import TauCeti.Geometry.Diffeomorphism.Composition
 import TauCeti.Geometry.Diffeomorphism.Evaluation
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # The orientation-preserving subgroup of a diffeomorphism group
@@ -146,9 +147,11 @@ theorem eventually_isOrientationPreservingAt (hn : n ≠ 0) {o : Orientation I M
   have hy : y ∈ e'.baseSet := FiberBundle.mem_baseSet_trivializationAt' y
   have hev : Continuous fun p : (M ≃ₘ^n⟮I, I'⟯ N) × M ↦ p.1 p.2 := continuous_eval
   have hsrc : ∀ᶠ p : (M ≃ₘ^n⟮I, I'⟯ N) × M in 𝓝 (f, x), p.2 ∈ e.baseSet :=
-    continuous_snd.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx)
+    continuous_snd.continuousAt.preimage_mem_nhds
+      (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x)
   have htgt : ∀ᶠ p : (M ≃ₘ^n⟮I, I'⟯ N) × M in 𝓝 (f, x), p.1 p.2 ∈ e'.baseSet :=
-    hev.continuousAt.preimage_mem_nhds (e'.open_baseSet.mem_nhds hy)
+    hev.continuousAt.preimage_mem_nhds
+      (FiberBundle.eventually_mem_baseSet_trivializationAt E' (TangentSpace I') y)
   -- The derivative of `p.1` at `p.2`, read in the trivializations at `x` and `y`.
   let T (p : (M ≃ₘ^n⟮I, I'⟯ N) × M) (hp : p.2 ∈ e.baseSet) (hq : p.1 p.2 ∈ e'.baseSet) :
       E ≃L[ℝ] E' :=

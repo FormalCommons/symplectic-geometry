@@ -593,7 +593,8 @@ private theorem contMDiffWithinAt_vectorBundleRescaledFamily_zero [IsManifold IB
         ((e.open_baseSet.inter (chartAt HB z₀.proj).open_source).mem_nhds ⟨hb₀, hs₀⟩)
     have h2 : ∀ᶠ p in 𝓝 (z₀, 0), (ψ' (vectorBundleFiberScaling F V p)).proj ∈ e.baseSet :=
       ((FiberBundle.continuous_proj F V).continuousAt.comp hm.continuousAt).preimage_mem_nhds
-        (by rw [Function.comp_apply, hproj₀]; exact e.open_baseSet.mem_nhds hb₀)
+        (by rw [Function.comp_apply, hproj₀]
+            exact FiberBundle.eventually_mem_baseSet_trivializationAt F V z₀.proj)
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds h1, nhdsWithin_le_nhds h2]
       with p hp h1 h2
     exact ⟨hp.1, h1.1, h1.2, h2⟩

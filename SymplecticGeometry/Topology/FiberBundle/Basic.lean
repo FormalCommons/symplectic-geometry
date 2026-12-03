@@ -492,7 +492,6 @@ theorem ContinuousAt.eventually_mem_baseSet_trivializationAt {X B : Type*} (F : 
     [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
     {f : X → B} {x₀ : X} (hf : ContinuousAt f x₀) :
     ∀ᶠ x in 𝓝 x₀, f x ∈ (trivializationAt F E (f x₀)).baseSet :=
-  hf.eventually_mem ((trivializationAt F E (f x₀)).open_baseSet.mem_nhds
-    (FiberBundle.mem_baseSet_trivializationAt' (f x₀)))
+  hf.eventually (FiberBundle.eventually_mem_baseSet_trivializationAt F E (f x₀))
 
 end
