@@ -1071,8 +1071,8 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
 `0 < d ≤ 1 / 2` and every height `R`, `|ρ R ρ''(R)| ≤ C / d²`, `ρ = bendLeaf δ ℓ d`. Past the
 turn this is `SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`. On the cylinder
 and the turn, where `v = (R - H) / δ ≤ 1 / 10` with `H = ℓ + δ * struweLineOffset d`, the leaf is
-`δ A ((R - H) / δ)` near `R` (`SymplecticGeometry.bendLeaf_eqOn_axisStruweLeaf`), so `ρ ρ''` is
-`A A''` at `v`, `A = SymplecticGeometry.axisStruweLeaf`, and `0 < A ≤ 2` there. -/
+`δ A ((R - H) / δ)` near `R` (`SymplecticGeometry.bendLeaf_eventuallyEq_axisStruweLeaf`), so
+`ρ ρ''` is `A A''` at `v`, `A = SymplecticGeometry.axisStruweLeaf`, and `0 < A ≤ 2` there. -/
 theorem exists_abs_bendLeaf_mul_iteratedDeriv_two_le :
     ∃ C, ∀ δ > 0, ∀ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ ℓ R : ℝ,
       |bendLeaf δ ℓ d R * iteratedDeriv 2 (bendLeaf δ ℓ d) R| ≤ C / d ^ 2 := by
@@ -1096,8 +1096,7 @@ theorem exists_abs_bendLeaf_mul_iteratedDeriv_two_le :
       have := (div_le_iff₀ hδ).1 hv
       linarith
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
-      Filter.mem_of_superset (Iio_mem_nhds hRH) fun R' h' ↦
-        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+      bendLeaf_eventuallyEq_axisStruweLeaf hδ hd hd₂ hRH
     have hA₀ : 0 ≤ axisStruweLeaf ((R - H) / δ) :=
       le_trans (by norm_num) (le_axisStruweLeaf _)
     rw [he.iteratedDeriv_eq, he.eq_of_nhds, iteratedDeriv_two_const_mul_comp_sub_div_const,
