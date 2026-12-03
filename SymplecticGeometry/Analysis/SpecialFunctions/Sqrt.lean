@@ -28,6 +28,8 @@ import TauCeti.Analysis.Real.Sqrt
   `a r / √(a r² + c)` at each `r` with `a r² + c ≠ 0`, and `Real.deriv_sqrt_mul_sq_add`: its
   `deriv` is `a r / √(a r² + c)` at every `r`. `Real.hasDerivAt_sqrt_sub` and
   `Real.deriv_sqrt_sub` are their forms for `r ↦ √(a r² - c)`.
+* `Real.contDiff_sqrt_mul_sq_add`: for `0 ≤ a` and `0 < c`, the map `r ↦ √(a r² + c)` is
+  smooth.
 * `Real.deriv_sqrt_mul_sq_add_le`: for `0 ≤ a` and `0 ≤ c`, the slope of `r ↦ √(a r² + c)` is at
   most `√a` at every `r`, and `Real.sqrt_div_two_le_deriv_sqrt_mul_sq_add`: for `0 ≤ a` it is
   at least `√a / 2` at each `r ≥ 0` with `0 < a r² + c` and `c ≤ 3 a r²`.
@@ -120,6 +122,12 @@ theorem hasDerivAt_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0) :
   rcases h.lt_or_gt with h | h
   · simp [sqrt_eq_zero'.2 h.le]
   · field_simp
+
+/-- For `0 ≤ a` and `0 < c`, the map `r ↦ √(a r² + c)` is smooth, as `a r² + c > 0`
+everywhere. -/
+theorem contDiff_sqrt_mul_sq_add {a c : ℝ} (ha : 0 ≤ a) (hc : 0 < c) {n : WithTop ℕ∞} :
+    ContDiff ℝ n fun r : ℝ ↦ √(a * r ^ 2 + c) :=
+  ContDiff.sqrt (by fun_prop) fun r ↦ (by positivity : 0 < a * r ^ 2 + c).ne'
 
 /-- The derivative of `r ↦ √(a r² + c)` at each `r` is `a r / √(a r² + c)`; where
 `a r² + c ≤ 0` both sides are `0`. -/
