@@ -78,7 +78,7 @@ than its compact form.
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 8, §8.1, for
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §8.1, for
   diffeotopies with compact support.
 -/
 

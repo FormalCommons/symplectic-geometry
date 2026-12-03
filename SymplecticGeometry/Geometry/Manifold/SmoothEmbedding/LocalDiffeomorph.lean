@@ -28,7 +28,7 @@ smooth embeddings and immersions.
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 1, for immersions and
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 1, for immersions and
   embeddings.
 -/
 
