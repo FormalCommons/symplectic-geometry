@@ -91,11 +91,17 @@ Below, `σ : TauCeti.closedForms J M 2` is a closed two-form on a manifold
   periods on a parameter, `IsSmoothFamily.contMDiff_homologyPeriodHom`
   (`Geometry/Manifold/DeRham/HomologyPeriod.lean`).
 
-Missing, and built here: fluxes of the initial pieces of a diffeotopy;
-Theorem 10.2.5 and the kernel of the endpoint flux; the identification of
-rectangle integrals over doubly periodic maps with periods on
-$H_2(M;\mathbb Z)$; the countability of $\Gamma_\sigma$; and Proposition
-10.2.12.
+Since Tau Ceti `1ecb9b509a56`, Theorem 10.2.5 and the kernel of the
+endpoint flux are Tau Ceti's
+(`TauCeti.Diffeotopy.exists_isHamiltonian_homotopicWith_of_flux_eq_zero`,
+`TauCeti.Diffeotopy.final_mem_hamiltonianGroup_of_flux_eq_zero` and
+`TauCeti.ker_endpointFlux`, in
+`Geometry/Symplectic/Flux/Hamiltonian/Kernel.lean`).
+
+Missing, and built here: fluxes of the initial pieces of a diffeotopy; the
+identification of rectangle integrals over doubly periodic maps with
+periods on $H_2(M;\mathbb Z)$; the countability of $\Gamma_\sigma$; and
+Proposition 10.2.12.
 
 ## Decisions
 
@@ -123,8 +129,10 @@ These settle the questions that `DESIGN.md` leaves to this file.
    every $\iota_{X_t}\sigma$ is exact, which is the library's criterion
    `isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms`.
 
-3. **The proof of Theorem 10.2.5** is McDuff–Salamon's, in Tau Ceti's
-   terms. Let `Φ` preserve `σ` at every time, with zero flux. First
+3. **The proof of Theorem 10.2.5** was McDuff–Salamon's, in Tau Ceti's
+   terms, until Tau Ceti's theorem replaced it; that theorem's homotopy
+   runs through maps preserving `σ`. Let `Φ` preserve `σ` at every time,
+   with zero flux. First
    replace `Φ` by its reparametrization along a smooth transition function
    that is constant near both ends (`reparam`, `reparam_homotopic`,
    `flux_reparam`); then its velocity vanishes near both ends. Take the
@@ -180,7 +188,8 @@ These settle the questions that `DESIGN.md` leaves to this file.
    forms* uses only `Family.lean`: Proposition 10.2.12, for the
    equivalence of Hamiltonian holonomy and Hamiltonian curvature
    (`design/coupling-forms.md`). *Hamiltonian fibrations* uses
-   `Kernel.lean` and `Family.lean` (`design/hamiltonian-fibrations.md`).
+   Tau Ceti's `ker_endpointFlux` and `Family.lean`
+   (`design/hamiltonian-fibrations.md`).
    Its route for 3 ⇒ 1 shifts the connection by closed one-forms of the
    base and does not need Proposition 10.2.19, and no other part uses that
    proposition, so this part has no file for it.
@@ -204,9 +213,8 @@ New files of the library, with the topic of each:
 - `Geometry/Manifold/SmoothSingular/Rectangle.lean`: rectangle integrals of
   closed two-forms over doubly periodic maps are periods on
   $H_2(M;\mathbb Z)$.
-- `Geometry/Symplectic/Flux/Kernel.lean`: fluxes of initial pieces, the
-  Hamiltonian criterion of Decision 2, Theorem 10.2.5 and the kernel of the
-  endpoint flux.
+- `Geometry/Symplectic/Flux/Kernel.lean`: fluxes of initial pieces and the
+  Hamiltonian criterion of Decision 2.
 - `Geometry/Symplectic/Flux/Countable.lean`: periods of fluxes of loops,
   and the countability of $\Gamma_\sigma$.
 - `Geometry/Symplectic/Flux/Family.lean`: Proposition 10.2.12.
@@ -245,16 +253,9 @@ Throughout, `[FiniteDimensional ℝ E] [J.Boundaryless] [T2Space M]
 - `TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_truncate_eq_zero`: `Φ`
   preserving `σ` at every time, with `(Φ.truncate T).flux σ _ = 0` for
   every `T`, is `IsHamiltonian σ`.
-- `TauCeti.Diffeotopy.exists_isHamiltonian_homotopic_of_flux_eq_zero`
-  (Theorem 10.2.5): for `σ` nondegenerate and `Φ` preserving `σ` at every
-  time with `Φ.flux σ _ = 0`, there is `Ψ` with `Ψ.IsHamiltonian σ.val`
-  and `Φ.Homotopic Ψ` (so `Ψ.final = Φ.final`, by `Homotopic.final_eq`).
-- `TauCeti.Diffeotopy.final_mem_hamiltonianGroup_of_flux_eq_zero'`: the
-  same hypotheses give `Φ.final ∈ SmoothForm.hamiltonianGroup σ.val`.
-- `TauCeti.ker_endpointFlux'`: for `σ` nondegenerate,
-  `(endpointFlux σ).ker = (SmoothForm.hamiltonianGroup σ.val).subgroupOf
-  (SmoothForm.isotopyStabilizer σ.val)`, from `mem_ker_endpointFlux_iff`
-  and `hamiltonianGroup_subgroupOf_le_ker_endpointFlux`.
+
+Theorem 10.2.5 and the kernel of the endpoint flux are Tau Ceti's (see
+above).
 
 `Rectangle.lean` (`[FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]`):
 
@@ -310,9 +311,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `Kernel.lean`: `homologyPeriod_flux_truncate` and
    `isHamiltonian_of_forall_flux_truncate_eq_zero`. About 250 lines.
    Blocked by 1.
-3. **Theorem 10.2.5 and the kernel of the endpoint flux.** In
-   `Kernel.lean`: `exists_isHamiltonian_homotopic_of_flux_eq_zero`,
-   `final_mem_hamiltonianGroup_of_flux_eq_zero'` and `ker_endpointFlux'`.
+3. **Theorem 10.2.5 and the kernel of the endpoint flux.** Now Tau Ceti's
+   `exists_isHamiltonian_homotopicWith_of_flux_eq_zero`,
+   `final_mem_hamiltonianGroup_of_flux_eq_zero` and `ker_endpointFlux`.
    About 350 lines. Blocked by 2.
 4. **Rectangle integrals as periods.** `SmoothSingular/Rectangle.lean`,
    all of it. About 350 lines. No blockers.

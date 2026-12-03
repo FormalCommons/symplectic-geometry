@@ -3449,11 +3449,10 @@ Differential topology and complex analysis only; it waits for no part of
 
 - **Files:** in Tau Ceti's folder `Geometry/Symplectic/Flux/`, beside the
   library's `Hamiltonian.lean` and `CompactSupport.lean`: `Kernel.lean`
-  (on a closed connected symplectic manifold, a symplectic diffeotopy with
-  zero flux ends in `TauCeti.SmoothForm.hamiltonianGroup`, and is
-  homotopic with fixed ends to a Hamiltonian one: McDuff–Salamon, Theorem
-  10.2.5, so that `TauCeti.endpointFlux` has kernel
-  $\mathrm{Ham}$), `Countable.lean` (the flux group `TauCeti.fluxGroup` is
+  (fluxes of the initial pieces of a symplectic diffeotopy; McDuff–Salamon,
+  Theorem 10.2.5, and the kernel $\mathrm{Ham}$ of `TauCeti.endpointFlux`
+  are Tau Ceti's `TauCeti.Diffeotopy.exists_isHamiltonian_homotopicWith_of_flux_eq_zero`
+  and `TauCeti.ker_endpointFlux`), `Countable.lean` (the flux group `TauCeti.fluxGroup` is
   countable, since the flux of a loop has periods among those of the
   symplectic form on integral 2-classes), and `Family.lean` (each smooth
   family in $\mathrm{Ham}$ has a time-dependent Hamiltonian generating it,
