@@ -3704,8 +3704,7 @@ containing `ι '' closedBall 0 1`:
     the leaf stays at `r ≤ (1 - 2 * w) * λ u`
     (`smoothedMin_le_right`), so it contains no segment of its own
     cylinder `r = δ` below its Struwe piece, and the corner point
-    `(R, r) = (c̃ u * δ, δ)` of that piece is not on it. The point lies on
-    another leaf, on that leaf's cylinder or turn, where it is smooth.
+    `(R, r) = (c̃ u * δ, δ)` of that piece is not on it.
     The leaves are disjoint because `∂ρ/∂u < 0` everywhere (below), as
     *The corner* of the route says; their distinct `δ` do not give it.
   - *The hand-over to the Struwe piece.* At `v = 1 / 9`,
@@ -3750,7 +3749,7 @@ containing `ι '' closedBall 0 1`:
     `-∂(log ρ)/∂u = α * (1 - (y - 2 * γ ^ 2 * c̃ u) * F' / F)`, with
     `F = axisLeaf` and `F'` at `v`. Here `F' ≥ 0`
     (`deriv_smoothedMin_nonneg`), so the speed is at most `α`, and equal
-    to `α` on the cylinders. For the lower bound, `F' ≤ 0.108`
+    to `α` on the cylinders. For the lower bound, `F' ≤ 0.109`
     everywhere: where `F` is one piece its slope is `Q' ≤ 1 / 18` or
     `√(log σ)` with `σ ≤ Q ≤ 1.0113`, and in between
     `deriv_smoothedMin_le_max` with `σ ≤ 1.0118`; `F ≥ 0.986` by
