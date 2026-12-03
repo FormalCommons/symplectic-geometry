@@ -113,8 +113,6 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
   -- On `∂S` the two copies agree, and there `A = Ψ * B`.
   have hAB : A z = Ψ z * B z := by
     have hw : inl c z = inr c z := inl_coe_eq_inr c z
-    have hz : bandProj c (inr c z) = z := by
-      rw [← hw, ← seamCollar_zero, bandProj_seamCollar]
     refine Subtype.ext (Units.ext (Matrix.toEuclideanLin.injective (LinearMap.ext fun v ↦ ?_)))
     have h₁ := (hA z v).symm
     rw [show (⟨inl c, (inl c).continuous⟩ : C(S, ClosedConnectedOrientedSurface.double c o hS)) z =
@@ -122,7 +120,7 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
       from hw] at h₁
     have h₃ := doubleClutchingFrame_false_apply c o hS Ψ hΨ (inr c z)
       (Matrix.toEuclideanLin (B z : GL (κ ⊕ κ) ℝ) v)
-    rw [hz] at h₃
+    rw [bandProj_inr_coe] at h₃
     have hm : Matrix.toEuclideanLin (((Ψ z * B z : GLSymplectic κ ℝ) : GL (κ ⊕ κ) ℝ) :
           Matrix (κ ⊕ κ) (κ ⊕ κ) ℝ) v =
         Matrix.toEuclideanLin ((Ψ z : GL (κ ⊕ κ) ℝ) : Matrix (κ ⊕ κ) (κ ⊕ κ) ℝ)
