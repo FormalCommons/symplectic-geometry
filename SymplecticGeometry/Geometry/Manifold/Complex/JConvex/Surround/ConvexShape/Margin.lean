@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 
+import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Normed.Group.Prod
 
@@ -43,6 +45,13 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
 * `SymplecticGeometry.IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm`: for `H` `C²` at
   `shape p` and `0 ≤ ε`, the margin gives `ε Hₜ ‖v‖² ≤ Re L_{H ∘ shape}(p)(v, v)` on every
   complex tangency `v` of `H ∘ shape` at `p`.
+* `SymplecticGeometry.isShapeLevelMarginAt_comp_const_smul_iff`: for `0 < l`, the margins of
+  `q' ↦ H (l • q')` at `q` are those of `H` at `l • q`, with no regularity of `H`.
+* `SymplecticGeometry.slope_curvature_eq_of_curve`: along a `C²` curve `γ` with `γ' ≠ 0` on
+  which `H` is constant to the right of `x`, `c` and `κ` at `γ x` are given by `γ'` and `γ''`
+  alone. Hence `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`: two `C²` functions with
+  `0 < Hₜ` that are both constant along such a curve have the same margins at `γ x`. This holds
+  for every kind of leaf at once, graphs over `r`, over `R` or over `s`.
 
 The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
 in the shape coordinates.
@@ -177,6 +186,137 @@ theorem IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm {k m : ℕ} {ε : ℝ} {
     _ = β * (ε * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2)) := by ring
     _ ≤ _ := key
     _ = _ := by field_simp; ring
+
+
+/-- **The margin under a dilation.** For `0 < l`, the margins of `q' ↦ H (l • q')` at `q` are
+those of `H` at `l • q`. No regularity of `H` is needed: the dilation multiplies `Hₜ` by `l`, keeps
+`c` and multiplies `κ` by `l`, and the constraints at `l • q` are those at `q` after `S ↦ l S`. -/
+theorem isShapeLevelMarginAt_comp_const_smul_iff {ε l : ℝ} {H : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hl : 0 < l) :
+    IsShapeLevelMarginAt ε (fun q' ↦ H (l • q')) q ↔ IsShapeLevelMarginAt ε H (l • q) := by
+  set e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := ContinuousLinearEquiv.smulLeft (Units.mk0 l hl.ne')
+  have he (u : ℝ × ℝ) : e u = l • u := by
+    rw [ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0]
+  have hD (u : ℝ × ℝ) : fderiv ℝ (fun q' ↦ H (l • q')) q u = l * fderiv ℝ H (l • q) u := by
+    rw [fderiv_comp_smul, _root_.smul_apply, smul_eq_mul]
+  have hD2 (u w : ℝ × ℝ) : fderiv ℝ (fderiv ℝ (fun q' ↦ H (l • q'))) q u w =
+      l ^ 2 * fderiv ℝ (fderiv ℝ H) (l • q) u w := by
+    have h := e.fderiv_fderiv_comp_right_apply_apply H q u w
+    simp only [he] at h
+    rw [show (fun q' ↦ H (l • q')) = H ∘ e from funext fun q' ↦ by rw [Function.comp_apply, he],
+      h, map_smul, map_smul, _root_.smul_apply, smul_eq_mul, smul_eq_mul]
+    ring
+  have hq : l • q = (l * q.1, l * q.2) := Prod.smul_mk l q.1 q.2
+  have h1 := hD (1, 0)
+  have h2 := hD (0, 1)
+  have h11 := hD2 (1, 0) (1, 0)
+  have h12 := hD2 (1, 0) (0, 1)
+  have h22 := hD2 (0, 1) (0, 1)
+  constructor <;> rintro ⟨hpos, hlevi⟩ <;> refine ⟨?_, fun a b S ha hb hS hS₁ hS₂ ↦ ?_⟩ <;>
+    rw [h1, h2, h11, h12, h22, hq] at * <;>
+    generalize fderiv ℝ H (l • q) (1, 0) = α at * <;>
+    generalize fderiv ℝ H (l • q) (0, 1) = β at * <;>
+    generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (1, 0) = A at * <;>
+    generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (0, 1) = B at * <;>
+    generalize fderiv ℝ (fderiv ℝ H) (l • q) (0, 1) (0, 1) = C at *
+  all_goals
+    have hc : -(l * α) / (l * β) = -α / β := by rw [← mul_neg, mul_div_mul_left _ _ hl.ne']
+    have hκ : (l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C)) / (l * β) =
+        l * ((A + 2 * (-α / β) * B + (-α / β) ^ 2 * C) / β) := by
+      rw [show l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C) =
+        l * (l * (A + 2 * (-α / β) * B + (-α / β) ^ 2 * C)) by ring,
+        mul_div_mul_left _ _ hl.ne', mul_div_assoc]
+    simp only [hc, hκ] at *
+  · exact pos_of_mul_pos_right hpos hl.le
+  · have := hlevi a b (S / l) ha hb (by positivity) (by rw [div_le_iff₀ hl]; linarith) (by
+      rw [show (q.2 + (-α / β) ^ 2 * q.1) * (S / l) =
+        (l * q.2 + (-α / β) ^ 2 * (l * q.1)) * S / l ^ 2 by field_simp,
+        div_le_iff₀ (by positivity)]
+      linarith [show q.1 * q.2 * (a + b) * l ^ 2 = l * q.1 * (l * q.2) * (a + b) by ring])
+    convert this using 2
+    field_simp
+  · exact mul_pos hl hpos
+  · have := hlevi a b (l * S) ha hb (by positivity) (by nlinarith) (by
+      linarith [show (l * q.2 + (-α / β) ^ 2 * (l * q.1)) * (l * S) =
+        l ^ 2 * ((q.2 + (-α / β) ^ 2 * q.1) * S) by ring,
+        show l * q.1 * (l * q.2) * (a + b) = l ^ 2 * (q.1 * q.2 * (a + b)) by ring,
+        mul_le_mul_of_nonneg_left hS₂ (sq_nonneg l)])
+    convert this using 2
+    ring
+
+/-- **The slope and `κ` of a level, read along a curve in it.** Let `γ` be `C²` at `x` with
+`γ' = deriv γ x ≠ 0` and `γ'' = iteratedDeriv 2 γ x`, let `H` be `C²` at `q = γ x` with
+`Hₜ ≠ 0`, and let `H ∘ γ` be constant on `[x, x + δ)` for some `δ > 0`. Then `γ₁' ≠ 0`, the slope
+`c = -Hₛ / Hₜ` is `γ₂' / γ₁'`, and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ` is
+`(c γ₁'' - γ₂'') / γ₁' ^ 2`. So both depend only on the curve. -/
+theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ × ℝ → ℝ}
+    (hγ : ContDiffAt ℝ 2 γ x) (hγ' : deriv γ x ≠ 0) (hH : ContDiffAt ℝ 2 H (γ x))
+    (hβ : fderiv ℝ H (γ x) (0, 1) ≠ 0) (hHγ : ∀ᶠ x' in 𝓝[≥] x, H (γ x') = H (γ x)) :
+    (deriv γ x).1 ≠ 0 ∧
+      -fderiv ℝ H (γ x) (1, 0) / fderiv ℝ H (γ x) (0, 1) = (deriv γ x).2 / (deriv γ x).1 ∧
+      (fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (1, 0) +
+          2 * (-fderiv ℝ H (γ x) (1, 0) / fderiv ℝ H (γ x) (0, 1)) *
+            fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (0, 1) +
+          (-fderiv ℝ H (γ x) (1, 0) / fderiv ℝ H (γ x) (0, 1)) ^ 2 *
+            fderiv ℝ (fderiv ℝ H) (γ x) (0, 1) (0, 1)) / fderiv ℝ H (γ x) (0, 1) =
+        ((deriv γ x).2 / (deriv γ x).1 * (iteratedDeriv 2 γ x).1 - (iteratedDeriv 2 γ x).2) /
+          (deriv γ x).1 ^ 2 := by
+  have hf : ContDiffAt ℝ 2 (H ∘ γ) x := hH.comp x hγ
+  have hf' : ∀ᶠ x' in 𝓝[≥] x, (H ∘ γ) x' = (H ∘ γ) x := hHγ
+  -- Differentiating `H ∘ γ` once and twice gives `Hₛ γ₁' + Hₜ γ₂' = 0` and
+  -- `D²H (γ', γ') + Hₛ γ₁'' + Hₜ γ₂'' = 0`.
+  have E1 := (hf.differentiableAt two_ne_zero).deriv_eq_zero_of_eventually_nhdsGE hf'
+  rw [fderiv_comp_deriv x (hH.differentiableAt two_ne_zero) (hγ.differentiableAt two_ne_zero)]
+    at E1
+  have E2 := hf.iteratedDeriv_two_eq_zero_of_eventually_nhdsGE hf'
+  rw [iteratedDeriv_two_comp hH hγ] at E2
+  have hsymm := hH.isSymmSndFDerivAt (by simp)
+  generalize deriv γ x = v at *
+  generalize iteratedDeriv 2 γ x = w at *
+  obtain ⟨v₁, v₂⟩ := v
+  obtain ⟨w₁, w₂⟩ := w
+  have hv : ((v₁, v₂) : ℝ × ℝ) = v₁ • ((1 : ℝ), (0 : ℝ)) + v₂ • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp
+  have hw : ((w₁, w₂) : ℝ × ℝ) = w₁ • ((1 : ℝ), (0 : ℝ)) + w₂ • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp
+  rw [hv, hw] at E2
+  rw [hv] at E1
+  simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
+    hsymm (0, 1) (1, 0)] at E1 E2
+  generalize fderiv ℝ H (γ x) (1, 0) = α at *
+  generalize fderiv ℝ H (γ x) (0, 1) = β at *
+  generalize fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (1, 0) = A at *
+  generalize fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (0, 1) = B at *
+  generalize fderiv ℝ (fderiv ℝ H) (γ x) (0, 1) (0, 1) = C at *
+  have hv₁ : v₁ ≠ 0 := by
+    rintro rfl
+    exact hγ' (Prod.ext rfl (by simpa [hβ] using E1))
+  have hc : -α / β = v₂ / v₁ := by
+    field_simp
+    linear_combination -E1
+  refine ⟨hv₁, hc, ?_⟩
+  rw [hc]
+  have hα : α = -(v₂ / v₁) * β := by rw [← hc]; field_simp
+  rw [hα] at E2
+  field_simp
+  field_simp at E2
+  linear_combination E2
+
+/-- **The margin is read off any curve in the level.** Let `γ` be `C²` at `x` with
+`deriv γ x ≠ 0`, and let `H` and `H'` be `C²` at `q = γ x`, with positive `Hₜ` and `H'ₜ`, and
+both constant along `γ` on `[x, x + δ)` for some `δ > 0`. Then `H` and `H'` have the same margins
+at `q`, since `c` and `κ` are given by `γ` alone (`slope_curvature_eq_of_curve`). The one-sided
+hypothesis lets `γ x` lie at the end of a leaf, such as a point on the axis. -/
+theorem isShapeLevelMarginAt_iff_of_curve {ε x : ℝ} {γ : ℝ → ℝ × ℝ} {H H' : ℝ × ℝ → ℝ}
+    (hγ : ContDiffAt ℝ 2 γ x) (hγ' : deriv γ x ≠ 0) (hH : ContDiffAt ℝ 2 H (γ x))
+    (hH' : ContDiffAt ℝ 2 H' (γ x)) (hpos : 0 < fderiv ℝ H (γ x) (0, 1))
+    (hpos' : 0 < fderiv ℝ H' (γ x) (0, 1)) (hHγ : ∀ᶠ x' in 𝓝[≥] x, H (γ x') = H (γ x))
+    (hH'γ : ∀ᶠ x' in 𝓝[≥] x, H' (γ x') = H' (γ x)) :
+    IsShapeLevelMarginAt ε H (γ x) ↔ IsShapeLevelMarginAt ε H' (γ x) := by
+  obtain ⟨-, hc, hκ⟩ := slope_curvature_eq_of_curve hγ hγ' hH hpos.ne' hHγ
+  obtain ⟨-, hc', hκ'⟩ := slope_curvature_eq_of_curve hγ hγ' hH' hpos'.ne' hH'γ
+  exact isShapeLevelMarginAt_congr (iff_of_true hpos hpos') (fun _ ↦ hc.trans hc'.symm)
+    (fun _ ↦ hκ.trans hκ'.symm)
 
 end SymplecticGeometry
 
