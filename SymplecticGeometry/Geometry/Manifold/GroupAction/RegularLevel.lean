@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.RegularValue.Level.Basic
 public import TauCeti.Topology.Algebra.ProperAction.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Quotient
 import SymplecticGeometry.GroupTheory.GroupAction.SubMulAction
+import TauCeti.GroupTheory.GroupAction.Free
 
 /-!
 # The circle bundle of a regular level
@@ -119,13 +120,12 @@ freely on the level by `levelInvMulAction`. -/
 theorem isCancelSMul_levelInvMulAction (hfree : ∀ x, f x = c → stabilizer G x = ⊥) :
     letI := levelInvMulAction c hinv
     IsCancelSMul G {x : M // f x = c} :=
-  letI := levelInvMulAction c hinv
   -- `G` acts freely on the sub-action `{x | f x = c}`, and acts on the level through the
   -- injective map `g ↦ g⁻¹`.
-  have hp := SubMulAction.isCancelSMul_of_forall_stabilizer_eq_bot
-    { carrier := {x | f x = c}, smul_mem' := fun g x hx ↦ (hinv g x).trans hx } hfree
-  { left_cancel' g := hp.left_cancel' g⁻¹
-    right_cancel' g h x hgh := inv_injective (hp.right_cancel' g⁻¹ h⁻¹ x hgh) }
+  let p : SubMulAction G M :=
+    { carrier := {x | f x = c}, smul_mem' := fun g x hx ↦ (hinv g x).trans hx }
+  haveI := SubMulAction.isCancelSMul_of_forall_stabilizer_eq_bot p hfree
+  isCancelSMul_compHom (X := p) (invMonoidHom : G →* G) inv_injective
 
 end Action
 

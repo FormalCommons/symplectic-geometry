@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
+import TauCeti.GroupTheory.QuotientGroup.LiftPeriodic
 
 /-!
 # The Kempf–Ness function
@@ -257,15 +258,13 @@ theorem abs_kempfNessFunction_expI_mul_toHom_le [FiniteDimensional ℝ E]
 /-- The function that the Kempf–Ness function induces on the space `Gc ⧸ C.toHom.range` of cosets
 `g G`, well defined by `kempfNessFunction_mul_toHom`. -/
 def kempfNessFunctionQuotient : Gc ⧸ C.toHom.range → ℝ :=
-  Quotient.lift (kempfNessFunction C μ p) fun g g' h ↦ by
-    obtain ⟨u, hu⟩ := QuotientGroup.leftRel_apply.1 h
-    rw [ContMDiffMonoidMorphism.coe_toMonoidHom] at hu
-    rw [← mul_inv_cancel_left g g', ← hu, kempfNessFunction_mul_toHom]
+  QuotientGroup.liftPeriodic _ (kempfNessFunction C μ p) fun g _ ⟨u, hu⟩ ↦ by
+    rw [← hu, ContMDiffMonoidMorphism.coe_toMonoidHom, kempfNessFunction_mul_toHom]
 
 @[simp]
 theorem kempfNessFunctionQuotient_mk (g : Gc) :
     kempfNessFunctionQuotient C μ p (g : Gc ⧸ C.toHom.range) = kempfNessFunction C μ p g :=
-  (rfl)
+  QuotientGroup.liftPeriodic_mk ..
 
 section OneForm
 
