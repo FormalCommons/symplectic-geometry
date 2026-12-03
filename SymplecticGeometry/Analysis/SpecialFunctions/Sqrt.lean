@@ -47,6 +47,8 @@ import TauCeti.Analysis.Real.Sqrt
   `TauCeti.deriv_deriv_sqrt_quadratic`.
 * `Real.iteratedDeriv_two_comp_sqrt`: the second derivative of `f ∘ √·` at `t > 0`, for `f`
   that is `C²` at `√t`, by the chain rule `iteratedDeriv_comp_two`.
+* `Real.deriv_sq_comp_sqrt`, `Real.iteratedDeriv_two_sq_comp_sqrt`: the first two derivatives
+  of `t ↦ f (√t) ^ 2` at `t > 0`, for `f` that is differentiable, or `C²`, at `√t`.
 * `Real.tendsto_deriv_sqrt_sub`: for `0 < a` and `0 < δ`, the slope of `r ↦ √(a r² - a δ²)`
   tends to `+∞` at `δ`, by `Real.deriv_sqrt_sub`.
 * `Real.sqrt_sixtyFour_mul_sub_sixtyFour_mul`: `√(64 x - 64 y) = 8 √(x - y)` for all real `x`
@@ -238,6 +240,35 @@ theorem iteratedDeriv_two_comp_sqrt {f : ℝ → ℝ} {t : ℝ}
   have : 0 < √t := sqrt_pos.2 ht
   field_simp
   linear_combination (-4 * iteratedDeriv 2 f (√t)) * hsq
+
+/-- The derivative of `t ↦ f (√t) ^ 2` at `t > 0`, for `f` differentiable at `√t`:
+`f (√t) f'(√t) / √t`. -/
+theorem deriv_sq_comp_sqrt {f : ℝ → ℝ} {t : ℝ} (hf : DifferentiableAt ℝ f (√t)) (ht : 0 < t) :
+    deriv (fun t ↦ f (√t) ^ 2) t = f (√t) * deriv f (√t) / √t := by
+  refine ((hf.hasDerivAt.comp t (hasDerivAt_sqrt ht.ne')).fun_pow 2).deriv.trans ?_
+  have : 0 < √t := sqrt_pos.2 ht
+  simp only [Function.comp_apply, Nat.cast_ofNat]
+  field_simp
+  ring
+
+/-- The second derivative of `t ↦ f (√t) ^ 2` at `t > 0`, for `f` that is `C²` at `√t`:
+`(2 f'(√t)² + 2 f (√t) f''(√t)) / (4 t) - 2 f (√t) f'(√t) / (4 t √t)`, by
+`Real.iteratedDeriv_two_comp_sqrt` for `f ^ 2`. -/
+theorem iteratedDeriv_two_sq_comp_sqrt {f : ℝ → ℝ} {t : ℝ} (hf : ContDiffAt ℝ 2 f (√t))
+    (ht : 0 < t) :
+    iteratedDeriv 2 (fun t ↦ f (√t) ^ 2) t =
+      (2 * deriv f (√t) ^ 2 + 2 * f (√t) * iteratedDeriv 2 f (√t)) / (4 * t) -
+        2 * f (√t) * deriv f (√t) / (4 * t * √t) := by
+  have hsq : ContDiffAt ℝ 2 (fun y : ℝ ↦ y ^ 2) (f (√t)) := (contDiff_id.pow 2).contDiffAt
+  have hdg : deriv ((fun y : ℝ ↦ y ^ 2) ∘ f) (√t) = 2 * f (√t) * deriv f (√t) := by
+    rw [deriv_comp _ (by fun_prop) (hf.differentiableAt two_ne_zero)]
+    simp
+  have hd2g : iteratedDeriv 2 ((fun y : ℝ ↦ y ^ 2) ∘ f) (√t) =
+      2 * deriv f (√t) ^ 2 + 2 * f (√t) * iteratedDeriv 2 f (√t) := by
+    rw [iteratedDeriv_comp_two hsq hf]
+    simp [iteratedDeriv_succ]
+  rw [show (fun t ↦ f (√t) ^ 2) = ((fun y : ℝ ↦ y ^ 2) ∘ f) ∘ fun t ↦ √t from rfl,
+    iteratedDeriv_two_comp_sqrt (hsq.comp _ hf) ht, hdg, hd2g]
 
 /-- `√(64 x - 64 y) = 8 √(x - y)` for all real `x` and `y`. -/
 theorem sqrt_sixtyFour_mul_sub_sixtyFour_mul (x y : ℝ) :
