@@ -13,7 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.FTaylorSeries
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.ContDiff.Integrable
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear.Basic
 
 /-!
 # The Leibniz rule in `Lᵖ` on an open set, for a coefficient smooth near its closure

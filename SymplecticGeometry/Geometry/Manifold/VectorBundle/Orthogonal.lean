@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.VectorBundle.ComplementarySubbundle
+public import TauCeti.Geometry.Manifold.VectorBundle.Complementary.Subbundle
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian

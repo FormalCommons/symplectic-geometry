@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Liouville
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
-public import TauCeti.Geometry.Symplectic.Liouville.VectorField
+public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv

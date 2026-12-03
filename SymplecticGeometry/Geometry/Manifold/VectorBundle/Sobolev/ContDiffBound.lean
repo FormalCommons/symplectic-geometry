@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ClosedGraph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
 import TauCeti.Topology.MetricSpace.Pseudo.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CriticalEmbedding
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CriticalEmbedding.Basic
 import all TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 
 /-!

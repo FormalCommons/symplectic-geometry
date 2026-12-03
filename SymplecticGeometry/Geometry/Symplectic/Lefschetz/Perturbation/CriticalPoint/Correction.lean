@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Crit
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear.Basic
 
 /-!
 # The correction at a critical point of the pencil quotient
