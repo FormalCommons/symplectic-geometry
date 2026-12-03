@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
@@ -57,6 +58,16 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   alone. Hence `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`: two `C²` functions with
   `0 < Hₜ` that are both constant along such a curve have the same margins at `γ x`. This holds
   for every kind of leaf at once, graphs over `r`, over `R` or over `s`.
+* Leaves written as graphs `t = T s'` near `s`. Along the curve `x ↦ (x, T x)`,
+  `SymplecticGeometry.slope_curvature_eq_of_curve` gives `c = T'(s)` and `κ = -T''(s)`, so the
+  margin depends only on `s`, `t`, `T'` and `T''`
+  (`SymplecticGeometry.isShapeLevelMarginAt_iff_forall_of_graph`).
+  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_graph` writes it, for `0 ≤ s` and `0 < t`,
+  as four inequalities, the criterion `isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin:
+  the condition is affine in `(a, b)` on each of the two cones where one of the bounds on `S`
+  is the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and
+  `t b = s T'² a`. `SymplecticGeometry.isShapeLevelMarginAt_of_graph` is the sufficient
+  condition `ε ≤ 1`, `T' + 2 s max T'' 0 ≤ 1 - 2 ε`, which uses only the bound `S ≤ s a`.
 
 The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
 in the shape coordinates.
@@ -366,6 +377,141 @@ theorem isShapeLevelMarginAt_iff_of_curve {ε x : ℝ} {γ : ℝ → ℝ × ℝ}
   obtain ⟨-, hc', hκ'⟩ := slope_curvature_eq_of_curve hγ hγ' hH' hpos'.ne' hH'γ
   exact isShapeLevelMarginAt_congr (iff_of_true hpos hpos') (fun _ ↦ hc.trans hc'.symm)
     (fun _ ↦ hκ.trans hκ'.symm)
+
+/-- For a leaf of `H` through `q` written as the graph `t = T s'`, the margin at `q` depends
+only on `q`, `T' = T'(q.1)` and `T'' = T''(q.1)`: it is the condition of the predicate with
+`c = T'` and `κ = -T''`. -/
+theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ}
+    {q : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1))
+    (hT : ContDiffAt ℝ 2 T q.1) (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
+    IsShapeLevelMarginAt ε H q ↔ ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
+      (q.2 + deriv T q.1 ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
+      ε * (a + b) ≤ (1 - deriv T q.1) * a / 2 + b + -iteratedDeriv 2 T q.1 * S := by
+  -- The graph is the curve `γ x = (x, T x)`, with `γ' = (1, T')` near `q.1` and
+  -- `γ'' = (0, T'')` at `q.1`; `slope_curvature_eq_of_curve` reads `c` and `κ` off it.
+  set γ : ℝ → ℝ × ℝ := fun x ↦ (x, T x)
+  have hγs : γ q.1 = q := by simp [γ, hTq]
+  have hγ : ContDiffAt ℝ 2 γ q.1 := contDiffAt_id.prodMk hT
+  have hdγ : deriv γ =ᶠ[𝓝 q.1] fun x ↦ ((1 : ℝ), deriv T x) := by
+    filter_upwards [hT.eventually (by simp)] with x hx
+    exact ((hasDerivAt_id x).prodMk ((hx.differentiableAt two_ne_zero).hasDerivAt)).deriv
+  have hTT : HasDerivAt (deriv T) (iteratedDeriv 2 T q.1) q.1 := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one]
+    exact ((hT.derivWithin (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasDerivAt
+  have hd2γ : iteratedDeriv 2 γ q.1 = ((0 : ℝ), iteratedDeriv 2 T q.1) := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hdγ.deriv_eq]
+    exact ((hasDerivAt_const q.1 (1 : ℝ)).prodMk hTT).deriv
+  have hdγs : deriv γ q.1 = (1, deriv T q.1) := hdγ.self_of_nhds
+  have hlev' : ∀ᶠ x in 𝓝[≥] q.1, H (γ x) = H (γ q.1) := by
+    rw [hγs]
+    exact hlev.filter_mono nhdsWithin_le_nhds
+  obtain ⟨-, hc, hκ⟩ := slope_curvature_eq_of_curve hγ (by simp [hdγs]) (hγs ▸ hH)
+    (hγs ▸ hpos).ne' hlev'
+  rw [hγs, hdγs] at hc
+  rw [hγs, hdγs, hd2γ] at hκ
+  dsimp only at hc hκ
+  simp only [div_one, mul_zero, zero_sub, one_pow] at hc hκ
+  constructor
+  · intro h
+    have h' := h.levi
+    rwa [hκ, hc] at h'
+  · intro h
+    refine ⟨hpos, ?_⟩
+    rw [hκ, hc]
+    exact h
+
+/-- **The margin of a leaf written as a graph.** Let the leaf of `H` through `q = (s, t)` be the
+graph `t = T s'` near `s`: `T` is `C²` at `s`, `T s = t` and `H (s', T s') = H q` near `s`. Let
+`H` be `C²` at `q` with `0 < Hₜ`, and let `0 ≤ s` and `0 < t`. Then, with `T'` and `T''` the
+derivatives of `T` at `s`, `H` has the margin `ε` at `q` if and only if `ε ≤ 1`,
+`T' ≤ 1 - 2 ε`, `2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + s T'² (1 - T')` and
+`2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + 2 s T'²`. These are the inequalities of
+`isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin.
+
+Neither `0 ≤ s` nor `0 < t` can be dropped. For `s < 0` and `0 < t` the bounds on `S` force
+`a = b = S = 0`, so every `ε` is a margin, while the right side still asks `T' ≤ 1 - 2 ε`. At
+`t = 0`, `T' = 0` the bound `(t + T'² s) S ≤ s t (a + b)` is vacuous, so the margin asks
+`s T'' ≤ 1 / 2 - ε` as well, which the four inequalities do not. -/
+theorem isShapeLevelMarginAt_iff_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
+    (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1)) (hT : ContDiffAt ℝ 2 T q.1)
+    (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) (hs : 0 ≤ q.1)
+    (ht : 0 < q.2) :
+    IsShapeLevelMarginAt ε H q ↔ ε ≤ 1 ∧ deriv T q.1 ≤ 1 - 2 * ε ∧
+      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
+        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
+          q.1 * deriv T q.1 ^ 2 * (1 - deriv T q.1) ∧
+      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
+        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
+          2 * q.1 * deriv T q.1 ^ 2 := by
+  rw [isShapeLevelMarginAt_iff_forall_of_graph hH hpos hT hTq hlev]
+  generalize q.1 = s at hs ⊢
+  generalize q.2 = t at ht ⊢
+  generalize deriv T s = d
+  generalize iteratedDeriv 2 T s = e
+  have hsd : 0 ≤ s * d ^ 2 := by positivity
+  constructor
+  · intro h
+    have k₁ := h 0 1 0 le_rfl zero_le_one le_rfl (by simp)
+      (by simpa using mul_nonneg hs ht.le)
+    have k₂ := h 1 0 0 zero_le_one le_rfl le_rfl (by simpa using hs)
+      (by simpa using mul_nonneg hs ht.le)
+    have k₃ := h (t + s * d ^ 2) 0 (s * t) (by positivity) le_rfl (by positivity)
+      (by nlinarith) (by nlinarith)
+    have k₄ := h t (s * d ^ 2) (s * t) ht.le hsd (by positivity) (by nlinarith)
+      (by nlinarith)
+    refine ⟨by linarith, by linarith, by linarith, by linarith⟩
+  · rintro ⟨h₁, h₂, h₃, h₄⟩ a b S ha hb hS hSa hSb
+    rcases le_or_gt e 0 with he | he
+    · nlinarith [mul_nonneg (sub_nonneg.2 h₁) hb, mul_nonneg (neg_nonneg.2 he) hS,
+        mul_nonneg (show 0 ≤ 1 - d - 2 * ε by linarith) ha]
+    rcases le_or_gt (s * d ^ 2 * a) (t * b) with hab | hab
+    · -- The bound `S ≤ s a` is the binding one.
+      have key : t * (ε * (a + b)) ≤ t * ((1 - d) * a / 2 + b + -e * S) := by
+        nlinarith [mul_nonneg ha (show 0 ≤ t * (1 - d - 2 * s * e) + 2 * s * d ^ 2 -
+            2 * ε * (t + s * d ^ 2) by linarith),
+          mul_nonneg (sub_nonneg.2 hab) (sub_nonneg.2 h₁),
+          mul_le_mul_of_nonneg_left hSa (mul_nonneg ht.le he.le)]
+      exact le_of_mul_le_mul_left key ht
+    · -- The bound `(t + d² s) S ≤ s t (a + b)` is the binding one.
+      have hP : 0 < t + d ^ 2 * s := by positivity
+      have hsd' : 0 < s * d ^ 2 := by
+        by_contra! h
+        rw [le_antisymm h hsd, zero_mul] at hab
+        nlinarith [mul_nonneg ht.le hb]
+      have hY : 0 ≤ (t + d ^ 2 * s) * ((1 - d) * a / 2 + b - ε * (a + b)) -
+          e * (s * t * (a + b)) := by
+        have hA : 0 ≤ t * (1 - d - 2 * s * e) + s * d ^ 2 * (1 - d) -
+            2 * ε * (t + s * d ^ 2) := by linarith
+        have hC : 0 ≤ t * (1 - d - 2 * s * e) + 2 * s * d ^ 2 -
+            2 * ε * (t + s * d ^ 2) := by linarith
+        have := add_nonneg (mul_nonneg hA (sub_nonneg.2 hab.le))
+          (mul_nonneg (mul_nonneg hb hP.le) hC)
+        refine nonneg_of_mul_nonneg_right (a := s * d ^ 2) ?_ hsd'
+        nlinarith
+      have key : (t + d ^ 2 * s) * (ε * (a + b)) ≤
+          (t + d ^ 2 * s) * ((1 - d) * a / 2 + b + -e * S) := by
+        nlinarith [mul_le_mul_of_nonneg_left hSb he.le]
+      exact le_of_mul_le_mul_left key hP
+
+/-- **A sufficient condition for the margin of a leaf written as a graph.** Let the leaf of `H`
+through `q = (s, t)` be the graph `t = T s'` near `s`, as in
+`isShapeLevelMarginAt_iff_of_graph`, with `H` `C²` at `q` and `0 < Hₜ`. If `ε ≤ 1` and
+`T' + 2 s max T'' 0 ≤ 1 - 2 ε`, with `T'`, `T''` the derivatives of `T` at `s`, then `H` has
+the margin `ε` at `q`. This is the margin form of `isConvexShapeOverRAt_sqrt_comp_sq`; it uses
+only the bound `S ≤ s a`, and needs no sign of `s` or `t`. -/
+theorem isShapeLevelMarginAt_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
+    (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1)) (hT : ContDiffAt ℝ 2 T q.1)
+    (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) (hε : ε ≤ 1)
+    (h : deriv T q.1 + 2 * q.1 * max (iteratedDeriv 2 T q.1) 0 ≤ 1 - 2 * ε) :
+    IsShapeLevelMarginAt ε H q := by
+  rw [isShapeLevelMarginAt_iff_forall_of_graph hH hpos hT hTq hlev]
+  intro a b S ha hb hS hSa _
+  have hm := le_max_left (iteratedDeriv 2 T q.1) 0
+  have hm₀ := le_max_right (iteratedDeriv 2 T q.1) 0
+  have h₁ : -iteratedDeriv 2 T q.1 * S ≥ -max (iteratedDeriv 2 T q.1) 0 * (q.1 * a) := by
+    nlinarith [mul_le_mul_of_nonneg_left hSa hm₀]
+  nlinarith [mul_nonneg (sub_nonneg.2 hε) hb, mul_nonneg ha (show 0 ≤ 1 - 2 * ε -
+    deriv T q.1 - 2 * q.1 * max (iteratedDeriv 2 T q.1) 0 by linarith)]
 
 end SymplecticGeometry
 

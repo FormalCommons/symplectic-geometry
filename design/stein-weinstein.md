@@ -2620,7 +2620,7 @@ containing `ι '' closedBall 0 1`:
     `c = T' s` and `κ = -T'' s` (`IsShapeLevelMarginAt` then depends on
     `s`, `t`, `T' s` and `T'' s` only).
     `isShapeLevelMarginAt_iff_of_graph`: for such `T`, `H` `C²` at `q`
-    with `0 < Hₜ`, and `0 < t`, `IsShapeLevelMarginAt ε H q` holds if
+    with `0 < Hₜ`, `0 ≤ s` and `0 < t`, `IsShapeLevelMarginAt ε H q` holds if
     and only if `ε ≤ 1`, `T' ≤ 1 - 2 * ε`,
     `2 * ε * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + s * T' ^ 2 * (1 - T')`
     and `2 * ε * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + 2 * s * T' ^ 2`
