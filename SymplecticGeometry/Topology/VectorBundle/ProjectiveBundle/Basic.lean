@@ -608,7 +608,7 @@ variable (G₂ E₂) in
   continuous_toFun := by
     rw [continuous_iff]
     refine (continuous_mk (g := fun v ↦ TotalSpace.mk' (G₁ × G₂) (E := E₁ ×ᵇ E₂) v.val.proj
-      (v.val.snd, 0)) (Bundle.Prod.continuous_totalSpace_prod_iff.2
+      (v.val.snd, 0)) (FiberBundle.Prod.continuous_iff.2
       ⟨continuous_subtypeVal, (Trivialization.continuous_zeroSection 𝕜).comp
         ((FiberBundle.continuous_proj G₁ E₁).comp continuous_subtypeVal)⟩) fun v ↦ ?_).congr
           fun v ↦ ?_
@@ -625,7 +625,7 @@ variable (G₁ E₁) in
   continuous_toFun := by
     rw [continuous_iff]
     refine (continuous_mk (g := fun v ↦ TotalSpace.mk' (G₁ × G₂) (E := E₁ ×ᵇ E₂) v.val.proj
-      (0, v.val.snd)) (Bundle.Prod.continuous_totalSpace_prod_iff.2
+      (0, v.val.snd)) (FiberBundle.Prod.continuous_iff.2
       ⟨(Trivialization.continuous_zeroSection 𝕜).comp
         ((FiberBundle.continuous_proj G₂ E₂).comp continuous_subtypeVal), continuous_subtypeVal⟩)
         fun v ↦ ?_).congr fun v ↦ ?_
@@ -876,7 +876,7 @@ theorem homotopic_inlCompl_comp_inlRetraction :
           (x.2.val.val.snd.1, algebraMap ℝ 𝕜 x.1 • x.2.val.val.snd.2) :=
       -- Without the ascription, `Continuous.comp` would unify against the expected type and read
       -- the whole of `hg`'s map as its inner function.
-      Bundle.Prod.continuous_totalSpace_prod_iff.2
+      FiberBundle.Prod.continuous_iff.2
         ⟨(FiberBundle.Prod.continuous_totalSpaceFst.comp hv :),
           Continuous.smul_totalSpace ((continuous_algebraMap ℝ 𝕜).comp
             (continuous_subtypeVal.comp continuous_fst))
