@@ -75,10 +75,10 @@ are read off Tau Ceti's definition, which is why the file imports all of
   `TopCat.integralCohomologyEquiv_integralCup`.
 * `TopCat.bijective_integralCup_integralCohomologyEquiv_symm_iff`: cup product with a class is
   bijective in integral cohomology exactly when it is with coefficients `ℤ`.
-* `TopCat.integralCohomologyEquiv_symm_singularCohomologyZeroOne`: the equivalence sends the
-  unit class to the unit class; so `TopCat.bijective_zsmul_integralCohomologyOne`: on a
-  path-connected space, `m ↦ m • 1` is a bijection from `ℤ` onto `H⁰(X; ℤ)`, by Tau Ceti's
-  `TauCeti.singularCohomologyZeroEvalEquiv`.
+* `TopCat.bijective_zsmul_integralCohomologyOne`: on a path-connected space, `m ↦ m • 1` is a
+  bijection from `ℤ` onto `H⁰(X; ℤ)`, by Tau Ceti's `TauCeti.singularCohomologyZeroEvalEquiv`
+  and `TopCat.integralCohomologyEquiv_integralCohomologyOne`, which says that the equivalence
+  sends the unit class to the unit class.
 
 ## References
 
@@ -329,19 +329,6 @@ theorem bijective_integralCup_integralCohomologyEquiv_symm_iff (X : TopCat.{0}) 
   rw [hf, Function.Bijective.of_comp_iff' (LinearEquiv.bijective _),
     Function.Bijective.of_comp_iff _ (LinearEquiv.bijective _)]
 
-/-- The inverse of `TopCat.integralCohomologyEquiv` sends the unit class
-`TopCat.singularCohomologyZeroOne` of cohomology with coefficients `ℤ` to the unit class
-`TopCat.integralCohomologyOne` of integral cohomology. -/
-theorem integralCohomologyEquiv_symm_singularCohomologyZeroOne (X : TopCat.{0}) :
-    (X.integralCohomologyEquiv 0).symm X.singularCohomologyZeroOne = X.integralCohomologyOne := by
-  -- Both are units for the cup product, which the equivalence carries to `TopCat.integralCup`.
-  have h := X.integralCohomologyEquiv_integralCup 0 0 0 rfl
-    ((X.integralCohomologyEquiv 0).symm X.singularCohomologyZeroOne) X.integralCohomologyOne
-  rw [integralCup_integralCohomologyOne_right, LinearEquiv.apply_symm_apply,
-    singularCup_singularCohomologyZeroOne_left] at h
-  rw [LinearEquiv.symm_apply_eq]
-  exact h
-
 /-- **The degree-zero integral cohomology of a path-connected space** is free on the unit class:
 `m ↦ m • 1` is a bijection from `ℤ` onto `H⁰(X; ℤ)`. -/
 theorem bijective_zsmul_integralCohomologyOne (X : TopCat.{0}) [PathConnectedSpace X] :
@@ -350,7 +337,7 @@ theorem bijective_zsmul_integralCohomologyOne (X : TopCat.{0}) [PathConnectedSpa
     ((X.integralCohomologyEquiv 0).symm)).bijective using 1
   funext m
   rw [LinearEquiv.trans_apply, singularCohomologyZeroEvalEquiv_symm_apply, LinearEquiv.map_smul,
-    integralCohomologyEquiv_symm_singularCohomologyZeroOne]
+    ← integralCohomologyEquiv_integralCohomologyOne, LinearEquiv.symm_apply_apply]
   -- The two sides use the `ℤ`-action of the module structure and that of the group structure.
   exact (int_smul_eq_zsmul _ _ _).symm
 
