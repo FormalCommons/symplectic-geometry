@@ -140,6 +140,13 @@ theorem contDiff_modelHandle {n : WithTop ℕ∞} (a b : ℝ) :
     funext (modelHandle_def a b)]
   exact (contDiff_const.mul contDiff_shape.snd).sub (contDiff_const.mul contDiff_shape.fst)
 
+/-- For `0 ≤ b`, the model handle function `b t - a s` is at least `-(a s)`. -/
+theorem neg_mul_shape_fst_le_modelHandle {a b : ℝ} (hb : 0 ≤ b)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    -(a * (shape p).1) ≤ modelHandle k m a b p := by
+  rw [modelHandle_def]
+  nlinarith [shape_snd_nonneg p]
+
 open scoped InnerProductSpace in
 /-- The differential of the model handle function `b t - a s` at `p = (x + i y, w)`:
 `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`. -/

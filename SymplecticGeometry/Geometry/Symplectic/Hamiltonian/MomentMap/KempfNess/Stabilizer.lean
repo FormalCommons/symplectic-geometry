@@ -287,13 +287,13 @@ noncomputable def IsComplexifiedAction.stabilizerPolar (h : IsComplexifiedAction
       exact congrArg (fun v ↦ C.polar (v, (p.2 : G)))
         (dH.coe_groupLieAlgebraEquivIsotropy (I' := I') p.1)
     contMDiff_invFun := by
-      -- A linear left inverse of `ι` reads off the first component.
-      obtain ⟨L, hL⟩ := ι.toLinearMap.exists_leftInverse_of_injective
-        (LinearMap.ker_eq_bot.2 dH.injective_groupLieAlgebraMap_subtype)
+      -- A continuous linear left inverse of `ι` reads off the first component.
+      obtain ⟨L, hL⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional
+        dH.injective_groupLieAlgebraMap_subtype
       refine ContMDiff.prodMk ?_ ?_
-      · refine (L.toContinuousLinearMap.contMDiff.comp (contMDiff_fst.comp
+      · refine (L.contMDiff.comp (contMDiff_fst.comp
           (C.polar.symm.contMDiff.comp dK.contMDiff_subtypeVal))).congr fun g ↦ ?_
-        exact (LinearMap.congr_fun hL _).symm.trans (congrArg L
+        exact (hL _).symm.trans (congrArg L
           (dH.groupLieAlgebraMap_subtype_groupLieAlgebraEquivIsotropy_symm (I' := I')
             ⟨_, (hmem g).1⟩))
       · refine dH.isSmoothEmbedding_subtypeVal.contMDiff_iff_comp.2 ?_

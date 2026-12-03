@@ -73,17 +73,14 @@ theorem exists_localDiffeomorph_extend {u : F → M} {ι : F →L[ℝ] V} (hι :
     rwa [mfderiv_eq_fderiv, ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
       ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, EquivLike.comp_injective,
       EquivLike.injective_comp] at hc
-  obtain ⟨π, hπ⟩ := (ι : F →ₗ[ℝ] V).exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.2 hι)
+  obtain ⟨π', hπι⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional hι
   obtain ⟨A, hA⟩ := LinearMap.exists_linearEquiv_comp_eq_of_injective hι hD
     (by rw [hdim])
-  let π' : V →L[ℝ] F := LinearMap.toContinuousLinearMap π
   let A' : V ≃L[ℝ] E := A.toContinuousLinearEquiv
-  have hπι (s : F) : π' (ι s) = s := LinearMap.congr_fun hπ s
   have hAι (s : F) : A' (ι s) = D s := LinearMap.congr_fun hA s
   -- The extension, read in the chart.
   let Gc : V → E := fun v ↦ φ (u (π' v)) + A' (v - ι (π' v))
-  have hGcι (s : F) : Gc (ι s) = φ (u s) := by simp [Gc, hπι]
+  have hGcι (s : F) : Gc (ι s) = φ (u s) := by simp [Gc, hπι s]
   obtain ⟨O, hOsub, hOo, hO0⟩ := mem_nhds_iff.1 hu₁
   have hGcO : ContDiffOn ℝ ∞ Gc (π' ⁻¹' O) := fun v (hv : π' v ∈ O) ↦ by
     have h₁ : ContDiffAt ℝ ∞ ((φ ∘ u) ∘ π') v :=
