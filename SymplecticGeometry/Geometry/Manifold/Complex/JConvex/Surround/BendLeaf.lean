@@ -67,7 +67,7 @@ It then defines the bent leaf itself, a radius over the height `R`:
   (`SymplecticGeometry.bendLeaf_eq_of_le`, for `0 < δ`, `0 < d`);
 * for `0 < δ` and `0 < d ≤ 1 / 2`, its slope lies in `[0, 3 / d]`
   (`SymplecticGeometry.deriv_bendLeaf_mem_Icc`): that of `A`
-  (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div`), at most `√(log (2 K)) ≤ 3 / d`
+  (`deriv_const_mul_comp_sub_div_const`), at most `√(log (2 K)) ≤ 3 / d`
   where the profile is at most `2 K δ`
   (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`), `1 / d` on the line, and between
   the two on the join.
@@ -453,14 +453,6 @@ theorem bendLeaf_eq_of_le (hδ : 0 < δ) (hd : 0 < d) {ℓ R : ℝ}
   rw [bendLeaf_def, ite_eq_right hRH]
   exact smoothedMin_eq_right (by positivity) (by nlinarith [exp_pos (4 / d ^ 2)])
 
-/-- **The slope of the profile** of `SymplecticGeometry.bendLeaf`: for `δ ≠ 0` and any `H`, the
-slope of `R ↦ δ * A ((R - H) / δ)`, `A = SymplecticGeometry.axisStruweLeaf`, at `R` is that of
-`A` at `(R - H) / δ`. -/
-theorem deriv_mul_axisStruweLeaf_sub_div (hδ : δ ≠ 0) (H R : ℝ) :
-    deriv (fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) R = deriv axisStruweLeaf ((R - H) / δ) :=
-  (deriv_comp_sub_const (f := fun x ↦ δ * axisStruweLeaf (x / δ)) H R).trans
-    (deriv_const_mul_comp_div_const hδ _ _)
-
 /-- **The slope bound of the profile** of `SymplecticGeometry.bendLeaf`: for `0 < δ`,
 `0 < d ≤ 1 / 2`, `K = exp (4 / d²)` and any `H`, the slope of `R ↦ δ * A ((R - H) / δ)`,
 `A = SymplecticGeometry.axisStruweLeaf`, is at most `3 / d` wherever the profile is at most
@@ -470,7 +462,7 @@ theorem deriv_mul_axisStruweLeaf_sub_div_le (hδ : 0 < δ) (hd : 0 < d) (hd₂ :
     {H R : ℝ} (hR : δ * axisStruweLeaf ((R - H) / δ) ≤ 2 * exp (4 / d ^ 2) * δ) :
     deriv (fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) R ≤ 3 / d := by
   set v := (R - H) / δ
-  rw [deriv_mul_axisStruweLeaf_sub_div hδ.ne']
+  rw [deriv_const_mul_comp_sub_div_const hδ.ne' _ H R]
   have hd₆ : 6 ≤ 3 / d := by
     rw [le_div_iff₀ hd]
     linarith
@@ -511,12 +503,9 @@ theorem deriv_bendLeaf_mem_Icc (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
     fun_prop
   have hgd : Differentiable ℝ g := by fun_prop
   have hd₁ : 1 / d ≤ 3 / d := by gcongr; norm_num
-  have hg₀ : ∀ R, deriv g R = 1 / d := fun R ↦ by
-    have : HasDerivAt g (1 / d) R := by
-      simpa using ((hasDerivAt_id R).sub_const ℓ).div_const d
-    exact this.deriv
+  have hg₀ : ∀ R, deriv g R = 1 / d := fun R ↦ by simp [g]
   have hf₀ : ∀ R, 0 ≤ deriv f R := fun R ↦
-    deriv_mul_axisStruweLeaf_sub_div hδ.ne' H R ▸ deriv_axisStruweLeaf_nonneg _
+    deriv_const_mul_comp_sub_div_const hδ.ne' _ H R ▸ deriv_axisStruweLeaf_nonneg _
   rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
   · -- On the line, the slope is `1 / d`.
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g :=
@@ -539,7 +528,6 @@ theorem deriv_bendLeaf_mem_Icc (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
     exact ⟨deriv_smoothedMin_nonneg (hfd R) (hgd R) (hf₀ R) (by rw [hg₀]; positivity),
       (deriv_smoothedMin_le_max (hfd R) (hgd R)).trans
         (max_le (deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ hR) (hg₀ R ▸ hd₁))⟩
-
 
 /-- **The bent leaf is monotone** for `0 < δ` and `0 < d ≤ 1 / 2`, as its slope is
 nonnegative. -/
