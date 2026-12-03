@@ -16,6 +16,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Polynomial.RealCubic
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Order.Interval.Set.Piecewise
@@ -48,9 +49,7 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   (`SymplecticGeometry.continuousOn_Ici_of_eqOn_struweShape`). For `δ ≠ 0` it is the shape of
   width `1` rescaled by `δ` (`SymplecticGeometry.struweShape_eq_mul_struweShape_one`). The shape
   of width `1` rises by at most `√2 * √(r ^ 2 - 1)` from `1` to `r ≥ 1`
-  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`). The derivative of
-  `u ↦ √(log (u / δ))` at `u > δ > 0`, by which the integrand is bounded and differentiated, is
-  `Real.hasDerivAt_sqrt_log_div`.
+  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`).
 * `SymplecticGeometry.isConvexShapeAt_struweShape_of_lt`: at `r > δ`, Struwe's shape is an
   `i`-convex shape once its value at `r` exceeds `r √L` and `2 r √L³`, with `L = log (r / δ)`.
   On a whole interval `(δ, R]` it suffices that its value at `δ` bounds both quantities at `R`
@@ -184,21 +183,6 @@ section Struwe
 
 variable {δ K : ℝ}
 
-/-- The derivative of `u ↦ √(log (u / δ))` for `u > δ > 0`. -/
-theorem _root_.Real.hasDerivAt_sqrt_log_div (hδ : 0 < δ) {u : ℝ} (hu : δ < u) :
-    HasDerivAt (fun u ↦ √(log (u / δ))) (1 / (2 * u * √(log (u / δ)))) u := by
-  have hu₀ : 0 < u := hδ.trans hu
-  have hL : 0 < log (u / δ) := log_pos ((one_lt_div hδ).2 hu)
-  have h := (((hasDerivAt_id' u).div_const δ).log (div_pos hu₀ hδ).ne').sqrt hL.ne'
-  convert h using 1
-  field_simp
-
-private theorem continuousOn_sqrt_log (hδ : 0 < δ) (b : ℝ) :
-    ContinuousOn (fun u ↦ √(log (u / δ))) (Icc δ b) := by
-  refine (ContinuousOn.log (continuousOn_id.div_const δ) fun u hu ↦ ?_).sqrt
-  have : 0 < u / δ := div_pos (hδ.trans_le hu.1) hδ
-  exact this.ne'
-
 private theorem measurable_struwe (δ : ℝ) : Measurable fun u ↦ 1 / √(log (u / δ)) := by
   fun_prop
 
@@ -208,7 +192,7 @@ private theorem measurable_struwe (δ : ℝ) : Measurable fun u ↦ 1 / √(log 
 private theorem intervalIntegrable_deriv_sqrt_log (hδ : 0 < δ) {b : ℝ} (hb : δ ≤ b) :
     IntervalIntegrable (fun u ↦ 1 / (2 * u * √(log (u / δ)))) volume δ b :=
   (intervalIntegrable_iff_integrableOn_Ioc_of_le hb).2 <|
-    integrableOn_deriv_of_nonneg (continuousOn_sqrt_log hδ b)
+    integrableOn_deriv_of_nonneg ((Real.continuousOn_sqrt_log_div hδ).mono Icc_subset_Ici_self)
       (fun u hu ↦ Real.hasDerivAt_sqrt_log_div hδ hu.1) fun u hu ↦ by
         have := hδ.trans hu.1
         positivity
@@ -584,7 +568,8 @@ theorem integral_one_div_sqrt_log_div_le {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
   have hlhs : ∫ u in δ..K * δ, (f u - d) = (∫ u in δ..K * δ, f u) - (K * δ - δ) * d := by
     rw [integral_sub hfi intervalIntegrable_const, intervalIntegral.integral_const, smul_eq_mul]
   have hftc : ∫ u in δ..K * δ, 1 / (2 * u * √(log (u / δ))) = √(log K) := by
-    rw [integral_eq_sub_of_hasDerivAt_of_le hδK (continuousOn_sqrt_log hδ (K * δ))
+    rw [integral_eq_sub_of_hasDerivAt_of_le hδK
+      ((Real.continuousOn_sqrt_log_div hδ).mono Icc_subset_Ici_self)
       (fun u hu ↦ Real.hasDerivAt_sqrt_log_div hδ hu.1) hint₁]
     simp [hδ.ne']
   have hrhs : ∫ u in δ..K * δ, g u = u₀ * (2 * √(log K) - d * log K) := by

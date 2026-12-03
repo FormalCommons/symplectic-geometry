@@ -7,10 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Order.Monotone.InvFunOn
 
 /-!
 # Struwe's shape read over the height
@@ -73,8 +73,7 @@ theorem two_mul_sqrt_log_le_struweShape {x : ℝ} (hx : 1 ≤ x) :
   have hm : MonotoneOn (fun u ↦ struweShape 1 1 0 u - 2 * √(log u)) (Ici 1) := by
     refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 1)
       ((continuousOn_struweShape one_pos le_rfl 0).sub (continuousOn_const.mul
-        (continuousOn_log.mono fun u (hu : u ∈ Ici (1 : ℝ)) ↦
-          show u ≠ 0 from (zero_lt_one.trans_le (mem_Ici.1 hu)).ne').sqrt))
+        (by simpa using Real.continuousOn_sqrt_log_div one_pos)))
       (fun u hu ↦ (hd u (by rwa [interior_Ici] at hu)).hasDerivWithinAt) fun u hu ↦ ?_
     rw [interior_Ici, mem_Ioi] at hu
     have hS : 0 < √(log u) := sqrt_pos.2 (log_pos hu)
@@ -105,8 +104,7 @@ theorem struweShape_le_two_mul_mul_sqrt_log {x : ℝ} (hx : 1 ≤ x) :
   have hm : MonotoneOn (fun u ↦ 2 * u * √(log u) - struweShape 1 1 0 u) (Ici 1) := by
     refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 1)
       (((continuousOn_const.mul continuousOn_id).mul
-        (continuousOn_log.mono fun u (hu : u ∈ Ici (1 : ℝ)) ↦
-          show u ≠ 0 from (zero_lt_one.trans_le (mem_Ici.1 hu)).ne').sqrt).sub
+        (by simpa using Real.continuousOn_sqrt_log_div one_pos)).sub
         (continuousOn_struweShape one_pos le_rfl 0))
       (fun u hu ↦ (hd u (by rwa [interior_Ici] at hu)).hasDerivWithinAt) fun u _ ↦ by
         positivity
@@ -164,12 +162,9 @@ theorem eventually_struweOverR_struweShape {x : ℝ} (hx : 1 < x) :
 
 /-- `struweOverR` is strictly increasing on `(0, ∞)`. -/
 theorem strictMonoOn_struweOverR : StrictMonoOn struweOverR (Ioi 0) := by
-  intro a (ha : 0 < a) b (hb : 0 < b) hab
-  by_contra h
-  have := (strictMonoOn_struweShape one_pos le_rfl 0).monotoneOn
-    (mem_Ici.2 (one_lt_struweOverR hb).le) (mem_Ici.2 (one_lt_struweOverR ha).le) (not_lt.1 h)
-  rw [struweShape_struweOverR ha, struweShape_struweOverR hb] at this
-  exact hab.not_ge this
+  rw [struweOverR_def]
+  exact ((strictMonoOn_struweShape one_pos le_rfl 0).mono Ioi_subset_Ici_self).invFunOn.mono
+    fun v (hv : 0 < v) ↦ ⟨struweOverR v, one_lt_struweOverR hv, struweShape_struweOverR hv⟩
 
 /-- For `v > 0`, `struweOverR v ≤ exp (v ^ 2 / 4)`, from `2 √(log x) ≤ struweShape 1 1 0 x`. -/
 theorem struweOverR_le_exp {v : ℝ} (hv : 0 < v) : struweOverR v ≤ exp (v ^ 2 / 4) := by
