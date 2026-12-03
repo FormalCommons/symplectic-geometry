@@ -300,8 +300,9 @@ theorem symplecticNormalForm_graphTorus_horizontal {σ : SmoothTwoForm I M}
       rw [← (mfderiv 𝓘(ℝ) I h (x i)).map_smul (b i) (1 : ℝ)]
       -- In the tangent space `ℝ` of the circle, `b i • 1` is the product `b i * 1` of reals.
       exact congrArg _ (mul_one (b i)).symm
-    rw [SmoothTwoForm.eval₂_prod_eq_add, Manifold.tangentSpaceProdEquiv_symm_apply]
-    dsimp only
+    rw [Manifold.tangentSpaceProdEquiv_symm_apply]
+    refine (SmoothTwoForm.eval₂_prod_mk σ (torusSymplecticForm p) (f x)
+      u (d b).1 0 (d b).2).trans ?_
     rw [h0, add_zero, h1, hb, hbase, SmoothBundleForm.eval₂_smul_right, smul_eq_mul, mul_comm,
       he_apply]
   have hflat : ∀ u : TangentSpace I (h (x i)),
@@ -320,10 +321,8 @@ theorem symplecticNormalForm_graphTorus_horizontal {σ : SmoothTwoForm I M}
       (hasSymplecticTangentImages_graphTorus hσ hh) x hn a ha, hflat w, map_smul, map_smul,
     SmoothBundleForm.eval₂_sub_right, SmoothBundleForm.eval₂_smul_right, hφ, he, mul_zero,
     smul_zero, sub_zero]
-  rw [SmoothTwoForm.eval₂_prod_eq_add, Manifold.tangentSpaceProdEquiv_symm_apply,
-    Manifold.tangentSpaceProdEquiv_symm_apply]
-  dsimp only
-  rw [SmoothBundleForm.eval₂_zero_left, add_zero, hbase]
+  exact (SmoothTwoForm.eval₂_prod_inl σ (torusSymplecticForm p) (f x).1 (f x).2 v w).trans
+    (hbase v w)
 
 section NormalClass
 
