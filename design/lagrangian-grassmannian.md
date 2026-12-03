@@ -668,9 +668,7 @@ Chart points and transverse pairs, as algebra: G7–G9.
   `Maslov/Path/Naturality.lean` uses; its unitary form
   `ℒ.finrank_unitary_smul_inf_smul`, and `ℒ.finrank_inf_unitaryFrame`
   (`finrank (Λ ⊓ unitaryFrame U) = finrank ((U⁻¹ • Λ) ⊓ V₀)`), which
-  `Maslov/Path/Naturality.lean` uses, and so does the zero axiom of *Maslov
-  index* (`Maslov/Path/Basic.lean`), with `finrank_unitaryFrame_inf_horizontal`
-  of `Lagrangian/Action.lean`.
+  `Maslov/Path/Naturality.lean` uses.
 
 ### `LinearAlgebra/TotallyReal/Euclidean.lean`
 
