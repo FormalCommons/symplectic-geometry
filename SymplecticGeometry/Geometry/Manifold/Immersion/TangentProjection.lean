@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
+import TauCeti.Analysis.InnerProductSpace.Projection.Basic
 import TauCeti.Analysis.InnerProductSpace.RangeProjection
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -256,11 +257,8 @@ private theorem exists_partialDiffeomorph_of_uniformInverse (he : ContMDiff I �
   have hxs : x ∈ s := ⟨hx, hxε⟩
   have hV : V = (fderiv ℝ (e ∘ c.symm) w').range :=
     range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source hx (hgd x hxs)
-  -- The subspaces agree by `hV`; the projection instances are propositions.
-  have hVQ : V.starProjection = Q' := by
-    congr 1
   have hPV : ∀ y, (V.orthogonalProjectionOnto y : F) = Q' y := fun y ↦ by
-    rw [← V.starProjection_apply, hVQ]
+    rw [← V.starProjection_apply, Submodule.starProjection_congr hV]
   -- `S` restricts to an isomorphism `T` from `V` onto `E`.
   have hSinj : Injective (S ∘L V.subtypeL) := by
     rintro ⟨u₁, hu₁⟩ ⟨u₂, hu₂⟩ h12

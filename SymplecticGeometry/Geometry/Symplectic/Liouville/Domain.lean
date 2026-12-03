@@ -87,14 +87,16 @@ open scoped Manifold ContDiff Topology
 namespace SymplecticGeometry
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W]
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W}
   {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
 namespace IsStrongFilling
 
-variable (h : IsStrongFilling σ U Y)
+section
+
+variable [CompactSpace ((𝓡∂ (n + 1)).boundary W)] (h : IsStrongFilling σ U Y)
 
 /-! ### The flow of the Liouville field of the completion -/
 
@@ -150,32 +152,6 @@ theorem exists_flowOf_completionField_mem_range (z : h.Completion) :
     refine ⟨-s, x, ?_⟩
     rw [h.flowOf_completionField_completionEnd (hε.trans hs) (by rwa [add_neg_cancel]) x,
       add_neg_cancel, completionEnd_zero]
-
-/-- **The Liouville field of the completion is complete**, for a strong filling with compact
-`W`. -/
-theorem isCompleteVectorField_completionField [CompactSpace W] :
-    IsCompleteVectorField h.completionField := by
-  have hv : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 1 (T% h.completionField) :=
-    h.contMDiff_completionField.of_le (by simp)
-  have hε := h.collarWidth_pos
-  -- The flow is defined for a uniform time `δ` on the compact image of `W`.
-  have hK : IsCompact (range h.toCompletion) :=
-    isCompact_range h.contMDiff_toCompletion.continuous
-  obtain ⟨δ, hδ, hball⟩ := hK.exists_pos_forall_norm_lt
-    (Q := fun (t : ℝ) z ↦ (t, z) ∈ flowDomain h.completionField) fun z _ ↦
-      (isOpen_flowDomain hv).mem_nhds (mem_flowDomain_zero (hv z))
-  refine isCompleteVectorField_of_exists_isMIntegralCurveOn hv (lt_min hδ hε) fun z ↦ ?_
-  have hz := h.range_toCompletion_union.symm ▸ mem_univ z
-  rcases hz with hz | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
-  · refine ⟨fun t ↦ flowOf h.completionField t z, flowOf_zero _ z,
-      (isMIntegralCurveOn_flowOf hv z).mono fun t ht ↦ hball (x := t) ?_ z hz⟩
-    rw [Real.norm_eq_abs, abs_lt]
-    exact ⟨(neg_le_neg (min_le_left δ _)).trans_lt ht.1, ht.2.trans_le (min_le_left _ _)⟩
-  · refine ⟨fun t ↦ h.completionEnd (t + s, x), by simp, ?_⟩
-    refine ((h.isMIntegralCurveOn_completionEnd x).comp_add s).mono fun t ht ↦ ?_
-    have : -h.collarWidth < t := (neg_le_neg (min_le_right δ _)).trans_lt ht.1
-    rw [mem_ofPred_eq, mem_Ioi]
-    linarith [hs.out]
 
 /-! ### Functions read through the end map -/
 
@@ -395,11 +371,43 @@ private theorem contMDiffAt_endCoordComp_max_and_mvfderiv {z : h.Completion}
   rw [h.mvfderiv_endCoordComp_completionEnd hq.1
     (differentiableAt_id.congr_of_eventuallyEq hid), hid.deriv_eq, deriv_id]
 
+end
+
+/-! ### Compact `W` -/
+
+variable [CompactSpace W]
+
+/-- **The Liouville field of the completion is complete**, for a strong filling with compact
+`W`. -/
+theorem isCompleteVectorField_completionField (h : IsStrongFilling σ U Y) :
+    IsCompleteVectorField h.completionField := by
+  have hv : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 1 (T% h.completionField) :=
+    h.contMDiff_completionField.of_le (by simp)
+  have hε := h.collarWidth_pos
+  -- The flow is defined for a uniform time `δ` on the compact image of `W`.
+  have hK : IsCompact (range h.toCompletion) :=
+    isCompact_range h.contMDiff_toCompletion.continuous
+  obtain ⟨δ, hδ, hball⟩ := hK.exists_pos_forall_norm_lt
+    (Q := fun (t : ℝ) z ↦ (t, z) ∈ flowDomain h.completionField) fun z _ ↦
+      (isOpen_flowDomain hv).mem_nhds (mem_flowDomain_zero (hv z))
+  refine isCompleteVectorField_of_exists_isMIntegralCurveOn hv (lt_min hδ hε) fun z ↦ ?_
+  have hz := h.range_toCompletion_union.symm ▸ mem_univ z
+  rcases hz with hz | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
+  · refine ⟨fun t ↦ flowOf h.completionField t z, flowOf_zero _ z,
+      (isMIntegralCurveOn_flowOf hv z).mono fun t ht ↦ hball (x := t) ?_ z hz⟩
+    rw [Real.norm_eq_abs, abs_lt]
+    exact ⟨(neg_le_neg (min_le_left δ _)).trans_lt ht.1, ht.2.trans_le (min_le_left _ _)⟩
+  · refine ⟨fun t ↦ h.completionEnd (t + s, x), by simp, ?_⟩
+    refine ((h.isMIntegralCurveOn_completionEnd x).comp_add s).mono fun t ht ↦ ?_
+    have : -h.collarWidth < t := (neg_le_neg (min_le_right δ _)).trans_lt ht.1
+    rw [mem_ofPred_eq, mem_Ioi]
+    linarith [hs.out]
+
 /-- **The completion of a Liouville domain is a Tau Ceti completion.** Let `(W, σ, Y)` be a
 Liouville domain: a strong filling whose field `Y` is Liouville on all of `W`, with `W` compact.
 Then its completion, with the symplectic form `ω̂` and the primitive `-λ̂`, is a completion of
 the image of `W` in the sense of `TauCeti.IsLiouvilleCompletion`. -/
-theorem isLiouvilleCompletion_completion [CompactSpace W] (h : IsStrongFilling σ univ Y) :
+theorem isLiouvilleCompletion_completion (h : IsStrongFilling σ univ Y) :
     IsLiouvilleCompletion h.completionForm (-h.completionPrimitive) (range h.toCompletion) where
   isNondegenerate := h.isSymplectic_completionForm.isNondegenerate
   mextDeriv_eq := by
