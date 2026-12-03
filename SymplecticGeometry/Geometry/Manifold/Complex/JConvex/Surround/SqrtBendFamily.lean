@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Line
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
-import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
@@ -777,12 +776,10 @@ theorem iteratedDeriv_two_sqrtJoinFamily_of_gt (A : ℝ → ℝ → ℝ) (hγ : 
     iteratedDeriv 2 (sqrtJoinFamily A α γ ℓ u) R =
       iteratedDeriv 2 (lineSqrtLeafOverR γ) (R / sqrtBendLabel α γ ℓ u) /
         sqrtBendLabel α γ ℓ u := by
-  rw [(sqrtJoinFamily_eventuallyEq_of_gt A hγ hℓ hR).iteratedDeriv_eq 2,
-    iteratedDeriv_const_mul_field, iteratedDeriv_comp_div_const]
-  simp only [smul_eq_mul]
+  rw [(sqrtJoinFamily_eventuallyEq_of_gt A hγ hℓ hR).iteratedDeriv_eq 2]
   rcases eq_or_ne (sqrtBendLabel α γ ℓ u) 0 with h | h
   · simp [h]
-  · field_simp
+  · exact iteratedDeriv_two_const_mul_comp_div_const h _ _
 
 end SymplecticGeometry
 
