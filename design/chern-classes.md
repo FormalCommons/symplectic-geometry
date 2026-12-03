@@ -818,7 +818,7 @@ below: `TopCat.singularHomologyCrossRelPair_comp_singularKronecker_singularRelat
 `⟨a × b, x × y⟩ = μ (⟨a, x⟩ ⊗ ⟨b, y⟩)` for Tau Ceti's
 `TauCeti.singularRelativeCross` and `TopCat.singularHomologyCrossRelPair`,
 with no sign. For coefficient morphisms `u : T ⟶ R ⊗ S` it adds
-`TopCat.singularRelativeCup_eq_homologyMap_singularRelativeCup` and
+`TopCat.singularRelativeCup_eq_singularCohomologyChainCoefficientMap_singularRelativeCup` and
 `TopCat.singularKronecker_singularRelativeCupPullback_fst_snd`, and the form
 for local classes, `TauCeti.singularKronecker_complZeroPairCross`, with
 coefficients in modules, which applies to the cup data of
