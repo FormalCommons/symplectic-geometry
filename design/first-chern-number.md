@@ -1316,8 +1316,9 @@ issues, in an order where each issue's blockers come before it.
    disjoint open cover of a compact space has finite index, in
    `Topology/Compactness/LocallyFinite.lean`. The orientation of the
    capped surface is glued from the interior and the discs by
-   `TauCeti.Manifold.Orientation.iGlue`, Tau Ceti's `glue` for a family
-   of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
+   `TauCeti.Manifold.Orientation.glueFamily`, which glues one piece and a
+   family of pieces of one type through `iGlue`, Tau Ceti's `glue` for a
+   family of pieces, in `Geometry/Manifold/Orientation/Glue.lean`.
    On the annuli, the orientation of the caps is compared with that of
    the surface through the collar, by
    `TauCeti.SmoothCollar.orientationSign_eq_neg_one_pow` in
@@ -1459,26 +1460,29 @@ proved again. Its smooth structure is Tau Ceti's
     `WithEnd.endMap`)
     sends `(s, x)` to `Double.inl c (c (x, -s))` for `s ∈ (-1, 0]` and
     to `Double.inr c (c (x, s))` for `s ∈ [0, 1)`; the two agree at
-    `s = 0` by `inl_coe_eq_inr`. With `bandMap_of_nonpos`,
-    `bandMap_of_nonneg`, `injOn_bandMap` and `isOpen_bandMap_image` on
-    `Ioo (-1) 1 ×ˢ univ`, whose image is open. The pieces are the
+    `s = 0`. It is defined as Tau Ceti's seam collar
+    `BoundaryPushout.seamCollar c c e` at `(x, -s)`, so `bandMap_of_nonpos`
+    and `bandMap_of_nonneg` come from `BoundaryPushout.seamCollar_of_nonneg`
+    and `seamCollar_of_nonpos`, and `injOn_bandMap` and
+    `isOpen_bandMap_image` on `Ioo (-1) 1 ×ˢ univ`, whose image is open,
+    from `BoundaryPushout.isOpenEmbedding_seamCollar`. The pieces are the
     interior of `W` (Tau Ceti's charted interior `(𝓡∂ (n + 1)).interior W`), embedded twice by
     `Double.inlInterior` and `Double.inrInterior`, `Double.inl` and
     `Double.inr` on the interior (`inlInterior_apply`,
     `inrInterior_apply`), open embeddings by
     `BoundaryPushout.isOpenEmbedding_inl_interior` and
     `BoundaryPushout.isOpenEmbedding_inr_interior`, and the band
-    `(-1, 1) × ∂W` re-modelled on `ℝⁿ⁺¹`
-    (`SymplecticGeometry.Remodel`), embedded by `bandMap`. They cover
-    `c.Double`. Its smooth structure over `𝓡 (n + 1)` is Tau Ceti's
+    `(-1, 1) × ∂W`, embedded by `bandMap`. They cover
+    `c.Double` (`BoundaryPushout.compl_seam_eq_union_interiors`). Its
+    smooth structure over `𝓡 (n + 1)` is Tau Ceti's
     `BoundaryPushout.chartedSpace c c e` with `BoundaryPushout.isManifold`.
     Then `isLocalDiffeomorph_inlInterior` and
     `isLocalDiffeomorph_inrInterior`, from
     `BoundaryPushout.isLocalDiffeomorph_inl_interior` and
-    `isLocalDiffeomorph_inr_interior`, `isLocalDiffeomorph_bandIncl`, from
+    `isLocalDiffeomorph_inr_interior`, `isLocalDiffeomorphOn_bandMap` on
+    `Ioo (-1) 1 ×ˢ univ`, from
     `BoundaryPushout.isLocalDiffeomorph_seamCollar` (the band point `(s, x)`
-    is the seam collar at `(x, -s)`), `isLocalDiffeomorphOn_bandMap` on
-    `Ioo (-1) 1 ×ˢ univ`, the cover by the three ranges, and
+    is the seam collar at `(x, -s)`), the cover by the three ranges, and
     `Double.bandProj : c.Double → ∂W` for nonempty `∂W`, smooth on the band,
     with `bandProj (bandMap (s, x)) = x` for `s ∈ (-1, 1)`. Can start at once.
 18e. **The double is a closed manifold.** The topology of `c.Double` is
@@ -1502,54 +1506,47 @@ proved again. Its smooth structure is Tau Ceti's
     `isOrientationPreservingAt_inrInterior` (from `-o`) and
     `eq_orientation_iff` (the two properties characterize it), as
     `capDiscs.orientation` has. It is glued by
-    `TauCeti.Manifold.Orientation.iGlue` from three pieces: the two copies
-    of the interior, oriented by `o` and `-o`, and the band. No orientation
+    `TauCeti.Manifold.Orientation.glueFamily` from three pieces: the band,
+    and the two copies of the interior, oriented by `o` and `-o`. No orientation
     of `W` or of `∂W` enters, so `orientationSign_eq_neg_one_pow` is not
     used.
-    - *The band piece.* 18f makes the band piece of `Double/Basic.lean`
-      public and uses it, instead of building a second one: `bandInterval`
-      (the open interval `(-1, 1)`), `BandPiece` (`bandInterval × ∂W`,
-      re-modelled on `ℝⁿ⁺¹` by
-      `SymplecticGeometry.Remodel (EuclideanSpace.consDiffeomorph n ∞)`), `bandIncl`,
-      `isOpenEmbedding_bandIncl`, a new public `isLocalDiffeomorph_bandIncl`,
-      and
-      `bandIncl_remodelDiffeomorph` stated with `bandMap` in place of the private
-      `bandPt`: `bandIncl c (remodelDiffeomorph _ _ p) = bandMap c (p.1, p.2)`
-      (by `bandMap_coe`, as `bandMap_bandCoord` is).
-      So 18f edits `Double/Basic.lean` too. The sharing of the collar depth
-      and coordinate maps with `Collar/End.lean` edits the same file but
-      none of these statements, so the two need no order: whichever lands
-      second merges the other.
-    - *Its orientation.* With `g s = 1/2 - s/4`, which maps `(-1, 1)` into
-      `(0, 1)`, let `β (s, x) = c (x, g s)` (the depth by `normalIioRay`),
+    - *The band piece.* Tau Ceti's seam collar
+      `BoundaryPushout.seamCollar c c (Diffeomorph.refl _)` on
+      `∂W × BoundaryPushout.signedDepth`, re-modelled on `ℝⁿ⁺¹` by
+      `SymplecticGeometry.Remodel (EuclideanSpace.swapConsDiffeomorph n ∞)`,
+      a local diffeomorphism by `isLocalDiffeomorph_seamCollar` and
+      injective by `isOpenEmbedding_seamCollar`. Its point `(x, t)` is
+      `bandMap c (-t, x)` (`bandMap_eq_seamCollar`).
+    - *Its orientation.* With `g t = 1/2 + t/4`, which maps `(-1, 1)` into
+      `(0, 1)`, let `β (x, t) = c (x, g t)` (the depth by `normalIioRay`),
       an interior point (`apply_mem_interior_iff_pos`) read in the
       charted interior by `ModelWithCorners.interiorOpensDiffeomorph`, as `collarPoint` is in
       `Gluing/CapDiscs/Orientation.lean`; `β` is smooth with invertible
       derivative since `c` is a diffeomorphism onto its open range
-      (`diffeomorphOpensRange`). Orient `bandInterval × ∂W` by
+      (`diffeomorphOpensRange`). Orient `∂W × signedDepth` by
       `TauCeti.Manifold.Orientation.pullback` of `o` along `β`, and the band
       piece by the pull-back of that along the remodelling diffeomorphism.
     - *The first copy.* The band meets `range inlInterior` exactly in the
-      points `bandMap (s, x)` with `s ∈ (-1, 0)`, where it is
-      `inlInterior (φ (s, x))` for `φ (s, x) = c (x, -s)`
+      seam-collar points `(x, t)` with `t ∈ (0, 1)`, where it is
+      `inlInterior (φ (x, t))` for `φ (x, t) = c (x, t)`
       (`bandMap_of_nonpos`, `inl_eq_inr_iff`). The orientation sign of `φ`,
       from the band orientation to `o`, is constant on each connected slice
-      `(-1, 0) × {x}`, where `φ` is `C¹` with invertible derivative
+      `{x} × (0, 1)`, where `φ` is `C¹` with invertible derivative
       (`IsPreconnected.orientationSign_eq`).
-      At `s = -2/3` it is `1`: near that
-      point `φ = β ∘ A` for `A (s, x) = (2 + 4 s, x)`, which fixes the point
-      with derivative `diag(4, id)`, so `orientationSign_comp`,
+      At `t = 2/3` it is `1`: near that
+      point `φ = β ∘ A` for `A (x, t) = (x, 4 t - 2)`, which fixes the point
+      with derivative `diag(id, 4)`, so `orientationSign_comp`,
       `isOrientationPreservingAt_pullback` and
       `Orientation.map_eq_iff_det_pos` give it. Then
       `map_orientationAt_eq_of_comp_eventuallyEq` on the overlap.
-    - *The second copy.* The same for `s ∈ (0, 1)`, where the band point is
-      `inrInterior (c (x, s))` (`bandMap_of_nonneg`), at `s = 2/5`, with
-      `A (s, x) = (2 - 4 s, x)` of derivative `diag(-4, id)`: the sign is
+    - *The second copy.* The same for `t ∈ (-1, 0)`, where the band point is
+      `inrInterior (c (x, -t))` (`bandMap_of_nonneg`), at `t = -2/5`, with
+      `A (x, t) = (x, -4 t - 2)` of derivative `diag(id, -4)`: the sign is
       `-1`, so the map preserves orientation to `-o`.
     - *The other pairs.* The two copies are disjoint
       (`disjoint_range_inlInterior_inrInterior`), each piece is injective
       (`isOpenEmbedding_inlInterior`, `isOpenEmbedding_inrInterior`,
-      `isOpenEmbedding_bandIncl`), and the three cover `c.Double`
+      `isOpenEmbedding_seamCollar`), and the three cover `c.Double`
       (`range_inlInterior_union_range_inrInterior_union`).
     This holds in every dimension. Blocked by 18d.
 18g. **The height function of the double.**
