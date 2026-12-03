@@ -494,6 +494,20 @@ theorem struweShape_sub_struweShape_le (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {
   rw [div_eq_mul_one_div, mul_comm]
   exact h
 
+/-- From `a ≥ δ` to `r ≥ a`, Struwe's shape rises by at least its slope `1 / √(log (r / δ))` at
+`r` times the distance, by concavity. -/
+theorem le_struweShape_sub_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {a r : ℝ}
+    (ha : δ ≤ a) (hr : a ≤ r) :
+    (r - a) / √(log (r / δ)) ≤ struweShape δ K c r - struweShape δ K c a := by
+  rcases hr.eq_or_lt with rfl | hr
+  · simp
+  have h := (strictConcaveOn_struweShape hδ hK c).concaveOn.le_slope_of_hasDerivAt
+    (mem_Ici.2 ha) (mem_Ici.2 (ha.trans hr.le)) hr
+    (hasDerivAt_struweShape hδ hK c (ha.trans_lt hr))
+  rw [slope_def_field, le_div_iff₀ (sub_pos.2 hr)] at h
+  rw [div_eq_mul_one_div, mul_comm]
+  exact h
+
 /-- Struwe's shape rises from `a` to `r ≥ a > δ` by at most `(r - a) / s`, for any `s > 0` at
 most `√(log (a / δ))`. -/
 theorem struweShape_sub_struweShape_le_div (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {a r s : ℝ}

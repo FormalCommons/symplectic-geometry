@@ -182,14 +182,12 @@ theorem struweShape_one_one_zero_exp_le (hd : 0 < d) (hd₂ : d ≤ 1 / 2) :
 `1 / √(log K) = d / 2` at `K` times `K - 1`. -/
 theorem mul_exp_sub_one_div_two_le_struweShape_one_one_zero_exp (hd : 0 < d) :
     d * (exp (4 / d ^ 2) - 1) / 2 ≤ struweShape 1 1 0 (exp (4 / d ^ 2)) := by
-  have hK : 1 < exp (4 / d ^ 2) := one_lt_exp_iff.2 (by positivity)
-  have h := (strictConcaveOn_struweShape one_pos le_rfl 0).concaveOn.le_slope_of_hasDerivAt
-    (mem_Ici.2 le_rfl) (mem_Ici.2 hK.le) hK (hasDerivAt_struweShape one_pos le_rfl 0 hK)
+  have h := le_struweShape_sub_struweShape one_pos le_rfl 0 le_rfl
+    (one_le_exp (by positivity) : (1 : ℝ) ≤ exp (4 / d ^ 2))
   have hs : √(4 / d ^ 2) = 2 / d := by
     rw [show 4 / d ^ 2 = (2 / d) ^ 2 by ring, sqrt_sq (by positivity)]
-  rw [slope_def_field, struweShape_one_apply_self, div_one, log_exp, sub_zero, hs,
-    le_div_iff₀ (sub_pos.2 hK)] at h
-  calc d * (exp (4 / d ^ 2) - 1) / 2 = 1 / (2 / d) * (exp (4 / d ^ 2) - 1) := by
+  rw [struweShape_one_apply_self, div_one, log_exp, sub_zero, hs] at h
+  calc d * (exp (4 / d ^ 2) - 1) / 2 = (exp (4 / d ^ 2) - 1) / (2 / d) := by
         field_simp
     _ ≤ _ := h
 
@@ -652,10 +650,8 @@ theorem one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub :
   have he : 1 + 1 / 9 ≤ exp (1 / 9) := by linarith [add_one_le_exp (1 / 9 : ℝ)]
   have ha : (1 : ℝ) < exp (1 / 9) - 1 / 12 := by linarith
   have hlt : exp (1 / 9) - 1 / 12 < exp (1 / 9) := by linarith
-  have h := (strictConcaveOn_struweShape one_pos le_rfl 0).concaveOn.le_slope_of_hasDerivAt
-    (mem_Ici.2 ha.le) (mem_Ici.2 (ha.trans hlt).le) hlt
-    (hasDerivAt_struweShape one_pos le_rfl 0 (ha.trans hlt))
-  rw [div_one, log_exp, slope_def_field, le_div_iff₀ (sub_pos.2 hlt),
+  have h := le_struweShape_sub_struweShape one_pos le_rfl 0 ha.le hlt.le
+  rw [div_one, log_exp,
     (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
   norm_num at h ⊢
   linarith
