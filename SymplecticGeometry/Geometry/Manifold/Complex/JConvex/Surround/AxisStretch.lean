@@ -5,15 +5,20 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
+import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Order.Monotone.InvFunOn
 
 /-!
-# Struwe's shape read over the height
+# Struwe's shape and the turn near the axis, read over the height
 
 Near the axis, the leaves of the model handle are read as curves `r = ρ (R)` over the height `R`
 rather than as graphs over the radius `r`. This file reads the Struwe shape of width `1` with
@@ -42,10 +47,27 @@ value `0` at `1`, `P = struweShape 1 1 0`, in this way.
   (`SymplecticGeometry.struweOverR_mul_iteratedDeriv_two`), Struwe's equation read over the
   height.
 
+The leaf near the axis leaves its cylinder by a turn `Q`, a function of `v = y - c` for the
+height `y` over the leaf's width and a shift `c`. It is built from two ramps of slope `1 / 18`
+(`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`), `f₁` on `[-2 / 9, 0]` and `f₂` on
+`[-1 / 100, 0]`, as `Q v = 999 / 1000 + f₁ v - f₁ 0 - f₂ (v - 11 / 50)`: its slope
+rises from `0` to `1 / 18` on `[-2 / 9, 0]` and falls back to `0` on `[21 / 100, 11 / 50]`.
+
+* `SymplecticGeometry.axisTurnRadius`: the constant `κ₀ = 999 / 1000 - f₁ 0` that `Q` takes on
+  `(-∞, -2 / 9]`, the radius factor of the cylinders near the axis, with
+  `999 / 1000 - 1 / 81 ≤ κ₀ ≤ 999 / 1000` (`SymplecticGeometry.axisTurnRadius_mem_Icc`).
+* `SymplecticGeometry.exists_axisTurnProfile`: `Q` is smooth and nondecreasing, equal to `κ₀`
+  on `(-∞, -2 / 9]`, to `999 / 1000 + v / 18` on `[0, 21 / 100]` and to a constant in
+  `[1.0106, 1.0113]` on `[11 / 50, ∞)`; `0 ≤ Q' ≤ 1 / 18`, `Q' = 0` off `(-2 / 9, 11 / 50)`,
+  `Q'' ≤ 1 / 2`, and `Q'' ≤ 0` on `[0, ∞)`. For `7 ≤ c` the curve `r = Q (y - c)` has the
+  margin `1 / 5` at every `y > 0`, by `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`:
+  `Q'` vanishes unless `y > c - 2 / 9 ≥ 61 / 9`, so `Q' / y ≤ 1 / 100`, and `Q'' ≤ 1 / 2` with
+  `Q ≤ 1.0113` leaves room in the curvature conditions.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §4.7, Lemma 4.31.
+  §4.7, Lemma 4.31, Proposition 4.30 and Theorem 4.2.
 -/
 
 public section
@@ -237,6 +259,255 @@ theorem struweOverR_mul_iteratedDeriv_two {v : ℝ} (hv : 0 < v) :
   have : 0 < struweOverR v := zero_lt_one.trans (one_lt_struweOverR hv)
   rw [iteratedDeriv_two_struweOverR hv]
   field_simp
+
+/-- **The radius factor `κ₀` of the cylinders near the axis.** It is `999 / 1000 - f 0`, for `f`
+the ramp of `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` on `[-2 / 9, 0]` of slope
+`1 / 18`, chosen once: the value of the turn of `SymplecticGeometry.exists_axisTurnProfile` on
+`(-∞, -2 / 9]`. -/
+def axisTurnRadius : ℝ :=
+  999 / 1000 - (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
+    (s := 1 / 18) (by norm_num) (by norm_num)).choose 0
+
+/-- The definition of `SymplecticGeometry.axisTurnRadius`. -/
+theorem axisTurnRadius_def : axisTurnRadius = 999 / 1000 -
+    (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
+      (s := 1 / 18) (by norm_num) (by norm_num)).choose 0 := (rfl)
+
+/-- **The radius factor of the cylinders near the axis lies in
+`[999 / 1000 - 1 / 81, 999 / 1000]`.** -/
+theorem axisTurnRadius_mem_Icc : axisTurnRadius ∈ Icc (999 / 1000 - 1 / 81) (999 / 1000) := by
+  obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -⟩ :=
+    (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
+      (s := 1 / 18) (by norm_num) (by norm_num)).choose_spec
+  have h1 := hle 0
+  have h0 := hnn 0
+  rw [axisTurnRadius_def]
+  norm_num at h1 ⊢
+  constructor <;> linarith
+
+/-- The margin `1 / 5` of the curve `r = Q (y - c)` over the height, for a turn `Q` with the
+bounds of `SymplecticGeometry.exists_axisTurnProfile`. -/
+private theorem isShapeLevelMarginAt_axisTurn {Q : ℝ → ℝ} (hQ : ContDiff ℝ 2 Q) {c y : ℝ}
+    (hc : 7 ≤ c) (hy : 0 < y) (hQ₀ : 49 / 50 ≤ Q (y - c)) (hQ₁ : Q (y - c) ≤ 1.0113)
+    (hd : deriv Q (y - c) ∈ Icc 0 (1 / 18)) (hd₀ : y - c ≤ -2 / 9 → deriv Q (y - c) = 0)
+    (hdd : deriv (deriv Q) (y - c) ≤ 1 / 2) :
+    IsShapeLevelMarginAt (1 / 5) (shapeGraphOverR fun y ↦ Q (y - c)) (y ^ 2, Q (y - c) ^ 2) := by
+  have hρ : ContDiffAt ℝ 2 (fun y ↦ Q (y - c)) y :=
+    (hQ.comp (contDiff_id.sub contDiff_const)).contDiffAt
+  have hD : deriv (fun y ↦ Q (y - c)) = fun y ↦ deriv Q (y - c) :=
+    funext fun x ↦ deriv_comp_sub_const Q c x
+  have hDD : iteratedDeriv 2 (fun y ↦ Q (y - c)) y = deriv (deriv Q) (y - c) := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hD, deriv_comp_sub_const]
+  have hp : 0 < Q (y - c) := by linarith
+  rw [isShapeLevelMarginAt_shapeGraphOverR_iff hρ hy hp, hDD, hD]
+  dsimp only
+  generalize deriv Q (y - c) = a at hd hd₀
+  generalize deriv (deriv Q) (y - c) = e at hdd
+  generalize Q (y - c) = p at hp hQ₀ hQ₁
+  obtain ⟨ha₀, ha₁⟩ := hd
+  -- The slope over the height is small: `a / y ≤ 1 / 100`, as `a = 0` unless `y > c - 2 / 9`.
+  have hay : a / y ≤ 1 / 100 := by
+    rcases le_or_gt (y - c) (-2 / 9) with h | h
+    · simp [hd₀ h]
+    · rw [div_le_iff₀ hy]
+      linarith
+  have ha3 : a ^ 3 / y ≤ 1 / 10000 := by
+    have : a ^ 3 / y = a ^ 2 * (a / y) := by ring
+    rw [this]
+    have : a ^ 2 ≤ 1 / 100 := by nlinarith
+    nlinarith [div_nonneg ha₀ hy.le]
+  have hX : 49 / 50 ≤ p⁻¹ := by
+    rw [le_inv_comm₀ (by norm_num) hp]
+    linarith
+  refine ⟨by norm_num, ?_, ?_, ?_⟩
+  · have : 1 / p - 2 * (1 / 5) / p = 3 / 5 * p⁻¹ := by ring
+    linarith
+  · have : 1 / p - 2 * (1 / 5) * (1 + a ^ 2) / p = (3 / 5 - 2 / 5 * a ^ 2) * p⁻¹ := by ring
+    have : a ^ 2 ≤ 1 / 100 := by nlinarith
+    nlinarith
+  · have : (1 + a ^ 2) / p - 2 * (1 / 5) * (1 + a ^ 2) / p = 3 / 5 * (1 + a ^ 2) * p⁻¹ := by
+      ring
+    nlinarith
+
+/-- The ramp on `[-2 / 9, 0]` of slope `1 / 18` that defines `SymplecticGeometry.axisTurnRadius`.
+-/
+private def axisTurnRamp₁ : ℝ → ℝ :=
+  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -2 / 9) (b := 0)
+    (s := 1 / 18) (by norm_num) (by norm_num)).choose
+
+/-- A ramp on `[-1 / 100, 0]` of slope `1 / 18`. -/
+private def axisTurnRamp₂ : ℝ → ℝ :=
+  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (a := -1 / 100) (b := 0)
+    (s := 1 / 18) (by norm_num) (by norm_num)).choose
+
+private theorem axisTurnRadius_eq : axisTurnRadius = 999 / 1000 - axisTurnRamp₁ 0 :=
+  -- `axisTurnRamp₁` is by definition the ramp chosen in `axisTurnRadius_def`.
+  axisTurnRadius_def
+
+private theorem axisTurnRamp₁_spec : ContDiff ℝ ∞ axisTurnRamp₁ ∧
+    EqOn axisTurnRamp₁ (fun _ ↦ 0) (Iic (-2 / 9)) ∧ Monotone (deriv axisTurnRamp₁) ∧
+    EqOn (deriv axisTurnRamp₁) (fun _ ↦ 0) (Iic (-2 / 9)) ∧
+    EqOn (deriv axisTurnRamp₁) (fun _ ↦ 1 / 18) (Ici 0) ∧
+    (∀ x, deriv axisTurnRamp₁ x ∈ Icc 0 (1 / 18)) ∧
+    (∀ x, deriv (deriv axisTurnRamp₁) x ≤ 2 * (1 / 18) / (0 - -2 / 9)) ∧
+    (∀ x, 0 ≤ axisTurnRamp₁ x) ∧
+    (∀ x, axisTurnRamp₁ x ≤ 1 / 18 * (x - -2 / 9) ^ 2 / (0 - -2 / 9)) ∧
+    (∀ x, 1 / 18 * (x - 0) ≤ axisTurnRamp₁ x) ∧
+    ∀ x, -2 / 9 ≤ x → axisTurnRamp₁ x ≤ 1 / 18 * (x - -2 / 9) :=
+  -- `axisTurnRamp₁` is by definition the ramp that this `choose_spec` describes.
+  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (by norm_num) (by norm_num)).choose_spec
+
+private theorem axisTurnRamp₂_spec : ContDiff ℝ ∞ axisTurnRamp₂ ∧
+    EqOn axisTurnRamp₂ (fun _ ↦ 0) (Iic (-1 / 100)) ∧ Monotone (deriv axisTurnRamp₂) ∧
+    EqOn (deriv axisTurnRamp₂) (fun _ ↦ 0) (Iic (-1 / 100)) ∧
+    EqOn (deriv axisTurnRamp₂) (fun _ ↦ 1 / 18) (Ici 0) ∧
+    (∀ x, deriv axisTurnRamp₂ x ∈ Icc 0 (1 / 18)) ∧
+    (∀ x, deriv (deriv axisTurnRamp₂) x ≤ 2 * (1 / 18) / (0 - -1 / 100)) ∧
+    (∀ x, 0 ≤ axisTurnRamp₂ x) ∧
+    (∀ x, axisTurnRamp₂ x ≤ 1 / 18 * (x - -1 / 100) ^ 2 / (0 - -1 / 100)) ∧
+    (∀ x, 1 / 18 * (x - 0) ≤ axisTurnRamp₂ x) ∧
+    ∀ x, -1 / 100 ≤ x → axisTurnRamp₂ x ≤ 1 / 18 * (x - -1 / 100) :=
+  -- `axisTurnRamp₂` is by definition the ramp that this `choose_spec` describes.
+  (Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (by norm_num) (by norm_num)).choose_spec
+
+private theorem axisTurnRamp₁_eq {v : ℝ} (hv : 0 ≤ v) :
+    axisTurnRamp₁ v = axisTurnRamp₁ 0 + 1 / 18 * (v - 0) :=
+  eq_add_mul_sub_of_deriv_eq_Ioi axisTurnRamp₁_spec.1.continuous.continuousOn
+    (axisTurnRamp₁_spec.1.differentiable (by simp)).differentiableOn
+    (fun y hy ↦ axisTurnRamp₁_spec.2.2.2.2.1 (mem_Ici.2 (mem_Ioi.1 hy).le)) hv
+
+private theorem axisTurnRamp₂_eq {v : ℝ} (hv : 0 ≤ v) :
+    axisTurnRamp₂ v = axisTurnRamp₂ 0 + 1 / 18 * (v - 0) :=
+  eq_add_mul_sub_of_deriv_eq_Ioi axisTurnRamp₂_spec.1.continuous.continuousOn
+    (axisTurnRamp₂_spec.1.differentiable (by simp)).differentiableOn
+    (fun y hy ↦ axisTurnRamp₂_spec.2.2.2.2.1 (mem_Ici.2 (mem_Ioi.1 hy).le)) hv
+
+/-- The turn `Q` of `SymplecticGeometry.exists_axisTurnProfile`. -/
+private def axisTurn (v : ℝ) : ℝ :=
+  999 / 1000 + axisTurnRamp₁ v - axisTurnRamp₁ 0 - axisTurnRamp₂ (v - 11 / 50)
+
+private theorem axisTurn_def (v : ℝ) :
+    axisTurn v = 999 / 1000 + axisTurnRamp₁ v - axisTurnRamp₁ 0 - axisTurnRamp₂ (v - 11 / 50) :=
+  (rfl)
+
+private theorem contDiff_axisTurn : ContDiff ℝ ∞ axisTurn := by
+  have h₂ := axisTurnRamp₂_spec.1.comp
+    (contDiff_id.sub contDiff_const : ContDiff ℝ ∞ fun v : ℝ ↦ v - 11 / 50)
+  rw [funext axisTurn_def]
+  exact ((contDiff_const.add axisTurnRamp₁_spec.1).sub contDiff_const).sub h₂
+
+private theorem deriv_axisTurn (v : ℝ) :
+    deriv axisTurn v = deriv axisTurnRamp₁ v - deriv axisTurnRamp₂ (v - 11 / 50) := by
+  have h₁ := ((axisTurnRamp₁_spec.1.differentiable (by simp)) v).hasDerivAt
+  have h₂ := (((axisTurnRamp₂_spec.1.differentiable (by simp)) (v - 11 / 50)).hasDerivAt
+    ).comp_sub_const v (11 / 50)
+  rw [funext axisTurn_def]
+  exact (((h₁.const_add (999 / 1000)).sub_const (axisTurnRamp₁ 0)).sub h₂).deriv
+
+private theorem deriv_deriv_axisTurn (v : ℝ) : deriv (deriv axisTurn) v =
+    deriv (deriv axisTurnRamp₁) v - deriv (deriv axisTurnRamp₂) (v - 11 / 50) := by
+  have h₁ := ((axisTurnRamp₁_spec.1.of_le (by simp)).differentiable_deriv_two v).hasDerivAt
+  have h₂ := (((axisTurnRamp₂_spec.1.of_le (by simp)).differentiable_deriv_two
+    (v - 11 / 50)).hasDerivAt).comp_sub_const v (11 / 50)
+  rw [funext deriv_axisTurn]
+  exact (h₁.sub h₂).deriv
+
+private theorem axisTurn_eqOn_Iic : EqOn axisTurn (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) :=
+  fun v hv ↦ by
+    have hv : v ≤ -2 / 9 := hv
+    rw [axisTurn_def, axisTurnRamp₁_spec.2.1 (mem_Iic.2 hv),
+      axisTurnRamp₂_spec.2.1 (show v - 11 / 50 ≤ -1 / 100 by linarith), axisTurnRadius_eq]
+    ring
+
+private theorem axisTurn_eqOn_Icc :
+    EqOn axisTurn (fun v ↦ 999 / 1000 + v / 18) (Icc 0 (21 / 100)) := fun v hv ↦ by
+  rw [axisTurn_def, axisTurnRamp₁_eq hv.1,
+    axisTurnRamp₂_spec.2.1 (show v - 11 / 50 ≤ -1 / 100 by linarith [hv.2])]
+  ring
+
+private theorem axisTurn_eqOn_Ici :
+    EqOn axisTurn (fun _ ↦ 999 / 1000 + 11 / 900 - axisTurnRamp₂ 0) (Ici (11 / 50)) :=
+  fun v hv ↦ by
+    have hv : 11 / 50 ≤ v := hv
+    rw [axisTurn_def, axisTurnRamp₁_eq (by linarith),
+      axisTurnRamp₂_eq (show 0 ≤ v - 11 / 50 by linarith)]
+    ring
+
+private theorem axisTurn_end_mem_Icc :
+    999 / 1000 + 11 / 900 - axisTurnRamp₂ 0 ∈ Icc (1.0106 : ℝ) 1.0113 := by
+  obtain ⟨-, -, -, -, -, -, -, hnn, hle, -, -⟩ := axisTurnRamp₂_spec
+  have h₁ := hle 0
+  have h₀ := hnn 0
+  norm_num at h₁ ⊢
+  constructor <;> linarith
+
+private theorem deriv_axisTurn_mem_Icc (v : ℝ) : deriv axisTurn v ∈ Icc 0 (1 / 18) := by
+  obtain ⟨-, -, -, -, hb₁, hI₁, -⟩ := axisTurnRamp₁_spec
+  obtain ⟨-, -, -, h₀₂, -, hI₂, -⟩ := axisTurnRamp₂_spec
+  rw [deriv_axisTurn]
+  rcases le_or_gt v (21 / 100) with h | h
+  · rw [h₀₂ (show v - 11 / 50 ≤ -1 / 100 by linarith)]
+    simpa using hI₁ v
+  · rw [hb₁ (show (0 : ℝ) ≤ v by linarith)]
+    have := hI₂ (v - 11 / 50)
+    constructor <;> linarith [this.1, this.2]
+
+private theorem deriv_axisTurn_eq_zero {v : ℝ} (hv : v ∉ Ioo (-2 / 9) (11 / 50)) :
+    deriv axisTurn v = 0 := by
+  obtain ⟨-, -, -, h₀₁, hb₁, -⟩ := axisTurnRamp₁_spec
+  obtain ⟨-, -, -, h₀₂, hb₂, -⟩ := axisTurnRamp₂_spec
+  rw [deriv_axisTurn]
+  simp only [mem_Ioo, not_and_or, not_lt] at hv
+  rcases hv with h | h
+  · rw [h₀₁ (mem_Iic.2 h), h₀₂ (show v - 11 / 50 ≤ -1 / 100 by linarith), sub_zero]
+  · rw [hb₁ (show (0 : ℝ) ≤ v by linarith), hb₂ (show (0 : ℝ) ≤ v - 11 / 50 by linarith),
+      sub_self]
+
+private theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤ 1 / 2 := by
+  have h₁ := axisTurnRamp₁_spec.2.2.2.2.2.2.1 v
+  have h₂ : 0 ≤ deriv (deriv axisTurnRamp₂) (v - 11 / 50) := axisTurnRamp₂_spec.2.2.1.deriv_nonneg
+  rw [deriv_deriv_axisTurn]
+  norm_num at h₁
+  linarith
+
+private theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
+    deriv (deriv axisTurn) v ≤ 0 := by
+  have h₁ : deriv (deriv axisTurnRamp₁) v = 0 := deriv_eq_zero_of_eventually_nhdsGE (by
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    rw [axisTurnRamp₁_spec.2.2.2.2.1 (mem_Ici.2 (hv.trans hx)),
+      axisTurnRamp₁_spec.2.2.2.2.1 (mem_Ici.2 hv)])
+  have h₂ : 0 ≤ deriv (deriv axisTurnRamp₂) (v - 11 / 50) := axisTurnRamp₂_spec.2.2.1.deriv_nonneg
+  rw [deriv_deriv_axisTurn, h₁]
+  linarith
+
+/-- **The turn off the cylinders near the axis.** There is a smooth nondecreasing `Q : ℝ → ℝ`
+equal to `κ₀ = SymplecticGeometry.axisTurnRadius` on `(-∞, -2 / 9]`, to `999 / 1000 + v / 18`
+on `[0, 21 / 100]` and to a constant `κ₁ ∈ [1.0106, 1.0113]` on `[11 / 50, ∞)`, whose slope lies
+in `[0, 1 / 18]` and vanishes outside `(-2 / 9, 11 / 50)`, and whose second derivative is at most
+`1 / 2` everywhere and at most `0` on `[0, ∞)`. For `7 ≤ c` the curve `r = Q (y - c)` over the
+height `y` has the margin `1 / 5` at every point `(y ^ 2, Q (y - c) ^ 2)` with `y > 0`. -/
+theorem exists_axisTurnProfile :
+    ∃ Q : ℝ → ℝ, ContDiff ℝ ∞ Q ∧ Monotone Q ∧ EqOn Q (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) ∧
+      EqOn Q (fun v ↦ 999 / 1000 + v / 18) (Icc 0 (21 / 100)) ∧
+      (∃ κ₁ ∈ Icc (1.0106 : ℝ) 1.0113, EqOn Q (fun _ ↦ κ₁) (Ici (11 / 50))) ∧
+      (∀ v, deriv Q v ∈ Icc 0 (1 / 18)) ∧ (∀ v ∉ Ioo (-2 / 9) (11 / 50), deriv Q v = 0) ∧
+      (∀ v, deriv (deriv Q) v ≤ 1 / 2) ∧ (∀ v, 0 ≤ v → deriv (deriv Q) v ≤ 0) ∧
+      ∀ c, 7 ≤ c → ∀ y, 0 < y →
+        IsShapeLevelMarginAt (1 / 5) (shapeGraphOverR fun y ↦ Q (y - c))
+          (y ^ 2, Q (y - c) ^ 2) := by
+  have hm : Monotone axisTurn := monotone_of_deriv_nonneg
+    (contDiff_axisTurn.differentiable (by simp)) fun v ↦ (deriv_axisTurn_mem_Icc v).1
+  refine ⟨axisTurn, contDiff_axisTurn, hm, axisTurn_eqOn_Iic, axisTurn_eqOn_Icc,
+    ⟨_, axisTurn_end_mem_Icc, axisTurn_eqOn_Ici⟩, deriv_axisTurn_mem_Icc,
+    fun v ↦ deriv_axisTurn_eq_zero, deriv_deriv_axisTurn_le, fun v ↦ deriv_deriv_axisTurn_nonpos,
+    fun c hc y hy ↦ ?_⟩
+  have hκ₀ := axisTurnRadius_mem_Icc
+  norm_num at hκ₀
+  refine isShapeLevelMarginAt_axisTurn (contDiff_axisTurn.of_le (by simp)) hc hy ?_ ?_
+    (deriv_axisTurn_mem_Icc _) (fun h ↦ deriv_axisTurn_eq_zero fun h' ↦ by linarith [h'.1])
+    (deriv_deriv_axisTurn_le _)
+  · linarith [hm.le_of_eqOn_Iic axisTurn_eqOn_Iic (y - c), hκ₀.1]
+  · linarith [hm.ge_of_eqOn_Ici axisTurn_eqOn_Ici (y - c), axisTurn_end_mem_Icc.2]
 
 end SymplecticGeometry
 

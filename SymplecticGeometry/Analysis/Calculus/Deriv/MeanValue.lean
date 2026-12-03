@@ -46,7 +46,9 @@ A real function, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with 
 `C` there, is at least `f a + C (x - a)` at every `x ≥ a` (`add_mul_sub_le_of_le_deriv_Ioi`), by
 Mathlib's `Convex.mul_sub_le_image_sub_of_le_deriv` on `[a, ∞)`. If the slope bound holds only
 on `(x₀, x₁)`, but `f` is nondecreasing on `[x₁, ∞)`, then `f x₀ + m (x₁ - x₀) ≤ f x` at every
-`x ≥ x₁` (`add_mul_sub_le_of_le_deriv_of_monotoneOn`).
+`x ≥ x₁` (`add_mul_sub_le_of_le_deriv_of_monotoneOn`). If the slope is equal to `C` on
+`(a, ∞)`, then `f` is affine on `[a, ∞)`: `f x = f a + C (x - a)`
+(`eq_add_mul_sub_of_deriv_eq_Ioi`), by the bound above and the same bound for `-f`.
 
 A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is at most `2 * K * √f`,
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
@@ -160,6 +162,18 @@ theorem add_mul_sub_le_of_le_deriv_Ioi {f : ℝ → ℝ} {a C x : ℝ} (hf : Con
     f a + C * (x - a) ≤ f x := by
   have := (convex_Ici a).mul_sub_le_image_sub_of_le_deriv hf (by rwa [interior_Ici])
     (fun y hy ↦ hC y (by rwa [interior_Ici] at hy)) a self_mem_Ici x hx hx
+  linarith
+
+open Set in
+/-- A function `f : ℝ → ℝ`, continuous on `[a, ∞)` and differentiable on `(a, ∞)` with slope `C`
+there, is affine on `[a, ∞)`: `f x = f a + C (x - a)` for `a ≤ x`. -/
+theorem eq_add_mul_sub_of_deriv_eq_Ioi {f : ℝ → ℝ} {a C x : ℝ} (hf : ContinuousOn f (Ici a))
+    (hf' : DifferentiableOn ℝ f (Ioi a)) (hC : ∀ y ∈ Ioi a, deriv f y = C) (hx : a ≤ x) :
+    f x = f a + C * (x - a) := by
+  have h₁ := add_mul_sub_le_of_le_deriv_Ioi hf hf' (fun y hy ↦ (hC y hy).ge) hx
+  have h₂ := add_mul_sub_le_of_le_deriv_Ioi hf.neg hf'.neg
+    (fun y hy ↦ by rw [deriv.neg, hC y hy]) hx
+  simp only [Pi.neg_apply] at h₂
   linarith
 
 open Set in
