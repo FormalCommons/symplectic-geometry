@@ -120,10 +120,10 @@ theorem exists_cylinderLeafProfile {δ R_q C_L M₀ : ℝ} (hR : 0 < R_q) (hRC :
       (∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q)) ∧
       (∀ x ≤ C_L + δ, Q x ≤ (x - R_q) ^ 2 / (4 * R_q)) ∧
       (∀ x, (x - 3 * R_q) / 2 ≤ Q x) ∧ ∀ x, 0 ≤ Q x := by
-  obtain ⟨f, hf, hf0, hfm, hf', hfb, -, hf'', hfnn, hfle, hfge, -⟩ :=
+  obtain ⟨f, hf, hf0, hfm, hf', hfb, -, hf'', hfnn, hfle, hfge, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := 1 / 2)
       (show R_q < 3 * R_q by linarith) (by norm_num)
-  obtain ⟨g, hg, hg0, hgm, hg', hgb, hgI, -, hgnn, -, -, -⟩ :=
+  obtain ⟨g, hg, hg0, hgm, hg', hgb, hgI, -, hgnn, -, -, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - 1 / 2)
       (show C_L + δ < C_L + 2 * δ by linarith) (by linarith)
   have hg'' := eqOn_deriv_zero_Iic_of_le hg' fun x ↦ (hgI x).1
@@ -164,7 +164,7 @@ theorem exists_cylinderSlopeStep {δ M₀ s₀ : ℝ} (hδ : 0 < δ) (hs : s₀ 
     ∃ S : ℝ → ℝ, ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
       EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)) ∧
       (∀ x, deriv S x ∈ Icc 0 (M₀ - s₀)) ∧ Monotone S ∧ ∀ x, 0 ≤ S x := by
-  obtain ⟨S, hS, hS0, hSm, hS', hSb, hSI, -, hSnn, -, -, -⟩ :=
+  obtain ⟨S, hS, hS0, hSm, hS', hSb, hSI, -, hSnn, -, -, -, -, -⟩ :=
     Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le (s := M₀ - s₀)
       (show (0 : ℝ) < δ / 5 by positivity) (sub_nonneg.2 hs)
   exact ⟨S, hS, hS0, hSm, hS', hSb, hSI,
