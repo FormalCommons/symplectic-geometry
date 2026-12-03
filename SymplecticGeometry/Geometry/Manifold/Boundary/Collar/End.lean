@@ -10,8 +10,8 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 public import TauCeti.Geometry.Manifold.Immersion.Interior
 public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.Immersion.ModelChange
-public import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
+import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
