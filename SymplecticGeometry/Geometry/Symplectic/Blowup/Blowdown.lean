@@ -765,7 +765,7 @@ private theorem apply_modelMap (p : openNbhdOpens n δ) :
 private theorem isLocalDiffeomorph_outerMap :
     IsLocalDiffeomorph 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞
       (outerMap hΨ hf hl hε hσ hδ hδε) := fun z ↦
-  ((isLocalDiffeomorph_inclusion _ z).comp
+  ((TauCeti.isLocalDiffeomorph_inclusion _ z).comp
     (hg := (complBallSymplectomorph hΨ hf hl hε).isLocalDiffeomorph _)).comp
     (hg := isLocalDiffeomorph_subtype_val _)
 
@@ -863,12 +863,12 @@ private theorem mpullback_outerMap :
       SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (blowdownForm hΨ hf hl hε hσ) := by
   rw [SmoothForm.mpullback_congr _ (contMDiff_subtypeVal.comp
       ((complBallSymplectomorph hΨ hf hl hε).contMDiff.comp
-        (isLocalDiffeomorph_inclusion _).contMDiff))
+        (TauCeti.isLocalDiffeomorph_inclusion _).contMDiff))
       (outerMap_def hΨ hf hl hε hσ hδ hδε),
     ← SmoothForm.mpullback_mpullback _ _ ((complBallSymplectomorph hΨ hf hl hε).contMDiff.comp
-      (isLocalDiffeomorph_inclusion _).contMDiff) contMDiff_subtypeVal,
+      (TauCeti.isLocalDiffeomorph_inclusion _).contMDiff) contMDiff_subtypeVal,
     ← SmoothForm.mpullback_mpullback _ _
-      (isLocalDiffeomorph_inclusion _).contMDiff
+      (TauCeti.isLocalDiffeomorph_inclusion _).contMDiff
       (complBallSymplectomorph hΨ hf hl hε).contMDiff,
     SmoothTwoForm.isSymplectomorphism_iff_mpullback_eq.1
       (isSymplectomorphism_complBallSymplectomorph hΨ hf hl hε hσ),

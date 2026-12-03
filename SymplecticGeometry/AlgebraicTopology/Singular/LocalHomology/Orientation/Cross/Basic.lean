@@ -507,7 +507,8 @@ variable {E F E' F' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1) (hd : m + 1 + (n + 1) = d + 1)
     (z : LocalOrientation E 0 (m + 1)) (z' : LocalOrientation F 0 (n + 1)) :
     LocalOrientation (E × F) 0 (d + 1) :=
-  ⟨(localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom (z.val ⊗ₜ z'.val),
+  ⟨(SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+      (z.val ⊗ₜ z'.val),
     isLocalOrientation_localHomologyCross hE hF hd z z'⟩
 
 /-- The class of the cross product of local orientations is their cross product as local
@@ -517,7 +518,8 @@ theorem coe_cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
     (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
     (z' : LocalOrientation F 0 (n + 1)) :
     (cross hE hF hd z z').val =
-      (localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom (z.val ⊗ₜ z'.val) :=
+      (SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+        (z.val ⊗ₜ z'.val) :=
   (rfl)
 
 /-- Reversing the first factor reverses the cross product. -/

@@ -434,7 +434,8 @@ Smooth families of forms over a parameter manifold `N` (model
 
 Named like Tau Ceti's file; in the root namespace.
 
-- `isLocalDiffeomorph_inclusion`: for open subsets `U ≤ W`, the
+- Tau Ceti's `TauCeti.isLocalDiffeomorph_inclusion`, in
+  `TauCeti/Geometry/Manifold/LocalDiffeomorph/Basic.lean`: for open subsets `U ≤ W`, the
   inclusion `Opens.inclusion h : U → W` is a `C^n` local diffeomorphism, for
   restricting families and forms between open subsets.
 

@@ -78,8 +78,8 @@ smoothness proof here follows.
 * `TauCeti.AssociatedBundle.continuous_fixedPointSectionOfSMulEq` and
   `TauCeti.AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq`: it is continuous, and `C^n`
   into the charted total space.
-* `TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap`: composed with the projection
-  of `P`, it is the quotient map `TauCeti.AssociatedBundle.chartedMk` on `P × {v}`.
+* `TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap`: composed with the
+  projection of `P`, it is the quotient map `TauCeti.AssociatedBundle.chartedMk` on `P × {v}`.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is the derivative at `v`
   of `w ↦ [p, w]`.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
@@ -120,8 +120,8 @@ variable {G B F : Type*} [Group G] [TopologicalSpace G] [TopologicalSpace B]
 variable (G P) in
 /-- **The section through a fixed point.** For a point `v` of `F` fixed by every element of `G`,
 the section `b ↦ [p, v]` of the associated bundle `P ×_G F`, for any point `p` of the fibre of `P`
-over `b` (`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_eq_mk`). It is the section whose function on
-frames is the constant `v`. -/
+over `b` (`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_eq_mk`). It is the section whose
+function on frames is the constant `v`. -/
 def fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) (b : B) : AssociatedBundle G P F b :=
   sectionEquiv.symm ⟨fun _ ↦ v, fun _ _ g ↦ (inv_smul_eq_iff.2 (hv g).symm).symm⟩ b
 
@@ -223,7 +223,8 @@ theorem fixedPointSectionOfSMulEq_comp_projContMDiffMap (hv : ∀ g : G, g • v
       chartedMk G F P ∘ fun x ↦ (x, v) := by
   funext x
   rw [Function.comp_apply, Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
-    fixedPointSectionOfSMulEq_eq_mk hv ((ManifoldTotalSpace.homeomorph G P).symm x).snd, chartedMk_apply]
+    fixedPointSectionOfSMulEq_eq_mk hv ((ManifoldTotalSpace.homeomorph G P).symm x).snd,
+    chartedMk_apply]
 
 end TauCeti.AssociatedBundle
 

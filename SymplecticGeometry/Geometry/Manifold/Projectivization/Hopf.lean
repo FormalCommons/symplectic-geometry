@@ -434,25 +434,16 @@ theorem radialProjection_apply (z : puncturedSpace (Fin (n + 1) → ℂ)) :
 /-- The radial projection onto the unit sphere is `C^r` for every `r`. -/
 theorem contMDiff_radialProjection (r : ℕ∞ω) :
     ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) (𝓡 (2 * n + 1)) r (radialProjection n) := by
-  -- `contMDiff_normalize_sphere` is stated on the open set `{0}ᶜ` itself rather than on
-  -- `puncturedSpace`; matching the two by unification times out, so `g` lands in `{0}ᶜ`.
   let e : (Fin (n + 1) → ℂ) →L[ℝ] StdSpace (Fin (n + 1)) := complexToRealEuclidean (Fin (n + 1))
   have he : Injective e := by
     rw [ContinuousLinearEquiv.coe_coe]; exact (complexToRealEuclidean _).injective
-  let g : puncturedSpace (Fin (n + 1) → ℂ) →
-      (⟨{0}ᶜ, isOpen_compl_singleton⟩ : Opens (StdSpace (Fin (n + 1)))) := fun z ↦
-    ⟨puncturedSpace.map e he z, mem_puncturedSpace.1 (puncturedSpace.map e he z).property⟩
-  have hg : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, StdSpace (Fin (n + 1))) r g :=
-    (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).1
-      (contMDiff_subtypeVal.comp (puncturedSpace.contMDiff_map e he r) :
-        ContMDiff _ _ r (Subtype.val ∘ puncturedSpace.map e he))
-  have hr : radialProjection n = (fun x : (⟨{0}ᶜ, isOpen_compl_singleton⟩ :
-      Opens (StdSpace (Fin (n + 1)))) ↦ (⟨NormedSpace.normalize (x : StdSpace (Fin (n + 1))),
-        mem_sphere_zero_iff_norm.2 (NormedSpace.norm_normalize_eq_one_iff.2 x.property)⟩ :
-          sphere (0 : StdSpace (Fin (n + 1))) 1)) ∘ g :=
-    funext fun z ↦ Subtype.ext (by simp [g, e, NormedSpace.normalize])
+  have hr : radialProjection n = (fun x : puncturedSpace (StdSpace (Fin (n + 1))) ↦
+      (⟨NormedSpace.normalize (x : StdSpace (Fin (n + 1))), mem_sphere_zero_iff_norm.2
+        (NormedSpace.norm_normalize_eq_one_iff.2 (mem_puncturedSpace.1 x.property))⟩ :
+          sphere (0 : StdSpace (Fin (n + 1))) 1)) ∘ puncturedSpace.map e he :=
+    funext fun z ↦ Subtype.ext (by simp [e, NormedSpace.normalize])
   rw [hr]
-  exact contMDiff_normalize_sphere.comp hg
+  exact contMDiff_normalize_sphere.comp (puncturedSpace.contMDiff_map e he r)
 
 variable {n} in
 /-- The derivative of the radial projection at `z`, read in `StdSpace (Fin (n + 1))` through the

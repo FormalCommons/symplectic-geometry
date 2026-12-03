@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
+import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Basic
 
 /-!
 # Smooth linear actions on projective space
@@ -119,7 +120,8 @@ for the underlying real manifold structure, since they are `C^r` over `𝕜`
 (`Projectivization.instContMDiffConstSMul`, `ContMDiffConstSMul.restrictScalars`). -/
 instance instContMDiffConstSMulReal :
     ContMDiffConstSMul 𝓘(ℝ, Fin n → 𝕜) r G (ℙ 𝕜 (Fin (n + 1) → 𝕜)) :=
-  ContMDiffConstSMul.restrictScalars ℝ (𝕜' := 𝕜) inferInstance
+  modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := 𝕜) (E := Fin n → 𝕜) ▸
+    ContMDiffConstSMul.restrictScalars ℝ (𝕜' := 𝕜) inferInstance
 
 /-- **Fundamental vector fields of a linear action on projective space.** If a group acts
 `𝕜`-linearly on `𝕜ⁿ⁺¹` and the orbit map of `y ≠ 0` is differentiable at `1`, the fundamental

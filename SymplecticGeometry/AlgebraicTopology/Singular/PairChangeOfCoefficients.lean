@@ -74,8 +74,8 @@ private noncomputable def singularChainComplexShortComplexCoefficientMap (P : To
 /-- The change of coefficients along `φ : R ⟶ R'` commutes with the connecting morphism
 `Hₙ(X, A) ⟶ Hₘ(A)` of a pair. -/
 @[reassoc]
-theorem singularHomologyδ_comp_homologyMap_chainComplexFunctor_map (P : TopPair.{w}) {R R' : C} (φ : R ⟶ R')
-    (n m : ℕ) (h : m + 1 = n := by lia) :
+theorem singularHomologyδ_comp_homologyMap_chainComplexFunctor_map (P : TopPair.{w}) {R R' : C}
+    (φ : R ⟶ R') (n m : ℕ) (h : m + 1 = n := by lia) :
     P.singularHomologyδ R n m h ≫
         homologyMap (((SSet.chainComplexFunctor C).map φ).app (toSSetPair.obj P).left) m =
       homologyMap (((SSetPair.chainComplexFunctor C).map φ).app (toSSetPair.obj P)) n ≫

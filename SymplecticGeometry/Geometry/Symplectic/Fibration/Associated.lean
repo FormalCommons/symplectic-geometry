@@ -714,7 +714,8 @@ theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTw
         (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
   rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMk contMDiff_const)
     (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF)
-    (AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap hv₀), SmoothForm.mpullback_mpullback]
+    (AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap hv₀),
+    SmoothForm.mpullback_mpullback]
   exact mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀
 
 /-- **Weinstein's construction.** Let `P` be a smooth principal `G`-bundle with a connection form
