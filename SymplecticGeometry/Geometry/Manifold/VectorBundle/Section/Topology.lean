@@ -87,7 +87,7 @@ family. This follows this library's proof of smoothness,
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Graduate Texts in Mathematics 33, Springer, 1976,
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976],
   Chapter 2, §1 (the weak topology on spaces of `C^r` maps, as Tau Ceti builds it)
 -/
 

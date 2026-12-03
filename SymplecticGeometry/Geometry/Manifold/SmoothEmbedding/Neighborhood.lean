@@ -56,7 +56,7 @@ embedding of `V`.
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 1, §3 (immersions and
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 1, §3 (immersions and
   embeddings) and Chapter 8, §1 (isotopies of embeddings, which this file serves).
 
 The step from local to global injectivity is Mathlib's `Set.InjOn.exists_isOpen_superset`, as in
