@@ -265,10 +265,10 @@ private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
 
 private theorem sub_le_bendClamp {y : ℝ} (hy : y ≤ 113 / 64) : y - 1 / 32 ≤ bendClamp y := by
   have h1 := mul_sub_le_concaveTruncationRamp (by norm_num : (0 : ℝ) < 1 / 64) zero_le_one y
-  have h2 : concaveTruncationRamp 0 (1 / 64) 1 (y - 7 / 4) ≤ 1 / 64 := by
-    rcases le_total (y - 7 / 4) 0 with h | h
-    · rw [concaveTruncationRamp_of_le_left (by norm_num) h]; norm_num
-    · linarith [concaveTruncationRamp_le_mul_sub (b := 1 / 64) zero_le_one h]
+  have h2 := monotone_concaveTruncationRamp zero_le_one 0 (1 / 64)
+    (show y - 7 / 4 ≤ 1 / 64 by linarith)
+  have h3 := concaveTruncationRamp_le_mul_sub (b := 1 / 64) zero_le_one
+    (show (0 : ℝ) ≤ 1 / 64 by norm_num)
   unfold bendClamp; linarith
 
 /-! ### The profile for `δ = 32` -/
