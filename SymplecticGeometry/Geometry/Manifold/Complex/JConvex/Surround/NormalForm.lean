@@ -614,10 +614,10 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
         fderiv ℝ (modelLevel k m) p v := by
     have hv := Φ.mfderiv_symm_apply_mfderiv_apply hn hsrc v
     rw [hd, hval] at hv
-    exact (mvfderiv_comp_apply_of_eq (ι x)
-      (((contDiff_modelLevel (n := 1)).differentiable one_ne_zero p).mdifferentiableAt)
-      (Φ.symm.mdifferentiableAt hn hιt) hsymm (A v)).trans
-      ((congrArg _ hv).trans (TauCeti.mvfderiv_eq_fderiv_apply _ _ _))
+    rw [TauCeti.mvfderiv_comp_apply_of_differentiableAt
+      (hsymm ▸ (contDiff_modelLevel (n := 1)).differentiable one_ne_zero p)
+      (Φ.symm.mdifferentiableAt hn hιt), mvfderiv_apply_eq_mfderiv_apply, hsymm]
+    exact congrArg _ hv
   -- Every tangent vector at `ι x` is `A v` for `v = dΦ⁻¹ (ι x) w`.
   refine ContinuousLinearMap.ext fun w ↦ ?_
   have hw := Φ.mfderiv_apply_mfderiv_symm_apply hn hιt w
@@ -754,7 +754,7 @@ open Module TauCeti TauCeti.SmoothAlmostComplexStructure
 
 variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
-  [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] {φ : M → ℝ} {N : ℕ}
+  [T2Space M] {φ : M → ℝ} {N : ℕ}
 
 namespace IsJOrthogonallyAttached
 
