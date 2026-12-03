@@ -532,7 +532,7 @@ theorem rescale {ℓ : ℝ} (hℓ : 0 < ℓ) (h : IsConvexShapeAt χ r) :
   have h₁ : deriv (fun r ↦ ℓ * χ (r / ℓ)) (ℓ * r) = deriv χ r := by
     rw [deriv_const_mul_comp_div_const hℓ.ne', mul_div_cancel_left₀ r hℓ.ne']
   have h₂ : iteratedDeriv 2 (fun r ↦ ℓ * χ (r / ℓ)) (ℓ * r) = iteratedDeriv 2 χ r / ℓ := by
-    rw [iteratedDeriv_two_const_mul_comp_div_const hℓ.ne', mul_div_cancel_left₀ r hℓ.ne']
+    rw [iteratedDeriv_two_const_mul_comp_div_const ℓ, mul_div_cancel_left₀ r hℓ.ne']
   have hv : ℓ * χ (ℓ * r / ℓ) = ℓ * χ r := by
     rw [mul_div_cancel_left₀ r hℓ.ne']
   have e₁ : 1 / (ℓ * χ r) = 1 / χ r / ℓ := by rw [div_div, mul_comm]
