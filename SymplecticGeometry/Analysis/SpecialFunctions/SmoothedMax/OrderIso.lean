@@ -23,7 +23,8 @@ For `g c + δ < c`, the function equal to `smoothedMax δ x (g x)` for `x > c` a
 * If `g` is also convex on `[c, ∞)`, then `g - id` is too, and the
   function has slope at least `1` (`one_le_deriv_ite_smoothedMax`), a nonnegative second
   derivative (`iteratedDeriv_two_ite_smoothedMax_nonneg`), and is an order isomorphism of `ℝ`
-  with `Cⁿ` inverse (`exists_orderIso_ite_smoothedMax`).
+  that is `Cⁿ` with `Cⁿ` inverse of positive derivative (`exists_orderIso_ite_smoothedMax`,
+  which collects these facts).
 * It is the identity up to any `x₀` with `g x₀ + δ ≤ x₀` (`ite_smoothedMax_eq_left`), and `g`
   from any `x₁ > c` with `x₁ + δ ≤ g x₁` on (`ite_smoothedMax_eq_right`).
 
@@ -145,22 +146,29 @@ theorem iteratedDeriv_two_ite_smoothedMax_nonneg (hδ : 0 < δ) (hgc : ConvexOn 
       (fun y _ ↦ hg.differentiable two_ne_zero y) (by rwa [interior_Ici]))
 
 /-- If `g` is `Cⁿ`, `n ≠ 0`, and convex on `[c, ∞)` with `g c + δ < c`, then the function equal
-to `smoothedMax δ x (g x)` for `x > c` and to `x` for `x ≤ c` is an order isomorphism of `ℝ`
-whose inverse is `Cⁿ`. -/
+to `smoothedMax δ x (g x)` for `x > c` and to `x` for `x ≤ c` is an order isomorphism `e` of `ℝ`,
+`Cⁿ` with `Cⁿ` inverse, with `1 ≤ e'` and `0 < (e⁻¹)'` everywhere and, if `2 ≤ n`, `0 ≤ e''`
+everywhere. -/
 theorem exists_orderIso_ite_smoothedMax {n : ℕ∞} (hδ : 0 < δ) (hgc : ConvexOn ℝ (Ici c) g)
     (hg : ContDiff ℝ n g) (hn : n ≠ 0) (hc : g c + δ < c) :
     ∃ e : ℝ ≃o ℝ, ⇑e = (fun x ↦ if c < x then smoothedMax δ x (g x) else x) ∧
-      ContDiff ℝ n e.symm := by
+      ContDiff ℝ n e ∧ ContDiff ℝ n e.symm ∧ (∀ x, 1 ≤ deriv e x) ∧
+      (∀ y, 0 < deriv e.symm y) ∧ (2 ≤ n → ∀ x, 0 ≤ iteratedDeriv 2 e x) := by
   have hn' : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast hn
-  refine (contDiff_ite_smoothedMax hδ hg hc).exists_orderIso_eq_contDiff_symm hn'
-    (fun x ↦ zero_lt_one.trans_le
-      (one_le_deriv_ite_smoothedMax hδ hgc (hg.differentiable hn') hc x)) ?_ ?_
-  · refine tendsto_id.congr' ?_
-    filter_upwards [eventually_le_atBot c] with y hy
-    simp [not_lt.2 hy]
-  · refine tendsto_atTop_mono (fun x ↦ ?_) tendsto_id
-    split_ifs
-    exacts [le_smoothedMax_left hδ _ _, le_rfl]
+  have h1 := one_le_deriv_ite_smoothedMax hδ hgc (hg.differentiable hn') hc
+  obtain ⟨e, he, hes⟩ := (contDiff_ite_smoothedMax hδ hg hc).exists_orderIso_eq_contDiff_symm hn'
+    (fun x ↦ zero_lt_one.trans_le (h1 x)) (by
+      refine tendsto_id.congr' ?_
+      filter_upwards [eventually_le_atBot c] with y hy
+      simp [not_lt.2 hy]) (by
+      refine tendsto_atTop_mono (fun x ↦ ?_) tendsto_id
+      split_ifs
+      exacts [le_smoothedMax_left hδ _ _, le_rfl])
+  have h1e : ∀ x, 1 ≤ deriv e x := by rw [he]; exact h1
+  refine ⟨e, he, he ▸ contDiff_ite_smoothedMax hδ hg hc, hes, h1e,
+    fun y ↦ e.deriv_symm_pos (zero_lt_one.trans_le (h1e _)), fun h2 x ↦ ?_⟩
+  rw [he]
+  exact iteratedDeriv_two_ite_smoothedMax_nonneg hδ hgc (hg.of_le (WithTop.coe_le_coe.2 h2)) hc x
 
 end ite
 

@@ -267,13 +267,9 @@ theorem exists_orderIso_bentSurroundReparam (hτ : τ < 3 / 64) (hg₀ : ContDif
   have hc : g (-1 - 64 * τ) + 1 < -1 - 64 * τ := by
     simp only [g, show (1 + (-1 - 64 * τ)) / 64 = -τ by ring, hτg]
     linarith
-  obtain ⟨e, he, hes⟩ := exists_orderIso_ite_smoothedMax one_pos hgc hg (by simp) hc
-  have h1 : ∀ y, 1 ≤ deriv e y := fun y ↦ by
-    rw [he]; exact one_le_deriv_ite_smoothedMax one_pos hgc (hg.differentiable (by simp)) hc y
-  refine ⟨e, he.trans bentSurroundReparam_eq.symm, he ▸ contDiff_ite_smoothedMax one_pos hg hc,
-    hes, h1, fun y ↦ ?_, fun y ↦ e.deriv_symm_pos (zero_lt_one.trans_le (h1 _))⟩
-  rw [he]
-  exact iteratedDeriv_two_ite_smoothedMax_nonneg one_pos hgc (hg.of_le (by simp)) hc y
+  obtain ⟨e, he, hed, hes, h1, hes', h2⟩ :=
+    exists_orderIso_ite_smoothedMax one_pos hgc hg (by simp) hc
+  exact ⟨e, he.trans bentSurroundReparam_eq.symm, hed, hes, h1, h2 (by simp), hes'⟩
 
 variable (k m) in
 /-- **The smoothed maximum inside the bent hypersurface.** For `γ` and `g₀ : ℝ → ℝ`, the
