@@ -109,7 +109,10 @@ It then defines the bent leaf itself, a radius over the height `R`:
   `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, its slope is at least the smaller of
   `√(log (struweOverR v))` and `1 / d`
   (`SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`), and `ρ |ρ''| ≤ C / d²` for an
-  absolute `C` (`SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`);
+  absolute `C` (`SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`). Where
+  `(R - H) / δ ≤ 1`, the profile `ρ = δ * A ((R - H) / δ)` has `|ρ ρ''| ≤ C` for an absolute `C`
+  (`SymplecticGeometry.exists_abs_mul_axisStruweLeaf_mul_iteratedDeriv_two_le`), as `ρ ρ''` is
+  `A A''` at `(R - H) / δ`;
 * its margin `d² / 50`, under `82 K δ ≤ ℓ d³` (which forces `0 < ℓ`,
   `SymplecticGeometry.pos_of_mul_exp_mul_le_mul_pow`), at every height `R > 0` where it is at most
   `ℓ d³ / 2` (`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`), proved piece by piece:
@@ -1053,6 +1056,25 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
         have : K ≠ 0 := (exp_pos _).ne'
         field_simp; ring
       _ ≤ (2 + 90 * C₀) / d ^ 2 := by rw [add_div]; linarith
+
+/-- **The cylinder and the turn.** There is an absolute `C` such that for `0 < δ` and every `R` with
+`(R - H) / δ ≤ 1`, `|ρ R ρ''(R)| ≤ C`, where `ρ R = δ A ((R - H) / δ)` and
+`A = SymplecticGeometry.axisStruweLeaf`: `ρ ρ''` is `A A''` at `(R - H) / δ`, and `0 < A ≤ 2`
+there. -/
+theorem exists_abs_mul_axisStruweLeaf_mul_iteratedDeriv_two_le :
+    ∃ C, ∀ δ > 0, ∀ H R : ℝ, (R - H) / δ ≤ 1 →
+      |δ * axisStruweLeaf ((R - H) / δ) *
+        iteratedDeriv 2 (fun R ↦ δ * axisStruweLeaf ((R - H) / δ)) R| ≤ C := by
+  obtain ⟨C, hC⟩ := exists_abs_iteratedDeriv_two_axisStruweLeaf_le
+  refine ⟨2 * C, fun δ hδ H R hv ↦ ?_⟩
+  rw [iteratedDeriv_two_const_mul_comp_sub_div_const,
+    show δ * axisStruweLeaf ((R - H) / δ) * (iteratedDeriv 2 axisStruweLeaf ((R - H) / δ) / δ) =
+      axisStruweLeaf ((R - H) / δ) * iteratedDeriv 2 axisStruweLeaf ((R - H) / δ) by
+    field_simp, abs_mul]
+  have hA₀ : 0 ≤ axisStruweLeaf ((R - H) / δ) :=
+    le_trans (by norm_num) (le_axisStruweLeaf _)
+  rw [abs_of_nonneg hA₀]
+  exact mul_le_mul (axisStruweLeaf_le_two hv) (hC _) (abs_nonneg _) (by norm_num)
 
 /-! ### The margin -/
 

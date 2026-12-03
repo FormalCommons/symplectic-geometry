@@ -24,6 +24,10 @@ line `y = 1 + D' r` to the standard leaf `r = √(y² - 1) / 8`. This file joins
   takes place.
 * `SymplecticGeometry.lineSqrtJoin γ' ℓ' y` is
   `sqrtJoinFamily (fun ℓ'' R ↦ (R - ℓ'') / d') 0 γ' ℓ₁ ℓ' y`.
+* For `γ' ∈ (0, 1 / 100]`, `ℓ₁` lies in the range of the labels `ℓ'` below
+  (`SymplecticGeometry.lineSqrtJoinCenter_mem_Icc`), and `1 < ℓ₁ (1 + η' / 2) ≤ √(1 + 16 γ'²)`
+  (`SymplecticGeometry.one_lt_lineSqrtJoinCenter_mul`,
+  `SymplecticGeometry.lineSqrtJoinCenter_mul_le_sqrt`).
 
 For `γ' ∈ (0, 1 / 100]` and `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]`:
 
@@ -146,6 +150,39 @@ theorem one_le_of_lineSqrtJoinCenter_mul_le (hγ : γ' ∈ Ioc 0 (1 / 100))
   have := lineSqrtJoinCenter_mul hγ
   have := mul_pos (sqrtJoinScale_pos hγ.1) (one_pos.trans_le (one_le_lineSqrtJoinCenter hγ))
   linarith
+
+/-- For `γ' ∈ (0, 1 / 100]`, the center `ℓ₁ = lineSqrtJoinCenter γ'` lies in the range
+`[ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` of the labels `ℓ'` of this file, with
+`η' = sqrtJoinScale γ'`. -/
+theorem lineSqrtJoinCenter_mem_Icc (hγ : γ' ∈ Ioc 0 (1 / 100)) :
+    lineSqrtJoinCenter γ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
+      (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 100)) := by
+  have hℓ := one_le_lineSqrtJoinCenter hγ
+  have hη := sqrtJoinScale_pos hγ.1
+  constructor <;> nlinarith
+
+/-- For `γ' ∈ (0, 1 / 100]`, `1 < ℓ₁ (1 + η' / 2)`, as `1 ≤ ℓ₁` and `0 < η'`. Here
+`ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem one_lt_lineSqrtJoinCenter_mul (hγ : γ' ∈ Ioc 0 (1 / 100)) :
+    1 < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2) := by
+  have hℓ := one_le_lineSqrtJoinCenter hγ
+  have hη := sqrtJoinScale_pos hγ.1
+  nlinarith
+
+/-- For `γ' ∈ (0, 1 / 100]`, `ℓ₁ (1 + η' / 2) ≤ √(1 + 16 γ'²)`: `ℓ₁ (1 + η' / 2)` is
+`1 + 3 η' ℓ₁ / 2 ≤ 1 + 3 η'`, and `η' ≤ γ'² / 1000`. Here `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
+theorem lineSqrtJoinCenter_mul_le_sqrt (hγ : γ' ∈ Ioc 0 (1 / 100)) :
+    lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2) ≤ √(1 + 16 * γ' ^ 2) := by
+  have hℓ := one_le_lineSqrtJoinCenter hγ
+  have hℓη := lineSqrtJoinCenter_mul hγ
+  have hη := sqrtJoinScale_pos hγ.1
+  have hη₁ := sqrtJoinScale_le hγ
+  have hη₂ := sqrtJoinScale_le_one_div_thousand hγ
+  have hx : lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2) ≤ 1 + 3 * sqrtJoinScale γ' := by
+    nlinarith
+  refine le_sqrt_of_sq_le (le_trans (pow_le_pow_left₀ (by nlinarith) hx 2) ?_)
+  nlinarith
 
 /-- At `α = 0` and `ℓ = ℓ₁ = lineSqrtJoinCenter γ'`, the label of `sqrtJoinFamily` is `1`. -/
 theorem sqrtBendLabel_zero_lineSqrtJoinCenter (hγ : γ' ∈ Ioc 0 (1 / 100)) (u : ℝ) :
