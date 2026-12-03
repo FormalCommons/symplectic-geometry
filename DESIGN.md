@@ -2394,9 +2394,10 @@ complete target and a function on the whole half-space.
   map of the normal bundle from
   `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`); and
   `Geometry/Manifold/DifferentialForm/Flow/Family.lean`
-  (named like Tau Ceti's file: the rescaling of a form by a local
-  time-dependent flow, for the constant family of a form, and the slices of
-  pullbacks along `Prod.map id f`; `Gray.lean` uses Tau Ceti's
+  (named like Tau Ceti's file: the slices of
+  pullbacks along `Prod.map id f`; the rescaling of a form by a local
+  time-dependent flow is Tau Ceti's `mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`;
+  `Gray.lean` uses Tau Ceti's
   `…_exp_integral_smul_of_forall_mem_uIcc` along one trajectory, and the
   preservation of a closed form with closed contractions is Tau Ceti's, in
   its `Flow/TimeDependent.lean`), and, named like Tau Ceti's files,
