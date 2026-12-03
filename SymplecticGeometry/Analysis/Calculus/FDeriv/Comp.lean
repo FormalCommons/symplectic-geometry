@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.SecondDerivative
+import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!
 # Derivatives of a composite
@@ -23,6 +24,15 @@ norm:
 `‖D²(g ∘ f)(x)‖ ≤ ‖D²g(f x)‖ ‖Df(x)‖² + ‖Dg(f x)‖ ‖D²f(x)‖`
 
 (`SymplecticGeometry.norm_fderiv_fderiv_comp_le`).
+
+For a function `H : 𝕜 × 𝕜 → G` of two coordinates and `φ : E → 𝕜 × 𝕜`, the bounds are taken
+component by component instead: if the first derivatives of `φ.1` and `φ.2` at `x` have norms
+at most `a` and `b`, then `‖D(H ∘ φ)(x)‖ ≤ a ‖Hₛ‖ + b ‖Hₜ‖`
+(`SymplecticGeometry.norm_fderiv_comp_le_of_norm_fderiv_fst_snd_le`), and if moreover their second
+derivatives have norms at most `c` and `d`, then, over `ℝ` or `ℂ`,
+`‖D²(H ∘ φ)(x)‖ ≤ c ‖Hₛ‖ + d ‖Hₜ‖ + a² ‖Hₛₛ‖ + 2 a b ‖Hₛₜ‖ + b² ‖Hₜₜ‖`
+(`SymplecticGeometry.norm_fderiv_fderiv_comp_le_of_norm_fderiv_fst_snd_le`), where `Hₛ`, `Hₜ`,
+`Hₛₛ`, `Hₛₜ`, `Hₜₜ` are the partial derivatives of `H` at `φ x`.
 
 For `ℓ : F → (F →L G)` and `τ : E → F`, Mathlib's `HasFDerivAt.clm_comp` and
 `HasFDerivAt.comp` give the derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`
@@ -89,6 +99,88 @@ theorem norm_fderiv_fderiv_comp_le {g : F → G} {f : E → F} (hg : ContDiffAt 
     _ ≤ ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * (‖fderiv 𝕜 f x‖ * ‖v‖) * (‖fderiv 𝕜 f x‖ * ‖w‖) +
         ‖fderiv 𝕜 g (f x)‖ * (‖fderiv 𝕜 (fderiv 𝕜 f) x‖ * ‖v‖ * ‖w‖) := by gcongr
     _ = _ := by ring
+
+/-- **The derivative of a function of two coordinates.** Let `φ : E → 𝕜 × 𝕜` be differentiable
+at `x`, and `H : 𝕜 × 𝕜 → G` differentiable at `φ x`, with partial derivatives
+`Hₛ = DH(φ x)(1, 0)` and `Hₜ = DH(φ x)(0, 1)`. If the derivatives at `x` of the two components
+of `φ` have norms at most `a` and `b`, then the derivative of `H ∘ φ` at `x` has norm at most
+`a ‖Hₛ‖ + b ‖Hₜ‖`. -/
+theorem norm_fderiv_comp_le_of_norm_fderiv_fst_snd_le {H : 𝕜 × 𝕜 → G} {φ : E → 𝕜 × 𝕜}
+    {a b : ℝ} (hH : DifferentiableAt 𝕜 H (φ x)) (hφ : DifferentiableAt 𝕜 φ x)
+    (ha : ‖fderiv 𝕜 (fun y ↦ (φ y).1) x‖ ≤ a) (hb : ‖fderiv 𝕜 (fun y ↦ (φ y).2) x‖ ≤ b) :
+    ‖fderiv 𝕜 (H ∘ φ) x‖ ≤ a * ‖fderiv 𝕜 H (φ x) (1, 0)‖ + b * ‖fderiv 𝕜 H (φ x) (0, 1)‖ := by
+  have ha0 : 0 ≤ a := (norm_nonneg _).trans ha
+  have hb0 : 0 ≤ b := (norm_nonneg _).trans hb
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  have h1 := (fderiv 𝕜 (fun y ↦ (φ y).1) x).le_of_opNorm_le ha v
+  have h2 := (fderiv 𝕜 (fun y ↦ (φ y).2) x).le_of_opNorm_le hb v
+  rw [fderiv.fst hφ, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst'] at h1
+  rw [fderiv.snd hφ, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_snd'] at h2
+  rw [fderiv_comp x hH hφ, ContinuousLinearMap.comp_apply, ← Prod.mk.eta (p := fderiv 𝕜 φ x v),
+    ContinuousLinearMap.apply_mk_eq_smul_add_smul]
+  refine (norm_add_le_of_le (norm_smul_le _ _) (norm_smul_le _ _)).trans ?_
+  calc _ ≤ a * ‖v‖ * ‖fderiv 𝕜 H (φ x) (1, 0)‖ + b * ‖v‖ * ‖fderiv 𝕜 H (φ x) (0, 1)‖ := by
+        gcongr
+    _ = _ := by ring
+
+/-- **The second derivative of a function of two coordinates.** Over `ℝ` or `ℂ`, let
+`φ : E → 𝕜 × 𝕜` be `C²` at `x`, and `H : 𝕜 × 𝕜 → G` be `C²` at `φ x`, with first partial
+derivatives `Hₛ`, `Hₜ` and second partial derivatives `Hₛₛ`, `Hₛₜ`, `Hₜₜ` there. If the first
+derivatives at `x` of the two components of `φ` have norms at most `a` and `b`, and their second
+derivatives norms at most `c` and `d`, then the second derivative of `H ∘ φ` at `x` has norm at
+most `c ‖Hₛ‖ + d ‖Hₜ‖ + a² ‖Hₛₛ‖ + 2 a b ‖Hₛₜ‖ + b² ‖Hₜₜ‖`. -/
+theorem norm_fderiv_fderiv_comp_le_of_norm_fderiv_fst_snd_le [IsRCLikeNormedField 𝕜]
+    {H : 𝕜 × 𝕜 → G} {φ : E → 𝕜 × 𝕜} {a b c d : ℝ} (hH : ContDiffAt 𝕜 2 H (φ x))
+    (hφ : ContDiffAt 𝕜 2 φ x) (ha : ‖fderiv 𝕜 (fun y ↦ (φ y).1) x‖ ≤ a)
+    (hb : ‖fderiv 𝕜 (fun y ↦ (φ y).2) x‖ ≤ b)
+    (hc : ‖fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).1)) x‖ ≤ c)
+    (hd : ‖fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x‖ ≤ d) :
+    ‖fderiv 𝕜 (fderiv 𝕜 (H ∘ φ)) x‖ ≤
+      c * ‖fderiv 𝕜 H (φ x) (1, 0)‖ + d * ‖fderiv 𝕜 H (φ x) (0, 1)‖ +
+        (a ^ 2 * ‖fderiv 𝕜 (fderiv 𝕜 H) (φ x) (1, 0) (1, 0)‖ +
+          2 * a * b * ‖fderiv 𝕜 (fderiv 𝕜 H) (φ x) (1, 0) (0, 1)‖ +
+          b ^ 2 * ‖fderiv 𝕜 (fderiv 𝕜 H) (φ x) (0, 1) (0, 1)‖) := by
+  have ha0 : 0 ≤ a := (norm_nonneg _).trans ha
+  have hb0 : 0 ≤ b := (norm_nonneg _).trans hb
+  have hc0 : 0 ≤ c := (norm_nonneg (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).1)) x)).trans hc
+  have hd0 : 0 ≤ d := (norm_nonneg (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x)).trans hd
+  have hd1 := hφ.differentiableAt (by norm_num)
+  have hsymm := hH.isSymmSndFDerivAt (by simp)
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v w ↦ ?_
+  -- The first and second derivatives of `φ` are the pairs of those of its components.
+  have e1 (u : E) : fderiv 𝕜 φ x u =
+      (fderiv 𝕜 (fun y ↦ (φ y).1) x u, fderiv 𝕜 (fun y ↦ (φ y).2) x u) := by
+    rw [fderiv.fst hd1, fderiv.snd hd1, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd']
+  have e2 : fderiv 𝕜 (fderiv 𝕜 φ) x v w =
+      (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).1)) x v w,
+        fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x v w) := by
+    have h1 := (ContinuousLinearMap.fst 𝕜 𝕜 𝕜).fderiv_fderiv_comp_apply hφ v w
+    have h2 := (ContinuousLinearMap.snd 𝕜 𝕜 𝕜).fderiv_fderiv_comp_apply hφ v w
+    simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd'] at h1 h2
+    rw [h1, h2]
+  set B := fderiv 𝕜 (fderiv 𝕜 H) (φ x)
+  set L := fderiv 𝕜 H (φ x)
+  rw [TauCeti.fderiv_fderiv_comp_apply hH hφ, e1, e1, e2, B.apply_mk_eq_smul_add_smul,
+    add_apply, smul_apply,
+    smul_apply, (B (1, 0)).apply_mk_eq_smul_add_smul,
+    (B (0, 1)).apply_mk_eq_smul_add_smul, L.apply_mk_eq_smul_add_smul, hsymm (0, 1) (1, 0)]
+  have h1 (u : E) := (fderiv 𝕜 (fun y ↦ (φ y).1) x).le_of_opNorm_le ha u
+  have h2 (u : E) := (fderiv 𝕜 (fun y ↦ (φ y).2) x).le_of_opNorm_le hb u
+  have h3 := (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).1)) x).le_of_opNorm₂_le_of_le hc
+    (le_refl ‖v‖) (le_refl ‖w‖)
+  have h4 := (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x).le_of_opNorm₂_le_of_le hd
+    (le_refl ‖v‖) (le_refl ‖w‖)
+  have hs (r : 𝕜) (u : G) {R : ℝ} (h : ‖r‖ ≤ R) : ‖r • u‖ ≤ R * ‖u‖ :=
+    (norm_smul_le r u).trans (by gcongr)
+  have hrow (r : 𝕜) {R : ℝ} (hr : ‖r‖ ≤ R) (P Q : G) :
+      ‖r • (fderiv 𝕜 (fun y ↦ (φ y).1) x w • P + fderiv 𝕜 (fun y ↦ (φ y).2) x w • Q)‖ ≤
+        R * (a * ‖w‖ * ‖P‖ + b * ‖w‖ * ‖Q‖) :=
+    (hs _ _ hr).trans (mul_le_mul_of_nonneg_left
+      (norm_add_le_of_le (hs _ _ (h1 w)) (hs _ _ (h2 w))) ((norm_nonneg r).trans hr))
+  refine (norm_add_le_of_le (norm_add_le_of_le (hrow _ (h1 v) _ _) (hrow _ (h2 v) _ _))
+    (norm_add_le_of_le (hs _ _ h3) (hs _ _ h4))).trans (le_of_eq ?_)
+  ring
 
 /-- **The derivative of `w ↦ ℓ (τ w) ∘L Dτ(w)`.** For `ℓ : F → (F →L G)` differentiable at
 `τ x`, and `τ` and its derivative differentiable at `x`, the map `w ↦ ℓ (τ w) ∘L Dτ(w)` has at `x`
