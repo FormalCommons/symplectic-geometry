@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
 
 /-!
-# Restricting the scalars of `C^n` sections and coordinate changes
+# Restricting the scalars of `C^n` sections and of coordinate expressions of fibrewise linear maps
 
 Let `𝕜'` be a normed algebra over `𝕜`, and let `B` be a manifold modelled on a normed space `EB`
 over both fields. Tau Ceti's `ContMDiffSection.restrictScalars` regards a `C^n` section of a fibre
