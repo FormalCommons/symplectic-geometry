@@ -358,9 +358,7 @@ theorem slope_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ × ℝ �
   rw [fderiv_comp_deriv x hH hγ] at E1
   generalize deriv γ x = v at *
   obtain ⟨v₁, v₂⟩ := v
-  have hv : ((v₁, v₂) : ℝ × ℝ) = v₁ • ((1 : ℝ), (0 : ℝ)) + v₂ • ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  rw [hv, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at E1
+  rw [ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul] at E1
   field_simp
   linear_combination -E1
 
@@ -388,8 +386,7 @@ theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ
     intro h0
     have E1 := deriv_eq_zero_of_eventually_nhdsGE hf'
     rw [fderiv_comp_deriv x (hH.differentiableAt two_ne_zero) (hγ.differentiableAt two_ne_zero),
-      show deriv γ x = (deriv γ x).2 • ((0 : ℝ), (1 : ℝ)) by ext <;> simp [h0], map_smul,
-      smul_eq_mul] at E1
+      ← Prod.mk.eta (p := deriv γ x), ContinuousLinearMap.apply_mk_eq_smul_add_smul, h0] at E1
     exact hγ' (Prod.ext h0 (by simpa [hβ] using E1))
   have hc := slope_eq_of_curve (hγ.differentiableAt two_ne_zero) hv₁
     (hH.differentiableAt two_ne_zero) hβ hHγ
