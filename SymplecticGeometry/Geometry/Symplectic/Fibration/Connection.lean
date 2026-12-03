@@ -454,8 +454,7 @@ theorem IsVerticallyClosed.mpullback_parallelTransportIn
   -- It holds between two times of an interval that `γ` maps into the base set of one
   -- trivialization.
   exact hγ.continuous.induction₂_of_mapsTo_nhds
-    (fun b ↦ (trivializationAt EB (TangentSpace IB) b).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt' b)) R
+    (FiberBundle.eventually_mem_baseSet_trivializationAt EB (TangentSpace IB)) R
     (fun _ _ _ hmaps _ hu _ hv _ _ ↦
       h.mpullback_parallelTransportIn_of_mapsTo_baseSet hfp hA hD hf hγ' _ hmaps hu hv)
     s t b₁ b₂ hs₁ ht₂

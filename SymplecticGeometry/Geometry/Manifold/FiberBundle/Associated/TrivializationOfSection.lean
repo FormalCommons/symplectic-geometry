@@ -82,7 +82,6 @@ theorem contMDiffOn_trivializationOfSection [LieGroup IG n G]
   rw [Trivialization.compHomeomorph_source, (trivializationOfSection σ hU hσ).source_eq,
     baseSet_trivializationOfSection] at hx₀
   set b₀ := (h.symm x₀).proj
-  have hb₀ := mem_baseSet_trivializationAt G P b₀
   -- Near `x₀`, the fibre coordinate is `g⁻¹ • w`, where `w` is the fibre coordinate in the
   -- preferred chart of `P ×_G F` at `b₀` and `g` the coordinate of `σ` in that of `P`.
   have hσx : ContMDiffAt (IB.prod IF) (IB.prod IG) n
@@ -95,7 +94,7 @@ theorem contMDiffOn_trivializationOfSection [LieGroup IG n G]
       (fun x ↦ (trivializationOfSection σ hU hσ (h.symm x)).2) x₀ := by
     refine (hg.inv.smul hA).congr_of_eventuallyEq ?_
     filter_upwards [(hproj x₀).continuousAt
-      ((trivializationAt G P b₀).open_baseSet.mem_nhds hb₀)] with x hx
+      (FiberBundle.eventually_mem_baseSet_trivializationAt G P b₀)] with x hx
     exact trivializationOfSection_snd_eq_inv_smul σ hU hσ hx
   refine (((hproj x₀).prodMk hsnd).congr_of_eventuallyEq (.of_forall fun x ↦ ?_)).contMDiffWithinAt
   rw [Trivialization.compHomeomorph_apply]

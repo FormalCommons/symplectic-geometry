@@ -83,7 +83,7 @@ theorem ContMDiffAt.tangentEnd_of_mfderiv (hf : ContMDiffAt I J n f x₀) (hmn :
   refine ContMDiffAt.of_clm_apply ?_ hC
     ⟨P.postcomp E, fun T ↦ ContinuousLinearMap.ext fun v ↦ hP (T v)⟩
   refine (((contMDiffAt_hom_bundle _).1 hB).2.clm_comp hD).congr_of_eventuallyEq ?_
-  have hsrc := (trivializationAt E (TangentSpace I) x₀).open_baseSet.mem_nhds hx
+  have hsrc := FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x₀
   have htgt := hf.continuousAt.eventually_mem_baseSet_trivializationAt F (TangentSpace J)
   -- In coordinates, `D ∘ A = B ∘ D` near `x₀`, read off the relation `df ∘ A = B ∘ df`.
   filter_upwards [hsrc, htgt, hAB] with x hx' hy' hx''

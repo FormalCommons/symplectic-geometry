@@ -207,7 +207,7 @@ theorem continuousAt_inTangentCoordinates_of_continuous [CompleteSpace 𝕜] {G 
   let e := trivializationAt E (TangentSpace I) (g x₀)
   have hΩ : g ⁻¹' e.baseSet ∈ 𝓝 x₀ :=
     hg.continuousAt.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (g x₀)))
+      (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) (g x₀))
   refine ((Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp hϕ e).continuousAt
     hΩ).congr_of_eventuallyEq ?_
   filter_upwards [hΩ] with x hx

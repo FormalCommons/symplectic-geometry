@@ -315,8 +315,8 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
   have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 hπ.ne') hασ
   -- Centred Darboux charts whose sources lie in base sets of trivializations of `P`.
   obtain ⟨D, c, hc⟩ := exists_centeredDarbouxCharts_source_subset hE hσ hJ
-    (U := fun p ↦ (trivializationAt Circle P p).baseSet) fun p ↦
-      (trivializationAt Circle P p).open_baseSet.mem_nhds (mem_baseSet_trivializationAt Circle P p)
+    (U := fun p ↦ (trivializationAt Circle P p).baseSet)
+    (FiberBundle.eventually_mem_baseSet_trivializationAt Circle P)
   -- The frames over the balls of radius `D.radius` in the charts, rotated from the preferred
   -- local sections of `P`, which are smooth on the base sets.
   have hsec (x : M) : ContMDiffOn I (I.prod (𝓡 1)) ∞ (fun y ↦ ManifoldTotalSpace.homeomorph

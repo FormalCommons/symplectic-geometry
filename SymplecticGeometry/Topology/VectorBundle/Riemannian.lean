@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.VectorBundle.Riemannian
 
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Trivializations of a continuous Riemannian bundle, read in a Euclidean space
@@ -50,7 +51,7 @@ theorem exists_injective_norm_trivializationAt_le (x : B) :
   refine ⟨c • T, ?_, ?_⟩
   · intro v w hvw
     simpa [T, hc.ne'] using hvw
-  filter_upwards [hCev, e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E x)]
+  filter_upwards [hCev, FiberBundle.eventually_mem_baseSet_trivializationAt F E x]
     with y hy hyb v
   have h1 : ‖(e ⟨y, v⟩).2‖ ≤ C * ‖v‖ := by
     rw [← e.continuousLinearMapAt_apply_of_mem (R := ℝ) hyb]

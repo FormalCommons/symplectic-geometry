@@ -12,6 +12,7 @@ import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.Compactness.Compact
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -185,7 +186,8 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
     have he₁ : x₀ ∈ e₁.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
     have he₂ : g x₀ ∈ e₂.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g x₀)
     have ht : e₁.baseSet ∩ g ⁻¹' e₂.baseSet ∈ 𝓝[K] x₀ := inter_mem (mem_nhdsWithin_of_mem_nhds
-      (e₁.open_baseSet.mem_nhds he₁)) (hg x₀ hx₀ (e₂.open_baseSet.mem_nhds he₂))
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F₁ E₁ x₀))
+      (hg x₀ hx₀ (FiberBundle.eventually_mem_baseSet_trivializationAt F₂ E₂ (g x₀)))
     -- `L` read in the trivializations, as a family of maps `F₁ →L[ℝ] F₂`.
     set M : X → F₁ →L[ℝ] F₂ := fun x ↦
       ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x (g x₀) (g x) (L x) with hM

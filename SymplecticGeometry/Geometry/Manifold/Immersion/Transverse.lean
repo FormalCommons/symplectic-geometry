@@ -85,8 +85,7 @@ theorem ContMDiffAt.eventually_injective_mfderiv_and_notMem_range
     (hcoord x (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x)
       (FiberBundle.mem_baseSet_trivializationAt E' (TangentSpace J) (f x))).2 ⟨hinj, hZx⟩
   have hBn := hB.preimage_mem_nhds (ContinuousLinearMap.isOpen_injective.mem_nhds hB0)
-  have hxn := e₁.open_baseSet.mem_nhds
-    (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x)
+  have hxn := FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x
   have hyn := hf.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)
   filter_upwards [hBn, hxn, hyn] with y hy hx hfy
   exact (hcoord y hx hfy).1 hy

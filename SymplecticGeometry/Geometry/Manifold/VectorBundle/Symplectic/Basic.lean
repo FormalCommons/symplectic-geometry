@@ -756,7 +756,7 @@ theorem exists_contMDiff_bilinForm_eq_smul_of_finrank_eq_two [ContMDiffVectorBun
     e.localFrame_apply_of_mem_baseSet b hx
   refine ((hωn' (hs 0) (hs 1)).div₀ (hωn (hs 0) (hs 1)) ?_).congr_of_eventuallyEq ?_
   · simpa only [hs' hx₀] using (hω x₀).apply_basis_ne_zero (hωs x₀) (e.basisAt b hx₀)
-  · filter_upwards [e.open_baseSet.mem_nhds hx₀] with x hx
+  · filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F V x₀] with x hx
     have hne := (hω x).apply_basis_ne_zero (hωs x) (e.basisAt b hx)
     simp only [Pi.div_apply, hs' hx]
     rw [eq_div_iff hne, ← smul_eq_mul, ← LinearMap.smul_apply, ← LinearMap.smul_apply, ← hr]
