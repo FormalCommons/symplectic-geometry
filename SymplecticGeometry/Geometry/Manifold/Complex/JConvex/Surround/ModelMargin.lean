@@ -516,10 +516,10 @@ theorem differentiable_bentSurroundMax (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : D
     ((hg₀ _).hasDerivAt.comp_hasFDerivAt p (((contDiff_bentSurroundLevel hγ).comp
       contDiff_shape).differentiable (by simp) p).hasFDerivAt)).differentiableAt
 
-/-- **The smoothed maximum inside the bent hypersurface has no critical point on its zero level
-set.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with `0 < g₀'` everywhere and
-`g₀ 0 = 64 γ² + 2`, the differential of `bentSurroundMax k m γ g₀` does not vanish at any `p`
-where `bentSurroundLevel γ (shape p) = 0`. -/
+/-- **The smoothed maximum inside the bent hypersurface has no critical point where the function
+inside the bent hypersurface vanishes.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with
+`0 < g₀'` everywhere and `g₀ 0 = 64 γ² + 2`, the differential of `bentSurroundMax k m γ g₀`
+does not vanish at any `p` where `bentSurroundLevel γ (shape p) = 0`. -/
 theorem fderiv_bentSurroundMax_ne_zero (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : Differentiable ℝ g₀)
     (hg₀' : ∀ y, 0 < deriv g₀ y) (h0 : g₀ 0 = 64 * γ ^ 2 + 2)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
@@ -596,39 +596,35 @@ theorem eq_zero_of_fderiv_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100))
 /-- **The level `-1` of the surrounding function inside the bent hypersurface is regular.** For
 `γ ∈ (0, 1 / 100]`, `0 < τ`, `g₀` differentiable with `0 < g₀'` everywhere and
 `g₀ 0 = 64 γ² + 2`, and `e` an order isomorphism of `ℝ` equal to `bentSurroundReparam τ g₀` whose
-inverse is differentiable with nowhere vanishing derivative, the differential of
+inverse has nowhere vanishing derivative, the differential of
 `e⁻¹ ∘ bentSurroundMax k m γ g₀` does not vanish at any `p` where this function is `-1`. -/
 theorem fderiv_symm_bentSurroundMax_ne_zero (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
     (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 < deriv g₀ y) (h0 : g₀ 0 = 64 * γ ^ 2 + 2)
-    {e : ℝ ≃o ℝ} (he : ⇑e = bentSurroundReparam τ g₀) (hes : Differentiable ℝ e.symm)
-    (hes' : ∀ y, deriv e.symm y ≠ 0)
+    {e : ℝ ≃o ℝ} (he : ⇑e = bentSurroundReparam τ g₀) (hes' : ∀ y, deriv e.symm y ≠ 0)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hp : e.symm (bentSurroundMax k m γ g₀ p) = -1) :
-    fderiv ℝ (⇑e.symm ∘ bentSurroundMax k m γ g₀) p ≠ 0 := by
-  rw [((hes _).hasDerivAt.comp_hasFDerivAt p
-    (differentiable_bentSurroundMax hγ hg₀ p).hasFDerivAt).fderiv, smul_ne_zero_iff]
-  exact ⟨hes' _, fderiv_bentSurroundMax_ne_zero hγ hg₀ hg₀' h0
-    ((symm_bentSurroundMax_eq_neg_one_iff hγ hτ (strictMono_of_deriv_pos hg₀') h0 he p).1 hp)⟩
+    fderiv ℝ (⇑e.symm ∘ bentSurroundMax k m γ g₀) p ≠ 0 :=
+  (TauCeti.fderiv_scalar_comp_eq_zero_iff (differentiable_bentSurroundMax hγ hg₀ p)
+    (hes' _)).not.2 (fderiv_bentSurroundMax_ne_zero hγ hg₀ hg₀' h0
+      ((symm_bentSurroundMax_eq_neg_one_iff hγ hτ (strictMono_of_deriv_pos hg₀') h0 he p).1 hp))
 
 /-- **The critical points of the surrounding function inside the bent hypersurface.** For
 `γ ∈ (0, 1 / 100]`, `0 < τ < r₀²` with `r₀ = κ₀ δ` the radius of the cylinder of the bent leaf,
 `g₀` differentiable with `0 < g₀'` everywhere, `g₀ (-τ) = -5` and `g₀ 0 = 64 γ² + 2`, and `e`
-an order isomorphism of `ℝ` equal to `bentSurroundReparam τ g₀` whose inverse is differentiable
-with nowhere vanishing derivative, every critical point `p` of `e⁻¹ ∘ bentSurroundMax k m γ g₀`
+an order isomorphism of `ℝ` equal to `bentSurroundReparam τ g₀` whose inverse has nowhere
+vanishing derivative, every critical point `p` of `e⁻¹ ∘ bentSurroundMax k m γ g₀`
 with `s ≤ 4` at which this function is at most `-1` is `0`. -/
 theorem eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
     (hτr : τ < (axisTurnRadius * bentHandleScale γ) ^ 2) (hg₀ : Differentiable ℝ g₀)
     (hg₀' : ∀ y, 0 < deriv g₀ y) (hτg : g₀ (-τ) = -5) (h0 : g₀ 0 = 64 * γ ^ 2 + 2)
-    {e : ℝ ≃o ℝ} (he : ⇑e = bentSurroundReparam τ g₀) (hes : Differentiable ℝ e.symm)
-    (hes' : ∀ y, deriv e.symm y ≠ 0)
+    {e : ℝ ≃o ℝ} (he : ⇑e = bentSurroundReparam τ g₀) (hes' : ∀ y, deriv e.symm y ≠ 0)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 ≤ 4)
     (hp : e.symm (bentSurroundMax k m γ g₀ p) ≤ -1)
     (hd : fderiv ℝ (⇑e.symm ∘ bentSurroundMax k m γ g₀) p = 0) : p = 0 := by
   have hm := strictMono_of_deriv_pos hg₀'
-  rw [((hes _).hasDerivAt.comp_hasFDerivAt p
-    (differentiable_bentSurroundMax hγ hg₀ p).hasFDerivAt).fderiv, smul_eq_zero] at hd
   refine eq_zero_of_fderiv_bentSurroundMax_eq_zero hγ hτr hg₀ hg₀' hτg hs ?_
-    (hd.resolve_left (hes' _))
+    ((TauCeti.fderiv_scalar_comp_eq_zero_iff (differentiable_bentSurroundMax hγ hg₀ p)
+      (hes' _)).1 hd)
   rcases hp.lt_or_eq with h | h
   · exact ((symm_bentSurroundMax_lt_neg_one_iff hγ hτ hm h0 he p).1 h).le
   · exact ((symm_bentSurroundMax_eq_neg_one_iff hγ hτ hm h0 he p).1 h).le
