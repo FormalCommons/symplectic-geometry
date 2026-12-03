@@ -34,8 +34,8 @@ operator norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartL_le`)
 the complex-antilinear part also makes it a continuous real-linear map into the
 complex-antilinear operators, `ContinuousLinearMap.complexAntilinearPartCLM`, again of operator
 norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartCLM_le`); the same holds for
-the complex-linear part, as `ContinuousLinearMap.complexLinearPartCLM` into the complex-linear
-operators (`ContinuousLinearMap.norm_complexLinearPartCLM_le`).
+Tau Ceti's `ContinuousLinearMap.complexLinearPartL`, the complex-linear part as a continuous map
+into the complex-linear operators (`ContinuousLinearMap.norm_complexLinearPartL_le`).
 
 For complex normed spaces with the real structure they restrict to, a continuous
 complex-antilinear operator is also a continuous real-linear one, by Mathlib's
@@ -268,25 +268,12 @@ theorem norm_complexAntilinearPartCLM_le :
     ‖(complexAntilinearPartCLM : (E →L[ℝ] F) →L[ℝ] E →L⋆[ℂ] F)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
-/-- The complex-linear part, as a continuous real-linear map from the real-linear operators to
-the complex-linear ones. -/
-noncomputable def complexLinearPartCLM : (E →L[ℝ] F) →L[ℝ] E →L[ℂ] F :=
-  LinearMap.mkContinuous
-    { toFun := complexLinearPart
-      map_add' := complexLinearPart_add
-      map_smul' := complexLinearPart_smul }
-    1 fun Ψ ↦ by simpa using norm_complexLinearPart_le Ψ
-
-@[simp]
-theorem complexLinearPartCLM_apply (Ψ : E →L[ℝ] F) :
-    complexLinearPartCLM Ψ = Ψ.complexLinearPart :=
-  (rfl)
-
-/-- The complex-linear part, as a continuous real-linear map into the complex-linear operators,
-has operator norm at most `1`. -/
-theorem norm_complexLinearPartCLM_le :
-    ‖(complexLinearPartCLM : (E →L[ℝ] F) →L[ℝ] E →L[ℂ] F)‖ ≤ 1 :=
-  LinearMap.mkContinuous_norm_le _ zero_le_one _
+/-- Tau Ceti's `ContinuousLinearMap.complexLinearPartL`, the complex-linear part as a continuous
+real-linear map into the complex-linear operators, has operator norm at most `1`. -/
+theorem norm_complexLinearPartL_le :
+    ‖(complexLinearPartL : (E →L[ℝ] F) →L[ℝ] E →L[ℂ] F)‖ ≤ 1 :=
+  opNorm_le_bound _ zero_le_one fun Ψ ↦ by
+    simpa using norm_complexLinearPart_le Ψ
 
 end CompatibleReal
 
