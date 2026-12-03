@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Axis
 
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
@@ -997,8 +998,7 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
       1 / 10 < (R - ℓ) / δ - struweLineOffset d →
       bendLeaf δ ℓ d R * |iteratedDeriv 2 (bendLeaf δ ℓ d) R| ≤ C / d ^ 2 := by
   obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
-  have hC₀₀ : 0 ≤ C₀ := by
-    simpa using (iteratedDeriv_two_smoothedAbs_nonneg zero_le_one 0).trans (hC₀ 1 one_pos 0)
+  have hC₀₀ : 0 ≤ C₀ := nonneg_of_iteratedDeriv_two_smoothedAbs_le one_pos (hC₀ 1 one_pos 0)
   refine ⟨2 + 90 * C₀, fun δ hδ d hd ℓ R hv ↦ ?_⟩
   obtain ⟨hd, hd₂⟩ := hd
   have hd2 : 0 < d ^ 2 := by positivity
@@ -1011,9 +1011,7 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
   have hvH : v = (R - H) / δ := by simp only [v, H]; rw [div_sub' hδ.ne', sub_sub]
   set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)
   set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d
-  have hg₂: ∀ R, iteratedDeriv 2 g R = 0 := fun R ↦ by
-    rw [show g = fun R ↦ -ℓ / d + d⁻¹ * R by funext R; simp only [g]; field_simp; ring,
-      iteratedDeriv_two_linear]
+  have hg₂ : ∀ R, iteratedDeriv 2 g R = 0 := iteratedDeriv_two_sub_const_div_const ℓ d
   have hbound : 0 ≤ (2 + 90 * C₀) / d ^ 2 := by positivity
   rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
   · -- On the line, `ρ'' = 0`.
