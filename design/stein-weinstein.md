@@ -3825,8 +3825,10 @@ containing `ι '' closedBall 0 1`:
       `2 * √(log x) ≤ struweShape 1 1 0 x ≤ 2 * x * √(log x)` for
       `1 ≤ x` and `struweOverR v ≤ exp (v ^ 2 / 4)`, about 250 lines,
       blocked by nothing open.
-    - `exists_axisTurnProfile` (the profile `Q` with the properties
-      above) and its margin `1 / 5` over `R` for `7 ≤ c`, about 200
+    - `axisTurn` (the profile `Q` with the properties above, each a
+      lemma about it), its value `axisTurnRadius` on `Iic (-2 / 9)`,
+      and its margin `1 / 5` over `R` for `7 ≤ c`
+      (`isShapeLevelMarginAt_axisTurn_sub`), about 200
       lines, blocked by the building issue of
       `isShapeLevelMarginAt_shapeGraphOverR_iff`.
     - The margin `1 / 10` of `shapeGraphOverR fun y ↦ struweOverR (y - c)`
@@ -12374,14 +12376,14 @@ containing `ι '' closedBall 0 1`:
     the route of `exists_modelSurround`, and is for #13192. Over `R`, the
     pieces in order are:
     1. *The cylinder* `r = κ₀ * δ` for `R ≤ H - 2 * δ / 9`, with `κ₀` the
-       radius factor of `exists_axisTurnProfile` (#12412) and `H` the
+       radius factor `axisTurnRadius` of `axisTurn` (#12412) and `H` the
        height of #12494, where the Struwe piece leaves its vertical
        tangent. Its margin is `1 / 2` (`isShapeLevelMarginAt_snd`).
        `H > ℓ₁ > 1`, since `H = ℓ₁ + δ * Ψ γ` with `Ψ γ ≥ d * K / 4`
        (#12909). So the cylinder covers the core disc `R ≤ 1`.
     2. *The turn, the Struwe piece and its line*: `bendLeaf δ ℓ₁ d`
-       (#12494), up to `R = ℓ₁ * (1 + η / 2)`. It is the turn of
-       `exists_axisTurnProfile`, then `struweShape δ K (ℓ₁ + d * K * δ)`
+       (#12494), up to `R = ℓ₁ * (1 + η / 2)`. It is the turn
+       `axisTurn`, then `struweShape δ K (ℓ₁ + d * K * δ)`
        read over `R`, then the line `R = ℓ₁ + d * r`. Its margin
        `d ^ 2 / 50` at every `R > 0` with
        `bendLeaf δ ℓ₁ d R ≤ ℓ₁ * d ^ 3 / 2` is that of #12494, which
@@ -12437,7 +12439,7 @@ containing `ι '' closedBall 0 1`:
     `r = δ` of the book's Theorem 4.2. As in the fix of *The corner of
     the hypersurface in Theorem 4.2* in `ERRATA.md`, it stays on a
     thinner cylinder `r = κ₀ * δ`, `κ₀ < 1`, and turns up over `R` along
-    the profile of `exists_axisTurnProfile` (#12412). It reaches the
+    the profile `axisTurn` (#12412). It reaches the
     Struwe piece above `δ`, so the corner
     point `(R, r) = (H, δ)` is not on it. The margin there is `1 / 10`
     at every point, with explicit constants, and needs no new lemma.

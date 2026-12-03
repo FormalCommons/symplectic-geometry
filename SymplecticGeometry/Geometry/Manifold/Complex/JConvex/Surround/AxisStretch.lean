@@ -71,17 +71,22 @@ rises from `0` to `1 / 18` on `[-2 / 9, 0]` and falls back to `0` on `[21 / 100,
   `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, and the bounds on the truncation
   (`TauCeti.concaveTruncation_le_self`, `TauCeti.sub_sq_div_le_concaveTruncation`) give
   `999 / 1000 - 1 / 81 ≤ κ₀ ≤ 999 / 1000` (`SymplecticGeometry.axisTurnRadius_mem_Icc`).
-* `SymplecticGeometry.exists_axisTurnProfile`: `Q` is smooth and nondecreasing, equal to `κ₀`
-  on `(-∞, -2 / 9]`, to `999 / 1000 + v / 18` on `[0, 21 / 100]` and to a constant in
-  `[1.0106, 1.0113]` on `[11 / 50, ∞)`; `0 ≤ Q' ≤ 1 / 18`, `Q' = 0` off `(-2 / 9, 11 / 50)`,
-  `Q'' ≤ 1 / 2`, and `Q'' ≤ 0` on `[0, ∞)`. For `7 ≤ c` the curve `r = Q (y - c)` has the
-  margin `1 / 5` at every `y > 0`, by `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`:
-  `Q'` vanishes unless `y > c - 2 / 9 ≥ 61 / 9`, so `Q' / y ≤ 1 / 100`, and `Q'' ≤ 1 / 2` with
-  `Q ≤ 1.0113` leaves room in the curvature conditions. Its witness is
-  `SymplecticGeometry.axisTurn`, written in closed form through the truncation, and each of these
-  properties is also a lemma about `axisTurn` (`SymplecticGeometry.contDiff_axisTurn`,
-  `SymplecticGeometry.axisTurn_eqOn_Ici`, `SymplecticGeometry.isShapeLevelMarginAt_axisTurn_sub`
-  and their neighbours), with the end value written as `axisTurn (11 / 50)`.
+* `SymplecticGeometry.axisTurn`: the turn `Q`, written in closed form through the truncation.
+  It is smooth (`SymplecticGeometry.contDiff_axisTurn`) and nondecreasing
+  (`SymplecticGeometry.monotone_axisTurn`). It equals `κ₀` on `(-∞, -2 / 9]`
+  (`SymplecticGeometry.axisTurn_eqOn_Iic`), `999 / 1000 + v / 18` on `[0, 21 / 100]`
+  (`SymplecticGeometry.axisTurn_eqOn_Icc`), and its value `axisTurn (11 / 50)`, which lies in
+  `[1.0106, 1.0113]`, on `[11 / 50, ∞)` (`SymplecticGeometry.axisTurn_eqOn_Ici`,
+  `SymplecticGeometry.axisTurn_end_mem_Icc`). Its slope satisfies `0 ≤ Q' ≤ 1 / 18`
+  (`SymplecticGeometry.deriv_axisTurn_mem_Icc`) and vanishes off `(-2 / 9, 11 / 50)`
+  (`SymplecticGeometry.deriv_axisTurn_eq_zero`); `Q'' ≤ 1 / 2`
+  (`SymplecticGeometry.deriv_deriv_axisTurn_le`), and `Q'' ≤ 0` on `[0, ∞)`
+  (`SymplecticGeometry.deriv_deriv_axisTurn_nonpos`).
+* `SymplecticGeometry.isShapeLevelMarginAt_axisTurn_sub`: for `7 ≤ c` the curve
+  `r = Q (y - c)` has the margin `1 / 5` at every `y > 0`, by
+  `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff`: `Q'` vanishes unless
+  `y > c - 2 / 9 ≥ 61 / 9`, so `Q' / y ≤ 1 / 100`, and `Q'' ≤ 1 / 2` with `Q ≤ 1.0113` leaves
+  room in the curvature conditions.
 
 The leaf near the axis joins the turn to the Struwe piece by a smoothed minimum of width
 `w = 1 / 2000`.
@@ -378,8 +383,8 @@ theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (h
 /-- **The radius factor `κ₀` of the cylinders near the axis.** It is
 `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, that is `999 / 1000 - f 0` for the
 ramp `f = Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)` on `[-2 / 9, 0]` of slope `1 / 18`,
-`f x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18`: the value of the turn of
-`SymplecticGeometry.exists_axisTurnProfile` on `(-∞, -2 / 9]`. -/
+`f x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18`: the value of the turn
+`SymplecticGeometry.axisTurn` on `(-∞, -2 / 9]`. -/
 def axisTurnRadius : ℝ :=
   999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18
 
@@ -397,7 +402,7 @@ theorem axisTurnRadius_mem_Icc : axisTurnRadius ∈ Icc (999 / 1000 - 1 / 81) (9
   constructor <;> linarith
 
 /-- The margin `1 / 5` of the curve `r = Q (y - c)` over the height, for a turn `Q` with the
-bounds of `SymplecticGeometry.exists_axisTurnProfile`. -/
+bounds of `SymplecticGeometry.axisTurn`. -/
 private theorem isShapeLevelMarginAt_axisTurn {Q : ℝ → ℝ} (hQ : ContDiff ℝ 2 Q) {c y : ℝ}
     (hc : 7 ≤ c) (hy : 0 < y) (hQ₀ : 49 / 50 ≤ Q (y - c)) (hQ₁ : Q (y - c) ≤ 1.0113)
     (hd : deriv Q (y - c) ∈ Icc 0 (1 / 18)) (hd₀ : y - c ≤ -2 / 9 → deriv Q (y - c) = 0)
@@ -445,8 +450,7 @@ private theorem axisTurnRadius_eq :
   rw [axisTurnRadius_def, Real.concaveTruncationRamp_def]
   ring
 
-/-- **The turn off the cylinders near the axis**, the witness `Q` of
-`SymplecticGeometry.exists_axisTurnProfile`: `κ₀ + f₁ v - f₂ (v - 11 / 50)` for
+/-- **The turn off the cylinders near the axis**: `κ₀ + f₁ v - f₂ (v - 11 / 50)` for
 `κ₀ = SymplecticGeometry.axisTurnRadius` and the ramps
 `f₁ = Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)` and
 `f₂ = Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18)`, that is
@@ -599,27 +603,6 @@ theorem isShapeLevelMarginAt_axisTurn_sub {c y : ℝ} (hc : 7 ≤ c) (hy : 0 < y
   exact isShapeLevelMarginAt_axisTurn (contDiff_axisTurn.of_le (by simp)) hc hy
     (by have := h.1; norm_num at this ⊢; linarith) h.2 (deriv_axisTurn_mem_Icc _)
     (fun h ↦ deriv_axisTurn_eq_zero fun h' ↦ by linarith [h'.1]) (deriv_deriv_axisTurn_le _)
-
-/-- **The turn off the cylinders near the axis.** There is a smooth nondecreasing `Q : ℝ → ℝ`
-equal to `κ₀ = SymplecticGeometry.axisTurnRadius` on `(-∞, -2 / 9]`, to `999 / 1000 + v / 18`
-on `[0, 21 / 100]` and to a constant `κ₁ ∈ [1.0106, 1.0113]` on `[11 / 50, ∞)`, whose slope lies
-in `[0, 1 / 18]` and vanishes outside `(-2 / 9, 11 / 50)`, and whose second derivative is at most
-`1 / 2` everywhere and at most `0` on `[0, ∞)`. For `7 ≤ c` the curve `r = Q (y - c)` over the
-height `y` has the margin `1 / 5` at every point `(y ^ 2, Q (y - c) ^ 2)` with `y > 0`. -/
-theorem exists_axisTurnProfile :
-    ∃ Q : ℝ → ℝ, ContDiff ℝ ∞ Q ∧ Monotone Q ∧ EqOn Q (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) ∧
-      EqOn Q (fun v ↦ 999 / 1000 + v / 18) (Icc 0 (21 / 100)) ∧
-      (∃ κ₁ ∈ Icc (1.0106 : ℝ) 1.0113, EqOn Q (fun _ ↦ κ₁) (Ici (11 / 50))) ∧
-      (∀ v, deriv Q v ∈ Icc 0 (1 / 18)) ∧ (∀ v ∉ Ioo (-2 / 9) (11 / 50), deriv Q v = 0) ∧
-      (∀ v, deriv (deriv Q) v ≤ 1 / 2) ∧ (∀ v, 0 ≤ v → deriv (deriv Q) v ≤ 0) ∧
-      ∀ c, 7 ≤ c → ∀ y, 0 < y →
-        IsShapeLevelMarginAt (1 / 5) (shapeGraphOverR fun y ↦ Q (y - c))
-          (y ^ 2, Q (y - c) ^ 2) :=
-  ⟨axisTurn, contDiff_axisTurn, monotone_axisTurn, axisTurn_eqOn_Iic, axisTurn_eqOn_Icc,
-    ⟨_, axisTurn_end_mem_Icc, axisTurn_eqOn_Ici⟩, deriv_axisTurn_mem_Icc,
-    fun _ ↦ deriv_axisTurn_eq_zero, deriv_deriv_axisTurn_le, fun _ ↦ deriv_deriv_axisTurn_nonpos,
-    fun _ hc _ hy ↦ isShapeLevelMarginAt_axisTurn_sub hc hy⟩
-
 
 /-- The Struwe piece `struweOverR v` for `v > 0`, clamped to `1` for `v ≤ 0`: the first argument
 of the smoothed minimum `SymplecticGeometry.axisLeaf`. -/
