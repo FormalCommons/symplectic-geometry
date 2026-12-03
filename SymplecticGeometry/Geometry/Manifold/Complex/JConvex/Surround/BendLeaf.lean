@@ -15,9 +15,9 @@ Eliashberg's Theorem 4.1 (Lemma 4.31) by the line `ℓ + d r`. This file proves 
 Struwe's shape that place the crossing of the two: for `0 < d ≤ 1 / 2`, `K = exp (4 / d²)` and
 `S = struweShape δ K (ℓ + d K δ)`, the Struwe piece through the line at `K δ`,
 
-* `SymplecticGeometry.struweShape_apply_self`: Struwe's shape with value `c` at `K δ` is
-  `c - δ P₀ K` at `δ`, where `P₀ = struweShape 1 1 0` is the shape of width `1` vanishing at `1`;
-* `SymplecticGeometry.struweShape_one_one_zero_exp_le`: `P₀ K ≤ 3 K d / 4`. The integral
+* `SymplecticGeometry.struweShape_one_one_zero_exp_le`: `P₀ K ≤ 3 K d / 4`, where
+  `P₀ = struweShape 1 1 0` is the shape of width `1` vanishing at `1`, so that `S` is
+  `ℓ + d K δ - δ P₀ K` at `δ` (`SymplecticGeometry.struweShape_apply_self`). The integral
   `∫ u in 1..K, 1 / √(log u)` is split at `K₁ = exp (4 / (5 d / 4)²) ≤ K / 10`: up to `K₁` it is
   at most `5 d K₁ / 4` (`SymplecticGeometry.integral_one_div_sqrt_log_div_le`), and beyond, the
   integrand is at most `5 d / 8`;
@@ -47,20 +47,6 @@ namespace SymplecticGeometry
 open Real Set
 
 variable {δ d K : ℝ}
-
-/-- For `δ > 0` and `K ≥ 1`, Struwe's shape with value `c` at `K δ` takes the value
-`c - δ * struweShape 1 1 0 K` at `δ`: it rises from `δ` to `K δ` by `δ` times the rise of the shape
-of width `1` from `1` to `K`. -/
-theorem struweShape_apply_self (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :
-    struweShape δ K c δ = c - δ * struweShape 1 1 0 K := by
-  have e := congrFun (struweShape_eq_mul_struweShape_one hδ.ne' K c) δ
-  rw [div_self hδ.ne'] at e
-  have h := struweShape_eq_struweShape_apply_mul one_pos hK (K' := 1) le_rfl (c / δ) hK
-  have hK' : struweShape 1 K (c / δ) K = c / δ := by
-    simpa using struweShape_apply_mul 1 K (c / δ)
-  rw [hK', mul_one, struweShape_eq_add_struweShape_zero] at h
-  rw [e, show struweShape 1 K (c / δ) 1 = c / δ - struweShape 1 1 0 K by linarith, mul_sub,
-    mul_div_cancel₀ _ hδ.ne']
 
 /-- For `0 < d ≤ 1 / 2`, Struwe's shape of width `1` vanishing at `1` is at most `3 K d / 4` at
 `K = exp (4 / d²)`. -/
@@ -120,7 +106,7 @@ theorem linear_add_le_struweShape_of_mem_Icc (hd : 0 < d) (hd₂ : d ≤ 1 / 2) 
     (by rw [segment_eq_Icc hδK.le]; exact hr)
   -- At `δ`, the gap is at least `K δ d / 4 - d δ`.
   have hP := struweShape_one_one_zero_exp_le hd hd₂
-  have e := struweShape_apply_self hδ hK1 c
+  have e := struweShape_apply_self hδ.ne' K c
   -- At `K δ / 2`, the slope of Struwe's shape is at most `3 d / 5`.
   have h₂ := struweShape_sub_struweShape_le hδ hK1 c hδK (by linarith : K * δ / 2 ≤ K * δ)
   rw [struweShape_apply_mul] at h₂
