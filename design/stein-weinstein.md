@@ -15028,8 +15028,10 @@ sets `C : J → Set (ι → ℝ)` with `C j ⊆ U` and `φ '' C j ⊆ (e j).sour
 Then `ψ` is `C^1`-close to `φ` within `ε` along `(e, C)` when, for each
 `j` and `x ∈ C j`, `ψ x ∈ (e j).source`, `‖e j (ψ x) - e j (φ x)‖ < ε`
 and `‖fderiv ℝ (e j ∘ ψ) x - fderiv ℝ (e j ∘ φ) x‖ < ε`. Using
-`chartAt E (φ x)` at each `x` instead would not do: the sources of
-`chartAt` may shrink along `φ '' K`, and then no `ψ ≠ φ` need be close.
+`chartAt E (φ x)` at each `x` instead would not do: neither the sizes of
+the sources of `chartAt` nor the derivatives of the chart maps need be
+uniform along `φ '' K`, so a fixed `ε` would not describe a neighbourhood
+of `φ` in the `C^1` topology.
 For maps into `ι → ℂ` closeness on `K` is the plain condition on values
 and `fderiv` at the points of `K`. The charts are holomorphic, so the
 complex structure read in each is multiplication by `Complex.I`.
@@ -15053,21 +15055,26 @@ complex structure read in each is multiplication by `Complex.I`.
 
   Issue 19d2, a holomorphic chart near a totally real compact set.
   `ContMDiffOn.exists_pos_injOn_of_near`: let `φ` be `C^1` on `U`, injective
-  on `U`, with maximal totally real tangent images on `U`, and `K ⊆ U`
-  compact. There is `ε > 0` such that, for every `G : M → ι → ℂ`
-  holomorphic (`MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ)`) on an open
-  `V ⊇ φ '' K` with `G ∘ φ` `C^1`-close on `K` within `ε` to
-  `fun x i ↦ (x i : ℂ)`, there is an open `V'` with `φ '' K ⊆ V' ⊆ V`,
-  `G` injective on `V'` and `mfderiv` of `G` bijective at each point of
-  `V'`. Proof: the restriction of the complex-linear `mfderiv G (φ x)` to
+  on `U`, with maximal totally real tangent images on `U`, and `K ⊆ K' ⊆ U`
+  compact with `K ⊆ interior K'`. There is `ε > 0`, depending on `K'`,
+  such that, for every `G : M → ι → ℂ` holomorphic
+  (`MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ)`) on an open `V ⊇ φ '' K'` with
+  `G ∘ φ` `C^1`-close on `K'` within `ε` to `fun x i ↦ (x i : ℂ)`, there is
+  an open `V'` with `φ '' K ⊆ V' ⊆ V`, `G` injective on `V'` and `mfderiv`
+  of `G` bijective at each point of `V'`. Closeness at the points of `K`
+  alone would not do: for `K = {0} ∪ {1/m}` in `ℝ ⊆ ℂ`, a `G` equal to
+  `z - d` near `1/N` and to `z` elsewhere, with `d = 1/N - 1/(N+1)`, is
+  `C^1`-close on `K` and not injective on `K`. Proof: the restriction of the complex-linear `mfderiv G (φ x)` to
   the tangent image of `φ` at `x` is close to the real inclusion, whose
   range is maximal totally real in `ι → ℂ`, so its range is maximal totally
   real too (the linear lemma that 19d1 uses); a complex-linear map whose range
   contains a maximal totally real subspace is surjective, hence bijective
-  by dimension, and bijectivity is open. `G ∘ φ` is injective on `K`:
-  pairs farther apart than a Lebesgue number `δ` of a cover of `K` by
-  balls in `U` are separated once `2 ε < δ`, and on each ball Mathlib's
-  `ApproximatesLinearOn.injOn` applies. Tau Ceti's
+  by dimension, and bijectivity is open. `G ∘ φ` is injective on `K`: fix
+  `δ > 0` with the closed ball of radius `δ` about each point of `K` inside
+  `K'`; pairs in `K` at distance at least `δ` are separated once `2 ε < δ`,
+  and on each ball the real part of `G ∘ φ` is within `ε` in `fderiv` of
+  the identity, so by the mean value inequality on the convex ball
+  Mathlib's `ApproximatesLinearOn.injOn` applies to it. Tau Ceti's
   `isLocalDiffeomorphAt_of_bijective_mfderiv` makes `G` injective near
   each point of `φ '' K`, and Mathlib's `Set.InjOn.exists_isOpen_superset`
   gives `V'`. Expected size: 250 lines.
@@ -15079,10 +15086,12 @@ complex structure read in each is multiplication by `Complex.I`.
   `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
   `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` `C^1`-close to `φ` within
   `ε` along `(e, C)`, and maximal totally real tangent images of `ψ` at the
-  points of `⋃ j, C j`. Proof: with `K = ⋃ j, C j`, issue 19d4 applied to
-  each coordinate `x ↦ (x i : ℂ)` on a compact neighbourhood `K'` of `K`
-  in `U` gives `G` as in 19d2, a biholomorphism of `V'` onto an open set
-  containing the compact `(G ∘ φ) '' K'`; issue 19a (through
+  points of `⋃ j, C j`. Proof: with `K = ⋃ j, C j`, take compact
+  `K' ⊆ K'' ⊆ U` with `K ⊆ interior K'` and `K' ⊆ interior K''`. Issue
+  19d4 applied to each coordinate `x ↦ (x i : ℂ)` on `K''`, with the `ε`
+  that 19d2 gives for `(K', K'')`, yields `G` as in 19d2, a biholomorphism
+  of `V' ⊇ φ '' K'` onto an open set containing the compact
+  `(G ∘ φ) '' K'`; issue 19a (through
   `EuclideanSpace.equiv`) gives an analytic `T`, `C^1`-close to `G ∘ φ` on
   `K'` and with values in `G '' V'` there; `G⁻¹` is holomorphic, hence
   `C^ω` (Tau Ceti's `DifferentiableOn.analyticOnNhd_of_finiteDimensional`
@@ -15102,9 +15111,14 @@ complex structure read in each is multiplication by `Complex.I`.
   Harvey and Wells has three steps, which issue 19e splits into building
   issues.
   (a) An extension `F₀` of `f ∘ φ⁻¹` to a neighbourhood of `φ '' K` whose
-  `∂̄` vanishes to order `k` along `φ '' U`: in a holomorphic chart, the
-  complex Taylor extension of order `k` of `f` in coordinates adapted to
-  `φ` (Tau Ceti's `IsTotallyRealEmbedding.exists_adaptedChart`); the local
+  `∂̄` vanishes to order `k` along `φ '' U`: in a holomorphic chart `e`,
+  the complex Taylor extensions `Φ` of order `k` of `e ∘ φ` and `F₁` of
+  `f`, of the form `Σ_{|α| ≤ k} ∂^α g(x) (i y)^α / α!` at `x + i y`, have
+  `∂̄` vanishing to order `k` along `y = 0`; `dΦ` is bijective there, since
+  `φ` is totally real, so `Φ` has a local inverse, and `F₁ ∘ Φ⁻¹ ∘ e` is
+  the local extension. (Tau Ceti's
+  `IsTotallyRealEmbedding.exists_adaptedChart` does not serve: its chart
+  is not holomorphic and is exact only to first order.) The local
   extensions are glued by a partition of unity, two of them differing by
   a function that vanishes to order `k + 1`.
   (b) A strictly plurisubharmonic `ρ ≥ 0` near `φ '' K`, comparable to the
