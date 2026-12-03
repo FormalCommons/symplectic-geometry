@@ -26,6 +26,8 @@ of a compact set, injective with bijective complex differential: it is a holomor
 
 ## Main results
 
+* `ContinuousLinearMap.norm_piMap_le`: for the sup norms, the operator norm of a product map is
+  at most a common bound on the norms of its components.
 * `ContinuousLinearMap.surjective_of_norm_restrictScalars_comp_sub_lt`: a complex-linear map
   `D : E → ι → ℂ` is surjective once, composed with some real-linear `T : (ι → ℝ) → E`, it is
   within `1 / 2` of the inclusion of the real points.
