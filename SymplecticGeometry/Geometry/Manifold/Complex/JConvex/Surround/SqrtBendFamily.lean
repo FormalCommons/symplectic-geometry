@@ -750,21 +750,21 @@ theorem abs_iteratedDeriv_two_sqrtJoinFamily_le {A : ℝ → ℝ → ℝ} {C : �
   have hline : ∀ c e : ℝ, iteratedDeriv 2 (fun R ↦ (R - c) / e) R = 0 := fun c e ↦ by
     rw [show (fun R ↦ (R - c) / e) = fun R ↦ -c / e + e⁻¹ * R by funext R; field_simp; ring,
       iteratedDeriv_two_linear]
-  rw [(sqrtJoinFamily_eventuallyEq_smoothedMin hγ hℓ hd hℓ' hm hA hR).iteratedDeriv_eq 2,
-    iteratedDeriv_two_smoothedMin_weighted (by fun_prop) (by fun_prop), hline, hline]
+  have h := abs_iteratedDeriv_two_smoothedMin_sub_le (f := fun R ↦ (R - ℓ') / d')
+    (g := fun R ↦ (R - sqrtBendLabel α γ ℓ u) / D) (x := R) (by fun_prop) (by fun_prop) hw.le
+    (hC _) 0
   have e₁ : deriv (fun R ↦ (R - ℓ') / d') R = 1 / d' := by simp
   have e₂ : deriv (fun R ↦ (R - sqrtBendLabel α γ ℓ u) / D) R = 1 / D := by simp
-  rw [e₁, e₂]
-  set s := iteratedDeriv 2 (smoothedAbs w) ((R - sqrtBendLabel α γ ℓ u) / D - (R - ℓ') / d')
-  have hs₀ : 0 ≤ s := iteratedDeriv_two_smoothedAbs_nonneg hw.le _
+  rw [hline, hline, e₁, e₂, sub_self, abs_zero, max_self, zero_add, sub_zero] at h
+  rw [(sqrtJoinFamily_eventuallyEq_smoothedMin hγ hℓ hd hℓ' hm hA hR).iteratedDeriv_eq 2]
+  have hC₀ : 0 ≤ C := by
+    have := (iteratedDeriv_two_smoothedAbs_nonneg hw.le 0).trans (hC 0)
+    rwa [le_div_iff₀ hw, zero_mul] at this
   have hlo : 1 / D ≤ 1 / d' := one_div_le_one_div_of_le hd₀ (by linarith [hd.2])
   have hhi : 1 / d' ≤ 2 / D := by rw [div_le_div_iff₀ hd₀ hD]; linarith [hd.1]
   have hsq : (1 / d' - 1 / D) ^ 2 ≤ (2 / D) ^ 2 :=
     pow_le_pow_left₀ (by linarith) (by linarith [one_div_pos.2 hD]) 2
-  have hs₁ : s ≤ C / w := hC _
-  have h := mul_le_mul hs₁ hsq (sq_nonneg _) (hs₀.trans hs₁)
-  rw [show C * (2 / D) ^ 2 / (2 * w) = C / w * (2 / D) ^ 2 / 2 by field_simp, abs_le]
-  constructor <;> nlinarith [mul_nonneg hs₀ (sq_nonneg (1 / d' - 1 / D))]
+  exact h.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq hC₀) (by positivity))
 
 /-- **The second derivative beyond the join.** For `γ > 0`, `ℓ > 0` and
 `R > ℓ + 2 η ℓ`, the second derivative of the leaf `u` of `sqrtJoinFamily A α γ ℓ` at `R` is
