@@ -439,13 +439,16 @@ Expected size: 400 lines each for issues 10–12.
 
 ### `Geometry/Manifold/Complex/JConvex/Surround/`
 
-Cieliebak–Eliashberg's $J$-convex surrounding: a domain
-$W=\{\varphi\le0\}$ with $J$-convex boundary, together with a totally real
-disc $\Delta$ attached to $\partial W$ along its boundary sphere, has
-arbitrarily small neighbourhoods $\{\psi\le0\}$ with $J$-convex boundary,
-where $\psi$ agrees with a convex reparametrization of $\varphi$ away from
-$\Delta$ and has one new
-critical point, of index $\dim\Delta$, on $\Delta$. It is what issue 19
+Cieliebak–Eliashberg's $J$-convex surrounding: given a domain
+$W=\{\varphi\le0\}$ with $J$-convex boundary and a totally real
+disc $\Delta$ attached to $\partial W$ along its boundary sphere, for every
+open $U\supseteq\Delta$ there is $\psi$ whose sublevel $\{\psi\le0\}$ has
+$J$-convex boundary, contains $\Delta$ in its interior and agrees with $W$
+outside $U$, where $\psi$ is a convex reparametrization of $\varphi$
+outside $U$ and has one new
+critical point, of index $\dim\Delta$, on $\Delta$. That $W$ lies in
+$\{\psi\le0\}$ is not asserted (see *Comparison with `φ`* below).
+It is what issue 19
 needs to extend a Stein function across a handle. The work is more than one
 file of 1000 lines, so it is a folder. Each file is in `SymplecticGeometry`,
 on a complex manifold as in *Signs and setting*.
@@ -13639,8 +13642,10 @@ containing `ι '' closedBall 0 1`:
   design does not say whether such a correction exists.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
-  `IsJOrthogonallyAttached.exists_surround`, Cieliebak–Eliashberg's
-  Theorem 8.4 (§8.2) in the form of *The statements* above. The book
+  `IsJOrthogonallyAttached.exists_surround`, a weaker form of
+  Cieliebak–Eliashberg's Theorem 8.4 (§8.2), as *The statements* above
+  give it: `W ⊆ {ψ ≤ 0}` is not asserted, so its docstring does not
+  claim Theorem 8.4 unqualified. The book
   deduces Theorem 8.4 from its Theorem 8.5 through Lemma 8.7 and
   Corollary 8.9. The design follows the proof of Theorem 8.5 instead,
   for one disc and the integrable `J` of this section, and states
@@ -13683,9 +13688,215 @@ containing `ι '' closedBall 0 1`:
   reparametrization of `Ψst` (row 14d8), so it repeats
   steps 1–3 with the further data that 14d20 gives.
 
+**Across one critical level (#13650).** What rows 14d and 14e give to
+the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
+parameter space, which is the route of issue 19 (#13643, item 2), and
+what rows 14f–14h add. The book's text was not at hand for this
+section. Its account of Theorem 8.5 as that proof uses it is taken from
+#13643. Nothing below rests on the wording of Theorem 8.5: the needs are
+those of the steps after the surrounding, as this design states them
+(row 18f, and the identification of the new sublevel with the
+cobordism).
+
+Setting. As issue 19 applies 14d and 14e: `φ` is the Morse function of
+the elementary cobordism, shifted so that the lower boundary of the
+handle is the level `0`, and `{φ ≤ 0}` is Stein for `J`. The disc `ι` is
+the part of the stable disc of `p = ι 0` above that level. `M` is the
+open set on which the integrable `J` of Proposition 8.12 (#13649) is
+defined, a neighbourhood of `{φ ≤ 0} ∪ ι '' closedBall 0 1`. Let
+`φ ≥ a₀` hold on the cobordism, and let `[a₀, a₁]`, `a₁ < 0`, be a range
+of regular values on which `J` is the old structure, `X` is
+`dCLiouvilleField φ`, and `ω` is `ω_φ`. This is the lower Stein germ.
+
+What the steps after the surrounding need (#13643, item 2), and what is
+there:
+
+1. *A strictly plurisubharmonic function on a neighbourhood of the
+   collar and the disc.* `exists_surround` gives `ψ` strictly
+   plurisubharmonic on `{ψ ≤ 0}`, which contains the disc in its
+   interior. The library's `IsManifoldStrictlyPlurisubharmonicAt.eventually`
+   then makes `ψ` strictly plurisubharmonic on an open set around
+   `{ψ ≤ 0}`. Given.
+2. *A regular level surrounding the collar and the disc.* `0` is a
+   regular value of `ψ`, the disc lies in `{ψ < 0}`, and every point of
+   `{φ ≤ 0}` outside `U` lies in `{ψ ≤ 0}`, since `h 0 = 0` and `h` is
+   increasing. Inside `U`, `{φ ≤ 0} ⊆ {ψ ≤ 0}` is not given (see
+   *Comparison with `φ`*). The identification of sublevels does not need
+   it: the new sublevel has to contain only the collar `{φ ≤ a₁}`, and
+   that lies outside `U` once `U ⊆ {φ > β}` for some `β` with
+   `a₁ < β < 0`. Such a `U` exists, since the
+   disc lies in `{φ ≥ 0}`, and `exists_surround` takes any open `U`
+   around the disc. Given, for that `U`.
+3. *The given function, up to a target reparametrization, near the
+   boundary of the neighbourhood.* `ψ =ᶠ[𝓝 x] h ∘ φ` for `x ∉ U`.
+   Given.
+4. *The given function itself on a smaller neighbourhood of the collar.*
+   Not given: outside `U` the function is `h ∘ φ` and not `φ`, and
+   `h⁻¹` is concave, so `h⁻¹ ∘ ψ` need not be plurisubharmonic. Row 14h
+   adds it below (target normalization).
+5. *No critical point besides the new one.* `exists_surround_critical`
+   gives, in `U ∩ {ψ ≤ 0}`, only `ι 0` and critical points of `φ`, near
+   which `ψ = h ∘ φ`. Outside `U` the critical points of `ψ` are those of
+   `φ`. Given.
+6. *The given function near the disc, and its Weinstein germ.* Not given,
+   and not to be had from lemmas after 14e. Near the disc, `ψ` is the
+   model read through the chart `Φ` of 14d13, not `φ`. Near the
+   attaching sphere it differs from `h ∘ φ` even inside `{φ ≤ 0}`,
+   where 14d19 and 14d20 change the function on `W₀ ∪ Φ '' H γ'`. The
+   index and the radial monotonicity of 14e do not identify the stable
+   disc of `dCLiouvilleField ψ`. Changing the Kähler metric
+   `ω_ψ(·, J ·)` near the disc changes the gradient and leaves the index
+   and the radial monotonicity unchanged. The gradient is tangent to the
+   disc exactly where `dψ` vanishes on the orthogonal complement of the
+   tangent space of the disc, which depends on the metric. Rows
+   14f and 14g give the stable disc. The Weinstein germ is the open
+   point below.
+
+**Target normalization (row 14h).** It is stated for any `φ`, `ψ` and
+`h`, so it waits for none of 14d–14g. Applied to the surrounding, it
+needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
+
+- The real function. For smooth `h` with `0 < deriv h` and
+  `0 ≤ iteratedDeriv 2 h` everywhere, and `α < β`, there are `A > 0`, a
+  real `c₀` and a smooth `κ : ℝ → ℝ` with `0 < deriv κ`,
+  `0 ≤ iteratedDeriv 2 κ`, `κ y = y` for `y ≤ α`, and
+  `κ y = A * h y + c₀` for `β ≤ y`. Proof: take
+  `A = 1 + 1 / deriv h α`, so that `1 ≤ A * deriv h y` for `y ≥ α`, and a
+  smooth monotone `χ` that is `0` up to `α` and `1` from `β` on. Let
+  `κ' = 1 + χ * (A * deriv h - 1)`, which is positive and monotone on
+  `[α, ∞)` as a product of two nonnegative monotone functions, and let
+  `κ y = y` up to `α` and `κ y = α + ∫ α..y, κ'` beyond. Then `c₀` is
+  `κ β - A * h β`.
+- The function. With `φ`, `ψ`, `h` and `U` as in `exists_surround`,
+  `a₁ ≤ α < β < 0` and `U ∩ {x | φ x ≤ β} = ∅`, take `κ`, `A`, `c₀` as
+  above for `α` and some `β' ∈ Ioo α β`, and put
+  `ψ' x = if φ x ≤ β then κ (φ x) else A * ψ x + c₀`. A point with
+  `φ x = β` lies outside `U`, so near it `ψ = h ∘ φ` (item 3) and
+  `φ > β'`, and the two expressions agree there.
+  So `ψ'` is smooth and `ψ' = φ` on `{φ ≤ α}`. It is strictly
+  plurisubharmonic on `{φ ≤ β}`, where `φ` is, and on `{ψ ≤ 0}`, by
+  Tau Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp` for the
+  convex `κ` and for the affine `A * · + c₀`. Its level `c₀` is the level
+  `0` of `ψ`, and it has the critical points of `ψ`, with the same
+  Morse indices. Its Stein structure on `{φ ≤ α}` is that of `φ`, so the
+  given lower Stein germ is kept on `{a₀ ≤ φ ≤ α}`, as long as
+  Proposition 8.12 (#13649) keeps `J` there.
+- The value at `p` is `A * ψ (ι 0) + c₀`, which the choice of `A` and
+  `c₀` fixes. If issue 19
+  needs it equal to `φ p`, as Corollary 12.13 (row 18d) asks, it moves
+  the critical value of the Weinstein structure by row 18c, within its
+  barriers. This section does not decide that.
+
+**The disc read through the chart (row 14f).** A lemma after 14d20, in
+`Surround/Core.lean` so that it does not wait for 14d and 14e.
+`IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: under
+the hypotheses of `exists_surround`, the conclusions of
+`exists_surround` hold for some `h` and `ψ`, together with:
+
+- a linear isometry equivalence `L` and `σ` as in step 1 of 14d and in
+  14d19, and `Φ : PartialDiffeomorph 𝓘(ℝ, V) 𝓘(ℝ, E) V M ∞` with
+  `IsHolomorphicToOrderAlongCore 8 Φ` and
+  `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, for `k = finrank ℝ F` and
+  `finrank ℂ E = k + m`;
+- an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target`, and a smooth
+  `k₁ : ℝ → ℝ` with `∀ y, 0 < deriv k₁ y`, such that
+  `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`.
+
+Proof: steps 1–3 of 14d. On `Φ '' H γ`, 14d20 gives
+`f = (1 + Ψ) ∘ Φ.symm`, and row 14d8 gives `Ψ = e ∘ Ψst` where
+`s ≤ 4` and `t < t₀`. The core points with `s ≤ 1` lie in the interior
+of `H γ`. So `O` is the image under `Φ` of the interior of
+`H γ ∩ {p | t p < t₀}`, and `k₁ y = h (1 + e y)`. 14e's nondegeneracy,
+index and radial monotonicity at `ι 0` follow from this, since
+`Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
+and `-s` on the core. This answers the note of the review of #6050
+that 14e repeats steps 1–3. 14d and 14e (#4960, #4962) keep their
+statements and do not wait. If 14f is merged before 14e, 14e takes its
+reading near `ι 0` from 14f. Otherwise a refactor issue moves 14e's
+proof onto 14f.
+
+**The stable disc of the Stein gradient (row 14g).** In
+`Surround/StableDisc.lean`, after 14f.
+
+- Tangency. With `ψ`, `Φ`, `O` and `k₁` as in 14f, for
+  `x ∈ closedBall 0 1`, `dCLiouvilleField ψ (ι x)` lies in
+  `LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x)`. Proof: at a core
+  point `q = Φ (modelDisc k m y)` the tangent space of the disc is
+  `dΦ` of the real directions `ℝ^k`. Let `N` be `dΦ` of the
+  complementary directions `iℝ^k ⊕ ℂ^m`. `dΨst` vanishes on these at
+  core points, so `dψ q` vanishes on `N`. `dΦ` is complex linear along
+  the core, so `d^cψ q` vanishes on the tangent space of the disc. In
+  `ω_ψ(·, J ·)` for `ψ = k₁ ∘ θ`, the terms in `k₁''` are products of
+  `dθ` and `d^cθ`, and they vanish on pairs (tangent, `N`). The term
+  `k₁' * ω_θ(·, J ·)` vanishes there too: `Φ` is holomorphic to order
+  `8 ≥ 2` along the core, so at core points the Levi form of
+  `θ = Ψst ∘ Φ.symm`, read through `Φ`, is that of `Ψst` (row 14d14).
+  For a function of `s` and `t`, the mixed second derivatives between
+  `x` and `(y, w)` vanish at `y = 0, w = 0`, and so do those between `y`
+  and `w`. So `N` is the orthogonal complement of the tangent space of
+  the disc, and the gradient lies in that tangent space.
+- Stable disc. Then for every `x ∈ closedBall 0 1` there is a curve
+  `γ : ℝ → M`, an integral curve of `dCLiouvilleField ψ` on `Ici 0`
+  (Mathlib's `IsMIntegralCurveOn`), with `γ 0 = ι x`,
+  `γ t ∈ ι '' closedBall 0 1` for `t ≥ 0`, and
+  `Tendsto γ atTop (𝓝 (ι 0))`. The pulled-back field on the ball is the
+  gradient of `ψ ∘ ι` for the pulled-back metric. It points inward on
+  the sphere, since `ψ ∘ ι` decreases along radii, and its only zero
+  is `0`. `ψ ∘ ι` increases along the curves, so their limit points are
+  zeros. State the dynamical part for any field tangent to an embedded
+  closed ball that is gradient-like for a function whose restriction
+  has only that zero. Search Tau Ceti's `Flow` and
+  `Morse/GradientLike.lean` first. Under `ψ' = A * ψ + c₀` (row 14h)
+  the field is unchanged, since the metric is scaled by `A`. So the
+  disc lies in the stable set of the Weinstein structure of `ψ'` near
+  the disc, once issue 8's completeness makes a flow of it.
+
+**The Weinstein germ: an open point for issue 19 (#13651).** Row 18f,
+through which issue 19 homotopes the given structure `(ω, X, φ)` near
+the disc, asks the local structure, here
+`(ω_ψ', dCLiouvilleField ψ', ψ')`, to agree with `(ω, X, φ)` on an open
+set around the attaching sphere and `p`, and in field and function at
+every point of the disc. Rows 14d–14h give the stable disc (row 14g)
+and agreement on `{φ ≤ α}` (row 14h). Near `p`, row 18d can make the
+given structure agree with that of `ψ'`, which has the same index, once
+the critical values agree (row 14h).
+Near the sphere, and along the disc, the two structures differ:
+there `ψ'` is `A * k₁ ∘ Ψst ∘ Φ.symm + c₀`, while the given field is
+`X`. The book avoids this because its surrounding keeps the given
+function near the collar and the disc, which Steps 1–2 of the proof of
+Proposition 13.12 made `J`-convex with `X` its gradient on the disc.
+Two ways are open, and issue 19's design chooses:
+
+- lengthen the disc downwards into `{φ ≤ α}`, where `ψ' = φ`, so that
+  the agreement near its boundary sphere holds, and add a statement that
+  two Weinstein structures that agree near `p` and near the boundary
+  sphere, and whose stable sets contain the same disc, are homotopic
+  near it relative to both (in the style of Lemma 12.9 and
+  Proposition 9.23 (a), which 18f's proof already uses for the forms);
+- or a relative surrounding, which keeps a function given near the
+  disc, as the book's Theorem 8.5 does. That is a new design of
+  14d19–14d20, not a lemma after 14e, since 14d19 replaces `φ` near the
+  sphere by the model level.
+
+Rows 14f–14h are needed by either way. The rewrite of row 19's entry
+and of its *Builds on* is #13651's (#13643, item 3).
+
+**The notes of earlier reviews (#13650).**
+
+- #5857: `exists_modelSurround` now gives `0 < deriv e` (row 14d7), and
+  row 14d8 gives it for its `e`. Settled.
+- #6050, the opening of this section: corrected above. It now says
+  that `{ψ ≤ 0}` agrees with `W` outside `U`, and that `W ⊆ {ψ ≤ 0}` is
+  not asserted. The entry of `Surround/Basic.lean` now says that
+  `exists_surround` is weaker than Theorem 8.4 there.
+- #6050, 14e repeating 14d's steps: row 14f, as above.
+- #5807, `ψ ≤ φ`: settled on `main`. `exists_surround` asks neither
+  `ψ ≤ φ` nor `ψ ≤ h ∘ φ` (*Decision* above), and row 14h needs neither.
+
 Expected sizes: 300 lines for each of issues 14a and 14b, 400 for 14c,
 the sizes of the table below for the numbered parts of 14d,
-150 for 14d and 400 for 14e.
+150 for 14d and 400 for 14e, and the sizes of the table below for
+14f–14h.
 
 ### `Geometry/Symplectic/Weinstein/Handle/`
 
@@ -16123,6 +16334,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
+| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/Core.lean` | 14d20 | 250 |
+| 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
+| 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
 | 15a | Design: stable discs | this file | 15 | — |
 | 15b | The bounded parameter derivative of local stable solutions | `LyapunovPerron/ParameterDerivative.lean` | 15a | 250 |
