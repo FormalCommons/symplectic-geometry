@@ -153,9 +153,7 @@ theorem localHomologyCross_tmul_localHomologyPointClass (x : X) (y : Y) (p : ℕ
   rw [hpc, localHomologyCross_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, h1,
     ← ConcreteCategory.comp_apply (TopPair.singularHomologyMap G _ p),
     ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
-    ← TopPair.singularHomologyCoefficientMap_def,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    TopPair.singularHomologyCoefficientMap_def, ConcreteCategory.comp_apply,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap, ConcreteCategory.comp_apply,
     TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso,
     ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hF]
   exact (ConcreteCategory.congr_hom (localHomologyMap_def ..) a).symm

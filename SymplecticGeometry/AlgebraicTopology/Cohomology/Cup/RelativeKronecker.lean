@@ -165,11 +165,11 @@ theorem singularKronecker_singularRelativeCupPullback_fst_snd (u : T ⟶ R ⊗ S
     (TopPair.ofSubset Z).singularKronecker k n
         (singularRelativeCupPullback k u μ (fst X Y) (snd X Y) hA hB hZ p q n h a b) =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (X ⊗ Y)) fun _ hz ↦ hZ hz) T n ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map u).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)))) n ≫
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap u n ≫
           (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularKronecker k n
             (TauCeti.singularRelativeCross k X Y hA hB μ p q n h a b) := by
-  rw [singularRelativeCupPullback_apply, TopPair.singularKronecker_naturality,
+  rw [TopPair.singularHomologyCoefficientMap_def, singularRelativeCupPullback_apply,
+    TopPair.singularKronecker_naturality,
     singularRelativeCup_eq_homologyMap_singularRelativeCup, TauCeti.singularRelativeCross_apply,
     TopPair.singularKronecker_def, TopPair.singularKronecker_def]
   exact congrArg (_ ≫ ·) (TauCeti.ChainComplex.kronecker_naturality (k := k) (Y := L)
@@ -280,11 +280,10 @@ theorem singularKronecker_complZeroPairCross (u : T ⟶ R ⊗ S) (μ : M ⊗ N �
     (y : ↑((TopPair.ofSubset (X := TopCat.of V₂) ({0}ᶜ : Set V₂)).singularHomology S q))
     (z : ↑((TopPair.ofSubset (X := TopCat.of (V₁ × V₂)) ({0}ᶜ : Set (V₁ × V₂))).singularHomology
       T n))
-    (hz : homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{w} K)).map u).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset
+    (hz : TopPair.singularHomologyCoefficientMap u (TopPair.ofSubset
           (CartesianMonoidalCategory.fst (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ ∪
-            CartesianMonoidalCategory.snd (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ))))
-        n (TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd V₁ V₂).inv
+            CartesianMonoidalCategory.snd (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ)) n
+        (TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd V₁ V₂).inv
           (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl
             (0 : V₁) (0 : V₂))) T n z) =
       TopCat.singularHomologyCrossRelPair (TopCat.of V₁) (TopCat.of V₂) {0}ᶜ {0}ᶜ R S p q n h
@@ -334,11 +333,10 @@ theorem singularKronecker_complZeroPairCross_int {iL : Linear ℤ (ModuleCat.{0}
     (y : ↑((TopPair.ofSubset (X := TopCat.of V₂) ({0}ᶜ : Set V₂)).singularHomology S q))
     (z : ↑((TopPair.ofSubset (X := TopCat.of (V₁ × V₂)) ({0}ᶜ : Set (V₁ × V₂))).singularHomology
       T n))
-    (hz : homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map u).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset
+    (hz : TopPair.singularHomologyCoefficientMap u (TopPair.ofSubset
           (CartesianMonoidalCategory.fst (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ ∪
-            CartesianMonoidalCategory.snd (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ))))
-        n (TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd V₁ V₂).inv
+            CartesianMonoidalCategory.snd (TopCat.of V₁) (TopCat.of V₂) ⁻¹' {0}ᶜ)) n
+        (TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd V₁ V₂).inv
           (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl
             (0 : V₁) (0 : V₂))) T n z) =
       TopCat.singularHomologyCrossRelPair (TopCat.of V₁) (TopCat.of V₂) {0}ᶜ {0}ᶜ R S p q n h
