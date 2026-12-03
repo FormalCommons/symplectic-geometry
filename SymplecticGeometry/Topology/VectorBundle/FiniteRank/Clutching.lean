@@ -910,7 +910,8 @@ private theorem continuous_lineEquiv :
   · filter_upwards [hdisc, hsrc] with p hp hs
     refine Eq.trans ?_ (coe_lineEquiv_apply X p.proj p.snd).symm
     rw [VectorBundleCore.localTriv_apply, indexAt_eq, coordChange_clutching _ _
-      ⟨(clutchedLine X).mem_baseSet_self p.proj, (VectorBundleCore.mem_localTriv_source _ _ _).1 hs⟩]
+      ⟨(clutchedLine X).mem_baseSet_self p.proj,
+        (VectorBundleCore.mem_localTriv_source _ _ _).1 hs⟩]
     dsimp only
     -- Name the vector at the fibre type of the pullback of the trivial line, the source of the
     -- chart transition; the clutched core's fibre agrees with it only up to unfolding its rank.
