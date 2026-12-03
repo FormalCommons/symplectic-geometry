@@ -349,7 +349,7 @@ theorem isSmoothForm_prodFiberIntegrand [IsManifold I 1 B] [IsManifold J 1 F]
     refine (hα.contDiffWithinAt_inChartAt_self (b, y₀)).comp_of_eq (extChartAt J y₀ y₀)
       (contDiffWithinAt_const.prodMk contDiffWithinAt_id) (fun z hz ↦ ?_) (by simp)
     rw [ModelWithCorners.range_prod]
-    exact ⟨extChartAt_target_subset_range b (mem_extChartAt_target b), hz⟩
+    exact ⟨Manifold.extChartAt_mem_range _ b b, hz⟩
   have heq : ∀ z ∈ (extChartAt J y₀).target,
       (prodFiberIntegrand α b v).inChartAt y₀ z =
         (L ∘ fun z ↦ α.inChartAt (b, y₀) (extChartAt I b b, z)) z := by

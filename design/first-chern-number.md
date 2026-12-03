@@ -1510,7 +1510,7 @@ proved again. Its smooth structure is Tau Ceti's
       public and uses it, instead of building a second one: `bandInterval`
       (the open interval `(-1, 1)`), `BandPiece` (`bandInterval × ∂W`,
       re-modelled on `ℝⁿ⁺¹` by
-      `SymplecticGeometry.Remodel (endModelDiffeomorph n)`), `bandIncl`,
+      `SymplecticGeometry.Remodel (EuclideanSpace.consDiffeomorph n ∞)`), `bandIncl`,
       `isOpenEmbedding_bandIncl`, a new public `isLocalDiffeomorph_bandIncl`,
       and
       `bandIncl_remodelDiffeomorph` stated with `bandMap` in place of the private
