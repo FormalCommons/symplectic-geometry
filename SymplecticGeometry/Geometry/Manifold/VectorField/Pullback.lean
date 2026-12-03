@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Opens
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
@@ -58,11 +59,8 @@ pullback is the restriction of a vector field to `U`.
 * `VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq`: if `Ψ : U → U'` is the
   restriction of `χ : M → N` to open sets, the pullbacks of two fields along `χ` and along `Ψ`
   agree at each point where the fields agree at its image.
-* `VectorField.extendByZeroOfOpens`: the extension by zero to `M` of a vector field on an open
-  set `U`. By `VectorField.extendByZeroOfOpens_apply_of_mem` and
-  `VectorField.mpullback_subtypeVal_extendByZeroOfOpens` it agrees with the field on `U`, and by
-  `VectorField.extendByZeroOfOpens_apply_of_notMem` it vanishes off `U`. It is the analogue for
-  vector fields of the library's `TauCeti.RoughForm.extendByZeroOfOpens`.
+* `VectorField.mpullback_subtypeVal_extendSectionByZero`: restricting to an open set `U` the
+  extension by zero `TauCeti.extendSectionByZero` of a vector field on `U` gives back the field.
 * `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`: a curve in `U` is an integral curve
   of the restriction of `V` exactly when, read in `M`, it is an integral curve of `V`.
 
@@ -263,49 +261,16 @@ theorem contMDiff_mpullback_subtypeVal [CompleteSpace E] [IsManifold I 1 M] {U :
   rwa [show (Subtype.val : U → M) ⁻¹' U = univ from eq_univ_of_forall fun y ↦ y.property,
     contMDiffOn_univ] at this
 
-/-- The extension by zero of a vector field `X` on an open set `U` to `M`: it takes the value of
-`X` at the points of `U` and vanishes at the others. -/
-noncomputable def extendByZeroOfOpens {U : Opens M} (X : Π x : U, TangentSpace I x) :
-    Π x : M, TangentSpace I x := by
-  classical
-  exact fun x ↦ if hx : x ∈ U then X ⟨x, hx⟩ else 0
-
-open scoped Classical in
-/-- The value of the extension by zero of a vector field on an open set `U` to `M`. -/
-theorem extendByZeroOfOpens_apply {U : Opens M} (X : Π x : U, TangentSpace I x) (x : M) :
-    extendByZeroOfOpens X x = if hx : x ∈ U then X ⟨x, hx⟩ else 0 :=
-  (rfl)
-
-/-- The extension by zero of a vector field on an open set `U` to `M` agrees with the field at
-the points of `U`. -/
-theorem extendByZeroOfOpens_apply_of_mem {U : Opens M} (X : Π x : U, TangentSpace I x) {x : M}
-    (hx : x ∈ U) : extendByZeroOfOpens X x = X ⟨x, hx⟩ := by
-  classical
-  rw [extendByZeroOfOpens_apply]
-  exact dite_eq_left hx
-
-/-- At a point `x` of `U`, the extension by zero of a vector field `X` on `U` to `M` takes the
-value `X x`. -/
-@[simp]
-theorem extendByZeroOfOpens_coe {U : Opens M} (X : Π x : U, TangentSpace I x) (x : U) :
-    extendByZeroOfOpens X (x : M) = X x :=
-  extendByZeroOfOpens_apply_of_mem X x.property
-
-/-- The extension by zero of a vector field on an open set `U` to `M` vanishes outside `U`. -/
-theorem extendByZeroOfOpens_apply_of_notMem {U : Opens M} (X : Π x : U, TangentSpace I x)
-    {x : M} (hx : x ∉ U) : extendByZeroOfOpens X x = 0 := by
-  classical
-  rw [extendByZeroOfOpens_apply]
-  exact dite_eq_right hx
-
 /-- Restricting to `U` the extension by zero of a vector field on an open set `U` gives back the
 field. -/
 @[simp]
-theorem mpullback_subtypeVal_extendByZeroOfOpens {U : Opens M}
+theorem mpullback_subtypeVal_extendSectionByZero {U : Opens M}
     (X : Π x : U, TangentSpace I x) :
-    VectorField.mpullback I I (Subtype.val : U → M) (extendByZeroOfOpens X) = X := by
+    VectorField.mpullback I I (Subtype.val : U → M)
+      (TauCeti.extendSectionByZero (V := TangentSpace I) X) = X := by
   funext x
-  rw [mpullback_subtypeVal_apply, extendByZeroOfOpens_coe]
+  rw [mpullback_subtypeVal_apply]
+  exact TauCeti.extendSectionByZero_apply_coe (V := TangentSpace I) X x
 
 end VectorField
 
