@@ -279,10 +279,13 @@ def glueData : OpenCoverData 𝕜 B where
   rank_eq := rfl
   overlapIso := g.symm
 
+/-- The overlap map of `glueData`, from the copy of `A` over `U` to that over `V`, is `g.inv`. -/
 theorem glueData_overlapIso_hom_fiberMap (x : ↥(U ∩ V)) :
     (A.glueData hU hV hUV g).overlapIso.hom.fiberMap x = g.inv.fiberMap x :=
   (rfl)
 
+/-- The inverse overlap map of `glueData`, from the copy of `A` over `V` to that over `U`, is
+`g.hom`. -/
 theorem glueData_overlapIso_inv_fiberMap (x : ↥(U ∩ V)) :
     (A.glueData hU hV hUV g).overlapIso.inv.fiberMap x = g.hom.fiberMap x :=
   (rfl)

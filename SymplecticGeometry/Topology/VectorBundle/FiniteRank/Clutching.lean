@@ -209,9 +209,9 @@ theorem baseSet_clutching (x : X × ℙ ℂ (Fin 2 → ℂ)) :
         (glueIndex (Prod.snd ⁻¹' innerDisc) x) :=
   baseSet_glue _ _ _ _ _ x
 
-/-- The transitions of the clutched core: the chart expressions, in the charts of the pullback of
-`E`, of the gluing cocycle of `clutchingAut E f` from the side of one chart to that of the other.
--/
+/-- The transitions of the clutched core where both charts are defined: the chart expressions, in
+the charts of the pullback of `E`, of the gluing cocycle of `clutchingAut E f` from the side of one
+chart to that of the other. -/
 theorem coordChange_clutching {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
     (hb : b ∈ (E.clutching f).core.baseSet x ∩ (E.clutching f).core.baseSet y) :
     (E.clutching f).core.coordChange x y b =
@@ -276,8 +276,9 @@ theorem fiberMap_clutchingRestrictIso_false_inv_of_notMem
   fiberMap_glueRestrictIso_false_inv_of_notMem _ _ _ _ _ hx
 
 /-- From a chart over the outer disc to a chart over the inner disc, at a point `b` of the product
-of `X` with the annulus, the transition of the clutched core is the fibre map of `f` at the radial
-retraction of `b`, read in the two charts of `E`. -/
+of `X` with the annulus whose first coordinate lies in both charts of `E`, the transition of the
+clutched core is the fibre map of `f` at the radial retraction of `b`, read in the two charts of
+`E`. -/
 theorem coordChange_clutching_of_notMem_of_mem {x y : X × ℙ ℂ (Fin 2 → ℂ)}
     (hx : x.2 ∉ innerDisc) (hy : y.2 ∈ innerDisc)
     {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc)
@@ -292,8 +293,9 @@ theorem coordChange_clutching_of_notMem_of_mem {x y : X × ℙ ℂ (Fin 2 → �
   simp only [fiberMap_clutchingAut_hom, coordChange_pullback, ContinuousMap.fst_apply]
 
 /-- From a chart over the inner disc to a chart over the outer disc, at a point `b` of the product
-of `X` with the annulus, the transition of the clutched core is the fibre map of `f⁻¹` at the
-radial retraction of `b`, read in the two charts of `E`. -/
+of `X` with the annulus whose first coordinate lies in both charts of `E`, the transition of the
+clutched core is the fibre map of `f⁻¹` at the radial retraction of `b`, read in the two charts of
+`E`. -/
 theorem coordChange_clutching_of_mem_of_notMem {x y : X × ℙ ℂ (Fin 2 → ℂ)}
     (hx : x.2 ∈ innerDisc) (hy : y.2 ∉ innerDisc)
     {b : X × ℙ ℂ (Fin 2 → ℂ)} (hb : b.2 ∈ innerDisc ∩ outerDisc)
@@ -398,8 +400,9 @@ theorem clutchingAut_tensorIsoPullback :
   -- `pullback_tensorObj`, which Tau Ceti proves by `rfl`.
   rfl
 
-/-- The transitions of the clutching of `E₁ ⊕ E₂` by the block-diagonal family of `f₁` and `f₂`
-are those of the Whitney sum of the clutching of `E₁` by `f₁` and that of `E₂` by `f₂`. -/
+/-- Where two charts of the Whitney sum of the clutching of `E₁` by `f₁` and that of `E₂` by `f₂`
+are both defined, the transitions of the clutching of `E₁ ⊕ E₂` by the block-diagonal family of
+`f₁` and `f₂` are those of that Whitney sum. -/
 theorem coordChange_clutching_whitneyMapIsoPullback {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
     (hb : b ∈ (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet x ∩
       (whitneySum (E₁.clutching f₁) (E₂.clutching f₂)).core.baseSet y) :
@@ -413,8 +416,9 @@ theorem coordChange_clutching_whitneyMapIsoPullback {x y b : X × ℙ ℂ (Fin 2
   exact congr_arg_heq (fun A ↦ A.core.coordChange x y b)
     (congrArg₂ whitneySum (clutching_def E₁ f₁) (clutching_def E₂ f₂)).symm
 
-/-- The transitions of the clutching of `E₁ ⊗ E₂` by the tensor product of `f₁` and `f₂` are those
-of the tensor product of the clutching of `E₁` by `f₁` and that of `E₂` by `f₂`. -/
+/-- Where two charts of the tensor product of the clutching of `E₁` by `f₁` and that of `E₂` by
+`f₂` are both defined, the transitions of the clutching of `E₁ ⊗ E₂` by the tensor product of `f₁`
+and `f₂` are those of that tensor product. -/
 theorem coordChange_clutching_tensorIsoPullback {x y b : X × ℙ ℂ (Fin 2 → ℂ)}
     (hb : b ∈ (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet x ∩
       (E₁.clutching f₁ ⊗ E₂.clutching f₂).core.baseSet y) :
