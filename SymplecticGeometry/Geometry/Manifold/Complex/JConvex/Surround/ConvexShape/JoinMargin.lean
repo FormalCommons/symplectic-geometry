@@ -33,9 +33,9 @@ Two leaves `R = χ₁ (r)` and `R = χ₂ (r)` over `r` are joined by the smooth
   of the ratio of the two slopes in the margin term.
 * `SymplecticGeometry.isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`: the same with the
   hypotheses on each leaf needed only where it is within `δ` of the other, the margin form of
-  `SymplecticGeometry.isConvexShapeAt_smoothedMax_of_imp`. Where the two are more than `δ` apart,
-  the join is one of them near `r`, and so is its defining function near the point
-  (`Filter.EventuallyEq.shapeGraph`).
+  `SymplecticGeometry.isConvexShapeAt_smoothedMax_of_imp`, whose proof it adapts. Where the two
+  are more than `δ` apart, the join is one of them near `r`, and so is its defining function
+  near the point (`Filter.EventuallyEq.shapeGraph`).
 
 ## References
 
