@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Geometry.Lie.FundamentalVectorField
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
