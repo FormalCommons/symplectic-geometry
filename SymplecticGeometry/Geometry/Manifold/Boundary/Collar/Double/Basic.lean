@@ -39,7 +39,9 @@ injectivity and openness come from `TauCeti.BoundaryPushout.seamCollar_of_nonneg
 band are smooth local diffeomorphisms into the double comes from
 `TauCeti.BoundaryPushout.isLocalDiffeomorph_inl_interior`, `isLocalDiffeomorph_inr_interior`
 and `isLocalDiffeomorph_seamCollar`; that they cover the double, from
-`TauCeti.BoundaryPushout.compl_seam_eq_union_interiors`.
+`TauCeti.BoundaryPushout.compl_seam_eq_union_interiors`. Which points of the two copies lie in
+the range of the seam collar comes from `TauCeti.BoundaryPushout.range_seamCollar` and
+`TauCeti.SmoothCollar.coe_opensGlue`.
 
 The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`.
 
@@ -69,14 +71,24 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `inl_apply_eq_bandMap`, `inr_apply_eq_bandMap`: collar points of the two copies on the band;
   `injOn_bandMap`, `isOpen_bandMap_image`, `isLocalDiffeomorphOn_bandMap` on
   `(-1, 1) × ∂W`.
+* `TauCeti.SmoothCollar.Double.seamCollar_eq_inl`, `seamCollar_eq_inr`, `seamCollar_zero`:
+  Tau Ceti's seam collar in terms of the two copies of `W`; `inl_apply_eq_seamCollar`,
+  `inr_apply_eq_seamCollar`: collar points of the two copies on the seam collar;
+  `range_seamCollar_eq_inl_image_union_inr_image`: the range of the seam collar is the union of
+  the collars of the two copies; `inl_mem_range_seamCollar_iff`, `inr_mem_range_seamCollar_iff`:
+  a point of either copy lies in that range exactly when it lies in the collar;
+  `bandMap_image_eq_range_seamCollar`: the band is the range of the seam collar.
 * `TauCeti.SmoothCollar.Double.range_inlInterior_union_range_inrInterior_union`: the three pieces
   cover the double; `disjoint_range_inlInterior_inrInterior`; `range_inlInterior`,
-  `range_inrInterior`.
+  `range_inrInterior`; `range_inlInterior_union_range_inrInterior_union_range_seamCollar`, the
+  same cover with the range of the seam collar.
 * `TauCeti.SmoothCollar.Double.bandMap_mem_range_inlInterior_iff`,
   `bandMap_mem_range_inrInterior_iff`: the point `(s, x)` of the band lies on the first copy of
   the interior exactly when `s < 0`, and on the second exactly when `0 < s`;
   `dense_range_inlInterior_union_range_inrInterior`: the two copies are dense.
-* `TauCeti.SmoothCollar.Double.bandProj_bandMap`, `contMDiffOn_bandProj`.
+* `TauCeti.SmoothCollar.Double.bandProj_seamCollar`: the projection of the band sends the point
+  `(x, t)` of Tau Ceti's seam collar to `x`; `contMDiffOn_bandProj`: it is smooth on the range of
+  the seam collar.
 
 ## References
 
@@ -321,6 +333,106 @@ theorem inr_apply_eq_bandMap (x : (𝓡∂ (n + 1)).boundary W) (t : normalIioOp
   congr 3
   exact Subtype.ext (by simp [normalRay_normalCoord])
 
+/-- At nonnegative depth `t`, the point `(x, t)` of Tau Ceti's seam collar is the collar point
+of depth `t` over `x` in the first copy of `W`. -/
+theorem seamCollar_eq_inl (x : (𝓡∂ (n + 1)).boundary W) {t : BoundaryPushout.signedDepth}
+    (ht : 0 ≤ (t : ℝ)) :
+    BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) (x, t) =
+      inl c (c (x, (homeomorphNormalIioOpens 1).symm
+        ⟨t, ht, BoundaryPushout.signedDepth_lt_one t⟩)) := by
+  rw [BoundaryPushout.seamCollar_of_nonneg _ _ _ _ ht, inl_def]
+
+/-- At nonpositive depth `t`, the point `(x, t)` of Tau Ceti's seam collar is the collar point
+of depth `-t` over `x` in the second copy of `W`. -/
+theorem seamCollar_eq_inr (x : (𝓡∂ (n + 1)).boundary W) {t : BoundaryPushout.signedDepth}
+    (ht : (t : ℝ) ≤ 0) :
+    BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) (x, t) =
+      inr c (c (x, (homeomorphNormalIioOpens 1).symm
+        ⟨-(t : ℝ), neg_nonneg.2 ht, by linarith [BoundaryPushout.neg_one_lt_signedDepth t]⟩)) := by
+  rw [BoundaryPushout.seamCollar_of_nonpos _ _ _ _ ht, inr_def]
+  -- The two sides differ only by the identity diffeomorphism of `∂W` applied to `x`.
+  rfl
+
+/-- The point of depth `0` of Tau Ceti's seam collar over `x` is the boundary point `x` of the
+first copy of `W`. -/
+theorem seamCollar_zero (x : (𝓡∂ (n + 1)).boundary W) :
+    BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+      (x, ⟨0, BoundaryPushout.mem_signedDepth.2 ⟨neg_one_lt_zero, one_pos⟩⟩) = inl c x := by
+  rw [seamCollar_eq_inl c x le_rfl, ← c.apply_zero]
+  congr 3
+  exact homeomorphNormalIioOpens_symm_zero _
+
+/-- The collar point `c (x, t)` of the first copy of `W` is the point of Tau Ceti's seam collar
+over `x` at the depth of `t`. -/
+theorem inl_apply_eq_seamCollar (x : (𝓡∂ (n + 1)).boundary W) (t : normalIioOpens 1) :
+    inl c (c (x, t)) =
+      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+        (x, ⟨(t : EuclideanHalfSpace 1).val 0, BoundaryPushout.mem_signedDepth.2
+          ⟨by linarith [(t : EuclideanHalfSpace 1).property],
+            mem_normalIioOpens.1 t.property⟩⟩) := by
+  rw [seamCollar_eq_inl c x (t : EuclideanHalfSpace 1).property]
+  congr 3
+  exact ((homeomorphNormalIioOpens 1).symm_apply_eq.2 (Subtype.ext (by simp))).symm
+
+/-- The collar point `c (x, t)` of the second copy of `W` is the point of Tau Ceti's seam collar
+over `x` at the opposite of the depth of `t`. -/
+theorem inr_apply_eq_seamCollar (x : (𝓡∂ (n + 1)).boundary W) (t : normalIioOpens 1) :
+    inr c (c (x, t)) =
+      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
+        (x, ⟨-(t : EuclideanHalfSpace 1).val 0, BoundaryPushout.mem_signedDepth.2
+          ⟨by linarith [mem_normalIioOpens.1 t.property],
+            by linarith [(t : EuclideanHalfSpace 1).property]⟩⟩) := by
+  rw [seamCollar_eq_inr c x (neg_nonpos.2 (t : EuclideanHalfSpace 1).property)]
+  congr 3
+  exact ((homeomorphNormalIioOpens 1).symm_apply_eq.2 (Subtype.ext (by simp))).symm
+
+/-- The range of Tau Ceti's seam collar is the union of the collars of the two copies of `W`. -/
+theorem range_seamCollar_eq_inl_image_union_inr_image :
+    range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) =
+      inl c '' range c ∪ inr c '' range c := by
+  rw [inl_def, inr_def]
+  -- `exact` identifies `Set c.Double` with the set type of Tau Ceti's boundary pushout.
+  exact (BoundaryPushout.range_seamCollar c c _).trans (SmoothCollar.coe_opensGlue c c _)
+
+/-- A point of the first copy of `W` lies in the range of Tau Ceti's seam collar exactly when it
+lies in the collar. -/
+theorem inl_mem_range_seamCollar_iff {w : W} :
+    inl c w ∈ range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) ↔
+      w ∈ range c := by
+  rw [range_seamCollar_eq_inl_image_union_inr_image]
+  refine ⟨?_, fun hw ↦ Or.inl ⟨w, hw, rfl⟩⟩
+  rintro (⟨v, hv, h⟩ | ⟨v, hv, h⟩)
+  · rwa [← (inl_eq_inl_iff c).1 h]
+  · rwa [((inl_eq_inr_iff c).1 h.symm).1]
+
+/-- A point of the second copy of `W` lies in the range of Tau Ceti's seam collar exactly when it
+lies in the collar. -/
+theorem inr_mem_range_seamCollar_iff {w : W} :
+    inr c w ∈ range (α := c.Double)
+        (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) ↔
+      w ∈ range c := by
+  rw [range_seamCollar_eq_inl_image_union_inr_image]
+  refine ⟨?_, fun hw ↦ Or.inr ⟨w, hw, rfl⟩⟩
+  rintro (⟨v, hv, h⟩ | ⟨v, hv, h⟩)
+  · rwa [← ((inl_eq_inr_iff c).1 h).1]
+  · rwa [← (inr_eq_inr_iff c).1 h]
+
+/-- The image of `(-1, 1) × ∂W` under the band map is the range of Tau Ceti's seam collar. -/
+theorem bandMap_image_eq_range_seamCollar :
+    bandMap c '' (Ioo (-1) 1 ×ˢ univ) = range (α := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) := by
+  refine Subset.antisymm ?_ ?_
+  · rintro _ ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
+    exact ⟨_, (bandMap_eq_seamCollar c hs x).symm⟩
+  · rintro _ ⟨⟨x, t⟩, rfl⟩
+    have ht : -(t : ℝ) ∈ Ioo (-1) 1 :=
+      BoundaryPushout.mem_signedDepth.1 (BoundaryPushout.neg_mem_signedDepth.2 t.property)
+    refine ⟨(-(t : ℝ), x), ⟨ht, mem_univ _⟩, ?_⟩
+    rw [bandMap_eq_seamCollar c ht]
+    exact congrArg _ (Prod.ext rfl (Subtype.ext (neg_neg _)))
+
 /-- On `(-1, 1) × ∂W`, the band map is injective. -/
 theorem injOn_bandMap : InjOn (bandMap c) (Ioo (-1) 1 ×ˢ univ) := by
   rintro ⟨s, x⟩ ⟨hs, -⟩ ⟨s', x'⟩ ⟨hs', -⟩ h
@@ -496,6 +608,15 @@ theorem range_inlInterior_union_range_inrInterior_union :
     · exact Or.inl (Or.inr ⟨⟨w, hw⟩, by rw [inrInterior_apply, inr_def]⟩)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The two copies of the interior of `W` and the range of Tau Ceti's seam collar cover the
+double. -/
+theorem range_inlInterior_union_range_inrInterior_union_range_seamCollar :
+    range (inlInterior c) ∪ range (inrInterior c) ∪
+      range (α := c.Double) (BoundaryPushout.seamCollar c c
+        (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) = univ := by
+  rw [← range_inlInterior_union_range_inrInterior_union c, bandMap_image_eq_range_seamCollar]
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The two copies of the interior of `W` are disjoint in the double. -/
 theorem disjoint_range_inlInterior_inrInterior :
     Disjoint (range (inlInterior c)) (range (inrInterior c)) := by
@@ -590,27 +711,30 @@ theorem bandProj_inr_apply (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOp
   rw [bandProj, homeomorphDoubleAlong_inr, DoubleAlong.fold_inr, leftInverse_invFun c.injective]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The projection of the band sends the point `(s, x)` of the band to `x`. -/
-theorem bandProj_bandMap {s : ℝ} (hs : s ∈ Ioo (-1) 1) (x : (𝓡∂ (n + 1)).boundary W) :
-    bandProj c (bandMap c (s, x)) = x := by
-  rcases le_total s 0 with h | h
-  · rw [bandMap_of_nonpos c h hs.1, bandProj_inl_apply]
-  · rw [bandMap_of_nonneg c h hs.2, bandProj_inr_apply]
+/-- The projection of the band sends the point `(x, t)` of Tau Ceti's seam collar to `x`. -/
+@[simp]
+theorem bandProj_seamCollar (p : ↥((𝓡∂ (n + 1)).boundary W) × BoundaryPushout.signedDepth) :
+    bandProj c (BoundaryPushout.seamCollar c c
+      (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p) = p.1 := by
+  rcases le_total 0 (p.2 : ℝ) with h | h
+  · rw [seamCollar_eq_inl c p.1 h, bandProj_inl_apply]
+  · rw [seamCollar_eq_inr c p.1 h, bandProj_inr_apply]
 
-/-- The projection of the band onto `∂W` is smooth on the band. -/
+/-- The projection of the band onto `∂W` is smooth on the range of Tau Ceti's seam collar. -/
 theorem contMDiffOn_bandProj :
-    ContMDiffOn (𝓡 (n + 1)) (𝓡 n) ∞ (bandProj c) (bandMap c '' (Ioo (-1) 1 ×ˢ univ)) := by
-  rintro _ ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
-  -- Read on `(-1, 1) × ∂W`, the projection is the second coordinate.
-  have hcomp : bandProj c ∘ (bandMap c ∘ Prod.map Subtype.val id) =
-      (Prod.snd : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W → _) := funext fun q ↦ by
-    rw [comp_apply, comp_apply, Prod.map_apply, id_eq,
-      bandProj_bandMap c (BoundaryPushout.mem_signedDepth.1 q.1.property)]
-  refine (((isLocalDiffeomorph_bandMap_comp_prodMap_val c
-    (⟨s, BoundaryPushout.mem_signedDepth.2 hs⟩, x)).contMDiffAt_comp_iff le_rfl).1
-    ?_).contMDiffWithinAt
+    ContMDiffOn (𝓡 (n + 1)) (𝓡 n) ∞ (bandProj c) (range (α := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞))) := by
+  rintro _ ⟨p, rfl⟩
+  have hs : IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) :=
+    BoundaryPushout.isLocalDiffeomorph_seamCollar c c _
+  -- Read on the cylinder `∂W × (-1, 1)`, the projection is the first coordinate.
+  have hcomp : bandProj c ∘ (BoundaryPushout.seamCollar c c
+      (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) : _ → c.Double) = Prod.fst :=
+    funext (bandProj_seamCollar c)
+  refine (((hs p).contMDiffAt_comp_iff le_rfl).1 ?_).contMDiffWithinAt
   rw [hcomp]
-  exact contMDiff_snd.contMDiffAt
+  exact contMDiff_fst.contMDiffAt
 
 end Double
 

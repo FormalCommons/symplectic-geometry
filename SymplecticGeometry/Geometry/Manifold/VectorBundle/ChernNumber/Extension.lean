@@ -96,23 +96,25 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
   have hA := ContMDiffTwoForm.IsSymplecticFrameOn.exists_frameTransition
     (M := ClosedConnectedOrientedSurface.double c o hS) (I := 𝓡 2) (X := S)
     (h := isSymplecticFrameOn_doubleClutchingFrame_true c o hS Ψ hΨ) (h' := hΘ)
-  obtain ⟨A, hA⟩ := hA (isOpen_range_inlInterior_union_bandMap_image c) isOpen_univ
+  obtain ⟨A, hA⟩ := hA (isOpen_range_inlInterior_union_range_seamCollar c) isOpen_univ
     ⟨inl c, (inl c).continuous⟩ fun x ↦
-      ⟨preimage_height_Iic_subset_range_inlInterior_union_bandMap_image c (height_inl_nonpos c x),
+      ⟨preimage_height_Iic_subset_range_inlInterior_union_range_seamCollar c
+        (height_inl_nonpos c x),
         mem_univ _⟩
   have hB := ContMDiffTwoForm.IsSymplecticFrameOn.exists_frameTransition
     (M := ClosedConnectedOrientedSurface.double c o hS) (I := 𝓡 2) (X := S)
     (h := isSymplecticFrameOn_doubleClutchingFrame_false c o hS Ψ hΨ) (h' := hΘ)
-  obtain ⟨B, hB⟩ := hB (isOpen_range_inrInterior_union_bandMap_image c) isOpen_univ
+  obtain ⟨B, hB⟩ := hB (isOpen_range_inrInterior_union_range_seamCollar c) isOpen_univ
     ⟨inr c, (inr c).continuous⟩ fun x ↦
-      ⟨preimage_height_Ici_subset_range_inrInterior_union_bandMap_image c (height_inr_nonneg c x),
+      ⟨preimage_height_Ici_subset_range_inrInterior_union_range_seamCollar c
+        (height_inr_nonneg c x),
         mem_univ _⟩
   refine ⟨A * B⁻¹, fun z ↦ ?_⟩
   -- On `∂S` the two copies agree, and there `A = Ψ * B`.
   have hAB : A z = Ψ z * B z := by
     have hw : inl c z = inr c z := inl_coe_eq_inr c z
     have hz : bandProj c (inr c z) = z := by
-      rw [← hw, ← bandMap_zero, bandProj_bandMap c (by norm_num)]
+      rw [← hw, ← seamCollar_zero, bandProj_seamCollar]
     refine Subtype.ext (Units.ext (Matrix.toEuclideanLin.injective (LinearMap.ext fun v ↦ ?_)))
     have h₁ := (hA z v).symm
     rw [show (⟨inl c, (inl c).continuous⟩ : C(S, ClosedConnectedOrientedSurface.double c o hS)) z =
