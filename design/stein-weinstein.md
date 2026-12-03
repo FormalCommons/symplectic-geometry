@@ -13561,10 +13561,9 @@ containing `ι '' closedBall 0 1`:
        and nothing is chosen after it.
     7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on
        `H γ₂`, a neighbourhood of `H γ`, and with compact support inside
-       `H γ'`: `exists_contDiff_eq_one_setOfPred_shape_le`
-       (`Surround/Shape/Handle.lean`, from Mathlib's
-       `exists_contDiff_support_eq_eq_one_iff`) for `γ < γ₂ < γ'' < γ'`,
-       vanishing off `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`,
+       `H γ'`: Mathlib's `exists_contDiff_support_eq_eq_one_iff` for the
+       closed set `H γ₂` and the open set
+       `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`, `γ < γ₂ < γ'' < γ'`,
        whose closure `H γ''` lies in `H γ'`. As `β = 1` near `H γ`,
        `f` is the model near every point of `Φ '' H γ`. Then
        `f = θ' + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ')` on `Φ.target`,
