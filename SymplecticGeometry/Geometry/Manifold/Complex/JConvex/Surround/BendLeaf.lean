@@ -51,10 +51,10 @@ It then defines the bent leaf itself, a radius over the height `R`:
   that the smoothed minimum is the profile
   (`SymplecticGeometry.smoothedMin_axisStruweLeaf_eq_left_of_mem_Icc`). So for `0 < δ` and
   `0 < d ≤ 1 / 2` the leaf is the profile on `(-∞, H + δ]`
-  (`SymplecticGeometry.bendLeaf_eqOn_axisStruweLeaf`), the cylinder `r = κ₀ δ` on
-  `(-∞, H - 2 δ / 9]` (`SymplecticGeometry.bendLeaf_eqOn_Iic`), and the smoothed minimum on
-  `[H, ∞)` (`SymplecticGeometry.bendLeaf_eqOn_smoothedMin`). No bound relating `δ` to `ℓ` is
-  needed for this;
+  (`SymplecticGeometry.bendLeaf_eqOn_axisStruweLeaf`) and the smoothed minimum on `[H, ∞)`
+  (`SymplecticGeometry.bendLeaf_eqOn_smoothedMin`). No bound relating `δ` to `ℓ` is needed for
+  this. For `0 < δ` and any `d`, the first formula alone already makes the leaf the cylinder
+  `r = κ₀ δ` on `(-∞, H - 2 δ / 9]` (`SymplecticGeometry.bendLeaf_eqOn_Iic`);
 * its smoothness: in `(δ, ℓ, d, R)` on `δ > 0`, `0 < d < 1 / 2`
   (`SymplecticGeometry.contDiffAt_bendLeaf`, `SymplecticGeometry.contDiffOn_bendLeaf`), and in
   `R` for `δ > 0`, `0 < d ≤ 1 / 2` (`SymplecticGeometry.contDiff_bendLeaf`).
@@ -182,6 +182,7 @@ theorem struweShape_sub_div_add_le_of_le (hd : 0 < d) (hδ : 0 < δ) (hK : exp (
     (struweShape δ K (ℓ + d * K * δ) r - ℓ) / d + K * δ / 2 ≤ r := by
   rw [← le_sub_iff_add_le, div_le_iff₀ hd]
   linarith [struweShape_add_le_linear_of_le hd hδ hK ℓ hr]
+
 /-! ### The offset of the line -/
 
 /-- **The offset of the line at the foot of the Struwe piece.** For the slope `d` and
@@ -310,16 +311,14 @@ theorem bendLeaf_eqOn_smoothedMin (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 /
 
 /-- **The cylinder of the bent leaf.** Up to `H - 2 δ / 9`, with `H = ℓ + δ * struweLineOffset d`,
 the bent leaf is the cylinder `r = κ₀ δ`, `κ₀ = SymplecticGeometry.axisTurnRadius`. -/
-theorem bendLeaf_eqOn_Iic (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ : ℝ) :
+theorem bendLeaf_eqOn_Iic (hδ : 0 < δ) (ℓ d : ℝ) :
     EqOn (bendLeaf δ ℓ d) (fun _ ↦ axisTurnRadius * δ)
       (Iic (ℓ + δ * struweLineOffset d - 2 * δ / 9)) := fun R hR ↦ by
   have hR' : R ≤ ℓ + δ * struweLineOffset d - 2 * δ / 9 := hR
   have hv : (R - (ℓ + δ * struweLineOffset d)) / δ ∈ Iic (-2 / 9) := by
     rw [mem_Iic, div_le_iff₀ hδ]
     linarith
-  rw [bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (mem_Iic.2 (by linarith))]
-  dsimp only
-  rw [axisStruweLeaf_eqOn_Iic hv, mul_comm]
+  rw [bendLeaf_def, ite_eq_left (by linarith), axisStruweLeaf_eqOn_Iic hv, mul_comm]
 
 /-- **The bent leaf is smooth in its four variables** at every `(δ, ℓ, d, R)` with `0 < δ` and
 `0 < d < 1 / 2`: below `H + δ` it is the smooth profile `δ * A ((R - H) / δ)`, above `H` its
