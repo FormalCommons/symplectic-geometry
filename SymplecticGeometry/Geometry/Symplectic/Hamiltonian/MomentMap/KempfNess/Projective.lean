@@ -17,6 +17,8 @@ import SymplecticGeometry.Analysis.Matrix.HermitianExp
 import SymplecticGeometry.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Eigenspace.Anticommute
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
+import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
+import TauCeti.Geometry.Manifold.Instances.Unitary.Special
 import SymplecticGeometry.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 import SymplecticGeometry.Geometry.Manifold.GroupAction.LogNorm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Pseudoholomorphic
@@ -26,7 +28,6 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Restrict
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
 
 /-!
 # Complexified linear actions on complex projective space
@@ -63,7 +64,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   `Z` at `w` is `dρ Z *ᵥ w` (`TauCeti.Lie.fundamentalVectorField_eq_mfderiv_mulVec`), so the
   identity on `dρ` gives `X_{iZ} = i X_Z`.
 * `SymplecticGeometry.projectivizationMoment I φ`: for `G` acting on `ℂⁿ⁺¹` through a
-  homomorphism `φ` into the matrix unitary Lie group `unitarySubgroup (GL (Fin (n + 1)) ℂ)`, the
+  homomorphism `φ` into the unitary group `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)`, the
   map `x ↦ μ x ∘ dφ`, where `μ = SymplecticGeometry.unitaryProjectivizationMoment n` is half of
   Tau Ceti's `TauCeti.ComplexProjectiveSpace.unitaryMomentMap` read on `ℙ ℂ (Fin (n + 1) → ℂ)`,
   and `dφ` is the differential of `φ` at the identity. For a representation
@@ -83,9 +84,9 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   `GL(n + 1, ℂ)` at `dρ` (`ContMDiffMonoidMorphism.coe_map_mulInvariantExp`), the identity
   `dρ (C.cplx Z) = i • dρ Z` takes out the factor `i`, and `dρ (C.lieMap ξ) = X` by the chain
   rule (`SymplecticGeometry.mfderiv_coe_apply_lieMap`), since `φ` is smooth into the unitary
-  group (`SymplecticGeometry.contMDiff_unitarySubgroup_of_coe_eq`, by
-  `TauCeti.Lie.contMDiff_unitarySubgroup_iff`), with derivative read as a matrix by
-  `TauCeti.Lie.mfderiv_coe_eq_matrixUnitaryLieAlgebraEquiv`.
+  group (`SymplecticGeometry.contMDiff_unitary_of_toUnits_eq`, by
+  `Unitary.contMDiff_iff`), with derivative read as a matrix by
+  `TauCeti.mfderiv_coe_eq_unitaryLieAlgebraEquiv`.
 * `SymplecticGeometry.projectivizationMoment_mk_apply_eq_rayleighQuotient`: the same component is
   `-1/2` times the Rayleigh quotient at `v` of the Hermitian matrix `i • X`.
 * `SymplecticGeometry.momentWeight_projectivizationMoment_mk`: if `Gc` acts on `ℂⁿ⁺¹` through
@@ -133,7 +134,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   By the previous item `[v]` is not semistable, so
   `SymplecticGeometry.exists_momentWeight_pos_of_not_isSemistable` gives a period of positive
   moment weight, and `tendsto_smul_zero_of_momentWeight_pos` concludes. The differentiability
-  of `φ` (`SymplecticGeometry.contMDiff_unitarySubgroup_of_coe_eq`) and the action of `G` through
+  of `φ` (`SymplecticGeometry.contMDiff_unitary_of_toUnits_eq`) and the action of `G` through
   `φ` follow from the hypotheses on `ρ`.
 
 ## References
@@ -151,6 +152,17 @@ public section
 
 open Matrix TauCeti Projectivization SmoothAlmostComplexStructure
 open scoped Manifold ContDiff LinearAlgebra.Projectivization
+open scoped Matrix.Norms.L2Operator
+
+attribute [local instance] Matrix.l2OpNormedAlgebraReal
+  LieGroup.minSmoothness_of_isRCLikeNormedField
+
+/-- The unitary group `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)`, a Lie group with Tau Ceti's
+`Unitary.instLieGroup`. -/
+local notation "U[" n "]" => unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+
+/-- The model space of `U[n]`: its Lie algebra inside that of the units of the matrices. -/
+local notation "𝓤[" n "]" => Unitary.model (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
 
 namespace SymplecticGeometry
 
@@ -174,60 +186,60 @@ theorem mpullback_smul_fubiniStudyForm {K : Type*} [Group K]
 section Moment
 
 open TauCeti.Lie
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary InnerProductSpace
+open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
 
 /-- **The moment map of a unitary representation on `ℂPⁿ`.** For a homomorphism
-`φ : G →* U(n + 1)` into the matrix unitary Lie group, the line `x` goes to the moment
+`φ : G →* U(n + 1)` into the unitary group, the line `x` goes to the moment
 `SymplecticGeometry.unitaryProjectivizationMoment n x` of the unitary group, read on the Lie
 algebra of `G` through the differential `dφ` of `φ` at the identity. Its negative is a group-level
 moment map for `fubiniStudyForm n` when `G` acts on `ℂⁿ⁺¹` through `φ`
 (`SymplecticGeometry.isEquivariantMomentMap_neg_projectivizationMoment`). -/
-noncomputable def projectivizationMoment (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+noncomputable def projectivizationMoment (φ : G →* U[n])
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) : Module.Dual ℝ (GroupLieAlgebra I G) :=
   (unitaryProjectivizationMoment n x).comp
-    (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)])).toLinearMap
+    (φ.groupLieAlgebraMap I 𝓤[n]).toLinearMap
 
-theorem projectivizationMoment_def (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+theorem projectivizationMoment_def (φ : G →* U[n])
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
     projectivizationMoment I φ x =
       (unitaryProjectivizationMoment n x).comp
-        (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)])).toLinearMap :=
+        (φ.groupLieAlgebraMap I 𝓤[n]).toLinearMap :=
   (rfl)
 
 /-- The component of `projectivizationMoment I φ x` along `ξ` is that of the moment of the unitary
 group along `dφ ξ`. -/
-theorem projectivizationMoment_apply (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+theorem projectivizationMoment_apply (φ : G →* U[n])
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) (ξ : GroupLieAlgebra I G) :
     projectivizationMoment I φ x ξ =
-      unitaryProjectivizationMoment n x (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :=
+      unitaryProjectivizationMoment n x (φ.groupLieAlgebraMap I 𝓤[n] ξ) :=
   (rfl)
 
 /-- **The moment map in homogeneous coordinates.** For a nonzero vector `v` of `ℂⁿ⁺¹`, the
 component of `projectivizationMoment I φ [v]` along `ξ` is `Im ⟪v, X v⟫ / (2 ‖v‖²)`, for the
 Hermitian inner product and norm of `EuclideanSpace ℂ (Fin (n + 1))`, where `X` is the
-skew-Hermitian matrix of `dφ ξ` (through `matrixUnitaryLieAlgebraEquiv`). -/
-theorem projectivizationMoment_mk_apply (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
+skew-Hermitian matrix of `dφ ξ` (through `unitaryLieAlgebraEquiv`). -/
+theorem projectivizationMoment_mk_apply (φ : G →* U[n])
     (ξ : GroupLieAlgebra I G) {v : Fin (n + 1) → ℂ} (hv : v ≠ 0) :
     projectivizationMoment I φ (mk ℂ v hv) ξ =
       (⟪WithLp.toLp 2 v, WithLp.toLp 2
-        ((matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+        ((unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)⟫_ℂ).im / (2 * ‖WithLp.toLp 2 v‖ ^ 2) := by
   rw [projectivizationMoment_apply, unitaryProjectivizationMoment_mk_apply]
 
 /-- **The moment map as a Rayleigh quotient.** For a nonzero vector `v` of `ℂⁿ⁺¹`, the component
 of `projectivizationMoment I φ [v]` along `ξ` is `-1/2` times the Rayleigh quotient at `v` of
 `i • X`, for the Hermitian inner product of `EuclideanSpace ℂ (Fin (n + 1))`, where `X` is the
-skew-Hermitian matrix of `dφ ξ` (through `matrixUnitaryLieAlgebraEquiv`). -/
+skew-Hermitian matrix of `dφ ξ` (through `unitaryLieAlgebraEquiv`). -/
 theorem projectivizationMoment_mk_apply_eq_rayleighQuotient
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ)) (ξ : GroupLieAlgebra I G)
+    (φ : G →* U[n]) (ξ : GroupLieAlgebra I G)
     {v : Fin (n + 1) → ℂ} (hv : v ≠ 0) :
     projectivizationMoment I φ (mk ℂ v hv) ξ =
       -(1 / 2) * (toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (Complex.I •
-        (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+        (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))).rayleighQuotient (WithLp.toLp 2 v) := by
   rw [projectivizationMoment_mk_apply, ContinuousLinearMap.rayleighQuotient,
     ContinuousLinearMap.reApplyInnerSelf_apply, toEuclideanCLM_apply, map_smul,
@@ -245,14 +257,14 @@ through a homomorphism `φ : G →* U(n + 1)` that is differentiable at the iden
 `x ↦ -projectivizationMoment I φ x` is a coadjoint-equivariant moment map for the induced action on
 `ℂPⁿ` and the Fubini–Study form `fubiniStudyForm n`. -/
 theorem isEquivariantMomentMap_neg_projectivizationMoment
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (⇑φ) 1)
+    (φ : G →* U[n])
+    (hφ : MDifferentiableAt I 𝓤[n] (⇑φ) 1)
     (hsmul : ∀ (g : G) (v : Fin (n + 1) → ℂ), g • v = φ g • v) :
     (fubiniStudyForm n).IsEquivariantMomentMap fun x ↦ -projectivizationMoment I φ x := by
   have h := (isEquivariantMomentMap_neg_unitaryProjectivizationMoment n).comp_monoidHom φ hφ
     fun g x ↦ by
       induction x using ind with
-      | h v hv => simp only [Subgroup.smul_def, smul_mk, hsmul]
+      | h v hv => simp only [smul_mk, hsmul]
   simpa only [projectivizationMoment_def, LinearMap.neg_comp] using h
 
 end Moment
@@ -260,7 +272,7 @@ end Moment
 section Exponential
 
 open TauCeti.Lie
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary
+open scoped Matrix.Norms.L2Operator
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -273,38 +285,38 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- **The restriction of a smooth representation to the compact form is smooth.** Let
 `ρ : Gc → GL(n + 1, ℂ)` be a smooth homomorphism whose restriction to `G` along `C.toHom` is
 `φ : G →* U(n + 1)`. Then `φ` is smooth into the unitary group. -/
-theorem contMDiff_unitarySubgroup_of_coe_eq (C : LieComplexification I G IC Gc)
+theorem contMDiff_unitary_of_toUnits_eq (C : LieComplexification I G IC Gc)
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g)) :
-    ContMDiff I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ∞ φ :=
-  contMDiff_unitarySubgroup_iff.2 <| (ρ.contMDiff_toFun.comp C.toHom.contMDiff_toFun).congr
-    fun g ↦ by simp [hφ]
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g)) :
+    ContMDiff I 𝓤[n] ∞ φ :=
+  Unitary.contMDiff_iff.2 <| (ρ.contMDiff_val.comp C.toHom.contMDiff_toFun).congr
+    fun g ↦ by simp [← hφ]
 
 /-- **The derivative of a representation on the compact directions.** Let
 `ρ : Gc → GL(n + 1, ℂ)` be a smooth homomorphism whose restriction to `G` along `C.toHom` is
 `φ : G →* U(n + 1)`. For `ξ` in the Lie algebra of `G`, the derivative at `1` of
 `g ↦ (ρ g : Matrix _ _ ℂ)` at `C.lieMap ξ` is the skew-Hermitian matrix of `dφ ξ`
-(through `matrixUnitaryLieAlgebraEquiv`). -/
+(through `unitaryLieAlgebraEquiv`). -/
 theorem mfderiv_coe_apply_lieMap (C : LieComplexification I G IC Gc)
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g)) (ξ : GroupLieAlgebra I G) :
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g)) (ξ : GroupLieAlgebra I G) :
     mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
         (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.lieMap ξ) =
-      (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+      (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) := by
-  have hφd : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) φ 1 :=
-    (contMDiff_unitarySubgroup_of_coe_eq C ρ φ hφ).mdifferentiableAt (by simp)
+  have hφd : MDifferentiableAt I 𝓤[n] φ 1 :=
+    (contMDiff_unitary_of_toUnits_eq C ρ φ hφ).mdifferentiableAt (by simp)
   have htoHom : MDifferentiableAt I IC C.toHom 1 :=
     C.toHom.contMDiff_toFun.mdifferentiableAt (by simp)
   have hcomp : (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) ∘ C.toHom =
-      fun g ↦ ((φ g : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
-    funext fun g ↦ by simp [hφ]
+      fun g ↦ (φ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
+    funext fun g ↦ by simp [← hφ]
   rw [C.lieMap_apply, ← mfderiv_comp_apply_of_eq 1 (ρ.mdifferentiableAt_val (by simp)) htoHom
-    (map_one C.toHom) ξ, hcomp, mfderiv_coe_eq_matrixUnitaryLieAlgebraEquiv φ hφd]
+    (map_one C.toHom) ξ, hcomp, mfderiv_coe_eq_unitaryLieAlgebraEquiv φ hφd]
 
 variable [FiniteDimensional ℝ E]
 
@@ -313,13 +325,13 @@ variable [FiniteDimensional ℝ E]
 `φ : G →* U(n + 1)`, and whose derivative `dρ` at `1`, the derivative of `g ↦ (ρ g : Matrix _ _ ℂ)`,
 is complex: `dρ (C.cplx Z) = i • dρ Z`. Then for `ξ` in the Lie algebra of `G` and `t : ℝ`,
 `ρ (C.expI (t • ξ))` is the exponential of `t • (i • X)`, where `X` is the skew-Hermitian matrix of
-`dφ ξ` (through `matrixUnitaryLieAlgebraEquiv`); so it is the exponential of `-t` times the
+`dφ ξ` (through `unitaryLieAlgebraEquiv`); so it is the exponential of `-t` times the
 Hermitian matrix `-i • X`. -/
 theorem coe_apply_expI_smul (C : LieComplexification I G IC Gc)
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g))
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g))
     (hρ : ∀ Z : GroupLieAlgebra IC Gc,
       mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
           (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
@@ -329,7 +341,7 @@ theorem coe_apply_expI_smul (C : LieComplexification I G IC Gc)
     (ξ : GroupLieAlgebra I G) (t : ℝ) :
     ((ρ (C.expI (t • ξ)) : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) =
       NormedSpace.exp (t • (Complex.I •
-        (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+        (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))) := by
   have := C.finiteDimensional
   rw [C.expI_smul, ρ.coe_map_mulInvariantExp, map_smul, hρ, mfderiv_coe_apply_lieMap C ρ φ hφ]
@@ -342,7 +354,7 @@ end Exponential
 section Weight
 
 open TauCeti.Lie Filter
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary InnerProductSpace Topology
+open scoped Matrix.Norms.L2Operator InnerProductSpace Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E]
@@ -362,8 +374,8 @@ coordinates of `v` in the eigenvector basis. -/
 theorem momentWeight_projectivizationMoment_mk (C : LieComplexification I G IC Gc)
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g))
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g))
     (hρ : ∀ Z : GroupLieAlgebra IC Gc,
       mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
           (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
@@ -374,7 +386,7 @@ theorem momentWeight_projectivizationMoment_mk (C : LieComplexification I G IC G
       g • v = (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
     (ξ : GroupLieAlgebra I G) {v : Fin (n + 1) → ℂ} (hv : v ≠ 0)
     (hA : (Complex.I •
-      (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+      (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).IsHermitian)
     (hs : {i | hA.eigenvectorBasis.repr (WithLp.toLp 2 v) i ≠ 0}.toFinset.Nonempty) :
     momentWeight C (projectivizationMoment I φ) (mk ℂ v hv) ξ =
@@ -386,9 +398,6 @@ theorem momentWeight_projectivizationMoment_mk (C : LieComplexification I G IC G
       fun t ↦ ?_
   rw [smul_mk, projectivizationMoment_mk_apply_eq_rayleighQuotient, hsmul,
     coe_apply_expI_smul C ρ φ hφ hρ ξ t, toLpLin_toLp, toLin'_apply]
-  -- The sides agree only up to unfolding: the limit of the Rayleigh quotient is stated over a
-  -- general `RCLike` field.
-  congr 1
 
 /-- **A positive moment weight on `ℂPⁿ`.** In the setting of `coe_apply_expI_smul`, let `Gc`
 act on `ℂⁿ⁺¹` through `ρ`, and let `X` be the skew-Hermitian matrix of `dφ ξ`, so that
@@ -399,8 +408,8 @@ is antitone in the Hermitian norm and tends to `0` as `t → ∞`. -/
 theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc)
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g))
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g))
     (hρ : ∀ Z : GroupLieAlgebra IC Gc,
       mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
           (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
@@ -412,13 +421,13 @@ theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc
     (ξ : GroupLieAlgebra I G) {v : Fin (n + 1) → ℂ} (hv : v ≠ 0)
     (hpos : 0 < momentWeight C (projectivizationMoment I φ) (mk ℂ v hv) ξ) :
     WithLp.toLp 2 v ∈ ⨆ μ ∈ Set.Ioi (0 : ℝ), Module.End.eigenspace (toEuclideanLin (-Complex.I •
-        (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+        (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))) (μ : ℂ) ∧
       Antitone (fun t : ℝ ↦ ‖WithLp.toLp 2
         ((ρ (C.expI (t • ξ)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)‖) ∧
       Tendsto (fun t : ℝ ↦ (ρ (C.expI (t • ξ)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
         atTop (𝓝 0) := by
-  set Y := matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ)
+  set Y := unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ)
   set X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := (Y : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
   have hA : (Complex.I • X).IsHermitian := isHermitian_I_smul_coe_unitaryLieAlgebra Y
   set x := WithLp.toLp 2 v
@@ -483,7 +492,7 @@ theorem isComplexifiedAction_projectivization {C : LieComplexification I G IC Gc
 section Representation
 
 open TauCeti.Lie
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary
+open scoped Matrix.Norms.L2Operator
 
 omit [SMulCommClass G ℂ (Fin (n + 1) → ℂ)]
   [SMulCommClass Gc ℂ (Fin (n + 1) → ℂ)]
@@ -519,7 +528,7 @@ end Representation
 section Generator
 
 open TauCeti.Lie
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary
+open scoped Matrix.Norms.L2Operator
 
 variable [FiniteDimensional ℝ E]
 
@@ -529,24 +538,24 @@ omit [SMulCommClass G ℂ (Fin (n + 1) → ℂ)] [SMulCommClass Gc ℂ (Fin (n +
 `φ : G →* U(n + 1)` that is differentiable at the identity. Then the fundamental vector field of
 `Z` in the Lie algebra of `Gc` takes at `w` the value `A w + i B w`, where `A` and `B` are the
 skew-Hermitian matrices of `dφ (C.re Z)` and `dφ (C.im Z)` (through
-`matrixUnitaryLieAlgebraEquiv`). -/
+`unitaryLieAlgebraEquiv`). -/
 theorem fundamentalVectorField_eq_mulVec_re_add_I_smul_mulVec_im
     {C : LieComplexification I G IC Gc}
     (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (⇑φ) 1)
+    (φ : G →* U[n])
+    (hφ : MDifferentiableAt I 𝓤[n] (⇑φ) 1)
     (hsmul : ∀ (g : G) (v : Fin (n + 1) → ℂ), g • v = φ g • v)
     (Z : GroupLieAlgebra IC Gc) (w : Fin (n + 1) → ℂ) :
     (fundamentalVectorField 𝓘(ℝ, Fin (n + 1) → ℂ) Z w : Fin (n + 1) → ℂ) =
-      (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (C.re Z)) :
+      (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] (C.re Z)) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w + Complex.I •
-        (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (C.im Z)) :
+        (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] (C.im Z)) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w := by
   have := h.contMDiffSMul
   have hX (ξ : GroupLieAlgebra I G) : fundamentalVectorField 𝓘(ℝ, Fin (n + 1) → ℂ) ξ w =
-      (matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) ξ) :
+      (unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] ξ) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w := by
-    rw [← fundamentalVectorField_unitarySubgroup,
+    rw [← fundamentalVectorField_unitary,
       φ.fundamentalVectorField_groupLieAlgebraMap hφ hsmul]
   rw [h.fundamentalVectorField_eq_re_add_im]
   exact congrArg₂ (· + ·) (hX _) ((ofComplexManifold_apply _ _).trans (congrArg _ (hX _)))
@@ -556,7 +565,7 @@ end Generator
 section KempfNessFunction
 
 open TauCeti.Lie
-open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary InnerProductSpace
+open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 variable [FiniteDimensional ℝ E] [ConnectedSpace G]
 
@@ -568,8 +577,8 @@ of `[v]` for the moment map `projectivizationMoment I φ` is
 `EuclideanSpace ℂ (Fin (n + 1))`. -/
 theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc}
     (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (⇑φ) 1)
+    (φ : G →* U[n])
+    (hφ : MDifferentiableAt I 𝓤[n] (⇑φ) 1)
     (hsmul : ∀ (g : G) (v : Fin (n + 1) → ℂ), g • v = φ g • v)
     {v : Fin (n + 1) → ℂ} (hv : v ≠ 0) (g : Gc) :
     kempfNessFunction C (projectivizationMoment I φ) (mk ℂ v hv) g =
@@ -611,16 +620,17 @@ theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc
         1 / 4 * (-2 * RCLike.re
           ⟪T w, T (fundamentalVectorField 𝓘(ℝ, Fin (n + 1) → ℂ) Z w)⟫_ℂ / ‖T w‖ ^ 2) =
         (⟪WithLp.toLp 2 w, WithLp.toLp 2
-          ((matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (C.im Z)) :
+          ((unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] (C.im Z)) :
             Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w)⟫_ℂ).im / (2 * ‖WithLp.toLp 2 w‖ ^ 2) from
       key _
     intro Z
     -- The skew-Hermitian matrix of `dφ (C.re Z)` contributes nothing to the real part.
     have hre : (⟪WithLp.toLp 2 w, WithLp.toLp 2
-        ((matrixUnitaryLieAlgebraEquiv (φ.groupLieAlgebraMap I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (C.re Z)) :
+        ((unitaryLieAlgebraEquiv (Fin (n + 1)) (φ.groupLieAlgebraMap I 𝓤[n] (C.re Z)) :
           Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ w)⟫_ℂ).re = 0 := by
-      simpa using re_inner_toEuclideanCLM_self_eq_zero_of_conjTranspose_eq_neg
-        (conjTranspose_coe_unitaryLieAlgebra _) (WithLp.toLp 2 w)
+      simpa [-coe_unitaryLieAlgebraEquiv_apply] using
+        re_inner_toEuclideanCLM_self_eq_zero_of_conjTranspose_eq_neg
+          (conjTranspose_coe_unitaryLieAlgebra _) (WithLp.toLp 2 w)
     rw [fundamentalVectorField_eq_mulVec_re_add_I_smul_mulVec_im h φ hφ hsmul]
     simp only [hT, WithLp.toLp_add, WithLp.toLp_smul, inner_add_right, inner_smul_right,
       RCLike.re_to_complex, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im,
@@ -636,8 +646,8 @@ map `projectivizationMoment I φ`. -/
 theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] [CompactSpace G]
     {C : LieComplexification I G IC Gc}
     (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) (⇑φ) 1)
+    (φ : G →* U[n])
+    (hφ : MDifferentiableAt I 𝓤[n] (⇑φ) 1)
     (hsmul : ∀ (g : G) (v : Fin (n + 1) → ℂ), g • v = φ g • v)
     {v : Fin (n + 1) → ℂ} (hv : v ≠ 0)
     (h0 : (0 : Fin (n + 1) → ℂ) ∈ closure (MulAction.orbit Gc v)) :
@@ -665,10 +675,8 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
     rw [Real.log_exp] at hlt
     rw [kempfNessFunction_projectivization_mk h φ hφ hsmul hv, inv_inv] at hk
     linarith
-  · exact mpullback_smul_fubiniStudyForm g
-      ⟨((φ g : GL (Fin (n + 1)) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ),
-        mem_unitarySubgroup_GL_iff_mem_unitaryGroup.1 (φ g).property⟩ fun w ↦ by
-        simp [hsmul, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
+  · exact mpullback_smul_fubiniStudyForm g (φ g) fun w ↦ by
+        simp [hsmul, Submonoid.smul_def, Matrix.smul_eq_mulVec]
 
 open Filter in
 open scoped Topology _root_.Bundle in
@@ -683,8 +691,8 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
     (h : IsComplexifiedAction C (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)))
     (ρ : ContMDiffMonoidMorphism IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) ∞ Gc
       (GL (Fin (n + 1)) ℂ))
-    (φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ))
-    (hφ : ∀ g, (φ g : GL (Fin (n + 1)) ℂ) = ρ (C.toHom g))
+    (φ : G →* U[n])
+    (hφ : ∀ g, Unitary.toUnits (φ g) = ρ (C.toHom g))
     (hρ : ∀ Z : GroupLieAlgebra IC Gc,
       mfderiv IC 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
           (fun g ↦ (ρ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 1 (C.cplx Z) =
@@ -701,10 +709,11 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
       Tendsto (fun t : ℝ ↦ (ρ (C.expI (t • l)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v)
         atTop (𝓝 0) := by
   have := h.contMDiffSMul
-  have hφd : MDifferentiableAt I 𝓘(ℝ, 𝔨[Fin (n + 1)]) φ 1 :=
-    (contMDiff_unitarySubgroup_of_coe_eq C ρ φ hφ).mdifferentiableAt (by simp)
+  have hφd : MDifferentiableAt I 𝓤[n] φ 1 :=
+    (contMDiff_unitary_of_toUnits_eq C ρ φ hφ).mdifferentiableAt (by simp)
   have hsmulG (g : G) (w : Fin (n + 1) → ℂ) : g • w = φ g • w := by
-    rw [← h.toHom_smul, hsmul, ← hφ, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
+    rw [← h.toHom_smul, hsmul, ← hφ, Unitary.val_toUnits_apply, Submonoid.smul_def,
+      Matrix.smul_eq_mulVec]
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
