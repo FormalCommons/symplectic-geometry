@@ -137,9 +137,7 @@ theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_
   have hE : finrank ℝ E = 2 := SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one h
   rw [← (ofComplexModule E).orientation_eq_basis_orientation (n := 1) (b := c)
       (fun i ↦ by fin_cases i; simpa [ofComplexModule_apply] using hc) hE,
-    orientation_eq_reindex _ hE, orientation_ofComplexModule, ← Orientation.reindex_trans]
-  -- Both sides reindex the same orientation along casts between the same index types.
-  rfl
+    orientation_ofComplexModule]
 
 /-- Let `0 → U → V → W → 0` be a short exact sequence whose maps are complex linear for almost
 complex structures `J₁` on `U`, `J` on `V` and `J₂` on `W`. Then the orientation it induces from
