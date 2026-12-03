@@ -135,6 +135,15 @@ theorem sqrtBendLabel_zero_lineSqrtJoinCenter (hγ : γ' ∈ Ioc 0 (1 / 100)) (u
   rw [sqrtBendLabel_def, neg_zero, zero_mul, zero_mul, exp_zero, mul_one,
     lineSqrtJoinCenter_mul hγ]
 
+/-- For `γ' ∈ (0, 1 / 100]`, the label `1` of `sqrtJoinFamily` at `α = 0` and `ℓ = ℓ₁` is at least
+`ℓ₁ - 106 η' ℓ₁ / 100`. Here `ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem sub_le_sqrtBendLabel_zero_lineSqrtJoinCenter (hγ : γ' ∈ Ioc 0 (1 / 100)) (u : ℝ) :
+    lineSqrtJoinCenter γ' - 106 * (sqrtJoinScale γ' * lineSqrtJoinCenter γ') / 100 ≤
+      sqrtBendLabel 0 γ' (lineSqrtJoinCenter γ') u := by
+  have := lineSqrtJoinCenter_mul hγ
+  have := mul_pos (sqrtJoinScale_pos hγ.1) (one_pos.trans_le (one_le_lineSqrtJoinCenter hγ))
+  rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ]; linarith
+
 /-- For `γ' ∈ (0, 1 / 100]` and `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]`, the line
 `R = ℓ' + d' r` satisfies the hypotheses of `sqrtJoinFamily_eq_smoothedMin` at `ℓ = ℓ₁` and `α = 0`:
 `ℓ' ∈ [ℓ₁ - η' ℓ₁ / 20, ℓ₁ + η' ℓ₁ / 100]`, and `ℓ'` minus the label lies in
@@ -178,6 +187,24 @@ theorem lineSqrtJoin_of_le (γ' ℓ' : ℝ)
   rw [lineSqrtJoin_def]
   exact sqrtJoinFamily_of_le _ (by linarith)
 
+/-- **The line, near a point.** For `y < ℓ₁ (1 + η' / 2)`, `lineSqrtJoin γ' ℓ'` agrees with the
+line `z ↦ (z - ℓ') / d'` on a neighbourhood of `y`. Here `d' = lineSqrtJoinSlope γ'`,
+`ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem lineSqrtJoin_eventuallyEq_of_lt
+    (hy : y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) :
+    lineSqrtJoin γ' ℓ' =ᶠ[𝓝 y] fun z ↦ (z - ℓ') / lineSqrtJoinSlope γ' := by
+  filter_upwards [Iio_mem_nhds hy] with z hz
+  exact lineSqrtJoin_of_le γ' ℓ' hz.le
+
+/-- **The slope of the line.** For `y < ℓ₁ (1 + η' / 2)`, the slope of `lineSqrtJoin γ' ℓ'` at `y`
+is `1 / d'`. Here `d' = lineSqrtJoinSlope γ'`, `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
+theorem deriv_lineSqrtJoin_of_lt
+    (hy : y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) :
+    deriv (lineSqrtJoin γ' ℓ') y = 1 / lineSqrtJoinSlope γ' := by
+  rw [(lineSqrtJoin_eventuallyEq_of_lt hy).deriv_eq]
+  simp [div_eq_mul_inv]
+
 /-- **The join.** For `γ' ∈ (0, 1 / 100]`, `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and
 `y ∈ [ℓ₁ (1 + 3 η' / 8), ℓ₁ (1 + 3 η')]`, `lineSqrtJoin γ' ℓ' y` is the smoothed minimum of width
 `η' ℓ₁ / (10 D')` of the line `(y - ℓ') / d'` and `lineSqrtLeafOverR γ' y`. Here
@@ -215,11 +242,7 @@ theorem lineSqrtJoin_eq_sqrt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
     (hy : √(1 + 9 * γ' ^ 2) ≤ y) :
     lineSqrtJoin γ' ℓ' y = √(y ^ 2 - 1) / 8 := by
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
-  have h₁ := lineSqrtJoinCenter_mul hγ
-  have hE := mul_pos (sqrtJoinScale_pos hγ.1) hℓ₁
-  have hm : lineSqrtJoinCenter γ' - 106 * (sqrtJoinScale γ' * lineSqrtJoinCenter γ') / 100 ≤
-      sqrtBendLabel 0 γ' (lineSqrtJoinCenter γ') ℓ' := by
-    rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ]; linarith
+  have hm := sub_le_sqrtBendLabel_zero_lineSqrtJoinCenter hγ ℓ'
   rw [lineSqrtJoin_def, sqrtJoinFamily_eq_sqrt _ hγ hℓ₁ hm
     (by rwa [sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul]),
     sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_pow]
@@ -387,13 +410,9 @@ theorem deriv_lineSqrtJoin_mem_Icc (hγ : γ' ∈ Ioc 0 (1 / 100))
   have h2D : 2 / lineSqrtLeafSlope γ' ≤ 1 / γ' := by
     rw [div_le_div_iff₀ hD hγ.1]; linarith
   rcases le_or_gt y (lineSqrtJoinCenter γ' * (1 + 3 * sqrtJoinScale γ' / 8)) with h₁ | h₁
-  · have heq : lineSqrtJoin γ' ℓ' =ᶠ[𝓝 y] fun z ↦ (z - ℓ') / lineSqrtJoinSlope γ' := by
-      filter_upwards [Iio_mem_nhds (by linarith :
-        y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2))] with z hz
-      exact lineSqrtJoin_of_le γ' ℓ' hz.le
-    have e : deriv (fun z ↦ (z - ℓ') / lineSqrtJoinSlope γ') y = 2 / lineSqrtLeafSlope γ' := by
-      simp [lineSqrtJoinSlope_def]
-    rw [heq.deriv_eq, e]
+  · have e : 1 / lineSqrtJoinSlope γ' = 2 / lineSqrtLeafSlope γ' := by
+      rw [lineSqrtJoinSlope_def, one_div_div]
+    rw [deriv_lineSqrtJoin_of_lt (by linarith), e]
     refine ⟨?_, h2D⟩
     rw [le_div_iff₀ hD]; linarith
   · have h := deriv_sqrtJoinFamily_mem_Icc (A := fun ℓ'' R ↦ (R - ℓ'') / lineSqrtJoinSlope γ')
@@ -446,11 +465,8 @@ theorem isShapeLevelMarginAt_lineSqrtJoin (hγ : γ' ∈ Ioc 0 (1 / 100))
       rw [lineSqrtJoinSlope_def]; ring
     rw [hdD] at hη₄ hb
     set d := lineSqrtJoinSlope γ'
-    have heq : lineSqrtJoin γ' ℓ' =ᶠ[𝓝 y] fun z ↦ (z - ℓ') / d := by
-      filter_upwards [Iio_mem_nhds (by linarith :
-        y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2))] with z hz
-      exact lineSqrtJoin_of_le γ' ℓ' hz.le
-    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ heq (by linarith)
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_
+      (lineSqrtJoin_eventuallyEq_of_lt (by linarith)) (by linarith)
     -- `y - ℓ' ≤ 17 η' ℓ₁ / 40` and `η' ≤ 2 d' ⁴ / 25`.
     have hθ : y - ℓ' ≤ 1 / 2 * ℓ' * d ^ 4 := by
       have h₂ : sqrtJoinScale γ' * lineSqrtJoinCenter γ' ≤
@@ -482,14 +498,11 @@ theorem isShapeLevelMarginAt_lineSqrtJoin_of_ge (hγ : γ' ∈ Ioc 0 (1 / 100)) 
     IsShapeLevelMarginAt (63 / 128) (shapeGraphOverR (lineSqrtJoin γ' ℓ'))
       (y ^ 2, lineSqrtJoin γ' ℓ' y ^ 2) := by
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
-  have h₁ := lineSqrtJoinCenter_mul hγ
-  have hE := mul_pos (sqrtJoinScale_pos hγ.1) hℓ₁
-  have hm : lineSqrtJoinCenter γ' - 106 * (sqrtJoinScale γ' * lineSqrtJoinCenter γ') / 100 ≤
-      sqrtBendLabel 0 γ' (lineSqrtJoinCenter γ') ℓ' := by
-    rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ]; linarith
+  have hm := sub_le_sqrtBendLabel_zero_lineSqrtJoinCenter hγ ℓ'
   rw [funext (lineSqrtJoin_def γ' ℓ')]
-  exact isShapeLevelMarginAt_sqrtJoinFamily_of_ge _ hγ hℓ₁ hm
-    (by rwa [sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul])
+  refine isShapeLevelMarginAt_sqrtJoinFamily_of_gt _ hγ hℓ₁ hm ?_
+  rw [sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul]
+  exact (Real.sqrt_lt_sqrt (by positivity) (by nlinarith [hγ.1])).trans_le hy
 
 /-- **The product of the profile and its slope.** For `γ' ∈ (0, 1 / 100]`,
 `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and `y > ℓ'`,
