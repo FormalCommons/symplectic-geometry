@@ -113,6 +113,19 @@ theorem circleLieGeneratorEquiv_apply (r : ℝ) :
     circleLieGeneratorEquiv r = r • circleLieGenerator :=
   toSpanSingleton_circleLieGenerator_apply r
 
+/-- The inverse of `circleLieGeneratorEquiv` sends `r • ξ₀` to `r`, with
+`ξ₀ = circleLieGenerator`. -/
+@[simp]
+theorem circleLieGeneratorEquiv_symm_smul (r : ℝ) :
+    circleLieGeneratorEquiv.symm (r • circleLieGenerator) = r := by
+  rw [← circleLieGeneratorEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- The inverse of `circleLieGeneratorEquiv` sends `ξ₀ = circleLieGenerator` to `1`. -/
+@[simp]
+theorem circleLieGeneratorEquiv_symm_circleLieGenerator :
+    circleLieGeneratorEquiv.symm circleLieGenerator = 1 := by
+  simpa using circleLieGeneratorEquiv_symm_smul 1
+
 /-- The Lie algebra of `Circle` is a real vector space of dimension one. -/
 theorem finrank_groupLieAlgebra_circle :
     Module.finrank ℝ (GroupLieAlgebra (𝓡 1) Circle) = 1 :=
