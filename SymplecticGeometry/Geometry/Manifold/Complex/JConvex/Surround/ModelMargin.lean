@@ -7,7 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BentHandleLeaf
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
+import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 
 /-!
 # The function inside the bent hypersurface of the model handle
@@ -39,11 +43,37 @@ Its API, for `γ ∈ (0, 1 / 100]`, with `r₀ = κ₀ δ` the radius of the cyl
   `SymplecticGeometry.IsLeviPosLevelMarginAt`, that of
   `SymplecticGeometry.exists_isLeviPosLevelMarginAt_bentHandleLevel`.
 
+The file then takes the smoothed maximum, of width `1`, of the model handle function
+`Ψst = 64 t - s` and of `g₀ ∘ ℓ`, `ℓ = bentSurroundLevel γ ∘ shape`, for a function `g₀` with
+`g₀ (-τ) = -5` and `g₀ 0 = 64 γ² + 2`, and undoes the reparametrization that this makes of the
+standard level `(1 + Ψst) / 64`:
+
+* `SymplecticGeometry.bentSurroundReparam τ g₀`: the function
+  `y ↦ smoothedMax 1 y (g₀ ((1 + y) / 64))` above `-1 - 64 τ`, glued to the identity below. For
+  `τ < 3 / 64` and `g₀` smooth and convex it is a smooth order isomorphism `e` of `ℝ` with
+  smooth inverse, `1 ≤ e'` and `0 ≤ e''`
+  (`SymplecticGeometry.exists_orderIso_bentSurroundReparam`).
+* `SymplecticGeometry.bentSurroundMax k m γ g₀ = smoothedMax 1 Ψst (g₀ ∘ ℓ)`, smooth by
+  `SymplecticGeometry.contDiff_bentSurroundMax`.
+
+The surrounding function is `e⁻¹ ∘ bentSurroundMax k m γ g₀`. Where `s ≤ 4`, it is `Ψst` off
+the bend (`SymplecticGeometry.symm_bentSurroundMax_eq_modelHandle`), and `bentSurroundMax` is
+`Ψst` where `ℓ ≤ -τ` (`SymplecticGeometry.bentSurroundMax_eq_modelHandle`), so near the axis
+(`SymplecticGeometry.bentSurroundMax_eq_modelHandle_of_lt`). The surrounding function is `-1`
+exactly where `ℓ = 0` and below `-1` exactly where `ℓ < 0`
+(`SymplecticGeometry.symm_bentSurroundMax_eq_neg_one_iff`,
+`SymplecticGeometry.symm_bentSurroundMax_lt_neg_one_iff`), so on the core
+(`SymplecticGeometry.symm_bentSurroundMax_modelDisc_lt`). Near a point where `ℓ = 0`,
+`bentSurroundMax` is `g₀ ∘ ℓ`, and near a point with `s ≤ 4` and `ℓ < -τ` it is `Ψst`
+(`SymplecticGeometry.bentSurroundMax_eventuallyEq_of_eq_zero`,
+`SymplecticGeometry.bentSurroundMax_eventuallyEq_modelHandle`).
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   §4.7 and Theorem 4.2: the hypersurface around the cylinder, of which this is the function
-  inside.
+  inside; Step 5 of the proof of Theorem 8.5: the smoothed maximum of the standard function and
+  a convex function of the level.
 -/
 
 public section
@@ -150,8 +180,7 @@ theorem bentSurroundLevel_eventuallyEq (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ �
 theorem bentSurroundLevel_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ} (ht : q.2 < γ ^ 2 / 2) :
     bentSurroundLevel γ q ≤ q.2 - (axisTurnRadius * bentHandleScale γ) ^ 2 := by
   have h := axisTurnRadius_mul_le_bentHandleLeaf hγ √q.1
-  have h₀ : 0 ≤ axisTurnRadius * bentHandleScale γ :=
-    mul_nonneg (by linarith [axisTurnRadius_mem_Icc.1]) (bentHandleScale_pos hγ).le
+  have h₀ := (axisTurnRadius_mul_bentHandleScale_pos hγ).le
   rw [bentSurroundLevel_eq_bentHandleLevel ht.le, bentHandleLevel_def]
   nlinarith
 
@@ -171,6 +200,300 @@ theorem exists_isLeviPosLevelMarginAt_bentSurroundLevel :
   have he := bentSurroundLevel_eventuallyEq hγ (hp.trans_le (by positivity))
   refine (h hγ p (he.eq_of_nhds ▸ hp) ht hs).congr_of_eventuallyEq ?_
   exact he.comp_tendsto continuous_shape.continuousAt
+
+/-! ### The smoothed maximum inside the bent hypersurface -/
+
+section SmoothedMax
+
+variable {k m : ℕ} {τ : ℝ} {g₀ : ℝ → ℝ}
+
+/-- **The reparametrization of the smoothed maximum inside the bent hypersurface.** For `τ` and
+`g₀ : ℝ → ℝ`, the function equal to `smoothedMax 1 y (g₀ ((1 + y) / 64))` for
+`y > -1 - 64 τ` and to `y` otherwise: the smoothed maximum of the identity and `g₀` read on the
+standard level `(1 + y) / 64`, glued to the identity below the level `-τ` of the latter. -/
+def bentSurroundReparam (τ : ℝ) (g₀ : ℝ → ℝ) (y : ℝ) : ℝ :=
+  if -1 - 64 * τ < y then smoothedMax 1 y (g₀ ((1 + y) / 64)) else y
+
+theorem bentSurroundReparam_def (τ : ℝ) (g₀ : ℝ → ℝ) (y : ℝ) :
+    bentSurroundReparam τ g₀ y =
+      if -1 - 64 * τ < y then smoothedMax 1 y (g₀ ((1 + y) / 64)) else y :=
+  (rfl)
+
+theorem bentSurroundReparam_eq :
+    bentSurroundReparam τ g₀ =
+      fun y ↦ if -1 - 64 * τ < y then smoothedMax 1 y (g₀ ((1 + y) / 64)) else y :=
+  funext (bentSurroundReparam_def τ g₀)
+
+/-- **The reparametrization is the smoothed maximum above `-4`.** If `g₀` is monotone with
+`g₀ (-τ) = -5`, then for `-4 ≤ y`,
+`bentSurroundReparam τ g₀ y = smoothedMax 1 y (g₀ ((1 + y) / 64))`: below `-1 - 64 τ` the value
+of `g₀` is at most `-5`, so the smoothed maximum is `y` there. -/
+theorem bentSurroundReparam_eq_smoothedMax (hg₀ : Monotone g₀) (hτ : g₀ (-τ) = -5) {y : ℝ}
+    (hy : -4 ≤ y) : bentSurroundReparam τ g₀ y = smoothedMax 1 y (g₀ ((1 + y) / 64)) := by
+  rw [bentSurroundReparam_def]
+  split_ifs with h
+  · rfl
+  · have := hg₀ (show (1 + y) / 64 ≤ -τ by linarith)
+    exact (smoothedMax_eq_left one_pos (by linarith)).symm
+
+/-- **The reparametrization at `-1`.** For `0 < τ` and `0 ≤ g₀ 0`,
+`bentSurroundReparam τ g₀ (-1) = g₀ 0`. -/
+theorem bentSurroundReparam_neg_one (hτ : 0 < τ) (hg₀ : 0 ≤ g₀ 0) :
+    bentSurroundReparam τ g₀ (-1) = g₀ 0 := by
+  have h : -1 - 64 * τ < -1 := by linarith
+  simp only [bentSurroundReparam_def, h, ↓reduceIte, show (1 + -1 : ℝ) / 64 = 0 by norm_num]
+  exact smoothedMax_eq_right one_pos (by linarith)
+
+/-- **The reparametrization is a smooth order isomorphism.** For `τ < 3 / 64` and `g₀` smooth
+and convex on `[-τ, ∞)` with `g₀ (-τ) = -5`, `bentSurroundReparam τ g₀` is an order isomorphism
+`e` of `ℝ`, smooth with smooth inverse, with `1 ≤ e'`, `0 ≤ e''` and `0 < (e⁻¹)'` everywhere. -/
+theorem exists_orderIso_bentSurroundReparam (hτ : τ < 3 / 64) (hg₀ : ContDiff ℝ ∞ g₀)
+    (hconv : ConvexOn ℝ (Ici (-τ)) g₀) (hτg : g₀ (-τ) = -5) :
+    ∃ e : ℝ ≃o ℝ, ⇑e = bentSurroundReparam τ g₀ ∧ ContDiff ℝ ∞ e ∧ ContDiff ℝ ∞ e.symm ∧
+      (∀ y, 1 ≤ deriv e y) ∧ (∀ y, 0 ≤ iteratedDeriv 2 e y) ∧ ∀ y, 0 < deriv e.symm y := by
+  set g : ℝ → ℝ := fun y ↦ g₀ ((1 + y) / 64)
+  have hg : ContDiff ℝ ∞ g := hg₀.comp ((contDiff_const.add contDiff_id).div_const _)
+  have hgc : ConvexOn ℝ (Ici (-1 - 64 * τ)) g := by
+    refine ⟨convex_Ici _, fun x hx y hy a b ha hb hab ↦ ?_⟩
+    have hx' : (1 + x) / 64 ∈ Ici (-τ) := by simp only [mem_Ici] at hx ⊢; linarith
+    have hy' : (1 + y) / 64 ∈ Ici (-τ) := by simp only [mem_Ici] at hy ⊢; linarith
+    have h := hconv.2 hx' hy' ha hb hab
+    simp only [smul_eq_mul, g] at h ⊢
+    convert h using 2
+    linear_combination (-1 / 64 : ℝ) * hab
+  have hc : g (-1 - 64 * τ) + 1 < -1 - 64 * τ := by
+    simp only [g, show (1 + (-1 - 64 * τ)) / 64 = -τ by ring, hτg]
+    linarith
+  obtain ⟨e, he, hes⟩ := exists_orderIso_ite_smoothedMax one_pos hgc hg (by simp) hc
+  have h1 : ∀ y, 1 ≤ deriv e y := fun y ↦ by
+    rw [he]; exact one_le_deriv_ite_smoothedMax one_pos hgc (hg.differentiable (by simp)) hc y
+  refine ⟨e, he.trans bentSurroundReparam_eq.symm, he ▸ contDiff_ite_smoothedMax one_pos hg hc,
+    hes, h1, fun y ↦ ?_, fun y ↦ e.deriv_symm_pos (zero_lt_one.trans_le (h1 _))⟩
+  rw [he]
+  exact iteratedDeriv_two_ite_smoothedMax_nonneg one_pos hgc (hg.of_le (by simp)) hc y
+
+variable (k m) in
+/-- **The smoothed maximum inside the bent hypersurface.** For `γ` and `g₀ : ℝ → ℝ`, the
+smoothed maximum, of width `1`, of the model handle function `64 t - s` and of
+`g₀ ∘ bentSurroundLevel γ ∘ shape` on `ℂᵏ × ℂᵐ`. -/
+def bentSurroundMax (γ : ℝ) (g₀ : ℝ → ℝ)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) : ℝ :=
+  smoothedMax 1 (modelHandle k m 1 64 p) (g₀ (bentSurroundLevel γ (shape p)))
+
+theorem bentSurroundMax_def (γ : ℝ) (g₀ : ℝ → ℝ)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    bentSurroundMax k m γ g₀ p =
+      smoothedMax 1 (modelHandle k m 1 64 p) (g₀ (bentSurroundLevel γ (shape p))) :=
+  (rfl)
+
+theorem bentSurroundMax_eq (γ : ℝ) (g₀ : ℝ → ℝ) :
+    bentSurroundMax k m γ g₀ =
+      fun p ↦ smoothedMax 1 (modelHandle k m 1 64 p) (g₀ (bentSurroundLevel γ (shape p))) :=
+  funext (bentSurroundMax_def γ g₀)
+
+/-- **The smoothed maximum inside the bent hypersurface is smooth**, for `γ ∈ (0, 1 / 100]` and
+smooth `g₀`. -/
+theorem contDiff_bentSurroundMax (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : ContDiff ℝ ∞ g₀) :
+    ContDiff ℝ ∞ (bentSurroundMax k m γ g₀) := by
+  rw [bentSurroundMax_eq]
+  exact (contDiff_modelHandle 1 64).smoothedMax
+    (hg₀.comp ((contDiff_bentSurroundLevel hγ).comp contDiff_shape)) 1
+
+/-- **The model handle function where the function inside the bent hypersurface is not
+positive.** For `γ ∈ (0, 1 / 100]` and `p` with `bentSurroundLevel γ (shape p) ≤ 0`,
+`64 t - s ≤ 64 γ²` at `p`. -/
+theorem modelHandle_le_of_bentSurroundLevel_nonpos (hγ : γ ∈ Ioc 0 (1 / 100))
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : bentSurroundLevel γ (shape p) ≤ 0) : modelHandle k m 1 64 p ≤ 64 * γ ^ 2 := by
+  rw [modelHandle_def]
+  rcases le_or_gt (γ ^ 2) (shape p).2 with ht | ht
+  · rw [bentSurroundLevel_eq_standard hγ (.inl ht)] at hp
+    nlinarith [pow_pos hγ.1 2]
+  · nlinarith [shape_fst_nonneg p]
+
+/-- **The smoothed maximum inside the bent hypersurface off the bend.** For `γ ∈ (0, 1 / 100]`,
+`g₀` monotone with `g₀ (-τ) = -5`, and `p` with `s ≤ 4` and `γ² ≤ t` or `(1 + γ)² ≤ s`,
+`bentSurroundMax k m γ g₀ p = bentSurroundReparam τ g₀ (64 t - s)`: there the function inside
+the bent hypersurface is `(1 + 64 t - s) / 64`. -/
+theorem bentSurroundMax_eq_bentSurroundReparam (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : Monotone g₀)
+    (hτ : g₀ (-τ) = -5) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hs : (shape p).1 ≤ 4) (hp : γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1) :
+    bentSurroundMax k m γ g₀ p = bentSurroundReparam τ g₀ (modelHandle k m 1 64 p) := by
+  have hq : γ ^ 2 ≤ (shape p).2 ∨ 1 + 16 * γ ^ 2 ≤ (shape p).1 :=
+    hp.imp_right fun h ↦ le_trans (by nlinarith [hγ.1, hγ.2]) h
+  have hΨ := neg_mul_shape_fst_le_modelHandle (a := 1) (b := 64) (by norm_num) p
+  rw [bentSurroundReparam_eq_smoothedMax hg₀ hτ (by linarith), bentSurroundMax_def,
+    bentSurroundLevel_eq_standard hγ hq, modelHandle_def]
+  ring_nf
+
+/-- **The surrounding function off the bend is the model handle function.** For
+`γ ∈ (0, 1 / 100]`, `g₀` monotone with `g₀ (-τ) = -5`, `e` an order isomorphism of `ℝ` equal to
+`bentSurroundReparam τ g₀`, and `p` with `s ≤ 4` and `γ² ≤ t` or `(1 + γ)² ≤ s`,
+`e⁻¹ (bentSurroundMax k m γ g₀ p) = 64 t - s`. -/
+theorem symm_bentSurroundMax_eq_modelHandle (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : Monotone g₀)
+    (hτ : g₀ (-τ) = -5) {e : ℝ ≃o ℝ} (he : ⇑e = bentSurroundReparam τ g₀)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 ≤ 4)
+    (hp : γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1) :
+    e.symm (bentSurroundMax k m γ g₀ p) = modelHandle k m 1 64 p := by
+  rw [bentSurroundMax_eq_bentSurroundReparam hγ hg₀ hτ hs hp, ← he, OrderIso.symm_apply_apply]
+
+/-- **The smoothed maximum inside the bent hypersurface below the collar.** For `g₀` monotone
+with `g₀ (-τ) = -5` and `p` with `s ≤ 4` and `bentSurroundLevel γ (shape p) ≤ -τ`,
+`bentSurroundMax k m γ g₀ p = 64 t - s`. -/
+theorem bentSurroundMax_eq_modelHandle (hg₀ : Monotone g₀) (hτ : g₀ (-τ) = -5)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 ≤ 4)
+    (hp : bentSurroundLevel γ (shape p) ≤ -τ) :
+    bentSurroundMax k m γ g₀ p = modelHandle k m 1 64 p := by
+  have := hg₀ hp
+  have := neg_mul_shape_fst_le_modelHandle (a := 1) (b := 64) (by norm_num) p
+  rw [bentSurroundMax_def]
+  exact smoothedMax_eq_left one_pos (by linarith)
+
+/-- **The smoothed maximum inside the bent hypersurface near the axis.** For `γ ∈ (0, 1 / 100]`,
+`τ ≤ r₀² / 2` with `r₀ = κ₀ δ` the radius of the cylinder of the bent leaf, `g₀` monotone with
+`g₀ (-τ) = -5`, and `p` with `s ≤ 4` and `t < r₀² / 2`, `bentSurroundMax k m γ g₀ p = 64 t - s`.
+-/
+theorem bentSurroundMax_eq_modelHandle_of_lt (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hτ₀ : τ ≤ (axisTurnRadius * bentHandleScale γ) ^ 2 / 2) (hg₀ : Monotone g₀)
+    (hτ : g₀ (-τ) = -5) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hs : (shape p).1 ≤ 4) (ht : (shape p).2 < (axisTurnRadius * bentHandleScale γ) ^ 2 / 2) :
+    bentSurroundMax k m γ g₀ p = modelHandle k m 1 64 p := by
+  have h₀ := axisTurnRadius_mul_bentHandleScale_pos hγ
+  have h₁ := axisTurnRadius_mul_bentHandleScale_lt hγ
+  have ht' : (shape p).2 < γ ^ 2 / 2 := ht.trans_le (by gcongr)
+  refine bentSurroundMax_eq_modelHandle hg₀ hτ hs ?_
+  linarith [bentSurroundLevel_le hγ ht']
+
+/-- **The smoothed maximum inside the bent hypersurface is below `g₀ 0` inside.** For
+`γ ∈ (0, 1 / 100]`, `g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, and `p` with
+`bentSurroundLevel γ (shape p) < 0`, `bentSurroundMax k m γ g₀ p < g₀ 0`. -/
+theorem bentSurroundMax_lt (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : StrictMono g₀)
+    (h0 : g₀ 0 = 64 * γ ^ 2 + 2) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : bentSurroundLevel γ (shape p) < 0) : bentSurroundMax k m γ g₀ p < g₀ 0 := by
+  have hΨ := modelHandle_le_of_bentSurroundLevel_nonpos hγ hp.le
+  have hg := hg₀ hp
+  rw [bentSurroundMax_def]
+  rcases le_or_gt (modelHandle k m 1 64 p + 1) (g₀ (bentSurroundLevel γ (shape p))) with h | h
+  · rwa [smoothedMax_eq_right one_pos h]
+  · have := smoothedMax_le_max_add one_pos (modelHandle k m 1 64 p)
+      (g₀ (bentSurroundLevel γ (shape p)))
+    have : max (modelHandle k m 1 64 p) (g₀ (bentSurroundLevel γ (shape p))) ≤
+        modelHandle k m 1 64 p + 1 := max_le (by linarith) h.le
+    linarith
+
+/-- **The smoothed maximum inside the bent hypersurface is `g₀ ∘ bentSurroundLevel γ ∘ shape`
+near its level `0`.** For `γ ∈ (0, 1 / 100]`, `g₀` continuous with `g₀ 0 = 64 γ² + 2`, and `p`
+with `bentSurroundLevel γ (shape p) = 0`, `bentSurroundMax k m γ g₀` agrees with
+`g₀ ∘ bentSurroundLevel γ ∘ shape` near `p`. -/
+theorem bentSurroundMax_eventuallyEq_of_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hg₀ : Continuous g₀) (h0 : g₀ 0 = 64 * γ ^ 2 + 2)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : bentSurroundLevel γ (shape p) = 0) :
+    bentSurroundMax k m γ g₀ =ᶠ[𝓝 p] g₀ ∘ bentSurroundLevel γ ∘ shape := by
+  have hΨ := modelHandle_le_of_bentSurroundLevel_nonpos hγ hp.le
+  rw [bentSurroundMax_eq]
+  refine smoothedMax_eventuallyEq_right_of_continuousAt one_pos
+    (contDiff_modelHandle (n := 0) 1 64).continuous.continuousAt
+    (hg₀.comp ((contDiff_bentSurroundLevel hγ).continuous.comp continuous_shape)).continuousAt ?_
+  simp only [hp, h0]
+  linarith
+
+/-- **The smoothed maximum inside the bent hypersurface is the model handle function below the
+collar.** For `γ ∈ (0, 1 / 100]`, `g₀` continuous and strictly monotone with `g₀ (-τ) = -5`, and
+`p` with `s ≤ 4` and `bentSurroundLevel γ (shape p) < -τ`, `bentSurroundMax k m γ g₀` agrees with
+`modelHandle k m 1 64` near `p`. -/
+theorem bentSurroundMax_eventuallyEq_modelHandle (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hg₀ : Continuous g₀) (hg₀' : StrictMono g₀) (hτ : g₀ (-τ) = -5)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 ≤ 4)
+    (hp : bentSurroundLevel γ (shape p) < -τ) :
+    bentSurroundMax k m γ g₀ =ᶠ[𝓝 p] modelHandle k m 1 64 := by
+  have := hg₀' hp
+  have := neg_mul_shape_fst_le_modelHandle (a := 1) (b := 64) (by norm_num) p
+  rw [bentSurroundMax_eq]
+  refine smoothedMax_eventuallyEq_left_of_continuousAt one_pos
+    (contDiff_modelHandle (n := 0) 1 64).continuous.continuousAt
+    (hg₀.comp ((contDiff_bentSurroundLevel hγ).continuous.comp continuous_shape)).continuousAt ?_
+  linarith
+
+/-- The values of the smoothed maximum inside the bent hypersurface against `g₀ 0`, read off
+the sign of the function inside the bent hypersurface. -/
+private theorem bentSurroundMax_eq_iff_and_lt_iff (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : StrictMono g₀)
+    (h0 : g₀ 0 = 64 * γ ^ 2 + 2) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (bentSurroundMax k m γ g₀ p = g₀ 0 ↔ bentSurroundLevel γ (shape p) = 0) ∧
+      (bentSurroundMax k m γ g₀ p < g₀ 0 ↔ bentSurroundLevel γ (shape p) < 0) := by
+  rcases lt_trichotomy (bentSurroundLevel γ (shape p)) 0 with h | h | h
+  · have := bentSurroundMax_lt hγ hg₀ h0 h
+    exact ⟨iff_of_false this.ne h.ne, iff_of_true this h⟩
+  · have : bentSurroundMax k m γ g₀ p = g₀ 0 := by
+      rw [bentSurroundMax_def, h]
+      exact smoothedMax_eq_right one_pos
+        (by linarith [modelHandle_le_of_bentSurroundLevel_nonpos hγ h.le])
+    exact ⟨iff_of_true this h, iff_of_false this.not_lt h.not_lt⟩
+  · have : g₀ 0 < bentSurroundMax k m γ g₀ p :=
+      (hg₀ h).trans_le (le_smoothedMax_right one_pos _ _)
+    exact ⟨iff_of_false this.ne' h.ne', iff_of_false this.not_gt h.not_gt⟩
+
+/-- **The smoothed maximum inside the bent hypersurface at `g₀ 0`.** For `γ ∈ (0, 1 / 100]` and
+`g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, `bentSurroundMax k m γ g₀ p = g₀ 0` exactly where
+`bentSurroundLevel γ (shape p) = 0`. -/
+theorem bentSurroundMax_eq_iff (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : StrictMono g₀)
+    (h0 : g₀ 0 = 64 * γ ^ 2 + 2) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    bentSurroundMax k m γ g₀ p = g₀ 0 ↔ bentSurroundLevel γ (shape p) = 0 :=
+  (bentSurroundMax_eq_iff_and_lt_iff hγ hg₀ h0 p).1
+
+/-- **The smoothed maximum inside the bent hypersurface below `g₀ 0`.** For
+`γ ∈ (0, 1 / 100]` and `g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`,
+`bentSurroundMax k m γ g₀ p < g₀ 0` exactly where `bentSurroundLevel γ (shape p) < 0`. -/
+theorem bentSurroundMax_lt_iff (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : StrictMono g₀)
+    (h0 : g₀ 0 = 64 * γ ^ 2 + 2) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    bentSurroundMax k m γ g₀ p < g₀ 0 ↔ bentSurroundLevel γ (shape p) < 0 :=
+  (bentSurroundMax_eq_iff_and_lt_iff hγ hg₀ h0 p).2
+
+/-- **The level `-1` of the surrounding function inside the bent hypersurface.** For
+`γ ∈ (0, 1 / 100]`, `0 < τ`, `g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, and `e` an order
+isomorphism of `ℝ` equal to `bentSurroundReparam τ g₀`,
+`e⁻¹ (bentSurroundMax k m γ g₀ p) = -1` exactly where `bentSurroundLevel γ (shape p) = 0`. -/
+theorem symm_bentSurroundMax_eq_neg_one_iff (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
+    (hg₀ : StrictMono g₀) (h0 : g₀ 0 = 64 * γ ^ 2 + 2) {e : ℝ ≃o ℝ}
+    (he : ⇑e = bentSurroundReparam τ g₀)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    e.symm (bentSurroundMax k m γ g₀ p) = -1 ↔ bentSurroundLevel γ (shape p) = 0 := by
+  rw [OrderIso.symm_apply_eq, he, bentSurroundReparam_neg_one hτ (by rw [h0]; positivity)]
+  exact bentSurroundMax_eq_iff hγ hg₀ h0 p
+
+/-- **The sublevel `-1` of the surrounding function inside the bent hypersurface.** For
+`γ ∈ (0, 1 / 100]`, `0 < τ`, `g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, and `e` an order
+isomorphism of `ℝ` equal to `bentSurroundReparam τ g₀`,
+`e⁻¹ (bentSurroundMax k m γ g₀ p) < -1` exactly where `bentSurroundLevel γ (shape p) < 0`. -/
+theorem symm_bentSurroundMax_lt_neg_one_iff (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
+    (hg₀ : StrictMono g₀) (h0 : g₀ 0 = 64 * γ ^ 2 + 2) {e : ℝ ≃o ℝ}
+    (he : ⇑e = bentSurroundReparam τ g₀)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    e.symm (bentSurroundMax k m γ g₀ p) < -1 ↔ bentSurroundLevel γ (shape p) < 0 := by
+  rw [OrderIso.symm_apply_lt, he, bentSurroundReparam_neg_one hτ (by rw [h0]; positivity)]
+  exact bentSurroundMax_lt_iff hγ hg₀ h0 p
+
+/-- **The core lies inside the bent hypersurface.** For `γ ∈ (0, 1 / 100]`, the function inside
+the bent hypersurface is negative on the model disc: there `t = 0`, below the cylinder. -/
+theorem bentSurroundLevel_shape_modelDisc_neg (hγ : γ ∈ Ioc 0 (1 / 100))
+    (x : EuclideanSpace ℝ (Fin k)) : bentSurroundLevel γ (shape (modelDisc k m x)) < 0 := by
+  have h₀ := axisTurnRadius_mul_bentHandleScale_pos hγ
+  have h := bentSurroundLevel_le hγ (q := shape (modelDisc k m x))
+    (by simpa [shape_modelDisc] using half_pos (pow_pos hγ.1 2))
+  rw [shape_modelDisc] at h ⊢
+  nlinarith
+
+/-- **The surrounding function is below `-1` on the core.** For `γ ∈ (0, 1 / 100]`, `0 < τ`,
+`g₀` strictly monotone with `g₀ 0 = 64 γ² + 2`, and `e` an order isomorphism of `ℝ` equal to
+`bentSurroundReparam τ g₀`, `e⁻¹ (bentSurroundMax k m γ g₀ (ι₀ x)) < -1` for every `x`. -/
+theorem symm_bentSurroundMax_modelDisc_lt (hγ : γ ∈ Ioc 0 (1 / 100)) (hτ : 0 < τ)
+    (hg₀ : StrictMono g₀) (h0 : g₀ 0 = 64 * γ ^ 2 + 2) {e : ℝ ≃o ℝ}
+    (he : ⇑e = bentSurroundReparam τ g₀) (x : EuclideanSpace ℝ (Fin k)) :
+    e.symm (bentSurroundMax k m γ g₀ (modelDisc k m x)) < -1 :=
+  (symm_bentSurroundMax_lt_neg_one_iff hγ hτ hg₀ h0 he _).2
+    (bentSurroundLevel_shape_modelDisc_neg hγ x)
+
+end SmoothedMax
 
 end SymplecticGeometry
 

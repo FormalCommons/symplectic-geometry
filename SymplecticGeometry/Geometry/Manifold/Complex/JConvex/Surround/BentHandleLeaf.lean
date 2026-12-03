@@ -285,6 +285,18 @@ theorem axisTurnRadius_mul_bentHandleScale_le (hγ : γ ∈ Ioc 0 (1 / 100)) :
   (axisTurnRadius_mul_le_bentHandleLeaf hγ 1).trans
     (bentHandleLeaf_le_of_le_sqrt hγ (one_le_sqrt.2 (by nlinarith [hγ.1])))
 
+/-- **The radius of the cylinder of the bent leaf is positive.** For `γ ∈ (0, 1 / 100]`,
+`0 < κ₀ δ`, with `κ₀ = axisTurnRadius` and `δ = bentHandleScale γ`. -/
+theorem axisTurnRadius_mul_bentHandleScale_pos (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    0 < axisTurnRadius * bentHandleScale γ :=
+  mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) (bentHandleScale_pos hγ)
+
+/-- **The radius of the cylinder of the bent leaf is less than `γ`.** For `γ ∈ (0, 1 / 100]`,
+`κ₀ δ < γ`, with `κ₀ = axisTurnRadius` and `δ = bentHandleScale γ`. -/
+theorem axisTurnRadius_mul_bentHandleScale_lt (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    axisTurnRadius * bentHandleScale γ < γ := by
+  linarith [axisTurnRadius_mul_bentHandleScale_le hγ, hγ.1]
+
 /-! ### The second derivative -/
 
 /-- **The second derivative of the bent leaf of the model handle.** There is an absolute `C₀` such
