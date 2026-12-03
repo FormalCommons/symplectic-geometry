@@ -46,7 +46,10 @@ both charts.
   pair of sides, and the isomorphisms of its restrictions to `U` and to `V` with those of `A` are
   Tau Ceti's `OpenCoverData.rank_glue`, `OpenCoverData.glue_coordChange_left_left` and its
   siblings, and `OpenCoverData.restrictLeftIso` and `OpenCoverData.restrictRightIso` of
-  `glueData`, used as they are.
+  `glueData`, used as they are. The fibre maps of the last two are stated through `g` by
+  `glueData_restrictLeftHom_fiberMap`, `glueData_restrictRightHom_fiberMap_of_mem` and their
+  siblings: the identity over `U`, `g⁻¹` (and `g` for the inverse) over `U ∩ V`, and the identity
+  over `V` off `U`.
 * `TauCeti.FiniteRankBundleCore.glueReflIso`: gluing by the identity gives back `A`.
 * `TauCeti.FiniteRankBundleCore.isoGlue`: conversely, a core `F` whose restrictions to `U` and `V`
   are isomorphic to those of `A`, by `φ` and `ψ`, is isomorphic to the gluing of `A` by their
@@ -289,6 +292,61 @@ theorem glueData_rightModelEquiv :
     (A.glueData hU hV hUV g).rightModelEquiv = ContinuousLinearEquiv.refl 𝕜 _ := by
   ext v i
   simp
+
+/-- Over `U`, Tau Ceti's comparison of the restriction of the gluing to `U` with that of `A` is
+the identity. -/
+@[simp]
+theorem glueData_restrictLeftHom_fiberMap (x : U) :
+    (A.glueData hU hV hUV g).restrictLeftHom.fiberMap x = .id 𝕜 _ :=
+  ContinuousLinearMap.ext ((A.glueData hU hV hUV g).restrictLeftHom_fiberMap_apply x)
+
+/-- Over `U`, the inverse of Tau Ceti's comparison of the restriction of the gluing to `U` with
+that of `A` is the identity. -/
+@[simp]
+theorem glueData_restrictLeftIso_inv_fiberMap (x : U) :
+    (A.glueData hU hV hUV g).restrictLeftIso.inv.fiberMap x = .id 𝕜 _ :=
+  ContinuousLinearMap.ext ((A.glueData hU hV hUV g).restrictLeftIso_inv_fiberMap x)
+
+/-- Over `U ∩ V`, Tau Ceti's comparison of the restriction of the gluing to `V` with that of `A`
+is the fibre map of `g⁻¹`. -/
+theorem glueData_restrictRightHom_fiberMap_of_mem (x : V) (hx : (x : B) ∈ U) :
+    (A.glueData hU hV hUV g).restrictRightHom.fiberMap x = g.inv.fiberMap ⟨x, hx, x.property⟩ :=
+  -- The overlap isomorphism is `g.symm` (`glueData_overlapIso`), and the point and the fibre
+  -- models agree once the cores of `glueData` are unfolded to pullbacks of `A`.
+  ContinuousLinearMap.ext fun v ↦
+    (A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_mem_left x hx v
+
+/-- Over `V` outside `U`, Tau Ceti's comparison of the restriction of the gluing to `V` with that
+of `A` is the identity. -/
+theorem glueData_restrictRightHom_fiberMap_of_notMem (x : V) (hx : (x : B) ∉ U) :
+    (A.glueData hU hV hUV g).restrictRightHom.fiberMap x = .id 𝕜 _ :=
+  ContinuousLinearMap.ext fun v ↦
+    ((A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_notMem_left x hx v).trans (by
+      rw [glueData_rightModelEquiv]
+      -- The two sides are stated over the same fibre model once its rank is unfolded.
+      exact (ContinuousLinearEquiv.refl_apply (R₁ := 𝕜) (x := v)).trans
+        (ContinuousLinearMap.id_apply v).symm)
+
+/-- Over `U ∩ V`, the inverse of Tau Ceti's comparison of the restriction of the gluing to `V`
+with that of `A` is the fibre map of `g`. -/
+theorem glueData_restrictRightIso_inv_fiberMap_of_mem (x : V) (hx : (x : B) ∈ U) :
+    (A.glueData hU hV hUV g).restrictRightIso.inv.fiberMap x =
+      g.hom.fiberMap ⟨x, hx, x.property⟩ :=
+  -- The overlap isomorphism is `g.symm` (`glueData_overlapIso`), and the point and the fibre
+  -- models agree once the cores of `glueData` are unfolded to pullbacks of `A`.
+  ContinuousLinearMap.ext fun v ↦
+    (A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_mem_left x hx v
+
+/-- Over `V` outside `U`, the inverse of Tau Ceti's comparison of the restriction of the gluing to
+`V` with that of `A` is the identity. -/
+theorem glueData_restrictRightIso_inv_fiberMap_of_notMem (x : V) (hx : (x : B) ∉ U) :
+    (A.glueData hU hV hUV g).restrictRightIso.inv.fiberMap x = .id 𝕜 _ :=
+  ContinuousLinearMap.ext fun v ↦
+    ((A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_notMem_left x hx v).trans (by
+      rw [glueData_rightModelEquiv]
+      -- The two sides are stated over the same fibre model once its rank is unfolded.
+      exact (ContinuousLinearEquiv.refl_apply (R₁ := 𝕜) (x := v)).trans
+        (ContinuousLinearMap.id_apply v).symm)
 
 /-- **The gluing of `A` over `U` and `V` by `g`.** The core over `B` that is `A` over `U` and over
 `V`, a vector `v` over `b ∈ U ∩ V` in the copy over `V` being the vector `g_b v` in the copy over
@@ -628,25 +686,12 @@ theorem pullbackFunctor_mapIso_isoGlue_trans_restrictRightIso :
   rw [Iso.trans_hom, Functor.mapIso_hom, pullbackFunctor_map, fiberMap_comp,
     OpenCoverData.restrictRightIso_hom, fiberMap_pullbackMap, ContinuousMap.subtypeVal_apply]
   by_cases hx : (x : B) ∈ U
-  · have h : (A.glueData hU hV hUV (glueTransition φ ψ)).restrictRightHom.fiberMap x =
-        (glueTransition φ ψ).inv.fiberMap ⟨x, hx, x.property⟩ :=
-      ContinuousLinearMap.ext fun v ↦
-        ((A.glueData hU hV hUV _).restrictRightHom_fiberMap_of_mem_left x hx v).trans (by
-          rw [glueData_overlapIso, Iso.symm_hom]
-          -- The two sides are stated over the same fibre model once its rank is unfolded.
-          rfl)
-    rw [h, fiberMap_isoGlue_hom_of_mem φ ψ hU hV hUV hx, fiberMap_glueTransition_inv,
+  · rw [glueData_restrictRightHom_fiberMap_of_mem _ _ _ _ _ x hx,
+      fiberMap_isoGlue_hom_of_mem φ ψ hU hV hUV hx, fiberMap_glueTransition_inv,
       ContinuousLinearMap.comp_assoc, fiberMap_hom_inv_id]
     exact ContinuousLinearMap.comp_id _
-  · have h : (A.glueData hU hV hUV (glueTransition φ ψ)).restrictRightHom.fiberMap x =
-        .id 𝕜 _ :=
-      ContinuousLinearMap.ext fun v ↦
-        ((A.glueData hU hV hUV _).restrictRightHom_fiberMap_of_notMem_left x hx v).trans (by
-          rw [glueData_rightModelEquiv, ContinuousLinearEquiv.refl_symm]
-          -- The two sides are stated over the same fibre model once its rank is unfolded.
-          exact (ContinuousLinearEquiv.refl_apply (R₁ := 𝕜) (x := v)).trans
-            (ContinuousLinearMap.id_apply v).symm)
-    rw [h, fiberMap_isoGlue_hom_of_notMem φ ψ hU hV hUV hx x.property]
+  · rw [glueData_restrictRightHom_fiberMap_of_notMem _ _ _ _ _ x hx,
+      fiberMap_isoGlue_hom_of_notMem φ ψ hU hV hUV hx x.property]
     exact ContinuousLinearMap.id_comp _
 
 end OfIso
@@ -683,24 +728,15 @@ theorem nonempty_iso_glue_of_fiberMap_comp_eq_comp
     (A.glueData hU hV hUV g).restrictRightIso ≪≫ kV
   have ht : glueTransition φ ψ = g' := by
     refine Iso.ext (hom_ext fun b ↦ ?_)
-    have hL : (A.glueData hU hV hUV g).restrictLeftHom.fiberMap ⟨b, b.property.1⟩ = .id 𝕜 _ :=
-      ContinuousLinearMap.ext
-        ((A.glueData hU hV hUV g).restrictLeftHom_fiberMap_apply ⟨b, b.property.1⟩)
-    have hR : (A.glueData hU hV hUV g).restrictRightIso.inv.fiberMap ⟨b, b.property.2⟩ =
-        g.hom.fiberMap b :=
-      ContinuousLinearMap.ext fun v ↦
-        ((A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_mem_left ⟨b, b.property.2⟩
-          b.property.1 v).trans (by
-            rw [glueData_overlapIso, Iso.symm_inv]
-            -- The point is `b` and the fibre models agree, once the cores of `glueData` are
-            -- unfolded to pullbacks of `A`.
-            rfl)
     have hφ : φ.hom.fiberMap ⟨b, b.property.1⟩ = kU.hom.fiberMap ⟨b, b.property.1⟩ := by
-      rw [Iso.trans_hom, fiberMap_comp, OpenCoverData.restrictLeftIso_hom, hL]
+      rw [Iso.trans_hom, fiberMap_comp, OpenCoverData.restrictLeftIso_hom,
+        glueData_restrictLeftHom_fiberMap]
       exact ContinuousLinearMap.comp_id _
     have hψ : ψ.inv.fiberMap ⟨b, b.property.2⟩ =
         (g.hom.fiberMap b).comp (kV.inv.fiberMap ⟨b, b.property.2⟩) := by
-      rw [Iso.trans_inv, fiberMap_comp, hR]
+      rw [Iso.trans_inv, fiberMap_comp,
+        glueData_restrictRightIso_inv_fiberMap_of_mem A hU hV hUV g ⟨b, b.property.2⟩
+          b.property.1]
     rw [fiberMap_glueTransition_hom, hφ, hψ, ← ContinuousLinearMap.comp_assoc, h,
       ContinuousLinearMap.comp_assoc, fiberMap_inv_hom_id]
     exact ContinuousLinearMap.comp_id _
