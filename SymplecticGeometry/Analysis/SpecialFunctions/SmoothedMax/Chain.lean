@@ -94,8 +94,7 @@ theorem differentiableAt_smoothedMaxChain (δ : ℝ)
   | zero => rw [smoothedMaxChain_zero]; exact hA 0 le_rfl
   | succ i ih =>
     rw [smoothedMaxChain_succ]
-    exact (hasDerivAt_smoothedMax (ih fun j hj ↦ hA j (Nat.le_succ_of_le hj)).hasDerivAt
-      (hA (i + 1) le_rfl).hasDerivAt).differentiableAt
+    exact (ih fun j hj ↦ hA j (Nat.le_succ_of_le hj)).smoothedMax (hA (i + 1) le_rfl) δ
 
 /-- For `δ > 0`, each member of the chain of smoothed maxima lies below the next one. -/
 theorem smoothedMaxChain_le_succ (hδ : 0 < δ) (A : ℕ → ℝ → ℝ) (i : ℕ) (r : ℝ) :
