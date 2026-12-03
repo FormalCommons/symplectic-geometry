@@ -9,7 +9,8 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Bent
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
@@ -18,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NormalForm
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
-import TauCeti.Topology.MetricSpace.HausdorffDistance
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
@@ -87,12 +87,11 @@ critical point of it with `s ≤ 4` at which it is at most `-1` is the origin
 (`SymplecticGeometry.eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero`).
 
 The last part reads all this on a complex manifold `M` through a partial diffeomorphism `Φ`
-from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core:
+from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core. Near the leaf, a convex function
+`exp (A ℓ)` of its level is strictly plurisubharmonic through `Φ`, by
+`SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`
+(in `SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface`). Then:
 
-* `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`:
-  if `ℓ ∘ Φ⁻¹` has `J`-convex levels at the images of the zeros of `ℓ` in a compact `H`, then
-  `exp (A ℓ) ∘ Φ⁻¹` is strictly plurisubharmonic at the images of the points of `H` where `|ℓ|`
-  is small, for some `A > 0`;
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_bentSurroundMax_comp_symm`:
   `bentSurroundMax k m γ g₀ ∘ Φ⁻¹` is strictly plurisubharmonic where both `Ψst ∘ Φ⁻¹` and,
   on the collar `ℓ ≥ -τ`, `g₀ ∘ ℓ ∘ Φ⁻¹` are;
@@ -665,53 +664,6 @@ open TauCeti Metric Manifold
 
 variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-/-- **A convex function of a defining function near a compact piece of its zero level, read
-through a partial diffeomorphism.** Let `Φ` be a smooth partial diffeomorphism from a real normed
-space `F` to `M`, let `H ⊆ Φ.source` be compact, and let `ℓ` be a `C²` function on `F` such that
-at each zero `p ∈ H` of `ℓ` the Levi form of `ℓ ∘ Φ⁻¹` at `Φ p` is positive on the complex
-tangencies of its level. Then there are `A > 0` and `τ > 0` such that `exp (A ℓ) ∘ Φ⁻¹` is
-strictly plurisubharmonic at `Φ p` for every `p ∈ H` with `|ℓ p| ≤ τ`. -/
-theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
-    [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M]
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M ∞) {H : Set F} (hH : IsCompact H)
-    (hHΦ : H ⊆ Φ.source) {ℓ : F → ℝ} (hℓ : ContDiff ℝ 2 ℓ)
-    (hlev : ∀ p ∈ H, ℓ p = 0 → IsManifoldLeviPosLevelAt E (ℓ ∘ Φ.symm) (Φ p)) :
-    ∃ A > 0, ∃ τ > 0, ∀ p ∈ H, |ℓ p| ≤ τ →
-      IsManifoldStrictlyPlurisubharmonicAt E ((fun y ↦ Real.exp (A * y)) ∘ ℓ ∘ Φ.symm) (Φ p) := by
-  have hcomp {f : F → ℝ} (hf : ContDiff ℝ 2 f) {x : M} (hx : x ∈ Φ.target) :
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) x :=
-    hf.contMDiff.contMDiffAt.comp _
-      ((Φ.symm.contMDiffAt hx).of_le (by simp))
-  -- The image `K` of the zeros of `ℓ` in `H` is compact, and `ℓ ∘ Φ⁻¹` has `J`-convex levels
-  -- at its points; so `exp (A ℓ) ∘ Φ⁻¹` is strictly plurisubharmonic on `K` for large `A`.
-  have hK : IsCompact (Φ '' (H ∩ ℓ ⁻¹' {0})) :=
-    Φ.isCompact_image_of_subset_source
-      (hH.inter_right (isClosed_singleton.preimage hℓ.continuous)) (inter_subset_left.trans hHΦ)
-  have hKt : ∀ x ∈ Φ '' (H ∩ ℓ ⁻¹' {0}), x ∈ Φ.target := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact Φ.map_source (hHΦ hp.1)
-  obtain ⟨C, hC, hCg⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK
-    (f := ℓ ∘ Φ.symm) (fun x hx ↦ hcomp hℓ (hKt x hx)) (by
-      rintro _ ⟨p, ⟨hp, hp0⟩, rfl⟩
-      exact hlev p hp hp0)
-  have hA : 0 < C + 1 := by positivity
-  set g : ℝ → ℝ := fun y ↦ 0 + 1 * Real.exp ((C + 1) * y) with hgdef
-  have hgs : ContDiff ℝ 2 g := by fun_prop
-  have hg := hCg g (fun _ _ ↦ hgs.contDiffAt)
-    (fun y _ ↦ by rw [hgdef, deriv_const_add_mul_exp]; positivity)
-    (fun y _ ↦ mul_deriv_le_iteratedDeriv_two_const_add_mul_exp zero_le_one hA.le (by linarith) y)
-  -- By openness, it is so on an open set `O ⊇ K`, which contains `Φ p` wherever `|ℓ p|` is small.
-  set O := interior {x : M | IsManifoldStrictlyPlurisubharmonicAt E (g ∘ ℓ ∘ Φ.symm) x}
-  obtain ⟨τ, hτ, hτO⟩ := hH.exists_pos_forall_mem_of_norm_le hℓ.continuous.continuousOn
-    continuousOn_id
-      (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source (isOpen_interior (s := _)))
-    fun p hp h0 ↦ ⟨hHΦ hp, mem_interior_iff_mem_nhds.2 ((hg _ ⟨p, ⟨hp, h0⟩, rfl⟩).eventually
-      (hcomp (hgs.comp hℓ) (hKt _ ⟨p, ⟨hp, h0⟩, rfl⟩)))⟩
-  refine ⟨C + 1, hA, τ, hτ, fun p hp hpτ ↦ ?_⟩
-  have := interior_subset (hτO p hp p (by simpa using hpτ) (by simpa using hτ.le)).2
-  simpa [hgdef] using this
 
 variable {γ τ : ℝ} {g₀ : ℝ → ℝ} in
 /-- **The smoothed maximum inside the bent hypersurface, read through a partial
