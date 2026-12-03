@@ -195,7 +195,7 @@ with `[T2Space G] [CompactSpace G] [PathConnectedSpace G]
 
 ```lean
 theorem TauCeti.SmoothForm.measureAverage_sub_mem_exactForms_one [T2Space M]
-    [PreconnectedSpace M] (μ : Measure G) [IsProbabilityMeasure μ]
+    (μ : Measure G) [IsProbabilityMeasure μ]
     {γ : SmoothForm I M ℝ 1} (hγ : γ ∈ closedForms I M 1) :
     SmoothForm.measureAverage J μ γ - γ ∈ exactForms I M 1
 ```

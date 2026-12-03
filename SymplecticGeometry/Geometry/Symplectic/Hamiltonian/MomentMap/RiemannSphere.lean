@@ -51,9 +51,10 @@ Fubini–Study density (`OnePoint.integralTopForm_smul_fubiniStudyForm`), and in
 it is `2π ∫₀^∞ r³ / (π (1 + r²)³) dr = 1 / 2`. The planar computation follows the proof of Tau
 Ceti's `OnePoint.integral_fubiniStudyDensity`, with the height as an extra factor.
 
-The computation of the fundamental vector field follows that of the library's
-`SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`, for the action of
-weight `k` on `ℂ`, read in the affine chart of the sphere.
+At a point `z` of the affine chart, the fundamental vector field of `ξ₁` is the velocity at time
+zero of the orbit `t ↦ exp (t ξ₁) • z` (`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero`).
+That orbit is the curve `t ↦ e^{-2πit} z` of `ℂ`, mapped into the sphere, whose velocity at time
+zero is `-2πi z`; the two derivatives agree by uniqueness, and `-2πi z = -2π (i z)`.
 
 ## Main definitions
 

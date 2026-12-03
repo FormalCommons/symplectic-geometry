@@ -22,14 +22,14 @@ predicates as `fun x ↦ -μ x`.
 ## What exists, and what the part adds
 
 Tau Ceti has every statement of the milestone except that the fixed
-components are symplectic submanifolds, and it states them for a connected
+components are symplectic submanifolds, and it states them for a preconnected
 manifold, in its own sign.
 
 - **Convexity.** In `Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`:
   `TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart`, a convexity chart
   (`TauCeti.IsConvexChart` of `Analysis/Convex/LocalToGlobal.lean`) around
   every point, for a moment map of a compact commutative Lie group read in
-  the continuous dual of its Lie algebra; and, for a compact connected
+  the continuous dual of its Lie algebra; and, for a compact preconnected
   manifold, `convex_range`, `isPreconnected_preimage_singleton` and
   `range_eq_convexHull_image_fixedPoints`, all in the namespace
   `TauCeti.SmoothTwoForm.IsMomentMap`. They need the model of `G` to be
@@ -123,7 +123,7 @@ no file of its own for it.
 ### `Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`
 
 The global results and the milestone. With `G` a torus acting smoothly on a
-compact connected boundaryless manifold, `σ.IsSymplectic` and `hG`:
+compact preconnected boundaryless manifold, `σ.IsSymplectic` and `hG`:
 
 - the convexity of the image, the connectedness of the fibres and the image
   as the convex hull of the image of the fixed set are Tau Ceti's

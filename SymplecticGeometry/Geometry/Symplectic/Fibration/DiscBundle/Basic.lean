@@ -1423,12 +1423,9 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_mk (hk : k ≠ 0)
       (PowerModel.areaForm k).eval₂ 0 z z' := by
   rw [discBundleZeroSectionNormalEquiv_symm_mk, discBundleZeroSectionNormalEquiv_symm_mk]
   refine ((discBundleZeroSection IB Q k).symplecticNormalForm_normalClass_normalClass _ b _ _
-    ((SmoothEmbedding.symplecticNormalSpace_def _ _ b _).ge
-      (SymplecticForm.mem_orthogonal_iff.2 fun t ht ↦ ?_))).trans
+    (SmoothEmbedding.mem_symplecticNormalSpace_iff.2 fun u₀ ↦
+      eval₂_mpullback_modelForm_tangent_vertical τ _ _ (by simp) u₀ z')).trans
       (eval₂_mpullback_modelForm_vertical_vertical τ _ p z z')
-  obtain ⟨u₀, rfl⟩ := ht
-  exact (SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply _ _ _ _).trans
-    (eval₂_mpullback_modelForm_tangent_vertical τ _ _ (by simp) u₀ z')
 
 /-- **The normal symplectic form of the zero section of the disc bundle is positive on complex
 lines.** Under the hypotheses of `symplecticNormalForm_discBundleZeroSection_symm_mk`, for every

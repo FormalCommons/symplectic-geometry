@@ -561,7 +561,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   have hρ {t : ℝ} (ht : t ∈ {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁}) :
       0 < radialRadius k ε t :=
     radialRadius_pos hk' hkε ht.1
-  rw [← VectorField.mpullback_subtypeVal_extendByZeroOfOpens
+  rw [← VectorField.mpullback_subtypeVal_extendSectionByZero
       (correctedLiouvilleField k α hα hs hσ hh),
     VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff]
   refine IsMIntegralCurveOn.congr ?_ fun t ht ↦ coe_radialMap_apply_of_pos f (hρ ht) ht.2 x
@@ -582,7 +582,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   simp only [tubePolarMap_apply] at hX
   have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
     simpa [G] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
-  rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX]
+  rw [VectorField.extendSectionByZero_tangentSpace_of_mem _ hmem, hX]
   exact (mfderiv_tubePolarMap_apply ⟨_, hp ht⟩ _).symm
 
 /-- **The collar of the region outside a thin tube follows the radial integral curves.** In the

@@ -990,7 +990,7 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
         fun b ↦ Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) := by
   refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hn hk hα hασ hcurv hτ hΨ hs
     h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
-  obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
+  obtain ⟨W, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
     hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
     hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ

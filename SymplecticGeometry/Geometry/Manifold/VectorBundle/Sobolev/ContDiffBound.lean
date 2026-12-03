@@ -10,7 +10,6 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ClosedGraph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
 import TauCeti.Topology.MetricSpace.Pseudo.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CriticalEmbedding.Basic
-import all TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 
 /-!
 # Bounds of the `Cʲ` chart readings of Sobolev sections on compact sets
@@ -31,13 +30,13 @@ surface with `p = 2` this bounds the `Cʲ` chart norms by the `W^{j+2,2}` norm. 
 on the chart images
 (`TauCeti.SobolevSection.tendstoLocallyUniformlyOn_iteratedFDeriv_coord_toSection`).
 
-The representatives come from Tau Ceti's critical embedding
-`TauCeti.SobolevSection.exists_continuous_contDiffOn_coord_ae_eq_of_finrank_le`, after lowering
-the exponent to `1`; Tau Ceti states no constructor of
-`TauCeti.SobolevSection.HasContinuousRepresentatives` for this case, and its proof here reads the
-definition through `import all`. The values are bounded on compact sets by Tau Ceti's
-`TauCeti.SobolevSection.exists_norm_coord_toSection_le`, and the derivatives by the closed graph
-theorem, as `SymplecticGeometry.exists_forall_norm_iteratedFDeriv_le` shows for any linear
+The representatives and their `Cʲ` chart readings come from Tau Ceti's critical embedding for
+`p = 1` (`TauCeti.SobolevSection.HasContinuousRepresentatives.of_finrank_le` and
+`TauCeti.SobolevSection.contDiffOn_coord_toSection_of_finrank_le`), after lowering the exponent to
+`1` (`TauCeti.SobolevSection.HasContinuousRepresentatives.mono` and
+`TauCeti.SobolevSection.toSection_ofExponentLEL`). The values are bounded on compact sets by Tau
+Ceti's `TauCeti.SobolevSection.exists_norm_coord_toSection_le`, and the derivatives by the closed
+graph theorem, as `SymplecticGeometry.exists_forall_norm_iteratedFDeriv_le` shows for any linear
 family of `Cʲ` functions whose values are bounded on compact sets.
 
 ## Main results
@@ -79,23 +78,18 @@ namespace SobolevSection
 /-- **Continuous representatives in the critical case.** If `M` has dimension `d ≤ k`, then for
 every `p ≥ 1` every element of `W^{k,p}(V)` has a continuous representative. -/
 theorem HasContinuousRepresentatives.of_finrank_le_of_one_le (hk : finrank ℝ E ≤ k) :
-    HasContinuousRepresentatives A volume p k := fun w ↦ by
-  have hp : (1 : ℝ≥0∞) ≤ p := Fact.out
-  obtain ⟨t, ht, htw⟩ := exists_continuous_contDiffOn_coord_ae_eq_of_finrank_le hk 0
-    (A.sectionChartData.ofExponentLEL volume k hp w)
-  exact ⟨t, ht, fun i ↦ (chartValueL_ofExponentLEL_ae_eq hp w i).symm.trans (htw i).2⟩
+    HasContinuousRepresentatives A volume p k :=
+  (HasContinuousRepresentatives.of_finrank_le hk).mono Fact.out le_rfl
 
 /-- If `M` has dimension `d` and `d + j ≤ k`, then the chart readings of the continuous
 representative of an element of `W^{k,p}(V)` are `Cʲ` on the chart images. -/
 theorem contDiffOn_coord_toSection_of_finrank_add_le {j : ℕ} (hk : finrank ℝ E + j ≤ k)
     (w : SobolevSection A volume p k) (i : Fin A.n) :
     ContDiffOn ℝ j (A.coord i (toSection w)) (A.image i) := by
-  have hp : (1 : ℝ≥0∞) ≤ p := Fact.out
   obtain ⟨l, rfl⟩ : ∃ l, k = l + j := ⟨k - j, by omega⟩
-  obtain ⟨t, ht, htw⟩ := exists_continuous_contDiffOn_coord_ae_eq_of_finrank_le (by omega) j
-    (A.sectionChartData.ofExponentLEL volume (l + j) hp w)
-  rw [← eq_toSection ht fun i ↦ (chartValueL_ofExponentLEL_ae_eq hp w i).symm.trans (htw i).2]
-  exact (htw i).1
+  rw [← toSection_ofExponentLEL (p := 1) Fact.out
+    (HasContinuousRepresentatives.of_finrank_le_of_one_le (by omega)) w]
+  exact contDiffOn_coord_toSection_of_finrank_le (by omega) j _ i
 
 /-- **Bounds of the `Cʲ` chart readings of Sobolev sections.** Let `M` have dimension `d` and
 `d + j ≤ k`. For every chart `i` and every compact subset `K` of its image, there is a constant

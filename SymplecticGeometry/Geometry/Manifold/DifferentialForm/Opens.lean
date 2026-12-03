@@ -28,6 +28,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Opens
 
 /-!
 # Differential forms restricted to open subsets
@@ -184,41 +185,32 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologic
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
 
 /-- The extension by zero of a rough form on an open subset `U` to `M`: it agrees with the form at
-the points of `U` and vanishes at the others. Tau Ceti's `TauCeti.RoughForm.extendByZero` extends
-to another open subset of `M` instead. -/
+the points of `U` and vanishes at the others. It is Tau Ceti's `TauCeti.extendSectionByZero` at the
+type of rough forms, whose fibres over `U` and over `M` agree only after unfolding the bundle of
+forms and `TangentSpace`, so the family of fibres is given. Tau Ceti's
+`TauCeti.RoughForm.extendByZero` extends to another open subset of `M` instead. -/
 noncomputable def RoughForm.extendByZeroOfOpens {U : Opens M} (ξ : RoughForm I U F k) :
-    RoughForm I M F k := by
-  classical
-  exact fun x ↦ if hx : x ∈ U then ξ ⟨x, hx⟩ else 0
+    RoughForm I M F k :=
+  extendSectionByZero (V := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] F) ξ
 
 namespace RoughForm
 
-open scoped Classical in
-/-- The value of the extension by zero of a form on an open subset `U` to `M`. -/
-theorem extendByZeroOfOpens_apply {U : Opens M} (ξ : RoughForm I U F k) (x : M) :
-    extendByZeroOfOpens ξ x = if hx : x ∈ U then ξ ⟨x, hx⟩ else 0 :=
-  (rfl)
-
 /-- The extension by zero of a form on `U` to `M` agrees with the form at the points of `U`. -/
 theorem extendByZeroOfOpens_apply_of_mem {U : Opens M} (ξ : RoughForm I U F k) {x : M}
-    (hx : x ∈ U) : extendByZeroOfOpens ξ x = ξ ⟨x, hx⟩ := by
-  classical
-  rw [extendByZeroOfOpens_apply]
-  exact dite_eq_left hx
+    (hx : x ∈ U) : extendByZeroOfOpens ξ x = ξ ⟨x, hx⟩ :=
+  extendSectionByZero_of_mem (V := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] F) ξ hx
 
 /-- At a point `x` of `U`, the extension by zero of a form `ξ` on `U` to `M` takes the value
 `ξ x`. -/
 @[simp]
 theorem extendByZeroOfOpens_coe {U : Opens M} (ξ : RoughForm I U F k) (x : U) :
     extendByZeroOfOpens ξ (x : M) = ξ x :=
-  extendByZeroOfOpens_apply_of_mem ξ x.property
+  extendSectionByZero_apply_coe (V := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] F) ξ x
 
 /-- The extension by zero of a form on `U` to `M` vanishes outside `U`. -/
 theorem extendByZeroOfOpens_apply_of_notMem {U : Opens M} (ξ : RoughForm I U F k) {x : M}
-    (hx : x ∉ U) : extendByZeroOfOpens ξ x = 0 := by
-  classical
-  rw [extendByZeroOfOpens_apply]
-  exact dite_eq_right hx
+    (hx : x ∉ U) : extendByZeroOfOpens ξ x = 0 :=
+  extendSectionByZero_of_notMem (V := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] F) ξ hx
 
 /-- Restricting to `U` the extension by zero of a form on `U` gives back the form. -/
 @[simp]

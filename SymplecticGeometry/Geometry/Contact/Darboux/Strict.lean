@@ -7,11 +7,8 @@ module
 
 public import TauCeti.Geometry.Contact.Darboux.Strict
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import SymplecticGeometry.Geometry.Contact.Pullback
+import TauCeti.Geometry.Contact.Darboux.Reeb
 import TauCeti.Geometry.Contact.Standard
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Contact Darboux charts for the form `Σᵢ pᵢ dqᵢ - dz`
@@ -24,15 +21,13 @@ Salamon write the standard contact form with the other sign, as `Σᵢ pᵢ dq�
 `-innerProductContactForm`; the statements write it so, with no new name. The linear involution
 `σ (q, p, z) = (q, -p, -z)`, which is
 `(ContinuousLinearEquiv.refl ℝ V).prodCongr (ContinuousLinearEquiv.neg ℝ)` on `V × (V × ℝ)`,
-pulls `innerProductContactForm` back to its negative (as in Tau Ceti's
+pulls `innerProductContactForm` back to its negative (Tau Ceti's
 `TauCeti.mpullback_innerProductContactForm_neg`), so following Tau Ceti's chart by `σ` gives a
 chart that pulls `-innerProductContactForm` back to the contact form.
 
-That chart then carries the Reeb field of the contact form to the Reeb field of
-`-innerProductContactForm`
-(`TauCeti.SmoothForm.IsContactForm.mfderiv_reebVectorField_of_eventuallyEq_mpullback`), which is
-`-∂_z` (`TauCeti.SmoothForm.IsContactForm.reebVectorField_neg` and
-`TauCeti.reebVectorField_innerProductContactForm`).
+Tau Ceti's chart carries the Reeb field of the contact form to `∂_z`
+(`PartialDiffeomorph.mvfderiv_reebVectorField_of_innerProductContactForm`), and `σ` sends `∂_z`
+to `-∂_z`, so the new chart carries it to `-∂_z`.
 
 For a contact structure without a defining form, Tau Ceti's
 `TauCeti.IsContactDistribution.exists_darbouxChart_of_finrank_eq` already identifies it locally
@@ -55,8 +50,8 @@ with the kernel of `innerProductContactForm`, which is that of `-innerProductCon
 
 public section
 
-open Filter Module
-open scoped Manifold ContDiff Topology
+open Module
+open scoped Manifold ContDiff
 
 namespace TauCeti
 
@@ -96,38 +91,27 @@ theorem SmoothForm.IsContactForm.exists_strictDarbouxChart_reebVectorField_of_fi
   set chart := φ.trans σ.toDiffeomorph.toPartialDiffeomorph
   have hsrc : chart.source = φ.source := by simp [chart]
   have hcoe (x : M) : chart x = σ (φ x) := by simp [chart]
+  have hd (x : M) (v : TangentSpace I x) : mvfderiv I chart x v = σ (mvfderiv I φ x v) := by
+    rw [show ⇑chart = ⇑σ ∘ ⇑φ from funext hcoe, σ.mvfderiv_comp_apply]
   -- `σ` pulls `innerProductContactForm` back to its negative.
-  have hneg (y w : V × V × ℝ) :
-      (innerProductContactForm V).val (σ y) ![σ w] = -(innerProductContactForm V).val y ![w] :=
-    (innerProductContactForm_apply V (σ y) (σ w)).trans <|
-      Eq.trans (by simp [σ]; ring) (congrArg Neg.neg (innerProductContactForm_apply V y w)).symm
+  have hσpb := mpullback_innerProductContactForm_neg V
+  rw [show (fun y : V × V × ℝ ↦ (y.1, -y.2.1, -y.2.2)) = σ by ext <;> simp [σ]] at hσpb
   have hform : ∀ x ∈ chart.source, ∀ v : TangentSpace I x,
       (-innerProductContactForm V).val (chart x) ![mvfderiv I chart x v] = α.val x ![v] := by
     intro x hx v
-    have hd : mvfderiv I chart x v = σ (mvfderiv I φ x v) := by
-      rw [show ⇑chart = ⇑σ ∘ ⇑φ from funext hcoe, σ.mvfderiv_comp_apply]
     rw [hsrc] at hx
-    rw [hd, hcoe, ← hpb x hx, SmoothBundleForm.neg_apply,
-      ContinuousAlternatingMap.neg_apply]
-    -- The vectors here lie in `V × V × ℝ` rather than in its tangent spaces, which are the same
-    -- type by definition, so `hneg` and `neg_neg` are applied by `exact` rather than by `rw`.
-    exact (congrArg Neg.neg (hneg _ _)).trans (neg_neg _)
+    -- `mpullback_apply_one` is stated on tangent spaces and `hσpb` on `V × V × ℝ`, the same type
+    -- by definition, so they are chained by `Eq.trans` rather than by `rw`.
+    have hσ := (TauCeti.mpullback_apply_one σ (innerProductContactForm V).val (φ x)
+      (mvfderiv I φ x v)).symm.trans <| DFunLike.congr_fun (congrFun hσpb (φ x)) _
+    rw [σ.mfderiv_eq] at hσ
+    rw [hd, hcoe, ← hpb x hx, SmoothBundleForm.neg_apply, ContinuousAlternatingMap.neg_apply]
+    exact (congrArg Neg.neg hσ).trans (neg_neg _)
   refine ⟨chart, hsrc ▸ hx₀, by rw [hcoe, hφ₀, map_zero], hform, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
-  · -- Near `x`, the chart pulls `-innerProductContactForm` back to `α`.
-    have hpb' : ∀ᶠ y in 𝓝 x, α.val y = TauCeti.mpullback I 𝓘(ℝ, V × V × ℝ) chart
-        (-innerProductContactForm V).val y := by
-      filter_upwards [chart.open_source.mem_nhds hx] with y hy
-      refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
-      rw [← hform y hy, mvfderiv_apply_eq_mfderiv_apply, TauCeti.mpullback_apply_one]
-    have hR := hα.mfderiv_reebVectorField_of_eventuallyEq_mpullback
-      (SmoothForm.isContactForm_neg_iff.2 (isContactForm_innerProductContactForm V))
-      ((chart.contMDiffAt hx).of_le (by simp))
-      (chart.isInvertible_mfderiv (by simp) hx).surjective hpb'
-    rw [mvfderiv_apply_eq_mfderiv_apply, hR,
-      (isContactForm_innerProductContactForm V).reebVectorField_neg,
-      reebVectorField_innerProductContactForm]
+  · -- `φ` carries the Reeb field of `α` to `∂_z`, which `σ` sends to `-∂_z`.
+    rw [hd, φ.mvfderiv_reebVectorField_of_innerProductContactForm hpb (hsrc ▸ hx)]
     -- The tangent space of `V × V × ℝ` at a point is `V × V × ℝ` itself, by definition.
-    exact (by simp : -((0, 0, 1) : V × V × ℝ) = (0, 0, -1))
+    exact (by simp [σ] : σ ((0, 0, 1) : V × V × ℝ) = (0, 0, -1))
   · ext v
     rw [SmoothForm.mem_kerDistribution, ← hform x hx v]
     exact (Submodule.mem_comap.trans SmoothForm.mem_kerDistribution).symm

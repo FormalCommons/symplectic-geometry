@@ -53,7 +53,8 @@ ends of the interval included (`mfderiv_apply_zero_one_of_eq_add_smul_Icc`).
 Between two points `s` and `t` of `[x, y]`, the derivative of Mathlib's convex combination
 `Set.Icc.convexComb s t`, from the unit interval, sends the unit vector to `t - s` times the
 unit vector (`Set.Icc.mfderiv_convexComb_one`); its smoothness is Tau Ceti's
-`ContMDiff.convexComb`.
+`ContMDiff.convexComb`. Both derivatives come from Tau Ceti's
+`HasDerivAt.mvfderiv_comp_subtypeVal_Icc_one`, the derivative of `g ∘ Subtype.val` at `1`.
 
 Mathlib's affine homeomorphism `iccHomeoI x y h : [x, y] ≃ₜ [0, 1]` and its inverse are smooth,
 up to both ends (`contMDiff_iccHomeoI`, `contMDiff_iccHomeoI_symm`), since their composites with
@@ -298,17 +299,13 @@ theorem mfderiv_apply_zero_one_of_eq_add_smul_Icc {E H M F : Type*} [NormedAddCo
       ((0 : TangentSpace I p), (1 : TangentSpace (𝓡∂ 1) t)) = v := by
   -- The vector `(0, 1)` only sees the slice `s ↦ Φ (p, s)`, the affine map `r ↦ a + r • v`
   -- composed with the inclusion of the interval.
-  have hd : HasFDerivAt (fun r : ℝ ↦ a + r • v) ((1 : ℝ →L[ℝ] ℝ).smulRight v) (t : ℝ) :=
-    ((hasFDerivAt_id (t : ℝ)).smul_const v).const_add a
+  have hd : HasDerivAt (fun r : ℝ ↦ a + r • v) v (t : ℝ) := by
+    simpa using ((hasDerivAt_id (t : ℝ)).smul_const v).const_add a
   have hslice : (fun s ↦ Φ (p, s)) = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
-  have H := hd.hasMFDerivAt.comp t (mdifferentiableAt_subtypeVal_Icc t).hasMFDerivAt
-  rw [← hslice] at H
   refine (hΦ.mfderiv_apply_zero_mk 1).trans ?_
-  rw [H.mfderiv]
-  -- The tangent spaces of `ℝ` are `ℝ` only up to unfolding `TangentSpace`, so `comp_apply` and
-  -- `smulRight_apply` do not rewrite here; both hold by definition.
-  exact (congrArg ((1 : ℝ →L[ℝ] ℝ).smulRight v) (mfderiv_subtypeVal_Icc_one t)).trans
-    (one_smul ℝ v)
+  rw [hslice]
+  exact (mvfderiv_apply_eq_mfderiv_apply (F := F) _ _ _).symm.trans
+    hd.mvfderiv_comp_subtypeVal_Icc_one
 
 /-- Two continuous linear maps on a tangent space of a closed interval `[x, y]`, `x < y`, are equal
 when they agree on the unit tangent vector `1`. -/
@@ -355,13 +352,9 @@ theorem mfderiv_convexComb_one (s t : Icc x y) (u : unitInterval) :
     funext (coe_convexComb s t)
   have hd : HasDerivAt (fun r : ℝ ↦ (1 - r) * s + r * t) ((t : ℝ) - s) (u : ℝ) :=
     funext (AffineMap.lineMap_apply_ring (s : ℝ) t) ▸ AffineMap.hasDerivAt_lineMap
-  rw [hval, mfderiv_comp_apply u hd.differentiableAt.mdifferentiableAt
-    (mdifferentiableAt_subtypeVal_Icc u), mfderiv_subtypeVal_Icc_one,
-    mfderiv_eq_fderiv, hd.hasFDerivAt.fderiv]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearMap.toSpanSingleton_apply]
-  rw [NormedSpace.fromTangentSpace_apply, NormedSpace.fromTangentSpace_symm_apply]
-  exact one_smul ℝ ((t : ℝ) - s)
+  rw [hval]
+  exact (mvfderiv_apply_eq_mfderiv_apply (F := ℝ) _ _ _).symm.trans
+    hd.mvfderiv_comp_subtypeVal_Icc_one
 
 end Set.Icc
 

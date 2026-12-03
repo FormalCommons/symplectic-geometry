@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
@@ -23,7 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibniz
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Chart
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Commutative
@@ -515,8 +515,8 @@ theorem weinsteinForm_apply_eq_zero_of_fundamental [CompleteSpace EF] {σ : Smoo
       rw [Manifold.tangentSpaceProdEquiv_apply]
       exact h
     rw [weinsteinForm_apply hμ, h', hA.apply_rightFundamentalVectorField, neg_add_cancel,
-      hA.gaugeCurvature_apply_rightFundamentalVectorField, ← momentMapCLM_apply μ hμs, map_zero,
-      add_zero]
+      hA.gaugeCurvature_apply_rightFundamentalVectorField_eq_zero
+        GroupLieAlgebra.bracketL_apply_eq_lie, ← momentMapCLM_apply μ hμs, map_zero, add_zero]
     exact (σ.val p.2).map_coord_zero 0 rfl
   have hw01 : w = ![w 0, w 1] := (FinVec.etaExpand_eq _).symm
   obtain rfl | rfl : j = 0 ∨ j = 1 := by fin_cases j <;> simp

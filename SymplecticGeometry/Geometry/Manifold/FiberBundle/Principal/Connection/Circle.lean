@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
+public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
