@@ -37,7 +37,8 @@ variables between the two spaces:
   on `E` is the distribution of `f ∘ e` for the image of `μ` under `e⁻¹`;
 * `Distribution.transportCLM_ofFun_of_isAddHaarMeasure`: for additive Haar measures `μ` on `E`
   and `ν` on `E'`, it is a multiple of the distribution of `f ∘ e` for `ν`, the factor
-  being Mathlib's `MeasureTheory.Measure.addHaarScalarFactor`.
+  being Mathlib's `MeasureTheory.Measure.addHaarScalarFactor`; it combines the first with Tau
+  Ceti's `Distribution.ofFun_addHaar_eq_smul`, which compares two Haar measures.
 
 These follow the proof of Tau Ceti's `Distribution.compCLMOfContinuousLinearEquiv_ofFun`, the case
 of an automorphism of `E`, where the image of the measure is computed by the determinant.
@@ -146,8 +147,7 @@ theorem transportCLM_ofFun_of_isAddHaarMeasure [FiniteDimensional ℝ E'] (e : E
     [ν.IsAddHaarMeasure] (hf : LocallyIntegrableOn f U μ) :
     transportCLM e h (ofFun U f μ n) =
       ((μ.map e.symm).addHaarScalarFactor ν : ℝ) • ofFun Ω' (fun x ↦ f (e x)) ν n := by
-  rw [transportCLM_ofFun e h hf, ← ofFun_smul_measure, Measure.coe_nnreal_smul,
-    ← Measure.isAddLeftInvariant_eq_smul]
+  rw [transportCLM_ofFun e h hf, ofFun_addHaar_eq_smul _ _ ν]
 
 end Distribution
 
