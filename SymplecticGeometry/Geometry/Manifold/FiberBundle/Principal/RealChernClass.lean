@@ -8,10 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.Map
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
-import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Pullback
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Circle
 
@@ -62,8 +61,9 @@ of `-(2π)⁻¹ F_α` is the first Chern number of `V`
   `f^* F_α`, and `SymplecticGeometry.IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift`:
   its form `k F = -(2π k) f^* σ` when `F_α = -(2π) σ`.
 
-That `dΦ` carries fundamental vector fields to fundamental vector fields is Tau Ceti's
-`TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`.
+The pull-back `IsCircleConnectionForm.mpullback` is Tau Ceti's
+`TauCeti.PrincipalBundle.IsConnectionForm.mpullback`, applied to `α ξ₀` through
+`SymplecticGeometry.isConnectionForm_mapCoeff_iff`.
 
 ## References
 
@@ -201,15 +201,10 @@ that commutes with the action of `Circle` is a connection form on `Q`. -/
 theorem IsCircleConnectionForm.mpullback (hα : IsCircleConnectionForm α)
     (hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ)
     (hΦz : ∀ (z : Circle) (q : ManifoldTotalSpace Circle Q), Φ (op z • q) = op z • Φ q) :
-    IsCircleConnectionForm (SmoothForm.mpullback Φ hΦ α) where
-  mpullback_op_smul z := (SmoothForm.mpullback_eq_iff _).2
-    (SmoothForm.mpullback_smul_mpullback_of_map_smul hΦ (hΦz z)
-      ((SmoothForm.mpullback_eq_iff _).1 (hα.mpullback_op_smul z)))
-  apply_rightFundamentalVectorField q := by
-    rw [SmoothForm.mpullback_apply_one,
-      mfderiv_rightFundamentalVectorField_of_map_op_smul ((hΦ q).mdifferentiableAt (by simp))
-        (PrincipalBundle.mdifferentiableAt_orbit (n := ∞) (by simp) q 1) (fun z ↦ hΦz z q),
-      hα.apply_rightFundamentalVectorField]
+    IsCircleConnectionForm (SmoothForm.mpullback Φ hΦ α) := by
+  have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback hΦ hΦz
+  rw [SmoothForm.mpullback_mapCoeff] at h
+  exact isConnectionForm_mapCoeff_iff.mp h
 
 variable {f : B' → B} (hf : ContMDiff IB' IB ∞ f)
   (hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ)

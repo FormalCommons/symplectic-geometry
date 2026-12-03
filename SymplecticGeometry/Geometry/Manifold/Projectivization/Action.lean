@@ -134,7 +134,7 @@ theorem fundamentalVectorField_mk (ξ : GroupLieAlgebra I G) {y : Fin (n + 1) �
         ⟨y, mem_puncturedSpace.2 hy⟩ (fundamentalVectorField 𝓘(ℝ, Fin (n + 1) → 𝕜) ξ y) := by
   set y' : puncturedSpace (Fin (n + 1) → 𝕜) := ⟨y, mem_puncturedSpace.2 hy⟩
   have hval : (Subtype.val ∘ fun g : G ↦ g • y') = fun g : G ↦ g • y :=
-    funext fun g ↦ puncturedSpace.coe_smul g y'
+    funext fun g ↦ coe_smul_puncturedSpace g y'
   have horbit : MDifferentiableAt I 𝓘(ℝ, Fin (n + 1) → 𝕜) (fun g : G ↦ g • y') 1 :=
     Manifold.mdifferentiableAt_subtype_val_comp_iff.1 (hval ▸ h)
   -- The inclusion of the punctured space is equivariant, and its differential fixes every
@@ -144,7 +144,7 @@ theorem fundamentalVectorField_mk (ξ : GroupLieAlgebra I G) {y : Fin (n + 1) �
     (Manifold.mfderiv_subtype_val_apply y' _).symm.trans
       (mfderiv_fundamentalVectorField_of_map_smul
         (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero) horbit
-        (fun g ↦ puncturedSpace.coe_smul g y') ξ)
+        (fun g ↦ coe_smul_puncturedSpace g y') ξ)
   rw [← hP, mfderiv_fundamentalVectorField_of_map_smul
     ((contMDiff_mkNonzero 𝕜 n 1).mdifferentiableAt one_ne_zero) horbit
     (fun g ↦ mkNonzero_smul g y') ξ, mkNonzero_apply]
