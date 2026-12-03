@@ -6,13 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweMargin
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# The Struwe stretch: monotonicity and its end points
+# The Struwe stretch: monotonicity, its end points and its margin
 
 Write `P c = struweShape 1 1 c` for Struwe's shape of width `1` with value `c` at `1`, whose
 slope at `x > 1` is `1 / √(log x)`. This file studies the two functions
@@ -49,6 +50,12 @@ in `(1, exp (9 / c ^ 2)]`.
   `SymplecticGeometry.sep_struweShape_one_sub_mul_deriv_le_eq_Ioc` shows that the points of
   `(1, exp (9 / c ^ 2)]` where `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x` form the interval
   `(1, struweStretchEnd γ c]`.
+* `SymplecticGeometry.isShapeLevelMarginAt_struweShape_of_le_exp`: for `0 < δ` and
+  `7 * δ ≤ c`, the leaf `shapeGraph (struweShape δ 1 c)` has the margin `1 / 10` over
+  `(δ, δ * exp (9 * δ ^ 2 / c ^ 2)]`. This is
+  `SymplecticGeometry.isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with `m = c` and
+  `R = δ * exp (9 * δ ^ 2 / c ^ 2)`, so that `log (R / δ) = (3 * δ / c) ^ 2 ≤ 9 / 49`, followed
+  by `SymplecticGeometry.IsShapeLevelMarginAt.mono`, as `1 / 10 ≤ 1 / (8 * (1 + 9 / 49))`.
 
 The zeros are found by the intermediate value theorem (`intermediate_value_Ioo`) and are unique
 by strict monotonicity (`StrictMonoOn.injOn`). The bounds on `P c` come from
@@ -58,7 +65,7 @@ by strict monotonicity (`StrictMonoOn.injOn`). The bounds on `P c` come from
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §4.7, Lemma 4.31.
+  §4.7, Lemma 4.31 and Proposition 4.30.
 -/
 
 public section
@@ -352,6 +359,39 @@ theorem sep_struweShape_one_sub_mul_deriv_le_eq_Ioc {γ c : ℝ} (hγ : γ ∈ I
     have hx : x ∈ Ioc 1 (exp (9 / c ^ 2)) :=
       ⟨hx1, hxX.trans (struweStretchEnd_mem_Ioc hγ hc).2⟩
     exact ⟨hx, (struweShape_one_sub_mul_deriv_le_iff_le_struweStretchEnd hγ hc hx).2 hxX⟩
+
+/-- **The margin of the Struwe stretch.** For `0 < δ` and `7 * δ ≤ c`, at every
+`r ∈ (δ, δ * exp (9 * δ ^ 2 / c ^ 2)]` the leaf `shapeGraph (struweShape δ 1 c)` has the
+margin `1 / 10` at `(struweShape δ 1 c r ^ 2, r ^ 2)`. -/
+theorem isShapeLevelMarginAt_struweShape_of_le_exp {δ c r : ℝ} (hδ : 0 < δ) (hc : 7 * δ ≤ c)
+    (hr : r ∈ Ioc δ (δ * exp (9 * δ ^ 2 / c ^ 2))) :
+    IsShapeLevelMarginAt (1 / 10) (shapeGraph (struweShape δ 1 c))
+      (struweShape δ 1 c r ^ 2, r ^ 2) := by
+  have hc₀ : 0 < c := by linarith
+  set L := 9 * δ ^ 2 / c ^ 2 with hL
+  have hlog : log (δ * exp L / δ) = L := by rw [mul_div_cancel_left₀ _ hδ.ne', log_exp]
+  have hs : √L = 3 * δ / c := by
+    rw [show L = (3 * δ / c) ^ 2 by rw [hL]; ring, sqrt_sq (by positivity)]
+  have he : exp L ≤ 5 / 4 := by
+    have h := sq_le_three_div_two_of_le_exp (c := c / δ) (x := exp L) ((le_div_iff₀ hδ).2 hc)
+      (exp_pos _).le (le_of_eq (congrArg exp (by rw [hL]; field_simp)))
+    nlinarith [exp_pos L]
+  have hR : δ * exp L ≤ 5 / 4 * δ := by nlinarith
+  have hc₄ : (7 * δ) ^ 4 ≤ c ^ 4 := pow_le_pow_left₀ (by positivity) hc 4
+  refine (isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc hδ le_rfl
+    (struweShape_one_apply_self δ c).ge ?_ ?_ hr).mono ?_
+  · rw [hlog, hs, show 4 * (δ * exp L) * (3 * δ / c) = 12 * (δ * exp L) * δ / c by ring,
+      div_le_iff₀ hc₀]
+    nlinarith
+  · rw [hlog, hs, div_pow,
+      show 4 * (δ * exp L) * ((3 * δ) ^ 3 / c ^ 3) = 108 * (δ * exp L) * δ ^ 3 / c ^ 3 by ring,
+      div_le_iff₀ (by positivity)]
+    nlinarith [pow_pos hδ 3]
+  · rw [hlog]
+    have hL₁ : L ≤ 1 / 4 := by
+      rw [hL, div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith
+    exact one_div_le_one_div_of_le (by positivity) (by linarith)
 
 end SymplecticGeometry
 

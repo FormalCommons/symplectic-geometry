@@ -3284,7 +3284,7 @@ containing `ι '' closedBall 0 1`:
     `c` is unchanged and `κ` is
     multiplied by `λ`; the constraints at `λ • q` are those at `q`
     after `S ↦ λ * S`, and `κ * S` is unchanged.
-    In a new file `Surround/ConvexShape/MarginShape.lean`, which
+    In a new file `Surround/ConvexShape/GraphMargin.lean`, which
     imports `ConvexShape/Margin.lean` (planned at about 950 lines),
     the two forms for leaves, the margin forms of
     `IsConvexShapeAt.rescale`:
@@ -3335,7 +3335,7 @@ containing `ι '' closedBall 0 1`:
     `R`) on every leaf, and the pieces of #12345 and #12346 carry
     `IsShapeLevelMarginAt`. Proving both for every piece would repeat
     each computation, so a positive margin gives the qualitative
-    property, in `ConvexShape/MarginShape.lean`:
+    property, in `ConvexShape/GraphMargin.lean`:
     `IsShapeLevelMarginAt.isConvexShapeAt`: for `χ` `C²` at `r`,
     `0 < r`, `0 < χ r` and `0 < ε`, the margin `ε` of `shapeGraph χ` at
     `(χ r ^ 2, r ^ 2)` gives `IsConvexShapeAt χ r`. Proof: the `pos`
@@ -3470,7 +3470,7 @@ containing `ι '' closedBall 0 1`:
       `IsShapeLevelMarginAt.shapeGraphOverR_rescale`,
       `IsShapeLevelMarginAt.isConvexShapeAt` and
       `IsShapeLevelMarginAt.isConvexShapeOverRAt`
-      (`ConvexShape/MarginShape.lean`), about 200 lines, blocked by the
+      (`ConvexShape/GraphMargin.lean`), about 200 lines, blocked by the
       first, by the building issue of
       `isShapeLevelMarginAt_shapeGraph_iff` and by the first building
       issue of the join (`isShapeLevelMarginAt_shapeGraphOverR_iff`).
@@ -3814,7 +3814,7 @@ containing `ι '' closedBall 0 1`:
   - *Building issues*, in order, in a new file
     `Surround/AxisStretch.lean`, importing `SpecialShape.lean`,
     `Analysis/Calculus/Deriv/Inverse.lean` and, from the later issues
-    on, `ConvexShape/MarginShape.lean`, `ConvexShape/JoinMargin.lean`,
+    on, `ConvexShape/GraphMargin.lean`, `ConvexShape/JoinMargin.lean`,
     `Surround/StruweStretch.lean` and `ShapeFoliation/Density.lean`:
     - `struweOverR` and its API: smooth on `Ioi 0`, `1 < struweOverR v`,
       `struweShape 1 1 0 (struweOverR v) = v`, the limit `1` at `0` from
@@ -4160,7 +4160,7 @@ containing `ι '' closedBall 0 1`:
     margins are read over `R` by `isShapeLevelMarginAt_iff_of_curve`.
     On 4 the margin is that of the profile at the same `R`, by
     `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`, since
-    `x₁ * λ ≤ q * x₁ * δ₀`. Two lemmas of `ConvexShape/MarginShape.lean`
+    `x₁ * λ ≤ q * x₁ * δ₀`. Two lemmas of `ConvexShape/GraphMargin.lean`
     carry this, both from `isShapeLevelMarginAt_shapeGraphOverR_iff`:
     - `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`: for `0 < q ≤ 1`,
       `0 ≤ b`, `ρ` `C²` at `R`, `0 < R`, `0 ≤ ρ'`, `0 < q * ρ R - b` and
@@ -4204,13 +4204,13 @@ containing `ι '' closedBall 0 1`:
   - *Building issues*, in order, after those of #12413:
     - `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` and
       `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`
-      (`ConvexShape/MarginShape.lean`), about 120 lines, blocked by the
+      (`ConvexShape/GraphMargin.lean`), about 120 lines, blocked by the
       building issues of `isShapeLevelMarginAt_shapeGraphOverR_iff` and
       of `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
     - In a new file `Surround/BendLeaf.lean`, importing
       `Surround/AxisFamily.lean`, `Surround/StruweMargin.lean`,
       `ConvexShape/SpecialMargin.lean`, `ConvexShape/JoinMargin.lean`
-      and `ConvexShape/MarginShape.lean`:
+      and `ConvexShape/GraphMargin.lean`:
       `struweShape_one_one_zero_exp_le` and the gaps between the Struwe
       piece and the line of 3 (over `r`, and their horizontal form),
       about 150 lines, blocked by nothing open.
@@ -11236,7 +11236,7 @@ containing `ι '' closedBall 0 1`:
       So the slope rises by at most `κ₀ * k₁ / Z_f` and
       `ρ * |ρ''|` by at most `κ₀ * k₂ * σ_f / Z_f ^ 2`, and the margin
       is at least `ε_f / 2` by a new lemma of
-      `ConvexShape/MarginShape.lean`, next to
+      `ConvexShape/GraphMargin.lean`, next to
       `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` and from the same
       iff:
       - `IsShapeLevelMarginAt.shapeGraphOverR_sub`: for `ρ`, `b` `C²`
@@ -11515,7 +11515,7 @@ containing `ι '' closedBall 0 1`:
         where the crossings lie and their radii, and *`Σ` on its own*
         (`Surround/GradualJoin/Bounds.lean`), with
         `IsShapeLevelMarginAt.shapeGraphOverR_sub` for the fade
-        (`ConvexShape/MarginShape.lean`), about 400 lines, blocked by
+        (`ConvexShape/GraphMargin.lean`), about 400 lines, blocked by
         the third, by the building issue of `exists_gradualProfile_bounds`
         and by the building issues of `exists_bendSqrtFamily_margin` and
         of `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`.
