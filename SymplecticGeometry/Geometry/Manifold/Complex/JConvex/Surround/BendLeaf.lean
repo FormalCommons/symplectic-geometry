@@ -109,7 +109,9 @@ It then defines the bent leaf itself, a radius over the height `R`:
   `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, its slope is at least the smaller of
   `√(log (struweOverR v))` and `1 / d`
   (`SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`), and `ρ |ρ''| ≤ C / d²` for an
-  absolute `C` (`SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`);
+  absolute `C` (`SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`). On the
+  cylinder and the turn `ρ ρ''` is `A A''` at `(R - H) / δ`, so `|ρ ρ''| ≤ C / d²` holds at every
+  height (`SymplecticGeometry.exists_abs_bendLeaf_mul_iteratedDeriv_two_le`);
 * its margin `d² / 50`, under `82 K δ ≤ ℓ d³` (which forces `0 < ℓ`,
   `SymplecticGeometry.pos_of_mul_exp_mul_le_mul_pow`), at every height `R > 0` where it is at most
   `ℓ d³ / 2` (`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`), proved piece by piece:
@@ -182,14 +184,12 @@ theorem struweShape_one_one_zero_exp_le (hd : 0 < d) (hd₂ : d ≤ 1 / 2) :
 `1 / √(log K) = d / 2` at `K` times `K - 1`. -/
 theorem mul_exp_sub_one_div_two_le_struweShape_one_one_zero_exp (hd : 0 < d) :
     d * (exp (4 / d ^ 2) - 1) / 2 ≤ struweShape 1 1 0 (exp (4 / d ^ 2)) := by
-  have hK : 1 < exp (4 / d ^ 2) := one_lt_exp_iff.2 (by positivity)
-  have h := (strictConcaveOn_struweShape one_pos le_rfl 0).concaveOn.le_slope_of_hasDerivAt
-    (mem_Ici.2 le_rfl) (mem_Ici.2 hK.le) hK (hasDerivAt_struweShape one_pos le_rfl 0 hK)
+  have h := le_struweShape_sub_struweShape one_pos le_rfl 0 le_rfl
+    (one_le_exp (by positivity) : (1 : ℝ) ≤ exp (4 / d ^ 2))
   have hs : √(4 / d ^ 2) = 2 / d := by
     rw [show 4 / d ^ 2 = (2 / d) ^ 2 by ring, sqrt_sq (by positivity)]
-  rw [slope_def_field, struweShape_one_apply_self, div_one, log_exp, sub_zero, hs,
-    le_div_iff₀ (sub_pos.2 hK)] at h
-  calc d * (exp (4 / d ^ 2) - 1) / 2 = 1 / (2 / d) * (exp (4 / d ^ 2) - 1) := by
+  rw [struweShape_one_apply_self, div_one, log_exp, sub_zero, hs] at h
+  calc d * (exp (4 / d ^ 2) - 1) / 2 = (exp (4 / d ^ 2) - 1) / (2 / d) := by
         field_simp
     _ ≤ _ := h
 
@@ -680,10 +680,8 @@ theorem one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub :
   have he : 1 + 1 / 9 ≤ exp (1 / 9) := by linarith [add_one_le_exp (1 / 9 : ℝ)]
   have ha : (1 : ℝ) < exp (1 / 9) - 1 / 12 := by linarith
   have hlt : exp (1 / 9) - 1 / 12 < exp (1 / 9) := by linarith
-  have h := (strictConcaveOn_struweShape one_pos le_rfl 0).concaveOn.le_slope_of_hasDerivAt
-    (mem_Ici.2 ha.le) (mem_Ici.2 (ha.trans hlt).le) hlt
-    (hasDerivAt_struweShape one_pos le_rfl 0 (ha.trans hlt))
-  rw [div_one, log_exp, slope_def_field, le_div_iff₀ (sub_pos.2 hlt),
+  have h := le_struweShape_sub_struweShape one_pos le_rfl 0 ha.le hlt.le
+  rw [div_one, log_exp,
     (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
   norm_num at h ⊢
   linarith
@@ -1070,6 +1068,51 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
         have : K ≠ 0 := (exp_pos _).ne'
         field_simp; ring
       _ ≤ (2 + 90 * C₀) / d ^ 2 := by rw [add_div]; linarith
+
+/-- **The second derivative of the bent leaf.** There is an absolute `C` such that for `0 < δ`,
+`0 < d ≤ 1 / 2` and every height `R`, `|ρ R ρ''(R)| ≤ C / d²`, `ρ = bendLeaf δ ℓ d`. Past the
+turn this is `SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`. On the cylinder
+and the turn, where `v = (R - H) / δ ≤ 1 / 10` with `H = ℓ + δ * struweLineOffset d`, the leaf is
+`δ A ((R - H) / δ)` near `R` (`SymplecticGeometry.bendLeaf_eqOn_axisStruweLeaf`), so `ρ ρ''` is
+`A A''` at `v`, `A = SymplecticGeometry.axisStruweLeaf`, and `0 < A ≤ 2` there. -/
+theorem exists_abs_bendLeaf_mul_iteratedDeriv_two_le :
+    ∃ C, ∀ δ > 0, ∀ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ ℓ R : ℝ,
+      |bendLeaf δ ℓ d R * iteratedDeriv 2 (bendLeaf δ ℓ d) R| ≤ C / d ^ 2 := by
+  obtain ⟨C₁, hC₁⟩ := exists_bendLeaf_mul_abs_iteratedDeriv_two_le
+  obtain ⟨C₂, hC₂⟩ := exists_abs_iteratedDeriv_two_axisStruweLeaf_le
+  have hC₂₀ : 0 ≤ C₂ := (abs_nonneg _).trans (hC₂ 0)
+  refine ⟨max C₁ (2 * C₂), fun δ hδ d hd ℓ R ↦ ?_⟩
+  obtain ⟨hd, hd₂⟩ := hd
+  have hd2 : 0 < d ^ 2 := by positivity
+  rcases lt_or_ge (1 / 10) ((R - ℓ) / δ - struweLineOffset d) with hv | hv
+  · -- Past the turn.
+    rw [abs_mul, abs_of_pos (bendLeaf_pos hδ hd hd₂ ℓ R)]
+    exact (hC₁ δ hδ d ⟨hd, hd₂⟩ ℓ R hv).trans
+      (div_le_div_of_nonneg_right (le_max_left _ _) hd2.le)
+  · -- On the cylinder and the turn.
+    set H := ℓ + δ * struweLineOffset d
+    have hvH : (R - ℓ) / δ - struweLineOffset d = (R - H) / δ := by
+      simp only [H]; rw [div_sub' hδ.ne', sub_sub]
+    rw [hvH] at hv
+    have hRH : R < H + δ := by
+      have := (div_le_iff₀ hδ).1 hv
+      linarith
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
+      Filter.mem_of_superset (Iio_mem_nhds hRH) fun R' h' ↦
+        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+    have hA₀ : 0 ≤ axisStruweLeaf ((R - H) / δ) :=
+      le_trans (by norm_num) (le_axisStruweLeaf _)
+    rw [he.iteratedDeriv_eq, he.eq_of_nhds, iteratedDeriv_two_const_mul_comp_sub_div_const,
+      show δ * axisStruweLeaf ((R - H) / δ) * (iteratedDeriv 2 axisStruweLeaf ((R - H) / δ) / δ) =
+        axisStruweLeaf ((R - H) / δ) * iteratedDeriv 2 axisStruweLeaf ((R - H) / δ) by
+      field_simp, abs_mul, abs_of_nonneg hA₀]
+    have hd1 : d ^ 2 ≤ 1 := by nlinarith
+    calc axisStruweLeaf ((R - H) / δ) * |iteratedDeriv 2 axisStruweLeaf ((R - H) / δ)|
+        ≤ 2 * C₂ :=
+          mul_le_mul (axisStruweLeaf_le_two (by linarith)) (hC₂ _) (abs_nonneg _) (by norm_num)
+      _ ≤ max C₁ (2 * C₂) / d ^ 2 := by
+        rw [le_div_iff₀ hd2]
+        nlinarith [le_max_right C₁ (2 * C₂)]
 
 /-! ### The margin -/
 

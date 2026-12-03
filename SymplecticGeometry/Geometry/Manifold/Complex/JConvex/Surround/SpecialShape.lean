@@ -115,10 +115,12 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   there the two are joined by `SymplecticGeometry.exists_isConvexShapeAt_eqOn_Iic_Ici`, applied
   to a smooth function on `ℝ` that is Struwe's shape near `[K δ / 4, 2 K δ]` (Tau Ceti's
   `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`).
-* Two estimates from concavity that the other Struwe pieces use: from `a > δ` to `r ≥ a`, the
+* Three estimates from concavity that the other Struwe pieces use: from `a > δ` to `r ≥ a`, the
   shape rises by at most `(r - a) / s` for `0 < s ≤ √(log (a / δ))`
-  (`SymplecticGeometry.struweShape_sub_struweShape_le_div`), and it lies above a line on
-  `[a, b]` once it does at `a` and `b` (`SymplecticGeometry.linear_le_struweShape_of_mem_Icc`).
+  (`SymplecticGeometry.struweShape_sub_struweShape_le_div`); from `δ ≤ a` to `r ≥ a`, it rises
+  by at least `(r - a) / √(log (r / δ))` (`SymplecticGeometry.le_struweShape_sub_struweShape`);
+  and it lies above a line on `[a, b]` once it does at `a` and `b`
+  (`SymplecticGeometry.linear_le_struweShape_of_mem_Icc`).
 * `SymplecticGeometry.IsSurroundShape`: the properties of the shape of Proposition 4.21, for a
   radius `δ`, a height `γ` and a slope `a`.
 * `SymplecticGeometry.exists_convexShape_surround`: for `1 < a` and `0 < γ`, some `δ ∈ (0, γ)` and
@@ -491,6 +493,20 @@ theorem struweShape_sub_struweShape_le (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {
   have h := (strictConcaveOn_struweShape hδ hK c).concaveOn.slope_le_of_hasDerivAt
     (mem_Ici.2 ha.le) (mem_Ici.2 (ha.trans hr).le) hr (hasDerivAt_struweShape hδ hK c ha)
   rw [slope_def_field, div_le_iff₀ (sub_pos.2 hr)] at h
+  rw [div_eq_mul_one_div, mul_comm]
+  exact h
+
+/-- From `a ≥ δ` to `r ≥ a`, Struwe's shape rises by at least its slope `1 / √(log (r / δ))` at
+`r` times the distance, by concavity. -/
+theorem le_struweShape_sub_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {a r : ℝ}
+    (ha : δ ≤ a) (hr : a ≤ r) :
+    (r - a) / √(log (r / δ)) ≤ struweShape δ K c r - struweShape δ K c a := by
+  rcases hr.eq_or_lt with rfl | hr
+  · simp
+  have h := (strictConcaveOn_struweShape hδ hK c).concaveOn.le_slope_of_hasDerivAt
+    (mem_Ici.2 ha) (mem_Ici.2 (ha.trans hr.le)) hr
+    (hasDerivAt_struweShape hδ hK c (ha.trans_lt hr))
+  rw [slope_def_field, le_div_iff₀ (sub_pos.2 hr)] at h
   rw [div_eq_mul_one_div, mul_comm]
   exact h
 
