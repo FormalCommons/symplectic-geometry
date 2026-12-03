@@ -1552,11 +1552,13 @@ proved again. Its smooth structure is Tau Ceti's
 18g. **The height function of the double.**
     `Geometry/Manifold/Boundary/Collar/Double/Height.lean`:
     `Double.height : c.Double → ℝ`, `-1` on the first copy away from the
-    collar, `1` on the second, and on the band an odd function of `s` equal
-    to `s` near `0` and nonzero for `s ≠ 0`; `contMDiff_height`,
+    collar, `1` on the second, and at the point `(x, t)` of Tau Ceti's
+    seam collar `BoundaryPushout.seamCollar c c (.refl _ _ _)` an odd
+    function of `t` equal to `-t` near `0` and nonzero for `t ≠ 0`;
+    `contMDiff_height`,
     `isRegularValue_height_zero`, `preimage_height_Iic` (the range of
     `Double.inl`), `preimage_height_Iio` (the range of `inlInterior`),
-    `preimage_height_zero` (`bandMap '' ({0} ×ˢ univ)`), and
+    `preimage_height_zero` (the seam collar's image of depth `0`), and
     `Double.homeomorphSublevel : W ≃ₜ height ⁻¹' Iic 0`, from
     `Double.inl`, which maps the interior onto `{height < 0}`. Blocked
     by 18e.
