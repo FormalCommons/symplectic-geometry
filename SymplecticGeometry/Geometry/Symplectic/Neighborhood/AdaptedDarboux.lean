@@ -276,12 +276,10 @@ theorem exists_darbouxChart_inter_range_eq_of_chart (hσ : σ.IsNondegenerate)
   -- A restriction `e₀` of the local inverse of `H` carries `f ∘ c⁻¹` to `ι` near `0`.
   obtain ⟨e₀, he₀σ, hfe₀⟩ := exists_partialDiffeomorph_apply_eq_of_mpullback_eq hH hHpb hHu
   -- Since `f` is an embedding, a smaller source meets the image of `f` only along `range ι`.
-  obtain ⟨π, hπ⟩ := (ι : E' →ₗ[ℝ] StdSpace (Fin n)).exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.2 hι)
+  obtain ⟨π, hπ⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional hι
   obtain ⟨U, hUo, hU0, hUsub, hU⟩ := f.isEmbedding.isInducing.exists_isOpen_inter_range_eq
     (c.symm.toOpenPartialHomeomorph.map_nhds_eq (by simpa using h0t)).ge
-    e₀.toOpenPartialHomeomorph (LinearMap.toContinuousLinearMap π).continuous
-    (fun s ↦ LinearMap.congr_fun hπ s) (by simpa using hfe₀)
+    e₀.toOpenPartialHomeomorph π.continuous hπ (by simpa using hfe₀)
   rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, hcs0] at hU0
   have he₀q₀ : e₀ (f q₀) = 0 := by
     have h := hfe₀.self_of_nhds.2
@@ -310,20 +308,17 @@ private theorem image_mvfderiv_orthogonal_range_mfderiv {hσ : σ.IsNondegenerat
         (LinearMap.range (mfderiv J I f q).toLinearMap) =
       {v | ∀ z ∈ range ι, stdForm (Fin n) z v = 0} := by
   -- Near `q`, `e ∘ f` takes values in the range of `ι`, so it is `ι ∘ g` with `g = π ∘ e ∘ f`.
-  obtain ⟨π, hπ⟩ := (ι : E' →ₗ[ℝ] StdSpace (Fin n)).exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.2 hι)
-  set π' := LinearMap.toContinuousLinearMap π
-  have hev : e ∘ f =ᶠ[𝓝 q] ι ∘ (π' ∘ e ∘ f) := by
+  obtain ⟨π, hπ⟩ := ContinuousLinearMap.HasLeftInverse.of_injective_of_finiteDimensional hι
+  have hev : e ∘ f =ᶠ[𝓝 q] ι ∘ (π ∘ e ∘ f) := by
     filter_upwards [f.contMDiff.continuous.continuousAt.preimage_mem_nhds
       (e.open_source.mem_nhds hq)] with q' hq'
     obtain ⟨-, s, hs⟩ := hrange.subset (⟨hq', q', rfl⟩ : f q' ∈ e.source ∩ range f)
-    have hπs : π (ι s) = s := LinearMap.congr_fun hπ s
-    simp [← hs, π', hπs]
+    simp [← hs, hπ s]
   have hed := e.mdifferentiableAt (by simp) hq
   have hfd := f.contMDiff.mdifferentiableAt (x := q) (by simp)
   have hmap (v : TangentSpace J q) : mvfderiv I e (f q) (mfderiv J I f q v) ∈ range ι := by
-    have hg : MDifferentiableAt J 𝓘(ℝ, E') (π' ∘ e ∘ f) q :=
-      π'.mdifferentiableAt.comp q (hed.comp q hfd)
+    have hg : MDifferentiableAt J 𝓘(ℝ, E') (π ∘ e ∘ f) q :=
+      π.mdifferentiableAt.comp q (hed.comp q hfd)
     rw [← mvfderiv_comp_apply q hed hfd, hev.mvfderiv_eq, ι.mvfderiv_comp_apply hg]
     exact mem_range_self _
   -- By dimensions, `de ∘ df` maps `T_q Q` onto the range of `ι`.
