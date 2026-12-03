@@ -707,7 +707,7 @@ theorem bendLeaf_mul_iteratedDeriv_two_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd�
   rw [he.iteratedDeriv_eq, he.eq_of_nhds]
   rw [div_sub' hδ.ne', sub_sub] at hv
   simp_rw [div_sub' hδ.ne', sub_sub]
-  rw [iteratedDeriv_two_const_mul_comp_sub_div_const hδ.ne', iteratedDeriv_two_struweOverR
+  rw [iteratedDeriv_two_const_mul_comp_sub_div_const δ, iteratedDeriv_two_struweOverR
     (by linarith)]
   have hs := (zero_lt_one.trans (one_lt_struweOverR (lt_trans (by norm_num) hv))).ne'
   field_simp

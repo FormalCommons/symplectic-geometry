@@ -777,9 +777,7 @@ theorem iteratedDeriv_two_sqrtJoinFamily_of_gt (A : ℝ → ℝ → ℝ) (hγ : 
       iteratedDeriv 2 (lineSqrtLeafOverR γ) (R / sqrtBendLabel α γ ℓ u) /
         sqrtBendLabel α γ ℓ u := by
   rw [(sqrtJoinFamily_eventuallyEq_of_gt A hγ hℓ hR).iteratedDeriv_eq 2]
-  rcases eq_or_ne (sqrtBendLabel α γ ℓ u) 0 with h | h
-  · simp [h]
-  · exact iteratedDeriv_two_const_mul_comp_div_const h _ _
+  exact iteratedDeriv_two_const_mul_comp_div_const _ _ _
 
 end SymplecticGeometry
 
