@@ -152,11 +152,24 @@ the unit, graded commutativity), and nothing comparable for values in
 `TopCat.uliftIntegralCohomologyIso`, compatible with pull-backs and cup
 products (see *Files*), and states every comparison with `complexEulerClass`
 or `firstChernClass` through it. Bases are `B : Type`, as for these. The
-total Chern class and the Whitney formula need a ring. Neither library has
-a graded cohomology ring, and the full ring is only graded commutative, so
-the part adds the commutative ring of even-degree classes,
-`TopCat.EvenIntegralCohomology X`, the direct sum of the $H^{2k}(X;\mathbb Z)$
-with Mathlib's `DirectSum.GCommRing`. Statements of single degrees, such as
+total Chern class and the Whitney formula need a ring. The full ring is
+only graded commutative, so the part adds the commutative ring of
+even-degree classes, `TopCat.EvenIntegralCohomology X`, the direct sum of the
+$H^{2k}(X;\mathbb Z)$ with Mathlib's `DirectSum.GCommRing`. Tau Ceti has a
+ring of the same shape, `TopCat.evenSingularCohomologyGCommRing` with the
+pull-backs `TopCat.evenSingularCohomologyAlgHom` (`Cup/Ring.lean`), but for
+cohomology with unit coefficients: chain coefficients and values
+`𝟙_ (ModuleCat k)`. The library keeps its own ring, on
+`TopCat.integralCohomology`, for three reasons. Chern numbers are read with
+`evalFundamentalClass`, whose chain coefficients are `ULift ℤ`, so Chern
+classes in unit coefficients would need `integralCohomologyEquiv` at every
+evaluation. For `k = ℤ`, Tau Ceti's ring also needs the local instance
+`ModuleCat.instLinear` that its module docstring describes. And the library
+proves no ring law of its own: the instance takes associativity, the unit
+laws and commutativity from Tau Ceti's lemmas on `integralCup`, with the
+product equal to `integralCup` by definition. A structure moved over from
+Tau Ceti's through `integralCohomologyEquiv` would have that equality only
+as a theorem. Statements of single degrees, such as
 $c_k(E_1\oplus E_2)=\sum_{i+j=k}c_i(E_1)\smile c_j(E_2)$, are also given with
 `integralCup`, for uses that stay in one degree.
 
