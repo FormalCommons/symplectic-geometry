@@ -3155,13 +3155,16 @@ containing `ι '' closedBall 0 1`:
     The cube is handled as in
     `le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two`
     (`abs_mul_pow_three_add_mul_pow_three_sub_pow_three_le`), and the
-    curvature pays for it under the width condition. The proofs adapt
-    those of `min_le_one_div_smoothedMin_sub_deriv_div`,
+    curvature pays for it under the width condition. The proof uses
+    the weighted inequalities behind
+    `min_le_one_div_smoothedMin_sub_deriv_div`,
     `min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two`
-    and `min_le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two`, which
-    cannot be applied as they are, since there the term `1 / ρ` that
-    the margin subtracts has the wrong sign. The slope hypothesis is not
-    an artefact: where `ρ₁` and `ρ₂` agree near `R`, the join is that
+    and `min_le_one_add_sq_div_smoothedMin_sub_iteratedDeriv_two`, in
+    the forms with a free nonnegative coefficient of `1 / ρ`; the
+    `min_le_*` forms cannot be applied as they are, since there the
+    term `1 / ρ` that the margin subtracts has the wrong sign. The slope
+    hypothesis is not an artefact: where `ρ₁` and `ρ₂` agree near `R`,
+    the join is that
     leaf moved down by `smoothedAbs δ 0 / 2`, which keeps `ρ'` and `ρ''`
     and raises `1 / ρ`; if `1 - 2 * ε * (1 + ρ' ^ 2) < 0`, this lowers
     the left side of the second inequality in the form above, so a leaf
