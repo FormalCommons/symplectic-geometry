@@ -170,11 +170,9 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
     ext1 z
     simp only [ContinuousMap.comp_apply, sublevelBoundaryBandProj_apply]
     have hz : ((g z : height c ⁻¹' Iic 0) : c.Double) =
-        BoundaryPushout.seamCollar c c (.refl _ _ _)
-          (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z,
-            ⟨0, BoundaryPushout.mem_signedDepth.2 ⟨neg_one_lt_zero, one_pos⟩⟩) :=
-      (coe_homeomorphSublevel c _).trans (seamCollar_zero c (ContinuousMap.inclusion _ z)).symm
-    rw [hz, bandProj_seamCollar]
+        inl c (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
+      coe_homeomorphSublevel c _
+    rw [hz, bandProj_inl_coe]
   have := compactSpace_preimage_Iic (contMDiff_height c).continuous
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
