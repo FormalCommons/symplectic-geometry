@@ -22,8 +22,8 @@ for every smooth even `f`.
 Tau Ceti proves Whitney's theorem in finite order: an even function of class `C^{2k}` is
 `E (x ^ 2)` with `E` of class `C^k` (`Function.Even.exists_contDiff_apply_sq_eq`), and an odd
 function of class `C^{k + 1}` is `x • D x` with `D` even of class `C^k`
-(`Function.Odd.exists_contDiff_eq_smul`). The function `E` depends on `k` away from `[0, ∞)`
-only, so for a smooth even `f` the function `s ↦ f (√s)` is smooth on `[0, ∞)`, and Seeley's
+(`Function.Odd.exists_contDiff_eq_smul`). On `[0, ∞)` the function `E` is `s ↦ e (√s)` for
+every `k`, so for a smooth even `f` the function `s ↦ f (√s)` is smooth on `[0, ∞)`, and Seeley's
 extension (`SymplecticGeometry.contDiff_seeleyExtend`) gives a smooth function on `ℝ` that
 agrees with it there.
 
