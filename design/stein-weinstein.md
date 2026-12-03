@@ -12515,8 +12515,8 @@ containing `ι '' closedBall 0 1`:
       and `0 < R`,
       `IsShapeLevelMarginAt (γ ^ 2 / 13) (shapeGraphOverR (bentHandleLeaf γ))
       (R ^ 2, bentHandleLeaf γ R ^ 2)`: the margin of
-      `exists_struweLineJoin_bounds` from `y_s` on, and that of
-      `bendLeaf` (#12494) below it.
+      `isShapeLevelMarginAt_struweLineJoin`, which holds for every
+      `0 < y`.
     - `bentHandleLevel γ q = q.2 - bentHandleLeaf γ (√q.1) ^ 2`, with
       `bentHandleLevel_def`. It is smooth on `ℝ × ℝ`, as the leaf is
       constant for `R ≤ 1`. Its zero set in the quadrant is the leaf, and
