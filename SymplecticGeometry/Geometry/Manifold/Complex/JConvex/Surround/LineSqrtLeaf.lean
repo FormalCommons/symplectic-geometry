@@ -64,6 +64,10 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
   `√(R² - 1) / 8` from `√(1 + 16 γ²) = S (γ / 2)` on
   (`SymplecticGeometry.lineSqrtLeafOverR_eq_of_le`,
   `SymplecticGeometry.lineSqrtLeafOverR_eq_of_ge`).
+  Dilated by `m > 0`, `m Θ (R / m)` is `(R - m) / D` for `R ≤ m (1 + D x / 2)` and
+  `√(R² - m²) / 8` for `R ≥ m √(1 + 16 γ²)`
+  (`SymplecticGeometry.mul_lineSqrtLeafOverR_div_of_le`,
+  `SymplecticGeometry.mul_lineSqrtLeafOverR_div_of_ge`).
   Its slope is `1 / ψ' (Θ R) ∈ [1 / 8, 1 / D]` and its second derivative
   `-ψ'' (Θ R) / ψ' (Θ R)³ ≤ 0` (`SymplecticGeometry.deriv_lineSqrtLeafOverR_mem_Icc`,
   `SymplecticGeometry.iteratedDeriv_two_lineSqrtLeafOverR`), by
@@ -794,6 +798,26 @@ theorem lineSqrtLeafOverR_eq_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
     rw [lineSqrtLeaf_eq_sqrt hγ hr, div_pow, hs]
     rw [show 1 + 64 * ((R ^ 2 - 1) / 8 ^ 2) = R ^ 2 by ring, sqrt_sq (by linarith)]
   exact (lineSqrtLeafOverR_eq_iff hγ).2 h
+
+/-- For `γ ∈ (0, 1 / 100]` and `m > 0`, the profile `lineSqrtLeafOverR γ` dilated by `m` is the
+line `R = m + D r` for `R ≤ m (1 + D x / 2)`, with `D = lineSqrtLeafSlope γ` and
+`x = lineSqrtLeafCrossing γ`. -/
+theorem mul_lineSqrtLeafOverR_div_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {m R : ℝ} (hm : 0 < m)
+    (hR : R ≤ m * (1 + lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 2)) :
+    m * lineSqrtLeafOverR γ (R / m) = (R - m) / lineSqrtLeafSlope γ := by
+  rw [lineSqrtLeafOverR_eq_of_le hγ (by rw [div_le_iff₀ hm]; linarith)]
+  have := lineSqrtLeafSlope_pos hγ.1
+  field_simp
+
+/-- For `γ ∈ (0, 1 / 100]` and `m > 0`, the profile `lineSqrtLeafOverR γ` dilated by `m` is the
+standard leaf `√(R² - m²) / 8` for `R ≥ m √(1 + 16 γ²)`. -/
+theorem mul_lineSqrtLeafOverR_div_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {m R : ℝ} (hm : 0 < m)
+    (hR : m * √(1 + 16 * γ ^ 2) ≤ R) :
+    m * lineSqrtLeafOverR γ (R / m) = √(R ^ 2 - m ^ 2) / 8 := by
+  rw [lineSqrtLeafOverR_eq_of_ge hγ (by rw [le_div_iff₀ hm]; linarith),
+    show (R / m) ^ 2 - 1 = (R ^ 2 - m ^ 2) / m ^ 2 by field_simp,
+    sqrt_div' _ (sq_nonneg m), sqrt_sq hm.le]
+  field_simp
 
 /-- For `γ ∈ (0, 1 / 100]`, the slope of `Θ = lineSqrtLeafOverR γ` at `R` is `1 / ψ' (Θ R)`,
 `ψ = lineSqrtLeaf γ`. -/
