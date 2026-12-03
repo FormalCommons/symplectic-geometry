@@ -14678,8 +14678,8 @@ ones. Tau Ceti has:
 - the holomorphic inverse function theorem
   (`isLocalDiffeomorphAt_of_bijective_mfderiv`,
   `Geometry/Manifold/Complex/InverseFunction.lean`), and totally real
-  maps with their stability under small perturbations on compact sets
-  (`IsMaximalTotallyRealMap`,
+  maps with their stability under small perturbations of the almost
+  complex structure on compact sets (`IsMaximalTotallyRealMap`,
   `exists_pos_forall_isMaximalTotallyReal_of_isCompact`).
 
 Neither library approximates a smooth map into a manifold by real
@@ -14690,7 +14690,7 @@ holomorphically.
 open overlap. So the approximant needs no real analytic hypersurface
 through the attaching sphere, and no values are interpolated on it: it
 only has to be `C^1`-close to the given band on a compact set, so that it
-is still a totally real embedding there (Tau Ceti's stability) and a
+is still a totally real embedding there (issue 19d1) and a
 small diffeomorphism moves the one to the other. The local approximation
 costs no more in `C^r`, so it is stated for every `r`.
 
@@ -14782,25 +14782,139 @@ costs no more in `C^r`, so it is stated for every `r`.
   is injective on a neighbourhood of it, by a compactness argument in the
   Hausdorff space `M`. Expected size: 200 lines.
 
-*The approximation into a complex manifold (not designed).* The step that
-#13649 needs is the approximation, in `C^1` on a compact set `K ⊆ U ⊆ ℝⁿ`,
-of a smooth totally real embedding `φ : U → M` by maps that are `C^ω` on
-a neighbourhood of `K`. It does not follow from issue 19a chart by
-chart: analytic local approximants cannot be patched together with a
-partition of unity, and approximants chosen independently in two charts
-do not agree on the overlap. The proofs we know need a global result
-that neither library has: either an analytic embedding of a
-neighbourhood of `φ K` in a Euclidean space with an analytic retraction
-of a tube around it (Grauert 1958; Morrey 1958 for compact manifolds),
-after which issue 19a applies componentwise and the retraction brings the
-approximant back into `M`; or the approximation of smooth functions on a
-totally real submanifold by holomorphic functions on a neighbourhood of
-it (Hörmander and Wermer 1968), through Stein neighbourhoods and
-`L²` estimates for `∂̄`. Neither is a building issue of a few hundred
-lines. As #13643 asks, the design stops here: issue 19d designs this step
-(the notion of `C^1`-closeness of maps into `M` included), and #13649
-waits for it. Issues 19a–19c give it the case in which `φ K` lies in the
-source of one holomorphic chart, and every route above uses them.
+*The approximation into a complex manifold (issue 19d).* The step that
+#13649 needs is the approximation, in `C^1` on a compact set
+`K ⊆ U ⊆ ι → ℝ`, of a smooth totally real embedding `φ : U → M` by maps
+that are `C^ω` on a neighbourhood of `K`. Local approximants (issue 19a in
+charts) cannot be patched: a partition of unity destroys analyticity, and
+approximants chosen in two charts disagree on the overlap. The design
+never patches maps into `M`. It needs one holomorphic chart
+`G : V → ι → ℂ` on an open `V ⊇ φ '' K`. Then `ψ = G⁻¹ ∘ T` is real
+analytic and `C^1`-close to `G⁻¹ ∘ G ∘ φ = φ` on `K`, for `T` a real
+analytic approximation of the Euclidean-valued map `G ∘ φ` given by issue
+19a. For `G`, take holomorphic functions near `φ '' K` that approximate
+the coordinates `x ↦ (x i : ℂ)` of `φ⁻¹` along `φ`: a holomorphic map
+whose composite with `φ` is `C^1`-close to the real inclusion is a
+biholomorphism near `φ '' K` (issue 19d2). So the only global input is
+the approximation of smooth functions on a totally real submanifold by
+holomorphic functions, due to Hörmander and Wermer, in the form for
+complex manifolds of Harvey and Wells (issue 19d4). The route through
+Grauert's and Morrey's analytic embedding is not taken: it needs the same
+`∂̄` theory and Cartan's Theorem B besides.
+
+Setting of 19d1–19d4: `M` is a complex manifold as in *Signs and setting*,
+with `[T2Space M]`, `ι` is finite with `Fintype.card ι = Module.finrank ℂ E`,
+and maps `U → M` are real maps `(ι → ℝ) → M`, smooth or `C^ω` for the
+real analytic structure as in issues 19b–19c. Maximal total reality of
+the tangent images is read as in issue 19c.
+
+*`C^1`-closeness.* Closeness of maps into `M` is measured in finitely
+many holomorphic charts given in advance, which is how a basic
+neighbourhood of `φ` in the compact-open `C^1` topology is described;
+there is no new definition. The data are a finite type `J`, charts
+`e : J → OpenPartialHomeomorph M E` with `e j ∈ atlas E M`, and compact
+sets `C : J → Set (ι → ℝ)` with `C j ⊆ U` and `φ '' C j ⊆ (e j).source`.
+Then `ψ` is `C^1`-close to `φ` within `ε` along `(e, C)` when, for each
+`j` and `x ∈ C j`, `ψ x ∈ (e j).source`, `‖e j (ψ x) - e j (φ x)‖ < ε`
+and `‖fderiv ℝ (e j ∘ ψ) x - fderiv ℝ (e j ∘ φ) x‖ < ε`. Using
+`chartAt E (φ x)` at each `x` instead would not do: the sources of
+`chartAt` may shrink along `φ '' K`, and then no `ψ ≠ φ` need be close.
+For maps into `ι → ℂ` closeness on `K` is the plain condition on values
+and `fderiv` at the points of `K`. The charts are holomorphic, so the
+complex structure read in each is multiplication by `Complex.I`.
+
+- `Geometry/Manifold/Complex/AnalyticApproximation.lean` (issues 19d1,
+  19d2, 19d3).
+
+  Issue 19d1, stability of total reality under `C^1`-small changes of the
+  map (note of the review of #13656: Tau Ceti's
+  `exists_pos_forall_isMaximalTotallyReal_of_isCompact` perturbs the
+  structure, not the map). `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`:
+  if `φ` is `C^1` on `U` with maximal totally real tangent images at the
+  points of `⋃ j, C j`, there is `ε > 0` such that every `ψ` that is `C^1`
+  on `U` and `C^1`-close to `φ` within `ε` along `(e, C)` has maximal
+  totally real tangent images at the points of `⋃ j, C j`. Proof: on each
+  `C j`, apply Tau Ceti's linear
+  `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn` with
+  `A x = fderiv ℝ (e j ∘ φ) x`, continuous on `C j`, and `J x` the
+  multiplication by `Complex.I`; take the least of the finitely many `ε`.
+  Expected size: 150 lines.
+
+  Issue 19d2, a holomorphic chart near a totally real compact set.
+  `ContMDiffOn.exists_pos_injOn_of_near`: let `φ` be `C^1` on `U`, injective
+  on `U`, with maximal totally real tangent images on `U`, and `K ⊆ U`
+  compact. There is `ε > 0` such that, for every `G : M → ι → ℂ`
+  holomorphic (`MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ)`) on an open
+  `V ⊇ φ '' K` with `G ∘ φ` `C^1`-close on `K` within `ε` to
+  `fun x i ↦ (x i : ℂ)`, there is an open `V'` with `φ '' K ⊆ V' ⊆ V`,
+  `G` injective on `V'` and `mfderiv` of `G` bijective at each point of
+  `V'`. Proof: the restriction of the complex-linear `mfderiv G (φ x)` to
+  the tangent image of `φ` at `x` is close to the real inclusion, whose
+  range is maximal totally real in `ι → ℂ`, so its range is maximal totally
+  real too (the linear lemma that 19d1 uses); a complex-linear map whose range
+  contains a maximal totally real subspace is surjective, hence bijective
+  by dimension, and bijectivity is open. `G ∘ φ` is injective on `K`:
+  pairs farther apart than a Lebesgue number `δ` of a cover of `K` by
+  balls in `U` are separated once `2 ε < δ`, and on each ball Mathlib's
+  `ApproximatesLinearOn.injOn` applies. Tau Ceti's
+  `isLocalDiffeomorphAt_of_bijective_mfderiv` makes `G` injective near
+  each point of `φ '' K`, and Mathlib's `Set.InjOn.exists_isOpen_superset`
+  gives `V'`. Expected size: 250 lines.
+
+  Issue 19d3, the approximation theorem.
+  `ContMDiffOn.exists_contMDiffOn_omega_near`: let `φ` be smooth on `U`,
+  injective on `U`, with maximal totally real tangent images on `U`,
+  `(e, C)` as above and `ε > 0`. There are an open `U' ⊆ U` containing
+  `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
+  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` `C^1`-close to `φ` within
+  `ε` along `(e, C)`, and maximal totally real tangent images of `ψ` at the
+  points of `⋃ j, C j`. Proof: with `K = ⋃ j, C j`, issue 19d4 applied to
+  each coordinate `x ↦ (x i : ℂ)` on a compact neighbourhood `K'` of `K`
+  in `U` gives `G` as in 19d2, a biholomorphism of `V'` onto an open set
+  containing the compact `(G ∘ φ) '' K'`; issue 19a (through
+  `EuclideanSpace.equiv`) gives an analytic `T`, `C^1`-close to `G ∘ φ` on
+  `K'` and with values in `G '' V'` there; `G⁻¹` is holomorphic, hence
+  `C^ω` (Tau Ceti's `DifferentiableOn.analyticOnNhd_of_finiteDimensional`
+  in charts), so `ψ = G⁻¹ ∘ T` is `C^ω` on the interior of `K'`; and
+  uniform continuity of `G⁻¹` and of the derivatives of `e j ∘ G⁻¹` near
+  `(G ∘ φ) '' C j` turns closeness of `T` into closeness of `ψ`. Total
+  reality is issue 19d1. This is the form of Theorem 5.53 that #13649
+  uses. Expected size: 250 lines.
+
+- `Geometry/Manifold/Complex/TotallyReal/HolomorphicApproximation.lean`
+  (issue 19d4): holomorphic approximation on a totally real set.
+  `ContMDiffOn.exists_mdifferentiableOn_near`: for `φ` as in 19d3,
+  `f : (ι → ℝ) → ℂ` smooth on `U`, `K ⊆ U` compact and `ε > 0`, there are
+  an open `V ⊇ φ '' K` and `F : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)`
+  on `V`, with `‖F (φ x) - f x‖ < ε` and
+  `‖fderiv ℝ (F ∘ φ) x - fderiv ℝ f x‖ < ε` for `x ∈ K`. The route of
+  Harvey and Wells has three steps, which issue 19e splits into building
+  issues.
+  (a) An extension `F₀` of `f ∘ φ⁻¹` to a neighbourhood of `φ '' K` whose
+  `∂̄` vanishes to order `k` along `φ '' U`: in a holomorphic chart, the
+  complex Taylor extension of order `k` of `f` in coordinates adapted to
+  `φ` (Tau Ceti's `IsTotallyRealEmbedding.exists_adaptedChart`); the local
+  extensions are glued by a partition of unity, two of them differing by
+  a function that vanishes to order `k + 1`.
+  (b) A strictly plurisubharmonic `ρ ≥ 0` near `φ '' K`, comparable to the
+  squared distance to `φ '' U`, glued from squared distances in charts:
+  near a totally real submanifold the terms that the cut-offs bring vanish
+  to second order, so strict plurisubharmonicity survives. The sublevels
+  `{ρ < δ}` near `φ '' K` are then strongly pseudoconvex.
+  (c) Hörmander's weighted `L²` solution `u` of `∂̄ u = ∂̄ F₀` on such a
+  sublevel, with a bound by a power of `δ` that tends to zero once `k` is
+  large, and an interior estimate for `∂̄` on polydiscs of radius
+  comparable to `δ^{1/2}` about the points of `φ '' K` (the Cauchy–Pompeiu
+  formula in each variable), which bounds `u` and its first derivatives
+  there; `F = F₀ - u`.
+  Step (c) needs the `L²` theory of `∂̄`: closed densely defined
+  operators and their adjoints, Friedrichs regularization, and the
+  Kohn–Morrey–Hörmander identity. Neither library has it, so 19e is a
+  design issue of its own, and 19d4 waits for it. Expected size of 19d4
+  itself, from the results of 19e: 200 lines.
+
+Issues 19a–19c give #13649 the case in which `φ '' K` lies in the source
+of one holomorphic chart; issues 19d1–19d4 give the general case.
 
 ### `Geometry/Symplectic/Weinstein/Complement/`
 
@@ -16319,7 +16433,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19a | Analytic approximation on a compact set of a Euclidean space | `Analysis/Analytic/HeatApproximation.lean` | — | 350 |
 | 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
 | 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
-| 19d | Design: real analytic approximation into a complex manifold | this file | — | — |
+| 19d1 | Total reality is stable under `C^1`-small changes of the map | `Complex/AnalyticApproximation.lean` | — | 150 |
+| 19d2 | A holomorphic chart near a totally real compact set | `Complex/AnalyticApproximation.lean` | — | 250 |
+| 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
+| 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e | 200 |
+| 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
@@ -16414,3 +16532,8 @@ Theorem 13.9 that the page omits, records it in `ERRATA.md`.
   68 (1958), 159–201; L. Hörmander, J. Wermer, *Uniform approximation on
   compact sets in $\mathbb C^n$*, Math. Scand. 23 (1968), 5–21: the routes
   to the real analytic approximation into a complex manifold (issue 19d).
+* R. Harvey, R. O. Wells, *Holomorphic approximation and hyperfunction
+  theory on a $C^1$ totally real submanifold of a complex manifold*, Math.
+  Ann. 197 (1972), 287–318: the holomorphic approximation of issue 19d4.
+* L. Hörmander, *An introduction to complex analysis in several
+  variables*, Chapters IV and V: the `L²` estimates for `∂̄` of issue 19e.
