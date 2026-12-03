@@ -18,6 +18,7 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.Topology.Algebra.Matrix.Realify
 import SymplecticGeometry.Topology.Circle.Loop
 import SymplecticGeometry.Topology.Homotopy.Path
+import TauCeti.Analysis.Matrix.SymplecticGroup.ConleyZehnder.Naturality
 
 /-!
 # The Maslov index of loops of symplectic matrices: classification and uniqueness
@@ -59,8 +60,8 @@ move.
 
 ## Main results
 
-* `TauCeti.GLSymplectic.maslovPhase_reindex`, `TauCeti.GLSymplectic.maslovIndex_reindex`:
-  reindexing keeps `ρ` and the Maslov index.
+* `TauCeti.GLSymplectic.maslovPhase_reindex`: reindexing keeps `ρ`. That it keeps the Maslov
+  index of loops is Tau Ceti's `TauCeti.GLSymplectic.maslovIndex_eq_of_coe_eq_submatrix`.
 * `TauCeti.GLSymplectic.maslovPhase_mul_homotopic`: the maps `(A, B) ↦ ρ(A B)` and
   `(A, B) ↦ ρ(A) ρ(B)` are homotopic. The proof runs the polar homotopy on both factors at once,
   as Tau Ceti's proof of `TauCeti.GLSymplectic.maslovIndex_mul` does along loops;
@@ -115,14 +116,6 @@ theorem maslovPhase_reindex (e : ι ≃ κ) (A : GLSymplectic ι ℝ) :
   rw [← maslovPhase_inclusion_polarUnitary, maslovPhase_inclusion, h,
     ContinuousMulEquiv.symm_apply_apply, detCircle_unitaryReindexContinuousMulEquiv,
     ← maslovPhase_inclusion, maslovPhase_inclusion_polarUnitary]
-
-/-- Reindexing a loop of symplectic matrices along an equivalence of index types keeps its Maslov
-index. -/
-@[simp]
-theorem maslovIndex_reindex (e : ι ≃ κ) {A : GLSymplectic ι ℝ} (γ : Path A A) :
-    maslovIndex (γ.map (reindexContinuousMulEquiv ℝ e).continuous) = maslovIndex γ := by
-  rw [maslovIndex_def, maslovIndex_def]
-  exact Circle.degree_congr _ _ fun t ↦ by simp
 
 /-! ### Products -/
 
@@ -350,7 +343,10 @@ theorem homotopicWith_reindex_sum_symplecticRotationLoop {n : ℕ}
         C(I, GLSymplectic (Fin (n + 1)) ℝ))
       fun p ↦ p 0 = p 1 :=
   (homotopicWith_iff_maslovIndex_eq _ _).2 (by
-    rw [maslovIndex_reindex, maslovIndex_sum, maslovIndex_refl,
+    rw [eq_comm, GLSymplectic.maslovIndex_eq_of_coe_eq_submatrix
+        (((Path.refl 1).prod (symplecticRotationLoop (maslovIndex γ))).map continuous_sum) _
+        finSumFinEquiv.symm fun _ ↦ by simp [Matrix.reindex_apply],
+      GLSymplectic.maslovIndex_sum, GLSymplectic.maslovIndex_refl,
       maslovIndex_symplecticRotationLoop, zero_add])
 
 /-- The axioms of the Maslov index of loops of symplectic matrices, for a family `μ n` of
@@ -437,7 +433,11 @@ end IsMaslovIndex
 normalization axioms. -/
 theorem isMaslovIndex_maslovIndex : IsMaslovIndex fun _ _ γ ↦ maslovIndex γ :=
   ⟨homotopicWith_iff_maslovIndex_eq, maslovIndex_mul,
-    fun γ γ' ↦ by rw [maslovIndex_reindex, maslovIndex_sum], maslovIndex_symplecticRotationLoop 1⟩
+    fun γ γ' ↦ by
+      rw [GLSymplectic.maslovIndex_eq_of_coe_eq_submatrix ((γ.prod γ').map continuous_sum) _
+        finSumFinEquiv.symm fun _ ↦ by simp [Matrix.reindex_apply],
+        GLSymplectic.maslovIndex_sum],
+    maslovIndex_symplecticRotationLoop 1⟩
 
 /-- **The Maslov index of loops of symplectic matrices.** A family `μ n` of integer-valued
 functions on loops in `Sp(2n)`, one for each `n`, satisfies the homotopy, product, direct-sum and
@@ -451,7 +451,7 @@ theorem isMaslovIndex_iff (μ : (n : ℕ) → (A : GLSymplectic (Fin n) ℝ) →
   refine ⟨fun hμ ↦ funext fun n ↦ funext fun A ↦ funext fun γ ↦
     (hμ.apply_eq_maslovIndex γ).trans (maslovIndex_def γ), ?_⟩
   rintro rfl
-  simpa only [maslovIndex_def] using isMaslovIndex_maslovIndex
+  simpa only [GLSymplectic.maslovIndex_def] using isMaslovIndex_maslovIndex
 
 end SymplecticGeometry
 

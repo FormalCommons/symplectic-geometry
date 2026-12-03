@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 public import TauCeti.RingTheory.MvPolynomial.Jacobian.Basic
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
@@ -59,7 +60,10 @@ Renaming the variables along `f` keeps weighted homogeneity, for the weights pul
 `f` (`MvPolynomial.IsWeightedHomogeneous.rename`, a case of Tau Ceti's
 `MvPolynomial.IsWeightedHomogeneous.aeval`), and
 every polynomial is weighted homogeneous of degree `0` for the zero weights
-(`MvPolynomial.isWeightedHomogeneous_zero_weight`).
+(`MvPolynomial.isWeightedHomogeneous_zero_weight`). For the weights `1`, the weighted homogeneous
+components are the homogeneous components (`MvPolynomial.weightedHomogeneousComponent_one`), so
+results on weighted components, such as Tau Ceti's `MvPolynomial.aeval_single_eq_zero_iff`,
+apply to homogeneous ones.
 -/
 
 public section
@@ -135,6 +139,12 @@ theorem IsWeightedHomogeneous.rename {f : σ → τ} {w : τ → M} {m : M} {φ 
 theorem isWeightedHomogeneous_zero_weight (φ : MvPolynomial σ R) :
     φ.IsWeightedHomogeneous (0 : σ → M) 0 :=
   fun d _ ↦ by simp [Finsupp.weight_apply]
+
+/-- For the weights `1`, the weighted homogeneous component of degree `n` is the homogeneous
+component of degree `n`. -/
+theorem weightedHomogeneousComponent_one (n : ℕ) :
+    weightedHomogeneousComponent (1 : σ → ℕ) n = homogeneousComponent (R := R) n :=
+  rfl
 
 end Rename
 
