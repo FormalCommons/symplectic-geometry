@@ -29,7 +29,8 @@ as soon as `N₀ + 2 ≤ N`.
 
 The handles shrink to the compact disc `ι₀ (closedBall 0 1)` as `γ → 0`
 (`SymplecticGeometry.iInter_setOfPred_shape_le_eq`), so for small `γ` they lie in finitely many
-of the neighbourhoods where the bounds hold, which gives uniform constants there. The comparison
+of the neighbourhoods where the bounds hold (`SymplecticGeometry.exists_setOfPred_shape_le_subset`),
+which gives uniform constants there. The comparison
 of Levi forms through a chart that is not holomorphic, `TauCeti.le_re_leviForm_comp_symm` of
 `SymplecticGeometry/Analysis/Complex/LeviForm/CompSymm.lean`, then bounds the loss by a constant
 times `γ ^ (N₀ + 1) max ‖D²u‖ ‖Du‖ ‖v‖²`, which is at most half the margin for small `γ`. Strict
@@ -155,21 +156,8 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
       ((h1.prodMk (h3.prodMk h2)).mono (hsub x hx))
   choose! B hB using hbd
   -- The handles lie in the union of the balls for small `γ`.
-  have : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
-  obtain ⟨⟨γ₁, hγ₁⟩, hγ₁W⟩ := exists_subset_nhds_of_isCompact'
-    (V := fun γ : Ioo (0 : ℝ) 1 ↦ {p : V | (shape p).2 ≤ (γ : ℝ) ^ 2 ∧
-      (shape p).1 ≤ (1 + (γ : ℝ)) ^ 2})
-    (fun a b ↦ ⟨⟨min a b, lt_min a.property.1 b.property.1,
-        (min_le_left _ _).trans_lt a.property.2⟩,
-      setOfPred_shape_le_subset_setOfPred_shape_le (le_min a.property.1.le b.property.1.le)
-        (min_le_left _ _),
-      setOfPred_shape_le_subset_setOfPred_shape_le (le_min a.property.1.le b.property.1.le)
-        (min_le_right _ _)⟩)
-    (fun _ ↦ isCompact_setOfPred_shape_le _ _)
-    (fun _ ↦ (isCompact_setOfPred_shape_le _ _).isClosed)
-    (U := ⋃ x ∈ t, ball x (r x))
-    (mem_nhdsSet_iff_forall.2 fun p hp ↦ (isOpen_biUnion fun x _ ↦ isOpen_ball).mem_nhds
-      (hKt (iInter_setOfPred_shape_le_eq.subset hp)))
+  obtain ⟨γ₁, hγ₁, hγ₁W⟩ :=
+    exists_setOfPred_shape_le_subset (isOpen_biUnion fun x _ ↦ isOpen_ball) hKt one_pos
   -- The constants are sums over the finitely many balls.
   have hle {f : V → ℝ} {x : V} (hx : x ∈ t) : f x ≤ ∑ x ∈ t, |f x| :=
     (le_abs_self _).trans (Finset.single_le_sum (f := fun x ↦ |f x|) (fun _ _ ↦ abs_nonneg _) hx)
