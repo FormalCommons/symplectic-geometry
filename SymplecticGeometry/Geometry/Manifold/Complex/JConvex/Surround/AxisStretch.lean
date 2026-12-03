@@ -286,11 +286,6 @@ theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (h
     rw [hPdef, struweShape_eq_add_struweShape_zero, h]
   have hPd : HasDerivAt P (1 / √(log x)) x := by
     simpa using hasDerivAt_struweShape one_pos le_rfl c hx
-  have hρ : ContDiffAt ℝ 2 (fun y ↦ struweOverR (y - c)) (P x) := by
-    have h : ContDiffAt ℝ 2 struweOverR (P x - c) := by
-      rw [hPx, add_sub_cancel_left]
-      exact (contDiffOn_struweOverR.contDiffAt (Ioi_mem_nhds hv)).of_le (by simp)
-    exact h.comp (P x) (contDiffAt_id.sub contDiffAt_const)
   have hρP : ∀ᶠ x' in 𝓝 x, struweOverR (P x' - c) = x' := by
     filter_upwards [Ioi_mem_nhds hx] with x' hx'
     rw [hPdef, struweShape_eq_add_struweShape_zero, add_sub_cancel_left,
@@ -303,7 +298,7 @@ theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (h
   rw [← hPx]
   exact (isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph
     ((contDiffOn_struweShape (n := 2) one_pos le_rfl c).contDiffAt (Ioi_mem_nhds hx))
-    (zero_lt_one.trans hx) (by linarith) hd hρ hρP).2 hm
+    (zero_lt_one.trans hx) (by linarith) hd hρP).2 hm
 
 /-- **The radius factor `κ₀` of the cylinders near the axis.** It is
 `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, that is `999 / 1000 - f 0` for the

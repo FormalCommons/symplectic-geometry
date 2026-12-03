@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
@@ -434,18 +435,21 @@ theorem isShapeLevelMarginAt_iff_of_curve {ε x : ℝ} {γ : ℝ → ℝ × ℝ}
     (fun _ ↦ hκ.trans hκ'.symm)
 
 /-- **A margin over `r` is a margin over `R`.** Let `χ` be `C²` at `r`, with `0 < r`, `0 < χ r`
-and `0 < χ'(r)`, and let `ρ` be `C²` at `χ r` with `ρ (χ r') = r'` for `r'` near `r`. Then the
+and `0 < χ'(r)`, and let `ρ` satisfy `ρ (χ r') = r'` for `r'` near `r`. Then the
 leaf over `r` of `shapeGraph χ` and the leaf over `R` of `shapeGraphOverR ρ` are the same curve
 near `(χ r ^ 2, r ^ 2)`, so the two functions have the same margins there
 (`isShapeLevelMarginAt_iff_of_curve`). -/
 theorem isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph {ε r : ℝ} {χ ρ : ℝ → ℝ}
     (hχ : ContDiffAt ℝ 2 χ r) (hr : 0 < r) (hχr : 0 < χ r) (hd : 0 < deriv χ r)
-    (hρ : ContDiffAt ℝ 2 ρ (χ r)) (hρχ : ∀ᶠ r' in 𝓝 r, ρ (χ r') = r') :
+    (hρχ : ∀ᶠ r' in 𝓝 r, ρ (χ r') = r') :
     IsShapeLevelMarginAt ε (shapeGraphOverR ρ) (χ r ^ 2, r ^ 2) ↔
       IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) := by
   have hsr : √(r ^ 2) = r := Real.sqrt_sq hr.le
   have hsχ : √(χ r ^ 2) = χ r := Real.sqrt_sq hχr.le
   have hχd := hχ.differentiableAt two_ne_zero
+  -- As a local left inverse of `χ`, whose derivative at `r` is nonzero, `ρ` is `C²` at `χ r`.
+  have hρ : ContDiffAt ℝ 2 ρ (χ r) :=
+    hχ.to_local_left_inverse (hχd.hasDerivAt.hasFDerivAt_equiv hd.ne') two_ne_zero hρχ
   -- Both functions vanish along the curve `γ r' = (χ r' ^ 2, r' ^ 2)` near `r`.
   set γ : ℝ → ℝ × ℝ := fun r' ↦ (χ r' ^ 2, r' ^ 2) with hγdef
   have hγ : ContDiffAt ℝ 2 γ r := (hχ.pow 2).prodMk (contDiffAt_id.pow 2)
