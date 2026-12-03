@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Margins of the leaves of shapes: rescaling, scaling, shifting, and convexity from a margin
@@ -96,11 +97,10 @@ theorem IsShapeLevelMarginAt.shapeGraphOverR_mul_sub {ε q b R : ℝ} {ρ : ℝ 
   have hD : deriv (fun R' ↦ q * ρ R' - b) = fun R' ↦ q * deriv ρ R' :=
     funext fun x ↦ by rw [deriv_sub_const, deriv_const_mul_field']
   have hDD : iteratedDeriv 2 (fun R' ↦ q * ρ R' - b) R = q * iteratedDeriv 2 ρ R := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hD, deriv_const_mul_field', iteratedDeriv_succ,
-      iteratedDeriv_one]
+    rw [iteratedDeriv_sub_const two_pos, iteratedDeriv_const_mul_field]
   obtain ⟨h₀, h₁, h₂, h₃⟩ := (isShapeLevelMarginAt_shapeGraphOverR_iff hρ hR hP).1 h
   refine (isShapeLevelMarginAt_shapeGraphOverR_iff (ρ := fun R' ↦ q * ρ R' - b)
-    ((hρ.const_smul q).sub contDiffAt_const) hR hp).2 ?_
+    ((contDiffAt_const.mul hρ).sub contDiffAt_const) hR hp).2 ?_
   rw [hDD, hD]
   dsimp only
   -- With `u = (q ρ R - b)⁻¹` and `v = (ρ R)⁻¹`, the new radius is at most `q ρ R`, so
@@ -147,8 +147,7 @@ theorem IsShapeLevelMarginAt.shapeGraphOverR_comp_sub {ε H R : ℝ} {ρ : ℝ �
   have hD : deriv (fun R' ↦ ρ (R' - H)) = fun R' ↦ deriv ρ (R' - H) :=
     funext fun x ↦ deriv_comp_sub_const ρ H x
   have hDD : iteratedDeriv 2 (fun R' ↦ ρ (R' - H)) R = iteratedDeriv 2 ρ (R - H) := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hD, deriv_comp_sub_const, iteratedDeriv_succ,
-      iteratedDeriv_one]
+    rw [iteratedDeriv_comp_sub_const]
   obtain ⟨h₀, h₁, h₂, h₃⟩ := (isShapeLevelMarginAt_shapeGraphOverR_iff hρ hR hρR).1 h
   refine (isShapeLevelMarginAt_shapeGraphOverR_iff (ρ := fun R' ↦ ρ (R' - H))
     (hρ.comp R (contDiffAt_id.sub contDiffAt_const)) (by linarith) hρR).2 ?_
