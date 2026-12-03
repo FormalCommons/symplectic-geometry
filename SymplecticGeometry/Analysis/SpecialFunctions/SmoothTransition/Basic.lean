@@ -9,13 +9,11 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
-import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
-public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
@@ -89,20 +87,6 @@ identity up to `c`, equal to `d` from `b` on, at most `d`, and with positive der
 For `p < q` and `κ > 0`, the step `x ↦ κ * smoothTransition ((x - p) / (q - p))` from `0` to `κ`
 is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive after `p`, and
 has positive derivative on `(p, q)` (`Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo`).
-
-For Tau Ceti's concave truncation `TauCeti.concaveTruncation a b`, the primitive of
-`x ↦ 1 - τ((x - a) / (b - a))` that is the identity up to `a`, the ramp
-`Real.concaveTruncationRamp a b s x = s (x - concaveTruncation a b x)` is smooth
-(`Real.contDiff_concaveTruncationRamp`) with slope `s τ((x - a) / (b - a))`
-(`Real.deriv_concaveTruncationRamp`). For `a < b` it is `0` up to `a`
-(`Real.concaveTruncationRamp_of_le_left`) and affine of slope `s` from `b` on
-(`Real.concaveTruncationRamp_of_right_le`); its slope is `0` up to `a`, `s` from `b` on, and for
-`0 ≤ s` lies in `[0, s]` and is monotone. For `a < b` and `0 ≤ s`, the bounds on the values and
-the second derivative of the truncation in
-`SymplecticGeometry/Analysis/SpecialFunctions/ConcaveTruncation.lean` give the bound
-`2 s / (b - a)` on the ramp's second derivative (`Real.deriv_deriv_concaveTruncationRamp_le`), and
-place the ramp between `max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, and below `s (x - a)`
-from `a` on.
 
 It also gives a smooth map `c : ℝ → ℝ` that is the identity on a closed interval `[a, b]`,
 takes its values in the open interval `(a - ε, b + ε)`, and is constant outside it
@@ -530,140 +514,6 @@ theorem exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo {p q κ : ℝ} (hpq
       rw [inv_mul_eq_div]
     · exact div_pos (sub_pos.2 hx.1) hpq'
     · exact (div_lt_one hpq').2 (sub_lt_sub_right hx.2 p)
-
-section concaveTruncationRamp
-
-/-- The ramp `x ↦ s (x - TauCeti.concaveTruncation a b x)` built from Tau Ceti's concave
-truncation. Its slope is `s τ((x - a) / (b - a))`, for `τ = Real.smoothTransition`; for `a < b`
-it is `0` up to `a` and affine of slope `s` from `b` on. -/
-noncomputable def concaveTruncationRamp (a b s x : ℝ) : ℝ :=
-  s * (x - TauCeti.concaveTruncation a b x)
-
-open TauCeti
-
-variable {a b s x : ℝ}
-
-/-- The definition of `Real.concaveTruncationRamp`. -/
-theorem concaveTruncationRamp_def (a b s x : ℝ) :
-    concaveTruncationRamp a b s x = s * (x - concaveTruncation a b x) :=
-  (rfl)
-
-/-- The slope of the concave-truncation ramp is `s τ((x - a) / (b - a))`. -/
-theorem hasDerivAt_concaveTruncationRamp (a b s x : ℝ) :
-    HasDerivAt (concaveTruncationRamp a b s) (s * smoothTransition ((x - a) / (b - a))) x := by
-  rw [funext (concaveTruncationRamp_def a b s)]
-  convert ((hasDerivAt_id' x).sub (hasDerivAt_concaveTruncation a b x)).const_mul s using 1
-  ring
-
-/-- The slope of the concave-truncation ramp is `s τ((x - a) / (b - a))`. -/
-theorem deriv_concaveTruncationRamp (a b s x : ℝ) :
-    deriv (concaveTruncationRamp a b s) x = s * smoothTransition ((x - a) / (b - a)) :=
-  (hasDerivAt_concaveTruncationRamp a b s x).deriv
-
-/-- The concave-truncation ramp is differentiable. -/
-theorem differentiable_concaveTruncationRamp (a b s : ℝ) :
-    Differentiable ℝ (concaveTruncationRamp a b s) :=
-  fun x ↦ (hasDerivAt_concaveTruncationRamp a b s x).differentiableAt
-
-/-- The concave-truncation ramp is smooth: it is `C^n` for every `n : ℕ∞`. -/
-theorem contDiff_concaveTruncationRamp {n : ℕ∞} (a b s : ℝ) :
-    ContDiff ℝ n (concaveTruncationRamp a b s) := by
-  rw [funext (concaveTruncationRamp_def a b s)]
-  exact contDiff_const.mul (contDiff_id.sub (contDiff_concaveTruncation a b))
-
-/-- The second derivative of the concave-truncation ramp is
-`s τ'((x - a) / (b - a)) / (b - a)`. -/
-theorem hasDerivAt_deriv_concaveTruncationRamp (a b s x : ℝ) :
-    HasDerivAt (deriv (concaveTruncationRamp a b s))
-      (s * (deriv smoothTransition ((x - a) / (b - a)) / (b - a))) x := by
-  rw [funext (deriv_concaveTruncationRamp a b s)]
-  convert ((((hasDerivAt_id' x).sub_const a).div_const (b - a)).smoothTransition).const_mul s
-    using 1
-  ring
-
-/-- The second derivative of the concave-truncation ramp is
-`s τ'((x - a) / (b - a)) / (b - a)`. -/
-theorem deriv_deriv_concaveTruncationRamp (a b s x : ℝ) :
-    deriv (deriv (concaveTruncationRamp a b s)) x =
-      s * (deriv smoothTransition ((x - a) / (b - a)) / (b - a)) :=
-  (hasDerivAt_deriv_concaveTruncationRamp a b s x).deriv
-
-/-- For `a ≤ b`, the concave-truncation ramp is `0` on `(-∞, a]`. -/
-theorem concaveTruncationRamp_of_le_left (hab : a ≤ b) (hx : x ≤ a) :
-    concaveTruncationRamp a b s x = 0 := by
-  rw [concaveTruncationRamp_def, concaveTruncation_of_le_left hab hx, sub_self, mul_zero]
-
-/-- For `a < b`, the concave-truncation ramp is affine of slope `s` on `[b, ∞)`. -/
-theorem concaveTruncationRamp_of_right_le (hab : a < b) (hx : b ≤ x) :
-    concaveTruncationRamp a b s x = concaveTruncationRamp a b s b + s * (x - b) := by
-  rw [concaveTruncationRamp_def, concaveTruncationRamp_def, concaveTruncation_of_right_le hab hx]
-  ring
-
-/-- For `a ≤ b`, the slope of the concave-truncation ramp is `0` on `(-∞, a]`. -/
-theorem deriv_concaveTruncationRamp_of_le_left (hab : a ≤ b) (hx : x ≤ a) :
-    deriv (concaveTruncationRamp a b s) x = 0 := by
-  rw [deriv_concaveTruncationRamp, smoothTransition.zero_of_nonpos
-    (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hx) (sub_nonneg.2 hab)), mul_zero]
-
-/-- For `a < b`, the slope of the concave-truncation ramp is `s` on `[b, ∞)`. -/
-theorem deriv_concaveTruncationRamp_of_right_le (hab : a < b) (hx : b ≤ x) :
-    deriv (concaveTruncationRamp a b s) x = s := by
-  rw [deriv_concaveTruncationRamp, smoothTransition.one_of_one_le
-    ((one_le_div (sub_pos.2 hab)).2 (sub_le_sub_right hx a)), mul_one]
-
-/-- For `0 ≤ s`, the slope of the concave-truncation ramp lies in `[0, s]`. -/
-theorem deriv_concaveTruncationRamp_mem_Icc (hs : 0 ≤ s) (a b x : ℝ) :
-    deriv (concaveTruncationRamp a b s) x ∈ Icc 0 s := by
-  rw [deriv_concaveTruncationRamp]
-  exact ⟨mul_nonneg hs (smoothTransition.nonneg _),
-    mul_le_of_le_one_right hs (smoothTransition.le_one _)⟩
-
-/-- For `a ≤ b` and `0 ≤ s`, the slope of the concave-truncation ramp is monotone. -/
-theorem monotone_deriv_concaveTruncationRamp (hab : a ≤ b) (hs : 0 ≤ s) :
-    Monotone (deriv (concaveTruncationRamp a b s)) := fun x y hxy ↦ by
-  simp only [deriv_concaveTruncationRamp]
-  exact mul_le_mul_of_nonneg_left (smoothTransition.monotone
-    (div_le_div_of_nonneg_right (sub_le_sub_right hxy a) (sub_nonneg.2 hab))) hs
-
-/-- For `a ≤ b` and `0 ≤ s`, the second derivative of the concave-truncation ramp is
-nonnegative. -/
-theorem deriv_deriv_concaveTruncationRamp_nonneg (hab : a ≤ b) (hs : 0 ≤ s) (x : ℝ) :
-    0 ≤ deriv (deriv (concaveTruncationRamp a b s)) x :=
-  (monotone_deriv_concaveTruncationRamp hab hs).deriv_nonneg
-
-/-- For `a ≤ b` and `0 ≤ s`, the second derivative of the concave-truncation ramp is at most
-`2 s / (b - a)`. -/
-theorem deriv_deriv_concaveTruncationRamp_le (hab : a ≤ b) (hs : 0 ≤ s) (x : ℝ) :
-    deriv (deriv (concaveTruncationRamp a b s)) x ≤ 2 * s / (b - a) := by
-  rw [deriv_deriv_concaveTruncationRamp, mul_comm 2 s, mul_div_assoc]
-  exact mul_le_mul_of_nonneg_left
-    (div_le_div_of_nonneg_right (smoothTransition.deriv_le_two _) (sub_nonneg.2 hab)) hs
-
-/-- For `a ≤ b` and `0 ≤ s`, the concave-truncation ramp is nonnegative. -/
-theorem concaveTruncationRamp_nonneg (hab : a ≤ b) (hs : 0 ≤ s) (x : ℝ) :
-    0 ≤ concaveTruncationRamp a b s x :=
-  mul_nonneg hs (sub_nonneg.2 (concaveTruncation_le_self hab x))
-
-/-- For `a ≤ b` and `0 ≤ s`, the concave-truncation ramp is at most `s (x - a) ^ 2 / (b - a)`. -/
-theorem concaveTruncationRamp_le_mul_sub_sq_div (hab : a ≤ b) (hs : 0 ≤ s) (x : ℝ) :
-    concaveTruncationRamp a b s x ≤ s * (x - a) ^ 2 / (b - a) := by
-  rw [concaveTruncationRamp_def, mul_div_assoc]
-  exact mul_le_mul_of_nonneg_left (by linarith [sub_sq_div_le_concaveTruncation hab x]) hs
-
-/-- For `a < b` and `0 ≤ s`, the concave-truncation ramp is at least `s (x - b)`. -/
-theorem mul_sub_le_concaveTruncationRamp (hab : a < b) (hs : 0 ≤ s) (x : ℝ) :
-    s * (x - b) ≤ concaveTruncationRamp a b s x := by
-  rw [concaveTruncationRamp_def]
-  exact mul_le_mul_of_nonneg_left (by linarith [concaveTruncation_le_right hab x]) hs
-
-/-- For `0 ≤ s` and `a ≤ x`, the concave-truncation ramp is at most `s (x - a)`. -/
-theorem concaveTruncationRamp_le_mul_sub (hs : 0 ≤ s) (hx : a ≤ x) :
-    concaveTruncationRamp a b s x ≤ s * (x - a) := by
-  rw [concaveTruncationRamp_def]
-  refine mul_le_mul_of_nonneg_left ?_ hs
-  linarith [min_eq_right hx ▸ min_le_concaveTruncation a b x]
-
-end concaveTruncationRamp
 
 end Real
 

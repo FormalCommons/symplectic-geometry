@@ -17,7 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
-import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 

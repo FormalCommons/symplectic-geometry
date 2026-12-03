@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
+public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
@@ -435,11 +435,8 @@ private theorem axisTurn_def (v : ℝ) :
   (rfl)
 
 private theorem contDiff_axisTurn : ContDiff ℝ ∞ axisTurn := by
-  have h₂ := (Real.contDiff_concaveTruncationRamp (n := ⊤) (-1 / 100) 0 (1 / 18)).comp
-    (contDiff_id.sub contDiff_const : ContDiff ℝ ∞ fun v : ℝ ↦ v - 11 / 50)
   rw [funext axisTurn_def]
-  exact ((contDiff_const.add (Real.contDiff_concaveTruncationRamp _ _ _)).sub
-    contDiff_const).sub h₂
+  fun_prop
 
 private theorem deriv_axisTurn (v : ℝ) :
     deriv axisTurn v = deriv (Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)) v -
@@ -525,7 +522,6 @@ private theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤
   have h₂ := Real.deriv_deriv_concaveTruncationRamp_nonneg (a := -1 / 100) (b := 0)
     (s := 1 / 18) (by norm_num) (by norm_num) (v - 11 / 50)
   rw [deriv_deriv_axisTurn]
-  norm_num at h₁
   linarith
 
 private theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
