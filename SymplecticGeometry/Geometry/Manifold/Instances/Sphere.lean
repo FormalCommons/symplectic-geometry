@@ -18,7 +18,6 @@ import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
@@ -38,12 +37,10 @@ embedding, and an immersion by Tau Ceti's `ContMDiff.isImmersion_of_injective_mf
 derivative being injective by Mathlib's `injective_mvfderiv_subtypeVal_sphere` and Tau Ceti's
 `TauCeti.injective_mvfderiv_iff`.
 
-Next, it shows that `Circle.exp : ℝ → S¹` is an analytic local diffeomorphism
-(`isLocalDiffeomorph_circleExp`), by Tau Ceti's inverse function theorem for manifolds
-(`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`) and Tau Ceti's computation that the
-derivative of `Circle.exp` is injective (`TauCeti.injective_mfderiv_circleExp`). Hence, for
-`n ≠ 0`, so is the power map `z ↦ z ^ n` of the circle (`Circle.isLocalDiffeomorph_npow`), since
-`exp t ^ n = exp (n t)` and `t ↦ n t` is a diffeomorphism of `ℝ`. It also shows that the
+Next, since `Circle.exp : ℝ → S¹` is a local diffeomorphism of every order (Tau Ceti's
+`TauCeti.isLocalDiffeomorphAt_circleExp`), for `n ≠ 0` so is the power map `z ↦ z ^ n` of the
+circle (`Circle.isLocalDiffeomorph_npow`), since `exp t ^ n = exp (n t)` and `t ↦ n t` is a
+diffeomorphism of `ℝ`. It also shows that the
 direction `z ↦ z / ‖z‖ = exp (i arg z)` is a smooth map from `ℂ \ {0}` to the circle
 (`Circle.contMDiffOn_exp_arg`), by Tau Ceti's `Complex.contDiffOn_div_norm_pow`.
 
@@ -117,18 +114,6 @@ theorem isSmoothEmbedding_coe_sphere {n : ℕ} [Fact (finrank ℝ E = n + 1)] :
 
 attribute [local instance] finrank_real_complex_fact'
 
-namespace SymplecticGeometry
-
-/-- The map `Circle.exp : ℝ → S¹`, `t ↦ exp (t i)`, is a `C^n` local diffeomorphism for every
-`n`, analytic ones included. -/
-theorem isLocalDiffeomorph_circleExp (n : ℕ∞ω) :
-    IsLocalDiffeomorph 𝓘(ℝ) (𝓡 1) n Circle.exp :=
-  IsLocalDiffeomorph.of_le (fun t ↦ TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv
-    contMDiff_circleExp.contMDiffOn isOpen_univ (mem_univ t) BoundarylessManifold.isInteriorPoint
-    (by simp) (TauCeti.injective_mfderiv_circleExp t) (by simp)) le_top
-
-end SymplecticGeometry
-
 /-- The power map `z ↦ z ^ n` of the circle, for `n ≠ 0`, is a `C^m` local diffeomorphism, for
 every `m`, analytic ones included. -/
 theorem Circle.isLocalDiffeomorph_npow {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
@@ -137,7 +122,8 @@ theorem Circle.isLocalDiffeomorph_npow {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
   have hmul := (A.toContDiffDiffeomorph m).isLocalDiffeomorph
   have hcomp : (· ^ n : Circle → Circle) ∘ Circle.exp = Circle.exp ∘ A.toContDiffDiffeomorph m :=
     funext fun t ↦ by simpa [A, mul_comm] using (Circle.exp_natCast_mul t n).symm
-  have hexp := SymplecticGeometry.isLocalDiffeomorph_circleExp m
+  have hexp : IsLocalDiffeomorph 𝓘(ℝ) (𝓡 1) m Circle.exp :=
+    TauCeti.isLocalDiffeomorphAt_circleExp
   intro z
   obtain ⟨t, rfl⟩ := Circle.exp_surjective z
   exact IsLocalDiffeomorphAt.of_comp_right (hcomp ▸ (hmul t).comp (hg := hexp _)) (hexp t)
