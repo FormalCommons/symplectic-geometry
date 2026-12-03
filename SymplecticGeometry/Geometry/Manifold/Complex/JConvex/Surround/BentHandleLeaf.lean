@@ -297,7 +297,7 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
       _ ≤ max C₁ C₂ / γ ^ 2 := div_le_div_of_nonneg_left hM hγ₂ hγd
   · have hy := (sub_le_self _ (by positivity : 0 ≤ δ / 4)).trans
       ((struweLineJoinThirdHeight_lt hγ hℓ.2 hδ hδ').le.trans hB)
-    rw [abs_mul, abs_of_pos (struweLineJoin_pos hγ hℓ hδ hδ' hy)]
+    rw [abs_mul, abs_of_pos (struweLineJoin_pos hγ hℓ hδ hδ' R)]
     exact (hC₁ γ hγ ℓ₁ hℓ δ hδ hδ' R hy).trans
       (div_le_div_of_nonneg_right (le_max_left _ _) hγ₂.le)
 
