@@ -225,16 +225,14 @@ theorem isShapeLevelMarginAt_axisStruweLeaf {c y : ℝ} (hc : c ∈ Icc (7 : ℝ
   rcases lt_or_ge (y - c) (3 / 20) with h | h
   · have he : (fun y ↦ axisStruweLeaf (y - c)) =ᶠ[𝓝 y] fun y ↦ axisLeaf (y - c) :=
       (axisStruweLeaf_eventuallyEq_axisLeaf h).comp_tendsto hsub
-    rw [he.eq_of_nhds]
-    exact (isShapeLevelMarginAt_axisLeaf hc hy).congr_of_eventuallyEq (he.shapeGraphOverR hy.le _)
+    exact (isShapeLevelMarginAt_axisLeaf hc hy).congr_of_eventuallyEq_shapeGraphOverR he hy.le
   · have hv₀ : 0 < y - c := by linarith
     have he : (fun y ↦ axisStruweLeaf (y - c)) =ᶠ[𝓝 y] fun y ↦ struweOverR (y - c) :=
       (axisStruweLeaf_eventuallyEq_struweOverR (by linarith)).comp_tendsto hsub
     have hσ := (struweOverR_le_iff_le_struweShape hv₀ (one_le_exp (by positivity))).2 hv
     have hm := isShapeLevelMarginAt_struweOverR_of_le_exp hc.1 hv₀ hσ
     rw [add_sub_cancel] at hm
-    rw [he.eq_of_nhds]
-    exact hm.congr_of_eventuallyEq (he.shapeGraphOverR hy.le _)
+    exact hm.congr_of_eventuallyEq_shapeGraphOverR he hy.le
 
 /-- **The margin of the profile up to the end of the Struwe stretch.** For `γ ∈ (0, 1)` and
 `c ∈ [7, 8]`, the curve `r = axisStruweLeaf (y - c)` over the height `y` has the margin `1 / 10`

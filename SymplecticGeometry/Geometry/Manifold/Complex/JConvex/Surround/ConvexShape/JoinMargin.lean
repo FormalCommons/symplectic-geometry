@@ -140,13 +140,11 @@ theorem isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp {ε δ : ℝ} {χ₁ 
   rcases lt_or_ge (χ₂ r + δ) (χ₁ r) with h | h
   · have he := smoothedMax_eventuallyEq_left_of_continuousAt hδ h₁.continuousAt
       h₂.continuousAt h
-    rw [he.eq_of_nhds]
-    exact (hm₁ (by linarith)).congr_of_eventuallyEq (he.shapeGraph hr.le _)
+    exact (hm₁ (by linarith)).congr_of_eventuallyEq_shapeGraph he hr.le
   rcases lt_or_ge (χ₁ r + δ) (χ₂ r) with h' | h'
   · have he := smoothedMax_eventuallyEq_right_of_continuousAt hδ h₁.continuousAt
       h₂.continuousAt h'
-    rw [he.eq_of_nhds]
-    exact (hm₂ (by linarith)).congr_of_eventuallyEq (he.shapeGraph hr.le _)
+    exact (hm₂ (by linarith)).congr_of_eventuallyEq_shapeGraph he hr.le
   obtain ⟨hv₁, hv₂, hd₁, hd₂, hδr⟩ := hnear (abs_le.2 ⟨by linarith, by linarith⟩)
   exact isShapeLevelMarginAt_shapeGraph_smoothedMax h₁ h₂ hr hδ hε hv₁ hv₂ hd₁ hd₂ hδr (hm₁ h')
     (hm₂ h)
@@ -239,13 +237,11 @@ theorem isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp {ε δ : ℝ} {�
   rcases lt_or_ge (ρ₁ R + δ) (ρ₂ R) with h | h
   · have he := smoothedMin_eventuallyEq_left_of_continuousAt hδ h₁.continuousAt
       h₂.continuousAt h
-    rw [he.eq_of_nhds]
-    exact (hm₁ (by linarith)).congr_of_eventuallyEq (he.shapeGraphOverR hR.le _)
+    exact (hm₁ (by linarith)).congr_of_eventuallyEq_shapeGraphOverR he hR.le
   rcases lt_or_ge (ρ₂ R + δ) (ρ₁ R) with h' | h'
   · have he := smoothedMin_eventuallyEq_right_of_continuousAt hδ h₁.continuousAt
       h₂.continuousAt h'
-    rw [he.eq_of_nhds]
-    exact (hm₂ (by linarith)).congr_of_eventuallyEq (he.shapeGraphOverR hR.le _)
+    exact (hm₂ (by linarith)).congr_of_eventuallyEq_shapeGraphOverR he hR.le
   obtain ⟨hδ₁, hδ₂, hε₁, hε₂, hδR⟩ := hnear (abs_le.2 ⟨by linarith, by linarith⟩)
   exact isShapeLevelMarginAt_shapeGraphOverR_smoothedMin h₁ h₂ hR hδ hδ₁ hδ₂ hε hε₁ hε₂ hδR
     (hm₁ h') (hm₂ h)

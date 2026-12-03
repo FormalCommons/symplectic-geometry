@@ -44,7 +44,10 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
 * `SymplecticGeometry.isShapeLevelMarginAt_congr`: the predicate depends on `H` only through
   the sign of `Hₜ`, `c` and `κ`. Hence
   `SymplecticGeometry.IsShapeLevelMarginAt.congr_of_eventuallyEq` (only the germ of `H` at `q`
-  matters) and `SymplecticGeometry.isShapeLevelMarginAt_comp_iff`: for `g` of one variable
+  matters; for the graphs `shapeGraph χ` and `shapeGraphOverR ρ`, only the germ of `χ` or `ρ`
+  does, by `SymplecticGeometry.IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraph` and
+  `SymplecticGeometry.IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR`) and
+  `SymplecticGeometry.isShapeLevelMarginAt_comp_iff`: for `g` of one variable
   `C²` at `H q` with `0 < g'(H q)`, `g ∘ H` has the same `c` and `κ`, since `g''` enters
   through `(Hₛ + c Hₜ)² = 0`. So the predicate is a property of the leaf through `q`, not of
   the function whose level it is.
@@ -179,6 +182,22 @@ theorem IsShapeLevelMarginAt.congr_of_eventuallyEq {ε : ℝ} {H H' : ℝ × ℝ
   have h₂ : fderiv ℝ (fderiv ℝ H') q = fderiv ℝ (fderiv ℝ H) q := hH.fderiv.fderiv_eq
   exact (isShapeLevelMarginAt_congr (by rw [h₁]) (fun _ ↦ by rw [h₁])
     (fun _ ↦ by rw [h₁, h₂])).2 h
+
+/-- The margin of the graph `R = χ (r)` at its point over `r ≥ 0` depends only on the germ of
+`χ` at `r`. -/
+theorem IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraph {ε r : ℝ} {χ χ' : ℝ → ℝ}
+    (h : IsShapeLevelMarginAt ε (shapeGraph χ') (χ' r ^ 2, r ^ 2)) (he : χ =ᶠ[𝓝 r] χ')
+    (hr : 0 ≤ r) : IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) := by
+  rw [he.eq_of_nhds]
+  exact h.congr_of_eventuallyEq (he.shapeGraph hr _)
+
+/-- The margin of the graph `r = ρ (R)` at its point over `R ≥ 0` depends only on the germ of
+`ρ` at `R`. -/
+theorem IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR {ε R : ℝ} {ρ ρ' : ℝ → ℝ}
+    (h : IsShapeLevelMarginAt ε (shapeGraphOverR ρ') (R ^ 2, ρ' R ^ 2)) (he : ρ =ᶠ[𝓝 R] ρ')
+    (hR : 0 ≤ R) : IsShapeLevelMarginAt ε (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) := by
+  rw [he.eq_of_nhds]
+  exact h.congr_of_eventuallyEq (he.shapeGraphOverR hR _)
 
 /-- **The margin is a property of the leaf.** For `H` `C²` at `q` and `g` of one variable `C²`
 at `H q` with `0 < g'(H q)`, `g ∘ H` has the same margins at `q` as `H`: its slope `c` is that
