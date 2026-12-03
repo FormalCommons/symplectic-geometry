@@ -37,8 +37,8 @@ builds such a field from a prescribed contact form.
   some primitive exactly when such a field exists. This is the local version of Tau Ceti's
   `TauCeti.exists_isRestrictedContactType_iff`, whose proof it adapts: Cartan's formula
   `L_Z σ = d(ι_Z σ)` is applied at each point of `U` (`mlieDerivForm_eq_mextDeriv_interior_apply`)
-  instead of on all of `M`, and the exterior derivative of the primitive at a point of `U` is
-  that of `ι_Z σ` because the two forms agree near the point.
+  instead of on all of `M`. From a primitive to a Liouville field, this is Tau Ceti's
+  `TauCeti.mlieDerivForm_apply_eq_self_of_eventually_interior_eq` at each point of `U`.
 * `TauCeti.IsContactType.isContactFormAt_mpullback`: for a nondegenerate two-form, the pullback
   of a primitive `α` along a map `ι` of contact type and codimension one is contact at each
   point where `ι` is `C²` with injective differential. Here `α` is only a rough form; it is
@@ -120,10 +120,10 @@ theorem exists_isContactType_iff (hσ : IsSmoothForm I 1 σ) (hdσ : mextDeriv �
   constructor
   · rintro ⟨α, hα⟩
     obtain ⟨U, hU, hιU, hdα, Z, hZ, hZα, hZι⟩ := isContactType_iff.1 hα
-    refine ⟨U, hU, hιU, Z, hZ, fun x hx ↦ ?_, hZι⟩
-    rw [mlieDerivForm_eq_mextDeriv_interior_apply (hσ.contMDiff.mdifferentiable one_ne_zero x)
-      ((hZ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) (congrFun hdσ x),
-      mextDeriv_congr_of_eventuallyEq (Filter.eventually_of_mem (hU.mem_nhds hx) hZα), hdα x hx]
+    exact ⟨U, hU, hιU, Z, hZ, fun x hx ↦ mlieDerivForm_apply_eq_self_of_eventually_interior_eq
+      (hσ.contMDiff.mdifferentiable one_ne_zero x)
+      ((hZ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) (congrFun hdσ x)
+      (hdα x hx) (Filter.eventually_of_mem (hU.mem_nhds hx) hZα), hZι⟩
   · rintro ⟨U, hU, hιU, Z, hZ, hZσ, hZι⟩
     exact ⟨_, isContactType_interior hσ hdσ hU hιU hZ hZσ hZι⟩
 
