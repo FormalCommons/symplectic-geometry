@@ -218,7 +218,7 @@ theorem ι𝔪_repA (k : K) (η : A) :
 /-- The orbit maps `k ↦ repA k η` of the representation of `K` on `A ≃ 𝔪*` are smooth. -/
 theorem contMDiff_repA_apply (η : A) :
     ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, A) ∞ fun k : K ↦ D.repA k η := by
-  have hK := K.contMDiff_subtypeVal_of_contMDiffSMul (I := I) (I' := 𝓘(ℝ, F)) (n := ∞)
+  have hK := SetLike.contMDiff_subtypeVal_of_contMDiffSMul (I := I) (I' := 𝓘(ℝ, F)) (n := ∞) K
   -- The functionals `η ↦ ι𝔪 η ξ` separate the points of `A`, and their values on `repA k η` are
   -- coadjoint matrix coefficients, by `ι𝔪_repA`.
   have hs : ∀ g ∈ Set.range fun ξ ↦ (Module.Dual.eval ℝ _ ξ).comp D.ι𝔪,

@@ -38,8 +38,8 @@ underlying real manifolds, using Tau Ceti's affine charts of `ℙ 𝕜 (Fin (n +
   (`contMDiff_mkNonzero_self`). Its derivative at `v`, over `𝕜` and over `ℝ` alike, is Tau
   Ceti's derivative `Projectivization.mfderivMk v` of the projection `w ↦ [w]`
   (`mfderiv_mkNonzero_self`, `mfderiv_mkNonzero`, with their `_apply` forms). Since `[c • w] = [w]`,
-  `mfderivMk (c • v) (c • w) = mfderivMk v w` for `v ≠ 0` and `c ≠ 0` (`mfderivMk_smul_smul`, by
-  Tau Ceti's `Projectivization.mfderiv_linearProjection_mfderivMk` for `c • id`).
+  `mfderivMk (c • v) (c • w) = mfderivMk v w` for `v ≠ 0` and `c ≠ 0` (Tau Ceti's
+  `Projectivization.mfderivMk_smul_smul`).
   By Tau Ceti's `Projectivization.surjective_mfderivMk` and `Projectivization.ker_mfderivMk`,
   `mkNonzero` is regular at every point (`isRegularPoint_mkNonzero`), so a submersion
   (`isSubmersion_mkNonzero`), and the kernel of its real derivative at `v` is the line `𝕜 ∙ v`
@@ -216,21 +216,6 @@ theorem mfderiv_mkNonzero_self (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜
     mfderiv 𝓘(𝕜, Fin (n + 1) → 𝕜) 𝓘(𝕜, Fin n → 𝕜) (mkNonzero 𝕜 n) v =
       mfderivMk (v : Fin (n + 1) → 𝕜) :=
   ContinuousLinearMap.ext (mfderiv_mkNonzero_self_apply v)
-
-/-- The derivative of the projection `w ↦ [w]` is homogeneous of degree zero: for `v ≠ 0` and
-`c ≠ 0`, its derivative at `c • v` sends `c • w` to the image of `w` under its derivative at `v`.
-This is Tau Ceti's `Projectivization.mfderiv_linearProjection_mfderivMk` for the map induced by
-`c • id`, which is the identity of projective space. -/
-theorem mfderivMk_smul_smul {v : Fin (n + 1) → 𝕜} (hv : v ≠ 0) {c : 𝕜} (hc : c ≠ 0)
-    (w : Fin (n + 1) → 𝕜) :
-    mfderivMk (c • v) (c • w) = mfderivMk v w := by
-  set G : (Fin (n + 1) → 𝕜) →ₗ[𝕜] Fin (n + 1) → 𝕜 := c • LinearMap.id
-  have hG : linearProjection G = id := funext fun x ↦ by
-    rw [← mk_rep x, linearProjection_mk G x.rep_ne_zero (by simpa [G, hc] using x.rep_ne_zero)]
-    exact (mk_eq_mk_iff' 𝕜 _ _ _ _).2 ⟨c, by simp [G]⟩
-  have h := mfderiv_linearProjection_mfderivMk G hv (by simpa [G, hc] using hv) w
-  rw [hG, mfderiv_id] at h
-  exact h.symm
 
 variable [NormedAlgebra ℝ 𝕜]
 
@@ -449,25 +434,16 @@ theorem radialProjection_apply (z : puncturedSpace (Fin (n + 1) → ℂ)) :
 /-- The radial projection onto the unit sphere is `C^r` for every `r`. -/
 theorem contMDiff_radialProjection (r : ℕ∞ω) :
     ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) (𝓡 (2 * n + 1)) r (radialProjection n) := by
-  -- `contMDiff_normalize_sphere` is stated on the open set `{0}ᶜ` itself rather than on
-  -- `puncturedSpace`; matching the two by unification times out, so `g` lands in `{0}ᶜ`.
   let e : (Fin (n + 1) → ℂ) →L[ℝ] StdSpace (Fin (n + 1)) := complexToRealEuclidean (Fin (n + 1))
   have he : Injective e := by
     rw [ContinuousLinearEquiv.coe_coe]; exact (complexToRealEuclidean _).injective
-  let g : puncturedSpace (Fin (n + 1) → ℂ) →
-      (⟨{0}ᶜ, isOpen_compl_singleton⟩ : Opens (StdSpace (Fin (n + 1)))) := fun z ↦
-    ⟨puncturedSpace.map e he z, mem_puncturedSpace.1 (puncturedSpace.map e he z).property⟩
-  have hg : ContMDiff 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, StdSpace (Fin (n + 1))) r g :=
-    (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).1
-      (contMDiff_subtypeVal.comp (puncturedSpace.contMDiff_map e he r) :
-        ContMDiff _ _ r (Subtype.val ∘ puncturedSpace.map e he))
-  have hr : radialProjection n = (fun x : (⟨{0}ᶜ, isOpen_compl_singleton⟩ :
-      Opens (StdSpace (Fin (n + 1)))) ↦ (⟨NormedSpace.normalize (x : StdSpace (Fin (n + 1))),
-        mem_sphere_zero_iff_norm.2 (NormedSpace.norm_normalize_eq_one_iff.2 x.property)⟩ :
-          sphere (0 : StdSpace (Fin (n + 1))) 1)) ∘ g :=
-    funext fun z ↦ Subtype.ext (by simp [g, e, NormedSpace.normalize])
+  have hr : radialProjection n = (fun x : puncturedSpace (StdSpace (Fin (n + 1))) ↦
+      (⟨NormedSpace.normalize (x : StdSpace (Fin (n + 1))), mem_sphere_zero_iff_norm.2
+        (NormedSpace.norm_normalize_eq_one_iff.2 (mem_puncturedSpace.1 x.property))⟩ :
+          sphere (0 : StdSpace (Fin (n + 1))) 1)) ∘ puncturedSpace.map e he :=
+    funext fun z ↦ Subtype.ext (by simp [e, NormedSpace.normalize])
   rw [hr]
-  exact contMDiff_normalize_sphere.comp hg
+  exact contMDiff_normalize_sphere.comp (puncturedSpace.contMDiff_map e he r)
 
 variable {n} in
 /-- The derivative of the radial projection at `z`, read in `StdSpace (Fin (n + 1))` through the

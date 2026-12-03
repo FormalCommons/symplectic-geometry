@@ -879,7 +879,7 @@ theorem exists_mpullback_eq_stableHamiltonianModel [FiniteDimensional ℝ E] [Co
   have hjval : (Subtype.val ∘ Subtype.val) ∘ j = Subtype.val := rfl
   have hjd : IsLocalDiffeomorph (𝓘(ℝ).prod I) (𝓘(ℝ).prod I) ∞ j :=
     IsLocalDiffeomorph.subtypeVal_comp_iff.1
-      (isLocalDiffeomorph_inclusion (symmStrip_mono hle))
+      (TauCeti.isLocalDiffeomorph_inclusion (symmStrip_mono hle))
   have hΦ : IsLocalDiffeomorph (𝓘(ℝ).prod I) (𝓘(ℝ).prod I) ∞ ((Subtype.val ∘ φ) ∘ j) := fun p ↦
     (hjd p).comp (hg := φ.isLocalDiffeomorph_subtypeVal_comp (j p))
   refine ⟨min δ ε, lt_min hδ hε, hle, (Subtype.val ∘ φ) ∘ j, hΦ, ?_, fun x ↦ ?_, ?_⟩

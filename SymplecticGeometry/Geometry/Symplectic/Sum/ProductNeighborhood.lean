@@ -358,7 +358,8 @@ theorem symplecticNormalForm_zeroSlice {τ : SmoothTwoForm J Q}
   rw [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
     normalSpaceEquivOfLevel_zeroSlice_symm_apply, normalSpaceEquivOfLevel_zeroSlice_symm_apply]
   refine ((zeroSlice J Q).symplecticNormalForm_normalClass_normalClass h q _ ((0, z) : EQ × ℂ)
-    (mem_orthogonal_tangentRange_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl)).trans ?_
+    ((SmoothEmbedding.symplecticNormalSpace_def _ hτ q _).ge
+      (mem_orthogonal_tangentRange_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl))).trans ?_
   -- The components of the vertical vectors `(0, z)` and `(0, z')` are `0` and `z`, `z'`.
   exact ((SmoothTwoForm.eval₂_prod_eq_add τ _ _ ((0, z) : EQ × ℂ) ((0, z') : EQ × ℂ)).trans
     (congrArg₂ (· + ·) (SmoothBundleForm.eval₂_zero_left τ _ _)
@@ -1020,7 +1021,7 @@ private def ofSymplectomorphism {U₀ : Opens (Q × ℂ)}
   isOpenEmbedding' := U₁.isOpen.isOpenEmbedding_subtypeVal.comp
     (ψ.toHomeomorph.isOpenEmbedding.comp
       (Topology.IsOpenEmbedding.inclusion hle (prodBall Q ε).isOpen.preimage_val))
-  isLocalDiffeomorph' p := (isLocalDiffeomorph_inclusion (n := ∞) hle p).comp (hg :=
+  isLocalDiffeomorph' p := (TauCeti.isLocalDiffeomorph_inclusion (n := ∞) hle p).comp (hg :=
     ψ.isLocalDiffeomorph_subtypeVal_comp _)
   apply_zeroSlice' q _ := (hψ q).2.1
   mpullback_eq' := by

@@ -210,7 +210,7 @@ private theorem depth_collarCoord_pos {i : ι} (q : interiorOverlap c γ hγ i) 
 
 private theorem isLocalDiffeomorph_collarCoord (i : ι) :
     IsLocalDiffeomorph (𝓡 2) ((𝓡 1).prod (𝓡∂ 1)) ∞ (collarCoord (c := c) (i := i) hγ) :=
-  fun q ↦ (isLocalDiffeomorph_inclusion (interiorOverlap_le hγ i) q).comp
+  fun q ↦ (TauCeti.isLocalDiffeomorph_inclusion (interiorOverlap_le hγ i) q).comp
     (hg := c.isLocalDiffeomorph_interiorCoord _)
 
 /-! ### The angle of a boundary point -/
@@ -561,7 +561,7 @@ private theorem isLocalDiffeomorph_toAnnuli :
     exact ((annulusDiffeomorph hγ hinj i).isLocalDiffeomorph_subtypeVal_comp _).comp
       (hg := isLocalDiffeomorph_sigmaMk i _)
   exact IsLocalDiffeomorphAt.subtypeVal_comp_iff.1
-    (hmk.of_comp_right (isLocalDiffeomorph_inclusion _ _))
+    (hmk.of_comp_right (TauCeti.isLocalDiffeomorph_inclusion _ _))
 
 /-- The gluing map from the part of the interior covered by the collars over the `γ i` to the
 annuli of the discs, as a diffeomorphism. -/

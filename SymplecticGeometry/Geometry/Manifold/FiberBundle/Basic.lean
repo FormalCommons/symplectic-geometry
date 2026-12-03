@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.FiberBundle.Basic
+public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal
 public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import TauCeti.Topology.FiberBundle.Proper
@@ -48,10 +49,8 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.zeroSection`: the zero section of a vector bundle, as a map into
   the charted total space, with `TauCeti.ManifoldTotalSpace.contMDiff_zeroSection` and
   `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_zeroSection`: it is a `C^n` section.
-* `TauCeti.ManifoldTotalSpace.pullbackLift_smul`,
-  `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift`: the canonical map
-  `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that of `E` commutes with
-  fibrewise scalar multiplication and covers `f`.
+* `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift`: the canonical map
+  `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that of `E` covers `f`.
 * `TauCeti.ManifoldTotalSpace.exists_contMDiffOn_section`: over a neighbourhood of every point of
   the base there is a `C^n` local section, the inverse of a trivialization at a constant fibre
   coordinate.
@@ -242,19 +241,6 @@ variable {n : ℕ∞ω} {𝕜 B B' F : Type*} {E : B → Type*} [NontriviallyNor
   [TopologicalSpace HF] {IF : ModelWithCorners 𝕜 EF HF} [TopologicalSpace F] [ChartedSpace HF F]
   [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
   {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
-
-omit [TopologicalSpace B] [TopologicalSpace F] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
-  [ContinuousMapClass K B' B] in
-/-- The canonical map `Bundle.Pullback.lift f` from the charted total space of the pull-back
-`f *ᵖ E` to that of `E` commutes with fibrewise scalar multiplication. -/
-theorem pullbackLift_smul {α : Type*} [∀ b, SMul α (E b)] (a : α)
-    (q : ManifoldTotalSpace F ((f : B' → B) *ᵖ E)) :
-    homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm (a • q))) =
-      a • homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm q)) := by
-  obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F ((f : B' → B) *ᵖ E)).surjective q
-  simp only [smul_homeomorph, Homeomorph.symm_apply_apply]
-  -- The fibre of `f *ᵖ E` over `b'` is the fibre of `E` over `f b'`, with the same action.
-  rfl
 
 /-- The canonical map `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that
 of `E` covers `f`. -/

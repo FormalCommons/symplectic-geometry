@@ -178,7 +178,8 @@ theorem contMDiffAt_mpullback_inclusion_iff_of_family {m : WithTop ℕ∞} {U W 
         (sliceSection β)
         (p.1, Opens.inclusion h p.2) := by
   have hf : IsLocalDiffeomorphAt (J.prod I) (J.prod I) ω (Prod.map id (Opens.inclusion h)) p :=
-    (SymplecticGeometry.isLocalDiffeomorph_id p.1).prodMap (isLocalDiffeomorph_inclusion h p.2)
+    (SymplecticGeometry.isLocalDiffeomorph_id p.1).prodMap
+      (TauCeti.isLocalDiffeomorph_inclusion h p.2)
   rw [← contMDiffAt_verticalForm_iff β,
     ← contMDiffAt_verticalForm_iff (fun t ↦ mpullback I I (Opens.inclusion h) (β t))]
   refine Iff.trans (Iff.of_eq (congrArg (ContMDiffAt _ _ _ · p) (funext fun q ↦ ?_)))

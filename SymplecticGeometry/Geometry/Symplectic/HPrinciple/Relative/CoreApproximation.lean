@@ -319,7 +319,7 @@ theorem exists_oneForm_of_cubes (c : BandCore I g a₀ a b) {S : Type*}
     rw [chartPartialDiffeomorph_target]
     exact subset_univ s
   have hsupp (i : c.ι) (q : S) : tsupport (fun z ↦ corr i (q, z)) ⊆ C i :=
-    TauCeti.tsupport_subset_of_forall_notMem_eq_zero (hcorrC i q) (hC i).isClosed
+    (IsClosed.tsupport_subset_iff (hC i).isClosed).2 (hcorrC i q)
   -- The extension by zero of the correction of cube `i`.
   let ext (i : c.ι) (q : S) : SmoothForm I M ℝ 1 :=
     TauCeti.SmoothForm.extendByZeroAlong (c.chartPartialDiffeomorph i) (fun z ↦ corr i (q, z))

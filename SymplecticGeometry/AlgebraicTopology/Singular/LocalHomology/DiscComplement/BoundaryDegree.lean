@@ -118,8 +118,8 @@ private lemma continuous_testFun (hδ : δ ∈ Ioo (0 : ℝ) 1) : Continuous (te
       · rw [testFun, ite_eq_left (show (x : M) ∈ range (φ i) from hx), sub_add_cancel]
     · have hK := ((φ i).isCompact_image_closedBall (ρ := 1 + 3 * δ / 4)
         (by linarith [hδ.2])).isClosed
-      refine (TauCeti.tsupport_subset_of_forall_notMem_eq_zero
-        (fun x hxK ↦ by_contra fun hx ↦ hxK ?_) (hK.preimage continuous_subtypeVal)).trans
+      refine ((IsClosed.tsupport_subset_iff
+        (hK.preimage continuous_subtypeVal)).2 (fun x hxK ↦ by_contra fun hx ↦ hxK ?_)).trans
         (preimage_mono (image_subset_range _ _))
       by_cases hxr : (x : M) ∈ range (φ i)
       · obtain ⟨w, hw⟩ := hxr

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Convex.Contractible
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
 import SymplecticGeometry.AlgebraicTopology.Singular.Contractible
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Suspension

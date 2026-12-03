@@ -441,14 +441,10 @@ Named like Tau Ceti's file, in `TauCeti.SmoothForm`.
   `α` only nowhere zero (`∀ x, α.val x ≠ 0`):
   `(Diffeomorph.refl I M ∞).PreservesCoorientation α β ↔ ∀ x, 0 < H x`, Tau
   Ceti's notion of "the same coorientation".
-- `IsContactForm.contMDiff_contactHamiltonianVectorField_uncurry (hα) (hn : n ≤ ∞)
+- Tau Ceti's `IsContactForm.contMDiff_contactHamiltonianVectorField_uncurry (hα) (hn : n ≤ ∞)
   (hf : ContMDiff (J.prod I) 𝓘(ℝ) (n + 1) (Function.uncurry f))`, for
   `f : N → M → ℝ`: the field `(p, y) ↦ X_{f p}(y)` is jointly `C^n` as a map
-  `N × M → TM`; for `N = ℝ` it is the time-dependent field. Tau
-  Ceti proves smoothness only for one function; the proof follows
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField_uncurry`
-  (global inverse contact flat map composed with `Prod.snd`), which the
-  docstring credits.
+  `N × M → TM`; for `N = ℝ` it is the time-dependent field.
 - `IsContactForm.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`
   (`[I.Boundaryless] [T2Space M]`): for `f : ℝ → M → ℝ` jointly `C³` and any
   `X` with `∀ t, α.IsContactHamiltonianVectorField (f t) (X t)`, for every
@@ -509,8 +505,7 @@ Named like Tau Ceti's file, in `TauCeti.SmoothForm.IsContactForm`, with
   `IsContactForm.mfderiv_reebVectorField_mpullback` for a map that pulls one
   form back to the other only near the point; that field is $-\partial_z$
   by `IsContactForm.reebVectorField_neg` and
-  `reebVectorField_innerProductContactForm` (in
-  `Geometry/Contact/Standard.lean`). Both new files are named like Tau Ceti's.
+  Tau Ceti's `reebVectorField_innerProductContactForm`. Both new files are named like Tau Ceti's.
   The last clause, the kernels, follows from the first. Milestone: *Contact
   Darboux theorem*.
 - For a contact structure that need not be the kernel of a form, the page's
@@ -782,7 +777,7 @@ In this order; each is blocked by the ones listed, and all are sub-issues of
 |---|---|---|---|---|
 | H1 | Contact vector fields and their equivalence with functions | `Geometry/Manifold/DifferentialForm/LieDeriv.lean` (with its flat lemmas in `Analysis/Calculus/DifferentialForm/LieDeriv.lean`), `Geometry/Manifold/DifferentialForm/DegreeOne.lean`, `Geometry/Contact/Hamiltonian.lean` (the two characterizations of contact vector fields, the Reeb field of `α/H` and its coorientation) | — | 300 |
 | H2 | Time-dependent contact Hamiltonians and the milestone | `Geometry/Contact/Hamiltonian.lean` (joint smoothness, rescaling formula, `contactVectorFields_correspondence`) | H1 | 200 |
-| D | The contact Darboux theorem in the page's signs | `Geometry/Contact/Darboux/Strict.lean`, `Geometry/Contact/Standard.lean`, `Geometry/Contact/Pullback.lean` | — | 200 |
+| D | The contact Darboux theorem in the page's signs | `Geometry/Contact/Darboux/Strict.lean`, `Geometry/Contact/Pullback.lean` | — | 200 |
 | G0 | Moser's principle along one trajectory, rescaling case | `Geometry/Manifold/DifferentialForm/Flow/Family.lean` | — | 100 |
 | G1 | Smooth families of contact structures | `Geometry/Contact/Family.lean` (`IsContactFamily` and its API, `grayVectorField_eq_of_eventuallyEq_smul`), `Geometry/Contact/Levi.lean` (`of_forall_eventuallyEq_kerDistribution`), `Geometry/Contact/Moser.lean` (`contactMoserVectorField_apply_of_eventuallyEq_smul`) | — | 250 |
 | G2 | Local defining families over `ℝ` | `Geometry/Contact/Family.lean` (`exists_local_extension`) | G1, the issue of *Smooth families* that adds `DifferentialForm/TimeExtension.lean` | 150 |

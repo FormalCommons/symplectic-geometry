@@ -6,17 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
+public import TauCeti.Topology.Circle.Lift
 
 /-!
 # The degree of a composite of circle maps
 
-The degree of a composite of self-maps of the circle is the product of their degrees
-(`ContinuousMap.circleDegree_comp`). So the degree of the image of a loop `γ` in the circle under
+The degree of a composite of self-maps of the circle is the product of their degrees (Tau Ceti's
+`ContinuousMap.circleDegree_comp`). So the degree of the image of a loop `γ` in the circle under
 a map `g : S¹ → S¹` is the degree of `g` times the degree of `γ` (`Circle.degree_map`).
-
-The proof uses Tau Ceti's classification of free loops of the circle by their degree
-(`Circle.joined_iff_circleDegree_eq`): each map is joined to `w ↦ z * w ^ n`, and composition
-is continuous in both maps.
 
 ## References
 
@@ -27,28 +24,6 @@ is continuous in both maps.
 public section
 
 open scoped unitInterval
-
-namespace ContinuousMap
-
-/-- **The degree is multiplicative under composition.** The degree of `g ∘ f` is the product of
-the degrees of `g` and `f`. -/
-theorem circleDegree_comp (g f : C(Circle, Circle)) :
-    (g.comp f).circleDegree = g.circleDegree * f.circleDegree := by
-  -- Each map is joined to its normal form `w ↦ z * w ^ n`.
-  obtain ⟨γ⟩ : Joined g (Circle.freeLoopHomotopyEquiv.symm (g.circleDegree, g 1)) :=
-    Circle.joined_iff_circleDegree_eq.2 (by simp)
-  obtain ⟨δ⟩ : Joined f (Circle.freeLoopHomotopyEquiv.symm (f.circleDegree, 1)) :=
-    Circle.joined_iff_circleDegree_eq.2 (by simp)
-  have h := Circle.joined_iff_circleDegree_eq.1
-    ⟨(δ.prod γ).map (continuous_comp' (X := Circle) (Y := Circle) (Z := Circle))⟩
-  have hnf : (Circle.freeLoopHomotopyEquiv.symm (g.circleDegree, g 1)).comp
-      (Circle.freeLoopHomotopyEquiv.symm (f.circleDegree, 1)) =
-        Circle.freeLoopHomotopyEquiv.symm (g.circleDegree * f.circleDegree, g 1) := by
-    ext w
-    simp [← zpow_mul, mul_comm]
-  simpa [hnf] using h
-
-end ContinuousMap
 
 namespace Circle
 

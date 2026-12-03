@@ -10,7 +10,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.RingTheory.MvPolynomial.Tower
-import TauCeti.RingTheory.MvPolynomial.Homogeneous
+import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 import TauCeti.RingTheory.MvPolynomial.LineRestriction
 
 /-!

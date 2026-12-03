@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
+public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser.Equivariant
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.Opens
@@ -171,7 +171,7 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
   · have hx : Opens.inclusion hUN ⟨f q, h⟩ = f' q :=
       Subtype.ext (by simp [f', f.val_codRestrict_apply])
     rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, hx, hΦf, hf']
-  · exact IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_inclusion hUN x)
+  · exact IsLocalDiffeomorphAt.comp (hf := TauCeti.isLocalDiffeomorph_inclusion hUN x)
       (hg := IsLocalDiffeomorphAt.comp (hf := Φ.isLocalDiffeomorph _)
         (hg := IsLocalDiffeomorphAt.comp (hf := isLocalDiffeomorph_subtype_val _)
           (hg := (Φ (Opens.inclusion hUN x)).property)))

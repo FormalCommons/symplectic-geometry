@@ -406,7 +406,8 @@ theorem contMDiffOn_powerConnectionForm (b : B) :
     refine (ContMDiffAt.const_smul_section ?_).contMDiffWithinAt
     refine contMDiffAt_ofSubsingleton_iff.1 ?_
     simpa using ContMDiffAt.mpullback_form (α.contMDiff _)
-      ((PrincipalBundle.contMDiffOn_preferredSection ∞ IB (𝓡 1) b).contMDiffAt
+      ((PrincipalBundle.contMDiffOn_preferredSection (n := ∞) (IB := IB) (IG := 𝓡 1)
+        b).contMDiffAt
         (hU.mem_nhds hx)) (by simp)
   -- The form is the flip of `v ↦ (k σ_b^* α)(v) • i`.
   have hA : ∀ x, powerConnectionForm α k b x =

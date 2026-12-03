@@ -73,10 +73,9 @@ private theorem exists_contMDiff_homotopy_reparam {n : ℕ∞} {c : I → M}
       (∀ x : I × I, (x.1 : ℝ) ≤ a ∨ (b : ℝ) ≤ x.1 → G x = p₀) ∧
       ∀ x : I × I, 1 / 4 ≤ (x.2 : ℝ) → G x = c (Set.Icc.convexComb a b (θ x.1)) := by
   let β : I → I := fun s ↦ unitInterval.smoothTransition (4 * s)
-  have hβ : ContMDiff (𝓡∂ 1) (𝓡∂ 1) n β := by
-    convert ((by fun_prop : ContDiff ℝ n fun r : ℝ ↦ 4 * r).comp_contMDiff
-      contMDiff_subtypeVal_Icc).smoothTransition (WithTop.coe_le_coe.2 le_top) using 2
-    exact Subtype.ext (unitInterval.coe_smoothTransition _)
+  have hβ : ContMDiff (𝓡∂ 1) (𝓡∂ 1) n β :=
+    ((by fun_prop : ContDiff ℝ n fun r : ℝ ↦ 4 * r).comp_contMDiff
+      contMDiff_subtypeVal_Icc).smoothTransition (WithTop.coe_le_coe.2 le_top)
   have hβ0 : β 0 = 0 := unitInterval.smoothTransition_of_nonpos (by simp)
   have hβ1 {s : I} (hs : 1 / 4 ≤ (s : ℝ)) : β s = 1 :=
     unitInterval.smoothTransition_of_one_le (by linarith)

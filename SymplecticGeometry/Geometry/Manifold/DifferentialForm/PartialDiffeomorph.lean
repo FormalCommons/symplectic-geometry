@@ -411,8 +411,8 @@ theorem tsupport_extendByZeroAlong_subset [T2Space M]
       ψ.symm '' tsupport a := by
   have hK : IsCompact (ψ.symm '' tsupport a) :=
     ψ.symm.isCompact_image_of_subset_source hc hs
-  exact TauCeti.tsupport_subset_of_forall_notMem_eq_zero
-    (fun x h ↦ extendByZeroAlong_apply_of_notMem_image a h) hK.isClosed
+  exact (IsClosed.tsupport_subset_iff
+    hK.isClosed).2 (fun x h ↦ extendByZeroAlong_apply_of_notMem_image a h)
 
 /-- On a Hausdorff manifold, the extension by zero of a compactly supported flat form whose
 support lies in the target of `ψ` is compactly supported. -/

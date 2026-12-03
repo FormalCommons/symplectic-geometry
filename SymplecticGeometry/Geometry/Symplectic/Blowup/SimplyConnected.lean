@@ -114,7 +114,7 @@ theorem isPathConnected_openNbhd_sdiff_exceptionalDivisor {r : ℝ} (hr : 0 < r)
     exact ⟨hp, hp0⟩
   · rintro ⟨z, hz, rfl⟩
     simp only [T, mem_preimage, mem_sdiff, Metric.mem_ball, dist_zero_right,
-      mem_singleton_iff] at hz
+      mem_singleton_iff, e, TauCeti.norm_complexToRealEuclidean] at hz
     simpa [f] using ⟨hz.1, TauCeti.mem_puncturedSpace.1 z.property⟩
 
 end BlowupModel

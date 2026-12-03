@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.Exponential.Basic
-import TauCeti.Geometry.Lie.Exponential.ProductChart
+import TauCeti.Geometry.Lie.Exponential.Product.Chart
 
 /-!
 # Products of exponentials of two spanning subspaces

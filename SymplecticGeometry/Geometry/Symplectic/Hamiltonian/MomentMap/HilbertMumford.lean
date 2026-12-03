@@ -38,7 +38,7 @@ For `ξ ∈ 𝔤` the curve `t ↦ exp (i t ξ) p` is the negative gradient traj
 `nonzeroPeriods I G` (`tendsto_limitPoint`), and it is a critical point of `x ↦ ⟨μ x, ξ⟩`
 (`limitPoint_mem_criticalPoints`). The curve is the maximal integral curve of `-grad ⟨μ, ξ⟩`
 (`maximalIntegralCurve_neg_mgradient_moment`), and such trajectories converge to critical points
-(`TauCeti.SmoothTwoForm.IsMomentMap.exists_tendsto_maximalIntegralCurve_neg_mgradient`, which
+(`TauCeti.SmoothTwoForm.IsMomentMap.exists_tendsto_maximalIntegralCurve_neg_mgradient_apply`, which
 rests on Tau Ceti's Morse–Bott theorem for the components of a moment map). That theorem is
 stated for manifolds modelled on `𝓘(ℝ, E')`, and so are the results on limit points.
 
@@ -449,7 +449,7 @@ private theorem exists_mem_criticalPoints_tendsto_expI_smul (h : IsComplexifiedA
     SmoothTwoForm.isNondegenerate_neg_iff.2
       (SmoothTwoForm.compatible_of_inner_eq hg).isNondegenerate
   rw [← maximalIntegralCurve_neg_mgradient_moment h hμ hg]
-  exact hμ'.exists_tendsto_maximalIntegralCurve_neg_mgradient hσ' ξ p
+  exact hμ'.exists_tendsto_maximalIntegralCurve_neg_mgradient_apply hσ' ξ p
 
 /-- **The limit points exist.** For a complexified action of `Gc` on a compact manifold modelled
 on `𝓘(ℝ, E')`, with `G` compact, `-μ` a moment map for `σ` and the `C¹` metric

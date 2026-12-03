@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Contact.Jacobi.LieAlgebra
 public import TauCeti.Geometry.Contact.Flow
+public import TauCeti.Geometry.Contact.Hamiltonian
 public import TauCeti.Geometry.Contact.Hamiltonian.Naturality
 public import TauCeti.Geometry.Contact.Rescale
 public import TauCeti.Geometry.Contact.VectorField.Flow
@@ -41,9 +42,6 @@ contact vector fields, the smooth vector fields preserving `ker α`, by `f ↦ X
   the identity map carries the coorientation of `α` to that of `f⁻¹ α` exactly when `f` is
   positive (`Diffeomorph.preservesCoorientation_refl_iff_pos`, for any nowhere vanishing
   one-form `α`);
-* for a family `f : N → M → ℝ` that is jointly `C^(n+1)`, the fields `(p, x) ↦ X_{f_p}(x)` are
-  jointly `C^n`
-  (`TauCeti.SmoothForm.IsContactForm.contMDiff_contactHamiltonianVectorField_uncurry`);
 * on a boundaryless Hausdorff manifold, the time-dependent flow `φ_{s,t}` of the contact
   Hamiltonian vector fields of a jointly `C³` time-dependent function `f_t` rescales the form:
   `(φ_{s,t}^* α)ₓ = exp (∫ₛᵗ (R f_u)(φ_{s,u} x) du) • αₓ` wherever the flow is defined
@@ -162,43 +160,6 @@ theorem reebVectorField_eq_contactHamiltonianVectorField_of_eq_smul {f : M → �
   rwa [inv_inv, mfderiv_id, ContinuousLinearMap.id_apply, id_eq, eq_comm] at h
 
 /-! ### Time-dependent contact Hamiltonians -/
-
-section Family
-
-variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
-  {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
-  {n : WithTop ℕ∞} {f : N → M → ℝ}
-
-/-- For a contact form `α` with Reeb field `R` and a family of functions `f : N → M → ℝ` that is
-jointly `C^(n+1)` on `N × M`, the derivatives `(p, x) ↦ (R f_p)(x)` are jointly `C^n`, for
-`n ≤ ∞`. -/
-theorem contMDiff_mvfderiv_reebVectorField_uncurry (hn : n ≤ ∞)
-    (hf : ContMDiff (J.prod I) 𝓘(ℝ) (n + 1) (Function.uncurry f)) :
-    ContMDiff (J.prod I) 𝓘(ℝ) n
-      fun q : N × M ↦ mvfderiv I (f q.1) q.2 (α.reebVectorField q.2) := fun q ↦
-  (hf.contMDiff_totalSpaceMk_mvfderiv_uncurry q).clm_bundle_apply_scalar
-    (((hα.contMDiff_reebVectorField q.2).of_le hn).comp q contMDiffAt_snd)
-
-/-- **Joint regularity of contact Hamiltonian vector fields.** For a contact form `α` on a
-finite-dimensional manifold and a family of functions `f : N → M → ℝ` that is jointly `C^(n+1)`
-on `N × M`, the contact Hamiltonian vector fields `X_{f_p}` form a jointly `C^n` map
-`(p, x) ↦ X_{f_p}(x)` from `N × M` to the tangent bundle, for `n ≤ ∞`. For `N = ℝ` this is the
-regularity of the time-dependent field of a time-dependent contact Hamiltonian. -/
-theorem contMDiff_contactHamiltonianVectorField_uncurry (hn : n ≤ ∞)
-    (hf : ContMDiff (J.prod I) 𝓘(ℝ) (n + 1) (Function.uncurry f)) :
-    ContMDiff (J.prod I) I.tangent n fun q : N × M ↦
-      (⟨q.2, α.contactHamiltonianVectorField (f q.1) q.2⟩ : TangentBundle I M) := by
-  intro q
-  have hcov := ((((hf q).of_le le_self_add).add
-    (hα.contMDiff_mvfderiv_reebVectorField_uncurry hn hf q)).smul_totalSpace
-      (((degreeOneEquiv α).contMDiff.of_le hn).comp contMDiff_snd q)).sub_sectionAlong
-    (hf.contMDiff_totalSpaceMk_mvfderiv_uncurry q)
-  have hX := ((((contMDiff_contactFlat α).clm_bundle_inverse hα.isInvertible_contactFlat).of_le
-    hn).comp contMDiff_snd q).clm_bundle_apply hcov
-  simpa only [contactHamiltonianVectorField_def, Pi.add_apply, Function.uncurry_def,
-    Function.comp_apply] using hX
-
-end Family
 
 /-- **Time-dependent contact Hamiltonian flows rescale the contact form.** Let `α` be a contact
 form with Reeb field `R` on a boundaryless Hausdorff manifold, let `f : ℝ → M → ℝ` be a jointly

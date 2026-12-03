@@ -66,7 +66,8 @@ theorem mvfderiv_coadjointRepresentation_subtype_apply_one {K : Subgroup G} [Cha
       ν ⁅ζ, K.subtype.groupLieAlgebraMap J I ξ⁆ := by
   have hK : MDifferentiableAt J I K.subtype 1 := by
     rw [Subgroup.coe_subtype]
-    exact (K.contMDiff_subtypeVal_of_contMDiffSMul (I := I) (n := ∞)).mdifferentiableAt (by simp)
+    exact (SetLike.contMDiff_subtypeVal_of_contMDiffSMul (I := I) (n := ∞) K).mdifferentiableAt
+      (by simp)
   exact mvfderiv_coadjointRepresentation_comp_apply_one K.subtype hK ν ζ ξ
 
 end TauCeti.Lie

@@ -24,7 +24,8 @@ differentiable at `y`, then it is differentiable at `g • y`
 (`MDifferentiableAt.at_smul_of_map_smul`). Indeed `f` composed with Tau Ceti's diffeomorphism
 `Diffeomorph.constSmul g` on the right is `Diffeomorph.constSmul g` composed with `f` on the left,
 and both compositions keep differentiability, by Tau Ceti's
-`Diffeomorph.mdifferentiableAt_comp_diffeomorph_iff` and `Diffeomorph.mdifferentiableAt_comp_iff`.
+`Diffeomorph.mdifferentiableAt_comp_diffeomorph_iff` and
+`Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`.
 
 ## Main definitions
 
@@ -112,7 +113,7 @@ theorem MDifferentiableAt.at_smul_of_map_smul (g : G) (hfg : ∀ z, f (g • z) 
     ← Diffeomorph.mdifferentiableAt_comp_diffeomorph_iff _ one_ne_zero,
     show f ∘ Diffeomorph.constSmul I 1 g = Diffeomorph.constSmul I' 1 g ∘ f from
       funext fun z ↦ by simpa only [Function.comp_apply, Diffeomorph.constSmul_apply] using hfg z,
-    Diffeomorph.mdifferentiableAt_comp_iff _ one_ne_zero]
+    Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff _ one_ne_zero]
   exact hf
 
 end

@@ -108,8 +108,10 @@ theorem symplecticNormalRepresentative_smul (h : hσ.HasSymplecticTangentImages 
     f.symplecticNormalRepresentative h' q hn = f.symplecticNormalRepresentative h q hn := by
   ext v
   refine (f.symplecticNormalRepresentative_eq_iff h' q hn v _).2 ⟨?_, ?_⟩
-  · rw [hσ.symplecticFormAt_smul c hc, SymplecticForm.orthogonal_rescale c hc]
-    exact f.symplecticNormalRepresentative_mem_orthogonal h q hn v
+  · rw [symplecticNormalSpace_def, hσ.symplecticFormAt_smul c hc,
+      SymplecticForm.orthogonal_rescale c hc]
+    exact (f.symplecticNormalSpace_def hσ q hn).le
+      (f.symplecticNormalRepresentative_mem_symplecticNormalSpace h q hn v)
   · exact f.normalClass_symplecticNormalRepresentative h q hn v
 
 /-- Rescaling the ambient form by a nonzero constant `c` rescales the normal symplectic form of
@@ -332,7 +334,8 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens (hσ₀ : σ�
         (mfderiv J₀ I₁ g q).range := by
     intro v _
     rw [f₁.range_mfderiv_compDiffeomorphOfBoundaryless φ (by simp) q, hgq]
-    exact f₁.symplecticNormalRepresentative_mem_orthogonal h₁ (φ q) hn _
+    exact (f₁.symplecticNormalSpace_def _ (φ q) hn).le
+      (f₁.symplecticNormalRepresentative_mem_symplecticNormalSpace h₁ (φ q) hn _)
   have hLω (q : Q₀) : ∀ v ∈ (hσ₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
       (mfderiv J₀ I₀ f₀ q).range, ∀ w ∈ (hσ₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
         (mfderiv J₀ I₀ f₀ q).range,
@@ -342,8 +345,10 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens (hσ₀ : σ�
     rw [hgq, IsNondegenerate.symplecticFormAt_apply, IsNondegenerate.symplecticFormAt_apply,
       hLapply, hLapply, ← SmoothEmbedding.symplecticNormalForm_apply, hΦσ,
       SmoothEmbedding.symplecticNormalForm_apply,
-      f₀.symplecticNormalRepresentative_normalClass_of_mem h₀ q hn hv,
-      f₀.symplecticNormalRepresentative_normalClass_of_mem h₀ q hn hw]
+      f₀.symplecticNormalRepresentative_normalClass_of_mem h₀ q hn
+        ((f₀.symplecticNormalSpace_def _ q hn).ge hv),
+      f₀.symplecticNormalRepresentative_normalClass_of_mem h₀ q hn
+        ((f₀.symplecticNormalSpace_def _ q hn).ge hw)]
   obtain ⟨U₀, U₁, ψ, hψ, hψσ⟩ := SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq
     f₀ g hσ₀ hσ₁ hσ hk hdim L
     (contMDiff_symplecticNormalRepresentative_comp_normalClassL h₁ φ hn hP₀ hP₁ Φ hΦ) hL hLω
@@ -352,7 +357,8 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens (hσ₀ : σ�
   have hψq' := hψq.trans (hgq q)
   have hdψ' (v : TangentSpace J₀ q) := (hdψ v).trans (hdg q v)
   refine ⟨h, hψq', hdψ', fun v ↦ ?_⟩
-  obtain ⟨u, hu⟩ := hψL _ (f₀.symplecticNormalRepresentative_mem_orthogonal h₀ q hn v)
+  obtain ⟨u, hu⟩ := hψL _ ((f₀.symplecticNormalSpace_def _ q hn).le
+    (f₀.symplecticNormalRepresentative_mem_symplecticNormalSpace h₀ q hn v))
   have hu' : mfderiv I₀ I₁ ψ ⟨f₀ q, h⟩ (f₀.symplecticNormalRepresentative h₀ q hn v) =
       f₁.symplecticNormalRepresentative h₁ (φ q) hn (Φ q v) +
         mfderiv J₁ I₁ f₁ (φ q) (mfderiv J₀ J₁ φ q u) :=

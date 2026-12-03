@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.TwoForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
-import TauCeti.Geometry.Manifold.DifferentialForm.Closed
+import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!

@@ -67,19 +67,13 @@ is its form along a map `γ : N → G`, for `y ↦ (γ y)⁻¹ • x`.
 with no hypothesis on the actions. Where the orbit map of `x` is differentiable at `1`, this is
 `TauCeti.mfderiv_fundamentalVectorField_of_map_smul`; where it is not, neither is that of `Φ x`,
 which is `Φ` composed with the orbit map of `x` (Tau Ceti's
-`Diffeomorph.mdifferentiableAt_comp_iff`), and both sides are zero.
+`Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`), and both sides are zero.
 
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul` is the mixed case of the
 first statement: a map `f : M → N` with `f (x • g) = g • f x`, from a right action to a left one,
 sends the right fundamental vector field of `ξ` at `x` to the fundamental vector field of `ξ` at
 `f x`. Its proof is that of Tau Ceti's
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul`, the case of two right actions.
-
-`MonoidHom.mfderiv_rightFundamentalVectorField_of_map_op_smul` generalizes that case of two right
-actions to a map equivariant along a homomorphism `φ : G →* K` differentiable at `1`, with
-`f (x • g) = f x • φ g`: the right fundamental vector field of `ξ` at `x` goes to that of
-`dφ₁ ξ` at `f x`. Its proof is the chain rule of Tau Ceti's lemma, applied once more to
-`φ`.
 
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` treats the power maps of any
 Lie group `G`, commutative or not: a map with `f (x • g) = f x • g ^ k` multiplies the right
@@ -305,7 +299,7 @@ theorem mfderiv_fundamentalVectorField {n : ℕ∞ω} (Φ : M ≃ₘ^n⟮I', I''
   -- differentiable at `1` either, and both sides vanish.
   have hc : (fun g : G ↦ g • Φ x) = Φ ∘ fun g : G ↦ g • x := funext fun g ↦ (hΦ g x).symm
   have h' : ¬MDifferentiableAt I I'' (fun g : G ↦ g • Φ x) 1 :=
-    hc ▸ (Φ.mdifferentiableAt_comp_iff hn).not.mpr h
+    hc ▸ (Φ.mdifferentiableAt_diffeomorph_comp_iff hn).not.mpr h
   rw [fundamentalVectorField_apply, fundamentalVectorField_apply,
     mfderiv_zero_of_not_mdifferentiableAt h, mfderiv_zero_of_not_mdifferentiableAt h',
     zero_apply]
@@ -349,47 +343,6 @@ theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul {f : M → N}
 end TauCeti
 
 end RightToLeft
-
-section RightAlongHom
-
-namespace TauCeti
-
-open MulOpposite
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {HK : Type*} [TopologicalSpace HK] {J : ModelWithCorners 𝕜 F HK}
-  {K : Type*} [TopologicalSpace K] [ChartedSpace HK K] [Group K]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Gᵐᵒᵖ M]
-  {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
-  {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners 𝕜 E'' H''}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H'' N] [MulAction Kᵐᵒᵖ N]
-
-/-- **Maps equivariant along a homomorphism relate the right fundamental vector fields.** Let `G`
-act on the right on `M` and `K` on `N`, and let `φ : G →* K` be differentiable at `1`. If
-`f : M → N` satisfies `f (x · g) = f x · φ g` for every `g`, `f` is differentiable at `x`, and
-the orbit maps of `x` and of `f x` are differentiable at `1`, then `df_x` sends the right
-fundamental vector field of `ξ` at `x` to that of `dφ₁ ξ` at `f x`. -/
-theorem _root_.MonoidHom.mfderiv_rightFundamentalVectorField_of_map_op_smul (φ : G →* K)
-    (hφ : MDifferentiableAt I J φ 1) {f : M → N} {x : M} (hf : MDifferentiableAt I' I'' f x)
-    (horbit : MDifferentiableAt I I' (fun g : G ↦ op g • x) 1)
-    (horbit' : MDifferentiableAt J I'' (fun k : K ↦ op k • f x) 1)
-    (hfx : ∀ g : G, f (op g • x) = op (φ g) • f x) (ξ : GroupLieAlgebra I G) :
-    mfderiv I' I'' f x (rightFundamentalVectorField I' ξ x) =
-      rightFundamentalVectorField I'' (φ.groupLieAlgebraMap I J ξ) (f x) := by
-  have hcomp : (f ∘ fun g : G ↦ op g • x) = (fun k : K ↦ op k • f x) ∘ φ := funext hfx
-  rw [rightFundamentalVectorField_apply, rightFundamentalVectorField_apply,
-    φ.groupLieAlgebraMap_apply, ← mfderiv_comp_apply_of_eq (1 : G) horbit' hφ (map_one φ), ← hcomp]
-  exact (mfderiv_comp_apply_of_eq (1 : G) hf horbit (by simp) ξ).symm
-
-end TauCeti
-
-end RightAlongHom
 
 section RightZPow
 

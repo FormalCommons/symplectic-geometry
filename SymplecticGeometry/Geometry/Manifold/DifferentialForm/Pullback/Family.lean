@@ -26,8 +26,11 @@ map `c : P' → P` of parameter manifolds and a smooth map `f : M → N`: since
 Finally, it extends Tau Ceti's `ContMDiffAt.mpullback_form_family`, the smoothness of the
 pullbacks `(f p)^* φ` of one form `φ` along a smooth family of maps `f`, to a family of forms
 `φ p` that varies smoothly with the parameter
-(`ContMDiffAt.mpullback_form_family_of_family`). The proof is that of Tau Ceti's lemma, with the
-coefficients of the family in place of those of the fixed form.
+(`ContMDiffAt.mpullback_form_family_of_family_along`). The proof is that of Tau Ceti's lemma, with
+the coefficients of the family in place of those of the fixed form. Unlike Tau Ceti's
+`ContMDiffAt.mpullback_form_family_of_family`, which asks for the section `(p, y) ↦ φ p y` on
+`N × M'` to be smooth, it only asks for `p ↦ φ p (f p (g p))` to be smooth along
+`p ↦ f p (g p)`.
 
 ## Main results
 
@@ -37,7 +40,7 @@ coefficients of the family in place of those of the fixed form.
   for a smooth map `c` of parameter manifolds. Its case `f = id` is Tau Ceti's
   `TauCeti.SmoothForm.mpullback_prodMk_mpullback_prodMap_id`, and its case `c = id` is Tau Ceti's
   `TauCeti.SmoothForm.mpullback_prodMk_mpullback_prodMap`.
-* `ContMDiffAt.mpullback_form_family_of_family`: the pullbacks `(f p)^* (φ p)` of a smooth
+* `ContMDiffAt.mpullback_form_family_of_family_along`: the pullbacks `(f p)^* (φ p)` of a smooth
   family of forms along a smooth family of maps form a smooth section.
 -/
 
@@ -102,7 +105,7 @@ variable {EN HN N E' H' M' : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
 of rough forms on `M'` over `N` such that `p ↦ φ p (f p (g p))` is a `C^m` section along
 `p ↦ f p (g p)` at `p₀`. Then the pullbacks `(f p)^* (φ p)` at `g p` form a `C^m` section along
 `g` at `p₀`. -/
-theorem _root_.ContMDiffAt.mpullback_form_family_of_family {φ : N → RoughForm I' M' F k}
+theorem _root_.ContMDiffAt.mpullback_form_family_of_family_along {φ : N → RoughForm I' M' F k}
     {f : N → M → M'} {g : N → M} {p₀ : N}
     (hφ : ContMDiffAt J (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) m
       (fun p ↦ TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F)

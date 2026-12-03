@@ -482,9 +482,10 @@ private def lieHomC : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℂ :=
 
 /-- The Lie algebra map of the inclusion of `Circle` is purely imaginary. -/
 private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re = 0 := by
-  have h := congrArg (fun z : ℂˣ ↦ ‖(z : ℂ)‖) (Circle.contMDiffToUnits.map_mulInvariantExp ξ)
-  simp only [Circle.coe_contMDiffToUnits_apply, Circle.norm_coe,
-    coe_mulInvariantExp_eq_exp_complex] at h
+  have h := congrArg (fun z : ℂˣ ↦ ‖(z : ℂ)‖)
+    (Circle.contMDiffToUnits.map_mulInvariantExp ξ)
+  simp only [← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, Circle.coe_contMDiffToUnits_apply,
+    Circle.norm_coe, coe_mulInvariantExp_eq_exp_complex] at h
   exact Real.exp_eq_one_iff _ |>.1 ((Complex.norm_exp (lieHomC ξ)).symm.trans h.symm)
 
 /-- The Lie algebra map of the inclusion of `Circle` sends the generator to `i`. -/
@@ -492,7 +493,8 @@ private theorem lieHomC_circleLieGenerator : lieHomC circleLieGenerator = I := b
   have h (t : ℝ) : Complex.exp (t * lieHomC circleLieGenerator) = Complex.exp (t * I) := by
     have h := congrArg Units.val
       (Circle.contMDiffToUnits.map_mulInvariantExp (t • circleLieGenerator))
-    simp only [mulInvariantExp_smul_circleLieGenerator, Circle.coe_contMDiffToUnits_apply,
+    simp only [← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
+      mulInvariantExp_smul_circleLieGenerator, Circle.coe_contMDiffToUnits_apply,
       Circle.coe_exp, coe_mulInvariantExp_eq_exp_complex, map_smul] at h
     exact (congrArg Complex.exp (Complex.real_smul (x := t))).symm.trans h.symm
   have hd (c : ℂ) : HasDerivAt (fun t : ℝ ↦ Complex.exp (t * c)) c 0 := by
