@@ -14,11 +14,15 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
 import SymplecticGeometry.Algebra.Order.Ring.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
+import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Complex.QuadraticLeviForm
 import TauCeti.Analysis.Normed.Operator.Prod
 
@@ -45,6 +49,11 @@ that is the locus `y = 0`, `w = 0`.
 * `SymplecticGeometry.modelDiscProj k m`: the projection `π₀ : V → ℝᵏ`, `(x + i y, w) ↦ x`, a
   real continuous linear left inverse of `ι₀` (`SymplecticGeometry.leftInverse_modelDiscProj`),
   built from Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`;
+* `SymplecticGeometry.modelImProj k m`: the projection `(x + i y, w) ↦ y`, the other component
+  of `TauCeti.complexEuclideanEquivRealProd`. By Tau Ceti's
+  `TauCeti.norm_complexEuclideanEquivRealProd_symm_sq`, `‖π₀ p‖² + ‖y‖² = ‖x + i y‖²`
+  (`SymplecticGeometry.norm_modelDiscProj_sq_add_norm_modelImProj_sq`), so neither projection
+  increases the norm of the first factor;
 * `SymplecticGeometry.isSmoothEmbedding_modelDisc`: `ι₀` is a smooth embedding, by Tau Ceti's
   `ContinuousLinearMap.isSmoothEmbedding_of_injective`;
 * `SymplecticGeometry.mfderiv_modelDisc`: its differential at every point is `ι₀` itself;
@@ -80,6 +89,26 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
 * `SymplecticGeometry.fderiv_comp_shape_ne_zero`: where `t > 0` and `∂ₜh ≠ 0`, the differential
   of `h ∘ shape` does not vanish; `SymplecticGeometry.fderiv_comp_shape_ne_zero_of_fst` is the
   same where `s > 0` and `∂ₛh ≠ 0`.
+* Bounds on derivatives, for the norm of `ℂᵏ × ℂᵐ` that is the maximum of the norms of the
+  factors. Since `s = ‖π₀ p‖²` and `t = ‖y‖² + ‖w‖²`, Tau Ceti's
+  `TauCeti.fderiv_norm_sq_sub_comp` and `TauCeti.fderiv_fderiv_norm_sq_sub_comp_apply` give
+  their first derivatives `2 ⟪π₀ p, π₀ v⟫` and `2 (⟪y, Im v₁⟫ + ⟪w, v₂⟫)`
+  (`SymplecticGeometry.fderiv_shape_fst_apply_eq_inner`,
+  `SymplecticGeometry.fderiv_shape_snd_apply_eq_inner`) and their second derivatives, the
+  constant forms `SymplecticGeometry.fderiv_fderiv_shape_fst_apply` and
+  `SymplecticGeometry.fderiv_fderiv_shape_snd_apply`;
+  `SymplecticGeometry.fderiv_fderiv_shape_apply` splits that of `shape` into them. The norms
+  are `‖ds‖ ≤ 2 √s`, `‖dt‖ ≤ 2 √(2 t)`, `‖d²s‖ ≤ 2` and `‖d²t‖ ≤ 4`
+  (`SymplecticGeometry.norm_fderiv_shape_fst_le`,
+  `SymplecticGeometry.norm_fderiv_shape_snd_le`,
+  `SymplecticGeometry.norm_fderiv_fderiv_shape_fst_le`,
+  `SymplecticGeometry.norm_fderiv_fderiv_shape_snd_le`). For `h ∘ shape` they give
+  `SymplecticGeometry.norm_fderiv_comp_shape_le`, `‖d(h ∘ shape)‖ ≤ 3 (√s |∂ₛh| + √t |∂ₜh|)`,
+  its converse up to a constant `SymplecticGeometry.two_mul_max_le_norm_fderiv_comp_shape`, and
+  `SymplecticGeometry.norm_fderiv_fderiv_comp_shape_le`, a bound on `‖d²(h ∘ shape)‖` by the first
+  and second partial derivatives of `h`. The upper bounds are the cases `φ = shape` of
+  `SymplecticGeometry.norm_fderiv_comp_le_of_norm_fderiv_fst_snd_le` and
+  `SymplecticGeometry.norm_fderiv_fderiv_comp_le_of_norm_fderiv_fst_snd_le`.
 * `SymplecticGeometry.re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`: on a complex
   tangency `v` of a level of `h ∘ shape` at which `∂ₜh ≠ 0`, `τ = c σ` for the real `c` with
   `∂ₛh + c ∂ₜh = 0`, so that the real part of the Levi form is a multiple of `|σ|²` plus terms
@@ -181,6 +210,50 @@ theorem modelDiscProj_apply_eq_complexEuclideanEquivRealProd
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelDiscProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).1 :=
   (rfl)
+
+variable (k m) in
+/-- The projection `(z, w) ↦ Im z` of `ℂᵏ × ℂᵐ` onto `ℝᵏ`, as a real continuous linear map: the
+imaginary part of the first factor, as `SymplecticGeometry.modelDiscProj` is its real part. -/
+def modelImProj :
+    EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
+  (ContinuousLinearMap.snd ℝ _ _).comp
+    ((complexEuclideanEquivRealProd (Fin k)).toContinuousLinearMap.comp
+      (ContinuousLinearMap.fst ℝ _ _))
+
+/-- The projection `(z, w) ↦ Im z` sends `p` to the imaginary parts of the coordinates of `p.1`. -/
+@[simp]
+theorem modelImProj_apply (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelImProj k m p = WithLp.toLp 2 fun j ↦ (p.1 j).im := by
+  ext j
+  simp [modelImProj]
+
+/-- The projection `(z, w) ↦ Im z` sends `(z, w)` to the second component of `z` in the real
+coordinates `(x, y)` of `ℂᵏ`. -/
+theorem modelImProj_apply_eq_complexEuclideanEquivRealProd
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelImProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).2 :=
+  (rfl)
+
+/-- The squares of the norms of the real and imaginary parts of `p₁` add up to `‖p₁‖²`. -/
+theorem norm_modelDiscProj_sq_add_norm_modelImProj_sq
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖modelDiscProj k m p‖ ^ 2 + ‖modelImProj k m p‖ ^ 2 = ‖p.1‖ ^ 2 := by
+  have h := norm_complexEuclideanEquivRealProd_symm_sq (complexEuclideanEquivRealProd (Fin k) p.1)
+  rw [ContinuousLinearEquiv.symm_apply_apply] at h
+  rw [modelDiscProj_apply_eq_complexEuclideanEquivRealProd,
+    modelImProj_apply_eq_complexEuclideanEquivRealProd, h]
+
+/-- The projection `π₀` does not increase norms: `‖π₀ v‖ ≤ ‖v₁‖`. -/
+theorem norm_modelDiscProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖modelDiscProj k m v‖ ≤ ‖v.1‖ := by
+  have h := norm_modelDiscProj_sq_add_norm_modelImProj_sq v
+  exact le_of_sq_le_sq (by nlinarith [norm_nonneg (modelImProj k m v)]) (norm_nonneg _)
+
+/-- The projection `(z, w) ↦ Im z` does not increase the norm of `z`. -/
+theorem norm_modelImProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖modelImProj k m v‖ ≤ ‖v.1‖ := by
+  have h := norm_modelDiscProj_sq_add_norm_modelImProj_sq v
+  exact le_of_sq_le_sq (by nlinarith [norm_nonneg (modelDiscProj k m v)]) (norm_nonneg _)
 
 /-- The projection `π₀` is a left inverse of the model disc: `π₀ (ι₀ x) = x`. -/
 theorem leftInverse_modelDiscProj : Function.LeftInverse (modelDiscProj k m) (modelDisc k m) :=
@@ -507,6 +580,248 @@ theorem fderiv_comp_shape_ne_zero_of_fst {H : ℝ × ℝ → ℝ}
   rw [h0, zero_apply, fderiv_shape_apply_modelDisc_modelDiscProj,
     ContinuousLinearMap.apply_mk_eq_smul_add_smul, zero_smul, add_zero, smul_eq_mul] at h
   exact hHs (by nlinarith)
+
+/-- The square of the norm of `π₀ p` is the shape coordinate `s`. -/
+theorem norm_modelDiscProj_sq (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖modelDiscProj k m p‖ ^ 2 = (shape p).1 := by
+  simp [EuclideanSpace.real_norm_sq_eq]
+
+/-- The squares of the norms of `Im p₁` and of `p₂` add up to `t`. -/
+theorem norm_modelImProj_sq_add_norm_snd_sq
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖modelImProj k m p‖ ^ 2 + ‖p.2‖ ^ 2 = (shape p).2 := by
+  simp [EuclideanSpace.real_norm_sq_eq, modelImProj_apply]
+
+/-- The differential of `s = |x|²` at `p` is `v ↦ 2 ⟪π₀ p, π₀ v⟫`. -/
+theorem fderiv_shape_fst_apply_eq_inner
+    (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fun q ↦ (shape q).1) p v = 2 * ⟪modelDiscProj k m p, modelDiscProj k m v⟫_ℝ := by
+  have h := fderiv_norm_sq_sub_comp (a := (0 : EuclideanSpace ℝ (Fin k)))
+    ((modelDiscProj k m).differentiableAt (x := p))
+  simp only [sub_zero, norm_modelDiscProj_sq, ContinuousLinearMap.fderiv] at h
+  rw [h]
+  simp [-modelDiscProj_apply]
+
+/-- The differential of `t = |y|² + |w|²` at `p` is `v ↦ 2 (⟪Im p₁, Im v₁⟫ + ⟪p₂, v₂⟫)`. -/
+theorem fderiv_shape_snd_apply_eq_inner
+    (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fun q ↦ (shape q).2) p v =
+      2 * (⟪modelImProj k m p, modelImProj k m v⟫_ℝ + ⟪p.2, v.2⟫_ℝ) := by
+  have h₁ := fderiv_norm_sq_sub_comp (a := (0 : EuclideanSpace ℝ (Fin k)))
+    ((modelImProj k m).differentiableAt (x := p))
+  have h₂ := fderiv_norm_sq_sub_comp (a := (0 : EuclideanSpace ℂ (Fin m)))
+    ((ContinuousLinearMap.snd ℝ (EuclideanSpace ℂ (Fin k))
+      (EuclideanSpace ℂ (Fin m))).differentiableAt (x := p))
+  simp only [sub_zero, ContinuousLinearMap.fderiv, ContinuousLinearMap.coe_snd', fderiv_snd]
+    at h₁ h₂
+  have d₁ : ContDiff ℝ 2 fun q ↦ ‖modelImProj k m q‖ ^ 2 :=
+    (contDiff_norm_sq ℝ).comp (modelImProj k m).contDiff
+  have d₂ : ContDiff ℝ 2 fun q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦ ‖q.2‖ ^ 2 :=
+    (contDiff_norm_sq ℝ).comp contDiff_snd
+  simp_rw [← norm_modelImProj_sq_add_norm_snd_sq]
+  rw [fderiv_fun_add (d₁.differentiable (by norm_num) p) (d₂.differentiable (by norm_num) p),
+    add_apply, h₁, h₂]
+  simp [-modelImProj_apply, mul_add]
+
+/-- The second derivative of `s = |x|²` on `ℂᵏ × ℂᵐ`, at any point, is
+`(v, w) ↦ 2 ⟪π₀ v, π₀ w⟫`. -/
+theorem fderiv_fderiv_shape_fst_apply
+    (p v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p v w =
+      2 * ⟪modelDiscProj k m v, modelDiscProj k m w⟫_ℝ := by
+  have h := fderiv_fderiv_norm_sq_sub_comp_apply (a := (0 : EuclideanSpace ℝ (Fin k)))
+    ((modelDiscProj k m).contDiff.contDiffAt (x := p)) v w
+  simpa only [sub_zero, norm_modelDiscProj_sq, ContinuousLinearMap.fderiv,
+    ContinuousLinearMap.fderiv_fderiv, Pi.zero_apply, zero_apply, inner_zero_right,
+    add_zero] using h
+
+/-- The second derivative of `t = |y|² + |w|²` on `ℂᵏ × ℂᵐ`, at any point, is
+`(v, w) ↦ 2 (⟪Im v₁, Im w₁⟫ + ⟪v₂, w₂⟫)`. -/
+theorem fderiv_fderiv_shape_snd_apply
+    (p v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p v w =
+      2 * (⟪modelImProj k m v, modelImProj k m w⟫_ℝ + ⟪v.2, w.2⟫_ℝ) := by
+  have h₁ := fderiv_fderiv_norm_sq_sub_comp_apply (a := (0 : EuclideanSpace ℝ (Fin k)))
+    ((modelImProj k m).contDiff.contDiffAt (x := p)) v w
+  have h₂ := fderiv_fderiv_norm_sq_sub_comp_apply (a := (0 : EuclideanSpace ℂ (Fin m)))
+    ((ContinuousLinearMap.snd ℝ (EuclideanSpace ℂ (Fin k))
+      (EuclideanSpace ℂ (Fin m))).contDiff.contDiffAt (x := p)) v w
+  simp only [sub_zero, ContinuousLinearMap.fderiv, ContinuousLinearMap.fderiv_fderiv,
+    Pi.zero_apply, zero_apply, inner_zero_right, add_zero] at h₁ h₂
+  simp only [ContinuousLinearMap.coe_snd'] at h₂
+  have d₁ : ContDiff ℝ 2 fun q ↦ ‖modelImProj k m q‖ ^ 2 :=
+    (contDiff_norm_sq ℝ).comp (modelImProj k m).contDiff
+  have d₂ : ContDiff ℝ 2 fun q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦ ‖q.2‖ ^ 2 :=
+    (contDiff_norm_sq ℝ).comp contDiff_snd
+  simp_rw [← norm_modelImProj_sq_add_norm_snd_sq]
+  rw [← Pi.add_def, fderiv_fderiv_add d₁.contDiffAt d₂.contDiffAt, add_apply, add_apply,
+    h₁, h₂, mul_add]
+
+/-- The second derivative of `shape` at `p` is the pair of the second derivatives of `s` and `t`. -/
+theorem fderiv_fderiv_shape_apply (p v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    fderiv ℝ (fderiv ℝ shape) p v w =
+      (fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p v w,
+        fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p v w) :=
+  fderiv_fderiv_prodMk_apply contDiff_shape.contDiffAt.fst contDiff_shape.contDiffAt.snd v w
+
+/-- For the norm of `ℂᵏ × ℂᵐ`, the maximum of the norms of the factors, the differential of `s` at
+`p` has norm at most `2 √s`. -/
+theorem norm_fderiv_shape_fst_le (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖fderiv ℝ (fun q ↦ (shape q).1) p‖ ≤ 2 * √(shape p).1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [fderiv_shape_fst_apply_eq_inner, ← norm_modelDiscProj_sq,
+    Real.sqrt_sq (norm_nonneg _), norm_mul, Real.norm_ofNat, mul_assoc]
+  gcongr
+  exact (norm_inner_le_norm _ _).trans (by
+    gcongr; exact (norm_modelDiscProj_le v).trans (norm_fst_le v))
+
+/-- For the norm of `ℂᵏ × ℂᵐ`, the maximum of the norms of the factors, the differential of `t` at
+`p` has norm at most `2 √(2 t)`. -/
+theorem norm_fderiv_shape_snd_le (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖fderiv ℝ (fun q ↦ (shape q).2) p‖ ≤ 2 * √(2 * (shape p).2) := by
+  have hsq : ‖modelImProj k m p‖ + ‖p.2‖ ≤ √(2 * (shape p).2) := by
+    refine (le_abs_self _).trans (Real.abs_le_sqrt ?_)
+    rw [← norm_modelImProj_sq_add_norm_snd_sq]
+    nlinarith [sq_nonneg (‖modelImProj k m p‖ - ‖p.2‖)]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [fderiv_shape_snd_apply_eq_inner, norm_mul, Real.norm_ofNat, mul_assoc]
+  have h1 := norm_inner_le_norm (𝕜 := ℝ) (modelImProj k m p) (modelImProj k m v)
+  have h2 := norm_inner_le_norm (𝕜 := ℝ) p.2 v.2
+  have h3 := mul_le_mul_of_nonneg_left ((norm_modelImProj_le v).trans (norm_fst_le v))
+    (norm_nonneg (modelImProj k m p))
+  have h4 := mul_le_mul_of_nonneg_left (norm_snd_le v) (norm_nonneg p.2)
+  have h5 := mul_le_mul_of_nonneg_right hsq (norm_nonneg v)
+  have h6 := norm_add_le ⟪modelImProj k m p, modelImProj k m v⟫_ℝ ⟪p.2, v.2⟫_ℝ
+  gcongr
+  nlinarith
+
+/-- For the norm of `ℂᵏ × ℂᵐ`, the maximum of the norms of the factors, the second derivative of
+`s` has norm at most `2`. -/
+theorem norm_fderiv_fderiv_shape_fst_le (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p‖ ≤ 2 := by
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by norm_num) fun v w ↦ ?_
+  rw [fderiv_fderiv_shape_fst_apply, norm_mul, Real.norm_ofNat, mul_assoc]
+  gcongr
+  exact (norm_inner_le_norm _ _).trans (mul_le_mul ((norm_modelDiscProj_le v).trans (norm_fst_le v))
+    ((norm_modelDiscProj_le w).trans (norm_fst_le w)) (norm_nonneg _) (norm_nonneg _))
+
+/-- For the norm of `ℂᵏ × ℂᵐ`, the maximum of the norms of the factors, the second derivative of
+`t` has norm at most `4`. -/
+theorem norm_fderiv_fderiv_shape_snd_le (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p‖ ≤ 4 := by
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by norm_num) fun v w ↦ ?_
+  rw [fderiv_fderiv_shape_snd_apply, norm_mul, Real.norm_ofNat]
+  have h1 := norm_inner_le_norm (𝕜 := ℝ) (modelImProj k m v) (modelImProj k m w)
+  have h2 := norm_inner_le_norm (𝕜 := ℝ) v.2 w.2
+  have h5 := mul_le_mul ((norm_modelImProj_le v).trans (norm_fst_le v))
+    ((norm_modelImProj_le w).trans (norm_fst_le w)) (norm_nonneg _) (norm_nonneg _)
+  have h6 := mul_le_mul (norm_snd_le v) (norm_snd_le w) (norm_nonneg _) (norm_nonneg _)
+  have h7 := norm_add_le ⟪modelImProj k m v, modelImProj k m w⟫_ℝ ⟪v.2, w.2⟫_ℝ
+  nlinarith
+
+/-- **An upper bound on the differential of a function of the shape coordinates.** For
+`H : ℝ × ℝ → ℝ` differentiable at `(s, t) = shape p`, with partial derivatives `Hₛ`, `Hₜ`
+there, the differential of `H ∘ shape` at `p` has norm at most `3 (√s |Hₛ| + √t |Hₜ|)`, for the
+norm of `ℂᵏ × ℂᵐ` that is the maximum of the norms of the factors. -/
+theorem norm_fderiv_comp_shape_le {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : DifferentiableAt ℝ H (shape p)) :
+    ‖fderiv ℝ (H ∘ shape) p‖ ≤
+      3 * (√(shape p).1 * |fderiv ℝ H (shape p) (1, 0)| +
+        √(shape p).2 * |fderiv ℝ H (shape p) (0, 1)|) := by
+  have h := norm_fderiv_comp_le_of_norm_fderiv_fst_snd_le hH
+    ((contDiff_shape (n := 1)).differentiable one_ne_zero p) (norm_fderiv_shape_fst_le p)
+    (norm_fderiv_shape_snd_le p)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.sqrt_mul (by norm_num)] at h
+  have h2 : √(2 : ℝ) ≤ 3 / 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+  have hs := mul_nonneg (Real.sqrt_nonneg (shape p).1) (abs_nonneg (fderiv ℝ H (shape p) (1, 0)))
+  have ht := mul_nonneg (Real.sqrt_nonneg (shape p).2) (abs_nonneg (fderiv ℝ H (shape p) (0, 1)))
+  nlinarith [mul_le_mul_of_nonneg_right h2 ht]
+
+/-- **A lower bound on the differential of a function of the shape coordinates.** For
+`H : ℝ × ℝ → ℝ` differentiable at `(s, t) = shape p`, with partial derivatives `Hₛ`, `Hₜ`
+there, the differential of `H ∘ shape` at `p` has norm at least `2 max (√s |Hₛ|) (√t |Hₜ|)`:
+on `(x, 0)` and `(i y, w)`, of norms at most `√s` and `√t`, it takes the values `2 s Hₛ` and
+`2 t Hₜ`. -/
+theorem two_mul_max_le_norm_fderiv_comp_shape {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : DifferentiableAt ℝ H (shape p)) :
+    2 * max (√(shape p).1 * |fderiv ℝ H (shape p) (1, 0)|)
+        (√(shape p).2 * |fderiv ℝ H (shape p) (0, 1)|) ≤ ‖fderiv ℝ (H ∘ shape) p‖ := by
+  -- A vector `u` of norm at most `√x` on which the differential is `2 x c` gives `2 √x |c|`.
+  have key (x c : ℝ) (hx : 0 ≤ x) (u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      (hu : ‖u‖ ≤ √x) (h : fderiv ℝ (H ∘ shape) p u = 2 * x * c) :
+      2 * (√x * |c|) ≤ ‖fderiv ℝ (H ∘ shape) p‖ := by
+    rcases (Real.sqrt_nonneg x).eq_or_lt with h0 | hpos
+    · rw [← h0]; simp
+    refine le_of_mul_le_mul_right ?_ hpos
+    have h1 := (fderiv ℝ (H ∘ shape) p).le_opNorm u
+    rw [h, Real.norm_eq_abs, abs_mul, abs_mul, abs_two, abs_of_nonneg hx,
+      ← Real.mul_self_sqrt hx] at h1
+    nlinarith [mul_le_mul_of_nonneg_left hu (norm_nonneg (fderiv ℝ (H ∘ shape) p))]
+  have hs := shape_fst_nonneg p
+  have ht := shape_snd_nonneg p
+  -- The vector `(i y, w)`, with `y = Im p₁` and `w = p₂`.
+  set u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
+    ((complexEuclideanEquivRealProd (Fin k)).symm (0, modelImProj k m p), p.2) with hu
+  rw [mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+  refine max_le (key _ _ hs (modelDisc k m (modelDiscProj k m p)) ?_ ?_) (key _ _ ht u ?_ ?_)
+  · refine (le_abs_self _).trans (Real.abs_le_sqrt ?_)
+    rw [modelDisc_apply, Prod.norm_mk, norm_zero, ← norm_modelDiscProj_sq,
+      max_eq_left (norm_nonneg _), EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+    simp
+  · rw [fderiv_comp_shape_apply hH, fderiv_shape_apply_modelDisc_modelDiscProj,
+      ContinuousLinearMap.apply_mk_eq_smul_add_smul, zero_smul, add_zero, smul_eq_mul]
+  · rw [hu, Prod.norm_mk]
+    refine max_le ((le_abs_self _).trans (Real.abs_le_sqrt ?_))
+      ((le_abs_self _).trans (Real.abs_le_sqrt ?_))
+    · rw [← norm_modelImProj_sq_add_norm_snd_sq, norm_complexEuclideanEquivRealProd_symm_sq,
+        norm_zero]
+      nlinarith [norm_nonneg p.2]
+    · rw [← norm_modelImProj_sq_add_norm_snd_sq]
+      nlinarith [norm_nonneg (modelImProj k m p)]
+  · have h1 : modelDiscProj k m u = 0 := by
+      rw [modelDiscProj_apply_eq_complexEuclideanEquivRealProd, hu,
+        ContinuousLinearEquiv.apply_symm_apply]
+    have h2 : modelImProj k m u = modelImProj k m p := by
+      rw [modelImProj_apply_eq_complexEuclideanEquivRealProd u, hu,
+        ContinuousLinearEquiv.apply_symm_apply]
+    rw [fderiv_comp_shape_apply hH, fderiv_shape_fst_apply_eq_inner,
+      fderiv_shape_snd_apply_eq_inner, h1, h2, hu, inner_zero_right, mul_zero,
+      real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+      norm_modelImProj_sq_add_norm_snd_sq, ContinuousLinearMap.apply_mk_eq_smul_add_smul,
+      zero_smul, zero_add, smul_eq_mul]
+
+/-- **A bound on the second derivative of a function of the shape coordinates.** For
+`H : ℝ × ℝ → ℝ` of class `C²` at `(s, t) = shape p`, with first partial derivatives `Hₛ`, `Hₜ`
+and second partial derivatives `Hₛₛ`, `Hₛₜ`, `Hₜₜ` there, the second derivative of
+`H ∘ shape` at `p` has norm at most
+`4 (|Hₛ| + |Hₜ|) + 8 (s |Hₛₛ| + 2 √(s t) |Hₛₜ| + t |Hₜₜ|)`, for the norm of `ℂᵏ × ℂᵐ` that is
+the maximum of the norms of the factors. -/
+theorem norm_fderiv_fderiv_comp_shape_le {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : ContDiffAt ℝ 2 H (shape p)) :
+    ‖fderiv ℝ (fderiv ℝ (H ∘ shape)) p‖ ≤
+      4 * (|fderiv ℝ H (shape p) (1, 0)| + |fderiv ℝ H (shape p) (0, 1)|) +
+        8 * ((shape p).1 * |fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0)| +
+          2 * √((shape p).1 * (shape p).2) * |fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1)| +
+          (shape p).2 * |fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)|) := by
+  have hs := shape_fst_nonneg p
+  have ht := shape_snd_nonneg p
+  have h := norm_fderiv_fderiv_comp_le_of_norm_fderiv_fst_snd_le hH contDiff_shape.contDiffAt
+    (norm_fderiv_shape_fst_le p) (norm_fderiv_shape_snd_le p) (norm_fderiv_fderiv_shape_fst_le p)
+    (norm_fderiv_fderiv_shape_snd_le p)
+  simp only [Real.norm_eq_abs] at h
+  rw [mul_pow, mul_pow, Real.sq_sqrt hs, Real.sq_sqrt (by positivity),
+    Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)] at h
+  rw [Real.sqrt_mul hs]
+  have h2 : √(2 : ℝ) ≤ 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+  have hst := mul_nonneg (mul_nonneg (Real.sqrt_nonneg (shape p).1)
+    (Real.sqrt_nonneg (shape p).2)) (abs_nonneg (fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1)))
+  nlinarith [mul_le_mul_of_nonneg_right h2 hst, abs_nonneg (fderiv ℝ H (shape p) (1, 0)),
+    abs_nonneg (fderiv ℝ H (shape p) (0, 1)),
+    mul_nonneg hs (abs_nonneg (fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0))),
+    mul_nonneg ht (abs_nonneg (fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)))]
 
 /-- **The Levi form of a function of the shape coordinates.** Let `h : ℝ × ℝ → ℝ` be `C²` at
 `(s, t) = shape p`, with `p = (x + i y, w)`, and write `hₛ`, `hₜ` for its first and `hₛₛ`, `hₛₜ`,
