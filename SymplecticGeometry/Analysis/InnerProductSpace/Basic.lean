@@ -36,8 +36,8 @@ Facts about inner product spaces that complement Mathlib's
   `TauCeti.real_inner_smul_smul`, which needs a complex inner product. Multiplication by `i` is the
   orthogonal almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule`
   (Tau Ceti's `real_inner_ofComplexModule_ofComplexModule`). The proofs of the first three rest
-  on Tau Ceti's `TauCeti.real_inner_I_smul_left` and
-  `TauCeti.AlmostComplexStructure.inner_apply_self`, and on Mathlib's
+  on Tau Ceti's `TauCeti.real_inner_I_smul_left`,
+  `TauCeti.AlmostComplexStructure.inner_apply_self` and
   `Complex.re_smul_add_im_smul`. `real_inner_complex_smul_complex_smul` is Tau Ceti's
   `LinearMap.inner_map_map_of_norm_map_eq_mul` applied to multiplication by `c`, stated for
   `c • u` and `c • v` on a space whose inner product is only real.
