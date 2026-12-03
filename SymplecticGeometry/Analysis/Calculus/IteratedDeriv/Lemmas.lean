@@ -42,6 +42,7 @@ theorem iteratedDeriv_sub_const (hn : 0 < n) (c : F) :
   simpa only [sub_eq_add_neg] using iteratedDeriv_add_const (f := f) (x := x) hn (-c)
 
 /-- The second derivative of the affine function `x ↦ a + b x` is `0`. -/
+@[simp]
 theorem iteratedDeriv_two_const_add_mul (a b x : 𝕜) :
     iteratedDeriv 2 (fun x ↦ a + b * x) x = 0 := by
   simpa [smul_eq_mul, mul_comm] using

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SqrtBendFamily
 
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
 /-!
@@ -267,7 +268,7 @@ theorem iteratedDeriv_two_lineSqrtJoin_of_lt
     (hy : y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) :
     iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y = 0 := by
   rw [(lineSqrtJoin_eventuallyEq_of_lt hy).iteratedDeriv_eq 2]
-  simp [iteratedDeriv_succ]
+  exact iteratedDeriv_two_sub_const_div_const _ _ y
 
 /-- **The join.** For `γ' ∈ (0, 1 / 100]`, `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and
 `y ∈ [ℓ₁ (1 + 3 η' / 8), ℓ₁ (1 + 3 η')]`, `lineSqrtJoin γ' ℓ' y` is the smoothed minimum of width
