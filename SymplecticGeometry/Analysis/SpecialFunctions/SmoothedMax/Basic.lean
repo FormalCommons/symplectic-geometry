@@ -495,11 +495,10 @@ theorem iteratedDeriv_two_smoothedMax_le {f g : ℝ → ℝ} {C x : ℝ}
       max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) +
         C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
   rw [iteratedDeriv_two_smoothedMax hf hg]
-  have hs := abs_le.1 (abs_smoothedSign_le_one δ (f x - g x))
-  have h₁ := mul_le_mul_of_nonneg_left (le_max_left (iteratedDeriv 2 f x) (iteratedDeriv 2 g x))
-    (by linarith : 0 ≤ 1 + smoothedSign δ (f x - g x))
-  have h₂ := mul_le_mul_of_nonneg_left (le_max_right (iteratedDeriv 2 f x) (iteratedDeriv 2 g x))
-    (by linarith : 0 ≤ 1 - smoothedSign δ (f x - g x))
+  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
+  have h := Convex.combo_le_max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) hw.1
+    (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+  simp only [smul_eq_mul] at h
   have hB : iteratedDeriv 2 (smoothedAbs δ) (f x - g x) * (deriv f x - deriv g x) ^ 2 / 2 ≤
       C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
     rw [mul_comm (2 : ℝ), ← div_div, mul_div_right_comm C]
