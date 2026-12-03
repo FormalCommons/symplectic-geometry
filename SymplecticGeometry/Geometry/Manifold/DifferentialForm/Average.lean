@@ -22,11 +22,10 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 Let a group `G` that is a compact, path-connected smooth manifold act smoothly on a boundaryless
 manifold `M`, and let `μ` be a probability measure on `G`. Tau Ceti's
 `TauCeti.SmoothForm.measureAverage J μ` averages a form over the action, and keeps closed forms
-closed. This file shows that on a Hausdorff
-preconnected `M` the average of a closed one-form `γ` lies in the de Rham class of `γ`. No
-invariance of `μ` is needed; with a right-invariant `μ` the average is moreover invariant
-(`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self`), so every class of `H¹` has an
-invariant representative.
+closed. This file shows that on a Hausdorff `M` the average of a closed one-form `γ` lies in
+the de Rham class of `γ`. No invariance of `μ` is needed; with a right-invariant `μ` the average
+is moreover invariant (`TauCeti.SmoothForm.mpullback_smul_measureAverage_eq_self`), so every
+class of `H¹` has an invariant representative.
 
 The argument has three steps.
 
@@ -41,8 +40,9 @@ The argument has three steps.
   `TauCeti.SmoothForm.measureAverage_apply`), so Tau Ceti's
   `TauCeti.RoughForm.pathIntegral_parametricIntegral` exchanges the line integral and the average.
 * Around a smooth loop, each `(g •)^* γ` has the same integral as `γ`, hence so does their
-  average against a probability measure. A closed one-form on a preconnected manifold whose loop
-  integrals vanish is exact (`mem_exactForms_one_iff_forall_pathIntegral_eq_zero`).
+  average against a probability measure. A closed one-form whose integrals around all smooth
+  loops vanish is exact, on any manifold, connected or not
+  (`TauCeti.mem_exactForms_one_iff_forall_loop_pathIntegral_eq_zero`).
 
 Tau Ceti's proof that averaging keeps closed forms closed
 (`TauCeti.SmoothForm.IsClosed.measureAverage`) asks the model of `M` to have no boundary. On a
@@ -173,21 +173,18 @@ theorem pathIntegral_measureAverage [CompleteSpace F] [IsFiniteMeasure μ]
     (hc.of_le (by simp)), Measure.restrict_univ]
 
 /-- **Averaging a closed one-form changes it by an exact form.** Let a group `G` that is a
-compact, path-connected smooth manifold act smoothly on a Hausdorff, preconnected, boundaryless
+compact, path-connected smooth manifold act smoothly on a Hausdorff, boundaryless
 manifold `M`, and let `μ` be a probability measure on `G`. For a closed real one-form `γ` on `M`,
 the difference between its average over `G` and `γ` is exact: the average represents the de Rham
 class of `γ`. -/
 theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    [I.Boundaryless] [J.Boundaryless] [T2Space M] [PreconnectedSpace M] [PathConnectedSpace G]
+    [I.Boundaryless] [J.Boundaryless] [T2Space M] [PathConnectedSpace G]
     [IsProbabilityMeasure μ] {γ : SmoothForm I M ℝ 1} (hγ : γ ∈ closedForms I M 1) :
     measureAverage J μ γ - γ ∈ exactForms I M 1 := by
-  rcases isEmpty_or_nonempty M with hM | ⟨⟨x₀⟩⟩
-  · rw [Subsingleton.elim (measureAverage J μ γ - γ) 0]
-    exact zero_mem _
   have hclosed : measureAverage J μ γ ∈ closedForms I M 1 :=
     (IsClosed.measureAverage J μ (mem_closedForms_iff_isClosed.1 hγ)).mem_closedForms
-  rw [mem_exactForms_one_iff_forall_pathIntegral_eq_zero (sub_mem hclosed hγ) x₀]
-  intro c hc hc₀ hc₁
+  rw [mem_exactForms_one_iff_forall_loop_pathIntegral_eq_zero (sub_mem hclosed hγ)]
+  intro c hc hc₀₁
   have hc' : ContMDiff 𝓘(ℝ, ℝ) I 1 c := hc.of_le (by simp)
   have hint (φ : SmoothForm I M ℝ 1) := (φ.isSmoothForm.of_le (by simp) :
     IsSmoothForm I 0 φ.val).intervalIntegrable_apply_curveVelocity hc' 0 1
@@ -195,8 +192,8 @@ theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteD
   have h (g : G) : pathIntegral (mpullback (g • ·)
       (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) γ : RoughForm I M ℝ 1) c 0 1 =
       pathIntegral (γ : RoughForm I M ℝ 1) c 0 1 := by
-    have := pathIntegral_eq_zero_of_mem_exactForms (mpullback_smul_sub_mem_exactForms J hγ g) hc'
-      (hc₀.trans hc₁.symm)
+    have := pathIntegral_eq_zero_of_mem_exactForms (mpullback_smul_sub_mem_exactForms J hγ g)
+      hc' hc₀₁
     rwa [Submodule.coe_sub, pathIntegral_sub (hint _) (hint _), sub_eq_zero] at this
   rw [Submodule.coe_sub, pathIntegral_sub (hint _) (hint _), pathIntegral_measureAverage J μ γ hc]
   simp only [h, integral_const, probReal_univ, one_smul, sub_self]
@@ -204,12 +201,12 @@ theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteD
 attribute [local instance] BoundarylessModel.interiorChartedSpace in
 /-- **Closed one-forms have invariant representatives**, on a boundaryless manifold whose model
 may have boundary. Let a group `G` that is a compact, path-connected smooth manifold act smoothly
-on a Hausdorff, preconnected, boundaryless manifold `M`, and let `μ` be a right-invariant
+on a Hausdorff, boundaryless manifold `M`, and let `μ` be a right-invariant
 probability measure on `G`. Every closed real one-form `γ` on `M` differs by an exact form from a
 closed one-form `γ'` invariant under every `g • ·`. -/
 theorem exists_invariant_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    [BoundarylessManifold I M] [J.Boundaryless] [T2Space M] [PreconnectedSpace M]
-    [PathConnectedSpace G] [MeasurableMul G] [μ.IsMulRightInvariant] [IsProbabilityMeasure μ]
+    [BoundarylessManifold I M] [J.Boundaryless] [T2Space M] [PathConnectedSpace G]
+    [MeasurableMul G] [μ.IsMulRightInvariant] [IsProbabilityMeasure μ]
     {γ : SmoothForm I M ℝ 1} (hγ : γ ∈ closedForms I M 1) :
     ∃ γ' ∈ closedForms I M 1, (∀ g : G,
       mpullback (g • ·) (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) γ' = γ') ∧
