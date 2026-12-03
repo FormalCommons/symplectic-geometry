@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Data
+public import TauCeti.RepresentationTheory.Intertwining.Transport
 
 import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
@@ -196,13 +197,17 @@ theorem ι𝔪_symm_adjoint𝔪_dual (k : K) (f : Module.Dual ℝ D.𝔪) :
 /-! ### The representation of `K` on `A ≃ 𝔪*` -/
 
 /-- The representation of `K` on `A`: the dual of the adjoint representation of `K` on `𝔪`,
-transported to `A` by the identification `D.equivDual𝔪 : A ≃ 𝔪*`. -/
+transported to `A` by the identification `D.equivDual𝔪 : A ≃ 𝔪*` (Tau Ceti's
+`Representation.transport`). -/
 def repA : Representation ℝ K A :=
-  (D.equivDual𝔪.symm.conjAlgEquiv ℝ).toMonoidHom.comp D.adjoint𝔪.dual
+  Representation.transport D.adjoint𝔪.dual D.equivDual𝔪.symm
+
+theorem repA_def : D.repA = Representation.transport D.adjoint𝔪.dual D.equivDual𝔪.symm :=
+  (rfl)
 
 theorem repA_apply (k : K) (η : A) :
-    D.repA k η = D.equivDual𝔪.symm (D.adjoint𝔪.dual k (D.equivDual𝔪 η)) :=
-  (rfl)
+    D.repA k η = D.equivDual𝔪.symm (D.adjoint𝔪.dual k (D.equivDual𝔪 η)) := by
+  rw [repA_def, Representation.transport_apply, LinearEquiv.symm_symm]
 
 @[simp]
 theorem equivDual𝔪_repA (k : K) (η : A) :
@@ -306,15 +311,14 @@ depends on `D`, so it is not a global instance: use it with
 `letI := D.strongDual𝔪DistribMulAction`. -/
 @[instance_reducible]
 def strongDual𝔪DistribMulAction : DistribMulAction K (StrongDual ℝ D.𝔪E) :=
-  DistribMulAction.compHom _
-    ((D.equivStrongDual𝔪.toLinearEquiv.conjAlgEquiv ℝ).toMonoidHom.comp D.repA)
+  DistribMulAction.compHom _ (Representation.transport D.repA D.equivStrongDual𝔪.toLinearEquiv)
 
 /-- The action of `K` on `𝔪*`: `k • a` is `a` carried to `A` by `equivStrongDual𝔪`, acted on by
 `repA k`, and carried back. -/
 theorem strongDual𝔪DistribMulAction_smul_def (k : K) (a : StrongDual ℝ D.𝔪E) :
     letI := D.strongDual𝔪DistribMulAction
     k • a = D.equivStrongDual𝔪 (D.repA k (D.equivStrongDual𝔪.symm a)) :=
-  (rfl)
+  Representation.transport_apply D.repA D.equivStrongDual𝔪.toLinearEquiv k a
 
 /-- The action of `K` on `𝔪*` is that of `repA` on `A`, read through `equivStrongDual𝔪`. Not a
 simp lemma: its left side is a scalar multiplication by an action that is not an instance. -/

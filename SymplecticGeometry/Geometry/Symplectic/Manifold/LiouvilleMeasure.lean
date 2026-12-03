@@ -18,6 +18,7 @@ import SymplecticGeometry.MeasureTheory.Measure.Haar.InnerProductSpace
 import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.HalfSqRadius
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import TauCeti.Geometry.Manifold.Measure.Atlas
+import TauCeti.MeasureTheory.Measure.Subtype
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
@@ -225,10 +226,7 @@ theorem IsSymplecticMapOn.map_restrict_liouvilleMeasure (hΦ : τ.IsSymplecticMa
     ((τ.liouvilleMeasure n).restrict Φ.source).map Φ =
       (σ.liouvilleMeasure n).restrict Φ.target := by
   have hs := Φ.open_source.measurableSet
-  have hΦm : AEMeasurable Φ ((τ.liouvilleMeasure n).restrict Φ.source) :=
-    Φ.contMDiffOn.continuousOn.aemeasurable hs
-  rw [← map_comap_subtypeVal hs] at hΦm ⊢
-  rw [AEMeasurable.map_map_of_aemeasurable hΦm (measurable_subtypeVal.aemeasurable)]
+  rw [← Measure.map_domRestrict_comap_subtypeVal _ hs (Φ.contMDiffOn.continuousOn.aemeasurable hs)]
   exact hΦ.map_comap_subtypeVal_liouvilleMeasure
 
 /-- **Liouville measure of an image under a symplectic partial diffeomorphism.** If a partial

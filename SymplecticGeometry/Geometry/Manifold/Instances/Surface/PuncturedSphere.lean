@@ -103,10 +103,11 @@ the centres `c i = (Fin.castSucc i).rev`, the lower half-plane together with the
 half-width `1 / 2` about `j`, punctured at `j`. It is star-convex about `j`
 (`PlaneMinusRealPoints.starConvex_fan`), so its direction map from `j` is injective on
 fundamental groups (`StarConvex.fundamentalGroup_map_directionFrom_bijective`). Both inner
-loops have direction of degree `-1`, the inverted one by Tau Ceti's dog-on-a-leash lemma
-`Circle.degree_eq_of_norm_sub_lt`, so Tau Ceti's `Circle.homotopic_trans_of_degree_map_eq` makes
-them conjugate along any path. This follows the proof of Tau Ceti's
-`TauCeti.ThricePuncturedSphere.transport_δZero_eq_periph0`
+loops have direction of degree `-1`: the reversed circle about `j` by Tau Ceti's
+`Complex.degree_map_directionFrom_of_eq_circleMap`, the inverted one by Tau Ceti's
+dog-on-a-leash lemma `Circle.degree_eq_of_norm_sub_lt`, so Tau Ceti's
+`Circle.homotopic_trans_of_degree_map_eq` makes them conjugate along any path. This follows the
+proof of Tau Ceti's `TauCeti.ThricePuncturedSphere.transport_δZero_eq_periph0`
 (`TauCeti/AlgebraicTopology/ThricePuncturedSphere/ZeroOneGenerators.lean`), which compares two
 loops about a puncture of the thrice-punctured sphere in the same way.
 
@@ -566,20 +567,6 @@ private def nInvCircle : Path (nInvStart ha hr har) (nInvStart ha hr har) :=
     (nInvCircle ha hr har t : ℂ) = inversion 0 1 (circle (c k)⁻¹ r t) := by
   exact (Path.codRestrict_coe _ _ t).trans (congrFun (Path.map'_coe _ _) t)
 
-private theorem degree_nCircle :
-    Circle.degree ((nCircle c k).map (Complex.directionFrom (c k : ℂ) (fan c 1 k)).continuous) =
-      1 := by
-  have hρ : 0 < √2 / 4 := by positivity
-  refine Circle.degree_eq_of_sub_eq _ (θ := fun t ↦ Real.pi / 4 + 2 * Real.pi * t)
-    (by fun_prop) (fun t ↦ ?_) (by simp)
-  apply Subtype.ext
-  rw [Circle.coe_exp, Path.map_coe, Function.comp_apply, Complex.coe_directionFrom_apply]
-  rw [coe_nCircle_apply]
-  simp only [circlePath_apply, circleMap_sub_center,
-    circleMap_zero, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
-    Real.norm_of_nonneg hρ.le]
-  rw [mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.2 hρ.ne')]
-
 /-- The loop `t ↦ e^{i(π - 2πt)}` of the circle. -/
 private def negExpLoop : Path (Circle.exp Real.pi) (Circle.exp Real.pi) where
   toFun t := Circle.exp (Real.pi - 2 * Real.pi * t)
@@ -681,7 +668,9 @@ private theorem nInvApproach_homotopic :
     (nInvStart ha hr har)).injective
   have h := Circle.homotopic_trans_of_degree_map_eq hd (γ := nInvCircle ha hr har)
     (δ := (nCircle c k).symm) (by
-      rw [degree_nInvCircle ha hr har, ← Path.map_symm, Circle.degree_symm, degree_nCircle])
+      rw [degree_nInvCircle ha hr har, ← Path.map_symm, Circle.degree_symm,
+        Complex.degree_map_directionFrom_of_eq_circleMap _ fun s ↦ by
+          rw [coe_nCircle_apply, circlePath_apply]])
     ((nInvApproach ha hr har).symm.trans (nApproach c k))
   have h' := Path.Homotopic.Quotient.eq.2 h
   refine Path.Homotopic.Quotient.exact ?_
