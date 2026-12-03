@@ -425,7 +425,7 @@ theorem IsCircleConnectionForm.apply_eq_mpullback_add_mpullback (hα : IsCircleC
     obtain ⟨q, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle P).surjective y
     simp only [hθdef, hs, hp, Function.comp_apply, id_eq, Trivialization.manifoldSnd_homeomorph,
       PrincipalBundle.trivializationOfSection_apply, ManifoldTotalSpace.coe_projContMDiffMap,
-      ManifoldTotalSpace.smul_homeomorph]
+      ManifoldTotalSpace.smul_homeomorph, ManifoldTotalSpace.proj]
     rw [Homeomorph.symm_apply_apply, PrincipalBundle.smul_division]
   have h := hα.mpullback_op_smul_apply (hsd.comp x hpd) hθd
   rw [hid, mpullback_id, mpullback_comp_at hpd hsd] at h

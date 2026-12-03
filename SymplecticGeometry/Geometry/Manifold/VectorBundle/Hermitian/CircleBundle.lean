@@ -530,6 +530,15 @@ theorem homeomorph_symm_normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E
   beta_reduce
   rw [Homeomorph.symm_apply_apply]
 
+/-- `normalizedFrameMap f σ` lies over `f`: it sends `q` to a frame over the image under `f` of the
+base point of `q`. -/
+@[simp]
+theorem proj_normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x))
+    (q : ManifoldTotalSpace G Q) :
+    ManifoldTotalSpace.proj _ _ (normalizedFrameMap (F := F) f σ q) =
+      f (ManifoldTotalSpace.proj G Q q) := by
+  rw [ManifoldTotalSpace.proj, homeomorph_symm_normalizedFrameMap]
+
 /-- Over the identity of `B`, `normalizedFrameMap` is Tau Ceti's fibrewise map
 `ManifoldTotalSpace.fiberwiseMap` of the normalizations `q ↦ normalizedFrame (σ x q)`, for a
 bundle `Q` over `B` with model fibre `Circle`. -/

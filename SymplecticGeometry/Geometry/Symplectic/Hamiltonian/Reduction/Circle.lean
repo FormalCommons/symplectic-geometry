@@ -120,7 +120,7 @@ theorem existsUnique_isSymplectic_mpullback_projContMDiffMap_eq {σ : SmoothTwoF
       Submodule.comap_map_eq_of_injective (hinj p),
       PrincipalBundle.range_rightFundamentalLinearMap_eq_ker_mfderiv_proj,
       ManifoldTotalSpace.coe_projContMDiffMap]
-  · simp
+  · simp [ManifoldTotalSpace.proj_smul]
   · obtain ⟨g, hg⟩ := PrincipalBundle.exists_op_smul_eq_of_proj_eq hpp'
     exact ⟨op g, hg⟩
   · simpa using hφs k.unop p

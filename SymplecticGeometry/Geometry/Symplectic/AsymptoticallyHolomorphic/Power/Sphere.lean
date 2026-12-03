@@ -684,6 +684,13 @@ theorem homeomorph_symm_unitFrame (q : ManifoldTotalSpace Circle Q) :
   rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_eq_normalizedFrame,
     id_eq]
 
+/-- The unit frame map lies over the base: `unitFrame k q` lies over the base point of `q`. -/
+@[simp]
+theorem proj_unitFrame (q : ManifoldTotalSpace Circle Q) :
+    ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) (unitFrame k q) =
+      ManifoldTotalSpace.proj Circle Q q := by
+  rw [ManifoldTotalSpace.proj, homeomorph_symm_unitFrame]
+
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
 /-- **The unit frame map lies over the base**: it commutes with the projections to `B`. -/
 theorem projContMDiffMap_comp_unitFrame (n : ℕ∞ω) :

@@ -34,8 +34,8 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph`: a map into the total space
   whose composite with `homeomorph F E` is `C^n` on a set is continuous on that set.
 * `TauCeti.ManifoldTotalSpace.projContMDiffMap`: the projection to the base as a `C^n` map, along
-  which bundles over the base pull back to the total space. Its coercion simplifies to the map
-  `fun x ↦ ((homeomorph F E).symm x).proj` (`coe_projContMDiffMap`), the form in which Tau Ceti
+  which bundles over the base pull back to the total space. Its coercion simplifies to Tau Ceti's
+  `TauCeti.ManifoldTotalSpace.proj F E` (`coe_projContMDiffMap`), the form in which Tau Ceti
   states its lemmas about the projection. Lemmas whose content does not depend on the smoothness
   index, such as those about derivatives, hold for `projContMDiffMap n` with any `n`.
 * `TauCeti.ManifoldTotalSpace.mdifferentiable_projContMDiffMap`: the projection is differentiable.
@@ -117,12 +117,11 @@ variable (n F E IB IF) in
 @[expose] def projContMDiffMap : C^n⟮IB.prod IF, ManifoldTotalSpace F E; IB, B⟯ :=
   ⟨fun x ↦ ((homeomorph F E).symm x).proj, contMDiff_proj n F E IB IF⟩
 
-/-- The `C^n` projection is the projection, read through `homeomorph F E`. This is the simp normal
-form, so that `simp` can use Tau Ceti's lemmas about the projection, which are stated with the
-map written out. -/
+/-- The `C^n` projection is Tau Ceti's projection `TauCeti.ManifoldTotalSpace.proj F E`. This is
+the simp normal form, so that `simp` can use Tau Ceti's lemmas about the projection, which are
+stated with `proj F E`. -/
 @[simp]
-theorem coe_projContMDiffMap :
-    ⇑(projContMDiffMap n F E IB IF) = fun x ↦ ((homeomorph F E).symm x).proj := (rfl)
+theorem coe_projContMDiffMap : ⇑(projContMDiffMap n F E IB IF) = proj F E := (rfl)
 
 /-- The projection of the charted total space is differentiable, whatever the smoothness index
 `n` of `projContMDiffMap n` (which does not change the underlying map). -/
@@ -170,7 +169,7 @@ theorem exists_contMDiffOn_section [ContMDiffFiberBundle n F E IB IF] [Nonempty 
     fun b ↦ homeomorph F E (e.toOpenPartialHomeomorph.symm (b, v)), ?_, fun y hy ↦ ?_⟩
   · exact (contMDiffOn_trivialization_symm e).comp (contMDiffOn_id.prodMk contMDiffOn_const)
       fun b hb ↦ e.mem_target.2 hb
-  · simp only [coe_projContMDiffMap, Homeomorph.symm_apply_apply]
+  · simp only [coe_projContMDiffMap, proj, Homeomorph.symm_apply_apply]
     exact e.proj_symm_apply' hy
 
 end AnyField
@@ -205,7 +204,7 @@ variable {F E} in
 /-- The zero section is a section: its composite with the projection is the identity. -/
 theorem projContMDiffMap_comp_zeroSection [∀ b, Zero (E b)] :
     projContMDiffMap n F E IB 𝓘(𝕜, F) ∘ zeroSection F E = id :=
-  funext fun b ↦ by simp [zeroSection_def]
+  funext fun b ↦ by simp [zeroSection_def, proj]
 
 variable (𝕜 IB) in
 /-- The zero section of a `C^n` vector bundle is `C^n` as a map into the charted total space. -/
@@ -241,7 +240,7 @@ theorem projContMDiffMap_comp_pullbackLift [∀ b, Nonempty (E b)] :
       f ∘ projContMDiffMap n F ((f : B' → B) *ᵖ E) IB' IF := by
   funext q
   obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F ((f : B' → B) *ᵖ E)).surjective q
-  simp
+  simp [proj]
 
 end PullbackLift
 

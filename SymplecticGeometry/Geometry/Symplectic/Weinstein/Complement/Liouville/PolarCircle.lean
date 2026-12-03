@@ -194,9 +194,8 @@ theorem normalClass_mfderiv_discBundlePolar_mk_zero (x : B)
     (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
         (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundlePolar Q k)
           (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0) (w, 0)) = 0 := by
-  rw [mfderiv_discBundlePolar_mk_zero, ManifoldTotalSpace.coe_projContMDiffMap]
-  beta_reduce
-  rw [Homeomorph.symm_apply_apply]
+  rw [mfderiv_discBundlePolar_mk_zero, ManifoldTotalSpace.coe_projContMDiffMap,
+    ManifoldTotalSpace.proj_homeomorph]
   exact (discBundleZeroSection IB Q k).isImmersion.normalClass_mfderiv x _ _
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
