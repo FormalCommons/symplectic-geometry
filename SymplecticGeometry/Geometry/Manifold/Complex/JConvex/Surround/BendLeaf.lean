@@ -104,7 +104,12 @@ It then defines the bent leaf itself, a radius over the height `R`:
   (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`), `1 / d` on the line, and between
   the two on the join.
   So the leaf is monotone (`SymplecticGeometry.monotone_bendLeaf`) and at least its cylinder
-  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`);
+  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`), so positive
+  (`SymplecticGeometry.bendLeaf_pos`). Past its turn, where
+  `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, its slope is at least the smaller of
+  `√(log (struweOverR v))` and `1 / d`
+  (`SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`), and `ρ |ρ''| ≤ C / d²` for an
+  absolute `C` (`SymplecticGeometry.exists_bendLeaf_mul_abs_iteratedDeriv_two_le`);
 * its margin `d² / 50`, under `82 K δ ≤ ℓ d³` (which forces `0 < ℓ`,
   `SymplecticGeometry.pos_of_mul_exp_mul_le_mul_pow`), at every height `R > 0` where it is at most
   `ℓ d³ / 2` (`SymplecticGeometry.isShapeLevelMarginAt_bendLeaf`), proved piece by piece:
@@ -639,6 +644,22 @@ theorem two_div_three_le_struweShape_one_one_zero_exp_one_div_nine :
     at h
   linarith
 
+/-- Struwe's shape of width `1` vanishing at `1` rises by at least `1 / 4` from
+`exp (1 / 9) - 1 / 12` to `exp (1 / 9)`: it is concave, with slope `1 / √(log x) = 3` at
+`exp (1 / 9)`. -/
+theorem one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub :
+    1 / 4 ≤ struweShape 1 1 0 (exp (1 / 9)) - struweShape 1 1 0 (exp (1 / 9) - 1 / 12) := by
+  have he : 1 + 1 / 9 ≤ exp (1 / 9) := by linarith [add_one_le_exp (1 / 9 : ℝ)]
+  have ha : (1 : ℝ) < exp (1 / 9) - 1 / 12 := by linarith
+  have hlt : exp (1 / 9) - 1 / 12 < exp (1 / 9) := by linarith
+  have h := (strictConcaveOn_struweShape one_pos le_rfl 0).concaveOn.le_slope_of_hasDerivAt
+    (mem_Ici.2 ha.le) (mem_Ici.2 (ha.trans hlt).le) hlt
+    (hasDerivAt_struweShape one_pos le_rfl 0 (ha.trans hlt))
+  rw [div_one, log_exp, slope_def_field, le_div_iff₀ (sub_pos.2 hlt),
+    (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num : (0 : ℝ) < 1 / 3)).2 (by norm_num)] at h
+  norm_num at h ⊢
+  linarith
+
 /-- **The Struwe piece of the bent leaf over the height.** For `0 < δ` and `0 < d ≤ 1 / 2`,
 write `K = exp (4 / d²)` and `v = (R - ℓ) / δ - struweLineOffset d`. At a height `R` with
 `1 / 10 ≤ v` and `δ * struweOverR v ≤ K δ / 2`, the bent leaf is `δ * struweOverR v`: up to
@@ -730,6 +751,29 @@ theorem one_div_ten_lt_and_mul_struweOverR_eq (hδ : 0 < δ) (ℓ d : ℝ) {r : 
     struweOverR_struweShape (by linarith [add_one_le_exp (1 / 9 : ℝ)]),
     mul_div_cancel₀ _ hδ.ne']
   exact ⟨one_div_ten_lt_struweShape_one_one_zero hx, rfl⟩
+
+/-- **The Struwe piece from a quarter of the scale below its point of slope `1 / 3`.** For
+`0 < δ` and a height `R ≥ Y - δ / 4`, where
+`Y = ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (exp (1 / 9)))`, the argument
+`v = (R - ℓ) / δ - struweLineOffset d` of
+`SymplecticGeometry.bendLeaf_eq_mul_struweOverR` exceeds `1 / 10`, and
+`struweOverR v ≥ exp (1 / 9) - 1 / 12`, as `v` is at least
+`struweShape 1 1 0 (exp (1 / 9) - 1 / 12)`
+(`SymplecticGeometry.one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub`). -/
+theorem one_div_ten_lt_and_le_struweOverR_of_le (hδ : 0 < δ) {ℓ R : ℝ}
+    (hR : ℓ + δ * (struweLineOffset d + struweShape 1 1 0 (exp (1 / 9))) - δ / 4 ≤ R) :
+    1 / 10 < (R - ℓ) / δ - struweLineOffset d ∧
+      exp (1 / 9) - 1 / 12 ≤ struweOverR ((R - ℓ) / δ - struweLineOffset d) := by
+  have hI := one_div_four_le_struweShape_one_one_zero_exp_one_div_nine_sub
+  have h10 := one_div_ten_lt_struweShape_one_one_zero (le_refl (exp (1 / 9) - 1 / 12))
+  have hv : struweShape 1 1 0 (exp (1 / 9) - 1 / 12) ≤ (R - ℓ) / δ - struweLineOffset d := by
+    rw [le_sub_iff_add_le, le_div_iff₀ hδ]
+    nlinarith
+  have hx : 1 < exp (1 / 9) - 1 / 12 := by linarith [add_one_le_exp (1 / 9 : ℝ)]
+  refine ⟨h10.trans_le hv, ?_⟩
+  rw [← struweOverR_struweShape hx]
+  exact strictMonoOn_struweOverR.monotoneOn (mem_Ioi.2 (by linarith)) (mem_Ioi.2 (by linarith))
+    hv
 
 /-- For `0 < δ` and `0 < d ≤ 1 / 2`, the radius `exp (1 / 9) δ` lies in the range
 `[exp (1 / 9) δ - δ / 12, K δ / 2)`, `K = exp (4 / d²)`, of
@@ -885,6 +929,130 @@ theorem axisTurnRadius_mul_le_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d �
   · exact (bendLeaf_eqOn_Iic hδ ℓ d h).ge
   · exact (bendLeaf_eqOn_Iic hδ ℓ d (le_refl R₀)).symm.le.trans
       (monotone_bendLeaf hδ hd hd₂ ℓ h)
+
+/-- **The bent leaf is positive** for `0 < δ` and `0 < d ≤ 1 / 2`: it is at least `κ₀ δ`
+(`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`), and `κ₀ > 0`. -/
+theorem bendLeaf_pos (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ R : ℝ) :
+    0 < bendLeaf δ ℓ d R :=
+  (mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) hδ).trans_le
+    (axisTurnRadius_mul_le_bendLeaf hδ hd hd₂ ℓ R)
+
+/-- **The slope of the bent leaf past its turn, from below.** For `0 < δ`, `0 < d ≤ 1 / 2` and a
+height `R` with `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, the slope of the bent leaf at
+`R` is at least the smaller of `√(log (struweOverR v))`, the slope of its Struwe piece, and
+`1 / d`, that of its line (`min_deriv_le_deriv_smoothedMin`). -/
+theorem min_sqrt_log_struweOverR_le_deriv_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
+    {ℓ R : ℝ} (hv : 1 / 10 < (R - ℓ) / δ - struweLineOffset d) :
+    min (√(log (struweOverR ((R - ℓ) / δ - struweLineOffset d)))) (1 / d) ≤
+      deriv (bendLeaf δ ℓ d) R := by
+  rw [div_sub' hδ.ne', sub_sub] at hv ⊢
+  set H := ℓ + δ * struweLineOffset d
+  set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)
+  set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d
+  have hRH : H < R := by
+    have := (lt_div_iff₀ hδ).1 hv
+    linarith
+  have hfd : Differentiable ℝ f :=
+    (contDiff_mul_axisStruweLeaf_sub_div δ H).differentiable (by simp)
+  have hgd : Differentiable ℝ g := by fun_prop
+  have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10) (f R) (g R) :=
+    Filter.mem_of_superset (Ioi_mem_nhds hRH) fun R' h' ↦
+      bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (le_of_lt (mem_Ioi.1 h')))
+  rw [he.deriv_eq]
+  refine le_trans (le_of_eq ?_) (min_deriv_le_deriv_smoothedMin (hfd R) (hgd R))
+  rw [deriv_const_mul_comp_sub_div_const hδ.ne', deriv_axisStruweLeaf_of_lt hv]
+  congr 1
+  simp [g]
+
+/-- **The second derivative of the bent leaf past its turn.** There is an absolute `C` such that
+for `0 < δ`, `0 < d ≤ 1 / 2` and every height `R` with
+`v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, `ρ R |ρ''(R)| ≤ C / d²`, `ρ = bendLeaf δ ℓ d`:
+`ρ ρ'' = 1 / 2` on the Struwe piece (`SymplecticGeometry.bendLeaf_mul_iteratedDeriv_two_bendLeaf`),
+`ρ'' = 0` on the line, and on the join of width `w = K δ / 10`, `K = exp (4 / d²)`, the radius
+is at most `2 K δ`, the Struwe piece has `0 ≤ ρ'' ≤ 1 / (K δ)`, the slopes are at most `3 / d`,
+so `|ρ''| ≤ 1 / (K δ) + C₀ (3 / d)² / (2 w)` (`abs_iteratedDeriv_two_smoothedMin_sub_le`, with
+`C₀` from `exists_forall_iteratedDeriv_two_smoothedAbs_le`). -/
+theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
+    ∃ C, ∀ δ > 0, ∀ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ ℓ R : ℝ,
+      1 / 10 < (R - ℓ) / δ - struweLineOffset d →
+      bendLeaf δ ℓ d R * |iteratedDeriv 2 (bendLeaf δ ℓ d) R| ≤ C / d ^ 2 := by
+  obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
+  have hC₀₀ : 0 ≤ C₀ := by
+    simpa using (iteratedDeriv_two_smoothedAbs_nonneg zero_le_one 0).trans (hC₀ 1 one_pos 0)
+  refine ⟨2 + 90 * C₀, fun δ hδ d hd ℓ R hv ↦ ?_⟩
+  obtain ⟨hd, hd₂⟩ := hd
+  have hd2 : 0 < d ^ 2 := by positivity
+  have hρ₀ := (bendLeaf_pos hδ hd hd₂ ℓ R).le
+  have hv' := hv
+  rw [div_sub' hδ.ne', sub_sub] at hv'
+  set K := exp (4 / d ^ 2)
+  set H := ℓ + δ * struweLineOffset d
+  set v := (R - ℓ) / δ - struweLineOffset d
+  have hvH : v = (R - H) / δ := by simp only [v, H]; rw [div_sub' hδ.ne', sub_sub]
+  set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)
+  set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d
+  have hfd : Differentiable ℝ f :=
+    (contDiff_mul_axisStruweLeaf_sub_div δ H).differentiable (by simp)
+  have hg₂ : ∀ R, iteratedDeriv 2 g R = 0 := fun R ↦ by
+    rw [show g = fun R ↦ -ℓ / d + d⁻¹ * R by funext R; simp only [g]; field_simp; ring,
+      iteratedDeriv_two_linear]
+  have hbound : 0 ≤ (2 + 90 * C₀) / d ^ 2 := by positivity
+  rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
+  · -- On the line, `ρ'' = 0`.
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g :=
+      Filter.mem_of_superset ((isOpen_lt continuous_const hfd.continuous).mem_nhds hR)
+        fun R' h ↦ bendLeaf_eq_of_le hδ hd (le_of_lt h)
+    rw [he.iteratedDeriv_eq, hg₂, abs_zero, mul_zero]
+    exact hbound
+  rcases lt_or_ge (δ * struweOverR v) (K * δ / 2) with hS | hS
+  · -- On the Struwe piece, `ρ ρ'' = 1 / 2`.
+    have h := bendLeaf_mul_iteratedDeriv_two_bendLeaf hδ hd hd₂ hv hS
+    rw [← abs_of_nonneg hρ₀, ← abs_mul, h, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    rw [le_div_iff₀ hd2]
+    nlinarith [mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 90) hC₀₀) hd2.le]
+  · -- On the join with the line.
+    have hRH : H < R := by
+      have := (lt_div_iff₀ hδ).1 hv'
+      linarith
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (K * δ / 10) (f R) (g R) :=
+      Filter.mem_of_superset (Ioi_mem_nhds hRH) fun R' h' ↦
+        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (le_of_lt (mem_Ioi.1 h')))
+    have hw : 0 < K * δ / 10 := by positivity
+    have hKδ : 0 < K * δ := by positivity
+    have hf₂ : iteratedDeriv 2 f R = 1 / (2 * (δ * struweOverR v)) := by
+      simp only [f]
+      rw [iteratedDeriv_two_const_mul_comp_sub_div_const δ, ← hvH,
+        iteratedDeriv_two_axisStruweLeaf_of_lt hv]
+      field_simp
+    have hf₂' : |iteratedDeriv 2 f R| ≤ 1 / (K * δ) := by
+      have : 0 < struweOverR v := zero_lt_one.trans (one_lt_struweOverR (by linarith))
+      rw [hf₂, abs_of_pos (by positivity)]
+      exact one_div_le_one_div_of_le hKδ (by linarith)
+    have hf'  := (deriv_mul_axisStruweLeaf_sub_div_nonneg δ H R)
+    have hf'' := deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ (H := H) (R := R) hR
+    have hg' : deriv g R = 1 / d := by simp [g]
+    have hd3 : 1 / d ≤ 3 / d := by gcongr; norm_num
+    have hsq : (deriv f R - deriv g R) ^ 2 ≤ (3 / d) ^ 2 := by
+      rw [hg']
+      exact sq_le_sq' (by linarith [one_div_pos.2 hd]) (by linarith [one_div_pos.2 hd])
+    have habs := abs_iteratedDeriv_two_smoothedMin_sub_le
+      ((contDiff_mul_axisStruweLeaf_sub_div δ H).contDiffAt.of_le (by simp))
+      (by fun_prop : ContDiffAt ℝ 2 g R) hw.le (hC₀ _ hw _) 0
+    rw [sub_zero, sub_zero, sub_zero, hg₂, abs_zero, max_eq_left (abs_nonneg _)] at habs
+    rw [he.iteratedDeriv_eq]
+    have hρ₁ : bendLeaf δ ℓ d R ≤ 2 * K * δ :=
+      (he.eq_of_nhds.trans_le (smoothedMin_le_left hw _ _)).trans hR
+    have habs' : |iteratedDeriv 2 (fun R ↦ smoothedMin (K * δ / 10) (f R) (g R)) R| ≤
+        1 / (K * δ) + C₀ * (3 / d) ^ 2 / (2 * (K * δ / 10)) :=
+      habs.trans (add_le_add hf₂' (by gcongr))
+    have h2d : 2 ≤ 2 / d ^ 2 := by rw [le_div_iff₀ hd2]; nlinarith
+    calc bendLeaf δ ℓ d R * |iteratedDeriv 2 (fun R ↦ smoothedMin (K * δ / 10) (f R) (g R)) R|
+        ≤ 2 * K * δ * (1 / (K * δ) + C₀ * (3 / d) ^ 2 / (2 * (K * δ / 10))) :=
+          mul_le_mul hρ₁ habs' (abs_nonneg _) (by positivity)
+      _ = 2 + 90 * C₀ / d ^ 2 := by
+        have : K ≠ 0 := (exp_pos _).ne'
+        field_simp; ring
+      _ ≤ (2 + 90 * C₀) / d ^ 2 := by rw [add_div]; linarith
 
 /-! ### The margin -/
 
