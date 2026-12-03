@@ -105,9 +105,8 @@ theorem iInter_setOfPred_shape_le_eq :
   -- A lower bound for a continuous `f` on `(0, 1)` is one for `f 0`.
   have hlim {f : ℝ → ℝ} (hf : Continuous f) {x : ℝ} (h : ∀ γ ∈ Ioo (0 : ℝ) 1, x ≤ f γ) :
       x ≤ f 0 :=
-    haveI := left_nhdsWithin_Ioo_neBot (zero_lt_one' ℝ)
-    ge_of_tendsto ((hf.tendsto 0).mono_left nhdsWithin_le_nhds)
-      (eventually_nhdsWithin_of_forall h)
+    ContinuousWithinAt.closure_le (f := fun _ ↦ x) (s := Ioo 0 1)
+      (by rw [closure_Ioo zero_ne_one]; simp) continuousWithinAt_const hf.continuousWithinAt h
   ext p
   simp only [mem_iInter, mem_ofPred_eq, Subtype.forall]
   constructor
