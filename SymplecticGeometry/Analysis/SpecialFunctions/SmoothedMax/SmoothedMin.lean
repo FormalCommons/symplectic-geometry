@@ -44,7 +44,8 @@ the smoothed maximum of `SmoothedMax/Basic.lean` gives.
   its second derivative (`iteratedDeriv_two_smoothedMin_weighted`) is the same average of the
   second derivatives, minus the curvature term that the smoothed maximum gains; so for `δ ≥ 0` it
   is at most the larger of theirs (`iteratedDeriv_two_smoothedMin_le_max`,
-  `iteratedDeriv_two_smoothedMin_nonpos`).
+  `iteratedDeriv_two_smoothedMin_nonpos`), and as close to any `φ` as the farther of theirs, up
+  to a curvature term (`abs_iteratedDeriv_two_smoothedMin_sub_le`).
 
 ## References
 
@@ -349,6 +350,24 @@ theorem iteratedDeriv_two_smoothedMin_nonpos {f g : ℝ → ℝ} {x : ℝ} (hf :
     (hg₂ : iteratedDeriv 2 g x ≤ 0) :
     iteratedDeriv 2 (fun x ↦ smoothedMin δ (f x) (g x)) x ≤ 0 :=
   (iteratedDeriv_two_smoothedMin_le_max hf hg hδ).trans (max_le hf₂ hg₂)
+
+/-- The second derivative at `x` of the smoothed minimum of two functions `f` and `g` that are
+`C²` at `x` is as close to any `φ` as the farther of their second derivatives, up to
+`C (f' - g')² / (2 δ)` where `C / δ` bounds the curvature of `smoothedAbs δ` at `g x - f x`
+(`exists_forall_iteratedDeriv_two_smoothedAbs_le` gives such a `C` for all `δ > 0`). -/
+theorem abs_iteratedDeriv_two_smoothedMin_sub_le {f g : ℝ → ℝ} {C x : ℝ}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) (hδ : 0 ≤ δ)
+    (hC : iteratedDeriv 2 (smoothedAbs δ) (g x - f x) ≤ C / δ) (φ : ℝ) :
+    |iteratedDeriv 2 (fun x ↦ smoothedMin δ (f x) (g x)) x - φ| ≤
+      max |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ| +
+        C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+  have h := abs_iteratedDeriv_two_smoothedMax_sub_le hf.neg hg.neg hδ
+    (by rwa [neg_sub_neg]) (-φ)
+  simp only [iteratedDeriv_fun_neg, deriv.fun_neg, neg_sub_neg] at h
+  simp only [smoothedMin_def]
+  rw [iteratedDeriv_fun_neg]
+  rwa [← abs_neg, neg_sub', neg_neg, abs_sub_comm φ, abs_sub_comm φ, ← neg_sub (deriv f x),
+    neg_sq] at h
 
 end SymplecticGeometry
 
