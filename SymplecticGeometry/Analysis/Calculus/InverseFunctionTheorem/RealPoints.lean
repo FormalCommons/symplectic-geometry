@@ -28,12 +28,15 @@ as left inverse of the inclusion, makes `f` injective.
 
 ## Main results
 
-* `injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`: the injectivity of such an `f` on `K`.
+* `SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`: the injectivity of such an
+  `f` on `K`.
 -/
 
 public section
 
 open Set Metric Function
+
+namespace SymplecticGeometry
 
 variable {ι : Type*} [Fintype ι]
 
@@ -70,5 +73,7 @@ theorem injOn_of_hasFDerivAt_of_norm_sub_ofReal_le {f : (ι → ℝ) → ι → 
         _ < δ / 2 + δ / 2 := add_lt_add (hfK x hx) (hfK y hy)
         _ = δ := add_halves δ
     linarith
+
+end SymplecticGeometry
 
 end

@@ -37,9 +37,9 @@ of a compact set, injective with bijective complex differential: it is a holomor
 By the chain rule, the real derivative of `G ∘ φ` factors through the complex differential of
 `G`, which is therefore surjective, hence bijective, at the points of `φ '' K`
 (`ContinuousLinearMap.surjective_of_norm_restrictScalars_comp_sub_lt`). `G ∘ φ` is injective
-on `K` by `injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`. Tau Ceti's holomorphic inverse function
-theorem `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv` and
-`Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn` then give the neighbourhood.
+on `K` by `SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`. Tau Ceti's
+holomorphic inverse function theorem `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv`
+and `Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn` then give the neighbourhood.
 
 ## References
 
@@ -56,6 +56,7 @@ variable {ι : Type*} [Fintype ι]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
 
+omit [IsManifold 𝓘(ℂ, E) 1 M] in
 /-- Let `G : M → ι → ℂ` be holomorphic at `φ x` and `φ : (ι → ℝ) → M` real differentiable at
 `x`, with `Fintype.card ι` the complex dimension of `M`. If the real derivative of `G ∘ φ` at
 `x` is within `1 / 2` in operator norm of the inclusion of the real points, then the complex
@@ -66,7 +67,6 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
     (hφ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x)
     (h : ‖fderiv ℝ (G ∘ φ) x - ContinuousLinearMap.piMap fun _ : ι ↦ Complex.ofRealCLM‖ < 1 / 2) :
     Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G (φ x)) := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
   -- the differentials of `G` and `φ`, read in the model spaces
   let D : E →L[ℂ] ι → ℂ :=
     (NormedSpace.fromTangentSpace (G (φ x))).toContinuousLinearMap.comp
@@ -118,7 +118,6 @@ theorem MDifferentiableOn.exists_pos_injOn_of_near (hcard : Fintype.card ι = Mo
         ‖fderiv ℝ (G ∘ φ) x - ContinuousLinearMap.piMap fun _ : ι ↦ Complex.ofRealCLM‖ < ε) →
       ∃ V', IsOpen V' ∧ φ '' K ⊆ V' ∧ V' ⊆ V ∧ InjOn G V' ∧
         ∀ y ∈ V', Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G y) := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
   obtain ⟨δ, hδ, hδK⟩ := hK.exists_thickening_subset_open isOpen_interior hKK'
   refine ⟨min (1 / 2) (δ / 2), by positivity, fun G V hV hφV hG hclose ↦ ?_⟩
   have hφK' (u) (hu : u ∈ interior K') : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ u :=
@@ -135,7 +134,7 @@ theorem MDifferentiableOn.exists_pos_injOn_of_near (hcard : Fintype.card ι = Mo
     exact mdifferentiableAt_iff_differentiableAt.1 (hGR.comp u (hφK' u hu))
   -- `G ∘ φ` is injective on `K`
   have hinj : InjOn (G ∘ φ) K :=
-    injOn_of_hasFDerivAt_of_norm_sub_ofReal_le
+    SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le
       (fun u hu ↦ (hdiff u (hδK hu)).hasFDerivAt)
       (fun u hu ↦ ((hclose u (interior_subset (hδK hu))).2.trans_le (min_le_left _ _)).le)
       fun x hx ↦ (hclose x (interior_subset (hKK' hx))).1.trans_le (min_le_right _ _)
