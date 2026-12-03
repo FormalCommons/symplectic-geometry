@@ -28,7 +28,8 @@ Let `M` be a complex manifold modelled on `𝓘(ℂ, E)`, seen as a real analyti
 be finite. A map `φ : (ι → ℝ) → M` that is `C^ω` extends holomorphically to a neighbourhood of the
 real points in `ι → ℂ`, and such an extension is unique. When `ι` has as many elements as the
 complex dimension of `M` and the real tangent images of `φ` are maximal totally real, the extension
-is a biholomorphism from a neighbourhood of the real points of a compact set onto its image.
+is a biholomorphism onto its image from a neighbourhood of the real points of a compact set on
+which `φ` is injective.
 
 ## Main results
 
@@ -291,11 +292,8 @@ theorem _root_.MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv
   have hcont : Continuous fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ) :=
     continuous_pi fun i ↦ Complex.continuous_ofReal.comp (continuous_apply i)
   -- `Φ` is injective on the real points of `K`, and a local biholomorphism at each of them
-  have hinj' : InjOn Φ ((fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ)) '' K) := by
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ h
-    simp only at h ⊢
-    rw [hΦφ x (hKU hx), hΦφ y (hKU hy)] at h
-    rw [hinj hx hy h]
+  have hinj' : InjOn Φ ((fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ)) '' K) :=
+    (hinj.congr fun x hx ↦ (hΦφ x (hKU hx)).symm).image_of_comp
   have hloc : ∀ z ∈ (fun y : ι → ℝ ↦ fun i ↦ (y i : ℂ)) '' K,
       IsLocalDiffeomorphAt 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) 1 Φ z := by
     rintro _ ⟨x, hx, rfl⟩
@@ -310,7 +308,6 @@ theorem _root_.MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv
     fun z hz ↦ ?_⟩
   exact (hΦ.isLocalDiffeomorphAt_iff_bijective_mfderiv (hW.mem_nhds hz.2) one_ne_zero).1
     (hVloc ⟨z, hz.1⟩)
-
 
 end SymplecticGeometry
 
