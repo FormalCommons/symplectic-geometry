@@ -121,6 +121,16 @@ theorem lineSqrtLeafCrossing_le (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1 / 100) :
   have : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
   nlinarith
 
+/-- For `γ ∈ [0, 1 / 100]`, `b ≤ D ≤ 2 b`, with `b = lineSqrtLeafQuadSlope γ` and
+`D = lineSqrtLeafSlope γ`. -/
+theorem lineSqrtLeafSlope_mem_Icc (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1 / 100) :
+    lineSqrtLeafSlope γ ∈ Icc (lineSqrtLeafQuadSlope γ) (2 * lineSqrtLeafQuadSlope γ) := by
+  have hb : 0 ≤ lineSqrtLeafQuadSlope γ := by rw [lineSqrtLeafQuadSlope_def]; positivity
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ₁
+  rw [lineSqrtLeafSlope_def]
+  have h₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
+  constructor <;> nlinarith [pow_nonneg hb 3, h₂]
+
 /-! ### The profile -/
 
 /-- **The profile from the line `1 + D r` to the standard shape `√(1 + 64 r²)`.** With
@@ -518,16 +528,6 @@ theorem lineSqrtLeaf_sub_mul_deriv_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : γ
 
 /-! ### The margin -/
 
-/-- For `γ ∈ (0, 1 / 100]`, `b ≤ D ≤ 2 b`, with `b = lineSqrtLeafQuadSlope γ` and
-`D = lineSqrtLeafSlope γ`. -/
-theorem lineSqrtLeafSlope_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) :
-    lineSqrtLeafSlope γ ∈ Icc (lineSqrtLeafQuadSlope γ) (2 * lineSqrtLeafQuadSlope γ) := by
-  have hb := lineSqrtLeafQuadSlope_pos hγ.1
-  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
-  rw [lineSqrtLeafSlope_def]
-  have h₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
-  constructor <;> nlinarith [pow_pos hb 3, h₂]
-
 private theorem deriv_quadratic_lineSqrtLeaf (γ r : ℝ) :
     deriv (fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) r =
       lineSqrtLeafQuadSlope γ + 65 / 2 * r := by
@@ -546,7 +546,7 @@ private theorem isShapeLevelMarginAt_linear_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 
       ((1 + lineSqrtLeafSlope γ * r) ^ 2, r ^ 2) := by
   have hb := lineSqrtLeafQuadSlope_pos hγ.1
   have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
-  have hD := lineSqrtLeafSlope_mem_Icc hγ
+  have hD := lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2
   have hD₀ : 0 < lineSqrtLeafSlope γ := hb.trans_le hD.1
   refine (isShapeLevelMarginAt_linear (θ := 1 / 2) one_pos hD₀ hr (by linarith)).mono ?_
   have hbD : lineSqrtLeafQuadSlope γ ^ 2 ≤ lineSqrtLeafSlope γ ^ 2 := pow_le_pow_left₀ hb.le hD.1 2
@@ -591,7 +591,7 @@ theorem isShapeLevelMarginAt_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0
   have hx := lineSqrtLeafCrossing_pos hγ.1
   have hxb := lineSqrtLeafCrossing_le hγ.1.le hγ.2
   have hxd := lineSqrtLeafCrossing_def γ
-  have hD := lineSqrtLeafSlope_mem_Icc hγ
+  have hD := lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2
   have hD₀ : 0 < lineSqrtLeafSlope γ := hb.trans_le hD.1
   -- `b³ ≤ D³`, so the line has its margin up to `2 x = b³ / 2`.
   have hbD : lineSqrtLeafQuadSlope γ ^ 3 ≤ lineSqrtLeafSlope γ ^ 3 :=
