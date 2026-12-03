@@ -35,6 +35,10 @@ A real function convex on `S` and differentiable on the interior of `S` has a no
 derivative there, since its derivative is monotone on the interior (Mathlib's
 `ConvexOn.monotoneOn_deriv`).
 
+For a function convex on a set of nonnegative numbers and differentiable there, the value
+`f x - x f' x` at `0` of the tangent line at `x` decreases with `x`: the tangent lies below the
+graph, and the slope grows.
+
 ## Main results
 
 * `SymplecticGeometry.strictConvexOn_of_deriv2_add_smul_pos`.
@@ -43,6 +47,8 @@ derivative there, since its derivative is monotone on the interior (Mathlib's
   derivative at a point tends to `∞` at `∞`.
 * `ConvexOn.iteratedDeriv_two_nonneg`: a differentiable convex function has a nonnegative second
   derivative.
+* `ConvexOn.antitoneOn_sub_mul_deriv`: for a differentiable convex function on a set of
+  nonnegative numbers, `x ↦ f x - x f' x` is antitone.
 
 The first proof adapts that of Tau Ceti's `TauCeti.convexOn_of_hasFDerivAt_gradient` (convexity
 from a nonnegative Hessian along segments) to strict convexity, with the second derivative along
@@ -166,3 +172,16 @@ theorem ConvexOn.iteratedDeriv_two_nonneg {S : Set ℝ} {f : ℝ → ℝ} {x : �
   have hmono := (hfc.subset interior_subset hfc.1.interior).monotoneOn_deriv hf
   rw [iteratedDeriv_succ, iteratedDeriv_one, ← derivWithin_of_isOpen isOpen_interior hx]
   exact hmono.derivWithin_nonneg
+
+/-- For a real function `f` convex on a set `S ⊆ [0, ∞)` and differentiable at each point of
+`S`, the value `f x - x f' x` at `0` of the tangent line at `x` is antitone on `S`. -/
+theorem ConvexOn.antitoneOn_sub_mul_deriv {S : Set ℝ} {f : ℝ → ℝ} (hfc : ConvexOn ℝ S f)
+    (hS : S ⊆ Ici 0) (hf : ∀ x ∈ S, DifferentiableAt ℝ f x) :
+    AntitoneOn (fun x ↦ f x - x * deriv f x) S := by
+  intro s hs t ht hst
+  rcases hst.eq_or_lt with rfl | hlt
+  · rfl
+  have h₁ := hfc.slope_le_deriv hs ht hlt (hf t ht)
+  rw [slope_def_field, div_le_iff₀ (sub_pos.2 hlt)] at h₁
+  have h₂ := mul_le_mul_of_nonneg_left (hfc.monotoneOn_deriv hf hs ht hst) (mem_Ici.1 (hS hs))
+  linarith
