@@ -12,7 +12,6 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.ContinuousMap.Defs
-import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
 # The first Chern class and the first Chern number

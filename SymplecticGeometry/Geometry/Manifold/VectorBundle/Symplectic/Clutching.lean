@@ -232,8 +232,6 @@ theorem isSymplecticFrameOn_symplecticClutchingFrame (n : ℕ∞) (b : Bool) :
     (symplecticClutchingForm (IM := IM) U₁ U₂ T hU₁ hU₂ hU hT n).IsSymplecticFrameOn (stdForm κ)
       ((symplecticClutchingCore U₁ U₂ T hU₁ hU₂ hU hT).baseSet b)
       (symplecticClutchingFrame U₁ U₂ T hU₁ hU₂ hU hT b) := by
-  have : MemTrivializationAtlas ((symplecticClutchingCore U₁ U₂ T hU₁ hU₂ hU hT).localTriv b) :=
-    ⟨⟨b, rfl⟩⟩
   refine ⟨?_, fun x _ v w ↦ ?_⟩
   · have h := ((symplecticClutchingCore U₁ U₂ T hU₁ hU₂ hU hT).localTriv b).contMDiffOn_symm
       (IB := IM) (n := n)

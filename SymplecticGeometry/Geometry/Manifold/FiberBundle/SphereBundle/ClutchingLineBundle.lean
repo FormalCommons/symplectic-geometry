@@ -148,7 +148,6 @@ theorem contMDiffOn_clutchingUnitFrame (a : Option ι) :
         (Fiber ℂ ℂ (clutchingLineBundle φ k hdisj).Fiber ℂ) ⟨x, clutchingUnitFrame φ k hdisj a x⟩)
       ((clutchingLineBundle φ k hdisj).baseSet a) := by
   set V := clutchingLineBundle φ k hdisj
-  have : MemTrivializationAtlas (V.localTriv a) := ⟨⟨a, rfl⟩⟩
   have hs : ContMDiffOn 𝓘(ℝ, EM) (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) ∞
       (fun x ↦ (⟨x, (V.localTriv a).symm x 1⟩ : TotalSpace ℂ V.Fiber)) (V.baseSet a) := by
     refine ((V.localTriv a).contMDiffOn_symm.comp

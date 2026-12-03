@@ -995,8 +995,6 @@ theorem contMDiffOn_continuousDet_mfderiv_tmul_localTriv_symm {e : OpenPartialHo
   · have hsub : (hypersurfaceData c).U j ∩ blowdown c ⁻¹' e.source ⊆
         (((hypersurfaceData c).lineBundleCore n).localTriv j).baseSet := fun z hz ↦ by
       simpa using hz.1
-    have : MemTrivializationAtlas (((hypersurfaceData c).lineBundleCore n).localTriv j) :=
-      ⟨⟨j, rfl⟩⟩
     exact (((hypersurfaceData c).lineBundleCore n).localTriv j).contMDiffOn_section_symm hU hsub
       (contMDiffOn_const (c := (1 : ℂ)))
 

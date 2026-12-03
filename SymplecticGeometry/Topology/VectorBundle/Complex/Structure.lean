@@ -82,7 +82,7 @@ variable {B : Type*} [TopologicalSpace B]
 
 /-! ### Complex-linear maps over a map of bases -/
 
-section CommuteAlong
+section OverBaseMap
 
 variable {B₁ : Type*} [TopologicalSpace B₁] {B₂ : Type*} [TopologicalSpace B₂]
   {U₁ : B₁ → Type*} [∀ b, AddCommGroup (U₁ b)] [∀ b, Module ℝ (U₁ b)]
@@ -141,7 +141,7 @@ theorem continuous_fiberEquivOfCommuteAt_pullback {X : Type*} [TopologicalSpace 
   exact congrArg (TotalSpace.mk' G₂ (g p.proj))
     (K₁.fiberEquivOfCommuteAt_apply K₂ (Ψ p.proj) (hΨ p.proj) p.snd).symm
 
-end CommuteAlong
+end OverBaseMap
 
 /-! ### Maps to the conjugate bundle -/
 

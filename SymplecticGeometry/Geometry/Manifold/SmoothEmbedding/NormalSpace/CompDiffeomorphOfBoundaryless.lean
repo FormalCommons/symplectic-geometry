@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
-import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map

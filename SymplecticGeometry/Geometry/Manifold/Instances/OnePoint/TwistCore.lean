@@ -27,8 +27,7 @@ smooth real vector bundle over the underlying real surface, by restriction of sc
 degree `k`:
 
 * the instances `ContinuousSMul ℝ` on its fibres, `ContMDiffVectorBundle n ℂ _ 𝓘(ℝ, ℂ)` for
-  every `n` (from Tau Ceti's `ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf`), and
-  `MemTrivializationAtlas` for its local trivializations `(twistCore k).localTriv y`;
+  every `n` (from Tau Ceti's `ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf`);
 * `OnePoint.twistTransition_ne_zero`: the transition functions do not vanish on chart overlaps;
 * `OnePoint.div_eventuallyEq_coordRatio_twistCore`: near a point `x`, the quotient of two sections
   of `𝒪(k)` is their ratio read in the trivialization `(twistCore k).localTriv x`;
