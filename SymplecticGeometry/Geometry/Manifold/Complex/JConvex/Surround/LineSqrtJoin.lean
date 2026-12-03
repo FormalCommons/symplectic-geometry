@@ -119,6 +119,15 @@ theorem lineSqrtJoinSlope_le (hγ : γ' ∈ Ioc 0 (1 / 100)) : lineSqrtJoinSlope
   have hb := lineSqrtLeafQuadSlope_le hγ.2
   rw [lineSqrtJoinSlope_def]; linarith
 
+/-- For `γ' ∈ (0, 1 / 100]`, the slope `d'` is at least `63 γ' / 32`, half of
+`lineSqrtLeafQuadSlope γ' = 63 γ' / 16`. -/
+theorem mul_le_lineSqrtJoinSlope (hγ : γ' ∈ Ioc 0 (1 / 100)) :
+    63 * γ' / 32 ≤ lineSqrtJoinSlope γ' := by
+  obtain ⟨hb, -⟩ := lineSqrtLeafSlope_mem_Icc hγ.1.le hγ.2
+  rw [lineSqrtLeafQuadSlope_def] at hb
+  rw [lineSqrtJoinSlope_def]
+  linarith
+
 /-- `ℓ₁ (1 - η') = 1`, with `ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
 theorem lineSqrtJoinCenter_mul (hγ : γ' ∈ Ioc 0 (1 / 100)) :
     lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ') = 1 := by
