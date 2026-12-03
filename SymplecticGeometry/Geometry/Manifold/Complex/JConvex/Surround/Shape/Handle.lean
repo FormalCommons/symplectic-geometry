@@ -197,7 +197,7 @@ theorem exists_setOfPred_shape_shell_subset
     (hSO : modelDisc k m '' sphere 0 1 ⊆ O) {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
     ∃ ε ∈ Ioo 0 ε₀, {p | (shape p).2 ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ (shape p).1 ∧
       (shape p).1 ≤ (1 + ε) ^ 2} ⊆ O :=
-  exists_mem_Ioo_subset_of_monotoneOn zero_lt_one
+  exists_mem_Ioo_subset_of_monotoneOn
     (fun _ ha _ hb hab ↦ setOfPred_shape_shell_subset_setOfPred_shape_shell ha.1.le hab hb.2.le)
     (fun _ _ ↦ isCompact_setOfPred_shape_shell _ _ _)
     (hO.mem_nhdsSet.2 (iInter_setOfPred_shape_shell_eq.subset.trans hSO)) hε₀
@@ -209,7 +209,7 @@ theorem exists_setOfPred_shape_le_inter_subset
     {C O : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hC : IsClosed C)
     (hO : IsOpen O) (hCO : modelDisc k m '' closedBall 0 1 ∩ C ⊆ O) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ ∈ Ioo 0 γ₀, {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∩ C ⊆ O :=
-  exists_mem_Ioo_subset_of_monotoneOn zero_lt_one
+  exists_mem_Ioo_subset_of_monotoneOn
     (fun _ ha _ _ hab ↦ inter_subset_inter_left C <|
       setOfPred_shape_le_subset_setOfPred_shape_le ha.1.le hab)
     (fun _ _ ↦ (isCompact_setOfPred_shape_le _ _).inter_right hC)

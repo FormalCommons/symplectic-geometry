@@ -93,10 +93,16 @@ theorem isCompact_setOf_abs_snd_le {X α : Type*} [TopologicalSpace X] [CompactS
 `(a, b)` of a densely ordered index set. A neighbourhood `U` of `⋂ ε ∈ (a, b), V ε` contains
 `V ε` for some `ε ∈ (a, ε₀)`, for every `ε₀ > a`. -/
 theorem exists_mem_Ioo_subset_of_monotoneOn {α X : Type*} [LinearOrder α] [DenselyOrdered α]
-    [TopologicalSpace X] [T2Space X] {V : α → Set X} {a b : α} (hab : a < b)
+    [TopologicalSpace X] [T2Space X] {V : α → Set X} {a b : α}
     (hV : MonotoneOn V (Ioo a b)) (hc : ∀ ε ∈ Ioo a b, IsCompact (V ε)) {U : Set X}
     (hU : U ∈ 𝓝ˢ (⋂ ε : Ioo a b, V ε)) {ε₀ : α} (hε₀ : a < ε₀) :
     ∃ ε ∈ Ioo a ε₀, V ε ⊆ U := by
+  rcases le_or_gt b a with hba | hab
+  · -- The interval is empty, so `U` is a neighbourhood of `univ`.
+    have : IsEmpty (Ioo a b) := ⟨fun ε ↦ (ε.property.1.trans ε.property.2).not_ge hba⟩
+    rw [iInter_of_empty, nhdsSet_univ, Filter.mem_top] at hU
+    obtain ⟨ε, hε⟩ := exists_between hε₀
+    exact ⟨ε, hε, hU ▸ subset_univ _⟩
   have := nonempty_Ioo_subtype hab
   obtain ⟨⟨ε₁, hε₁⟩, hε₁U⟩ := exists_subset_nhds_of_isCompact (V := fun ε : Ioo a b ↦ V ε)
     (Monotone.directed_ge fun x y hxy ↦ hV x.property y.property hxy)
