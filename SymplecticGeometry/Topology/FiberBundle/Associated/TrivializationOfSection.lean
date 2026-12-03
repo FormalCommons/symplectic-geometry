@@ -108,7 +108,8 @@ noncomputable def trivializationOfSection : Trivialization F (π F (AssociatedBu
       continuous_snd.continuousAt.comp
         (eA.continuousAt (eA.mem_source.2 (by simpa [eA] using hb₀)))
     refine (hg.inv.smul hA).congr_of_eventuallyEq ?_
-    filter_upwards [hπ.continuousAt (e.open_baseSet.mem_nhds hb₀)] with y hy
+    filter_upwards [hπ.continuousAt
+      (FiberBundle.eventually_mem_baseSet_trivializationAt G P y₀.proj)] with y hy
     exact ofBijective_mk_symm_eq_inv_smul hy _ _
   continuousOn_invFun := ContinuousOn.totalSpaceMk_associatedBundleMk (f := Prod.fst)
     (p := fun x ↦ σ x.1) (hσ.comp continuousOn_fst fun _ hx ↦ hx.1) continuousOn_snd

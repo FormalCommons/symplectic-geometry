@@ -132,7 +132,7 @@ theorem contMDiffOn_cayleyPathFormula_of_contMDiffOn
       (univ ×ˢ (W ∩ cayleyPathDomain F V A)) := by
   rintro ⟨t, q⟩ ⟨-, hq₁, hq₂⟩
   have hb : t.smoothTransition ∈ Icc (0 : ℝ) 1 :=
-    ⟨Real.smoothTransition.nonneg t, Real.smoothTransition.le_one t⟩
+    unitInterval.coe_smoothTransition t ▸ (unitInterval.smoothTransition t).property
   have hu := isUnit_of_mem_cayleyPathDomain hq₂ hb
   have hproj : ContMDiff (𝓘(ℝ).prod (I.prod 𝓘(ℝ, F →L[ℝ] F))) I n
       (fun p : ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) ↦ p.2.proj) :=

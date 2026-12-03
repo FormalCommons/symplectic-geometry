@@ -541,7 +541,7 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
   have hU : {x : TotalSpace E (AssociatedBundle G P E) |
       x.proj ∈ (trivializationAt G P b₀).baseSet} ∈ 𝓝 x₀ :=
     (FiberBundle.continuous_proj E _).continuousAt.preimage_mem_nhds
-      ((trivializationAt G P b₀).open_baseSet.mem_nhds hb₀)
+      (FiberBundle.eventually_mem_baseSet_trivializationAt G P b₀)
   -- The coordinate of `x` in the trivialization at `b₀` of `P ×_G E`.
   have hc : ContMDiffAt (IB.prod 𝓘(𝕜, E)) 𝓘(𝕜, E) m (fun x ↦ (eE x).2) x₀ :=
     (contMDiff_snd.contMDiffAt.comp x₀ ((eE.contMDiffOn (n := n)).contMDiffAt

@@ -60,8 +60,7 @@ theorem sectionCoord_pullbackContinuousLinearEquiv_symm {h : N → B'} {z : N}
       =ᶠ[𝓝 z] sectionCoord 𝕜 (F := F) ((f : B' → B) ∘ h) u (f (h z)) := by
   set e₀ := trivializationAt F (AssociatedBundle G P F) (f (h z))
   set e₁ := trivializationAt F (AssociatedBundle G ((f : B' → B) *ᵖ P) F) (h z)
-  have hU := (trivializationAt G P (f (h z))).open_baseSet.mem_nhds
-    (mem_baseSet_trivializationAt G P (f (h z)))
+  have hU := FiberBundle.eventually_mem_baseSet_trivializationAt G P (f (h z))
   filter_upwards [((map_continuous f).continuousAt.comp hh).preimage_mem_nhds hU] with p hp
   rw [sectionCoord_apply, sectionCoord_apply,
     e₁.continuousLinearMapAt_apply_of_mem 𝕜 (by rwa [baseSet_trivializationAt]),

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import TauCeti.Topology.UnitInterval.SmoothTransition
 
 /-!
 # Radial smooth cut-offs on a real inner product space
@@ -42,7 +43,7 @@ theorem exists_contDiff_norm_cutoff {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
   have hD : 0 < b ^ 2 - a ^ 2 := by nlinarith
   refine ⟨fun t ↦ Real.smoothTransition ((b ^ 2 - t ^ 2) / (b ^ 2 - a ^ 2)),
     Real.smoothTransition.contDiff.comp ((contDiff_const.sub (contDiff_norm_sq ℝ)).div_const _),
-    fun t ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩,
+    fun t ↦ unitInterval.coe_smoothTransition _ ▸ (unitInterval.smoothTransition _).property,
     fun t ht ↦ Real.smoothTransition.one_of_one_le ?_,
     fun t ht ↦ Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ?_ hD.le)⟩
   · rw [le_div_iff₀ hD, one_mul, ← sq_abs t]

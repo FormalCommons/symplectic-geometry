@@ -209,7 +209,7 @@ theorem firstChernClass_mpullback_prodMk_eq (σ : SmoothTwoForm (𝓘(ℝ, ℝ).
     Real.smoothTransition.contDiff.contMDiff
   have hs (t : ℝ) := SmoothForm.mpullback_prodMk_mpullback_prodMap_id σ hρ t
   have h' (t : ℝ) := hs t ▸
-    h _ ⟨Real.smoothTransition.nonneg t, Real.smoothTransition.le_one t⟩
+    h _ (unitInterval.coe_smoothTransition t ▸ (unitInterval.smoothTransition t).property)
   rw [IsNondegenerate.firstChernClass_congr G _ (h' 0) (by rw [hs, Real.smoothTransition.zero]),
     firstChernClass_mpullback_prodMk_eq_of_forall G _ h',
     IsNondegenerate.firstChernClass_congr G (h' 1) _ (by rw [hs, Real.smoothTransition.one])]

@@ -433,7 +433,6 @@ private theorem singularCohomologyMap_slice_eq_of_hasFDerivAt_trivializationAt
   have := f.normalSpaceVectorBundle hn hdim
   classical
   set e := trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) x
-  have hx : x ∈ e.baseSet := mem_baseSet_trivializationAt P _ x
   have hfxW : f x ∈ W :=
     range_subset_of_apply_zeroSection f hn hdim Φ hΦ.apply_zeroSection (mem_range_self x)
   -- The inverse of the tube, extended by the zero vector over `x` off `W`.
@@ -455,7 +454,9 @@ private theorem singularCohomologyMap_slice_eq_of_hasFDerivAt_trivializationAt
   have := I.stronglyLocallyContractibleSpace
   have := ChartedSpace.stronglyLocallyContractibleSpace H Z
   obtain ⟨U, ⟨hU, hUc⟩, hUe : U ⊆ e.baseSet⟩ :=
-    (contractible_basis x).mem_iff.1 (e.open_baseSet.mem_nhds hx)
+    (contractible_basis x).mem_iff.1
+      (FiberBundle.eventually_mem_baseSet_trivializationAt P
+        (fun x ↦ f.isImmersion.NormalSpace x hn) x)
   -- A small open neighbourhood `O` of `0` on which `g` lands in `W`, over `U`.
   have hT : B ∩ g ⁻¹' W ∩ (fun w ↦ (Ψ (g w)).proj) ⁻¹' U ∈ 𝓝 0 := by
     refine Filter.inter_mem (Filter.inter_mem hB ?_) ?_
