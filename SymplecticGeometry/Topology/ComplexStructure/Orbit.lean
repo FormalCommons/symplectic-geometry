@@ -10,7 +10,7 @@ public import TauCeti.Topology.Algebra.Group.Units
 public import TauCeti.Topology.Instances.Matrix
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
-import SymplecticGeometry.Topology.Algebra.GroupAction.Transitive
+import TauCeti.Topology.Algebra.GroupAction.Transitive
 import SymplecticGeometry.Topology.ComplexStructure.Basic
 
 /-!
@@ -58,7 +58,7 @@ noncomputable def quotientRealifyHomeomorph :
     GL (ι ⊕ ι) ℝ ⧸ (Matrix.GeneralLinearGroup.realify ι ℂ).range ≃ₜ
       AlmostComplexStructure (StdSpace ι) :=
   (Homeomorph.Quotient.congrRight fun _ _ ↦ by rw [stabilizer_stdComplexStructure]).trans
-    (MulAction.quotientStabilizerHomeomorphOfSigmaCompact _ (stdComplexStructure ι))
+    (quotientStabilizerHomeomorphOfSigmaCompact _ (stdComplexStructure ι))
 
 variable {ι}
 
@@ -67,7 +67,7 @@ variable {ι}
 theorem quotientRealifyHomeomorph_mk (g : GL (ι ⊕ ι) ℝ) :
     quotientRealifyHomeomorph ι (QuotientGroup.mk g) = g • stdComplexStructure ι := by
   rw [quotientRealifyHomeomorph, Homeomorph.trans_apply]
-  exact MulAction.quotientStabilizerHomeomorphOfSigmaCompact_mk _ _ g
+  exact quotientStabilizerHomeomorphOfSigmaCompact_mk _ _ g
 
 /-- The positively oriented complex structures on `StdSpace ι` form a clopen set: the orbit
 map `g ↦ g • J₀` is a quotient map, and the preimage of this set is the clopen set `{det > 0}`
@@ -75,8 +75,7 @@ of `GL (ι ⊕ ι) ℝ`. -/
 theorem isClopen_setOfPred_isPositivelyOriented :
     IsClopen {J : AlmostComplexStructure (StdSpace ι) | IsPositivelyOriented J} := by
   have hq : Topology.IsQuotientMap fun g : GL (ι ⊕ ι) ℝ ↦ g • stdComplexStructure ι :=
-    (isOpenMap_smul_of_sigmaCompact _).isQuotientMap (continuous_id.smul continuous_const)
-      (MulAction.surjective_smul _ _)
+    (isOpenQuotientMap_smul_of_sigmaCompact _ _).isQuotientMap
   have hdet : Continuous fun g : GL (ι ⊕ ι) ℝ ↦ (g : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ).det :=
     (continuous_id.matrix_det).comp Units.continuous_val
   rw [← hq.isClopen_preimage, Set.preimage_ofPred_eq]

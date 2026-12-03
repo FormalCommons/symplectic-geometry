@@ -46,8 +46,9 @@ Already proved:
   (`Topology/Algebra/Group/Units.lean`), with its instance
   `SigmaCompactSpace (Matrix m n α)` (`Topology/Instances/Matrix.lean`), makes
   `GL n ℝ` σ-compact;
-- the orbit–stabilizer homeomorphism for a compact quotient,
-  `TauCeti.quotientStabilizerHomeomorph`
+- the orbit–stabilizer homeomorphisms for a compact quotient,
+  `TauCeti.quotientStabilizerHomeomorph`, and for a σ-compact group,
+  `TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`
   (`Topology/Algebra/GroupAction/Transitive.lean`), and the algebraic
   `TauCeti.quotientStabilizerEquiv`;
 - the polar deformation `Matrix.GeneralLinearGroup.polarDeformation A t`
@@ -101,10 +102,11 @@ These settle the questions that `DESIGN.md` leaves to this file.
    bijection from the quotient is open, hence a homeomorphism. Its hypotheses
    hold: `GL (ι ⊕ ι) ℝ` is σ-compact, and the space of complex structures is
    closed in the finite-dimensional space of operators (the condition
-   $J^2=-1$), so it is locally compact and Hausdorff, hence Baire. The general
-   statement goes into a file of its own, at the path of Tau Ceti's compact
-   version so that it can move there, with its name in the namespace
-   `MulAction` rather than `TauCeti`.
+   $J^2=-1$), so it is locally compact and Hausdorff, hence Baire. Tau Ceti's
+   `TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`
+   (`Topology/Algebra/GroupAction/Transitive.lean`) gives the homeomorphism,
+   and `TauCeti.isOpenQuotientMap_smul_of_sigmaCompact` the open quotient map
+   that the clopen result uses.
 3. **The model of GL(2n,ℝ)/GL(n,ℂ)** is
    Mathlib's quotient `GL (ι ⊕ ι) ℝ ⧸ (Matrix.GeneralLinearGroup.realify ι ℂ).range`
    by the realified group, with its quotient topology.
@@ -160,7 +162,7 @@ These settle the questions that `DESIGN.md` leaves to this file.
 Files are under `SymplecticGeometry/`. Each of the part's files has
 the topic its path says. Besides the standard model, the orbit space and the
 oriented components, they hold the actions on complex structures, their
-general topology, general lemmas on complex linear maps, the general orbit–stabilizer homeomorphism, the units of
+general topology, general lemmas on complex linear maps, the units of
 square $-1$, the inverse of
 an element and of a matrix of square $-1$, the agreement of the
 matrices given by `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin`, a star-ring
@@ -180,7 +182,6 @@ lemma extends that file and is a candidate to move there.
 | `Topology/ComplexStructure/Basic.lean` | the closed embedding into operators, `T2Space` and `LocallyCompactSpace`, for finite-dimensional normed `V`; the matrix homeomorphism and continuity of the actions, for `EuclideanSpace ℝ n` |
 | `Geometry/Symplectic/Orientation.lean` | bases adapted to the transport of a tamed structure induce the transported symplectic orientation |
 | `LinearAlgebra/ComplexStructure/Standard.lean` | the isomorphism $\Phi$, transitivity, the stabilizer, positively oriented structures, compatibility with $\omega_0$ under symplectic matrices and the action of `Matrix.symplecticGroup ι ℝ` on the compatible structures |
-| `Topology/Algebra/GroupAction/Transitive.lean` | the orbit–stabilizer homeomorphism for σ-compact groups |
 | `Topology/ComplexStructure/Orbit.lean` | the space as GL(2n,ℝ)/GL(n,ℂ), the positively oriented structures form a clopen set |
 | `Algebra/Ring/Units.lean` | an element of square $-1$ is a unit |
 | `Algebra/GroupWithZero/Units/Basic.lean` | an element of square $-1$ has `Ring.inverse` its negative |
@@ -388,24 +389,12 @@ The file imports only Tau Ceti; its lemmas belong upstream beside Tau Ceti's
   (`LinearAlgebra/Symplectic/Compatible.lean`, *Compatible complex structures*)
   as a matrix with `Matrix.GeneralLinearGroup.ofEuclideanCLE`.
 
-### `Topology/Algebra/GroupAction/Transitive.lean`
-
-- `MulAction.quotientStabilizerHomeomorphOfSigmaCompact (b : X) :
-  G ⧸ MulAction.stabilizer G b ≃ₜ X`, under the hypotheses of
-  `isOpenMap_smul_of_sigmaCompact` (`[IsTopologicalGroup G]
-  [SigmaCompactSpace G] [BaireSpace X] [T2Space X] [ContinuousSMul G X]
-  [IsPretransitive G X]`), with underlying equivalence
-  `TauCeti.quotientStabilizerEquiv G b`; `@[simp]` lemmas `_toEquiv`, `_mk`
-  (the coset of `g` goes to `g • b`) and `_smul` (equivariance), as for Tau
-  Ceti's compact version. The namespace is Mathlib's `MulAction`, where the
-  stabilizer lives; `TauCeti` belongs to another project.
-
 ### `Topology/ComplexStructure/Orbit.lean`
 
 - `quotientRealifyHomeomorph ι :
   GL (ι ⊕ ι) ℝ ⧸ (Matrix.GeneralLinearGroup.realify ι ℂ).range ≃ₜ
   AlmostComplexStructure (StdSpace ι)`, the composite of
-  `MulAction.quotientStabilizerHomeomorphOfSigmaCompact` with the equality of
+  `TauCeti.quotientStabilizerHomeomorphOfSigmaCompact` with the equality of
   subgroups `stabilizer_stdComplexStructure`;
   `@[simp] quotientRealifyHomeomorph_mk : quotientRealifyHomeomorph ι g = g • J₀`.
 - `isClopen_setOfPred_isPositivelyOriented : IsClopen {J | IsPositivelyOriented J}`:
@@ -757,8 +746,7 @@ names, and the first two by the *Standard model* issues (#7, #8).
    `LinearAlgebra/ComplexStructure/Standard.lean`. About 250 lines. Blocked
    by 1.
 3. **Complex structures: the homogeneous space GL(2n,ℝ)/GL(n,ℂ).**
-   `MulAction.quotientStabilizerHomeomorphOfSigmaCompact` in
-   `Topology/Algebra/GroupAction/Transitive.lean`; the closed embedding,
+   The closed embedding,
    `T2Space` and `LocallyCompactSpace`, `homeomorphMatrix` and the continuity
    of the actions in `Topology/ComplexStructure/Basic.lean`;
    `quotientRealifyHomeomorph` and

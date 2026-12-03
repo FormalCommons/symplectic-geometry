@@ -1183,8 +1183,6 @@ it into issues; the overview fixes its folders and its dependencies.
   structures; an invertible symplectic matrix preserves and reflects
   compatibility with $\omega_0$, and `Matrix.symplecticGroup ι ℝ` acts
   transitively on the structures compatible with $\omega_0$ by conjugation),
-  `Topology/Algebra/GroupAction/Transitive.lean` (the
-  orbit–stabilizer homeomorphism for σ-compact groups),
   `Topology/ComplexStructure/Orbit.lean` (the space as the quotient
   $\mathrm{GL}(2n,\mathbb{R})/\mathrm{GL}(n,\mathbb{C})$; the positively
   oriented structures are clopen),

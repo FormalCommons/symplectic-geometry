@@ -64,8 +64,8 @@ differential and the normal class map, induces from `o` at `c` and the orientati
 that `J` induces on `ν_c`, with `T_c N` first, is the orientation of `J` at `f c`.
 
 For a surface, `k = 2`, a hypothesis that the frames `(u, J' u)` of `T_c N` are positive for `o`,
-where `J' = J.restrict f hJ`, gives `ho` through
-`TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`. -/
+where `J' = J.restrict f hJ`, gives `ho` through `orientation_eq_reindex` and
+`TauCeti.AlmostComplexStructure.orientation_eq_basis_orientation` with `n = 1`. -/
 theorem shortExact_orientationAt_normalSpace {k : ℕ} (hk : finrank ℝ E' = k)
     (f : SmoothEmbedding I' I ∞ N X) (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
