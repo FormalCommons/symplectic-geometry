@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
@@ -491,9 +492,9 @@ theorem iteratedDeriv_two_lineSqrtLeaf_nonneg (hγ : γ ∈ Ioc 0 (1 / 100)) (r 
     rw [iteratedDeriv_two_quadratic_lineSqrtLeaf]; norm_num
   rcases lineSqrtLeaf_eventuallyEq hγ r with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;>
     rw [h.iteratedDeriv_eq]
-  · exact (iteratedDeriv_two_linear 1 _ r).ge
+  · exact (iteratedDeriv_two_const_add_mul 1 _ r).ge
   · exact iteratedDeriv_two_smoothedMax_nonneg hL.contDiffAt hQ.contDiffAt
-      (lineSqrtLeaf_width₁_pos hγ.1).le (iteratedDeriv_two_linear 1 _ r).ge hQ₂
+      (lineSqrtLeaf_width₁_pos hγ.1).le (iteratedDeriv_two_const_add_mul 1 _ r).ge hQ₂
   · exact iteratedDeriv_two_smoothedMax_nonneg hQ.contDiffAt hS.contDiffAt
       (lineSqrtLeaf_width₂_pos hγ.1).le hQ₂ hS₂
   · exact hS₂
@@ -1136,7 +1137,7 @@ private theorem iteratedDeriv_two_smoothedMax_linear_quadratic_le (hγ : 0 < γ)
   have hd : deriv (fun r ↦ 1 + lineSqrtLeafSlope γ * r) r =
       lineSqrtLeafQuadSlope γ + 65 / 4 * lineSqrtLeafCrossing γ := by
     simp [lineSqrtLeafSlope_eq]
-  rw [iteratedDeriv_two_linear, iteratedDeriv_two_quadratic_lineSqrtLeaf,
+  rw [iteratedDeriv_two_const_add_mul, iteratedDeriv_two_quadratic_lineSqrtLeaf,
     deriv_quadratic_lineSqrtLeaf, hd] at h
   have hq : (lineSqrtLeafQuadSlope γ + 65 / 4 * lineSqrtLeafCrossing γ -
       (lineSqrtLeafQuadSlope γ + 65 / 2 * r)) ^ 2 /
@@ -1208,7 +1209,7 @@ theorem exists_iteratedDeriv_two_lineSqrtLeaf_le :
   have hC := abs_nonneg C₀
   rcases lineSqrtLeaf_eventuallyEq hγ r with ⟨-, h⟩ | ⟨hr, h⟩ | ⟨hr, h⟩ | ⟨-, h⟩ <;>
     rw [h.iteratedDeriv_eq]
-  · rw [iteratedDeriv_two_linear]; positivity
+  · rw [iteratedDeriv_two_const_add_mul]; positivity
   · linarith [iteratedDeriv_two_smoothedMax_linear_quadratic_le hγ.1 hC₀ hr.1]
   · exact iteratedDeriv_two_smoothedMax_quadratic_sqrt_le hγ hC₀ hr
   · have hS₂ : iteratedDeriv 2 (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r ≤ 64 := by
