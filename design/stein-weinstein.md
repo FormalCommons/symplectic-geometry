@@ -2523,8 +2523,8 @@ containing `ι '' closedBall 0 1`:
       `H` `C²` at `q = shape p`, `0 ≤ ε`,
       `IsShapeLevelMarginAt ε H q`, and `1 ≤ B` with `|c| ≤ B`,
       `q.1 * |κ| ≤ B`, `q.1 ≤ B ^ 2` and `q.2 ≤ B ^ 2` (`c` and `κ`
-      written out through `fderiv ℝ H q` and `fderiv ℝ (fderiv ℝ H) q`,
-      as in the predicate), it gives
+      variables, with hypotheses that equate them to their expressions
+      through `fderiv ℝ H q` and `fderiv ℝ (fderiv ℝ H) q`), it gives
       `IsLeviPosLevelMarginAt (ε / (10 * B ^ 2)) (H ∘ shape) p`.
       Proof: take `A = 10 * B ^ 2 * Hₜ`, positive by the field `pos`.
       By `norm_fderiv_comp_shape_le`,
