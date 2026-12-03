@@ -50,7 +50,11 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   (`SymplecticGeometry.continuousOn_Ici_of_eqOn_struweShape`). For `δ ≠ 0` it is the shape of
   width `1` rescaled by `δ` (`SymplecticGeometry.struweShape_eq_mul_struweShape_one`). The shape
   of width `1` rises by at most `√2 * √(r ^ 2 - 1)` from `1` to `r ≥ 1`
-  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`).
+  (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`). The height
+  `r ↦ χ r - r * χ' r` at which its tangent at `r` meets the axis `r = 0` is strictly
+  increasing on `(δ, ∞)` (`SymplecticGeometry.strictMonoOn_struweShape_sub_mul_deriv`), since
+  the derivative of `r ↦ a * χ r - r * χ' r` is `(a - 1) * χ' r + χ' r ^ 3 / 2`
+  (`SymplecticGeometry.hasDerivAt_mul_struweShape_sub_mul_deriv`).
 * `SymplecticGeometry.isConvexShapeAt_struweShape_of_lt`: at `r > δ`, Struwe's shape is an
   `i`-convex shape once its value at `r` exceeds `r √L` and `2 r √L³`, with `L = log (r / δ)`.
   On a whole interval `(δ, R]` it suffices that its value at `δ` bounds both quantities at `R`
@@ -309,10 +313,39 @@ theorem hasDerivAt_deriv_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {r 
   rw [← iteratedDeriv_two_struweShape hδ hK c hr]
   simpa [iteratedDeriv_succ] using hd.hasDerivAt
 
-/-- The slope of Struwe's shape is continuous on `(δ, ∞)`. -/
-theorem continuousOn_deriv_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :
-    ContinuousOn (deriv (struweShape δ K c)) (Ioi δ) := fun _ hr ↦
-  (hasDerivAt_deriv_struweShape hδ hK c hr).continuousAt.continuousWithinAt
+/-- For Struwe's shape `χ = struweShape δ K c` and `r > δ`, with `t = 1 / √(log (r / δ))` its
+slope at `r`, the derivative of
+`r ↦ a * χ r - r * χ' r` at `r` is `(a - 1) * t + t ^ 3 / 2`. -/
+theorem hasDerivAt_mul_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (a c : ℝ) {r : ℝ}
+    (hr : δ < r) :
+    HasDerivAt (fun r ↦ a * struweShape δ K c r - r * deriv (struweShape δ K c) r)
+      ((a - 1) * (1 / √(log (r / δ))) + (1 / √(log (r / δ))) ^ 3 / 2) r := by
+  have hr₀ : r ≠ 0 := (hδ.trans hr).ne'
+  have h := ((hasDerivAt_struweShape hδ hK c hr).const_mul a).sub
+    ((hasDerivAt_id' r).mul (hasDerivAt_deriv_struweShape hδ hK c hr))
+  convert h using 1
+  rw [deriv_struweShape hδ hK c hr]
+  field_simp
+  ring
+
+/-- `r ↦ a * χ r - r * χ' r` is continuous on `(δ, ∞)`, for Struwe's shape `χ`. -/
+theorem continuousOn_mul_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (a c : ℝ) :
+    ContinuousOn (fun r ↦ a * struweShape δ K c r - r * deriv (struweShape δ K c) r)
+      (Ioi δ) := fun _ hr ↦
+  (hasDerivAt_mul_struweShape_sub_mul_deriv hδ hK a c hr).continuousAt.continuousWithinAt
+
+/-- For Struwe's shape `χ`, `r ↦ χ r - r * χ' r`, the height at which the tangent at `r` meets
+the axis `r = 0`, is strictly increasing on `(δ, ∞)`: its derivative is `χ' r ^ 3 / 2`. -/
+theorem strictMonoOn_struweShape_sub_mul_deriv (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :
+    StrictMonoOn (fun r ↦ struweShape δ K c r - r * deriv (struweShape δ K c) r) (Ioi δ) := by
+  have h := fun r (hr : δ < r) ↦ hasDerivAt_mul_struweShape_sub_mul_deriv hδ hK 1 c hr
+  simp only [one_mul, sub_self, zero_mul, zero_add] at h
+  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioi δ)
+    (fun r hr ↦ (h r hr).continuousAt.continuousWithinAt)
+    (fun r hr ↦ (h r (by rwa [interior_Ioi] at hr)).hasDerivWithinAt) fun r hr ↦ ?_
+  rw [interior_Ioi] at hr
+  have : 0 < √(log (r / δ)) := sqrt_pos.2 (log_pos ((one_lt_div hδ).2 hr))
+  positivity
 
 /-- The slope of Struwe's shape of width `1` at `exp t`, for `t > 0`, is `1 / √t`. -/
 theorem deriv_struweShape_one_exp (hK : 1 ≤ K) (c : ℝ) {t : ℝ} (ht : 0 < t) :
