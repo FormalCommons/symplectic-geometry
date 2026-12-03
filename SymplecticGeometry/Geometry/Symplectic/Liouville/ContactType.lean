@@ -60,7 +60,8 @@ builds such a field from a prescribed contact form.
   lemma (`TauCeti.SmoothEmbedding.exists_mextDeriv_eq_and_mpullback_eq`), and `Z` is the field
   with `ι_Z σ = -β`, obtained pointwise from the inverse flat map of `σ`
   (`TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`,
-  `TauCeti.SmoothTwoForm.contMDiffAt_inverse_flat`). It is Liouville by Cartan's formula. It
+  `TauCeti.SmoothTwoForm.contMDiffAt_inverse_flat`). It is Liouville by
+  `TauCeti.mlieDerivForm_apply_eq_self_of_eventually_interior_eq`, with the primitive `-β`. It
   is transverse because a vector `v` with `di(v) = Z` would satisfy `α(v) = 0` and `ι_v dα = α`,
   so that `ι_v dα + α(v) α = α`, which forces `α(v) = 1`
   (`TauCeti.SmoothForm.IsContactForm.contactFlat_apply_eq_iff`). This pointwise step is
@@ -254,10 +255,11 @@ theorem SmoothEmbedding.exists_liouville_of_isContactForm [FiniteDimensional ℝ
   have hdσ : mextDeriv σ.val = 0 := (SmoothForm.isClosed_def σ).1 hσ.isClosed
   refine ⟨U, hU, hiU, Z, hZ, fun x hx ↦ ?_, isTransverseAlong_iff.2 fun s ↦ ?_, ?_⟩
   · -- Liouville by Cartan's formula: `L_Z σ = d(ι_Z σ) = -dβ = σ`.
-    rw [mlieDerivForm_eq_mextDeriv_interior_apply
+    exact mlieDerivForm_apply_eq_self_of_eventually_interior_eq
       (σ.isSmoothForm.contMDiff.mdifferentiable (by simp) x)
-      ((hZ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) (congrFun hdσ x), hZσ,
-      mextDeriv_neg, Pi.neg_apply, hdβ x hx, SmoothBundleForm.neg_apply, neg_neg]
+      ((hZ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) (congrFun hdσ x)
+      (by rw [mextDeriv_neg, Pi.neg_apply, hdβ x hx, SmoothBundleForm.neg_apply, neg_neg])
+      (.of_forall (congrFun hZσ))
   · exact hα.notMem_range_mfderiv_of_interior_eq_neg i.contMDiff hdα hiβ
       ((congrFun hZσ (i s)).trans (Pi.neg_apply β (i s)))
   · rw [hZσ, ← hiβ, neg_eq_iff_eq_neg]
