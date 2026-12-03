@@ -636,8 +636,7 @@ theorem exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le :
         lineSqrtJoin γ' ℓ' y * |iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y| ≤ C / γ' ^ 2 := by
   obtain ⟨C₀, hC₀⟩ := exists_forall_iteratedDeriv_two_smoothedAbs_le
   obtain ⟨C₁, hC₁⟩ := exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le
-  have hC₀₀ : 0 ≤ C₀ := by
-    simpa using (iteratedDeriv_two_smoothedAbs_nonneg zero_le_one 0).trans (hC₀ 1 one_pos 0)
+  have hC₀₀ : 0 ≤ C₀ := nonneg_of_iteratedDeriv_two_smoothedAbs_le one_pos (hC₀ 1 one_pos 0)
   refine ⟨max (80 * C₀) C₁, fun γ' hγ ℓ' hℓ' y ↦ ?_⟩
   have hγ₂ : 0 < γ' ^ 2 := pow_pos hγ.1 2
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)

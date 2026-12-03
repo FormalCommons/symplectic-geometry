@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Line
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
@@ -747,19 +748,15 @@ theorem abs_iteratedDeriv_two_sqrtJoinFamily_le {A : ℝ → ℝ → ℝ} {C : �
   set w := sqrtJoinScale γ * ℓ / (10 * D)
   have hw : 0 < w := by positivity
   have hd₀ : 0 < d' := by linarith [hd.1]
-  have hline : ∀ c e : ℝ, iteratedDeriv 2 (fun R ↦ (R - c) / e) R = 0 := fun c e ↦ by
-    rw [show (fun R ↦ (R - c) / e) = fun R ↦ -c / e + e⁻¹ * R by funext R; field_simp; ring,
-      iteratedDeriv_two_linear]
   have h := abs_iteratedDeriv_two_smoothedMin_sub_le (f := fun R ↦ (R - ℓ') / d')
     (g := fun R ↦ (R - sqrtBendLabel α γ ℓ u) / D) (x := R) (by fun_prop) (by fun_prop) hw.le
     (hC _) 0
   have e₁ : deriv (fun R ↦ (R - ℓ') / d') R = 1 / d' := by simp
   have e₂ : deriv (fun R ↦ (R - sqrtBendLabel α γ ℓ u) / D) R = 1 / D := by simp
-  rw [hline, hline, e₁, e₂, sub_self, abs_zero, max_self, zero_add, sub_zero] at h
+  rw [iteratedDeriv_two_sub_const_div_const, iteratedDeriv_two_sub_const_div_const,
+    e₁, e₂, sub_self, abs_zero, max_self, zero_add, sub_zero] at h
   rw [(sqrtJoinFamily_eventuallyEq_smoothedMin hγ hℓ hd hℓ' hm hA hR).iteratedDeriv_eq 2]
-  have hC₀ : 0 ≤ C := by
-    have := (iteratedDeriv_two_smoothedAbs_nonneg hw.le 0).trans (hC 0)
-    rwa [le_div_iff₀ hw, zero_mul] at this
+  have hC₀ : 0 ≤ C := nonneg_of_iteratedDeriv_two_smoothedAbs_le hw (hC 0)
   have hlo : 1 / D ≤ 1 / d' := one_div_le_one_div_of_le hd₀ (by linarith [hd.2])
   have hhi : 1 / d' ≤ 2 / D := by rw [div_le_div_iff₀ hd₀ hD]; linarith [hd.1]
   have hsq : (1 / d' - 1 / D) ^ 2 ≤ (2 / D) ^ 2 :=

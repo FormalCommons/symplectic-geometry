@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Topology.MetricSpace.Thickening
+import TauCeti.Analysis.Calculus.Deriv.Second
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
 
 /-!
@@ -15,6 +16,10 @@ import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
 * Adding or subtracting a constant on the right does not change the iterated derivatives of order
   at least one: `iteratedDeriv_add_const` and `iteratedDeriv_sub_const`, the counterparts of
   Mathlib's `iteratedDeriv_const_add`, from which they follow.
+* The second derivative of an affine function of one variable vanishes, in the two forms
+  `x ↦ a + b x` and `x ↦ (x - c) / e`: `iteratedDeriv_two_const_add_mul` and
+  `iteratedDeriv_two_sub_const_div_const`, both from Tau Ceti's
+  `TauCeti.iteratedDeriv_two_const_add_smul`.
 * `exists_forall_mem_of_abs_sub_lt_of_isOpen`: an open condition on the `2`-jet
   `(r, f r, f' r, f'' r)` of a family of real functions, which holds along a compact set of
   parameters and points on which the `2`-jet is continuous, holds with a uniform margin. The
@@ -35,6 +40,19 @@ theorem iteratedDeriv_add_const (hn : 0 < n) (c : F) :
 theorem iteratedDeriv_sub_const (hn : 0 < n) (c : F) :
     iteratedDeriv n (fun z ↦ f z - c) x = iteratedDeriv n f x := by
   simpa only [sub_eq_add_neg] using iteratedDeriv_add_const (f := f) (x := x) hn (-c)
+
+/-- The second derivative of the affine function `x ↦ a + b x` is `0`. -/
+theorem iteratedDeriv_two_const_add_mul (a b x : 𝕜) :
+    iteratedDeriv 2 (fun x ↦ a + b * x) x = 0 := by
+  simpa [smul_eq_mul, mul_comm] using
+    congrFun (TauCeti.iteratedDeriv_two_const_add_smul (𝕜 := 𝕜) a b) x
+
+/-- The second derivative of the affine function `x ↦ (x - c) / e` is `0`. -/
+theorem iteratedDeriv_two_sub_const_div_const (c e x : 𝕜) :
+    iteratedDeriv 2 (fun x ↦ (x - c) / e) x = 0 := by
+  rw [show (fun x ↦ (x - c) / e) = fun x ↦ -c / e + e⁻¹ * x by
+    funext x; rw [sub_div, div_eq_inv_mul x]; ring]
+  exact iteratedDeriv_two_const_add_mul _ _ x
 
 open Metric in
 /-- **Open conditions on the `2`-jet are uniform on a compact set.** Let `K ⊆ ℝ × ℝ` be compact,
