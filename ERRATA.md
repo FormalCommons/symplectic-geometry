@@ -400,3 +400,31 @@ Each entry has this form:
   and of `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`.
   The counterexample is recorded in the theorem's docstring.
 - **Issue:** #8720.
+
+### The lower bound on the quadratic part in Lemma 4.32 (b)
+
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, §4.7, Lemma 4.32 (b), and its use for the `Q`-part in the proof of
+  Proposition 4.33.
+- **Error:** the lemma states, for the quadratic shape
+  `Q r = 1 + b r + c r²/2` with `b > 0`, `c > 1` and `r > 0`, the bound
+  "μ̄ ≥ min {1 - 1/c, b²/(1 - b²)}" on the normalized modulus of convexity.
+  Its proof only reaches `ε ≤ b²/(1 + b²)` in the last step, and the printed
+  bound is false. In the criterion of Proposition 4.30, take the point with
+  `u = 0` and `s = r`: then `r L²_{ε,2}(Q)` is
+  `(c - 1) r + (b + c r)³ - ε (b + c r)(1 + (b + c r)²)`, which tends to
+  `b (b² - ε (1 + b²))` as `r → 0`. So the modulus near `r = 0` is at most
+  `b²/(1 + b²)`. For `b = 1/2` and `c = 2` the printed bound is `1/3`, while
+  every `ε > 1/5` fails for small `r`. The proof of Proposition 4.33 quotes
+  the printed form for its `Q`-part, `(a - 1)² γ²/(16² - (a - 1)² γ²)`,
+  which should have `+` in place of `-`. Both forms are of order `γ²`, so
+  the conclusion of Proposition 4.33 is not affected.
+- **Fix:** the library does not use the book's bound. The margin of the
+  quadratic piece is `isShapeLevelMarginAt_quadratic`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ConvexShape/SpecialMargin.lean`),
+  whose hypothesis `2 c ε b ≤ b³` asks `ε` of order `b²`; it is proved from
+  `isShapeLevelMarginAt_shapeGraph_iff`. The leaf of the model handle that
+  replaces the book's shape of Proposition 4.33 has the margin `γ²/13` at
+  every point, by `isShapeLevelMarginAt_bentHandleLeaf`
+  (`Geometry/Manifold/Complex/JConvex/Surround/BentHandleLeaf.lean`).
+- **Issue:** #13244.

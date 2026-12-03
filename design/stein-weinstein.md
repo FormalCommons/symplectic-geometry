@@ -12511,7 +12511,7 @@ containing `ι '' closedBall 0 1`:
       Below `y_s`, the slope is in `Icc 0 (3 / d)` by #12494, with
       `3 / d ≤ 2 / γ`, and `σ * σ''` is `0` on the cylinder, an absolute
       constant on the turn, and `1 / 2` on the Struwe piece.
-    - `isShapeLevelMarginAt_bentHandleLeaf`: for `γ ∈ Ioo 0 (1 / 100)`
+    - `isShapeLevelMarginAt_bentHandleLeaf`: for `γ ∈ Ioc 0 (1 / 100)`
       and `0 < R`,
       `IsShapeLevelMarginAt (γ ^ 2 / 13) (shapeGraphOverR (bentHandleLeaf γ))
       (R ^ 2, bentHandleLeaf γ R ^ 2)`: the margin of
