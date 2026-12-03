@@ -607,7 +607,9 @@ an element of `ℒ ι`.
 
 - `lagrangianCrossingForm (Z Z' : Matrix (ι ⊕ ι) ι ℝ) (V : Submodule ℝ (StdSpace ι)) :
   QuadraticForm ℝ (V.comap (Matrix.toEuclideanLin Z))`,
-  `u ↦ stdForm ι (toEuclideanLin Z u) (toEuclideanLin Z' u)`. For a frame
+  `u ↦ stdForm ι (toEuclideanLin Z u) (toEuclideanLin Z' u)`, defined as Tau
+  Ceti's `(stdForm ι).lagrangianCrossingForm V (toEuclideanLin Z)
+  (toEuclideanLin Z')`. For a frame
   $Z=\binom{X}{Y}$ with derivative $Z'$ this is
   $\langle Xu,Y'u\rangle-\langle Yu,X'u\rangle$ on the $u$ with $Zu\in V$, by
   `stdForm_apply`: Robbin–Salamon's form $Q_t$ restricted to $\Lambda\cap V$.
@@ -652,20 +654,15 @@ an element of `ℒ ι`.
   `h = 0`. For the use sites, the corollary
   `lagrangianCrossingForm_mul_equivalent`, for `g : GL ι ℝ`,
   `(lagrangianCrossingForm Z Z' V).Equivalent (lagrangianCrossingForm (Z * ↑g) (Z' * ↑g + Z * h) V)`,
-  follows: the linear equivalence `w ↦ g w` of the two domains, with inverse
-  `u ↦ g⁻¹ u` (Mathlib's `LinearEquiv.ofSubmodules`), is an isometry by
-  `lagrangianCrossingForm_mul_apply` at `↑g`.
-- Naturality, `lagrangianCrossingForm_symplectic_mul_apply`: for `Ψ`
-  symplectic and `u` with `hu : toEuclideanLin Z u ∈ V`,
-  `lagrangianCrossingForm (Ψ * Z) (Ψ * Z') (V.map (toEuclideanLin Ψ)) ⟨u, _⟩ = lagrangianCrossingForm Z Z' V ⟨u, hu⟩`,
-  where the membership proof is `Submodule.mem_map_of_mem hu` after rewriting
-  `toEuclideanLin (Ψ * Z) u` as `toEuclideanLin Ψ (toEuclideanLin Z u)`,
-  again by `Matrix.toLpLin_mul_same`. The
-  two domains are the same subspace (`toEuclideanLin Ψ` is injective), and
-  the forms agree on it because `Ψ` preserves `stdForm ι`. The corollary
-  `lagrangianCrossingForm_symplectic_mul_equivalent`,
+  follows from Tau Ceti's
+  `TauCeti.SymplecticForm.lagrangianCrossingFormFrameChangeIsometryEquiv` for
+  the linear equivalence of `g`.
+- Naturality, `lagrangianCrossingForm_symplectic_mul_equivalent`: for `Ψ`
+  symplectic,
   `(lagrangianCrossingForm Z Z' V).Equivalent (lagrangianCrossingForm (Ψ * Z) (Ψ * Z') (V.map (toEuclideanLin Ψ)))`,
-  takes the identity on underlying vectors as its isometry.
+  from Tau Ceti's `TauCeti.SymplecticForm.lagrangianCrossingFormMapIsometryEquiv`
+  for `toEuclideanLin Ψ`, which preserves `stdForm ι`; its two domains are the
+  same subspace since `toEuclideanLin Ψ` is injective.
 - The use sites take signatures from
   `QuadraticMap.Equivalent.signature_eq`, and nondegeneracy from
   Tau Ceti's `QuadraticMap.IsometryEquiv.nondegenerate_iff`; the part adds no
