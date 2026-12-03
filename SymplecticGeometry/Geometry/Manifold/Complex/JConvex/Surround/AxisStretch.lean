@@ -231,6 +231,14 @@ theorem strictMonoOn_struweOverR : StrictMonoOn struweOverR (Ioi 0) := by
   exact ((strictMonoOn_struweShape one_pos le_rfl 0).mono Ioi_subset_Ici_self).invFunOn.mono
     fun v (hv : 0 < v) ↦ ⟨struweOverR v, one_lt_struweOverR hv, struweShape_struweOverR hv⟩
 
+/-- For `v > 0` and `1 ≤ x`, `struweOverR v ≤ x` exactly when `v ≤ struweShape 1 1 0 x`, as
+Struwe's shape is strictly increasing on `[1, ∞)`. -/
+theorem struweOverR_le_iff_le_struweShape {v x : ℝ} (hv : 0 < v) (hx : 1 ≤ x) :
+    struweOverR v ≤ x ↔ v ≤ struweShape 1 1 0 x := by
+  have h := (strictMonoOn_struweShape one_pos le_rfl 0).le_iff_le
+    (show struweOverR v ∈ Ici 1 from (one_lt_struweOverR hv).le) (show x ∈ Ici 1 from hx)
+  rwa [struweShape_struweOverR hv, Iff.comm] at h
+
 /-- For `v > 0`, `struweOverR v ≤ exp (v ^ 2 / 4)`, from `2 √(log x) ≤ struweShape 1 1 0 x`. -/
 theorem struweOverR_le_exp {v : ℝ} (hv : 0 < v) : struweOverR v ≤ exp (v ^ 2 / 4) := by
   have h₁ := one_lt_struweOverR hv
