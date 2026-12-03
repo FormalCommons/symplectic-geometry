@@ -91,7 +91,7 @@ namespace TauCeti.SmoothCollar.Double
 open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace
   _root_.TauCeti.Manifold.Orientation
 open _root_.TauCeti.BoundaryPushout
-  (signedDepth mem_signedDepth neg_one_lt_signedDepth signedDepth_lt_one neg_mem_signedDepth
+  (signedDepth mem_signedDepth neg_one_lt_signedDepth signedDepth_lt_one
     seamCollar isOpenEmbedding_seamCollar isLocalDiffeomorph_seamCollar)
 
 universe u
@@ -121,9 +121,10 @@ private theorem bandDepth_pos (t : signedDepth) :
   have := neg_one_lt_signedDepth t
   linarith
 
-private theorem bandDepth_eq {t : signedDepth} {r : ℝ} (hr : r < 1) (h : 1 / 2 + t / 4 = r) :
-    bandDepth t = normalIioRay ⟨r, hr⟩ :=
-  congrArg normalIioRay (Subtype.ext h)
+private theorem bandDepth_eq {t : signedDepth} {r : ℝ} (h0 : 0 ≤ r) (hr : r < 1)
+    (h : 1 / 2 + t / 4 = r) : bandDepth t = (homeomorphNormalIioOpens 1).symm ⟨r, h0, hr⟩ :=
+  Subtype.ext ((coe_normalIioRay _).trans
+    ((congrArg normalRay h).trans (coe_homeomorphNormalIioOpens_symm (ε := 1) ⟨r, h0, hr⟩).symm))
 
 private theorem isLocalDiffeomorph_bandDepth : IsLocalDiffeomorph 𝓘(ℝ) (𝓡∂ 1) ∞ bandDepth := by
   intro t
@@ -280,11 +281,9 @@ private def bandPoint (p : BandParam n W) : c.Double :=
   seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The seam-collar point `(x, t)` is the point `(-t, x)` of the band map. -/
-private theorem bandPoint_eq_bandMap (p : BandParam n W) :
-    bandPoint c p = bandMap c (-(p.2 : ℝ), p.1) := by
-  rw [bandMap_eq_seamCollar c (mem_signedDepth.1 (neg_mem_signedDepth.2 p.2.property))]
-  exact congrArg _ (Prod.ext rfl (Subtype.ext (neg_neg _).symm))
+private theorem bandPoint_def (p : BandParam n W) :
+    bandPoint c p = seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p :=
+  (rfl)
 
 private theorem isLocalDiffeomorph_bandPoint :
     IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (bandPoint c) :=
@@ -389,14 +388,14 @@ end Copy
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inlInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inlInterior c) ↔ 0 < (p.2 : ℝ) := by
-  rw [bandPoint_eq_bandMap, bandMap_mem_range_inlInterior_iff c
-    (mem_signedDepth.1 (neg_mem_signedDepth.2 p.2.property)) p.1, neg_lt_zero]
+  rw [bandPoint_def]
+  exact seamCollar_mem_range_inlInterior_iff c p
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandPoint_mem_range_inrInterior_iff (p : BandParam n W) :
     bandPoint c p ∈ range (inrInterior c) ↔ (p.2 : ℝ) < 0 := by
-  rw [bandPoint_eq_bandMap, bandMap_mem_range_inrInterior_iff c
-    (mem_signedDepth.1 (neg_mem_signedDepth.2 p.2.property)) p.1, neg_pos]
+  rw [bandPoint_def]
+  exact seamCollar_mem_range_inrInterior_iff c p
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(x, t₀)`, the parameter `t` lies in an open set `U` and the affine map `t ↦ a + b t`
@@ -423,12 +422,9 @@ private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
       inlInterior c (bandInterior c (bandParamAffine (-2) 4 p)) = bandPoint c p := by
   filter_upwards [eventually_bandParamAffine (a := -2) (b := 4) (s₀ := inlRef)
     (by norm_num [inlRef]) isOpen_Ioi (show (inlRef : ℝ) ∈ Ioi 0 by norm_num [inlRef]) x]
-    with p ⟨hp, hA⟩
-  rw [inlInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_eq_bandMap,
-    bandMap_of_nonpos c (neg_nonpos.2 (le_of_lt hp))
-      (by have := signedDepth_lt_one p.2; linarith),
-    bandDepth_eq (r := -(-(p.2 : ℝ))) (by have := signedDepth_lt_one p.2; linarith)
-      (by rw [hA]; ring)]
+    with ⟨y, s⟩ ⟨hp, hA⟩
+  rw [inlInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_def,
+    seamCollar_eq_inl c y hp.le, bandDepth_eq hp.le (signedDepth_lt_one s) (by rw [hA]; ring)]
 
 /-- Near `(x, -2/5)`, the band point is `c (x, 1/2 + (-4 t - 2)/4) = c (x, -t)` of the second
 copy. -/
@@ -437,12 +433,10 @@ private theorem eventually_inrInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
       inrInterior c (bandInterior c (bandParamAffine (-2) (-4) p)) = bandPoint c p := by
   filter_upwards [eventually_bandParamAffine (a := -2) (b := -4) (s₀ := inrRef)
     (by norm_num [inrRef]) isOpen_Iio (show (inrRef : ℝ) ∈ Iio 0 by norm_num [inrRef]) x]
-    with p ⟨hp, hA⟩
-  rw [inrInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_eq_bandMap,
-    bandMap_of_nonneg c (neg_nonneg.2 (le_of_lt hp))
-      (by have := neg_one_lt_signedDepth p.2; linarith),
-    bandDepth_eq (r := -(p.2 : ℝ)) (by have := neg_one_lt_signedDepth p.2; linarith)
-      (by rw [hA]; ring)]
+    with ⟨y, s⟩ ⟨hp, hA⟩
+  rw [inrInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_def,
+    seamCollar_eq_inr c y hp.le,
+    bandDepth_eq (neg_nonneg.2 hp.le) (by linarith [neg_one_lt_signedDepth s]) (by rw [hA]; ring)]
 
 /-- The parameters `(x, t)` with `0 < t` carry into the first copy preserving orientation, from
 the band orientation to `o`. -/
@@ -533,14 +527,13 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem range_seamIncl_union_iUnion_range_cond :
     range (seamIncl c) ∪ ⋃ b, range (cond b (inlInterior c) (inrInterior c)) = univ := by
   refine eq_univ_of_forall fun z ↦ ?_
-  rcases (range_inlInterior_union_range_inrInterior_union c ▸ mem_univ z :
-    z ∈ range (inlInterior c) ∪ range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ))
-    with (hz | hz) | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
+  rcases (range_inlInterior_union_range_inrInterior_union_range_seamCollar c ▸ mem_univ z :
+    z ∈ range (inlInterior c) ∪ range (inrInterior c) ∪ range (α := c.Double)
+      (seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)))
+    with (hz | hz) | ⟨p, rfl⟩
   · exact .inr (mem_iUnion.2 ⟨true, hz⟩)
   · exact .inr (mem_iUnion.2 ⟨false, hz⟩)
-  · refine .inl ⟨remodelBand n W (x, ⟨-s, neg_mem_signedDepth.2 (mem_signedDepth.2 hs)⟩), ?_⟩
-    rw [seamIncl_remodelBand, bandPoint_eq_bandMap]
-    exact congrArg (bandMap c) (Prod.ext (neg_neg s) rfl)
+  · exact .inl ⟨remodelBand n W p, by rw [seamIncl_remodelBand, bandPoint_def]⟩
 
 /-- Where the band meets a copy of the interior, they carry the band orientation and `o` on the
 first copy, `-o` on the second, to the same tangent orientation of the double. -/
