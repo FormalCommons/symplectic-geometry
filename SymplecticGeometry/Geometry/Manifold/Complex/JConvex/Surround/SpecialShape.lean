@@ -80,6 +80,7 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   `Real.iteratedDeriv_two_sqrt_mul_sq_add` (with `c = ℓ²`),
   `SymplecticGeometry.iteratedDeriv_two_quadratic` and
   `SymplecticGeometry.iteratedDeriv_two_linear`.
+  The quadratic shape has derivative `b + c r / ℓ` (`SymplecticGeometry.deriv_quadratic`).
 
 * The crossings of these three shapes on `(0, ∞)`. `√(ℓ² + a r²)` and `ℓ + d r` meet only at
   `2 ℓ d / (a - d²)` (`SymplecticGeometry.sqrt_eq_linear_iff`), and `ℓ + b r + c r² / (2 ℓ)` and
@@ -752,6 +753,16 @@ end Struwe
 theorem iteratedDeriv_two_linear (ℓ d r : ℝ) : iteratedDeriv 2 (fun r ↦ ℓ + d * r) r = 0 := by
   simpa [smul_eq_mul, mul_comm] using congrFun (iteratedDeriv_two_const_add_smul (𝕜 := ℝ) ℓ d) r
 
+/-- The derivative of the quadratic shape `r ↦ ℓ + b r + c r² / (2 ℓ)` is `b + c r / ℓ`. -/
+theorem deriv_quadratic (ℓ b c r : ℝ) :
+    deriv (fun r ↦ ℓ + b * r + c * r ^ 2 / (2 * ℓ)) r = b + c * r / ℓ := by
+  have e : (fun r ↦ ℓ + b * r + c * r ^ 2 / (2 * ℓ)) =
+      fun r ↦ ℓ + b * r + c / (2 * ℓ) * r ^ 2 := by
+    ext r
+    ring
+  rw [e, (hasDerivAt_quadratic _ _ _ r).deriv]
+  ring
+
 /-- The second derivative of the quadratic shape `r ↦ ℓ + b r + c r² / (2 ℓ)` is `c / ℓ`. -/
 theorem iteratedDeriv_two_quadratic (ℓ b c r : ℝ) :
     iteratedDeriv 2 (fun r ↦ ℓ + b * r + c * r ^ 2 / (2 * ℓ)) r = c / ℓ := by
@@ -812,8 +823,7 @@ theorem isConvexShapeAt_quadratic {ℓ b c r : ℝ} (hℓ : 0 < ℓ) (hb : 0 ≤
     ext r
     ring
   have h₁ : deriv (fun r ↦ ℓ + b * r + c / (2 * ℓ) * r ^ 2) r = b + c * r / ℓ := by
-    rw [(hasDerivAt_quadratic _ _ _ r).deriv]
-    field_simp
+    rw [← e, deriv_quadratic]
   have h₂ : iteratedDeriv 2 (fun r ↦ ℓ + b * r + c / (2 * ℓ) * r ^ 2) r = c / ℓ := by
     rw [← e, iteratedDeriv_two_quadratic]
   have hχ : ℓ < ℓ + b * r + c / (2 * ℓ) * r ^ 2 := by
