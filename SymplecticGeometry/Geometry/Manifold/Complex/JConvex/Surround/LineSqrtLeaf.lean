@@ -6,10 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
 
 /-!
 # The profile from a line to the standard leaf
@@ -41,11 +44,21 @@ and `Q` cross, are those of the design, as are the joins: explicit smoothed maxi
 * `ψ - r ψ'` is antitone on `[0, ∞)` (`SymplecticGeometry.antitoneOn_lineSqrtLeaf_sub_mul_deriv`,
   from the general `ConvexOn.antitoneOn_sub_mul_deriv`), equal to `1` on `(-∞, x / 2]` and to
   `1 / S r` from `γ / 2` on.
+* The margin (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtLeaf`): at every `r > 0` the
+  leaf `R = ψ r` has the margin `b² / 65` of `SymplecticGeometry.IsShapeLevelMarginAt`.
+  This is the margin `min (c - 1) (b²) / (2 c)` of `Q`
+  (`SymplecticGeometry.isShapeLevelMarginAt_quadratic`). The line has it on `(0, D³ / 2]`
+  (`SymplecticGeometry.isShapeLevelMarginAt_linear` with `θ = 1 / 2`, as `b ≤ D ≤ 2 b`,
+  `SymplecticGeometry.lineSqrtLeafSlope_mem_Icc`), which contains
+  the radii `r < 2 x` where `Q ≤ L + w₁`, and `S` has `63 / 128`. The joins keep it by
+  `SymplecticGeometry.isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`, since there
+  `w₁ ≤ x / 4`, `w₂ ≤ γ / 16` and all slopes are at most `1`.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  §4.7, Lemmas 4.17, 4.18, 4.19 and Remark 4.20.
+  §4.7, Lemmas 4.17, 4.18, 4.19 and Remark 4.20; for the margin, Lemma 4.32 (a), (b),
+  (e), measured as in Proposition 4.30.
 -/
 
 public section
@@ -502,6 +515,131 @@ theorem lineSqrtLeaf_sub_mul_deriv_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : γ
   have hsq := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + 64 * r ^ 2)
   field_simp
   linarith
+
+/-! ### The margin -/
+
+/-- For `γ ∈ (0, 1 / 100]`, `b ≤ D ≤ 2 b`, with `b = lineSqrtLeafQuadSlope γ` and
+`D = lineSqrtLeafSlope γ`. -/
+theorem lineSqrtLeafSlope_mem_Icc (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    lineSqrtLeafSlope γ ∈ Icc (lineSqrtLeafQuadSlope γ) (2 * lineSqrtLeafQuadSlope γ) := by
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  rw [lineSqrtLeafSlope_def]
+  have h₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
+  constructor <;> nlinarith [pow_pos hb 3, h₂]
+
+private theorem deriv_quadratic_lineSqrtLeaf (γ r : ℝ) :
+    deriv (fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) r =
+      lineSqrtLeafQuadSlope γ + 65 / 2 * r := by
+  simpa using deriv_quadratic 1 (lineSqrtLeafQuadSlope γ) (65 / 2) r
+
+private theorem deriv_sqrt_lineSqrtLeaf (r : ℝ) :
+    deriv (fun r : ℝ ↦ √(1 + 64 * r ^ 2)) r = 64 * r / √(1 + 64 * r ^ 2) := by
+  simpa only [add_comm (1 : ℝ)] using deriv_sqrt_mul_sq_add 64 1 r
+
+/-- For `γ ∈ (0, 1 / 100]` and `0 < r ≤ D³ / 2`, the line `1 + D r` of `lineSqrtLeaf γ` has the
+margin `b ² / 65`, `b = lineSqrtLeafQuadSlope γ`, `D = lineSqrtLeafSlope γ`. -/
+private theorem isShapeLevelMarginAt_linear_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hr : 0 < r) (hrD : r ≤ lineSqrtLeafSlope γ ^ 3 / 2) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65)
+      (shapeGraph fun r ↦ 1 + lineSqrtLeafSlope γ * r)
+      ((1 + lineSqrtLeafSlope γ * r) ^ 2, r ^ 2) := by
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  have hD := lineSqrtLeafSlope_mem_Icc hγ
+  have hD₀ : 0 < lineSqrtLeafSlope γ := hb.trans_le hD.1
+  refine (isShapeLevelMarginAt_linear (θ := 1 / 2) one_pos hD₀ hr (by linarith)).mono ?_
+  have hbD : lineSqrtLeafQuadSlope γ ^ 2 ≤ lineSqrtLeafSlope γ ^ 2 := pow_le_pow_left₀ hb.le hD.1 2
+  have hb₂ : lineSqrtLeafQuadSlope γ ^ 2 ≤ 1 / 625 := by nlinarith
+  rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_right hb₂ (sq_nonneg (lineSqrtLeafSlope γ))]
+
+/-- For `γ ∈ (0, 1 / 100]` and `r > 0`, the quadratic piece of `lineSqrtLeaf γ` has the margin
+`b ² / 65`, `b = lineSqrtLeafQuadSlope γ`: the `min (c - 1) (b²) / (2 c)` of
+`isShapeLevelMarginAt_quadratic` at `c = 65 / 2`. -/
+private theorem isShapeLevelMarginAt_quadratic_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hr : 0 < r) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65)
+      (shapeGraph fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2)
+      ((1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) ^ 2, r ^ 2) := by
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  simpa only [mul_one] using isShapeLevelMarginAt_quadratic (ℓ := 1) (c := 65 / 2) one_pos hb.le
+    (by norm_num) hr (by nlinarith) (le_of_eq (by ring))
+
+/-- For `γ ∈ (0, 1 / 100]` and `r > 0`, `√(1 + 64 r²)` has the margin `b ² / 65`,
+`b = lineSqrtLeafQuadSlope γ`, below its own `63 / 128`. -/
+private theorem isShapeLevelMarginAt_sqrt_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0 < r) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65)
+      (shapeGraph fun r : ℝ ↦ √(1 + 64 * r ^ 2)) (√(1 + 64 * r ^ 2) ^ 2, r ^ 2) := by
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  rw [sq_sqrt (by positivity)]
+  simpa only [one_pow] using (isShapeLevelMarginAt_sqrt (ℓ := 1) (a := 64) (by norm_num) hr).mono
+    (by nlinarith : lineSqrtLeafQuadSlope γ ^ 2 / 65 ≤ (64 - 1) / (2 * 64))
+
+/-- **The margin of `lineSqrtLeaf`.** For `γ ∈ (0, 1 / 100]` and every `r > 0`, the leaf
+`R = lineSqrtLeaf γ r` has the margin `b ² / 65`, `b = lineSqrtLeafQuadSlope γ`, at the point
+over `r`. This is the margin of its quadratic piece; the line `1 + D r` has it too where the first
+join depends on it (`r < 2 x`), and `√(1 + 64 r²)` has a larger one. -/
+theorem isShapeLevelMarginAt_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (hr : 0 < r) :
+    IsShapeLevelMarginAt (lineSqrtLeafQuadSlope γ ^ 2 / 65) (shapeGraph (lineSqrtLeaf γ))
+      (lineSqrtLeaf γ r ^ 2, r ^ 2) := by
+  have hγb := lineSqrtLeafQuadSlope_def γ
+  have hb := lineSqrtLeafQuadSlope_pos hγ.1
+  have hb₁ := lineSqrtLeafQuadSlope_le hγ.2
+  have hx := lineSqrtLeafCrossing_pos hγ.1
+  have hxb := lineSqrtLeafCrossing_le hγ.1.le hγ.2
+  have hxd := lineSqrtLeafCrossing_def γ
+  have hD := lineSqrtLeafSlope_mem_Icc hγ
+  have hD₀ : 0 < lineSqrtLeafSlope γ := hb.trans_le hD.1
+  -- `b³ ≤ D³`, so the line has its margin up to `2 x = b³ / 2`.
+  have hbD : lineSqrtLeafQuadSlope γ ^ 3 ≤ lineSqrtLeafSlope γ ^ 3 :=
+    pow_le_pow_left₀ hb.le hD.1 3
+  have hL : ContDiffAt ℝ 2 (fun r ↦ 1 + lineSqrtLeafSlope γ * r) r := by fun_prop
+  have hQ : ContDiffAt ℝ 2 (fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) r := by
+    fun_prop
+  have hQ₀ : 0 < 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2 := by positivity
+  have hQ' : 0 < deriv (fun r ↦ 1 + lineSqrtLeafQuadSlope γ * r + 65 / 2 * r ^ 2 / 2) r := by
+    rw [deriv_quadratic_lineSqrtLeaf]; positivity
+  have hS₀ : 1 ≤ √(1 + 64 * r ^ 2) := one_le_sqrt.2 (by nlinarith)
+  rcases lineSqrtLeaf_eventuallyEq hγ r with ⟨h₁, h⟩ | ⟨h₁, h⟩ | ⟨h₁, h⟩ | ⟨-, h⟩ <;>
+    rw [h.eq_of_nhds] <;>
+    refine IsShapeLevelMarginAt.congr_of_eventuallyEq ?_ (h.shapeGraph hr.le _)
+  · exact isShapeLevelMarginAt_linear_lineSqrtLeaf hγ hr (by linarith)
+  · have hw := lineSqrtLeaf_width₁_pos hγ.1
+    refine isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp hL hQ hr hw
+      (by positivity) (fun hle ↦ ?_) (fun _ ↦ isShapeLevelMarginAt_quadratic_lineSqrtLeaf hγ hr)
+      (fun _ ↦ ⟨by positivity, hQ₀, by simpa using hD₀, hQ', ?_⟩)
+    · -- Where `Q ≤ L + w₁`, `r < 2 x`.
+      have h2x : r < 2 * lineSqrtLeafCrossing γ := by
+        by_contra hge
+        have := linear_add_le_quadratic_lineSqrtLeaf hγ.1 (not_lt.1 hge)
+        nlinarith [sq_nonneg (lineSqrtLeafCrossing γ)]
+      exact isShapeLevelMarginAt_linear_lineSqrtLeaf hγ hr (by linarith)
+    · -- `w₁ ≤ x / 4 < r` and both slopes are at most `1`.
+      rw [deriv_quadratic_lineSqrtLeaf]
+      have hw₁ : 65 / 2 * lineSqrtLeafCrossing γ ^ 2 / 16 ≤ lineSqrtLeafCrossing γ / 4 := by
+        nlinarith
+      have hL' : deriv (fun r ↦ 1 + lineSqrtLeafSlope γ * r) r = lineSqrtLeafSlope γ := by simp
+      have hd : lineSqrtLeafSlope γ + (lineSqrtLeafQuadSlope γ + 65 / 2 * r) ≤ 2 := by
+        linarith [h₁.2, hD.2, hγ.2]
+      rw [hL']
+      nlinarith [mul_le_mul hw₁ hd (by positivity) (by positivity), h₁.1]
+  · have hw := lineSqrtLeaf_width₂_pos hγ.1
+    refine isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp hQ contDiff_sqrt_one_add.contDiffAt
+      hr hw (by positivity) (fun _ ↦ isShapeLevelMarginAt_quadratic_lineSqrtLeaf hγ hr)
+      (fun _ ↦ isShapeLevelMarginAt_sqrt_lineSqrtLeaf hγ hr)
+      (fun _ ↦ ⟨hQ₀, by positivity, hQ', by rw [deriv_sqrt_lineSqrtLeaf]; positivity, ?_⟩)
+    -- `w₂ ≤ γ / 16 < r` and both slopes are at most `1`.
+    rw [deriv_quadratic_lineSqrtLeaf, deriv_sqrt_lineSqrtLeaf]
+    have hS' : 64 * r / √(1 + 64 * r ^ 2) ≤ 1 :=
+      (div_le_one (by positivity)).2 (by nlinarith [h₁.2, hγ.2])
+    have hw₂ : γ * lineSqrtLeafQuadSlope γ / 64 ≤ γ / 16 := by nlinarith [hγ.1]
+    have hd : lineSqrtLeafQuadSlope γ + 65 / 2 * r + 64 * r / √(1 + 64 * r ^ 2) ≤ 2 := by
+      nlinarith [h₁.2, hγ.2]
+    nlinarith [mul_le_mul hw₂ hd (by positivity) (by linarith [hγ.1]), h₁.1]
+  · exact isShapeLevelMarginAt_sqrt_lineSqrtLeaf hγ hr
 
 end SymplecticGeometry
 
