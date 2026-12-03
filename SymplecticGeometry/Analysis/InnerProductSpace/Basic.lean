@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.Analysis.InnerProductSpace.Complex
+import TauCeti.Analysis.InnerProductSpace.LinearMap
 import TauCeti.Analysis.Normed.Module.Dual.Basic
 import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 import TauCeti.LinearAlgebra.Complex.Module
@@ -36,7 +37,9 @@ Facts about inner product spaces that complement Mathlib's
   orthogonal almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule`
   (Tau Ceti's `real_inner_ofComplexModule_ofComplexModule`), and the proofs rest on Tau Ceti's
   `TauCeti.real_inner_I_smul_left`, `TauCeti.AlmostComplexStructure.inner_apply_self` and
-  `Complex.re_smul_add_im_smul`.
+  `Complex.re_smul_add_im_smul`. The last one is Tau Ceti's
+  `LinearMap.inner_map_map_of_norm_map_eq_mul` for multiplication by `c`, stated for `c • u`
+  on a space whose inner product is only real.
 * `norm_add_I_smul_eq_norm_sub_I_smul`: on such a space of complex dimension one, if `a` and `b`
   are orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`.
 * `eq_I_mul_real_inner_smul_of_real_inner_eq_zero`: on such a space of complex dimension one, a
@@ -222,11 +225,8 @@ theorem real_inner_I_smul_complex_smul (c : ℂ) (u : L) :
 vectors by a complex number `c` multiplies their real inner product by `‖c‖ ^ 2`. -/
 theorem real_inner_complex_smul_complex_smul (c : ℂ) (u v : L) :
     ⟪c • u, c • v⟫ = ‖c‖ ^ 2 * ⟪u, v⟫ := by
-  rw [real_inner_complex_smul_right, real_inner_comm, real_inner_complex_smul_right, smul_smul,
-    real_inner_comm v, real_inner_complex_smul_right, Complex.sq_norm, Complex.normSq_apply]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, one_mul,
-    zero_sub, zero_add, real_inner_comm u v]
-  ring
+  simpa using (DistribSMul.toLinearMap ℝ L c).inner_map_map_of_norm_map_eq_mul
+    (c := ‖c‖) (norm_smul c) u v
 
 /-- Let `L` be a complex line whose norm comes from a real inner product. If `a` and `b` are both
 orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`: both are imaginary multiples of
