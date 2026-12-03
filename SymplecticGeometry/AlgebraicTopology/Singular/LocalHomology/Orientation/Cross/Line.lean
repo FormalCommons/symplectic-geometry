@@ -280,11 +280,9 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
   -- `h₁` comes from Tau Ceti's statement through the singular homology functor, and its terms
   -- match those of the goal only up to unfolding: hence `erw`.
   erw [← h₁]
-  have h₂ := ConcreteCategory.congr_hom
-    (SSetPair.homologyπ_coefficient_naturality (TopPair.toSSetPair.obj
-      (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0}))
-      (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 1))
-  simp only [ConcreteCategory.comp_apply, ← TopPair.singularHomologyCoefficientMap_def] at h₂
+  have h₂ := TopPair.singularHomologyπFst_coefficient_naturality_apply
+    (TopPair.ofSubset (X := TopCat.of ({0}ᶜ : Set (F × ℝ))) {x | (x : F × ℝ).1 ≠ 0})
+    (ModuleCat.uliftTensorSelfIso ℤ).hom (m + 1)
   -- The homology of `(F × ℝ) ∖ {0}` is that of the subspace of `(F × ℝ, (F × ℝ) ∖ {0})` and that
   -- of the ambient space of the next pair, which agree only up to unfolding: hence `erw`.
   erw [h₂]
