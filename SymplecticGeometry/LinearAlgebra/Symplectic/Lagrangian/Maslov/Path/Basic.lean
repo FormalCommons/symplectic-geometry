@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Subpath
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Basic
 public import TauCeti.Analysis.Matrix.UnitaryGroup.Maslov.Localization
-public import TauCeti.Analysis.Matrix.UnitaryGroup.Maslov.Multiplicity
+public import TauCeti.Analysis.Matrix.UnitaryGroup.Maslov.Pair
 public import TauCeti.LinearAlgebra.TotallyReal.Maslov.Transverse
 import TauCeti.Analysis.Matrix.UnitaryGroup.Maslov.Transverse
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
@@ -39,6 +39,9 @@ Tau Ceti's index of paths of unitary frames.
 * `pathMaslovIndex_map_unitaryFrame`: on the path framed by a path `δ` of unitary matrices, the
   index relative to `{y = 0}` is Tau Ceti's `Matrix.UnitaryGroup.maslovIndex δ`; every path has
   such a frame (`exists_maslovIndex_eq_pathMaslovIndex`), since `unitaryFrame` is a fibration.
+  Relative to `unitaryFrame W`, the index is Tau Ceti's pair index
+  `Matrix.UnitaryGroup.pairMaslovIndex` of a frame of the path and the constant path at `W`
+  (`pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex`).
 * Homotopy invariance with fixed endpoints (`pathMaslovIndex_eq_of_homotopic`), catenation
   (`pathMaslovIndex_trans`, `pathMaslovIndex_eq_subpath_add`), reversal
   (`pathMaslovIndex_symm`) and constant paths (`pathMaslovIndex_refl`).
@@ -204,6 +207,17 @@ theorem pathMaslovIndex_unitaryFrame_eq_maslovIndex {Λ Λ' : ℒ ι} (γ : Path
   rw [pathMaslovIndex_eq_souriauIndex γ rfl, ← souriauIndex_map_unitaryFrame]
   exact souriauIndex_congr _ _ fun t ↦ by simp [unitaryFrame_mul, hδ]
 
+/-- If `δ` is a path of unitary frames of `γ`, the index of `γ` relative to `unitaryFrame W` is
+Tau Ceti's index `Matrix.UnitaryGroup.pairMaslovIndex` of the pair formed by `δ` and the constant
+path at `W`: the index relative to a fixed Lagrangian is the pair index with a constant second
+path. -/
+theorem pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex {Λ Λ' : ℒ ι} (γ : Path Λ Λ')
+    {U U' : unitaryGroup ι ℂ} (δ : Path U U') (hδ : ∀ t, unitaryFrame (δ t) = γ t)
+    (W : unitaryGroup ι ℂ) :
+    pathMaslovIndex γ (unitaryFrame W) = UnitaryGroup.pairMaslovIndex δ (Path.refl W) := by
+  rw [pathMaslovIndex_unitaryFrame_eq_maslovIndex γ δ hδ]
+  exact (UnitaryGroup.pairMaslovIndex_eq_maslovIndex _ _ _ fun t ↦ by simp).symm
+
 /-- If `δ` is a path of unitary frames of `γ`, the index of `γ` relative to `{y = 0}` is Tau Ceti's
 index of `δ`. -/
 theorem pathMaslovIndex_horizontal_eq_maslovIndex {Λ Λ' : ℒ ι} (γ : Path Λ Λ')
@@ -296,14 +310,12 @@ theorem pathMaslovIndex_sum {Λ₀ Λ₁ : ℒ ι} {Λ₀' Λ₁' : ℒ κ} (γ 
   obtain ⟨W', rfl⟩ := unitaryFrame_surjective V'
   obtain ⟨_, δ, hδ⟩ := exists_path_lift_unitaryFrame γ (unitaryFrame_surjective _).choose_spec
   obtain ⟨_, δ', hδ'⟩ := exists_path_lift_unitaryFrame γ' (unitaryFrame_surjective _).choose_spec
-  rw [pathMaslovIndex_unitaryFrame_eq_maslovIndex γ δ hδ,
-    pathMaslovIndex_unitaryFrame_eq_maslovIndex γ' δ' hδ', sum_unitaryFrame,
-    pathMaslovIndex_unitaryFrame_eq_maslovIndex _ ((δ.prod δ').map UnitaryGroup.continuous_sum)
-      (fun t ↦ by simp [← sum_unitaryFrame, hδ, hδ']),
-    ← UnitaryGroup.maslovIndex_sum]
-  exact UnitaryGroup.maslovIndex_eq_of_souriau_eq _ _ fun t ↦ by
-    rw [Path.map_coe, Function.comp_apply, Path.map_coe, Function.comp_apply, ← map_inv, ← map_mul]
-    simp
+  rw [pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex γ δ hδ,
+    pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex γ' δ' hδ', sum_unitaryFrame,
+    pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex _
+      ((δ.prod δ').map UnitaryGroup.continuous_sum) (fun t ↦ by simp [← sum_unitaryFrame, hδ, hδ']),
+    ← UnitaryGroup.pairMaslovIndex_sum]
+  exact UnitaryGroup.pairMaslovIndex_eq_of_souriau_eq (fun _ ↦ rfl) fun _ ↦ by simp
 
 /-- **The zero axiom.** If the intersections `γ t ∩ V` all have the same dimension, the index of
 `γ` relative to `V` is zero. -/
@@ -313,10 +325,9 @@ theorem pathMaslovIndex_eq_zero_of_finrank_eq {Λ Λ' : ℒ ι} (γ : Path Λ Λ
     pathMaslovIndex γ V = 0 := by
   obtain ⟨W, rfl⟩ := unitaryFrame_surjective V
   obtain ⟨_, δ, hδ⟩ := exists_path_lift_unitaryFrame γ (unitaryFrame_surjective _).choose_spec
-  rw [pathMaslovIndex_unitaryFrame_eq_maslovIndex γ δ hδ]
-  refine UnitaryGroup.maslovIndex_eq_zero_of_finrank_eq _ (k := k) fun t ↦ ?_
-  rw [← finrank_unitaryFrame_inf_horizontal, Path.map_coe, Function.comp_apply,
-    unitaryFrame_mul, hδ, ← finrank_inf_unitaryFrame, h]
+  rw [pathMaslovIndex_unitaryFrame_eq_pairMaslovIndex γ δ hδ]
+  refine UnitaryGroup.pairMaslovIndex_eq_zero_of_finrank_eq _ _ (k := k) fun t ↦ ?_
+  rw [Path.refl_apply, ← finrank_unitaryFrame_inf_unitaryFrame, hδ, h]
 
 /-- Let `γ` be a path of Lagrangians that are the graphs `{(x, A t x)}` of real matrices `A t`.
 Then `γ` is framed by a path `δ` of unitary matrices whose
