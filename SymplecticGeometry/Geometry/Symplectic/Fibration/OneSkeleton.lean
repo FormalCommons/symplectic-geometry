@@ -281,7 +281,7 @@ end Concat
 section Disc
 
 variable [IsManifold IM ∞ M] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpace F]
-  [ChartedSpace HF F] [IsManifold IF ∞ F] [BoundarylessManifold IF F] [T2Space F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] [T2Space F]
   {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
 
 /-- **Loops bounding a disc in the base set have no loop transgression.** Let `Φ` be a symplectic
@@ -343,7 +343,7 @@ section Base
 
 variable [IsManifold IM ∞ M] [FiniteDimensional ℝ EB] [IB.Boundaryless] [IsManifold IB ∞ B]
   [T2Space B] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpace F] [ChartedSpace HF F]
-  [IsManifold IF ∞ F] [BoundarylessManifold IF F] [T2Space F]
+  [IsManifold IF ∞ F] [T2Space F]
   {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
   {U : TopologicalSpace.Opens B}
 
@@ -395,7 +395,7 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
   {F : Type} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
-  [BoundarylessManifold IF F] [T2Space F]
+  [T2Space F]
   {proj : M → B} {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Trivialization F proj}
   {U : TopologicalSpace.Opens B}
 

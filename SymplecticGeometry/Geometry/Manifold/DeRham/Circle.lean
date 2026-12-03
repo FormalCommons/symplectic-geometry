@@ -369,13 +369,10 @@ theorem singularKronecker_singularCohomologyMap_angularClass (u : C^∞⟮I, M; 
           Circle.angularClass) c =
       Multiplicative.toAdd (circlePeriodHom I M u) c := by
   have hu : ContMDiff I (𝓡 1) 2 u := u.contMDiff.of_le (by simp)
-  have hclosed : mextDeriv circleAngularForm = 0 := by
-    simpa only [coe_circleAngularClosedForm] using
-      (mem_closedForms (𝓡 1) _).mp circleAngularClosedForm.property
   have h := Circle.homologyPeriodHom_circleAngularForm_eq_singularKronecker_angularClass_mul
     (ContinuousMap.singularHomologyMap ℤ 1 ⟨u, hu.continuous⟩ c)
   rw [homologyPeriodHom_singularHomologyMap hu (isSmoothForm_circleAngularForm.of_le (by simp))
-    hclosed, mpullback_circleAngularForm, homologyPeriodHom_circleLogDeriv,
+    mextDeriv_circleAngularForm, mpullback_circleAngularForm, homologyPeriodHom_circleLogDeriv,
     ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_tensorUnit_map] at h
   refine Int.cast_injective (α := ℝ) ?_
   rw [TopCat.singularKronecker_naturality]
