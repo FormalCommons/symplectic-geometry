@@ -18,7 +18,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import TauCeti.Geometry.Manifold.VectorBundle.Translate
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
-import TauCeti.Geometry.Manifold.DifferentialForm.Flow.TimeDependent
+import TauCeti.Geometry.Contact.Hamiltonian.TimeDependent
 
 /-!
 # Contact vector fields and their Hamiltonians
@@ -41,14 +41,12 @@ contact vector fields, the smooth vector fields preserving `ker α`, by `f ↦ X
   (`TauCeti.SmoothForm.IsContactForm.reebVectorField_eq_contactHamiltonianVectorField_of_eq_smul`);
   the identity map carries the coorientation of `α` to that of `f⁻¹ α` exactly when `f` is
   positive (`Diffeomorph.preservesCoorientation_refl_iff_pos`, for any nowhere vanishing
-  one-form `α`);
-* on a boundaryless Hausdorff manifold, the time-dependent flow `φ_{s,t}` of the contact
-  Hamiltonian vector fields of a jointly `C³` time-dependent function `f_t` rescales the form:
-  `(φ_{s,t}^* α)ₓ = exp (∫ₛᵗ (R f_u)(φ_{s,u} x) du) • αₓ` wherever the flow is defined
-  (`TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul`).
+  one-form `α`).
 
 The theorem `TauCeti.SmoothForm.IsContactForm.contactVectorFields_correspondence` collects these
-statements.
+statements, together with Tau Ceti's rescaling of `α` by the time-dependent flow of the contact
+Hamiltonian vector fields of a time-dependent function
+(`TauCeti.SmoothForm.IsContactForm.mpullback_timeDependentFlowOf_contactHamiltonianVectorField`).
 
 The file extends Tau Ceti's file of the same path, in its namespace. The multiplier of a contact
 vector field comes from Tau Ceti's
@@ -66,15 +64,6 @@ of
 `TauCeti.SmoothForm.IsContactForm.mfderiv_contactHamiltonianVectorField_inv`, which needs `f⁻¹ α`
 to be contact; this file proves that too, with
 `TauCeti.SmoothForm.isContactForm_iff_of_eq_smul`.
-
-The joint regularity of `X_{f_p}` adapts Tau Ceti's
-`TauCeti.SmoothForm.IsContactForm.contMDiff_contactHamiltonianVectorField` to a parameter, as
-Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_hamiltonianVectorField_uncurry` does
-for symplectic Hamiltonian fields: the inverse contact flat map, composed with the projection
-`N × M → M`, applied to `(f + R f) α - df`. The rescaling formula is the time-dependent analogue
-of Tau Ceti's `TauCeti.SmoothForm.IsContactHamiltonianVectorField.mpullback_flowOf_apply`. It
-applies Tau Ceti's `TauCeti.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul` to
-`L_{X_{f_u}} α = (R f_u) α`.
 
 ## References
 
@@ -158,35 +147,6 @@ theorem reebVectorField_eq_contactHamiltonianVectorField_of_eq_smul {f : M → �
     (fun y ↦ by rw [mfderiv_id, ContinuousLinearMap.coe_id']; exact Function.bijective_id) hu hu₀
     (fun y ↦ by rw [coe_mpullback, TauCeti.mpullback_id, Pi.inv_apply]; exact hβ y) x
   rwa [inv_inv, mfderiv_id, ContinuousLinearMap.id_apply, id_eq, eq_comm] at h
-
-/-! ### Time-dependent contact Hamiltonians -/
-
-/-- **Time-dependent contact Hamiltonian flows rescale the contact form.** Let `α` be a contact
-form with Reeb field `R` on a boundaryless Hausdorff manifold, let `f : ℝ → M → ℝ` be a jointly
-`C³` time-dependent function, and let `X t` be the contact Hamiltonian vector field of `f t`.
-Wherever the time-dependent flow `φ_{s,t}` of `X` from `(s, x)` is defined up to time `t`,
-`(φ_{s,t}^* α)ₓ = exp (∫ₛᵗ (R f_u)(φ_{s,u} x) du) • αₓ`. -/
-theorem mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul [I.Boundaryless] [T2Space M]
-    {f : ℝ → M → ℝ} (hf : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ) 3 (Function.uncurry f))
-    {X : ℝ → (x : M) → TangentSpace I x}
-    (hX : ∀ t, α.IsContactHamiltonianVectorField (f t) (X t)) {s t : ℝ} {x : M}
-    (hx : ((s, t), x) ∈ timeDependentFlowDomain X) :
-    TauCeti.mpullback I I (timeDependentFlowOf X s t) α.val x =
-      Real.exp (∫ u in s..t, mvfderiv I (f u) (timeDependentFlowOf X s u x)
-        (α.reebVectorField (timeDependentFlowOf X s u x))) • α.val x := by
-  have hXe : X = fun t ↦ α.contactHamiltonianVectorField (f t) :=
-    funext fun t ↦ hα.isContactHamiltonianVectorField_iff_eq.1 (hX t)
-  have hX2 : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)) := by
-    rw [hXe]
-    exact hα.contMDiff_contactHamiltonianVectorField_uncurry (by simp) (by norm_num [hf])
-  have hXu (u : ℝ) : MDifferentiable I I.tangent (fun y ↦ (⟨y, X u y⟩ : TangentBundle I M)) :=
-    (hX2.comp ((contMDiff_const (c := u)).prodMk contMDiff_id)).mdifferentiable two_ne_zero
-  exact TauCeti.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul (hX2.of_le one_le_two)
-    (g := fun u y ↦ mvfderiv I (f u) y (α.reebVectorField y))
-    (hα.contMDiff_mvfderiv_reebVectorField_uncurry (J := 𝓘(ℝ, ℝ)) (n := 0) (by simp)
-      (hf.of_le (by norm_num))).continuous α.mdifferentiable
-    (fun u _ ↦ (hX u).mlieDerivForm_eq (hXu u)) hx
 
 end IsContactForm
 
@@ -294,8 +254,10 @@ theorem contactVectorFields_correspondence (hα : α.IsContactForm) :
         (((LieAlgebroid.tangent I M).sectionsEquiv X).contMDiff.of_le (by simp))),
     jacobiLieAlgebraEquiv_contactHamiltonianLieEquiv_symm_apply hα, fun f X ↦ ?_, fun f ↦ ?_,
     hα.contactHamiltonianVectorField_one,
-    fun f hf X hX t x hx ↦ hα.mpullback_timeDependentFlowOf_apply_eq_exp_integral_smul
-      (hf.of_le (by simp)) hX hx,
+    fun f hf X hX t x hx ↦ by
+      obtain rfl : X = fun s ↦ α.contactHamiltonianVectorField (f s) :=
+        funext fun s ↦ hα.isContactHamiltonianVectorField_iff_eq.1 (hX s)
+      exact hα.mpullback_timeDependentFlowOf_contactHamiltonianVectorField (hf.of_le (by simp)) hx,
     fun f x ↦ ((hα.isContactHamiltonianVectorField_contactHamiltonianVectorField f
       ).mem_kerDistribution_iff x).not, fun f β hf₀ hβ ↦ ?_⟩
   · rw [mem_preservesDistributionLieSubalgebra_iff,
