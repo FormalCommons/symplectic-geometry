@@ -114,6 +114,10 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   there the two are joined by `SymplecticGeometry.exists_isConvexShapeAt_eqOn_Iic_Ici`, applied
   to a smooth function on `ℝ` that is Struwe's shape near `[K δ / 4, 2 K δ]` (Tau Ceti's
   `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`).
+* Two estimates from concavity that the other Struwe pieces use: from `a > δ` to `r ≥ a`, the
+  shape rises by at most `(r - a) / s` for `0 < s ≤ √(log (a / δ))`
+  (`SymplecticGeometry.struweShape_sub_struweShape_le_div`), and it lies above a line on
+  `[a, b]` once it does at `a` and `b` (`SymplecticGeometry.linear_le_struweShape_of_mem_Icc`).
 * `SymplecticGeometry.IsSurroundShape`: the properties of the shape of Proposition 4.21, for a
   radius `δ`, a height `γ` and a slope `a`.
 * `SymplecticGeometry.exists_convexShape_surround`: for `1 < a` and `0 < γ`, some `δ ∈ (0, γ)` and
@@ -489,6 +493,27 @@ theorem struweShape_sub_struweShape_le (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {
   rw [div_eq_mul_one_div, mul_comm]
   exact h
 
+/-- Struwe's shape rises from `a` to `r ≥ a > δ` by at most `(r - a) / s`, for any `s > 0` at
+most `√(log (a / δ))`. -/
+theorem struweShape_sub_struweShape_le_div (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {a r s : ℝ}
+    (ha : δ < a) (hr : a ≤ r) (hs : 0 < s) (hsa : s ≤ √(log (a / δ))) :
+    struweShape δ K c r - struweShape δ K c a ≤ (r - a) / s :=
+  (struweShape_sub_struweShape_le hδ hK c ha hr).trans
+    (div_le_div_of_nonneg_left (sub_nonneg.2 hr) hs hsa)
+
+/-- On an interval `[a, b]` with `δ ≤ a`, Struwe's shape lies above a line `ℓ + m r` if it does
+at `a` and at `b`, since their difference is concave. -/
+theorem linear_le_struweShape_of_mem_Icc (hδ : 0 < δ) (hK : 1 ≤ K) {c ℓ m a b r : ℝ}
+    (ha : δ ≤ a) (ha' : ℓ + m * a ≤ struweShape δ K c a) (hb : ℓ + m * b ≤ struweShape δ K c b)
+    (hr : r ∈ Icc a b) : ℓ + m * r ≤ struweShape δ K c r := by
+  have hc : ConcaveOn ℝ (Ici δ) (fun x ↦ struweShape δ K c x - (ℓ + m * x)) :=
+    (strictConcaveOn_struweShape hδ hK c).concaveOn.sub
+      ((convexOn_const ℓ (convex_Ici δ)).add ((LinearMap.mul ℝ ℝ m).convexOn (convex_Ici δ)))
+  have h := hc.ge_on_segment (x := a) (y := b) (mem_Ici.2 ha)
+    (mem_Ici.2 (ha.trans (hr.1.trans hr.2))) (by rw [segment_eq_Icc (hr.1.trans hr.2)]; exact hr)
+  have := le_min (sub_nonneg.2 ha') (sub_nonneg.2 hb)
+  linarith
+
 /-- If Struwe's shape with value `ℓ + d K δ` at `K δ` is at least `ℓ + d δ` at `δ`, its secant
 between `δ` and `K δ` has slope at most `d`. -/
 theorem struweShape_secant_le (hδ : 0 < δ) (hK : 1 < K) {ℓ d : ℝ}
@@ -556,20 +581,6 @@ theorem isConvexShapeAt_struweShape_of_le_of_mem_Ioc {c m R r : ℝ} (hδ : 0 < 
   · nlinarith [mul_le_mul hr.2 ht ht₀ hR]
   · nlinarith [mul_le_mul hr.2 (pow_le_pow_left₀ ht₀ ht 3) (by positivity) hR]
 
-/-- The bounds on `K` that the hypothesis `exp (4 / d²) ≤ K` gives: `1 < K`, `0 < log K` and
-`2 ≤ d √(log K)`. -/
-private theorem struwe_log_bounds {d : ℝ} (hd : 0 < d) (hK : exp (4 / d ^ 2) ≤ K) :
-    1 < K ∧ 0 < log K ∧ 2 ≤ d * √(log K) := by
-  have hlog : 4 / d ^ 2 ≤ log K := by simpa using log_le_log (exp_pos _) hK
-  have hlog₀ : 0 < log K := (by positivity : (0 : ℝ) < 4 / d ^ 2).trans_le hlog
-  refine ⟨(one_lt_exp_iff.2 (by positivity : (0 : ℝ) < 4 / d ^ 2)).trans_le hK, hlog₀, ?_⟩
-  have h4 : √(4 / d ^ 2) = 2 / d := by
-    rw [sqrt_div' _ (by positivity), show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num),
-      sqrt_sq hd.le]
-  have := sqrt_le_sqrt hlog
-  rw [h4, div_le_iff₀ hd] at this
-  linarith
-
 /-- The integral of the integrand of Struwe's shape over `[δ, K δ]` is at most `d (K - 1) δ`
 when `exp (4 / d²) ≤ K`. -/
 theorem integral_one_div_sqrt_log_div_le {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
@@ -580,7 +591,7 @@ theorem integral_one_div_sqrt_log_div_le {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
   -- `u₀ (2 √(log K) - d log K) ≤ 0`.
   set f : ℝ → ℝ := fun u ↦ 1 / √(log (u / δ)) with hf
   set u₀ := δ * exp (1 / d ^ 2)
-  obtain ⟨hK₁, hlog₀, hs⟩ := struwe_log_bounds hd hK
+  obtain ⟨hK₁, hlog₀, hs⟩ := one_lt_and_log_pos_and_two_le_mul_sqrt_log hd hK
   have hδK : δ ≤ K * δ := le_mul_of_one_le_left hδ.le hK₁.le
   set g : ℝ → ℝ := fun u ↦ 2 * u₀ * (1 / (2 * u * √(log (u / δ)))) - u₀ * d * u⁻¹
   have hint₁ := intervalIntegrable_deriv_sqrt_log hδ hδK
@@ -678,7 +689,7 @@ theorem isConvexShapeAt_struweShape {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
       Tendsto (deriv (struweShape δ K (1 + d * K * δ))) (𝓝[>] δ) atTop := by
   set χ := struweShape δ K (1 + d * K * δ)
   set f : ℝ → ℝ := fun u ↦ 1 / √(log (u / δ)) with hf
-  obtain ⟨hK₁', hlog₀, hds⟩ := struwe_log_bounds hd hK
+  obtain ⟨hK₁', hlog₀, hds⟩ := one_lt_and_log_pos_and_two_le_mul_sqrt_log hd hK
   have hK₀ : 0 < K := one_pos.trans hK₁'
   have hK₁ := hK₁'.le
   have hδK : δ < K * δ := lt_mul_of_one_lt_left hδ hK₁'

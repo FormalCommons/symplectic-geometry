@@ -30,6 +30,10 @@ there (`Real.one_div_sqrt_log_div_le_three_div_two`); it is at most `1` up to `2
 that the slope is at least `20 / 21` there
 (`Real.twenty_div_twenty_one_le_one_div_sqrt_log_div`).
 
+For `0 < d`, the ratio `K` of the radii `K δ` and `δ` of a Struwe shape satisfies `1 < K`,
+`0 < log K` and `2 ≤ d * √(log K)` once `exp (4 / d ^ 2) ≤ K`
+(`Real.one_lt_and_log_pos_and_two_le_mul_sqrt_log`).
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -117,6 +121,20 @@ theorem twenty_div_twenty_one_le_one_div_sqrt_log_div {δ r : ℝ} (hδ : 0 < δ
   have hL' := log_div_le_eleven_div_ten hδ (hδ.trans hr) hr₃
   rw [le_div_iff₀ (sqrt_pos.2 hL)]
   nlinarith [sq_sqrt hL.le, sqrt_nonneg (log (r / δ))]
+
+/-- For `0 < d` and `exp (4 / d ^ 2) ≤ K`, the number `K` exceeds `1`, its logarithm is
+positive, and `d * √(log K)` is at least `2`. -/
+theorem one_lt_and_log_pos_and_two_le_mul_sqrt_log {d K : ℝ} (hd : 0 < d)
+    (hK : exp (4 / d ^ 2) ≤ K) : 1 < K ∧ 0 < log K ∧ 2 ≤ d * √(log K) := by
+  have hlog : 4 / d ^ 2 ≤ log K := by simpa using log_le_log (exp_pos _) hK
+  have hlog₀ : 0 < log K := (by positivity : (0 : ℝ) < 4 / d ^ 2).trans_le hlog
+  refine ⟨(one_lt_exp_iff.2 (by positivity : (0 : ℝ) < 4 / d ^ 2)).trans_le hK, hlog₀, ?_⟩
+  have h4 : √(4 / d ^ 2) = 2 / d := by
+    rw [sqrt_div' _ (by positivity), show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num),
+      sqrt_sq hd.le]
+  have := sqrt_le_sqrt hlog
+  rw [h4, div_le_iff₀ hd] at this
+  linarith
 
 end Real
 
