@@ -104,7 +104,8 @@ It then defines the bent leaf itself, a radius over the height `R`:
   (`SymplecticGeometry.deriv_mul_axisStruweLeaf_sub_div_le`), `1 / d` on the line, and between
   the two on the join.
   So the leaf is monotone (`SymplecticGeometry.monotone_bendLeaf`) and at least its cylinder
-  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`). Past its turn, where
+  radius `κ₀ δ` (`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`), so positive
+  (`SymplecticGeometry.bendLeaf_pos`). Past its turn, where
   `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, its slope is at least the smaller of
   `√(log (struweOverR v))` and `1 / d`
   (`SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`), and `ρ |ρ''| ≤ C / d²` for an
@@ -929,6 +930,13 @@ theorem axisTurnRadius_mul_le_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d �
   · exact (bendLeaf_eqOn_Iic hδ ℓ d (le_refl R₀)).symm.le.trans
       (monotone_bendLeaf hδ hd hd₂ ℓ h)
 
+/-- **The bent leaf is positive** for `0 < δ` and `0 < d ≤ 1 / 2`: it is at least `κ₀ δ`
+(`SymplecticGeometry.axisTurnRadius_mul_le_bendLeaf`), and `κ₀ > 0`. -/
+theorem bendLeaf_pos (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2) (ℓ R : ℝ) :
+    0 < bendLeaf δ ℓ d R :=
+  (mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) hδ).trans_le
+    (axisTurnRadius_mul_le_bendLeaf hδ hd hd₂ ℓ R)
+
 /-- **The slope of the bent leaf past its turn, from below.** For `0 < δ`, `0 < d ≤ 1 / 2` and a
 height `R` with `v = (R - ℓ) / δ - struweLineOffset d > 1 / 10`, the slope of the bent leaf at
 `R` is at least the smaller of `√(log (struweOverR v))`, the slope of its Struwe piece, and
@@ -962,8 +970,8 @@ for `0 < δ`, `0 < d ≤ 1 / 2` and every height `R` with
 `ρ ρ'' = 1 / 2` on the Struwe piece (`SymplecticGeometry.bendLeaf_mul_iteratedDeriv_two_bendLeaf`),
 `ρ'' = 0` on the line, and on the join of width `w = K δ / 10`, `K = exp (4 / d²)`, the radius
 is at most `2 K δ`, the Struwe piece has `0 ≤ ρ'' ≤ 1 / (K δ)`, the slopes are at most `3 / d`,
-and the second derivative of `smoothedAbs w` in `iteratedDeriv_two_smoothedMin_weighted` is at
-most `C₀ / w` (`exists_forall_iteratedDeriv_two_smoothedAbs_le`). -/
+so `|ρ''| ≤ 1 / (K δ) + C₀ (3 / d)² / (2 w)` (`abs_iteratedDeriv_two_smoothedMin_sub_le`, with
+`C₀` from `exists_forall_iteratedDeriv_two_smoothedAbs_le`). -/
 theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
     ∃ C, ∀ δ > 0, ∀ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ ℓ R : ℝ,
       1 / 10 < (R - ℓ) / δ - struweLineOffset d →
@@ -974,9 +982,7 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
   refine ⟨2 + 90 * C₀, fun δ hδ d hd ℓ R hv ↦ ?_⟩
   obtain ⟨hd, hd₂⟩ := hd
   have hd2 : 0 < d ^ 2 := by positivity
-  have hρ₀ : 0 ≤ bendLeaf δ ℓ d R :=
-    (mul_nonneg (by linarith [axisTurnRadius_mem_Icc.1]) hδ.le).trans
-      (axisTurnRadius_mul_le_bendLeaf hδ hd hd₂ ℓ R)
+  have hρ₀ := (bendLeaf_pos hδ hd hd₂ ℓ R).le
   have hv' := hv
   rw [div_sub' hδ.ne', sub_sub] at hv'
   set K := exp (4 / d ^ 2)
@@ -1012,46 +1018,37 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
       Filter.mem_of_superset (Ioi_mem_nhds hRH) fun R' h' ↦
         bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (le_of_lt (mem_Ioi.1 h')))
     have hw : 0 < K * δ / 10 := by positivity
-    rw [he.iteratedDeriv_eq, iteratedDeriv_two_smoothedMin_weighted
-      ((contDiff_mul_axisStruweLeaf_sub_div δ H).contDiffAt.of_le (by simp)) (by fun_prop), hg₂]
+    have hKδ : 0 < K * δ := by positivity
     have hf₂ : iteratedDeriv 2 f R = 1 / (2 * (δ * struweOverR v)) := by
       simp only [f]
       rw [iteratedDeriv_two_const_mul_comp_sub_div_const hδ.ne', ← hvH,
         iteratedDeriv_two_axisStruweLeaf_of_lt hv]
       field_simp
+    have hf₂' : |iteratedDeriv 2 f R| ≤ 1 / (K * δ) := by
+      have : 0 < struweOverR v := zero_lt_one.trans (one_lt_struweOverR (by linarith))
+      rw [hf₂, abs_of_pos (by positivity)]
+      exact one_div_le_one_div_of_le hKδ (by linarith)
     have hf'  := (deriv_mul_axisStruweLeaf_sub_div_nonneg δ H R)
     have hf'' := deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ (H := H) (R := R) hR
     have hg' : deriv g R = 1 / d := by simp [g]
     have hd3 : 1 / d ≤ 3 / d := by gcongr; norm_num
-    have hlam := one_add_smoothedSign_div_two_mem_Icc (K * δ / 10) (g R - f R)
-    set lam := (1 + smoothedSign (K * δ / 10) (g R - f R)) / 2
-    set s := iteratedDeriv 2 (smoothedAbs (K * δ / 10)) (g R - f R)
-    have hs₀ : 0 ≤ s := iteratedDeriv_two_smoothedAbs_nonneg hw.le _
-    have hs₁ : s ≤ C₀ / (K * δ / 10) := hC₀ _ hw _
-    have hKδ : 0 < K * δ := by positivity
     have hsq : (deriv f R - deriv g R) ^ 2 ≤ (3 / d) ^ 2 := by
       rw [hg']
       exact sq_le_sq' (by linarith [one_div_pos.2 hd]) (by linarith [one_div_pos.2 hd])
-    have hf₂' : 0 ≤ iteratedDeriv 2 f R ∧ iteratedDeriv 2 f R ≤ 1 / (K * δ) := by
-      have : 0 < struweOverR v := zero_lt_one.trans (one_lt_struweOverR (by linarith))
-      rw [hf₂]
-      exact ⟨by positivity, one_div_le_one_div_of_le hKδ (by linarith)⟩
+    have habs := abs_iteratedDeriv_two_smoothedMin_sub_le
+      ((contDiff_mul_axisStruweLeaf_sub_div δ H).contDiffAt.of_le (by simp))
+      (by fun_prop : ContDiffAt ℝ 2 g R) hw.le (hC₀ _ hw _) 0
+    rw [sub_zero, sub_zero, sub_zero, hg₂, abs_zero, max_eq_left (abs_nonneg _)] at habs
+    rw [he.iteratedDeriv_eq]
     have hρ₁ : bendLeaf δ ℓ d R ≤ 2 * K * δ :=
       (he.eq_of_nhds.trans_le (smoothedMin_le_left hw _ _)).trans hR
-    have h₁ : 0 ≤ lam * iteratedDeriv 2 f R ∧ lam * iteratedDeriv 2 f R ≤ 1 / (K * δ) :=
-      ⟨mul_nonneg hlam.1 hf₂'.1, (mul_le_of_le_one_left hf₂'.1 hlam.2).trans hf₂'.2⟩
-    have h₂ : s * (deriv f R - deriv g R) ^ 2 ≤ C₀ / (K * δ / 10) * (3 / d) ^ 2 :=
-      mul_le_mul hs₁ hsq (sq_nonneg _) (hs₀.trans hs₁)
-    have h₃ := mul_nonneg hs₀ (sq_nonneg (deriv f R - deriv g R))
-    have habs : |lam * iteratedDeriv 2 f R + (1 - lam) * 0 -
-        s * (deriv f R - deriv g R) ^ 2 / 2| ≤
-          1 / (K * δ) + C₀ / (K * δ / 10) * (3 / d) ^ 2 / 2 := by
-      rw [abs_le]; constructor <;> nlinarith
+    have habs' : |iteratedDeriv 2 (fun R ↦ smoothedMin (K * δ / 10) (f R) (g R)) R| ≤
+        1 / (K * δ) + C₀ * (3 / d) ^ 2 / (2 * (K * δ / 10)) :=
+      habs.trans (add_le_add hf₂' (by gcongr))
     have h2d : 2 ≤ 2 / d ^ 2 := by rw [le_div_iff₀ hd2]; nlinarith
-    calc bendLeaf δ ℓ d R * |lam * iteratedDeriv 2 f R + (1 - lam) * 0 -
-          s * (deriv f R - deriv g R) ^ 2 / 2|
-        ≤ 2 * K * δ * (1 / (K * δ) + C₀ / (K * δ / 10) * (3 / d) ^ 2 / 2) :=
-          mul_le_mul hρ₁ habs (abs_nonneg _) (by positivity)
+    calc bendLeaf δ ℓ d R * |iteratedDeriv 2 (fun R ↦ smoothedMin (K * δ / 10) (f R) (g R)) R|
+        ≤ 2 * K * δ * (1 / (K * δ) + C₀ * (3 / d) ^ 2 / (2 * (K * δ / 10))) :=
+          mul_le_mul hρ₁ habs' (abs_nonneg _) (by positivity)
       _ = 2 + 90 * C₀ / d ^ 2 := by
         have : K ≠ 0 := (exp_pos _).ne'
         field_simp; ring

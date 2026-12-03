@@ -404,8 +404,7 @@ theorem struweLineJoin_pos (hγ : γ' ∈ Ioc 0 (1 / 100))
   have hd₂ : lineSqrtJoinSlope γ' ≤ 1 / 2 := (lineSqrtJoinSlope_le hγ).trans (by norm_num)
   rcases le_or_gt y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with hB | hB
   · rw [struweLineJoin_of_le δ' γ' ℓ' hB]
-    exact (mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) hδ).trans_le
-      (axisTurnRadius_mul_le_bendLeaf hδ hd hd₂ ℓ' y)
+    exact bendLeaf_pos hδ hd hd₂ ℓ' y
   · rw [(struweLineJoin_eventuallyEq_lineSqrtJoin hγ hℓ'.2 hδ hδ' hB.le).eq_of_nhds]
     exact lineSqrtJoin_pos hγ hℓ' ((lt_struweLineJoinThirdHeight_sub hγ hδ).trans_le hy)
 
