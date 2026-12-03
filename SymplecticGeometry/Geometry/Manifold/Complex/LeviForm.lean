@@ -41,7 +41,10 @@ It also records three facts about the real part of the Levi form on the diagonal
 Adding a constant to `f`, on either side, or subtracting one, does not change its Levi form:
 `TauCeti.manifoldLeviForm_add_const`, `TauCeti.manifoldLeviForm_const_add` and
 `TauCeti.manifoldLeviForm_sub_const`, read in the preferred chart from the normed-space forms
-`TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`.
+`TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`. With Tau Ceti's
+`TauCeti.manifoldLeviForm_smul` this gives
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.const_mul_add`: `A * f + c` is strictly
+plurisubharmonic wherever `f` is, for `A > 0`.
 
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
@@ -104,6 +107,19 @@ theorem manifoldLeviForm_sub_const (f : M → ℝ) (c : ℝ) (x : M) :
     manifoldLeviForm E (fun y ↦ f y - c) x = manifoldLeviForm E f x := by
   simp_rw [sub_eq_add_neg]
   exact manifoldLeviForm_add_const f (-c) x
+
+/-- If `f` is strictly plurisubharmonic at `x` and `A > 0`, then so is `A * f + c`, for every
+constant `c`. -/
+theorem IsManifoldStrictlyPlurisubharmonicAt.const_mul_add {f : M → ℝ} {x : M} {A : ℝ}
+    (c : ℝ) (hA : 0 < A) (h : IsManifoldStrictlyPlurisubharmonicAt E f x) :
+    IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ A * f y + c) x := by
+  rw [isManifoldStrictlyPlurisubharmonicAt_iff] at h ⊢
+  intro v hv
+  have hf : (fun y ↦ A * f y + c) = fun y ↦ (A • f) y + c := by
+    ext y
+    rw [Pi.smul_apply, smul_eq_mul]
+  rw [hf, manifoldLeviForm_add_const, manifoldLeviForm_smul]
+  simpa using mul_pos hA (h v hv)
 
 end Const
 

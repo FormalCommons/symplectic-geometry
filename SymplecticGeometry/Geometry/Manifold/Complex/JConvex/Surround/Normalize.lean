@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 
 /-!
 # Target normalization below a level
@@ -61,28 +62,28 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {φ ψ : M → ℝ} {h κ : ℝ → ℝ} {A c₀ β β' : ℝ}
 
-/-- If `ψ = h ∘ φ` near every point of `{φ ≤ β}`, `κ = A * h + c₀` on `[β', ∞)` with `β' < β`,
-and `φ` is continuous, then the function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀`
-elsewhere is `κ ∘ φ` near every point of `{φ ≤ β}`. -/
-theorem eventuallyEq_ite_le_comp (hφ : Continuous φ) (hβ' : β' < β)
-    (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀) (hψ : ∀ x, φ x ≤ β → ψ =ᶠ[𝓝 x] h ∘ φ) {x : M}
+/-- If `κ = A * h + c₀` on `[β', ∞)` with `β' < β`, `φ` is continuous at `x`, `φ x ≤ β`, and
+`ψ = h ∘ φ` near `x` when `φ x = β`, then the function equal to `κ ∘ φ` on `{φ ≤ β}` and to
+`A * ψ + c₀` elsewhere is `κ ∘ φ` near `x`. -/
+theorem eventuallyEq_ite_le_comp {x : M} (hφ : ContinuousAt φ x) (hβ' : β' < β)
+    (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀) (hψ : φ x = β → ψ =ᶠ[𝓝 x] h ∘ φ)
     (hx : φ x ≤ β) :
     (fun y ↦ if φ y ≤ β then κ (φ y) else A * ψ y + c₀) =ᶠ[𝓝 x] κ ∘ φ := by
   rcases hx.lt_or_eq with hx | hx
-  · filter_upwards [hφ.continuousAt.eventually (Iio_mem_nhds hx)] with y hy
+  · filter_upwards [hφ.eventually (Iio_mem_nhds hx)] with y hy
     simp [le_of_lt hy]
-  · filter_upwards [hψ x hx.le, hφ.continuousAt.eventually (Ioi_mem_nhds (hx ▸ hβ'))]
+  · filter_upwards [hψ hx, hφ.eventually (Ioi_mem_nhds (hx ▸ hβ'))]
       with y hy hy'
     split_ifs
     · rfl
     · rw [hy, Function.comp_apply, Function.comp_apply, hκ _ (le_of_lt hy')]
 
 /-- The function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is `A * ψ + c₀`
-near every point of `{φ > β}`, if `φ` is continuous. -/
-theorem eventuallyEq_ite_le_mul_add (hφ : Continuous φ) {x : M} (hx : β < φ x) :
+near every point `x` with `β < φ x` at which `φ` is continuous. -/
+theorem eventuallyEq_ite_le_mul_add {x : M} (hφ : ContinuousAt φ x) (hx : β < φ x) :
     (fun y ↦ if φ y ≤ β then κ (φ y) else A * ψ y + c₀) =ᶠ[𝓝 x]
       fun y ↦ A * ψ y + c₀ := by
-  filter_upwards [hφ.continuousAt.eventually (Ioi_mem_nhds hx)] with y hy
+  filter_upwards [hφ.eventually (Ioi_mem_nhds hx)] with y hy
   simp [not_le.2 (mem_Ioi.1 hy)]
 
 /-- If `φ`, `ψ` and `κ` are `Cⁿ`, `ψ = h ∘ φ` near every point of `{φ ≤ β}` and
@@ -95,11 +96,11 @@ theorem contMDiff_ite_le_comp {n : ℕ∞} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(�
   intro x
   rcases le_or_gt (φ x) β with hx | hx
   · exact (hκn.comp_contMDiff hφ x).congr_of_eventuallyEq
-      (eventuallyEq_ite_le_comp hφ.continuous hβ' hκ hψ hx)
+      (eventuallyEq_ite_le_comp hφ.continuous.continuousAt hβ' hκ (fun h ↦ hψ x h.le) hx)
   · have haff : ContDiff ℝ n fun t : ℝ ↦ A * t + c₀ :=
       (contDiff_const.mul contDiff_id).add contDiff_const
     exact (haff.comp_contMDiff hψn x).congr_of_eventuallyEq
-      (eventuallyEq_ite_le_mul_add hφ.continuous hx)
+      (eventuallyEq_ite_le_mul_add hφ.continuous.continuousAt hx)
 
 omit [TopologicalSpace M] [ChartedSpace E M] in
 /-- If `κ` is the identity on `(-∞, α]` and `α ≤ β`, then the function equal to `κ ∘ φ` on
@@ -108,46 +109,38 @@ theorem ite_le_comp_eq_self {α : ℝ} (hαβ : α ≤ β) (hκ : ∀ y ≤ α, 
     (hx : φ x ≤ α) : (if φ x ≤ β then κ (φ x) else A * ψ x + c₀) = φ x := by
   simp only [hx.trans hαβ, ↓reduceIte, hκ _ hx]
 
-/-- If `ψ = h ∘ φ` near every point of `{φ ≤ β}` and `κ = A * h + c₀` on `[β', ∞)`, then the
-function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is `A * ψ + c₀` on
-`{φ > β'}`. -/
-theorem ite_le_comp_eq_mul_add (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀)
-    (hψ : ∀ x, φ x ≤ β → ψ =ᶠ[𝓝 x] h ∘ φ) {x : M} (hx : β' < φ x) :
+omit [TopologicalSpace M] [ChartedSpace E M] in
+/-- If `κ = A * h + c₀` on `[β', ∞)`, `β' < φ x`, and `ψ x = h (φ x)` when `φ x ≤ β`, then the
+function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is `A * ψ x + c₀` at `x`. -/
+theorem ite_le_comp_eq_mul_add (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀) {x : M}
+    (hψ : φ x ≤ β → ψ x = h (φ x)) (hx : β' < φ x) :
     (if φ x ≤ β then κ (φ x) else A * ψ x + c₀) = A * ψ x + c₀ := by
   split_ifs with hxβ
-  · rw [hκ _ hx.le, (hψ x hxβ).eq_of_nhds, Function.comp_apply]
+  · rw [hκ _ hx.le, hψ hxβ]
   · rfl
 
-/-- If `φ` is `C²` and continuous, `κ` is `C²` with `κ' > 0` and `κ'' ≥ 0` at `φ x`, `ψ = h ∘ φ`
-near every point of `{φ ≤ β}`, and `κ = A * h + c₀` on `[β', ∞)` with `β' < β`, then the function
-equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is strictly plurisubharmonic at each
-`x` with `φ x ≤ β` at which `φ` is. -/
-theorem isManifoldStrictlyPlurisubharmonicAt_ite_le_comp (hφc : Continuous φ) {x : M}
+/-- If `φ` is `C²` at `x`, `κ` is `C²` with `κ' > 0` and `κ'' ≥ 0` at `φ x`, `κ = A * h + c₀` on
+`[β', ∞)` with `β' < β`, `φ x ≤ β`, and `ψ = h ∘ φ` near `x` when `φ x = β`, then the function
+equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is strictly plurisubharmonic at `x`
+if `φ` is. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_ite_le_comp {x : M}
     (hφ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 φ x) (hκn : ContDiffAt ℝ 2 κ (φ x))
     (hκ₁ : 0 < deriv κ (φ x)) (hκ₂ : 0 ≤ iteratedDeriv 2 κ (φ x)) (hβ' : β' < β)
-    (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀) (hψ : ∀ x, φ x ≤ β → ψ =ᶠ[𝓝 x] h ∘ φ)
+    (hκ : ∀ y, β' ≤ y → κ y = A * h y + c₀) (hψ : φ x = β → ψ =ᶠ[𝓝 x] h ∘ φ)
     (hx : φ x ≤ β) (hpsh : IsManifoldStrictlyPlurisubharmonicAt E φ x) :
     IsManifoldStrictlyPlurisubharmonicAt E
       (fun y ↦ if φ y ≤ β then κ (φ y) else A * ψ y + c₀) x :=
   (hpsh.scalar_comp hκn hφ hκ₁ hκ₂).congr_of_eventuallyEq
-    (eventuallyEq_ite_le_comp hφc hβ' hκ hψ hx)
+    (eventuallyEq_ite_le_comp hφ.continuousAt hβ' hκ hψ hx)
 
-/-- If `φ` is continuous, `ψ` is `C²` at `x` and strictly plurisubharmonic there, `A > 0` and
-`β < φ x`, then the function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is
-strictly plurisubharmonic at `x`. -/
-theorem isManifoldStrictlyPlurisubharmonicAt_ite_le_mul_add (hφ : Continuous φ) {x : M}
-    (hψn : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ψ x) (hA : 0 < A) (hx : β < φ x)
-    (hpsh : IsManifoldStrictlyPlurisubharmonicAt E ψ x) :
+/-- If `φ` is continuous at `x`, `β < φ x`, `A > 0` and `ψ` is strictly plurisubharmonic at `x`,
+then the function equal to `κ ∘ φ` on `{φ ≤ β}` and to `A * ψ + c₀` elsewhere is strictly
+plurisubharmonic at `x`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_ite_le_mul_add {x : M} (hφ : ContinuousAt φ x)
+    (hA : 0 < A) (hx : β < φ x) (hpsh : IsManifoldStrictlyPlurisubharmonicAt E ψ x) :
     IsManifoldStrictlyPlurisubharmonicAt E
-      (fun y ↦ if φ y ≤ β then κ (φ y) else A * ψ y + c₀) x := by
-  have hd : deriv (fun y : ℝ ↦ A * y + c₀) = fun _ ↦ A := by
-    ext y
-    simp
-  have h2 : iteratedDeriv 2 (fun y : ℝ ↦ A * y + c₀) (ψ x) = 0 := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hd, deriv_const]
-  exact (hpsh.scalar_comp (φ := fun y ↦ A * y + c₀) ((contDiff_const.mul contDiff_id).add
-    contDiff_const).contDiffAt hψn (by rw [hd]; exact hA) h2.ge).congr_of_eventuallyEq
-    (eventuallyEq_ite_le_mul_add hφ hx)
+      (fun y ↦ if φ y ≤ β then κ (φ y) else A * ψ y + c₀) x :=
+  (hpsh.const_mul_add c₀ hA).congr_of_eventuallyEq (eventuallyEq_ite_le_mul_add hφ hx)
 
 /-- **Target normalization below a level.** Let `φ` and `ψ` be `Cⁿ` functions on a complex
 manifold, `2 ≤ n`, and `h` a `Cⁿ` function of one real variable, convex on `[α, ∞)`, with
@@ -178,11 +171,13 @@ theorem exists_contMDiff_eq_self_eq_mul_add {n : ℕ∞} (hn : 2 ≤ n) {α : �
   have hκ₂ := hκ₂ hn
   refine ⟨A, hA, c₀, κ, hκn, hκ₁, hκ₂, contMDiff_ite_le_comp hφ hψn hκn hβ' hκ hψ,
     fun x hx ↦ ite_le_comp_eq_self (hαβ'.trans hβ').le hκα hx,
-    fun x hx ↦ ite_le_comp_eq_mul_add hκ hψ hx, fun x hx hpsh ↦ ?_, fun x hx hpsh ↦ ?_⟩
-  · exact isManifoldStrictlyPlurisubharmonicAt_ite_le_comp hφ.continuous ((hφ x).of_le hn2)
-      ((hκn.of_le hn2).contDiffAt) (zero_lt_one.trans_le (hκ₁ _)) (hκ₂ _) hβ' hκ hψ hx hpsh
-  · exact isManifoldStrictlyPlurisubharmonicAt_ite_le_mul_add hφ.continuous ((hψn x).of_le hn2)
-      hA hx hpsh
+    fun x hx ↦ ite_le_comp_eq_mul_add hκ (fun h ↦ (hψ x h).eq_of_nhds) hx, fun x hx hpsh ↦ ?_,
+    fun x hx hpsh ↦ ?_⟩
+  · exact isManifoldStrictlyPlurisubharmonicAt_ite_le_comp ((hφ x).of_le hn2)
+      ((hκn.of_le hn2).contDiffAt) (zero_lt_one.trans_le (hκ₁ _)) (hκ₂ _) hβ' hκ
+      (fun h ↦ hψ x h.le) hx hpsh
+  · exact isManifoldStrictlyPlurisubharmonicAt_ite_le_mul_add hφ.continuous.continuousAt hA hx
+      hpsh
 
 end SymplecticGeometry
 
