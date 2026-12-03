@@ -43,8 +43,6 @@ chart of the maximal atlas.
 * `ModelWithCorners.isConnected_interior`: the interior of a connected manifold is connected;
   `ModelWithCorners.connectedSpace_interior` and `ModelWithCorners.connectedSpace_interiorOpens`
   are the corresponding instances, for the interior as a subtype and as an open subset.
-* `ModelWithCorners.compactSpace_boundary`: the boundary of a compact charted space over a
-  finite-dimensional real model is compact.
 
 ## References
 
@@ -151,14 +149,6 @@ instance connectedSpace_interior [IsManifold I 1 M] [ConnectedSpace M] :
 instance connectedSpace_interiorOpens [IsManifold I 1 M] [ConnectedSpace M] :
     ConnectedSpace (I.interiorOpens M) :=
   isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
-
-/-- The boundary of a compact charted space over a finite-dimensional real model is compact. No
-`C¹` structure is needed: the boundary is closed by Tau Ceti's
-`ModelWithCorners.isClosed_boundary_of_finiteDimensional`. -/
-instance compactSpace_boundary {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-    [ChartedSpace H M] [CompactSpace M] : CompactSpace (I.boundary M) :=
-  isCompact_iff_compactSpace.1 (I.isClosed_boundary_of_finiteDimensional M).isCompact
 
 end ModelWithCorners
 

@@ -276,7 +276,7 @@ private theorem singularHomologyπ_singularHomologyδ_localHomologyCross {m : �
             (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 2) (m + 1) rfl
             y))) := by
   have h₁ := ConcreteCategory.congr_hom
-    (TopPair.singularHomologyδ_coefficient_naturality
+    (TopPair.singularHomologyδ_comp_homologyMap_chainComplexFunctor_map
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × ℝ)))) (ModuleCat.uliftTensorSelfIso ℤ).hom
       (m + 2) (m + 1) rfl)
   simp only [ConcreteCategory.comp_apply] at h₁

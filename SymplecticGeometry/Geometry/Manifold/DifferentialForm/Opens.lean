@@ -256,8 +256,8 @@ theorem tsupport_extendByZeroOfOpens_subset [T2Space M] {U : Opens M} {ξ : Roug
     (hξ : IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) ξ)) :
     _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) (extendByZeroOfOpens ξ) ⊆
       Subtype.val '' _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) ξ := by
-  refine TauCeti.tsupport_subset_of_forall_notMem_eq_zero (fun x hx ↦ ?_)
-    (hξ.image continuous_subtypeVal).isClosed
+  refine (IsClosed.tsupport_subset_iff (hξ.image continuous_subtypeVal).isClosed).2
+    (fun x hx ↦ ?_)
   by_cases hU : x ∈ U
   · rw [extendByZeroOfOpens_apply_of_mem ξ hU]
     exact image_eq_zero_of_notMem_tsupport fun h ↦ hx ⟨_, h, rfl⟩

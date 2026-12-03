@@ -82,7 +82,7 @@ theorem IsSymplectic.exists_equivariant_symplectomorphism_tangentSpace
       ∀ u ∈ Φ.source, ∀ v w : E,
         form.eval₂ (Φ u) (mfderiv 𝓘(ℝ, E) I Φ u v) (mfderiv 𝓘(ℝ, E) I Φ u w) =
           hform.isNondegenerate.symplecticFormAt p v w := by
-  obtain ⟨chart, hpc, hc0, hequiv, hform', -⟩ :=
+  obtain ⟨chart, hpc, hc0, -, hequiv, hform', -⟩ :=
     hform.exists_equivariant_darbouxChart (IG := IG) hG hp
   have h0 : (0 : E) ∈ chart.target := hc0 ▸ chart.map_source hpc
   have hsymm0 : chart.symm 0 = p := by rw [← hc0]; exact chart.left_inv hpc

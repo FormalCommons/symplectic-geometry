@@ -23,7 +23,7 @@ sets. It is the homology counterpart of `TopPair.singularCohomologyChainCoeffici
 
 In an abelian category the change of coefficients is a morphism of the short exact sequences of
 singular chains of a pair, so it also commutes with the connecting morphism
-(`TopPair.singularHomologyδ_coefficient_naturality`).
+(`TopPair.singularHomologyδ_comp_homologyMap_chainComplexFunctor_map`).
 
 Tau Ceti's isomorphism `TopPair.uliftIntSingularHomologyIso`, from coefficients `ULift ℤ` to `ℤ`,
 is such a change of coefficients, along `TauCeti.uliftIntIso`
@@ -74,7 +74,7 @@ private noncomputable def singularChainComplexShortComplexCoefficientMap (P : To
 /-- The change of coefficients along `φ : R ⟶ R'` commutes with the connecting morphism
 `Hₙ(X, A) ⟶ Hₘ(A)` of a pair. -/
 @[reassoc]
-theorem singularHomologyδ_coefficient_naturality (P : TopPair.{w}) {R R' : C} (φ : R ⟶ R')
+theorem singularHomologyδ_comp_homologyMap_chainComplexFunctor_map (P : TopPair.{w}) {R R' : C} (φ : R ⟶ R')
     (n m : ℕ) (h : m + 1 = n := by lia) :
     P.singularHomologyδ R n m h ≫
         homologyMap (((SSet.chainComplexFunctor C).map φ).app (toSSetPair.obj P).left) m =

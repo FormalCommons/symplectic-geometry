@@ -44,7 +44,8 @@ theorem isZero_singularCohomology_of_finrank_eq_one {C : Type u} [Category.{v} C
   have : Nontrivial E := Module.nontrivial_of_finrank_eq_succ hE
   have : Module.Finite K E := Module.finite_of_finrank_eq_succ hE
   have : Subsingleton (ℙ K E) :=
-    subsingleton_of_rank_le_one (by rw [← Module.finrank_eq_rank, hE]; simp)
+    TauCeti.projectivization_subsingleton_iff_rank_le_one.2
+      (by rw [← Module.finrank_eq_rank, hE]; simp)
   exact TauCeti.isZero_singularCohomology_of_contractibleSpace R k M (TopCat.of (ℙ K E)) hn
 
 end Projectivization

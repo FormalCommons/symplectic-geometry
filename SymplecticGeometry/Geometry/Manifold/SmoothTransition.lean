@@ -55,7 +55,7 @@ theorem surjOn_smoothTransition_Ioo :
 /-- The map `unitInterval.smoothTransition : ℝ → unitInterval` is `C^n` for every `n ≤ ∞`. -/
 theorem contMDiff_smoothTransition {n : ℕ∞ω} (hn : n ≤ ∞) :
     ContMDiff 𝓘(ℝ) (𝓡∂ 1) n smoothTransition :=
-  (contMDiff_id.smoothTransition hn).congr fun u ↦ Subtype.ext (coe_smoothTransition u)
+  contMDiff_id.smoothTransition hn
 
 /-- The derivative of `s = unitInterval.smoothTransition : ℝ → unitInterval` at `u` sends `1` to
 `s'(u)` times the unit tangent vector `1` of the interval, where

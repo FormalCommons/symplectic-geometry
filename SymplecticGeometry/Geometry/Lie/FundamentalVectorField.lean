@@ -67,7 +67,7 @@ is its form along a map `γ : N → G`, for `y ↦ (γ y)⁻¹ • x`.
 with no hypothesis on the actions. Where the orbit map of `x` is differentiable at `1`, this is
 `TauCeti.mfderiv_fundamentalVectorField_of_map_smul`; where it is not, neither is that of `Φ x`,
 which is `Φ` composed with the orbit map of `x` (Tau Ceti's
-`Diffeomorph.mdifferentiableAt_comp_iff`), and both sides are zero.
+`Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff`), and both sides are zero.
 
 `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul` is the mixed case of the
 first statement: a map `f : M → N` with `f (x • g) = g • f x`, from a right action to a left one,
@@ -299,7 +299,7 @@ theorem mfderiv_fundamentalVectorField {n : ℕ∞ω} (Φ : M ≃ₘ^n⟮I', I''
   -- differentiable at `1` either, and both sides vanish.
   have hc : (fun g : G ↦ g • Φ x) = Φ ∘ fun g : G ↦ g • x := funext fun g ↦ (hΦ g x).symm
   have h' : ¬MDifferentiableAt I I'' (fun g : G ↦ g • Φ x) 1 :=
-    hc ▸ (Φ.mdifferentiableAt_comp_iff hn).not.mpr h
+    hc ▸ (Φ.mdifferentiableAt_diffeomorph_comp_iff hn).not.mpr h
   rw [fundamentalVectorField_apply, fundamentalVectorField_apply,
     mfderiv_zero_of_not_mdifferentiableAt h, mfderiv_zero_of_not_mdifferentiableAt h',
     zero_apply]

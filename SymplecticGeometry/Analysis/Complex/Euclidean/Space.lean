@@ -47,8 +47,7 @@ theorem norm_sq_complexToRealEuclidean (u : ι → ℂ) :
 of the image by `‖a‖`. -/
 theorem norm_complexToRealEuclidean_smul (a : ℂ) (v : ι → ℂ) :
     ‖complexToRealEuclidean ι (a • v)‖ = ‖a‖ * ‖complexToRealEuclidean ι v‖ := by
-  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity)]
-  simp [mul_pow, norm_sq_complexToRealEuclidean, Finset.mul_sum]
+  simp [norm_smul]
 
 variable (ι) in
 /-- The real linear isometry `EuclideanSpace ℂ ι ≃ₗᵢ[ℝ] EuclideanSpace ℝ (ι ⊕ ι)` sending `v` to

@@ -186,8 +186,8 @@ theorem symplecticTangentProjection_apply (z : Z) (hn : n ≠ 0) (v : TangentSpa
   -- `v - P v` lies in the symplectic complement and has the normal class of `v`.
   refine eq_sub_of_add_eq (add_eq_of_eq_sub' ((symplecticNormalRepresentative_eq_iff f h z hn
     _ _).2 ⟨?_, ?_⟩))
-  · rw [← symplecticTangentProjection_apply_eq_zero_iff f h z hn, map_sub,
-      f.symplecticTangentProjection_apply_of_mem h z hn
+  · rw [symplecticNormalSpace_def, ← symplecticTangentProjection_apply_eq_zero_iff f h z hn,
+      map_sub, f.symplecticTangentProjection_apply_of_mem h z hn
         (f.symplecticTangentProjection_apply_mem h z hn v), sub_self]
   · rw [Manifold.IsImmersion.normalClass_eq_iff, sub_sub_cancel_left, neg_mem_iff]
     exact f.symplecticTangentProjection_apply_mem h z hn v

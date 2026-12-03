@@ -198,8 +198,8 @@ theorem tsupport_mextDeriv_radialAngularForm_subset (hβ : Differentiable ℝ β
     (hβa : ∀ t ≤ a, β t = 0) (hβb : ∀ t ≥ b, β t = 1) :
     _root_.tsupport (α := ℂ [⋀^Fin 2]→L[ℝ] ℝ) (mextDeriv (radialAngularForm β)) ⊆
       {z : ℂ | ‖z‖ ∈ Icc a b} := by
-  refine TauCeti.tsupport_subset_of_forall_notMem_eq_zero (fun z h ↦ ?_)
-    (isClosed_Icc.preimage continuous_norm)
+  refine (IsClosed.tsupport_subset_iff (isClosed_Icc.preimage continuous_norm)).2
+    (fun z h ↦ ?_)
   refine ContinuousAlternatingMap.ext fun v ↦ ?_
   refine (mextDeriv_radialAngularForm_apply hβ ha hβa z v).trans ?_
   rw [TauCeti.deriv_eq_zero_of_not_mem_Ioo
