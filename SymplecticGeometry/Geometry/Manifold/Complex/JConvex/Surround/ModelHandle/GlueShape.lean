@@ -35,8 +35,9 @@ Near a point where `H < c₀`, or outside the closure of `Ω₀`, the glued func
 a point of `Ω₀` where `H = c₀` it is too nearby, as the smoothed maximum is its first argument
 near such a point (`SymplecticGeometry.smoothedMax_eventuallyEq_left_of_continuousAt`);
 and near a point of `Ω₀` where `c₀ < H`, which is not on the frontier and so is interior to
-`Ω₀`, it is the smoothed maximum, whose slope is a convex combination of the two
-slopes (`SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`).
+`Ω₀`, it is the smoothed maximum, whose slope in each direction lies between the two slopes
+(`SymplecticGeometry.fderiv_smoothedMax_apply_pos`,
+`SymplecticGeometry.fderiv_smoothedMax_apply_nonpos`).
 The smoothness is stated at the points `shape p` rather than on the quadrant, which `shape`
 does not cover when `k = 0`.
 
@@ -117,19 +118,11 @@ private theorem contDiffAt_glueShape_of_mem_interior (ha : 0 < a) (hg₀ : ContD
   have hl : HasFDerivAt (fun q : ℝ × ℝ ↦ a * q.2 - q.1)
       (a • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q := by
     simpa using hasFDerivAt_sub_fst (g := (a * ·)) (q := q) (by fun_prop)
-  rw [hev.fderiv_eq, (hasFDerivAt_smoothedMax_weighted hl hgd).fderiv]
-  obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc d (a * q.2 - q.1 - g₀ (H q))
-  set w := (1 + smoothedSign d (a * q.2 - q.1 - g₀ (H q))) / 2
   have hg := hg₀' (H q)
-  simp only [add_apply, smul_apply, sub_apply, ContinuousLinearMap.coe_fst',
-    ContinuousLinearMap.coe_snd', smul_eq_mul, mul_one, mul_zero, sub_zero, zero_sub]
-  refine ⟨?_, add_nonpos (by linarith)
-    (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hw₁) (mul_nonpos_of_nonneg_of_nonpos hg.le hHs'))⟩
-  rcases hw₀.lt_or_eq with hw | hw
-  · exact add_pos_of_pos_of_nonneg (mul_pos hw ha)
-      (mul_nonneg (sub_nonneg.2 hw₁) (mul_pos hg hHt).le)
-  · rw [← hw, zero_mul, zero_add, sub_zero, one_mul]
-    exact mul_pos hg hHt
+  rw [hev.fderiv_eq]
+  refine ⟨fderiv_smoothedMax_apply_pos hl hgd (by simpa using ha) (by simpa using mul_pos hg hHt),
+    fderiv_smoothedMax_apply_nonpos hl hgd (by simp) ?_⟩
+  simpa using mul_nonpos_of_nonneg_of_nonpos hg.le hHs'
 
 /-- **The glue of the model handle and the collar in the shape coordinates is smooth.** Let
 `a, d > 0`, let `g₀` be smooth with `g₀' > 0`, and let `H` and `Ω₀` be such that `H` is smooth
