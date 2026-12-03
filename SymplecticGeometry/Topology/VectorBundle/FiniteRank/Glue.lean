@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Biproduct
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Tensor
 public import TauCeti.Topology.VectorBundle.FiniteRank.Monoidal
+public import TauCeti.Topology.VectorBundle.FiniteRank.Glue.OpenCover
 public import Mathlib.Topology.Compactness.Paracompact
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
@@ -294,189 +295,208 @@ variable (A : FiniteRankBundleCore 𝕜 B) {U V : Set B} (hU : IsOpen U) (hV : I
   (g : A.pullback (ContinuousMap.subtypeVal (U ∩ V)) ≅
     A.pullback (ContinuousMap.subtypeVal (U ∩ V)))
 
+/-- The cover data of the gluing of `A` over `U` and `V` by `g`: the restrictions of `A` to `U`
+and to `V`, compared over `U ∩ V` by `g⁻¹`, from the copy over `U` to the copy over `V`. The
+restriction of the restriction of `A` to `U` (or `V`) to `U ∩ V` is the restriction of `A` to
+`U ∩ V` by `pullback_comp`, which holds by `rfl`. -/
+-- Expose the cores so that the fibre model of the glued core reduces to that of `A`.
+@[expose, implicit_reducible]
+def glueData : OpenCoverData 𝕜 B where
+  left := ⟨U, hU⟩
+  right := ⟨V, hV⟩
+  covers := by
+    ext x
+    simp [← hUV]
+  leftCore := A.pullback (ContinuousMap.subtypeVal U)
+  rightCore := A.pullback (ContinuousMap.subtypeVal V)
+  rank_eq := rfl
+  overlapIso := g.symm
+
+theorem glueData_overlapIso_hom_fiberMap (x : ↥(U ∩ V)) :
+    (A.glueData hU hV hUV g).overlapIso.hom.fiberMap x = g.inv.fiberMap x :=
+  (rfl)
+
+theorem glueData_overlapIso_inv_fiberMap (x : ↥(U ∩ V)) :
+    (A.glueData hU hV hUV g).overlapIso.inv.fiberMap x = g.hom.fiberMap x :=
+  (rfl)
+
+/-- The two cores of `glueData` have the same rank, so the reindexing of the right coordinates is
+the identity. -/
+@[simp]
+theorem glueData_rightModelEquiv_apply (v : Fin A.rank → 𝕜) :
+    (A.glueData hU hV hUV g).rightModelEquiv v = v := by
+  ext i
+  rw [OpenCoverData.rightModelEquiv_apply]
+  rfl
+
+@[simp]
+theorem glueData_rightModelEquiv_symm_apply (v : Fin A.rank → 𝕜) :
+    (A.glueData hU hV hUV g).rightModelEquiv.symm v = v :=
+  (A.glueData hU hV hUV g).rightModelEquiv.injective (by
+    rw [ContinuousLinearEquiv.apply_symm_apply, glueData_rightModelEquiv_apply])
+
 /-- **The gluing of `A` over `U` and `V` by `g`.** The core over `B` that is `A` over `U` and over
 `V`, a vector `v` over `b ∈ U ∩ V` in the copy over `V` being the vector `g_b v` in the copy over
-`U`. The chart at `x` is that of `A` cut down to `U` if `x ∈ U` and to `V` otherwise. -/
+`U`: Tau Ceti's `OpenCoverData.glue` of `glueData`. The chart at `x` is that of `A` cut down to
+`U` if `x ∈ U` and to `V` otherwise. -/
 -- Expose the rank so that the fibre model of the glued core reduces to that of `A`.
 @[expose, implicit_reducible]
-def glue : FiniteRankBundleCore 𝕜 B where
-  rank := A.rank
-  core :=
-    { baseSet := fun x ↦ A.core.baseSet x ∩ glueSide U V (glueIndex U x)
-      isOpen_baseSet := fun x ↦ (A.core.isOpen_baseSet x).inter (isOpen_glueSide hU hV _)
-      indexAt := id
-      mem_baseSet_at := fun x ↦ ⟨A.mem_baseSet_self x, mem_glueSide_glueIndex hUV x⟩
-      coordChange := fun x y b ↦
-        A.core.inChartCoordinates A.core x y b (glueCocycle g (glueIndex U x) (glueIndex U y) b)
-      coordChange_self := fun x b hb v ↦ by
-        rw [glueCocycle_self, inChartCoordinates_core_apply, ContinuousLinearMap.id_apply,
-          A.core.coordChange_comp _ _ _ _ ⟨⟨hb.1, A.mem_baseSet_self b⟩, hb.1⟩,
-          A.core.coordChange_self _ _ hb.1]
-      continuousOn_coordChange := fun x y ↦
-        (continuousOn_inChartCoordinates_glueCocycle g hU hV _ _ x y).mono
-          fun b hb ↦ ⟨⟨⟨hb.1.1, hb.2.1⟩, hb.1.2⟩, hb.2.2⟩
-      coordChange_comp := fun x y z b hb v ↦ by
-        rw [← ContinuousLinearMap.comp_apply,
-          inChartCoordinates_glueCocycle_comp g ⟨⟨hb.1.1.2, hb.1.2.2⟩, hb.2.2⟩ hb.1.2.1] }
-  indexAt_eq := fun _ ↦ rfl
+def glue : FiniteRankBundleCore 𝕜 B :=
+  (A.glueData hU hV hUV g).glue
+
+theorem glue_def : A.glue hU hV hUV g = (A.glueData hU hV hUV g).glue :=
+  (rfl)
 
 @[simp]
 theorem rank_glue : (A.glue hU hV hUV g).rank = A.rank :=
   (rfl)
 
 theorem baseSet_glue (x : B) :
-    (A.glue hU hV hUV g).core.baseSet x = A.core.baseSet x ∩ glueSide U V (glueIndex U x) :=
-  (rfl)
+    (A.glue hU hV hUV g).core.baseSet x = A.core.baseSet x ∩ glueSide U V (glueIndex U x) := by
+  by_cases hx : x ∈ U
+  · refine ((A.glueData hU hV hUV g).glue_baseSet_left ⟨x, hx⟩).trans ?_
+    rw [glueIndex_of_mem hx]
+    ext b
+    exact ⟨fun ⟨⟨b, hb⟩, hb', h⟩ ↦ h ▸ ⟨hb', hb⟩, fun ⟨hb', hb⟩ ↦ ⟨⟨b, hb⟩, hb', rfl⟩⟩
+  · have hxV : x ∈ V := by simpa [hx] using mem_glueSide_glueIndex hUV x
+    refine ((A.glueData hU hV hUV g).glue_baseSet_right ⟨x, hxV⟩ hx).trans ?_
+    rw [glueIndex_of_notMem hx]
+    ext b
+    exact ⟨fun ⟨⟨b, hb⟩, hb', h⟩ ↦ h ▸ ⟨hb', hb⟩, fun ⟨hb', hb⟩ ↦ ⟨⟨b, hb⟩, hb', rfl⟩⟩
 
 @[simp]
 theorem localTriv_baseSet_glue (x : B) :
     ((A.glue hU hV hUV g).core.localTriv x).baseSet =
-      A.core.baseSet x ∩ glueSide U V (glueIndex U x) :=
-  (rfl)
+      A.core.baseSet x ∩ glueSide U V (glueIndex U x) := by
+  rw [← VectorBundleCore.baseSet_at, baseSet_glue]
 
-theorem coordChange_glue (x y b : B) :
+/-- Where two charts of the glued core are both defined, its transition is the chart expression
+of the gluing cocycle in the charts of `A`. -/
+theorem coordChange_glue {x y b : B}
+    (hb : b ∈ (A.glue hU hV hUV g).core.baseSet x ∩ (A.glue hU hV hUV g).core.baseSet y) :
     (A.glue hU hV hUV g).core.coordChange x y b =
       A.core.inChartCoordinates A.core x y b
-        (glueCocycle g (glueIndex U x) (glueIndex U y) b) :=
-  (rfl)
+        (glueCocycle g (glueIndex U x) (glueIndex U y) b) := by
+  rw [baseSet_glue, baseSet_glue] at hb
+  obtain ⟨⟨hbx, hsx⟩, hby, hsy⟩ := hb
+  have hxs := mem_glueSide_glueIndex hUV x
+  have hys := mem_glueSide_glueIndex hUV y
+  ext1 v
+  rw [inChartCoordinates_core_apply]
+  by_cases hx : x ∈ U <;> by_cases hy : y ∈ U <;>
+    simp only [glueIndex_of_mem, glueIndex_of_notMem, hx, hy, not_false_eq_true, glueSide,
+      Bool.cond_true, Bool.cond_false] at hsx hsy hxs hys ⊢
+  · refine ((A.glueData hU hV hUV g).glue_coordChange_left_left ⟨x, hx⟩ ⟨y, hy⟩ ⟨b, hsx⟩
+      hbx hby v).trans ?_
+    rw [glueCocycle_self, ContinuousLinearMap.id_apply,
+      A.core.coordChange_comp _ _ _ _ ⟨⟨hbx, A.mem_baseSet_self b⟩, hby⟩]
+    rfl
+  · refine ((A.glueData hU hV hUV g).glue_coordChange_left_right ⟨x, hx⟩ ⟨y, hys⟩ hy
+      ⟨b, hsx, hsy⟩ hbx hby v).trans ?_
+    rw [glueCocycle_true_false g ⟨hsx, hsy⟩]
+    exact glueData_rightModelEquiv_apply A hU hV hUV g _
+  · refine ((A.glueData hU hV hUV g).glue_coordChange_right_left ⟨x, hxs⟩ ⟨y, hy⟩ hx
+      ⟨b, hsy, hsx⟩ hbx hby v).trans ?_
+    rw [glueCocycle_false_true g ⟨hsy, hsx⟩, glueData_rightModelEquiv_symm_apply]
+    rfl
+  · refine ((A.glueData hU hV hUV g).glue_coordChange_right_right ⟨x, hxs⟩ ⟨y, hys⟩ ⟨b, hsx⟩
+      hx hy hbx hby v).trans ?_
+    rw [glueCocycle_self, ContinuousLinearMap.id_apply,
+      A.core.coordChange_comp _ _ _ _ ⟨⟨hbx, A.mem_baseSet_self b⟩, hby⟩,
+      glueData_rightModelEquiv_symm_apply, glueData_rightModelEquiv_apply]
+    rfl
 
 /-- Between two charts on the same side, the transition of the glued core is that of `A`. -/
 theorem coordChange_glue_of_glueIndex_eq {x y b : B} (hxy : glueIndex U x = glueIndex U y)
-    (hb : b ∈ A.core.baseSet x ∩ A.core.baseSet y) :
+    (hb : b ∈ A.core.baseSet x ∩ A.core.baseSet y ∩ glueSide U V (glueIndex U x)) :
     (A.glue hU hV hUV g).core.coordChange x y b = A.core.coordChange x y b := by
-  rw [coordChange_glue, hxy, glueCocycle_self, A.core.inChartCoordinates_id hb.1 hb.2]
+  rw [coordChange_glue A hU hV hUV g (by
+      rw [baseSet_glue, baseSet_glue, ← hxy]; exact ⟨⟨hb.1.1, hb.2⟩, hb.1.2, hb.2⟩),
+    hxy, glueCocycle_self, A.core.inChartCoordinates_id hb.1.1 hb.1.2]
 
-/-- From a chart on the side `V` to a chart on the side `U`, at a point of `U ∩ V`, the
-transition of the glued core is the fibre map of `g.hom` read in the two charts of `A`. -/
+/-- From a chart on the side `V` to a chart on the side `U`, at a point of `U ∩ V` in both charts
+of `A`, the transition of the glued core is the fibre map of `g.hom` read in the two charts of
+`A`. -/
 theorem coordChange_glue_of_notMem_of_mem {x y b : B} (hx : x ∉ U) (hy : y ∈ U)
-    (hb : b ∈ U ∩ V) :
+    (hb : b ∈ U ∩ V) (hb' : b ∈ A.core.baseSet x ∩ A.core.baseSet y) :
     (A.glue hU hV hUV g).core.coordChange x y b =
       (A.core.coordChange b y b).comp
         ((g.hom.fiberMap ⟨b, hb⟩).comp (A.core.coordChange x b b)) := by
-  rw [coordChange_glue, glueIndex_of_notMem hx, glueIndex_of_mem hy,
-    glueCocycle_false_true g hb, inChartCoordinates_core]
+  rw [coordChange_glue A hU hV hUV g (by
+      rw [baseSet_glue, baseSet_glue, glueIndex_of_notMem hx, glueIndex_of_mem hy]
+      exact ⟨⟨hb'.1, hb.2⟩, hb'.2, hb.1⟩),
+    glueIndex_of_notMem hx, glueIndex_of_mem hy, glueCocycle_false_true g hb,
+    inChartCoordinates_core]
 
-/-- From a chart on the side `U` to a chart on the side `V`, at a point of `U ∩ V`, the
-transition of the glued core is the fibre map of `g.inv` read in the two charts of `A`. -/
+/-- From a chart on the side `U` to a chart on the side `V`, at a point of `U ∩ V` in both charts
+of `A`, the transition of the glued core is the fibre map of `g.inv` read in the two charts of
+`A`. -/
 theorem coordChange_glue_of_mem_of_notMem {x y b : B} (hx : x ∈ U) (hy : y ∉ U)
-    (hb : b ∈ U ∩ V) :
+    (hb : b ∈ U ∩ V) (hb' : b ∈ A.core.baseSet x ∩ A.core.baseSet y) :
     (A.glue hU hV hUV g).core.coordChange x y b =
       (A.core.coordChange b y b).comp
         ((g.inv.fiberMap ⟨b, hb⟩).comp (A.core.coordChange x b b)) := by
-  rw [coordChange_glue, glueIndex_of_mem hx, glueIndex_of_notMem hy,
-    glueCocycle_true_false g hb, inChartCoordinates_core]
+  rw [coordChange_glue A hU hV hUV g (by
+      rw [baseSet_glue, baseSet_glue, glueIndex_of_mem hx, glueIndex_of_notMem hy]
+      exact ⟨⟨hb'.1, hb.1⟩, hb'.2, hb.2⟩),
+    glueIndex_of_mem hx, glueIndex_of_notMem hy, glueCocycle_true_false g hb,
+    inChartCoordinates_core]
 
-/-- A fibre map into the glued core, read in a chart of the glued core, is the same map followed
-by the gluing cocycle from the side of the point to that of the chart, read in the chart of `A`. -/
+/-- A fibre map into the glued core, read in a chart of the glued core at a point of that chart,
+is the same map followed by the gluing cocycle from the side of the point to that of the chart,
+read in the chart of `A`. -/
 theorem inChartCoordinates_glue_right (D : FiniteRankBundleCore 𝕜 B) (i j b : B)
+    (hb : b ∈ (A.glue hU hV hUV g).core.baseSet j)
     (ϕ : (Fin D.rank → 𝕜) →L[𝕜] (Fin A.rank → 𝕜)) :
     D.core.inChartCoordinates (A.glue hU hV hUV g).core i j b ϕ =
       D.core.inChartCoordinates A.core i j b
         ((glueCocycle g (glueIndex U b) (glueIndex U j) b).comp ϕ) := by
-  rw [inChartCoordinates_core, inChartCoordinates_core, coordChange_glue, inChartCoordinates_core,
-    coordChange_self]
+  rw [inChartCoordinates_core, inChartCoordinates_core,
+    coordChange_glue A hU hV hUV g ⟨(A.glue hU hV hUV g).mem_baseSet_self b, hb⟩,
+    inChartCoordinates_core, coordChange_self]
   -- Composition with the identity, once the ranks of the fibre models are unfolded.
   rfl
 
 /-! ### The glued core over each side -/
 
-/-- The chart operators, from the restriction of the glued core to the side `s` to that of `A`:
-in the charts at `i` and `j`, the chart expression of the cocycle from the side of `i` to `s`. -/
-private def glueRestrictHom (s : Bool) :
-    (A.glue hU hV hUV g).pullback (ContinuousMap.subtypeVal (glueSide U V s)) ⟶
-      A.pullback (ContinuousMap.subtypeVal (glueSide U V s)) where
-  operator i j :=
-    ⟨fun c ↦ A.core.inChartCoordinates A.core i j c.val (glueCocycle g (glueIndex U i) s c.val),
-      (continuousOn_inChartCoordinates_glueCocycle g hU hV (glueIndex U i) s i j).comp_continuous
-        (continuous_subtypeVal.comp continuous_subtypeVal)
-        fun c ↦ ⟨⟨⟨c.property.1.1, c.property.2⟩, c.property.1.2⟩, c.val.property⟩⟩
-  compatible i i' j j' x hi hi' hj hj' v := by
-    simp only [ContinuousMap.coe_mk, coordChange_pullback, ContinuousMap.subtypeVal_apply,
-      coordChange_glue]
-    rw [← A.core.inChartCoordinates_id (i := (j : B)) (j := (j' : B)) (x := (x : B)) hj hj',
-      ← glueCocycle_self g s x,
-      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply,
-      inChartCoordinates_glueCocycle_comp g (s := glueIndex U i) (t := s) (r := s) (x := (i : B))
-        (y := (j : B)) (z := (j' : B)) (b := (x : B)) ⟨⟨hi.2, x.property⟩, x.property⟩ hj,
-      inChartCoordinates_glueCocycle_comp g (s := glueIndex U i) (t := glueIndex U i') (r := s)
-        (x := (i : B)) (y := (i' : B)) (z := (j' : B)) (b := (x : B))
-        ⟨⟨hi.2, hi'.2⟩, x.property⟩ hi'.1]
-
-/-- The chart operators, from the restriction of `A` to the side `s` to that of the glued core:
-in the charts at `i` and `j`, the chart expression of the cocycle from `s` to the side of
-`j`. -/
-private def glueRestrictInv (s : Bool) :
-    A.pullback (ContinuousMap.subtypeVal (glueSide U V s)) ⟶
-      (A.glue hU hV hUV g).pullback (ContinuousMap.subtypeVal (glueSide U V s)) where
-  operator i j :=
-    ⟨fun c ↦ A.core.inChartCoordinates A.core i j c.val (glueCocycle g s (glueIndex U j) c.val),
-      (continuousOn_inChartCoordinates_glueCocycle g hU hV s (glueIndex U j) i j).comp_continuous
-        (continuous_subtypeVal.comp continuous_subtypeVal)
-        fun c ↦ ⟨⟨⟨c.property.1, c.property.2.1⟩, c.val.property⟩, c.property.2.2⟩⟩
-  compatible i i' j j' x hi hi' hj hj' v := by
-    simp only [ContinuousMap.coe_mk, coordChange_pullback, ContinuousMap.subtypeVal_apply,
-      coordChange_glue]
-    rw [← A.core.inChartCoordinates_id (i := (i : B)) (j := (i' : B)) (x := (x : B)) hi hi',
-      ← glueCocycle_self g s x,
-      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply,
-      inChartCoordinates_glueCocycle_comp g (s := s) (t := glueIndex U j) (r := glueIndex U j')
-        (x := (i : B)) (y := (j : B)) (z := (j' : B)) (b := (x : B))
-        ⟨⟨x.property, hj.2⟩, hj'.2⟩ hj.1,
-      inChartCoordinates_glueCocycle_comp g (s := s) (t := s) (r := glueIndex U j') (x := (i : B))
-        (y := (i' : B)) (z := (j' : B)) (b := (x : B)) ⟨⟨x.property, x.property⟩, hj'.2⟩ hi']
-
-private theorem fiberMap_glueRestrictHom (s : Bool) (x : glueSide U V s) :
-    (glueRestrictHom A hU hV hUV g s).fiberMap x = glueCocycle g (glueIndex U x) s x := by
-  rw [← operator_self]
-  -- The chart operators of `glueRestrictHom` are given by its definition.
-  have h : (glueRestrictHom A hU hV hUV g s).operator x x
-      ⟨x, mem_baseSet_self _ x, mem_baseSet_self _ x⟩ =
-        A.core.inChartCoordinates A.core x x x (glueCocycle g (glueIndex U x) s x) := (rfl)
-  rw [h]
-  ext v : 1
-  rw [inChartCoordinates_core_apply]
-  simp
-
-private theorem fiberMap_glueRestrictInv (s : Bool) (x : glueSide U V s) :
-    (glueRestrictInv A hU hV hUV g s).fiberMap x = glueCocycle g s (glueIndex U x) x := by
-  rw [← operator_self]
-  -- The chart operators of `glueRestrictInv` are given by its definition.
-  have h : (glueRestrictInv A hU hV hUV g s).operator x x
-      ⟨x, mem_baseSet_self _ x, mem_baseSet_self _ x⟩ =
-        A.core.inChartCoordinates A.core x x x (glueCocycle g s (glueIndex U x) x) := (rfl)
-  rw [h]
-  ext v : 1
-  rw [inChartCoordinates_core_apply]
-  simp
-
 /-- **The glued core over each side.** The restriction of `A.glue hU hV hUV g` to `U` (for
 `s = true`) or to `V` (for `s = false`) is isomorphic to that of `A`; at `x` the isomorphism is
-the gluing cocycle from the side of `x` to `s` (`fiberMap_glueRestrictIso_hom`). -/
-def glueRestrictIso (s : Bool) :
-    (A.glue hU hV hUV g).pullback (ContinuousMap.subtypeVal (glueSide U V s)) ≅
-      A.pullback (ContinuousMap.subtypeVal (glueSide U V s)) where
-  hom := glueRestrictHom A hU hV hUV g s
-  inv := glueRestrictInv A hU hV hUV g s
-  hom_inv_id := hom_ext fun x ↦ by
-    rw [fiberMap_comp, fiberMap_glueRestrictHom, fiberMap_glueRestrictInv,
-      glueCocycle_comp g _ _ _ ⟨⟨mem_glueSide_glueIndex hUV x.val, x.property⟩,
-        mem_glueSide_glueIndex hUV x.val⟩, glueCocycle_self, fiberMap_id]
-    -- Both sides agree once the ranks of the fibre models are unfolded.
-    rfl
-  inv_hom_id := hom_ext fun x ↦ by
-    rw [fiberMap_comp, fiberMap_glueRestrictHom, fiberMap_glueRestrictInv,
-      glueCocycle_comp g _ _ _ ⟨⟨x.property, mem_glueSide_glueIndex hUV x.val⟩, x.property⟩,
-      glueCocycle_self, fiberMap_id]
-    -- Both sides agree once the ranks of the fibre models are unfolded.
-    rfl
+the gluing cocycle from the side of `x` to `s` (`fiberMap_glueRestrictIso_hom`). These are Tau
+Ceti's `OpenCoverData.restrictLeftIso` and `OpenCoverData.restrictRightIso` of `glueData`. -/
+def glueRestrictIso : (s : Bool) →
+    ((A.glue hU hV hUV g).pullback (ContinuousMap.subtypeVal (glueSide U V s)) ≅
+      A.pullback (ContinuousMap.subtypeVal (glueSide U V s)))
+  | true => (A.glueData hU hV hUV g).restrictLeftIso
+  | false => (A.glueData hU hV hUV g).restrictRightIso
 
 theorem fiberMap_glueRestrictIso_hom (s : Bool) (x : glueSide U V s) :
-    (A.glueRestrictIso hU hV hUV g s).hom.fiberMap x = glueCocycle g (glueIndex U x) s x :=
-  fiberMap_glueRestrictHom A hU hV hUV g s x
+    (A.glueRestrictIso hU hV hUV g s).hom.fiberMap x = glueCocycle g (glueIndex U x) s x := by
+  ext1 v
+  cases s
+  · by_cases hx : (x : B) ∈ U
+    · rw [glueIndex_of_mem hx, glueCocycle_true_false g ⟨hx, x.property⟩]
+      exact ((A.glueData hU hV hUV g).restrictRightIso_hom ▸
+        (A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_mem_left x hx v :)
+    · rw [glueIndex_of_notMem hx, glueCocycle_self]
+      exact ((A.glueData hU hV hUV g).restrictRightIso_hom ▸
+        (A.glueData hU hV hUV g).restrictRightHom_fiberMap_of_notMem_left x hx v :).trans
+        (glueData_rightModelEquiv_symm_apply A hU hV hUV g v)
+  · rw [glueIndex_of_mem (U := U) x.property, glueCocycle_self]
+    exact ((A.glueData hU hV hUV g).restrictLeftIso_hom ▸
+      (A.glueData hU hV hUV g).restrictLeftHom_fiberMap_apply x v :)
 
 theorem fiberMap_glueRestrictIso_inv (s : Bool) (x : glueSide U V s) :
-    (A.glueRestrictIso hU hV hUV g s).inv.fiberMap x = glueCocycle g s (glueIndex U x) x :=
-  fiberMap_glueRestrictInv A hU hV hUV g s x
+    (A.glueRestrictIso hU hV hUV g s).inv.fiberMap x = glueCocycle g s (glueIndex U x) x := by
+  ext1 v
+  cases s
+  · by_cases hx : (x : B) ∈ U
+    · rw [glueIndex_of_mem hx, glueCocycle_false_true g ⟨hx, x.property⟩]
+      exact (A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_mem_left x hx v
+    · rw [glueIndex_of_notMem hx, glueCocycle_self]
+      exact ((A.glueData hU hV hUV g).restrictRightIso_inv_fiberMap_of_notMem_left x hx v).trans
+        (glueData_rightModelEquiv_apply A hU hV hUV g v)
+  · rw [glueIndex_of_mem (U := U) x.property, glueCocycle_self]
+    exact (A.glueData hU hV hUV g).restrictLeftIso_inv_fiberMap x v
 
 /-- Over `U`, the glued core is `A` by the identity in coordinates. -/
 @[simp]
@@ -538,13 +558,16 @@ theorem glueCocycle_refl (s t : Bool) (b : B) :
 /-- Gluing `A` by the identity of its restriction to `U ∩ V` gives back `A`, by the identity in
 coordinates. -/
 def glueReflIso : A.glue hU hV hUV (Iso.refl _) ≅ A :=
-  constIso (fun _ ↦ inter_subset_left) (ContinuousLinearEquiv.refl 𝕜 (Fin A.rank → 𝕜))
+  constIso (fun x ↦ (baseSet_glue A hU hV hUV _ x).subset.trans inter_subset_left)
+    (ContinuousLinearEquiv.refl 𝕜 (Fin A.rank → 𝕜))
     fun i j x hi hj ↦ by
       -- State the identity on standard coordinates to fix the inherited fibre instances.
       have h : (ContinuousLinearMap.id 𝕜 (Fin A.rank → 𝕜)).comp
           ((A.glue hU hV hUV (Iso.refl _)).core.coordChange i j x) =
           (A.core.coordChange i j x).comp (ContinuousLinearMap.id 𝕜 (Fin A.rank → 𝕜)) := by
-        rw [coordChange_glue, glueCocycle_refl, A.core.inChartCoordinates_id hi.1 hj.1]
+        rw [coordChange_glue A hU hV hUV _ ⟨hi, hj⟩, glueCocycle_refl]
+        rw [baseSet_glue] at hi hj
+        rw [A.core.inChartCoordinates_id hi.1 hj.1]
         -- Composition with the identity, once the ranks of the fibre models are unfolded.
         rfl
       exact h
@@ -669,9 +692,11 @@ private def isoGlueHom : F ⟶ A.glue hU hV hUV (glueTransition φ ψ) :=
         (f := fun b ↦ (glueCocycle (glueTransition φ ψ) (glueIndex U b) (glueIndex U j) b).comp
           ((glueSideIso φ ψ (glueIndex U b)).hom.fiberMap ⟨b, mem_glueSide_glueIndex hUV b⟩))
         (fun w ↦ glueCocycle_comp_fiberMap_glueSideIso_hom φ ψ _ _ _ w.property) i j).mono
-        ?_).congr fun b _ ↦ ?_
-      · exact fun b hb ↦ ⟨⟨hb.1, hb.2.1⟩, hb.2.2⟩
-      exact inChartCoordinates_glue_right A hU hV hUV _ F i j b _
+        ?_).congr fun b hb ↦ ?_
+      · intro b hb
+        rw [baseSet_glue] at hb
+        exact ⟨⟨hb.1, hb.2.1⟩, hb.2.2⟩
+      exact inChartCoordinates_glue_right A hU hV hUV _ F i j b hb.2 _
 
 private theorem fiberMap_isoGlueHom (b : B) :
     (isoGlueHom φ ψ hU hV hUV).fiberMap b =
@@ -893,24 +918,47 @@ theorem glueCocycle_tensorIsoPullback (s t : Bool) (b : B) :
     (try simp only [h, ↓reduceDIte]) <;>
     first | exact ContinuousLinearMap.id_kronecker_id.symm | rfl
 
-/-- The transitions of the gluing of `A ⊕ D` by the direct sum of `g₁` and `g₂` are those of the
-Whitney sum of the gluing of `A` by `g₁` and that of `D` by `g₂`. -/
-theorem coordChange_glue_whitneyMapIsoPullback (i j b : B) :
+/-- Where two charts of the Whitney sum of the gluing of `A` by `g₁` and that of `D` by `g₂` are
+both defined, the transitions of the gluing of `A ⊕ D` by the direct sum of `g₁` and `g₂` are those
+of that Whitney sum. -/
+theorem coordChange_glue_whitneyMapIsoPullback {i j b : B}
+    (hb : b ∈ (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.baseSet i ∩
+      (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.baseSet j) :
     ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.coordChange i j b =
       (whitneySum (A.glue hU hV hUV g₁) (D.glue hU hV hUV g₂)).core.coordChange i j b := by
-  rw [coordChange_glue, glueCocycle_whitneyMapIsoPullback]
-  exact inChartCoordinates_whitneySum_prodMap A A D D _ _ i j b
+  obtain ⟨⟨hAi, hDi⟩, hAj, hDj⟩ := hb
+  have hAD : b ∈ ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.baseSet i ∩
+      ((whitneySum A D).glue hU hV hUV (whitneyMapIsoPullback g₁ g₂)).core.baseSet j := by
+    rw [baseSet_glue] at hAi hDi hAj hDj ⊢
+    rw [baseSet_glue]
+    exact ⟨⟨⟨hAi.1, hDi.1⟩, hAi.2⟩, ⟨hAj.1, hDj.1⟩, hAj.2⟩
+  rw [coordChange_glue _ hU hV hUV _ hAD, glueCocycle_whitneyMapIsoPullback]
+  refine (inChartCoordinates_whitneySum_prodMap A A D D _ _ i j b).trans ?_
+  rw [← coordChange_glue A hU hV hUV g₁ ⟨hAi, hAj⟩, ← coordChange_glue D hU hV hUV g₂ ⟨hDi, hDj⟩]
+  -- The transition of a Whitney sum is block diagonal by its definition.
+  rfl
 
-/-- The transitions of the gluing of `A ⊗ D` by the tensor product of `g₁` and `g₂` are those of
-the tensor product of the gluing of `A` by `g₁` and that of `D` by `g₂`. -/
-theorem coordChange_glue_tensorIsoPullback (i j b : B) :
+/-- Where two charts of the tensor product of the gluing of `A` by `g₁` and that of `D` by `g₂`
+are both defined, the transitions of the gluing of `A ⊗ D` by the tensor product of `g₁` and `g₂`
+are those of that tensor product. -/
+theorem coordChange_glue_tensorIsoPullback {i j b : B}
+    (hb : b ∈ (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.baseSet i ∩
+      (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.baseSet j) :
     ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.coordChange i j b =
       (A.glue hU hV hUV g₁ ⊗ D.glue hU hV hUV g₂).core.coordChange i j b := by
-  rw [coordChange_glue, glueCocycle_tensorIsoPullback]
+  obtain ⟨⟨hAi, hDi⟩, hAj, hDj⟩ := hb
+  have hAD : b ∈ ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.baseSet i ∩
+      ((A ⊗ D).glue hU hV hUV (tensorIsoPullback g₁ g₂)).core.baseSet j := by
+    rw [baseSet_glue] at hAi hDi hAj hDj ⊢
+    rw [baseSet_glue]
+    exact ⟨⟨⟨hAi.1, hDi.1⟩, hAi.2⟩, ⟨hAj.1, hDj.1⟩, hAj.2⟩
+  rw [coordChange_glue _ hU hV hUV _ hAD, glueCocycle_tensorIsoPullback]
   -- The monoidal product `A ⊗ D` is Tau Ceti's `tensor A D` by the definition of its
   -- `MonoidalCategoryStruct` instance. Tau Ceti states neither that equality nor
   -- `inChartCoordinates_tensor_kronecker` for `⊗`, so this step unfolds the instance.
-  exact inChartCoordinates_tensor_kronecker A A D D _ _ i j b
+  refine (inChartCoordinates_tensor_kronecker A A D D _ _ i j b).trans ?_
+  rw [← coordChange_glue A hU hV hUV g₁ ⟨hAi, hAj⟩, ← coordChange_glue D hU hV hUV g₂ ⟨hDi, hDj⟩]
+  rfl
 
 end Operations
 
@@ -971,7 +1019,11 @@ private theorem coordChange_pullback_glue
     (baseSet_pullback_glue_subset A hU hV hUV g H t i hi)).2
   have hr := ((baseSet_glue A hU hV hUV g k).le
     (baseSet_pullback_glue_subset A hU hV hUV g H t k hk)).2
-  simp only [coordChange_pullback, coordChange_glue, glueIndex_preimage,
+  rw [coordChange_pullback,
+    coordChange_glue _ _ _ _ _ ⟨mem_baseSet_pullback.1 hi, mem_baseSet_pullback.1 hk⟩,
+    coordChange_glue A hU hV hUV g ⟨baseSet_pullback_glue_subset A hU hV hUV g H t i hi,
+      baseSet_pullback_glue_subset A hU hV hUV g H t k hk⟩]
+  simp only [glueIndex_preimage,
     ContinuousMap.prod_eval _ _ i, ContinuousMap.prod_eval _ _ k, ContinuousMap.id_apply,
     inChartCoordinates_pullback]
   congr 1
