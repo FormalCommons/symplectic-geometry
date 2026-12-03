@@ -63,8 +63,10 @@ For the bounds on each leaf, write `ρ = struweLineJoin δ' γ' ℓ'` and
   `SymplecticGeometry.exists_lineSqrtJoin_bounds`; below it, `ρ` is the bent leaf, of radius at
   most `ℓ' d'³ / 2` (`SymplecticGeometry.struweLineJoin_le_of_le`).
 * At every `y > 0`, the margin `γ'² / 13`
-  (`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`), from the margin `d'² / 50` of the bent
-  leaf and `d' ≥ 63 γ' / 32` (`SymplecticGeometry.mul_le_lineSqrtJoinSlope`).
+  (`SymplecticGeometry.isShapeLevelMarginAt_struweLineJoin`): below `ℓ₁ (1 + η' / 2)`, from the
+  margin `d'² / 50` of the bent leaf and `d' ≥ 63 γ' / 32`
+  (`SymplecticGeometry.mul_le_lineSqrtJoinSlope`); from there on, from that of
+  `lineSqrtJoin γ' ℓ'` (`SymplecticGeometry.isShapeLevelMarginAt_lineSqrtJoin`).
 * At every `y ≥ y_s`: `ρ y > 0` (`SymplecticGeometry.struweLineJoin_pos`); the slope in
   `[1 / 8, 2 / γ']` (`SymplecticGeometry.deriv_struweLineJoin_mem_Icc`, from
   `SymplecticGeometry.min_sqrt_log_struweOverR_le_deriv_bendLeaf`);
@@ -437,8 +439,9 @@ theorem isShapeLevelMarginAt_struweLineJoin (hγ : γ' ∈ Ioc 0 (1 / 100))
     nlinarith
   · -- `ℓ' ≤ ℓ₁ (1 + η' / 100) < ℓ₁ (1 + η' / 2) ≤ y`.
     have hℓy : ℓ' < y := by
-      have := mul_pos (one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)) (sqrtJoinScale_pos hγ.1)
-      nlinarith [hℓ'.2]
+      have := add_lineSqrtJoinSlope_pow_four_div_lt hγ hℓ'.2
+      have := pow_pos hd 4
+      linarith
     exact IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR
       (isShapeLevelMarginAt_lineSqrtJoin hγ hℓ' hℓy)
       (struweLineJoin_eventuallyEq_lineSqrtJoin hγ hℓ'.2 hδ hδ' hB) (by linarith)
