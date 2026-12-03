@@ -78,8 +78,7 @@ theorem _root_.TopologicalSpace.Opens.extChartAt_opens_prod_self (b : U) (y : F)
 /-- The chart point `(b, φ y)` of `(b, y)` lies in the range of the model of `U × F`. -/
 theorem _root_.TopologicalSpace.Opens.extChartAt_opens_prod_self_mem_range (b : U) (y : F) :
     ((b : E), extChartAt J y y) ∈ range (𝓘(ℝ, E).prod J) :=
-  Opens.extChartAt_opens_prod_self (J := J) b y ▸ extChartAt_target_subset_range (b, y)
-    (mem_extChartAt_target (b, y))
+  Opens.extChartAt_opens_prod_self (J := J) b y ▸ Manifold.extChartAt_mem_range _ (b, y) (b, y)
 
 section IsManifoldOne
 
@@ -155,7 +154,7 @@ theorem mfderiv_prodFiberIntegrand_apply (α : RoughForm (𝓘(ℝ, E).prod J) (
   let L := prodFiberIntegrandCLM E' m u
   have hmaps : MapsTo (fun e : E ↦ (e, extChartAt J y y)) univ s := fun e _ ↦ by
     simp only [s, ModelWithCorners.range_prod]
-    exact ⟨by simp, extChartAt_target_subset_range y (mem_extChartAt_target y)⟩
+    exact ⟨by simp, Manifold.extChartAt_mem_range J y y⟩
   have hcomp : HasFDerivAt (fun e : E ↦ L (α.inChartAt (b, y) (e, extChartAt J y y)))
       (L.comp ((fderivWithin ℝ (α.inChartAt (b, y)) s x₀).comp
         (ContinuousLinearMap.inl ℝ E E'))) (b : E) := by
@@ -195,8 +194,7 @@ theorem fderivWithin_inChartAt_prodFiberIntegrand_apply
         (extChartAt J y y) c =
       fderivWithin ℝ (fun x ↦ α.inChartAt (b, y) x (Fin.append (fun i ↦ (u i, 0)) fun j ↦ (0, X j)))
         (range (𝓘(ℝ, E).prod J)) ((b : E), extChartAt J y y) (0, c) := by
-  have hz₀ : extChartAt J y y ∈ range J :=
-    extChartAt_target_subset_range y (mem_extChartAt_target y)
+  have hz₀ : extChartAt J y y ∈ range J := Manifold.extChartAt_mem_range J y y
   have hmaps : MapsTo (fun z : E' ↦ ((b : E), z)) (range J) (range (𝓘(ℝ, E).prod J)) :=
     fun z hz ↦ by
       simp only [ModelWithCorners.range_prod]

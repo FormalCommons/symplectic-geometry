@@ -25,7 +25,7 @@ along `∂W`: two copies of `W` glued by the identity along the boundary. The co
 structure of a smooth manifold without boundary over `ℝⁿ⁺¹`, glued (by Tau Ceti's
 `TauCeti.chartedSpaceOfIsOpenEmbedding`) from three open pieces: the two copies of the interior of
 `W`, as Tau Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the band `(-1, 1) × ∂W`,
-re-modelled along `TauCeti.SmoothCollar.endModelDiffeomorph`. The point `(s, x)` of the band is
+re-modelled along `EuclideanSpace.consDiffeomorph`. The point `(s, x)` of the band is
 the collar point `c (x, -s)` of the first copy for `s ≤ 0`, and `c (x, s)` of the second copy for
 `s ≥ 0`; so the collar coordinate is reflected from one copy to the other.
 
@@ -406,19 +406,20 @@ variable [IsManifold (𝓡∂ (n + 1)) ∞ W]
 /-! ### The pieces -/
 
 variable (n W) in
-/-- The band `(-1, 1) × ∂W`, re-modelled on `ℝⁿ⁺¹` along `endModelDiffeomorph`. -/
+/-- The band `(-1, 1) × ∂W`, re-modelled on `ℝⁿ⁺¹` along `EuclideanSpace.consDiffeomorph`. -/
 abbrev BandPiece : Type u :=
-  Remodel (endModelDiffeomorph n) (bandInterval × (𝓡∂ (n + 1)).boundary W)
+  Remodel (EuclideanSpace.consDiffeomorph n ∞) (bandInterval × (𝓡∂ (n + 1)).boundary W)
 
 /-- The point of the double at a point `(s, x)` of the band, the point `bandMap c (s, x)`
 (`bandIncl_remodelDiffeomorph`). -/
 def bandIncl (q : BandPiece n W) : c.Double :=
-  bandPt c ((remodelDiffeomorph (endModelDiffeomorph n) _).symm q)
+  bandPt c ((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm q)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The point `(s, x)` of the band piece is the point `bandMap c (s, x)` of the double. -/
 theorem bandIncl_remodelDiffeomorph (p : bandInterval × (𝓡∂ (n + 1)).boundary W) :
-    bandIncl c (remodelDiffeomorph (endModelDiffeomorph n) _ p) = bandMap c (p.1, p.2) := by
+    bandIncl c (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ p) =
+      bandMap c (p.1, p.2) := by
   rw [bandIncl, Diffeomorph.symm_apply_apply, bandMap_coe]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
@@ -427,18 +428,18 @@ theorem range_bandIncl : range (bandIncl c (n := n)) = bandMap c '' (Ioo (-1) 1 
   ext z
   constructor
   · rintro ⟨q, rfl⟩
-    obtain ⟨p, rfl⟩ := (remodelDiffeomorph (endModelDiffeomorph n)
+    obtain ⟨p, rfl⟩ := (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
       (bandInterval × (𝓡∂ (n + 1)).boundary W)).surjective q
     exact ⟨(p.1, p.2), ⟨p.1.property, trivial⟩, (bandIncl_remodelDiffeomorph c p).symm⟩
   · rintro ⟨⟨s, x⟩, hs, rfl⟩
-    exact ⟨remodelDiffeomorph (endModelDiffeomorph n) _ (⟨s, hs.1⟩, x),
+    exact ⟨remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ (⟨s, hs.1⟩, x),
       bandIncl_remodelDiffeomorph c _⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The band piece is an open embedding into the double. -/
 theorem isOpenEmbedding_bandIncl : IsOpenEmbedding (bandIncl c (n := n)) :=
   (isOpenEmbedding_bandPt c).comp
-    (remodelDiffeomorph (endModelDiffeomorph n) _).symm.toHomeomorph.isOpenEmbedding
+    (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm.toHomeomorph.isOpenEmbedding
 
 /-- The first copy of the interior of `W` in the double. -/
 def inlInterior (p : (𝓡∂ (n + 1)).interior W) : c.Double :=
@@ -541,12 +542,12 @@ private theorem exists_pieceMap_eq (z : c.Double) : ∃ j y, pieceMap c j y = z 
     by_cases hw : w ∈ (𝓡∂ (n + 1)).interior W
   · exact ⟨.inl, ⟨w, hw⟩, rfl⟩
   · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
-    exact ⟨.band, remodelDiffeomorph (endModelDiffeomorph n)
+    exact ⟨.band, remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
       (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨0, h0⟩, ⟨w, hw⟩),
       (bandIncl_remodelDiffeomorph c _).trans (bandMap_zero c ⟨w, hw⟩)⟩
   · exact ⟨.inr, ⟨w, hw⟩, rfl⟩
   · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
-    exact ⟨.band, remodelDiffeomorph (endModelDiffeomorph n)
+    exact ⟨.band, remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
       (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨0, h0⟩, ⟨w, hw⟩),
       ((bandIncl_remodelDiffeomorph c _).trans (bandMap_zero c ⟨w, hw⟩)).trans
         (inl_coe_eq_inr c ⟨w, hw⟩)⟩
@@ -614,11 +615,11 @@ private theorem isLocalDiffeomorph_interiorEnd :
 
 /-- The coordinates `(s, x)` of a point of the band, as a point of `ℝ × ∂W`. -/
 private def bandCoord : BandPiece n W → ℝ × (𝓡∂ (n + 1)).boundary W :=
-  Prod.map Subtype.val id ∘ (remodelDiffeomorph (endModelDiffeomorph n) _).symm
+  Prod.map Subtype.val id ∘ (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandCoord_mem (q : BandPiece n W) : bandCoord q ∈ Ioo (-1) 1 ×ˢ univ :=
-  ⟨((remodelDiffeomorph (endModelDiffeomorph n) _).symm q).1.property, trivial⟩
+  ⟨((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm q).1.property, trivial⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem bandMap_bandCoord (q : BandPiece n W) : bandMap c (bandCoord q) = bandIncl c q :=
@@ -627,7 +628,8 @@ private theorem bandMap_bandCoord (q : BandPiece n W) : bandMap c (bandCoord q) 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem isLocalDiffeomorph_bandCoord :
     IsLocalDiffeomorph (𝓡 (n + 1)) (𝓘(ℝ).prod (𝓡 n)) ∞ (bandCoord (n := n) (W := W)) :=
-  fun q ↦ ((remodelDiffeomorph (endModelDiffeomorph n) _).symm.isLocalDiffeomorph q).comp
+  fun q ↦ ((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm.isLocalDiffeomorph
+    q).comp
     (hg := (isLocalDiffeomorph_subtype_val.prodMap isLocalDiffeomorph_id) _)
 
 /-- The band, in `c.WithEnd`. -/
@@ -715,7 +717,8 @@ theorem isLocalDiffeomorphOn_bandMap :
     IsLocalDiffeomorphOn (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) ∞ (bandMap c) (Ioo (-1) 1 ×ˢ univ) := by
   rintro ⟨⟨s, x⟩, hs, -⟩
   let q : BandPiece n W := 
-    remodelDiffeomorph (endModelDiffeomorph n) (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨s, hs⟩, x)
+    remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
+      (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨s, hs⟩, x)
   have h : IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandMap c ∘ bandCoord) q := by
     rw [show bandMap c ∘ bandCoord = bandIncl c from funext (bandMap_bandCoord c)]
     exact isLocalDiffeomorph_bandIncl c q
@@ -845,7 +848,8 @@ theorem contMDiffOn_bandProj :
   have hcomp (q : BandPiece n W) : bandProj c (bandIncl c q) = (bandCoord q).2 := by
     rw [← bandMap_bandCoord, bandProj_bandMap c (bandCoord_mem q).1]
   have : Nonempty (piece n W .band) :=
-    ⟨remodelDiffeomorph (endModelDiffeomorph n) (bandInterval × (𝓡∂ (n + 1)).boundary W)
+    ⟨remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
+      (bandInterval × (𝓡∂ (n + 1)).boundary W)
       (⟨0, by simp⟩, Classical.arbitrary _)⟩
   have hsymm := contMDiffOn_symm_chartedSpaceOfIsOpenEmbedding (isOpenEmbedding_pieceMap c)
     (exists_pieceMap_eq c) (exists_transition c) .band

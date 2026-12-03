@@ -121,7 +121,7 @@ private theorem proj_zero_mfderiv_inr_pos (hk : k ≠ 0) (y : (𝓡∂ (n + 1)).
       PiLp.proj_apply] using
       normal_le_of_mem_boundary hcp (mem_chart_source _ (c p))
         (c ((extChartAt I p).symm w))
-  have hzr : z ∈ range I := extChartAt_target_subset_range p (mem_extChartAt_target p)
+  have hzr : z ∈ range I := Manifold.extChartAt_mem_range I p p
   have hcone (v : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 1)) (hv : 0 ≤ v.2 0) :
       v ∈ posTangentConeAt (range I) z := by
     apply mem_posTangentConeAt_of_segment_subset
