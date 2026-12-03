@@ -196,7 +196,10 @@ theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → 
     IsShapeLevelMarginAt ε H q ↔ ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
       (q.2 + deriv T q.1 ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
       ε * (a + b) ≤ (1 - deriv T q.1) * a / 2 + b + -iteratedDeriv 2 T q.1 * S := by
-  obtain ⟨h₁, h₂⟩ := fderiv_add_deriv_mul_eq_zero_of_graph hH hT hTq hlev
+  have h₁ := fderiv_add_deriv_mul_eq_zero_of_graph (hH.differentiableAt two_ne_zero)
+    (hT.differentiableAt two_ne_zero) hTq hlev
+  have h₂ := fderiv_fderiv_add_iteratedDeriv_mul_eq_zero_of_graph hH hT hTq hlev
+  rw [smul_eq_mul] at h₁
   have hc : -fderiv ℝ H q (1, 0) / fderiv ℝ H q (0, 1) = deriv T q.1 := by
     field_simp
     linarith
@@ -226,7 +229,8 @@ derivatives of `T` at `s`, `H` has the margin `ε` at `q` if and only if `ε ≤
 `2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + 2 s T'²`. These are the inequalities of
 `isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin.
 
-Neither `0 ≤ s` nor `0 < t` can be dropped: for `s < 0` the margin only asks `ε ≤ 1`, and at
+Neither `0 ≤ s` nor `0 < t` can be dropped. For `s < 0` and `0 < t` the bounds on `S` force
+`a = b = S = 0`, so every `ε` is a margin, while the right side still asks `T' ≤ 1 - 2 ε`. At
 `t = 0`, `T' = 0` the bound `(t + T'² s) S ≤ s t (a + b)` is vacuous, so the margin asks
 `s T'' ≤ 1 / 2 - ε` as well, which the four inequalities do not. -/
 theorem isShapeLevelMarginAt_iff_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
