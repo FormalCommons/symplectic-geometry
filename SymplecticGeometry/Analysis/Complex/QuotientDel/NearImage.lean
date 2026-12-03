@@ -231,7 +231,7 @@ theorem exists_norm_conjWirtingerDeriv_badParameterMap_le {A : ℝ} (hA : 1 ≤ 
   obtain ⟨CU, hCU⟩ := exists_forall_norm_quotientDelJet_le (σ := σ) hA
   obtain ⟨CD, hCD⟩ :=
     exists_forall_norm_conjWirtingerDeriv_quotientDelJet_le (σ := σ) (zero_lt_one.trans_le hA)
-  set K : ℝ := (1 + √(Fintype.card σ) * B) ^ 2 * (Fintype.card σ ^ 2 * B)
+  set K : ℝ := (1 + √(Fintype.card σ) * B) ^ 2 * (Fintype.card σ * B)
   have hK : 0 ≤ K := by positivity
   set C₁ := max CL 0
   set C₂ := max CU 0 + K

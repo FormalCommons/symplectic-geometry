@@ -9,7 +9,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
-import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Matrices of continuous endomorphisms of a Euclidean space
@@ -20,9 +19,8 @@ Mathlib identifies the matrices over `𝕜` with the linear endomorphisms of
 endomorphism, made continuous by `LinearMap.toContinuousLinearMap`. It also makes
 `Matrix.toEuclideanCLM` a continuous linear equivalence, so that its smoothness and its
 derivative are those of a continuous linear equivalence. Last, it bounds the operator norm of
-`Matrix.toEuclideanCLM M`: for a rank-one matrix `u vᵀ` it is `‖u‖ ‖v‖`, by Mathlib's
-`InnerProductSpace.norm_rankOne`, and for any `M` it is at most the sum of the norms of the
-entries, by Tau Ceti's `Matrix.l2_opNorm_single`.
+`Matrix.toEuclideanCLM M` for a rank-one matrix `u vᵀ`: it is `‖u‖ ‖v‖`, by Mathlib's
+`InnerProductSpace.norm_rankOne`.
 
 ## Main definitions
 
@@ -36,7 +34,6 @@ entries, by Tau Ceti's `Matrix.l2_opNorm_single`.
   `EuclideanSpace 𝕜 n` is the same through `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin`.
 * `Matrix.norm_toEuclideanCLM_vecMulVec`: `‖u vᵀ‖ = ‖u‖ ‖v‖`.
 * `Matrix.norm_toEuclideanCLM_one_sub_vecMulVec_le`: `‖1 - u vᵀ‖ ≤ 1 + ‖u‖ ‖v‖`.
-* `Matrix.norm_toEuclideanCLM_le_sum_norm_apply`: `‖M‖ ≤ ∑ᵢ ∑ⱼ ‖M i j‖`.
 -/
 
 public section
@@ -93,16 +90,6 @@ theorem norm_toEuclideanCLM_one_sub_vecMulVec_le (u v : n → 𝕜) :
     ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) (1 - vecMulVec u v)‖ ≤ 1 + ‖toLp 2 u‖ * ‖toLp 2 v‖ := by
   rw [map_sub, map_one, ← norm_toEuclideanCLM_vecMulVec]
   exact (norm_sub_le _ _).trans (add_le_add_left ContinuousLinearMap.norm_id_le _)
-
-open scoped Matrix.Norms.L2Operator in
-/-- The operator norm of a matrix on `EuclideanSpace 𝕜 n` is at most the sum of the norms of its
-entries. -/
-theorem norm_toEuclideanCLM_le_sum_norm_apply (M : Matrix n n 𝕜) :
-    ‖toEuclideanCLM (n := n) (𝕜 := 𝕜) M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
-  rw [l2_opNorm_toEuclideanCLM]
-  conv_lhs => rw [matrix_eq_sum_single M]
-  refine norm_sum_le_of_le _ fun i _ ↦ norm_sum_le_of_le _ fun j _ ↦ ?_
-  simp
 
 end Matrix
 

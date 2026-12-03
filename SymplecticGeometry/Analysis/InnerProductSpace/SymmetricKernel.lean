@@ -220,13 +220,13 @@ theorem contDiff_toEuclideanCLM_symmKernelChart (a : σ) {k : WithTop ℕ∞} :
 
 open scoped Matrix.Norms.L2Operator in
 /-- The chart is bounded where its variables are: if all coordinates of `y` have norm at most
-`B ≥ 1`, then `symmKernelChart a y` has operator norm at most `(1 + √n B)² n² B`, where
+`B ≥ 1`, then `symmKernelChart a y` has operator norm at most `(1 + √n B)² n B`, where
 `n = card σ`. -/
 theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
     {y : EuclideanSpace ℂ ({i // i ≠ a} ⊕ Sym2 {i // i ≠ a})} {B : ℝ} (hB : 1 ≤ B)
     (hy : ∀ i, ‖y i‖ ≤ B) :
     ‖toEuclideanCLM (n := σ) (𝕜 := ℂ) (symmKernelChart a y)‖ ≤
-      (1 + √(Fintype.card σ) * B) ^ 2 * (Fintype.card σ ^ 2 * B) := by
+      (1 + √(Fintype.card σ) * B) ^ 2 * (Fintype.card σ * B) := by
   have hu : ‖toLp 2 (symmKernelChartVec a y)‖ ≤ √(Fintype.card σ) * B := by
     refine PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun l ↦ ?_
     by_cases h : l = a
@@ -240,7 +240,7 @@ theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
   rw [he, one_mul, ← transpose_vecMulVec, ← transpose_one, ← transpose_sub] at hRt
   have hT : ‖toEuclideanCLM (n := σ) (𝕜 := ℂ)
       (of (fun i j ↦ if h : i ≠ a ∧ j ≠ a then y (.inr s(⟨i, h.1⟩, ⟨j, h.2⟩)) else 0))‖ ≤
-        Fintype.card σ ^ 2 * B := by
+        Fintype.card σ * B := by
     have (i j : σ) : ‖of (fun i j ↦ if h : i ≠ a ∧ j ≠ a then
         y (.inr s(⟨i, h.1⟩, ⟨j, h.2⟩)) else 0) i j‖ ≤ B := by
       rw [of_apply]
@@ -248,14 +248,12 @@ theorem norm_toEuclideanCLM_symmKernelChart_le {a : σ}
       · exact hy _
       · simpa using zero_le_one.trans hB
     rw [l2_opNorm_toEuclideanCLM]
-    refine (l2_opNorm_le_card_mul_of_norm_apply_le this).trans ?_
-    gcongr
-    exact_mod_cast Nat.le_self_pow two_ne_zero _
+    exact l2_opNorm_le_card_mul_of_norm_apply_le this
   rw [symmKernelChart_def, map_mul, map_mul]
   refine (norm_mul_le _ _).trans
     ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
   have h1 : 1 + ‖toLp 2 (symmKernelChartVec a y)‖ ≤ 1 + √(Fintype.card σ) * B := by linarith
-  calc _ ≤ (1 + √(Fintype.card σ) * B) * (Fintype.card σ ^ 2 * B) *
+  calc _ ≤ (1 + √(Fintype.card σ) * B) * (Fintype.card σ * B) *
         (1 + √(Fintype.card σ) * B) := by
         gcongr
         · exact hRt.trans h1
