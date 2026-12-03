@@ -85,7 +85,8 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   `SymplecticGeometry.fderiv_shapeGraph_comp_shape_apply` gives the differential of
   `shapeGraph χ ∘ shape`. Over a point `(χ r ², r ²)` of the curve, `shapeGraph χ` vanishes
   (`SymplecticGeometry.shapeGraph_sq_sq`) and that differential does not
-  (`SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`). A function that is constant along
+  (`SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`). Near `(s, r ²)` it depends only
+  on the germ of `χ` at `r` (`Filter.EventuallyEq.shapeGraph`). A function that is constant along
   the curve near such a point is constant near it on the zeros of `shapeGraph χ`
   (`SymplecticGeometry.eventually_eq_of_shapeGraph_eq_zero`).
 * `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt`: if `χ` is `C²` at `r` and
@@ -629,6 +630,18 @@ theorem fderiv_shapeGraph_comp_shape_apply
 `χ r ≥ 0` and `r ≥ 0`. -/
 theorem shapeGraph_sq_sq (hR : 0 ≤ χ r) (hr : 0 ≤ r) : shapeGraph χ (χ r ^ 2, r ^ 2) = 0 := by
   rw [shapeGraph_def, Real.sqrt_sq hr, Real.sqrt_sq hR, sub_self]
+
+open Filter in
+/-- For `r ≥ 0`, `shapeGraph χ` near a point `(s, r ²)` depends only on the germ of `χ` at `r`,
+since `√t` is near `r` there. -/
+theorem _root_.Filter.EventuallyEq.shapeGraph {χ' : ℝ → ℝ} (h : χ =ᶠ[𝓝 r] χ') (hr : 0 ≤ r)
+    (s : ℝ) : shapeGraph χ =ᶠ[𝓝 (s, r ^ 2)] shapeGraph χ' := by
+  have hsqrt : Tendsto (fun z : ℝ × ℝ ↦ √z.2) (𝓝 (s, r ^ 2)) (𝓝 r) := by
+    have h := (Real.continuous_sqrt.comp continuous_snd).tendsto (s, r ^ 2)
+    rwa [Function.comp_apply, Real.sqrt_sq hr] at h
+  filter_upwards [h.comp_tendsto hsqrt] with z hz
+  rw [shapeGraph_def, shapeGraph_def]
+  exact congrArg (· - √z.1) hz
 
 open Filter in
 /-- **The level of `φ` through a point of a shape contains the shape nearby.** Let `0 < r` and

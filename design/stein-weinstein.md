@@ -3110,8 +3110,8 @@ containing `ι '' closedBall 0 1`:
     more than `δ` apart, `χ` agrees with one of them near `r`
     (`smoothedMax_eventuallyEq_left_of_continuousAt`), so `shapeGraph χ`
     agrees with its `shapeGraph` near the point:
-    `Filter.EventuallyEq.shapeGraph`, in the same file, says that
-    `χ =ᶠ[𝓝 r] χ'` and `0 < r` give
+    `Filter.EventuallyEq.shapeGraph`, in `ConvexShape/Basic.lean`, says that
+    `χ =ᶠ[𝓝 r] χ'` and `0 ≤ r` give
     `shapeGraph χ =ᶠ[𝓝 (s, r ^ 2)] shapeGraph χ'` for every `s`, by the
     continuity of `√` at `r ^ 2`; then
     `IsShapeLevelMarginAt.congr_of_eventuallyEq`. Elsewhere it is the
@@ -3251,7 +3251,7 @@ containing `ι '' closedBall 0 1`:
       `sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`
       (`ConvexShape/Margin.lean`), about 150 lines, blocked by the
       building issue of the leaf forms above.
-    - `Filter.EventuallyEq.shapeGraph`,
+    - `Filter.EventuallyEq.shapeGraph` (`ConvexShape/Basic.lean`),
       `isShapeLevelMarginAt_shapeGraph_smoothedMax` and
       `isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`
       (`ConvexShape/JoinMargin.lean`), about 200 lines, blocked by the
