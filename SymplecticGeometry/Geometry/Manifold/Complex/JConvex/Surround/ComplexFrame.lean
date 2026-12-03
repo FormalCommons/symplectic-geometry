@@ -70,7 +70,7 @@ not depend on charts, and keeps `(L y, B)` invertible
 of the bundle of maps from the trivial bundle with fibre `G₂` to the pullback of `TM` along `ι`,
 which is smooth in tangent coordinates
 (`Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates`). The gluing follows
-that of Tau Ceti's `Bundle.Pullback.exists_contMDiff_hom_map_I_eq_cast`.
+that of Tau Ceti's `Bundle.Pullback.exists_contMDiff_hom_map_smul_eq_cast`.
 
 Together the two factors give the frame along a smooth immersion `ι : ℝᵏ → M`, such as a disc,
 with totally real tangent images, when `dim_ℂ E = k + m`. The differential of an immersion is
