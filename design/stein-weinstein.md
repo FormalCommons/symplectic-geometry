@@ -14954,14 +14954,14 @@ costs no more in `C^r`, so it is stated for every `r`.
     the inverse chart of it, on a ball that it maps into the chart's
     target, is `Φ`.
   - `MDifferentiableOn.eqOn_of_forall_real`: two maps holomorphic on an
-    open convex set `C ⊆ ι → ℂ` that contains the real part of each of its
+    open preconnected set `C ⊆ ι → ℂ` that contains the real part of each of its
     points and agree at the real points of `C` agree on `C`. Proof: the
     set of points near which they agree is open; it is nonempty by
     `AnalyticAt.eventuallyEq_of_eventually_real` read in a chart at a
     common value at a real point; it is closed in `C` by `T2Space M` and
     Mathlib's identity theorem in a chart; and `C` is preconnected. This
     follows Tau Ceti's `eqOn_of_preconnected_of_eventuallyEq_of_contMDiffAt`
-    for maps into a manifold instead of out of it, and the file credits it.
+    for maps into a manifold instead of out of it.
   - `ContMDiffOn.exists_complexification`: for `U` open and `φ` `C^ω` on
     `U`, there are an open `W ⊆ ι → ℂ` whose real points are exactly those
     of `U` and `Φ` holomorphic on `W` with `Φ` equal to `φ` at the real
