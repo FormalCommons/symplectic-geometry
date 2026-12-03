@@ -43,7 +43,9 @@ block of the smoothed maximum of `SmoothedMax/Basic.lean`.
 * `SymplecticGeometry.two_mul_one_sub_smoothedSign_sq_div_le_iteratedDeriv_two_smoothedAbs` and
   `SymplecticGeometry.exists_forall_iteratedDeriv_two_smoothedAbs_le`: the curvature of
   `smoothedAbs δ` lies between `2 (1 - s²) / δ`, with `s = smoothedSign δ t`, and `C / δ` for a
-  constant `C`. The lower bound follows from `8 ψ (1 - ψ) ≤ ψ'` for `ψ = Real.smoothTransition`
+  constant `C`, which is then nonnegative
+  (`SymplecticGeometry.nonneg_of_iteratedDeriv_two_smoothedAbs_le`). The lower bound follows from
+  `8 ψ (1 - ψ) ≤ ψ'` for `ψ = Real.smoothTransition`
   (`Real.smoothTransition.eight_mul_mul_one_sub_le_deriv`). By the lower bound, where `T ≤ 2 / δ`
   the curvature makes up for an error `(1 - s²) / 2 · g T`
   (`SymplecticGeometry.one_sub_smoothedSign_sq_div_two_mul_le`).
@@ -252,6 +254,13 @@ theorem exists_forall_iteratedDeriv_two_smoothedAbs_le :
   rw [iteratedDeriv_two_smoothedAbs]
   gcongr
   exact (le_abs_self _).trans (hL _)
+
+/-- A bound `(smoothedAbs δ)''(t) ≤ C / δ` with `δ > 0` forces `0 ≤ C`, since the second
+derivative is nonnegative. -/
+theorem nonneg_of_iteratedDeriv_two_smoothedAbs_le {C t : ℝ} (hδ : 0 < δ)
+    (h : iteratedDeriv 2 (smoothedAbs δ) t ≤ C / δ) : 0 ≤ C := by
+  have := (iteratedDeriv_two_smoothedAbs_nonneg hδ.le t).trans h
+  rwa [le_div_iff₀ hδ, zero_mul] at this
 
 /-- **The error of a smoothing by `smoothedAbs δ`.** Let `s = smoothedSign δ t` and
 `p = (smoothedAbs δ)'' t`. If `0 ≤ g`, `0 ≤ T ≤ Q`, `g T ≤ G` and `ε G < a`, and if `c / δ ≤ p`
