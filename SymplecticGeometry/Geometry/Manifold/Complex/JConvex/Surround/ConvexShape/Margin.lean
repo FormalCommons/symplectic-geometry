@@ -57,6 +57,8 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   bound on `s` or `t`.
 * `SymplecticGeometry.isShapeLevelMarginAt_comp_const_smul_iff`: for `0 < l`, the margins of
   `q' ↦ H (l • q')` at `q` are those of `H` at `l • q`, with no regularity of `H`.
+  `SymplecticGeometry.isShapeLevelMarginAt_const_mul_comp_const_smul_iff` adds a factor `a > 0`,
+  for `H` `C²` at `l • q`, through `SymplecticGeometry.isShapeLevelMarginAt_comp_iff`.
 * `SymplecticGeometry.slope_eq_of_curve`: along a differentiable curve `γ` with `γ₁' ≠ 0` on
   which `H` is constant to the right of `x`, the slope at `γ x` is `c = γ₂' / γ₁'`.
 * `SymplecticGeometry.slope_curvature_eq_of_curve`: along a `C²` curve `γ` with `γ' ≠ 0` on
@@ -330,6 +332,18 @@ theorem isShapeLevelMarginAt_comp_const_smul_iff {ε l : ℝ} {H : ℝ × ℝ �
       mul_le_mul_of_nonneg_left hS₂ (sq_nonneg l)])
   convert this using 2
   ring
+
+/-- **The margin under a dilation and a positive factor.** For `0 < a`, `0 < l` and `H` `C²`
+at `l • q`, the margins of `q' ↦ a H (l • q')` at `q` are those of `H` at `l • q`. -/
+theorem isShapeLevelMarginAt_const_mul_comp_const_smul_iff {ε a l : ℝ} {H : ℝ × ℝ → ℝ}
+    {q : ℝ × ℝ} (ha : 0 < a) (hl : 0 < l) (hH : ContDiffAt ℝ 2 H (l • q)) :
+    IsShapeLevelMarginAt ε (fun q' ↦ a * H (l • q')) q ↔ IsShapeLevelMarginAt ε H (l • q) := by
+  have hHl : ContDiffAt ℝ 2 (fun q' ↦ H (l • q')) q :=
+    hH.comp q (contDiff_const_smul l).contDiffAt
+  have hg : ContDiffAt ℝ 2 (fun x : ℝ ↦ a * x) (H (l • q)) := by fun_prop
+  have hg' : 0 < deriv (fun x : ℝ ↦ a * x) (H (l • q)) := by simpa using ha
+  exact (isShapeLevelMarginAt_comp_iff (H := fun q' ↦ H (l • q')) hg hHl hg').trans
+    (isShapeLevelMarginAt_comp_const_smul_iff hl)
 
 /-- **The slope of a level, read along a curve in it.** Let `γ` be differentiable at `x` with
 `γ₁' = (deriv γ x).1 ≠ 0`, let `H` be differentiable at `q = γ x` with `Hₜ ≠ 0`, and let `H ∘ γ`
