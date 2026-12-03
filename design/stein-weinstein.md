@@ -15280,8 +15280,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   for `T = weakDbar g Ω φ₁ φ₂` and `S = weakDbarOne g Ω φ₂ φ₃`. Here
   `λ_χ x ≥ 0` is the least value of `(manifoldLeviForm χ x v v).re` over
   `g.inner x v v = 1`: the Levi form of `χ` stays on the left, since
-  it is what absorbs `‖dσ‖_g ^ 2` and `e^σ`, which 19e4 needs unbounded
-  on `Ω`.
+  it is what absorbs `‖dσ‖_g ^ 2`, which 19e4 needs unbounded on `Ω`.
   Proof: on such `f`,
   `T† f` is the formal adjoint of `∂̄` for these weights (integration by
   parts in charts); in a holomorphic chart, the identity of Kohn, Morrey
@@ -15313,15 +15312,31 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   `-log (c - ρ)` of `Ω`, by the density of compactly supported smooth
   forms: cut-offs `η_ν` of the exhaustion and mollification in charts
   (Hörmander, §4.1 and §5.2). The cut-offs need `|∂̄η_ν|² ≤ e^σ`, so `σ`
-  tends to `∞` at `frontier Ω`. Both `σ` and `χ` are functions of
-  `s = -log (c - ρ)`, with `χ` convex, increasing and growing fast
-  enough that `a λ_χ ≥ C ‖dσ‖_g ^ 2 + 2 e^σ` on `Ω`. The left side of
-  19e3 is then at least `∫ (a t - A + 2 e^σ) |f|² e^{-φ₃} dμ`; since
-  `‖f‖²_{φ₂} = ∫ e^σ |f|² e^{-φ₃} dμ`, for `t ≥ A / a` this is the
-  coercivity in `L²(φ₂)` that 19e1 needs, and it keeps the term
-  `(a t - A) |f|²` as well. 19e1 then gives `u` with
-  `weakDbar u = ∂̄ F₀`, the weights are removed by letting the cut-off
-  level go to `c` (monotone convergence), and `F₀ - u` has weak `∂̄`
+  tends to `∞` at `frontier Ω`. Fix a level `N`. Both `σ` and `χ` are
+  functions of `s = -log (c - ρ)`: `σ ≥ 0` vanishes on `{s < N}`, and
+  `χ` is convex, increasing, `0` on `{s < N}`, at least `2 σ`, and
+  grows fast enough that `a λ_χ ≥ C ‖dσ‖_g ^ 2` on `Ω`. Then
+  `w = e^{2σ - χ}` has `w ≤ 1` on `Ω` and `w = 1` on `{s < N}`, and
+  19e3 leaves `∫ (a t - A) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`.
+  Let `g = ∂̄ F₀`, which lies in `ker S`. As
+  `⟪g, f⟫_{φ₂} = ∫ ⟪g, f⟫ e^σ e^{-φ₃} dμ`, Cauchy–Schwarz and this
+  bound give, for `f` in the domain of `T†` with `f ∈ ker S`,
+  `‖⟪g, f⟫_{φ₂}‖ ^ 2 ≤ C / (a t - A) * (∫ |g|² w e^{-tρ} dμ) * ‖T† f‖ ^ 2`.
+  For any `f` in the domain of `T†`, split `f` along the closed
+  `ker S`: the part orthogonal to `ker S` is orthogonal to `g` and to
+  the range of `T`, so it lies in `ker T†` by
+  `orthogonal_range_eq_ker_adjoint`, and the bound holds for `f`. The
+  first lemma of 19e1 then gives `u_N` with `weakDbar u_N = g` and
+  `∫ |u_N|² w e^{-tρ} dμ ≤ C / (a t - A) * ∫ |g|² w e^{-tρ} dμ`, with
+  the same weight `w` on both sides. As `|g|²_g ≤ b` and `w ≤ 1`,
+  `∫_{s < N} |u_N|² e^{-tρ} dμ ≤ C / (a t - A) * ∫_Ω b e^{-tρ} dμ`. For
+  each `m`, the `u_N` with `N ≥ m` are bounded in `L²(e^{-tρ})` on
+  `{s < m}`, so a diagonal subsequence converges weakly on each
+  `{s < m}` to some `u` on `Ω` (Hörmander, §4.2 and §4.4). The bound
+  passes to `u` by weak lower semicontinuity of the norm, and
+  `∂̄ u = ∂̄ F₀` weakly, since the test functions have compact support
+  in `Ω`. With `C / (a t - A) = (C / a) / (t - A / a)` this is the
+  stated bound, and `F₀ - u` has weak `∂̄`
   zero in every chart, so 19e5 gives `H`. Expected size: 450 lines.
 
 - `Geometry/Manifold/Complex/TotallyReal/Tube.lean` (issue 19e7): the
