@@ -3278,9 +3278,9 @@ containing `ι '' closedBall 0 1`:
     and only if `IsShapeLevelMarginAt ε H (λ • q)`. No smoothness is
     needed: `λ • ·` is a continuous linear equivalence, so the first
     and second derivatives of `H ∘ (λ • ·)` at `q` are those of `H` at
-    `λ • q` composed with it (`ContinuousLinearEquiv.comp_right_fderiv`,
-    then `ContinuousLinearEquiv.comp_fderiv` for the composition on the
-    right in the space of linear maps). Then `Hₜ` is multiplied by `λ`,
+    `λ • q` composed with it (`fderiv_comp_smul`, and Tau Ceti's
+    `TauCeti.iteratedFDeriv_comp_const_smul_apply` for
+    the second derivative). Then `Hₜ` is multiplied by `λ`,
     `c` is unchanged and `κ` is
     multiplied by `λ`; the constraints at `λ • q` are those at `q`
     after `S ↦ λ * S`, and `κ * S` is unchanged.
@@ -3316,12 +3316,13 @@ containing `ι '' closedBall 0 1`:
     `isShapeLevelMarginAt_iff_of_curve`, in `ConvexShape/Margin.lean`,
     states for every kind of leaf at once: let `γ : ℝ → ℝ × ℝ` be `C²`
     at `x` with `deriv γ x ≠ 0`, `q = γ x`, `H` and `H'` `C²` at `q`
-    with `0 < Hₜ` and `0 < H'ₜ`, and `H ∘ γ` and `H' ∘ γ` constant near
-    `x`. Then `IsShapeLevelMarginAt ε H q ↔ IsShapeLevelMarginAt ε H' q`
+    with `0 < Hₜ` and `0 < H'ₜ`, and `H ∘ γ` and `H' ∘ γ` constant on
+    `[x, x + δ)` for some `δ > 0` (`∀ᶠ x' in 𝓝[≥] x`). Then
+    `IsShapeLevelMarginAt ε H q ↔ IsShapeLevelMarginAt ε H' q`
     for every `ε`. Proof: differentiating `H ∘ γ` once gives
     `Hₛ * γ₁' + Hₜ * γ₂' = 0`, so `γ₁' ≠ 0` (else `γ' = 0`) and
     `c = γ₂' / γ₁'`; differentiating twice (Tau Ceti's
-    `TauCeti.fderiv_fderiv_comp_apply`), with `γ' = γ₁' • (1, c)`,
+    `TauCeti.iteratedDeriv_two_comp`), with `γ' = γ₁' • (1, c)`,
     gives `κ = (c * γ₁'' - γ₂'') / γ₁' ^ 2`. Both are the same for `H'`,
     and the predicate depends on `q`, the sign of `Hₜ`, `c` and `κ`
     only. The curves are `r' ↦ (χ r' ^ 2, r' ^ 2)` over `r`,

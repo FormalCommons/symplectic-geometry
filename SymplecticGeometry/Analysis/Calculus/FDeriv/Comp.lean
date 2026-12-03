@@ -8,8 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
@@ -55,13 +53,6 @@ with Tau Ceti's `TauCeti.norm_fderiv_fderiv` and Mathlib's
 the first and second derivatives of `φ ∘ f` have norm at most
 `a ‖D²f(x)‖ + b ‖Df(x)‖² + a ‖Df(x)‖`
 (`SymplecticGeometry.max_norm_fderiv_fderiv_norm_fderiv_scalar_comp_le`).
-
-If `H : 𝕜 × 𝕜 → G` is constant on the graph of `T : 𝕜 → 𝕜` near `s`, differentiating
-`x ↦ H (x, T x)` at `s` gives `Hₛ + T' • Hₜ = 0`
-(`SymplecticGeometry.fderiv_add_deriv_smul_eq_zero_of_graph`); for `H : ℝ × ℝ → ℝ` and `T` `C²`,
-Tau Ceti's `TauCeti.iteratedDeriv_two_comp` along the curve `x ↦ (x, T x)` gives
-`Hₛₛ + 2 T' Hₛₜ + T'² Hₜₜ + Hₜ T'' = 0`
-(`SymplecticGeometry.fderiv_fderiv_add_iteratedDeriv_mul_eq_zero_of_graph`).
 
 If `g` is a left inverse of `h` near `x`, and `T` has the same value and derivative as
 `h` at `x`, then `g ∘ T` has derivative the identity at `x`
@@ -335,62 +326,6 @@ theorem fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero {n : WithTop ℕ∞} {
       (by norm_num)).differentiableAt (by norm_num)
   rw [← TauCeti.fderiv_clm_apply_const_apply₂ hH, hD.fderiv]
   simp [hc, hv, hsymm.eq _ (fderiv 𝕜 φ b v)]
-
-open Filter Topology in
-/-- **Implicit differentiation along a graph, first order.** If `H : 𝕜 × 𝕜 → G` is
-differentiable at `q`, `T : 𝕜 → 𝕜` is differentiable at `q.1` with `T q.1 = q.2`, and `H` is
-constant on the graph of `T` near `q.1`, then `Hₛ + T' • Hₜ = 0`, where `Hₛ`, `Hₜ` are the
-partial derivatives of `H` at `q` and `T'` is the derivative of `T` at `q.1`. -/
-theorem fderiv_add_deriv_smul_eq_zero_of_graph {H : 𝕜 × 𝕜 → G} {T : 𝕜 → 𝕜} {q : 𝕜 × 𝕜}
-    (hH : DifferentiableAt 𝕜 H q) (hT : DifferentiableAt 𝕜 T q.1) (hTq : T q.1 = q.2)
-    (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
-    fderiv 𝕜 H q (1, 0) + deriv T q.1 • fderiv 𝕜 H q (0, 1) = 0 := by
-  have hφs : (q.1, T q.1) = q := by rw [hTq]
-  have hH' : HasFDerivAt H (fderiv 𝕜 H q) (q.1, T q.1) := hφs ▸ hH.hasFDerivAt
-  have h := (hH'.comp_hasDerivAt q.1 ((hasDerivAt_id q.1).prodMk hT.hasDerivAt)).deriv
-  have hlev' : (H ∘ fun x ↦ (id x, T x)) =ᶠ[𝓝 q.1] fun _ ↦ H q := hlev
-  rw [hlev'.deriv_eq, deriv_const, ContinuousLinearMap.apply_mk_eq_smul_add_smul, one_smul] at h
-  exact h.symm
-
-open Filter Topology in
-/-- **Implicit differentiation along a graph, second order.** Let `H : ℝ × ℝ → ℝ` be `C²` at
-`q` and `T : ℝ → ℝ` be `C²` at `q.1`, with `T q.1 = q.2`, and let `H` be constant on the graph
-of `T` near `q.1`. Then, with `Hₜ`, `Hₛₛ`, `Hₛₜ`, `Hₜₜ` the partial derivatives of `H` at `q`
-and `T'`, `T''` the derivatives of `T` at `q.1`, `Hₛₛ + 2 T' Hₛₜ + T'² Hₜₜ + Hₜ T'' = 0`. -/
-theorem fderiv_fderiv_add_iteratedDeriv_mul_eq_zero_of_graph {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ}
-    {q : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H q) (hT : ContDiffAt ℝ 2 T q.1) (hTq : T q.1 = q.2)
-    (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) :
-    fderiv ℝ (fderiv ℝ H) q (1, 0) (1, 0) +
-        2 * deriv T q.1 * fderiv ℝ (fderiv ℝ H) q (1, 0) (0, 1) +
-        deriv T q.1 ^ 2 * fderiv ℝ (fderiv ℝ H) q (0, 1) (0, 1) +
-        fderiv ℝ H q (0, 1) * iteratedDeriv 2 T q.1 = 0 := by
-  set s := q.1
-  set γ : ℝ → ℝ × ℝ := fun x ↦ (x, T x)
-  have hγs : γ s = q := by simp [γ, s, hTq]
-  have hγ : ContDiffAt ℝ 2 γ s := contDiffAt_id.prodMk hT
-  -- `γ' = (1, T')` near `s`, so `γ''(s) = (0, T''(s))`.
-  have hdγ : deriv γ =ᶠ[𝓝 s] fun x ↦ ((1 : ℝ), deriv T x) := by
-    filter_upwards [hT.eventually (by simp)] with x hx
-    exact ((hasDerivAt_id x).prodMk ((hx.differentiableAt two_ne_zero).hasDerivAt)).deriv
-  have hTT : HasDerivAt (deriv T) (iteratedDeriv 2 T s) s := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one]
-    exact ((hT.derivWithin (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasDerivAt
-  have hd2γ : iteratedDeriv 2 γ s = ((0 : ℝ), iteratedDeriv 2 T s) := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hdγ.deriv_eq]
-    exact ((hasDerivAt_const s (1 : ℝ)).prodMk hTT).deriv
-  have h := TauCeti.iteratedDeriv_two_comp (hγs ▸ hH) hγ
-  have hlev' : H ∘ γ =ᶠ[𝓝 s] fun _ ↦ H q := hlev
-  rw [hlev'.iteratedDeriv_eq 2, iteratedDeriv_const, hγs,
-    show deriv γ s = (1, deriv T s) from hdγ.self_of_nhds, hd2γ] at h
-  have hsymm := hH.isSymmSndFDerivAt (by simp) (0, 1) (1, 0)
-  rw [(fderiv ℝ (fderiv ℝ H) q).apply_mk_eq_smul_add_smul 1 (deriv T s),
-    (fderiv ℝ H q).apply_mk_eq_smul_add_smul 0 (iteratedDeriv 2 T s)] at h
-  simp only [OfNat.ofNat_ne_zero, ↓reduceIte, add_apply, smul_apply, one_smul,
-    smul_eq_mul] at h
-  rw [(fderiv ℝ (fderiv ℝ H) q (1, 0)).apply_mk_eq_smul_add_smul 1 (deriv T s),
-    (fderiv ℝ (fderiv ℝ H) q (0, 1)).apply_mk_eq_smul_add_smul 1 (deriv T s)] at h
-  simp only [smul_eq_mul] at h
-  linear_combination -h - deriv T s * hsymm
 
 end SymplecticGeometry
 

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
@@ -15,7 +15,10 @@ A function of a real variable that is constant on `(-∞, a]` and on `[b, ∞)` 
 near every point outside `[a, b]`, so its derivative vanishes there. Such functions are the cut-off
 functions that interpolate between two constant values on an interval. A real function that is
 constant on `(-∞, a]` and nowhere below that constant has a minimum at every point of `(-∞, a]`,
-so its derivative vanishes on the closed half-line, its end point included.
+so its derivative vanishes on the closed half-line, its end point included. Finally, a function
+that is constant on `[x, x + δ)` for some `δ > 0` has all its derivatives of positive order zero
+at `x`, with no regularity assumed: where it is differentiable, its derivative is the one-sided
+one, that of a constant, and elsewhere `deriv` is zero by convention.
 
 ## Main results
 
@@ -23,6 +26,11 @@ so its derivative vanishes on the closed half-line, its end point included.
   zero outside `[a, b]`.
 * `eqOn_deriv_zero_Iic_of_le`: a real function equal to `c` on `(-∞, a]` and at least `c`
   everywhere has derivative zero on `(-∞, a]`.
+* `eventually_deriv_eq_zero_of_eventually_nhdsGE`: a function constant on `[x, x + δ)` has
+  derivative zero at every point of `[x, x + δ')` for some `δ' > 0`.
+* `deriv_eq_zero_of_eventually_nhdsGE` and `iteratedDeriv_eq_zero_of_eventually_nhdsGE`: a
+  function constant on `[x, x + δ)` has `deriv f x = 0` and `iteratedDeriv n f x = 0` for
+  `n ≠ 0`.
 -/
 
 public section
@@ -51,5 +59,39 @@ theorem eqOn_deriv_zero_Iic_of_le {f : ℝ → ℝ} {a c : ℝ} (hfa : EqOn f (f
   IsLocalMin.deriv_eq_zero (Eventually.of_forall fun y ↦ by simpa [hfa hx] using hf y)
 
 end SymplecticGeometry
+
+open Filter Topology
+
+/-- If `f y = f x` for all `y ≥ x` near `x`, then the derivative of `f` vanishes at every `y ≥ x`
+near `x`: each such point has a right neighbourhood on which `f` is constant. -/
+theorem eventually_deriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f : ℝ → F} {x : ℝ} (h : ∀ᶠ y in 𝓝[≥] x, f y = f x) :
+    ∀ᶠ y in 𝓝[≥] x, deriv f y = 0 := by
+  filter_upwards [eventually_eventually_nhdsWithin.2 h, self_mem_nhdsWithin] with y hy hyx
+  exact ((hasDerivWithinAt_const y (Set.Ici y) (f x)).congr_of_eventuallyEq
+    (nhdsWithin_mono _ (Set.Ici_subset_Ici.2 hyx) hy) (hy.self_of_nhdsWithin hyx)).deriv_eq_zero
+    (uniqueDiffWithinAt_Ici y)
+
+/-- **A function constant on a right neighbourhood has derivative zero.** If `f y = f x` for all
+`y ≥ x` near `x`, then `deriv f x = 0`. -/
+theorem deriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : ℝ → F} {x : ℝ} (h : ∀ᶠ y in 𝓝[≥] x, f y = f x) : deriv f x = 0 :=
+  (eventually_deriv_eq_zero_of_eventually_nhdsGE h).self_of_nhdsWithin Set.self_mem_Ici
+
+/-- **A function constant on a right neighbourhood has all its higher derivatives zero.** If
+`f y = f x` for all `y ≥ x` near `x`, then `iteratedDeriv n f x = 0` for every `n ≠ 0`. -/
+theorem iteratedDeriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f : ℝ → F} {x : ℝ} {n : ℕ} (hn : n ≠ 0)
+    (h : ∀ᶠ y in 𝓝[≥] x, f y = f x) : iteratedDeriv n f x = 0 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+  clear hn
+  induction n generalizing f with
+  | zero => rw [iteratedDeriv_one, deriv_eq_zero_of_eventually_nhdsGE h]
+  | succ n ih =>
+    have hd := eventually_deriv_eq_zero_of_eventually_nhdsGE h
+    rw [iteratedDeriv_succ']
+    refine ih ?_
+    filter_upwards [hd] with y hy
+    rw [hy, hd.self_of_nhdsWithin Set.self_mem_Ici]
 
 end
