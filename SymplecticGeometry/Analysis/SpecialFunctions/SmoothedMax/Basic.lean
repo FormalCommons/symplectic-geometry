@@ -25,10 +25,13 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   (`monotone_smoothedMax_left`, `monotone_smoothedMax_right`, `smoothedMax_le_smoothedMax`), its
   smoothness and monotonicity along smooth or monotone arguments (`ContDiff.smoothedMax`,
   `ContDiffAt.smoothedMax`, `ContDiffWithinAt.smoothedMax`, `ContDiffOn.smoothedMax`,
-  `ContinuousOn.smoothedMax`, `Monotone.smoothedMax`), the Fréchet derivative of the smoothed
-  maximum of two functions on a normed space as a weighted average
+  `ContinuousOn.smoothedMax`, `Monotone.smoothedMax`), its differentiability along differentiable
+  arguments (`DifferentiableAt.smoothedMax`, `Differentiable.smoothedMax`), the Fréchet derivative
+  of the smoothed maximum of two functions on a normed space as a weighted average
   (`hasFDerivAt_smoothedMax_weighted`, with the weight in `[0, 1]` by
-  `one_add_smoothedSign_div_two_mem_Icc`), from which follow the first and second derivatives
+  `one_add_smoothedSign_div_two_mem_Icc`), which in each direction is at least the smaller of the
+  two derivatives (`min_le_fderiv_smoothedMax_apply`, `fderiv_smoothedMax_apply_pos`), from which
+  follow the first and second derivatives
   `hasDerivAt_smoothedMax`, `deriv_smoothedMax` and `iteratedDeriv_two_smoothedMax` of the
   smoothed maximum of two functions of one variable (the second one nonnegative where theirs
   are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least the smaller of theirs,
@@ -188,6 +191,19 @@ theorem _root_.ContinuousOn.smoothedMax {α : Type*} [TopologicalSpace α] {f g 
     ContinuousOn (fun y ↦ smoothedMax δ (f y) (g y)) s :=
   (contDiff_smoothedMax (n := 0) δ).continuous.comp_continuousOn (hf.prodMk hg)
 
+/-- The smoothed maximum of two functions differentiable at `x` is differentiable at `x`. -/
+theorem _root_.DifferentiableAt.smoothedMax {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f g : E → ℝ} {x : E} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (δ : ℝ) :
+    DifferentiableAt ℝ (fun y ↦ smoothedMax δ (f y) (g y)) x :=
+  (hasFDerivAt_smoothedMax_weighted hf.hasFDerivAt hg.hasFDerivAt).differentiableAt
+
+/-- The smoothed maximum of two differentiable functions is differentiable. -/
+theorem _root_.Differentiable.smoothedMax {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (δ : ℝ) :
+    Differentiable ℝ fun y ↦ smoothedMax δ (f y) (g y) := fun x ↦
+  (hf x).smoothedMax (hg x) δ
+
 /-- The smoothed maximum of two monotone functions is monotone. -/
 theorem _root_.Monotone.smoothedMax {α : Type*} [Preorder α] {f g : α → ℝ} (hf : Monotone f)
     (hg : Monotone g) (δ : ℝ) : Monotone fun x ↦ smoothedMax δ (f x) (g x) := fun _ _ hxy ↦
@@ -229,6 +245,24 @@ theorem min_deriv_le_deriv_smoothedMax {f g : ℝ → ℝ} {x : ℝ} (hf : Diffe
   have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
   rw [deriv_smoothedMax_weighted hf hg, ← smul_eq_mul, ← smul_eq_mul (1 - _)]
   exact Convex.min_le_combo _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+
+/-- If `f` and `g` have Fréchet derivatives `f'` and `g'` at `x`, the Fréchet derivative of
+their smoothed maximum at `x`, applied to a vector `v`, is at least `min (f' v) (g' v)`. -/
+theorem min_le_fderiv_smoothedMax_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → ℝ} {f' g' : E →L[ℝ] ℝ} {x : E} (hf : HasFDerivAt f f' x)
+    (hg : HasFDerivAt g g' x) (v : E) :
+    min (f' v) (g' v) ≤ fderiv ℝ (fun y ↦ smoothedMax δ (f y) (g y)) x v := by
+  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
+  rw [(hasFDerivAt_smoothedMax_weighted hf hg).fderiv, add_apply, smul_apply, smul_apply]
+  exact Convex.min_le_combo _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+
+/-- If `f` and `g` have Fréchet derivatives `f'` and `g'` at `x` with `f' v > 0` and `g' v > 0`,
+the Fréchet derivative of their smoothed maximum at `x` is positive at `v`. -/
+theorem fderiv_smoothedMax_apply_pos {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → ℝ} {f' g' : E →L[ℝ] ℝ} {x v : E} (hf : HasFDerivAt f f' x)
+    (hg : HasFDerivAt g g' x) (hf' : 0 < f' v) (hg' : 0 < g' v) :
+    0 < fderiv ℝ (fun y ↦ smoothedMax δ (f y) (g y)) x v :=
+  (lt_min hf' hg').trans_le (min_le_fderiv_smoothedMax_apply hf hg v)
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x` is at most
 the larger of their derivatives. -/
