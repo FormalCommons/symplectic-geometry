@@ -252,7 +252,8 @@ theorem powerConnection_apply_trivializationAt {s : Π x, PowerBundle P k x}
       ((trivializationAt (PowerModel k) (PowerBundle P k) x).symmL ℝ x).comp
         (mvfderiv IB f x) := by
     refine frameCovariantDerivative_eq_symmL_comp _ hf.hasMFDerivAt (fun i ↦ ?_) hxe
-    filter_upwards [hs, (trivializationAt Circle P x).open_baseSet.mem_nhds hx] with y hy hyU
+    filter_upwards [hs, FiberBundle.eventually_mem_baseSet_trivializationAt Circle P x]
+      with y hy hyU
     rw [Trivialization.localFrameCoeff_eq_coeff _
       (hxe := by rwa [AssociatedBundle.baseSet_trivializationAt])]
     simp only [hy, AssociatedBundle.trivializationAt_mk_localSection hyU, Module.Basis.coord_apply]

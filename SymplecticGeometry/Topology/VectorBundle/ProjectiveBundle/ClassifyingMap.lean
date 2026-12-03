@@ -117,7 +117,7 @@ theorem exists_fiberwise_tautological_of_injective (hF : finrank 𝕜 F = 1)
       rw [continuousOn_iff_continuous_domRestrict]
       exact (continuous_mk hs' fun x ↦ (map_ne_zero_iff _ (hj x)).2 (hw x)).congr fun x ↦
         (hg₀ x _ (hw x)).symm
-    exact hon.continuousAt (e'.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E x₀))
+    exact hon.continuousAt (FiberBundle.eventually_mem_baseSet_trivializationAt F E x₀)
   let g : C(B, ℙ 𝕜 V) := ⟨g₀, hg₀c⟩
   let φ : ∀ b, E b ≃L[𝕜] Tautological 𝕜 V (g b) := fun b ↦ (e b).trans
     (LinearEquiv.toContinuousLinearEquiv ((e b).symm.toLinearEquiv.trans
