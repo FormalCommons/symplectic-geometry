@@ -81,7 +81,9 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `bandMap_mem_range_inrInterior_iff`: the point `(s, x)` of the band lies on the first copy of
   the interior exactly when `s < 0`, and on the second exactly when `0 < s`;
   `dense_range_inlInterior_union_range_inrInterior`: the two copies are dense.
-* `TauCeti.SmoothCollar.Double.bandProj_bandMap`, `contMDiffOn_bandProj`.
+* `TauCeti.SmoothCollar.Double.bandProj_seamCollar`: the projection of the band sends the point
+  `(x, t)` of Tau Ceti's seam collar to `x`; `contMDiffOn_bandProj`: it is smooth on the range of
+  the seam collar.
 
 ## References
 
@@ -671,27 +673,30 @@ theorem bandProj_inr_apply (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOp
   rw [bandProj, homeomorphDoubleAlong_inr, DoubleAlong.fold_inr, leftInverse_invFun c.injective]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The projection of the band sends the point `(s, x)` of the band to `x`. -/
-theorem bandProj_bandMap {s : ℝ} (hs : s ∈ Ioo (-1) 1) (x : (𝓡∂ (n + 1)).boundary W) :
-    bandProj c (bandMap c (s, x)) = x := by
-  rcases le_total s 0 with h | h
-  · rw [bandMap_of_nonpos c h hs.1, bandProj_inl_apply]
-  · rw [bandMap_of_nonneg c h hs.2, bandProj_inr_apply]
+/-- The projection of the band sends the point `(x, t)` of Tau Ceti's seam collar to `x`. -/
+@[simp]
+theorem bandProj_seamCollar (p : ↥((𝓡∂ (n + 1)).boundary W) × BoundaryPushout.signedDepth) :
+    bandProj c (BoundaryPushout.seamCollar c c
+      (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p) = p.1 := by
+  rcases le_total 0 (p.2 : ℝ) with h | h
+  · rw [seamCollar_eq_inl c p.1 h, bandProj_inl_apply]
+  · rw [seamCollar_eq_inr c p.1 h, bandProj_inr_apply]
 
-/-- The projection of the band onto `∂W` is smooth on the band. -/
+/-- The projection of the band onto `∂W` is smooth on the range of Tau Ceti's seam collar. -/
 theorem contMDiffOn_bandProj :
-    ContMDiffOn (𝓡 (n + 1)) (𝓡 n) ∞ (bandProj c) (bandMap c '' (Ioo (-1) 1 ×ˢ univ)) := by
-  rintro _ ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
-  -- Read on `(-1, 1) × ∂W`, the projection is the second coordinate.
-  have hcomp : bandProj c ∘ (bandMap c ∘ Prod.map Subtype.val id) =
-      (Prod.snd : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W → _) := funext fun q ↦ by
-    rw [comp_apply, comp_apply, Prod.map_apply, id_eq,
-      bandProj_bandMap c (BoundaryPushout.mem_signedDepth.1 q.1.property)]
-  refine (((isLocalDiffeomorph_bandMap_comp_prodMap_val c
-    (⟨s, BoundaryPushout.mem_signedDepth.2 hs⟩, x)).contMDiffAt_comp_iff le_rfl).1
-    ?_).contMDiffWithinAt
+    ContMDiffOn (𝓡 (n + 1)) (𝓡 n) ∞ (bandProj c) (range (α := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞))) := by
+  rintro _ ⟨p, rfl⟩
+  have hs : IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
+      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) :=
+    BoundaryPushout.isLocalDiffeomorph_seamCollar c c _
+  -- Read on the cylinder `∂W × (-1, 1)`, the projection is the first coordinate.
+  have hcomp : bandProj c ∘ (BoundaryPushout.seamCollar c c
+      (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) : _ → c.Double) = Prod.fst :=
+    funext (bandProj_seamCollar c)
+  refine (((hs p).contMDiffAt_comp_iff le_rfl).1 ?_).contMDiffWithinAt
   rw [hcomp]
-  exact contMDiff_snd.contMDiffAt
+  exact contMDiff_fst.contMDiffAt
 
 end Double
 
