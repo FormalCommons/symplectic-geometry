@@ -366,11 +366,18 @@ theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ
         ((deriv γ x).2 / (deriv γ x).1 * (iteratedDeriv 2 γ x).1 - (iteratedDeriv 2 γ x).2) /
           (deriv γ x).1 ^ 2 := by
   have hf' : ∀ᶠ x' in 𝓝[≥] x, (H ∘ γ) x' = (H ∘ γ) x := hHγ
-  -- Differentiating `H ∘ γ` once and twice gives `Hₛ γ₁' + Hₜ γ₂' = 0` and
-  -- `D²H (γ', γ') + Hₛ γ₁'' + Hₜ γ₂'' = 0`.
-  have E1 := deriv_eq_zero_of_eventually_nhdsGE hf'
-  rw [fderiv_comp_deriv x (hH.differentiableAt two_ne_zero) (hγ.differentiableAt two_ne_zero)]
-    at E1
+  -- Differentiating `H ∘ γ` once gives `DH γ' = 0`, so `γ₁' = 0` would force `Hₜ γ₂' = 0`,
+  -- hence `γ' = 0`.
+  have hv₁ : (deriv γ x).1 ≠ 0 := by
+    intro h0
+    have E1 := deriv_eq_zero_of_eventually_nhdsGE hf'
+    rw [fderiv_comp_deriv x (hH.differentiableAt two_ne_zero) (hγ.differentiableAt two_ne_zero),
+      show deriv γ x = (deriv γ x).2 • ((0 : ℝ), (1 : ℝ)) by ext <;> simp [h0], map_smul,
+      smul_eq_mul] at E1
+    exact hγ' (Prod.ext h0 (by simpa [hβ] using E1))
+  have hc := slope_eq_of_curve (hγ.differentiableAt two_ne_zero) hv₁
+    (hH.differentiableAt two_ne_zero) hβ hHγ
+  -- Differentiating `H ∘ γ` twice gives `D²H (γ', γ') + Hₛ γ₁'' + Hₜ γ₂'' = 0`.
   have E2 := iteratedDeriv_eq_zero_of_eventually_nhdsGE two_ne_zero hf'
   rw [iteratedDeriv_two_comp hH hγ] at E2
   have hsymm := hH.isSymmSndFDerivAt (by simp)
@@ -383,20 +390,13 @@ theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ
   have hw : ((w₁, w₂) : ℝ × ℝ) = w₁ • ((1 : ℝ), (0 : ℝ)) + w₂ • ((0 : ℝ), (1 : ℝ)) := by
     ext <;> simp
   rw [hv, hw] at E2
-  rw [hv] at E1
   simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
-    hsymm (0, 1) (1, 0)] at E1 E2
+    hsymm (0, 1) (1, 0)] at E2
   generalize fderiv ℝ H (γ x) (1, 0) = α at *
   generalize fderiv ℝ H (γ x) (0, 1) = β at *
   generalize fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (1, 0) = A at *
   generalize fderiv ℝ (fderiv ℝ H) (γ x) (1, 0) (0, 1) = B at *
   generalize fderiv ℝ (fderiv ℝ H) (γ x) (0, 1) (0, 1) = C at *
-  have hv₁ : v₁ ≠ 0 := by
-    rintro rfl
-    exact hγ' (Prod.ext rfl (by simpa [hβ] using E1))
-  have hc : -α / β = v₂ / v₁ := by
-    field_simp
-    linear_combination -E1
   refine ⟨hv₁, hc, ?_⟩
   rw [hc]
   have hα : α = -(v₂ / v₁) * β := by rw [← hc]; field_simp
