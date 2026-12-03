@@ -75,7 +75,7 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `dense_range_inlInterior_union_range_inrInterior`: the two copies are dense.
 * `TauCeti.SmoothCollar.Double.bandProj_seamCollar`: the projection of the band sends the point
   `(x, t)` of Tau Ceti's seam collar to `x`; `contMDiffOn_bandProj`: it is smooth on the range of
-  the seam collar.
+  the seam collar; `bandProj_inl_coe`, `bandProj_inr_coe`: it fixes the points of the seam.
 
 ## References
 
@@ -556,6 +556,18 @@ theorem bandProj_seamCollar (p : ↥((𝓡∂ (n + 1)).boundary W) × BoundaryPu
   rcases le_total 0 (p.2 : ℝ) with h | h
   · rw [seamCollar_eq_inl c p.1 h, bandProj_inl_apply]
   · rw [seamCollar_eq_inr c p.1 h, bandProj_inr_apply]
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The projection of the band fixes a point `x` of the seam, seen in the first copy of `W`. -/
+@[simp]
+theorem bandProj_inl_coe (x : (𝓡∂ (n + 1)).boundary W) : bandProj c (inl c x) = x := by
+  rw [← seamCollar_zero, bandProj_seamCollar]
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The projection of the band fixes a point `x` of the seam, seen in the second copy of `W`. -/
+@[simp]
+theorem bandProj_inr_coe (x : (𝓡∂ (n + 1)).boundary W) : bandProj c (inr c x) = x := by
+  rw [← inl_coe_eq_inr, bandProj_inl_coe]
 
 /-- The projection of the band onto `∂W` is smooth on the range of Tau Ceti's seam collar. -/
 theorem contMDiffOn_bandProj :
