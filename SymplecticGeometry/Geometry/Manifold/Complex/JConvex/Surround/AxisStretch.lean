@@ -331,11 +331,11 @@ theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (h
     fun x' hx' ↦ shapeGraph_sq_sq (by linarith [hP x' hx'.le]) (by linarith)
   have hzero' : ∀ x', 1 < x' → shapeGraphOverR (fun y ↦ struweOverR (y - c)) (γ x') = 0 := by
     intro x' hx'
-    rw [hγdef, shapeGraphOverR_def]
-    dsimp only
-    rw [sqrt_sq (by linarith), sqrt_sq (by linarith [hP x' hx'.le]), hPdef,
-      struweShape_eq_add_struweShape_zero, add_sub_cancel_left, struweOverR_struweShape hx',
-      sub_self]
+    have h : struweOverR (P x' - c) = x' := by
+      rw [hPdef, struweShape_eq_add_struweShape_zero, add_sub_cancel_left,
+        struweOverR_struweShape hx']
+    simpa [hγdef, h] using shapeGraphOverR_sq_sq (ρ := fun y ↦ struweOverR (y - c))
+      (R := P x') (by linarith [hP x' hx'.le]) (by rw [h]; linarith)
   have hnear : ∀ᶠ x' in 𝓝[≥] x, 1 < x' := mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hx)
   have hm := isShapeLevelMarginAt_struweShape_of_le_exp (δ := 1) (c := c) one_pos (by linarith)
     (r := x) ⟨hx, by simpa using hσ⟩
