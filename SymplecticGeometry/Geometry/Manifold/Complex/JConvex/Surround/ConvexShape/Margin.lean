@@ -66,12 +66,21 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   `SymplecticGeometry.slope_curvature_eq_of_curve` gives `c = T'(s)` and `κ = -T''(s)`, so the
   margin depends only on `s`, `t`, `T'` and `T''`
   (`SymplecticGeometry.isShapeLevelMarginAt_iff_forall_of_graph`).
-  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_graph` writes it, for `0 ≤ s` and `0 < t`,
-  as four inequalities, the criterion `isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin:
-  the condition is affine in `(a, b)` on each of the two cones where one of the bounds on `S`
-  is the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and
-  `t b = s T'² a`. `SymplecticGeometry.isShapeLevelMarginAt_of_graph` is the sufficient
+  `SymplecticGeometry.forall_shapeLevelMargin_iff` writes the condition of the predicate with
+  slope `d` and `κ = -e`, for `0 ≤ s` and `0 < t`, as four inequalities in `s`, `t`, `d` and
+  `e`: the condition is affine in `(a, b)` on each of the two cones where one of the bounds on
+  `S` is the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and
+  `t b = s d² a`. With `d = T'` and `e = T''` this is
+  `SymplecticGeometry.isShapeLevelMarginAt_iff_of_graph`, the criterion
+  `isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin.
+  `SymplecticGeometry.isShapeLevelMarginAt_of_graph` is the sufficient
   condition `ε ≤ 1`, `T' + 2 s max T'' 0 ≤ 1 - 2 ε`, which uses only the bound `S ≤ s a`.
+* Leaves over `r`, the zero level of `SymplecticGeometry.shapeGraph χ` near
+  `(χ r ^ 2, r ^ 2)`. `SymplecticGeometry.slope_curvature_shapeGraph_sq_sq` computes `Hₜ`, `c`
+  and `κ` there from `χ'` and `χ''` at `r`, and
+  `SymplecticGeometry.isShapeLevelMarginAt_shapeGraph_iff` writes the margin, for `0 < r`,
+  `0 < χ r` and `0 < χ'`, as the two inequalities of `isConvexShapeAt_iff` with margins, by
+  `SymplecticGeometry.forall_shapeLevelMargin_iff` with these `c` and `κ`.
 * Leaves over `R`. The leaf of `SymplecticGeometry.shapeGraphOverR ρ` through
   `(R ², ρ R ²)` is the graph of `T = (ρ ∘ √·)²`, with `T' = ρ ρ' / R` there, so
   `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff` is
@@ -454,34 +463,21 @@ theorem isShapeLevelMarginAt_iff_forall_of_graph {ε : ℝ} {H : ℝ × ℝ → 
     rw [hκ, hc]
     exact h
 
-/-- **The margin of a leaf written as a graph.** Let the leaf of `H` through `q = (s, t)` be the
-graph `t = T s'` near `s`: `T` is `C²` at `s`, `T s = t` and `H (s', T s') = H q` near `s`. Let
-`H` be `C²` at `q` with `0 < Hₜ`, and let `0 ≤ s` and `0 < t`. Then, with `T'` and `T''` the
-derivatives of `T` at `s`, `H` has the margin `ε` at `q` if and only if `ε ≤ 1`,
-`T' ≤ 1 - 2 ε`, `2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + s T'² (1 - T')` and
-`2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + 2 s T'²`. These are the inequalities of
-`isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin.
+/-- **The margin condition for a slope and a curvature.** For `0 ≤ s` and `0 < t`, the
+condition of `IsShapeLevelMarginAt` at `(s, t)` with slope `c = d` and `κ = -e`, that
+`ε (a + b) ≤ (1 - d) a / 2 + b - e S` for all `a, b, S ≥ 0` with `S ≤ s a` and
+`(t + d² s) S ≤ s t (a + b)`, holds if and only if `ε ≤ 1`, `d ≤ 1 - 2 ε`,
+`2 ε (t + s d²) ≤ t (1 - d - 2 s e) + s d² (1 - d)` and
+`2 ε (t + s d²) ≤ t (1 - d - 2 s e) + 2 s d²`.
 
-Neither `0 ≤ s` nor `0 < t` can be dropped. For `s < 0` and `0 < t` the bounds on `S` force
-`a = b = S = 0`, so every `ε` is a margin, while the right side still asks `T' ≤ 1 - 2 ε`. At
-`t = 0`, `T' = 0` the bound `(t + T'² s) S ≤ s t (a + b)` is vacuous, so the margin asks
-`s T'' ≤ 1 / 2 - ε` as well, which the four inequalities do not. -/
-theorem isShapeLevelMarginAt_iff_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
-    (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1)) (hT : ContDiffAt ℝ 2 T q.1)
-    (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) (hs : 0 ≤ q.1)
-    (ht : 0 < q.2) :
-    IsShapeLevelMarginAt ε H q ↔ ε ≤ 1 ∧ deriv T q.1 ≤ 1 - 2 * ε ∧
-      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
-        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
-          q.1 * deriv T q.1 ^ 2 * (1 - deriv T q.1) ∧
-      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
-        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
-          2 * q.1 * deriv T q.1 ^ 2 := by
-  rw [isShapeLevelMarginAt_iff_forall_of_graph hH hpos hT hTq hlev]
-  generalize q.1 = s at hs ⊢
-  generalize q.2 = t at ht ⊢
-  generalize deriv T s = d
-  generalize iteratedDeriv 2 T s = e
+The condition is affine in `(a, b)` on each of the two cones where one of the bounds on `S` is
+the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and `t b = s d² a`. -/
+theorem forall_shapeLevelMargin_iff {ε s t d e : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
+    (∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ s * a → (t + d ^ 2 * s) * S ≤ s * t * (a + b) →
+      ε * (a + b) ≤ (1 - d) * a / 2 + b + -e * S) ↔
+      ε ≤ 1 ∧ d ≤ 1 - 2 * ε ∧
+      2 * ε * (t + s * d ^ 2) ≤ t * (1 - d - 2 * s * e) + s * d ^ 2 * (1 - d) ∧
+      2 * ε * (t + s * d ^ 2) ≤ t * (1 - d - 2 * s * e) + 2 * s * d ^ 2 := by
   have hsd : 0 ≤ s * d ^ 2 := by positivity
   constructor
   · intro h
@@ -527,6 +523,32 @@ theorem isShapeLevelMarginAt_iff_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T
         nlinarith [mul_le_mul_of_nonneg_left hSb he.le]
       exact le_of_mul_le_mul_left key hP
 
+/-- **The margin of a leaf written as a graph.** Let the leaf of `H` through `q = (s, t)` be the
+graph `t = T s'` near `s`: `T` is `C²` at `s`, `T s = t` and `H (s', T s') = H q` near `s`. Let
+`H` be `C²` at `q` with `0 < Hₜ`, and let `0 ≤ s` and `0 < t`. Then, with `T'` and `T''` the
+derivatives of `T` at `s`, `H` has the margin `ε` at `q` if and only if `ε ≤ 1`,
+`T' ≤ 1 - 2 ε`, `2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + s T'² (1 - T')` and
+`2 ε (t + s T'²) ≤ t (1 - T' - 2 s T'') + 2 s T'²`. These are the inequalities of
+`isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin.
+
+Neither `0 ≤ s` nor `0 < t` can be dropped. For `s < 0` and `0 < t` the bounds on `S` force
+`a = b = S = 0`, so every `ε` is a margin, while the right side still asks `T' ≤ 1 - 2 ε`. At
+`t = 0`, `T' = 0` the bound `(t + T'² s) S ≤ s t (a + b)` is vacuous, so the margin asks
+`s T'' ≤ 1 / 2 - ε` as well, which the four inequalities do not. -/
+theorem isShapeLevelMarginAt_iff_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : ℝ → ℝ} {q : ℝ × ℝ}
+    (hH : ContDiffAt ℝ 2 H q) (hpos : 0 < fderiv ℝ H q (0, 1)) (hT : ContDiffAt ℝ 2 T q.1)
+    (hTq : T q.1 = q.2) (hlev : ∀ᶠ x in 𝓝 q.1, H (x, T x) = H q) (hs : 0 ≤ q.1)
+    (ht : 0 < q.2) :
+    IsShapeLevelMarginAt ε H q ↔ ε ≤ 1 ∧ deriv T q.1 ≤ 1 - 2 * ε ∧
+      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
+        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
+          q.1 * deriv T q.1 ^ 2 * (1 - deriv T q.1) ∧
+      2 * ε * (q.2 + q.1 * deriv T q.1 ^ 2) ≤
+        q.2 * (1 - deriv T q.1 - 2 * q.1 * iteratedDeriv 2 T q.1) +
+          2 * q.1 * deriv T q.1 ^ 2 := by
+  rw [isShapeLevelMarginAt_iff_forall_of_graph hH hpos hT hTq hlev]
+  exact forall_shapeLevelMargin_iff hs ht
+
 /-- **A sufficient condition for the margin of a leaf written as a graph.** Let the leaf of `H`
 through `q = (s, t)` be the graph `t = T s'` near `s`, as in
 `isShapeLevelMarginAt_iff_of_graph`, with `H` `C²` at `q` and `0 < Hₜ`. If `ε ≤ 1` and
@@ -547,6 +569,73 @@ theorem isShapeLevelMarginAt_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : �
   nlinarith [mul_nonneg (sub_nonneg.2 hε) hb, mul_nonneg ha (show 0 ≤ 1 - 2 * ε -
     deriv T q.1 - 2 * q.1 * max (iteratedDeriv 2 T q.1) 0 by linarith)]
 
+/-- **The slope and `κ` of the leaf over `r` of a shape.** For `χ` `C²` at `r`, `0 < r` and
+`0 < χ r`, write `χ'`, `χ''` for the derivatives of `χ` at `r`. At `q = (χ r ^ 2, r ^ 2)`, the
+defining function `shapeGraph χ` has `Hₜ = χ' / (2 r)`, slope `c = -Hₛ / Hₜ = r / (χ r χ')` and
+`κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ = r / (2 χ r³ χ') + (r χ'' - χ') / (2 χ r² χ'³)`. -/
+theorem slope_curvature_shapeGraph_sq_sq {r : ℝ} {χ : ℝ → ℝ} (hχ : ContDiffAt ℝ 2 χ r)
+    (hr : 0 < r) (hχr : 0 < χ r) :
+    fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) = deriv χ r / (2 * r) ∧
+      -fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+          fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) = r / (χ r * deriv χ r) ∧
+      (fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (1, 0) (1, 0) +
+          2 * (-fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+            fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1)) *
+            fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (1, 0) (0, 1) +
+          (-fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (1, 0) /
+            fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1)) ^ 2 *
+            fderiv ℝ (fderiv ℝ (shapeGraph χ)) (χ r ^ 2, r ^ 2) (0, 1) (0, 1)) /
+          fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) =
+        r / (2 * χ r ^ 3 * deriv χ r) +
+          (r * iteratedDeriv 2 χ r - deriv χ r) / (2 * χ r ^ 2 * deriv χ r ^ 3) := by
+  have hs : 0 < χ r ^ 2 := by positivity
+  have ht : 0 < r ^ 2 := by positivity
+  have hst : √(r ^ 2) = r := Real.sqrt_sq hr.le
+  have hχ' : ContDiffAt ℝ 2 χ √(r ^ 2) := by rwa [hst]
+  simp only [fderiv_shapeGraph_apply (hχ'.differentiableAt two_ne_zero) hs ht,
+    fderiv_fderiv_shapeGraph_apply hχ' hs ht, hst, Real.sqrt_sq hχr.le]
+  rcases eq_or_ne (deriv χ r) 0 with hd | hd
+  · simp [hd]
+  refine ⟨by ring, by field_simp; ring, ?_⟩
+  field_simp
+  ring
+
+/-- **The margin of a leaf over `r`.** Let `χ` be `C²` at `r`, with `0 < r`, `0 < χ r` and
+`0 < χ'`, where `χ'`, `χ''` are the derivatives of `χ` at `r`. Then the defining function
+`shapeGraph χ` has the margin `ε` at `(χ r ^ 2, r ^ 2)` if and only if
+`2 ε χ' / r ≤ χ' / r - 1 / χ r` and `2 ε (χ'³ + χ') / r ≤ χ'' + χ'³ / r - 1 / χ r`: the two
+inequalities of `isConvexShapeAt_iff` with margins relative to `χ' / r` and `(χ'³ + χ') / r`.
+
+The first inequality forces `ε < 1 / 2`. No sign of `ε` is assumed. -/
+theorem isShapeLevelMarginAt_shapeGraph_iff {ε r : ℝ} {χ : ℝ → ℝ} (hχ : ContDiffAt ℝ 2 χ r)
+    (hr : 0 < r) (hχr : 0 < χ r) (hd : 0 < deriv χ r) :
+    IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) ↔
+      2 * ε * deriv χ r / r ≤ deriv χ r / r - 1 / χ r ∧
+      2 * ε * (deriv χ r ^ 3 + deriv χ r) / r ≤
+        iteratedDeriv 2 χ r + deriv χ r ^ 3 / r - 1 / χ r := by
+  obtain ⟨hβ, hc, hκ⟩ := slope_curvature_shapeGraph_sq_sq hχ hr hχr
+  have hpos : 0 < fderiv ℝ (shapeGraph χ) (χ r ^ 2, r ^ 2) (0, 1) := by rw [hβ]; positivity
+  -- Write `κ` as `-(-κ)`, so that the condition is that of `forall_shapeLevelMargin_iff` with
+  -- `e = -κ`.
+  replace hκ := hκ.trans (neg_neg _).symm
+  rw [show IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2) ↔ _ from
+    ⟨fun h ↦ h.levi, fun h ↦ ⟨hpos, h⟩⟩, hκ, hc]
+  refine (forall_shapeLevelMargin_iff (by positivity) (by positivity)).trans ?_
+  generalize χ r = X at hχr ⊢
+  generalize deriv χ r = d at hd ⊢
+  generalize iteratedDeriv 2 χ r = e
+  -- The second and third inequalities of the leaf form are positive multiples of the two
+  -- inequalities in `χ`; the first and the fourth follow from them.
+  have key {P Q P' Q' k : ℝ} (hk : 0 < k) (h : Q' - P' = k * (Q - P)) : P ≤ Q ↔ P' ≤ Q' := by
+    rw [← sub_nonneg, ← sub_nonneg (a := Q'), h, mul_nonneg_iff_of_pos_left hk]
+  have logic {p a₁ a₂ a₃ b₁ b₂ : Prop} (h₁ : a₁ → p) (h₃ : a₂ → a₃) (e₁ : a₁ ↔ b₁)
+      (e₂ : a₂ ↔ b₂) : p ∧ a₁ ∧ a₂ ∧ a₃ ↔ b₁ ∧ b₂ := by
+    tauto
+  have hD : 0 < r / (X * d) := by positivity
+  refine logic (fun h ↦ by linarith) (fun h ↦ h.trans ?_)
+    (key (k := d / r) (by positivity) (by field_simp; ring))
+    (key (k := d ^ 3 / r ^ 3) (by positivity) (by field_simp; ring))
+  nlinarith [mul_nonneg (mul_nonneg (sq_nonneg X) (sq_nonneg (r / (X * d)))) hD.le]
 /-- **The margin of a leaf over `R`.** Let `ρ` be `C²` at `R`, with `0 < R` and `0 < ρ R`, and
 write `ρ'`, `ρ''` for its derivatives at `R`. Then `shapeGraphOverR ρ`, whose leaf through
 `(R ^ 2, ρ R ^ 2)` is the curve `r = ρ (R)`, has the margin `ε` there if and only if `ε ≤ 1`,

@@ -17,12 +17,12 @@ import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.Calculus.FDeriv.Prod
-import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Complex.QuadraticLeviForm
 import TauCeti.Analysis.Normed.Operator.Prod
 
@@ -116,8 +116,8 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
   `(t + c² s) |σ|² ≤ s t |v|²`.
 * `SymplecticGeometry.fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero`: with `∂ₜh ≠ 0` and
   `∂ₛh + c ∂ₜh = 0`, on the kernel of `d(h ∘ shape)` the second derivative of `h ∘ shape` is
-  `∂ₜh (d²t - c d²s) + (∂ₛₛh + 2 c ∂ₛₜh + c² ∂ₜₜh) ds ⊗ ds`, by Tau Ceti's
-  `TauCeti.fderiv_fderiv_comp_apply`, since `dt = c ds` there; and
+  `∂ₜh (d²t - c d²s) + (∂ₛₛh + 2 c ∂ₛₜh + c² ∂ₜₜh) ds ⊗ ds`, by
+  `SymplecticGeometry.fderiv_fderiv_comp_apply_fst_snd`, since `dt = c ds` there; and
   `SymplecticGeometry.abs_fderiv_fderiv_comp_shape_apply_le_of_fderiv_eq_zero`, the bound it gives
   through the norms of `ds`, `d²s` and `d²t` above.
 * `SymplecticGeometry.isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`: if `dφ = c dG` with
@@ -856,11 +856,8 @@ theorem re_leviForm_comp_shape_apply_self {h : ℝ × ℝ → ℝ}
       a ^ 2 * fderiv ℝ (fderiv ℝ h) (shape p) (1, 0) (1, 0) +
         2 * a * b * fderiv ℝ (fderiv ℝ h) (shape p) (1, 0) (0, 1) +
         b ^ 2 * fderiv ℝ (fderiv ℝ h) (shape p) (0, 1) (0, 1) := by
-    set B := fderiv ℝ (fderiv ℝ h) (shape p)
-    rw [B.apply_mk_eq_smul_add_smul, add_apply, smul_apply, smul_apply,
-      (B (1, 0)).apply_mk_eq_smul_add_smul a b, (B (0, 1)).apply_mk_eq_smul_add_smul a b]
+    rw [ContinuousLinearMap.apply_mk_apply_mk_eq_smul_add_smul_add_smul (hsymm (0, 1) (1, 0))]
     simp only [smul_eq_mul]
-    rw [hsymm (0, 1) (1, 0)]
     ring
   have hre {n : ℕ} (u : EuclideanSpace ℂ (Fin n)) : (⟪u, u⟫_ℂ).re = ‖u‖ ^ 2 := by
     simpa using inner_self_eq_norm_sq (𝕜 := ℂ) u
@@ -1044,7 +1041,6 @@ theorem fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero {H : ℝ × ℝ → ℝ
           fderiv ℝ (fun q ↦ (shape q).1) p y * fderiv ℝ (fun q ↦ (shape q).1) p z := by
   set α := fderiv ℝ H (shape p) (1, 0)
   set β := fderiv ℝ H (shape p) (0, 1)
-  set B := fderiv ℝ (fderiv ℝ H) (shape p)
   have hlin (a b : ℝ) : fderiv ℝ H (shape p) (a, b) = α * a + β * b := by
     rw [ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul]
     ring
@@ -1057,12 +1053,8 @@ theorem fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero {H : ℝ × ℝ → ℝ
         c * fderiv ℝ (fun q ↦ (shape q).1) p u) = 0 := by
       linear_combination hu - fderiv ℝ (fun q ↦ (shape q).1) p u * hc
     exact sub_eq_zero.1 ((mul_eq_zero.1 h0).resolve_left hβ)
-  have hsymm := hH.isSymmSndFDerivAt (by simp)
-  rw [TauCeti.fderiv_fderiv_comp_apply hH contDiff_shape.contDiffAt, fderiv_shape_apply,
-    fderiv_shape_apply, fderiv_fderiv_shape_apply, hker hy, hker hz, hlin,
-    B.apply_mk_eq_smul_add_smul, add_apply, smul_apply, smul_apply,
-    (B (1, 0)).apply_mk_eq_smul_add_smul, (B (0, 1)).apply_mk_eq_smul_add_smul,
-    hsymm (0, 1) (1, 0)]
+  rw [fderiv_fderiv_comp_apply_fst_snd hH (by simp) contDiff_shape.contDiffAt, hker hy,
+    hker hz]
   simp only [smul_eq_mul]
   linear_combination fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p y z * hc
 
