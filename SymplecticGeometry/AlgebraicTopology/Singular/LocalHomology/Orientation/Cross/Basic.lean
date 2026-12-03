@@ -35,8 +35,6 @@ classes coming from absolute homology it is the absolute cross product
 relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split again by the inverse of
 `ModuleCat.uliftTensorSelfIso`, it is the cross product of pairs
 (`SymplecticGeometry.localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv`).
-The identity of `X × Y` is an isomorphism between the two pairs, `TopPair.prodComplSingletonIso`,
-built from Tau Ceti's `TopPair.ofSubsetIso`.
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
@@ -100,42 +98,6 @@ noncomputable section
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Topology Module
 open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl
   mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl)
-
-namespace TopPair
-
-universe u
-
-variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
-
-/-- For points `x : X` and `y : Y`, the pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, with
-`X × Y` written as `TopCat.of X ⊗ TopCat.of Y`, is isomorphic to `(X × Y, X × Y ∖ {(x, y)})` by
-the identity of `X × Y`. -/
-def prodComplSingletonIso (x : X) (y : Y) :
-    ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
-          ({x}ᶜ : Set (TopCat.of X)) ∪
-        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
-          ({y}ᶜ : Set (TopCat.of Y))) ≅
-      ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) :=
-  ofSubsetIso (TopCat.homeoOfIso (TopCat.tensorObjIsoProd X Y)) fun p ↦
-    ⟨fun h ↦ mapsTo_preimage_fst_compl_union_preimage_snd_compl x y h, fun h ↦ by
-      have := mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y h
-      rwa [← TopCat.homeoOfIso_symm_apply, Homeomorph.symm_apply_apply] at this⟩
-
-@[simp]
-lemma prodComplSingletonIso_hom (x : X) (y : Y) :
-    (prodComplSingletonIso x y).hom =
-      ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
-  rw [prodComplSingletonIso, ofSubsetIso_hom]
-  congr 1
-
-@[simp]
-lemma prodComplSingletonIso_inv (x : X) (y : Y) :
-    (prodComplSingletonIso x y).inv =
-      ofSubsetMap _ (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) := by
-  rw [prodComplSingletonIso, ofSubsetIso_inv]
-  congr 1
-
-end TopPair
 
 namespace SymplecticGeometry
 
@@ -201,9 +163,9 @@ theorem localHomologyCross_comp_homologyMap_uliftTensorSelfIso_inv (x : X) (y : 
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
   have hpm : TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) ≫
       TopPair.ofSubsetMap _
-        (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) = 𝟙 _ := by
-    rw [← TopPair.prodComplSingletonIso_hom, ← TopPair.prodComplSingletonIso_inv,
-      Iso.hom_inv_id]
+        (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) = 𝟙 _ :=
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (Iso.hom_inv_id _)).trans
+      (TopPair.ofSubsetMap_id _)
   have key : TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
       HomologicalComplex.homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
