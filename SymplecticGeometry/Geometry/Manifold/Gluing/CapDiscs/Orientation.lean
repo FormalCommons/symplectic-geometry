@@ -139,6 +139,21 @@ private theorem injective_inr_ballDiffeomorph_symm (i : ι) :
     Injective fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v) :=
   (isOpenEmbedding_capDiscs_inr c γ hγ hinj i).injective.comp ballDiffeomorph.symm.injective
 
+/-- The interior piece is injective. -/
+private theorem injective_inl_interiorOpensDiffeomorph_symm :
+    Injective fun x : (𝓡∂ 2).interior S ↦
+      inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) :=
+  (isOpenEmbedding_capDiscs_inl c γ hγ hinj).injective.comp
+    ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.injective
+
+/-- Distinct disc pieces have disjoint ranges. -/
+private theorem pairwise_disjoint_range_inr_ballDiffeomorph_symm :
+    Pairwise fun i j ↦
+      Disjoint (range fun v : discOpens ↦ inr c γ hγ hinj i (ballDiffeomorph.symm v))
+        (range fun v : discOpens ↦ inr c γ hγ hinj j (ballDiffeomorph.symm v)) :=
+  fun _ _ hij ↦ (disjoint_range_inr c γ hγ hinj hij).mono
+    (range_comp_subset_range _ _) (range_comp_subset_range _ _)
+
 /-- The interior of `S` and the discs cover the capped surface. -/
 private theorem range_inl_symm_union_iUnion_range_inr_symm :
     (range fun x : (𝓡∂ 2).interior S ↦
@@ -320,40 +335,6 @@ private theorem map_orientationAt_inl_inr (i : ι) (x : (𝓡∂ 2).interior S) 
     ((inl_collarPoint c γ hγ hinj i u).trans
       (congrArg (inr c γ hγ hinj i) (ballDiffeomorph.symm_apply_apply _)).symm)
 
-/-- The interior piece carries `o` to one orientation of the capped surface at each point: it is
-injective. -/
-private theorem map_orientationAt_inl_inl (x y : (𝓡∂ 2).interior S)
-    (h : inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x) =
-      inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm y)) :
-    _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
-          x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
-        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt x) =
-      _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
-          y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
-        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt y) := by
-  obtain rfl : x = y := ((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm.injective
-    ((isOpenEmbedding_capDiscs_inl c γ hγ hinj).injective h)
-  rfl
-
-/-- The discs carry the standard orientation of `ℝ²` to one orientation of the capped surface at
-each point: each is injective, and they are disjoint. -/
-private theorem map_orientationAt_inr_inr (i j : ι) (x y : discOpens)
-    (h : inr c γ hγ hinj i (ballDiffeomorph.symm x) = inr c γ hγ hinj j (ballDiffeomorph.symm y)) :
-    _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i
-          x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
-        (discOrientation.orientationAt x) =
-      _root_.Orientation.map (Fin 2)
-        ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj j
-          y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
-        (discOrientation.orientationAt y) := by
-  obtain rfl : i = j := by_contra fun hij ↦
-    (disjoint_range_inr c γ hγ hinj hij).ne_of_mem ⟨_, rfl⟩ ⟨_, rfl⟩ h
-  obtain rfl : x = y := injective_inr_ballDiffeomorph_symm c γ hγ hinj i h
-  rfl
-
 /-! ### The orientation of the capped surface -/
 
 variable (o) in
@@ -367,16 +348,24 @@ def orientation : Manifold.Orientation (𝓡 2) (capDiscs c γ hγ hinj) (Fin 2)
   glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
-    (map_orientationAt_inr_inr c γ hγ hinj)
+    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+      (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
+    (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
+      (injective_inr_ballDiffeomorph_symm c γ hγ hinj)
+      (pairwise_disjoint_range_inr_ballDiffeomorph_symm c γ hγ hinj))
 
 private theorem orientation_def :
     orientation c γ hγ hinj o hrev =
       glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
         (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
         (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-        (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
-        (map_orientationAt_inr_inr c γ hγ hinj) :=
+        (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+          (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
+        (map_orientationAt_inl_inr c γ hγ hinj hrev)
+        (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
+          (injective_inr_ballDiffeomorph_symm c γ hγ hinj)
+          (pairwise_disjoint_range_inr_ballDiffeomorph_symm c γ hγ hinj)) :=
   (rfl)
 
 /-- The interior piece preserves orientation, from `o` to the orientation of the capped
@@ -392,8 +381,12 @@ private theorem isOrientationPreservingAt_inl_interiorOpensDiffeomorph_symm
     (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
-    (map_orientationAt_inr_inr c γ hγ hinj) x
+    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+      (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
+    (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
+      (injective_inr_ballDiffeomorph_symm c γ hγ hinj)
+      (pairwise_disjoint_range_inr_ballDiffeomorph_symm c γ hγ hinj)) x
 
 /-- Each disc piece preserves orientation, from the standard orientation of `ℝ²` to the orientation
 of the capped surface. -/
@@ -405,8 +398,12 @@ private theorem isOrientationPreservingAt_inr_ballDiffeomorph_symm (i : ι) (v :
     (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_inl_inl c γ hγ hinj) (map_orientationAt_inl_inr c γ hγ hinj hrev)
-    (map_orientationAt_inr_inr c γ hγ hinj) i v
+    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+      (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
+    (map_orientationAt_inl_inr c γ hγ hinj hrev)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
+      (injective_inr_ballDiffeomorph_symm c γ hγ hinj)
+      (pairwise_disjoint_range_inr_ballDiffeomorph_symm c γ hγ hinj)) i v
 
 /-- The inclusion of the interior of `S` preserves orientation, from `o` to the orientation of the
 capped surface. -/

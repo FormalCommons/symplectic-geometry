@@ -50,6 +50,10 @@ by the pieces, nor their manifold instances.
 * `TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_left`,
   `TauCeti.Manifold.Orientation.isOrientationPreservingAt_glueFamily_right`,
   `TauCeti.Manifold.Orientation.eq_glueFamily_iff`: the same for `glueFamily`.
+* `TauCeti.Manifold.Orientation.map_orientationAt_eq_of_injective`,
+  `TauCeti.Manifold.Orientation.map_orientationAt_eq_of_injective_of_pairwise_disjoint`: an
+  injective piece, and a family of injective pieces with disjoint ranges, meet the hypotheses of
+  `glueFamily` on pieces of the same kind.
 
 ## References
 
@@ -141,6 +145,44 @@ theorem eq_iGlue_iff {o' : Orientation I X ι} :
   ext p
   obtain ⟨k, x, rfl⟩ := mem_iUnion.1 (hcov ▸ mem_univ p)
   exact (ho k x).orientationAt_eq (isOrientationPreservingAt_iGlue hf hcov h k x)
+
+end TauCeti.Manifold.Orientation
+
+/-! ### Injective pieces -/
+
+namespace TauCeti.Manifold.Orientation
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {n : WithTop ℕ∞} [NeZero n] {κ : Type*}
+  {X : Type*} [TopologicalSpace X] [ChartedSpace H X] {ι : Type*} [Fintype ι]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- An injective local diffeomorphism `f` carries an orientation `o` of `M` to one tangent
+orientation at each point of its range. This is the hypothesis of `glueFamily` on its single piece
+taken twice. -/
+theorem map_orientationAt_eq_of_injective {f : M → X} (hf : IsLocalDiffeomorph I I n f)
+    (o : Orientation I M ι) (hinj : Injective f) (x y : M) (h : f x = f y) :
+    _root_.Orientation.map ι ((hf x).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        (o.orientationAt x) =
+      _root_.Orientation.map ι ((hf y).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        (o.orientationAt y) := by
+  obtain rfl := hinj h
+  rfl
+
+/-- Injective local diffeomorphisms `g k` with pairwise disjoint ranges carry orientations `o k`
+of `M` to one tangent orientation at each point of the union of their ranges. This is the
+hypothesis of `glueFamily` on two pieces of its family. -/
+theorem map_orientationAt_eq_of_injective_of_pairwise_disjoint {g : κ → M → X}
+    (hg : ∀ k, IsLocalDiffeomorph I I n (g k)) (o : κ → Orientation I M ι)
+    (hinj : ∀ k, Injective (g k))
+    (hdisj : Pairwise fun k l ↦ Disjoint (range (g k)) (range (g l)))
+    (k l : κ) (x y : M) (h : g k x = g l y) :
+    _root_.Orientation.map ι ((hg k x).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        ((o k).orientationAt x) =
+      _root_.Orientation.map ι ((hg l y).mfderivToContinuousLinearEquiv (NeZero.ne n)).toLinearEquiv
+        ((o l).orientationAt y) := by
+  obtain rfl : k = l := by_contra fun hkl ↦ (hdisj hkl).ne_of_mem ⟨x, rfl⟩ ⟨y, rfl⟩ h
+  exact map_orientationAt_eq_of_injective (hg k) (o k) (hinj k) x y h
 
 end TauCeti.Manifold.Orientation
 

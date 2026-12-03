@@ -502,19 +502,6 @@ private theorem range_bandIncl_union_iUnion_range_cond :
   · exact .inr (mem_iUnion.2 ⟨false, hz⟩)
   · exact .inl ((range_bandIncl c).symm ▸ hz)
 
-/-- The band carries the band orientation to one tangent orientation of the double at each point:
-it is injective. -/
-private theorem map_orientationAt_bandIncl_bandIncl (x y : BandPiece n W)
-    (h : bandIncl c x = bandIncl c y) :
-    _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_bandIncl c x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((bandOrientation c o).orientationAt x) =
-      _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_bandIncl c y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((bandOrientation c o).orientationAt y) := by
-  obtain rfl : x = y := (isOpenEmbedding_bandIncl c).injective h
-  rfl
-
 /-- Where the band meets a copy of the interior, they carry the band orientation and `o` on the
 first copy, `-o` on the second, to the same tangent orientation of the double. -/
 private theorem map_orientationAt_bandIncl_cond (b : Bool) (x : BandPiece n W)
@@ -533,24 +520,24 @@ private theorem map_orientationAt_bandIncl_cond (b : Bool) (x : BandPiece n W)
       (isLocalDiffeomorph_inlInterior c) (fun p hp ↦ isOrientationPreservingAt_copyParam_inl c o
         ((bandPoint_mem_range_inlInterior_iff c p).1 hp)) h.symm).symm
 
-/-- The two copies of the interior, with `o` on the first and `-o` on the second, carry them to
-one tangent orientation of the double at each point: each copy is injective, and they are
-disjoint. -/
-private theorem map_orientationAt_cond_cond (b b' : Bool) (x y : (𝓡∂ (n + 1)).interior W)
-    (h : cond b (inlInterior c) (inrInterior c) x = cond b' (inlInterior c) (inrInterior c) y) :
-    _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_cond_inlInterior_inrInterior c b x).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((cond b o (-o)).orientationAt x) =
-      _root_.Orientation.map (Fin (n + 1))
-        ((isLocalDiffeomorph_cond_inlInterior_inrInterior c b' y).mfderivToContinuousLinearEquiv
-          (NeZero.ne _)).toLinearEquiv ((cond b' o (-o)).orientationAt y) := by
-  cases b <;> cases b'
-  · obtain rfl : x = y := (isOpenEmbedding_inrInterior c).injective h
-    rfl
-  · exact absurd h.symm ((disjoint_range_inlInterior_inrInterior c).ne_of_mem ⟨y, rfl⟩ ⟨x, rfl⟩)
-  · exact absurd h ((disjoint_range_inlInterior_inrInterior c).ne_of_mem ⟨x, rfl⟩ ⟨y, rfl⟩)
-  · obtain rfl : x = y := (isOpenEmbedding_inlInterior c).injective h
-    rfl
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The two copies of the interior of `W` in the double, `inlInterior c` for `true` and
+`inrInterior c` for `false`, are injective. -/
+private theorem injective_cond_inlInterior_inrInterior :
+    ∀ b, Injective (cond b (inlInterior c) (inrInterior c))
+  | true => (isOpenEmbedding_inlInterior c).injective
+  | false => (isOpenEmbedding_inrInterior c).injective
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The two copies of the interior of `W` in the double have disjoint ranges. -/
+private theorem pairwise_disjoint_range_cond_inlInterior_inrInterior :
+    Pairwise fun b b' : Bool ↦ Disjoint (range (cond b (inlInterior c) (inrInterior c)))
+      (range (cond b' (inlInterior c) (inrInterior c))) := by
+  rintro (_ | _) (_ | _) h
+  · exact absurd rfl h
+  · exact (disjoint_range_inlInterior_inrInterior c).symm
+  · exact disjoint_range_inlInterior_inrInterior c
+  · exact absurd rfl h
 
 /-! ### The orientation of the double -/
 
@@ -560,15 +547,25 @@ preserves orientation from `o` (`Double.isOrientationPreservingAt_inlInterior`) 
 copy preserves orientation from `-o` (`Double.isOrientationPreservingAt_inrInterior`). -/
 def orientation : Manifold.Orientation (𝓡 (n + 1)) c.Double (Fin (n + 1)) :=
   glueFamily (isLocalDiffeomorph_bandIncl c) (isLocalDiffeomorph_cond_inlInterior_inrInterior c)
-    (range_bandIncl_union_iUnion_range_cond c) (map_orientationAt_bandIncl_bandIncl c o)
-    (map_orientationAt_bandIncl_cond c o) (map_orientationAt_cond_cond c o)
+    (range_bandIncl_union_iUnion_range_cond c)
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c))
 
 private theorem orientation_def :
     orientation c o =
       glueFamily (isLocalDiffeomorph_bandIncl c)
         (isLocalDiffeomorph_cond_inlInterior_inrInterior c)
-        (range_bandIncl_union_iUnion_range_cond c) (map_orientationAt_bandIncl_bandIncl c o)
-        (map_orientationAt_bandIncl_cond c o) (map_orientationAt_cond_cond c o) :=
+        (range_bandIncl_union_iUnion_range_cond c)
+        (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+          (isOpenEmbedding_bandIncl c).injective)
+        (map_orientationAt_bandIncl_cond c o)
+        (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+          (injective_cond_inlInterior_inrInterior c)
+          (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) :=
   (rfl)
 
 /-- The first copy of the interior of `W` preserves orientation, from `o` to the orientation of
@@ -578,8 +575,12 @@ theorem isOrientationPreservingAt_inlInterior (p : (𝓡∂ (n + 1)).interior W)
   rw [orientation_def]
   exact isOrientationPreservingAt_glueFamily_right (isLocalDiffeomorph_bandIncl c)
     (isLocalDiffeomorph_cond_inlInterior_inrInterior c) (range_bandIncl_union_iUnion_range_cond c)
-    (map_orientationAt_bandIncl_bandIncl c o) (map_orientationAt_bandIncl_cond c o)
-    (map_orientationAt_cond_cond c o) true p
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) true p
 
 /-- The second copy of the interior of `W` preserves orientation, from `-o` to the orientation of
 the double: the collar coordinate is reflected from one copy to the other. -/
@@ -588,8 +589,12 @@ theorem isOrientationPreservingAt_inrInterior (p : (𝓡∂ (n + 1)).interior W)
   rw [orientation_def]
   exact isOrientationPreservingAt_glueFamily_right (isLocalDiffeomorph_bandIncl c)
     (isLocalDiffeomorph_cond_inlInterior_inrInterior c) (range_bandIncl_union_iUnion_range_cond c)
-    (map_orientationAt_bandIncl_bandIncl c o) (map_orientationAt_bandIncl_cond c o)
-    (map_orientationAt_cond_cond c o) false p
+    (map_orientationAt_eq_of_injective _ (bandOrientation c o)
+      (isOpenEmbedding_bandIncl c).injective)
+    (map_orientationAt_bandIncl_cond c o)
+    (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun b ↦ cond b o (-o))
+      (injective_cond_inlInterior_inrInterior c)
+      (pairwise_disjoint_range_cond_inlInterior_inrInterior c)) false p
 
 /-- **The orientation of the double is characterized by the copies.** An orientation of the
 double is `Double.orientation c o` exactly when the first copy of the interior of `W` preserves
