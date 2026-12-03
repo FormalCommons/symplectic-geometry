@@ -414,6 +414,23 @@ theorem bendLeaf_eqOn_smoothedMin (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 /
   · exact (smoothedMin_axisStruweLeaf_eq_left_of_mem_Icc hδ hd hd₂ ⟨hR, by linarith⟩).symm
   · rfl
 
+/-- **The bent leaf near a height below `H + δ`** agrees with the profile
+`δ * A ((R - H) / δ)`, with `H = ℓ + δ * struweLineOffset d`, `0 < δ` and `0 < d ≤ 1 / 2`. -/
+theorem bendLeaf_eventuallyEq_axisStruweLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
+    {ℓ R : ℝ} (hR : R < ℓ + δ * struweLineOffset d + δ) :
+    bendLeaf δ ℓ d =ᶠ[𝓝 R]
+      fun R ↦ δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ) :=
+  (bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ).eventuallyEq_of_mem (Iic_mem_nhds hR)
+
+/-- **The bent leaf near a height past `H`** agrees with the smoothed minimum of width
+`K δ / 10` of the profile `δ * A ((R - H) / δ)` and of the line `(R - ℓ) / d`, with
+`K = exp (4 / d²)`, `H = ℓ + δ * struweLineOffset d`, `0 < δ` and `0 < d ≤ 1 / 2`. -/
+theorem bendLeaf_eventuallyEq_smoothedMin (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
+    {ℓ R : ℝ} (hR : ℓ + δ * struweLineOffset d < R) :
+    bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10)
+      (δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) ((R - ℓ) / d) :=
+  (bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ).eventuallyEq_of_mem (Ici_mem_nhds hR)
+
 /-- **The cylinder of the bent leaf.** Up to `H - 2 δ / 9`, with `H = ℓ + δ * struweLineOffset d`,
 the bent leaf is the cylinder `r = κ₀ δ`, `κ₀ = SymplecticGeometry.axisTurnRadius`. -/
 theorem bendLeaf_eqOn_Iic (hδ : 0 < δ) (ℓ d : ℝ) :
@@ -586,6 +603,17 @@ theorem bendLeaf_eq_of_le (hδ : 0 < δ) (hd : 0 < d) {ℓ R : ℝ}
   rw [hS] at h
   rw [bendLeaf_def, ite_eq_right hRH]
   exact smoothedMin_eq_right (by positivity) (by nlinarith [exp_pos (4 / d ^ 2)])
+
+/-- **The bent leaf near a height on its line.** For `0 < δ` and `0 < d`, the bent leaf agrees
+with the line `(R - ℓ) / d` near every height `R` where the profile `δ * A ((R - H) / δ)` is more
+than `2 K δ`, with `K = exp (4 / d²)` and `H = ℓ + δ * struweLineOffset d`. -/
+theorem bendLeaf_eventuallyEq_of_lt (hδ : 0 < δ) (hd : 0 < d) {ℓ R : ℝ}
+    (hR : 2 * exp (4 / d ^ 2) * δ <
+      δ * axisStruweLeaf ((R - (ℓ + δ * struweLineOffset d)) / δ)) :
+    bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ (R - ℓ) / d := by
+  filter_upwards [(contDiff_mul_axisStruweLeaf_sub_div δ _).continuous.continuousAt.eventually
+    (lt_mem_nhds hR)] with R' h
+  exact bendLeaf_eq_of_le hδ hd h.le
 
 /-- **The line of the bent leaf, by height.** For `0 < δ` and `0 < d`, the bent leaf is the line
 `(R - ℓ) / d` from the height `ℓ + 2 d K δ` on, `K = exp (4 / d²)`: there the Struwe piece is
@@ -891,22 +919,17 @@ theorem deriv_bendLeaf_mem_Icc (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤ 1 / 2)
   have hf₀ : ∀ R, 0 ≤ deriv f R := deriv_mul_axisStruweLeaf_sub_div_nonneg δ H
   rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
   · -- On the line, the slope is `1 / d`.
-    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g :=
-      Filter.mem_of_superset ((isOpen_lt continuous_const hfd.continuous).mem_nhds hR)
-        fun R' h ↦ bendLeaf_eq_of_le hδ hd (le_of_lt h)
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g := bendLeaf_eventuallyEq_of_lt hδ hd hR
     rw [he.deriv_eq, hg₀]
     exact ⟨by positivity, hd₁⟩
   rcases lt_or_ge R (H + δ) with h | h
   · -- On the profile, the slope is that of `A`.
-    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] f :=
-      Filter.mem_of_superset (Iio_mem_nhds h) fun R' h' ↦
-        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] f := bendLeaf_eventuallyEq_axisStruweLeaf hδ hd hd₂ h
     rw [he.deriv_eq]
     exact ⟨hf₀ R, deriv_mul_axisStruweLeaf_sub_div_le hδ hd hd₂ hR⟩
   · -- On the join, the slope lies between those of the profile and of the line.
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (K * δ / 10) (f R) (g R) :=
-      Filter.mem_of_superset (Ioi_mem_nhds (by linarith : H < R)) fun R' h' ↦
-        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (le_of_lt h')
+      bendLeaf_eventuallyEq_smoothedMin hδ hd hd₂ (by linarith)
     rw [he.deriv_eq]
     exact ⟨deriv_smoothedMin_nonneg (hfd R) (hgd R) (hf₀ R) (by rw [hg₀]; positivity),
       (deriv_smoothedMin_le_max (hfd R) (hgd R)).trans
@@ -956,8 +979,7 @@ theorem min_sqrt_log_struweOverR_le_deriv_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (
     (contDiff_mul_axisStruweLeaf_sub_div δ H).differentiable (by simp)
   have hgd : Differentiable ℝ g := by fun_prop
   have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10) (f R) (g R) :=
-    Filter.mem_of_superset (Ioi_mem_nhds hRH) fun R' h' ↦
-      bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (le_of_lt (mem_Ioi.1 h')))
+    bendLeaf_eventuallyEq_smoothedMin hδ hd hd₂ hRH
   rw [he.deriv_eq]
   refine le_trans (le_of_eq ?_) (min_deriv_le_deriv_smoothedMin (hfd R) (hgd R))
   rw [deriv_const_mul_comp_sub_div_const hδ.ne', deriv_axisStruweLeaf_of_lt hv]
@@ -991,17 +1013,13 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
   have hvH : v = (R - H) / δ := by simp only [v, H]; rw [div_sub' hδ.ne', sub_sub]
   set f : ℝ → ℝ := fun R ↦ δ * axisStruweLeaf ((R - H) / δ)
   set g : ℝ → ℝ := fun R ↦ (R - ℓ) / d
-  have hfd : Differentiable ℝ f :=
-    (contDiff_mul_axisStruweLeaf_sub_div δ H).differentiable (by simp)
-  have hg₂ : ∀ R, iteratedDeriv 2 g R = 0 := fun R ↦ by
+  have hg₂: ∀ R, iteratedDeriv 2 g R = 0 := fun R ↦ by
     rw [show g = fun R ↦ -ℓ / d + d⁻¹ * R by funext R; simp only [g]; field_simp; ring,
       iteratedDeriv_two_linear]
   have hbound : 0 ≤ (2 + 90 * C₀) / d ^ 2 := by positivity
   rcases lt_or_ge (2 * K * δ) (f R) with hR | hR
   · -- On the line, `ρ'' = 0`.
-    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g :=
-      Filter.mem_of_superset ((isOpen_lt continuous_const hfd.continuous).mem_nhds hR)
-        fun R' h ↦ bendLeaf_eq_of_le hδ hd (le_of_lt h)
+    have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] g := bendLeaf_eventuallyEq_of_lt hδ hd hR
     rw [he.iteratedDeriv_eq, hg₂, abs_zero, mul_zero]
     exact hbound
   rcases lt_or_ge (δ * struweOverR v) (K * δ / 2) with hS | hS
@@ -1015,8 +1033,7 @@ theorem exists_bendLeaf_mul_abs_iteratedDeriv_two_le :
       have := (lt_div_iff₀ hδ).1 hv'
       linarith
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (K * δ / 10) (f R) (g R) :=
-      Filter.mem_of_superset (Ioi_mem_nhds hRH) fun R' h' ↦
-        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (le_of_lt (mem_Ioi.1 h')))
+      bendLeaf_eventuallyEq_smoothedMin hδ hd hd₂ hRH
     have hw : 0 < K * δ / 10 := by positivity
     have hKδ : 0 < K * δ := by positivity
     have hf₂ : iteratedDeriv 2 f R = 1 / (2 * (δ * struweOverR v)) := by
@@ -1325,8 +1342,7 @@ theorem isShapeLevelMarginAt_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤
   rcases lt_or_ge R (H + δ) with h | h
   · -- Below `H + δ`, the profile.
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ δ * axisStruweLeaf ((R - H) / δ) :=
-      Filter.mem_of_superset (Iio_mem_nhds h) fun R' h' ↦
-        bendLeaf_eqOn_axisStruweLeaf hδ hd hd₂ ℓ (le_of_lt h')
+      bendLeaf_eventuallyEq_axisStruweLeaf hδ hd hd₂ h
     refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
     rcases le_or_gt R (H + δ / 5) with h' | h'
     · refine (isShapeLevelMarginAt_mul_axisStruweLeaf_sub_div_of_le hδ ?_ hR h').mono ?_
@@ -1346,8 +1362,7 @@ theorem isShapeLevelMarginAt_bendLeaf (hδ : 0 < δ) (hd : 0 < d) (hd₂ : d ≤
   · -- From `H + δ` on, the join of the profile with the line.
     have he : bendLeaf δ ℓ d =ᶠ[𝓝 R] fun R ↦ smoothedMin (exp (4 / d ^ 2) * δ / 10)
         (δ * axisStruweLeaf ((R - H) / δ)) ((R - ℓ) / d) :=
-      Filter.mem_of_superset (Ioi_mem_nhds (by linarith : H < R)) fun R' h' ↦
-        bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (le_of_lt h')
+      bendLeaf_eventuallyEq_smoothedMin hδ hd hd₂ (by linarith)
     refine IsShapeLevelMarginAt.congr_of_eventuallyEq_shapeGraphOverR ?_ he hR.le
     exact isShapeLevelMarginAt_smoothedMin_mul_axisStruweLeaf hδ hd hd₂ hℓ h
       ((bendLeaf_eqOn_smoothedMin hδ hd hd₂ ℓ (mem_Ici.2 (by linarith))).symm.trans_le hRℓ)
