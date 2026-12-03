@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 public import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
-import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -57,7 +56,9 @@ derivatives preserve that form.
   prescribed derivative on a boundaryless symplectic manifold.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`: Darboux charts onto the
   standard model `StdSpace ι` at every point, with source in a given neighbourhood, in
-  dimension `2 * card ι`.
+  dimension `2 * card ι`: a chart of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq`,
+  shrunk by `exists_darbouxChart_source_subset`.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`: on a
   symplectic manifold modelled on `E`, every point has a chart of the maximal smooth atlas, with
   source in a given neighbourhood, whose inverse pulls the form back to a constant form on `E`.
@@ -312,12 +313,8 @@ theorem IsSymplectic.exists_darbouxChart_stdForm [BoundarylessManifold I M] {ι 
         ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
           σ.eval₂ x v w = SymplecticGeometry.stdForm ι (mvfderiv I chart x v)
             (mvfderiv I chart x w) := by
-  obtain ⟨e, he⟩ := SymplecticGeometry.exists_isSymplectomorphism_stdForm
-    (hσ.isNondegenerate.symplecticFormAt p) hE
-  obtain ⟨chart, hp, hp0, -, hchart⟩ := hσ.exists_darbouxChart_mvfderiv_eq
-    (SymplecticGeometry.stdForm ι) e.symm.toContinuousLinearEquiv fun v w ↦ by
-      rw [← hσ.isNondegenerate.symplecticFormAt_apply, ← he.apply]
-      simp
+  obtain ⟨chart, hp, hp0, hchart⟩ := hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq
+    (SymplecticGeometry.finrank_stdSpace.trans hE.symm) (SymplecticGeometry.stdForm ι) p
   obtain ⟨ψ, hpψ, hψs, hψ, hψpull⟩ := exists_darbouxChart_source_subset hchart hp hs
   exact ⟨ψ, hpψ, hψs, by rw [hψ, hp0], hψpull⟩
 
