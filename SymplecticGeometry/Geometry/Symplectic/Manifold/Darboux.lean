@@ -53,7 +53,7 @@ derivatives preserve that form.
   a prescribed derivative at an interior point, for a closed two-form.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_mvfderiv_eq`: Darboux charts with a
   prescribed derivative on a boundaryless symplectic manifold.
-* `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset`, and
+* `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq`, and
   its form `..._of_isInteriorPoint` at an interior point: Darboux charts into any symplectic
   vector space of the dimension of the model, centred at a point and with source in a given
   neighbourhood of it: a chart of Tau Ceti's
@@ -306,7 +306,7 @@ on a finite-dimensional real space `W` of the dimension of `E`, and let `s` be a
 an interior point `p` of `M`. Then `p` lies in the source of a smooth partial diffeomorphism from
 `M` to `W` whose source lies in `s`, which sends `p` to `0` and pulls `form₀` back to `σ` on its
 source. -/
-theorem IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset_of_isInteriorPoint
+theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteriorPoint
     {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
     (hW : Module.finrank ℝ W = Module.finrank ℝ E) {σ : SmoothTwoForm I M}
     (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) {p : M} (hp : I.IsInteriorPoint p)
@@ -325,7 +325,7 @@ symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be
 on a finite-dimensional real space `W` of the dimension of `E`, and let `s` be a neighbourhood of
 a point `p` of `M`. Then `p` lies in the source of a smooth partial diffeomorphism from `M` to `W`
 whose source lies in `s`, which sends `p` to `0` and pulls `form₀` back to `σ` on its source. -/
-theorem IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset [BoundarylessManifold I M]
+theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq [BoundarylessManifold I M]
     {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
     (hW : Module.finrank ℝ W = Module.finrank ℝ E) {σ : SmoothTwoForm I M}
     (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) {p : M} {s : Set M} (hs : s ∈ 𝓝 p) :
@@ -333,7 +333,7 @@ theorem IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset [Boundaryle
       p ∈ chart.source ∧ chart.source ⊆ s ∧ chart p = 0 ∧
         ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
           σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) :=
-  hσ.exists_darbouxChart_of_finrank_eq_source_subset_of_isInteriorPoint hW form₀
+  hσ.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteriorPoint hW form₀
     BoundarylessManifold.isInteriorPoint hs
 
 end SmoothTwoForm

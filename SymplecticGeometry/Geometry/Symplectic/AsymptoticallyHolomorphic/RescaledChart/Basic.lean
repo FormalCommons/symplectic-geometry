@@ -40,7 +40,7 @@ gives for any family of recentred charts whose linear parts are bounded with the
 On a compact manifold of dimension `2 * card ι` with `σ` closed, the structure
 `CenteredDarbouxCharts σ J ι` collects such charts centred at every point, with one radius and one
 bound for each order of derivative. They exist: Darboux charts into `StdSpace ι` at every point
-(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset` for
+(`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq` for
 `stdForm ι`) give compact neighbourhoods of every point on which the recentred charts have
 uniform bounds, finitely many of these cover `M`, and the smallest of their radii and the largest
 of their bounds work for all centres. Taking each Darboux chart with source inside a given
@@ -216,7 +216,7 @@ theorem exists_centeredDarbouxCharts_source_subset [FiniteDimensional ℝ E] [Co
   -- A Darboux chart `φ p` at every point `p`, with source in `U p`, and a compact neighbourhood
   -- `K p` of `p` in its source, on which the charts recentred from `φ p` have uniform bounds.
   choose φ hpφ hφU _ hφ using fun p ↦
-    SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_finrank_eq_source_subset
+    SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq
       (finrank_stdSpace.trans hE.symm) ⟨hσ, hJ.isNondegenerate⟩ (stdForm ι) (hU p)
   choose K hK hpK hKφ using fun p ↦ exists_compact_subset (φ p).open_source (hpφ p)
   choose A C₀ ρ hρ hA hC using fun p ↦
