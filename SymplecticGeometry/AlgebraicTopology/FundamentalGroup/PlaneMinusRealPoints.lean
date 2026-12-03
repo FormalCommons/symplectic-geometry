@@ -28,6 +28,7 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 import TauCeti.AlgebraicTopology.FundamentalGroup.VanKampen.Basic
 import TauCeti.AlgebraicTopology.LocalCoefficient.Representation
 import TauCeti.GroupTheory.CoprodI
+import TauCeti.GroupTheory.FreeGroup.Basic
 import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
@@ -689,10 +690,9 @@ private theorem bijective_lift_loop_of_nonempty [Nonempty ι] :
           ((TauCeti.FundamentalGroup.map_fromPath _ _ _).trans
             (congrArg (fun q ↦ fromPath (Path.Homotopic.Quotient.mk q))
               (Path.map_codRestrict _ _))))
-    have h1 : FreeGroup.mulEquivIntOfUnique (FreeGroup.of ()) = Multiplicative.ofAdd 1 := by
-      simp [FreeGroup.mulEquivIntOfUnique, FreeGroup.equivIntOfUnique]
     simp only [FreeGroup.lift_apply_of, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply, ψ,
-      freeGroupEquivCoprodI_apply, MulEquiv.coprodICongr_apply_of, h1, hk, hv,
+      freeGroupEquivCoprodI_apply, MulEquiv.coprodICongr_apply_of,
+      TauCeti.FreeGroup.mulEquivIntOfUnique_of, hk, hv,
       Φ, MulEquiv.ofBijective_apply, TauCeti.FundamentalGroup.map_fromPath,
       FundamentalGroup.fundamentalGroupMulEquivOfPath_symm_fromPath_mk]
     congr 2
