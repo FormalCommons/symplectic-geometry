@@ -276,76 +276,68 @@ private theorem val_bandInterior (p : BandParam n W) :
     (bandInterior c p).val = c (p.1, bandDepth p.2) :=
   ModelWithCorners.coe_interiorOpensDiffeomorph_apply _
 
-/-- The point of the double at the parameter `(x, t)` of the band: Tau Ceti's seam collar. -/
-private def bandPoint (p : BandParam n W) : c.Double :=
-  seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem bandPoint_def (p : BandParam n W) :
-    bandPoint c p = seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p :=
-  (rfl)
-
-private theorem isLocalDiffeomorph_bandPoint :
-    IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (bandPoint c) :=
-  isLocalDiffeomorph_seamCollar c c _
-
-private theorem continuous_bandPoint : Continuous (bandPoint c) :=
-  (isLocalDiffeomorph_bandPoint c).contMDiff.continuous
-
 section Copy
 
 variable {c} {j : (𝓡∂ (n + 1)).interior W → c.Double} (hj : IsOpenEmbedding j)
 
 /-- The point of the copy `j` of the interior of `W` at the parameter `p` of the band, when the
-band point lies on that copy. -/
+seam-collar point at `p` lies on that copy. -/
 private def copyParam (p : BandParam n W) : (𝓡∂ (n + 1)).interior W :=
   -- The inverse of `j` needs a point of the interior of `W`; `p` gives one.
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
-  (hj.toOpenPartialHomeomorph j).symm (bandPoint c p)
+  (hj.toOpenPartialHomeomorph j).symm (seamCollar c c (.refl _ _ _) p)
 
 private theorem copyParam_def (p : BandParam n W) :
     have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
-    copyParam hj p = (hj.toOpenPartialHomeomorph j).symm (bandPoint c p) :=
+    copyParam hj p = (hj.toOpenPartialHomeomorph j).symm (seamCollar c c (.refl _ _ _) p) :=
   (rfl)
 
-private theorem apply_copyParam {p : BandParam n W} (hp : bandPoint c p ∈ range j) :
-    j (copyParam hj p) = bandPoint c p := by
+private theorem apply_copyParam {p : BandParam n W}
+    (hp : seamCollar c c (.refl _ _ _) p ∈ range j) :
+    j (copyParam hj p) = seamCollar c c (.refl _ _ _) p := by
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
   rw [copyParam_def]
   exact (hj.toOpenPartialHomeomorph j).right_inv (by rwa [hj.toOpenPartialHomeomorph_target])
 
 private theorem copyParam_eq {p : BandParam n W} {q : (𝓡∂ (n + 1)).interior W}
-    (h : j q = bandPoint c p) : copyParam hj p = q := by
+    (h : j q = seamCollar c c (.refl _ _ _) p) : copyParam hj p = q := by
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨q⟩
   rw [copyParam_def, ← h]
   exact (hj.toOpenPartialHomeomorph j).left_inv (by simp)
 
-private theorem eventuallyEq_copyParam {p : BandParam n W} (hp : bandPoint c p ∈ range j) :
-    j ∘ copyParam hj =ᶠ[𝓝 p] bandPoint c :=
+private theorem eventuallyEq_copyParam {p : BandParam n W}
+    (hp : seamCollar c c (.refl _ _ _) p ∈ range j) :
+    j ∘ copyParam hj =ᶠ[𝓝 p] seamCollar c c (.refl _ _ _) :=
   Filter.eventually_of_mem
-    ((continuous_bandPoint c).continuousAt.preimage_mem_nhds (hj.isOpen_range.mem_nhds hp))
+    ((isOpenEmbedding_seamCollar c c _).continuous.continuousAt.preimage_mem_nhds
+      (hj.isOpen_range.mem_nhds hp))
     fun _ h ↦ apply_copyParam hj h
 
 private theorem isLocalDiffeomorphAt_copyParam
     (hjd : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j) {p : BandParam n W}
-    (hp : bandPoint c p ∈ range j) :
+    (hp : seamCollar c c (.refl _ _ _) p ∈ range j) :
     IsLocalDiffeomorphAt ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (copyParam hj) p := by
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
   have hcont : ContinuousAt (copyParam hj) p := by
-    have he : copyParam hj = (hj.toOpenPartialHomeomorph j).symm ∘ bandPoint c :=
+    have he : copyParam hj = (hj.toOpenPartialHomeomorph j).symm ∘ seamCollar c c (.refl _ _ _) :=
       funext fun p' ↦ copyParam_def hj p'
     rw [he]
     exact ((hj.toOpenPartialHomeomorph j).continuousAt_symm
-      (by rwa [hj.toOpenPartialHomeomorph_target])).comp (continuous_bandPoint c).continuousAt
+      (by rwa [hj.toOpenPartialHomeomorph_target])).comp
+      (isOpenEmbedding_seamCollar c c _).continuous.continuousAt
+  have hd : IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
+      (seamCollar c c (.refl _ _ _)) :=
+    isLocalDiffeomorph_seamCollar c c _
   exact ((hjd _).comp_iff_left hcont).1
-    ((isLocalDiffeomorph_bandPoint c p).congr_of_eventuallyEq (eventuallyEq_copyParam hj hp))
+    ((hd p).congr_of_eventuallyEq (eventuallyEq_copyParam hj hp))
 
 /-- **The sign at a reference point.** If near a fixed point `(x, t₀)` of `(x, t) ↦ (x, a + b t)`
-the band point is the point of the copy `j` at `bandInterior c (x, a + b t)`, then the band
+the seam-collar point is the point of the copy `j` at `bandInterior c (x, a + b t)`, then the band
 parameters carry into the copy `j` with the sign of `b`, from the band orientation to `o`. -/
 private theorem orientationSign_copyParam_of_eventuallyEq {a b : ℝ} (hb : b ≠ 0)
     {s₀ : signedDepth} (h : a + b * s₀ = s₀) (x : (𝓡∂ (n + 1)).boundary W)
-    (hβ : ∀ᶠ p in 𝓝 (x, s₀), j (bandInterior c (bandParamAffine a b p)) = bandPoint c p) :
+    (hβ : ∀ᶠ p in 𝓝 (x, s₀), j (bandInterior c (bandParamAffine a b p)) =
+      seamCollar c c (.refl _ _ _) p) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (x, s₀) = SignType.sign b := by
   have hfix : bandParamAffine a b (x, s₀) = (x, s₀) := Prod.ext rfl (bandAffine_of_eq h)
   have heq : bandInterior c ∘ bandParamAffine a b =ᶠ[𝓝 (x, s₀)] copyParam hj :=
@@ -364,7 +356,8 @@ points lie on the copy `j`, the sign of the map into the copy is constant along 
 `{x} × I`. -/
 private theorem orientationSign_copyParam_eq
     (hjd : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j) {I : Set ℝ} (hI : IsPreconnected I)
-    (hIsub : I ⊆ Ioo (-1) 1) (hmem : ∀ p : BandParam n W, (p.2 : ℝ) ∈ I → bandPoint c p ∈ range j)
+    (hIsub : I ⊆ Ioo (-1) 1)
+    (hmem : ∀ p : BandParam n W, (p.2 : ℝ) ∈ I → seamCollar c c (.refl _ _ _) p ∈ range j)
     (x : (𝓡∂ (n + 1)).boundary W) {s s' : signedDepth} (hs : (s : ℝ) ∈ I)
     (hs' : (s' : ℝ) ∈ I) :
     orientationSign (bandParamOrientation c o) o (copyParam hj) (x, s) =
@@ -386,18 +379,6 @@ end Copy
 /-! ### The two copies of the interior -/
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem bandPoint_mem_range_inlInterior_iff (p : BandParam n W) :
-    bandPoint c p ∈ range (inlInterior c) ↔ 0 < (p.2 : ℝ) := by
-  rw [bandPoint_def]
-  exact seamCollar_mem_range_inlInterior_iff c p
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem bandPoint_mem_range_inrInterior_iff (p : BandParam n W) :
-    bandPoint c p ∈ range (inrInterior c) ↔ (p.2 : ℝ) < 0 := by
-  rw [bandPoint_def]
-  exact seamCollar_mem_range_inrInterior_iff c p
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(x, t₀)`, the parameter `t` lies in an open set `U` and the affine map `t ↦ a + b t`
 has the value `a + b t`. -/
 private theorem eventually_bandParamAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀)
@@ -415,26 +396,28 @@ private def inlRef : signedDepth := ⟨2 / 3, mem_signedDepth.2 ⟨by norm_num, 
 /-- The point `(·, -2/5)` of the band, a fixed point of `t ↦ -4 t - 2`. -/
 private def inrRef : signedDepth := ⟨-2 / 5, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
-/-- Near `(x, 2/3)`, the band point is `c (x, 1/2 + (4 t - 2)/4) = c (x, t)` of the first
+/-- Near `(x, 2/3)`, the seam-collar point is `c (x, 1/2 + (4 t - 2)/4) = c (x, t)` of the first
 copy. -/
 private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).boundary W) :
     ∀ᶠ p in 𝓝 (x, inlRef),
-      inlInterior c (bandInterior c (bandParamAffine (-2) 4 p)) = bandPoint c p := by
+      inlInterior c (bandInterior c (bandParamAffine (-2) 4 p)) =
+        seamCollar c c (.refl _ _ _) p := by
   filter_upwards [eventually_bandParamAffine (a := -2) (b := 4) (s₀ := inlRef)
     (by norm_num [inlRef]) isOpen_Ioi (show (inlRef : ℝ) ∈ Ioi 0 by norm_num [inlRef]) x]
     with ⟨y, s⟩ ⟨hp, hA⟩
-  rw [inlInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_def,
+  rw [inlInterior_apply, val_bandInterior, bandParamAffine_fst,
     seamCollar_eq_inl c y hp.le, bandDepth_eq hp.le (signedDepth_lt_one s) (by rw [hA]; ring)]
 
-/-- Near `(x, -2/5)`, the band point is `c (x, 1/2 + (-4 t - 2)/4) = c (x, -t)` of the second
+/-- Near `(x, -2/5)`, the seam-collar point is `c (x, 1/2 + (-4 t - 2)/4) = c (x, -t)` of the second
 copy. -/
 private theorem eventually_inrInterior_bandInterior (x : (𝓡∂ (n + 1)).boundary W) :
     ∀ᶠ p in 𝓝 (x, inrRef),
-      inrInterior c (bandInterior c (bandParamAffine (-2) (-4) p)) = bandPoint c p := by
+      inrInterior c (bandInterior c (bandParamAffine (-2) (-4) p)) =
+        seamCollar c c (.refl _ _ _) p := by
   filter_upwards [eventually_bandParamAffine (a := -2) (b := -4) (s₀ := inrRef)
     (by norm_num [inrRef]) isOpen_Iio (show (inrRef : ℝ) ∈ Iio 0 by norm_num [inrRef]) x]
     with ⟨y, s⟩ ⟨hp, hA⟩
-  rw [inrInterior_apply, val_bandInterior, bandParamAffine_fst, bandPoint_def,
+  rw [inrInterior_apply, val_bandInterior, bandParamAffine_fst,
     seamCollar_eq_inr c y hp.le,
     bandDepth_eq (neg_nonneg.2 hp.le) (by linarith [neg_one_lt_signedDepth s]) (by rw [hA]; ring)]
 
@@ -446,7 +429,7 @@ private theorem isOrientationPreservingAt_copyParam_inl {p : BandParam n W} (hp 
   have hsub : Ioo (0 : ℝ) 1 ⊆ Ioo (-1) 1 := Ioo_subset_Ioo_left (by norm_num)
   rw [← orientationSign_eq_one_iff, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inlInterior c) isPreconnected_Ioo hsub
-      (fun q hq ↦ (bandPoint_mem_range_inlInterior_iff c q).2 hq.1) p.1
+      (fun q hq ↦ (seamCollar_mem_range_inlInterior_iff c q).2 hq.1) p.1
       ⟨hp, signedDepth_lt_one p.2⟩
       (show (inlRef : ℝ) ∈ Ioo 0 1 by norm_num [inlRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inlRef]) p.1
@@ -461,7 +444,7 @@ private theorem isOrientationPreservingAt_copyParam_inr {p : BandParam n W} (hp 
   have hsub : Ioo (-1 : ℝ) 0 ⊆ Ioo (-1) 1 := Ioo_subset_Ioo_right zero_le_one
   rw [← orientationSign_eq_one_iff, orientationSign_neg_right, orientationSign_copyParam_eq o _
       (isLocalDiffeomorph_inrInterior c) isPreconnected_Ioo hsub
-      (fun q hq ↦ (bandPoint_mem_range_inrInterior_iff c q).2 hq.2) p.1
+      (fun q hq ↦ (seamCollar_mem_range_inrInterior_iff c q).2 hq.2) p.1
       ⟨neg_one_lt_signedDepth p.2, hp⟩
       (show (inrRef : ℝ) ∈ Ioo (-1) 0 by norm_num [inrRef]),
     orientationSign_copyParam_of_eventuallyEq o _ (by norm_num) (by norm_num [inrRef]) p.1
@@ -472,16 +455,19 @@ private theorem isOrientationPreservingAt_copyParam_inr {p : BandParam n W} (hp 
 
 /-- The seam collar, read on the re-modelled band. -/
 private def seamIncl (q : SeamPiece n W) : c.Double :=
-  bandPoint c ((remodelBand n W).symm q)
+  seamCollar c c (.refl _ _ _) ((remodelBand n W).symm q)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem seamIncl_remodelBand (p : BandParam n W) :
-    seamIncl c (remodelBand n W p) = bandPoint c p := by
+    seamIncl c (remodelBand n W p) = seamCollar c c (.refl _ _ _) p := by
   rw [seamIncl, Diffeomorph.symm_apply_apply]
 
 private theorem isLocalDiffeomorph_seamIncl :
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (seamIncl c) := fun q ↦
-  ((remodelBand n W).symm.isLocalDiffeomorph q).comp (hg := isLocalDiffeomorph_bandPoint c _)
+    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (seamIncl c) := fun q ↦ by
+  have hd : IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
+      (seamCollar c c (.refl _ _ _)) :=
+    isLocalDiffeomorph_seamCollar c c _
+  exact ((remodelBand n W).symm.isLocalDiffeomorph q).comp (hg := hd _)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem injective_seamIncl : Injective (seamIncl c) :=
@@ -494,7 +480,7 @@ private theorem map_orientationAt_eq_seamIncl
     {j : (𝓡∂ (n + 1)).interior W → c.Double} (hj : IsOpenEmbedding j)
     (hjd : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j)
     {oj : Manifold.Orientation (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W) (Fin (n + 1))}
-    (hpres : ∀ p, bandPoint c p ∈ range j →
+    (hpres : ∀ p, seamCollar c c (.refl _ _ _) p ∈ range j →
       IsOrientationPreservingAt (bandParamOrientation c o) oj (copyParam hj) p)
     {x : (𝓡∂ (n + 1)).interior W} {y : SeamPiece n W} (h : j x = seamIncl c y) :
     _root_.Orientation.map (Fin (n + 1))
@@ -505,7 +491,7 @@ private theorem map_orientationAt_eq_seamIncl
           (NeZero.ne _)).toLinearEquiv ((bandOrientation c o).orientationAt y) := by
   obtain ⟨p, rfl⟩ : ∃ p, remodelBand n W p = y := (remodelBand n W).surjective y
   rw [seamIncl_remodelBand] at h
-  have hp : bandPoint c p ∈ range j := ⟨x, h⟩
+  have hp : seamCollar c c (.refl _ _ _) p ∈ range j := ⟨x, h⟩
   obtain rfl : copyParam hj p = x := copyParam_eq hj h
   have hρ₁ := hpres p hp
   have hρ₂ := isOrientationPreservingAt_remodelBand c o p
@@ -533,7 +519,7 @@ private theorem range_seamIncl_union_iUnion_range_cond :
     with (hz | hz) | ⟨p, rfl⟩
   · exact .inr (mem_iUnion.2 ⟨true, hz⟩)
   · exact .inr (mem_iUnion.2 ⟨false, hz⟩)
-  · exact .inl ⟨remodelBand n W p, by rw [seamIncl_remodelBand, bandPoint_def]⟩
+  · exact .inl ⟨remodelBand n W p, by rw [seamIncl_remodelBand]⟩
 
 /-- Where the band meets a copy of the interior, they carry the band orientation and `o` on the
 first copy, `-o` on the second, to the same tangent orientation of the double. -/
@@ -548,10 +534,10 @@ private theorem map_orientationAt_seamIncl_cond (b : Bool) (x : SeamPiece n W)
   cases b
   · exact (map_orientationAt_eq_seamIncl c o (isOpenEmbedding_inrInterior c)
       (isLocalDiffeomorph_inrInterior c) (fun p hp ↦ isOrientationPreservingAt_copyParam_inr c o
-        ((bandPoint_mem_range_inrInterior_iff c p).1 hp)) h.symm).symm
+        ((seamCollar_mem_range_inrInterior_iff c p).1 hp)) h.symm).symm
   · exact (map_orientationAt_eq_seamIncl c o (isOpenEmbedding_inlInterior c)
       (isLocalDiffeomorph_inlInterior c) (fun p hp ↦ isOrientationPreservingAt_copyParam_inl c o
-        ((bandPoint_mem_range_inlInterior_iff c p).1 hp)) h.symm).symm
+        ((seamCollar_mem_range_inlInterior_iff c p).1 hp)) h.symm).symm
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The two copies of the interior of `W` in the double, `inlInterior c` for `true` and

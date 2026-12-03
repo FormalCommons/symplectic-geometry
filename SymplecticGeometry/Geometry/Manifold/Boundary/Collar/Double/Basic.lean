@@ -27,8 +27,8 @@ Its smooth structure, a manifold without boundary over `ℝⁿ⁺¹`, is Tau Cet
 `Double.inr`.
 
 The file describes the double by three open pieces: the two copies of the interior of `W`, as Tau
-Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the range of Tau Ceti's seam collar
-`TauCeti.BoundaryPushout.seamCollar`, the cylinder `∂W × (-1, 1)` whose point `(x, t)` is the
+Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the band, the range of Tau Ceti's seam
+collar `TauCeti.BoundaryPushout.seamCollar`: the cylinder `∂W × (-1, 1)` whose point `(x, t)` is the
 collar point `c (x, t)` of the first copy for `t ≥ 0`, and `c (x, -t)` of the second copy for
 `t ≤ 0` (`TauCeti.BoundaryPushout.seamCollar_of_nonneg`, `seamCollar_of_nonpos`). That the
 copies of the interior and the seam collar are smooth local diffeomorphisms into the double comes
@@ -508,29 +508,18 @@ theorem seamCollar_mem_range_inrInterior_iff
     exact lt_max_of_lt_left (neg_pos.2 h)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The two copies of the interior of `W` are dense in the double: the rest is the part of Tau
-Ceti's seam collar at depth `0`, a limit of its points at positive depth. -/
+/-- The two copies of the interior of `W` are dense in the double, since the interior of `W` is
+dense in `W` (`ModelWithCorners.dense_interior_of_finiteDimensional`) and every point of the
+double lies on one of the two copies of `W`. -/
 theorem dense_range_inlInterior_union_range_inrInterior :
     Dense (range (inlInterior c) ∪ range (inrInterior c)) := by
   intro z
-  rcases (range_inlInterior_union_range_inrInterior_union_range_seamCollar c ▸ mem_univ z :
-    z ∈ range (inlInterior c) ∪ range (inrInterior c) ∪ range (α := c.Double)
-      (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)))
-    with hz | ⟨⟨x, t⟩, rfl⟩
-  · exact subset_closure hz
-  rcases lt_or_ge (t : ℝ) 0 with h | h
-  · exact subset_closure (Or.inr ((seamCollar_mem_range_inrInterior_iff c (x, t)).2 h))
-  -- The depths `s > 0` accumulate at `t ≥ 0`, and their points lie on the first copy.
-  have hc := BoundaryPushout.signedDepth.isOpen.isOpenMap_subtypeVal
-    |>.preimage_closure_eq_closure_preimage continuous_subtypeVal (Ioi (0 : ℝ))
-  rw [closure_Ioi] at hc
-  have hf : Continuous fun s : BoundaryPushout.signedDepth ↦
-      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) (x, s) :=
-    (BoundaryPushout.isOpenEmbedding_seamCollar _ _ _).continuous.comp
-      (continuous_const.prodMk continuous_id)
-  exact map_mem_closure (t := range (inlInterior c) ∪ range (inrInterior c)) (x := t) hf
-    (hc.subset (mem_preimage.2 (mem_Ici.2 h)))
-    fun s hs ↦ Or.inl ((seamCollar_mem_range_inlInterior_iff c (x, s)).2 hs)
+  have hd := (𝓡∂ (n + 1)).dense_interior_of_finiteDimensional (M := W)
+  rcases exists_inl_or_inr c z with ⟨x, rfl⟩ | ⟨x, rfl⟩
+  · exact closure_mono subset_union_left (range_inlInterior c ▸
+      map_mem_closure (inl c).continuous (hd x) fun _ h ↦ mem_image_of_mem _ h)
+  · exact closure_mono subset_union_right (range_inrInterior c ▸
+      map_mem_closure (inr c).continuous (hd x) fun _ h ↦ mem_image_of_mem _ h)
 
 /-! ### The projection of the band onto the boundary -/
 
