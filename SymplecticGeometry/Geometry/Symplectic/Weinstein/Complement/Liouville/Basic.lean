@@ -582,10 +582,7 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   simp only [tubePolarMap_apply] at hX
   have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
     simpa [G] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
-  -- The field on `nonzeroOpens hs` has the tangent spaces of that open set as fibres, so
-  -- `rw` does not find the extension by zero; it is unfolded by `Eq.trans` instead.
-  refine .trans ?_ (TauCeti.extendSectionByZero_of_mem (V := TangentSpace I) _ hmem).symm
-  rw [hX]
+  rw [VectorField.extendSectionByZero_tangentSpace_of_mem _ hmem, hX]
   exact (mfderiv_tubePolarMap_apply ⟨_, hp ht⟩ _).symm
 
 /-- **The collar of the region outside a thin tube follows the radial integral curves.** In the

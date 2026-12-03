@@ -395,7 +395,7 @@ theorem VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq
     (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z)
   have hV (x : M') (hx : x ∈ U) :
       V x = mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y : U ↦ e y) Z ⟨x, hx⟩ :=
-    TauCeti.extendSectionByZero_of_mem _ hx
+    extendSectionByZero_tangentSpace_of_mem _ hx
   exact ⟨V, hV, fun x hx ↦ mpullback_symm_eventuallyEq_of_forall_eq_mpullback he hU Z hV hx⟩
 
 end MaximalAtlas

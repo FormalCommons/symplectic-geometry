@@ -261,6 +261,16 @@ theorem contMDiff_mpullback_subtypeVal [CompleteSpace E] [IsManifold I 1 M] {U :
   rwa [show (Subtype.val : U → M) ⁻¹' U = univ from eq_univ_of_forall fun y ↦ y.property,
     contMDiffOn_univ] at this
 
+/-- At a point `x` of an open set `U`, the extension by zero of a vector field `X` on `U` takes
+the value `X ⟨x, hx⟩`. This is Tau Ceti's `TauCeti.extendSectionByZero_of_mem` at the type of a
+field on `U`, whose fibres are the tangent spaces of `U`: they agree with the fibres of
+`TangentSpace I` on `M` only after unfolding `TangentSpace`, so Tau Ceti's lemma does not rewrite
+there. -/
+theorem extendSectionByZero_tangentSpace_of_mem {U : Opens M} (X : Π x : U, TangentSpace I x)
+    {x : M} (hx : x ∈ U) :
+    TauCeti.extendSectionByZero (V := TangentSpace I) X x = X ⟨x, hx⟩ :=
+  TauCeti.extendSectionByZero_of_mem _ hx
+
 /-- Restricting to `U` the extension by zero of a vector field on an open set `U` gives back the
 field. -/
 @[simp]
@@ -269,10 +279,7 @@ theorem mpullback_subtypeVal_extendSectionByZero {U : Opens M}
     VectorField.mpullback I I (Subtype.val : U → M)
       (TauCeti.extendSectionByZero (V := TangentSpace I) X) = X := by
   funext x
-  rw [mpullback_subtypeVal_apply]
-  -- The tangent spaces of `U` and of `M` at `x` agree only after unfolding `TangentSpace`, so the
-  -- family of fibres is given and the lemma is applied with `exact`.
-  exact TauCeti.extendSectionByZero_apply_coe (V := TangentSpace I) X x
+  rw [mpullback_subtypeVal_apply, extendSectionByZero_tangentSpace_of_mem X x.property]
 
 end VectorField
 

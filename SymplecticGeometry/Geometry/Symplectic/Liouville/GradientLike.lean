@@ -105,7 +105,7 @@ theorem IsGradientLikeAt.exists_isLiouvilleVectorField_of_isLocalDiffeomorphAt [
   set Y₁ : (x : M') → TangentSpace 𝓘(ℝ, E) x :=
     TauCeti.extendSectionByZero (V := TangentSpace 𝓘(ℝ, E)) X₁
   have hY₁ (x : M') (hx : x ∈ U₁) : Y₁ x = X₁ ⟨x, hx⟩ :=
-    TauCeti.extendSectionByZero_of_mem (V := TangentSpace 𝓘(ℝ, E)) X₁ hx
+    VectorField.extendSectionByZero_tangentSpace_of_mem X₁ hx
   -- Near `p`, `ψ` maps `U` into `U₁`, where `Y₁` is `X₂`.
   have hψU₁ : ∀ᶠ y : U in 𝓝 ⟨p, hp⟩, ψ y ∈ U₁ :=
     hπ.contMDiffAt.continuousAt.preimage_mem_nhds (U₁.isOpen.mem_nhds hpU₁)
