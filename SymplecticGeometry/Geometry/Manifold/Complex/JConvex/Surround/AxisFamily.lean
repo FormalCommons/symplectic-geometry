@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AxisStretch
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweStretch
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
+import SymplecticGeometry.Order.Interval.Set.Piecewise
+import SymplecticGeometry.Topology.Order.Piecewise
 
 /-!
 # The family near the axis: one profile for the whole leaf
@@ -82,38 +85,29 @@ theorem axisStruweLeaf_of_lt {v : ℝ} (hv : 1 / 8 < v) : axisStruweLeaf v = str
 /-- On `(-∞, 3 / 20]` the profile is the leaf near the axis, since that leaf is `struweOverR` on
 `[1 / 10, 3 / 20]`. -/
 theorem axisStruweLeaf_eqOn_axisLeaf : EqOn axisStruweLeaf axisLeaf (Iic (3 / 20)) :=
-  fun v (hv : v ≤ 3 / 20) ↦ by
-    rcases le_or_gt v (1 / 8) with h | h
-    · exact axisStruweLeaf_of_le h
-    · rw [axisStruweLeaf_of_lt h, axisLeaf_eqOn_struweOverR ⟨by linarith, hv⟩]
+  EqOn.eqOn_ite_le_left fun _ h ↦ axisLeaf_eqOn_struweOverR ⟨by linarith [h.2.out], h.1⟩
 
 /-- On `[1 / 10, ∞)` the profile is the Struwe piece, since the leaf near the axis is
 `struweOverR` on `[1 / 10, 3 / 20]`. -/
 theorem axisStruweLeaf_eqOn_struweOverR : EqOn axisStruweLeaf struweOverR (Ici (1 / 10)) :=
-  fun v (hv : 1 / 10 ≤ v) ↦ by
-    rcases le_or_gt v (1 / 8) with h | h
-    · rw [axisStruweLeaf_of_le h, axisLeaf_eqOn_struweOverR ⟨hv, by linarith⟩]
-    · exact axisStruweLeaf_of_lt h
+  EqOn.eqOn_ite_le_right fun _ h ↦ axisLeaf_eqOn_struweOverR ⟨h.1, by linarith [h.2.out]⟩
 
 /-- Near each `v < 3 / 20` the profile is the leaf near the axis. -/
 theorem axisStruweLeaf_eventuallyEq_axisLeaf {v : ℝ} (hv : v < 3 / 20) :
     axisStruweLeaf =ᶠ[𝓝 v] axisLeaf :=
-  axisStruweLeaf_eqOn_axisLeaf.eventuallyEq_of_mem (Iic_mem_nhds hv)
+  (axisLeaf_eqOn_struweOverR.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_left (by norm_num) hv
 
 /-- Near each `v > 1 / 10` the profile is the Struwe piece. -/
 theorem axisStruweLeaf_eventuallyEq_struweOverR {v : ℝ} (hv : 1 / 10 < v) :
     axisStruweLeaf =ᶠ[𝓝 v] struweOverR :=
-  axisStruweLeaf_eqOn_struweOverR.eventuallyEq_of_mem (Ici_mem_nhds hv)
+  (axisLeaf_eqOn_struweOverR.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_right (by norm_num) hv
 
 /-- **The profile is smooth on all of `ℝ`**: near `v < 3 / 20` it is the smooth leaf near the
 axis, and near `v > 1 / 10` the Struwe piece, smooth on `(0, ∞)`. -/
-theorem contDiff_axisStruweLeaf : ContDiff ℝ ∞ axisStruweLeaf := by
-  refine contDiff_iff_contDiffAt.2 fun v ↦ ?_
-  rcases lt_or_ge v (3 / 20) with h | h
-  · exact contDiff_axisLeaf.contDiffAt.congr_of_eventuallyEq
-      (axisStruweLeaf_eventuallyEq_axisLeaf h)
-  · exact (contDiffAt_struweOverR (by linarith)).congr_of_eventuallyEq
-      (axisStruweLeaf_eventuallyEq_struweOverR (by linarith))
+theorem contDiff_axisStruweLeaf : ContDiff ℝ ∞ axisStruweLeaf :=
+  contDiff_ite_le_of_eqOn (a := 1 / 10) (b := 3 / 20) (fun _ _ ↦ contDiff_axisLeaf.contDiffAt)
+    (fun _ h ↦ contDiffAt_struweOverR (by linarith))
+    (axisLeaf_eqOn_struweOverR.mono Ioo_subset_Icc_self).symm ⟨by norm_num, by norm_num⟩
 
 /-- **The cylinder near the axis.** On `(-∞, -2 / 9]` the profile is the constant
 `κ₀ = SymplecticGeometry.axisTurnRadius`. -/
