@@ -2282,7 +2282,7 @@ of *Constructions* for *First Chern number*.
 12. **The interior of a manifold with boundary.**
     `IsManifold/InteriorBoundary.lean`, namespace `ModelWithCorners`:
     `I.interior M` is open (Mathlib's `ModelWithCorners.isOpen_interior`) and
-    dense (`ModelWithCorners.dense_interior`); `I.interiorOpens M` is it as an
+    dense (Tau Ceti's `ModelWithCorners.dense_interior`); `I.interiorOpens M` is it as an
     `Opens M`, for `[IsManifold I 1 M]`, and the instance
     `ModelWithCorners.BoundarylessManifold.interior` makes it, as
     an open submanifold, boundaryless; this is a few lines from Mathlib's

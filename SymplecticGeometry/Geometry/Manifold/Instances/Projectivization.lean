@@ -22,7 +22,7 @@ import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 Tau Ceti's `TauCeti/Geometry/Manifold/Instances/Projectivization.lean` makes
 `ℙ 𝕜 (Fin (n + 1) → 𝕜)` a manifold through the standard affine charts, whose transition maps are
-smooth (`Fin.contDiffOn_insertNth_one_div`). This file computes their derivatives, which are the
+smooth (`Fin.contDiffOn_insertNth_div`). This file computes their derivatives, which are the
 coordinate changes of the tangent bundle of projective space in the standard charts. On a product
 of two projective spaces, it also records the smoothness, the differential and the chain rule of
 the product of two standard affine charts. This product lies in the maximal atlas of the product
@@ -89,7 +89,7 @@ theorem fderiv_affineChart_comp_affineChart_symm_apply (i j : Fin (n + 1)) {z : 
       continuous_const
   have hd : DifferentiableAt 𝕜 (affineChart j ∘ (affineChart i).symm) z := by
     rw [hT]
-    exact ((Fin.contDiffOn_insertNth_one_div (r := 1) i j).contDiffAt
+    exact ((Fin.contDiffOn_insertNth_div (r := 1) i j 1).contDiffAt
       (hopen.mem_nhds hz)).differentiableAt one_ne_zero
   -- Both sides are the derivative at `0` of the transition map along the line `s ↦ z + s • ζ`.
   have h₁ := hd.hasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : 𝕜)) (f := fun s : 𝕜 ↦ z + s • ζ)

@@ -47,8 +47,8 @@ as a topological group, and deformation retracts it onto the rotations.
 
 ## Main results
 
-* `OnePoint.instContMDiffSMulPSLReal`: the action of `PSL(2, ℂ)` on the sphere is jointly `Cⁿ`
-  over `ℝ`, for every `n`, and so is that of `GL(2, ℂ)` (`OnePoint.instContMDiffSMulGLReal`).
+* `OnePoint.instContMDiffSMulGLReal`: the action of `GL(2, ℂ)` on the sphere is jointly `Cⁿ` over
+  `ℝ`, for every `n`, as Tau Ceti's `OnePoint.instContMDiffSMulPSLReal` says for `PSL(2, ℂ)`.
 * `SymplecticGeometry.mobiusHom_injective`: distinct elements of `PSL(2, ℂ)` act differently.
 * `SymplecticGeometry.pullback_ofComplexManifold_onePoint_eq_self_iff`: a diffeomorphism `φ` of
   the sphere has `φ^* i = i` exactly when it is `mobiusHom g` for some `g`.
@@ -94,12 +94,6 @@ open TauCeti TauCeti.SmoothAlmostComplexStructure Matrix
 open scoped Manifold ContDiff MatrixGroups TauCeti.ComplexManifold TauCeti.DiffeomorphWeakWhitney
 
 namespace OnePoint
-
-/-- The Möbius action of `PSL(2, ℂ)` on the Riemann sphere, both regarded as real manifolds, is
-jointly `Cⁿ` for every `n`, since it is jointly analytic over `ℂ`. -/
-instance instContMDiffSMulPSLReal (n : ℕ∞ω) :
-    ContMDiffSMul 𝓘(ℝ, SpecialLinearGroup.Model (Fin 2) ℂ) 𝓘(ℝ, ℂ) n PSL(2, ℂ) (OnePoint ℂ) :=
-  (ContMDiffSMul.restrictScalars ℝ (𝕜' := ℂ) (n := ω) inferInstance).of_le le_top
 
 section GeneralLinear
 

@@ -88,8 +88,8 @@ theorem exists_smul_invariant_cutoff (Φ : PartialDiffeomorph 𝓘(ℝ, V) I V M
     exact ⟨Φ.map_source hz', hn⟩
   -- The radial cut-off of `V` is supported in `closedBall 0 b`.
   have hcb : tsupport (fun z : V ↦ h ‖z‖) ⊆ closedBall 0 b :=
-    TauCeti.tsupport_subset_of_forall_notMem_eq_zero
-      (fun z hz ↦ h0 _ (by simpa [abs_norm] using hz)) isClosed_closedBall
+    (IsClosed.tsupport_subset_iff
+      isClosed_closedBall).2 (fun z hz ↦ h0 _ (by simpa [abs_norm] using hz))
   have hcK : IsCompact (tsupport fun z : V ↦ h ‖z‖) :=
     (isCompact_closedBall 0 b).of_isClosed_subset (isClosed_tsupport _) hcb
   refine ⟨ρ, Φ.contMDiff_indicator_comp_symm hc.contMDiff hcK (hcb.trans hb), fun x ↦ ?_,

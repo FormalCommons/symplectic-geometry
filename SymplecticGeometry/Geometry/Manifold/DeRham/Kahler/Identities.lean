@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.InnerProductSpace.HodgeStar.Kahler.Lefschetz
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
-public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
+public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 public import TauCeti.Geometry.Manifold.Riemannian.HodgeStar
 public import TauCeti.Geometry.Manifold.TwoForm.Basic

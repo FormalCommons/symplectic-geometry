@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Boundary
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Lift
-import TauCeti.Geometry.Manifold.RegularValue.Level
+import TauCeti.Geometry.Manifold.RegularValue.Level.Basic
 
 /-!
 # Maps into the boundary of a regular sublevel

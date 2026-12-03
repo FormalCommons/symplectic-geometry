@@ -16,8 +16,8 @@ Complements to Mathlib's `Mathlib/Topology/Algebra/Support.lean`.
 * `mulTSupport_mulIndicator_subset_of_eqOn`, `tsupport_indicator_subset_of_eqOn`: if a function
   `f` is trivial on `U` outside a closed set `K`, then the topological support of `f` restricted
   to `U` and extended by `1` (respectively `0`) lies in `K`. This is Tau Ceti's
-  `TauCeti.mulTSupport_subset_of_forall_notMem_eq_one` (respectively
-  `TauCeti.tsupport_subset_of_forall_notMem_eq_zero`) applied to the restricted function.
+  `IsClosed.mulTSupport_subset_iff` (respectively `IsClosed.tsupport_subset_iff`) applied to the
+  restricted function.
 -/
 
 public section
@@ -34,8 +34,7 @@ variable {X α : Type*} [TopologicalSpace X] [One α]
 `U.indicator f` lies in `K`. -/]
 theorem mulTSupport_mulIndicator_subset_of_eqOn {f : X → α} {U K : Set X} (hK : IsClosed K)
     (hf : EqOn f 1 (U \ K)) : mulTSupport (U.mulIndicator f) ⊆ K :=
-  TauCeti.mulTSupport_subset_of_forall_notMem_eq_one
-    (fun _ hx ↦ mulIndicator_apply_eq_one.2 fun hxU ↦ hf ⟨hxU, hx⟩) hK
+  hK.mulTSupport_subset_iff.2 fun _ hx ↦ mulIndicator_apply_eq_one.2 fun hxU ↦ hf ⟨hxU, hx⟩
 
 end SymplecticGeometry
 

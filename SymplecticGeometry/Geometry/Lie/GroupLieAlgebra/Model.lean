@@ -79,6 +79,12 @@ theorem bracketL_apply (v w : E) :
         (tangentSpaceCastModel I (1 : G)).symm w⁆ :=
   lieL_apply (𝕜 := ℝ) (L := GroupLieAlgebra I G) (M := GroupLieAlgebra I G) v w
 
+/-- On elements of `GroupLieAlgebra I G`, the bracket on the model space is the Lie bracket. -/
+theorem bracketL_apply_eq_lie (a b : GroupLieAlgebra I G) :
+    bracketL I G a b = ⁅a, b⁆ := by
+  rw [bracketL_def]
+  exact lieL_apply a b
+
 /-- The bracket on the model space is antisymmetric. -/
 theorem bracketL_swap (v w : E) : bracketL I G w v = -bracketL I G v w := by
   rw [bracketL_apply, bracketL_apply, ← lie_skew, map_neg]

@@ -64,7 +64,7 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 1 → ℂ) M] {p₀ 
 point. -/
 theorem subsingleton_exceptionalDivisor : (exceptionalDivisor c).Subsingleton := by
   have : Subsingleton (ℙ ℂ (Fin 1 → ℂ)) :=
-    Projectivization.subsingleton_of_rank_le_one (by simp)
+    TauCeti.projectivization_subsingleton_iff_rank_le_one.2 (by simp)
   rw [exceptionalDivisor_def]
   exact Set.subsingleton_range _
 

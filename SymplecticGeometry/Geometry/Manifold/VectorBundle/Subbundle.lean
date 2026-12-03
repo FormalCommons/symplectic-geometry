@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.VectorBundle.ComplementarySubbundle
+public import TauCeti.Geometry.Manifold.VectorBundle.Complementary.Subbundle
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 

@@ -152,7 +152,7 @@ theorem exists_contMDiff_diffeomorph_family_of_graph {ER HR R : Type*}
   -- The ambient field `X` on `Q × M`, and its `M`-components `Y q`.
   obtain ⟨X, K, hK, hXK, hX, hvel⟩ := exists_ambientVelocityField (m := ⊤) (n := ⊤)
     (G := fun p ↦ (π p.2, G p)) ((hπ.comp contMDiff_snd).prodMk hG) hemb hA
-    (fun t ht x hx ↦ by rw [ha t ht x hx]) (fun t ht x hx ↦ by rw [hb t ht x hx]) le_top le_top
+    (fun t ht x hx ↦ by rw [ha t ht x hx]) (fun t ht x hx ↦ by rw [hb t ht x hx]) le_top
   let Y : Q → ℝ → (y : M) → TangentSpace I y := fun q t y ↦ (X t (q, y)).2
   have hY : ContMDiff (IQ.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
       (fun p : Q × ℝ × M ↦ (⟨p.2.2, Y p.1 p.2.1 p.2.2⟩ : TangentBundle I M)) :=

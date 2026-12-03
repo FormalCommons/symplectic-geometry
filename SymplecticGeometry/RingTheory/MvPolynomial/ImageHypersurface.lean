@@ -14,7 +14,7 @@ import TauCeti.RingTheory.MvPolynomial.Dehomogenization
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
 import TauCeti.RingTheory.MvPolynomial.Finrank
-import TauCeti.RingTheory.MvPolynomial.Homogeneous
+import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 
 /-!
 # Images of polynomial and rational maps lie on hypersurfaces

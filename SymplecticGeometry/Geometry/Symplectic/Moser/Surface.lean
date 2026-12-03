@@ -104,7 +104,7 @@ theorem exists_diffeotopy_mpullback_eq_of_integralTopForm_eq [PreconnectedSpace 
     (by rw [← hβ, mextDerivₗ_apply]) fun _ hs ↦ isSymplectic_add_smul_sub hω hσ hs
   refine ⟨Diffeotopy.ofReal ψ hψ hψ₀, ?_⟩
   rw [Diffeotopy.final_ofReal]
-  simpa [Real.smoothTransition.one] using hψσ 1
+  simpa [Real.smoothTransition.one] using hψσ.2 1
 
 /-- **Moser's theorem for area forms**, as a diffeomorphism. Let `M` be a closed surface, connected
 or empty, with an orientation `o`, and let `ω₀` and `σ` be smooth two-forms on `M`, both positive

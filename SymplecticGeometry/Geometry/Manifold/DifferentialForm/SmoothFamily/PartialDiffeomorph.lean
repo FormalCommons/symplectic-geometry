@@ -90,7 +90,7 @@ theorem extendByZeroAlong {ψ : PartialDiffeomorph I 𝓘(ℝ, D) M D ∞}
       (hKc.isOpen_compl.mem_nhds hxK)] with q hq
     rw [hβ]
     exact RoughForm.extendByZeroAlong_apply_of_notMem_image _ fun h ↦ hq (image_mono
-      (tsupport_subset_of_forall_notMem_eq_zero (haK q.1) hK.isClosed) h)
+      ((IsClosed.tsupport_subset_iff hK.isClosed).2 (haK q.1)) h)
 
 end SymplecticGeometry.IsSmoothFamily
 

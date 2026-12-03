@@ -12,13 +12,13 @@ public import TauCeti.Topology.Circle.FreeLoop
 # Degrees of products of circle maps
 
 The degree `ContinuousMap.circleDegree` of maps `S¹ → S¹`, from Tau Ceti, is additive under the
-pointwise product: `deg (f * g) = deg f + deg g`. This is Tau Ceti's `Circle.degree_mul` for
-based loops, read on the loops `t ↦ f (e^{2πit})` of the two maps.
+pointwise product: `deg (f * g) = deg f + deg g` (Tau Ceti's `ContinuousMap.circleDegree_mul`).
+So it is a group hom, which gives the degrees of pointwise inverses, quotients and powers.
 
 ## Main results
 
-* `ContinuousMap.circleDegree_mul`: the degree of a pointwise product is the sum of the degrees.
-* `ContinuousMap.circleDegree_inv`: the degree of the pointwise inverse is the negated degree.
+* `ContinuousMap.circleDegree_inv_eq_neg`: the degree of the pointwise inverse is the negated
+  degree. (Tau Ceti's `ContinuousMap.circleDegree_inv` is about the map `ζ ↦ ζ⁻¹` instead.)
 * `ContinuousMap.circleDegreeHom`: the degree as a group hom `C(S¹, S¹) →* Multiplicative ℤ`.
 * `ContinuousMap.circleDegree_one`, `ContinuousMap.circleDegree_div`,
   `ContinuousMap.circleDegree_pow`, `ContinuousMap.circleDegree_zpow_eq_mul`: the degree of the
@@ -34,13 +34,6 @@ public section
 namespace ContinuousMap
 
 open Circle
-
-/-- The degree of the pointwise product of two circle maps is the sum of their degrees. -/
-@[simp]
-theorem circleDegree_mul (f g : C(Circle, Circle)) :
-    (f * g).circleDegree = f.circleDegree + g.circleDegree := by
-  rw [← degree_toBasedLoop, ← degree_toBasedLoop, ← degree_toBasedLoop, ← degree_mul]
-  exact degree_congr _ _ fun t ↦ by rw [toBasedLoop_apply]; simp [toBasedLoop_apply]
 
 /-- The degree of circle maps as a group hom from the pointwise product of circle maps to the
 integers, written multiplicatively. -/
@@ -62,7 +55,7 @@ theorem circleDegree_one : (1 : C(Circle, Circle)).circleDegree = 0 := by
 
 /-- The degree of the pointwise inverse of a circle map is the negated degree. -/
 @[simp]
-theorem circleDegree_inv (f : C(Circle, Circle)) : f⁻¹.circleDegree = -f.circleDegree := by
+theorem circleDegree_inv_eq_neg (f : C(Circle, Circle)) : f⁻¹.circleDegree = -f.circleDegree := by
   simpa [← ofAdd_neg] using map_inv circleDegreeHom f
 
 /-- The degree of a pointwise quotient of circle maps is the difference of their degrees. -/

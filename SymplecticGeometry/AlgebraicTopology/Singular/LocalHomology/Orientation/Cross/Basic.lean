@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
@@ -343,7 +343,7 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
     (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
       (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
   simp only [Functor.map_comp, NatTrans.comp_app, HomologicalComplex.homologyMap_comp] at e
-  simp only [TopPair.uliftIntSingularHomologyIso_hom]
+  simp only [TopPair.uliftIntSingularHomologyIso_hom, TopPair.singularHomologyCoefficientMap_def]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
     ← TopPair.singularHomologyMap_coefficient_naturality, reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
@@ -507,7 +507,8 @@ variable {E F E' F' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1) (hd : m + 1 + (n + 1) = d + 1)
     (z : LocalOrientation E 0 (m + 1)) (z' : LocalOrientation F 0 (n + 1)) :
     LocalOrientation (E × F) 0 (d + 1) :=
-  ⟨(localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom (z.val ⊗ₜ z'.val),
+  ⟨(SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+      (z.val ⊗ₜ z'.val),
     isLocalOrientation_localHomologyCross hE hF hd z z'⟩
 
 /-- The class of the cross product of local orientations is their cross product as local
@@ -517,7 +518,8 @@ theorem coe_cross (hE : finrank ℝ E = m + 1) (hF : finrank ℝ F = n + 1)
     (hd : m + 1 + (n + 1) = d + 1) (z : LocalOrientation E 0 (m + 1))
     (z' : LocalOrientation F 0 (n + 1)) :
     (cross hE hF hd z z').val =
-      (localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom (z.val ⊗ₜ z'.val) :=
+      (SymplecticGeometry.localHomologyCross (0 : E) (0 : F) (m + 1) (n + 1) (d + 1) hd).hom
+        (z.val ⊗ₜ z'.val) :=
   (rfl)
 
 /-- Reversing the first factor reverses the cross product. -/

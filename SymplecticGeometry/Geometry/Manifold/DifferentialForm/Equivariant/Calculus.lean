@@ -410,8 +410,8 @@ theorem formCalculus_sub (G : ℝ → ℝ) (hG : ContDiff ℝ ∞ G) (hFG : Cont
 /-- Each component of `F(f + τ)` vanishes outside `f ⁻¹' tsupport F`. -/
 theorem tsupport_formCalculus_subset (k : ℕ) :
     tsupport (α := E [⋀^Fin k]→L[ℝ] ℝ) (formCalculus F hF f τ k).val ⊆ f ⁻¹' tsupport F := by
-  refine TauCeti.tsupport_subset_of_forall_notMem_eq_zero (fun x hfx ↦ ?_)
-    ((isClosed_tsupport F).preimage f.contMDiff.continuous)
+  refine (IsClosed.tsupport_subset_iff
+    ((isClosed_tsupport F).preimage f.contMDiff.continuous)).2 (fun x hfx ↦ ?_)
   obtain hk | hk := Nat.even_or_odd k
   · obtain ⟨m, rfl⟩ := hk.two_dvd
     rw [formCalculus_apply]

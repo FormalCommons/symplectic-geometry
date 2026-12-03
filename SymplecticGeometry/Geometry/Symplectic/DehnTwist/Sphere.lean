@@ -638,7 +638,7 @@ private theorem exists_restrict_of_mpullback_eq [IsManifold I ∞ M] {σ : Smoot
   have hχs : ContMDiff (𝓣 n) I ∞ χ := (ContMDiff.subtypeVal_comp_iff U₀ χ).1 hιW
   have hχd : IsLocalDiffeomorph (𝓣 n) I ∞ χ := by
     have h : IsLocalDiffeomorph (𝓣 n) I ∞ (Subtype.val ∘ ι ∘ Opens.inclusion hW) := fun z ↦
-      (isLocalDiffeomorph_inclusion hW z).comp I M
+      (TauCeti.isLocalDiffeomorph_inclusion hW z).comp I M
         (ι.isLocalDiffeomorph_subtypeVal_comp _)
     exact IsLocalDiffeomorph.subtypeVal_comp_iff.1 h
   have hχinj : Function.Injective χ := fun a b h ↦ by

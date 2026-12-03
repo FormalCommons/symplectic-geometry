@@ -33,8 +33,8 @@ Let `S` be a subgroup of a finite-dimensional real Lie group `G`, and let
   `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, the range is `𝔤_x`
   by Tau Ceti's `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`, and so it is for its
   identity component; for any subgroup of a stabilizer, it lies in `𝔤_x`. The
-  inclusion also carries the exponential of `K` to that of `G` through this differential, by the
-  library's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
+  inclusion also carries the exponential of `K` to that of `G` through this differential, by
+  Tau Ceti's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
 
 These let the weight chart at a point `x` of a torus action, which Tau Ceti builds for a torus
 fixing `x`, be read on the isotropy algebra of `G` itself.
@@ -181,7 +181,9 @@ theorem coe_mulInvariantExp (d : EmbeddedLieSubgroupData I K F) :
   let _ : LieGroup 𝓘(ℝ, F) ∞ K := d.lieGroup
   dsimp only
   intro ζ
-  rw [← d.subtypeVal_apply, d.subtypeVal.map_mulInvariantExp, d.groupLieAlgebraLieHom_subtypeVal]
+  rw [← d.subtypeVal_apply, d.subtypeVal.map_mulInvariantExp,
+    ← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
+    d.groupLieAlgebraLieHom_subtypeVal]
 
 section AmbientConnectedComponentOfOneStabilizer
 

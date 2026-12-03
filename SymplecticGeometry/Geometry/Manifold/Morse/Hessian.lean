@@ -57,7 +57,7 @@ self-model of the product (`TauCeti.criticalHessian_modelWithCornersSelf_prod`,
 `chartedSpaceSelf_prod`.
 
 It also says how the critical Hessian meets sums and products at an interior point where the
-functions are `C²`: it is additive (`TauCeti.criticalHessian_add`,
+functions are `C²`: it is additive (`TauCeti.criticalHessian_add_of_contMDiffAt`,
 `TauCeti.criticalHessian_sum`), and at a point where `g` and its differential vanish, the
 critical Hessian of `f * g` is `f x` times that of `g`
 (`TauCeti.criticalHessian_mul_of_mem_criticalPoints`), by the Leibniz rule for the second
@@ -130,8 +130,8 @@ theorem criticalHessian_zero : criticalHessian I (0 : M → ℝ) x = 0 :=
 
 /-- At an interior point where `f` and `g` are `C²`, the critical Hessian of `f + g` is the sum
 of their critical Hessians. -/
-theorem criticalHessian_add (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (hg : ContMDiffAt I 𝓘(ℝ) 2 g x)
-    (hx : I.IsInteriorPoint x) :
+theorem criticalHessian_add_of_contMDiffAt (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+    (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) (hx : I.IsInteriorPoint x) :
     criticalHessian I (f + g) x = criticalHessian I f x + criticalHessian I g x := by
   rw [criticalHessian_def, criticalHessian_def, criticalHessian_def]
   exact fderiv_fderiv_add (hf.contDiffAt_comp_extChartAt_symm_of_isInteriorPoint hx)
@@ -147,7 +147,7 @@ theorem criticalHessian_sum {ι : Type*} (s : Finset ι) {f : ι → M → ℝ}
   | empty => simp
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi,
-      criticalHessian_add (hf i (Finset.mem_insert_self i s))
+      criticalHessian_add_of_contMDiffAt (hf i (Finset.mem_insert_self i s))
         (contMDiffAt_finsetSum' fun j hj ↦ hf j (Finset.mem_insert_of_mem hj)) hx,
       ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj)]
 

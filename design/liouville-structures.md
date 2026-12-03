@@ -636,8 +636,8 @@ Expected size: 300 lines.
   (`SymplecticGeometry.isLocalDiffeomorph_id`).
 - *Smooth families*: `Geometry/Manifold/LocalDiffeomorph/OpenSubset.lean`
   (`IsLocalDiffeomorphAt.subtypeVal_comp_iff`,
-  `IsLocalDiffeomorph.subtypeVal_comp_iff`,
-  `isLocalDiffeomorph_inclusion`), merged, in `Boundary/Collar/End.lean`
+  `IsLocalDiffeomorph.subtypeVal_comp_iff`; Tau Ceti's
+  `TauCeti.isLocalDiffeomorph_inclusion`), merged, in `Boundary/Collar/End.lean`
   and `StableHamiltonian.lean`.
 - `Geometry/Manifold/Flow/Basic.lean`, where this part has its lemmas on
   integral curves as trajectories of the flow (`IsMIntegralCurveOn.sub_mem_flowDomain`,

@@ -77,7 +77,8 @@ def restrict (G : SmoothIsotopy g₀ g₁) (h : V ≤ W) :
   map_zero_left x := (G.apply_zero _).trans (by simp)
   map_one_left x := (G.apply_one _).trans (by simp)
   isSmoothEmbedding t := isSmoothEmbedding_comp_isLocalDiffeomorph (f := fun y ↦ G (t, y))
-    (isLocalDiffeomorph_inclusion h) (Topology.IsEmbedding.inclusion h) (G.isSmoothEmbedding t)
+    (TauCeti.isLocalDiffeomorph_inclusion h) (Topology.IsEmbedding.inclusion h)
+    (G.isSmoothEmbedding t)
 
 @[simp]
 theorem restrict_apply (G : SmoothIsotopy g₀ g₁) (h : V ≤ W) (p : unitInterval × V) :

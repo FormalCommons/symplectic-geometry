@@ -17,17 +17,14 @@ import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 
 Tau Ceti states the Lie functor on smooth homomorphisms in two forms: `lieMap φ`, on
 left-invariant derivations, and `ContMDiffMonoidMorphism.groupLieAlgebraLieHom φ`, on the tangent
-spaces at `1`. Its exponential law is stated for `lieMap`, and its injectivity result for `mfderiv`
-at every point. This file restates both for `groupLieAlgebraLieHom`, the second for an injective
-`ContMDiffMonoidMorphism` and for the inclusion of a subgroup, and states there the naturality
-of the adjoint action. For a smooth homomorphism `ρ` into the units `Rˣ` of a complete normed
-real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at
-`1` of `g ↦ (ρ g : R)`.
+spaces at `1`. Its injectivity result is stated for `mfderiv` at every point. This file restates
+it for `groupLieAlgebraLieHom`, for an injective `ContMDiffMonoidMorphism` and for the inclusion
+of a subgroup, and states there the naturality of the adjoint action. For a smooth homomorphism
+`ρ` into the units `Rˣ` of a complete normed real algebra, it also identifies
+`ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at `1` of `g ↦ (ρ g : R)`.
 
 ## Main results
 
-* `ContMDiffMonoidMorphism.map_mulInvariantExp`: a smooth homomorphism `φ` satisfies
-  `φ (exp ξ) = exp (φ.groupLieAlgebraLieHom ξ)`.
 * `ContMDiffMonoidMorphism.groupLieAlgebraLieHom_injective`: the Lie algebra map of an injective
   smooth homomorphism is injective.
 * `Subgroup.injective_groupLieAlgebraMap_subtype`: its case for the inclusion of a subgroup that
@@ -39,8 +36,8 @@ real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with t
 * `ContMDiffMonoidMorphism.mfderiv_val_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
   derivative at `1` of `g ↦ (ρ g : R)` is `ρ.groupLieAlgebraLieHom`, read in `R`.
 
-The exponential law is the tangent-space form of Tau Ceti's `map_lieExp` (Tau Ceti proves it
-privately, as `monoidHom_mulInvariantExp`); here it is derived from `map_lieExp`. Injectivity is
+The exponential law on the tangent space at `1` is Tau Ceti's
+`ContMDiffMonoidMorphism.map_mulInvariantExp`, which this file does not restate. Injectivity is
 the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker`; for
 a subgroup it is applied to the inclusion, made smooth by Tau Ceti's
 `ContinuousMonoidHom.toContMDiffMonoidMorphism`. The naturality of `Ad` restates Tau Ceti's
@@ -133,23 +130,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G' : Type*} [TopologicalSpace G'] [ChartedSpace H' G'] [Group G'] [LieGroup I' ∞ G']
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
-attribute [local instance] ContMDiffMul.boundarylessManifold
 
 namespace ContMDiffMonoidMorphism
-
-/-- A smooth homomorphism intertwines the exponentials through its Lie algebra map:
-`φ (exp ξ) = exp (φ.groupLieAlgebraLieHom ξ)`. -/
-theorem map_mulInvariantExp [T2Space G] [T2Space G'] (φ : ContMDiffMonoidMorphism I I' ∞ G G')
-    (ξ : GroupLieAlgebra I G) :
-    φ (mulInvariantExp ξ) = mulInvariantExp (φ.groupLieAlgebraLieHom ξ) := by
-  obtain ⟨D, rfl⟩ := (leftInvariantDerivationEquivGroupLieAlgebra (I := I) (G := G)
-    BoundarylessManifold.isInteriorPoint).surjective ξ
-  have h := map_lieExp φ D
-  simp only [lieExp_eq_mulInvariantExp] at h
-  rw [h, ← leftInvariantDerivationLieEquivGroupLieAlgebra_apply,
-    ← leftInvariantDerivationLieEquivGroupLieAlgebra_apply,
-    ← leftInvariantDerivationLieEquivGroupLieAlgebra_symm_groupLieAlgebraMap,
-    LieEquiv.apply_symm_apply, coe_groupLieAlgebraLieHom]
 
 /-- The Lie algebra map of an injective smooth homomorphism is injective. -/
 theorem groupLieAlgebraLieHom_injective (φ : ContMDiffMonoidMorphism I I' ∞ G G')
