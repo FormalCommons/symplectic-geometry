@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.ODE.ExistUnique
+import TauCeti.Analysis.ODE.UniformTime
 
 /-!
 # Local solutions of a time-dependent equation on a uniform time interval
@@ -20,11 +20,14 @@ not depend on `t₀`, and that these solutions stay in any given neighbourhood o
 
 `W` is Lipschitz and bounded on a small closed ball around `x₀`, and `ξ` is bounded on
 `[a - 1, b + 1]`, so the field satisfies the hypotheses of Mathlib's Picard–Lindelöf theorem
-(`IsPicardLindelof`) on that ball, with constants that do not depend on `t₀`. The proof takes the
-solution as a fixed point of the Picard iteration, as Mathlib's
-`IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt` does, to keep it in the ball.
+(`IsPicardLindelof`) on that ball, with constants that do not depend on `t₀`. Tau Ceti's
+`IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt_and_mem` then gives a solution that
+stays in the ball.
 Tau Ceti's `ContDiffAt.exists_forall_mem_ball_exists_eq_forall_mem_Ioo_hasDerivAt_and_mem` is the
-autonomous counterpart, for a field `y ↦ g y` that does not depend on time.
+autonomous counterpart, for a field `y ↦ g y` that does not depend on time. Tau Ceti's
+`TauCeti.exists_forall_mem_Ioo_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt_and_mem`
+gives one interval of existence for initial times near a single time; the result here gives one
+length `ε` for all initial times of a compact interval.
 
 ## Main results
 
@@ -83,19 +86,10 @@ theorem ContDiffAt.exists_pos_forall_mem_Icc_exists_eq_forall_mem_Ioo_hasDerivAt
       simp only [t₀', hmax, ρ₀, NNReal.coe_zero, sub_zero]
       calc (L : ℝ) * ε ≤ L * (ρ / L) := by gcongr; exact min_le_right _ _
         _ = ρ := mul_div_cancel₀ _ hL.ne'
-  -- As in `IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt`, the solution is a fixed
-  -- point of the Picard iteration, which keeps it in the closed ball.
-  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hPL (mem_closedBall_self (by simp))
-  have hα₀ : α.compProj t₀ = x₀ := by
-    rw [ODE.FunSpace.compProj_val (t := t₀')]
-    exact α.apply_of_zero
-  refine ⟨α.compProj, hα₀,
-    fun t ht ↦ ⟨?_, (hρU (α.compProj_mem_closedBall hPL.mul_max_le)).2⟩⟩
-  have ht' : t ∈ Icc (t₀ - ε) (t₀ + ε) := Ioo_subset_Icc_self ht
-  refine (ODE.hasDerivWithinAt_picard_Icc t₀'.property hPL.continuousOn_uncurry
-    α.continuous_compProj.continuousOn (fun _ _ ↦ α.compProj_mem_closedBall hPL.mul_max_le) x₀ ht'
-    |>.congr_of_mem (fun t' ht' ↦ ?_) ht').hasDerivAt (Icc_mem_nhds ht.1 ht.2)
-  nth_rw 1 [← hα]
-  rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+  obtain ⟨y, hy₀, hy⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt_and_mem
+    (mem_closedBall_self (by simp))
+  have hyt (t : ℝ) (ht : t ∈ Ioo (t₀ - ε) (t₀ + ε)) := hy t (Ioo_subset_Icc_self ht)
+  exact ⟨y, hy₀, fun t ht ↦
+    ⟨(hyt t ht).1.hasDerivAt (Icc_mem_nhds ht.1 ht.2), (hρU (hyt t ht).2).2⟩⟩
 
 end
