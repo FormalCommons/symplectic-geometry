@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
+import Mathlib.Algebra.Order.Interval.Set.Group
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
@@ -50,6 +51,8 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `Double.instChartedSpace`, `Double.instIsManifold`.
 * `TauCeti.SmoothCollar.Double.inl`, `Double.inr`: the two copies of `W`;
   `Double.inlInterior`, `Double.inrInterior`: the two copies of its interior.
+* `TauCeti.BoundaryPushout.negDepth`: the reflection `t ↦ -t` of the signed depths, a
+  diffeomorphism.
 * `TauCeti.SmoothCollar.Double.bandMap`: the band `(-1, 1) × ∂W` in the double.
 * `TauCeti.SmoothCollar.Double.BandPiece`, `Double.bandIncl`: the band `(-1, 1) × ∂W`, with
   `(-1, 1)` as Tau Ceti's `TauCeti.BoundaryPushout.signedDepth`, re-modelled on `ℝⁿ⁺¹`, and its
@@ -104,8 +107,19 @@ namespace TauCeti.BoundaryPushout
 
 /-- The signed depths `(-1, 1)` are symmetric about `0`. -/
 theorem neg_mem_signedDepth {t : ℝ} : -t ∈ signedDepth ↔ t ∈ signedDepth := by
-  simp only [mem_signedDepth, mem_Ioo]
-  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+  rw [mem_signedDepth, mem_signedDepth, Set.neg_mem_Ioo_iff, neg_neg]
+
+/-- The reflection `t ↦ -t` of the signed depths `(-1, 1)`, as a smooth diffeomorphism. -/
+def negDepth : signedDepth ≃ₘ^∞⟮𝓘(ℝ), 𝓘(ℝ)⟯ signedDepth :=
+  (ContinuousLinearEquiv.neg ℝ : ℝ ≃L[ℝ] ℝ).toDiffeomorph.subtype fun _ ↦ by
+    rw [ContinuousLinearEquiv.coe_toDiffeomorph, ContinuousLinearEquiv.neg_apply,
+      neg_mem_signedDepth]
+
+/-- The reflection `negDepth` sends the signed depth `t` to `-t`. -/
+@[simp]
+theorem coe_negDepth (t : signedDepth) : (negDepth t : ℝ) = -t := by
+  rw [negDepth, Diffeomorph.subtype_apply_coe, ContinuousLinearEquiv.coe_toDiffeomorph,
+    ContinuousLinearEquiv.neg_apply]
 
 variable {n : ℕ} {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
@@ -264,12 +278,14 @@ def bandMap (p : ℝ × (𝓡∂ (n + 1)).boundary W) : c.Double :=
   else inl c p.2
 
 /-- The point `(s, x)` of the band is the point `(x, -s)` of Tau Ceti's seam collar. -/
-theorem bandMap_eq_seamCollar {s : ℝ} (hs : -s ∈ BoundaryPushout.signedDepth)
-    (x : (𝓡∂ (n + 1)).boundary W) :
+theorem bandMap_eq_seamCollar {s : ℝ} (hs : s ∈ Ioo (-1) 1) (x : (𝓡∂ (n + 1)).boundary W) :
     bandMap c (s, x) =
       BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
-        (x, ⟨-s, hs⟩) := by
-  simp only [bandMap, hs, ↓reduceDIte]
+        (x, ⟨-s, BoundaryPushout.neg_mem_signedDepth.2
+          (BoundaryPushout.mem_signedDepth.2 hs)⟩) := by
+  have h : -s ∈ BoundaryPushout.signedDepth :=
+    BoundaryPushout.neg_mem_signedDepth.2 (BoundaryPushout.mem_signedDepth.2 hs)
+  simp only [bandMap, h, ↓reduceDIte]
   -- The two sides differ only in the proofs that `-s` is a signed depth.
   rfl
 
@@ -277,11 +293,8 @@ theorem bandMap_eq_seamCollar {s : ℝ} (hs : -s ∈ BoundaryPushout.signedDepth
 copy of `W`. -/
 theorem bandMap_of_nonpos {s : ℝ} (hs : s ≤ 0) (hs' : -1 < s) (x : (𝓡∂ (n + 1)).boundary W) :
     bandMap c (s, x) = inl c (c (x, normalIioRay ⟨-s, by rw [mem_Iio]; linarith⟩)) := by
-  have h : -s ∈ BoundaryPushout.signedDepth :=
-    BoundaryPushout.neg_mem_signedDepth.2
-      (BoundaryPushout.mem_signedDepth.2 ⟨hs', hs.trans_lt one_pos⟩)
-  rw [bandMap_eq_seamCollar c h, BoundaryPushout.seamCollar_of_nonneg _ _ _ _ (neg_nonneg.2 hs),
-    inl_def]
+  rw [bandMap_eq_seamCollar c ⟨hs', hs.trans_lt one_pos⟩,
+    BoundaryPushout.seamCollar_of_nonneg _ _ _ _ (neg_nonneg.2 hs), inl_def]
   congr 3
   exact Subtype.ext (by simp)
 
@@ -289,11 +302,8 @@ theorem bandMap_of_nonpos {s : ℝ} (hs : s ≤ 0) (hs' : -1 < s) (x : (𝓡∂ 
 copy of `W`. -/
 theorem bandMap_of_nonneg {s : ℝ} (hs : 0 ≤ s) (hs' : s < 1) (x : (𝓡∂ (n + 1)).boundary W) :
     bandMap c (s, x) = inr c (c (x, normalIioRay ⟨s, hs'⟩)) := by
-  have h : -s ∈ BoundaryPushout.signedDepth :=
-    BoundaryPushout.neg_mem_signedDepth.2
-      (BoundaryPushout.mem_signedDepth.2 ⟨neg_one_lt_zero.trans_le hs, hs'⟩)
-  rw [bandMap_eq_seamCollar c h, BoundaryPushout.seamCollar_of_nonpos _ _ _ _ (neg_nonpos.2 hs),
-    inr_def]
+  rw [bandMap_eq_seamCollar c ⟨neg_one_lt_zero.trans_le hs, hs'⟩,
+    BoundaryPushout.seamCollar_of_nonpos _ _ _ _ (neg_nonpos.2 hs), inr_def]
   congr 3
   exact Subtype.ext (by simp)
 
@@ -322,42 +332,10 @@ theorem inr_apply_eq_bandMap (x : (𝓡∂ (n + 1)).boundary W) (t : normalIioOp
 /-- On `(-1, 1) × ∂W`, the band map is injective. -/
 theorem injOn_bandMap : InjOn (bandMap c) (Ioo (-1) 1 ×ˢ univ) := by
   rintro ⟨s, x⟩ ⟨hs, -⟩ ⟨s', x'⟩ ⟨hs', -⟩ h
-  rw [bandMap_eq_seamCollar c
-      (BoundaryPushout.neg_mem_signedDepth.2 (BoundaryPushout.mem_signedDepth.2 hs)),
-    bandMap_eq_seamCollar c
-      (BoundaryPushout.neg_mem_signedDepth.2 (BoundaryPushout.mem_signedDepth.2 hs'))] at h
+  rw [bandMap_eq_seamCollar c hs, bandMap_eq_seamCollar c hs'] at h
   have h' := (BoundaryPushout.isOpenEmbedding_seamCollar _ _ _).injective h
   simp only [Prod.mk.injEq, Subtype.mk.injEq, neg_inj] at h'
   rw [h'.1, h'.2]
-
-/-- The point `(-t, x)` of `ℝ × ∂W` for the point `(x, t)` of Tau Ceti's cylinder around the
-seam. -/
-private def ofSeam (p : (𝓡∂ (n + 1)).boundary W × BoundaryPushout.signedDepth) :
-    ℝ × (𝓡∂ (n + 1)).boundary W :=
-  (-(p.2 : ℝ), p.1)
-
-private theorem bandMap_ofSeam (p : (𝓡∂ (n + 1)).boundary W × BoundaryPushout.signedDepth) :
-    bandMap c (ofSeam p) =
-      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p := by
-  rw [ofSeam, bandMap_eq_seamCollar c (by rw [neg_neg]; exact p.2.property)]
-  congr 1
-  exact Prod.ext rfl (Subtype.ext (neg_neg _))
-
-/-- The band map sends open subsets of `(-1, 1) × ∂W` to open subsets of the double. -/
-theorem isOpen_bandMap_image {U : Set (ℝ × (𝓡∂ (n + 1)).boundary W)}
-    (hU : U ⊆ Ioo (-1) 1 ×ˢ univ) (ho : IsOpen U) : IsOpen (bandMap c '' U) := by
-  have h : bandMap c '' U =
-      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) ''
-        (ofSeam ⁻¹' U) := by
-    refine Subset.antisymm ?_ (image_subset_iff.2 fun p hp ↦ ⟨_, hp, bandMap_ofSeam c p⟩)
-    rintro _ ⟨⟨s, x⟩, hp, rfl⟩
-    refine ⟨(x, ⟨-s, BoundaryPushout.neg_mem_signedDepth.2
-      (BoundaryPushout.mem_signedDepth.2 (hU hp).1)⟩), ?_,
-      (bandMap_eq_seamCollar c _ x).symm⟩
-    simpa [ofSeam] using hp
-  rw [h]
-  exact (BoundaryPushout.isOpenEmbedding_seamCollar _ _ _).isOpenMap _
-    (ho.preimage ((continuous_subtypeVal.comp continuous_snd).neg.prodMk continuous_fst))
 
 variable [IsManifold (𝓡∂ (n + 1)) ∞ W]
 
@@ -378,10 +356,28 @@ private theorem bandCoord_mem (q : BandPiece n W) : bandCoord q ∈ Ioo (-1) 1 �
   ⟨BoundaryPushout.mem_signedDepth.1
     ((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm q).1.property, trivial⟩
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem bandCoord_remodelDiffeomorph
+    (p : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W) :
+    bandCoord (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ p) = ((p.1 : ℝ), p.2) := by
+  rw [bandCoord, comp_apply, Diffeomorph.symm_apply_apply, Prod.map_apply, id_eq]
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem range_bandCoord :
+    range (bandCoord (n := n) (W := W)) = Ioo (-1) 1 ×ˢ univ := by
+  refine Subset.antisymm (range_subset_iff.2 bandCoord_mem) ?_
+  rintro ⟨s, x⟩ ⟨hs, -⟩
+  exact ⟨remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _
+    (⟨s, BoundaryPushout.mem_signedDepth.2 hs⟩, x), bandCoord_remodelDiffeomorph _⟩
+
 /-- The point of the double at a point `(s, x)` of the band, the point `bandMap c (s, x)`
 (`bandIncl_remodelDiffeomorph`). -/
 def bandIncl (q : BandPiece n W) : c.Double :=
   bandMap c (bandCoord q)
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+private theorem bandMap_comp_bandCoord : bandMap c ∘ bandCoord = bandIncl c (n := n) :=
+  (rfl)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The point `(s, x)` of the band piece is the point `bandMap c (s, x)` of the double. -/
@@ -389,62 +385,55 @@ theorem bandIncl_remodelDiffeomorph
     (p : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W) :
     bandIncl c (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _ p) =
       bandMap c (p.1, p.2) := by
-  rw [bandIncl, bandCoord, comp_apply, Diffeomorph.symm_apply_apply, Prod.map_apply, id_eq]
+  rw [bandIncl, bandCoord_remodelDiffeomorph]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The band piece covers the image of `(-1, 1) × ∂W` under the band map. -/
 theorem range_bandIncl : range (bandIncl c (n := n)) = bandMap c '' (Ioo (-1) 1 ×ˢ univ) := by
-  ext z
-  constructor
-  · rintro ⟨q, rfl⟩
-    exact ⟨bandCoord q, bandCoord_mem q, rfl⟩
-  · rintro ⟨⟨s, x⟩, hs, rfl⟩
-    exact ⟨remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _
-      (⟨s, BoundaryPushout.mem_signedDepth.2 hs.1⟩, x), bandIncl_remodelDiffeomorph c _⟩
-
-/-- The reflection `s ↦ -s` of Tau Ceti's signed depths `(-1, 1)`. -/
-private def negDepth (s : BoundaryPushout.signedDepth) : BoundaryPushout.signedDepth :=
-  ⟨-s, BoundaryPushout.neg_mem_signedDepth.2 s.property⟩
-
-private theorem isLocalDiffeomorph_negDepth : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) ∞ negDepth := by
-  have h : (Subtype.val ∘ negDepth : BoundaryPushout.signedDepth → ℝ) = Neg.neg ∘ Subtype.val :=
-    funext fun s ↦ by rw [comp_apply, negDepth, comp_apply]
-  rw [← IsLocalDiffeomorph.subtypeVal_comp_iff, h]
-  exact fun s ↦ (isLocalDiffeomorph_subtype_val s).comp (hg := isLocalDiffeomorph_neg _)
+  rw [← range_bandCoord, ← range_comp, bandMap_comp_bandCoord]
 
 /-- The point `(s, x)` of the band, as the point `(x, -s)` of Tau Ceti's cylinder around the
 seam. -/
-private def toSeam (p : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W) :
-    (𝓡∂ (n + 1)).boundary W × BoundaryPushout.signedDepth :=
-  (p.2, negDepth p.1)
+private def toSeam :
+    (BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W) ≃ₘ^∞⟮𝓘(ℝ).prod (𝓡 n), (𝓡 n).prod 𝓘(ℝ)⟯
+      ((𝓡∂ (n + 1)).boundary W × BoundaryPushout.signedDepth) :=
+  (Diffeomorph.prodComm _ _ _ _ _).trans
+    (Diffeomorph.prodCongr (Diffeomorph.refl _ _ _) BoundaryPushout.negDepth)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem isLocalDiffeomorph_toSeam :
-    IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) ((𝓡 n).prod 𝓘(ℝ)) ∞ (toSeam (n := n) (W := W)) :=
-  fun p ↦ ((isLocalDiffeomorph_negDepth p.1).prodMap (isLocalDiffeomorph_id p.2)).comp
-    (hg := (Diffeomorph.prodComm 𝓘(ℝ) (𝓡 n) BoundaryPushout.signedDepth
-      ((𝓡∂ (n + 1)).boundary W) ∞).isLocalDiffeomorph _)
+private theorem toSeam_apply (p : BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W) :
+    toSeam p = (p.2, BoundaryPushout.negDepth p.1) := by
+  rw [toSeam, Diffeomorph.coe_trans, comp_apply, Diffeomorph.coe_prodComm,
+    Diffeomorph.coe_prodCongr, Diffeomorph.coe_refl, Prod.swap, Prod.map_apply, id_eq]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem bandIncl_eq_seamCollar (q : BandPiece n W) :
-    bandIncl c q =
-      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)
-        (toSeam ((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm q)) := by
-  rw [bandIncl, bandCoord, comp_apply, Prod.map_apply, id_eq, toSeam, negDepth,
-    bandMap_eq_seamCollar c]
+private theorem bandIncl_eq_seamCollar :
+    bandIncl c (n := n) =
+      BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) ∘
+        toSeam ∘ (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm := by
+  funext q
+  rw [bandIncl, bandCoord, comp_apply, Prod.map_apply, id_eq,
+    bandMap_eq_seamCollar c (BoundaryPushout.mem_signedDepth.1 (Subtype.property _)), comp_apply,
+    comp_apply, toSeam_apply]
+  exact congrArg _ (Prod.ext rfl (Subtype.ext (BoundaryPushout.coe_negDepth _).symm))
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The band piece is an open embedding into the double. -/
 theorem isOpenEmbedding_bandIncl : IsOpenEmbedding (bandIncl c (n := n)) := by
-  have h : IsOpenEmbedding (toSeam (n := n) (W := W)) := by
-    refine .of_continuous_injective_isOpenMap
-      isLocalDiffeomorph_toSeam.isLocalHomeomorph.continuous ?_ isLocalDiffeomorph_toSeam.isOpenMap
-    rintro ⟨s, x⟩ ⟨s', x'⟩ h
-    simp only [toSeam, negDepth, Prod.mk.injEq, Subtype.mk.injEq, neg_inj] at h
-    rw [Subtype.ext h.2, h.1]
-  rw [show bandIncl c = _ from funext (bandIncl_eq_seamCollar c)]
-  exact ((BoundaryPushout.isOpenEmbedding_seamCollar _ _ _).comp h).comp
+  rw [bandIncl_eq_seamCollar]
+  exact ((BoundaryPushout.isOpenEmbedding_seamCollar _ _ _).comp
+    toSeam.toHomeomorph.isOpenEmbedding).comp
     (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm.toHomeomorph.isOpenEmbedding
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
+/-- The band map sends open subsets of `(-1, 1) × ∂W` to open subsets of the double. -/
+theorem isOpen_bandMap_image {U : Set (ℝ × (𝓡∂ (n + 1)).boundary W)}
+    (hU : U ⊆ Ioo (-1) 1 ×ˢ univ) (ho : IsOpen U) : IsOpen (bandMap c '' U) := by
+  rw [← range_bandCoord (n := n)] at hU
+  rw [← image_preimage_eq_of_subset hU, ← image_comp, bandMap_comp_bandCoord]
+  exact (isOpenEmbedding_bandIncl c).isOpenMap _ (ho.preimage
+    ((continuous_subtypeVal.prodMap continuous_id).comp
+      (remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm.continuous))
 
 /-- The first copy of the interior of `W` in the double. -/
 def inlInterior (p : (𝓡∂ (n + 1)).interior W) : c.Double :=
@@ -542,10 +531,10 @@ theorem isLocalDiffeomorph_bandIncl :
   have hs : IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (N := c.Double)
       (BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞)) :=
     BoundaryPushout.isLocalDiffeomorph_seamCollar c c _
+  rw [bandIncl_eq_seamCollar]
   exact fun q ↦
     (((remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞) _).symm.isLocalDiffeomorph q).comp
-      (hg := isLocalDiffeomorph_toSeam _)).comp (hg := hs _) |>.congr_of_eventuallyEq
-      (.of_forall fun _ ↦ bandIncl_eq_seamCollar c _)
+      (hg := toSeam.isLocalDiffeomorph _)).comp (hg := hs _)
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem isLocalDiffeomorph_bandCoord :
@@ -562,10 +551,10 @@ theorem isLocalDiffeomorphOn_bandMap :
     remodelDiffeomorph (EuclideanSpace.consDiffeomorph n ∞)
       (BoundaryPushout.signedDepth × (𝓡∂ (n + 1)).boundary W)
       (⟨s, BoundaryPushout.mem_signedDepth.2 hs⟩, x)
-  have h : IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandMap c ∘ bandCoord) q :=
-    isLocalDiffeomorph_bandIncl c q
-  have hq : bandCoord q = (s, x) := by
-    simp only [q, bandCoord, comp_apply, Diffeomorph.symm_apply_apply, Prod.map_apply, id_eq]
+  have h : IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (bandMap c ∘ bandCoord) q := by
+    rw [bandMap_comp_bandCoord]
+    exact isLocalDiffeomorph_bandIncl c q
+  have hq : bandCoord q = (s, x) := bandCoord_remodelDiffeomorph _
   have := h.of_comp_right (isLocalDiffeomorph_bandCoord q)
   rwa [hq] at this
 
