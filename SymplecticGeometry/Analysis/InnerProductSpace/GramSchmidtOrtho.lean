@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import TauCeti.Data.Fin.Sum
 import TauCeti.Analysis.InnerProductSpace.GramSchmidt.Unitriangular
 import TauCeti.Analysis.InnerProductSpace.SkewSymmetric.Basic
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Gram–Schmidt and skew-adjoint maps
@@ -113,7 +114,7 @@ theorem gramSchmidtNormed_finSumFinInterleaveEquiv_inr {J : E →ₗ[ℝ] E}
   have he₁ (m : Fin k) : (e (.inr m) : ℕ) = 2 * m + 1 :=
     TauCeti.val_finSumFinInterleaveEquiv_inr m
   refine gramSchmidtNormed_eq_apply_gramSchmidtNormed hJ hJn
-    (Fin.covBy_iff.2 (Nat.covBy_iff_add_one_eq.2 (by rw [he₀, he₁]))) ((hw₁ i).trans ?_) ?_
+    (Fin.covBy_of_val_add_one_eq (by rw [he₀, he₁])) ((hw₁ i).trans ?_) ?_
   · rw [hw₀]
   -- The span of the inputs before `2 i` is `J`-invariant.
   suffices h : w '' Iio (e (.inl i)) ⊆ (span ℝ (w '' Iio (e (.inl i)))).comap J from
