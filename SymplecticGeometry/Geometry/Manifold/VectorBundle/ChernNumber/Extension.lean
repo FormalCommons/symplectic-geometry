@@ -114,7 +114,7 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
   have hAB : A z = Ψ z * B z := by
     have hw : inl c z = inr c z := inl_coe_eq_inr c z
     have hz : bandProj c (inr c z) = z := by
-      rw [← hw, ← bandMap_zero, bandProj_bandMap c (by norm_num)]
+      rw [← hw, ← seamCollar_zero, bandProj_seamCollar]
     refine Subtype.ext (Units.ext (Matrix.toEuclideanLin.injective (LinearMap.ext fun v ↦ ?_)))
     have h₁ := (hA z v).symm
     rw [show (⟨inl c, (inl c).continuous⟩ : C(S, ClosedConnectedOrientedSurface.double c o hS)) z =

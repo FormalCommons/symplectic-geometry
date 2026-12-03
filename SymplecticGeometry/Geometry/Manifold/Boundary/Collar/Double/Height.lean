@@ -136,35 +136,6 @@ private theorem depth_eq_zero_iff (t : normalIioOpens 1) :
     (t : EuclideanHalfSpace 1).val 0 = 0 ↔ t = normalIioOpensZero one_pos := by
   rw [← Subtype.coe_inj, coe_normalIioOpensZero, EuclideanHalfSpace.eq_zero_iff]
 
-/-- A point of the first copy of `W` lies on the seam collar exactly when it lies in the collar. -/
-private theorem inl_mem_range_seamCollar_iff {w : W} :
-    inl c w ∈ range (α := c.Double) (seamCollar c c (.refl _ _ _)) ↔ w ∈ range c := by
-  refine ⟨?_, ?_⟩
-  · rintro ⟨⟨x, t⟩, h⟩
-    rcases le_total 0 (t : ℝ) with h0 | h0
-    · rw [seamCollar_eq_inl c x h0, inl_eq_inl_iff] at h
-      exact ⟨_, h⟩
-    · rw [seamCollar_eq_inr c x h0, eq_comm, inl_eq_inr_iff] at h
-      exact ⟨_, h.1.symm⟩
-  · rintro ⟨⟨x, t⟩, rfl⟩
-    rw [inl_apply_eq_seamCollar]
-    exact mem_range_self _
-
-/-- A point of the second copy of `W` lies on the seam collar exactly when it lies in the
-collar. -/
-private theorem inr_mem_range_seamCollar_iff {w : W} :
-    inr c w ∈ range (α := c.Double) (seamCollar c c (.refl _ _ _)) ↔ w ∈ range c := by
-  refine ⟨?_, ?_⟩
-  · rintro ⟨⟨x, t⟩, h⟩
-    rcases le_total 0 (t : ℝ) with h0 | h0
-    · rw [seamCollar_eq_inl c x h0, inl_eq_inr_iff] at h
-      exact ⟨_, h.1⟩
-    · rw [seamCollar_eq_inr c x h0, inr_eq_inr_iff] at h
-      exact ⟨_, h⟩
-  · rintro ⟨⟨x, t⟩, rfl⟩
-    rw [inr_apply_eq_seamCollar]
-    exact mem_range_self _
-
 /-- Away from the collar, the height of the first copy of `W` is `-1`. -/
 theorem height_inl_of_notMem_range {w : W} (hw : w ∉ range c) : height c (inl c w) = -1 := by
   rw [height, dite_eq_right ((inl_mem_range_seamCollar_iff c).not.2 hw),

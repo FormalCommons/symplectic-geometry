@@ -28,10 +28,10 @@ from `o`. Its height function `Double.height c` splits it into the two copies of
 
 For a map `Ψ : ∂S → Sp(2k)`, smooth as a map into `Matrix.symplecticGroup κ ℝ`, this file glues
 the trivial bundles with fibre `ℝ²ᵏ` over `U₁ = inl(int S) ∪ band` and `U₂ = inr(int S) ∪ band`
-along `Ψ ∘ bandProj` on `U₁ ∩ U₂ = band`, where the band is the image of `(-1, 1) × ∂S` and
-`bandProj` its projection onto `∂S` (`symplecticClutchingCore` of
-`Symplectic/Clutching.lean`). The first Chern number of this bundle is the boundary Maslov index
-of `Ψ` on `S`.
+along `Ψ ∘ bandProj` on `U₁ ∩ U₂ = band`, where the band is the range of Tau Ceti's seam collar
+`BoundaryPushout.seamCollar c c (.refl _ _ _)`, the cylinder `∂S × (-1, 1)` around the seam, and
+`bandProj` its projection onto `∂S` (`symplecticClutchingCore` of `Symplectic/Clutching.lean`).
+The first Chern number of this bundle is the boundary Maslov index of `Ψ` on `S`.
 
 The proof applies the splitting formula `symplecticChernNumber_eq_boundaryMaslovIndex` to the
 height function, with the two frames of the charts, which are symplectic over `U₁ ⊇ {height ≤ 0}`
@@ -107,8 +107,8 @@ def sublevelBoundaryBandProj :
   toFun z := bandProj c ((z : height c ⁻¹' Iic 0) : c.Double)
   continuous_toFun := (contMDiffOn_bandProj c).continuousOn.comp_continuous
     (continuous_subtypeVal.comp continuous_subtypeVal) fun z ↦
-      (bandMap_image_eq_range_seamCollar c).ge (image_subset_range _ _
-        ((preimage_height_zero c).subset (mem_sublevelBoundary_iff_eq_zero.1 z.property)))
+      image_subset_range _ _
+        ((preimage_height_zero c).subset (mem_sublevelBoundary_iff_eq_zero.1 z.property))
 
 @[simp]
 theorem sublevelBoundaryBandProj_apply (z : sublevelBoundary (contMDiff_height c).continuous) :
@@ -170,10 +170,11 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
     ext1 z
     simp only [ContinuousMap.comp_apply, sublevelBoundaryBandProj_apply]
     have hz : ((g z : height c ⁻¹' Iic 0) : c.Double) =
-        bandMap c
-          (0, ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
-      (coe_homeomorphSublevel c _).trans (bandMap_zero c (ContinuousMap.inclusion _ z)).symm
-    rw [hz, bandProj_bandMap c (by norm_num)]
+        BoundaryPushout.seamCollar c c (.refl _ _ _)
+          (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z,
+            ⟨0, BoundaryPushout.mem_signedDepth.2 ⟨neg_one_lt_zero, one_pos⟩⟩) :=
+      (coe_homeomorphSublevel c _).trans (seamCollar_zero c (ContinuousMap.inclusion _ z)).symm
+    rw [hz, bandProj_seamCollar]
   have := compactSpace_preimage_Iic (contMDiff_height c).continuous
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
@@ -245,7 +246,7 @@ private theorem contMDiffOn_clutchingMap
   haveI := hS.to_subtype
   hΨ.comp_contMDiffOn ((contMDiffOn_bandProj c).mono
     ((range_inlInterior_union_range_seamCollar_inter_range_inrInterior_union_range_seamCollar
-      c).le.trans (bandMap_image_eq_range_seamCollar c).ge))
+      c).le))
 
 /-- The vector bundle core clutched by `Ψ ∘ bandProj`. -/
 private abbrev clutchingCore
