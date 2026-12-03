@@ -5,12 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Density.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Measure
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
-import TauCeti.Algebra.Ring.Int.Units
+import TauCeti.Geometry.Manifold.Density.TopForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Operations
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
-import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
 # Integrating a top form against its measure
@@ -32,19 +32,27 @@ positively oriented bases. In dimension `0` the tangent space has only one basis
 negatively oriented, so the condition is stated with the relative sign
 `Orientation.signBasis (o.orientationAt x) c`, which makes the theorem hold in every dimension.
 
-The proof is that of `TauCeti.integralTopForm_smul_riemannianVolumeForm`
-(`TauCeti/Geometry/Manifold/Riemannian/VolumeForm/Measure.lean`), for an arbitrary top form in
-place of the Riemannian volume form: both integrals are sums of chart integrals over the
-disjointed pieces of a chart cover of the support of `f`. The integral against `|φ|` over a
-piece is computed in coordinates by `TauCeti.RoughForm.setIntegral_measure_of_subset`, whose
-proof is that of `TauCeti.setIntegral_chartRiemannianVolume`. The sign of a chart coefficient is
-read off as in the proof of `TauCeti.integralTopForm_nonneg`, from the compatibility of the chart
-signs of an orientation lift.
+The proof follows `TauCeti.integralTopForm_smul_riemannianVolumeForm`
+(`TauCeti/Geometry/Manifold/Riemannian/VolumeForm/Measure.lean`) as it was at Tau Ceti commit
+`75c8aed5fea6`, for an arbitrary top form in place of the Riemannian volume form: both integrals
+are sums of chart integrals over the disjointed pieces of a chart cover of the support of `f`. At
+the pinned commit Tau Ceti proves that theorem through densities, and the same chart sum is the
+proof of `TauCeti.integral_riemannianVolume_eq_integralDensity`
+(`TauCeti/Geometry/Manifold/Riemannian/VolumeDensity/Density.lean`). Tau Ceti has no
+comparison of `|φ|` with the integral of a density, so the chart sum stays here. The integral
+against `|φ|` over a piece is computed in coordinates by
+`TauCeti.RoughForm.setIntegral_measure_of_subset`, whose proof is that of
+`TauCeti.setIntegral_chartRiemannianVolume`. The chart coefficient of `φ`, with the signs of an
+orientation lift, is the chart coefficient of the density `φ.toDensity o`
+(`TauCeti.RoughDensity.inChartAt_toDensity`), and under the sign condition that density is `|φ|`
+(`TauCeti.RoughForm.toDensity_apply_eq_abs`).
 
 ## Main results
 
 * `TauCeti.RoughForm.setIntegral_measure_of_subset`: the integral against `|φ|` over a
   measurable subset of a chart source, in coordinates.
+* `TauCeti.RoughForm.toDensity_apply_eq_abs`: for a form nonnegative for the orientation, its
+  density is its absolute value.
 * `TauCeti.signBasis_mul_signedInChartAt_eq_abs`: for a form nonnegative for the orientation,
   the signed chart coefficient is the absolute value of the chart coefficient.
 * `TauCeti.signBasis_orientationAt_mul_nonneg_of_iff`: the sign condition on `φ`, for an
@@ -70,6 +78,26 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I 1 M] {k : ℕ}
 
+/-- **The density of a top form nonnegative for the orientation.** Let `φ` be a top form which,
+at every point, is nonnegative on the positively oriented bases of the tangent space and
+nonpositive on the negatively oriented ones. Then its density `φ.toDensity o` is `|φ|`: on every
+tuple `v` of tangent vectors it takes the value `|φ(v)|`. -/
+theorem RoughForm.toDensity_apply_eq_abs (o : Manifold.Orientation I M (Fin k))
+    {φ : RoughForm I M ℝ k}
+    (hφ : ∀ x (c : Basis (Fin k) ℝ (TangentSpace I x)),
+      0 ≤ (Orientation.signBasis (o.orientationAt x) c : ℝ) * φ x c)
+    (x : M) (v : Fin k → TangentSpace I x) : φ.toDensity o x v = |φ x v| := by
+  have := o.fact_finrank_tangentSpace x
+  let c := finBasisOfFinrankEq ℝ (TangentSpace I x) (Fact.out : finrank ℝ (TangentSpace I x) = k)
+  have h := congrArg (fun f ↦ f v) (AlternatingMap.eq_smul_basis_det c (φ x).toAlternatingMap)
+  simp only [smul_apply, smul_eq_mul, ContinuousAlternatingMap.coe_toAlternatingMap] at h
+  have hs : |((o.orientationAt x).signBasis c : ℝ)| = 1 := by
+    rw [← Int.cast_abs, Int.isUnit_iff_abs_eq.1 (Units.isUnit _), Int.cast_one]
+  have hc := hφ x c
+  rw [← φ.toDensity_apply_basis] at hc
+  rw [(φ.toDensity o x).apply_eq_abs_det_mul c, ← abs_of_nonneg hc, φ.toDensity_apply_basis,
+    abs_mul, hs, one_mul, h, abs_mul, mul_comm]
+
 /-- **The signed chart coefficient of a nonnegative top form.** Let `φ` be a top form which, at
 every point, is nonnegative on the positively oriented bases of the orientation of the lift `l`
 and nonpositive on the negatively oriented ones. In a chart, its coefficient on a model basis
@@ -83,37 +111,9 @@ theorem signBasis_mul_signedInChartAt_eq_abs (l : Manifold.OrientationLift I M (
     (Orientation.signBasis l.modelOrientation b : ℝ) *
         φ.signedInChartAt b α (fun z ↦ l.signAt α z) (extChartAt I α x) =
       |φ.inChartAt α (extChartAt I α x) b| := by
-  have hα : x ∈ (chartAt H α).source := by rwa [extChartAt_source] at hx
-  have hxx : x ∈ (chartAt H x).source := mem_chart_source H x
-  let D := fderivWithin ℝ (extChartAt I x ∘ (extChartAt I α).symm) (range I) (extChartAt I α x)
-  -- The chart signs compensate the sign of the transition Jacobian to the chart at `x`.
-  have hD : 0 < (l.signAt α x : ℝ) * (l.signAt x x : ℝ) * D.toLinearMap.det := by
-    rw [l.signAt_of_mem hα, l.signAt_of_mem hxx]
-    exact l.compatible α x x hα hxx
-  have hcoef := φ.inChartAt_apply_basis_eq_det_mul b ((extChartAt I α).map_source hx)
-    (x := x) (by rw [(extChartAt I α).left_inv hx]; exact mem_extChartAt_source x)
-  rw [(extChartAt I α).left_inv hx,
-    RoughForm.inChartAt_chart_apply φ x (mem_extChartAt_source x)] at hcoef
-  simp only [tangentCoordChange_self (mem_extChartAt_source x)] at hcoef
-  -- The tuple `fun i ↦ b i` is the coercion of `b`, up to eta.
-  rw [show (fun i ↦ b i) = ⇑b from rfl] at hcoef
-  have key : 0 ≤ (Orientation.signBasis l.modelOrientation b : ℝ) * (l.signAt x x : ℝ) *
-      φ x b := by
-    have h := hφ x b
-    rw [l.signBasis_orientationAt b x, Units.val_mul, Int.cast_mul] at h
-    -- `h` reads `b` as a basis of the tangent space `TangentSpace I x`, which is `E`.
-    exact h
-  have hsq : (l.signAt x x : ℝ) * l.signAt x x = 1 := Int.cast_units_mul_self _
-  have habs (u : ℤˣ) : |(u : ℝ)| = 1 := by
-    rcases Int.units_eq_one_or u with rfl | rfl <;> simp
-  rw [RoughForm.signedInChartAt_apply_of_mem_source _ _ _ _ hx]
-  have hnonneg : 0 ≤ (Orientation.signBasis l.modelOrientation b : ℝ) *
-      ((l.signAt α x : ℝ) * φ.inChartAt α (extChartAt I α x) b) := by
-    have h := mul_nonneg hD.le key
-    rw [hcoef]
-    linear_combination h + ((Orientation.signBasis l.modelOrientation b : ℝ) *
-      l.signAt α x * D.toLinearMap.det * φ x b) * hsq
-  rw [← abs_of_nonneg hnonneg, abs_mul, abs_mul, habs, habs, one_mul, one_mul]
+  rw [← RoughDensity.inChartAt_toDensity,
+    RoughDensity.inChartAt_of_mem_target _ _ _ ((extChartAt I α).map_source hx),
+    RoughForm.toDensity_apply_eq_abs _ (by simpa using hφ), RoughForm.inChartAt_apply]
 
 namespace RoughForm
 

@@ -319,8 +319,8 @@ and nonpositive on every negatively oriented one (stated with
 `Orientation.signBasis`, so that it holds in dimension `0`),
 and a continuous compactly supported `f`,
 `integralTopForm o (fun x ↦ f x • φ x) = ∫ x, f x ∂φ.measure`. The proof is
-that of `TauCeti.integralTopForm_smul_riemannianVolumeForm`, credited by
-name. Its symplectic case is
+that of `TauCeti.integralTopForm_smul_riemannianVolumeForm` at Tau Ceti `75c8aed5fea6`, credited by
+name and commit. Its symplectic case is
 `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_smul_volumeForm`:
 `integralTopForm (h.volumeOrientation hn) (fun x ↦ f x • σ.volumeForm n x) = ∫ x, f x ∂σ.liouvilleMeasure n`.
 
