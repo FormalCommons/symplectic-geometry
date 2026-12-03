@@ -13,11 +13,10 @@ import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 # Matrices with the `L∞` operator norm act smoothly on column vectors
 
 Give `Matrix n n 𝕜` the `L∞` operator norm (`open scoped Matrix.Norms.Operator`) and the topology
-`Matrix.linftyOpTopologicalSpace` that this norm induces, as Tau Ceti does for its matrix Lie
-groups, for instance in the scope `TauCeti.Lie.MatrixUnitary` of this library. Then the action
-`A • v = A *ᵥ v` of the matrices on column vectors `n → 𝕜` is smooth, of every order: this is the
-instance `Matrix.instContMDiffSMulMulVecLinftyOp`. It is found wherever
-`Matrix.linftyOpTopologicalSpace` is an instance.
+`Matrix.linftyOpTopologicalSpace` that this norm induces, as Tau Ceti does for some of its
+matrix Lie groups. Then the action `A • v = A *ᵥ v` of the matrices on column vectors `n → 𝕜` is
+smooth, of every order: this is the instance `Matrix.instContMDiffSMulMulVecLinftyOp`. It is
+found wherever `Matrix.linftyOpTopologicalSpace` is an instance.
 
 The proof adapts Tau Ceti's `Matrix.instContMDiffSMulMulVec`, the same instance for the `L²`
 operator norm: `(A, v) ↦ A *ᵥ v` is the real bilinear map `Matrix.mulVecBilin` of
