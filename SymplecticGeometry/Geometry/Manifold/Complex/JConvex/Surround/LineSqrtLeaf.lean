@@ -794,6 +794,34 @@ theorem lineSqrtLeafOverR_eq_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
     rw [lineSqrtLeaf_eq_linear hr]; field_simp; ring
   exact (lineSqrtLeafOverR_eq_iff hγ).2 h
 
+/-- For `γ ∈ (0, 1 / 100]`, `ψ = lineSqrtLeaf γ` lies above its line near `0`:
+`1 + D r ≤ ψ r` for every `r`, `D = lineSqrtLeafSlope γ`. -/
+theorem one_add_mul_le_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) (r : ℝ) :
+    1 + lineSqrtLeafSlope γ * r ≤ lineSqrtLeaf γ r := by
+  have hx := lineSqrtLeafCrossing_pos hγ.1
+  rcases le_total r 0 with hr | hr
+  · rw [lineSqrtLeaf_eq_linear (by linarith)]
+  -- `ψ r - D r` is monotone, as `ψ' ≥ D`, and is `1` at `0`.
+  have hψ := (contDiff_lineSqrtLeaf hγ).differentiable (by simp)
+  have hmono : Monotone fun r ↦ lineSqrtLeaf γ r - lineSqrtLeafSlope γ * r :=
+    monotone_of_deriv_nonneg (hψ.sub (by fun_prop)) fun r ↦ by
+      rw [((hψ r).hasDerivAt.fun_sub ((hasDerivAt_id' r).const_mul _)).deriv, mul_one,
+        sub_nonneg]
+      exact (deriv_lineSqrtLeaf_mem_Icc hγ r).1
+  have h : lineSqrtLeaf γ 0 - lineSqrtLeafSlope γ * 0 ≤
+      lineSqrtLeaf γ r - lineSqrtLeafSlope γ * r := hmono hr
+  rw [lineSqrtLeaf_eq_linear (by linarith : (0 : ℝ) ≤ lineSqrtLeafCrossing γ / 2)] at h
+  linarith
+
+/-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ` lies below its line near `1`:
+`lineSqrtLeafOverR γ R ≤ (R - 1) / D` for every `R`, `D = lineSqrtLeafSlope γ`. -/
+theorem lineSqrtLeafOverR_le_sub_one_div (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) :
+    lineSqrtLeafOverR γ R ≤ (R - 1) / lineSqrtLeafSlope γ := by
+  have hD₀ := lineSqrtLeafSlope_pos hγ.1
+  refine (lineSqrtLeafOverR_le_iff hγ).2 ((one_add_mul_le_lineSqrtLeaf hγ _).trans' ?_)
+  rw [mul_div_cancel₀ _ hD₀.ne']
+  linarith
+
 /-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeafOverR γ R = √(R² - 1) / 8` on the standard part, for
 `R ≥ √(1 + 9 γ²)`, the value of `√(1 + 64 r²)` at `r = 3 γ / 8`. -/
 theorem lineSqrtLeafOverR_eq_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
