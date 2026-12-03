@@ -4008,9 +4008,10 @@ containing `ι '' closedBall 0 1`:
     the new file `Surround/AxisFamily.lean`, importing
     `Surround/AxisStretch.lean`, `Surround/StruweStretch.lean` and
     `ShapeFoliation/Density.lean`:
-    - `struweStretchEnd` and its characterizing lemmas: the zero of
-      #12411's `g`, in `Ioo x_e (exp (9 / c ^ 2))`, and the stretch of
-      #12411 as `Ioc 1 (struweStretchEnd γ c)`, about 100 lines,
+    - `struweStretchEnd` and its characterizing lemmas, in
+      `Surround/StruweStretch.lean`: the zero of #12411's `g`, in
+      `Ioo x_e (exp (9 / c ^ 2))`, and the stretch of #12411 as
+      `Ioc 1 (struweStretchEnd γ c)`, about 100 lines,
       blocked by the first building issue of #12411.
     - `axisStruweLeaf`: `axisLeaf = struweOverR` on
       `Icc (1 / 9) (3 / 20)`, its smoothness on `ℝ`, its values, its
