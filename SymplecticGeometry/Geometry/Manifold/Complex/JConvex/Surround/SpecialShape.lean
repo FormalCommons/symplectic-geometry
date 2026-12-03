@@ -14,6 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Polynomial.RealCubic
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
@@ -79,7 +80,7 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   Their second derivatives, `a ℓ² / √(ℓ² + a r²)³`, `c / ℓ` and `0`, are
   `Real.iteratedDeriv_two_sqrt_mul_sq_add` (with `c = ℓ²`),
   `SymplecticGeometry.iteratedDeriv_two_quadratic` and
-  `SymplecticGeometry.iteratedDeriv_two_linear`.
+  `iteratedDeriv_two_const_add_mul` (in `Analysis/Calculus/IteratedDeriv/Lemmas.lean`).
   The quadratic shape has derivative `b + c r / ℓ` (`SymplecticGeometry.deriv_quadratic`).
 
 * The crossings of these three shapes on `(0, ∞)`. `√(ℓ² + a r²)` and `ℓ + d r` meet only at
@@ -765,10 +766,6 @@ theorem isConvexShapeAt_struweShape {d : ℝ} (hd : 0 < d) (hδ : 0 < δ)
 
 end Struwe
 
-/-- The second derivative of the linear shape `r ↦ ℓ + d r` is `0`. -/
-theorem iteratedDeriv_two_linear (ℓ d r : ℝ) : iteratedDeriv 2 (fun r ↦ ℓ + d * r) r = 0 := by
-  simpa [smul_eq_mul, mul_comm] using congrFun (iteratedDeriv_two_const_add_smul (𝕜 := ℝ) ℓ d) r
-
 /-- The derivative of the quadratic shape `r ↦ ℓ + b r + c r² / (2 ℓ)` is `b + c r / ℓ`. -/
 theorem deriv_quadratic (ℓ b c r : ℝ) :
     deriv (fun r ↦ ℓ + b * r + c * r ^ 2 / (2 * ℓ)) r = b + c * r / ℓ := by
@@ -862,7 +859,7 @@ theorem isConvexShapeAt_linear {ℓ d r : ℝ} (hℓ : 0 < ℓ) (hd : 0 < d) (hr
     IsConvexShapeAt (fun r ↦ ℓ + d * r) r := by
   obtain ⟨hr₀, hr₁⟩ := hr
   have h₁ : deriv (fun r ↦ ℓ + d * r) r = d := by simp
-  have h₂ : iteratedDeriv 2 (fun r ↦ ℓ + d * r) r = 0 := iteratedDeriv_two_linear ℓ d r
+  have h₂ : iteratedDeriv 2 (fun r ↦ ℓ + d * r) r = 0 := iteratedDeriv_two_const_add_mul ℓ d r
   have hχ : 0 < ℓ + d * r := by positivity
   refine isConvexShapeAt_iff.2 ⟨hr₀, hχ, ?_, ?_⟩
   · -- `r (1 - d²) < ℓ d`: for `d ≤ 1` this follows from `r < ℓ d³ ≤ ℓ d`.
@@ -1044,7 +1041,7 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt_of_quadratic_lt {ℓ a b c r₀
     isConvexShapeAt_quadratic hℓ hb.le hc hr
   have hSc : ∀ r, 0 < r → IsConvexShapeAt S r := fun r hr ↦ isConvexShapeAt_sqrt ha hr
   -- The three shapes are convex, and so are the functions that join them.
-  have hL₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 L r := (iteratedDeriv_two_linear ℓ d r).ge
+  have hL₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 L r := (iteratedDeriv_two_const_add_mul ℓ d r).ge
   have hQ₂ (r : ℝ) : 0 ≤ iteratedDeriv 2 Q r := by
     rw [iteratedDeriv_two_quadratic]
     positivity
