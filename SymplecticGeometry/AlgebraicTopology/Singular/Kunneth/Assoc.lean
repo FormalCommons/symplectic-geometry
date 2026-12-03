@@ -11,7 +11,6 @@ public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
 import SymplecticGeometry.Algebra.Homology.Monoidal.SplitMono
-import SymplecticGeometry.AlgebraicTopology.Singular.PairChangeOfCoefficients
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
 
@@ -587,24 +586,17 @@ theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
   simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, homologyMap_id, tensorHom_id,
     id_tensorHom] at h₁ h₂
   have h₃ := singularHomologyCrossRelPair_assoc X Y Z A B D R R R p q r pq qr n hpq hqr hn hn'
-  have h₄ : homologyMap (((SSetPair.chainComplexFunctor C).map (μ ▷ R)).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-          snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
-      homologyMap (((SSetPair.chainComplexFunctor C).map μ).app
-        (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-          snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n =
-      homologyMap (((SSetPair.chainComplexFunctor C).map (α_ R R R).hom).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-            snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
-        homologyMap (((SSetPair.chainComplexFunctor C).map (R ◁ μ)).app
-          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-            snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n ≫
-          homologyMap (((SSetPair.chainComplexFunctor C).map μ).app
-            (TopPair.toSSetPair.obj (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪
-              snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)))) n := by
-    simp only [← homologyMap_comp, ← NatTrans.comp_app, ← Functor.map_comp, hμ]
-  have h₅ {R₁ R₂ : C} (φ : R₁ ⟶ R₂) := TopPair.singularHomologyMap_coefficient_naturality
-    (TopPair.ofSubsetMap (α_ X Y Z).hom (mapsTo_associator_hom_preimage_union X Y Z A B D)) φ n
+  have h₄ (P : TopPair.{w}) :
+      P.singularHomologyCoefficientMap (μ ▷ R) n ≫ P.singularHomologyCoefficientMap μ n =
+        P.singularHomologyCoefficientMap (α_ R R R).hom n ≫
+          P.singularHomologyCoefficientMap (R ◁ μ) n ≫ P.singularHomologyCoefficientMap μ n := by
+    rw [← TopPair.singularHomologyCoefficientMap_comp, hμ,
+      TopPair.singularHomologyCoefficientMap_comp, TopPair.singularHomologyCoefficientMap_comp]
+  have h₅ {R₁ R₂ : C} (φ : R₁ ⟶ R₂) :=
+    (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
+      (TopPair.ofSubsetMap (α_ X Y Z).hom
+        (mapsTo_associator_hom_preimage_union X Y Z A B D)) n).symm
+  simp only [TopPair.singularHomologyCoefficientMap_def] at h₄ h₅
   rw [comp_whiskerRight_assoc, reassoc_of% h₁, reassoc_of% h₄, h₅, reassoc_of% h₅,
     reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
 

@@ -171,7 +171,7 @@ merged first, `Weight/Basic.lean` and `Blowdown.lean` use it.
   *Complex blowup*'s `AlmostComplex.lean`. Every symplectic manifold is
   normalized at every point (Remark 7.1.18 (i)), by Tau Ceti's
   `IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq` and
-  `SmoothTwoForm.Compatible.exists_compatible_eqOn`, with ω unchanged.
+  `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq`, with ω unchanged.
 - **Hamiltonian maps and isotopic forms.** A Hamiltonian
   symplectomorphism is `Φ.final` for a `TauCeti.Diffeotopy` with *Isotopy
   `IsCompactlySupportedHamiltonian ω` (`Geometry/Symplectic/Flux/CompactSupport.lean`). Two forms are

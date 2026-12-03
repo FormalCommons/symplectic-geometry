@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 public import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
-public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -54,11 +53,12 @@ derivatives preserve that form.
   a prescribed derivative at an interior point, for a closed two-form.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_mvfderiv_eq`: Darboux charts with a
   prescribed derivative on a boundaryless symplectic manifold.
-* `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_stdForm`: Darboux charts onto the
-  standard model `StdSpace ι` at every point, with source in a given neighbourhood, in
-  dimension `2 * card ι`: a chart of Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq`,
-  shrunk by `exists_darbouxChart_source_subset`.
+* `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq`, and
+  its form `..._of_isInteriorPoint` at an interior point: Darboux charts into any symplectic
+  vector space of the dimension of the model, centred at a point and with source in a given
+  neighbourhood of it: a chart of Tau Ceti's
+  `IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq_of_isInteriorPoint`, shrunk
+  by `exists_darbouxChart_source_subset`.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`: on a
   symplectic manifold modelled on `E`, every point has a chart of the maximal smooth atlas, with
   source in a given neighbourhood, whose inverse pulls the form back to a constant form on `E`.
@@ -300,23 +300,41 @@ theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq [BoundarylessManifold I M]
   exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint hσ.isClosed form₀
     BoundarylessManifold.isInteriorPoint A hA
 
-/-- **Darboux charts onto the standard model.** On a boundaryless symplectic manifold `(M, σ)`
-modelled on a space `E` of dimension `2 * card ι`, let `s` be a neighbourhood of a point `p`. Then
-`p` lies in the source of a smooth partial diffeomorphism from `M` to `StdSpace ι` whose source
-lies in `s`, which sends `p` to `0` and pulls `stdForm ι` back to `σ` on its source. -/
-theorem IsSymplectic.exists_darbouxChart_stdForm [BoundarylessManifold I M] {ι : Type*}
-    [Fintype ι] (hE : Module.finrank ℝ E = 2 * Fintype.card ι) {σ : SmoothTwoForm I M}
-    (hσ : σ.IsSymplectic) {p : M} {s : Set M} (hs : s ∈ 𝓝 p) :
-    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, SymplecticGeometry.StdSpace ι) M
-        (SymplecticGeometry.StdSpace ι) ∞,
+/-- **Darboux charts with source in a neighbourhood of an interior point.** Let `(M, σ)` be a
+symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be a symplectic form
+on a finite-dimensional real space `W` of the dimension of `E`, and let `s` be a neighbourhood of
+an interior point `p` of `M`. Then `p` lies in the source of a smooth partial diffeomorphism from
+`M` to `W` whose source lies in `s`, which sends `p` to `0` and pulls `form₀` back to `σ` on its
+source. -/
+theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteriorPoint
+    {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    (hW : Module.finrank ℝ W = Module.finrank ℝ E) {σ : SmoothTwoForm I M}
+    (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) {p : M} (hp : I.IsInteriorPoint p)
+    {s : Set M} (hs : s ∈ 𝓝 p) :
+    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
       p ∈ chart.source ∧ chart.source ⊆ s ∧ chart p = 0 ∧
         ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
-          σ.eval₂ x v w = SymplecticGeometry.stdForm ι (mvfderiv I chart x v)
-            (mvfderiv I chart x w) := by
-  obtain ⟨chart, hp, hp0, hchart⟩ := hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq
-    (SymplecticGeometry.finrank_stdSpace.trans hE.symm) (SymplecticGeometry.stdForm ι) p
-  obtain ⟨ψ, hpψ, hψs, hψ, hψpull⟩ := exists_darbouxChart_source_subset hchart hp hs
+          σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) := by
+  obtain ⟨chart, hpc, hp0, hchart⟩ :=
+    hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq_of_isInteriorPoint hW form₀ hp
+  obtain ⟨ψ, hpψ, hψs, hψ, hψpull⟩ := exists_darbouxChart_source_subset hchart hpc hs
   exact ⟨ψ, hpψ, hψs, by rw [hψ, hp0], hψpull⟩
+
+/-- **Darboux charts with source in a given neighbourhood.** Let `(M, σ)` be a boundaryless
+symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be a symplectic form
+on a finite-dimensional real space `W` of the dimension of `E`, and let `s` be a neighbourhood of
+a point `p` of `M`. Then `p` lies in the source of a smooth partial diffeomorphism from `M` to `W`
+whose source lies in `s`, which sends `p` to `0` and pulls `form₀` back to `σ` on its source. -/
+theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq [BoundarylessManifold I M]
+    {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+    (hW : Module.finrank ℝ W = Module.finrank ℝ E) {σ : SmoothTwoForm I M}
+    (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) {p : M} {s : Set M} (hs : s ∈ 𝓝 p) :
+    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
+      p ∈ chart.source ∧ chart.source ⊆ s ∧ chart p = 0 ∧
+        ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
+          σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) :=
+  hσ.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteriorPoint hW form₀
+    BoundarylessManifold.isInteriorPoint hs
 
 end SmoothTwoForm
 

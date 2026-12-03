@@ -316,14 +316,14 @@ noncomputable def wirtingerCoordsCLM :
   ((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
     ContinuousLinearMap.pi fun i ↦
       ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
-        ContinuousLinearMap.complexLinearPartCLM
+        ContinuousLinearMap.complexLinearPartL
 
 variable {σ}
 
 @[simp]
 theorem wirtingerCoordsCLM_apply (L : EuclideanSpace ℂ σ →L[ℝ] ℂ) (i : σ) :
     wirtingerCoordsCLM σ L i = L.complexLinearPart (EuclideanSpace.single i 1) := by
-  simp [wirtingerCoordsCLM, ContinuousLinearMap.complexLinearPartCLM_apply]
+  simp [wirtingerCoordsCLM, ContinuousLinearMap.complexLinearPartL_apply]
 
 /-- Coordinate `i` of `wirtingerCoordsCLM σ (Dg(z))` is the Wirtinger derivative `∂g/∂zᵢ (z)`. -/
 theorem wirtingerCoordsCLM_fderiv_apply (g : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ)
@@ -476,10 +476,10 @@ operators, is `C^m` at `x`. -/
 theorem _root_.ContDiffAt.wirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDiffAt ℝ n g x)
     (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (TauCeti.wirtingerDeriv g) x := by
   have h : TauCeti.wirtingerDeriv g =
-      fun y ↦ ContinuousLinearMap.complexLinearPartCLM (fderiv ℝ g y) :=
+      fun y ↦ ContinuousLinearMap.complexLinearPartL (fderiv ℝ g y) :=
     funext fun y ↦ by simp [wirtingerDeriv_eq_complexLinearPart]
   rw [h]
-  exact ContinuousLinearMap.complexLinearPartCLM.contDiff.contDiffAt.comp x
+  exact ContinuousLinearMap.complexLinearPartL.contDiff.contDiffAt.comp x
     (hg.fderiv_right hmn)
 
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
@@ -554,16 +554,9 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
     ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv g y u) x‖ ≤
       ‖iteratedFDeriv ℝ (k + 1) g x‖ * ‖u‖ := by
   -- `y ↦ ∂g(y) u` is `Dg` followed by the real-linear map `Ψ ↦ Ψ.complexLinearPart u`.
-  let L : (V →L[ℝ] W) →L[ℝ] W := LinearMap.mkContinuous
-    { toFun := fun Ψ ↦ Ψ.complexLinearPart u
-      map_add' := fun Ψ Φ ↦ by
-        rw [ContinuousLinearMap.complexLinearPart_add, add_apply]
-      map_smul' := fun c Ψ ↦ by
-        rw [ContinuousLinearMap.complexLinearPart_smul, smul_apply,
-          RingHom.id_apply] }
-    ‖u‖ fun Ψ ↦ by
-      simpa only [LinearMap.coe_mk, AddHom.coe_mk, mul_comm ‖u‖] using
-        Ψ.norm_complexLinearPart_apply_le u
+  let L : (V →L[ℝ] W) →L[ℝ] W :=
+    ((ContinuousLinearMap.apply ℂ W u).restrictScalars ℝ) ∘L
+      ContinuousLinearMap.complexLinearPartL
   have h : (fun y ↦ wirtingerDeriv g y u) = L ∘ fderiv ℝ g := by
     funext y
     simp [L, wirtingerDeriv_eq_complexLinearPart]

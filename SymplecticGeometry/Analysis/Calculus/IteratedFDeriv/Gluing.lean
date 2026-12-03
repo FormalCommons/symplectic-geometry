@@ -12,7 +12,6 @@ public import Mathlib.Topology.NhdsSet
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Topology.Algebra.Support
@@ -60,7 +59,7 @@ imaginary part on `EuclideanSpace ℂ ι'`), then so has `G - f`, with another c
 These are the gluing steps of the proof of Proposition 5.55 of [CieliebakEliashberg2012], where
 local maps that agree with each other to order `N + 1` along the real points are patched with a
 partition of unity. The Leibniz bound is Tau Ceti's
-`TauCeti.norm_iteratedFDeriv_smul_le_of_isOpen`.
+`TauCeti.norm_iteratedFDeriv_smul_le_of_uniform_bounds`.
 
 ## References
 
@@ -115,23 +114,13 @@ theorem norm_iteratedFDeriv_sum_smul_sub_le (hU : ∀ i ∈ s, IsOpen (U i))
     have hB : 0 ≤ B := (norm_nonneg _).trans (hρB i hi 0 (Nat.zero_le _))
     by_cases hzi : z ∈ U i
     · have hO : IsOpen (U i ∩ interior u) := (hU i hi).inter isOpen_interior
-      refine (TauCeti.norm_iteratedFDeriv_smul_le_of_isOpen hO
+      have h := TauCeti.norm_iteratedFDeriv_smul_le_of_uniform_bounds hO ⟨hzi, hzV⟩
         ((hρ i hi).contDiffOn.of_le hj') ((((hg i hi).mono inter_subset_left).sub
-          (hfu.mono inter_subset_right)).of_le hj') ⟨hzi, hzV⟩ le_rfl).trans ?_
-      calc ∑ l ∈ Finset.range (j + 1), (j.choose l : ℝ) * ‖iteratedFDeriv ℝ l (ρ i) z‖ *
-            ‖iteratedFDeriv ℝ (j - l) (g i - f) z‖
-          ≤ ∑ l ∈ Finset.range (j + 1), (j.choose l : ℝ) * (B * (C * w ^ (N + 1 - j))) := by
-            refine Finset.sum_le_sum fun l hl ↦ ?_
-            have hl : l ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
-            rw [mul_assoc]
-            gcongr
-            · exact hρB i hi l hl
-            · refine (hgC i hi hzi (j - l) (Nat.sub_le j l)).trans ?_
-              exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hw₀ hw₁ (by omega)) hC
-        _ = 2 ^ j * B * C * w ^ (N + 1 - j) := by
-            rw [← Finset.sum_mul, ← Nat.cast_sum, Nat.sum_range_choose]
-            push_cast
-            ring
+          (hfu.mono inter_subset_right)).of_le hj') (hρB i hi)
+        (fun l hl ↦ (hgC i hi hzi l hl).trans
+          (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hw₀ hw₁
+            (show N + 1 - j ≤ N + 1 - l by omega)) hC)) j le_rfl
+      simpa only [mul_assoc, Pi.sub_apply] using h
     · have hzt : z ∉ tsupport (fun y ↦ ρ i y • (g i - f) y) :=
         fun h ↦ hzi (hρU i hi (tsupport_smul_subset_left _ _ h))
       rw [Function.notMem_support.mp fun h ↦ hzt (support_iteratedFDeriv_subset j h), norm_zero]

@@ -65,7 +65,7 @@ as a topological group, and deformation retracts it onto the rotations.
 * `SymplecticGeometry.rotationSubgroup_le_mobiusSubgroup`: rotations are Möbius transformations.
 * `SymplecticGeometry.rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm`: they preserve
   the Fubini–Study form, by Tau Ceti's
-  `OnePoint.mpullback_smul_fubiniStudyForm_eq_self_iff_mem_range_toPSL`.
+  `OnePoint.smul_mem_diffeomorphStabilizer_smul_fubiniStudyForm`.
 
 A diffeomorphism with `φ^* i = i` and its inverse are holomorphic
 (`TauCeti.SmoothAlmostComplexStructure.pullback_ofComplexManifold_eq_iff`), so `φ` is a
@@ -216,8 +216,7 @@ of the sphere with the weak Whitney topology. -/
 theorem isEmbedding_mobiusHom : Topology.IsEmbedding mobiusHom := by
   -- Evaluation at `0`, `1`, `∞` after `mobiusHom` is Tau Ceti's homeomorphism of `PSL(2, ℂ)`
   -- onto the triples of distinct points, followed by the inclusion of the triples.
-  let b : OnePoint.distinctTriples ℂ :=
-    ⟨_, OnePoint.mem_distinctTriples.2 (OnePoint.zeroOneInftyTriple ℂ).property⟩
+  let b := OnePoint.zeroOneInftyDistinctTriples ℂ
   have hev : Continuous fun φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞ ↦
       fun i ↦ φ ((b : Fin 3 → OnePoint ℂ) i) :=
     continuous_pi fun i ↦ Diffeomorph.continuous_eval_const _
@@ -305,9 +304,9 @@ theorem rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm :
     rotationSubgroup ≤ SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm := by
   rw [rotationSubgroup_def]
   rintro _ ⟨g, hg, rfl⟩
-  rw [SmoothForm.mem_diffeomorphStabilizer, SmoothForm.mpullback_congr _ (contMDiff_const_smul g)
-    (coe_mobiusHom g)]
-  exact (OnePoint.mpullback_smul_fubiniStudyForm_eq_self_iff_mem_range_toPSL g).2 hg
+  have h : mobiusHom g = Diffeomorph.smul 𝓘(ℝ, SpecialLinearGroup.Model (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ g :=
+    Diffeomorph.ext fun x ↦ by rw [mobiusHom_apply, Diffeomorph.smul_apply]
+  simpa [h] using OnePoint.smul_mem_diffeomorphStabilizer_smul_fubiniStudyForm 1 hg
 
 /-- An element of `mobiusSubgroup` is a rotation exactly when its preimage under `mobiusEquiv`
 lies in `PSU(2)`. -/

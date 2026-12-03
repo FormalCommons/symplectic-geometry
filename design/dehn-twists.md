@@ -226,12 +226,12 @@ theorem Function.Even.contDiff_comp_norm {V : Type*} [NormedAddCommGroup V]
     ContDiff ℝ ∞ fun v : V ↦ f ‖v‖
 ```
 
-The odd case is Hadamard's lemma: $f(t)=t\int_0^1f'(st)\,ds$, and the
-integral is smooth and even. For the even case, $D\colon f\mapsto f'(t)/t$
-maps smooth even functions to smooth even functions, by the odd case
-applied to $f'$. So $g(s)=f(\sqrt s)$ has the derivatives
-$g^{(k)}(s)=2^{-k}(D^kf)(\sqrt s)$ on $(0,\infty)$, which extend
-continuously to $0$. Hence $g$ is smooth on $[0,\infty)$, and the library's
+Both cases rest on Tau Ceti's finite-order Whitney theorem
+(`TauCeti/Analysis/Calculus/ContDiff/Even.lean`): the odd case is
+`Function.Odd.exists_contDiff_eq_smul` with $k=\infty$, followed by the even
+case. For the even case, `Function.Even.exists_contDiff_apply_sq_eq` makes
+$g(s)=f(\sqrt s)$ of class $C^k$ on $[0,\infty)$ for every $k$. Hence $g$
+is smooth on $[0,\infty)$, and the library's
 Seeley extension (`Analysis/Calculus/ContDiff/Seeley/Extension.lean`)
 extends it to $\mathbb R$. The third theorem is the first composed with
 `contDiff_norm_sq`. Expected size: 250 lines.

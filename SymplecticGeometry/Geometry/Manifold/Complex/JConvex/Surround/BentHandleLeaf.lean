@@ -46,6 +46,9 @@ in the range of labels of that statement. Its API, for `γ ∈ (0, 1 / 100]`:
   (`SymplecticGeometry.monotone_bentHandleLeaf`) and at least `κ₀ δ`
   (`SymplecticGeometry.axisTurnRadius_mul_le_bentHandleLeaf`), so positive
   (`SymplecticGeometry.bentHandleLeaf_pos`);
+* `SymplecticGeometry.bentHandleLeaf_le_of_le_sqrt`: it is at most `γ / 2` up to `√(1 + 16 γ²)`,
+  so the radius `κ₀ δ` of its cylinder is at most `γ / 2`
+  (`SymplecticGeometry.axisTurnRadius_mul_bentHandleScale_le`);
 * `SymplecticGeometry.exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le`: an absolute `C₀` with
   `|σ R σ''(R)| ≤ C₀ / γ²`, `σ = bentHandleLeaf γ`. Beyond the bent leaf this is
   `SymplecticGeometry.exists_struweLineJoin_mul_abs_iteratedDeriv_two_le`, and on the bent leaf
@@ -70,6 +73,8 @@ The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
   (`SymplecticGeometry.contDiff_bentHandleLevel`), unlike `shapeGraphOverR σ` at `t = 0`, with
   `∂/∂t = 1`, and with the slope `T'` and `κ = -T''` on its zero level
   (`SymplecticGeometry.slope_curvature_bentHandleLevel`);
+* `SymplecticGeometry.bentHandleLevel_eq_of_le`: for `1 + 16 γ² ≤ s` it is the standard level
+  function `(1 + 64 t - s) / 64`;
 * `SymplecticGeometry.bentHandleLevel_eq_zero_iff_of_le`: in the quadrant, for `γ² ≤ t` or
   `(1 + γ)² ≤ s`, its zero level is the standard level `64 t - s = -1`;
 * `SymplecticGeometry.isShapeLevelMarginAt_bentHandleLevel`: it has the margin `γ² / 13` at the
@@ -263,6 +268,23 @@ theorem bentHandleLeaf_pos (hγ : γ ∈ Ioc 0 (1 / 100)) (R : ℝ) : 0 < bentHa
   (mul_pos (by linarith [axisTurnRadius_mem_Icc.1]) (bentHandleScale_pos hγ)).trans_le
     (axisTurnRadius_mul_le_bentHandleLeaf hγ R)
 
+/-- **The leaf below the standard part.** For `γ ∈ (0, 1 / 100]` and `R ≤ √(1 + 16 γ²)`,
+`bentHandleLeaf γ R ≤ γ / 2`: the leaf is monotone, and it is `γ / 2` at `√(1 + 16 γ²)`. -/
+theorem bentHandleLeaf_le_of_le_sqrt (hγ : γ ∈ Ioc 0 (1 / 100)) {R : ℝ}
+    (hR : R ≤ √(1 + 16 * γ ^ 2)) : bentHandleLeaf γ R ≤ γ / 2 := by
+  have := monotone_bentHandleLeaf hγ hR
+  rwa [bentHandleLeaf_eq_sqrt hγ le_rfl, sq_sqrt (by positivity), add_sub_cancel_left,
+    show (16 : ℝ) * γ ^ 2 = (4 * γ) ^ 2 by ring, sqrt_sq (by linarith [hγ.1]),
+    show 4 * γ / 8 = γ / 2 by ring] at this
+
+/-- **The radius of the cylinder is small.** For `γ ∈ (0, 1 / 100]`, the radius `κ₀ δ` of the
+cylinder of `bentHandleLeaf γ`, `κ₀ = axisTurnRadius` and `δ = bentHandleScale γ`, is at most
+`γ / 2`. -/
+theorem axisTurnRadius_mul_bentHandleScale_le (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    axisTurnRadius * bentHandleScale γ ≤ γ / 2 :=
+  (axisTurnRadius_mul_le_bentHandleLeaf hγ 1).trans
+    (bentHandleLeaf_le_of_le_sqrt hγ (one_le_sqrt.2 (by nlinarith [hγ.1])))
+
 /-! ### The second derivative -/
 
 /-- **The second derivative of the bent leaf of the model handle.** There is an absolute `C₀` such
@@ -297,7 +319,7 @@ theorem exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le :
       _ ≤ max C₁ C₂ / γ ^ 2 := div_le_div_of_nonneg_left hM hγ₂ hγd
   · have hy := (sub_le_self _ (by positivity : 0 ≤ δ / 4)).trans
       ((struweLineJoinThirdHeight_lt hγ hℓ.2 hδ hδ').le.trans hB)
-    rw [abs_mul, abs_of_pos (struweLineJoin_pos hγ hℓ hδ hδ' hy)]
+    rw [abs_mul, abs_of_pos (struweLineJoin_pos hγ hℓ hδ hδ' R)]
     exact (hC₁ γ hγ ℓ₁ hℓ δ hδ hδ' R hy).trans
       (div_le_div_of_nonneg_right (le_max_left _ _) hγ₂.le)
 
@@ -473,6 +495,16 @@ theorem slope_curvature_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ 
     (bentHandleLevel_eq_zero_iff.1 hq)
     (Eventually.of_forall fun x ↦ by rw [hq, bentHandleLevel_def, sub_self])
 
+/-- **The level function on the standard part.** For `γ ∈ (0, 1 / 100]` and
+`1 + 16 γ² ≤ q.1`, `bentHandleLevel γ q = (1 + 64 q.2 - q.1) / 64`, as the leaf is the
+standard one `√(R² - 1) / 8` there. -/
+theorem bentHandleLevel_eq_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : ℝ × ℝ}
+    (hq : 1 + 16 * γ ^ 2 ≤ q.1) : bentHandleLevel γ q = (1 + 64 * q.2 - q.1) / 64 := by
+  have h1 : 1 ≤ q.1 := by nlinarith [sq_nonneg γ]
+  rw [bentHandleLevel_def, bentHandleLeaf_eq_sqrt hγ (sqrt_le_sqrt hq), div_pow,
+    sq_sqrt (by rw [sq_sqrt (by linarith)]; linarith), sq_sqrt (by linarith)]
+  ring
+
 /-- **The standard part of the level.** For `γ ∈ (0, 1 / 100]` and `q` with `0 ≤ q.1` and
 `γ ^ 2 ≤ q.2` or `(1 + γ) ^ 2 ≤ q.1`, `q` lies on the zero level of `bentHandleLevel γ` if and
 only if it lies on the standard level `64 t - s = -1`. Where `R = √q.1 ≥ √(1 + 16 γ²)` the leaf
@@ -483,23 +515,15 @@ theorem bentHandleLevel_eq_zero_iff_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) {q : �
   have hγ₀ := hγ.1
   have hγ₁ := hγ.2
   have h16 : √(1 + 16 * γ ^ 2) ≤ 1 + γ := sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
-  rw [bentHandleLevel_def]
   rcases le_or_gt √(1 + 16 * γ ^ 2) √q.1 with h | h
-  · have h1 : 1 ≤ q.1 := by
-      have := (sqrt_le_sqrt (by nlinarith : (1 : ℝ) ≤ 1 + 16 * γ ^ 2)).trans h
-      rwa [sqrt_one, one_le_sqrt] at this
-    rw [bentHandleLeaf_eq_sqrt hγ h, div_pow, sq_sqrt (by rw [sq_sqrt hs]; linarith),
-      sq_sqrt hs]
+  · rw [bentHandleLevel_eq_of_le hγ ((sqrt_le_sqrt_iff hs).1 h)]
     constructor <;> intro e <;> linarith
-  · have hq' : γ ^ 2 ≤ q.2 := hq.resolve_right fun h' ↦ by
+  · rw [bentHandleLevel_def]
+    have hq' : γ ^ 2 ≤ q.2 := hq.resolve_right fun h' ↦ by
       have := (sqrt_le_sqrt h').trans_lt h
       rw [sqrt_sq (by linarith)] at this
       linarith
-    have hσ : bentHandleLeaf γ √q.1 ≤ γ / 2 := by
-      have := monotone_bentHandleLeaf hγ h.le
-      rwa [bentHandleLeaf_eq_sqrt hγ le_rfl, sq_sqrt (by positivity), add_sub_cancel_left,
-        show (16 : ℝ) * γ ^ 2 = (4 * γ) ^ 2 by ring, sqrt_sq (by linarith),
-        show 4 * γ / 8 = γ / 2 by ring] at this
+    have hσ := bentHandleLeaf_le_of_le_sqrt hγ h.le
     have hσ₀ := bentHandleLeaf_pos hγ √q.1
     have hsq : q.1 < 1 + 16 * γ ^ 2 := by
       rw [← sqrt_lt_sqrt_iff hs]

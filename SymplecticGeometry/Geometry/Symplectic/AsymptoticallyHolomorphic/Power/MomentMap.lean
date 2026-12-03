@@ -10,8 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import TauCeti.Analysis.InnerProductSpace.IsometricSMul
+import TauCeti.Geometry.Lie.FundamentalVectorField
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
@@ -31,7 +31,7 @@ form that Weinstein's construction `SymplecticGeometry.associatedForm`
   `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
 * The flow of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
   `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`, the velocity of
-  the orbit at time zero (`TauCeti.hasMFDerivAt_mulInvariantExp_smul_smul_zero`).
+  the orbit at time zero (`TauCeti.mfderiv_fundamentalVectorField_eq_of_hasDerivAt`).
 * The moment map is `μ z = π k ‖z‖² · ξ₁*`, where `ξ₁*` is the coordinate along `ξ₁`
   (`SymplecticGeometry.circlePeriodOneCoord`). In the sign convention of `associatedForm`, `-μ` is
   a moment map in Tau Ceti's sense: `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. Indeed `-μ` is Tau Ceti's quadratic
@@ -156,20 +156,16 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
     NormedSpace.fromTangentSpace z
         (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator z) =
       (2 * π * k * I : ℂ) • z := by
-  -- The velocity at time zero of the orbit `t ↦ exp (t ξ₁) • z` is the fundamental vector field;
-  -- compare it with the velocity of `t ↦ exp (2πi k t) z`.
-  have hγ := hasMFDerivAt_mulInvariantExp_smul_smul_zero (I' := 𝓘(ℝ, PowerModel k))
-    circlePeriodOneGenerator z
-  have h1 : HasDerivAt (fun t : ℝ ↦ mulInvariantExp (I := 𝓡 1) (G := Circle)
-      (t • circlePeriodOneGenerator) • z)
-      (fundamentalVectorField 𝓘(ℝ, PowerModel k) circlePeriodOneGenerator z : PowerModel k) 0 :=
-    hasDerivAt_iff_hasFDerivAt.2 (hasMFDerivAt_iff_hasFDerivAt.1 hγ)
-  have h2 : HasDerivAt (fun t : ℝ ↦ Complex.exp ((t : ℂ) * (2 * π * k * I)) • z)
-      ((2 * π * k * I : ℂ) • z) 0 := by
+  -- The orbit `t ↦ exp (t ξ₁) • z` is `t ↦ exp (2πi k t) z`, whose velocity at time zero is
+  -- `2πi k z`; Tau Ceti's lemma identifies that velocity with the fundamental vector field.
+  have h : HasDerivAt (fun t : ℝ ↦ id (mulInvariantExp (I := 𝓡 1) (G := Circle)
+      (t • circlePeriodOneGenerator) • z)) ((2 * π * k * I : ℂ) • z) 0 := by
+    simp only [id, mulInvariantExp_smul_circlePeriodOneGenerator_smul]
     simpa [mul_comm] using (Complex.hasDerivAt_exp_mul_ofReal (2 * π * k * I) 0).smul_const z
-  simp only [mulInvariantExp_smul_circlePeriodOneGenerator_smul] at h1
+  have hX := mfderiv_fundamentalVectorField_eq_of_hasDerivAt mdifferentiableAt_id h
+  rw [mfderiv_id, ContinuousLinearMap.id_apply] at hX
   rw [NormedSpace.fromTangentSpace_apply]
-  exact h1.unique h2
+  exact hX
 
 variable (k) in
 /-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is

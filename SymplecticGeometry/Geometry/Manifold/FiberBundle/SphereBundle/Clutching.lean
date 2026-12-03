@@ -544,17 +544,12 @@ theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ,
   -- `Q s`: some trivialization covers the part of `{f ≤ s}` off the sets `D i`.
   let Q (s : ℝ) : Prop := ∃ e : Trivialization Z p,
     f ⁻¹' Iic s \ ⋃ i, D i ⊆ e.baseSet ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K
-  obtain ⟨m, hm⟩ := (isCompact_range hfs.continuous).bddBelow
-  obtain ⟨b, hb⟩ := (isCompact_range hfs.continuous).bddAbove
-  have hmb : m - 1 ≤ b + 1 := by
-    linarith [hm (mem_range_self (Classical.arbitrary B)),
-      hb (mem_range_self (Classical.arbitrary B))]
-  -- Induction over the critical levels of `f` in `[m - 1, b + 1]`.
-  have hQ : Q (m - 1) → Q (b + 1) := by
-    refine hf.band_induction (P := fun s t _ ↦ Q s → Q t) hmb
-      (isClosed_Icc.preimage hfs.continuous).isCompact
-      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hm (mem_range_self x)])
-      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hb (mem_range_self x)]) ?_ ?_
+  -- Regular values `a` and `b` with `a < f < b` everywhere.
+  obtain ⟨a, b, hab, hKab, ha, hb, hfab⟩ :=
+    exists_isRegularValue_forall_mem_Ioo (I := 𝓘(ℝ, EB)) hfs.continuous
+  -- Induction over the critical levels of `f` in `[a, b]`.
+  have hQ : Q a → Q b := by
+    refine hf.band_induction (P := fun s t _ ↦ Q s → Q t) hab hKab ha hb ?_ ?_
       (fun _ _ _ _ _ _ h₁ h₂ h ↦ h₂ (h₁ h))
     · -- A band without critical points: the band step.
       rintro s t hst - hnc ⟨e, heb, he⟩
@@ -574,11 +569,11 @@ theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ,
           have := (hcrit x hc hx).2
           omega)
         e heb he
-  -- Below `m - 1` the sublevel set is empty, so any chart of `A` starts the induction.
+  -- Below `a` the sublevel set is empty, so any chart of `A` starts the induction.
   obtain ⟨e, heb, he⟩ := hQ ⟨A.trivAt (Classical.arbitrary B),
-    fun x hx ↦ absurd (mem_Iic.1 hx.1) (by linarith [hm (mem_range_self x)]),
+    fun x hx ↦ absurd (mem_Iic.1 hx.1) (not_le.2 (hfab x).1),
     hA.isContMDiffCoordChangeMem_trivAt hAK _⟩
-  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 ((hb (mem_range_self x)).trans (by linarith)), hx⟩, he⟩
+  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 (hfab x).2.le, hx⟩, he⟩
 
 end CriticalLevel
 

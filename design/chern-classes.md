@@ -785,7 +785,7 @@ from Tau Ceti's shuffle map `TopCat.shufflePair`, with `_def`,
 `TopCat.singularHomologyCrossRel`
 (Tau Ceti's `singularHomologyCrossRel_comp_singularHomologyMap`) and with
 `TopCat.singularHomologyCross`
-(`singularHomologyCross_comp_singularHomologyπ_eq_singularHomologyCrossRelPair`).
+(Tau Ceti's `singularHomologyCross_comp_singularHomologyπ_union`).
 It uses these Tau Ceti files, of which the library had copies until the
 move to `c9d170eed5a8` (#2025):
 

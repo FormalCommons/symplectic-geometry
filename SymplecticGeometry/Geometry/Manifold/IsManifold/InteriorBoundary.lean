@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-public import Mathlib.Analysis.Convex.Topology
-public import TauCeti.Geometry.Manifold.Boundary.Invariance
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
-import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import TauCeti.Geometry.Manifold.Boundary.Basic
 
 /-!
@@ -19,12 +16,6 @@ For a `C¹` manifold `M` with boundary or corners, modelled by `I`, Mathlib show
 interior `I.interior M` is open, and Tau Ceti that it is dense (`ModelWithCorners.dense_interior`)
 and preconnected when `M` is (`ModelWithCorners.isPreconnected_interior`). This file makes it an
 open submanifold `I.interiorOpens M` without boundary, and shows that it is connected when `M` is.
-
-Preconnectedness is also checked locally in charts: near any point `x` of `M`, the interior
-points of a small chart neighbourhood of `x` correspond to the intersection of a ball with the
-interior of the range of `I` (Tau Ceti's
-`TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff`), which is convex since the range
-is. No hypothesis on the dimension is needed: in dimension zero, every point is an interior point.
 
 It also extends Tau Ceti's `OpenPartialHomeomorph.isOpen_extend_target_of_mem_atlas` from the
 atlas to the maximal atlas, following its proof, with Tau Ceti's
@@ -76,32 +67,6 @@ theorem _root_.OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas
       BoundarylessManifold.isInteriorPoint)
   rw [← Function.comp_apply (f := I) (g := e), ← e.extend_coe, (e.extend I).right_inv hy] at h
   exact mem_interior_iff_mem_nhds.1 h
-
-/-- Near every point `x` of a `C¹` manifold, the interior points of a small neighbourhood of `x`
-form a preconnected set. -/
-theorem exists_mem_nhds_isPreconnected_inter_interior [NormedSpace ℝ E] [IsManifold I n M]
-    (hn : n ≠ 0) (x : M) : ∃ t ∈ 𝓝 x, IsPreconnected (t ∩ I.interior M) := by
-  set e := extChartAt I x with he
-  obtain ⟨ε, hε, hsub, -⟩ := SymplecticGeometry.exists_chartBall_subset I (univ_mem (f := 𝓝 x))
-  set C := Metric.ball (e x) ε ∩ interior (range I)
-  have hCT : C ⊆ e.target := fun w hw ↦ hsub ⟨hw.1, interior_subset hw.2⟩
-  refine ⟨SymplecticGeometry.chartBall I x ε, SymplecticGeometry.chartBall_mem_nhds I x hε, ?_⟩
-  have heq : (SymplecticGeometry.chartBall I x ε : Set M) ∩ I.interior M = e.symm '' C := by
-    ext y
-    simp only [mem_inter_iff, SetLike.mem_coe, SymplecticGeometry.mem_chartBall_iff, ← he]
-    constructor
-    · rintro ⟨⟨hys, hyb⟩, hyi⟩
-      refine ⟨e y, ⟨hyb, ?_⟩, e.left_inv hys⟩
-      rw [← TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff hn x (e.map_source hys),
-        e.left_inv hys]
-      exact hyi
-    · rintro ⟨w, hw, rfl⟩
-      refine ⟨⟨e.map_target (hCT hw), ?_⟩,
-        (TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff hn x (hCT hw)).2 hw.2⟩
-      simpa [e.right_inv (hCT hw)] using hw.1
-  rw [heq]
-  exact ((convex_ball _ _).inter I.convex_range.interior).isPreconnected.image _
-    ((continuousOn_extChartAt_symm x).mono hCT)
 
 /-- The interior of a connected `C¹` manifold is connected. -/
 theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]
