@@ -15,6 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Geometry.Manifold.IntegralCurve.Transform
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Even
+import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
@@ -204,11 +205,9 @@ theorem deriv_zero (hR : IsTwistProfile R r₀) : deriv R 0 = 1 / 2 := by
 
 /-- The derivative of a twist profile vanishes on `[r₀, ∞)`. -/
 theorem deriv_eq_zero (hR : IsTwistProfile R r₀) {t : ℝ} (ht : r₀ ≤ t) : deriv R t = 0 := by
-  have hd : Differentiable ℝ R := hR.contDiff.differentiable (by simp)
-  have h₀ : HasDerivWithinAt R 0 (Ici r₀) t :=
-    (hasDerivWithinAt_const t (Ici r₀) (0 : ℝ)).congr (fun s hs ↦ hR.apply_of_le hs)
-      (hR.apply_of_le ht)
-  exact (uniqueDiffOn_Ici r₀ t ht).eq_deriv _ (hd t).hasDerivAt.hasDerivWithinAt h₀
+  rw [(uniqueDiffOn_Ici r₀ t ht).deriv_eq_of_eqOn ht
+    (hR.contDiff.differentiable (by simp) t) (differentiableAt_const 0)
+    fun s hs ↦ hR.apply_of_le hs, deriv_const]
 
 /-- The support radius of a twist profile is positive, since `R'(0) = 1 / 2` while `R'` vanishes
 on `[r₀, ∞)`. -/

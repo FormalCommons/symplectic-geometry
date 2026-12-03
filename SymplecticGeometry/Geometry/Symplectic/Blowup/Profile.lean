@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Model
+import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
@@ -556,10 +557,8 @@ theorem deriv_deriv_profileCorrection_of_le (hh : IsBlowupProfile l ε h) {s : �
     (hs : s ≤ ε ^ 2) : deriv (deriv (profileCorrection l h)) s = 0 := by
   have hd : Differentiable ℝ (deriv (profileCorrection l h)) :=
     (contDiff_infty_iff_deriv.1 (contDiff_profileCorrection hh)).2.differentiable (by simp)
-  have h₀ : HasDerivWithinAt (deriv (profileCorrection l h)) 0 (Iic (ε ^ 2)) s :=
-    (hasDerivWithinAt_const s _ 0).congr (fun t ht ↦ deriv_profileCorrection_of_le hh ht)
-      (deriv_profileCorrection_of_le hh hs)
-  exact (uniqueDiffOn_Iic _ s hs).eq_deriv _ (hd s).hasDerivAt.hasDerivWithinAt h₀
+  rw [(uniqueDiffOn_Iic _ s hs).deriv_eq_of_eqOn hs (hd s) (differentiableAt_const 0)
+    fun t ht ↦ deriv_profileCorrection_of_le hh ht, deriv_const]
 
 /-- The correction is affine in the profile: for profiles `h₀`, `h₁` of the blowup of weight `l`
 (with any collars) and every real `t`, the correction of `(1 - t) • h₀ + t • h₁` is
