@@ -41,7 +41,7 @@ discs (`Gluing/CapDiscs/Basic.lean`), are built on these coordinates.
 
 ## References
 
-* M. W. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 4, §6 (collars).
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, §6 (collars).
 -/
 
 public section

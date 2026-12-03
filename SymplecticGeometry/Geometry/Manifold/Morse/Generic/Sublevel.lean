@@ -33,7 +33,7 @@ the joint continuity of evaluation (`ContMDiffMap.continuous_eval_manifoldWeakWh
 
 ## References
 
-* M. Hirsch, *Differential Topology*, Graduate Texts in Mathematics 33, Springer, 1976,
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976],
   Chapter 2, §1, for the weak topology, and Chapter 6, §1, for Morse approximation.
 -/
 

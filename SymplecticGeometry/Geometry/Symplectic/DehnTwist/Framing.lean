@@ -49,7 +49,7 @@ diffeotopies (`TauCeti.Diffeotopy`), not continuous paths in the diffeomorphism 
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], for framed
   Lagrangian spheres.
-* M. Hirsch, *Differential Topology*, Springer GTM 33 (1976), Chapter 8, for smooth isotopies.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, for smooth isotopies.
 -/
 
 public section

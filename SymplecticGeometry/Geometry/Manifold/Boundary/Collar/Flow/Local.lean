@@ -34,7 +34,7 @@ a while forward, since its velocity there within `[t, ∞)` would be outward, wh
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218, 2013,
   Chapter 9 (flows; the flow-out theorem 9.20, and the collar theorem 9.25).
-* M. Hirsch, *Differential Topology*, Springer GTM 33, 1976, Chapter 4, Theorem 6.1.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, Theorem 6.1.
 -/
 
 public section

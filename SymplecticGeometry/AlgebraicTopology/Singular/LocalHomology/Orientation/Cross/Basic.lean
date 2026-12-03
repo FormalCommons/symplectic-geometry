@@ -172,8 +172,7 @@ theorem localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIs
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
     rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp,
-      ← TopPair.singularHomologyCoefficientMap_comp, Iso.hom_inv_id,
-      TopPair.singularHomologyCoefficientMap_id, Category.comp_id]
+      TopPair.singularHomologyCoefficientMap_hom_inv_id, Category.comp_id]
   rw [TopPair.singularHomologyMap_comp
     (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
   rw [localHomologyCross_eq, Category.assoc, Category.assoc]
