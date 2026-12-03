@@ -68,7 +68,7 @@ without the cast. The derivative of `x' ↦ [x', v]` at `x` is the derivative of
 the former, since the tangent space of `P × F` is a product of tangent spaces only up to
 unfolding `TangentSpace`. Complementarity needs neither the kernel nor the surjectivity of the
 derivative of the quotient map: it only needs the derivative of the projection of `P` to be
-surjective (`TauCeti.ManifoldTotalSpace.isSubmersion_projContMDiffMap`).
+surjective (`TauCeti.ManifoldTotalSpace.isSubmersion_proj`).
 
 Smoothness comes from `P × F`: there the distribution `ker A_x × 0` is smooth of rank `dim B`
 (`TauCeti.IsContMDiffDistribution.map_mfderiv_prod_left`, from
@@ -205,25 +205,19 @@ theorem isCompl_associatedHorizontal (hA : IsConnectionForm A)
     (y : ManifoldTotalSpace F (AssociatedBundle G P F)) :
     IsCompl (hA.associatedHorizontal y)
       (mfderiv (IB.prod IF) IB
-        (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF) y).ker := by
+        (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) y).ker := by
   obtain ⟨⟨x, v⟩, rfl⟩ := surjective_chartedMk y
   rw [associatedHorizontal_eq]
-  -- Tau Ceti states the complement with its projection `proj`, the coercion of
-  -- `projContMDiffMap` (`ManifoldTotalSpace.coe_projContMDiffMap`).
-  have hc : IsCompl (horizontalDistribution A x)
-      (mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG) x).ker := by
-    rw [ManifoldTotalSpace.coe_projContMDiffMap]
-    exact hA.isCompl_horizontalDistribution x
+  have hc := hA.isCompl_horizontalDistribution x
   set L := mfderiv (IB.prod IG) (IB.prod IF)
     (fun x' : ManifoldTotalSpace G P ↦ chartedMk G F P (x', v)) x
   set T := mfderiv (IB.prod IF) IB
-    (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF)
+    (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
     (chartedMk G F P (x, v))
-  set S := mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG) x
+  set S := mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) x
   set C := tangentSpaceCast IB
-    (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF
-      (chartedMk G F P (x, v)))
-    (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG x)
+    (ManifoldTotalSpace.proj F (AssociatedBundle G P F) (chartedMk G F P (x, v)))
+    (ManifoldTotalSpace.proj G P x)
   have hTL := mfderiv_proj_chartedMk_apply (IB := IB) (IG := IG) (IF := IF) (n := ∞)
     (by simp) x v
   constructor
@@ -237,8 +231,8 @@ theorem isCompl_associatedHorizontal (hA : IsConnectionForm A)
   · rw [Submodule.codisjoint_iff_exists_add_eq]
     intro u
     -- Lift the image of `u` in the base to `P`, and take the horizontal part of the lift.
-    obtain ⟨w', hw'⟩ := (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ G P IB IG
-      ).surjective_mfderiv (by simp) x (C (T u))
+    obtain ⟨w', hw'⟩ := (ManifoldTotalSpace.isSubmersion_proj ∞ G P IB IG).surjective_mfderiv
+      (by simp) x (C (T u))
     obtain ⟨w, k, hw, hk, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.1 hc.codisjoint w'
     simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hk
     refine ⟨L w, u - L w, Submodule.mem_map_of_mem hw, ?_, add_sub_cancel _ _⟩
@@ -267,11 +261,11 @@ theorem isEhresmannConnection_associatedHorizontal [FiniteDimensional ℝ EB] [I
     [IsManifold IF ∞ F] [ContMDiffFiberBundle ∞ F (AssociatedBundle G P F) IB IF]
     (hA : IsConnectionForm A) :
     IsEhresmannConnection (IB.prod IF) IB ∞
-      (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF)
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
       hA.associatedHorizontal := by
-  refine ⟨ManifoldTotalSpace.mdifferentiable_projContMDiffMap, fun y ↦ ?_, fun y ↦ ?_, ?_⟩
+  refine ⟨ManifoldTotalSpace.mdifferentiableAt_proj, fun y ↦ ?_, fun y ↦ ?_, ?_⟩
   · exact hA.isCompl_associatedHorizontal y
-  · exact (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF
+  · exact (ManifoldTotalSpace.isSubmersion_proj ∞ F (AssociatedBundle G P F) IB IF
       ).surjective_mfderiv (by simp) y
   refine (hA.isEhresmannConnection.isContMDiffDistribution.map_mfderiv_prod_left
     (I' := IF) (M' := F)).map_mfderiv_of_isSubmersion
@@ -284,12 +278,7 @@ theorem isEhresmannConnection_associatedHorizontal [FiniteDimensional ℝ EB] [I
     rintro _ ⟨w, hw, rfl⟩ _ ⟨w', hw', rfl⟩ h
     simp only [ContinuousLinearMap.coe_coe, ← ContinuousLinearMap.comp_apply,
       mfderiv_chartedMk_comp_mfderiv_prod_left] at h
-    -- Tau Ceti states the complement with its projection `proj`, the coercion of
-    -- `projContMDiffMap` (`ManifoldTotalSpace.coe_projContMDiffMap`).
-    have hc : IsCompl (horizontalDistribution A x)
-        (mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG) x).ker := by
-      rw [ManifoldTotalSpace.coe_projContMDiffMap]
-      exact hA.isCompl_horizontalDistribution x
+    have hc := hA.isCompl_horizontalDistribution x
     have hTL := mfderiv_proj_chartedMk_apply (IB := IB) (IG := IG) (IF := IF) (n := ∞)
       (by simp) x v
     rw [LinearMap.injOn_of_disjoint_ker le_rfl hc.disjoint hw hw'
@@ -303,7 +292,7 @@ theorem isEhresmannConnectionHom_chartedMk [IsManifold IF ∞ F]
     [ContMDiffFiberBundle ∞ F (AssociatedBundle G P F) IB IF] (hA : IsConnectionForm A) (v : F) :
     IsEhresmannConnectionHom (IB.prod IG) IB (IB.prod IF) IB
       (ManifoldTotalSpace.proj G P) (horizontalDistribution A)
-      (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF)
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
       hA.associatedHorizontal (fun x' : ManifoldTotalSpace G P ↦ chartedMk G F P (x', v)) id :=
   ⟨(contMDiff_chartedMk_left ∞ IB IF v).mdifferentiable (by simp), mdifferentiable_id,
     funext fun x' ↦ by simp, fun x' _ hu ↦ hA.mem_associatedHorizontal_iff.2 ⟨_, hu, rfl⟩⟩
@@ -321,10 +310,10 @@ theorem mfderiv_chartedMk_horizontalLift [FiniteDimensional ℝ EB] [IB.Boundary
     mfderiv (IB.prod IG) (IB.prod IF)
         (fun x' : ManifoldTotalSpace G P ↦ chartedMk G F P (x', v)) x
         (hA.isEhresmannConnection.horizontalLift x w) =
-      hA.isEhresmannConnection_associatedHorizontal.horizontalLift (chartedMk G F P (x, v))
+      (hA.isEhresmannConnection_associatedHorizontal.horizontalLift (chartedMk G F P (x, v))
         (tangentSpaceCast IB (ManifoldTotalSpace.proj G P x)
-          (ManifoldTotalSpace.projContMDiffMap ∞ F (AssociatedBundle G P F) IB IF
-            (chartedMk G F P (x, v))) w) := by
+          (ManifoldTotalSpace.proj F (AssociatedBundle G P F) (chartedMk G F P (x, v)))
+          w)).val := by
   rw [(hA.isEhresmannConnectionHom_chartedMk v).mfderiv_horizontalLift
     hA.isEhresmannConnection hA.isEhresmannConnection_associatedHorizontal x w,
     mfderiv_id, ContinuousLinearMap.id_apply, tangentSpaceCast_apply]
