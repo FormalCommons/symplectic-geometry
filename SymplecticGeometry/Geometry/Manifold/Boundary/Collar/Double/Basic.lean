@@ -49,9 +49,6 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
 * `TauCeti.SmoothCollar.Double.bandInterval`, `Double.BandPiece`, `Double.bandIncl`: the
   interval `(-1, 1)`, the band `(-1, 1) × ∂W` re-modelled on `ℝⁿ⁺¹`, and its map into the
   double, one of the three pieces.
-* `TauCeti.SmoothCollar.Double.Piece`, `Double.piece`, `Double.pieceMap`: the three pieces, the
-  two copies `(𝓡∂ (n + 1)).interior W` of the interior and the band, as manifolds over `ℝⁿ⁺¹`,
-  with their maps into the double.
 * `TauCeti.SmoothCollar.Double.bandProj`: the projection of the band onto `∂W`.
 
 ## Main results
@@ -71,8 +68,7 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
   `isOpenEmbedding_bandIncl`, `isLocalDiffeomorph_bandIncl`: the band piece is the band map read
   on `(-1, 1) × ∂W`, and an open embedding and a local diffeomorphism.
 * `TauCeti.SmoothCollar.Double.range_inlInterior_union_range_inrInterior_union`: the three pieces
-  cover the double, as do the pieces (`iUnion_range_pieceMap`), each a local diffeomorphism
-  (`isLocalDiffeomorph_pieceMap`); `disjoint_range_inlInterior_inrInterior`; `range_inlInterior`,
+  cover the double; `disjoint_range_inlInterior_inrInterior`; `range_inlInterior`,
   `range_inrInterior`.
 * `TauCeti.SmoothCollar.Double.bandMap_mem_range_inlInterior_iff`,
   `bandMap_mem_range_inrInterior_iff`: the point `(s, x)` of the band lies on the first copy of
@@ -649,80 +645,6 @@ theorem isLocalDiffeomorph_bandIncl :
     (hg := isLocalDiffeomorph_seamCollar c _) |>.congr_of_eventuallyEq
     (.of_forall fun _ ↦ bandPt_eq_seamCollar c _)
 
-/-- The three pieces of the double: the two copies of the interior of `W`, and the band. -/
-inductive Piece
-  | inl | inr | band
-
-instance : Nonempty Piece := ⟨.inl⟩
-
-variable (n W) in
-/-- The manifold of a piece. -/
-@[expose]
-def piece : Piece → Type u
-  | .inl | .inr => (𝓡∂ (n + 1)).interior W
-  | .band => BandPiece n W
-
-/-- The topology of a piece. -/
-instance instTopologicalSpacePiece : ∀ j, TopologicalSpace (piece n W j)
-  | .inl | .inr => inferInstanceAs (TopologicalSpace ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (TopologicalSpace (BandPiece n W))
-
-/-- The charts of a piece, on `ℝⁿ⁺¹`. -/
-instance instChartedSpacePiece :
-    ∀ j, ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) (piece n W j)
-  | .inl | .inr => inferInstanceAs (ChartedSpace _ ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (ChartedSpace _ (BandPiece n W))
-
-/-- Each piece is a smooth manifold. -/
-instance instIsManifoldPiece : ∀ j, IsManifold (𝓡 (n + 1)) ∞ (piece n W j)
-  | .inl | .inr => inferInstanceAs (IsManifold _ ∞ ((𝓡∂ (n + 1)).interior W))
-  | .band => inferInstanceAs (IsManifold _ ∞ (BandPiece n W))
-
-/-- The map of a piece into the double. -/
-@[expose]
-def pieceMap : ∀ j, piece n W j → c.Double
-  | .inl => inlInterior c
-  | .inr => inrInterior c
-  | .band => bandIncl c
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-@[simp] theorem pieceMap_inl : pieceMap c .inl = inlInterior c := (rfl)
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-@[simp] theorem pieceMap_inr : pieceMap c .inr = inrInterior c := (rfl)
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-@[simp] theorem pieceMap_band : pieceMap c .band = bandIncl c := (rfl)
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-private theorem exists_pieceMap_eq (z : c.Double) : ∃ j y, pieceMap c j y = z := by
-  have h0 : (0 : ℝ) ∈ bandInterval := by simp
-  rcases exists_inl_or_inr c z with ⟨w, rfl⟩ | ⟨w, rfl⟩ <;>
-    by_cases hw : w ∈ (𝓡∂ (n + 1)).interior W
-  · exact ⟨.inl, ⟨w, hw⟩, rfl⟩
-  · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
-    exact ⟨.band, remodelDiffeomorph (endModelDiffeomorph n)
-      (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨0, h0⟩, ⟨w, hw⟩),
-      (bandIncl_remodelDiffeomorph c _).trans (bandMap_zero c ⟨w, hw⟩)⟩
-  · exact ⟨.inr, ⟨w, hw⟩, rfl⟩
-  · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
-    exact ⟨.band, remodelDiffeomorph (endModelDiffeomorph n)
-      (bandInterval × (𝓡∂ (n + 1)).boundary W) (⟨0, h0⟩, ⟨w, hw⟩),
-      ((bandIncl_remodelDiffeomorph c _).trans (bandMap_zero c ⟨w, hw⟩)).trans
-        (inl_coe_eq_inr c ⟨w, hw⟩)⟩
-
-omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
-/-- The three pieces cover the double. -/
-theorem iUnion_range_pieceMap : ⋃ j, range (pieceMap c (n := n) (W := W) j) = univ :=
-  eq_univ_of_forall fun z ↦ mem_iUnion.2 <| (exists_pieceMap_eq c z).imp fun _ ↦ id
-
-/-- Each piece is a smooth local diffeomorphism into the double. -/
-theorem isLocalDiffeomorph_pieceMap : ∀ j : Piece,
-    IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (pieceMap c j)
-  | .inl => isLocalDiffeomorph_inlInterior c
-  | .inr => isLocalDiffeomorph_inrInterior c
-  | .band => isLocalDiffeomorph_bandIncl c
-
 /-- The coordinates `(s, x)` of a point of the band, as a point of `ℝ × ∂W`. -/
 private def bandCoord : BandPiece n W → ℝ × (𝓡∂ (n + 1)).boundary W :=
   Prod.map Subtype.val id ∘ (remodelDiffeomorph (endModelDiffeomorph n) _).symm
@@ -759,12 +681,17 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The two copies of the interior of `W` and the band cover the double. -/
 theorem range_inlInterior_union_range_inrInterior_union :
     range (inlInterior c) ∪ range (inrInterior c) ∪ bandMap c '' (Ioo (-1) 1 ×ˢ univ) = univ := by
+  have h0 : (0 : ℝ) ∈ Ioo (-1) 1 := by norm_num
   refine eq_univ_of_forall fun z ↦ ?_
-  obtain ⟨j, y, rfl⟩ := exists_pieceMap_eq c z
-  cases j with
-  | inl => exact Or.inl (Or.inl (mem_range_self y))
-  | inr => exact Or.inl (Or.inr (mem_range_self y))
-  | band => exact Or.inr ⟨bandCoord y, bandCoord_mem y, bandMap_bandCoord c y⟩
+  rcases exists_inl_or_inr c z with ⟨w, rfl⟩ | ⟨w, rfl⟩ <;>
+    by_cases hw : w ∈ (𝓡∂ (n + 1)).interior W
+  · exact Or.inl (Or.inl ⟨⟨w, hw⟩, inlInterior_apply c _⟩)
+  · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
+    exact Or.inr ⟨(0, ⟨w, hw⟩), ⟨h0, trivial⟩, bandMap_zero c ⟨w, hw⟩⟩
+  · exact Or.inl (Or.inr ⟨⟨w, hw⟩, inrInterior_apply c _⟩)
+  · rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hw
+    exact Or.inr ⟨(0, ⟨w, hw⟩), ⟨h0, trivial⟩,
+      (bandMap_zero c ⟨w, hw⟩).trans (inl_coe_eq_inr c ⟨w, hw⟩)⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The two copies of the interior of `W` are disjoint in the double. -/
