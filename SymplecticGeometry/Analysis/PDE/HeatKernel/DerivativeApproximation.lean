@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Convolution
 public import TauCeti.Analysis.PDE.HeatKernel.Basic
 import TauCeti.Analysis.PDE.HeatKernel.ApproximateIdentity
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import TauCeti.Analysis.Calculus.ContDiff.Convolution
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Convolution
 
 /-!
 # Heat-kernel smoothing approximates a compactly supported map in `C^N`
@@ -23,14 +23,16 @@ approximate-identity theorem `TauCeti.tendstoUniformly_heatKernel_convolution` m
 
 The argument is that of Tau Ceti's
 `HasCompactSupport.tendstoUniformly_iteratedFDeriv_normed_convolution`, for normalized bump
-mollifiers, with the heat kernel in their place; the first step adapts its
-`HasCompactSupport.iteratedFDeriv_normed_convolution`.
+mollifiers, with the heat kernel in their place. The derivative formula is the case of the heat
+kernel of `HasCompactSupport.iteratedFDeriv_lsmul_convolution_right`.
 
 ## Main results
 
 * `TauCeti.iteratedFDeriv_heatKernel_convolution_right`: `Dᵏ (K_t ⋆ h) = K_t ⋆ Dᵏ h`.
 * `TauCeti.tendstoUniformly_iteratedFDeriv_heatKernel_convolution`: `Dᵏ (K_t ⋆ h) → Dᵏ h`
   uniformly on `E` as `t → 0⁺`, for each `k ≤ N`.
+* `TauCeti.eventually_norm_iteratedFDeriv_heatKernel_convolution_sub_lt`: for `ε > 0`, every
+  `t > 0` close enough to `0` makes all derivatives of order at most `r` `ε`-close everywhere.
 * `TauCeti.exists_pos_norm_iteratedFDeriv_heatKernel_convolution_sub_lt`: for `ε > 0` there is
   one `t > 0` at which all derivatives of order at most `r` are `ε`-close everywhere.
 
@@ -57,13 +59,8 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 smoothing `K_t ⋆ h` is the smoothing `K_t ⋆ Dᵏ h` of the `k`-th derivative of `h`. -/
 theorem iteratedFDeriv_heatKernel_convolution_right (hhc : HasCompactSupport h)
     (hh : ContDiff ℝ N h) (t : ℝ) {k : ℕ} (hk : k ≤ N) :
-    iteratedFDeriv ℝ k (heatKernel t ⋆ h) = heatKernel t ⋆ iteratedFDeriv ℝ k h := by
-  have hL : (compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F F).comp
-      (lsmul ℝ ℝ) = lsmul ℝ ℝ := by
-    ext a m
-    simp
-  rw [← hL]
-  exact hhc.iteratedFDeriv_convolution_right (lsmul ℝ ℝ)
+    iteratedFDeriv ℝ k (heatKernel t ⋆ h) = heatKernel t ⋆ iteratedFDeriv ℝ k h :=
+  hhc.iteratedFDeriv_lsmul_convolution_right
     (contDiff_heatKernel (k := 0) t).continuous.locallyIntegrable hh hk
 
 variable [CompleteSpace F]
@@ -83,24 +80,32 @@ theorem tendstoUniformly_iteratedFDeriv_heatKernel_convolution (hhc : HasCompact
       (BoundedContinuousFunction.ofNormedAddCommGroup _ hc C hC)
       ((hhc.iteratedFDeriv k).uniformContinuous_of_continuous hc)
 
+/-- For a compactly supported `C^r` map `h` and `ε > 0`, for every time `t > 0` close enough
+to `0`, every derivative of order at most `r` of the heat-kernel smoothing `K_t ⋆ h` is within `ε`
+of the corresponding derivative of `h`, at every point of `E`. -/
+theorem eventually_norm_iteratedFDeriv_heatKernel_convolution_sub_lt (hhc : HasCompactSupport h)
+    {r : ℕ} (hh : ContDiff ℝ r h) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ i ≤ r, ∀ x,
+      ‖iteratedFDeriv ℝ i (heatKernel t ⋆ h) x - iteratedFDeriv ℝ i h x‖ < ε := by
+  have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ i ∈ Finset.range (r + 1), ∀ x,
+      ‖iteratedFDeriv ℝ i (heatKernel t ⋆ h) x - iteratedFDeriv ℝ i h x‖ < ε := by
+    refine (Finset.eventually_all _).2 fun i hi ↦ ?_
+    have hi : (i : ℕ∞) ≤ r := by exact_mod_cast Finset.mem_range_succ_iff.1 hi
+    filter_upwards [Metric.tendstoUniformly_iff.1
+      (tendstoUniformly_iteratedFDeriv_heatKernel_convolution hhc hh hi) ε hε] with t ht x
+    rw [← dist_eq_norm, dist_comm]
+    exact ht x
+  filter_upwards [hev] with t ht i hi using ht i (Finset.mem_range_succ_iff.2 hi)
+
 /-- For a compactly supported `C^r` map `h` and `ε > 0`, there is a time `t > 0` at which every
 derivative of order at most `r` of the heat-kernel smoothing `K_t ⋆ h` is within `ε` of the
 corresponding derivative of `h`, at every point of `E`. -/
 theorem exists_pos_norm_iteratedFDeriv_heatKernel_convolution_sub_lt (hhc : HasCompactSupport h)
     {r : ℕ} (hh : ContDiff ℝ r h) {ε : ℝ} (hε : 0 < ε) :
     ∃ t > 0, ∀ i ≤ r, ∀ x,
-      ‖iteratedFDeriv ℝ i (heatKernel t ⋆ h) x - iteratedFDeriv ℝ i h x‖ < ε := by
-  have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t ∧ ∀ i ∈ Finset.range (r + 1), ∀ x,
-      ‖iteratedFDeriv ℝ i (heatKernel t ⋆ h) x - iteratedFDeriv ℝ i h x‖ < ε := by
-    refine (eventually_mem_nhdsWithin (s := Ioi 0) (a := 0)).and
-      ((Finset.eventually_all _).2 fun i hi ↦ ?_)
-    have hi : (i : ℕ∞) ≤ r := by exact_mod_cast Finset.mem_range_succ_iff.1 hi
-    filter_upwards [Metric.tendstoUniformly_iff.1
-      (tendstoUniformly_iteratedFDeriv_heatKernel_convolution hhc hh hi) ε hε] with t ht x
-    rw [← dist_eq_norm, dist_comm]
-    exact ht x
-  obtain ⟨t, ht, hall⟩ := hev.exists
-  exact ⟨t, ht, fun i hi ↦ hall i (Finset.mem_range_succ_iff.2 hi)⟩
+      ‖iteratedFDeriv ℝ i (heatKernel t ⋆ h) x - iteratedFDeriv ℝ i h x‖ < ε :=
+  ((eventually_norm_iteratedFDeriv_heatKernel_convolution_sub_lt hhc hh hε).and
+    self_mem_nhdsWithin).exists.imp fun _ h ↦ ⟨h.2, h.1⟩
 
 end TauCeti
 
