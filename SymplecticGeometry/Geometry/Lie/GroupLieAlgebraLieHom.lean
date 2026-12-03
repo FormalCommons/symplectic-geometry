@@ -17,12 +17,11 @@ import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 
 Tau Ceti states the Lie functor on smooth homomorphisms in two forms: `lieMap φ`, on
 left-invariant derivations, and `ContMDiffMonoidMorphism.groupLieAlgebraLieHom φ`, on the tangent
-spaces at `1`. Its exponential law is stated for `lieMap`, and its injectivity result for `mfderiv`
-at every point. This file restates both for `groupLieAlgebraLieHom`, the second for an injective
-`ContMDiffMonoidMorphism` and for the inclusion of a subgroup, and states there the naturality
-of the adjoint action. For a smooth homomorphism `ρ` into the units `Rˣ` of a complete normed
-real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at
-`1` of `g ↦ (ρ g : R)`.
+spaces at `1`. Its injectivity result is stated for `mfderiv` at every point. This file restates
+it for `groupLieAlgebraLieHom`, for an injective `ContMDiffMonoidMorphism` and for the inclusion
+of a subgroup, and states there the naturality of the adjoint action. For a smooth homomorphism
+`ρ` into the units `Rˣ` of a complete normed real algebra, it also identifies
+`ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at `1` of `g ↦ (ρ g : R)`.
 
 ## Main results
 
@@ -37,8 +36,8 @@ real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with t
 * `ContMDiffMonoidMorphism.mfderiv_val_apply_one`: for a smooth homomorphism `ρ` into `Rˣ`, the
   derivative at `1` of `g ↦ (ρ g : R)` is `ρ.groupLieAlgebraLieHom`, read in `R`.
 
-The exponential law is the tangent-space form of Tau Ceti's `map_lieExp` (Tau Ceti proves it
-privately, as `monoidHom_mulInvariantExp`); here it is derived from `map_lieExp`. Injectivity is
+The exponential law on the tangent space at `1` is Tau Ceti's
+`ContMDiffMonoidMorphism.map_mulInvariantExp`, which this file does not restate. Injectivity is
 the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker`; for
 a subgroup it is applied to the inclusion, made smooth by Tau Ceti's
 `ContinuousMonoidHom.toContMDiffMonoidMorphism`. The naturality of `Ad` restates Tau Ceti's
@@ -131,7 +130,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G' : Type*} [TopologicalSpace G'] [ChartedSpace H' G'] [Group G'] [LieGroup I' ∞ G']
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
-attribute [local instance] ContMDiffMul.boundarylessManifold
 
 namespace ContMDiffMonoidMorphism
 

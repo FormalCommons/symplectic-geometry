@@ -120,11 +120,8 @@ theorem isSemibasic_gaugeCurvature {n : ℕ∞ω}
 theorem isTensorialForm_gaugeCurvature
     (hA : IsConnectionForm A) :
     IsTensorialForm (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) where
-  mpullback_op_smul := hA.mpullback_op_smul_gaugeCurvature fun a b ↦ by
-    rw [GroupLieAlgebra.bracketL_def]
-    -- `GroupLieAlgebra IG G` is the model space `EG` by definition; `lieL_apply` reads `a` and `b`
-    -- in the Lie algebra, the goal in `EG`.
-    exact lieL_apply a b
+  mpullback_op_smul :=
+    hA.mpullback_op_smul_gaugeCurvature GroupLieAlgebra.bracketL_apply_eq_lie
   isSemibasic := hA.isSemibasic_gaugeCurvature
 
 end Tensorial
