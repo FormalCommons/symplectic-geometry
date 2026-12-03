@@ -64,7 +64,11 @@ The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
 
 * `SymplecticGeometry.contDiff_bentHandleLeaf_sqrt_sq`: `T` is smooth on all of `ℝ`, as it is
   constant for `s ≤ 1` (`SymplecticGeometry.bentHandleLeaf_sqrt_sq_of_le_one`), and its first
-  two derivatives vanish for `s < 1` (`SymplecticGeometry.deriv_bentHandleLeaf_sqrt_sq_of_lt_one`);
+  two derivatives vanish for `s < 1` (`SymplecticGeometry.deriv_bentHandleLeaf_sqrt_sq_of_lt_one`,
+  `SymplecticGeometry.iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one`);
+* `SymplecticGeometry.exists_bentHandleLeaf_sqrt_sq_deriv_bounds`: an absolute `A` with
+  `|T' s| ≤ 2` and `s |T'' s| ≤ A / γ²` where `s ≥ 0` and `T s ≤ γ²`, from the bounds on `σ'`
+  and on `σ σ''`;
 * `SymplecticGeometry.bentHandleLevel γ q = q.2 - T q.1`, smooth on `ℝ × ℝ`
   (`SymplecticGeometry.contDiff_bentHandleLevel`), unlike `shapeGraphOverR σ` at `t = 0`, with
   `∂/∂t = 1`, and with the slope `T'` and `κ = -T''` on its zero level
@@ -79,7 +83,8 @@ The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
   that on the handle `t ≤ γ²`, `s ≤ (1 + γ)²` the level of `bentHandleLevel γ ∘ shape` has the
   margin `c γ⁶` of `SymplecticGeometry.IsLeviPosLevelMarginAt`, by
   `SymplecticGeometry.IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape` with a bound
-  `B` of order `1 / γ²` on the slope and on `s |κ|`.
+  `B` of order `1 / γ²` on the slope and on `s |κ|`
+  (`SymplecticGeometry.exists_bentHandleLeaf_sqrt_sq_deriv_bounds`).
 
 ## References
 
@@ -362,14 +367,80 @@ theorem contDiff_bentHandleLeaf_sqrt_sq (hγ : γ ∈ Ioc 0 (1 / 100)) :
   · exact ((contDiff_bentHandleLeaf hγ).contDiffAt.comp s
       (contDiffAt_sqrt (by linarith))).pow 2
 
-/-- **The derivatives of the leaf over `s` near the core.** For `γ ∈ (0, 1 / 100]` and `s < 1`,
-the first and second derivatives of `s' ↦ bentHandleLeaf γ (√s') ^ 2` vanish at `s`. -/
+/-- **The slope of the leaf over `s` near the core.** For `γ ∈ (0, 1 / 100]` and `s < 1`, the
+derivative of `s' ↦ bentHandleLeaf γ (√s') ^ 2` vanishes at `s`. -/
 theorem deriv_bentHandleLeaf_sqrt_sq_of_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ} (hs : s < 1) :
-    deriv (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 ∧
-      iteratedDeriv 2 (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 := by
-  have he := bentHandleLeaf_sqrt_sq_eventuallyEq hγ hs
-  rw [he.deriv_eq, he.iteratedDeriv_eq, iteratedDeriv_const]
+    deriv (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 := by
+  rw [(bentHandleLeaf_sqrt_sq_eventuallyEq hγ hs).deriv_eq, deriv_const]
+
+/-- **The second derivative of the leaf over `s` near the core.** For `γ ∈ (0, 1 / 100]` and
+`s < 1`, the second derivative of `s' ↦ bentHandleLeaf γ (√s') ^ 2` vanishes at `s`. -/
+theorem iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) {s : ℝ}
+    (hs : s < 1) : iteratedDeriv 2 (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s = 0 := by
+  rw [(bentHandleLeaf_sqrt_sq_eventuallyEq hγ hs).iteratedDeriv_eq, iteratedDeriv_const]
   simp
+
+/-- **The derivatives of the leaf over `s` below the height `γ`.** There is an absolute `A > 0`
+such that for `γ ∈ (0, 1 / 100]`, `s ≥ 0` and `bentHandleLeaf γ (√s) ^ 2 ≤ γ ^ 2`, the leaf over
+`s`, `T s' = bentHandleLeaf γ (√s') ^ 2`, has `|T' s| ≤ 2` and `s |T'' s| ≤ A / γ ^ 2`. -/
+theorem exists_bentHandleLeaf_sqrt_sq_deriv_bounds :
+    ∃ A > 0, ∀ γ ∈ Ioc (0 : ℝ) (1 / 100), ∀ s : ℝ, 0 ≤ s → bentHandleLeaf γ (√s) ^ 2 ≤ γ ^ 2 →
+      |deriv (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s| ≤ 2 ∧
+        s * |iteratedDeriv 2 (fun s' ↦ bentHandleLeaf γ (√s') ^ 2) s| ≤ A / γ ^ 2 := by
+  obtain ⟨C₀, hC₀⟩ := exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le
+  refine ⟨3 + |C₀|, by positivity, fun γ hγ s hs₀ hσγ2 ↦ ?_⟩
+  have hγ₀ := hγ.1
+  have hγ₁ := hγ.2
+  set T : ℝ → ℝ := fun s' ↦ bentHandleLeaf γ (√s') ^ 2
+  set g := 1 / γ ^ 2 with hg
+  have hg₁ : 1 ≤ g := by
+    rw [hg, le_div_iff₀ (by positivity)]
+    nlinarith
+  rw [div_eq_mul_one_div]
+  rcases lt_or_ge s 1 with h1 | h1
+  · rw [deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1,
+      iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1]
+    simp only [abs_zero, mul_zero]
+    exact ⟨by norm_num, by positivity⟩
+  have hs' : 0 < s := by linarith
+  have hR1 : 1 ≤ √s := by rw [one_le_sqrt]; exact h1
+  have hσ : ContDiffAt ℝ 2 (bentHandleLeaf γ) (√s) :=
+    (contDiff_bentHandleLeaf hγ).contDiffAt.of_le (by simp)
+  have hd : deriv T s = _ := deriv_sq_comp_sqrt (hσ.differentiableAt two_ne_zero) hs'
+  have hd2 : iteratedDeriv 2 T s = _ := iteratedDeriv_two_sq_comp_sqrt hσ hs'
+  set R := √s
+  set σ := bentHandleLeaf γ R
+  set u := deriv (bentHandleLeaf γ) R
+  set w := iteratedDeriv 2 (bentHandleLeaf γ) R
+  have hσ₀ : 0 < σ := bentHandleLeaf_pos hγ R
+  have hσγ : σ ≤ γ := by nlinarith
+  obtain ⟨hu₀, hu₁⟩ := deriv_bentHandleLeaf_mem_Icc hγ R
+  have hσu : σ * u ≤ 2 := by
+    calc σ * u ≤ γ * (2 / γ) := mul_le_mul hσγ hu₁ hu₀ hγ₀.le
+      _ = 2 := by field_simp
+  have hu2 : u ^ 2 ≤ 4 * g := by
+    calc u ^ 2 ≤ (2 / γ) ^ 2 := pow_le_pow_left₀ hu₀ hu₁ 2
+      _ = 4 * g := by rw [hg]; ring
+  have hw : |σ * w| ≤ C₀ * g := by
+    have := hC₀ γ hγ R
+    rwa [hg, mul_one_div]
+  have hCg : C₀ * g ≤ |C₀| * g := mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)
+  have hv : 0 ≤ σ * u / R := by positivity
+  have hv₁ : σ * u / R ≤ 2 := (div_le_self (by positivity) hR1).trans hσu
+  have hsR : s = R ^ 2 := (sq_sqrt hs₀).symm
+  constructor
+  · rw [hd, abs_of_nonneg hv]
+    exact hv₁
+  · have e : s * iteratedDeriv 2 T s = u ^ 2 / 2 + σ * w / 2 - σ * u / R / 2 := by
+      rw [hd2, hsR]
+      field_simp
+      ring
+    rw [show s * |iteratedDeriv 2 T s| = |s * iteratedDeriv 2 T s| by
+      rw [abs_mul, abs_of_nonneg hs₀], e]
+    have hwa := abs_le.1 hw
+    rw [abs_le]
+    constructor <;> nlinarith
+
 
 /-! ### The level function -/
 
@@ -479,8 +550,8 @@ theorem isShapeLevelMarginAt_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q :
     (by simp [fderiv_bentHandleLevel_apply hγ]) hT hTq
     (Eventually.of_forall fun x ↦ by rw [hq, bentHandleLevel_def, sub_self]) hs ht]
   rcases lt_or_ge q.1 1 with h1 | h1
-  · obtain ⟨hd, hd2⟩ := deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1
-    rw [hd, hd2]
+  · rw [deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1,
+      iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1]
     have hε : 2 * (γ ^ 2 / 13) ≤ 1 := by nlinarith [hγ.1, hγ.2]
     refine ⟨by linarith, by linarith, ?_, ?_⟩ <;> nlinarith [mul_le_mul_of_nonneg_right hε ht.le]
   -- For `q.1 ≥ 1`, the margin of the leaf over `R`.
@@ -509,88 +580,39 @@ theorem isShapeLevelMarginAt_bentHandleLevel (hγ : γ ∈ Ioc 0 (1 / 100)) {q :
 `bentHandleLevel γ ∘ shape` through `p` has the margin `c γ⁶` of `IsLeviPosLevelMarginAt`.
 
 It is `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape` with the margin `γ² / 13` of
-`isShapeLevelMarginAt_bentHandleLevel` and the bound `B = (5 + |C₀|) / γ²` on the slope
-`c = σ σ' / R ≤ 2` and on `s |κ| = |f'' - f' / R| / 4`, `f = σ ²`, `σ = bentHandleLeaf γ`,
-with `C₀` the constant of `exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le`. -/
+`isShapeLevelMarginAt_bentHandleLevel` and the bound `B = (2 + A) / γ²` on the slope `c = T'` and
+on `s |κ| = s |T''|`, with `T s = bentHandleLeaf γ (√s) ^ 2` and `A` the constant of
+`exists_bentHandleLeaf_sqrt_sq_deriv_bounds`. -/
 theorem exists_isLeviPosLevelMarginAt_bentHandleLevel :
     ∃ c > 0, ∀ {k m : ℕ} {γ : ℝ}, γ ∈ Ioc 0 (1 / 100) →
       ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
         bentHandleLevel γ (shape p) = 0 → (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
         IsLeviPosLevelMarginAt (c * γ ^ 6) (bentHandleLevel γ ∘ shape) p := by
-  obtain ⟨C₀, hC₀⟩ := exists_abs_bentHandleLeaf_mul_iteratedDeriv_two_le
-  set A := 5 + |C₀|
-  have hA : 5 ≤ A := by linarith [abs_nonneg C₀]
+  obtain ⟨A₀, hA₀, hbounds⟩ := exists_bentHandleLeaf_sqrt_sq_deriv_bounds
+  set A := 2 + A₀
   refine ⟨1 / (130 * A ^ 2), by positivity, fun {k m γ} hγ p hp ht hs ↦ ?_⟩
   have hγ₀ := hγ.1
   have hγ₁ := hγ.2
   set q := shape p
-  set T : ℝ → ℝ := fun s ↦ bentHandleLeaf γ (√s) ^ 2
   have hs₀ : 0 ≤ q.1 := shape_fst_nonneg p
-  have hm := isShapeLevelMarginAt_bentHandleLevel hγ hs₀ hp
   obtain ⟨hc, hκ⟩ := slope_curvature_bentHandleLevel hγ hp
+  obtain ⟨hd, hd2⟩ := hbounds γ hγ q.1 hs₀ ((bentHandleLevel_eq_zero_iff.1 hp).trans_le ht)
   set g := 1 / γ ^ 2 with hg
   have hg₀ : 10000 ≤ g := by
     rw [hg, le_div_iff₀ (by positivity)]
     nlinarith
+  rw [div_eq_mul_one_div, ← hg] at hd2
   set B := A * g
-  -- The bounds on `c` and `s |κ|`.
-  have hbounds : |deriv T q.1| ≤ B ∧ q.1 * |-iteratedDeriv 2 T q.1| ≤ B := by
-    have hB : 0 ≤ B := by positivity
-    rcases lt_or_ge q.1 1 with h1 | h1
-    · obtain ⟨hd, hd2⟩ : deriv T q.1 = 0 ∧ iteratedDeriv 2 T q.1 = 0 :=
-        deriv_bentHandleLeaf_sqrt_sq_of_lt_one hγ h1
-      simp [hd, hd2, hB]
-    have hs' : 0 < q.1 := by linarith
-    have hR1 : 1 ≤ √q.1 := by rw [one_le_sqrt]; exact h1
-    have hσ : ContDiffAt ℝ 2 (bentHandleLeaf γ) (√q.1) :=
-      (contDiff_bentHandleLeaf hγ).contDiffAt.of_le (by simp)
-    have hd : deriv T q.1 = _ := deriv_sq_comp_sqrt (hσ.differentiableAt two_ne_zero) hs'
-    have hd2 : iteratedDeriv 2 T q.1 = _ := iteratedDeriv_two_sq_comp_sqrt hσ hs'
-    set R := √q.1
-    set σ := bentHandleLeaf γ R
-    set u := deriv (bentHandleLeaf γ) R
-    set w := iteratedDeriv 2 (bentHandleLeaf γ) R
-    have hσ₀ : 0 < σ := bentHandleLeaf_pos hγ R
-    have hσγ : σ ≤ γ := by
-      have hσq : σ ^ 2 = q.2 := bentHandleLevel_eq_zero_iff.1 hp
-      nlinarith
-    obtain ⟨hu₀, hu₁⟩ := deriv_bentHandleLeaf_mem_Icc hγ R
-    have hσu : σ * u ≤ 2 := by
-      calc σ * u ≤ γ * (2 / γ) := mul_le_mul hσγ hu₁ hu₀ hγ₀.le
-        _ = 2 := by field_simp
-    have hu2 : u ^ 2 ≤ 4 * g := by
-      calc u ^ 2 ≤ (2 / γ) ^ 2 := pow_le_pow_left₀ hu₀ hu₁ 2
-        _ = 4 * g := by rw [hg]; ring
-    have hw : |σ * w| ≤ C₀ * g := by
-      have := hC₀ γ hγ R
-      rwa [hg, mul_one_div]
-    have hCg : C₀ * g ≤ |C₀| * g := mul_le_mul_of_nonneg_right (le_abs_self C₀) (by positivity)
-    have hv : 0 ≤ σ * u / R := by positivity
-    have hv₁ : σ * u / R ≤ 2 := (div_le_self (by positivity) hR1).trans hσu
-    have hsR : q.1 = R ^ 2 := (sq_sqrt hs₀).symm
-    constructor
-    · rw [hd, abs_of_nonneg hv]
-      nlinarith
-    · have e : q.1 * iteratedDeriv 2 T q.1 = u ^ 2 / 2 + σ * w / 2 - σ * u / R / 2 := by
-        rw [hd2, hsR]
-        field_simp
-        ring
-      rw [abs_neg, show q.1 * |iteratedDeriv 2 T q.1| = |q.1 * iteratedDeriv 2 T q.1| by
-        rw [abs_mul, abs_of_nonneg hs₀], e]
-      have hwa := abs_le.1 hw
-      rw [abs_le]
-      constructor <;> nlinarith
   have hB1 : 1 ≤ B := by nlinarith
-  have hsB : q.1 ≤ B ^ 2 := by nlinarith
-  have htB : q.2 ≤ B ^ 2 := by nlinarith
   have e : γ ^ 2 / 13 / (10 * B ^ 2) = 1 / (130 * A ^ 2) * γ ^ 6 := by
     rw [show B = A * (1 / γ ^ 2) from rfl]
     field_simp
     ring
   rw [← e]
-  exact hm.isLeviPosLevelMarginAt_comp_shape
+  exact (isShapeLevelMarginAt_bentHandleLevel hγ hs₀ hp).isLeviPosLevelMarginAt_comp_shape
     ((contDiff_bentHandleLevel hγ).contDiffAt.of_le (by simp)) (by positivity) rfl rfl hB1
-    (by rw [hc]; exact hbounds.1) (by rw [hκ]; exact hbounds.2) hsB htB
+    (by rw [hc]; nlinarith) (by rw [hκ, abs_neg]; nlinarith) (by nlinarith) (by nlinarith)
+
 
 end SymplecticGeometry
 
