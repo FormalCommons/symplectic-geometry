@@ -4158,10 +4158,15 @@ containing `ι '' closedBall 0 1`:
     `log (2 * K) ≤ 47 / (10 * d ^ 2)`, with
     `ε = 1 / (8 * (1 + log (2 * K))) ≥ d ^ 2 / 50`; the cylinder of the
     profile has the margin `1 / 2`; the line with
-    `θ = 1 / 2`, `d ^ 2 / 8`; the join by the over-`R` width lemma with
+    `θ = 3 / 4`, `d ^ 2 / (8 * (1 + d ^ 2)) ≥ d ^ 2 / 50`, not
+    `θ = 1 / 2`: the hypothesis bounds the smoothed minimum, so where
+    the line is at most the profile plus the width `K * δ / 10` its
+    radius is at most `ℓ * d ^ 3 / 2 + 3 * K * δ / 20 ≤ 3 * ℓ * d ^ 3 / 4`
+    (`min_sub_le_smoothedMin`); the join by the over-`R` width lemma with
     `G = 3 / d` and `m = K * δ / 2`, whose cap
-    `1 / (2 * (1 + G ^ 2))` is at least `d ^ 2 / 20`. These over-`r`
-    margins are read over `R` by `isShapeLevelMarginAt_iff_of_curve`.
+    `1 / (2 * (1 + G ^ 2))` is at least `d ^ 2 / 20`. The over-`r`
+    margins of the Struwe piece and of the line are read over `R` by
+    `isShapeLevelMarginAt_shapeGraphOverR_iff_shapeGraph`.
     On 4 the margin is that of the profile at the same `R`, by
     `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`, since
     `x₁ * λ ≤ q * x₁ * δ₀`. Two lemmas of `ConvexShape/GraphMargin.lean`
@@ -7829,8 +7834,9 @@ containing `ι '' closedBall 0 1`:
         `m = ℓ` and `R = 2 * K * δ`: for `d ≥ 1 / 2`,
         `log (2 * K) ≤ log 2 + 16 ≤ 16.7`, so its conditions follow from
         `656 * K * δ ≤ ℓ` (`8 * 16.7 ^ (3 / 2) ≤ 546`), with
-        `ε ≥ 1 / (8 * 17.7) ≥ 1 / 150`; the line with `θ = 1 / 2`,
-        `d ^ 2 / (4 * (1 + d ^ 2)) ≥ 1 / 20`; the join with `G = 3 / d`
+        `ε ≥ 1 / (8 * 17.7) ≥ 1 / 150`; the line with `θ = 3 / 4` as
+        in #12494 (`3 * K * δ / 20 ≤ ℓ * d ^ 3 / 4` holds here too),
+        `d ^ 2 / (8 * (1 + d ^ 2)) ≥ 1 / 40`; the join with `G = 3 / d`
         and `m = K * δ / 2`, whose cap `d ^ 2 / (2 * (d ^ 2 + 9))` is at
         least `1 / 74`; the turn and the cylinder as in #12494, as
         `H - 7 * δ ≥ 0`. So the margin `d̄ ^ 2 / 50` of #12494 holds at
