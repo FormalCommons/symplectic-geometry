@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.SecondDerivative
@@ -154,11 +155,8 @@ theorem norm_fderiv_fderiv_comp_le_of_norm_fderiv_fst_snd_le [IsRCLikeNormedFiel
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd']
   have e2 : fderiv 𝕜 (fderiv 𝕜 φ) x v w =
       (fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).1)) x v w,
-        fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x v w) := by
-    have h1 := (ContinuousLinearMap.fst 𝕜 𝕜 𝕜).fderiv_fderiv_comp_apply hφ v w
-    have h2 := (ContinuousLinearMap.snd 𝕜 𝕜 𝕜).fderiv_fderiv_comp_apply hφ v w
-    simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd'] at h1 h2
-    rw [h1, h2]
+        fderiv 𝕜 (fderiv 𝕜 (fun y ↦ (φ y).2)) x v w) :=
+    fderiv_fderiv_prodMk_apply hφ.fst hφ.snd v w
   set B := fderiv 𝕜 (fderiv 𝕜 H) (φ x)
   set L := fderiv 𝕜 H (φ x)
   rw [TauCeti.fderiv_fderiv_comp_apply hH hφ, e1, e1, e2, B.apply_mk_eq_smul_add_smul,

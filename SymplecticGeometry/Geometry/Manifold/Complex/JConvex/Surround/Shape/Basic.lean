@@ -15,6 +15,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
 import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Analysis.InnerProductSpace.ProdL2
@@ -660,13 +661,8 @@ theorem fderiv_fderiv_shape_snd_apply
 theorem fderiv_fderiv_shape_apply (p v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     fderiv ℝ (fderiv ℝ shape) p v w =
       (fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p v w,
-        fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p v w) := by
-  have hs : ContDiffAt ℝ 2 shape p := contDiff_shape.contDiffAt
-  have h1 := (ContinuousLinearMap.fst ℝ ℝ ℝ).fderiv_fderiv_comp_apply hs v w
-  have h2 := (ContinuousLinearMap.snd ℝ ℝ ℝ).fderiv_fderiv_comp_apply hs v w
-  simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd'] at h1 h2
-  rw [h1, h2]
-
+        fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p v w) :=
+  fderiv_fderiv_prodMk_apply contDiff_shape.contDiffAt.fst contDiff_shape.contDiffAt.snd v w
 
 /-- For the norm of `ℂᵏ × ℂᵐ`, the maximum of the norms of the factors, the differential of `s` at
 `p` has norm at most `2 √s`. -/
