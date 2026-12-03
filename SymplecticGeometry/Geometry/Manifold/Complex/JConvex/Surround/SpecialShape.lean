@@ -46,8 +46,10 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   (`SymplecticGeometry.tendsto_deriv_of_eqOn_struweShape`), and one that is continuous on
   `(δ, ∞)` and agrees with it on `[δ, u)` is continuous on `[δ, ∞)`
   (`SymplecticGeometry.continuousOn_Ici_of_eqOn_struweShape`). For `δ ≠ 0` it is the shape of
-  width `1` rescaled by `δ` (`SymplecticGeometry.struweShape_eq_mul_struweShape_one`). The shape
-  of width `1` rises by at most `√2 * √(r ^ 2 - 1)` from `1` to `r ≥ 1`
+  width `1` rescaled by `δ` (`SymplecticGeometry.struweShape_eq_mul_struweShape_one`), so that
+  its value at `δ` is `c` less `δ` times the rise of the shape of width `1` from `1` to `K`
+  (`SymplecticGeometry.struweShape_apply_self`). The shape of width `1` rises by at most
+  `√2 * √(r ^ 2 - 1)` from `1` to `r ≥ 1`
   (`SymplecticGeometry.struweShape_sub_struweShape_one_mem_Icc`).
 * `SymplecticGeometry.isConvexShapeAt_struweShape_of_lt`: at `r > δ`, Struwe's shape is an
   `i`-convex shape once its value at `r` exceeds `r √L` and `2 r √L³`, with `L = log (r / δ)`.
@@ -177,6 +179,18 @@ theorem struweShape_eq_mul_struweShape_one {δ : ℝ} (hδ : δ ≠ 0) (K c : �
   have h := integral_comp_div (fun u ↦ 1 / √(log u)) hδ (a := K * δ) (b := r)
   simp only [struweShape_def, mul_one, div_one]
   rw [h, mul_div_cancel_right₀ _ hδ, smul_eq_mul, mul_add, mul_div_cancel₀ _ hδ]
+
+/-- For `δ ≠ 0`, Struwe's shape with value `c` at `K δ` takes the value
+`c - δ * struweShape 1 1 0 K` at `δ`: it rises from `δ` to `K δ` by `δ` times the rise of the shape
+of width `1` from `1` to `K`. -/
+theorem struweShape_apply_self {δ : ℝ} (hδ : δ ≠ 0) (K c : ℝ) :
+    struweShape δ K c δ = c - δ * struweShape 1 1 0 K := by
+  have e := congrFun (struweShape_eq_mul_struweShape_one hδ K c) δ
+  rw [div_self hδ] at e
+  rw [e]
+  simp only [struweShape_def, mul_one]
+  rw [intervalIntegral.integral_symm, zero_add, mul_add, mul_div_cancel₀ _ hδ]
+  ring
 
 section Struwe
 
