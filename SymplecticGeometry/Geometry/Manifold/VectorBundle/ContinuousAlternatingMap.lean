@@ -142,10 +142,8 @@ theorem contMDiff_continuousAlternatingMap_bundle_of_inCoordinates_eq_const {n :
   intro a
   rw [contMDiffAt_continuousAlternatingMap_bundle]
   refine ⟨contMDiffAt_id, (contMDiffAt_const (c := c a)).congr_of_eventuallyEq ?_⟩
-  filter_upwards [(trivializationAt F₁ V₁ a).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt F₁ V₁ a),
-    (trivializationAt G W a).open_baseSet.mem_nhds
-      (FiberBundle.mem_baseSet_trivializationAt G W a)] with x hx₁ hx₂
+  filter_upwards [FiberBundle.eventually_mem_baseSet_trivializationAt F₁ V₁ a,
+    FiberBundle.eventually_mem_baseSet_trivializationAt G W a] with x hx₁ hx₂
   exact hϕ a x hx₁ hx₂
 
 end SymplecticGeometry

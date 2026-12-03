@@ -126,7 +126,7 @@ theorem curveConcat_comp_smoothTransition_apply_eq_trans_reparam [TopologicalSpa
   have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
     rw [Path.extend_apply _ hr, hp₂]
   have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
-    ⟨Real.smoothTransition.nonneg r, Real.smoothTransition.le_one r⟩
+    unitInterval.coe_smoothTransition r ▸ (unitInterval.smoothTransition r).property
   have hs := (Path.transReparam id id t).property
   rw [Path.coe_reparam, comp_apply, Path.trans_apply]
   rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
@@ -368,7 +368,7 @@ theorem loopConcat_apply_eq_collaredTrans [TopologicalSpace X] {x y : X} {γ₁ 
   have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
     rw [Path.extend_apply _ hr, hp₂]
   have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
-    ⟨Real.smoothTransition.nonneg r, Real.smoothTransition.le_one r⟩
+    unitInterval.coe_smoothTransition r ▸ (unitInterval.smoothTransition r).property
   rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
   · rw [Path.collaredTrans_apply_of_le _ _ ht, loopConcat_of_le _ _ t.property.1 ht,
       hext₁ _ (hβ _)]
