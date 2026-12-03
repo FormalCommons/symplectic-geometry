@@ -160,20 +160,12 @@ private lemma exists_orderIso_reparam {g₀ : ℝ → ℝ} {κ l A c₀ x₁ : �
   have hg₀s : ContDiff ℝ ∞ fun x ↦ κ + l * exp (A * x) := by fun_prop
   have hg₀c : ConvexOn ℝ (Ici c₀) fun x ↦ κ + l * exp (A * x) :=
     (convexOn_const_add_mul_exp hl).subset (subset_univ _) (convex_Ici _)
-  obtain ⟨e, he, hes⟩ :=
+  obtain ⟨e, he, hed, hes, h1, hes', h2⟩ :=
     exists_orderIso_ite_smoothedMax (n := ⊤) one_pos hg₀c hg₀s ENat.top_ne_zero hc₀
-  have hed : ContDiff ℝ ∞ e := by rw [he]; exact contDiff_ite_smoothedMax one_pos hg₀s hc₀
-  have hed' : ∀ x, 0 < deriv e x := fun x ↦ by
-    rw [he]
-    exact zero_lt_one.trans_le
-      (one_le_deriv_ite_smoothedMax one_pos hg₀c (hg₀s.differentiable (by simp)) hc₀ x)
   refine ⟨e, fun x hx ↦ by rw [he]; simp [not_lt.2 hx], fun x hx ↦ by rw [he]; simp [hx],
-    fun x hx ↦ ?_, hed, hed', fun x ↦ ?_, hes,
-    fun y ↦ OrderIso.deriv_symm_pos e (hed' _)⟩
-  · rw [he]
-    exact ite_smoothedMax_eq_right one_pos hg₀c hc₀.le hx₁ hgx₁ hx
-  · rw [he]
-    exact iteratedDeriv_two_ite_smoothedMax_nonneg one_pos hg₀c (hg₀s.of_le (by simp)) hc₀ x
+    fun x hx ↦ ?_, hed, fun x ↦ zero_lt_one.trans_le (h1 x), h2 le_top, hes, hes'⟩
+  rw [he]
+  exact ite_smoothedMax_eq_right one_pos hg₀c hc₀.le hx₁ hgx₁ hx
 
 /-- Where `t ≤ γe ²`, the model handle function is at most `a γe ²`. -/
 private lemma modelHandle_le_of_snd_le {a γe : ℝ} (ha : 0 ≤ a)
