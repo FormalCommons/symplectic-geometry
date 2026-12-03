@@ -128,13 +128,7 @@ theorem singularRelativeCap_localHomologyCross (x : X) (y : Y) {p q n : ℕ} (h 
           (o ⊗ₜ z)) := by
     rw [← localHomologyCross_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv_apply
       x y p q (p + q) rfl]
-    -- The multiplication of the coefficients and its inverse cancel.
-    have hc := TopPair.singularHomologyCoefficientMap_comp (ModuleCat.uliftTensorSelfIso ℤ).inv
-      (ModuleCat.uliftTensorSelfIso ℤ).hom
-      (TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) (p + q)
-    rw [Iso.inv_hom_id, TopPair.singularHomologyCoefficientMap_id] at hc
-    exact ConcreteCategory.congr_hom hc _
+    exact (TopPair.singularHomologyCoefficientMap_inv_hom_id_apply _ _ _ _).symm
   rw [hback]
   exact TopCat.singularRelativeCap_singularHomologyCrossRelPair_ulift isOpen_compl_singleton
     isOpen_compl_singleton u o z

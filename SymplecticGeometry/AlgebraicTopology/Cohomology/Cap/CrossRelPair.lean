@@ -258,15 +258,8 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
     -- The two sides differ only in instance arguments, which `rw` does not unfold.
     with_reducible_and_instances rfl
-  -- The multiplication of the homology coefficients and its inverse cancel.
-  have hc : ∀ z, (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
-      (ModuleCat.uliftTensorSelfIso ℤ).inv (p + q)
-      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
-        (ModuleCat.uliftTensorSelfIso ℤ).hom (p + q) z) = z := fun z ↦ by
-    rw [← ModuleCat.comp_apply, ← TopPair.singularHomologyCoefficientMap_comp,
-      Iso.hom_inv_id, TopPair.singularHomologyCoefficientMap_id, ModuleCat.id_apply]
   rw [← hα, hcap, TopPair.singularHomologyCoefficientMap_id, Category.comp_id,
-    ModuleCat.comp_apply, hc,
+    ModuleCat.comp_apply, TopPair.singularHomologyCoefficientMap_hom_inv_id_apply,
     singularRelativeCap_singularHomologyCrossRelPair_of_linearInt hA hB,
     TopPair.singularKronecker_def, TauCeti.ChainComplex.kronecker_coefficient_naturality,
     ModuleCat.comp_apply, TauCeti.integralCoeffIso_hom_apply, TopPair.singularKronecker_def]

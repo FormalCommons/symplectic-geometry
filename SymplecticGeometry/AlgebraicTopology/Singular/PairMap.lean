@@ -65,6 +65,13 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   chains of the ambient space are natural in the coefficient object.
 * `TopPair.homologyMap_comp_singularHomologyπFst`, `TopPair.singularHomologyπFst_naturality`: the
   same on homology.
+* `TopPair.singularHomologyπFst_coefficient_naturality`: the map from the homology of the ambient
+  space to the relative homology is natural in the coefficient object; this is Tau Ceti's
+  `SSetPair.homologyπ_coefficient_naturality` for the simplicial pair of `P`.
+* `TopPair.singularHomologyCoefficientMap_hom_inv_id`,
+  `TopPair.singularHomologyCoefficientMap_inv_hom_id`: the changes of coefficients along an
+  isomorphism and its inverse cancel, as Tau Ceti's `twistedHomologyCoefficientMap_hom_inv_id` and
+  `twistedHomologyCoefficientMap_inv_hom_id` do for twisted homology.
 * `TopPair.excisionMap_fst`: the ambient map of the excision map is the inclusion of `A`.
 * `TopPair.interPairMapOfSubset_eq_ofSubsetMap`: `TopPair.interPairMapOfSubset` as the map of
   subspace pairs induced by the inclusion of `A`.
@@ -357,7 +364,39 @@ lemma homologyMap_singularChainComplexπFst (n : ℕ) :
       P.singularHomologyπFst R n :=
   (rfl)
 
+/-- The map from the singular homology of the ambient space `P.fst` to the relative singular
+homology of `P` is natural in the coefficient object. -/
+@[reassoc, elementwise]
+lemma singularHomologyπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) (n : ℕ) :
+    HomologicalComplex.homologyMap
+        (((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj P.fst)) n ≫
+        P.singularHomologyπFst N n =
+      P.singularHomologyπFst M n ≫ P.singularHomologyCoefficientMap φ n :=
+  SSetPair.homologyπ_coefficient_naturality (toSSetPair.obj P) φ n
+
 end Fst
+
+section CoefficientMap
+
+variable {M N : C} (P : TopPair.{w})
+
+/-- The changes of coefficients of relative singular homology along an isomorphism `e : M ≅ N`
+and along its inverse compose to the identity of `Hₙ(P; M)`. -/
+@[reassoc (attr := simp), elementwise]
+lemma singularHomologyCoefficientMap_hom_inv_id (e : M ≅ N) (n : ℕ) :
+    P.singularHomologyCoefficientMap e.hom n ≫ P.singularHomologyCoefficientMap e.inv n =
+      𝟙 _ := by
+  rw [← singularHomologyCoefficientMap_comp, e.hom_inv_id, singularHomologyCoefficientMap_id]
+
+/-- The changes of coefficients of relative singular homology along the inverse of an
+isomorphism `e : M ≅ N` and along `e` compose to the identity of `Hₙ(P; N)`. -/
+@[reassoc (attr := simp), elementwise]
+lemma singularHomologyCoefficientMap_inv_hom_id (e : M ≅ N) (n : ℕ) :
+    P.singularHomologyCoefficientMap e.inv n ≫ P.singularHomologyCoefficientMap e.hom n =
+      𝟙 _ := by
+  rw [← singularHomologyCoefficientMap_comp, e.inv_hom_id, singularHomologyCoefficientMap_id]
+
+end CoefficientMap
 
 section OfSubset
 
