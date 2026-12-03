@@ -228,6 +228,17 @@ theorem finrank_unitaryFrame_inf_horizontal (U : unitaryGroup ι ℂ) :
     ← Submodule.map_inf _ (complexToRealEuclideanIsometry ι).injective,
     LinearEquiv.finrank_map_eq]
 
+/-- The intersection of the Lagrangians framed by `U` and `V` has the dimension of the
+intersection of Tau Ceti's real images `U ℝⁿ` and `V ℝⁿ`. -/
+theorem finrank_unitaryFrame_inf_unitaryFrame (U V : unitaryGroup ι ℂ) :
+    Module.finrank ℝ
+        ↥((unitaryFrame U : Submodule ℝ (StdSpace ι)) ⊓
+          (unitaryFrame V : Submodule ℝ (StdSpace ι))) =
+      Module.finrank ℝ ↥((U : Matrix ι ι ℂ).realImage ⊓ (V : Matrix ι ι ℂ).realImage) := by
+  rw [coe_unitaryFrame_eq_map, coe_unitaryFrame_eq_map,
+    ← Submodule.map_inf _ (complexToRealEuclideanIsometry ι).injective,
+    LinearEquiv.finrank_map_eq]
+
 /-- The Lagrangian framed by `U` is spanned by the columns of the real `2n × n` matrix
 `fromRows (Re U) (Im U)`. -/
 theorem coe_unitaryFrame (U : unitaryGroup ι ℂ) :
