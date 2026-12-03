@@ -38,7 +38,8 @@ with slope `s` there. For `0 ≤ s` its slope lies in `[0, s]`, and for `a ≤ b
 slope is monotone and the second derivative lies in `[0, 2 s / (b - a)]`
 (`Real.deriv_deriv_concaveTruncationRamp_le`). For `0 ≤ s`, the bounds above place the ramp
 between `0` and `s (x - a) ^ 2 / (b - a)` when `a ≤ b`, above `s (x - b)` when `a < b`, and
-below `s (x - a)` from `a` on.
+below `s (x - a)` from `a` on. For `0 ≤ s` the ramp is monotone
+(`Real.monotone_concaveTruncationRamp`).
 
 The bounds on `τ` come from
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`, and the
@@ -209,6 +210,12 @@ theorem deriv_concaveTruncationRamp_mem_Icc (hs : 0 ≤ s) (a b x : ℝ) :
   rw [deriv_concaveTruncationRamp]
   exact ⟨mul_nonneg hs (smoothTransition.nonneg _),
     mul_le_of_le_one_right hs (smoothTransition.le_one _)⟩
+
+/-- For `0 ≤ s`, the concave-truncation ramp is monotone. -/
+theorem monotone_concaveTruncationRamp (hs : 0 ≤ s) (a b : ℝ) :
+    Monotone (concaveTruncationRamp a b s) :=
+  monotone_of_deriv_nonneg (differentiable_concaveTruncationRamp a b s)
+    fun x ↦ (deriv_concaveTruncationRamp_mem_Icc hs a b x).1
 
 /-- For `a ≤ b` and `0 ≤ s`, the slope of the concave-truncation ramp is monotone. -/
 theorem monotone_deriv_concaveTruncationRamp (hab : a ≤ b) (hs : 0 ≤ s) :
