@@ -1402,13 +1402,10 @@ as Tau Ceti's `TauCeti.SchottkyDouble` is, so its topology (`DoubleAlong.inl`,
 `DoubleAlong.inr`, `inl_coe_eq_inr`, `inl_eq_inr_iff`, compactness,
 `isClosedEmbedding_inl`, `isOpenEmbedding_inl_compl`,
 `disjoint_image_compl`, `t2Space`, with their `inr` forms) is cited, not
-proved again. Its smooth structure is glued from open embeddings by
-`TauCeti.chartedSpaceOfIsOpenEmbedding` and
-`TauCeti.isManifold_chartedSpaceOfIsOpenEmbedding`
-(`Geometry/Manifold/Gluing/Basic.lean`), with the band read in collar
-coordinates as `TauCeti.SmoothCollar.WithEnd` reads its end in
-`Boundary/Collar/End.lean`; 18d–18g hold in every dimension, as `End.lean`
-does.
+proved again. Its smooth structure is Tau Ceti's
+`TauCeti.BoundaryPushout.chartedSpace` and `TauCeti.BoundaryPushout.isManifold`
+(`Geometry/Manifold/Gluing/Boundary.lean`), with `c` on both sides;
+18d–18g hold in every dimension, as `End.lean` does.
 
 18a. **Boundary degrees under homeomorphisms.**
     `TauCeti.HomologicalOrientation.boundaryDegree_comp_homeomorph` in
@@ -1455,8 +1452,9 @@ does.
     at `v` is the first at `T x v`. Can start at once.
 18d. **The double along a collar.**
     `Geometry/Manifold/Boundary/Collar/Double/Basic.lean`:
-    `TauCeti.SmoothCollar.Double c`, a `def` for
-    `DoubleAlong ((𝓡∂ (n + 1)).boundary W)` that keeps `c`, in the universe of
+    `TauCeti.SmoothCollar.Double c`, a `def` for Tau Ceti's
+    `BoundaryPushout e.toHomeomorph`, for `e` the identity diffeomorphism
+    `Diffeomorph.refl` of `∂W`, that keeps `c`, in the universe of
     `W`. The band map `Double.bandMap : ℝ × ∂W → c.Double` (as
     `WithEnd.endMap`)
     sends `(s, x)` to `Double.inl c (c (x, -s))` for `s ∈ (-1, 0]` and
@@ -1467,18 +1465,19 @@ does.
     interior of `W` (Tau Ceti's charted interior `(𝓡∂ (n + 1)).interior W`), embedded twice by
     `Double.inlInterior` and `Double.inrInterior`, `Double.inl` and
     `Double.inr` on the interior (`inlInterior_apply`,
-    `inrInterior_apply`), open embeddings by `isOpenEmbedding_inl_compl`
-    and `isOpenEmbedding_inr_compl` (the interior is the complement of the
-    closed boundary, `ModelWithCorners.isClosed_boundary`), and the band
+    `inrInterior_apply`), open embeddings by
+    `BoundaryPushout.isOpenEmbedding_inl_interior` and
+    `BoundaryPushout.isOpenEmbedding_inr_interior`, and the band
     `(-1, 1) × ∂W` re-modelled on `ℝⁿ⁺¹`
     (`SymplecticGeometry.Remodel`), embedded by `bandMap`. They cover
-    `c.Double`, and their transition maps are smooth: between an interior
-    copy and the band they are `c` and its inverse read in
-    `TauCeti.SmoothCollar.interiorCoord`, with the sign of `s` flipped
-    on the first copy. So `chartedSpaceOfIsOpenEmbedding` and
-    `isManifold_chartedSpaceOfIsOpenEmbedding` make `c.Double` a smooth
-    manifold over `𝓡 (n + 1)`. Then `isLocalDiffeomorph_inlInterior`,
-    `isLocalDiffeomorph_inrInterior`, `isLocalDiffeomorphOn_bandMap` on
+    `c.Double`. Its smooth structure over `𝓡 (n + 1)` is Tau Ceti's
+    `BoundaryPushout.chartedSpace c c e` with `BoundaryPushout.isManifold`.
+    Then `isLocalDiffeomorph_inlInterior` and
+    `isLocalDiffeomorph_inrInterior`, from
+    `BoundaryPushout.isLocalDiffeomorph_inl_interior` and
+    `isLocalDiffeomorph_inr_interior`, `isLocalDiffeomorph_bandIncl`, from
+    `BoundaryPushout.isLocalDiffeomorph_seamCollar` (the band point `(s, x)`
+    is the seam collar at `(x, -s)`), `isLocalDiffeomorphOn_bandMap` on
     `Ioo (-1) 1 ×ˢ univ`, the cover by the three ranges, and
     `Double.bandProj : c.Double → ∂W` for nonempty `∂W`, smooth on the band,
     with `bandProj (bandMap (s, x)) = x` for `s ∈ (-1, 1)`. Can start at once.

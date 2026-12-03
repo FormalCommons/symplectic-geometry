@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
 import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
+import TauCeti.Topology.LocallyConstant.Basic
 
 /-!
 # Flat families of fibre classes
@@ -361,9 +362,8 @@ theorem IsSymplectic.isLocallyConstant_fiberClass (h : hD.IsSymplectic A σ)
     (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ) (b₀ : B) {k : ℕ}
     (c : deRhamCohomology IF F k) (p : B) :
     IsLocallyConstant fun b : (A.trivAt p).baseSet ↦ h.fiberClass hfp hA b₀ c p b b.property :=
-  (IsLocallyConstant.iff_eventually_eq _).2 fun b ↦
-    ((continuous_subtypeVal.tendsto b).eventually
-      (h.eventually_fiberClass_eq hfp hA hL b₀ c b.property)).mono fun _ ⟨_, hb'⟩ ↦ hb'
+  .of_eventually_subtype fun b ↦
+    (h.eventually_fiberClass_eq hfp hA hL b₀ c b.property).mono fun _ ⟨_, hb'⟩ _ ↦ hb'
 
 /-- **A one-form representing the fibre classes.** Let `D` be a symplectic smooth Ehresmann
 connection on a proper map with a smooth atlas `A`, over a σ-compact base, such that every smooth

@@ -97,10 +97,10 @@ variable {f h : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
 real derivative. -/
 theorem quotientDelJet_eq_prodMk (f h : EuclideanSpace ℂ σ → ℂ) :
     quotientDelJet f h = fun y ↦ (quotientDel f h y,
-      ContinuousLinearMap.complexLinearPartCLM (fderiv ℝ (quotientDel f h) y)) :=
+      ContinuousLinearMap.complexLinearPartL (fderiv ℝ (quotientDel f h) y)) :=
   funext fun y ↦ by
     rw [quotientDelJet_def, wirtingerDeriv_eq_complexLinearPart,
-      ContinuousLinearMap.complexLinearPartCLM_apply]
+      ContinuousLinearMap.complexLinearPartL_apply]
 
 /-- Where `f` and `h` are `C^(m+2)` and `h` does not vanish, `quotientDelJet f h` is `C^m`. -/
 theorem contDiffAt_quotientDelJet {m n : WithTop ℕ∞} (hf : ContDiffAt ℝ n f z)
@@ -162,10 +162,10 @@ theorem exists_norm_fderiv_quotientDelJet_le_jetNormAt :
   have hd₁ : DifferentiableAt ℝ (fderiv ℝ F) z :=
     (hF₂.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hU : HasFDerivAt (quotientDelJet f h) ((fderiv ℝ F z).prod
-      (ContinuousLinearMap.complexLinearPartCLM ∘L fderiv ℝ (fderiv ℝ F) z)) z := by
+      (ContinuousLinearMap.complexLinearPartL ∘L fderiv ℝ (fderiv ℝ F) z)) z := by
     rw [quotientDelJet_eq_prodMk]
     exact hd₀.hasFDerivAt.prodMk
-      ((ContinuousLinearMap.complexLinearPartCLM (E := EuclideanSpace ℂ σ)
+      ((ContinuousLinearMap.complexLinearPartL (E := EuclideanSpace ℂ σ)
         (F := EuclideanSpace ℂ σ)).hasFDerivAt.comp z hd₁.hasFDerivAt)
   -- The `2`-jet norm of `F` is `‖F z‖ + ‖DF z‖ + ‖D²F z‖`.
   have hJ : jetNormAt ℝ 2 F z = ‖F z‖ + (‖fderiv ℝ F z‖ + ‖fderiv ℝ (fderiv ℝ F) z‖) := by
@@ -173,10 +173,10 @@ theorem exists_norm_fderiv_quotientDelJet_le_jetNormAt :
   have h₀ := norm_nonneg (F z)
   have h₁ := norm_nonneg (fderiv ℝ F z)
   have h₂ := norm_nonneg (fderiv ℝ (fderiv ℝ F) z)
-  have hP : ‖(ContinuousLinearMap.complexLinearPartCLM :
+  have hP : ‖(ContinuousLinearMap.complexLinearPartL :
       (EuclideanSpace ℂ σ →L[ℝ] EuclideanSpace ℂ σ) →L[ℝ] _)‖ ≤ 1 :=
-    ContinuousLinearMap.norm_complexLinearPartCLM_le
-  have h₃ := (ContinuousLinearMap.complexLinearPartCLM :
+    ContinuousLinearMap.norm_complexLinearPartL_le
+  have h₃ := (ContinuousLinearMap.complexLinearPartL :
       (EuclideanSpace ℂ σ →L[ℝ] EuclideanSpace ℂ σ) →L[ℝ] _).opNorm_comp_le
     (fderiv ℝ (fderiv ℝ F) z)
   rw [hU.fderiv, ContinuousLinearMap.opNorm_prod, Prod.norm_def, hJ]

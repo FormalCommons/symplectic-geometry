@@ -458,7 +458,7 @@ derivative $D s(x):T_xX\to E'_x$, read in any trivialization, is onto):
   base modelled directly on a normed space, with chosen trivializations,
   surjectivity and complemented kernels as data; a base over a general
   boundaryless model `J` is first carried to Tau Ceti's
-  `BoundarylessModel J X`, as `Geometry/Manifold/RegularValue/Level.lean`
+  `BoundarylessModel J X`, as `Geometry/Manifold/RegularValue/Level/Basic.lean`
   does for level sets, and `ofTransverseSection` takes the order `hm : m ≠ 0`,
   the smoothness `hsm` of the section, its transversality `hs` and the
   dimension `hE` of the model; the choices are made once from `hs`.

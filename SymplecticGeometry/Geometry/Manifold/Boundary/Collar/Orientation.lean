@@ -261,16 +261,12 @@ theorem orientationSign_eq_neg_one_pow (hk : k ≠ 0)
       ((boundaryOrientation o).prod (normalIioOpensOrientation 1)) o c q = (-1) ^ (n + 1) := by
   obtain ⟨y, t⟩ := q
   -- The slice `{y} × [0, 1)` is preconnected, as `[0, 1)` is.
-  let h := homeomorphNormalIioOpens 1
-  have : PreconnectedSpace (Ico (0 : ℝ) 1) := Subtype.preconnectedSpace isPreconnected_Ico
-  have hS : IsPreconnected (range fun s ↦ (y, h.symm s)) :=
-    isPreconnected_range (continuous_const.prodMk h.symm.continuous)
-  have hmem (s : normalIioOpens 1) : (y, s) ∈ range fun s ↦ (y, h.symm s) :=
-    ⟨h s, congrArg (y, ·) (h.symm_apply_apply s)⟩
+  have hS : IsPreconnected (range fun s : normalIioOpens 1 ↦ (y, s)) :=
+    isPreconnected_range (continuous_const.prodMk continuous_id)
   refine (hS.orientationSign_eq
     (fun p _ ↦ (c.contMDiff p).of_le (ENat.one_le_iff_ne_zero_withTop.2 hk))
-    (fun p _ ↦ (c.isLocalDiffeomorph p).isInvertible_mfderiv hk) (hmem t)
-    (hmem (normalIioOpensZero one_pos))).trans ?_
+    (fun p _ ↦ (c.isLocalDiffeomorph p).isInvertible_mfderiv hk) (mem_range_self t)
+    (mem_range_self (normalIioOpensZero one_pos))).trans ?_
   exact c.orientationSign_mk_normalIioOpensZero o hk y
 
 /-- When `n` is odd, as for surfaces, a smooth collar preserves orientation at every point, from

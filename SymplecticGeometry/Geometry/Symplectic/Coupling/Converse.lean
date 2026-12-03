@@ -390,10 +390,9 @@ theorem interior_couplingField_mpullback
   have h := (hμ.isHamiltonianVectorField circlePeriodOneGenerator).mpullback hψ
     (fun x ↦ hμ.mdifferentiableAt _ (ψ x)) (by simpa only [InfinitesimalAction.fundamental_apply])
   have hcomp : ((fun x ↦ (-μ x) circlePeriodOneGenerator) ∘ ψ) =
-      (-1 : ℝ) • fun x : ManifoldTotalSpace Circle P × Icc a b ↦ (x.2 : ℝ) :=
+      fun x : ManifoldTotalSpace Circle P × Icc a b ↦ -(x.2 : ℝ) :=
     funext fun x ↦ by simp [hH]
-  rwa [hcomp, SmoothTwoForm.isHamiltonianVectorField_iff_interior_eq, RoughForm.ofFunction_smul,
-    mextDeriv_smul, neg_one_smul] at h
+  rwa [hcomp, isHamiltonianVectorField_couplingField_iff] at h
 
 /-- **The pull-back of an invariant form with a moment map is a coupling form.** Let a circle act
 smoothly on `M`, preserving the closed two-form `σ`, with moment map `-μ`, and let

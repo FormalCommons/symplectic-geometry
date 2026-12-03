@@ -556,8 +556,8 @@ library's own definition, so it is in `SymplecticGeometry.Bundle`:
 `SymplecticGeometry.Bundle.zeroSectionEmbedding F V hn :
 TauCeti.SmoothEmbedding IB (IB.prod 𝓘(ℝ, F)) n B (TotalSpace F V)` for a
 `C^n` vector bundle (`hn : 1 ≤ n`) with finite-dimensional fibre over a boundaryless base.
-It comes from Tau Ceti's `ContMDiff.isSmoothEmbedding_of_leftInverse` with
-the projection. API: `coe_zeroSectionEmbedding` (it is `zeroSection F V`),
+It bundles Tau Ceti's `Bundle.isSmoothEmbedding_zeroSection`.
+API: `coe_zeroSectionEmbedding` (it is `zeroSection F V`),
 and `TauCeti.Bundle.isClosed_range_zeroSection`, about Mathlib's zero section.
 
 ### `Geometry/Symplectic/Neighborhood/Lagrangian.lean`

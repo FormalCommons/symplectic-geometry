@@ -28,6 +28,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # Normalized ball embeddings, their blowup charts and the forms of the blowup
@@ -1117,7 +1118,7 @@ theorem isSymplectic_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfil
   set D := Φ.toDiffeomorphSourceTarget
   set W := hψ.outerOpens ⊓ Blowup.offDivisorOpens hN.blowupChart
   have hcover : IsOpenCover ![(⟨Φ.target, Φ.open_target⟩ : Opens (Blowup hN.blowupChart)), W] := by
-    refine IsOpenCover.mk (eq_top_iff.2 fun z _ ↦ Opens.mem_iSup.2 ?_)
+    refine IsOpenCover.of_forall_exists_mem fun z ↦ ?_
     by_cases hz : z ∈ Φ.target
     · exact ⟨0, hz⟩
     · refine ⟨1, ⟨fun hK ↦ hz

@@ -21,9 +21,8 @@ Tau Ceti's `TauCeti.inner_complexToRealEuclidean` and `Matrix.re_star_dotProduct
   `EuclideanSpace ℂ ι`, is a real linear isometry onto `EuclideanSpace ℝ (ι ⊕ ι)`, and the two
   have the same real dimension
   (`SymplecticGeometry.finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex`);
-* `TauCeti.norm_complexToRealEuclidean_single`: then `Pi.single i a` goes to a vector
-  of norm `‖a‖`, and the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`
-  have norm one (`TauCeti.norm_complexToRealEuclideanIsometry_single_one`);
+* `TauCeti.norm_complexToRealEuclideanIsometry_single_one`: the vectors
+  `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` have norm one;
 * `TauCeti.complexToRealEuclideanCoord ι j`: the `j`-th complex coordinate of
   `(complexToRealEuclidean ι).symm x`, as a real continuous linear map, of operator norm at most
   `1` (`TauCeti.norm_complexToRealEuclideanCoord_le`), since each coordinate has norm at most
@@ -55,9 +54,7 @@ noncomputable def complexToRealEuclideanIsometry :
     EuclideanSpace ℂ ι ≃ₗᵢ[ℝ] EuclideanSpace ℝ (ι ⊕ ι) where
   toLinearEquiv := ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι ↦ ℂ)).trans
     (complexToRealEuclidean ι)).toLinearEquiv
-  norm_map' v := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq v]
-    exact norm_sq_complexToRealEuclidean (WithLp.ofLp v)
+  norm_map' v := norm_complexToRealEuclidean ι (WithLp.ofLp v)
 
 end TauCeti
 
@@ -92,13 +89,6 @@ theorem complexToRealEuclideanIsometry_symm_apply (x : EuclideanSpace ℝ (ι �
     (complexToRealEuclideanIsometry ι).symm x =
       WithLp.toLp 2 ((complexToRealEuclidean ι).symm x) :=
   (rfl)
-
-/-- The real coordinates of the complex vector `Pi.single i a` have norm `‖a‖`. -/
-@[simp]
-theorem norm_complexToRealEuclidean_single [DecidableEq ι] (i : ι) (a : ℂ) :
-    ‖complexToRealEuclidean ι (Pi.single i a)‖ = ‖a‖ := by
-  rw [← PiLp.ofLp_single, ← complexToRealEuclideanIsometry_apply,
-    LinearIsometryEquiv.norm_map, PiLp.norm_single]
 
 /-- The vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` have norm one. -/
 theorem norm_complexToRealEuclideanIsometry_single_one [DecidableEq ι] (i : ι) :

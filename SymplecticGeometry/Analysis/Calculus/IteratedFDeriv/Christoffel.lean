@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+import TauCeti.Analysis.Normed.Operator.Trilinear
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear.Basic
 
@@ -50,20 +51,17 @@ namespace SymplecticGeometry
 
 variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
 
--- Caching these instances lets synthesis reach the spaces of maps into bilinear and trilinear
--- forms below, as in Tau Ceti's
--- `ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKindOfJet`.
+-- Synthesis does not reach the spaces of maps into bilinear and trilinear forms below by itself,
+-- as in Tau Ceti's `ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKindOfJet`.
+-- Caching the instances for the bilinear spaces that appear here, and Tau Ceti's shortcuts for
+-- trilinear operator spaces, lets it reach them.
+attribute [local instance] TauCeti.instNormedAddCommGroupTrilinOp TauCeti.instNormedSpaceTrilinOp
+
 /-- The normed additive group of bilinear forms on `E`, cached for the spaces of maps into it. -/
 noncomputable local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
 
 /-- The real normed space of bilinear forms on `E`, cached for the spaces of maps into it. -/
 noncomputable local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-
-/-- The normed additive group of trilinear forms on `E`, cached for the spaces of maps into it. -/
-noncomputable local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-
-/-- The real normed space of trilinear forms on `E`, cached for the spaces of maps into it. -/
-noncomputable local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
 
 /-- The normed additive group of maps from linear forms on `E` to `E`, cached for the spaces of
 maps out of it. -/

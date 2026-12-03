@@ -10,7 +10,7 @@ import SymplecticGeometry.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype.Cutoff
+import TauCeti.Analysis.Calculus.ContDiff.TimeReparametrization
 import TauCeti.Analysis.Calculus.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -43,7 +43,7 @@ a family of rectangles in two parameters, to a third parameter.
 
 The derivative at `s₀` depends only on `u` near the slice at `s₀`: composing `u` in `s` with a
 smooth map of `ℝ` into a neighbourhood of `s₀` that is the identity near `s₀`
-(Tau Ceti's `TopologicalSpace.Opens.exists_contMDiff_eventuallyEq_id`), gives the formula
+(Tau Ceti's `TauCeti.exists_contDiff_timeMap_of_mem_interior`), gives the formula
 for `u` smooth only near that slice (`TauCeti.hasDerivAt_rectangleIntegral_slice_of_contMDiffOn`).
 
 ## Main results
@@ -222,14 +222,8 @@ theorem hasDerivAt_rectangleIntegral_slice_of_contMDiffOn [CompleteSpace F]
         ∫ θ in 0..1, (mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) I u τ (s₀, 1, θ) ![(1, 0, 0), (0, 0, 1)] -
           mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) I u τ (s₀, 0, θ) ![(1, 0, 0), (0, 0, 1)])) s₀ := by
   -- A smooth map `ρ` of `ℝ` into `U`, the identity near `s₀`.
-  obtain ⟨g, hg, hgid⟩ := TopologicalSpace.Opens.exists_contMDiff_eventuallyEq_id
-    ⟨interior U, isOpen_interior⟩ (convex_singleton s₀) isCompact_singleton
-    (singleton_nonempty s₀) (singleton_subset_iff.2 (mem_interior_iff_mem_nhds.2 hU))
-  set ρ : ℝ → ℝ := fun r ↦ g r
-  have hρ : ContDiff ℝ 2 ρ :=
-    (contMDiff_iff_contDiff.1 (contMDiff_subtypeVal.comp hg)).of_le (by simp)
-  have hρU (r : ℝ) : ρ r ∈ U := interior_subset (g r).property
-  have hρs : ρ =ᶠ[𝓝 s₀] id := hgid s₀ rfl
+  obtain ⟨ρ, hρ, hρU, hρs⟩ :=
+    exists_contDiff_timeMap_of_mem_interior (mem_interior_iff_mem_nhds.2 hU)
   -- `u` reparametrized by `ρ` in `s` is smooth everywhere, and agrees with `u` near `s₀`.
   set w : ℝ × ℝ × ℝ → M := fun p ↦ u (ρ p.1, p.2)
   have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ × ℝ) I 2 w :=
