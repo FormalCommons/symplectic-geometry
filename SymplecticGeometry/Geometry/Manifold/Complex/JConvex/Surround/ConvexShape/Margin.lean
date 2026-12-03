@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Normed.Group.Prod
@@ -53,6 +55,8 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   bound on `s` or `t`.
 * `SymplecticGeometry.isShapeLevelMarginAt_comp_const_smul_iff`: for `0 < l`, the margins of
   `q' ↦ H (l • q')` at `q` are those of `H` at `l • q`, with no regularity of `H`.
+* `SymplecticGeometry.slope_eq_of_curve`: along a differentiable curve `γ` with `γ₁' ≠ 0` on
+  which `H` is constant to the right of `x`, the slope at `γ x` is `c = γ₂' / γ₁'`.
 * `SymplecticGeometry.slope_curvature_eq_of_curve`: along a `C²` curve `γ` with `γ' ≠ 0` on
   which `H` is constant to the right of `x`, `c` and `κ` at `γ x` are given by `γ'` and `γ''`
   alone. Hence `SymplecticGeometry.isShapeLevelMarginAt_iff_of_curve`: two `C²` functions with
@@ -68,6 +72,17 @@ through `q` and `κ = (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) / Hₜ`.
   is the smaller, so it is enough to check it on their edges `a = 0`, `b = 0` and
   `t b = s T'² a`. `SymplecticGeometry.isShapeLevelMarginAt_of_graph` is the sufficient
   condition `ε ≤ 1`, `T' + 2 s max T'' 0 ≤ 1 - 2 ε`, which uses only the bound `S ≤ s a`.
+* Leaves over `R`. The leaf of `SymplecticGeometry.shapeGraphOverR ρ` through
+  `(R ², ρ R ²)` is the graph of `T = (ρ ∘ √·)²`, with `T' = ρ ρ' / R` there, so
+  `SymplecticGeometry.isShapeLevelMarginAt_shapeGraphOverR_iff` is
+  `isShapeLevelMarginAt_iff_of_graph` written in `R`, `ρ R`, `ρ'` and `ρ''`: the inequalities
+  of `isConvexShapeOverRAt_iff` with a margin, and `ε ≤ 1`.
+* The quantity `√s |c| + √t` on a leaf over `r` or over `R`. Reading the slope `c` along the
+  leaf with `SymplecticGeometry.slope_eq_of_curve` gives
+  `SymplecticGeometry.sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_one_div_deriv`,
+  `√s |c| + √t = r (1 + 1 / χ')` on the graph `R = χ (r)`, and
+  `SymplecticGeometry.sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`,
+  `√s |c| + √t = ρ (1 + |ρ'|)` on the graph `r = ρ (R)`.
 
 The conditions are those of Cieliebak and Eliashberg's Proposition 4.30, (4.15)–(4.20), written
 in the shape coordinates.
@@ -305,6 +320,25 @@ theorem isShapeLevelMarginAt_comp_const_smul_iff {ε l : ℝ} {H : ℝ × ℝ �
   convert this using 2
   ring
 
+/-- **The slope of a level, read along a curve in it.** Let `γ` be differentiable at `x` with
+`γ₁' = (deriv γ x).1 ≠ 0`, let `H` be differentiable at `q = γ x` with `Hₜ ≠ 0`, and let `H ∘ γ`
+be constant on `[x, x + δ)` for some `δ > 0`. Then the slope `c = -Hₛ / Hₜ` is `γ₂' / γ₁'`. -/
+theorem slope_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ × ℝ → ℝ}
+    (hγ : DifferentiableAt ℝ γ x) (hγ₁ : (deriv γ x).1 ≠ 0)
+    (hH : DifferentiableAt ℝ H (γ x)) (hβ : fderiv ℝ H (γ x) (0, 1) ≠ 0)
+    (hHγ : ∀ᶠ x' in 𝓝[≥] x, H (γ x') = H (γ x)) :
+    -fderiv ℝ H (γ x) (1, 0) / fderiv ℝ H (γ x) (0, 1) = (deriv γ x).2 / (deriv γ x).1 := by
+  -- Differentiating `H ∘ γ` gives `Hₛ γ₁' + Hₜ γ₂' = 0`.
+  have E1 := deriv_eq_zero_of_eventually_nhdsGE (f := H ∘ γ) hHγ
+  rw [fderiv_comp_deriv x hH hγ] at E1
+  generalize deriv γ x = v at *
+  obtain ⟨v₁, v₂⟩ := v
+  have hv : ((v₁, v₂) : ℝ × ℝ) = v₁ • ((1 : ℝ), (0 : ℝ)) + v₂ • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp
+  rw [hv, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at E1
+  field_simp
+  linear_combination -E1
+
 /-- **The slope and `κ` of a level, read along a curve in it.** Let `γ` be `C²` at `x` with
 `γ' = deriv γ x ≠ 0` and `γ'' = iteratedDeriv 2 γ x`, let `H` be `C²` at `q = γ x` with
 `Hₜ ≠ 0`, and let `H ∘ γ` be constant on `[x, x + δ)` for some `δ > 0`. Then `γ₁' ≠ 0`, the slope
@@ -512,6 +546,144 @@ theorem isShapeLevelMarginAt_of_graph {ε : ℝ} {H : ℝ × ℝ → ℝ} {T : �
     nlinarith [mul_le_mul_of_nonneg_left hSa hm₀]
   nlinarith [mul_nonneg (sub_nonneg.2 hε) hb, mul_nonneg ha (show 0 ≤ 1 - 2 * ε -
     deriv T q.1 - 2 * q.1 * max (iteratedDeriv 2 T q.1) 0 by linarith)]
+
+/-- **The margin of a leaf over `R`.** Let `ρ` be `C²` at `R`, with `0 < R` and `0 < ρ R`, and
+write `ρ'`, `ρ''` for its derivatives at `R`. Then `shapeGraphOverR ρ`, whose leaf through
+`(R ^ 2, ρ R ^ 2)` is the curve `r = ρ (R)`, has the margin `ε` there if and only if `ε ≤ 1`,
+`2 ε / ρ R ≤ 1 / ρ R - ρ' / R`, `2 ε (1 + ρ'²) / ρ R ≤ 1 / ρ R - ρ'³ / R - ρ''` and
+`2 ε (1 + ρ'²) / ρ R ≤ (1 + ρ'²) / ρ R - ρ''`: the three inequalities of
+`isConvexShapeOverRAt_iff`, with margins.
+
+The condition `ε ≤ 1` is not implied by the other three when `ρ' < 0`. -/
+theorem isShapeLevelMarginAt_shapeGraphOverR_iff {ε : ℝ} {ρ : ℝ → ℝ} {R : ℝ}
+    (hρ : ContDiffAt ℝ 2 ρ R) (hR : 0 < R) (hr : 0 < ρ R) :
+    IsShapeLevelMarginAt ε (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) ↔ ε ≤ 1 ∧
+      2 * ε / ρ R ≤ 1 / ρ R - deriv ρ R / R ∧
+      2 * ε * (1 + deriv ρ R ^ 2) / ρ R ≤
+        1 / ρ R - deriv ρ R ^ 3 / R - iteratedDeriv 2 ρ R ∧
+      2 * ε * (1 + deriv ρ R ^ 2) / ρ R ≤ (1 + deriv ρ R ^ 2) / ρ R - iteratedDeriv 2 ρ R := by
+  have hR2 : 0 < R ^ 2 := by positivity
+  have hsR : √(R ^ 2) = R := Real.sqrt_sq hR.le
+  have hρ' : ContDiffAt ℝ 2 ρ (√(R ^ 2)) := by rwa [hsR]
+  -- The leaf is the graph `t = T s` of `T = (ρ ∘ √·) ^ 2`, with `T' = ρ ρ' / R` and
+  -- `T'' = (2 ρ'² + 2 ρ ρ'') / (4 R²) - 2 ρ ρ' / (4 R³)` at `s = R²`.
+  have hsq : ContDiffAt ℝ 2 (fun y : ℝ ↦ y ^ 2) (ρ R) := (contDiff_id.pow 2).contDiffAt
+  have hg : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R := hsq.comp R hρ
+  have hdg : deriv ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R = 2 * ρ R * deriv ρ R := by
+    rw [deriv_comp R (by fun_prop) (hρ.differentiableAt two_ne_zero)]
+    simp
+  have hd2g : iteratedDeriv 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) R =
+      2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R := by
+    rw [iteratedDeriv_comp_two hsq hρ]
+    simp [iteratedDeriv_succ]
+  have hg' : ContDiffAt ℝ 2 ((fun y : ℝ ↦ y ^ 2) ∘ ρ) (√(R ^ 2)) := by rwa [hsR]
+  set T : ℝ → ℝ := ((fun y : ℝ ↦ y ^ 2) ∘ ρ) ∘ fun s ↦ √s with hTdef
+  have hT : ContDiffAt ℝ 2 T (R ^ 2) := hg'.comp (R ^ 2) (Real.contDiffAt_sqrt hR2.ne')
+  have hTq : T (R ^ 2) = ρ R ^ 2 := by simp [T, hsR]
+  have hdT : deriv T (R ^ 2) = ρ R * deriv ρ R / R := by
+    rw [hTdef, deriv_comp _ (hg'.differentiableAt two_ne_zero)
+      (Real.hasDerivAt_sqrt hR2.ne').differentiableAt, hsR, hdg,
+      (Real.hasDerivAt_sqrt hR2.ne').deriv, hsR]
+    field_simp
+  have hd2T : iteratedDeriv 2 T (R ^ 2) =
+      (2 * deriv ρ R ^ 2 + 2 * ρ R * iteratedDeriv 2 ρ R) / (4 * R ^ 2) -
+        2 * ρ R * deriv ρ R / (4 * R ^ 2 * R) := by
+    rw [hTdef, Real.iteratedDeriv_two_comp_sqrt hg' hR2, hsR, hdg, hd2g]
+  have hpos : 0 < fderiv ℝ (shapeGraphOverR ρ) (R ^ 2, ρ R ^ 2) (0, 1) := by
+    rw [fderiv_shapeGraphOverR_apply (hρ'.differentiableAt two_ne_zero) hR2 (by positivity),
+      Real.sqrt_sq hr.le]
+    simpa using hr
+  have hlev : ∀ᶠ x in 𝓝 (R ^ 2, ρ R ^ 2).1,
+      shapeGraphOverR ρ (x, T x) = shapeGraphOverR ρ (R ^ 2, ρ R ^ 2) := by
+    have hc : ContinuousAt (ρ ∘ fun s ↦ √s) (R ^ 2) :=
+      hρ'.continuousAt.comp Real.continuous_sqrt.continuousAt
+    filter_upwards [hc.eventually (lt_mem_nhds (by simpa [hsR] using hr))] with x hx
+    rw [shapeGraphOverR_sq_sq hR.le hr.le, shapeGraphOverR_def]
+    simp only [T, Function.comp_apply] at hx ⊢
+    rw [Real.sqrt_sq hx.le, sub_self]
+  rw [isShapeLevelMarginAt_iff_of_graph
+    (contDiffAt_shapeGraphOverR hρ' hR2 (by positivity)) hpos hT hTq hlev hR2.le
+    (by positivity : (0 : ℝ) < ρ R ^ 2)]
+  dsimp only
+  rw [hdT, hd2T]
+  generalize deriv ρ R = d
+  generalize iteratedDeriv 2 ρ R = e
+  generalize ρ R = r at hr
+  have hr3 : 0 < r ^ 3 := by positivity
+  have k₂ : r * d / R ≤ 1 - 2 * ε ↔ 2 * ε / r ≤ 1 / r - d / R := by
+    rw [← sub_nonneg, ← sub_nonneg (b := 2 * ε / r),
+      show 1 - 2 * ε - r * d / R = r * (1 / r - d / R - 2 * ε / r) by field_simp; ring]
+    exact mul_nonneg_iff_of_pos_left hr
+  have k₃ : 2 * ε * (r ^ 2 + R ^ 2 * (r * d / R) ^ 2) ≤
+      r ^ 2 * (1 - r * d / R - 2 * R ^ 2 * ((2 * d ^ 2 + 2 * r * e) / (4 * R ^ 2) -
+        2 * r * d / (4 * R ^ 2 * R))) + R ^ 2 * (r * d / R) ^ 2 * (1 - r * d / R) ↔
+      2 * ε * (1 + d ^ 2) / r ≤ 1 / r - d ^ 3 / R - e := by
+    rw [← sub_nonneg, ← sub_nonneg (b := 2 * ε * (1 + d ^ 2) / r)]
+    refine (iff_of_eq (congrArg (0 ≤ ·) ?_)).trans (mul_nonneg_iff_of_pos_left hr3)
+    field_simp
+    ring
+  have k₄ : 2 * ε * (r ^ 2 + R ^ 2 * (r * d / R) ^ 2) ≤
+      r ^ 2 * (1 - r * d / R - 2 * R ^ 2 * ((2 * d ^ 2 + 2 * r * e) / (4 * R ^ 2) -
+        2 * r * d / (4 * R ^ 2 * R))) + 2 * R ^ 2 * (r * d / R) ^ 2 ↔
+      2 * ε * (1 + d ^ 2) / r ≤ (1 + d ^ 2) / r - e := by
+    rw [← sub_nonneg, ← sub_nonneg (b := 2 * ε * (1 + d ^ 2) / r)]
+    refine (iff_of_eq (congrArg (0 ≤ ·) ?_)).trans (mul_nonneg_iff_of_pos_left hr3)
+    field_simp
+    ring
+  rw [k₂, k₃, k₄]
+
+/-- **The product `√s |c| + √t` along a leaf over `r`.** Let the leaf of `H` through
+`q = (χ r ^ 2, r ^ 2)` be the curve `R = χ (r)`: `H (χ r' ^ 2, r' ^ 2) = H q` for `r'` near `r`.
+If `H` is differentiable at `q` with `Hₜ ≠ 0`, `χ` is differentiable at `r`, `0 < r`,
+`0 < χ r` and `0 < χ' r`, then the slope `c = -Hₛ / Hₜ` is `r / (χ r χ' r)`, so
+`√q.1 |c| + √q.2 = r (1 + 1 / χ' r)`. -/
+theorem sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_one_div_deriv {H : ℝ × ℝ → ℝ} {χ : ℝ → ℝ}
+    {r : ℝ} (hH : DifferentiableAt ℝ H (χ r ^ 2, r ^ 2))
+    (hβ : fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1) ≠ 0)
+    (hlev : ∀ᶠ r' in 𝓝 r, H (χ r' ^ 2, r' ^ 2) = H (χ r ^ 2, r ^ 2))
+    (hχ : DifferentiableAt ℝ χ r) (hr : 0 < r) (hχr : 0 < χ r) (hχ' : 0 < deriv χ r) :
+    √(χ r ^ 2) * |-fderiv ℝ H (χ r ^ 2, r ^ 2) (1, 0) / fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1)| +
+      √(r ^ 2) = r * (1 + 1 / deriv χ r) := by
+  -- The leaf is the curve `γ r' = (χ r' ^ 2, r' ^ 2)`, with `γ' = (2 χ χ', 2 r)`.
+  set γ : ℝ → ℝ × ℝ := fun r' ↦ (χ r' ^ 2, r' ^ 2)
+  have hγ : HasDerivAt γ (2 * χ r * deriv χ r, 2 * r) r := by
+    simpa using (hχ.hasDerivAt.pow 2).prodMk ((hasDerivAt_id r).pow 2)
+  have hc : -fderiv ℝ H (χ r ^ 2, r ^ 2) (1, 0) / fderiv ℝ H (χ r ^ 2, r ^ 2) (0, 1) =
+      r / (χ r * deriv χ r) := by
+    have h := slope_eq_of_curve (γ := γ) hγ.differentiableAt
+      (by rw [hγ.deriv]; positivity) hH hβ (hlev.filter_mono nhdsWithin_le_nhds)
+    rw [h, hγ.deriv]
+    field_simp
+  rw [hc, Real.sqrt_sq hχr.le, Real.sqrt_sq hr.le, abs_of_pos (by positivity)]
+  field_simp
+  ring
+
+/-- **The product `√s |c| + √t` along a leaf over `R`.** Let the leaf of `H` through
+`q = (R ^ 2, ρ R ^ 2)` be the curve `r = ρ (R)`: `H (R' ^ 2, ρ R' ^ 2) = H q` for `R'` near `R`.
+If `H` is differentiable at `q` with `Hₜ ≠ 0`, `ρ` is differentiable at `R`, `0 < R` and
+`0 < ρ R`, then the slope `c = -Hₛ / Hₜ` is `ρ R ρ' R / R`, so
+`√q.1 |c| + √q.2 = ρ R (1 + |ρ' R|)`. -/
+theorem sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv {H : ℝ × ℝ → ℝ} {ρ : ℝ → ℝ}
+    {R : ℝ} (hH : DifferentiableAt ℝ H (R ^ 2, ρ R ^ 2))
+    (hβ : fderiv ℝ H (R ^ 2, ρ R ^ 2) (0, 1) ≠ 0)
+    (hlev : ∀ᶠ R' in 𝓝 R, H (R' ^ 2, ρ R' ^ 2) = H (R ^ 2, ρ R ^ 2))
+    (hρ : DifferentiableAt ℝ ρ R) (hR : 0 < R) (hr : 0 < ρ R) :
+    √(R ^ 2) * |-fderiv ℝ H (R ^ 2, ρ R ^ 2) (1, 0) / fderiv ℝ H (R ^ 2, ρ R ^ 2) (0, 1)| +
+      √(ρ R ^ 2) = ρ R * (1 + |deriv ρ R|) := by
+  -- The leaf is the curve `γ R' = (R' ^ 2, ρ R' ^ 2)`, with `γ' = (2 R, 2 ρ ρ')`.
+  set γ : ℝ → ℝ × ℝ := fun R' ↦ (R' ^ 2, ρ R' ^ 2)
+  have hγ : HasDerivAt γ (2 * R, 2 * ρ R * deriv ρ R) R := by
+    simpa using ((hasDerivAt_id R).pow 2).prodMk (hρ.hasDerivAt.pow 2)
+  have hc : -fderiv ℝ H (R ^ 2, ρ R ^ 2) (1, 0) / fderiv ℝ H (R ^ 2, ρ R ^ 2) (0, 1) =
+      ρ R * deriv ρ R / R := by
+    have h := slope_eq_of_curve (γ := γ) hγ.differentiableAt
+      (by rw [hγ.deriv]; positivity) hH hβ (hlev.filter_mono nhdsWithin_le_nhds)
+    rw [h, hγ.deriv]
+    field_simp
+  rw [hc, Real.sqrt_sq hR.le, Real.sqrt_sq hr.le, abs_div, abs_mul, abs_of_pos hr,
+    abs_of_pos hR]
+  field_simp
+  ring
 
 end SymplecticGeometry
 
