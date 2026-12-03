@@ -16,7 +16,6 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
-import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 /-!
@@ -43,8 +42,8 @@ enough room to cut it off at both ends. It is built for `ε = 1` and rescaled by
   derivative is `2 exp (y²) m y` with `m ≥ 1`, and `m` nondecreasing on `[0, √(15 / 4)]`; `g` is a
   smooth increasing bijection of `ℝ`, with smooth inverse `Y`
   (`ContDiff.exists_orderIso_eq_contDiff_symm`);
-* the slope of `p` is `F (Y x)`, where `F y = 7 / 4 - T y + T (y - 7 / 4)`, for Tau Ceti's
-  concave truncation `T = TauCeti.concaveTruncation 0 (1 / 64)`, is a smooth clamp of `y` to
+* the slope of `p` is `F (Y x)`, where `F y = R y - R (y - 7 / 4)`, for the concave-truncation
+  ramp `R = Real.concaveTruncationRamp 0 (1 / 64) 1`, is a smooth clamp of `y` to
   `[0, 7 / 4]` with `0 ≤ F' ≤ 1` and `F y ≤ y` for `y ≥ 0`, and `p` is its primitive vanishing
   at `0`;
 * then `p'' = F' (Y) / g' (Y) ≤ 1 / g' (Y)`, and `g' (Y x) - 2 p x` is nondecreasing up to the time
@@ -213,67 +212,63 @@ private theorem hasDerivAt_bendSlope (x : ℝ) :
 
 /-! ### The clamp of the slope at `7 / 4` -/
 
-/-- The clamp `y ↦ 7 / 4 - T y + T (y - 7 / 4)` of the slope, for the concave truncation
-`T = TauCeti.concaveTruncation 0 (1 / 64)`: `0` up to `0`, `7 / 4` from `113 / 64` on, with
+/-- The clamp `y ↦ R y - R (y - 7 / 4)` of the slope, for the concave-truncation ramp
+`R = Real.concaveTruncationRamp 0 (1 / 64) 1`: `0` up to `0`, `7 / 4` from `113 / 64` on, with
 slope in `[0, 1]`. -/
 private noncomputable def bendClamp (y : ℝ) : ℝ :=
-  7 / 4 - TauCeti.concaveTruncation 0 (1 / 64) y + TauCeti.concaveTruncation 0 (1 / 64) (y - 7 / 4)
+  concaveTruncationRamp 0 (1 / 64) 1 y - concaveTruncationRamp 0 (1 / 64) 1 (y - 7 / 4)
 
 /-- The slope of `bendClamp`. -/
 private noncomputable def bendClamp' (y : ℝ) : ℝ :=
-  deriv (TauCeti.concaveTruncation 0 (1 / 64)) (y - 7 / 4) -
-    deriv (TauCeti.concaveTruncation 0 (1 / 64)) y
+  deriv (concaveTruncationRamp 0 (1 / 64) 1) y -
+    deriv (concaveTruncationRamp 0 (1 / 64) 1) (y - 7 / 4)
 
 private theorem hasDerivAt_bendClamp (y : ℝ) : HasDerivAt bendClamp (bendClamp' y) y := by
-  have hT (z : ℝ) := (TauCeti.differentiable_concaveTruncation 0 (1 / 64) z).hasDerivAt
-  convert ((hT y).const_sub (7 / 4)).add ((hT (y - 7 / 4)).comp_sub_const y (7 / 4)) using 1
-  · ext x; simp [bendClamp]
-  · rw [bendClamp']; ring
+  have hR (z : ℝ) := (differentiable_concaveTruncationRamp 0 (1 / 64) 1 z).hasDerivAt
+  exact (hR y).sub ((hR (y - 7 / 4)).comp_sub_const y (7 / 4))
 
 private theorem contDiff_bendClamp : ContDiff ℝ ∞ bendClamp := by
-  have hT : ContDiff ℝ ∞ (TauCeti.concaveTruncation 0 (1 / 64)) :=
-    TauCeti.contDiff_concaveTruncation (n := ⊤) 0 (1 / 64)
-  exact (contDiff_const.sub hT).add (hT.comp (contDiff_id.sub contDiff_const))
+  unfold bendClamp; fun_prop
 
 private theorem bendClamp'_nonneg (y : ℝ) : 0 ≤ bendClamp' y :=
-  sub_nonneg.2 (TauCeti.antitone_deriv_concaveTruncation (by norm_num) (by linarith))
+  sub_nonneg.2 (monotone_deriv_concaveTruncationRamp (by norm_num) zero_le_one (by linarith))
 
 private theorem bendClamp'_le_one (y : ℝ) : bendClamp' y ≤ 1 := by
-  have := TauCeti.deriv_concaveTruncation_le_one 0 (1 / 64) (y - 7 / 4)
-  have := TauCeti.deriv_concaveTruncation_nonneg 0 (1 / 64) y
+  have := (deriv_concaveTruncationRamp_mem_Icc zero_le_one 0 (1 / 64) y).2
+  have := (deriv_concaveTruncationRamp_mem_Icc zero_le_one 0 (1 / 64) (y - 7 / 4)).1
   unfold bendClamp'; linarith
 
 private theorem bendClamp'_eq_zero_of_nonpos {y : ℝ} (hy : y ≤ 0) : bendClamp' y = 0 := by
-  rw [bendClamp', TauCeti.deriv_concaveTruncation_of_le_left (by norm_num) hy,
-    TauCeti.deriv_concaveTruncation_of_le_left (by norm_num) (by linarith), sub_self]
+  rw [bendClamp', deriv_concaveTruncationRamp_of_le_left (by norm_num) hy,
+    deriv_concaveTruncationRamp_of_le_left (by norm_num) (by linarith), sub_self]
 
 private theorem bendClamp'_eq_zero_of_le {y : ℝ} (hy : 113 / 64 ≤ y) : bendClamp' y = 0 := by
-  rw [bendClamp', TauCeti.deriv_concaveTruncation_of_right_le (by norm_num) (by linarith),
-    TauCeti.deriv_concaveTruncation_of_right_le (by norm_num) (by linarith), sub_self]
+  rw [bendClamp', deriv_concaveTruncationRamp_of_right_le (by norm_num) (by linarith),
+    deriv_concaveTruncationRamp_of_right_le (by norm_num) (by linarith), sub_self]
 
 private theorem monotone_bendClamp : Monotone bendClamp :=
   monotone_of_hasDerivAt_nonneg hasDerivAt_bendClamp bendClamp'_nonneg
 
 private theorem bendClamp_eq_zero {y : ℝ} (hy : y ≤ 0) : bendClamp y = 0 := by
-  rw [bendClamp, TauCeti.concaveTruncation_of_le_left (by norm_num) hy,
-    TauCeti.concaveTruncation_of_le_left (by norm_num) (by linarith)]
-  ring
+  rw [bendClamp, concaveTruncationRamp_of_le_left (by norm_num) hy,
+    concaveTruncationRamp_of_le_left (by norm_num) (by linarith), sub_self]
 
 private theorem bendClamp_eq {y : ℝ} (hy : 113 / 64 ≤ y) : bendClamp y = 7 / 4 := by
-  rw [bendClamp, TauCeti.concaveTruncation_of_right_le (by norm_num) (by linarith),
-    TauCeti.concaveTruncation_of_right_le (a := 0) (by norm_num) (s := y - 7 / 4) (by linarith)]
+  rw [bendClamp, concaveTruncationRamp_of_right_le (by norm_num) (by linarith),
+    concaveTruncationRamp_of_right_le (x := y - 7 / 4) (by norm_num) (by linarith)]
   ring
 
 private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
-  have := TauCeti.concaveTruncation_le_self (a := 0) (b := 1 / 64) (by norm_num) (y - 7 / 4)
-  have := TauCeti.min_le_concaveTruncation 0 (1 / 64) y
-  rw [min_eq_right hy] at this
+  have := concaveTruncationRamp_le_mul_sub (b := 1 / 64) zero_le_one hy
+  have := concaveTruncationRamp_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 64) zero_le_one (y - 7 / 4)
   unfold bendClamp; linarith
 
 private theorem sub_le_bendClamp {y : ℝ} (hy : y ≤ 113 / 64) : y - 1 / 32 ≤ bendClamp y := by
-  have h1 := TauCeti.concaveTruncation_le_right (a := 0) (b := 1 / 64) (by norm_num) y
-  have h2 := TauCeti.min_le_concaveTruncation 0 (1 / 64) (y - 7 / 4)
-  have h3 : y - 7 / 4 - 1 / 64 ≤ min (y - 7 / 4) 0 := le_min (by linarith) (by linarith)
+  have h1 := mul_sub_le_concaveTruncationRamp (by norm_num : (0 : ℝ) < 1 / 64) zero_le_one y
+  have h2 : concaveTruncationRamp 0 (1 / 64) 1 (y - 7 / 4) ≤ 1 / 64 := by
+    rcases le_total (y - 7 / 4) 0 with h | h
+    · rw [concaveTruncationRamp_of_le_left (by norm_num) h]; norm_num
+    · linarith [concaveTruncationRamp_le_mul_sub (b := 1 / 64) zero_le_one h]
   unfold bendClamp; linarith
 
 /-! ### The profile for `δ = 32` -/
