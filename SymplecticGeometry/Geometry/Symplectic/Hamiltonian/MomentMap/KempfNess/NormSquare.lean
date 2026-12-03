@@ -28,6 +28,7 @@ import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Geometry.Manifold.Flow.TimeDependent
+import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.Morse.GradientFlow
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
 
@@ -61,7 +62,7 @@ let `B` be `Ad`-invariant. For any continuous Riemannian metric on `M`, `f` sati
 Łojasiewicz's gradient inequality near every point `p`
 (`SymplecticGeometry.exists_lojasiewicz_momentNormSq`): there are `θ ∈ [1/2, 1)` and `c > 0` with
 `c * |f y - f p| ^ θ ≤ ‖grad f y‖` for `y` near `p`. This is the hypothesis of the convergence
-theorem `SymplecticGeometry.tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz` for the
+theorem `TauCeti.tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt` for the
 negative gradient flow of `f`. No complex structure is involved.
 
 The proof is Lerman's. By the local normal form
@@ -81,9 +82,11 @@ On a compact `M`, with a `C¹` Riemannian metric, the negative gradient flow of 
 exists for all positive time and converges to a critical point of `f`, with a bound on the
 distance to the limit (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). The
 forward trajectory stays in the compact space `M`, where the inequality above holds near every
-point, so the convergence theorem for trapped trajectories
-(`SymplecticGeometry.exists_tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz`) applies
-with `K = M`; the bound uses the exponent `θ ∈ [1/2, 1)` of the inequality at the limit. This is
+point, so Tau Ceti's convergence theorem for trapped trajectories
+(`TauCeti.exists_tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz`) applies with
+`K = M`, and Tau Ceti's
+`TauCeti.eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow` gives the bound,
+with the exponent `θ ∈ [1/2, 1)` of the inequality at the limit. This is
 Lerman's argument; no particular metric is needed, so it applies to the metric `σ(·, J ·)` of a
 compatible almost complex structure.
 
@@ -375,14 +378,16 @@ theorem tendsto_maximalIntegralCurve_momentNormSq [CompactSpace M]
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
   have hL (q : M) := exists_lojasiewicz_momentNormSq hσc hσ hσG hμ hB hBG q
   -- The forward trajectory stays in the compact space `M`.
-  obtain ⟨hx, p, hpc, hconv, hdist⟩ :=
+  obtain ⟨p, hpc, hconv⟩ :=
     exists_tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz hf isCompact_univ
       (mapsTo_univ _ _) fun q _ ↦ by
         obtain ⟨θ, hθ, c, hc, h⟩ := hL q
         exact ⟨θ, hθ.2, c, hc, h⟩
   obtain ⟨θ, hθ, c, hc, hLp⟩ := hL p
-  exact ⟨hx, p, mgradient_eq_zero_iff.mpr (mem_criticalPoints.mp hpc.1), hconv, θ, hθ, c, hc,
-    hdist hc hθ.2 hLp⟩
+  exact ⟨Ici_subset_maximalIntegralCurveInterval_neg_mgradient isCompact_univ (mapsTo_univ _ _)
+      hf, p, mgradient_eq_zero_iff.mpr (mem_criticalPoints.mp hpc.1), hconv, θ, hθ, c, hc,
+    eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow hf hpc.1 hθ.2 hc hLp
+      hconv⟩
 
 /-- **The norm square of a moment map is integrable along a flow converging to a zero of `μ`.**
 In the setting of `tendsto_maximalIntegralCurve_momentNormSq`, if the negative gradient flow of
