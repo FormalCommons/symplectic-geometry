@@ -249,7 +249,6 @@ boundary, modelled on the half-space of dimension `n + 1`, a strong filling `(W,
 theorem exists_isStrongFilling_tubeExterior :
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
-      (_ : CompactSpace ((𝓡∂ (n + 1)).boundary W))
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
       (hW : IsStrongFilling σW univ Y) (ι : C(W, M)) (ε : ℝ) (_ : 0 < ε) (_ : π * k * ε ^ 2 < 1)
       (_ : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
@@ -290,7 +289,6 @@ theorem exists_isStrongFilling_tubeExterior :
   let _ := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
   have _ := isManifold_scalarRegularSublevel hc hn (by simp) hF
   set e₀ := tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel
-  have _ : CompactSpace ((𝓡∂ (n + 1)).boundary {x | F x ≤ c}) := e₀.toHomeomorph.compactSpace
   have _ : CompactSpace {x | F x ≤ c} := compactSpace_sublevel f hs hsub h0 hzero hε hsrc
   set hW := isStrongFilling_correctedLiouvilleField_scalarRegularSublevel hn hk.ne' hα hασ hs hσ
     hh hF hc hXF
@@ -310,7 +308,7 @@ theorem exists_isStrongFilling_tubeExterior :
   -- The `rfl` argument below: read as a map to `nonzeroOpens hs`, `ι` is `Subtype.val`, so it
   -- pulls the restriction of `σ` back to the form of `W_ε` by definition of that form.
   exact ⟨{x | F x ≤ c}, inferInstance, _, inferInstance, inferInstance, inferInstance,
-    inferInstance, _, _, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr,
+    _, _, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr,
     coe_collarFlow_tubeSliceDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hF hc
       hXF hε hεr hεS hlevel,
     Subtype.val_injective.comp Subtype.val_injective, coe_sublevel_ne_discBundlePolar f hs hsub,
@@ -336,7 +334,7 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
       (IB.prod (𝓡 1)) fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)) := by
   rw [hasCollapsingFilling_def]
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-  obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr, hcollar,
+  obtain ⟨W, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr, hcollar,
     hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
     hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   -- The truncation `{completionHeight ≤ T}` of the completion of `W`.
