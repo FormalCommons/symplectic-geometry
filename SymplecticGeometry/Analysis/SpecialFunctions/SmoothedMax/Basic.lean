@@ -492,23 +492,17 @@ theorem abs_iteratedDeriv_two_smoothedMax_sub_le {f g : ℝ → ℝ} {C x : ℝ}
   have hup := iteratedDeriv_two_smoothedMax_le hf hg hC
   have hlo := min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax hf hg hδ
   -- the curvature bound `0 ≤ (smoothedAbs δ)'' ≤ C / δ` makes the error term nonnegative
-  have hB : 0 ≤ C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
+  have hE : 0 ≤ C * (deriv f x - deriv g x) ^ 2 / (2 * δ) := by
     have hC₀ := (iteratedDeriv_two_smoothedAbs_nonneg hδ (f x - g x)).trans hC
     rw [show C * (deriv f x - deriv g x) ^ 2 / (2 * δ) =
       C / δ * (deriv f x - deriv g x) ^ 2 / 2 by ring]
     positivity
-  have hm₁ := le_max_left |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ|
-  have hm₂ := le_max_right |iteratedDeriv 2 f x - φ| |iteratedDeriv 2 g x - φ|
-  have hf₁ := le_abs_self (iteratedDeriv 2 f x - φ)
-  have hf₂ := neg_abs_le (iteratedDeriv 2 f x - φ)
-  have hg₁ := le_abs_self (iteratedDeriv 2 g x - φ)
-  have hg₂ := neg_abs_le (iteratedDeriv 2 g x - φ)
-  rw [abs_le]
-  constructor
-  · rcases min_choice (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) with h | h <;>
-      rw [h] at hlo <;> linarith
-  · rcases max_choice (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) with h | h <;>
-      rw [h] at hup <;> linarith
+  have h₁ := abs_max_sub_max_le_max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) φ φ
+  have h₂ := abs_min_sub_min_le_max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) φ φ
+  rw [max_self] at h₁
+  rw [min_self] at h₂
+  rw [abs_le] at h₁ h₂ ⊢
+  constructor <;> linarith [h₁.2, h₂.1]
 
 /-- For `δ > 0` and `a, b > 0`, the reciprocal of the smoothed maximum of `a` and `b` is at most
 the convex combination of `1 / a` and `1 / b` with the weights `(1 ± smoothedSign δ (a - b)) / 2`
