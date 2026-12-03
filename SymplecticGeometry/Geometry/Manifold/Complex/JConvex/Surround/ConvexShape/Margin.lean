@@ -194,55 +194,43 @@ those of `H` at `l • q`. No regularity of `H` is needed: the dilation multipli
 theorem isShapeLevelMarginAt_comp_const_smul_iff {ε l : ℝ} {H : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
     (hl : 0 < l) :
     IsShapeLevelMarginAt ε (fun q' ↦ H (l • q')) q ↔ IsShapeLevelMarginAt ε H (l • q) := by
-  set e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := ContinuousLinearEquiv.smulLeft (Units.mk0 l hl.ne')
-  have he (u : ℝ × ℝ) : e u = l • u := by
-    rw [ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0]
+  -- One implication, for every `H`, `l` and `q`; the other is this one for `l⁻¹`.
+  suffices key : ∀ (H : ℝ × ℝ → ℝ) (l : ℝ) (q : ℝ × ℝ), 0 < l →
+      IsShapeLevelMarginAt ε H (l • q) → IsShapeLevelMarginAt ε (fun q' ↦ H (l • q')) q by
+    refine ⟨fun h ↦ ?_, key H l q hl⟩
+    have h' := key (fun q' ↦ H (l • q')) l⁻¹ (l • q) (inv_pos.2 hl)
+    simp only [smul_smul, mul_inv_cancel₀ hl.ne', inv_mul_cancel₀ hl.ne', one_smul] at h'
+    exact h' h
+  intro H l q hl ⟨hpos, hlevi⟩
   have hD (u : ℝ × ℝ) : fderiv ℝ (fun q' ↦ H (l • q')) q u = l * fderiv ℝ H (l • q) u := by
     rw [fderiv_comp_smul, _root_.smul_apply, smul_eq_mul]
   have hD2 (u w : ℝ × ℝ) : fderiv ℝ (fderiv ℝ (fun q' ↦ H (l • q'))) q u w =
       l ^ 2 * fderiv ℝ (fderiv ℝ H) (l • q) u w := by
-    have h := e.fderiv_fderiv_comp_right_apply_apply H q u w
-    simp only [he] at h
-    rw [show (fun q' ↦ H (l • q')) = H ∘ e from funext fun q' ↦ by rw [Function.comp_apply, he],
-      h, map_smul, map_smul, _root_.smul_apply, smul_eq_mul, smul_eq_mul]
-    ring
-  have hq : l • q = (l * q.1, l * q.2) := Prod.smul_mk l q.1 q.2
-  have h1 := hD (1, 0)
-  have h2 := hD (0, 1)
-  have h11 := hD2 (1, 0) (1, 0)
-  have h12 := hD2 (1, 0) (0, 1)
-  have h22 := hD2 (0, 1) (0, 1)
-  constructor <;> rintro ⟨hpos, hlevi⟩ <;> refine ⟨?_, fun a b S ha hb hS hS₁ hS₂ ↦ ?_⟩ <;>
-    rw [h1, h2, h11, h12, h22, hq] at * <;>
-    generalize fderiv ℝ H (l • q) (1, 0) = α at * <;>
-    generalize fderiv ℝ H (l • q) (0, 1) = β at * <;>
-    generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (1, 0) = A at * <;>
-    generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (0, 1) = B at * <;>
-    generalize fderiv ℝ (fderiv ℝ H) (l • q) (0, 1) (0, 1) = C at *
-  all_goals
-    have hc : -(l * α) / (l * β) = -α / β := by rw [← mul_neg, mul_div_mul_left _ _ hl.ne']
-    have hκ : (l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C)) / (l * β) =
-        l * ((A + 2 * (-α / β) * B + (-α / β) ^ 2 * C) / β) := by
-      rw [show l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C) =
-        l * (l * (A + 2 * (-α / β) * B + (-α / β) ^ 2 * C)) by ring,
-        mul_div_mul_left _ _ hl.ne', mul_div_assoc]
-    simp only [hc, hκ] at *
-  · exact pos_of_mul_pos_right hpos hl.le
-  · have := hlevi a b (S / l) ha hb (by positivity) (by rw [div_le_iff₀ hl]; linarith) (by
-      rw [show (q.2 + (-α / β) ^ 2 * q.1) * (S / l) =
-        (l * q.2 + (-α / β) ^ 2 * (l * q.1)) * S / l ^ 2 by field_simp,
-        div_le_iff₀ (by positivity)]
-      linarith [show q.1 * q.2 * (a + b) * l ^ 2 = l * q.1 * (l * q.2) * (a + b) by ring])
-    convert this using 2
-    field_simp
-  · exact mul_pos hl hpos
-  · have := hlevi a b (l * S) ha hb (by positivity) (by nlinarith) (by
-      linarith [show (l * q.2 + (-α / β) ^ 2 * (l * q.1)) * (l * S) =
-        l ^ 2 * ((q.2 + (-α / β) ^ 2 * q.1) * S) by ring,
-        show l * q.1 * (l * q.2) * (a + b) = l ^ 2 * (q.1 * q.2 * (a + b)) by ring,
-        mul_le_mul_of_nonneg_left hS₂ (sq_nonneg l)])
-    convert this using 2
-    ring
+    simpa [iteratedFDeriv_two_apply] using
+      congr($(TauCeti.iteratedFDeriv_comp_const_smul_apply H l q 2) ![u, w])
+  refine ⟨by rw [hD]; exact mul_pos hl hpos, fun a b S ha hb hS hS₁ hS₂ ↦ ?_⟩
+  simp only [hD, hD2] at hS₂ ⊢
+  generalize fderiv ℝ H (l • q) (1, 0) = α at *
+  generalize fderiv ℝ H (l • q) (0, 1) = β at *
+  generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (1, 0) = A at *
+  generalize fderiv ℝ (fderiv ℝ H) (l • q) (1, 0) (0, 1) = B at *
+  generalize fderiv ℝ (fderiv ℝ H) (l • q) (0, 1) (0, 1) = C at *
+  simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at hlevi
+  have hc : -(l * α) / (l * β) = -α / β := by rw [← mul_neg, mul_div_mul_left _ _ hl.ne']
+  have hκ : (l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C)) / (l * β) =
+      l * ((A + 2 * (-α / β) * B + (-α / β) ^ 2 * C) / β) := by
+    rw [show l ^ 2 * A + 2 * (-α / β) * (l ^ 2 * B) + (-α / β) ^ 2 * (l ^ 2 * C) =
+      l * (l * (A + 2 * (-α / β) * B + (-α / β) ^ 2 * C)) by ring,
+      mul_div_mul_left _ _ hl.ne', mul_div_assoc]
+  rw [hc] at hS₂ ⊢
+  rw [hκ]
+  have := hlevi a b (l * S) ha hb (by positivity) (by nlinarith) (by
+    linarith [show (l * q.2 + (-α / β) ^ 2 * (l * q.1)) * (l * S) =
+      l ^ 2 * ((q.2 + (-α / β) ^ 2 * q.1) * S) by ring,
+      show l * q.1 * (l * q.2) * (a + b) = l ^ 2 * (q.1 * q.2 * (a + b)) by ring,
+      mul_le_mul_of_nonneg_left hS₂ (sq_nonneg l)])
+  convert this using 2
+  ring
 
 /-- **The slope and `κ` of a level, read along a curve in it.** Let `γ` be `C²` at `x` with
 `γ' = deriv γ x ≠ 0` and `γ'' = iteratedDeriv 2 γ x`, let `H` be `C²` at `q = γ x` with
@@ -261,14 +249,13 @@ theorem slope_curvature_eq_of_curve {x : ℝ} {γ : ℝ → ℝ × ℝ} {H : ℝ
             fderiv ℝ (fderiv ℝ H) (γ x) (0, 1) (0, 1)) / fderiv ℝ H (γ x) (0, 1) =
         ((deriv γ x).2 / (deriv γ x).1 * (iteratedDeriv 2 γ x).1 - (iteratedDeriv 2 γ x).2) /
           (deriv γ x).1 ^ 2 := by
-  have hf : ContDiffAt ℝ 2 (H ∘ γ) x := hH.comp x hγ
   have hf' : ∀ᶠ x' in 𝓝[≥] x, (H ∘ γ) x' = (H ∘ γ) x := hHγ
   -- Differentiating `H ∘ γ` once and twice gives `Hₛ γ₁' + Hₜ γ₂' = 0` and
   -- `D²H (γ', γ') + Hₛ γ₁'' + Hₜ γ₂'' = 0`.
-  have E1 := (hf.differentiableAt two_ne_zero).deriv_eq_zero_of_eventually_nhdsGE hf'
+  have E1 := deriv_eq_zero_of_eventually_nhdsGE hf'
   rw [fderiv_comp_deriv x (hH.differentiableAt two_ne_zero) (hγ.differentiableAt two_ne_zero)]
     at E1
-  have E2 := hf.iteratedDeriv_two_eq_zero_of_eventually_nhdsGE hf'
+  have E2 := iteratedDeriv_eq_zero_of_eventually_nhdsGE two_ne_zero hf'
   rw [iteratedDeriv_two_comp hH hγ] at E2
   have hsymm := hH.isSymmSndFDerivAt (by simp)
   generalize deriv γ x = v at *

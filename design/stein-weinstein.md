@@ -3279,7 +3279,7 @@ containing `ι '' closedBall 0 1`:
     needed: `λ • ·` is a continuous linear equivalence, so the first
     and second derivatives of `H ∘ (λ • ·)` at `q` are those of `H` at
     `λ • q` composed with it (`fderiv_comp_smul`, and Tau Ceti's
-    `ContinuousLinearEquiv.fderiv_fderiv_comp_right_apply_apply` for
+    `TauCeti.iteratedFDeriv_comp_const_smul_apply` for
     the second derivative). Then `Hₜ` is multiplied by `λ`,
     `c` is unchanged and `κ` is
     multiplied by `λ`; the constraints at `λ • q` are those at `q`
