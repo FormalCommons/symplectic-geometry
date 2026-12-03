@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import TauCeti.LinearAlgebra.Projection
 
 /-!
 # Projections along the orthogonal of a subspace for a bilinear form
@@ -47,9 +48,7 @@ theorem projection_orthogonal_eq_iff (B : LinearMap.BilinForm R M) {W : Submodul
   · rintro rfl
     exact ⟨Submodule.projection_apply_mem h v, (hsub _ _).mp (Submodule.sub_projection_mem h v)⟩
   · rintro ⟨hw, hwv⟩
-    have hv : v = w + (v - w) := (add_sub_cancel w v).symm
-    rw [hv, map_add, Submodule.projection_apply_of_mem_left h hw,
-      (Submodule.projection_apply_eq_zero_iff h).mpr ((hsub v w).mpr hwv), add_zero]
+    exact Submodule.projection_apply_eq_of_mem_of_sub_mem h hw ((hsub v w).mpr hwv)
 
 end CommRing
 

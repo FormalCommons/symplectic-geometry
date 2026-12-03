@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Lie.Functor
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Analysis.RCLike.Basic
 import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
+import TauCeti.LinearAlgebra.Projection
 
 /-!
 # Complexifications of Lie groups
@@ -327,9 +328,9 @@ theorem projection_range_lieMap_apply (x : GroupLieAlgebra IC Gc) :
         C.isMaximalTotallyReal_range_lieMap.isCompl x = C.lieMap (C.re x) := by
   have hmem (ξ : GroupLieAlgebra I G) : C.lieMap ξ ∈ LinearMap.range C.lieMap.toLinearMap := by
     simp
-  conv_lhs => rw [← C.lieMap_re_add_cplx_lieMap_im x]
-  rw [map_add, Submodule.projection_apply_of_mem_left _ (hmem _),
-    C.isMaximalTotallyReal_range_lieMap.projection_map_of_mem (hmem _), add_zero]
+  refine Submodule.projection_apply_eq_of_mem_of_sub_mem _ (hmem _) ?_
+  rw [← eq_sub_of_add_eq' (C.lieMap_re_add_cplx_lieMap_im x)]
+  exact Submodule.mem_map_of_mem (hmem _)
 
 /-- Two elements of the Lie algebra of `Gc` with the same components `re` and `im` are equal. -/
 theorem ext_re_im {x y : GroupLieAlgebra IC Gc} (hre : C.re x = C.re y) (him : C.im x = C.im y) :
