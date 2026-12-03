@@ -5,15 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedMin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
-public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 
-import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweStretch
@@ -66,12 +64,11 @@ height `y` over the leaf's width and a shift `c`. It is built from two ramps of 
 rises from `0` to `1 / 18` on `[-2 / 9, 0]` and falls back to `0` on `[21 / 100, 11 / 50]`.
 
 * `SymplecticGeometry.axisTurnRadius`: the constant `κ₀ = 999 / 1000 - f₁ 0` that `Q` takes on
-  `(-∞, -2 / 9]`, the radius factor of the cylinders near the axis. As
-  `f₁ x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18`, it is defined in closed form as
-  `999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, and the bounds on the truncation
-  (`TauCeti.concaveTruncation_le_self`, `TauCeti.sub_sq_div_le_concaveTruncation`) give
+  `(-∞, -2 / 9]`, the radius factor of the cylinders near the axis. The bounds
+  `0 ≤ f₁ 0 ≤ (1 / 18) (2 / 9) ^ 2 / (2 / 9) = 1 / 81` on the ramp
+  (`Real.concaveTruncationRamp_nonneg`, `Real.concaveTruncationRamp_le_mul_sub_sq_div`) give
   `999 / 1000 - 1 / 81 ≤ κ₀ ≤ 999 / 1000` (`SymplecticGeometry.axisTurnRadius_mem_Icc`).
-* `SymplecticGeometry.axisTurn`: the turn `Q`, written in closed form through the truncation.
+* `SymplecticGeometry.axisTurn`: the turn `Q v = κ₀ + f₁ v - f₂ (v - 11 / 50)`.
   It is smooth (`SymplecticGeometry.contDiff_axisTurn`) and nondecreasing
   (`SymplecticGeometry.monotone_axisTurn`). It equals `κ₀` on `(-∞, -2 / 9]`
   (`SymplecticGeometry.axisTurn_eqOn_Iic`), `999 / 1000 + v / 18` on `[0, 21 / 100]`
@@ -380,23 +377,23 @@ theorem isShapeLevelMarginAt_struweOverR_of_le_exp {c v : ℝ} (hc : 7 ≤ c) (h
     ((contDiffOn_struweShape (n := 2) one_pos le_rfl c).contDiffAt (Ioi_mem_nhds hx))
     (zero_lt_one.trans hx) (by linarith) hd hρP).2 hm
 
-/-- **The radius factor `κ₀` of the cylinders near the axis.** It is
-`999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18`, that is `999 / 1000 - f 0` for the
-ramp `f = Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)` on `[-2 / 9, 0]` of slope `1 / 18`,
-`f x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18`: the value of the turn
-`SymplecticGeometry.axisTurn` on `(-∞, -2 / 9]`. -/
+/-- **The radius factor `κ₀` of the cylinders near the axis.** It is `999 / 1000 - f 0` for the
+ramp `f = Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)` on `[-2 / 9, 0]` of slope `1 / 18`:
+the value of the turn `SymplecticGeometry.axisTurn` on `(-∞, -2 / 9]`. -/
 def axisTurnRadius : ℝ :=
-  999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18
+  999 / 1000 - Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) 0
 
 /-- The definition of `SymplecticGeometry.axisTurnRadius`. -/
 theorem axisTurnRadius_def :
-    axisTurnRadius = 999 / 1000 + TauCeti.concaveTruncation (-2 / 9) 0 0 / 18 := (rfl)
+    axisTurnRadius = 999 / 1000 - Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) 0 := (rfl)
 
 /-- **The radius factor of the cylinders near the axis lies in
 `[999 / 1000 - 1 / 81, 999 / 1000]`.** -/
 theorem axisTurnRadius_mem_Icc : axisTurnRadius ∈ Icc (999 / 1000 - 1 / 81) (999 / 1000) := by
-  have h₁ := TauCeti.concaveTruncation_le_self (a := -2 / 9) (b := 0) (by norm_num) 0
-  have h₀ := TauCeti.sub_sq_div_le_concaveTruncation (a := -2 / 9) (b := 0) (by norm_num) 0
+  have h₁ := Real.concaveTruncationRamp_le_mul_sub_sq_div (a := -2 / 9) (b := 0)
+    (s := 1 / 18) (by norm_num) (by norm_num) 0
+  have h₀ := Real.concaveTruncationRamp_nonneg (a := -2 / 9) (b := 0) (s := 1 / 18)
+    (by norm_num) (by norm_num) 0
   rw [axisTurnRadius_def]
   norm_num at h₀ h₁ ⊢
   constructor <;> linarith
@@ -445,38 +442,23 @@ private theorem isShapeLevelMarginAt_axisTurn {Q : ℝ → ℝ} (hQ : ContDiff �
       ring
     nlinarith
 
-private theorem axisTurnRadius_eq :
-    axisTurnRadius = 999 / 1000 - Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) 0 := by
-  rw [axisTurnRadius_def, Real.concaveTruncationRamp_def]
-  ring
-
 /-- **The turn off the cylinders near the axis**: `κ₀ + f₁ v - f₂ (v - 11 / 50)` for
 `κ₀ = SymplecticGeometry.axisTurnRadius` and the ramps
 `f₁ = Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18)` and
-`f₂ = Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18)`, that is
-`f₁ x = (x - TauCeti.concaveTruncation (-2 / 9) 0 x) / 18` and
-`f₂ x = (x - TauCeti.concaveTruncation (-1 / 100) 0 x) / 18`. -/
+`f₂ = Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18)`. -/
 def axisTurn (v : ℝ) : ℝ :=
-  axisTurnRadius + (v - TauCeti.concaveTruncation (-2 / 9) 0 v) / 18 -
-    (v - 11 / 50 - TauCeti.concaveTruncation (-1 / 100) 0 (v - 11 / 50)) / 18
+  axisTurnRadius + Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) v -
+    Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18) (v - 11 / 50)
 
 /-- The definition of `SymplecticGeometry.axisTurn`. -/
 theorem axisTurn_def (v : ℝ) :
-    axisTurn v = axisTurnRadius + (v - TauCeti.concaveTruncation (-2 / 9) 0 v) / 18 -
-      (v - 11 / 50 - TauCeti.concaveTruncation (-1 / 100) 0 (v - 11 / 50)) / 18 :=
+    axisTurn v = axisTurnRadius + Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) v -
+      Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18) (v - 11 / 50) :=
   (rfl)
-
-private theorem axisTurn_eq (v : ℝ) :
-    axisTurn v = 999 / 1000 + Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) v -
-      Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) 0 -
-      Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18) (v - 11 / 50) := by
-  rw [axisTurn_def, axisTurnRadius_eq, Real.concaveTruncationRamp_def,
-    Real.concaveTruncationRamp_def, Real.concaveTruncationRamp_def]
-  ring
 
 /-- The turn `SymplecticGeometry.axisTurn` is smooth. -/
 theorem contDiff_axisTurn : ContDiff ℝ ∞ axisTurn := by
-  rw [funext axisTurn_eq]
+  rw [funext axisTurn_def]
   fun_prop
 
 private theorem deriv_axisTurn (v : ℝ) :
@@ -485,9 +467,8 @@ private theorem deriv_axisTurn (v : ℝ) :
   have h₁ := (Real.differentiable_concaveTruncationRamp (-2 / 9) 0 (1 / 18) v).hasDerivAt
   have h₂ := (Real.differentiable_concaveTruncationRamp (-1 / 100) 0 (1 / 18)
     (v - 11 / 50)).hasDerivAt.comp_sub_const v (11 / 50)
-  rw [funext axisTurn_eq]
-  exact (((h₁.const_add (999 / 1000)).sub_const
-    (Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18) 0)).sub h₂).deriv
+  rw [funext axisTurn_def]
+  exact ((h₁.const_add axisTurnRadius).sub h₂).deriv
 
 private theorem deriv_deriv_axisTurn (v : ℝ) : deriv (deriv axisTurn) v =
     deriv (deriv (Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18))) v -
@@ -503,22 +484,24 @@ private theorem deriv_deriv_axisTurn (v : ℝ) : deriv (deriv axisTurn) v =
 theorem axisTurn_eqOn_Iic : EqOn axisTurn (fun _ ↦ axisTurnRadius) (Iic (-2 / 9)) :=
   fun v hv ↦ by
     have hv : v ≤ -2 / 9 := hv
-    rw [axisTurn_eq, Real.concaveTruncationRamp_of_le_left (by norm_num) hv,
+    rw [axisTurn_def, Real.concaveTruncationRamp_of_le_left (by norm_num) hv,
       Real.concaveTruncationRamp_of_le_left (by norm_num)
-        (show v - 11 / 50 ≤ -1 / 100 by linarith), axisTurnRadius_eq]
+        (show v - 11 / 50 ≤ -1 / 100 by linarith)]
     ring
 
 /-- On `[0, 21 / 100]` the turn is `999 / 1000 + v / 18`. -/
 theorem axisTurn_eqOn_Icc :
     EqOn axisTurn (fun v ↦ 999 / 1000 + v / 18) (Icc 0 (21 / 100)) := fun v hv ↦ by
-  rw [axisTurn_eq, Real.concaveTruncationRamp_of_right_le (by norm_num) hv.1,
+  rw [axisTurn_def, axisTurnRadius_def,
+    Real.concaveTruncationRamp_of_right_le (by norm_num) hv.1,
     Real.concaveTruncationRamp_of_le_left (by norm_num)
       (show v - 11 / 50 ≤ -1 / 100 by linarith [hv.2])]
   ring
 
 private theorem axisTurn_eq_of_le {v : ℝ} (hv : 11 / 50 ≤ v) :
     axisTurn v = 999 / 1000 + 11 / 900 - Real.concaveTruncationRamp (-1 / 100) 0 (1 / 18) 0 := by
-  rw [axisTurn_eq, Real.concaveTruncationRamp_of_right_le (by norm_num) (by linarith : 0 ≤ v),
+  rw [axisTurn_def, axisTurnRadius_def,
+    Real.concaveTruncationRamp_of_right_le (by norm_num) (by linarith : 0 ≤ v),
     Real.concaveTruncationRamp_of_right_le (by norm_num) (show 0 ≤ v - 11 / 50 by linarith)]
   ring
 
@@ -574,11 +557,8 @@ theorem deriv_deriv_axisTurn_le (v : ℝ) : deriv (deriv axisTurn) v ≤ 1 / 2 :
 /-- On `[0, ∞)` the second derivative of the turn is at most `0`. -/
 theorem deriv_deriv_axisTurn_nonpos {v : ℝ} (hv : 0 ≤ v) :
     deriv (deriv axisTurn) v ≤ 0 := by
-  have h₁ : deriv (deriv (Real.concaveTruncationRamp (-2 / 9) 0 (1 / 18))) v = 0 :=
-    deriv_eq_zero_of_eventually_nhdsGE (by
-      filter_upwards [self_mem_nhdsWithin] with x hx
-      rw [Real.deriv_concaveTruncationRamp_of_right_le (by norm_num) (hv.trans hx),
-        Real.deriv_concaveTruncationRamp_of_right_le (by norm_num) hv])
+  have h₁ := Real.deriv_deriv_concaveTruncationRamp_of_right_le (a := -2 / 9) (s := 1 / 18)
+    (by norm_num) hv
   have h₂ := Real.deriv_deriv_concaveTruncationRamp_nonneg (a := -1 / 100) (b := 0)
     (s := 1 / 18) (by norm_num) (by norm_num) (v - 11 / 50)
   rw [deriv_deriv_axisTurn, h₁]

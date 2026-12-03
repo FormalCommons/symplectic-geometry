@@ -122,6 +122,12 @@ theorem sqrtJoinScale_le (hγ : γ ∈ Ioc 0 (1 / 100)) : sqrtJoinScale γ ≤ �
     _ ≤ (63 / 16) ^ 4 / 100 * (γ ^ 2 * (1 / 10000)) := by gcongr
     _ ≤ γ ^ 2 / 1000 := by nlinarith [sq_nonneg γ]
 
+/-- For `γ ∈ (0, 1 / 100]`, the scale `η = sqrtJoinScale γ` is less than `1`. -/
+theorem sqrtJoinScale_lt_one (hγ : γ ∈ Ioc 0 (1 / 100)) : sqrtJoinScale γ < 1 := by
+  have := sqrtJoinScale_le hγ
+  have : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
+  linarith
+
 /-- `D x / 2 = 25 η`, with `D = lineSqrtLeafSlope γ`, `x = lineSqrtLeafCrossing γ` and
 `η = sqrtJoinScale γ`: the line of `lineSqrtLeafOverR γ` reaches the height `1 + 25 η`. -/
 theorem lineSqrtLeafSlope_mul_crossing (γ : ℝ) :
