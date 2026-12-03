@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Geometry.Manifold.Complex.IdentityTheorem
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Analytic.Complexification.Basic
 import TauCeti.Analysis.Complex.PiBall
 
@@ -55,8 +56,12 @@ open scoped Topology Manifold ContDiff
 namespace SymplecticGeometry
 
 variable {ι : Type*} [Fintype ι]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+section Local
+
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- **Local holomorphic extension of a real analytic map into a complex manifold.** A map
 `φ : (ι → ℝ) → M` that is `C^ω` at `x`, for the real analytic structure of the complex manifold
@@ -107,7 +112,11 @@ theorem _root_.ContMDiffAt.exists_complexification {φ : (ι → ℝ) → M} {x 
     simp only [Function.comp_apply, hGg y hyr, g]
     exact e.left_inv (by rwa [extChartAt_source])
 
-variable [T2Space M]
+end Local
+
+section Uniqueness
+
+variable [CompleteSpace E] [IsManifold 𝓘(ℂ, E) 1 M] [T2Space M]
 
 /-- **Uniqueness of holomorphic extensions into a complex manifold.** Two maps into a Hausdorff
 complex manifold `M` that are holomorphic on an open preconnected set `C ⊆ ι → ℂ`, which contains
@@ -118,7 +127,6 @@ theorem _root_.MDifferentiableOn.eqOn_of_forall_real {Φ Ψ : (ι → ℂ) → M
     (hre : ∀ z ∈ C, (fun i ↦ ((z i).re : ℂ)) ∈ C)
     (h : ∀ x : ι → ℝ, (fun i ↦ (x i : ℂ)) ∈ C → Φ (fun i ↦ (x i : ℂ)) = Ψ fun i ↦ (x i : ℂ)) :
     EqOn Φ Ψ C := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
   rcases C.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
   · simp
   -- the maps agree near the real part `a` of `z₀`, as they do in the chart at their value there
@@ -137,6 +145,10 @@ theorem _root_.MDifferentiableOn.eqOn_of_forall_real {Φ Ψ : (ι → ℂ) → M
   filter_upwards [hcont.continuousAt.preimage_mem_nhds hCa] with y hy
   simp only [Function.comp_apply, h y hy]
 
+end Uniqueness
+
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
+
 /-- **Holomorphic extension of a real analytic map into a complex manifold.** A map
 `φ : (ι → ℝ) → M` into a Hausdorff complex manifold that is `C^ω` on an open set `U`, for the real
 analytic structure of `M`, agrees at the points of `U` with a map `Φ : (ι → ℂ) → M` that is
@@ -147,6 +159,7 @@ theorem _root_.ContMDiffOn.exists_complexification {φ : (ι → ℝ) → M} {U 
       ∃ Φ : (ι → ℂ) → M, MDifferentiableOn 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ W ∧
         ∀ x ∈ U, Φ (fun i ↦ (x i : ℂ)) = φ x := by
   classical
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
   have : Nonempty M := ⟨φ 0⟩
   -- local extensions on polydiscs about the points of `U`, whose real points lie in `U`
   have hloc (x : U) : ∃ r > (0 : ℝ), ball (x : ι → ℝ) r ⊆ U ∧ ∃ Φ : (ι → ℂ) → M,

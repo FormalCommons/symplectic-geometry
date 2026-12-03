@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
@@ -21,8 +22,6 @@ set agree on all of it.
 
 ## Main results
 
-* `Filter.EventuallyEq.of_extChartAt_comp`: two maps that eventually take values in the source of
-  a chart, and that eventually agree after it, eventually agree.
 * `MDifferentiableOn.analyticAt_extChartAt_comp`: a map `F → M` holomorphic on a neighbourhood of
   `z`, read in a chart of `M` whose source contains its value at `z`, is analytic at `z`.
 * `MDifferentiableOn.eqOn_of_preconnected_of_eventuallyEq`: the identity theorem for holomorphic
@@ -38,17 +37,6 @@ public section
 
 open Set Metric Filter
 open scoped Topology Manifold
-
-/-- Two maps that eventually take values in the source of the chart at `p`, and that eventually
-agree after the extended chart at `p`, eventually agree. -/
-theorem Filter.EventuallyEq.of_extChartAt_comp {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
-    {I : ModelWithCorners 𝕜 E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    {X : Type*} {l : Filter X} {Φ Ψ : X → M} {p : M}
-    (hΦ : ∀ᶠ w in l, Φ w ∈ (chartAt H p).source) (hΨ : ∀ᶠ w in l, Ψ w ∈ (chartAt H p).source)
-    (h : extChartAt I p ∘ Φ =ᶠ[l] extChartAt I p ∘ Ψ) : Φ =ᶠ[l] Ψ := by
-  filter_upwards [hΦ, hΨ, h] with w hwΦ hwΨ hw
-  exact (extChartAt I p).injOn (by rwa [extChartAt_source]) (by rwa [extChartAt_source]) hw
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
