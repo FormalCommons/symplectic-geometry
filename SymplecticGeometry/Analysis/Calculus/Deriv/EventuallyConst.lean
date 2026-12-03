@@ -68,13 +68,9 @@ theorem eventually_deriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddComm
     [NormedSpace ℝ F] {f : ℝ → F} {x : ℝ} (h : ∀ᶠ y in 𝓝[≥] x, f y = f x) :
     ∀ᶠ y in 𝓝[≥] x, deriv f y = 0 := by
   filter_upwards [eventually_eventually_nhdsWithin.2 h, self_mem_nhdsWithin] with y hy hyx
-  by_cases hf : DifferentiableAt ℝ f y
-  · have hc : f =ᶠ[𝓝[≥] y] fun _ ↦ f y := by
-      filter_upwards [nhdsWithin_mono _ (Set.Ici_subset_Ici.2 hyx) hy] with z hz
-      rw [hz, hy.self_of_nhdsWithin hyx]
-    rw [← hf.derivWithin (uniqueDiffWithinAt_Ici y), hc.derivWithin_eq rfl,
-      derivWithin_fun_const, Pi.zero_apply]
-  · exact deriv_zero_of_not_differentiableAt hf
+  exact ((hasDerivWithinAt_const y (Set.Ici y) (f x)).congr_of_eventuallyEq
+    (nhdsWithin_mono _ (Set.Ici_subset_Ici.2 hyx) hy) (hy.self_of_nhdsWithin hyx)).deriv_eq_zero
+    (uniqueDiffWithinAt_Ici y)
 
 /-- **A function constant on a right neighbourhood has derivative zero.** If `f y = f x` for all
 `y ≥ x` near `x`, then `deriv f x = 0`. -/
