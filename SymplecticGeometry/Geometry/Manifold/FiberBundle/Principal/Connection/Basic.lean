@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Descent
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
-import SymplecticGeometry.Geometry.Manifold.Distribution.OneFormKernel
+import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne.Kernel
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -296,7 +296,7 @@ theorem isEhresmannConnection_horizontal [FiniteDimensional ℝ EB] [FiniteDimen
   surjective_mfderiv x :=
     (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ G P IB IG).surjective_mfderiv (by simp) x
   isContMDiffDistribution := by
-    have h := SmoothForm.isContMDiffDistribution_ker_degreeOneEquiv (n := ∞) A
+    have h := SmoothForm.isContMDiffDistribution_ker_degreeOneEquiv (n := ∞) (α := A)
       fun x (ξ : GroupLieAlgebra IG G) ↦
       ⟨rightFundamentalVectorField (IB.prod IG) ξ x, by
         rw [SmoothForm.degreeOneEquiv_apply_apply_vec, hA.apply_rightFundamentalVectorField]⟩

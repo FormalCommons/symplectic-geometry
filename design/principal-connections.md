@@ -236,7 +236,7 @@ left-invariant fields.
 - The curvature is Tau Ceti's `gaugeCurvature (GroupLieAlgebra.bracketL IG G) A`,
   `mextDerivₗ _ 1 A + (2 : ℝ)⁻¹ • SmoothForm.wedgeWith (GroupLieAlgebra.bracketL IG G) A A`;
   its value on two vectors is Tau Ceti's `gaugeCurvature_val`.
-- `IsConnectionForm.mpullback_op_smul_gaugeCurvature`: the curvature is
+- `IsConnectionForm.mpullback_op_smul_gaugeCurvature_bracketL`: the curvature is
   equivariant, by naturality of $d$ and of the wedge.
 - `IsConnectionForm.isSemibasic_gaugeCurvature`: it is semibasic,
   vanishing when one argument is vertical. With $\xi^\sharp$ the fundamental

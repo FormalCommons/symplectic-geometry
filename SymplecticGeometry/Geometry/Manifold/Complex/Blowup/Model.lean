@@ -359,7 +359,7 @@ theorem mem_openNbhd_iff {ε : ℝ} {p : BlowupModel n} :
 theorem mem_openNbhd_iff_mem_ball {ε : ℝ} {p : BlowupModel n} :
     p ∈ openNbhd n ε ↔
       (EuclideanSpace.equiv (Fin (n + 1)) ℂ).symm p.blowdown ∈ Metric.ball 0 ε := by
-  rw [mem_openNbhd_iff, norm_complexToRealEuclidean, mem_ball_zero_iff]
+  rw [mem_openNbhd_iff, norm_complexToRealEuclidean_eq_norm_equiv_symm, mem_ball_zero_iff]
 
 theorem openNbhd_subset_closedNbhd (ε : ℝ) : openNbhd n ε ⊆ closedNbhd n ε :=
   fun _ hp ↦ (mem_closedNbhd_iff).2 (mem_openNbhd_iff.1 hp).le

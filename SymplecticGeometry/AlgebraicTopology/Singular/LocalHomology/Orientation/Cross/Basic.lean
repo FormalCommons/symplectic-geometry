@@ -343,7 +343,7 @@ theorem localHomologyCross_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y) 
     (uliftTensorSelfIso_hom_comp_uliftIntIso_hom.trans
       (congrArg (_ ≫ ·) integralCoeffMul_eq_leftUnitor_hom))
   simp only [Functor.map_comp, NatTrans.comp_app, HomologicalComplex.homologyMap_comp] at e
-  simp only [TopPair.uliftIntSingularHomologyIso_hom]
+  simp only [TopPair.uliftIntSingularHomologyIso_hom_eq_homologyMap]
   rw [localHomologyCross_eq, Category.assoc, Category.assoc,
     ← TopPair.singularHomologyMap_coefficient_naturality, reassoc_of% e,
     reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ

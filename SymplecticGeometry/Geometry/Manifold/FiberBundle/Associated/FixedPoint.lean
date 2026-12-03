@@ -57,28 +57,28 @@ smoothness proof here follows.
 
 ## Main definitions
 
-* `TauCeti.AssociatedBundle.fixedPointSection G P hv`: the section `b ↦ [p, v]` through a fixed
-  point `v`, Tau Ceti's `TauCeti.AssociatedBundle.sectionEquiv` applied to the constant
+* `TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq G P hv`: the section `b ↦ [p, v]` through
+  a fixed point `v`, Tau Ceti's `TauCeti.AssociatedBundle.sectionEquiv` applied to the constant
   function `v` on frames.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv IB IG hn hv p`: the derivative at `v` of
   `w ↦ [p, w]`, as a continuous linear isomorphism from the tangent space of `F` at `v` onto the
-  vertical space at `fixedPointSection G P hv b`.
+  vertical space at `fixedPointSectionOfSMulEq G P hv b`.
 * `TauCeti.AssociatedBundle.fixedPointVerticalEquiv IB IG hn hv L b`: for a linear model `E` and
   an isomorphism `L` from `E` onto the tangent space of `F` at `v`, the isomorphism from the fibre
-  of `P ×_G E` over `b` onto the vertical space at `fixedPointSection G P hv b`.
+  of `P ×_G E` over `b` onto the vertical space at `fixedPointSectionOfSMulEq G P hv b`.
 
 ## Main results
 
-* `TauCeti.AssociatedBundle.fixedPointSection_eq_mk`: its value at `b` is `[p, v]` for every
+* `TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_eq_mk`: its value at `b` is `[p, v]` for every
   point `p` of the fibre of `P` over `b`.
-* `TauCeti.AssociatedBundle.trivializationAt_fixedPointSection_snd`: it reads as `v` in the
+* `TauCeti.AssociatedBundle.trivializationAt_fixedPointSectionOfSMulEq_snd`: it reads as `v` in the
   trivialization of the associated bundle at any point whose base set contains `b`.
-* `TauCeti.AssociatedBundle.trivializationAt_symm_fixedPointSection`: the inverse of that
+* `TauCeti.AssociatedBundle.trivializationAt_symm_fixedPointSectionOfSMulEq`: the inverse of that
   trivialization sends `(b, v)` to the value of the section at `b`.
-* `TauCeti.AssociatedBundle.continuous_fixedPointSection` and
-  `TauCeti.AssociatedBundle.contMDiff_fixedPointSection`: it is continuous, and `C^n` into the
-  charted total space.
-* `TauCeti.AssociatedBundle.fixedPointSection_comp_projContMDiffMap`: composed with the projection
+* `TauCeti.AssociatedBundle.continuous_fixedPointSectionOfSMulEq` and
+  `TauCeti.AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq`: it is continuous, and `C^n`
+  into the charted total space.
+* `TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_comp_projContMDiffMap`: composed with the projection
   of `P`, it is the quotient map `TauCeti.AssociatedBundle.chartedMk` on `P × {v}`.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is the derivative at `v`
   of `w ↦ [p, w]`.
@@ -120,55 +120,57 @@ variable {G B F : Type*} [Group G] [TopologicalSpace G] [TopologicalSpace B]
 variable (G P) in
 /-- **The section through a fixed point.** For a point `v` of `F` fixed by every element of `G`,
 the section `b ↦ [p, v]` of the associated bundle `P ×_G F`, for any point `p` of the fibre of `P`
-over `b` (`TauCeti.AssociatedBundle.fixedPointSection_eq_mk`). It is the section whose function on
+over `b` (`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq_eq_mk`). It is the section whose function on
 frames is the constant `v`. -/
-def fixedPointSection (hv : ∀ g : G, g • v = v) (b : B) : AssociatedBundle G P F b :=
+def fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) (b : B) : AssociatedBundle G P F b :=
   sectionEquiv.symm ⟨fun _ ↦ v, fun _ _ g ↦ (inv_smul_eq_iff.2 (hv g).symm).symm⟩ b
 
 /-- The section through a fixed point `v` takes at `b` the value `[p, v]`, for every point `p` of
 the fibre of `P` over `b`. -/
-theorem fixedPointSection_eq_mk (hv : ∀ g : G, g • v = v) {b : B} (p : P b) :
-    fixedPointSection G P hv b = mk G p v :=
+theorem fixedPointSectionOfSMulEq_eq_mk (hv : ∀ g : G, g • v = v) {b : B} (p : P b) :
+    fixedPointSectionOfSMulEq G P hv b = mk G p v :=
   sectionEquiv_symm_apply _ p
 
 /-- The function on frames of the section through a fixed point `v` is the constant `v`. -/
 @[simp]
-theorem sectionFunction_fixedPointSection (hv : ∀ g : G, g • v = v) :
-    sectionFunction (fixedPointSection G P hv) = fun _ ↦ v :=
+theorem sectionFunction_fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) :
+    sectionFunction (fixedPointSectionOfSMulEq G P hv) = fun _ ↦ v :=
   sectionFunction_sectionEquiv_symm _
 
 /-- In the trivialization of the associated bundle at `b₀`, the section through a fixed point `v`
 reads as `v` at every point of the base set. -/
-theorem trivializationAt_fixedPointSection_snd (hv : ∀ g : G, g • v = v) {b₀ b : B}
+theorem trivializationAt_fixedPointSectionOfSMulEq_snd (hv : ∀ g : G, g • v = v) {b₀ b : B}
     (hb : b ∈ (trivializationAt G P b₀).baseSet) :
-    (trivializationAt F (AssociatedBundle G P F) b₀ ⟨b, fixedPointSection G P hv b⟩).2 = v := by
+    (trivializationAt F (AssociatedBundle G P F) b₀
+      ⟨b, fixedPointSectionOfSMulEq G P hv b⟩).2 = v := by
   -- A point `p` of the fibre of `P` over `b`, through which the section is the class `[p, v]`.
   obtain ⟨⟨_, p⟩, rfl⟩ := FiberBundle.surjective_proj G P b
-  rw [fixedPointSection_eq_mk hv p, trivializationAt_mk_snd hb, hv]
+  rw [fixedPointSectionOfSMulEq_eq_mk hv p, trivializationAt_mk_snd hb, hv]
 
 /-- In the trivialization at `b₀` of `P ×_G F`, the inverse of the chart sends `(b, v)` to the
 value at `b` of the section through `v`, for `b` in the base set. -/
-theorem trivializationAt_symm_fixedPointSection (hv : ∀ g : G, g • v = v) {b₀ b : B}
+theorem trivializationAt_symm_fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) {b₀ b : B}
     (hb : b ∈ (trivializationAt G P b₀).baseSet) :
     (trivializationAt F (AssociatedBundle G P F) b₀).toOpenPartialHomeomorph.symm (b, v) =
-      ⟨b, fixedPointSection G P hv b⟩ := by
+      ⟨b, fixedPointSectionOfSMulEq G P hv b⟩ := by
   have hbe : b ∈ (trivializationAt F (AssociatedBundle G P F) b₀).baseSet := by
     rwa [baseSet_trivializationAt]
   have hs := ((trivializationAt F (AssociatedBundle G P F) b₀).mem_source
-    (x := ⟨b, fixedPointSection G P hv b⟩)).2 hbe
-  have h : trivializationAt F (AssociatedBundle G P F) b₀ ⟨b, fixedPointSection G P hv b⟩ =
+    (x := ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)).2 hbe
+  have h : trivializationAt F (AssociatedBundle G P F) b₀ ⟨b, fixedPointSectionOfSMulEq G P hv b⟩ =
       (b, v) :=
-    Prod.ext ((trivializationAt F _ b₀).coe_fst (x := ⟨b, fixedPointSection G P hv b⟩) hs)
-      (trivializationAt_fixedPointSection_snd hv hb)
+    Prod.ext ((trivializationAt F _ b₀).coe_fst (x := ⟨b, fixedPointSectionOfSMulEq G P hv b⟩) hs)
+      (trivializationAt_fixedPointSectionOfSMulEq_snd hv hb)
   rw [← h, Trivialization.symm_apply_apply _ hs]
 
 variable [ContinuousInv G]
 
 /-- The section through a fixed point is continuous. -/
-theorem continuous_fixedPointSection (hv : ∀ g : G, g • v = v) :
-    Continuous fun b ↦ (⟨b, fixedPointSection G P hv b⟩ : TotalSpace F (AssociatedBundle G P F)) :=
+theorem continuous_fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) :
+    Continuous fun b ↦
+      (⟨b, fixedPointSectionOfSMulEq G P hv b⟩ : TotalSpace F (AssociatedBundle G P F)) :=
   (continuous_sectionFunction_iff _).1 (by
-    rw [sectionFunction_fixedPointSection]
+    rw [sectionFunction_fixedPointSectionOfSMulEq]
     exact continuous_const)
 
 end TauCeti.AssociatedBundle
@@ -188,15 +190,16 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
 variable (n IB IF) in
 /-- **The section through a fixed point is smooth**, into the charted total space of the
 associated bundle: in the chart at each point of the base it reads as `b ↦ (b, v)`. -/
-theorem contMDiff_fixedPointSection (hv : ∀ g : G, g • v = v) :
+theorem contMDiff_fixedPointSectionOfSMulEq (hv : ∀ g : G, g • v = v) :
     ContMDiff IB (IB.prod IF) n fun b ↦
-      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩ := by
+      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+        ⟨b, fixedPointSectionOfSMulEq G P hv b⟩ := by
   intro b₀
   rw [ManifoldTotalSpace.contMDiffAt_iff]
   refine ⟨contMDiffAt_id, (contMDiffAt_const (c := v)).congr_of_eventuallyEq ?_⟩
   filter_upwards [(trivializationAt G P b₀).open_baseSet.mem_nhds
     (FiberBundle.mem_baseSet_trivializationAt G P b₀)] with b hb
-  exact trivializationAt_fixedPointSection_snd hv hb
+  exact trivializationAt_fixedPointSectionOfSMulEq_snd hv hb
 
 end TauCeti.AssociatedBundle
 
@@ -214,13 +217,13 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
 
 /-- The section through a fixed point `v`, composed with the projection of `P`, is the quotient
 map `(x, w) ↦ [x, w]` on `P × {v}`: its value at the image of `x` is `[x, v]`. -/
-theorem fixedPointSection_comp_projContMDiffMap (hv : ∀ g : G, g • v = v) :
+theorem fixedPointSectionOfSMulEq_comp_projContMDiffMap (hv : ∀ g : G, g • v = v) :
     (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-        ⟨b, fixedPointSection G P hv b⟩) ∘ ManifoldTotalSpace.projContMDiffMap n G P IB IG =
+        ⟨b, fixedPointSectionOfSMulEq G P hv b⟩) ∘ ManifoldTotalSpace.projContMDiffMap n G P IB IG =
       chartedMk G F P ∘ fun x ↦ (x, v) := by
   funext x
   rw [Function.comp_apply, Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
-    fixedPointSection_eq_mk hv ((ManifoldTotalSpace.homeomorph G P).symm x).snd, chartedMk_apply]
+    fixedPointSectionOfSMulEq_eq_mk hv ((ManifoldTotalSpace.homeomorph G P).symm x).snd, chartedMk_apply]
 
 end TauCeti.AssociatedBundle
 
@@ -246,15 +249,15 @@ variable (IB IG) in
 `G`-bundle `P` and a `C^n` action of `G` on `F`, `n ≠ 0`, and a point `v` of `F` fixed by every
 element of `G`, the derivative at `v` of the map `w ↦ [p, w]`, for a point `p` of the fibre of `P`
 over `b`, as a continuous linear isomorphism from the tangent space of `F` at `v` onto the vertical
-space of the associated bundle at `fixedPointSection G P hv b`, the kernel there of the derivative
-of the projection (`TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`). It changes with `p` by
-the derivative of the action (`TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`). -/
+space of the associated bundle at `fixedPointSectionOfSMulEq G P hv b`, the kernel there of the
+derivative of the projection (`TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`). It changes with
+`p` by the derivative of the action (`TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`). -/
 def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b) :
     TangentSpace IF v ≃L[𝕜] (mfderiv (IB.prod IF) IB
       (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
         ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj)
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-        ⟨b, fixedPointSection G P hv b⟩)).ker :=
+        ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)).ker :=
   have := contMDiffFiberBundle (n := n) (G := G) (P := P) (F := F) (IB := IB) (IF := IF) IG
   ((Diffeomorph.smul IG IF n (trivializationAt G P b ⟨b, p⟩).2).mfderivToContinuousLinearEquiv
     hn v).trans <|
@@ -266,7 +269,7 @@ def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b
         ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj) x).ker) <| by
       rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
         ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
-        fixedPointSection_eq_mk hv p]
+        fixedPointSectionOfSMulEq_eq_mk hv p]
 
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of the action of the
 element of `G` that the trivialization of `P` at `b` gives `p`, followed by the derivative of
@@ -285,13 +288,13 @@ theorem mfderivMkEquiv_def (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} 
           ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b)
           _).trans <|
         (tangentSpaceCast (IB.prod IF) _ (ManifoldTotalSpace.homeomorph F
-          (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩)).ofSubmodules _ _ <|
+          (AssociatedBundle G P F) ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)).ofSubmodules _ _ <|
           map_tangentSpaceCast (fun x ↦ (mfderiv (IB.prod IF) IB
           (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
             ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj) x).ker) <| by
           rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
             ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
-            fixedPointSection_eq_mk hv p]) :=
+            fixedPointSectionOfSMulEq_eq_mk hv p]) :=
   (rfl)
 
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of `w ↦ [p, w]`. -/
@@ -300,7 +303,7 @@ theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b
     (w : TangentSpace IF v) :
     (↑(mfderivMkEquiv IB IG hn hv p w) : TangentSpace (IB.prod IF)
         (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-          ⟨b, fixedPointSection G P hv b⟩)) =
+          ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)) =
       mfderiv IF (IB.prod IF) (fun w : F ↦
         ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) v w := by
   have := contMDiffFiberBundle (n := n) (G := G) (P := P) (F := F) (IB := IB) (IF := IF) IG
@@ -372,14 +375,15 @@ at `v` on the vectors `u i`. -/
 theorem apply_mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b) {k : ℕ}
     (τ : RoughForm (IB.prod IF) (ManifoldTotalSpace F (AssociatedBundle G P F)) ℝ k)
     (u : Fin k → TangentSpace IF v) :
-    τ (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩)
+    τ (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+        ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)
         (fun i ↦ (mfderivMkEquiv IB IG hn hv p (u i) : TangentSpace (IB.prod IF)
           (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-            ⟨b, fixedPointSection G P hv b⟩))) =
+            ⟨b, fixedPointSectionOfSMulEq G P hv b⟩))) =
       mpullback IF (IB.prod IF) (fun w : F ↦
         ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, mk G p w⟩) τ v u := by
   simp only [coe_mfderivMkEquiv_apply]
-  rw [TauCeti.mpullback_apply, fixedPointSection_eq_mk hv p]
+  rw [TauCeti.mpullback_apply, fixedPointSectionOfSMulEq_eq_mk hv p]
 
 include IG in
 /-- **Positivity on the fibre does not depend on the frame.** Let `o` be an orientation of `F`
@@ -437,10 +441,10 @@ variable (IB IG) in
 /-- **The vertical space along a fixed-point section from a linear model.** Let `G` act linearly
 on a normed space `E`, and let `L` identify `E` with the tangent space of `F` at a fixed point
 `v`. At each `b`, the continuous linear isomorphism from the fibre of the associated vector bundle
-`P ×_G E` onto the vertical space of `P ×_G F` at `fixedPointSection G P hv b` that sends `[p, e]`
-to `mfderivMkEquiv IB IG hn hv p (L e)`, for the point `p` of the fibre of `P` over `b` that the
-trivialization at `b` sends to `1`. When `L` intertwines the action on `E` with the derivative at
-`v` of the action on `F`, the same formula holds for every `p`
+`P ×_G E` onto the vertical space of `P ×_G F` at `fixedPointSectionOfSMulEq G P hv b` that sends
+`[p, e]` to `mfderivMkEquiv IB IG hn hv p (L e)`, for the point `p` of the fibre of `P` over `b`
+that the trivialization at `b` sends to `1`. When `L` intertwines the action on `E` with the
+derivative at `v` of the action on `F`, the same formula holds for every `p`
 (`TauCeti.AssociatedBundle.fixedPointVerticalEquiv_mk`). -/
 def fixedPointVerticalEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v)
     (L : E ≃L[𝕜] TangentSpace IF v) (b : B) :
@@ -448,7 +452,7 @@ def fixedPointVerticalEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v)
       (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
         ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj)
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-        ⟨b, fixedPointSection G P hv b⟩)).ker :=
+        ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)).ker :=
   letI p : P b := (FiberBundle.homeomorphAt G P b).symm 1
   (mkContinuousLinearEquiv 𝕜 G p).symm.trans (L.trans (mfderivMkEquiv IB IG hn hv p))
 
@@ -483,7 +487,7 @@ theorem coe_fixedPointVerticalEquiv_apply_of_mem (hn : n ≠ 0) (hv : ∀ g : G,
     {b₀ b : B} (hb : b ∈ (trivializationAt G P b₀).baseSet) (x : AssociatedBundle G P E b) :
     (↑(fixedPointVerticalEquiv IB IG hn hv L b x) : TangentSpace (IB.prod IF)
         (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-          ⟨b, fixedPointSection G P hv b⟩)) =
+          ⟨b, fixedPointSectionOfSMulEq G P hv b⟩)) =
       mfderiv (IB.prod IF) (IB.prod IF) (fun q : B × F ↦
           ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
             ((trivializationAt F (AssociatedBundle G P F) b₀).toOpenPartialHomeomorph.symm q))
@@ -544,7 +548,7 @@ at a fixed point `v`, intertwining the action on `E` with the derivative at `v` 
 `F`. Let the vertical spaces of `P ×_G F` form a `C^m` distribution `hD` of rank `k`, with
 `m + 1 ≤ n`. Then the isomorphisms `TauCeti.AssociatedBundle.fixedPointVerticalEquiv` form a
 `C^m` map from the associated vector bundle `P ×_G E` to the pull-back of the vertical bundle
-along `fixedPointSection G P hv`. -/
+along `fixedPointSectionOfSMulEq G P hv`. -/
 theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F]
     [IsManifold IB (m + 1) B] [IsManifold IF (m + 1) F]
     [ContMDiffFiberBundle 1 F (AssociatedBundle G P F) IB IF]
@@ -558,8 +562,8 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
       (fun x : TotalSpace E (AssociatedBundle G P E) ↦
         TotalSpace.mk' (Fin k → 𝕜)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-                ⟨b, fixedPointSection G P hv b⟩,
-              (contMDiff_fixedPointSection 0 IB IF hv).continuous⟩ :
+                ⟨b, fixedPointSectionOfSMulEq G P hv b⟩,
+              (contMDiff_fixedPointSectionOfSMulEq 0 IB IF hv).continuous⟩ :
               C(B, ManifoldTotalSpace F (AssociatedBundle G P F))) : B → _) *ᵖ
             fun y ↦ (mfderiv (IB.prod IF) IB
               (fun y ↦ ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm y).proj)
@@ -571,7 +575,7 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
   have := ContMDiffFiberBundle.of_le (n := n) (F := F) (E := AssociatedBundle G P F) (IB := IB)
     (IF := IF) hmn
   have := contMDiffVectorBundle (n := n) (𝕜 := 𝕜) (F := E) (G := G) (P := P) (IB := IB) IG
-  have hσ := contMDiff_fixedPointSection m IB IF (P := P) hv
+  have hσ := contMDiff_fixedPointSectionOfSMulEq m IB IF (P := P) hv
   refine fun x₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk (ContinuousMap.mk _ hσ.continuous)
     (contMDiff_proj _ x₀) ?_
   set b₀ := x₀.proj
@@ -609,7 +613,7 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
   refine TotalSpace.ext ?_ (heq_of_eq ?_)
   · simp only [Function.comp_apply, tangentMap, Ψ, equivTangentBundleProd_symm_apply_proj, f,
       ContinuousMap.coe_mk]
-    rw [trivializationAt_symm_fixedPointSection hv hx]
+    rw [trivializationAt_symm_fixedPointSectionOfSMulEq hv hx]
   · rw [coe_fixedPointVerticalEquiv_apply_of_mem hn hv L hL hx]
     simp only [Function.comp_apply, tangentMap, Ψ,
       equivTangentBundleProd_symm_apply_snd, f]

@@ -29,7 +29,7 @@ convergence, and the family gives Łojasiewicz's inequality near each critical p
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsMomentMap.exists_tendsto_maximalIntegralCurve_neg_mgradient`: on a
+* `TauCeti.SmoothTwoForm.IsMomentMap.exists_tendsto_maximalIntegralCurve_neg_mgradient_apply`: on a
   compact manifold, the negative gradient trajectories of `x ↦ μ x ξ` converge to critical points.
 
 ## References
@@ -63,7 +63,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 acting on a compact manifold with moment map `μ` for a nondegenerate `σ`, and any `C¹`
 Riemannian metric, the maximal integral curve of `-grad ⟨μ, ξ⟩` through `x` converges, as
 `t → ∞`, to a critical point of `y ↦ μ y ξ`. -/
-theorem exists_tendsto_maximalIntegralCurve_neg_mgradient [CompactSpace M]
+theorem exists_tendsto_maximalIntegralCurve_neg_mgradient_apply [CompactSpace M]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, E') 1 E' (fun x : M ↦ TangentSpace 𝓘(ℝ, E') x)]
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G 𝓘(ℝ, E') M) μ)
     (hσ : σ.IsNondegenerate) (ξ : GroupLieAlgebra I G) (x : M) :

@@ -19,8 +19,8 @@ to a `C^m` diffeomorphism of the unit sphere `Sⁿ`. It is continuous for the we
 and injective. Since `O(n + 1)` is compact and the diffeomorphism group is Hausdorff, it is a
 closed embedding. This file also names its restriction to the rotations `SO(n + 1)`.
 
-* `TauCeti.isClosedEmbedding_orthogonalToDiffSphere`: `O(n + 1)` is a closed subspace of the
-  diffeomorphism group of `Sⁿ`.
+* Tau Ceti's `TauCeti.isClosedEmbedding_orthogonalToDiffSphere`: `O(n + 1)` is a closed
+  subspace of the diffeomorphism group of `Sⁿ`.
 * `TauCeti.isEmbedding_orthogonalToDiffSphere`: the embedding of `O(n + 1)`.
 * `TauCeti.specialOrthogonalToDiffSphere n m : SO(n + 1) →* Diff(Sⁿ)`: the restriction of
   rotations to the unit sphere.
@@ -37,12 +37,6 @@ open scoped Manifold ContDiff TauCeti.DiffeomorphWeakWhitney
 namespace TauCeti
 
 variable (n : ℕ) (m : ℕ∞ω)
-
-/-- The restriction of orthogonal transformations of `ℝⁿ⁺¹` to the unit sphere is a closed
-embedding of `O(n + 1)` in the diffeomorphism group of `Sⁿ` with the weak Whitney topology. -/
-theorem isClosedEmbedding_orthogonalToDiffSphere :
-    Topology.IsClosedEmbedding (orthogonalToDiffSphere n m) :=
-  (continuous_orthogonalToDiffSphere n m).isClosedEmbedding (orthogonalToDiffSphere_injective n m)
 
 /-- The restriction of orthogonal transformations of `ℝⁿ⁺¹` to the unit sphere embeds `O(n + 1)`
 in the diffeomorphism group of `Sⁿ` with the weak Whitney topology. -/

@@ -8,22 +8,23 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Analysis.Convex.Topology
 public import TauCeti.Geometry.Manifold.Boundary.Invariance
+public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
-import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.Geometry.Manifold.Boundary.Basic
 
 /-!
 # The interior of a manifold with boundary
 
 For a `C¹` manifold `M` with boundary or corners, modelled by `I`, Mathlib shows that the
-interior `I.interior M` is open. This file shows that it is dense, makes it an open submanifold
-`I.interiorOpens M` without boundary, and shows that it is connected when `M` is.
+interior `I.interior M` is open, and Tau Ceti that it is dense (`ModelWithCorners.dense_interior`)
+and preconnected when `M` is (`ModelWithCorners.isPreconnected_interior`). This file makes it an
+open submanifold `I.interiorOpens M` without boundary, and shows that it is connected when `M` is.
 
-Connectedness is checked in charts: near any point `x` of `M`, the interior points of a small
-chart neighbourhood of `x` correspond to the intersection of a ball with the interior of the
-range of `I` (Tau Ceti's `TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff`), which
-is convex since the range is. No hypothesis on the dimension is needed: in
-dimension zero, every point is an interior point.
+Preconnectedness is also checked locally in charts: near any point `x` of `M`, the interior
+points of a small chart neighbourhood of `x` correspond to the intersection of a ball with the
+interior of the range of `I` (Tau Ceti's
+`TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff`), which is convex since the range
+is. No hypothesis on the dimension is needed: in dimension zero, every point is an interior point.
 
 It also extends Tau Ceti's `OpenPartialHomeomorph.isOpen_extend_target_of_mem_atlas` from the
 atlas to the maximal atlas, following its proof, with Tau Ceti's
@@ -34,7 +35,6 @@ chart of the maximal atlas.
 
 * `OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas`: in a manifold without
   boundary, every chart of the maximal atlas has an open extended target.
-* `ModelWithCorners.dense_interior`: the interior of `M` is dense.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset.
 * `ModelWithCorners.compl_range_subtypeVal_interior`: the complement of the range of the
   inclusion `I.interior M → M` is the boundary.
@@ -79,25 +79,8 @@ theorem _root_.OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas
   rw [← Function.comp_apply (f := I) (g := e), ← e.extend_coe, (e.extend I).right_inv hy] at h
   exact mem_interior_iff_mem_nhds.1 h
 
-/-- The interior of a `C¹` manifold is dense. -/
-theorem dense_interior [IsManifold I n M] (hn : n ≠ 0) : Dense (I.interior M) := by
-  intro x
-  rw [mem_closure_iff_nhds]
-  intro t ht
-  set e := extChartAt I x
-  have hS : e.symm ⁻¹' t ∩ e.target ∈ 𝓝[interior (range I)] e x :=
-    nhdsWithin_mono _ interior_subset <| inter_mem
-      (by rwa [← map_extChartAt_symm_nhdsWithin_range (I := I) x] at ht)
-      (extChartAt_target_mem_nhdsWithin x)
-  have hx : e x ∈ closure (interior (range I)) :=
-    I.range_subset_closure_interior (extChartAt_target_subset_range x (mem_extChartAt_target x))
-  obtain ⟨w, ⟨hwt, hwT⟩, hwi⟩ :=
-    (mem_closure_iff_nhdsWithin_neBot.1 hx).nonempty_of_mem (inter_mem hS self_mem_nhdsWithin)
-  exact ⟨e.symm w, hwt,
-    (TauCeti.ModelWithCorners.isInteriorPoint_extChartAt_symm_iff hn x hwT).2 hwi⟩
-
 /-- Near every point `x` of a `C¹` manifold, the interior points of a small neighbourhood of `x`
-form a preconnected set. This is the local input to `isPreconnected_interior`. -/
+form a preconnected set. -/
 theorem exists_mem_nhds_isPreconnected_inter_interior [NormedSpace ℝ E] [IsManifold I n M]
     (hn : n ≠ 0) (x : M) : ∃ t ∈ 𝓝 x, IsPreconnected (t ∩ I.interior M) := by
   set e := extChartAt I x with he
@@ -121,19 +104,6 @@ theorem exists_mem_nhds_isPreconnected_inter_interior [NormedSpace ℝ E] [IsMan
   rw [heq]
   exact ((convex_ball _ _).inter I.convex_range.interior).isPreconnected.image _
     ((continuousOn_extChartAt_symm x).mono hCT)
-
-/-- The interior of a preconnected `C¹` manifold is preconnected. -/
-theorem isPreconnected_interior [IsManifold I n M] [PreconnectedSpace M] (hn : n ≠ 0) :
-    IsPreconnected (I.interior M) := by
-  by_cases h : IsRCLikeNormedField 𝕜
-  · let := h.rclike 𝕜
-    let := NormedSpace.restrictScalars ℝ 𝕜 E
-    exact (I.dense_interior hn).isPreconnected_of_forall_exists_mem_nhds
-      (I.exists_mem_nhds_isPreconnected_inter_interior hn)
-  · -- Over a field that is not `RCLike`, the model has full range, so every point is interior.
-    have : I.Boundaryless := ⟨I.range_eq_univ_of_not_isRCLikeNormedField h⟩
-    rw [I.interior_eq_univ]
-    exact isPreconnected_univ
 
 /-- The interior of a connected `C¹` manifold is connected. -/
 theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]

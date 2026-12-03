@@ -57,8 +57,8 @@ fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle` of
 (`TauCeti.ManifoldTotalSpace.isContMDiff_mapFiberAtlas`) with coordinate changes in `diffPlus`,
 since rotations are Möbius transformations. The fixed points `0` and `∞` of the rotations give
 its two pole sections `x ↦ [p, 0]` and `x ↦ [p, ∞]`, the sections
-`TauCeti.AssociatedBundle.fixedPointSection` of `FiberBundle/Associated/FixedPoint.lean`. Along
-them the vertical bundle is a power of `P` (`Power/Basic.lean`): the rotation by `u` has
+`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq` of `FiberBundle/Associated/FixedPoint.lean`.
+Along them the vertical bundle is a power of `P` (`Power/Basic.lean`): the rotation by `u` has
 derivative `u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
 `TauCeti.AssociatedBundle.fixedPointVerticalEquiv` of the model `ℂ` identify
 `SymplecticGeometry.PowerBundle P (-1)` with the vertical bundle along the section through `0`, and
@@ -713,7 +713,8 @@ noncomputable def verticalEquivZero (b : B) :
         ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
           (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
-        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩)).ker :=
+        ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P
+          OnePoint.circle_smul_zero b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero
     (PowerModel.toTangentSpace (-1) _) b
 
@@ -745,7 +746,8 @@ noncomputable def verticalEquivInfty (b : B) :
         ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
           (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
-        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩)).ker :=
+        ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P
+          OnePoint.circle_smul_infty b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty
     (PowerModel.toTangentSpace 1 _) b
 
@@ -784,8 +786,9 @@ theorem contMDiff_verticalEquivZero :
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
-                ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩,
-              (AssociatedBundle.contMDiff_fixedPointSection 0 IB 𝓘(ℝ, ℂ)
+                ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P
+                  OnePoint.circle_smul_zero b⟩,
+              (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq 0 IB 𝓘(ℝ, ℂ)
                 OnePoint.circle_smul_zero).continuous⟩ :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
@@ -808,8 +811,9 @@ theorem contMDiff_verticalEquivInfty :
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
-                ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩,
-              (AssociatedBundle.contMDiff_fixedPointSection 0 IB 𝓘(ℝ, ℂ)
+                ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P
+                  OnePoint.circle_smul_infty b⟩,
+              (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq 0 IB 𝓘(ℝ, ℂ)
                 OnePoint.circle_smul_infty).continuous⟩ :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
@@ -845,7 +849,7 @@ theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint �
     {e : PowerBundle P k b} (he : e ≠ 0) :
     0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))
-        ⟨b, AssociatedBundle.fixedPointSection Circle P hz b⟩)
+        ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P hz b⟩)
       (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
         (PowerModel.toTangentSpace k z) b e)
       (AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) hz
@@ -888,7 +892,7 @@ theorem bilinFormAt_verticalEquivZero_I_smul_pos
     {e : PowerBundle P (-1) b} (he : e ≠ 0) :
     0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))
-        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_zero b⟩)
+        ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P OnePoint.circle_smul_zero b⟩)
       (verticalEquivZero IB P b e) (verticalEquivZero IB P b (Complex.I • e)) := by
   rw [verticalEquivZero_def]
   exact bilinFormAt_fixedPointVerticalEquiv_I_smul_pos OnePoint.circle_smul_zero
@@ -910,7 +914,7 @@ theorem bilinFormAt_verticalEquivInfty_I_smul_pos
     {e : PowerBundle P 1 b} (he : e ≠ 0) :
     0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))
-        ⟨b, AssociatedBundle.fixedPointSection Circle P OnePoint.circle_smul_infty b⟩)
+        ⟨b, AssociatedBundle.fixedPointSectionOfSMulEq Circle P OnePoint.circle_smul_infty b⟩)
       (verticalEquivInfty IB P b e) (verticalEquivInfty IB P b (Complex.I • e)) := by
   rw [verticalEquivInfty_def]
   exact bilinFormAt_fixedPointVerticalEquiv_I_smul_pos OnePoint.circle_smul_infty
@@ -951,15 +955,15 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
         (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
           (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-          ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩)
-        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz) =
+          ⟨x, AssociatedBundle.fixedPointSectionOfSMulEq Circle _ hz x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz) =
       k * chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V := by
   set P := Fiber ℂ F V ℂ
   have hA := ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := ∞) (IB := 𝓡 2)
     (IF := 𝓘(ℝ, ℂ)) (F := OnePoint ℂ) (E := AssociatedBundle Circle P (OnePoint ℂ))
   have hH := hasStructureGroup_mapFiberAtlas_circle (B := S) (P := P)
-  have hs := AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) (P := P) hz
+  have hs := AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2) 𝓘(ℝ, ℂ) (P := P) hz
   have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
   let := hD.fiberBundle; let := hD.vectorBundle
   let σ : C(S, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
@@ -1000,8 +1004,8 @@ theorem verticalChernNumber_poleSection :
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
         (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
           (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-          ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_zero x⟩)
-        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+          ⟨x, AssociatedBundle.fixedPointSectionOfSMulEq Circle _ OnePoint.circle_smul_zero x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2) 𝓘(ℝ, ℂ)
           OnePoint.circle_smul_zero) =
       -chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V ∧
@@ -1009,8 +1013,8 @@ theorem verticalChernNumber_poleSection :
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
         (fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
           (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-          ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_infty x⟩)
-        (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+          ⟨x, AssociatedBundle.fixedPointSectionOfSMulEq Circle _ OnePoint.circle_smul_infty x⟩)
+        (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2) 𝓘(ℝ, ℂ)
           OnePoint.circle_smul_infty) =
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V := by
@@ -1202,19 +1206,19 @@ theorem hasStructureGroup_ruledSurfaceAtlas :
 /-- **The pole sections of the ruled surface.** For a point `z` of `OnePoint ℂ` fixed by the
 rotations, that is `z = 0` (`OnePoint.circle_smul_zero`) or `z = ∞`
 (`OnePoint.circle_smul_infty`), the section `x ↦ [p, z]` of the ruled surface, for any unitary
-frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSection`). -/
+frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSectionOfSMulEq`). -/
 def poleSection (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) : S → ruledSurface S :=
   fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
       (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
-    (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩
+    (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSectionOfSMulEq Circle _ hz x⟩
 
 theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x : S) :
     poleSection S z hz x = ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
       (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
-      ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩ :=
+      ⟨x, AssociatedBundle.fixedPointSectionOfSMulEq Circle _ hz x⟩ :=
   (rfl)
 
 /-- The ruled surface is nonempty, since it has a section over the nonempty surface `S`. -/
@@ -1235,7 +1239,7 @@ theorem ruledSurface.proj_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u
 theorem contMDiff_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z = z) :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (poleSection S z hz) := by
   simp_rw [funext (poleSection_def S z hz)]
-  exact AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz
+  exact AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz
 
 /-- **The vertical Chern numbers of the pole sections of the ruled surface**: `-1` along the
 section through `0`, and `1` along the section through `∞`. -/

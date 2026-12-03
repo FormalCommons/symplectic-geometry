@@ -18,8 +18,8 @@ import all TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 Let `M` be a manifold modelled on a real inner product space `E` of finite dimension `d`, `V → M`
 a vector bundle with finite-dimensional fibre and `A` a finite bundle atlas. For `p ≥ 1` and
 `d ≤ k`, every element of `W^{k,p}(V)` has a continuous representative
-(`TauCeti.SobolevSection.HasContinuousRepresentatives.of_finrank_le`), so Tau Ceti's API for
-`TauCeti.SobolevSection.toSection` applies to it. When `d + j ≤ k`, the chart readings of the
+(`TauCeti.SobolevSection.HasContinuousRepresentatives.of_finrank_le_of_one_le`), so Tau Ceti's API
+for `TauCeti.SobolevSection.toSection` applies to it. When `d + j ≤ k`, the chart readings of the
 representative `toSection w` are `Cʲ` on the chart images
 (`TauCeti.SobolevSection.contDiffOn_coord_toSection_of_finrank_add_le`). This file bounds their
 derivatives of order at most `j` on a compact subset of a chart image by a constant multiple of
@@ -42,7 +42,7 @@ family of `Cʲ` functions whose values are bounded on compact sets.
 
 ## Main results
 
-* `TauCeti.SobolevSection.HasContinuousRepresentatives.of_finrank_le`: continuous
+* `TauCeti.SobolevSection.HasContinuousRepresentatives.of_finrank_le_of_one_le`: continuous
   representatives in `W^{k,p}(V)` for `d ≤ k`.
 * `TauCeti.SobolevSection.contDiffOn_coord_toSection_of_finrank_add_le`: for `d + j ≤ k`, the
   continuous representatives of `W^{k,p}(V)` have `Cʲ` chart readings.
@@ -78,7 +78,7 @@ namespace SobolevSection
 
 /-- **Continuous representatives in the critical case.** If `M` has dimension `d ≤ k`, then for
 every `p ≥ 1` every element of `W^{k,p}(V)` has a continuous representative. -/
-theorem HasContinuousRepresentatives.of_finrank_le (hk : finrank ℝ E ≤ k) :
+theorem HasContinuousRepresentatives.of_finrank_le_of_one_le (hk : finrank ℝ E ≤ k) :
     HasContinuousRepresentatives A volume p k := fun w ↦ by
   have hp : (1 : ℝ≥0∞) ≤ p := Fact.out
   obtain ⟨t, ht, htw⟩ := exists_continuous_contDiffOn_coord_ae_eq_of_finrank_le hk 0
@@ -105,7 +105,8 @@ theorem exists_norm_iteratedFDeriv_coord_toSection_le {j : ℕ} (hk : finrank �
     (i : Fin A.n) {K : Set E} (hK : IsCompact K) (hKi : K ⊆ A.image i) :
     ∃ C, ∀ w : SobolevSection A volume p k, ∀ y ∈ K, ∀ m ≤ j,
       ‖iteratedFDeriv ℝ m (A.coord i (toSection w)) y‖ ≤ C * ‖w‖ := by
-  have h := HasContinuousRepresentatives.of_finrank_le (A := A) (p := p) (by omega : _ ≤ k)
+  have h := HasContinuousRepresentatives.of_finrank_le_of_one_le (A := A) (p := p)
+    (by omega : _ ≤ k)
   exact SymplecticGeometry.exists_forall_norm_iteratedFDeriv_le (A.image i).isOpen
     (fun w ↦ contDiffOn_coord_toSection_of_finrank_add_le hk w i)
     (fun w v y hy ↦ by rw [toSection_add h]; exact A.coord_add i _ _ hy)
@@ -136,7 +137,8 @@ theorem tendstoLocallyUniformlyOn_iteratedFDeriv_coord_toSection {j : ℕ}
     (hw : Filter.Tendsto w l (nhds w₀)) :
     TendstoLocallyUniformlyOn (fun q ↦ iteratedFDeriv ℝ j (A.coord i (toSection (w q))))
       (iteratedFDeriv ℝ j (A.coord i (toSection w₀))) l (A.image i) := by
-  have hrep := HasContinuousRepresentatives.of_finrank_le (A := A) (p := p) (by omega : _ ≤ k)
+  have hrep := HasContinuousRepresentatives.of_finrank_le_of_one_le (A := A) (p := p)
+    (by omega : _ ≤ k)
   have hd (v : SobolevSection A volume p k) :=
     contDiffOn_coord_toSection_of_finrank_add_le hk v i
   rw [tendstoLocallyUniformlyOn_iff_forall_isCompact (A.image i).isOpen]

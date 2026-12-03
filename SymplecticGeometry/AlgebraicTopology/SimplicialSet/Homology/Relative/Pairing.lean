@@ -18,8 +18,9 @@ For a pair of simplicial sets `P`, this file shows that the chain map
 
 * `SSetPair.chainComplexπ_coefficient_naturality`: the quotient map from the chains of the
   ambient simplicial set to the relative chains commutes with a change of coefficients.
-* `SSetPair.homologyMap_coefficient_naturality`: the map on relative homology induced by a map of
-  pairs commutes with a change of coefficients.
+* `SSetPair.homologyMap_chainComplexFunctor_map_comp_homologyMap`: the map on relative homology
+  induced by a map of pairs commutes with a change of coefficients. Tau Ceti's
+  `SSetPair.homologyMap_coefficient_naturality` is the same equation with its sides swapped.
 * `SSetPair.chainComplexPairing_comp_chainComplexFunctor_map_app`: naturality in `N`.
 * `SSetPair.whiskerLeft_chainComplexFunctor_map_app_comp_chainComplexPairing`: naturality in `S`.
 * `SSetPair.whiskerRight_comp_chainComplexPairing`: naturality in `M`.
@@ -55,9 +56,9 @@ lemma chainComplexπ_coefficient_naturality {C : Type u} [Category.{v} C] [Pread
 /-- The map on relative homology induced by a map of pairs `f : P ⟶ P'` commutes with the maps
 induced by a coefficient morphism `g : S ⟶ S'`. -/
 @[reassoc]
-lemma homologyMap_coefficient_naturality {C : Type u} [Category.{v} C] [Preadditive C]
-    [HasCoproducts.{w} C] [CategoryWithHomology C] {P P' : SSetPair.{w}} (f : P ⟶ P')
-    {S S' : C} (g : S ⟶ S') (n : ℕ) :
+lemma homologyMap_chainComplexFunctor_map_comp_homologyMap {C : Type u} [Category.{v} C]
+    [Preadditive C] [HasCoproducts.{w} C] [CategoryWithHomology C] {P P' : SSetPair.{w}}
+    (f : P ⟶ P') {S S' : C} (g : S ⟶ S') (n : ℕ) :
     HomologicalComplex.homologyMap (((chainComplexFunctor C).map g).app P) n ≫
         SSetPair.homologyMap f S' n =
       SSetPair.homologyMap f S n ≫

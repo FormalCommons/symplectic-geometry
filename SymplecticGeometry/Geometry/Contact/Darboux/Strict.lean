@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Contact.Darboux.Strict
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Contact.Pullback
-import SymplecticGeometry.Geometry.Contact.Standard
+import TauCeti.Geometry.Contact.Standard
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 

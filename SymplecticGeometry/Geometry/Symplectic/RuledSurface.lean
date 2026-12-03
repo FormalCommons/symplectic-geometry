@@ -304,7 +304,7 @@ theorem mpullback_poleSection_ruledForm (hα : IsCircleConnectionForm α) {z : O
     (hz : ∀ u : Circle, u • z = z) :
     SmoothForm.mpullback (poleSection S z hz) (contMDiff_poleSection S hz) (ruledForm S hα).val =
       OnePoint.circleMomentMap z circleLieGenerator • hα.curvature := by
-  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2)
+  refine (SmoothForm.mpullback_congr _ (AssociatedBundle.contMDiff_fixedPointSectionOfSMulEq ∞ (𝓡 2)
       𝓘(ℝ, ℂ) hz) (funext (poleSection_def S _ hz)) _).trans ?_
   rw [ruledForm_val, hα.mpullback_fixedPointSection_associatedForm]
 

@@ -138,7 +138,7 @@ theorem ker_criticalHessian_norm_sq_le_ker_sectionLinearization (hm2 : 2 ≤ m) 
   have hH : criticalHessian J (fun y ↦ ‖s y‖ ^ 2) z u u =
       criticalHessian J h z u u + criticalHessian J q z u u := by
     rw [show (fun y ↦ ‖s y‖ ^ 2) = h + q from funext fun y ↦ (sub_add_cancel _ _).symm,
-      criticalHessian_add hh hq hint, add_apply, add_apply]
+      criticalHessian_add_of_contMDiffAt hh hq hint, add_apply, add_apply]
   have hu0 : criticalHessian J (fun y ↦ ‖s y‖ ^ 2) z u = 0 := by
     simpa using LinearMap.mem_ker.1 hu
   rw [hu0,

@@ -30,8 +30,10 @@ the properties of the curvature of a connection form on the total space of a pri
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul_gaugeCurvature`: the curvature of a
-  connection form is equivariant, `R_g^* F_A = Ad(g⁻¹) ∘ F_A`.
+* `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul_gaugeCurvature_bracketL`: the
+  curvature of a connection form is equivariant, `R_g^* F_A = Ad(g⁻¹) ∘ F_A`; Tau Ceti's
+  `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul_gaugeCurvature` states it for any
+  bilinear map equal to the bracket.
 * `TauCeti.PrincipalBundle.IsConnectionForm.isSemibasic_gaugeCurvature`,
   `TauCeti.PrincipalBundle.IsConnectionForm.isTensorialForm_gaugeCurvature`: the curvature of a
   connection form vanishes as soon as one of its arguments is vertical, so it is a tensorial form
@@ -75,7 +77,7 @@ namespace IsConnectionForm
 
 /-- **The curvature of a connection form is equivariant**: its pull-back by the action of `g` is
 its image under `Ad(g⁻¹)`. -/
-theorem mpullback_op_smul_gaugeCurvature
+theorem mpullback_op_smul_gaugeCurvature_bracketL
     {EB HB B : Type*}
     [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
     {IB : ModelWithCorners ℝ EB HB}
@@ -142,7 +144,7 @@ theorem isSemibasic_gaugeCurvature {n : ℕ∞ω}
 theorem isTensorialForm_gaugeCurvature
     (hA : IsConnectionForm A) :
     IsTensorialForm (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) where
-  mpullback_op_smul := hA.mpullback_op_smul_gaugeCurvature
+  mpullback_op_smul := hA.mpullback_op_smul_gaugeCurvature_bracketL
   isSemibasic := hA.isSemibasic_gaugeCurvature
 
 end Tensorial

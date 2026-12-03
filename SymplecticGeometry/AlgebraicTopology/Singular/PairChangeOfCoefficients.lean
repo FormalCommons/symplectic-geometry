@@ -17,8 +17,8 @@ A morphism of coefficients `φ : R ⟶ R'` induces a map of relative singular ch
 `C(X, A; R) ⟶ C(X, A; R')`, the component of the bifunctor `SSetPair.chainComplexFunctor`, and
 hence a map `Hₙ(X, A; R) ⟶ Hₙ(X, A; R')`. This map commutes with the maps induced by maps of
 pairs (`TopPair.singularHomologyMap_coefficient_naturality`): this is
-`SSetPair.homologyMap_coefficient_naturality` for the pairs of singular simplicial sets. It is the
-homology counterpart of `TopPair.singularCohomologyChainCoefficientMap_naturality`
+`SSetPair.homologyMap_chainComplexFunctor_map_comp_homologyMap` for the pairs of singular simplicial
+sets. It is the homology counterpart of `TopPair.singularCohomologyChainCoefficientMap_naturality`
 (`SymplecticGeometry/AlgebraicTopology/Cohomology/PairChangeOfCoefficients.lean`).
 
 In an abelian category the change of coefficients is a morphism of the short exact sequences of
@@ -27,7 +27,7 @@ singular chains of a pair, so it also commutes with the connecting morphism
 
 Tau Ceti's isomorphism `TopPair.uliftIntSingularHomologyIso`, from coefficients `ULift ℤ` to `ℤ`,
 is such a change of coefficients, along `TauCeti.uliftIntIso`
-(`TopPair.uliftIntSingularHomologyIso_hom`).
+(`TopPair.uliftIntSingularHomologyIso_hom_eq_homologyMap`).
 -/
 
 public section
@@ -50,7 +50,7 @@ theorem singularHomologyMap_coefficient_naturality {P P' : TopPair.{w}} (f : P �
         TopPair.singularHomologyMap f R' n =
       TopPair.singularHomologyMap f R n ≫
         homologyMap (((SSetPair.chainComplexFunctor C).map φ).app (toSSetPair.obj P')) n :=
-  SSetPair.homologyMap_coefficient_naturality (toSSetPair.map f) φ n
+  SSetPair.homologyMap_chainComplexFunctor_map_comp_homologyMap (toSSetPair.map f) φ n
 
 section Abelian
 
@@ -91,7 +91,7 @@ end Abelian
 
 /-- Tau Ceti's change of coefficients `TopPair.uliftIntSingularHomologyIso`, from `ULift ℤ` to `ℤ`,
 is the map in homology induced by `TauCeti.uliftIntIso` on relative singular chains. -/
-lemma uliftIntSingularHomologyIso_hom (P : TopPair.{0}) (k : ℕ) :
+lemma uliftIntSingularHomologyIso_hom_eq_homologyMap (P : TopPair.{0}) (k : ℕ) :
     (uliftIntSingularHomologyIso P k).hom =
       homologyMap (((SSetPair.chainComplexFunctor (ModuleCat.{0} ℤ)).map
         TauCeti.uliftIntIso.hom).app (toSSetPair.obj P)) k :=
