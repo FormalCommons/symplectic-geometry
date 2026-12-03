@@ -15266,13 +15266,17 @@ Hermitian or Kähler: a change of metric changes the constants only, as
 - `Geometry/Manifold/Complex/Dbar/BasicEstimate.lean` (issue 19e3): the
   basic estimate. For `L ⊆ M` compact and `ρ` smooth and strictly
   plurisubharmonic on a neighbourhood of `L`, there are `a > 0`, `A` and
-  `C` such that for every `t ≥ 0`, all smooth `χ` and `σ` with `χ`
-  plurisubharmonic near `L`, and every smooth `(0,1)`-form `f` with
-  compact support in `L`, for the three weights `φ₁ = t ρ + χ - 2 σ`,
-  `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ` of Hörmander's density lemma,
-  `∫ (a t - A - C ‖dσ‖_g ^ 2) |f|² e^{-φ₂} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
-  for `T = weakDbar g Ω φ₁ φ₂` and `S = weakDbarOne g Ω φ₂ φ₃`, with
-  `Ω` any open set containing the support of `f`. Proof: on such `f`,
+  `C` such that for every open `Ω`, every `t ≥ 0`, all `χ` and `σ`
+  smooth on `Ω` with `χ` plurisubharmonic on `Ω`, and every smooth
+  `(0,1)`-form `f` with compact support in `L ∩ Ω`, for the three
+  weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`
+  of Hörmander's density lemma,
+  `∫ (a t - A + a λ_χ - C ‖dσ‖_g ^ 2) |f|² e^{-φ₂} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
+  for `T = weakDbar g Ω φ₁ φ₂` and `S = weakDbarOne g Ω φ₂ φ₃`. Here
+  `λ_χ x ≥ 0` is the least value of `(manifoldLeviForm χ x v v).re` over
+  `g.inner x v v = 1`: the Levi form of `χ` stays on the left, since
+  it is what absorbs `‖dσ‖_g ^ 2`, which 19e4 needs unbounded on `Ω`.
+  Proof: on such `f`,
   `T† f` is the formal adjoint of `∂̄` for these weights (integration by
   parts in charts); in a holomorphic chart, the identity of Kohn, Morrey
   and Hörmander for compactly supported forms (Hörmander, §4.2), with
@@ -15301,8 +15305,11 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   Proof: the estimate of 19e3 holds on the domains of the adjoint and
   of `weakDbarOne`, for the weights built from `t ρ` and the exhaustion
   `-log (c - ρ)` of `Ω`, by the density of compactly supported smooth
-  forms: cut-offs of the exhaustion and mollification in charts
-  (Hörmander, §4.1 and §5.2); 19e1 then gives `u` with
+  forms: cut-offs `η_ν` of the exhaustion and mollification in charts
+  (Hörmander, §4.1 and §5.2). The cut-offs need `|∂̄η_ν|² ≤ e^σ`, so `σ`
+  tends to `∞` at `frontier Ω`; `χ` is a convex increasing function of
+  `-log (c - ρ)` that grows fast enough that `a λ_χ ≥ C ‖dσ‖_g ^ 2` on
+  `Ω`, which leaves `(a t - A) |f|²` on the left. 19e1 then gives `u` with
   `weakDbar u = ∂̄ F₀`, the weights are removed by letting the cut-off
   level go to `c` (monotone convergence), and `F₀ - u` has weak `∂̄`
   zero in every chart, so 19e5 gives `H`. Expected size: 450 lines.
