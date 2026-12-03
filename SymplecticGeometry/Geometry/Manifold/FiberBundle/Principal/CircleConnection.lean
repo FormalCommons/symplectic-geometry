@@ -13,10 +13,11 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorField
 public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
@@ -78,8 +79,8 @@ form of the circle. The existence of connection forms,
 ## Implementation notes
 
 That `d α` vanishes on vertical vectors is the case `G = Circle` of
-`TauCeti.PrincipalBundle.IsConnectionForm.isSemibasic_gaugeCurvature`, applied to
-`α ξ₀` through `SymplecticGeometry.isConnectionForm_mapCoeff_iff` and
+`TauCeti.PrincipalBundle.IsConnectionForm.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero`,
+applied to `α ξ₀` through `SymplecticGeometry.isConnectionForm_mapCoeff_iff` and
 `TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`.
 
 The transformation law `IsCircleConnectionForm.mpullback_op_smul_apply` is Tau Ceti's law for a
@@ -217,8 +218,10 @@ theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionFor
   PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
     (fun z ↦ by rw [← SmoothForm.mextDerivₗ_mpullback, hα.mpullback_op_smul])
     (SmoothForm.isSemibasic_iff.mpr fun x v j hv ↦ by
-      have h := SmoothForm.isSemibasic_iff.mp
-        (isConnectionForm_mapCoeff_iff.mpr hα).isSemibasic_gaugeCurvature x v j hv
+      rw [ManifoldTotalSpace.coe_projContMDiffMap] at hv
+      have h := (isConnectionForm_mapCoeff_iff.mpr hα)
+        |>.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero
+          GroupLieAlgebra.bracketL_apply_eq_lie v hv
       rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
           (ξ := circleLieGenerator) (GroupLieAlgebra.bracketL_self _), SmoothForm.coe_mapCoeff,
         RoughForm.mapCoeff_apply] at h

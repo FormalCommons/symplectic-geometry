@@ -164,8 +164,7 @@ diffeomorphism $\Phi$ above).
 | File | Contents |
 |---|---|
 | `Geometry/Lie/MaurerCartan.lean` | the law of Tau Ceti's left Maurer–Cartan form under right translations, as smooth forms |
-| `Geometry/Manifold/FiberBundle/Principal/Connection/Basic.lean` | the API of Tau Ceti's `IsConnectionForm`, `IsTensorialForm`, horizontal spaces, the affine structure |
-| `Geometry/Manifold/FiberBundle/Principal/Connection/Curvature.lean` | the properties of the curvature of a connection form |
+| `Geometry/Manifold/FiberBundle/Principal/Connection/Basic.lean` | the API of Tau Ceti's `IsConnectionForm` |
 | `Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean` | $P\times F$ as the pull-back of $P$ to $P\times_GF$; descent along $q$ |
 | `Geometry/Manifold/FiberBundle/Associated/Connection.lean` | the connection induced on $P\times_GF$ |
 | `Geometry/Symplectic/Fibration/Associated.lean` | Weinstein's form and the milestone |
@@ -206,21 +205,18 @@ left-invariant fields.
   `TauCeti.PrincipalBundle.exists_isConnectionForm`. Its case
   `G = Circle` gives `exists_isCircleConnectionForm`, in
   `Principal/Connection/Circle.lean`.
-- `structure IsTensorialForm (a) : Prop`, for a `k`-form `a`: the same
-  equivariance, and `isSemibasic`: it is `RoughForm.IsSemibasic` for the
-  projection, vanishing whenever some argument is vertical.
-- `horizontal A x : Submodule ℝ (TangentSpace _ x)`, the kernel of $A_x$,
-  for any one-form `A`, with `mem_horizontal_iff`;
-  `IsConnectionForm.isCompl_horizontal`: it is a complement of the
-  vertical space, through Tau Ceti's `verticalLinearEquiv`;
-  `IsConnectionForm.mfderiv_op_smul_mem_horizontal`: the action preserves
-  it.
-- The affine structure: `IsConnectionForm.add_isTensorialForm`,
-  `IsConnectionForm.isTensorialForm_sub`, and
-  `IsConnectionForm.existsUnique_eq_add`
-  (`∃! a, IsTensorialForm a ∧ A' = A + a`).
-- `isTensorialForm_iff_isBasic` for commutative $G$: a tensorial form is a
-  basic form, with the merged `isBasic_of_mpullback_op_smul`.
+- Tensorial forms are Tau Ceti's `TauCeti.PrincipalBundle.IsAdTensorialForm`,
+  in `TauCeti/Geometry/Manifold/FiberBundle/Principal/TensorialForm.lean`,
+  with `IsAdTensorialForm.isBasic` for commutative $G$.
+- Horizontal spaces are Tau Ceti's `horizontalDistribution A x`, with
+  `mem_horizontalDistribution`, `IsConnectionForm.isCompl_horizontalDistribution`,
+  `IsConnectionForm.mfderiv_op_smul_mem_horizontalDistribution` and
+  `IsConnectionForm.isEhresmannConnection`, in
+  `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection/Horizontal.lean`.
+- The affine structure is Tau Ceti's `IsConnectionForm.add_isAdTensorialForm`,
+  `IsConnectionForm.isAdTensorialForm_sub` and
+  `IsConnectionForm.isConnectionForm_iff_isAdTensorialForm_sub`, in
+  `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection/Affine.lean`.
 - The circle comparison, for `G = Circle`:
   `isConnectionForm_mapCoeff_iff : IsConnectionForm
   (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
@@ -231,30 +227,34 @@ left-invariant fields.
   (`IsConnectionForm.existsUnique_eq_mapCoeff`, in
   `Principal/Connection/Circle.lean`).
 
-### `Geometry/Manifold/FiberBundle/Principal/Connection/Curvature.lean`
+### The curvature of a connection form
+
+All of it is Tau Ceti's, in
+`TauCeti/Geometry/Manifold/FiberBundle/Principal/Curvature.lean` and
+`.../Principal/Connection/Affine.lean`, except where a library file is named.
 
 - The curvature is Tau Ceti's `gaugeCurvature (GroupLieAlgebra.bracketL IG G) A`,
   `mextDerivₗ _ 1 A + (2 : ℝ)⁻¹ • SmoothForm.wedgeWith (GroupLieAlgebra.bracketL IG G) A A`;
   its value on two vectors is Tau Ceti's `gaugeCurvature_val`.
 - `IsConnectionForm.mpullback_op_smul_gaugeCurvature`: the curvature is
   equivariant, by naturality of $d$ and of the wedge.
-- `IsConnectionForm.isSemibasic_gaugeCurvature`: it is semibasic,
-  vanishing when one argument is vertical. With $\xi^\sharp$ the fundamental
+- `IsConnectionForm.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero`:
+  it vanishes when one argument is vertical. With $\xi^\sharp$ the fundamental
   field, differentiating the equivariance gives
   $L_{\xi^\sharp}A=-[\xi,A]$ (the $\mathfrak g$-valued version of the
   merged `mlieDerivForm_rightFundamentalVectorField_eq_zero`, proved the
   same way along the flow $x\mapsto x\cdot\exp(t\xi)$), and Cartan's
   formula with $A(\xi^\sharp)=\xi$ constant gives
   $\iota_{\xi^\sharp}dA=-[\xi,A]$, which the bracket term cancels.
-  Together with equivariance, `IsConnectionForm.isTensorialForm_gaugeCurvature`.
+  Together with equivariance, `IsConnectionForm.isAdTensorialForm_gaugeCurvature`.
 - `TauCeti.gaugeCurvature_apply_horizontal`, stated for any bracket in
   `Geometry/Manifold/DifferentialForm/GaugeCurvature.lean`: for vector
   fields $X,Y$ horizontal near $x$,
   $F_A(X,Y)(x)=-A_x([X,Y](x))$ with `VectorField.mlieBracket`, from
   `SmoothForm.mextDeriv_apply_one`.
 - The curvature of $A+t\,a$ is Tau Ceti's `gaugeCurvature_add_smul`.
-- The circle case, in `Principal/Connection/Circle.lean`, which imports
-  this file: `IsCircleConnectionForm.gaugeCurvature_mapCoeff`:
+- The circle case, in `Principal/Connection/Circle.lean`:
+  `IsCircleConnectionForm.gaugeCurvature_mapCoeff`:
   the curvature of the $\mathfrak g$-valued form of $\alpha$ is
   `mapCoeff` of the pull-back of `hα.curvature`; the bracket vanishes
   since $\mathfrak g$ is spanned by `circleLieGenerator`.
@@ -366,8 +366,8 @@ ones it waits for.
 3. **Existence of connection forms**, now Tau Ceti's
    `TauCeti.PrincipalBundle.exists_isConnectionForm`.
    Waits for 1 and 2.
-4. **The curvature of a connection form**
-   (`Principal/Connection/Curvature.lean`). Waits for 2.
+4. **The curvature of a connection form**, now Tau Ceti's
+   `TauCeti/Geometry/Manifold/FiberBundle/Principal/Curvature.lean`. Waits for 2.
 5. **$P\times F$ as a principal bundle over $P\times_GF$**
    (`Associated/Pullback/Principal.lean`). Waits for nothing.
 6. **Weinstein's construction** (`Fibration/Associated.lean`). Waits for
