@@ -12497,7 +12497,7 @@ containing `ι '' closedBall 0 1`:
       #12886 at this point of the parameters. What they do not cover is
       below `y_s`, where it is `bendLeaf δ ℓ₁ d` (#12494), and the
       points `R ≤ 0`, as #12909 states smoothness only for `y > 0`. Its
-      API, for `γ ∈ Ioo 0 (1 / 100)`: `contDiff_bentHandleLeaf`
+      API, for `γ ∈ Ioc 0 (1 / 100)`: `contDiff_bentHandleLeaf`
       (`ContDiff ℝ ∞` on `ℝ`, from #12909 for `R > 0` and from the
       cylinder for `R < 1`); the cylinder,
       `bentHandleLeaf γ R = κ₀ * δ` for `R ≤ 1`; the standard part,
