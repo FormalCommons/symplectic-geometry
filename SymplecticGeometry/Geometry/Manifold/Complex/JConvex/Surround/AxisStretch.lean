@@ -666,7 +666,8 @@ theorem exists_axisTurnProfile :
 /-- **The leaf near the axis, of width `1`.** The smoothed minimum, of width `1 / 2000`, of the
 Struwe piece `struweOverR v`, clamped to `1` for `v ≤ 0`, and the turn
 `SymplecticGeometry.axisTurn v`. Read over the height `y = c + v`, it runs along the cylinder
-`r = κ₀` for `v ≤ -2 / 9`, turns up, and follows Struwe's shape from about `v = 1 / 10` on. -/
+`r = κ₀` for `v ≤ -2 / 9`, turns up, follows Struwe's shape on `[1 / 10, 3 / 20]`, and is the
+constant end value of the turn from `v = 11 / 50` on, where Struwe's shape has passed it. -/
 def axisLeaf (v : ℝ) : ℝ :=
   smoothedMin (1 / 2000) (if 0 < v then struweOverR v else 1) (axisTurn v)
 
@@ -721,7 +722,7 @@ theorem axisLeaf_eqOn_Iic : EqOn axisLeaf (fun _ ↦ axisTurnRadius) (Iic (-2 / 
     have hv' : v ≤ -2 / 9 := hv
     rw [axisLeaf_eqOn_Iio (show v < 1 / 1000 by linarith), axisTurn_eqOn_Iic hv]
 
-/-- **The corner is not on the leaf.** On `(-∞, 0]` the leaf near the axis stays at most
+/-- **The leaf below the corner.** On `(-∞, 0]` the leaf near the axis stays at most
 `999 / 1000 = 1 - 2 * (1 / 2000)`. -/
 theorem axisLeaf_le_of_nonpos {v : ℝ} (hv : v ≤ 0) : axisLeaf v ≤ 999 / 1000 := by
   rw [axisLeaf_eqOn_Iio (show v < 1 / 1000 by linarith)]
