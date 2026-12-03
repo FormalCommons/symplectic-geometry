@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 import Mathlib.Tactic.Module
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -100,8 +101,8 @@ endpoints too, the argument is the same on the boundary.
 The cohomological condition is proved with the homotopy operator
 `TauCeti.SmoothForm.homotopyOperator`. Pull `σ` back along `Φ (p, u) = (p, (1 - u) s + u t)`,
 from `P × [0, 1]`; the homotopy formula makes `β = h (Φ^* σ)` a primitive of
-`π^* (τ t - τ s)`, the difference of the end slices. The form `β` is invariant, by naturality of
-the homotopy operator (`TauCeti.SmoothForm.mpullback_homotopyOperator`), and by
+`π^* (τ t - τ s)`, the difference of the end slices. The form `β` is invariant, since `Φ`
+intertwines the actions (`TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq`), and by
 the Hamiltonian identity it takes the value `(2π)⁻¹ (t - s)` on the fundamental field of
 `circleLieGenerator`. So for a connection form `α`, the form `β - (2π)⁻¹ (t - s) α` is the
 pull-back `π^* γ` of a form on `B`
@@ -397,15 +398,17 @@ private theorem mpullback_smul_primitive (h : IsCouplingForm σ τ) (s t : Set.I
     (z : Circle) :
     SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
       (contMDiff_const_smul (op z)) (primitive σ s t) = primitive σ s t := by
-  rw [primitive, SmoothForm.mpullback_homotopyOperator]
-  have hcomp : segmentMap P s t ∘ Prod.map (fun x ↦ op z • x) id =
-      (fun x : ManifoldTotalSpace Circle P × Set.Icc a b ↦ (op z • x.1, x.2)) ∘
-        segmentMap P s t :=
-    -- both maps send `(p, u)` to `(op z • p, (1 - u) s + u t)`
-    funext fun _ ↦ rfl
-  rw [SmoothForm.mpullback_mpullback]
-  conv_rhs => rw [← h.mpullback_smul z, SmoothForm.mpullback_mpullback]
-  simp only [hcomp]
+  rw [SmoothForm.mpullback_eq_iff, primitive, SmoothForm.coe_homotopyOperator,
+    SmoothForm.coe_mpullback]
+  -- `Φ` intertwines `op z • ·` on the total space with the action on the first factor.
+  exact TauCeti.mpullback_homotopyOperator_mpullback_of_comp_eq
+    ((contMDiff_segmentMap P s t).mdifferentiable (by simp))
+    (SmoothForm.coe_mpullback _ (contMDiff_segmentMap P s t) σ ▸
+      (SmoothForm.mpullback _ (contMDiff_segmentMap P s t) σ).isSmoothForm.of_le (by simp))
+    ((contMDiff_const_smul (op z)).mdifferentiable (n := ∞) (by simp))
+    ((((contMDiff_const_smul (op z)).comp contMDiff_fst).prodMk contMDiff_snd).mdifferentiable
+      (n := ∞) (by simp))
+    ((SmoothForm.mpullback_eq_iff _).1 (h.mpullback_smul z)) fun _ _ ↦ rfl
 
 /-- The primitive takes the value `(2π)⁻¹ (t - s)` on the fundamental vector field of `1`. -/
 private theorem primitive_apply_rightFundamentalVectorField (h : IsCouplingForm σ τ)

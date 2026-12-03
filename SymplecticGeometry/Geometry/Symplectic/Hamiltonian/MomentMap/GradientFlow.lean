@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.MorseBott
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.MorseBottFamily
+import TauCeti.Geometry.Manifold.Morse.Bott.Intrinsic
 import TauCeti.Geometry.Manifold.Morse.Bott.ExponentialConvergence
 
 /-!
@@ -19,8 +19,9 @@ map `μ` for a nondegenerate two-form `σ`, and fix `ξ` in the Lie algebra of `
 Riemannian metric on `M`, every negative gradient trajectory of `x ↦ μ x ξ` converges to a
 critical point.
 
-The connected components of the critical set of `x ↦ μ x ξ` form a Morse–Bott family
-(`TauCeti.SmoothTwoForm.IsMomentMap.exists_isMorseBottFamily`), and on a compact manifold the
+The function `x ↦ μ x ξ` is Morse–Bott (`TauCeti.SmoothTwoForm.IsMomentMap.isMorseBott`), so the
+connected components of its critical set form a Morse–Bott family
+(`TauCeti.IsMorseBott.exists_isMorseBottFamily`), and on a compact manifold the
 function is proper and bounded below, so this is the theorem
 `exists_tendsto_and_riemannianEDist_le_mul_exp_maximalIntegralCurve_neg_mgradient` of Tau Ceti,
 in the namespace `TauCeti.IsMorseBottFamily`. That theorem also gives an exponential rate of
@@ -69,8 +70,7 @@ theorem exists_tendsto_maximalIntegralCurve_neg_mgradient_apply [CompactSpace M]
     (hσ : σ.IsNondegenerate) (ξ : GroupLieAlgebra I G) (x : M) :
     ∃ q ∈ criticalPoints 𝓘(ℝ, E') (fun y ↦ μ y ξ),
       Tendsto (maximalIntegralCurve (-mgradient 𝓘(ℝ, E') fun y ↦ μ y ξ) x) atTop (𝓝 q) := by
-  obtain ⟨L, C, -, i, -, -, hi⟩ := h.exists_isMorseBottFamily hσ ξ
-  let := C
+  obtain ⟨ι, L, S, C, i, -, hi⟩ := (h.isMorseBott hσ ξ).exists_isMorseBottFamily
   have hcont : Continuous fun y ↦ μ y ξ := (h.contMDiff ξ).continuous
   obtain ⟨c, s, hlim, -⟩ :=
     hi.exists_tendsto_and_riemannianEDist_le_mul_exp_maximalIntegralCurve_neg_mgradient (by simp)

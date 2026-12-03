@@ -25,7 +25,7 @@ with `γ 0 = γ 1` is first flattened near both ends by the collared smooth tran
 `ρ = TauCeti.collaredSmoothTransition` and then periodized: `c t = γ (ρ (fract t))`, which is
 smooth by `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`. On `(0, 1)` the curve `c` is
 `γ ∘ ρ`, whose integral is that of `γ` by reparametrization invariance
-(`TauCeti.pathIntegral_comp`).
+(`TauCeti.pathIntegral_comp_of_contDiff`).
 
 Hence a class of degree one is zero as soon as its periods
 (`TauCeti.deRhamCohomology.homologyPeriod`) vanish on the classes in `H₁(M; ℤ)` of the loops
@@ -77,9 +77,7 @@ theorem pathIntegral_comp_collaredSmoothTransition_fract [IsManifold I 1 M]
     (Int.eqOn_comp_fract_Ico (γ ∘ collaredSmoothTransition)).mono
       ((uIoo_of_le zero_le_one).trans_subset Ioo_subset_Ico_self)
   rw [pathIntegral_congr_of_eqOn_uIoo hfr,
-    pathIntegral_comp hφ hγ (σ' := deriv collaredSmoothTransition)
-      (fun t _ ↦ (hρ.differentiable one_ne_zero t).hasDerivAt)
-      (hρ.continuous_deriv le_rfl).continuousOn,
+    pathIntegral_comp_of_contDiff hφ hγ hρ,
     collaredSmoothTransition_zero, collaredSmoothTransition_one]
 
 /-- **Periodic loops detect exactness.** A closed smooth real `1`-form on a finite-dimensional

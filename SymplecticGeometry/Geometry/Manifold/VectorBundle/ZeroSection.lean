@@ -30,8 +30,8 @@ import SymplecticGeometry.Topology.VectorBundle.Basic
 
 For a `C^n` vector bundle `V`, with `1 ≤ n` (`n = ω` included), with finite-dimensional model
 fibre `F` over a manifold `B` without boundary, with finite-dimensional model, the zero section
-`B → TotalSpace F V` is a `C^n` embedding: the bundle projection is a smooth left inverse of it.
-This file bundles it as
+`B → TotalSpace F V` is a `C^n` embedding: the bundle projection is a smooth left inverse of it
+(Tau Ceti's `Bundle.isSmoothEmbedding_zeroSection`). This file bundles it as
 `SymplecticGeometry.Bundle.zeroSectionEmbedding`, so that results about submanifolds, such as the
 neighbourhood theorems, apply to it, and shows that its image is closed. It also reads the zero
 section in the preferred charts of the total space, and computes the differential of a map along
@@ -143,8 +143,7 @@ the total space. For `n = ω` it is an analytic embedding. -/
 def zeroSectionEmbedding (hn : 1 ≤ n) :
     SmoothEmbedding IB (IB.prod 𝓘(𝕜, F)) n B (TotalSpace F V) :=
   SmoothEmbedding.ofIsSmoothEmbedding (zeroSection F V)
-    ((contMDiff_zeroSection 𝕜 V).isSmoothEmbedding_of_leftInverse hn
-      (contMDiff_proj V) (zeroSection_proj F V))
+    (_root_.Bundle.isSmoothEmbedding_zeroSection V hn)
 
 variable (IB F V) in
 /-- The underlying map of `zeroSectionEmbedding` is the zero section. -/

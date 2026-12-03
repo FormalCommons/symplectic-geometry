@@ -31,7 +31,7 @@ The proof is by induction on `k`, along the proof of Tau Ceti's
 `ψ ∂ᵥu + (∂ᵥψ) u` (`TauCeti.Wkp.lineDerivL_contDiffOnSMulL`), and both terms are bounded by the
 induction hypothesis and Tau Ceti's `TauCeti.Wkp.norm_lineDerivL_apply_le`. The norm of
 `W^{k+1,p}(Ω)` is then recovered from the directional derivatives by
-`TauCeti.Wkp.norm_le_mul_norm_value_add_sum_norm_lineDerivL`.
+`TauCeti.Wkp.norm_le_norm_value_add_mul_sum_norm_lineDerivL`.
 
 ## Main declarations
 
@@ -114,7 +114,7 @@ theorem exists_norm_contDiffOnSMulL_le (k : ℕ) :
   | succ k ih =>
     obtain ⟨C, hC0, hC⟩ := ih
     set n : ℝ := (finrank ℝ E : ℝ)
-    refine ⟨(k + 1) * (1 + n * (C * (√2 + 1))), by positivity,
+    refine ⟨1 + (k + 1) * (n * (C * (√2 + 1))), by positivity,
       fun {mu} _ {Omega} {p} _ {U} {psi} hU hΩ hΩU hpsi M hM u => ?_⟩
     have hM0 : ∀ x ∈ (Omega : Set E), ‖psi x‖ ≤ M := fun x hx => by
       simpa only [norm_iteratedFDerivWithin_zero] using hM 0 (Nat.zero_le _) x hx
@@ -152,10 +152,10 @@ theorem exists_norm_contDiffOnSMulL_le (k : ℕ) :
     have hsum : ∑ i, ‖lineDerivL (b i) k w‖ ≤ n * (C * (√2 + 1) * M * ‖u‖) := by
       refine (Finset.sum_le_sum fun i _ => hder i).trans_eq ?_
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    calc ‖w‖ ≤ (k + 1) * (‖value (k + 1) w‖ + ∑ i, ‖lineDerivL (b i) k w‖) :=
-          norm_le_mul_norm_value_add_sum_norm_lineDerivL b k w
-      _ ≤ (k + 1) * (M * ‖u‖ + n * (C * (√2 + 1) * M * ‖u‖)) := by gcongr
-      _ = (k + 1) * (1 + n * (C * (√2 + 1))) * M * ‖u‖ := by ring
+    calc ‖w‖ ≤ ‖value (k + 1) w‖ + (k + 1) * ∑ i, ‖lineDerivL (b i) k w‖ :=
+          norm_le_norm_value_add_mul_sum_norm_lineDerivL b k w
+      _ ≤ M * ‖u‖ + (k + 1) * (n * (C * (√2 + 1) * M * ‖u‖)) := by gcongr
+      _ = (1 + (k + 1) * (n * (C * (√2 + 1)))) * M * ‖u‖ := by ring
 
 /-! ### Smooth operator coefficients -/
 

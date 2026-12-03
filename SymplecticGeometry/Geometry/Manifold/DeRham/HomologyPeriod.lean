@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.ChainsDesc
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
+import TauCeti.Geometry.Manifold.DifferentialForm.ParametricIntegral
 
 /-!
 # Periods of smooth families of closed one-forms
@@ -36,11 +37,11 @@ class is the same combination of the periods along the simplices.
 
 The periods also commute with integration in the parameter. If a closed form `β` is, pointwise,
 the time integral `∫ₐᵇ α_{u t} dt` along a continuous path `u` of parameters, then each period
-of `β` is the time integral of the periods of the `α_{u t}`. Along a smooth curve this is
-Fubini's theorem (`intervalIntegral_intervalIntegral_swap`) for the integrand
-`(s, t) ↦ (c^* α_{u t})_s(1)`, continuous on the plane, once evaluation on the velocity has been
-taken inside the time integral; that needs the continuity of `t ↦ α_t x`, which is smooth
-(`SymplecticGeometry.IsSmoothFamily.contMDiff_val_apply`). The path classes and the homology
+of `β` is the time integral of the periods of the `α_{u t}`. Along a smooth curve, `β` is, for
+`a ≤ b`, Tau Ceti's parametric integral `TauCeti.RoughForm.parametricIntegral` of the jointly
+continuous family `t ↦ α_{u t}` over `[a, b]`, so Tau Ceti's
+`TauCeti.RoughForm.pathIntegral_parametricIntegral` applies; swapping `a` and `b` changes both
+sides by a sign. The path classes and the homology
 classes then follow as before, the periods along the simplices being continuous in the time.
 
 ## Main results
@@ -248,24 +249,33 @@ theorem pathIntegral_eq_intervalIntegral {F : Type*} [NormedAddCommGroup F] [Nor
       (fun t ↦ (α (u t) : RoughForm I M F 1) x) a b volume)
     {c : ℝ → M} (hc : ContMDiff 𝓘(ℝ) I ∞ c) (a' b' : ℝ) :
     pathIntegral β c a' b' = ∫ t in a..b, pathIntegral (α (u t) : RoughForm I M F 1) c a' b' := by
-  -- The pullbacks of the forms of the family to the parameter line, on the unit vector.
-  set G : ℝ → ℝ → F := fun s t ↦ mpullback (F := F) 𝓘(ℝ, ℝ) I c (α (u t)).val s fun _ ↦ 1
-  have hG : Continuous (Function.uncurry G) := by
-    simp only [G, ← SmoothForm.coe_mpullback c hc]
-    exact (hα.mpullback c hc).continuous_apply_one.comp (f := fun p : ℝ × ℝ ↦ (u p.2, p.1))
-      ((hu.comp continuous_snd).prodMk continuous_fst)
-  have hβG (s : ℝ) : mpullback 𝓘(ℝ, ℝ) I c β s (fun _ ↦ 1) = ∫ t in a..b, G s t := by
-    simp only [G, mpullback_apply, h]
-    -- Evaluation on the velocity is a continuous linear map, so it commutes with the integral.
-    exact (ContinuousLinearMap.intervalIntegral_comp_comm
-      (ContinuousAlternatingMap.apply ℝ E F fun _ : Fin 1 ↦ mfderiv 𝓘(ℝ, ℝ) I c s 1)
-      (((hα.contMDiff_val_apply (c s)).continuous.comp hu).intervalIntegrable a b)).symm
-  -- `G` is continuous, so Fubini applies on the compact rectangle.
-  have hint : IntegrableOn (Function.uncurry G) (Ι a' b' ×ˢ Ι a b) :=
-    (hG.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
-      (prod_mono uIoc_subset_uIcc uIoc_subset_uIcc)
-  simp_rw [pathIntegral_eq_integral_mpullback, hβG]
-  exact intervalIntegral_intervalIntegral_swap hint
+  wlog hab : a ≤ b generalizing a b β
+  · -- Swapping `a` and `b` changes the signs of `β` and of the right side.
+    rw [intervalIntegral.integral_symm, ← this (β := -β)
+      (fun x ↦ (congrArg (fun v : E [⋀^Fin 1]→L[ℝ] F ↦ -v) (h x)).trans
+        (intervalIntegral.integral_symm (E := E [⋀^Fin 1]→L[ℝ] F) a b).symm)
+      (le_of_not_ge hab), pathIntegral_neg, neg_neg]
+  -- The family `t ↦ α (u t)` is jointly continuous, as its slice section is.
+  have hθ : ∀ x, ∀ s ∈ uIcc a b, ContMDiffAt (𝓘(ℝ, ℝ).prod I)
+      (I.prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] F)) 0
+      (fun q : ℝ × M ↦ Bundle.TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] F)
+        (E := fun y : M ↦ TangentSpace I y [⋀^Fin 1]→L[ℝ] Bundle.Trivial M F y) q.2
+          ((α (u q.1) : RoughForm I M F 1) q.2)) (s, x) := by
+    have hs := (isSmoothFamily_iff_contMDiff.mp hα).continuous
+    rw [sliceSection_def] at hs
+    exact fun x s _ ↦ (contMDiff_zero_iff.mpr
+      (hs.comp ((hu.comp continuous_fst).prodMk continuous_snd))).contMDiffAt
+  -- On `[a, b]`, the form `β` is the parametric integral of the family over `[a, b]`.
+  have e (x : M) : intervalIntegral (E := E [⋀^Fin 1]→L[ℝ] F)
+      (fun t ↦ @id (E [⋀^Fin 1]→L[ℝ] F) ((α (u t) : RoughForm I M F 1) x)) a b volume =
+        ∫ t in uIcc a b, @id (E [⋀^Fin 1]→L[ℝ] F) ((α (u t) : RoughForm I M F 1) x) := by
+    rw [intervalIntegral.integral_of_le hab, uIcc_of_le hab, integral_Icc_eq_integral_Ioc]
+  have hβ : β = RoughForm.parametricIntegral (volume.restrict (uIcc a b))
+      fun t ↦ (α (u t) : RoughForm I M F 1) :=
+    funext fun x ↦ (h x).trans ((e x).trans (RoughForm.parametricIntegral_def _ _ x).symm)
+  rw [hβ, RoughForm.pathIntegral_parametricIntegral isCompact_uIcc
+    isCompact_uIcc.measure_lt_top.ne hθ (hc.of_le (by simp)), intervalIntegral.integral_of_le hab,
+    uIcc_of_le hab, integral_Icc_eq_integral_Ioc]
 
 variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M]
 

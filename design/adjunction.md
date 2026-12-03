@@ -52,7 +52,7 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`. That lemma
   holds for an embedding `f : SmoothEmbedding I' I ∞ N X` of any dimension
   `k` (`hk : finrank ℝ E' = k`); the surface is the case `k = 2`, where its
-  callers convert `ho` with `orientation_eq_of_apply_one_eq`.
+  callers convert `ho` with Tau Ceti's `orientation_eq_basis_orientation`.
 - **Orientation of the ambient manifold and of the normal bundle.** The
   formula does not mention the orientation of $X$; the page uses it only to
   orient the normal bundle, so that $T\Sigma\oplus\nu$ and $TX|_\Sigma$
@@ -335,8 +335,8 @@ Namespace `TauCeti.AlmostComplexStructure`, for an almost complex structure
   its `complexOrientation` of `V` with the complex structure
   `J.complexModule`.
 - `orientation_prod` (the orientation of `J₁.prod J₂` is the
-  product orientation) and `orientation_eq_of_apply_one_eq` (in real
-  dimension two, a basis $(e, Je)$ gives the orientation of `J`).
+  product orientation). In real dimension two, a basis $(e, Je)$ gives
+  the orientation of `J` by Tau Ceti's `orientation_eq_basis_orientation`.
 - `shortExact_orientation`: for a short exact sequence
   $0\to U\to V\to W\to 0$ whose maps are complex linear for `J₁`, `J`
   and `J₂`, `Orientation.shortExact` sends the orientations of `J₁` and

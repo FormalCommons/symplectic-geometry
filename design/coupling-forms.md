@@ -155,7 +155,7 @@ These settle the points that part 53 of `DESIGN.md` leaves to this file.
   Hamiltonian by Proposition 10.2.12 (*Flux homomorphism*, `Family.lean`,
   whose proof uses that the flux group is countable, as the page's route
   does). So the part uses `Family.lean` of *Flux homomorphism*, and
-  `Kernel.lean` and `Countable.lean` only through it; `DESIGN.md` is
+  `Truncate.lean` and `Countable.lean` only through it; `DESIGN.md` is
   corrected.
 - **Contractible loops.** The page calls a loop contractible when it
   bounds a smooth map of the closed disc. That is the predicate

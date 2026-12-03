@@ -31,10 +31,9 @@ discs (`Gluing/CapDiscs/Basic.lean`), are built on these coordinates.
 
 ## Main results
 
-* `TauCeti.SmoothCollar.apply_mem_interior_iff_ne_normalIioOpensZero`,
-  `apply_mem_interior_iff_pos`: a collar point is interior exactly when its depth is not
-  `normalIioOpensZero`, or positive (Tau Ceti's `TauCeti.SmoothCollar.apply_mem_interior_iff`
-  reads the depth as a real number).
+* `TauCeti.SmoothCollar.apply_mem_interior_iff_pos`: a collar point is interior exactly when
+  its depth is positive, rather than nonzero as in Tau Ceti's
+  `TauCeti.SmoothCollar.apply_mem_interior_iff`.
 * `TauCeti.SmoothCollar.apply_interiorCoord`: the collar sends the collar coordinates of a
   point back to the point.
 * `TauCeti.SmoothCollar.isLocalDiffeomorph_interiorCoord`: the collar coordinates are a
@@ -58,18 +57,10 @@ open _root_.TauCeti.EuclideanHalfSpace
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
   {k : WithTop ℕ∞} (c : SmoothCollar n k W)
 
-/-- A collar point lies in the interior exactly when its depth is not zero. -/
-theorem apply_mem_interior_iff_ne_normalIioOpensZero
-    (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
-    c p ∈ (𝓡∂ (n + 1)).interior W ↔ p.2 ≠ normalIioOpensZero one_pos := by
-  rw [← ModelWithCorners.compl_boundary, mem_compl_iff, apply_mem_boundary_iff]
-
 /-- A collar point lies in the interior exactly when its depth is positive. -/
 theorem apply_mem_interior_iff_pos (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
     c p ∈ (𝓡∂ (n + 1)).interior W ↔ 0 < (p.2 : EuclideanHalfSpace 1).val 0 := by
-  rw [apply_mem_interior_iff_ne_normalIioOpensZero,
-    ((p.2 : EuclideanHalfSpace 1).property).lt_iff_ne', Ne, Ne,
-    ← Subtype.coe_inj, coe_normalIioOpensZero, EuclideanHalfSpace.eq_zero_iff]
+  rw [apply_mem_interior_iff, ((p.2 : EuclideanHalfSpace 1).property).lt_iff_ne']
 
 /-- The collar undoes the inverse of its diffeomorphism onto its image. -/
 @[simp] theorem apply_diffeomorphOpensRange_symm (w : c.opensRange) :

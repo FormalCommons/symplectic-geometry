@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
+import TauCeti.Topology.UnitInterval.Half
 
 /-!
 # Hamiltonian holonomy and Hamiltonian curvature
@@ -663,7 +664,7 @@ theorem HasHamiltonianDiscHolonomy.pathIntegral_interior_curvatureIn_eq_zero
   obtain ⟨τ, hτ, hτv, hτD⟩ := hS.exists_restrictsTo_isVerticallyClosed hA hG hσ
   -- The slice `s₀ = 1/2` of the small discs, where the profile and its derivative are positive.
   obtain ⟨s₀, hs₀⟩ : ∃ s : unitInterval, (s : ℝ) = 1 / 2 :=
-    ⟨⟨1 / 2, by norm_num, by norm_num⟩, rfl⟩
+    ⟨unitInterval.half, unitInterval.coe_half⟩
   have hsc : sin (π * (s₀ : ℝ) / 2) * cos (π * (s₀ : ℝ) / 2) ≠ 0 := by
     rw [hs₀, show π * (1 / 2 : ℝ) / 2 = π / 4 by ring,
       sin_pi_div_four, cos_pi_div_four]
