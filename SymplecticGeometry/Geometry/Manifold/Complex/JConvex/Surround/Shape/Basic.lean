@@ -114,6 +114,12 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
   `∂ₛh + c ∂ₜh = 0`, so that the real part of the Levi form is a multiple of `|σ|²` plus terms
   in `|v₁|²` and `|v₂|²`, and `|σ|²` has the Cauchy–Schwarz bounds `|σ|² ≤ s |v₁|²` and
   `(t + c² s) |σ|² ≤ s t |v|²`.
+* `SymplecticGeometry.fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero`: with `∂ₜh ≠ 0` and
+  `∂ₛh + c ∂ₜh = 0`, on the kernel of `d(h ∘ shape)` the second derivative of `h ∘ shape` is
+  `∂ₜh (d²t - c d²s) + (∂ₛₛh + 2 c ∂ₛₜh + c² ∂ₜₜh) ds ⊗ ds`, by Tau Ceti's
+  `TauCeti.fderiv_fderiv_comp_apply`, since `dt = c ds` there; and
+  `SymplecticGeometry.abs_fderiv_fderiv_comp_shape_apply_le_of_fderiv_eq_zero`, the bound it gives
+  through the norms of `ds`, `d²s` and `d²t` above.
 * `SymplecticGeometry.isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`: if `dφ = c dG` with
   `c > 0` at a zero of `G` where `d(G ∘ shape) ≠ 0`, and `φ` is constant near there on the zeros
   of `G`, then the positivity of the Levi form on the complex tangencies of the level passes from
@@ -1016,6 +1022,98 @@ theorem re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero {H : ℝ × ℝ → 
             (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2) := hCS
         _ = ((shape p).2 + c ^ 2 * (shape p).1) *
             ((shape p).1 * (shape p).2 * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2)) := by ring
+
+/-- **The second derivative of a function of the shape coordinates along a level.** Let `H` be
+`C²` at `(s, t) = shape p`, with first partial derivatives `Hₛ`, `Hₜ` and second partial
+derivatives `Hₛₛ`, `Hₛₜ`, `Hₜₜ` there, and let `Hₜ ≠ 0` and `Hₛ + c Hₜ = 0`. Here the suffix
+`_of_fderiv_eq_zero` says that `y` and `z` lie in the kernel of `d(H ∘ shape)_p`, not that `p`
+is a critical point. For such `y`, `z`, with `ds`, `dt` and `d²s`, `d²t` the first and second
+derivatives of `s` and `t` at `p`,
+`d²(H ∘ shape)_p (y, z) = Hₜ (d²t (y, z) - c d²s (y, z)) + (Hₛₛ + 2 c Hₛₜ + c² Hₜₜ) ds y ds z`. -/
+theorem fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero {H : ℝ × ℝ → ℝ}
+    {p y z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : ContDiffAt ℝ 2 H (shape p)) {c : ℝ} (hβ : fderiv ℝ H (shape p) (0, 1) ≠ 0)
+    (hc : fderiv ℝ H (shape p) (1, 0) + c * fderiv ℝ H (shape p) (0, 1) = 0)
+    (hy : fderiv ℝ (H ∘ shape) p y = 0) (hz : fderiv ℝ (H ∘ shape) p z = 0) :
+    fderiv ℝ (fderiv ℝ (H ∘ shape)) p y z =
+      fderiv ℝ H (shape p) (0, 1) * (fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p y z -
+          c * fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p y z) +
+        (fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0) +
+          2 * c * fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1) +
+          c ^ 2 * fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)) *
+          fderiv ℝ (fun q ↦ (shape q).1) p y * fderiv ℝ (fun q ↦ (shape q).1) p z := by
+  set α := fderiv ℝ H (shape p) (1, 0)
+  set β := fderiv ℝ H (shape p) (0, 1)
+  set B := fderiv ℝ (fderiv ℝ H) (shape p)
+  have hlin (a b : ℝ) : fderiv ℝ H (shape p) (a, b) = α * a + β * b := by
+    rw [ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul]
+    ring
+  -- On the kernel, `dt = c ds`, since `α = -c β` and `β ≠ 0`.
+  have hker {u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+      (hu : fderiv ℝ (H ∘ shape) p u = 0) :
+      fderiv ℝ (fun q ↦ (shape q).2) p u = c * fderiv ℝ (fun q ↦ (shape q).1) p u := by
+    rw [fderiv_comp_shape_apply (hH.differentiableAt (by norm_num)), hlin] at hu
+    have h0 : β * (fderiv ℝ (fun q ↦ (shape q).2) p u -
+        c * fderiv ℝ (fun q ↦ (shape q).1) p u) = 0 := by
+      linear_combination hu - fderiv ℝ (fun q ↦ (shape q).1) p u * hc
+    exact sub_eq_zero.1 ((mul_eq_zero.1 h0).resolve_left hβ)
+  have hsymm := hH.isSymmSndFDerivAt (by simp)
+  rw [TauCeti.fderiv_fderiv_comp_apply hH contDiff_shape.contDiffAt, fderiv_shape_apply,
+    fderiv_shape_apply, fderiv_fderiv_shape_apply, hker hy, hker hz, hlin,
+    B.apply_mk_eq_smul_add_smul, add_apply, smul_apply, smul_apply,
+    (B (1, 0)).apply_mk_eq_smul_add_smul, (B (0, 1)).apply_mk_eq_smul_add_smul,
+    hsymm (0, 1) (1, 0)]
+  simp only [smul_eq_mul]
+  linear_combination fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p y z * hc
+
+/-- **A bound on the second derivative of a function of the shape coordinates along a level.**
+Let `H` be `C²` at `(s, t) = shape p`, with first partial derivatives `Hₛ`, `Hₜ` and second
+partial derivatives `Hₛₛ`, `Hₛₜ`, `Hₜₜ` there, and let `Hₜ ≠ 0` and `Hₛ + c Hₜ = 0`. For `y`, `z`
+in the kernel of `d(H ∘ shape)_p` (the meaning of the suffix `_of_fderiv_eq_zero` here),
+`|d²(H ∘ shape)_p (y, z)| ≤ (4 |Hₜ| + 2 |Hₛ| + 4 s |Hₛₛ + 2 c Hₛₜ + c² Hₜₜ|) ‖y‖ ‖z‖`, for the
+norm of `ℂᵏ × ℂᵐ` that is the maximum of the norms of the factors. -/
+theorem abs_fderiv_fderiv_comp_shape_apply_le_of_fderiv_eq_zero {H : ℝ × ℝ → ℝ}
+    {p y z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hH : ContDiffAt ℝ 2 H (shape p)) {c : ℝ} (hβ : fderiv ℝ H (shape p) (0, 1) ≠ 0)
+    (hc : fderiv ℝ H (shape p) (1, 0) + c * fderiv ℝ H (shape p) (0, 1) = 0)
+    (hy : fderiv ℝ (H ∘ shape) p y = 0) (hz : fderiv ℝ (H ∘ shape) p z = 0) :
+    |fderiv ℝ (fderiv ℝ (H ∘ shape)) p y z| ≤
+      (4 * |fderiv ℝ H (shape p) (0, 1)| + 2 * |fderiv ℝ H (shape p) (1, 0)| +
+        4 * (shape p).1 * |fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0) +
+          2 * c * fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1) +
+          c ^ 2 * fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)|) * ‖y‖ * ‖z‖ := by
+  rw [fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero hH hβ hc hy hz]
+  set κ := fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (1, 0) +
+    2 * c * fderiv ℝ (fderiv ℝ H) (shape p) (1, 0) (0, 1) +
+    c ^ 2 * fderiv ℝ (fderiv ℝ H) (shape p) (0, 1) (0, 1)
+  have hα : |fderiv ℝ H (shape p) (1, 0)| = |c| * |fderiv ℝ H (shape p) (0, 1)| := by
+    rw [← abs_mul, eq_neg_of_add_eq_zero_left hc, abs_neg]
+  have hs := shape_fst_nonneg p
+  have h1 := (fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p).le_of_opNorm₂_le_of_le
+    (norm_fderiv_fderiv_shape_snd_le p) (le_refl ‖y‖) (le_refl ‖z‖)
+  have h2 := (fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p).le_of_opNorm₂_le_of_le
+    (norm_fderiv_fderiv_shape_fst_le p) (le_refl ‖y‖) (le_refl ‖z‖)
+  have h3 := (fderiv ℝ (fun q ↦ (shape q).1) p).le_of_opNorm_le (norm_fderiv_shape_fst_le p) y
+  have h4 := (fderiv ℝ (fun q ↦ (shape q).1) p).le_of_opNorm_le (norm_fderiv_shape_fst_le p) z
+  simp only [Real.norm_eq_abs] at h1 h2 h3 h4
+  have h34 := mul_le_mul h3 h4 (abs_nonneg _) (by positivity)
+  have e : 2 * √(shape p).1 * ‖y‖ * (2 * √(shape p).1 * ‖z‖) =
+      4 * (shape p).1 * (‖y‖ * ‖z‖) := by
+    rw [show 2 * √(shape p).1 * ‖y‖ * (2 * √(shape p).1 * ‖z‖) =
+      4 * (√(shape p).1 * √(shape p).1) * (‖y‖ * ‖z‖) by ring, Real.mul_self_sqrt hs]
+  rw [e] at h34
+  calc _ ≤ |fderiv ℝ H (shape p) (0, 1)| *
+          (|fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).2)) p y z| +
+            |c| * |fderiv ℝ (fderiv ℝ (fun q ↦ (shape q).1)) p y z|) +
+        |κ| * (|fderiv ℝ (fun q ↦ (shape q).1) p y| *
+          |fderiv ℝ (fun q ↦ (shape q).1) p z|) := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, mul_assoc, abs_mul, abs_mul]
+        gcongr
+        exact (abs_sub _ _).trans (by rw [abs_mul])
+    _ ≤ |fderiv ℝ H (shape p) (0, 1)| * (4 * ‖y‖ * ‖z‖ + |c| * (2 * ‖y‖ * ‖z‖)) +
+        |κ| * (4 * (shape p).1 * (‖y‖ * ‖z‖)) := by gcongr
+    _ = _ := by rw [hα]; ring
 
 open Filter Topology in
 /-- **Positivity of the Levi form passes to a function whose level contains a given level.** Let
