@@ -284,9 +284,9 @@ theorem mvfderiv_modelHandle_modelHandleField (a b : ℝ)
   rw [h₁, h₂]
   ring
 
-/-- **The model handle function is a Lyapunov function of the handle field**: for `0 < b`, its
+/-- **The model handle function is a Lyapunov function of the handle field**: for `0 ≤ b`, its
 derivative along the field dominates `min (2 a) b * ‖p‖ ^ 2`. -/
-theorem min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField {a b : ℝ} (hb : 0 < b)
+theorem min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField {a b : ℝ} (hb : 0 ≤ b)
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     min (2 * a) b * ‖p‖ ^ 2 ≤ fderiv ℝ (modelHandle k m a b) p (modelHandleField k m p) := by
   have hD : fderiv ℝ (modelHandle k m a b) p (modelHandleField k m p) =
@@ -301,7 +301,7 @@ theorem min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField {a b : ℝ} (hb :
   have hy : 0 ≤ ∑ j, (p.1 j).im ^ 2 := by positivity
   have hm₁ : min (2 * a) b ≤ 2 * a := min_le_left _ _
   have hm₂ : min (2 * a) b ≤ b := min_le_right _ _
-  have hp := Prod.min_mul_norm_pow_le_add p 2 (le_max_of_le_right hb.le :
+  have hp := Prod.min_mul_norm_pow_le_add p 2 (le_max_of_le_right hb :
     0 ≤ max (min (2 * a) b) b)
   rw [min_eq_left hm₂, h1] at hp
   nlinarith
@@ -330,7 +330,7 @@ theorem isGradientLike_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a) (hb
         gcongr
         linarith
     _ = min (2 * a) b * ‖p‖ ^ 2 := by field_simp
-    _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb p
+    _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb.le p
 
 /-! ### Index zero -/
 
