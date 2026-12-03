@@ -86,7 +86,7 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
   rule (`SymplecticGeometry.mfderiv_coe_apply_lieMap`), since `φ` is smooth into the unitary
   group (`SymplecticGeometry.contMDiff_unitary_of_toUnits_eq`, by
   `Unitary.contMDiff_iff`), with derivative read as a matrix by
-  `TauCeti.mfderiv_coe_eq_unitaryLieAlgebraEquiv`.
+  `Unitary.mfderiv_coe_eq_lieAlgebraEquiv` and `TauCeti.coe_unitaryLieAlgebraEquiv_apply`.
 * `SymplecticGeometry.projectivizationMoment_mk_apply_eq_rayleighQuotient`: the same component is
   `-1/2` times the Rayleigh quotient at `v` of the Hermitian matrix `i • X`.
 * `SymplecticGeometry.momentWeight_projectivizationMoment_mk`: if `Gc` acts on `ℂⁿ⁺¹` through
@@ -316,7 +316,8 @@ theorem mfderiv_coe_apply_lieMap (C : LieComplexification I G IC Gc)
       fun g ↦ (φ g : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :=
     funext fun g ↦ by simp [← hφ]
   rw [C.lieMap_apply, ← mfderiv_comp_apply_of_eq 1 (ρ.mdifferentiableAt_val (by simp)) htoHom
-    (map_one C.toHom) ξ, hcomp, mfderiv_coe_eq_unitaryLieAlgebraEquiv φ hφd]
+    (map_one C.toHom) ξ, hcomp, Unitary.mfderiv_coe_eq_lieAlgebraEquiv φ hφd,
+    Unitary.coe_lieAlgebraEquiv_apply, coe_unitaryLieAlgebraEquiv_apply]
 
 variable [FiniteDimensional ℝ E]
 

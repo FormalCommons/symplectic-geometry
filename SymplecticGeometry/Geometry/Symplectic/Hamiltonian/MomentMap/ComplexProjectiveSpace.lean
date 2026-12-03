@@ -193,8 +193,9 @@ variable {n : ℕ}
 
 /-- The unitary group `unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)` acts smoothly on
 `ℙ ℂ (Fin (n + 1) → ℂ)`, as a group acting smoothly and linearly on `ℂⁿ⁺¹`
-(`Projectivization.instContMDiffSMul`). Instance search does not find this case of
-`Projectivization.instContMDiffSMul` by itself. -/
+(`Projectivization.instContMDiffSMul`). Instance search finds this case when asked for it
+directly, but not while elaborating the statement of
+`SymplecticGeometry.isEquivariantMomentMap_neg_unitaryProjectivizationMoment`, which needs it. -/
 instance instContMDiffSMulUnitary :
     ContMDiffSMul (Unitary.model (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) 𝓘(ℝ, Fin n → ℂ) ∞
       (unitary (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) (ℙ ℂ (Fin (n + 1) → ℂ)) :=
