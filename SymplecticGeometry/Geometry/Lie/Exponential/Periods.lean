@@ -68,10 +68,11 @@ neighbourhood of `0`, so no norm on the Lie algebra is needed.
 Together with Tau Ceti's `TauCeti.Lie.mem_isotropy_fundamental_iff_closedOneParameterSubgroup_le`,
 the last result turns a nonzero element of an isotropy algebra into a nonzero period in the
 same isotropy algebra, for the stable case of the Hilbert–Mumford criterion of
-[GeorgoulasRobbinSalamon2021]. Its proof is that of Tau Ceti's
-`TauCeti.Lie.IsTorus.exists_closedOneParameterSubgroup_eq`, with an involution of the torus
-(`TauCeti.Lie.IsTorus.exists_sq_eq_one_ne_one`) in place of a topological generator: if `exp X`
-is that involution, with `X` in the Lie algebra of the torus, then `λ = 2 • X` is a period.
+[GeorgoulasRobbinSalamon2021]. Its proof adapts the one that Tau Ceti's
+`TauCeti.Lie.IsTorus.exists_closedOneParameterSubgroup_eq` had at commit `75c8aed5fea6`, with an
+involution of the torus (`TauCeti.Lie.IsTorus.exists_sq_eq_one_ne_one`) in place of a
+topological generator: if `exp X` is that involution, with `X` in the Lie algebra of the torus,
+then `λ = 2 • X` is a period.
 
 ## References
 
