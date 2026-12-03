@@ -138,48 +138,19 @@ theorem contDiff_sqrtBendLabel (α γ ℓ : ℝ) : ContDiff ℝ ∞ (sqrtBendLab
   rw [this]
   fun_prop
 
-/-! ### The dilated profile -/
-
-/-- For `γ ∈ (0, 1 / 100]` and `m > 0`, the profile `lineSqrtLeafOverR γ` dilated by `m` is the
-line `R = m + D r` for `R ≤ m (1 + D x / 2)`, with `D = lineSqrtLeafSlope γ` and
-`x = lineSqrtLeafCrossing γ`. -/
-theorem mul_lineSqrtLeafOverR_div_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) (hm : 0 < m)
-    (hR : R ≤ m * (1 + lineSqrtLeafSlope γ * lineSqrtLeafCrossing γ / 2)) :
-    m * lineSqrtLeafOverR γ (R / m) = (R - m) / lineSqrtLeafSlope γ := by
-  rw [lineSqrtLeafOverR_eq_of_le hγ (by rw [div_le_iff₀ hm]; linarith)]
-  have := lineSqrtLeafSlope_pos hγ.1
-  field_simp
-
-/-- For `γ ∈ (0, 1 / 100]` and `m > 0`, the profile `lineSqrtLeafOverR γ` dilated by `m` is the
-standard leaf `√(R² - m²) / 8` for `R ≥ m √(1 + 16 γ²)`. -/
-theorem mul_lineSqrtLeafOverR_div_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hm : 0 < m)
-    (hR : m * √(1 + 16 * γ ^ 2) ≤ R) :
-    m * lineSqrtLeafOverR γ (R / m) = √(R ^ 2 - m ^ 2) / 8 := by
-  rw [lineSqrtLeafOverR_eq_of_ge hγ (by rw [le_div_iff₀ hm]; linarith),
-    show (R / m) ^ 2 - 1 = (R ^ 2 - m ^ 2) / m ^ 2 by field_simp,
-    sqrt_div' _ (sq_nonneg m), sqrt_sq hm.le]
-  field_simp
-
 /-! ### The two lines on the interval of the join -/
 
 /-- The lower bound `ℓ - 106 η ℓ / 100` on the label `m` that the hypotheses on the line give,
 `ℓ' ≥ ℓ - η ℓ / 20` and `ℓ' - m ≤ 101 η ℓ / 100`, with `η = sqrtJoinScale γ`. -/
-theorem sqrtJoin_label_ge (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20)
-      (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - m ∈ Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100)) :
+theorem sqrtJoin_label_ge (hℓ' : ℓ - sqrtJoinScale γ * ℓ / 20 ≤ ℓ')
+    (hm : ℓ' - m ≤ 101 * sqrtJoinScale γ * ℓ / 100) :
     ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ m := by
-  obtain ⟨h₁, -⟩ := hℓ'
-  obtain ⟨-, h₂⟩ := hm
   linarith
 
-/-- For `γ ∈ (0, 1 / 100]` and `ℓ > 0`, the label `m` is positive when
-`ℓ' ∈ [ℓ - η ℓ / 20, ℓ + η ℓ / 100]` and `ℓ' - m ∈ [9 η ℓ / 10, 101 η ℓ / 100]`,
+/-- For `γ ∈ (0, 1 / 100]` and `ℓ > 0`, a label `m ≥ ℓ - 106 η ℓ / 100` is positive,
 `η = sqrtJoinScale γ`. -/
 theorem sqrtJoin_label_pos (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - m ∈ Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100)) :
-    0 < m := by
-  have hm' := sqrtJoin_label_ge hℓ' hm
+    (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ m) : 0 < m := by
   have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
   have hη : sqrtJoinScale γ ≤ 1 / 1000 := by linarith [sqrtJoinScale_le hγ]
   nlinarith [mul_le_mul_of_nonneg_right hη hℓ.le]
@@ -229,13 +200,13 @@ theorem sqrtJoin_crossing (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     field_simp
     ring
 
-/-- **The gap below the crossing.** Under the hypotheses of `sqrtJoin_crossing`, for
-`R ≤ ℓ + η ℓ / 2` the radius of the line `R = m + D r` exceeds that of `R = ℓ' + d' r` by at least
-`η ℓ / (5 D)`. -/
+/-- **The gap below the crossing.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0`, `d' ∈ [D / 2, 11 D / 20]`,
+`ℓ' ≥ ℓ - η ℓ / 20` and `ℓ' - m ≥ 9 η ℓ / 10`, for `R ≤ ℓ + η ℓ / 2` the radius of the line
+`R = m + D r` exceeds that of `R = ℓ' + d' r` by at least `η ℓ / (5 D)`. Here
+`D = lineSqrtLeafSlope γ` and `η = sqrtJoinScale γ`. -/
 theorem sqrtJoin_gap_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     (hd : d' ∈ Icc (lineSqrtLeafSlope γ / 2) (11 * lineSqrtLeafSlope γ / 20))
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - m ∈ Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100))
+    (hℓ' : ℓ - sqrtJoinScale γ * ℓ / 20 ≤ ℓ') (hm : 9 * sqrtJoinScale γ * ℓ / 10 ≤ ℓ' - m)
     (hR : R ≤ ℓ + sqrtJoinScale γ * ℓ / 2) :
     (R - ℓ') / d' + sqrtJoinScale γ * ℓ / (5 * lineSqrtLeafSlope γ) ≤
       (R - m) / lineSqrtLeafSlope γ := by
@@ -244,10 +215,8 @@ theorem sqrtJoin_gap_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
   have hE : 0 < sqrtJoinScale γ * ℓ := mul_pos (sqrtJoinScale_pos hγ.1) hℓ
   set E := sqrtJoinScale γ * ℓ
   obtain ⟨hd₁, hd₂⟩ := hd
-  obtain ⟨hℓ₁, -⟩ := hℓ'
-  obtain ⟨hm₁, hm₂⟩ := hm
   have h9 : 9 * sqrtJoinScale γ * ℓ / 10 = 9 * E / 10 := by ring
-  rw [h9] at hm₁
+  rw [h9] at hm
   have hd₀ : 0 < d' := by linarith
   have key : (R - m) / D - ((R - ℓ') / d' + E / (5 * D)) =
       (5 * d' * (R - m) - 5 * D * (R - ℓ') - E * d') / (5 * D * d') := by
@@ -260,13 +229,13 @@ theorem sqrtJoin_gap_of_le (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
   have := div_nonneg hN (by positivity : (0 : ℝ) ≤ 5 * D * d')
   linarith
 
-/-- **The gap above the crossing.** Under the hypotheses of `sqrtJoin_crossing`, for
-`R ≥ ℓ + 2 η ℓ` the radius of the line `R = ℓ' + d' r` exceeds that of `R = m + D r` by at least
-`η ℓ / (5 D)`. -/
+/-- **The gap above the crossing.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0`, `d' ∈ [D / 2, 11 D / 20]`,
+`ℓ' ≤ ℓ + η ℓ / 100` and `ℓ' - m ≤ 101 η ℓ / 100`, for `R ≥ ℓ + 2 η ℓ` the radius of the line
+`R = ℓ' + d' r` exceeds that of `R = m + D r` by at least `η ℓ / (5 D)`. Here
+`D = lineSqrtLeafSlope γ` and `η = sqrtJoinScale γ`. -/
 theorem sqrtJoin_gap_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
     (hd : d' ∈ Icc (lineSqrtLeafSlope γ / 2) (11 * lineSqrtLeafSlope γ / 20))
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - m ∈ Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100))
+    (hℓ' : ℓ' ≤ ℓ + sqrtJoinScale γ * ℓ / 100) (hm : ℓ' - m ≤ 101 * sqrtJoinScale γ * ℓ / 100)
     (hR : ℓ + 2 * sqrtJoinScale γ * ℓ ≤ R) :
     (R - m) / lineSqrtLeafSlope γ + sqrtJoinScale γ * ℓ / (5 * lineSqrtLeafSlope γ) ≤
       (R - ℓ') / d' := by
@@ -275,11 +244,9 @@ theorem sqrtJoin_gap_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
   have hE : 0 < sqrtJoinScale γ * ℓ := mul_pos (sqrtJoinScale_pos hγ.1) hℓ
   set E := sqrtJoinScale γ * ℓ
   obtain ⟨hd₁, hd₂⟩ := hd
-  obtain ⟨hℓ₁, hℓ₂⟩ := hℓ'
-  obtain ⟨hm₁, hm₂⟩ := hm
   have h101 : 101 * sqrtJoinScale γ * ℓ / 100 = 101 * E / 100 := by ring
   have h2 : 2 * sqrtJoinScale γ * ℓ = 2 * E := by ring
-  rw [h101] at hm₂
+  rw [h101] at hm
   rw [h2] at hR
   have hd₀ : 0 < d' := by linarith
   have key : (R - ℓ') / d' - ((R - m) / D + E / (5 * D)) =
@@ -293,21 +260,19 @@ theorem sqrtJoin_gap_of_ge (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
   have := div_nonneg hN (by positivity : (0 : ℝ) ≤ 5 * D * d')
   linarith
 
-/-- Under the hypotheses of `sqrtJoin_crossing`, the label `m` is positive and the dilated profile
-`m Θ (R / m)` is the line `R = m + D r` up to the end `ℓ + 3 η ℓ` of the join. -/
+/-- For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label `m ≥ ℓ - 106 η ℓ / 100`, the dilated profile
+`m Θ (R / m)` is the line `R = m + D r` up to the end `ℓ + 3 η ℓ` of the join. Here
+`Θ = lineSqrtLeafOverR γ`, `D = lineSqrtLeafSlope γ` and `η = sqrtJoinScale γ`. -/
 theorem mul_lineSqrtLeafOverR_div_of_le_sqrtJoin (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - m ∈ Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100))
-    (hR : R ≤ ℓ + 3 * sqrtJoinScale γ * ℓ) :
-    0 < m ∧ m * lineSqrtLeafOverR γ (R / m) = (R - m) / lineSqrtLeafSlope γ := by
-  have hm' := sqrtJoin_label_ge hℓ' hm
+    (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ m) (hR : R ≤ ℓ + 3 * sqrtJoinScale γ * ℓ) :
+    m * lineSqrtLeafOverR γ (R / m) = (R - m) / lineSqrtLeafSlope γ := by
   have hη := sqrtJoinScale_le hγ
   have hη₀ := sqrtJoinScale_pos hγ.1
   have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
-  have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hℓ' hm
-  refine ⟨hm₀, mul_lineSqrtLeafOverR_div_of_le hγ hm₀ ?_⟩
+  have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
+  refine mul_lineSqrtLeafOverR_div_of_le hγ hm₀ ?_
   rw [lineSqrtLeafSlope_mul_crossing]
-  nlinarith [mul_le_mul_of_nonneg_left hm' (by positivity : (0 : ℝ) ≤ 25 * sqrtJoinScale γ),
+  nlinarith [mul_le_mul_of_nonneg_left hm (by positivity : (0 : ℝ) ≤ 25 * sqrtJoinScale γ),
     mul_pos hη₀ hℓ]
 
 /-! ### The family -/
@@ -373,41 +338,39 @@ theorem sqrtJoinFamily_eq_smoothedMin {A : ℝ → ℝ → ℝ} (hγ : γ ∈ Io
   have hw₂ : sqrtJoinScale γ * ℓ / (10 * lineSqrtLeafSlope γ) ≤
       sqrtJoinScale γ * ℓ / (5 * lineSqrtLeafSlope γ) :=
     div_le_div_of_nonneg_left hE.le (by positivity) (by linarith)
-  obtain ⟨-, hB⟩ := mul_lineSqrtLeafOverR_div_of_le_sqrtJoin hγ hℓ hℓ' hm hR.2
+  have hB := mul_lineSqrtLeafOverR_div_of_le_sqrtJoin hγ hℓ (sqrtJoin_label_ge hℓ'.1 hm.2) hR.2
   rw [hB, hA R hR]
   by_cases h₁ : R ≤ ℓ + sqrtJoinScale γ * ℓ / 2
   · rw [sqrtJoinFamily_of_le A h₁, hA R hR, smoothedMin_eq_left hw]
-    linarith [sqrtJoin_gap_of_le hγ hℓ hd hℓ' hm h₁]
+    linarith [sqrtJoin_gap_of_le hγ hℓ hd hℓ'.1 hm.1 h₁]
   by_cases h₂ : R < ℓ + 2 * sqrtJoinScale γ * ℓ
   · rw [sqrtJoinFamily_def]
     split_ifs
     rw [hA R hR, hB]
   · rw [not_lt] at h₂
     rw [sqrtJoinFamily_of_ge A hγ.1 hℓ h₂, hB, smoothedMin_eq_right hw]
-    linarith [sqrtJoin_gap_of_ge hγ hℓ hd hℓ' hm h₂]
+    linarith [sqrtJoin_gap_of_ge hγ hℓ hd hℓ'.2 hm.2 h₂]
 
-/-- **The agreement with the standard leaves.** Under the hypotheses of
-`sqrtJoinFamily_eq_smoothedMin` on the label (`A` may be arbitrary), the leaf `u` of
-`sqrtJoinFamily A α γ ℓ` is the standard leaf `√(R² - ℓ̂ u²) / 8` for `R ≥ ℓ̂ u √(1 + 16 γ²)`,
-`ℓ̂ = sqrtBendLabel α γ ℓ`. -/
+/-- **The agreement with the standard leaves.** For `γ ∈ (0, 1 / 100]`, `ℓ > 0` and a label
+`ℓ̂ u ≥ ℓ - 106 η ℓ / 100`, the leaf `u` of `sqrtJoinFamily A α γ ℓ`, for any `A`, is the
+standard leaf `√(R² - ℓ̂ u²) / 8` for `R ≥ ℓ̂ u √(1 + 16 γ²)`. Here `η = sqrtJoinScale γ` and
+`ℓ̂ = sqrtBendLabel α γ ℓ`; the hypotheses on the line of `sqrtJoinFamily_eq_smoothedMin` give
+the bound on the label by `sqrtJoin_label_ge`. -/
 theorem sqrtJoinFamily_eq_sqrt (A : ℝ → ℝ → ℝ) (hγ : γ ∈ Ioc 0 (1 / 100)) (hℓ : 0 < ℓ)
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - sqrtBendLabel α γ ℓ u ∈
-      Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100))
+    (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ sqrtBendLabel α γ ℓ u)
     (hR : sqrtBendLabel α γ ℓ u * √(1 + 16 * γ ^ 2) ≤ R) :
     sqrtJoinFamily A α γ ℓ u R = √(R ^ 2 - sqrtBendLabel α γ ℓ u ^ 2) / 8 := by
   set m := sqrtBendLabel α γ ℓ u
-  have hm' := sqrtJoin_label_ge hℓ' hm
   have hη := sqrtJoinScale_le hγ
   have hη₀ := sqrtJoinScale_pos hγ.1
   have hγ₂ : γ ^ 2 ≤ 1 / 10000 := by nlinarith [hγ.1, hγ.2]
-  have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hℓ' hm
+  have hm₀ : 0 < m := sqrtJoin_label_pos hγ hℓ hm
   have hs : 1 + 7 * γ ^ 2 ≤ √(1 + 16 * γ ^ 2) :=
     Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg γ, mul_le_mul_of_nonneg_left hγ₂ (sq_nonneg γ)])
   have hR' : ℓ + 2 * sqrtJoinScale γ * ℓ ≤ R := by
     have h₁ : m * (1 + 7 * γ ^ 2) ≤ R := (mul_le_mul_of_nonneg_left hs hm₀.le).trans hR
     have h₂ : (ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100) * (1 + 7 * γ ^ 2) ≤ m * (1 + 7 * γ ^ 2) :=
-      mul_le_mul_of_nonneg_right hm' (by positivity)
+      mul_le_mul_of_nonneg_right hm (by positivity)
     nlinarith [mul_pos hη₀ hℓ, mul_le_mul_of_nonneg_left hη (mul_pos hη₀ hℓ).le,
       mul_le_mul_of_nonneg_left hη hℓ.le]
   rw [sqrtJoinFamily_of_ge A hγ.1 hℓ hR', mul_lineSqrtLeafOverR_div_of_ge hγ hm₀ hR]
@@ -416,12 +379,9 @@ theorem sqrtJoinFamily_eq_sqrt (A : ℝ → ℝ → ℝ) (hγ : γ ∈ Ioc 0 (1 
 `sqrtJoinFamily A α γ ℓ` is the standard leaf `√(R² - ℓ̂ u²) / 8` for `R ≥ 1 + γ`. -/
 theorem sqrtJoinFamily_eq_sqrt_of_one_add_le (A : ℝ → ℝ → ℝ) (hγ : γ ∈ Ioc 0 (1 / 100))
     (hℓ : 0 < ℓ) (hℓ₁ : ℓ ≤ 1 + γ / 2)
-    (hℓ' : ℓ' ∈ Icc (ℓ - sqrtJoinScale γ * ℓ / 20) (ℓ + sqrtJoinScale γ * ℓ / 100))
-    (hm : ℓ' - sqrtBendLabel α γ ℓ u ∈
-      Icc (9 * sqrtJoinScale γ * ℓ / 10) (101 * sqrtJoinScale γ * ℓ / 100))
-    (hR : 1 + γ ≤ R) :
+    (hm : ℓ - 106 * (sqrtJoinScale γ * ℓ) / 100 ≤ sqrtBendLabel α γ ℓ u) (hR : 1 + γ ≤ R) :
     sqrtJoinFamily A α γ ℓ u R = √(R ^ 2 - sqrtBendLabel α γ ℓ u ^ 2) / 8 := by
-  refine sqrtJoinFamily_eq_sqrt A hγ hℓ hℓ' hm ?_
+  refine sqrtJoinFamily_eq_sqrt A hγ hℓ hm ?_
   obtain ⟨hγ₀, hγ₁⟩ := hγ
   have hm₁ := sqrtBendLabel_le hγ₀ hℓ.le α u
   have hs : √(1 + 16 * γ ^ 2) ≤ 1 + 8 * γ ^ 2 :=
@@ -457,7 +417,8 @@ theorem contDiffOn_uncurry_sqrtJoinFamily {A : ℝ → ℝ → ℝ} {U : Set ℝ
   set B : ℝ × ℝ → ℝ := fun p ↦
     sqrtBendLabel α γ ℓ p.1 * lineSqrtLeafOverR γ (p.2 / sqrtBendLabel α γ ℓ p.1)
   have hE := mul_pos (sqrtJoinScale_pos hγ.1) hℓ
-  have hm₀ : 0 < sqrtBendLabel α γ ℓ u := sqrtJoin_label_pos hγ hℓ (hℓ' u hu) (hm u hu)
+  have hm₀ : 0 < sqrtBendLabel α γ ℓ u := sqrtJoin_label_pos hγ hℓ
+    (sqrtJoin_label_ge (hℓ' u hu).1 (hm u hu).2)
   have hlabel : ContDiffAt ℝ ∞ (fun p : ℝ × ℝ ↦ sqrtBendLabel α γ ℓ p.1) (u, R) :=
     ((contDiff_sqrtBendLabel α γ ℓ).comp contDiff_fst).contDiffAt
   have hB : ContDiffAt ℝ ∞ B (u, R) :=
