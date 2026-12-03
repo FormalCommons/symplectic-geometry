@@ -58,8 +58,10 @@ Write `ρ = lineSqrtJoin γ' ℓ'`. For the same `γ'` and `ℓ'`, the first-ord
 
 For an absolute `C`, `ρ y |ρ''(y)| ≤ C / γ'²` for every `y`
 (`SymplecticGeometry.exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le`): `ρ''` vanishes on the
-line, is bounded on the join by `abs_iteratedDeriv_two_sqrtJoinFamily_le`, and beyond the join
-`ρ = Θ_{γ'}`, whose bound is `exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`.
+line (`SymplecticGeometry.iteratedDeriv_two_lineSqrtJoin_of_lt`), is bounded on the join by
+`abs_iteratedDeriv_two_sqrtJoinFamily_le`, and beyond the join `ρ'' = Θ_{γ'}''`
+(`SymplecticGeometry.iteratedDeriv_two_lineSqrtJoin_of_gt`), with `ρ = Θ_{γ'}` there, whose bound
+is `exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`.
 `SymplecticGeometry.exists_lineSqrtJoin_bounds` collects, for one such `C`, all the bounds above
 at every `y > ℓ'`.
 
@@ -212,6 +214,15 @@ theorem deriv_lineSqrtJoin_of_lt
   rw [(lineSqrtJoin_eventuallyEq_of_lt hy).deriv_eq]
   simp [div_eq_mul_inv]
 
+/-- **The second derivative on the line.** For `y < ℓ₁ (1 + η' / 2)`, the second derivative of
+`lineSqrtJoin γ' ℓ'` at `y` vanishes. Here `ℓ₁ = lineSqrtJoinCenter γ'` and
+`η' = sqrtJoinScale γ'`. -/
+theorem iteratedDeriv_two_lineSqrtJoin_of_lt
+    (hy : y < lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) :
+    iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y = 0 := by
+  rw [(lineSqrtJoin_eventuallyEq_of_lt hy).iteratedDeriv_eq 2]
+  simp [iteratedDeriv_succ]
+
 /-- **The join.** For `γ' ∈ (0, 1 / 100]`, `ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and
 `y ∈ [ℓ₁ (1 + 3 η' / 8), ℓ₁ (1 + 3 η')]`, `lineSqrtJoin γ' ℓ' y` is the smoothed minimum of width
 `η' ℓ₁ / (10 D')` of the line `(y - ℓ') / d'` and `lineSqrtLeafOverR γ' y`. Here
@@ -242,6 +253,16 @@ theorem lineSqrtJoin_of_ge (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
   have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
   rw [lineSqrtJoin_def, sqrtJoinFamily_of_ge _ hγ.1 hℓ₁ (by linarith),
     sqrtBendLabel_zero_lineSqrtJoinCenter hγ, one_mul, div_one]
+
+/-- **The second derivative beyond the join.** For `γ' ∈ (0, 1 / 100]` and `y > ℓ₁ (1 + 2 η')`,
+the second derivative of `lineSqrtJoin γ' ℓ'` at `y` is that of `lineSqrtLeafOverR γ'`. Here
+`ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+theorem iteratedDeriv_two_lineSqrtJoin_of_gt (hγ : γ' ∈ Ioc 0 (1 / 100)) (ℓ' : ℝ)
+    (hy : lineSqrtJoinCenter γ' * (1 + 2 * sqrtJoinScale γ') < y) :
+    iteratedDeriv 2 (lineSqrtJoin γ' ℓ') y = iteratedDeriv 2 (lineSqrtLeafOverR γ') y := by
+  have hℓ₁ := one_pos.trans_le (one_le_lineSqrtJoinCenter hγ)
+  rw [funext (lineSqrtJoin_def γ' ℓ'), iteratedDeriv_two_sqrtJoinFamily_of_gt _ hγ.1 hℓ₁
+    (by linarith), sqrtBendLabel_zero_lineSqrtJoinCenter hγ, div_one, div_one]
 
 /-- **The standard part.** For `γ' ∈ (0, 1 / 100]` and `y ≥ √(1 + 9 γ'²)`,
 `lineSqrtJoin γ' ℓ' y` is the standard leaf `√(y² - 1) / 8`. -/
@@ -554,11 +575,14 @@ theorem twelve_le_mul_deriv_lineSqrtJoin_div (hγ : γ' ∈ Ioc 0 (1 / 100))
 /-! ### The second derivative and the collected bounds -/
 
 /-- **The second derivative.** There is an absolute `C` such that for `γ' ∈ (0, 1 / 100]`,
-`ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and every real `y`, `ρ y |ρ''(y)| ≤ C / γ'²`,
-`ρ = lineSqrtJoin γ' ℓ'`: `ρ''` vanishes on the line; on the join `|ρ''|` is at most
-`C₀ (2 / D')² / (2 w₀)`, `w₀ = η' ℓ₁ / (10 D')`, and `ρ ≤ (y - 1) / D' ≤ 4 η' ℓ₁ / D'`; beyond it
-`ρ` is `Θ_{γ'} = lineSqrtLeafOverR γ'`, and `Θ |Θ''| ≤ C₁ / γ'²`. Here `D' = lineSqrtLeafSlope γ'`,
-`ℓ₁ = lineSqrtJoinCenter γ'` and `η' = sqrtJoinScale γ'`. -/
+`ℓ' ∈ [ℓ₁ (1 - η' / 20), ℓ₁ (1 + η' / 100)]` and every real `y`, `ρ y |ρ''(y)| ≤ C / γ'²`, where
+`ρ = lineSqrtJoin γ' ℓ'`. Below `ℓ₁ (1 + η' / 2)`, `ρ''` vanishes
+(`iteratedDeriv_two_lineSqrtJoin_of_lt`). On `[ℓ₁ (1 + η' / 2), ℓ₁ (1 + 3 η'))`, `|ρ''|` is
+bounded by `abs_iteratedDeriv_two_sqrtJoinFamily_le`, with the constant of
+`exists_forall_iteratedDeriv_two_smoothedAbs_le`, and `ρ y ≤ (y - 1) / D'`. From `ℓ₁ (1 + 3 η')`
+on, `ρ` and `ρ''` are those of `lineSqrtLeafOverR γ'`, bounded by
+`exists_lineSqrtLeafOverR_mul_abs_iteratedDeriv_two_le`. Here `ℓ₁ = lineSqrtJoinCenter γ'`,
+`η' = sqrtJoinScale γ'` and `D' = lineSqrtLeafSlope γ'`. -/
 theorem exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le :
     ∃ C, ∀ γ' ∈ Ioc (0 : ℝ) (1 / 100),
       ∀ ℓ' ∈ Icc (lineSqrtJoinCenter γ' * (1 - sqrtJoinScale γ' / 20))
@@ -577,11 +601,7 @@ theorem exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le :
   have hD := lineSqrtLeafSlope_pos hγ.1
   rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + sqrtJoinScale γ' / 2)) with h₁ | h₁
   · -- On the line, `ρ'' = 0`.
-    have e : (fun z ↦ (z - ℓ') / lineSqrtJoinSlope γ') =
-        fun z ↦ -ℓ' / lineSqrtJoinSlope γ' + (lineSqrtJoinSlope γ')⁻¹ * z := by
-      funext z; rw [div_eq_mul_inv, div_eq_mul_inv]; ring
-    rw [(lineSqrtJoin_eventuallyEq_of_lt h₁).iteratedDeriv_eq 2, e, iteratedDeriv_two_linear,
-      abs_zero, mul_zero]
+    rw [iteratedDeriv_two_lineSqrtJoin_of_lt h₁, abs_zero, mul_zero]
     exact div_nonneg ((mul_nonneg (by norm_num) hC₀₀).trans (le_max_left _ _)) hγ₂.le
   rcases lt_or_ge y (lineSqrtJoinCenter γ' * (1 + 3 * sqrtJoinScale γ')) with h₂ | h₂
   · -- On the join.
@@ -609,11 +629,8 @@ theorem exists_lineSqrtJoin_mul_abs_iteratedDeriv_two_le :
       _ ≤ 80 * C₀ / γ' ^ 2 := div_le_div_of_nonneg_left (by positivity) hγ₂ hDγ
       _ ≤ max (80 * C₀) C₁ / γ' ^ 2 := div_le_div_of_nonneg_right (le_max_left _ _) hγ₂.le
   · -- Beyond the join, `ρ = Θ_{γ'}`.
-    have h₃ : lineSqrtJoinCenter γ' + 2 * sqrtJoinScale γ' * lineSqrtJoinCenter γ' < y := by
-      linarith
-    rw [lineSqrtJoin_of_ge hγ ℓ' (by linarith), funext (lineSqrtJoin_def γ' ℓ'),
-      iteratedDeriv_two_sqrtJoinFamily_of_gt _ hγ.1 hℓ₁ h₃,
-      sqrtBendLabel_zero_lineSqrtJoinCenter hγ, div_one, div_one]
+    rw [lineSqrtJoin_of_ge hγ ℓ' (by linarith),
+      iteratedDeriv_two_lineSqrtJoin_of_gt hγ ℓ' (by linarith)]
     exact (hC₁ γ' hγ y).trans (div_le_div_of_nonneg_right (le_max_right _ _) hγ₂.le)
 
 /-- **The bounds on each leaf.** There is an absolute `C` such that for `γ' ∈ (0, 1 / 100]`,
