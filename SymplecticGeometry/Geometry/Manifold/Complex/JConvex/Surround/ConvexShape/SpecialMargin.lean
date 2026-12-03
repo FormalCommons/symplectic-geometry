@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
@@ -222,7 +223,7 @@ theorem isShapeLevelMarginAt_linear {θ ℓ d r : ℝ} (hℓ : 0 < ℓ) (hd : 0 
     push Not at h
     nlinarith [mul_nonneg (mul_nonneg (neg_nonneg.2 h) hℓ.le) (pow_pos hd 3).le]
   refine (isShapeLevelMarginAt_shapeGraph_iff hχ hr hχ₀ (by rwa [h₁])).2 ?_
-  rw [h₁, iteratedDeriv_two_linear]
+  rw [h₁, iteratedDeriv_two_const_add_mul]
   constructor
   · -- `r (1 + d²) ≤ (1 + θ d²) d (ℓ + d r)`, after multiplication by `θ d²`.
     have key : r * (1 + d ^ 2) ≤ (1 + θ * d ^ 2) * d * (ℓ + d * r) := by
