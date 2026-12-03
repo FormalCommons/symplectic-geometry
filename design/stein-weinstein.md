@@ -6405,7 +6405,7 @@ containing `ι '' closedBall 0 1`:
       `w₀ = η' * ℓ₁ / (10 * D')` on
       `Icc (ℓ₁ * (1 + 3 * η' / 8)) (ℓ₁ * (1 + 3 * η'))`, and `Θ_{γ'} y`
       from `ℓ₁ * (1 + 2 * η')` on, which is `√(y ^ 2 - 1) / 8` for
-      `y ≥ √(1 + 16 * γ' ^ 2)`. The lemmas of the `sqrtJoinFamily`
+      `y ≥ √(1 + 9 * γ' ^ 2)`. The lemmas of the `sqrtJoinFamily`
       building issue of #12495 apply, with `γ'` for `γ` and `ℓ₁` for `ℓ`
       (`ℓ₁ ≤ 1 + γ' / 2`), as the inner family is a line `R = ℓ'' + d' * r`
       for every `ℓ''`: they ask `0 < α` only for the sign of `∂ρ/∂u`,
