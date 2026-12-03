@@ -13,9 +13,10 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
 # The model handle function joined to the normal form near the attaching sphere
 
 Let `M` be a Hausdorff complex manifold, `ι : ℝᵏ → M` a smooth embedding with totally real
-tangent images and `Φ` a chart along it from `ℂᵏ × ℂᵐ`, holomorphic to order `N ≥ 2` along the
-core, with `Φ ∘ modelDisc k m = ι`. Let `θ : M → ℝ` be smooth and equal to the model level
-`modelLevel k m ∘ Φ.symm` on an open set `V₀` containing `ι '' sphere 0 1`, as
+tangent images at the points of `sphere 0 1` and `Φ` a chart along it from `ℂᵏ × ℂᵐ`,
+holomorphic to order `N ≥ 2` along the core, with `Φ ∘ modelDisc k m = ι`. Let `θ : M → ℝ`
+be smooth and equal to the model level `modelLevel k m ∘ Φ.symm` on an open set `V₀`
+containing `ι '' sphere 0 1`, as
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm` gives it. This file changes `θ`
 once more near the sphere, into a function `θ'` equal to `(1 + Ψst) ∘ Φ.symm` there, where
 `Ψst = modelHandle k m 1 64` is the model handle function of the standard handle. This is the
@@ -59,26 +60,28 @@ namespace SymplecticGeometry
 
 variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
-  [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] {N : ℕ}
+  [T2Space M] {N : ℕ}
 
 /-- **The model handle function joined to the normal form near the attaching sphere.** Let
-`ι : ℝᵏ → M` be a smooth embedding with totally real tangent images into a Hausdorff complex
-manifold, and `Φ` a smooth partial diffeomorphism from `ℂᵏ × ℂᵐ` to `M`, holomorphic to order
-`N ≥ 2` along the core, with `range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι`. Let
-`θ : M → ℝ` be smooth, equal to `modelLevel k m ∘ Φ.symm` on an open set `V₀ ⊇ ι '' sphere 0 1`,
-and without critical points on `ι '' sphere 0 1`. With `Ψst = modelHandle k m 1 64`, there are
-open sets `V ⊆ W` with `ι '' sphere 0 1 ⊆ V` and `W ⊆ V₀ ∩ Φ.target`, and a smooth
-`θ' : M → ℝ` equal to `(1 + Ψst) ∘ Φ.symm` on `V`, to `θ` near every point outside `W`, lying
-between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and strictly plurisubharmonic and without
-critical points at every point of `W`.
+`ι : ℝᵏ → M` be a smooth embedding into a Hausdorff complex manifold, with totally real
+tangent images at the points of `sphere 0 1`, and `Φ` a smooth partial diffeomorphism from
+`ℂᵏ × ℂᵐ` to `M`, holomorphic to order `N ≥ 2` along the core, with
+`range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι`. Let `θ : M → ℝ` be
+smooth, equal to `modelLevel k m ∘ Φ.symm` on an open set `V₀ ⊇ ι '' sphere 0 1`, and
+without critical points on `ι '' sphere 0 1`. With `Ψst = modelHandle k m 1 64`, there
+are open sets `V ⊆ W` with `ι '' sphere 0 1 ⊆ V` and `W ⊆ V₀ ∩ Φ.target`, and a smooth
+`θ' : M → ℝ` equal to `(1 + Ψst) ∘ Φ.symm` on `V`, to `θ` near every point outside `W`,
+lying between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and strictly plurisubharmonic and
+without critical points at every point of `W`.
 
 The interpolation along a totally real submanifold is applied to the disc `ι` with the compact
 set `K = sphere 0 1`. -/
 theorem exists_interpolate_const_add_modelHandle_comp_symm
     {ι : EuclideanSpace ℝ (Fin k) → M}
     (hι : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
-    (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
+    (hιR : ∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin k)) 1,
+      IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
     (hsrc : range (modelDisc k m) ⊆ Φ.source) (hval : ∀ x, Φ (modelDisc k m x) = ι x)
@@ -128,20 +131,17 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
       simp
     rw [(hθloc hy).mvfderiv_eq]
     ext v
-    rw [mvfderiv_comp_apply_of_eq (ι y)
-        (((contDiff_modelLevel (n := 1)).differentiable one_ne_zero _).mdifferentiableAt)
-        (Φ.symm.mdifferentiableAt (by simp) hιt) hp,
-      mvfderiv_comp_apply_of_eq (ι y)
-        (((contDiff_const.add (contDiff_modelHandle (n := 1) 1 64)).differentiable
-          one_ne_zero _).mdifferentiableAt)
-        (Φ.symm.mdifferentiableAt (by simp) hιt) hp]
-    refine (mvfderiv_eq_fderiv_apply _ _ _).trans
-      (Eq.trans ?_ (mvfderiv_eq_fderiv_apply _ _ _).symm)
-    rw [hfd]
+    rw [mvfderiv_comp_apply_of_differentiableAt
+        ((contDiff_modelLevel (n := 1)).differentiable one_ne_zero _)
+        (Φ.symm.mdifferentiableAt (by simp) hιt),
+      mvfderiv_comp_apply_of_differentiableAt
+        ((contDiff_const.add (contDiff_modelHandle (n := 1) 1 64)).differentiable
+          one_ne_zero _)
+        (Φ.symm.mdifferentiableAt (by simp) hιt), hp, hfd]
   have hιt : ι '' sphere 0 1 ⊆ Φ.target := hsV₁.trans hV₁t
   obtain ⟨V, W, hV, hW, hKV, hVW, hWV₀, θ', hθ'O, hθ'ψ, hθ'θ, hθ's, hθ'b, hθ'c⟩ :=
     hι.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate (isCompact_sphere 0 1)
-      (fun y _ ↦ hιR y) Φ.open_target hιt hθ.contMDiffOn hψsm
+      hιR Φ.open_target hιt hθ.contMDiffOn hψsm
       (fun x hx ↦ (hlev x (hsV₂ hx)).congr_of_eventuallyEq (hθloc (hιV₀ hx)))
       (fun x hx ↦ hψs 1 x (hsV₁ hx))
       (eventually_of_mem ((hV₀.preimage hι.contMDiff.continuous).mem_nhdsSet.2
