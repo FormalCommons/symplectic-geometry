@@ -18,6 +18,9 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Topology.Compactness.Compact
+import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # J-convex hypersurfaces and their contact structure
@@ -85,6 +88,15 @@ On a finite-dimensional complex normed space, the same holds for the strict plur
 of complex vector spaces
 (`SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`).
 
+Read through a smooth partial diffeomorphism `Φ` from a real normed space, this gives a convex
+function of a defining function near a compact piece of its zero level
+(`SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`):
+if `H ⊆ Φ.source` is compact and `ℓ ∘ Φ⁻¹` has positive Levi form on the complex tangencies at
+the images of the zeros of `ℓ` in `H`, then for some `A > 0` and `τ > 0`, `exp (A ℓ) ∘ Φ⁻¹` is
+strictly plurisubharmonic at `Φ p` for each `p ∈ H` with `|ℓ p| ≤ τ`. The image of the zeros is
+compact, so the result above applies there, and strict plurisubharmonicity is open, so Tau
+Ceti's `IsCompact.exists_pos_forall_mem_of_norm_le` gives the uniform width `τ`.
+
 Examples: the regular levels of a Stein function
 (`SymplecticGeometry.IsSteinFunction.isJConvexLevel`) and the spheres `‖z‖² = c`, `c > 0`, of a
 complex inner product space
@@ -94,7 +106,9 @@ complex inner product space
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Chapter 2, on J-convex functions and hypersurfaces, and Lemma 2.7 for
-  `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`.
+  `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`; Proposition
+  3.38, on a convex function of a function with J-convex levels, for
+  `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact`.
 -/
 
 public section
@@ -378,6 +392,54 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDim
     (hg _ (mem_image_of_mem f hx)) (hf x hx) (hg'' _ (mem_image_of_mem f hx)) v
   rw [mul_div_cancel_left₀ _ four_ne_zero] at h
   exact (mul_pos (hg' _ (mem_image_of_mem f hx)) (hn x hx v hv)).trans_le h
+
+/-- **A convex function of a defining function near a compact piece of its zero level, read
+through a partial diffeomorphism.** Let `Φ` be a smooth partial diffeomorphism from a real normed
+space `F` to `M`, let `H ⊆ Φ.source` be compact, and let `ℓ` be a `C²` function on `F` such that
+at each zero `p ∈ H` of `ℓ` the Levi form of `ℓ ∘ Φ⁻¹` at `Φ p` is positive on the complex
+tangencies of its level. Then there are `A > 0` and `τ > 0` such that `exp (A ℓ) ∘ Φ⁻¹` is
+strictly plurisubharmonic at `Φ p` for every `p ∈ H` with `|ℓ p| ≤ τ`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
+    [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M ∞) {H : Set F} (hH : IsCompact H)
+    (hHΦ : H ⊆ Φ.source) {ℓ : F → ℝ} (hℓ : ContDiff ℝ 2 ℓ)
+    (hlev : ∀ p ∈ H, ℓ p = 0 → IsManifoldLeviPosLevelAt E (ℓ ∘ Φ.symm) (Φ p)) :
+    ∃ A > 0, ∃ τ > 0, ∀ p ∈ H, |ℓ p| ≤ τ →
+      IsManifoldStrictlyPlurisubharmonicAt E ((fun y ↦ Real.exp (A * y)) ∘ ℓ ∘ Φ.symm) (Φ p) := by
+  have hcomp {f : F → ℝ} (hf : ContDiff ℝ 2 f) {x : M} (hx : x ∈ Φ.target) :
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) x :=
+    hf.contMDiff.contMDiffAt.comp _
+      ((Φ.symm.contMDiffAt hx).of_le (by simp))
+  -- The image `K` of the zeros of `ℓ` in `H` is compact, and `ℓ ∘ Φ⁻¹` has `J`-convex levels
+  -- at its points; so `exp (A ℓ) ∘ Φ⁻¹` is strictly plurisubharmonic on `K` for large `A`.
+  have hK : IsCompact (Φ '' (H ∩ ℓ ⁻¹' {0})) :=
+    Φ.isCompact_image_of_subset_source
+      (hH.inter_right (isClosed_singleton.preimage hℓ.continuous)) (inter_subset_left.trans hHΦ)
+  have hKt : ∀ x ∈ Φ '' (H ∩ ℓ ⁻¹' {0}), x ∈ Φ.target := by
+    rintro _ ⟨p, hp, rfl⟩
+    exact Φ.map_source (hHΦ hp.1)
+  obtain ⟨C, hC, hCg⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK
+    (f := ℓ ∘ Φ.symm) (fun x hx ↦ hcomp hℓ (hKt x hx)) (by
+      rintro _ ⟨p, ⟨hp, hp0⟩, rfl⟩
+      exact hlev p hp hp0)
+  have hA : 0 < C + 1 := by positivity
+  set g : ℝ → ℝ := fun y ↦ 0 + 1 * Real.exp ((C + 1) * y) with hgdef
+  have hgs : ContDiff ℝ 2 g := by fun_prop
+  have hg := hCg g (fun _ _ ↦ hgs.contDiffAt)
+    (fun y _ ↦ by rw [hgdef, Real.deriv_const_add_mul_exp]; positivity)
+    (fun y _ ↦ Real.mul_deriv_le_iteratedDeriv_two_const_add_mul_exp zero_le_one hA.le
+      (by linarith) y)
+  -- By openness, it is so on an open set `O ⊇ K`, which contains `Φ p` wherever `|ℓ p|` is small.
+  set O := interior {x : M | IsManifoldStrictlyPlurisubharmonicAt E (g ∘ ℓ ∘ Φ.symm) x}
+  obtain ⟨τ, hτ, hτO⟩ := hH.exists_pos_forall_mem_of_norm_le hℓ.continuous.continuousOn
+    continuousOn_id
+      (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source (isOpen_interior (s := _)))
+    fun p hp h0 ↦ ⟨hHΦ hp, mem_interior_iff_mem_nhds.2 ((hg _ ⟨p, ⟨hp, h0⟩, rfl⟩).eventually
+      (hcomp (hgs.comp hℓ) (hKt _ ⟨p, ⟨hp, h0⟩, rfl⟩)))⟩
+  refine ⟨C + 1, hA, τ, hτ, fun p hp hpτ ↦ ?_⟩
+  have := interior_subset (hτO p hp p (by simpa using hpτ) (by simpa using hτ.le)).2
+  simpa [hgdef] using this
 
 /-- **Convex reparametrizations on a compact subset of a complex vector space.** Let `K` be a
 compact subset of a finite-dimensional complex normed space `V`, and `f : V → ℝ` be `C²` at each
