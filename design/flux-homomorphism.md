@@ -15,7 +15,7 @@ with zero flux is homotopic to a Hamiltonian isotopy, so that the kernel of
 the endpoint flux is $\mathrm{Ham}$, is Tau Ceti's; the part only uses it.
 
 All declarations of Tau Ceti and Mathlib named below were checked against
-the pinned Tau Ceti `c9d170eed5a8` and its Mathlib. Paths of Tau Ceti files
+the pinned Tau Ceti `1ecb9b509a56` and its Mathlib. Paths of Tau Ceti files
 are relative to `.lake/packages/TauCeti/TauCeti/`, and paths of the
 library's files relative to `SymplecticGeometry/`.
 
@@ -74,8 +74,10 @@ Below, `σ : TauCeti.closedForms J M 2` is a closed two-form on a manifold
   `homologyPeriodHom_hurewicz₁`, and `closedFormHomologyPeriod φ` (the
   periods of a closed `p`-form on `H_p(M; ℤ)`, through the smoothing
   isomorphism); smooth representatives of path classes,
-  `Path.exists_homotopic_contMDiff_extend` (`Geometry/Manifold/SmoothApprox.lean`).
-- **Finiteness of homology**: `TauCeti.FiniteCWType.of_isManifold` and
+  `Path.exists_homotopic_contMDiff_extend`
+  (`Geometry/Manifold/SmoothApprox/Basic.lean`).
+- **Finiteness of homology**: `TauCeti.FiniteCWType.of_isManifold`
+  (`Geometry/Manifold/Morse/CWModel.lean`) and
   `finite_singularHomology_of_finiteCWType`
   (`AlgebraicTopology/Cellular/EulerCharacteristic/FiniteCWType.lean`):
   the integral singular homology of a compact boundaryless manifold is
