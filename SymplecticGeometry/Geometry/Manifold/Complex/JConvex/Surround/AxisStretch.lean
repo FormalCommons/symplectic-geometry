@@ -37,7 +37,9 @@ value `0` at `1`, `P = struweShape 1 1 0`, in this way.
   (`SymplecticGeometry.one_lt_struweOverR`, `SymplecticGeometry.struweShape_struweOverR`,
   `SymplecticGeometry.struweOverR_struweShape`), so near each `x > 1` it is a left inverse of
   `P` (`SymplecticGeometry.eventually_struweOverR_struweShape`); it is strictly increasing on
-  `(0, ∞)` (`SymplecticGeometry.strictMonoOn_struweOverR`), at most `exp (v ^ 2 / 4)`
+  `(0, ∞)` (`SymplecticGeometry.strictMonoOn_struweOverR`), so that for `x ≥ 1`,
+  `struweOverR v ≤ x` exactly when `v ≤ P x`
+  (`SymplecticGeometry.struweOverR_le_iff_le_struweShape`), at most `exp (v ^ 2 / 4)`
   (`SymplecticGeometry.struweOverR_le_exp`) by the lower bound on `P`, and tends to `1` at `0`
   from the right (`SymplecticGeometry.tendsto_struweOverR_nhdsGT_zero`).
 * `SymplecticGeometry.contDiffOn_struweOverR`: it is smooth on `(0, ∞)`, as a local left inverse
