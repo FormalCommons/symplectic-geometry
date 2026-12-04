@@ -333,7 +333,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   set γ := γ' / 4 with hγdef
   have hγ0 : 0 < γ := by positivity
   have hγγ' : γ < γ' := by linarith
-  obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨreg, hΨcrit, hΨdisc, he⟩ :=
+  obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨcrit, hΨdisc, he⟩ :=
     hmodel γ ⟨hγ0, by linarith [hε.2]⟩
   have hsymm {p} (hp : p ∈ Φ.source) : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
     simpa only [ContinuousAt, hleft hp] using

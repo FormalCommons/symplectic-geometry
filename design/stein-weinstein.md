@@ -12671,7 +12671,6 @@ containing `ι '' closedBall 0 1`:
        for every `p ∈ H γ` with `Ψ p ≤ -1`;
      - `Ψ p = modelHandle k m 1 64 p` for every `p` with `s p ≤ 4` and
        `γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p`;
-     - `fderiv ℝ Ψ p ≠ 0` for every `p` with `s p ≤ 4` and `Ψ p = -1`;
      - every `p ∈ H γ` with `Ψ p ≤ -1` and `fderiv ℝ Ψ p = 0` is `0`;
      - `Ψ (modelDisc k m x) < -1` for `x ∈ closedBall 0 1`;
      - there are a smooth `e` with `∀ y, 0 < deriv e y` and `t₀ > 0` with
@@ -13600,10 +13599,11 @@ containing `ι '' closedBall 0 1`:
       `θ' =ᶠ[𝓝 x] θ` with `θ x ≤ 0`, where 14d19 gives it. Then Tau
       Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp` applies
       to `h`.
-    - The regular value: on `Φ '' H γ` the level `0` of
-      `(1 + Ψ) ∘ Φ.symm` is the level `-1` of `Ψ`, where its differential
-      does not vanish (row 14d8); elsewhere it comes from `θ'` on `W₁`,
-      from `θ` on `W₀` (14d19) and from that of `φ`.
+    - The regular value comes from the classification of the critical
+      points of `f` in `{f ≤ 0}`: a critical point on the level `0` is
+      neither `ι (σ 0)`, where `f < 0` as it lies in the disc, nor a
+      critical point of `φ` near which `f = φ`, as `0` is a regular
+      value of `φ`.
     - The disc is `Φ '' (modelDisc k m '' closedBall 0 1)`, where
       `Ψ < -1` (row 14d8).
   *Comparison with `φ`.* `f` is `φ` off `W₀ ∪ Φ '' H γ'`. Both sets lie in
