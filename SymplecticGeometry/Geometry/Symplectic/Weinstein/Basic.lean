@@ -51,8 +51,8 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
-* `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`: the case of an `h` with `h' > 0`
-  everywhere that is the identity outside a bounded interval, where both conditions hold.
+* `SymplecticGeometry.IsWeinsteinStructure.comp_of_tendsto_atTop`: the case of an `h` with
+  `h' > 0` everywhere that tends to infinity at infinity, where both conditions hold.
 * `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, Y, g)` is a Weinstein structure
   for a smooth Liouville field `Y` that equals `X` off a compact set and a smooth `g` that equals
   `f` off a compact set, for which `Y` is gradient-like, and whose critical points in that set are
@@ -224,20 +224,15 @@ theorem comp (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ} (hh : ContDiff
   isGradientLike := hW.isGradientLike.comp (hW.isGeneralizedMorse.contMDiff.mdifferentiable
     (by simp)) (hh.of_le (by simp)) hpos
 
-/-- **Reparametrizing the function by a map equal to the identity off a bounded interval.** If
-`(ω, X, f)` is a Weinstein structure and `h : ℝ → ℝ` is smooth with positive derivative and equal
-to the identity on `(-∞, a]` and on `[b, ∞)`, then `(ω, X, h ∘ f)` is a Weinstein structure. -/
-theorem comp_of_eqOn_id (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ}
-    (hh : ContDiff ℝ (⊤ : ℕ∞) h) (hh' : ∀ y, 0 < deriv h y) {a b : ℝ} (hha : EqOn h id (Iic a))
-    (hhb : EqOn h id (Ici b)) : IsWeinsteinStructure ω X (h ∘ f) := by
-  have hC : IsCompact (f ⁻¹' Icc a b) := hW.isProperMap.isCompact_preimage isCompact_Icc
-  refine hW.comp hh (fun x ↦ hh' (f x)) ?_
+/-- **Reparametrizing the function by an unbounded map.** If `(ω, X, f)` is a Weinstein structure
+and `h : ℝ → ℝ` is smooth with positive derivative and tends to infinity at infinity, then
+`(ω, X, h ∘ f)` is a Weinstein structure. -/
+theorem comp_of_tendsto_atTop (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ}
+    (hh : ContDiff ℝ (⊤ : ℕ∞) h) (hh' : ∀ y, 0 < deriv h y)
+    (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsWeinsteinStructure ω X (h ∘ f) :=
+  hW.comp hh (fun x ↦ hh' (f x))
+    (hW.isProperMap.comp_of_tendsto_atTop hW.bddBelow hh.continuous hht)
     (hW.bddBelow.range_comp_left (strictMono_of_deriv_pos hh').monotone)
-  refine hW.isProperMap.congr_cocompact
-    (hh.continuous.comp hW.isGeneralizedMorse.contMDiff.continuous)
-    (Filter.eventuallyEq_of_mem hC.compl_mem_cocompact fun x hx ↦ ?_)
-  simp only [mem_compl_iff, mem_preimage, mem_Icc, not_and_or, not_le] at hx
-  exact hx.elim (fun hx ↦ hha hx.le) fun hx ↦ hhb hx.le
 
 /-- **Changing the field and the function of a Weinstein structure on compact sets.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold. Let `Y` be a smooth Liouville field
