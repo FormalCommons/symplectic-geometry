@@ -196,9 +196,9 @@ theorem globalFlowTimeChangeDiffeomorph_apply [FiniteDimensional ℝ E] {n : ℕ
 
 omit hv in
 /-- Let `U` be an open set on which `τ` is `C^n`, `1 ≤ n`, with `1 + dτ(v) ≠ 0` on `U`. Then the
-time change `x ↦ φ (τ x) x` of a complete `C^n` field on a finite-dimensional Hausdorff
-boundaryless manifold, restricted to the open submanifold `U`, is a `C^n` local
-diffeomorphism. -/
+time change `x ↦ φ (τ x) x` of a complete `C^n` field `v`, with `M` Hausdorff, boundaryless and
+modelled on a finite-dimensional space, is a `C^n` local diffeomorphism on the open submanifold
+`U`. -/
 theorem isLocalDiffeomorph_globalFlow_timeChange_opens [FiniteDimensional ℝ E] {n : ℕ∞}
     (hn : 1 ≤ n) [IsManifold I n M]
     (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
