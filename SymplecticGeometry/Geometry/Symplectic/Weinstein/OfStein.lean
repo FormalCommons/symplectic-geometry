@@ -73,7 +73,7 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.four_mul_re_manifoldLeviForm_dCLiouvilleField`: at such a point,
   `4 Re L_φ(X, w) = dφ(w)` for the Liouville field `X` and the Levi form `L_φ` of `φ`.
 * `SymplecticGeometry.dCLiouvilleField_eq_of_eq_mul_add`: `A * φ + c₀`, for `A ≠ 0`, has the
-  same Liouville field as `φ`, by Tau Ceti's `ContinuousLinearMap.inverse_smul`.
+  same Liouville field as `φ`, by `TauCeti.SmoothForm.liouvilleField_smul`.
 * `SymplecticGeometry.interior_dCLiouvilleField`: `ι_X ω_φ = λ_φ` when `ω_φ` is nondegenerate,
   as it is for a Stein function by `SymplecticGeometry.IsSteinFunction.isSymplectic`.
 * `SymplecticGeometry.contMDiff_dCLiouvilleField`: the field is smooth when `ω_φ` is
