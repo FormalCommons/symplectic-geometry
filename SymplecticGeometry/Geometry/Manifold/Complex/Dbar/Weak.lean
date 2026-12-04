@@ -21,6 +21,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 
@@ -39,6 +40,12 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   finite on compact subsets of `Ω` when `μ` is locally finite
   (`SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`).
 * Square-integrable functions for this measure are `MeasureTheory.Lp ℂ 2 (weightedRestrict μ Ω ψ)`.
+  On a finite-dimensional Hausdorff second-countable manifold, for `μ` locally finite and
+  `1 ≤ p < ∞`, the classes of smooth functions with compact support inside `Ω` are dense in
+  `Lp F p (weightedRestrict μ Ω ψ)`
+  (`SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`), by the density of
+  `MeasureTheory.Lp.dense_hasCompactSupport_contMDiff_tsupport_subset` for measures finite on the
+  compact subsets of an open set.
 * For a smooth almost complex structure `J` (on a complex manifold `M`, the structure
   `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`), the square-integrable forms of
   type `(p,q)` for a measure `μ` form the closed subspace
@@ -97,6 +104,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`: compact subsets of `Ω` have finite
   weighted measure.
+* `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
+  compact support in `Ω` are dense in the weighted `Lᵖ` spaces.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
@@ -193,6 +202,29 @@ theorem weightedRestrict_lt_top_of_isCompact [IsLocallyFiniteMeasure μ] (hΩ : 
       ((measure_mono (inter_subset_left.trans inter_subset_left)).trans_lt hμU)
 
 end WeightedMeasure
+
+section WeightedDense
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M]
+  [MeasurableSpace M] [BorelSpace M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {μ : Measure M} {Ω : Set M} {ψ : M → ℝ} {p : ℝ≥0∞}
+
+/-- On a finite-dimensional Hausdorff second-countable manifold with a locally finite measure `μ`,
+for `Ω` open, `ψ` continuous on `Ω` and `1 ≤ p < ∞`, the classes of smooth functions with compact
+support inside `Ω` are dense in the weighted space `Lp F p (weightedRestrict μ Ω ψ)`. -/
+theorem dense_hasCompactSupport_contMDiff_weightedRestrict [IsLocallyFiniteMeasure μ]
+    (hp : p ≠ ⊤) [Fact (1 ≤ p)] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) :
+    Dense {u : Lp F p (weightedRestrict μ Ω ψ) | ∃ g : M → F,
+      u =ᵐ[weightedRestrict μ Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
+        ContMDiff I 𝓘(ℝ, F) ∞ g} :=
+  Lp.dense_hasCompactSupport_contMDiff_tsupport_subset I hp hΩ
+    (weightedRestrict_absolutelyContinuous
+      (by simp [Measure.restrict_apply hΩ.measurableSet.compl]))
+    fun _ hK hKΩ ↦ weightedRestrict_lt_top_of_isCompact hΩ hψ hK hKΩ
+
+end WeightedDense
 
 section OfType
 
