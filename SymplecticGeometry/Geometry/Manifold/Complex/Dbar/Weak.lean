@@ -324,21 +324,6 @@ end ChartAE
 
 end TauCeti
 
-section ExtChartAtSymm
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
-  [OpensMeasurableSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
-  [TopologicalSpace M] [ChartedSpace H M] [MeasurableSpace M] [BorelSpace M]
-
-/-- The inverse of a preferred chart is almost everywhere measurable for any measure restricted
-to a measurable subset of the chart target. -/
-theorem aemeasurable_extChartAt_symm_restrict (ν : Measure E) (x : M) {K : Set E}
-    (hK : MeasurableSet K) (hKt : K ⊆ (extChartAt I x).target) :
-    AEMeasurable (extChartAt I x).symm (ν.restrict K) :=
-  ((continuousOn_extChartAt_symm x).mono hKt).aemeasurable hK
-
-end ExtChartAtSymm
-
 namespace SymplecticGeometry
 
 open TauCeti
@@ -370,6 +355,7 @@ theorem exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestri
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
       ∫⁻ y in K, g ((extChartAt I x).symm y) ∂(Module.finBasis ℝ E).addHaar ≤
         C * ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
+  -- Tau Ceti's chart comparison is stated for the Borel σ-algebra `borel E`.
   obtain rfl : ‹MeasurableSpace E› = borel E := BorelSpace.measurable_eq
   let _ : MeasurableSpace E := borel E
   set φ := extChartAt I x
@@ -426,8 +412,9 @@ theorem exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict (hΩ : IsOp
       C • weightedRestrict (riemannianVolume I M) Ω ψ := by
   obtain ⟨C, hC, hle⟩ :=
     exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x hK hKD
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
+  have hm : AEMeasurable (extChartAt I x).symm ((Module.finBasis ℝ E).addHaar.restrict K) :=
+    ((continuousOn_extChartAt_symm x).mono fun y hy ↦ (hKD hy).1).aemeasurable
+      hK.isClosed.measurableSet
   refine ⟨C, hC, Measure.le_iff.2 fun s hs ↦ ?_⟩
   rw [← lintegral_indicator_one hs, lintegral_map' (measurable_one.indicator hs).aemeasurable hm,
     smul_apply, smul_eq_mul, ← lintegral_indicator_one hs]
@@ -444,8 +431,9 @@ theorem integrableOn_comp_extChartAt_symm_of_memLp {F : Type*} [NormedAddCommGro
   obtain ⟨C, hC, hle⟩ := exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
   have : IsFiniteMeasure ((Module.finBasis ℝ E).addHaar.restrict K) :=
     isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
+  have hm : AEMeasurable (extChartAt I x).symm ((Module.finBasis ℝ E).addHaar.restrict K) :=
+    ((continuousOn_extChartAt_symm x).mono fun y hy ↦ (hKD hy).1).aemeasurable
+      hK.isClosed.measurableSet
   have hf' := (hf.of_measure_le_smul hC hle).integrable hp
   exact (integrable_map_measure hf'.aestronglyMeasurable hm).1 hf'
 
@@ -474,8 +462,9 @@ theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {F : Type*}
         C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
   set ν := ((Module.finBasis ℝ E).addHaar.restrict K).map (extChartAt I x).symm
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
+  have hm : AEMeasurable (extChartAt I x).symm ((Module.finBasis ℝ E).addHaar.restrict K) :=
+    ((continuousOn_extChartAt_symm x).mono fun y hy ↦ (hKD hy).1).aemeasurable
+      hK.isClosed.measurableSet
   have hν : ν univ ≠ ⊤ := by
     rw [Measure.map_apply_of_aemeasurable hm MeasurableSet.univ, preimage_univ,
       Measure.restrict_apply_univ]
@@ -512,28 +501,17 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
           ∂(Module.finBasis ℝ E).addHaar ≤ C * ‖u - u'‖ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := F) (p := p)
     Fact.out hΩ hψ x hK hKD
-  obtain ⟨C', -, hle'⟩ :=
-    exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
   refine ⟨C.toReal, fun u u' ↦ ?_⟩
-  set g := fun y ↦ (u - u') ((extChartAt I x).symm y)
-  have hg : AEStronglyMeasurable g ((Module.finBasis ℝ E).addHaar.restrict K) :=
-    ((Lp.aestronglyMeasurable (u - u')).mono_ac
-      (Measure.absolutelyContinuous_of_le_smul hle')).comp_aemeasurable hm
-  have hsub : ∀ᵐ y ∂(Module.finBasis ℝ E).addHaar.restrict K,
-      g y = u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y) :=
-    ae_of_ae_map hm (Measure.absolutelyContinuous_of_le_smul hle' (Lp.coeFn_sub u u'))
-  calc ∫ y in K, ‖u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y)‖
-        ∂(Module.finBasis ℝ E).addHaar
-      = ∫ y in K, ‖g y‖ ∂(Module.finBasis ℝ E).addHaar :=
-        integral_congr_ae (hsub.mono fun y hy ↦ (congrArg norm hy).symm)
-    _ = (eLpNorm g 1 ((Module.finBasis ℝ E).addHaar.restrict K)).toReal := by
-        rw [integral_norm_eq_lintegral_eNorm hg, eLpNorm_one_eq_lintegral_eNorm hg]
-    _ ≤ (C * eLpNorm (u - u') p (weightedRestrict (riemannianVolume I M) Ω ψ)).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top hC (Lp.eLpNorm_ne_top _))
-          (hle _ (Lp.aestronglyMeasurable _))
-    _ = C.toReal * ‖u - u'‖ := by rw [ENNReal.toReal_mul, Lp.norm_def]
+  have hi := integrableOn_comp_extChartAt_symm_of_memLp Fact.out
+    ((Lp.memLp u).sub (Lp.memLp u')) hΩ hψ x hK hKD
+  rw [← dist_eq_norm, Lp.dist_def, ← ENNReal.toReal_mul]
+  calc _ = (eLpNorm (fun y ↦ (⇑u - ⇑u') ((extChartAt I x).symm y)) 1
+          ((Module.finBasis ℝ E).addHaar.restrict K)).toReal :=
+        (integral_norm_eq_lintegral_eNorm hi.1).trans
+          (congrArg _ (eLpNorm_one_eq_lintegral_eNorm hi.1).symm)
+    _ ≤ _ := ENNReal.toReal_mono
+          (ENNReal.mul_ne_top hC (by rw [← Lp.edist_def]; exact edist_ne_top u u'))
+          (hle _ ((Lp.aestronglyMeasurable u).sub (Lp.aestronglyMeasurable u')))
 
 end ChartComparison
 
