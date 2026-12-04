@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 /-!
@@ -19,6 +20,14 @@ subset, of Mathlib's `MeasureTheory.locallyIntegrable_map_homeomorph`, whose pro
 It also shows that multiplying the measure by a nonzero finite constant does not change local
 integrability (`MeasureTheory.locallyIntegrableOn_smul_measure_iff`), the local form of Mathlib's
 `MeasureTheory.integrable_smul_measure`.
+
+Finally, it bounds the pairing of functions locally integrable on `s` with a scalar function `g`
+of compact support inside `s`, continuous on its support: the integrals of `g • a` and `g • b`
+over `s` differ by at most a bound of `‖g‖` times the integral of `‖a - b‖` over `tsupport g`
+(`MeasureTheory.LocallyIntegrableOn.norm_setIntegral_smul_sub_setIntegral_smul_le`). Hence a
+family of such functions whose `L¹` distances on `tsupport g` are Lipschitz in a parameter pairs
+with `g` to a Lipschitz function of the parameter (`MeasureTheory.lipschitzWith_setIntegral_smul`),
+in the manner of Tau Ceti's `MeasureTheory.Integrable.lipschitzWith_integral_smul`.
 -/
 
 public section
@@ -44,6 +53,57 @@ theorem comp_homeomorph_of_mapsTo {μ : Measure X} {f : Y → ε} {s : Set X} {t
 end MeasureTheory.LocallyIntegrableOn
 
 namespace MeasureTheory
+
+section PairingWithCompactSupport
+
+variable {X 𝕜 F : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
+  [NormedRing 𝕜] [NormedAddCommGroup F] [NormedSpace ℝ F] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
+  {μ : Measure X} {s : Set X} {g : X → 𝕜}
+
+/-- For `a` and `b` locally integrable on `s` and a scalar function `g` with compact support
+inside `s`, continuous on its support and with `‖g‖ ≤ B`, the integrals of `g • a` and `g • b`
+over `s` differ by at most `B` times the integral of `‖a - b‖` over the support of `g`. -/
+theorem LocallyIntegrableOn.norm_setIntegral_smul_sub_setIntegral_smul_le {a b : X → F}
+    (ha : LocallyIntegrableOn a s μ) (hb : LocallyIntegrableOn b s μ)
+    (hg : ContinuousOn g (tsupport g)) (hgc : HasCompactSupport g) (hgs : tsupport g ⊆ s)
+    {B : ℝ} (hB : ∀ y, ‖g y‖ ≤ B) :
+    ‖∫ y in s, g y • a y ∂μ - ∫ y in s, g y • b y ∂μ‖ ≤
+      B * ∫ y in tsupport g, ‖a y - b y‖ ∂μ := by
+  have hz (c : X → F) (y : X) (hy : y ∉ tsupport g) : g y • c y = 0 := by
+    simp [image_eq_zero_of_notMem_tsupport hy]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ hz a y fun h ↦ hy (hgs h),
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ hz b y fun h ↦ hy (hgs h),
+    ← integral_sub (ha.integrable_smul_left_of_hasCompactSupport hg hgc hgs)
+      (hb.integrable_smul_left_of_hasCompactSupport hg hgc hgs),
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := tsupport g) fun y hy ↦ by
+      rw [hz a y hy, hz b y hy, sub_zero], ← integral_const_mul]
+  refine norm_integral_le_of_norm_le (((ha.integrableOn_compact_subset hgs hgc).sub
+    (hb.integrableOn_compact_subset hgs hgc)).norm.const_mul B) (ae_of_all _ fun y ↦ ?_)
+  rw [← smul_sub]
+  exact (norm_smul_le _ _).trans (mul_le_mul_of_nonneg_right (hB y) (norm_nonneg _))
+
+/-- Let `R u` be functions locally integrable on `s`, indexed by a seminormed group, whose
+integrals of `‖R u - R u'‖` over the support of a scalar function `g` are at most `C ‖u - u'‖`.
+If `g` has compact support inside `s`, is continuous on its support and `‖g‖ ≤ B`, then
+`u ↦ ∫ y in s, g y • R u y ∂μ` is Lipschitz with constant `B C`. -/
+theorem lipschitzWith_setIntegral_smul {V : Type*} [SeminormedAddCommGroup V] {R : V → X → F}
+    (hR : ∀ u, LocallyIntegrableOn (R u) s μ) (hg : ContinuousOn g (tsupport g))
+    (hgc : HasCompactSupport g) (hgs : tsupport g ⊆ s) {B C : ℝ} (hB : ∀ y, ‖g y‖ ≤ B)
+    (hC : ∀ u u', ∫ y in tsupport g, ‖R u y - R u' y‖ ∂μ ≤ C * ‖u - u'‖) :
+    LipschitzWith (B * C).toNNReal fun u ↦ ∫ y in s, g y • R u y ∂μ := by
+  refine LipschitzWith.of_dist_le_mul fun u u' ↦ ?_
+  rw [dist_eq_norm, dist_eq_norm]
+  have h := (hR u).norm_setIntegral_smul_sub_setIntegral_smul_le (hR u') hg hgc hgs hB
+  rcases le_or_gt 0 B with hB0 | hB0
+  · calc _ ≤ _ := h
+      _ ≤ B * (C * ‖u - u'‖) := mul_le_mul_of_nonneg_left (hC u u') hB0
+      _ = B * C * ‖u - u'‖ := (mul_assoc _ _ _).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) (norm_nonneg _)
+  · refine h.trans ((mul_nonpos_of_nonpos_of_nonneg hB0.le
+      (integral_nonneg fun _ ↦ norm_nonneg _)).trans ?_)
+    positivity
+
+end PairingWithCompactSupport
 
 /-- For `c ≠ 0` and `c ≠ ∞`, `u` is locally integrable on `s` for `c • μ` if and only if it is
 for `μ`. -/
