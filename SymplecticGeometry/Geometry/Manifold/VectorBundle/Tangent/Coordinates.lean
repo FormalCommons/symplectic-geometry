@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Families of linear maps in tangent coordinates
@@ -206,8 +207,7 @@ theorem continuousAt_inTangentCoordinates_of_continuous [CompleteSpace 𝕜] {G 
     (FiberBundle.continuous_proj E _).comp (hϕ.curry_left (y := 0))
   let e := trivializationAt E (TangentSpace I) (g x₀)
   have hΩ : g ⁻¹' e.baseSet ∈ 𝓝 x₀ :=
-    hg.continuousAt.preimage_mem_nhds
-      (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) (g x₀))
+    hg.continuousAt.eventually_mem_baseSet_trivializationAt E (TangentSpace I)
   refine ((Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp hϕ e).continuousAt
     hΩ).congr_of_eventuallyEq ?_
   filter_upwards [hΩ] with x hx

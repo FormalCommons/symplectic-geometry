@@ -17,6 +17,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Hadamard's lemma for a section along a map that vanishes at `r = 0`
@@ -238,7 +239,7 @@ theorem hadamardQuotient_zero_eq_of_eventuallyEq_smul {x : X} {w : ∀ r : ℝ, 
   obtain ⟨hgx, hf⟩ := (FiberBundle.continuousAt_totalSpace F _).1 hw
   -- near `0`, the fibre coordinate of `u` in `e` is `r` times that of `w`
   have hbr : ∀ᶠ r in 𝓝 (0 : ℝ), g (x, r) ∈ e.baseSet :=
-    hgx.preimage_mem_nhds (FiberBundle.eventually_mem_baseSet_trivializationAt F V _)
+    hgx.eventually_mem_baseSet_trivializationAt F V
   have heq : (fun r ↦ (e ⟨g (x, r), u (x, r)⟩).2) =ᶠ[𝓝 0]
       fun r ↦ r • (e ⟨g (x, r), w r⟩).2 := by
     filter_upwards [huw, hbr] with r hr hr'
@@ -315,8 +316,7 @@ private theorem contMDiffAt_hadamardQuotient_zero (hW : IsOpen W)
     continuous_fst.continuousAt.preimage_mem_nhds
       ((chartAt HX x₀).open_source.mem_nhds (mem_chart_source HX x₀))
   have hN₃ : ∀ᶠ p in 𝓝 (x₀, (0 : ℝ)), g p ∈ e.baseSet :=
-    (hgW.continuousAt (hW.mem_nhds hx₀)).preimage_mem_nhds
-      (FiberBundle.eventually_mem_baseSet_trivializationAt F V _)
+    (hgW.continuousAt (hW.mem_nhds hx₀)).eventually_mem_baseSet_trivializationAt F V
   filter_upwards [hN₁, hN₂, hN₃] with ⟨x, r⟩ hxW hxs hb
   have hfx : ∀ w, f (φ x, w) = (e ⟨g (x, w), u (x, w)⟩).2 := fun w ↦ by
     rw [hf_def]
