@@ -29,7 +29,8 @@ forwards along `X'` for time `T`. If the two structures agree at the point `y = 
 * `TauCeti.IsLiouvilleVectorField.apply_mfderiv_flowOf_mfderiv_flowOf_neg`: `(h^* σ')ₓ = σₓ`;
 * `TauCeti.apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq`: `(h^* α')ₓ = αₓ` for the
   primitives `α = ι_X σ` and `α' = ι_{X'} σ'`, when `dα = σ` and `dα' = σ'`;
-* `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`: `dhₓ (X x) = X' (h x)`.
+* `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`, in
+  `SymplecticGeometry.Geometry.Manifold.Flow.Basic`: `dhₓ (X x) = X' (h x)`.
 
 Both identities for forms are cases of `TauCeti.apply_mfderiv_mfderiv_of_mpullback_eq_smul`: if
 `f` scales a form `β` by `a` at `x`, `g` scales a form `β'` by `b` at `f x`, `b * a = 1`, and
@@ -94,7 +95,11 @@ on a flow `Φ` on `W` of a field equal to `X'` near `K`, such as a cut-off of `X
 backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`), so it agrees there with
 `φ'` (`IsMIntegralCurve.flowOf_eq_of_eqOn`), and it pushes `K` into `O` for large times, by the
 comparison of its trapped orbits with the orbits of `φ` on `M`
-(`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`).
+(`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`). That comparison needs the
+critical points of `g` in `K` to be finitely many, and the lemma derives this itself: by `hcrit`
+each of them is a critical point of the generalized Morse function `f` in the compact image of
+`K` in `M`, and there are only finitely many of those
+(`IsGeneralizedMorse.finite_criticalPoints_inter`).
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation` puts the pieces together. When
 moreover `X'` is a smooth Liouville field of a two-form `σ'` on `W` that equals `σ` over `O`,
@@ -102,9 +107,7 @@ then for every large `T` the conjugating map `h` on `R = conjugationDomain X X' 
 open embedding that carries `(σ, X)` to `(σ', X')`. Its domain holds, and `h` fixes, the points
 whose backward orbit of length `T` stays in `O ∩ W`. Its range holds `K`, and for each `c ≤ c₀`
 the sublevel `{g ∘ h ≤ c}` is compact, with image `φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by
-`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`. The finiteness of the
-critical points of `g` in `K` comes from that of the critical points of the generalized Morse
-function `f` in the compact image of `K` in `M`.
+`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`.
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -128,26 +131,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {X : (x : M) → TangentSpace I x} {W : Opens M} {X' : (y : W) → TangentSpace I y}
   {T : ℝ} {x : M}
-
-section Field
-
-variable [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
-
-/-- **The conjugated flow carries one field to the other.** Let `X` be a `C¹` field on `M` and `X'`
-a `C¹` field on an open set `W`. If the flow of `X` takes `x` at time `-T` to a point `y` of `W`,
-the flow of `X'` is defined at `(T, y)`, and `X' y = X y`, then the derivative of
-`φ'_T ∘ φ_{-T}` at `x` takes `X x` to `X'` at the image point. -/
-theorem mfderiv_flowOf_mfderiv_flowOf_neg_apply_self
-    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
-    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hxT : (-T, x) ∈ flowDomain X) (hxW : flowOf X (-T) x ∈ W)
-    (hyT : (T, (⟨_, hxW⟩ : W)) ∈ flowDomain X')
-    (hXX' : X' ⟨_, hxW⟩ = X (flowOf X (-T) x)) :
-    mfderiv I I (flowOf X' T) ⟨_, hxW⟩ (mfderiv I I (flowOf X (-T)) x (X x)) =
-      X' (flowOf X' T ⟨_, hxW⟩) := by
-  rw [mfderiv_flowOf_apply_self hX hxT, ← hXX', mfderiv_flowOf_apply_self hX' hyT]
-
-end Field
 
 /-- **Composing two pullbacks that scale two forms by inverse factors.** Let `f : M → M` and
 `g : W → W`, with `y = f x` in `W`. Let `β` be a `k`-form on `M` with `(f^* β)ₓ = a βₓ`, and `β'`
@@ -627,11 +610,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **The backward flow of the second field keeps a compact sublevel in the agreement set.** Let
 `(σ, X, f)` be a Weinstein structure on `M`, with flow `φ`, and `X'` a `C¹` field on an open set
 `W`, gradient-like for a differentiable `g : W → ℝ` at each point of `K = {g ≤ c₀}`, with `K`
-compact. Let `O`
-be an open set of `M` with `X' = X` over `O`, such that each critical point `q` of `g` in `K` is a
-critical point of `f` with stable set `φ.stableSet q ⊆ O`, and finitely many of them. Let `Φ` be a
-flow on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`.
-Then for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K` at time `-T`,
+compact. Let `O` be an open set of `M` with `X' = X` over `O`, such that each critical point `q`
+of `g` in `K` is a critical point of `f` with stable set `φ.stableSet q ⊆ O`. Let `Φ` be a flow
+on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`. Then
+for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K` at time `-T`,
 `φ'_{-T}` maps `K` into `K` and into `O`, and `φ_T '' (φ'_{-T} '' K)` is compact. -/
 theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinsteinStructure σ X f)
     {W : Opens M} {X' : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ}
@@ -641,8 +623,7 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
     (hK : IsCompact {x | g x ≤ c₀}) {O : Set M} (hO : IsOpen O)
     (hXX' : ∀ x : W, (x : M) ∈ O → X' x = X x)
     (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀},
-      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O)
-    (hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite) {Φ : Flow ℝ W}
+      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O) {Φ : Flow ℝ W}
     {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
     ∃ T₀, ∀ T, T₀ ≤ T →
@@ -651,6 +632,11 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
       MapsTo (flowOf X' (-T)) {x | g x ≤ c₀} (Subtype.val ⁻¹' O) ∧
       IsCompact (hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c₀}))) := by
   set K := {x | g x ≤ c₀}
+  -- The critical points of `g` in `K` are critical points of the generalized Morse function `f`
+  -- in the compact set `K` of `M`, so there are finitely many of them.
+  have hfin : (criticalPoints 𝓘(ℝ, E) g ∩ K).Finite :=
+    ((hW.isGeneralizedMorse.finite_criticalPoints_inter (hK.image continuous_subtypeVal)).preimage
+      Subtype.val_injective.injOn).subset fun q hq ↦ ⟨(hcrit q hq).1, q, hq.2, rfl⟩
   have hY : ∀ x ∈ K, IsGradientLikeAt g Y x := fun x hx ↦
     (hgX' x hx).congr_field (hYX' x hx)
   -- Step 1: the backward flow of `Φ` keeps `K`, since `g` does not increase along it.
@@ -741,13 +727,7 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
       (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)) :=
     hX'.of_le (by simp)
   have hdomX := hW.isCompleteVectorField.mem_flowDomain
-  -- The critical points of `g` in `K` are critical points of the generalized Morse function `f`
-  -- in the compact set `K` of `M`, so there are finitely many of them.
-  have hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite :=
-    ((hW.isGeneralizedMorse.finite_criticalPoints_inter (hK.image continuous_subtypeVal)).preimage
-      Subtype.val_injective.injOn).subset fun q hq ↦ ⟨(hcrit q hq).1, q, hq.2, rfl⟩
-  obtain ⟨T₀, hT₀⟩ := hW.exists_forall_ge_mapsTo_flowOf_neg hX'1 hg hgX' hK hO hXX' hcrit hfin hΦ
-    hYX'
+  obtain ⟨T₀, hT₀⟩ := hW.exists_forall_ge_mapsTo_flowOf_neg hX'1 hg hgX' hK hO hXX' hcrit hΦ hYX'
   refine ⟨T₀, fun T hT ↦ ?_⟩
   obtain ⟨hdom, -, hKO, hcpt⟩ := hT₀ T hT
   let R : Opens M := ⟨conjugationDomain X X' O T, isOpen_conjugationDomain hX1 hX'1 hO⟩
