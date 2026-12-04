@@ -64,7 +64,9 @@ function `φ` is positive. A cutoff `β` equal to `1` near `H γ` with compact s
 positive. Off the interior of `H γ`
 and below the shell, the support of `β` is compact and `f` is positive on it, so it has a
 positive lower bound `c` there; so the description of `f` near the points of `{f ≤ 0}` holds on
-`{f < c}`.
+`{f < c}`. At a point `modelDisc k m x` of the core with `1 < ‖x‖`, where `t = 0`, the model
+level and `1 + Ψst` are `1 - ‖x‖²`, and `1 + Ψ = 1 + e (-‖x‖²) < 1 + e (-1) < 0` where the cutoff
+does not vanish; so `f`, which lies between these and `φ`, is negative there wherever `φ` is.
 
 For a given `η > 0`, the differentials of `θ` (from `exists_normalForm`) and of `θ'` read
 through `Φ` are convex combinations of those of the functions they join, up to `η` times the
@@ -81,8 +83,8 @@ norm of the first.
   to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with no critical
   points in `{f ≤ 0}` but `ι (σ 0)` and critical points of `φ` near which `f = φ`, equal to `θ'`
   or to the model near every point of `{f < c}` for some `c > 0`, with `0` a regular value and
-  the disc in `{f < 0}`, and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly plurisubharmonic
-  on `{f ≤ 0}`.
+  the disc in `{f < 0}`, negative at the points of the core beyond the sphere where `φ < 0`,
+  and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly plurisubharmonic on `{f ≤ 0}`.
 
 ## References
 
@@ -271,6 +273,60 @@ private theorem pos_of_pos_of_shape_fst_lt_one
   refine (lt_min hθp ?_).trans_le (hθ'b _)
   rw [Φ.left_inv hp]
   exact one_add_modelHandle_one_pos (by norm_num) hs
+
+/-- In `exists_modelSurround_implant`, the join `f` is negative at the points `Φ (ι₀ x)` of the
+core with `1 < ‖x‖`, `ι₀ x ∈ Φ.source` and `φ (Φ (ι₀ x)) < 0`, where `ι₀ = modelDisc k m`. Here
+`f` is on `Φ.target` the join `θ' + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ')` by a cutoff `β` with
+values in `[0, 1]` that vanishes where `4 < s`; `θ` is equal to `φ` near every point off `W₀`
+and at most the maximum of `φ` and the model level `modelLevel k m ∘ Φ.symm` on `W₀`; `θ'` is
+at most the maximum of `θ` and `1 + Ψst ∘ Φ.symm` everywhere; `Ψ = e ∘ Ψst` where `s ≤ 4` and
+`t < t₀`, for a strictly increasing `e` and `t₀ > 0`; and `Ψ ∘ ι₀ < -1` on the closed unit
+ball. -/
+private theorem neg_of_one_lt_norm
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    {φ θ θ' f : M → ℝ} {Ψ β : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ}
+    {W₀ : Set M} {e : ℝ → ℝ} {t₀ : ℝ} (hθφ : ∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ)
+    (hθb : ∀ x ∈ W₀, θ x ≤ max (φ x) (modelLevel k m (Φ.symm x)))
+    (hθ'b : ∀ x, θ' x ≤ max (θ x) (1 + modelHandle k m 1 64 (Φ.symm x)))
+    (hβ01 : range β ⊆ Icc 0 1) (hβ4 : ∀ p, β p ≠ 0 → (shape p).1 ≤ 4)
+    (hfΦ : ∀ x ∈ Φ.target, f x = θ' x + β (Φ.symm x) * (1 + Ψ (Φ.symm x) - θ' x))
+    (he : StrictMono e) (ht₀ : 0 < t₀)
+    (hΨe : ∀ p, (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p))
+    (hΨdisc : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, Ψ (modelDisc k m x) < -1)
+    {x : EuclideanSpace ℝ (Fin k)} (hx : 1 < ‖x‖) (hxsrc : modelDisc k m x ∈ Φ.source)
+    (hφx : φ (Φ (modelDisc k m x)) < 0) : f (Φ (modelDisc k m x)) < 0 := by
+  have hl : Φ.symm (Φ (modelDisc k m x)) = modelDisc k m x := Φ.left_inv hxsrc
+  have hs : 1 < ‖x‖ ^ 2 := by nlinarith
+  -- `θ` is `φ` there, or at most the maximum of `φ` and the model level `1 - ‖x‖²`.
+  have hθ : θ (Φ (modelDisc k m x)) < 0 := by
+    by_cases hW : Φ (modelDisc k m x) ∈ W₀
+    · refine (hθb _ hW).trans_lt (max_lt hφx ?_)
+      rw [hl, modelLevel_modelDisc]
+      linarith
+    · rw [(hθφ _ hW).eq_of_nhds]
+      exact hφx
+  have hθ' : θ' (Φ (modelDisc k m x)) < 0 := by
+    refine (hθ'b _).trans_lt (max_lt hθ ?_)
+    rw [hl, modelHandle_modelDisc]
+    linarith
+  rw [hfΦ _ (Φ.map_source hxsrc), hl]
+  obtain ⟨hβ0, hβ1⟩ := hβ01 (mem_range_self (modelDisc k m x))
+  by_cases hβ : β (modelDisc k m x) = 0
+  · rwa [hβ, zero_mul, add_zero]
+  -- Where `β ≠ 0`, `s ≤ 4`, so `1 + Ψ = 1 + e (-‖x‖²) < 1 + e (-1)`, and `e (-1) < -1` is the
+  -- value of `Ψ` on the unit sphere of the core.
+  have hΨ : 1 + Ψ (modelDisc k m x) < 0 := by
+    have hu : ‖‖x‖⁻¹ • x‖ = 1 := by
+      rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (by linarith)]
+    have h1 := hΨdisc _ (mem_closedBall_zero_iff.2 hu.le)
+    rw [hΨe _ (by rw [shape_modelDisc, hu]; norm_num) (by simpa using ht₀), modelHandle_modelDisc,
+      hu] at h1
+    rw [hΨe _ (by simpa using hβ4 _ hβ) (by simpa using ht₀), modelHandle_modelDisc]
+    have := he (show -(1 * ‖x‖ ^ 2) < -(1 * 1 ^ 2) by linarith)
+    linarith
+  nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hβ1) hθ'.le,
+    mul_neg_of_pos_of_neg (lt_of_le_of_ne hβ0 (Ne.symm hβ)) hΨ]
 
 /-- The lower bound `c` of `exists_modelSurround_implant`. Let `f` be continuous, equal near
 every point off `Φ '' tsupport β` to `θ'`, equal on `Φ.target` to the join
@@ -497,8 +553,12 @@ is a smooth `f` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
 `Φ '' H γ`, equal near every point of `{f < c}`, for some `c > 0`, to `θ'` or, at the points of
 `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, whose critical points in `{f ≤ 0}` are `ι' 0` and critical
 points of `φ` near which `f = φ`, with `0` a regular value if it is one of `φ`, and with
-`ι' '' closedBall 0 1 ⊆ {f < 0}`. Near every point `x` of `{f ≤ 0}`, `f` is `θ'`, or
-`x = Φ p` with `p ∈ H γ` and `Ψ p ≤ -1` and `f` is `(1 + Ψ) ∘ Φ.symm` near `x`. -/
+`ι' '' closedBall 0 1 ⊆ {f < 0}`. If moreover `θ` is at most `max φ (modelLevel k m ∘ Φ.symm)`
+on `W₀`, `θ'` is at most `max θ ((1 + Ψst) ∘ Φ.symm)`, and `Ψ = e ∘ Ψst` where `s ≤ 4` and
+`t < t₀`, for a strictly increasing `e` and `t₀ > 0`, then `f < 0` at the points
+`Φ (modelDisc k m x)` with `1 < ‖x‖` and `modelDisc k m x ∈ Φ.source` at which `φ < 0`. Near
+every point `x` of `{f ≤ 0}`, `f` is `θ'`, or `x = Φ p` with `p ∈ H γ` and `Ψ p ≤ -1` and `f`
+is `(1 + Ψ) ∘ Φ.symm` near `x`. -/
 private theorem exists_join_modelSurround [T2Space M]
     {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
@@ -520,7 +580,11 @@ private theorem exists_join_modelSurround [T2Space M]
       Ψ p = modelHandle k m 1 64 p)
     (hΨcrit : ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
       fderiv ℝ Ψ p = 0 → p = 0)
-    (hΨdisc : ∀ y ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, Ψ (modelDisc k m y) < -1) :
+    (hΨdisc : ∀ y ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, Ψ (modelDisc k m y) < -1)
+    (hθb : ∀ x ∈ W₀, θ x ≤ max (φ x) (modelLevel k m (Φ.symm x)))
+    (hθ'b : ∀ x, θ' x ≤ max (θ x) (1 + modelHandle k m 1 64 (Φ.symm x)))
+    {e : ℝ → ℝ} (he : StrictMono e) {t₀ : ℝ} (ht₀ : 0 < t₀)
+    (hΨe : ∀ p, (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p)) :
     ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧
       (∀ x ∉ W₀ ∪ Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2},
         f =ᶠ[𝓝 x] φ) ∧
@@ -532,6 +596,8 @@ private theorem exists_join_modelSurround [T2Space M]
       (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ 0 →
         x = ι' 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ) ∧
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 ∧ ι' '' closedBall 0 1 ⊆ {x | f x < 0} ∧
+      (∀ x, 1 < ‖x‖ → modelDisc k m x ∈ Φ.source → φ (Φ (modelDisc k m x)) < 0 →
+        f (Φ (modelDisc k m x)) < 0) ∧
       ∀ x, f x ≤ 0 → f =ᶠ[𝓝 x] θ' ∨
         ∃ p ∈ {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}, Φ p = x ∧ Ψ p ≤ -1 ∧
           f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm := by
@@ -568,7 +634,10 @@ private theorem exists_join_modelSurround [T2Space M]
   have hfdisc : ι' '' closedBall 0 1 ⊆ {x | f x < 0} :=
     image_closedBall_subset_setOf_lt_zero hsrc hval hγ.le hfΨ hΨdisc
   refine ⟨f, hfsm, fun x hx ↦ ?_, fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hfΨ p hp).eq_of_nhds, ⟨c, hc, hcases⟩,
-    hcrit, ?_, hfdisc, fun x hx ↦ (hcases₀ x hx).imp_right fun ⟨p, hp, _, hpx⟩ ↦ ⟨p, hp, hpx⟩⟩
+    hcrit, ?_, hfdisc,
+    fun x ↦ neg_of_one_lt_norm hθφ hθb hθ'b hβ01
+      (fun p hp ↦ (hβγ' (subset_tsupport β hp)).2.trans (by nlinarith)) hfΦ he ht₀ hΨe hΨdisc,
+    fun x hx ↦ (hcases₀ x hx).imp_right fun ⟨p, hp, _, hpx⟩ ↦ ⟨p, hp, hpx⟩⟩
   · -- Off `W₀ ∪ Φ '' H γ'`, `f` is `θ'`, hence `θ`, hence `φ`.
     rw [mem_union, not_or] at hx
     have hxK : x ∉ Φ '' tsupport β := fun ⟨p, hp, hpx⟩ ↦ hx.2 ⟨p, hβγ' hp, hpx⟩
@@ -620,7 +689,8 @@ and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U
   `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal, for some `c > 0`, near every point of `{f < c}` to
   `θ'` or, at the points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, whose critical points in
   `{f ≤ 0}` are `ι (σ 0)` and critical points of `φ` near which `f = φ`, with `0` a regular
-  value and `ι '' closedBall 0 1 ⊆ {f < 0}`;
+  value, `ι '' closedBall 0 1 ⊆ {f < 0}`, and `f < 0` at the points `Φ (modelDisc k m x)` of the
+  core with `1 < ‖x‖` and `modelDisc k m x ∈ Φ.source` at which `φ < 0`;
 * the function `h y = g (y - 1) - g (-1)`, smooth with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, such
   that `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`. -/
 theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
@@ -698,6 +768,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ 0 →
           x = ι (σ 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ) ∧
         IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 ∧ ι '' closedBall 0 1 ⊆ {x | f x < 0} ∧
+        (∀ x, 1 < ‖x‖ → modelDisc k m x ∈ Φ.source → φ (Φ (modelDisc k m x)) < 0 →
+          f (Φ (modelDisc k m x)) < 0) ∧
       ∃ hh : ℝ → ℝ, (∀ y, hh y = g (y - 1) - g (-1)) ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
         (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContDiff ℝ ∞ hh ∧
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
@@ -746,13 +818,15 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨcrit, hΨdisc, hΨX, hΨY, he⟩ :=
     hmodel γ ⟨hγ0, by linarith⟩
   -- Step 7: the join `f` of `θ'` and `(1 + Ψ) ∘ Φ.symm` along a cutoff between `H γ` and `H γ'`.
-  obtain ⟨f, hfsm, hfφ, hfΨ, hcasesc, hcrit, hf0, hfdisc, hcases⟩ :=
+  obtain ⟨e, -, he', t₀, ht₀, hΨe⟩ := id he
+  obtain ⟨f, hfsm, hfφ, hfΨ, hcasesc, hcrit, hf0, hfdisc, hcore, hcases⟩ :=
     exists_join_modelSurround (ι' := ι ∘ σ) hsrc hdisc hφ0 hθφ hθc hV₁
       (fun x hx ↦ hV₀W₀ (hW₁V₀ hx).1) hθ' hθ'V₁ hθ'θ hθ'c hγ0 hγγ' hγ'ε hε1 hεV₁
       (fun p hp ↦ (hγ'U hp).1)
       (fun p hp hs ↦ pos_of_pos_of_shape_fst_lt_one hθφ (fun x hx ↦ (hθb x hx).1)
         (fun x ↦ (hθ'b x).1) (hγ'U hp).1 (hs.trans_lt (by nlinarith)) (hγ'φ p hp hs))
-      hΨ hΨst hΨcrit hΨdisc
+      hΨ hΨst hΨcrit hΨdisc (fun x hx ↦ (hθb x hx).2) (fun x ↦ (hθ'b x).2)
+      (strictMono_of_deriv_pos he') ht₀ hΨe
   -- Step 8: the reparametrization `h`.
   obtain ⟨hhd, hh0, hh1, hh2⟩ := contDiff_sub_comp_sub_one hg hg1 hg2
   refine ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, hθη,
@@ -760,7 +834,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
     fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, fun p hp ↦ (hγU hp).1,
     fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγU hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, hΨX, hΨY, he, f, hfsm, hfφ,
-    hfΨ, hcasesc, hcrit, hf0, ?_, fun y ↦ g (y - 1) - g (-1), fun _ ↦ rfl, hh0, hh1, hh2, hhd,
+    hfΨ, hcasesc, hcrit, hf0, ?_, hcore, fun y ↦ g (y - 1) - g (-1), fun _ ↦ rfl, hh0, hh1, hh2,
+    hhd,
     fun x hx ↦
       isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq hhd (fun _ ↦ rfl) hh1 hh2 hθ'
         (fun _ ↦ isManifoldStrictlyPlurisubharmonicAt_of_nonpos (fun x hx ↦ hθs x (.inr hx))
