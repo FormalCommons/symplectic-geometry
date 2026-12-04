@@ -32,9 +32,11 @@ primitives of its velocity.
 Finally, the file contracts forms on `ℝ × M` with the time field `∂_t = (1, 0)`, the smooth
 section `SymplecticGeometry.timeField` of the tangent bundle. The contraction `ι_{∂_t} σ` of a
 smooth form (`TauCeti.SmoothForm.timeInterior`) is the library's bundled interior product
-`TauCeti.SmoothForm.interiorProduct` with it, which is linear in `σ`. For closed `σ`,
-Cartan's formula `TauCeti.mlieDerivForm_eq_mextDeriv_interior` makes its exterior derivative
-the time derivative of `σ`. Since `id × f` sends `∂_t` to `∂_t`, the contraction commutes with
+`TauCeti.SmoothForm.interiorProduct` with it, which is linear in `σ`; it needs only a `C¹`
+manifold `M`. Tau Ceti's Cartan formula
+`TauCeti.SmoothForm.mlieDerivForm_eq_interior_mextDeriv_add` writes the time derivative of `σ`
+as `ι_{∂_t} dσ + d (ι_{∂_t} σ)`; for closed `σ`, the time derivative is the exterior derivative
+of the contraction. Since `id × f` sends `∂_t` to `∂_t`, the contraction commutes with
 pullback along `id × f`, and it vanishes on forms pulled back from `M` along the projection. For
 a one-form `Λ` that need not be closed, Tau Ceti's `TauCeti.mlieDerivForm_apply_eq_mextDeriv_add`
 gives the slices of `∂_t Λ` on vectors tangent to `M` as `dΛ (∂_t, ·) + d (Λ (∂_t))`.
@@ -56,6 +58,8 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
 * `TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_lineMapFamily_eq_mextDeriv`: if
   `dβ = σ₁ - σ₀`, the slices of the time derivative of `σ₀ + c(t) (σ₁ - σ₀)` are `d (c'(t) β)`.
 * `TauCeti.SmoothForm.timeInterior`: the contraction `ι_{∂_t} σ` with the time field.
+* `TauCeti.SmoothForm.timeDeriv_eq_timeInterior_mextDerivₗ_add`: Cartan's formula
+  `∂_t σ = ι_{∂_t} dσ + d (ι_{∂_t} σ)`.
 * `TauCeti.SmoothForm.mextDerivₗ_timeInterior`: `d (ι_{∂_t} σ) = ∂_t σ` for closed `σ`.
 * `TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior`: its slices,
   `ι_t^* L_{∂_t} σ = d (ι_t^* ι_{∂_t} σ)` for closed `σ`.
@@ -88,12 +92,16 @@ namespace TauCeti.SmoothForm
 
 variable {E H M E' H' N F : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [TopologicalSpace M] [ChartedSpace H M]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
-  [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N]
+  [TopologicalSpace N] [ChartedSpace H' N]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
 
 /-! ### The contraction with the time field -/
+
+section TimeInterior
+
+variable [IsManifold I 1 M] [IsManifold J 1 N]
 
 /-- The contraction `ι_{∂_t} σ` of a smooth form `σ` on `ℝ × M` with the time field
 `∂_t = (1, 0)`, as a smooth form of one degree less: the interior product
@@ -144,29 +152,6 @@ theorem timeInterior_sub (σ τ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) 
     (σ - τ).timeInterior = σ.timeInterior - τ.timeInterior :=
   map_sub _ σ τ
 
-/-- **Cartan's formula for the time field.** For a closed form `σ` on `ℝ × M`, the exterior
-derivative of `ι_{∂_t} σ` is the time derivative `∂_t σ = L_{∂_t} σ`. -/
-theorem mextDerivₗ_timeInterior {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)}
-    (hσ : σ.IsClosed) :
-    mextDerivₗ (𝓘(ℝ, ℝ).prod I) k σ.timeInterior = σ.timeDeriv := by
-  refine Subtype.ext ?_
-  rw [mextDerivₗ_apply, coe_timeDeriv, coe_timeInterior]
-  exact (mlieDerivForm_eq_mextDeriv_interior
-    (SymplecticGeometry.contMDiff_timeField.mdifferentiable (by simp)) hσ).symm
-
-/-- For a closed form `σ` on `ℝ × M`, the slice at time `t` of the time derivative
-`L_{∂_t} σ` is the exterior derivative of the slice of `ι_{∂_t} σ`:
-`ι_t^* L_{∂_t} σ = d (ι_t^* ι_{∂_t} σ)`. -/
-theorem mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior
-    {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)} (hσ : σ.IsClosed) (t : ℝ) :
-    TauCeti.mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk t)
-        (mlieDerivForm (fun _ ↦ ((1 : ℝ), (0 : E))) σ.val) =
-      mextDeriv (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
-        σ.timeInterior).val := by
-  have h := congrArg Subtype.val (congrArg (mpullback (Prod.mk t)
-    (contMDiff_const.prodMk contMDiff_id)) (mextDerivₗ_timeInterior hσ).symm)
-  simpa [← mextDerivₗ_mpullback] using h
-
 /-- The contraction with the time field commutes with pullback along `id × f`, which sends the
 time field `∂_t` of `ℝ × M` to that of `ℝ × N`: `(id × f)^* ι_{∂_t} σ = ι_{∂_t} (id × f)^* σ`. -/
 theorem mpullback_prodMap_timeInterior (f : M → N) (hf : ContMDiff I J ∞ f)
@@ -186,12 +171,52 @@ theorem timeInterior_mpullback_snd (β : SmoothForm I M F (k + 1)) :
   refine Subtype.ext ?_
   rw [coe_timeInterior, coe_mpullback, interior_mpullback_snd_eq_zero, ZeroMemClass.coe_zero]
 
-omit [IsManifold I ∞ M] in
+end TimeInterior
+
+/-! ### Cartan's formula for the time field -/
+
+section Cartan
+
+variable [IsManifold I 2 M]
+
+/-- **Cartan's formula for the time field.** The time derivative `∂_t σ = L_{∂_t} σ` of a smooth
+form `σ` on `ℝ × M` is `ι_{∂_t} dσ + d (ι_{∂_t} σ)`. -/
+theorem timeDeriv_eq_timeInterior_mextDerivₗ_add
+    (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)) :
+    σ.timeDeriv = (mextDerivₗ _ (k + 1) σ).timeInterior + mextDerivₗ _ k σ.timeInterior := by
+  refine Subtype.ext ?_
+  rw [coe_timeDeriv, Submodule.coe_add, coe_timeInterior, mextDerivₗ_apply, mextDerivₗ_apply,
+    coe_timeInterior]
+  exact mlieDerivForm_eq_interior_mextDeriv_add
+    (SymplecticGeometry.contMDiff_timeField.mdifferentiable (by simp))
+
+/-- **Cartan's formula for the time field, on closed forms.** For a closed form `σ` on `ℝ × M`,
+the exterior derivative of `ι_{∂_t} σ` is the time derivative `∂_t σ = L_{∂_t} σ`. -/
+theorem mextDerivₗ_timeInterior {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)}
+    (hσ : σ.IsClosed) :
+    mextDerivₗ (𝓘(ℝ, ℝ).prod I) k σ.timeInterior = σ.timeDeriv := by
+  have hdσ : mextDerivₗ _ (k + 1) σ = 0 :=
+    Subtype.ext ((mextDerivₗ_apply _ _ σ).trans ((isClosed_def σ).1 hσ))
+  rw [timeDeriv_eq_timeInterior_mextDerivₗ_add, hdσ, timeInterior_zero, zero_add]
+
+/-- For a closed form `σ` on `ℝ × M`, the slice at time `t` of the time derivative
+`L_{∂_t} σ` is the exterior derivative of the slice of `ι_{∂_t} σ`:
+`ι_t^* L_{∂_t} σ = d (ι_t^* ι_{∂_t} σ)`. -/
+theorem mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior
+    {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)} (hσ : σ.IsClosed) (t : ℝ) :
+    TauCeti.mpullback I (𝓘(ℝ, ℝ).prod I) (Prod.mk t)
+        (mlieDerivForm (fun _ ↦ ((1 : ℝ), (0 : E))) σ.val) =
+      mextDeriv (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+        σ.timeInterior).val := by
+  have h := congrArg Subtype.val (congrArg (mpullback (Prod.mk t)
+    (contMDiff_const.prodMk contMDiff_id)) (mextDerivₗ_timeInterior hσ).symm)
+  simpa [← mextDerivₗ_mpullback] using h
+
 /-- **Cartan's formula for the slices of the time derivative of a one-form.** For a smooth
 one-form `Λ` on `ℝ × M`, the slice at time `t` of `∂_t Λ = L_{∂_t} Λ` takes on a vector `u`
 tangent to `M` at `x` the value `dΛ (∂_t, (0, u)) + df (0, u)` at `(t, x)`, where `f = Λ (∂_t)`
 is the contraction of `Λ` with the time field. -/
-theorem mpullback_prodMk_timeDeriv_apply_one [IsManifold I 2 M]
+theorem mpullback_prodMk_timeDeriv_apply_one
     (Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F 1) (t : ℝ) (x : M) (u : TangentSpace I x) :
     (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ.timeDeriv).val x ![u] =
       (mextDerivₗ _ 1 Λ).val (t, x) ![((1 : ℝ), (0 : E)), ((0 : ℝ), u)] +
@@ -203,9 +228,11 @@ theorem mpullback_prodMk_timeDeriv_apply_one [IsManifold I 2 M]
   exact mlieDerivForm_apply_eq_mextDeriv_add (fun _ ↦ rfl) (Λ.mdifferentiableAt _)
     (SymplecticGeometry.contMDiff_timeField.mdifferentiableAt (by simp)) _
 
+end Cartan
+
 /-! ### Time derivatives of pullbacks along `c × f` -/
 
-variable [I.Boundaryless] [J.Boundaryless]
+variable [IsManifold I 2 M] [IsManifold J 2 N] [I.Boundaryless] [J.Boundaryless]
 
 /-- The time derivative of a family reparametrized in time: for a smooth `c : ℝ → ℝ`, the slice at
 time `t` of `∂_t ((c × f)^* α)` is `c'(t)` times the pullback along `f` of the slice of `∂_t α` at
