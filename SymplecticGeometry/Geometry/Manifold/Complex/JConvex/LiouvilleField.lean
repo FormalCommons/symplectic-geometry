@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Algebra.SmoothFunctions
 
 /-!
@@ -14,17 +15,18 @@ import TauCeti.Geometry.Manifold.Algebra.SmoothFunctions
 
 Let `M` be a complex manifold, `J` its complex structure, and for a smooth real function `f` let
 `ω_f = d(-df ∘ J)` and `X_f = dCLiouvilleField f` its Liouville field. This file shows that
-adding to `φ₁` a weighted sum `∑ ρᵢ qᵢ` of corrections `qᵢ` that vanish to first order at `x`
-keeps strict plurisubharmonicity and the Liouville field at `x`, as soon as each
-`φ₁ + qᵢ` with `ρᵢ(x) > 0`, and `φ₁` itself where the weights sum to less than `1`, have them.
+adding to `φ₁` a weighted sum `∑ ρᵢ qᵢ` of corrections `qᵢ` that vanish to first order at `x`,
+when `x` lies in the closed support of `ρᵢ`, keeps strict plurisubharmonicity and the Liouville
+field at `x`, as soon as each `φ₁ + qᵢ` with `ρᵢ(x) > 0`, and `φ₁` itself where the weights sum
+to less than `1`, have them.
 
-At `x` the sum has the differential of `φ₁`, and its Levi form is
-`(1 - ∑ ρᵢ(x)) L_φ₁ + ∑ ρᵢ(x) L_(φ₁ + qᵢ)`, by Tau Ceti's
-`TauCeti.manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero` for each term whose weight does
-not vanish near `x`. A convex combination of positive Levi forms is positive, and the identity
-`ω_f(v, J w) = 4 Re L_f(v, w)` (`mextDerivₗ_covectorComplexStructure_apply_toEndomorphism`)
-turns the equations `ω(v, J w) = dφ₁(w)` of the pieces into that of the sum, so that
-`dCLiouvilleField_eq_of_forall` gives its field.
+At `x` the sum has the differential of `φ₁`, by `mvfderiv_mul_eq_zero_of_mem_tsupport_imp`, and
+its Levi form is `(1 - ∑ ρᵢ(x)) L_φ₁ + ∑ ρᵢ(x) L_(φ₁ + qᵢ)`, by
+`TauCeti.manifoldLeviForm_mul_of_mem_tsupport_imp` for each term. A convex combination of
+positive Levi forms is positive. The identity `ω_f(v, J w) = 4 Re L_f(v, w)`
+(`mextDerivₗ_covectorComplexStructure_apply_toEndomorphism`) and its consequence
+`4 Re L_f(X_f, w) = df(w)` (`four_mul_re_manifoldLeviForm_dCLiouvilleField`) for the pieces then
+give `ω(v, J w) = dφ₁(w)` for the sum, so that `dCLiouvilleField_eq_of_forall` gives its field.
 
 This is the step of the proof of Cieliebak–Eliashberg, Lemma 8.7, that glues local Stein germs
 with a partition of unity.
@@ -56,9 +58,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 
 /-- **The Liouville field of a sum that changes only to second order.** Let `ρᵢ` be smooth
 weights with `ρᵢ(x) ≥ 0` and `∑ ρᵢ(x) ≤ 1`, and `qᵢ` smooth functions that vanish with their
-differentials at `x` whenever `x` lies in the support of `ρᵢ`. Suppose that `φ₁ + qᵢ`, for each
-`i` with `ρᵢ(x) > 0`, and `φ₁` itself if `∑ ρᵢ(x) < 1`, are strictly plurisubharmonic at `x`
-with Liouville field `v` there. Then so is `φ₁ + ∑ ρᵢ qᵢ`. -/
+differentials at `x` whenever `x` lies in the closed support (`tsupport`) of `ρᵢ`. Suppose that
+`φ₁ + qᵢ`, for each `i` with `ρᵢ(x) > 0`, and `φ₁` itself if `∑ ρᵢ(x) < 1`, are strictly
+plurisubharmonic at `x` with Liouville field `v` there. Then so is `φ₁ + ∑ ρᵢ qᵢ`. -/
 theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
     {α : Type*} {s : Finset α} {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ρ q : α → C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     {x : M} {v : TangentSpace 𝓘(ℝ, E) x}
@@ -72,30 +74,16 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
       dCLiouvilleField (φ₁ + ∑ i ∈ s, ρ i * q i) x = v := by
   have hC (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x :=
     f.contMDiff.contMDiffAt.of_le (by simp)
-  -- Each term `ρᵢ qᵢ` has Levi form `ρᵢ(x) L_qᵢ` and differential `0` at `x`.
-  have hterm (i : α) (hi : i ∈ s) :
-      manifoldLeviForm E (ρ i * q i) x = (ρ i x : ℂ) • manifoldLeviForm E (q i) x ∧
-        mvfderiv 𝓘(ℝ, E) (ρ i * q i) x = 0 := by
-    rw [ContMDiffMap.coe_mul]
-    by_cases hx : x ∈ tsupport (ρ i)
-    · obtain ⟨h₀, h₁⟩ := hq i hi hx
-      refine ⟨manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero (hC _) (hC _) h₀ h₁, ?_⟩
-      rw [mvfderiv_mul ((ρ i).contMDiff.mdifferentiableAt (by simp))
-        ((q i).contMDiff.mdifferentiableAt (by simp)), h₀, h₁, smul_zero, zero_smul, add_zero]
-    · -- Off the support of `ρᵢ`, the product vanishes near `x`.
-      have hev : (ρ i * q i : M → ℝ) =ᶠ[𝓝 x] fun _ ↦ 0 := by
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
-        simp [hy]
-      rw [manifoldLeviForm_congr_of_eventuallyEq hev, manifoldLeviForm_const, hev.mvfderiv_eq,
-        mvfderiv_const, image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
-      exact ⟨rfl, rfl⟩
+  have hD (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f x :=
+    f.contMDiff.mdifferentiableAt (by simp)
   -- The Levi form of the sum is the convex combination of those of the pieces.
   have hre (a b : E) : (manifoldLeviForm E (φ₁ + ∑ i ∈ s, ρ i * q i) x a b).re =
       (1 - ∑ i ∈ s, ρ i x) * (manifoldLeviForm E φ₁ x a b).re +
         ∑ i ∈ s, ρ i x * (manifoldLeviForm E (φ₁ + q i) x a b).re := by
     rw [ContMDiffMap.coe_add, manifoldLeviForm_add (hC _) (hC _), ContMDiffMap.coe_sum,
-      manifoldLeviForm_sum fun i _ ↦ hC _,
-      Finset.sum_congr rfl fun i hi ↦ (hterm i hi).1]
+      manifoldLeviForm_sum s fun i _ ↦ hC _,
+      Finset.sum_congr rfl fun i hi ↦ by
+        rw [ContMDiffMap.coe_mul, manifoldLeviForm_mul_of_mem_tsupport_imp (hC _) (hC _) (hq i hi)]]
     simp only [ContMDiffMap.coe_add, manifoldLeviForm_add (hC _) (hC _), LinearMap.add_apply,
       LinearMap.sum_apply, LinearMap.smul_apply, Complex.add_re,
       Complex.re_sum, smul_eq_mul,
@@ -103,14 +91,14 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
     ring
   -- The sum has the differential of `φ₁` at `x`, and so does each `φ₁ + qᵢ` with `ρᵢ(x) > 0`.
   have hd : mvfderiv 𝓘(ℝ, E) (φ₁ + ∑ i ∈ s, ρ i * q i) x = mvfderiv 𝓘(ℝ, E) φ₁ x := by
-    rw [ContMDiffMap.coe_add, mvfderiv_add (φ₁.contMDiff.mdifferentiableAt (by simp))
-      ((∑ i ∈ s, ρ i * q i).contMDiff.mdifferentiableAt (by simp)), ContMDiffMap.coe_sum,
-      Finset.sum_fn, mvfderiv_fun_sum fun i _ ↦ (ρ i * q i).contMDiff.mdifferentiableAt (by simp),
-      Finset.sum_eq_zero fun i hi ↦ (hterm i hi).2, add_zero]
+    rw [ContMDiffMap.coe_add, mvfderiv_add (hD _) (hD _), ContMDiffMap.coe_sum,
+      Finset.sum_fn, mvfderiv_fun_sum fun i _ ↦ hD (ρ i * q i),
+      Finset.sum_eq_zero fun i hi ↦ by
+        rw [ContMDiffMap.coe_mul]
+        exact mvfderiv_mul_eq_zero_of_mem_tsupport_imp (hD _) (hD _) (hq i hi), add_zero]
   have hdi (i : α) (hi : i ∈ s) (hpos : 0 < ρ i x) :
       mvfderiv 𝓘(ℝ, E) (φ₁ + q i) x = mvfderiv 𝓘(ℝ, E) φ₁ x := by
-    rw [ContMDiffMap.coe_add, mvfderiv_add (φ₁.contMDiff.mdifferentiableAt (by simp))
-      ((q i).contMDiff.mdifferentiableAt (by simp)),
+    rw [ContMDiffMap.coe_add, mvfderiv_add (hD _) (hD _),
       (hq i hi (subset_tsupport _ hpos.ne')).2, add_zero]
   -- A weighted term `c * a` is nonnegative when `a > 0` wherever `c > 0`.
   have hnn {c a : ℝ} (hc : 0 ≤ c) (ha : 0 < c → 0 < a) : 0 ≤ c * a := by
@@ -136,27 +124,21 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
         (Finset.sum_pos' (fun i hi ↦ hnn (hρ i hi) (hi' i hi))
           ⟨j, hj, mul_pos hjpos (hi' j hj hjpos)⟩)
   refine ⟨hpsh, dCLiouvilleField_eq_of_forall hpsh fun w ↦ ?_⟩
-  -- `ω(v, J w) = 4 Re L(v, w)` for each function, and each piece of positive weight has field `v`.
-  have h₁w : (1 - ∑ i ∈ s, ρ i x) * (4 * (manifoldLeviForm E φ₁ x v w).re) =
-      (1 - ∑ i ∈ s, ρ i x) * mvfderiv 𝓘(ℝ, E) φ₁ x w := by
-    rcases hS.eq_or_lt with h | h
-    · rw [← h, zero_mul, zero_mul]
-    obtain ⟨hpsh₁, hv₁⟩ := h₁ (sub_pos.1 h)
-    rw [← mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, ← hv₁,
-      apply_dCLiouvilleField_toEndomorphism φ₁
-        (isInvertible_flat_mextDerivₗ_covectorComplexStructure hpsh₁)]
-  have hiw (i : α) (hi' : i ∈ s) : ρ i x * (4 * (manifoldLeviForm E (φ₁ + q i) x v w).re) =
-      ρ i x * mvfderiv 𝓘(ℝ, E) φ₁ x w := by
-    rcases (hρ i hi').eq_or_lt with h | h
-    · rw [← h, zero_mul, zero_mul]
-    obtain ⟨hpshi, hvi⟩ := hi i hi' h
-    rw [← mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, ← hvi,
-      apply_dCLiouvilleField_toEndomorphism (φ₁ + q i)
-        (isInvertible_flat_mextDerivₗ_covectorComplexStructure hpshi), hdi i hi' h]
+  -- A piece of positive weight with field `v` has `4 Re L(v, w) = dφ₁(w)`.
+  have hw {c : ℝ} {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hc : 0 ≤ c)
+      (hf : 0 < c → IsManifoldStrictlyPlurisubharmonicAt E f x ∧ dCLiouvilleField f x = v ∧
+        mvfderiv 𝓘(ℝ, E) f x = mvfderiv 𝓘(ℝ, E) φ₁ x) :
+      c * (4 * (manifoldLeviForm E f x v w).re) = c * mvfderiv 𝓘(ℝ, E) φ₁ x w := by
+    rcases hc.eq_or_lt with rfl | hc
+    · rw [zero_mul, zero_mul]
+    obtain ⟨hpshf, hvf, hdf⟩ := hf hc
+    rw [← hvf, four_mul_re_manifoldLeviForm_dCLiouvilleField hpshf, hdf]
   rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, hre v w, hd, mul_add,
     Finset.mul_sum]
   simp_rw [← mul_assoc, mul_comm (4 : ℝ), mul_assoc]
-  rw [h₁w, Finset.sum_congr rfl hiw, ← Finset.sum_mul]
+  rw [hw hS fun h ↦ ⟨(h₁ (sub_pos.1 h)).1, (h₁ (sub_pos.1 h)).2, rfl⟩,
+    Finset.sum_congr rfl fun i hs ↦ hw (hρ i hs) fun h ↦ ⟨(hi i hs h).1, (hi i hs h).2, hdi i hs h⟩,
+    ← Finset.sum_mul]
   ring
 
 end SymplecticGeometry

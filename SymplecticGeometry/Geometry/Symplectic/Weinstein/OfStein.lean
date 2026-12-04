@@ -55,6 +55,8 @@ complete.
   point.
 * `SymplecticGeometry.dCLiouvilleField_eq_of_forall`: at a point where `φ` is strictly
   plurisubharmonic, a vector `v` with `ω_φ(v, J w) = dφ(w)` for every `w` is the field.
+* `SymplecticGeometry.four_mul_re_manifoldLeviForm_dCLiouvilleField`: at such a point,
+  `4 Re L_φ(X, w) = dφ(w)` for the Liouville field `X` and the Levi form `L_φ` of `φ`.
 * `SymplecticGeometry.dCLiouvilleField_eq_of_eq_mul_add`: `A * φ + c₀`, for `A ≠ 0`, has the
   same Liouville field as `φ`, by Tau Ceti's `ContinuousLinearMap.inverse_smul`.
 * `SymplecticGeometry.interior_dCLiouvilleField`: `ι_X ω_φ = λ_φ` when `ω_φ` is nondegenerate,
@@ -239,17 +241,20 @@ theorem dCLiouvilleField_eq_of_forall {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x 
     dCLiouvilleField φ x = v := by
   have hinv := isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ
   -- The flat map of `ω_φ` at `x` is injective, and takes the same value at both vectors.
-  obtain ⟨e, he⟩ := hinv
-  have hinj : Function.Injective (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x) := he ▸ e.injective
-  refine hinj (ContinuousLinearMap.ext fun u ↦ ?_)
-  -- Every tangent vector `u` is `J w` for `w = -J u`.
-  have hu : u = (ofComplexManifold E M).toEndomorphism x
-      (-(ofComplexManifold E M).toEndomorphism x u) := by
-    simp [SmoothAlmostComplexStructure.apply_apply]
+  refine hinv.injective (ContinuousLinearMap.ext fun u ↦ ?_)
+  obtain ⟨w, rfl⟩ := (ofComplexManifold E M).surjective x u
   rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
-    SmoothBundleForm.eval₂_apply, hu, apply_dCLiouvilleField_toEndomorphism φ ⟨e, he⟩, hv]
+    SmoothBundleForm.eval₂_apply, apply_dCLiouvilleField_toEndomorphism φ hinv, hv]
+
+/-- **The Liouville field through the Levi form.** At a point `x` where `φ` is strictly
+plurisubharmonic, `4 Re L_φ(X, w) = dφ(w)` for the Liouville field `X` of `φ` and every tangent
+vector `w`. -/
+theorem four_mul_re_manifoldLeviForm_dCLiouvilleField {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) (w : TangentSpace 𝓘(ℝ, E) x) :
+    4 * (manifoldLeviForm E φ x (dCLiouvilleField φ x) w).re = mvfderiv 𝓘(ℝ, E) φ x w := by
+  rw [← mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
+    apply_dCLiouvilleField_toEndomorphism φ
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ)]
 
 /-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is the vector field that Tau Ceti's
 contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to

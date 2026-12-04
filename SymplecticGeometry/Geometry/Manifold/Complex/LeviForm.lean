@@ -43,8 +43,12 @@ It also records three facts about the real part of the Levi form on the diagonal
   `df(v)² + df(i v)²` is added. This is Tau Ceti's Finsler lemma
   `IsCompact.eventually_exists_pos_forall_mul_norm_sq_le_mul_add` for one pair of forms.
 
-`TauCeti.manifoldLeviForm_sum` extends Tau Ceti's sum rule `TauCeti.manifoldLeviForm_add` to
-finite sums.
+`TauCeti.manifoldLeviForm_sum` is the sum rule for finite sums, read in the preferred chart from
+Tau Ceti's normed-space form `TauCeti.leviForm_sum`. By
+`TauCeti.manifoldLeviForm_mul_of_mem_tsupport_imp`, the Levi form of `r * p` at `x` is `r(x)`
+times that of `p` when `p` vanishes to first order at `x` in case `x` lies in the closed support
+of `r`: this is Tau Ceti's `TauCeti.manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero` on that
+support, and off it `r * p` vanishes near `x`.
 
 Adding a constant to `f`, on either side, or subtracting one, does not change its Levi form:
 `TauCeti.manifoldLeviForm_add_const`, `TauCeti.manifoldLeviForm_const_add` and
@@ -118,19 +122,29 @@ theorem manifoldLeviForm_sub_const (f : M → ℝ) (c : ℝ) (x : M) :
 
 /-- **The sum rule for a finite sum.** The Levi form at `x` of a finite sum of real functions
 that are `C²` at `x` is the sum of their Levi forms. -/
-theorem manifoldLeviForm_sum {ι : Type*} {s : Finset ι} {f : ι → M → ℝ} {x : M}
+theorem manifoldLeviForm_sum {ι : Type*} (s : Finset ι) {f : ι → M → ℝ} {x : M}
     (hf : ∀ i ∈ s, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f i) x) :
     manifoldLeviForm E (∑ i ∈ s, f i) x = ∑ i ∈ s, manifoldLeviForm E (f i) x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, Pi.zero_def, manifoldLeviForm_const]
-  | insert a s ha ih =>
-    have hs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (∑ i ∈ s, f i) x := by
-      simpa only [← Finset.sum_fn] using
-        ContMDiffAt.sum fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
-    rw [Finset.sum_insert ha, Finset.sum_insert ha,
-      manifoldLeviForm_add (hf a (Finset.mem_insert_self a s)) hs,
-      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+  simp_rw [manifoldLeviForm_def]
+  rw [show (∑ i ∈ s, f i) ∘ (chartAt E x).symm =
+    ∑ i ∈ s, f i ∘ (chartAt E x).symm by ext; simp]
+  exact leviForm_sum s fun i hi ↦ (hf i hi).contDiffAt_comp_chartAt_symm
+
+/-- **The Levi form of a product that vanishes to first order on the support of a factor.** If
+`p` vanishes with its differential at `x` whenever `x` lies in the closed support of `r`, then
+the Levi form of `r * p` at `x` is `r(x)` times that of `p`. -/
+theorem manifoldLeviForm_mul_of_mem_tsupport_imp {r p : M → ℝ} {x : M}
+    (hr : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 r x) (hp : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 p x)
+    (h : x ∈ tsupport r → p x = 0 ∧ mvfderiv 𝓘(ℝ, E) p x = 0) :
+    manifoldLeviForm E (r * p) x = (r x : ℂ) • manifoldLeviForm E p x := by
+  by_cases hx : x ∈ tsupport r
+  · exact manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero hr hp (h hx).1 (h hx).2
+  · -- Off the closed support of `r`, the product vanishes near `x`.
+    have hev : r * p =ᶠ[𝓝 x] fun _ ↦ 0 := by
+      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
+      simp [hy]
+    rw [manifoldLeviForm_congr_of_eventuallyEq hev, manifoldLeviForm_const,
+      image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
 
 /-- If `f` is strictly plurisubharmonic at `x` and `A > 0`, then so is `A * f + c`, for every
 constant `c`. -/

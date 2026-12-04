@@ -137,13 +137,15 @@ theorem mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq
     rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
       mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, h]
   ext m
-  -- Every pair `(v, w)` of tangent vectors is `(v, J (-(J w)))`.
-  have hm : m = ![m 0, (ofComplexManifold E M).toEndomorphism x
-      (-(ofComplexManifold E M).toEndomorphism x (m 1))] := by
+  -- The second vector of the pair is `J w` for some `w`.
+  obtain ⟨w, hw⟩ := (ofComplexManifold E M).surjective x (m 1)
+  have hm : m = ![m 0, (ofComplexManifold E M).toEndomorphism x w] := by
     ext i
-    fin_cases i <;> simp [SmoothAlmostComplexStructure.apply_apply]
+    fin_cases i
+    · rfl
+    · exact hw.symm
   rw [hm]
-  exact key _ _
+  exact key (m 0) w
 
 /-- **`ω` of a product at a first-order zero.** If the smooth real function `q` vanishes with its
 differential at `x`, then `ω_(ρ q) = ρ(x) ω_q` at `x`, for every smooth real function `ρ`. -/

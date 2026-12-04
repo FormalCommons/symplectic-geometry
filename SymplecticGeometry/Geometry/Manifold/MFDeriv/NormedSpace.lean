@@ -34,6 +34,10 @@ hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
 `fderiv_sub_const`.
 
+`mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
+`g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
+product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `x` off it.
+
 `mfderiv_apply_mem_ker_of_const_line` says that if `g ∘ f` is constant along the line through
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
 then `df_z w` lies in the kernel of `dg_(f z)`. It combines Tau Ceti's
@@ -113,6 +117,29 @@ theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
   exact TauCeti.mvfderiv_add_const g (-c) x
 
 end SubConst
+
+section MulTsupport
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+open Topology in
+/-- If `g` vanishes with its differential at `x` whenever `x` lies in the closed support of `f`,
+then the differential of `f * g` vanishes at `x`. -/
+theorem mvfderiv_mul_eq_zero_of_mem_tsupport_imp {f g : M → 𝕜} {x : M}
+    (hf : MDifferentiableAt I 𝓘(𝕜) f x) (hg : MDifferentiableAt I 𝓘(𝕜) g x)
+    (h : x ∈ tsupport f → g x = 0 ∧ mvfderiv I g x = 0) : mvfderiv I (f * g) x = 0 := by
+  by_cases hx : x ∈ tsupport f
+  · rw [mvfderiv_mul hf hg, (h hx).1, (h hx).2, smul_zero, zero_smul, add_zero]
+  · -- Off the closed support of `f`, the product vanishes near `x`.
+    have hev : f * g =ᶠ[𝓝 x] fun _ ↦ 0 := by
+      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
+      simp [hy]
+    rw [hev.mvfderiv_eq, mvfderiv_const]
+
+end MulTsupport
 
 section ConstLine
 
