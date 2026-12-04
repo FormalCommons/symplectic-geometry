@@ -17463,7 +17463,9 @@ The rows.
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
   composition formulas of issue 3); and the almost complex structure
   that is the eventual value of a sequence `J k` that is eventually
-  constant near each point, with its equality to `J k` there. 300
+  constant near each point, with its equality to `J k` there
+  (`SmoothAlmostComplexStructure.eventualValue`, in
+  `Geometry/Symplectic/Manifold/AlmostComplex/EventualValue.lean`). 300
   lines.
 - **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
   points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
