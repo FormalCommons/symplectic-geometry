@@ -113,8 +113,10 @@ bound is stated with `|∂̄h|`. Changing the weight `ψ` to `ψ - s` adds `-(ds
   of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_mul_le`: its error term is
   at most `|∂̄h| |f|`.
-* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_apply`: changing the weight `ψ`
-  to `ψ - s` subtracts `ds(A) - i ds(B)` from `ϑ_ψ f`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_ofReal`:
+  `⟪∂̄h, f⟫ = dh(A) - i dh(B)` pointwise, for a real function `h`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_weight_apply`: changing the
+  weight `ψ` to `ψ - s` subtracts `ds(A) - i ds(B)` from `ϑ_ψ f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_of_val_eq_exp_smul`: the weight
   shift `ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)`.
 
@@ -390,25 +392,41 @@ theorem complexAlternatingFormInner_dbarFunction_eq_conj (u : M → ℂ)
   rw [complexAlternatingFormInner_dbarFunction, dbarAdjointFieldRe_apply,
     dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply]
 
-/-- If `g = h f` at `x` for a real function `h`, then `A` of `g` is `h x` times `A` of `f` at
+/-- If `g = c f` at `x` for a real number `c`, then `A` of `g` is `c` times `A` of `f` at
 `x`. -/
-theorem dbarAdjointFieldRe_apply_of_val_eq_smul {h : M → ℝ} {f g : SmoothForm I M ℂ 1}
-    {x : M} (hg : g.val x = h x • f.val x) :
-    J.dbarAdjointFieldRe g x = h x • J.dbarAdjointFieldRe f x := by
+theorem dbarAdjointFieldRe_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M ℂ 1}
+    {x : M} (hg : g.val x = c • f.val x) :
+    J.dbarAdjointFieldRe g x = c • J.dbarAdjointFieldRe f x := by
   rw [dbarAdjointFieldRe_apply, dbarAdjointFieldRe_apply, SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply, hg]
-  simp [smul_comm (h x)]
+  simp [smul_comm c]
 
-/-- If `g = h f` at `x` for a real function `h`, then `B` of `g` is `h x` times `B` of `f` at
+/-- If `g = c f` at `x` for a real number `c`, then `B` of `g` is `c` times `B` of `f` at
 `x`. -/
-theorem dbarAdjointFieldIm_apply_of_val_eq_smul {h : M → ℝ} {f g : SmoothForm I M ℂ 1}
-    {x : M} (hg : g.val x = h x • f.val x) :
-    J.dbarAdjointFieldIm g x = h x • J.dbarAdjointFieldIm f x := by
+theorem dbarAdjointFieldIm_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M ℂ 1}
+    {x : M} (hg : g.val x = c • f.val x) :
+    J.dbarAdjointFieldIm g x = c • J.dbarAdjointFieldIm f x := by
   rw [dbarAdjointFieldIm_apply, dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply, hg]
-  simp [smul_comm (h x), smul_sub]
+  simp [smul_comm c, smul_sub]
+
+/-- For a real function `h` differentiable at `x`, the Hermitian pairing of `∂̄h` with a smooth
+complex `1`-form `f` at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
+`B = J.dbarAdjointFieldIm f`. -/
+theorem complexAlternatingFormInner_dbarFunction_ofReal {h : M → ℝ} {x : M}
+    (hh : MDifferentiableAt I 𝓘(ℝ) h x) (f : SmoothForm I M ℂ 1) :
+    complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction (fun y ↦ (h y : ℂ)) x)) (f.val x) =
+      (mvfderiv I h x (J.dbarAdjointFieldRe f x) : ℂ) -
+        Complex.I * mvfderiv I h x (J.dbarAdjointFieldIm f x) := by
+  rw [complexAlternatingFormInner_dbarFunction_eq_conj,
+    show (fun y ↦ (h y : ℂ)) = ofRealCLM ∘ h from funext fun y ↦ (ofRealCLM_apply (h y)).symm,
+    ofRealCLM.mvfderiv_comp_apply hh, ofRealCLM.mvfderiv_comp_apply hh]
+  simp only [ofRealCLM_apply, map_add, map_mul, conj_ofReal, conj_I]
+  ring
 
 /-- **The Leibniz rule for the weighted formal adjoint of `∂̄`.** Let `Ω` be open, `h : M → ℝ`
 differentiable on `Ω`, and `f`, `g` smooth complex `1`-forms with `g = h f`, the support of `f`
@@ -430,31 +448,27 @@ theorem dbarFormalAdjointFun_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ :
     have hB : (⇑(J.dbarAdjointFieldIm g) : (y : M) → TangentSpace I y) =
         h • ⇑(J.dbarAdjointFieldIm f) :=
       funext fun y ↦ J.dbarAdjointFieldIm_apply_of_val_eq_smul (hg y)
-    rw [complexAlternatingFormInner_dbarFunction_eq_conj,
-      show (fun y ↦ (h y : ℂ)) = ofRealCLM ∘ h from
-        funext fun y ↦ (ofRealCLM_apply (h y)).symm,
-      ofRealCLM.mvfderiv_comp_apply hhx, ofRealCLM.mvfderiv_comp_apply hhx,
-      dbarFormalAdjointFun_def, dbarFormalAdjointFun_def, hA, hB,
+    rw [J.complexAlternatingFormInner_dbarFunction_ofReal hhx f, dbarFormalAdjointFun_def,
+      dbarFormalAdjointFun_def, hA, hB,
       divergence_smul_function I h _ x hhx
         ((J.dbarAdjointFieldRe f).contMDiff.mdifferentiableAt (by simp)),
       divergence_smul_function I h _ x hhx
         ((J.dbarAdjointFieldIm f).contMDiff.mdifferentiableAt (by simp))]
-    simp only [Pi.smul_apply', map_smul, smul_eq_mul, ofRealCLM_apply, map_add, map_mul,
-      conj_ofReal, conj_I]
+    simp only [Pi.smul_apply', map_smul, smul_eq_mul]
     push_cast
     ring
   · have hf0 : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
-    -- The closing `rfl` identifies the zero of the fibre with that of the model fibre.
     have hgf : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) g.val ⊆
-        tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
-      closure_mono fun y hy hfy ↦ hy (by rw [hg y, show f.val y = 0 from hfy, smul_zero]; rfl)
+        tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
+      rw [show g.val = fun x ↦ h x • f.val x from funext hg]
+      exact tsupport_smul_subset_right (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ h x) f.val
     rw [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgf h), J.dbarFormalAdjointFun_eq_zero ψ hx,
       hf0, map_zero, mul_zero, sub_zero]
 
 /-- Changing the weight `ψ` to `ψ - s`, for `ψ` and `s` differentiable at `x`, subtracts
 `ds(A) - i ds(B)` from `ϑ_ψ f` at `x`, for the fields `A = J.dbarAdjointFieldRe f` and
 `B = J.dbarAdjointFieldIm f`. -/
-theorem dbarFormalAdjointFun_sub_apply {ψ s : M → ℝ} {x : M}
+theorem dbarFormalAdjointFun_sub_weight_apply {ψ s : M → ℝ} {x : M}
     (hψ : MDifferentiableAt I 𝓘(ℝ) ψ x) (hs : MDifferentiableAt I 𝓘(ℝ) s x)
     (f : SmoothForm I M ℂ 1) :
     J.dbarFormalAdjointFun (ψ - s) f x = J.dbarFormalAdjointFun ψ f x -
@@ -481,14 +495,11 @@ theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen �
     have hψx : MDifferentiableAt I 𝓘(ℝ) ψ x := hψ.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     have hex : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ Real.exp (s y)) x :=
       he.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
-    rw [J.dbarFormalAdjointFun_sub_apply hψx hsx f,
-      complexAlternatingFormInner_dbarFunction_eq_conj,
-      show (fun y ↦ (Real.exp (s y) : ℂ)) = ofRealCLM ∘ (fun y ↦ Real.exp (s y)) from
-        funext fun y ↦ (ofRealCLM_apply _).symm,
-      ofRealCLM.mvfderiv_comp_apply hex, ofRealCLM.mvfderiv_comp_apply hex, mvfderiv_exp hsx]
+    rw [J.dbarFormalAdjointFun_sub_weight_apply hψx hsx f,
+      J.complexAlternatingFormInner_dbarFunction_ofReal hex f, mvfderiv_exp hsx]
     have h1 : (Real.exp (-s x) : ℂ) * Real.exp (s x) = 1 := by
       rw [← ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, ofReal_one]
-    simp only [smul_apply, smul_eq_mul, ofRealCLM_apply, map_add, map_mul, conj_ofReal, conj_I]
+    simp only [smul_apply, smul_eq_mul]
     push_cast at h1 ⊢
     linear_combination (-(J.dbarFormalAdjointFun ψ f x -
       ((mvfderiv I s x (J.dbarAdjointFieldRe f x) : ℂ) -
