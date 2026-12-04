@@ -35,6 +35,9 @@ Mathlib's `Analysis/Complex/Basic.lean`:
 * `Complex.piReCLM_comp_piOfRealCLM`, `Complex.piImCLM_comp_piOfRealCLM`: the real part is a left
   inverse of the inclusion, and the imaginary part vanishes on its image.
 * `Complex.piOfRealCLM_comp_piReCLM_add_I_smul`: every `z : ι → ℂ` is `re z + I • im z`.
+* `Complex.piEquivRealProdCLM`: the real-linear isomorphism `z ↦ (re z, im z)` of `ι → ℂ` with
+  `(ι → ℝ) × (ι → ℝ)`, the coordinatewise version of `Complex.equivRealProdCLM`; its inverse
+  carries `(v, w) ↦ (-w, v)` to multiplication by `I` (`Complex.piEquivRealProdCLM_symm_neg_swap`).
 -/
 
 public noncomputable section
@@ -109,6 +112,42 @@ theorem piOfRealCLM_comp_piReCLM_add_I_smul :
       .id ℝ (ι → ℂ) := by
   ext z i
   simp [mul_comm I, re_add_im]
+
+variable (ι) in
+/-- The real-linear isomorphism `z ↦ (re z, im z)` of `ι → ℂ` with `(ι → ℝ) × (ι → ℝ)`, the
+coordinatewise version of `Complex.equivRealProdCLM`. Its inverse is `(x, y) ↦ x + I • y`
+(`Complex.piEquivRealProdCLM_symm_apply`). -/
+def piEquivRealProdCLM : (ι → ℂ) ≃L[ℝ] (ι → ℝ) × (ι → ℝ) :=
+  .ofContinuousLinearMap ((piReCLM ι).prod (piImCLM ι))
+    ((piOfRealCLM ι).coprod (I • piOfRealCLM ι)) (by ext x i <;> simp)
+    (by ext z i; simp [mul_comm I, re_add_im])
+
+@[simp]
+theorem piEquivRealProdCLM_apply (z : ι → ℂ) :
+    piEquivRealProdCLM ι z = (piReCLM ι z, piImCLM ι z) :=
+  (rfl)
+
+@[simp]
+theorem piEquivRealProdCLM_symm_apply (p : (ι → ℝ) × (ι → ℝ)) :
+    (piEquivRealProdCLM ι).symm p = piOfRealCLM ι p.1 + I • piOfRealCLM ι p.2 :=
+  (rfl)
+
+/-- The inverse of `Complex.piEquivRealProdCLM` sends `(x, 0)` to the real point `x`. -/
+theorem piEquivRealProdCLM_symm_mk_zero (x : ι → ℝ) :
+    (piEquivRealProdCLM ι).symm (x, 0) = piOfRealCLM ι x := by
+  ext i
+  simp
+
+/-- The inverse of `Complex.piEquivRealProdCLM` carries `(v, w) ↦ (-w, v)` to multiplication
+by `I`. -/
+theorem piEquivRealProdCLM_symm_neg_swap (v w : ι → ℝ) :
+    (piEquivRealProdCLM ι).symm (-w, v) = I • (piEquivRealProdCLM ι).symm (v, w) := by
+  ext i
+  simp only [piEquivRealProdCLM_symm_apply, piOfRealCLM_apply, Pi.add_apply, Pi.smul_apply,
+    Pi.neg_apply, smul_eq_mul, ofReal_neg]
+  ring_nf
+  rw [I_sq]
+  ring
 
 section Norm
 
