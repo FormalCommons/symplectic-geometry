@@ -244,16 +244,10 @@ theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(�
         (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ w) =
       leviForm g p₀ v w := by
   set e := Φ.toOpenPartialHomeomorph.trans (chartAt E (Φ p₀))
-  obtain ⟨U, hU, hUs, hUc, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  obtain ⟨U, hU, hUs, hUc, -⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
   have hw : writtenInExtChartAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) p₀ Φ = e := by
     simp [e]
-  -- At a point of the core `t = 0`, so the bound on `D(∂̄e)` vanishes there, as `N ≥ 2`.
-  have ht : (shape p₀).2 = 0 := by
-    obtain ⟨x, rfl⟩ := hp₀
-    simp
-  have h₁ := (hC p₀ (mem_of_mem_nhds hU)).2
-  rw [hw, ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₁
   obtain ⟨hsrc, hfun, hpt⟩ := trans_chartAt_reading Φ (Φ p₀) p₀
   have hp : p₀ ∈ e.source := hsrc.2 ⟨hUs (mem_of_mem_nhds hU), hUc (mem_of_mem_nhds hU)⟩
   have hs := Φ.contDiffOn_trans_chartAt (Φ p₀)
@@ -263,7 +257,7 @@ theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(�
     ((hs.1.contDiffAt (e.open_source.mem_nhds hp)).of_le (by simp))
     ((hs.2.contDiffAt (e.open_target.mem_nhds (e.map_source hp))).of_le (by simp))
     (hw ▸ hΦ.conjWirtingerDeriv_eq_zero (by omega) hp₀)
-    ((ContinuousLinearMap.opNorm_zero_iff _).1 (le_antisymm h₁ (norm_nonneg _))) hg v w
+    (hw ▸ hΦ.fderiv_conjWirtingerDeriv_eq_zero hN hp₀) hg v w
 
 /-- The bounds on `∂̄e` at a point `p` of a handle of width `γ ∈ (0, 1]`, in terms of `γ`: if
 `t p ≤ γ ^ 2`, `a ≤ C √(t p) ^ N` and `b ≤ C √(t p) ^ (N - 1)` with `N₀ + 2 ≤ N`, then
