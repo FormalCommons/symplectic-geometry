@@ -57,6 +57,11 @@ image under `dΦ` of the range of `df`. It is Tau Ceti's chain rule
 functions `a`, `b` by constant coefficients `c`, `s` with `c ^ 2 + s ^ 2 = 1`, then the one-form
 `a db - b da` is invariant under `g`. It follows from the chain rule `mvfderiv_comp_apply` and
 Tau Ceti's `TauCeti.mvfderiv_const_smul_field` for constant multiples.
+
+`SymplecticGeometry.mvfderiv_add_mul_sub_apply_pos` says that an interpolation `φ + u (ψ - φ)`
+between two scalar functions that increase along a tangent vector `v` increases along `v` too,
+when `0 ≤ u ≤ 1` at the point and the variation of the weight, `du(v) (ψ - φ)`, is nonnegative
+there. It is the product and sum rules `mvfderiv_fun_mul` and `mvfderiv_fun_add`.
 -/
 
 public section
@@ -294,5 +299,27 @@ theorem mvfderiv_fun_mul_apply' {p q : M → F} {x : M}
   rw [add_apply, smul_apply,
     ContinuousLinearMap.smulRight_apply, smul_eq_mul, smul_eq_mul, add_comm] at h
   exact h
+section Interpolation
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The function `φ + u (ψ - φ)` increases along a tangent vector `v` at `x` when `φ` and `ψ` do
+and `0 ≤ u x ≤ 1`, provided `du_x(v) (ψ x - φ x) ≥ 0`: its derivative along `v` is
+`(1 - u x) dφ_x(v) + u x dψ_x(v) + du_x(v) (ψ x - φ x)`. -/
+theorem mvfderiv_add_mul_sub_apply_pos {φ ψ u : M → ℝ} {x : M}
+    (hφ : MDifferentiableAt I 𝓘(ℝ) φ x) (hψ : MDifferentiableAt I 𝓘(ℝ) ψ x)
+    (hu : MDifferentiableAt I 𝓘(ℝ) u x) {v : TangentSpace I x}
+    (hφv : 0 < mvfderiv I φ x v) (hψv : 0 < mvfderiv I ψ x v) (hu0 : 0 ≤ u x)
+    (hu1 : u x ≤ 1) (huv : 0 ≤ mvfderiv I u x v * (ψ x - φ x)) :
+    0 < mvfderiv I (fun y ↦ φ y + u y * (ψ y - φ y)) x v := by
+  have hq : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ ψ y - φ y) x := hψ.sub hφ
+  rw [mvfderiv_fun_add (g' := fun y ↦ u y * (ψ y - φ y)) hφ (hu.mul hq), mvfderiv_fun_mul hu hq,
+    mvfderiv_fun_sub hψ hφ]
+  simp only [add_apply, smul_apply, sub_apply, smul_eq_mul]
+  nlinarith [mul_nonneg (sub_nonneg.2 hu1) hφv.le, mul_nonneg hu0 hψv.le]
+
+end Interpolation
 
 end SymplecticGeometry

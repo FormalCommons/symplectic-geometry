@@ -11,6 +11,8 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -86,13 +88,13 @@ itself it is integrable.
   integrability.
 * `TauCeti.AlmostComplexStructure.isIntegrable_constSmooth`: on a normed space, the
   structure that is a fixed linear complex structure at every point (Tau Ceti's
-  `AlmostComplexStructure.constSmooth`) is integrable. With `IsIntegrable.localPullback`, so is
-  its pushforward by a partial diffeomorphism from the normed space onto an open set of a
-  manifold, the pullback along the inverse.
+  `AlmostComplexStructure.constSmooth`) is integrable.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iff`: `J` is integrable on an
   open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
   accepts partial diffeomorphisms into another normed space whose sources need not lie in `U`.
+* `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen`: integrability passes to
+  every open set.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_le`: integrability on an open
   set passes to every smaller open set.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iSup` and
@@ -103,7 +105,9 @@ itself it is integrable.
   carries `J` to a fixed linear complex structure.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback` and
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.pullback`: integrability is invariant under
-  pullback along a local diffeomorphism (Tau Ceti's `localPullback`), so along a diffeomorphism;
+  pullback along a local diffeomorphism (Tau Ceti's `localPullback`), so along a diffeomorphism,
+  and so is its pushforward by a partial diffeomorphism, on the target
+  (`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism`);
   `IsIntegrable.pullback_restrictOpen_of_mapsTo` gives the same for integrability on an open set
   `O`: the pullback along a diffeomorphism `h` is integrable on every open set that `h` maps into
   `O`.
@@ -369,6 +373,14 @@ theorem IsIntegrable.restrictOpen_of_le {U V : Opens M} (hV : (J.restrictOpen V)
     let ⟨ψ, J₀, hxψ, _, hψ⟩ := hV.exists_partialDiffeomorph_of_restrictOpen (hUV hx)
     ⟨ψ, J₀, hxψ, hψ⟩
 
+variable {J} in
+/-- **Integrability passes to open sets.** If `J` is integrable, then so is its restriction to
+every open set. -/
+theorem IsIntegrable.restrictOpen (hJ : J.IsIntegrable) (U : Opens M) :
+    (J.restrictOpen U).IsIntegrable :=
+  J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph fun x _ ↦
+    J.isIntegrable_iff_mfderiv.1 hJ x
+
 /-- **Integrability on a union of open sets.** If the restriction of `J` to each of a family of
 open sets is integrable, then so is its restriction to their union. -/
 theorem isIntegrable_restrictOpen_iSup {ι : Sort*} {U : ι → Opens M}
@@ -473,6 +485,24 @@ theorem IsIntegrable.pullback [FiniteDimensional ℝ E] {E' H' N : Type*} [Norme
     (hJ : J.IsIntegrable) : (pullback h J).IsIntegrable := by
   rw [← localPullback_eq_pullback]
   exact hJ.localPullback h.isLocalDiffeomorph
+
+/-- **The pushforward of an integrable structure is integrable.** Let `G` be a partial
+diffeomorphism from a manifold `N` to a manifold `M` modelled on a finite-dimensional space, and
+`K` an integrable smooth almost complex structure on `N`. On the target of `G`, the field that `G`
+pushes forward from `K` is, read on the tangent spaces of the target, an integrable smooth almost
+complex structure. -/
+theorem _root_.PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism
+    [FiniteDimensional ℝ E] {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
+    [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N]
+    [ChartedSpace HN N] [IsManifold IN ∞ N] (G : PartialDiffeomorph IN I N M ∞)
+    {K : SmoothAlmostComplexStructure IN N} (hK : K.IsIntegrable) :
+    ∃ K' : SmoothAlmostComplexStructure I (Opens.mk G.target G.open_target),
+      K'.IsIntegrable ∧ ∀ x v, K' x v = (Manifold.tangentSpaceOpenEquiv (I := I) x).symm
+        (G.pushforwardEndomorphism K x (Manifold.tangentSpaceOpenEquiv (I := I) x v)) := by
+  have hq : IsLocalDiffeomorph I IN ∞
+      (fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y) := by
+    simpa using G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp
+  exact ⟨_, hK.localPullback hq, localPullback_toDiffeomorphSourceTarget_symm_apply _ _ _⟩
 
 /-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
 open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
