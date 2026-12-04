@@ -276,17 +276,12 @@ theorem comp (hφ : IsSteinFunction E φ) {h : ℝ → ℝ} (hh : ContDiff ℝ �
   isProperMap := by
     -- A convex `h` with `h' > 0` tends to `∞`.
     have hd : Differentiable ℝ h := hh.differentiable (by simp)
-    have hconv : ConvexOn ℝ univ h := convexOn_univ_of_deriv2_nonneg hd
-      ((hh.iterate_deriv 1).differentiable (by simp))
-      fun t ↦ by simpa only [iteratedDeriv_eq_iterate] using hh₂ t
+    have hconv : ConvexOn ℝ univ h :=
+      convexOn_univ_of_iteratedDeriv_two_nonneg (hh.of_le (by simp)) hh₂
     have hh_tendsto := ConvexOn.tendsto_atTop_of_hasDerivWithinAt_Ioi_pos (x := 0)
       (hconv.subset (subset_univ _) (convex_Ici 0)) (hd 0).hasDerivAt.hasDerivWithinAt (hh₁ 0)
     exact hφ.isProperMap.comp_of_tendsto_atTop hφ.bddBelow hh.continuous hh_tendsto
-  bddBelow := by
-    obtain ⟨m, hm⟩ := hφ.bddBelow
-    refine ⟨h m, ?_⟩
-    rintro _ ⟨x, rfl⟩
-    exact (strictMono_of_deriv_pos hh₁).monotone (hm ⟨x, rfl⟩)
+  bddBelow := hφ.bddBelow.range_comp_left (strictMono_of_deriv_pos hh₁).monotone
   isStrictlyPlurisubharmonic x :=
     (hφ.isStrictlyPlurisubharmonic x).scalar_comp (hh.contDiffAt.of_le (by simp))
       (hφ.contMDiff.contMDiffAt.of_le (by simp)) (hh₁ _) (hh₂ _)

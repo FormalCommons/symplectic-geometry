@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.ConvexProfile
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Topology.Algebra.Order.Field
@@ -24,6 +24,12 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
 ## Main results
 
 * `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop`: the function `κ`.
+* `SymplecticGeometry.deriv_eq_one_of_forall_le_eq_self`,
+  `SymplecticGeometry.one_le_deriv_of_monotoneOn_deriv`, `SymplecticGeometry.monotoneOn_log_deriv`:
+  for a reparametrization that is the identity on `(-∞, l]` with `κ'` nondecreasing on
+  `(-∞, c)`, `κ' = 1` on `(-∞, l]`, `κ' ≥ 1` and `log ∘ κ'` nondecreasing on `(-∞, c)`.
+* `SymplecticGeometry.lt_of_forall_le_eq_self_of_tendsto_deriv`: a `κ` differentiable on
+  `(-∞, c)` and the identity on `(-∞, l]`, with `κ' → ∞` at `c` from the left, has `l < c`.
 
 ## Construction
 
@@ -48,34 +54,6 @@ open scoped Topology ContDiff
 
 namespace SymplecticGeometry
 
-/-- The profile of `SymplecticGeometry.exists_contDiff_profile` at `0` with `L = 0`: a smooth
-convex `Λ`, zero on `(-∞, 0]`, with `Λ' ≥ 0` everywhere, `Λ' ≥ 1` on `[1, ∞)` and so
-`Λ s ≥ s - 1` there. -/
-private lemma exists_contDiff_convex_profile :
-    ∃ Λ : ℝ → ℝ, ContDiff ℝ ∞ Λ ∧ EqOn Λ 0 (Iic 0) ∧ (∀ s, 0 ≤ deriv Λ s) ∧
-      (∀ s, 0 ≤ deriv (deriv Λ) s) ∧ (∀ s, 1 ≤ s → 1 ≤ deriv Λ s) ∧
-      ∀ s, 1 ≤ s → s - 1 ≤ Λ s := by
-  obtain ⟨Λ, hΛ, hΛ0, hΛ'0, hΛnn, hΛ'nn, -, hΛ'', hΛ'1, -⟩ :=
-    exists_contDiff_profile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
-      fun _ _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; rfl⟩
-  have hΛd : Differentiable ℝ Λ := hΛ.differentiable (by simp)
-  refine ⟨Λ, hΛ, hΛ0, hΛ'nn, fun s ↦ ?_, hΛ'1, fun s hs ↦ ?_⟩
-  -- `Λ'' ≥ 0`: on `(0, ∞)` by the profile, and so on `[0, ∞)` by continuity; on `(-∞, 0)` it
-  -- vanishes, as `Λ'` does near each point there.
-  · rcases lt_or_ge s 0 with hs | hs
-    · have : deriv Λ =ᶠ[𝓝 s] fun _ ↦ 0 :=
-        eventually_of_mem (Iio_mem_nhds hs) fun u hu ↦ hΛ'0 (le_of_lt hu)
-      rw [this.deriv_eq, deriv_const]
-    · have hcl : IsClosed {u | 0 ≤ deriv (deriv Λ) u} :=
-        isClosed_le continuous_const ((hΛ.iterate_deriv 2).continuous)
-      have hsub : Ioi (0 : ℝ) ⊆ {u | 0 ≤ deriv (deriv Λ) u} := fun u hu ↦
-        le_of_eq_of_le (by simp) (hΛ'' u hu)
-      exact hcl.closure_subset_iff.2 hsub (by rwa [closure_Ioi])
-  -- `s - 1 ≤ Λ s - Λ 1` on `[1, ∞)`, by the mean value inequality, as `Λ' ≥ 1` there.
-  · have := (convex_Ici (1 : ℝ)).mul_sub_le_image_sub_of_le_deriv hΛ.continuous.continuousOn
-      hΛd.differentiableOn (fun s hs ↦ hΛ'1 s (interior_subset hs)) 1 self_mem_Ici s hs hs
-    linarith [hΛnn 1]
-
 /-- For reals `l < c` there is a function `κ : ℝ → ℝ` that is smooth on `(-∞, c)`, the identity
 on `(-∞, l]`, has `κ' ≥ 1`, `κ'` nondecreasing and `κ'' ≥ 0` on `(-∞, c)`, and such that `κ` and
 `κ'` tend to `+∞` as `t` tends to `c` from the left. -/
@@ -84,7 +62,9 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
       (∀ t < c, 1 ≤ deriv κ t) ∧ (∀ t < c, 0 < deriv κ t) ∧
       MonotoneOn (deriv κ) (Iio c) ∧ (∀ t < c, 0 ≤ iteratedDeriv 2 κ t) ∧
       Tendsto κ (𝓝[<] c) atTop ∧ Tendsto (deriv κ) (𝓝[<] c) atTop := by
-  obtain ⟨Λ, hΛ, hΛ0, hΛ'nn, hΛ''nn, hΛ'1, hΛge⟩ := exists_contDiff_convex_profile
+  obtain ⟨Λ, hΛ, hΛ0, -, -, hΛ'nn, -, -, hΛ''nn, hΛ'1, hΛge, -⟩ :=
+    exists_contDiff_profile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
+      fun _ _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; rfl⟩
   have hΛd : Differentiable ℝ Λ := hΛ.differentiable (by simp)
   have hΛ'd : Differentiable ℝ (deriv Λ) := (hΛ.iterate_deriv 1).differentiable (by simp)
   set y : ℝ → ℝ := fun t ↦ (c - t)⁻¹ - (c - l)⁻¹ with hy_def
@@ -134,6 +114,42 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
     rw [hderiv htc]
     exact le_add_of_nonneg_of_le zero_le_one
       (le_mul_of_one_le_left (sq_nonneg _) (hΛ'1 _ ht))
+
+/-! ### Reparametrizations that are the identity below a level -/
+
+/-- If `κ` is the identity on `(-∞, l]` and differentiable at some `t ≤ l`, then `κ' t = 1`. -/
+theorem deriv_eq_one_of_forall_le_eq_self {κ : ℝ → ℝ} {l t : ℝ} (hκ : DifferentiableAt ℝ κ t)
+    (hκl : ∀ s ≤ l, κ s = s) (ht : t ≤ l) : deriv κ t = 1 :=
+  (uniqueDiffWithinAt_Iic t).eq_deriv _ hκ.hasDerivAt.hasDerivWithinAt <|
+    (hasDerivWithinAt_id t _).congr (fun s hs ↦ hκl s (hs.trans ht)) (hκl t ht)
+
+/-- If `κ` is differentiable on `(-∞, c)` and the identity on `(-∞, l]`, and `κ' → ∞` at `c` from
+the left, then `l < c`. -/
+theorem lt_of_forall_le_eq_self_of_tendsto_deriv {κ : ℝ → ℝ} {l c : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hκc : Tendsto (deriv κ) (𝓝[<] c) atTop) : l < c := by
+  by_contra! hcl
+  obtain ⟨t, ht, ht'⟩ := ((hκc.eventually_gt_atTop 1).and self_mem_nhdsWithin).exists
+  exact ht.ne' (deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds ht')) hκl
+    (ht'.le.trans hcl))
+
+/-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
+on `(-∞, c)`, then `κ' ≥ 1` on `(-∞, c)`. -/
+theorem one_le_deriv_of_monotoneOn_deriv {κ : ℝ → ℝ} {l c t : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hmono : MonotoneOn (deriv κ) (Iio c)) (ht : t < c) : 1 ≤ deriv κ t := by
+  have hmin : min t l < c := (min_le_left t l).trans_lt ht
+  rw [← deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds hmin)) hκl
+    (min_le_right t l)]
+  exact hmono hmin ht (min_le_left t l)
+
+/-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
+on `(-∞, c)`, then `log ∘ κ'` is nondecreasing on `(-∞, c)`. -/
+theorem monotoneOn_log_deriv {κ : ℝ → ℝ} {l c : ℝ} (hκ : DifferentiableOn ℝ κ (Iio c))
+    (hκl : ∀ s ≤ l, κ s = s) (hmono : MonotoneOn (deriv κ) (Iio c)) :
+    MonotoneOn (fun t ↦ Real.log (deriv κ t)) (Iio c) := fun _ hs _ ht hst ↦
+  Real.log_le_log (zero_lt_one.trans_le (one_le_deriv_of_monotoneOn_deriv hκ hκl hmono hs))
+    (hmono hs ht hst)
 
 end SymplecticGeometry
 

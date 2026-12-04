@@ -7,13 +7,13 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
-import SymplecticGeometry.Analysis.Complex.Pi
+public import SymplecticGeometry.Analysis.Complex.Pi
 import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation
 
 /-!
 # Moving the real points of `ι → ℂ` onto a `C^1`-close parametrization
 
-For `ρ : (ι → ℝ) → (ι → ℂ)`, write `re x = fun i ↦ (x i : ℂ)` for the real points and
+For `ρ : (ι → ℝ) → (ι → ℂ)`, write `re x = Complex.piOfRealCLM ι x` for the real points and
 `x + I y` for the point with real part `x` and imaginary part `y`. With a function `μ` of the
 imaginary part, `shiftRealPoints ρ μ` is the map
 `x + I y ↦ x + I y + μ y • (ρ x - re x)`.
@@ -57,47 +57,47 @@ namespace SymplecticGeometry
 variable {ι : Type*}
 
 /-- The map `x + I y ↦ x + I y + μ y • (ρ x - re x)` of `ι → ℂ`, where `x` and `y` are the real
-and imaginary parts of a point and `re x = fun i ↦ (x i : ℂ)`. -/
+and imaginary parts of a point and `re x = Complex.piOfRealCLM ι x`. -/
 def shiftRealPoints (ρ : (ι → ℝ) → ι → ℂ) (μ : (ι → ℝ) → ℝ) (z : ι → ℂ) : ι → ℂ :=
-  z + μ (fun i ↦ (z i).im) • (ρ (fun i ↦ (z i).re) - fun i ↦ ((z i).re : ℂ))
+  z + μ (fun i ↦ (z i).im) • (ρ (fun i ↦ (z i).re) - piOfRealCLM ι (fun i ↦ (z i).re))
 
 theorem shiftRealPoints_def (ρ : (ι → ℝ) → ι → ℂ) (μ : (ι → ℝ) → ℝ) :
     shiftRealPoints ρ μ = fun z ↦
-      z + μ (fun i ↦ (z i).im) • (ρ (fun i ↦ (z i).re) - fun i ↦ ((z i).re : ℂ)) :=
+      z + μ (fun i ↦ (z i).im) • (ρ (fun i ↦ (z i).re) - piOfRealCLM ι (fun i ↦ (z i).re)) :=
   (rfl)
 
 variable {ρ : (ι → ℝ) → ι → ℂ} {μ : (ι → ℝ) → ℝ}
 
 /-- Where `μ 0 = 1`, the map carries the real point `re x` to `ρ x`. -/
 theorem shiftRealPoints_ofReal (hμ : μ 0 = 1) (x : ι → ℝ) :
-    shiftRealPoints ρ μ (fun i ↦ (x i : ℂ)) = ρ x := by
+    shiftRealPoints ρ μ (piOfRealCLM ι x) = ρ x := by
   simp [shiftRealPoints_def, ← Pi.zero_def, hμ]
 
 /-- The map is the identity at a point whose real part `x` has `ρ x = re x`, or whose
 imaginary part `y` has `μ y = 0`. -/
 theorem shiftRealPoints_eq_self {z : ι → ℂ}
-    (h : μ (fun i ↦ (z i).im) = 0 ∨ ρ (fun i ↦ (z i).re) = fun i ↦ ((z i).re : ℂ)) :
+    (h : μ (fun i ↦ (z i).im) = 0 ∨ ρ (fun i ↦ (z i).re) = piOfRealCLM ι (fun i ↦ (z i).re)) :
     shiftRealPoints ρ μ z = z := by
   rcases h with h | h <;> simp [shiftRealPoints_def, h]
 
 /-- The map is the identity off the set of points whose real part lies in the closed support of
 `ρ - re` and whose imaginary part lies in the closed support of `μ`. -/
 theorem shiftRealPoints_eq_self_of_notMem {z : ι → ℂ}
-    (hz : z ∉ {z : ι → ℂ | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ∧
+    (hz : z ∉ {z : ι → ℂ | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - piOfRealCLM ι x) ∧
       (fun i ↦ (z i).im) ∈ tsupport μ}) :
     shiftRealPoints ρ μ z = z := by
   simp only [mem_ofPred_eq, not_and_or] at hz
   refine shiftRealPoints_eq_self ?_
   rcases hz with hz | hz
   · exact Or.inr (sub_eq_zero.1
-      (image_eq_zero_of_notMem_tsupport (f := fun x ↦ ρ x - fun i ↦ (x i : ℂ)) hz))
+      (image_eq_zero_of_notMem_tsupport (f := fun x ↦ ρ x - piOfRealCLM ι x) hz))
   · exact Or.inl (image_eq_zero_of_notMem_tsupport hz)
 
 /-- The set off which `shiftRealPoints ρ μ` is the identity is compact when `ρ - re` and `μ`
 are compactly supported. -/
 theorem isCompact_shiftRealPoints_support
-    (hρ : HasCompactSupport fun x ↦ ρ x - fun i ↦ (x i : ℂ)) (hμ : HasCompactSupport μ) :
-    IsCompact {z : ι → ℂ | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ∧
+    (hρ : HasCompactSupport fun x ↦ ρ x - piOfRealCLM ι x) (hμ : HasCompactSupport μ) :
+    IsCompact {z : ι → ℂ | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - piOfRealCLM ι x) ∧
       (fun i ↦ (z i).im) ∈ tsupport μ} := by
   -- The set is the preimage of a compact product under the homeomorphism `z ↦ (re z, im z)`.
   convert (piEquivRealProdCLM ι).toHomeomorph.isCompact_preimage.2
@@ -108,7 +108,7 @@ theorem isCompact_shiftRealPoints_support
 /-- The map is the identity at every point whose real part lies in an open set on which
 `ρ = re`. -/
 theorem shiftRealPoints_eq_self_of_isOpen {U : Set (ι → ℝ)} (hU : IsOpen U)
-    (hρU : EqOn ρ (fun x i ↦ (x i : ℂ)) U) {z : ι → ℂ} (hz : (fun i ↦ (z i).re) ∈ U) :
+    (hρU : EqOn ρ (piOfRealCLM ι) U) {z : ι → ℂ} (hz : (fun i ↦ (z i).re) ∈ U) :
     shiftRealPoints ρ μ z = z := by
   refine shiftRealPoints_eq_self_of_notMem fun h ↦ ?_
   refine (notMem_tsupport_iff_eventuallyEq.2 ?_) h.1
@@ -122,12 +122,12 @@ variable [Fintype ι]
 everywhere, and `M * b + M' * a < 1`, then `shiftRealPoints ρ μ` is a `C^k` diffeomorphism
 of `ι → ℂ`. -/
 theorem exists_diffeomorph_coe_eq_shiftRealPoints {k : WithTop ℕ∞} (hk : 1 ≤ k)
-    (hρ : ContDiff ℝ k fun x ↦ ρ x - fun i ↦ (x i : ℂ)) (hμ : ContDiff ℝ k μ)
-    {a b M M' : ℝ} (ha : ∀ x, ‖ρ x - fun i ↦ (x i : ℂ)‖ ≤ a)
-    (hb : ∀ x, ‖fderiv ℝ (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) x‖ ≤ b)
+    (hρ : ContDiff ℝ k fun x ↦ ρ x - piOfRealCLM ι x) (hμ : ContDiff ℝ k μ)
+    {a b M M' : ℝ} (ha : ∀ x, ‖ρ x - piOfRealCLM ι x‖ ≤ a)
+    (hb : ∀ x, ‖fderiv ℝ (fun x ↦ ρ x - piOfRealCLM ι x) x‖ ≤ b)
     (hM : ∀ y, |μ y| ≤ M) (hM' : ∀ y, ‖fderiv ℝ μ y‖ ≤ M') (hsmall : M * b + M' * a < 1) :
     ∃ e : (ι → ℂ) ≃ₘ^k⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ), ⇑e = shiftRealPoints ρ μ := by
-  set σ : (ι → ℝ) → ι → ℂ := fun x ↦ ρ x - fun i ↦ (x i : ℂ)
+  set σ : (ι → ℝ) → ι → ℂ := fun x ↦ ρ x - piOfRealCLM ι x
   let reL := piReCLM ι
   let imL := piImCLM ι
   set u : (ι → ℂ) → ι → ℂ := fun z ↦ μ (imL z) • σ (reL z)
@@ -170,9 +170,9 @@ For a compactly supported `C^k` function `μ`, `1 ≤ k`, there is `ε > 0` such
 class `C^k` and with `‖ρ x - re x‖ ≤ ε` and `‖D(ρ - re) x‖ ≤ ε` everywhere. -/
 theorem exists_pos_forall_exists_diffeomorph_coe_eq_shiftRealPoints {k : WithTop ℕ∞}
     (hk : 1 ≤ k) (hμ : ContDiff ℝ k μ) (hμc : HasCompactSupport μ) :
-    ∃ ε > 0, ∀ ρ : (ι → ℝ) → ι → ℂ, ContDiff ℝ k (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) →
-      (∀ x, ‖ρ x - fun i ↦ (x i : ℂ)‖ ≤ ε) →
-      (∀ x, ‖fderiv ℝ (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) x‖ ≤ ε) →
+    ∃ ε > 0, ∀ ρ : (ι → ℝ) → ι → ℂ, ContDiff ℝ k (fun x ↦ ρ x - piOfRealCLM ι x) →
+      (∀ x, ‖ρ x - piOfRealCLM ι x‖ ≤ ε) →
+      (∀ x, ‖fderiv ℝ (fun x ↦ ρ x - piOfRealCLM ι x) x‖ ≤ ε) →
       ∃ e : (ι → ℂ) ≃ₘ^k⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ), ⇑e = shiftRealPoints ρ μ := by
   obtain ⟨M, hM⟩ := hμ.continuous.bounded_above_of_compact_support hμc
   obtain ⟨M', hM'⟩ :=
