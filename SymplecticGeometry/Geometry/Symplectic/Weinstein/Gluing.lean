@@ -36,9 +36,9 @@ For `w = T / 3` and the cutoff `χ = TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ w
 `φ` above on the compact set `{H ≤ 2w}`, which lies in the interior. On `{H > 2w}`, which contains
 `∂W`, `f = A + H`; on `{H < w}`, `f = φ`. Where `H ≥ w`, the field `Y` does not vanish since
 `dH(Y) = 1`, so `dφ(Y) > 0` by the gradient-like condition, and
-`df(Y) = (1 - χ) dφ(Y) + χ + χ'(H) (A + H - φ) > 0`, since `A + H - φ > 0` where `χ' ≠ 0`
-(`SymplecticGeometry.mvfderiv_add_mul_sub_apply_pos`). So `f`
-has no critical point there, and `isGradientLikeAt_of_mvfderiv_apply_pos` gives the
+`df(Y) = (1 - χ) dφ(Y) + χ + χ'(H) (A + H - φ) > 0`
+(`SymplecticGeometry.mvfderiv_add_mul_sub_apply_pos`), since `A + H - φ > 0` where `χ' ≠ 0`. So
+`f` has no critical point there, and `isGradientLikeAt_of_mvfderiv_apply_pos` gives the
 gradient-like condition near such points; near the others it is that of `φ`
 (`IsGradientLikeAt.congr_of_eventuallyEq`), and so are the critical points
 (`IsGeneralizedMorse.of_forall_eventuallyEq`). The first of these needs the field to be
@@ -137,16 +137,12 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
   -- Where `H ≥ w`, the field increases `f`.
   have hdF {x : (𝓡∂ (n + 1)).interior W} (hx : w ≤ H x) :
       0 < mvfderiv (𝓡 (n + 1)) F x (Y x) := by
-    have hval : MDifferentiableAt (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val x :=
-      ((𝓡∂ (n + 1)).contMDiff_subtypeVal_interior (n := 1) x).mdifferentiableAt one_ne_zero
-    have hHd : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) H x := (hH x).mdifferentiableAt (by simp)
-    have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := hHd.comp x hval
+    have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := (hhs x).mdifferentiableAt (by simp)
     have hpd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) p x := (hps x).mdifferentiableAt (by simp)
     -- `dh(Y) = 1`, so `Y x ≠ 0` and `dφ(Y) > 0`.
-    have hdh : mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 := by
-      have := mvfderiv_comp_apply (f := Subtype.val) (g := H) x hHd hval (Y x)
-      rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
-      exact this.trans (hHY x (hw.le.trans hx))
+    have hdh : mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 :=
+      (congr($((𝓡∂ (n + 1)).mfderiv_comp_subtypeVal_interior x
+        ((hH x).mdifferentiableAt (by simp))) (Y x))).trans (hHY x (hw.le.trans hx))
     have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
       one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
     have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
