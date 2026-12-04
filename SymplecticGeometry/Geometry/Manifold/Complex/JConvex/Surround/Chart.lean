@@ -131,6 +131,8 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
   `√(t p)`, and the derivative of `∂̄` of order `N - 1`.
 * `SymplecticGeometry.IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero`: for `N ≥ 1`, `∂̄`
   of the chart reading of such a map vanishes at each point of the core.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.fderiv_conjWirtingerDeriv_eq_zero`: for
+  `N ≥ 2`, so does the derivative of that `∂̄`.
 * `SymplecticGeometry.IsHolomorphicToOrderAlongCore.mfderiv_apply_I_smul`: for `N ≥ 1` such a
   map has a complex-linear differential at each point of the core.
 * `SymplecticGeometry.exists_modelChart`: the chart of order `N` along the disc, a partial
@@ -784,6 +786,25 @@ theorem IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero {N : ℕ}
   -- On the core `t = 0`, so the bound on `∂̄` there is `0`.
   have h₀ := (hC p₀ (mem_of_mem_nhds hU)).1
   rwa [ht, Real.sqrt_zero, zero_pow (by omega), mul_zero, norm_le_zero_iff] at h₀
+
+/-- If a partial diffeomorphism `Φ` is holomorphic to order `N ≥ 2` along the core, then at each
+point `p₀` of the core, the derivative of `∂̄` of the reading of `Φ` in the chart of `M` at `Φ p₀`
+vanishes at `p₀`. -/
+theorem IsHolomorphicToOrderAlongCore.fderiv_conjWirtingerDeriv_eq_zero {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m)) :
+    fderiv ℝ (conjWirtingerDeriv (writtenInExtChartAt
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ)) p₀ = 0 := by
+  obtain ⟨U, hU, -, -, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  have ht : (shape p₀).2 = 0 := by
+    obtain ⟨x, rfl⟩ := hp₀
+    simp
+  -- On the core `t = 0`, so the bound on `D(∂̄)` there is `0`, as `N - 1 ≥ 1`.
+  have h₁ := (hC p₀ (mem_of_mem_nhds hU)).2
+  rw [ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₁
+  exact (ContinuousLinearMap.opNorm_zero_iff _).1 (le_antisymm h₁ (norm_nonneg _))
 
 /-- A partial diffeomorphism `Φ` holomorphic to order `N ≥ 1` along the core is complex linear
 to first order there: at each point `p₀` of the core, its differential commutes with
