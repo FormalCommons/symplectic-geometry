@@ -110,6 +110,11 @@ there for the unstable set and a Morse chart. A chart `e` of `M` and `L : E ≃L
 which the coordinate field of `X` and the function `f` are the model near `e p` give the case
 `j w = e.symm (e p + L⁻¹ w)`
 (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`).
+Taking for the radial core the real core `v ↦ e.symm (e p + L⁻¹ (ι₀ (L₀ v / √a)))`, for a
+linear isometry `L₀ : F ≃ₗᵢ[ℝ] ℝᵏ`, on which the handle field is `v ↦ -v` and `f` is
+`f p - ‖v‖ ^ 2`, the hypothesis on the stable set holds, and the level parametrization describes
+the part of the stable set on or above `c` with no further hypothesis
+(`IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`).
 
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
@@ -161,6 +166,9 @@ extended radially.
   `IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`:
   where the structure is the point model near `p`, the stable set near `p` lies in the real
   core of the model.
+* `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall`:
+  for the point model read in a chart, a smooth embedding `ι` as above with
+  `stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`.
 
 ## References
 
@@ -1035,6 +1043,125 @@ theorem eventually_mem_image_modelDisc_of_mpullback_eventuallyEq
       hwX).symm
   · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm.map_nhds_eq hep,
       e.left_inv hpe]
+
+/-- In a chart in which the structure is the point model, the core read through a linear isometry
+`L : F ≃ₗᵢ[ℝ] ℝᵏ` and rescaled by `1 / √a`, `v ↦ e.symm (e p + L'⁻¹ (ι₀ (L v / √a)))`, is a radial
+core around `p` for the field `v ↦ -v`, on which `f` reads as `f p - ‖v‖ ^ 2`, and near `p` the
+stable set of `p` lies in it. -/
+private theorem exists_radialCore_of_mpullback_eventuallyEq
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M)
+    (hpe : p ∈ e.source) (L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)]
+      fun z ↦ L'.symm (modelHandleField k m (L' (z - e p))))
+    (hf : ∀ᶠ x in 𝓝 p, f x = f p + modelHandle k m a b (L' (e x - e p))) (ha : 0 < a)
+    (hb : 0 < b) (L : F ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin k)) :
+    ∃ (j : F → M) (r₀ : ℝ), 0 < r₀ ∧ ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀) ∧
+      InjOn j (ball 0 r₀) ∧ (∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v)) ∧
+      (∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-(1 : ℝ) • v)) ∧
+      (∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) ∧ j 0 = p ∧
+      ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀ := by
+  have he1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
+    IsManifold.maximalAtlas_subset_of_le (by norm_cast) he
+  have hsa : 0 < √a := Real.sqrt_pos.2 ha
+  -- The core, rescaled so that `f` reads as `f p - ‖v‖ ^ 2` on it: `ℓ v = L'⁻¹ (ι₀ (L v / √a))`.
+  set ℓ : F →L[ℝ] E := (L'.symm : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] E) ∘L
+    modelDisc k m ∘L ((√a)⁻¹ • (L.toContinuousLinearEquiv : F →L[ℝ] EuclideanSpace ℝ (Fin k)))
+  have hℓ (v : F) : L' (ℓ v) = modelDisc k m ((√a)⁻¹ • L v) := by simp [ℓ]
+  have hℓinj : Injective ℓ := fun v v' h ↦ by
+    have h' := congrArg L' h
+    rw [hℓ, hℓ] at h'
+    exact L.injective (smul_right_injective _ (inv_ne_zero hsa.ne') (modelDisc_injective h'))
+  have hℓf (v : F) : modelHandle k m a b (L' (ℓ v)) = -‖v‖ ^ 2 := by
+    rw [hℓ, modelHandle_modelDisc, norm_smul, L.norm_map, norm_inv, Real.norm_of_nonneg hsa.le,
+      mul_pow, inv_pow, Real.sq_sqrt ha.le, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
+  -- The set of points of `e.target` where the structure reads as the point model.
+  have hep : e p ∈ e.target := e.map_source hpe
+  have hfe : ∀ᶠ z in 𝓝 (e p), f (e.symm z) = f p + modelHandle k m a b (L' (z - e p)) := by
+    have hs := (e.continuousAt_symm hep).tendsto
+    rw [e.left_inv hpe] at hs
+    filter_upwards [hs.eventually hf, e.open_target.mem_nhds hep] with z hz hzt
+    rw [hz, e.right_inv hzt]
+  have hT : {z | z ∈ e.target ∧
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X z = L'.symm (modelHandleField k m
+        (L' (z - e p))) ∧ f (e.symm z) = f p + modelHandle k m a b (L' (z - e p))} ∈ 𝓝 (e p) :=
+    (show ∀ᶠ z in 𝓝 (e p), z ∈ e.target from e.open_target.mem_nhds hep).and (hX.and hfe)
+  have hU : (fun v ↦ e p + ℓ v) ⁻¹' _ ∈ 𝓝 0 :=
+    (continuous_const.add ℓ.continuous).continuousAt.preimage_mem_nhds
+      ((congrArg 𝓝 (by simp)).le hT)
+  obtain ⟨r₀, hr₀, hr₀U⟩ := Metric.mem_nhds_iff.1 hU
+  set j : F → M := fun v ↦ e.symm (e p + ℓ v)
+  have hjd' (v : F) (hv : v ∈ ball (0 : F) r₀) : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E) j v
+      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (e p + ℓ v)).comp ℓ) :=
+    (mdifferentiableAt_symm_of_mem_maximalAtlas he1 (hr₀U hv).1).hasMFDerivAt.comp v
+      ((ℓ.hasFDerivAt.const_add (e p)).hasMFDerivAt)
+  have hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀) :=
+    (contMDiffOn_symm_of_mem_maximalAtlas he).comp
+      (contDiff_const.add ℓ.contDiff).contMDiff.contMDiffOn fun v hv ↦ (hr₀U hv).1
+  have hjinj : InjOn j (ball 0 r₀) := fun v hv v' hv' h ↦
+    hℓinj (add_left_cancel (e.symm.injOn (by rw [e.symm_source]; exact (hr₀U hv).1)
+      (by rw [e.symm_source]; exact (hr₀U hv').1) h))
+  have hjd (v : F) (hv : v ∈ ball (0 : F) r₀) :
+      Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v) := by
+    rw [(hjd' v hv).mfderiv, ContinuousLinearMap.coe_comp]
+    exact (isInvertible_mfderiv_chart_symm he1 (hr₀U hv).1).injective.comp hℓinj
+  have hjX (v : F) (hv : v ∈ ball (0 : F) r₀) :
+      X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-(1 : ℝ) • v) := by
+    obtain ⟨hvt, hvX, -⟩ := hr₀U hv
+    rw [add_sub_cancel_left, hℓ, modelHandleField_modelDisc, ← smul_neg, ← map_neg, ← hℓ,
+      L'.symm_apply_apply] at hvX
+    rw [(hjd' v hv).mfderiv, neg_one_smul]
+    exact ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he1 hvt) X _).1
+      hvX).symm
+  have hjf (v : F) (hv : v ∈ ball (0 : F) r₀) : f (j v) = f p - ‖v‖ ^ 2 := by
+    rw [(hr₀U hv).2.2, add_sub_cancel_left, hℓf, ← sub_eq_add_neg]
+  have hjp : j 0 = p := by simp [j, e.left_inv hpe]
+  -- Near `p` the stable set lies in the core.
+  have hcore : ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀ := by
+    filter_upwards [hW.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq he1 hpe L' hX hf
+      ha hb (div_pos hr₀ hsa)] with y hy hys
+    obtain ⟨x, hx, rfl⟩ := hy hys
+    refine ⟨√a • L.symm x, ?_, ?_⟩
+    · rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg hsa.le, L.symm.norm_map]
+      rw [mem_ball_zero_iff, lt_div_iff₀ hsa] at hx
+      linarith
+    · have : ℓ (√a • L.symm x) = L'.symm (modelDisc k m x) := by
+        rw [L'.eq_symm_apply, hℓ, L.map_smul, smul_smul, inv_mul_cancel₀ hsa.ne', one_smul,
+          L.apply_symm_apply]
+      simp only [j, this]
+  exact ⟨j, r₀, hr₀, hj, hjinj, hjd, hjX, hjf, hjp, hcore⟩
+
+/-- **The level parametrization of the stable disc of the point model.** Let `e` be a smooth
+chart of `M` with `p` in its source, and `L' : E ≃L[ℝ] ℂᵏ × ℂᵐ` such that, near `e p`, the
+coordinate field of `X` in `e` is `z ↦ L'⁻¹ (A (L' (z - e p)))` for the handle field
+`A = modelHandleField k m`, and near `p`, `f x = f p + modelHandle k m a b (L' (e x - e p))`,
+with `0 < a` and `0 < b`. Let `L : F ≃ₗᵢ[ℝ] ℝᵏ` be a linear isometry, and let `c' < c < f p`
+with no critical point of `f` in `f ⁻¹' Ico c' (f p)`. There are a smooth embedding `ι : F → M`
+with `ι 0 = p` and a radius `1 < r` such that `ι '' ball 0 r` lies in the stable set of `p`,
+`f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` on `ball 0 r`, `f ∘ ι` is strictly decreasing along each
+ray from `0`, and the part of the stable set of `p` on or above the level `c` is
+`ι '' closedBall 0 1`. -/
+theorem exists_isSmoothEmbedding_stableSet_inter_preimage_Ici_eq_image_closedBall
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) (⊤ : ℕ∞) M)
+    (hpe : p ∈ e.source) (L' : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)]
+      fun z ↦ L'.symm (modelHandleField k m (L' (z - e p))))
+    (hf : ∀ᶠ x in 𝓝 p, f x = f p + modelHandle k m a b (L' (e x - e p))) (ha : 0 < a)
+    (hb : 0 < b) (L : F ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin k)) {c c' : ℝ}
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hcc : c' < c) (hcp : c < f p) :
+    ∃ (ι : F → M) (r : ℝ), Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι ∧ ι 0 = p ∧
+      1 < r ∧ ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
+      (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧
+      (∀ x, x ≠ 0 → StrictAntiOn (fun s : ℝ ↦ f (ι (s • x))) (Ici 0)) ∧
+      hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1 := by
+  have : FiniteDimensional ℝ F := L.symm.toLinearEquiv.finiteDimensional
+  obtain ⟨j, r₀, hr₀, hj, hjinj, hjd, hjX, hjf, hjp, hcore⟩ :=
+    hW.exists_radialCore_of_mpullback_eventuallyEq he hpe L' hX hf ha hb L
+  obtain ⟨ι, r, hι, hι0, hr1, hιs, hιf, hanti, hιc⟩ :=
+    hW.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq hj hjinj hjd hjX hjf hjp hr₀
+      one_pos hc hcc hcp
+  exact ⟨ι, r, hι, hι0, hr1, hιs, hιf, hanti, hιc hcore⟩
 
 end PointModel
 
