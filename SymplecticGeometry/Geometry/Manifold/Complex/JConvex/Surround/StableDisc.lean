@@ -13,8 +13,11 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Topology.MetricSpace.Ball
+import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
 # The stable disc of the Stein gradient of the surrounding
@@ -209,44 +212,26 @@ private theorem eq_zero_of_mvfderiv_eq_zero_of_eq_radial {ι : F → M}
     (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
     {σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
       𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)}
-    {ψ : M → ℝ} (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
+    {ψ : M → ℝ} (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) {g : ℝ → ℝ}
     (hg' : ∀ t, 0 < deriv g t) {a : ℝ} (ha : 0 < a) {O : Set M} (hO : IsOpen O)
     (hrad : ∀ z, ι (L (σ z)) ∈ O → ψ (ι (L (σ z))) = g (-(a * ‖z‖ ^ 2)))
     {z : EuclideanSpace ℝ (Fin k)} (hz : ι (L (σ z)) ∈ O)
     (hdψ : mvfderiv 𝓘(ℝ, E) ψ (ι (L (σ z))) = 0) : z = 0 := by
-  have hψd := hψ.mdifferentiableAt (x := ι (L (σ z))) (by simp)
-  have hιd := hι.mdifferentiableAt (x := L (σ z)) (by simp)
-  -- `ψ ∘ ι ∘ L ∘ σ` has derivative `0` at `z`.
-  have hψι : HasFDerivAt (ψ ∘ ι) (0 : F →L[ℝ] ℝ) (L (σ z)) := by
-    have h0 : fderiv ℝ (ψ ∘ ι) (L (σ z)) = 0 := by
-      ext v
-      have h1 := DFunLike.congr_fun (mvfderiv_eq_fderiv (𝕜 := ℝ) (f := ψ ∘ ι)
-        (x := L (σ z))) v
-      rw [mvfderiv_comp _ hψd hιd, hdψ] at h1
-      -- `NormedSpace.fromTangentSpace` is the identity of `F`.
-      exact h1.symm
-    exact h0 ▸ (mdifferentiableAt_iff_differentiableAt.1 (hψd.comp _ hιd)).hasFDerivAt
-  have hLσ : DifferentiableAt ℝ (fun w : EuclideanSpace ℝ (Fin k) ↦ L (σ w)) z :=
-    L.toContinuousLinearEquiv.differentiableAt.comp z
-      (mdifferentiableAt_iff_differentiableAt.1 (σ.mdifferentiable (by simp) z))
-  have hH := hψι.comp z hLσ.hasFDerivAt
-  rw [ContinuousLinearMap.zero_comp] at hH
-  -- So the radial function has derivative `0` at `z`, while its derivative at `z` sends `z` to
-  -- `-2 a g' ‖z‖²`.
-  have hcont : Continuous fun w : EuclideanSpace ℝ (Fin k) ↦ ι (L (σ w)) :=
-    hι.continuous.comp (L.continuous.comp σ.continuous)
-  have hHR : (fun w ↦ ψ (ι (L (σ w)))) =ᶠ[𝓝 z] fun w ↦ g (-(a * ‖w‖ ^ 2)) :=
-    Filter.mem_of_superset ((hO.preimage hcont).mem_nhds hz) fun w hw ↦ hrad w hw
-  have hR := (hg.differentiable (by simp) (-(a * ‖z‖ ^ 2))).hasDerivAt.comp_hasFDerivAt z
-    (((hasStrictFDerivAt_norm_sq z).hasFDerivAt.const_mul a).neg)
-  have huniq := congrArg (· z) ((hH.congr_of_eventuallyEq hHR.symm).unique hR)
-  simp only [zero_apply, smul_apply, _root_.neg_apply, innerSL_apply_apply,
-    real_inner_self_eq_norm_sq, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat] at huniq
-  have hz2 : ‖z‖ ^ 2 = 0 := by
-    rcases mul_eq_zero.1 huniq.symm with h | h
-    · exact absurd h (hg' _).ne'
-    · nlinarith
-  simpa using hz2
+  have hLσ : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ fun w ↦ ι (L (σ w)) :=
+    hι.comp (L.toContinuousLinearEquiv.contDiff.contMDiff.comp σ.contMDiff)
+  -- `z` is a critical point of `ψ ∘ ι ∘ L ∘ σ`, which is the radial function near `z`.
+  have hc := mem_criticalPoints_comp (hψ.mdifferentiableAt (by simp))
+    (hLσ.mdifferentiableAt (by simp) (x := z)) (mem_criticalPoints.2 hdψ)
+  have heq : (ψ ∘ fun w ↦ ι (L (σ w))) =ᶠ[𝓝 z] g ∘ (fun t ↦ -(a * t)) ∘ fun w ↦ ‖w‖ ^ 2 :=
+    Filter.mem_of_superset ((hO.preimage hLσ.continuous).mem_nhds hz) fun w hw ↦ hrad w hw
+  have hn := (hasStrictFDerivAt_norm_sq z).differentiableAt
+  have hn' : DifferentiableAt ℝ ((fun t ↦ -(a * t)) ∘ fun w ↦ ‖w‖ ^ 2) z :=
+    (differentiableAt_id.const_mul a).neg.comp z hn
+  rw [heq.mem_criticalPoints_iff, mem_criticalPoints_scalar_comp_iff hn'.mdifferentiableAt
+      (hg' _).ne',
+    mem_criticalPoints_scalar_comp_iff hn.mdifferentiableAt (by simp [ha.ne']),
+    mem_criticalPoints_iff_fderiv_eq_zero, fderiv_norm_sq_eq_zero_iff] at hc
+  exact hc
 
 /-- **The disc lies in the stable set of the Stein gradient of the surrounding.** Let
 `Φ : ℂᵏ × ℂᵐ → M` be a smooth partial diffeomorphism holomorphic to order `N ≥ 2` along the core,
@@ -316,7 +301,8 @@ theorem exists_isMIntegralCurveOn_dCLiouvilleField_tendsto_of_eqOn_comp_symm
   refine exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv hU
     (fun y _ ↦ (hιc.of_le (by simp)).contMDiffAt)
     (fun y _ ↦ isDiffImmersionAt_iff.1 (hι.isImmersion.isDiffImmersionAt (by simp) y))
-    (fun y hy ↦ (contMDiffAt_dCLiouvilleField (hψ _ hy.2)).of_le (by simp))
+    (fun y hy ↦ (contMDiffAt_dCLiouvilleField
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure (hψ _ hy.2))).of_le (by simp))
     (fun y hy ↦ dCLiouvilleField_mem_range_mfderiv_of_eventuallyEq_comp_symm hΦ hN hval
       (hιc.mdifferentiableAt (by simp)) (hψ _ hy.2) hg
       (hψg.eventuallyEq_of_mem (hO.mem_nhds hy.1)))
@@ -325,8 +311,9 @@ theorem exists_isMIntegralCurveOn_dCLiouvilleField_tendsto_of_eqOn_comp_symm
   -- A zero of the Liouville field on the disc is a critical point of `ψ`, and the only one of
   -- `ψ ∘ ι ∘ L ∘ σ`, the radial function `z ↦ g (-(a ‖z‖²))`, is `0`.
   obtain ⟨z, rfl⟩ : ∃ z, L (σ z) = y := ⟨σ.symm (L.symm y), by simp⟩
-  rw [eq_zero_of_mvfderiv_eq_zero_of_eq_radial hιc ψ.contMDiff (hg.of_le (by norm_num)) hg' ha hO
-    hrad (hBU hy).1 (mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero (hψ _ (hBU hy).2) h), hσ0,
+  rw [eq_zero_of_mvfderiv_eq_zero_of_eq_radial hιc ψ.contMDiff hg' ha hO
+    hrad (hBU hy).1 (mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure (hψ _ (hBU hy).2)) h), hσ0,
     map_zero]
 
 end SymplecticGeometry
