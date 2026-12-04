@@ -25,16 +25,15 @@ function.
 
 * `TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`: integration by parts,
   `∫ v * ∂̄θ(e) = -∫ θ * ∂̄v(e)`.
+* `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg`: the conjugate statement for `∂`,
+  `∫ ∂ₑg * conj w = -∫ g * conj (∂̄ₑw)` for `C¹` functions `g`, `w`, one of them compactly
+  supported, through Tau Ceti's `TauCeti.conjWirtingerDeriv_conj_comp_apply`.
 
-The proof applies Tau Ceti's
+The proof of the first applies Tau Ceti's
 `TauCeti.integral_bilinear_fderiv_right_eq_neg_left_of_hasCompactSupport`
 (`TauCeti/Analysis/Calculus/LineDeriv/IntegrationByParts.lean`) in the two real directions `e`
 and `I • e`. The first step, which replaces `v` by a globally `C¹` function agreeing with it near
 the support of `θ`, adapts the proof of that same lemma.
-
-* `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg`: the conjugate statement for `∂`,
-  `∫ ∂ₑg * conj w = -∫ g * conj (∂̄ₑw)` for `C¹` functions `g`, `w`, one of them compactly
-  supported, through Tau Ceti's `TauCeti.conjWirtingerDeriv_conj_comp_apply`.
 
 ## References
 

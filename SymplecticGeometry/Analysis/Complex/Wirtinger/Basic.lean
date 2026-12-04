@@ -59,10 +59,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   functions, `∂(h⁻¹) = -∂h / h²`, and the quotient rule `∂(f / h) = (∂f h - f ∂h) / h²`, where
   `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
   Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
-* `TauCeti.wirtingerDeriv_cexp_apply`: the chain rule `∂(exp ∘ g) = exp (g x) ∂g`.
 * `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
   for `\bar∂`; the first is the scalar case of Tau Ceti's `TauCeti.conjWirtingerDeriv_ringInverse`,
   the second follows from it and `TauCeti.conjWirtingerDeriv_smul_apply`.
+* `TauCeti.wirtingerDeriv_cexp_apply`: the chain rule `∂(exp ∘ g) = exp (g x) ∂g`.
 * `TauCeti.norm_conjWirtingerDeriv_inv_le`: so `‖\bar∂(h⁻¹)(x)‖ ≤ ‖(h x)⁻¹‖² ‖\bar∂h(x)‖`.
 * `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
   `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
