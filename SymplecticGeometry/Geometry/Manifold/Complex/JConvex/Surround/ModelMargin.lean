@@ -739,15 +739,15 @@ theorem eq_zero_of_fderiv_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100))
   -- combination of `64` and of a value of `g₀'`, hence positive, and `t ≥ r₀² - τ > 0`.
   exfalso
   have hev := bentSurroundLevel_eventuallyEq hγ (hl.trans (by positivity))
-  set H : ℝ × ℝ → ℝ := fun q ↦ smoothedMax 1 (64 * q.2 - 1 * q.1) (g₀ (bentHandleLevel γ q))
+  set H : ℝ × ℝ → ℝ := fun q ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentHandleLevel γ q))
   have hF : bentSurroundMax k m γ g₀ =ᶠ[𝓝 p] H ∘ shape := by
     filter_upwards [hev.comp_tendsto continuous_shape.continuousAt] with x hx
     simp only [Function.comp_apply] at hx
-    simp only [H, Function.comp_apply, bentSurroundMax_def, modelHandle_def, hx]
+    simp only [H, Function.comp_apply, bentSurroundMax_def, modelHandle_def, hx, one_mul]
   have hHd : DifferentiableAt ℝ (bentHandleLevel γ) (shape p) :=
     (contDiff_bentHandleLevel hγ).differentiable (by simp) _
   have hf := ((hasFDerivAt_snd (𝕜 := ℝ) (p := shape p)).const_mul 64).sub
-    ((hasFDerivAt_fst (𝕜 := ℝ) (p := shape p)).const_mul 1)
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := shape p))
   have hg := (hg₀ _).hasDerivAt.comp_hasFDerivAt (shape p) hHd.hasFDerivAt
   refine absurd (hF.fderiv_eq.symm.trans hd)
     (fderiv_comp_shape_ne_zero (hf.differentiableAt.smoothedMax hg.differentiableAt 1) ?_ ?_)
@@ -756,9 +756,8 @@ theorem eq_zero_of_fderiv_bentSurroundMax_eq_zero (hγ : γ ∈ Ioc 0 (1 / 100))
     have hr₀ := (axisTurnRadius_mul_bentHandleScale_pos hγ).le
     rw [bentHandleLevel_def] at hb
     nlinarith
-  · refine (fderiv_smoothedMax_apply_pos (v := ((0 : ℝ), (1 : ℝ))) hf hg ?_ ?_).ne'
-    · simp
-    · simpa [fderiv_bentHandleLevel_apply hγ] using hg₀' (bentHandleLevel γ (shape p))
+  · exact (fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos (by norm_num) (hg₀ _) hHd
+      (hg₀' _) (by simp [fderiv_bentHandleLevel_apply hγ])).ne'
 
 /-- **The level `-1` of the surrounding function inside the bent hypersurface is regular.** For
 `γ ∈ (0, 1 / 100]`, `0 < τ`, `g₀` differentiable with `0 < g₀'` everywhere and

@@ -528,15 +528,21 @@ theorem fderiv_shape_snd_apply (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpa
   rw [shape_snd_eq, ((HasFDerivAt.sum fun j _ ↦ h j).add h₂).fderiv]
   simp [coordCLM_apply, PiLp.inner_apply, Complex.re_sum, Finset.mul_sum, mul_add, mul_assoc]
 
+/-- On `p` itself, the differentials of `s` and `t` at `p` take the values `2 s` and `2 t`. -/
+theorem fderiv_shape_apply_self (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (fderiv ℝ (fun q ↦ (shape q).1) p p, fderiv ℝ (fun q ↦ (shape q).2) p p) =
+      (2 * (shape p).1, 2 * (shape p).2) := by
+  rw [fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst, shape_snd,
+    ← RCLike.re_to_complex, inner_self_eq_norm_sq]
+  simp only [← sq]
+
 /-- The differential of `t = |y|² + |w|²` at `p` is nonzero where `t p ≠ 0`: it takes the value
 `2 t p` on `p`. -/
 theorem fderiv_shape_snd_ne_zero {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hp : (shape p).2 ≠ 0) : fderiv ℝ (fun q ↦ (shape q).2) p ≠ 0 := by
   intro h0
-  have h := fderiv_shape_snd_apply p p
-  rw [h0, zero_apply, ← RCLike.re_to_complex, inner_self_eq_norm_sq] at h
-  have ht := shape_snd p
-  simp only [← sq] at h
+  have h := (Prod.mk.inj (fderiv_shape_apply_self p)).2
+  rw [h0, zero_apply] at h
   exact hp (by linarith)
 
 /-- The differential of `shape` at `p` is the pair of the differentials of `s` and of `t`. -/
@@ -568,14 +574,6 @@ theorem fderiv_shape_apply_modelDisc_modelDiscProj
       (2 * (shape p).1, 0) := by
   rw [fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst]
   simp [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply, ← sq]
-
-/-- On `p` itself, the differentials of `s` and `t` at `p` take the values `2 s` and `2 t`. -/
-theorem fderiv_shape_apply_self (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    (fderiv ℝ (fun q ↦ (shape q).1) p p, fderiv ℝ (fun q ↦ (shape q).2) p p) =
-      (2 * (shape p).1, 2 * (shape p).2) := by
-  rw [fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst, shape_snd,
-    ← RCLike.re_to_complex, inner_self_eq_norm_sq]
-  simp only [← sq]
 
 /-- Off the real part, on `p - ι₀ (π₀ p)`, the differentials of `s` and `t` at `p` take the
 values `0` and `2 t`. -/
