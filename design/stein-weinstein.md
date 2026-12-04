@@ -508,7 +508,7 @@ containing `ι '' closedBall 0 1`:
   `ψ ≤ h ∘ φ` nor `W ⊆ {ψ ≤ 0}` is asked; see *Comparison with `φ`*
   below.
 - `IsJOrthogonallyAttached.exists_surround_critical`: moreover, every
-  critical point `x ∈ U` of `ψ` with `ψ x ≤ 0` is `ι 0` or a critical point
+  critical point `x` of `ψ` with `ψ x ≤ 0` is `ι 0` or a critical point
   of `φ` near which `ψ = h ∘ φ`, for the `h` of the statement; `ι 0` is
   a nondegenerate critical point of `ψ`
   (`TauCeti.IsManifoldNondegenerateCriticalPoint`) with
@@ -13513,10 +13513,19 @@ containing `ι '' closedBall 0 1`:
     - `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`;
     - every `x` with `f x ≤ 0` has `f =ᶠ[𝓝 x] θ'`, or `x ∈ Φ '' H γ` and
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
+    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι (σ 0)`,
+      or lies in `criticalPoints 𝓘(ℝ, E) φ` with `f =ᶠ[𝓝 x] φ`. Proof: by
+      the previous item. Where `f = θ'` near `x`, `θ'` has no critical
+      point on `W₁` and `θ` none on `W₀`, so off them
+      `f = θ' = θ = φ` near `x`. Otherwise `Φ.symm x` is a critical
+      point of `Ψ` in `H γ` with `Ψ ≤ -1`, which is `0` (row 14d8),
+      and `Φ 0 = ι (σ 0)`;
     - for `h y = g (y - 1) - g (-1)`: `h 0 = 0`, `∀ y, 0 < deriv h y`,
       `∀ y, 0 ≤ iteratedDeriv 2 h y`, `ContDiff ℝ ∞ h`, and `h ∘ f`
       strictly plurisubharmonic at every point of `{x | f x ≤ 0}`;
-    - `0` is a regular value of `f`;
+    - `0` is a regular value of `f`, by the classification: `ι (σ 0)`
+      lies in the disc, so `f < 0` there, and `0` is a regular value
+      of `φ`;
     - `ι '' closedBall 0 1 ⊆ {x | f x < 0}`.
     `exists_surround` is then `ψ = h ∘ f`, and 14e reads `ψ` near `ι 0`
     through `Φ`, where `Ψ = e ∘ Ψst` with `0 < e'` and every critical
@@ -13839,15 +13848,11 @@ of `H γ`. So `O` is the image under `Φ` of the interior of
 `H γ ∩ {p | t p < t₀}`, and `k₁ y = h (1 + e y)`. 14e's nondegeneracy,
 index and radial monotonicity at `ι 0` follow from this, since
 `Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
-and `-s` on the core. The classification is the case split of the
-proof in 14d20 that `0` is a regular value of `f`. A critical point
-of `ψ = h ∘ f` is one of `f`, as `h' > 0`
-(`TauCeti.mem_criticalPoints_scalar_comp_iff`). By 14d20, near a point
-of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`. In
-the first case `θ'` has no critical point on `W₁` and `θ` none on
-`W₀`, so off them `f = θ' = θ = φ` near `x`. In the second,
-`Φ.symm x` is a critical point of `Ψ` in `H γ` with `Ψ ≤ -1`,
-which is `0` (row 14d8), and `Φ 0 = ι (L (σ 0)) = ι 0`. This answers
+and `-s` on the core. The classification is that of the critical
+points of `f` in 14d20: a critical point of `ψ = h ∘ f` is one of
+`f`, as `h' > 0` (`TauCeti.mem_criticalPoints_scalar_comp_iff`),
+`ι (L (σ 0)) = ι 0`, and `f =ᶠ[𝓝 x] φ` gives `ψ =ᶠ[𝓝 x] h ∘ φ`
+(`Filter.EventuallyEq.fun_comp`). This answers
 the note of the review of #6050 that 14e repeats steps 1–3. 14d and
 14e (#4960, #4962) keep their statements; 14d follows from 14f. 14e
 takes all it needs from 14f, as the entry of `Surround/Basic.lean` says.
@@ -14008,8 +14013,10 @@ steps 3, 4 and 6 use.
 *Row 19g (Lemma 8.7): a Stein germ along a disc in the stable set.* In
 `Geometry/Manifold/Complex/JConvex/DiscGerm.lean`, on a complex
 manifold `M` modelled on `E`, as for `dCLiouvilleField`
-(`Weinstein/OfStein.lean`), and `F` a finite-dimensional real inner
-product space:
+(`Weinstein/OfStein.lean`), and `F` a finite-dimensional real normed
+space (no inner product is needed: the closed ball below is that of
+the norm, and the steps below choose inner products only on normal
+spaces):
 
 ```lean
 theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
@@ -14024,6 +14031,8 @@ theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_d
     (hφ₀ : ∀ y ∈ O, IsManifoldStrictlyPlurisubharmonicAt E φ₀ y)
     (hφ₀f : ∀ x, ι x ∈ O → φ₀ (ι x) = f (ι x) ∧
       dCLiouvilleField φ₀ (ι x) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x))
+    (hφ₀J : ∀ x, ι x ∈ O → ∀ u : F, mvfderiv 𝓘(ℝ, E) φ₀ (ι x)
+      ((ofComplexManifold E M).toEndomorphism (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) = 0)
     (hY0 : ∀ x ∈ closedBall (0 : F) 1, Y x = 0 → ι x ∈ O)
     {L : Set M} (hL : IsCompact L) (hLO : L ⊆ O) :
     ∃ (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (V : Set M), IsOpen V ∧ ι '' closedBall 0 1 ⊆ V ∧
@@ -14036,28 +14045,243 @@ theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_d
 `Y` is the field of the disc read through `ι` (row 18f1 makes `X`
 tangent to it); its zeros lie in `O`, where `φ₀` already has the
 prescribed germ. In step 5, `φ₀` is `φ` on an open set around the
-sphere and `φ p + Q` read through the chart on `B'`, `O` is the union
-of those two open sets, and `L` is a compact neighbourhood, inside `O`,
-of the sphere and `p`. The building issue writes the statement with the
-names that rows 8 and 14a give, and keeps its hypotheses. For `F = 0`
-the disc is `{p}`, which lies in `O`, and `φ₀` serves. Proof: off `O` the
-field `Y` is not zero and raises `f ∘ ι`, so it is the gradient of
-`f ∘ ι` for a metric `g` on the disc that is that of `ω_φ₀(·, J ·)` near
-the points in `O` (a metric of the form `df ⊗ df / df(Y) + h` on the
-complement of `Y`, glued by a partition of unity; gradient-like fields
-form a convex cone). In a chart along the totally real disc (row 14a),
-the function `f ∘ π + ½ ⟨A y, y⟩`, with `A` read off `g` so that the
-Kähler metric restricts to `g` on the tangent spaces of the disc and
-makes the normal directions of the chart orthogonal to them, is
-strictly plurisubharmonic near the disc for `A` large in the directions
-off `J (tangent)`, and its Stein gradient at the points of the disc is
-the `g`-gradient of `f ∘ ι`, that is `Y`. Near the points in `O` the
-chart's normal directions are taken orthogonal to the tangent spaces
-for the Kähler metric of `φ₀`, so that both functions have the same
-value and differential at the points of the disc there, and row 14d17
-(`exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`) glues the
-new function to `φ₀` near `L`. The building issue checks this
-construction against the book's Lemma 8.7. Expected size: 400 lines.
+sphere and `φ p + Q` read through the chart on `B'`, joined by cut-offs
+with disjoint supports, `O` is the union of those two open sets, and
+`L` is a compact neighbourhood, inside `O`, of the sphere and `p`. The
+building issue writes the statement with the names that rows 8 and 14a
+give, and keeps its hypotheses. For `F = 0` the disc is `{p}`, which
+lies in `O`, and `φ₀` serves.
+
+The hypothesis `hφ₀J` is new (#13829): `λ_φ₀ = -dφ₀ ∘ J` pulls back to
+`0` along the disc where the disc is in `O`. Step 5 satisfies it: there
+`(ω, X)` is the Stein structure of `φ₀`, so `λ_φ₀ = ι_X ω`, `X` is
+tangent to the disc, and the disc is isotropic for `ω` (row 15d). The
+construction below needs it in the band where the new function is
+joined to `φ₀`. Along the disc, the field condition forces the pulled
+back form `α = ι^* λ` to satisfy `ι_Y dα = α`. The construction makes
+`α = 0` along the whole disc, and a combination with variable weights
+of two solutions of that equation is in general not one, so the `α` of
+`φ₀` has to vanish where the new function is joined to it. Whether the book's Lemma 8.7 has this
+hypothesis was not checked here, since the book's text was not at
+hand; the building issue of row 19g checks it and, if the book has no
+such hypothesis, records the difference in `ERRATA.md`.
+
+*Why the earlier sketch is replaced (#13829).* At a point where `φ` is
+strictly plurisubharmonic, `dCLiouvilleField φ` is fixed by
+`ω_φ(X, J w) = dφ(w)` for all `w`, and `ω_φ` there depends on the
+second derivatives of `φ`. So two functions with the same value and
+differential along the disc can have different Liouville fields there,
+and row 14d17's `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`,
+which gives no control of the field on the band `W \ V`, cannot be the
+gluing step. The rows below glue by sums `φ₁ + ∑ ρᵢ * qᵢ` in which every
+`qᵢ` vanishes with its differential along the disc. At a point of the
+disc the forms then combine linearly, `ω` of the sum being
+`(1 - ∑ ρᵢ) ω_φ₁ + ∑ ρᵢ ω_(φ₁ + qᵢ)`, and both the condition on the
+field and strict plurisubharmonicity are kept by such convex
+combinations. Strict plurisubharmonicity near the disc then follows by
+openness. Nor is a metric on the disc for which `Y` is a gradient
+needed: the conditions above are pointwise, and where `Y ≠ 0` the
+normal part of the Hessian can be solved for directly (row 19g2). The
+normal directions are those of Mathlib's slice charts of an embedding
+(`Manifold.IsImmersionAtOfComplement`, as in row 14a's
+`Immersion/Slice.lean`), not Tau Ceti's `IsAdaptedChart`, whose normal
+space has the dimension of the disc. Every function is made global with
+Mathlib's `contMDiff_of_tsupport`, the cut-offs being finite sums of
+smooth bump functions, as in row 14a, since `M` is only Hausdorff.
+
+Below, `ω φ` abbreviates `mextDerivₗ 𝓘(ℝ, E) 1
+((ofComplexManifold E M).covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0
+(SmoothForm.ofFunction φ)))` and `J x` abbreviates
+`(ofComplexManifold E M).toEndomorphism x`; the building issues write
+them out, as `apply_dCLiouvilleField_toEndomorphism` does.
+
+*Row 19g1: the Liouville field of a sum that changes only to second
+order.* In `Geometry/Manifold/Complex/JConvex/LiouvilleField.lean`, in
+`SymplecticGeometry`, with `[FiniteDimensional ℂ E]`:
+
+```lean
+theorem dCLiouvilleField_eq_of_forall {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) {v : TangentSpace 𝓘(ℝ, E) x}
+    (hv : ∀ w, (ω φ).val x ![v, J x w] = mvfderiv 𝓘(ℝ, E) φ x w) :
+    dCLiouvilleField φ x = v
+
+theorem mextDerivₗ_covectorComplexStructure_mul_apply_of_eq_zero
+    {ρ q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hq : q x = 0) (hdq : mvfderiv 𝓘(ℝ, E) q x = 0) :
+    (ω (ρ * q)).val x = ρ x • (ω q).val x
+
+theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
+    {α : Type*} {s : Finset α} {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ρ q : α → C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    {x : M} {v : TangentSpace 𝓘(ℝ, E) x}
+    (hρ : ∀ i ∈ s, 0 ≤ ρ i x) (hρ1 : ∑ i ∈ s, ρ i x ≤ 1)
+    (hq : ∀ i ∈ s, x ∈ tsupport (ρ i) → q i x = 0 ∧ mvfderiv 𝓘(ℝ, E) (q i) x = 0)
+    (h₁ : ∑ i ∈ s, ρ i x < 1 →
+      IsManifoldStrictlyPlurisubharmonicAt E φ₁ x ∧ dCLiouvilleField φ₁ x = v)
+    (hi : ∀ i ∈ s, 0 < ρ i x →
+      IsManifoldStrictlyPlurisubharmonicAt E (φ₁ + q i) x ∧ dCLiouvilleField (φ₁ + q i) x = v) :
+    IsManifoldStrictlyPlurisubharmonicAt E (φ₁ + ∑ i ∈ s, ρ i * q i) x ∧
+      dCLiouvilleField (φ₁ + ∑ i ∈ s, ρ i * q i) x = v
+```
+
+The first is the injectivity of the flat map of `ω_φ` at `x`
+(`isInvertible_flat_mextDerivₗ_covectorComplexStructure`) with
+`apply_dCLiouvilleField_toEndomorphism`. The second is Tau Ceti's
+Leibniz rules, `mextDeriv_ofFunction_mul` for `d(ρ q)`, which gives
+`λ_(ρ q) = ρ λ_q + q λ_ρ`, and `mextDerivₗ_funSMulₗ_apply` for `d` of
+each term: at `x` the terms with `q x`, `dq x` and `λ_q x` vanish. The third
+follows from them, `mextDerivₗ` and `covectorComplexStructure` being
+linear, with `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` for
+the convex combination; a term with `x ∉ tsupport (ρ i)` vanishes near
+`x` and so adds nothing to `ω` at `x`. Expected size: 250 lines.
+
+*Row 19g2: the normal Hessian.* In
+`LinearAlgebra/TotallyReal/NormalHessian.lean`, in `SymplecticGeometry`,
+pointwise linear algebra on a complex space `E`, seen as a real one,
+with `G` a finite-dimensional real inner product space (the normal
+coordinates; `toEuclidean` provides one). For `w₀ ≠ 0` and a covector
+`γ` on `G`, `normalHessian w₀ γ R` is the symmetric bilinear form
+
+`Q z z' = R ⟪P z, P z'⟫ + (γ z ⟪w₀, z'⟫ + ⟪w₀, z⟫ γ z') / ‖w₀‖² - γ w₀ ⟪w₀, z⟫ ⟪w₀, z'⟫ / ‖w₀‖⁴`,
+
+`P` the orthogonal projection onto `(ℝ ∙ w₀)ᗮ`, with the API
+`normalHessian_def`, `normalHessian_comm`, `normalHessian_apply_left`
+(`Q w₀ z = γ z`) and the smoothness of `(w₀, γ) ↦ normalHessian w₀ γ R`
+on `{w₀ ≠ 0}`. The main lemma is positivity for large `R`, uniformly
+over a compact family:
+
+```lean
+theorem IsCompact.eventually_forall_pos_add_normalHessian {X : Type*} [TopologicalSpace X]
+    {K : Set X} (hK : IsCompact K)
+    {ω₁ : X → E →L[ℝ] E →L[ℝ] ℝ} {n : X → E →L[ℝ] G} {v : X → E} {γ : X → G →L[ℝ] ℝ}
+    (hc : ContinuousOn (fun x ↦ (ω₁ x, n x, v x, γ x)) K)
+    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b ∧ ω₁ x (I • a) (I • b) = ω₁ x a b)
+    (hn : ∀ x ∈ K, Function.Surjective (n x))
+    (hT : ∀ x ∈ K, IsTotallyReal (Complex.I • LinearMap.id : E →ₗ[ℝ] E) (LinearMap.ker (n x)))
+    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x) ∧ v x ≠ 0)
+    (hline : ∀ x ∈ K, 0 < ω₁ x (v x) (I • v x) + γ x (n x (I • v x))) :
+    ∀ᶠ R in atTop, ∀ x ∈ K, ∀ a ≠ 0, 0 < ω₁ x a (I • a) +
+      normalHessian (n x (I • v x)) (γ x) R (n x a) (n x a) +
+      normalHessian (n x (I • v x)) (γ x) R (n x (I • a)) (n x (I • a))
+```
+
+(the building issue fixes the exact form of `hT`, with Tau Ceti's
+`IsTotallyReal` for multiplication by `I`). Proof: the term in `R` is
+nonnegative, and it vanishes only when `n a` and `n (I • a)` lie on
+`ℝ ∙ n (I • v)`; since `ker n` is totally real, that forces `a` into
+the complex line of `v`, on which the form is `‖·‖²` times the positive
+number of `hline`. A form that is positive on the kernel of a
+nonnegative one becomes positive when a large multiple of the latter
+is added, uniformly on a compact set. Search Tau Ceti's
+`IsTotallyReal.add_pos_of_forall_notMem_pos` and its neighbours first.
+Expected size: 250 lines.
+
+*Row 19g3: a function whose `λ` vanishes along the disc.* In
+`Geometry/Manifold/Complex/TotallyReal/NormalDerivative.lean`:
+
+```lean
+theorem Manifold.IsSmoothEmbedding.exists_eq_comp_and_mvfderiv_toEndomorphism_eq_zero
+    [T2Space M] {ι : F → M} (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    {K : Set F} (hK : IsCompact K)
+    (hιJ : ∀ x ∈ K, IsTotallyReal (J (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap))
+    {h : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {U : Set F} (hU : IsOpen U)
+    (hhU : ∀ x ∈ U, ∀ u, mvfderiv 𝓘(ℝ, E) h (ι x) (J (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) = 0)
+    {W : Set M} (hW : IsOpen W) (hKW : ι '' (K \ U) ⊆ W) :
+    ∃ φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, (∀ y ∉ W, (φ₁ : M → ℝ) =ᶠ[𝓝 y] h) ∧
+      ∀ᶠ x in 𝓝ˢ K, φ₁ (ι x) = h (ι x) ∧
+        ∀ u, mvfderiv 𝓘(ℝ, E) φ₁ (ι x) (J (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) = 0
+```
+
+`φ₁ = h - ∑ σᵢ cᵢ`: near each point of `ι '' (K \ U)`, in a slice
+chart with normal coordinate `y`, `cᵢ` is linear in `y` with
+coefficients smooth along the disc, chosen so that
+`dcᵢ (J dι u) = dh (J dι u)`; the normal parts of `J dι` are injective
+since the tangent images are totally real, so a smooth left inverse
+gives the coefficients. The `σᵢ` are cut-offs supported in `W` and in
+the charts with `∑ σᵢ = 1` near `ι '' (K \ U)`. The conditions on the
+value and the differential along the disc are affine and each `cᵢ`
+vanishes on the disc, so the sum keeps them. Expected size: 300 lines.
+
+*Row 19g4: the local germ along the disc.* In
+`Geometry/Manifold/Complex/JConvex/NormalQuadratic.lean`, with
+`[FiniteDimensional ℂ E]`:
+
+```lean
+theorem Manifold.IsSmoothEmbedding.exists_dCLiouvilleField_add_eq
+    [T2Space M] {ι : F → M} (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    {Y : F → F} (hY : ContDiff ℝ ∞ Y) {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x₀ : F}
+    (hιJ : IsTotallyReal (J (ι x₀)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀).toLinearMap))
+    (hφ₁J : ∀ᶠ x in 𝓝 x₀, ∀ u,
+      mvfderiv 𝓘(ℝ, E) φ₁ (ι x) (J (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) = 0)
+    (hY₀ : 0 < fderiv ℝ (φ₁ ∘ ι) x₀ (Y x₀)) :
+    ∃ q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, ∀ᶠ x in 𝓝 x₀, q (ι x) = 0 ∧ mvfderiv 𝓘(ℝ, E) q (ι x) = 0 ∧
+      IsManifoldStrictlyPlurisubharmonicAt E (φ₁ + q) (ι x) ∧
+      dCLiouvilleField (φ₁ + q) (ι x) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x)
+```
+
+Proof: total reality at `x₀` holds near `x₀`, since it is the
+injectivity of `(u, u') ↦ dι u + J dι u'`, an open condition. In a
+slice chart at `ι x₀` (Mathlib's
+`IsImmersionAtOfComplement`) with tangential coordinate `s` and normal
+coordinate `y`, cut off near `ι x₀`, `q = ½ Q_s(y, y)` with
+`Q_s = normalHessian (dy (J v)) γ R`, where `v = dι (Y s)` and
+`γ ∘ dy = -(dφ₁ - ω_φ₁(v, J ·)) ∘ J`. Such a `γ` exists because
+`dφ₁ - ω_φ₁(v, J ·)` vanishes on `J (range dι)`: `dφ₁` does by `hφ₁J`,
+and `ω_φ₁` vanishes on the tangent images, since `λ_φ₁` pulls back to
+`0` near `x₀` (Tau Ceti's
+`SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap`, as row 14a
+uses it, on a ball around `x₀`). At the points of the disc, `q` has value
+and differential `0`, its critical Hessian is `Q_s(dy ·, dy ·)`, and
+`ω_q(a, J b)` is `Hess q(a, b) + Hess q(J a, J b)` up to the positive
+constant of Tau Ceti's `re_manifoldLeviForm_apply`, which `γ` absorbs
+(polarize that lemma, or use
+`mextDerivₗ_covectorComplexStructure_apply_toEndomorphism` once #13845
+is merged). So `normalHessian_apply_left` gives
+`ω_(φ₁ + q)(v, J w) = dφ₁(w)` for every `w`, and row 19g2, on a compact
+neighbourhood of `x₀` and with `hline` from `hY₀`, gives strict
+plurisubharmonicity for `R` large; row 19g1's
+`dCLiouvilleField_eq_of_forall` gives the field. Expected size: 400
+lines.
+
+*The proof of row 19g, from rows 19g1, 19g3 and 19g4.* Let
+`D = closedBall (0 : F) 1` and `Z ⊆ D` the zeros of `Y`, compact, with
+`ι '' Z ⊆ O` by `hY0`.
+
+1. A smooth cut-off `χ` equal to `1` near `L ∪ ι '' Z` and supported in
+   `O`, and `h = χ φ₀ + (1 - χ) f`, as an element of
+   `C^∞⟮𝓘(ℝ, E), M; ℝ⟯`. Along `ι` near `D`, `h ∘ ι = f ∘ ι` by `hφ₀f`.
+2. Row 19g3 with `K = D`, `U` the open set of `x` near which `χ ∘ ι = 1`,
+   where `hhU` is `hφ₀J`, and `W` an open set around `ι '' (D \ U)`
+   whose closure misses `L` and an open set around `ι '' Z`. It gives
+   `φ₁`, equal to `φ₀` near `L` and near the points of the disc in a
+   smaller open `U₀ ⊆ U` around `ι⁻¹' L ∪ Z`, and with `λ_φ₁` vanishing
+   along the disc.
+3. On the compact `D \ U₀`, `Y ≠ 0`, so `hYf` gives `hY₀` for `φ₁`.
+   Row 19g4 at each of its points, a finite subcover, and weights
+   `ρᵢ = κ bᵢ / ∑ bⱼ` (smooth bump functions `bᵢ` with supports in the
+   neighbourhoods of 19g4 and off `L`, `κ` a cut-off equal to `1` near
+   `ι '' (D \ U₀)` and supported where `∑ bⱼ > 0`) give
+   `φ = φ₁ + ∑ ρᵢ * qᵢ`, with `0 ≤ ρᵢ` and `∑ ρᵢ ≤ 1`, and
+   `∑ ρᵢ = 1` at the points of the disc off `U₀`.
+4. At each point of the disc, row 19g1 applies: where `∑ ρᵢ < 1` the
+   point is in `U₀`, where `φ₁ = φ₀` near it, so `hφ₀` and `hφ₀f` give
+   `h₁`; each `qᵢ` with `ρᵢ > 0` there is given by 19g4. So `φ` is
+   strictly plurisubharmonic at the points of the disc with field `dι Y`,
+   and on an open `V` around the disc by Tau Ceti's
+   `IsManifoldStrictlyPlurisubharmonicAt.eventually`. Near `L`, every
+   `ρᵢ` vanishes and `φ₁ = φ₀`, so `φ = φ₀` there, and on the disc
+   `φ = φ₁ = f`.
+
+The notes of the review of #13806: `hφ₀f` is used only at the points
+of `D` and near them, so it may be restricted to a neighbourhood of
+`D`; `f` enters only through `f ∘ ι` and through `h` in step 1, where a
+function on `M` avoids an extension from the disc; `φ₀` stays a global
+smooth function, since `dCLiouvilleField` takes one; `F` needs no inner
+product (above); and the proof reuses row 14a through the slice charts
+of `Immersion/Slice.lean` and the use of
+`mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap` in
+`JConvex/TotallyReal.lean`, while row 14d17 is not used. Expected
+size: 300 lines.
 
 *Row 19f7: the tameness kept by row 19f6.* In
 `Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`, a
@@ -17411,7 +17635,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
-| 19g | A Stein germ along a disc with a prescribed Liouville field (Lemma 8.7) | `Complex/JConvex/DiscGerm.lean` | 8, 14a, 14d17 | 400 |
+| 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
+| 19g2 | The normal Hessian along a totally real subspace | `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
+| 19g3 | A function whose `λ` vanishes along a totally real disc | `Complex/TotallyReal/NormalDerivative.lean` | 14a | 300 |
+| 19g4 | The local germ along the disc with a prescribed Liouville field | `Complex/JConvex/NormalQuadratic.lean` | 8, 14a, 19g1, 19g2 | 400 |
+| 19g | A Stein germ along a disc with a prescribed Liouville field (Lemma 8.7) | `Complex/JConvex/DiscGerm.lean` | 8, 19g1, 19g3, 19g4 | 300 |
 | 19h | Design: the surrounding relative to a Stein germ near the collar and the disc | this file | — | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |

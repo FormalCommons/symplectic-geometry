@@ -6,20 +6,24 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.Orientation
+import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
-# Stability of totally real maps under small changes of the map
+# Stability of totally real maps
 
 Let `M` be a complex manifold, seen as a real manifold whose complex structure is Tau Ceti's
 `ofComplexManifold E M`. This file shows that maximal total reality of the tangent images of a
 real `C¹` map `φ : F → M`, from a finite-dimensional real space `F` of half the real dimension of
-`M`, survives `C¹`-small changes of `φ` on compact sets.
+`M`, survives `C¹`-small changes of `φ` on compact sets. It also shows that, for a fixed map into a
+real manifold with a continuous almost complex structure, maximal total reality of the tangent
+images is an open condition on the point, where the map is `C¹` with injective differential.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
 on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
@@ -37,6 +41,14 @@ their closeness is assumed.
   the continuous family `fderiv ℝ (e k ∘ φ)` and multiplication by `i`, and takes the least of the
   finitely many radii. Tau Ceti's `TauCeti.exists_pos_forall_isMaximalTotallyReal_of_isCompact`
   is the counterpart in which the almost complex structure moves and the map is fixed.
+* `TauCeti.ContMDiffAlmostComplexStructure.eventually_isMaximalTotallyReal_range_mfderiv`: for a
+  fixed map `f` and almost complex structure `J`, the tangent image of `f` is maximal totally
+  real for `J` near each point where it is and where `f` is `C¹` with injective differential.
+  It applies Tau Ceti's `TauCeti.exists_pos_eventually_isMaximalTotallyReal_range_mfderiv` to
+  `J (f x₀)`, with the continuity of `J` along `f` read in the chart at `f x₀`, as in the proof
+  of Tau Ceti's `TauCeti.eventually_forall_isMaximalTotallyReal_of_isCompact`.
+* `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`:
+  the same on a neighbourhood of any set of such points.
 
 ## References
 
@@ -46,7 +58,7 @@ their closeness is assumed.
 
 public section
 
-open Set Module TauCeti TauCeti.SmoothAlmostComplexStructure
+open Set Module Filter Function Topology TauCeti TauCeti.SmoothAlmostComplexStructure
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -152,3 +164,50 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
   refine ⟨ε k₀, hε k₀, fun ψ hψ hψe hψφ k x hx ↦ ?_⟩
   exact (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp (he k)
     (hψe k hx) (hψ k x hx)).2 (hrad k x hx _ ((hψφ k x hx).trans_le (hk₀ k)))
+
+namespace TauCeti.ContMDiffAlmostComplexStructure
+
+variable {E H M F H' N : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ F H'} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' 1 N]
+  {n : ℕ∞}
+
+/-- **Maximal total reality of tangent images is an open condition.** Let `J` be a continuous
+almost complex structure on `M` and `f : N → M` a map from a finite-dimensional manifold that is
+`C¹` at `x₀`, with injective differential at `x₀`. If the tangent image of `f` at `x₀` is
+maximal totally real for `J (f x₀)`, then the tangent image of `f` at `x` is maximal totally real
+for `J (f x)` for all `x` near `x₀`. -/
+theorem eventually_isMaximalTotallyReal_range_mfderiv (J : ContMDiffAlmostComplexStructure I n M)
+    {f : N → M} {x₀ : N} (hf : ContMDiffAt I' I 1 f x₀) (hinj : Injective (mfderiv I' I f x₀))
+    (h : IsMaximalTotallyReal (J.almostComplexStructureAt (f x₀)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x₀).toLinearMap)) :
+    ∀ᶠ x in 𝓝 x₀, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) := by
+  simp only [almostComplexStructureAt_toLinearMap] at h ⊢
+  obtain ⟨ε, hε, hloc⟩ := exists_pos_eventually_isMaximalTotallyReal_range_mfderiv hf
+    ((J.injective (f x₀)).comp hinj) h
+  -- `J` along `f`, read in the chart at `f x₀`, is continuous at `x₀`.
+  have hc := ((continuousAt_hom_bundle (RingHom.id ℝ) _).1
+    (J.toEndomorphism.contMDiff.continuous.continuousAt.comp (x := x₀) hf.continuousAt)).2
+  filter_upwards [hloc, hc.eventually (Metric.ball_mem_nhds _ hε)] with x hx hJx
+  simp only [Function.comp_apply, Manifold.inCoordinates_tangentSpace_self] at hJx
+  exact hx _ hJx
+
+/-- **Maximal total reality of tangent images holds near a set where it holds.** Let `J` be a
+continuous almost complex structure on `M` and `f : N → M` a map from a finite-dimensional
+manifold that is `C¹` at the points of a set `K`, with injective differentials there. If the
+tangent images of `f` at the points of `K` are maximal totally real for `J`, then so are those at
+all points of a neighbourhood of `K`. No compactness of `K` is needed. -/
+theorem eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
+    (J : ContMDiffAlmostComplexStructure I n M) {f : N → M} {K : Set N}
+    (hf : ∀ x ∈ K, ContMDiffAt I' I 1 f x) (hinj : ∀ x ∈ K, Injective (mfderiv I' I f x))
+    (h : ∀ x ∈ K, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
+    ∀ᶠ x in 𝓝ˢ K, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
+  eventually_nhdsSet_iff_forall.2 fun x hx ↦
+    J.eventually_isMaximalTotallyReal_range_mfderiv (hf x hx) (hinj x hx) (h x hx)
+
+end TauCeti.ContMDiffAlmostComplexStructure
