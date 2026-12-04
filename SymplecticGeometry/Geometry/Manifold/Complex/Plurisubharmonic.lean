@@ -26,13 +26,16 @@ structure `J = ofComplexManifold E M` (multiplication by `i` on each tangent spa
 real function `f`, write `ω_f = d(-df ∘ J)`, the real two-form
 `mextDerivₗ 𝓘(ℝ, E) 1 (J.covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0 (ofFunction f)))`.
 By `coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm`, it is `2 i∂∂bar f`, so
-`ω_f(v, J v)` is four times the real part of the Levi form of `f` on `v`.
+`ω_f(v, J w)` is four times the real part of the Levi form of `f` on `(v, w)`.
 
 A **Stein function** on `M` is a smooth, proper function, bounded below and strictly
 plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and hence symplectic.
 
 ## Main declarations
 
+* `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_apply_I_smul`,
+  `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_apply_toEndomorphism`: at every point,
+  `ω_f(v, J w) = 4 Re L_f(v, w)`, where `L_f` is the Levi form of `f`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos`: a smooth `f` is
   strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`: at a point where `f` is strictly
@@ -81,20 +84,34 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-! ### Positivity of `ω_f` -/
 
-/-- The value of `ω_f = d(-df ∘ J)` at `x` on `(v, i v)` is `4 Re L_f(x)(v, v)`, where `L_f` is
+/-- The value of `ω_f = d(-df ∘ J)` at `x` on `(v, i w)` is `4 Re L_f(x)(v, w)`, where `L_f` is
 the Levi form of `f`. -/
 theorem mextDerivₗ_covectorComplexStructure_apply_I_smul (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M)
-    (v : E) :
+    (v w : E) :
     (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x ![v, Complex.I • v] =
-      4 * (manifoldLeviForm E f x v v).re := by
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x ![v, Complex.I • w] =
+      4 * (manifoldLeviForm E f x v w).re := by
   have hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x := f.contMDiff.contMDiffAt.of_le (by simp)
-  have h := congrArg Complex.re (mk_ddbarForm_apply_eq_two_mul_manifoldLeviForm hf v v)
+  have h := congrArg Complex.re (mk_ddbarForm_apply_eq_two_mul_manifoldLeviForm hf v w)
   rw [coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm (u := f) _
     (fun y ↦ congrFun (SmoothForm.ofFunction_apply_zero f) y)]
   simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero] at h
   simp only [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
   ring
+
+/-- The value of `ω_f = d(-df ∘ J)` at `x` on `(v, J w)`, for tangent vectors `v` and `w` at `x`,
+is `4 Re L_f(x)(v, w)`, where `L_f` is the Levi form of `f`. -/
+theorem mextDerivₗ_covectorComplexStructure_apply_toEndomorphism (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+    (x : M) (v w : TangentSpace 𝓘(ℝ, E) x) :
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x
+        ![v, (ofComplexManifold E M).toEndomorphism x w] =
+      4 * (manifoldLeviForm E f x v w).re := by
+  -- The complex structure is multiplication by `I` on the tangent space `E`.
+  have hJ : (ofComplexManifold E M).toEndomorphism x w = Complex.I • (show E from w) :=
+    ofComplexManifold_apply (E := E) x w
+  rw [hJ]
+  exact mextDerivₗ_covectorComplexStructure_apply_I_smul f x v w
 
 /-- **Strict plurisubharmonicity is positivity of `ω_f`.** A smooth real function `f` on a complex
 manifold is strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`,
