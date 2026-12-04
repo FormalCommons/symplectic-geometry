@@ -241,7 +241,7 @@ theorem val_unitSection (x : S) :
   rw [unitSection_def]
   -- The two sides differ only in the norm and scalar multiplication instances, those of the
   -- pull-back fibre against those of the fibre over `f x`, which agree by definition.
-  exact (UnitVectors.val_normalizedSection _ _ x).trans (by rw [flatUnitS_def]; rfl)
+  exact (UnitVectors.val_normalizedSection _ _ x).trans (by rw [flatUnitS_eq_normalize]; rfl)
 
 /-- `f^*ŝ` is a section of the pull-back of the flat sphere bundle. -/
 @[simp]
