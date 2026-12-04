@@ -67,9 +67,10 @@ on `K` bounded by a constant multiple of the weighted `Lᵖ` norm
 what lets weak equations in the charts pass to limits in the weighted spaces.
 
 The same holds for square-integrable complex-valued forms, read in a chart through the pullback
-by the inverse chart. For a measure `ν` with at least the null sets of the volume on `Ω`, such as
-the weighted measure (`SymplecticGeometry.absolutelyContinuous_weightedRestrict`), the readings
-of a class of `ComplexL2Form I M k ν` are measurable on the chart image of `Ω`
+by the inverse chart. For a measure `ν` for which the volume restricted to `Ω` is
+absolutely continuous, such as the weighted measure
+(`SymplecticGeometry.absolutelyContinuous_weightedRestrict`), the readings of a class of
+`ComplexL2Form I M k ν` are measurable on the chart image of `Ω`
 (`SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`): they
 are the coordinates of the class in a trivialization of the atlas, and Haar measure there,
 carried to `M`, has at least the null sets of the volume
@@ -77,7 +78,7 @@ carried to `M`, has at least the null sets of the volume
 Hermitian Gram norm, the readings of classes for the weighted measure are locally integrable
 (`SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`), with
 `L¹` distances on compact sets bounded by the `L²` distance
-(`SymplecticGeometry.ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le`).
+(`ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`).
 
 On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
 `TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
@@ -144,7 +145,7 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   `Lᵖ` functions read in a chart are locally integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`,
   `SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`,
-  `SymplecticGeometry.ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le`:
+  `ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`:
   square-integrable forms read in a chart are measurable and, for the weighted measure, locally
   integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
@@ -574,8 +575,8 @@ The reading of a class `f` of square-integrable complex-valued `k`-forms in the 
 `φ` at `x`, on a vector `v`, is `y ↦ (φ⁻¹)^* f (y) (v)`, the pullback by the inverse chart. The
 coordinates of `f` in the trivialization at `x` of the bundle of forms are measurable, and they
 are this reading, so the reading is measurable on the chart image of `Ω` for every measure on `M`
-with at least the null sets of the Riemannian volume on `Ω`. Over compact sets, the reading is
-bounded by the Hermitian Gram norm of `f`
+for which the Riemannian volume restricted to `Ω` is absolutely continuous. Over compact sets,
+the reading is bounded by the Hermitian Gram norm of `f`
 (`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`),
 so for the weighted measure it is locally integrable, with `L¹` norms on compact sets bounded by
 the `L²` norm of `f`, by the comparison of measures above. -/
@@ -610,8 +611,8 @@ theorem aestronglyMeasurable_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω) {
       ((Module.finBasis ℝ E).addHaar.restrict (φ.target ∩ φ.symm ⁻¹' Ω)) :=
     ((continuousOn_extChartAt_symm x).mono inter_subset_left).aemeasurable hD.measurableSet
   have hbase : ∀ y ∈ φ.target, φ.symm y ∈ e.baseSet := fun y hy ↦ by
-    rw [WithHermitianGram.trivializationAt_baseSet, ← extChartAt_source I x]
-    exact φ.map_target hy
+    rw [WithHermitianGram.trivializationAt_baseSet]
+    exact extChartAt_symm_mem_chart_source hy
   -- Haar measure on the chart image, carried to `M`, lives on the base set of `e` and has at
   -- least the null sets of `ν` there.
   have hac : ((Module.finBasis ℝ E).addHaar.restrict (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm ≪
@@ -623,15 +624,14 @@ theorem aestronglyMeasurable_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω) {
     rw [← Measure.restrict_eq_self_of_ae_mem hmem]
     exact ((map_restrict_extChartAt_symm_absolutelyContinuous _ hΩ x).trans hν).restrict _
   -- The coordinates of `f` in `e` are measurable on its base set, and are the reading.
-  have hg := ((f.aestronglyMeasurableSection.aestronglyMeasurable_continuousLinearMapAt
-    e).mono_ac hac).comp_aemeasurable hm
+  have hg := ((f.aestronglyMeasurableSection.aestronglyMeasurable_coord e).mono_ac
+    hac).comp_aemeasurable hm
   refine ((ContinuousAlternatingMap.apply ℝ E ℂ v).continuous.comp_aestronglyMeasurable
     hg).congr ?_
   filter_upwards [ae_restrict_mem hD.measurableSet] with y hy
-  exact (congrArg (fun A ↦ A v) (e.continuousLinearMapAt_apply_of_mem (R := ℂ) (hbase y hy.1)
-    (f (φ.symm y)))).trans ((WithHermitianGram.trivializationAt_extChartAt_symm_apply_snd_apply
-      x hy.1 _ v).trans (mpullbackWithin_apply (I := 𝓘(ℝ, E)) (I' := I) φ.symm (range I)
-        (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v).symm)
+  exact (WithHermitianGram.trivializationAt_extChartAt_symm_apply_snd_apply x hy.1 _ v).trans
+    (mpullbackWithin_apply (I := 𝓘(ℝ, E)) (I' := I) φ.symm (range I)
+      (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v).symm
 
 /-- For a weight `ψ` continuous on an open set `Ω`, the reading of a class of square-integrable
 forms for the weighted measure in the preferred chart at `x`, the pullback of a representative by
@@ -662,7 +662,7 @@ theorem locallyIntegrableOn_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω)
 `Ω` in the preferred chart at `x`, the coordinate integral over `K` of the distance between the
 readings of two classes `f` and `g` of square-integrable forms for the weighted measure, evaluated
 on `v`, is at most `C ∏ ‖vᵢ‖ ‖f - g‖`, for a constant `C` independent of `f`, `g` and `v`. -/
-theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le (hΩ : IsOpen Ω)
+theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) {K : Set E} (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ, ∀ (f g : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ))

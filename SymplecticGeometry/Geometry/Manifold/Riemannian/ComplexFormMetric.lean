@@ -12,6 +12,7 @@ public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
 public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Topology.VectorBundle.ContinuousAlternatingMap
@@ -167,6 +168,7 @@ theorem continuous_totalSpaceMk_toWithHermitianGram_iff {X : Type*} [Topological
   Iff.rfl
 
 /-- The trivialization at `x₀` of the copy has the base set of the chart at `x₀`. -/
+@[simp]
 theorem trivializationAt_baseSet (x₀ : M) :
     (trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x₀).baseSet =
       (chartAt H x₀).source := by
@@ -177,6 +179,7 @@ theorem trivializationAt_baseSet (x₀ : M) :
 
 /-- The trivialization at `x₀` of the copy reads a form at `x` by precomposing it with the
 inverse, at `x`, of the trivialization at `x₀` of the tangent bundle. -/
+@[simp]
 theorem trivializationAt_apply_snd (x₀ : M) {x : M} (ω : WithHermitianGram I M k x) :
     (trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x₀ ⟨x, ω⟩).2 =
       ((toWithHermitianGram I M k x).symm ω).compContinuousLinearMap
@@ -192,10 +195,8 @@ theorem trivializationAt_extChartAt_symm_apply_snd_apply (x : M) {y : E}
         ⟨(extChartAt I x).symm y, ω⟩).2 v =
       (toWithHermitianGram I M k ((extChartAt I x).symm y)).symm ω
         (fun i ↦ mfderivWithin 𝓘(ℝ, E) I (extChartAt I x).symm (Set.range I) y (v i)) := by
-  have hx : (extChartAt I x).symm y ∈ (chartAt H x).source := by
-    rw [← extChartAt_source I x]
-    exact (extChartAt I x).map_target hy
-  rw [trivializationAt_apply_snd, TangentBundle.symmL_trivializationAt (I := I) hx,
+  rw [trivializationAt_apply_snd,
+    TangentBundle.symmL_trivializationAt (I := I) (TauCeti.extChartAt_symm_mem_chart_source hy),
     (extChartAt I x).right_inv hy]
   exact ContinuousAlternatingMap.compContinuousLinearMap_apply _ _ _
 
@@ -369,8 +370,8 @@ theorem exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set
   set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
   have hbase : ∀ y ∈ (extChartAt I x).target, (extChartAt I x).symm y ∈ e.baseSet := by
     intro y hy
-    rw [trivializationAt_baseSet, ← extChartAt_source I x]
-    exact (extChartAt I x).map_target hy
+    rw [trivializationAt_baseSet]
+    exact TauCeti.extChartAt_symm_mem_chart_source hy
   -- The model fibre norm of the coordinates of `ω` is at most `C ‖ω‖` over the image of `K`.
   obtain ⟨_, C, hC⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact ℂ
     (hK.image_of_continuousOn ((continuousOn_extChartAt_symm x).mono hKt))
