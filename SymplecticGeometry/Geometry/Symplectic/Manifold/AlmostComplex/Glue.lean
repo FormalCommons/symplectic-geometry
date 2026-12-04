@@ -26,6 +26,9 @@ Smoothness is local: at a point of `U i`, the glued field of endomorphisms is sm
 field it induces on `U i` is `J i`, by `TauCeti.Manifold.contMDiffAt_restrictOpen_tangentEnd_iff`
 in `SymplecticGeometry/Geometry/Manifold/VectorBundle/Tangent/Opens.lean`.
 
+For a cover by two open sets, indexed by `Bool`, the agreement is a condition on the one overlap
+(`agreeOnOverlaps_bool_iff`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017]
@@ -155,6 +158,24 @@ cover. -/
 theorem glue_restrictOpen (hU : IsOpenCover U) (K : SmoothAlmostComplexStructure I M) :
     glue hU (agreeOnOverlaps_restrictOpen (U := U) K) = K :=
   ((eq_glue_iff hU _ K).2 fun _ ↦ rfl).symm
+
+/-- For a cover by two open sets `U false` and `U true`, the structures agree on the overlaps
+exactly when they take the same value at every point of `U false ⊓ U true`. -/
+theorem agreeOnOverlaps_bool_iff {U : Bool → Opens M}
+    {J : ∀ b, SmoothAlmostComplexStructure I (U b)} :
+    AgreeOnOverlaps U J ↔ ∀ (x : M) (h₀ : x ∈ U false) (h₁ : x ∈ U true) (v : TangentSpace I x),
+      Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, h₀⟩ : U false)
+          (J false ⟨x, h₀⟩
+            ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, h₀⟩ : U false)).symm v)) =
+        Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, h₁⟩ : U true)
+          (J true ⟨x, h₁⟩
+            ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, h₁⟩ : U true)).symm v)) := by
+  refine ⟨fun h x h₀ h₁ v ↦ h false true x h₀ h₁ v, fun h i j x hi hj v ↦ ?_⟩
+  cases i <;> cases j
+  · rfl
+  · exact h x hi hj v
+  · exact (h x hj hi v).symm
+  · rfl
 
 end SmoothAlmostComplexStructure
 

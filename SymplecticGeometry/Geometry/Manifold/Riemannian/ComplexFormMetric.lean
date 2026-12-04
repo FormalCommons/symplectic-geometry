@@ -241,6 +241,12 @@ instance instInnerProductSpace (x : M) : InnerProductSpace ℂ (WithHermitianGra
   InnerProductSpace.ofCoreOfTopology (innerProductCore I M k x)
     (continuousAt_innerProductCore_inner_self x) (isVonNBounded_innerProductCore x)
 
+/-- The copy is a real vector bundle, as the bundle of complex-valued forms is, for the real
+scalars obtained by restricting the complex ones. -/
+instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  inferInstanceAs
+    (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
 /-- The inner product of the copy is the Hermitian Gram product. -/
 @[simp]
 theorem inner_toWithHermitianGram (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :

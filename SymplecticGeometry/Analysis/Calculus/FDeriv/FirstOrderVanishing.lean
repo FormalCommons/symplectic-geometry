@@ -9,8 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import SymplecticGeometry.Topology.MetricSpace.Thickening
-import TauCeti.Analysis.Calculus.FDeriv.Remainder
+import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.VanishingOnSet
 
 /-!
 # Functions vanishing to first order on a set
@@ -24,13 +23,9 @@ small in the distance to `Z`: there is `A` with
 The zero-order version: if `D` is only `C¹` on `U` and vanishes at the points of `Z` in `U`,
 then `‖D x‖ ≤ A * infDist x Z` for `x` near `K` (`IsCompact.exists_eventually_norm_le_mul_infDist`).
 
-The proofs compare `x` with a nearest point `z` of `closure Z`
-(`Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`), at which `D` and its derivative
-vanish by continuity. The linear bound on `D x` for `C¹` functions is the Lipschitz bound of `D`
-at `z`, and the quadratic one the second-order Taylor estimate at `z`, both uniform over the
-compact set of such `z` near `K`; they are Tau Ceti's `IsCompact.exists_pos_forall_norm_sub_le_mul`
-and `IsCompact.exists_pos_forall_norm_sub_sub_fderiv_sub_le_mul`, applied to a constant family.
-The bound on `fderiv ℝ D x` is the linear bound for the `C¹` function `fderiv ℝ D`.
+Both are the cases `N = 1` and `N = 0` of the bound for functions vanishing to a given order,
+`IsCompact.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow`, written with `D` and
+`fderiv ℝ D` in place of the iterated derivatives of order `0` and `1`.
 
 This is the calculus behind the Taylor bounds near a totally real submanifold in the proof of
 Proposition 3.26 of Cieliebak–Eliashberg, where `Z` is the image of the submanifold in a chart.
@@ -57,27 +52,11 @@ theorem IsCompact.exists_eventually_norm_le_mul_infDist
     {D : E → G} {Z K U : Set E} (hK : IsCompact K) (hKZ : K ⊆ Z) (hU : IsOpen U) (hKU : K ⊆ U)
     (hD : ContDiffOn ℝ 1 D U) (hD0 : ∀ z ∈ Z ∩ U, D z = 0) :
     ∃ A, ∀ᶠ x in 𝓝ˢ K, ‖D x‖ ≤ A * infDist x Z := by
-  obtain ⟨r, hr, hrU⟩ := hK.exists_cthickening_subset_open hU hKU
-  -- The base points: the points of `closure Z` near `K`, a compact subset of `U`.
-  set S := closure Z ∩ cthickening r K
-  have hS : IsCompact S := (hK.cthickening (r := r)).inter_left isClosed_closure
-  have hSU : S ⊆ U := inter_subset_right.trans hrU
-  -- The uniform Lipschitz bound of `D` at the points of `S`.
-  obtain ⟨δ, hδ, L, h⟩ := hS.exists_pos_forall_norm_sub_le_mul (F := fun _ => D) (x := id)
-    (fun z hz => (hD.contDiffAt (hU.mem_nhds (hSU hz))).comp (z, z) contDiffAt_snd)
-    continuousOn_id
-  set ε := min δ (r / 2)
-  simp only [id] at h
-  refine ⟨L, eventually_of_mem (thickening_mem_nhdsSet K (by positivity : 0 < ε)) fun x hx => ?_⟩
-  obtain ⟨z, hzZ, hxz, hdε, hzK⟩ :=
-    Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening hKZ hx
-  have hzS : z ∈ S := ⟨hzZ, thickening_subset_cthickening_of_le
-    (by linarith [min_le_right δ (r / 2)]) K hzK⟩
-  have h := h z hzS x (by rw [← dist_eq_norm]; linarith [min_le_left δ (r / 2)])
-  have hDz : D z = 0 :=
-    (hD.continuousOn.continuousAt (hU.mem_nhds (hSU hzS))).continuousWithinAt
-      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD0 y ⟨hy.2, hy.1⟩
-  rwa [hDz, sub_zero, ← dist_eq_norm, hxz] at h
+  obtain ⟨C, hC⟩ := hK.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow (N := 0) hKZ hU
+    hKU (by simpa using hD) fun z hz j hj ↦ by
+      obtain rfl := Nat.le_zero.1 hj
+      ext; simp [hD0 z hz]
+  exact ⟨C, hC.mono fun x hx ↦ by simpa using hx 0 (by omega)⟩
 
 /-- **A function vanishing to first order on a set is quadratically small near it.** Let `D` be
 `C²` on an open set `U` of a finite-dimensional real normed space, with `D z = 0` and
@@ -90,39 +69,10 @@ theorem IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mu
     (hD1 : ∀ z ∈ Z ∩ U, fderiv ℝ D z = 0) :
     ∃ A, ∀ᶠ x in 𝓝ˢ K,
       ‖D x‖ ≤ A * infDist x Z ^ 2 ∧ ‖fderiv ℝ D x‖ ≤ A * infDist x Z := by
-  -- The bound on the derivative is the linear bound for the `C¹` function `fderiv ℝ D`.
-  obtain ⟨L₂, h₂⟩ := hK.exists_eventually_norm_le_mul_infDist hKZ hU hKU
-    (hD.fderiv_of_isOpen hU (by norm_num)) hD1
-  obtain ⟨r, hr, hrU⟩ := hK.exists_cthickening_subset_open hU hKU
-  -- The base points: the points of `closure Z` near `K`, a compact subset of `U`.
-  set S := closure Z ∩ cthickening r K
-  have hS : IsCompact S := (hK.cthickening (r := r)).inter_left isClosed_closure
-  have hSU : S ⊆ U := inter_subset_right.trans hrU
-  -- The uniform second-order remainder of `D` at the points of `S`.
-  obtain ⟨δ, hδ, L₁, h₁⟩ := hS.exists_pos_forall_norm_sub_sub_fderiv_sub_le_mul
-    (F := fun _ => D) (x := id)
-    (fun z hz => (hD.contDiffAt (hU.mem_nhds (hSU hz))).comp (z, z) contDiffAt_snd)
-    continuousOn_id
-  set ε := min δ (r / 2)
-  refine ⟨max L₁ L₂, (h₂.and (thickening_mem_nhdsSet K (by positivity : 0 < ε))).mono
-    fun x ⟨hx₂, hx⟩ => ⟨?_, hx₂.trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
-      infDist_nonneg)⟩⟩
-  obtain ⟨z, hzZ, hxz, hdε, hzK⟩ :=
-    Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening hKZ hx
-  have hzS : z ∈ S := ⟨hzZ, thickening_subset_cthickening_of_le
-    (by linarith [min_le_right δ (r / 2)]) K hzK⟩
-  have hDz0 : D z = 0 :=
-    (hD.continuousOn.continuousAt (hU.mem_nhds (hSU hzS))).continuousWithinAt
-      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD0 y ⟨hy.2, hy.1⟩
-  have hDz1 : fderiv ℝ D z = 0 :=
-    ((hD.continuousOn_fderiv_of_isOpen hU (by norm_num)).continuousAt
-      (hU.mem_nhds (hSU hzS))).continuousWithinAt
-      |>.eq_const_of_mem_closure (hU.inter_closure ⟨hSU hzS, hzZ⟩) fun y hy => hD1 y ⟨hy.2, hy.1⟩
-  have hd : ‖x - z‖ = infDist x Z := by rw [← dist_eq_norm, hxz]
-  have h := h₁ z hzS (x - z) 0 (by rw [← dist_eq_norm]; linarith [min_le_left δ (r / 2)])
-    (by simpa using hδ.le)
-  simp only [id, add_sub_cancel, add_zero, sub_zero, hDz0, hDz1, norm_zero,
-    zero_apply, max_eq_left (norm_nonneg _)] at h
-  rw [← hd, sq, ← mul_assoc]
-  exact h.trans (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)) (norm_nonneg _))
+  obtain ⟨C, hC⟩ := hK.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow (N := 1) hKZ hU
+    hKU hD fun z hz j hj ↦ by
+      interval_cases j
+      · ext; simp [hD0 z hz]
+      · ext; simp [iteratedFDeriv_one_apply, hD1 z hz]
+  exact ⟨C, hC.mono fun x hx ↦ ⟨by simpa using hx 0 (by omega), by
+    simpa [norm_iteratedFDeriv_one] using hx 1 (by omega)⟩⟩
