@@ -8,8 +8,10 @@ module
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 public import TauCeti.Geometry.Manifold.Flow.Complete
+public import TauCeti.Geometry.Manifold.Flow.Parametric
 import TauCeti.Geometry.Manifold.Flow.ReturnDerivative
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
@@ -46,6 +48,23 @@ value theorem. For a `C^n` function `g`, the crossing time and the crossing poin
 are then `C^n` on that open set, and in finite dimension the kernel of the derivative of the
 map to the level at each of its points is the line through the field.
 
+The level may also move. Let `U` be an open set of values with `dg (v) > 0` on `g ⁻¹' U`. Then
+the crossing time `(y, s) ↦ Flow.levelCrossingTime Φ g s y`, and the point reached on the level,
+are `C^n` on the pairs `(y, s)` with `s ∈ U` whose orbit meets the level `{g = s}`. The proof
+makes the level a coordinate. On `ℝ × M`, the vertical field `TauCeti.verticalField` of the
+constant family `v` is `(s, y) ↦ (0, v y)`; it is complete when `v` is
+(`TauCeti.isCompleteVectorField_verticalField`), and its flow is the product `Flow.prod` of the
+identity flow and `Φ` (`TauCeti.flowOf_verticalField_const`). Along the orbit of `(s, y)`, the
+function `(r, z) ↦ -r + g z` vanishes at the times at which the orbit of `y` lies on the level
+`{g = s}`, so both orbits have the same crossing time (`Flow.levelCrossingTime_congr`). Its
+derivative along the vertical field is `dg (v)` (`TauCeti.mvfderiv_comp_fst_add_comp_snd_apply`),
+and the orbits from a neighbourhood of `(s, y)` meet its zero level at most once since `U` is
+open, so `TauCeti.contMDiffAt_levelCrossingTime` applies on `ℝ × M`. These steps, uniqueness of
+the crossing along each orbit and then the implicit function theorem through
+`TauCeti.contMDiffAt_levelCrossingTime`, adapt those of the library's
+`TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
+to a level that moves.
+
 ## Main results
 
 * `TauCeti.levelCrossingTime_eventuallyEq_flowHittingTime`: near a point whose orbit crosses the
@@ -68,6 +87,13 @@ map to the level at each of its points is the line through the field.
   set, and on it.
 * `TauCeti.ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos`: in finite dimension, the
   derivative of the map to a level crossed upwards has kernel the line through the field.
+* `TauCeti.isCompleteVectorField_verticalField`, `TauCeti.flowOf_verticalField_const`: the
+  vertical field of a family of complete fields is complete, and that of a constant family has
+  the product flow.
+* `TauCeti.contMDiffAt_levelCrossingTime_prod`, `TauCeti.contMDiffOn_levelCrossingTime_prod`,
+  `TauCeti.contMDiffAt_flow_levelCrossingTime_prod` and
+  `TauCeti.contMDiffOn_flow_levelCrossingTime_prod`: the crossing time and the crossing point of a
+  moving level are `C^n` in the point and the level.
 
 ## References
 
@@ -203,6 +229,31 @@ theorem ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos [FiniteDimensional �
       (hg.mdifferentiable one_ne_zero) hgv))
     hx (hg _) (hgv _ (Flow.apply_flow_levelCrossingTime hx)).ne'
 
+/-! ### The vertical field of a family of complete fields -/
+
+omit [CompleteSpace E] [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
+/-- **The vertical field of complete fields is complete.** If each field `v a` of a family indexed
+by `N` is complete, so is the vertical field `(a, y) ↦ (0, v a y)` on `N × M`. -/
+theorem isCompleteVectorField_verticalField {F G N : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace G] {J : ModelWithCorners ℝ F G} [TopologicalSpace N]
+    [ChartedSpace G N] [IsManifold J 1 N] {v : N → (x : M) → TangentSpace I x}
+    (h : ∀ a, IsCompleteVectorField (v a)) : IsCompleteVectorField (verticalField J v) :=
+  isCompleteVectorField_iff_maximalIntegralCurveInterval.2 fun z ↦ by
+    rw [maximalIntegralCurveInterval_verticalField]
+    exact (h z.1).maximalIntegralCurveInterval_eq_univ z.2
+
+omit [CompleteSpace E] in
+/-- **The flow of a constant vertical field.** If `v` is a `C¹` field with flow `Φ`, the flow of
+the vertical field `(a, y) ↦ (0, v y)` on `N × M` is the product of the identity flow of `N` and
+`Φ`. -/
+theorem flowOf_verticalField_const {F G N : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace G] {J : ModelWithCorners ℝ F G} [TopologicalSpace N]
+    [ChartedSpace G N] [IsManifold J 1 N]
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hΦ : flowOf v = ⇑Φ) :
+    flowOf (verticalField J fun _ : N ↦ v) = ⇑((Flow.id ℝ N).prod Φ) := by
+  funext t z
+  rw [flowOf_verticalField hv, hΦ, Flow.prod_apply, Flow.id_apply, id_eq]
+
 variable {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
   (hv : CMDiff n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
   (hΦ : flowOf v = ⇑Φ)
@@ -312,5 +363,87 @@ theorem contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos (hg : ContMDiff I �
       {x | ∃ t, g (Φ t x) = c} := fun _ hx ↦
   (contMDiffAt_flow_levelCrossingTime_of_mvfderiv_pos hn hv hcomplete hΦ hg hgv
     hx).contMDiffWithinAt
+
+/-! ### A level that moves -/
+
+/-- **The crossing time of a moving level is `C^n`.** Let `v` be a complete `C^n` field
+(`1 ≤ n`) with flow `Φ`, `U` an open set of values, and `g` a `C^n` function with `dg (v) > 0` on
+`g ⁻¹' U`. If `p.2 ∈ U` and the orbit of `p.1` meets the level `{g = p.2}`, the map
+`(y, s) ↦ Flow.levelCrossingTime Φ g s y` is `C^n` at `p`. -/
+theorem contMDiffAt_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
+    (hg : ContMDiff I 𝓘(ℝ) n g) (hgv : ∀ y, g y ∈ U → 0 < mvfderiv I g y (v y)) {p : M × ℝ}
+    (hp : p.2 ∈ U) (hx : ∃ t, g (Φ t p.1) = p.2) :
+    ContMDiffAt (I.prod 𝓘(ℝ)) 𝓘(ℝ) n (fun q : M × ℝ ↦ Flow.levelCrossingTime Φ g q.2 q.1) p := by
+  have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
+  -- On `ℝ × M`, the level becomes the zero set of `(s, y) ↦ -s + g y`, along the flow that
+  -- keeps `s` and follows `Φ` in `M`.
+  set G : ℝ × M → ℝ := (fun s : ℝ ↦ -s) ∘ Prod.fst + g ∘ Prod.snd with hG
+  set Ψ : Flow ℝ (ℝ × M) := (Flow.id ℝ ℝ).prod Φ
+  have hGΨ (t : ℝ) (z : ℝ × M) : G (Ψ t z) = 0 ↔ g (Φ t z.2) = z.1 := by
+    rw [Flow.prod_apply, Flow.id_apply, id_eq, hG, Pi.add_apply, Function.comp_apply,
+      Function.comp_apply, neg_add_eq_zero, eq_comm]
+  have heq : (fun q : M × ℝ ↦ Flow.levelCrossingTime Φ g q.2 q.1) =
+      Flow.levelCrossingTime Ψ G 0 ∘ Prod.swap :=
+    funext fun q ↦ (Flow.levelCrossingTime_congr fun t ↦ hGΨ t q.swap).symm
+  have hsub {z : ℝ × M} (hz : z.1 ∈ U) : {t | G (Ψ t z) = 0}.Subsingleton := fun s hs s' hs' ↦
+    subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos (hv.of_le hn') hcomplete hΦ
+      ((hg.of_le hn').mdifferentiable one_ne_zero) (fun y hy ↦ hgv y (hy ▸ hz)) z.2
+      ((hGΨ s z).1 hs) ((hGΨ s' z).1 hs')
+  have hGd (w : ℝ × M) : mvfderiv (𝓘(ℝ).prod I) G w (verticalField 𝓘(ℝ) (fun _ : ℝ ↦ v) w) =
+      mvfderiv I g w.2 (v w.2) := by
+    rw [hG, mvfderiv_comp_fst_add_comp_snd_apply
+      ((contDiff_neg (n := 1)).contMDiff.mdifferentiableAt one_ne_zero)
+      ((hg.of_le hn').mdifferentiable one_ne_zero w.2), verticalField_snd, add_eq_right]
+    convert map_zero (mvfderiv 𝓘(ℝ) (fun s : ℝ ↦ -s) w.1)
+    exact congrArg _ (verticalField_fst _ _)
+  have hx' : ∃ t, G (Ψ t p.swap) = 0 := hx.imp fun t ht ↦ (hGΨ t p.swap).2 ht
+  have hT := (hGΨ _ p.swap).1 (Flow.apply_flow_levelCrossingTime hx')
+  rw [heq]
+  refine (contMDiffAt_levelCrossingTime hn (contMDiff_verticalField (hv.comp contMDiff_snd))
+    (isCompleteVectorField_verticalField fun _ ↦ hcomplete) (flowOf_verticalField_const
+      (hv.of_le hn') hΦ) ?_ hx' ?_ ?_).comp p (contMDiff_snd.prodMk contMDiff_fst).contMDiffAt
+  · filter_upwards [continuous_fst.continuousAt.preimage_mem_nhds (hU.mem_nhds hp)] with z hz
+    exact hsub hz
+  · exact ((contDiff_neg.contMDiff.comp contMDiff_fst).add (hg.comp contMDiff_snd)) _
+  · rw [hGd]
+    refine (hgv _ ?_).ne'
+    rw [Flow.prod_apply]
+    exact hT.symm ▸ hp
+
+/-- **The crossing time of a moving level is `C^n` where the level is met.** Under the
+hypotheses of `TauCeti.contMDiffAt_levelCrossingTime_prod`, the map
+`(y, s) ↦ Flow.levelCrossingTime Φ g s y` is `C^n` on the set of pairs `(y, s)` with `s ∈ U`
+whose orbit meets the level `{g = s}`. -/
+theorem contMDiffOn_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
+    (hg : ContMDiff I 𝓘(ℝ) n g) (hgv : ∀ y, g y ∈ U → 0 < mvfderiv I g y (v y)) :
+    ContMDiffOn (I.prod 𝓘(ℝ)) 𝓘(ℝ) n (fun q : M × ℝ ↦ Flow.levelCrossingTime Φ g q.2 q.1)
+      {p | p.2 ∈ U ∧ ∃ t, g (Φ t p.1) = p.2} := fun _ hp ↦
+  (contMDiffAt_levelCrossingTime_prod hn hv hcomplete hΦ hU hg hgv hp.1 hp.2).contMDiffWithinAt
+
+/-- **The crossing point of a moving level is `C^n`.** Under the hypotheses of
+`TauCeti.contMDiffAt_levelCrossingTime_prod`, the map
+`(y, s) ↦ Φ (Flow.levelCrossingTime Φ g s y) y`, which follows the orbit of `y` to the level
+`{g = s}`, is `C^n` at `p`. -/
+theorem contMDiffAt_flow_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
+    (hg : ContMDiff I 𝓘(ℝ) n g) (hgv : ∀ y, g y ∈ U → 0 < mvfderiv I g y (v y)) {p : M × ℝ}
+    (hp : p.2 ∈ U) (hx : ∃ t, g (Φ t p.1) = p.2) :
+    ContMDiffAt (I.prod 𝓘(ℝ)) I n
+      (fun q : M × ℝ ↦ Φ (Flow.levelCrossingTime Φ g q.2 q.1) q.1) p := by
+  have h := contMDiffAt_flowOf_comp hn hv
+    (contMDiffAt_levelCrossingTime_prod hn hv hcomplete hΦ hU hg hgv hp hx) contMDiffAt_fst
+    (hcomplete.mem_flowDomain _ _)
+  rwa [hΦ] at h
+
+/-- **The crossing point of a moving level is `C^n` where the level is met.** Under the
+hypotheses of `TauCeti.contMDiffAt_levelCrossingTime_prod`, the map
+`(y, s) ↦ Φ (Flow.levelCrossingTime Φ g s y) y` is `C^n` on the set of pairs `(y, s)` with
+`s ∈ U` whose orbit meets the level `{g = s}`. -/
+theorem contMDiffOn_flow_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
+    (hg : ContMDiff I 𝓘(ℝ) n g) (hgv : ∀ y, g y ∈ U → 0 < mvfderiv I g y (v y)) :
+    ContMDiffOn (I.prod 𝓘(ℝ)) I n
+      (fun q : M × ℝ ↦ Φ (Flow.levelCrossingTime Φ g q.2 q.1) q.1)
+      {p | p.2 ∈ U ∧ ∃ t, g (Φ t p.1) = p.2} := fun _ hp ↦
+  (contMDiffAt_flow_levelCrossingTime_prod hn hv hcomplete hΦ hU hg hgv hp.1
+    hp.2).contMDiffWithinAt
 
 end TauCeti

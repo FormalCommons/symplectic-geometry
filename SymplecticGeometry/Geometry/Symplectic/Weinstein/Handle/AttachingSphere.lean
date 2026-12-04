@@ -58,6 +58,11 @@ levels `a` and `b`, the backward map carries that sphere to the level `f ⁻¹' 
 a smooth injective immersion of the sphere whose image is the part of the stable set of `p` on
 that level.
 
+The level may also move. When `f` has no critical point in `f ⁻¹' Ioo a b`, an orbit meets each
+level `f ⁻¹' {ℓ}` with `ℓ ∈ Ioo a b` at most once, and the time `Flow.levelCrossingTime φ f ℓ x`
+at which it does, and the point it reaches there, are smooth jointly in `x` and `ℓ` on the set
+of pairs `(x, ℓ)` whose orbit meets that level.
+
 Last, for a regular value `a`, the boundary of the Weinstein domain `{x | f x ≤ a}` carries the
 contact form `fillingContactForm` of its filling. Any map into that boundary whose image in `M`
 lies in the stable set of `p` is horizontal for the kernel of this contact form.
@@ -84,6 +89,12 @@ that level, and horizontal for its contact form.
   sends a stable set into its part on the lower level.
 * `SymplecticGeometry.IsWeinsteinStructure.ker_mfderiv_flow_levelCrossingTime`: the kernel of the
   derivative of the backward map at `x` is the span of `X x`.
+* `SymplecticGeometry.IsWeinsteinStructure.subsingleton_setOf_flow_apply_eq` and
+  `.eq_levelCrossingTime_iff_of_mem_Ioo`: if `f` has no critical point in `f ⁻¹' Ioo a b`, an
+  orbit meets a level `ℓ ∈ Ioo a b` at most once, and if it meets it, exactly at the time
+  `Flow.levelCrossingTime φ f ℓ x`; `.contMDiffOn_levelCrossingTime_prod` and
+  `.contMDiffOn_flow_levelCrossingTime_prod`: that time and the point reached on the level are
+  smooth in `(x, ℓ)` where the orbit meets the level.
 * `SymplecticGeometry.contMDiff_comp_smul_coe_sphere`, `.injective_comp_smul_coe_sphere` and
   `.injective_mfderiv_comp_smul_coe_sphere`: a sphere scaled into the ball on which a disc is an
   immersion with a left inverse is a smooth injective immersion;
@@ -152,6 +163,13 @@ crosses upwards. That `df(X) > 0` on the level `a` is
 the orbit of `x` reaches the level by
 `SymplecticGeometry.IsWeinsteinStructure.mapsTo_flow_levelCrossingTime`.
 
+For a moving level, `df (X) > 0` on `f ⁻¹' Ioo a b` by
+`IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`. So each orbit
+meets a level in `Ioo a b` at most once, by
+`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, and the smoothness in the point and
+the level is that of a complete field that crosses upwards the levels in an open set of values:
+`TauCeti.contMDiffOn_levelCrossingTime_prod` and `TauCeti.contMDiffOn_flow_levelCrossingTime_prod`.
+
 The immersion is the chain rule with Mathlib's `injective_mvfderiv_subtypeVal_sphere` for the
 inclusion of the sphere, and injectivity comes from the left inverse of the disc. That the
 sphere lies below `f p` and off the critical points is
@@ -204,6 +222,8 @@ compact, the lift is a smooth embedding by
   Lemma 11.13 (a): the one-form `ι_X ω` vanishes on the stable manifold of a critical point of a
   Weinstein structure, so that its intersection with a regular level is isotropic for the contact
   structure there
+* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+  Part I, §3: the time at which an orbit of a gradient-like field reaches a level
 -/
 
 public section
@@ -365,6 +385,66 @@ theorem mapsTo_flow_levelCrossingTime_stableSet
     MapsTo (fun y ↦ hW.flow (Flow.levelCrossingTime hW.flow f a y) y)
       (hW.flow.stableSet p ∩ f ⁻¹' Ico a c) (hW.flow.stableSet p ∩ f ⁻¹' {a}) :=
   fun _ hx ↦ ⟨Flow.isInvariant_stableSet _ _ _ hx.1, hW.mapsTo_flow_levelCrossingTime hc hx.2⟩
+
+/-! ### The time to reach a moving level -/
+
+section MovingLevel
+
+variable {b ℓ : ℝ}
+
+/-- **An orbit meets a regular level at most once.** If `f` has no critical point in
+`f ⁻¹' Ioo a b` and `ℓ ∈ Ioo a b`, the orbit of each point `x` lies on the level `f ⁻¹' {ℓ}` at
+most at one time. -/
+theorem subsingleton_setOf_flow_apply_eq (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅)
+    (hℓ : ℓ ∈ Ioo a b) (x : M) : {t | f (hW.flow t x) = ℓ}.Subsingleton :=
+  _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+    (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow
+    (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp))
+    (fun _ hy ↦ hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty
+      hab (hy ▸ hℓ)) x
+
+/-- **The time of the crossing of a level.** Let `f` have no critical point in `f ⁻¹' Ioo a b`,
+let `ℓ ∈ Ioo a b`, and let the orbit of `x` meet the level `f ⁻¹' {ℓ}`. The times at which it
+lies on that level are exactly the crossing time `Flow.levelCrossingTime hW.flow f ℓ x`. -/
+theorem eq_levelCrossingTime_iff_of_mem_Ioo
+    (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) (hℓ : ℓ ∈ Ioo a b) {x : M}
+    (hx : ∃ t, f (hW.flow t x) = ℓ) {t : ℝ} :
+    t = Flow.levelCrossingTime hW.flow f ℓ x ↔ f (hW.flow t x) = ℓ :=
+  ⟨fun h ↦ h ▸ Flow.apply_flow_levelCrossingTime hx, fun h ↦
+    (Flow.levelCrossingTime_eq_of_subsingleton (hW.subsingleton_setOf_flow_apply_eq hab hℓ x)
+      h).symm⟩
+
+/-! ### Smoothness in the point and the level -/
+
+/-- **The time to reach a level is smooth in the point and the level.** Let `f` have no critical
+point in `f ⁻¹' Ioo a b`. The time `(x, ℓ) ↦ Flow.levelCrossingTime hW.flow f ℓ x` at which the
+orbit of `x` reaches the level `f ⁻¹' {ℓ}` is smooth on the set of pairs `(x, ℓ)` with
+`ℓ ∈ Ioo a b` whose orbit meets that level. -/
+theorem contMDiffOn_levelCrossingTime_prod
+    (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) :
+    ContMDiffOn (𝓘(ℝ, E).prod 𝓘(ℝ)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun p : M × ℝ ↦ Flow.levelCrossingTime hW.flow f p.2 p.1)
+      {p | p.2 ∈ Ioo a b ∧ ∃ t, f (hW.flow t p.1) = p.2} :=
+  _root_.TauCeti.contMDiffOn_levelCrossingTime_prod le_top hW.contMDiff_field
+    hW.isCompleteVectorField hW.flowOf_eq_flow isOpen_Ioo hW.isGeneralizedMorse.contMDiff
+    fun _ hy ↦
+      hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty hab hy
+
+/-- **The point reached on a level is smooth in the point and the level.** Let `f` have no
+critical point in `f ⁻¹' Ioo a b`. The map `(x, ℓ) ↦ φ (Flow.levelCrossingTime φ f ℓ x) x`, for
+`φ` the flow, which follows the orbit of `x` to the level `f ⁻¹' {ℓ}`, is smooth on the set of
+pairs `(x, ℓ)` with `ℓ ∈ Ioo a b` whose orbit meets that level. -/
+theorem contMDiffOn_flow_levelCrossingTime_prod
+    (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) :
+    ContMDiffOn (𝓘(ℝ, E).prod 𝓘(ℝ)) 𝓘(ℝ, E) (⊤ : ℕ∞)
+      (fun p : M × ℝ ↦ hW.flow (Flow.levelCrossingTime hW.flow f p.2 p.1) p.1)
+      {p | p.2 ∈ Ioo a b ∧ ∃ t, f (hW.flow t p.1) = p.2} :=
+  _root_.TauCeti.contMDiffOn_flow_levelCrossingTime_prod le_top hW.contMDiff_field
+    hW.isCompleteVectorField hW.flowOf_eq_flow isOpen_Ioo hW.isGeneralizedMorse.contMDiff
+    fun _ hy ↦
+      hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty hab hy
+
+end MovingLevel
 
 end IsWeinsteinStructure
 
