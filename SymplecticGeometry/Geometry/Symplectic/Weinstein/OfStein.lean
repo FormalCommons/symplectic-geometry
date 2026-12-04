@@ -704,11 +704,11 @@ theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens 
   -- `φ' = φ ∘ ι`.
   have hid : Set.MapsTo id (O' : Set M) O := fun _ hx ↦ hO hx
   have hlid := (isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn (O' : Set M)
-  have hpid := (isPseudoholomorphic_id J).mapsToRestrict hid
+  have hpid := ((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid
   set ι := IntegrableModel.map hK' hK hid
   have hhol := IntegrableModel.mdifferentiable_map hK' hK hid hpid
   have hbij := IntegrableModel.bijective_mfderiv_map hK' hK hid hlid hpid
-  have hι := IntegrableModel.contMDiff_map hK' hK hid hlid
+  have hι := IntegrableModel.contMDiff_map hK' hK hid contMDiffOn_id
   have he := IntegrableModel.contMDiff_val hK
   have hιe : IntegrableModel.val hK ∘ ι = IntegrableModel.val hK' := by
     rw [IntegrableModel.val_comp_map, Function.id_comp]
@@ -796,12 +796,12 @@ theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Ty
   -- induces, with `e ∘ g = q ∘ e'`.
   have hqO : Set.MapsTo q (O.comap ⟨q, hq.contMDiff.continuous⟩ : Set M') O := fun _ hy ↦ hy
   have hlq := hq.isLocalDiffeomorphOn (O.comap ⟨q, hq.contMDiff.continuous⟩)
-  have hpq := (isPseudoholomorphic_localPullback hq J).mapsToRestrict hqO
+  have hpq := ((isPseudoholomorphic_localPullback hq J).isPseudoholomorphicOn _).mapsToRestrict hqO
   set g := map hK' hK hqO
   have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK' hK hqO
   have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK' hK hqO hpq
   have hbij := bijective_mfderiv_map hK' hK hqO hlq hpq
-  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hlq
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hq.contMDiff.contMDiffOn
   have hφ : ⇑(compVal hK' hc') = compVal hK hc ∘ g := by
     simp only [coe_compVal, Function.comp_assoc, hge]
   refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩

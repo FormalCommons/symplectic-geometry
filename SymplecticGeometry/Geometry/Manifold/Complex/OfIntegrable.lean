@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Manifold.Complex.PseudoholomorphicAtlas
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -56,11 +57,12 @@ isothermal charts of a surface to the charts of an integrable structure in any d
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
-  (it lies over `q`). It is a local diffeomorphism (`isLocalDiffeomorph_map`) if `q` is one on
-  `O'`, and holomorphic (`isPseudoholomorphic_map`, `mdifferentiable_map`, by
-  `isPseudoholomorphic_homeomorph` and `isPseudoholomorphic_homeomorph_symm`) if the restriction
-  `O' → O` of `q` is pseudoholomorphic, with bijective complex derivative
-  (`bijective_mfderiv_map`) if both hold. Along the identity it is the map between the complex
+  (it lies over `q`). It is smooth (`contMDiff_map`) if `q` is smooth on `O'`, a local
+  diffeomorphism (`isLocalDiffeomorph_map`) if `q` is one on `O'`, and holomorphic
+  (`isPseudoholomorphic_map`, `mdifferentiable_map`, by `isPseudoholomorphic_homeomorph` and
+  `isPseudoholomorphic_homeomorph_symm`) if the restriction `O' → O` of `q` is pseudoholomorphic,
+  with bijective complex derivative (`bijective_mfderiv_map`) if `q` is moreover a local
+  diffeomorphism on `O'`. Along the identity it is the map between the complex
   manifolds of `J` on open sets `O' ≤ O`; along a local diffeomorphism `q` it is the map from the
   complex manifold of `q^* J` on the preimage of `O` to that of `J` on `O`.
 
@@ -399,36 +401,42 @@ theorem isLocalDiffeomorph_map (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ,
   exact fun p ↦ (((diffeomorph _).isLocalDiffeomorph p).comp
     (hg := hq.mapsToRestrict hqO _)).comp (hg := (diffeomorph hK).symm.isLocalDiffeomorph _)
 
-/-- If `q` is a smooth local diffeomorphism on `O'`, the map `g` that it induces is smooth for the
-real manifold structures. -/
-theorem contMDiff_map (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O') :
-    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hK' hK hqO) :=
-  (isLocalDiffeomorph_map hK' hK hqO hq).contMDiff
+/-- If `q` is smooth on `O'`, the map `g` that it induces is smooth for the real manifold
+structures. -/
+theorem contMDiff_map (hq : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O') :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hK' hK hqO) := by
+  rw [map_def]
+  -- `M' := O'` reads the domain of the restriction as the open submanifold `O'` and not as
+  -- the subtype of the set `O'`, for which no charted space instance is found.
+  refine (contMDiff_homeomorph_symm hK).comp
+    (ContMDiff.comp (M' := O') ?_ (contMDiff_homeomorph hK'))
+  exact (TauCeti.ContMDiff.subtypeVal_comp_iff O _).1 (contMDiff_subtype_iff.2 hq)
 
 /-- If the restriction `O' → O` of `q` is pseudoholomorphic from `K'` to `K`, the map `g` that `q`
 induces is pseudoholomorphic for the complex structures of the two complex manifolds. -/
-theorem isPseudoholomorphic_map (hJ : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
+theorem isPseudoholomorphic_map (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
     IsPseudoholomorphic (ofComplexManifold E (K'.IntegrableModel hK'))
       (ofComplexManifold E (K.IntegrableModel hK)) (map hK' hK hqO) := by
   rw [map_def]
-  exact (isPseudoholomorphic_homeomorph_symm hK).comp (hJ.comp (isPseudoholomorphic_homeomorph hK'))
+  exact (isPseudoholomorphic_homeomorph_symm hK).comp
+    (hqK.comp (isPseudoholomorphic_homeomorph hK'))
 
 /-- If the restriction `O' → O` of `q` is pseudoholomorphic from `K'` to `K`, the map `g` that `q`
 induces is holomorphic. -/
-theorem mdifferentiable_map (hJ : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
+theorem mdifferentiable_map (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
     MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) :=
-  isPseudoholomorphic_ofComplexManifold_iff.1 (isPseudoholomorphic_map hK' hK hqO hJ)
+  isPseudoholomorphic_ofComplexManifold_iff.1 (isPseudoholomorphic_map hK' hK hqO hqK)
 
 /-- If `q` is a smooth local diffeomorphism on `O'` whose restriction `O' → O` is
 pseudoholomorphic from `K'` to `K`, the complex derivative of the map `g` that `q` induces is
 bijective at every point. -/
 theorem bijective_mfderiv_map (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O')
-    (hJ : IsPseudoholomorphic K' K (hqO.restrict q O' O)) (p : K'.IntegrableModel hK') :
+    (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) (p : K'.IntegrableModel hK') :
     Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) p) := by
   -- The complex derivative of `g` is its real derivative, which is invertible.
   have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) p) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (map hK' hK hqO) p :=
-    funext fun v ↦ ((mdifferentiable_map hK' hK hqO hJ p)
+    funext fun v ↦ ((mdifferentiable_map hK' hK hqO hqK p)
       |>.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
   rw [heq]
   exact ((isLocalDiffeomorph_map hK' hK hqO hq p).isInvertible_mfderiv (by simp)).bijective
