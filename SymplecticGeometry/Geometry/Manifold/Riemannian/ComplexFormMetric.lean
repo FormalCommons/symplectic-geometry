@@ -101,9 +101,6 @@ instance (x : M) : Module ℂ (WithHermitianGram I M k x) :=
 instance (x : M) : IsTopologicalAddGroup (WithHermitianGram I M k x) :=
   inferInstanceAs (IsTopologicalAddGroup (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
 
-instance (x : M) : ContinuousConstSMul ℂ (WithHermitianGram I M k x) :=
-  inferInstanceAs (ContinuousConstSMul ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
-
 instance (x : M) : ContinuousSMul ℂ (WithHermitianGram I M k x) :=
   inferInstanceAs (ContinuousSMul ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
 
