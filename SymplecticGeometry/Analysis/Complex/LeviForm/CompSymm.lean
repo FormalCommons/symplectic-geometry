@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Hermitian
 import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Normed.Operator.Bilinear
@@ -31,6 +32,8 @@ its derivative, against the first and second derivatives of the function.
   derivatives of `e` and `e.symm` and the second derivative of `e` are bounded by `K`,
   `Re L(u)(p)(v, v) - C (‖\bar∂e(p)‖ ‖D²u(p)‖ + (‖\bar∂e(p)‖ + ‖D\bar∂e(p)‖) ‖Du(p)‖) ‖v‖²`
   is at most `Re L(u ∘ e⁻¹)(e p)(De_p v, De_p v)`.
+* `TauCeti.leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero`: where `\bar∂e` and its
+  derivative vanish at `p`, the Levi form is carried by `e` at `p`, on all pairs of vectors.
 
 ## Implementation notes
 
@@ -44,6 +47,10 @@ computes the second derivative of `e⁻¹` with
 `2 De⁻¹(I • \bar∂e(v))`, and `D²e(v, v) + D²e(I • v, I • v)` is bounded by `‖D\bar∂e‖` through
 `ContDiffAt.norm_fderiv_fderiv_apply_add_apply_I_smul_le`
 (`SymplecticGeometry.Analysis.Complex.Wirtinger.Basic`).
+
+The equality case applies that bound to `u` and to `-u`, which gives equality on the diagonal
+of the real parts; both sides are Hermitian forms, as `De_p` is complex linear there, so they are
+equal by polarization (`LinearMap.IsSymm.ext_of_re_apply_self`).
 
 ## References
 
@@ -180,6 +187,51 @@ theorem le_re_leviForm_comp_symm (K : ℝ) :
   have a₂ := (abs_le.mp hT₂).2
   rw [map_add, map_add] at a₂ ⊢
   linarith
+
+/-- **The Levi form through a chart that is holomorphic to second order at a point.** Let `e` be
+an open partial homeomorphism between complex normed spaces, real `C²` at `p ∈ e.source`, with
+`e.symm` real `C²` at `e p`, whose conjugate Wirtinger derivative `\bar∂e` vanishes at `p` together
+with its derivative. Then for every `u` real `C²` at `p` the Levi form of `u ∘ e.symm` at `e p` on
+`(De_p v, De_p w)` is that of `u` at `p` on `(v, w)`, for all `v` and `w`.
+
+This is the equality case of `TauCeti.le_re_leviForm_comp_symm`: there the error term vanishes. -/
+theorem leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero {e : OpenPartialHomeomorph V W}
+    {p : V} (hp : p ∈ e.source) (he : ContDiffAt ℝ 2 e p) (hs : ContDiffAt ℝ 2 e.symm (e p))
+    (h₀ : conjWirtingerDeriv e p = 0) (h₁ : fderiv ℝ (conjWirtingerDeriv e) p = 0)
+    {u : V → ℝ} (hu : ContDiffAt ℝ 2 u p) (v w : V) :
+    leviForm (u ∘ e.symm) (e p) (fderiv ℝ e p v) (fderiv ℝ e p w) = leviForm u p v w := by
+  -- `De_p` is the complex-linear map `∂e(p)`.
+  set A := wirtingerDeriv e p
+  have hA (x : V) : fderiv ℝ e p x = A x := by
+    rw [← wirtingerDeriv_add_conjWirtingerDeriv e p x, h₀, zero_apply,
+      add_zero]
+  have hu' : ContDiffAt ℝ 2 (u ∘ e.symm) (e p) :=
+    (by rwa [e.left_inv hp] : ContDiffAt ℝ 2 u (e.symm (e p))).comp _ hs
+  set B := ((leviForm (u ∘ e.symm) (e p)).comp (A : V →ₗ[ℂ] W)).compl₂ (A : V →ₗ[ℂ] W)
+  have hB (x y : V) : B x y = leviForm (u ∘ e.symm) (e p) (fderiv ℝ e p x) (fderiv ℝ e p y) := by
+    simp [B, hA]
+  have hBs : B.IsSymm := LinearMap.isSymm_def.2 fun x y ↦ by
+    rw [hB, hB]
+    exact LinearMap.isSymm_def.1 (isSymm_leviForm hu') _ _
+  -- On the diagonal, `le_re_leviForm_comp_symm` applied to `u` and `-u`, with no error term.
+  obtain ⟨C, hC⟩ := le_re_leviForm_comp_symm (V := V) (W := W)
+    (max ‖fderiv ℝ e p‖ (max ‖fderiv ℝ e.symm (e p)‖ ‖fderiv ℝ (fderiv ℝ e) p‖))
+  have hle (f : V → ℝ) (hf : ContDiffAt ℝ 2 f p) (x : V) :
+      (leviForm f p x x).re ≤
+        (leviForm (f ∘ e.symm) (e p) (fderiv ℝ e p x) (fderiv ℝ e p x)).re := by
+    have h := hC e p hp he hs (le_max_left _ _) ((le_max_left _ _).trans (le_max_right _ _))
+      ((le_max_right _ _).trans (le_max_right _ _)) f hf x
+    rw [h₀, norm_zero,
+      show ‖fderiv ℝ (conjWirtingerDeriv e) p‖ = 0 by
+        rw [h₁]; exact ContinuousLinearMap.opNorm_zero] at h
+    simpa using h
+  have hdiag (x : V) : (B x x).re = (leviForm u p x x).re := by
+    rw [hB]
+    refine le_antisymm ?_ (hle u hu x)
+    have h := hle (-u) hu.neg x
+    rw [leviForm_neg, Pi.neg_comp, leviForm_neg] at h
+    simpa using h
+  rw [← hB, hBs.ext_of_re_apply_self (isSymm_leviForm hu) hdiag]
 
 end TauCeti
 
