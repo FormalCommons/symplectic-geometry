@@ -505,10 +505,10 @@ theorem IsJConvexLevel.isContactForm_mpullback [IsManifold I 2 S] [FiniteDimensi
   set α := (ofComplexManifold E M).covectorComplexStructure
     (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f))
   set σ := mextDerivₗ 𝓘(ℝ, E) 1 α with hσ_def
-  -- `ω_f` is nondegenerate at `x`: its flat map there is invertible.
+  -- `ω_f` is nondegenerate at `x`: its flat map there is invertible, hence injective.
   have hσ : ∀ v : TangentSpace 𝓘(ℝ, E) x, (∀ w, σ.val x ![v, w] = 0) → v = 0 := fun _ ↦
     SmoothTwoForm.eq_zero_of_forall_val_apply_eq_zero
-      (isInvertible_flat_mextDerivₗ_covectorComplexStructure hfx)
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure hfx).injective
   -- The vector `z` with `ι_z ω_f = λ_f` at `x`.
   obtain ⟨z, hz⟩ : ∃ z : E, ∀ v : E, σ.val x ![z, v] = α.val x ![v] :=
     (SmoothTwoForm.exists_forall_val_apply_eq σ hσ (SmoothForm.degreeOneEquiv α x)).imp
