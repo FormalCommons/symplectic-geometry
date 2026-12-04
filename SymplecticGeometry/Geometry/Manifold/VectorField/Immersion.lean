@@ -35,6 +35,10 @@ immersion.
   ambient `C^m` vector field, tangent to `f` near `x`, through a given tangent image at `f x`.
 * `Manifold.IsImmersionAt.exists_vectorField_mfderiv_eventuallyEq`: every tangent vector at `x`
   is the value of a `C^m` field that is related near `x` to a `C^m` field on the target.
+* `IsOpen.exists_vectorField_mfderiv_eq`: a field tangent to `f` along an open set `U` on which
+  `f` is an immersion lifts to a field on `M`, `C^m` on `U` and `f`-related to it there. Its
+  proof glues the local lifts of `ContMDiffAt.exists_vectorField_mfderiv_eventuallyEq`, as Tau
+  Ceti's `ContMDiff.existsUnique_vectorField_mfderiv_eq` does for the whole of `M`.
 
 ## References
 
@@ -130,3 +134,32 @@ theorem exists_vectorField_mfderiv_eventuallyEq (h : IsImmersionAt I J n f x) (h
   exact ⟨X, V, hX, hV, h.mfderiv_injective hn (hXV.self_of_nhds.trans hVx), hXV⟩
 
 end Manifold.IsImmersionAt
+
+namespace IsOpen
+
+variable [CompleteSpace E] [IsManifold I 1 M] [IsManifold J 1 N]
+
+/-- **Lifting a tangent field along an immersion on an open set.** Let `f` be `C^n` with
+split-injective differential at the points of an open set `U`, and `m + 1 ≤ n`. A vector field
+`V` on `N` that is `C^m` at the points `f x`, `x ∈ U`, and tangent to `f` there (`V (f x)` lies
+in the range of `df_x`) is `f`-related on `U` to a vector field `X` on `M` that is `C^m` at each
+point of `U`: `df_x (X x) = V (f x)` for `x ∈ U`. -/
+theorem exists_vectorField_mfderiv_eq {U : Set M} (hU : IsOpen U)
+    (hf : ∀ x ∈ U, ContMDiffAt I J n f x) (hmn : m + 1 ≤ n)
+    (hinj : ∀ x ∈ U, (mfderiv I J f x).HasLeftInverse) {V : Π y : N, TangentSpace J y}
+    (hV : ∀ x ∈ U, ContMDiffAt J J.tangent m (T% V) (f x))
+    (htan : ∀ x ∈ U, V (f x) ∈ (mfderiv I J f x).range) :
+    ∃ X : Π x : M, TangentSpace I x,
+      (∀ x ∈ U, ContMDiffAt I I.tangent m (T% X) x) ∧
+        ∀ x ∈ U, mfderiv I J f x (X x) = V (f x) := by
+  choose! X hX hXV using fun x (hx : x ∈ U) ↦
+    (hf x hx).exists_vectorField_mfderiv_eventuallyEq hmn (hinj x hx) (hV x hx)
+      (eventually_of_mem (hU.mem_nhds hx) htan)
+  -- The local lifts agree where they are defined, since the differential is injective on `U`.
+  have hYV (x : M) (hx : x ∈ U) : mfderiv I J f x (X x x) = V (f x) := (hXV x hx).self_of_nhds
+  refine ⟨fun x ↦ X x x, fun x hx ↦ (hX x hx).congr_of_eventuallyEq ?_, hYV⟩
+  filter_upwards [hXV x hx, hU.mem_nhds hx] with z hz hzU
+  exact congrArg (fun v : TangentSpace I z ↦ (⟨z, v⟩ : TangentBundle I M))
+    ((hinj z hzU).injective ((hYV z hzU).trans hz.symm))
+
+end IsOpen
