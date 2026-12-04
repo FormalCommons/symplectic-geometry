@@ -16343,8 +16343,15 @@ The hypothesis `hS` asks the Stein structure only on `O`; the other
 hypotheses are those of one elementary cobordism `f ⁻¹' Icc l b` with one
 critical point, which is nondegenerate (row 18g makes the function Morse
 before the induction, #13652). Its index is at most `finrank ℂ E` (row
-15c). In dimension zero there is no critical point and the hypotheses are never
-met. The levels `l` and `b` are arbitrary: the proof translates `f` by
+15c). In dimension zero every point is a nondegenerate critical point
+(*Dimension and degenerate cases*), so the hypotheses can hold, and then
+`p` is the only point with a value in `[l, b]`. The statement then holds
+with the constant homotopy, `K = ∅`, `J' = J`, `O' = G = ⊤` and any `c`
+in `(f p, b)`: `f` takes no value there, so `c` is regular, and
+`{f ≤ c}` is finite since `f` is proper on a discrete space; every
+tensor on a zero-dimensional model vanishes, so the structure is Stein
+on all of `M`. The proof need not treat this case apart if its steps
+hold there, but it must not look for a contradiction. The levels `l` and `b` are arbitrary: the proof translates `f` by
 `l` and reads the steps below, which use the level `0`, for `f - l`.
 
 *The proof.* Write the steps for `l = 0`. The choices are those of *The
