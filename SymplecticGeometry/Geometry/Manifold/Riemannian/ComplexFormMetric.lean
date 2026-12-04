@@ -51,8 +51,10 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 
 * `SymplecticGeometry.WithHermitianGram.inner_toWithHermitianGram`: the inner product of the copy
   is the Hermitian Gram product.
+  `SymplecticGeometry.WithHermitianGram.inner_eq` says the same for elements of the copy.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`: the squared norm is that of
   the real part plus that of the imaginary part.
+  `SymplecticGeometry.WithHermitianGram.norm_sq_eq` says the same for elements of the copy.
 * `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
 
 ## References
@@ -249,6 +251,14 @@ theorem inner_toWithHermitianGram (x : M) (ω η : TangentSpace I x [⋀^Fin k]�
       TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
   innerProductCore_inner x ω η
 
+/-- The inner product of two elements of the copy is their Hermitian Gram product. -/
+theorem inner_eq (x : M) (u v : WithHermitianGram I M k x) :
+    ⟪u, v⟫_ℂ = TauCeti.complexAlternatingFormInner (TangentSpace I x) k u v := by
+  have h := inner_toWithHermitianGram x ((toWithHermitianGram I M k x).symm u)
+    ((toWithHermitianGram I M k x).symm v)
+  rwa [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
+    toWithHermitianGram_symm_apply, toWithHermitianGram_symm_apply] at h
+
 /-- The squared norm of a form in the copy is the squared norm, for the real Gram metric
 `TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
 theorem norm_toWithHermitianGram_sq (x : M) (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
@@ -259,6 +269,17 @@ theorem norm_toWithHermitianGram_sq (x : M) (ω : TangentSpace I x [⋀^Fin k]�
           (imCLM.compContinuousAlternatingMap ω) := by
   rw [@norm_sq_eq_re_inner ℂ, inner_toWithHermitianGram, ← innerProductCore_inner,
     innerProductCore_inner_self, RCLike.re_to_complex, ofReal_re]
+
+/-- The squared norm of an element of the copy is the squared norm, for the real Gram metric
+`TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
+theorem norm_sq_eq (x : M) (u : WithHermitianGram I M k x) :
+    ‖u‖ ^ 2 =
+      (TauCeti.formMetric I M k).inner x (reCLM.compContinuousAlternatingMap u)
+          (reCLM.compContinuousAlternatingMap u) +
+        (TauCeti.formMetric I M k).inner x (imCLM.compContinuousAlternatingMap u)
+          (imCLM.compContinuousAlternatingMap u) := by
+  have h := norm_toWithHermitianGram_sq x ((toWithHermitianGram I M k x).symm u)
+  rwa [ContinuousLinearEquiv.apply_symm_apply, toWithHermitianGram_symm_apply] at h
 
 /-- The fibre norm of the copy is continuous on the total space: it is the square root of the
 sum of the squared real Gram norms of the real and imaginary parts, which are continuous. -/
@@ -280,9 +301,7 @@ instance instContinuousFiberNorm :
         (F₁ := E) (E₁ := TangentSpace I) (ι := Fin k) L)
     simpa only [TauCeti.WithFiberMetric.inner_toWithFiberMetric] using hv.inner_bundle hv
   refine ⟨((hpart reCLM).add (hpart imCLM)).sqrt.congr fun z ↦ ?_⟩
-  have h := norm_toWithHermitianGram_sq z.proj ((toWithHermitianGram I M k z.proj).symm z.snd)
-  rw [ContinuousLinearEquiv.apply_symm_apply] at h
-  rw [Pi.add_apply, ← h, Real.sqrt_sq (norm_nonneg _)]
+  rw [Pi.add_apply, toWithHermitianGram_symm_apply, ← norm_sq_eq, Real.sqrt_sq (norm_nonneg _)]
 
 end WithHermitianGram
 
