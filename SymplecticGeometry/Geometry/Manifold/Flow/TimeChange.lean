@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
+import TauCeti.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!

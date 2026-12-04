@@ -12,9 +12,11 @@ import SymplecticGeometry.Analysis.RCLike.Extend
 import SymplecticGeometry.Geometry.Manifold.RegularValue.DefiningFunction
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic

@@ -7,15 +7,19 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 public import TauCeti.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
+public import TauCeti.Geometry.Symplectic.Lagrangian.TotallyReal
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 import SymplecticGeometry.Geometry.Contact.Pullback
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Algebra.Order.BigOperators.Ring.Finset
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 
 /-!
 # Totally real submanifolds and J-convex functions
