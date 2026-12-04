@@ -20,6 +20,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Mollification
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
+import TauCeti.MeasureTheory.Function.PreciseRepresentative
 
 /-!
 # Weyl's lemma for `∂̄` in several variables
@@ -62,8 +63,10 @@ and tend to the cut-off function in `L¹`, so the mean value property
 `DiffContOnCl.eq_setAverage_ball` makes them converge uniformly on `ball x R` to the ball averages
 of `u`. This limit is holomorphic
 (`TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`) and, by Lebesgue
-differentiation, equal to `u` almost everywhere on `ball x R`. The local representatives are
-glued, as in Tau Ceti's proof, by the limit of the averages of `u` over shrinking balls.
+differentiation, equal to `u` almost everywhere on `ball x R`. The global representative is
+Tau Ceti's precise representative `TauCeti.MeasureTheory.preciseRepresentative μ u`, which agrees
+with `u` almost everywhere on `U` and, near each point, with the local holomorphic representative
+(`TauCeti.MeasureTheory.eqOn_preciseRepresentative_of_continuousOn`).
 
 ## References
 
@@ -173,8 +176,14 @@ private theorem exists_differentiableOn_ball_ae_eq (hu : LocallyIntegrableOn u U
       linarith [dist_triangle z y x, mem_closedBall.1 hz]
     have hFc : DiffContOnCl ℂ (F n) (ball y R) :=
       DifferentiableOn.diffContOnCl (by rw [closure_ball y hR.ne']; exact (hFd n).mono hyB)
-    exact (hFc.dist_setAverage_ball_le hR hf
-      (((φ n).integrable_normed.integrable_convolution (lsmul ℝ ℝ) hf).sub hf)).trans_lt hn
+    have hi := ((φ n).integrable_normed.integrable_convolution (lsmul ℝ ℝ) hf).sub hf
+    refine ((hFc.dist_setAverage_ball_le hR hf.integrableOn).trans ?_).trans_lt hn
+    gcongr
+    calc ∫ z in ball y R, ‖F n z - f z‖ ∂μ ≤ ∫ z, ‖(F n - f) z‖ ∂μ :=
+          setIntegral_le_integral hi.norm (ae_of_all _ fun _ ↦ norm_nonneg _)
+      _ = (eLpNorm (F n - f) 1 μ).toReal := by
+          rw [eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable]
+          exact integral_norm_eq_lintegral_eNorm hi.aestronglyMeasurable
   refine ⟨H, hunif.tendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace
     (Eventually.of_forall fun n ↦ (hFd n).mono (ball_subset_ball (by linarith))) isOpen_ball, ?_⟩
   -- By Lebesgue differentiation, `F n → f` almost everywhere, so `H = f = u` a.e. on `ball x R`.
@@ -197,48 +206,21 @@ theorem exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_eq_zero
     (h : ∀ j (θ : (ι → ℂ) → ℂ), ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ U →
       ∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) ∂μ = 0) :
     ∃ H : (ι → ℂ) → ℂ, DifferentiableOn ℂ H U ∧ u =ᵐ[μ.restrict U] H := by
-  -- Around each point of `U`, a ball on which `u` has a holomorphic representative.
-  have hloc : ∀ x ∈ U, ∃ R > 0, ∃ g : (ι → ℂ) → ℂ,
-      DifferentiableOn ℂ g (ball x R) ∧ u =ᵐ[μ.restrict (ball x R)] g := fun x hx ↦ by
-    obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hx)
-    exact ⟨r / 3, by positivity, exists_differentiableOn_ball_ae_eq hu h (by positivity)
-      (by rwa [mul_div_cancel₀ _ three_ne_zero])⟩
-  choose! R hR g hg hgu using hloc
-  -- The glued function: the limit of the averages of `u` over shrinking balls.
-  set H : (ι → ℂ) → ℂ := fun y ↦ limUnder (𝓝[>] (0 : ℝ)) fun r ↦ ⨍ z in ball y r, u z ∂μ
-  -- Near `x`, `H` is the local representative `g x`, by its mean value property.
-  have hH : ∀ x ∈ U, EqOn H (g x) (ball x (R x / 2)) := by
-    intro x hx y hy
-    have hlim : Tendsto (fun r ↦ ⨍ z in ball y r, u z ∂μ) (𝓝[>] 0) (𝓝 (g x y)) := by
-      refine tendsto_const_nhds.congr' (eventually_of_mem (Ioo_mem_nhdsGT (half_pos (hR x hx)))
-        fun r hr ↦ ?_)
-      have hsub : closedBall y r ⊆ ball x (R x) := fun z hz ↦ by
-        rw [mem_ball] at hy ⊢
-        linarith [dist_triangle z y x, mem_closedBall.1 hz, hr.2]
-      have hgc : DiffContOnCl ℂ (g x) (ball y r) :=
-        DifferentiableOn.diffContOnCl (by rw [closure_ball y hr.1.ne']; exact (hg x hx).mono hsub)
-      dsimp only
-      rw [setAverage_congr_fun measurableSet_ball ((ae_restrict_iff' measurableSet_ball).1
-        (ae_restrict_of_ae_restrict_of_subset (ball_subset_closedBall.trans hsub) (hgu x hx))),
-        ← hgc.eq_setAverage_ball hr.1]
-    exact hlim.limUnder_eq
-  refine ⟨H, fun x hx ↦ ?_, ?_⟩
-  · have hev : H =ᶠ[𝓝 x] g x :=
-      eventually_of_mem (ball_mem_nhds x (half_pos (hR x hx))) (hH x hx)
-    exact (((hg x hx).differentiableAt (ball_mem_nhds x (hR x hx))).congr_of_eventuallyEq
-      hev).differentiableWithinAt
-  · -- `u = H` almost everywhere near each point of `U`, hence on `U`.
-    rw [EventuallyEq, ae_restrict_iff' hU.measurableSet, ae_iff]
-    refine measure_null_of_locally_null _ fun x hx ↦ ?_
-    obtain ⟨hxU, -⟩ := Classical.not_imp.1 hx
-    refine ⟨_ ∩ ball x (R x / 2),
-      inter_mem_nhdsWithin _ (ball_mem_nhds x (half_pos (hR x hxU))), ?_⟩
-    have hx' := (ae_restrict_iff' measurableSet_ball).1 (hgu x hxU)
-    rw [ae_iff] at hx'
-    refine measure_mono_null (fun y ⟨hy, hyB⟩ ↦ ?_) hx'
-    obtain ⟨-, hyuH⟩ := Classical.not_imp.1 hy
-    refine Classical.not_imp.2 ⟨ball_subset_ball (half_le_self (hR x hxU).le) hyB, ?_⟩
-    rwa [← hH x hxU hyB]
+  refine ⟨MeasureTheory.preciseRepresentative μ u, fun x hx ↦ ?_,
+    MeasureTheory.ae_eq_restrict_preciseRepresentative hU hu⟩
+  -- Near `x`, the precise representative is a local holomorphic representative of `u`.
+  obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hx)
+  have hR : 0 < r / 3 := by positivity
+  obtain ⟨g, hg, hgu⟩ := exists_differentiableOn_ball_ae_eq hu h hR
+    (by rwa [mul_div_cancel₀ _ three_ne_zero])
+  have hsub : ball x (r / 3) ⊆ U :=
+    ball_subset_closedBall.trans ((closedBall_subset_closedBall (by linarith)).trans hrU)
+  have hev : MeasureTheory.preciseRepresentative μ u =ᶠ[𝓝 x] g :=
+    eventually_of_mem (ball_mem_nhds x hR)
+      (MeasureTheory.eqOn_preciseRepresentative_of_continuousOn isOpen_ball (hu.mono_set hsub)
+        hgu hg.continuousOn)
+  exact ((hg.differentiableAt (ball_mem_nhds x hR)).congr_of_eventuallyEq
+    hev).differentiableWithinAt
 
 end Weyl
 

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.DiffContOnCl
 public import Mathlib.MeasureTheory.Integral.Average
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -33,8 +32,8 @@ are the polydiscs `∏ i, ball (c i) r`, and `μ` may be Lebesgue measure `volum
 * `DiffContOnCl.eq_setAverage_ball`: the mean value property, `h c = ⨍ z in ball c r, h z ∂μ`.
 * `DiffContOnCl.norm_le_setAverage_ball`, `DiffContOnCl.norm_sq_le_setAverage_ball`: the
   sub-mean-value inequalities for `‖h‖` and `‖h‖ ^ 2`.
-* `DiffContOnCl.dist_setAverage_ball_le`: if `h - f` is small in `L¹`, the average of `f` over
-  `ball c r` is close to `h c`.
+* `DiffContOnCl.dist_setAverage_ball_le`: if `h - f` is small in `L¹` on `ball c r`, the average
+  of `f` over `ball c r` is close to `h c`.
 * `DiffContOnCl.norm_fderiv_sq_le_setAverage_ball`: the Cauchy estimate in `L²`,
   `‖fderiv ℂ h c‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`.
 
@@ -141,25 +140,23 @@ theorem DiffContOnCl.norm_le_setAverage_ball (hh : DiffContOnCl ℂ h (ball c r)
   exact norm_integral_le_integral_norm _
 
 /-- **`L¹` closeness gives closeness at the centre.** If `h` is complex differentiable on
-`ball c r` and continuous on its closure, with `0 < r`, then for every integrable `f` with `h - f`
-integrable, the average of `f` over `ball c r` differs from `h c` by at most
-`‖h - f‖₁ / μ(ball 0 r)`. -/
+`ball c r` and continuous on its closure, with `0 < r`, then for every `f` integrable on
+`ball c r`, the average of `f` over `ball c r` differs from `h c` by at most
+`μ(ball 0 r)⁻¹ * ∫ z in ball c r, ‖h z - f z‖`. -/
 theorem DiffContOnCl.dist_setAverage_ball_le (hh : DiffContOnCl ℂ h (ball c r)) (hr : 0 < r)
-    {f : V → F} (hf : Integrable f μ) (hhf : Integrable (h - f) μ) :
+    {f : V → F} (hf : IntegrableOn f (ball c r) μ) :
     dist (⨍ z in ball c r, f z ∂μ) (h c) ≤
-      (μ.real (ball (0 : V) r))⁻¹ * (eLpNorm (h - f) 1 μ).toReal := by
-  have hhi : IntegrableOn h (ball c r) μ := by simpa using (hhf.add hf).integrableOn
-  rw [hh.eq_setAverage_ball (μ := μ) hr, dist_eq_norm, ← average_sub hf.integrableOn hhi,
+      (μ.real (ball (0 : V) r))⁻¹ * ∫ z in ball c r, ‖h z - f z‖ ∂μ := by
+  have : ProperSpace V := FiniteDimensional.proper ℂ V
+  have hhi : IntegrableOn h (ball c r) μ :=
+    (hh.continuousOn_ball.integrableOn_compact (isCompact_closedBall c r)).mono_set
+      ball_subset_closedBall
+  rw [hh.eq_setAverage_ball (μ := μ) hr, dist_eq_norm, ← average_sub hf hhi,
     setAverage_eq, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
     Measure.addHaar_real_ball_center]
   gcongr
-  calc ‖∫ z in ball c r, f z - h z ∂μ‖ ≤ ∫ z in ball c r, ‖(h - f) z‖ ∂μ :=
-        (norm_integral_le_integral_norm _).trans_eq
-          (integral_congr_ae (ae_of_all _ fun z ↦ by simp [norm_sub_rev]))
-    _ ≤ ∫ z, ‖(h - f) z‖ ∂μ := setIntegral_le_integral hhf.norm (ae_of_all _ fun _ ↦ norm_nonneg _)
-    _ = (eLpNorm (h - f) 1 μ).toReal := by
-        rw [eLpNorm_one_eq_lintegral_eNorm hhf.aestronglyMeasurable]
-        exact integral_norm_eq_lintegral_eNorm hhf.aestronglyMeasurable
+  exact (norm_integral_le_integral_norm _).trans_eq
+    (integral_congr_ae (ae_of_all _ fun z ↦ by simp [norm_sub_rev]))
 
 /-- **The sub-mean-value inequality for `‖h‖ ^ 2`.** If `h` is complex differentiable on
 `ball c r` and continuous on its closure, with `0 < r`, then `‖h c‖ ^ 2` is at most the average of
