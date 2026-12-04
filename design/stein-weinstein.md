@@ -17140,8 +17140,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d19 | The normal form of $\varphi$ near the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14d13, 14d15, 14d17, 14d18 | 300 |
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
-| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
+| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
