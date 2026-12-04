@@ -14,6 +14,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
@@ -58,6 +59,7 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   functions, `∂(h⁻¹) = -∂h / h²`, and the quotient rule `∂(f / h) = (∂f h - f ∂h) / h²`, where
   `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
   Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
+* `TauCeti.wirtingerDeriv_cexp_apply`: the chain rule `∂(exp ∘ g) = exp (g x) ∂g`.
 * `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
   for `\bar∂`; the first is the scalar case of Tau Ceti's `TauCeti.conjWirtingerDeriv_ringInverse`,
   the second follows from it and `TauCeti.conjWirtingerDeriv_smul_apply`.
@@ -249,6 +251,14 @@ theorem wirtingerDeriv_div_apply {f h : V → ℂ} {x : V} (hf : DifferentiableA
   simp only [smul_eq_mul, ← div_eq_mul_inv] at hp
   rw [hp, wirtingerDeriv_inv_apply hh hx]
   field_simp
+  ring
+
+/-- **The Wirtinger derivative of an exponential**: `∂(exp ∘ g) = exp (g x) ∂g` at a point where
+the complex-valued `g` is real differentiable. -/
+theorem wirtingerDeriv_cexp_apply {g : V → ℂ} {x : V} (hg : DifferentiableAt ℝ g x) (v : V) :
+    wirtingerDeriv (fun y ↦ Complex.exp (g y)) x v =
+      Complex.exp (g x) * wirtingerDeriv g x v := by
+  simp only [wirtingerDeriv_apply, hg.hasFDerivAt.cexp.fderiv, smul_apply, smul_eq_mul]
   ring
 
 /-- **The conjugate Wirtinger derivative of an inverse**: `\bar∂(h⁻¹) = -\bar∂h / h²` at a point
