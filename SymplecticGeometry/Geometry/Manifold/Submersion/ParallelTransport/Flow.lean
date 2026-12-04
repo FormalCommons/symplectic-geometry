@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.StructureGroup
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Moving trivializations along a flow of the base
