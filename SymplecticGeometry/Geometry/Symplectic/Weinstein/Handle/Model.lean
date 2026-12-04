@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shap
 public import SymplecticGeometry.Geometry.Manifold.Flow.Linear
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
@@ -70,6 +71,12 @@ and the triple is a Weinstein structure.
   `JConvex/Surround/Shape/ModelLevel.lean`.
   The lower bound `min (2 a) b * ‖p‖ ^ 2` on the derivative along the field is
   `SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`.
+* `SymplecticGeometry.dCLiouvilleField_modelHandle_one_two`: on `ℂᵏ × ℂᵐ` as a complex manifold
+  modelled on itself, the Liouville field `dCLiouvilleField` of `Weinstein/OfStein.lean` of the
+  function `2 t - s`, bundled as the smooth map `SymplecticGeometry.modelHandleSmoothMap k m 1 2`,
+  is the handle field. Its Levi form is `⟪v₁, w₁⟫ / 2 + 2 ⟪v₂, w₂⟫`
+  (`SymplecticGeometry.leviForm_modelHandle_apply`), and `4 Re L(A z, w) = dφ_z(w)` for every
+  `w`, which characterizes the field (`SymplecticGeometry.dCLiouvilleField_eq_of_forall`).
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
   is a Weinstein structure. It is checked condition by condition: the Liouville, completeness and
   gradient-like results above, the Morse property `SymplecticGeometry.isMorse_modelHandle`, and
@@ -105,6 +112,8 @@ and the triple is a Weinstein structure.
   takes `dp ∧ dq` on `T^*ℝᵏ`, the opposite of the form here, which does not change the Liouville
   condition. Definition 11.10 for Weinstein structures; Proposition 11.9 (a) for the isotropy of
   the stable subspace of the linearization of a Liouville field at a zero.
+  The proof of Proposition 13.12 takes the Stein structure of a quadratic model near a critical
+  point; `dCLiouvilleField_modelHandle_one_two` identifies its Liouville field for the model here.
 -/
 
 public section
@@ -334,6 +343,53 @@ theorem isGradientLike_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a) (hb
         linarith
     _ = min (2 * a) b * ‖p‖ ^ 2 := by field_simp
     _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb.le p
+
+/-! ### The handle field as the Liouville field of a Stein function -/
+
+variable (k m) in
+/-- The model handle function `b t - a s` of `ℂᵏ × ℂᵐ`, bundled as a smooth real function on
+`ℂᵏ × ℂᵐ` seen as a manifold modelled on itself. -/
+noncomputable def modelHandleSmoothMap (a b : ℝ) :
+    C^∞⟮𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+      EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m); ℝ⟯ :=
+  ⟨modelHandle k m a b, (contDiff_modelHandle a b).contMDiff⟩
+
+/-- The bundled model handle function is the model handle function. -/
+@[simp]
+theorem coe_modelHandleSmoothMap (a b : ℝ) :
+    ⇑(modelHandleSmoothMap k m a b) = modelHandle k m a b :=
+  (rfl)
+
+/-- **The handle field is the Liouville field of the model handle function.** On `ℂᵏ × ℂᵐ`, as a
+complex manifold modelled on itself, the Liouville field `(ω_φ♭)⁻¹ λ_φ` of the strictly
+plurisubharmonic function `φ = 2 t - s` is the handle field `(x + i y, w) ↦ (-x + 2 i y, w / 2)`.
+-/
+theorem dCLiouvilleField_modelHandle_one_two
+    (z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    dCLiouvilleField (modelHandleSmoothMap k m 1 2) z = modelHandleField k m z := by
+  have hφ := isManifoldStrictlyPlurisubharmonicAt_modelHandle (k := k) (m := m) two_pos
+    one_lt_two z
+  rw [← coe_modelHandleSmoothMap] at hφ
+  -- `w` is taken in `ℂᵏ × ℂᵐ` rather than its tangent space, so that the Levi form and the
+  -- differential of the model handle function on the vector space apply to it.
+  refine dCLiouvilleField_eq_of_forall hφ
+    fun (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) ↦ ?_
+  refine ((mextDerivₗ_covectorComplexStructure_apply_toEndomorphism _ z _ w).trans ?_).trans
+    (mvfderiv_eq_fderiv_apply _ z w).symm
+  have h₁ : (⟪(modelHandleField k m z).1, w.1⟫_ℂ).re =
+      -∑ j, (z.1 j).re * (w.1 j).re + 2 * ∑ j, (z.1 j).im * (w.1 j).im := by
+    simp only [PiLp.inner_apply, RCLike.inner_apply, Complex.re_sum, Complex.mul_re,
+      Complex.conj_re, Complex.conj_im, re_modelHandleField_apply_fst_apply,
+      im_modelHandleField_apply_fst_apply, Finset.mul_sum, ← Finset.sum_neg_distrib,
+      ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  have h₂ : (⟪(2⁻¹ : ℝ) • z.2, w.2⟫_ℂ).re = 2⁻¹ * (⟪z.2, w.2⟫_ℂ).re := by
+    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_left, RCLike.conj_ofReal,
+      ← RCLike.re_to_complex, RCLike.re_ofReal_mul, RCLike.re_to_complex]
+  rw [coe_modelHandleSmoothMap, manifoldLeviForm_eq_leviForm, leviForm_modelHandle_apply,
+    fderiv_modelHandle_apply, modelHandleField_apply_snd, Complex.add_re, Complex.div_ofNat_re,
+    Complex.re_ofReal_mul, Complex.re_ofReal_mul, h₁, h₂]
+  ring
 
 /-! ### Index zero -/
 
