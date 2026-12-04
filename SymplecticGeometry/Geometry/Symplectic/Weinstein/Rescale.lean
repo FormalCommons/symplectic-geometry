@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
@@ -74,8 +73,8 @@ any such barrier.
 
 For the reparametrization, each `h s = (1 - s) • id + s • κ` is smooth with positive derivative
 (`deriv_mul_add_one_sub_mul_pos`) and lies above `min id κ`, so it tends to infinity, and
-`h s ∘ f` is proper (`IsProperMap.comp_of_tendsto_atTop`) and bounded below; so
-`SymplecticGeometry.IsWeinsteinStructure.comp` makes `(ω, X, h s ∘ f)` a Weinstein structure.
+`SymplecticGeometry.IsWeinsteinStructure.comp_of_tendsto_atTop` makes `(ω, X, h s ∘ f)` a
+Weinstein structure.
 The levels `h s (v k)` increase strictly with `k`, tend to infinity uniformly in `s`, and are
 regular values of `h s ∘ f` (`TauCeti.IsRegularValue.scalar_comp`). The case of a `κ` equal to
 the identity off a bounded interval, with the function fixed off a compact set, is
@@ -296,10 +295,7 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   have htmin : Tendsto (fun y ↦ min y (κ y)) atTop atTop := tendsto_atTop.2 fun b ↦
     ((eventually_ge_atTop b).and (hκt.eventually_ge_atTop b)).mono fun _ hy ↦ le_min hy.1 hy.2
   have hWs (s : unitInterval) : IsWeinsteinStructure ω X (h s ∘ f) :=
-    hW.comp (hhs s) (fun x ↦ hderiv s (f x))
-      (hW.isProperMap.comp_of_tendsto_atTop hW.bddBelow (hhs s).continuous
-        (tendsto_atTop_mono (hmin s) htmin))
-      (hW.bddBelow.range_comp_left (hmono s).monotone)
+    hW.comp_of_tendsto_atTop (hhs s) (hderiv s) (tendsto_atTop_mono (hmin s) htmin)
   have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
     contMDiff_subtypeVal_Icc
   have hFs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
