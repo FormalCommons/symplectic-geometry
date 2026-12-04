@@ -149,8 +149,8 @@ theorem MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp {ι : 
   have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
       (LinearMap.range D.toLinearMap) :=
     (hφ.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe).1 htr
-  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
-    simpa [Complex.I_ne_zero] using h
+  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := by
+    simpa [Pi.smul_def] using smul_right_injective E Complex.I_ne_zero
   have hDinj : Function.Injective D :=
     IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
       (by rw [finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
@@ -196,8 +196,8 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
         IsMaximalTotallyReal ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
           (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ψ x).toLinearMap) := by
   set Jc : E →L[ℝ] E := Complex.I • ContinuousLinearMap.id ℝ E
-  have hJc : Function.Injective Jc := fun v w h ↦ by
-    simpa [Jc, Complex.I_ne_zero] using h
+  have hJc : Function.Injective Jc := by
+    simpa [Jc, Pi.smul_def] using smul_right_injective E Complex.I_ne_zero
   have hdim : 2 * finrank ℝ F = finrank ℝ E := by
     rw [hF, finrank_real_of_complex, mul_comm]
   -- One radius for each chart, from the linear stability theorem along `C k`.
