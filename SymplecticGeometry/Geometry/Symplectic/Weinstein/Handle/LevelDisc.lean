@@ -38,9 +38,11 @@ them into a map from `F`. For `0 < ρ < r₀`, the level parametrization
 orbit of `j (ρ • ‖x‖⁻¹ • x)` crosses the level `f p + (c - f p) * κ (‖x‖ ^ 2)`. When `κ` is
 strictly increasing with `κ 0 = 0` and keeps these levels above `c'`, the map has
 `f (levelDisc x) = f p + (c - f p) * κ (‖x‖ ^ 2)`, so `f` decreases strictly along each ray from
-`0`, and it lies in the stable set of `p`. Where the level is reached inside the core, the crossing
-formula above writes it as `j` along the ray of `x`; if `κ` is the identity near `0`, this makes
-it `x ↦ j (√(f p - c) • x)` near `0`. Away from `0` it is the crossing point of a moving level,
+`0`, and it lies in the stable set of `p`. If `j` is injective on the core, distinct directions
+give distinct orbits, and on one orbit the level tells points apart, so the map is injective.
+Where the level is reached inside the core, the crossing formula above writes it as `j` along
+the ray of `x`; if `κ` is the identity near `0`, this makes it
+`x ↦ j (√(f p - c) • x)` near `0`. Away from `0` it is the crossing point of a moving level,
 which is smooth in the point and the level
 (`IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_prod`), so for a smooth `κ` the map is
 smooth on `F`. A profile with positive derivative that is the identity on `(-∞, r ^ 2]` for some
@@ -71,6 +73,8 @@ extended radially.
   the decrease of `f` along its rays.
 * `SymplecticGeometry.IsWeinsteinStructure.range_levelDisc_subset_stableSet`: it lies in the
   stable set of `p`.
+* `SymplecticGeometry.IsWeinsteinStructure.injective_levelDisc`: it is injective when `j` is
+  injective on `ball 0 r₀`.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eq_apply_smul`,
   `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eventuallyEq`: it is `j` along rays where the
   level is reached in the core, and `x ↦ j (√(f p - c) • x)` near `0`.
@@ -319,6 +323,56 @@ theorem levelDisc_eventuallyEq {A : ℝ} (hA : 0 < A) (hκA : EqOn κ id (Iic A)
     rw [hW.levelDisc_eq_apply_smul hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hx
       (by rw [hκx]; exact (lt_div_iff₀' hfc).1 h2), hκx, Real.sqrt_mul hfc.le,
       Real.sqrt_sq (norm_nonneg x), mul_div_assoc, div_self (norm_ne_zero_iff.2 hx), mul_one]
+
+
+omit hjf hjp hc hcp hκ hκ0 hκc in
+/-- Two points of the sphere of radius `ρ` of a radial core, one of which the flow moves to the
+other in nonnegative time, are equal, when `j` is injective on the core. -/
+private theorem eq_of_flow_apply_eq (hjinj : InjOn j (ball 0 r₀)) {v v' : F} (hv : ‖v‖ = ρ)
+    (hv' : ‖v'‖ = ρ) {s : ℝ} (hs : 0 ≤ s) (h : hW.flow s (j v) = j v') : v = v' := by
+  have he : Real.exp (-a * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  have hvb : v ∈ ball (0 : F) r₀ := mem_ball_zero_iff.2 (hv ▸ hρr)
+  have hev : ‖Real.exp (-a * s) • v‖ = Real.exp (-a * s) * ρ := by
+    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, hv]
+  have hlt : Real.exp (-a * s) * ρ < r₀ := (mul_le_of_le_one_left hρ.le he).trans_lt hρr
+  rw [hW.flow_apply_eq_apply_exp_smul hj hjX hvb (hv ▸ hlt)] at h
+  have heq := hjinj (mem_ball_zero_iff.2 (hev ▸ hlt)) (mem_ball_zero_iff.2 (hv' ▸ hρr)) h
+  have h1 : Real.exp (-a * s) = 1 := by
+    have := congrArg norm heq
+    rw [hev, hv'] at this
+    exact (mul_eq_right₀ hρ.ne').1 this
+  rwa [h1, one_smul] at heq
+
+/-- **The level parametrization is injective**, when `j` is injective on `ball 0 r₀`. -/
+theorem injective_levelDisc (hjinj : InjOn j (ball 0 r₀)) :
+    Function.Injective (hW.levelDisc j ρ c κ) := by
+  have hl := hW.apply_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc
+  have hnorm {x x' : F} (h : hW.levelDisc j ρ c κ x = hW.levelDisc j ρ c κ x') :
+      ‖x‖ = ‖x'‖ := by
+    have hf := congrArg f h
+    rw [hl, hl, add_right_inj] at hf
+    exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1
+      (hκ.injective (mul_left_cancel₀ (sub_ne_zero.2 hcp.ne) hf))
+  -- On one orbit through the sphere of radius `ρ`, points are equal.
+  have horbit {v v' : F} (hv : ‖v‖ = ρ) (hv' : ‖v'‖ = ρ) {t t' : ℝ}
+      (h : hW.flow t (j v) = hW.flow t' (j v')) : v = v' := by
+    rcases le_total t' t with htt | htt
+    · refine hW.eq_of_flow_apply_eq hj hjX ha hρ hρr hjinj hv hv' (sub_nonneg.2 htt) ?_
+      rw [sub_eq_neg_add, Flow.map_add, h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+    · refine (hW.eq_of_flow_apply_eq hj hjX ha hρ hρr hjinj hv' hv (sub_nonneg.2 htt) ?_).symm
+      rw [sub_eq_neg_add, Flow.map_add, ← h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  intro x x' h
+  have hn := hnorm h
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact (norm_eq_zero.1 (hn.symm.trans norm_zero)).symm
+  rcases eq_or_ne x' 0 with rfl | hx'
+  · exact norm_eq_zero.1 (hn.trans norm_zero)
+  rw [hW.levelDisc_of_ne_zero hx, hW.levelDisc_of_ne_zero hx', ← hn] at h
+  have hv := mem_sphere_zero_iff_norm.1 (smul_inv_norm_smul_mem_sphere hρ.le hx)
+  have hv' := mem_sphere_zero_iff_norm.1 (smul_inv_norm_smul_mem_sphere hρ.le hx')
+  rw [← hn] at hv'
+  exact smul_right_injective F (inv_ne_zero (norm_ne_zero_iff.2 hx))
+    (smul_right_injective F hρ.ne' (horbit hv hv' h))
 
 end Admissible
 
