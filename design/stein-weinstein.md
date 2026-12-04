@@ -13411,7 +13411,8 @@ containing `ι '' closedBall 0 1`:
     image of `closedBall 0 1`, its tangent images are those of `ι`, and
     `IsJOrthogonallyAttached E φ (ι ∘ σ)`. The radial derivative of `τ`
     on the sphere is fixed by `mvfderiv_mfderiv_self_neg`, and the
-    building issue keeps `‖x‖ τ x` increasing along each ray.
+    building issue keeps `‖x‖ τ x` increasing along each ray, and the
+    statement gives this as `∀ x, 0 < τ x + fderiv ℝ τ x x`.
   - `IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker` (14d18):
     for `ι : EuclideanSpace ℝ (Fin k) → M` as in 14d9, `φ` smooth and
     `IsJOrthogonallyAttached E φ ι`, there is a frame `A` with every
@@ -13433,12 +13434,14 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19): let `φ` be
     smooth and strictly plurisubharmonic at every point of
     `{x | φ x ≤ 0}`, `ι` a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `O ⊇ range ι` and
-    `U ⊇ ι '' sphere 0 1` open, and `2 ≤ N`. There are `σ` as in
+    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `C` and `hC` as in
+    *The chart before the open set*, `O ⊇ range ι` open, and `2 ≤ N`.
+    There are `σ` as in
     `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`;
     `Φ` from `exists_modelChart` for `ι ∘ σ`,
     `O`, `N` and the frame of `exists_complexFrame_mfderiv_ker` for
-    `ι ∘ σ`; open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
+    `ι ∘ σ`, with `dΦ 0 (0, w) ∈ C`; and then, for every open
+    `U ⊇ ι '' sphere 0 1`, open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
     `θ : M → ℝ` with `θ = modelLevel k m ∘ Φ.symm` on `V`,
     `θ =ᶠ[𝓝 x] φ` for every `x ∉ W`, `θ x` between `φ x` and
     `modelLevel k m (Φ.symm x)` on `W`, `θ` strictly plurisubharmonic at
@@ -15027,14 +15030,17 @@ near a compact set, through 18f2's `O' ⊇ L` and 18f3's `O'`. Row 18f5
 `L ⊆ N` with the conclusion `L ⊆ N'`, by passing
 `L ∪ ι '' sphere 0 1 ∪ {p}` where the proof now passes
 `ι '' sphere 0 1 ∪ {p}`, and adds the conclusion
-`∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`. The
-latter holds because each step of the proof moves the field among
-gradient-like fields of `f` or the function among functions with the
-same gradient-like field, so the zeros stay those of `X`, and `χ` fixes
-`p` and moves no other critical point (the building issue checks this
-against the built proof and drops the conclusion with a comment on the
-issue if it does not hold; only the critical points with values at most
-`c₁` below are used). Expected size: 150 lines.
+`∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`. For
+the fixed form this holds because the functions of 18f's step 3 all have
+the field `Y 1` that its step 2 ends with, and `Y 1` is gradient-like for
+`f` as well, so `IsGradientLike.eq_zero_iff` makes both critical sets the
+zeros of `Y 1`. For a general form, the open set of the Moser step
+(18f's step 1) omits the critical points of `f` outside a compact
+neighbourhood `B ⊆ N` of `p`, and its closed set to fix contains those
+in `B`; as `Δ` meets no critical point but `p`, `χ` fixes every
+critical point of `f`, and
+`IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` gives the conclusion
+for `ft 1 ∘ χ_s⁻¹`. Expected size: 150 lines.
 
 Issue 19 uses it with `L = Δ⁻ ∪ {p}`, where, for a regular level `a₂`
 of the lower Stein germ with `a₂ < -3 * ε`,
@@ -15138,8 +15144,7 @@ there is #13651's. Then:
   ```lean
   theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet
       (hW : IsWeinsteinStructure ω X f) (hW' : IsWeinsteinStructure ω' X' f') {p : M}
-      (hp : X p = 0) (hX : ∀ x ∈ hW.flow.stableSet p, X' x = X x)
-      (hXp : ∀ᶠ x in 𝓝 p, X' x = X x) :
+      (hX : EqOn X' X (hW.flow.stableSet p)) (hXp : X' =ᶠ[𝓝 p] X) :
       hW'.flow.stableSet p = hW.flow.stableSet p
   ```
 
@@ -15951,7 +15956,11 @@ agree (forms pulled back by `Subtype.val`).
      manifold `U` with `K = Δ` and `O = N`, gives `χ`, fixing `Δ` and an
      open `N' ⊆ N` (around `ι '' sphere 0 1` and `p`) at all times,
      supported in a compact subset of `U` as close to `Δ` as needed,
-     with `χ_1^* ω' = ω` near `Δ`. The local structure
+     with `χ_1^* ω' = ω` near `Δ`. In the form of 18f5, the open set
+     passed to 18f2 leaves out the critical points of `f` outside a
+     compact neighbourhood `B ⊆ N` of `p`, and the closed set it fixes
+     contains those in `B`, so `χ` fixes every critical point of `f`.
+     The local structure
      `χ_1^*(ω', X', f')` has form `ω` near `Δ` and still meets the
      hypotheses along `Δ` and on `N'`: `χ_1` fixes `Δ` pointwise, so its
      derivative is the identity on the tangent spaces of the disc, to

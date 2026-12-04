@@ -364,7 +364,7 @@ theorem mpullback_rescaledChart_symm_apply {F : Type*} [NormedAddCommGroup F] [N
   rw [hsymm]
   exact mpullback_comp_at
     ((hasFDerivAt_id z).const_smul (c : ℝ)⁻¹).differentiableAt.mdifferentiableAt
-    (((D.chart x).symm.contMDiffAt hz).mdifferentiableAt (by simp)) η
+    ((D.chart x).symm.mdifferentiableAt (by simp) hz) η
 
 /-- `J` read in the chart rescaled by `c`, at a point `z` of its target, is `J` read in
 `D.chart x` at `c⁻¹ • z`. -/

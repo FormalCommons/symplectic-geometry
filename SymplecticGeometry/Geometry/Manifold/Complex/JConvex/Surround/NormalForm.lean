@@ -118,7 +118,11 @@ the unit sphere. The model level `φ₀ = modelLevel k m` is the case `c₀ = 1`
 These pieces assemble into the normal form of `φ` near the attaching sphere,
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm`. After the radial
 reparametrization `σ`, take the adapted frame along `ι ∘ σ` and a chart `Φ` with that
-differential (`SymplecticGeometry.exists_modelChart`). On the sphere, `φ` and
+differential (`SymplecticGeometry.exists_modelChart`). Since `τ = 1` near `0`, the discs `ι`
+and `ι ∘ σ` have the same tangent image at `0`, so a complement `C` given for `ι` serves for
+the frame, and `dΦ 0` sends `0 × ℂᵐ` into `C`. None of `σ`, the frame and `Φ` depends on the
+open set `U ⊇ ι '' sphere 0 1` in which the change of `φ` is made, so the statement gives
+them first and the rest for every such `U`. On the sphere, `φ` and
 `ψ = modelLevel k m ∘ Φ⁻¹` have the same 1-jet, and both are strictly plurisubharmonic there:
 `ψ` by the previous paragraph, `φ` because the sphere lies in `{φ = 0}`. The sphere, embedded by
 `ι ∘ σ`, is a compact totally real submanifold (`isSmoothEmbedding_coe_sphere`,
@@ -492,15 +496,16 @@ namespace IsJOrthogonallyAttached
 /-- **Radial reparametrization of an attached disc.** Let `F` be a finite-dimensional real inner
 product space, `φ : M → ℝ` and `ι : F → M` smooth, and `ι` attached J-orthogonally to
 `{φ ≤ 0}`. There are a smooth positive `τ : F → ℝ`, equal to `1` near `0` and on the unit sphere,
-and a smooth diffeomorphism `σ` of `F` with `σ x = τ x • x`, mapping the open unit ball onto
-itself, such that on the unit sphere the derivative of `φ` along the radial direction of
-`ι ∘ σ` is `-2`. The disc `ι ∘ σ` is again attached J-orthogonally to `{φ ≤ 0}`. -/
+with `0 < τ x + dτ x x` everywhere (the radial derivative of `x ↦ τ x • x`), and a smooth
+diffeomorphism `σ` of `F` with `σ x = τ x • x`, mapping the open unit ball onto itself, such
+that on the unit sphere the derivative of `φ` along the radial direction of `ι ∘ σ` is `-2`.
+The disc `ι ∘ σ` is again attached J-orthogonally to `{φ ≤ 0}`. -/
 theorem exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two
     (h : IsJOrthogonallyAttached E φ ι) (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) :
     ∃ (τ : F → ℝ) (σ : F ≃ₘ^∞⟮𝓘(ℝ, F), 𝓘(ℝ, F)⟯ F), ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧
-      τ =ᶠ[𝓝 0] 1 ∧ (∀ x, ‖x‖ = 1 → τ x = 1) ∧ (∀ x, σ x = τ x • x) ∧
-      (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧
+      τ =ᶠ[𝓝 0] 1 ∧ (∀ x, ‖x‖ = 1 → τ x = 1) ∧ (∀ x, 0 < τ x + fderiv ℝ τ x x) ∧
+      (∀ x, σ x = τ x • x) ∧ (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧
       (∀ x, ‖x‖ = 1 →
         mvfderiv 𝓘(ℝ, E) φ (ι x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ σ) x x) = -2) ∧
       IsJOrthogonallyAttached E φ (ι ∘ σ) := by
@@ -520,7 +525,7 @@ theorem exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two
   have hattached : IsJOrthogonallyAttached E φ (ι ∘ σ) :=
     h.comp_of_mfderiv_apply_self_eq_smul (fun x hx ↦ (hball x).2 hx)
       (fun x hx ↦ by rw [hσx x hx, hx]) fun x hx ↦ ⟨_, hd x, hdσ x hx⟩
-  refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, fun x hx ↦ ?_, hattached⟩
+  refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hd, hσ, hball, fun x hx ↦ ?_, hattached⟩
   have hax := h.fderiv_comp_apply_self_neg hx
   have key : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (ι ∘ σ) x x =
       mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι (σ x) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, F) σ x x) :=
@@ -906,14 +911,19 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
 /-- **The normal form of `φ` near the attaching sphere.** Let `M` be a Hausdorff complex manifold
 modelled on `E`, with `dim_ℂ E = k + m`, and `φ : M → ℝ` smooth and strictly plurisubharmonic on
 `{φ ≤ 0}`. Let `ι : ℝᵏ → M` be a smooth embedding with totally real tangent images, attached
-J-orthogonally to `{φ ≤ 0}`, and let `O ⊇ range ι` and `U ⊇ ι '' sphere 0 1` be open and
-`2 ≤ N` and `0 < η`. Then there are:
+J-orthogonally to `{φ ≤ 0}`. Let `C` be a complex subspace of `E` complementary to the complex
+span of the tangent image of `ι` at `0`, let `O ⊇ range ι` be open, and let `2 ≤ N` and
+`0 < η`. Then there are:
 * a radial reparametrization `σ x = τ x • x` of the disc, as in
-  `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`, after which the radial derivative of
-  `φ` along `ι ∘ σ` is `-2` on the sphere and `ι ∘ σ` is still attached J-orthogonally;
+  `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`, with `0 < τ x + dτ x x` everywhere,
+  after which the radial derivative of `φ` along `ι ∘ σ` is `-2` on the sphere and `ι ∘ σ` is
+  still attached J-orthogonally;
 * a frame `A` along `ι ∘ σ` as in `exists_complexFrame_mfderiv_ker`;
 * a chart `Φ` along `ι ∘ σ` with differential `A` along the core, holomorphic to order `N`
-  along the core and with target in `O`, as `exists_modelChart` gives it;
+  along the core and with target in `O`, as `exists_modelChart` gives it, whose differential at
+  `0` sends `0 × ℂᵐ` into `C`;
+
+and then, for every open `U ⊇ ι '' sphere 0 1`:
 * open sets `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`, and a smooth `θ : M → ℝ` equal to
   the model level `modelLevel k m ∘ Φ.symm` on `V`, to `φ` near every point outside `W`, lying
   between the two on `W`, strictly plurisubharmonic on `W ∪ {θ ≤ 0}`, without critical points
@@ -927,14 +937,15 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hι : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
     (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
-    (hdim : finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι)
-    {O : Set M} (hO : IsOpen O) (hιO : range ι ⊆ O)
-    {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) (hN : 2 ≤ N)
-    {η : ℝ} (hη : 0 < η) :
+    (hdim : finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι) {C : Submodule ℂ E}
+    (hC : IsCompl (Submodule.span ℂ
+      (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)) C)
+    {O : Set M} (hO : IsOpen O) (hιO : range ι ⊆ O) (hN : 2 ≤ N) {η : ℝ} (hη : 0 < η) :
     ∃ (τ : EuclideanSpace ℝ (Fin k) → ℝ)
       (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
         𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)),
       ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧ τ =ᶠ[𝓝 0] 1 ∧ (∀ x, ‖x‖ = 1 → τ x = 1) ∧
+      (∀ x, 0 < τ x + fderiv ℝ τ x x) ∧
       (∀ x, σ x = τ x • x) ∧ (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧
       (∀ x, ‖x‖ = 1 → mvfderiv 𝓘(ℝ, E) φ ((ι ∘ σ) x)
         (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ σ) x x) = -2) ∧
@@ -958,6 +969,9 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
         (∀ x, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
           (modelDisc k m x) = A x) ∧
         IsHolomorphicToOrderAlongCore N Φ ∧
+        (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
+          (0, w) ∈ C) ∧
+      ∀ U : Set M, IsOpen U → ι '' sphere 0 1 ⊆ U →
       ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' sphere 0 1 ⊆ V ∧ V ⊆ W ∧
         W ⊆ U ∩ Φ.target ∧
       ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V ∧
@@ -969,8 +983,9 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
         ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
           ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
             t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
-  -- The radial reparametrization, and the disc `ι' = ι ∘ σ`.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h'⟩ :=
+  -- The radial reparametrization, and the disc `ι' = ι ∘ σ`. None of `σ`, the frame and the
+  -- chart depends on `U`, which only enters the interpolation.
+  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hτd, hσ, hball, hrad, h'⟩ :=
     h.exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two hφ hι.contMDiff
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
@@ -987,20 +1002,30 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
   have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
     image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
   -- The adapted frame and the chart along `ι'`.
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (Submodule.span ℂ
-    (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ σ) 0) : Set E))
-  obtain ⟨A, hA, hAinv, hAI, hAd, hA0, -⟩ :=
-    h'.exists_complexFrame_mfderiv_ker hι'.isImmersion hιR' hdim hC hφ
+  -- Since `τ = 1` near `0`, `ι ∘ σ` agrees with `ι` near `0`, so `C` is a complement for `ι ∘ σ`.
+  have hC' : IsCompl (Submodule.span ℂ
+      (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ σ) 0) : Set E)) C := by
+    have hισ : ι ∘ σ =ᶠ[𝓝 0] ι := by
+      filter_upwards [hτ0] with x hx
+      rw [Function.comp_apply, hσ, hx, Pi.one_apply, one_smul]
+    rwa [hισ.mfderiv_eq]
+  obtain ⟨A, hA, hAinv, hAI, hAd, hA0, hAC⟩ :=
+    h'.exists_complexFrame_mfderiv_ker hι'.isImmersion hιR' hdim hC' hφ
   have hAI' (x) (v) : A x (Complex.I • v) = Complex.I • (show E from A x v) :=
     (hAI x v).trans (ofComplexManifold_apply _ _)
   obtain ⟨Φ, htgt, hval, hd, hΦ⟩ :=
     exists_modelChart hι'.contMDiff hι'.isEmbedding.isInducing hA hAinv hAd hAI' hO
       ((range_comp_subset_range _ _).trans hιO) N
+  have hΦC (w) : mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
+      (0, w) ∈ C := by
+    rw [← map_zero (modelDisc k m), hd]
+    exact hAC w
+  refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hτd, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
+    htgt, hval, hd, hΦ, hΦC, fun U hU hιU ↦ ?_⟩
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=
     exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
       (hsph ▸ hιU) hη
-  exact ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
-    htgt, hval, hd, hΦ, V, W, hV, hW, hsph ▸ hKV, hVW, hWUΦ, θ, hθ⟩
+  exact ⟨V, W, hV, hW, hsph ▸ hKV, hVW, hWUΦ, θ, hθ⟩
 
 end IsJOrthogonallyAttached
 
