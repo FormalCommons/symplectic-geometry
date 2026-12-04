@@ -9,9 +9,9 @@ public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
-import SymplecticGeometry.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 
 /-!
 # The squared normal coordinate of an embedding in a slice chart
@@ -62,7 +62,7 @@ To make a normal quadratic global, multiply it by a smooth bump function at `f x
 where it is `C^n`, which needs `N` Hausdorff with a finite-dimensional model and `n ≤ ∞`; the
 product agrees with the normal quadratic near `f y` for `y` near `x`
 (`Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`,
-by `ContMDiffOn.exists_contMDiff_eventuallyEq` of `Geometry/Manifold/BumpFunction.lean`).
+by Tau Ceti's `ContMDiffOn.exists_contMDiffMap_eventuallyEq`).
 
 The set-level statement follows the proof of Tau Ceti's
 `TauCeti.exists_contMDiffOn_isSliceChart_of_isEmbedding_of_isImmersionAtOfComplement`, but
@@ -344,8 +344,9 @@ theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensio
   have hxS : f x ∈ S := ⟨h.mem_codChart_source, hxU⟩
   -- Cut the normal quadratic, which is `C^n` on `S`, off near `f x`.
   have hP : ContMDiffOn J 𝓘(ℝ) n P S := h.contMDiffOn_bilin_snd hQ
-  obtain ⟨G, hG, hGP⟩ := hP.exists_contMDiff_eventuallyEq hn' hSo hxS
-  refine ⟨G, hG, hGP, ?_⟩
+  lift n to ℕ∞ using ne_top_of_le_ne_top (by simp) hn'
+  obtain ⟨G, hGP⟩ := hP.exists_contMDiffMap_eventuallyEq (hSo.mem_nhds hxS)
+  refine ⟨G, G.contMDiff, hGP, ?_⟩
   -- Near `x`, the cut-off agrees with the normal quadratic near `f y`.
   have hev : ∀ᶠ y in 𝓝 x, G =ᶠ[𝓝 (f y)] P := h.continuousAt.eventually hGP.eventuallyEq_nhds
   filter_upwards [hev, h.continuousAt.preimage_mem_nhds (hSo.mem_nhds hxS),
