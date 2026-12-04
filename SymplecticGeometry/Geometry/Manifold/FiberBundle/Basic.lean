@@ -316,7 +316,7 @@ theorem mpullback_projContMDiffMap_injective [Nonempty F] :
     Function.Injective (SmoothForm.mpullback (F := G) (k := k) (projContMDiffMap ∞ F E IB IF)
       (projContMDiffMap ∞ F E IB IF).contMDiff) :=
   SmoothForm.mpullback_injective_of_surjective _ (by simpa using proj_surjective F E)
-    ((isSubmersion_projContMDiffMap ∞ F E IB IF).surjective_mfderiv (by simp))
+    ((isSubmersion_proj ∞ F E IB IF).surjective_mfderiv (by simp))
 
 end Pullback
 
