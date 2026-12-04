@@ -1135,12 +1135,9 @@ theorem exists_isConvexShapeAt_eq_linear_eq_sqrt {a γ : ℝ} (ha : 1 < a) (hγ 
     ⟨hβ.1, hβ.2.trans_le hγγ'⟩, ψ, hψs, hψc, hψS', hψL, fun r hr₀ ↦ ?_⟩
   -- Since `ψ` is convex, `r ↦ ψ r - r ψ' r` is antitone on `[0, ∞)`.
   have hψd : Differentiable ℝ ψ := hψs.differentiable (by simp)
-  have hψ' : Differentiable ℝ (deriv ψ) := by
-    simpa using hψs.differentiable_iteratedDeriv 1 (by simp)
   have hanti : AntitoneOn (fun r ↦ ψ r - r * deriv ψ r) (Ici 0) :=
-    ((convexOn_univ_of_deriv2_nonneg hψd hψ' fun r ↦ by
-      simpa [iteratedDeriv_eq_iterate] using hψ₂ r).subset (subset_univ _)
-      (convex_Ici 0)).antitoneOn_sub_mul_deriv subset_rfl fun r _ ↦ hψd r
+    ((convexOn_univ_of_iteratedDeriv_two_nonneg (hψs.of_le (by simp)) hψ₂).subset
+      (subset_univ _) (convex_Ici 0)).antitoneOn_sub_mul_deriv subset_rfl fun r _ ↦ hψd r
   -- Beyond `γ`, `ψ - r ψ'` is `1 / √(1 + a r²) > 0`.
   set t := max r γ + 1
   have hrt : r ≤ t := by linarith [le_max_left r γ]
