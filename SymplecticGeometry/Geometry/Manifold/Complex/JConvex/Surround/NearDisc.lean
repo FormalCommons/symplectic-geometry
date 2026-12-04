@@ -114,7 +114,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     (stdOrthonormalBasis ℝ F).repr.symm
   obtain ⟨m, hdim⟩ := Nat.exists_eq_add_of_le hk
   -- Step 2: the model handle joined to the normal form.
-  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, -, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
+  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
       θ, -, -, -, -, -, -, V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, hγ, γ', hγ',
       hHsrc, hHU, Ψ, g, -, -, -, -, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, -, hfcrit,
       hf0, hfdisc, hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
