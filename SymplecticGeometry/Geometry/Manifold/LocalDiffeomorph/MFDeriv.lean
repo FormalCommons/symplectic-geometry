@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -99,11 +100,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   chart is smooth on its source, and its inverse on its target.
 * `PartialDiffeomorph.isInvertible_fderiv_extChartAt_comp_comp`: for `Φ` from a normed space, the
   reading of `Φ` in a chart of the target, after a linear equivalence, has invertible derivative.
-* `PartialDiffeomorph.contDiffOn_chartAt_comp`,
-  `PartialDiffeomorph.contDiffOn_symm_comp_chartAt_symm`,
-  `PartialDiffeomorph.differentiableAt_chartAt_comp` and
+* `PartialDiffeomorph.differentiableAt_chartAt_comp` and
   `PartialDiffeomorph.differentiableAt_symm_comp_chartAt_symm`: for `Φ` from a normed space and
-  `1 ≤ n`, the readings `e ∘ Φ` and `Φ⁻¹ ∘ e⁻¹` in a chart `e` are `C¹` where defined.
+  `1 ≤ n`, the readings `e ∘ Φ` and `Φ⁻¹ ∘ e⁻¹` in a chart `e` are differentiable where defined.
 * `PartialDiffeomorph.fderiv_comp_eq_fderiv_comp_chartAt_symm_comp` and
   `PartialDiffeomorph.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp`: the chain rules between
   `f ∘ Φ` and the reading `f ∘ e⁻¹` of `f` in a chart `e`.
@@ -412,35 +411,16 @@ theorem isInvertible_fderiv_extChartAt_comp_comp {F F' : Type*} [NormedAddCommGr
 variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G]
   [NormedSpace 𝕜 G]
 
-/-- For a `C^n` partial diffeomorphism `Φ` from a normed space `F` to `M'`, `1 ≤ n`, the reading
-`chartAt E x ∘ Φ` of `Φ` in the chart at `x` is `C¹` on the points of the source of `Φ` that `Φ`
-sends into the source of that chart. -/
-theorem contDiffOn_chartAt_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n) (hn : 1 ≤ n)
-    (x : M') :
-    ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
-  have h := (contMDiffOn_extChartAt (I := 𝓘(𝕜, E)) (n := 1) (x := x)).comp
-    ((Φ.contMDiffOn.of_le hn).mono Set.inter_subset_left) fun _ hy ↦ hy.2
-  simpa using h.contDiffOn
-
-/-- For a `C^n` partial diffeomorphism `Φ` from a normed space `F` to `M'`, `1 ≤ n`, the map
-`Φ.symm ∘ (chartAt E x).symm`, which reads `Φ⁻¹` in the chart at `x`, is `C¹` on the points of
-the target of that chart that its inverse sends into the target of `Φ`. -/
-theorem contDiffOn_symm_comp_chartAt_symm (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n)
-    (hn : 1 ≤ n) (x : M') :
-    ContDiffOn 𝕜 1 (Φ.symm ∘ (chartAt E x).symm)
-      ((chartAt E x).target ∩ (chartAt E x).symm ⁻¹' Φ.target) :=
-  (Φ.symm.contMDiffOn.of_le hn).contDiffOn_comp_symm_of_mem_maximalAtlas
-    (IsManifold.chart_mem_maximalAtlas x)
-
 /-- For a `C^n` partial diffeomorphism `Φ` from a normed space to `M'`, `1 ≤ n`, the reading
 `chartAt E x ∘ Φ` is differentiable at each point `p` of the source of `Φ` with `Φ p` in the
 source of the chart at `x`. -/
 theorem differentiableAt_chartAt_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n)
     (hn : 1 ≤ n) {p : F} (hp : p ∈ Φ.source) {x : M'} (hx : Φ p ∈ (chartAt E x).source) :
     DifferentiableAt 𝕜 (chartAt E x ∘ Φ) p :=
-  ((Φ.contDiffOn_chartAt_comp hn x).contDiffAt
-    ((Φ.toOpenPartialHomeomorph.continuousOn.isOpen_inter_preimage Φ.open_source
-      (chartAt E x).open_source).mem_nhds ⟨hp, hx⟩)).differentiableAt one_ne_zero
+  have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
+    simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp x
+  (h.contDiffAt ((Φ.toOpenPartialHomeomorph.isOpen_inter_preimage
+    (chartAt E x).open_source).mem_nhds ⟨hp, hx⟩)).differentiableAt one_ne_zero
 
 /-- For a `C^n` partial diffeomorphism `Φ` from a normed space to `M'`, `1 ≤ n`, the map
 `Φ.symm ∘ (chartAt E x).symm` is differentiable at `chartAt E x y`, for each point `y` of the
@@ -450,7 +430,8 @@ theorem differentiableAt_symm_comp_chartAt_symm (Φ : PartialDiffeomorph 𝓘(�
     DifferentiableAt 𝕜 (Φ.symm ∘ (chartAt E x).symm) (chartAt E x y) := by
   have hmem : chartAt E x y ∈ (chartAt E x).target ∩ (chartAt E x).symm ⁻¹' Φ.target :=
     ⟨(chartAt E x).map_source hx, by rwa [Set.mem_preimage, (chartAt E x).left_inv hx]⟩
-  exact ((Φ.contDiffOn_symm_comp_chartAt_symm hn x).contDiffAt
+  exact (((Φ.symm.contMDiffOn.of_le hn).contDiffOn_comp_symm_of_mem_maximalAtlas
+    (IsManifold.chart_mem_maximalAtlas x)).contDiffAt
     (((chartAt E x).isOpen_inter_preimage_symm Φ.open_target).mem_nhds hmem)).differentiableAt
     one_ne_zero
 
@@ -466,8 +447,7 @@ theorem fderiv_comp_eq_fderiv_comp_chartAt_symm_comp
       (fderiv 𝕜 (f ∘ (chartAt E x).symm) (chartAt E x (Φ p))).comp
         (fderiv 𝕜 (chartAt E x ∘ Φ) p) := by
   have heq : f ∘ Φ =ᶠ[𝓝 p] (f ∘ (chartAt E x).symm) ∘ (chartAt E x ∘ Φ) := by
-    have hΦp : ContinuousAt Φ p :=
-      Φ.toOpenPartialHomeomorph.continuousOn.continuousAt (Φ.open_source.mem_nhds hp)
+    have hΦp : ContinuousAt Φ p := Φ.toOpenPartialHomeomorph.continuousAt hp
     filter_upwards [hΦp.preimage_mem_nhds ((chartAt E x).open_source.mem_nhds hx)] with p' hp'
     simp only [Function.comp_apply, (chartAt E x).left_inv hp']
   rw [heq.fderiv_eq]
@@ -507,13 +487,13 @@ target of `Φ` in the source of the chart at `x`. -/
 theorem continuousAt_fderiv_chartAt_comp_symm (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n)
     (hn : 1 ≤ n) {y : M'} (hy : y ∈ Φ.target) {x : M'} (hx : y ∈ (chartAt E x).source) :
     ContinuousAt (fun z ↦ fderiv 𝕜 (chartAt E x ∘ Φ) (Φ.symm z)) y := by
-  have ho := Φ.toOpenPartialHomeomorph.continuousOn.isOpen_inter_preimage Φ.open_source
-    (chartAt E x).open_source
+  have ho := Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E x).open_source
   have hmem : Φ.symm y ∈ Φ.source ∩ Φ ⁻¹' (chartAt E x).source :=
     ⟨Φ.map_target hy, by rwa [Set.mem_preimage, Φ.right_inv hy]⟩
-  exact (((Φ.contDiffOn_chartAt_comp hn x).continuousOn_fderiv_of_isOpen ho le_rfl).continuousAt
-    (ho.mem_nhds hmem)).comp
-      (Φ.toOpenPartialHomeomorph.continuousOn_symm.continuousAt (Φ.open_target.mem_nhds hy))
+  have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
+    simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp x
+  exact ((h.continuousOn_fderiv_of_isOpen ho le_rfl).continuousAt (ho.mem_nhds hmem)).comp
+    (Φ.toOpenPartialHomeomorph.continuousAt_symm hy)
 
 /-- For a `C^n` partial diffeomorphism `Φ` from a normed space to `M'`, `1 ≤ n`, the derivative of
 `Φ.symm ∘ (chartAt E x).symm` at `chartAt E x z` depends continuously on `z` at each point `y` of
@@ -525,7 +505,8 @@ theorem continuousAt_fderiv_symm_comp_chartAt_symm
   have ho := (chartAt E x).isOpen_inter_preimage_symm Φ.open_target
   have hmem : chartAt E x y ∈ (chartAt E x).target ∩ (chartAt E x).symm ⁻¹' Φ.target :=
     ⟨(chartAt E x).map_source hx, by rwa [Set.mem_preimage, (chartAt E x).left_inv hx]⟩
-  exact (((Φ.contDiffOn_symm_comp_chartAt_symm hn x).continuousOn_fderiv_of_isOpen ho
+  exact ((((Φ.symm.contMDiffOn.of_le hn).contDiffOn_comp_symm_of_mem_maximalAtlas
+    (IsManifold.chart_mem_maximalAtlas x)).continuousOn_fderiv_of_isOpen ho
     le_rfl).continuousAt (ho.mem_nhds hmem)).comp ((chartAt E x).continuousAt hx)
 
 end ChartReading
