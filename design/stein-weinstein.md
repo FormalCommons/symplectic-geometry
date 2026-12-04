@@ -14416,18 +14416,19 @@ core itself, rescaled, which is what makes it smooth there. Two rows:
   rest needs only that it is linear, `x ↦ -a • x` with `0 < a` on the
   core and expanding on `iℝᵏ × ℂᵐ`, and records the change in step 1.
   Second, `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_eq_image_closedBall`:
-  for `hW` as in 19h1, a chart `e : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, V) M V ∞`
-  with `e p = 0` and, on `e.source`,
-  `f y = f p + modelHandle k m 1 2 (e y)` and
-  `mfderiv 𝓘(ℝ, E) 𝓘(ℝ, V) e y (X y) = modelHandleField k m (e y)`, a
-  linear isometry `L : F ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin k)`, and
+  for `hW` as in 19h1, a chart `e : OpenPartialHomeomorph M E` of the
+  maximal atlas with `p ∈ e.source` and `L' : E ≃L[ℝ] V` such that
+  `∀ᶠ y in 𝓝 p, f y = f p + modelHandle k m 1 2 (L' (e y - e p))` and
+  `mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)]
+  fun z ↦ L'.symm (modelHandleField k m (L' (z - e p)))` (the form of
+  row 18d), a linear isometry `L : F ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin k)`, and
   `c' < c < f p` as in 19h1: the conclusions of 19h1 without the last
   hypothesis, so with
   `hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`. Proof: 19h1
-  for `j v = e.symm (ofReal (L v), 0)` (the real points of the first
-  factor), with `a = 1` and the `r₀` of a ball of the core inside
-  `e.target`. For the last hypothesis: on `e.source` the orbit is read
-  through `e` as the linear flow
+  for `j v = e.symm (e p + L'.symm (ofReal (L v), 0))` (the real points
+  of the first factor), with `a = 1` and the `r₀` of a ball of the core
+  inside `e.target`. For the last hypothesis: near `p` the orbit is read
+  through `e` and `L'` as the linear flow
   `(x + i y, w) ↦ (e^{-t} x + i e^{2t} y, e^{t/2} w)` of
   `modelHandleField_flow_apply` while it stays there. A point of the
   stable set close to `p` with `y ≠ 0` or `w ≠ 0` would leave a fixed
@@ -16290,8 +16291,9 @@ smaller open set), `.congr` (data equal on `O`),
 `ofComplexManifold E M` and the Stein structure of a strictly
 plurisubharmonic function (its example), `.compatible` (`ω` is
 compatible with `J` at every point of `O`, the Kähler form being
-compatible with its structure), and `.pullback` along a diffeomorphism
-onto an open set, which is the naturality that row 19i2 states for its
+compatible with its structure), and `.pullback` along a local
+diffeomorphism (such as a diffeomorphism onto an open set followed by the
+inclusion), which is the naturality that row 19i2 states for its
 conjugation. Row 19i2 proves its Stein statement through `.pullback`
 if row 19j is merged first, and otherwise row 19j restates that lemma
 in this form. Expected size: 250 lines.
