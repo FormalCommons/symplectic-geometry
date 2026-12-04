@@ -55,7 +55,8 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   which `J` is integrable, the map from the complex manifold of `J` on `O'` to that on `O`, with
   `val_inclusion` (it commutes with the maps to `M`), `isPseudoholomorphic_inclusion` (it is
   holomorphic, by `isPseudoholomorphic_homeomorph`, `isPseudoholomorphic_homeomorph_symm` and
-  `TauCeti.isPseudoholomorphicAt_restrictOpen_iff`) and `bijective_mfderiv_inclusion`.
+  `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion`)
+  and `bijective_mfderiv_inclusion`.
 
 ## References
 
@@ -371,8 +372,7 @@ theorem inclusion_def :
 @[simp]
 theorem val_inclusion (p : (J.restrictOpen O').IntegrableModel hJ') :
     val hJ (inclusion hJ' hJ hO p) = val hJ' p := by
-  rw [inclusion_def, Function.comp_apply, Function.comp_apply, homeomorph_symm_apply,
-    val_ofModel, val_def, Function.comp_apply]
+  simp [inclusion_def, val_def]
 
 theorem val_comp_inclusion : val hJ ∘ inclusion hJ' hJ hO = val hJ' :=
   funext (val_inclusion hJ' hJ hO)
@@ -383,14 +383,9 @@ variable [FiniteDimensional ℂ E]
 complex structures. -/
 theorem isPseudoholomorphic_inclusion :
     IsPseudoholomorphic (ofComplexManifold E ((J.restrictOpen O').IntegrableModel hJ'))
-      (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) (inclusion hJ' hJ hO) := by
-  -- The inclusion of `O'` in `O` carries `J` on `O'` to `J` on `O`, as its composite with the
-  -- inclusion of `O` in `M` is the inclusion of `O'` in `M`.
-  have hinc : IsPseudoholomorphic (J.restrictOpen O') (J.restrictOpen O) (Opens.inclusion hO) :=
-    isPseudoholomorphic_iff.2 fun x ↦ isPseudoholomorphicAt_restrictOpen_iff.2
-      (isPseudoholomorphic_iff.1 (J.isPseudoholomorphic_subtype_val O') x)
-  exact (isPseudoholomorphic_homeomorph_symm hJ).comp
-    (hinc.comp (isPseudoholomorphic_homeomorph hJ'))
+      (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) (inclusion hJ' hJ hO) :=
+  (isPseudoholomorphic_homeomorph_symm hJ).comp
+    ((J.isPseudoholomorphic_restrictOpen_inclusion hO).comp (isPseudoholomorphic_homeomorph hJ'))
 
 /-- The map between the complex manifolds of `J` on `O' ≤ O` is holomorphic. -/
 theorem mdifferentiable_inclusion :
@@ -418,12 +413,8 @@ theorem bijective_mfderiv_inclusion (p : (J.restrictOpen O').IntegrableModel hJ'
     rw [← val_comp_inclusion hJ' hJ hO, mfderiv_comp p
       ((contMDiff_val hJ).mdifferentiableAt (by simp))
       ((contMDiff_inclusion hJ' hJ hO).mdifferentiableAt (by simp)), ContinuousLinearMap.coe_comp]
-  have he := bijective_mfderiv_val hJ (inclusion hJ' hJ hO p)
-  have he' := bijective_mfderiv_val hJ' p
-  rw [← hcomp] at he'
   rw [heq]
-  exact ⟨he'.1.of_comp, fun w ↦ (he'.2 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) _ w)).imp
-    fun _ hu ↦ he.1 hu⟩
+  exact ((bijective_mfderiv_val hJ _).of_comp_iff' _).1 (hcomp ▸ bijective_mfderiv_val hJ' p)
 
 end Inclusion
 
