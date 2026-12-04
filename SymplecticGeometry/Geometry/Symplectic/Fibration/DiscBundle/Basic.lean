@@ -287,7 +287,8 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
       AssociatedBundle.zeroSection_comp_projContMDiffMap, mpullback_chartedMk_associatedForm]
     exact mpullback_prodMk_weinsteinForm_eq_zero A (PowerModel.momentMap_zero k)
   rw [modelForm_def, map_add, hω, add_zero, SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_eq_self_of_eq_id _ ManifoldTotalSpace.projContMDiffMap_comp_zeroSection]
+    SmoothForm.mpullback_eq_self_of_eq_id _
+      (by rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.proj_comp_zeroSection])]
 
 /-- The **model form restricts to the area form on the fibres**: for every point `q` of `Q`, its
 pull-back along the fibre inclusion `z ↦ [q, z]` is the area form of `ℂ`. -/

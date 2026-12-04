@@ -1003,8 +1003,8 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     congr 1
     refine (congrArg (hα.curvature.val _) ?_).trans (congrArg
       (fun z : B ↦ hα.curvature.val z ![v₁.1, v₂.1])
-      (congrFun (ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk (n := ∞) (IB := IB)
-        (IF := 𝓡 1) (PrincipalBundle.localSection Circle P b)) y.1))
+      (congrFun (ManifoldTotalSpace.proj_comp_homeomorph_mk
+        (PrincipalBundle.localSection Circle P b)) y.1))
     funext i
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
