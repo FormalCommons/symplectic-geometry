@@ -499,18 +499,19 @@ theorem IsJConvexLevel.isContactForm_mpullback [IsManifold I 2 S] [FiniteDimensi
   refine SmoothForm.isContactForm_iff_forall_isContactFormAt.2 fun s ↦ ?_
   rw [SmoothForm.coe_mpullback]
   set x := ι s
-  have hpos := (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1
-    (hf.isManifoldStrictlyPlurisubharmonicAt x (hιc s))
+  have hfx := hf.isManifoldStrictlyPlurisubharmonicAt x (hιc s)
   have hαv (v : E) : _ = -mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) :=
     covectorComplexStructure_ofComplexManifold_mextDerivₗ_apply f x v
   set α := (ofComplexManifold E M).covectorComplexStructure
     (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f))
   set σ := mextDerivₗ 𝓘(ℝ, E) 1 α with hσ_def
-  -- `ω_f` is nondegenerate at `x`, since `ω_f(v, i v) > 0` for `v ≠ 0`.
-  have hσ : ∀ v : TangentSpace 𝓘(ℝ, E) x, (∀ w, σ.val x ![v, w] = 0) → v = 0 := by
-    intro v hv
-    by_contra h0
-    exact (hpos v h0).ne' (hv _)
+  -- `ω_f` is nondegenerate at `x`: its flat map there is invertible.
+  have hσ : ∀ v : TangentSpace 𝓘(ℝ, E) x, (∀ w, σ.val x ![v, w] = 0) → v = 0 := fun v hv ↦
+    (isInvertible_flat_mextDerivₗ_covectorComplexStructure hfx).bijective.1 <|
+      ContinuousLinearMap.ext fun w ↦ by
+        rw [map_zero, zero_apply, SmoothTwoForm.flat_apply,
+          SmoothBundleForm.eval₂_apply]
+        exact hv w
   -- The vector `z` with `ι_z ω_f = λ_f` at `x`.
   obtain ⟨z, hz⟩ : ∃ z : E, ∀ v : E, σ.val x ![z, v] = α.val x ![v] :=
     (SmoothTwoForm.exists_forall_val_apply_eq σ hσ (SmoothForm.degreeOneEquiv α x)).imp
@@ -534,7 +535,8 @@ theorem IsJConvexLevel.isContactForm_mpullback [IsManifold I 2 S] [FiniteDimensi
     rw [h0, smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, _root_.neg_neg, eq_comm,
       neg_eq_zero] at h1
     exact h1
-  · have h1 := (hpos z hz0).trans_eq ((hz (Complex.I • z)).trans (hαv _))
+  · have h1 := ((isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hfx z hz0).trans_eq
+      ((hz (Complex.I • z)).trans (hαv _))
     rw [smul_smul, Complex.I_mul_I, neg_one_smul,
       show mvfderiv 𝓘(ℝ, E) f x (-z) = -mvfderiv 𝓘(ℝ, E) f x z from map_neg _ z,
       _root_.neg_neg] at h1
