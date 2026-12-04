@@ -36,8 +36,8 @@ a point of `Ω₀` where `H = c₀` it is too nearby, as the smoothed maximum is
 near such a point (`SymplecticGeometry.smoothedMax_eventuallyEq_left_of_continuousAt`);
 and near a point of `Ω₀` where `c₀ < H`, which is not on the frontier and so is interior to
 `Ω₀`, it is the smoothed maximum, whose slope in each direction lies between the two slopes
-(`SymplecticGeometry.fderiv_smoothedMax_apply_pos`,
-`SymplecticGeometry.fderiv_smoothedMax_apply_nonpos`).
+(`SymplecticGeometry.fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos`,
+`SymplecticGeometry.fderiv_smoothedMax_mul_snd_sub_fst_apply_one_zero_nonpos`).
 The smoothness is stated at the points `shape p` rather than on the quadrant, which `shape`
 does not cover when `k = 0`.
 
@@ -108,21 +108,14 @@ private theorem contDiffAt_glueShape_of_mem_interior (ha : 0 < a) (hg₀ : ContD
     filter_upwards [mem_interior_iff_mem_nhds.1 hq,
       hHs.continuousAt.eventually (lt_mem_nhds hH)] with q' hq' hH'
     exact glueShape_of_mem hq' hH'
-  have hHd : HasFDerivAt H (fderiv ℝ H q) q :=
-    (hHs.differentiableAt (by simp)).hasFDerivAt
-  have hgd : HasFDerivAt (fun q ↦ g₀ (H q)) (deriv g₀ (H q) • fderiv ℝ H q) q :=
-    ((hg₀.differentiable (by simp)) (H q)).hasDerivAt.comp_hasFDerivAt q hHd
+  have hHd := hHs.differentiableAt (by simp)
+  have hgd := hg₀.differentiable (by simp) (H q)
   refine ⟨ContDiffAt.congr_of_eventuallyEq
     ((by fun_prop : ContDiffAt ℝ ∞ (fun q : ℝ × ℝ ↦ a * q.2 - q.1) q).smoothedMax
       (hg₀.contDiffAt.comp q hHs) d) hev, ?_⟩
-  have hl : HasFDerivAt (fun q : ℝ × ℝ ↦ a * q.2 - q.1)
-      (a • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q := by
-    simpa using hasFDerivAt_sub_fst (g := (a * ·)) (q := q) (by fun_prop)
-  have hg := hg₀' (H q)
   rw [hev.fderiv_eq]
-  refine ⟨fderiv_smoothedMax_apply_pos hl hgd (by simpa using ha) (by simpa using mul_pos hg hHt),
-    fderiv_smoothedMax_apply_nonpos hl hgd (by simp) ?_⟩
-  simpa using mul_nonpos_of_nonneg_of_nonpos hg.le hHs'
+  exact ⟨fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos ha hgd hHd (hg₀' _) hHt,
+    fderiv_smoothedMax_mul_snd_sub_fst_apply_one_zero_nonpos hgd hHd (hg₀' _).le hHs'⟩
 
 /-- **The glue of the model handle and the collar in the shape coordinates is smooth.** Let
 `a, d > 0`, let `g₀` be smooth with `g₀' > 0`, and let `H` and `Ω₀` be such that `H` is smooth

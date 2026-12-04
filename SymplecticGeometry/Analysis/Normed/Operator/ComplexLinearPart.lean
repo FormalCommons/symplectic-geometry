@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Topology.Instances.RealVectorSpace
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.Analysis.Normed.Module.RCLike.Basic
@@ -311,7 +312,7 @@ theorem complexAntilinearPart_restrictScalarsₛₗLI (f : E →L⋆[ℂ] F) :
     (restrictScalarsₛₗLI f).complexAntilinearPart = f := by
   ext v
   simp only [complexAntilinearPart_apply, coe_restrictScalarsₛₗLI, map_smulₛₗ, Complex.conj_I,
-    neg_smul, smul_neg, smul_smul, Complex.I_mul_I, neg_neg]
+    neg_smul, smul_neg, Complex.I_smul_I_smul, neg_neg]
   module
 
 end ContinuousLinearMap
@@ -775,7 +776,7 @@ theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply (J : V 
           (Complex.smulIEquiv (V →L[ℝ] W) : (V →L[ℝ] W) →L[ℝ] _) H) x y =
       (4⁻¹ : ℝ) • (H x y - Complex.I • H (J x) y - Complex.I • H x (J y) - H (J x) (J y)) := by
   simp only [ContinuousLinearMap.comp_apply, complexLinearPartContinuousLinearMap_smulIEquiv_eq,
-    smul_apply, sub_apply, smul_sub, smul_smul, Complex.I_mul_I, map_smul, map_sub]
+    smul_apply, sub_apply, smul_sub, Complex.I_smul_I_smul, map_smul, map_sub]
   module
 
 /-- For multiplication by `i` on `V →L[ℝ] W` and on `W`, the part of a symmetric real-bilinear map

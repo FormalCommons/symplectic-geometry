@@ -14265,11 +14265,14 @@ surrounding relative to the germ* below.
    Row 19g gives `φ̃`, strictly plurisubharmonic for `J'` on an open
    `V ⊇ ι '' closedBall 0 1`, equal to `φ` near the boundary sphere and
    on `B'` near `p`, with `φ̃ = φ` and `dCLiouvilleField φ̃ = X` at the
-   points of the disc. Row 18f, with `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on
-   `V`, homotopes the given structure for some `ε > 0`. Its end
-   structure equals the Stein structure of `φ̃` on an open
-   `U' ⊇ ι '' closedBall 0 1`, and the given structure off a compact
-   `C ⊆ V` and on an open `N' ⊆ N` around the sphere and `p`. Of `C`
+   points of the disc. Row 18f in the form of refactor row 18f5, with
+   `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V` together with an open set
+   around the compact `Δ⁻` where `φ̃ = φ` (*(G1), settled by refactor
+   row 18f5*, below, defines `Δ⁻` and makes these choices), homotopes
+   the given structure for some `ε > 0`. Its end structure equals the
+   Stein structure of `φ̃` on an open `U' ⊇ ι '' closedBall 0 1`, and
+   the given structure off a compact `C` in that domain and on an open
+   `N' ⊆ N` around `Δ⁻`, the sphere and `p`. Of `C`
    itself 18f says only that every function of the homotopy maps it into
    the `ε`-thickening of `φ '' (ι '' closedBall 0 1)`; at `t = 0` this
    puts `C` in `{-ε < φ}`. The check of 18f's hypotheses is below.
@@ -14482,10 +14485,13 @@ theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_d
 
 `Y` is the field of the disc read through `ι` (row 18f1 makes `X`
 tangent to it); its zeros lie in `O`, where `φ₀` already has the
-prescribed germ. In step 5, `φ₀` is `φ` on an open set around the
-sphere and `φ p + Q` read through the chart on `B'`, joined by cut-offs
-with disjoint supports, `O` is the union of those two open sets, and
-`L` is a compact neighbourhood, inside `O`, of the sphere and `p`. The
+prescribed germ. In step 5, `φ₀` is `φ` on an open set around
+`Δ⁻ ∪ ι '' (closedBall 0 r₁ \ ball 0 1)` (with `Δ⁻` and `r₁` as in
+*(G1), settled by refactor row 18f5* and *Row 18f's hypotheses for the
+structure of step 5*, below) and `φ p + Q` read through the chart on
+`B'`, joined by cut-offs with disjoint supports, `O` is the union of
+those two open sets, and `L` is a compact neighbourhood, inside `O`, of
+`Δ⁻`, the sphere and `p`. The
 building issue writes the statement with the names that rows 8 and 14a
 give, and keeps its hypotheses. For `F = 0` the disc is `{p}`, which
 lies in `O`, and `φ₀` serves.
@@ -14741,15 +14747,19 @@ isotropic neighbourhood step of row 18f's entry). Expected size: 150
 lines.
 
 *Row 18f's hypotheses for the structure of step 5.* The local structure
-is `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V`; `ω_φ̃` is closed, its field is
-Liouville and gradient-like for `φ̃` (rows 8 and 9).
+is `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V` together with an open set
+around `Δ⁻` where `φ̃ = φ`, as *(G1), settled by refactor row 18f5*
+says; `ω_φ̃` is closed, its field is Liouville and gradient-like for `φ̃`
+(rows 8 and 9).
 
 - Near `p` and the boundary sphere: on `B'`, `φ̃ = φ p + Q` read through
   the chart, and `J' = J_p` there since `B' ⊆ W`, so the Stein structure
   of `φ̃` is that of the model, which the given structure equals after
   step 1. Near the sphere, `φ̃ = φ` and `J' = J`, and the given structure
-  is the Stein structure of `φ` there (the lower Stein germ). Both hold
-  on an open `N`, the interior of the compact `L` of row 19g.
+  is the Stein structure of `φ` there (the lower Stein germ). The same
+  holds near `Δ⁻`, which lies in `{φ ≤ 0}`, where `φ̃ = φ` and `J' = J`.
+  These hold on an open `N`, the interior of the compact `L` of row 19g,
+  which contains `Δ⁻`, so `Δ⁻ ∪ {p} ⊆ N`.
 - At the points of the disc: `φ̃ = φ` and `dCLiouvilleField φ̃ = X`, by
   row 19g with `Y` the field `X` read through `ι`.
 - The forms. Row 19g is applied to `x ↦ ι (r₁ • x)` for some `r₁ > 1`
@@ -14782,8 +14792,9 @@ closes off the handle, and there the end structure is the given one
 off `C` and only what 18f leaves on `C`; in neither case need its field
 be transverse to that level. So row 16d with `g = ψ' - c₀`
 applies to the Stein structure of `ψ'`, not to the end structure, and
-the comparison of the two on `{ψ' ≤ c₀}` off `V'` is #13651's (Gray's
-theorem and Corollary 12.3, as #13643 has it).
+the comparison of the two on `{ψ' ≤ c₀}` off `V'` is designed in *The
+comparison with the Stein structure of the surrounding* below, without
+Gray's theorem and Corollary 12.3.
 
 The rewrite of row 19's entry and of its *Builds on* is #13651's
 (#13643, item 3).
@@ -14925,14 +14936,14 @@ compact.
 *The two lemmas.*
 
 - **Row 19h3** (`Surround/Opposite/Core.lean`): near the core. Let
-  `g : V → ℝ` be `C²` on an open `O ⊇ modelDisc k m '' closedBall 0 r`,
-  `1 < r`, with `fderiv ℝ g 0 = 0`, its second derivative at `0`
+  `g : V → ℝ` be `C²` on an open `O ⊇ modelDisc k m '' closedBall 0 1`,
+  with `fderiv ℝ g 0 = 0`, its second derivative at `0`
   negative on `range (modelDisc k m) \ {0}`, positive on
   `ker (modelDiscProj k m) \ {0}`, and zero between the two, and
   `fderiv ℝ g (modelDisc k m x) (modelDisc k m x) < 0` for
-  `x ∈ ball 0 r \ {0}`. Then there is an open
+  `x ∈ closedBall 0 1 \ {0}`. Then there is an open
   `G ⊇ modelDisc k m '' closedBall 0 1` such that for every
-  differentiable `Ψ : V → ℝ` with the two signs of 14d8g, every
+  `Ψ : V → ℝ` with the two signs of 14d8g, every
   `p ∈ G \ {0}` and every `0 < μ`,
   `fderiv ℝ Ψ p ≠ -μ • fderiv ℝ g p`. Proof: the argument of *Why the
   two signs suffice* above, by evaluating both sides on
@@ -14974,7 +14985,271 @@ not compare `f₁` with `φ` there (*Comparison with `φ`*). Whether the
 stable set of `ι 0` for the end structure of 18f, whose backward orbits
 cross `U ∩ {-ε < φ < 0}`, lies in `{ψ' < c₀}` is therefore left to issue
 19 (#13651), together with the edges from 19g, 19h2 and 19h5 to row 19
-in the table, which the rewrite of row 19's entry adds.
+in the table, which the rewrite of row 19's entry adds. *The comparison
+with the Stein structure of the surrounding* below settles the first
+question.
+
+**The comparison with the Stein structure of the surrounding (#13989).**
+After steps 1–6, issue 19 has the end structure `E = (ωE, XE, fE)` of
+row 18f and the Stein structure `S = (ω_ψ', dCLiouvilleField ψ', ψ')`
+of `ψ'` for `J'` near `Ω = {ψ' ≤ c₀}`. This part settles the two gaps
+that kept `E` and `S` apart along the stable set of `p = ι 0`, shows
+that the two agree near every stable set of a critical point in `Ω`,
+and designs the homotopy that follows. The book's text was not at hand
+here either; nothing below rests on its wording.
+
+*The route of #13989 and where it stops.* The route asked for pushes
+`E` forward along the isotopy of row 16d and then changes the function
+with the field fixed. The first half holds: if `E = S` on an open `O`,
+and `Ψ` is the diffeomorphism of 16d for `E` and a set `Ω_T ⊆ O`, then
+`Ψ` carries `E` on `O` to the Stein structure of `ψ' ∘ Ψ⁻¹` for
+`Ψ_* J'` on `Ψ '' O`, with its own function, since `fE = ψ'` on `O`.
+But the sublevels of that function are the images under `Ψ` of the
+sublevels of `fE`, and `{fE ≤ b}` meets the points of `Ω` where
+`E ≠ S` (on `C` off `N' ∪ U'`, and where `ψ' = κ̃ ∘ φ` differs from
+`φ` above the level `0`); a pull-back or push-forward by a
+diffeomorphism only relabels them. So 16d gives no regular sublevel on
+which the structure is Stein. Changing only the function cannot mend
+this with `Ω_T` itself as the sublevel either: the function that the
+flow of `S` gives for the form and field of `S` near `Ω_T`, with `Ω_T`
+as a sublevel, is `e^{-T} ψ' ∘ φ^S_T`, Stein for `(φ^S_T)^* J'`, which
+is not `J` near the collar. What does work is the classical conjugation by the
+Liouville flows below, which keeps the collar and needs neither 16d nor
+Gray's theorem (Theorem 6.23) nor Corollary 12.3 (row 18a): the whole
+homotopy after 18f changes only the function. #13643's account, which
+uses Gray's theorem and Corollary 12.3 here, is not followed.
+
+*(G1), settled by refactor row 18f5.* The built 18f fixes `E` only on
+an `N'` around `ι '' sphere 0 1 ∪ {p}`, while its proof fixes everything
+near a compact set, through 18f2's `O' ⊇ L` and 18f3's `O'`. Row 18f5
+(`Handle/Homotopy/StableDisc.lean`) adds to
+`exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet` a compact
+`L ⊆ N` with the conclusion `L ⊆ N'`, by passing
+`L ∪ ι '' sphere 0 1 ∪ {p}` where the proof now passes
+`ι '' sphere 0 1 ∪ {p}`, and adds the conclusion
+`∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`. The
+latter holds because each step of the proof moves the field among
+gradient-like fields of `f` or the function among functions with the
+same gradient-like field, so the zeros stay those of `X`, and `χ` fixes
+`p` and moves no other critical point (the building issue checks this
+against the built proof and drops the conclusion with a comment on the
+issue if it does not hold; only the critical points with values at most
+`c₁` below are used). Expected size: 150 lines.
+
+Issue 19 uses it with `L = Δ⁻ ∪ {p}`, where, for a regular level `a₂`
+of the lower Stein germ with `a₂ < -3 * ε`,
+`Δ⁻ = hW.flow.stableSet p ∩ φ ⁻¹' Icc a₂ 0` is the stable set between
+`a₂` and `0` of the structure after step 1. It is compact: row 19h2 at
+the level `a₂` gives a disc `ι₂ '' closedBall 0 1` equal to the stable
+set above `a₂`, and `Δ⁻` is its part in `φ ⁻¹' Iic 0`. So `L ⊆ N` must
+hold, which these choices of step 5 and row 19g, stated there too,
+arrange: `φ₀ = φ` on an open set around
+`Δ⁻ ∪ ι '' (closedBall 0 r₁ \ ball 0 1)` inside the lower Stein germ and
+disjoint from the closure of `B'` (`Δ⁻` lies in `{φ ≤ 0}` and `B'` near
+`p`, where `φ > 0`), the compact `L` of row 19g contains `Δ⁻`, and the
+domain of the local structure of 18f is `V` together with an open set
+around `Δ⁻` where `φ̃ = φ`, on which `φ̃` is strictly plurisubharmonic
+since `φ` is. The issue's other choice, shrinking the domain so that it
+meets `Δ⁻` only in `ι '' ball 0 r''`, also works, but needs more
+choices for the same end.
+
+*(G2), settled by rows 14d20c and 19h6.* Along `Δ⁻`, 19h5 gives
+`ψ' = φ̂` only off `U`. Inside `U` the part of `Δ⁻` near the sphere is
+the core of the model chart beyond the sphere: `Φ ∘ modelDisc k m =
+ι ∘ L ∘ σ` (14f), and `σ` maps `{1 < ‖x‖}` into itself (14d18:
+`‖σ x‖ < 1 ↔ ‖x‖ < 1`, and `s ↦ s * τ (s • u)` increases). There the
+function `f₁` of 14d20 is negative wherever `φ` is, with no comparison
+of second derivatives: on a core point with `1 < s`, where `t = 0`,
+each function that `f₁` is built from is negative. `1 + Ψst = 1 - s`
+and `modelLevel k m = 1 - s`; `1 + Ψ = 1 + e (-s)` on `H γ`, which is
+below `1 + e (-1) < 0` as `e` increases and `Ψ < -1` on the disc
+(row 14d8); `Ψ = Ψst` on `H γ' \ H γ`; and `φ < 0` by assumption. `f₁`
+is one of these near the point or lies between two of them (the checks
+of 14d19 and 14d20). The second-order comparison that *Comparison with
+`φ`* rules out is needed only off the core.
+
+- **Row 14d20c** (refactor; `Surround/Implant.lean` and
+  `Surround/NearDisc.lean`): the form of 14f in 14d20b gets the
+  conclusion
+  `∀ x, 1 < ‖x‖ → modelDisc k m x ∈ Φ.source → φ (Φ (modelDisc k m x)) < 0 →
+    ψ (Φ (modelDisc k m x)) < 0`,
+  from the same conclusion for `f` in 14d20 and `h 0 = 0`,
+  `0 < deriv h`. Expected size: 150 lines.
+- **Row 19h6** (refactor; `Surround/Relative.lean`): the statement of
+  19h5 with two more inputs and two more conclusions. Inputs: a compact
+  `K ⊆ φ ⁻¹' Icc a₀ 0` such that every `y ∈ K` with
+  `φ̂ (ι 0) * (1 - r ^ 2) < φ y` lies in `ι '' ball 0 r` (the part of
+  `K` near the level `0` is on the disc of row 19h2), and a level
+  `a₂ ∈ Ioo a₀ 0`. Conclusions: `K ⊆ V'`, and
+  `∀ x, a₂ ≤ φ x → a₂ ≤ ψ' x`. Changes to the order of choices: after
+  step 2, a level `b ∈ Ioo (φ̂ (ι 0) * (1 - ρ ^ 2)) 0` for a `ρ ∈ Ioc 1 r`
+  such that `ι '' (closedBall 0 ρ)` lies in `Φ '' (Φ.source ∩ range
+  (modelDisc k m))` through `L ∘ σ`; in step 3, `U` also has closure
+  disjoint from the compact `K ∩ φ ⁻¹' Iic b`, which misses the disc, and
+  lies in `{φ̂ > a₂}`; in step 5, `ε₀ ≤ -a₂ / 2`; in step 6, with
+  `-c < 0` the maximum of `ψ` on the compact
+  `K ∩ closure U ∩ φ ⁻¹' Iic (-ε₀ / 2)` (negative by 14d20c, since
+  that set lies on the core beyond the sphere), `A` also satisfies
+  `-A * c - 2 * ε₀ < inf φ̂ - ε₀` over the closure of `D'`. Then
+  `S < φ̂ - ε₀` on `K ∩ closure U`: on its part in `{φ ≥ -ε₀ / 2}` since
+  `ψ ≤ 0` there, and on the rest by the choice of `A`; off `U` as in
+  19h5. That condition is open, so `V'` can be taken to contain `K`.
+  The bound: on `U`, `ψ' ≥ φ̂ > a₂` (`le_smoothedMax_left`); off `U`,
+  `ψ' = φ` on `{φ ≤ 0}`, and `ψ' ≥ S > -2 * ε₀ ≥ a₂` on `{φ > 0}`.
+  19h5's issue (#13966) keeps its statement; 19h6 is a pull request of
+  its own after it. Expected size: 200 lines.
+
+*The choices of issue 19, in order.* `a₁` and a regular `a₂ < a₁`
+below `0` from `φ`, with no critical value of `φ` in `[a₂, 0]`; the `ε`
+of 18f with `a₂ < -3 * ε` and `ε < -a₁`; steps
+1–5 as above, with 18f5 for `L = Δ⁻ ∪ {p}`; then 19h6 with `a₀` below
+the minimum of `φ` on the compact `{φ ≤ 0}` (so that `κ̃ = id` on all
+values of `φ` there, as the review of #13963 suggests), `K = Δ⁻`, the
+level `-2 * ε` for its `a₂`, and `U₀ ⊆ {φ > -ε} ∩ (N' ∪ U')`. Then
+`J' = J` on an open set around `{φ ≤ 0}` (steps 3 and 4). 19h6 is
+applied on the open submanifold where `J'` is the complex structure, as
+the review of #13963 asks; checking the hypotheses of `exists_surround`
+there is #13651's. Then:
+
+- `E = S` on an open `O` that contains
+  `{φ < -2 * ε} ∪ Δ⁻ ∪ ι '' closedBall 0 1`. On `{φ < -2 * ε}` both are
+  the Stein structure of `φ` for `J`: `E` because `C ⊆ {φ > -ε}`, and
+  `S` because `U ⊆ {φ̂ > -2 * ε}` puts those points off `U`, where
+  `ψ' = κ̃ ∘ φ = φ`. Near `Δ⁻` both are the given structure: `E` on
+  `N' ⊇ Δ⁻` (18f5), `S` on `V' ⊇ Δ⁻` (19h6), where `φ̂ = φ` near each
+  point (on `{φ < 0}`, and near the sphere because `φ̃ = φ` near `L`).
+  Near the disc both are the Stein structure of `φ̃`, on `U' ∩ V'`.
+- `{ψ' < -2 * ε} = {φ < -2 * ε}`, by the bound of 19h6.
+- Every critical point of `fE` with value at most `c₁` is `p` or a
+  critical point `q` of `φ` with `φ q < -2 * ε` (18f5 and the choice of
+  `a₂`), and its stable set for `E` lies in `O`. For `q`,
+  `hE.flow.stableSet q ⊆ {fE ≤ fE q} ⊆ {φ < -2 * ε}`
+  (`apply_le_of_mem_stableSet`). For `p`, row 19i1 below: `XE = X` at
+  every point of the stable set `Σ` of `p` for the structure after
+  step 1 (on the disc by 19g, on `Δ⁻ ⊆ N'`, and below `a₂` off `C`), and
+  near `p`. So the stable set of `p` for `E` is `Σ`, which is the disc,
+  `Δ⁻` and a part of `{φ < a₂}`, all in `O`. This answers *Not settled
+  here* above and the notes of the reviews of #13963 and #13806.
+
+- **Row 19i1** (`Weinstein/Handle/Cobordism.lean`): stable sets of two
+  Weinstein structures whose fields agree along one of them.
+
+  ```lean
+  theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet
+      (hW : IsWeinsteinStructure ω X f) (hW' : IsWeinsteinStructure ω' X' f') {p : M}
+      (hp : X p = 0) (hX : ∀ x ∈ hW.flow.stableSet p, X' x = X x)
+      (hXp : ∀ᶠ x in 𝓝 p, X' x = X x) :
+      hW'.flow.stableSet p = hW.flow.stableSet p
+  ```
+
+  Proof: an orbit of `X` in its stable set is an integral curve of
+  `X'`, since the fields agree along it, so the stable set of `X` lies in
+  that of `X'` and is invariant under the flow of `X'`. Conversely an
+  orbit of `X'` that tends to `p` stays from some time on in the
+  neighbourhood where the fields agree, so from then on it is an orbit
+  of `X` (uniqueness of integral curves, as in
+  `flow_apply_eq_of_isMIntegralCurve`), and its earlier points lie in the
+  stable set of `X` by the invariance. The building issue searches Tau
+  Ceti's `Dynamics/` and `Morse/` for this first. Expected size: 150
+  lines.
+
+*The conjugation (row 19i2).* Let `Ω_T = φ^S_{-T} '' Ω`, for the
+backward flow of `S`, which is defined on `Ω` for all times since `Ω` is
+compact and the field points out along its frontier (use the global
+flow of `χ • dCLiouvilleField ψ'` for a cut-off `χ` equal to `1` near
+`Ω`). The `Ω_T` are compact and decrease, and their intersection is the
+set of points of `Ω` whose forward orbit stays in `Ω`, which tend to
+critical points of `ψ'` in `Ω`. Those are `p` and the `q` above, which
+lie in `O` with their stable sets for `E`; an orbit of `S` that tends to
+one of them meets `O` near it and is then an orbit of `E`, so the
+intersection lies in `O`, and `Ω_T ⊆ O` for `T` large. Put
+`h = φ^S_T ∘ φ^E_{-T}` on the open set `R` of `x` with
+`φ^E_{-T} x ∈ O ∩ φ^S_{-T} '' (interior of the domain of S)`. The
+Liouville flows scale the Liouville forms, `(φ^E_{-T})^* λE = e^{-T} λE`
+and `(φ^S_T)^* λS = e^T λS`, and `λS = λE` at the points of `O`, so
+`h^* λS = λE` on `R`. Hence `h` carries `(ωE, XE)` to `(ω_ψ',
+dCLiouvilleField ψ')`, and on `R` the form and the field of `E` are those
+of the Stein structure of `θ = ψ' ∘ h` for the integrable `h^* J'`.
+`h` is the identity wherever the backward orbit of length `T` stays in
+`O`, in particular on `{φ < -2 * ε}`, which is invariant under both
+backward flows, and near each critical point. So near the collar
+`θ = φ` and `h^* J' = J`. And `{θ ≤ c₂} = φ^E_T '' (φ^S_{-T} '' {ψ' ≤ c₂})`
+is compact, in `R`, for `c₂ ≤ c₀`, and regular for `c₂ > ψ' p = φ p`.
+
+- **Row 19i2** (`Weinstein/Handle/Conjugation.lean`): this, for a
+  Weinstein structure `hW : IsWeinsteinStructure ω X f` on `M`, a
+  closed form `ω'` on an open `W : Opens M` with a smooth Liouville
+  field `X'` gradient-like for a smooth `g` on `W`, a level `c₀` with
+  `{x : W | g x ≤ c₀}` compact and regular, an open `O ⊆ M` with
+  `ω'`, `X'`, `g` equal to `ω`, `X`, `f` on `O ∩ W`, and every critical
+  point `q` of `g` in `{g ≤ c₀}` a critical point of `f` with
+  `hW.flow.stableSet q ⊆ O`. Conclusion: for every `T` large, an open
+  `R ⊆ M` and a smooth open embedding `h : R → W` with
+  `h^* ω' = ω|R`, `h^* X' = X|R`, `h y = y` for every `y` whose backward
+  `X`-orbit of length `T` lies in `O`, and `g ∘ h` with compact sublevel
+  `{g ∘ h ≤ c₀} = φ_T '' (φ'_{-T} '' {g ≤ c₀})` inside `R`. The
+  Stein statement is then the naturality of the Stein structure under
+  `h` (`h^* J'` is integrable, and `ω_{θ ∘ h}`, `dCLiouvilleField` and
+  strict plurisubharmonicity pull back), which the building issue proves
+  as a lemma of `Weinstein/OfStein.lean` unless the library has it. The
+  scaling of the Liouville form under the flow is Tau Ceti's
+  (search `Liouville` and `flow` in `TauCeti/Geometry/Symplectic/`
+  first). The argument is the standard conjugation of Liouville
+  structures by their flows; the building issue cites the place where
+  [CieliebakEliashberg2012] uses it. Expected size: 400 lines.
+
+*The function (row 19i3).* With `ω` and `X = XE` fixed, `X` is
+gradient-like on `R` for both `fE` and `θ`, and `θ = fE` on
+`{fE < -2 * ε}`, since `{fE < -2 * ε} = {φ < -2 * ε}` and `h` is the
+identity there. Choose `φ p < c₁ < c₂ < c₀`. On the band
+`B = {c₁ ≤ θ ≤ c₂}` the two functions are not compared, so a cut-off
+of `θ` alone would give a cross term of either sign. `B` misses
+`{fE < -2 * ε}`, where `θ = fE < c₁`. So first replace `fE` by
+`κ ∘ fE` for an increasing `κ` equal to the identity on
+`(-∞, -3 * ε]` and above some `c₃ > c₂`, and at least `c₂` on
+`[-2 * ε, c₃]`; the family `((1 - s) • id + s • κ) ∘ fE` keeps `X`
+gradient-like and is fixed on `{fE ≤ -3 * ε}`. Then `θ ≤ c₂ ≤ κ ∘ fE`
+on `B`. Next take `κ ∘ fE + s * β * (θ - κ ∘ fE)` with `β = β̃ ∘ θ` on
+`{θ ≤ c₂}` and `0` off it, `β̃` nonincreasing, `1` below `c₁` and `0`
+near `c₂`. Its derivative along `X` is a convex combination of those of
+`κ ∘ fE` and `θ` plus `s * β̃' (θ) * dθ (X) * (θ - κ ∘ fE)`, which is
+`≥ 0` because `θ - κ ∘ fE ≤ 0` wherever `β̃' (θ) ≠ 0`. On
+`{fE ≤ -3 * ε}` it is `fE` throughout. At the end the function is `θ`
+on `{θ ≤ c₁}`, above `c₁` on the rest of `B`, and `κ ∘ fE ≥ c₂`
+elsewhere, since a point off `{θ ≤ c₂}` is not in `{fE < -2 * ε}`. So
+its sublevel `c₁` is `{θ ≤ c₁}`, regular. Near the critical points `h`
+is the identity, so `θ = fE` there, and the functions of the family are
+`κ' ∘ fE` for increasing `κ'`, hence generalized Morse.
+
+- **Row 19i3** (`Handle/Homotopy/Function.lean`):
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
+  for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
+  gradient-like, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}` compact,
+  `c₁` and `c₂` regular for `θ`, `{f < a'} ⊆ R` with `θ = f` there, and
+  `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
+  homotopy `(ω, X, ft)` with `ft 0 = f`,
+  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft 1 = θ` near
+  `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
+  outside `[a, c₄]` regular for every `ft t`, for some `c₄` it gives.
+  Expected size: 300 lines.
+
+*What the homotopy ends at.* The homotopy of issue 19 is that of steps
+1–5 (rows 18d and 18f5) followed by that of 19i3 with `a = -3 * ε` and
+`a' = -2 * ε`, which changes only the function. Its end structure
+equals, on an open set around the regular sublevel `{θ ≤ c₁}` of `θ` (which is also its own sublevel `c₁`), the
+Stein structure of `θ = ψ' ∘ h` for the integrable structure `h^* J'`,
+and near the collar it is the lower Stein germ, with `θ = φ` and
+`h^* J' = J`. Its barriers: each step keeps every regular value of `φ`
+outside a bounded interval that it names (18d's and 18f5's thickenings,
+19i3's `[a, c₄]`), and the steps after 18d are fixed on
+`{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
+`φ` below `-3 * ε` and above the largest of these bounds, which row 20
+can place by its choice of `ε` and `T`. 16d, Gray's theorem and
+Corollary 12.3 are not used across one critical level; whether row 20
+needs 16d to identify `{θ ≤ c₁}` with a sublevel of the next cobordism
+is #13651's (Lemma 12.7). The note of the review of #7776 on the
+isotopy of 16d is not needed here, as 16d is not used. The statement of
+row 19 and its table entry stay with #13651.
 
 *Earlier notes.* The radial derivative of `‖x‖ * τ x` (review of
 #13940) is not needed in that form: 19h3 is applied to `φ̂ ∘ Φ`, whose
@@ -18351,6 +18626,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19h3 | Opposite differentials near the core of the model disc | `JConvex/Surround/Opposite/Core.lean` | 14c | 350 |
 | 19h4 | Opposite differentials near the attaching sphere | `JConvex/Surround/Opposite/Sphere.lean` | — | 200 |
 | 19h5 | The surrounding relative to a Stein germ near the collar and the disc | `JConvex/Surround/Relative.lean` | 11, 14d20a, 14d20b, 19h3, 19h4 | 450 |
+| 18f5 | Refactor: the normal form near a stable disc, fixed near a given compact set | `Handle/Homotopy/StableDisc.lean` | 18f | 150 |
+| 14d20c | Refactor: the surrounding is negative on the core beyond the attaching sphere | `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d20b | 150 |
+| 19h6 | Refactor: the relative surrounding keeps a given compact set below the level `0` | `JConvex/Surround/Relative.lean` | 14d20c, 19h5 | 200 |
+| 19i1 | Stable sets of two Weinstein structures whose fields agree along one of them | `Handle/Cobordism.lean` | 15 | 150 |
+| 19i2 | Conjugation by the Liouville flows where two structures agree near the stable sets | `Handle/Conjugation.lean` | 8, 15 | 400 |
+| 19i3 | Changing the function to one with a prescribed regular sublevel, the field fixed | `Handle/Homotopy/Function.lean` | 18c | 300 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
