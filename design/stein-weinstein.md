@@ -13663,8 +13663,11 @@ containing `ι '' closedBall 0 1`:
   14d9–14d13; Steps 2–4 of that proof (Corollary 8.1 and
   Proposition 3.26) are issues 14d16–14d19; and its Step 5, the model of
   Theorem 4.2 and Corollary 4.4 carried over by (8.1), is issues
-  14d1–14d8, 14d14, 14d15, 14d15b and 14d20. What is left to 14d is a short
-  assembly. Its hypotheses are those of *The statements*: `φ` smooth,
+  14d1–14d8, 14d14, 14d15, 14d15b and 14d20. What is left is a short
+  assembly, steps 1–3 below, which the proof of row 14f
+  (`exists_surround_comp_modelChart_symm`) carries out; 14d takes the
+  first conjuncts of 14f's conclusion and does not call 14d20 itself.
+  Its hypotheses are those of *The statements*: `φ` smooth,
   `∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x`,
   `IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0`, `[FiniteDimensional ℂ E]`, and `ι`,
   `IsJOrthogonallyAttached E φ ι`, `[T2Space M]` and `U` as there.
@@ -13818,7 +13821,7 @@ index and radial monotonicity at `ι 0` follow from this, since
 `Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
 and `-s` on the core. This answers the note of the review of #6050
 that 14e repeats steps 1–3. 14d and 14e (#4960, #4962) keep their
-statements and do not wait. If 14f is merged before 14e, 14e takes its
+statements; 14d follows from 14f. If 14f is merged before 14e, 14e takes its
 reading near `ι 0` from 14f. Otherwise a refactor issue moves 14e's
 proof onto 14f.
 
@@ -17112,9 +17115,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d18 | Radial reparametrization and frames adapted to the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14b, 14d9 | 300 |
 | 14d19 | The normal form of $\varphi$ near the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14d13, 14d15, 14d17, 14d18 | 300 |
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
-| 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
-| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
+| 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14f | 150 |
+| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
