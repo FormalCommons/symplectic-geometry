@@ -543,14 +543,15 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   have hpos (s : unitInterval) {x : M} (hxK : x ∈ K) (hX : X x ≠ 0) :
       0 < mvfderiv 𝓘(ℝ, E) (G s) x (X x) := by
     have hdθ := (hθs hxK.1).mdifferentiableAt (by simp)
+    have hθXx := hθX x hxK.1 hxK.2
     rw [(hGR s hxK.1).mvfderiv_eq]
     refine mvfderiv_add_mul_sub_apply_pos (φ := κ ∘ f)
       ((hWκ.isGeneralizedMorse.contMDiff x).mdifferentiableAt (by simp)) hdθ
       ((hβsd s _).mdifferentiableAt.comp x hdθ)
       (hWκ.isGradientLike.mvfderiv_apply_pos fun h ↦ hX (hWκ.isGradientLike.eq_zero_iff.2 h))
-      ((hθX x hxK.1 hxK.2).mvfderiv_apply_pos hX) (hβsI s _).1 (hβsI s _).2 ?_
+      (hθXx.mvfderiv_apply_pos fun h ↦ hX (hθXx.eq_zero_iff.2 h)) (hβsI s _).1 (hβsI s _).2 ?_
     rw [mvfderiv_scalar_comp hdθ (hβsd s _), smul_apply, smul_eq_mul, mul_right_comm]
-    refine mul_nonneg (hβsκ s fun h ↦ ?_) ((hθX x hxK.1 hxK.2).mvfderiv_apply_pos hX).le
+    refine mul_nonneg (hβsκ s fun h ↦ ?_) hθXx.mvfderiv_apply_nonneg
     by_contra hfx
     have hxa : x ∈ f ⁻¹' Iio a' := not_le.1 hfx
     linarith [hθf hxa, show f x < a' from hxa]
