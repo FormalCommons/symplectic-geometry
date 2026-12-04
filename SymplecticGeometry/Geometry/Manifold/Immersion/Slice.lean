@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Hessian
+import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -57,6 +58,14 @@ inner product space and `Q` is constantly twice the inner product, the normal qu
 squared normal coordinate (`Manifold.IsImmersionAtOfComplement.norm_sq_snd_eq_bilin_snd`), and
 its smoothness and critical Hessian are read off from the normal-quadratic statements.
 
+To make a normal quadratic global, multiply it by a smooth bump function at `f x` supported
+where it is `C^n`, which needs `N` Hausdorff with a finite-dimensional model and `n ≤ ∞`; the
+product agrees with the normal quadratic near `f y` for `y` near `x`
+(`Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`),
+as in
+`Manifold.IsSmoothEmbedding.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`
+of `Geometry/Manifold/Complex/JConvex/TotallyReal.lean`.
+
 The set-level statement follows the proof of Tau Ceti's
 `TauCeti.exists_contMDiffOn_isSliceChart_of_isEmbedding_of_isImmersionAtOfComplement`, but
 concludes in the coordinates `h.equiv.symm (h.codChart.extend J p)` of `ψ`, with
@@ -93,6 +102,8 @@ of a chart adapted to a totally real submanifold; the critical point is found as
   normal quadratic.
 * `Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`: these facts, collected for
   a `C^n` embedding near a point of its image.
+* `Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`:
+  a global `C^n` function equal to a normal quadratic near the image of a point.
 
 ## References
 
@@ -303,6 +314,55 @@ theorem criticalHessian_bilin_snd_apply_of_symm [J.Boundaryless] (hn : 2 ≤ n) 
         (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2 := by
   rw [h.criticalHessian_bilin_snd_apply hn hy hQ,
     hQs (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2, add_self_div_two]
+
+/-- **A global function with a prescribed normal quadratic germ.** Let `N` be Hausdorff, with a
+boundaryless finite-dimensional model, and `2 ≤ n ≤ ∞`. Let `Q` be a family of bilinear forms on
+the complement, `C^n` and symmetric on an open set `U` that contains `s (f x)`, where
+`s p = (L⁻¹ (ψ p)).1`, `ψ` is the extended codomain chart and `L = h.equiv`. Then there is a
+`C^n` function `g : N → ℝ` such that, for every `y` near `x`, `g` vanishes at `f y`, has
+differential `0` there, and has critical Hessian `Q (s (f y)) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`
+there. -/
+theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensional ℝ E'']
+    [T2Space N] [IsManifold J ∞ N] [J.Boundaryless] (hn : 2 ≤ n) (hn' : n ≤ ∞) {U : Set E}
+    (hU : IsOpen U) (hxU : (h.equiv.symm (h.codChart.extend J (f x))).1 ∈ U)
+    (hQ : ContDiffOn ℝ n Q U) (hQs : ∀ u ∈ U, ∀ a b, Q u a b = Q u b a) :
+    ∃ g : N → ℝ, ContMDiff J 𝓘(ℝ) n g ∧ ∀ᶠ y in 𝓝 x, g (f y) = 0 ∧
+      mfderiv J 𝓘(ℝ) g (f y) = 0 ∧ ∀ u w : TangentSpace J (f y),
+        criticalHessian J g (f y) u w =
+          Q (h.equiv.symm (h.codChart.extend J (f y))).1
+            (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) u)).2
+            (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2 := by
+  set P : N → ℝ := fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+    (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2
+  set S := h.codChart.source ∩ (fun p ↦ (h.equiv.symm (h.codChart.extend J p)).1) ⁻¹' U
+  have hSo : IsOpen S := by
+    have hc := h.codChart.continuousOn_extend (I := J)
+    rw [h.codChart.extend_source] at hc
+    exact ((continuous_fst.comp h.equiv.symm.continuous).comp_continuousOn hc).isOpen_inter_preimage
+      h.codChart.open_source hU
+  have hxS : f x ∈ S := ⟨h.mem_codChart_source, hxU⟩
+  -- A bump function at `f x` supported in `S`, where the normal quadratic is `C^n`.
+  obtain ⟨b, hbS⟩ := ((SmoothBumpFunction.nhds_basis_tsupport (I := J) (f x)).mem_iff.1
+    (hSo.mem_nhds hxS)).imp fun _ h ↦ h.2
+  have hP : ContMDiffOn J 𝓘(ℝ) n P S := h.contMDiffOn_bilin_snd hQ
+  refine ⟨⇑b * P, contMDiff_of_tsupport fun p hp ↦ (b.contMDiffAt.of_le hn').mul
+    (hP.contMDiffAt (hSo.mem_nhds (hbS (tsupport_mul_subset_left hp)))), ?_⟩
+  -- Near `x`, the product agrees with the normal quadratic near `f y`.
+  have hev : ∀ᶠ y in 𝓝 x, ⇑b * P =ᶠ[𝓝 (f y)] P := by
+    filter_upwards [h.continuousAt.eventually b.eventuallyEq_one.eventually_nhds] with y hy
+    filter_upwards [hy] with p hp
+    simp [hp]
+  filter_upwards [hev, h.continuousAt.preimage_mem_nhds (hSo.mem_nhds hxS),
+    h.domChart.open_source.mem_nhds h.mem_domChart_source] with y hy hyS hyd
+  have hQ2 : ContDiffAt ℝ 2 Q (h.equiv.symm (h.codChart.extend J (f y))).1 :=
+    (hQ.contDiffAt (hU.mem_nhds hyS.2)).of_le hn
+  refine ⟨?_, ?_, fun u w ↦ ?_⟩
+  · rw [hy.eq_of_nhds]
+    exact h.bilin_snd_eq_zero hyd
+  · rw [← mem_criticalPoints_iff_mfderiv_eq_zero, hy.mem_criticalPoints_iff]
+    exact h.mem_criticalPoints_bilin_snd (one_le_two.trans hn) hyd hQ2.continuousAt
+  · rw [criticalHessian_congr_of_eventuallyEq hy]
+    exact h.criticalHessian_bilin_snd_apply_of_symm hn hyd hQ2 (hQs _ hyS.2) u w
 
 end NormalQuadratic
 
