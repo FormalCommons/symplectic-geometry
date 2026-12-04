@@ -26,6 +26,9 @@ with totally real image is injective.
 * `TauCeti.IsTotallyReal.injective_coprod`: for `A` with image totally real for `J` and `J ∘ A`
   injective, the doubled frame `(x, y) ↦ A x + J (A y)` is injective. The argument is the first
   half of Tau Ceti's `TauCeti.IsMaximalTotallyReal.bijective_coprod`.
+* `TauCeti.isTotallyReal_range_of_injective_coprod`: the converse, with no hypothesis on
+  `J ∘ A`. It is the counterpart for total reality of Tau Ceti's
+  `TauCeti.isMaximalTotallyReal_range_of_bijective_coprod`.
 * `TauCeti.IsTotallyReal.add_pos_of_forall_notMem_pos`: the positivity statement above. The form
   `B` is nonnegative everywhere by `ContinuousLinearMap.nonneg_of_forall_notMem_nonneg`, and by
   the previous lemma at most one of `v` and `J v` lies in `L`.
@@ -80,6 +83,15 @@ theorem injective_coprod (hA : IsTotallyReal J (LinearMap.range A))
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range _ _
       (by simpa only [LinearMap.range_comp] using hA.disjoint),
     LinearMap.ker_eq_bot.2 (hJA.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJA, Submodule.prod_bot]
+
+/-- If the doubled frame `(x, y) ↦ A x + J (A y)` is injective, then the image of `A` is totally
+real for `J`. -/
+theorem _root_.TauCeti.isTotallyReal_range_of_injective_coprod
+    (h : Function.Injective (A.coprod (J ∘ₗ A))) : IsTotallyReal J (LinearMap.range A) := by
+  rw [isTotallyReal_iff, Submodule.disjoint_def]
+  rintro _ ⟨x, rfl⟩ ⟨_, ⟨y, rfl⟩, hy⟩
+  have h0 : (x, -y) = 0 := h (by simp [hy])
+  rw [show x = 0 from congrArg Prod.fst h0, map_zero]
 
 end Ring
 
