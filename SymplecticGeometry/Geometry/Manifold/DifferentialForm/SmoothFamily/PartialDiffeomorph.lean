@@ -73,7 +73,7 @@ theorem extendByZeroAlong {ψ : PartialDiffeomorph I 𝓘(ℝ, D) M D ∞}
     filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds
       (ψ.open_source.mem_nhds hx)] with q hq
     obtain ⟨s, y⟩ := q
-    have hψ : MDifferentiableAt I 𝓘(ℝ, D) ψ y := (ψ.contMDiffAt hq).mdifferentiableAt (by simp)
+    have hψ : MDifferentiableAt I 𝓘(ℝ, D) ψ y := ψ.mdifferentiableAt (by simp) hq
     have hmk : MDifferentiableAt 𝓘(ℝ, D) (J.prod 𝓘(ℝ, D)) (Prod.mk s) (ψ y) :=
       (contMDiff_const.prodMk contMDiff_id (n := ∞)).mdifferentiableAt (by simp)
     have hcomp : (fun y ↦ (s, ψ y)) = Prod.mk s ∘ ψ := rfl
