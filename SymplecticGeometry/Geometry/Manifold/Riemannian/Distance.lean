@@ -160,7 +160,7 @@ theorem mapsTo_of_mul_pathELength_lt [T2Space M] [ProperSpace F]
     MapsTo γ (Icc 0 1) (φ.source ∩ φ ⁻¹' ball (φ x) R) := by
   set W := φ.source ∩ φ ⁻¹' ball (φ x) R
   have hW : IsOpen W :=
-    φ.contMDiffOn.continuousOn.isOpen_inter_preimage φ.open_source isOpen_ball
+    φ.toOpenPartialHomeomorph.isOpen_inter_preimage isOpen_ball
   set r := (C * Manifold.pathELength I γ 0 1).toReal
   have hr : C * Manifold.pathELength I γ 0 1 = ENNReal.ofReal r :=
     (ENNReal.ofReal_toReal (hlt.trans ENNReal.ofReal_lt_top).ne).symm
