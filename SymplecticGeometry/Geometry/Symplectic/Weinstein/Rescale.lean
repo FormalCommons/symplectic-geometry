@@ -150,7 +150,8 @@ structure. The field `X` need not be complete. -/
 theorem of_rescale_exp_comp [T2Space M] (hω : ω.IsSymplectic)
     (hL : IsLiouvilleVectorField ω.val X) (hp : IsProperMap f) (hb : BddBelow (Set.range f))
     (hm : IsGeneralizedMorse E f) (hg : IsGradientLike f X) (hh : ⇑h = Real.exp ∘ f) :
-    IsWeinsteinStructure (rescaledForm ω X h) (rescaledField X h) f := by
+    IsWeinsteinStructure (rescaledForm ω X h) (rescaledField X (Real.exp ∘ f)) f := by
+  rw [← hh]
   have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hm.contMDiff.mdifferentiable (by simp)
   refine isWeinsteinStructure_rescale_of_isCompleteVectorField hω hL hp hb hm hg
     (fun x ↦ by rw [hh]; exact Real.exp_pos _) (fun x ↦ ?_) ?_
@@ -263,9 +264,8 @@ theorem IsWeinsteinHomotopy.rescale_exp_comp [T2Space M]
     rw [rescaledField_exp_comp_apply _ ((hH.isWeinsteinStructure p.1).isGeneralizedMorse.contMDiff
       |>.mdifferentiable (by simp) p.2)]
   · have hW := hH.isWeinsteinStructure t
-    have := IsWeinsteinStructure.of_rescale_exp_comp hW.isSymplectic hW.isLiouvilleVectorField
+    exact IsWeinsteinStructure.of_rescale_exp_comp hW.isSymplectic hW.isLiouvilleVectorField
       hW.isProperMap hW.bddBelow hW.isGeneralizedMorse hW.isGradientLike (hh t)
-    rwa [hh t] at this
 
 end SymplecticGeometry
 
