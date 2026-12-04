@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Coadjoint
-public import TauCeti.Geometry.Symplectic.Cotangent.Basic
-public import TauCeti.LinearAlgebra.Submodule.Compl
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential

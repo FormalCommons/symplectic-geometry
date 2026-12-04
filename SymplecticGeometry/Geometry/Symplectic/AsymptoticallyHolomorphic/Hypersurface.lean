@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
@@ -19,7 +16,6 @@ import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConne
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 import TauCeti.Geometry.Manifold.Topology
 

@@ -10,7 +10,6 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Analysis.Normed.Module.ContinuousInverse
 import TauCeti.Analysis.Normed.Operator.Bilinear
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!

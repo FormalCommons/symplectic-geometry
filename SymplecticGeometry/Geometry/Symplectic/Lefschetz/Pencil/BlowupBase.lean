@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
 # Charts of the blowup pencil at its base points

@@ -7,11 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.Section
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.SectionCoord
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection

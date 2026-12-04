@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Blowup.BallNormalization
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Diffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive

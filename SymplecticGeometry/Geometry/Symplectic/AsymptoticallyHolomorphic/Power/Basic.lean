@@ -5,16 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Algebra.LieGroup
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Manifold.VectorBundle.Associated.Metric
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Powers of a principal circle bundle

@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
-public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 
 /-!

@@ -11,16 +11,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberClass
 public import Mathlib.GroupTheory.Torsion
-public import Mathlib.Data.List.TFAE
-import Mathlib.Tactic.TFAE
-import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
-public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.GroupTheory.TorsionLift
 import TauCeti.Geometry.Manifold.DeRham.FiniteDimensional
 import TauCeti.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Path
-import TauCeti.Geometry.Manifold.Morse.CWModel
 
 /-!
 # The characterization of Hamiltonian fibrations over loops

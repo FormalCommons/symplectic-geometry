@@ -8,7 +8,6 @@ module
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.NullHomotopy
-import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Isotopy
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointParametric

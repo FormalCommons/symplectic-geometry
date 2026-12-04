@@ -5,20 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Instances.Real
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Basic
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
-public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass

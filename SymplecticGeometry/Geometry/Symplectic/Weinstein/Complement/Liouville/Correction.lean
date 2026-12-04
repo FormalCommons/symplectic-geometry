@@ -8,19 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarQuotient
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Liouville
-public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
-public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Basic
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap

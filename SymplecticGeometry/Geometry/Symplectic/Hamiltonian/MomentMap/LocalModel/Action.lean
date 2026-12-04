@@ -11,10 +11,7 @@ public import TauCeti.RepresentationTheory.Intertwining.Transport
 import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
-import TauCeti.Geometry.Manifold.Algebra.SMul
-import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
 import SymplecticGeometry.Geometry.Lie.Adjoint.Splitting
-import TauCeti.Geometry.Lie.FundamentalVectorField.Linear
 
 /-!
 # The action of `K` on the splitting and on the fibre `𝔪* × V` of the local model

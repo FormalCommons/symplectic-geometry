@@ -8,11 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Hamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
-public import TauCeti.Geometry.Symplectic.Flux.Endpoint
 import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
-import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
 import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Kernel

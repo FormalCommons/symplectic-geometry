@@ -6,12 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import Mathlib.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Fibrations with symplectic fibres

@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Crit
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalBall
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSphere
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 

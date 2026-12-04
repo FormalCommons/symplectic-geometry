@@ -6,16 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
-public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
-public import TauCeti.LinearAlgebra.Complex.LinearPart
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import SymplecticGeometry.Analysis.InnerProductSpace.RightInverse
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The flat and model `∂̄` and `∂` on `StdSpace ι`

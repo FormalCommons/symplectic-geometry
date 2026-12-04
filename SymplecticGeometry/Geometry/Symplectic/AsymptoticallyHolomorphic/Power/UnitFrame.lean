@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
@@ -25,11 +21,11 @@ Let `P → B` be a smooth principal `Circle`-bundle, `α` a real one-form on its
 `k` an integer. This file treats sections of norm one of the complex line bundle
 `PowerBundle P k`, and the connection `D_k = powerConnection α k` on them.
 
-A smooth section `s` with no zero gives the smooth section `‖s‖⁻¹ • s` of norm one, for the
-real scalar `‖s‖⁻¹` (`SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`). This needs
-nothing of `PowerBundle P k` beyond its smooth metric: the library's
-`ContMDiff.inv_norm_smul_bundle` (`Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`) gives
-the smoothness for every Riemannian bundle, and Mathlib's `norm_smul_inv_norm` the norm.
+A smooth section `s` with no zero gives the smooth section `NormedSpace.normalize s` of norm one
+(`SymplecticGeometry.contMDiff_normalize_and_norm_eq_one`). This needs nothing of
+`PowerBundle P k` beyond its smooth metric: the library's `ContMDiff.normalize_bundle`
+(`Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`) gives the smoothness for every
+Riemannian bundle, and Mathlib's `NormedSpace.norm_normalize` the norm.
 
 On a smooth section `u` of norm one, `D_k u = i β ⊗ u` for a smooth real one-form `β`
 (`SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`), when `α` is a connection
@@ -64,16 +60,16 @@ has no zero, gives `dβ = k F_α` on vector fields, and so at the point, since M
 `FiberBundle.extend` extends every tangent vector to a vector field differentiable at its base
 point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` exact.
 
-For a section `s` that is differentiable and nonzero at `x`, with `ρ = ‖s‖` and `u = ‖s‖⁻¹ • s`,
+For a section `s` that is differentiable and nonzero at `x`, with `ρ = ‖s‖` and `u = normalize s`,
 the section `u` has norm one near `x`, so `D_k u x v = (i β_x v) • u x` for
 `β_x` the phase form of `u` at `x`, and the Leibniz rule for `s = ρ • u`, which holds at
 every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
-(`SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`).
+(`SymplecticGeometry.powerConnection_eq_smul_normalize`).
 
 ## Main results
 
-* `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
-  zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
+* `SymplecticGeometry.contMDiff_normalize_and_norm_eq_one`: a smooth section `s` with no
+  zero gives the smooth section `normalize s` of norm one.
 * `SymplecticGeometry.phaseForm_powerConnection_neg`: `u` and `-u` have the same phase form.
 * `SymplecticGeometry.powerConnection_eq_I_mul_phaseForm_smul`: on a section `u` of
   norm one near `y`, `D_k u y v = (i β_y v) • u y` for the phase form `β_y` of `u` at `y`.
@@ -89,8 +85,8 @@ every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 * `SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`: for a connection form `α`
   and a smooth section `u` of norm one, there is a smooth real one-form `β` with
   `D_k u = (i β) • u`.
-* `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`: the local form of `D_k s` at a
-  point where `s ≠ 0`, through the unit section `‖s‖⁻¹ • s`.
+* `SymplecticGeometry.powerConnection_eq_smul_normalize`: the local form of `D_k s` at a
+  point where `s ≠ 0`, through the unit section `normalize s`.
 * `SymplecticGeometry.curvatureOperator_powerConnection_of_eq_smul`: if `D_k u = (i β) • u` near
   `x`, for `u` and `β` differentiable at `x`, then `R(X, Y) u = (i dβ(X, Y)) • u` at `x`.
 * `SymplecticGeometry.mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul`: for a
@@ -131,14 +127,14 @@ variable (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
 /-- A smooth section of `PowerBundle P k` with no zero, divided by its norm, is a smooth section
 of norm one. -/
-theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
+theorem contMDiff_normalize_and_norm_eq_one {s : Π y, PowerBundle P k y}
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (h0 : ∀ y, s y ≠ 0) :
     ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (‖s y‖⁻¹ • s y)) ∧
-      ∀ y, ‖‖s y‖⁻¹ • s y‖ = 1 :=
-  ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (h0 y)⟩
+        (fun y ↦ TotalSpace.mk' (PowerModel k) y (NormedSpace.normalize (s y))) ∧
+      ∀ y, ‖NormedSpace.normalize (s y)‖ = 1 :=
+  ⟨hs.normalize_bundle h0, fun y ↦ NormedSpace.norm_normalize (h0 y)⟩
 
 /-- The phase form for `D_k` and multiplication by `i` is even in the section: `u` and `-u` have
 the same phase form. -/
@@ -314,33 +310,29 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
 
 /-- **The local form of `D_k s` at a point where `s ≠ 0`.** Let `s` be a section of
 `PowerBundle P k` that is differentiable at `x`, with `s x ≠ 0`. Write `ρ = ‖s‖` and let
-`u = ‖s‖⁻¹ • s`, a section of norm one near `x`. Then `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`,
+`u = normalize s`, a section of norm one near `x`. Then
+`D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`,
 where `β_x v = ⟪i u x, D_k u x v⟫` is the phase form of `u` for `D_k`. Only the
 differentiability of `s` at `x` is assumed: `s` may vanish at other points. -/
-theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x : B}
+theorem powerConnection_eq_smul_normalize {s : Π y, PowerBundle P k y} {x : B}
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) (v : TangentSpace IB x) :
     powerConnection α k s x v =
       ((mvfderiv IB (fun y ↦ ‖s y‖) x v : ℝ) + Complex.I *
         ((‖s x‖ * (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x v : ℝ) : ℂ)) •
-          (‖s x‖⁻¹ • s x) := by
+          (fun y ↦ NormedSpace.normalize (s y)) x v : ℝ) : ℂ)) •
+          (NormedSpace.normalize (s x)) := by
   set ρ : B → ℝ := fun y ↦ ‖s y‖
-  set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
+  set u : Π y, PowerBundle P k y := fun y ↦ NormedSpace.normalize (s y)
   have hρ : MDifferentiableAt IB 𝓘(ℝ) ρ x := hs.norm_bundle hx
   have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
-    hs.inv_norm_smul_bundle hx
+    hs.normalize_bundle hx
   have hDu := powerConnection_eq_I_mul_phaseForm_smul α k hu
-    ((hρ.continuousAt.eventually_norm_normalize_eq_one hx).mono fun _ h ↦ by
-      rwa [NormedSpace.normalize.eq_1] at h) v
-  -- `s = ρ • u` everywhere: both sides vanish where `s` does.
-  have hsu : s = ρ • u := by
-    funext y
-    by_cases h : s y = 0
-    · simp [u, h]
-    · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
+    (hρ.continuousAt.eventually_norm_normalize_eq_one hx) v
+  -- `s = ρ • u` everywhere, by `NormedSpace.norm_smul_normalize`.
+  have hsu : s = ρ • u := funext fun y ↦ (NormedSpace.norm_smul_normalize (s y)).symm
   set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x v
   -- The Leibniz rule for `s = ρ • u`.
   conv_lhs => rw [hsu]
@@ -457,7 +449,7 @@ theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundary
     (h0 : ∀ y, s y ≠ 0) :
     (k : ℝ) • hα.curvature ∈ exactForms IB B 2 := by
   -- Divide `s` by its norm, and take the one-form `β` of the unit section.
-  obtain ⟨hu, hnorm⟩ := contMDiff_inv_norm_smul_and_norm_eq_one k hs h0
+  obtain ⟨hu, hnorm⟩ := contMDiff_normalize_and_norm_eq_one k hs h0
   obtain ⟨β, hβ⟩ := exists_powerConnection_eq_smul_of_norm_eq_one α k hα hu hnorm
   rw [exactForms_succ, LinearMap.mem_range]
   refine ⟨β, Subtype.ext ?_⟩

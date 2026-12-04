@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Profile
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Lift
 import TauCeti.Analysis.Normed.Group.Basic

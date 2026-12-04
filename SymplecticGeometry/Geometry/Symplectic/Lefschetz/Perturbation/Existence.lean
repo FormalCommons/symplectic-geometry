@@ -10,7 +10,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Centres
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalValue
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularSet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedJet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedZeros
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Existence

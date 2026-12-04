@@ -12,7 +12,6 @@ public import TauCeti.Topology.Homotopy.Extension.NDRPair
 import SymplecticGeometry.AlgebraicTopology.Singular.NDRPair
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.Geometry.Manifold.DeRham.SmoothFamily.GoodCover
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual

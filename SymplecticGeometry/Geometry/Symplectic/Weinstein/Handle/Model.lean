@@ -7,21 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Flow.Linear
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
-public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-public import TauCeti.Geometry.Symplectic.Prod.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.Normed.Group.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Topology.Maps.Proper.Metric
 import TauCeti.Topology.Order.Interval.Basic
 
 /-!

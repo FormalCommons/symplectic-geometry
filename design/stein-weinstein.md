@@ -17484,7 +17484,7 @@ statements hold vacuously. `k = 0` is excluded: the unit section then
 gives `dβ = 0`, no primitive of `σ`, and `Z` may be empty.
 
 **Normalisation.** Write `c = (2 * π * k)⁻¹`. On the complement, the unit
-section `u = ‖s‖⁻¹ • s` (`contMDiff_inv_norm_smul_and_norm_eq_one`) has
+section `u = normalize s` (`contMDiff_normalize_and_norm_eq_one`) has
 `D_k u = (i β) • u` with `dβ = k F_α = -2πk σ`
 (`exists_powerConnection_eq_smul_of_norm_eq_one`,
 `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`), so

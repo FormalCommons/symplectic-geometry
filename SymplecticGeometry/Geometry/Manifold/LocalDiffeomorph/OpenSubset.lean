@@ -479,7 +479,7 @@ theorem exists_diffeomorph_of_subset_target (Φ : PartialDiffeomorph I J M N n) 
     ∃ (U : Opens M) (Ψ : U ≃ₘ^n⟮I, J⟯ V),
       (U : Set M) = Φ.source ∩ Φ ⁻¹' V ∧ ∀ u : U, (Ψ u : N) = Φ u := by
   have hs : IsOpen (Φ.source ∩ Φ ⁻¹' V) :=
-    Φ.toOpenPartialHomeomorph.isOpen_inter_preimage V.isOpen
+    Φ.isOpen_inter_preimage V.isOpen
   refine ⟨⟨_, hs⟩, Φ.toDiffeomorphSourceTarget.restrOpens (U := ⟨_, hs⟩) (V := V)
     (SetLike.coe_subset_coe.1 Set.inter_subset_left) (SetLike.coe_subset_coe.1 hV) fun x ↦ ?_,
     Opens.coe_mk, fun u ↦ ?_⟩

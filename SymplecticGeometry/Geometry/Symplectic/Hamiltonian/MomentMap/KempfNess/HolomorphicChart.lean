@@ -10,11 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.OrbitTube
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Linear
 import SymplecticGeometry.Geometry.Manifold.GroupAction.EquivariantAverage
-import TauCeti.Geometry.Lie.Subgroup.Embedded
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import TauCeti.RepresentationTheory.Compact.Haar
 import TauCeti.RepresentationTheory.Continuous.Average

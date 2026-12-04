@@ -7,14 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hadamard
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NormalSpace
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
-public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # A section along the tube in polar coordinates, divided by the radius
