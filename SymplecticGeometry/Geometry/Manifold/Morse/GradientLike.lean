@@ -27,8 +27,6 @@ import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
-import TauCeti.Dynamics.Flow.Lyapunov
-import TauCeti.Topology.OmegaLimit
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
@@ -134,17 +132,15 @@ All names below are in the namespace `SymplecticGeometry`.
   `f ∘ Φ = f'`. `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt` is the case of a
   field gradient-like everywhere, and `IsGradientLike.isGradientLikeAt_subtypeVal` that of the
   inclusion of an open subset.
-* `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
-  `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
-  are integral curves of `X`, the cluster points of an orbit at `+∞` and at `-∞` are critical
-  points of `f`.
+* `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits are
+  integral curves of `X`, the cluster points of an orbit at `-∞` are critical points of `f`.
 * `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`: when `f ⁻¹' Icc a b` is
   compact, the backward orbit of a point of `{f ≤ b}` either reaches `{f ≤ a}` or clusters at
   `-∞`, only at critical points in `f ⁻¹' Icc a b`.
-* `IsGradientLike.exists_mapClusterPt_atTop_of_isCompact` and
-  `IsGradientLike.exists_mem_stableSet_of_isCompact`: a forward orbit from `{a ≤ f}` that
-  stays in `{f ≤ b}` clusters at `+∞`, only at critical points in `f ⁻¹' Icc a b`, and lies in
-  the stable set of one of them when they are finitely many.
+* `IsGradientLike.mapsTo_flow_Ici_preimage_Icc`: a forward orbit from `{a ≤ f}` that stays in
+  `{f ≤ b}` stays in `f ⁻¹' Icc a b`. Such an orbit converges to a critical point when
+  `f ⁻¹' Icc a b` is compact with finitely many of them
+  (`IsGradientLike.exists_mem_stableSet_of_isCompact`, `Morse/TrappedOrbit.lean`).
 
 ## Implementation notes
 
@@ -196,12 +192,10 @@ neighbourhood `K` of `Φ y`, and the gluing by
 The limit points of the flow are treated for any flow `Φ : Flow ℝ M` whose orbits are integral
 curves of `X`, such as Tau Ceti's `TauCeti.globalFlow` of a complete field, without any symplectic
 structure. Since `f` increases along the orbits, `-f` is a Lyapunov function, so it is constant
-along the orbit of a cluster point, by Tau Ceti's `Flow.apply_flow_eq_of_mapClusterPt_of_antitone`
-in forward time and the library's `Flow.apply_flow_eq_of_mapClusterPt_atBot_of_antitone` in
-backward time; then `df(X) = 0` there, which makes the point critical. This follows the proof of
-the library's `TauCeti.mvfderiv_eq_zero_of_mapClusterPt_atBot_globalFlow`
-(`Morse/Core/Compression.lean`). The convergence of a forward orbit with finitely many cluster
-points is Tau Ceti's `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`.
+along the orbit of a cluster point at `-∞`, by the library's
+`Flow.apply_flow_eq_of_mapClusterPt_atBot_of_antitone`; then `df(X) = 0` there, which makes the
+point critical. This follows the proof of the library's
+`TauCeti.mvfderiv_eq_zero_of_mapClusterPt_atBot_globalFlow` (`Morse/Core/Compression.lean`).
 
 ## References
 
@@ -1401,17 +1395,6 @@ theorem mem_criticalPoints_of_forall_flow_apply_eq (hX : IsGradientLike f X) {z 
     (hz'.isMIntegralCurveAt 0) (by simpa only [Flow.map_zero_apply] using hf) (.of_forall hz)
   rwa [Flow.map_zero_apply] at h
 
-/-- **Forward limit points of a gradient-like flow are critical.** If `Φ` is a flow of a
-gradient-like field `X` for a differentiable `f`, every cluster point at `+∞` of an orbit of `Φ`
-is a critical point of `f`. -/
-theorem mem_criticalPoints_of_mapClusterPt_atTop (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {x z : M} (hz : MapClusterPt z atTop fun t ↦ Φ t x) : z ∈ criticalPoints 𝓘(ℝ, E) f :=
-  hX.mem_criticalPoints_of_forall_flow_apply_eq (hΦ z) (hf z) fun t ↦ neg_inj.1 <|
-    Flow.apply_flow_eq_of_mapClusterPt_of_antitone (g := -f)
-      (fun _ _ h ↦ neg_le_neg (hX.monotone_comp (hΦ x) (fun _ ↦ hf _) h))
-      hf.continuous.neg hz t
-
 /-- **Backward limit points of a gradient-like flow are critical.** If `Φ` is a flow of a
 gradient-like field `X` for a differentiable `f`, every cluster point at `-∞` of an orbit of `Φ`
 is a critical point of `f`. -/
@@ -1454,40 +1437,6 @@ theorem mapsTo_flow_Ici_preimage_Icc (hX : IsGradientLike f X) {x : M}
   exact hx.trans (by
     simpa only [Function.comp_apply, Flow.map_zero_apply] using hX.monotone_comp hx' hf ht),
     hb t ht⟩
-
-/-- **Forward orbits in a compact region of a gradient-like flow.** Let `Φ` be a flow of a
-gradient-like field `X` for a differentiable `f`, and `a, b` reals with `f ⁻¹' Icc a b` compact.
-If `a ≤ f x` and `f (Φ t x) ≤ b` for all `t ≥ 0`, then the forward orbit of `x` has a cluster
-point at `+∞`, and every such cluster point is a critical point of `f` in `f ⁻¹' Icc a b`. -/
-theorem exists_mapClusterPt_atTop_of_isCompact (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b)) {x : M} (hx : a ≤ f x)
-    (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
-    (∃ z, MapClusterPt z atTop fun t ↦ Φ t x) ∧ ∀ z, MapClusterPt z atTop (fun t ↦ Φ t x) →
-      z ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b := by
-  have hmem : ∀ᶠ t in atTop, Φ t x ∈ f ⁻¹' Icc a b :=
-    (eventually_ge_atTop 0).mono fun t ht ↦
-      hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
-  obtain ⟨z, -, hz⟩ := hK.exists_mapClusterPt_of_frequently hmem.frequently
-  exact ⟨⟨z, hz⟩, fun z hz ↦ ⟨hX.mem_criticalPoints_of_mapClusterPt_atTop hΦ hf hz,
-    (isClosed_Icc.preimage hf.continuous).mem_of_mapClusterPt hz hmem⟩⟩
-
-/-- **Forward orbits in a compact region tend to a critical point.** Let `Φ` be a flow of a
-gradient-like field `X` for a differentiable `f` on a Hausdorff manifold, and `a, b` reals such
-that `f ⁻¹' Icc a b` is compact and contains finitely many critical points of `f`. If `a ≤ f x`
-and `f (Φ t x) ≤ b` for all `t ≥ 0`, then `x` lies in the stable set of one of these critical
-points. -/
-theorem exists_mem_stableSet_of_isCompact [T2Space M] (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b))
-    (hfin : (criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b).Finite) {x : M} (hx : a ≤ f x)
-    (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
-    ∃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b, x ∈ Φ.stableSet p := by
-  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atTop_of_setOf_mapClusterPt_subset hK
-    (Φ.continuous_eval_const x).continuousOn
-    (hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb) hfin
-    (hX.exists_mapClusterPt_atTop_of_isCompact hΦ hf hK hx hb).2
-  exact ⟨p, hp, Flow.mem_stableSet.2 hlim⟩
 
 end IsGradientLike
 
