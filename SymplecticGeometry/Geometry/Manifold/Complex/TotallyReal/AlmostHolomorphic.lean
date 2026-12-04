@@ -16,12 +16,12 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
 import TauCeti.Topology.VectorBundle.Riemannian.Basic
 
 /-!
@@ -66,11 +66,11 @@ chart and then through a map into the chart as a bound by a power of the imagina
   `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`.
 * `SymplecticGeometry.eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le`: on a
   complex manifold with a continuous Riemannian metric `g`, a bound
-  `‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `p`, with `ρ₀ ≥ 0`, gives
+  `‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `p`, with `D` differentiable and `ρ₀ ≥ 0`, gives
   `‖∂̄ (D ∘ χ.symm)‖ ^ 2 ≤ K * ρ₀ ^ k` near `χ p` in the extended chart `χ` at `p`. The
   `∂̄` of the chart reading is that of `D` on the images of the inverse chart
-  (`SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_apply_mfderiv_extChartAt_symm`),
-  and the inverse chart has bounded differential for `g` on a compact ball
+  (Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, the inverse chart
+  being holomorphic), and the inverse chart has bounded differential for `g` on a compact ball
   (`PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`).
 * `SymplecticGeometry.exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le`: the same
   bound read through a map `Ψ : ℂⁿ → E` into the chart, `C²` at a real point `z₀` where it
@@ -269,19 +269,24 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensi
 
 /-- **A `∂̄` bound by a function, read in a chart.** Let `M` be a complex manifold modelled on a
 finite-dimensional `E`, with a continuous Riemannian metric `g`, and let `χ` be the extended chart
-at `p`. If `ρ₀ ≥ 0` near `p` and `‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g_x(v, v)` for `x` near `p`, `∂̄`
-being `dbarFunction` for the almost complex structure of `M`, then there is `K` with
+at `p`. If `D` is differentiable and `ρ₀ ≥ 0` near `p`, and
+`‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g_x(v, v)` for `x` near `p`, `∂̄` being `dbarFunction` for the
+almost complex structure of `M`, then there is `K` with
 `‖∂̄ (D ∘ χ.symm) u‖ ^ 2 ≤ K * ρ₀ (χ.symm u) ^ k` for `u` near `χ p`. -/
 theorem eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le
     (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
     {p : M} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {D : M → F} {ρ₀ : M → ℝ}
-    {k : ℕ} {C : ℝ} (hρ0 : ∀ᶠ x in 𝓝 p, 0 ≤ ρ₀ x)
+    {k : ℕ} {C : ℝ} (hD : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D x)
+    (hρ0 : ∀ᶠ x in 𝓝 p, 0 ≤ ρ₀ x)
     (hDbar : ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
       ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v) :
     ∃ K, ∀ᶠ u in 𝓝 (extChartAt 𝓘(ℝ, E) p p),
       ‖conjWirtingerDeriv (D ∘ (extChartAt 𝓘(ℝ, E) p).symm) u‖ ^ 2 ≤
         K * ρ₀ ((extChartAt 𝓘(ℝ, E) p).symm u) ^ k := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hκ : extChartAt 𝓘(ℝ, E) p = extChartAt 𝓘(ℂ, E) p := by
+    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
+      ModelWithCorners.extChartAt_restrictScalars]
   set χ := extChartAt 𝓘(ℝ, E) p
   set u₀ := χ p
   have hu₀ : u₀ ∈ χ.target := mem_extChartAt_target p
@@ -289,12 +294,13 @@ theorem eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le
     ((contMDiffOn_extChartAt_symm (n := ∞) p).contMDiffAt
       ((isOpen_extChartAt_target p).mem_nhds hu₀)).continuousAt
   -- A compact ball `B` around `u₀` in the chart target, over which the hypotheses hold.
-  have hev : ∀ᶠ u in 𝓝 u₀, u ∈ χ.target ∧ 0 ≤ ρ₀ (χ.symm u) ∧
+  have hev : ∀ᶠ u in 𝓝 u₀, u ∈ χ.target ∧ MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D (χ.symm u) ∧
+      0 ≤ ρ₀ (χ.symm u) ∧
       ∀ v : TangentSpace 𝓘(ℝ, E) (χ.symm u),
         ‖(ofComplexManifold E M).dbarFunction D (χ.symm u) v‖ ^ 2 ≤
           C * ρ₀ (χ.symm u) ^ k * g.inner (χ.symm u) v v :=
     ((isOpen_extChartAt_target p).eventually_mem hu₀).and
-      (hχc.eventually (by rw [extChartAt_to_inv p]; exact hρ0.and hDbar))
+      (hχc.eventually (by rw [extChartAt_to_inv p]; exact hD.and (hρ0.and hDbar)))
   obtain ⟨r, hr, hrB⟩ := Metric.eventually_nhds_iff_ball.1 hev
   set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
   have hBψ : Metric.closedBall u₀ (r / 2) ⊆ ψ.target := fun u hu ↦ by
@@ -313,12 +319,17 @@ theorem eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le
   refine ⟨Cp * B₁' ^ 2, ?_⟩
   filter_upwards [Metric.ball_mem_nhds u₀ (half_pos hr)] with u hu
   have hu' := Metric.ball_subset_closedBall hu
-  obtain ⟨hut, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
+  obtain ⟨hut, hDd, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
+  -- `χ.symm` is holomorphic, since `χ` is also the extended chart of the complex manifold.
+  have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ.symm u := by
+    rw [hκ] at hut ⊢
+    exact (mdifferentiableOn_extChartAt_symm (x := p) u hut).mdifferentiableAt
+      ((isOpen_extChartAt_target p).mem_nhds hut)
   have : 0 ≤ ρ₀ (χ.symm u) ^ k := pow_nonneg hρu k
   -- `∂̄ (D ∘ χ.symm) u w` is `∂̄ D (dχ⁻¹ w)`.
   have hw : ∀ w, ‖conjWirtingerDeriv (D ∘ χ.symm) u w‖ ≤
       Real.sqrt (Cp * ρ₀ (χ.symm u) ^ k) * B₁' * ‖w‖ := fun w ↦ by
-    rw [← dbarFunction_ofComplexManifold_apply_mfderiv_extChartAt_symm hut, mul_assoc]
+    rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hχd hDd, mul_assoc]
     rw [← Real.sqrt_sq (by positivity : 0 ≤ B₁' * ‖w‖), ← Real.sqrt_mul (by positivity)]
     refine Real.le_sqrt_of_sq_le ?_
     refine (hDu _).trans ?_
@@ -371,7 +382,9 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
   have hρ' : ContDiffAt ℝ 2 (ρ₀ ∘ χ.symm ∘ Ψ) z₀ := by
     have h := contMDiffAt_iff_contDiffAt.1 ((hχu₀ ▸ hρ).comp u₀ (hχs.of_le (by simp)))
     exact (hΨz₀ ▸ h).comp (g := ρ₀ ∘ χ.symm) z₀ hΨ
-  obtain ⟨K, hK⟩ := eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le g hρ0 hDbar
+  obtain ⟨K, hK⟩ := eventually_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le g
+    (((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hD).mono fun _ h ↦
+      h.mdifferentiableAt one_ne_zero) hρ0 hDbar
   -- `ρ₀ ∘ χ.symm ∘ Ψ` is at most `A ‖y‖ ^ 2` near `z₀`.
   have hρ0' : ∀ᶠ z in 𝓝 z₀, 0 ≤ ρ₀ (χ.symm (Ψ z)) :=
     hΨt.eventually (hχs.continuousAt.eventually (by rw [hχu₀]; exact hρ0))
