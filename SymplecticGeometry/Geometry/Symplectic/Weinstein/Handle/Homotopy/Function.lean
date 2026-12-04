@@ -38,6 +38,10 @@ The last point is the barrier condition: a regular barrier of the constant famil
 stays away from `(f p - ε, f p + ε)` is one of the homotopy, so that it can be glued to others by
 `SymplecticGeometry.IsWeinsteinHomotopy.trans`.
 
+The same holds at any point `p` with `f + δ` in place of `f'`, for every `δ` small enough and
+one `K` for all of them: near `p` the function is shifted by a constant, which moves a critical
+value.
+
 The file also proves the version near a compact set `K ⊆ U`, such as a disc. There `X` is
 gradient-like for `f'` near each point of `K`, has no zero on `K \ O` for an open `O`, and
 `f' = f` on `K` and on `U ∩ O`. The homotopy then equals `f` on `O` as well as off a compact
@@ -60,6 +64,8 @@ to `θ` near `{θ ≤ c₁}`, and keeps the regular values of `f` outside `(a, c
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`: the
   homotopy of functions near a critical point, with the form and the field fixed.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_add_const_eq_nhds`: the
+  homotopy that shifts the function by a small constant near a point.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`: the
   version near a compact set.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`: the homotopy from `f` to
@@ -97,6 +103,17 @@ of `β` is chosen so small that `f` has no critical point there outside `O`, and
 `f' - f` stay within `ε / 2` of `f '' K` and of `0`. Since `X` is gradient-like for both `f`
 and `G t` there, they have the same critical points, near which `G t = f`. The rest is as
 above.
+
+For the shift by a constant `δ`, the family is `G t = f + t δ β`, for a cut-off `β` equal to `1`
+near `p` whose support `K` lies in `U`, contains no critical point of `f` but `p`, and on which
+`f` stays within `ε / 2` of `f p` (`IsCompact.exists_cutoff_of_forall_eq_zero` with `h = 0`).
+Its differential differs from `df` by `t δ dβ`, which vanishes where `β = 1` and is bounded by
+`|δ|` times a bound on `‖dβ‖` (`IsCompact.exists_pos_bound_norm_mvfderiv`), so
+`SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le` keeps `X`
+gradient-like for `G t` once `|δ|` is small. At a critical point, `X` is then gradient-like for
+both `f` and `G t`, which passes the type of the critical point of `f` to `G t`
+(`TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul` at weight `1`, and
+`SymplecticGeometry.BirthDeathChart.nonempty_of_isGradientLikeAt`).
 
 For the reparametrization, each `(1 - s) • id + s • κ` is smooth with positive derivative, so
 `SymplecticGeometry.IsWeinsteinStructure.comp` makes each `(ω, X, F s)` a Weinstein structure,
@@ -205,6 +222,155 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
     (hW.contMDiff_field.comp contMDiff_snd) hFs hWt hK.isClosed hFK'
     bddAbove_Ioo hFim
   exact ⟨K, hK, hKU, hpK, F, hFW, hF0, hFK, hF1, hFim, hFcrit, hreg⟩
+
+/-- **Shifting the value of the function of a Weinstein structure near a point.** Let
+`(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `p` a point, `U ∋ p` open and
+`ε > 0`. Then there are `δ₀ > 0` and a compact `K ⊆ U`, with `p` in its interior, such that for
+every `δ` with `|δ| < δ₀` there is a Weinstein homotopy `(ω, X, F t)` with the form and the field
+fixed, such that `F 0 = f`, `F t = f` outside `K`, `F 1 = f + δ` near `p`,
+`F t '' K ⊆ (f p - ε, f p + ε)`, no `F t` has a critical point in `K` other than `p`, and every
+regular value of `f` outside `(f p - ε, f p + ε)` is a regular value of every `F t`. -/
+theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) (p : M) {U : Set M} (hU : IsOpen U) (hpU : p ∈ U)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ₀ > 0, ∃ K : Set M, IsCompact K ∧ K ⊆ U ∧ p ∈ interior K ∧ ∀ δ : ℝ, |δ| < δ₀ →
+      ∃ F : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F ∧
+        F 0 = f ∧ (∀ t, ∀ x ∉ K, F t x = f x) ∧ F 1 =ᶠ[𝓝 p] (fun x ↦ f x + δ) ∧
+        (∀ t, F t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
+        (∀ t, ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (F t) → x = p) ∧
+        ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
+          ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hf := hW.isGeneralizedMorse.contMDiff
+  have hfa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f x := (hf x).mdifferentiableAt (by simp)
+  have hXgl (x : M) : IsGradientLikeAt f X x := hW.isGradientLike.isGradientLikeAt x
+  -- A smooth metric, in which the differentials are measured.
+  obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
+    (F := E) (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E))
+    (n := (⊤ : ℕ∞)) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  -- An open `W₀ ∋ p` inside `U`, with no critical point of `f` but `p`, on which `f` stays
+  -- within `ε / 2` of `f p`.
+  have hfp : f p ∈ Ioo (f p - ε / 2) (f p + ε / 2) := by constructor <;> linarith
+  obtain ⟨W₀, hW₀, hW₀o, hpW₀⟩ := mem_nhds_iff.1 ((hU.eventually_mem hpU).and
+    ((hW.isGeneralizedMorse.eventually_eq_of_mem_criticalPoints p).and
+      (hf.continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds hfp))))
+  -- A cut-off `β`, equal to `1` near `p`, with compact support `K` inside `W₀`.
+  obtain ⟨β, hβs, hβI, hβ1, hβc, hβW, -⟩ :=
+    (isCompact_singleton (x := p)).exists_cutoff_of_forall_eq_zero (I := 𝓘(ℝ, E)) (h := 0)
+      isOpen_univ (subset_univ _) contMDiffOn_const (fun _ _ ↦ rfl) one_pos hW₀o
+      (singleton_subset_iff.2 hpW₀)
+  rw [nhdsSet_singleton] at hβ1
+  have hβa (x : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β x := (hβs x).mdifferentiableAt (by simp)
+  set K := tsupport β
+  have hKW₀ {x : M} (hx : x ∈ K) := hW₀ (hβW hx)
+  -- `O`, the interior of `{β = 1}`: a neighbourhood of `p` on which `dβ = 0`.
+  set O := interior {x | β x = 1}
+  have hpO : p ∈ O := mem_interior_iff_mem_nhds.2 hβ1
+  have hdβO {x : M} (hx : x ∈ O) : mvfderiv 𝓘(ℝ, E) β x = 0 := by
+    have hβx : β =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := mem_interior_iff_mem_nhds.1 hx
+    rw [hβx.mvfderiv_eq, mvfderiv_const]
+  have hpK : p ∈ interior K := interior_mono (show {x | β x = 1} ⊆ K from fun x hx ↦
+    subset_tsupport β (Function.mem_support.2 (by rw [show β x = 1 from hx]; exact one_ne_zero)))
+    hpO
+  -- Near `K`, `X` stays gradient-like for small perturbations of the differential of `f`.
+  obtain ⟨V, -, hKV, η, hη, hgl⟩ := exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
+    g hβc isOpen_interior (fun x _ ↦ hXgl x) (fun x _ ↦ hXgl x)
+    (fun x _ ↦ (hW.contMDiff_field x).of_le (by simp)) fun x hx hX0 ↦
+      hx.2 ((hKW₀ hx.1).2.1 ((hXgl x).eq_zero_iff.1 hX0) ▸ hpO)
+  -- A bound `C` on `‖dβ‖`.
+  obtain ⟨C, hC, hβC⟩ := hβc.exists_pos_bound_norm_mvfderiv fun x _ ↦ (hβs x).of_le (by simp)
+  have hβC' (x : M) : ‖mvfderiv 𝓘(ℝ, E) β x‖ ≤ C := by
+    by_cases hx : x ∈ K
+    · exact hβC x hx
+    · rw [mvfderiv_of_notMem_tsupport hx]
+      exact ContinuousLinearMap.opNorm_le_bound _ hC.le fun v ↦ by
+        simp only [zero_apply, norm_zero]
+        positivity
+  refine ⟨min (ε / 2) (η / C), lt_min (half_pos hε) (div_pos hη hC), K, hβc,
+    fun x hx ↦ (hKW₀ hx).1, hpK, fun δ hδ ↦ ?_⟩
+  have hδε : |δ| < ε / 2 := hδ.trans_le (min_le_left _ _)
+  have hδη : |δ| * C ≤ η := ((lt_div_iff₀ hC).1 (hδ.trans_le (min_le_right _ _))).le
+  -- The family `G t = f + t δ β`.
+  set G : unitInterval → M → ℝ := fun t ↦ f + fun x ↦ ((t : ℝ) * δ) • β x with hG
+  have hGapp (t : unitInterval) (x : M) : G t x = f x + t * δ * β x := rfl
+  have hGoff (t : unitInterval) {x : M} (hx : x ∉ K) : G t x = f x := by
+    simp [hGapp, image_eq_zero_of_notMem_tsupport hx]
+  have hGC (t : unitInterval) : EqOn (G t) f Kᶜ := fun _ hx ↦ hGoff t hx
+  have hdG (t : unitInterval) (x : M) : mvfderiv 𝓘(ℝ, E) (G t) x =
+      mvfderiv 𝓘(ℝ, E) f x + ((t : ℝ) * δ) • mvfderiv 𝓘(ℝ, E) β x := by
+    rw [hG, mvfderiv_add (g' := fun y ↦ ((t : ℝ) * δ) • β y) (hfa x) ((hβa x).const_smul _),
+      mvfderiv_const_smul (hβa x)]
+  have hGs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun q : unitInterval × M ↦ G q.1 q.2) :=
+    (hf.comp contMDiff_snd).add (((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul
+      contMDiff_const).mul (hβs.comp contMDiff_snd))
+  have hGs₁ (t : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (G t) :=
+    hGs.comp (contMDiff_const.prodMk contMDiff_id)
+  -- Every `G t` has `X` as a gradient-like field.
+  have hGgl (t : unitInterval) : IsGradientLike (G t) X := by
+    refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+    by_cases hx : x ∈ V
+    · refine hgl (G t) 0 (fun _ _ ↦ ⟨le_rfl, zero_le_one⟩) (fun y _ ↦ ?_) (fun y hy ↦ ?_) x hx
+      · rw [hdG, Pi.zero_apply, sub_zero, zero_smul, add_zero, one_smul, add_sub_cancel_left]
+        refine ContinuousLinearMap.opNorm_le_bound _ hη.le fun v ↦ ?_
+        rw [smul_apply, smul_eq_mul, norm_mul, Real.norm_eq_abs, abs_mul,
+          abs_of_nonneg (unitInterval.nonneg t)]
+        calc (t : ℝ) * |δ| * ‖mvfderiv 𝓘(ℝ, E) β y v‖ ≤ 1 * |δ| * (C * ‖v‖) :=
+              mul_le_mul (mul_le_mul_of_nonneg_right (unitInterval.le_one t) (abs_nonneg δ))
+                ((ContinuousLinearMap.le_opNorm _ v).trans
+                  (mul_le_mul_of_nonneg_right (hβC' y) (norm_nonneg v)))
+                (norm_nonneg _) (by positivity)
+          _ ≤ η * ‖v‖ := by
+              rw [one_mul, ← mul_assoc]
+              exact mul_le_mul_of_nonneg_right hδη (norm_nonneg v)
+      · rw [hdG, hdβO hy.2]
+        simp
+    · refine (hXgl x).congr_of_eventuallyEq ?_
+      filter_upwards [(isClosed_tsupport β).isOpen_compl.mem_nhds fun h ↦ hx (hKV h)]
+        with y hy using hGoff t hy
+  -- A critical point of `G t` is a zero of `X`, so a critical point of `f`.
+  have hcrit (t : unitInterval) {x : M} (hxc : x ∈ criticalPoints 𝓘(ℝ, E) (G t)) :
+      x ∈ criticalPoints 𝓘(ℝ, E) f :=
+    (hXgl x).eq_zero_iff.1 (((hGgl t).isGradientLikeAt x).eq_zero_iff.2 hxc)
+  -- Each `(ω, X, G t)` is a Weinstein structure: at a critical point, `X` is gradient-like for
+  -- both `f` and `G t`, so the type of the critical point of `f` passes to `G t`.
+  have hWt (t : unitInterval) : IsWeinsteinStructure ω X (G t) := by
+    refine hW.of_eqOn_compl hβc isCompact_empty hW.contMDiff_field hW.isLiouvilleVectorField
+      (eqOn_refl _ _) (hGs₁ t) (hGgl t) (hGC t) fun x _ hxc ↦ ?_
+    have hXG := (hGgl t).isGradientLikeAt x
+    rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
+      (hcrit t hxc) with hnd | hφ
+    · have h := hnd.one_sub_smul_add_smul
+        (((hGs₁ t).contMDiffAt.contDiffAt_comp_extChartAt_symm).of_le (by simp)) (hXgl x) hXG
+        (hW.mdifferentiableAt_field x) zero_le_one le_rfl
+      rw [sub_self, zero_smul, zero_add, one_smul] at h
+      exact .inl h
+    · exact .inr (hφ.some.nonempty_of_isGradientLikeAt
+        (Eventually.of_forall fun y ↦ (hGs₁ t).contMDiffAt) (hXgl x) hXG
+        ((hW.contMDiff_field x).of_le (by simp)))
+  -- On `K`, `f` stays within `ε / 2` of `f p`, and `G t` within `ε / 2` of `f`.
+  have himg (t : unitInterval) : G t '' K ⊆ Ioo (f p - ε) (f p + ε) := by
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨hfx₁, hfx₂⟩ := (hKW₀ hx).2.2
+    have hle : |(t : ℝ) * δ * β x| ≤ |δ| := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (unitInterval.nonneg t), abs_of_nonneg (hβI x).1]
+      calc (t : ℝ) * |δ| * β x ≤ 1 * |δ| * 1 :=
+            mul_le_mul (mul_le_mul_of_nonneg_right (unitInterval.le_one t) (abs_nonneg δ))
+              (hβI x).2 (hβI x).1 (by positivity)
+        _ = |δ| := by ring
+    rw [abs_le] at hle
+    rw [hGapp]
+    constructor <;> linarith
+  obtain ⟨hGW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl
+    (hW.contMDiff_field.comp contMDiff_snd) hGs hWt (isClosed_tsupport β) hGC bddAbove_Ioo himg
+  refine ⟨G, hGW, ?_, fun t x hx ↦ hGoff t hx, ?_, himg, fun t x hx hxc ↦
+    (hKW₀ hx).2.1 (hcrit t hxc), hreg⟩
+  · funext x
+    simp [hGapp]
+  · filter_upwards [hβ1] with x hx
+    simp [hGapp, hx]
 
 /-- **Changing the function of a Weinstein structure near a compact set.** Let `(ω, X, f)` be a
 Weinstein structure on a Hausdorff manifold, `U` an open set, and `K ⊆ U` a compact set, such as
