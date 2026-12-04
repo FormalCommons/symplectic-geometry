@@ -107,6 +107,7 @@ def eventualValue (J : ℕ → SmoothAlmostComplexStructure I M) (hJ : IsLocally
 
 /-- The endomorphism field of the eventual value is the eventual value of the endomorphism
 fields. -/
+@[simp]
 theorem coe_toEndomorphism_eventualValue (hJ : IsLocallyEventuallyConst J) :
     ⇑(eventualValue J hJ).toEndomorphism =
       SymplecticGeometry.eventualValue fun k ↦ ⇑(J k).toEndomorphism :=

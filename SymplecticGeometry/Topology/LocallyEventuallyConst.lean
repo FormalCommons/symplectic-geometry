@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Defs.Filter
+import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Neighborhoods
 
 /-!
@@ -46,6 +47,8 @@ eventually constant, with the sets `V n` as neighbourhoods.
   constant from `k₀` on, the eventual value agrees with `f k` for every `k ≥ k₀`.
 * `SymplecticGeometry.IsLocallyEventuallyConst.eventually_eventuallyEq_eventualValue`: near each
   point, the eventual value agrees with `f k` for all large `k`.
+* `SymplecticGeometry.IsLocallyEventuallyConst.exists_eventually_nhdsSet`: near each compact set,
+  the eventual value agrees with `f k` for every `k` from one index on.
 * `SymplecticGeometry.IsLocallyEventuallyConst.eq_eventualValue_iff`: the eventual value is the
   only function that agrees at each point with all late terms of the sequence.
 
@@ -140,6 +143,20 @@ large `k`. -/
 theorem eventually_eventualValue_eq (hf : IsLocallyEventuallyConst f) (x : X) :
     ∀ᶠ k in atTop, eventualValue f x = f k x :=
   (hf.eventually_eventuallyEq_eventualValue x).mono fun _ hk ↦ hk.self_of_nhds
+
+/-- For a compact set `K`, there is one index `n` such that, on a neighbourhood of `K`, the
+eventual value of a locally eventually constant sequence agrees with `f k` for every `k ≥ n`. -/
+theorem exists_eventually_nhdsSet (hf : IsLocallyEventuallyConst f) {K : Set X}
+    (hK : IsCompact K) : ∃ n, ∀ᶠ y in 𝓝ˢ K, ∀ k ≥ n, eventualValue f y = f k y := by
+  refine hK.induction_on ⟨0, by simp⟩ (fun s t hst ⟨n, hn⟩ ↦ ⟨n, nhdsSet_mono hst hn⟩)
+    (fun s t ⟨n, hn⟩ ⟨m, hm⟩ ↦ ⟨max n m, nhdsSet_union s t ▸ eventually_sup.2
+      ⟨hn.mono fun _ hy k hk ↦ hy k (le_of_max_le_left hk),
+        hm.mono fun _ hy k hk ↦ hy k (le_of_max_le_right hk)⟩⟩) fun x _ ↦ ?_
+  obtain ⟨k₀, hk₀⟩ := (isLocallyEventuallyConst_def f).1 hf x
+  refine ⟨interior {y | ∀ k ≥ k₀, f k y = f k₀ y},
+    mem_nhdsWithin_of_mem_nhds (interior_mem_nhds.2 hk₀), k₀, ?_⟩
+  filter_upwards [isOpen_interior.mem_nhdsSet.2 subset_rfl] with y hy k hk
+  exact eventualValue_eq_of_forall_ge (interior_subset hy) hk
 
 /-- A function is the eventual value of a locally eventually constant sequence `f` exactly when,
 at each point, it agrees with `f k` for all large `k`. -/
