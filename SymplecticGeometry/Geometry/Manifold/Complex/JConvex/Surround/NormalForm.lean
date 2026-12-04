@@ -621,11 +621,9 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
   have hA (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
       mvfderiv 𝓘(ℝ, E) φ (ι x) (A v) = fderiv ℝ (modelLevel k m) p v := by
     set a := modelDiscProj k m v
-    set b := modelDiscProj k m (-(Complex.I • v))
-    have hv : v = modelDisc k m a + Complex.I • modelDisc k m b + (0, v.2) := by
-      ext j
-      · apply Complex.ext <;> simp [a, b, modelDisc_apply]
-      · simp
+    set b := modelImProj k m v
+    have hv : v = modelDisc k m a + Complex.I • modelDisc k m b + (0, v.2) :=
+      (modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add v).symm
     have hAm (u : EuclideanSpace ℝ (Fin k)) :
         A (modelDisc k m u) = mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x u := by
       rw [← hAd, mfderiv_modelDisc]

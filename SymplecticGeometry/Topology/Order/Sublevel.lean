@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Separation.Regular
+public import Mathlib.Topology.Sets.Opens
 import Mathlib.Tactic.Linarith
 /-!
 # Neighbourhoods of a sublevel above a compact band
@@ -31,6 +32,9 @@ of compact closure in `D`, which Mathlib's `exists_open_between_and_isCompact_cl
 When only `{f ≤ b}` is compact and `D` contains `{f ≤ a}`, `a < b`, the first result gives, on any
 space, a level `c ∈ (a, b)` with `{f ≤ c}` compact and inside `D`
 (`exists_mem_Ioo_preimage_Iic_subset`), at which the previous one applies.
+
+The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
+`Continuous.sublevelOpens`.
 -/
 
 public section
@@ -106,5 +110,25 @@ theorem exists_mem_Ioo_preimage_Iic_subset {X : Type*} [TopologicalSpace X] {�
   have hc : a + ε / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
   refine ⟨a + ε / 2, hc, fun x (hx : f x ≤ _) ↦ hεD (show f x ≤ a + ε by linarith),
     hb.of_isClosed_subset (isClosed_Iic.preimage hf) (preimage_mono (Iic_subset_Iic.2 hc.2.le))⟩
+
+
+/-- The open sublevel `{f < c}` of a continuous function `f` to a linear order with the
+order-closed topology. -/
+def Continuous.sublevelOpens {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) (c : α) :
+    TopologicalSpace.Opens X :=
+  ⟨f ⁻¹' Iio c, isOpen_Iio.preimage hf⟩
+
+@[simp]
+theorem Continuous.coe_sublevelOpens {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) (c : α) :
+    (hf.sublevelOpens c : Set X) = f ⁻¹' Iio c :=
+  (rfl)
+
+@[simp]
+theorem Continuous.mem_sublevelOpens {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {f : X → α} (hf : Continuous f) {c : α}
+    {x : X} : x ∈ hf.sublevelOpens c ↔ f x < c :=
+  Iff.rfl
 
 end

@@ -172,9 +172,7 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
     -- On the core, `t` and its differential vanish, so the two differentials agree.
     have hfd : fderiv ℝ (modelLevel k m) (modelDisc k m y) =
         fderiv ℝ (fun p ↦ 1 + modelHandle k m 1 64 p) (modelDisc k m y) := by
-      refine ContinuousLinearMap.ext fun w ↦ ?_
-      rw [fderiv_modelLevel_apply, fderiv_const_add, fderiv_modelHandle_apply]
-      simp
+      rw [fderiv_const_add, fderiv_modelHandle_one_modelDisc]
     rw [(hθloc hy).mvfderiv_eq]
     ext v
     rw [mvfderiv_comp_apply_of_differentiableAt
