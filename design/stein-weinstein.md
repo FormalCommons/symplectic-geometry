@@ -15234,13 +15234,15 @@ is the identity, so `θ = fE` there, and the functions of the family are
 - **Row 19i3** (`Handle/Homotopy/Function.lean`):
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
-  gradient-like, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}` compact,
-  `c₁` and `c₂` regular for `θ`, `{f < a'} ⊆ R` with `θ = f` there, and
+  gradient-like on `{θ ≤ c₂}`, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}`
+  compact, `{f < a'} ⊆ R` with `θ = f` there, `θ > a` on `R` where
+  `f > a`, and
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
   homotopy `(ω, X, ft)` with `ft 0 = f`,
-  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft 1 = θ` near
+  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
+  `f > a`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
-  outside `[a, c₄]` regular for every `ft t`, for some `c₄` it gives.
+  outside `(a, c₄)` regular for every `ft t`, for some `c₄` it gives.
   Expected size: 300 lines.
 
 *What the homotopy ends at.* The homotopy of issue 19 is that of steps
@@ -15251,7 +15253,7 @@ Stein structure of `θ = ψ' ∘ h` for the integrable structure `h^* J'`,
 and near the collar it is the lower Stein germ, with `θ = φ` and
 `h^* J' = J`. Its barriers: each step keeps every regular value of `φ`
 outside a bounded interval that it names (18d's and 18f5's thickenings,
-19i3's `[a, c₄]`), and the steps after 18d are fixed on
+19i3's `(a, c₄)`), and the steps after 18d are fixed on
 `{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
 `φ` below `-3 * ε` and above the largest of these bounds, which row 20
 can place by its choice of `ε` and `T`. 16d, Gray's theorem and
