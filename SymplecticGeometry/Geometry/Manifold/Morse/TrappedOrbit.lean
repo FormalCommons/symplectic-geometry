@@ -98,7 +98,7 @@ theorem exists_mem_stableSet_of_forall_flow_apply_mem
   exact ⟨q, hq, Flow.mem_stableSet.2 hlim⟩
 
 /-- **Forward orbits in a compact region tend to a critical point.** Let `Φ` be a flow of a
-gradient-like field `X` for a differentiable `f` on a Hausdorff manifold, and `a, b` reals such
+gradient-like field `Y` for a differentiable `f` on a Hausdorff manifold, and `a, b` reals such
 that `f ⁻¹' Icc a b` is compact and contains finitely many critical points of `f`. If `a ≤ f x`
 and `f (Φ t x) ≤ b` for all `t ≥ 0`, then `x` lies in the stable set of one of these critical
 points. -/
