@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.Pi
 public import TauCeti.LinearAlgebra.TotallyReal.Complex
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
+import TauCeti.LinearAlgebra.TotallyReal.Frame
 
 /-!
 # Totally real subspaces of a complex space
@@ -14,7 +16,9 @@ import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 A real subspace `L` of a complex vector space `E` that is totally real for multiplication by `i`
 has a complex span of complex dimension `dim_ℝ L` (Tau Ceti's
 `TauCeti.IsTotallyReal.finrank_span_complex`). As that span lies in `E`, this file deduces the
-bound `dim_ℝ L ≤ dim_ℂ E` for finite-dimensional `E`.
+bound `dim_ℝ L ≤ dim_ℂ E` for finite-dimensional `E`. It also shows that a real-linear bijection
+from `ℂ^ι` that carries multiplication by `i` to `J` maps the real points onto a maximal totally
+real subspace for `J`, by Tau Ceti's `TauCeti.isMaximalTotallyReal_range_of_bijective_coprod`.
 
 ## Main results
 
@@ -22,6 +26,9 @@ bound `dim_ℝ L ≤ dim_ℂ E` for finite-dimensional `E`.
   totally real for multiplication by `i`, with `i • v ∈ L`, is zero.
 * `TauCeti.IsTotallyReal.finrank_le_finrank_complex`: a totally real subspace of a
   finite-dimensional complex space `E` has real dimension at most `dim_ℂ E`.
+* `TauCeti.isMaximalTotallyReal_range_comp_piOfRealCLM`: a real-linear bijection `ℂ^ι → W`
+  carrying multiplication by `i` to `J` maps the real points onto a maximal totally real
+  subspace for `J`.
 
 ## References
 
@@ -54,5 +61,33 @@ theorem finrank_le_finrank_complex
   hL.finrank_span_complex ▸ Submodule.finrank_le _
 
 end TauCeti.IsTotallyReal
+
+namespace TauCeti
+
+/-- Let `D : ℂ^ι → W` be a real-linear bijection that carries multiplication by `i` to a linear
+map `J` of `W`. Then `D` carries the real points `ℝ^ι` onto a maximal totally real subspace for
+`J`. -/
+theorem isMaximalTotallyReal_range_comp_piOfRealCLM {ι W : Type*} [AddCommGroup W] [Module ℝ W]
+    {D : (ι → ℂ) →ₗ[ℝ] W} (hD : Function.Bijective D) {J : W →ₗ[ℝ] W}
+    (hDJ : ∀ v, D (Complex.I • v) = J (D v)) :
+    IsMaximalTotallyReal J (LinearMap.range (D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap)) := by
+  refine isMaximalTotallyReal_range_of_bijective_coprod ?_
+  -- The doubled frame is `D` after the bijection `(x, y) ↦ x + i y` of `ℝ^ι × ℝ^ι` with `ℂ^ι`.
+  have hg : Function.Bijective fun p : (ι → ℝ) × (ι → ℝ) ↦
+      Complex.piOfRealCLM ι p.1 + Complex.I • Complex.piOfRealCLM ι p.2 := by
+    refine Function.bijective_iff_has_inverse.2 ⟨fun z ↦ (Complex.piReCLM ι z,
+      Complex.piImCLM ι z), fun p ↦ ?_, fun z ↦ ?_⟩
+    · simp
+    · simpa using congrArg (· z) (Complex.piOfRealCLM_comp_piReCLM_add_I_smul (ι := ι))
+  have h : ⇑((D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap).coprod
+      (J ∘ₗ D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap)) =
+      D ∘ fun p : (ι → ℝ) × (ι → ℝ) ↦
+        Complex.piOfRealCLM ι p.1 + Complex.I • Complex.piOfRealCLM ι p.2 := by
+    ext p
+    simp [hDJ]
+  rw [h]
+  exact hD.comp hg
+
+end TauCeti
 
 end

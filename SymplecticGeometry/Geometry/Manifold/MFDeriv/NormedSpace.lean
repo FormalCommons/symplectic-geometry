@@ -30,6 +30,10 @@ this rule for `HasMFDerivAt` as `HasMFDerivAt.mul'`
 It is Tau Ceti's Leibniz rule `TauCeti.mvfderiv_smul_algebra`, for the algebra acting on itself by
 left multiplication, evaluated at a tangent vector.
 
+The file also states the chain rule for a map on a normed space precomposed with a continuous
+linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector,
+`mfderiv_comp_continuousLinearMap_apply`.
+
 `mvfderiv_sub_const` says that subtracting a constant does not change `mvfderiv`, with no
 hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
@@ -170,6 +174,34 @@ theorem mfderiv_apply_mem_ker_of_const_line {f : V → M} {g : M → M'} {z w : 
     (TauCeti.mfderiv_apply_eq_zero_of_const_line (f := g ∘ f) hconst)
 
 end ConstLine
+
+section CompContinuousLinearMap
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {V W : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+
+/-- The chain rule for a map `f` on a normed space precomposed with a continuous linear map `L`:
+the differential of `f ∘ L` at `v` sends `w` to the differential of `f` at `L v` applied to
+`L w`. -/
+theorem mfderiv_comp_continuousLinearMap_apply {f : W → M} (L : V →L[𝕜] W) {v : V}
+    (hf : MDifferentiableAt 𝓘(𝕜, W) I f (L v)) (w : V) :
+    mfderiv 𝓘(𝕜, V) I (f ∘ L) v w = mfderiv 𝓘(𝕜, W) I f (L v) (L w) := by
+  have h := mfderiv_comp_apply v hf L.mdifferentiableAt w
+  rw [L.mfderiv_eq] at h
+  -- `h` applies the differential of `f` to `L w` as a tangent vector at `L v`.
+  exact h
+
+/-- The chain rule for a map `f` on a normed space precomposed with a continuous linear map `L`:
+the differential of `f ∘ L` at `v` is the differential of `f` at `L v` composed with `L`. -/
+theorem mfderiv_comp_continuousLinearMap {f : W → M} (L : V →L[𝕜] W) {v : V}
+    (hf : MDifferentiableAt 𝓘(𝕜, W) I f (L v)) :
+    mfderiv 𝓘(𝕜, V) I (f ∘ L) v = (mfderiv 𝓘(𝕜, W) I f (L v)).comp L :=
+  ContinuousLinearMap.ext (mfderiv_comp_continuousLinearMap_apply L hf)
+
+end CompContinuousLinearMap
 
 section RangeComp
 
