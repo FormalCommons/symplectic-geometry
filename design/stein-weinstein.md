@@ -14129,7 +14129,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     takes `C` and `hC` as above and adds `∀ w, A 0 (0, w) ∈ C`.
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19) takes `C`,
     `hC` and `η` besides `O` and `N`, and no `U`. It gives `σ` and `Φ`, with
-    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C`, and then, for every
+    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C` and
+    `∀ x, ‖x‖ = 1 → fderiv ℝ (φ ∘ Φ) (modelDisc k m x) =
+    fderiv ℝ (modelLevel k m) (modelDisc k m x)`, and then, for every
     open `U ⊇ ι '' sphere 0 1`, `V`, `W` and `θ` with the conclusions
     of 14d19 and 14d20a. The proof is the same, since `σ`, the frame
     and `Φ` never used `U`.
@@ -14143,7 +14145,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
     and `Φ`, with the properties that 14f lists and the condition at
-    the centre. Then, for every open `U ⊇ ι '' closedBall 0 1`, it
+    the centre, and the agreement of `d(φ ∘ Φ)` with
+    `d(modelLevel k m)` at the points `modelDisc k m x`, `‖x‖ = 1`.
+    Then, for every open `U ⊇ ι '' closedBall 0 1`, it
     gives `h` and `ψ` with the conclusions of `exists_surround` for
     `U`, `O` and `k₁`, and the classification, as now. It also gives
     what 19h reads near the disc:
