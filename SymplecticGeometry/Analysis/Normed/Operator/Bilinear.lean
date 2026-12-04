@@ -24,7 +24,8 @@ import TauCeti.Analysis.Normed.Operator.Prod
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
   of parameters in any topological space, is continuous on it. It is the continuous analogue of
   Tau Ceti's `ContDiffOn.clm_bilinearComp`, with the same proof. `Continuous.clm_bilinearComp`
-  is its form for families continuous everywhere.
+  is its form for families continuous everywhere, deduced as Tau Ceti's `Continuous.bilinearComp`
+  is.
 -/
 
 public section
