@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 public import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -82,10 +83,17 @@ itself it is integrable.
   `TauCeti.SmoothAlmostComplexStructure.isIntegrable_ofTangentCoordChange`: the constant structure
   of a complex structure of the model that commutes with the changes of coordinates, and its
   integrability.
+* `TauCeti.AlmostComplexStructure.isIntegrable_constSmooth`: on a normed space, the
+  structure that is a fixed linear complex structure at every point (Tau Ceti's
+  `AlmostComplexStructure.constSmooth`) is integrable. With `IsIntegrable.localPullback`, so is
+  its pushforward by a partial diffeomorphism from the normed space onto an open set of a
+  manifold, the pullback along the inverse.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iff`: `J` is integrable on an
   open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
   accepts partial diffeomorphisms into another normed space whose sources need not lie in `U`.
+* `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_le`: integrability on an open
+  set passes to every smaller open set.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iSup` and
   `isIntegrable_restrictOpen_sup`: integrability on each of a family of open sets, or on each
   of two, gives integrability on their union.
@@ -94,7 +102,10 @@ itself it is integrable.
   carries `J` to a fixed linear complex structure.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback` and
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.pullback`: integrability is invariant under
-  pullback along a local diffeomorphism (Tau Ceti's `localPullback`), so along a diffeomorphism.
+  pullback along a local diffeomorphism (Tau Ceti's `localPullback`), so along a diffeomorphism;
+  `IsIntegrable.pullback_restrictOpen_of_mapsTo` gives the same for integrability on an open set
+  `O`: the pullback along a diffeomorphism `h` is integrable on every open set that `h` maps into
+  `O`.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`: the Nijenhuis tensor of
   an integrable structure vanishes.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_iff_forall_exists_isIsothermalChart`: on a
@@ -348,6 +359,15 @@ theorem isIntegrable_restrictOpen_iff {U : Opens M} :
       let ⟨ψ, J₀, hxψ, _, hψ⟩ := h x hx
       ⟨ψ, J₀, hxψ, hψ⟩⟩
 
+variable {J} in
+/-- **Integrability passes to smaller open sets.** If the restriction of `J` to an open set `V`
+is integrable, then so is its restriction to every open set `U ≤ V`. -/
+theorem IsIntegrable.restrictOpen_of_le {U V : Opens M} (hV : (J.restrictOpen V).IsIntegrable)
+    (hUV : U ≤ V) : (J.restrictOpen U).IsIntegrable :=
+  J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun _ hx ↦
+    let ⟨ψ, J₀, hxψ, _, hψ⟩ := hV.exists_partialDiffeomorph_of_restrictOpen (hUV hx)
+    ⟨ψ, J₀, hxψ, hψ⟩
+
 /-- **Integrability on a union of open sets.** If the restriction of `J` to each of a family of
 open sets is integrable, then so is its restriction to their union. -/
 theorem isIntegrable_restrictOpen_iSup {ι : Sort*} {U : ι → Opens M}
@@ -452,6 +472,23 @@ theorem IsIntegrable.pullback [FiniteDimensional ℝ E] {E' H' N : Type*} [Norme
     (hJ : J.IsIntegrable) : (pullback h J).IsIntegrable := by
   rw [← localPullback_eq_pullback]
   exact hJ.localPullback h.isLocalDiffeomorph
+
+/-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
+open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
+into `O`, then the restriction of the pullback `h^* J` to `U` is integrable. -/
+theorem IsIntegrable.pullback_restrictOpen_of_mapsTo [FiniteDimensional ℝ E] {E' H' N : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    [IsManifold I' ∞ N] (h : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostComplexStructure I' N}
+    {O : Opens N} (hJ : (J.restrictOpen O).IsIntegrable) {U : Opens M}
+    (hU : Set.MapsTo h U O) :
+    ((SmoothAlmostComplexStructure.pullback h J).restrictOpen U).IsIntegrable := by
+  -- On `h⁻¹ O`, the restriction of `h^* J` is the pullback of the restriction of `J` to `O`.
+  have hpre : ((SmoothAlmostComplexStructure.pullback h J).restrictOpen
+      (O.comap ⟨h, h.continuous⟩)).IsIntegrable := by
+    rw [restrictOpen_pullback h (V := O) fun _ ↦ Iff.rfl]
+    exact hJ.pullback _
+  exact hpre.restrictOpen_of_le fun _ hx ↦ hU hx
 
 end Chart
 
@@ -592,6 +629,27 @@ theorem isIntegrable_iff_forall_exists_isIsothermalChart :
 end Surface
 
 end SmoothAlmostComplexStructure
+
+namespace AlmostComplexStructure
+
+section ConstSmooth
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **A constant structure on a normed space is integrable.** On a normed space `E`, the smooth
+almost complex structure that is a fixed linear complex structure `J₀` of `E` at every point is
+integrable: in the identity chart it is `J₀`. -/
+theorem isIntegrable_constSmooth (J₀ : AlmostComplexStructure E) : J₀.constSmooth.IsIntegrable :=
+  SmoothAlmostComplexStructure.isIntegrable_of_forall_mem_maximalAtlas fun x ↦
+    ⟨chartAt E x, IsManifold.chart_mem_maximalAtlas x, mem_chart_source E x, J₀, fun y _ v ↦ by
+      rw [chartAt_self_eq, OpenPartialHomeomorph.refl_apply, mfderiv_id,
+        ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]
+      -- `v` lies in the tangent space at `y`, which is `E` by definition.
+      exact constSmooth_apply J₀ y v⟩
+
+end ConstSmooth
+
+end AlmostComplexStructure
 
 section ComplexManifold
 
