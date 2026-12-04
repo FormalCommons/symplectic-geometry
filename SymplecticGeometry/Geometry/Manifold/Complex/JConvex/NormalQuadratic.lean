@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
-import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalCovector
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Kernel
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
 import TauCeti.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
@@ -406,7 +406,7 @@ private theorem apply_mfderiv_eq_apply_mfderiv_neg_of_snd_eq
     ⟨(LinearMap.snd ℝ F F').comp ((h.equiv.symm : E →L[ℝ] F × F').toLinearMap.comp
       dψ.toLinearMap), fun a ↦ rfl⟩
   have hkey := LinearMap.apply_eq_apply_neg_of_map_eq (J := (Jx (ι y)).toLinearMap) (n := n)
-    (α := α) (w := w) (X := X) (fun a ↦ by simp [Jx]) (fun k hk ↦ by
+    (α := α) (w := w) (X := X) (LinearMap.ext fun a ↦ by simp [Jx]) (fun k hk ↦ by
       -- The kernel of `n` is the range of `dι`, where `α ∘ J` vanishes.
       obtain ⟨r, rfl⟩ := LinearMap.mem_range.1
         ((h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy k).1 ((hn k).symm.trans hk))
