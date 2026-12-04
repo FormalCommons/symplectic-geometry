@@ -67,10 +67,10 @@ variable {V F : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensi
 
 /-- The mean value property on a ball centred at `0`, in integrated form. -/
 private theorem DiffContOnCl.setIntegral_ball_zero_eq {g : V → F}
-    (hg : DiffContOnCl ℂ g (ball 0 r)) (hr : 0 < r) :
+    (hg : DiffContOnCl ℂ g (ball 0 r)) :
     ∫ v in ball 0 r, g v ∂μ = μ.real (ball 0 r) • g 0 := by
   have : ProperSpace V := FiniteDimensional.proper ℂ V
-  have hgc : ContinuousOn g (closedBall 0 r) := closure_ball (0 : V) hr.ne' ▸ hg.continuousOn
+  have hgc : ContinuousOn g (closedBall 0 r) := hg.continuousOn_ball
   set ν : Measure ℝ := volume.restrict (Ioc 0 (2 * π))
   set G : V → ℝ → F := fun v θ ↦ g (circleMap 0 1 θ • v)
   have hmem : ∀ v ∈ closedBall (0 : V) r, ∀ θ, circleMap 0 1 θ • v ∈ closedBall (0 : V) r :=
@@ -125,7 +125,7 @@ theorem DiffContOnCl.eq_setAverage_ball (hh : DiffContOnCl ℂ h (ball c r)) (hr
     hh.comp (differentiable_id.add_const c).diffContOnCl fun v hv ↦ by
       simpa [dist_eq_norm] using hv
   rw [setAverage_eq, TauCeti.setIntegral_ball_eq_setIntegral_ball_zero_add,
-    hg.setIntegral_ball_zero_eq hr, zero_add, Measure.addHaar_real_ball_center,
+    hg.setIntegral_ball_zero_eq, zero_add, Measure.addHaar_real_ball_center,
     inv_smul_smul₀ (Metric.measureReal_ball_pos μ 0 hr).ne']
 
 /-- **The sub-mean-value inequality for `‖h‖`.** If `h` is complex differentiable on `ball c r`
@@ -148,7 +148,7 @@ theorem DiffContOnCl.norm_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h (ball c
         gcongr
         exact hh.norm_le_setAverage_ball hr
     _ ≤ ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ := TauCeti.sq_setAverage_norm_le_setAverage_norm_sq
-        ((((closure_ball c hr.ne' ▸ hh.continuousOn).norm.pow 2).integrableOn_compact
+        (((hh.continuousOn_ball.norm.pow 2).integrableOn_compact
           (isCompact_closedBall c r)).mono_set ball_subset_closedBall)
 
 /-- **The Cauchy estimate in `L²` on balls.** If `h` is complex differentiable on `ball c r` and
@@ -172,7 +172,7 @@ theorem DiffContOnCl.norm_fderiv_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h 
           (hh.differentiableOn.diffContOnCl_ball hcsub).norm_sq_le_setAverage_ball hr2
       _ ≤ (r / (r / 2)) ^ finrank ℝ V * A :=
           μ.setAverage_ball_le_div_pow_mul_setAverage_ball (fun _ ↦ sq_nonneg _) hr2 hsub
-            ((((closure_ball c hr.ne' ▸ hh.continuousOn).norm.pow 2).integrableOn_compact
+            (((hh.continuousOn_ball.norm.pow 2).integrableOn_compact
               (isCompact_closedBall c r)).mono_set ball_subset_closedBall)
       _ = 2 ^ finrank ℝ V * A := by rw [div_div_eq_mul_div, mul_div_cancel_left₀ _ hr.ne']
   have hd : DifferentiableOn ℂ h (ball c (r / 2)) :=
