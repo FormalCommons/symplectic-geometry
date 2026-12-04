@@ -15,46 +15,31 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 /-!
 # Complex frames along a totally real disc
 
-Let `M` be a complex manifold modelled on `E` and `ι : ℝᵏ → M` a smooth map whose tangent images
-are totally real for the complex structure of `M` (Tau Ceti's `TauCeti.IsTotallyReal`, in the
-weak sense of `SymplecticGeometry.isTotallyReal_range_mfderiv_modelDisc`). The first step in
-building a complex chart along `ι`, as Cieliebak and Eliashberg do for their model handle, is a
-complex-linear map from `ℂᵏ` onto the complex span of each tangent image: the complex-linear
-extension `x + i y ↦ dι x + i dι y` of the differential (`ContinuousLinearMap.complexExtension`).
-It is complex linear (`ContinuousLinearMap.complexExtension_apply_smul`) and restricts to the
-differential on the real points (`ContinuousLinearMap.complexExtension_apply_symm_real`). This
-file shows that it is injective when `dι` is, and that it depends smoothly on the point when read
-in tangent coordinates, as Tau Ceti's `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq`
-asks of a prescribed differential.
+Let `V` be a real manifold modelled on a complex space `E`, with a smooth almost complex
+structure `J`, and `ι : ℝᵏ → V` a smooth immersion whose tangent images are totally real for `J`
+(Tau Ceti's `TauCeti.IsTotallyReal`, in the weak sense of
+`SymplecticGeometry.isTotallyReal_range_mfderiv_modelDisc`). The first step in building a chart
+along `ι`, as Cieliebak and Eliashberg do for their model handle, is a frame of the tangent
+spaces along `ι` that is complex linear for `J` and extends the differential of `ι`. On a
+complex manifold `M`, `J` is `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`,
+multiplication by `i` on each tangent space.
 
-Both facts hold more generally for a real manifold with a smooth almost complex structure `J`,
-for the extension `x + i y ↦ dι x + J (dι y)` along `J`, and are proved in that setting in
-`SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Frame`
-(`SymplecticGeometry.complexExtensionOf_mfderiv_injective`,
-`SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv`). For a complex
-manifold, `J` is `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold`, multiplication by `i`
-on each tangent space, and the extension along it is `complexExtension`
-(`SymplecticGeometry.complexExtensionOf_toEndomorphism_ofComplexManifold`). That file also gives
-the other factor of the frame, a `J`-linear complement of these images that is smooth in tangent
-coordinates (`SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod`).
-
-Together the two factors give the frame along a smooth immersion `ι : ℝᵏ → V`, such as a disc,
-into a real manifold `V` modelled on `E` with a smooth almost complex structure `J`, with tangent
-images totally real for `J`, when `dim_ℂ E = k + m`. For a complex manifold `M`, `J` is
-`ofComplexManifold E M`. The differential of an immersion is
-injective, so the extension of `dι x` along `J` is injective on `ℂᵏ`. It is smooth in tangent
-coordinates, and hence continuous as a map `ℝᵏ × ℂᵏ → TV`
-(`SymplecticGeometry.continuous_of_continuousAt_inTangentCoordinates`), and `ℝᵏ` is
-contractible, so it has a smooth `J`-linear complement `B`. The frame
-`A x = (extension of dι x, B x) : ℂᵏ × ℂᵐ → T_(ι x) V` then agrees with `dι x` on the image
-`ℝᵏ × 0` of the model disc `SymplecticGeometry.modelDisc`.
+The frame has two factors, both from
+`SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Frame`. The first is the extension
+`x + i y ↦ dι x + J (dι y)` of the differential along `J`
+(`ContinuousLinearMap.complexExtensionOf`). It is injective since `dι` is and its image is
+totally real (`SymplecticGeometry.complexExtensionOf_mfderiv_injective`), and smooth in tangent
+coordinates (`SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv`).
+The second is a `J`-linear complement `B` of its images, smooth in tangent coordinates, which
+exists when `dim_ℂ E = k + m` since `ℝᵏ` is contractible
+(`SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod`). The frame
+`A x = (extension of dι x, B x) : ℂᵏ × ℂᵐ → T_(ι x) V` is then smooth in tangent coordinates, as
+Tau Ceti's `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq` asks of a prescribed
+differential, and agrees with `dι x` on the image `ℝᵏ × 0` of the model disc
+`SymplecticGeometry.modelDisc`.
 
 ## Main results
 
-* `SymplecticGeometry.complexExtension_mfderiv_injective`,
-  `SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtension_mfderiv`: the complex-linear
-  extension of an injective differential with totally real image is injective, and the extension
-  of the differential of a smooth map is smooth in tangent coordinates.
 * `SymplecticGeometry.exists_complexFrame_mfderiv`: for a smooth almost complex structure `J` on
   `V`, along a smooth immersion of `ℝᵏ` with tangent images totally real for `J` there is a frame
   `ℂᵏ × ℂᵐ → T_(ι x) V`, invertible, `J`-linear and smooth in tangent coordinates, that
@@ -71,53 +56,13 @@ public section
 noncomputable section
 
 open Manifold Set Filter
-open scoped ContDiff Topology TauCeti.ComplexManifold
+open scoped ContDiff Topology
 
 namespace SymplecticGeometry
 
 open TauCeti ContinuousLinearMap
 
 variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-section ComplexExtension
-
-variable [IsManifold 𝓘(ℂ, E) ∞ M]
-
-/-- The complex-linear extension `x + i y ↦ dι x + i dι y` of an injective differential of
-`ι : ℝᵏ → M` into a complex manifold, whose image is totally real for the complex structure of
-`M`, is injective. -/
-theorem complexExtension_mfderiv_injective {ι : EuclideanSpace ℝ (Fin k) → M}
-    {x : EuclideanSpace ℝ (Fin k)}
-    (hι : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x))
-    (hιR : IsTotallyReal ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
-        (ι x)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap)) :
-    Function.Injective
-      (complexExtension (Fin k) E (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) := by
-  rw [← complexExtensionOf_toEndomorphism_ofComplexManifold (ι x)]
-  exact complexExtensionOf_mfderiv_injective _ hι hιR
-
-/-- For a map `ι : ℝᵏ → M` into a complex manifold, smooth at `x₀`, the complex-linear extensions
-`x + i y ↦ dι x + i dι y` of its differentials form a smooth family of maps `ℂᵏ → T M` along
-`ι`: read in tangent coordinates at `x₀`, they are smooth at `x₀`. -/
-theorem contMDiffAt_inTangentCoordinates_complexExtension_mfderiv
-    {ι : EuclideanSpace ℝ (Fin k) → M} {x₀ : EuclideanSpace ℝ (Fin k)}
-    (hι : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι x₀)
-    (f : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℂ (Fin k)) :
-    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℂ (Fin k)) 𝓘(ℝ, E) f ι
-        (fun x ↦ complexExtension (Fin k) E
-          (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) x₀) x₀ := by
-  refine (contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv
-    (SmoothAlmostComplexStructure.ofComplexManifold E M) hι f).congr_of_eventuallyEq
-    (.of_forall fun x ↦ ?_)
-  -- The two families are typed with `TangentSpace 𝓘(ℝ, E) (ι x)`, which is `E` only up to
-  -- unfolding, so they are compared after unfolding `inTangentCoordinates`.
-  simp only [inTangentCoordinates]
-  rw [complexExtensionOf_toEndomorphism_ofComplexManifold]
-
-end ComplexExtension
 
 section Frame
 
