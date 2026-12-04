@@ -21,6 +21,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.FiberBundle.Separation
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The rescaled family of a map near the zero section of a vector bundle
@@ -591,10 +592,10 @@ private theorem contMDiffWithinAt_vectorBundleRescaledFamily_zero [IsManifold IB
         p.1.proj ∈ e.baseSet ∩ (chartAt HB z₀.proj).source :=
       ((FiberBundle.continuous_proj F V).comp continuous_fst).continuousAt.preimage_mem_nhds
         ((e.open_baseSet.inter (chartAt HB z₀.proj).open_source).mem_nhds ⟨hb₀, hs₀⟩)
-    have h2 : ∀ᶠ p in 𝓝 (z₀, 0), (ψ' (vectorBundleFiberScaling F V p)).proj ∈ e.baseSet :=
-      ((FiberBundle.continuous_proj F V).continuousAt.comp hm.continuousAt).preimage_mem_nhds
-        (by rw [Function.comp_apply, hproj₀]
-            exact FiberBundle.eventually_mem_baseSet_trivializationAt F V z₀.proj)
+    have h2 : ∀ᶠ p in 𝓝 (z₀, 0), (ψ' (vectorBundleFiberScaling F V p)).proj ∈ e.baseSet := by
+      have h := ((FiberBundle.continuous_proj F V).continuousAt.comp'
+        hm.continuousAt).eventually_mem_baseSet_trivializationAt F V
+      rwa [hproj₀] at h
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds h1, nhdsWithin_le_nhds h2]
       with p hp h1 h2
     exact ⟨hp.1, h1.1, h1.2, h2⟩
