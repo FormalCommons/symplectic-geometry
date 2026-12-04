@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import SymplecticGeometry.Analysis.Calculus.ConvexProfile
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
@@ -23,6 +24,12 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
 ## Main results
 
 * `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop`: the function `κ`.
+* `SymplecticGeometry.deriv_eq_one_of_forall_le_eq_self`,
+  `SymplecticGeometry.one_le_deriv_of_monotoneOn_deriv`, `SymplecticGeometry.monotoneOn_log_deriv`:
+  for a reparametrization that is the identity on `(-∞, l]` with `κ'` nondecreasing on
+  `(-∞, c)`, `κ' = 1` on `(-∞, l]`, `κ' ≥ 1` and `log ∘ κ'` nondecreasing on `(-∞, c)`.
+* `SymplecticGeometry.lt_of_forall_le_eq_self_of_tendsto_deriv`: a `κ` differentiable on
+  `(-∞, c)` and the identity on `(-∞, l]`, with `κ' → ∞` at `c` from the left, has `l < c`.
 
 ## Construction
 
@@ -107,6 +114,42 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
     rw [hderiv htc]
     exact le_add_of_nonneg_of_le zero_le_one
       (le_mul_of_one_le_left (sq_nonneg _) (hΛ'1 _ ht))
+
+/-! ### Reparametrizations that are the identity below a level -/
+
+/-- If `κ` is the identity on `(-∞, l]` and differentiable at some `t ≤ l`, then `κ' t = 1`. -/
+theorem deriv_eq_one_of_forall_le_eq_self {κ : ℝ → ℝ} {l t : ℝ} (hκ : DifferentiableAt ℝ κ t)
+    (hκl : ∀ s ≤ l, κ s = s) (ht : t ≤ l) : deriv κ t = 1 :=
+  (uniqueDiffWithinAt_Iic t).eq_deriv _ hκ.hasDerivAt.hasDerivWithinAt <|
+    (hasDerivWithinAt_id t _).congr (fun s hs ↦ hκl s (hs.trans ht)) (hκl t ht)
+
+/-- If `κ` is differentiable on `(-∞, c)` and the identity on `(-∞, l]`, and `κ' → ∞` at `c` from
+the left, then `l < c`. -/
+theorem lt_of_forall_le_eq_self_of_tendsto_deriv {κ : ℝ → ℝ} {l c : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hκc : Tendsto (deriv κ) (𝓝[<] c) atTop) : l < c := by
+  by_contra! hcl
+  obtain ⟨t, ht, ht'⟩ := ((hκc.eventually_gt_atTop 1).and self_mem_nhdsWithin).exists
+  exact ht.ne' (deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds ht')) hκl
+    (ht'.le.trans hcl))
+
+/-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
+on `(-∞, c)`, then `κ' ≥ 1` on `(-∞, c)`. -/
+theorem one_le_deriv_of_monotoneOn_deriv {κ : ℝ → ℝ} {l c t : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hmono : MonotoneOn (deriv κ) (Iio c)) (ht : t < c) : 1 ≤ deriv κ t := by
+  have hmin : min t l < c := (min_le_left t l).trans_lt ht
+  rw [← deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds hmin)) hκl
+    (min_le_right t l)]
+  exact hmono hmin ht (min_le_left t l)
+
+/-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
+on `(-∞, c)`, then `log ∘ κ'` is nondecreasing on `(-∞, c)`. -/
+theorem monotoneOn_log_deriv {κ : ℝ → ℝ} {l c : ℝ} (hκ : DifferentiableOn ℝ κ (Iio c))
+    (hκl : ∀ s ≤ l, κ s = s) (hmono : MonotoneOn (deriv κ) (Iio c)) :
+    MonotoneOn (fun t ↦ Real.log (deriv κ t)) (Iio c) := fun _ hs _ ht hst ↦
+  Real.log_le_log (zero_lt_one.trans_le (one_le_deriv_of_monotoneOn_deriv hκ hκl hmono hs))
+    (hmono hs ht hst)
 
 end SymplecticGeometry
 
