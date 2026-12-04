@@ -108,7 +108,7 @@ frames `SymplecticGeometry.Bundle.normalizedFrame (s x)`, is smooth there
 (`SymplecticGeometry.Bundle.contMDiffOn_normalizedFrame`). The same normalization applied to a
 family of maps `σ x : Q x → V (f x)` from the fibres of another bundle `Q` over a map `f` gives a
 map of total spaces, `SymplecticGeometry.Bundle.normalizedFrameMap f σ`, which lies over `f`
-(`SymplecticGeometry.Bundle.projContMDiffMap_comp_normalizedFrameMap`), is smooth when `σ` is smooth
+(`SymplecticGeometry.Bundle.proj_comp_normalizedFrameMap`), is smooth when `σ` is smooth
 without zeros (`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`), and is equivariant when
 `σ` has no zero and `σ (q · z) = χ z • σ q` for a map `χ : Circle → Circle`
 (`SymplecticGeometry.Bundle.normalizedFrameMap_op_smul`). Every point of the base has a
@@ -864,14 +864,13 @@ theorem contMDiff_normalizedFrameMap {f : B' → B} {σ : ∀ x, Q x → V (f x)
   exact contMDiffOn_normalizedFrame isOpen_univ hσ.contMDiffOn fun q _ ↦ hσ₀ _ _
 
 omit [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F] [∀ x, InnerProductSpace ℝ (V x)]
-  [∀ x, IsScalarTower ℝ ℂ (V x)] in
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [ContinuousFiberNorm F V] [TopologicalSpace B']
+  [TopologicalSpace G] [∀ x, TopologicalSpace (Q x)] [FiberBundle G Q] in
 /-- **`normalizedFrameMap f σ` lies over `f`**: followed by the projection of the frame bundle to
 `B`, it is the projection of `Q` to `B'` followed by `f`. -/
-theorem projContMDiffMap_comp_normalizedFrameMap (m : ℕ∞ω) (f : B' → B)
-    (σ : ∀ x, Q x → V (f x)) :
-    ManifoldTotalSpace.projContMDiffMap m Circle (Fiber ℂ F V ℂ) I (𝓡 1) ∘
-        normalizedFrameMap (F := F) (G := G) f σ =
-      f ∘ ManifoldTotalSpace.projContMDiffMap m G Q IM IG :=
+theorem proj_comp_normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → V (f x)) :
+    ManifoldTotalSpace.proj Circle (Fiber ℂ F V ℂ) ∘ normalizedFrameMap (F := F) (G := G) f σ =
+      f ∘ ManifoldTotalSpace.proj G Q :=
   funext fun q ↦ by simp
 
 end NormalizedFrameMap
