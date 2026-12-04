@@ -34,6 +34,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Measure.WithDensity
+import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -67,7 +68,11 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   (Tau Ceti's `ContinuousAlternatingMap.IsOfType`). The `(0,1)`- and `(0,2)`-forms of `L²` theory
   are `ComplexL2Form.ofType J 0 1 μ` and `ComplexL2Form.ofType J 0 2 μ` for the weighted measure.
   A compactly supported smooth form of type `(p,q)` has its class there
-  (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`).
+  (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`). For the
+  weighted measure, which need not be finite on every compact subset of `M`, a smooth form that
+  vanishes off a compact set of finite measure, such as a compact subset of `Ω`, has a class
+  `SymplecticGeometry.ComplexL2Form.ofSmoothForm`, of type `(p,q)` when the form is
+  (`SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`).
 
 On a manifold with a continuous Riemannian metric and its volume, weighted functions can be read
 in the preferred charts. On a compact subset `K` of the chart image of `Ω`, both the chart
@@ -130,6 +135,15 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   tested against the derivatives `∂̄θ(v)`, and the second conjugate Wirtinger derivatives of `θ`
   commute (`TauCeti.conjWirtingerDeriv_conjWirtingerDeriv_comm`): this is `∂̄∂̄ = 0` on test
   functions in coordinates.
+* `SymplecticGeometry.dense_domain_weakDbar`: for weights continuous on `Ω`, `weakDbar` is densely
+  defined. The class of a smooth function `g` with compact support inside `Ω` lies in its domain
+  (`SymplecticGeometry.mem_domain_weakDbar_of_contMDiff`): the classical `∂̄g`, Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.delBar` of the `0`-form of `g`, is a smooth form of type
+  `(0,1)` that vanishes off `tsupport g`, a compact subset of `Ω`, so it has a class
+  `SymplecticGeometry.ComplexL2Form.ofSmoothForm` among the weighted
+  `(0,1)`-forms; the weak equation is
+  `SymplecticGeometry.hasWeakDbarOn_dbarFunction`. Such classes are dense by
+  `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`.
 * `SymplecticGeometry.weakDbar_apply_of_contMDiffOn`: for `Ω` with compact closure and weights
   continuous and bounded below on `Ω`, the class of a function `F` smooth near `closure Ω` lies
   in the domain of `weakDbar`, which sends it to the class of its classical `∂̄`. Globalizing `F`
@@ -179,11 +193,15 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`: the class of a smooth form of type
+  `(p,q)` that vanishes off a compact set of finite measure has type `(p,q)`.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
   classical `∂̄`.
 * `SymplecticGeometry.weakDbarOne_weakDbar`: `∂̄ ∂̄ = 0` for the weak operators.
+* `SymplecticGeometry.mem_domain_weakDbar_of_contMDiff`, `SymplecticGeometry.dense_domain_weakDbar`:
+  smooth functions with compact support in `Ω` lie in the domain of `weakDbar`, which is dense.
 * `SymplecticGeometry.weakDbar_apply_of_contMDiffOn`: a function smooth near the compact closure
   of `Ω` is in the domain of `weakDbar`, with its classical `∂̄` as image.
 
@@ -391,6 +409,21 @@ theorem toComplexL2Form_mem_ofType [IsFiniteMeasureOnCompacts μ]
   exact hα.apply x
 
 end complexCompactlySupportedForms
+
+namespace ComplexL2Form
+
+variable {k : ℕ} {K : Set M}
+
+/-- The class `ofSmoothForm` of a smooth form of type `(p,q)` is a square-integrable form of
+type `(p,q)`. -/
+theorem ofSmoothForm_mem_ofType {β : TauCeti.SmoothForm I M ℂ (p + q)} (hK : IsCompact K)
+    (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) (hβJ : β.IsOfType J p q) :
+    ofSmoothForm μ hK hKμ hβ ∈ ofType J p q μ := by
+  filter_upwards [coeFn_ofSmoothForm hK hKμ hβ] with x hx
+  rw [hx]
+  exact hβJ.apply x
+
+end ComplexL2Form
 
 end OfType
 
@@ -1322,6 +1355,55 @@ theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
     rfl
   obtain ⟨y, hy₁, hy₂⟩ := (LinearPMap.mem_graph_iff _).1 h0
   exact Submodule.mem_map.2 ⟨y, hy₂, hy₁⟩
+
+/-- For `Ω` open, a weight `ψ₁` almost everywhere measurable on `Ω` and a weight `ψ₂` continuous
+on `Ω`, the class `u` of a smooth function `g` with compact support inside `Ω` lies in the domain
+of the weak `∂̄` `weakDbar E Ω ψ₁ ψ₂`. -/
+theorem mem_domain_weakDbar_of_contMDiff (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) (hψ₂ : ContinuousOn ψ₂ Ω)
+    {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)} {g : M → ℂ}
+    (hug : u =ᵐ[weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁] g)
+    (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ g) :
+    u ∈ (weakDbar E Ω ψ₁ ψ₂).domain := by
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    hψ₂.aemeasurable hΩ.measurableSet
+  -- The classical `∂̄g`, a smooth form of type `(0,1)` that vanishes off the support of `g`.
+  set β : SmoothForm 𝓘(ℝ, E) M ℂ (0 + 1) := J.delBar (SmoothForm.ofFunction ⟨g, hg⟩)
+  have hg₀ : (fun y ↦ (SmoothForm.ofFunction ⟨g, hg⟩).val y 0) = g :=
+    SmoothForm.ofFunction_apply_zero _
+  have hβ0 : ∀ x ∉ tsupport g, β.val x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport
+    (α := E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) fun hxβ ↦ hx <| by
+      simpa [SmoothForm.coe_ofFunction ⟨g, hg⟩, RoughForm.tsupport_ofFunction] using
+        J.tsupport_delBar_subset _ hxβ
+  have hgμ := (weightedRestrict_lt_top_of_isCompact (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ hψ₂
+    hgc hgΩ).ne
+  -- Its class among the weighted `(0,1)`-forms, and the weak equation from the classical one.
+  have hgraph : (u, ⟨_, ComplexL2Form.ofSmoothForm_mem_ofType hgc hgμ hβ0
+      (SmoothForm.isOfType_zero_zero _ J).delBar⟩) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
+    refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂m).2 ?_
+    refine (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
+      ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂m).1 ?_)
+    filter_upwards [ComplexL2Form.coeFn_ofSmoothForm hgc hgμ hβ0] with x hx
+    rw [hx]
+    exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by
+      rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hg₀]
+      simp [J]
+  exact LinearPMap.mem_domain_of_mem_graph hgraph
+
+/-- **The weak `∂̄` is densely defined.** For `Ω` open in a Hausdorff complex manifold with a
+continuous Riemannian metric, and weights `ψ₁`, `ψ₂` continuous on `Ω`, the domain of
+`weakDbar E Ω ψ₁ ψ₂` is dense in the weighted `L²` space of weight `ψ₁`: it contains the classes
+of the smooth functions with compact support inside `Ω`. -/
+theorem dense_domain_weakDbar [T2Space M] (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
+    (hψ₂ : ContinuousOn ψ₂ Ω) :
+    Dense ((weakDbar E Ω ψ₁ ψ₂).domain :
+      Set (Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))) := by
+  refine (dense_hasCompactSupport_contMDiff_weightedRestrict 𝓘(ℝ, E) (p := 2)
+    ENNReal.ofNat_ne_top hΩ hψ₁).mono ?_
+  rintro u ⟨g, hug, hgc, hgΩ, hg⟩
+  exact mem_domain_weakDbar_of_contMDiff hΩ (hψ₁.aemeasurable hΩ.measurableSet) hψ₂ hug hgc hgΩ
+    hg
 
 /-- **The weak `∂̄` of a function smooth near the closure.** Let `Ω` be an open set with compact
 closure in a complex manifold with a continuous Riemannian metric, let the weights `ψ₁`, `ψ₂` be
