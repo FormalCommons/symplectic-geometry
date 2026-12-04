@@ -17457,13 +17457,16 @@ The rows.
   and limits. `isSteinStructureOn_bot` (every Weinstein structure, any
   `J`); `IsSteinStructureOn.iSup` (Stein on each `O i` gives Stein on
   `⨆ i, O i`: integrability and the conditions on the integrable model
-  are local, read through `IsIntegrableModel`'s charts of row 19f1);
+  are local, read through the maps `IntegrableModel.map` from the
+  models on the `O i`);
   `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
   and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
   composition formulas of issue 3); and the almost complex structure
   that is the eventual value of a sequence `J k` that is eventually
-  constant near each point, with its equality to `J k` there. 300
+  constant near each point, with its equality to `J k` there
+  (`SmoothAlmostComplexStructure.eventualValue`, in
+  `Geometry/Symplectic/Manifold/AlmostComplex/EventualValue.lean`). 300
   lines.
 - **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
   points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
