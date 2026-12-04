@@ -19,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
-import TauCeti.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Dynamics.Flow.Stable
 
@@ -99,16 +98,17 @@ neighbourhoods of `0` to neighbourhoods of `p`. Write a point as
 a point `w₀` stays in a ball `ball 0 δ` where `j` is the model, the flow moves `j w₀` along
 `j` of that orbit (`ContinuousLinearMap.globalFlow_apply_eq_apply_flow`), on which `s` contracts
 and `t` grows at least like `e^{τ}` (`shape_fst_modelHandleField_flow`,
-`shape_snd_modelHandleField_flow`). So if `t ≠ 0` at a point
-`w₀` close to `0`, the orbit first reaches the sphere of radius `δ / 2` at a time where `s` is
-still small and `t` is not, where `modelHandle k m a b > 0` and `f > f p`; a point of the stable
-set has no such time (`IsWeinsteinStructure.apply_le_of_mem_stableSet`). Hence the stable points
-near `p` are `j` of points with `t = 0`, which are those of the real core `modelDisc k m`
-(`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mem_stableSet`). This is the argument
-of the library's `TauCeti.MorseChart.unstableSet_inter_lt_subset_descendingCell`
-(`Morse/UnstableSet.lean`), there for the unstable set and a Morse chart. A chart `e` of `M`
-and `L : E ≃L[ℝ] ℂᵏ × ℂᵐ` in which the coordinate field of `X` and the function `f` are the
-model near `e p` give the case `j w = e.symm (e p + L⁻¹ w)`
+`shape_snd_modelHandleField_flow`). So if `t ≠ 0` at a point `w₀` close to `0`, the orbit
+first reaches the sphere of radius `δ / 2` (`exists_norm_modelHandleField_flow_eq`) at a
+time where `s` is still small and `t` is not, where `modelHandle k m a b > 0` and `f > f p`; a
+point of the stable set has no such time (`IsWeinsteinStructure.apply_le_of_mem_stableSet`).
+Hence the stable points near `p` are `j` of points with `t = 0`, which are those of the real
+core `modelDisc k m` (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mem_stableSet`).
+This is the argument of the library's
+`TauCeti.MorseChart.unstableSet_inter_lt_subset_descendingCell` (`Morse/UnstableSet.lean`),
+there for the unstable set and a Morse chart. A chart `e` of `M` and `L : E ≃L[ℝ] ℂᵏ × ℂᵐ` in
+which the coordinate field of `X` and the function `f` are the model near `e p` give the case
+`j w = e.symm (e p + L⁻¹ w)`
 (`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`).
 
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
@@ -908,66 +908,20 @@ private theorem exists_lt_apply_flow (hδ : 0 < δ)
     (hw : ‖w‖ ≤ δ * b / (4 * (a + b))) (hT : 0 < (shape w).2) :
     ∃ t, f p < f (hW.flow t (j w)) := by
   set A := modelHandleField k m
-  set g : ℝ → ℝ := fun s ↦ ‖A.flow s w‖
-  have hg : Continuous g := (A.isMIntegralCurve_flow w).continuous.norm
-  -- The norm of a point bounds the shape coordinates, and conversely.
-  have hnorm (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-      ‖q‖ ^ 2 ≤ (shape q).1 + (shape q).2 ∧ (shape q).2 ≤ 2 * ‖q‖ ^ 2 ∧ (shape q).1 ≤ ‖q‖ ^ 2 := by
-    have h1 := norm_fst_le q
-    have h2 := norm_snd_le q
-    have hs := shape_fst_add_shape_snd q
-    have hs1 := shape_fst_nonneg q
-    have hs3 : (shape q).1 ≤ ‖q.1‖ ^ 2 := by
-      rw [← norm_modelDiscProj_sq]
-      exact pow_le_pow_left₀ (norm_nonneg _) (norm_modelDiscProj_le q) 2
-    refine ⟨?_, by nlinarith [norm_nonneg q.1, norm_nonneg q.2],
-      by nlinarith [norm_nonneg q.1, norm_nonneg q.2]⟩
-    rw [hs]
-    simpa using Prod.min_mul_norm_pow_le_add q 2 (a := 1) (b := 1) (by norm_num)
   have hab : 0 < a + b := add_pos ha hb
   have hw4 : ‖w‖ ≤ δ / 4 := hw.trans (by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith)
-  -- The first time `T₀ ≥ 0` at which the linear orbit of `w` reaches the sphere of radius `δ / 2`.
-  set K := {s : ℝ | 0 ≤ s ∧ δ / 2 ≤ g s}
-  have hK : IsClosed K := (isClosed_le continuous_const continuous_id).inter
-    (isClosed_le continuous_const hg)
-  have hKne : K.Nonempty := by
-    set x := (δ / 2) ^ 2 / (shape w).2
-    have hx : 0 ≤ x := by positivity
-    refine ⟨2 * x, by positivity, ?_⟩
-    have h1 : 1 + x ≤ Real.exp (2 * x / 2) := by
-      rw [mul_div_cancel_left₀ _ two_ne_zero]
-      linarith [Real.add_one_le_exp x]
-    have h2 : Real.exp (2 * x / 2) ^ 2 * (shape w).2 ≤ (shape (A.flow (2 * x) w)).2 := by
-      rw [shape_snd_modelHandleField_flow, shape_snd, mul_add]
-      gcongr
-      linarith
-    have h3 : 2 * (δ / 2) ^ 2 ≤ 2 * g (2 * x) ^ 2 := by
-      have hxT : x * (shape w).2 = (δ / 2) ^ 2 := div_mul_cancel₀ _ hT.ne'
-      nlinarith [(hnorm (A.flow (2 * x) w)).2.1, pow_le_pow_left₀ (by linarith) h1 2]
-    exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _) two_ne_zero).1 (by linarith)
-  have hKb : BddBelow K := ⟨0, fun _ h ↦ h.1⟩
-  set T₀ := sInf K
-  have hT₀ : T₀ ∈ K := hK.csInf_mem hKne hKb
-  have hlt (s : ℝ) (hs : 0 ≤ s) (hsT : s < T₀) : g s < δ / 2 :=
-    not_le.1 fun h ↦ (csInf_le hKb ⟨hs, h⟩).not_gt hsT
-  have hT₀pos : 0 < T₀ := by
-    refine lt_of_le_of_ne hT₀.1 fun h ↦ ?_
-    have := hT₀.2
-    rw [← h] at this
-    simp only [g, Flow.map_zero_apply] at this
-    linarith
-  have hle : g T₀ ≤ δ / 2 :=
-    le_of_tendsto (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-      (Filter.mem_of_superset (Ioo_mem_nhdsLT hT₀pos) fun s hs ↦ (hlt s hs.1.le hs.2).le)
+  -- The first time `T₀ > 0` at which the linear orbit of `w` reaches the sphere of radius `δ / 2`.
+  obtain ⟨T₀, hT₀pos, hT₀, hlt⟩ := exists_norm_modelHandleField_flow_eq (r := δ / 2)
+    (mem_ball_zero_iff.2 (hw4.trans_lt (by linarith))) hT
   -- Up to `T₀` the linear orbit stays in `ball 0 δ`, so the flow is read there as the linear one.
   have hmem (s : ℝ) (hs : s ∈ uIcc 0 T₀) : A.flow s w ∈ ball 0 δ := by
-    rw [uIcc_of_le hT₀.1] at hs
-    rw [mem_ball_zero_iff]
+    rw [uIcc_of_le hT₀pos.le] at hs
     rcases hs.2.lt_or_eq with h | rfl
-    · exact (hlt s hs.1 h).trans (half_lt_self hδ)
-    · exact hle.trans_lt (half_lt_self hδ)
+    · exact ball_subset_ball (half_le_self hδ.le) (hlt s ⟨hs.1, h⟩)
+    · rw [mem_ball_zero_iff, hT₀]
+      exact half_lt_self hδ
   have hflow : hW.flow T₀ (j w) = j (A.flow T₀ w) := by
     rw [hW.flow_def]
     exact A.globalFlow_apply_eq_apply_flow _ _ isOpen_ball hj hjX hmem
@@ -978,9 +932,10 @@ private theorem exists_lt_apply_flow (hδ : 0 < δ)
     rw [shape_fst_modelHandleField_flow]
     have h1 : Real.exp (-T₀) ^ 2 ≤ 1 :=
       pow_le_one₀ (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by linarith))
-    nlinarith [shape_fst_nonneg w, (hnorm w).2.2]
-  have hst : (δ / 2) ^ 2 ≤ (shape (A.flow T₀ w)).1 + (shape (A.flow T₀ w)).2 :=
-    (pow_le_pow_left₀ (by positivity) hT₀.2 2).trans (hnorm _).1
+    nlinarith [shape_fst_nonneg w, shape_fst_le_sq_norm w]
+  have hst : (δ / 2) ^ 2 ≤ (shape (A.flow T₀ w)).1 + (shape (A.flow T₀ w)).2 := by
+    rw [← hT₀]
+    exact sq_norm_le_shape_fst_add_shape_snd _
   have hw2 : (a + b) * ‖w‖ ^ 2 ≤ δ * b / 4 * (δ / 4) := by
     have h1 : (a + b) * ‖w‖ ≤ δ * b / 4 := by
       rw [le_div_iff₀ (by positivity)] at hw

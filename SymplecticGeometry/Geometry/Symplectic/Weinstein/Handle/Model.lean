@@ -22,6 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.Normed.Group.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.Maps.Proper.Metric
+import TauCeti.Topology.Order.Interval.Basic
 
 /-!
 # The standard Weinstein handle
@@ -53,6 +54,8 @@ and the triple is a Weinstein structure.
 * `SymplecticGeometry.shape_fst_modelHandleField_flow`,
   `SymplecticGeometry.shape_snd_modelHandleField_flow`: along it the shape coordinate
   `s = |x|²` contracts and `t = |y|² + |w|²` expands.
+* `SymplecticGeometry.exists_norm_modelHandleField_flow_eq`: so an orbit that starts in a ball
+  with `t > 0` reaches the sphere at a first time, found by Tau Ceti's `IsOpen.exists_first_exit`.
 * `SymplecticGeometry.isLiouvilleVectorField_modelHandleField`: the handle field is a Liouville
   field of the constant product form. On each complex line of the first factor the field is
   `diag (-1, 2)`, of trace `1`, and on the second factor it is `1 / 2`, so that
@@ -429,10 +432,10 @@ theorem modelHandleField_flow_modelDisc (t : ℝ) (x : EuclideanSpace ℝ (Fin k
   ext j <;> simp
 
 /-- Along the flow of the handle field the shape coordinate `s = |x|²` contracts:
-`s (φ_t q) = e^{-t}² s q`. -/
-theorem shape_fst_modelHandleField_flow (t : ℝ)
+`s (φ_τ q) = e^{-τ}² s q`. -/
+theorem shape_fst_modelHandleField_flow (τ : ℝ)
     (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    (shape ((modelHandleField k m).flow t q)).1 = Real.exp (-t) ^ 2 * (shape q).1 := by
+    (shape ((modelHandleField k m).flow τ q)).1 = Real.exp (-τ) ^ 2 * (shape q).1 := by
   rw [shape_fst, shape_fst, modelHandleField_flow_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re,
@@ -440,11 +443,11 @@ theorem shape_fst_modelHandleField_flow (t : ℝ)
   ring
 
 /-- Along the flow of the handle field the shape coordinate `t = |y|² + |w|²` expands:
-`t (φ_s q) = e^{2s}² |y|² + e^{s/2}² |w|²`. -/
-theorem shape_snd_modelHandleField_flow (t : ℝ)
+`t (φ_τ q) = e^{2τ}² |y|² + e^{τ/2}² |w|²`. -/
+theorem shape_snd_modelHandleField_flow (τ : ℝ)
     (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    (shape ((modelHandleField k m).flow t q)).2 =
-      Real.exp (2 * t) ^ 2 * ∑ j, (q.1 j).im ^ 2 + Real.exp (t / 2) ^ 2 * ‖q.2‖ ^ 2 := by
+    (shape ((modelHandleField k m).flow τ q)).2 =
+      Real.exp (2 * τ) ^ 2 * ∑ j, (q.1 j).im ^ 2 + Real.exp (τ / 2) ^ 2 * ‖q.2‖ ^ 2 := by
   rw [shape_snd, modelHandleField_flow_apply, Finset.mul_sum, norm_smul, Real.norm_of_nonneg
     (Real.exp_pos _).le, mul_pow]
   congr 1
@@ -452,6 +455,41 @@ theorem shape_snd_modelHandleField_flow (t : ℝ)
   simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im,
     Complex.ofReal_re, Complex.I_re, Complex.I_im]
   ring
+
+/-- **First exit of an orbit of the handle field from a ball.** The orbit of a point `q` of
+`ball 0 r` with `t q > 0` leaves the ball: at some time `T > 0` it reaches the sphere of radius
+`r`, and it stays in `ball 0 r` at the times of `[0, T)`. -/
+theorem exists_norm_modelHandleField_flow_eq {r : ℝ}
+    {q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hq : q ∈ ball 0 r)
+    (ht : 0 < (shape q).2) :
+    ∃ T, 0 < T ∧ ‖(modelHandleField k m).flow T q‖ = r ∧
+      ∀ τ ∈ Ico 0 T, (modelHandleField k m).flow τ q ∈ ball 0 r := by
+  set A := modelHandleField k m
+  have hr : 0 < r := pos_of_mem_ball hq
+  -- At the time `2 x`, with `x = r² / t q`, the coordinate `t` has grown past `2 r²`.
+  set x := r ^ 2 / (shape q).2
+  have hx : 0 ≤ x := by positivity
+  have hex : r ≤ ‖A.flow (2 * x) q‖ := by
+    have h1 : 1 + x ≤ Real.exp (2 * x / 2) := by
+      rw [mul_div_cancel_left₀ _ two_ne_zero]
+      linarith [Real.add_one_le_exp x]
+    have h2 : Real.exp (2 * x / 2) ^ 2 * (shape q).2 ≤ (shape (A.flow (2 * x) q)).2 := by
+      rw [shape_snd_modelHandleField_flow, shape_snd, mul_add]
+      gcongr
+      linarith
+    have hxT : x * (shape q).2 = r ^ 2 := div_mul_cancel₀ _ ht.ne'
+    have h3 : 2 * r ^ 2 ≤ 2 * ‖A.flow (2 * x) q‖ ^ 2 := by
+      nlinarith [shape_snd_le_two_mul_sq_norm (A.flow (2 * x) q),
+        pow_le_pow_left₀ (by linarith) h1 2]
+    exact (pow_le_pow_iff_left₀ hr.le (norm_nonneg _) two_ne_zero).1 (by linarith)
+  have h0 : A.flow 0 q ∈ ball 0 r := by rwa [Flow.map_zero_apply]
+  have hout : A.flow (2 * x) q ∉ ball 0 r := by rwa [mem_ball_zero_iff, not_lt]
+  obtain ⟨T, -, hT0, hTV, hTcl, hbefore⟩ := isOpen_ball.exists_first_exit (a := (0 : ℝ))
+    (b := 2 * x) (γ := fun τ ↦ A.flow τ q) (A.isMIntegralCurve_flow q).continuous.continuousOn h0
+    ⟨2 * x, ⟨by positivity, le_rfl⟩, hout⟩
+  rw [closure_ball _ hr.ne', mem_closedBall_zero_iff] at hTcl
+  rw [mem_ball_zero_iff, not_lt] at hTV
+  exact ⟨T, hT0, le_antisymm hTcl hTV, hbefore⟩
 
 /-- **Stable subspaces of block-diagonal fields on the handle.** For `A B : ℝᵏ →L[ℝ] ℝᵏ` with
 `B.stableSubspace = ⊥`, the field on `ℂᵏ × ℂᵐ` that is `A ⊕ B ⊕ ½ I` in the real coordinates
