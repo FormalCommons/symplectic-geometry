@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
@@ -57,6 +58,8 @@ diffeomorphism from `U` onto `M`.
 * `TauCeti.globalFlowTimeChangeDiffeomorph`: the time change of a complete `C^n` field (`1 ≤ n`)
   for a `C^n` time `τ`, as a `C^n` diffeomorphism; `TauCeti.globalFlowTimeChangeDiffeomorph_apply`
   gives its value.
+* `TauCeti.mpullback_flowOf_timeChange_apply`: at a point, the time change of the maximal flow
+  pulls a one-form that vanishes on `v` back as the fixed-time map does.
 * `TauCeti.one_add_mvfderiv_const_smul_pos`: the hypothesis `1 + dτ(v) > 0` passes to `c • τ` for
   `c ∈ [0, 1]`.
 * `TauCeti.strictMonoOn_add_apply_globalFlow`, `TauCeti.bijOn_globalFlow_timeChange`,
@@ -94,6 +97,34 @@ theorem one_add_mvfderiv_const_smul_pos {y : M} {c : ℝ} (hc : c ∈ Icc 0 1)
   rcases hc.2.lt_or_eq with hc1 | rfl
   · nlinarith [hc.1]
   · rwa [one_mul]
+
+section Pullback
+
+include hv
+
+/-- **The pullback by a time change.** Let `φ` be the maximal flow of a `C¹` vector field `v`,
+`τ` differentiable at `x` with `φ_{τ x} x` defined, and `α` a one-form vanishing on `v` at the
+point `φ_{τ x} x`. Then the time change `z ↦ φ (τ z) z` and the time-`τ x` map `φ_{τ x}` pull `α`
+back to the same covector at `x`. -/
+theorem mpullback_flowOf_timeChange_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {α : RoughForm I M F 1} {x : M} (hτ : MDifferentiableAt I 𝓘(ℝ) τ x)
+    (hx : (τ x, x) ∈ flowDomain v) (hαv : α (flowOf v (τ x) x) ![v (flowOf v (τ x) x)] = 0) :
+    mpullback I I (fun z ↦ flowOf v (τ z) z) α x = mpullback I I (flowOf v (τ x)) α x := by
+  ext u
+  obtain ⟨w, rfl⟩ : ∃ w, u = ![w] := ⟨u 0, funext fun i ↦ by fin_cases i; simp⟩
+  have hd := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id hx w
+  rw [mfderiv_id, ContinuousLinearMap.id_apply] at hd
+  simp only [mpullback_apply, Matrix.cons_val_fin_one]
+  -- The `dτ(w) v` part of the differential contributes nothing, as `α` vanishes on `v`.
+  rw [show (fun _ : Fin 1 ↦ mfderiv I I (fun z ↦ flowOf v (τ z) z) x w) =
+      ![mvfderiv I τ x w • v (flowOf v (τ x) x) + mfderiv I I (flowOf v (τ x)) x w] from
+      funext fun i ↦ by fin_cases i; simpa using hd,
+    ← (α _).coe_toAlternatingMap, AlternatingMap.map_vecCons_add, AlternatingMap.map_vecCons_smul]
+  simp only [ContinuousAlternatingMap.coe_toAlternatingMap, hαv, smul_zero, zero_add]
+  congr 1
+  exact funext fun i ↦ by fin_cases i; simp
+
+end Pullback
 
 include hv hcomplete
 
