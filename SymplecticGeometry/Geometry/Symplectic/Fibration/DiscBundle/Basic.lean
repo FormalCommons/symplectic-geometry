@@ -284,7 +284,9 @@ theorem mpullback_zeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
     refine mpullback_projContMDiffMap_injective Circle Q IB (𝓡 1) ?_
     rw [map_zero, SmoothForm.mpullback_mpullback_of_comp_eq _ _
       (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) _)
-      AssociatedBundle.zeroSection_comp_projContMDiffMap, mpullback_chartedMk_associatedForm]
+      (by
+        rw [ManifoldTotalSpace.coe_projContMDiffMap]; exact AssociatedBundle.zeroSection_comp_proj),
+      mpullback_chartedMk_associatedForm]
     exact mpullback_prodMk_weinsteinForm_eq_zero A (PowerModel.momentMap_zero k)
   rw [modelForm_def, map_add, hω, add_zero, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_eq_self_of_eq_id _
@@ -376,8 +378,9 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
   -- The quotient map sends `x ↦ (x, 0)` to the zero section composed with `π`.
   have hs : (fun z ↦ F (z, (0 : PowerModel k))) =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) ∘
-        projContMDiffMap ∞ Circle Q IB (𝓡 1) :=
-    AssociatedBundle.zeroSection_comp_projContMDiffMap.symm
+        projContMDiffMap ∞ Circle Q IB (𝓡 1) := by
+    rw [ManifoldTotalSpace.coe_projContMDiffMap]
+    exact AssociatedBundle.zeroSection_comp_proj.symm
   have hF0 : F (q, 0) = ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k)
       (projContMDiffMap ∞ Circle Q IB (𝓡 1) q) := congrFun hs q
   -- It suffices that the null space of the pull-back at `(q, 0)` is the kernel of `dF`, which it
@@ -1354,8 +1357,9 @@ private theorem eval₂_mpullback_modelForm_tangent_vertical (τ : SmoothForm IB
     (ManifoldTotalSpace.contMDiff_zeroSection _ _ ℝ IB (n := ∞)).mdifferentiableAt (by simp)
   have hs : (fun x ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (x, (0 : PowerModel k))) =
       ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) ∘
-        projContMDiffMap ∞ Circle Q IB (𝓡 1) :=
-    AssociatedBundle.zeroSection_comp_projContMDiffMap.symm
+        projContMDiffMap ∞ Circle Q IB (𝓡 1) := by
+    rw [ManifoldTotalSpace.coe_projContMDiffMap]
+    exact AssociatedBundle.zeroSection_comp_proj.symm
   -- The tangent vector of the zero section is the image of the horizontal vector `(u, 0)`.
   have ht : mfderiv IB (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k)
       (projContMDiffMap ∞ Circle Q IB (𝓡 1) q)
