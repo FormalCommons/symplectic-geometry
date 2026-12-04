@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-import Mathlib.Geometry.Manifold.Algebra.Monoid
 import SymplecticGeometry.Analysis.Calculus.Morse.HalfCylinder
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Indicator

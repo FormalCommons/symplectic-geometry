@@ -7,14 +7,11 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 public import SymplecticGeometry.Geometry.Manifold.Orientation.EulerCharacteristic
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 public import TauCeti.Geometry.Manifold.Morse.CWModel
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Degree.Collapse
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume

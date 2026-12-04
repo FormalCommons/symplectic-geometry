@@ -11,7 +11,6 @@ import SymplecticGeometry.Analysis.Normed.Module.NegSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Topology.Order.Sublevel
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!

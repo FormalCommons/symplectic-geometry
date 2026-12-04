@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import TauCeti.Topology.VectorBundle.Complex.Structure
 import TauCeti.Geometry.Manifold.VectorBundle.ComplexStructure
 
 /-!

@@ -6,11 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Calculus.Morse.BirthDeath
-public import TauCeti.Geometry.Manifold.Morse.Bott.Chart.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.LocalDiffeomorph
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Pi
@@ -19,8 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!

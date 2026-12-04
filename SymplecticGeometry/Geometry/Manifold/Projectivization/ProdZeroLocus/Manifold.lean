@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.ProdZeroLocu
 public import TauCeti.Analysis.Calculus.ImplicitFunction.Basic
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.LinearSlice
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
 
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization

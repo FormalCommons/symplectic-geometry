@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Basic
 import TauCeti.MeasureTheory.Function.LocalRepresentative
-import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
 
 /-!
 # Smooth representatives of Sobolev sections from local ones

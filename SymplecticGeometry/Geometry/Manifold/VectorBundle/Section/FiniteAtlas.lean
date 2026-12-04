@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FiniteAtlas
-import TauCeti.Geometry.Manifold.VectorBundle.Section.Seminorm
-import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 
 /-!
 # Convergence in the frame topology from finite-atlas seminorms

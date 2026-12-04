@@ -5,15 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import TauCeti.Geometry.Manifold.Instances.Cylinder
-public import TauCeti.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.Projectivization.Map
-public import TauCeti.Geometry.Manifold.Projectivization.MFDeriv
 public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Geometry.Sphere.LinearIsometry
 public import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
-public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv

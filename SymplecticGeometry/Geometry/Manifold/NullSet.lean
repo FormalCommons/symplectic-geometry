@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
-import Mathlib.Topology.DiscreteSubset
 import TauCeti.Geometry.Manifold.Sard.Basic
 
 /-!

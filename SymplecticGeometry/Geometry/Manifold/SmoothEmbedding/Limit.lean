@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Compactness.SigmaCompact
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Data.Set.Function
 import TauCeti.Geometry.Manifold.Immersion.Basic

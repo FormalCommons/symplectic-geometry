@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
-public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
-public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.Analysis.ODE.ScalarLinear
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Unbounded

@@ -20,13 +20,9 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroO
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Patching
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Normed.Operator.Compact.Estimate
 import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
-import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffSection
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Rellich
-import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.SMul
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.CovariantDerivative.Chart
 
 /-!

@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Coordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.CrossingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.FlowOut

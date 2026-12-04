@@ -9,8 +9,6 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Jet
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
 import SymplecticGeometry.Topology.DiscreteSubset
-import TauCeti.Geometry.Manifold.ExtChartAt
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Finiteness of isolated critical points, and critical points in charts

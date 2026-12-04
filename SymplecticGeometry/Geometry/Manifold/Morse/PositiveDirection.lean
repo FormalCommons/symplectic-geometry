@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
-import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
 # Positive Hessian directions in the strong Whitney topology

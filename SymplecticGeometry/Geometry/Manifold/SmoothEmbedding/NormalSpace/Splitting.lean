@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Topology.Compactness.Paracompact
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 public import TauCeti.Topology.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
-import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
 import SymplecticGeometry.Algebra.Exact.Basic
 import TauCeti.Topology.VectorBundle.Splitting
 import TauCeti.Topology.FiberBundle.Prod

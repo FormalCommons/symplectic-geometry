@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Orientation.Sphere
-public import TauCeti.Geometry.Manifold.Orientation.TopForm
 
 /-!
 # The outward-normal orientation of a sphere and its volume form
