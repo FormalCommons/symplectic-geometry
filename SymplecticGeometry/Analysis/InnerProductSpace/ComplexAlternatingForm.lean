@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Defs
 public import TauCeti.Analysis.InnerProductSpace.AlternatingForm
+public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 
 /-!
 # The Hermitian Gram inner product of complex-valued forms
@@ -21,27 +23,33 @@ Hermitian product
 conjugate-linear in `ω` and complex-linear in `η` for the action of `ℂ` on the values, as
 Mathlib's inner products are. On real forms it is the Gram product, and it is positive definite.
 
-The product is packaged as an `InnerProductSpace.Core`, a structure and not an instance, so that
-it can be installed on a copy of `V [⋀^Fin k]→L[ℝ] ℂ` without clashing with the operator norm of
-continuous alternating maps.
+The construction and its first lemmas follow Tau Ceti's
+`WithLp.instComplexificationInnerProductSpace`, which builds the same formula on the
+complexification of a real inner product space: `TauCeti.re_complexAlternatingFormInner`,
+`TauCeti.im_complexAlternatingFormInner` and `TauCeti.complexAlternatingFormInner_ofReal` follow
+`WithLp.complexification_re_inner`, `WithLp.complexification_im_inner` and
+`WithLp.complexification_inner_toLp_ofReal`.
+
+The product is Hermitian (`TauCeti.isSymm_complexAlternatingFormInner`) and positive on nonzero
+forms (`TauCeti.re_complexAlternatingFormInner_self_pos`), so Tau Ceti's
+`LinearMap.IsSymm.innerProductCore` turns it into an `InnerProductSpace.Core ℂ`. That structure is
+not an instance, and can be installed on a copy of `V [⋀^Fin k]→L[ℝ] ℂ` without clashing with the
+operator norm of continuous alternating maps.
 
 ## Main definitions
 
 * `TauCeti.complexAlternatingFormInner`: the Hermitian Gram product, as a sesquilinear form.
-* `TauCeti.complexAlternatingFormInnerCore`: the same product as an `InnerProductSpace.Core ℂ`.
 
 ## Main results
 
 * `TauCeti.re_complexAlternatingFormInner`, `TauCeti.im_complexAlternatingFormInner`: its real
   and imaginary parts.
 * `TauCeti.complexAlternatingFormInner_ofReal`: on real forms it is the Gram product.
-* `TauCeti.conj_complexAlternatingFormInner`: it is Hermitian.
+* `TauCeti.conj_complexAlternatingFormInner`, `TauCeti.isSymm_complexAlternatingFormInner`: it is
+  Hermitian.
 * `TauCeti.re_complexAlternatingFormInner_self_nonneg`,
-  `TauCeti.complexAlternatingFormInner_self_eq_zero`: it is positive definite.
-* `Complex.reCLM_compContinuousAlternatingMap_smul`,
-  `Complex.imCLM_compContinuousAlternatingMap_smul`: the real and imaginary parts of `c • ω`,
-  and `Complex.continuousAlternatingMap_ext`: a complex-valued alternating map is determined by
-  its real and imaginary parts.
+  `TauCeti.complexAlternatingFormInner_self_eq_zero`,
+  `TauCeti.re_complexAlternatingFormInner_self_pos`: it is positive definite.
 
 ## References
 
@@ -54,62 +62,6 @@ public section
 noncomputable section
 
 open ComplexConjugate
-
-namespace Complex
-
-variable {M ι : Type*} [AddCommGroup M] [Module ℝ M] [TopologicalSpace M]
-
-@[simp]
-theorem reCLM_compContinuousAlternatingMap_add (ω η : M [⋀^ι]→L[ℝ] ℂ) :
-    reCLM.compContinuousAlternatingMap (ω + η) =
-      reCLM.compContinuousAlternatingMap ω + reCLM.compContinuousAlternatingMap η := by
-  ext; simp
-
-@[simp]
-theorem imCLM_compContinuousAlternatingMap_add (ω η : M [⋀^ι]→L[ℝ] ℂ) :
-    imCLM.compContinuousAlternatingMap (ω + η) =
-      imCLM.compContinuousAlternatingMap ω + imCLM.compContinuousAlternatingMap η := by
-  ext; simp
-
-/-- The real part of `c • ω` is `c.re • Re ω - c.im • Im ω`. -/
-@[simp]
-theorem reCLM_compContinuousAlternatingMap_smul (c : ℂ) (ω : M [⋀^ι]→L[ℝ] ℂ) :
-    reCLM.compContinuousAlternatingMap (c • ω) =
-      c.re • reCLM.compContinuousAlternatingMap ω -
-        c.im • imCLM.compContinuousAlternatingMap ω := by
-  ext; simp
-
-/-- The imaginary part of `c • ω` is `c.re • Im ω + c.im • Re ω`. -/
-@[simp]
-theorem imCLM_compContinuousAlternatingMap_smul (c : ℂ) (ω : M [⋀^ι]→L[ℝ] ℂ) :
-    imCLM.compContinuousAlternatingMap (c • ω) =
-      c.re • imCLM.compContinuousAlternatingMap ω +
-        c.im • reCLM.compContinuousAlternatingMap ω := by
-  ext; simp
-
-/-- The real part of a real form, viewed as complex-valued, is that form. -/
-@[simp]
-theorem reCLM_compContinuousAlternatingMap_ofRealCLM (α : M [⋀^ι]→L[ℝ] ℝ) :
-    reCLM.compContinuousAlternatingMap (ofRealCLM.compContinuousAlternatingMap α) = α := by
-  ext; simp
-
-/-- The imaginary part of a real form, viewed as complex-valued, is zero. -/
-@[simp]
-theorem imCLM_compContinuousAlternatingMap_ofRealCLM (α : M [⋀^ι]→L[ℝ] ℝ) :
-    imCLM.compContinuousAlternatingMap (ofRealCLM.compContinuousAlternatingMap α) = 0 := by
-  ext; simp
-
-/-- Two complex-valued alternating maps with the same real and imaginary parts are equal. -/
-theorem continuousAlternatingMap_ext {ω η : M [⋀^ι]→L[ℝ] ℂ}
-    (hre : reCLM.compContinuousAlternatingMap ω = reCLM.compContinuousAlternatingMap η)
-    (him : imCLM.compContinuousAlternatingMap ω = imCLM.compContinuousAlternatingMap η) :
-    ω = η := by
-  ext v : 1
-  apply Complex.ext
-  · simpa using congr($hre v)
-  · simpa using congr($him v)
-
-end Complex
 
 namespace TauCeti
 
@@ -209,25 +161,18 @@ theorem complexAlternatingFormInner_self_eq_zero {ω : V [⋀^Fin k]→L[ℝ] �
     alternatingFormInner_self_eq_zero.mp (by linarith)
   have h₄ : imCLM.compContinuousAlternatingMap ω = 0 :=
     alternatingFormInner_self_eq_zero.mp (by linarith)
-  refine continuousAlternatingMap_ext (h₃.trans ?_) (h₄.trans ?_) <;> ext <;> simp
+  exact continuousAlternatingMap_ext (by simpa using h₃) (by simpa using h₄)
+
+/-- The Hermitian Gram product is positive on nonzero forms. -/
+theorem re_complexAlternatingFormInner_self_pos {ω : V [⋀^Fin k]→L[ℝ] ℂ} (hω : ω ≠ 0) :
+    0 < (complexAlternatingFormInner V k ω ω).re := by
+  refine (re_complexAlternatingFormInner_self_nonneg ω).lt_of_ne fun h ↦ hω ?_
+  exact complexAlternatingFormInner_self_eq_zero.mp
+    (Complex.ext h.symm (im_complexAlternatingFormInner_self ω))
 
 variable (V k) in
-/-- The Hermitian Gram product of complex-valued `k`-forms as an `InnerProductSpace.Core`. It is
-not an instance: `V [⋀^Fin k]→L[ℝ] ℂ` carries the operator norm, and the product is meant to be
-installed on a copy of it. -/
-@[instance_reducible]
-def complexAlternatingFormInnerCore : InnerProductSpace.Core ℂ (V [⋀^Fin k]→L[ℝ] ℂ) where
-  inner ω η := complexAlternatingFormInner V k ω η
-  conj_inner_symm := conj_complexAlternatingFormInner
-  re_inner_nonneg := re_complexAlternatingFormInner_self_nonneg
-  add_left ω ω' η := by simp
-  smul_left ω η c := by simp
-  definite _ h := complexAlternatingFormInner_self_eq_zero.mp h
-
-/-- The inner product of `TauCeti.complexAlternatingFormInnerCore` is the Hermitian Gram
-product. -/
-theorem complexAlternatingFormInnerCore_inner (ω η : V [⋀^Fin k]→L[ℝ] ℂ) :
-    (complexAlternatingFormInnerCore V k).inner ω η = complexAlternatingFormInner V k ω η :=
-  (rfl)
+/-- The Hermitian Gram product is a Hermitian form: `conj ⟪η, ω⟫ = ⟪ω, η⟫`. -/
+theorem isSymm_complexAlternatingFormInner : (complexAlternatingFormInner V k).IsSymm :=
+  ⟨fun ω η ↦ conj_complexAlternatingFormInner η ω⟩
 
 end TauCeti

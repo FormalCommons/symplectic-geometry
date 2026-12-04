@@ -68,6 +68,10 @@ A continuous alternating map of three vectors of `M₁ × M₂` is zero once it 
 triples with two members in `M₂`, on those with two members in `M₁` followed by one in `M₂`, and on
 those with three members in `M₁` (`ContinuousAlternatingMap.eq_zero_of_forall_prod_fin_three`), as
 `AlternatingMap.eq_zero_of_forall_prod_fin_three` says for the underlying alternating map.
+
+Composing with a continuous linear map `g` commutes with sums, negation, differences and scalar
+multiples of continuous alternating maps (`ContinuousLinearMap.compContinuousAlternatingMap_add`
+and its neighbours), as `LinearMap.compAlternatingMap_add` says for alternating maps.
 -/
 
 public section
@@ -318,5 +322,58 @@ theorem sum_sum_mul_coord_mul_sub_coord_mul (bs : Module.Basis ι R M) (c : ι �
   · grind
 
 end Module.Basis
+
+namespace ContinuousLinearMap
+
+variable {R M N N' ι : Type*}
+
+section AddCommMonoid
+
+variable [Semiring R] [AddCommMonoid M] [Module R M] [TopologicalSpace M]
+  [AddCommMonoid N] [Module R N] [TopologicalSpace N]
+  [AddCommMonoid N'] [Module R N'] [TopologicalSpace N']
+
+@[simp]
+theorem compContinuousAlternatingMap_zero (g : N →L[R] N') :
+    g.compContinuousAlternatingMap (0 : M [⋀^ι]→L[R] N) = 0 := by
+  ext; simp
+
+@[simp]
+theorem compContinuousAlternatingMap_add [ContinuousAdd N] [ContinuousAdd N'] (g : N →L[R] N')
+    (f f' : M [⋀^ι]→L[R] N) :
+    g.compContinuousAlternatingMap (f + f') =
+      g.compContinuousAlternatingMap f + g.compContinuousAlternatingMap f' := by
+  ext; simp
+
+@[simp]
+theorem compContinuousAlternatingMap_smul {S : Type*} [Monoid S] [DistribMulAction S N]
+    [ContinuousConstSMul S N] [SMulCommClass R S N] [DistribMulAction S N']
+    [ContinuousConstSMul S N'] [SMulCommClass R S N'] [LinearMap.CompatibleSMul N N' S R]
+    (g : N →L[R] N') (c : S) (f : M [⋀^ι]→L[R] N) :
+    g.compContinuousAlternatingMap (c • f) = c • g.compContinuousAlternatingMap f := by
+  ext; simp [g.map_smul_of_tower]
+
+end AddCommMonoid
+
+section AddCommGroup
+
+variable [Ring R] [AddCommGroup M] [Module R M] [TopologicalSpace M]
+  [AddCommGroup N] [Module R N] [TopologicalSpace N] [IsTopologicalAddGroup N]
+  [AddCommGroup N'] [Module R N'] [TopologicalSpace N'] [IsTopologicalAddGroup N']
+
+@[simp]
+theorem compContinuousAlternatingMap_neg (g : N →L[R] N') (f : M [⋀^ι]→L[R] N) :
+    g.compContinuousAlternatingMap (-f) = -g.compContinuousAlternatingMap f := by
+  ext; simp
+
+@[simp]
+theorem compContinuousAlternatingMap_sub (g : N →L[R] N') (f f' : M [⋀^ι]→L[R] N) :
+    g.compContinuousAlternatingMap (f - f') =
+      g.compContinuousAlternatingMap f - g.compContinuousAlternatingMap f' := by
+  ext; simp
+
+end AddCommGroup
+
+end ContinuousLinearMap
 
 end
