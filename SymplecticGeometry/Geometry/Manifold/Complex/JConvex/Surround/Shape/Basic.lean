@@ -46,7 +46,8 @@ The disc is the inclusion `ι₀ : ℝᵏ → V`, `x ↦ (x, 0)`, of the real po
 that is the locus `y = 0`, `w = 0`.
 
 * `SymplecticGeometry.modelDisc k m`: the inclusion `ι₀`, as a real continuous linear map
-  (`SymplecticGeometry.modelDisc_apply`);
+  (`SymplecticGeometry.modelDisc_apply`), which preserves norms
+  (`SymplecticGeometry.norm_modelDisc`);
 * `SymplecticGeometry.modelDiscProj k m`: the projection `π₀ : V → ℝᵏ`, `(x + i y, w) ↦ x`, a
   real continuous linear left inverse of `ι₀` (`SymplecticGeometry.leftInverse_modelDiscProj`),
   built from Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`. Its kernel, the vectors whose
@@ -191,6 +192,12 @@ theorem modelDisc_apply_fst_apply (x : EuclideanSpace ℝ (Fin k)) (j : Fin k) :
 theorem modelDisc_apply_snd (x : EuclideanSpace ℝ (Fin k)) : (modelDisc k m x).2 = 0 := by
   simp [modelDisc_apply]
 
+/-- The model disc `ι₀` preserves norms: `‖ι₀ x‖ = ‖x‖`. -/
+@[simp]
+theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ = ‖x‖ := by
+  rw [modelDisc_apply, Prod.norm_mk, norm_zero, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  simp
+
 /-- In the real coordinates `(x, y)` of `ℂᵏ`, the first component of `ι₀ x` is `(x, 0)`. -/
 @[simp]
 theorem complexEuclideanEquivRealProd_modelDisc_fst (x : EuclideanSpace ℝ (Fin k)) :
@@ -264,6 +271,15 @@ theorem norm_modelImProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace �
     ‖modelImProj k m v‖ ≤ ‖v.1‖ := by
   have h := norm_modelDiscProj_sq_add_norm_modelImProj_sq v
   exact le_of_sq_le_sq (by nlinarith [norm_nonneg (modelDiscProj k m v)]) (norm_nonneg _)
+
+/-- The first component of `p - ι₀ (π₀ p)` has the norm of `Im p₁`. -/
+theorem norm_fst_sub_modelDisc_modelDiscProj
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖(p - modelDisc k m (modelDiscProj k m p)).1‖ = ‖modelImProj k m p‖ := by
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp [Complex.norm_def, Complex.normSq_apply, ← sq, Real.sq_sqrt (sq_nonneg _)]
 
 /-- The projection `π₀` is a left inverse of the model disc: `π₀ (ι₀ x) = x`. -/
 theorem leftInverse_modelDiscProj : Function.LeftInverse (modelDiscProj k m) (modelDisc k m) :=
@@ -615,21 +631,6 @@ theorem norm_modelImProj_sq_add_norm_snd_sq
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelImProj k m p‖ ^ 2 + ‖p.2‖ ^ 2 = (shape p).2 := by
   simp [EuclideanSpace.real_norm_sq_eq, modelImProj_apply]
-
-/-- The model disc `ι₀` preserves norms: `‖ι₀ x‖ = ‖x‖`. -/
-@[simp]
-theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ = ‖x‖ := by
-  rw [modelDisc_apply, Prod.norm_mk, norm_zero, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  simp
-
-/-- The first component of `p - ι₀ (π₀ p)` has the norm of `Im p₁`. -/
-theorem norm_fst_sub_modelDisc_modelDiscProj
-    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-    ‖(p - modelDisc k m (modelDiscProj k m p)).1‖ = ‖modelImProj k m p‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp [Complex.norm_def, Complex.normSq_apply, ← sq, Real.sq_sqrt (sq_nonneg _)]
 
 /-- The square of the norm of `p - ι₀ (π₀ p)` is at most the shape coordinate `t`. -/
 theorem norm_sub_modelDisc_modelDiscProj_sq_le
