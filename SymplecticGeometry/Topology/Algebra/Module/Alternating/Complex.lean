@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.Alternating.Basic
+public import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Real and imaginary parts of complex-valued continuous alternating maps
@@ -18,6 +20,10 @@ behave under the action of `ℂ` on the values (`Complex.reCLM_compContinuousAlt
 `Complex.imCLM_compContinuousAlternatingMap_smul`), what they are for a real-valued map pushed
 through `Complex.ofRealCLM`, and that a map is determined by its two parts
 (`Complex.continuousAlternatingMap_ext`).
+
+The space of such maps from a finite-dimensional real space to a finite-dimensional complex
+space is finite-dimensional over `ℂ` (`ContinuousAlternatingMap.instFiniteDimensionalComplex`),
+as Tau Ceti's `ContinuousAlternatingMap.instModuleFinite` gives it over `ℝ`.
 -/
 
 public section
@@ -66,5 +72,18 @@ theorem continuousAlternatingMap_ext {ω η : M [⋀^ι]→L[ℝ] ℂ}
   · simpa using congr($him v)
 
 end Complex
+
+namespace ContinuousAlternatingMap
+
+variable {M ι : Type*} [AddCommGroup M] [Module ℝ M] [TopologicalSpace M]
+
+/-- Continuous real alternating maps from a finite-dimensional real space to a
+finite-dimensional complex normed space form a finite-dimensional complex space. -/
+instance instFiniteDimensionalComplex {N : Type*} [Finite ι] [FiniteDimensional ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℂ N] [FiniteDimensional ℂ N] :
+    FiniteDimensional ℂ (M [⋀^ι]→L[ℝ] N) :=
+  .of_restrictScalars_finite ℝ ℂ _
+
+end ContinuousAlternatingMap
 
 end
