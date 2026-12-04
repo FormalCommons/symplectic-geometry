@@ -880,7 +880,7 @@ theorem truncationMap_completionEnd_neg_log
           have := mul_nonneg (mul_nonneg pi_pos.le (Int.cast_pos.2 hk).le) (sq_nonneg ε)
           linarith [hW.collarWidth_pos, log_nonpos (x := 1 - π * k * ε ^ 2) (by linarith)
             (by linarith)])).le :)⟩ =
-      f ((ManifoldTotalSpace.homeomorph _ _).symm (e.symm x)).proj := by
+      f (ManifoldTotalSpace.proj _ _ (e.symm x)) := by
   have hT : 0 ≤ -log (1 - π * k * ε ^ 2) := by
     have := mul_nonneg (mul_nonneg pi_pos.le (Int.cast_pos.2 hk).le) (sq_nonneg ε)
     exact neg_nonneg.2 (log_nonpos (by linarith) (by linarith))
