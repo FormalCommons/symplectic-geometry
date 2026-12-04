@@ -213,13 +213,13 @@ def ofType : Submodule ℂ (ComplexL2Form I M (p + q) μ) where
   carrier := {f | ∀ᵐ x ∂μ, ((WithHermitianGram.toWithHermitianGram I M (p + q) x).symm
     (f x)).IsOfType (J.toEndomorphism x) p q}
   add_mem' {f g} hf hg := by
-    filter_upwards [hf, hg, ComplexL2Form.coeFn_add f g] with x hfx hgx h
+    filter_upwards [hf, hg, TauCeti.LpSection.coeFn_add f g] with x hfx hgx h
     simpa only [Set.mem_ofPred_eq, h, map_add] using hfx.add hgx
   zero_mem' := by
     filter_upwards [ComplexL2Form.coeFn_zero I M (p + q) μ] with x h
     simp [h]
   smul_mem' c f hf := by
-    filter_upwards [hf, ComplexL2Form.coeFn_smul c f] with x hfx h
+    filter_upwards [hf, TauCeti.LpSection.coeFn_smul f c] with x hfx h
     simpa only [Set.mem_ofPred_eq, h, map_smul] using hfx.smul c
 
 /-- A square-integrable form lies in `ofType J p q μ` exactly when its value at almost every
@@ -619,7 +619,7 @@ private def weakDbarGraph : Submodule ℂ
   add_mem' := by
     rintro ⟨u₁, f₁⟩ ⟨u₂, f₂⟩ ⟨u, f, hu, hf, h⟩ ⟨u', f', hu', hf', h'⟩
     refine ⟨u + u', f + f', (Lp.coeFn_add _ _).trans (hu.add hu'), ?_, h.add h'⟩
-    filter_upwards [hf, hf', ComplexL2Form.coeFn_add f₁.val f₂.val] with x h₁ h₂ h₃
+    filter_upwards [hf, hf', TauCeti.LpSection.coeFn_add f₁.val f₂.val] with x h₁ h₂ h₃
     simp only [Prod.snd_add, Submodule.coe_add, h₃, map_add, h₁, h₂, Pi.add_apply]
   zero_mem' := by
     refine ⟨0, 0, Lp.coeFn_zero _ _ _, ?_, hasWeakDbarOn_zero⟩
@@ -629,7 +629,7 @@ private def weakDbarGraph : Submodule ℂ
   smul_mem' := by
     rintro c ⟨u₁, f₁⟩ ⟨u, f, hu, hf, h⟩
     refine ⟨c • u, c • f, (Lp.coeFn_smul _ _).trans (hu.const_smul c), ?_, h.const_smul c⟩
-    filter_upwards [hf, ComplexL2Form.coeFn_smul c f₁.val] with x h₁ h₂
+    filter_upwards [hf, TauCeti.LpSection.coeFn_smul f₁.val c] with x h₁ h₂
     simp only [Prod.smul_snd, Submodule.coe_smul, h₂, map_smul, h₁, Pi.smul_apply]
 
 variable (Ω ψ₂ ψ₃) in
@@ -651,9 +651,9 @@ private def weakDbarOneGraph : Submodule ℂ
   add_mem' := by
     rintro ⟨f₁, h₁⟩ ⟨f₂, h₂⟩ ⟨f, h, hf, hh, H⟩ ⟨f', h', hf', hh', H'⟩
     refine ⟨f + f', h + h', ?_, ?_, H.add H'⟩
-    · filter_upwards [hf, hf', ComplexL2Form.coeFn_add f₁.val f₂.val] with x e₁ e₂ e₃
+    · filter_upwards [hf, hf', TauCeti.LpSection.coeFn_add f₁.val f₂.val] with x e₁ e₂ e₃
       simp only [Prod.fst_add, Submodule.coe_add, e₃, map_add, e₁, e₂, Pi.add_apply]
-    · filter_upwards [hh, hh', ComplexL2Form.coeFn_add h₁.val h₂.val] with x e₁ e₂ e₃
+    · filter_upwards [hh, hh', TauCeti.LpSection.coeFn_add h₁.val h₂.val] with x e₁ e₂ e₃
       simp only [Prod.snd_add, Submodule.coe_add, e₃, map_add, e₁, e₂, Pi.add_apply]
   zero_mem' := by
     refine ⟨0, 0, ?_, ?_, hasWeakDbarOneOn_zero⟩
@@ -666,9 +666,9 @@ private def weakDbarOneGraph : Submodule ℂ
   smul_mem' := by
     rintro c ⟨f₁, h₁⟩ ⟨f, h, hf, hh, H⟩
     refine ⟨c • f, c • h, ?_, ?_, H.const_smul c⟩
-    · filter_upwards [hf, ComplexL2Form.coeFn_smul c f₁.val] with x e₁ e₂
+    · filter_upwards [hf, TauCeti.LpSection.coeFn_smul f₁.val c] with x e₁ e₂
       simp only [Prod.smul_fst, Submodule.coe_smul, e₂, map_smul, e₁, Pi.smul_apply]
-    · filter_upwards [hh, ComplexL2Form.coeFn_smul c h₁.val] with x e₁ e₂
+    · filter_upwards [hh, TauCeti.LpSection.coeFn_smul h₁.val c] with x e₁ e₂
       simp only [Prod.smul_snd, Submodule.coe_smul, e₂, map_smul, e₁, Pi.smul_apply]
 
 private theorem weakDbarGraph_snd_eq_zero (hΩ : IsOpen Ω)
