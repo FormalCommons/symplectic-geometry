@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CompactSupport
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 public import TauCeti.MeasureTheory.Function.LpSection.Dense
+import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Square-integrable complex-valued differential forms
@@ -28,7 +29,9 @@ A compactly supported smooth complex-valued form, an element of
 is a compactly supported continuous section, and so has a class in `ComplexL2Form I M k μ` for
 every measure finite on compact sets; the `L²` inner product of two classes is the integral of
 the pointwise Hermitian Gram product, and the classes determine the forms when `μ` charges every
-nonempty open set.
+nonempty open set. For a measure that need not be finite on every compact set, such as a
+weighted measure restricted to an open set, a smooth form that vanishes off a compact set of
+finite measure still has a class (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`).
 
 The definitions and proofs follow Tau Ceti's `TauCeti.L2Form`,
 `TauCeti.compactlySupportedForms.toContinuousSection`,
@@ -46,6 +49,8 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
   carrying the Hermitian Gram product.
 * `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form`: its class in
   `ComplexL2Form I M k μ`, a complex-linear map.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothForm`: the class of a smooth complex-valued form
+  that vanishes off a compact set of finite measure.
 
 ## Main results
 
@@ -187,6 +192,57 @@ theorem toComplexL2Form_injective [μ.IsOpenPosMeasure] :
   TauCeti.LpSection.ofCompactlySupported_injective.comp toContinuousSection_injective
 
 end complexCompactlySupportedForms
+
+namespace ComplexL2Form
+
+variable [MeasurableSpace M] [BorelSpace M] {μ : Measure M} {K : Set M}
+  {β : TauCeti.SmoothForm I M ℂ k}
+
+/-- The fibre norm of a smooth complex-valued form that vanishes off a compact set `K` of finite
+measure is square integrable. -/
+theorem memLp_norm_toWithHermitianGram_of_measure_ne_top (hK : IsCompact K) (hKμ : μ K ≠ ⊤)
+    (hβ : ∀ x ∉ K, β.val x = 0) :
+    MemLp (fun x ↦ ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖) 2 μ := by
+  have hc := (TauCeti.SmoothForm.continuous_toWithHermitianGram β
+    ).norm_bundle_of_continuousFiberNorm
+  have hz : ∀ x ∉ K, ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖ = 0 :=
+    fun x hx ↦ by rw [hβ x hx, map_zero, norm_zero]
+  obtain ⟨C, hC⟩ := hK.bddAbove_image hc.continuousOn
+  refine memLp_of_norm_le_of_measure_support_ne_top hc.aestronglyMeasurable (c := max C 0)
+    (ae_of_all _ fun x ↦ ?_) hKμ hz 2
+  rw [Real.norm_of_nonneg (norm_nonneg _)]
+  by_cases hx : x ∈ K
+  · exact (hC (Set.mem_image_of_mem _ hx)).trans (le_max_left _ _)
+  · exact (hz x hx).le.trans (le_max_right _ _)
+
+variable [SecondCountableTopology M]
+
+variable (μ) in
+/-- The class in `ComplexL2Form I M k μ` of a smooth complex-valued form `β` that vanishes off a
+compact set `K` of finite measure. -/
+def ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ComplexL2Form I M k μ :=
+  TauCeti.LpSection.mk _ (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)
+
+/-- `ofSmoothForm` is the class of the continuous section of `β`. -/
+theorem ofSmoothForm_def (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ofSmoothForm μ hK hKμ hβ =
+      TauCeti.LpSection.mk _
+        (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+        (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ) :=
+  (rfl)
+
+/-- The class `ofSmoothForm` of a smooth form `β` is represented by `β`. -/
+theorem coeFn_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M k x).symm
+      (ofSmoothForm μ hK hKμ hβ x) = β.val x := by
+  filter_upwards [TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) (μ := μ)
+    (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)] with x hx
+  rw [ofSmoothForm_def, hx, ContinuousLinearEquiv.symm_apply_apply]
+
+end ComplexL2Form
 
 end SymplecticGeometry
 
