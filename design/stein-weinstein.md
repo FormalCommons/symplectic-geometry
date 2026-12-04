@@ -12980,7 +12980,8 @@ containing `ι '' closedBall 0 1`:
   is open. The building issue checks this step first; if the complement
   as a vector bundle costs more than the row allows, the row splits.
 
-- `Surround/AlmostHolomorphic.lean` (issues 14d11 and 14d12): almost
+- `Analysis/Complex/TaylorExtension.lean` (issue 14d11) and
+  `Surround/AlmostHolomorphic.lean` (issue 14d12): almost
   holomorphic extension, in Euclidean spaces. For a finite type `ι'`,
   write `re z` and `im z` for the real and imaginary parts of
   `z : EuclideanSpace ℂ ι'`, as points of `EuclideanSpace ℝ ι'`, and call
@@ -18258,7 +18259,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d8 | The function inside the bent hypersurface (§4.7, Theorem 4.2 (iv)) | `JConvex/Surround/ModelMargin.lean` | 14d7, 14d8e, 14d8f, 14d15 | 500 |
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |
-| 14d11 | Almost holomorphic Taylor extensions | `JConvex/Surround/AlmostHolomorphic.lean` | 13 | 350 |
+| 14d11 | Almost holomorphic Taylor extensions | `Analysis/Complex/TaylorExtension.lean` | 13 | 350 |
 | 14d12 | Maps with small $\bar\partial$ that vanish on the real points | `JConvex/Surround/AlmostHolomorphic.lean` | 14d11 | 350 |
 | 14d13 | The chart of order $N$ along a disc (Proposition 5.55) | `JConvex/Surround/Chart.lean` | 14d10, 14d12 | 400 |
 | 14d14 | The Levi form through a chart that is not holomorphic | `Analysis/Complex/LeviForm/CompSymm.lean` | 13 | 300 |

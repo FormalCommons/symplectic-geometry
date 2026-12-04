@@ -585,6 +585,19 @@ theorem fderiv_shape_apply_modelDisc_modelDiscProj
   rw [fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst]
   simp [modelDisc_apply_fst_apply, modelDisc_apply_snd, modelDiscProj_apply, ← sq]
 
+/-- Off the real part, on `p - ι₀ (π₀ p)`, the differentials of `s` and `t` at `p` take the
+values `0` and `2 t`. -/
+theorem fderiv_shape_apply_sub_modelDisc_modelDiscProj
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (fderiv ℝ (fun q ↦ (shape q).1) p (p - modelDisc k m (modelDiscProj k m p)),
+      fderiv ℝ (fun q ↦ (shape q).2) p (p - modelDisc k m (modelDiscProj k m p))) =
+      (0, 2 * (shape p).2) := by
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj (fderiv_shape_apply_modelDisc_modelDiscProj p)
+  rw [map_sub, map_sub, h₁, h₂, fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst,
+    shape_snd]
+  simp [← sq]
+  norm_cast
+
 /-- Over a point with `t > 0`, the differential of `H ∘ shape` does not vanish where `∂H/∂t` does
 not: on `p` and on its real part `ι₀ (π₀ p)` the derivative `ds` takes the same value and `dt`
 the values `2 t` and `0`. -/

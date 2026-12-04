@@ -45,8 +45,9 @@ neighbourhood carrying such a function
 
 More generally, for a family `Q : E → F →L[ℝ] F →L[ℝ] ℝ` of bilinear forms on the complement,
 consider the *normal quadratic* `g p = ½ Q (s p) (y p) (y p)`, with tangential coordinate
-`s p = (L⁻¹ (ψ p)).1` and normal coordinate `y p = (L⁻¹ (ψ p)).2`. It is `C^n` on the source of
-`ψ` when `Q` is `C^n`, and it vanishes at each `f y'` with `y'` in the source of `φ`. For
+`s p = (L⁻¹ (ψ p)).1` and normal coordinate `y p = (L⁻¹ (ψ p)).2`. It is `C^n` on the points of
+the source of `ψ` that `s` maps into a set on which `Q` is `C^n`, and it vanishes at each `f y'`
+with `y'` in the source of `φ`. For
 `n ≥ 1`, such a point is critical as soon as `Q` is continuous at `s (f y')`. For `n ≥ 2`, if `Q`
 is `C²` at `s (f y')`, the critical Hessian there is the symmetrization of
 `(u, w) ↦ Q (s (f y')) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`, which is that form itself when
@@ -258,17 +259,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {Q : E → F →L[ℝ] F →L[ℝ] ℝ}
 include h
 
-/-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` of an immersion, `ψ`
-the extended codomain chart, `L = h.equiv` and `Q` a `C^n` family of bilinear forms on the
-complement, is `C^n` on the source of `ψ`. -/
-theorem contMDiffOn_bilin_snd (hQ : ContDiff ℝ n Q) :
+/-- A normal quadratic `p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` of an immersion, `ψ` the
+extended codomain chart, `L = h.equiv`, `s p = (L⁻¹ (ψ p)).1` and `Q` a family of bilinear forms on
+the complement that is `C^n` on a set `U`, is `C^n` on the points of the source of `ψ` that `s`
+maps into `U`. For `U = univ`, it is `C^n` on the source of `ψ`. -/
+theorem contMDiffOn_bilin_snd {U : Set E} (hQ : ContDiffOn ℝ n Q U) :
     ContMDiffOn J 𝓘(ℝ) n (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
         (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
-      h.codChart.source :=
-  ((((hQ.comp (contDiff_fst.comp h.equiv.symm.contDiff)).clm_apply
-    (contDiff_snd.comp h.equiv.symm.contDiff)).clm_apply
-      (contDiff_snd.comp h.equiv.symm.contDiff)).div_const 2).contMDiff.comp_contMDiffOn
-    (h.codChart.contMDiffOn_extend h.codChart_mem_maximalAtlas)
+      (h.codChart.source ∩ (fun p ↦ (h.equiv.symm (h.codChart.extend J p)).1) ⁻¹' U) := by
+  have hc : ContDiffOn ℝ n (fun z ↦ Q (h.equiv.symm z).1 (h.equiv.symm z).2
+      (h.equiv.symm z).2 / 2) ((fun z ↦ (h.equiv.symm z).1) ⁻¹' U) :=
+    (((hQ.comp (contDiff_fst.comp h.equiv.symm.contDiff).contDiffOn fun _ hz ↦ hz).clm_apply
+      (contDiff_snd.comp h.equiv.symm.contDiff).contDiffOn).clm_apply
+        (contDiff_snd.comp h.equiv.symm.contDiff).contDiffOn).div_const 2
+  exact hc.contMDiffOn.comp ((h.codChart.contMDiffOn_extend h.codChart_mem_maximalAtlas).mono
+    inter_subset_left) fun _ hp ↦ hp.2
 
 /-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` vanishes at the image
 `f y` of each point `y` of the domain chart's source. -/
