@@ -147,21 +147,6 @@ theorem mfderiv_flowOf_mfderiv_flowOf_neg_apply_self
       X' (flowOf X' T ⟨_, hxW⟩) := by
   rw [mfderiv_flowOf_apply_self hX hxT, ← hXX', mfderiv_flowOf_apply_self hX' hyT]
 
-omit [CompleteSpace E] in
-/-- If the orbit of `x` under a `C¹` field lies in `A` for the times between `-T` and `0`, then
-the orbit of `φ_{-T} x` lies in `A` for the times between `0` and `T`. -/
-theorem mapsTo_flowOf_flowOf_neg
-    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
-    (hxT : (-T, x) ∈ flowDomain X) {A : Set M}
-    (hxA : Set.MapsTo (fun s ↦ flowOf X s x) (Set.uIcc (-T) 0) A) :
-    Set.MapsTo (fun s ↦ flowOf X s (flowOf X (-T) x)) (Set.uIcc 0 T) A := fun s hs ↦ by
-  have hyT : (T, flowOf X (-T) x) ∈ flowDomain X := by
-    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hxT
-  dsimp only
-  rw [(flowOf_add hX hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
-  refine hxA ?_
-  rwa [← Set.mem_preimage, Set.preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
-
 end Field
 
 /-- **Composing two pullbacks that scale two forms by inverse factors.** Let `f : M → M` and
@@ -426,11 +411,9 @@ theorem image_conjugationMap
     rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
     simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hR.1
   · rintro ⟨hy, hyT, x, hxV, hx⟩
-    refine ⟨x, hxV, ?_⟩
-    have hg : (⟨_, hU x⟩ : W) = flowOf X' (-T) y :=
-      Subtype.ext ((congrArg (flowOf X (-T)) hx).trans (flowOf_neg_flowOf hX hyT))
-    rw [conjugationMap_def, hg]
-    simpa only [neg_neg] using flowOf_neg_flowOf hX' hy
+    obtain ⟨x, hxU⟩ := x
+    subst hx
+    exact ⟨_, hxV, conjugationMap_flowOf_flowOf_neg hX hX' hy hyT hxU⟩
 
 /-- The conjugating map is an open map on an open subset of its domain. -/
 theorem isOpenMap_conjugationMap
