@@ -167,9 +167,7 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_ex
   have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
   rw [← hv, ← mul_pow]
   gcongr
-  -- `mvfderiv` reads `mfderiv` through `NormedSpace.fromTangentSpace`, which is the identity of
-  -- `E`, and Mathlib states no lemma for its application.
-  exact h
+  rwa [mvfderiv_apply_eq_mfderiv_apply]
 
 /-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, let `f : M → F` agree
 near `p` with `h ∘ extChartAt I p`, where `h : E → F` is differentiable at `extChartAt I p y` for
