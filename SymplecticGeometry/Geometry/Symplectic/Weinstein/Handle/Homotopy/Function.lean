@@ -53,8 +53,8 @@ whose sublevel set `c₁` is a prescribed one `{θ ≤ c₁}`: here `θ` is smoo
 `X` is gradient-like for `θ` on the compact set `{θ ≤ c₂}`, `θ = f` on `{f < a'}` and near the
 critical points of `θ` in `{θ ≤ c₂}`, `θ > a` on `R` where `f > a`, and `a < a' < c₁ < c₂`. The
 homotopy is fixed on `{f ≤ a}` and off a compact set, stays above `a` on `{f > a}`, ends equal
-to `θ` near `{θ ≤ c₁}`, and keeps the regular values of `f` outside a bounded interval
-`(a, c₄)` regular.
+to `θ` near `{θ ≤ c₁}`, and keeps the regular values of `f` outside `(a, c₄)` regular, for any given
+`c₄ > c₂`.
 
 ## Main results
 
@@ -105,7 +105,7 @@ compact set `f ⁻¹' [a, b]`. Its regular values are moved by the injective rep
 which fixes those outside `(a, b)` (`TauCeti.IsRegularValue.scalar_comp`). That `h ∘ f` is a
 Weinstein structure for such an `h` is `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`.
 
-For the prescribed sublevel set, `κ` is the identity up to `a` and above some `b`, and at least
+For the prescribed sublevel set, `κ` is the identity up to `a` and from `c₄` on, and at least
 `c₂` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`). After the
 homotopy from `f` to `κ ∘ f`, the family is
 `G s = κ ∘ f + s β(θ) (θ - κ ∘ f)`, for an antitone cut-off `β` equal to `1` up to some
@@ -440,18 +440,18 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
 /-- **Changing the function of a Weinstein structure to one with a prescribed sublevel set.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a function
 smooth on `R`, with `X` gradient-like for `θ` near every point `x ∈ R` with `θ x ≤ c₂`. Let
-`a < a' < c₁ < c₂`, such that `{x ∈ R | θ x ≤ c₂}` is compact, `{f < a'} ⊆ R` with `θ = f`
-there, `θ > a` wherever `f > a` on `R`, and `θ = f` near every critical point `x ∈ R` of `θ` with
-`θ x ≤ c₂`. Then there is a Weinstein homotopy `(ω, X, F t)`, with the form and the field fixed,
-such that `F 0 = f`, every `F t` equals `f` on `{f ≤ a}` and off a compact set and is greater than
-`a` on `{f > a}`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set `{F 1 ≤ c₁}` is
-`{x ∈ R | θ x ≤ c₁}`, and for some `c₄` every regular value of `f` outside `(a, c₄)` is a regular
-value of every `F t`. -/
+`a < a' < c₁ < c₂ < c₄`, such that `{x ∈ R | θ x ≤ c₂}` is compact, `{f < a'} ⊆ R` with
+`θ = f` there, `θ > a` wherever `f > a` on `R`, and `θ = f` near every critical point `x ∈ R` of
+`θ` with `θ x ≤ c₂`. Then there is a Weinstein homotopy `(ω, X, F t)`, with the form and the
+field fixed, such that `F 0 = f`, every `F t` equals `f` on `{f ≤ a}` and off a compact set
+and is greater than `a` on `{f > a}`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set
+`{F 1 ≤ c₁}` is `{x ∈ R | θ x ≤ c₁}`, and every regular value of `f` outside `(a, c₄)` is a
+regular value of every `F t`. -/
 theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     (hW : IsWeinsteinStructure ω X f) {R : Set M} (hR : IsOpen R) {θ : M → ℝ}
-    (hθ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ R) {a a' c₁ c₂ : ℝ}
+    (hθ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ R) {a a' c₁ c₂ c₄ : ℝ}
     (hθX : ∀ x ∈ R, θ x ≤ c₂ → IsGradientLikeAt θ X x)
-    (haa' : a < a') (ha'c₁ : a' < c₁) (hc₁₂ : c₁ < c₂)
+    (haa' : a < a') (ha'c₁ : a' < c₁) (hc₁₂ : c₁ < c₂) (hc₂₄ : c₂ < c₄)
     (hK : IsCompact {x ∈ R | θ x ≤ c₂}) (hfR : f ⁻¹' Iio a' ⊆ R)
     (hθf : EqOn θ f (f ⁻¹' Iio a')) (haθ : ∀ x ∈ R, a < f x → a < θ x)
     (hcrit : ∀ x ∈ R, θ x ≤ c₂ → x ∈ criticalPoints 𝓘(ℝ, E) θ → θ =ᶠ[𝓝 x] f) :
@@ -459,7 +459,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       (∀ t x, f x ≤ a → F t x = f x) ∧ (∀ t x, a < f x → a < F t x) ∧
       (∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) f Cᶜ) ∧
       F 1 =ᶠ[𝓝ˢ {x ∈ R | θ x ≤ c₁}] θ ∧ {x | F 1 x ≤ c₁} = {x ∈ R | θ x ≤ c₁} ∧
-      ∃ c₄, ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
         ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hf := hW.isGeneralizedMorse.contMDiff
@@ -470,8 +470,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       m < (1 - u) * p + u * q := by
     simpa using convex_Ioi m hp hq (sub_nonneg.2 hu.2) hu.1 (by ring)
   -- First step: the homotopy from `f` to `κ ∘ f`, for a `κ` that is at least `c₂` from `a'` on.
-  obtain ⟨b, κ, hκ, hκm, hκ', hκa, hκb, hκc⟩ :=
-    Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos haa' c₂
+  set b := c₄
+  obtain ⟨κ, hκ, hκm, hκ', hκa, hκb, hκc⟩ :=
+    Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos haa' (by linarith) hc₂₄
   obtain ⟨hF₁, hF₁f, hF₁reg⟩ := hW.isWeinsteinHomotopy_comp hκ hκ' hκa hκb
   have hWκ : IsWeinsteinStructure ω X (κ ∘ f) := hW.comp_of_eqOn_id hκ hκ' hκa hκb
   have hκid {y : ℝ} (hy : y ∉ Ioo a b) : κ y = y := by
@@ -605,7 +606,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     simp [hG, hkR hx, hβ1 hθx]
   refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, ⟨f ⁻¹' Icc a b ∪ K,
     (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩, ?_, ?_,
-    b, hFreg⟩
+    hFreg⟩
   · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
     · exact hF₁f s x (.inl hx)
     · have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith

@@ -84,7 +84,7 @@ theorem exists_smul_invariant_cutoff (Φ : PartialDiffeomorph 𝓘(ℝ, V) I V M
       g • x ∈ Φ.target ∧ ‖Φ.symm (g • x)‖ = ‖Φ.symm x‖ := by
     obtain ⟨z', hz', hn, hzx⟩ := hΦ g _ (Φ.map_target hx)
     rw [Φ.right_inv hx] at hzx
-    rw [← hzx, Φ.left_inv hz']
+    rw [← hzx, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hz']
     exact ⟨Φ.map_source hz', hn⟩
   -- The radial cut-off of `V` is supported in `closedBall 0 b`.
   have hcb : tsupport (fun z : V ↦ h ‖z‖) ⊆ closedBall 0 b :=

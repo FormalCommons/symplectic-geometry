@@ -17,13 +17,18 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 For a complex-valued function `v` on a finite-dimensional complex normed space with an additive
 Haar measure, integration by parts moves the conjugate Wirtinger derivative from a compactly
 supported `C¹` test function `θ` onto `v`, as long as `v` is `C¹` near the support of `θ`.
+Conjugating gives the same rule for the Wirtinger derivative paired with the conjugate of a
+function.
 
 ## Main results
 
 * `TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`: integration by parts,
   `∫ v * ∂̄θ(e) = -∫ θ * ∂̄v(e)`.
+* `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg`: the conjugate statement for `∂`,
+  `∫ ∂ₑg * conj w = -∫ g * conj (∂̄ₑw)` for `C¹` functions `g`, `w`, one of them compactly
+  supported, through Tau Ceti's `TauCeti.conjWirtingerDeriv_conj_comp_apply`.
 
-The proof applies Tau Ceti's
+The proof of the first applies Tau Ceti's
 `TauCeti.integral_bilinear_fderiv_right_eq_neg_left_of_hasCompactSupport`
 (`TauCeti/Analysis/Calculus/LineDeriv/IntegrationByParts.lean`) in the two real directions `e`
 and `I • e`. The first step, which replaces `v` by a globally `C¹` function agreeing with it near
@@ -36,7 +41,7 @@ the support of `θ`, adapts the proof of that same lemma.
 
 public section
 
-open Complex MeasureTheory
+open Complex ComplexConjugate MeasureTheory
 
 namespace TauCeti
 
@@ -85,6 +90,28 @@ theorem integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul {E : Type*}
     integral_add (hi₂ e) ((hi₂ (I • e)).const_mul I), integral_const_mul, integral_const_mul,
     hibp, hibp]
   ring
+
+/-- **Integration by parts for the Wirtinger derivative against a conjugate.** For `C¹`
+functions `g` and `w`, one of them compactly supported, `∫ ∂ₑg * conj w = -∫ g * conj (∂̄ₑw)`. -/
+theorem integral_wirtingerDeriv_apply_mul_conj_eq_neg {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+    [μ.IsAddHaarMeasure] {g w : E → ℂ} (hg : ContDiff ℝ 1 g) (hw : ContDiff ℝ 1 w)
+    (h : HasCompactSupport g ∨ HasCompactSupport w) (e : E) :
+    ∫ z, wirtingerDeriv g z e * conj (w z) ∂μ =
+      -∫ z, g z * conj (conjWirtingerDeriv w z e) ∂μ := by
+  have hcg : ContDiff ℝ 1 (fun y ↦ conj (g y)) := conjCLE.contDiff.comp hg
+  have key : ∫ z, w z * conjWirtingerDeriv (fun y ↦ conj (g y)) z e ∂μ =
+      -∫ z, conj (g z) * conjWirtingerDeriv w z e ∂μ := by
+    rcases h with hgc | hwc
+    · exact integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul
+        (fun x _ ↦ hw.contDiffAt) hcg (hgc.comp_left (map_zero _)) e
+    · rw [integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul
+        (fun x _ ↦ hcg.contDiffAt) hw hwc e, neg_neg]
+  calc ∫ z, wirtingerDeriv g z e * conj (w z) ∂μ
+      = ∫ z, conj (w z * conjWirtingerDeriv (fun y ↦ conj (g y)) z e) ∂μ := by
+        congr 1; ext z; simp [conjWirtingerDeriv_conj_comp_apply, mul_comm]
+    _ = -∫ z, g z * conj (conjWirtingerDeriv w z e) ∂μ := by
+        rw [integral_conj, key, map_neg, ← integral_conj]; simp
 
 end TauCeti
 
