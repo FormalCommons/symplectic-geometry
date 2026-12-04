@@ -555,7 +555,7 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
   set X : TangentSpace 𝓘(ℝ, E) (ι y) := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.symm (Φ (ι y)) (L (0, u))
   have hX : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) X = L (0, u) := by
     have h1 := Φ.mfderiv_apply_mfderiv_symm_apply (by simp) (Φ.map_source hp) (L (0, u))
-    rwa [PartialDiffeomorph.symm_toPartialEquiv, Φ.toPartialEquiv.left_inv hp] at h1
+    rwa [PartialDiffeomorph.symm_toPartialEquiv, Φ.left_inv hp] at h1
   have hA : A (e y) u = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) (-Jx (ι y) X) := by
     simp only [A, _root_.neg_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.inr_apply, ContinuousLinearEquiv.coe_coe]

@@ -132,8 +132,8 @@ theorem criticalPointChart_target (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
       (fun w ↦ complexToRealEuclidean ι (A.symm w)) ⁻¹'
         ((D.chart k x).target ∩ Metric.ball 0 ρ) := by
   ext w
-  simp +contextual [criticalPointChart_def, (D.chart k x).toPartialEquiv.right_inv,
-    (D.chart k x).toPartialEquiv.map_target]
+  simp +contextual [criticalPointChart_def, (D.chart k x).right_inv,
+    (D.chart k x).map_target]
 
 /-- The inverse of the chart at a critical point sends `w` to the image under the inverse of
 `D.chart k x` of `complexToRealEuclidean ι (A.symm w)`. -/

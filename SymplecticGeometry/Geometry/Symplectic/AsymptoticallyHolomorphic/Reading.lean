@@ -191,7 +191,7 @@ theorem apply_eq_mk_reading_chart {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y,
   obtain ⟨z, hz, rfl⟩ := hy
   have h := D.apply_chart_symm_eq_mk k x s z
   rw [PartialDiffeomorph.symm_toPartialEquiv] at h
-  rw [PartialDiffeomorph.symm_toPartialEquiv, (D.chart k x).toPartialEquiv.right_inv
+  rw [PartialDiffeomorph.symm_toPartialEquiv, (D.chart k x).right_inv
     (D.ball_subset_target hk x hz), h]
 
 /-- The coordinate of a vector `v` of the fibre is the inner product of the vector of
