@@ -62,6 +62,11 @@ Tau Ceti's `TauCeti.mvfderiv_const_smul_field` for constant multiples.
 between two scalar functions that increase along a tangent vector `v` increases along `v` too,
 when `0 ≤ u ≤ 1` at the point and the variation of the weight, `du(v) (ψ - φ)`, is nonnegative
 there. It is the product and sum rules `mvfderiv_fun_mul` and `mvfderiv_fun_add`.
+
+`SymplecticGeometry.mvfderiv_comp_ne_neg_smul` says that if the differential of a scalar
+function `f` is not a negative multiple of that of `φ'` at `x`, the same holds for `g ∘ f` when
+`g : ℝ → ℝ` has positive derivative at `f x`: by Tau Ceti's chain rule
+`TauCeti.mvfderiv_scalar_comp`, its differential is the positive multiple `g' (f x)` of `df`.
 -/
 
 public section
@@ -321,5 +326,29 @@ theorem mvfderiv_add_mul_sub_apply_pos {φ ψ u : M → ℝ} {x : M}
   nlinarith [mul_nonneg (sub_nonneg.2 hu1) hφv.le, mul_nonneg hu0 hψv.le]
 
 end Interpolation
+
+section NegSMul
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- If the differential of `f : M → ℝ` at `x` is not a negative multiple of that of `φ'`, then
+neither is the differential of `g ∘ f`, for `f` differentiable at `x` and `g : ℝ → ℝ`
+differentiable at `f x` with `g' (f x) > 0`. -/
+theorem mvfderiv_comp_ne_neg_smul {f φ' : M → ℝ} {x : M}
+    (hf : MDifferentiableAt I 𝓘(ℝ) f x) {g : ℝ → ℝ} (hg : DifferentiableAt ℝ g (f x))
+    (hg' : 0 < deriv g (f x))
+    (hfφ' : ∀ ν : ℝ, 0 < ν → mvfderiv I f x ≠ -ν • mvfderiv I φ' x) {μ : ℝ} (hμ : 0 < μ) :
+    mvfderiv I (g ∘ f) x ≠ -μ • mvfderiv I φ' x := by
+  rw [TauCeti.mvfderiv_scalar_comp hf hg]
+  intro heq
+  apply hfφ' (μ / deriv g (f x)) (div_pos hμ hg')
+  apply smul_right_injective _ hg'.ne'
+  simp only [heq, smul_smul]
+  congr 1
+  field_simp
+
+end NegSMul
 
 end SymplecticGeometry
