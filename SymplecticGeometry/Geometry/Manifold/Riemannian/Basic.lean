@@ -59,6 +59,10 @@ through the comparison above.
 * `Bundle.ContinuousRiemannianMetric.exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le`: the
   same, for `h` that is `C¹` at the image of `p`, with `‖dh‖` bounded near that image by
   continuity.
+* `Bundle.ContinuousRiemannianMetric.exists_eventually_comp_eq_comp_extChartAt`: near `p`, a map
+  `Λ ∘ extChartAt I p` lifts through an open partial homeomorphism `P` to
+  `P.symm ∘ Λ ∘ extChartAt I p`, whose derivative `g` bounds once that of `P.symm ∘ Λ` is
+  bounded near the image of `p`.
 -/
 
 public section
@@ -215,6 +219,33 @@ theorem exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le
     hχ.eventually ((hh.continuousAt_fderiv (by simp)).norm.eventually
       (gt_mem_nhds (lt_add_one _)))] with y hhy hBy
   exact ⟨hhy.differentiableAt (by simp), hBy.le⟩
+
+/-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, let `P` be an open
+partial homeomorphism from `F` to `F'` and `Λ : E → F'` be continuous at `extChartAt I p p`, with
+`Λ (extChartAt I p p) ∈ P.target`. Suppose that, for every `y` near `p`, `P.symm ∘ Λ` is
+differentiable at `extChartAt I p y` with derivative there of norm at most `B`. Then the map
+`G = P.symm ∘ Λ ∘ extChartAt I p` lifts `Λ ∘ extChartAt I p` through `P` near `p`: `G x` tends to
+`P.symm (Λ (extChartAt I p p))` as `x` tends to `p`, and there is `K ≥ 0` such that, for every `x`
+near `p`, `P (G x) = Λ (extChartAt I p x)`, `G` is differentiable at `x`, and
+`‖dG_x v‖ ^ 2 ≤ K * g_x(v, v)` for every `v`. -/
+theorem exists_eventually_comp_eq_comp_extChartAt
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) {p : M}
+    {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace F']
+    (P : OpenPartialHomeomorph F F') {Λ : E → F'} (hΛ : ContinuousAt Λ (extChartAt I p p))
+    (hΛp : Λ (extChartAt I p p) ∈ P.target) {B : ℝ}
+    (hB : ∀ᶠ y in 𝓝 p, DifferentiableAt ℝ (P.symm ∘ Λ) (extChartAt I p y) ∧
+      ‖fderiv ℝ (P.symm ∘ Λ) (extChartAt I p y)‖ ≤ B) :
+    Tendsto (P.symm ∘ Λ ∘ extChartAt I p) (𝓝 p) (𝓝 (P.symm (Λ (extChartAt I p p)))) ∧
+      ∃ K ≥ 0, ∀ᶠ x in 𝓝 p, P ((P.symm ∘ Λ ∘ extChartAt I p) x) = Λ (extChartAt I p x) ∧
+        MDifferentiableAt I 𝓘(ℝ, F) (P.symm ∘ Λ ∘ extChartAt I p) x ∧
+        ∀ v : TangentSpace I x,
+          ‖mvfderiv I (P.symm ∘ Λ ∘ extChartAt I p) x v‖ ^ 2 ≤ K * g.inner x v v := by
+  have hΛχ : ContinuousAt (Λ ∘ extChartAt I p) p := hΛ.comp (continuousAt_extChartAt p)
+  obtain ⟨K, hK, hKG⟩ :=
+    g.exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le_of_norm_fderiv_le hB
+  refine ⟨((P.continuousAt_symm hΛp).comp (f := Λ ∘ extChartAt I p) hΛχ).tendsto, K, hK, ?_⟩
+  filter_upwards [hKG, hΛχ.eventually (P.open_target.eventually_mem hΛp)] with x hx hxP
+  exact ⟨P.right_inv hxP, hx⟩
 
 end Bundle.ContinuousRiemannianMetric
 
