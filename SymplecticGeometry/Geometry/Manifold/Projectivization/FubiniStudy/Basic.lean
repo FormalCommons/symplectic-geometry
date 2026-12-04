@@ -22,6 +22,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 
 /-!
 # The Fubini–Study form of `ℂPⁿ`
@@ -177,11 +178,9 @@ theorem fubiniStudyPrimitive_eq :
     ContinuousAlternatingMap.smul_apply,
     SmoothAlmostComplexStructure.covectorComplexStructure_apply_vec,
     mextDerivₗ_fubiniStudyPotential_apply, fubiniStudyPrimitive_apply]
-  have hJ := SmoothAlmostComplexStructure.ofComplexManifold_apply (E := Fin (n + 1) → ℂ) z v
   have hI := inner_complexToRealEuclidean_I_smul (z : Fin (n + 1) → ℂ) v
-  -- `covectorComplexStructure_apply_vec` leaves `J z v` as an application of `fun x ↦ J x`.
-  beta_reduce at hJ hI ⊢
-  rw [hJ, ← inner_complexToRealEuclidean]
+  rw [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace,
+    ← inner_complexToRealEuclidean]
   -- `simp only` matches `hI` up to the identification of `v` with a vector of `Fin (n + 1) → ℂ`.
   simp only [hI]
   field_simp
