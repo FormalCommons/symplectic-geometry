@@ -66,6 +66,9 @@ with `d dσ = 0`, the chain rule for `f ∘ g`, and Cartan's formula for the tim
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.2
   (the symplectic connected sum: Exercise 7.2.1 and Lemma 7.2.2).
+* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2012, Chapter 14
+  (naturality of the exterior derivative, the Leibniz rule and Cartan's formula, used for
+  `mextDeriv_sliceAlong_apply`).
 -/
 
 public section
