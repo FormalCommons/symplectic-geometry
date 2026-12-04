@@ -14,6 +14,7 @@ public import TauCeti.Topology.Maps.Proper.Metric
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
@@ -109,10 +110,7 @@ theorem mextDerivₗ_covectorComplexStructure_apply_toEndomorphism (f : C^∞⟮
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x
         ![v, (ofComplexManifold E M).toEndomorphism x w] =
       4 * (manifoldLeviForm E f x v w).re := by
-  -- The complex structure is multiplication by `I` on the tangent space `E`.
-  have hJ : (ofComplexManifold E M).toEndomorphism x w = Complex.I • (show E from w) :=
-    ofComplexManifold_apply (E := E) x w
-  rw [hJ]
+  rw [toEndomorphism_ofComplexManifold_apply]
   exact mextDerivₗ_covectorComplexStructure_apply_I_smul f x v w
 
 /-- **Strict plurisubharmonicity is positivity of `ω_f`.** A smooth real function `f` on a complex
@@ -136,11 +134,9 @@ theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂ {f : C^�
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x v
       ((ofComplexManifold E M).toEndomorphism x v) := by
-  -- The complex structure is multiplication by `I` on the tangent space `E`.
-  have hJ : (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
-    ofComplexManifold_apply (E := E) x v
-  rw [SmoothBundleForm.eval₂_apply, hJ]
-  exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hf v hv
+  rw [SmoothBundleForm.eval₂_apply, mextDerivₗ_covectorComplexStructure_apply_toEndomorphism]
+  have := isManifoldStrictlyPlurisubharmonicAt_iff.1 hf v hv
+  positivity
 
 /-- **Strict plurisubharmonicity gives positivity of `ω_f` on `(v, J v)`, as a bilinear form.** If
 a smooth real function `f` on a complex manifold is strictly plurisubharmonic at `x`, then the
@@ -163,15 +159,11 @@ theorem isKahler_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) (ofComplexManifold E M) := by
   have hω := coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm (u := f)
     (SmoothForm.ofFunction f) fun y ↦ congrFun (SmoothForm.ofFunction_apply_zero f) y
-  -- Each tangent space is `E`, on which the complex structure is multiplication by `I`.
-  have hJ (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
-      (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
-    ofComplexManifold_apply (E := E) x v
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2
     ⟨SmoothForm.isClosed_mextDerivₗ _, ⟨SmoothTwoForm.invariant_iff.2 fun x v w ↦ ?_,
       SmoothTwoForm.tames_iff.2 fun x _ hv ↦ (hf x).pos_eval₂ hv⟩⟩
   simp only [SmoothBundleForm.eval₂_apply]
-  rw [hJ, hJ, hω]
+  rw [toEndomorphism_ofComplexManifold_apply, toEndomorphism_ofComplexManifold_apply, hω]
   simpa using ddbarForm_apply_I_smul (E := E) f x v w
 
 /-- **Strict plurisubharmonicity at a point makes `ω_f` nondegenerate there.** If a smooth real

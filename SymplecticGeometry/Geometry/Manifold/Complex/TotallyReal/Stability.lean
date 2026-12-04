@@ -38,11 +38,13 @@ their closeness is assumed.
   holomorphic chart `e`, the tangent image of a map `f` is maximal totally real exactly when the
   range of the derivative of `e ∘ f` is maximal totally real for multiplication by `i`. The real
   derivative of a holomorphic chart is a real linear isomorphism that commutes with `i`.
+* `MDifferentiableAt.isTotallyReal_range_fderiv_chart_comp`: the same transport through the chart
+  for total reality that need not be maximal, in one direction.
 * `MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp`: for `φ : ℝⁿ → M`, `n`
   the complex dimension of `M`, with maximal totally real tangent image at `x₀`, read in a
   holomorphic chart followed by a complex-linear `L : E ≃ ℂⁿ`, the complex-linear extension of
-  the derivative at `x₀` is invertible. By the previous result the range of the derivative is
-  maximal totally real for `i`, so the derivative is injective
+  the derivative at `x₀` is invertible. By the transport through the chart above, the range of
+  the derivative is maximal totally real for `i`, so the derivative is injective
   (`TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`), and `L` keeps the range
   totally real (`TauCeti.IsTotallyReal.map`).
 * `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`: the stability theorem. On each `C k`
@@ -111,6 +113,39 @@ theorem MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_co
     rw [hr]
     -- `hr` identifies the two submodules of `E` up to the definition of the tangent space.
     exact Iff.rfl
+
+/-- In a holomorphic chart `e` of a complex manifold `M` whose source contains `f x`, if the
+tangent image at `x` of a real map `f`, differentiable at `x`, is totally real for the complex
+structure of `M`, then the range of the derivative at `x` of `e ∘ f` is totally real for
+multiplication by `i` on `E`. -/
+theorem MDifferentiableAt.isTotallyReal_range_fderiv_chart_comp
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) {f : F → M} {x : F}
+    (hx : f x ∈ e.source) (hf : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) f x)
+    (hL : IsTotallyReal ((ofComplexManifold E M).toEndomorphism (f x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x).toLinearMap)) :
+    IsTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
+      (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
+  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x) := mdifferentiableAt_atlas he hx
+  have hC : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) e (f x) := mdifferentiableAt_atlas he hx
+  obtain ⟨D, hD⟩ :=
+    isInvertible_mfderiv_chart (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
+  have key (v : F) : fderiv ℝ (e ∘ f) x v = D (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x v) := by
+    rw [fderiv_comp_apply_eq_mfderiv hR hf, ← hD, ContinuousLinearEquiv.coe_coe]
+  have hr : LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap =
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x).toLinearMap).map
+        D.toLinearEquiv.toLinearMap := by
+    -- As in the maximal case above: the two sides live in `E`, which is the tangent space at
+    -- `e (f x)` by definition, so `simp` sees no common form for them.
+    ext w
+    exact ⟨fun ⟨y, hy⟩ ↦ ⟨_, ⟨y, rfl⟩, (key y).symm.trans hy⟩,
+      fun ⟨_, ⟨y, hy⟩, hw⟩ ↦ ⟨y, (key y).trans (hy ▸ hw)⟩⟩
+  rw [hr]
+  refine hL.map D.injective (LinearMap.ext fun v ↦ ?_)
+  have h := hC.mfderiv_ofComplexManifold_apply v
+  simp only [toEndomorphism_ofComplexManifold, ← hD] at h ⊢
+  -- The tangent spaces of `M` and of `E` are `E`, by definition, and `D` acts on them as on `E`.
+  exact h
 
 /-- Let `φ : ℝⁿ → M` be differentiable at `x₀`, with `n` the complex dimension of `M`, and read
 it in a holomorphic chart `e` at `φ x₀`, followed by a complex-linear isomorphism

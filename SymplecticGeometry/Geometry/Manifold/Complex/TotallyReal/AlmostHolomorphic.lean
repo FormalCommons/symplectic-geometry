@@ -78,7 +78,7 @@ in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean
   (`SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`),
   the imaginary coordinate is controlled by `ρ₀` through the lower bound above, applied to the
   complexification read back in `M`, and `g` controls the chart derivative near `φ x₀`
-  (`Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le`).
+  (`Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le`).
 
 ## References
 
@@ -456,7 +456,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   obtain ⟨P, hP, hz₀P, -, -⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
     hΨ.contDiffOn isOpen_univ (mem_univ z₀) (by simp) hA
   -- Near `p`, `g` bounds the derivative of the chart.
-  obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le p
+  obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
   rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at hB
   obtain ⟨T, hTB, hTo, hpT⟩ := _root_.mem_nhds_iff.1 hB
   set S' := S ∩ P.source ∩ interior U₂ ∩ Metric.ball z₀ 1

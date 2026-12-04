@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -679,13 +680,10 @@ private theorem isGradientLikeAt_isotropicLiftField_modelDisc_of_eq_zero
   have hDY := hY.continuous_fderiv one_ne_zero
   have hPx : ∀ᶠ x in 𝓝 x₀, ∀ y, c₁ / 2 * ‖y‖ ^ 2 ≤ P y (y - (fderiv ℝ Y x).adjoint y) := by
     set T := fun B : EuclideanSpace ℝ (Fin k) →L[ℝ] EuclideanSpace ℝ (Fin k) ↦
-      ((ContinuousLinearMap.compL ℝ (EuclideanSpace ℝ (Fin k)) (EuclideanSpace ℝ (Fin k))
-        ℝ).flip B).comp P
+      P.bilinearComp (ContinuousLinearMap.id ℝ _) B
     have hT (B : EuclideanSpace ℝ (Fin k) →L[ℝ] EuclideanSpace ℝ (Fin k)) (u v) :
         T B u v = P u (B v) := by simp [T]
-    have hTc : Continuous T :=
-      (ContinuousLinearMap.compL ℝ (EuclideanSpace ℝ (Fin k)) (EuclideanSpace ℝ (Fin k))
-        ℝ).flip.continuous.clm_comp continuous_const
+    have hTc : Continuous T := continuous_const.clm_bilinearComp continuous_const continuous_id
     have h := (isCompact_singleton (x := ())).eventually_forall_mul_norm_sq_le
       (b := fun q ↦ T q.2) (hTc.comp continuous_snd).continuousOn
       (mem_univ (ContinuousLinearMap.id ℝ _ - A₀.adjoint)) (half_lt_self hc₁)

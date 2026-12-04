@@ -46,7 +46,7 @@ through the comparison above.
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
   compact set, it is bounded below there.
-* `Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le`: for a
+* `Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le`: for a
   continuous Riemannian metric `g`, given as data rather than as an instance, the derivative of
   the extended chart at `p` is bounded near `p` by `g`. It installs `g` as the fibre metric and
   applies Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
@@ -144,10 +144,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 extended chart at `p` is bounded near `p`, measured by `g` on the tangent spaces of `M` and by
 the norm of `E`: there is `C > 0` with `‖d(extChartAt I p)_y v‖ ^ 2 ≤ C * g_y(v, v)` for every
 `y` near `p` and every `v`. -/
-theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le
+theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le
     (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) (p : M) :
     ∃ C > 0, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace I y,
-      ‖(show E from mfderiv I 𝓘(ℝ, E) (extChartAt I p) y v)‖ ^ 2 ≤ C * g.inner y v v := by
+      ‖mvfderiv I (extChartAt I p) y v‖ ^ 2 ≤ C * g.inner y v v := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     instIsContinuousRiemannianBundle g
@@ -162,6 +162,8 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_ext
   have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
   rw [← hv, ← mul_pow]
   gcongr
+  -- `mvfderiv` reads `mfderiv` through `NormedSpace.fromTangentSpace`, which is the identity of
+  -- `E`, and Mathlib states no lemma for its application.
   exact h
 
 end ExtChartAt
