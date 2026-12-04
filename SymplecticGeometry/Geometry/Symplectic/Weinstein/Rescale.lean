@@ -12,6 +12,9 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
+import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
+import TauCeti.Geometry.Manifold.MFDeriv.Exp
+import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 
 /-!
 # Rescaling the Liouville form of a Weinstein structure
@@ -40,6 +43,14 @@ when `f` is a Stein function, this lets a construction end at the function `exp 
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`: the homotopy
   from `f` to `κ ∘ f`, with the form and the field fixed, for an unbounded `κ`; the moved levels
   `(1 - s) v k + s κ (v k)` of regular values `v k` of `f` are a regular barrier of it.
+* `SymplecticGeometry.isWeinsteinStructure_rescale_of_isCompleteVectorField`: the rescaling of a
+  triple with every property of a Weinstein structure but completeness, when the rescaled field is
+  complete; both results below and `rescale` are cases of it.
+* `SymplecticGeometry.IsWeinsteinStructure.of_rescale_exp_comp`: for such a triple `(ω, X, f)`,
+  rescaling by `exp ∘ f` gives a Weinstein structure, with no completeness of `X` assumed.
+* `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp`: rescaling each member of a Weinstein
+  homotopy by `exp ∘ f_t` gives a Weinstein homotopy with the same functions, hence the same
+  regular barriers.
 
 ## Implementation notes
 
@@ -75,13 +86,23 @@ function from `φ` to `exp ∘ φ`, follow the maintainer's addendum to the prop
 of this repository,
 <https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 
+For `h = exp ∘ f` the rescaled field is `(1 + df(X))⁻¹ X`, complete by
+`SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp` since `f` is proper. In a
+homotopy, the factor `(1 + df_t(X_t))⁻¹` is jointly smooth by Tau Ceti's
+`ContMDiff.contMDiff_totalSpaceMk_mvfderiv_uncurry`, and the forms are a smooth family since
+contraction, multiplication by a jointly smooth function and the exterior derivative preserve
+smooth families (`SymplecticGeometry.IsSmoothFamily.interiorₗ`,
+`SymplecticGeometry.IsSmoothFamily.funSMul_family`, `SymplecticGeometry.IsSmoothFamily.mextDeriv`).
+The plan of this rescaling follows the same addendum.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i), Remark 12.2 (a) and Corollary 12.3 (i): rescaling the Liouville form of a
   Weinstein structure by a positive function that does not decrease along the Liouville field.
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Remark 11.16: the exponential reparametrization of a Stein function.
+  Remark 11.16: the exponential reparametrization of a Stein function, which also makes the
+  Liouville field complete.
 -/
 
 public section
@@ -97,10 +118,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
 
 
-namespace IsWeinsteinStructure
-
 variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯}
   {f : M → ℝ} {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯}
+
+/-- **Rescaling a Weinstein structure, given completeness of the rescaled field.** Let `ω` be
+symplectic, `X` a Liouville field of `ω`, and `f` a proper generalized Morse function, bounded
+below, for which `X` is gradient-like. Let `h` be a smooth positive function with `dh(X) ≥ 0`
+such that the field `(h / (h + dh(X))) X` is complete. Then that field, the form `d(h ι_X ω)` and
+`f` form a Weinstein structure. The field `X` itself need not be complete. -/
+theorem isWeinsteinStructure_rescale_of_isCompleteVectorField [T2Space M] (hω : ω.IsSymplectic)
+    (hL : IsLiouvilleVectorField ω.val X) (hp : IsProperMap f) (hb : BddBelow (Set.range f))
+    (hm : IsGeneralizedMorse E f) (hg : IsGradientLike f X) (hpos : ∀ x, 0 < h x)
+    (hX : ∀ x, 0 ≤ mvfderiv 𝓘(ℝ, E) h x (X x)) (hc : IsCompleteVectorField (rescaledField X h)) :
+    IsWeinsteinStructure (rescaledForm ω X h) (rescaledField X h) f := by
+  have hden (x : M) : 0 < h x + mvfderiv 𝓘(ℝ, E) h x (X x) := by
+    linarith [hpos x, hX x]
+  have hne (x : M) : h x + mvfderiv 𝓘(ℝ, E) h x (X x) ≠ 0 := (hden x).ne'
+  -- The factor `a = h / (h + dh(X))` is continuous and positive.
+  have ha : Continuous fun x ↦ h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x)) :=
+    (contMDiff_div_self_add_mvfderiv hne).continuous
+  have ha₀ (x : M) : 0 < h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x)) := div_pos (hpos x) (hden x)
+  exact
+    { isSymplectic := isSymplectic_rescaledForm hω hL (fun x ↦ (hpos x).ne') hne
+      contMDiff_field := contMDiff_rescaledField hne
+      isLiouvilleVectorField := isLiouvilleVectorField_rescaledField hω.isClosed hL hne
+      isCompleteVectorField := hc
+      isProperMap := hp
+      bddBelow := hb
+      isGeneralizedMorse := hm
+      isGradientLike := rescaledField_def X h ▸ hg.smul ha ha₀ }
+
+namespace IsWeinsteinStructure
 
 /-- **Rescaling the Liouville form of a Weinstein structure.** If `(ω, X, f)` is a Weinstein
 structure and `h` is a smooth positive function with `dh(X) ≥ 0`, then the form `d(h ι_X ω)` and
@@ -110,27 +158,35 @@ theorem rescale [T2Space M] (hW : IsWeinsteinStructure ω X f) (hpos : ∀ x, 0 
     IsWeinsteinStructure (rescaledForm ω X h) (rescaledField X h) f := by
   have hden (x : M) : 0 < h x + mvfderiv 𝓘(ℝ, E) h x (X x) := by
     linarith [hpos x, hX x]
-  have hne (x : M) : h x + mvfderiv 𝓘(ℝ, E) h x (X x) ≠ 0 := (hden x).ne'
   -- The factor `a = h / (h + dh(X))` is smooth, with values in `(0, 1]`.
   have ha : Continuous fun x ↦ h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x)) :=
-    (contMDiff_div_self_add_mvfderiv hne).continuous
+    (contMDiff_div_self_add_mvfderiv fun x ↦ (hden x).ne').continuous
   have ha₀ (x : M) : 0 < h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x)) := div_pos (hpos x) (hden x)
   have ha₁ (x : M) : h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x)) ≤ 1 :=
     (div_le_one (hden x)).2 (by linarith [hX x])
-  have hY : rescaledField X h = fun x ↦ (h x / (h x + mvfderiv 𝓘(ℝ, E) h x (X x))) • X x :=
-    rescaledField_def X h
-  exact
-    { isSymplectic := isSymplectic_rescaledForm hW.isSymplectic hW.isLiouvilleVectorField
-        (fun x ↦ (hpos x).ne') hne
-      contMDiff_field := contMDiff_rescaledField hne
-      isLiouvilleVectorField := isLiouvilleVectorField_rescaledField hW.isSymplectic.isClosed
-        hW.isLiouvilleVectorField hne
-      isCompleteVectorField := hY ▸ hW.isCompleteVectorField.smul_of_pos_of_le
-        (hW.contMDiff_field.of_le (by simp)) ha ha₀ ha₁
-      isProperMap := hW.isProperMap
-      bddBelow := hW.bddBelow
-      isGeneralizedMorse := hW.isGeneralizedMorse
-      isGradientLike := hY ▸ hW.isGradientLike.smul ha ha₀ }
+  exact isWeinsteinStructure_rescale_of_isCompleteVectorField hW.isSymplectic
+    hW.isLiouvilleVectorField hW.isProperMap hW.bddBelow hW.isGeneralizedMorse hW.isGradientLike
+    hpos hX (rescaledField_def X h ▸ hW.isCompleteVectorField.smul_of_pos_of_le
+      (hW.contMDiff_field.of_le (by simp)) ha ha₀ ha₁)
+
+/-- **Rescaling by `exp ∘ f` gives a Weinstein structure, without completeness.** Let `ω` be
+symplectic, `X` a Liouville field of `ω`, and `f` a proper generalized Morse function, bounded
+below, for which `X` is gradient-like. For `h = exp ∘ f`, the form `d(h ι_X ω)`, the field
+`(1 + df(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`) and `f` form a Weinstein
+structure. The field `X` need not be complete. -/
+theorem of_rescale_exp_comp [T2Space M] (hω : ω.IsSymplectic)
+    (hL : IsLiouvilleVectorField ω.val X) (hp : IsProperMap f) (hb : BddBelow (Set.range f))
+    (hm : IsGeneralizedMorse E f) (hg : IsGradientLike f X) (hh : ⇑h = Real.exp ∘ f) :
+    IsWeinsteinStructure (rescaledForm ω X h) (rescaledField X (Real.exp ∘ f)) f := by
+  rw [← hh]
+  have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hm.contMDiff.mdifferentiable (by simp)
+  refine isWeinsteinStructure_rescale_of_isCompleteVectorField hω hL hp hb hm hg
+    (fun x ↦ by rw [hh]; exact Real.exp_pos _) (fun x ↦ ?_) ?_
+  · rw [hh, Function.comp_def, mvfderiv_exp (hfd x), smul_apply, smul_eq_mul]
+    exact mul_nonneg (Real.exp_pos _).le (hg.mvfderiv_apply_nonneg x)
+  · rw [hh]
+    exact isCompleteVectorField_rescaledField_exp_comp X.contMDiff hm.contMDiff hp
+      hg.mvfderiv_apply_nonneg
 
 /-- **Rescaling the Liouville form is a Weinstein homotopy.** If `(ω, X, f)` is a Weinstein
 structure and `h` is a smooth positive function with `dh(X) ≥ 0`, then rescaling by
@@ -274,6 +330,41 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
 end Reparametrize
 
 end IsWeinsteinStructure
+
+/-- **Rescaling a Weinstein homotopy by `exp ∘ f_t`.** Let `(ω_t, X_t, f_t)` be a Weinstein
+homotopy, and `h_t = exp ∘ f_t`. Rescaling each member by `h_t` gives a Weinstein homotopy, with
+the forms `d(h_t ι_{X_t} ω_t)`, the fields `(1 + df_t(X_t))⁻¹ X_t`
+(`SymplecticGeometry.rescaledField_exp_comp_apply`), and the same functions `f_t`, so the same
+regular barriers. -/
+theorem IsWeinsteinHomotopy.rescale_exp_comp [T2Space M]
+    {ω : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M}
+    {X : unitInterval → Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯}
+    {f : unitInterval → M → ℝ} (hH : IsWeinsteinHomotopy ω (fun t ↦ X t) f)
+    {h : unitInterval → C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯} (hh : ∀ t, ⇑(h t) = Real.exp ∘ f t) :
+    IsWeinsteinHomotopy (fun t ↦ rescaledForm (ω t) (X t) (h t))
+      (fun t ↦ rescaledField (X t) (Real.exp ∘ f t)) f := by
+  have hF := hH.contMDiff_function
+  -- The derivative of `f t` along `X t` is jointly smooth in `(t, x)`.
+  have hd : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦
+      mvfderiv 𝓘(ℝ, E) (f p.1) p.2 (X p.1 p.2) := fun p ↦
+    ((hF.of_le (by simp) : ContMDiff _ _ ((⊤ : ℕ∞) + 1) (Function.uncurry f)
+      ).contMDiff_totalSpaceMk_mvfderiv_uncurry p).clm_bundle_apply_scalar (hH.contMDiff_field p)
+  refine ⟨?_, ?_, hF, fun t ↦ ?_, hH.exists_isRegularBarrier⟩
+  · have hhs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦
+        h p.1 p.2 :=
+      (Real.contDiff_exp.contMDiff.comp hF).congr fun p ↦ by rw [hh]; rfl
+    simp only [rescaledForm_def]
+    exact ((hH.isSmoothFamily.interiorₗ hH.contMDiff_field).funSMul_family h hhs).mextDeriv
+  · have hc : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦
+        (1 + mvfderiv 𝓘(ℝ, E) (f p.1) p.2 (X p.1 p.2))⁻¹ :=
+      (contMDiff_const.add hd).inv₀ fun p ↦ (add_pos_of_pos_of_nonneg one_pos
+        ((hH.isWeinsteinStructure p.1).isGradientLike.mvfderiv_apply_nonneg p.2)).ne'
+    refine (hc.smul_totalSpace hH.contMDiff_field).congr fun p ↦ ?_
+    rw [rescaledField_exp_comp_apply _ ((hH.isWeinsteinStructure p.1).isGeneralizedMorse.contMDiff
+      |>.mdifferentiable (by simp) p.2)]
+  · have hW := hH.isWeinsteinStructure t
+    exact IsWeinsteinStructure.of_rescale_exp_comp hW.isSymplectic hW.isLiouvilleVectorField
+      hW.isProperMap hW.bddBelow hW.isGeneralizedMorse hW.isGradientLike (hh t)
 
 end SymplecticGeometry
 

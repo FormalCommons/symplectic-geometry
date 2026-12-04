@@ -17444,7 +17444,7 @@ The rows.
   (`Geometry/Manifold/ContMDiff/EventualValue.lean`); `J ∞` of row 20g
   is built on the same construction. 400 lines.
 - **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
-  `isCompleteVectorField_rescaledField_exp_comp`: for a smooth field `X`
+  `isCompleteVectorField_rescaledField_exp_comp` (`Liouville/Rescale.lean`): for a smooth field `X`
   and a smooth proper `f` with `0 ≤ df(X)`, the field
   `rescaledField X (exp ∘ f)` is complete, with no completeness of `X`
   assumed; with `rescaledField_exp_comp_apply` (the field is
@@ -17470,7 +17470,7 @@ The rows.
   are local, read through the maps `IntegrableModel.map` from the
   models on the `O i`);
   `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
-  and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
+  and `κ'' ≥ 0` on an open set that holds `f '' O`, the rescaling by `κ' ∘ f` is
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
   composition formulas of issue 3); and the almost complex structure
   that is the eventual value of a sequence `J k` that is eventually

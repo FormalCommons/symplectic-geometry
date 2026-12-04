@@ -19,6 +19,9 @@ import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorField.Constant
+import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -50,7 +53,18 @@ The lift of a solution through its clock is
 the lift is an integral curve exactly when the curve is a solution; and
 `TauCeti.contMDiffAt_timeDependentSuspensionField` is the pointwise form of Tau Ceti's
 `TauCeti.contMDiff_timeDependentSuspensionField`, whose proof, through
-`TauCeti.contMDiff_const_prod_field`, it follows.
+`TauCeti.contMDiff_const_prod_field`, it follows. When the suspension is complete, the curves of
+the flow, lifted through their clocks, are integral curves of the suspension for all times
+(`TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`).
+
+Let `Φ : ℝ × M → ℝ` be a differentiable function whose derivative along the suspension `(1, X)`
+vanishes on an open set containing the band `|Φ| < δ` over `[a, b]`. Then `Φ` is constant on
+`[a, b]` along each lifted flow curve that meets the band at a time of `[a, b]`
+(`TauCeti.apply_timeDependentFlowOf_eq_of_abs_lt`): it is locally constant by Tau Ceti's
+`IsMIntegralCurveOn.apply_eq_of_mvfderiv_apply_eq_zero` wherever the curve lies in that set, and
+connectedness of `[a, b]` finishes. With the intermediate value theorem it follows that the sign
+of `Φ` is the same at all times of `[a, b]` along every such curve
+(`TauCeti.apply_timeDependentFlowOf_nonpos_iff`).
 
 A time-dependent field on `M × N` that vanishes outside a compact set and has no component along
 `N` on a level `M × {y}` induces a field on `M`, to which the inclusion `x ↦ (x, y)` relates it;
@@ -98,6 +112,8 @@ neighbourhood of `a₀` with the interval.
   integral curve of the suspension, and the suspension of a field `C^n` at a point is `C^n` there.
 * `TauCeti.isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff`: a curve solves the
   equation on a set of times if and only if its lift is an integral curve of the suspension there.
+* `TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`: for a complete suspension, the curves of
+  the flow, lifted through their clocks, are integral curves of the suspension.
 * `TauCeti.timeDependentFlowOf_eq_of_hasMFDerivWithinAt`: uniqueness of solutions on a
   preconnected set of times.
 * `TauCeti.timeDependentFlowOf_snd_eq_of_forall_snd_eq_zero`: a flow tangent to a level
@@ -247,6 +263,20 @@ open Set
 variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
   {X : ℝ → (x : M) → TangentSpace I x} {s t : ℝ}
 
+/-- **The curves of a complete time-dependent flow, lifted through their clocks.** If the
+suspension of a `C¹` time-dependent vector field `X` is complete, then for every initial time `s`
+and point `x`, the curve `r ↦ (r, timeDependentFlowOf X s r x)` is an integral curve of the
+suspension of `X`, defined for all times. -/
+theorem isMIntegralCurve_prodMk_timeDependentFlowOf
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    (hc : IsCompleteVectorField (timeDependentSuspensionField X)) (s : ℝ) (x : M) :
+    IsMIntegralCurve (fun r ↦ (r, timeDependentFlowOf X s r x))
+      (timeDependentSuspensionField X) := fun _ ↦
+  hasMFDerivWithinAt_univ.1 (hasMFDerivWithinAt_prodMk_timeDependentSuspensionField
+    (hasMFDerivAt_timeDependentFlowOf hX
+      (mem_timeDependentFlowDomain.2 (hc.mem_flowDomain _ _))).hasMFDerivWithinAt)
+
 /-- **Uniqueness of solutions on a preconnected set of times.** Let `X` be a `C¹` time-dependent
 vector field whose suspension is complete. A curve `γ` that solves `γ' u = X u (γ u)` on a
 preconnected `S ⊆ ℝ`, with derivatives within `S`, such as one-sided derivatives at the ends of a
@@ -263,16 +293,90 @@ theorem timeDependentFlowOf_eq_of_hasMFDerivWithinAt
   -- A solution, lifted through its clock, is an integral curve of the suspension.
   have h₁ : IsMIntegralCurveOn (fun r ↦ (r, γ r)) (timeDependentSuspensionField X) S :=
     isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff.2 hγ
-  have h₂ : IsMIntegralCurveOn (fun r ↦ (r, timeDependentFlowOf X s r (γ s)))
-      (timeDependentSuspensionField X) S := fun u _ ↦
-    hasMFDerivWithinAt_prodMk_timeDependentSuspensionField (hasMFDerivAt_timeDependentFlowOf hX
-      (mem_timeDependentFlowDomain.2 (hc.mem_flowDomain _ _))).hasMFDerivWithinAt
+  have h₂ := (isMIntegralCurve_prodMk_timeDependentFlowOf hX hc s (γ s)).isMIntegralCurveOn S
   have heq := h₂.eqOn_of_isPreconnected h₁ hS hs
     (fun _ _ ↦ (contMDiff_timeDependentSuspensionField hX).contMDiffAt)
     (by simp [timeDependentFlowOf_self]) ht
   exact congrArg Prod.snd heq
 
 end Icc
+
+/-! ### Functions conserved along the flow near a band -/
+
+section Conservation
+
+open Set Topology
+
+variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+  {X : ℝ → (x : M) → TangentSpace I x}
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+    (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+  (hc : IsCompleteVectorField (timeDependentSuspensionField X))
+  {Φ : ℝ × M → ℝ} (hΦ : MDifferentiable (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, ℝ) Φ) {U : Set (ℝ × M)}
+  (hU : IsOpen U)
+  (hΦU : ∀ p ∈ U, mvfderiv (𝓘(ℝ, ℝ).prod I) Φ p (timeDependentSuspensionField X p) = 0)
+  {a b δ : ℝ} (hδU : ∀ p : ℝ × M, p.1 ∈ Icc a b → |Φ p| < δ → p ∈ U)
+include hX hc hΦ hU hΦU hδU
+
+/-- **Conservation in a band.** Let `X` be a `C¹` time-dependent vector field with complete
+suspension, and `Φ : ℝ × M → ℝ` a differentiable function whose derivative along the suspension
+`(1, X)` vanishes on an open set `U` containing the band `{(t, x) | t ∈ [a, b], |Φ (t, x)| < δ}`.
+If the curve `t ↦ (t, timeDependentFlowOf X r t x)` meets the band at a time `s ∈ [a, b]`, then
+`Φ` takes the same value along it at every time of `[a, b]`. -/
+theorem apply_timeDependentFlowOf_eq_of_abs_lt (r : ℝ) (x : M) {s t : ℝ} (hs : s ∈ Icc a b)
+    (ht : t ∈ Icc a b) (hsδ : |Φ (s, timeDependentFlowOf X r s x)| < δ) :
+    Φ (t, timeDependentFlowOf X r t x) = Φ (s, timeDependentFlowOf X r s x) := by
+  set γ : ℝ → ℝ × M := fun τ ↦ (τ, timeDependentFlowOf X r τ x)
+  have hγ := isMIntegralCurve_prodMk_timeDependentFlowOf hX hc r x
+  -- `Φ ∘ γ` is locally constant at the times where `γ` lies in `U`.
+  have hloc (τ : ℝ) (hτ : γ τ ∈ U) : ∀ᶠ w in 𝓝 τ, Φ (γ w) = Φ (γ τ) := by
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (hU.preimage hγ.continuous) τ hτ
+    filter_upwards [Metric.ball_mem_nhds τ hε] with w hw
+    exact (hγ.isMIntegralCurveOn _).apply_eq_of_mvfderiv_apply_eq_zero
+      (convex_ball τ ε).isPreconnected (fun _ _ ↦ hΦ _)
+      (fun _ hu ↦ hΦU _ (hball hu)) (Metric.mem_ball_self hε) hw
+  -- At a time of `[a, b]` where `Φ ∘ γ` takes its value at `s`, `γ` lies in the band.
+  have hU' (v : ℝ) (hv : v ∈ Icc a b) (hgv : Φ (γ v) = Φ (γ s)) : γ v ∈ U :=
+    hδU _ hv (hgv ▸ hsδ)
+  -- So the times where `Φ ∘ γ` is locally equal to its value at `s` are open and closed in
+  -- `[a, b]`.
+  have hsub : Icc a b ⊆ {v | ∀ᶠ w in 𝓝 v, Φ (γ w) = Φ (γ s)} := by
+    refine isPreconnected_Icc.subset_of_closure_inter_subset isOpen_setOfPred_eventually_nhds
+      ⟨s, hs, hloc s (hU' s hs rfl)⟩ ?_
+    rintro v ⟨hv, hvab⟩
+    have hgv : Φ (γ v) = Φ (γ s) :=
+      closure_minimal (t := {w | Φ (γ w) = Φ (γ s)})
+        (fun _ hw ↦ Filter.Eventually.self_of_nhds hw)
+        (isClosed_eq (hΦ.continuous.comp hγ.continuous) continuous_const) hv
+    exact (hloc v (hU' v hvab hgv)).mono fun w hw ↦ Eq.trans hw hgv
+  exact (hsub ht).self_of_nhds
+
+/-- **A function conserved in a band keeps its sign along the flow.** Under the hypotheses of
+`TauCeti.apply_timeDependentFlowOf_eq_of_abs_lt`, with `0 < δ`, the function `Φ` is
+nonpositive along the curve `t ↦ (t, timeDependentFlowOf X r t x)` at one time of `[a, b]` if and
+only if it is at any other: such a curve can reach the level `{Φ = 0}` only by staying on it. -/
+theorem apply_timeDependentFlowOf_nonpos_iff (hδ : 0 < δ) (r : ℝ) (x : M) {s t : ℝ}
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    Φ (s, timeDependentFlowOf X r s x) ≤ 0 ↔ Φ (t, timeDependentFlowOf X r t x) ≤ 0 := by
+  set g : ℝ → ℝ := fun τ ↦ Φ (τ, timeDependentFlowOf X r τ x)
+  have hg : Continuous g :=
+    hΦ.continuous.comp (isMIntegralCurve_prodMk_timeDependentFlowOf hX hc r x).continuous
+  by_contra hne
+  -- Otherwise `g` vanishes between `s` and `t`, and is then constant on `[a, b]`.
+  have h0 : (0 : ℝ) ∈ uIcc (g s) (g t) := by
+    rw [mem_uIcc]
+    rcases le_or_gt (g s) 0 with h | h
+    · exact Or.inl ⟨h, (lt_of_not_ge fun h' ↦ hne ⟨fun _ ↦ h', fun _ ↦ h⟩).le⟩
+    · exact Or.inr ⟨not_lt.1 fun h' ↦ hne ⟨fun h'' ↦ absurd h'' (not_le.2 h),
+        fun h'' ↦ absurd h'' (not_le.2 h')⟩, h.le⟩
+  obtain ⟨u, hu, hgu⟩ := intermediate_value_uIcc hg.continuousOn h0
+  have hua : u ∈ Icc a b := uIcc_subset_Icc hs ht hu
+  have hgu' : |g u| < δ := by rw [hgu, abs_zero]; exact hδ
+  exact hne (by
+    rw [apply_timeDependentFlowOf_eq_of_abs_lt hX hc hΦ hU hΦU hδU r x hua hs hgu',
+      apply_timeDependentFlowOf_eq_of_abs_lt hX hc hΦ hU hΦU hδU r x hua ht hgu'])
+
+end Conservation
 
 /-! ### Flows that keep a level of a product -/
 
