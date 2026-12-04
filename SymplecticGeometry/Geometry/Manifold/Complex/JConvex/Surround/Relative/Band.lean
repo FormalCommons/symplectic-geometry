@@ -8,8 +8,8 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -29,8 +29,9 @@ each of the three pieces is excluded where it enters:
   multiple of `dφ'` on the band `{|φ| ≤ δ₁}`; for a Stein germ `φ'` that agrees with `φ` on
   `{φ ≤ 0}`, `SymplecticGeometry.exists_pos_mfderiv_ne_neg_smul_of_eqOn` gives such a band;
 * where `x = Φ q` with `q ∈ G`, `G ⊆ Φ.source`, and `f = (1 + Ψ) ∘ Φ.symm` near `x`, then
-  `d(f ∘ Φ) q = dΨ q` and the chain rule through `Φ` (Tau Ceti's
-  `IsLocalDiffeomorphAt.mfderiv_comp`) reduces the claim to `dΨ q ≠ -μ • d(φ' ∘ Φ) q`, which
+  `d(f ∘ Φ) q = dΨ q` and the chain rule through `Φ`
+  (`PartialDiffeomorph.fderiv_comp_symm`, applied to `Φ.symm`) reduces the
+  claim to `dΨ q ≠ -μ • d(φ' ∘ Φ) q`, which
   `SymplecticGeometry.IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp`
   gives on an open `G` around the core, away from `0`;
 * where `f = θ'` near `x` and `x ∈ W₀`, the claim is that `dθ'` is not a nonpositive multiple of
@@ -39,8 +40,9 @@ each of the three pieces is excluded where it enters:
   around the attaching sphere, if `W₀` is taken inside it.
 
 The second result reads this for `S = A * h ∘ f - b` with `A > 0` and `h' > 0`, whose
-differential `A * h' (f x) • df` is then a positive multiple of `df`. Where a smoothed maximum of
-`φ'` and `S` has a critical point at which the two functions are close,
+differential `A * h' (f x) • df` is then a positive multiple of `df`, so that
+`SymplecticGeometry.mvfderiv_mul_comp_sub_ne_neg_smul` reduces it to the first. Where a smoothed
+maximum of `φ'` and `S` has a critical point at which the two functions are close,
 `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax` gives such an
 opposite differential, so this excludes those critical points.
 
@@ -109,12 +111,12 @@ theorem mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm
         Φ.open_source.mem_nhds hq] with p hp hps
       rw [Function.comp_apply, hp, Function.comp_apply,
         ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hps]
-    have hchain (g : M → ℝ) : fderiv ℝ (g ∘ Φ) q = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g (Φ q)).comp
-        (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ q) := by
-      have := (Φ.isLocalDiffeomorphAt _ _ _ hq).mfderiv_comp (I' := 𝓘(ℝ)) (by simp) g
-      rwa [mfderiv_eq_fderiv] at this
     intro heq
     apply hΨ q hqG (by rintro rfl; exact hx0 rfl) μ hμ
+    have hq' : q ∈ Φ.symm.target := by simpa using hq
+    -- The chain rule through `Φ`, read as `Φ.symm.symm`.
+    have hchain (g : M → ℝ) := Φ.symm.fderiv_comp_symm (G := ℝ) (by simp) g hq'
+    simp only [PartialDiffeomorph.symm_toPartialEquiv, PartialEquiv.symm_symm] at hchain
     rw [← fderiv_const_add 1, ← hfΦ.fderiv_eq, hchain f, hchain φ']
     -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
     -- of differentials on `M` is applied pointwise.
@@ -140,30 +142,14 @@ theorem mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm
     (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f x) {h : ℝ → ℝ} (hh : DifferentiableAt ℝ h (f x))
     (hh' : 0 < deriv h (f x)) {A : ℝ} (hA : 0 < A) (b : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     mvfderiv 𝓘(ℝ, E) (fun y ↦ A * h (f y) - b) x ≠ -μ • mvfderiv 𝓘(ℝ, E) φ' x := by
-  have ha : 0 < A * deriv h (f x) := mul_pos hA hh'
-  -- The differential of `y ↦ A * h (f y) - b` is `A * h' (f x)` times that of `f`.
-  have hS : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ) (fun y ↦ A * h (f y) - b) x
-      ((ContinuousLinearMap.toSpanSingleton ℝ (A * deriv h (f x))).comp
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x)) :=
-    (HasFDerivAt.hasMFDerivAt ((hh.hasDerivAt.const_mul A).sub_const b)).comp x hf.hasMFDerivAt
-  intro heq
-  have hv (v : TangentSpace 𝓘(ℝ, E) x) :
-      mvfderiv 𝓘(ℝ, E) f x v * (A * deriv h (f x)) =
-        -μ * mvfderiv 𝓘(ℝ, E) φ' x v := by
-    have hv := DFunLike.congr_fun heq v
-    rw [smul_apply, mvfderiv_apply_eq_mfderiv_apply (fun y ↦ A * h (f y) - b), hS.mfderiv]
-      at hv
-    -- `mvfderiv` of a real function is `mfderiv` read in `ℝ`, by definition, and the tangent
-    -- spaces of `ℝ` at `f x` and `φ' x` differ in name only, so the two sides are compared as
-    -- real numbers by unfolding.
-    exact hv
-  refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0
-    (div_pos hμ ha) (ContinuousLinearMap.ext fun v ↦ ?_)
-  -- Both sides are real numbers; the tangent spaces of `ℝ` at `f x` and `φ' x` are `ℝ`.
-  change mvfderiv 𝓘(ℝ, E) f x v =
-    -(μ / (A * deriv h (f x))) * mvfderiv 𝓘(ℝ, E) φ' x v
-  field_simp
-  linarith [hv v]
+  refine mvfderiv_mul_comp_sub_ne_neg_smul hf hh hh' hA b (fun ν hν heq ↦ ?_) hμ
+  refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0 hν
+    (ContinuousLinearMap.ext fun v ↦ ?_)
+  have hv := DFunLike.congr_fun heq v
+  rw [smul_apply, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
+  -- `hv` is the goal read in `ℝ`: the two sides of the goal lie in the tangent spaces of `ℝ` at
+  -- `f x` and at `φ' x`, which are `ℝ` by definition but differ syntactically.
+  exact hv
 
 end SymplecticGeometry
 
