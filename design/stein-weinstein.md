@@ -150,8 +150,10 @@ fit Tau Ceti's without a change of sign.
   way, at fixed regular levels. `AreWeinsteinHomotopic` means joined by
   one Weinstein homotopy, as in their Theorem 1.1 and the milestone; it is
   reflexive and symmetric, and the part does not claim that it is
-  transitive. A proof that builds the homotopy of issue 21 in steps glues
-  them by `.trans` with matching barriers.
+  transitive. A proof that builds a homotopy in finitely many steps
+  glues them by `.trans` with matching barriers; the infinitely many
+  steps of the induction over sublevels are glued by row 20d
+  (*The induction over sublevels*).
 - **The route to the converse.** Cieliebak–Eliashberg's proof, followed
   chapter by chapter, is the only proof known to this design. The part
   plans it as a sequence of supporting files (*Files*), each an issue or a
@@ -181,13 +183,13 @@ fit Tau Ceti's without a change of sign.
 | `Geometry/Symplectic/Weinstein/Basic.lean` | Weinstein structures and domains | 5 |
 | `Geometry/Symplectic/Weinstein/Completion.lean` | the completion of a Weinstein domain | 6 |
 | `Geometry/Symplectic/Weinstein/Homotopy.lean` | Weinstein homotopies | 7 |
-| `Geometry/Symplectic/Weinstein/Rescale.lean` | rescaling the Liouville form | 18a |
+| `Geometry/Symplectic/Weinstein/Rescale.lean` | rescaling the Liouville form | 18a, 20e, 20f |
+| `Geometry/Symplectic/Weinstein/InfiniteConcat.lean` | infinitely many Weinstein homotopies glued | 20d |
 | `Geometry/Symplectic/Weinstein/OfStein.lean` | the Weinstein structure of a Stein function | 8, 9, 19j |
-| `Geometry/Symplectic/Weinstein/Stein.lean` | the converse and the first milestone | 21 |
 | `Geometry/Manifold/Complex/JConvex/` | the $J$-convex toolkit of the converse | 10–14e |
 | `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` | the bounded parameter derivative of local stable solutions | 15b |
-| `Geometry/Symplectic/Weinstein/Handle/` | Weinstein cobordisms, handles and their homotopies | 15–18 |
-| `Geometry/Symplectic/Weinstein/SteinHandle.lean` | Stein structures on elementary cobordisms | 19, 20 |
+| `Geometry/Symplectic/Weinstein/Handle/` | Weinstein cobordisms, handles and their homotopies | 15–18, and rows of 19 and 20 |
+| `Geometry/Symplectic/Weinstein/Stein/` | Stein structures across one critical level, the induction over sublevels, and the converse with the first milestone | 19, 20, 20g, 20h, 21 |
 | `Geometry/Symplectic/Weinstein/Complement/` | Giroux's Sections A, B and C; second milestone | 22–29 |
 
 ### `Geometry/Manifold/Morse/GradientLike.lean`
@@ -386,23 +388,46 @@ Morse, with `ψ = exp ∘ φ`, which also says that `ψ` is a Stein function.
 
 Expected size: 400 lines for issue 8, 250 for issue 9.
 
-### `Geometry/Symplectic/Weinstein/Stein.lean`
+### `Geometry/Symplectic/Weinstein/Stein/Basic.lean`
 
-Issue 21: the second half and the milestone,
+Issue 21: the second half and the milestone, designed by #13652 (the
+subsection *The induction over sublevels* below gives row 20, which
+this file uses). The statement uses the pullback along `e` (note of the
+review of #3345), so that both sides live on `N` and
+`IsWeinsteinStructure.pullback` and `IsWeinsteinHomotopy.pullback`
+apply as they are, with `M` and `N` over the same model.
+
 `IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`:
-for `M` over `EuclideanSpace ℝ (Fin (2 * n))`, second countable and
-Hausdorff, and `IsWeinsteinStructure ω X f`, there are a complex manifold
-`N` over `EuclideanSpace ℂ (Fin n)`, a diffeomorphism
-`e : N ≃ₘ⟮𝓘(ℝ, _), 𝓘(ℝ, _)⟯ M` and a Stein function `ψ` on `N`,
-generalized Morse and with `dCLiouvilleField ψ` complete, such that
-`(ω, X, f)` is Weinstein homotopic to the pushforward along `e`
-of $(\omega_\psi,$ `dCLiouvilleField ψ`$,\psi)$. The theorem
-`exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
-is the conjunction of the two halves, in the
-page's form. Docstring line: "Milestone: *Passage between Stein and
-Weinstein structures*."
+for `E` a finite-dimensional complex normed space, `M` over `𝓘(ℝ, E)`,
+Hausdorff, and `hW : IsWeinsteinStructure ω X f`, there are a type `N`
+with `[TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℂ, E) ∞ N]`,
+a diffeomorphism `e : N ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M` and a smooth
+`ψ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯` with `IsSteinFunction E ψ`,
+`IsGeneralizedMorse E ψ` and `IsCompleteVectorField (dCLiouvilleField ψ)`,
+such that the pullback
+`(SmoothForm.mpullback e _ ω, VectorField.mpullback _ _ e X, f ∘ e)` is
+`AreWeinsteinHomotopic` to the Stein structure
+$(\omega_\psi,$ `dCLiouvilleField ψ`$,\psi)$ of `IsSteinFunction.isWeinsteinStructure`.
+Proof: row 20 gives `J'` and `(ω', X', f')` on `M`, Stein on `⊤`; `N`
+is the integrable model of `J'.restrictOpen ⊤` (row 19f1) and `e` its
+identification with `M`; `ψ = f' ∘ e`, a Stein function by the
+definition of `IsSteinStructureOn`, whose form and field are the
+pullbacks of `ω'` and `X'` (the same fields); the pullback along `e` of
+the homotopy of row 20 is the homotopy. Completeness holds since `X'`
+is complete and `e` a diffeomorphism. A manifold over
+`EuclideanSpace ℝ (Fin (2 * n))` is one over `EuclideanSpace ℂ (Fin n)`
+after composing its charts with a real linear isometry, so the complex
+model loses no generality; it is the model the part works on (*Signs
+and setting*), and the plan's statement names none. In odd dimension
+there is no complex `E`, and no Weinstein structure on a nonempty `M`.
+The theorem `exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+is the conjunction of the two halves, in the page's form. Docstring
+line: "Milestone: *Passage between Stein and Weinstein structures*."
+The building issue checks Theorem 1.1 (a) and Theorem 13.9 for a
+dimension hypothesis; the design of rows 19 and 20 assumes none, and
+if the book has one, `ERRATA.md` records whether the proof needs it.
 
-Expected size: 400 lines.
+Expected size: 250 lines.
 
 ### `Geometry/Manifold/Complex/JConvex/`
 
@@ -14809,7 +14834,7 @@ comparison with the Stein structure of the surrounding* below, without
 Gray's theorem and Corollary 12.3.
 
 Row 19's entry is rewritten in *Across one critical level*, under
-`Weinstein/SteinHandle.lean`.
+`Weinstein/Stein/`.
 
 **The surrounding relative to the germ (design issue 19h, #13809).**
 Step 6 above, designed along route A of #13809: a smoothed maximum of
@@ -15271,7 +15296,7 @@ barriers that it gives row 20 are those of its statement (the bullet
 Corollary 12.3 are not used across one critical level; row 20 needs no
 identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
 since the next step starts from the end structure of issue 19
-(*Across one critical level*, under `Weinstein/SteinHandle.lean`, which gives the statement
+(*Across one critical level*, under `Weinstein/Stein/`, which gives the statement
 of row 19). The note of the review of #7776 on the isotopy of 16d is not
 needed here, as 16d is not used.
 
@@ -15763,7 +15788,7 @@ agree (forms pulled back by `Subtype.val`).
   it is complete; if neither library has that fact for a field multiplied
   by a bounded positive function, it is added with Tau Ceti's flows.
   Issue 19 does not use it (*Across one critical level*, under
-  `Weinstein/SteinHandle.lean`). Expected size: 350 lines.
+  `Weinstein/Stein/`). Expected size: 350 lines.
 - **Issue 18b** (`Handle/Homotopy/LiouvilleField.lean`; Lemma 12.9 for an
   isotropic submanifold that is a point, its steps 1 and 2). With `ω` and
   `f` fixed: if `X` and `X'` are Liouville fields of `ω` on `M` and on an
@@ -16246,12 +16271,13 @@ Definition 11.10, Lemma 8.7, and the proof of Proposition 13.12, whose statement
 book. Each building issue cites them and records in `ERRATA.md` any error
 it finds.
 
-### `Geometry/Symplectic/Weinstein/SteinHandle.lean`
+### `Geometry/Symplectic/Weinstein/Stein/`
 
-Issues 19 and 20: the proof of Theorem 13.6 of
+Issues 19 and 20, in `Stein/Handle.lean`, `Stein/End.lean` and
+`Stein/Exhaustion.lean`: the proof of Theorem 13.6 of
 [CieliebakEliashberg2012] with a point as the parameter space, one
 critical level at a time (issue 19), and the induction over sublevels
-(issue 20, designed by #13652). Issue 19 does not derive the result from
+(issue 20, *The induction over sublevels* below). Issue 19 does not derive the result from
 the ambient Theorem 13.4, which assumes an integrable structure on the
 whole cobordism: it builds the integrable structure across the handle
 first (*The integrable structure across one handle* below) and then
@@ -16304,7 +16330,7 @@ conjugation. Row 19i2 proves its Stein statement through `.pullback`
 if row 19j is merged first, and otherwise row 19j restates that lemma
 in this form. Expected size: 250 lines.
 
-*The statement (issue 19).* In `Weinstein/SteinHandle.lean`, for `M`
+*The statement (issue 19).* In `Weinstein/Stein/Handle.lean`, for `M`
 Hausdorff and boundaryless, `hW : IsWeinsteinStructure ω X f`, an
 almost complex structure `J` and an open `O` with
 `hS : IsSteinStructureOn J ω X f O`. The statement is that of the route
@@ -16329,7 +16355,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
         (∀ t, ∀ x, c'' ≤ f x →
           (ωt t).val x = Real.exp (C * t) • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
         (∀ t, MapsTo (ft t) (f ⁻¹' Ioc a c'') (Ioc a c'')) ∧
-        ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) d ∧ d 0 = m ∧
+        ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) d ∧ d 0 = m ∧ (∀ t, f p < d t ∧ d t ≤ m) ∧
         (∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) (d t) ∧
           ft t ⁻¹' Iic (d t) = f ⁻¹' Iic m) ∧
         ft 1 p < d 1 ∧
@@ -16342,8 +16368,8 @@ Read: the structure is fixed near `{f ≤ a}`; on `{f ≥ c''}`, a level
 below `b`, the function and the field are fixed and the form is scaled
 by `exp (C t)`; every `ft t` maps the band `{a < f ≤ c''}` into
 `(a, c'']`; no critical point is created; the marked level `m`, above
-`f p`, moves along a smooth path `d` of regular values, `d t` a regular
-value of `ft t`, whose sublevel `{ft t ≤ d t}` is `D = {f ≤ m}` at every
+`f p`, moves along a smooth path `d` of regular values in `(f p, m]`,
+`d t` a regular value of `ft t`, whose sublevel `{ft t ≤ d t}` is `D = {f ≤ m}` at every
 time; and at the end the structure is the Stein structure of `ft 1` for
 a new `J'` on an open set around `D = {ft 1 ≤ d 1}`, which holds `p`
 (`ft 1 p < d 1`), with `J' = J` near `{f ≤ a}`. The critical points of
@@ -16355,7 +16381,7 @@ conclusion of #14119 holds only in this form: the function is moved
 inside `(a, c'']` and nowhere else, and the form and field only up to
 the factor `exp (C t)` above `c''`. The conclusion is a long
 conjunction (note of the review of #14077); the building issue may
-bundle it into a structure of `SteinHandle.lean` with these fields,
+bundle it into a structure of `Stein/Handle.lean` with these fields,
 which row 20 then reads by name. Rows 20 and 21 use the conclusions as
 follows.
 
@@ -16369,8 +16395,8 @@ follows.
   `.exists_fin_of_isRegularValue` hold with `f₀ = f` and the bounded
   `S = Ioc a c''`. Inside the band, the path `d` is a barrier of the
   homotopy that `IsRegularBarrier` allows, since its terms may depend on
-  time. Ordering such paths over infinitely many steps and making them
-  cofinal is row 20's (#13652).
+  time. *The induction over sublevels* orders such paths over
+  infinitely many steps and makes them cofinal.
 - *The next step.* Every critical point of `ft 1` is one of `f`, those
   in `D` are `p` and those below `l`, and those above `c''` are those of
   `f` above `b`, near which the structure is `(exp C • ω, X, f)`. So the
@@ -16385,14 +16411,14 @@ follows.
 - *The agreement near the collar.* `J' = J` near `{f ≤ a}`, and the
   structure is fixed there. So the integrable structures of successive
   steps agree on open sets around the lower sublevels, which is what
-  #13652 needs to glue one complex manifold. And since each step fixes
+  row 20 needs to glue one complex manifold. And since each step fixes
   the open set around `D` that the next takes as `{f ≤ a}`, every
   compact set is fixed by all steps after some index (point (a)).
 
 The hypothesis `hS` asks the Stein structure only on `O`; the other
 hypotheses are those of one elementary cobordism `f ⁻¹' Icc l b` with one
 critical point, which is nondegenerate (row 18g makes the function Morse
-before the induction, #13652). Its index is at most `finrank ℂ E` (row
+before the induction, *The induction over sublevels*). Its index is at most `finrank ℂ E` (row
 15c). In dimension zero every point is a nondegenerate critical point
 (*Dimension and degenerate cases*), so the hypotheses can hold, and then
 `p` is the only point with a value in `[l, b]`. The statement then holds
@@ -16995,9 +17021,8 @@ Against (a), (b) and (c) of point 2:
 - (c) The path `d`, extended by `m` before the step and by `c₁` after
   it, is a smooth path of regular values of every function; so are the
   regular values of `f` below `a` and above `c''`, as constant paths.
-  `IsRegularBarrier` takes such paths; ordering them and making them
-  uniformly cofinal over all steps is row 20's (#13652), as the
-  addendum on #14209 says.
+  `IsRegularBarrier` takes such paths; *The induction over sublevels*
+  orders them and makes them uniformly cofinal over all steps.
 
 The form is `exp (C t) • ω` above `c''`, as in point 2; inside `D` the
 function is `F t ∘ η t`, not `κ t ∘ f`.
@@ -17117,23 +17142,19 @@ with the list of where it agrees with what, are row 19k
 stating the conclusions that *What the homotopy ends at (item 4 of
 #13781)* lists, with `L = Δ⁻ ∪ {p}`, the almost complex structure `J'`
 of step 5, and the structure `E` as `IsSteinStructureOn J'` on `U'`); 450 lines. Its
-own file keeps `SteinHandle.lean`, which row 20 extends, under 1000
+own file keeps `Stein/Handle.lean` under 1000
 lines. Steps 7–12, the theorem and the corollary of *The barriers* are
-row 19; 500 lines, as steps 10–12 apply rows 19m, 19l3 and 19j. With
-row 20's 500 lines this brings `SteinHandle.lean` to the limit of
-1000 for a new file, so #13652, which decides the paths (*Not used*),
-puts row 20 in a file of its own.
+row 19; 500 lines, as steps 10–12 apply rows 19m, 19l3 and 19j. Row 20
+has a file of its own, `Stein/Exhaustion.lean` (*The induction over
+sublevels*).
 
 *Not used.* Gray's theorem (Theorem 6.23) and Corollary 12.3 (row 18a)
 are not used across one critical level (*The route of #13989 and where it
 stops*, and the marked regular level, which replaces route (i) of
 *The comparison inside the handle*), nor Lemma 9.29, nor Lemma 12.7
-(row 19l3 serves at the top), nor row 16d, nor row 18e. Whether row 20 or 21 uses 18a is
-#13652's. The folders: `OfStein.lean`, `Stein.lean` and
-`SteinHandle.lean` side by side are the pattern that `AGENTS.md` turns
-into a folder (note of the review of #3345). None of them but
-`OfStein.lean` exists yet, and rows 20 and 21 share two of them, so
-#13652 decides the paths, together with the titles of #3543–#3545.
+(row 19l3 serves at the top), nor row 16d, nor row 18e. Row 20 uses
+18a (*The induction over sublevels*). The folders: the files of rows
+19–21 are in `Weinstein/Stein/` (*Row 18a and the folders*, there).
 
 *The notes of earlier reviews, checked.*
 
@@ -17150,7 +17171,7 @@ into a folder (note of the review of #3345). None of them but
   of step 5*, with the correction of step 6 above. The radial
   diffeomorphism is `univBall`, as that note asks. Row 18e
   (`Handle/Homotopy/IsotropicLift.lean`) keeps no planned user here.
-- #3345 (folders): left to #13652, as above.
+- #3345 (folders): `Weinstein/Stein/`, as above.
 - #13666: the second way of its open point was chosen by #13781.
 - #13725 (tameness): row 19f7.
 - #14026: `c₁` is chosen in step 8 and is not used before it: the
@@ -17180,6 +17201,274 @@ into a folder (note of the review of #3345). None of them but
 - #14265 (the marked level): step 8 uses the `c₄` of row 19i4; the
   reason for the next step's `δ` in point (a) is the band `V`; row
   19's entry in the table builds on 19i4, 19l3 and 19m.
+
+#### The induction over sublevels (#13652)
+
+Rows 20a–20h and row 20 assemble row 19 into a Stein structure on the
+whole manifold, and row 21 turns it into the first milestone. Source:
+the deduction of Theorem 13.9 from the one-level step in
+[CieliebakEliashberg2012], read for a point as the parameter space,
+with the completeness repair that a maintainer proposed on #14209
+(third comment there). The book was not at hand when this subsection
+was written; its building issues compare the steps with the proof of
+Theorem 13.9 and record a difference in `ERRATA.md`.
+
+*What row 20 takes from row 19.* Row 19's conclusion is used through
+the following facts only, each checked against its statement and *What
+it ends at*. Write `W = (ω, X, f)` for the input of a step and
+`W' = (ωt 1, Xt 1, ft 1)` for its end.
+
+1. Near `{f ≤ a}` nothing changes, and `ft t > a` wherever `f > a`
+   (from the `MapsTo` on the band and the fixed `U`).
+2. On `{f ≥ c''}` the field and the function are those of `W`, and the
+   form is `exp (C t) • ω`; elsewhere `ft t ≤ c''`.
+3. Every critical point of `ft t` is one of `f`.
+4. `D = {f ≤ m} = {ft t ≤ d t}` at every time, `d t` is a regular value
+   of `ft t`, and `W'` is Stein for `J'` on an open `O' ⊇ D`, with
+   `J' = J` near `{f ≤ a}`.
+5. **New:** `∀ t, f p < d t ∧ d t ≤ m`. The path of row 19 is `m` on
+   steps 2–8 and decreases to `c₁ > f p` on the constant piece
+   (*The isotopy* under *The comparison inside the handle*), so this
+   holds by construction; the statement under *Across one critical
+   level* now lists it. The induction needs it twice: `d t ≤ m < b`
+   orders the barriers of consecutive steps, and `d t > f p` makes them
+   cofinal.
+
+From 1–4: a critical point of `W'` with value above `d 1` lies outside
+`D`, so `f` has a value above `m` there; as `f` has no critical value in
+`(m, b]`, the value is above `b`, where `W'` and `W` have the same
+function. So the critical points of `W'` above `d 1` are those of `f`
+above `b`, at the same values, with the same germ of function and
+field. And for a `δ > 0` as in point (a) under *The comparison inside
+the handle*, `{ft 1 ≤ d 1 + δ} ⊆ O'` and `ft 1` has no critical value in
+`(d 1, d 1 + δ]`. The next step takes its `a` and `l` with
+`d 1 < a < l < d 1 + δ`, `l` regular.
+
+*Levels fixed in advance.* After row 18g (`exists_isWeinsteinHomotopy_isMorse`)
+and row 20b the function is Morse with distinct critical values. Its
+critical points are then enumerated by value, `p 0, p 1, …`, finitely or
+infinitely many (`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`).
+Choose regular values `v 0 < v 1 < ⋯` tending to infinity with
+`v 0` below every value of `f` and exactly one critical point, `p k`,
+in `f ⁻¹' Icc (v k) (v (k + 1))` for each `k` below the number `N` of
+critical points (`N = ∞` allowed), and none in `f ⁻¹' Ici (v N)` when
+`N` is finite. These are levels of the function `f₀` that the induction starts
+from, which stays its function above the band of each step.
+
+*The steps.* Step `k < N` applies row 19 to the end `W k` of step
+`k - 1` (to `W 0 = W` for `k = 0`) with `b = v (k + 1)`, its `a` and `l`
+as above (for `k = 0`, any `a < l < v 0`, with `O = ⊥`, see row 20g, and
+a compatible `J` from Tau Ceti's `exists_compatible`), and `p = p k`.
+By induction on `k`: `W k` has the function `f₀`, the field `X` and a
+positive constant multiple of `ω` on `{f₀ ≥ c''_{k-1}}`, and a function
+at most `c''_{k-1}` elsewhere; its critical points with value at least
+its `l` are those `p j` with `j ≥ k`, at the values `f₀ (p j)`. These
+are row 19's hypotheses `hp`, `hb` and `hcrit` for step `k`. When `N`
+is finite, step `N` is row 20h, the end without critical points, and
+the steps after it are constant.
+
+*Stabilization.* Step `k + 1` fixes a neighbourhood of
+`{f_{k+1} ≤ a_{k+1}} ⊇ D_k`, and `D_k = {f₀ ≤ m_k}` with
+`m_k > f₀ (p k)`. So, when `N = ∞`, every compact set lies in some
+`D_k` (properness of `f₀`), and is fixed, with a neighbourhood, by all
+steps after `k`. When `N` is finite the same holds since row 20h ends
+at a structure fixed near `{f ≤ a}` and the later steps are constant.
+The limit structure `W ∞`, and the limit almost complex structure
+`J ∞`, are defined pointwise by the eventual value; on a neighbourhood
+of `D_k` they are those of `W (k + 1)` and `J_{k+1}`.
+
+*Barriers (note of the review of #5426).* One barrier for all steps,
+indexed by `j`, with time-dependent levels as `IsRegularBarrier`
+allows. Before step `j` the level `j` is `v (j + 1)`; on a constant
+piece just before step `j` it slides down to `m_j` (no critical value
+of `W j` lies in `[m_j, v (j + 1)]`, since the only one above its `l`
+and below `v (j + 1)` is `f₀ (p j) < m_j`); during step `j` it follows
+`d_j`; afterwards it stays at `d_j 1`. The last is a regular value of
+every later function, since later steps fix a neighbourhood of
+`{f_{j+1} ≤ a_{j+1}}` and keep values above `a_{j+1} > d_j 1` off it.
+At a time of step `k` the levels are `d_j 1` for `j < k`, `d_k t` and
+`v (j + 1)` for `j > k`, increasing in `j` by fact 5 and
+`d_{k-1} 1 < a_k < l_k ≤ f₀ (p k)`. Every level `j` is at least
+`v j` at every time (fact 5, and `f₀ (p j) ≥ v j`), so they tend to
+infinity uniformly. Each level is eventually constant, so the glued
+barrier is smooth at `t = 1`. Row 20h supplies the levels `j ≥ N`
+when `N` is finite. The slides are constant homotopies, one before each
+step in the sequence that row 20d glues, with `isRegularBarrier_const`
+replaced by a barrier whose level `j` moves.
+
+*Properness of the limit.* `f ∞ = f_{k+1}` near `D_k`, and
+`f ∞ > a_{k+1} > d_k 1 > f₀ (p k)` off it, so `{f ∞ ≤ c}` lies in
+`D_k` once `f₀ (p k) ≥ c`, and is compact. When `N` is finite, `f ∞`
+is the end function of row 20h, which is proper.
+
+*Completeness (the repair of #14209).* The limit field need not be
+complete, though every field before it is. Each step's homotopy is
+replaced, before gluing, by its rescaling by `exp ∘ ft t` (row 20e):
+the forms `rescaledForm (ωt t) (Xt t) (exp ∘ ft t)`, the fields
+`rescaledField (Xt t) (exp ∘ ft t)`, which are
+`(1 + d(ft t)(Xt t))⁻¹ • Xt t`, and the same functions and barriers.
+Rescaling is local, so the steps still agree at the seams and stabilize
+on compact sets, and their limit is the rescaling of `W ∞`. Along a
+rescaled field the function moves at a rate in `[0, 1)`, so with a
+proper function the field is complete
+(`isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le`, as for
+`isCompleteVectorField_dCLiouvilleField_exp_comp`), for `W ∞` too. Row
+18a's `isWeinsteinHomotopy_rescale` joins `W` to its rescaling. On the
+Stein side, the rescaling of the Stein structure of `φ` by `exp ∘ φ`
+has the form and the field of the Stein structure of `exp ∘ φ`, since
+`λ_{exp ∘ φ} = (exp ∘ φ) • λ_φ`; row 20f then moves the function from
+`φ` to `exp ∘ φ` with the form and the field fixed.
+
+*Row 18a and the folders.* Row 18a is used, through
+`isWeinsteinHomotopy_rescale` and the rescaled forms, and row 18g
+before the induction (note of the review of #8716). Rows 19–21 go in a
+folder `Weinstein/Stein/`, in place of the planned
+`Weinstein/SteinHandle.lean` and `Weinstein/Stein.lean` (note of the review of #3345):
+`Stein/Handle.lean` (row 19), `Stein/Union.lean` (row 20g),
+`Stein/End.lean` (row 20h), `Stein/Exhaustion.lean` (row 20) and
+`Stein/Basic.lean` (row 21).
+`OfStein.lean` keeps its path; it is not of the form `SteinFoo`.
+
+The rows.
+
+- **Row 20a** (`Handle/Homotopy/Function.lean`). Shifting the value at a
+  critical point. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_add_const_eq_nhds`:
+  for `hW` on a Hausdorff `M`, `p ∈ criticalPoints 𝓘(ℝ, E) f`, an open
+  `U ∋ p` and `ε > 0`, there are `δ₀ > 0` and a compact `K ⊆ U` with
+  `p ∈ interior K` such that for every `δ` with `|δ| < δ₀` there is a
+  Weinstein homotopy `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `F t = f` off `K`, `F 1 =ᶠ[𝓝 p] fun x ↦ f x + δ`,
+  `F t '' K ⊆ Ioo (f p - ε) (f p + ε)`, no critical point of `F t` in
+  `K` but `p`, and every regular value of `f` outside that interval
+  regular for every `F t`: the conclusion of
+  `exists_isWeinsteinHomotopy_function_eq_nhds` with `f + δ` in place
+  of `f'`, which that lemma excludes by `hff'`. Proof: `F t = f + t δ β`
+  for a bump `β` equal to `1` near `p` and supported where `p` is the
+  only zero of `df`; on the compact annulus where `dβ ≠ 0`, `|df|` and
+  the constant of `IsGradientLike` are bounded below, so for `|δ|`
+  small, with `K` chosen first inside `U` and the window, `X` stays
+  gradient-like for every `F t` and `dF t ≠ 0` there. Near `p`, `F t` is `f` plus a
+  constant, so the type of the critical point is kept
+  (`isWeinsteinHomotopy_of_eqOn_compl` as in the lemma above). 250 lines.
+- **Row 20b** (`Handle/Homotopy/CriticalValue.lean`). Distinct critical
+  values. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`:
+  for `hW` on a Hausdorff `M`, `b` strictly increasing, tending to
+  infinity, each `b k` regular for `f`, and `ε > 0`, a Weinstein homotopy
+  `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `|F t x - f x| < ε`, each
+  `b k` regular for every `F t`, every critical point of `F t` one of
+  `f`, `IsMorse 𝓘(ℝ, E) f → IsMorse 𝓘(ℝ, E) (F 1)`, and
+  `InjOn (F 1) (criticalPoints 𝓘(ℝ, E) (F 1))`. Proof as for 18g: the
+  critical points are closed and discrete and finitely many lie in each
+  sublevel; choose shifts `δ p`, one at a time in the order of the
+  values, inside windows that miss the `b k` and with the shifted value
+  different from the finitely many values already fixed nearby; row 20a
+  at each `p`, pairwise disjoint sets shrunk by the companion of row
+  18g3, and `exists_isWeinsteinHomotopy_of_locallyFinite` with the field
+  fixed. 250 lines.
+- **Row 20c** (`Geometry/Manifold/Instances/Icc.lean`). Countable
+  stationary concatenation. `collaredSeq (a : ℕ → unitInterval → α)
+  (a∞ : α) : unitInterval → α`, which runs through `a k` on
+  `[1 - 2⁻¹ ^ k, 1 - 2⁻¹ ^ (k + 1)]`, reparametrized by Tau Ceti's
+  collared halves so that it is constant near both ends of each
+  interval, and is `a∞` at `1`; `collaredSeq_def`, `collaredSeq_zero`,
+  `collaredSeq_one`, `exists_collaredSeq_eq` (each value below `1` is a
+  value of some `a k`), and the smoothness lemma: for `C^n` maps
+  `a k` on `unitInterval × N` with `a k (1, ·) = a (k + 1) (0, ·)`, and
+  `a∞ : N → N'` such that every point of `N` has a neighbourhood on which
+  `a k (t, ·) = a∞` for all `t` and all `k` beyond some index, the
+  concatenation is `C^n` on `unitInterval × N`, as
+  `ContMDiff.collaredConcat` is for two pieces. 250 lines.
+- **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
+  Weinstein homotopies that stabilize on compact sets.
+  `IsWeinsteinHomotopy.exists_seq`: for `h : ∀ k, IsWeinsteinHomotopy
+  (ω k) (X k) (f k)` with each start the end of the step before, a
+  Weinstein structure `hW∞ : IsWeinsteinStructure ω∞ X∞ f∞`, the
+  stabilization `∀ K, IsCompact K → ∃ n, ∃ U ∈ 𝓝ˢ K, ∀ k ≥ n, ∀ t,
+  ∀ x ∈ U, (ω k t).val x = ω∞.val x ∧ X k t x = X∞ x ∧ f k t x = f∞ x`,
+  and barriers `c k` of `f k` with `c k j 1 = c (k + 1) j 0`, each `c k j`
+  constant for `k` beyond some index depending on `j`, and
+  `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
+  `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `collaredSeq` of the
+  steps, with the `collaredSeq` of the barriers. The limit levels are
+  regular for `f∞`, since `f∞` is proper and equals the late functions
+  near each of its compact level sets. 400 lines.
+- **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
+  `isCompleteVectorField_rescaledField_exp_comp`: for a smooth field `X`
+  and a smooth proper `f` with `0 ≤ df(X)`, the field
+  `rescaledField X (exp ∘ f)` is complete, with no completeness of `X`
+  assumed; with `rescaledField_exp_comp_apply` (the field is
+  `(1 + df(X))⁻¹ • X`). `IsWeinsteinHomotopy.rescale_exp_comp`: the
+  rescaling of every member of a Weinstein homotopy by `exp ∘ ft t` is a
+  Weinstein homotopy with the same functions and barriers. And
+  `IsWeinsteinStructure.of_rescale_exp_comp`, the structure for a triple
+  that satisfies every field of `IsWeinsteinStructure` but completeness,
+  which row 20 uses for `W ∞`. 250 lines.
+- **Row 20f** (`Weinstein/Rescale.lean`). Moving the function to `κ ∘ f`
+  for an unbounded reparametrization.
+  `IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`: for `hW`,
+  `κ` smooth with `κ' > 0` and `Tendsto κ atTop atTop`, the functions
+  `(1 - s) * f x + s * κ (f x)` with the form and the field fixed are a
+  Weinstein homotopy, and for regular values `v k` of `f`, strictly
+  increasing and tending to infinity, `fun k s ↦ (1 - s) * v k + s * κ (v k)`
+  is a regular barrier of it. The case `κ = id` off a bounded interval
+  is `isWeinsteinHomotopy_comp`. 150 lines.
+- **Row 20g** (`Weinstein/Stein/Union.lean`). Stein structures on unions
+  and limits. `isSteinStructureOn_bot` (every Weinstein structure, any
+  `J`); `IsSteinStructureOn.iSup` (Stein on each `O i` gives Stein on
+  `⨆ i, O i`: integrability and the conditions on the integrable model
+  are local, read through `IsIntegrableModel`'s charts of row 19f1);
+  `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
+  and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
+  Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
+  composition formulas of issue 3); and the almost complex structure
+  that is the eventual value of a sequence `J k` that is eventually
+  constant near each point, with its equality to `J k` there. 300
+  lines.
+- **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
+  points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
+  for `hW` on a Hausdorff `M`, `hS : IsSteinStructureOn J ω X f O`,
+  `l` regular with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
+  f ⁻¹' Iio l`, `a < l`, and `b` strictly increasing, tending to
+  infinity, with `l < b 0`: a Weinstein homotopy with the form and the
+  field fixed, fixed near `{f ≤ a}`, with a regular barrier `c` of its
+  functions with `c k 0 = b k` and `a < c k t`, and an almost complex
+  structure `J'`, equal to `J` near `{f ≤ a}`, with
+  `IsSteinStructureOn J' ω X (ft 1) ⊤`. Proof. Take `l < l' < l'' < c`
+  with `{f ≤ c} ⊆ O`, and `κ` smooth, increasing and convex on
+  `Iio c`, the identity on `Iic l''`, with `κ → ∞` at `c` (so also
+  `κ' → ∞`). On the open submanifold `O_c = {f < c}`, where the
+  structure is Stein on `⊤` (`.pullback` along the inclusion), row 20g
+  makes the rescaling by `κ' ∘ f` the Stein structure of `κ ∘ f`, a
+  proper function there; its Liouville form is `(κ' ∘ f) • λ` with
+  `λ = ι_X ω`. On `{f ≥ l'}`, write points as
+  `(y, u)`, `y` on the level `{f = l'}` and `u` the time of the flow of
+  `X`; then `λ = e ^ u • α` for a form `α` pulled back from the level,
+  as `ι_X λ = 0` and `L_X λ = λ`. With
+  `G_y v = log (κ' (f (y, v))) + v`, increasing from `0` to `∞` on the
+  times that stay in `O_c`, the map `Φ (y, u) = (y, G_y⁻¹ u)`, the
+  identity on `{f ≤ l''}`, is a diffeomorphism of `M` onto `O_c` with
+  `Φ^* ((κ' ∘ f) • λ) = λ`: so it carries the Stein structure of
+  `κ ∘ f` to `(ω, X, g)`, `g = κ ∘ f ∘ Φ`, which is proper. The
+  homotopy is the linear path from `f` to `g` with the form and the
+  field fixed: both functions are proper and bounded below, they agree
+  on `{f ≤ l''}`, and off it both increase along `X`, so every member is
+  a Weinstein structure with no critical point there, and every value
+  above `l''` is regular for every member, which gives the constant
+  barrier `b`. `J'` is `Φ^* J`, by `.pullback`. The building
+  issue first searches `Handle/Attachment.lean` (its flow-time maps and
+  `exists_diffeomorph_image_sublevel_eq`) and Tau Ceti's `Morse/` for
+  the diffeomorphism. 450 lines.
+- **Row 20** (`Weinstein/Stein/Exhaustion.lean`). The theorem
+  `IsWeinsteinStructure.exists_areWeinsteinHomotopic_isSteinStructureOn_top`:
+  for `M` Hausdorff and `hW : IsWeinsteinStructure ω X f`, there are
+  an almost complex structure `J'` and a Weinstein structure
+  `(ω', X', f')` with `AreWeinsteinHomotopic ω X f ω' X' f'` and
+  `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b; the steps
+  above by row 19 and row 20h, each rescaled by row 20e; their gluing by
+  row 20d, with `W ∞` and `J ∞` and the Stein structure of the
+  rescaled `W ∞` on `⊤` by row 20g (`.congr` on each `D_k`, then
+  `.iSup`); `isWeinsteinHomotopy_rescale` at the start and row 20f at
+  the end; joined by `IsWeinsteinHomotopy.trans` at matching barriers.
+  The function `f'` is `exp ∘ f ∞`. 500 lines.
 
 #### Real analytic approximation and complexification
 
@@ -19591,9 +19880,17 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
-| 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m | 500 |
-| 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
-| 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
+| 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m | 500 |
+| 20a | Shifting the value of a function at a critical point | `Handle/Homotopy/Function.lean` | 18c | 250 |
+| 20b | Distinct critical values | `Handle/Homotopy/CriticalValue.lean` | 18g, 20a | 250 |
+| 20c | Countable stationary concatenation of families | `Manifold/Instances/Icc.lean` | — | 250 |
+| 20d | Gluing infinitely many Weinstein homotopies that stabilize on compact sets | `Weinstein/InfiniteConcat.lean` | 7, 20c | 400 |
+| 20e | Rescaling by the exponential of the function | `Weinstein/Rescale.lean` | 18a | 250 |
+| 20f | Moving the function by an unbounded reparametrization | `Weinstein/Rescale.lean` | 7 | 150 |
+| 20g | Stein structures on unions and limits | `Stein/Union.lean` | 19j | 300 |
+| 20h | The end without critical points | `Stein/End.lean` | 16c, 20g | 450 |
+| 20 | Stein structures on Weinstein manifolds | `Stein/Exhaustion.lean` | 18g, 19, 20b, 20d, 20e, 20f, 20g, 20h | 500 |
+| 21 | From Weinstein to Stein up to homotopy; first milestone | `Stein/Basic.lean` | 9, 20 | 250 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
 | 22b | The model form on a disc bundle | `Fibration/DiscBundle/Basic.lean` | — | 400 |
 | 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
