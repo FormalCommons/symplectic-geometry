@@ -78,9 +78,8 @@ theorem exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero {F : Type*}
     rw [← e.symm_apply_apply z, ← map_sub, e.symm_apply_apply, Prod.mk_sub_mk, sub_self,
       sub_zero, norm_complexEuclideanEquivRealProd_symm_zero_mk]
   have hx : x ∈ Metric.ball k δ := by
-    have hk' : k = e.symm ((e k).1, 0) := by
-      rw [← hKre k hk]
-      simp
+    have hk' : k = e.symm ((e k).1, 0) :=
+      (complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero (hKre k hk)).symm
     rw [Metric.mem_ball, dist_eq_norm, hk', ← map_sub, Prod.mk_sub_mk, sub_zero,
       norm_complexEuclideanEquivRealProd_symm_mk_zero]
     refine lt_of_le_of_lt ?_ (dist_eq_norm z k ▸ hzk)
