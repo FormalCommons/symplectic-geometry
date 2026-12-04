@@ -11,7 +11,6 @@ public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.Analysis.Complex.TaylorExtension
 
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 
