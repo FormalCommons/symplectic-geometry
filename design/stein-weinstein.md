@@ -15234,11 +15234,13 @@ is the identity, so `θ = fE` there, and the functions of the family are
 - **Row 19i3** (`Handle/Homotopy/Function.lean`):
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
-  gradient-like, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}` compact,
-  `{f < a'} ⊆ R` with `θ = f` there, and
+  gradient-like on `{θ ≤ c₂}`, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}`
+  compact, `{f < a'} ⊆ R` with `θ = f` there, `θ > a` on `R` where
+  `f > a`, and
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
   homotopy `(ω, X, ft)` with `ft 0 = f`,
-  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft 1 = θ` near
+  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
+  `f > a`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
   outside `(a, c₄)` regular for every `ft t`, for some `c₄` it gives.
   Expected size: 300 lines.
