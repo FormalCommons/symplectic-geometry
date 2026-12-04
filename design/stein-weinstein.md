@@ -14337,7 +14337,7 @@ core itself, rescaled, which is what makes it smooth there. Two rows:
   with no critical point of `f` in `f ⁻¹' Ico c' (f p)`:
 
   ```lean
-  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_sub_mul_norm_sq :
+  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq :
       ∃ (ι : F → M) (r : ℝ), IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι ∧ ι 0 = p ∧ 1 < r ∧
         ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
         (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧

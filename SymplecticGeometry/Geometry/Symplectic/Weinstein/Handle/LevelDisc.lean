@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
@@ -75,6 +76,14 @@ whose first stage, embedding an open set around a compact ball, is also used by 
 `Morse/Core/FlowOut.lean` for the flow-out of a ball). As the reparametrization moves each ray
 from `0` forwards along itself, `f` still decreases strictly along the rays of the embedding.
 
+Suppose finally that every point of the stable set of `p` close enough to `p` lies in the core.
+A point `y ≠ p` of the stable set with `c ≤ f y` then flows forwards into the core, at a point
+`j v` with `v ≠ 0`, so it lies on the orbit of `j (ρ • ‖v‖⁻¹ • v)`. Its level is
+`f p + (c - f p) * σ ^ 2` for a unique `0 < σ ≤ 1`, and the uniqueness of the crossing time makes
+`y` the value of the level parametrization at `σ • ‖v‖⁻¹ • v`. So the part of the stable set
+on or above the level `c` is the image of the closed unit ball. Putting everything together
+gives `IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq`.
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -112,6 +121,13 @@ extended radially.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_levelDisc`: a profile `κ` and a radius `1 < r`
   for which it has all these properties and the levels `f p + (c - f p) * ‖x‖ ^ 2` on
   `ball 0 r`.
+* `SymplecticGeometry.IsWeinsteinStructure.stableSet_inter_preimage_Ici_eq_image_closedBall`:
+  when the stable set near `p` lies in the core, its part on or above the level `c` is the image
+  of the closed unit ball.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq`:
+  a smooth embedding `ι` of `F` with `ι 0 = p`, `f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` near the
+  closed unit ball, `f` strictly decreasing along its rays, and, when the stable set near `p` lies
+  in the core, the part of the stable set on or above `c` equal to `ι '' closedBall 0 1`.
 
 ## References
 
@@ -402,6 +418,77 @@ theorem levelDisc_injective (hjinj : InjOn j (ball 0 r₀)) :
   rw [← hn] at hv'
   exact smul_right_injective F (inv_ne_zero (norm_ne_zero_iff.2 hx))
     (smul_right_injective F hρ.ne' (horbit hv hv' h))
+
+omit hκ0 in
+/-- **The stable set above a level.** If, near `p`, every point of the stable set of `p` lies
+in the core `j '' ball 0 r₀`, and `κ` is the identity on `(-∞, 1]`, then the part of the stable
+set of `p` on or above the level `c` is the image under the level parametrization of the closed
+unit ball. -/
+theorem stableSet_inter_preimage_Ici_eq_image_closedBall (hκ1 : EqOn κ id (Iic 1))
+    (hcore : ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀) :
+    hW.flow.stableSet p ∩ f ⁻¹' Ici c = hW.levelDisc j ρ c κ '' closedBall 0 1 := by
+  have hκ0 : κ 0 = 0 := hκ1 (mem_Iic.2 zero_le_one)
+  have hfc : 0 < f p - c := sub_pos.2 hcp
+  refine Subset.antisymm ?_ ?_
+  · rintro y ⟨hys, hyc⟩
+    rcases eq_or_ne y p with rfl | hyp
+    · exact ⟨0, mem_closedBall_self zero_le_one, by rw [levelDisc_zero, hjp]⟩
+    have hyl : f y < f p := hW.apply_lt_of_mem_stableSet hys hyp
+    -- Forwards, the orbit of `y` enters the core, at a point `j v` with `v ≠ 0`.
+    obtain ⟨t, v, hv, hvt⟩ : ∃ t, ∃ v ∈ ball (0 : F) r₀, j v = hW.flow t y := by
+      obtain ⟨t, ht⟩ := ((Flow.mem_stableSet.1 hys).eventually hcore).exists
+      obtain ⟨v, hv, hvt⟩ := ht ((Flow.apply_mem_stableSet_iff _ t).2 hys)
+      exact ⟨t, v, hv, hvt⟩
+    have hv0 : v ≠ 0 := by
+      rintro rfl
+      exact Flow.apply_ne_of_mem_stableSet hys hyp t (hjp ▸ hvt).symm
+    have hvn : 0 < ‖v‖ := norm_pos_iff.2 hv0
+    set u := ‖v‖⁻¹ • v
+    have hu : ‖u‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv0
+    -- The point `j v` lies on the orbit of `j (ρ • u)`.
+    set s := -Real.log (‖v‖ / ρ) / a
+    have hes : Real.exp (-a * s) = ‖v‖ / ρ := by
+      rw [show -a * s = Real.log (‖v‖ / ρ) by simp only [s]; field_simp]
+      exact Real.exp_log (div_pos hvn hρ)
+    have hw : ‖ρ • u‖ = ρ := by rw [norm_smul, hu, Real.norm_of_nonneg hρ.le, mul_one]
+    have hjv : hW.flow s (j (ρ • u)) = j v := by
+      rw [hW.flow_apply_eq_apply_exp_smul hj hjX (mem_ball_zero_iff.2 (by rw [hw]; exact hρr))
+        (by rw [hw, hes, div_mul_cancel₀ _ hρ.ne']; exact mem_ball_zero_iff.1 hv), hes,
+        smul_smul, div_mul_cancel₀ _ hρ.ne', smul_inv_smul₀ (norm_ne_zero_iff.2 hv0)]
+    have hy : y = hW.flow (-t + s) (j (ρ • u)) := by
+      rw [Flow.map_add, hjv, hvt, Flow.map_neg_apply_map]
+    -- The point of the ray of `u` at which the level parametrization reaches `f y`.
+    set σ := √((f p - f y) / (f p - c))
+    have hσ : 0 < σ := Real.sqrt_pos.2 (div_pos (sub_pos.2 hyl) hfc)
+    have hσ1 : σ ≤ 1 :=
+      Real.sqrt_le_one.2 ((div_le_one hfc).2 (by linarith [mem_Ici.1 (mem_preimage.1 hyc)]))
+    have hσ2 : σ ^ 2 = (f p - f y) / (f p - c) :=
+      Real.sq_sqrt (div_nonneg (sub_pos.2 hyl).le hfc.le)
+    have hx : ‖σ • u‖ = σ := by rw [norm_smul, hu, Real.norm_of_nonneg hσ.le, mul_one]
+    have hx0 : σ • u ≠ 0 := norm_ne_zero_iff.1 (by rw [hx]; exact hσ.ne')
+    refine ⟨σ • u, mem_closedBall_zero_iff.2 (by rw [hx]; exact hσ1), ?_⟩
+    have hlev : f p + (c - f p) * κ (‖σ • u‖ ^ 2) = f y := by
+      rw [hx, hκ1 (mem_Iic.2 (by nlinarith)), id, hσ2]
+      field_simp
+      ring
+    have hdir : ρ • ‖σ • u‖⁻¹ • σ • u = ρ • u := by
+      rw [hx, inv_smul_smul₀ hσ.ne']
+    subst hjp
+    rw [hW.levelDisc_of_ne_zero hx0, hdir, hlev]
+    have hcI : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo c' (j 0 |> f) = ∅ :=
+      subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self))
+    have hc'c : c' < c := by
+      have h1 := hκc 1
+      rw [hκ1 (mem_Iic.2 le_rfl), id, mul_one] at h1
+      linarith
+    have hyI : f y ∈ Ioo c' (f (j 0)) := ⟨by linarith [mem_Ici.1 (mem_preimage.1 hyc)], hyl⟩
+    have hyf : f (hW.flow (-t + s) (j (ρ • u))) = f y := by rw [← hy]
+    rw [← (hW.eq_levelCrossingTime_iff_of_mem_Ioo hcI hyI ⟨-t + s, hyf⟩).2 hyf, ← hy]
+  · rintro _ ⟨x, hx, rfl⟩
+    refine ⟨hW.levelDisc_mem_stableSet hj hjX hjp ha hρ hρr x, mem_Ici.2 ?_⟩
+    have hx1 : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) (mem_closedBall_zero_iff.1 hx)
+    rw [hW.apply_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc, hκ1 (mem_Iic.2 hx1), id]
+    nlinarith
 
 end Admissible
 
@@ -723,6 +810,44 @@ theorem exists_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ�
     hW.levelDisc_eventuallyEq hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκc hA hκA⟩
   rw [hW.apply_levelDisc hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc,
     hκA (mem_Iic.2 (pow_le_pow_left₀ (norm_nonneg x) (mem_ball_zero_iff.1 hx).le 2)), id]
+
+/-- **The stable disc as the flow-out of a radial core, parametrized by the level.** Let `j` be a
+smooth radial core on `ball 0 r₀`, injective with injective derivative there, with `j 0 = p`,
+`f (j v) = f p - ‖v‖ ^ 2` and `X (j v) = dj_v (-a • v)` on the ball, with `0 < a`, and let
+`c' < c < f p` with no critical point of `f` in `f ⁻¹' Ico c' (f p)`. There are a smooth
+embedding `ι : F → M` with `ι 0 = p` and a radius `1 < r` such that `ι '' ball 0 r` lies in the
+stable set of `p`, `f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` on `ball 0 r`, and `f ∘ ι` is strictly
+decreasing along each ray from `0`. If moreover, near `p`, every point of the stable set of `p`
+lies in `j '' ball 0 r₀`, then the part of the stable set on or above the level `c` is
+`ι '' closedBall 0 1`. -/
+theorem exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq [FiniteDimensional ℝ F]
+    (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀)) (hjinj : InjOn j (ball 0 r₀))
+    (hjd : ∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (hr₀ : 0 < r₀)
+    (ha : 0 < a) (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hcc : c' < c)
+    (hcp : c < f p) :
+    ∃ (ι : F → M) (r : ℝ), Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι ∧ ι 0 = p ∧
+      1 < r ∧
+      ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
+      (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧
+      (∀ x, x ≠ 0 → StrictAntiOn (fun s : ℝ ↦ f (ι (s • x))) (Ici 0)) ∧
+      ((∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀) →
+        hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1) := by
+  have hρ : 0 < r₀ / 2 := half_pos hr₀
+  have hρr : r₀ / 2 < r₀ := half_lt_self hr₀
+  have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
+  obtain ⟨κ, r, hκs, hκ, hκd, hκc, hr1, hκA, -, -, hrange, hlev, -, -⟩ :=
+    hW.exists_levelDisc hj hjX hjf hjp ha hc hρ hρr hcc hcp
+  have hA : 0 < r ^ 2 := pow_pos (zero_lt_one.trans hr1) 2
+  obtain ⟨ι, hι, hιeq, hιrange, hanti⟩ := hW.exists_isSmoothEmbedding_eqOn_levelDisc hj hjinj hjd
+    hjX hjf hjp ha hc hρ hρr hcp hκc hκs hκd hA hκA r
+  refine ⟨ι, r, hι, ?_, hr1, (image_subset_range _ _).trans (hιrange.trans hrange),
+    fun x hx ↦ hιeq hx ▸ hlev x hx, hanti, fun hcore ↦ ?_⟩
+  · rw [hιeq (mem_ball_self (zero_lt_one.trans hr1)), levelDisc_zero, hjp]
+  · rw [(hιeq.mono (closedBall_subset_ball hr1)).image_eq]
+    exact hW.stableSet_inter_preimage_Ici_eq_image_closedBall hj' hjX hjf hjp ha hc hρ hρr hcp hκ
+      hκc (hκA.mono (Iic_subset_Iic.2 (one_le_pow₀ hr1.le))) hcore
 
 end Smooth
 
