@@ -13696,7 +13696,7 @@ containing `ι '' closedBall 0 1`:
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
   reparametrization of `Ψst` (row 14d8); row 14f
-  (`exists_surround_eq_comp_modelChart_symm`) gives that reading.
+  (`exists_surround_comp_modelChart_symm`) gives that reading.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
@@ -13795,8 +13795,8 @@ needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
   barriers. This section does not decide that.
 
 **The disc read through the chart (row 14f).** A lemma after 14d20, in
-`Surround/Core.lean` so that it does not wait for 14d and 14e.
-`IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: under
+`Surround/NearDisc.lean` so that it does not wait for 14d and 14e.
+`IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: under
 the hypotheses of `exists_surround`, the conclusions of
 `exists_surround` hold for some `h` and `ψ`, together with:
 
@@ -17111,7 +17111,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
-| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/Core.lean` | 14d20 | 250 |
+| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
