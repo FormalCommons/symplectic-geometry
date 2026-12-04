@@ -233,7 +233,7 @@ theorem mk_zero_mem_polarQuotientOpens_iff
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
     {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} :
     (φ, 0) ∈ polarQuotientOpens Ψ hs h0 ↔
-      discBundleZeroSection IB Q k ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈
+      discBundleZeroSection IB Q k (ManifoldTotalSpace.proj _ _ φ) ∈
           Ψ.source ∧
         hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
           (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0 := by
@@ -670,15 +670,15 @@ theorem mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
     {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)}
     (hφ : discBundleZeroSection IB ((f : B → M) *ᵖ P) k
-        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈ Ψ.source)
+        (ManifoldTotalSpace.proj _ _ φ) ∈ Ψ.source)
     {c : ℝ} (hc : c ≠ 0)
     (hŝ : TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     (φ, 0) ∈ polarQuotientOpens Ψ hs h0 := by
   refine mk_zero_mem_polarQuotientOpens_iff.2 ⟨hφ, ?_⟩
@@ -710,9 +710,9 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     SmoothForm.mpullback (polarZeroSlice Ψ hs h0 hX) (polarZeroSlice Ψ hs h0 hX).contMDiff
         (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0) = 0 := by
@@ -767,9 +767,9 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     ∃ r₂ : ℝ, 0 < r₂ ∧
       {p : ManifoldTotalSpace Circle

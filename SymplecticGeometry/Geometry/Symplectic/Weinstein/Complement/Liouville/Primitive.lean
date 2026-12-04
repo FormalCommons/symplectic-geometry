@@ -308,9 +308,9 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
     (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
-      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+      TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
     (ψ : ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
@@ -320,9 +320,9 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame
           (G := Circle) (P := P) (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ))‖⁻¹ •
             (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
               (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ)))) =
-      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj)
+      TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ ψ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
+          (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ ψ)
           (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
   rw [← AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul]
   refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
@@ -354,9 +354,9 @@ theorem mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
     {c : ℝ} (hc : c ≠ 0)
     (hj : TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
-      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+      TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
           (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     j φ ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
@@ -393,9 +393,9 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
     (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
-      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+      TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
     {φ : ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}

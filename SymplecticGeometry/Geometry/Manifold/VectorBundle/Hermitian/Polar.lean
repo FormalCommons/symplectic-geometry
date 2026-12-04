@@ -70,11 +70,11 @@ variable {B F : Type*} {V : B → Type*} [∀ x, NormedAddCommGroup (V x)]
 the bundle of frames `ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)`, and a real number `r` go to the
 vector `r • φ 1` of the same fibre. -/
 def sphereScale (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × ℝ) : TotalSpace F V :=
-  ⟨((ManifoldTotalSpace.homeomorph _ _).symm p.1).proj,
+  ⟨ManifoldTotalSpace.proj _ _ p.1,
     p.2 • ((ManifoldTotalSpace.homeomorph _ _).symm p.1).snd.frame 1⟩
 
 theorem sphereScale_def (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × ℝ) :
-    sphereScale p = ⟨((ManifoldTotalSpace.homeomorph _ _).symm p.1).proj,
+    sphereScale p = ⟨ManifoldTotalSpace.proj _ _ p.1,
       p.2 • ((ManifoldTotalSpace.homeomorph _ _).symm p.1).snd.frame 1⟩ :=
   (rfl)
 
@@ -83,12 +83,15 @@ theorem sphereScale_def (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × �
 theorem sphereScale_homeomorph (x : B) (φ : Fiber ℂ F V ℂ x) (r : ℝ) :
     sphereScale (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, r) =
       (⟨x, r • φ.frame 1⟩ : TotalSpace F V) := by
-  rw [sphereScale_def, Homeomorph.symm_apply_apply]
+  rw [sphereScale_def]
+  -- The fibre point depends on the base point: expose both to rewrite them together.
+  unfold ManifoldTotalSpace.proj
+  rw [Homeomorph.symm_apply_apply]
 
 /-- The scaling map lies over the base point of the frame. -/
 @[simp]
 theorem proj_sphereScale (p : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) × ℝ) :
-    (sphereScale p).proj = ((ManifoldTotalSpace.homeomorph _ _).symm p.1).proj :=
+    (sphereScale p).proj = ManifoldTotalSpace.proj _ _ p.1 :=
   (rfl)
 
 /-- The vector `sphereScale (φ, r)` has norm `|r|`. -/
