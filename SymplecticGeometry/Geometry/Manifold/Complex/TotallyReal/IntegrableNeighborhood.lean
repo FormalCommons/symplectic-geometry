@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
 
 /-!
 # The integrable structure near a totally real disc, in a chart
@@ -470,6 +471,20 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_inter
     hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT hJs hκs hsupp (interior_subset hz)]
   exact pushforwardProductPiecewise_apply_of_mem (hsub hz) w
 
+omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
+/-- **The points over `P` in the support of the weight form a compact set.** Let `κ` have
+compact support inside the points of `S` in the target of `G`, and let `P` be a closed set of
+`V`. Then the set of points of `tsupport κ` of the form `G p`, `p` in the source of `G` with
+`p.1 ∈ P`, is compact. -/
+theorem isCompact_tsupport_inter_preimage_image_source_inter (hκc : HasCompactSupport κ)
+    (hκG : tsupport κ ⊆ Subtype.val ⁻¹' G.target) {P : Set V} (hP : IsClosed P) :
+    IsCompact (tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))) := by
+  refine Subtype.isCompact_iff.2 ?_
+  rw [Set.image_inter_preimage]
+  exact G.toOpenPartialHomeomorph.isCompact_inter_image_source_inter
+    (Subtype.isCompact_iff.1 hκc) (by rintro _ ⟨y, hy, rfl⟩; exact hκG hy)
+    (hP.preimage continuous_fst)
+
 /-- **The cut-off is integrable near the disc and where `J₁` was.** Let `P` be a closed set of `V`
 such that `G` is holomorphic for `J₁` at every point `p` of its source with `G p ∈ S` and
 `p.1 ∉ P`, let `κ` have compact support inside an open set `T` of points of `S` in the target of
@@ -487,12 +502,8 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise
       ((U : Set S) \ (tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))))) :
     ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen O).IsIntegrable := by
   set Z₁ := tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))
-  have hZ₁ : IsClosed Z₁ := by
-    refine (Subtype.isCompact_iff.2 ?_).isClosed
-    rw [Set.image_inter_preimage]
-    exact G.toOpenPartialHomeomorph.isCompact_inter_image_source_inter
-      (Subtype.isCompact_iff.1 hκc) (by rintro _ ⟨y, hy, rfl⟩; exact hTG (hsupp hy))
-      (hP.preimage continuous_fst)
+  have hZ₁ : IsClosed Z₁ :=
+    (isCompact_tsupport_inter_preimage_image_source_inter hκc (hsupp.trans hTG) hP).isClosed
   have h₁ := isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_interior
     (G := G) (hS := hS) hσ hT (hκ := hκ) (hJ := hJ) (hJs := hJs) (hκs := hκs) (hsupp := hsupp) hTG
   have h₂ : ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen
@@ -504,6 +515,119 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise
           hJ₁ hG hy.2]
   exact (SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup _ h₁ h₂).restrictOpen_of_le
     fun y hy ↦ (hO hy).imp id fun h ↦ ⟨h.1, h.2⟩
+
+/-- **A structure integrable near the disc, for which the disc stays totally real.** Let `σ` be
+compatible with `J₁`, given by a field `J` of linear maps of `W`, and let `J₁` be integrable on an
+open set `U` of `S`. Let `P` be closed and `Q` open in `V`, with `G` holomorphic for `J₁` at the
+points `p` of its source with `G p ∈ S` and `p.1 ∉ P`. Let `ρ : V → W` be continuous and
+injective on a compact set `B`, with values in `S` there, and equal to `x ↦ G (x, 0)` on
+`B ∩ Q`, with `(x, 0)` in the source of `G`. Let `K ⊆ B ∩ Q` be compact, with `dG` complex
+linear for `J₁` at the points `(x, 0)`, `x ∈ K`, and let `X ⊆ B` be a set with `X ∩ P ⊆ K`.
+Suppose that, at each `x ∈ X`, `ρ' x` is the restriction of `dG_(x, 0)` to `V × {0}` if
+`x ∈ P`, and has a maximal totally real image for `J₁` if `x ∉ P`, in which case also
+`ρ x ∈ U`. Then, for every open set `O ⊇ ρ '' K`, there are a smooth almost complex structure
+`J₁'` on `S` tamed by `σ`, a compact set `Z₁` with `Z₁ ⊆ O` off which `J₁' = J₁`, and an open set
+`O₁ ⊇ U \ Z₁` on which `J₁'` is integrable, such that `ρ x ∈ O₁` and the image of `ρ' x` is
+maximal totally real for `J₁'` at each `x ∈ X`.
+
+The structure `J₁'` is the Cayley cut-off from `J₁` towards `J_G`, with a weight that is `1`
+near `ρ '' K`, and `Z₁` the set of the points over `P` in the support of the weight. -/
+theorem exists_isIntegrable_isMaximalTotallyReal_range_cayleyCutoff
+    (hσ : σ.Compatible J₁) {J : W → W →L[ℝ] W} (hJ₁ : ∀ (y : S) (v : W), J₁ y v = J y v)
+    {P Q : Set V} (hP : IsClosed P) (hQ : IsOpen Q)
+    (hG : ∀ p ∈ G.source, G p ∈ S → p.1 ∉ P →
+      ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)))
+    {U : Opens S} (hU : (J₁.restrictOpen U).IsIntegrable)
+    {B K X : Set V} (hB : IsCompact B) (hK : IsCompact K) (hKB : K ⊆ B) (hKQ : K ⊆ Q)
+    (hXB : X ⊆ B) (hXPK : X ∩ P ⊆ K) {ρ : V → W} {ρ' : V → V →L[ℝ] W}
+    (hρc : ContinuousOn ρ B) (hρi : InjOn ρ B) (hBS : ∀ x ∈ B, ρ x ∈ S)
+    (hρG : ∀ x ∈ B ∩ Q, (x, 0) ∈ G.source ∧ G (x, 0) = ρ x)
+    (hGK : ∀ x ∈ K, ∀ v w,
+      fderiv ℝ G (x, 0) (-w, v) = J (G (x, 0)) (fderiv ℝ G (x, 0) (v, w)))
+    (hρ' : ∀ x ∈ X ∩ P, ρ' x = (fderiv ℝ G (x, 0)).comp (ContinuousLinearMap.inl ℝ V V))
+    (hρJ : ∀ x ∈ X, x ∉ P →
+      IsMaximalTotallyReal (J (ρ x)).toLinearMap (LinearMap.range (ρ' x).toLinearMap))
+    (hXU : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ U)
+    {O : Set W} (hO : IsOpen O) (hKO : ρ '' K ⊆ O) :
+    ∃ (J₁' : SmoothAlmostComplexStructure 𝓘(ℝ, W) S) (Z₁ : Set S) (O₁ : Opens S),
+      σ.Tames J₁' ∧ IsCompact Z₁ ∧ Subtype.val '' Z₁ ⊆ O ∧
+      (∀ y ∉ Z₁, J₁'.almostComplexStructureAt y = J₁.almostComplexStructureAt y) ∧
+      (U : Set S) \ Z₁ ⊆ O₁ ∧ (J₁'.restrictOpen O₁).IsIntegrable ∧
+      ∀ x (hx : x ∈ X), (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ O₁ ∧
+        IsMaximalTotallyReal (J₁'.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap
+          (LinearMap.range (ρ' x).toLinearMap) := by
+  rcases isEmpty_or_nonempty S with hS | hS
+  · exact ⟨J₁, ∅, U, hσ.tames, isCompact_empty, by simp, fun _ _ ↦ rfl, by simp, hU,
+      fun x hx ↦ (IsEmpty.false (⟨ρ x, hBS x (hXB hx)⟩ : S)).elim⟩
+  obtain ⟨T, hTo, hTG, hTmem, hTpos⟩ :=
+    exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_symm_product G S hS hJ₁
+      hσ.tames
+  -- The image of `B \ Q` is compact, and misses `ρ '' K` since `ρ` is injective on `B`.
+  set C := ρ '' (B \ Q)
+  have hC : IsClosed C := ((hB.diff hQ).image_of_continuousOn (hρc.mono sdiff_subset)).isClosed
+  set T' : Set S := T ∩ Subtype.val ⁻¹' (O ∩ Cᶜ)
+  have hT'o : IsOpen T' :=
+    hTo.inter ((hO.inter hC.isOpen_compl).preimage continuous_subtypeVal)
+  have hT'G : T' ⊆ Subtype.val ⁻¹' G.target := fun y hy ↦ hTG hy.1
+  have hKe : K ×ˢ {(0 : V)} ⊆ G.source := by
+    rintro ⟨x, y⟩ ⟨hx, rfl⟩
+    exact (hρG x ⟨hKB hx, hKQ hx⟩).1
+  have hKT : G '' (K ×ˢ {(0 : V)}) ⊆ Subtype.val '' T' := by
+    rintro _ ⟨⟨x, y⟩, ⟨hx, rfl⟩, rfl⟩
+    obtain ⟨hxs, hxρ⟩ := hρG x ⟨hKB hx, hKQ hx⟩
+    have hS' : G (x, 0) ∈ S := by
+      rw [hxρ]
+      exact hBS x (hKB hx)
+    refine ⟨⟨G (x, 0), hS'⟩, ⟨hTmem _ hxs hS' (hGK x hx), ?_, ?_⟩, rfl⟩
+    · exact (congrArg (· ∈ O) hxρ).mpr (hKO (mem_image_of_mem ρ hx))
+    · rintro ⟨z, ⟨hzB, hzQ⟩, hz⟩
+      exact hzQ ((hρi hzB (hKB hx) (hz.trans hxρ)) ▸ hKQ hx)
+  obtain ⟨δ, -, -, -, κ, hκs, hκ, hκ1, hκc, hsupp, -⟩ :=
+    G.toOpenPartialHomeomorph.exists_pos_image_cthickening_subset_and_exists_contMDiff_cutoff
+      (hK.prod isCompact_singleton) hKe hT'o hKT
+  have hJ := tames_pushforwardProductPiecewise (hS := hS) hσ hT'G fun y hy ↦ hTpos y hy.1
+  have hJs := (contMDiffOn_pushforwardProductPiecewise (G := G) (hS := hS) J₁).mono hT'G
+  set Z₁ := tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))
+  have hZ₁ : IsCompact Z₁ :=
+    isCompact_tsupport_inter_preimage_image_source_inter hκc (hsupp.trans hT'G) hP
+  -- The points `ρ x`, `x ∈ X \ P`, are not in `Z₁`: by injectivity of `G` on its source over
+  -- `Q`, and since `tsupport κ` misses `C` off `Q`.
+  have hρZ : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hBS x (hXB hx)⟩ : S) ∉ Z₁ := by
+    rintro x hx hxP ⟨hκx, q, ⟨hq, hqP⟩, hqx⟩
+    by_cases hxQ : x ∈ Q
+    · obtain ⟨hxs, hxρ⟩ := hρG x ⟨hXB hx, hxQ⟩
+      obtain rfl := G.injOn hq hxs (hqx.trans hxρ.symm)
+      exact hxP hqP
+    · exact (hsupp hκx).2.2 ⟨x, ⟨hXB hx, hxQ⟩, rfl⟩
+  let O₁ : Opens S := ⟨interior {y | κ y = 1} ∪ ((U : Set S) ∩ Z₁ᶜ),
+    isOpen_interior.union (U.isOpen.inter hZ₁.isClosed.isOpen_compl)⟩
+  refine ⟨hσ.cayleyCutoff _ hJ κ hκ hT'o hJs hκs hsupp, Z₁, O₁,
+    hσ.tames_cayleyCutoff _ hJ hT'o hJs hκs hsupp, hZ₁, ?_, fun y hy ↦
+      almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o hT'G
+        hJ₁ hG hy, fun y hy ↦ Or.inr hy,
+    isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise hσ hT'o hT'G hκc hJ₁ hP
+      hG hU fun _ h ↦ h, fun x hx ↦ ?_⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact (hsupp hy.1).2.1
+  by_cases hxP : x ∈ P
+  · -- Over `P`, the weight is `1` near `ρ x`, so `J₁' = J_G` there.
+    have hxK := hXPK ⟨hx, hxP⟩
+    obtain ⟨hxs, hxρ⟩ := hρG x ⟨hKB hxK, hKQ hxK⟩
+    have h1 : (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ interior {y | κ y = 1} :=
+      subset_interior_iff_mem_nhdsSet.2 hκ1
+        ⟨(x, 0), self_subset_cthickening _ ⟨hxK, rfl⟩, hxρ⟩
+    refine ⟨Or.inl h1, ?_⟩
+    rw [hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT'o hJs hκs hsupp
+      (interior_subset h1), hρ' x ⟨hx, hxP⟩]
+    exact isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl hxs hxρ.symm
+  · -- Off `P`, `J₁' = J₁` at `ρ x`.
+    refine ⟨Or.inr ⟨hXU x hx hxP, hρZ x hx hxP⟩, ?_⟩
+    rw [almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o hT'G
+      hJ₁ hG (hρZ x hx hxP)]
+    have hJx : (J₁.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap =
+        (J (ρ x)).toLinearMap := LinearMap.ext fun v ↦
+      (SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ v).trans (hJ₁ _ v)
+    exact hJx ▸ hρJ x hx hxP
 
 end Pushforward
 
