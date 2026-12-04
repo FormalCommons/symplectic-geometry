@@ -23,7 +23,7 @@ Its fibres carry the operator norm, while their natural metric is the Hermitian 
 `TauCeti.complexAlternatingFormInner`, the Hermitian extension of the Gram product of real forms.
 
 `SymplecticGeometry.WithHermitianGram I M k` is a copy of the fibres of this bundle with the same
-topology, addition, scalar actions and bundle structure, on which the Hermitian Gram product is
+topology, addition, action of `ℂ` and bundle structure, on which the Hermitian Gram product is
 the inner product (`SymplecticGeometry.WithHermitianGram.inner_toWithHermitianGram`). The squared
 norm of a form `ω` in the copy is the sum of the squared norms, for the real Gram metric
 `TauCeti.formMetric`, of its real and imaginary parts
