@@ -23,6 +23,9 @@ that its flow is complete.
 
 * `SymplecticGeometry.exists_mem_stableSet_of_forall_flow_apply_mem`: a point whose forward orbit
   stays in `K` lies in the stable set of a critical point of `g` in `K`.
+* `SymplecticGeometry.IsGradientLike.exists_mem_stableSet_of_isCompact`: the case of a field
+  gradient-like for `f` everywhere and `K = f ⁻¹' Icc a b`, for a point `x` with `a ≤ f x` whose
+  forward orbit stays in `{f ≤ b}`.
 * `SymplecticGeometry.mem_of_forall_flow_apply_mem`: let `Ψ` be the flow of a `C¹` field `X`,
   and `O` an open set such that `Y = X` near each point of `O ∩ K`, and which contains each
   critical point `q` of `g` in `K` with its stable set for `Ψ`. Then every point whose forward
@@ -35,15 +38,15 @@ Liouville flows, with `Ψ` the flow of the Weinstein structure and `Φ` the flow
 other Liouville field. The fields need to agree only near `O ∩ K`, not on all of `O`: the stable
 sets in `O` reach outside the region where the cut-off is trivial.
 
-The first result is the local form of
-`SymplecticGeometry.IsGradientLike.exists_mem_stableSet_of_isCompact` (`Morse/GradientLike.lean`).
-The function `g` is monotone along the forward orbit, so it is constant along the orbits of its
-cluster points at `+∞` (`Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`,
+For the first result, the function `g` is monotone along the forward orbit, so it is constant
+along the orbits of its cluster points at `+∞` (`Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`,
 `Dynamics/Flow/OmegaLimit.lean`), which makes them critical points
 (`SymplecticGeometry.IsGradientLikeAt.mem_criticalPoints_of_eventuallyEq_const`). Finitely many
 cluster points force convergence, by Tau Ceti's
-`TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The second result then follows from
-`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the third from Tau Ceti's
+`TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The second result is the first with
+`K = f ⁻¹' Icc a b`, which the forward orbit does not leave
+(`SymplecticGeometry.IsGradientLike.mapsTo_flow_Ici_preimage_Icc`). The third then follows from
+`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the fourth from Tau Ceti's
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
@@ -93,6 +96,21 @@ theorem exists_mem_stableSet_of_forall_flow_apply_mem
   obtain ⟨q, hq, hlim⟩ := TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset hK
     (Φ.continuous_eval_const x).continuousOn (fun t ht ↦ hx t ht) hfin hcrit
   exact ⟨q, hq, Flow.mem_stableSet.2 hlim⟩
+
+/-- **Forward orbits in a compact region tend to a critical point.** Let `Φ` be a flow of a
+gradient-like field `X` for a differentiable `f` on a Hausdorff manifold, and `a, b` reals such
+that `f ⁻¹' Icc a b` is compact and contains finitely many critical points of `f`. If `a ≤ f x`
+and `f (Φ t x) ≤ b` for all `t ≥ 0`, then `x` lies in the stable set of one of these critical
+points. -/
+theorem IsGradientLike.exists_mem_stableSet_of_isCompact {f : M → ℝ} (hX : IsGradientLike f Y)
+    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
+    {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b))
+    (hfin : (criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b).Finite) {x : M} (hx : a ≤ f x)
+    (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
+    ∃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b, x ∈ Φ.stableSet p :=
+  exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK (fun y _ ↦ hf y)
+    (fun y _ ↦ hX.isGradientLikeAt y) hfin fun _ ht ↦
+      hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
 
 variable {Ψ : Flow ℝ M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {O : Set M}
 
