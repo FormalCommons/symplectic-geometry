@@ -96,15 +96,13 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
   have hφ : φ ∈ atlas E M := chart_mem_atlas E (ι x₀)
   have hιd (x : F) : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι x := (hιc x).mdifferentiableAt (by simp)
   -- In the chart `φ`, which is holomorphic, the complex structure of `M` is multiplication by `i`.
-  have hchart (k : M → ℝ) {x : F} (hx : x ∈ U)
-      (hkx : DifferentiableAt ℝ (k ∘ φ.symm) ((φ ∘ ι) x)) (u : F) :
+  have hchart (k : M → ℝ) {x : F} (hx : x ∈ U) (u : F) :
       mvfderiv 𝓘(ℝ, E) k (ι x) ((ofComplexManifold E M).toEndomorphism (ι x)
           (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x u)) = fderiv ℝ (k ∘ φ.symm) ((φ ∘ ι) x) (N x u) := by
-    rw [SymplecticGeometry.mvfderiv_ofComplexManifold_eq_fderiv_comp_symm hφ hx hkx, hN_def,
+    rw [SymplecticGeometry.mvfderiv_ofComplexManifold_eq_fderiv_comp_symm hφ hx, hN_def,
       ContinuousLinearMap.comp_apply,
       fderiv_comp_apply_eq_mfderiv (mdifferentiableAt_atlas hφ hx) (hιd x)]
-    -- `jE z` is `Complex.I • z` by definition; the vectors are typed in a tangent space or in `E`.
-    rfl
+    simp only [jE, Function.comp_apply]
   have hinj : Injective ((fderiv ℝ (φ ∘ ι) x₀).coprod (N x₀)) := by
     have hR0 : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) φ (ι x₀) := mdifferentiableAt_atlas hφ hx₀
     obtain ⟨D, hD⟩ := isInvertible_mfderiv_chart
@@ -129,15 +127,12 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
       ((contMDiffOn_chart (I := 𝓘(ℝ, E))).mono fun y hy ↦ hy.1.1) fun y hy ↦ hy.1.2,
     fun x hx ↦ (hSP x ((hmemO' x).1 hx.2).1).2.1, fun x hx u ↦ ?_⟩
   obtain ⟨hxS, hxU⟩ := (hmemO' x).1 hx.2
-  obtain ⟨hV', -, hgd⟩ := hSP x hxS
+  obtain ⟨-, -, hgd⟩ := hSP x hxS
   have hcg : (g ∘ φ) ∘ φ.symm =ᶠ[𝓝 ((φ ∘ ι) x)] g := by
     filter_upwards [φ.open_target.mem_nhds (hγU hxU)] with p hp
     simp [φ.right_inv hp]
-  have hgdx : DifferentiableAt ℝ g ((φ ∘ ι) x) :=
-    (hg.differentiableOn (by simp)).differentiableAt (hV.mem_nhds hV')
-  refine (hchart _ hxU (hcg.differentiableAt_iff.2 hgdx) u).trans ?_
-  refine Eq.trans ?_ (hchart h hxU ((hk.differentiableOn (by simp)).differentiableAt
-    (φ.open_target.mem_nhds (hγU hxU))) u).symm
+  refine (hchart _ hxU u).trans ?_
+  refine Eq.trans ?_ (hchart h hxU u).symm
   rw [hcg.fderiv_eq]
   exact hgd u
 
