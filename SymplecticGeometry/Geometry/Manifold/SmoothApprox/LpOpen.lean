@@ -38,8 +38,8 @@ approximants have support in `U`. The density statement follows from the first o
 
 public section
 
-open MeasureTheory Set Filter
-open scoped ENNReal Manifold ContDiff Topology
+open MeasureTheory Set
+open scoped ENNReal Manifold ContDiff
 
 namespace MeasureTheory
 
