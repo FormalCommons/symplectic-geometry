@@ -15455,7 +15455,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   (`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le` on `ball c (r / 2)`,
   and the previous bound at its points). Expected size: 250 lines.
 
-- `Analysis/Complex/Wirtinger/WeakPi.lean` (issue 19e5): Weyl's lemma for
+- `Analysis/Complex/Wirtinger/Pi/Weak.lean` (issue 19e5): Weyl's lemma for
   `∂̄` in several variables.
   `exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_eq_zero`:
   for `U ⊆ ι → ℂ` open and `u` locally integrable on `U` with
@@ -15804,8 +15804,9 @@ asks that.
   complex structure on `E` is conjugate to it, by dimension), as a
   `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ω`; the identity, as a
   diffeomorphism of real manifolds between it and `M`, whose differential
-  carries `I •` to `J`. Also integrability on a union of two open sets
-  from integrability on each, which steps 7 and 9 use; the structures
+  carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
+  integrability on a union of two open sets from integrability on each,
+  which steps 7 and 9 use; the structures
   they glue come from the library's `SmoothAlmostComplexStructure.glue`.
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
@@ -17368,7 +17369,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
 | 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
 | 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/MeanValue.lean` | 19e | 250 |
-| 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/WeakPi.lean` | 19e6 | 300 |
+| 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/Pi/Weak.lean` | 19e6 | 300 |
 | 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |

@@ -43,6 +43,16 @@ file shows that it is injective when `dι` is, and that it depends smoothly on t
 in tangent coordinates, as Tau Ceti's `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq`
 asks of a prescribed differential.
 
+Both facts hold more generally for a real manifold `V` modelled on `E` with a smooth almost
+complex structure `J`, and are proved in that setting first. There the extension is
+`x + i y ↦ dι x + J (dι y)` (`ContinuousLinearMap.complexExtensionOf`), which takes
+multiplication by `i` to `J` (`ContinuousLinearMap.complexExtensionOf_apply_I_smul`, with
+`J² = -1` given by `TauCeti.SmoothAlmostComplexStructure.square_neg`). In tangent coordinates it
+is the doubled frame `(dι, J ∘ dι)` after the splitting of `ℂᵏ` into real and imaginary parts, so
+it is smooth since `dι` and `J` are (`ContMDiffAt.inTangentCoordinates_comp`). For a complex
+manifold, `J` is multiplication by `i` and the extension is `complexExtension`
+(`SymplecticGeometry.complexExtensionOf_toEndomorphism_ofComplexManifold`).
+
 The other factor of such a frame is a complement of these images. For `f : Y → M` a continuous
 map from a contractible paracompact R₁ space, such as a disc, and `E` finite-dimensional, the file
 completes a continuous family of injective complex-linear maps `L y : G₁ → T_(f y) M` to a
@@ -83,12 +93,15 @@ contractible, so it has a smooth complex complement `B`. The frame
 
 ## Main results
 
-* `SymplecticGeometry.complexExtension_mfderiv_injective`: the complex-linear extension of an
-  injective differential with totally real image is injective.
-* `SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtension_mfderiv`: the extension
-  of the differential of a map `ι` smooth at a point is smooth in tangent coordinates there. It
-  rests on `SymplecticGeometry.inTangentCoordinates_complexExtension_eq`: the tangent coordinate
-  changes of a complex manifold are complex linear, so they commute with the extension.
+* `SymplecticGeometry.complexExtensionOf_mfderiv_injective`: for a smooth almost complex
+  structure `J`, the extension along `J` of an injective differential whose image is totally real
+  for `J` is injective.
+* `SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv`: the extension
+  along `J` of the differential of a map `ι` smooth at a point is smooth in tangent coordinates
+  there.
+* `SymplecticGeometry.complexExtension_mfderiv_injective`,
+  `SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtension_mfderiv`: the same for the
+  complex-linear extension into a complex manifold.
 * `SymplecticGeometry.exists_continuous_isInvertible_coprod_tangentSpace`: a continuous family of
   injective complex-linear maps into the tangent spaces along a map from a contractible space
   extends to a continuous family of complex-linear isomorphisms.
@@ -120,8 +133,64 @@ namespace SymplecticGeometry
 
 open TauCeti ContinuousLinearMap
 
+section AlmostComplex
+
+variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {V : Type*} [TopologicalSpace V] [ChartedSpace E V] [IsManifold 𝓘(ℝ, E) ∞ V]
+  (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V)
+
+/-- For a smooth almost complex structure `J` on `V` and a map `ι : ℝᵏ → V` whose differential at
+`x` is injective with image totally real for `J`, the extension `x + i y ↦ dι x + J (dι y)` of the
+differential is injective. -/
+theorem complexExtensionOf_mfderiv_injective {ι : EuclideanSpace ℝ (Fin k) → V}
+    {x : EuclideanSpace ℝ (Fin k)}
+    (hι : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x))
+    (hιR : IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap)) :
+    Function.Injective (complexExtensionOf (W := E) (Fin k) (J.toEndomorphism (ι x))
+      (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) :=
+  complexExtensionOf_injective (W := E) ((J.injective (ι x)).comp hι) hιR
+
+/-- For a smooth almost complex structure `J` on `V` and a map `ι : ℝᵏ → V` smooth at `x₀`, the
+extensions `x + i y ↦ dι x + J (dι y)` of its differentials form a smooth family of maps
+`ℂᵏ → T V` along `ι`: read in tangent coordinates at `x₀`, they are smooth at `x₀`. -/
+theorem contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv
+    {ι : EuclideanSpace ℝ (Fin k) → V} {x₀ : EuclideanSpace ℝ (Fin k)}
+    (hι : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι x₀)
+    (f : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℂ (Fin k)) :
+    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) →L[ℝ] E) ∞
+      (inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℂ (Fin k)) 𝓘(ℝ, E) f ι
+        (fun x ↦ complexExtensionOf (W := E) (Fin k) (J.toEndomorphism (ι x))
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) x₀) x₀ := by
+  have hD := hι.mfderiv_const (m := ∞) (by simp)
+  -- `J` along `ι`, read in tangent coordinates, is smooth.
+  have hJ : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E →L[ℝ] E) ∞
+      (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι (fun x ↦ J.toEndomorphism (ι x)) x₀) x₀ :=
+    ((contMDiffAt_hom_bundle _).1 ((J.toEndomorphism.contMDiff (ι x₀)).comp x₀ hι)).2
+  have hJD := hJ.inTangentCoordinates_comp 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) hι.continuousAt hD
+  have h := (hD.inTangentCoordinates_clm_coprod 𝓘(ℝ, E) (f := fun _ ↦ 0)
+    hJD).inTangentCoordinates_clm_comp 𝓘(ℝ, E) (f := fun _ ↦ 0) (f' := f)
+    (contMDiffAt_const (c := (complexEuclideanEquivRealProd (Fin k)).toContinuousLinearMap))
+  refine h.congr_of_eventuallyEq (.of_forall fun x ↦ ?_)
+  -- The families are typed with `TangentSpace 𝓘(ℝ, E) (ι x)`, which is `E` only up to unfolding,
+  -- so `rw` cannot rewrite inside them; they are compared after unfolding `inTangentCoordinates`.
+  simp only [inTangentCoordinates]
+  congr 1
+  exact complexExtensionOf_eq_coprod_comp (ι := Fin k) (W := E) _ _
+
+end AlmostComplex
+
 variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- The extension along the almost complex structure of the complex manifold `M` at a point is
+the complex-linear extension `complexExtension`. -/
+theorem complexExtensionOf_toEndomorphism_ofComplexManifold {ι : Type*} [Fintype ι] (y : M) :
+    complexExtensionOf (W := E) ι
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism y) =
+      complexExtension ι E := by
+  rw [complexExtension_def]
+  exact congrArg _ (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold y)
 
 /-- The complex-linear extension `x + i y ↦ dι x + i dι y` of an injective differential of
 `ι : ℝᵏ → M` into a complex manifold, whose image is totally real for the complex structure of
@@ -134,8 +203,8 @@ theorem complexExtension_mfderiv_injective {ι : EuclideanSpace ℝ (Fin k) → 
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap)) :
     Function.Injective
       (complexExtension (Fin k) E (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) := by
-  rw [SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold] at hιR
-  exact complexExtension_injective hι hιR
+  rw [← complexExtensionOf_toEndomorphism_ofComplexManifold (ι x)]
+  exact complexExtensionOf_mfderiv_injective _ hι hιR
 
 /-- For a map `ι : ℝᵏ → M` into a complex manifold, smooth at `x₀`, the complex-linear extensions
 `x + i y ↦ dι x + i dι y` of its differentials form a smooth family of maps `ℂᵏ → T M` along
@@ -148,13 +217,13 @@ theorem contMDiffAt_inTangentCoordinates_complexExtension_mfderiv
       (inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℂ (Fin k)) 𝓘(ℝ, E) f ι
         (fun x ↦ complexExtension (Fin k) E
           (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) x₀) x₀ := by
-  have hD := hι.mfderiv_const (m := ∞) (by simp)
-  have hnear : ∀ᶠ x in 𝓝 x₀, ι x ∈ (chartAt E (ι x₀)).source :=
-    hι.continuousAt.preimage_mem_nhds
-      ((chartAt E (ι x₀)).open_source.mem_nhds (mem_chart_source E (ι x₀)))
-  refine ((complexExtension (Fin k) E).contMDiff.contMDiffAt.comp x₀ hD).congr_of_eventuallyEq ?_
-  filter_upwards [hnear] with x hx
-  exact inTangentCoordinates_complexExtension_eq _ hx
+  refine (contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv
+    (SmoothAlmostComplexStructure.ofComplexManifold E M) hι f).congr_of_eventuallyEq
+    (.of_forall fun x ↦ ?_)
+  -- The two families are typed with `TangentSpace 𝓘(ℝ, E) (ι x)`, which is `E` only up to
+  -- unfolding, so they are compared after unfolding `inTangentCoordinates`.
+  simp only [inTangentCoordinates]
+  rw [complexExtensionOf_toEndomorphism_ofComplexManifold]
 
 /-- The underlying real manifold of the complex manifold `M`. -/
 private local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
