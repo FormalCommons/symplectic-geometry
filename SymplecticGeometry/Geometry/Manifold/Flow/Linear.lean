@@ -8,7 +8,9 @@ module
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.Flow.Complete
+public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!
 # Linear vector fields are complete
@@ -31,6 +33,10 @@ in place of that of the real one.
 * `ContinuousLinearMap.flowOf_eq_flow`: its maximal flow is `A.flow`.
 * `ContinuousLinearMap.flow_eq_of_isMIntegralCurve`: so `A.flow` agrees with every integral
   curve of `A`, which computes it from an explicit solution.
+* `ContinuousLinearMap.globalFlow_apply_eq_apply_flow`: if `j : X → M` sends the field `x ↦ A x`
+  to a complete field `v` on an open set that contains the linear orbit of `w` up to time `t`,
+  the flow of `v` moves `j w` at time `t` to `j (A.flow t w)`, by
+  `IsMIntegralCurveOn.globalFlow_sub_apply_eq_apply` (`Flow/Basic.lean`).
 
 ## References
 
@@ -39,7 +45,7 @@ in place of that of the real one.
 
 public section
 
-open NormedSpace TauCeti
+open NormedSpace Set TauCeti
 open scoped Manifold
 
 namespace ContinuousLinearMap
@@ -82,6 +88,32 @@ theorem flow_eq_of_isMIntegralCurve (A : X →L[ℝ] X) {γ : ℝ → X}
     A.flow t (γ 0) = γ t := by
   rw [← A.flowOf_eq_flow]
   exact flowOf_eq_of_isMIntegralCurve (A.contMDiff_tangent 1) hγ t
+
+section PushForward
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] {v : (x : M) → TangentSpace I x}
+
+/-- **The flow along the push-forward of a linear flow.** Let `v` be a complete `C¹` vector field
+on a Hausdorff boundaryless manifold `M`, let `A` be a bounded linear operator on `X`, and let
+`j : X → M` be differentiable on an open set `U` and send the field `w ↦ A w` to `v` there:
+`v (j w) = dj_w (A w)` for `w ∈ U`. If the linear orbit `s ↦ exp (s • A) w` stays in `U` for the
+times `s` between `0` and `t`, then the flow of `v` moves `j w` at time `t` to
+`j (exp (t • A) w)`. -/
+theorem globalFlow_apply_eq_apply_flow
+    (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hcomplete : IsCompleteVectorField v) (A : X →L[ℝ] X) {U : Set X} (hU : IsOpen U)
+    {j : X → M} (hj : MDifferentiableOn 𝓘(ℝ, X) I j U)
+    (hjv : ∀ w ∈ U, v (j w) = mfderiv 𝓘(ℝ, X) I j w (A w)) {w : X} {t : ℝ}
+    (hw : ∀ s ∈ uIcc 0 t, A.flow s w ∈ U) :
+    globalFlow v hv hcomplete t (j w) = j (A.flow t w) := by
+  simpa using ((A.isMIntegralCurve_flow w).isMIntegralCurveOn (uIcc 0 t)
+    ).globalFlow_sub_apply_eq_apply
+    hv hcomplete (fun s hs ↦ hj.mdifferentiableAt (hU.mem_nhds (hw s hs)))
+    (fun s hs ↦ (hjv _ (hw s hs)).symm) isPreconnected_uIcc left_mem_uIcc right_mem_uIcc
+
+end PushForward
 
 end ContinuousLinearMap
 
