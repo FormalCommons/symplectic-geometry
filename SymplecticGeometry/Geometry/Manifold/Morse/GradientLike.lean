@@ -77,7 +77,9 @@ All names below are in the namespace `SymplecticGeometry`.
 * `IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
   This holds already where the inequality holds at the point itself
   (`eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
-  gradient-like (`IsGradientLikeAt.eq_zero_iff`).
+  gradient-like (`IsGradientLikeAt.eq_zero_iff`). There also `df(X) ≥ 0`, with `df(X) > 0` off
+  the critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`,
+  `IsGradientLikeAt.mvfderiv_apply_pos`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -595,6 +597,24 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric hc
     (hg x (mem_of_mem_nhds hU))
+
+/-- If `X` is gradient-like for `f` near `x` and `x` is not a critical point of `f`, then
+`df_x (X x) > 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
+    (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
+  obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f x‖ :=
+    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
+  have : 0 ≤ g.inner x (X x) (X x) := g.toRiemannianMetric.inner_self_nonneg x (X x)
+  exact lt_of_lt_of_le (by positivity) (hg x (mem_of_mem_nhds hU))
+
+/-- If `X` is gradient-like for `f` near `x`, then `df_x (X x) ≥ 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_nonneg {x : M} (h : IsGradientLikeAt f X x) :
+    0 ≤ mvfderiv 𝓘(ℝ, E) f x (X x) := by
+  by_cases hx : x ∈ criticalPoints 𝓘(ℝ, E) f
+  · simp [mem_criticalPoints.1 hx]
+  · exact (h.mvfderiv_apply_pos hx).le
 
 /-- The inequality of `IsGradientLike` at `y`, with the constant `δ` and with a bilinear
 form `s` on `T_y M` in place of the metric, put in a form that is convex in `s`: the bound
