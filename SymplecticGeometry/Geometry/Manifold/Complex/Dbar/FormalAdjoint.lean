@@ -246,5 +246,108 @@ theorem integral_mvfderiv_complex_mul_of_hasCompactSupport_field
     simpa using him
 
 end TauCeti.Manifold
+namespace TauCeti.SmoothForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+
+/-- The sharp of a real `1`-form obtained from a complex `1`-form `f` by a real-linear map
+`L : ℂ → ℝ`, such as the real or imaginary part, is the Riesz representative of `L ∘ f`. -/
+theorem sharp_mapCoeff_apply (L : ℂ →L[ℝ] ℝ) (f : SmoothForm I M ℂ 1) (x : M) :
+    (mapCoeff L f).sharp x = (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
+      (ContinuousAlternatingMap.toDual (L.compContinuousAlternatingMap (f.val x))) :=
+  ext_inner_right ℝ fun v ↦ by
+    rw [inner_sharp_apply, InnerProductSpace.toDual_symm_apply]
+    simp [RoughForm.mapCoeff_apply]
+
+end TauCeti.SmoothForm
+
+namespace TauCeti.SmoothAlmostComplexStructure
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+  (J : SmoothAlmostComplexStructure I M)
+
+/-- For a complex `1`-form `f`, the real vector field `A = (X + J Y) / 2`, where `X` and `Y` are
+metrically dual to the real and imaginary parts of `f`. The pairing `⟪∂̄u, f⟫` is the conjugate
+of `du(A) + i du(B)`, with `B = J.dbarAdjointFieldIm f`. -/
+def dbarAdjointFieldRe (f : SmoothForm I M ℂ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+  (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
+    J.applySection (SmoothForm.mapCoeff imCLM f).sharp)
+
+/-- For a complex `1`-form `f`, the real vector field `B = (J X - Y) / 2`, where `X` and `Y` are
+metrically dual to the real and imaginary parts of `f`. -/
+def dbarAdjointFieldIm (f : SmoothForm I M ℂ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+  (2⁻¹ : ℝ) • (J.applySection (SmoothForm.mapCoeff reCLM f).sharp -
+    (SmoothForm.mapCoeff imCLM f).sharp)
+
+theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
+    J.dbarAdjointFieldRe f x = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp x +
+      J x ((SmoothForm.mapCoeff imCLM f).sharp x)) :=
+  (rfl)
+
+theorem dbarAdjointFieldIm_apply (f : SmoothForm I M ℂ 1) (x : M) :
+    J.dbarAdjointFieldIm f x = (2⁻¹ : ℝ) • (J x ((SmoothForm.mapCoeff reCLM f).sharp x) -
+      (SmoothForm.mapCoeff imCLM f).sharp x) :=
+  (rfl)
+
+theorem dbarAdjointFieldRe_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :
+    J.dbarAdjointFieldRe f x = 0 := by
+  rw [dbarAdjointFieldRe_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
+    hx]
+  simp
+
+theorem dbarAdjointFieldIm_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :
+    J.dbarAdjointFieldIm f x = 0 := by
+  rw [dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
+    hx]
+  simp
+
+theorem tsupport_dbarAdjointFieldRe_subset (f : SmoothForm I M ℂ 1) :
+    tsupport (α := E) (J.dbarAdjointFieldRe f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+  closure_mono fun _ hx ↦ fun h ↦ hx (J.dbarAdjointFieldRe_eq_zero h)
+
+theorem tsupport_dbarAdjointFieldIm_subset (f : SmoothForm I M ℂ 1) :
+    tsupport (α := E) (J.dbarAdjointFieldIm f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+  closure_mono fun _ hx ↦ fun h ↦ hx (J.dbarAdjointFieldIm_eq_zero h)
+
+/-- The weighted formal adjoint `ϑ_ψ f` of `∂̄`, for a smooth weight `ψ` and a complex `1`-form
+`f`: with `A = J.dbarAdjointFieldRe f` and `B = J.dbarAdjointFieldIm f`, it is the smooth function
+`(dψ(A) - div A) + i (div B - dψ(B))`. For `f` with compact support it satisfies
+`∫ ⟪∂̄u, f⟫ e^{-ψ} dV = ∫ conj u · ϑ_ψ f · e^{-ψ} dV`
+(`TauCeti.SmoothAlmostComplexStructure.integral_complexAlternatingFormInner_delBar_mul_exp`). -/
+def dbarFormalAdjoint (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ :=
+  ContMDiffMap.ofReal (vectorFieldDerivation (J.dbarAdjointFieldRe f) ψ -
+      smoothDivergence I M (J.dbarAdjointFieldRe f)) +
+    Complex.I • ContMDiffMap.ofReal (smoothDivergence I M (J.dbarAdjointFieldIm f) -
+      vectorFieldDerivation (J.dbarAdjointFieldIm f) ψ)
+
+theorem dbarFormalAdjoint_apply (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) (x : M) :
+    J.dbarFormalAdjoint ψ f x =
+      (mvfderiv I ψ x (J.dbarAdjointFieldRe f x) : ℂ) - divergence I (J.dbarAdjointFieldRe f) x +
+        Complex.I * ((divergence I (J.dbarAdjointFieldIm f) x : ℂ) -
+          mvfderiv I ψ x (J.dbarAdjointFieldIm f x)) := by
+  simp [dbarFormalAdjoint]
+
+/-- `ϑ_ψ f` vanishes off the support of `f`. -/
+theorem tsupport_dbarFormalAdjoint_subset (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) :
+    tsupport (J.dbarFormalAdjoint ψ f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
+  refine closure_minimal (fun x hx ↦ by_contra fun h ↦ hx ?_) (isClosed_tsupport _)
+  have hA := fun hA ↦ h (J.tsupport_dbarAdjointFieldRe_subset f hA)
+  have hB := fun hB ↦ h (J.tsupport_dbarAdjointFieldIm_subset f hB)
+  have hA0 : (J.dbarAdjointFieldRe f x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hA
+  have hB0 : (J.dbarAdjointFieldIm f x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hB
+  rw [dbarFormalAdjoint_apply, hA0, hB0, map_zero,
+    Manifold.divergence_eq_zero_of_notMem_tsupport I hA,
+    Manifold.divergence_eq_zero_of_notMem_tsupport I hB]
+  simp
+
+end TauCeti.SmoothAlmostComplexStructure
 
 end
