@@ -88,6 +88,27 @@ modulo equality `μ`-almost everywhere. Its inner product is `⟪α, β⟫ = ∫
 abbrev ComplexL2Form (μ : Measure M) : Type _ :=
   TauCeti.LpSection ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) 2 μ
 
+namespace ComplexL2Form
+
+variable {μ : Measure M}
+
+variable (I M k μ) in
+/-- The zero class in `ComplexL2Form I M k μ` is represented by the zero form. -/
+theorem coeFn_zero : ∀ᵐ x ∂μ, (0 : ComplexL2Form I M k μ) x = 0 :=
+  TauCeti.LpSection.coeFn_zero
+
+/-- The sum of two classes in `ComplexL2Form I M k μ` is represented by the pointwise sum of
+their representatives. -/
+theorem coeFn_add (f g : ComplexL2Form I M k μ) : ∀ᵐ x ∂μ, (f + g) x = f x + g x :=
+  TauCeti.LpSection.coeFn_add f g
+
+/-- A complex multiple of a class in `ComplexL2Form I M k μ` is represented by the pointwise
+multiple of its representative. -/
+theorem coeFn_smul (c : ℂ) (f : ComplexL2Form I M k μ) : ∀ᵐ x ∂μ, (c • f) x = c • f x :=
+  TauCeti.LpSection.coeFn_smul f c
+
+end ComplexL2Form
+
 end L2
 
 namespace complexCompactlySupportedForms
@@ -139,8 +160,8 @@ def toComplexL2Form : complexCompactlySupportedForms I M k →ₗ[ℂ] ComplexL2
     rw [TauCeti.LpSection.ext_iff]
     filter_upwards [TauCeti.LpSection.coeFn_ofCompactlySupported (𝕜 := ℂ) (p := 2) (μ := μ)
         (toContinuousSection I M k (c • α)),
-      TauCeti.LpSection.coeFn_smul (c := c)
-        (f := TauCeti.LpSection.ofCompactlySupported ℂ I 2 μ (toContinuousSection I M k α)),
+      ComplexL2Form.coeFn_smul c
+        (TauCeti.LpSection.ofCompactlySupported ℂ I 2 μ (toContinuousSection I M k α)),
       TauCeti.LpSection.coeFn_ofCompactlySupported (𝕜 := ℂ) (p := 2) (μ := μ)
         (toContinuousSection I M k α)] with x h₁ h₂ h₃
     simp [h₁, h₂, h₃]
