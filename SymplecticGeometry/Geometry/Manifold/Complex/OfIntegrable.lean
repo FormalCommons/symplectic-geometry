@@ -53,7 +53,7 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.compVal`: for an integrable structure on
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
-  local diffeomorphism.
+  local diffeomorphism, and it is injective (`IntegrableModel.val_injective`).
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
@@ -63,8 +63,9 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   `isPseudoholomorphic_homeomorph_symm`) if the restriction `O' → O` of `q` is pseudoholomorphic,
   with bijective complex derivative (`bijective_mfderiv_map`) if `q` is moreover a local
   diffeomorphism on `O'`. Along the identity it is the map between the complex
-  manifolds of `J` on open sets `O' ≤ O`; along a local diffeomorphism `q` it is the map from the
-  complex manifold of `q^* J` on the preimage of `O` to that of `J` on `O`.
+  manifolds of `J` on open sets `O' ≤ O`, onto the points over `O'` (`exists_map_id_eq`);
+  along a local diffeomorphism `q` it is the map from the complex manifold of `q^* J` on the
+  preimage of `O` to that of `J` on `O`.
 
 ## References
 
@@ -311,6 +312,11 @@ theorem val_mem (hK : K.IsIntegrable) (p : K.IntegrableModel hK) : val hK p ∈ 
 theorem val_ofModel (hK : K.IsIntegrable) (x : O) : val hK (ofModel x) = x := by
   rw [val_def, Function.comp_apply, ← homeomorph_symm_apply, Homeomorph.apply_symm_apply]
 
+/-- The map `e : N → M` is injective. -/
+theorem val_injective (hK : K.IsIntegrable) : Function.Injective (val hK) := by
+  rw [val_def]
+  exact Subtype.val_injective.comp (homeomorph hK).injective
+
 section Smooth
 
 variable [FiniteDimensional ℂ E]
@@ -390,6 +396,14 @@ theorem val_map (p : K'.IntegrableModel hK') : val hK (map hK' hK hqO p) = q (va
 /-- The map `g` that `q` induces lies over `q`: `e ∘ g = q ∘ e'`. -/
 theorem val_comp_map : val hK ∘ map hK' hK hqO = q ∘ val hK' :=
   funext (val_map hK' hK hqO)
+
+/-- For integrable structures `K'` on `O'` and `K` on `O` with `O' ⊆ O`, every point `p` of the
+complex manifold of `K` with `e p ∈ O'` is the image of a point of that of `K'` under the map that
+the identity induces. -/
+theorem exists_map_id_eq {O' : Opens M} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
+    (hK' : K'.IsIntegrable) (hO : Set.MapsTo id (O' : Set M) O) {p : K.IntegrableModel hK}
+    (hp : val hK p ∈ O') : ∃ p', map hK' hK hO p' = p :=
+  ⟨ofModel ⟨_, hp⟩, val_injective hK (by rw [val_map, val_ofModel, id])⟩
 
 variable [FiniteDimensional ℂ E]
 

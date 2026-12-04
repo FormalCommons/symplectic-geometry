@@ -18,8 +18,10 @@ of linear maps from the tangent bundle to `ℝ` (Tau Ceti's `ContMDiffWithinAt.i
 read as a one-form through Tau Ceti's `TauCeti.SmoothForm.degreeOneEquiv`. Neither a
 finite-dimensional model nor a boundaryless one is needed.
 
-Tau Ceti's `TauCeti.RoughForm.metricDual` goes the other way, from one-forms to vector fields,
-and `TauCeti.ContMDiffNondegenerateMetric.flat` is the pointwise linear map, not a smooth form.
+The sharp `TauCeti.SmoothForm.sharp` of `OneForm/Sharp.lean`, built from Tau Ceti's pointwise
+`TauCeti.RoughForm.metricDual`, goes the other way, from smooth one-forms to smooth vector
+fields, and is inverse to the flat. `TauCeti.ContMDiffNondegenerateMetric.flat` is the pointwise
+linear map, not a smooth form.
 
 ## Main results
 
