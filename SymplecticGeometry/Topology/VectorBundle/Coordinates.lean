@@ -38,7 +38,9 @@ over a set `K`. Then `g` is continuous on `K` (`ContinuousOn.continuousOn_of_tot
 and `L`, read in the trivializations at `x₀ ∈ K` and at `g x₀`, is continuous within `K` at `x₀`
 (`ContinuousOn.continuousWithinAt_inCoordinates`). Its proof follows that of Tau Ceti's
 `TauCeti.continuousOn_continuousLinearMapAt_comp_symmL`, which asks for continuity on the whole
-total space.
+total space. Finally, reading linear maps in coordinates commutes with subtraction
+(`ContinuousLinearMap.inCoordinates_sub`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
+does with scalar multiplication.
 -/
 
 public section
@@ -174,5 +176,22 @@ theorem ContinuousOn.continuousWithinAt_inCoordinates [CompleteSpace 𝕜] [Fini
   · rw [← ContinuousLinearMap.inCoordinates_apply_trivializationAt he₁ he₂, e₁.apply_mk_symm he₁]
 
 end OfForallApply
+
+section Sub
+
+variable {B' : Type*} [TopologicalSpace B']
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {W : B' → Type*} [∀ x, AddCommGroup (W x)] [∀ x, Module 𝕜 (W x)]
+  [∀ x, TopologicalSpace (W x)] [TopologicalSpace (TotalSpace F' W)]
+  [FiberBundle F' W] [VectorBundle 𝕜 F' W] [∀ x, IsTopologicalAddGroup (W x)]
+
+/-- Reading continuous linear maps `V x →L[𝕜] W y` in the trivializations at `x₀` and `y₀`
+commutes with subtraction. -/
+theorem ContinuousLinearMap.inCoordinates_sub {x₀ x : B} {y₀ y : B'} (ϕ ψ : V x →L[𝕜] W y) :
+    inCoordinates F V F' W x₀ x y₀ y (ϕ - ψ) =
+      inCoordinates F V F' W x₀ x y₀ y ϕ - inCoordinates F V F' W x₀ x y₀ y ψ := by
+  simp only [inCoordinates, comp_sub, sub_comp]
+
+end Sub
 
 end
