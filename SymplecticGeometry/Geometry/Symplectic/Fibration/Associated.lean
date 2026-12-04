@@ -712,9 +712,10 @@ theorem mpullback_proj_mpullback_fixedPointSection_associatedForm {σ : SmoothTw
           (associatedForm σ hμ hσG hA)) =
       SmoothForm.mapCoeff (momentMapCLM μ hμ.toIsMomentMap.contMDiff_of_neg v₀)
         (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
-  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMk contMDiff_const)
-    (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF)
-    (AssociatedBundle.fixedPointSection_comp_projContMDiffMap hv₀),
+  rw [SmoothForm.mpullback_mpullback_of_comp_eq
+    (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff
+    _ (contMDiff_id.prodMk contMDiff_const) (AssociatedBundle.contMDiff_chartedMk ∞ IB IG IF)
+    (by simpa using AssociatedBundle.fixedPointSection_comp_proj hv₀),
     SmoothForm.mpullback_mpullback]
   exact mpullback_chartedMk_left_associatedForm hμ hσG hA hv₀
 
