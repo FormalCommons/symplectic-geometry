@@ -354,7 +354,7 @@ theorem exists_zigzag_chain (i₀ : Fin m) (j : Fin k) {F : Type*} [NormedAddCom
       filter_upwards [Filter.eventuallyEq_add_sum_range_smul_sub_of_lt (S := S) hl
         (hev.mono fun y hy ↦ ⟨fun l' hl' ↦ hy.1 l' hl' (by omega), fun l' hl' _ ↦ hy.2 l' hl'⟩),
         hl0] with y hy hy0
-      rw [hy, hy0, zero_smul, add_zero]
+      rw [hy, hy0, AffineMap.lineMap_apply_zero]
     · exact Filter.eventuallyEq_add_sum_range_smul_sub_right
         (hev.mono fun y hy l' hl' ↦ hy.1 l' hl' hl')
   · -- In the window of `c i`, the other crossings are at least `3 w` away.
@@ -372,9 +372,9 @@ theorem exists_zigzag_chain (i₀ : Fin m) (j : Fin k) {F : Type*} [NormedAddCom
       ((hS l hl).differentiable (by simp)).differentiableAt
     refine ⟨?_, ?_⟩
     · refine (congrArg (‖· - A‖) heq.eq_of_nhds).trans_le ?_
-      rw [hψφ, add_comm, ← AffineMap.lineMap_apply_module']
+      rw [hψφ]
       exact norm_lineMap_sub_le_max _ _ _ h01.1 h01.2
-    · simp_rw [heq.fderiv_eq, hψφ, add_comm (S i _), ← AffineMap.lineMap_apply_module']
+    · rw [heq.fderiv_eq, hψφ]
       exact norm_fderiv_lineMap_sub_le B (hdi i (by omega)) (hdi (i + 1) (by omega))
         (((hφ i).differentiable (by simp)).differentiableAt) h01.1 h01.2 (hφx i u).1
 

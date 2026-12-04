@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Analysis.Calculus.AdaptedChart
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
-import SymplecticGeometry.Analysis.Calculus.ContDiff.LineMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
+import TauCeti.Analysis.Calculus.ContDiff.Cutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
@@ -130,10 +130,16 @@ theorem contDiffOn_adaptedNormalBlend {n : WithTop ℕ∞} {U : Set V} {Ω : Set
     (hβt : ∀ p ∈ s, p ∉ t → p.1 ∉ tsupport β) :
     ContDiffOn 𝕜 n (adaptedNormalBlend ρ J Φ β) s := by
   rw [adaptedNormalBlend_def]
-  refine ContDiffOn.lineMap_of_eventuallyEq_zero (β := fun p : V × V ↦ β p.1) hs ht
-    ((TauCeti.contDiffOn_adaptedNormalExtension hU hρ hJ hρΩ).mono hsU) hΦ
-    (hβ.comp contDiffOn_fst fun p hp ↦ (hsU hp).1) fun p hp hpt ↦ ?_
-  exact ((notMem_tsupport_iff_eventuallyEq).1 (hβt p hp hpt)).comp_tendsto continuousAt_fst
+  have hE := (TauCeti.contDiffOn_adaptedNormalExtension hU hρ hJ hρΩ).mono hsU
+  have hβs : ContDiffOn 𝕜 n (fun p : V × V ↦ β p.1) s :=
+    hβ.comp contDiffOn_fst fun p hp ↦ (hsU hp).1
+  have h0 : ∀ p ∈ s, p ∉ s ∩ t → (fun p : V × V ↦ β p.1) =ᶠ[𝓝 p] fun _ ↦ 0 :=
+    fun p hp hpst ↦ ((notMem_tsupport_iff_eventuallyEq).1
+      (hβt p hp fun hpt ↦ hpst ⟨hp, hpt⟩)).comp_tendsto continuousAt_fst
+  simpa only [AffineMap.lineMap_apply_module'] using
+    (TauCeti.contDiffOn_smul_of_eventuallyEq_zero (hs.inter ht)
+      (fun p hp ↦ hβs.contDiffAt (hs.mem_nhds hp))
+      ((hΦ.mono inter_subset_right).sub (hE.mono inter_subset_left)) h0).add hE
 
 /-- Between complete spaces, let `Dρ x` be injective, `J (ρ x) ^ 2 = -1`, and let `Φ` agree with
 the adapted normal extension to first order at `(x, 0)` when `x` lies in the support of `β`.

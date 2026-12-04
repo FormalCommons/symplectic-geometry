@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 import SymplecticGeometry.Algebra.BigOperators.Module
 
 /-!
@@ -19,9 +20,8 @@ this file studies the map
 which passes from `S l` to `S (l + 1)` as `φ l` goes from `0` to `1`. Holonomic approximation
 along a zig-zag glues Taylor sections in this way, one cutoff for each crossing, as in
 [EliashbergMishachev2002], Chapter 3. Where the cutoffs before the `i`-th are `1` and those after
-it are `0`, the map is the two-term interpolation `S i + φ i • (S (i + 1) - S i)`, that is
-`AffineMap.lineMap (S i) (S (i + 1)) (φ i)`, whose derivative
-`SymplecticGeometry.norm_fderiv_lineMap_sub_le` estimates.
+it are `0`, the map is the two-term interpolation `AffineMap.lineMap (S i) (S (i + 1)) (φ i)`,
+whose derivative `SymplecticGeometry.norm_fderiv_lineMap_sub_le` estimates.
 
 The statements are about the expression itself, with no definition for it. The values at a point
 are `Finset.add_sum_range_smul_sub_eq_of_lt` and its siblings.
@@ -33,7 +33,7 @@ are `Finset.add_sum_range_smul_sub_eq_of_lt` and its siblings.
 * `Filter.eventuallyEq_add_sum_range_smul_sub_of_lt`,
   `Filter.eventuallyEq_add_sum_range_smul_sub_left`,
   `Filter.eventuallyEq_add_sum_range_smul_sub_right`: along any filter on which the conditions on
-  the cutoffs hold eventually, the map is eventually equal to `S i + φ i • (S (i + 1) - S i)`,
+  the cutoffs hold eventually, the map is eventually equal to `lineMap (S i) (S (i + 1)) (φ i)`,
   to `S 0`, or to `S n`; along `𝓝 x` the two sides then have the same `fderiv` at `x`, by
   `Filter.EventuallyEq.fderiv_eq`.
 
@@ -73,17 +73,12 @@ end Smooth
 
 namespace Filter
 
-variable {R M X : Type*} [Semiring R] [AddCommGroup M] [Module R M] {n i : ℕ}
-  {S : ℕ → X → M} {φ : ℕ → X → R} {L : Filter X}
+variable {M X : Type*} [AddCommGroup M] {n i : ℕ}
+  {S : ℕ → X → M} {L : Filter X}
 
-/-- If, eventually along `L`, `φ l = 1` for every `l < i` and `φ l = 0` for every `i < l < n`,
-with `i < n`, then the map `S 0 + ∑ l < n, φ l • (S (l + 1) - S l)` is eventually equal along
-`L` to `S i + φ i • (S (i + 1) - S i)`. -/
-theorem eventuallyEq_add_sum_range_smul_sub_of_lt (hi : i < n)
-    (h : ∀ᶠ y in L, (∀ l < i, φ l y = 1) ∧ ∀ l, i < l → l < n → φ l y = 0) :
-    (fun y ↦ S 0 y + ∑ l ∈ range n, φ l y • (S (l + 1) y - S l y)) =ᶠ[L]
-      fun y ↦ S i y + φ i y • (S (i + 1) y - S i y) :=
-  h.mono fun y hy ↦ add_sum_range_smul_sub_eq_of_lt (v := fun l ↦ S l y) hi hy.1 hy.2
+section Semiring
+
+variable {R : Type*} [Semiring R] [Module R M] {φ : ℕ → X → R}
 
 /-- If, eventually along `L`, `φ l = 0` for every `l < n`, then the map
 `S 0 + ∑ l < n, φ l • (S (l + 1) - S l)` is eventually equal to `S 0` along `L`. -/
@@ -96,6 +91,24 @@ theorem eventuallyEq_add_sum_range_smul_sub_left (h : ∀ᶠ y in L, ∀ l < n, 
 theorem eventuallyEq_add_sum_range_smul_sub_right (h : ∀ᶠ y in L, ∀ l < n, φ l y = 1) :
     (fun y ↦ S 0 y + ∑ l ∈ range n, φ l y • (S (l + 1) y - S l y)) =ᶠ[L] S n :=
   h.mono fun y hy ↦ add_sum_range_smul_sub_eq_right (v := fun l ↦ S l y) hy
+
+end Semiring
+
+section Ring
+
+variable {R : Type*} [Ring R] [Module R M] {φ : ℕ → X → R}
+
+/-- If, eventually along `L`, `φ l = 1` for every `l < i` and `φ l = 0` for every `i < l < n`,
+with `i < n`, then the map `S 0 + ∑ l < n, φ l • (S (l + 1) - S l)` is eventually equal along
+`L` to the blend `lineMap (S i) (S (i + 1)) (φ i)`. -/
+theorem eventuallyEq_add_sum_range_smul_sub_of_lt (hi : i < n)
+    (h : ∀ᶠ y in L, (∀ l < i, φ l y = 1) ∧ ∀ l, i < l → l < n → φ l y = 0) :
+    (fun y ↦ S 0 y + ∑ l ∈ range n, φ l y • (S (l + 1) y - S l y)) =ᶠ[L]
+      fun y ↦ AffineMap.lineMap (S i y) (S (i + 1) y) (φ i y) :=
+  h.mono fun y hy ↦ (add_sum_range_smul_sub_eq_of_lt (v := fun l ↦ S l y) hi hy.1 hy.2).trans <|
+    by simp only [AffineMap.lineMap_apply_module', add_comm]
+
+end Ring
 
 end Filter
 

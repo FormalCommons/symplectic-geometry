@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shap
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
 
 import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -35,9 +35,9 @@ of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex s
   of the leaves hold between two leaves, at a point that `existsUnique_cylinderLeaf_sq_eq` puts
   on a leaf. `SymplecticGeometry.contDiffAt_lineMap_shapeLevel`: they hold
   for the blend of `H` with `L` in a band of standard leaves, where `H` and `L` agree on the
-  quadrant, so that Mathlib's `ContDiffAt.lineMap`, the blend lemmas of
-  `SymplecticGeometry/Analysis/Calculus/ContDiff/Blend.lean`
-  and `SymplecticGeometry.IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin` apply.
+  quadrant, so that Mathlib's `ContDiffAt.lineMap`,
+  `SymplecticGeometry.fderiv_lineMap_of_eventuallyEq_nhdsWithin` and
+  `SymplecticGeometry.IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin` apply.
 * `SymplecticGeometry.contDiffAt_glueShapeLevel`: for the leaves of
   `exists_shapeFoliation_cylinder`, their level function `H` of
   `exists_contDiff_shapeLevel_overR_overS`, a `g` of

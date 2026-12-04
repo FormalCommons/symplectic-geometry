@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.TangentCone.Defs
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Normed.Module.Convex
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Congr
 
 /-!
 # The derivative of the segment between two maps
@@ -24,11 +26,15 @@ the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 ## Main results
 
 * `HasFDerivAt.lineMap`: over any nontrivially normed field, the derivative of the blend is
-  `lineMap f' g' (c x) + c'.smulRight (g x - f x)`.
+  `lineMap f' g' (c x) + c'.smulRight (g x - f x)`; `fderiv_lineMap` is its form
+  for `fderiv`, and `DifferentiableAt.lineMap`, `Differentiable.lineMap` give differentiability.
 * `HasFDerivAt.lineMap_of_eq`: if `f` and `g` have the same value and the same derivative at a
   point, the blend has that derivative there, whatever `c` is.
 * `HasFDerivAt.lineMap_of_eventuallyEq_zero`: where `c` vanishes nearby, the blend has the
   derivative of `f`, whatever `g` is.
+* `Filter.EventuallyEq.lineMap_eventuallyEq_right`: where `f` and `g` agree, the blend is `g`.
+* `SymplecticGeometry.fderiv_lineMap_of_eventuallyEq_nhdsWithin`: if `f` and `g` agree near `x`
+  within a set with unique derivatives at `x`, the blend has the differential of `g` at `x`.
 * `SymplecticGeometry.norm_lineMap_sub_le_max`: for `0 ≤ t ≤ 1`, the point `lineMap u v t` is
   at most as far from `w` as the farther of `u` and `v`.
 * `SymplecticGeometry.norm_fderiv_lineMap_sub_le`: over `ℝ`, where `0 ≤ c x ≤ 1` and
@@ -64,6 +70,32 @@ theorem HasFDerivAt.lineMap (hf : HasFDerivAt f f' x) (hg : HasFDerivAt g g' x)
   simp only [AffineMap.lineMap_apply_module']
   exact ((hc.smul (hg.sub hf)).add hf).congr_fderiv (by simp only [Pi.sub_apply]; abel)
 
+/-- The blend `y ↦ lineMap (f y) (g y) (c y)` of maps differentiable at `x` by a scalar
+function differentiable at `x` is differentiable at `x`. -/
+@[fun_prop]
+theorem DifferentiableAt.lineMap (hf : DifferentiableAt 𝕜 f x) (hg : DifferentiableAt 𝕜 g x)
+    (hc : DifferentiableAt 𝕜 c x) :
+    DifferentiableAt 𝕜 (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) x :=
+  (hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).differentiableAt
+
+/-- The blend `y ↦ lineMap (f y) (g y) (c y)` of differentiable maps by a differentiable scalar
+function is differentiable. -/
+@[fun_prop]
+theorem Differentiable.lineMap (hf : Differentiable 𝕜 f) (hg : Differentiable 𝕜 g)
+    (hc : Differentiable 𝕜 c) :
+    Differentiable 𝕜 (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) :=
+  fun x ↦ (hf x).lineMap (hg x) (hc x)
+
+/-- The differential at `x` of the blend `y ↦ lineMap (f y) (g y) (c y)`, for `f`, `g` and `c`
+differentiable at `x`, is `lineMap (fderiv 𝕜 f x) (fderiv 𝕜 g x) (c x)` plus
+`(fderiv 𝕜 c x).smulRight (g x - f x)`. -/
+theorem fderiv_lineMap (hf : DifferentiableAt 𝕜 f x) (hg : DifferentiableAt 𝕜 g x)
+    (hc : DifferentiableAt 𝕜 c x) :
+    fderiv 𝕜 (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) x =
+      AffineMap.lineMap (fderiv 𝕜 f x) (fderiv 𝕜 g x) (c x) +
+        (fderiv 𝕜 c x).smulRight (g x - f x) :=
+  (hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).fderiv
+
 /-- If `f` and `g` have the same value and the same derivative `D` at `x`, then the blend
 `y ↦ lineMap (f y) (g y) (c y)` has derivative `D` at `x`, for any `c` differentiable at `x`. -/
 theorem HasFDerivAt.lineMap_of_eq (hf : HasFDerivAt f D x) (hg : HasFDerivAt g D x)
@@ -79,7 +111,26 @@ theorem HasFDerivAt.lineMap_of_eventuallyEq_zero (hf : HasFDerivAt f D x) (hc : 
 
 end Field
 
+/-- Where `H` and `L` agree, a blend `z ↦ lineMap (H z) (L z) (w z)` of them is `L`. -/
+theorem Filter.EventuallyEq.lineMap_eventuallyEq_right {α k V P : Type*} [Ring k]
+    [AddCommGroup V] [Module k V] [AddTorsor V P] {l : Filter α} {H L : α → P}
+    (h : H =ᶠ[l] L) (w : α → k) :
+    (fun z ↦ AffineMap.lineMap (H z) (L z) (w z)) =ᶠ[l] L := by
+  filter_upwards [h] with z hz
+  rw [hz, AffineMap.lineMap_same_apply]
+
 namespace SymplecticGeometry
+
+/-- If `H` and `L` agree near `q` within a set `s` with unique derivatives at `q`, a blend
+`z ↦ lineMap (H z) (L z) (w z)` of them by a weight `w` differentiable at `q` has the
+differential of `L` at `q`. -/
+theorem fderiv_lineMap_of_eventuallyEq_nhdsWithin {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {s : Set E} {q : E} {H L : E → F} {w : E → 𝕜} (hH : DifferentiableAt 𝕜 H q)
+    (hL : DifferentiableAt 𝕜 L q) (hw : DifferentiableAt 𝕜 w q) (h : H =ᶠ[𝓝[s] q] L)
+    (hs : UniqueDiffWithinAt 𝕜 s q) :
+    fderiv 𝕜 (fun z ↦ AffineMap.lineMap (H z) (L z) (w z)) q = fderiv 𝕜 L q :=
+  (h.lineMap_eventuallyEq_right w).fderiv_eq_of_nhdsWithin hs (hH.lineMap hL hw) hL
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F]
@@ -102,7 +153,7 @@ theorem norm_fderiv_lineMap_sub_le {f g : E → F} {c : E → ℝ} (A : E →L[�
     (hc : DifferentiableAt ℝ c x) (hc₀ : 0 ≤ c x) (hc₁ : c x ≤ 1) (hL : ‖fderiv ℝ c x‖ ≤ L) :
     ‖fderiv ℝ (fun y ↦ lineMap (f y) (g y) (c y)) x - A‖ ≤
       max ‖fderiv ℝ f x - A‖ ‖fderiv ℝ g x - A‖ + L * ‖g x - f x‖ := by
-  rw [(hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).fderiv, add_sub_right_comm]
+  rw [fderiv_lineMap hf hg hc, add_sub_right_comm]
   refine (norm_add_le _ _).trans (add_le_add (norm_lineMap_sub_le_max _ _ _ hc₀ hc₁) ?_)
   rw [ContinuousLinearMap.norm_smulRight_apply]
   gcongr
@@ -117,7 +168,7 @@ theorem norm_fderiv_lineMap_sub_apply_le {f g : E → F} {c : E → ℝ} (A : E 
     (w : E) :
     ‖(fderiv ℝ (fun y ↦ lineMap (f y) (g y) (c y)) x - A) w‖ ≤
       max ‖(fderiv ℝ f x - A) w‖ ‖(fderiv ℝ g x - A) w‖ + L * ‖w‖ * ‖g x - f x‖ := by
-  rw [(hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).fderiv]
+  rw [fderiv_lineMap hf hg hc]
   have h : (lineMap (fderiv ℝ f x) (fderiv ℝ g x) (c x) - A) w =
       lineMap ((fderiv ℝ f x - A) w) ((fderiv ℝ g x - A) w) (c x) := by
     simp only [AffineMap.lineMap_apply_module', sub_apply, add_apply, smul_apply,
