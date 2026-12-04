@@ -13,10 +13,12 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Analysis.Normed.Module.TotallyReal
 
 /-!
@@ -55,7 +57,11 @@ of `S`. On the points of `S` in the target of `G` this field is smooth (Tau Ceti
 (`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism`). It is `J₁` at
 the image of each point at which the differential of `G` is complex linear for `J₁` (Tau Ceti's
 `PartialDiffeomorph.eq_pushforwardEndomorphism_of_mfderiv_apply`, with the differential of the
-restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply`).
+restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply`). Since
+tameness by a smooth two-form of a continuous field is an open condition
+(`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`), a two-form on `S` that tames `J₁`, such
+as one compatible with it from `TauCeti.SmoothAlmostComplexStructure.exists_compatible`, also
+tames this field on an open set of the target of `G` around those points.
 
 ## Main results
 
@@ -70,6 +76,10 @@ restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_app
   target of `G`.
 * `SymplecticGeometry.pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv`: it is
   `J₁` where `G` is holomorphic for `J₁`.
+* `exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_symm_product`, in
+  `SymplecticGeometry`:
+  a two-form taming `J₁` tames it on an open set containing the points where `G` is holomorphic
+  for `J₁`.
 
 ## References
 
@@ -218,6 +228,31 @@ theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
     rintro y rfl
     exact (congrArg (fun A : W →L[ℝ] W ↦ A v) key).symm
   exact hmove _ hpt.symm
+
+/-- **A form taming `J₁` tames the pushforward near the points where `G` is holomorphic.** Let
+`σ` be a smooth two-form on an open set `S` of `W` that tames a smooth almost complex structure
+`J₁` on `S`, given by a field `J` of linear maps of `W`. Then there is an open set `T` of points
+of `S` in the target of `G` on which `σ` tames the field that `G`, read with values in `S`, pushes
+forward from the standard structure `(v, w) ↦ (-w, v)` of `V × V`, and `T` contains `G p` for
+every `p` in the source of `G` with `G p ∈ S` at which the differential of `G` carries the
+standard structure to `J (G p)`. -/
+theorem exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_symm_product
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
+    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {σ : SmoothTwoForm 𝓘(ℝ, W) S}
+    (hσ : σ.Tames J₁) :
+    ∃ T : Set S, IsOpen T ∧ T ⊆ Subtype.val ⁻¹' G.target ∧
+      (∀ p ∈ G.source, ∀ hpS : G p ∈ S,
+        (∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) → ⟨G p, hpS⟩ ∈ T) ∧
+      ∀ y ∈ T, ∀ v : TangentSpace 𝓘(ℝ, W) y, v ≠ 0 → 0 < σ.eval₂ y v
+        ((G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+          (AlmostComplexStructure.product V).constSmooth y v) := by
+  have hU : IsOpen (Subtype.val ⁻¹' G.target : Set S) :=
+    G.open_target.preimage continuous_subtypeVal
+  refine ⟨_, σ.isOpen_setOf_forall_eval₂_pos hU
+    (contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product G S hS).continuousOn,
+    fun y hy ↦ hy.1, fun p hp hpS hG ↦ ⟨G.map_source hp, fun v hv ↦ ?_⟩, fun y hy ↦ hy.2⟩
+  rw [pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ hp hpS hG v]
+  exact SmoothTwoForm.tames_iff.1 hσ _ v hv
 
 end Pushforward
 
