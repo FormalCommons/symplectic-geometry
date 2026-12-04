@@ -100,9 +100,8 @@ complete.
   Weinstein of Cieliebak–Eliashberg, §11.5 and Definition 11.15.
 * `SymplecticGeometry.mfderiv_dCLiouvilleField_of_eq_comp`: for a holomorphic map `h` and
   `φ = ψ ∘ h`, at a point where the complex derivative of `h` is bijective and `ψ` is strictly
-  plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`, using
-  `h^* ω_ψ = ω_φ` from `Dolbeault/Potential.lean`. That `φ` is then strictly plurisubharmonic is
-  Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
+  plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
+  strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 
 ## Implementation notes
 
@@ -555,10 +554,20 @@ theorem mfderiv_dCLiouvilleField_of_eq_comp (hhol : MDifferentiable 𝓘(ℂ, E)
   have hJ : (ofComplexManifold E' N).toEndomorphism (h x) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x w) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x ((ofComplexManifold E M).toEndomorphism x w) :=
     ((hhol x).mfderiv_ofComplexManifold_apply w).symm
+  -- `h^* ψ = φ` as `0`-forms, so `h^* ω_ψ = ω_φ` by the naturality of `potentialForm`.
+  have hψφ : SmoothForm.mpullback h hh (SmoothForm.ofFunction ψ) = SmoothForm.ofFunction φ := by
+    ext1
+    simp [TauCeti.mpullback_ofFunction, hφ]
+  have hpull : SmoothForm.mpullback h hh (mextDerivₗ 𝓘(ℝ, E') 1
+      ((ofComplexManifold E' N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E') 0 (SmoothForm.ofFunction ψ)))) =
+      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) := by
+    rw [← four_smul_potentialForm, ← four_smul_potentialForm, SmoothForm.mpullback_smul,
+      mpullback_potentialForm hh (isPseudoholomorphic_ofComplexManifold_iff.2 hhol), hψφ]
   -- `h^* ω_ψ = ω_φ`, evaluated on `X` and `J w`.
   have hω := congrArg (fun α : SmoothForm 𝓘(ℝ, E) M ℝ 2 ↦
-      α.val x ![dCLiouvilleField φ x, (ofComplexManifold E M).toEndomorphism x w])
-    (mpullback_mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction hh hhol hφ)
+      α.val x ![dCLiouvilleField φ x, (ofComplexManifold E M).toEndomorphism x w]) hpull
   simp only [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair] at hω
   rw [hJ, hω, apply_dCLiouvilleField_toEndomorphism φ
       (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφx), hφ,
