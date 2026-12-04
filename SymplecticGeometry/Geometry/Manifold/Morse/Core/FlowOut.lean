@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import TauCeti.Geometry.Manifold.Flow.Basic
@@ -190,10 +191,8 @@ theorem mfderiv_globalFlow_toChart_symm_apply (hXφ : ∀ y ∈ φ.toChart.sourc
     (hsymm.comp (c, 0) T.mdifferentiableAt) (hXc.mem_flowDomain _ _) w
   have hιd : mfderiv 𝓘(ℝ, EuclideanSpace ℝ {i // φ.weight i < 0} × φ.stableSubspace) 𝓘(ℝ, E)
       (fun q ↦ φ.toChart.symm (T q)) (c, 0) w =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart.symm (T (c, 0)) (T w) := by
-    have h := mfderiv_comp_apply (c, 0) hsymm T.mdifferentiableAt w
-    rw [T.mfderiv_eq] at h
-    exact h
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart.symm (T (c, 0)) (T w) :=
+    mfderiv_comp_continuousLinearMap_apply T hsymm w
   rw [flowOf_eq_globalFlow hX hXc, hτw, hιd, comp_apply,
     ← mfderiv_globalFlow_apply_self hX hXc (θ c)] at h
   refine h.trans ?_
