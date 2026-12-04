@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
 
+import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 
@@ -22,7 +23,8 @@ of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex s
 ## The glued level
 
 * `SymplecticGeometry.glueShapeLevel H g χ θ`: below the height `θ`, the blend
-  `(1 - χ ∘ L) * H + (χ ∘ L) * L` of a level function `H` of the leaves with `L = 64 t - s`;
+  `z ↦ lineMap (H z) (L z) (χ (L z))`, that is `(1 - χ ∘ L) * H + (χ ∘ L) * L`, of a level
+  function `H` of the leaves with `L = 64 t - s`;
   from `θ` on, `g t - s`. `SymplecticGeometry.glueShapeLevel_of_lt` and
   `SymplecticGeometry.glueShapeLevel_of_le` give the two branches, and the
   `glueShapeLevel_eventuallyEq_…` lemmas the function it agrees with near a point in each case.
@@ -31,10 +33,11 @@ of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex s
   point lies on that leaf.
 * `SymplecticGeometry.contDiffAt_shapeLevel_of_le_of_le`: the clauses of a level function `H`
   of the leaves hold between two leaves, at a point that `existsUnique_cylinderLeaf_sq_eq` puts
-  on a leaf. `SymplecticGeometry.contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel`: they hold
+  on a leaf. `SymplecticGeometry.contDiffAt_lineMap_shapeLevel`: they hold
   for the blend of `H` with `L` in a band of standard leaves, where `H` and `L` agree on the
-  quadrant, so that the blend lemmas of `SymplecticGeometry/Analysis/Calculus/ContDiff/Blend.lean`
-  and `SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul` apply.
+  quadrant, so that Mathlib's `ContDiffAt.lineMap`, the blend lemmas of
+  `SymplecticGeometry/Analysis/Calculus/ContDiff/Blend.lean`
+  and `SymplecticGeometry.IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin` apply.
 * `SymplecticGeometry.contDiffAt_glueShapeLevel`: for the leaves of
   `exists_shapeFoliation_cylinder`, their level function `H` of
   `exists_contDiff_shapeLevel_overR_overS`, a `g` of
@@ -124,14 +127,14 @@ variable {k m : ℕ}
 
 /-- The level function of the model handle near the cylinder, glued from a level function `H`
 of the leaves, the function `L = 64 t - s` and a function `g t - s`: below the height `θ` it is
-the blend `(1 - χ ∘ L) * H + (χ ∘ L) * L`, and from `θ` on it is `g t - s`. -/
+the blend `AffineMap.lineMap (H q) (L q) (χ (L q))`, and from `θ` on it is `g t - s`. -/
 noncomputable def glueShapeLevel (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) (θ : ℝ) (q : ℝ × ℝ) : ℝ :=
-  if q.2 < θ then (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1)
+  if q.2 < θ then AffineMap.lineMap (H q) (64 * q.2 - q.1) (χ (64 * q.2 - q.1))
   else g q.2 - q.1
 
 theorem glueShapeLevel_def (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) (θ : ℝ) (q : ℝ × ℝ) :
     glueShapeLevel H g χ θ q =
-      if q.2 < θ then (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1)
+      if q.2 < θ then AffineMap.lineMap (H q) (64 * q.2 - q.1) (χ (64 * q.2 - q.1))
       else g q.2 - q.1 :=
   (rfl)
 
@@ -139,7 +142,7 @@ theorem glueShapeLevel_def (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) (θ : �
 theorem glueShapeLevel_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ} {q : ℝ × ℝ}
     (hq : q.2 < θ) :
     glueShapeLevel H g χ θ q =
-      (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1) := by
+      AffineMap.lineMap (H q) (64 * q.2 - q.1) (χ (64 * q.2 - q.1)) := by
   simp only [glueShapeLevel_def, hq, ↓reduceIte]
 
 /-- From the height `θ` on, the glued level is `g t - s`. -/
@@ -152,7 +155,7 @@ theorem glueShapeLevel_of_le (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ :
 theorem glueShapeLevel_eventuallyEq_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ} {q : ℝ × ℝ}
     (hq : q.2 < θ) :
     glueShapeLevel H g χ θ =ᶠ[𝓝 q]
-      fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1) := by
+      fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1)) := by
   filter_upwards [continuous_snd.continuousAt.eventually_lt continuousAt_const hq] with z hz
     using glueShapeLevel_of_lt H g χ hz
 
@@ -276,10 +279,10 @@ theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ 
 `r = ρ u R`, `u ∈ Icc u₀ u₂`, that are standard for `u ≤ u₀ + ε`, and smooth on the leaves
 `u ∈ Ioo u₀ u₂`. At a point `q` of the
 closed quadrant with label `u₀ < s - 64 t < min (u₀ + ε) u₂`, `H` agrees with `L = 64 t - s` on
-the quadrant near `q`, so for `χ` smooth at `L q` the blend `(1 - χ ∘ L) * H + (χ ∘ L) * L` is
-smooth at `q`, with the derivatives `64` in `t` and `-1` in `s` of `L`, and Levi-positive levels
-over `q`. -/
-theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
+the quadrant near `q`, so for `χ` smooth at `L q` the blend `z ↦ lineMap (H z) (L z) (χ (L z))`
+is smooth at `q`, with the derivatives `64` in `t` and `-1` in `s` of `L`, and Levi-positive
+levels over `q`. -/
+theorem contDiffAt_lineMap_shapeLevel {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
     {χ : ℝ → ℝ} {γ u₀ u₂ ε : ℝ}
     (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
     (hH : ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R → ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2))
@@ -290,15 +293,15 @@ theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ �
     (hu₀ : u₀ < q.1 - 64 * q.2) (hu₀ε : q.1 - 64 * q.2 < u₀ + ε)
     (hu₂ : q.1 - 64 * q.2 < u₂) :
     ContDiffAt ℝ ∞
-        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q ∧
+        (fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1))) q ∧
       0 < fderiv ℝ
-        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q
+        (fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1))) q
         (0, 1) ∧
       fderiv ℝ
-        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q
+        (fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1))) q
         (1, 0) ≤ 0 ∧
       IsLeviPosShapeLevelAt
-        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q := by
+        (fun z ↦ AffineMap.lineMap (H z) (64 * z.2 - z.1) (χ (64 * z.2 - z.1))) q := by
   set L : ℝ × ℝ → ℝ := fun z ↦ 64 * z.2 - z.1 with hL_def
   have hLc : ContDiff ℝ ∞ L := by fun_prop
   have hLa := hLc.continuous.continuousAt (x := q)
@@ -322,11 +325,11 @@ theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ �
   have hU : UniqueDiffWithinAt ℝ (Ici (0 : ℝ) ×ˢ Ici 0) q :=
     (uniqueDiffOn_Ici 0 _ hq₁).prod (uniqueDiffOn_Ici 0 _ hq₂)
   have h64 : DifferentiableAt ℝ (fun t : ℝ ↦ 64 * t) q.2 := by fun_prop
-  rw [fderiv_one_sub_mul_add_mul_of_eventuallyEq_nhdsWithin (w := fun z ↦ χ (L z))
+  rw [fderiv_lineMap_of_eventuallyEq_nhdsWithin (w := fun z ↦ χ (L z))
     (hHc.differentiableAt (by simp)) (hLc.differentiable (by simp) q)
     ((hχ.comp q hLc.contDiffAt).differentiableAt (by simp)) hHL hU]
-  refine ⟨hHc.one_sub_comp_mul_add_comp_mul hLc.contDiffAt hχ, ?_, ?_,
-    IsLeviPosShapeLevelAt.one_sub_mul_add_mul ?_ hHL _⟩
+  refine ⟨hHc.lineMap hLc.contDiffAt (hχ.comp q hLc.contDiffAt), ?_, ?_,
+    IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin ?_ hHL _⟩
   · rw [fderiv_sub_fst_apply_zero_one h64]
     simp
   · rw [fderiv_sub_fst_apply_one_zero h64]
@@ -358,8 +361,7 @@ theorem glueShapeLevel_eventuallyEq_sub_of_standardLeaf {ρ : ℝ → ℝ → �
   rcases lt_or_ge z.2 θ with hzθ | hzθ
   · rw [glueShapeLevel_of_lt H g χ hzθ, shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hz₁.le
       ((sq_nonneg γ).trans hzγ.le) ⟨by linarith, by linarith⟩ (Or.inr hzγ.le),
-      hg₆₄ (mem_Iic.2 hzt.le)]
-    ring
+      hg₆₄ (mem_Iic.2 hzt.le), AffineMap.lineMap_same_apply]
   · exact glueShapeLevel_of_le H g χ hzθ
 
 /-- **A leaf over a height `s`.** Write `u₀ = -64 δ ²`, with `0 < δ < γ`, and let the
@@ -527,7 +529,7 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε t₀ θ u' u'' v : ℝ} {ρ T :
     rcases le_or_gt (64 * q.2 - q.1) (-u'') with hL' | hL'
     · -- In the band, `F` is the blend of `H` and `L = 64 t - s`.
       exact hT _ (glueShapeLevel_eventuallyEq_of_lt H g χ hlt)
-        (contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel hH₀ (fun u hu R hR ↦ (hH u hu R hR).1)
+        (contDiffAt_lineMap_shapeLevel hH₀ (fun u hu R hR ↦ (hH u hu R hR).1)
           hstd₀ hstd hχ.contDiffAt hq₁ hq₂ (by linarith) (by linarith) (by linarith))
     · -- Before the band, `F = L = g t - s`.
       exact hG (glueShapeLevel_eventuallyEq_sub_of_lt_of_lt H hg₆₄ hχ₁ (hlt.trans hθt₀) hL')
@@ -594,9 +596,8 @@ theorem neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff {γ δ u₂ ε t₀ 
         rcases le_or_gt (64 * q.2 - q.1) (-u'') with hL' | hL'
         · rw [shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hq₁ hq₂ ⟨by linarith, by linarith⟩
             (Or.inl (by linarith))]
-          ring
-        · rw [hχ₁ (mem_Ici.2 hL'.le), Pi.one_apply]
-          ring
+          exact AffineMap.lineMap_same_apply _ _
+        · rw [hχ₁ (mem_Ici.2 hL'.le), Pi.one_apply, AffineMap.lineMap_apply_one]
       set v' := max (q.1 - 64 * q.2) (-64 * δ ^ 2)
       have hv'₁ : q.1 - 64 * q.2 ≤ v' := le_max_left _ _
       have hv' : v' ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε) :=

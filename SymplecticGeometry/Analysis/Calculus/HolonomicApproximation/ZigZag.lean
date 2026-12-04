@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.ContDiff.AddSumRangeSmulSub
-import SymplecticGeometry.Analysis.Calculus.FDeriv.AddSmulSub
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Group.Pi
@@ -49,8 +49,8 @@ library's own.
 When consecutive crossings are at least `4 w` apart, near the curve within `w` of the crossing
 `c i` every cutoff but the `i`-th is locally `0` or `1`. The chain glued by the cutoffs is then
 locally the two-term interpolation of `S i` and `S (i + 1)`, which
-`SymplecticGeometry.norm_add_smul_sub_sub_le_max` and
-`SymplecticGeometry.norm_fderiv_add_smul_sub_sub_le` estimate.
+`SymplecticGeometry.norm_lineMap_sub_le_max` and
+`SymplecticGeometry.norm_fderiv_lineMap_sub_le` estimate.
 
 The gluing gives holonomic approximation along the zig-zag in the direction `i₀` of the core cube:
 the map `f` near the faces `|u i₀| = 1`, where `(f, G)` is holonomic, and in between the
@@ -372,10 +372,10 @@ theorem exists_zigzag_chain (i₀ : Fin m) (j : Fin k) {F : Type*} [NormedAddCom
       ((hS l hl).differentiable (by simp)).differentiableAt
     refine ⟨?_, ?_⟩
     · refine (congrArg (‖· - A‖) heq.eq_of_nhds).trans_le ?_
-      rw [hψφ]
-      exact norm_add_smul_sub_sub_le_max _ _ _ h01.1 h01.2
-    · rw [heq.fderiv_eq, hψφ]
-      exact norm_fderiv_add_smul_sub_sub_le B (hdi i (by omega)) (hdi (i + 1) (by omega))
+      rw [hψφ, add_comm, ← AffineMap.lineMap_apply_module']
+      exact norm_lineMap_sub_le_max _ _ _ h01.1 h01.2
+    · simp_rw [heq.fderiv_eq, hψφ, add_comm (S i _), ← AffineMap.lineMap_apply_module']
+      exact norm_fderiv_lineMap_sub_le B (hdi i (by omega)) (hdi (i + 1) (by omega))
         (((hφ i).differentiable (by simp)).differentiableAt) h01.1 h01.2 (hφx i u).1
 
 /-- The constants of `exists_holonomic_approximation_zigzag`: a height `r` below `r₀`, `ρT` and

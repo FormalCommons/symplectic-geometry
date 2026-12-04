@@ -19,8 +19,9 @@ this file studies the map
 which passes from `S l` to `S (l + 1)` as `φ l` goes from `0` to `1`. Holonomic approximation
 along a zig-zag glues Taylor sections in this way, one cutoff for each crossing, as in
 [EliashbergMishachev2002], Chapter 3. Where the cutoffs before the `i`-th are `1` and those after
-it are `0`, the map is the two-term interpolation `S i + φ i • (S (i + 1) - S i)`, whose
-derivative `SymplecticGeometry.norm_fderiv_add_smul_sub_sub_le` estimates.
+it are `0`, the map is the two-term interpolation `S i + φ i • (S (i + 1) - S i)`, that is
+`AffineMap.lineMap (S i) (S (i + 1)) (φ i)`, whose derivative
+`SymplecticGeometry.norm_fderiv_lineMap_sub_le` estimates.
 
 The statements are about the expression itself, with no definition for it. The values at a point
 are `Finset.add_sum_range_smul_sub_eq_of_lt` and its siblings.

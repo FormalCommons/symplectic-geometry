@@ -1,0 +1,152 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Normed.Module.Convex
+
+/-!
+# The derivative of the segment between two maps
+
+For maps `f g : E → F` and a scalar function `c : E → 𝕜`, this file studies the map
+`y ↦ AffineMap.lineMap (f y) (g y) (c y)`, that is `y ↦ f y + c y • (g y - f y)`, which equals
+`f` where `c = 0` and `g` where `c = 1`. Such maps glue two local solutions by a cutoff, as in
+the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
+
+## Main results
+
+* `HasFDerivAt.lineMap`: over any nontrivially normed field, the derivative of the blend is
+  `lineMap f' g' (c x) + c'.smulRight (g x - f x)`.
+* `HasFDerivAt.lineMap_of_eq`: if `f` and `g` have the same value and the same derivative at a
+  point, the blend has that derivative there, whatever `c` is.
+* `HasFDerivAt.lineMap_of_eventuallyEq_zero`: where `c` vanishes nearby, the blend has the
+  derivative of `f`, whatever `g` is.
+* `SymplecticGeometry.norm_lineMap_sub_le_max`: for `0 ≤ t ≤ 1`, the point `lineMap u v t` is
+  at most as far from `w` as the farther of `u` and `v`.
+* `SymplecticGeometry.norm_fderiv_lineMap_sub_le`: over `ℝ`, where `0 ≤ c x ≤ 1` and
+  `‖fderiv ℝ c x‖ ≤ L`, the derivative of the blend is as close to a given `A` as the farther of
+  the derivatives of `f` and `g`, up to `L * ‖g x - f x‖`.
+* `SymplecticGeometry.norm_fderiv_lineMap_sub_apply_le`: the same bound on each vector `w`, with
+  the error `L * ‖w‖ * ‖g x - f x‖`.
+* `SymplecticGeometry.norm_fderiv_lineMap_comp_sub_le`: the case `c = χ ∘ ℓ` of a cutoff
+  `χ : ℝ → ℝ` in a linear coordinate `ℓ`, with the error `L * ‖ℓ‖ * ‖g x - f x‖`.
+
+## References
+
+* [Y. Eliashberg and N. Mishachev, *Introduction to the h-Principle*][EliashbergMishachev2002]
+-/
+
+public section
+
+open AffineMap (lineMap)
+open Filter Topology
+
+section Field
+
+variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f g : E → F} {f' g' D : E →L[𝕜] F} {c : E → 𝕜}
+  {c' : E →L[𝕜] 𝕜} {x : E}
+
+/-- The derivative of the map `y ↦ lineMap (f y) (g y) (c y)` that blends `f` and `g` by the
+scalar function `c`: it is `lineMap f' g' (c x) + c'.smulRight (g x - f x)`. -/
+theorem HasFDerivAt.lineMap (hf : HasFDerivAt f f' x) (hg : HasFDerivAt g g' x)
+    (hc : HasFDerivAt c c' x) :
+    HasFDerivAt (fun y ↦ AffineMap.lineMap (f y) (g y) (c y))
+      (AffineMap.lineMap f' g' (c x) + c'.smulRight (g x - f x)) x := by
+  simp only [AffineMap.lineMap_apply_module']
+  exact ((hc.smul (hg.sub hf)).add hf).congr_fderiv (by simp only [Pi.sub_apply]; abel)
+
+/-- If `f` and `g` have the same value and the same derivative `D` at `x`, then the blend
+`y ↦ lineMap (f y) (g y) (c y)` has derivative `D` at `x`, for any `c` differentiable at `x`. -/
+theorem HasFDerivAt.lineMap_of_eq (hf : HasFDerivAt f D x) (hg : HasFDerivAt g D x)
+    (hfg : f x = g x) (hc : DifferentiableAt 𝕜 c x) :
+    HasFDerivAt (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) D x :=
+  (hf.lineMap hg hc.hasFDerivAt).congr_fderiv (by simp [hfg])
+
+/-- If `c` vanishes near `x`, the blend `y ↦ lineMap (f y) (g y) (c y)` has at `x` the
+derivative of `f`, whatever `g` is. -/
+theorem HasFDerivAt.lineMap_of_eventuallyEq_zero (hf : HasFDerivAt f D x) (hc : c =ᶠ[𝓝 x] 0) :
+    HasFDerivAt (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) D x :=
+  hf.congr_of_eventuallyEq (hc.mono fun y hy ↦ by simp [hy])
+
+end Field
+
+namespace SymplecticGeometry
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
+
+/-- For `0 ≤ t ≤ 1`, the point `lineMap u v t` of the segment from `u` to `v` is at most as far
+from `w` as the farther of `u` and `v`. -/
+theorem norm_lineMap_sub_le_max (u v w : F) {t : ℝ} (h₀ : 0 ≤ t) (h₁ : t ≤ 1) :
+    ‖lineMap u v t - w‖ ≤ max ‖u - w‖ ‖v - w‖ := by
+  have h := (convexOn_norm (convex_univ (𝕜 := ℝ) (E := F))).le_on_segment' trivial trivial
+    (sub_nonneg.2 h₁) h₀ (sub_add_cancel 1 t) (x := u - w) (y := v - w)
+  convert h using 2
+  simp only [AffineMap.lineMap_apply_module, sub_smul, one_smul, smul_sub]
+  abel
+
+/-- If `0 ≤ c x ≤ 1` and `‖fderiv ℝ c x‖ ≤ L`, then the derivative at `x` of
+`y ↦ lineMap (f y) (g y) (c y)` is at distance from `A` at most the larger of the distances of
+`fderiv ℝ f x` and `fderiv ℝ g x` from `A`, plus `L * ‖g x - f x‖`. -/
+theorem norm_fderiv_lineMap_sub_le {f g : E → F} {c : E → ℝ} (A : E →L[ℝ] F) {x : E}
+    {L : ℝ} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x)
+    (hc : DifferentiableAt ℝ c x) (hc₀ : 0 ≤ c x) (hc₁ : c x ≤ 1) (hL : ‖fderiv ℝ c x‖ ≤ L) :
+    ‖fderiv ℝ (fun y ↦ lineMap (f y) (g y) (c y)) x - A‖ ≤
+      max ‖fderiv ℝ f x - A‖ ‖fderiv ℝ g x - A‖ + L * ‖g x - f x‖ := by
+  rw [(hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).fderiv, add_sub_right_comm]
+  refine (norm_add_le _ _).trans (add_le_add (norm_lineMap_sub_le_max _ _ _ hc₀ hc₁) ?_)
+  rw [ContinuousLinearMap.norm_smulRight_apply]
+  gcongr
+
+/-- The value on a vector `w` of `norm_fderiv_lineMap_sub_le`: if `0 ≤ c x ≤ 1` and
+`‖fderiv ℝ c x‖ ≤ L`, then the derivative at `x` of `y ↦ lineMap (f y) (g y) (c y)`, minus `A`,
+has norm on `w` at most the larger of the norms on `w` of `fderiv ℝ f x - A` and
+`fderiv ℝ g x - A`, plus `L * ‖w‖ * ‖g x - f x‖`. -/
+theorem norm_fderiv_lineMap_sub_apply_le {f g : E → F} {c : E → ℝ} (A : E →L[ℝ] F)
+    {x : E} {L : ℝ} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x)
+    (hc : DifferentiableAt ℝ c x) (hc₀ : 0 ≤ c x) (hc₁ : c x ≤ 1) (hL : ‖fderiv ℝ c x‖ ≤ L)
+    (w : E) :
+    ‖(fderiv ℝ (fun y ↦ lineMap (f y) (g y) (c y)) x - A) w‖ ≤
+      max ‖(fderiv ℝ f x - A) w‖ ‖(fderiv ℝ g x - A) w‖ + L * ‖w‖ * ‖g x - f x‖ := by
+  rw [(hf.hasFDerivAt.lineMap hg.hasFDerivAt hc.hasFDerivAt).fderiv]
+  have h : (lineMap (fderiv ℝ f x) (fderiv ℝ g x) (c x) - A) w =
+      lineMap ((fderiv ℝ f x - A) w) ((fderiv ℝ g x - A) w) (c x) := by
+    simp only [AffineMap.lineMap_apply_module', sub_apply, add_apply, smul_apply,
+      smul_sub]
+    abel
+  rw [sub_apply, add_apply, add_sub_right_comm,
+    ← sub_apply, h, ContinuousLinearMap.smulRight_apply]
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · simpa using norm_lineMap_sub_le_max ((fderiv ℝ f x - A) w) ((fderiv ℝ g x - A) w) 0 hc₀ hc₁
+  · rw [norm_smul]
+    gcongr
+    exact (fderiv ℝ c x).le_of_opNorm_le hL w
+
+/-- The case of `norm_fderiv_lineMap_sub_le` where the scalar function is a cutoff `χ` in a
+linear coordinate `ℓ`: if `0 ≤ χ (ℓ x) ≤ 1` and `|deriv χ (ℓ x)| ≤ L`, then the derivative at `x`
+of `y ↦ lineMap (f y) (g y) (χ (ℓ y))` is at distance from `A` at most the larger of the
+distances of `fderiv ℝ f x` and `fderiv ℝ g x` from `A`, plus `L * ‖ℓ‖ * ‖g x - f x‖`. -/
+theorem norm_fderiv_lineMap_comp_sub_le {f g : E → F} {χ : ℝ → ℝ} (ℓ : E →L[ℝ] ℝ)
+    (A : E →L[ℝ] F) {x : E} {L : ℝ} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (hχ : DifferentiableAt ℝ χ (ℓ x)) (hχ₀ : 0 ≤ χ (ℓ x))
+    (hχ₁ : χ (ℓ x) ≤ 1) (hL : |deriv χ (ℓ x)| ≤ L) :
+    ‖fderiv ℝ (fun y ↦ lineMap (f y) (g y) (χ (ℓ y))) x - A‖ ≤
+      max ‖fderiv ℝ f x - A‖ ‖fderiv ℝ g x - A‖ + L * ‖ℓ‖ * ‖g x - f x‖ := by
+  have hc : HasFDerivAt (fun y ↦ χ (ℓ y)) (deriv χ (ℓ x) • ℓ) x :=
+    hχ.hasDerivAt.comp_hasFDerivAt x ℓ.hasFDerivAt
+  refine norm_fderiv_lineMap_sub_le A hf hg hc.differentiableAt hχ₀ hχ₁ ?_
+  rw [hc.fderiv, norm_smul, Real.norm_eq_abs]
+  gcongr
+
+end SymplecticGeometry
+
+end
