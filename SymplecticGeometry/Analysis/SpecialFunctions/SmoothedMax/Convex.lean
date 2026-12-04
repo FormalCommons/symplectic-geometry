@@ -26,6 +26,9 @@ For a function `g : ℝ → ℝ` and a width `δ > 0`, this file studies
   `[a₀, 0]`, for a smooth `h` with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, and `A > 0`, `ε₀ > 0`, `a₀`
   with `A * h a₀ ≤ a₀ + ε₀`. This is the profile that the surrounding relative to a Stein germ
   applies off the germ.
+* `SymplecticGeometry.exists_pos_mul_lt_and_mul_sub_two_mul_lt`: for `h` strictly increasing
+  with `h 0 = 0`, a factor `A > 0` that meets the hypothesis of the previous lemma and puts
+  `A * h - 2 * ε₀` below a given `m - ε₀` at `-δ₃` and above a given `M + ε₀` at `δ₃`.
 
 ## References
 
@@ -103,6 +106,28 @@ theorem smoothedMax_id_mul_sub_two_mul {n : ℕ∞} {h : ℝ → ℝ} (hh : Cont
     (by linarith) (by rw [h0]; linarith)
   rw [deriv_sub_const, deriv_const_mul _ (hh1 y)]
   exact mul_pos hA (hd y)
+
+/-- Let `h : ℝ → ℝ` be strictly increasing with `h 0 = 0`, and let `a₀ < 0 < δ₃`. For any
+`ε₀`, `m` and `M` there is `A > 0` with `A * h a₀ < a₀ + ε₀`,
+`A * h (-δ₃) - 2 * ε₀ < m - ε₀` and `M + ε₀ < A * h δ₃ - 2 * ε₀`. The first is the hypothesis
+of `SymplecticGeometry.smoothedMax_id_mul_sub_two_mul`; by the other two, for
+`S = A * h ∘ f - 2 * ε₀`, `|S - φ| < ε₀` forces `-δ₃ < f < δ₃` wherever `m ≤ φ ≤ M`. -/
+theorem exists_pos_mul_lt_and_mul_sub_two_mul_lt {h : ℝ → ℝ} (hh : StrictMono h) (h0 : h 0 = 0)
+    {a₀ δ₃ : ℝ} (ha₀ : a₀ < 0) (hδ₃ : 0 < δ₃) (ε₀ m M : ℝ) :
+    ∃ A : ℝ, 0 < A ∧ A * h a₀ < a₀ + ε₀ ∧ A * h (-δ₃) - 2 * ε₀ < m - ε₀ ∧
+      M + ε₀ < A * h δ₃ - 2 * ε₀ := by
+  have h₁ : h a₀ < 0 := h0 ▸ hh ha₀
+  have h₂ : h (-δ₃) < 0 := h0 ▸ hh (neg_neg_of_pos hδ₃)
+  have h₃ : 0 < h δ₃ := h0 ▸ hh hδ₃
+  have t₁ := Filter.tendsto_id.atTop_mul_const_of_neg h₁
+  have t₂ := Filter.tendsto_id.atTop_mul_const_of_neg h₂
+  have t₃ := Filter.tendsto_id.atTop_mul_const h₃
+  obtain ⟨A, hA, e₁, e₂, e₃⟩ := ((Filter.eventually_gt_atTop 0).and
+    ((t₁.eventually (Filter.eventually_lt_atBot (a₀ + ε₀))).and
+    ((t₂.eventually (Filter.eventually_lt_atBot (m + ε₀))).and
+    (t₃.eventually (Filter.eventually_gt_atTop (M + 3 * ε₀)))))).exists
+  simp only [id] at e₁ e₂ e₃
+  exact ⟨A, hA, by linarith, by linarith, by linarith⟩
 
 end SymplecticGeometry
 
