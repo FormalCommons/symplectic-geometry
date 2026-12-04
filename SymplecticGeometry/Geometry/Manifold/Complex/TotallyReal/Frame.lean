@@ -40,9 +40,7 @@ takes multiplication by `i` to `J` (`ContinuousLinearMap.complexExtensionOf_appl
 is and its image is totally real for `J` (`ContinuousLinearMap.complexExtensionOf_injective`). In
 tangent coordinates it is the doubled frame `(dι, J ∘ dι)` after the splitting of `ℂᵏ` into real
 and imaginary parts, so it is smooth since `dι` and `J` are
-(`ContMDiffAt.inTangentCoordinates_comp`). For a complex manifold, `J` is multiplication by `i`
-and the extension is `complexExtension`
-(`SymplecticGeometry.complexExtensionOf_toEndomorphism_ofComplexManifold`).
+(`ContMDiffAt.inTangentCoordinates_comp`).
 
 The other factor of a complex frame is a complement of these images. For it, `M` is a real
 manifold modelled on a finite-dimensional complex space `E`, with a smooth almost complex
@@ -88,8 +86,6 @@ that of Tau Ceti's `Bundle.Pullback.exists_contMDiff_hom_map_smul_eq_cast`.
 * `SymplecticGeometry.contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv`: the extension
   along `J` of the differential of a map `ι` smooth at a point is smooth in tangent coordinates
   there.
-* `SymplecticGeometry.complexExtensionOf_toEndomorphism_ofComplexManifold`: for a complex
-  manifold, the extension along its almost complex structure is the complex-linear extension.
 * `SymplecticGeometry.exists_continuous_isInvertible_coprod_tangentSpace`: for a smooth almost
   complex structure `J`, a continuous family of injective `J`-linear maps into the tangent spaces
   along a map from a contractible space extends to a continuous family of `J`-linear
@@ -168,21 +164,6 @@ end AlmostComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-section ComplexExtension
-
-variable [IsManifold 𝓘(ℂ, E) ∞ M]
-
-/-- The extension along the almost complex structure of the complex manifold `M` at a point is
-the complex-linear extension `complexExtension`. -/
-theorem complexExtensionOf_toEndomorphism_ofComplexManifold {ι : Type*} [Fintype ι] (y : M) :
-    complexExtensionOf (W := E) ι
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism y) =
-      complexExtension ι E := by
-  rw [complexExtension_def]
-  exact congrArg _ (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold y)
-
-end ComplexExtension
 
 section ContinuousComplement
 
