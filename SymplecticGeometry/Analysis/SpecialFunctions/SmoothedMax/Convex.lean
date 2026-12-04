@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
-import Mathlib.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Convex.Deriv
 
 /-!

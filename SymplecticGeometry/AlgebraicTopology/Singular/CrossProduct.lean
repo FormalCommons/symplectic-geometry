@@ -25,8 +25,8 @@ be deleted only once Tau Ceti makes the lemma public and gives it `@[reassoc]`. 
 * the lemma is public, where Tau Ceti's is `private`, since
   `SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean` uses it;
 * it is tagged `@[reassoc]`, which gives the form that file uses;
-* the imports are replaced by the import of the pinned version of Tau Ceti's file and of Tau
-  Ceti's `TauCeti/AlgebraicTopology/Singular/Shuffle.lean`, for
+* the imports are replaced by the import of the pinned version of Tau Ceti's file alone, which
+  passes on Tau Ceti's `TauCeti/AlgebraicTopology/Singular/Shuffle.lean` and so
   `TopCat.ιChainComplex_tensorHom_ιChainComplex_shuffle_f_fst`, which the proof uses.
 
 The variables are those of Tau Ceti's file.

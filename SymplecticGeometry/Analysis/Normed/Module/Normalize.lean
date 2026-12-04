@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.Normalize
-import Mathlib.Topology.Separation.Basic
 
 /-!
 # Normalizing a family of vectors near a point
