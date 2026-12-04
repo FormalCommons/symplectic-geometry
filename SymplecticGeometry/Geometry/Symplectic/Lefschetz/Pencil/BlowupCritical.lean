@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 
 /-!
 # Critical points and Lefschetz charts of the pencil on the blowup, off the exceptional divisor
