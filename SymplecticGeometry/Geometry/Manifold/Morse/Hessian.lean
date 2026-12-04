@@ -106,10 +106,9 @@ the target is a normed space `G` with the model `𝓘(ℝ, G)`, the right side i
 of an open subset `U`, shows that a point of `U` is a nondegenerate critical point of the
 restriction of `f` to `U` exactly when it is one of `f`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`), as Tau Ceti's
-`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points. A function that agrees with
-`g ∘ Φ.symm` near `Φ x` has there the Morse index of `g` at `x`
-(`PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm`), by Tau Ceti's
-`IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm`.
+`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points. The Morse index of
+`g ∘ Φ.symm` at `Φ x` is that of `g` at `x` (`PartialDiffeomorph.manifoldMorseIndex_comp_symm`),
+by Tau Ceti's `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm`.
 
 ## References
 
@@ -502,7 +501,7 @@ section Models
 
 variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {J : ModelWithCorners ℝ E' H'} [J.Boundaryless] [TopologicalSpace N] [ChartedSpace H' N]
-  {g : M → ℝ} {ψ : N → ℝ}
+  {g : M → ℝ}
 
 /-- **Nondegeneracy under a partial diffeomorphism.** Let `Φ` be a `C^n` partial diffeomorphism
 between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source. Then `x` is a
@@ -512,10 +511,8 @@ theorem isManifoldNondegenerateCriticalPoint_iff_comp_symm (Φ : PartialDiffeomo
     (hn : 2 ≤ n) (hx : x ∈ Φ.source) :
     IsManifoldNondegenerateCriticalPoint I g x ↔
       IsManifoldNondegenerateCriticalPoint J (g ∘ Φ.symm) (Φ x) := by
-  -- `left_inv`, restated with the coercions that `Φ.symm (Φ x)` elaborates to here, for `rw`.
-  have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
   rw [((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)
-    ).isManifoldNondegenerateCriticalPoint_comp_iff hn), hΦx]
+    ).isManifoldNondegenerateCriticalPoint_comp_iff hn), Φ.left_inv hx]
 
 /-- **Nondegeneracy read in a partial diffeomorphism onto a normed space.** Let `Φ` be a `C^n`
 partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed space `G`,
@@ -530,19 +527,15 @@ theorem isManifoldNondegenerateCriticalPoint_iff (Φ : PartialDiffeomorph I 𝓘
 
 /-- **The Morse index carried forward by a partial diffeomorphism.** Let `Φ` be a `C^n` partial
 diffeomorphism between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source at
-which `g` is `C²` and critical. If `ψ` agrees with `g ∘ Φ.symm` near `Φ x`, then the Morse index
-of `ψ` at `Φ x` is that of `g` at `x`. -/
-theorem manifoldMorseIndex_of_eventuallyEq_comp_symm
+which `g` is `C²` and critical. Then the Morse index of `g ∘ Φ.symm` at `Φ x` is that of `g` at
+`x`. -/
+theorem manifoldMorseIndex_comp_symm
     (Φ : PartialDiffeomorph I J M N n) (hn : 2 ≤ n) (hx : x ∈ Φ.source)
-    (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) (hcrit : x ∈ criticalPoints I g)
-    (hψ : ψ =ᶠ[𝓝 (Φ x)] g ∘ Φ.symm) :
-    manifoldMorseIndex J ψ (Φ x) = manifoldMorseIndex I g x := by
-  -- `left_inv`, restated with the coercions that `Φ.symm (Φ x)` elaborates to here, for `rw`.
-  have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
-  rw [← hΦx] at hg hcrit
-  rw [manifoldMorseIndex_congr_of_eventuallyEq hψ,
-    (Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)).manifoldMorseIndex_comp hn hg hcrit,
-    hΦx]
+    (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) (hcrit : x ∈ criticalPoints I g) :
+    manifoldMorseIndex J (g ∘ Φ.symm) (Φ x) = manifoldMorseIndex I g x := by
+  rw [← Φ.left_inv hx] at hg hcrit
+  rw [(Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)).manifoldMorseIndex_comp hn hg hcrit,
+    Φ.left_inv hx]
 
 end Models
 

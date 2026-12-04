@@ -908,8 +908,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) (p : ManifoldTotalSpace Circle P × F) :
     (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-          circleLieGenerator) α)).val p =
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)).val p =
       (σ.val p.2).compContinuousLinearMap
           ((ContinuousLinearMap.snd ℝ _ _).comp
               (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
@@ -937,9 +936,9 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     fin_cases i <;> simp [Matrix.vec_single_eq_const, smul_circleLieGeneratorModel,
       fundamentalVectorField_smul]
   · -- The curvature term.
-    rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, toSpanSingleton_circleLieGenerator_apply,
-      smul_circleLieGeneratorModel,
-      (μ p.2).map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
+    rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
+      ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel, (μ p.2).map_smul,
+      smul_eq_mul, smul_eq_mul, mul_comm]
     congr 2
     ext i
     fin_cases i <;> simp
@@ -1006,6 +1005,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
       (congrFun (ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk (n := ∞) (IB := IB)
         (IF := 𝓡 1) (PrincipalBundle.localSection Circle P b)) y.1))
     funext i
+    rw [ManifoldTotalSpace.coe_projContMDiffMap]
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
     fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
@@ -1176,22 +1176,19 @@ theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F
     (hF : Module.finrank ℝ EF < 4) :
     SmoothForm.wedge
         (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-          (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-            circleLieGenerator) α))
+          (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α))
         (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-          (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-            circleLieGenerator) α)) =
+          (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)) =
       (2 : ℝ) • SmoothForm.wedge
         (SmoothForm.funSMulₗ ((circleMomentFunction hμ).comp ContMDiffMap.snd)
           (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-            (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-              circleLieGenerator) α)))
+            (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)))
         (SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
             (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
             hα.curvature)) := by
   set W := weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-    (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)
+    (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)
   set K := SmoothForm.mpullback (Prod.fst (β := F)) (contMDiff_fst (I := IB.prod (𝓡 1)) (J := IF))
     (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature)
