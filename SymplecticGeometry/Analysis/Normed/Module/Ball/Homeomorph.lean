@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 public import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
-public import Mathlib.Topology.Order.IntermediateValue
-public import Mathlib.Topology.Order.MonotoneConvergence
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 
 /-!

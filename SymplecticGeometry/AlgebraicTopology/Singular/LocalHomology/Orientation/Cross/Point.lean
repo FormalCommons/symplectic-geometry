@@ -6,11 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
-import TauCeti.AlgebraicTopology.Singular.Kunneth.Pair
 
 /-!
 # The cross product of local homology classes with the class of a point

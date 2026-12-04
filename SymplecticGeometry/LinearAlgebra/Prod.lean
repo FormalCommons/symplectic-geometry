@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Prod
-public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Injectivity of a linear map with one column added

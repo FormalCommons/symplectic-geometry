@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ComplexProjectiveSpace.ProjectiveLine
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Glue
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.SMul
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import SymplecticGeometry.Topology.Algebra.Projectivization
 import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial

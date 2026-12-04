@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import SymplecticGeometry.Analysis.Calculus.ContDiff.FTaylorSeries
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import TauCeti.Analysis.Calculus.ContDiff.Bounds

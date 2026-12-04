@@ -5,21 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Dual
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Matrix.BilinearForm
-public import Mathlib.LinearAlgebra.SymplecticGroup
-public import TauCeti.Analysis.Complex.Euclidean.Space
-public import TauCeti.Geometry.Symplectic.Complex.CoordinateSpace
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
-public import TauCeti.Geometry.Symplectic.CompatibleMetric
 public import TauCeti.Geometry.Symplectic.Darboux.EuclideanBasis
 public import TauCeti.Geometry.Symplectic.Duality
-public import TauCeti.Geometry.Symplectic.Prod.Basic
-public import TauCeti.Geometry.Symplectic.StandardCompatible
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
-public import TauCeti.LinearAlgebra.Complex.LinearPart
-public import TauCeti.Geometry.Symplectic.Transport
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import SymplecticGeometry.LinearAlgebra.Symplectic.InnerProductSpace

@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
-public import TauCeti.Geometry.Manifold.VectorBundle.ExternalTensor.Basic
 public import SymplecticGeometry.Topology.VectorBundle.TensorProduct.External
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Geometry.Manifold.Projectivization.LineBundle

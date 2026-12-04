@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.SymplecticGroup
 public import TauCeti.LinearAlgebra.SymplecticGroup
 import TauCeti.LinearAlgebra.Matrix.ConjTranspose
 

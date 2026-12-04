@@ -6,12 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Topology
-public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import TauCeti.LinearAlgebra.BilinearForm.Basic
 public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 public import TauCeti.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 
 /-!

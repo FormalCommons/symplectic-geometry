@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Analysis.Sobolev.Trace.Reflection.Seeley
 import SymplecticGeometry.Analysis.Calculus.ContDiff.FTaylorSeries
 import SymplecticGeometry.Analysis.Normed.Group.FunctionSeries

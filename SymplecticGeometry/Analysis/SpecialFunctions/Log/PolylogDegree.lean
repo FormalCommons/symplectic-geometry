@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Topology.Algebra.Order.Field
 
 /-!
 # A degree of order `log (1 / δ)`

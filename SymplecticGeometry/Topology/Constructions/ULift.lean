@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Connected.Basic
-public import Mathlib.Topology.Bases
 public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!

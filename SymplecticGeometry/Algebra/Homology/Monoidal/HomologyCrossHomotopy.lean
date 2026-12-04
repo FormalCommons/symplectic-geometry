@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Homotopy
-public import Mathlib.Algebra.Homology.Monoidal
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Associativity
 
 /-!

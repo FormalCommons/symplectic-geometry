@@ -7,10 +7,8 @@ module
 
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
-import Mathlib.Order.Interval.Set.Infinite
 
 /-!
 # Markov's inequality on an interval

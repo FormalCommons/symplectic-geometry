@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 

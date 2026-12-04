@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Normed.Group.Bounded
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ArrowCongr
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.LinearAlgebra.Complex.Module

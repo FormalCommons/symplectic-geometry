@@ -5,11 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.PDeriv
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 public import TauCeti.RingTheory.MvPolynomial.Jacobian.Basic
-import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 import TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous
 import SymplecticGeometry.Data.Matrix.Mul
 

@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Sheets
-public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 

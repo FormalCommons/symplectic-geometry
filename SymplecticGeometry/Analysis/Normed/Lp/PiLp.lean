@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Basic
 public import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!

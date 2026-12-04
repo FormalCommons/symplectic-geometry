@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.Monoidal.Summand
 public import TauCeti.AlgebraicTopology.SimplicialSet.EilenbergZilber
 
 /-!

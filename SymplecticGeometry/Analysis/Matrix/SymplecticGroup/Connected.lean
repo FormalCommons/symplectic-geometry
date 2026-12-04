@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Normed
 public import TauCeti.Analysis.Matrix.Polar.Symplectic
 public import TauCeti.Analysis.Matrix.UnitaryGroup.Connected
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
-import TauCeti.LinearAlgebra.SymplecticGroup
 import SymplecticGeometry.Analysis.CStarAlgebra.Exponential
 import SymplecticGeometry.Analysis.Matrix.L2OpNorm
 import SymplecticGeometry.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.PDE.HeatKernel.Basic
 import SymplecticGeometry.Analysis.Complex.GaussianTransform
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc

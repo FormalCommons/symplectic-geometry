@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!

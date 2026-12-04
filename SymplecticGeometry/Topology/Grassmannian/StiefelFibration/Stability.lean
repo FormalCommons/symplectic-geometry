@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Algebra.OrthogonalGroup
-public import TauCeti.Topology.Algebra.UnitaryGroup
 public import TauCeti.Topology.Grassmannian.StiefelFibration.ForgetLast
-public import TauCeti.Topology.Grassmannian.StiefelFibration.Unitary
-public import TauCeti.Topology.Homotopy.SerreFibration.Connected
 
 /-!
 # The stable range of the unitary groups

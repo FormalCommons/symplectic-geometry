@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.OpenEmbedding
 public import TauCeti.Topology.VectorBundle.Orientation.FiberwiseEquiv
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 

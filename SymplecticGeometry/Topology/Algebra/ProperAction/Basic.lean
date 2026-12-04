@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import TauCeti.Topology.Algebra.ProperAction.Basic
 
 /-!

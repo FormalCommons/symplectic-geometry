@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.BadParameters
-public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Analysis.Complex.GaussianDel.ChartQuotient
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2

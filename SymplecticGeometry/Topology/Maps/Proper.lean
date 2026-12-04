@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 
 /-!

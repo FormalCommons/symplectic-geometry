@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Topology.CWComplex.Classical.FiniteCWType
 import SymplecticGeometry.AlgebraicTopology.Singular.FiniteCWType
 import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
-import TauCeti.AlgebraicTopology.Cohomology.UniversalCoefficient
 import TauCeti.Geometry.Manifold.Morse.CWModel
 
 /-!

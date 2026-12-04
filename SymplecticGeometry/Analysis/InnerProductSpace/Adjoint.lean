@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!

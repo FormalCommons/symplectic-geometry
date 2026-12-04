@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
-public import TauCeti.AlgebraicTopology.Singular.Sphere
 
 /-!
 # The sphere suspension read in local homology

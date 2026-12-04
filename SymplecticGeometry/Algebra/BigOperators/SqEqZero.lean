@@ -7,9 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Algebra.Ring.Defs
-public import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Ring
 
 /-!
 # Powers of a sum of elements of square zero

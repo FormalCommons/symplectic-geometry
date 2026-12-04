@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Lie.Exponential.Circle
-import TauCeti.Geometry.Lie.Exponential.Derivative.Basic
 import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!

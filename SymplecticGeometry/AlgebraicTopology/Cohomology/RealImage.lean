@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
-public import Mathlib.Algebra.Category.ModuleCat.Algebra
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
 /-!

@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Algebra.Lie.ExteriorPower
 public import TauCeti.Analysis.InnerProductSpace.HodgeStar.AlternatingForm
-public import Mathlib.Analysis.Normed.Module.Alternating.Uncurry.Fin
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Uncurry.Fin
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Derivation
 

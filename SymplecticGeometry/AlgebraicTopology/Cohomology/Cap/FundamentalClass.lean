@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.Excisive
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 
 /-!
 # Push-forwards of cap products that are fundamental classes

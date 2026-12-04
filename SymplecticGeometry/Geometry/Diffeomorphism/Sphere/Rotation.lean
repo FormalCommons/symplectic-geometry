@@ -6,24 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
-public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
-public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.RepresentationTheory.SU2.Basic
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
-import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Analysis.Complex.Circle.Basic
-import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Deriv
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
-import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
 # The rotations of the sphere about the axis through `0` and `∞`

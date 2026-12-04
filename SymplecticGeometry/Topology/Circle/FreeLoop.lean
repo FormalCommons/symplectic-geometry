@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.ContinuousMap.Algebra
 public import TauCeti.Topology.Circle.FreeLoop
 
 /-!

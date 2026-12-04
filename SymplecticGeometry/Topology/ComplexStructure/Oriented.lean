@@ -6,22 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ComplexStructure.Orthogonal
-public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Topology.Algebra.GroupAction.Transitive
 public import TauCeti.Topology.Algebra.OrthogonalGroup
-public import Mathlib.Topology.Algebra.Group.Quotient
-public import Mathlib.Topology.Homotopy.Equiv
 public import Mathlib.Topology.Homotopy.Path
 public import SymplecticGeometry.Analysis.Quaternion
 public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.Homeomorph.Lemmas
-public import TauCeti.Data.Fin.Sum
 public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.Topology.ComplexStructure.Orbit
 import TauCeti.Geometry.Sphere.Connected
 import TauCeti.Topology.PathComponent
-import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
-import TauCeti.Geometry.Symplectic.Complex.OrthonormalBasis
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.RingTheory.Flat.TorsionFree
 

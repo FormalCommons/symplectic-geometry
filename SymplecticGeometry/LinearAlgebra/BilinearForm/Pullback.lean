@@ -7,11 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.Topology.Algebra.Ring.Basic
-public import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Tactic.LinearCombination
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cohomology.HomotopyInvariance
 public import TauCeti.RingTheory.PowerSeries.ChernCharacter
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Algebra.BigOperators.Homogenization

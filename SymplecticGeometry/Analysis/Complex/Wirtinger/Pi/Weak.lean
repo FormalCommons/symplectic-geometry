@@ -11,10 +11,6 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.MeasureTheory.Integral.Average
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import SymplecticGeometry.Analysis.Complex.MeanValue
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Mollification
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution

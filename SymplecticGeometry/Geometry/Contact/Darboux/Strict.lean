@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Contact.Darboux.Strict
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Contact.Darboux.Reeb
-import TauCeti.Geometry.Contact.Standard
 
 /-!
 # Contact Darboux charts for the form `Σᵢ pᵢ dqᵢ - dz`

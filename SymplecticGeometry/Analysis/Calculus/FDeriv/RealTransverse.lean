@@ -7,10 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Congr
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.SmulAddSmulRight

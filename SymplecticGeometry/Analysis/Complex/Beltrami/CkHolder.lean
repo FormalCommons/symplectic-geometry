@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.Complex.Beltrami.HigherHolder
 public import TauCeti.Analysis.Complex.Beltrami.Chart
-public import TauCeti.Analysis.Complex.Beltrami.Linear
 
 /-!
 # Planar charts of class `C^{k+1}` for a small `C^{k,α}` Beltrami coefficient

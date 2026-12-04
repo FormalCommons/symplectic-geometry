@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.BadParameters
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ChartVariables
-public import Mathlib.Algebra.MvPolynomial.CommRing
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.Algebra.MvPolynomial.Degrees

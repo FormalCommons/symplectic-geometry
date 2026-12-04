@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Module.Equiv.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 public import TauCeti.Analysis.Calculus.FDeriv.Equiv
 
 import TauCeti.Analysis.Calculus.SecondDerivative

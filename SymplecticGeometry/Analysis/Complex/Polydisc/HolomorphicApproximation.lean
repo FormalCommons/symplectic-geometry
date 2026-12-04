@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.Complex.CauchyPompeiuDisc
 import SymplecticGeometry.Analysis.Complex.Polydisc.CoordCauchyIntegral
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Basic

@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
-public import Mathlib.LinearAlgebra.Projection
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
-public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 public import TauCeti.Geometry.Symplectic.LinearReduction
 import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction

@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Topology.Algebra.MulAction
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 import SymplecticGeometry.Topology.Homotopy.Extension.Convex
 import TauCeti.Topology.Homotopy.Extension.Cube

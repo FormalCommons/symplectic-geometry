@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Tactic.Module
 import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Convex.Star
-public import Mathlib.Topology.Algebra.MulAction
 public import TauCeti.Topology.Homotopy.Extension.Basic
 
 /-!

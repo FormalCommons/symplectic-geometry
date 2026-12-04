@@ -9,13 +9,11 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Topology.Circle.FreeLoop
 public import SymplecticGeometry.Topology.Sets.Annulus
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Topology.Circle.FreeLoop
 import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Geometry.Manifold.Instances.Sphere
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Topology.Covering.Convex
 
 /-!

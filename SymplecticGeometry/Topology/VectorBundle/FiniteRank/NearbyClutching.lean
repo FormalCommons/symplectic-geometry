@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Clutching
-public import Mathlib.Analysis.SpecificLimits.Normed
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.SMul
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.CompactCharts
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Basic

@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Crossing.Form
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Matrix.Normed
 public import SymplecticGeometry.Analysis.Matrix.UnitaryGroup.Basic
 import SymplecticGeometry.Data.Matrix.Basis
 import SymplecticGeometry.LinearAlgebra.Matrix.Realify

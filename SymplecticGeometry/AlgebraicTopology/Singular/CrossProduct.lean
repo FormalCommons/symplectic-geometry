@@ -6,7 +6,6 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.CrossProduct
-public import TauCeti.AlgebraicTopology.Singular.Shuffle
 
 /-!
 # The shuffle product with a vertex, on chains

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Algebra.Polynomial.RingDivision
 public import Mathlib.Algebra.CharP.Basic
 import TauCeti.Algebra.Polynomial.Reverse

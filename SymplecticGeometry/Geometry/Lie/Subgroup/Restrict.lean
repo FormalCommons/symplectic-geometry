@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Lie.Functor
 public import TauCeti.Geometry.Lie.Subgroup.Embedded
-public import TauCeti.Geometry.Lie.Tangent.Differential
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!

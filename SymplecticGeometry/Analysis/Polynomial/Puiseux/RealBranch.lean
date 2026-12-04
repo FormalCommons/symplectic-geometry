@@ -5,14 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TauCeti.Analysis.Polynomial.Puiseux.Laurent.Factorization
 import Mathlib.Analysis.Analytic.Polynomial
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import SymplecticGeometry.Topology.Algebra.Polynomial
-import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 import TauCeti.Topology.Connected.FiniteFamily
 
 /-!

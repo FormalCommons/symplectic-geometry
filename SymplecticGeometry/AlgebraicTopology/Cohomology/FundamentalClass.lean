@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Manifold
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Cohomology.Cup.Pairing
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
 import TauCeti.Geometry.Manifold.Topology

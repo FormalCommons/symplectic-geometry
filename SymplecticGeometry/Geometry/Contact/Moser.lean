@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Contact.Moser
 public import TauCeti.Geometry.Contact.Pullback
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The contact-Moser vector field: change of defining form and naturality

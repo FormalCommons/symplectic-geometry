@@ -11,7 +11,6 @@ public import TauCeti.Topology.VectorBundle.Thom.Isomorphism
 public import TauCeti.Topology.VectorBundle.MayerVietoris.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Additivity.PullbackCup
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import TauCeti.AlgebraicTopology.Cohomology.DegreeZero
 
 /-!
 # The Thom isomorphism over a second-countable base

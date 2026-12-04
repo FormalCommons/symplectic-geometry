@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Congr
-public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
-public import Mathlib.Topology.Homotopy.Equiv
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Trivialization
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
@@ -18,8 +15,6 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Algebra.CliffordAlgebra.Spin.UniversalCover
 import TauCeti.Topology.Homotopy.DeformationRetract
-import TauCeti.Topology.Homotopy.HomotopyEquiv
-import TauCeti.Topology.Algebra.Group.ClosedSubgroup
 
 /-!
 # Diffeomorphisms of the round 2-sphere and Smale's theorem

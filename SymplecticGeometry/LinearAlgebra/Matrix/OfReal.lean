@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-public import TauCeti.LinearAlgebra.Matrix.OfReal
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 import TauCeti.LinearAlgebra.Matrix.Determinant.Pencil
 

@@ -10,7 +10,6 @@ public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.Prod
 import SymplecticGeometry.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.MeasureTheory.Group.Integral

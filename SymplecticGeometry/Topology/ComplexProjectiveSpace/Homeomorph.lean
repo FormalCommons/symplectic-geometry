@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Projectivization.Action
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.ComplexProjectiveSpace.Homogeneous
 public import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
 

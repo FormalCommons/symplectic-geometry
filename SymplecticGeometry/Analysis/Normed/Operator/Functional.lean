@@ -7,10 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Convex.Mul
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Normed.Operator.Bilinear
 import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!

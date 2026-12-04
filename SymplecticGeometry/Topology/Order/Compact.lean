@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Topology.Algebra.Group.Defs
 import Mathlib.Topology.Maps.Proper.Basic
 
 /-!

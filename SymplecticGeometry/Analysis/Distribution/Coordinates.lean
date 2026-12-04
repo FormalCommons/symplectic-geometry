@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Distribution.Restriction
 public import TauCeti.Analysis.Distribution.SingularSupport
 public import TauCeti.Analysis.Distribution.LinearEquiv
 import SymplecticGeometry.Analysis.Distribution.LinearEquiv

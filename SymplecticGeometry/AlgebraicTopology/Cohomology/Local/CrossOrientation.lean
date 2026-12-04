@@ -9,11 +9,9 @@ public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Cohomology.Local.Cross
 public import TauCeti.AlgebraicTopology.Cohomology.Local.Orientation
-public import TauCeti.CategoryTheory.Monoidal.Preadditive
 public import TauCeti.LinearAlgebra.Dimension.Prod
 public import TauCeti.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.RelativeKronecker
-import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Sign
 
 /-!

@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Dynamics.OmegaLimit
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Topology.Separation.Hausdorff
 import TauCeti.Dynamics.Flow.OmegaLimit
 
 /-!

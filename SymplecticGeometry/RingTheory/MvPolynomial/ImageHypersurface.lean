@@ -6,15 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.Algebra.MvPolynomial.Equiv
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TauCeti.Algebra.MvPolynomial.Degrees
-import TauCeti.RingTheory.MvPolynomial.Dehomogenization
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 import TauCeti.RingTheory.MvPolynomial.Finrank
-import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 import TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous
 
 /-!

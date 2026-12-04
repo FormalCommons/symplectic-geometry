@@ -9,14 +9,12 @@ public import TauCeti.Topology.VectorBundle.Orientation.ThomClass
 public import TauCeti.Topology.VectorBundle.Orientation.RankZero
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
 public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
 import SymplecticGeometry.Topology.VectorBundle.Thom.ChangeOfCoefficients
 import SymplecticGeometry.Topology.VectorBundle.EulerClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.PointClass
 import SymplecticGeometry.LinearAlgebra.Orientation.Basic
-import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-!
 # The canonical Thom class of an oriented bundle in any rank

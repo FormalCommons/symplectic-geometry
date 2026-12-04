@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.Normed.Module.RCLike.Extend
 import SymplecticGeometry.Analysis.RCLike.Extend
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 public import TauCeti.Geometry.Diffeomorphism.Composition
@@ -14,7 +13,6 @@ import SymplecticGeometry.RepresentationTheory.SU2.Basic
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Homotopy.Covering
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
-import TauCeti.RepresentationTheory.SU2.Adjoint
 
 /-!
 # The rotation loop generates the fundamental group of `Diff⁺(S²)`

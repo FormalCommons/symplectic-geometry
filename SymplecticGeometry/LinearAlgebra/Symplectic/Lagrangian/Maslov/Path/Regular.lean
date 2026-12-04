@@ -13,7 +13,6 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Regula
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Concat
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import TauCeti.Analysis.Matrix.ContDiff
-import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Naturality
 import SymplecticGeometry.LinearAlgebra.Matrix.Rank
 import SymplecticGeometry.Topology.Homotopy.Path

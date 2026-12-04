@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Diffeomorph
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Group
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.FDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace

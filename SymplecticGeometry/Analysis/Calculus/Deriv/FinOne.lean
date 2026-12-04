@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
-public import Mathlib.Data.Fin.Tuple.Reflection
 public import Mathlib.Topology.Algebra.Module.Equiv.Pi
 
 /-!

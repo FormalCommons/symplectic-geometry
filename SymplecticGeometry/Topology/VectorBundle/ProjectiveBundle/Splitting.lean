@@ -6,12 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.InnerProductSpace.RangeProjection
-public import TauCeti.Topology.VectorBundle.Trivialization
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 public import SymplecticGeometry.Topology.VectorBundle.TrivialEmbedding
 public import TauCeti.Topology.VectorBundle.IdempotentRange
 import SymplecticGeometry.Analysis.InnerProductSpace.Projection.Basic
-import TauCeti.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.VectorBundle.Complement
 
 /-!

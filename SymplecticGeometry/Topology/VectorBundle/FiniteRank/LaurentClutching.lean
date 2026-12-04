@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Circle
-public import TauCeti.Topology.VectorBundle.FiniteRank.Pullback
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Clutching
 public import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial
 import TauCeti.Algebra.BigOperators.Intervals
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.SMul
 
 /-!
 # Laurent families of bundle morphisms, and Laurent clutchings

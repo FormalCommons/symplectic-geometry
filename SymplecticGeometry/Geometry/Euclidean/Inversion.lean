@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
-public import Mathlib.Geometry.Euclidean.Inversion.Basic
 public import TauCeti.Geometry.Euclidean.Inversion
 
 /-!

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Topology.NhdsSet
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!

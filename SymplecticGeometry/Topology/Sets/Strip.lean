@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Constructions.SumProd
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 public import Mathlib.Topology.Sets.Opens
-import Mathlib.Analysis.Normed.Group.Real
 import TauCeti.Topology.Compactness.Normed
 
 /-!

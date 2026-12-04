@@ -6,18 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Calculus.Deriv.SecondOrderLowerBound
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
-import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.Morse.Bott
-import TauCeti.Analysis.Calculus.SecondDerivative
-import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # A quadratic lower bound transverse to a slice

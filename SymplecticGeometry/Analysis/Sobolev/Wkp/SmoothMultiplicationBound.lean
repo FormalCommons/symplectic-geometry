@@ -8,7 +8,6 @@ module
 public import TauCeti.Analysis.Sobolev.Wkp.SmoothCoefficients
 public import TauCeti.Analysis.Sobolev.Wkp.LineDeriv.Basic
 import SymplecticGeometry.Analysis.Sobolev.Wkp.LineDerivNorm
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Norm bounds for smooth multiplication on `W^{k,p}(Ω)`

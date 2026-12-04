@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Lie.Adjoint.Exponential.Basic
 public import TauCeti.Geometry.Lie.Subgroup.OneParameter
-public import TauCeti.Geometry.Lie.Subgroup.Embedded
-import Mathlib.Analysis.LocallyConvex.BalancedCoreHull
 import Mathlib.Topology.Algebra.Group.SubmonoidClosure
-import TauCeti.Geometry.Lie.Adjoint.Infinitesimal
-import TauCeti.Geometry.Lie.Exponential.LocalInverse
 import SymplecticGeometry.Analysis.RCLike.Basic
 import SymplecticGeometry.Geometry.Lie.Exponential.Commute
 import SymplecticGeometry.Geometry.Lie.Subgroup.OneParameter

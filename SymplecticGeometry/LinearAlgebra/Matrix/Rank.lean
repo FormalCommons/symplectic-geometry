@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Normed.Lp.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import TauCeti.LinearAlgebra.Matrix.Diagonal
 
 /-!

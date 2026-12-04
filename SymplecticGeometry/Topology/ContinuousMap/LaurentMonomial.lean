@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.ContinuousMap.Star
-public import Mathlib.Topology.ContinuousMap.Algebra
 
 /-!
 # Laurent monomials on `X × Circle`

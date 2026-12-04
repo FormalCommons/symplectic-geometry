@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Basic
-public import TauCeti.Topology.Algebra.Module.Alternating.Curry
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.Basis.Prod
 

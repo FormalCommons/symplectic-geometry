@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convolution
 public import TauCeti.Analysis.PDE.HeatKernel.Basic
 import TauCeti.Analysis.PDE.HeatKernel.ApproximateIdentity
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Convolution
 
 /-!

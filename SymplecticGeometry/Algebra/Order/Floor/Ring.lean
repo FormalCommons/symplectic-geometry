@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Order.Floor.Defs
-public import Mathlib.Data.Set.Operations
 public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Algebra.Order.Floor.Ring
 

@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import SymplecticGeometry.Analysis.Normed.Operator.SmulAddSmulRight
 import TauCeti.Analysis.Normed.Operator.Basic
 import TauCeti.Analysis.Normed.Operator.Surjective

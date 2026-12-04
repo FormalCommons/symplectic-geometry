@@ -9,8 +9,6 @@ public import Mathlib.Algebra.Lie.SkewAdjoint
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.EvenFunction
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
 import TauCeti.Analysis.Calculus.ContDiff.Even

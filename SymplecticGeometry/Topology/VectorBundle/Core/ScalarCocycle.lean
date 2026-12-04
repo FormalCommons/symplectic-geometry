@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.VectorBundle.Hom
 public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 import SymplecticGeometry.Topology.Algebra.Module.TensorProduct
 import SymplecticGeometry.Topology.VectorBundle.Coordinates

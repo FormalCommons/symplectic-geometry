@@ -5,14 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
-public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 
-import Mathlib.Analysis.Analytic.CPolynomial
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Symmetric
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousMultilinearMap
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic

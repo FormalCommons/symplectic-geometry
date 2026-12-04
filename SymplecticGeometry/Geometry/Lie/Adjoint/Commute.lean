@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 import TauCeti.Geometry.Lie.Adjoint.Exponential.Formula
 import TauCeti.Geometry.Lie.Exponential.Generation
-import TauCeti.Geometry.Lie.Interior
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 
 /-!

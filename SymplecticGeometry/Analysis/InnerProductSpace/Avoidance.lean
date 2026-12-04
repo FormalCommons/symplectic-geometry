@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.InnerProductSpace.RealAlgebraicTube
 import SymplecticGeometry.RingTheory.MvPolynomial.ImageHypersurface

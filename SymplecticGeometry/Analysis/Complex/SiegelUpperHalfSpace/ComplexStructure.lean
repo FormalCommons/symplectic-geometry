@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Action
 public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
-public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Analysis.Matrix.Normed
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
@@ -16,7 +14,6 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Analysis.Calculus.FDeriv.Inv
 import TauCeti.Analysis.Matrix.Sqrt
-import TauCeti.Geometry.Symplectic.Complex.Line
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.LinearAlgebra.Matrix.Block

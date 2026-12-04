@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Analysis.InnerProductSpace.SymmetricKernel
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
 import SymplecticGeometry.Analysis.Complex.QuotientDel.Bounds
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates

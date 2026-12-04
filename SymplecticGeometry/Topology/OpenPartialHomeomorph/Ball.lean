@@ -7,12 +7,9 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.LinearAlgebra.Dimension.Basic
-public import Mathlib.Topology.MetricSpace.ProperSpace
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Mathlib.Topology.OpenPartialHomeomorph.Continuity
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import TauCeti.Topology.ConnectedComponents
 

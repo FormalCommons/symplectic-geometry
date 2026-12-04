@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactness.Paracompact
-public import Mathlib.Topology.Separation.Regular
 public import SymplecticGeometry.Topology.LocallyFinite
 
 /-!

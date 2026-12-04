@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.WithLp
-public import Mathlib.Analysis.Normed.Lp.ProdLp
 
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 

@@ -7,9 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.OpenPartialHomeomorph.Defs
-import Mathlib.Analysis.LocallyConvex.SeparatingDual
-import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import SymplecticGeometry.Analysis.Calculus.Morse.CubicNormalForm
 import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Analysis.Calculus.Morse.Cerf.Splitting

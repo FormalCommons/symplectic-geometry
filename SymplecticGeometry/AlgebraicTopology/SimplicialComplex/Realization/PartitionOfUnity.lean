@@ -9,7 +9,6 @@ public import Mathlib.Topology.PartitionOfUnity
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Restriction
-import TauCeti.AlgebraicTopology.SimplicialComplex.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 
 /-!

@@ -5,15 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.GrothendieckGroup.Monoidal.Basic
-public import TauCeti.Topology.VectorBundle.FiniteRank.Monoidal
-public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 public import SymplecticGeometry.Topology.VectorBundle.Complex.KTheory.Basic
 import SymplecticGeometry.Algebra.BigOperators.SqEqZero
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Core
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 import SymplecticGeometry.Topology.VectorBundle.Complex.KTheory.ProductSphere
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Biproduct
 
 /-!
 # The line bundles `L_T` over `(ℂP¹)^m` and the Newton classes on `K`

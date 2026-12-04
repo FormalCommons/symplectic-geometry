@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Reindex
 public import TauCeti.Analysis.Matrix.Polar.GLSymplectic
 public import TauCeti.Analysis.Matrix.SymplecticGroup.Connected
-public import TauCeti.Topology.Algebra.Matrix.Realify
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.MaximalCompact
 public import TauCeti.Topology.Homotopy.DeformationRetract
 import SymplecticGeometry.Analysis.Matrix.Polar.Deformation

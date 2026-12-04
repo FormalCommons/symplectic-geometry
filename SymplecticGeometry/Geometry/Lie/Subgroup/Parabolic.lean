@@ -11,9 +11,7 @@ import SymplecticGeometry.Geometry.Lie.Adjoint.Eigenvector
 import SymplecticGeometry.Geometry.Lie.Exponential.ImageMul
 import SymplecticGeometry.Topology.Algebra.Group.SubgroupMul
 import TauCeti.Analysis.InnerProductSpace.Spectral.Relative
-import TauCeti.Geometry.Lie.Adjoint.Exponential.Basic
 import TauCeti.Geometry.Lie.Adjoint.InvariantForm
-import TauCeti.Geometry.Lie.Exponential.Smoothness
 
 /-!
 # The parabolic subgroup of a direction

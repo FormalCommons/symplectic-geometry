@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.ConstantRank
-public import TauCeti.Topology.VectorBundle.FiniteRank.Basic
 public import TauCeti.Topology.VectorBundle.FiniteRank.Pullback
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 

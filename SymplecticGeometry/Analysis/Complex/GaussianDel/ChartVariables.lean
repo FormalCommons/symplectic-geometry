@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Data.Sym.Sym2
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Data.Sym.Card
 

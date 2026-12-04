@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Sets.OpenCover
-public import TauCeti.Topology.FiberBundle.MapFiber
 import TauCeti.Topology.FiberBundle.Proper
 import TauCeti.Topology.FiberBundle.Separation
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
-public import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Fibre bundles read in their trivializations

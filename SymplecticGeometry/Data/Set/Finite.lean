@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Set.Finite.Basic
 
 /-!

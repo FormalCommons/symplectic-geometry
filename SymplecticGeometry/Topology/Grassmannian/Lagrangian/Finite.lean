@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
 public import TauCeti.Topology.Grassmannian.Tautological
-import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Frame
 import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
 import SymplecticGeometry.Topology.Grassmannian.Tautological
 

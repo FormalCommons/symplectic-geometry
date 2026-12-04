@@ -5,16 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Contact.Jacobi.LieAlgebra
 public import TauCeti.Geometry.Contact.Flow
-public import TauCeti.Geometry.Contact.Hamiltonian
 public import TauCeti.Geometry.Contact.Hamiltonian.Naturality
-public import TauCeti.Geometry.Contact.Rescale
 public import TauCeti.Geometry.Contact.VectorField.Flow
 public import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
-public import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import TauCeti.Geometry.Manifold.VectorBundle.Translate
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent

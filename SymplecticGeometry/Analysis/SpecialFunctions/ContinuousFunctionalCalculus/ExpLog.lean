@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.Matrix.Exponential.Log
-public import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog
 import TauCeti.Geometry.Lie.Exponential.OneParameter
 
 /-!

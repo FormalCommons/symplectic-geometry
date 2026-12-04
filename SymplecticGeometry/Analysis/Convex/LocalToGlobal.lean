@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.ContinuousAffineEquiv
-public import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 public import TauCeti.Analysis.Convex.LocalToGlobal
 
 /-!

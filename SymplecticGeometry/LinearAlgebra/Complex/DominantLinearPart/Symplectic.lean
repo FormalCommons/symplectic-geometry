@@ -7,13 +7,9 @@ module
 
 public import Mathlib.Analysis.Complex.OperatorNorm
 public import Mathlib.Analysis.InnerProductSpace.Dual
-public import Mathlib.LinearAlgebra.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.CompatibleMetric
-public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
-public import TauCeti.Geometry.Symplectic.Orientation
 public import TauCeti.Geometry.Symplectic.Plane
 public import TauCeti.Geometry.Symplectic.Restrict
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.LinearAlgebra.Orientation.Exact.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank

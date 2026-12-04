@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
-import Mathlib.Analysis.Calculus.ContDiff.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.ArrowCongr
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 

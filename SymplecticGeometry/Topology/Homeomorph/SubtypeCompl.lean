@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Subset
 public import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 import TauCeti.Topology.Homeomorph.SetCongr

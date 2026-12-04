@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Connected.PathConnected
-import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Topology.Path.Extend.Basic
 import TauCeti.Topology.UnitInterval

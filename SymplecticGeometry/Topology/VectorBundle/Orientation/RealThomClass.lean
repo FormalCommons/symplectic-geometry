@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairRealImage
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
-import TauCeti.AlgebraicTopology.Cohomology.Local.Orientation
 
 /-!
 # The real Thom class of an oriented bundle

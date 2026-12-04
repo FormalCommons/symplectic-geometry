@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
-public import TauCeti.Geometry.Convex.ConvexSpace.Defs
 public import TauCeti.Topology.Homotopy.Path
 
 /-!

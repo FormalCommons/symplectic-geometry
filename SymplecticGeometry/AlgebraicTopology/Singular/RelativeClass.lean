@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
-public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 
 /-!

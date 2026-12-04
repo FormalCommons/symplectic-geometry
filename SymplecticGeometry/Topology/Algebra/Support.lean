@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Support
 public import TauCeti.Topology.Algebra.Support
 
 /-!

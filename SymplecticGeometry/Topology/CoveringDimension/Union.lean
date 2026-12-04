@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Dimension.Covering
-import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # The covering dimension of a finite union of closed sets

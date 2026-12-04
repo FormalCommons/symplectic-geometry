@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Dimension.Covering
-public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Covering dimension of compact sets in Euclidean space

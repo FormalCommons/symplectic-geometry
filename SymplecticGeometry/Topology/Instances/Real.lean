@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Order.Interval.Set.Infinite
 import TauCeti.Analysis.Contour.Crossing.Windows
 
 /-!

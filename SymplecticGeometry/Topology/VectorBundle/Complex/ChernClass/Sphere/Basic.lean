@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Newton
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Whitney

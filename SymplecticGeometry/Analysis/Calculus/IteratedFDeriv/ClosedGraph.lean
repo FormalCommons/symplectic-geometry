@@ -6,12 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.Separation.Regular
 import SymplecticGeometry.Analysis.Calculus.ContDiff.FTaylorSeries
 
 /-!

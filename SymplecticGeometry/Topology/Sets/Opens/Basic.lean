@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sets.Opens
-public import Mathlib.Topology.Separation.Basic
 
 /-!
 # The empty open set and complements of finite sets

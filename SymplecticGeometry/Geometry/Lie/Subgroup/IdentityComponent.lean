@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Lie.Subgroup.Differential
 public import TauCeti.Geometry.Lie.Subgroup.Stabilizer
-public import TauCeti.Geometry.Lie.Subgroup.Torus
 public import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 
