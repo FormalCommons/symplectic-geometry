@@ -86,35 +86,32 @@ theorem weightedRestrict_apply (hs : MeasurableSet s) :
     weightedRestrict μ Ω ψ s = ∫⁻ x in s ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
   rw [weightedRestrict_def, withDensity_apply _ hs, Measure.restrict_restrict hs]
 
-variable [TopologicalSpace M] [OpensMeasurableSpace M]
-
-/-- For `Ω` open and `ψ` continuous on `Ω`, a set is null for the weighted measure exactly when
-its part in `Ω` is null for `μ`. -/
-theorem weightedRestrict_apply_eq_zero_iff (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) :
+/-- For `Ω` measurable and `ψ` almost everywhere measurable on `Ω`, a set is null for the weighted
+measure exactly when its part in `Ω` is null for `μ`. -/
+theorem weightedRestrict_apply_eq_zero_iff (hΩ : MeasurableSet Ω)
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) :
     weightedRestrict μ Ω ψ s = 0 ↔ μ (s ∩ Ω) = 0 := by
-  have h : AEMeasurable (fun x ↦ ENNReal.ofReal (Real.exp (-ψ x))) (μ.restrict Ω) :=
-    (ENNReal.continuous_ofReal.comp_continuousOn
-      (Real.continuous_exp.comp_continuousOn hψ.neg)).aemeasurable hΩ.measurableSet
-  rw [weightedRestrict_def, withDensity_apply_eq_zero' h]
-  simp [Real.exp_pos, Measure.restrict_apply' hΩ.measurableSet]
+  rw [weightedRestrict_def, withDensity_apply_eq_zero' (by fun_prop)]
+  simp [Real.exp_pos, Measure.restrict_apply' hΩ]
 
-/-- For `Ω` open and `ψ` continuous on `Ω`, a property holds almost everywhere for the weighted
-measure exactly when it holds at almost every point of `Ω` for `μ`. -/
-theorem ae_weightedRestrict_iff (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) {P : M → Prop} :
+/-- For `ψ` almost everywhere measurable on `Ω`, a property holds almost everywhere for the
+weighted measure exactly when it holds at almost every point of `Ω` for `μ`. -/
+theorem ae_weightedRestrict_iff (hψ : AEMeasurable ψ (μ.restrict Ω)) {P : M → Prop} :
     (∀ᵐ x ∂weightedRestrict μ Ω ψ, P x) ↔ ∀ᵐ x ∂μ.restrict Ω, P x := by
-  have h : AEMeasurable (fun x ↦ ENNReal.ofReal (Real.exp (-ψ x))) (μ.restrict Ω) :=
-    (ENNReal.continuous_ofReal.comp_continuousOn
-      (Real.continuous_exp.comp_continuousOn hψ.neg)).aemeasurable hΩ.measurableSet
-  rw [weightedRestrict_def, ae_withDensity_iff' h]
+  rw [weightedRestrict_def, ae_withDensity_iff' (by fun_prop)]
   simp [Real.exp_pos]
+
+variable [TopologicalSpace M]
 
 /-- If `μ` charges every nonempty open set, the weighted measure charges every nonempty open
 subset of `Ω`. -/
-theorem weightedRestrict_pos_of_isOpen [μ.IsOpenPosMeasure] (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) {U : Set M} (hU : IsOpen U) (hne : U.Nonempty) (hUΩ : U ⊆ Ω) :
-    0 < weightedRestrict μ Ω ψ U := by
+theorem weightedRestrict_pos_of_isOpen [μ.IsOpenPosMeasure] (hΩ : MeasurableSet Ω)
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) {U : Set M} (hU : IsOpen U) (hne : U.Nonempty)
+    (hUΩ : U ⊆ Ω) : 0 < weightedRestrict μ Ω ψ U := by
   rw [pos_iff_ne_zero, Ne, weightedRestrict_apply_eq_zero_iff hΩ hψ, inter_eq_left.2 hUΩ]
   exact hU.measure_ne_zero μ hne
+
+variable [OpensMeasurableSpace M]
 
 /-- If `μ` is locally finite, every compact subset of `Ω` has finite weighted measure: the weight
 `exp (-ψ)` is bounded on a neighbourhood of finite measure of it. -/
