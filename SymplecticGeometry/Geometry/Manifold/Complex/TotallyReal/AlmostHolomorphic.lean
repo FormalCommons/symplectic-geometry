@@ -63,8 +63,9 @@ into a chart, as a bound by a power of the imaginary coordinate.
   that of `SymplecticGeometry.exists_localInverse_comp_taylorExtension`, with the inverse taken
   of the Taylor extension and not of the map extended.
 * `SymplecticGeometry.exists_almostHolomorphic_complexification`: the two results above
-  together, for `ψ` and `f` smooth near `x₀`: `Ψ` as above and `Q` smooth near the image
-  of `Ψ` with `Q ∘ ψ = f` near `x₀`, such that `∂̄ Ψ` at `x + i y` and `∂̄ Q` at
+  together, for `ψ` and `f` smooth near `x₀`: a smooth map `Ψ : ℂⁿ → ℂⁿ` (the underlying map
+  of the `P` above) equal to `ψ` at the real points near `x₀ + i 0`, and `Q` smooth near the
+  image of `Ψ` with `Q ∘ ψ = f` near `x₀`, such that `∂̄ Ψ` at `x + i y` and `∂̄ Q` at
   `Ψ (x + i y)` are `O(‖y‖ ^ N)`.
 * `SymplecticGeometry.exists_mul_norm_sq_le_comp_of_criticalHessian_pos`: a lower bound
   `c * ‖y‖ ^ 2 ≤ ρ₀ (Ψ (x + i y))`, with `c > 0`, where `Ψ : EuclideanSpace ℂ ι' → M` is `C²`
@@ -96,9 +97,8 @@ into a chart, as a bound by a power of the imaginary coordinate.
   of `φ`, the map `φ` is read in the holomorphic chart `e` at `φ x₀` followed by a complex-linear
   isomorphism `L : E ≃ ℂⁿ`, where its total reality makes the complex-linear extension of its
   derivative invertible (`MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp`).
-  The Euclidean result then gives `Ψ` and its local inverse; the lemma returns them as one
-  open partial homeomorphism `P` with `⇑P = Ψ`, and `P (x + i 0) = L (e (φ x))` for
-  `x + i 0` near `z₀`. The local inverse read on `M` is
+  The Euclidean result then gives the open partial homeomorphism `P` directly, with
+  `P (x + i 0) = L (e (φ x))` for `x + i 0` near `z₀`. The local inverse read on `M` is
   `G = P.symm ∘ L ∘ e`, with `P ∘ G = L ∘ e` near `φ x₀`; the bound on `dP.symm` makes `g`
   control its derivative (`exists_eventually_comp_eq_comp_extChartAt`, in the namespace
   `Bundle.ContinuousRiemannianMetric`). The lower
@@ -781,7 +781,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   obtain ⟨hTB, ⟨hxe, hzx, -, -, hcz, -⟩, hzb, hzS'⟩ := hVs hx
   set z := G x
   set t := ‖(c₀ z).2‖
-  -- `∂̄ F` at `x` is `∂̄ Q` at `Ψ z = L (e x)`, after `L ∘ de`.
+  -- `∂̄ F` at `x` is `∂̄ Q` at `P z = L (e x)`, after `L ∘ de`.
   have hQd : DifferentiableAt ℝ (fun w ↦ Q (L w)) (e x) :=
     ((hQ.differentiableOn (by simp)).differentiableAt (P.open_target.mem_nhds (hV₁ x hx))).comp _
       (L.differentiableAt.restrictScalars ℝ)
@@ -794,7 +794,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     -- `mfderiv e x v` lives in `TangentSpace 𝓘(ℝ, E) (e x)`, a type synonym of `E`, so
     -- `comp_apply` is applied with the vector given by unification rather than by `rw`.
     exact ContinuousLinearMap.comp_apply _ _ _
-  -- The bounds: `∂̄ Q` at `Ψ z`, `ρ₀ x` from below, and `g` from below.
+  -- The bounds: `∂̄ Q` at `P z`, `ρ₀ x` from below, and `g` from below.
   have ht1 : t ≤ 1 := by
     have h := norm_complexEuclideanEquivRealProd_snd_le (z - z₀)
     rw [map_sub, Prod.snd_sub, hz₀re, sub_zero] at h
