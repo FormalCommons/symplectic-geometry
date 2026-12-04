@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import SymplecticGeometry.LinearAlgebra.Alternating.Basic
 import TauCeti.Data.Fin.Tuple.Basic
-import TauCeti.Algebra.BigOperators.Finset.Pairs
+import SymplecticGeometry.Algebra.BigOperators.Pairs
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Topology.Algebra.Module.Alternating.Curry
@@ -55,7 +55,7 @@ A two-form `T` on a product `M₁ × M₂` splits, for a basis `bs` of `M₁`, i
 of vectors of `M₂`, on a vector of `M₂` and a basis vector of `M₁`, and on increasing pairs of
 basis vectors of `M₁` (`ContinuousAlternatingMap.apply_vecCons_prod_eq_sum`). The part along `M₁`
 is expanded by Tau Ceti's `ContinuousAlternatingMap.apply_vecCons_eq_sum_repr`, and its double
-sum folded onto the increasing pairs by Tau Ceti's `TauCeti.sum_univ_prod_eq_sum_lt_add_swap`.
+sum folded onto the increasing pairs by `Finset.sum_sum_eq_sum_sum_lt_add_swap`.
 So a two-form on `M₁ × M₂` that vanishes on the pairs `(bsᵢ, 0), (bsⱼ, 0)` with `i < j` vanishes
 on all pairs of vectors of `M₁` (`ContinuousAlternatingMap.apply_vecCons_inl_eq_zero_of_basis`),
 and so does a three-form whose last vector is a fixed vector of `M₂`
@@ -238,18 +238,13 @@ theorem apply_vecCons_prod_eq_sum (bs : Module.Basis ι R M₁) (T : (M₁ × M�
       (ContinuousLinearMap.inl R M₁ M₂)).apply_vecCons_eq_sum_repr bs u₁ u₂
     simp only [compContinuousLinearMap_apply, Matrix.comp_vec2,
       ContinuousLinearMap.inl_apply] at h
-    rw [h, ← Fintype.sum_prod_type' (f := fun i j ↦
-        (bs.repr u₁ i * bs.repr u₂ j) • T ![(bs i, 0), (bs j, 0)]),
-      TauCeti.sum_univ_prod_eq_sum_lt_add_swap _ fun i ↦ by
-        rw [T.map_eq_zero_of_eq ![(bs i, 0), (bs i, 0)] (i := 0) (j := 1) rfl Fin.zero_ne_one,
-          smul_zero],
-      Finset.sum_filter, Fintype.sum_prod_type]
-    simp only [Finset.sum_filter, Prod.swap, Module.Basis.coord_apply]
+    rw [h, Finset.sum_sum_eq_sum_sum_lt_add_swap _ fun i _ ↦ by
+      rw [T.map_eq_zero_of_eq ![(bs i, 0), (bs i, 0)] (i := 0) (j := 1) rfl Fin.zero_ne_one,
+        smul_zero]]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    split_ifs
-    · rw [T.apply_vecCons_swap (bs i, 0), sub_smul, smul_neg, mul_comm (bs.repr u₁ j)]
-      abel
-    · rfl
+    simp only [Module.Basis.coord_apply]
+    rw [T.apply_vecCons_swap (bs i, 0), sub_smul, smul_neg, mul_comm (bs.repr u₁ j)]
+    abel
   rw [hsplit, hbase, hbs (0, w₁) u₂, hbs (0, w₂) u₁, Finset.sum_sub_distrib]
   abel
 
