@@ -17407,7 +17407,7 @@ The rows.
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
   (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
-  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k` on
+  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
   `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
