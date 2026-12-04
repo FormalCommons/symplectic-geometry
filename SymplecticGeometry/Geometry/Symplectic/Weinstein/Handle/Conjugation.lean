@@ -55,6 +55,11 @@ that `φ_{-T}` takes into `W`, `conjugationMap X X' T U _ : U → W` is `x ↦ �
   and `φ_T (φ'_{-T} y)` defined, the latter in `V`, so that `h` is an open map and
   (`isOpenEmbedding_conjugationMap`) an open embedding.
 
+Going back, `φ_T ∘ φ'_{-T}` takes a point `y` of `W` with `φ'_{-T} y ∈ O`, where both flows are
+defined, into the domain (`flowOf_flowOf_neg_mem_conjugationDomain`), and `h` sends it back to `y`
+(`conjugationMap_flowOf_flowOf_neg`). So when `U` is the domain, the preimage of a set `S ⊆ W`
+on which this holds is `φ_T '' (φ'_{-T} '' S)` in `M` (`image_val_preimage_conjugationMap`).
+
 At each point `x` of `U` at which both flows are defined, whether or not `U` lies in the domain:
 
 * `flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h` at `x`;
@@ -75,7 +80,9 @@ structures agree over `O`:
   `X' = X` over `O`;
 * `coe_conjugationMap_of_mapsTo`: `h x = x` when `O` is open, `X' = X` over `O`, and the orbit
   of `x` under `X` stays in `O ∩ W` between the times `-T` and `0`, since that orbit is then
-  also an orbit of `X'` (`TauCeti.coe_flowOf_opens_eq_flowOf`).
+  also an orbit of `X'` (`TauCeti.coe_flowOf_opens_eq_flowOf`, applied to the orbit of
+  `φ_{-T} x`, which `TauCeti.mapsTo_flowOf_flowOf_neg` keeps in `O ∩ W`); such an `x` lies in
+  the domain (`mem_conjugationDomain_of_mapsTo`).
 
 The last section chooses the time `T`. In
 `SymplecticGeometry.IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg`, `X` is the Liouville
@@ -88,6 +95,16 @@ backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`), so it agr
 `φ'` (`IsMIntegralCurve.flowOf_eq_of_eqOn`), and it pushes `K` into `O` for large times, by the
 comparison of its trapped orbits with the orbits of `φ` on `M`
 (`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`).
+
+`SymplecticGeometry.IsWeinsteinStructure.exists_conjugation` puts the pieces together. When
+moreover `X'` is a smooth Liouville field of a two-form `σ'` on `W` that equals `σ` over `O`,
+then for every large `T` the conjugating map `h` on `R = conjugationDomain X X' O T` is a smooth
+open embedding that carries `(σ, X)` to `(σ', X')`. Its domain holds, and `h` fixes, the points
+whose backward orbit of length `T` stays in `O ∩ W`. Its range holds `K`, and for each `c ≤ c₀`
+the sublevel `{g ∘ h ≤ c}` is compact, with image `φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by
+`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`. The finiteness of the
+critical points of `g` in `K` comes from that of the critical points of the generalized Morse
+function `f` in the compact image of `K` in `M`.
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -307,6 +324,64 @@ theorem flowOf_flowOf_neg_conjugationMap
   simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
 
 omit [CompleteSpace E] in
+/-- A point `y` of `W` at which `φ'_{-T}` is defined, with `φ'_{-T} y ∈ O`, and at whose image
+`φ_T` is defined, is taken by `z ↦ φ_T (φ'_{-T} z)` into the domain of the conjugating map
+for `O`. -/
+theorem flowOf_flowOf_neg_mem_conjugationDomain
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    {y : W} (hy : (-T, y) ∈ flowDomain X') (hyO : ((flowOf X' (-T) y : W) : M) ∈ O)
+    (hyT : (T, ((flowOf X' (-T) y : W) : M)) ∈ flowDomain X) :
+    flowOf X T ((flowOf X' (-T) y : W) : M) ∈ conjugationDomain X X' O T := by
+  have he : flowOf X (-T) (flowOf X T ((flowOf X' (-T) y : W) : M)) = flowOf X' (-T) y :=
+    flowOf_neg_flowOf hX hyT
+  have hW : flowOf X (-T) (flowOf X T ((flowOf X' (-T) y : W) : M)) ∈ W :=
+    he.symm ▸ (flowOf X' (-T) y).property
+  refine ⟨neg_mem_flowDomain_flowOf hX hyT, he.symm ▸ hyO, hW, ?_⟩
+  rw [show (⟨_, hW⟩ : W) = flowOf X' (-T) y from Subtype.ext he]
+  simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX' hy
+
+omit [CompleteSpace E] in
+/-- The conjugating map sends `φ_T (φ'_{-T} y)` back to `y`, when that point lies in `U`,
+`φ'_{-T}` is defined at `y`, and `φ_T` at `φ'_{-T} y`. -/
+theorem conjugationMap_flowOf_flowOf_neg
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    {y : W} (hy : (-T, y) ∈ flowDomain X')
+    (hyT : (T, ((flowOf X' (-T) y : W) : M)) ∈ flowDomain X)
+    (hyU : flowOf X T ((flowOf X' (-T) y : W) : M) ∈ U) :
+    conjugationMap X X' T U hU ⟨_, hyU⟩ = y := by
+  have he : (⟨_, hU ⟨_, hyU⟩⟩ : W) = flowOf X' (-T) y :=
+    Subtype.ext (flowOf_neg_flowOf hX hyT)
+  rw [conjugationMap_def, he]
+  simpa only [neg_neg] using flowOf_neg_flowOf hX' hy
+
+omit [CompleteSpace E] in
+/-- On the domain `U` of the conjugating map for `O`, the preimage of a set `S ⊆ W` is, in `M`,
+the set `φ_T '' (φ'_{-T} '' S)`, when `φ'_{-T}` is defined on `S` and maps it into `O`, and `φ_T`
+is defined on `φ'_{-T} '' S`. -/
+theorem image_val_preimage_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) = conjugationDomain X X' O T) {S : Set W}
+    (hS : ∀ y ∈ S, (-T, y) ∈ flowDomain X')
+    (hSO : Set.MapsTo (flowOf X' (-T)) S (Subtype.val ⁻¹' O))
+    (hST : ∀ y ∈ S, (T, ((flowOf X' (-T) y : W) : M)) ∈ flowDomain X) :
+    Subtype.val '' (conjugationMap X X' T U hU ⁻¹' S) =
+      flowOf X T '' (Subtype.val '' (flowOf X' (-T) '' S)) := by
+  ext z
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    have hR := hUR.subset x.property
+    exact ⟨_, ⟨_, ⟨_, hx, rfl⟩, rfl⟩, flowOf_flowOf_neg_conjugationMap hX hX' hR.1 hR.2.2.2⟩
+  · rintro ⟨_, ⟨_, ⟨y, hy, rfl⟩, rfl⟩, rfl⟩
+    have hyU : flowOf X T ((flowOf X' (-T) y : W) : M) ∈ U := hUR.symm.subset
+      (flowOf_flowOf_neg_mem_conjugationDomain hX hX' (hS y hy) (hSO hy) (hST y hy))
+    refine ⟨⟨_, hyU⟩, ?_, rfl⟩
+    rw [Set.mem_preimage, conjugationMap_flowOf_flowOf_neg hX hX' (hS y hy) (hST y hy)]
+    exact hy
+
+omit [CompleteSpace E] in
 /-- The conjugating map is injective on an open subset of its domain. -/
 theorem injective_conjugationMap
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
@@ -336,11 +411,9 @@ theorem image_conjugationMap
     rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
     simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hR.1
   · rintro ⟨hy, hyT, x, hxV, hx⟩
-    refine ⟨x, hxV, ?_⟩
-    have hg : (⟨_, hU x⟩ : W) = flowOf X' (-T) y :=
-      Subtype.ext ((congrArg (flowOf X (-T)) hx).trans (flowOf_neg_flowOf hX hyT))
-    rw [conjugationMap_def, hg]
-    simpa only [neg_neg] using flowOf_neg_flowOf hX' hy
+    obtain ⟨x, hxU⟩ := x
+    subst hx
+    exact ⟨_, hxV, conjugationMap_flowOf_flowOf_neg hX hX' hy hyT hxU⟩
 
 /-- The conjugating map is an open map on an open subset of its domain. -/
 theorem isOpenMap_conjugationMap
@@ -458,15 +531,25 @@ theorem coe_conjugationMap_of_mapsTo
     (conjugationMap X X' T U hU x : M) = x := by
   have hyT : (T, flowOf X (-T) (x : M)) ∈ flowDomain X := by
     simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hxT
-  -- The orbit of `φ_{-T} x` up to time `T` is the orbit of `x` from time `-T` to `0`.
-  have hmaps : Set.MapsTo (fun s ↦ flowOf X s (flowOf X (-T) (x : M))) (Set.uIcc 0 T)
-      (O ∩ W) := fun s hs ↦ by
-    dsimp only
-    rw [(flowOf_add hX hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
-    refine hxO ?_
-    rwa [← Set.mem_preimage, Set.preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
-  rw [conjugationMap_def, (coe_flowOf_opens_eq_flowOf hX hX' hO hXX' (hU x) hyT hmaps).2]
+  rw [conjugationMap_def, (coe_flowOf_opens_eq_flowOf hX hX' hO hXX' (hU x) hyT
+    (mapsTo_flowOf_flowOf_neg hX hxT hxO)).2]
   simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
+
+/-- Let `O` be open, with `X' = X` over `O`. If the flow of `X` is defined at `x` up to time `-T`,
+and the orbit of `x` stays in `O ∩ W` for the times between `-T` and `0`, then `x` lies in the
+domain of the conjugating map for `O`. -/
+theorem mem_conjugationDomain_of_mapsTo
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hO : IsOpen O) (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) {x : M}
+    (hxT : (-T, x) ∈ flowDomain X)
+    (hxO : Set.MapsTo (fun s ↦ flowOf X s x) (Set.uIcc (-T) 0) (O ∩ W)) :
+    x ∈ conjugationDomain X X' O T := by
+  have hyT : (T, flowOf X (-T) x) ∈ flowDomain X := by
+    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hxT
+  have hy := hxO Set.left_mem_uIcc
+  exact ⟨hxT, hy.1, hy.2,
+    (coe_flowOf_opens_eq_flowOf hX hX' hO hXX' hy.2 hyT (mapsTo_flowOf_flowOf_neg hX hxT hxO)).1⟩
 
 end Field
 
@@ -607,6 +690,98 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
   rw [himage]
   exact ((hK.image (Φ.continuous continuous_const continuous_id)).image
     continuous_subtypeVal).image (hW.flow.continuous continuous_const continuous_id)
+
+/-- **Conjugating two Liouville structures by their flows.** Let `(σ, X, f)` be a Weinstein
+structure on `M`, with flow `φ`, and `X'` a smooth Liouville field of a smooth two-form `σ'` on an
+open set `W`, with maximal flow `φ'`, gradient-like for a differentiable `g : W → ℝ` at each point
+of `K = {g ≤ c₀}`, with `K` compact. Let `O` be an open set of `M` with `σ' = σ` and `X' = X` over
+`O`, such that each critical point `q` of `g` in `K` is a critical point of `f` with stable set
+`φ.stableSet q ⊆ O`. Let `Φ` be a flow on `W` whose orbits are integral curves of a field `Y`
+equal to `X'` near each point of `K`.
+
+Then for every `T` large enough there are an open set `R` of `M` and a smooth open embedding
+`h : R → W` such that
+* `h` pulls `σ'` back to the restriction of `σ` to `R`, and `dh (X y) = X' (h y)` at each `y ∈ R`;
+* each `y ∈ M` whose orbit under `φ` stays in `O ∩ W` between the times `-T` and `0` lies in `R`,
+  and `h y = y`;
+* `K` lies in the range of `h`;
+* for each `c ≤ c₀`, the sublevel `{y ∈ R | g (h y) ≤ c}` is compact, and its image in `M` is
+  `φ_T '' (φ'_{-T} '' {g ≤ c})`.
+
+The map is `h = φ'_T ∘ φ_{-T}` (`conjugationMap`) on `R = conjugationDomain X X' O T`. -/
+theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X f)
+    {W : Opens M} {σ' : SmoothTwoForm 𝓘(ℝ, E) W} {X' : (x : W) → TangentSpace 𝓘(ℝ, E) x}
+    {g : W → ℝ}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
+      (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)))
+    (hX'σ' : IsLiouvilleVectorField σ'.val X') (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) {c₀ : ℝ}
+    (hgX' : ∀ x ∈ {x | g x ≤ c₀}, IsGradientLikeAt g X' x)
+    (hK : IsCompact {x | g x ≤ c₀}) {O : Set M} (hO : IsOpen O)
+    (hσσ' : ∀ x : W, (x : M) ∈ O → σ'.val x = σ.val x)
+    (hXX' : ∀ x : W, (x : M) ∈ O → X' x = X x)
+    (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀},
+      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O) {Φ : Flow ℝ W}
+    {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
+    ∃ T₀, ∀ T, T₀ ≤ T → ∃ (R : Opens M) (h : R → W),
+      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) h ∧ Topology.IsOpenEmbedding h ∧
+      mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) h σ'.val =
+        mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : R → M) σ.val ∧
+      (∀ y : R, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h y (X y) = X' (h y)) ∧
+      (∀ y : M, MapsTo (fun s ↦ hW.flow s y) (uIcc (-T) 0) (O ∩ W) →
+        ∃ hy : y ∈ R, (h ⟨y, hy⟩ : M) = y) ∧
+      {x | g x ≤ c₀} ⊆ range h ∧
+      ∀ c ≤ c₀, IsCompact {y : R | g (h y) ≤ c} ∧
+        Subtype.val '' {y : R | g (h y) ≤ c} =
+          hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c})) := by
+  have hX1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1
+      (fun z ↦ (⟨z, X z⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
+    hW.contMDiff_field.of_le (by simp)
+  have hX'1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1
+      (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)) :=
+    hX'.of_le (by simp)
+  have hdomX := hW.isCompleteVectorField.mem_flowDomain
+  -- The critical points of `g` in `K` are critical points of the generalized Morse function `f`
+  -- in the compact set `K` of `M`, so there are finitely many of them.
+  have hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite :=
+    ((hW.isGeneralizedMorse.finite_criticalPoints_inter (hK.image continuous_subtypeVal)).preimage
+      Subtype.val_injective.injOn).subset fun q hq ↦ ⟨(hcrit q hq).1, q, hq.2, rfl⟩
+  obtain ⟨T₀, hT₀⟩ := hW.exists_forall_ge_mapsTo_flowOf_neg hX'1 hg hgX' hK hO hXX' hcrit hfin hΦ
+    hYX'
+  refine ⟨T₀, fun T hT ↦ ?_⟩
+  obtain ⟨hdom, -, hKO, hcpt⟩ := hT₀ T hT
+  let R : Opens M := ⟨conjugationDomain X X' O T, isOpen_conjugationDomain hX1 hX'1 hO⟩
+  -- `R` is the domain itself, as an open set.
+  have hUR : (R : Set M) = conjugationDomain X X' O T := rfl
+  have hU : ∀ x : R, flowOf X (-T) x ∈ W := fun x ↦
+    flowOf_neg_mem_of_mem_conjugationDomain x.property
+  have hh : Topology.IsOpenEmbedding (conjugationMap X X' T R hU) :=
+    isOpenEmbedding_conjugationMap hX1 hX'1 hUR.subset
+  -- The sublevels of `g ∘ h` are the images of those of `g` under `φ_T ∘ φ'_{-T}`.
+  have himage (c : ℝ) (hc : c ≤ c₀) :
+      Subtype.val '' (conjugationMap X X' T R hU ⁻¹' {x | g x ≤ c}) =
+        hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c})) := by
+    rw [← hW.flowOf_eq_flow]
+    exact image_val_preimage_conjugationMap hX1 hX'1 hUR (fun x hx ↦ hdom x (hx.trans hc))
+      (fun x hx ↦ hKO (hx.trans hc)) fun _ _ ↦ hdomX _ _
+  have hcpt₀ : IsCompact (conjugationMap X X' T R hU ⁻¹' {x | g x ≤ c₀}) := by
+    rw [Topology.IsEmbedding.subtypeVal.isCompact_iff, himage c₀ le_rfl]
+    exact hcpt
+  refine ⟨R, conjugationMap X X' T R hU,
+    contMDiff_conjugationMap le_top hW.contMDiff_field hX' hUR.subset, hh,
+    mpullback_conjugationMap_of_isLiouvilleVectorField hX1 hX'1 σ.mdifferentiable
+      σ'.mdifferentiable hW.isLiouvilleVectorField hX'σ' hUR.subset hσσ',
+    fun y ↦ mfderiv_conjugationMap_apply_self hX1 hX'1 hXX' y.property, fun y hy ↦ ?_,
+    fun x hx ↦ ?_, fun c hc ↦ ⟨?_, himage c hc⟩⟩
+  · rw [← hW.flowOf_eq_flow] at hy
+    have hyR : y ∈ R := mem_conjugationDomain_of_mapsTo hX1 hX'1 hO hXX' (hdomX _ _) hy
+    exact ⟨hyR, coe_conjugationMap_of_mapsTo (x := ⟨y, hyR⟩) hX1 hX'1 hO hXX' (hdomX _ _) hy⟩
+  · have hyR : flowOf X T ((flowOf X' (-T) x : W) : M) ∈ R :=
+      flowOf_flowOf_neg_mem_conjugationDomain hX1 hX'1 (hdom x hx) (hKO hx) (hdomX _ _)
+    exact ⟨⟨_, hyR⟩, conjugationMap_flowOf_flowOf_neg hX1 hX'1 (hdom x hx) (hdomX _ _) hyR⟩
+  · -- A closed subset of the compact sublevel at `c₀`.
+    exact hcpt₀.of_isClosed_subset
+      (isClosed_le (hg.continuous.comp hh.continuous) continuous_const) fun y hy ↦ hy.trans hc
 
 end SymplecticGeometry
 
