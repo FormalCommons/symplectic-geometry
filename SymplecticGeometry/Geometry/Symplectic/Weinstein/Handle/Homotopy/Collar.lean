@@ -282,12 +282,14 @@ theorem interior_collarField {x : M}
     (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).IsInvertible) :
     RoughForm.interior (collarField Λ f χ C t) (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
       (collarForm Λ f χ C t).val x := by
-  rw [show collarField Λ f χ C t = fun y ↦ _ from funext (collarField_def Λ f χ C t),
-    SmoothTwoForm.interior_flat_inverse_apply _ _ hx]
+  rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat, collarField_def,
+    hx.self_apply_inverse]
   ext w
-  rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply,
+  simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply,
     SmoothForm.degreeOneEquiv_apply_apply]
-  exact congrArg _ (funext fun i ↦ by fin_cases i; rfl)
+  congr 1
+  funext i
+  rw [Fin.fin_one_eq_zero i]
 
 /-- **Nondegeneracy of the interpolated form.** Write `ρ = t χ (f x)`, `τ = t χ' (f x)`, and
 `Y s`, `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and
@@ -308,10 +310,8 @@ theorem isInvertible_flat_mextDeriv_collarForm [FiniteDimensional ℝ E] {x : M}
           (moserField (mextDerivₗ _ 1 Λ) (-β) 1 (t * χ (f x)) x) v =
         (SmoothForm.mpullback (Prod.mk (t * χ (f x))) (contMDiff_const.prodMk contMDiff_id)
           β).val x ![v] := by
-    have hΩ' := hΩ
-    rw [SmoothForm.mextDerivₗ_mpullback] at hΩ'
-    rw [SmoothForm.mextDerivₗ_mpullback, SmoothForm.bilinFormAt_apply, moserField_def,
-      Pi.one_apply, one_smul, SmoothTwoForm.eval₂_flat_inverse_apply hΩ', map_neg, map_neg]
+    rw [SmoothForm.mextDerivₗ_mpullback] at hΩ ⊢
+    rw [bilinFormAt_moserField _ _ _ hΩ]
     simp
   set s := t * χ (f x)
   set ls := SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ
