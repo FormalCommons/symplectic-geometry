@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
-public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import Mathlib.Geometry.Manifold.Immersion
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
@@ -18,8 +17,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Kernel
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
-import TauCeti.Geometry.Manifold.Complex.LeviForm
-import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.PartialDiffeomorph
 
 /-!
