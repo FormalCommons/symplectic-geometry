@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Topology.ContinuousOn.CompactDomination
 
 /-!
 # Interpolating Liouville forms on a regular collar
@@ -295,16 +296,17 @@ theorem exists_forall_abs_mvfderiv_le_mul
       0 < mvfderiv 𝓘(ℝ, E) f p.2 (moserField σ (-Λ) 1 p.1 p.2) :=
     (hY _ hp.1 _ hp.2).mvfderiv_apply_pos fun hc ↦
       eq_empty_iff_forall_notMem.1 hcrit _ ⟨hc, hp.2⟩
-  -- The ratio `|df (Z s)| / df (Y s)` is bounded on the compact set `S`.
-  obtain ⟨C₀, hC₀⟩ := (isCompact_Icc.prod (hfp.isCompact_preimage isCompact_Icc)).bddAbove_image
-    (f := fun q : ℝ × M ↦ |mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ.timeDeriv) 1 q.1 q.2)| /
-      mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ) 1 q.1 q.2))
-    (continuousOn_of_forall_continuousAt fun p hp ↦
-      (hcont _ p hp).abs.div (hcont _ p hp) (hpos p hp).ne')
+  -- `|df (Z s)|` is dominated by a multiple of `df (Y s)` on the compact set `S`.
+  obtain ⟨C₀, -, hC₀⟩ :=
+    (isCompact_Icc.prod (hfp.isCompact_preimage isCompact_Icc)).exists_pos_forall_lt_mul
+      (f := fun q : ℝ × M ↦ |mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ.timeDeriv) 1 q.1 q.2)|)
+      (w := fun q : ℝ × M ↦ mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ) 1 q.1 q.2))
+      (continuousOn_of_forall_continuousAt fun p hp ↦ (hcont _ p hp).abs)
+      (continuousOn_of_forall_continuousAt fun p hp ↦ hcont _ p hp)
+      (fun p hp ↦ (hpos p hp).le) fun p hp h ↦ absurd h (hpos p hp).ne'
   refine ⟨C₀, fun C hC s hs x hx ↦ ?_⟩
-  have hP := hpos (s, x) ⟨hs, hx⟩
-  exact ((div_le_iff₀ hP).1 (hC₀ ⟨(s, x), ⟨hs, hx⟩, rfl⟩)).trans
-    (mul_le_mul_of_nonneg_right hC hP.le)
+  exact (hC₀ (s, x) ⟨hs, hx⟩).le.trans
+    (mul_le_mul_of_nonneg_right hC (hpos (s, x) ⟨hs, hx⟩).le)
 
 end Bound
 
