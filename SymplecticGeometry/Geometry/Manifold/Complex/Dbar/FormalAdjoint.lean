@@ -11,15 +11,19 @@ public import TauCeti.Analysis.Normed.Module.Alternating.Curry
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
-public import Mathlib.Geometry.Manifold.VectorBundle.Hom
-public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
-public import TauCeti.Geometry.Manifold.VectorField.ComplexDerivation
-public import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
+public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Geometry.Manifold.VectorBundle.Hom
+import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
+import TauCeti.Geometry.Manifold.VectorField.ComplexDerivation
+import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
+import SymplecticGeometry.Geometry.Manifold.VectorField.ComplexDerivation
+import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -41,6 +45,28 @@ and `Y` be the tangent vectors metrically dual to the real and imaginary parts o
 The metric need not be `J`-invariant, so `(1,0)`- and `(0,1)`-forms need not be orthogonal; the
 identity does not use it.
 
+For a smooth complex `1`-form `f`, the same construction at every point gives smooth real vector
+fields `A = J.dbarAdjointFieldRe f` and `B = J.dbarAdjointFieldIm f`, built from the sharps of the
+real and imaginary parts of `f` (`TauCeti.SmoothForm.sharp`) and the vector field `J X`
+(`TauCeti.SmoothAlmostComplexStructure.applySection`). For a smooth weight `ψ`, integrating
+`du(A) e^{-ψ}` and `du(B) e^{-ψ}` by parts along these compactly supported fields
+(`TauCeti.Manifold.integral_mvfderiv_complex_mul_of_hasCompactSupport_field`), with
+`d(e^{-ψ}) = -e^{-ψ} dψ`, moves all derivatives onto the weight and the fields, which gives the
+weighted formal adjoint
+
+`ϑ_ψ f = (dψ(A) - div A) + i (div B - dψ(B))`
+
+(`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`), with
+`∫ ⟪∂̄u, f⟫ e^{-ψ} dV = ∫ conj u · ϑ_ψ f · e^{-ψ} dV` for every smooth `u` when `f` has compact
+support. The identity holds for every compactly supported `1`-form, of type `(0,1)` or not.
+
+## Main definitions
+
+* `TauCeti.SmoothAlmostComplexStructure.applySection`: the smooth vector field `J X`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldRe`,
+  `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldIm`: the fields `A` and `B` of `f`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`: the weighted formal adjoint `ϑ_ψ f`.
+
 ## Main results
 
 * `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction`: the
@@ -49,6 +75,12 @@ identity does not use it.
 * `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_delBar`: the same for `∂̄` of
   a smooth `0`-form, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`, which is the `∂̄`
   of `Geometry/Manifold/Complex/Dbar/Weak.lean`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint_apply`: the value of `ϑ_ψ f` in terms
+  of `A`, `B`, their divergences and `dψ`.
+* `TauCeti.SmoothAlmostComplexStructure.tsupport_dbarFormalAdjoint_subset`: `ϑ_ψ f` vanishes off
+  the support of `f`.
+* `TauCeti.SmoothAlmostComplexStructure.integral_complexAlternatingFormInner_delBar_mul_exp`: the
+  weighted formal adjoint identity.
 
 ## References
 
@@ -121,159 +153,13 @@ def applySection (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
   ⟨fun x ↦ J x (X x), J.toEndomorphism.contMDiff.clm_bundle_apply X.contMDiff⟩
 
 omit [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- The value of `J X` at `x` is `J` applied to `X x`. -/
 @[simp]
 theorem applySection_apply (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (x : M) :
     J.applySection X x = J x (X x) :=
   (rfl)
 
 end TauCeti.SmoothAlmostComplexStructure
-
-namespace TauCeti.Manifold
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I 2 M] [T2Space M] [LindelofSpace M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
-  [MeasurableSpace M] [BorelSpace M]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-  {X : (x : M) → TangentSpace I x}
-
-/-- **Integration by parts along a compactly supported vector field**: for `C¹` functions `f` and
-`g` and a compactly supported `C¹` vector field `X` on a manifold without boundary,
-`∫ df(X) g dV = -∫ f (dg(X) + (div X) g) dV`. -/
-theorem integral_mvfderiv_mul_of_hasCompactSupport_field {f g : M → ℝ}
-    (hf : ContMDiff I 𝓘(ℝ) 1 f) (hg : ContMDiff I 𝓘(ℝ) 1 g)
-    (hX : ContMDiff I I.tangent 1 (T% X)) (hXc : HasCompactSupport (β := E) X) :
-    ∫ x, mvfderiv I f x (X x) * g x ∂riemannianVolume I M =
-      -∫ x, f x * (mvfderiv I g x (X x) + divergence I X x * g x) ∂riemannianVolume I M := by
-  have hgX : ContMDiff I I.tangent 1 (T% (fun x ↦ g x • X x)) := hg.smul_section hX
-  have h := integral_mul_divergence_of_hasCompactSupport_right hf hgX
-    (hXc.of_isClosed_subset (isClosed_tsupport _) (tsupport_smul_subset_right _ _))
-  have hpt (x : M) : f x * divergence I (fun x ↦ g x • X x) x =
-      f x * (mvfderiv I g x (X x) + divergence I X x * g x) := by
-    have hdiv : divergence I (fun x ↦ g x • X x) x =
-        g x * divergence I X x + mvfderiv I g x (X x) :=
-      divergence_smul_function I g X x ((hg x).mdifferentiableAt one_ne_zero)
-        ((hX x).mdifferentiableAt one_ne_zero)
-    rw [hdiv]
-    ring
-  simp_rw [hpt, map_smul, smul_eq_mul] at h
-  rw [h, neg_neg]
-  simp_rw [mul_comm (g _)]
-
-end TauCeti.Manifold
-
-namespace TauCeti
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-
-/-- The complexified derivation of a smooth vector field `X` differentiates a complex-valued
-smooth function `u` along `X`: its value at `x` is `du_x(X x)`. -/
-theorem complexify_vectorFieldDerivation_apply
-    (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (u : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (x : M) :
-    Derivation.complexify (vectorFieldDerivation X) u x = mvfderiv I u x (X x) := by
-  have h : (∞ : ℕ∞ω) ≠ 0 := by simp
-  apply Complex.ext
-  · simp only [Derivation.complexify_apply, ContMDiffMap.coe_add, Pi.add_apply,
-      ContMDiffMap.ofReal_apply, ContMDiffSection.vectorFieldDerivation_apply_apply,
-      ContMDiffMap.mvfderiv_re u h, ContinuousLinearMap.comp_apply,
-      ContMDiffMap.complex_smul_apply, ContMDiffMap.mvfderiv_im u h, add_re, ofReal_re, mul_re,
-      I_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self, add_zero]
-    exact reCLM_apply _
-  · simp only [Derivation.complexify_apply, ContMDiffMap.coe_add, Pi.add_apply,
-      ContMDiffMap.ofReal_apply, ContMDiffSection.vectorFieldDerivation_apply_apply,
-      ContMDiffMap.mvfderiv_re u h, ContinuousLinearMap.comp_apply,
-      ContMDiffMap.complex_smul_apply, ContMDiffMap.mvfderiv_im u h, add_im, ofReal_im, mul_im,
-      I_re, mul_zero, I_im, ofReal_re, one_mul, zero_add]
-    exact imCLM_apply _
-
-end TauCeti
-
-namespace TauCeti.Manifold
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
-  [MeasurableSpace M] [BorelSpace M]
-
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
-
-/-- **Integration by parts along a compactly supported vector field, for a complex-valued
-function**: for a complex-valued smooth function `u`, a real smooth function `g` and a compactly
-supported smooth vector field `X` on a manifold without boundary,
-`∫ du(X) g dV = -∫ u (dg(X) + (div X) g) dV`. -/
-theorem integral_mvfderiv_complex_mul_of_hasCompactSupport_field
-    (u : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (g : C^∞⟮I, M; ℝ⟯)
-    (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (hXc : HasCompactSupport (β := E) X) :
-    ∫ x, mvfderiv I u x (X x) * g x ∂riemannianVolume I M =
-      -∫ x, u x * ((mvfderiv I g x (X x) + divergence I X x * g x : ℝ) : ℂ)
-        ∂riemannianVolume I M := by
-  have hf (v : C^∞⟮I, M; ℝ⟯) : ContMDiff I 𝓘(ℝ) 1 v := v.contMDiff.of_le (by simp)
-  have hre := integral_mvfderiv_mul_of_hasCompactSupport_field (hf u.re) (hf g)
-    (X.contMDiff.of_le (by simp)) hXc
-  have him := integral_mvfderiv_mul_of_hasCompactSupport_field (hf u.im) (hf g)
-    (X.contMDiff.of_le (by simp)) hXc
-  simp only [ContMDiffMap.mvfderiv_re u (by simp), ContMDiffMap.mvfderiv_im u (by simp),
-    ContinuousLinearMap.comp_apply, reCLM_apply, imCLM_apply, ContMDiffMap.re_apply,
-    ContMDiffMap.im_apply] at hre him
-  -- Both integrands are continuous and vanish off the compact set `tsupport X`.
-  have hsupp {F : M → ℂ} (hF : ∀ x, x ∉ tsupport (α := E) X → F x = 0) : HasCompactSupport F :=
-    hXc.mono' fun x hx ↦ by_contra fun h ↦ hx (hF x h)
-  have hl : Integrable (fun x ↦ mvfderiv I u x (X x) * g x) (riemannianVolume I M) := by
-    refine Continuous.integrable_of_hasCompactSupport ?_ (hsupp fun x hx ↦ ?_)
-    · simp_rw [← complexify_vectorFieldDerivation_apply]
-      exact (Derivation.complexify (vectorFieldDerivation X) u).contMDiff.continuous.mul
-        (continuous_ofReal.comp g.contMDiff.continuous)
-    · have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hx
-      rw [h0, map_zero, zero_mul]
-  have hr : Integrable (fun x ↦ u x * ((mvfderiv I g x (X x) + divergence I X x * g x : ℝ) : ℂ))
-      (riemannianVolume I M) := by
-    refine Continuous.integrable_of_hasCompactSupport ?_ (hsupp fun x hx ↦ ?_)
-    · simp_rw [← ContMDiffSection.vectorFieldDerivation_apply_apply, ← smoothDivergence_apply]
-      exact u.contMDiff.continuous.mul (continuous_ofReal.comp
-        ((vectorFieldDerivation X g).contMDiff.continuous.add
-          ((smoothDivergence I M X).contMDiff.continuous.mul g.contMDiff.continuous)))
-    · have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hx
-      rw [h0, map_zero,
-        divergence_eq_zero_of_notMem_tsupport I hx]
-      simp
-  have h1 := integral_re hl
-  have h2 := integral_re hr
-  have h3 := integral_im hl
-  have h4 := integral_im hr
-  simp only [RCLike.re_to_complex, RCLike.im_to_complex, mul_re, mul_im, ofReal_re,
-    ofReal_im, mul_zero, sub_zero] at h1 h2 h3 h4
-  apply Complex.ext
-  · rw [neg_re, ← h1, ← h2]
-    simpa using hre
-  · rw [neg_im, ← h3, ← h4]
-    simpa using him
-
-end TauCeti.Manifold
-namespace TauCeti.SmoothForm
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
-
-/-- The sharp of a real `1`-form obtained from a complex `1`-form `f` by a real-linear map
-`L : ℂ → ℝ`, such as the real or imaginary part, is the Riesz representative of `L ∘ f`. -/
-theorem sharp_mapCoeff_apply (L : ℂ →L[ℝ] ℝ) (f : SmoothForm I M ℂ 1) (x : M) :
-    (mapCoeff L f).sharp x = (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
-      (ContinuousAlternatingMap.toDual (L.compContinuousAlternatingMap (f.val x))) :=
-  ext_inner_right ℝ fun v ↦ by
-    rw [inner_sharp_apply, InnerProductSpace.toDual_symm_apply]
-    simp [RoughForm.mapCoeff_apply]
-
-end TauCeti.SmoothForm
 
 namespace TauCeti.SmoothAlmostComplexStructure
 
@@ -297,32 +183,38 @@ def dbarAdjointFieldIm (f : SmoothForm I M ℂ 1) : Cₛ^∞⟮I; E, (TangentSpa
   (2⁻¹ : ℝ) • (J.applySection (SmoothForm.mapCoeff reCLM f).sharp -
     (SmoothForm.mapCoeff imCLM f).sharp)
 
+/-- The value of `A` at `x` is `(X x + J (Y x)) / 2`. -/
 theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldRe f x = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp x +
       J x ((SmoothForm.mapCoeff imCLM f).sharp x)) :=
   (rfl)
 
+/-- The value of `B` at `x` is `(J (X x) - Y x) / 2`. -/
 theorem dbarAdjointFieldIm_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldIm f x = (2⁻¹ : ℝ) • (J x ((SmoothForm.mapCoeff reCLM f).sharp x) -
       (SmoothForm.mapCoeff imCLM f).sharp x) :=
   (rfl)
 
+/-- `A` vanishes where `f` does. -/
 theorem dbarAdjointFieldRe_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :
     J.dbarAdjointFieldRe f x = 0 := by
   rw [dbarAdjointFieldRe_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
     hx]
   simp
 
+/-- `B` vanishes where `f` does. -/
 theorem dbarAdjointFieldIm_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :
     J.dbarAdjointFieldIm f x = 0 := by
   rw [dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
     hx]
   simp
 
+/-- The support of `A` lies in the support of `f`. -/
 theorem tsupport_dbarAdjointFieldRe_subset (f : SmoothForm I M ℂ 1) :
     tsupport (α := E) (J.dbarAdjointFieldRe f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
   closure_mono fun _ hx ↦ fun h ↦ hx (J.dbarAdjointFieldRe_eq_zero h)
 
+/-- The support of `B` lies in the support of `f`. -/
 theorem tsupport_dbarAdjointFieldIm_subset (f : SmoothForm I M ℂ 1) :
     tsupport (α := E) (J.dbarAdjointFieldIm f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
   closure_mono fun _ hx ↦ fun h ↦ hx (J.dbarAdjointFieldIm_eq_zero h)
@@ -338,6 +230,7 @@ def dbarFormalAdjoint (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) : C
     Complex.I • ContMDiffMap.ofReal (smoothDivergence I M (J.dbarAdjointFieldIm f) -
       vectorFieldDerivation (J.dbarAdjointFieldIm f) ψ)
 
+/-- The value of `ϑ_ψ f` at `x` is `(dψ(A) - div A) + i (div B - dψ(B))` at `x`. -/
 theorem dbarFormalAdjoint_apply (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarFormalAdjoint ψ f x =
       (mvfderiv I ψ x (J.dbarAdjointFieldRe f x) : ℂ) - divergence I (J.dbarAdjointFieldRe f) x +
