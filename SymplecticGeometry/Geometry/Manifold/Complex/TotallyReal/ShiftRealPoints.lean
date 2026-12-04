@@ -99,16 +99,11 @@ theorem isCompact_shiftRealPoints_support
     (hρ : HasCompactSupport fun x ↦ ρ x - fun i ↦ (x i : ℂ)) (hμ : HasCompactSupport μ) :
     IsCompact {z : ι → ℂ | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ∧
       (fun i ↦ (z i).im) ∈ tsupport μ} := by
-  convert (hρ.isCompact.prod hμ.isCompact).image
-    (f := fun p : (ι → ℝ) × (ι → ℝ) ↦ fun i ↦ (p.1 i : ℂ) + p.2 i * I) (by fun_prop) using 1
+  -- The set is the preimage of a compact product under the homeomorphism `z ↦ (re z, im z)`.
+  convert (piEquivRealProdCLM ι).toHomeomorph.isCompact_preimage.2
+    (hρ.isCompact.prod hμ.isCompact) using 1
   ext z
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    exact ⟨(fun i ↦ (z i).re, fun i ↦ (z i).im), ⟨h₁, h₂⟩, funext fun i ↦ re_add_im (z i)⟩
-  · rintro ⟨p, ⟨h₁, h₂⟩, rfl⟩
-    have hre : (fun i ↦ ((p.1 i : ℂ) + p.2 i * I).re) = p.1 := by ext; simp
-    have him : (fun i ↦ ((p.1 i : ℂ) + p.2 i * I).im) = p.2 := by ext; simp
-    exact ⟨hre ▸ h₁, him ▸ h₂⟩
+  simp
 
 /-- The map is the identity at every point whose real part lies in an open set on which
 `ρ = re`. -/
