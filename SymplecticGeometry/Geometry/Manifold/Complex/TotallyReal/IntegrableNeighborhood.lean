@@ -666,7 +666,7 @@ section BlendedChart
 
 open scoped Manifold ContDiff
 
-variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W]
 
 /-- **The blended chart of a disc.** Let `ρ : (ι → ℝ) → W` be smooth on an open `U`, `J` a field
 of linear maps of `W` smooth on an open `Ω ⊇ ρ '' U`, and `K ⊆ U` compact, with `ρ` injective on
