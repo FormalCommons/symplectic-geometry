@@ -9,9 +9,10 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import TauCeti.Analysis.Normed.Module.TotallyReal
 
 /-!
@@ -80,18 +81,9 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
         (LinearMap.range (ρ' x).toLinearMap) := by
   set A := Complex.piOfRealCLM ι
   have hA : Injective A := Complex.piOfRealCLM_injective
-  -- `J` is injective on the real points: they have half the dimension, so their image under
-  -- `J`, a complement of them, has their dimension too.
-  have hJA : ∀ x ∈ B, Injective ((J (A x)).comp A) := by
-    intro x hx
-    have hsum := Submodule.finrank_add_eq_of_isCompl (hJ x hx).isCompl
-    rw [← LinearMap.range_comp, LinearMap.finrank_range_of_inj hA] at hsum
-    have hrank := ((J (A x)).toLinearMap ∘ₗ A.toLinearMap).finrank_range_add_finrank_ker
-    have hdim : Module.finrank ℝ (ι → ℂ) = 2 * Module.finrank ℝ (ι → ℝ) := by
-      rw [Module.finrank_pi_fintype, Module.finrank_pi, Complex.finrank_real_complex]
-      simp [mul_comm]
-    rw [← ContinuousLinearMap.coe_coe, ← LinearMap.ker_eq_bot, ContinuousLinearMap.toLinearMap_comp]
-    exact Submodule.finrank_eq_zero.1 (by omega)
+  have hJA : ∀ x ∈ B, Injective ((J (A x)).comp A) := fun x hx ↦
+    (hJ x hx).injective_comp_of_two_mul_finrank_eq hA
+      (by simp [Module.finrank_fintype_fun_eq_card])
   -- The radius of the linear stability theorem along the real points of `B`.
   obtain ⟨ε₁, hε₁, hrad⟩ := exists_pos_isMaximalTotallyReal_range_of_continuousOn hB
     (continuousOn_const (c := A))
