@@ -44,6 +44,9 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
 * `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax`: a critical point
   of the smoothed maximum is one of `f` where `g + δ ≤ f`, one of `g` where `f + δ ≤ g`, or a
   point with `|f - g| < δ` at which `dg = -μ • df` for some `μ > 0`.
+* `SymplecticGeometry.contMDiff_piecewise_smoothedMax`: the function equal to `smoothedMax δ φ S`
+  on an open set `D'` and to `S` off it, where `φ` is only `C^n` near the closure of `D'` and
+  `φ + δ < S` on the frontier of `D'`, is `C^n`.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.smoothedMax`: the smoothed maximum of two
   functions that are `C²` and strictly plurisubharmonic at `x` is strictly plurisubharmonic at
   `x`.
@@ -51,6 +54,10 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
   plurisubharmonic functions by a smoothed maximum where they overlap.
 * `SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_glue`: its form on a complex normed
   space, for `φ` strictly plurisubharmonic everywhere and `ψ` on an open set.
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax` and
+  `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_lt`: that
+  glued function is strictly plurisubharmonic where `S` is, if `φ` is so on `D'`, and at the
+  points of `D'` where `φ` is so and exceeds `S` by more than `δ`.
 
 ## References
 
@@ -175,6 +182,22 @@ theorem mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax (hδ : 0 < δ)
   have hs' : 1 - s ≠ 0 := by linarith
   field_simp
   linarith
+
+/-- Let `φ` be `C^n` on an open set `D` and `S` be `C^n`, let `D'` be open with closure in
+`D`, and suppose that `φ + δ < S` on the frontier of `D'`, with `δ > 0`. Then the function
+equal to `smoothedMax δ φ S` on `D'` and to `S` off `D'` is `C^n`. -/
+theorem contMDiff_piecewise_smoothedMax {φ S : M → ℝ} {D D' : Set M}
+    [∀ y, Decidable (y ∈ D')] (hδ : 0 < δ) (hD : IsOpen D) (hD' : IsOpen D')
+    (hDD' : closure D' ⊆ D) (hφ : ContMDiffOn I 𝓘(ℝ) n φ D) (hS : ContMDiff I 𝓘(ℝ) n S)
+    (hfr : ∀ x ∈ frontier D', φ x + δ < S x) :
+    ContMDiff I 𝓘(ℝ) n (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) := by
+  intro x
+  by_cases hx : x ∈ D'
+  · exact ((hφ.contMDiffAt (hD.mem_nhds (hDD' (subset_closure hx)))).smoothedMax (hS x)
+      δ).congr_of_eventuallyEq ((piecewise_eqOn _ _ _).eventuallyEq_of_mem (hD'.mem_nhds hx))
+  · exact (hS x).congr_of_eventuallyEq (piecewise_smoothedMax_eventuallyEq_right hδ
+      (fun y hy ↦ (hφ.continuousOn.continuousAt (hD.mem_nhds (hDD' hy.1))))
+      (fun y _ ↦ (hS y).continuousAt) hfr hx)
 
 end SymplecticGeometry
 
@@ -303,6 +326,55 @@ theorem exists_isStrictlyPlurisubharmonicAt_glue {n : ℕ∞} (hn : 2 ≤ n) {φ
   obtain ⟨h1, h2⟩ := hF x (Or.inl (mem_univ x))
   exact ⟨contMDiffAt_iff_contDiffAt.1 h1,
     isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.1 h2⟩
+
+
+section Piecewise
+
+/-! ### A smoothed maximum on an open set, glued to the second function outside it
+
+Let `φ` be `C^n` on an open set `D`, `S` be `C^n` on `M`, and `D'` be open with closure in
+`D`, and suppose that `φ + δ < S` on the frontier of `D'`. The function equal to
+`smoothedMax δ φ S` on `D'` and to `S` off `D'` is `C^n`
+(`SymplecticGeometry.contMDiff_piecewise_smoothedMax`), and equals `S` near every point outside
+`D'` (`SymplecticGeometry.piecewise_smoothedMax_eventuallyEq_right`).
+This section says where it is strictly plurisubharmonic. -/
+
+variable {n : ℕ∞} {φ S : M → ℝ} {D D' : Set M} {δ : ℝ} [∀ y, Decidable (y ∈ D')]
+
+/-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D` and `S` be `C^n`, let `D'` be open with
+closure in `D`, let `φ` be strictly plurisubharmonic on `D'`, and suppose that `φ + δ < S` on
+the frontier of `D'`, with `δ > 0`. Then the function equal to `smoothedMax δ φ S` on `D'`
+and to `S` off `D'` is strictly plurisubharmonic at every point at which `S` is. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax (hn : 2 ≤ n) (hδ : 0 < δ)
+    (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D)
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) n φ D)
+    (hφD : ∀ x ∈ D', IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n S) (hfr : ∀ x ∈ frontier D', φ x + δ < S x) {x : M}
+    (hSx : IsManifoldStrictlyPlurisubharmonicAt E S x) :
+    IsManifoldStrictlyPlurisubharmonicAt E
+      (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) x := by
+  have hn' : (2 : WithTop ℕ∞) ≤ n := WithTop.coe_le_coe.2 hn
+  by_cases hx : x ∈ D'
+  · have hxD := hDD' (subset_closure hx)
+    exact ((hφD x hx).smoothedMax hδ.le hSx
+      ((hφ.contMDiffAt (hD.mem_nhds hxD)).of_le hn') ((hS x).of_le hn')).congr_of_eventuallyEq
+      ((piecewise_eqOn _ _ _).eventuallyEq_of_mem (hD'.mem_nhds hx))
+  · exact hSx.congr_of_eventuallyEq (piecewise_smoothedMax_eventuallyEq_right hδ
+      (fun y hy ↦ (hφ.continuousOn.continuousAt (hD.mem_nhds (hDD' hy.1))))
+      (fun y _ ↦ (hS y).continuousAt) hfr hx)
+
+/-- Let `D'` be open and `δ > 0`, and let `x ∈ D'` be a point at which `φ` and `S` are
+continuous, `φ` is strictly plurisubharmonic and `S x + δ < φ x`. Then the function equal to
+`smoothedMax δ φ S` on `D'` and to `S` off `D'` is strictly plurisubharmonic at `x`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_lt (hδ : 0 < δ)
+    (hD' : IsOpen D') {x : M} (hx : x ∈ D') (hφ : ContinuousAt φ x) (hS : ContinuousAt S x)
+    (hφx : IsManifoldStrictlyPlurisubharmonicAt E φ x) (hlt : S x + δ < φ x) :
+    IsManifoldStrictlyPlurisubharmonicAt E
+      (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) x :=
+  hφx.congr_of_eventuallyEq (((piecewise_eqOn _ _ _).eventuallyEq_of_mem
+    (hD'.mem_nhds hx)).trans (smoothedMax_eventuallyEq_left_of_continuousAt hδ hφ hS hlt))
+
+end Piecewise
 
 end SymplecticGeometry
 
