@@ -81,6 +81,12 @@ through `a k` on an open set of times around stage `k` (`infiniteConcat_of_mem_I
 `infiniteConcat_eventuallyEq`, `unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo`), since the
 time step is constant near the ends of each stage. A function applied to it is the infinite
 concatenation of the function applied to the families and the end (`apply_infiniteConcat`).
+
+For `C^n` maps `a k : [0, 1] × N → N'`, `n ≤ ∞`, that meet at the seams and are, near each point
+of `N` and from some `k` on, a fixed map `e`, the infinite concatenation of the curves
+`a k (·, y)` ending at `e y` is a `C^n` map on `[0, 1] × N` (`ContMDiff.infiniteConcat`). The
+proof follows the library's `SymplecticGeometry.IsSmoothFamily.infiniteConcat` for forms: before
+time `1` the map is locally a reparametrized stage, and near time `1` it is `e`.
 -/
 
 public section
@@ -440,7 +446,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {F G N : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace G]
   {J : ModelWithCorners ℝ F G} [TopologicalSpace N] [ChartedSpace G N]
 
-open SymplecticGeometry TauCeti in
+open SymplecticGeometry TauCeti Topology in
 /-- **Stationary-time gluing, with time as the first factor.** Two `C^n` maps
 `f g : [0, 1] × M → N` with `f (1, x) = g (0, x)` glue to a `C^n` map whose value at `(t, x)` is
 the concatenation `SymplecticGeometry.collaredConcat` of the curves `f (·, x)` and `g (·, x)` at
@@ -669,6 +675,52 @@ theorem apply_infiniteConcat {β : Type*} (g : α → β) (a : ℕ → unitInter
   simp only [infiniteConcat_def, apply_ite g]
 
 end SymplecticGeometry
+
+variable {E H N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace N] [ChartedSpace H N]
+  {E' H' N' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N'] [ChartedSpace H' N'] {n : WithTop ℕ∞}
+
+open SymplecticGeometry TauCeti Topology in
+/-- **Smoothness of the infinite concatenation of maps.** Let `a k : [0, 1] × N → N'` be `C^n`
+maps, `n ≤ ∞`, each starting where the previous one ends, `a (k + 1) (0, y) = a k (1, y)`, and
+let `e : N → N'` be such that every point of `N` has a neighbourhood on which `a k (t, ·) = e` for
+all times `t` and all `k` from some index on. Then the map whose value at `(t, y)` is the
+infinite concatenation of the curves `a k (·, y)` ending at `e y`, at time `t`, is `C^n`. -/
+theorem ContMDiff.infiniteConcat {a : ℕ → unitInterval × N → N'} {e : N → N'}
+    (ha : ∀ k, ContMDiff ((𝓡∂ 1).prod I) I' n (a k))
+    (hab : ∀ k y, a (k + 1) (0, y) = a k (1, y))
+    (he : ∀ y, ∃ U ∈ 𝓝 y, ∃ m, ∀ k ≥ m, ∀ t, ∀ z ∈ U, a k (t, z) = e z) (hn : n ≤ ∞) :
+    ContMDiff ((𝓡∂ 1).prod I) I' n fun q : unitInterval × N ↦
+      infiniteConcat (fun k s ↦ a k (s, q.2)) (e q.2) q.1 := by
+  rintro ⟨t, y⟩
+  rcases lt_or_ge (t : ℝ) 1 with ht | ht
+  · -- Before time `1`, near the stage `k` of `t`, the map is `a k` reparametrized in time.
+    obtain ⟨k, hk⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
+    have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun s : unitInterval ↦ 2 - 2 ^ (k + 1) * (1 - (s : ℝ)) :=
+      (contDiff_const.sub (contDiff_const.mul (contDiff_const.sub contDiff_id))).contMDiff.comp
+        contMDiff_subtypeVal_Icc
+    have hG := (ha k).comp (f := fun q : unitInterval × N ↦
+        (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (q.1 : ℝ))), q.2))
+      ((((contMDiff_collaredSmoothTransitionUnit le_rfl).comp hs).of_le hn).comp
+        contMDiff_fst |>.prodMk contMDiff_snd)
+    refine (hG _).congr_of_eventuallyEq ?_
+    filter_upwards [(continuous_fst.tendsto (t, y)).eventually
+      (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo (t := t) (k := k)
+        ⟨by linarith [hk.1], by linarith [hk.2]⟩)] with q hq
+    exact infiniteConcat_of_mem_Ioo (fun m ↦ hab m q.2) hq
+  · -- Near time `1` and `y`, the map is `e`, which is `a m (0, ·)` there.
+    obtain ⟨U, hU, m, hm⟩ := he y
+    have hG := (ha m).comp (f := fun q : unitInterval × N ↦ ((0 : unitInterval), q.2))
+      ((contMDiff_const (I := (𝓡∂ 1).prod I) (I' := 𝓡∂ 1)).prodMk contMDiff_snd)
+    refine (hG _).congr_of_eventuallyEq ?_
+    obtain rfl : t = 1 := Subtype.ext (le_antisymm (unitInterval.le_one t) ht)
+    filter_upwards [(continuous_fst.tendsto (1, y)).eventually
+        (unitInterval.eventually_two_pow_mul_one_sub_lt m),
+      continuous_snd.tendsto (1, y) |>.eventually hU] with q hq hqU
+    have hmem := infiniteConcat_mem_of_le (a := fun k s ↦ a k (s, q.2)) (e := e q.2)
+      (s := {e q.2}) (fun k hk s ↦ hm k hk.le s q.2 hqU) rfl hq.le
+    rw [Set.mem_singleton_iff.1 hmem, Function.comp_apply, hm m le_rfl 0 q.2 hqU]
 
 end InfiniteConcat
 
