@@ -38,11 +38,11 @@ are the polydiscs `∏ i, ball (c i) r`, and `μ` may be Lebesgue measure `volum
 ## The argument
 
 Multiplication by a complex number of norm one preserves `μ` and the balls centred at `0`
-(`MeasureTheory.Measure.measurePreserving_smul_of_norm_eq_one`). Averaging the integral of `h` over
-`ball c r` over these rotations about `c`, and exchanging the two integrals, gives the integral
-over the ball of the circle averages `θ ↦ h (c + exp (θ * I) • v)`, each of which is `h c` by the
-mean value property in one variable (`DiffContOnCl.circleAverage`). This adapts, to Bochner
-integrals, the rotation averaging of the lower integrals in
+(`MeasureTheory.Measure.measurePreserving_smul_restrict_ball_zero_of_norm_eq_one`). Averaging the
+integral of `h` over `ball c r` over these rotations about `c`, and exchanging the two integrals,
+gives the integral over the ball of the circle averages `θ ↦ h (c + exp (θ * I) • v)`, each of
+which is `h c` by the mean value property in one variable (`DiffContOnCl.circleAverage`). This
+adapts, to Bochner integrals, the rotation averaging of the lower integrals in
 `MeasureTheory.setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap`, and avoids
 the Cauchy formula on polydiscs. The bounds on `‖h c‖` follow, with Tau Ceti's Jensen inequality
 `TauCeti.sq_setAverage_norm_le_setAverage_norm_sq` for the square. For the derivative, the bound
@@ -86,12 +86,8 @@ private theorem DiffContOnCl.setIntegral_ball_zero_eq {g : V → F}
   have hrot (θ : ℝ) : ∫ v in ball 0 r, G v θ ∂μ = ∫ v in ball 0 r, g v ∂μ := by
     have hz : ‖circleMap 0 1 θ‖ = 1 := by simp
     have hz0 : circleMap 0 1 θ ≠ 0 := norm_ne_zero_iff.1 (hz.symm ▸ one_ne_zero)
-    have hpre : (circleMap 0 1 θ • · : V → V) ⁻¹' ball 0 r = ball 0 r := by
-      ext v
-      simp [norm_smul, hz]
-    have := (Measure.measurePreserving_smul_of_norm_eq_one μ hz).setIntegral_preimage_emb
-      (Homeomorph.smulOfNeZero _ hz0).measurableEmbedding g (ball 0 r)
-    rwa [hpre] at this
+    exact (Measure.measurePreserving_smul_restrict_ball_zero_of_norm_eq_one μ hz r).integral_comp
+      (Homeomorph.smulOfNeZero _ hz0).measurableEmbedding g
   -- Each circle average is `g 0`.
   have hcirc : ∀ v ∈ ball (0 : V) r, ∫ θ, G v θ ∂ν = (2 * π) • g 0 := fun v hv ↦ by
     have hd : DiffContOnCl ℂ (fun t : ℂ ↦ g (t • v)) (ball 0 |1|) := by
