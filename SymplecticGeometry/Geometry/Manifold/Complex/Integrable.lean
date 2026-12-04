@@ -24,6 +24,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
@@ -595,10 +596,12 @@ theorem isIntegrable_ofComplexManifold : (ofComplexManifold E M).IsIntegrable :=
   isIntegrable_of_forall_mem_maximalAtlas fun x ↦
     ⟨chartAt E x, IsManifold.chart_mem_maximalAtlas x, mem_chart_source E x,
       AlmostComplexStructure.ofComplexModule E, fun y hy v ↦ by
-        -- The chart is holomorphic, so its real derivative commutes with multiplication by `i`.
-        have h := (mdifferentiableAt_atlas (I := 𝓘(ℂ, E)) (chart_mem_atlas E x)
-          hy).mfderiv_ofComplexManifold_apply v
-        exact h.trans (ofComplexManifold_apply_eq_ofComplexModule _ _)⟩
+        -- The chart is holomorphic, so its real derivative carries `J` to multiplication by `i`.
+        rw [SymplecticGeometry.mfderiv_chart_toEndomorphism_ofComplexManifold
+          (IsManifold.chart_mem_maximalAtlas x) hy v]
+        -- `(i • id) w` is `i • w` in `E`; `smul_apply` does not rewrite it, since `w` is typed as a
+        -- tangent vector, which is a vector of `E` only by definition.
+        exact (AlmostComplexStructure.ofComplexModule_apply (V := E) _).symm⟩
 
 end ComplexManifold
 
