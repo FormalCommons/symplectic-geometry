@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
+import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Algebra.Order.BigOperators.Ring.Finset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
@@ -36,10 +37,15 @@ complex tangencies are totally real:
   for `J`. At `x`, `ω_f` is a symplectic form tamed by `J` (Tau Ceti's
   `TauCeti.SymplecticForm.ofTames`), so this follows from Tau Ceti's
   `TauCeti.SymplecticForm.IsIsotropic.disjoint_map_of_tames`.
+* `SymplecticGeometry.eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero`:
+  if the tangent vectors `v` of a smooth map `ι` satisfy `df(J dι(v)) = 0` near `s₀`, then `ω_f`
+  vanishes on the tangent images of `ι` near `s₀`. On an open set where the condition holds, the
+  restriction of `ι` pulls `λ_f` back to zero, hence `ω_f` too, by Tau Ceti's
+  `TauCeti.SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap`, and Tau Ceti's
+  `TauCeti.SmoothTwoForm.eval₂_mpullback_comp_subtype_val` evaluates that pullback.
 * `SymplecticGeometry.isTotallyReal_range_mfderiv_of_isHorizontalMap`: a smooth map `ι` whose
   tangent vectors `v` satisfy `df(i dι(v)) = 0` has a totally real tangent image wherever `f` is
-  strictly plurisubharmonic. Such a map pulls `λ_f` back to zero, hence `ω_f` too, by Tau Ceti's
-  `TauCeti.SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap`.
+  strictly plurisubharmonic, by the previous lemma.
 * `SymplecticGeometry.IsJConvexLevel.isTotallyReal_range_mfderiv`: the case of a smooth map into
   a J-convex level `f ⁻¹' {c}` whose tangent vectors are tangent to the complex tangencies of the
   level.
@@ -174,6 +180,43 @@ theorem isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt
   intro v hv w hw
   simpa using hV v hv w hw
 
+/-- **`ω_f` vanishes on the tangent images of a map tangent to `ker λ_f`.** Let `ι : S → M` be a
+smooth map whose tangent vectors at the points of a neighbourhood of `s₀` lie in the kernel of
+`λ_f = -df ∘ J`: `df(J dι(v)) = 0`. Then, at the points of a neighbourhood of `s₀`,
+`ω_f = dλ_f` vanishes on each pair of tangent vectors `dι(v)`, `dι(w)`. -/
+theorem eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero [IsManifold I ∞ S]
+    {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ι : S → M} (hι : ContMDiff I 𝓘(ℝ, E) ∞ ι) {s₀ : S}
+    (hξ : ∀ᶠ s in 𝓝 s₀, ∀ v : TangentSpace I s, mvfderiv 𝓘(ℝ, E) f (ι s)
+      ((ofComplexManifold E M).toEndomorphism (ι s) (mfderiv I 𝓘(ℝ, E) ι s v)) = 0) :
+    ∀ᶠ s in 𝓝 s₀, ∀ v w : TangentSpace I s,
+      SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) (ι s)
+        (mfderiv I 𝓘(ℝ, E) ι s v) (mfderiv I 𝓘(ℝ, E) ι s w) = 0 := by
+  obtain ⟨t, hξt, ht, hs₀⟩ := eventually_nhds_iff.1 hξ
+  set U : TopologicalSpace.Opens S := ⟨t, ht⟩
+  have hιU : ContMDiff I 𝓘(ℝ, E) ∞ (ι ∘ (Subtype.val : U → S)) := hι.comp contMDiff_subtypeVal
+  -- Tau Ceti's lemma wants a map that is horizontal everywhere: restrict `ι` to the open set
+  -- `U`, where it pulls `λ_f` back to zero, hence also `ω_f = dλ_f`.
+  have hhor : IsHorizontalMap I ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f))).kerDistribution
+      (ι ∘ (Subtype.val : U → S)) := by
+    refine isHorizontalMap_iff_range_mfderiv_le.2 fun s ↦ ?_
+    rintro _ ⟨v, rfl⟩
+    rw [SmoothForm.mem_kerDistribution, ContinuousLinearMap.coe_coe,
+      Manifold.mfderiv_comp_subtype_val_apply,
+      covectorComplexStructure_ofComplexManifold_mextDerivₗ_apply, neg_eq_zero]
+    have h := hξt s s.property v
+    -- `ofComplexManifold E M x v` is notation for `(ofComplexManifold E M).toEndomorphism x v`.
+    rwa [← ofComplexManifold_apply (E := E) (ι s)]
+  have hω := SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap hιU hhor
+  filter_upwards [ht.mem_nhds hs₀] with s hs v w
+  have h := SmoothTwoForm.eval₂_mpullback_comp_subtype_val (U := U) hιU
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) ⟨s, hs⟩ v w
+  refine h.symm.trans ?_
+  rw [hω]
+  exact (SmoothBundleForm.eval₂_apply _ _ _ _).trans (by simp)
+
 /-- **Maps tangent to `ker λ_f` have totally real tangent images at strictly plurisubharmonic
 points.** Let `ι : S → M` be a smooth map whose tangent vectors stay in the kernel of `df` after
 multiplication by `i`: `df(i dι(v)) = 0`, that is, `λ_f(dι(v)) = 0`. If `f` is strictly
@@ -186,19 +229,12 @@ theorem isTotallyReal_range_mfderiv_of_isHorizontalMap [IsManifold I ∞ S]
     {s : S} (hf : IsManifoldStrictlyPlurisubharmonicAt E f (ι s)) :
     IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι s)).toLinearMap
       (LinearMap.range (mfderiv I 𝓘(ℝ, E) ι s).toLinearMap) := by
-  -- `ι` pulls `λ_f` back to zero, hence also `ω_f = dλ_f`.
-  have hhor : IsHorizontalMap I ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f))).kerDistribution ι := by
-    refine isHorizontalMap_iff_range_mfderiv_le.2 fun s' ↦ ?_
-    rintro _ ⟨v, rfl⟩
-    rw [SmoothForm.mem_kerDistribution, ContinuousLinearMap.coe_coe,
-      covectorComplexStructure_ofComplexManifold_mextDerivₗ_apply, hξ, neg_zero]
-  have hω := SmoothForm.mpullback_mextDerivₗ_eq_zero_of_isHorizontalMap hι hhor
   refine isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt hf ?_
   rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
-  simp only [ContinuousLinearMap.coe_coe]
-  rw [← SmoothForm.eval₂_mpullback ι hι, hω, SmoothBundleForm.eval₂_apply]
-  simp
+  refine (eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero hι
+    (Eventually.of_forall fun s' v' ↦ ?_)).self_of_nhds v w
+  -- As above, `ofComplexManifold E M x v` is `(ofComplexManifold E M).toEndomorphism x v`.
+  rw [← hξ s' v', ← ofComplexManifold_apply (E := E) (ι s')]
 
 /-- **Isotropic submanifolds of a J-convex level tangent to its complex tangencies are totally
 real.** Let `f ⁻¹' {c}` be a J-convex level and `ι : S → M` a smooth map with image in the level
