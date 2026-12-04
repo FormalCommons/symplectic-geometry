@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ArrowCongr
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import TauCeti.Analysis.Calculus.FDeriv.Equiv
 
 /-!
 # `∂̄ (g ∘ D)` and its derivative after a holomorphic map
@@ -26,6 +27,10 @@ This file also differentiates that identity once more, by the product rule for c
 of operators (`HasFDerivAt.clm_comp`), and bounds the result. The defect `∂̄` is taken in the form
 `ContinuousLinearMap.complexAntilinearPartL (fderiv ℝ D z)`, a real-linear map, so that its
 derivative is a real derivative of a map into `V →L[ℝ] W`.
+
+For `g` only real differentiable, the chain rule has a second term, `-I • dg (D z) (I • ∂̄ D z v)`;
+read backwards, it bounds `∂̄ g` at `D z` through `∂̄ (g ∘ D)` and `∂̄ D` at `z`, when `dD z` has
+a right inverse, as for a local inverse `g = h ∘ P.symm` of an open partial homeomorphism `P`.
 
 The file ends with `∂̄` and its derivative before a complex-linear change of variables, which
 need no differentiability. The bound on the derivative is the case of order one of
@@ -49,6 +54,13 @@ need no differentiability. The bound on the derivative is the case of order one 
   is `C²` with `D z ∈ K` and `‖dD z‖ ≤ B`. Thus a holomorphic change of coordinates, defined near
   a compact set, keeps the derivative of `∂̄` of a map small where `∂̄` and its derivative are
   small and the derivative of the map is bounded.
+* `TauCeti.conjWirtingerDeriv_comp_apply_of_differentiableAt`: the chain rule
+  `∂̄ (g ∘ D) z v = ∂̄ g (D z) (dD z v) - I • dg (D z) (I • ∂̄ D z v)` for `g` only real
+  differentiable at `D z`.
+* `TauCeti.norm_conjWirtingerDeriv_le_of_fderiv_apply_eq`: conversely, a bound on `‖∂̄ g (D z)‖`
+  by `‖∂̄ (g ∘ D) z‖` and `‖∂̄ D z‖`, when `dD z` has a right inverse `L`.
+* `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`: the case `g = h ∘ P.symm`,
+  `D = P`, for an open partial homeomorphism `P`, with `L = dP.symm (P z)`.
 * `TauCeti.complexAntilinearPartL_fderiv_comp_continuousLinearEquiv`: the complex-antilinear
   part of the real derivative of `g ∘ L`, for a complex-linear equivalence `L`.
 * `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv_comp_continuousLinearEquiv_le`: before a
@@ -186,6 +198,74 @@ theorem eventually_norm_conjWirtingerDeriv_comp_le (hg : ContDiffAt ℂ 1 g (D z
   refine (opNorm_comp_le _ _).trans ?_
   calc _ ≤ (‖fderiv ℂ g (D z)‖ + 1) * ‖conjWirtingerDeriv D w‖ := by gcongr
     _ ≤ _ := by gcongr
+
+/-- **The chain rule for the conjugate Wirtinger derivative**, for real-differentiable maps: if
+`g` is real differentiable at `D z` and `D` at `z`, then
+`\bar∂(g ∘ D)(z) v = \bar∂g(D z)(dD z v) - I • dg(D z)(I • \bar∂D(z) v)`. When `g` is complex
+differentiable, the last term is `dg(D z)(\bar∂D(z) v)`, as in Tau Ceti's
+`TauCeti.conjWirtingerDeriv_comp`. -/
+theorem conjWirtingerDeriv_comp_apply_of_differentiableAt (hg : DifferentiableAt ℝ g (D z))
+    (hD : DifferentiableAt ℝ D z) (v : V) :
+    conjWirtingerDeriv (g ∘ D) z v = conjWirtingerDeriv g (D z) (fderiv ℝ D z v) -
+      Complex.I • fderiv ℝ g (D z) (Complex.I • conjWirtingerDeriv D z v) := by
+  have h2 : (2 : ℂ) • conjWirtingerDeriv D z v =
+      fderiv ℝ D z v + Complex.I • fderiv ℝ D z (Complex.I • v) := by
+    rw [conjWirtingerDeriv_apply, smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul]
+  have hB : (2 : ℂ) • fderiv ℝ g (D z) (Complex.I • conjWirtingerDeriv D z v) =
+      fderiv ℝ g (D z) (Complex.I • fderiv ℝ D z v - fderiv ℝ D z (Complex.I • v)) := by
+    rw [two_smul, ← map_add, ← two_smul ℂ, smul_comm, h2, smul_add, smul_smul, Complex.I_mul_I,
+      neg_one_smul, sub_eq_add_neg]
+  apply smul_right_injective X (two_ne_zero (α := ℂ))
+  simp only
+  rw [smul_sub, smul_comm (2 : ℂ) Complex.I (fderiv ℝ g (D z) _), hB, conjWirtingerDeriv_apply,
+    conjWirtingerDeriv_apply, fderiv_comp z hg hD, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, map_sub]
+  module
+
+/-- **The conjugate Wirtinger derivative of `g` read through a composition `g ∘ D`.** If `g` is
+real differentiable at `D z`, `D` at `z`, and `L` is a right inverse of the real derivative of
+`D` at `z`, then `‖\bar∂g(D z)‖ ≤ (‖\bar∂(g ∘ D)(z)‖ + ‖dg(D z)‖ ‖\bar∂D(z)‖) ‖L‖`. So `g` is
+almost holomorphic at `D z` where `g ∘ D` and `D` are almost holomorphic at `z` and `dD z` has a
+right inverse of bounded norm. -/
+theorem norm_conjWirtingerDeriv_le_of_fderiv_apply_eq (hg : DifferentiableAt ℝ g (D z))
+    (hD : DifferentiableAt ℝ D z) {L : W →L[ℝ] V} (hL : ∀ u, fderiv ℝ D z (L u) = u) :
+    ‖conjWirtingerDeriv g (D z)‖ ≤
+      (‖conjWirtingerDeriv (g ∘ D) z‖ + ‖fderiv ℝ g (D z)‖ * ‖conjWirtingerDeriv D z‖) * ‖L‖ := by
+  refine opNorm_le_bound _ (by positivity) fun u ↦ ?_
+  have h := conjWirtingerDeriv_comp_apply_of_differentiableAt hg hD (L u)
+  rw [hL, eq_sub_iff_add_eq] at h
+  rw [← h]
+  calc _ ≤ ‖conjWirtingerDeriv (g ∘ D) z (L u)‖ +
+        ‖fderiv ℝ g (D z) (Complex.I • conjWirtingerDeriv D z (L u))‖ := by
+        grw [norm_add_le, norm_smul, Complex.norm_I, one_mul]
+    _ ≤ ‖conjWirtingerDeriv (g ∘ D) z‖ * ‖L u‖ +
+        ‖fderiv ℝ g (D z)‖ * (‖conjWirtingerDeriv D z‖ * ‖L u‖) := by
+        grw [le_opNorm (conjWirtingerDeriv (g ∘ D) z), le_opNorm (fderiv ℝ g (D z)), norm_smul,
+          Complex.norm_I, one_mul, le_opNorm (conjWirtingerDeriv D z)]
+    _ = (‖conjWirtingerDeriv (g ∘ D) z‖ + ‖fderiv ℝ g (D z)‖ * ‖conjWirtingerDeriv D z‖) *
+        ‖L u‖ := by ring
+    _ ≤ _ := by grw [le_opNorm L, mul_assoc]
+
+/-- **The conjugate Wirtinger derivative of `h ∘ P.symm`, for a local inverse `P.symm`.** At a
+point `z` of the source of an open partial homeomorphism `P` between complex normed spaces,
+where `P` and `h` are real differentiable at `z` and `P.symm` at `P z`, the bound
+`‖\bar∂(h ∘ P.symm)(P z)‖ ≤ (‖\bar∂h(z)‖ + ‖d(h ∘ P.symm)(P z)‖ ‖\bar∂P(z)‖) ‖dP.symm(P z)‖`
+holds. -/
+theorem _root_.OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le
+    (P : OpenPartialHomeomorph V W) {h : V → X} (hz : z ∈ P.source)
+    (hP : DifferentiableAt ℝ P z) (hPs : DifferentiableAt ℝ P.symm (P z))
+    (hh : DifferentiableAt ℝ h z) :
+    ‖conjWirtingerDeriv (h ∘ P.symm) (P z)‖ ≤
+      (‖conjWirtingerDeriv h z‖ + ‖fderiv ℝ (h ∘ P.symm) (P z)‖ * ‖conjWirtingerDeriv P z‖) *
+        ‖fderiv ℝ P.symm (P z)‖ := by
+  have hd : DifferentiableAt ℝ (h ∘ P.symm) (P z) :=
+    DifferentiableAt.comp _ (by rwa [P.left_inv hz]) hPs
+  have hb := norm_conjWirtingerDeriv_le_of_fderiv_apply_eq hd hP
+    (P.fderiv_apply_fderiv_symm_apply_of_mem_source hz hP hPs)
+  have hev : (h ∘ P.symm) ∘ P =ᶠ[𝓝 z] h := by
+    filter_upwards [P.open_source.mem_nhds hz] with w hw
+    simp [P.left_inv hw]
+  rwa [hev.conjWirtingerDeriv_eq] at hb
 
 /-- For a complex-linear equivalence `L`, the complex-antilinear part of the real derivative of
 `g ∘ L` at `y` is that of `g` at `L y`, composed with `L`: the form of Tau Ceti's
