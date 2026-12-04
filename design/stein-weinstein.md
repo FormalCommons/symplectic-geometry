@@ -16395,8 +16395,9 @@ follows.
   `.exists_fin_of_isRegularValue` hold with `f₀ = f` and the bounded
   `S = Ioc a c''`. Inside the band, the path `d` is a barrier of the
   homotopy that `IsRegularBarrier` allows, since its terms may depend on
-  time. *The induction over sublevels* orders such paths over
-  infinitely many steps and makes them cofinal.
+  time. *The induction over sublevels* puts no level of its barrier
+  inside the band during a step: it moves its levels on constant
+  pieces between the steps.
 - *The next step.* Every critical point of `ft 1` is one of `f`, those
   in `D` are `p` and those below `l`, and those above `c''` are those of
   `f` above `b`, near which the structure is `(exp C • ω, X, f)`. So the
@@ -17022,7 +17023,8 @@ Against (a), (b) and (c) of point 2:
   it, is a smooth path of regular values of every function; so are the
   regular values of `f` below `a` and above `c''`, as constant paths.
   `IsRegularBarrier` takes such paths; *The induction over sublevels*
-  orders them and makes them uniformly cofinal over all steps.
+  uses only the constant ones during a step, and moves its levels
+  between the steps.
 
 The form is `exp (C t) • ω` above `c''`, as in point 2; inside `D` the
 function is `F t ∘ η t`, not `κ t ∘ f`.
@@ -17230,9 +17232,10 @@ it ends at*. Write `W = (ω, X, f)` for the input of a step and
    steps 2–8 and decreases to `c₁ > f p` on the constant piece
    (*The isotopy* under *The comparison inside the handle*), so this
    holds by construction; the statement under *Across one critical
-   level* now lists it. The induction needs it twice: `d t ≤ m < b`
-   orders the barriers of consecutive steps, and `d t > f p` makes them
-   cofinal.
+   level* now lists it. The induction needs it twice: `d 1 ≤ m < b`
+   puts every barrier level above `f p` above `d 1` at the end of the
+   step (*Barriers*), and `d 1 > f p` makes the sublevels `D` cofinal
+   (*Properness of the limit*).
 
 From 1–4: a critical point of `W'` with value above `d 1` lies outside
 `D`, so `f` has a value above `m` there; as `f` has no critical value in
@@ -17244,21 +17247,32 @@ the handle*, `{ft 1 ≤ d 1 + δ} ⊆ O'` and `ft 1` has no critical value in
 `(d 1, d 1 + δ]`. The next step takes its `a` and `l` with
 `d 1 < a < l < d 1 + δ`, `l` regular.
 
-*Levels fixed in advance.* After row 18g (`exists_isWeinsteinHomotopy_isMorse`)
-and row 20b the function is Morse with distinct critical values. Its
-critical points are then enumerated by value, `p 0, p 1, …`, finitely or
-infinitely many (`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`).
-Choose regular values `v 0 < v 1 < ⋯` tending to infinity with
-`v 0` below every value of `f` and exactly one critical point, `p k`,
-in `f ⁻¹' Icc (v k) (v (k + 1))` for each `k` below the number `N` of
-critical points (`N = ∞` allowed), and none in `f ⁻¹' Ici (v N)` when
-`N` is finite. These are levels of the function `f₀` that the induction starts
-from, which stays its function above the band of each step.
+*Levels fixed in advance.* Choose once a strictly increasing `b`,
+tending to infinity, of regular values of `f`. Row 18g
+(`exists_isWeinsteinHomotopy_isMorse`) and row 20b both take this `b`
+and keep each `b j` a regular value of every function of their
+homotopies, so `fun j _ ↦ b j` is a barrier of both, and of the
+rescaling by 18a, which keeps the function. After them the function
+`f₀` is Morse with distinct critical values. Its critical points are
+then enumerated by value, `p 0, p 1, …`, finitely or infinitely many
+(`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`); write
+`N` for their number (`N = ∞` allowed), and call the interval
+`(f₀ (p k), f₀ (p (k + 1)))` the gap `k`, unbounded above for
+`k = N - 1`. A bounded gap holds finitely many `b j`, and so does
+`(-∞, f₀ (p 0))`. For `k < N`, let `β k` be the least `b j` above
+`f₀ (p k)` if it lies in gap `k`, and otherwise a regular value of
+`f₀` in gap `k`. So no `b j` lies in `(f₀ (p k), β k)`. The function
+`f₀` that the induction starts from stays its function above the band
+of each step.
 
 *The steps.* Step `k < N` applies row 19 to the end `W k` of step
-`k - 1` (to `W 0 = W` for `k = 0`) with `b = v (k + 1)`, its `a` and `l`
-as above (for `k = 0`, any `a < l < v 0`, with `O = ⊥`, see row 20g, and
-a compatible `J` from Tau Ceti's `exists_compatible`), and `p = p k`.
+`k - 1` (for `k = 0`, to the structure `W 0` of function `f₀`) with
+`b = β k` and `p = p k`. Its `a` and `l`: for `k = 0`, any
+`a < l < f₀ (p 0)` with `a` above every `b j` below `f₀ (p 0)`, with
+`O = ⊥`, see row 20g, and a compatible `J` from Tau Ceti's
+`exists_compatible`; for `k > 0`, `a` and `l` as above, with `a` above
+the levels that the slide after step `k - 1` brings into
+`(d_{k-1} 1, d_{k-1} 1 + δ)` (*Barriers*).
 By induction on `k`: `W k` has the function `f₀`, the field `X` and a
 positive constant multiple of `ω` on `{f₀ ≥ c''_{k-1}}`, and a function
 at most `c''_{k-1}` elsewhere; its critical points with value at least
@@ -17277,24 +17291,43 @@ The limit structure `W ∞`, and the limit almost complex structure
 `J ∞`, are defined pointwise by the eventual value; on a neighbourhood
 of `D_k` they are those of `W (k + 1)` and `J_{k+1}`.
 
-*Barriers (note of the review of #5426).* One barrier for all steps,
-indexed by `j`, with time-dependent levels as `IsRegularBarrier`
-allows. Before step `j` the level `j` is `v (j + 1)`; on a constant
-piece just before step `j` it slides down to `m_j` (no critical value
-of `W j` lies in `[m_j, v (j + 1)]`, since the only one above its `l`
-and below `v (j + 1)` is `f₀ (p j) < m_j`); during step `j` it follows
-`d_j`; afterwards it stays at `d_j 1`. The last is a regular value of
-every later function, since later steps fix a neighbourhood of
-`{f_{j+1} ≤ a_{j+1}}` and keep values above `a_{j+1} > d_j 1` off it.
-At a time of step `k` the levels are `d_j 1` for `j < k`, `d_k t` and
-`v (j + 1)` for `j > k`, increasing in `j` by fact 5 and
-`d_{k-1} 1 < a_k < l_k ≤ f₀ (p k)`. Every level `j` is at least
-`v j` at every time (fact 5, and `f₀ (p j) ≥ v j`), so they tend to
+*Barriers (note of the review of #5426).* One barrier for all the
+pieces that row 20d glues, indexed by `j`, with time-dependent levels
+as `IsRegularBarrier` allows. It starts at the constant barrier `b` of
+rows 18g and 20b, so that it joins them by `.trans`; no level is asked
+to lie between two critical values that 20b separates. Level `j`
+moves at most once:
+
+- A level below `f₀ (p 0)` never moves. It lies below `a_0`, and every
+  step fixes a neighbourhood of its `{f ≤ a}` and keeps values above
+  its `a` off it (fact 1, and the `MapsTo` of row 20h), so it is a
+  regular value of every later function.
+- A level `b j` of gap `k` stays at `b j` up to the end of step `k`.
+  During a step `i ≤ k`, `b j ≥ β i > c''_i`, and `b j` is a regular
+  value of the function of `W i`, which is `f₀` above `c''_{i-1}`; so it
+  is one of every function of the step, by the corollary under *The
+  barriers* of row 19.
+- After step `k`, on a constant piece, the finitely many levels of gap
+  `k` slide down, by one increasing affine map of the line, into
+  `(d_k 1, d_k 1 + δ)`. They start there above `d_k 1`, since
+  `d_k 1 ≤ m_k < β k` (fact 5), and the end function of step `k` has no
+  critical value in `(d_k 1, f₀ (p (k + 1)))` (the deduction after the
+  facts), so every level of the slide is regular. Then `a_{k+1}` is
+  chosen above them, and they stay below `a_{k+1}` for good, regular
+  as in the first point.
+
+At every time the levels increase strictly in `j`: those already slid
+lie below the current `a`, the others at their `b j` above the band.
+Level `j` is at least `min (b j) (f₀ (p k))` for the gap `k` of `b j`
+(at least `b j` below `f₀ (p 0)`), and as
+`j` grows so do `b j` and, when `N = ∞`, `k`, so the levels tend to
 infinity uniformly. Each level is eventually constant, so the glued
-barrier is smooth at `t = 1`. Row 20h supplies the levels `j ≥ N`
-when `N` is finite. The slides are constant homotopies, one before each
+barrier is smooth at `t = 1`. When `N` is finite, no level slides after
+step `N - 1`: the levels of gap `N - 1` are the `b` of row 20h, with
+its `a` and `l` in `(d_{N-1} 1, min (d_{N-1} 1 + δ) (β (N - 1)))`, and
+row 20h moves them. The slides are constant homotopies, one after each
 step in the sequence that row 20d glues, with `isRegularBarrier_const`
-replaced by a barrier whose level `j` moves.
+replaced by a barrier whose levels move.
 
 *Properness of the limit.* `f ∞ = f_{k+1}` near `D_k`, and
 `f ∞ > a_{k+1} > d_k 1 > f₀ (p k)` off it, so `{f ∞ ≤ c}` lies in
@@ -17364,19 +17397,26 @@ The rows.
   at each `p`, pairwise disjoint sets shrunk by the companion of row
   18g3, and `exists_isWeinsteinHomotopy_of_locallyFinite` with the field
   fixed. 250 lines.
-- **Row 20c** (`Geometry/Manifold/Instances/Icc.lean`). Countable
-  stationary concatenation. `collaredSeq (a : ℕ → unitInterval → α)
-  (a∞ : α) : unitInterval → α`, which runs through `a k` on
-  `[1 - 2⁻¹ ^ k, 1 - 2⁻¹ ^ (k + 1)]`, reparametrized by Tau Ceti's
-  collared halves so that it is constant near both ends of each
-  interval, and is `a∞` at `1`; `collaredSeq_def`, `collaredSeq_zero`,
-  `collaredSeq_one`, `exists_collaredSeq_eq` (each value below `1` is a
-  value of some `a k`), and the smoothness lemma: for `C^n` maps
-  `a k` on `unitInterval × N` with `a k (1, ·) = a (k + 1) (0, ·)`, and
-  `a∞ : N → N'` such that every point of `N` has a neighbourhood on which
-  `a k (t, ·) = a∞` for all `t` and all `k` beyond some index, the
-  concatenation is `C^n` on `unitInterval × N`, as
-  `ContMDiff.collaredConcat` is for two pieces. 250 lines.
+- **Row 20c** (`Geometry/Manifold/Instances/Icc.lean`). Smoothness of
+  the infinite concatenation of maps. The concatenation is the
+  library's `SymplecticGeometry.infiniteConcat` in that file, with
+  `infiniteConcat_def`, `infiniteConcat_zero`, `infiniteConcat_one`,
+  `infiniteConcat_of_mem_Ico` with `exists_mem_Ico_two_sub_two_pow_mul`,
+  `infiniteConcat_eventuallyEq`, `infiniteConcat_mem_of_le` and
+  `apply_infiniteConcat`; for forms the library has
+  `IsSmoothFamily.infiniteConcat` and
+  `exists_isSmoothFamily_infiniteConcat`
+  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
+  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k` on
+  `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
+  `e : N → N'` such that every point of `N` has a neighbourhood on which
+  `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
+  `fun q ↦ infiniteConcat (fun k s ↦ a k (s, q.2)) (e q.2) q.1` is `C^n`
+  on `unitInterval × N`. Proof: before time `1` by
+  `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
+  stage, near time `1` since the map is `e` there
+  (`infiniteConcat_mem_of_le`), as in `IsSmoothFamily.infiniteConcat`.
+  120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
   `IsWeinsteinHomotopy.exists_seq`: for `h : ∀ k, IsWeinsteinHomotopy
@@ -17387,8 +17427,10 @@ The rows.
   and barriers `c k` of `f k` with `c k j 1 = c (k + 1) j 0`, each `c k j`
   constant for `k` beyond some index depending on `j`, and
   `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
-  `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `collaredSeq` of the
-  steps, with the `collaredSeq` of the barriers. The limit levels are
+  `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `infiniteConcat` of
+  the steps (the forms by `IsSmoothFamily.infiniteConcat`, the fields
+  and the functions by row 20c), with the `infiniteConcat` of the
+  barriers. The limit levels are
   regular for `f∞`, since `f∞` is proper and equals the late functions
   near each of its compact level sets. 400 lines.
 - **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
@@ -17432,7 +17474,8 @@ The rows.
   field fixed, fixed near `{f ≤ a}`, with a regular barrier `c` of its
   functions with `c k 0 = b k` and `a < c k t`, and an almost complex
   structure `J'`, equal to `J` near `{f ≤ a}`, with
-  `IsSteinStructureOn J' ω X (ft 1) ⊤`. Proof. Take `l < l' < l'' < c`
+  `IsSteinStructureOn J' ω X (ft 1) ⊤`, and
+  `∀ t, MapsTo (ft t) (f ⁻¹' Ioi a) (Ioi a)`, as in row 19. Proof. Take `l < l' < l'' < c`
   with `{f ≤ c} ⊆ O`, and `κ` smooth, increasing and convex on
   `Iio c`, the identity on `Iic l''`, with `κ → ∞` at `c` (so also
   `κ' → ∞`). On the open submanifold `O_c = {f < c}`, where the
@@ -17462,9 +17505,11 @@ The rows.
   for `M` Hausdorff and `hW : IsWeinsteinStructure ω X f`, there are
   an almost complex structure `J'` and a Weinstein structure
   `(ω', X', f')` with `AreWeinsteinHomotopic ω X f ω' X' f'` and
-  `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b; the steps
-  above by row 19 and row 20h, each rescaled by row 20e; their gluing by
-  row 20d, with `W ∞` and `J ∞` and the Stein structure of the
+  `IsSteinStructureOn J' ω' X' f' ⊤`. Proof: rows 18g and 20b, with one
+  constant barrier `b`; the steps above by row 19 and row 20h, each
+  rescaled by row 20e, with the slides of *Barriers* between them; their
+  gluing by row 20d, with the barrier of *Barriers*, which starts at
+  `b`, with `W ∞` and `J ∞` and the Stein structure of the
   rescaled `W ∞` on `⊤` by row 20g (`.congr` on each `D_k`, then
   `.iSup`); `isWeinsteinHomotopy_rescale` at the start and row 20f at
   the end; joined by `IsWeinsteinHomotopy.trans` at matching barriers.
@@ -19883,7 +19928,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19 | A Stein structure across one critical level | `Stein/Handle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m | 500 |
 | 20a | Shifting the value of a function at a critical point | `Handle/Homotopy/Function.lean` | 18c | 250 |
 | 20b | Distinct critical values | `Handle/Homotopy/CriticalValue.lean` | 18g, 20a | 250 |
-| 20c | Countable stationary concatenation of families | `Manifold/Instances/Icc.lean` | — | 250 |
+| 20c | Smoothness of the infinite concatenation of maps | `Manifold/Instances/Icc.lean` | — | 120 |
 | 20d | Gluing infinitely many Weinstein homotopies that stabilize on compact sets | `Weinstein/InfiniteConcat.lean` | 7, 20c | 400 |
 | 20e | Rescaling by the exponential of the function | `Weinstein/Rescale.lean` | 18a | 250 |
 | 20f | Moving the function by an unbounded reparametrization | `Weinstein/Rescale.lean` | 7 | 150 |
