@@ -51,6 +51,8 @@ complete.
   `SymplecticGeometry.dCLiouvilleField_def`.
 * `SymplecticGeometry.apply_dCLiouvilleField_of_isInvertible`: `ω_φ(X, w) = λ_φ(w)` at a point
   where the flat map of `ω_φ` is invertible.
+* `SymplecticGeometry.apply_dCLiouvilleField_toEndomorphism`: `ω_φ(X, J w) = dφ(w)` at such a
+  point.
 * `SymplecticGeometry.dCLiouvilleField_eq_of_eq_mul_add`: `A * φ + c₀`, for `A ≠ 0`, has the
   same Liouville field as `φ`, by Tau Ceti's `ContinuousLinearMap.inverse_smul`.
 * `SymplecticGeometry.interior_dCLiouvilleField`: `ι_X ω_φ = λ_φ` when `ω_φ` is nondegenerate,
@@ -60,6 +62,9 @@ complete.
 * `SymplecticGeometry.isLiouvilleVectorField_dCLiouvilleField`: when `ω_φ` is nondegenerate,
   the field is a Liouville field of `ω_φ`, by Tau Ceti's
   `TauCeti.SmoothTwoForm.IsSymplectic.mlieDerivForm_interiorEquiv_symm`.
+* `SymplecticGeometry.dCLiouvilleField_mem_of_codisjoint`: at a point where `φ` is strictly
+  plurisubharmonic, the field lies in a subspace `T` with `T + N` the whole tangent space,
+  for some subspace `N` on which `dφ` vanishes and with `ω_φ(T, J N) = 0`.
 * `SymplecticGeometry.dCLiouvilleField_eq_mgradient`: for `φ` strictly plurisubharmonic at
   every point, the field is the gradient of `φ` for the metric of the compatible pair `(ω_φ, J)`.
 * `SymplecticGeometry.isGradientLike_dCLiouvilleField`: for `φ` strictly plurisubharmonic at
@@ -145,6 +150,22 @@ theorem apply_dCLiouvilleField_of_isInvertible (φ : C^∞⟮𝓘(ℝ, E), M; �
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x ![w] := by
   rw [← SmoothBundleForm.eval₂_apply, dCLiouvilleField_def,
     SmoothTwoForm.eval₂_flat_inverse_apply hx, SmoothForm.degreeOneEquiv_apply_apply_vec]
+
+/-- **The Liouville field paired with `J w`.** At a point where the flat map of `ω_φ` is
+invertible, `ω_φ(X, J w) = dφ(w)` for the Liouville field `X` of `φ`. -/
+theorem apply_dCLiouvilleField_toEndomorphism (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x).IsInvertible)
+    (w : TangentSpace 𝓘(ℝ, E) x) :
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x
+        ![dCLiouvilleField φ x, (ofComplexManifold E M).toEndomorphism x w] =
+      mvfderiv 𝓘(ℝ, E) φ x w := by
+  -- `λ_φ(J w) = -dφ(J (J w)) = dφ(w)`
+  rw [apply_dCLiouvilleField_of_isInvertible φ hx, covectorComplexStructure_apply_vec,
+    SmoothAlmostComplexStructure.apply_apply, SmoothForm.mextDerivₗ_ofFunction_apply, map_neg,
+    _root_.neg_neg]
 
 /-- **The Liouville field is unchanged by an affine change of the function.** If
 `ψ = A * φ + c₀` with `A ≠ 0`, then `ψ` and `φ` have the same Liouville field: `λ_ψ = A λ_φ` and
@@ -256,6 +277,30 @@ theorem isLiouvilleVectorField_dCLiouvilleField
   rw [isLiouvilleVectorField_iff, dCLiouvilleField_eq_interiorEquiv_symm φ hω,
     hσ.mlieDerivForm_interiorEquiv_symm, mextDerivₗ_apply]
 
+/-- **A criterion for the Liouville field to lie in a subspace.** Let `φ` be strictly
+plurisubharmonic at `x`, and let `T` and `N` be real subspaces of the tangent space at `x` with
+`T + N` the whole tangent space, such that `dφ` vanishes on `N` at `x` and `ω_φ(u, J n) = 0`
+for `u ∈ T` and `n ∈ N`. Then the Liouville field of `φ` at `x` lies in `T`. -/
+theorem dCLiouvilleField_mem_of_codisjoint {x : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    {T N : Submodule ℝ (TangentSpace 𝓘(ℝ, E) x)} (hTN : Codisjoint T N)
+    (hdφ : ∀ n ∈ N, mvfderiv 𝓘(ℝ, E) φ x n = 0)
+    (hω : ∀ u ∈ T, ∀ n ∈ N, (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x
+        ![u, (ofComplexManifold E M).toEndomorphism x n] = 0) :
+    dCLiouvilleField φ x ∈ T := by
+  obtain ⟨u, n, hu, hn, hX⟩ := Submodule.codisjoint_iff_exists_add_eq.1 hTN (dCLiouvilleField φ x)
+  -- `ω_φ(X, J n) = dφ(n) = 0`, and `ω_φ(u, J n) = 0`, so `ω_φ(n, J n) = 0`.
+  have key := apply_dCLiouvilleField_toEndomorphism φ
+    (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ) n
+  rw [← hX, ← SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_add_left,
+    SmoothBundleForm.eval₂_apply, hω u hu n hn, zero_add, hdφ n hn] at key
+  -- Strict plurisubharmonicity at `x` forces `n = 0`.
+  obtain rfl : n = 0 := by
+    by_contra hn0
+    exact (hφ.pos_eval₂ hn0).ne' key
+  simpa [← hX] using hu
+
 /-- **The Liouville field of a strictly plurisubharmonic function is a gradient.** If `φ` is
 strictly plurisubharmonic at every point, the Liouville field of `φ` is the gradient of `φ` for
 the Kähler metric `g(u, w) = ω_φ(u, J w)` of the compatible pair `(ω_φ, J)`. -/
@@ -268,9 +313,7 @@ theorem dCLiouvilleField_eq_mgradient (hφ : ∀ x, IsManifoldStrictlyPlurisubha
   refine eq_mgradient_iff.2 fun v ↦ ?_
   -- `g(X, v) = ω_φ(X, J v) = λ_φ(J v) = -dφ(J J v) = dφ(v)`
   rw [hK.compatible.inner_eq_eval₂, SmoothBundleForm.eval₂_apply,
-    apply_dCLiouvilleField_of_isInvertible φ (hK.isSymplectic.isNondegenerate.isInvertible_flat x),
-    covectorComplexStructure_apply_vec, SmoothAlmostComplexStructure.apply_apply,
-    SmoothForm.mextDerivₗ_ofFunction_apply, map_neg, _root_.neg_neg]
+    apply_dCLiouvilleField_toEndomorphism φ (hK.isSymplectic.isNondegenerate.isInvertible_flat x)]
 
 /-- **The Liouville field of a strictly plurisubharmonic function is gradient-like** for the
 function. -/
