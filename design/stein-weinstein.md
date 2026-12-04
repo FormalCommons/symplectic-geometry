@@ -17402,11 +17402,11 @@ The rows.
   `f`, `IsMorse 𝓘(ℝ, E) f → IsMorse 𝓘(ℝ, E) (F 1)`, and
   `InjOn (F 1) (criticalPoints 𝓘(ℝ, E) (F 1))`. Proof as for 18g: the
   critical points are closed and discrete and finitely many lie in each
-  sublevel; choose shifts `δ p`, one at a time in the order of the
-  values, inside windows that miss the `b k` and with the shifted value
-  different from the finitely many values already fixed nearby; row 20a
-  at each `p`, pairwise disjoint sets shrunk by the companion of row
-  18g3, and `exists_isWeinsteinHomotopy_of_locallyFinite` with the field
+  sublevel, so they are countable; inside windows that miss the `b k`,
+  pairwise disjoint sets shrunk by the companion of row 18g3, row 20a
+  bounds the shift allowed at each `p`, all the shifted values are
+  chosen at once, pairwise distinct
+  (`Real.exists_injective_forall_mem_Ioo`), and `exists_isWeinsteinHomotopy_of_locallyFinite` with the field
   fixed. 250 lines.
 - **Row 20c** (`Geometry/Manifold/Instances/Icc.lean`). Smoothness of
   the infinite concatenation of maps. The concatenation is the
