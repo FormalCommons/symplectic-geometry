@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import TauCeti.Analysis.InnerProductSpace.Normalize
 
 /-!
 # The stable disc of a Weinstein structure as the flow-out of a radial core
@@ -184,8 +186,7 @@ end RadialCore
 
 section LevelDisc
 
-variable (hW : IsWeinsteinStructure ω X f) {F : Type*} [NormedAddCommGroup F]
-  [InnerProductSpace ℝ F]
+variable (hW : IsWeinsteinStructure ω X f) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 open scoped Classical in
 /-- **The level parametrization of the stable disc.** For a map `j : F → M` (a radial core), a
@@ -213,7 +214,7 @@ theorem levelDisc_of_ne_zero {x : F} (hx : x ≠ 0) :
 
 variable {r₀ a c' : ℝ} {p : M}
 
-omit [TopologicalSpace M] [T2Space M] [InnerProductSpace ℝ F] in
+omit [TopologicalSpace M] [T2Space M] [NormedSpace ℝ F] in
 /-- For `x ≠ 0`, the level `f p + (c - f p) * κ (‖x‖ ^ 2)` lies in `Ioo c' (f p)`, when `κ` is
 strictly increasing with `κ 0 = 0`, `c < f p`, and the levels of `κ` stay above `c'`. -/
 private theorem level_mem_Ioo (hcp : c < f p) (hκ : StrictMono κ) (hκ0 : κ 0 = 0)
@@ -225,12 +226,12 @@ private theorem level_mem_Ioo (hcp : c < f p) (hκ : StrictMono κ) (hκ0 : κ 0
 
 section Admissible
 
-/-! For the rest of this section, `j` is a smooth radial core on `ball 0 r₀` through `p`, with
+/-! In this section, `j` is a differentiable radial core on `ball 0 r₀` through `p`, with
 `f (j v) = f p - ‖v‖ ^ 2` there, `0 < ρ < r₀`, `c < f p` with no critical point of `f` in
 `f ⁻¹' Ico c' (f p)`, and `κ` is strictly increasing with `κ 0 = 0` and keeps the levels
 `f p + (c - f p) * κ s` above `c'`. -/
 
-variable (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
+variable (hj : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀))
   (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
   (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
   (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
@@ -242,11 +243,9 @@ omit hjp in
 /-- For `x ≠ 0`, the orbit of `j (ρ • ‖x‖⁻¹ • x)` meets the level of `x`. -/
 private theorem exists_flow_apply_eq_level {x : F} (hx : x ≠ 0) :
     ∃ t, f (hW.flow t (j (ρ • ‖x‖⁻¹ • x))) = f p + (c - f p) * κ (‖x‖ ^ 2) := by
-  have hv : ‖ρ • ‖x‖⁻¹ • x‖ = ρ := by
-    simp [norm_smul, hx, hρ.le]
-  exact hW.exists_flow_apply_eq_of_mem_Ioo (hj.mdifferentiableOn (by simp)) hjX hjf ha.ne' hc
-    (mem_ball_zero_iff.2 (hv.trans_lt hρr)) (norm_ne_zero_iff.1 (hv.trans_ne hρ.ne'))
-    (level_mem_Ioo hcp hκ hκ0 hκc hx)
+  have hv := smul_inv_norm_smul_mem_sphere hρ.le hx
+  exact hW.exists_flow_apply_eq_of_mem_Ioo hj hjX hjf ha.ne' hc (sphere_subset_ball hρr hv)
+    (ne_of_mem_sphere hv hρ.ne') (level_mem_Ioo hcp hκ hκ0 hκc hx)
 
 /-- **The levels of the level parametrization.** `f (levelDisc x) = f p + (c - f p) * κ (‖x‖²)`
 for every `x`. -/
@@ -262,14 +261,13 @@ theorem apply_levelDisc (x : F) :
 omit hjf hc hcp hκ hκ0 hκc in
 /-- **The level parametrization lies in the stable set.** -/
 theorem levelDisc_mem_stableSet (x : F) : hW.levelDisc j ρ c κ x ∈ hW.flow.stableSet p := by
-  have hcore := hW.image_ball_subset_stableSet (hj.mdifferentiableOn (by simp)) hjX hjp ha
+  have hcore := hW.image_ball_subset_stableSet hj hjX hjp ha
   rcases eq_or_ne x 0 with rfl | hx
   · rw [levelDisc_zero]
     exact hcore ⟨0, mem_ball_self (hρ.trans hρr), rfl⟩
-  · have hv : ‖ρ • ‖x‖⁻¹ • x‖ = ρ := by
-      simp [norm_smul, hx, hρ.le]
-    rw [hW.levelDisc_of_ne_zero hx]
-    exact Flow.isInvariant_stableSet _ _ _ (hcore ⟨_, mem_ball_zero_iff.2 (hv.trans_lt hρr), rfl⟩)
+  · rw [hW.levelDisc_of_ne_zero hx]
+    exact Flow.isInvariant_stableSet _ _ _
+      (hcore ⟨_, sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hx), rfl⟩)
 
 omit hjf hc hcp hκ hκ0 hκc in
 /-- **The range of the level parametrization lies in the stable set.** -/
@@ -295,21 +293,21 @@ theorem strictAntiOn_apply_levelDisc_smul {x : F} (hx : x ≠ 0) :
 theorem levelDisc_eq_apply_smul {x : F} (hx : x ≠ 0) (hr : (f p - c) * κ (‖x‖ ^ 2) < r₀ ^ 2) :
     hW.levelDisc j ρ c κ x = j ((√((f p - c) * κ (‖x‖ ^ 2)) / ‖x‖) • x) := by
   subst hjp
-  have hv : ‖ρ • ‖x‖⁻¹ • x‖ = ρ := by
-    simp [norm_smul, hx, hρ.le]
+  have hv := smul_inv_norm_smul_mem_sphere hρ.le hx
   have hsub : f (j 0) - (f (j 0) + (c - f (j 0)) * κ (‖x‖ ^ 2)) =
       (f (j 0) - c) * κ (‖x‖ ^ 2) := by ring
-  rw [hW.levelDisc_of_ne_zero hx, hW.flow_levelCrossingTime_eq_apply_smul
-    (hj.mdifferentiableOn (by simp)) hjX hjf ha.ne' hc
-    (mem_ball_zero_iff.2 (hv.trans_lt hρr)) (norm_ne_zero_iff.1 (hv.trans_ne hρ.ne'))
-    (level_mem_Ioo hcp hκ hκ0 hκc hx) (hsub ▸ hr), hv, hsub, smul_smul, smul_smul]
+  rw [hW.levelDisc_of_ne_zero hx, hW.flow_levelCrossingTime_eq_apply_smul hj hjX hjf ha.ne' hc
+    (sphere_subset_ball hρr hv) (ne_of_mem_sphere hv hρ.ne') (level_mem_Ioo hcp hκ hκ0 hκc hx)
+    (hsub ▸ hr), mem_sphere_zero_iff_norm.1 hv, hsub, smul_smul, smul_smul]
   congr 2
   field_simp
 
+omit hκ0 in
 /-- **The level parametrization near `0`.** If `κ` is the identity on `(-∞, A]` for some
 `0 < A`, then near `0` the level parametrization is `x ↦ j (√(f p - c) • x)`. -/
 theorem levelDisc_eventuallyEq {A : ℝ} (hA : 0 < A) (hκA : EqOn κ id (Iic A)) :
     hW.levelDisc j ρ c κ =ᶠ[𝓝 0] fun x ↦ j (√(f p - c) • x) := by
+  have hκ0 : κ 0 = 0 := hκA (mem_Iic.2 hA.le)
   have hT : Filter.Tendsto (fun x : F ↦ ‖x‖ ^ 2) (𝓝 0) (𝓝 0) := by
     simpa using ((continuous_norm (E := F)).tendsto 0).pow 2
   have hfc : 0 < f p - c := sub_pos.2 hcp
@@ -322,18 +320,36 @@ theorem levelDisc_eventuallyEq {A : ℝ} (hA : 0 < A) (hκA : EqOn κ id (Iic A)
       (by rw [hκx]; exact (lt_div_iff₀' hfc).1 h2), hκx, Real.sqrt_mul hfc.le,
       Real.sqrt_sq (norm_nonneg x), mul_div_assoc, div_self (norm_ne_zero_iff.2 hx), mul_one]
 
+end Admissible
+
+end LevelDisc
+
+/-! ### Smoothness of the level parametrization -/
+
+section Smooth
+
+variable (hW : IsWeinsteinStructure ω X f) {F : Type*} [NormedAddCommGroup F]
+  [InnerProductSpace ℝ F] {j : F → M} {ρ c : ℝ} {κ : ℝ → ℝ} {r₀ a c' : ℝ} {p : M}
+
 /-- **The level parametrization is smooth.** If `κ` is smooth and is the identity on
 `(-∞, A]` for some `0 < A`, the level parametrization is smooth on `F`. -/
-theorem contMDiff_levelDisc (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) {A : ℝ} (hA : 0 < A)
+theorem contMDiff_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f p) (hκ : StrictMono κ) (hκc : ∀ s, c' < f p + (c - f p) * κ s)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) {A : ℝ} (hA : 0 < A)
     (hκA : EqOn κ id (Iic A)) :
     ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) (hW.levelDisc j ρ c κ) := by
+  have hκ0 : κ 0 = 0 := hκA (mem_Iic.2 hA.le)
+  have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
   intro x
   rcases eq_or_ne x 0 with rfl | hx
   · -- Near `0`, the map is `j` rescaled.
     have hj0 : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (√(f p - c) • (0 : F)) :=
       hj.contMDiffAt (isOpen_ball.mem_nhds (by simpa using hρ.trans hρr))
     exact (hj0.comp 0 (contDiff_const_smul _).contMDiff.contMDiffAt).congr_of_eventuallyEq
-      (hW.levelDisc_eventuallyEq hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hA hκA)
+      (hW.levelDisc_eventuallyEq hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκc hA hκA)
   · -- Away from `0`, it follows the orbits of the sphere of radius `ρ` to a moving level.
     subst hjp
     have hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo c' (f (j 0)) = ∅ :=
@@ -342,27 +358,24 @@ theorem contMDiff_levelDisc (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) {A : ℝ} (h
     have hg : ContMDiffOn 𝓘(ℝ, F) (𝓘(ℝ, E).prod 𝓘(ℝ)) (⊤ : ℕ∞) g {y | y ≠ 0} := by
       intro y hy
       have hy' : y ≠ 0 := hy
-      have hv : ‖ρ • ‖y‖⁻¹ • y‖ = ρ := by
-        simp [norm_smul, hy', hρ.le]
       have hjy : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ρ • ‖y‖⁻¹ • y) :=
-        hj.contMDiffAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.2
-          (hv.trans_lt hρr)))
-      have hsc : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : F ↦ ρ • ‖z‖⁻¹ • z) y :=
-        contDiffAt_const.smul (((contDiffAt_norm ℝ hy').inv (norm_ne_zero_iff.2 hy')).smul
-          contDiffAt_id)
+        hj.contMDiffAt (isOpen_ball.mem_nhds
+          (sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hy')))
+      have hn : ContDiffAt ℝ (⊤ : ℕ∞) NormedSpace.normalize y :=
+        NormedSpace.contDiffAt_normalize hy'
+      unfold NormedSpace.normalize at hn
+      have hsc : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : F ↦ ρ • ‖z‖⁻¹ • z) y := contDiffAt_const.smul hn
       refine ContMDiffAt.contMDiffWithinAt (ContMDiffAt.prodMk (hjy.comp y hsc.contMDiffAt) ?_)
       exact (contDiff_const.add (contDiff_const.mul
         (hκs.comp (contDiff_norm_sq ℝ)))).contMDiff.contMDiffAt
     have hmaps : MapsTo g {y | y ≠ 0}
         {q | q.2 ∈ Ioo c' (f (j 0)) ∧ ∃ t, f (hW.flow t q.1) = q.2} := fun y hy ↦
       ⟨level_mem_Ioo hcp hκ hκ0 hκc hy,
-        hW.exists_flow_apply_eq_level hj hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
+        hW.exists_flow_apply_eq_level hj' hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
     refine (((hW.contMDiffOn_flow_levelCrossingTime_prod hab).comp hg hmaps).contMDiffAt
       (isOpen_ne.mem_nhds hx)).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
     exact hW.levelDisc_of_ne_zero hy
-
-end Admissible
 
 /-- **The level parametrization of the stable disc.** Let `j` be a smooth radial core on
 `ball 0 r₀` with `j 0 = p`, `f (j v) = f p - ‖v‖ ^ 2` and `X (j v) = dj_v (-a • v)` there, with
@@ -385,6 +398,7 @@ theorem exists_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ�
       (∀ x : F, x ≠ 0 →
         StrictAntiOn (fun s : ℝ ↦ f (hW.levelDisc j ρ c κ (s • x))) (Ici 0)) ∧
       hW.levelDisc j ρ c κ =ᶠ[𝓝 0] fun x ↦ j (√(f p - c) • x) := by
+  have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
   have hfc : 0 < f p - c := sub_pos.2 hcp
   set q := (f p - c') / (f p - c)
   have hq : 1 < q := (one_lt_div hfc).2 (by linarith)
@@ -401,15 +415,15 @@ theorem exists_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ�
     linarith
   have hA : 0 < r ^ 2 := pow_pos (zero_lt_one.trans hr1) 2
   refine ⟨κ, r, hκs, hκ, hκd, hκc, hr1, hκA,
-    hW.contMDiff_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hκs hA hκA,
-    by rw [levelDisc_zero, hjp], hW.range_levelDisc_subset_stableSet hj hjX hjp ha hρ hρr,
+    hW.contMDiff_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκc hκs hA hκA,
+    by rw [levelDisc_zero, hjp], hW.range_levelDisc_subset_stableSet hj' hjX hjp ha hρ hρr,
     fun x hx ↦ ?_,
-    fun x hx ↦ hW.strictAntiOn_apply_levelDisc_smul hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hx,
-    hW.levelDisc_eventuallyEq hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hA hκA⟩
-  rw [hW.apply_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc,
+    fun x hx ↦ hW.strictAntiOn_apply_levelDisc_smul hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hx,
+    hW.levelDisc_eventuallyEq hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκc hA hκA⟩
+  rw [hW.apply_levelDisc hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc,
     hκA (mem_Iic.2 (pow_le_pow_left₀ (norm_nonneg x) (mem_ball_zero_iff.1 hx).le 2)), id]
 
-end LevelDisc
+end Smooth
 
 end IsWeinsteinStructure
 
