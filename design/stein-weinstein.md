@@ -15218,13 +15218,13 @@ Hermitian or Kähler: a change of metric changes the constants only, as
     functional `T† f ↦ ⟪f, g⟫` is well defined and bounded on the range
     of `T†`; Riesz representation on its closure gives `u` with
     `⟪T† f, u⟫ = ⟪f, g⟫`, so `u` is in the domain of `T†† = T`.
-  - `LinearPMap.exists_apply_eq_of_norm_sq_le_adjoint_add`: for a second
-    closed `S : F →ₗ.[𝕜] G` with `T u ∈ ker S` for every `u`, if
-    `‖f‖ ^ 2 ≤ c * (‖T† f‖ ^ 2 + ‖S f‖ ^ 2)` on the intersection of the
-    domains of `T†` and `S`, then every `g ∈ ker S` is `T u` with
-    `‖u‖ ^ 2 ≤ c * ‖g‖ ^ 2`. Proof: split `f` along the closed `ker S`;
-    its part orthogonal to `ker S` lies in `ker T†` by
-    `orthogonal_range_eq_ker_adjoint`.
+  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem_ker`:
+    for a second closed `S : F →ₗ.[𝕜] G` with `T u ∈ ker S` for every `u`,
+    if `0 ≤ K`, `g ∈ ker S` and `‖⟪g, f⟫‖ ≤ K * ‖T† f‖` for every `f` in
+    the domain of `T†` with `f ∈ ker S`, there is `u` in the domain of
+    `T` with `T u = g` and `‖u‖ ≤ K`. Proof: split `f` along the closed
+    `ker S`; its part orthogonal to `ker S` is orthogonal to `g` and lies
+    in `ker T†` (Tau Ceti's `sub_starProjection_mem_ker_adjoint`).
   Expected size: 200 lines.
 
 - `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
