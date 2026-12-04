@@ -15922,11 +15922,12 @@ agree (forms pulled back by `Subtype.val`).
   18d before 18f, and 18f does not build on 18d (point 5). No
   hypothesis on `f'` at `p` is needed: near `p` it is `f`.
 
-  *The statement.* With these hypotheses and `0 < ε`, the theorem
+  *The statement.* With these hypotheses, a compact `L ⊆ N` and
+  `0 < ε`, the theorem
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
   gives families `ωt`, `Xt`, `ft`, a compact `C ⊆ U` and opens `N'`,
-  `U'` with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`, `Δ ⊆ U'` and
-  `U' ⊆ U`, such that
+  `U'` with `L ⊆ N'`, `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`,
+  `Δ ⊆ U'` and `U' ⊆ U`, such that
   - `IsWeinsteinHomotopy ωt Xt ft`, with `ωt 0 = ω`, `Xt 0 = X`,
     `ft 0 = f`;
   - for every `t` and every `x ∈ Cᶜ ∪ N'`: `(ωt t).val x = ω.val x`,
@@ -15935,6 +15936,7 @@ agree (forms pulled back by `Subtype.val`).
   - the restrictions of `ωt 1`, `Xt 1`, `ft 1` to `U'` equal those of
     `ω'`, `X'`, `f'` to `U'`;
   - if `ω' = ω|U`, then `ωt t = ω` for every `t`;
+  - `∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`;
   - the barriers of *Barriers*, with the set `f '' Δ` in place of a
     value: `ft t '' C ⊆ thickening ε (f '' Δ)` for every `t`, and
     `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' Δ) →
