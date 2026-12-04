@@ -13759,8 +13759,8 @@ there:
    and the radial monotonicity unchanged. The gradient is tangent to the
    disc exactly where `dψ` vanishes on the orthogonal complement of the
    tangent space of the disc, which depends on the metric. Rows
-   14f and 14g give the stable disc. The Weinstein germ is the open
-   point below.
+   14f and 14g give the stable disc. The Weinstein germ is designed
+   below (*The Weinstein germ near the disc*).
 
 **Target normalization (row 14h).** It is stated for any `φ`, `ψ` and
 `h`, so it waits for none of 14d–14g. Applied to the surrounding, it
@@ -13858,35 +13858,227 @@ proof onto 14f.
   disc lies in the stable set of the Weinstein structure of `ψ'` near
   the disc, once issue 8's completeness makes a flow of it.
 
-**The Weinstein germ: an open point for issue 19 (#13651).** Row 18f,
-through which issue 19 homotopes the given structure `(ω, X, φ)` near
-the disc, asks the local structure, here
-`(ω_ψ', dCLiouvilleField ψ', ψ')`, to agree with `(ω, X, φ)` on an open
-set around the attaching sphere and `p`, and in field and function at
-every point of the disc. Rows 14d–14h give the stable disc (row 14g)
-and agreement on `{φ ≤ α}` (row 14h). Near `p`, row 18d can make the
-given structure agree with that of `ψ'`, which has the same index, once
-the critical values agree (row 14h).
-Near the sphere, and along the disc, the two structures differ:
-there `ψ'` is `A * k₁ ∘ Ψst ∘ Φ.symm + c₀`, while the given field is
-`X`. The book avoids this because its surrounding keeps the given
-function near the collar and the disc, which Steps 1–2 of the proof of
-Proposition 13.12 made `J`-convex with `X` its gradient on the disc.
-Two ways are open, and issue 19's design chooses:
+**The Weinstein germ near the disc (#13781).** Issue 19 (#13651)
+homotopes the given structure `(ω, X, φ)` near the stable disc of the
+new critical point `p` through row 18f, whose local structure must agree
+with `(ω, X, φ)` on an open set around `p` and the boundary sphere, in
+field and function at every point of the disc, and whose forms must
+stay nondegenerate along the disc when joined to `ω` by a segment. This
+part fixes which local structure that is, the order of the steps that
+produce it, and what the homotopy ends at. The book's text was not at
+hand here either. The account of Lemma 8.7 and of Steps 1–3 of the proof
+of Proposition 13.12 below is that of #13643 and of row 18f's entry, and
+the choice rests only on what rows 14d–14h and 18f state; the building
+issues compare it with the book and record a difference in `ERRATA.md`.
 
-- lengthen the disc downwards into `{φ ≤ α}`, where `ψ' = φ`, so that
-  the agreement near its boundary sphere holds, and add a statement that
-  two Weinstein structures that agree near `p` and near the boundary
-  sphere, and whose stable sets contain the same disc, are homotopic
-  near it relative to both (in the style of Lemma 12.9 and
-  Proposition 9.23 (a), which 18f's proof already uses for the forms);
-- or a relative surrounding, which keeps a function given near the
-  disc, as the book's Theorem 8.5 does. That is a new design of
-  14d19–14d20, not a lemma after 14e, since 14d19 replaces `φ` near the
-  sphere by the model level.
+*Why the Stein structure of `ψ'` cannot be the local structure.* The
+open point of #13666 offered to lengthen the disc downwards into
+`{φ ≤ α}`, where `ψ' = φ`, and to add a homotopy between two structures
+whose stable sets contain the same disc. That fails twice.
 
-Rows 14f–14h are needed by either way. The rewrite of row 19's entry
-and of its *Builds on* is #13651's (#13643, item 3).
+- No common disc. Below the level `0` the stable set of `p` for `X`
+  continues along backward orbits of `X`, and that of
+  `dCLiouvilleField ψ'` along backward orbits of that field. The two
+  fields differ between the levels `α` and `0` near the attaching
+  sphere: 14d19 and 14d20 change the function on `W₀ ∪ Φ '' H γ'`,
+  which meets `{φ ≤ 0}`, and on `{α < φ ≤ β}` the field of `κ ∘ φ` is
+  a multiple of that of `φ`, which is `X` only where the given structure
+  is Stein. So the lengthened disc of `X` need not lie in the stable set
+  of `dCLiouvilleField ψ'`. Their two lengthened discs end on two
+  spheres of the level `α`, and comparing them is an isotopy of
+  attaching spheres (Lemmas 12.18 and 12.23), which this design does not
+  use (*Normal forms of homotopies*).
+- Different fields on the disc. Even on `ι '' closedBall 0 1`, where both
+  stable sets contain the disc, `X` and `dCLiouvilleField ψ'` are two
+  fields tangent to the disc with the one zero `p`, gradient-like for the
+  different functions `φ ∘ ι` and `ψ' ∘ ι`. Moving one to the other along
+  the disc is Lemma 12.9 for a disc, with the lift of 18e and an
+  isotropic neighbourhood. Row 18f was designed so as not to need that.
+
+The mismatch near the sphere comes from 14d19 itself, which replaces `φ`
+near the sphere by the model level. So, without an isotopy of
+attaching spheres, the surrounding has to keep a function that is given
+near the sphere and the disc: the second way of #13666, as Theorem 8.5
+is used in the proof of Proposition 13.12 by #13643's account. It is
+chosen. The given structure is first made Stein near the disc (steps
+1–5 below), and the surrounding then keeps that Stein structure near
+the collar and the disc (step 6, a design issue of its own).
+
+*The order of the steps.* `φ`, `a₀` and the level `0` are as in *Across
+one critical level*, except that the level `0` is taken inside the
+lower Stein germ: the given structure is Stein for `J`, with `ω = ω_φ`
+and `X = dCLiouvilleField φ`, on an open set around `{a₀ ≤ φ ≤ 0}`.
+Any regular level of the germ will do, since the cobordism between it
+and the old lower level has no critical point. Where the levels `a₁`,
+`α` and `β` of *Across one critical level* then go is for 19h.
+
+1. *The point model (row 18d), first.* At `p`, row 18d with the local
+   structure `(ω_Q, dCLiouvilleField Q, φ p + Q)` read through a chart
+   at `p`, where `Q` is a strictly plurisubharmonic quadratic form on
+   `ℂⁿ` with a nondegenerate critical point at `0` of index `k`, such as
+   `∑ j < k, (2 * (z j).im ^ 2 - (z j).re ^ 2) + ∑ j ≥ k, ‖z j‖ ^ 2`.
+   This is a local structure as 18d asks: `isLiouvilleVectorField_dCLiouvilleField`
+   and `isGradientLike_dCLiouvilleField`, and the chart is chosen to
+   carry the symplectic orientation of `ω` at `p` to that of `ω_Q`. Its
+   critical value is `φ p` by construction, so row 18c is not needed to
+   move it. The structure after 18d is again called `(ω, X, φ)`, and it
+   equals the Stein structure of `φ p + Q` for the chart's complex
+   structure `J_p` on an open `B ∋ p`.
+2. *The disc.* `ι` parametrizes the part above the level `0` of the
+   stable disc of `p` for the structure after step 1, as in row 18f's
+   *The disc*. It need not be the disc of the structure before step 1,
+   since 18d may move the stable set outside `B`.
+3. *The almost complex structure.* An almost complex structure equal
+   to `J` on an open set around `{φ ≤ 0}`, to `J_p` on `B`, and
+   compatible with `ω` on an open set around the disc. These agree
+   where they overlap near the disc: there the structure is Stein for
+   `J` (near the sphere) or for `J_p` (on `B`), and a Kähler form is
+   compatible with its complex structure. The disc is isotropic (row
+   15d), so it is totally real for it.
+4. *Integrability (row 19f6) with the tameness kept (row 19f7).* Row
+   19f6 with `W = {φ ≤ 0} ∪ closure B'` for a smaller open `B' ∋ p`, both
+   in the region where the structure of step 3 is integrable; the disc
+   may meet `W` (its entry). Row 19f6 does not say that `J'` stays tamed
+   by `ω` near the disc (note of the review of #13725). Row 19f7 adds
+   it. Since the forms that tame one complex structure form a convex set
+   (Tau Ceti's `TauCeti.SymplecticForm.Tames.tames_lineMap`), tameness
+   is what gives row 18f's hypothesis on the forms in step 5.
+5. *The Stein germ along the disc (row 19g, Lemma 8.7), then row 18f.*
+   Row 19g gives `φ̃`, strictly plurisubharmonic for `J'` on an open
+   `V ⊇ ι '' closedBall 0 1`, equal to `φ` near the boundary sphere and
+   on `B'` near `p`, with `φ̃ = φ` and `dCLiouvilleField φ̃ = X` at the
+   points of the disc. Row 18f, with `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on
+   `V`, homotopes the given structure to one that equals the Stein
+   structure of `φ̃` near the disc. The check of 18f's hypotheses is
+   below.
+6. *The surrounding relative to the germ (design issue 19h).* The
+   function `φ̂`, equal to `φ` on `{φ ≤ 0}` and to `φ̃` near the disc, is
+   strictly plurisubharmonic for `J'` on an open set around
+   `{φ ≤ 0} ∪ ι '' closedBall 0 1`; the two agree near the sphere by
+   step 5. The surrounding of issue 19 is then a function `ψ'` that
+   equals `φ̂` on a smaller open set `V'` around the collar and the disc,
+   with the regular level `c₀`, the critical points and the comparison
+   with `φ` that row 14h gives the surrounding of `exists_surround`.
+   Issue 19h designs it; it may use 14d, 14e and 14h, and
+   Proposition 3.26 (row 14d17). Whether it uses 14f and 14g is for
+   19h.
+
+So 18d comes first and 18f after it, and the disc of 18f and of 19g is
+the stable disc of the structure after 18d, which is also the disc that
+steps 3, 4 and 6 use.
+
+*Row 19g (Lemma 8.7): a Stein germ along a disc in the stable set.* In
+`Geometry/Manifold/Complex/JConvex/DiscGerm.lean`, on a complex
+manifold `M` modelled on `E`, as for `dCLiouvilleField`
+(`Weinstein/OfStein.lean`), and `F` a finite-dimensional real inner
+product space:
+
+```lean
+theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
+    [T2Space M] {ι : F → M} (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    (hιJ : ∀ x ∈ closedBall (0 : F) 1,
+      IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap))
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+    {Y : F → F} (hY : ContDiff ℝ ∞ Y)
+    (hYf : ∀ x ∈ closedBall (0 : F) 1, Y x ≠ 0 → 0 < fderiv ℝ (f ∘ ι) x (Y x))
+    {φ₀ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {O : Set M} (hO : IsOpen O)
+    (hφ₀ : ∀ y ∈ O, IsManifoldStrictlyPlurisubharmonicAt E φ₀ y)
+    (hφ₀f : ∀ x, ι x ∈ O → φ₀ (ι x) = f (ι x) ∧
+      dCLiouvilleField φ₀ (ι x) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x))
+    (hY0 : ∀ x ∈ closedBall (0 : F) 1, Y x = 0 → ι x ∈ O)
+    {L : Set M} (hL : IsCompact L) (hLO : L ⊆ O) :
+    ∃ (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (V : Set M), IsOpen V ∧ ι '' closedBall 0 1 ⊆ V ∧
+      (∀ y ∈ V, IsManifoldStrictlyPlurisubharmonicAt E φ y) ∧
+      (φ : M → ℝ) =ᶠ[𝓝ˢ L] φ₀ ∧
+      ∀ x ∈ closedBall (0 : F) 1, φ (ι x) = f (ι x) ∧
+        dCLiouvilleField φ (ι x) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x)
+```
+
+`Y` is the field of the disc read through `ι` (row 18f1 makes `X`
+tangent to it); its zeros lie in `O`, where `φ₀` already has the
+prescribed germ. In step 5, `φ₀` is `φ` on an open set around the
+sphere and `φ p + Q` read through the chart on `B'`, `O` is the union
+of those two open sets, and `L` is a compact neighbourhood, inside `O`,
+of the sphere and `p`. The building issue writes the statement with the
+names that rows 8 and 14a give, and keeps its hypotheses. For `F = 0`
+the disc is `{p}`, which lies in `O`, and `φ₀` serves. Proof: off `O` the
+field `Y` is not zero and raises `f ∘ ι`, so it is the gradient of
+`f ∘ ι` for a metric `g` on the disc that is that of `ω_φ₀(·, J ·)` near
+the points in `O` (a metric of the form `df ⊗ df / df(Y) + h` on the
+complement of `Y`, glued by a partition of unity; gradient-like fields
+form a convex cone). In a chart along the totally real disc (row 14a),
+the function `f ∘ π + ½ ⟨A y, y⟩`, with `A` read off `g` so that the
+Kähler metric restricts to `g` on the tangent spaces of the disc and
+makes the normal directions of the chart orthogonal to them, is
+strictly plurisubharmonic near the disc for `A` large in the directions
+off `J (tangent)`, and its Stein gradient at the points of the disc is
+the `g`-gradient of `f ∘ ι`, that is `Y`. Near the points in `O` the
+chart's normal directions are taken orthogonal to the tangent spaces
+for the Kähler metric of `φ₀`, so that both functions have the same
+value and differential at the points of the disc there, and row 14d17
+(`exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`) glues the
+new function to `φ₀` near `L`. The building issue checks this
+construction against the book's Lemma 8.7. Expected size: 400 lines.
+
+*Row 19f7: the tameness kept by row 19f6.* In
+`Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`, a
+second form of `exists_isIntegrable_nhds_disc` with a symplectic form
+`ω` on `V` that tames `J` at the points of `ι '' closedBall 0 1`, and
+the further conclusion that `ω` tames `J'` at every point of an open set
+around the disc. Taming is an open condition on the complex structure
+at a point, so the conclusion follows once the proof gives `J'` as close
+to `J` as asked at the points of the disc. Step 3 of 19f6's proof builds
+`J'` from a chart that is complex linear for `J` to first order at the
+real points (19f3 and 19f4), and moves the disc back by a small
+diffeomorphism. The building issue checks that this closeness holds; if
+it does not, it says so in an issue and stops, since row 18f's
+hypothesis on the forms then has to come from another route (the
+isotropic neighbourhood step of row 18f's entry). Expected size: 150
+lines.
+
+*Row 18f's hypotheses for the structure of step 5.* The local structure
+is `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V`; `ω_φ̃` is closed, its field is
+Liouville and gradient-like for `φ̃` (rows 8 and 9).
+
+- Near `p` and the boundary sphere: on `B'`, `φ̃ = φ p + Q` read through
+  the chart, and `J' = J_p` there since `B' ⊆ W`, so the Stein structure
+  of `φ̃` is that of the model, which the given structure equals after
+  step 1. Near the sphere, `φ̃ = φ` and `J' = J`, and the given structure
+  is the Stein structure of `φ` there (the lower Stein germ). Both hold
+  on an open `N`, the interior of the compact `L` of row 19g.
+- At the points of the disc: `φ̃ = φ` and `dCLiouvilleField φ̃ = X`, by
+  row 19g with `Y` the field `X` read through `ι`.
+- The forms. Row 19g is applied to `x ↦ ι (r₁ • x)` for some `r₁ > 1`
+  with `ι '' ball 0 r₁` in the stable set and
+  `ι '' (closedBall 0 r₁ \ ball 0 1) ⊆ O`, so its conclusions hold on
+  `ι '' closedBall 0 r₁`. On `ball 0 r₁` the pullbacks of `ω_φ̃` and `ω`
+  along `ι` both vanish: the disc is isotropic for `ω` (row 15d), and
+  for `ω_φ̃` because its Liouville field is `X` along the disc, whose
+  forward orbits stay in the disc and tend to `p`, so the scaling
+  argument of row 15d applies. `ω_φ̃` tames `J'`
+  where `φ̃` is strictly plurisubharmonic, and `ω` tames `J'` near the
+  disc (row 19f7). So every `ω + s • (ω_φ̃ - ω)`, `s ∈ Icc 0 1`, tames
+  `J'` at the points of the disc and is nondegenerate there.
+
+*What the homotopy ends at (item 4 of #13781).* After step 5 the
+structure equals the Stein structure of `φ̃` for `J'` on an open set
+around the disc, and that of `φ` on the lower Stein germ, so that of
+`φ̂` on an open set around `{a₀ ≤ φ ≤ 0} ∪ ι '' closedBall 0 1`. With the
+surrounding of step 6 it equals the Stein structure of `ψ'` on `V'`.
+The lower domain and the stable set of `p` lie in `{ψ' < c₀}`, if 19h
+gives the regular level as `exists_surround` does (the stable set is
+the disc and backward orbits that end in the lower domain). What cannot
+be had from these steps is that the field of the end structure points
+out of `{ψ' ≤ c₀}`: the level `c₀` leaves `V'` where the surrounding
+closes off the handle, and there the end structure is the given one,
+whose field need not be transverse to it. So row 16d with `g = ψ' - c₀`
+applies to the Stein structure of `ψ'`, not to the end structure, and
+the comparison of the two on `{ψ' ≤ c₀}` off `V'` is #13651's (Gray's
+theorem and Corollary 12.3, as #13643 has it).
+
+The rewrite of row 19's entry and of its *Builds on* is #13651's
+(#13643, item 3).
 
 **The notes of earlier reviews (#13650).**
 
@@ -17167,6 +17359,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
 | 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
+| 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
+| 19g | A Stein germ along a disc with a prescribed Liouville field (Lemma 8.7) | `Complex/JConvex/DiscGerm.lean` | 8, 14a, 14d17 | 400 |
+| 19h | Design: the surrounding relative to a Stein germ near the collar and the disc | this file | — | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
