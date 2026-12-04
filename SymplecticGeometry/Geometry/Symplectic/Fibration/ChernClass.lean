@@ -5,14 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Thurston
 
 /-!

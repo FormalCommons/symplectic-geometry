@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Area
 public import TauCeti.Geometry.Manifold.SmoothSingular.TopForm
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Geometry.Manifold.Complex.Integration
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Integral
 
 /-!

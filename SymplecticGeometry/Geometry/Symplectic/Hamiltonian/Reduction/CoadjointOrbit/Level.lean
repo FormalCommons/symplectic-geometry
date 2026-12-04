@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Homeomorph.Lemmas
-public import TauCeti.Geometry.Manifold.PullbackGroupoid
-public import TauCeti.Geometry.Symplectic.Coadjoint.Orbit
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.OrbitFiberProduct.Shifting
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.ZeroLevel.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Topology.Homeomorph.IsEmbedding
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Prod

@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import TauCeti.Geometry.Symplectic.Orientation
@@ -28,15 +25,11 @@ import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
-import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Geometry.Manifold.Morse.Hessian
-import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Liouville.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Weinstein structures near a critical point

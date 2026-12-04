@@ -5,15 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-public import Mathlib.Geometry.Manifold.Instances.Icc
-public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.AttachingCollar
 public import TauCeti.Geometry.Manifold.DifferentialForm.HomotopyOperator
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
-import Mathlib.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.MFDeriv.Prod

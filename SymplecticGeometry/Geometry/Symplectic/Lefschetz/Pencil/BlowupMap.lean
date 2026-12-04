@@ -5,14 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
-public import TauCeti.Geometry.Manifold.RegularValue
-import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import TauCeti.Geometry.Manifold.Projectivization.Map
 
 /-!
 # The pencil map on the blowup at one base point

@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Combinatorics.ColoringInduction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.GlobalCorrection
 
 /-!

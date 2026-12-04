@@ -5,15 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Dual
-public import Mathlib.LinearAlgebra.QuadraticForm.Basic
-public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 import SymplecticGeometry.Analysis.Complex.RealFunctional
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.QuadraticForm.AlgClosed
 import TauCeti.Analysis.Analytic.Inverse

@@ -8,7 +8,6 @@ module
 public import Mathlib.GroupTheory.FinitelyPresentedGroup
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Boundaryless
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.Sum.GraphTorus
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
@@ -25,7 +24,6 @@ import SymplecticGeometry.Geometry.Symplectic.Sum.FundamentalGroup
 import SymplecticGeometry.GroupTheory.FinitelyPresentedGroup
 import SymplecticGeometry.GroupTheory.Subgroup.NormalClosure
 import SymplecticGeometry.GroupTheory.SurfaceGroup.Quotient
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The realization of finitely presented groups

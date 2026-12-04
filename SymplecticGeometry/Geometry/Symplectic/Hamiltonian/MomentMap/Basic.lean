@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Moment maps of a rescaled two-form

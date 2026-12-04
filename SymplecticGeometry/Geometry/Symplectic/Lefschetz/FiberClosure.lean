@@ -13,13 +13,9 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Zero
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
-public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Algebra.Module.IntSMul
 
 /-!

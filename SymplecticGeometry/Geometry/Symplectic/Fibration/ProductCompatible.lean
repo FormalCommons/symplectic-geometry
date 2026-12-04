@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!

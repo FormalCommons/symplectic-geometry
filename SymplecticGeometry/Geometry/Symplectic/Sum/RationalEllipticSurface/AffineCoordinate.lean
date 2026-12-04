@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.Basic
-public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Symplectic.Sum.ProductNeighborhood
-import Mathlib.Topology.LocalAtTarget
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.LevelTrivialization
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import TauCeti.Topology.Homeomorph.SetCongr
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!

@@ -10,9 +10,7 @@ public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
-import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 
 /-!

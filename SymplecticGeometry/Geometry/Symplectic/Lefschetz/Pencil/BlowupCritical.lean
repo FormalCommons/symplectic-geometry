@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 
 /-!

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.IsManifold.Prod
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 
 /-!

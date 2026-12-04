@@ -45,15 +45,15 @@ hence a `φ`-orbit (`IsMIntegralCurveOn.globalFlow_sub_eq_Ici`). Its point at ti
 the stable set of `p` for `φ` (`Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn`), where the two
 orbits agree for all times, so the starting point lies there too.
 
-For the third result, the `Φ`-orbit of such a point `x` enters `O` and stays there from some time
-`t₁ ≥ 0` on. From `y = Φ t₁ x`, the forward `Φ`-orbit runs in `O ∩ K`, where `Y = X` nearby, so it
-is the forward `Ψ`-orbit of `y`; hence `y` lies in the stable set of `q` for `Ψ`. That stable set
-is invariant and lies in `O`, so the whole `Ψ`-orbit of `y` lies in `O`. Going back from `y` for
-the time `t₁`, the two orbits therefore meet only at points of `O ∩ K`, so they agree, and the
-`Ψ`-orbit of `y` passes through `x`. Both steps use the uniqueness of integral curves of fields
-that agree near their common points
-(`IsMIntegralCurveOn.eqOn_of_isPreconnected_of_eventuallyEq`). The fourth result has the same
-proof, with the curve `t ↦ γ (t + t₁)` in place of the `Φ`-orbit of `Φ t₁ x`.
+For the fourth result, the curve `γ` enters `O` and stays there from some time `t₁ ≥ 0` on.
+From then on it runs in `O ∩ K`, where `Y = X` nearby, so it agrees with the `Ψ`-orbit of
+`y = γ t₁`; hence `y` lies in the stable set of `q` for `Ψ`. That stable set is invariant and lies
+in `O`, so the whole `Ψ`-orbit of `y` lies in `O`. Going back from `y` for the time `t₁`, the curve
+and that orbit therefore meet only at points of `O ∩ K`, so they agree, and the `Ψ`-orbit of `y`
+passes through `γ 0`. Both steps use the uniqueness of integral curves of fields that agree near
+their common points (`IsMIntegralCurveOn.eqOn_of_isPreconnected_of_eventuallyEq`). The third
+result is the case of the `Φ`-orbit `t ↦ Φ t x`, which starts at `x` (`Flow.map_zero_apply`) and
+tends to `q` by `Flow.mem_stableSet`.
 
 ## References
 
@@ -128,43 +128,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [T2Space M] {Φ Ψ : Flow ℝ M} {X Y : (x : M) → TangentSpace I x}
 
-/-- **Stable sets of flows of fields that agree near part of an open set.** Let `Φ` and `Ψ` be
-flows whose orbits are integral curves of vector fields `Y` and `X`, with `X` of class `C¹`. Let
-`O` be an open set containing `q` and the stable set of `q` for `Ψ`, and `K` a set such that
-`Y = X` near each point of `O ∩ K`. Then each point `x` of the stable set of `q` for `Φ` whose
-forward `Φ`-orbit stays in `K` lies in the stable set of `q` for `Ψ`. -/
-theorem mem_stableSet_of_eventuallyEq
-    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
-    {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
-    (hΨq : Ψ.stableSet q ⊆ O) {x : M} (hx : x ∈ Φ.stableSet q) (hxK : ∀ t, 0 ≤ t → Φ t x ∈ K) :
-    x ∈ Ψ.stableSet q := by
-  have hev : ∀ᶠ t in atTop, Φ t x ∈ O := mem_stableSet.1 hx (hO.mem_nhds hq)
-  obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 (hev.and (eventually_ge_atTop 0))
-  have ht₁0 : 0 ≤ t₁ := (ht₁ t₁ le_rfl).2
-  have hy : Φ t₁ x ∈ Φ.stableSet q := (apply_mem_stableSet_iff Φ t₁).2 hx
-  have hyK (t : ℝ) (ht : -t₁ ≤ t) : Φ t (Φ t₁ x) ∈ K := by
-    rw [← Φ.map_add]
-    exact hxK _ (by linarith)
-  -- From time `t₁` on, the `Φ`-orbit runs in `O ∩ K`, so it is the `Ψ`-orbit.
-  have heq := ((hΦ (Φ t₁ x)).isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
-    ((hΨ (Φ t₁ x)).isMIntegralCurveOn _)
-    (isPreconnected_Ici (a := 0)) self_mem_Ici (by simp) fun t (ht : 0 ≤ t) _ ↦
-      ⟨hX.contMDiffAt, hYX _ ⟨by rw [← Φ.map_add]; exact (ht₁ _ (le_add_of_nonneg_left ht)).1,
-        hyK t (by linarith)⟩⟩
-  have hyΨ : Φ t₁ x ∈ Ψ.stableSet q := mem_stableSet.2 <|
-    (mem_stableSet.1 hy).congr' (eventuallyEq_of_mem (Ici_mem_atTop 0) heq)
-  -- The whole `Ψ`-orbit stays in `O`, so going back for the time `t₁` the orbits meet in `O ∩ K`.
-  have horb (t : ℝ) : Ψ t (Φ t₁ x) ∈ O := hΨq ((apply_mem_stableSet_iff Ψ t).2 hyΨ)
-  have hall := ((hΦ (Φ t₁ x)).isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
-    ((hΨ (Φ t₁ x)).isMIntegralCurveOn _)
-    (isPreconnected_Ici (a := -t₁)) (neg_nonpos.2 ht₁0 : (0 : ℝ) ∈ Ici (-t₁)) (by simp)
-    fun t ht h ↦ ⟨hX.contMDiffAt, hYX _ ⟨h ▸ horb t, hyK t ht⟩⟩
-  have hx' : Ψ (-t₁) (Φ t₁ x) = x := by
-    rw [← show Φ (-t₁) (Φ t₁ x) = Ψ (-t₁) (Φ t₁ x) from hall self_mem_Ici,
-      ← Φ.map_add, neg_add_cancel, Φ.map_zero_apply]
-  exact hx' ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
-
 /-- **Integral curves that tend to a point where two fields agree.** Let `Ψ` be a flow whose
 orbits are integral curves of a `C¹` field `X`, and `γ` an integral curve of a field `Y`. Let `O`
 be an open set containing `q` and the stable set of `q` for `Ψ`, and `K` a set such that `Y = X`
@@ -197,6 +160,22 @@ theorem _root_.IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq
   have hx : Ψ (-t₁) (γ t₁) = γ 0 := by
     simpa using (hall (self_mem_Ici : -t₁ ∈ Ici (-t₁))).symm
   exact hx ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
+
+/-- **Stable sets of flows of fields that agree near part of an open set.** Let `Ψ` be a flow
+whose orbits are integral curves of a vector field `X` of class `C¹`, and `Φ` a flow whose orbit
+through `x` is an integral curve of a vector field `Y`. Let `O` be an open set containing `q` and
+the stable set of `q` for `Ψ`, and `K` a set such that `Y = X` near each point of `O ∩ K`. If `x`
+lies in the stable set of `q` for `Φ` and its forward `Φ`-orbit stays in `K`, then `x` lies in
+the stable set of `q` for `Ψ`. -/
+theorem mem_stableSet_of_eventuallyEq
+    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
+    {x : M} (hΦ : IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
+    (hΨq : Ψ.stableSet q ⊆ O) (hx : x ∈ Φ.stableSet q) (hxK : ∀ t, 0 ≤ t → Φ t x ∈ K) :
+    x ∈ Ψ.stableSet q := by
+  simpa only [map_zero_apply] using hΦ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hYX
+    hq hΨq (mem_stableSet.1 hx) hxK
 
 end Flow
 

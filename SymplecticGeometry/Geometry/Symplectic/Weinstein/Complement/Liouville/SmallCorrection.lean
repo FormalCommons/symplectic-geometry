@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarBound
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Order.Compact
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 
 /-!

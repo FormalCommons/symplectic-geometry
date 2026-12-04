@@ -9,10 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.RegularValue.RestrictPreimage
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.RegularValue.Open
-import TauCeti.Topology.Category.TopCat.Fiber
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # A product neighbourhood of the fibre of `E(1)` adapted to the affine coordinate

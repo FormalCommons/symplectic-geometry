@@ -7,15 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.VectorField.Regularity
-import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
 # The completion of a Weinstein domain

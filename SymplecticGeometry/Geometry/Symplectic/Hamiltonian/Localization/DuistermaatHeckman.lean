@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.We
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.Real
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import TauCeti.Analysis.Complex.RealIdentity
-import Mathlib.Analysis.Normed.Module.Connected
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Probability.Moments.ComplexMGF
 import SymplecticGeometry.Topology.Algebra.ConstMulAction

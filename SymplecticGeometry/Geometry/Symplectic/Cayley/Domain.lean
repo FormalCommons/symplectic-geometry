@@ -8,8 +8,6 @@ module
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Tactic.NoncommRing
 import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!

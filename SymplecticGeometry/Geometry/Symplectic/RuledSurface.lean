@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
-public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.WeinsteinCompatible
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.RiemannSphere
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
@@ -23,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureInteg
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
-import SymplecticGeometry.Geometry.Manifold.Degree.Torus
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Transverse
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Form
 

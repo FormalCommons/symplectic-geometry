@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Symplectic
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
-import TauCeti.Geometry.Symplectic.Manifold.Opens
 
 /-!
 # The disc bundle decomposition of the complement of a zero set

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
