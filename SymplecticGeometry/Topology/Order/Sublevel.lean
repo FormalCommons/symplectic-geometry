@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Separation.Regular
 import Mathlib.Tactic.Linarith
 /-!
 # Neighbourhoods of a sublevel above a compact band
@@ -21,6 +22,15 @@ Ceti's `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`, whose a
 
 If a continuous `f` is at least `c` on the frontier of a set `W`, then `f = c` on the frontier of
 `W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`).
+
+Let `f` be continuous on a locally compact regular space, with `{f ≤ c}` compact inside an open
+set `D`. Then every compact `K ⊆ D` lies, together with `{f < c}`, in an open set with compact
+closure inside `D` whose frontier lies in `{f ≥ c}`
+(`exists_isOpen_preimage_Iio_union_subset`): the union of `{f < c}` with a neighbourhood of `K`
+of compact closure in `D`, which Mathlib's `exists_open_between_and_isCompact_closure` gives.
+When only `{f ≤ b}` is compact and `D` contains `{f ≤ a}`, `a < b`, the first result gives a
+level `c ∈ (a, b)` with `{f ≤ c} ⊆ D` to which this applies
+(`exists_mem_Ioo_preimage_Iic_subset`).
 -/
 
 public section
@@ -58,5 +68,51 @@ theorem frontier_inter_setOf_lt_subset {X α : Type*} [TopologicalSpace X] [Line
   obtain ⟨hx, hx'⟩ | ⟨-, hx'⟩ := frontier_inter_subset W {x | ρ x < c} hx
   · exact le_antisymm (closure_lt_subset_le hρ continuous_const hx') (h x hx)
   · exact frontier_lt_subset_eq hρ continuous_const hx'
+
+/-- Let `f : X → α` be a continuous map from a locally compact regular space to a linear order
+with the order-closed topology, with `{f ≤ c}` compact and contained in an open set `D`, and let
+`K ⊆ D` be compact. Then there is an open `D'` with compact closure inside `D` that contains
+`{f < c}` and `K`, and whose frontier lies in `{f ≥ c}`. -/
+theorem exists_isOpen_preimage_Iio_union_subset {X : Type*} [TopologicalSpace X]
+    [LocallyCompactSpace X] [RegularSpace X] {α : Type*} [LinearOrder α] [TopologicalSpace α]
+    [OrderClosedTopology α] {f : X → α} {c : α} {D K : Set X}
+    (hf : Continuous f) (hc : IsCompact (f ⁻¹' Iic c)) (hD : IsOpen D) (hcD : f ⁻¹' Iic c ⊆ D)
+    (hK : IsCompact K) (hKD : K ⊆ D) :
+    ∃ D', IsOpen D' ∧ IsCompact (closure D') ∧ closure D' ⊆ D ∧ f ⁻¹' Iio c ∪ K ⊆ D' ∧
+      frontier D' ⊆ f ⁻¹' Ici c := by
+  obtain ⟨W, hW, hKW, hWD, hWc⟩ := exists_open_between_and_isCompact_closure hK hD hKD
+  have hcl : closure (f ⁻¹' Iio c) ⊆ f ⁻¹' Iic c :=
+    closure_minimal (preimage_mono Iio_subset_Iic_self) (isClosed_Iic.preimage hf)
+  refine ⟨f ⁻¹' Iio c ∪ W, (isOpen_Iio.preimage hf).union hW, ?_, ?_,
+    union_subset_union_right _ hKW, fun x hx ↦ ?_⟩
+  · rw [closure_union]
+    exact (hc.of_isClosed_subset isClosed_closure hcl).union hWc
+  · rw [closure_union]
+    exact union_subset (hcl.trans hcD) hWD
+  · have hx' : x ∉ f ⁻¹' Iio c ∪ W :=
+      (((isOpen_Iio.preimage hf).union hW).frontier_eq ▸ hx).2
+    exact not_lt.1 fun h ↦ hx' (Or.inl h)
+
+/-- Let `f : X → 𝕜` be a continuous map from a locally compact regular space to a linearly ordered
+field with the order topology, with `{f ≤ b}` compact, and let `D` be an open neighbourhood of
+`{f ≤ a}`, `a < b`. Then there is `c ∈ (a, b)` with `{f ≤ c} ⊆ D` such that every compact
+`K ⊆ D` lies, together with `{f < c}`, in an open set with compact closure inside `D` whose
+frontier lies in `{f ≥ c}`. -/
+theorem exists_mem_Ioo_preimage_Iic_subset {X : Type*} [TopologicalSpace X]
+    [LocallyCompactSpace X] [RegularSpace X] {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜]
+    [IsStrictOrderedRing 𝕜] [TopologicalSpace 𝕜] [OrderTopology 𝕜] {f : X → 𝕜} {a b : 𝕜}
+    {D : Set X} (hf : Continuous f) (hab : a < b) (hb : IsCompact (f ⁻¹' Iic b))
+    (hD : IsOpen D) (haD : f ⁻¹' Iic a ⊆ D) :
+    ∃ c ∈ Ioo a b, f ⁻¹' Iic c ⊆ D ∧ ∀ K, IsCompact K → K ⊆ D →
+      ∃ D', IsOpen D' ∧ IsCompact (closure D') ∧ closure D' ⊆ D ∧ f ⁻¹' Iio c ∪ K ⊆ D' ∧
+        frontier D' ⊆ f ⁻¹' Ici c := by
+  obtain ⟨ε, hε, hεb, hεD⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc hf hab
+    (hb.of_isClosed_subset (isClosed_Icc.preimage hf) fun x hx ↦ hx.2) (hD.mem_nhdsSet.2 haD)
+  have hc : a + ε / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
+  have hcD : f ⁻¹' Iic (a + ε / 2) ⊆ D := fun x (hx : f x ≤ _) ↦
+    hεD (show f x ≤ a + ε by linarith)
+  refine ⟨a + ε / 2, hc, hcD, fun K hK hKD ↦ exists_isOpen_preimage_Iio_union_subset hf
+    (hb.of_isClosed_subset (isClosed_Iic.preimage hf) (preimage_mono (Iic_subset_Iic.2 hc.2.le)))
+    hD hcD hK hKD⟩
 
 end
