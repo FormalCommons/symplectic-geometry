@@ -8,9 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NearDisc
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 
 /-!
-# The J-convex surrounding of an attached disc
+# The J-convex surrounding of an attached disc and its new critical point
 
 Let `M` be a Hausdorff complex manifold, `φ : M → ℝ` smooth with `0` a regular value and strictly
 plurisubharmonic on `W = {φ ≤ 0}`, and `ι : F → M` a disc `ι '' closedBall 0 1` with totally
@@ -28,6 +29,17 @@ proof does the assembly: the disc is read on `ℝᵏ`, `k = dim F`, through a li
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant` gives `f` and `h`, and
 `ψ = h ∘ f`.
 
+`SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_critical` adds what the surrounding
+does to the critical points. Every critical point of `ψ` in `{ψ ≤ 0}` is either `ι 0` or a
+critical point of `φ` near which `ψ = h ∘ φ`, a conjunct of the chart theorem. Near `ι 0 = Φ 0`
+the function is `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` with `k₁' > 0`, so `ι 0` is a nondegenerate
+critical point of index `k`, by
+`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
+and `SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`. On the disc,
+`ψ (ι (L (σ z))) = k₁ (-‖z‖ ^ 2)` (`SymplecticGeometry.modelHandle_modelDisc`), and the radial
+rescaling `σ z = τ z • z` moves points of a radius `[0, 1] • u` of the unit ball increasingly along
+it (`SymplecticGeometry.strictMonoOn_mul_apply_smul`), so `ψ ∘ ι` decreases along each radius.
+
 This is the form of Cieliebak–Eliashberg's surrounding (their Theorem 8.4, proved through the
 construction of Theorem 8.5) that this library proves. It is weaker on containment: Theorem 8.4
 also has `W` inside the new domain, while here only `{ψ ≤ 0} ⊆ W ∪ U` and
@@ -37,6 +49,9 @@ also has `W` inside the new domain, while here only `{ψ ≤ 0} ⊆ W ∪ U` and
 
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround`: the J-convex surrounding of a
   J-orthogonally attached totally real disc.
+* `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_critical`: moreover, the only new
+  critical point of `ψ` in `{ψ ≤ 0}` is the centre of the disc, nondegenerate of index `dim F`,
+  and `ψ` decreases along the radii of the disc.
 
 ## References
 
@@ -88,6 +103,83 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
   obtain ⟨-, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ :=
     hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
   exact ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc⟩
+
+/-- **The J-convex surrounding with one new critical point.** In the setting of
+`SymplecticGeometry.IsJOrthogonallyAttached.exists_surround`, the function `ψ` and the convex
+reparametrization `h` can be chosen so that, besides the conclusions there,
+
+* every critical point `x` of `ψ` with `ψ x ≤ 0` is the centre `ι 0` of the disc, or a critical
+  point of `φ` near which `ψ = h ∘ φ`;
+* `ι 0` is a nondegenerate critical point of `ψ`, of Morse index `finrank ℝ F`;
+* `ψ ∘ ι` is strictly decreasing along each radius `t ↦ t • x`, `t ∈ [0, 1]`, `‖x‖ = 1`, of the
+  disc.
+
+So, in `{ψ ≤ 0}`, passing from `{φ ≤ 0}` to `{ψ ≤ 0}` adds only the critical point `ι 0`, of
+index the dimension of the disc, and the disc descends from it to its boundary sphere. -/
+theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
+    (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) {ι : F → M}
+    (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap))
+    (hA : IsJOrthogonallyAttached E φ ι) {U : Set M} (hU : IsOpen U)
+    (hιU : ι '' closedBall 0 1 ⊆ U) :
+    ∃ h : ℝ → ℝ, ContDiff ℝ ∞ h ∧ h 0 = 0 ∧ (∀ y, 0 < deriv h y) ∧
+      (∀ y, 0 ≤ iteratedDeriv 2 h y) ∧
+    ∃ ψ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ ∧ (∀ x ∉ U, ψ =ᶠ[𝓝 x] h ∘ φ) ∧
+      (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} ∧
+      (∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ x ≤ 0 →
+        x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ ψ =ᶠ[𝓝 x] h ∘ φ) ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) ψ (ι 0) ∧
+      manifoldMorseIndex 𝓘(ℝ, E) ψ (ι 0) = Module.finrank ℝ F ∧
+      ∀ x : F, ‖x‖ = 1 → StrictAntiOn (fun t : ℝ ↦ ψ (ι (t • x))) (Icc 0 1) := by
+  obtain ⟨m, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, L, τ, σ, Φ, hτ, -, -, hστ, -,
+      hσs, hsrc, hval, -, O, hO, hιO, -, k₁, hk₁, hk₁', hψO, hcrit⟩ :=
+    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
+  -- The centre of the disc is `Φ 0`, and near it `ψ = k₁ ∘ Ψst ∘ Φ.symm`.
+  have hΦ0 : Φ 0 = ι 0 := by simpa [hστ] using hval 0
+  have h0src : (0 : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) ∈
+      Φ.source := hsrc ⟨0, map_zero _⟩
+  have hψ0 : ψ =ᶠ[𝓝 (Φ 0)] k₁ ∘ modelHandle _ m 1 64 ∘ Φ.symm :=
+    Filter.eventuallyEq_of_mem (hO.mem_nhds (hΦ0 ▸ hιO ⟨0, by simp, rfl⟩)) hψO
+  refine ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc, hcrit, ?_, ?_, fun x hx ↦ ?_⟩
+  · exact hΦ0 ▸ isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
+      (by simp) h0src one_pos (by norm_num) (hk₁.contDiffAt.of_le (by simp)) (hk₁' 0).ne' hψ0
+  · exact hΦ0 ▸ manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm (by simp) h0src
+      one_pos (by norm_num) (hk₁.contDiffAt.of_le (by simp)) (hk₁' 0) hψ0
+  -- Along the radius through `x = L u`, `σ (s • u) = g s • u` with `g` strictly increasing on
+  -- `[0, 1]`, `g 0 = 0` and `g 1 = 1`, and `ψ (ι (L (σ (s • u)))) = k₁ (-s ^ 2)`.
+  set u := L.symm x
+  have hu : ‖u‖ = 1 := by simpa [u] using hx
+  have hu0 : u ≠ 0 := norm_ne_zero_iff.1 (by rw [hu]; exact one_ne_zero)
+  have hτu : τ u = 1 := smul_left_injective ℝ hu0 (show τ u • u = (1 : ℝ) • u by
+    rw [← hστ, hσs u hu, one_smul])
+  set g : ℝ → ℝ := fun s ↦ s * τ (s • u)
+  have hg : StrictMonoOn g (Icc 0 1) := strictMonoOn_mul_apply_smul hτ.continuous
+    (fun a b hab ↦ σ.injective (by simpa [hστ] using hab)) hu0 hτu
+  have hgψ : ∀ s ∈ Icc (0 : ℝ) 1, ψ (ι (g s • x)) = k₁ (-s ^ 2) := by
+    intro s hs
+    have hgs : ι (g s • x) = Φ (modelDisc _ m (s • u)) := by
+      rw [hval, hστ, smul_smul, mul_comm, ← map_smul, LinearIsometryEquiv.apply_symm_apply]
+    have hmem : ι (g s • x) ∈ O := hιO ⟨g s • x, by
+      rw [mem_closedBall_zero_iff, norm_smul, hx, mul_one, Real.norm_of_nonneg
+        ((hg.monotoneOn ⟨le_rfl, zero_le_one⟩ hs hs.1).trans_eq' (by simp [g]))]
+      exact (hg.monotoneOn hs ⟨zero_le_one, le_rfl⟩ hs.2).trans_eq (by simp [g, hτu]), rfl⟩
+    have hl : Φ.symm (Φ (modelDisc _ m (s • u))) = modelDisc _ m (s • u) :=
+      Φ.left_inv (hsrc ⟨_, rfl⟩)
+    rw [hψO hmem, hgs]
+    simp only [Function.comp_apply]
+    rw [hl, modelHandle_modelDisc, norm_smul, hu, mul_one, Real.norm_eq_abs, sq_abs, one_mul]
+  have hgsurj : Icc (0 : ℝ) 1 ⊆ g '' Icc 0 1 := by
+    simpa [g, hτu] using intermediate_value_Icc zero_le_one
+      (show ContinuousOn g (Icc 0 1) by have := hτ.continuous; fun_prop)
+  intro t₁ ht₁ t₂ ht₂ ht
+  obtain ⟨s₁, hs₁, rfl⟩ := hgsurj ht₁
+  obtain ⟨s₂, hs₂, rfl⟩ := hgsurj ht₂
+  have hs : s₁ < s₂ := (hg.lt_iff_lt hs₁ hs₂).1 ht
+  simp only [hgψ s₁ hs₁, hgψ s₂ hs₂]
+  exact strictMono_of_deriv_pos hk₁' (by nlinarith [hs₁.1])
 
 end IsJOrthogonallyAttached
 

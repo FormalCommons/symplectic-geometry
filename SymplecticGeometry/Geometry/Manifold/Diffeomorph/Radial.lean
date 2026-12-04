@@ -32,6 +32,9 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
 
 * `SymplecticGeometry.injective_smul_self`, `SymplecticGeometry.surjective_smul_self`: `σ` is
   injective, and onto when `τ = 1` outside a ball.
+* `SymplecticGeometry.strictMonoOn_mul_apply_smul`: if `τ` is only continuous, `σ` injective
+  and `τ u = 1` for some `u ≠ 0`, then `s ↦ s * τ (s • u)` is strictly increasing on `[0, 1]`,
+  by the intermediate value theorem.
 * `SymplecticGeometry.isLocalDiffeomorph_smul_self`: for `F` finite-dimensional and `τ` of class
   `C^n` with `1 ≤ n`, `σ` is a `C^n` local diffeomorphism, by Tau Ceti's inverse function theorem
   `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`.
@@ -97,6 +100,16 @@ theorem injective_smul_self (hτ : Differentiable ℝ τ) (hd : ∀ x, 0 < τ x 
     simp only [one_smul, one_mul]
     rw [hxy, hy, smul_smul, mul_comm]
   rw [hy, strictMono_mul_apply_smul hτ hd x |>.injective ht, one_smul]
+
+/-- If `τ` is continuous, `x ↦ τ x • x` is injective and `τ u = 1` for some `u ≠ 0`, then
+`s ↦ s * τ (s • u)` is strictly increasing on `[0, 1]`. -/
+theorem strictMonoOn_mul_apply_smul (hτ : Continuous τ)
+    (hinj : Function.Injective fun x : F ↦ τ x • x) {u : F} (hu : u ≠ 0) (h1 : τ u = 1) :
+    StrictMonoOn (fun s : ℝ ↦ s * τ (s • u)) (Icc 0 1) := by
+  refine ContinuousOn.strictMonoOn_of_injOn_Icc zero_le_one (by simp [h1]) (by fun_prop)
+    fun s _ t _ hst ↦ smul_left_injective ℝ hu (hinj ?_)
+  simp only at hst ⊢
+  rw [smul_smul, mul_comm, hst, mul_comm, ← smul_smul]
 
 /-- If `τ` is continuous and `τ = 1` outside a ball, then `x ↦ τ x • x` is onto. -/
 theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ ‖x‖ → τ x = 1) :

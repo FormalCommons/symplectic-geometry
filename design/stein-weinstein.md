@@ -508,7 +508,7 @@ containing `ι '' closedBall 0 1`:
   `ψ ≤ h ∘ φ` nor `W ⊆ {ψ ≤ 0}` is asked; see *Comparison with `φ`*
   below.
 - `IsJOrthogonallyAttached.exists_surround_critical`: moreover, every
-  critical point `x ∈ U` of `ψ` with `ψ x ≤ 0` is `ι 0` or a critical point
+  critical point `x` of `ψ` with `ψ x ≤ 0` is `ι 0` or a critical point
   of `φ` near which `ψ = h ∘ φ`, for the `h` of the statement; `ι 0` is
   a nondegenerate critical point of `ψ`
   (`TauCeti.IsManifoldNondegenerateCriticalPoint`) with
