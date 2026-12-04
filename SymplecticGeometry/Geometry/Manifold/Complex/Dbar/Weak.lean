@@ -392,23 +392,6 @@ theorem ofType_eq_zero_of_ae {ν : Measure M} (hμν : μ ≪ ν) {f : ofType J 
   exact (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm.injective
     (h₁.trans (h₂.trans (map_zero _).symm))
 
-end ComplexL2Form
-
-namespace complexCompactlySupportedForms
-
-/-- The class of a compactly supported smooth form of type `(p,q)` is a square-integrable form of
-type `(p,q)`. -/
-theorem toComplexL2Form_mem_ofType [IsFiniteMeasureOnCompacts μ]
-    {α : complexCompactlySupportedForms I M (p + q)} (hα : α.val.IsOfType J p q) :
-    toComplexL2Form I M (p + q) μ α ∈ ComplexL2Form.ofType J p q μ := by
-  filter_upwards [coeFn_toComplexL2Form α] with x hx
-  rw [hx, ContinuousLinearEquiv.symm_apply_apply]
-  exact hα.apply x
-
-end complexCompactlySupportedForms
-
-namespace ComplexL2Form
-
 variable {k : ℕ} {K : Set M}
 
 /-- The class `ofSmoothForm` of a smooth form of type `(p,q)` is a square-integrable form of
@@ -437,6 +420,21 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSu
   exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
 
 end ComplexL2Form
+
+namespace complexCompactlySupportedForms
+
+/-- The class of a compactly supported smooth form of type `(p,q)` is a square-integrable form of
+type `(p,q)`. -/
+theorem toComplexL2Form_mem_ofType [IsFiniteMeasureOnCompacts μ]
+    {α : complexCompactlySupportedForms I M (p + q)} (hα : α.val.IsOfType J p q) :
+    toComplexL2Form I M (p + q) μ α ∈ ComplexL2Form.ofType J p q μ := by
+  have hK := mem_complexCompactlySupportedForms.1 α.property
+  have hα0 : ∀ x ∉ _root_.tsupport (α := E [⋀^Fin (p + q)]→L[ℝ] ℂ) α.val.val, α.val.val x = 0 :=
+    fun _ ↦ image_eq_zero_of_notMem_tsupport
+  rw [← ComplexL2Form.ofSmoothForm_eq_toComplexL2Form hK hα0 α.property]
+  exact ComplexL2Form.ofSmoothForm_mem_ofType hK _ hα0 hα
+
+end complexCompactlySupportedForms
 
 end OfType
 
