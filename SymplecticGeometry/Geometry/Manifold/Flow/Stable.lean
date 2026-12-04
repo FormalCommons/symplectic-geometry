@@ -30,6 +30,9 @@ class `C¹`, when `Y = X` only near part of an open set.
   near each point of `O ∩ K`. If `q ∈ O` and the stable set of `q` for `Ψ` lies in `O`, then
   every point of the stable set of `q` for `Φ` whose forward `Φ`-orbit stays in `K` lies in the
   stable set of `q` for `Ψ`.
+* `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq`: the same for any integral curve
+  `γ` of `Y` that tends to `q` and stays in `K` for `t ≥ 0`, in place of a `Φ`-orbit. It applies
+  to an orbit of a flow on an open subset, carried to the manifold.
 
 ## Implementation notes
 
@@ -49,7 +52,8 @@ is invariant and lies in `O`, so the whole `Ψ`-orbit of `y` lies in `O`. Going 
 the time `t₁`, the two orbits therefore meet only at points of `O ∩ K`, so they agree, and the
 `Ψ`-orbit of `y` passes through `x`. Both steps use the uniqueness of integral curves of fields
 that agree near their common points
-(`IsMIntegralCurveOn.eqOn_of_isPreconnected_of_eventuallyEq`).
+(`IsMIntegralCurveOn.eqOn_of_isPreconnected_of_eventuallyEq`). The fourth result has the same
+proof, with the curve `t ↦ γ (t + t₁)` in place of the `Φ`-orbit of `Φ t₁ x`.
 
 ## References
 
@@ -160,6 +164,39 @@ theorem mem_stableSet_of_eventuallyEq
     rw [← show Φ (-t₁) (Φ t₁ x) = Ψ (-t₁) (Φ t₁ x) from hall self_mem_Ici,
       ← Φ.map_add, neg_add_cancel, Φ.map_zero_apply]
   exact hx' ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
+
+/-- **Integral curves that tend to a point where two fields agree.** Let `Ψ` be a flow whose
+orbits are integral curves of a `C¹` field `X`, and `γ` an integral curve of a field `Y`. Let `O`
+be an open set containing `q` and the stable set of `q` for `Ψ`, and `K` a set such that `Y = X`
+near each point of `O ∩ K`. If `γ` tends to `q` and `γ t ∈ K` for all `t ≥ 0`, then `γ 0` lies in
+the stable set of `q` for `Ψ`. -/
+theorem _root_.IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq
+    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M))) {γ : ℝ → M}
+    (hγ : IsMIntegralCurve γ Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
+    (hΨq : Ψ.stableSet q ⊆ O) (hγq : Tendsto γ atTop (𝓝 q)) (hγK : ∀ t, 0 ≤ t → γ t ∈ K) :
+    γ 0 ∈ Ψ.stableSet q := by
+  have hev : ∀ᶠ t in atTop, γ t ∈ O := hγq (hO.mem_nhds hq)
+  obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 (hev.and (eventually_ge_atTop 0))
+  have ht₁0 : 0 ≤ t₁ := (ht₁ t₁ le_rfl).2
+  have hδ := hγ.comp_add t₁
+  have hyK (t : ℝ) (ht : -t₁ ≤ t) : γ (t + t₁) ∈ K := hγK _ (by linarith)
+  -- From time `t₁` on, `γ` runs in `O ∩ K`, so it is the `Ψ`-orbit of `γ t₁`.
+  have heq := (hδ.isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
+    ((hΨ (γ t₁)).isMIntegralCurveOn _) (isPreconnected_Ici (a := 0)) self_mem_Ici (by simp)
+    fun t (ht : 0 ≤ t) _ ↦ ⟨hX.contMDiffAt, hYX _ ⟨(ht₁ _ (by linarith)).1, hyK t (by linarith)⟩⟩
+  have hyΨ : γ t₁ ∈ Ψ.stableSet q := mem_stableSet.2 <|
+    (hγq.comp (tendsto_atTop_add_const_right _ t₁ tendsto_id)).congr'
+      (eventuallyEq_of_mem (Ici_mem_atTop 0) heq)
+  -- The whole `Ψ`-orbit stays in `O`, so going back for the time `t₁` they meet in `O ∩ K`.
+  have horb (t : ℝ) : Ψ t (γ t₁) ∈ O := hΨq ((apply_mem_stableSet_iff Ψ t).2 hyΨ)
+  have hall := (hδ.isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
+    ((hΨ (γ t₁)).isMIntegralCurveOn _) (isPreconnected_Ici (a := -t₁))
+    (neg_nonpos.2 ht₁0 : (0 : ℝ) ∈ Ici (-t₁)) (by simp)
+    fun t ht h ↦ ⟨hX.contMDiffAt, hYX _ ⟨h ▸ horb t, hyK t ht⟩⟩
+  have hx : Ψ (-t₁) (γ t₁) = γ 0 := by
+    simpa using (hall (self_mem_Ici : -t₁ ∈ Ici (-t₁))).symm
+  exact hx ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
 
 end Flow
 
