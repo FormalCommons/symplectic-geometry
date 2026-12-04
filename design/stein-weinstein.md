@@ -15191,16 +15191,18 @@ is compact, in `R`, for `c₂ ≤ c₀`, and regular for `c₂ > ψ' p = φ p`.
 
 - **Row 19i2** (`Weinstein/Handle/Conjugation.lean`): this, for a
   Weinstein structure `hW : IsWeinsteinStructure ω X f` on `M`, a
-  closed form `ω'` on an open `W : Opens M` with a smooth Liouville
-  field `X'` gradient-like for a smooth `g` on `W`, a level `c₀` with
-  `{x : W | g x ≤ c₀}` compact and regular, an open `O ⊆ M` with
-  `ω'`, `X'`, `g` equal to `ω`, `X`, `f` on `O ∩ W`, and every critical
+  smooth form `ω'` on an open `W : Opens M` with a smooth Liouville
+  field `X'` gradient-like for a differentiable `g` on `{g ≤ c₀}`, a
+  level `c₀` with `{x : W | g x ≤ c₀}` compact, an open `O ⊆ M` with
+  `ω'`, `X'` equal to `ω`, `X` on `O ∩ W`, every critical
   point `q` of `g` in `{g ≤ c₀}` a critical point of `f` with
-  `hW.flow.stableSet q ⊆ O`. Conclusion: for every `T` large, an open
-  `R ⊆ M` and a smooth open embedding `h : R → W` with
-  `h^* ω' = ω|R`, `h^* X' = X|R`, `h y = y` for every `y` whose backward
-  `X`-orbit of length `T` lies in `O`, and `g ∘ h` with compact sublevel
-  `{g ∘ h ≤ c₀} = φ_T '' (φ'_{-T} '' {g ≤ c₀})` inside `R`. The
+  `hW.flow.stableSet q ⊆ O`, and a flow on `W`
+  of a field equal to `X'` near `{g ≤ c₀}`. Conclusion: for every `T`
+  large, an open `R ⊆ M` and a smooth open embedding `h : R → W` with
+  `h^* ω' = ω|R`, `h^* X' = X|R`, `y ∈ R` and `h y = y` for every `y`
+  whose backward `X`-orbit of length `T` lies in `O ∩ W`, `{g ≤ c₀}` in
+  the range of `h`, and `g ∘ h` with compact sublevels
+  `{g ∘ h ≤ c₂} = φ_T '' (φ'_{-T} '' {g ≤ c₂})` inside `R` for `c₂ ≤ c₀`. The
   Stein statement is then the naturality of the Stein structure under
   `h` (`h^* J'` is integrable, and `ω_{θ ∘ h}`, `dCLiouvilleField` and
   strict plurisubharmonicity pull back), which the building issue proves
@@ -16589,6 +16591,212 @@ which is positive as `χ' ≤ 0`, and `df` is positive on their fields by
 the same computation. Option (iii) would only move this work into row
 20 and change #13652's design, so it is not taken.
 
+*The interpolation on a regular collar (rows 19l1, 19l2 and 19l,
+#14239).* The lemma that the route above uses at the top of the step;
+both routes still weighed in #14128 need it, so it is designed before
+them. The formula is the one of point 3 of the maintainer's first
+comment on #14209. The path of Liouville forms is given as one smooth
+one-form `Λ` on `ℝ × M`, so that its derivative in the path parameter
+is Tau Ceti's `TauCeti.SmoothForm.timeDeriv`
+(`Geometry/Manifold/DifferentialForm/Flow/Family.lean`). A path over
+`unitInterval`, such as the forms of a Weinstein homotopy with a fixed
+function, becomes one by composing its parameter with a smooth clock
+`ℝ → [0, 1]`, such as `Real.smoothTransition` (reparametrization of
+smooth families, `SmoothFamily/Basic.lean`). A path that is only given
+near the sublevel is cut off with
+`IsSmoothFamily.exists_isSmoothFamily_eventuallyEq_nhdsSet`
+(`SmoothFamily/Cutoff.lean`), since the lemma reads it only on the open
+set `U` below.
+
+Notation, for `Λ : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1`:
+`λ s` is its slice `SmoothForm.mpullback (Prod.mk s) _ Λ`;
+`Ω s = mextDerivₗ 𝓘(ℝ, E) 1 (λ s)`, which is the slice of
+`mextDerivₗ _ 1 Λ` (Tau Ceti's `mpullback_mextDeriv`); `μ s` is the slice
+of `Λ.timeDeriv`, the derivative of `λ` at `s`
+(`TauCeti.SmoothForm.hasDerivAt_mpullback_prodMk_timeDeriv`); and
+`Y s = moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s` and
+`Z s = moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s`
+(`Moser/Field.lean`). Where `Ω s` is nondegenerate,
+`ι_{Y s} Ω s = λ s` and `ι_{Z s} Ω s = μ s` (`interior_moserField_eq`),
+and both fields are jointly smooth near such points
+(`contMDiffAt_moserField`); `Y s` is the Liouville field of `λ s`. For
+`A s` and `B s` as in the route above, `2 * n` the real dimension,
+contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
+`n A s = df (Y s) (Ω s) ^ n` and `n B s = df (Z s) (Ω s) ^ n`. So
+`B s / A s = df (Z s) / df (Y s)`, and the design states the bound on
+`C` through the two fields, with no top power of a form.
+
+- **Row 19l1** (`SmoothFamily/Graph.lean`). The exterior derivative of
+  the slice of a family along a function, in degree one: for smooth
+  `σ : M → ℝ`, the form
+  `IsSmoothFamily.sliceAlong (isSmoothFamily_mpullback_prodMk Λ) σ hσ`,
+  whose value at `x` is that of `λ (σ x)`, has
+  `d (λ ∘ σ) = Ω ∘ σ + dσ ∧ (μ ∘ σ)`, stated pointwise as
+  `IsSmoothFamily.mextDeriv_sliceAlong_apply`:
+  `mextDeriv (sliceAlong …).val x ![v, w] = (Ω (σ x)).val x ![v, w] +
+  mvfderiv I σ x v * (μ (σ x)).val x ![w] -
+  mvfderiv I σ x w * (μ (σ x)).val x ![v]`. The proof is the chain rule
+  for `(s, y) ↦ λ s y` along `y ↦ (σ y, y)`, read in a chart: the
+  slice depends on the point through `σ`, which gives the term in
+  `dσ`. Only degree one is needed.
+  Expected size: 150 lines.
+- **Row 19l2** (`LinearAlgebra/BilinearForm/Nondegenerate.lean`). A
+  nondegenerate alternating form plus a decomposable one. For a
+  nondegenerate alternating bilinear form `B` on a finite-dimensional
+  vector space over a field, linear forms `a` and `b`, and `w` with
+  `∀ v, B w v = b v`: if `1 + a w ≠ 0`, then the form
+  `(v, v') ↦ B v v' + a v * b v' - b v * a v'` is nondegenerate
+  (`LinearMap.BilinForm.IsAlt.nondegenerate_add_smulRight_sub`). The
+  companion `LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_smulRight_sub`
+  solves it: if moreover `∀ v, B u v = a v`, `∀ v, B y v = l v` and `x`
+  pairs with every `v` to `l v` under the new form, then
+  `x = y + (1 + a w)⁻¹ • (b y • u - a y • w)`, and so
+  `a x = (1 + a w)⁻¹ * a y`. Proof on the kernel: pairing with `x`
+  gives `ι_x B = l - a x • b + b x • a`, so `x = y - a x • w + b x • u`;
+  evaluating `a` and `b` on this, with `a u = b w = 0` and
+  `b u = -a w` since `B` is alternating, gives
+  `(1 + a w) a x = a y` and `(1 + a w) b x = b y`. Mathlib, Tau Ceti and
+  the library have no such statement for alternating forms; Tau Ceti's
+  `LinearMap.det_smul_one_add_smulRight` is the rank-one determinant
+  lemma for endomorphisms. Expected size: 120 lines.
+- **Row 19l** (`Handle/Homotopy/Collar.lean`). For
+  `f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯`, `χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯` and real `C` and
+  `t`, the definitions `collarForm Λ f χ C t : SmoothForm 𝓘(ℝ, E) M ℝ 1`,
+  the form `x ↦ exp (C * t * (1 - χ (f x))) • (λ (t * χ (f x))).val x`
+  (`SmoothForm.funSMulₗ` of that function on the `sliceAlong` of
+  `t • χ ∘ f`), with `collarForm_apply`; and
+  `collarField Λ f χ C t x`, the inverse flat map of
+  `mextDerivₗ _ 1 (collarForm Λ f χ C t)` at `x` applied to the form at
+  `x`, as in `moserField` with no cut-off, with `collarField_def`. The
+  main statement, for `M` Hausdorff and
+  `hW : IsWeinsteinStructure ω X f`:
+
+  ```lean
+  theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm
+      (hW : IsWeinsteinStructure ω X f) {U : Set M} (hU : IsOpen U)
+      {c' c'' C : ℝ} (hfU : f ⁻¹' Iic c'' ⊆ U)
+      (hΛ : ∀ x, (λ 0).val x = RoughForm.interior X ω.val x)
+      (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, (SmoothTwoForm.flat (Ω s) x).IsInvertible)
+      (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, IsGradientLikeAt f (Y s) x)
+      (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
+      (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+        |mvfderiv 𝓘(ℝ, E) f x (Z s x)| ≤ C * mvfderiv 𝓘(ℝ, E) f x (Y s x))
+      {χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯} (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1)
+      (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) :
+      IsWeinsteinHomotopy (fun t ↦ mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t))
+          (fun t ↦ collarField Λ f χ C t) (fun _ ↦ f) ∧
+        mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C 0) = ω ∧ collarField Λ f χ C 0 = X ∧
+        (∀ t : unitInterval, ∀ x, f x ≤ c' →
+          (collarForm Λ f χ C t).val x = (λ t).val x ∧
+          (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = (Ω t).val x ∧
+          collarField Λ f χ C t x = Y t x) ∧
+        ∀ t : unitInterval, ∀ x, c'' ≤ f x →
+          (collarForm Λ f χ C t).val x = Real.exp (C * t) • RoughForm.interior X ω.val x ∧
+          (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x =
+            Real.exp (C * t) • ω.val x ∧
+          collarField Λ f χ C t x = X x
+  ```
+
+  In the statement `λ s`, `Ω s`, `Y s` and `Z s` stand for the
+  expressions of the notation above (`λ` is a keyword of Lean, so the
+  building issue writes them out or names them), and `t : unitInterval`
+  is coerced to `ℝ` where a real number is expected.
+
+  Read: the path, given on a neighbourhood `U` of the sublevel
+  `{f ≤ c''}` and starting at the Liouville form `ι_X ω` of the given
+  structure, has symplectic derivatives and gradient-like Liouville
+  fields there, and the collar `{c' ≤ f ≤ c''}` holds no critical point;
+  then the interpolated forms give a Weinstein homotopy with the
+  function `f` at every time, starting at `(ω, X, f)`, equal to the path
+  on `{f ≤ c'}` and to `(exp (C t) ω, X)` on `{f ≥ c''}`. Its companion
+  `exists_forall_abs_mvfderiv_le_mul` gives the constant: under `hnd`,
+  `hY` and `hcrit`, for a proper `f`, there is `C₀` such that `hC` holds
+  for every `C ≥ C₀`. The ratio `df (Z s) / df (Y s)` is continuous on
+  the compact set `Icc 0 1 ×ˢ f ⁻¹' Icc c' c''`, since `df (Y s) > 0`
+  there (`IsGradientLikeAt.mvfderiv_apply_pos`, no critical point), and
+  a bound for `C₀` holds for every larger `C` as `df (Y s) > 0`. So the
+  user may take `C` as large as it needs: point 3 of *What row 20 needs
+  of one step* asks for a large `r = exp C`.
+
+  Steps of the proof. Write `ρ = t * χ ∘ f`, `g = C * t * (1 - χ ∘ f)` and
+  `τ = t * χ' ∘ f`; `τ ≤ 0` as `χ` is antitone, and `τ = 0` where
+  `f ∉ Ioo c' c''`, since `χ` is constant on `Iic c'` and on `Ici c''`.
+
+  1. *Values.* On `{f ≤ c'}`, `ρ = t` and `g = 0`; on `{f ≥ c''}`,
+     `ρ = 0` and `g = C t` (`sliceAlong_val`, `hΛ`). At `t = 0` the form
+     is `λ 0 = ι_X ω`, whose derivative is `ω` (`hW.mextDeriv_interior`).
+     Off `U`, `f > c''`, so the path is read only on `U`.
+  2. *The derivative.* Row 19l1 and the Leibniz rule
+     (`TauCeti.mextDeriv_fun_smul_apply`, as in `Liouville/Rescale.lean`)
+     give `d (collarForm t) = exp g • (Ω ρ + τ df ∧ (μ ρ - C λ ρ))`, the
+     form `exp g` times `Ω ρ + a ∧ b` with `a = τ df` and
+     `b = μ ρ - C λ ρ`. Its top power is
+     `exp (n g) (1 + a w) (Ω ρ) ^ n` for `w = Z ρ - C Y ρ`, which is the
+     expression `(dλ s) ^ n - n t χ' (C A s - B s)` of the route above
+     up to the positive factor; the proof uses only the pointwise form of
+     this identity, row 19l2.
+  3. *Nondegeneracy.* At each point of `U`, row 19l2 with `B = Ω ρ`,
+     `a`, `b` and `w` as above: `1 + a w = 1 + τ (df (Z ρ) - C df (Y ρ))`,
+     which is at least `1` by `hC`, as `τ ≤ 0` and `τ = 0` off the
+     collar. Off `U` the form is `exp (C t) ω`. The form is exact, hence
+     closed, so it is symplectic.
+  4. *The field.* The companion of row 19l2, with `y = Y ρ` and
+     `u = τ H`, `H` the Hamiltonian field of `f` for `Ω ρ` (Tau Ceti's
+     `TauCeti.SmoothTwoForm.hamiltonianVectorField`, `ι_H Ω ρ = df`),
+     and `b y = μ ρ (Y ρ)` since `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`, gives
+     `collarField_eq`: the field is
+     `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H - τ df (Y ρ) • (Z ρ - C • Y ρ))`
+     on `U`, and `X` off `{f < c''}`. This gives its joint smoothness in
+     `(t, x)`: `Y`, `Z` and `H` are `moserField`s of `mextDerivₗ _ 1 Λ`
+     (with `-Λ`, `-Λ.timeDeriv` and the pullback of `-df` along
+     `Prod.snd`), jointly smooth by `contMDiffAt_moserField`, composed
+     with `(t, x) ↦ (ρ, x)`. It is a Liouville field of the form by Tau
+     Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`, since it
+     is dual to the primitive (`collarField_def`, step 3).
+  5. *Gradient-like.* By the companion,
+     `df (collarField t) = (1 + a w)⁻¹ df (Y ρ)`, which is positive on
+     the collar. `isGradientLike_of_forall_isGradientLikeAt`: on the open
+     set `{f < c'}` the field is `Y t` (`hY`, `IsGradientLikeAt.congr_field`),
+     on `{f > c''}` it is `X` (`hW.isGradientLike.isGradientLikeAt`), and
+     on the collar `isGradientLikeAt_of_mvfderiv_apply_pos` applies.
+  6. *The rest.* The field equals `X` off the compact `f ⁻¹' Iic c''`
+     (`hW.isProperMap`), so it is complete
+     (`IsCompleteVectorField.of_eqOn_compl`, `Flow/Complete.lean`). The
+     function is `f`, so properness, the lower bound and the generalized
+     Morse condition come from `hW`, and the barrier is that of
+     `IsWeinsteinHomotopy.refl hW`. The forms are a smooth family: the
+     one-forms are the slices of the vertical form of `λ` pulled back
+     along `(t, x) ↦ (ρ, x)` times a smooth function of `(t, x)`
+     (`isSmoothFamily_iff_contMDiff`), and smooth families are closed
+     under the exterior derivative (`SmoothFamily/Basic.lean`).
+
+  Dimension zero: every point is critical, so `hcrit` says that the
+  collar is empty, `hC` holds for every `C`, and `df = 0` makes `a = 0`;
+  the steps hold as written, with no separate case. `n = 1`: row 19l2
+  uses no power of a form, so the case where `(Ω s) ^ (n - 1)` is `1`
+  and `A s = df ∧ λ s` needs nothing apart. In odd dimension no form is
+  nondegenerate, so `hW` already forces `M` to be empty; the statement
+  needs no parity hypothesis.
+
+  How rows 19 and 20 use it. The function is `f` at every time, so every
+  regular value of `f` is one of every function of the homotopy, and the
+  hypotheses `hreg` of `IsWeinsteinHomotopy.trans_of_isRegularValue` and
+  `.exists_fin_of_isRegularValue` hold with `f₀ = f` and any bounded `S`,
+  such as `Ioo a b`. On `{f ≥ c''}` the result is the
+  `ωt t = r t • ω`, `Xt t = X` of point 2 of *What row 20 needs of one step*
+  with `r t = exp (C t)`.
+
+  What is reused, and what is not. Row 18a's
+  `IsWeinsteinStructure.rescale` is the case of a constant path: then
+  `collarForm` is `rescaledForm ω X h` with
+  `h = exp (C t (1 - χ ∘ f))`, and `dh (X) = -C τ df (X) ≥ 0` for
+  `C ≥ 0`. For a path that moves, the primitive changes with the point
+  through `ρ`, which `rescaledForm`, made from the one primitive
+  `ι_X ω`, does not express; the lemma reuses its Leibniz step and the
+  pattern of `isNondegenerate_rescaledForm`, not the definitions.
+  `isWeinsteinHomotopy_rescale` runs along `1 - t + t h`, not along this
+  family, and is not used. Expected size: 400 lines.
+
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
 with the list of where it agrees with what, are row 19k
 (`Weinstein/Handle/SteinGerm.lean`,
@@ -17567,7 +17775,7 @@ statements hold vacuously. `k = 0` is excluded: the unit section then
 gives `dβ = 0`, no primitive of `σ`, and `Z` may be empty.
 
 **Normalisation.** Write `c = (2 * π * k)⁻¹`. On the complement, the unit
-section `u = normalize s` (`contMDiff_normalize_and_norm_eq_one`) has
+section `u = normalize s` (`ContMDiff.normalize_bundle`) has
 `D_k u = (i β) • u` with `dβ = k F_α = -2πk σ`
 (`exists_powerConnection_eq_smul_of_norm_eq_one`,
 `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`), so
@@ -19036,6 +19244,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i2 | Conjugation by the Liouville flows where two structures agree near the stable sets | `Handle/Conjugation.lean` | 8, 15 | 400 |
 | 19i3 | Changing the function to one with a prescribed regular sublevel, the field fixed | `Handle/Homotopy/Function.lean` | 18c | 300 |
 | 19j | Stein structures on an open set of an almost complex manifold | `Weinstein/OfStein.lean` | 9, 19f1 | 250 |
+| 19l1 | The exterior derivative of the slice of a family along a function | `SmoothFamily/Graph.lean` | — | 150 |
+| 19l2 | A nondegenerate alternating form plus a decomposable one | `LinearAlgebra/BilinearForm/Nondegenerate.lean` | — | 120 |
+| 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar.lean` | 19l1, 19l2 | 400 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19k | 450 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |

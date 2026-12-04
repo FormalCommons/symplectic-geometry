@@ -262,10 +262,13 @@ theorem frame_normalizedFrame_apply {x : B} {v : E x} (hv : v ≠ 0) (z : ℂ) :
     ↓reduceIte]
   rw [smul_smul, div_eq_mul_inv]
 
-/-- The unit vector of the normalization of a nonzero vector `v` is `v / ‖v‖`. -/
-theorem frame_normalizedFrame_one {x : B} {v : E x} (hv : v ≠ 0) :
-    (normalizedFrame (F := F) v).frame 1 = (‖v‖ : ℂ)⁻¹ • v := by
-  rw [frame_normalizedFrame_apply hv, one_div]
+/-- The unit vector of the normalization of a nonzero vector `v` is `normalize v`, for any real
+normed structure on the fibre compatible with the complex one. -/
+theorem frame_normalizedFrame_one {x : B} [NormedSpace ℝ (E x)] [IsScalarTower ℝ ℂ (E x)]
+    {v : E x} (hv : v ≠ 0) :
+    (normalizedFrame (F := F) v).frame 1 = NormedSpace.normalize v := by
+  rw [frame_normalizedFrame_apply hv, one_div, NormedSpace.normalize.eq_1, ← Complex.ofReal_inv,
+    ← Complex.coe_algebraMap, algebraMap_smul]
 
 /-- Scaling the unit vector of the normalization of `v` by the norm of `v` gives back `v`, for
 any real structure on the fibre compatible with the complex one. This holds for every `v`, the
@@ -275,7 +278,7 @@ theorem norm_smul_frame_normalizedFrame_one {x : B} [Module ℝ (E x)] [IsScalar
     (v : E x) : ‖v‖ • (normalizedFrame (F := F) v).frame 1 = v := by
   obtain rfl | h := eq_or_ne v 0
   · simp
-  · rw [frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ),
+  · rw [frame_normalizedFrame_apply h, one_div, RCLike.real_smul_eq_coe_smul (K := ℂ),
       RCLike.ofReal_eq_complex_ofReal, smul_inv_smul₀ (by simpa using h)]
 
 /-- The normalization of a vector `v` of norm one is the frame `z ↦ z • v`. -/
@@ -839,8 +842,7 @@ theorem contMDiffOn_normalizedFrame {b : M → B} {s : ∀ m, V (b m)} {U : Set 
     ContMDiffOn IM (I.prod (𝓡 1)) n (fun m ↦ ManifoldTotalSpace.homeomorph Circle
       (Fiber ℂ F V ℂ) ⟨b m, normalizedFrame (F := F) (s m)⟩) U := by
   refine (contMDiffOn_circleFiber_iff hU _).2 ((hs.normalize_bundle h0).congr fun m hm ↦ ?_)
-  rw [frame_normalizedFrame_one (h0 m hm), NormedSpace.normalize.eq_1, ← Complex.ofReal_inv,
-    ← Complex.coe_algebraMap, algebraMap_smul]
+  rw [frame_normalizedFrame_one (F := F) (h0 m hm)]
 
 section NormalizedFrameMap
 

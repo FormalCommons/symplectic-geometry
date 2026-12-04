@@ -21,11 +21,10 @@ Let `P → B` be a smooth principal `Circle`-bundle, `α` a real one-form on its
 `k` an integer. This file treats sections of norm one of the complex line bundle
 `PowerBundle P k`, and the connection `D_k = powerConnection α k` on them.
 
-A smooth section `s` with no zero gives the smooth section `NormedSpace.normalize s` of norm one
-(`SymplecticGeometry.contMDiff_normalize_and_norm_eq_one`). This needs nothing of
-`PowerBundle P k` beyond its smooth metric: the library's `ContMDiff.normalize_bundle`
-(`Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`) gives the smoothness for every
-Riemannian bundle, and Mathlib's `NormedSpace.norm_normalize` the norm.
+A smooth section `s` with no zero gives the smooth section `NormedSpace.normalize s` of norm one.
+This needs nothing of `PowerBundle P k` beyond its smooth metric: the library's
+`ContMDiff.normalize_bundle` (`Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`) gives the
+smoothness for every Riemannian bundle, and Mathlib's `NormedSpace.norm_normalize` the norm.
 
 On a smooth section `u` of norm one, `D_k u = i β ⊗ u` for a smooth real one-form `β`
 (`SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`), when `α` is a connection
@@ -68,8 +67,6 @@ every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 
 ## Main results
 
-* `SymplecticGeometry.contMDiff_normalize_and_norm_eq_one`: a smooth section `s` with no
-  zero gives the smooth section `normalize s` of norm one.
 * `SymplecticGeometry.phaseForm_powerConnection_neg`: `u` and `-u` have the same phase form.
 * `SymplecticGeometry.powerConnection_eq_I_mul_phaseForm_smul`: on a section `u` of
   norm one near `y`, `D_k u y v = (i β_y v) • u y` for the phase form `β_y` of `u` at `y`.
@@ -123,18 +120,6 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
 attribute [local instance] finrank_real_complex_fact'
 
 variable (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1) (k : ℤ)
-
-omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
-/-- A smooth section of `PowerBundle P k` with no zero, divided by its norm, is a smooth section
-of norm one. -/
-theorem contMDiff_normalize_and_norm_eq_one {s : Π y, PowerBundle P k y}
-    (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
-    (h0 : ∀ y, s y ≠ 0) :
-    ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-        (fun y ↦ TotalSpace.mk' (PowerModel k) y (NormedSpace.normalize (s y))) ∧
-      ∀ y, ‖NormedSpace.normalize (s y)‖ = 1 :=
-  ⟨hs.normalize_bundle h0, fun y ↦ NormedSpace.norm_normalize (h0 y)⟩
 
 /-- The phase form for `D_k` and multiplication by `i` is even in the section: `u` and `-u` have
 the same phase form. -/
@@ -449,7 +434,8 @@ theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundary
     (h0 : ∀ y, s y ≠ 0) :
     (k : ℝ) • hα.curvature ∈ exactForms IB B 2 := by
   -- Divide `s` by its norm, and take the one-form `β` of the unit section.
-  obtain ⟨hu, hnorm⟩ := contMDiff_normalize_and_norm_eq_one k hs h0
+  have hu := hs.normalize_bundle h0
+  have hnorm y : ‖NormedSpace.normalize (s y)‖ = 1 := NormedSpace.norm_normalize (h0 y)
   obtain ⟨β, hβ⟩ := exists_powerConnection_eq_smul_of_norm_eq_one α k hα hu hnorm
   rw [exactForms_succ, LinearMap.mem_range]
   refine ⟨β, Subtype.ext ?_⟩
