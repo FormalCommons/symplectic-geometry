@@ -17015,18 +17015,25 @@ asks that.
   they glue come from the library's `SmoothAlmostComplexStructure.glue`.
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
-  of step 1. Route: Tau Ceti's `exists_continuous_frame` (for
-  `ContMDiffAlmostComplexStructure`) gives a complex frame of `(TV, J)`
-  along `ι`; in it the tangent images of `ι` span a complex subspace of
-  dimension `k`, and a complex complement is transported from the centre
-  along each ray as `Q (y) Q (λ_{m-1} y) ⋯ Q (λ_1 y)` applied to the
-  complement at the centre, `Q` the orthogonal projection onto the complement and the
-  `λ_j = j / m` fine enough that consecutive projections differ by less
-  than `1`; after smoothing, with invertibility open, Tau Ceti's
-  `SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq` realizes the
-  resulting complex-linear isomorphisms as the differential of `Ψ` along
-  the real points of `L₀`. If no smoothing of a frame along a map is
-  found in either library, the issue proposes a design issue for it.
+  of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.
+  Route: `F` is read as `ℝᵏ` through a linear isomorphism `e`; the frame
+  `exists_complexFrame_mfderiv` (`Surround/ComplexFrame.lean`) along
+  `ι ∘ e`, for the smooth `J`, and the chart
+  `exists_partialDiffeomorph_modelDisc` (`Surround/Chart.lean`) give a
+  partial diffeomorphism `Φ₀` from `ℂᵏ × ℂⁿ⁻ᵏ` along the model disc
+  whose differential there carries `I` to `J`. Then `Ψ = Φ₀ ∘ T`, for
+  the complex-linear isomorphism `T : (Fin n → ℂ) ≃L[ℂ] ℂᵏ × ℂⁿ⁻ᵏ` of
+  `exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc`, the
+  complexification of a real isomorphism that sends `L₀ ∘ e` to the
+  model disc. The library's
+  `exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM`
+  (`TotallyReal/Stability.lean`) gives the maximal total reality. The
+  theorem holds along all of `F`, not only `D`: `re (L₀ x) ∈ Ψ.source`,
+  `Ψ (re (L₀ x)) = ι x` and `dΨ` carries `I` to `J` there for every `x`,
+  and `range ι ⊆ Ψ.target ⊆ O` for a given open `O ⊇ range ι`; and it
+  gives an open `U ⊇ range L₀` on which `re` maps into `Ψ.source` and
+  the tangent images of `Ψ ∘ re` are maximal totally real, from which
+  step 2 takes `B` as a compact neighbourhood of `L₀ '' D` inside `U`.
   Expected size: 400 lines.
 - 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
   step 6 on the product model `V × V` of Tau Ceti's

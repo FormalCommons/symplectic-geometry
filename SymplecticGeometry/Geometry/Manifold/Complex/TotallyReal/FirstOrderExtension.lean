@@ -41,6 +41,9 @@ is holomorphic where `β = 1`.
 * `SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend`: the blend is a partial
   diffeomorphism on an open neighbourhood, inside a given open set, of a compact set of real
   points on which `ρ` is injective.
+* `SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn`: if `Φ` is
+  holomorphic for `J`, that chart, with values in a given open set, carries `(v, w) ↦ (-w, v)`
+  to `J` at the real points and is holomorphic for `J` where `β` is `1` near the base point.
 
 The last step follows `TauCeti.exists_adaptedChart`, which inverts the adapted normal extension
 near one point, and the proof of `MDifferentiableOn.exists_pos_injOn_of_near` in
@@ -141,6 +144,31 @@ theorem contDiffOn_adaptedNormalBlend {n : WithTop ℕ∞} {U : Set V} {Ω : Set
       (fun p hp ↦ hβs.contDiffAt (hs.mem_nhds hp))
       ((hΦ.mono inter_subset_right).sub (hE.mono inter_subset_left)) h0).add hE
 
+/-- If `Φ` agrees with the adapted normal extension to first order at the real point `x`
+whenever `x` lies in the support of `β`, the blend has at `(x, 0)` the same derivative as the
+adapted normal extension. -/
+theorem fderiv_adaptedNormalBlend_zero {x : V} (hρ : ContDiffAt 𝕜 1 ρ x)
+    (hJ : ContinuousAt J (ρ x)) (hβ : DifferentiableAt 𝕜 β x)
+    (hΦ : x ∈ tsupport β → Φ (x, 0) = ρ x ∧
+      HasFDerivAt Φ ((fderiv 𝕜 ρ x).coprod ((J (ρ x)).comp (fderiv 𝕜 ρ x))) (x, 0)) :
+    fderiv 𝕜 (adaptedNormalBlend ρ J Φ β) (x, 0) =
+      fderiv 𝕜 (TauCeti.adaptedNormalExtension ρ J) (x, 0) := by
+  rw [(hasFDerivAt_adaptedNormalBlend_zero hρ hJ hβ hΦ).fderiv,
+    TauCeti.fderiv_adaptedNormalExtension_zero hρ hJ]
+
+/-- If `J (ρ x) ^ 2 = -1` and `Φ` agrees with the adapted normal extension to first order at the
+real point `x` whenever `x` lies in the support of `β`, the derivative of the blend at `(x, 0)`
+carries `(v, w) ↦ (-w, v)` to `J (ρ x)`. -/
+theorem fderiv_adaptedNormalBlend_zero_intertwines {x : V} (hρ : ContDiffAt 𝕜 1 ρ x)
+    (hJ : ContinuousAt J (ρ x)) (hβ : DifferentiableAt 𝕜 β x)
+    (hΦ : x ∈ tsupport β → Φ (x, 0) = ρ x ∧
+      HasFDerivAt Φ ((fderiv 𝕜 ρ x).coprod ((J (ρ x)).comp (fderiv 𝕜 ρ x))) (x, 0))
+    (hsq : ∀ v, J (ρ x) (J (ρ x) v) = -v) (v w : V) :
+    fderiv 𝕜 (adaptedNormalBlend ρ J Φ β) (x, 0) (-w, v) =
+      J (ρ x) (fderiv 𝕜 (adaptedNormalBlend ρ J Φ β) (x, 0) (v, w)) := by
+  rw [fderiv_adaptedNormalBlend_zero hρ hJ hβ hΦ]
+  exact TauCeti.fderiv_adaptedNormalExtension_intertwines hρ hJ hsq v w
+
 /-- Between complete spaces, let `Dρ x` be injective, `J (ρ x) ^ 2 = -1`, and let `Φ` agree with
 the adapted normal extension to first order at `(x, 0)` when `x` lies in the support of `β`.
 Then the derivative of the blend at the real point `(x, 0)` is invertible if and only if the
@@ -152,8 +180,7 @@ theorem isInvertible_fderiv_adaptedNormalBlend_zero_iff [CompleteSpace V] [Compl
     (hsq : ∀ v, J (ρ x) (J (ρ x) v) = -v) (hinj : Function.Injective (fderiv 𝕜 ρ x)) :
     (fderiv 𝕜 (adaptedNormalBlend ρ J Φ β) (x, 0)).IsInvertible ↔
       TauCeti.IsMaximalTotallyReal (J (ρ x)).toLinearMap (fderiv 𝕜 ρ x).range := by
-  rw [(hasFDerivAt_adaptedNormalBlend_zero hρ hJ hβ hΦ).fderiv,
-    ← TauCeti.fderiv_adaptedNormalExtension_zero hρ hJ]
+  rw [fderiv_adaptedNormalBlend_zero hρ hJ hβ hΦ]
   exact TauCeti.isInvertible_fderiv_adaptedNormalExtension_zero_iff hρ hJ hsq hinj
 
 end Field
@@ -224,6 +251,91 @@ theorem exists_partialDiffeomorph_adaptedNormalBlend [CompleteSpace V] [Complete
     rw [IsLocalDiffeomorphOn.partialDiffeomorphOfInjOn_source]
   · exact fun p hp ↦ ⟨hKO hp, hKs hp⟩
   · exact inter_subset_right
+
+/-- **The blended chart, holomorphic where the cut-off is locally `1`.** On the product model
+`V × V`, in which `(v, w) ↦ (-w, v)` plays the part of multiplication by `i`, let `ρ` be
+`C^(n+1)` on an open `U`, `J` be `C^n` on an open `Ω ⊇ ρ '' U`, `β` be `C^n` on `U`, and `Φ` be
+`C^n` and holomorphic for `J` on an open `t`: `DΦ p (-w, v) = J (Φ p) (DΦ p (v, w))` for
+`p ∈ t`, with `1 ≤ n`. Let `K` be compact, `ρ` injective on `K` with values in an open `S`, and
+at each `x ∈ K` let `Dρ x` be injective with image maximal totally real for `J (ρ x)`,
+`J (ρ x) ^ 2 = -1`, and, if `x` lies in the support of `β`, let `(x, 0) ∈ t` and `Φ` agree with
+the adapted normal extension to first order at `(x, 0)`.
+
+Then the blend `G = adaptedNormalBlend ρ J Φ β` restricts to a `C^n` partial diffeomorphism
+from an open subset of `U ×ˢ univ` containing `K ×ˢ {0}` onto an open subset of `S`, with
+`G (x, 0) = ρ x` and `DG` carrying `(v, w) ↦ (-w, v)` to `J (ρ x)` at the real points over
+`K`, and with `G` holomorphic for `J` at every point `p` of its source such that `β = 1` near
+`p.1`. -/
+theorem exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn [CompleteSpace V]
+    [CompleteSpace W] {n : WithTop ℕ∞} (hn : 1 ≤ n) {U : Set V} {Ω S : Set W}
+    {t : Set (V × V)} {K : Set V}
+    (hU : IsOpen U) (hΩ : IsOpen Ω) (hS : IsOpen S) (ht : IsOpen t)
+    (hρ : ContDiffOn 𝕜 (n + 1) ρ U) (hJ : ContDiffOn 𝕜 n J Ω) (hρΩ : MapsTo ρ U Ω)
+    (hΦ : ContDiffOn 𝕜 n Φ t)
+    (hΦhol : ∀ p ∈ t, ∀ v w, fderiv 𝕜 Φ p (-w, v) = J (Φ p) (fderiv 𝕜 Φ p (v, w)))
+    (hβ : ContDiffOn 𝕜 n β U)
+    (hK : IsCompact K) (hKU : K ⊆ U) (hρK : InjOn ρ K) (hρS : MapsTo ρ K S)
+    (hsq : ∀ x ∈ K, ∀ v, J (ρ x) (J (ρ x) v) = -v)
+    (hinj : ∀ x ∈ K, Function.Injective (fderiv 𝕜 ρ x))
+    (htr : ∀ x ∈ K, TauCeti.IsMaximalTotallyReal (J (ρ x)).toLinearMap (fderiv 𝕜 ρ x).range)
+    (hΦK : ∀ x ∈ K, x ∈ tsupport β → (x, 0) ∈ t ∧ Φ (x, 0) = ρ x ∧
+      HasFDerivAt Φ ((fderiv 𝕜 ρ x).coprod ((J (ρ x)).comp (fderiv 𝕜 ρ x))) (x, 0)) :
+    ∃ e : PartialDiffeomorph 𝓘(𝕜, V × V) 𝓘(𝕜, W) (V × V) W n,
+      ⇑e = adaptedNormalBlend ρ J Φ β ∧ K ×ˢ {0} ⊆ e.source ∧ e.source ⊆ U ×ˢ univ ∧
+      e.target ⊆ S ∧
+      (∀ x ∈ K, e (x, 0) = ρ x ∧
+        ∀ v w, fderiv 𝕜 e (x, 0) (-w, v) = J (ρ x) (fderiv 𝕜 e (x, 0) (v, w))) ∧
+      ∀ p ∈ e.source, (∀ᶠ x in 𝓝 p.1, β x = 1) →
+        ∀ v w, fderiv 𝕜 e p (-w, v) = J (e p) (fderiv 𝕜 e p (v, w)) := by
+  set G := adaptedNormalBlend ρ J Φ β
+  -- the points where the blend only involves `Φ` where `Φ` is smooth
+  set s₀ : Set (V × V) := (U ×ˢ univ) ∩ ((tsupport β)ᶜ ×ˢ univ ∪ t)
+  have hs₀ : IsOpen s₀ :=
+    (hU.prod isOpen_univ).inter (((isClosed_tsupport β).isOpen_compl.prod isOpen_univ).union ht)
+  have hβt : ∀ p ∈ s₀, p ∉ t → p.1 ∉ tsupport β := by
+    rintro p ⟨-, (⟨hp, -⟩ | hp)⟩ hpt
+    exacts [hp, absurd hp hpt]
+  have hGc : ContinuousOn G s₀ :=
+    (contDiffOn_adaptedNormalBlend hU hs₀ inter_subset_left ht hρ hJ hρΩ hΦ hβ
+      hβt).continuousOn
+  set s := s₀ ∩ G ⁻¹' S
+  have hs : IsOpen s := hGc.isOpen_inter_preimage hs₀ hS
+  have hreal : ∀ x ∈ K, G (x, 0) = ρ x := fun x hx ↦ adaptedNormalBlend_zero <| by
+    by_cases hxβ : x ∈ tsupport β
+    · exact Or.inr (hΦK x hx hxβ).2.1
+    · exact Or.inl (image_eq_zero_of_notMem_tsupport hxβ)
+  have hKs : K ×ˢ {0} ⊆ s := by
+    rintro ⟨x, y⟩ ⟨hx, rfl : y = 0⟩
+    refine ⟨⟨mk_mem_prod (hKU hx) (mem_univ _), ?_⟩, ?_⟩
+    · by_cases hxβ : x ∈ tsupport β
+      · exact Or.inr (hΦK x hx hxβ).1
+      · exact Or.inl (mk_mem_prod hxβ (mem_univ _))
+    · simpa only [mem_preimage, hreal x hx] using hρS hx
+  obtain ⟨e, he, hKe, hes⟩ := exists_partialDiffeomorph_adaptedNormalBlend hn hU hΩ hs
+    (inter_subset_left.trans inter_subset_left) ht hρ hJ hρΩ hΦ hβ
+    (fun p hp ↦ hβt p hp.1) hK hKs hρK hsq hinj htr fun x hx hxβ ↦ (hΦK x hx hxβ).2
+  refine ⟨e, he, hKe, hes.trans (inter_subset_left.trans inter_subset_left), ?_, fun x hx ↦ ?_,
+    fun p hp hpβ v w ↦ ?_⟩
+  · rw [← e.image_source_eq_target]
+    rintro _ ⟨p, hp, rfl⟩
+    rw [he]
+    exact (hes hp).2
+  · have hxU := hU.mem_nhds (hKU hx)
+    have hρx : ContDiffAt 𝕜 1 ρ x := (hρ.contDiffAt hxU).of_le (hn.trans le_self_add)
+    have hJx : ContinuousAt J (ρ x) := hJ.continuousOn.continuousAt (hΩ.mem_nhds (hρΩ (hKU hx)))
+    have hn0 : n ≠ 0 := by rintro rfl; exact absurd hn (by simp)
+    rw [he]
+    exact ⟨hreal x hx, fderiv_adaptedNormalBlend_zero_intertwines hρx hJx
+      ((hβ.contDiffAt hxU).differentiableAt hn0) (fun hxβ ↦ (hΦK x hx hxβ).2) (hsq x hx)⟩
+  · -- where `β = 1` near `p.1` the blend is `Φ` near `p`, and `p ∈ t`
+    have hGΦ : adaptedNormalBlend ρ J Φ β =ᶠ[𝓝 p] Φ :=
+      (continuousAt_fst.eventually hpβ).mono fun q hq ↦ adaptedNormalBlend_of_eq_one hq
+    have hpt : p ∈ t := by
+      obtain ⟨-, (⟨hp', -⟩ | hp')⟩ := (hes hp).1
+      · exact absurd (subset_tsupport β (by simp [hpβ.self_of_nhds])) hp'
+      · exact hp'
+    rw [he, hGΦ.fderiv_eq, hGΦ.eq_of_nhds]
+    exact hΦhol p hpt v w
 
 end Chart
 
