@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
-public import Mathlib.Geometry.Manifold.Diffeomorph
-public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Logic.Equiv.Prod
-import TauCeti.Topology.FiberBundle.Trivialization
 /-!
 # Smoothness after a change of the model fibre
 

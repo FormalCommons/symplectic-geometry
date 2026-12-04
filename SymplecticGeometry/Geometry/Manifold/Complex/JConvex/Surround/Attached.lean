@@ -5,21 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Discs attached J-orthogonally to a domain

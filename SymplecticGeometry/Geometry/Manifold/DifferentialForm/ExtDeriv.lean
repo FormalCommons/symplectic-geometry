@@ -8,11 +8,8 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.ModelSpace
-import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
-import TauCeti.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!

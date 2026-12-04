@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Geometry.Manifold.VectorField.LieBracket
 public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Data.Fin.Tuple.RemoveNth
@@ -15,11 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
-import TauCeti.Geometry.Manifold.MFDeriv.Constancy
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
-import TauCeti.Geometry.Manifold.VectorField.Prod
-import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The exterior derivative on a parameter product

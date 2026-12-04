@@ -8,18 +8,15 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RiemannSphere
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.Defs
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.LerayHirsch
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
-import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.DegreeZero
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.DeRham.DegreeZero
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 import TauCeti.Topology.CWComplex.Classical.Sphere.Basic
-import TauCeti.AlgebraicTopology.Cohomology.DegreeZero
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 import TauCeti.Geometry.Manifold.Topology
 public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
@@ -27,14 +24,8 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.PoincarePairing.Nondegenerate
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Prod
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
-import TauCeti.Geometry.Manifold.DeRham.Integration.Surjective
-import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
-import TauCeti.Geometry.Manifold.DeRham.Wedge
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
-import TauCeti.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
-import TauCeti.Geometry.Manifold.Instances.Icc
-import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 
 /-!
 # De Rham cohomology of oriented 2-sphere bundles

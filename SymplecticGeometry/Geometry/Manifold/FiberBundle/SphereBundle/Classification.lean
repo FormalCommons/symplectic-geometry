@@ -5,31 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
-public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
-public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FrameMap
-public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedPoint
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.ClutchingLineBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Clutching
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Vertical
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.ChernNumber
-import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Principal
 
 /-!

@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeForm.Measure
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
-import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Deriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 

@@ -6,28 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
-public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
-public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.SmoothLoop
-import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.ClutchingLineBundle
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Flow
-public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Morse.BandFlow
-import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import SymplecticGeometry.Geometry.Manifold.Morse.SuperlevelDisc
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
-import TauCeti.Topology.Maps.Proper.Basic
-import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 
 /-!
 # Trivializations of bundles across bands of a function

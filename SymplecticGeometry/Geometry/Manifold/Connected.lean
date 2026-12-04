@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
-public import Mathlib.Order.Interval.Set.OrdConnected
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
-import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Geometry.Manifold.Immersion.Complement
 import SymplecticGeometry.Geometry.Manifold.LocallyFlat.LineComplement
 import SymplecticGeometry.Topology.Closure

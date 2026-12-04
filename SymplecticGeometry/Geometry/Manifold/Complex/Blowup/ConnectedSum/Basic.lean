@@ -5,28 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Euclidean.Inversion.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Model
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Euclidean
 public import TauCeti.Algebra.Group.Fin.Tuple
-public import TauCeti.Geometry.Manifold.ConnectedSum.Basic
 public import TauCeti.Geometry.Manifold.ConnectedSum.Smooth
-public import TauCeti.LinearAlgebra.Projectivization.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
-import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.Projectivization.Map
-import TauCeti.Topology.Algebra.Projectivization
 
 /-!
 # The blowup as a connected sum: the gluing balls and the model

@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ConnectedSum.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.OrientationPreserving
-public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import Mathlib.LinearAlgebra.Complex.Determinant
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Basic
 import TauCeti.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.Connected
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
 # The blowup as an oriented connected sum

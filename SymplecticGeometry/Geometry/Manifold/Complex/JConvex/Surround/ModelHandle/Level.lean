@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
 
-import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 

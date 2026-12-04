@@ -10,7 +10,6 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.VectorField.Chart.Basic
 
 /-!

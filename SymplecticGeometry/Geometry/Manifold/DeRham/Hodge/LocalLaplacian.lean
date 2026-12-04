@@ -8,14 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Chart
 import SymplecticGeometry.Analysis.Calculus.LineDeriv.Transpose
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Basic
-import SymplecticGeometry.Analysis.Normed.Module.Alternating.Uncurry.Fin
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
 import TauCeti.Analysis.Calculus.ContDiff.FDeriv.Apply
 import TauCeti.Analysis.Calculus.SecondDerivative
-import TauCeti.Topology.Algebra.Module.Alternating.Basic
-import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 
 /-!
 # The codifferential and the Hodge Laplacian in a chart

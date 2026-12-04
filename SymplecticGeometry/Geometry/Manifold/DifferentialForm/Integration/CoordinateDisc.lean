@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Chart
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RadialAngularForm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.OpenSubset
-public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Topology.Algebra.Support
 

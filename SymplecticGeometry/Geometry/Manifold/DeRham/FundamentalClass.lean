@@ -5,14 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Manifold.SmoothSingular.TopForm
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Simplex
@@ -21,7 +17,6 @@ import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.Orientation.Simplex
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Chains
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.RelativeCycle
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 
 /-!
 # Integration against the fundamental class of a surface

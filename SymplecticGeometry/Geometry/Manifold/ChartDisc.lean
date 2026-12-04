@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!

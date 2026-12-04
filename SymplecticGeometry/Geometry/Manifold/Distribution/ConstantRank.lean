@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Manifold.RegularValue.Rank
 import SymplecticGeometry.Geometry.Manifold.ConstantRank.Basic
 import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.LineMap
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Curve

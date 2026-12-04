@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BentHandleLeaf
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
-public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso

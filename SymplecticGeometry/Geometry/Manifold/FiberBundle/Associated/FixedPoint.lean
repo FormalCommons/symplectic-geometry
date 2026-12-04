@@ -5,15 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.FiberBundle.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
-public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
-public import TauCeti.Topology.FiberBundle.Associated.Section
-public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
-public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -21,8 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
-import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.Basic
 
 /-!

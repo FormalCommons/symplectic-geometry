@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.LocallyConvex.WithSeminorms

@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # Opposite differentials near the core of the model disc

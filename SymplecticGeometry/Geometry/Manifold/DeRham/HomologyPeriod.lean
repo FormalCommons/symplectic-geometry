@@ -6,13 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
-public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.AlgebraicTopology.Singular.ChainsDesc
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
-import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
 import TauCeti.Geometry.Manifold.DifferentialForm.ParametricIntegral
 

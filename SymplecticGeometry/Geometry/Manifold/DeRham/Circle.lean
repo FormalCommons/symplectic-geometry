@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.AlgebraicTopology.Cohomology.AddCircle
 public import TauCeti.Geometry.Manifold.DeRham.LogDeriv
 public import TauCeti.Geometry.Lie.MaurerCartan
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Analysis.Complex.RadialProjection
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.TensorUnit
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic

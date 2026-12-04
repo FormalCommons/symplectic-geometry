@@ -5,16 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Equivariant.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Graded
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Support
 import TauCeti.Analysis.Calculus.IteratedDeriv.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 import TauCeti.Topology.Algebra.Support

@@ -12,7 +12,6 @@ import SymplecticGeometry.Algebra.BigOperators.List
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.Homeomorph.Prod
 
 /-!

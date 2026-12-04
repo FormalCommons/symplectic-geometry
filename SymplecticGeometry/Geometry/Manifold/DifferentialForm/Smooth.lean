@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 
 /-!
 # Smooth forms: values at a point, bilinear forms of two-forms, function multiples, `0`-forms

@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Restriction
-public import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Analysis.Calculus.ContDiff.FaaDiBruno
 
 /-!

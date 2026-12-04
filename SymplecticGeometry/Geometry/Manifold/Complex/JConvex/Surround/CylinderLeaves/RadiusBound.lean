@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Real.Sqrt
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 
 /-!

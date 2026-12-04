@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweMargin
 
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # The Struwe stretch: monotonicity, its end points and its margin

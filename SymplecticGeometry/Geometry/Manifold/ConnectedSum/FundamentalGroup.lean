@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ChartedSpace
-public import Mathlib.LinearAlgebra.Dimension.Basic
 public import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.PuncturedPlane
 public import TauCeti.AlgebraicTopology.FundamentalGroup.VanKampen.Basic
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Neck
 
-import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import SymplecticGeometry.Geometry.Euclidean.Inversion
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
-import TauCeti.Geometry.Euclidean.Inversion
 import TauCeti.Geometry.Manifold.Connected
 
 /-!

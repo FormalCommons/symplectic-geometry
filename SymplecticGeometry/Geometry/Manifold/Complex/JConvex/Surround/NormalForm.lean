@@ -5,15 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
@@ -30,7 +25,6 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.InnerProductSpace.NormPow
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.Sphere.Restriction
 import TauCeti.Topology.OpenPartialHomeomorph.Composition

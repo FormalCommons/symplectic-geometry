@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
 
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
@@ -19,8 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Analysis.Normed.Module.Complexification
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.LinearAlgebra.FiniteDimensional.Extension
 

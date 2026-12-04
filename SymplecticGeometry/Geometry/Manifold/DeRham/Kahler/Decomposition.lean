@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DeRham.ComplexCoefficients
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Complex
-public import TauCeti.Geometry.Hodge.Decomposition
 public import TauCeti.Geometry.Hodge.Dimension
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable

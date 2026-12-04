@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
 public import TauCeti.Geometry.Manifold.Gluing.Boundary
 public import TauCeti.Topology.Constructions.DoubleAlong.Separation
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
-public import TauCeti.Geometry.Manifold.Boundary.Interior
 import Mathlib.Algebra.Order.Interval.Set.Group
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts

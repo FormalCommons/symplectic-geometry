@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import Mathlib.Topology.Covering.Quotient
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
-public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Geometry.Manifold.Degree.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.Instances.Torus
 import all TauCeti.Geometry.Manifold.Instances.Torus
 import SymplecticGeometry.AlgebraicTopology.Cohomology.CompactSupport.Duality.CupPairing
@@ -21,10 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.Instances.EuclideanProd
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Topology.Circle.PowerCover
-import TauCeti.Geometry.Manifold.Degree.Homological
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
-import TauCeti.Geometry.Manifold.Instances.EuclideanProd
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 
 /-!

@@ -7,9 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
-import TauCeti.Geometry.Manifold.Instances.Icc
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Riemannian.Interval.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 

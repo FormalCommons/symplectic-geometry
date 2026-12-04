@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.AddCircle
-public import TauCeti.Geometry.Manifold.Orientation.TopForm
 public import TauCeti.LinearAlgebra.Determinant.Prod
 
 /-!

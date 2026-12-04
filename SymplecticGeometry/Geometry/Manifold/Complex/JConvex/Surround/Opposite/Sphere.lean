@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Normed.Module.Convex
 import SymplecticGeometry.Analysis.Normed.Module.NegSMul
 
 /-!

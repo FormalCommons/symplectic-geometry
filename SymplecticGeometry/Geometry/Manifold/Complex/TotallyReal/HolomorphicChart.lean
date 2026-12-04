@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
-public import Mathlib.Analysis.Complex.Basic
 public import SymplecticGeometry.Analysis.Complex.Pi
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexExtension
 import TauCeti.Geometry.Manifold.Complex.Analytic

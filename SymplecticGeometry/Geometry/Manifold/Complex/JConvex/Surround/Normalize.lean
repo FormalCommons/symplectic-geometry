@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 

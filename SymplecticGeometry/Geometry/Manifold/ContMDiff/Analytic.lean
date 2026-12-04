@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.Analysis.Analytic.Within
-import Mathlib.Analysis.Calculus.ContDiff.Defs
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!

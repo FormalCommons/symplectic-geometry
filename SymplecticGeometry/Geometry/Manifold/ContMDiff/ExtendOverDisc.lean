@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Topology.Sets.Annulus

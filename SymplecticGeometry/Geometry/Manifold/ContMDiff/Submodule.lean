@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-public import Mathlib.Topology.Algebra.Module.Complement
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!

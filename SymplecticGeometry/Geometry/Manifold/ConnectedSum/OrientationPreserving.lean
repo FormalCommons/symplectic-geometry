@@ -13,8 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Orientation
 import TauCeti.Analysis.InnerProductSpace.Reflection
-import TauCeti.Geometry.Euclidean.Inversion
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 /-!

@@ -9,9 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Foliation.LeafSpace.Basic
 public import TauCeti.Geometry.Manifold.Gluing.Basic
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.RegularValue
 import TauCeti.Geometry.Manifold.Submersion.Split
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Foliation.Transport
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens

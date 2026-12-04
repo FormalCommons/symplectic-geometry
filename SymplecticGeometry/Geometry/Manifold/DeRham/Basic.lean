@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.ComplexCoefficients
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
-public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import TauCeti.Geometry.Manifold.DeRham.Wedge
 
 /-!

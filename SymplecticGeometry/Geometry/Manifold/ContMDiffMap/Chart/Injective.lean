@@ -6,13 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
-public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Maps close to an injective immersion are injective

@@ -7,15 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
-public import Mathlib.LinearAlgebra.Complex.Orientation
 import TauCeti.Analysis.Calculus.Deriv.Const
 import TauCeti.Analysis.InnerProductSpace.NormPow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Integral.PolarCoord
-import TauCeti.MeasureTheory.Measure.Haar.OfBasis
 import TauCeti.Topology.Algebra.Support
-import Mathlib.Data.Fin.Tuple.Reflection
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 
 /-!
