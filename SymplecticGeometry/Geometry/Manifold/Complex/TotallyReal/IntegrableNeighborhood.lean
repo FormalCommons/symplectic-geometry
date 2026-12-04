@@ -84,6 +84,15 @@ of a constant structure
 and on `U \ Z₁` for every open `U` on which `J₁` is integrable, where it is `J₁`; the two
 combine by `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
 
+Last, a disc `ρ : V → W` that is maximal totally real for `J₁` stays so for `J₁'`. Over `P`
+the weight is `1` near `ρ x = G (x, 0)`, so `J₁' = J_G` there, and the differential of `G`
+carries the first factor `V × {0}`, maximal totally real for the standard structure (Tau Ceti's
+`TauCeti.Submodule.isMaximalTotallyReal_prod_top_bot_skewSwap`), to the image of `dρ`. Off `P`
+the point `ρ x` is not in `Z₁`: where `ρ x = G (x, 0)`, because `G` is injective on its
+source; elsewhere, because the support of the weight is taken away from the compact image under
+`ρ` of the rest of the disc, which misses the image of the compact set where the weight is `1`
+since `ρ` is injective. There `J₁' = J₁`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM`: maps
@@ -110,6 +119,12 @@ combine by `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
   `J₁' = J₁` off `Z₁`.
 * `SymplecticGeometry.isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise`:
   `J₁'` is integrable on every open set inside `interior {κ = 1} ∪ (U \ Z₁)`.
+* `SymplecticGeometry.isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl`:
+  the image of `V × {0}` under `dG` is maximal totally real for `J_G`.
+* `SymplecticGeometry.exists_isIntegrable_isMaximalTotallyReal_range_cayleyCutoff`: the
+  structure `J₁'`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
+  image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, and for
+  which the disc is maximal totally real.
 
 ## References
 
