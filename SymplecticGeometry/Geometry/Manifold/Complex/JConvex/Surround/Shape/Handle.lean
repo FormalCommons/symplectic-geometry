@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 import SymplecticGeometry.Topology.Order.Compact
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
 # Handles around the model disc
@@ -18,6 +19,9 @@ around `ι₀ (closedBall 0 1)`.
 
 * `SymplecticGeometry.isCompact_setOfPred_shape_le`: the sets `{t ≤ a, s ≤ b}` are compact;
 * `SymplecticGeometry.setOfPred_shape_le_subset_setOfPred_shape_le`: the handles grow with `γ`;
+* `SymplecticGeometry.exists_contDiff_cutoff_setOfPred_shape_le`: a smooth cutoff, `1` near one
+  handle, with compact support in a wider one (from Tau Ceti's
+  `IsCompact.exists_contDiff_cutoff_eventuallyEq_one`);
 * `SymplecticGeometry.iInter_setOfPred_shape_le_eq`: the intersection of the handles for
   `0 < γ < 1` is the model disc `ι₀ (closedBall 0 1)`.
 
@@ -67,7 +71,7 @@ variable {k m : ℕ}
 
 section Handle
 
-open Filter Metric Set
+open Filter Metric Set Topology
 
 /-- The sets `{p | t p ≤ a ∧ s p ≤ b}` of the shape coordinates `(s, t) = shape p` are compact. -/
 theorem isCompact_setOfPred_shape_le (a b : ℝ) :
@@ -95,6 +99,26 @@ theorem setOfPred_shape_le_subset_setOfPred_shape_le {a b : ℝ} (ha : 0 ≤ a) 
       (shape p).2 ≤ a ^ 2 ∧ (shape p).1 ≤ (1 + a) ^ 2} ⊆
       {p | (shape p).2 ≤ b ^ 2 ∧ (shape p).1 ≤ (1 + b) ^ 2} :=
   fun _ hp ↦ ⟨hp.1.trans (by gcongr), hp.2.trans (by gcongr)⟩
+
+/-- **A cutoff between two handles.** For `0 ≤ γ < γ'` there is a smooth function with values in
+`[0, 1]` that is `1` near every point of the handle of width `γ` and whose support is compact and
+lies in the handle of width `γ'`. -/
+theorem exists_contDiff_cutoff_setOfPred_shape_le {γ γ' : ℝ} (hγ : 0 ≤ γ) (hγγ' : γ < γ') :
+    ∃ β : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ ∞ β ∧
+      range β ⊆ Icc 0 1 ∧
+      (∀ p ∈ {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}, ∀ᶠ q in 𝓝 p, β q = 1) ∧
+      HasCompactSupport β ∧
+      tsupport β ⊆ {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} := by
+  have hc := continuous_shape (k := k) (m := m)
+  obtain ⟨β, hβ, hβ01, hβ1, hβc, hβs⟩ :=
+    (isCompact_setOfPred_shape_le (k := k) (m := m) (γ ^ 2)
+      ((1 + γ) ^ 2)).exists_contDiff_cutoff_eventuallyEq_one
+      (U := {q | (shape q).2 < γ' ^ 2 ∧ (shape q).1 < (1 + γ') ^ 2})
+      ((isOpen_lt (continuous_snd.comp hc) continuous_const).inter
+        (isOpen_lt (continuous_fst.comp hc) continuous_const))
+      (fun p hp ↦ ⟨hp.1.trans_lt (pow_lt_pow_left₀ hγγ' hγ two_ne_zero),
+        hp.2.trans_lt (pow_lt_pow_left₀ (by linarith) (by linarith) two_ne_zero)⟩)
+  exact ⟨β, hβ, hβ01, hβ1, hβc, fun p hp ↦ ⟨(hβs hp).1.le, (hβs hp).2.le⟩⟩
 
 /-- The handles `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}` for `0 < γ < 1` have the model disc
 `ι₀ (closedBall 0 1)` as their intersection. -/

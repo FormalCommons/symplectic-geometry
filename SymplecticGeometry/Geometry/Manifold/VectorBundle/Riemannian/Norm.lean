@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -28,15 +29,15 @@ In the same way, for a `C^1` metric, the norm of a map differentiable at a point
 not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
 `MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`, and
 dividing such a map by its norm gives a map differentiable there
-(`MDifferentiableWithinAt.inv_norm_smul_bundle`, `MDifferentiableAt.inv_norm_smul_bundle`),
+(`MDifferentiableWithinAt.normalize_bundle`, `MDifferentiableAt.normalize_bundle`),
 by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_totalSpace` from
 `SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
-(`ContMDiffWithinAt.inv_norm_smul_bundle` and its variants), by Tau Ceti's
+(`ContMDiffWithinAt.normalize_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.
 
-Near a point where a section `t` is `C^n` and does not vanish, `‖t‖⁻¹ • t` has norm one
-(`Bundle.eventually_norm_inv_norm_smul_eq_one`), a case of
+Near a point where a section `t` is `C^n` and does not vanish, `normalize t` has norm one
+(`Bundle.eventually_norm_normalize_eq_one`), a case of
 `ContinuousAt.eventually_norm_normalize_eq_one` from
 `SymplecticGeometry.Analysis.Normed.Module.Normalize`. For a `C^n` section `t` of such a bundle,
 the points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
@@ -161,36 +162,40 @@ theorem ContMDiff.norm_bundle
 
 /-- Dividing a map into a Riemannian bundle that is `C^n` within a set at a point where it does
 not vanish by its norm gives a map that is `C^n` within that set there. -/
-theorem ContMDiffWithinAt.inv_norm_smul_bundle
+theorem ContMDiffWithinAt.normalize_bundle
     (hv : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) s x)
     (hx : v x ≠ 0) :
     ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n
-      (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) s x :=
-  ((hv.norm_bundle hx).inv₀ (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) s x := by
+  simp_rw [NormedSpace.normalize.eq_1]
+  exact ((hv.norm_bundle hx).inv₀ (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
 
 /-- Dividing a map into a Riemannian bundle that is `C^n` at a point where it does not vanish by
 its norm gives a map that is `C^n` there. -/
-theorem ContMDiffAt.inv_norm_smul_bundle
+theorem ContMDiffAt.normalize_bundle
     (hv : ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) x)
     (hx : v x ≠ 0) :
-    ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) x :=
-  ContMDiffWithinAt.inv_norm_smul_bundle hv hx
+    ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) x :=
+  ContMDiffWithinAt.normalize_bundle hv hx
 
 /-- Dividing a map into a Riemannian bundle that is `C^n` on a set where it does not vanish by
 its norm gives a map that is `C^n` there. -/
-theorem ContMDiffOn.inv_norm_smul_bundle
+theorem ContMDiffOn.normalize_bundle
     (hv : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) s)
     (hs : ∀ x ∈ s, v x ≠ 0) :
-    ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) s :=
-  fun x hx ↦ (hv x hx).inv_norm_smul_bundle (hs x hx)
+    ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) s :=
+  fun x hx ↦ (hv x hx).normalize_bundle (hs x hx)
 
 /-- Dividing a nowhere-vanishing `C^n` map into a Riemannian bundle by its norm gives a `C^n`
 map. -/
-theorem ContMDiff.inv_norm_smul_bundle
+theorem ContMDiff.normalize_bundle
     (hv : ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)))
     (h : ∀ x, v x ≠ 0) :
-    ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) :=
-  fun x ↦ (hv x).inv_norm_smul_bundle (h x)
+    ContMDiff IM (IB.prod 𝓘(ℝ, F)) n
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) :=
+  fun x ↦ (hv x).normalize_bundle (h x)
 
 section MDifferentiable
 
@@ -217,21 +222,23 @@ theorem MDifferentiableAt.norm_bundle
 
 /-- Dividing a map into a Riemannian bundle that is differentiable within a set at a point where
 it does not vanish by its norm gives a map that is differentiable within that set there. -/
-theorem MDifferentiableWithinAt.inv_norm_smul_bundle
+theorem MDifferentiableWithinAt.normalize_bundle
     (hv : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) s x)
     (hx : v x ≠ 0) :
     MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F))
-      (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) s x :=
-  ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) s x := by
+  simp_rw [NormedSpace.normalize.eq_1]
+  exact ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
 
 /-- Dividing a map into a Riemannian bundle that is differentiable at a point where it does not
 vanish by its norm gives a map that is differentiable there. -/
-theorem MDifferentiableAt.inv_norm_smul_bundle
+theorem MDifferentiableAt.normalize_bundle
     (hv : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) x)
     (hx : v x ≠ 0) :
     MDifferentiableAt IM (IB.prod 𝓘(ℝ, F))
-      (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) x :=
-  ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
+      (fun m ↦ ((NormedSpace.normalize (v m) : E (b m)) : TotalSpace F E)) x := by
+  rw [← mdifferentiableWithinAt_univ] at hv ⊢
+  exact hv.normalize_bundle hx
 
 /-- In a Riemannian bundle with a `C¹` metric, the derivative of the squared fibre norm at a
 point `⟨b, y⟩` of the total space, applied to the image of a fibre vector `w` under the
@@ -300,12 +307,11 @@ theorem coe_nonzeroOpens
   (rfl)
 
 /-- Near a point `y` where a section `t` of a Riemannian bundle is `C^n` and does not vanish,
-the section `‖t‖⁻¹ • t` has norm one. -/
-theorem eventually_norm_inv_norm_smul_eq_one {y : B}
+the section `NormedSpace.normalize t` has norm one. -/
+theorem eventually_norm_normalize_eq_one {y : B}
     (ht : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun y ↦ TotalSpace.mk' F y (t y)) y)
-    (hy : t y ≠ 0) : ∀ᶠ z in nhds y, ‖‖t z‖⁻¹ • t z‖ = 1 :=
-  ((ht.norm_bundle hy).continuousAt.eventually_norm_normalize_eq_one hy).mono fun _ h ↦ by
-    rwa [NormedSpace.normalize.eq_1] at h
+    (hy : t y ≠ 0) : ∀ᶠ z in nhds y, ‖NormedSpace.normalize (t z)‖ = 1 :=
+  (ht.norm_bundle hy).continuousAt.eventually_norm_normalize_eq_one hy
 
 /-- For a `C^n` section `t` of a Riemannian bundle, the function `y ↦ log ‖t y‖²` as a `C^n`
 function on the open set `nonzeroOpens ht` where `t` does not vanish. -/

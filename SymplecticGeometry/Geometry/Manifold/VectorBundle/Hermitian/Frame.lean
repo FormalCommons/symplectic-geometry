@@ -30,7 +30,7 @@ that are orthonormal at every point, and ways to build them.
   step of Tau Ceti's proof of
   `Bundle.ContMDiffRiemannianMetric.exists_orthonormal_contMDiffSection_of_finrank_lt`
   (`TauCeti/Geometry/Manifold/VectorBundle/Riemannian/LineSplitting.lean`); the map `u / ‖u‖`
-  is made smooth by `ContMDiff.inv_norm_smul_bundle`.
+  is made smooth by `ContMDiff.normalize_bundle`.
 * `Bundle.exists_unitary_trivialization_of_orthonormal`: a smooth family `s` that is a unitary
   basis of every fibre over an open set `U` gives, for any complex basis `b` of the model fibre,
   a trivialization over `U` in the smooth maximal atlas whose map on each fibre, read in the
@@ -108,8 +108,8 @@ theorem Bundle.contMDiff_and_orthonormal_vecCons_of_inner_eq_zero
   refine ⟨fun i ↦ ?_, fun x ↦ ?_⟩
   · induction i using Fin.cases with
     | zero =>
-      refine (hu.inv_norm_smul_bundle hu₀).congr fun x ↦ ?_
-      rw [Matrix.cons_val_zero, RCLike.real_smul_eq_coe_smul (K := ℂ)]
+      refine (hu.normalize_bundle hu₀).congr fun x ↦ ?_
+      rw [Matrix.cons_val_zero, NormedSpace.normalize.eq_1, RCLike.real_smul_eq_coe_smul (K := ℂ)]
       -- The two sides differ only in the instance path by which scalar multiplication by `ℂ` is
       -- found, which `rw` does not see through.
       rfl
@@ -209,9 +209,10 @@ theorem ContMDiffWithinAt.gramSchmidtNormed_bundle_complex (j : ι)
   have hg := ContMDiffWithinAt.gramSchmidt_bundle_complex j hv (hli.mono Iio_subset_Iic_self)
   have h0 : gramSchmidt ℂ (fun i ↦ v i x) j ≠ 0 := gramSchmidt_ne_zero_coe j hli
   have heq (m : M) : gramSchmidtNormed ℂ (fun i ↦ v i m) j =
-      ‖gramSchmidt ℂ (fun i ↦ v i m) j‖⁻¹ • gramSchmidt ℂ (fun i ↦ v i m) j := by
-    rw [gramSchmidtNormed, RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_inv]
-  refine (hg.inv_norm_smul_bundle h0).congr (fun m _ ↦ ?_) ?_ <;>
+      NormedSpace.normalize (gramSchmidt ℂ (fun i ↦ v i m) j) := by
+    rw [gramSchmidtNormed, NormedSpace.normalize.eq_1, RCLike.real_smul_eq_coe_smul (K := ℂ),
+      RCLike.ofReal_inv]
+  refine (hg.normalize_bundle h0).congr (fun m _ ↦ ?_) ?_ <;>
     exact congrArg (TotalSpace.mk (b _)) (heq _)
 
 /-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product

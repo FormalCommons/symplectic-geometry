@@ -586,7 +586,7 @@ theorem exists_partialDiffeomorph_momentNormSq_eq_eval (hσc : σ.IsClosed)
     (hs.contMDiffAt.continuousAt.preimage_mem_nhds
       (r.open_source.mem_nhds hval.localInverse_mem_source))
   have ht : IsOpen (e₀.source ∩ e₀ ⁻¹' t) :=
-    e₀.toOpenPartialHomeomorph.isOpen_inter_preimage isOpen_interior
+    e₀.isOpen_inter_preimage isOpen_interior
   let L := toEuclidean (E := 𝔠 × (A × V))
   let e := (e₀.restrOpen _ ht).trans (L.toPartialDiffeomorph (n := ∞))
   have he : ∀ y, y ∈ e.source ↔ y ∈ e₀.source ∧ e₀ y ∈ t := fun y ↦ by

@@ -31,6 +31,9 @@ critical set.
 The same isolation makes the critical set of a Morse function discrete
 (`TauCeti.IsMorse.isDiscrete_criticalPoints`).
 
+A function with no critical point in `f ⁻¹' t` has none in `f ⁻¹' s` for `s ⊆ t`
+(`TauCeti.criticalPoints_inter_preimage_eq_empty_of_subset`).
+
 By the chain rule, if `φ y` is a critical point of `f` and `f` and `φ` are differentiable there,
 then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
 
@@ -71,6 +74,12 @@ theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criti
   isDiscrete_iff_nhdsNE.2 fun _ hx ↦ inf_principal_eq_bot.2
     (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
       hx).eventually_notMem_criticalPoints
+
+omit [IsManifold I 1 M] in
+/-- If `f` has no critical point in `f ⁻¹' t`, then it has none in `f ⁻¹' s` for `s ⊆ t`. -/
+theorem criticalPoints_inter_preimage_eq_empty_of_subset {s t : Set ℝ} (hst : s ⊆ t)
+    (hc : criticalPoints I f ∩ f ⁻¹' t = ∅) : criticalPoints I f ∩ f ⁻¹' s = ∅ :=
+  eq_empty_of_subset (inter_subset_inter_right _ (preimage_mono hst)) hc
 
 omit [IsManifold I 1 M] in
 /-- If `φ y` is a critical point of `f`, where `f` is differentiable, and `φ` is differentiable

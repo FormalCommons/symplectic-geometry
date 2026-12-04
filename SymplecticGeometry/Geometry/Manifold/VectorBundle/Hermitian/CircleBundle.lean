@@ -828,9 +828,9 @@ theorem contMDiffOn_normalizedFrame {b : M → B} {s : ∀ m, V (b m)} {U : Set 
     (h0 : ∀ m ∈ U, s m ≠ 0) :
     ContMDiffOn IM (I.prod (𝓡 1)) n (fun m ↦ ManifoldTotalSpace.homeomorph Circle
       (Fiber ℂ F V ℂ) ⟨b m, normalizedFrame (F := F) (s m)⟩) U := by
-  refine (contMDiffOn_circleFiber_iff hU _).2 ((hs.inv_norm_smul_bundle h0).congr fun m hm ↦ ?_)
-  rw [frame_normalizedFrame_one (h0 m hm), ← Complex.ofReal_inv, ← Complex.coe_algebraMap,
-    algebraMap_smul]
+  refine (contMDiffOn_circleFiber_iff hU _).2 ((hs.normalize_bundle h0).congr fun m hm ↦ ?_)
+  rw [frame_normalizedFrame_one (h0 m hm), NormedSpace.normalize.eq_1, ← Complex.ofReal_inv,
+    ← Complex.coe_algebraMap, algebraMap_smul]
 
 section NormalizedFrameMap
 

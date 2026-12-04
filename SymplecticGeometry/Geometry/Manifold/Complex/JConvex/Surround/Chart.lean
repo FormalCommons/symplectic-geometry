@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -435,7 +436,7 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
   set κ := extChartAt 𝓘(ℝ, E) (Φ₀ p₀)
   set S₀ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source
   have hS₀ : IsOpen S₀ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
   -- `h`: `Φ₀` read in the chart `κ` and in the coordinates of `L`.
   set h : EuclideanSpace ℂ (Fin k ⊕ Fin m) → E := κ ∘ Φ₀ ∘ Lr.symm
   have hh : ContDiffOn ℝ ∞ h (Lr.symm ⁻¹' S₀) :=
@@ -616,7 +617,7 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
   set e := complexEuclideanEquivRealProd (Fin k ⊕ Fin m)
   set S₁ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₁).source
   have hS₁ : IsOpen S₁ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E x₁).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E x₁).open_source
   -- `h₁`: `Φ₀` read in the chart at `x₁`.
   set h₁ := extChartAt 𝓘(ℝ, E) x₁ ∘ Φ₀
   have hh₁ : ContDiffOn ℝ ∞ h₁ S₁ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp x₁
@@ -1006,7 +1007,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
   set κ := extChartAt 𝓘(ℝ, E) (Φ₀ p₀)
   set S₀ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source
   have hS₀ : IsOpen S₀ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
   have hh : ContDiffOn ℝ ∞ (fun y ↦ κ (Φ₀ y)) S₀ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp _
   -- Near `p₀`, `G'` agrees with the local map `G x₀` to order `N + 2`.
   obtain ⟨Cg, hCg⟩ := hG'b x₀ {p₀} isCompact_singleton
@@ -1043,7 +1044,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
     fun p hp ↦ ?_⟩
   · refine (((isOpen_interior.preimage EuclideanSpace.sumEquivProd.symm.continuous).inter
       (isOpen_lt hw continuous_const)).inter
-      (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E _).open_source)).mem_nhds
+      (Φ.isOpen_inter_preimage (chartAt E _).open_source)).mem_nhds
       ⟨⟨mem_interior_iff_mem_nhds.2 hUE, ?_⟩, hsrc' (mem_range_self x₀), mem_chart_source E _⟩
     simp only [mem_ofPred_eq, w]
     exact (norm_eq_zero.2 (hreal x₀)).trans_lt zero_lt_one

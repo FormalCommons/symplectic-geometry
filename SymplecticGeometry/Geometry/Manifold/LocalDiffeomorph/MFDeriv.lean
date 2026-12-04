@@ -418,7 +418,7 @@ theorem differentiableAt_chartAt_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) �
     DifferentiableAt 𝕜 (chartAt E x ∘ Φ) p :=
   have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
     simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp x
-  (h.contDiffAt ((Φ.toOpenPartialHomeomorph.isOpen_inter_preimage
+  (h.contDiffAt ((Φ.isOpen_inter_preimage
     (chartAt E x).open_source).mem_nhds ⟨hp, hx⟩)).differentiableAt one_ne_zero
 
 /-- For a `C^n` partial diffeomorphism `Φ` from a normed space to `M'`, `1 ≤ n`, the map
@@ -486,7 +486,7 @@ target of `Φ` in the source of the chart at `x`. -/
 theorem continuousAt_fderiv_chartAt_comp_symm (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n)
     (hn : 1 ≤ n) {y : M'} (hy : y ∈ Φ.target) {x : M'} (hx : y ∈ (chartAt E x).source) :
     ContinuousAt (fun z ↦ fderiv 𝕜 (chartAt E x ∘ Φ) (Φ.symm z)) y := by
-  have ho := Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E x).open_source
+  have ho := Φ.isOpen_inter_preimage (chartAt E x).open_source
   have hmem : Φ.symm y ∈ Φ.source ∩ Φ ⁻¹' (chartAt E x).source :=
     ⟨Φ.map_target hy, by rwa [Set.mem_preimage, Φ.right_inv hy]⟩
   have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by

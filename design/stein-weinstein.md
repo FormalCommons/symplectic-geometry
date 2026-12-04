@@ -13527,8 +13527,9 @@ containing `ι '' closedBall 0 1`:
     and `hC` be as in *The chart before the open set*. There are
     `σ` and `Φ` as `exists_normalForm` gives them for `O = univ` and
     `N = 8`, with `dΦ 0 (0, w) ∈ C`, and then, for every open set `U`
-    containing `ι '' closedBall 0 1`:
-    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U`,
+    containing `ι '' closedBall 0 1` and every open set `U₁` containing
+    `ι '' sphere 0 1`:
+    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U ∩ U₁`,
       with the radial factor `τ`;
       of their properties the statement keeps that `τ` is smooth,
       positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
@@ -13591,7 +13592,7 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `N = 8` and then `U`, so that `Φ` has
+       for `O = univ`, `N = 8` and then `U ∩ U₁`, so that `Φ` has
        `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
@@ -14109,9 +14110,10 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
-    does, and then, for every open `U ⊇ ι '' closedBall 0 1`, the rest
-    of its conclusions. Its steps 2–7 run after `U`, as now. Among the
-    properties of `Ψ` it keeps are the two signs of 14d8g.
+    does, and then, for every open `U ⊇ ι '' closedBall 0 1` and every
+    open `U₁ ⊇ ι '' sphere 0 1`, the rest of its conclusions, with
+    `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7 run after `U`, as now.
+    Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
@@ -14337,7 +14339,7 @@ core itself, rescaled, which is what makes it smooth there. Two rows:
   with no critical point of `f` in `f ⁻¹' Ico c' (f p)`:
 
   ```lean
-  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_sub_mul_norm_sq :
+  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq :
       ∃ (ι : F → M) (r : ℝ), IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι ∧ ι 0 = p ∧ 1 < r ∧
         ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
         (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧
@@ -15255,8 +15257,10 @@ and near the collar it is the lower Stein germ, with `θ = φ` and
 outside a bounded interval that it names (18d's and 18f5's thickenings,
 19i3's `(a, c₄)`), and the steps after 18d are fixed on
 `{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
-`φ` below `-3 * ε` and above the largest of these bounds, which row 20
-can place by its choice of `ε` and `T`. 16d, Gray's theorem and
+`φ` below `-3 * ε` and above the largest of these bounds. These
+barriers serve the finitely many steps of issue 19, not row 20's
+induction (the bullet *The barriers*, under *Across one critical
+level*, and item 1 of #14119). 16d, Gray's theorem and
 Corollary 12.3 are not used across one critical level; row 20 needs no
 identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
 since the next step starts from the end structure (*Across one critical
@@ -16336,9 +16340,15 @@ these conclusions as follows.
   an open set, and on `K` its values lie in `(a, b')` for `b'` above the
   maximum of the family on the compact `unitInterval × K` and of `f` on
   `K`. So a regular barrier of `fun _ ↦ f` whose terms avoid `(a, b')`
-  is one of the homotopy, and the steps of row 20 glue by `.trans` at
-  such levels: `a` is chosen, `b'` is given (*Barriers*, under *Normal
-  forms of homotopies*).
+  is one of the homotopy. Finitely many homotopies, such as steps 1–9
+  below, glue by `.trans` at a level that is such a barrier for each of
+  them: `a` is chosen, `b'` is given (*Barriers*, under *Normal forms of
+  homotopies*). This does not reach row 20's induction, which has
+  infinitely many steps: nothing bounds `b'`, which can lie above the
+  next critical values of `f`, so after some step a level may be a
+  barrier of no later step, and nothing says that the steps stabilize
+  on compact sets. Row 20 needs the bound of the changes below `b`
+  (item 1 of #14119), which the statement above does not give.
 - *The next step.* Every critical point of `ft 1` is one of `f`, and
   those in `{ft 1 ≤ c}` are `p` and those below `l`; so `{ft 1 ≤ c}`
   is the lower Stein germ of the next step, for `ft 1` and `J'`, with
@@ -16453,8 +16463,47 @@ and `θ ≥ -2 * ε` where `fE ≥ -2 * ε`). The last holds because a point
 `{ψ' < -2 * ε} = {φ < -2 * ε}`, which is invariant under the backward
 flow of `S` and lies in `O`, so the orbit of length `T` that defines `h`
 stays where `E = S`. The critical points: 18d moves no zero of the field off `p` in its `U`, 18f5
-keeps the critical points, and 19i3 keeps the field. Steps 1–9 glue by
-`IsWeinsteinHomotopy.trans` at the barriers above.
+keeps the critical points, and 19i3 keeps the field. Steps 1–9, which
+are finitely many, glue by `IsWeinsteinHomotopy.trans` at the barriers
+above; this says nothing of the infinitely many steps of row 20.
+
+*Why steps 8 and 9 do not keep the changes below `b`.* In positive
+dimension, two facts show that some choice of `T`, `c₁` and `c₂` in
+these steps gives `∀ t, ft t '' K ⊆ Ioo a b` only if
+`vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}` for some `c₁` in
+`(f p, min c₀ b)`. No choice of `T` helps, and rows 19h5 and 19h6 give
+no such inequality, so the design as it stands has no route to the
+bound. (In dimension zero the constant homotopy gives it.)
+
+1. *The end function is forced.* Rows 19i2 and 19i3 leave the form and
+   the field at those of `E`. If, for one integrable structure, the
+   Stein structures of two functions `g` and `g'` have the same form and
+   field, their Liouville forms `ι_X ω = -d^c g = -d^c g'` agree, so
+   `d (g - g') ∘ J = 0`, and `g - g'` is locally constant. So the end
+   function on the Stein sublevel is `θ = ψ' ∘ h`, up to a constant,
+   and only the choices of `T`, `c₁` and `c₂` are left.
+2. *Volume.* Assume the bound, in positive dimension. Then `K` lies in
+   `{a < f < b}` (take `t = 0`), so the end structure equals `(ω, X, f)`
+   on an open set around `{f ≥ b}`. Every Weinstein structure is exact,
+   with primitive `ι_X ω`, since `ω` is closed and `L_X ω = ω`, and the
+   two primitives agree near `{f = b}`. As `{f ≤ b}` is compact with the
+   regular boundary `{f = b}`, Stokes gives it the same volume for the
+   end form `ωE` and for `ω`. The level `{f = b}` is not empty, since
+   each component of `M` that meets `{f ≤ b}` is noncompact (no closed
+   manifold of positive dimension has an exact symplectic form) and
+   `f` is proper, and near it `ft 1 = f > c₁`; so the sublevel
+   `{ft 1 ≤ c₁} = {θ ≤ c₁}` misses a nonempty open part of `{f < b}`.
+   By row 19i2, `h` maps `{θ ≤ c₁}` onto `{ψ' ≤ c₁}` with
+   `h^* λS = λE`, so it keeps the volume. Together:
+   `vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}`. The function `ψ'` and its
+   form come from rows 19h5 and 19h6, which give no such inequality,
+   and the left side does not depend on `T`, though it does depend on
+   `c₁`.
+
+So unless that inequality is proved, a design that keeps the changes
+below `b` changes the form or the field inside `{a < f < b}`, and not
+only the function as 19i3 does. Row 19's
+statement and steps stay as above until #14128 changes them.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
 with the list of where it agrees with what, are row 19k
@@ -16919,7 +16968,8 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   point, the reading of `u` has weak `∂̄` equal to the reading of `f`,
   against smooth test functions compactly supported in the chart's image
   of `Ω`, for Lebesgue measure. API: `mem_graph_weakDbar_iff`,
-  `isClosed_weakDbar` (convergence in `μ_ψ` gives convergence in `L¹` on
+  `isClosed_weakDbar` (in `Dbar/Closed.lean`; convergence in `μ_ψ` gives
+  convergence in `L¹` on
   compact sets of the charts, since the weight and the volume density
   are bounded above and below there), `dense_domain_weakDbar`
   (compactly supported smooth functions), `weakDbar_apply_of_contMDiffOn`
@@ -17433,7 +17483,7 @@ statements hold vacuously. `k = 0` is excluded: the unit section then
 gives `dβ = 0`, no primitive of `σ`, and `Z` may be empty.
 
 **Normalisation.** Write `c = (2 * π * k)⁻¹`. On the complement, the unit
-section `u = ‖s‖⁻¹ • s` (`contMDiff_inv_norm_smul_and_norm_eq_one`) has
+section `u = normalize s` (`contMDiff_normalize_and_norm_eq_one`) has
 `D_k u = (i β) • u` with `dβ = k F_α = -2πk σ`
 (`exists_powerConnection_eq_smul_of_norm_eq_one`,
 `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`), so

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Distance
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
@@ -157,7 +158,7 @@ theorem mapsTo_of_mul_pathELength_lt [T2Space M] [ProperSpace F]
     MapsTo γ (Icc 0 1) (φ.source ∩ φ ⁻¹' ball (φ x) R) := by
   set W := φ.source ∩ φ ⁻¹' ball (φ x) R
   have hW : IsOpen W :=
-    φ.toOpenPartialHomeomorph.isOpen_inter_preimage isOpen_ball
+    φ.isOpen_inter_preimage isOpen_ball
   set r := (C * Manifold.pathELength I γ 0 1).toReal
   have hr : C * Manifold.pathELength I γ 0 1 = ENNReal.ofReal r :=
     (ENNReal.ofReal_toReal (hlt.trans ENNReal.ofReal_lt_top).ne).symm
@@ -171,7 +172,8 @@ theorem mapsTo_of_mul_pathELength_lt [T2Space M] [ProperSpace F]
   have hKW : K ⊆ W := by
     rintro _ ⟨w, hw, rfl⟩
     have hwt := hR (hKball hw)
-    exact ⟨φ.map_target hwt, by rw [mem_preimage, φ.right_inv hwt]; exact hKball hw⟩
+    exact ⟨φ.map_target hwt, by
+      rw [mem_preimage, φ.toPartialEquiv.right_inv hwt]; exact hKball hw⟩
   -- A path that stays in `W` up to time `t` lies in `K` at time `t`.
   have hstay : ∀ t ∈ Icc (0 : ℝ) 1, (∀ u ∈ Icc 0 t, γ u ∈ W) → γ t ∈ K := by
     intro t ht hγW
@@ -224,7 +226,8 @@ theorem ofReal_norm_sub_le_mul_riemannianEDist [T2Space M] [ProperSpace F]
       (hlt.trans_le (ENNReal.ofReal_le_ofReal (mem_ball_iff_norm.1 hz).le))
     have h1 := enorm_sub_le_mul_pathELength_of_forall_mem φ hn hC hγ0 hγ
       ⟨zero_le_one, le_rfl⟩ fun u hu ↦ hW ⟨hu.1, hu.2⟩
-    rw [hγ1, PartialDiffeomorph.symm_toPartialEquiv, φ.right_inv (hR hz), ← ofReal_norm] at h1
+    rw [hγ1, PartialDiffeomorph.symm_toPartialEquiv, φ.toPartialEquiv.right_inv (hR hz),
+      ← ofReal_norm] at h1
     exact hlt.not_ge h1
   calc ENNReal.ofReal ‖z - φ x‖ = C * (ENNReal.ofReal ‖z - φ x‖ / C) :=
         (ENNReal.mul_div_cancel hC0' ENNReal.coe_ne_top).symm

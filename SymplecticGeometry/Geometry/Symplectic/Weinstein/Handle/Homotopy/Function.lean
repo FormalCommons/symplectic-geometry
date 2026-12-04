@@ -317,8 +317,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
   have hGgl (t : unitInterval) : IsGradientLike (G t) X := by
     refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     by_cases hx : x ∈ V
-    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ ⟨mul_nonneg (unitInterval.nonneg t)
-        (hβI y).1, (mul_le_of_le_one_left (hβI y).1 (unitInterval.le_one t)).trans (hβI y).2⟩)
+    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ unitInterval.mul_mem t.property (hβI y))
         (fun y _ ↦ ?_) (fun y hy ↦ ?_) x hx
       · rw [hdG, add_sub_cancel_left]
         exact hnorm t y
@@ -361,7 +360,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       rw [abs_mul, abs_mul, abs_of_nonneg (unitInterval.nonneg t), abs_of_nonneg (hβI x).1,
         ← mul_assoc]
       exact mul_le_of_le_one_left (abs_nonneg _)
-        ((mul_le_of_le_one_left (hβI x).1 (unitInterval.le_one t)).trans (hβI x).2)
+        (unitInterval.mul_mem t.property (hβI x)).2
     rw [← add_halves ε]
     refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
     rw [Real.dist_eq, hGapp, add_sub_cancel_left]
@@ -397,12 +396,14 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
   have hhs (s : unitInterval) : ContDiff ℝ (⊤ : ℕ∞) (h s) :=
     (contDiff_const.mul contDiff_id).add (contDiff_const.mul hκ)
   have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
-    have hd : HasDerivAt (h s) ((1 - s) * 1 + s * deriv κ y) y :=
-      ((hasDerivAt_id y).const_mul _).add
-        (((hκ.differentiable (by simp)) y).hasDerivAt.const_mul _)
-    rw [hd.deriv]
-    exact convex_Ioi (0 : ℝ) one_pos (hκ' y) (sub_nonneg.2 (unitInterval.le_one s))
-      (unitInterval.nonneg s) (by ring)
+    have : h s = fun y ↦ y + (fun _ ↦ (s : ℝ)) y * (κ y - y) := by
+      funext y
+      simp only [hh]
+      ring
+    rw [this]
+    exact Real.deriv_add_mul_sub_pos differentiableAt_id (hκ.differentiable (by simp) y)
+      (differentiableAt_const _) (by simp) (hκ' y) (unitInterval.nonneg s)
+      (unitInterval.le_one s) (by simp)
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   have hid (s : unitInterval) {y : ℝ} (hy : y ≤ a ∨ b ≤ y) : h s y = y := by
     have : κ y = y := hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
@@ -548,8 +549,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     refine mvfderiv_add_mul_sub_apply_pos (φ := κ ∘ f)
       ((hWκ.isGeneralizedMorse.contMDiff x).mdifferentiableAt (by simp)) hdθ
       ((hβsd s _).mdifferentiableAt.comp x hdθ)
-      (hWκ.isGradientLike.mvfderiv_apply_pos fun h ↦ hX (hWκ.isGradientLike.eq_zero_iff.2 h))
-      (hθXx.mvfderiv_apply_pos fun h ↦ hX (hθXx.eq_zero_iff.2 h)) (hβsI s _).1 (hβsI s _).2 ?_
+      (hWκ.isGradientLike.mvfderiv_apply_pos_of_ne_zero hX)
+      (hθXx.mvfderiv_apply_pos_of_ne_zero hX) (hβsI s _).1 (hβsI s _).2 ?_
     rw [mvfderiv_scalar_comp hdθ (hβsd s _), smul_apply, smul_eq_mul, mul_right_comm]
     refine mul_nonneg (hβsκ s fun h ↦ ?_) hθXx.mvfderiv_apply_nonneg
     by_contra hfx
