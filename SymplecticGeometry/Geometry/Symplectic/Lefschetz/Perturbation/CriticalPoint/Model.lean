@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
-import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
