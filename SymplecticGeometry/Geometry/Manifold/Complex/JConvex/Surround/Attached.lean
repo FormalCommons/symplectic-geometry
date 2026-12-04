@@ -8,7 +8,14 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -60,6 +67,11 @@ separate hypotheses.
   and `‖τ x • x‖ < 1` on the open ball.
 * `SymplecticGeometry.IsJOrthogonallyAttached.comp_linearIsometry`: in particular, it persists
   under precomposition of the disc with a linear isometry.
+* `SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`: a smoothly
+  embedded disc of a finite-dimensional inner product space `F`, with totally real tangent
+  images and attached J-orthogonally, read on `ℝᵏ`, `k = dim F`, through the isometry `ℝᵏ ≃ F`
+  of the standard orthonormal basis: it keeps these properties and its image, and `k ≤ dim_ℂ E`
+  (`TauCeti.IsTotallyReal.finrank_le_finrank_complex` for the tangent image at `0`).
 * `SymplecticGeometry.IsJOrthogonallyAttached.congr_of_eventuallyEq`: only the germs of `φ` at
   the points of the sphere and the sign of `φ` on the open disc matter.
 * `SymplecticGeometry.IsJOrthogonallyAttached.map_partialDiffeomorph`: the condition is carried
@@ -321,5 +333,53 @@ theorem map_partialDiffeomorph {E' : Type*} [NormedAddCommGroup E'] [NormedSpace
 end IsJOrthogonallyAttached
 
 end SymplecticGeometry
+
+namespace SymplecticGeometry.IsJOrthogonallyAttached
+
+open Manifold TauCeti TauCeti.SmoothAlmostComplexStructure
+open scoped TauCeti.ComplexManifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  {φ : M → ℝ} {ι : F → M}
+
+/-- **Reading an attached disc on `ℝᵏ`.** Let `ι : F → M` be a smooth embedding of a
+finite-dimensional real inner product space into a complex manifold, with totally real tangent
+images, attached J-orthogonally to `{φ ≤ 0}`, and let `k = finrank ℝ F`. Then `k ≤ finrank ℂ E`,
+and the precomposite of `ι` with the linear isometry `ℝᵏ ≃ F` of the standard orthonormal basis
+of `F` is a smooth embedding of `ℝᵏ` with totally real tangent images, attached J-orthogonally
+to `{φ ≤ 0}`, whose image of the closed unit ball is `ι '' closedBall 0 1`. -/
+theorem comp_stdOrthonormalBasis_repr_symm (h : IsJOrthogonallyAttached E φ ι)
+    (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)) :
+    Module.finrank ℝ F ≤ Module.finrank ℂ E ∧
+      IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E) ∞
+        (ι ∘ (stdOrthonormalBasis ℝ F).repr.symm) ∧
+      (∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism
+          ((ι ∘ (stdOrthonormalBasis ℝ F).repr.symm) x)).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E)
+          (ι ∘ (stdOrthonormalBasis ℝ F).repr.symm) x).toLinearMap)) ∧
+      IsJOrthogonallyAttached E φ (ι ∘ (stdOrthonormalBasis ℝ F).repr.symm) ∧
+      (ι ∘ (stdOrthonormalBasis ℝ F).repr.symm) '' closedBall 0 1 = ι '' closedBall 0 1 := by
+  set L := (stdOrthonormalBasis ℝ F).repr.symm
+  refine ⟨?_, isSmoothEmbedding_comp_continuousLinearEquiv L.toContinuousLinearEquiv hι,
+    fun x ↦ (hιR (L x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
+      (L.toContinuousLinearEquiv.toDiffeomorph.contMDiff.mdifferentiableAt (by simp)),
+    h.comp_linearIsometry L.toLinearIsometry, ?_⟩
+  · -- On the tangent space `E` at `ι 0`, the complex structure is `i • ·`.
+    have hJ : (((ofComplexManifold E M).toEndomorphism (ι 0)).toLinearMap : E →ₗ[ℝ] E) =
+        (LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ :=
+      LinearMap.ext fun v : E ↦ ofComplexManifold_apply (ι 0) v
+    let D : F →L[ℝ] E := mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0
+    have hR : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
+        (LinearMap.range D.toLinearMap) := hJ ▸ hιR 0
+    have hD := hR.finrank_le_finrank_complex
+    rwa [LinearMap.finrank_range_of_inj (f := D.toLinearMap)
+      (by exact hι.isImmersion.mfderiv_injective (by simp) 0)] at hD
+  · rw [image_comp, LinearIsometryEquiv.image_closedBall, map_zero]
+
+end SymplecticGeometry.IsJOrthogonallyAttached
 
 end
