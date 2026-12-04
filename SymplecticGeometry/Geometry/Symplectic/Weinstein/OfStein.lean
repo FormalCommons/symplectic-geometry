@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
-public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
@@ -246,27 +245,17 @@ theorem apply_dCLiouvilleField_toEndomorphism (φ : C^∞⟮𝓘(ℝ, E), M; ℝ
     _root_.neg_neg]
 
 /-- **The Liouville field is unchanged by an affine change of the function.** If
-`ψ = A * φ + c₀` with `A ≠ 0`, then `ψ` and `φ` have the same Liouville field: `λ_ψ = A λ_φ` and
-`ω_ψ = A ω_φ`, so the flat map of `ω_ψ` is invertible exactly where that of `ω_φ` is, and the
-factor `A` cancels. -/
+`ψ = A * φ + c₀` with `A ≠ 0`, then `ψ` and `φ` have the same Liouville field: `λ_ψ = A λ_φ`, and
+scaling a one-form by a nonzero constant leaves its Liouville field unchanged. -/
 theorem dCLiouvilleField_eq_of_eq_mul_add {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {A c₀ : ℝ} (hA : A ≠ 0)
     (hψ : ∀ x, ψ x = A * φ x + c₀) : dCLiouvilleField ψ = dCLiouvilleField φ := by
   have hg (x : M) : HasDerivAt (fun t ↦ A * t + c₀) A (φ x) := by
     simpa using ((hasDerivAt_id (φ x)).const_mul A).add_const c₀
-  -- `λ_ψ = A λ_φ` and `ω_ψ = A ω_φ + 0 (dφ ∧ λ_φ)`.
+  -- `λ_ψ = A λ_φ`.
   have hl := covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
     (J := ofComplexManifold E M) (g' := ContMDiffMap.const A) hψ hg
-  have hω := mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
-    (J := ofComplexManifold E M) (g' := fun _ ↦ A) (g'' := fun _ ↦ 0)
-    (a := ContMDiffMap.const A) (b := 0) hψ (fun _ ↦ rfl) (fun _ ↦ rfl) hg
-    (fun _ ↦ hasDerivAt_const _ _)
-  rw [SmoothForm.funSMulₗ_zero, add_zero, SmoothForm.funSMulₗ_const] at hω
   rw [SmoothForm.funSMulₗ_const] at hl
-  funext x
-  rw [dCLiouvilleField_def, dCLiouvilleField_def, SmoothForm.liouvilleField_def,
-    SmoothForm.liouvilleField_def, hω, hl, SmoothTwoForm.flat_smul,
-    ContinuousLinearMap.inverse_smul, map_smul, smul_apply, ContMDiffSection.coe_smul,
-    Pi.smul_apply, map_smul, inv_smul_smul₀ hA]
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, hl, SmoothForm.liouvilleField_smul hA]
 
 /-- **The rate of change of `φ` along the Liouville field of `g ∘ φ`.** Let `ψ = g ∘ φ`, where the
 derivative of `g` at `φ x` is `g' (φ x)` and that of `g'` is `g'' (φ x)`, and let the smooth

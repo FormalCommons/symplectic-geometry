@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # The Liouville field of a one-form
@@ -28,6 +29,8 @@ When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`,
 
 * `TauCeti.SmoothForm.liouvilleField`: the field `((dα)♭)⁻¹ α`, with
   `TauCeti.SmoothForm.liouvilleField_def`.
+* `TauCeti.SmoothForm.liouvilleField_smul`: scaling `α` by a nonzero constant leaves its field
+  unchanged.
 * `TauCeti.SmoothForm.eval₂_liouvilleField` and `TauCeti.SmoothForm.liouvilleField_eq_iff`: at a
   point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for every `w`, and `X` is the
   only vector with this property.
@@ -69,6 +72,15 @@ theorem liouvilleField_def (x : M) :
   (rfl)
 
 variable {α}
+
+/-- **The Liouville field is unchanged by scaling.** For `c ≠ 0`, the one-forms `c • α` and `α`
+have the same Liouville field: `d(c • α) = c • dα`, and the factor `c` cancels. -/
+@[simp]
+theorem liouvilleField_smul {c : ℝ} (hc : c ≠ 0) : (c • α).liouvilleField = α.liouvilleField := by
+  funext x
+  rw [liouvilleField_def, liouvilleField_def, map_smul, SmoothTwoForm.flat_smul,
+    ContinuousLinearMap.inverse_smul, map_smul, smul_apply,
+    ContMDiffSection.coe_smul, Pi.smul_apply, map_smul, inv_smul_smul₀ hc]
 
 /-- At a point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for the Liouville
 field `X` of `α`. -/
