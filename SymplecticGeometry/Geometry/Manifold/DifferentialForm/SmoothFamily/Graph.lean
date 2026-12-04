@@ -5,10 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 
 /-!
 # The slice of a smooth family along a smooth function of the point
@@ -43,11 +50,30 @@ along `N`; its smoothness is that of the slice section of `α`
   gives a nondegenerate form exactly when each `α (χ x)` is nondegenerate at `x`; and
   `SymplecticGeometry.IsSmoothFamily.isNondegenerate_sliceAlong`: it is nondegenerate when `χ`
   takes values in a set `s` on which every `α t` is nondegenerate.
+* `SymplecticGeometry.IsSmoothFamily.sliceAlong_eq_mpullback_sub_funSMulₗ`: for the family of
+  slices `α t` of a one-form `Λ` on `ℝ × M` and a smooth function `σ`, the slice along `σ` is
+  `g^* Λ - (f ∘ g) dσ`, for the graph map `g = (σ, id)` and `f = Λ (∂ₜ)`.
+* `SymplecticGeometry.IsSmoothFamily.mextDeriv_sliceAlong_apply`: for such a family, the
+  exterior derivative of the slice along `σ` is `(dα) ∘ σ + dσ ∧ (μ ∘ σ)`, where `μ t` is the
+  slice at `t` of the time derivative `TauCeti.SmoothForm.timeDeriv Λ`.
+
+## Implementation notes
+
+For `sliceAlong_eq_mpullback_sub_funSMulₗ`, `Λ` at `(σ x, x)` on `(dσ v, v)` is its slice on
+`v` plus `dσ (v) f (σ x, x)`. The exterior derivative of `g^* Λ - (f ∘ g) dσ` is then computed
+by naturality of `d` (`TauCeti.SmoothForm.mextDerivₗ_mpullback`), Tau Ceti's
+`TauCeti.SmoothForm.mextDerivₗ_funSMulₗ_mextDerivₗ_ofFunction_apply` for `d ((f ∘ g) dσ)`, the
+chain rule for `f ∘ g`, and Cartan's formula for the time derivative,
+`μ t (u) = dΛ (∂ₜ, (0, u)) + df (0, u)` on vectors `u` tangent to `M`
+(`TauCeti.SmoothForm.mpullback_prodMk_timeDeriv_apply_one`); the terms in `df` cancel.
 
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.2
   (the symplectic connected sum: Exercise 7.2.1 and Lemma 7.2.2).
+* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2012, Chapter 14
+  (naturality of the exterior derivative, the Leibniz rule and Cartan's formula, used for
+  `mextDeriv_sliceAlong_apply`).
 -/
 
 public section
@@ -168,6 +194,120 @@ theorem isNondegenerate_sliceAlong (hα : IsSmoothFamily J α) {χ : M → N}
     (hs (χ x) (hχs x)).nondegenerate_bilinFormAt x
 
 end TwoForm
+
+section ExtDeriv
+
+variable [IsManifold I 2 M]
+
+/-- For the family of slices `α t = ι_t^* Λ` of a smooth one-form `Λ` on `ℝ × M` and a smooth
+`σ : M → ℝ`, the slice of `α` along `σ` is `g^* Λ - h dσ`. Here `g = (σ, id)` is the graph map
+of `σ`, and `h` is any smooth function with `h = f ∘ g`, for the contraction `f = Λ (∂_t)` of `Λ`
+with the time field `∂_t = (1, 0)`. -/
+theorem sliceAlong_eq_mpullback_sub_funSMulₗ {α : ℝ → SmoothForm I M ℝ 1}
+    (hα : IsSmoothFamily 𝓘(ℝ, ℝ) α) {Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1}
+    (hΛ : ∀ t, α t = SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)
+    {σ : M → ℝ} (hσ : ContMDiff I 𝓘(ℝ, ℝ) ∞ σ) (h : C^∞⟮I, M; ℝ⟯)
+    (hh : ∀ y, h y = Λ.val (σ y, y) ![((1 : ℝ), (0 : E))]) :
+    hα.sliceAlong σ hσ =
+      SmoothForm.mpullback (fun y ↦ (σ y, y)) (hσ.prodMk contMDiff_id) Λ -
+        SmoothForm.funSMulₗ h (mextDerivₗ I 0 (SmoothForm.ofFunction ⟨σ, hσ⟩)) := by
+  refine SmoothBundleForm.ext_eval₁ fun y u ↦ ?_
+  rw [sliceAlong_val, hΛ, SmoothForm.mpullback_prodMk_apply, Submodule.coe_sub, Pi.sub_apply,
+    ContinuousAlternatingMap.sub_apply, SmoothForm.coe_funSMulₗ,
+    ContinuousAlternatingMap.smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply ⟨σ, hσ⟩,
+    ContMDiffMap.coeFn_mk, hh, smul_eq_mul, SmoothForm.mpullback_apply_one,
+    Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
+    ← mvfderiv_apply_eq_mfderiv_apply, eq_sub_iff_add_eq]
+  -- Expand `(a, u) = (0, u) + a • ∂ₜ` for `a = dσ (u)`, by linearity of `Λ` at `(σ y, y)`.
+  have hlin : ∀ (a : ℝ) (z : E),
+      Λ.val (σ y, y) ![((a, z) : TangentSpace (𝓘(ℝ, ℝ).prod I) (σ y, y))] =
+        Λ.val (σ y, y) ![((0 : ℝ), z)] + a * Λ.val (σ y, y) ![((1 : ℝ), (0 : E))] := fun a z ↦ by
+    rw [show ((a, z) : TangentSpace (𝓘(ℝ, ℝ).prod I) (σ y, y)) =
+        ((0 : ℝ), z) + a • (((1 : ℝ), (0 : E)) : TangentSpace (𝓘(ℝ, ℝ).prod I) (σ y, y)) by simp]
+    exact ((Λ.val _).vecCons_add _ _ _).trans
+      (congrArg _ (((Λ.val _).vecCons_smul _ _ _).trans (smul_eq_mul _ _)))
+  rw [show (fun i ↦ (((0 : ℝ), ![u] i) : TangentSpace (𝓘(ℝ, ℝ).prod I) (σ y, y))) =
+      ![((0 : ℝ), u)] from funext (Fin.forall_fin_one.2 rfl), mul_comm]
+  exact (hlin _ u).symm
+
+/-- **The exterior derivative of the slice of a family of one-forms along a function.** Let `α` be
+the family of slices `α t = ι_t^* Λ` of a smooth one-form `Λ` on `ℝ × M`, and `σ : M → ℝ` smooth.
+Writing `μ t = ι_t^* (∂_t Λ)` for the slices of the time derivative `TauCeti.SmoothForm.timeDeriv`
+of `Λ`, the velocities of the `α t`, the slice of `α` along `σ` has the exterior derivative
+`d (α ∘ σ) = (dα) ∘ σ + dσ ∧ (μ ∘ σ)`: at `x`, on `v` and `w`, it is
+`dα_{σ x} (v, w) + dσ (v) μ_{σ x} (w) - dσ (w) μ_{σ x} (v)`. -/
+theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : IsSmoothFamily 𝓘(ℝ, ℝ) α)
+    {Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1}
+    (hΛ : ∀ t, α t = SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)
+    {σ : M → ℝ} (hσ : ContMDiff I 𝓘(ℝ, ℝ) ∞ σ) (x : M) (v w : TangentSpace I x) :
+    mextDeriv (hα.sliceAlong σ hσ).val x ![v, w] =
+      (mextDerivₗ I 1 (α (σ x))).val x ![v, w] +
+        mvfderiv I σ x v *
+          (SmoothForm.mpullback (Prod.mk (σ x)) (contMDiff_const.prodMk contMDiff_id)
+            Λ.timeDeriv).val x ![w] -
+        mvfderiv I σ x w *
+          (SmoothForm.mpullback (Prod.mk (σ x)) (contMDiff_const.prodMk contMDiff_id)
+            Λ.timeDeriv).val x ![v] := by
+  -- Write `g = (σ, id)` for the graph map of `σ`, `f = Λ (∂ₜ)` and `Ω = dΛ`. By
+  -- `sliceAlong_eq_mpullback_sub_funSMulₗ`, naturality and Leibniz' rule, the left side is
+  -- `g^* Ω (v, w) - (d (f ∘ g) ∧ dσ) (v, w)`; Cartan's formula gives the slices of `∂ₜ Λ`.
+  set g : M → ℝ × M := fun y ↦ (σ y, y)
+  have hg : ContMDiff I (𝓘(ℝ, ℝ).prod I) ∞ g := hσ.prodMk contMDiff_id
+  set f : ℝ × M → ℝ := fun p ↦ Λ.val p ![((1 : ℝ), (0 : E))]
+  have hf : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ) ∞ f :=
+    Λ.contMDiff_apply_vectorField
+      (V := fun p : ℝ × M ↦ (((1 : ℝ), (0 : E)) : TangentSpace (𝓘(ℝ, ℝ).prod I) p))
+      contMDiff_timeField
+  let h : C^∞⟮I, M; ℝ⟯ := ⟨f ∘ g, hf.comp hg⟩
+  have hh : ∀ y, h y = f (g y) := fun y ↦ by
+    rw [show ⇑h = f ∘ g from ContMDiffMap.coeFn_mk _ _, Function.comp_apply]
+  have hdg : ∀ u : TangentSpace I x, mfderiv I (𝓘(ℝ, ℝ).prod I) g x u =
+      ((mvfderiv I σ x u, u) : TangentSpace (𝓘(ℝ, ℝ).prod I) (g x)) := fun u ↦ by
+    rw [Manifold.mfderiv_graph_swap_apply (hσ.mdifferentiableAt (by simp)),
+      mvfderiv_apply_eq_mfderiv_apply]
+  -- Naturality of `d` and Leibniz' rule.
+  have hd : mextDeriv (hα.sliceAlong σ hσ).val x ![v, w] =
+      (SmoothForm.mpullback g hg (mextDerivₗ _ 1 Λ)).val x ![v, w] -
+        (mvfderiv I h x v * mvfderiv I σ x w - mvfderiv I h x w * mvfderiv I σ x v) := by
+    rw [sliceAlong_eq_mpullback_sub_funSMulₗ hα hΛ hσ h hh, ← mextDerivₗ_apply, map_sub,
+      Submodule.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
+      SmoothForm.mextDerivₗ_mpullback,
+      SmoothForm.mextDerivₗ_funSMulₗ_mextDerivₗ_ofFunction_apply h ⟨σ, hσ⟩,
+      ContMDiffMap.coeFn_mk σ hσ]
+  -- The chain rule for `f ∘ g`.
+  have hdh : ∀ u : TangentSpace I x, mvfderiv I h x u =
+      mvfderiv I σ x u * mvfderiv (𝓘(ℝ, ℝ).prod I) f (g x) ((1 : ℝ), (0 : E)) +
+        mvfderiv (𝓘(ℝ, ℝ).prod I) f (g x) ((0 : ℝ), u) := fun u ↦ by
+    have hlin : ∀ (L : ℝ × E →L[ℝ] ℝ) (a : ℝ) (u : E), L (a, u) = a * L (1, 0) + L (0, u) :=
+      fun L a u ↦ by
+        rw [show ((a, u) : ℝ × E) = a • (1, 0) + (0, u) by simp, map_add, map_smul, smul_eq_mul]
+    rw [ContMDiffMap.coeFn_mk,
+      mvfderiv_comp x (hf.mdifferentiableAt (by simp)) (hg.mdifferentiableAt (by simp)),
+      ContinuousLinearMap.comp_apply, hdg]
+    exact hlin _ _ _
+  -- `Ω` on `(a, u), (b, u')` expanded along `ℝ ∂ₜ ⊕ T M`.
+  have hlin2 : ∀ (B : (ℝ × E) [⋀^Fin 2]→L[ℝ] ℝ) (a b : ℝ) (u u' : E),
+      B ![(a, u), (b, u')] = B ![(0, u), (0, u')] + a * B ![(1, 0), (0, u')] -
+        b * B ![(1, 0), (0, u)] := fun B a b u u' ↦ by
+    have h1 : ∀ (c : ℝ) (z : E), ((c, z) : ℝ × E) = (0, z) + c • (1, 0) := by simp
+    rw [h1 a u, h1 b u', B.apply_vecCons_add_smul_add_smul, B.apply_vecCons_swap (1, 0) (0, u)]
+    simp only [smul_eq_mul]
+    ring
+  have hΩ : (mextDerivₗ I 1 (α (σ x))).val x ![v, w] =
+      (mextDerivₗ _ 1 Λ).val (g x) ![((0 : ℝ), v), ((0 : ℝ), w)] := by
+    rw [hΛ, SmoothForm.mextDerivₗ_mpullback, SmoothForm.mpullback_prodMk_apply]
+    exact congrArg _ (funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩))
+  have hP : (SmoothForm.mpullback g hg (mextDerivₗ _ 1 Λ)).val x ![v, w] =
+      (mextDerivₗ _ 1 Λ).val (g x) ![((0 : ℝ), v), ((0 : ℝ), w)] +
+        mvfderiv I σ x v * (mextDerivₗ _ 1 Λ).val (g x) ![((1 : ℝ), (0 : E)), ((0 : ℝ), w)] -
+        mvfderiv I σ x w * (mextDerivₗ _ 1 Λ).val (g x) ![((1 : ℝ), (0 : E)), ((0 : ℝ), v)] := by
+    rw [SmoothForm.coe_mpullback, mpullback_apply_pair, hdg, hdg]
+    exact hlin2 _ _ _ v w
+  rw [hd, hP, hΩ, SmoothForm.mpullback_prodMk_timeDeriv_apply_one,
+    SmoothForm.mpullback_prodMk_timeDeriv_apply_one, hdh, hdh]
+  ring
+
+end ExtDeriv
 
 end IsSmoothFamily
 
