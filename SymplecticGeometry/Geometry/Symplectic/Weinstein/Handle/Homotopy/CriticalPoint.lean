@@ -575,7 +575,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   obtain ⟨S, hSσ, hSo, hpS⟩ := mem_nhds_iff.1 hσ
   set V : TopologicalSpace.Opens M :=
     ⟨U ∩ (e.source ∩ e ⁻¹' S) ∩ f ⁻¹' Ioo (f p - ε) (f p + ε),
-      (U.isOpen.inter (e.continuousOn.isOpen_inter_preimage e.open_source hSo)).inter
+      (U.isOpen.inter (e.isOpen_inter_preimage hSo)).inter
         (isOpen_Ioo.preimage hfc.continuous)⟩
   have hpV : p ∈ V := ⟨⟨hp, hpe, hpS⟩, by simp [hε]⟩
   have hVU : (V : Set M) ⊆ U := fun x hx ↦ hx.1.1

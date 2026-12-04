@@ -101,8 +101,12 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
     ∃ ψ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ ∧ (∀ x ∉ U, ψ =ᶠ[𝓝 x] h ∘ φ) ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} := by
-  obtain ⟨-, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ :=
-    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl
+    (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
+  obtain ⟨_, -, _, _, _, _, -, -, -, -, -, -, -, -, -, hU'⟩ :=
+    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
+  obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ := hU' U hU hιU U hU
+    ((image_mono sphere_subset_closedBall).trans hιU)
   exact ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc⟩
 
 /-- **The J-convex surrounding with one new critical point.** In the setting of
@@ -135,9 +139,12 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) ψ (ι 0) ∧
       manifoldMorseIndex 𝓘(ℝ, E) ψ (ι 0) = Module.finrank ℝ F ∧
       ∀ x : F, ‖x‖ = 1 → StrictAntiOn (fun t : ℝ ↦ ψ (ι (t • x))) (Icc 0 1) := by
-  obtain ⟨m, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, L, τ, σ, Φ, hτ, -, -, hστ, -,
-      hσs, hval, hΦ, O, hO, hιO, -, k₁, hk₁, hk₁', hψO, hcrit⟩ :=
-    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl
+    (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
+  obtain ⟨m, -, L, τ, σ, Φ, hτ, -, -, hστ, -, hσs, hval, hΦ, -, hU'⟩ :=
+    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
+  obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, O, hO, hιO, -, k₁, hk₁, hk₁', hψO,
+      hcrit, -⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
   have hsrc := hΦ.range_modelDisc_subset_source
   -- The centre of the disc is `Φ 0`, and near it `ψ = k₁ ∘ Ψst ∘ Φ.symm`.
   have hΦ0 : Φ 0 = ι 0 := by simpa [hστ] using hval 0
