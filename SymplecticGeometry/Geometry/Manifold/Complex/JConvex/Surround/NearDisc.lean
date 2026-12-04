@@ -7,11 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
-import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Topology.MetricSpace.Ball
-import TauCeti.LinearAlgebra.TotallyReal.Complex
 
 /-!
 # The J-convex surrounding read through the chart near the disc
@@ -25,10 +22,11 @@ a description of `ψ` near the disc: there it is a reparametrization `k₁ ∘ �
 model handle function `Ψst = modelHandle k m 1 64` read through the chart `Φ` along the disc.
 
 The proof follows the assembly of Step 5 of the proof of Theorem 8.5 of Cieliebak–Eliashberg.
-With `k = finrank ℝ F`, the totally real tangent space of the disc at `0` gives `k ≤ finrank ℂ E`
-(Tau Ceti's `TauCeti.IsTotallyReal.finrank_span_complex`), so `finrank ℂ E = k + m`. The disc is
-reparametrized by the linear isometry `L` from `ℝᵏ` onto `F` given by the standard orthonormal
-basis, and `exists_modelSurround_implant` applies to `ι ∘ L`. On the image `Φ '' H γ` of a handle,
+With `k = finrank ℝ F`, the totally real tangent space of the disc at `0` gives `k ≤ finrank ℂ E`,
+so `finrank ℂ E = k + m`, and the disc is reparametrized by the linear isometry `L` from `ℝᵏ`
+onto `F` given by the standard orthonormal basis
+(`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`); then
+`exists_modelSurround_implant` applies to `ι ∘ L`. On the image `Φ '' H γ` of a handle,
 `f = (1 + Ψ) ∘ Φ.symm`, and `Ψ = e ∘ Ψst` close to the core where `s ≤ 4`; the core points of the
 closed disc lie in the open part of the handle on which both hold, so `ψ = k₁ ∘ Ψst ∘ Φ.symm` there
 with `k₁ y = h (1 + e y)`.
@@ -103,43 +101,17 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     ∃ O : Set M, IsOpen O ∧ ι '' closedBall 0 1 ⊆ O ∧ O ⊆ Φ.target ∧
     ∃ k₁ : ℝ → ℝ, ContDiff ℝ ∞ k₁ ∧ (∀ y, 0 < deriv k₁ y) ∧
       EqOn ψ (k₁ ∘ modelHandle _ m 1 64 ∘ Φ.symm) O := by
-  set k := Module.finrank ℝ F
   -- Step 1: the dimension count and the disc read from `ℝᵏ`.
-  let L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F := (stdOrthonormalBasis ℝ F).repr.symm
-  have hk : k ≤ Module.finrank ℂ E := by
-    have hR := hιR 0
-    rw [toEndomorphism_ofComplexManifold] at hR
-    have hR' : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
-        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap) := by
-      have hJ : ((Complex.I • ContinuousLinearMap.id ℝ E : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-          (LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ := LinearMap.ext fun v ↦ by simp
-      rw [← hJ]
-      exact hR
-    have hinj : Function.Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) :=
-      hι.isImmersion.mfderiv_injective (by simp) 0
-    calc k = Module.finrank ℝ
-          (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0).toLinearMap) :=
-          (LinearMap.finrank_range_of_inj hinj).symm
-      _ = _ := hR'.finrank_span_complex.symm
-      _ ≤ Module.finrank ℂ E := Submodule.finrank_le _
+  obtain ⟨hk, hL, hLR, hLA, hLball⟩ := h.comp_stdOrthonormalBasis_repr_symm hι hιR
+  set L : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₗᵢ[ℝ] F :=
+    (stdOrthonormalBasis ℝ F).repr.symm
   obtain ⟨m, hdim⟩ := Nat.exists_eq_add_of_le hk
-  have hL : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ (ι ∘ L) :=
-    isSmoothEmbedding_comp_diffeomorph_of_boundaryless L.toContinuousLinearEquiv.toDiffeomorph
-      (by simp) hι
-  have hLR (x : EuclideanSpace ℝ (Fin k)) :
-      IsTotallyReal ((ofComplexManifold E M).toEndomorphism ((ι ∘ L) x)).toLinearMap
-        (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ L) x).toLinearMap) :=
-    (hιR (L x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
-      (L.toContinuousLinearEquiv.toDiffeomorph.contMDiff.mdifferentiableAt (by simp))
-  have hLball : (ι ∘ L) '' closedBall 0 1 = ι '' closedBall 0 1 := by
-    rw [image_comp, L.image_closedBall, map_zero]
   -- Step 2: the model handle joined to the normal form.
   obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hsrc, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
       θ, -, -, -, -, -, -, V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, hγ, γ', hγ', hHsrc,
       hHU, Ψ, g, -, -, -, -, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, -, hf0, hfdisc, hh,
       -, hh0, hh', hh'', hhs, hhf⟩ :=
-    h.comp_linearIsometry L.toLinearIsometry |>.exists_modelSurround_implant hφ hφs hφ0 hL hLR
-      hdim hU (hLball ▸ hιU)
+    hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim hU (hLball ▸ hιU)
   replace hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := hLball ▸ hfdisc
   have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
   -- Step 3: the checks.
@@ -157,7 +129,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   · exact hh0 ▸ hhmono (hfdisc hx)
   -- The neighbourhood `O` of the disc, the image of the open part of the handle `H γ` where
   -- `t < t₀`, and the reparametrization `k₁`.
-  set O' : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
+  set O' : Set (EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) :=
     {p | (shape p).2 < min (γ ^ 2) t₀ ∧ (shape p).1 < (1 + γ) ^ 2}
   have hO' : IsOpen O' :=
     (isOpen_lt (continuous_snd.comp continuous_shape) continuous_const).inter
