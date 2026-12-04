@@ -5,10 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.BilinearForm.Hom
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 /-!
-# Nondegeneracy of reflexive bilinear forms and of their restrictions
+# Nondegeneracy of reflexive bilinear forms, their restrictions and perturbations
 
 For a reflexive bilinear form `B` and a submodule `W`, the restriction of `B` to `W` is
 nondegenerate exactly when the only vector of `W` that pairs to zero under `B` with all of `W`
@@ -41,6 +45,18 @@ tangent space, of the proof that the coupling forms of the minimal coupling cons
 Sternberg and Weinstein are symplectic (McDuff–Salamon, Proposition 5.1.9): there `W` is the
 kernel of the differential of the coupling parameter, and `x` is the generator of the circle
 action.
+
+## Adding a decomposable form to an alternating one
+
+Let `B` be a nondegenerate alternating form, `a` and `b` linear forms, and `w` the vector with
+`B w = b`. If `1 + a w ≠ 0`, then `B + linMulLin a b - linMulLin b a`, the form
+`(v, v') ↦ B v v' + a v * b v' - b v * a v'`, is again nondegenerate
+(`LinearMap.BilinForm.IsAlt.nondegenerate_add_linMulLin_sub`); no finiteness is needed. Over a
+field, if `a` and the linear form `l` are also represented by `B`, as `B u = a` and `B y = l`,
+the vector representing `l` for the new form is given explicitly in terms of `u`, `w` and `y`
+(`LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_linMulLin_sub`), and its value under `a` is
+`(1 + a w)⁻¹ * a y` (`LinearMap.BilinForm.IsAlt.apply_eq_inv_mul_of_add_linMulLin_sub`). The
+proofs use only that `B v v = 0`, which gives `a u = b w = 0` and `b u = -a w`.
 
 ## References
 
@@ -138,6 +154,93 @@ theorem IsRefl.nondegenerate_of_ker_restrict_eq_span_singleton {B : LinearMap.Bi
   have h := hv e
   rw [hw', map_smul, LinearMap.smul_apply, smul_eq_mul] at h
   rw [hw', (mul_eq_zero.mp h).resolve_right hxe, zero_smul]
+
+section LinMulLin
+
+variable {R M : Type*} [CommRing R] [NoZeroDivisors R] [AddCommGroup M] [Module R M]
+
+/-- Let `B` be a nondegenerate alternating bilinear form, `a` and `b` linear forms, and `w` a
+vector with `B w v = b v` for all `v`. If `1 + a w ≠ 0`, then the bilinear form
+`(v, v') ↦ B v v' + a v * b v' - b v * a v'` is nondegenerate. -/
+theorem IsAlt.nondegenerate_add_linMulLin_sub {B : LinearMap.BilinForm R M} (hB : B.IsAlt)
+    (hBn : B.Nondegenerate) {a b : M →ₗ[R] R} {w : M} (hw : ∀ v, B w v = b v)
+    (haw : 1 + a w ≠ 0) : (B + linMulLin a b - linMulLin b a).Nondegenerate := by
+  have hC : (B + linMulLin a b - linMulLin b a).IsAlt := fun v ↦ by
+    simp [linMulLin_apply, hB.self_eq_zero, mul_comm]
+  rw [Nondegenerate, LinearMap.IsRefl.nondegenerate_iff_separatingLeft hC.isRefl]
+  intro x hx
+  have hx' : ∀ v, B x v = b x * a v - a x * b v := fun v ↦ by
+    have := hx v
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, linMulLin_apply] at this
+    linear_combination this
+  have hbw : b w = 0 := by rw [← hw, hB.self_eq_zero]
+  have hbx : b x = 0 := by
+    have h := hx' w
+    rw [← hB.neg_eq, hw, hbw, mul_zero, sub_zero] at h
+    exact (mul_eq_zero.mp (show b x * (1 + a w) = 0 by linear_combination -h)).resolve_right haw
+  have hxw : x = -a x • w := by
+    rw [← sub_eq_zero]
+    refine hBn.1 _ fun v ↦ ?_
+    simp [hx', hbx, hw]
+  have hax : a x = 0 := by
+    have h := congrArg a hxw
+    rw [map_smul, smul_eq_mul] at h
+    exact (mul_eq_zero.mp (show a x * (1 + a w) = 0 by linear_combination h)).resolve_right haw
+  rw [hxw, hax, neg_zero, zero_smul]
+
+end LinMulLin
+
+section LinMulLinField
+
+variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
+
+/-- Let `B` be a nondegenerate alternating bilinear form, `a`, `b` and `l` linear forms, and
+`u`, `w` and `y` vectors dual to `a`, `b` and `l` under `B`: `B u v = a v`, `B w v = b v` and
+`B y v = l v` for all `v`. If `1 + a w ≠ 0` and `x` is dual to `l` under the bilinear form
+`(v, v') ↦ B v v' + a v * b v' - b v * a v'`, then `x = y + (1 + a w)⁻¹ • (b y • u - a y • w)`. -/
+theorem IsAlt.eq_add_smul_of_add_linMulLin_sub {B : LinearMap.BilinForm K M} (hB : B.IsAlt)
+    (hBn : B.Nondegenerate) {a b l : M →ₗ[K] K} {u w y x : M} (hu : ∀ v, B u v = a v)
+    (hw : ∀ v, B w v = b v) (hy : ∀ v, B y v = l v) (haw : 1 + a w ≠ 0)
+    (hx : ∀ v, (B + linMulLin a b - linMulLin b a) x v = l v) :
+    x = y + (1 + a w)⁻¹ • (b y • u - a y • w) := by
+  have hxy : x = y - a x • w + b x • u := by
+    rw [← sub_eq_zero]
+    refine hBn.1 _ fun v ↦ ?_
+    have := hx v
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, linMulLin_apply] at this
+    simp only [map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.add_apply,
+      LinearMap.smul_apply, smul_eq_mul, hu, hw, hy]
+    linear_combination this
+  have hau : a u = 0 := by rw [← hu, hB.self_eq_zero]
+  have hbw : b w = 0 := by rw [← hw, hB.self_eq_zero]
+  have hbu : b u = -a w := by rw [← hw, ← hu, hB.neg_eq]
+  have hax : a x * (1 + a w) = a y := by
+    have h := congrArg a hxy
+    simp only [map_add, map_sub, map_smul, smul_eq_mul, hau] at h
+    linear_combination h
+  have hbx : b x * (1 + a w) = b y := by
+    have h := congrArg b hxy
+    simp only [map_add, map_sub, map_smul, smul_eq_mul, hbw, hbu] at h
+    linear_combination h
+  rw [eq_mul_inv_iff_mul_eq₀ haw |>.mpr hax, eq_mul_inv_iff_mul_eq₀ haw |>.mpr hbx] at hxy
+  rw [hxy]
+  module
+
+/-- Under the hypotheses of `LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_linMulLin_sub`, the
+vector `x` dual to `l` under `(v, v') ↦ B v v' + a v * b v' - b v * a v'` satisfies
+`a x = (1 + a w)⁻¹ * a y`. -/
+theorem IsAlt.apply_eq_inv_mul_of_add_linMulLin_sub {B : LinearMap.BilinForm K M}
+    (hB : B.IsAlt) (hBn : B.Nondegenerate) {a b l : M →ₗ[K] K} {u w y x : M}
+    (hu : ∀ v, B u v = a v) (hw : ∀ v, B w v = b v) (hy : ∀ v, B y v = l v) (haw : 1 + a w ≠ 0)
+    (hx : ∀ v, (B + linMulLin a b - linMulLin b a) x v = l v) :
+    a x = (1 + a w)⁻¹ * a y := by
+  have hau : a u = 0 := by rw [← hu, hB.self_eq_zero]
+  rw [hB.eq_add_smul_of_add_linMulLin_sub hBn hu hw hy haw hx]
+  simp only [map_add, map_smul, map_sub, smul_eq_mul, hau]
+  field_simp
+  ring
+
+end LinMulLinField
 
 end LinearMap.BilinForm
 

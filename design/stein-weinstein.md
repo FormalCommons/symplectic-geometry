@@ -16707,14 +16707,14 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   Expected size: 150 lines.
 - **Row 19l2** (`LinearAlgebra/BilinearForm/Nondegenerate.lean`). A
   nondegenerate alternating form plus a decomposable one. For a
-  nondegenerate alternating bilinear form `B` on a finite-dimensional
-  vector space over a field, linear forms `a` and `b`, and `w` with
-  `∀ v, B w v = b v`: if `1 + a w ≠ 0`, then the form
-  `(v, v') ↦ B v v' + a v * b v' - b v * a v'` is nondegenerate
-  (`LinearMap.BilinForm.IsAlt.nondegenerate_add_smulRight_sub`). The
-  companion `LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_smulRight_sub`
-  solves it: if moreover `∀ v, B u v = a v`, `∀ v, B y v = l v` and `x`
-  pairs with every `v` to `l v` under the new form, then
+  nondegenerate alternating bilinear form `B` on a module over a
+  commutative ring without zero divisors, linear forms `a` and `b`,
+  and `w` with `∀ v, B w v = b v`: if `1 + a w ≠ 0`, then the form
+  `B + linMulLin a b - linMulLin b a` is nondegenerate
+  (`LinearMap.BilinForm.IsAlt.nondegenerate_add_linMulLin_sub`). The
+  companion `LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_linMulLin_sub`
+  solves it over a field: if moreover `∀ v, B u v = a v`,
+  `∀ v, B y v = l v` and `x` pairs with every `v` to `l v` under the new form, then
   `x = y + (1 + a w)⁻¹ • (b y • u - a y • w)`, and so
   `a x = (1 + a w)⁻¹ * a y`. Proof on the kernel: pairing with `x`
   gives `ι_x B = l - a x • b + b x • a`, so `x = y - a x • w + b x • u`;
