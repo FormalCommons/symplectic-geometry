@@ -70,9 +70,9 @@ whose flow starts at `z` itself instead of `j (ρ • n z)`.
 For `F` finite-dimensional and `j` injective on the core, the level parametrization is then an
 injective immersion, so a radial reparametrization of it, the identity on a given ball, is a
 smooth embedding of all of `F` (`SymplecticGeometry.exists_isSmoothEmbedding_eqOn_ball_of_injOn`,
-which follows the embedding step of
+whose first stage, embedding an open set around a compact ball, is also used by the library's
 `TauCeti.MorseChart.exists_isSmoothEmbedding_globalFlow_toChart_symm` in
-`Morse/Core/FlowOut.lean`, for the flow-out of a ball). As the reparametrization moves each ray
+`Morse/Core/FlowOut.lean` for the flow-out of a ball). As the reparametrization moves each ray
 from `0` forwards along itself, `f` still decreases strictly along the rays of the embedding.
 
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the

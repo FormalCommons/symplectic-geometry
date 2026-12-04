@@ -23,13 +23,13 @@ with injective differential at each of its points. Then for `r < R` there is a s
 strictly increasing `g : ℝ → ℝ` with `g 0 = 0`, so that on each ray from `0` it is `h` after an
 increasing map of that ray into itself.
 
-The proof is the embedding step of Tau Ceti's
+The proof has two stages. First, `h` is a smooth embedding of an open set around the compact
+ball (`TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`); the library's
 `TauCeti.MorseChart.exists_isSmoothEmbedding_globalFlow_toChart_symm`
-(`Morse/Core/FlowOut.lean`), for any injective immersion of a ball: `h` is a smooth embedding
-of an open set around the compact ball (`TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`),
-and precomposing it with a radial smooth embedding of `F` onto `ball 0 R` that is the identity
-on `ball 0 r` (`SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`) gives a
-smooth embedding of `F`. Precomposing with Mathlib's `univBall` instead
+(`Morse/Core/FlowOut.lean`) uses the same stage for the flow-out of a ball. Second, a step
+added here: precomposing with a radial smooth embedding of `F` onto `ball 0 R` that is the
+identity on `ball 0 r` (`SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`)
+gives a smooth embedding of all of `F`. Precomposing with Mathlib's `univBall` instead
 (`Manifold.IsSmoothEmbedding.comp_univBall`) also gives a smooth embedding of `F`, but not one
 that agrees with `h` on a smaller ball.
 
