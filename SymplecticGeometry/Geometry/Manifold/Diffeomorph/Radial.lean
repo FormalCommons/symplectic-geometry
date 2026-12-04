@@ -155,9 +155,9 @@ theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ 
     (show (1 : ℝ) ∈ Icc (0 * τ ((0 : ℝ) • y)) (S * τ (S • y)) by simp [hSy, hS])
   exact ⟨s • y, by simp only [smul_smul, mul_comm, hs, one_smul]⟩
 
-/-- Let `k : ℝ → ℝ` be such that `g s = s * k (s ^ 2)` is continuous on `[0, ∞)`, positive for `s > 0`,
-stays below `R` on `[0, ∞)` and comes arbitrarily close to `R`. Then `x ↦ k (‖x‖ ^ 2) • x` maps
-`F` onto `ball 0 R`. -/
+/-- Let `k : ℝ → ℝ` be such that `g s = s * k (s ^ 2)` is continuous on `[0, ∞)`, positive
+for `s > 0`, stays below `R` on `[0, ∞)` and comes arbitrarily close to `R`. Then
+`x ↦ k (‖x‖ ^ 2) • x` maps `F` onto `ball 0 R`. -/
 theorem range_smul_self_eq_ball {k : ℝ → ℝ} {R : ℝ}
     (hc : ContinuousOn (fun s : ℝ ↦ s * k (s ^ 2)) (Ici 0))
     (hpos : ∀ s, 0 < s → 0 < s * k (s ^ 2)) (hlt : ∀ s, 0 ≤ s → s * k (s ^ 2) < R)
