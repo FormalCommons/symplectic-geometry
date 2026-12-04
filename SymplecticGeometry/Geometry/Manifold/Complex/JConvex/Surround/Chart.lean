@@ -29,7 +29,6 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
