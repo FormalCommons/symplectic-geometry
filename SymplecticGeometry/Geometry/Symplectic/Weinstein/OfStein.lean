@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
@@ -45,6 +46,13 @@ of `ψ` gives `h'(φ) dφ(X) = h'(φ) ω_φ(X, J X) + h''(φ) (dφ(X)² + dφ(J 
 this forces `0 ≤ dφ(X) ≤ 1`, so the proper function `φ` changes at a bounded rate along `X`,
 and Tau Ceti's `TauCeti.isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le` makes `X`
 complete.
+
+The last section works on a real manifold `M` with an almost complex structure `J` that need
+only be integrable on an open set `O`. There `O` carries the complex manifold
+`N = (J.restrictOpen O).IntegrableModel _`, with `e : N → M` its identification with `O`
+followed by the inclusion, and a form `σ`, a field `X` and a function `f` on `M` make a Stein
+structure on `O` when they are, through `e`, the form `ω_φ`, the Liouville field and the
+function `φ` of a strictly plurisubharmonic `φ = f ∘ e` on `N`.
 
 ## Main declarations
 
@@ -102,6 +110,15 @@ complete.
   `φ = ψ ∘ h`, at a point where the complex derivative of `h` is bijective and `ψ` is strictly
   plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
   strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
+* `SymplecticGeometry.integrableModelVal` and `SymplecticGeometry.integrableModelComp`: the map
+  `e : N → M` of an integrable structure on an open set, and `f ∘ e` as a smooth function on `N`.
+* `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
+  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`).
+* `SymplecticGeometry.isSteinStructureOn_top`: on a complex manifold, a smooth strictly
+  plurisubharmonic function with its form and its Liouville field is a Stein structure on `⊤`.
+* `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
+  with `J` at every point of `O`, since `ω_φ` is a Kähler form for the complex structure of `N`
+  (`SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`).
 
 ## Implementation notes
 
@@ -111,6 +128,9 @@ The field is defined pointwise with `ContinuousLinearMap.inverse`, as Tau Ceti's
 be stated. Where `ω_φ` is nondegenerate the two agree
 (`SymplecticGeometry.dCLiouvilleField_eq_interiorEquiv_symm`), which gives the contraction
 identity and the smoothness.
+
+The form of `IsSteinStructureOn` is named `σ` rather than `ω`, which the scoped notation of
+`ContDiff` takes for analytic smoothness in this file.
 
 ## References
 
@@ -575,6 +595,241 @@ theorem mfderiv_dCLiouvilleField_of_eq_comp (hhol : MDifferentiable 𝓘(ℂ, E)
       (hh.mdifferentiableAt (by simp))]
 
 end Naturality
+end SymplecticGeometry
+
+/-! ### Stein structures on an open set -/
+
+namespace SymplecticGeometry
+
+open TopologicalSpace Module TauCeti TauCeti.Manifold TauCeti.SmoothAlmostComplexStructure
+
+section SteinStructureOn
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {O : Opens M} {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O}
+
+/-- For an integrable structure `K` on an open set `O` of `M`, the map `e : N → M` from the complex
+manifold `N = K.IntegrableModel hK` of `K`: its identification with `O`, followed by the
+inclusion of `O` in `M`. -/
+def integrableModelVal (hK : K.IsIntegrable) : K.IntegrableModel hK → M :=
+  Subtype.val ∘ IntegrableModel.homeomorph hK
+
+theorem integrableModelVal_def (hK : K.IsIntegrable) :
+    integrableModelVal hK = Subtype.val ∘ IntegrableModel.homeomorph hK :=
+  (rfl)
+
+/-- The map `e : N → M` takes its values in `O`. -/
+theorem integrableModelVal_mem (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    integrableModelVal hK p ∈ O := by
+  rw [integrableModelVal_def, Function.comp_apply]
+  exact (IntegrableModel.homeomorph hK p).property
+
+/-- Every point of `O` is the image under `e` of the corresponding point of `N`. -/
+@[simp]
+theorem integrableModelVal_ofModel (hK : K.IsIntegrable) (x : O) :
+    integrableModelVal hK (IntegrableModel.ofModel x) = x := by
+  rw [integrableModelVal_def, Function.comp_apply, ← IntegrableModel.homeomorph_symm_apply,
+    Homeomorph.apply_symm_apply]
+
+variable [FiniteDimensional ℂ E]
+
+/-- The map `e : N → M` is smooth, for the real manifold structure of `N`. -/
+theorem contMDiff_integrableModelVal (hK : K.IsIntegrable) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (integrableModelVal hK) := by
+  rw [integrableModelVal_def]
+  exact contMDiff_subtypeVal.comp (IntegrableModel.contMDiff_homeomorph hK)
+
+/-- The real derivative of `e : N → M` is bijective at every point. -/
+theorem bijective_mfderiv_integrableModelVal (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    Function.Bijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (integrableModelVal hK) p) := by
+  set L := (IntegrableModel.diffeomorph hK).mfderivToContinuousLinearEquiv (by simp) p
+  have h (v : TangentSpace 𝓘(ℝ, E) p) :
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (integrableModelVal hK) p v = L v := by
+    rw [integrableModelVal_def, mfderiv_subtype_val_comp_apply, ← ContinuousLinearEquiv.coe_coe,
+      Diffeomorph.mfderivToContinuousLinearEquiv_coe, IntegrableModel.coe_diffeomorph]
+  exact ⟨fun v w hvw ↦ L.injective (by rw [← h, ← h, hvw]),
+    fun w ↦ ⟨L.symm w, (h _).trans (L.apply_symm_apply w)⟩⟩
+
+/-- The map `e : N → M` is pseudoholomorphic from the complex structure of `N` to `J`. -/
+theorem isPseudoholomorphic_integrableModelVal {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) :
+    IsPseudoholomorphic (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) J
+      (integrableModelVal hJ) := by
+  rw [integrableModelVal_def]
+  exact (isPseudoholomorphic_subtype_val J O).comp
+    (IntegrableModel.isPseudoholomorphic_homeomorph hJ)
+
+/-- For a function `f` smooth on `O`, the composite `f ∘ e` of `f` with `e : N → M`, as a smooth
+function on the complex manifold `N` of an integrable structure on `O`. -/
+def integrableModelComp (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+    C^∞⟮𝓘(ℝ, E), K.IntegrableModel hK; ℝ⟯ :=
+  ⟨f ∘ integrableModelVal hK,
+    hf.comp_contMDiff (contMDiff_integrableModelVal hK) (integrableModelVal_mem hK)⟩
+
+theorem coe_integrableModelComp (hK : K.IsIntegrable) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+    ⇑(integrableModelComp hK hf) = f ∘ integrableModelVal hK :=
+  (rfl)
+
+@[simp]
+theorem integrableModelComp_apply (hK : K.IsIntegrable) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) (p : K.IntegrableModel hK) :
+    integrableModelComp hK hf p = f (integrableModelVal hK p) := by
+  rw [coe_integrableModelComp, Function.comp_apply]
+
+/-- Functions equal on `O` have the same composite with `e : N → M`. -/
+theorem integrableModelComp_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O)
+    (h : Set.EqOn f' f O) : integrableModelComp hK hf' = integrableModelComp hK hf :=
+  ContMDiffMap.ext fun p ↦ by
+    rw [integrableModelComp_apply, integrableModelComp_apply]
+    exact h (integrableModelVal_mem hK p)
+
+/-- **A Stein structure on an open set.** Let `J` be an almost complex structure on the real
+manifold `M`, `σ` a two-form, `X` a vector field and `f` a function on `M`, and `O` an open set
+of `M`. Then `(J, σ, X, f)` is a Stein structure on `O` when `J` is integrable on `O`, so that
+`O` is a complex manifold `N` through `e : N → M` (`integrableModelVal`), `f` is smooth on `O`,
+and, writing `φ = f ∘ e`, `φ` is strictly plurisubharmonic on `N`, `σ` pulls back along `e` to
+`ω_φ = d(-dφ ∘ i)`, and `de` carries the Liouville field of `φ` (`dCLiouvilleField`) to `X`.
+On `O`, `(σ, X, f)` is then the structure of `IsSteinFunction.isWeinsteinStructure`. -/
+structure IsSteinStructureOn (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
+    (σ : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ)
+    (O : Opens M) : Prop where
+  /-- The almost complex structure is integrable on `O`. -/
+  isIntegrable : (J.restrictOpen O).IsIntegrable
+  /-- The function is smooth on `O`. -/
+  contMDiffOn : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O
+  /-- The function, read on the complex manifold of `J` on `O`, is strictly plurisubharmonic. -/
+  isStrictlyPlurisubharmonic :
+    ∀ p, IsManifoldStrictlyPlurisubharmonicAt E (integrableModelComp isIntegrable contMDiffOn) p
+  /-- The two-form pulls back to the form `d(-dφ ∘ i)` of the function `φ` read on the complex
+  manifold of `J` on `O`. -/
+  mpullback_eq :
+    SmoothForm.mpullback (integrableModelVal isIntegrable)
+        (contMDiff_integrableModelVal isIntegrable) σ =
+      mextDerivₗ 𝓘(ℝ, E) 1
+        (covectorComplexStructure
+          (ofComplexManifold E ((J.restrictOpen O).IntegrableModel isIntegrable))
+          (mextDerivₗ 𝓘(ℝ, E) 0
+            (SmoothForm.ofFunction (integrableModelComp isIntegrable contMDiffOn))))
+  /-- The vector field is the image of the Liouville field of the function read on the complex
+  manifold of `J` on `O`. -/
+  mfderiv_dCLiouvilleField (p) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (integrableModelVal isIntegrable) p
+        (dCLiouvilleField (integrableModelComp isIntegrable contMDiffOn) p) =
+      X (integrableModelVal isIntegrable p)
+
+variable {J J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {σ σ' : SmoothTwoForm 𝓘(ℝ, E) M}
+  {X X' : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f f' : M → ℝ}
+
+/-- A Stein structure on `O` depends only on the data on `O`: if `J'`, `σ'`, `X'` and `f'` agree
+with `J`, `σ`, `X` and `f` at every point of `O`, then they form a Stein structure on `O` too. -/
+theorem IsSteinStructureOn.congr (h : IsSteinStructureOn J σ X f O)
+    (hJ : ∀ x ∈ O, J'.toEndomorphism x = J.toEndomorphism x)
+    (hσ : ∀ x ∈ O, σ'.val x = σ.val x) (hX : ∀ x ∈ O, X' x = X x) (hf : Set.EqOn f' f O) :
+    IsSteinStructureOn J' σ' X' f' O := by
+  have hR : J'.restrictOpen O = J.restrictOpen O := by
+    ext x v
+    simp only [restrictOpen_apply, hJ x x.property]
+  obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
+  have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O := hc.congr hf
+  rw [← integrableModelComp_congr hK hc hc' hf] at hpsh hpull hfield
+  -- The structure sees `J` only through `J.restrictOpen O`, which is that of `J'`.
+  generalize hL : J.restrictOpen O = L at hK hpsh hpull hfield
+  obtain rfl : J'.restrictOpen O = L := hR.trans hL
+  refine ⟨hK, hc', hpsh, ?_, fun p ↦ ?_⟩
+  · rw [← hpull]
+    ext p v
+    rw [SmoothForm.mpullback_apply, SmoothForm.mpullback_apply, hσ _ (integrableModelVal_mem hK p)]
+  · rw [hfield p, hX _ (integrableModelVal_mem hK p)]
+
+/-- **The form of a Stein structure is compatible with its almost complex structure.** If
+`(J, σ, X, f)` is a Stein structure on `O` and `σ` is nondegenerate, then at every point of `O`
+the linear symplectic form of `σ` is compatible with `J`. -/
+theorem IsSteinStructureOn.compatible (h : IsSteinStructureOn J σ X f O)
+    (hσ : σ.IsNondegenerate) {x : M} (hx : x ∈ O) :
+    (hσ.symplecticFormAt x).Compatible (J.almostComplexStructureAt x) := by
+  set hK := h.isIntegrable
+  set e := integrableModelVal hK
+  obtain ⟨p, rfl⟩ : ∃ p, e p = x := ⟨_, integrableModelVal_ofModel hK ⟨x, hx⟩⟩
+  -- `e^* σ` is the Kähler form `ω_φ` of `N` for `φ = f ∘ e`, and `de` at `p` is a complex linear
+  -- isomorphism onto the tangent space at `e p`, so the compatibility of `ω_φ` at `p` passes to
+  -- `σ` at `e p`.
+  have hk := (isKahler_mextDerivₗ_covectorComplexStructure h.isStrictlyPlurisubharmonic).compatible
+  rw [← h.mpullback_eq] at hk
+  have hJe (w : TangentSpace 𝓘(ℝ, E) p) :
+      J.toEndomorphism (e p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p w) =
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p
+          ((ofComplexManifold E ((J.restrictOpen O).IntegrableModel hK)).toEndomorphism p w) :=
+    (((isPseudoholomorphic_integrableModelVal hK).isPseudoholomorphicAt p).mfderiv_apply_commute
+      w).symm
+  have hev (u w : TangentSpace 𝓘(ℝ, E) p) :
+      SmoothBundleForm.eval₂ σ (e p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p u)
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p w) =
+        SmoothBundleForm.eval₂ (SmoothForm.mpullback e (contMDiff_integrableModelVal hK) σ) p u w :=
+    (SmoothForm.eval₂_mpullback _ _ _ _ _ _).symm
+  have hsurj := (bijective_mfderiv_integrableModelVal hK p).2
+  refine SymplecticForm.Compatible.of_tames ((SymplecticForm.invariant_iff _ _).2 fun v w ↦ ?_)
+    fun v hv ↦ ?_
+  · obtain ⟨u, rfl⟩ := hsurj v
+    obtain ⟨u', rfl⟩ := hsurj w
+    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
+    rw [hJe, hJe, hev, hev]
+    exact hk.invariant.apply p u u'
+  · obtain ⟨u, rfl⟩ := hsurj v
+    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
+    rw [hJe, hev]
+    exact SmoothTwoForm.tames_iff.1 hk.tames p u fun hu ↦ hv (by rw [hu, map_zero])
+
+end SteinStructureOn
+
+section Top
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- **The Stein structure of a strictly plurisubharmonic function.** On a complex manifold `M`
+with its complex structure `J`, a smooth function `f` that is strictly plurisubharmonic at every
+point, with its form `ω_f = d(-df ∘ J)` and its Liouville field, is a Stein structure on all of
+`M`. -/
+theorem isSteinStructureOn_top {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hf : ∀ x, IsManifoldStrictlyPlurisubharmonicAt E f x) :
+    IsSteinStructureOn (ofComplexManifold E M) (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) (dCLiouvilleField f) f ⊤ := by
+  have hK : ((ofComplexManifold E M).restrictOpen ⊤).IsIntegrable :=
+    (isIntegrable_restrictOpen_iff _).2 fun x _ ↦
+      ((isIntegrable_iff_mfderiv _).1 isIntegrable_ofComplexManifold x).imp fun _ ↦
+        Exists.imp fun _ h ↦ ⟨h.1, Set.subset_univ _, h.2⟩
+  have hc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f (⊤ : Opens M) := f.contMDiff.contMDiffOn
+  set e := integrableModelVal hK
+  have he := contMDiff_integrableModelVal hK
+  have hpe := isPseudoholomorphic_integrableModelVal hK
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) e := isPseudoholomorphic_ofComplexManifold_iff.1 hpe
+  have hφ : ⇑(integrableModelComp hK hc) = f ∘ e := coe_integrableModelComp hK hc
+  -- The complex derivative of `e` is its real derivative, which is bijective.
+  have hbij (p) : Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) e p) := by
+    have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) e p) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e p :=
+      funext fun v ↦ ((hhol p).mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
+    rw [heq]
+    exact bijective_mfderiv_integrableModelVal hK p
+  refine ⟨hK, hc, fun p ↦ ?_, ?_, fun p ↦ ?_⟩
+  · rw [hφ]
+    exact (hf (e p)).comp (f.contMDiff.contMDiffAt.of_le (by simp))
+      ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
+  · -- `e^* f = f ∘ e` as `0`-forms, so `e^* ω_f = ω_{f ∘ e}` by the naturality of `potentialForm`.
+    have hψφ : SmoothForm.mpullback e he (SmoothForm.ofFunction f) =
+        SmoothForm.ofFunction (integrableModelComp hK hc) := by
+      ext1
+      simp [TauCeti.mpullback_ofFunction, hφ]
+    rw [← four_smul_potentialForm, ← four_smul_potentialForm, SmoothForm.mpullback_smul,
+      mpullback_potentialForm he hpe, hψφ]
+  · exact mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hf (e p)) (hbij p)
+
+end Top
 
 end SymplecticGeometry
 
