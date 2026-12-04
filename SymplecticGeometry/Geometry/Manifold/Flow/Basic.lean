@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
+import TauCeti.Topology.Order.Interval.Basic
 
 /-!
 # Maximal flows: integral curves, equivariance, translation
@@ -29,6 +30,9 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   integral curve, and for `t₀, t ∈ (a, b)` the maximal flow takes `γ t₀` to `γ t` in time
   `t - t₀`, from Tau Ceti's `IsMIntegralCurveOn.subset_maximalIntegralCurveInterval` and
   `IsMIntegralCurveOn.eqOn_maximalIntegralCurve`.
+* `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
+  times between `0` and `t` that lies in an open set extends to an open interval of times on
+  which the trajectory is defined and stays in that set.
 * `IsMIntegralCurveOn.globalFlow_sub_eq`: for a complete field, an integral curve `γ` on a
   preconnected set `s` of times satisfies `γ t = φ_{t - t₀} (γ t₀)` for `t₀, t ∈ s`, also at
   endpoints of `s` where `γ` has only a one-sided derivative. The shifted flow line and `γ` are
@@ -120,6 +124,23 @@ theorem _root_.IsMIntegralCurveOn.flowOf_sub_eq [T2Space M] [IsManifold I 1 M]
   rw [flowOf_apply, (hγ.comp_add_Ioo t₀).eqOn_maximalIntegralCurve hv
     ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩ (by simp) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
   simp
+
+/-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
+a `C¹` field `v` is defined up to time `t` and lies in an open set `O` for the times between `0`
+and `t`, then it is defined and lies in `O` for all times of an open interval containing those
+times. -/
+theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {O : Set M} (hO : IsOpen O) {x : M} (ht : (t, x) ∈ flowDomain v)
+    (htO : MapsTo (fun s ↦ flowOf v s x) (uIcc 0 t) O) :
+    ∃ a b, uIcc 0 t ⊆ Ioo a b ∧ ∀ s ∈ Ioo a b, (s, x) ∈ flowDomain v ∧ flowOf v s x ∈ O := by
+  have hdom : IsOpen {s | (s, x) ∈ flowDomain v} := by
+    simpa only [mem_flowDomain, ofPred_mem_eq] using isOpen_maximalIntegralCurveInterval
+  have hS : IsOpen ({s | (s, x) ∈ flowDomain v} ∩ (fun s ↦ flowOf v s x) ⁻¹' O) :=
+    (isMIntegralCurveOn_flowOf hv x).continuousOn.isOpen_inter_preimage hdom hO
+  obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
+    fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
+  exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
 
 /-- **An integral curve on a preconnected set is a trajectory of the flow.** On a Hausdorff
 boundaryless manifold, if `γ` is an integral curve of a complete `C¹` vector field `v` on a

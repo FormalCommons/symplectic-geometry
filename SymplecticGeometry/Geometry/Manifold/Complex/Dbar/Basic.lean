@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
@@ -237,8 +238,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   obtain ⟨hut, hDd, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
   -- `χ.symm` is holomorphic: `χ` is also the extended chart at `p` of the complex manifold.
   have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ.symm u :=
-    (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := p) u hut).mdifferentiableAt
-      ((isOpen_extChartAt_target p).mem_nhds hut)
+    mdifferentiableAt_extChartAt_symm hut
   have : 0 ≤ ρ₀ (χ.symm u) ^ k := pow_nonneg hρu k
   have hDn : ‖(ofComplexManifold E M).dbarFunction D (χ.symm u)‖ ≤
       Real.sqrt (Cp * ρ₀ (χ.symm u) ^ k) := by
