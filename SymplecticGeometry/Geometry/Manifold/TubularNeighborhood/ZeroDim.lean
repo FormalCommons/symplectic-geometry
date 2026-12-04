@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.LocalOrientation
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Point
 import SymplecticGeometry.LinearAlgebra.Orientation.Basic
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 

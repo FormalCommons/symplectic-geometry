@@ -5,19 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.VectorBundle.FiniteDimensional
 public import TauCeti.Topology.VectorBundle.OrthonormalFrame.Associated
-public import TauCeti.Topology.VectorBundle.Smul
 public import SymplecticGeometry.Analysis.CStarAlgebra.Unitary.ContinuousLinearMap
 public import SymplecticGeometry.Analysis.Normed.Operator.SpanSingleton
-public import TauCeti.Geometry.Manifold.FiberBundle.Principal
-public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
 public import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
-public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
-public import TauCeti.Topology.FiberBundle.ModelFiber
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
@@ -27,9 +20,6 @@ import SymplecticGeometry.Topology.VectorBundle.LineBundle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
 /-!
 # The circle bundle of a Hermitian line bundle

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Darboux
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 public import TauCeti.Geometry.Manifold.Instances.AddCircle.Torus
-public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 public import TauCeti.LinearAlgebra.Projectivization.BaseChange
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -16,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.BaseChange
 import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Submersion
 import TauCeti.Algebra.AddCircle
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 

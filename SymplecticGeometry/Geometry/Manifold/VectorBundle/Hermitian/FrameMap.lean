@@ -6,11 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
 /-!
 # Maps of unitary frame bundles from symplectic maps of Hermitian line bundles

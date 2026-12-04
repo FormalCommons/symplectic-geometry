@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.Morse.Index
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
@@ -18,8 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
-import TauCeti.Analysis.Calculus.Morse.Index
-import TauCeti.Geometry.Manifold.Morse.Hessian
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid

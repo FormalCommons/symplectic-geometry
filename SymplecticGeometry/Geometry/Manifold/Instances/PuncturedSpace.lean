@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Manifold.Instances.Cylinder
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # Maps of punctured spaces induced by injective linear maps

@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 public import TauCeti.Topology.Algebra.Projectivization
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous

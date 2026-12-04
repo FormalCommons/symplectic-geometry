@@ -8,8 +8,6 @@ module
 public import Mathlib.Analysis.Normed.Module.ContinuousInverse
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
 import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
 

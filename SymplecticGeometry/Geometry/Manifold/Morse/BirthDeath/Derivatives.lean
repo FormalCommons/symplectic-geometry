@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Pow
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
 

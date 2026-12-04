@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Polynomial
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import TauCeti.Analysis.MvPolynomial.Jacobian
 public import TauCeti.LinearAlgebra.Projectivization.AffineChart
-public import TauCeti.RingTheory.MvPolynomial.Jacobian.Basic
 
 import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Manifold.Morse.Generic.Basic
-public import TauCeti.Geometry.Manifold.Morse.Index
 
 /-!
 # Finite CW models of compact manifolds with cells of dimension at most `dim M`

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import TauCeti.Geometry.Manifold.ModelTransport.Interior
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField

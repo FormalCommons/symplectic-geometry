@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
-import Mathlib.Topology.Algebra.Module.Equiv.Prod
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Geometry.Manifold.Instances.OpenBall.Reparametrization
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp

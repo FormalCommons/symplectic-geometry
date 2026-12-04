@@ -10,12 +10,9 @@ public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Topology
 public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
 public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
-public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import TauCeti.Topology.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 
 /-!

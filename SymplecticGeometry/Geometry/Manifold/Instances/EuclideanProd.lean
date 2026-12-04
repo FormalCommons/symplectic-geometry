@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import TauCeti.Geometry.Manifold.Instances.EuclideanProd
 
 /-!

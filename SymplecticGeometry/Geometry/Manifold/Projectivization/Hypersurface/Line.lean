@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWTyp
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TauCeti.RingTheory.MvPolynomial.LinearSubst
 import SymplecticGeometry.LinearAlgebra.Projectivization.BinaryForm
-import TauCeti.Algebra.MvPolynomial.PDeriv
 
 /-!
 # Lines meeting a smooth projective hypersurface

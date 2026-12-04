@@ -6,12 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import Mathlib.Topology.LocallyConstant.Basic
-public import Mathlib.Analysis.Convex.Basic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Topology.LocallyConstant.ConnectedComponents
 

@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
-import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 
 /-!
 # The hyperplane class evaluates to one on a projective line
