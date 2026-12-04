@@ -67,10 +67,10 @@ J-orthogonally to `{φ ≤ 0}`, and `U` an open set containing `ι '' closedBall
 * a smooth `h : ℝ → ℝ` with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, and a smooth `ψ : M → ℝ` equal to
   `h ∘ φ` near every point outside `U`, strictly plurisubharmonic at every point of `{ψ ≤ 0}`,
   with `0` as a regular value and `ι '' closedBall 0 1 ⊆ {ψ < 0}`;
-* a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ` that is
-  the identity near `0` and on `sphere 0 1` and maps the open ball onto itself, and a chart
-  `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the core, with
-  `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
+* a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
+  smooth positive `τ` equal to `1` near `0`, that fixes `sphere 0 1` and keeps points in the
+  open ball and out of it, and a chart `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the
+  core, with `range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
 * an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target` and a smooth `k₁ : ℝ → ℝ` with `k₁' > 0`
   such that `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`. -/
 theorem IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm {φ : M → ℝ}
