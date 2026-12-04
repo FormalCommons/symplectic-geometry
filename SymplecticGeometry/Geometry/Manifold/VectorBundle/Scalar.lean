@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Differentiable scalar rescaling of maps into a vector bundle
@@ -54,8 +54,7 @@ theorem MDifferentiableWithinAt.smul_totalSpace (ha : MDifferentiableWithinAt J 
   refine (mdifferentiableWithinAt_totalSpace _ _).2 ⟨hb, ?_⟩
   let e := trivializationAt F V (g x).proj
   have he : ∀ᶠ y in 𝓝[s] x, (g y).proj ∈ e.baseSet :=
-    hb.continuousWithinAt.preimage_mem_nhdsWithin
-      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (g x).proj)
+    hb.continuousWithinAt.eventually_mem_baseSet_trivializationAt F V
   refine (ha.fun_smul_algebra hv).congr_of_eventuallyEq ?_ ?_
   · filter_upwards [he] with y hy
     exact (e.linear 𝕜' hy).map_smul (a y) (g y).snd
