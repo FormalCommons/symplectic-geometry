@@ -13,7 +13,8 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Analysis.Complex.LeviForm.CompSymm
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Margins carried to the manifold by the chart along a disc
@@ -60,6 +61,11 @@ so the estimate at one point applies to `q`. On `M`, `q ∘ Φ⁻¹` is a positi
 (`SymplecticGeometry.isManifoldLeviPosLevelAt_mul_iff_of_eq_zero`,
 `SymplecticGeometry.isManifoldLeviPosLevelAt_sub_const_iff`).
 
+At a point `p₀` of the core `t = 0`, so for `N ≥ 2` both bounds give `∂̄e p₀ = 0` and
+`D(∂̄e) p₀ = 0`; there the chart carries the Levi form exactly
+(`TauCeti.leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero`), read on `M` in the chart at
+`Φ p₀` as `TauCeti.manifoldLeviForm_def` defines it.
+
 ## Main results
 
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`: the margin
@@ -68,6 +74,8 @@ so the estimate at one point applies to `q`. On `M`, `q ∘ Φ⁻¹` is a positi
   tangencies carried to `M` by the chart, for the `J`-convexity of the levels.
 * `SymplecticGeometry.isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`:
   the margin of a level at one point carried to `M` by the chart.
+* `SymplecticGeometry.manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range`: at a point of the
+  core, for `N ≥ 2`, the chart carries the Levi form exactly, on all pairs of vectors.
 
 ## References
 
@@ -119,11 +127,8 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
     fun x ↦ Φ.toOpenPartialHomeomorph.trans (chartAt E (Φ x))
   -- The composites `e x` and their inverses are smooth, and `e x` is the reading of `Φ` at `x`.
   have hsm (x : V) : ContDiffOn ℝ ∞ (e x) (e x).source ∧
-      ContDiffOn ℝ ∞ (e x).symm (e x).target := by
-    have h := Φ.toOpenPartialHomeomorph.symm.contDiffOn_symm_trans_and_symm_of_contMDiffOn
-      (ψ₂ := chartAt E (Φ x)) Φ.symm.contMDiffOn Φ.contMDiffOn contMDiffOn_chart
-      contMDiffOn_chart_symm
-    rwa [OpenPartialHomeomorph.symm_symm] at h
+      ContDiffOn ℝ ∞ (e x).symm (e x).target :=
+    Φ.contDiffOn_trans_chartAt (Φ x)
   have hw (x : V) : writtenInExtChartAt 𝓘(ℝ, V) 𝓘(ℝ, E) x Φ = e x := by
     simp [e]
   -- The neighbourhoods of the bounds, and closed balls inside them.
@@ -177,6 +182,27 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
     hB'.2.2.trans (hle hx), hCe.1.trans (by gcongr; exact hle hx),
     hCe.2.trans (by gcongr; exact hle hx)⟩
 
+/-- The identities that read `Φ` in the chart of `M` at `y` through the map `e`, `Φ` followed by
+that chart: `p` lies in the source of `e` exactly when it lies in that of `Φ` and `Φ p` in that
+of the chart, every real function `u` on the model space has `u ∘ Φ⁻¹` reading as `u ∘ e⁻¹` in the
+chart, and the chart takes `Φ p` to `e p`. -/
+private theorem trans_chartAt_reading
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (y : M) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (p ∈ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source ↔
+        p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source) ∧
+      (∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ,
+        (u ∘ Φ.symm) ∘ (chartAt E y).symm =
+          u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm) ∧
+      chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
+  refine ⟨?_, fun u ↦ ?_, ?_⟩
+  · simp only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
+      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage]
+  · rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
+      Function.comp_assoc]
+  · rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
+
 /-- The reading of `Φ` in the chart of `M` at `y`, at a point `p` of the source of `e`, the map
 `Φ` followed by that chart: `p` lies in the source of `Φ` and `Φ p` in that of the chart, and for
 every `C²` function `u` on the model space, `u ∘ Φ⁻¹` is `C²` at `Φ p` and reads as `u ∘ e⁻¹` at
@@ -192,15 +218,59 @@ private theorem modelChart_reading [IsManifold 𝓘(ℝ, E) ∞ M]
         (u ∘ Φ.symm) ∘ (chartAt E y).symm =
           u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm ∧
         chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
-  have hmem : p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source := by
-    simpa only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
-      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage] using hp
+  obtain ⟨hsrc, hcomp, happ⟩ := trans_chartAt_reading Φ y p
+  have hmem := hsrc.1 hp
   have hΦp : Φ p ∈ Φ.target := Φ.map_source hmem.1
-  refine ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
-    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), ?_, ?_⟩⟩
-  · rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
-      Function.comp_assoc]
-  · rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
+  exact ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
+    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), hcomp u,
+    happ⟩⟩
+
+/-- **The Levi form through the chart along a disc, at a point of the core.** Let `Φ` be a
+smooth partial diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is
+holomorphic to order `N ≥ 2` along the core (`IsHolomorphicToOrderAlongCore`). At a point `p₀` of
+the core, for every function `g` on the model space that is `C²` at `p₀`, the Levi form of
+`g ∘ Φ⁻¹` at `Φ p₀` on `(DΦ_{p₀} v, DΦ_{p₀} w)` is that of `g` at `p₀` on `(v, w)`. -/
+theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(ℝ, E) ∞ M]
+    {N : ℕ}
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m))
+    {g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ} (hg : ContDiffAt ℝ 2 g p₀)
+    (v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    manifoldLeviForm E (g ∘ Φ.symm) (Φ p₀)
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ v)
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ w) =
+      leviForm g p₀ v w := by
+  set e := Φ.toOpenPartialHomeomorph.trans (chartAt E (Φ p₀))
+  obtain ⟨U, hU, hUs, hUc, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  have hw : writtenInExtChartAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) p₀ Φ = e := by
+    simp [e]
+  -- At a point of the core `t = 0`, so both bounds on `∂̄e` vanish there, as `N ≥ 2`.
+  have ht : (shape p₀).2 = 0 := by
+    obtain ⟨x, rfl⟩ := hp₀
+    simp
+  obtain ⟨h₀, h₁⟩ := hC p₀ (mem_of_mem_nhds hU)
+  rw [hw, ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₀ h₁
+  obtain ⟨hsrc, hfun, hpt⟩ := trans_chartAt_reading Φ (Φ p₀) p₀
+  have hp : p₀ ∈ e.source := hsrc.2 ⟨hUs (mem_of_mem_nhds hU), hUc (mem_of_mem_nhds hU)⟩
+  have hs := Φ.contDiffOn_trans_chartAt (Φ p₀)
+  have hmd := Φ.mdifferentiableAt (by simp) (hUs (mem_of_mem_nhds hU))
+  have hmv (x : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ x =
+        fderiv ℝ e p₀ x := by
+    rw [← hmd.fderiv_writtenInExtChartAt, hw, extChartAt_self_apply, modelWithCornersSelf_coe,
+      id_eq]
+    -- The two sides differ only in the instances of the tangent spaces, which are the model
+    -- spaces.
+    rfl
+  rw [hmv, hmv, manifoldLeviForm_def, hfun g, hpt]
+  exact leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero hp
+    ((hs.1.contDiffAt (e.open_source.mem_nhds hp)).of_le (by simp))
+    ((hs.2.contDiffAt (e.open_target.mem_nhds (e.map_source hp))).of_le (by simp))
+    (norm_le_zero_iff.1 h₀)
+    ((ContinuousLinearMap.opNorm_zero_iff _).1 (le_antisymm h₁ (norm_nonneg _))) hg v w
 
 /-- The bounds on `∂̄e` at a point `p` of a handle of width `γ ∈ (0, 1]`, in terms of `γ`: if
 `t p ≤ γ ^ 2`, `a ≤ C √(t p) ^ N` and `b ≤ C √(t p) ^ (N - 1)` with `N₀ + 2 ≤ N`, then
