@@ -918,7 +918,7 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
     ∃ Φ : M ≃ₘ^∞⟮I, 𝓘(ℝ, EB).prod 𝓘(ℝ, ℂ)⟯ ManifoldTotalSpace (OnePoint ℂ)
         (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ ε hdisj).Fiber ℂ)
           (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj = p y := by
+      ∀ y, ManifoldTotalSpace.proj _ _ (Φ y) = p y := by
   have := isContMDiff_clutchingLineBundle (n := ∞) ε hdisj hcoord
   -- The collar `max a (1 / 2) < ‖z‖ < 1` lies in all charts, and the angle is smooth there.
   set r := max a (1 / 2)

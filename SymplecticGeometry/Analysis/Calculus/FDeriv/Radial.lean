@@ -24,6 +24,10 @@ forces `β` to be differentiable at `‖y‖` (Tau Ceti's `TauCeti.differentiabl
 Its second derivative along the unit radial vector `‖y‖⁻¹ • y` is `β'' (‖y‖)`
 (`fderiv_fderiv_comp_norm_apply_inv_norm_smul`): along that line the norm is `‖y‖ + s`.
 
+For a function `y ↦ β (‖y‖ ^ 2)` of the squared norm, the derivative at any `y`, the origin
+included, along `v` is `(2 ⟪y, v⟫) • β' (‖y‖ ^ 2)` (`fderiv_comp_norm_sq_apply`), and along `y`
+itself it is `(2 ‖y‖ ^ 2) • β' (‖y‖ ^ 2)` (`fderiv_comp_norm_sq_apply_self`).
+
 The smoothness reduces to Tau Ceti's `ContDiff.comp_norm`, and the first derivative to Tau Ceti's
 `hasFDerivAt_norm_of_ne` (both in `TauCeti/Analysis/InnerProductSpace/NormPow.lean`). The second
 derivative is computed along the radial line with Tau Ceti's
@@ -109,6 +113,21 @@ theorem fderiv_fderiv_comp_norm_apply_inv_norm_smul {β : ℝ → F} {y : V} (hy
   rw [zero_smul, add_zero] at h
   rw [← h, hline.deriv.deriv_eq]
   rw [funext (deriv_comp_const_add β ‖y‖), deriv_comp_const_add, add_zero]
+
+/-- The derivative of `z ↦ β (‖z‖ ^ 2)` at `y` along `v` is `(2 ⟪y, v⟫) • β' (‖y‖ ^ 2)`. -/
+theorem fderiv_comp_norm_sq_apply {β : ℝ → F} {y : V} (hβ : DifferentiableAt ℝ β (‖y‖ ^ 2))
+    (v : V) :
+    fderiv ℝ (fun z : V ↦ β (‖z‖ ^ 2)) y v = (2 * ⟪y, v⟫_ℝ) • deriv β (‖y‖ ^ 2) := by
+  have H : HasFDerivAt (fun z : V ↦ β (‖z‖ ^ 2)) _ y :=
+    hβ.hasFDerivAt.comp y (hasStrictFDerivAt_norm_sq y).hasFDerivAt
+  rw [H.fderiv]
+  simp [mul_smul, two_smul]
+
+/-- The derivative of `z ↦ β (‖z‖ ^ 2)` at `y` along `y` is `(2 ‖y‖ ^ 2) • β' (‖y‖ ^ 2)`. -/
+theorem fderiv_comp_norm_sq_apply_self {β : ℝ → F} {y : V}
+    (hβ : DifferentiableAt ℝ β (‖y‖ ^ 2)) :
+    fderiv ℝ (fun z : V ↦ β (‖z‖ ^ 2)) y y = (2 * ‖y‖ ^ 2) • deriv β (‖y‖ ^ 2) := by
+  rw [fderiv_comp_norm_sq_apply hβ, real_inner_self_eq_norm_sq]
 
 end SymplecticGeometry
 
