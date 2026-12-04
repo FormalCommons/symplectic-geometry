@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Smooth
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Weak
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
-import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Isothermal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroOnePart
