@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import SymplecticGeometry.Analysis.InnerProductSpace.InvNormSMul
 import TauCeti.Analysis.InnerProductSpace.Normalize
 
 /-!
@@ -47,6 +48,18 @@ smooth on `F`. A profile with positive derivative that is the identity on `(-∞
 `1 < r` (`Real.exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos`) then gives
 `f (levelDisc x) = f p + (c - f p) * ‖x‖ ^ 2` on `ball 0 r`.
 
+If moreover `0 < deriv κ` and `dj` is injective on the ball, the level parametrization is an
+immersion. At `0` this is the injectivity of `dj_0`, since there the map is `j` rescaled. Away from
+`0` the map is `y ↦ φ (τ y) (j (n y))`, with `n y = ρ • ‖y‖⁻¹ • y` and `τ` the crossing time, so
+Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply` and `TauCeti.mfderiv_flowOf_apply_self`
+give its derivative as `w ↦ dφ_{τ x} (dτ(w) • X + dj (dn w))`. As `dφ_{τ x}` is bijective
+(`TauCeti.bijective_mfderiv_flowOf`), `dj` is injective and `X` is `dj` of a radial vector, a
+vector `w` in the kernel has `dn w` a multiple of `x`. The levels give `⟪x, w⟫ = 0`, since `f`
+changes in the radial direction, and then `w = 0`
+(`HasFDerivAt.eq_zero_of_inner_eq_zero_of_mem_span_singleton`). The computation of the derivative
+follows the library's `TauCeti.injective_mfderiv_globalFlow_timeChange`
+(`Geometry/Manifold/Flow/TimeChange.lean`), whose flow starts at `z` itself instead of `j (n z)`.
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -75,6 +88,7 @@ extended radially.
   `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eventuallyEq`: it is `j` along rays where the
   level is reached in the core, and `x ↦ j (√(f p - c) • x)` near `0`.
 * `SymplecticGeometry.IsWeinsteinStructure.contMDiff_levelDisc`: it is smooth.
+* `SymplecticGeometry.IsWeinsteinStructure.injective_mfderiv_levelDisc`: it is an immersion.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_levelDisc`: a profile `κ` and a radius `1 < r`
   for which it has all these properties and the levels `f p + (c - f p) * ‖x‖ ^ 2` on
   `ball 0 r`.
@@ -88,8 +102,8 @@ extended radially.
 
 public section
 
-open Metric Set TauCeti
-open scoped Manifold Topology
+open Function Metric Set TauCeti
+open scoped Manifold InnerProductSpace Topology
 
 namespace SymplecticGeometry
 
@@ -331,6 +345,41 @@ section Smooth
 variable (hW : IsWeinsteinStructure ω X f) {F : Type*} [NormedAddCommGroup F]
   [InnerProductSpace ℝ F] {j : F → M} {ρ c : ℝ} {κ : ℝ → ℝ} {r₀ a c' : ℝ} {p : M}
 
+/-- The orbit of `j (ρ • ‖y‖⁻¹ • y)`, for `y ≠ 0`, meets the level of `y`, which lies in
+`Ioo c' (f (j 0))`. -/
+private theorem mapsTo_prodMk_level
+    (hj : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f (j 0) - ‖v‖ ^ 2) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f (j 0)) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f (j 0)) (hκ : StrictMono κ) (hκ0 : κ 0 = 0)
+    (hκc : ∀ s, c' < f (j 0) + (c - f (j 0)) * κ s) :
+    MapsTo (fun y ↦ (j (ρ • ‖y‖⁻¹ • y), f (j 0) + (c - f (j 0)) * κ (‖y‖ ^ 2))) {y | y ≠ 0}
+      {q | q.2 ∈ Ioo c' (f (j 0)) ∧ ∃ t, f (hW.flow t q.1) = q.2} := fun _ hy ↦
+  ⟨level_mem_Ioo hcp hκ hκ0 hκc hy,
+    hW.exists_flow_apply_eq_level hj hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+/-- The pair of the point `j (ρ • ‖y‖⁻¹ • y)` of the sphere of radius `ρ` and the level
+`f p + (c - f p) * κ (‖y‖ ^ 2)` is smooth in `y ≠ 0`. -/
+private theorem contMDiffOn_prodMk_level
+    (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀)) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) :
+    ContMDiffOn 𝓘(ℝ, F) (𝓘(ℝ, E).prod 𝓘(ℝ)) (⊤ : ℕ∞)
+      (fun y ↦ (j (ρ • ‖y‖⁻¹ • y), f p + (c - f p) * κ (‖y‖ ^ 2))) {y | y ≠ 0} := by
+  intro y hy
+  have hy' : y ≠ 0 := hy
+  have hjy : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ρ • ‖y‖⁻¹ • y) :=
+    hj.contMDiffAt (isOpen_ball.mem_nhds
+      (sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hy')))
+  have hn : ContDiffAt ℝ (⊤ : ℕ∞) NormedSpace.normalize y :=
+    NormedSpace.contDiffAt_normalize hy'
+  unfold NormedSpace.normalize at hn
+  have hsc : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : F ↦ ρ • ‖z‖⁻¹ • z) y := contDiffAt_const.smul hn
+  refine ContMDiffAt.contMDiffWithinAt (ContMDiffAt.prodMk (hjy.comp y hsc.contMDiffAt) ?_)
+  exact (contDiff_const.add (contDiff_const.mul
+    (hκs.comp (contDiff_norm_sq ℝ)))).contMDiff.contMDiffAt
+
 /-- **The level parametrization is smooth.** If `κ` is smooth and is the identity on
 `(-∞, A]` for some `0 < A`, the level parametrization is smooth on `F`. -/
 theorem contMDiff_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
@@ -354,28 +403,168 @@ theorem contMDiff_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : �
     subst hjp
     have hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo c' (f (j 0)) = ∅ :=
       subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self))
-    set g : F → M × ℝ := fun y ↦ (j (ρ • ‖y‖⁻¹ • y), f (j 0) + (c - f (j 0)) * κ (‖y‖ ^ 2))
-    have hg : ContMDiffOn 𝓘(ℝ, F) (𝓘(ℝ, E).prod 𝓘(ℝ)) (⊤ : ℕ∞) g {y | y ≠ 0} := by
-      intro y hy
-      have hy' : y ≠ 0 := hy
-      have hjy : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ρ • ‖y‖⁻¹ • y) :=
-        hj.contMDiffAt (isOpen_ball.mem_nhds
-          (sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hy')))
-      have hn : ContDiffAt ℝ (⊤ : ℕ∞) NormedSpace.normalize y :=
-        NormedSpace.contDiffAt_normalize hy'
-      unfold NormedSpace.normalize at hn
-      have hsc : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : F ↦ ρ • ‖z‖⁻¹ • z) y := contDiffAt_const.smul hn
-      refine ContMDiffAt.contMDiffWithinAt (ContMDiffAt.prodMk (hjy.comp y hsc.contMDiffAt) ?_)
-      exact (contDiff_const.add (contDiff_const.mul
-        (hκs.comp (contDiff_norm_sq ℝ)))).contMDiff.contMDiffAt
-    have hmaps : MapsTo g {y | y ≠ 0}
-        {q | q.2 ∈ Ioo c' (f (j 0)) ∧ ∃ t, f (hW.flow t q.1) = q.2} := fun y hy ↦
-      ⟨level_mem_Ioo hcp hκ hκ0 hκc hy,
-        hW.exists_flow_apply_eq_level hj' hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
-    refine (((hW.contMDiffOn_flow_levelCrossingTime_prod hab).comp hg hmaps).contMDiffAt
+    refine (((hW.contMDiffOn_flow_levelCrossingTime_prod hab).comp
+      (contMDiffOn_prodMk_level hj hρ hρr hκs)
+      (hW.mapsTo_prodMk_level hj' hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc)).contMDiffAt
       (isOpen_ne.mem_nhds hx)).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
     exact hW.levelDisc_of_ne_zero hy
+
+/-- The derivative of the level parametrization at `x` kills only vectors orthogonal to `x`,
+since `f ∘ levelDisc` is `y ↦ f p + (c - f p) * κ (‖y‖ ^ 2)` and `0 < deriv κ`. -/
+private theorem inner_eq_zero_of_mfderiv_levelDisc_apply_eq_zero
+    (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f p) (hκc : ∀ s, c' < f p + (c - f p) * κ s)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) (hκd : ∀ s, 0 < deriv κ s) {A : ℝ} (hA : 0 < A)
+    (hκA : EqOn κ id (Iic A)) {x v : F}
+    (hv : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (hW.levelDisc j ρ c κ) x v = 0) : ⟪x, v⟫_ℝ = 0 := by
+  have hκ : StrictMono κ := strictMono_of_deriv_pos hκd
+  have hL : HasFDerivAt (fun y : F ↦ f p + (c - f p) * κ (‖y‖ ^ 2))
+      ((c - f p) • deriv κ (‖x‖ ^ 2) • (2 • innerSL ℝ x)) x :=
+    (((hκs.differentiable (by simp) _).hasDerivAt.comp_hasFDerivAt x
+      (hasStrictFDerivAt_norm_sq x).hasFDerivAt).const_mul _).const_add _
+  have h := mfderiv_comp_apply x
+    (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) (hW.levelDisc j ρ c κ x))
+    ((hW.contMDiff_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκc hκs hA
+      hκA).mdifferentiable (by simp) x) v
+  rw [hv, map_zero, show f ∘ hW.levelDisc j ρ c κ = fun y ↦ f p + (c - f p) * κ (‖y‖ ^ 2) from
+    funext (hW.apply_levelDisc (hj.mdifferentiableOn (by simp)) hjX hjf hjp ha hc hρ hρr hcp hκ
+      (hκA (mem_Iic.2 hA.le)) hκc),
+    hL.hasMFDerivAt.mfderiv] at h
+  -- `h` applies the derivative of the levels, a linear form on `F`, to `v`.
+  have h' : ((c - f p) • deriv κ (‖x‖ ^ 2) • (2 • innerSL ℝ x) : F →L[ℝ] ℝ) v = 0 := h
+  simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat] at h'
+  simpa [sub_ne_zero.2 hcp.ne, (hκd (‖x‖ ^ 2)).ne'] using h'
+
+omit [InnerProductSpace ℝ F] in
+/-- Near `0` the level parametrization is `j` rescaled by `√(f p - c) > 0`, so its derivative at
+`0` is injective since that of `j` at `0` is. -/
+private theorem injective_mfderiv_levelDisc_zero [NormedSpace ℝ F]
+    (hj : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀))
+    (hjd : ∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f p) (hκ : StrictMono κ) (hκc : ∀ s, c' < f p + (c - f p) * κ s) {A : ℝ}
+    (hA : 0 < A) (hκA : EqOn κ id (Iic A)) :
+    Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (hW.levelDisc j ρ c κ) 0) := by
+  have hs : 0 < √(f p - c) := Real.sqrt_pos.2 (sub_pos.2 hcp)
+  have h0 : √(f p - c) • (0 : F) ∈ ball (0 : F) r₀ := by simpa using hρ.trans hρr
+  have hsm : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, F) (fun y : F ↦ √(f p - c) • y) 0
+      (√(f p - c) • ContinuousLinearMap.id ℝ F) :=
+    ((hasFDerivAt_id (0 : F)).const_smul _).hasMFDerivAt
+  have hd (w : TangentSpace 𝓘(ℝ, F) (0 : F)) :
+      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (fun y : F ↦ j (√(f p - c) • y)) 0 w =
+        mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j (√(f p - c) • (0 : F)) (√(f p - c) • w) := by
+    rw [show (fun y : F ↦ j (√(f p - c) • y)) = j ∘ fun y : F ↦ √(f p - c) • y from rfl,
+      mfderiv_comp_apply (f := fun y : F ↦ √(f p - c) • y) 0
+        (hj.mdifferentiableAt (isOpen_ball.mem_nhds h0)) hsm.mdifferentiableAt,
+      hsm.mfderiv]
+    -- `(√(f p - c) • id) w` is `√(f p - c) • w`, read in the tangent space `F` at `0`.
+    rfl
+  rw [(hW.levelDisc_eventuallyEq hj hjX hjf hjp ha hc hρ hρr hcp hκ hκc hA hκA).mfderiv_eq,
+    ContinuousLinearMap.coe_comp]
+  refine (tangentSpaceCast _ _ _).injective.comp fun w w' h ↦ ?_
+  rw [hd, hd] at h
+  exact smul_right_injective F hs.ne' (hjd _ h0 h)
+
+/-- Away from `0` the level parametrization is `y ↦ φ (τ y) (j (n y))`, with `n y = ρ • ‖y‖⁻¹ • y`
+and `τ` the time to the level of `y`. Its derivative is `dφ_{τ x} (dτ(w) • X + dj (dn w))`, and
+`dφ_{τ x}` and `dj` are injective, so a vector `w` in its kernel has `dn w` a multiple of `x`;
+with `w ⊥ x`, this forces `w = 0`. -/
+private theorem injective_mfderiv_levelDisc_of_ne_zero
+    (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
+    (hjd : ∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f (j 0) - ‖v‖ ^ 2) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f (j 0)) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f (j 0)) (hκc : ∀ s, c' < f (j 0) + (c - f (j 0)) * κ s)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) (hκd : ∀ s, 0 < deriv κ s) {A : ℝ} (hA : 0 < A)
+    (hκA : EqOn κ id (Iic A)) {x : F} (hx : x ≠ 0) :
+    Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (hW.levelDisc j ρ c κ) x) := by
+  have hκ : StrictMono κ := strictMono_of_deriv_pos hκd
+  have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
+  have hub : ρ • ‖x‖⁻¹ • x ∈ ball (0 : F) r₀ :=
+    sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hx)
+  -- The derivative `dn` of the map `n y = ρ • ‖y‖⁻¹ • y` onto the sphere of radius `ρ`.
+  obtain ⟨dn, hnD⟩ : ∃ dn, HasFDerivAt (fun y : F ↦ ρ • ‖y‖⁻¹ • y) dn x := by
+    have hn : ContDiffAt ℝ 1 NormedSpace.normalize x := NormedSpace.contDiffAt_normalize hx
+    unfold NormedSpace.normalize at hn
+    exact ⟨_, ((contDiffAt_const (c := ρ)).smul hn).differentiableAt one_ne_zero |>.hasFDerivAt⟩
+  -- The time `τ y` that the orbit of `j (n y)` takes to reach the level of `y`.
+  set τ : F → ℝ := fun y ↦ Flow.levelCrossingTime hW.flow f
+    (f (j 0) + (c - f (j 0)) * κ (‖y‖ ^ 2)) (j (ρ • ‖y‖⁻¹ • y))
+  have hτ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ) τ x :=
+    (((hW.contMDiffOn_levelCrossingTime_prod (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _
+      (preimage_mono Ioo_subset_Ico_self)))).comp (contMDiffOn_prodMk_level hj hρ hρr hκs)
+      (hW.mapsTo_prodMk_level hj' hjX hjf ha hc hρ hρr hcp hκ (hκA (mem_Iic.2 hA.le))
+        hκc)).contMDiffAt (isOpen_ne.mem_nhds hx)).mdifferentiableAt (by simp)
+  have hjn := hj'.mdifferentiableAt (isOpen_ball.mem_nhds hub)
+  have hσd : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) (fun y : F ↦ j (ρ • ‖y‖⁻¹ • y)) x :=
+    hjn.comp x hnD.hasMFDerivAt.mdifferentiableAt
+  have hσ (w : TangentSpace 𝓘(ℝ, F) x) :
+      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (fun y : F ↦ j (ρ • ‖y‖⁻¹ • y)) x w =
+        mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j (ρ • ‖x‖⁻¹ • x) (dn w) := by
+    rw [show (fun y : F ↦ j (ρ • ‖y‖⁻¹ • y)) = j ∘ fun y : F ↦ ρ • ‖y‖⁻¹ • y from rfl,
+      mfderiv_comp_apply (f := fun y : F ↦ ρ • ‖y‖⁻¹ • y) x hjn
+        hnD.hasMFDerivAt.mdifferentiableAt,
+      hnD.hasMFDerivAt.mfderiv]
+    -- The two sides differ only in reading `dn w` in `F` or in the tangent space at `n x`.
+    rfl
+  have hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
+  have hdom := hW.isCompleteVectorField.mem_flowDomain (τ x) (j (ρ • ‖x‖⁻¹ • x))
+  have heq : hW.levelDisc j ρ c κ =ᶠ[𝓝 x] fun y ↦ flowOf X (τ y) (j (ρ • ‖y‖⁻¹ • y)) := by
+    filter_upwards [isOpen_ne.mem_nhds hx] with y hy
+    rw [hW.levelDisc_of_ne_zero hy, hW.flowOf_eq_flow]
+  refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
+  -- The same tangent vector `w` at `x`, as a vector of `F`.
+  obtain ⟨v, hv⟩ : ∃ v : F, w = v := ⟨w, rfl⟩
+  have hinner : ⟪x, v⟫_ℝ = 0 :=
+    hW.inner_eq_zero_of_mfderiv_levelDisc_apply_eq_zero hj hjX hjf rfl ha hc hρ hρr hcp hκc hκs
+      hκd hA hκA (hv ▸ hw)
+  -- The derivative of the flow-out is `dφ_{τ x} (dτ(w) • X + dj (dn w))`.
+  rw [heq.mfderiv_eq, ContinuousLinearMap.coe_comp, comp_apply, ContinuousLinearEquiv.coe_coe,
+    map_eq_zero_iff _ (tangentSpaceCast _ _ _).injective,
+    mfderiv_flowOf_comp_prodMk_apply hX hτ hσd hdom,
+    hσ, ← mfderiv_flowOf_apply_self hX hdom, ← map_smul, ← map_add] at hw
+  have h0 := (injective_iff_map_eq_zero _).1 (bijective_mfderiv_flowOf hX hdom).1 _ hw
+  set s := mvfderiv 𝓘(ℝ, F) τ x w
+  rw [hjX _ hub, hv] at h0
+  -- Read the derivative of `j` at `n x` as a linear map from `F` to `E`.
+  have hinj := hjd _ hub
+  obtain ⟨L, hL⟩ : ∃ L : F →L[ℝ] E, mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j (ρ • ‖x‖⁻¹ • x) = L :=
+    ⟨_, rfl⟩
+  rw [hL] at h0 hinj
+  have h0' : L (s • (-a • ρ • ‖x‖⁻¹ • x) + dn v) = 0 := by
+    rw [map_add, map_smul]
+    exact h0
+  have h1 : s • (-a • ρ • ‖x‖⁻¹ • x) + dn v = 0 := (injective_iff_map_eq_zero _).1 hinj _ h0'
+  rw [hv]
+  refine hnD.eq_zero_of_inner_eq_zero_of_mem_span_singleton hρ hx hinner
+    (Submodule.mem_span_singleton.2 ⟨s * a * ρ * ‖x‖⁻¹, ?_⟩)
+  linear_combination (norm := module) -h1
+
+/-- **The level parametrization is an immersion.** Under the hypotheses of
+`contMDiff_levelDisc`, with `0 < deriv κ` in place of `StrictMono κ` and with `j` of injective
+derivative on `ball 0 r₀`, the level parametrization has injective derivative at every point. -/
+theorem injective_mfderiv_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀))
+    (hjd : ∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f p) (hκc : ∀ s, c' < f p + (c - f p) * κ s)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) (hκd : ∀ s, 0 < deriv κ s) {A : ℝ} (hA : 0 < A)
+    (hκA : EqOn κ id (Iic A)) (x : F) :
+    Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) (hW.levelDisc j ρ c κ) x) := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact hW.injective_mfderiv_levelDisc_zero (hj.mdifferentiableOn (by simp)) hjd hjX hjf hjp ha
+      hc hρ hρr hcp (strictMono_of_deriv_pos hκd) hκc hA hκA
+  · subst hjp
+    exact hW.injective_mfderiv_levelDisc_of_ne_zero hj hjd hjX hjf ha hc hρ hρr hcp hκc hκs hκd hA
+      hκA hx
 
 /-- **The level parametrization of the stable disc.** Let `j` be a smooth radial core on
 `ball 0 r₀` with `j 0 = p`, `f (j v) = f p - ‖v‖ ^ 2` and `X (j v) = dj_v (-a • v)` there, with
