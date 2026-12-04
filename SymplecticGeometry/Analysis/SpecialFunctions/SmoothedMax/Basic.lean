@@ -52,7 +52,8 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   `smoothedMax_eventuallyEq_right_of_continuousWithinAt`), on an interval `[a, u)` for arguments
   continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), its gluing to the second
   argument off a set across whose frontier the second argument dominates
-  (`piecewise_smoothedMax_eventuallyEq_right`), `max_le_smoothedMax`,
+  (`piecewise_smoothedMax_eventuallyEq_right`), the open set on which that gluing is the first
+  argument (`exists_isOpen_eqOn_piecewise_smoothedMax_left`), `max_le_smoothedMax`,
   `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add`,
   `smoothedMax_le_of_le_sub` and `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, `smoothedMax δ` is
@@ -505,6 +506,19 @@ theorem piecewise_smoothedMax_eventuallyEq_right {X : Type*} [TopologicalSpace X
     by_cases hys : y ∈ s <;> simp [hys, hy]
   · filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxs] with y hy
     simp [notMem_of_notMem_closure hy]
+
+/-- Let `s` be open, `δ > 0`, and `f` and `g` be continuous on `s`. Then the function equal to
+`smoothedMax δ f g` on `s` and to `g` off `s` agrees with `f` on an open set that contains every
+point of `s` at which `g + δ < f`. -/
+theorem exists_isOpen_eqOn_piecewise_smoothedMax_left {X : Type*} [TopologicalSpace X]
+    {f g : X → ℝ} {s : Set X} [∀ y, Decidable (y ∈ s)] (hδ : 0 < δ) (hs : IsOpen s)
+    (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
+    ∃ V : Set X, IsOpen V ∧ EqOn (s.piecewise (fun y ↦ smoothedMax δ (f y) (g y)) g) f V ∧
+      {x | x ∈ s ∧ g x + δ < f x} ⊆ V := by
+  refine ⟨s ∩ (fun y ↦ f y - g y) ⁻¹' Ioi δ, (hf.sub hg).isOpen_inter_preimage hs isOpen_Ioi,
+    fun y hy ↦ ?_, fun y hy ↦ ⟨hy.1, by simp only [mem_preimage, mem_Ioi]; linarith [hy.2]⟩⟩
+  have hy' : g y + δ ≤ f y := by have := hy.2; simp only [mem_preimage, mem_Ioi] at this; linarith
+  simp [hy.1, smoothedMax_eq_left hδ hy']
 
 /-- For `δ > 0`, the smoothed maximum lies above the maximum. -/
 theorem max_le_smoothedMax (hδ : 0 < δ) (a b : ℝ) : max a b ≤ smoothedMax δ a b := by
