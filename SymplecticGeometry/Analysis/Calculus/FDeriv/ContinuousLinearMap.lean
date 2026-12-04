@@ -29,8 +29,8 @@ For a field `c` of continuous bilinear maps and maps `A`, `B`, all `C²` at `x`,
 `A x = 0` and `B x = 0`, the second derivative of `y ↦ c y (A y) (B y)` at `x` sees only the
 terms of second order in `(A, B)`: it is `(u, v) ↦ c x (A' u) (B' v) + c x (A' v) (B' u)`, with
 `A' = fderiv 𝕜 A x` and `B' = fderiv 𝕜 B x`. The derivatives of `c` drop out, since each is
-multiplied by a value of `A` or `B` at `x`. The proof applies Tau Ceti's product rule
-`TauCeti.fderiv_bilin_apply` twice.
+multiplied by a value of `A` or `B` at `x`. The first derivative vanishes there as soon as `c`
+and `A` are continuous and `B` is differentiable at `x`.
 
 ## Main results
 
@@ -38,10 +38,11 @@ multiplied by a value of `A` or `B` at `x`. The proof applies Tau Ceti's product
   `‖fderiv 𝕜 (fun y ↦ c y v) x‖ ≤ ‖fderiv 𝕜 c x‖ * ‖v‖`.
 * `DifferentiableAt.fderiv_clm_apply_const_apply`: for `c` into `𝕜`-linear maps, differentiable
   over `𝕜'`, the `𝕜'`-derivative of `y ↦ c y v` in the direction `a` is `Dc(x) a v`.
-* `fderiv_bilin_eq_zero_of_eq_zero`: the derivative of `y ↦ c y (A y) (B y)` vanishes at a
-  common zero of `A` and `B`.
-* `fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of `y ↦ c y (A y) (B y)` at a
-  common zero of `A` and `B`.
+* `SymplecticGeometry.hasFDerivAt_bilin_zero_of_eq_zero` and
+  `SymplecticGeometry.fderiv_bilin_eq_zero_of_eq_zero`: the derivative of `y ↦ c y (A y) (B y)`
+  vanishes at a common zero of `A` and `B`.
+* `SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of
+  `y ↦ c y (A y) (B y)` at a common zero of `A` and `B`.
 -/
 
 public section
@@ -62,38 +63,31 @@ theorem norm_fderiv_clm_apply_const_le {c : E → F →L[𝕜] G} {x : E}
     ContinuousLinearMap.comp_zero, zero_add, ← ContinuousLinearMap.opNorm_flip (fderiv 𝕜 c x)]
   exact (fderiv 𝕜 c x).flip.le_opNorm v
 
-end SymplecticGeometry
-
-/-- The derivative over `𝕜'` of `y ↦ T y v`, for a map `T` into `𝕜`-linear maps that is
-differentiable over a subfield `𝕜'` of `𝕜`, is the derivative of `T` applied to `v`. -/
-theorem DifferentiableAt.fderiv_clm_apply_const_apply {𝕜' 𝕜 V E W : Type*}
-    [NontriviallyNormedField 𝕜'] [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜' 𝕜]
-    [NormedAddCommGroup V] [NormedSpace 𝕜' V] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    [NormedAddCommGroup W] [NormedSpace 𝕜 W] [NormedSpace 𝕜' W] [IsScalarTower 𝕜' 𝕜 W]
-    {T : V → E →L[𝕜] W} {x : V} (hT : DifferentiableAt 𝕜' T x) (v : E) (a : V) :
-    fderiv 𝕜' (fun y ↦ T y v) x a = fderiv 𝕜' T x a v := by
-  have h := ((ContinuousLinearMap.apply 𝕜 W v).restrictScalars 𝕜').fderiv_comp_left hT
-  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
-    ContinuousLinearMap.apply_apply] at h
-  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
-    ContinuousLinearMap.apply_apply]
-
 section Bilin
 
 open Topology
 
-variable {𝕜 E F G F' : Type*} [NontriviallyNormedField 𝕜]
-  [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+variable {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
 
-/-- For a field `c` of continuous bilinear maps and maps `A` and `B`, all differentiable at `x`,
-with `A x = 0` and `B x = 0`, the derivative of `y ↦ c y (A y) (B y)` vanishes at `x`. -/
-theorem fderiv_bilin_eq_zero_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜] F'} {A : E → F} {B : E → G}
-    {x : E} (hc : DifferentiableAt 𝕜 c x) (hA : DifferentiableAt 𝕜 A x)
+/-- For a field `c` of continuous bilinear maps and maps `A` and `B` with `A x = 0` and
+`B x = 0`, where `c` and `A` are continuous at `x` and `B` is differentiable at `x`, the map
+`y ↦ c y (A y) (B y)` has derivative `0` at `x`. -/
+theorem hasFDerivAt_bilin_zero_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜] F'} {A : E → F}
+    {B : E → G} {x : E} (hc : ContinuousAt c x) (hA : ContinuousAt A x)
     (hB : DifferentiableAt 𝕜 B x) (hA0 : A x = 0) (hB0 : B x = 0) :
-    fderiv 𝕜 (fun y ↦ c y (A y) (B y)) x = 0 := by
-  ext u
-  simp [TauCeti.fderiv_bilin_apply hc hA hB, hA0, hB0]
+    HasFDerivAt (fun y ↦ c y (A y) (B y)) (0 : E →L[𝕜] F') x := by
+  have h := HasFDerivWithinAt.clm_apply_of_eq_zero (s := Set.univ)
+    (hc.clm_apply hA).continuousWithinAt hB.hasFDerivAt.hasFDerivWithinAt hB0
+  rwa [hasFDerivWithinAt_univ, hA0, map_zero, ContinuousLinearMap.zero_comp] at h
+
+/-- For a field `c` of continuous bilinear maps and maps `A` and `B` with `A x = 0` and
+`B x = 0`, where `c` and `A` are continuous at `x` and `B` is differentiable at `x`, the
+derivative of `y ↦ c y (A y) (B y)` vanishes at `x`. -/
+theorem fderiv_bilin_eq_zero_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜] F'} {A : E → F} {B : E → G}
+    {x : E} (hc : ContinuousAt c x) (hA : ContinuousAt A x) (hB : DifferentiableAt 𝕜 B x)
+    (hA0 : A x = 0) (hB0 : B x = 0) :
+    fderiv 𝕜 (fun y ↦ c y (A y) (B y)) x = 0 :=
+  (hasFDerivAt_bilin_zero_of_eq_zero hc hA hB hA0 hB0).fderiv
 
 /-- **The second derivative of a bilinear expression at a common zero.** For a field `c` of
 continuous bilinear maps and maps `A` and `B`, all `C²` at `x`, with `A x = 0` and `B x = 0`, the
@@ -139,5 +133,21 @@ theorem fderiv_fderiv_bilin_apply_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜
   abel
 
 end Bilin
+
+end SymplecticGeometry
+
+/-- The derivative over `𝕜'` of `y ↦ T y v`, for a map `T` into `𝕜`-linear maps that is
+differentiable over a subfield `𝕜'` of `𝕜`, is the derivative of `T` applied to `v`. -/
+theorem DifferentiableAt.fderiv_clm_apply_const_apply {𝕜' 𝕜 V E W : Type*}
+    [NontriviallyNormedField 𝕜'] [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜' 𝕜]
+    [NormedAddCommGroup V] [NormedSpace 𝕜' V] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [NormedAddCommGroup W] [NormedSpace 𝕜 W] [NormedSpace 𝕜' W] [IsScalarTower 𝕜' 𝕜 W]
+    {T : V → E →L[𝕜] W} {x : V} (hT : DifferentiableAt 𝕜' T x) (v : E) (a : V) :
+    fderiv 𝕜' (fun y ↦ T y v) x a = fderiv 𝕜' T x a v := by
+  have h := ((ContinuousLinearMap.apply 𝕜 W v).restrictScalars 𝕜').fderiv_comp_left hT
+  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
+    ContinuousLinearMap.apply_apply] at h
+  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+    ContinuousLinearMap.apply_apply]
 
 end
