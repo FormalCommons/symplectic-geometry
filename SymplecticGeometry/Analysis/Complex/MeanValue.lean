@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DiffContOnCl
 public import Mathlib.MeasureTheory.Integral.Average
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -32,6 +33,8 @@ are the polydiscs `∏ i, ball (c i) r`, and `μ` may be Lebesgue measure `volum
 * `DiffContOnCl.eq_setAverage_ball`: the mean value property, `h c = ⨍ z in ball c r, h z ∂μ`.
 * `DiffContOnCl.norm_le_setAverage_ball`, `DiffContOnCl.norm_sq_le_setAverage_ball`: the
   sub-mean-value inequalities for `‖h‖` and `‖h‖ ^ 2`.
+* `DiffContOnCl.dist_setAverage_ball_le`: if `h - f` is small in `L¹`, the average of `f` over
+  `ball c r` is close to `h c`.
 * `DiffContOnCl.norm_fderiv_sq_le_setAverage_ball`: the Cauchy estimate in `L²`,
   `‖fderiv ℂ h c‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`.
 
@@ -48,7 +51,10 @@ the Cauchy formula on polydiscs. The bounds on `‖h c‖` follow, with Tau Ceti
 `TauCeti.sq_setAverage_norm_le_setAverage_norm_sq` for the square. For the derivative, the bound
 on `‖h y‖ ^ 2` at the points of `ball c (r / 2)`, through the average over
 `ball y (r / 2) ⊆ ball c r`, feeds Tau Ceti's Cauchy estimate
-`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le`.
+`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le`. The `L¹` bound
+`DiffContOnCl.dist_setAverage_ball_le` adapts the private lemma
+`dist_setAverage_ball_le_of_harmonicOnNhd` of Tau Ceti's
+`TauCeti/Analysis/InnerProductSpace/Harmonic/Weyl.lean` from harmonic to holomorphic functions.
 
 ## References
 
@@ -133,6 +139,27 @@ theorem DiffContOnCl.norm_le_setAverage_ball (hh : DiffContOnCl ℂ h (ball c r)
     Real.norm_of_nonneg (inv_nonneg.2 measureReal_nonneg), smul_eq_mul]
   gcongr
   exact norm_integral_le_integral_norm _
+
+/-- **`L¹` closeness gives closeness at the centre.** If `h` is complex differentiable on
+`ball c r` and continuous on its closure, with `0 < r`, then for every integrable `f` with `h - f`
+integrable, the average of `f` over `ball c r` differs from `h c` by at most
+`‖h - f‖₁ / μ(ball 0 r)`. -/
+theorem DiffContOnCl.dist_setAverage_ball_le (hh : DiffContOnCl ℂ h (ball c r)) (hr : 0 < r)
+    {f : V → F} (hf : Integrable f μ) (hhf : Integrable (h - f) μ) :
+    dist (⨍ z in ball c r, f z ∂μ) (h c) ≤
+      (μ.real (ball (0 : V) r))⁻¹ * (eLpNorm (h - f) 1 μ).toReal := by
+  have hhi : IntegrableOn h (ball c r) μ := by simpa using (hhf.add hf).integrableOn
+  rw [hh.eq_setAverage_ball (μ := μ) hr, dist_eq_norm, ← average_sub hf.integrableOn hhi,
+    setAverage_eq, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
+    Measure.addHaar_real_ball_center]
+  gcongr
+  calc ‖∫ z in ball c r, f z - h z ∂μ‖ ≤ ∫ z in ball c r, ‖(h - f) z‖ ∂μ :=
+        (norm_integral_le_integral_norm _).trans_eq
+          (integral_congr_ae (ae_of_all _ fun z ↦ by simp [norm_sub_rev]))
+    _ ≤ ∫ z, ‖(h - f) z‖ ∂μ := setIntegral_le_integral hhf.norm (ae_of_all _ fun _ ↦ norm_nonneg _)
+    _ = (eLpNorm (h - f) 1 μ).toReal := by
+        rw [eLpNorm_one_eq_lintegral_eNorm hhf.aestronglyMeasurable]
+        exact integral_norm_eq_lintegral_eNorm hhf.aestronglyMeasurable
 
 /-- **The sub-mean-value inequality for `‖h‖ ^ 2`.** If `h` is complex differentiable on
 `ball c r` and continuous on its closure, with `0 < r`, then `‖h c‖ ^ 2` is at most the average of
