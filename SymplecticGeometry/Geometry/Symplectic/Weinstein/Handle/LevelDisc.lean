@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
@@ -191,8 +192,8 @@ theorem exists_flow_apply_eq_of_mem_Ioo
       rw [hjf v hv, sub_lt_self_iff]
       exact pow_pos (norm_pos_iff.2 hv0) 2
     obtain ⟨t, -, ht⟩ := hW.exists_nonpos_flow_apply_eq
-      (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _
-        (preimage_mono (Ico_subset_Ico_left hℓ.1.le)))) ⟨hle, hjv⟩
+      (criticalPoints_inter_preimage_eq_empty_of_subset (Ico_subset_Ico_left hℓ.1.le) hc)
+      ⟨hle, hjv⟩
     exact ⟨t, ht⟩
   · -- Above `j v`, the orbit meets the level on the ray of `v` in the core.
     have hvr := mem_ball_zero_iff.1 hv
@@ -220,7 +221,7 @@ theorem flow_levelCrossingTime_eq_apply_smul
     (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hj hjX hjf ha hv hv0 hℓ.2 hℓr
   rw [← hW.flow_def] at hteq ht
   rwa [← (hW.eq_levelCrossingTime_iff_of_mem_Ioo
-    (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self)))
+    (criticalPoints_inter_preimage_eq_empty_of_subset Ioo_subset_Ico_self hc)
     hℓ ⟨t, ht⟩).2 ht]
 
 /-- **A radial core lies in the stable set.** Let `j : F → M` be differentiable on `ball 0 r₀`,
@@ -433,7 +434,7 @@ theorem flow_apply_eq_levelDisc_of_apply_eq {x : F} (hx : x ≠ 0) {t : ℝ}
     hW.flow t (j (ρ • NormedSpace.normalize x)) = hW.levelDisc j ρ c κ x := by
   subst hjp
   rw [hW.levelDisc_of_ne_zero hx, ← (hW.eq_levelCrossingTime_iff_of_mem_Ioo
-    (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self)))
+    (criticalPoints_inter_preimage_eq_empty_of_subset Ioo_subset_Ico_self hc)
     (level_mem_Ioo hcp hκ hκ0 hκc hx) ⟨t, ht⟩).2 ht]
 
 omit hκ0 in
@@ -565,7 +566,7 @@ theorem contMDiff_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : �
   · -- Away from `0`, it follows the orbits of the sphere of radius `ρ` to a moving level.
     subst hjp
     have hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo c' (f (j 0)) = ∅ :=
-      subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self))
+      criticalPoints_inter_preimage_eq_empty_of_subset Ioo_subset_Ico_self hc
     refine (((hW.contMDiffOn_flow_levelCrossingTime_prod hab).comp
       (contMDiffOn_prodMk_level hj hρ hρr hκs)
       (hW.mapsTo_prodMk_level hj' hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc)).contMDiffAt
@@ -651,8 +652,8 @@ private theorem injective_mfderiv_levelDisc_of_ne_zero
   set τ : F → ℝ := fun y ↦ Flow.levelCrossingTime hW.flow f
     (f (j 0) + (c - f (j 0)) * κ (‖y‖ ^ 2)) (j (ρ • NormedSpace.normalize y))
   have hτ : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ) τ x :=
-    (((hW.contMDiffOn_levelCrossingTime_prod (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _
-      (preimage_mono Ioo_subset_Ico_self)))).comp (contMDiffOn_prodMk_level hj hρ hρr hκs)
+    (((hW.contMDiffOn_levelCrossingTime_prod (criticalPoints_inter_preimage_eq_empty_of_subset
+      Ioo_subset_Ico_self hc)).comp (contMDiffOn_prodMk_level hj hρ hρr hκs)
       (hW.mapsTo_prodMk_level hj' hjX hjf ha hc hρ hρr hcp hκ (hκA (mem_Iic.2 hA.le))
         hκc)).contMDiffAt (isOpen_ne.mem_nhds hx)).mdifferentiableAt (by simp)
   have hjn := hj'.mdifferentiableAt (isOpen_ball.mem_nhds hub)
