@@ -372,7 +372,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     hmodel γ ⟨hγ0, by linarith [hε.2]⟩
   have hsymm {p} (hp : p ∈ Φ.source) : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
     simpa only [ContinuousAt, hleft hp] using
-      Φ.symm.contMDiffOn.continuousOn.continuousAt (Φ.open_target.mem_nhds (Φ.map_source hp))
+      (Φ.symm.contMDiffAt (Φ.map_source hp)).continuousAt
   -- Step 7: the cutoff `β`, equal to `1` near `H γ` and supported in the open handle of
   -- width `γ'`.
   have hshape := continuous_shape (k := k) (m := m)
