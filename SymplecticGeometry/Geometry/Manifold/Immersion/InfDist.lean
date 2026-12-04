@@ -38,7 +38,7 @@ function `g` on `E' × F`. Near the base point `(a₀, 0)`, the point with coord
 Hessian of `ρ` on the vector that `ψ` and `L` send to `(0, w)` (Tau Ceti's
 `TauCeti.criticalHessian_apply_eq_of_mem_maximalAtlas` and
 `ContinuousLinearEquiv.fderiv_fderiv_comp_right_apply_apply`), which is off the tangent image of
-`ι` (`Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`). So
+`ι` (`Manifold.IsImmersionAtOfComplement.normalMap_eq_zero_iff`). So
 `ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub` gives `c ‖b‖² ≤ g (a, b)`. The point
 with coordinates `(a, 0)` lies on the image of `ι`, and the transition map to `e` is `C¹`, hence
 Lipschitz near the base point, so the distance in `e` to the image is at most a multiple of `‖b‖`.
@@ -116,9 +116,10 @@ private theorem fderiv_fderiv_apply_inr_pos (h : IsImmersionAtOfComplement F I' 
   have hv : mvfderiv 𝓘(ℝ, E) ψ (ι y) v = L (0, w) := by
     rw [← hD, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply]
   have hvr : v ∉ LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap := by
-    rw [← h.snd_equiv_symm_mfderiv_extend_eq_zero_iff
+    rw [← h.normalMap_eq_zero_iff
       (ENat.one_le_iff_ne_zero_withTop.1 (one_le_two.trans hn)) h.mem_domChart_source]
-    rwa [← mvfderiv_apply_eq_mfderiv_apply, hv, ContinuousLinearEquiv.symm_apply_apply]
+    rwa [normalMap_apply, ← mvfderiv_apply_eq_mfderiv_apply, hv,
+      ContinuousLinearEquiv.symm_apply_apply]
   have := hpos v hvr
   rwa [criticalHessian_apply_eq_of_mem_maximalAtlas hψ h.mem_codChart_source hρ hcrit, hv,
     ← h.equiv_domChart_extend_apply h.mem_domChart_source,
