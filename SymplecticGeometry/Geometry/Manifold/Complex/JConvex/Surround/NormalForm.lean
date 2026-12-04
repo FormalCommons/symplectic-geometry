@@ -1030,18 +1030,9 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     have hlev : fderiv ℝ (modelLevel k m) (modelDisc k m x) =
         fderiv ℝ ((modelLevel k m ∘ Φ.symm) ∘ Φ) (modelDisc k m x) :=
       (Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp hp).fderiv_eq
-    rw [hlev, Φ.fderiv_comp (by simp) _ hp, Φ.fderiv_comp (by simp) _ hp]
+    rw [hlev]
     rw [← hval x] at heq
-    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
-    -- of differentials on `M` is applied pointwise. `ContinuousLinearMap.comp_apply` does not
-    -- rewrite the composites, whose domain is a tangent space of `ℂᵏ × ℂᵐ`, so the closing
-    -- `exact` unfolds them.
-    refine ContinuousLinearMap.ext fun v ↦ ?_
-    have hv := DFunLike.congr_fun heq
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
-        (modelDisc k m x) v)
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
-    exact hv
+    exact Φ.fderiv_comp_eq_of_mvfderiv_eq (by simp) hp heq
   refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hτd, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
     htgt, hval, hd, hΦ, hΦC, hφΦ, fun U hU hιU ↦ ?_⟩
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=
