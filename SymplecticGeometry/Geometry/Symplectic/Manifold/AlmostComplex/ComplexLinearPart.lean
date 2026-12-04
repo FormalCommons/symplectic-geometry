@@ -11,6 +11,8 @@ public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # The `J`-linear part of a family of maps into the tangent spaces
@@ -30,7 +32,8 @@ coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
 
 ## References
 
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.2
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  §2.2
 -/
 
 public section
@@ -95,20 +98,6 @@ theorem ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv {n : �
   have hJC := (hJ.inTangentCoordinates_comp 𝓘(ℝ, G) hι.continuousAt hC
     ).inTangentCoordinates_clm_comp I
     (f' := f) (U := fun _ ↦ (Complex.smulIEquiv G : G →L[ℝ] G)) contMDiffAt_const
-  -- Near `x₀`, each reading is the family composed with the tangent coordinate change.
-  have hΩ : ∀ᶠ x in nhds x₀, ι x ∈ (chartAt H (ι x₀)).source :=
-    hι.continuousAt.preimage_mem_nhds ((chartAt H (ι x₀)).open_source.mem_nhds
-      (mem_chart_source H (ι x₀)))
-  have hC' := hC.congr_of_eventuallyEq (hΩ.mono fun x hx ↦
-    (SymplecticGeometry.inTangentCoordinates_eq_tangentCoordChange_comp I C hx).symm)
-  have hJC' := hJC.congr_of_eventuallyEq (hΩ.mono fun x hx ↦
-    (SymplecticGeometry.inTangentCoordinates_eq_tangentCoordChange_comp I
-      (fun x ↦ (J.toEndomorphism (ι x) ∘L C x) ∘L (Complex.smulIEquiv G : G →L[ℝ] G)) hx).symm)
   refine ((contMDiffAt_const : ContMDiffAt IX 𝓘(ℝ, ℝ) n (fun _ ↦ (2⁻¹ : ℝ)) x₀).smul
-    (hC'.sub hJC')).congr_of_eventuallyEq (hΩ.mono fun x hx ↦ ?_)
-  rw [Pi.smul_apply', SymplecticGeometry.inTangentCoordinates_eq_tangentCoordChange_comp I _ hx]
-  -- `tangentCoordChange` acts on `E`, and the families take values in `T_(ι x) M`, which is `E`
-  -- only by definition, so `comp_smul` and `comp_sub` do not match these composites. Composing
-  -- with the tangent coordinate change is the linear map `compL`, which commutes with both.
-  exact ((compL ℝ G E E (tangentCoordChange I (ι x) (ι x₀) (ι x))).map_smul _ _).trans
-    (congrArg _ ((compL ℝ G E E (tangentCoordChange I (ι x) (ι x₀) (ι x))).map_sub _ _))
+    (hC.sub hJC)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)
+  exact (inCoordinates_smul _ _).trans (congrArg _ (inCoordinates_sub _ _))
