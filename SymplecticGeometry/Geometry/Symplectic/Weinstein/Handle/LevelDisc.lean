@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
-import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
@@ -16,6 +15,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Normalize
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Dynamics.Flow.Stable
 
 /-!
 # The stable disc of a Weinstein structure as the flow-out of a radial core
