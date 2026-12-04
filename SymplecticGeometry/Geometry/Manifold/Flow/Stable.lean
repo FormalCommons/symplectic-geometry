@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-import TauCeti.Geometry.Manifold.Flow.Locality
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!
 # Stable sets of the global flows of two fields that agree along one of them
@@ -19,19 +18,22 @@ the fields agree.
 
 ## Main results
 
-* `TauCeti.globalFlow_apply_eq_of_forall_eq`: if `w = v` at every point of the `φ`-orbit of `x`,
-  then the `ψ`-orbit of `x` is the `φ`-orbit of `x`, since that orbit is an integral curve of `w`.
+* `TauCeti.globalFlow_apply_eq_of_forall_eq`: if `w = v` along the `φ`-orbit of `x` over a
+  preconnected set `s` of times containing `0`, then the `ψ`-orbit and the `φ`-orbit of `x` agree
+  at the times in `s`, since that piece of the `φ`-orbit is an integral curve of `w` on `s`.
 * `TauCeti.stableSet_globalFlow_eq_of_eqOn`: if `w = v` on the stable set of `p` for `φ` and on
   a neighbourhood of `p`, then `p` has the same stable set for `ψ` as for `φ`.
 
 ## Implementation notes
 
-The `φ`-orbits in the stable set of `p` stay in it, so by the first result they are `ψ`-orbits;
-this gives one inclusion, and shows that each point of the stable set has the same orbit for both
-flows. Conversely, a `ψ`-orbit that tends to `p` stays, from some time `T` on, in an open set
-around `p` on which the fields agree, so from time `T` on it is a `φ`-orbit
-(`TauCeti.flowOf_eq_of_eqOn`). Its point at time `T` then lies in the stable set of `p` for `φ`,
-where the two orbits agree for all times, so the starting point lies there too.
+The first result is `IsMIntegralCurveOn.globalFlow_sub_eq` for the `φ`-orbit seen as an
+integral curve of `w`. The `φ`-orbits in the stable set of `p` stay in it, so by the first result
+they are `ψ`-orbits; this gives one inclusion, and shows that each point of the stable set has the
+same orbit for both flows. Conversely, a `ψ`-orbit that tends to `p` stays, from some time `T` on,
+in a neighbourhood of `p` on which the fields agree, so on `[T, ∞)` it is an integral curve of `v`,
+hence a `φ`-orbit (`IsMIntegralCurveOn.globalFlow_sub_eq_Ici`). Its point at time `T` then lies in
+the stable set of `p` for `φ` (`Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn`), where the two
+orbits agree for all times, so the starting point lies there too.
 
 ## References
 
@@ -57,16 +59,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   (hwc : IsCompleteVectorField w)
 include hv hvc hw hwc
 
-/-- **Orbits along which two fields agree.** If the complete field `w` agrees with the complete
-field `v` at every point of the orbit of `x` under the flow of `v`, then the orbit of `x` under
-the flow of `w` is the same: the two flows agree at `x` at all times. -/
-theorem globalFlow_apply_eq_of_forall_eq {x : M}
-    (hvw : ∀ t, w (globalFlow v hv hvc t x) = v (globalFlow v hv hvc t x)) (t : ℝ) :
+/-- **Orbits along which two fields agree.** Let `s` be a preconnected set of times containing
+`0`. If the complete field `w` agrees with the complete field `v` at every point `φ t x`, `t ∈ s`,
+of the orbit of `x` under the flow `φ` of `v`, then the flow of `w` agrees with `φ` at `x` at
+every time in `s`. -/
+theorem globalFlow_apply_eq_of_forall_eq {x : M} {s : Set ℝ} {t : ℝ} (hs : IsPreconnected s)
+    (h0 : 0 ∈ s) (hvw : ∀ t ∈ s, w (globalFlow v hv hvc t x) = v (globalFlow v hv hvc t x))
+    (ht : t ∈ s) :
     globalFlow w hw hwc t x = globalFlow v hv hvc t x := by
-  have hγ : IsMIntegralCurve (fun s ↦ globalFlow v hv hvc s x) w :=
-    (isMIntegralCurve_congr_vectorField fun s ↦ (hvw s).symm).1
-      (isMIntegralCurve_globalFlow hv hvc x)
-  simpa only [Flow.map_zero_apply] using globalFlow_eq_of_isMIntegralCurve hw hwc hγ t
+  have hγ : IsMIntegralCurveOn (fun r ↦ globalFlow v hv hvc r x) w s := fun r hr ↦ by
+    rw [hvw r hr]
+    exact (isMIntegralCurve_globalFlow hv hvc x).isMIntegralCurveOn s r hr
+  simpa only [sub_zero, Flow.map_zero_apply] using hγ.globalFlow_sub_eq hw hwc hs h0 ht
 
 /-- **Stable sets of two fields that agree along one of them.** Let `v` and `w` be complete `C¹`
 fields. If `w = v` at every point of the stable set of `p` under the flow of `v`, and on a
@@ -76,36 +80,22 @@ theorem stableSet_globalFlow_eq_of_eqOn {p : M}
     (hvw : EqOn w v (Flow.stableSet (globalFlow v hv hvc) p)) (hp : w =ᶠ[𝓝 p] v) :
     Flow.stableSet (globalFlow w hw hwc) p = Flow.stableSet (globalFlow v hv hvc) p := by
   set φ := globalFlow v hv hvc
-  set ψ := globalFlow w hw hwc
+  set ψ := globalFlow w hw hwc with hψ
   -- On the stable set of `p` for `φ`, the two flows have the same orbits.
-  have horbit : ∀ x ∈ Flow.stableSet φ p, ∀ t, ψ t x = φ t x := fun x hx ↦
-    globalFlow_apply_eq_of_forall_eq hv hvc hw hwc fun t ↦
-      hvw ((Flow.apply_mem_stableSet_iff φ t).2 hx)
+  have horbit : ∀ x ∈ Flow.stableSet φ p, ∀ t, ψ t x = φ t x := fun x hx t ↦
+    globalFlow_apply_eq_of_forall_eq hv hvc hw hwc isPreconnected_univ (mem_univ 0)
+      (fun r _ ↦ hvw ((Flow.apply_mem_stableSet_iff φ r).2 hx)) (mem_univ t)
   refine Subset.antisymm (fun x hx ↦ ?_) fun x hx ↦
     Flow.mem_stableSet.2 ((Flow.mem_stableSet.1 hx).congr fun t ↦ (horbit x hx t).symm)
-  -- From some time `T` on, the `ψ`-orbit of `x` stays in an open set `U` where `w = v`.
-  obtain ⟨U, hUvw, hU, hpU⟩ := eventually_nhds_iff.1 hp
-  obtain ⟨T, hT⟩ := eventually_atTop.1 ((Flow.mem_stableSet.1 hx).eventually (hU.mem_nhds hpU))
-  have hTU : ∀ s, 0 ≤ s → ψ s (ψ T x) ∈ U := fun s hs ↦ by
-    rw [← Flow.map_add]
-    exact hT _ (by linarith)
-  -- So from time `T` on it is a `φ`-orbit.
-  have hφψ : ∀ s, 0 ≤ s → φ s (ψ T x) = ψ s (ψ T x) := fun s hs ↦ by
-    have hmaps : MapsTo (fun r ↦ flowOf w r (ψ T x)) (uIcc 0 s) U := fun r hr ↦ by
-      rw [uIcc_of_le hs] at hr
-      rw [flowOf_eq_globalFlow hw hwc]
-      exact hTU r hr.1
-    have h := (flowOf_eq_of_eqOn hw hv hU (fun z hz ↦ (hUvw z hz).symm)
-      (hwc.mem_flowDomain s _) hmaps).2
-    rwa [flowOf_eq_globalFlow hv hvc, flowOf_eq_globalFlow hw hwc] at h
-  have hy : ψ T x ∈ Flow.stableSet φ p := by
-    refine Flow.mem_stableSet.2
-      ((Flow.mem_stableSet.1 ((Flow.apply_mem_stableSet_iff ψ T).2 hx)).congr' ?_)
-    filter_upwards [eventually_ge_atTop 0] with s hs
-    exact (hφψ s hs).symm
-  have hxy : φ (-T) (ψ T x) = x := by
-    rw [← horbit _ hy, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
-  rw [← hxy]
+  -- From some time `T` on, the `ψ`-orbit of `x` stays where `w = v`, so it is a `φ`-orbit.
+  obtain ⟨T, hT⟩ := eventually_atTop.1 ((Flow.mem_stableSet.1 hx).eventually hp)
+  have hγ : IsMIntegralCurveOn (fun s ↦ ψ s x) v (Ici T) := fun s hs ↦ by
+    rw [← hT s hs]
+    exact (hψ ▸ isMIntegralCurve_globalFlow hw hwc x).isMIntegralCurveOn (Ici T) s hs
+  have hy : ψ T x ∈ Flow.stableSet φ p :=
+    (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn fun s hs ↦
+      (hγ.globalFlow_sub_eq_Ici hv hvc hs).symm).1 (Flow.mem_stableSet.1 hx)
+  rw [← ψ.map_neg_apply_map T x, horbit _ hy]
   exact (Flow.apply_mem_stableSet_iff φ (-T)).2 hy
 
 end TauCeti
