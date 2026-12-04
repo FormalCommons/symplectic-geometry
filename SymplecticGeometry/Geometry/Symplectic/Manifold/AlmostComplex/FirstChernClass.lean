@@ -7,9 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalSplitting
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FirstChernClass

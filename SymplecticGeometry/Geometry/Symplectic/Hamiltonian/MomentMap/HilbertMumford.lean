@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Function
 public import SymplecticGeometry.Geometry.Lie.Exponential.Periods
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Parabolic
-public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Normed
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
@@ -16,11 +15,9 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.GradientFlow
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.NormSquare
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
-import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
 import TauCeti.Analysis.Calculus.Deriv.Growth
-import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
 
 /-!

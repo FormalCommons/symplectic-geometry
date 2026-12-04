@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
 import SymplecticGeometry.Geometry.Symplectic.Flux.Parametric
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.PointHamiltonian

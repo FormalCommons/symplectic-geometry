@@ -11,13 +11,10 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.OneFormCorrection
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 

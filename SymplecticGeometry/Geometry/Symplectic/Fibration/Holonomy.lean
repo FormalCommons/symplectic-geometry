@@ -7,14 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
 public import SymplecticGeometry.Geometry.Manifold.Submersion.Curvature
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Path
-public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Period
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CylinderVariation
@@ -23,7 +18,6 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
 import SymplecticGeometry.Geometry.Manifold.Distribution.Horizontal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
-import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!

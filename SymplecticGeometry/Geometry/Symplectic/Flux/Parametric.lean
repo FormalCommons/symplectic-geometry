@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
-import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
-import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 
 /-!
 # The flow of a family of compactly supported Hamiltonians

@@ -5,16 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import SymplecticGeometry.Geometry.Symplectic.Sum.ProductNeighborhood
-public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import TauCeti.AlgebraicTopology.FundamentalGroup.Product
-public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
-public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
-public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
-public import TauCeti.Geometry.Symplectic.Manifold.Prod
 public import TauCeti.Geometry.Symplectic.Manifold.Torus.Basic
 public import TauCeti.Topology.Homotopy.AddCircle
 public import TauCeti.Topology.Instances.AddCircle.Torus
@@ -26,11 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Graph
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.FrameAlong
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.Geometry.Manifold.MFDeriv.Pi
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # Graph tori of circle maps

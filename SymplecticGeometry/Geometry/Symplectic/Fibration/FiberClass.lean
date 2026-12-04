@@ -7,13 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import TauCeti.Geometry.Manifold.DeRham.Map
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.DeRham
-import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 import TauCeti.Topology.LocallyConstant.Basic
 

@@ -8,18 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Dynamics.Flow.LevelCrossing
-public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart

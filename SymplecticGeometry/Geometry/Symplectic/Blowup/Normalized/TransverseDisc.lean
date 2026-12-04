@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ExceptionalClass
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Lift
 
 /-!
 # A transverse disc through a point of the exceptional divisor

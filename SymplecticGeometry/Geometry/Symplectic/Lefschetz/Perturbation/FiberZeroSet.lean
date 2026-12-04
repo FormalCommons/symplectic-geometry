@@ -5,15 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PencilMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
-public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Analysis.Normed.Group.Prod
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 
 /-!
 # Fibre closures of a pencil map as zero sets

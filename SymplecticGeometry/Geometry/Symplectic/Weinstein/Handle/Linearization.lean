@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Morse.Index
-public import TauCeti.Geometry.Manifold.Morse.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
 # The index bound for a Weinstein structure

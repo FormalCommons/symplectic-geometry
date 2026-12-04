@@ -9,13 +9,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.OfPoint
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Tube
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Algebra.MvPolynomial.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.NormSq
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Slice
 public import TauCeti.Topology.Algebra.ConstMulAction
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
@@ -24,7 +21,6 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.WeaklyHamilt
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Nondegenerate
 import SymplecticGeometry.Geometry.Symplectic.Moser.Equivariant
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
-import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 

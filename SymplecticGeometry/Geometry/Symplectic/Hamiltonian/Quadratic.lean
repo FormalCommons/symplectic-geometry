@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Quadratic
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
 
 /-!
 # Hamiltonian endomorphisms under linear symplectomorphisms

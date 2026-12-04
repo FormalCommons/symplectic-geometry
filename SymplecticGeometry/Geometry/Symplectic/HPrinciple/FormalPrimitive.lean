@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
-public import Mathlib.Analysis.Normed.Module.Alternating.Uncurry.Fin
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 
 /-!
 # The formal primitive of a two-form

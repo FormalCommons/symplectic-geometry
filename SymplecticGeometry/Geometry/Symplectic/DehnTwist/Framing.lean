@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-public import Mathlib.Tactic.Group
 
 /-!
 # Framings of a sphere

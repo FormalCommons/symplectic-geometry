@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.FormSpaces
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Relative.Basic
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 
 /-!
 # The h-principle for symplectic forms on open manifolds: existence and paths

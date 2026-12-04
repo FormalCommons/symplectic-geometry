@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
 /-!
 # Rescaling the Liouville form of a Weinstein structure

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.Basic
-import Mathlib.Analysis.Convex.Contractible
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.ComplDisc
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Lefschetz
 import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.FibreNeighborhood

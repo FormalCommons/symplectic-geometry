@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.RepresentationTheory.Basic
 public import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary

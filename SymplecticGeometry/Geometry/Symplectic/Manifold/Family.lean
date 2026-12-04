@@ -8,10 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.Family
 public import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Basic
 public import SymplecticGeometry.LinearAlgebra.BilinearForm.Pullback
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import Mathlib.Topology.Compactness.Compact
 import TauCeti.Topology.Compactness.Compact
-import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.FiberBundle.Basic
 

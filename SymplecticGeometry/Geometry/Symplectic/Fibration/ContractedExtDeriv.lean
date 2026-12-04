@@ -5,18 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
-public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
-public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberCurvature
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Path
-import SymplecticGeometry.Geometry.Manifold.Submersion.Curvature
 import SymplecticGeometry.Geometry.Manifold.Submersion.VerticalProjection
-import TauCeti.Geometry.Manifold.DifferentialForm.Squared
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.VectorField
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior

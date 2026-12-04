@@ -7,11 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Metric
-public import TauCeti.Geometry.Manifold.Riemannian.AlmostComplex
-public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
-import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
 
 /-!

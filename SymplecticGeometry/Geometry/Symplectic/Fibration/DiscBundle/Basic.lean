@@ -8,11 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Sphere
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
-public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ZeroSection
@@ -22,15 +17,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The model form on the total space of a complex line bundle of weight `k`

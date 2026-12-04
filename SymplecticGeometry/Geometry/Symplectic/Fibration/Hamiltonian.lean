@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.StructureGroup
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
-import TauCeti.Geometry.Manifold.Topology
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 import SymplecticGeometry.Geometry.Symplectic.Flux.Family
 import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian

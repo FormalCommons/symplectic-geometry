@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lagrangian.ImmersionRange
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import SymplecticGeometry.Geometry.Manifold.Foliation.LeafSpace.Smooth
 public import SymplecticGeometry.Geometry.Manifold.CleanIntersection
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Symplectic.Coisotropic.Lagrangian.Basic
 import SymplecticGeometry.Geometry.Manifold.ConstantRank.Immersion
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold

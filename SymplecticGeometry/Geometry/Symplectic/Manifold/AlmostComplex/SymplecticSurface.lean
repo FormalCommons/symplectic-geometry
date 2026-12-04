@@ -6,13 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.AdjunctionFormula
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Basic
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.Reindex
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSubmanifold
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass

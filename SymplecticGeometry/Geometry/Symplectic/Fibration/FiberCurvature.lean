@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 
 /-!
 # Smoothness of the curvature read on a fibre

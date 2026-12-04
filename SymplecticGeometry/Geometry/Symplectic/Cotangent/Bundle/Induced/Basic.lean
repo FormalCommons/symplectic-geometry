@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Coadjoint.LieGroup
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Basic
-public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 import SymplecticGeometry.Geometry.Lie.ProdFstMulAction
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
