@@ -69,8 +69,8 @@ continuous into the frame topology and no longer moving on the sets of an open c
 continuous, its end included (`ContMDiffSection.continuous_infiniteConcat`). Before time `1` it
 is locally one family composed with a continuous change of time; at time `1`, near a compact set
 covered by finitely many of the open sets, it eventually agrees with the start of one later
-family. This follows this library's proof of smoothness,
-`SymplecticGeometry.IsSmoothFamily.infiniteConcat`.
+family. This follows this library's proof of smoothness of maps,
+`ContMDiff.infiniteConcat`.
 
 ## Main definitions and results
 
