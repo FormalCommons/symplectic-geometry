@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Sphere
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Conjugate
 public import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure

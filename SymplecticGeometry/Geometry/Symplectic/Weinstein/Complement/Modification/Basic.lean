@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
-public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.ChartBall
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Sum

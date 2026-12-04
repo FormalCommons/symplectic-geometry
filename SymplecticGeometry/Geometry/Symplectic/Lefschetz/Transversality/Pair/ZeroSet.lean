@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Dominant
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.EulerNumber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ZeroCount

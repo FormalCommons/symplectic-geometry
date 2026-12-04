@@ -6,15 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import Mathlib.Geometry.Manifold.Instances.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
-import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.Fibration.AreaForm
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ChernClass
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Thurston

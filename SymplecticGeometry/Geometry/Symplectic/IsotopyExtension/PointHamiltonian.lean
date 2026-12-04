@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Velocity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family

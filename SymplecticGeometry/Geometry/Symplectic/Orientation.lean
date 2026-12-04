@@ -7,12 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Orientation
 public import TauCeti.Geometry.Symplectic.Restrict
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import Mathlib.Topology.LocallyConstant.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-import Mathlib.Topology.UnitInterval
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm

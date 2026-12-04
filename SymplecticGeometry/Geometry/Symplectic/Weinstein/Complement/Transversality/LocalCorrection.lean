@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.QuadraticPeakSection
-import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality

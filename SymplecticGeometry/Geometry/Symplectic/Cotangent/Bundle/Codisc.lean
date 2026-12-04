@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Codisc
 public import TauCeti.Geometry.Manifold.VectorBundle.FiberScaling
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Cotangent
 
 /-!
 # Compact sublevel sets of the norm on a cotangent bundle

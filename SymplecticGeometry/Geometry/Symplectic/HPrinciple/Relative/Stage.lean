@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Relative.StagePath
-public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Topology
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Relative.CoreApproximation
 
 /-!

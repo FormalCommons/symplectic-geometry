@@ -7,11 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
-public import TauCeti.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
-import TauCeti.LinearAlgebra.Projectivization.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.DominantDel
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 

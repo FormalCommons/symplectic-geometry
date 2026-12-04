@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Basic
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Volume
-import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Real.Sqrt
 import TauCeti.Analysis.Normed.MulAction
 

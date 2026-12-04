@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph

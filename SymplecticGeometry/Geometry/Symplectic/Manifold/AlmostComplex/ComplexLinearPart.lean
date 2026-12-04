@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
-import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.VectorBundle.Coordinates

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Sum.FermatCubic
 public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.Torus.Area
-public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Symplectic.Moser.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity

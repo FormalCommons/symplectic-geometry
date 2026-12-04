@@ -16,9 +16,6 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Symplectic.SymplecticTransport
-import TauCeti.Analysis.Calculus.FDeriv.Equiv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Transitions between rescaled unitary charts

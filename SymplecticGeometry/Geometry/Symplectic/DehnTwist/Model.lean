@@ -7,19 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.DehnTwist.Geodesic
 public import SymplecticGeometry.Geometry.Symplectic.Flux.CompactSupport
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
-import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Geometry.Manifold.IntegralCurve.Transform
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Even
 import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 

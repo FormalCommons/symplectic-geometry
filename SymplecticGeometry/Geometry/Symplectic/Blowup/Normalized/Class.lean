@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.DeRham.Relative.Period
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.SliceIntegral
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ExceptionalClass
@@ -15,12 +14,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Family
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Integral
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.TransverseDisc
 import SymplecticGeometry.Geometry.Manifold.Orientation.Simplex
-import SymplecticGeometry.Geometry.Manifold.SmoothSingular.RelativeCycle
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Manifold.Orientation.AddCircle
 
 /-!

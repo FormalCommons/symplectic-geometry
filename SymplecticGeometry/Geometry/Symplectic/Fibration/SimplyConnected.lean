@@ -7,14 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
-public import TauCeti.Geometry.Manifold.DeRham.Basic
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ContractedExtDeriv
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Thurston
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.DeRham.SimplyConnected
-import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 
 /-!
 # Fibrations with simply connected fibre

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Flow.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 

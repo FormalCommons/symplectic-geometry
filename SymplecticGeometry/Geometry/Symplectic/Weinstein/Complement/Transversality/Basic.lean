@@ -6,14 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
-public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
-public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 
 /-!
 # The `∂` of a section read in rescaled unitary charts

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.CoadjointOrbit.Level
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.Naturality
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
-import SymplecticGeometry.GroupTheory.GroupAction.SubMulAction
 
 /-!
 # Reduction at a coadjoint orbit

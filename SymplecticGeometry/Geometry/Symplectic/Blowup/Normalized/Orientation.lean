@@ -10,11 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.Remodel
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
-import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
-import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 
 /-!
 # The volume orientation of the normalized blowup form

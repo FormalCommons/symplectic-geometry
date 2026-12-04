@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
-public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
 
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
 

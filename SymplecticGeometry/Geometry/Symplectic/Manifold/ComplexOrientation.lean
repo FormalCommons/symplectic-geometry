@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.Orientation
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
-public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleBlockForm
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.ODE.SpectralSubspace

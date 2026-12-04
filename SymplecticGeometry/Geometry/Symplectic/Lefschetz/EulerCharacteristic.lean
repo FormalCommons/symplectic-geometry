@@ -15,7 +15,6 @@ import TauCeti.Geometry.Manifold.Morse.Bott.EulerCharacteristic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ProjectiveLineAction
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.MorseBott
-import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!

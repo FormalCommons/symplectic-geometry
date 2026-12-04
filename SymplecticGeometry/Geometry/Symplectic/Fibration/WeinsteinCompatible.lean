@@ -7,12 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
-public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 
 /-!
 # Weinstein's form on a circle bundle over a surface is compatible with the oriented atlas

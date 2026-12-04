@@ -5,19 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
-public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import TauCeti.Topology.ContinuousMap.CodRestrict
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Deriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior

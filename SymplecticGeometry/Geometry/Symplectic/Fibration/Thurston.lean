@@ -5,19 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.Map
-public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TwoForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
-import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!

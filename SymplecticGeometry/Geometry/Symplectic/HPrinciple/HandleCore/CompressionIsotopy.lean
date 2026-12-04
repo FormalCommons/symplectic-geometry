@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.CubeCompression
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Slice
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 
