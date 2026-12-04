@@ -151,6 +151,27 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
   simpa [h2] using h0
 
 omit hv in
+/-- **A time change is a local diffeomorphism on an open set.** Let `v` be a complete `C^n`
+vector field, `1 ≤ n`, on a finite-dimensional Hausdorff boundaryless manifold, with flow `φ`,
+and `U` an open set on which `τ` is `C^n` with `1 + dτ(v) ≠ 0`. Then `x ↦ φ (τ x) x` is a `C^n`
+local diffeomorphism at each point of `U`. -/
+theorem isLocalDiffeomorphOn_globalFlow_timeChange [FiniteDimensional ℝ E] {n : ℕ∞}
+    (hn : 1 ≤ n) [IsManifold I n M]
+    (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : Set M} (hU : IsOpen U) (hτ : ContMDiffOn I 𝓘(ℝ) n τ U)
+    (hne : ∀ y ∈ U, 1 + mvfderiv I τ y (v y) ≠ 0) :
+    IsLocalDiffeomorphOn I I n
+      (fun x ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) U := fun x ↦
+  isLocalDiffeomorphAt_of_injective_mfderiv
+    ((contMDiff_globalFlow_uncurry hcomplete hn hvn).comp_contMDiffOn
+      (hτ.prodMk contMDiffOn_id))
+    hU x.property BoundarylessManifold.isInteriorPoint (by exact_mod_cast hn)
+    (injective_mfderiv_globalFlow_timeChange _ hcomplete
+      ((hτ.contMDiffAt (hU.mem_nhds x.property)).mdifferentiableAt
+        (by exact_mod_cast (zero_lt_one.trans_le hn).ne'))
+      (hne x x.property)) rfl
+
+omit hv in
 /-- **A time change along a complete flow is a local diffeomorphism.** Let `v` be a complete
 `C^n` vector field, `1 ≤ n`, on a finite-dimensional Hausdorff boundaryless manifold, with flow
 `φ`, and `τ` a `C^n` function with `1 + dτ(v) ≠ 0` everywhere. Then `x ↦ φ (τ x) x` is a `C^n`
@@ -160,11 +181,8 @@ theorem isLocalDiffeomorph_globalFlow_timeChange [FiniteDimensional ℝ E] {n : 
     (hτ : ContMDiff I 𝓘(ℝ) n τ) (hne : ∀ y, 1 + mvfderiv I τ y (v y) ≠ 0) :
     IsLocalDiffeomorph I I n
       (fun x ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) := fun x ↦
-  isLocalDiffeomorphAt_of_injective_mfderiv (s := univ)
-    ((contMDiff_globalFlow_uncurry hcomplete hn hvn).comp (hτ.prodMk contMDiff_id)).contMDiffOn
-    isOpen_univ (mem_univ x) BoundarylessManifold.isInteriorPoint (by exact_mod_cast hn)
-    (injective_mfderiv_globalFlow_timeChange _ hcomplete
-      ((hτ.mdifferentiable (by exact_mod_cast (zero_lt_one.trans_le hn).ne')) x) (hne x)) rfl
+  isLocalDiffeomorphOn_globalFlow_timeChange hcomplete hn hvn isOpen_univ hτ.contMDiffOn
+    (fun y _ ↦ hne y) ⟨x, mem_univ x⟩
 
 omit hv in
 /-- **A time change along a complete flow is a diffeomorphism.** Let `v` be a complete `C^n`
@@ -191,7 +209,6 @@ theorem globalFlowTimeChangeDiffeomorph_apply [FiniteDimensional ℝ E] {n : ℕ
       globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x := by
   rw [globalFlowTimeChangeDiffeomorph, IsLocalDiffeomorph.coe_diffeomorphOfBijective]
 
-
 /-! ### A time defined on an open set -/
 
 omit hv in
@@ -206,14 +223,8 @@ theorem isLocalDiffeomorph_globalFlow_timeChange_opens [FiniteDimensional ℝ E]
     (hne : ∀ y ∈ U, 1 + mvfderiv I τ y (v y) ≠ 0) :
     IsLocalDiffeomorph I I n
       (fun x : U ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) := fun x ↦
-  (isLocalDiffeomorph_subtype_val x).comp (hg := isLocalDiffeomorphAt_of_injective_mfderiv
-    ((contMDiff_globalFlow_uncurry hcomplete hn hvn).comp_contMDiffOn
-      (hτ.prodMk contMDiffOn_id))
-    U.isOpen x.property BoundarylessManifold.isInteriorPoint (by exact_mod_cast hn)
-    (injective_mfderiv_globalFlow_timeChange _ hcomplete
-      ((hτ.contMDiffAt (U.isOpen.mem_nhds x.property)).mdifferentiableAt
-        (by exact_mod_cast (zero_lt_one.trans_le hn).ne'))
-      (hne x x.property)) rfl)
+  (isLocalDiffeomorph_subtype_val x).comp
+    (hg := isLocalDiffeomorphOn_globalFlow_timeChange hcomplete hn hvn U.isOpen hτ hne x)
 
 /-- If `τ` is differentiable on a set `U`, with `1 + dτ(v) > 0` there, then on each orbit the
 reparametrization `t ↦ t + τ (φ t x)` is strictly increasing on the times `t` with `φ t x ∈ U`,
