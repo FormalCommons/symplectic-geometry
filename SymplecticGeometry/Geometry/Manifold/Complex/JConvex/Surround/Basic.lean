@@ -114,8 +114,8 @@ reparametrization `h` can be chosen so that, besides the conclusions there,
 * `ψ ∘ ι` is strictly decreasing along each radius `t ↦ t • x`, `t ∈ [0, 1]`, `‖x‖ = 1`, of the
   disc.
 
-So, in `{ψ ≤ 0}`, passing from `{φ ≤ 0}` to `{ψ ≤ 0}` adds only the critical point `ι 0`, of
-index the dimension of the disc, and the disc descends from it to its boundary sphere. -/
+So the critical points of `ψ` in `{ψ ≤ 0}` are critical points of `φ`, near which `ψ = h ∘ φ`,
+and the one new point `ι 0`, whose index is the dimension of the disc. -/
 theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) {ι : F → M}
