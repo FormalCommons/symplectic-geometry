@@ -15195,12 +15195,13 @@ is compact, in `R`, for `c₂ ≤ c₀`, and regular for `c₂ > ψ' p = φ p`.
   level `c₀` with `{x : W | g x ≤ c₀}` compact, an open `O ⊆ M` with
   `ω'`, `X'` equal to `ω`, `X` on `O ∩ W`, every critical
   point `q` of `g` in `{g ≤ c₀}` a critical point of `f` with
-  `hW.flow.stableSet q ⊆ O`, finitely many such `q`, and a flow on `W`
+  `hW.flow.stableSet q ⊆ O`, and a flow on `W`
   of a field equal to `X'` near `{g ≤ c₀}`. Conclusion: for every `T`
   large, an open `R ⊆ M` and a smooth open embedding `h : R → W` with
-  `h^* ω' = ω|R`, `h^* X' = X|R`, `h y = y` for every `y` whose backward
-  `X`-orbit of length `T` lies in `O ∩ W`, and `g ∘ h` with compact sublevel
-  `{g ∘ h ≤ c₀} = φ_T '' (φ'_{-T} '' {g ≤ c₀})` inside `R`. The
+  `h^* ω' = ω|R`, `h^* X' = X|R`, `y ∈ R` and `h y = y` for every `y`
+  whose backward `X`-orbit of length `T` lies in `O ∩ W`, `{g ≤ c₀}` in
+  the range of `h`, and `g ∘ h` with compact sublevels
+  `{g ∘ h ≤ c₂} = φ_T '' (φ'_{-T} '' {g ≤ c₂})` inside `R` for `c₂ ≤ c₀`. The
   Stein statement is then the naturality of the Stein structure under
   `h` (`h^* J'` is integrable, and `ω_{θ ∘ h}`, `dCLiouvilleField` and
   strict plurisubharmonicity pull back), which the building issue proves
