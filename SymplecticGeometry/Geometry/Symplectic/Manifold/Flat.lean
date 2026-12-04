@@ -29,6 +29,8 @@ fields smooth only near a set, and to families of two-forms along a map.
   `σ♭` is invertible, and
   `TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`, the identity of
   rough one-forms for a nondegenerate `σ`.
+* `TauCeti.SmoothTwoForm.eq_zero_of_forall_val_apply_eq_zero`: at a point where `σ♭` is
+  invertible, the only vector `v` with `σ_x(v, ·) = 0` is `0`.
 * `TauCeti.SmoothTwoForm.eval₂_flat_inverse_apply` and
   `TauCeti.SmoothTwoForm.flat_inverse_apply_eq_iff`: at a point where `σ♭` is invertible,
   `(σ♭)⁻¹ c` pairs in `σ` with each vector `v` to `c v`, and it is the only such vector.
@@ -88,6 +90,14 @@ theorem interior_flat_inverse_apply (σ : SmoothTwoForm I M)
     RoughForm.interior (fun y ↦ (σ.flat y).inverse (c y)) σ.val x =
       ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0 (c x) := by
   rw [interior_apply_eq_ofSubsingleton_flat, hx.self_apply_inverse]
+
+/-- At a point `x` where the flat map of `σ` is invertible, `σ` is nondegenerate at `x`: the only
+tangent vector `v` with `σ_x(v, w) = 0` for all `w` is `0`. -/
+theorem eq_zero_of_forall_val_apply_eq_zero {x : M} (hx : (σ.flat x).IsInvertible)
+    {v : TangentSpace I x} (hv : ∀ w, σ.val x ![v, w] = 0) : v = 0 :=
+  hx.bijective.1 <| ContinuousLinearMap.ext fun w ↦ by
+    rw [map_zero, zero_apply, flat_apply, SmoothBundleForm.eval₂_apply]
+    exact hv w
 
 /-- At a point `x` where the flat map of `σ` is invertible, the vector `(σ♭_x)⁻¹ c` pairs in `σ`
 with each tangent vector `v` at `x` to `c v`: `σ_x((σ♭_x)⁻¹ c, v) = c v`. -/
