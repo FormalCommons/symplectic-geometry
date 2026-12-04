@@ -104,19 +104,20 @@ theorem conjWirtingerDeriv_convolution_right_eq_zero_of_integral_eq_zero
 
 end General
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {V : Set (ι → ℂ)} {u : (ι → ℂ) → ℂ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure (ι → ℂ)} [SFinite μ]
+  [μ.IsAddLeftInvariant] {V : Set (ι → ℂ)} {u : (ι → ℂ) → ℂ}
 
-/-- Let `u` be locally integrable on `ι → ℂ` with
-`∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) = 0` for every `j` and every smooth compactly
+/-- Let `μ` be a left invariant measure on `ι → ℂ`, and `u` locally integrable for `μ` with
+`∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) ∂μ = 0` for every `j` and every smooth compactly
 supported `θ` with `tsupport θ ⊆ V`. If `ρ` is a smooth compactly supported real kernel, then the
 convolution `u ⋆ ρ` is complex differentiable on every set `S` of points `x` with
 `x - y ∈ V` for every `y ∈ tsupport ρ`. -/
-theorem differentiableOn_convolution_right_of_integral_eq_zero (hu : LocallyIntegrable u)
+theorem differentiableOn_convolution_right_of_integral_eq_zero (hu : LocallyIntegrable u μ)
     (h : ∀ θ : (ι → ℂ) → ℂ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ V →
-      ∀ j, ∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) = 0)
+      ∀ j, ∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) ∂μ = 0)
     {ρ : (ι → ℂ) → ℝ} (hρ : ContDiff ℝ ∞ ρ) (hρc : HasCompactSupport ρ) {S : Set (ι → ℂ)}
     (hSV : ∀ x ∈ S, ∀ y ∈ tsupport ρ, x - y ∈ V) :
-    DifferentiableOn ℂ (u ⋆[(lsmul ℝ ℝ).flip] ρ) S := fun x hx ↦
+    DifferentiableOn ℂ (u ⋆[(lsmul ℝ ℝ).flip, μ] ρ) S := fun x hx ↦
   ((differentiableAt_iff_forall_conjWirtingerDeriv_apply_single_eq_zero
     (hρc.hasFDerivAt_convolution_right (lsmul ℝ ℝ).flip hu (hρ.of_le (by simp))
       x).differentiableAt).2 fun j ↦

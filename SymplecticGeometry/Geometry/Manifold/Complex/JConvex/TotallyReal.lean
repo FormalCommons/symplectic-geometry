@@ -164,12 +164,9 @@ theorem isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt
       (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))
   -- At `x`, `ω_f` is positive on `(v, J v)`, so it is a symplectic form tamed by `J`.
   have hpos : ∀ v, v ≠ 0 → 0 < σ.bilinFormAt x v
-      ((ofComplexManifold E M).almostComplexStructureAt x v) := fun v hv ↦ by
-    have hJ : (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
-      ofComplexManifold_apply (E := E) x _
-    rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
-    simp only [almostComplexStructureAt_apply, hJ]
-    exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hf v hv
+      ((ofComplexManifold E M).almostComplexStructureAt x v) := fun _ hv ↦ by
+    rw [SmoothForm.bilinFormAt_apply, almostComplexStructureAt_apply]
+    exact hf.pos_eval₂ hv
   rw [isTotallyReal_iff, ← almostComplexStructureAt_toLinearMap]
   refine SymplecticForm.IsIsotropic.disjoint_map_of_tames ?_
     (SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt σ x) hpos)

@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.Topology.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
-import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Tangent vectors and alternating maps of open subsets, read on the ambient manifold
@@ -176,12 +176,11 @@ theorem inTangentCoordinates_subtypeVal_comp_eventuallyEq {U : Opens M} {f : X �
       inTangentCoordinates I' I f (fun x ↦ (g x : M)) ϕ x₀ := by
   have hU : ∀ᶠ x in 𝓝 x₀,
       g x ∈ (trivializationAt E (TangentSpace I : U → Type _) (g x₀)).baseSet :=
-    hg.eventually
-      (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I : U → Type _) (g x₀))
+    hg.eventually_mem_baseSet_trivializationAt E (TangentSpace I : U → Type _)
   have hM : ∀ᶠ x in 𝓝 x₀,
       (g x : M) ∈ (trivializationAt E (TangentSpace I : M → Type _) (g x₀ : M)).baseSet :=
-    (continuousAt_subtypeVal.comp hg).eventually <|
-      FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I : M → Type _) (g x₀ : M)
+    (continuousAt_subtypeVal.comp hg).eventually_mem_baseSet_trivializationAt E
+      (TangentSpace I : M → Type _)
   filter_upwards [hg.eventually (eventually_trivializationAt_tangentSpace_opens_eq (I := I) (g x₀)),
     hU, hM] with x hx hxU hxM
   refine ContinuousLinearMap.ext fun v ↦ ?_

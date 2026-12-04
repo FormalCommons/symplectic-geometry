@@ -13,7 +13,7 @@ import Mathlib.Topology.Compactness.Compact
 import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Openness of nondegeneracy for families of two-forms
@@ -280,10 +280,11 @@ theorem isOpen_setOfPred_nondegenerate_pullbackProd (hf : ContMDiff I IB 1 f)
           LinearMap.BilinForm.nondegenerate_congr_iff])
   have hW : ∀ᶠ p : ℝ × M in 𝓝 (s₀, x₀), p.2 ∈ (trivializationAt E (TangentSpace I) x₀).baseSet ∧
       f p.2 ∈ (trivializationAt EB (TangentSpace IB) (f x₀)).baseSet :=
-    (continuousAt_snd.eventually
-      (FiberBundle.eventually_mem_baseSet_trivializationAt E (TangentSpace I) x₀)).and
-      ((hf.continuous.continuousAt.comp continuousAt_snd).eventually
-        (FiberBundle.eventually_mem_baseSet_trivializationAt EB (TangentSpace IB) (f x₀)))
+    ((continuousAt_snd (p := (s₀, x₀))).eventually_mem_baseSet_trivializationAt E
+      (TangentSpace I)).and
+      ((hf.continuous.continuousAt.comp
+        (continuousAt_snd (p := (s₀, x₀)))).eventually_mem_baseSet_trivializationAt EB
+          (TangentSpace IB))
   -- Over the base sets, it is the form of the statement carried along the trivializations.
   filter_upwards [hev, hW] with ⟨s, x⟩ hp ⟨hx, hfx⟩
   simp only [Function.comp_apply, τc, βc, Lc] at hp
