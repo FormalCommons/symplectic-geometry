@@ -43,8 +43,8 @@ fields need only agree over `U`. No completeness of the model space is needed.
 
 ## References
 
-* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 6, on maximal flows of vector
-  fields and the uniqueness of their integral curves.
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], on maximal flows of vector fields
+  and the uniqueness of their integral curves.
 -/
 
 public section
