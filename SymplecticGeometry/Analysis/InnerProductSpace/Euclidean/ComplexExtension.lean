@@ -22,10 +22,17 @@ point of `ℂⁿ` into its real and imaginary parts (Tau Ceti's
 `TauCeti.complexEuclideanEquivRealProd`). This file defines this extension, as a real continuous
 linear map in `f`, and gives its basic properties.
 
+More generally, for a real normed space `W` with a real-linear endomorphism `J`, a real-linear map
+`f : ℝⁿ → W` extends to `x + i y ↦ f x + J (f y)`. When `J² = -1` this takes multiplication by
+`i` to `J`, so it is the extension adapted to an almost complex structure on `W`.
+
 ## Main definitions
 
+* `ContinuousLinearMap.complexExtensionOf`: the map `f ↦ (x + i y ↦ f x + J (f y))` from
+  `EuclideanSpace ℝ ι →L[ℝ] W` to `EuclideanSpace ℂ ι →L[ℝ] W`, for `J : W →L[ℝ] W`.
 * `ContinuousLinearMap.complexExtension`: the map `f ↦ (x + i y ↦ f x + i f y)` from
-  `EuclideanSpace ℝ ι →L[ℝ] F` to `EuclideanSpace ℂ ι →L[ℝ] F`.
+  `EuclideanSpace ℝ ι →L[ℝ] F` to `EuclideanSpace ℂ ι →L[ℝ] F`, defined as `complexExtensionOf`
+  along multiplication by `i`.
 
 ## Main results
 
@@ -38,6 +45,12 @@ linear map in `f`, and gives its basic properties.
   multiplication by `i` commutes with the extension.
 * `ContinuousLinearMap.complexExtension_injective`: the extension of an injective map whose image
   is totally real (Tau Ceti's `TauCeti.IsTotallyReal`) is injective.
+* `ContinuousLinearMap.complexExtensionOf_apply_I_smul`: for `J² = -1`, the extension along `J`
+  takes multiplication by `i` to `J`.
+* `ContinuousLinearMap.complexExtensionOf_injective`: the extension along `J` of a map `f` with
+  `J ∘ f` injective and image totally real for `J` is injective. Its proof reads
+  the extension as the doubled frame `(f, J ∘ f)`
+  (`ContinuousLinearMap.complexExtensionOf_eq_coprod_comp`).
 * `ContinuousMultilinearMap.eq_zero_of_map_update_I_smul`: a real-multilinear map on `ℂⁿ` that
   commutes with multiplication by `i` in each argument and vanishes on tuples of real points is
   zero.
@@ -71,22 +84,70 @@ namespace ContinuousLinearMap
 
 variable {ι : Type*} [Fintype ι] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
+  {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+variable (ι) in
+/-- The extension `x + i y ↦ f x + J (f y)` of a real-linear map `f : ℝⁿ → W` to `ℂⁿ`, for a
+real-linear endomorphism `J` of the real normed space `W`, as a real continuous linear map in
+`f`. Here `x` and `y` are the real and imaginary parts of a point of `ℂⁿ`. When `J² = -1` it
+takes multiplication by `i` to `J` (`complexExtensionOf_apply_I_smul`), and for `J`
+multiplication by `i` it is `complexExtension` (`complexExtension_def`). -/
+def complexExtensionOf (J : W →L[ℝ] W) :
+    (EuclideanSpace ℝ ι →L[ℝ] W) →L[ℝ] (EuclideanSpace ℂ ι →L[ℝ] W) :=
+  precomp W ((fst ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap) +
+    (compL ℝ (EuclideanSpace ℂ ι) W W J).comp
+      (precomp W ((snd ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap))
+
+/-- The extension of `f` along `J` sends `z` to `f x + J (f y)`, where `(x, y)` are the real and
+imaginary parts of `z`. -/
+theorem complexExtensionOf_apply (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
+    (z : EuclideanSpace ℂ ι) :
+    complexExtensionOf ι J f z = f (complexEuclideanEquivRealProd ι z).1 +
+      J (f (complexEuclideanEquivRealProd ι z).2) :=
+  (rfl)
+
+/-- The extension of `f` along `J` sends `x + i y` to `f x + J (f y)`. -/
+@[simp]
+theorem complexExtensionOf_apply_symm (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
+    (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
+    complexExtensionOf ι J f ((complexEuclideanEquivRealProd ι).symm p) = f p.1 + J (f p.2) := by
+  rw [complexExtensionOf_apply, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- On the real points `x + i 0` of `ℂⁿ`, the extension of `f` along `J` is `f`. -/
+theorem complexExtensionOf_apply_symm_real (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
+    (x : EuclideanSpace ℝ ι) :
+    complexExtensionOf ι J f ((complexEuclideanEquivRealProd ι).symm (x, 0)) = f x := by
+  simp
+
+/-- The extension of `f` along `J` is the doubled frame `(x, y) ↦ f x + J (f y)` of Tau Ceti's
+`TauCeti.bijective_coprod_iff_isMaximalTotallyReal_range`, read on the real and imaginary
+parts. -/
+theorem complexExtensionOf_eq_coprod_comp (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι →L[ℝ] W) :
+    complexExtensionOf ι J f =
+      (f.coprod (J.comp f)).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap := by
+  ext z
+  simp [complexExtensionOf_apply]
 
 variable (ι F) in
 /-- The complex-linear extension `x + i y ↦ f x + i f y` of a real-linear map `f : ℝⁿ → F` to
 `ℂⁿ`, for a complex normed space `F`, as a real continuous linear map in `f`. Here `x` and `y`
-are the real and imaginary parts of a point of `ℂⁿ`. -/
+are the real and imaginary parts of a point of `ℂⁿ`. It is the extension along multiplication by
+`i` (`complexExtension_def`). -/
 def complexExtension : (EuclideanSpace ℝ ι →L[ℝ] F) →L[ℝ] (EuclideanSpace ℂ ι →L[ℝ] F) :=
-  precomp F ((fst ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap) +
-    (Complex.I • ContinuousLinearMap.id ℝ (EuclideanSpace ℂ ι →L[ℝ] F)).comp
-      (precomp F ((snd ℝ _ _).comp (complexEuclideanEquivRealProd ι).toContinuousLinearMap))
+  complexExtensionOf ι (Complex.I • ContinuousLinearMap.id ℝ F)
+
+variable (ι F) in
+/-- The complex-linear extension is the extension along multiplication by `i`. -/
+theorem complexExtension_def :
+    complexExtension ι F = complexExtensionOf ι (Complex.I • ContinuousLinearMap.id ℝ F) :=
+  (rfl)
 
 /-- The complex-linear extension of `f` sends `z` to `f x + i f y`, where `(x, y)` are the real
 and imaginary parts of `z`. -/
 theorem complexExtension_apply (f : EuclideanSpace ℝ ι →L[ℝ] F) (z : EuclideanSpace ℂ ι) :
     complexExtension ι F f z = f (complexEuclideanEquivRealProd ι z).1 +
-      Complex.I • f (complexEuclideanEquivRealProd ι z).2 :=
-  (rfl)
+      Complex.I • f (complexEuclideanEquivRealProd ι z).2 := by
+  simp [complexExtension_def, complexExtensionOf_apply]
 
 /-- The complex-linear extension sends `x + i y` to `f x + i f y`. -/
 @[simp]
@@ -169,12 +230,36 @@ theorem _root_.TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_ze
       (∀ i, (p.1 i).im = 0) ∧ ∀ j, (p.2 j).im = 0 := by
   simp [PiLp.ext_iff]
 
+/-- For `J` with `J² = -1`, the extension of `f` along `J` takes multiplication by `i` to `J`. -/
+theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}
+    (hJ : J.comp J = -ContinuousLinearMap.id ℝ W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
+    (z : EuclideanSpace ℂ ι) :
+    complexExtensionOf ι J f (Complex.I • z) = J (complexExtensionOf ι J f z) := by
+  have hJJ (v : W) : J (J v) = -v := by simpa using congr($hJ v)
+  rw [complexExtensionOf_apply, complexExtensionOf_apply, complexEuclideanEquivRealProd_I_smul,
+    map_add, hJJ, map_neg, add_comm]
+
+/-- Let `f : ℝⁿ → W` be a real-linear map such that `J ∘ f` is injective, and whose image is
+totally real for `J`, that is meets its image under `J` only in `0`. Then the extension of `f`
+along `J` is injective. -/
+theorem complexExtensionOf_injective {J : W →L[ℝ] W} {f : EuclideanSpace ℝ ι →L[ℝ] W}
+    (hJf : Function.Injective (J.comp f))
+    (hfR : IsTotallyReal J.toLinearMap (LinearMap.range f.toLinearMap)) :
+    Function.Injective (complexExtensionOf ι J f) := by
+  rw [complexExtensionOf_eq_coprod_comp, coe_comp]
+  refine Function.Injective.comp ?_ (complexEuclideanEquivRealProd ι).injective
+  -- The doubled frame is injective: its two halves are, and their ranges are disjoint.
+  have hker := ker_coprod_of_disjoint_range (f₁ := f) (f₂ := J.comp f)
+    (by simpa [LinearMap.range_comp] using hfR.disjoint)
+  rw [LinearMap.ker_eq_bot.2 (hJf.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJf, Submodule.prod_bot]
+    at hker
+  exact LinearMap.ker_eq_bot.1 hker
+
 /-- The complex-linear extension of `f` commutes with multiplication by `i`. -/
 theorem complexExtension_apply_I_smul (f : EuclideanSpace ℝ ι →L[ℝ] F)
     (z : EuclideanSpace ℂ ι) :
-    complexExtension ι F f (Complex.I • z) = Complex.I • complexExtension ι F f z := by
-  rw [complexExtension_apply, complexExtension_apply, complexEuclideanEquivRealProd_I_smul,
-    map_neg, smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, add_comm]
+    complexExtension ι F f (Complex.I • z) = Complex.I • complexExtension ι F f z :=
+  complexExtensionOf_apply_I_smul (by ext; simp [smul_smul]) f z
 
 /-- The complex-linear extension of `f` is complex linear. -/
 @[simp]
@@ -214,19 +299,8 @@ theorem complexExtension_injective {f : EuclideanSpace ℝ ι →L[ℝ] F}
     (hf : Function.Injective f)
     (hfR : IsTotallyReal ((LinearMap.lsmul ℂ F Complex.I).restrictScalars ℝ)
       (LinearMap.range f.toLinearMap)) :
-    Function.Injective (complexExtension ι F f) := by
-  refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
-  set p := complexEuclideanEquivRealProd ι z
-  rw [complexExtension_apply] at hz
-  -- `f x = -i f y` lies in the image and in its `i`-image, so it vanishes, and then so does `f y`.
-  have h₁ : f p.1 = 0 := Submodule.disjoint_def.1 hfR.disjoint _ ⟨p.1, rfl⟩
-    ⟨f (-p.2), ⟨-p.2, rfl⟩, by simpa using (eq_neg_of_add_eq_zero_left hz).symm⟩
-  have h₂ : f p.2 = 0 := by
-    rw [h₁, zero_add, smul_eq_zero] at hz
-    exact hz.resolve_left Complex.I_ne_zero
-  apply (complexEuclideanEquivRealProd ι).injective
-  rw [map_zero]
-  exact Prod.ext (hf (h₁.trans (map_zero f).symm)) (hf (h₂.trans (map_zero f).symm))
+    Function.Injective (complexExtension ι F f) :=
+  complexExtensionOf_injective ((smul_right_injective F Complex.I_ne_zero).comp hf) hfR
 
 end ContinuousLinearMap
 
