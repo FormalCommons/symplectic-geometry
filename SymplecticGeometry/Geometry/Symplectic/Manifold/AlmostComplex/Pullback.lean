@@ -43,14 +43,16 @@ Tau Ceti's `pullback_refl` and `pullback_trans` become `pullback_one` and `pullb
 back is a right action. The group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
 
 The differential of `φ` at a point carries `φ^* J` to `J` (Tau Ceti's `mfderiv_pullback_apply`),
-so it carries the tangent image of a map `f` into `M`, differentiable at `x`, onto that of `φ ∘ f`,
-and the first is (maximal) totally real for `φ^* J` exactly when the second is for `J`
+so it carries the tangent image of a map `f` into `M` at `x` onto that of `φ ∘ f` (Tau Ceti's
+`Diffeomorph.range_mfderiv_diffeomorph_comp`), and the first is (maximal) totally real for
+`φ^* J` exactly when the second is for `J`
 (`TauCeti.SmoothAlmostComplexStructure.isTotallyReal_pullback_range_mfderiv_iff`,
 `isMaximalTotallyReal_pullback_range_mfderiv_iff`, from `LinearEquiv.isTotallyReal_map_iff` and
-Tau Ceti's `LinearEquiv.isMaximalTotallyReal_map_iff`). If `φ` is a diffeomorphism of `M` that is
-the identity off a closed set `Z'`, its differential is the identity off `Z'`; so if `J` agrees
-with `J₀` off a set `Z`, then `φ^* J` agrees with `J₀` off `φ⁻¹ Z ∪ Z'`
-(`TauCeti.SmoothAlmostComplexStructure.pullback_apply_eq_of_notMem`).
+Tau Ceti's `LinearEquiv.isMaximalTotallyReal_map_iff`). Where `φ` is the identity near a point,
+its differential there is the identity, so `φ^* J` agrees with `J` at that point
+(`TauCeti.SmoothAlmostComplexStructure.pullback_apply_of_eventuallyEq_id`). So if `φ` is the
+identity off a closed set `Z'` and `J` agrees with `J₀` off a set `Z`, then `φ^* J` agrees with
+`J₀` off `φ⁻¹ Z ∪ Z'` (`TauCeti.SmoothAlmostComplexStructure.pullback_apply_eq_of_notMem`).
 
 ## References
 
@@ -199,36 +201,45 @@ variable {E H M E' H' N E'' H'' X : Type*}
   {I'' : ModelWithCorners ℝ E'' H''} [TopologicalSpace X] [ChartedSpace H'' X]
 
 /-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, the tangent image
-of a map `f : X → M`, differentiable at `x`, is totally real for `φ^* J` exactly when the tangent
-image of `φ ∘ f` at `x` is totally real for `J`. -/
+of a map `f : X → M` at `x` is totally real for `φ^* J` exactly when the tangent image of `φ ∘ f`
+at `x` is totally real for `J`. -/
 theorem isTotallyReal_pullback_range_mfderiv_iff (φ : M ≃ₘ⟮I, I'⟯ N)
-    (J : SmoothAlmostComplexStructure I' N) {f : X → M} {x : X} (hf : MDifferentiableAt I'' I f x) :
+    (J : SmoothAlmostComplexStructure I' N) (f : X → M) (x : X) :
     IsTotallyReal ((J.pullback φ).toEndomorphism (f x)).toLinearMap
         (LinearMap.range (mfderiv I'' I f x).toLinearMap) ↔
       IsTotallyReal (J.toEndomorphism (φ (f x))).toLinearMap
         (LinearMap.range (mfderiv I'' I' (φ ∘ f) x).toLinearMap) := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  rw [mfderiv_comp x (φ.mdifferentiable hn (f x)) hf, ContinuousLinearMap.toLinearMap_comp,
-    LinearMap.range_comp, ← φ.mfderivToContinuousLinearEquiv_toLinearMap hn,
-    LinearEquiv.isTotallyReal_map_iff]
+  rw [φ.range_mfderiv_diffeomorph_comp hn, LinearEquiv.isTotallyReal_map_iff]
   ext v
   simp [Diffeomorph.mfderivToContinuousLinearEquiv_apply]
 
 /-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, the tangent image
-of a map `f : X → M`, differentiable at `x`, is maximal totally real for `φ^* J` exactly when the
-tangent image of `φ ∘ f` at `x` is maximal totally real for `J`. -/
+of a map `f : X → M` at `x` is maximal totally real for `φ^* J` exactly when the tangent image of
+`φ ∘ f` at `x` is maximal totally real for `J`. -/
 theorem isMaximalTotallyReal_pullback_range_mfderiv_iff (φ : M ≃ₘ⟮I, I'⟯ N)
-    (J : SmoothAlmostComplexStructure I' N) {f : X → M} {x : X} (hf : MDifferentiableAt I'' I f x) :
+    (J : SmoothAlmostComplexStructure I' N) (f : X → M) (x : X) :
     IsMaximalTotallyReal ((J.pullback φ).toEndomorphism (f x)).toLinearMap
         (LinearMap.range (mfderiv I'' I f x).toLinearMap) ↔
       IsMaximalTotallyReal (J.toEndomorphism (φ (f x))).toLinearMap
         (LinearMap.range (mfderiv I'' I' (φ ∘ f) x).toLinearMap) := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  rw [mfderiv_comp x (φ.mdifferentiable hn (f x)) hf, ContinuousLinearMap.toLinearMap_comp,
-    LinearMap.range_comp, ← φ.mfderivToContinuousLinearEquiv_toLinearMap hn,
-    LinearEquiv.isMaximalTotallyReal_map_iff]
+  rw [φ.range_mfderiv_diffeomorph_comp hn, LinearEquiv.isMaximalTotallyReal_map_iff]
   ext v
   simp [Diffeomorph.mfderivToContinuousLinearEquiv_apply]
+
+/-- If a diffeomorphism `φ` of `M` is the identity near `x`, then the pullback `φ^* J` agrees
+with `J` at `x`. -/
+theorem pullback_apply_of_eventuallyEq_id (φ : M ≃ₘ⟮I, I⟯ M) (J : SmoothAlmostComplexStructure I M)
+    {x : M} (hφ : (φ : M → M) =ᶠ[nhds x] id) : J.pullback φ x = J x := by
+  -- The differential of `φ` at `x` is the identity.
+  have hd (v : TangentSpace I x) : mfderiv I I φ x v = v := by
+    rw [hφ.mfderiv_eq, mfderiv_id]
+    exact ContinuousLinearMap.id_apply v
+  funext v
+  have h := mfderiv_pullback_apply φ J x v
+  rw [hd, hd] at h
+  exact h.trans (J.apply_congr hφ.eq_of_nhds v)
 
 /-- If a diffeomorphism `φ` of `M` is the identity off a closed set `Z'`, and two almost complex
 structures `J` and `J₀` on `M` agree off a set `Z`, then the pullback `φ^* J` agrees with `J₀` at
@@ -237,17 +248,8 @@ theorem pullback_apply_eq_of_notMem (φ : M ≃ₘ⟮I, I⟯ M) {J J₀ : Smooth
     {Z Z' : Set M} (hJ : ∀ y ∉ Z, J y = J₀ y) (hZ' : IsClosed Z') (hφ : ∀ y ∉ Z', φ y = y)
     {x : M} (hx : x ∉ φ ⁻¹' Z ∪ Z') : J.pullback φ x = J₀ x := by
   rw [Set.mem_union, not_or, Set.mem_preimage] at hx
-  have hφx : φ x = x := hφ x hx.2
-  -- Near `x`, `φ` is the identity, so its differential at `x` is the identity.
-  have hd (v : TangentSpace I x) : mfderiv I I φ x v = v := by
-    have h : (φ : M → M) =ᶠ[nhds x] id :=
-      Filter.eventually_of_mem (hZ'.isOpen_compl.mem_nhds hx.2) hφ
-    rw [h.mfderiv_eq, mfderiv_id]
-    exact ContinuousLinearMap.id_apply v
-  funext v
-  have h := mfderiv_pullback_apply φ J x v
-  rw [hd, hd, hJ _ hx.1] at h
-  exact h.trans (J₀.apply_congr hφx v)
+  rw [pullback_apply_of_eventuallyEq_id φ J
+    (Filter.eventually_of_mem (hZ'.isOpen_compl.mem_nhds hx.2) hφ), hJ x (hφ x hx.2 ▸ hx.1)]
 
 end TauCeti.SmoothAlmostComplexStructure
 
