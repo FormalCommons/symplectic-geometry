@@ -21,11 +21,12 @@ and end at a form `ε l` equal on each `V n` to `Φ n (l, 1)`; this is
 smooth family over `N × [0, 1]` (`SymplecticGeometry.IsSmoothFamily.infiniteConcat`).
 
 A family of forms is smooth when its slice, the map `(p, x) ↦ (x, Φ p x)` into the bundle of
-`k`-linear maps, is smooth (`SymplecticGeometry.isSmoothFamily_iff_contMDiff`). The slice of the
-concatenation is, up to reordering the factors of `(N × [0, 1]) × M`, the infinite concatenation
-of the slices of the `Φ n` ending at the slice of `ε` (`SymplecticGeometry.apply_infiniteConcat`),
-and over `N × V n` those slices are the slice of `ε` from stage `n + 1` on. So the smoothness of
-the infinite concatenation of maps, `ContMDiff.infiniteConcat`, gives that of the family.
+alternating `k`-linear maps, is smooth (`SymplecticGeometry.isSmoothFamily_iff_contMDiff`). The
+slice of the concatenation is, up to reordering the factors of `(N × [0, 1]) × M`, the infinite
+concatenation of the slices of the `Φ n` ending at the slice of `ε`
+(`SymplecticGeometry.apply_infiniteConcat`), and over `N × V n` those slices are the slice of `ε`
+from stage `n + 1` on. So the smoothness of the infinite concatenation of maps,
+`ContMDiff.infiniteConcat`, gives that of the family.
 
 The end forms exist, and have there the exterior derivatives of the `Φ n (l, 1)`, by
 `TauCeti.SmoothForm.exists_eq_limit` (`DifferentialForm/Exhaustion.lean`); together this is
