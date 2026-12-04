@@ -627,11 +627,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **The backward flow of the second field keeps a compact sublevel in the agreement set.** Let
 `(σ, X, f)` be a Weinstein structure on `M`, with flow `φ`, and `X'` a `C¹` field on an open set
 `W`, gradient-like for a differentiable `g : W → ℝ` at each point of `K = {g ≤ c₀}`, with `K`
-compact. Let `O`
-be an open set of `M` with `X' = X` over `O`, such that each critical point `q` of `g` in `K` is a
-critical point of `f` with stable set `φ.stableSet q ⊆ O`, and finitely many of them. Let `Φ` be a
-flow on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`.
-Then for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K` at time `-T`,
+compact. Let `O` be an open set of `M` with `X' = X` over `O`, such that each critical point `q`
+of `g` in `K` is a critical point of `f` with stable set `φ.stableSet q ⊆ O`. Let `Φ` be a flow
+on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`. Then
+for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K` at time `-T`,
 `φ'_{-T}` maps `K` into `K` and into `O`, and `φ_T '' (φ'_{-T} '' K)` is compact. -/
 theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinsteinStructure σ X f)
     {W : Opens M} {X' : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ}
@@ -641,8 +640,7 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
     (hK : IsCompact {x | g x ≤ c₀}) {O : Set M} (hO : IsOpen O)
     (hXX' : ∀ x : W, (x : M) ∈ O → X' x = X x)
     (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀},
-      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O)
-    (hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite) {Φ : Flow ℝ W}
+      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O) {Φ : Flow ℝ W}
     {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
     ∃ T₀, ∀ T, T₀ ≤ T →
@@ -651,6 +649,11 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
       MapsTo (flowOf X' (-T)) {x | g x ≤ c₀} (Subtype.val ⁻¹' O) ∧
       IsCompact (hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c₀}))) := by
   set K := {x | g x ≤ c₀}
+  -- The critical points of `g` in `K` are critical points of the generalized Morse function `f`
+  -- in the compact set `K` of `M`, so there are finitely many of them.
+  have hfin : (criticalPoints 𝓘(ℝ, E) g ∩ K).Finite :=
+    ((hW.isGeneralizedMorse.finite_criticalPoints_inter (hK.image continuous_subtypeVal)).preimage
+      Subtype.val_injective.injOn).subset fun q hq ↦ ⟨(hcrit q hq).1, q, hq.2, rfl⟩
   have hY : ∀ x ∈ K, IsGradientLikeAt g Y x := fun x hx ↦
     (hgX' x hx).congr_field (hYX' x hx)
   -- Step 1: the backward flow of `Φ` keeps `K`, since `g` does not increase along it.
@@ -741,13 +744,7 @@ theorem IsWeinsteinStructure.exists_conjugation (hW : IsWeinsteinStructure σ X 
       (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)) :=
     hX'.of_le (by simp)
   have hdomX := hW.isCompleteVectorField.mem_flowDomain
-  -- The critical points of `g` in `K` are critical points of the generalized Morse function `f`
-  -- in the compact set `K` of `M`, so there are finitely many of them.
-  have hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite :=
-    ((hW.isGeneralizedMorse.finite_criticalPoints_inter (hK.image continuous_subtypeVal)).preimage
-      Subtype.val_injective.injOn).subset fun q hq ↦ ⟨(hcrit q hq).1, q, hq.2, rfl⟩
-  obtain ⟨T₀, hT₀⟩ := hW.exists_forall_ge_mapsTo_flowOf_neg hX'1 hg hgX' hK hO hXX' hcrit hfin hΦ
-    hYX'
+  obtain ⟨T₀, hT₀⟩ := hW.exists_forall_ge_mapsTo_flowOf_neg hX'1 hg hgX' hK hO hXX' hcrit hΦ hYX'
   refine ⟨T₀, fun T hT ↦ ?_⟩
   obtain ⟨hdom, -, hKO, hcpt⟩ := hT₀ T hT
   let R : Opens M := ⟨conjugationDomain X X' O T, isOpen_conjugationDomain hX1 hX'1 hO⟩
