@@ -42,9 +42,10 @@ Tau Ceti's `pullback_refl` and `pullback_trans` become `pullback_one` and `pullb
 back is a right action. The group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
 
 The differential of `φ` at a point carries `φ^* J` to `J` (Tau Ceti's `mfderiv_pullback_apply`),
-so a subspace of the tangent space at `x` is maximal totally real for `φ^* J` exactly when its
+so a subspace of the tangent space at `x` is (maximal) totally real for `φ^* J` exactly when its
 image under it is for `J`
-(`TauCeti.SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff`).
+(`TauCeti.SmoothAlmostComplexStructure.isTotallyReal_pullback_iff`,
+`isMaximalTotallyReal_pullback_iff`).
 It carries the tangent image of a map `f` into `M` at `x` onto that of `φ ∘ f` (Tau Ceti's
 `Diffeomorph.range_mfderiv_diffeomorph_comp`), and the first is (maximal) totally real for
 `φ^* J` exactly when the second is for `J`
@@ -202,6 +203,19 @@ variable {E H M E' H' N E'' H'' X : Type*}
   [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
   {I'' : ModelWithCorners ℝ E'' H''} [TopologicalSpace X] [ChartedSpace H'' X]
 
+/-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, a subspace `L` of
+the tangent space of `M` at `x` is totally real for `φ^* J` exactly when its image under the
+differential of `φ` at `x` is totally real for `J`. -/
+theorem isTotallyReal_pullback_iff (φ : M ≃ₘ⟮I, I'⟯ N)
+    (J : SmoothAlmostComplexStructure I' N) (x : M) (L : Submodule ℝ (TangentSpace I x)) :
+    IsTotallyReal ((J.pullback φ).toEndomorphism x).toLinearMap L ↔
+      IsTotallyReal (J.toEndomorphism (φ x)).toLinearMap
+        (L.map (mfderiv I I' φ x).toLinearMap) := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  rw [← φ.mfderivToContinuousLinearEquiv_toLinearMap hn, LinearEquiv.isTotallyReal_map_iff]
+  ext v
+  simp [Diffeomorph.mfderivToContinuousLinearEquiv_apply]
+
 /-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, the tangent image
 of a map `f : X → M` at `x` is totally real for `φ^* J` exactly when the tangent image of `φ ∘ f`
 at `x` is totally real for `J`. -/
@@ -212,9 +226,8 @@ theorem isTotallyReal_pullback_range_mfderiv_iff (φ : M ≃ₘ⟮I, I'⟯ N)
       IsTotallyReal (J.toEndomorphism (φ (f x))).toLinearMap
         (LinearMap.range (mfderiv I'' I' (φ ∘ f) x).toLinearMap) := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  rw [φ.range_mfderiv_diffeomorph_comp hn, LinearEquiv.isTotallyReal_map_iff]
-  ext v
-  simp [Diffeomorph.mfderivToContinuousLinearEquiv_apply]
+  rw [φ.range_mfderiv_diffeomorph_comp hn, φ.mfderivToContinuousLinearEquiv_toLinearMap hn]
+  exact isTotallyReal_pullback_iff φ J (f x) _
 
 /-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, a subspace `L` of
 the tangent space of `M` at `x` is maximal totally real for `φ^* J` exactly when its image under
