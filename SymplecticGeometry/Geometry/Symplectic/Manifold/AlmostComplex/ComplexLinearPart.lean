@@ -11,6 +11,7 @@ public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Coordinates
 
@@ -60,8 +61,8 @@ theorem inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (x : M) (C : G →L[ℝ] T
       J.toEndomorphism x (((2⁻¹ : ℝ) •
         (C - (J.toEndomorphism x ∘L C) ∘L (Complex.smulIEquiv G : G →L[ℝ] G))) v) := by
   simp only [smul_apply, sub_apply, comp_apply, ContinuousLinearEquiv.coe_coe,
-    Complex.smulIEquiv_apply, smul_smul, Complex.I_mul_I, map_smul, map_sub, J.apply_apply]
-  rw [neg_one_smul, map_neg, map_neg, sub_neg_eq_add, sub_neg_eq_add, add_comm]
+    Complex.smulIEquiv_apply, Complex.I_smul_I_smul, map_smul, map_sub, J.apply_apply]
+  rw [map_neg, map_neg, sub_neg_eq_add, sub_neg_eq_add, add_comm]
 
 /-- A real-linear map `C : G → T_x M` that is complex linear for `J` is its own `J`-linear part
 `½ (C - J ∘ C ∘ i)`. -/
