@@ -72,21 +72,14 @@ theorem isMaximalTotallyReal_range_comp_piOfRealCLM {ι W : Type*} [AddCommGroup
     (hDJ : ∀ v, D (Complex.I • v) = J (D v)) :
     IsMaximalTotallyReal J (LinearMap.range (D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap)) := by
   refine isMaximalTotallyReal_range_of_bijective_coprod ?_
-  -- The doubled frame is `D` after the bijection `(x, y) ↦ x + i y` of `ℝ^ι × ℝ^ι` with `ℂ^ι`.
-  have hg : Function.Bijective fun p : (ι → ℝ) × (ι → ℝ) ↦
-      Complex.piOfRealCLM ι p.1 + Complex.I • Complex.piOfRealCLM ι p.2 := by
-    refine Function.bijective_iff_has_inverse.2 ⟨fun z ↦ (Complex.piReCLM ι z,
-      Complex.piImCLM ι z), fun p ↦ ?_, fun z ↦ ?_⟩
-    · simp
-    · simpa using congrArg (· z) (Complex.piOfRealCLM_comp_piReCLM_add_I_smul (ι := ι))
+  -- The doubled frame is `D` after the inverse `(x, y) ↦ x + i y` of `piEquivRealProdCLM`.
   have h : ⇑((D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap).coprod
       (J ∘ₗ D ∘ₗ (Complex.piOfRealCLM ι).toLinearMap)) =
-      D ∘ fun p : (ι → ℝ) × (ι → ℝ) ↦
-        Complex.piOfRealCLM ι p.1 + Complex.I • Complex.piOfRealCLM ι p.2 := by
+      D ∘ (Complex.piEquivRealProdCLM ι).symm := by
     ext p
     simp [hDJ]
   rw [h]
-  exact hD.comp hg
+  exact hD.comp (Complex.piEquivRealProdCLM ι).symm.bijective
 
 end TauCeti
 
