@@ -145,7 +145,7 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian [FiniteDimensional ℝ
     (normalHessian (w₀ x) 0 1).bilinearComp (n x) (n x) +
       (normalHessian (w₀ x) 0 1).bilinearComp ((n x).comp J) ((n x).comp J)
   let B : X → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦
-    ((ContinuousLinearMap.compL ℝ E E ℝ).flip J).comp (ω₁ x) +
+    (ω₁ x).bilinearComp (.id ℝ E) J +
     (normalHessian (w₀ x) (γ x) 0).bilinearComp (n x) (n x) +
     (normalHessian (w₀ x) (γ x) 0).bilinearComp ((n x).comp J) ((n x).comp J)
   have hA (x : X) (a : E) : A x a a =
@@ -160,8 +160,7 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian [FiniteDimensional ℝ
     ((hQ _ continuousOn_const 1).clm_bilinearComp hn hn).add
       ((hQ _ continuousOn_const 1).clm_bilinearComp hnJ hnJ)
   have hBc : ContinuousOn B K :=
-    (((ContinuousLinearMap.compL ℝ E E ℝ).flip.continuous.comp_continuousOn
-      continuousOn_const).clm_comp hω |>.add
+    ((hω.clm_bilinearComp continuousOn_const continuousOn_const).add
       ((hQ _ hγ 0).clm_bilinearComp hn hn)).add
       ((hQ _ hγ 0).clm_bilinearComp hnJ hnJ)
   have hA₀ (x : X) (a : E) : 0 ≤ A x a a := by
