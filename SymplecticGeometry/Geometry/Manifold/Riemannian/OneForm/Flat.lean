@@ -31,9 +31,11 @@ linear map, not a smooth form.
 * `TauCeti.SmoothForm.flat_add`, `TauCeti.SmoothForm.flat_smul`, `TauCeti.SmoothForm.flat_zero`,
   `TauCeti.SmoothForm.flat_neg`, `TauCeti.SmoothForm.flat_sub`: the flat is `ℝ`-linear in the
   field. For bundled fields `X Y : Cₛ^∞⟮I; E, TangentSpace I⟯`, `simp` splits the flat of
-  `X + Y`, `X - Y` and `c • X` only where
+  `X + Y`, `X - Y` and `c • X`, and of nested combinations such as `c • X - Y`, only where
   `SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Tangent` is imported: its simp
-  lemma `ContMDiffSection.contMDiff_tangentBundle` proves the smoothness of the parts. This file
+  lemmas `ContMDiffSection.contMDiff_tangentBundle` and
+  `ContMDiff.const_smul_section_tangentBundle`, with the others of that file for sums,
+  differences and negations, prove the smoothness of the parts. This file
   imports it privately, so a file that imports this one must import it too.
 * `TauCeti.SmoothForm.mpullback_flat`: a map that preserves the metrics and carries `X` to `Y`
   pulls `Y♭` back to `X♭`.
@@ -146,6 +148,12 @@ example (X Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
 /-- `simp` takes a scalar out of the flat of a bundled vector field. -/
 example (c : ℝ) (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     flat ⇑(c • X) (c • X).contMDiff = c • flat X X.contMDiff := by
+  simp
+
+/-- `simp` splits the flat of a nested combination of bundled vector fields: the smoothness of
+`c • ⇑X` comes from `ContMDiff.const_smul_section_tangentBundle`. -/
+example (c : ℝ) (X Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    flat ⇑(c • X - Y) (c • X - Y).contMDiff = c • flat X X.contMDiff - flat Y Y.contMDiff := by
   simp
 
 end Linear
