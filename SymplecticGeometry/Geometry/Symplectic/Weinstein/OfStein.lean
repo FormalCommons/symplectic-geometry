@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Geometry.Manifold.Complex.Analytic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 
 /-!
@@ -97,6 +98,10 @@ complete.
   Weinstein structure `(ω_ψ, X, ψ)`; the perturbation is
   `SymplecticGeometry.IsSteinFunction.exists_isMorse`. This is the direction from Stein to
   Weinstein of Cieliebak–Eliashberg, §11.5 and Definition 11.15.
+* `SymplecticGeometry.mfderiv_dCLiouvilleField_of_eq_comp`: for a holomorphic map `h` and
+  `φ = ψ ∘ h`, at a point where the complex derivative of `h` is bijective and `ψ` is strictly
+  plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
+  strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 
 ## Implementation notes
 
@@ -513,6 +518,63 @@ theorem IsSteinFunction.exists_isWeinsteinStructure [T2Space M] {φ : M → ℝ}
   rw [hψ]
   exact hm.scalar_comp (fun _ ↦ Real.contDiff_exp.contDiffAt) fun _ ↦ by
     simp [(Real.exp_pos _).ne']
+
+/-! ### Naturality under holomorphic maps -/
+
+section Naturality
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [FiniteDimensional ℂ E']
+  {N : Type*} [TopologicalSpace N] [ChartedSpace E' N] [IsManifold 𝓘(ℂ, E') ∞ N] {h : M → N}
+
+/-- **The Liouville field is natural under local biholomorphisms.** Let `h : M → N` be a
+holomorphic map of complex manifolds, and `φ = ψ ∘ h`. At a point `x` where `ψ` is strictly
+plurisubharmonic at `h x` and the complex derivative of `h` is bijective, the differential of `h`
+carries the Liouville field of `φ` at `x` to that of `ψ` at `h x`. There `φ` is strictly
+plurisubharmonic too, by Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`. -/
+theorem mfderiv_dCLiouvilleField_of_eq_comp (hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E') h)
+    {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ψ : C^∞⟮𝓘(ℝ, E'), N; ℝ⟯} (hφ : ⇑φ = ψ ∘ h) {x : M}
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E' ψ (h x))
+    (hbij : Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E') h x)) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x (dCLiouvilleField φ x) = dCLiouvilleField ψ (h x) := by
+  have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E') ∞ h := hhol.contMDiff
+  have hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h := by simpa using hc.restrictScalars ℝ
+  -- `φ = ψ ∘ h` is strictly plurisubharmonic at `x`, so the flat map of `ω_φ` is invertible.
+  have hφx : IsManifoldStrictlyPlurisubharmonicAt E φ x := by
+    rw [hφ]
+    exact hψ.comp (ψ.contMDiff.contMDiffAt.of_le (by simp)) (hc.contMDiffAt.of_le (by simp))
+      hbij.1
+  -- The real derivative of `h` at `x` agrees with the complex one, so it is onto as well.
+  have hsurj : Function.Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x) := fun w' ↦
+    (hbij.2 w').imp fun w hw ↦
+      ((hhol x).mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ w).trans hw
+  -- It suffices that `ω_ψ(dh X, J (dh w)) = dψ(dh w)` for every `w`, `X` the field of `φ`.
+  refine (dCLiouvilleField_eq_of_forall hψ fun w' ↦ ?_).symm
+  obtain ⟨w, rfl⟩ := hsurj w'
+  -- `J x v` is notation for `J.toEndomorphism x v`, by the coercion of Tau Ceti's structure.
+  have hJ : (ofComplexManifold E' N).toEndomorphism (h x) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x w) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x ((ofComplexManifold E M).toEndomorphism x w) :=
+    ((hhol x).mfderiv_ofComplexManifold_apply w).symm
+  -- `h^* ψ = φ` as `0`-forms, so `h^* ω_ψ = ω_φ` by the naturality of `potentialForm`.
+  have hψφ : SmoothForm.mpullback h hh (SmoothForm.ofFunction ψ) = SmoothForm.ofFunction φ := by
+    ext1
+    simp [TauCeti.mpullback_ofFunction, hφ]
+  have hpull : SmoothForm.mpullback h hh (mextDerivₗ 𝓘(ℝ, E') 1
+      ((ofComplexManifold E' N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E') 0 (SmoothForm.ofFunction ψ)))) =
+      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) := by
+    rw [← four_smul_potentialForm, ← four_smul_potentialForm, SmoothForm.mpullback_smul,
+      mpullback_potentialForm hh (isPseudoholomorphic_ofComplexManifold_iff.2 hhol), hψφ]
+  -- `h^* ω_ψ = ω_φ`, evaluated on `X` and `J w`.
+  have hω := congrArg (fun α : SmoothForm 𝓘(ℝ, E) M ℝ 2 ↦
+      α.val x ![dCLiouvilleField φ x, (ofComplexManifold E M).toEndomorphism x w]) hpull
+  simp only [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair] at hω
+  rw [hJ, hω, apply_dCLiouvilleField_toEndomorphism φ
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφx), hφ,
+    mvfderiv_comp_apply x (ψ.contMDiff.mdifferentiableAt (by simp))
+      (hh.mdifferentiableAt (by simp))]
+
+end Naturality
 
 end SymplecticGeometry
 
