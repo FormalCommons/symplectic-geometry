@@ -13696,7 +13696,7 @@ containing `ι '' closedBall 0 1`:
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
   reparametrization of `Ψst` (row 14d8); row 14f
-  (`exists_surround_eq_comp_modelChart_symm`) gives that reading.
+  (`exists_surround_comp_modelChart_symm`) gives that reading.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
@@ -13795,8 +13795,8 @@ needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
   barriers. This section does not decide that.
 
 **The disc read through the chart (row 14f).** A lemma after 14d20, in
-`Surround/Core.lean` so that it does not wait for 14d and 14e.
-`IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: under
+`Surround/NearDisc.lean` so that it does not wait for 14d and 14e.
+`IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: under
 the hypotheses of `exists_surround`, the conclusions of
 `exists_surround` hold for some `h` and `ψ`, together with:
 
@@ -15221,13 +15221,14 @@ Hermitian or Kähler: a change of metric changes the constants only, as
     functional `T† f ↦ ⟪f, g⟫` is well defined and bounded on the range
     of `T†`; Riesz representation on its closure gives `u` with
     `⟪T† f, u⟫ = ⟪f, g⟫`, so `u` is in the domain of `T†† = T`.
-  - `LinearPMap.exists_apply_eq_of_norm_sq_le_adjoint_add`: for a second
-    closed `S : F →ₗ.[𝕜] G` with `T u ∈ ker S` for every `u`, if
-    `‖f‖ ^ 2 ≤ c * (‖T† f‖ ^ 2 + ‖S f‖ ^ 2)` on the intersection of the
-    domains of `T†` and `S`, then every `g ∈ ker S` is `T u` with
-    `‖u‖ ^ 2 ≤ c * ‖g‖ ^ 2`. Proof: split `f` along the closed `ker S`;
-    its part orthogonal to `ker S` lies in `ker T†` by
-    `orthogonal_range_eq_ker_adjoint`.
+  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem`:
+    for a submodule `V` of `F` with `[V.HasOrthogonalProjection]` and
+    `T u ∈ V` for every `u` (such as `V = ker S` for a closed `S`),
+    if `0 ≤ K`, `g ∈ V` and `‖⟪g, f⟫‖ ≤ K * ‖T† f‖` for every `f` in
+    the domain of `T†` with `f ∈ V`, there is `u` in the domain of
+    `T` with `T u = g` and `‖u‖ ≤ K`. Proof: split `f` along `V`; its
+    part orthogonal to `V` is orthogonal to `g` and lies in `ker T†`
+    (`orthogonal_range_eq_ker_adjoint`).
   Expected size: 200 lines.
 
 - `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
@@ -15352,10 +15353,10 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   stated bound, and `F₀ - u` has weak `∂̄`
   zero in every chart, so 19e5 gives `H`. Expected size: 450 lines.
 
-- `Geometry/Manifold/Complex/TotallyReal/Tube.lean` (issue 19e7): the
-  domain. `exists_isOpen_frontier_eq_of_isManifoldStrictlyPlurisubharmonicAt`:
-  let `ρ₀ ≥ 0` be smooth and strictly plurisubharmonic on an open `V`,
-  and `P ⊆ V` compact with `ρ₀ = 0` on `P`. There are a smooth `ρ`, an
+- `Geometry/Manifold/Complex/SublevelDomain.lean` (issue 19e7): the
+  domain. `exists_isOpen_eqOn_frontier_of_isManifoldStrictlyPlurisubharmonicAt`:
+  let `ρ₀ ≥ 0` be `Cⁿ`, `2 ≤ n ≤ ∞`, and strictly plurisubharmonic on an open `V`,
+  and `P ⊆ V` compact with `ρ₀ = 0` on `P`. There are a `Cⁿ` `ρ`, an
   open `Ω` and `c > 0` with `ρ₀ ≤ ρ`, `ρ = ρ₀` on a neighbourhood of `P`,
   `P ⊆ Ω`, `closure Ω` compact and contained in `V`, `ρ < c` on `Ω`,
   `ρ = c` on `frontier Ω`, and `ρ` strictly plurisubharmonic at every
@@ -17112,7 +17113,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
-| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/Core.lean` | 14d20 | 250 |
+| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
@@ -17155,7 +17156,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
-| 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/TotallyReal/Tube.lean` | 19e | 250 |
+| 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/SublevelDomain.lean` | 19e | 250 |
 | 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
