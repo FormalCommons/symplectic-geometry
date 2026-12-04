@@ -20,13 +20,13 @@ import SymplecticGeometry.Analysis.Normed.Operator.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.VectorBundle.Complement
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
-import TauCeti.LinearAlgebra.Complex.LinearPart
 import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 /-!
@@ -65,10 +65,12 @@ For `ι` smooth, such a complement can be taken smooth in tangent coordinates wh
 each point `x₀`, the frame `B₀ x₀` carried to the nearby tangent spaces by the tangent coordinate
 changes is smooth (`SymplecticGeometry.contMDiffAt_inTangentCoordinates_tangentCoordChange_comp`),
 but for a general `J` it need not be `J`-linear. Its `J`-linear part `C ↦ ½ (C - J ∘ C ∘ i)`
-(Tau Ceti's `TauCeti.complexLinearPart`, with `TauCeti.isComplexLinear_complexLinearPart`) is
-still smooth, since `J` is smooth in tangent coordinates
-(`ContMDiffAt.inTangentCoordinates_comp`), and it agrees with `B₀` at `x₀`, where `B₀ x₀` is
-already `J`-linear. So near `x₀` it stays close to `B₀` in the sense that
+is `J`-linear (`TauCeti.SmoothAlmostComplexStructure.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul`)
+and still smooth in tangent coordinates
+(`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv`), and it agrees with `B₀`
+at `x₀`, where `B₀ x₀` is already `J`-linear
+(`TauCeti.SmoothAlmostComplexStructure.inv_two_smul_sub_comp_smulIEquiv_eq_self`). So near `x₀`
+it stays close to `B₀` in the sense that
 `(L y, B₀ y)⁻¹ ∘ (B - B₀ y) ∘ snd` has norm less than `1`. That condition, together with
 `J`-linearity, is convex in `B`, does not depend on charts, and keeps `(L y, B)` invertible
 (`ContinuousLinearMap.IsInvertible.of_norm_inverse_comp_sub_lt_one`). Mathlib's
@@ -280,56 +282,22 @@ private theorem exists_mem_nhds_frame_near
     ext v
     exact tangentCoordChange_self (hsrc x₀ hx₀Ω).1
   have hR₀ : R x₀ = .id ℝ E := hT₀
-  -- The local section: the `J`-linear part (Tau Ceti's `complexLinearPart`) of `B₀ x₀` carried
-  -- along `ι`.
-  let jI : G₂ →L[ℝ] G₂ := Complex.smulIEquiv G₂
-  let Jι (y : X) : E →L[ℝ] E := J.toEndomorphism (ι y)
-  let C (y : X) : G₂ →L[ℝ] E := R y ∘L B₀ x₀
-  let s (y : X) : G₂ →L[ℝ] E := (2⁻¹ : ℝ) • (C y - (Jι y ∘L C y) ∘L jI)
-  have hjI (v : G₂) : jI v = Complex.I • v := Complex.smulIEquiv_apply v
-  have hjI2 : (jI : G₂ →ₗ[ℝ] G₂) ∘ₗ (jI : G₂ →ₗ[ℝ] G₂) = -LinearMap.id := by
-    ext v
-    simp [hjI, smul_smul]
-  have hJι2 (y : X) : (Jι y : E →ₗ[ℝ] E) ∘ₗ (Jι y : E →ₗ[ℝ] E) = -LinearMap.id :=
-    LinearMap.ext (J.apply_apply (ι y))
-  have hsL (y : X) : (s y : G₂ →ₗ[ℝ] E) = complexLinearPart (jI : G₂ →ₗ[ℝ] G₂)
-      (Jι y : E →ₗ[ℝ] E) (C y : G₂ →ₗ[ℝ] E) := by
-    ext v
-    simp [s]
-  have hsI (y : X) (v : G₂) : s y (Complex.I • v) = Jι y (s y v) := by
-    have h := (isComplexLinear_complexLinearPart hjI2 (hJι2 y) (C y : G₂ →ₗ[ℝ] E)).apply v
-    rwa [← hsL, ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, hjI] at h
+  -- The local section: the `J`-linear part of `B₀ x₀` carried along `ι`.
+  let C (y : X) : G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι y) := R y ∘L B₀ x₀
+  -- `s` is read in the model space `E`, as `B₀` and `L` are.
+  let s : X → G₂ →L[ℝ] E := fun y ↦ (2⁻¹ : ℝ) •
+    (C y - (J.toEndomorphism (ι y) ∘L C y) ∘L (Complex.smulIEquiv G₂ : G₂ →L[ℝ] G₂))
+  have hsI (y : X) (v : G₂) : s y (Complex.I • v) = J.toEndomorphism (ι y) (s y v) :=
+    J.inv_two_smul_sub_comp_smulIEquiv_apply_I_smul (ι y) (C y) v
   have hs₀ : s x₀ = B₀ x₀ := by
-    have hC₀ : C x₀ = B₀ x₀ := by
-      rw [show C x₀ = R x₀ ∘L B₀ x₀ from rfl, hR₀, ContinuousLinearMap.id_comp]
-    have hB : IsComplexLinear (jI : G₂ →ₗ[ℝ] G₂) (Jι x₀ : E →ₗ[ℝ] E) (B₀ x₀ : G₂ →ₗ[ℝ] E) :=
-      isComplexLinear_of_apply fun v ↦ by
-        simp only [ContinuousLinearMap.coe_coe, hjI]
-        exact hB₀I x₀ v
-    refine ContinuousLinearMap.coe_injective ?_
-    rw [hsL, hC₀, hB.complexLinearPart_eq (hJι2 x₀)]
+    have hC₀ : C x₀ = B₀ x₀ := (congrArg (· ∘L B₀ x₀) hR₀).trans (ContinuousLinearMap.id_comp _)
+    simp only [s, hC₀]
+    exact J.inv_two_smul_sub_comp_smulIEquiv_eq_self (hB₀I x₀)
   have hs (y₁ : X) (hy₁ : y₁ ∈ Ω) : ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
-      (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y₁) y₁ := by
-    have hC := contMDiffAt_inTangentCoordinates_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0)
-      (hι y₁) hy₁ (B₀ x₀)
-    have hJ : ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞ (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι
-        (fun y ↦ J.toEndomorphism (ι y)) y₁) y₁ :=
-      ((contMDiffAt_hom_bundle _).1 ((J.toEndomorphism.contMDiff (ι y₁)).comp y₁ (hι y₁))).2
-    have hJC := (hJ.inTangentCoordinates_comp 𝓘(ℝ, E) (hι y₁).continuousAt hC
-      ).inTangentCoordinates_clm_comp 𝓘(ℝ, E) (f' := 0) (U := fun _ ↦ jI) contMDiffAt_const
-    refine ((contMDiffAt_const : ContMDiffAt IX 𝓘(ℝ, ℝ) ∞ (fun _ ↦ (2⁻¹ : ℝ)) y₁).smul
-      (hC.sub hJC)).congr_of_eventuallyEq ?_
-    filter_upwards [(hι y₁).continuousAt.preimage_mem_nhds ((chartAt E (ι y₁)).open_source.mem_nhds
-      (mem_chart_source E (ι y₁)))] with y hy
-    simp only [Pi.smul_apply']
-    rw [inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) s hy,
-      inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) C hy]
-    -- The family from `hJC` composes maps into the tangent spaces, which are `E` only up to
-    -- unfolding, so `rw` does not see it as the reading of a family of maps into `E`.
-    erw [inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) _ hy]
-    rw [comp_smul, comp_sub]
-    -- Both sides are `½ (T y ∘ C y - T y ∘ (J ∘ C y) ∘ i)`, with `s`, `C` and `Jι` unfolded.
-    rfl
+      (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y₁) y₁ :=
+    ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv J (hι y₁)
+      (contMDiffAt_inTangentCoordinates_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) (hι y₁) hy₁
+        (B₀ x₀))
   -- The coordinates of `L`, `B₀` and `s` are continuous at `x₀`.
   have hLc : ContinuousAt (fun y ↦ T y ∘L L y) x₀ :=
     (hL x₀).continuousAt.congr (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
