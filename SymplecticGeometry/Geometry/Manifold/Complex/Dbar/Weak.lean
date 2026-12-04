@@ -13,12 +13,14 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
+import TauCeti.Geometry.Manifold.Measure.Atlas
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import Mathlib.LinearAlgebra.LinearPMap
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 
@@ -69,7 +71,7 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   (`SymplecticGeometry.ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero`): almost
   everywhere for the Riemannian volume is almost everywhere in the charts
   (`TauCeti.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`, from Tau
-  Ceti's `TauCeti.isNullSet_iff_riemannianVolume_eq_zero`).
+  Ceti's `TauCeti.ae_riemannianVolume` and `TauCeti.Manifold.ae_iff_of_isAddHaarMeasure`).
 * `SymplecticGeometry.weakDbarOne_weakDbar`: the range of `weakDbar` lies in the kernel of
   `weakDbarOne`. Tested against `θ`, the equation for `∂̄f = 0` is the equation for `∂̄u = f`
   tested against the derivatives `∂̄θ(v)`, and the second conjugate Wirtinger derivatives of `θ`
@@ -239,6 +241,21 @@ theorem isClosed_ofType : IsClosed (ofType J p q μ : Set (ComplexL2Form I M (p 
 instance : CompleteSpace (ofType J p q μ) :=
   (isClosed_ofType J p q μ).completeSpace_coe
 
+/-- A square-integrable form of type `(p,q)` for `μ` is zero if its values agree `μ`-almost
+everywhere with those of a rough form `f'` that vanishes `ν`-almost everywhere, for a measure `ν`
+with `μ ≪ ν`. -/
+theorem ofType_eq_zero_of_ae {ν : Measure M} (hμν : μ ≪ ν) {f : ofType J p q μ}
+    {f' : TauCeti.RoughForm I M ℂ (p + q)}
+    (hf : ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm (f.val x) = f' x)
+    (h0 : ∀ᵐ x ∂ν, f' x = 0) : f = 0 := by
+  refine Subtype.ext ((TauCeti.LpSection.ext_iff _ _).2 ?_)
+  filter_upwards [hf, hμν.ae_le h0,
+    TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (p + q)]→L[ℝ] ℂ)
+      (E := WithHermitianGram I M (p + q)) (p := 2) (μ := μ)] with x h₁ h₂ h₃
+  rw [Submodule.coe_zero, h₃]
+  exact (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm.injective
+    (h₁.trans (h₂.trans (map_zero _).symm))
+
 end ComplexL2Form
 
 namespace complexCompactlySupportedForms
@@ -277,36 +294,14 @@ theorem ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm (ν 
     (∀ᵐ p ∂(riemannianVolume I M).restrict Ω, P p) ↔
       ∀ x : M, ∀ᵐ y ∂ν.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
         P ((extChartAt I x).symm y) := by
-  simp only [ae_restrict_iff' hΩ.measurableSet,
-    ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ _).measurableSet, ae_iff]
-  constructor
-  · intro h x
-    have hN : riemannianVolume I M ({p | ¬(p ∈ Ω → P p)} ∩ (extChartAt I x).source) = 0 :=
-      measure_mono_null inter_subset_left h
-    refine measure_mono_null ?_
-      ((riemannianVolume_eq_zero_iff_image_of_subset inter_subset_right ν).1 hN)
-    intro y hy
-    simp only [Classical.not_imp, mem_ofPred_eq, mem_inter_iff, mem_preimage] at hy
-    exact ⟨(extChartAt I x).symm y, ⟨Classical.not_imp.2 ⟨hy.1.2, hy.2⟩,
-      (extChartAt I x).map_target hy.1.1⟩, (extChartAt I x).right_inv hy.1.1⟩
-  · intro h
-    rw [← isNullSet_iff_riemannianVolume_eq_zero, isNullSet_iff]
-    intro x ν' _
-    refine Measure.absolutelyContinuous_isAddHaarMeasure ν' ν (measure_mono_null ?_ (h x))
-    rintro _ ⟨p, ⟨hp, hpx⟩, rfl⟩
-    simp only [Classical.not_imp, mem_ofPred_eq, mem_inter_iff, mem_preimage] at hp ⊢
-    rw [(extChartAt I x).left_inv hpx]
-    exact ⟨⟨(extChartAt I x).map_source hpx, hp.1⟩, hp.2⟩
+  rw [ae_restrict_iff' hΩ.measurableSet]
+  rw [ae_riemannianVolume, Manifold.ae_iff_of_isAddHaarMeasure ν]
+  refine forall_congr' fun x ↦ ?_
+  rw [ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ _).measurableSet]
+  exact Filter.eventually_congr
+    (ae_of_all _ fun y ↦ ⟨fun h hy ↦ h hy.1 hy.2, fun h h1 h2 ↦ h ⟨h1, h2⟩⟩)
 
 end ChartAE
-
-/-- The conjugate Wirtinger derivative of `θ` in a fixed direction vanishes off the support of
-`θ`. -/
-theorem tsupport_conjWirtingerDeriv_apply_subset {V W : Type*} [NormedAddCommGroup V]
-    [NormedSpace ℂ V] [NormedAddCommGroup W] [NormedSpace ℂ W] (θ : V → W) (v : V) :
-    tsupport (fun y ↦ conjWirtingerDeriv θ y v) ⊆ tsupport θ :=
-  closure_minimal (fun y hy ↦ by_contra fun h ↦
-    hy (by simp [conjWirtingerDeriv_of_notMem_tsupport h])) (isClosed_tsupport θ)
 
 end TauCeti
 
@@ -376,18 +371,6 @@ section Equations
 
 variable {Ω : Set M}
 
-omit [FiniteDimensional ℂ E] in
-/-- The product of a function locally integrable on `D` with a conjugate Wirtinger derivative of
-a smooth function with compact support in `D` is integrable on `D`. -/
-theorem _root_.MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDeriv
-    {ν : Measure E} {D : Set E} {F : E → ℂ} (hF : LocallyIntegrableOn F D ν) {θ : E → ℂ}
-    (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ) (hθD : tsupport θ ⊆ D) (v : E) :
-    Integrable (fun y ↦ F y * conjWirtingerDeriv θ y v) (ν.restrict D) :=
-  (hF.integrable_smul_right_of_hasCompactSupport
-    ((hθ.of_le (by exact_mod_cast le_top)).continuous_conjWirtingerDeriv_apply v).continuousOn
-    (hθc.mono' ((subset_tsupport _).trans (tsupport_conjWirtingerDeriv_apply_subset θ v)))
-    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).restrict
-
 /-- The weak equation `∂̄u = f` is additive. -/
 theorem HasWeakDbarOn.add {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
     (h₁ : HasWeakDbarOn Ω u₁ f₁) (h₂ : HasWeakDbarOn Ω u₂ f₂) :
@@ -398,8 +381,8 @@ theorem HasWeakDbarOn.add {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(�
   simp only [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply]
   refine ⟨a₁.add a₂, b₁.add b₂, fun θ hθ hθc hθD ↦ ?_⟩
   simp only [add_mul]
-  rw [integral_add (a₁.integrable_mul_conjWirtingerDeriv hθ hθc hθD v)
-      (a₂.integrable_mul_conjWirtingerDeriv hθ hθc hθD v),
+  rw [integral_add (a₁.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v)
+      (a₂.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v),
     integral_add (by exact (b₁.integrable_smul_right_of_hasCompactSupport
         hθ.continuous.continuousOn hθc hθD).restrict)
       (by exact (b₂.integrable_smul_right_of_hasCompactSupport
@@ -435,10 +418,10 @@ theorem HasWeakDbarOneOn.add {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
   obtain ⟨a₂', -, -⟩ := H₂ x w v
   simp only [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply]
   refine ⟨a₁.add a₂, b₁.add b₂, fun θ hθ hθc hθD ↦ ?_⟩
-  have i₁ := (a₁'.integrable_mul_conjWirtingerDeriv hθ hθc hθD v).sub
-    (a₁.integrable_mul_conjWirtingerDeriv hθ hθc hθD w)
-  have i₂ := (a₂'.integrable_mul_conjWirtingerDeriv hθ hθc hθD v).sub
-    (a₂.integrable_mul_conjWirtingerDeriv hθ hθc hθD w)
+  have i₁ := (a₁'.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v).sub
+    (a₁.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD w)
+  have i₂ := (a₂'.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v).sub
+    (a₂.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD w)
   simp only [add_mul, add_sub_add_comm]
   rw [integral_add (by exact i₁) (by exact i₂),
     integral_add (by exact (b₁.integrable_smul_right_of_hasCompactSupport
@@ -480,15 +463,13 @@ theorem HasWeakDbarOn.hasWeakDbarOneOn_zero {u : M → ℂ} {f : RoughForm 𝓘(
   refine ⟨hfv, integrableOn_zero.locallyIntegrableOn, fun θ hθ hθc hθD ↦ ?_⟩
   have hθ' (z : E) : ContDiff ℝ ∞ fun y ↦ conjWirtingerDeriv θ y z :=
     contDiff_iff_contDiffAt.2 fun y ↦ hθ.contDiffAt.conjWirtingerDeriv_apply (by simp) z
-  have hθc' (z : E) : HasCompactSupport fun y ↦ conjWirtingerDeriv θ y z :=
-    hθc.mono' ((subset_tsupport _).trans (tsupport_conjWirtingerDeriv_apply_subset θ z))
   have hθD' (z : E) : tsupport (fun y ↦ conjWirtingerDeriv θ y z) ⊆ _ :=
     (tsupport_conjWirtingerDeriv_apply_subset θ z).trans hθD
-  have key₁ := hw _ (hθ' v) (hθc' v) (hθD' v)
-  have key₂ := hv _ (hθ' w) (hθc' w) (hθD' w)
-  rw [integral_sub (hfw.integrable_mul_conjWirtingerDeriv hθ hθc hθD v)
-    (hfv.integrable_mul_conjWirtingerDeriv hθ hθc hθD w), sub_eq_zero, ← neg_inj, ← key₁,
-    ← key₂]
+  have key₁ := hw _ (hθ' v) (hθc.conjWirtingerDeriv_apply v) (hθD' v)
+  have key₂ := hv _ (hθ' w) (hθc.conjWirtingerDeriv_apply w) (hθD' w)
+  rw [integral_sub (hfw.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD v)
+    (hfv.integrable_mul_conjWirtingerDeriv (hθ.of_le (by simp)) hθc hθD w), sub_eq_zero,
+    ← neg_inj, ← key₁, ← key₂]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   simp only [conjWirtingerDeriv_conjWirtingerDeriv_comm ((hθ.of_le (by simp)).contDiffAt) v w]
 
@@ -701,24 +682,6 @@ private def weakDbarOneGraph : Submodule ℂ
         (f := h₁.val) c] with x e₁ e₂
       simp only [Prod.smul_snd, Submodule.coe_smul, e₂, map_smul, e₁, Pi.smul_apply]
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- A square-integrable form of type `(0,q)` that vanishes almost everywhere on `Ω` is zero. -/
-private theorem ofType_eq_zero_of_ae {q : ℕ} {ψ : M → ℝ}
-    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 q
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)} {f' : RoughForm 𝓘(ℝ, E) M ℂ (0 + q)}
-    (hf : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
-      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + q) x).symm
-        (f.val x) = f' x)
-    (h0 : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω, f' x = 0) : f = 0 := by
-  refine Subtype.ext ((TauCeti.LpSection.ext_iff _ _).2 ?_)
-  filter_upwards [hf, weightedRestrict_absolutelyContinuous.ae_le h0,
-    TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + q)]→L[ℝ] ℂ)
-      (E := WithHermitianGram 𝓘(ℝ, E) M (0 + q)) (p := 2)
-      (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)] with x h₁ h₂ h₃
-  rw [Submodule.coe_zero, h₃]
-  exact (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + q) x).symm.injective
-    (h₁.trans (h₂.trans (map_zero _).symm))
-
 private theorem weakDbarGraph_snd_eq_zero (hΩ : IsOpen Ω)
     (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
     ∀ p ∈ weakDbarGraph (E := E) Ω ψ₁ ψ₂, p.1 = 0 → p.2 = 0 := by
@@ -727,7 +690,7 @@ private theorem weakDbarGraph_snd_eq_zero (hΩ : IsOpen Ω)
     (ae_weightedRestrict_iff hψ₁).1 ((Lp.coeFn_zero _ _ _).symm.trans hu)
   have h' := h.congr_ae hΩ hu0 (ae_of_all _ fun _ ↦ rfl)
   have hv (v : Fin 1 → E) : v = ![v 0] := funext fun i ↦ by fin_cases i; rfl
-  refine ofType_eq_zero_of_ae hf
+  refine ComplexL2Form.ofType_eq_zero_of_ae weightedRestrict_absolutelyContinuous hf
     (ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero hΩ (fun x v ↦ ?_)
       fun x v θ hθ hθc hθD ↦ ?_)
   · rw [hv v]
@@ -751,7 +714,7 @@ private theorem weakDbarOneGraph_snd_eq_zero (hΩ : IsOpen Ω)
     rfl
   have H' := H.congr_ae hΩ hf0 (ae_of_all _ fun _ ↦ rfl)
   have hv (v : Fin 2 → E) : v = ![v 0, v 1] := funext fun i ↦ by fin_cases i <;> rfl
-  refine ofType_eq_zero_of_ae hh
+  refine ComplexL2Form.ofType_eq_zero_of_ae weightedRestrict_absolutelyContinuous hh
     (ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero hΩ (fun x v ↦ ?_)
       fun x v θ hθ hθc hθD ↦ ?_)
   · rw [hv v]
@@ -825,20 +788,18 @@ theorem mem_graph_weakDbarOne_iff (hΩ : IsOpen Ω)
     fun H ↦ ⟨_, _, ae_of_all _ fun _ ↦ rfl, ae_of_all _ fun _ ↦ rfl, H⟩⟩
   exact H.congr_ae hΩ ((ae_weightedRestrict_iff hψ₂).1 hf) ((ae_weightedRestrict_iff hψ₃).1 hh)
 
-/-- **`∂̄ ∂̄ = 0` for the weak operators.** For `Ω` open and weights almost everywhere measurable
-on `Ω`, the range of the weak `∂̄` on functions lies in the kernel of the weak `∂̄` on
+/-- **`∂̄ ∂̄ = 0` for the weak operators.** For `Ω` open and weights `ψ₁`, `ψ₂` almost everywhere
+measurable on `Ω`, the range of the weak `∂̄` on functions lies in the kernel of the weak `∂̄` on
 `(0,1)`-forms. -/
 theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
     (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
-    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
-    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
     LinearMap.range (weakDbar E Ω ψ₁ ψ₂).toFun ≤ (weakDbarOne E Ω ψ₂ ψ₃).ker := by
   rintro _ ⟨u, rfl⟩
   have hu := (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1 ((weakDbar E Ω ψ₁ ψ₂).mem_graph u)
   have h0 : ((weakDbar E Ω ψ₁ ψ₂).toFun u, 0) ∈ (weakDbarOne E Ω ψ₂ ψ₃).graph := by
-    refine (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2
-      (hu.hasWeakDbarOneOn_zero.congr_ae hΩ (ae_of_all _ fun _ ↦ rfl) ?_)
-    refine (ae_weightedRestrict_iff hψ₃).1 ?_
+    rw [weakDbarOne, Submodule.toLinearPMap_graph_eq _ (weakDbarOneGraph_snd_eq_zero hΩ hψ₂)]
+    refine ⟨_, 0, ae_of_all _ fun _ ↦ rfl, ?_, hu.hasWeakDbarOneOn_zero⟩
     filter_upwards [TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 2)]→L[ℝ] ℂ)
       (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 2)) (p := 2)
       (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)] with x hx
