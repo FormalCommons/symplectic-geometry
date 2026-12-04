@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.On
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Sections read in rescaled unitary charts, and their jet norms
@@ -767,8 +768,7 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   have hL (w : ℂ) : L w = PowerModel.toComplex.symm w :=
     PowerModel.toComplexReal_symm_apply w
   have hψ : ContMDiffAt I 𝓘(ℝ, StdSpace ι) n ψ x :=
-    ((ψ.contMDiffOn.contMDiffAt (ψ.open_source.mem_nhds (D.mem_source hk x)))).of_le
-      (by exact_mod_cast le_top)
+    (ψ.contMDiffAt (D.mem_source hk x)).of_le (by exact_mod_cast le_top)
   have hr0 : ContMDiffAt 𝓘(ℝ, StdSpace ι) 𝓘(ℝ, ℂ) n (D.reading k x s) (ψ x) := by
     rw [D.apply_self hk x]
     exact hs.contMDiffAt
