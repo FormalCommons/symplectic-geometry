@@ -41,9 +41,6 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
 * `ContinuousLinearMap.complexExtension_apply_smul`: the extension is complex linear.
 * `ContinuousLinearMap.complexExtension_unique`: it is the only real-linear map that commutes
   with multiplication by `i` and agrees with `f` on the real points.
-* `ContinuousLinearMap.complexExtension_apply_symm_real`: it restricts to `f` on the real points.
-* `ContinuousLinearMap.comp_complexExtension`: a real-linear map that commutes with
-  multiplication by `i` commutes with the extension.
 * `ContinuousLinearMap.complexExtension_injective`: the extension of an injective map whose image
   is totally real (Tau Ceti's `TauCeti.IsTotallyReal`) is injective.
 * `ContinuousLinearMap.complexExtensionOf_apply_I_smul`: for `J² = -1`, the extension along `J`
@@ -90,7 +87,6 @@ open TauCeti
 namespace ContinuousLinearMap
 
 variable {ι : Type*} [Fintype ι] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 variable (ι) in
@@ -163,12 +159,6 @@ theorem complexExtension_apply_symm (f : EuclideanSpace ℝ ι →L[ℝ] F)
     complexExtension ι F f ((complexEuclideanEquivRealProd ι).symm p) =
       f p.1 + Complex.I • f p.2 := by
   rw [complexExtension_apply, ContinuousLinearEquiv.apply_symm_apply]
-
-/-- On the real points `x + i 0` of `ℂⁿ`, the complex-linear extension of `f` is `f`. -/
-theorem complexExtension_apply_symm_real (f : EuclideanSpace ℝ ι →L[ℝ] F)
-    (x : EuclideanSpace ℝ ι) :
-    complexExtension ι F f ((complexEuclideanEquivRealProd ι).symm (x, 0)) = f x := by
-  simp
 
 /-- Multiplication by `i` on `ℂⁿ` sends `x + i y` to `-y + i x`. -/
 theorem _root_.TauCeti.complexEuclideanEquivRealProd_I_smul (z : EuclideanSpace ℂ ι) :
@@ -325,15 +315,6 @@ theorem complexExtension_unique (f : EuclideanSpace ℝ ι →L[ℝ] F)
     apply (complexEuclideanEquivRealProd ι).injective
     simp [complexEuclideanEquivRealProd_I_smul]
   rw [complexExtension_apply_symm, hp, map_add, hg, hgf, hgf]
-
-/-- A real-linear map `T : F → G` between complex normed spaces that commutes with multiplication
-by `i` commutes with the complex-linear extension: `T ∘ f` extends to `T` composed with the
-extension of `f`. -/
-theorem comp_complexExtension (T : F →L[ℝ] G) (hT : ∀ v, T (Complex.I • v) = Complex.I • T v)
-    (f : EuclideanSpace ℝ ι →L[ℝ] F) :
-    T.comp (complexExtension ι F f) = complexExtension ι G (T.comp f) := by
-  ext z
-  simp [complexExtension_apply, hT]
 
 /-- The complex-linear extension of an injective real-linear map `f : ℝⁿ → F` whose image is
 totally real, that is meets its image under multiplication by `i` only in `0`, is injective. -/
