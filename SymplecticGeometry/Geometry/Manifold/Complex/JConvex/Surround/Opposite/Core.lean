@@ -24,6 +24,9 @@ This file shows that, on a neighbourhood of the core, `dΨ p` is never a negativ
 
 ## Main results
 
+* `SymplecticGeometry.eventually_abs_fderiv_apply_sub_fderiv_modelDisc_add_le`: near `0`, `dg p`
+  is `Q p = Q (X p) + Q (Y p)` up to `ε (‖π₀ p‖ + ‖Y p‖)`, with `Q` the second derivative of `g`
+  at `0`, from the little-o bound of `HasFDerivAt.isLittleO`.
 * `SymplecticGeometry.eventually_fderiv_apply_modelDisc_modelDiscProj_neg` and
   `SymplecticGeometry.eventually_fderiv_apply_sub_modelDisc_modelDiscProj_pos`: near `0`,
   Taylor's bound from the block form of the second derivative gives `dg p (X p) < 0` where
@@ -48,9 +51,11 @@ open Metric Set Filter Topology ContinuousLinearMap
 
 variable {k m : ℕ}
 
-/-- A step of the two sign lemmas below: near `0`, `dg p` is `Q (ι₀ (π₀ p)) + Q (p - ι₀ (π₀ p))`
-up to `ε (‖π₀ p‖ + ‖p - ι₀ (π₀ p)‖)`, where `Q` is the second derivative of `g` at `0`. -/
-private theorem eventually_abs_fderiv_apply_sub_le
+/-- **Taylor's bound at the centre, split along the model disc.** Let `g` be `C²` at `0` with
+`dg 0 = 0`, and let `Q` be its second derivative at `0`. For every `ε > 0`, near `0`,
+`|dg p w - (Q (ι₀ (π₀ p)) w + Q (p - ι₀ (π₀ p)) w)| ≤ ε (‖π₀ p‖ + ‖p - ι₀ (π₀ p)‖) ‖w‖` for
+every `w`. -/
+theorem eventually_abs_fderiv_apply_sub_fderiv_modelDisc_add_le
     {g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ} (hg : ContDiffAt ℝ 2 g 0)
     (hg₀ : fderiv ℝ g 0 = 0) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ p in 𝓝 0, ∀ w, |fderiv ℝ g p w -
@@ -84,7 +89,8 @@ theorem eventually_fderiv_apply_modelDisc_modelDiscProj_neg
     (LinearMap.range (modelDisc k m).toLinearMap)
     (by rintro _ ⟨x, rfl⟩ hx; exact hneg x (by rintro rfl; simp at hx))
   have hsymm : IsSymmSndFDerivAt ℝ g 0 := hg.isSymmSndFDerivAt (by simp)
-  filter_upwards [eventually_abs_fderiv_apply_sub_le hg hg₀ (ε := c / 4) (by positivity)]
+  filter_upwards
+    [eventually_abs_fderiv_apply_sub_fderiv_modelDisc_add_le hg hg₀ (ε := c / 4) (by positivity)]
     with p hR hp0 hts
   set x := modelDiscProj k m p
   set Y := p - modelDisc k m x
@@ -123,7 +129,8 @@ theorem eventually_fderiv_apply_sub_modelDisc_modelDiscProj_pos
   obtain ⟨c, hc, hQ⟩ := (-Q).exists_pos_forall_le_neg_mul_sq
     (LinearMap.ker (modelDiscProj k m).toLinearMap)
     (fun y hy hy0 ↦ by simpa using hpos y hy hy0)
-  filter_upwards [eventually_abs_fderiv_apply_sub_le hg hg₀ (ε := c / 6) (by positivity)]
+  filter_upwards
+    [eventually_abs_fderiv_apply_sub_fderiv_modelDisc_add_le hg hg₀ (ε := c / 6) (by positivity)]
     with p hR hp0 hst
   set x := modelDiscProj k m p
   set Y := p - modelDisc k m x
