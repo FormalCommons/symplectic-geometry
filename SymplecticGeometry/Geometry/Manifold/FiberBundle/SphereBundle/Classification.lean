@@ -709,9 +709,7 @@ that sends `[p, e]` to the derivative at `0` of `w ↦ [p, w]` applied to `e`
 (`SymplecticGeometry.PowerBundle.verticalEquivZero_mk`). -/
 noncomputable def verticalEquivZero (b : B) :
     PowerBundle P (-1) b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
-      (fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
-        ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
-          (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
+      (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_zero⟩ b⟩)).ker :=
@@ -742,9 +740,7 @@ that sends `[p, e]` to the derivative at `∞` of `w ↦ [p, w]` applied to `e`,
 chart (`SymplecticGeometry.PowerBundle.verticalEquivInfty_mk`). -/
 noncomputable def verticalEquivInfty (b : B) :
     PowerBundle P 1 b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
-      (fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
-        ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
-          (AssociatedBundle Circle P (OnePoint ℂ))).symm x).proj)
+      (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_infty⟩ b⟩)).ker :=
@@ -770,8 +766,8 @@ theorem verticalEquivInfty_mk {b : B} (p : P b) (e : PowerModel 1) :
 variable [IsManifold IB ∞ B] {k : ℕ}
   (hD : IsContMDiffDistribution (IB.prod 𝓘(ℝ, ℂ)) ∞ k
     fun x : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)) ↦
-      (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
-        (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) x).ker)
+      (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+        (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) x).ker)
 
 include hD in
 /-- **The isomorphisms onto the vertical bundle along the section through `0` are smooth.** For a
@@ -792,8 +788,9 @@ theorem contMDiff_verticalEquivZero :
                 OnePoint.circle_smul_zero).continuous⟩ :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
-            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph
-              (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker)
+            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
+              y).ker)
           x.proj (verticalEquivZero IB P x.proj x.snd)) :=
   AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
     PowerModel.toTangentSpace_smul_zero hD
@@ -817,8 +814,9 @@ theorem contMDiff_verticalEquivInfty :
                 OnePoint.circle_smul_infty).continuous⟩ :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
-            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB (fun y ↦ ((ManifoldTotalSpace.homeomorph
-              (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker)
+            fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
+              y).ker)
           x.proj (verticalEquivInfty IB P x.proj x.snd)) :=
   AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
     PowerModel.toTangentSpace_smul_infty hD
@@ -974,8 +972,8 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
   -- The vertical isomorphisms `Ψ` from `PowerBundle P k` along the section.
   let Ψ (b : S) : PowerBundle P k b ≃L[ℝ] ((σ : S → _) *ᵖ fun y ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ))
-      (𝓡 2) (fun y ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ)
-        (AssociatedBundle Circle P (OnePoint ℂ))).symm y).proj) y).ker) b :=
+      (𝓡 2) (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
+        y).ker) b :=
     AssociatedBundle.fixedPointVerticalEquiv (𝓡 2) (𝓡 1) (n := ∞) (by simp) hz
       (PowerModel.toTangentSpace k z) b
   have hΨ : ContMDiff _ _ ∞ _ := AssociatedBundle.contMDiff_fixedPointVerticalEquiv (n := ∞)
@@ -1087,8 +1085,8 @@ theorem diffeomorphicOver_associatedBundle_of_chernNumber_eq
       exact contMDiff_symplecticFrameMap hΨ Φ.contMDiff)
     fun _ _ ↦ rfl, ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
   obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, Homeomorph.symm_apply_apply,
-    Homeomorph.symm_apply_apply]
+  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
+    ManifoldTotalSpace.proj_homeomorph_apply]
 
 end EqualChernNumber
 
@@ -1155,16 +1153,16 @@ instance : IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (ruledSurface S) :=
 
 /-- The projection of the ruled surface onto `S`. -/
 @[expose] def ruledSurface.proj : ruledSurface S → S :=
-  fun x ↦ ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+  ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
       (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
-    (OnePoint ℂ))).symm x).proj
+    (OnePoint ℂ))
 
 theorem ruledSurface.proj_def (x : ruledSurface S) :
-    ruledSurface.proj S x = ((ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
+    ruledSurface.proj S x = ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
       (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
-    (OnePoint ℂ))).symm x).proj :=
+    (OnePoint ℂ)) x :=
   (rfl)
 
 /-- The atlas of the ruled surface over `S`, with fibre `OnePoint ℂ`: the trivializations of the
@@ -1356,13 +1354,13 @@ the first Chern number of `V` is even. -/
 theorem even_chernNumber_of_diffeomorph_prod
     (Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
       ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ))
-    (hΦ : ∀ y, (Φ y).1 = ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) :
+    (hΦ : ∀ y, (Φ y).1 = ManifoldTotalSpace.proj _ _ y) :
     Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) := by
   rw [← (verticalChernNumber_poleSection (F := F) (V := V)).2]
   exact even_verticalChernNumber_of_diffeomorph_prod ManifoldTotalSpace.isContMDiff_mapFiberAtlas
     (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ)) Φ hΦ _ _
-    fun _ ↦ by rw [Homeomorph.symm_apply_apply]
+    fun _ ↦ by rw [ManifoldTotalSpace.proj_homeomorph_apply]
 
 /-- **The associated sphere bundle is trivial exactly when the Chern number is even.** Let `V` be
 a complex line bundle with a smooth Hermitian metric over `S` and `P` its principal
@@ -1371,7 +1369,7 @@ product `S × OnePoint ℂ` if and only if the first Chern number of `V` is even
 theorem exists_diffeomorph_prod_iff_even_chernNumber :
     (∃ Φ : ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
         ≃ₘ⟮(𝓡 2).prod 𝓘(ℝ, ℂ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
-      ∀ y, (Φ y).1 = ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) ↔
+      ∀ y, (Φ y).1 = ManifoldTotalSpace.proj _ _ y) ↔
     Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) := by
   refine ⟨fun ⟨Φ, hΦ⟩ ↦ even_chernNumber_of_diffeomorph_prod Φ hΦ, fun h ↦ ?_⟩

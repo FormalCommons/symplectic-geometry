@@ -215,7 +215,7 @@ noncomputable section
 open Bundle Manifold TauCeti TauCeti.Lie OrthonormalFrameBundle
 open TauCeti.PrincipalBundle (IsConnectionForm)
 open TauCeti.ManifoldTotalSpace (projContMDiffMap proj_surjective
-  isSubmersion_projContMDiffMap mpullback_projContMDiffMap_injective)
+  mpullback_projContMDiffMap_injective)
 open scoped Manifold ContDiff
 
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -363,7 +363,7 @@ theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B �
       (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k) b)).Nondegenerate := by
   obtain ⟨q, rfl⟩ : ∃ q, projContMDiffMap ∞ Circle Q IB (𝓡 1) q = b := by
     simpa using proj_surjective Circle Q b
-  have hπ := isSubmersion_projContMDiffMap ∞ Circle Q IB (𝓡 1)
+  have hπ := ManifoldTotalSpace.isSubmersion_proj ∞ Circle Q IB (𝓡 1)
   set F := AssociatedBundle.chartedMk Circle (PowerModel k) Q
   set dπ := mfderiv (IB.prod (𝓡 1)) IB (projContMDiffMap ∞ Circle Q IB (𝓡 1)) q
   have hF : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
@@ -441,8 +441,7 @@ private theorem mpullback_prodMap_realLine_momentPairing :
         (contMDiff_id.prodMap (realLine k).contMDiff)
         (momentPairing (PowerModel.momentMap k)
           (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
-          (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-            (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)) =
+          (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)) =
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
   rw [mpullback_prodMap_id_momentPairing (realLine k).contMDiff]
@@ -1066,7 +1065,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     rw [SmoothForm.bilinFormAt_apply]
     exact (mul_eq_zero.1 h).resolve_left hc
   -- So `v.1 = a X`, and pairing with `(0, 1)` shows `a = 0`.
-  obtain ⟨a, ha⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero (n := ∞)
+  obtain ⟨a, ha⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
     circleLieGenerator_ne_zero h1
   have ha0 : a = 0 := by
     have h := hv ((0, 1) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
@@ -1347,7 +1346,7 @@ private theorem eval₂_mpullback_modelForm_tangent_vertical (τ : SmoothForm IB
       (mfderiv 𝓘(ℝ, PowerModel k) (IB.prod 𝓘(ℝ, PowerModel k))
         (fun z' ↦ AssociatedBundle.chartedMk Circle (PowerModel k) Q (q, z')) 0 z) = 0 := by
   subst hb
-  have hπ := isSubmersion_projContMDiffMap ∞ Circle Q IB (𝓡 1)
+  have hπ := ManifoldTotalSpace.isSubmersion_proj ∞ Circle Q IB (𝓡 1)
   obtain ⟨u, rfl⟩ := hπ.surjective_mfderiv (x := q) (by simp) u₀
   have hzs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (ManifoldTotalSpace.zeroSection (PowerModel k) (PowerBundle Q k))

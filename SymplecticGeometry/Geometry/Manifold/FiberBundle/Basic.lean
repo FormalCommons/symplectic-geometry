@@ -37,12 +37,11 @@ normed space fibre, packages the identification with the total space as a diffeo
   which bundles over the base pull back to the total space. Its coercion simplifies to Tau Ceti's
   `TauCeti.ManifoldTotalSpace.proj F E` (`coe_projContMDiffMap`), a reducible abbreviation of
   `fun x ↦ ((homeomorph F E).symm x).proj` and the library's normal form for the projection;
-  Tau Ceti's lemmas, in either spelling, apply to it up to reducible unfolding. Lemmas whose
-  content does not depend on the smoothness index, such as those about derivatives, hold for
-  `projContMDiffMap n` with any `n`.
+  Tau Ceti's lemmas, in either spelling, apply to it up to reducible unfolding. Lemmas about
+  the derivative of the projection are stated with `proj F E`; other lemmas whose content does
+  not depend on the smoothness index hold for `projContMDiffMap n` with any `n`.
 * `TauCeti.ManifoldTotalSpace.proj_homeomorph_apply`: the base point of the charted copy of a
   point of the total space is its projection.
-* `TauCeti.ManifoldTotalSpace.mdifferentiable_projContMDiffMap`: the projection is differentiable.
 * `TauCeti.ManifoldTotalSpace.isSemibasic_projContMDiffMap_iff`: whether a form is semibasic for
   `projContMDiffMap n` (`TauCeti.RoughForm.IsSemibasic`) does not depend on `n`.
 * `TauCeti.ManifoldTotalSpace.isSubmersion_projContMDiffMap`: the projection is a submersion.
@@ -135,12 +134,6 @@ normal form for the projection; Tau Ceti's lemmas about the projection, whether 
 @[simp]
 theorem coe_projContMDiffMap : ⇑(projContMDiffMap n F E IB IF) = proj F E := (rfl)
 
-/-- The projection of the charted total space is differentiable, whatever the smoothness index
-`n` of `projContMDiffMap n` (which does not change the underlying map). -/
-theorem mdifferentiable_projContMDiffMap :
-    MDifferentiable (IB.prod IF) IB (projContMDiffMap n F E IB IF) :=
-  mdifferentiableAt_proj
-
 variable (n F E IB IF) in
 /-- The projection of the charted total space of a `C^n` fibre bundle over a `C^n` manifold, with
 a `C^n` manifold as fibre, is a `C^n` submersion (`TauCeti.ManifoldTotalSpace.isSubmersion_proj`,
@@ -163,10 +156,10 @@ a right inverse of the projection to first order at `x`: `dπ (dτ v) = v`. -/
 theorem mfderiv_proj_mfderiv_section_apply {τ : ∀ b, E b} {x : B}
     (hτ : MDifferentiableAt IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x)
     (v : TangentSpace IB x) :
-    mfderiv (IB.prod IF) IB (projContMDiffMap n F E IB IF) (homeomorph F E ⟨x, τ x⟩)
+    mfderiv (IB.prod IF) IB (proj F E) (homeomorph F E ⟨x, τ x⟩)
         (mfderiv IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x v) = v := by
-  rw [← mfderiv_comp_apply x (mdifferentiable_projContMDiffMap _) hτ,
-    coe_projContMDiffMap, proj_comp_homeomorph_mk, mfderiv_id, ContinuousLinearMap.id_apply]
+  rw [← mfderiv_comp_apply x (mdifferentiableAt_proj _) hτ, proj_comp_homeomorph_mk, mfderiv_id,
+    ContinuousLinearMap.id_apply]
 
 variable (n F E IB IF) in
 /-- **Local sections of a fibre bundle.** Over an open neighbourhood of every point of the base
@@ -291,8 +284,8 @@ theorem mpullback_mpullback_proj_apply {n : ℕ∞ω} (a : RoughForm IB B G k) {
     (hτ : MDifferentiableAt IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x) :
     TauCeti.mpullback IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩)
         (TauCeti.mpullback (IB.prod IF) IB (projContMDiffMap n F E IB IF) a) x = a x := by
-  rw [← mpullback_comp_at hτ (mdifferentiable_projContMDiffMap _),
-    coe_projContMDiffMap, proj_comp_homeomorph_mk, mpullback_id]
+  rw [coe_projContMDiffMap, ← mpullback_comp_at hτ (mdifferentiableAt_proj _),
+    proj_comp_homeomorph_mk, mpullback_id]
 
 /-- The pull-back of `α + π^* a` along a section `τ` of a fibre bundle, differentiable at `x` as a
 map into the charted total space, is `τ^* α + a` at `x`. -/
@@ -314,7 +307,7 @@ theorem mpullback_projContMDiffMap_injective [Nonempty F] :
     Function.Injective (SmoothForm.mpullback (F := G) (k := k) (projContMDiffMap ∞ F E IB IF)
       (projContMDiffMap ∞ F E IB IF).contMDiff) :=
   SmoothForm.mpullback_injective_of_surjective _ (by simpa using proj_surjective F E)
-    ((isSubmersion_projContMDiffMap ∞ F E IB IF).surjective_mfderiv (by simp))
+    ((isSubmersion_proj ∞ F E IB IF).surjective_mfderiv (by simp))
 
 end Pullback
 
@@ -346,10 +339,10 @@ variable {B F F' F'' : Type*} {E : B → Type*} {E' : B → Type*} {E'' : B → 
 when it commutes with the projections to `B`: it sends the fibre over each `b` into the fibre
 over `b`. -/
 def IsOverBase (f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E') : Prop :=
-  ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj
+  ∀ y, proj F' E' (f y) = proj F E y
 
 theorem isOverBase_iff {f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E'} :
-    IsOverBase f ↔ ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj :=
+    IsOverBase f ↔ ∀ y, proj F' E' (f y) = proj F E y :=
   Iff.rfl
 
 /-- The identity lies over the base. -/
@@ -526,7 +519,7 @@ every point of the charted total space over `U`. -/
 theorem contMDiffAt_snd_trivializationOfSection
     (hσ' : ContMDiffOn IB (IB.prod IG) n
       (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩) U)
-    {x : ManifoldTotalSpace G P} (hx : ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ U) :
+    {x : ManifoldTotalSpace G P} (hx : ManifoldTotalSpace.proj G P x ∈ U) :
     ContMDiffAt (IB.prod IG) IG n (trivializationOfSection σ hU hσ).manifoldSnd x :=
   (contMDiff_snd.comp_contMDiffOn (contMDiffOn_trivializationOfSection hσ')).contMDiffAt
     ((hU.preimage (ManifoldTotalSpace.contMDiff_proj n G P IB IG).continuous).mem_nhds hx)

@@ -53,7 +53,7 @@ smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 
 The right action of `z : Circle` on frames fixes the base point, and with it the differential of
 the projection (`TauCeti.PrincipalBundle.proj_comp_op_smul`,
-`TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_op_smul`), and multiplies the unit vector of a
+`TauCeti.PrincipalBundle.mfderiv_proj_op_smul`), and multiplies the unit vector of a
 frame by `z`, which rotates its real coordinates by `z`
 (`TauCeti.OrthonormalFrameBundle.Fiber.real_inner_frame_one_op_circle_smul`). In the local
 formula above, it rotates `(a, b)` by the angle of `z` and leaves the last term unchanged, so the
@@ -527,8 +527,7 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
     ((Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ c).contMDiffAt
       ((hU.preimage hp.continuous).mem_nhds hψ)).mdifferentiableAt (by simp)
   -- The action preserves the differential of the projection.
-  have hdp := PrincipalBundle.mfderiv_projContMDiffMap_op_smul (IB := IB) (n := ∞) z φ ξ
-  rw [ManifoldTotalSpace.coe_projContMDiffMap] at hdp
+  have hdp := PrincipalBundle.mfderiv_proj_op_smul (IB := IB) z φ ξ
   -- `a` and `b` are the coefficients that `sphereConnectionFormAt_apply_eq_of_contMDiffOn` writes
   -- out, at `g φ` on the left and at `φ` on the right.
   change a (g φ) * _ - b (g φ) * _ + _ = a φ * _ - b φ * _ + _
@@ -896,9 +895,9 @@ theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circ
   rw [ManifoldTotalSpace.coe_projContMDiffMap, ← proj_comp_unitFrame k,
     mfderiv_comp_apply q (ManifoldTotalSpace.mdifferentiableAt_proj _) hdf] at hv
   -- `ξ - df v` is vertical, so it is a multiple of the fundamental vector field.
-  obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero (n := ∞)
+  obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
     circleLieGenerator_ne_zero (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
-    (by rw [ManifoldTotalSpace.coe_projContMDiffMap, map_sub, hv, sub_self])
+    (by rw [map_sub, hv, sub_self])
   refine ⟨v + (c / k) • rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator q, ?_⟩
   rw [map_add, _root_.map_smul, mfderiv_unitFrame_rightFundamentalVectorField, smul_smul,
     div_mul_cancel₀ c (Int.cast_ne_zero.2 hk), ← hc, add_sub_cancel]
