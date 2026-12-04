@@ -52,7 +52,7 @@ Ceti's restriction `PartialDiffeomorph.subtypeRestr` of `G⁻¹` to `S`, `G` pus
 structure forward to Tau Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`, defined on all
 of `S`. On the points of `S` in the target of `G` this field is smooth (Tau Ceti's
 `PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`) and integrable
-(`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism_constSmooth`). It is `J₁` at
+(`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism`). It is `J₁` at
 the image of each point at which the differential of `G` is complex linear for `J₁` (Tau Ceti's
 `PartialDiffeomorph.eq_pushforwardEndomorphism_of_mfderiv_apply`, with the differential of the
 restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply`).
@@ -171,8 +171,8 @@ theorem exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product
         ((G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
           (AlmostComplexStructure.product V).constSmooth x
           (Manifold.tangentSpaceOpenEquiv (I := 𝓘(ℝ, W)) x v)) :=
-  PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism_constSmooth
-    (G.symm.subtypeRestr S hS).symm _
+  (G.symm.subtypeRestr S hS).symm.exists_isIntegrable_eq_pushforwardEndomorphism
+    (AlmostComplexStructure.isIntegrable_constSmooth _)
 
 omit [FiniteDimensional ℝ W] in
 /-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
