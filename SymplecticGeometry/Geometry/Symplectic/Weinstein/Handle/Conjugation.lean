@@ -73,7 +73,7 @@ structures agree over `O`:
 The last section chooses the time `T`. In
 `SymplecticGeometry.IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg`, `X` is the Liouville
 field of a Weinstein structure, with flow `φ`, and `X'` is gradient-like for a function `g` on `W`
-with compact sublevel `K = {g ≤ c₀}`. If `X' = X` over an open set `O` that holds the critical
+on its compact sublevel `K = {g ≤ c₀}`. If `X' = X` over an open set `O` that holds the critical
 points of `g` in `K` with their stable sets for `φ`, then for every large `T` the flow `φ'_{-T}`
 is defined on `K` and maps it into `K ∩ O`, and `φ_T '' (φ'_{-T} '' K)` is compact. The proof runs
 on a flow `Φ` on `W` of a field equal to `X'` near `K`, such as a cut-off of `X'`. `Φ` keeps `K`
@@ -522,7 +522,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The backward flow of the second field keeps a compact sublevel in the agreement set.** Let
 `(σ, X, f)` be a Weinstein structure on `M`, with flow `φ`, and `X'` a `C¹` field on an open set
-`W` that is gradient-like for a differentiable `g : W → ℝ`, with `K = {g ≤ c₀}` compact. Let `O`
+`W`, gradient-like for a differentiable `g : W → ℝ` at each point of `K = {g ≤ c₀}`, with `K`
+compact. Let `O`
 be an open set of `M` with `X' = X` over `O`, such that each critical point `q` of `g` in `K` is a
 critical point of `f` with stable set `φ.stableSet q ⊆ O`, and finitely many of them. Let `Φ` be a
 flow on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`.
@@ -531,7 +532,8 @@ Then for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K
 theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinsteinStructure σ X f)
     {W : Opens M} {X' : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ}
     (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)))
-    (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) (hgX' : IsGradientLike g X') {c₀ : ℝ}
+    (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) {c₀ : ℝ}
+    (hgX' : ∀ x ∈ {x | g x ≤ c₀}, IsGradientLikeAt g X' x)
     (hK : IsCompact {x | g x ≤ c₀}) {O : Set M} (hO : IsOpen O)
     (hXX' : ∀ x : W, (x : M) ∈ O → X' x = X x)
     (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀},
@@ -546,7 +548,7 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
       IsCompact (hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c₀}))) := by
   set K := {x | g x ≤ c₀}
   have hY : ∀ x ∈ K, IsGradientLikeAt g Y x := fun x hx ↦
-    (hgX'.isGradientLikeAt x).congr_field (hYX' x hx)
+    (hgX' x hx).congr_field (hYX' x hx)
   -- Step 1: the backward flow of `Φ` keeps `K`, since `g` does not increase along it.
   have hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K := fun t ht ↦
     mapsTo_flow_neg_of_eq_inter_setOf_le hΦ isOpen_univ (isClosed_le hg.continuous
