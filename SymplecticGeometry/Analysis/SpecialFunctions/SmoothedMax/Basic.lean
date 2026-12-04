@@ -50,7 +50,9 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   `smoothedMax_eventuallyEq_right_of_continuousAt`), near a point within a set for arguments
   continuous there within it (`smoothedMax_eventuallyEq_left_of_continuousWithinAt`,
   `smoothedMax_eventuallyEq_right_of_continuousWithinAt`), on an interval `[a, u)` for arguments
-  continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), `max_le_smoothedMax`,
+  continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), its gluing to the second
+  argument off a set across whose frontier the second argument dominates
+  (`piecewise_smoothedMax_eventuallyEq_right`), `max_le_smoothedMax`,
   `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add`,
   `smoothedMax_le_of_le_sub` and `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, `smoothedMax δ` is
@@ -487,6 +489,22 @@ theorem exists_eqOn_smoothedMax_right {a : ℝ} {f g : ℝ → ℝ} (hδ : 0 < �
     ∃ u, a < u ∧ EqOn (fun r ↦ smoothedMax δ (f r) (g r)) g (Ico a u) :=
   mem_nhdsGE_iff_exists_Ico_subset.1
     (smoothedMax_eventuallyEq_right_of_continuousWithinAt hδ hf hg h)
+
+/-- Let `δ > 0`, and let `f` and `g` be continuous at each point of the frontier of `s`, with
+`f + δ < g` there. Then the function equal to the smoothed maximum of `f` and `g` on `s` and to
+`g` off `s` equals `g` near every point outside `s`. -/
+theorem piecewise_smoothedMax_eventuallyEq_right {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
+    {s : Set X} {x : X} [∀ y, Decidable (y ∈ s)] (hδ : 0 < δ)
+    (hf : ∀ y ∈ frontier s, ContinuousAt f y) (hg : ∀ y ∈ frontier s, ContinuousAt g y)
+    (h : ∀ y ∈ frontier s, f y + δ < g y) (hx : x ∉ s) :
+    s.piecewise (fun y ↦ smoothedMax δ (f y) (g y)) g =ᶠ[𝓝 x] g := by
+  by_cases hxs : x ∈ closure s
+  · have hxf : x ∈ frontier s := ⟨hxs, fun h' ↦ hx (interior_subset h')⟩
+    filter_upwards [smoothedMax_eventuallyEq_right_of_continuousAt hδ (hf x hxf) (hg x hxf)
+      (h x hxf)] with y hy
+    by_cases hys : y ∈ s <;> simp [hys, hy]
+  · filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxs] with y hy
+    simp [notMem_of_notMem_closure hy]
 
 /-- For `δ > 0`, the smoothed maximum lies above the maximum. -/
 theorem max_le_smoothedMax (hδ : 0 < δ) (a b : ℝ) : max a b ≤ smoothedMax δ a b := by
