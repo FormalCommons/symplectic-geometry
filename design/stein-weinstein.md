@@ -13669,8 +13669,8 @@ containing `ι '' closedBall 0 1`:
   `IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0`, `[FiniteDimensional ℂ E]`, and `ι`,
   `IsJOrthogonallyAttached E φ ι`, `[T2Space M]` and `U` as there.
   1. Put `k = finrank ℝ F`. Then `k ≤ finrank ℂ E`, by Tau Ceti's
-     `IsTotallyReal.two_mul_finrank_le` at `0`, with the injectivity of `J` and
-     of the `mfderiv` of the embedding. Write
+     `IsTotallyReal.finrank_span_complex` at `0` (the complex span of the
+     tangent image), with the injectivity of the `mfderiv` of the embedding. Write
      `finrank ℂ E = k + m`, and let `L` be the linear isometry
      equivalence `(stdOrthonormalBasis ℝ F).repr.symm` from
      `EuclideanSpace ℝ (Fin k)` onto `F`. Then `ι ∘ L` is a disc as in
@@ -13695,8 +13695,8 @@ containing `ι '' closedBall 0 1`:
   restriction of `ψ` to the disc a function with one critical point, at
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
-  reparametrization of `Ψst` (row 14d8), so it repeats
-  steps 1–3 with the further data that 14d20 gives.
+  reparametrization of `Ψst` (row 14d8); row 14f
+  (`exists_surround_eq_comp_modelChart_symm`) gives that reading.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
