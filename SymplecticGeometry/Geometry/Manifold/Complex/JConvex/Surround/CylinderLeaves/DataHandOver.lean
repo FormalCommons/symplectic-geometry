@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedMin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexHandOver
 
 /-!

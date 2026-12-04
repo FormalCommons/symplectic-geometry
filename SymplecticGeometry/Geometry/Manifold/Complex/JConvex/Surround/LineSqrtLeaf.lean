@@ -501,10 +501,8 @@ theorem iteratedDeriv_two_lineSqrtLeaf_nonneg (hγ : γ ∈ Ioc 0 (1 / 100)) (r 
 
 /-- For `γ ∈ (0, 1 / 100]`, `lineSqrtLeaf γ` is convex. -/
 theorem convexOn_lineSqrtLeaf (hγ : γ ∈ Ioc 0 (1 / 100)) : ConvexOn ℝ univ (lineSqrtLeaf γ) := by
-  have hs := contDiff_lineSqrtLeaf hγ
-  exact convexOn_univ_of_deriv2_nonneg (hs.differentiable (by simp))
-    (by simpa using hs.differentiable_iteratedDeriv 1 (by simp)) fun r ↦ by
-      simpa [iteratedDeriv_eq_iterate] using iteratedDeriv_two_lineSqrtLeaf_nonneg hγ r
+  exact convexOn_univ_of_iteratedDeriv_two_nonneg ((contDiff_lineSqrtLeaf hγ).of_le (by simp))
+    (iteratedDeriv_two_lineSqrtLeaf_nonneg hγ)
 
 /-! ### The slope -/
 

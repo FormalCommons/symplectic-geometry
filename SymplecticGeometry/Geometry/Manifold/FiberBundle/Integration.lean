@@ -5,18 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
-public import TauCeti.Geometry.Manifold.Orientation.Prod
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Topology.Maps.Proper.Basic

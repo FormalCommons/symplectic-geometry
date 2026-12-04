@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
-public import TauCeti.Geometry.Manifold.Gluing.Basic
 
 /-!
 # Uniqueness of the complex structure of the blowup

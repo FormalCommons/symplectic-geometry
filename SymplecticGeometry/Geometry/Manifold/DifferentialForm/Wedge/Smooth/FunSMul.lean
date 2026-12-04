@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 

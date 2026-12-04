@@ -9,18 +9,11 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Smale
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import SymplecticGeometry.Topology.VectorBundle.SphereBundle.UnitVectors
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Sphere
-public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Sphere
-import TauCeti.Geometry.Diffeomorphism.Topology
-import TauCeti.Geometry.Manifold.RegularValue
-import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
-import TauCeti.Topology.VectorBundle.OrthonormalTrivialization
 
 /-!
 # The unit vectors of a rank-three bundle as an `S²`-bundle

@@ -5,15 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.PathSpace.CollaredTrans
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
 import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
-import TauCeti.GroupTheory.Abelianization.Basic
 
 /-!
 # Joining smooth curves end to end

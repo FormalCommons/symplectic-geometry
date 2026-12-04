@@ -7,10 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Density.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Measure
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 import SymplecticGeometry.LinearAlgebra.Alternating.Sign
 import TauCeti.Geometry.Manifold.Density.TopForm
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Operations
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 
 /-!

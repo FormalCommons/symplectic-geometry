@@ -5,15 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Topology.VectorBundle.Riemannian
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
-public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
 
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.TaylorExtension
@@ -22,10 +16,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
-import TauCeti.Analysis.Calculus.InverseFunctionTheorem
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
-import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # Almost holomorphic extensions along a totally real map

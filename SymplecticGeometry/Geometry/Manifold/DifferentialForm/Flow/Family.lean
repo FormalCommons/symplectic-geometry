@@ -8,13 +8,13 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 public import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype.Cutoff
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Product
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 
 /-!
 # Slices of families of forms on `ℝ × M`
@@ -60,6 +60,8 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
 * `TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_lineMapFamily_eq_mextDeriv`: if
   `dβ = σ₁ - σ₀`, the slices of the time derivative of `σ₀ + c(t) (σ₁ - σ₀)` are `d (c'(t) β)`.
 * `TauCeti.SmoothForm.timeInterior`: the contraction `ι_{∂_t} σ` with the time field.
+* `TauCeti.SmoothForm.timeDeriv_eq_lieDeriv_timeField`: the time derivative is the Lie
+  derivative `TauCeti.SmoothForm.lieDeriv` along the time field.
 * `TauCeti.SmoothForm.timeDeriv_eq_timeInterior_mextDerivₗ_add`: Cartan's formula
   `∂_t σ = ι_{∂_t} dσ + d (ι_{∂_t} σ)`.
 * `TauCeti.SmoothForm.mextDerivₗ_timeInterior`: `d (ι_{∂_t} σ) = ∂_t σ` for closed `σ`.
@@ -181,13 +183,19 @@ section Cartan
 
 variable [IsManifold I 2 M]
 
+/-- The time derivative `∂_t σ` of a smooth form `σ` on `ℝ × M` is its Lie derivative
+`L_{∂_t} σ` along the time field `SymplecticGeometry.timeField`. -/
+theorem timeDeriv_eq_lieDeriv_timeField (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F k) :
+    σ.timeDeriv = lieDeriv SymplecticGeometry.timeField σ :=
+  Subtype.ext (by rw [coe_timeDeriv, coe_lieDeriv, SymplecticGeometry.coe_timeField])
+
 /-- **Cartan's formula for the time field.** The time derivative `∂_t σ = L_{∂_t} σ` of a smooth
 form `σ` on `ℝ × M` is `ι_{∂_t} dσ + d (ι_{∂_t} σ)`. -/
 theorem timeDeriv_eq_timeInterior_mextDerivₗ_add
     (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)) :
-    σ.timeDeriv = (mextDerivₗ _ (k + 1) σ).timeInterior + mextDerivₗ _ k σ.timeInterior :=
-  (Subtype.ext (by rw [coe_timeDeriv, coe_lieDeriv, SymplecticGeometry.coe_timeField])).trans
-    (lieDeriv_eq_interiorProduct_add SymplecticGeometry.timeField σ)
+    σ.timeDeriv = (mextDerivₗ _ (k + 1) σ).timeInterior + mextDerivₗ _ k σ.timeInterior := by
+  rw [timeDeriv_eq_lieDeriv_timeField, lieDeriv_eq_interiorProduct_add, timeInterior_def,
+    timeInterior_def]
 
 /-- **Cartan's formula for the time field, on closed forms.** For a closed form `σ` on `ℝ × M`,
 the exterior derivative of `ι_{∂_t} σ` is the time derivative `∂_t σ = L_{∂_t} σ`. -/

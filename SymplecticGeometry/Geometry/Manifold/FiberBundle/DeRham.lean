@@ -5,16 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-public import TauCeti.Geometry.Manifold.DeRham.Map
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import TauCeti.Geometry.Manifold.ContMDiff.Curve
-import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
 
 /-!
 # Fibre inclusions in de Rham cohomology

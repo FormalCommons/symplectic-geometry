@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.CompLinear

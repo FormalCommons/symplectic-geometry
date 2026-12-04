@@ -8,18 +8,13 @@ module
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import SymplecticGeometry.Topology.VectorBundle.TotallyReal
-import TauCeti.Analysis.Normed.Module.TotallyReal
-import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
-import TauCeti.LinearAlgebra.TotallyReal.Finrank
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!

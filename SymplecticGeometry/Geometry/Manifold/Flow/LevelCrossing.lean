@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.LevelCrossing
-public import TauCeti.Geometry.Manifold.Flow.HittingTime
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.Parametric
-import TauCeti.Geometry.Manifold.Flow.ReturnDerivative
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing

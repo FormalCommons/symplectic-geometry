@@ -7,11 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Analysis.Calculus.ContDiff.TimeReparametrization
-import TauCeti.Analysis.Calculus.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
