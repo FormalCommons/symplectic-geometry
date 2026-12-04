@@ -167,11 +167,13 @@ theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : N} (hz :
 
 /-- The pushforward of `K` by `G` on the target of `G`, read on the tangent spaces of `M` through
 `Manifold.tangentSpaceOpenEquiv`, is Tau Ceti's field `G.pushforwardEndomorphism K`. -/
-theorem localPullback_toDiffeomorphSourceTarget_symm_apply {y : M} (hy : y ∈ G.target)
-    (v : TangentSpace I (⟨y, hy⟩ : Opens.mk G.target G.open_target)) :
-    localPullback G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp K ⟨y, hy⟩ v =
-      (Manifold.tangentSpaceOpenEquiv (I := I) _).symm
-        (G.pushforwardEndomorphism K y (Manifold.tangentSpaceOpenEquiv (I := I) _ v)) := by
+@[simp]
+theorem localPullback_toDiffeomorphSourceTarget_symm_apply (x : Opens.mk G.target G.open_target)
+    (v : TangentSpace I x) :
+    localPullback G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp K x v =
+      (Manifold.tangentSpaceOpenEquiv (I := I) x).symm
+        (G.pushforwardEndomorphism K x (Manifold.tangentSpaceOpenEquiv (I := I) x v)) := by
+  obtain ⟨y, hy⟩ := x
   obtain ⟨z, hz, rfl⟩ : ∃ z ∈ G.source, G z = y := ⟨G.symm y, G.map_target hy, G.right_inv hy⟩
   obtain ⟨u, hu⟩ := (G.isInvertible_mfderiv (by simp) hz).surjective
     (Manifold.tangentSpaceOpenEquiv (I := I) _ v)
