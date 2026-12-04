@@ -11,12 +11,9 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.LocallyFinite
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 /-!
 # Weinstein homotopies

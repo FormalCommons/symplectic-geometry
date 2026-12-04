@@ -9,10 +9,8 @@ public import SymplecticGeometry.Geometry.Manifold.CleanIntersection
 public import TauCeti.Geometry.Manifold.RegularValue.Rank
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import SymplecticGeometry.Geometry.Manifold.Foliation.LeafSpace.Smooth
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Symplectic.Coisotropic.Reduction
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.Tangent
-import TauCeti.Geometry.Symplectic.Lagrangian.Constructions
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 
 /-!

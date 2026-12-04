@@ -9,7 +9,6 @@ public import SymplecticGeometry.LinearAlgebra.Range
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Extension
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import TauCeti.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Adjoint
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Frames
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic

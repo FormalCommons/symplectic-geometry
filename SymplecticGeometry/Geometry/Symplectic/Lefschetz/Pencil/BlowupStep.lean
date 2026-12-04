@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.NormalizedBaseData
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Orientation
-public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Blowdown
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupCritical
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.FiberClosure
-import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Connected
 
 /-!

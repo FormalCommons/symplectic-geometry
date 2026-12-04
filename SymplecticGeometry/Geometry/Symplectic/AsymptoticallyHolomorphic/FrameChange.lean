@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
-public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear

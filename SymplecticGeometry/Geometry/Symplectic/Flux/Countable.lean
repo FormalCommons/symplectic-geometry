@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
-public import TauCeti.Geometry.Symplectic.Flux.Endpoint
 public import TauCeti.Geometry.Symplectic.Flux.Sweep
 import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Period

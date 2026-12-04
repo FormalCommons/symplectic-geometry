@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Symplectic
 

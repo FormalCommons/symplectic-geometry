@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Kernel
@@ -18,10 +16,6 @@ import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.Geometry.Symplectic.Manifold.Flat
 
 /-!

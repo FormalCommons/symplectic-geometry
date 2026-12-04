@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 public import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 

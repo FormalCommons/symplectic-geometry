@@ -5,22 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Sum.Fibre
 public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import Mathlib.Analysis.Convex.Contractible
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.BasepointChange
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
 import SymplecticGeometry.Topology.Connected.Clopen
 import SymplecticGeometry.Topology.Homotopy.Annulus
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Topology
 import TauCeti.Topology.Homeomorph.SetCongr
-import TauCeti.Topology.Homotopy.Path
 
 /-!
 # The complement of the closed tube of a product neighbourhood

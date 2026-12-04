@@ -12,11 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceCoordinate
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceCriterion
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceRepresentation
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
-import SymplecticGeometry.Geometry.Lie.Complexification.Polar
-import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-import TauCeti.Topology.Algebra.ConstMulAction
 
 /-!
 # The local criterion at a zero of the moment map

@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface
 import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.AffineCoordinate
 import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.FibreComplement
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.SmoothEmbedding
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The rational elliptic surface on a real model, with a framed standard torus

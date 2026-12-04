@@ -6,24 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Blowup.Model
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Profile
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Complex
-public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.JHolomorphic
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap

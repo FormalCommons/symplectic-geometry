@@ -10,8 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Components
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Topology
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
-import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 import TauCeti.Topology.Homeomorph.Pi
 
 /-!

@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
-public import TauCeti.Geometry.Manifold.Morse.Bott.Count
 public import TauCeti.Geometry.Manifold.Morse.Bott.Submersion
 public import TauCeti.Geometry.Manifold.Morse.Projectivization
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse

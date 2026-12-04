@@ -6,15 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
-public import TauCeti.Geometry.Manifold.RegularValue
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
-public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
-public import TauCeti.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
 # The region outside a thin tube around the zero set

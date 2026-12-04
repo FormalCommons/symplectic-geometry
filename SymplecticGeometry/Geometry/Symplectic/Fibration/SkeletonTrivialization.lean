@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Compact

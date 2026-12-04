@@ -6,20 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.ComplexProjectiveSpace
-public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.Action
-public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
-public import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Basic
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
-import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Hopf
 import TauCeti.Geometry.Manifold.Instances.Sphere.SkewHermitian
 import TauCeti.Geometry.Manifold.Instances.Unitary.Special
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The unitary action on `ℙ ℂ (Fin (n + 1) → ℂ)`: generators and moment map

@@ -10,10 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexTorus
 public import TauCeti.Analysis.SpecialFunctions.Elliptic.Holomorphic
-public import TauCeti.AlgebraicGeometry.EllipticCurve.Projective.ComplexManifold
 public import TauCeti.AlgebraicGeometry.EllipticCurve.ShortWeierstrass
 public import TauCeti.Geometry.Manifold.Projectivization.Map
-public import TauCeti.LinearAlgebra.Projectivization.Basic
 import SymplecticGeometry.Algebra.Module.ZLattice.Complex
 
 /-!

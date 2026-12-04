@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Parametric
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Polar
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Rescaling
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousLinearEquiv
 

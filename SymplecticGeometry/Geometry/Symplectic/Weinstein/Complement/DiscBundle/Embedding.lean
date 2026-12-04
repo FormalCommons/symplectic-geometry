@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Radial
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Skeleton
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
 /-!
 # The disc bundle embedding

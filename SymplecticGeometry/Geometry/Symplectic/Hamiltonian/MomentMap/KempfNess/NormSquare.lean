@@ -5,19 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Riemannian.PathELength
-public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Function
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalNormalForm
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
-public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
-public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.Lojasiewicz.Polynomial
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
-import SymplecticGeometry.Geometry.Lie.Complexification.Polar
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Lojasiewicz
@@ -29,7 +22,6 @@ import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
-import TauCeti.Geometry.Manifold.Morse.GradientFlow
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
 
 /-!
