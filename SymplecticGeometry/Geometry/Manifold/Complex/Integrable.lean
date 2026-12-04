@@ -537,10 +537,8 @@ theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H'
   -- On the preimage `U` of `O`, the restriction of `q^* K` is the pullback of the restriction of
   -- `K` to `O` along the restriction `r : U → O` of `q`.
   set U := O.comap ⟨q, hq.contMDiff.continuous⟩
-  set r : U → O := fun y ↦ ⟨q y, y.property⟩
-  have hr : IsLocalDiffeomorph I I' ∞ r :=
-    IsLocalDiffeomorph.subtypeVal_comp_iff.1 fun y ↦
-      (TauCeti.isLocalDiffeomorph_subtype_val y).comp (hg := hq y)
+  set r : U → O := Set.MapsTo.restrict q U O fun _ hy ↦ hy
+  have hr : IsLocalDiffeomorph I I' ∞ r := (hq.isLocalDiffeomorphOn _).mapsToRestrict _
   have hqU := (isPseudoholomorphic_localPullback hq K).comp
     ((SmoothAlmostComplexStructure.localPullback hq K).isPseudoholomorphic_subtype_val U)
   rw [(eq_localPullback_iff_isPseudoholomorphic hr (K.restrictOpen O)

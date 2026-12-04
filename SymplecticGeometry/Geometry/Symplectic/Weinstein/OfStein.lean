@@ -124,7 +124,7 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn.pullback`: a smooth local diffeomorphism `q : M' → M`
   pulls a Stein structure on `O` back to one on the preimage of `O`. The map that `q` induces
   between the complex manifolds of the two restrictions is holomorphic with bijective derivative
-  (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.exists_val_comp_eq_of_isLocalDiffeomorph`),
+  (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`),
   so the two naturality results above carry the form and the field across it.
 
 ## Implementation notes
@@ -751,12 +751,13 @@ theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Ty
   have he := isLocalDiffeomorph_val hK
   -- The holomorphic map `g : N' → N` of the complex manifolds of `q^* J` and of `J` that `q`
   -- induces, with `e ∘ g = q ∘ e'`.
-  obtain ⟨g, hge, hhol, hbij⟩ := exists_val_comp_eq_of_isLocalDiffeomorph hK hq
-  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := by
-    simpa using (hhol.contMDiff (n := ∞)).restrictScalars ℝ
+  set g := map hK hq
+  have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK hq
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK hq
+  have hbij := bijective_mfderiv_map hK hq
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK hq
   have hφ : ⇑(compVal hK' hc') = compVal hK hc ∘ g := by
-    rw [coe_compVal, coe_compVal, Function.comp_assoc, ← hge]
-    rfl
+    simp only [coe_compVal, Function.comp_assoc, hge]
   refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
   · rw [hφ]
     exact (hpsh (g p)).comp ((compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
