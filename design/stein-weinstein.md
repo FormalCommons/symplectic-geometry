@@ -17424,9 +17424,9 @@ The rows.
   `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
   `fun q ↦ infiniteConcat (fun k s ↦ a k (s, q.2)) (e q.2) q.1` is `C^n`
   on `unitInterval × N`. Proof: before time `1` by
-  `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
-  stage, near time `1` since the map is `e` there
-  (`infiniteConcat_mem_of_le`). `IsSmoothFamily.infiniteConcat` is
+  `exists_eventually_infiniteConcat_eq` and the smoothness of the
+  reparametrized stage, near time `1` since the map is `e` there
+  (`eventually_infiniteConcat_mem`). `IsSmoothFamily.infiniteConcat` is
   derived from it through `isSmoothFamily_iff_contMDiff` and
   `apply_infiniteConcat`. 120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many

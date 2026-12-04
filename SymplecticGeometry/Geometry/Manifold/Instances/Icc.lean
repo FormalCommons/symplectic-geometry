@@ -81,12 +81,16 @@ through `a k` on an open set of times around stage `k` (`infiniteConcat_of_mem_I
 `infiniteConcat_eventuallyEq`, `unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo`), since the
 time step is constant near the ends of each stage. A function applied to it is the infinite
 concatenation of the function applied to the families and the end (`apply_infiniteConcat`).
+For a family of concatenations depending on a parameter, with times tending to `t`, these give
+the two cases of every locality argument: for `t < 1`, eventually one reparametrized stage
+(`exists_eventually_infiniteConcat_eq`), and for `t = 1`, eventually a value in every set that
+holds the end and the later stages (`eventually_infiniteConcat_mem`).
 
 For `C^n` maps `a k : [0, 1] × N → N'`, `n ≤ ∞`, that meet at the seams and are, near each point
 of `N` and from some `k` on, a fixed map `e`, the infinite concatenation of the curves
 `a k (·, y)` ending at `e y` is a `C^n` map on `[0, 1] × N` (`ContMDiff.infiniteConcat`). Its
-proof is local: before time `1` the map is locally a reparametrized stage, and near time `1` it
-is `e`. The library derives from it the smoothness of the infinite concatenation of families of
+proof is local, by these two lemmas: before time `1` the map is locally a reparametrized stage,
+and near time `1` it is `e`. The library derives from it the smoothness of the infinite concatenation of families of
 forms, `SymplecticGeometry.IsSmoothFamily.infiniteConcat`.
 -/
 
@@ -668,6 +672,31 @@ theorem infiniteConcat_mem_of_le {s : Set α} {k : ℕ} (ha : ∀ m, k < m → �
   · rw [show t = 1 from Subtype.ext (le_antisymm (unitInterval.le_one t) h), infiniteConcat_one]
     exact he
 
+/-- **Before time `1`, a family of infinite concatenations is locally one stage.** Let
+`a x k` be families, each starting where the previous one ends, depending on a parameter `x`,
+and let the times `τ x` tend to `t < 1` along `l`. Then for some stage `k`, eventually along `l`,
+the concatenation of the `a x` at `τ x` is `a x k` at the reparametrized time of stage `k`. -/
+theorem exists_eventually_infiniteConcat_eq {X : Type*} {l : Filter X}
+    {a : X → ℕ → unitInterval → α} {e : X → α} {τ : X → unitInterval}
+    (hab : ∀ x k, a x (k + 1) 0 = a x k 1) (hτ : Filter.Tendsto τ l (𝓝 t)) (ht : (t : ℝ) < 1) :
+    ∃ k : ℕ, ∀ᶠ x in l, infiniteConcat (a x) (e x) (τ x) =
+      a x k (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (τ x : ℝ)))) := by
+  obtain ⟨k, hk⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
+  exact ⟨k, (hτ.eventually (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo
+    ⟨by linarith [hk.1], by linarith [hk.2]⟩)).mono fun x hx ↦ infiniteConcat_of_mem_Ioo (hab x) hx⟩
+
+/-- **Near time `1`, a family of infinite concatenations runs through its later stages.** Let
+the times `τ x` tend to `1` along `l`. Then for each stage `k`, eventually along `l`, the
+concatenation of the `a x` ending at `e x`, at `τ x`, lies in every set `s` that contains `e x`
+and every value of `a x m` for `m > k`. -/
+theorem eventually_infiniteConcat_mem {X : Type*} {l : Filter X}
+    {a : X → ℕ → unitInterval → α} {e : X → α} {τ : X → unitInterval}
+    (hτ : Filter.Tendsto τ l (𝓝 1)) (k : ℕ) :
+    ∀ᶠ x in l, ∀ s : Set α, (∀ m, k < m → ∀ t, a x m t ∈ s) → e x ∈ s →
+      infiniteConcat (a x) (e x) (τ x) ∈ s :=
+  (hτ.eventually (unitInterval.eventually_two_pow_mul_one_sub_lt k)).mono fun _ hx _ ha he ↦
+    infiniteConcat_mem_of_le ha he hx.le
+
 /-- A function applied to an infinite concatenation is the infinite concatenation of the
 function applied to the families and to the end. -/
 theorem apply_infiniteConcat {β : Type*} (g : α → β) (a : ℕ → unitInterval → α) (e : α)
@@ -697,7 +726,8 @@ theorem ContMDiff.infiniteConcat {a : ℕ → unitInterval × N → N'} {e : N �
   rintro ⟨t, y⟩
   rcases lt_or_ge (t : ℝ) 1 with ht | ht
   · -- Before time `1`, near the stage `k` of `t`, the map is `a k` reparametrized in time.
-    obtain ⟨k, hk⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
+    obtain ⟨k, hk⟩ := exists_eventually_infiniteConcat_eq (e := fun q : unitInterval × N ↦ e q.2)
+      (a := fun q k s ↦ a k (s, q.2)) (fun q m ↦ hab m q.2) (continuous_fst.tendsto (t, y)) ht
     have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun s : unitInterval ↦ 2 - 2 ^ (k + 1) * (1 - (s : ℝ)) :=
       (contDiff_const.sub (contDiff_const.mul (contDiff_const.sub contDiff_id))).contMDiff.comp
         contMDiff_subtypeVal_Icc
@@ -705,23 +735,18 @@ theorem ContMDiff.infiniteConcat {a : ℕ → unitInterval × N → N'} {e : N �
         (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (q.1 : ℝ))), q.2))
       ((((contMDiff_collaredSmoothTransitionUnit le_rfl).comp hs).of_le hn).comp
         contMDiff_fst |>.prodMk contMDiff_snd)
-    refine (hG _).congr_of_eventuallyEq ?_
-    filter_upwards [(continuous_fst.tendsto (t, y)).eventually
-      (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo (t := t) (k := k)
-        ⟨by linarith [hk.1], by linarith [hk.2]⟩)] with q hq
-    exact infiniteConcat_of_mem_Ioo (fun m ↦ hab m q.2) hq
+    exact (hG _).congr_of_eventuallyEq hk
   · -- Near time `1` and `y`, the map is `e`, which is `a m (0, ·)` there.
     obtain ⟨U, hU, m, hm⟩ := he y
     have hG := (ha m).comp (f := fun q : unitInterval × N ↦ ((0 : unitInterval), q.2))
       ((contMDiff_const (I := (𝓡∂ 1).prod I) (I' := 𝓡∂ 1)).prodMk contMDiff_snd)
     refine (hG _).congr_of_eventuallyEq ?_
     obtain rfl : t = 1 := Subtype.ext (le_antisymm (unitInterval.le_one t) ht)
-    filter_upwards [(continuous_fst.tendsto (1, y)).eventually
-        (unitInterval.eventually_two_pow_mul_one_sub_lt m),
+    filter_upwards [eventually_infiniteConcat_mem (a := fun q k s ↦ a k (s, q.2))
+        (e := fun q : unitInterval × N ↦ e q.2) (continuous_fst.tendsto (1, y)) m,
       continuous_snd.tendsto (1, y) |>.eventually hU] with q hq hqU
-    have hmem := infiniteConcat_mem_of_le (a := fun k s ↦ a k (s, q.2)) (e := e q.2)
-      (s := {e q.2}) (fun k hk s ↦ hm k hk.le s q.2 hqU) rfl hq.le
-    rw [Set.mem_singleton_iff.1 hmem, Function.comp_apply, hm m le_rfl 0 q.2 hqU]
+    rw [Set.mem_singleton_iff.1 (hq {e q.2} (fun k hk s ↦ hm k hk.le s q.2 hqU) rfl),
+      Function.comp_apply, hm m le_rfl 0 q.2 hqU]
 
 end InfiniteConcat
 
