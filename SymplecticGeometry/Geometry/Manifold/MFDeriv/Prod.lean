@@ -76,7 +76,9 @@ For a map `f : M → M'`, the differential of `z ↦ (f z, z)`, the graph of `f`
 exchanged, has first coordinate `df v` on a tangent vector `v`
 (`TauCeti.Manifold.mfderiv_graph_swap_fst_apply`), whether or not `f` is differentiable at the
 point. This adapts the proof of Tau Ceti's `TauCeti.Manifold.mfderiv_graph_snd_apply`, which
-treats `z ↦ (z, f z)`, with the two factors exchanged.
+treats `z ↦ (z, f z)`, with the two factors exchanged. Where `f` is differentiable, with the
+second coordinate, the differential sends `v` to `(df v, v)`
+(`TauCeti.Manifold.mfderiv_graph_swap_apply`).
 
 For a map `Ψ : 𝕜 × M → M''` and a function `φ : 𝕜 → 𝕜` with derivative `φ'` at `s`, the chain
 rule for the reparametrization `Ψ ∘ Prod.map φ id` of the first factor reads
@@ -285,6 +287,14 @@ theorem mfderiv_graph_swap_fst_apply {f : M → M'} {x : M} (v : TangentSpace I 
     rfl
   have hg : MDifferentiableAt I (I'.prod I) (fun z ↦ (f z, z)) x := hf.prodMk mdifferentiableAt_id
   exact (hg.mfderiv_fst_apply v).symm
+
+/-- The differential of the graph `z ↦ (f z, z)`, with its factors exchanged, of a map `f`
+differentiable at `x` sends `v` to `(df v, v)`. -/
+theorem mfderiv_graph_swap_apply {f : M → M'} {x : M} (hf : MDifferentiableAt I I' f x)
+    (v : TangentSpace I x) :
+    mfderiv I (I'.prod I) (fun z ↦ (f z, z)) x v =
+      ((mfderiv I I' f x v, v) : TangentSpace (I'.prod I) (f x, x)) :=
+  Prod.ext (mfderiv_graph_swap_fst_apply v) (mfderiv_graph_swap_snd_apply hf v)
 
 end TauCeti.Manifold
 
