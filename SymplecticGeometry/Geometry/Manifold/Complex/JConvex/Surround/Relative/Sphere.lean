@@ -25,7 +25,7 @@ form, since its reparametrization `σ` fixes the unit sphere. Let `φ'` be `C¹`
 It takes as a hypothesis that `φ ∘ Φ` has the differential of the model level at the points of
 the core on the unit sphere. For the chart of the normal form of `φ`, this is what
 `SymplecticGeometry.IsJOrthogonallyAttached.mvfderiv_eq_mvfderiv_modelLevel_comp_symm` says on
-`M`; the statement of `exists_surround_comp_modelChart_symm` does not include it.
+`M`, and `exists_surround_comp_modelChart_symm` exports it with its chart.
 
 At a point `p = ι₀ x` with `‖x‖ = 1`, the model level `modelLevel k m` and the model handle
 function `modelHandle k m 1 b`, for any `b`, have the same differential

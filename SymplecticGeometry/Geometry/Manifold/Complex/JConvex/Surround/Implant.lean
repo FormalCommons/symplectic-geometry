@@ -667,7 +667,8 @@ and let `0 < η`. Then there are
   `σ x = τ x • x` of `ℝᵏ`, fixing the sphere and preserving the open unit ball, with
   `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`;
 * a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`, holomorphic to order `8` along the core, whose
-  differential at `0` maps `0 × ℂᵐ` into `C`;
+  differential at `0` maps `0 × ℂᵐ` into `C`, and such that `φ ∘ Φ` and `modelLevel k m` have
+  the same derivative at every point `modelDisc k m x` with `‖x‖ = 1`;
 
 and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U₁` containing
 `ι '' sphere 0 1`,
@@ -718,6 +719,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       IsHolomorphicToOrderAlongCore 8 Φ ∧
       (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
         (0, w) ∈ C) ∧
+      (∀ x, ‖x‖ = 1 →
+        fderiv ℝ (φ ∘ Φ) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)) ∧
       ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
       ∀ U₁ : Set M, IsOpen U₁ → ι '' sphere 0 1 ⊆ U₁ →
       ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
@@ -778,11 +781,11 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- Step 1: the normal form, with `N = 8`. The radial reparametrization, the frame and the chart
   -- come before `U`, which only the later steps use.
   obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, -, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ, hΦC,
-      hU'⟩ :=
+      hφΦ, hU'⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC,
+  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC, hφΦ,
     fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
     hU' (U ∩ U₁) (hU.inter hU₁)
