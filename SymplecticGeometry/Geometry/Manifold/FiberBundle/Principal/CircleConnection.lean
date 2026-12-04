@@ -195,8 +195,8 @@ theorem isConnectionForm_mapCoeff_iff :
       (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α).val x
         ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] =
         α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] • circleLieGenerator := by
-    rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply]
-    exact ContinuousLinearMap.toSpanSingleton_apply _ _ _
+    rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
+      ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel]
   refine ⟨fun hA ↦ ⟨fun z ↦ (hpull z).mp (hA.mpullback_op_smul z), fun x ↦ ?_⟩,
     fun hα ↦ IsConnectionForm.of_mpullback_op_smul (fun x ξ ↦ ?_)
       fun g ↦ (hpull g).mpr (hα.mpullback_op_smul g)⟩
@@ -226,11 +226,10 @@ theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionFor
         |>.gaugeCurvature_apply_eq_zero_of_mfderiv_proj_eq_zero
           GroupLieAlgebra.bracketL_apply_eq_lie v hv
       rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-          (ξ := circleLieGenerator) (GroupLieAlgebra.bracketL_self _), SmoothForm.coe_mapCoeff,
-        RoughForm.mapCoeff_apply] at h
-      -- `h` reads `α ξ₀` in the model space; turn it into `c • ξ₀` in the Lie algebra.
-      exact (smul_eq_zero.mp ((ContinuousLinearMap.toSpanSingleton_apply _ _ _).symm.trans h))
-        |>.resolve_right circleLieGenerator_ne_zero)
+          (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _),
+        SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
+        ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel] at h
+      exact (smul_eq_zero.mp h).resolve_right circleLieGenerator_ne_zero)
 
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
 smooth `2`-form on `B` whose pull-back along the projection is `d α`

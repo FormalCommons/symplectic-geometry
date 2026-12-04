@@ -97,7 +97,7 @@ theorem IsCircleConnectionForm.gaugeCurvature_mapCoeff [IB.Boundaryless]
         (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
           (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature) := by
   rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-    (ξ := circleLieGenerator) (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
+    (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
 
 /-! ### Existence -/
 
