@@ -17137,7 +17137,7 @@ coming from the maintainer's comment.
   `(X, f)`. The barrier is the tail above `c''` of that of
   `IsWeinsteinHomotopy.refl hW`, since `G t ≤ c''` on `{f ≤ c''}` and
   `G t = f` above. The companion of row 19l, whose proof reads `hY` only
-  on the collar, is stated with `hY` on an open set around the collar,
+  on the collar, is stated with `hnd` and `hY` on the collar only,
   so that it serves both rows. Expected size: 250 lines.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5

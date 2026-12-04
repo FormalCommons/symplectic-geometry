@@ -7,9 +7,12 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # Interpolating Liouville forms on a regular collar
@@ -54,6 +57,12 @@ choice of `C` that makes the path a Weinstein homotopy are built on these.
 * `SymplecticGeometry.isSmoothFamily_collarForm` and
   `SymplecticGeometry.isSmoothFamily_mextDeriv_collarForm`: the forms and their exterior
   derivatives are smooth families in `t`.
+* `SymplecticGeometry.exists_forall_abs_mvfderiv_le_mul`: the constant `C`. Let `Y s` and `Z s`
+  be the Moser fields of `dΛ` with `-Λ` and `-Λ.timeDeriv` (cut-off `1`), so that
+  `ι_{Y s} Ω s = λ s` and `ι_{Z s} Ω s = μ s` where `Ω s` is nondegenerate. For a proper `f`
+  whose collar `{c' ≤ f ≤ c''}` holds no critical point, with `Ω s` nondegenerate and `Y s`
+  gradient-like for `f` on the collar for `s ∈ [0, 1]`, there is `C₀` with
+  `|df (Z s)| ≤ C df (Y s)` on the collar for all `s ∈ [0, 1]` and `C ≥ C₀`.
 
 ## Implementation notes
 
@@ -61,7 +70,11 @@ The exterior derivative is computed by the Leibniz rule for the product with a f
 (`TauCeti.mextDeriv_fun_smul_apply`), as for `SymplecticGeometry.rescaledForm_apply`
 (`Liouville/Rescale.lean`), and by the formula
 `d (λ ∘ σ) = Ω ∘ σ + dσ ∧ μ ∘ σ` for the slice along a function
-(`SymplecticGeometry.IsSmoothFamily.mextDeriv_sliceAlong_apply`). The statements are pointwise,
+(`SymplecticGeometry.IsSmoothFamily.mextDeriv_sliceAlong_apply`). The bound on `C` holds as
+`df (Y s)` is positive on the collar and both `df (Y s)` and `df (Z s)` are continuous in
+`(s, x)` there (`SymplecticGeometry.contMDiffAt_moserField` and Tau Ceti's
+`ContMDiffAt.contMDiffAt_mvfderiv_apply`), so that their ratio is bounded on the compact
+`[0, 1] × {c' ≤ f ≤ c''}`. The statements are pointwise,
 with hypotheses on `χ (f x)` and `χ' (f x)` at the point only, so that they apply on any part of
 `M` where the path is known.
 
@@ -238,6 +251,62 @@ are a smooth family in `t`. -/
 theorem isSmoothFamily_mextDeriv_collarForm :
     IsSmoothFamily 𝓘(ℝ, ℝ) fun t ↦ mextDerivₗ I 1 (collarForm Λ f χ C t) :=
   (isSmoothFamily_collarForm Λ f χ C).mextDeriv
+
+section Bound
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+open Set in
+/-- **The constant of the interpolation on a regular collar.** Let `Λ` be a one-form on `ℝ × M`,
+with slices `λ s`, and let `Y s` and `Z s` be the Moser fields of its exterior derivative with
+`-Λ` and with `-Λ.timeDeriv` (cut-off `1`), the fields with `ι_{Y s} Ω s = λ s` and
+`ι_{Z s} Ω s = μ s` where the slice `Ω s` of `dΛ` is nondegenerate. Let `f` be a proper `C¹`
+function with no critical point on the collar `{c' ≤ f ≤ c''}`. If for every `s ∈ [0, 1]` the
+flat map of `Ω s` is invertible and `Y s` is gradient-like for `f` at each point of the collar,
+then there is `C₀` such that `|df_x (Z s x)| ≤ C * df_x (Y s x)` for every `C ≥ C₀`, every
+`s ∈ [0, 1]` and every `x` of the collar. -/
+theorem exists_forall_abs_mvfderiv_le_mul
+    (Λ : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1) {f : M → ℝ}
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f) (hfp : IsProperMap f) {c' c'' : ℝ}
+    (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'', (SmoothTwoForm.flat
+      (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id)
+        (mextDerivₗ (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 1 Λ)) x).IsInvertible)
+    (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      IsGradientLikeAt f (moserField (mextDerivₗ (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 1 Λ) (-Λ) 1 s) x)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅) :
+    ∃ C₀, ∀ C, C₀ ≤ C → ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x
+          (moserField (mextDerivₗ (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x
+          (moserField (mextDerivₗ (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 1 Λ) (-Λ) 1 s x) := by
+  set σ := mextDerivₗ (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 1 Λ
+  set S := Icc (0 : ℝ) 1 ×ˢ (f ⁻¹' Icc c' c'')
+  -- `df` applied to a Moser field of `σ` is continuous at each point of `S`.
+  have hcont (β : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1) (p : ℝ × M) (hp : p ∈ S) :
+      ContinuousAt (fun q : ℝ × M ↦ mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ β 1 q.1 q.2)) p := by
+    have h1 := contMDiffAt_moserField σ β (ρ := 1) (p₀ := p) contMDiffAt_const
+      fun _ ↦ hnd _ hp.1 _ hp.2
+    have h2 := ContMDiffAt.contMDiffAt_mvfderiv_apply (m := 0)
+      (p := (⟨p.2, moserField σ β 1 p.1 p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) hf.contMDiffAt le_rfl
+    exact (h2.comp p (h1.of_le (by simp))).continuousAt
+  -- `df (Y s) > 0` on the collar, which holds no critical point.
+  have hpos (p : ℝ × M) (hp : p ∈ S) :
+      0 < mvfderiv 𝓘(ℝ, E) f p.2 (moserField σ (-Λ) 1 p.1 p.2) :=
+    (hY _ hp.1 _ hp.2).mvfderiv_apply_pos fun hc ↦
+      eq_empty_iff_forall_notMem.1 hcrit _ ⟨hc, hp.2⟩
+  -- The ratio `|df (Z s)| / df (Y s)` is bounded on the compact set `S`.
+  obtain ⟨C₀, hC₀⟩ := (isCompact_Icc.prod (hfp.isCompact_preimage isCompact_Icc)).bddAbove_image
+    (f := fun q : ℝ × M ↦ |mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ.timeDeriv) 1 q.1 q.2)| /
+      mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ (-Λ) 1 q.1 q.2))
+    (continuousOn_of_forall_continuousAt fun p hp ↦
+      (hcont _ p hp).abs.div (hcont _ p hp) (hpos p hp).ne')
+  refine ⟨C₀, fun C hC s hs x hx ↦ ?_⟩
+  have hP := hpos (s, x) ⟨hs, hx⟩
+  exact ((div_le_iff₀ hP).1 (hC₀ ⟨(s, x), ⟨hs, hx⟩, rfl⟩)).trans
+    (mul_le_mul_of_nonneg_right hC hP.le)
+
+end Bound
 
 end SymplecticGeometry
 
