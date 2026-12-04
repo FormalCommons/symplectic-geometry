@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Analysis.Calculus.AdaptedChart
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
-import SymplecticGeometry.Analysis.Calculus.ContDiff.AddSmulSub
-import SymplecticGeometry.Analysis.Calculus.FDeriv.AddSmulSub
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
+import TauCeti.Analysis.Calculus.ContDiff.Cutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
@@ -19,7 +19,8 @@ Tau Ceti's `TauCeti.adaptedNormalExtension ρ J` is the map `E (x, y) = ρ x + J
 on the product model `V × V`, in which `V × {0}` plays the part of the real points and
 `(v, w) ↦ (-w, v)` that of multiplication by `i`. This file blends `E` with a second map `Φ`
 by a cut-off `β` of the base coordinate,
-`adaptedNormalBlend ρ J Φ β (x, y) = E (x, y) + β x • (Φ (x, y) - E (x, y))`.
+`adaptedNormalBlend ρ J Φ β (x, y) = AffineMap.lineMap (E (x, y)) (Φ (x, y)) (β x)`, that is
+`E (x, y) + β x • (Φ (x, y) - E (x, y))`.
 
 Where `β = 1` the blend is `Φ`, and where `β = 0` it is `E`. If `Φ` agrees with `E` to first
 order at the real points of the support of `β`, the blend has at every real point the
@@ -68,20 +69,19 @@ variable {𝕜 V W : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup V
   {β : V → 𝕜}
 
 /-- The blend of the adapted normal extension `E = TauCeti.adaptedNormalExtension ρ J` with a
-map `Φ` by a function `β` of the base coordinate: `(x, y) ↦ E (x, y) + β x • (Φ (x, y) - E (x, y))`.
--/
+map `Φ` by a function `β` of the base coordinate: `(x, y) ↦ lineMap (E (x, y)) (Φ (x, y)) (β x)`,
+that is `E (x, y) + β x • (Φ (x, y) - E (x, y))`. -/
 def adaptedNormalBlend (ρ : V → W) (J : W → W →L[𝕜] W) (Φ : V × V → W) (β : V → 𝕜) :
     V × V → W :=
-  fun p ↦ TauCeti.adaptedNormalExtension ρ J p +
-    β p.1 • (Φ p - TauCeti.adaptedNormalExtension ρ J p)
+  fun p ↦ AffineMap.lineMap (TauCeti.adaptedNormalExtension ρ J p) (Φ p) (β p.1)
 
 theorem adaptedNormalBlend_def (ρ : V → W) (J : W → W →L[𝕜] W) (Φ : V × V → W) (β : V → 𝕜) :
-    adaptedNormalBlend ρ J Φ β = fun p ↦ TauCeti.adaptedNormalExtension ρ J p +
-      β p.1 • (Φ p - TauCeti.adaptedNormalExtension ρ J p) := (rfl)
+    adaptedNormalBlend ρ J Φ β =
+      fun p ↦ AffineMap.lineMap (TauCeti.adaptedNormalExtension ρ J p) (Φ p) (β p.1) := (rfl)
 
 theorem adaptedNormalBlend_apply (p : V × V) :
-    adaptedNormalBlend ρ J Φ β p = TauCeti.adaptedNormalExtension ρ J p +
-      β p.1 • (Φ p - TauCeti.adaptedNormalExtension ρ J p) := (rfl)
+    adaptedNormalBlend ρ J Φ β p =
+      AffineMap.lineMap (TauCeti.adaptedNormalExtension ρ J p) (Φ p) (β p.1) := (rfl)
 
 /-- Where `β = 0`, the blend is the adapted normal extension. -/
 theorem adaptedNormalBlend_of_eq_zero {p : V × V} (h : β p.1 = 0) :
@@ -113,11 +113,11 @@ theorem hasFDerivAt_adaptedNormalBlend_zero {x : V} (hρ : ContDiffAt 𝕜 1 ρ 
   rw [adaptedNormalBlend_def]
   by_cases hx : x ∈ tsupport β
   · obtain ⟨hΦx, hΦd⟩ := hΦ hx
-    refine hE.add_smul_sub_of_eq (β := fun p : V × V ↦ β p.1) hΦd ?_
+    refine hE.lineMap_of_eq (c := fun p : V × V ↦ β p.1) hΦd ?_
       (hβ.comp (x, 0) differentiableAt_fst)
     rw [TauCeti.adaptedNormalExtension_zero, hΦx]
   · have h0 : β =ᶠ[𝓝 x] 0 := (notMem_tsupport_iff_eventuallyEq).1 hx
-    exact hE.add_smul_sub_of_eventuallyEq_zero (β := fun p : V × V ↦ β p.1)
+    exact hE.lineMap_of_eventuallyEq_zero (c := fun p : V × V ↦ β p.1)
       (h0.comp_tendsto continuousAt_fst)
 
 /-- The blend is `C^n` on an open `s ⊆ U ×ˢ univ` if `ρ` is `C^(n+1)` on the open `U`, `J` is
@@ -130,10 +130,16 @@ theorem contDiffOn_adaptedNormalBlend {n : WithTop ℕ∞} {U : Set V} {Ω : Set
     (hβt : ∀ p ∈ s, p ∉ t → p.1 ∉ tsupport β) :
     ContDiffOn 𝕜 n (adaptedNormalBlend ρ J Φ β) s := by
   rw [adaptedNormalBlend_def]
-  refine ContDiffOn.add_smul_sub (β := fun p : V × V ↦ β p.1) hs ht
-    ((TauCeti.contDiffOn_adaptedNormalExtension hU hρ hJ hρΩ).mono hsU) hΦ
-    (hβ.comp contDiffOn_fst fun p hp ↦ (hsU hp).1) fun p hp hpt ↦ ?_
-  exact ((notMem_tsupport_iff_eventuallyEq).1 (hβt p hp hpt)).comp_tendsto continuousAt_fst
+  have hE := (TauCeti.contDiffOn_adaptedNormalExtension hU hρ hJ hρΩ).mono hsU
+  have hβs : ContDiffOn 𝕜 n (fun p : V × V ↦ β p.1) s :=
+    hβ.comp contDiffOn_fst fun p hp ↦ (hsU hp).1
+  have h0 : ∀ p ∈ s, p ∉ s ∩ t → (fun p : V × V ↦ β p.1) =ᶠ[𝓝 p] fun _ ↦ 0 :=
+    fun p hp hpst ↦ ((notMem_tsupport_iff_eventuallyEq).1
+      (hβt p hp fun hpt ↦ hpst ⟨hp, hpt⟩)).comp_tendsto continuousAt_fst
+  simpa only [AffineMap.lineMap_apply_module'] using
+    (TauCeti.contDiffOn_smul_of_eventuallyEq_zero (hs.inter ht)
+      (fun p hp ↦ hβs.contDiffAt (hs.mem_nhds hp))
+      ((hΦ.mono inter_subset_right).sub (hE.mono inter_subset_left)) h0).add hE
 
 /-- Between complete spaces, let `Dρ x` be injective, `J (ρ x) ^ 2 = -1`, and let `Φ` agree with
 the adapted normal extension to first order at `(x, 0)` when `x` lies in the support of `β`.
