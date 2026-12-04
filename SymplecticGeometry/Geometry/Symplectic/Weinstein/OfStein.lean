@@ -20,6 +20,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # The Liouville field and the Weinstein structure of a Stein function
@@ -123,6 +124,11 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
   with `J` at every point of `O`, since `ω_φ` is a Kähler form for the complex structure of `N`
   (`SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`).
+* `SymplecticGeometry.IsSteinStructureOn.pullback`: a smooth local diffeomorphism `q : M' → M`
+  pulls a Stein structure on `O` back to one on the preimage of `O`. The map that `q` induces
+  between the complex manifolds of the two restrictions is holomorphic with bijective derivative
+  (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`),
+  so the two naturality results above carry the form and the field across it.
 
 ## Implementation notes
 
@@ -759,6 +765,54 @@ theorem IsSteinStructureOn.compatible (h : IsSteinStructureOn J σ X f O)
       SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply]
     rw [hJe, hev]
     exact SmoothTwoForm.tames_iff.1 hk.tames p u fun hu ↦ hv (by rw [hu, map_zero])
+
+open IntegrableModel in
+/-- **Stein structures pull back along local diffeomorphisms.** If `(J, σ, X, f)` is a Stein
+structure on `O` and `q : M' → M` is a smooth local diffeomorphism, then the pulled-back
+structure `q^* J` (`TauCeti.SmoothAlmostComplexStructure.localPullback`), form `q^* σ`, field
+`VectorField.mpullback q X`, with value `(dq_x)⁻¹ (X (q x))` at `x`, and function `f ∘ q` form a
+Stein structure on the preimage of `O`. This applies in particular to a diffeomorphism `Ψ` from
+`M'` onto an open set `U` of `M`, followed by the inclusion of `U`
+(`Diffeomorph.isLocalDiffeomorph_subtypeVal_comp`). -/
+theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Type*}
+    [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {q : M' → M}
+    (hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q) :
+    IsSteinStructureOn (localPullback hq J) (SmoothForm.mpullback q hq.contMDiff σ)
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q X) (f ∘ q)
+      (O.comap ⟨q, hq.contMDiff.continuous⟩) := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
+  set hK' := hK.localPullback_restrictOpen hq
+  have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (f ∘ q) (O.comap ⟨q, hq.contMDiff.continuous⟩) :=
+    hc.comp hq.contMDiff.contMDiffOn fun _ hy ↦ hy
+  have he' := contMDiff_val hK'
+  have he := isLocalDiffeomorph_val hK
+  -- The holomorphic map `g : N' → N` of the complex manifolds of `q^* J` and of `J` that `q`
+  -- induces, with `e ∘ g = q ∘ e'`.
+  set g := map hK hq
+  have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK hq
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK hq
+  have hbij := bijective_mfderiv_map hK hq
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK hq
+  have hφ : ⇑(compVal hK' hc') = compVal hK hc ∘ g := by
+    simp only [coe_compVal, Function.comp_assoc, hge]
+  refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
+  · rw [hφ]
+    exact (hpsh (g p)).comp ((compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
+      ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
+  · -- `e'^* q^* σ = g^* e^* σ = g^* ω_φ = ω_{φ ∘ g}`.
+    rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_congr _ (he.contMDiff.comp hg)
+        hge.symm, ← SmoothForm.mpullback_mpullback _ _ hg (contMDiff_val hK), hpull]
+    exact mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hg
+      (isPseudoholomorphic_ofComplexManifold_iff.2 hhol) hφ
+  · -- `dq (de' X') = de (dg X') = de X_φ = X`, for `X'` the field of `φ ∘ g`.
+    refine ((VectorField.mpullback_apply_eq_iff (hq.isInvertible_mfderiv hn (val hK' p)) X
+      _).2 ?_).symm
+    rw [← mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn)
+        (he'.mdifferentiableAt hn), ← hge,
+      mfderiv_comp_apply p ((he (g p)).mdifferentiableAt hn) (hg.mdifferentiableAt hn),
+      mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (g p)) (hbij p), hfield]
+    exact congrArg X (congrFun hge p)
 
 end SteinStructureOn
 
