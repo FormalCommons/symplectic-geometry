@@ -360,7 +360,7 @@ example
             g • FreeRegularLevel.val
               (ProperSMul.orbitRelFiberDiffeomorph IG G 𝓘(ℝ, Fin n → ℝ) _ p) ∧
           Quotient.mk _ (ProperSMul.orbitRelFiberDiffeomorph IG G 𝓘(ℝ, Fin n → ℝ) _ p) =
-            ((ManifoldTotalSpace.homeomorph G _).symm p).proj :=
+            ManifoldTotalSpace.proj G _ p :=
   ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     fun _ ↦ inferInstance, fun g p ↦ ⟨FreeRegularLevel.val_orbitRelFiberDiffeomorph_op_smul g p,
       ProperSMul.quotientMk_orbitRelFiberDiffeomorph p⟩⟩
