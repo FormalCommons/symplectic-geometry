@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.LinearAlgebra.TotallyReal.Frame
@@ -45,16 +46,19 @@ The construction:
 2. The chart `SymplecticGeometry.exists_partialDiffeomorph_modelDisc` realizes these frames as the
    differential of a partial diffeomorphism `Φ₀` from `ℂᵏ × ℂᵐ` along the model disc.
 3. A complex-linear isomorphism `T : ℂⁿ → ℂᵏ × ℂᵐ` sends the real point `L₀ (e x)` to the point
-   `x` of the model disc: it is the complexification (`ContinuousLinearEquiv.complexifyPi`) of a
-   real-linear isomorphism `ℝⁿ ≃ ℝᵏ × ℝᵐ` built from `L₀ ∘ e` and a complement of its range,
-   followed by `EuclideanSpace.sumEquivProd`. Then `Ψ = Φ₀ ∘ T`.
-4. At the real points `L₀ x`, the differential of `Ψ` is `J`-linear and invertible, so it carries
-   the real points `ℝⁿ` onto a maximal totally real subspace
-   (`TauCeti.isMaximalTotallyReal_range_of_bijective_coprod`). Maximal total reality of tangent
-   images is open
-   (`TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`
-   in `TotallyReal/Stability.lean`),
-   so it holds on an open neighbourhood of the image of `L₀` in `ℝⁿ`.
+   `x` of the model disc
+   (`SymplecticGeometry.exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc`):
+   it is the complexification (`ContinuousLinearEquiv.complexifyPi`) of a real-linear isomorphism
+   `ℝᵏ × ℝᵐ ≃ ℝⁿ` extending `L₀ ∘ e` (`LinearMap.exists_linearEquiv_prod_apply_inl`), followed
+   by `EuclideanSpace.sumEquivProd`. Then `Ψ = Φ₀ ∘ T`.
+4. At the real points `L₀ x`, the differential of `Ψ` is `A (e⁻¹ x) ∘ T`, so it is bijective and
+   carries multiplication by `i` to `J`. Such a map carries the real points `ℝⁿ` onto a maximal
+   totally real subspace (`SymplecticGeometry.isMaximalTotallyReal_range_comp_piOfRealCLM`, from
+   Tau Ceti's `TauCeti.isMaximalTotallyReal_range_of_bijective_coprod`), and maximal total reality
+   of tangent images is open (the library's
+   `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`),
+   so it holds on an open neighbourhood of the image of `L₀` in `ℝⁿ`
+   (`PartialDiffeomorph.exists_isOpen_isMaximalTotallyReal_comp_piOfRealCLM`).
 
 ## Main definitions
 
@@ -63,6 +67,14 @@ The construction:
 
 ## Main results
 
+* `SymplecticGeometry.isMaximalTotallyReal_range_comp_piOfRealCLM`: a real-linear bijection
+  `ℂ^ι → W` carrying multiplication by `i` to `J` maps the real points onto a maximal totally
+  real subspace for `J`.
+* `PartialDiffeomorph.exists_isOpen_isMaximalTotallyReal_comp_piOfRealCLM`: if the differential
+  of a partial diffeomorphism from `ℂ^ι` is bijective and carries `i` to `J` at the real points of
+  a set `K`, its restriction to the real points is maximal totally real near `K`.
+* `SymplecticGeometry.exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc`: complex coordinates
+  on `ℂⁿ` in which the real points of an injective `L : ℝᵏ → ℝⁿ` are the model disc.
 * `SymplecticGeometry.exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`: the chart around a
   totally real embedding, thickened to full dimension.
 
@@ -200,11 +212,8 @@ theorem _root_.PartialDiffeomorph.exists_isOpen_isMaximalTotallyReal_comp_piOfRe
   -- The differential of `Ψ ∘ re` is that of `Ψ` on the real vectors.
   have hdr (y : ι → ℝ) (hy : re y ∈ Ψ.source) (w : ι → ℝ) :
       mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y w =
-        mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (re y) (re w) := by
-    have h := mfderiv_comp_apply y ((Ψ.contMDiffAt hy).mdifferentiableAt (by simp))
-      re.mdifferentiableAt w
-    rw [re.mfderiv_eq] at h
-    exact h
+        mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (re y) (re w) :=
+    mfderiv_comp_continuousLinearMap_apply re ((Ψ.contMDiffAt hy).mdifferentiableAt (by simp)) w
   have hinj (y : ι → ℝ) (hy : y ∈ K) :
       Injective (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y) := fun w w' h ↦
     Complex.piOfRealCLM_injective ((hD y hy).injective
@@ -261,8 +270,8 @@ theorem exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc {k n : ℕ} (hkn :
 manifold modelled on a finite-dimensional complex space `E` with `dim_ℂ E = n`, `J` a smooth
 almost complex structure on `V`, `ι : F → V` a smooth embedding of a finite-dimensional real space
 whose tangent images are totally real for `J`, and `L₀ : F → ℝⁿ` an injective linear map. Then,
-inside any open neighbourhood `O` of the image of `ι`, there is a smooth partial diffeomorphism
-`Ψ` from `ℂⁿ` to `V` such that, writing `re y = (y i : ℂ)ᵢ` for the real points:
+there is a smooth partial diffeomorphism `Ψ` from `ℂⁿ` to `V` whose target contains the image of
+`ι` and lies in a given open neighbourhood `O` of it, such that, writing `re y = (y i : ℂ)ᵢ`:
 * the real points `re (L₀ x)` lie in the source of `Ψ`, and `Ψ (re (L₀ x)) = ι x`;
 * at these points the differential of `Ψ` carries multiplication by `i` to `J`;
 * on an open neighbourhood `U` of the image of `L₀` in `ℝⁿ`, `re` maps into the source of `Ψ`
@@ -275,7 +284,7 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
     {L₀ : F →L[ℝ] Fin n → ℝ} (hL₀ : Injective L₀)
     {O : Set V} (hO : IsOpen O) (hιO : range ι ⊆ O) :
     ∃ Ψ : PartialDiffeomorph 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) (Fin n → ℂ) V ∞,
-      Ψ.target ⊆ O ∧ (∀ x, Complex.piOfRealCLM (Fin n) (L₀ x) ∈ Ψ.source) ∧
+      range ι ⊆ Ψ.target ∧ Ψ.target ⊆ O ∧ (∀ x, Complex.piOfRealCLM (Fin n) (L₀ x) ∈ Ψ.source) ∧
       (∀ x, Ψ (Complex.piOfRealCLM (Fin n) (L₀ x)) = ι x) ∧
       (∀ x (v : Fin n → ℂ), mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (Complex.piOfRealCLM (Fin n) (L₀ x))
           (Complex.I • v) =
@@ -297,12 +306,8 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
     hιs.comp e.contDiff.contMDiff
   have hd (a w : EuclideanSpace ℝ (Fin k)) :
       mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ e) a w =
-        mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι (e a) (e w) := by
-    have he : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, F) e a = eL := eL.mfderiv_eq
-    have h := mfderiv_comp_apply a ((hιs (e a)).mdifferentiableAt (by simp))
-      eL.mdifferentiableAt w
-    rw [he] at h
-    exact h
+        mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι (e a) (e w) :=
+    mfderiv_comp_continuousLinearMap_apply eL ((hιs (e a)).mdifferentiableAt (by simp)) w
   have hinj (a : EuclideanSpace ℝ (Fin k)) :
       Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ e) a) := fun w w' h ↦
     e.injective (hι.isImmersion.mfderiv_injective (by simp) (e a)
@@ -350,12 +355,8 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
   have hdre (x : F) (v : Fin n → ℂ) :
       mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v = A (e.symm x) (T v) := by
     let TL : (Fin n → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) := T
-    have hT : mfderiv 𝓘(ℝ, Fin n → ℂ)
-        𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) T (re (L₀ x)) = TL :=
-      TL.mfderiv_eq
-    have h := mfderiv_comp_apply (re (L₀ x))
-      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) TL.mdifferentiableAt v
-    rw [hT] at h
+    have h := mfderiv_comp_continuousLinearMap_apply TL
+      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) v
     rw [hΨ, ← hdΦ (e.symm x)]
     exact h.trans (congrArg (fun p ↦ mfderiv
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀ p (T v))
@@ -378,8 +379,11 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
       rintro _ ⟨x, rfl⟩ v
       exact (hJ x v).trans (congrArg (fun y ↦ J.toEndomorphism y
         (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v)) (hΨre x).symm))
-  refine ⟨Ψ, ?_, hsrcre, hΨre, hJ, U, hUo, hKU, hU⟩
-  rw [PartialDiffeomorph.trans_target]
-  exact inter_subset_left.trans htgt
+  refine ⟨Ψ, ?_, ?_, hsrcre, hΨre, hJ, U, hUo, hKU, hU⟩
+  · rintro _ ⟨x, rfl⟩
+    rw [← hΨre x]
+    exact Ψ.toPartialEquiv.map_source (hsrcre x)
+  · rw [PartialDiffeomorph.trans_target]
+    exact inter_subset_left.trans htgt
 
 end SymplecticGeometry
