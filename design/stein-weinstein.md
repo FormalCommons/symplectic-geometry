@@ -13513,10 +13513,19 @@ containing `ι '' closedBall 0 1`:
     - `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`;
     - every `x` with `f x ≤ 0` has `f =ᶠ[𝓝 x] θ'`, or `x ∈ Φ '' H γ` and
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
+    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι (σ 0)`,
+      or lies in `criticalPoints 𝓘(ℝ, E) φ` with `f =ᶠ[𝓝 x] φ`. Proof: by
+      the previous item. Where `f = θ'` near `x`, `θ'` has no critical
+      point on `W₁` and `θ` none on `W₀`, so off them
+      `f = θ' = θ = φ` near `x`. Otherwise `Φ.symm x` is a critical
+      point of `Ψ` in `H γ` with `Ψ ≤ -1`, which is `0` (row 14d8),
+      and `Φ 0 = ι (σ 0)`;
     - for `h y = g (y - 1) - g (-1)`: `h 0 = 0`, `∀ y, 0 < deriv h y`,
       `∀ y, 0 ≤ iteratedDeriv 2 h y`, `ContDiff ℝ ∞ h`, and `h ∘ f`
       strictly plurisubharmonic at every point of `{x | f x ≤ 0}`;
-    - `0` is a regular value of `f`;
+    - `0` is a regular value of `f`, by the classification: `ι (σ 0)`
+      lies in the disc, so `f < 0` there, and `0` is a regular value
+      of `φ`;
     - `ι '' closedBall 0 1 ⊆ {x | f x < 0}`.
     `exists_surround` is then `ψ = h ∘ f`, and 14e reads `ψ` near `ι 0`
     through `Φ`, where `Ψ = e ∘ Ψst` with `0 < e'` and every critical
@@ -13839,15 +13848,11 @@ of `H γ`. So `O` is the image under `Φ` of the interior of
 `H γ ∩ {p | t p < t₀}`, and `k₁ y = h (1 + e y)`. 14e's nondegeneracy,
 index and radial monotonicity at `ι 0` follow from this, since
 `Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
-and `-s` on the core. The classification is the case split of the
-proof in 14d20 that `0` is a regular value of `f`. A critical point
-of `ψ = h ∘ f` is one of `f`, as `h' > 0`
-(`TauCeti.mem_criticalPoints_scalar_comp_iff`). By 14d20, near a point
-of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`. In
-the first case `θ'` has no critical point on `W₁` and `θ` none on
-`W₀`, so off them `f = θ' = θ = φ` near `x`. In the second,
-`Φ.symm x` is a critical point of `Ψ` in `H γ` with `Ψ ≤ -1`,
-which is `0` (row 14d8), and `Φ 0 = ι (L (σ 0)) = ι 0`. This answers
+and `-s` on the core. The classification is that of the critical
+points of `f` in 14d20: a critical point of `ψ = h ∘ f` is one of
+`f`, as `h' > 0` (`TauCeti.mem_criticalPoints_scalar_comp_iff`),
+`ι (L (σ 0)) = ι 0`, and `f =ᶠ[𝓝 x] φ` gives `ψ =ᶠ[𝓝 x] h ∘ φ`
+(`Filter.EventuallyEq.fun_comp`). This answers
 the note of the review of #6050 that 14e repeats steps 1–3. 14d and
 14e (#4960, #4962) keep their statements; 14d follows from 14f. 14e
 takes all it needs from 14f, as the entry of `Surround/Basic.lean` says.
