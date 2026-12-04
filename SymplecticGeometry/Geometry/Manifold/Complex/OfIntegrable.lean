@@ -34,12 +34,14 @@ chart of the smooth maximal atlas of `M` whose derivative carries `J` to multipl
 Such charts have holomorphic transitions, by Tau Ceti's
 `Homeomorph.isManifold_of_isPseudoholomorphicAt`, so they are the atlas of a complex manifold
 `J.IntegrableModel hJ`, a copy of `M`. The identity is a smooth diffeomorphism of real manifolds
-between it and `M`, which carries the complex structure of `J.IntegrableModel hJ` to `J`.
+between it and `M`, which carries the complex structure of `J.IntegrableModel hJ` to `J`, and
+`J` back to it.
 
 The construction of `IntegrableModel` and the proofs of its smoothness and of
-`isPseudoholomorphic_homeomorph` adapt those of Tau Ceti's `TauCeti.IsothermalSurface`, its
-`instIsManifold`, `contMDiff_homeomorph`, `contMDiff_homeomorph_symm` and
-`isPseudoholomorphic_homeomorph`, in `TauCeti/Geometry/Manifold/Complex/Isothermal.lean`, from
+`isPseudoholomorphic_homeomorph` and `isPseudoholomorphic_homeomorph_symm` adapt those of Tau
+Ceti's `TauCeti.IsothermalSurface`, its `instIsManifold`, `contMDiff_homeomorph`,
+`contMDiff_homeomorph_symm`, `isPseudoholomorphic_homeomorph` and
+`isPseudoholomorphic_homeomorph_symm`, in `TauCeti/Geometry/Manifold/Complex/Isothermal.lean`, from
 isothermal charts of a surface to the charts of an integrable structure in any dimension. The
 restriction of a chart of `M` to an open set, in
 `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`, follows the library's
@@ -56,8 +58,9 @@ need not be the open set.
   structure, with `ChartedSpace E` and `IsManifold 𝓘(ℂ, E) ω`.
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.diffeomorph`: the identity, a smooth
   diffeomorphism of real manifolds to `M`.
-* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.isPseudoholomorphic_homeomorph`: its
-  differential carries multiplication by `i` to `J`.
+* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.isPseudoholomorphic_homeomorph` and
+  `isPseudoholomorphic_homeomorph_symm`: the identity carries multiplication by `i` to `J`, and
+  its inverse carries `J` to multiplication by `i`.
 
 ## References
 
@@ -351,6 +354,24 @@ theorem isPseudoholomorphic_homeomorph :
     exact he'.isPseudoholomorphicAt_symm (e.map_source hx) (by rw [e.left_inv hx]; exact heJ _ hx)
   exact (IsPseudoholomorphicAt.comp (u := c) (x := p) hsymm hcp).congr_of_eventuallyEq
     ((homeomorph hJ).eventuallyEq_symm_comp_transOpenPartialHomeomorph hx)
+
+/-- **`J` is the complex structure of its complex manifold.** The identity from `M` to the
+complex manifold of `J` is pseudoholomorphic from `J` to its complex structure: its differential
+carries `J` to multiplication by `i`. -/
+theorem isPseudoholomorphic_homeomorph_symm :
+    IsPseudoholomorphic J (ofComplexManifold E (J.IntegrableModel hJ)) (homeomorph hJ).symm := by
+  rw [isPseudoholomorphic_iff]
+  intro x
+  obtain ⟨e, he, hx, heJ⟩ := hJ.exists_mem_maximalAtlas_isPseudoholomorphicAt x
+  set c := (homeomorph hJ).transOpenPartialHomeomorph e
+  have hc : c ∈ atlas E (J.IntegrableModel hJ) := mem_atlas_iff.2 ⟨e, he, heJ, rfl⟩
+  have hcz : IsPseudoholomorphicAt (ofComplexManifold E E)
+      (ofComplexManifold E (J.IntegrableModel hJ)) c.symm (e x) :=
+    isPseudoholomorphicAt_ofComplexManifold_iff.2 (mdifferentiableAt_atlas_symm hc
+      (by simpa [c] using e.map_source hx))
+  exact (IsPseudoholomorphicAt.comp (v := c.symm) hcz (heJ x hx))
+    |>.congr_of_eventuallyEq
+      ((homeomorph hJ).symm_eventuallyEq_symm_transOpenPartialHomeomorph_comp hx)
 
 /-- The differential of the identity from the complex manifold of `J` to `M` carries
 multiplication by `i` to `J`. -/
