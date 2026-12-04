@@ -20,6 +20,7 @@ public import Mathlib.LinearAlgebra.LinearPMap
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -62,7 +63,11 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   (Tau Ceti's `ContinuousAlternatingMap.IsOfType`). The `(0,1)`- and `(0,2)`-forms of `L²` theory
   are `ComplexL2Form.ofType J 0 1 μ` and `ComplexL2Form.ofType J 0 2 μ` for the weighted measure.
   A compactly supported smooth form of type `(p,q)` has its class there
-  (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`).
+  (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`). For the
+  weighted measure, which need not be finite on every compact subset of `M`, a smooth form that
+  vanishes off a compact subset of `Ω` has a class
+  `SymplecticGeometry.ComplexL2Form.ofSmoothFormWeightedRestrict`, of type `(p,q)` when the form
+  is (`SymplecticGeometry.ComplexL2Form.ofSmoothFormWeightedRestrict_mem_ofType`).
 
 On a manifold with a continuous Riemannian metric and its volume, weighted functions can be read
 in the preferred charts. On a compact subset `K` of the chart image of `Ω`, both the chart
@@ -129,8 +134,9 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   defined. The class of a smooth function `g` with compact support inside `Ω` lies in its domain
   (`SymplecticGeometry.mem_domain_weakDbar_of_contMDiff`): the classical `∂̄g`, Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.delBar` of the `0`-form of `g`, is a smooth form of type
-  `(0,1)` whose pointwise norm vanishes off `tsupport g`, a compact subset of `Ω` of finite
-  weighted measure, so it has a class among the weighted `(0,1)`-forms; the weak equation is
+  `(0,1)` that vanishes off `tsupport g`, a compact subset of `Ω`, so it has a class
+  `SymplecticGeometry.ComplexL2Form.ofSmoothFormWeightedRestrict` among the weighted
+  `(0,1)`-forms; the weak equation is
   `SymplecticGeometry.hasWeakDbarOn_dbarFunction`. Such classes are dense by
   `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`.
 
@@ -143,6 +149,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 
 * `SymplecticGeometry.weightedRestrict μ Ω ψ`: the measure `exp (-ψ) • μ` restricted to `Ω`.
 * `SymplecticGeometry.ComplexL2Form.ofType J p q μ`: the square-integrable forms of type `(p,q)`.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothFormWeightedRestrict`: the weighted class of a smooth
+  form that vanishes off a compact subset of `Ω`.
 * `SymplecticGeometry.HasWeakDbarOn`, `SymplecticGeometry.HasWeakDbarOneOn`: the weak equations
   `∂̄u = f` and `∂̄f = h` in the charts.
 * `SymplecticGeometry.weakDbar`, `SymplecticGeometry.weakDbarOne`: the weak `∂̄` operators.
@@ -170,6 +178,10 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
+* `SymplecticGeometry.ComplexL2Form.memLp_norm_toWithHermitianGram_weightedRestrict`,
+  `SymplecticGeometry.ComplexL2Form.ofSmoothFormWeightedRestrict_mem_ofType`: a smooth form that
+  vanishes off a compact subset of `Ω` is square integrable for the weighted measure, and its
+  class has the form's type.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
@@ -372,6 +384,75 @@ theorem toComplexL2Form_mem_ofType [IsFiniteMeasureOnCompacts μ]
   exact hα.apply x
 
 end complexCompactlySupportedForms
+
+namespace ComplexL2Form
+
+variable {Ω : Set M} {ψ : M → ℝ} {k : ℕ} {β : TauCeti.SmoothForm I M ℂ k} {K : Set M}
+
+omit [SecondCountableTopology M] in
+/-- For `μ` locally finite, `Ω` open and `ψ` continuous on `Ω`, the fibre norm of a smooth
+complex-valued form that vanishes off a compact subset `K` of `Ω` is square integrable for the
+weighted measure `weightedRestrict μ Ω ψ`. -/
+theorem memLp_norm_toWithHermitianGram_weightedRestrict [IsLocallyFiniteMeasure μ]
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω)
+    (hβ : ∀ x ∉ K, β.val x = 0) :
+    MemLp (fun x ↦ ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖) 2
+      (weightedRestrict μ Ω ψ) := by
+  have hc := (TauCeti.SmoothForm.continuous_toWithHermitianGram β
+    ).norm_bundle_of_continuousFiberNorm
+  have hz : ∀ x ∉ K, ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖ = 0 :=
+    fun x hx ↦ by rw [hβ x hx, map_zero, norm_zero]
+  obtain ⟨C, hC⟩ := hK.bddAbove_image hc.continuousOn
+  refine memLp_of_norm_le_of_measure_support_ne_top hc.aestronglyMeasurable (c := max C 0)
+    (ae_of_all _ fun x ↦ ?_) (weightedRestrict_lt_top_of_isCompact hΩ hψ hK hKΩ).ne hz 2
+  rw [Real.norm_of_nonneg (norm_nonneg _)]
+  by_cases hx : x ∈ K
+  · exact (hC (mem_image_of_mem _ hx)).trans (le_max_left _ _)
+  · exact (hz x hx).le.trans (le_max_right _ _)
+
+variable [IsLocallyFiniteMeasure μ]
+
+variable (μ) in
+/-- The class in the weighted space `ComplexL2Form I M k (weightedRestrict μ Ω ψ)` of a smooth
+complex-valued form `β` that vanishes off a compact subset `K` of `Ω`, for `Ω` open, `ψ`
+continuous on `Ω` and `μ` locally finite. -/
+def ofSmoothFormWeightedRestrict (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
+    (hKΩ : K ⊆ Ω) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ComplexL2Form I M k (weightedRestrict μ Ω ψ) :=
+  TauCeti.LpSection.mk _ (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_weightedRestrict hΩ hψ hK hKΩ hβ)
+
+/-- `ofSmoothFormWeightedRestrict` is the class of the continuous section of `β`. -/
+theorem ofSmoothFormWeightedRestrict_def (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ofSmoothFormWeightedRestrict μ hΩ hψ hK hKΩ hβ =
+      TauCeti.LpSection.mk _
+        (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+        (memLp_norm_toWithHermitianGram_weightedRestrict hΩ hψ hK hKΩ hβ) :=
+  (rfl)
+
+/-- The class `ofSmoothFormWeightedRestrict` of a smooth form `β` is represented by `β`. -/
+theorem coeFn_ofSmoothFormWeightedRestrict (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ∀ᵐ x ∂weightedRestrict μ Ω ψ,
+      (WithHermitianGram.toWithHermitianGram I M k x).symm
+        (ofSmoothFormWeightedRestrict μ hΩ hψ hK hKΩ hβ x) = β.val x := by
+  filter_upwards [TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) (μ := weightedRestrict μ Ω ψ)
+    (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_weightedRestrict hΩ hψ hK hKΩ hβ)] with x hx
+  rw [ofSmoothFormWeightedRestrict_def, hx, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- The class `ofSmoothFormWeightedRestrict` of a smooth form of type `(p,q)` is a
+square-integrable form of type `(p,q)` for the weighted measure. -/
+theorem ofSmoothFormWeightedRestrict_mem_ofType {β : TauCeti.SmoothForm I M ℂ (p + q)}
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω)
+    (hβ : ∀ x ∉ K, β.val x = 0) (hβJ : β.IsOfType J p q) :
+    ofSmoothFormWeightedRestrict μ hΩ hψ hK hKΩ hβ ∈ ofType J p q (weightedRestrict μ Ω ψ) := by
+  filter_upwards [coeFn_ofSmoothFormWeightedRestrict hΩ hψ hK hKΩ hβ] with x hx
+  rw [hx]
+  exact hβJ.apply x
+
+end ComplexL2Form
 
 end OfType
 
@@ -1304,63 +1385,38 @@ theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
   obtain ⟨y, hy₁, hy₂⟩ := (LinearPMap.mem_graph_iff _).1 h0
   exact Submodule.mem_map.2 ⟨y, hy₂, hy₁⟩
 
-/-- For `Ω` open and weights `ψ₁`, `ψ₂` continuous on `Ω`, the class `u` of a smooth function `g`
-with compact support inside `Ω` lies in the domain of the weak `∂̄` `weakDbar E Ω ψ₁ ψ₂`. -/
-theorem mem_domain_weakDbar_of_contMDiff (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
-    (hψ₂ : ContinuousOn ψ₂ Ω)
+/-- For `Ω` open, a weight `ψ₁` almost everywhere measurable on `Ω` and a weight `ψ₂` continuous
+on `Ω`, the class `u` of a smooth function `g` with compact support inside `Ω` lies in the domain
+of the weak `∂̄` `weakDbar E Ω ψ₁ ψ₂`. -/
+theorem mem_domain_weakDbar_of_contMDiff (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) (hψ₂ : ContinuousOn ψ₂ Ω)
     {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)} {g : M → ℂ}
     (hug : u =ᵐ[weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁] g)
     (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ g) :
     u ∈ (weakDbar E Ω ψ₁ ψ₂).domain := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
-  have hψ₁m : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
-    hψ₁.aemeasurable hΩ.measurableSet
   have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ₂.aemeasurable hΩ.measurableSet
-  set ν := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂
   -- The classical `∂̄g`, a smooth form of type `(0,1)` that vanishes off the support of `g`.
   set β : SmoothForm 𝓘(ℝ, E) M ℂ (0 + 1) := J.delBar (SmoothForm.ofFunction ⟨g, hg⟩)
   have hg₀ : (fun y ↦ (SmoothForm.ofFunction ⟨g, hg⟩).val y 0) = g :=
     SmoothForm.ofFunction_apply_zero _
-  have hβ (x : M) (v : TangentSpace 𝓘(ℝ, E) x) : β.val x ![v] = J.dbarFunction g x v := by
-    rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hg₀]
-  have hβ0 {x : M} (hx : x ∉ tsupport g) : β.val x = 0 := by
-    refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
-    rw [hβ, J.dbarFunction_congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 hx),
+  have hβ0 : ∀ x ∉ tsupport g, β.val x = 0 := fun x hx ↦ by
+    rw [J.delBar_apply_eq_zero_iff_dbarFunction_eq_zero, hg₀,
+      J.dbarFunction_congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 hx),
       SmoothAlmostComplexStructure.dbarFunction_zero]
-    simp
-  -- Its class in the weighted `L²` space of `(0,1)`-forms: its fibre norm is continuous and
-  -- vanishes off the compact set `tsupport g ⊆ Ω`, of finite weighted measure.
-  have hβc := TauCeti.SmoothForm.continuous_toWithHermitianGram β
-  set n : M → ℝ := fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (β.val x)‖
-  have hz : ∀ x ∉ tsupport g, n x = 0 := fun x hx ↦ by
-    simp only [n, hβ0 hx, map_zero, norm_zero]
-  have hnK : tsupport n ⊆ tsupport g :=
-    closure_minimal (Function.support_subset_iff'.2 hz) (isClosed_tsupport g)
-  have hn : HasCompactSupport n := .intro' hgc (isClosed_tsupport g) hz
-  have hs : MemLp n 2 (ν) :=
-    (hβc.norm_bundle_of_continuousFiberNorm.memLp_top_of_hasCompactSupport hn _
-      ).mono_exponent_of_measure_support_ne_top (fun x ↦ image_eq_zero_of_notMem_tsupport)
-      (weightedRestrict_lt_top_of_isCompact hΩ hψ₂ hn (hnK.trans hgΩ)).ne le_top
-  set f₀ : ComplexL2Form 𝓘(ℝ, E) M (0 + 1) (ν) :=
-    TauCeti.LpSection.mk _ (.of_continuous hβc) hs
-  have hf₀ : ∀ᵐ x ∂ν,
-      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f₀ x) = β.val x := by
-    filter_upwards [TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) (μ := ν)
-      (.of_continuous hβc) hs] with x hx
-    rw [hx, ContinuousLinearEquiv.symm_apply_apply]
-  have hf₀J : f₀ ∈ ComplexL2Form.ofType J 0 1 (ν) := by
-    filter_upwards [hf₀] with x hx
-    rw [hx]
-    exact ((SmoothForm.isOfType_zero_zero _ J).delBar).apply x
-  -- The weak equation, from the classical one for `g`.
-  have hgraph : (u, ⟨f₀, hf₀J⟩) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
-    refine (mem_graph_weakDbar_iff hΩ hψ₁m hψ₂m).2 ?_
+  -- Its class among the weighted `(0,1)`-forms, and the weak equation from the classical one.
+  have hgraph : (u, ⟨_, ComplexL2Form.ofSmoothFormWeightedRestrict_mem_ofType hΩ hψ₂ hgc hgΩ hβ0
+      (SmoothForm.isOfType_zero_zero _ J).delBar⟩) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
+    refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂m).2 ?_
     refine (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
-      ((ae_weightedRestrict_iff hψ₁m).1 hug) ((ae_weightedRestrict_iff hψ₂m).1 ?_)
-    filter_upwards [hf₀] with x hx
+      ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂m).1 ?_)
+    filter_upwards [ComplexL2Form.coeFn_ofSmoothFormWeightedRestrict hΩ hψ₂ hgc hgΩ hβ0]
+      with x hx
     rw [hx]
-    exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simp [hβ, J]
+    exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by
+      rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hg₀]
+      simp [J]
   exact LinearPMap.mem_domain_of_mem_graph hgraph
 
 /-- **The weak `∂̄` is densely defined.** For `Ω` open in a Hausdorff complex manifold with a
@@ -1374,7 +1430,8 @@ theorem dense_domain_weakDbar [T2Space M] (hΩ : IsOpen Ω) (hψ₁ : Continuous
   refine (dense_hasCompactSupport_contMDiff_weightedRestrict 𝓘(ℝ, E) (p := 2)
     ENNReal.ofNat_ne_top hΩ hψ₁).mono ?_
   rintro u ⟨g, hug, hgc, hgΩ, hg⟩
-  exact mem_domain_weakDbar_of_contMDiff hΩ hψ₁ hψ₂ hug hgc hgΩ hg
+  exact mem_domain_weakDbar_of_contMDiff hΩ (hψ₁.aemeasurable hΩ.measurableSet) hψ₂ hug hgc hgΩ
+    hg
 
 end Operators
 
