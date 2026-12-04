@@ -65,7 +65,8 @@ The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
 * `SymplecticGeometry.contDiff_bentHandleLeaf_sqrt_sq`: `T` is smooth on all of `ℝ`, as it is
   constant for `s ≤ 1` (`SymplecticGeometry.bentHandleLeaf_sqrt_sq_of_le_one`), and its first
   two derivatives vanish for `s < 1` (`SymplecticGeometry.deriv_bentHandleLeaf_sqrt_sq_of_lt_one`,
-  `SymplecticGeometry.iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one`);
+  `SymplecticGeometry.iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one`), and monotone
+  (`SymplecticGeometry.monotone_bentHandleLeaf_sqrt_sq`);
 * `SymplecticGeometry.exists_bentHandleLeaf_sqrt_sq_deriv_bounds`: an absolute `A` with
   `|T' s| ≤ 2` and `s |T'' s| ≤ A / γ²` where `s ≥ 0` and `T s ≤ γ²`, from the bounds on `σ'`
   and on `σ σ''`;
@@ -373,6 +374,12 @@ theorem contDiff_bentHandleLeaf_sqrt_sq (hγ : γ ∈ Ioc 0 (1 / 100)) :
   · exact contDiffAt_const.congr_of_eventuallyEq (bentHandleLeaf_sqrt_sq_eventuallyEq hγ h)
   · exact ((contDiff_bentHandleLeaf hγ).contDiffAt.comp s
       (contDiffAt_sqrt (by linarith))).pow 2
+
+/-- **The leaf over `s` is monotone**, for `γ ∈ (0, 1 / 100]`: the leaf is positive and
+monotone, and so is `√`. -/
+theorem monotone_bentHandleLeaf_sqrt_sq (hγ : γ ∈ Ioc 0 (1 / 100)) :
+    Monotone fun s ↦ bentHandleLeaf γ (√s) ^ 2 := fun _ _ h ↦
+  pow_le_pow_left₀ (bentHandleLeaf_pos hγ _).le (monotone_bentHandleLeaf hγ (sqrt_le_sqrt h)) 2
 
 /-- **The slope of the leaf over `s` near the core.** For `γ ∈ (0, 1 / 100]` and `s < 1`, the
 derivative of `s' ↦ bentHandleLeaf γ (√s') ^ 2` vanishes at `s`. -/
