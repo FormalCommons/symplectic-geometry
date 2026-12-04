@@ -198,7 +198,7 @@ def sphereConnectionFormAt
   ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)
     ((innerSL ℝ (Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)).comp
       ((powerConnection α k).alongMap (IB.prod (𝓡 1))
-        (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (ManifoldTotalSpace.proj _ _)
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ))
 
 /-- The value of `sphereConnectionFormAt` at a frame `φ` on a tangent vector `v`:
@@ -209,7 +209,7 @@ theorem sphereConnectionFormAt_apply
     sphereConnectionFormAt α k φ ![v] =
       ⟪Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1,
         (powerConnection α k).alongMap (IB.prod (𝓡 1))
-          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (ManifoldTotalSpace.proj _ _)
           (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
   simp [sphereConnectionFormAt]
 
@@ -278,25 +278,25 @@ theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen 
     (hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun x ↦ ManifoldTotalSpace.homeomorph _ _ (⟨x, τ x⟩ : TotalSpace Circle _)) U)
     {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)}
-    (hφ : ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈ U)
+    (hφ : ManifoldTotalSpace.proj _ _ φ ∈ U)
     (ξ : TangentSpace (IB.prod (𝓡 1)) φ) :
     sphereConnectionFormAt α k φ ![ξ] =
-      ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+      ⟪(τ (ManifoldTotalSpace.proj _ _ φ)).frame 1,
           ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ *
           mvfderiv (IB.prod (𝓡 1)) (fun φ ↦
-            ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+            ⟪Complex.I • (τ (ManifoldTotalSpace.proj _ _ φ)).frame 1,
               ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) φ ξ -
-        ⟪Complex.I • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+        ⟪Complex.I • (τ (ManifoldTotalSpace.proj _ _ φ)).frame 1,
           ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ *
           mvfderiv (IB.prod (𝓡 1)) (fun φ ↦
-            ⟪(τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+            ⟪(τ (ManifoldTotalSpace.proj _ _ φ)).frame 1,
               ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) φ ξ +
         (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun x ↦ (τ x).frame 1)
-          ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (ManifoldTotalSpace.proj _ _ φ)
           (mfderiv (IB.prod (𝓡 1)) IB
-            (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) φ ξ) := by
+            (ManifoldTotalSpace.proj _ _) φ ξ) := by
   set p := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
-    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+    ManifoldTotalSpace.proj _ _ φ
   set V : ∀ φ, PowerBundle Q k (p φ) :=
     fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1 with hV_def
   set u : ∀ x, PowerBundle Q k x := fun x ↦ (τ x).frame 1 with hu_def
@@ -407,7 +407,7 @@ theorem isSmoothForm_sphereConnectionFormAt (hα : IsCircleConnectionForm α) :
   rw [isSmoothForm_def]
   intro φ₀
   set p := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
-    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+    ManifoldTotalSpace.proj _ _ φ
   obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
     (F := PowerModel k) (V := PowerBundle Q k) (p φ₀)
   have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
@@ -459,7 +459,7 @@ theorem sphereConnectionForm_apply (hα : IsCircleConnectionForm α)
     (sphereConnectionForm hα k).val φ ![v] =
       ⟪Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1,
         (powerConnection α k).alongMap (IB.prod (𝓡 1))
-          (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (ManifoldTotalSpace.proj _ _)
           (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
   rw [sphereConnectionForm_val, sphereConnectionFormAt_apply]
 
@@ -678,7 +678,7 @@ theorem unitFrame_homeomorph (p : TotalSpace Circle Q) :
 @[simp]
 theorem homeomorph_symm_unitFrame (q : ManifoldTotalSpace Circle Q) :
     (ManifoldTotalSpace.homeomorph _ _).symm (unitFrame k q) =
-      ⟨((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj,
+      ⟨ManifoldTotalSpace.proj Circle Q q,
         unitFrameAt k ((ManifoldTotalSpace.homeomorph Circle Q).symm q).snd⟩ := by
   rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_eq_normalizedFrame,
     id_eq]
@@ -710,11 +710,14 @@ theorem unitFrame_op_smul (g : Circle) (q : ManifoldTotalSpace Circle Q) :
 `[q, r]` over the base point of `q`. -/
 theorem sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
     Bundle.sphereScale (unitFrame k q, r) =
-      ⟨((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj,
+      ⟨ManifoldTotalSpace.proj Circle Q q,
         AssociatedBundle.mk Circle ((ManifoldTotalSpace.homeomorph Circle Q).symm q).snd
           (PowerModel.toComplex.symm r)⟩ := by
   obtain ⟨p, rfl⟩ := (ManifoldTotalSpace.homeomorph Circle Q).surjective q
-  rw [unitFrame_homeomorph, Bundle.sphereScale_homeomorph, Homeomorph.symm_apply_apply,
+  rw [unitFrame_homeomorph, Bundle.sphereScale_homeomorph]
+  -- The fibre point depends on the base point: expose both to rewrite them together.
+  unfold ManifoldTotalSpace.proj
+  rw [Homeomorph.symm_apply_apply,
     ← frame_unitFrameAt, ← mul_one (r : ℂ), ← smul_eq_mul, LinearIsometryEquiv.map_smul,
     ← Complex.coe_algebraMap, algebraMap_smul]
 
@@ -741,12 +744,15 @@ frame, for a section `σ` of `Q` continuous on an open set `U`, is `Re (c̄ θ ^
 fibre coordinate of the trivialization of `Q` over `U` that `σ` determines. -/
 theorem real_inner_smul_frame_unitFrameAt_comp_unitFrame (c : ℂ) {σ : ∀ b, Q b} {U : Set B}
     (hU : IsOpen U) (hσ : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U) :
-    (fun φ ↦ ⟪c • (unitFrameAt k (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+    (fun φ ↦ ⟪c • (unitFrameAt k (σ (ManifoldTotalSpace.proj _ _ φ))).frame 1,
         ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
       fun q ↦ ((starRingEnd ℂ) c *
         ((PrincipalBundle.trivializationOfSection σ hU hσ).manifoldSnd q : ℂ) ^ k).re :=
   funext fun q ↦ by
-    rw [Function.comp_apply, homeomorph_symm_unitFrame, real_inner_smul_frame_unitFrameAt,
+    rw [Function.comp_apply]
+    -- The fibre point depends on the base point: expose both to rewrite them together.
+    unfold ManifoldTotalSpace.proj
+    rw [homeomorph_symm_unitFrame, real_inner_smul_frame_unitFrameAt,
       Trivialization.manifoldSnd_apply, PrincipalBundle.trivializationOfSection_apply]
 
 /-- The value of `sphereConnectionFormAt α k` along the unit frame map, computed in the local
@@ -757,7 +763,7 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
     (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle Q ⟨b, σ b⟩) U)
     {q : ManifoldTotalSpace Circle Q}
-    (hqU : ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj ∈ U)
+    (hqU : ManifoldTotalSpace.proj Circle Q q ∈ U)
     (ξ : TangentSpace (IB.prod (𝓡 1)) q) :
     sphereConnectionFormAt α k (unitFrame k q)
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
@@ -791,12 +797,12 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
   -- Along the unit frame map, the coefficients of the local formula in `τ` are the real and
   -- imaginary parts of `W`, since `[q, 1] = W(q) • [σ, 1]`.
   have hre : (fun φ ↦ ⟪(unitFrameAt k
-      (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+      (σ (ManifoldTotalSpace.proj _ _ φ))).frame 1,
         ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
       fun y ↦ (W y : ℂ).re := by
     simpa [hW_def] using real_inner_smul_frame_unitFrameAt_comp_unitFrame k 1 hU hσc
   have him : (fun φ ↦ ⟪Complex.I • (unitFrameAt k
-      (σ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)).frame 1,
+      (σ (ManifoldTotalSpace.proj _ _ φ))).frame 1,
         ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ) ∘ unitFrame k =
       fun y ↦ (W y : ℂ).im := by
     simpa [hW_def] using real_inner_smul_frame_unitFrameAt_comp_unitFrame k Complex.I hU hσc
@@ -834,7 +840,7 @@ theorem sphereConnectionFormAt_unitFrame_apply_mfderiv (hα : IsCircleConnection
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
       k * α.val q ![ξ] := by
   -- The preferred local section of `Q` at the base point `b` of `q`.
-  set b := ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj
+  set b := ManifoldTotalSpace.proj Circle Q q
   refine sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn k hα
     (σ := PrincipalBundle.localSection Circle Q b)
     (trivializationAt Circle Q b).open_baseSet ?_ (mem_baseSet_trivializationAt Circle Q b) ξ

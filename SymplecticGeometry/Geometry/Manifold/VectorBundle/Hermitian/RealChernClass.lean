@@ -201,7 +201,7 @@ theorem realFirstChernClass_eq_map_of_equivariant {Q : B' → Type*}
     [ContMDiffFiberBundle ∞ Circle Q IB' (𝓡 1)] {f : B' → B} (hf : ContMDiff IB' IB ∞ f)
     (σ : ∀ x, Q x → V (f x))
     (hσ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod 𝓘(ℝ, F)) ∞ fun q : ManifoldTotalSpace Circle Q ↦
-      (⟨f ((ManifoldTotalSpace.homeomorph _ _).symm q).proj,
+      (⟨f (ManifoldTotalSpace.proj _ _ q),
         σ _ ((ManifoldTotalSpace.homeomorph _ _).symm q).snd⟩ : TotalSpace F V))
     (hσ₀ : ∀ x q, σ x q ≠ 0) (hσz : ∀ (z : Circle) x (q : Q x), σ x (op z • q) = (z : ℂ) • σ x q) :
     realFirstChernClass IB' Q = deRhamCohomology.map f hf 2 (g.realFirstChernClass hI) := by
@@ -271,7 +271,7 @@ theorem realFirstChernClass_eq_of_equivariant {Q : B → Type*}
     [∀ x, MulAction Circleᵐᵒᵖ (Q x)] [PrincipalBundle Circle Q]
     [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] (σ : ∀ x, Q x → V x)
     (hσ : ContMDiff (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, F)) ∞ fun q : ManifoldTotalSpace Circle Q ↦
-      (⟨((ManifoldTotalSpace.homeomorph _ _).symm q).proj,
+      (⟨ManifoldTotalSpace.proj _ _ q,
         σ _ ((ManifoldTotalSpace.homeomorph _ _).symm q).snd⟩ : TotalSpace F V))
     (hσ₀ : ∀ x q, σ x q ≠ 0) (hσz : ∀ (z : Circle) x (q : Q x), σ x (op z • q) = (z : ℂ) • σ x q) :
     realFirstChernClass IB Q = g.realFirstChernClass hI := by

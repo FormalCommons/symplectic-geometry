@@ -497,13 +497,13 @@ the fibrewise map of the normalizations (`SymplecticGeometry.Bundle.normalizedFr
 def normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x)) :
     ManifoldTotalSpace G Q → ManifoldTotalSpace Circle (Fiber ℂ F E ℂ) := fun q ↦
   ManifoldTotalSpace.homeomorph _ _
-    ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+    ⟨f (ManifoldTotalSpace.proj G Q q),
       normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩
 
 theorem normalizedFrameMap_def (f : B' → B) (σ : ∀ x, Q x → E (f x)) :
     normalizedFrameMap (F := F) (G := G) f σ = fun q ↦
       ManifoldTotalSpace.homeomorph _ _
-        ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+        ⟨f (ManifoldTotalSpace.proj G Q q),
           normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩ :=
   (rfl)
 
@@ -516,6 +516,8 @@ theorem normalizedFrameMap_homeomorph (f : B' → B) (σ : ∀ x, Q x → E (f x
       ManifoldTotalSpace.homeomorph _ _ ⟨f p.proj, normalizedFrame (σ _ p.snd)⟩ := by
   rw [normalizedFrameMap_def]
   beta_reduce
+  -- The fibre point depends on the base point: expose both to rewrite them together.
+  unfold ManifoldTotalSpace.proj
   rw [Homeomorph.symm_apply_apply]
 
 /-- Read in the total space of the frame bundle, `normalizedFrameMap f σ` sends `q` over `x` to
@@ -524,7 +526,7 @@ the frame `normalizedFrame (σ x q)` over `f x`. -/
 theorem homeomorph_symm_normalizedFrameMap (f : B' → B) (σ : ∀ x, Q x → E (f x))
     (q : ManifoldTotalSpace G Q) :
     (ManifoldTotalSpace.homeomorph _ _).symm (normalizedFrameMap (F := F) f σ q) =
-      ⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+      ⟨f (ManifoldTotalSpace.proj G Q q),
         normalizedFrame (σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd)⟩ := by
   rw [normalizedFrameMap_def]
   beta_reduce
@@ -817,13 +819,11 @@ theorem contMDiffOn_real_inner_smul_frame_one {U : Set B} (hU : IsOpen U)
       (fun x ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨x, τ x⟩) U) (c : ℂ) :
     ContMDiffOn (I.prod (𝓡 1)) 𝓘(ℝ) n
       (fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
-        ⟪c • (τ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj).frame 1,
+        ⟪c • (τ (ManifoldTotalSpace.proj _ _ φ)).frame 1,
           ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1⟫_ℝ)
-      ((fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
-        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) ⁻¹' U) := by
+      (ManifoldTotalSpace.proj Circle (Fiber ℂ F V ℂ) ⁻¹' U) := by
   have hp : ContMDiff (I.prod (𝓡 1)) I n
-      (fun φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
-        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) :=
+      (ManifoldTotalSpace.proj Circle (Fiber ℂ F V ℂ)) :=
     ManifoldTotalSpace.contMDiff_proj _ _ _ I (𝓡 1)
   have hu := (contMDiffOn_circleFiber_iff (b := id) hU τ).1 hτ
   exact ((contMDiffOn_const (c := c)).smul_totalSpace hu |>.comp hp.contMDiffOn
@@ -856,7 +856,7 @@ to that of `V` and has no zero, then `normalizedFrameMap f σ` is `C^n` from the
 to the smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber`. -/
 theorem contMDiff_normalizedFrameMap {f : B' → B} {σ : ∀ x, Q x → V (f x)}
     (hσ : ContMDiff (IM.prod IG) (I.prod 𝓘(ℝ, F)) n fun q : ManifoldTotalSpace G Q ↦
-      (⟨f ((ManifoldTotalSpace.homeomorph G Q).symm q).proj,
+      (⟨f (ManifoldTotalSpace.proj G Q q),
         σ _ ((ManifoldTotalSpace.homeomorph G Q).symm q).snd⟩ : TotalSpace F V))
     (hσ₀ : ∀ x q, σ x q ≠ 0) :
     ContMDiff (IM.prod IG) (I.prod (𝓡 1)) n (normalizedFrameMap (F := F) (G := G) f σ) := by

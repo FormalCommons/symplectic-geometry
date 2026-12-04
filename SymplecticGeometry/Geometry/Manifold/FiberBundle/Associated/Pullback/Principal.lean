@@ -164,14 +164,14 @@ the charted total spaces: it sends `(x, v)` to the class `AssociatedBundle.mk G 
 `p` of the total space of `P` that `x` stands for, read in the charted total space of `P ×_G F`. -/
 def chartedMk (x : ManifoldTotalSpace G P × F) : ManifoldTotalSpace F (AssociatedBundle G P F) :=
   ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-    ⟨((ManifoldTotalSpace.homeomorph G P).symm x.1).proj,
+    ⟨ManifoldTotalSpace.proj G P x.1,
       mk G ((ManifoldTotalSpace.homeomorph G P).symm x.1).snd x.2⟩
 
 /-- The quotient map written out through `TauCeti.ManifoldTotalSpace.homeomorph`. -/
 theorem chartedMk_apply (x : ManifoldTotalSpace G P × F) :
     chartedMk G F P x =
       ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-        ⟨((ManifoldTotalSpace.homeomorph G P).symm x.1).proj,
+        ⟨ManifoldTotalSpace.proj G P x.1,
           mk G ((ManifoldTotalSpace.homeomorph G P).symm x.1).snd x.2⟩ := (rfl)
 
 /-- The quotient map at a point `p` of the total space of `P` is the class `[p, v]`. -/
@@ -179,14 +179,17 @@ theorem chartedMk_apply (x : ManifoldTotalSpace G P × F) :
 theorem chartedMk_homeomorph (p : TotalSpace G P) (v : F) :
     chartedMk G F P (ManifoldTotalSpace.homeomorph G P p, v) =
       ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨p.proj, mk G p.snd v⟩ := by
-  rw [chartedMk_apply, Homeomorph.symm_apply_apply]
+  rw [chartedMk_apply]
+  -- The fibre point depends on the base point: expose both to rewrite them together.
+  unfold ManifoldTotalSpace.proj
+  rw [Homeomorph.symm_apply_apply]
 
 /-- Read in the total space of `P ×_G F`, the quotient map sends `(x, v)` to the class of
 `(p, v)`, for the point `p` of the total space of `P` that `x` stands for. -/
 @[simp]
 theorem homeomorph_symm_chartedMk (x : ManifoldTotalSpace G P × F) :
     (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm (chartedMk G F P x) =
-      ⟨((ManifoldTotalSpace.homeomorph G P).symm x.1).proj,
+      ⟨ManifoldTotalSpace.proj G P x.1,
         mk G ((ManifoldTotalSpace.homeomorph G P).symm x.1).snd x.2⟩ := by
   rw [chartedMk_apply, Homeomorph.symm_apply_apply]
 
@@ -236,7 +239,10 @@ theorem surjective_chartedMk : Function.Surjective (chartedMk G F P) := by
 /-- **The quotient map is invariant under the diagonal action**: `[x · g, g⁻¹ • v] = [x, v]`. -/
 theorem chartedMk_op_smul_inv_smul (g : G) (x : ManifoldTotalSpace G P × F) :
     chartedMk G F P (op g • x.1, g⁻¹ • x.2) = chartedMk G F P x := by
-  rw [chartedMk_apply, chartedMk_apply, ManifoldTotalSpace.homeomorph_symm_smul, mk_smul_inv_smul]
+  rw [chartedMk_apply, chartedMk_apply]
+  -- The fibre point depends on the base point: expose both to rewrite them together.
+  unfold ManifoldTotalSpace.proj
+  rw [ManifoldTotalSpace.homeomorph_symm_smul, mk_smul_inv_smul]
 
 omit [ContinuousSMul G F] in
 /-- The diagonal action `(x, v) ↦ (x · g, g⁻¹ • v)` of `g : G` on `P × F` is `C^n`. -/
@@ -409,7 +415,7 @@ theorem pullbackProjDiffeomorph_symm_apply (z : ManifoldTotalSpace G Q) :
 theorem pullbackProjDiffeomorph_symm_snd_eq_iff (z : ManifoldTotalSpace G Q) (w : F) :
     ((pullbackProjDiffeomorph n IB IG IF).symm z).2 = w ↔
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm
-          ((ManifoldTotalSpace.homeomorph G Q).symm z).proj =
+          (ManifoldTotalSpace.proj G Q z) =
         ⟨(Pullback.lift πM ((ManifoldTotalSpace.homeomorph G Q).symm z)).proj,
           mk G (Pullback.lift πM ((ManifoldTotalSpace.homeomorph G Q).symm z)).snd w⟩ := by
   rw [pullbackProjDiffeomorph_symm_apply, sectionFunction_pullbackProjSection_eq_iff]

@@ -39,6 +39,13 @@ by a function in an extended chart of `M`, for the norms of a continuous Riemann
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
   if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
+* `SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`:
+  on a complex manifold, for `h` holomorphic at `x` with values in a complex normed space,
+  `∂bar (G ∘ h) x v = conjWirtingerDeriv G (h x) (dh_x v)`; for instance for a holomorphic
+  chart. It composes Tau Ceti's `TauCeti.dbarFunction_comp_of_isPseudoholomorphicAt` with
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
+  counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
+  the holomorphic map goes the other way.
 * `SmoothAlmostComplexStructure.norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le`: for `g`
   holomorphic from a complex normed space into a complex manifold `M` with a Riemannian metric,
   with `‖dg z w‖ ≤ b * ‖w‖`, `‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖∂bar f (g z)‖ * b`. It is Tau
@@ -99,6 +106,30 @@ theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
     (κ : ℝ) : κ * ‖J.delFunction f a‖ ≤ ‖J.dbarFunction f a‖ := by
   rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
   exact ContinuousLinearMap.opNorm_nonneg _
+
+section ComplexManifold
+
+open scoped TauCeti.ComplexManifold
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSpace M]
+  [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] {E' F : Type*} [NormedAddCommGroup E']
+  [NormedSpace ℂ E'] [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+/-- On a complex manifold `M`, with its own almost complex structure, let `h : M → E'` be
+holomorphic at `x`, with values in a complex normed space, and `G : E' → F` real differentiable
+at `h x`. Then `∂bar (G ∘ h)` at `x`, evaluated on `v`, is the conjugate Wirtinger derivative of
+`G` at `h x` in the direction `dh_x v`. This applies to a holomorphic chart of `M`. -/
+theorem dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt {h : M → E'} {x : M}
+    (hh : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E') h x) {G : E' → F}
+    (hG : DifferentiableAt ℝ G (h x)) (v : TangentSpace 𝓘(ℝ, E) x) :
+    (ofComplexManifold E M).dbarFunction (G ∘ h) x v =
+      conjWirtingerDeriv G (h x) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') h x v) := by
+  rw [dbarFunction_comp_of_isPseudoholomorphicAt
+    (isPseudoholomorphicAt_ofComplexManifold_iff.2 hh) hG.mdifferentiableAt,
+    ContinuousLinearMap.comp_apply]
+  exact dbarFunction_ofComplexManifold_self_apply G (h x) _
+
+end ComplexManifold
 
 section Chart
 

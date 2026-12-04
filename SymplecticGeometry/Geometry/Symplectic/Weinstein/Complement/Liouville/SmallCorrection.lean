@@ -380,9 +380,9 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        TotalSpace.mk' (PowerModel k) (f (ManifoldTotalSpace.proj _ _ φ))
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ φ)
             (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
     {U : Set M}
     (hU : U ∈ nhdsSet (range fun b ↦ Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)))

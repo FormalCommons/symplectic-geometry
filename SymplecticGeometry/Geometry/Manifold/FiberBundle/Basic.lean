@@ -125,7 +125,7 @@ variable (n F E IB IF) in
 -- Exposed so that the fibre of a bundle pulled back along it over `x` is, by definition, the
 -- fibre over the projection of `x`.
 @[expose] def projContMDiffMap : C^n⟮IB.prod IF, ManifoldTotalSpace F E; IB, B⟯ :=
-  ⟨fun x ↦ ((homeomorph F E).symm x).proj, contMDiff_proj n F E IB IF⟩
+  ⟨proj F E, contMDiff_proj n F E IB IF⟩
 
 /-- The `C^n` projection is Tau Ceti's projection `TauCeti.ManifoldTotalSpace.proj F E`, a
 reducible abbreviation of `fun x ↦ ((homeomorph F E).symm x).proj`. This is the library's simp
