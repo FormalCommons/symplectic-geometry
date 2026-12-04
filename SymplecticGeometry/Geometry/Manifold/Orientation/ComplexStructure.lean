@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentB
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import TauCeti.Topology.VectorBundle.Complex.Orientation
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 
 /-!
 # The orientation of a manifold given by a complex structure on its tangent bundle

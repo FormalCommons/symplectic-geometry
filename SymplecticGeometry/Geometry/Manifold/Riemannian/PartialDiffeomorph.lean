@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.ChartGram
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
@@ -16,8 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Topology.Order.Compact
 
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set

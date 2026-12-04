@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Basic
 
 /-!
 # Smooth linear actions on projective space

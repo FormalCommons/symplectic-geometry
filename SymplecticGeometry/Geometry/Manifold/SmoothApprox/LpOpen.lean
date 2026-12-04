@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Indicator
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.Dense
 import TauCeti.Geometry.Manifold.SmoothApprox.Lp

@@ -7,11 +7,9 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
-public import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.LinearAlgebra.Projectivization.BaseChange
 import TauCeti.Geometry.Manifold.Submersion.Descent
-import TauCeti.Topology.Algebra.Projectivization
 
 /-!
 # Real projective space inside complex projective space

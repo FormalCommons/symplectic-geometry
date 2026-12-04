@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
-import Mathlib.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.PartialDiffeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import TauCeti.Geometry.Manifold.Instances.OpenBall.Diffeomorph

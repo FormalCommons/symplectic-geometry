@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.PointFiber
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.ZeroDim
 public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalHomologyRestriction

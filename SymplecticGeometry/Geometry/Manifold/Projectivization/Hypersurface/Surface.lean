@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PoincareDuality
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 
 import SymplecticGeometry.Algebra.Module.IntSMul
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty
@@ -15,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.BettiN
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.EulerCharacteristic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.ChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Degree
-import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # Smooth surfaces in `ℂℙ³`

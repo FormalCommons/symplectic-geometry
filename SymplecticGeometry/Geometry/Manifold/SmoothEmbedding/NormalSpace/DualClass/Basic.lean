@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoefficients
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
 public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 

@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Topology.Instances.AddCircle.Real
-public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 public import TauCeti.AlgebraicTopology.FundamentalGroup.WedgeSum
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 import SymplecticGeometry.Topology.WedgeSum

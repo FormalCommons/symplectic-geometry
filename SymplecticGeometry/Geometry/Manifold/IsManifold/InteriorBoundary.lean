@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 import TauCeti.Geometry.Manifold.Boundary.Basic
 

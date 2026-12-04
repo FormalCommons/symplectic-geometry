@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField.OrbitMap
 public import TauCeti.Geometry.Manifold.GroupAction.Orbit
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod

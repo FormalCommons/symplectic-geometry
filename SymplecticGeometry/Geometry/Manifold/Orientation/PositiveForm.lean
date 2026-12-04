@@ -5,12 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Orientation.TopForm
-public import Mathlib.Analysis.Convex.Basic
-import TauCeti.LinearAlgebra.Orientation.Basis
-import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!

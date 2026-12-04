@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Genus
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedTorus
-public import TauCeti.Topology.Homotopy.Path
-import Mathlib.Analysis.Convex.PathConnected
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.FundamentalGroup
-import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Sphere
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Restrict
 import TauCeti.Geometry.Manifold.Connected

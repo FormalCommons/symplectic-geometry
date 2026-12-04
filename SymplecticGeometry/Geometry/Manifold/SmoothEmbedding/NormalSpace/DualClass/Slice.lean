@@ -10,8 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.T
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Topology.VectorBundle.Thom.FiberCoordinate
 public import TauCeti.Geometry.Manifold.LocallyContractible
-public import TauCeti.Topology.VectorBundle.MayerVietoris.DirectedUnion
-public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 

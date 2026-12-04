@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.RegularValue
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 # Regular points of a product of maps

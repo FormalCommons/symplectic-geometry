@@ -7,17 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
-public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Sphere.RiemannSphere
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.HolomorphicSphere
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
 /-!
 # The Fubini–Study form of `ℂP¹`: affine formula, stereographic coordinates, area of lines

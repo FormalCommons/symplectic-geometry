@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 import SymplecticGeometry.Data.Set.Image
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Slice charts in which a locally flat embedding of `ℝ` is a monotone line

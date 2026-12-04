@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
-public import TauCeti.LinearAlgebra.Projectivization.AffineChart
 
 /-!
 # The coordinate points of the complex projective line
