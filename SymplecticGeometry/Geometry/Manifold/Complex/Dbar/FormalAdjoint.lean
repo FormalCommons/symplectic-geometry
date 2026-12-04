@@ -174,11 +174,20 @@ smooth function `u` along `X`: its value at `x` is `du_x(X x)`. -/
 theorem complexify_vectorFieldDerivation_apply
     (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (u : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (x : M) :
     Derivation.complexify (vectorFieldDerivation X) u x = mvfderiv I u x (X x) := by
-  apply Complex.ext <;>
-  simp [ContMDiffMap.mvfderiv_re u (by simp : (∞ : ℕ∞ω) ≠ 0),
-    ContMDiffMap.mvfderiv_im u (by simp : (∞ : ℕ∞ω) ≠ 0)]
-  · exact reCLM_apply _
-  · exact imCLM_apply _
+  have h : (∞ : ℕ∞ω) ≠ 0 := by simp
+  apply Complex.ext
+  · simp only [Derivation.complexify_apply, ContMDiffMap.coe_add, Pi.add_apply,
+      ContMDiffMap.ofReal_apply, ContMDiffSection.vectorFieldDerivation_apply_apply,
+      ContMDiffMap.mvfderiv_re u h, ContinuousLinearMap.comp_apply,
+      ContMDiffMap.complex_smul_apply, ContMDiffMap.mvfderiv_im u h, add_re, ofReal_re, mul_re,
+      I_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self, add_zero]
+    exact reCLM_apply _
+  · simp only [Derivation.complexify_apply, ContMDiffMap.coe_add, Pi.add_apply,
+      ContMDiffMap.ofReal_apply, ContMDiffSection.vectorFieldDerivation_apply_apply,
+      ContMDiffMap.mvfderiv_re u h, ContinuousLinearMap.comp_apply,
+      ContMDiffMap.complex_smul_apply, ContMDiffMap.mvfderiv_im u h, add_im, ofReal_im, mul_im,
+      I_re, mul_zero, I_im, ofReal_re, one_mul, zero_add]
+    exact imCLM_apply _
 
 end TauCeti
 
@@ -342,8 +351,10 @@ theorem tsupport_dbarFormalAdjoint_subset (ψ : C^∞⟮I, M; ℝ⟯) (f : Smoot
   refine closure_minimal (fun x hx ↦ by_contra fun h ↦ hx ?_) (isClosed_tsupport _)
   have hA := fun hA ↦ h (J.tsupport_dbarAdjointFieldRe_subset f hA)
   have hB := fun hB ↦ h (J.tsupport_dbarAdjointFieldIm_subset f hB)
-  have hA0 : (J.dbarAdjointFieldRe f x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hA
-  have hB0 : (J.dbarAdjointFieldIm f x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hB
+  have hA0 : (J.dbarAdjointFieldRe f x : TangentSpace I x) = 0 :=
+    image_eq_zero_of_notMem_tsupport hA
+  have hB0 : (J.dbarAdjointFieldIm f x : TangentSpace I x) = 0 :=
+    image_eq_zero_of_notMem_tsupport hB
   rw [dbarFormalAdjoint_apply, hA0, hB0, map_zero,
     Manifold.divergence_eq_zero_of_notMem_tsupport I hA,
     Manifold.divergence_eq_zero_of_notMem_tsupport I hB]
