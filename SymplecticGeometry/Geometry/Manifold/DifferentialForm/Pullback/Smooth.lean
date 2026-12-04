@@ -72,7 +72,9 @@ Pulling a smooth form of positive degree back along a constant map gives the zer
 `y ↦ (b, y)` of the pullback of such a form along the projection `M × M' → M` is zero
 (`TauCeti.SmoothForm.mpullback_prodMk_mpullback_fst`), so adding such a pullback to a form on
 `M × M'` leaves its slice `y ↦ (b, y)` unchanged
-(`TauCeti.SmoothForm.mpullback_prodMk_add_mpullback_fst`).
+(`TauCeti.SmoothForm.mpullback_prodMk_add_mpullback_fst`). On vectors `v i` at `y`, the slice
+`y ↦ (b, y)` of a smooth form `φ` on `M × M'` is `φ` at `(b, y)` on the vectors `(0, v i)`
+(`TauCeti.SmoothForm.mpullback_prodMk_apply`).
 
 For a map `f : M × M₂ → M'`, the slice `z ↦ f (s, z)` is `f` composed with the inclusion
 `z ↦ (s, z)`, whose differential is `w ↦ (0, w)`
@@ -132,6 +134,8 @@ under translation by `c`, so is the pullback along `u` of every form
 * `TauCeti.SmoothForm.mpullback_prodMk_add_mpullback_fst`: adding the pullback of a smooth
   `(k + 1)`-form along `Prod.fst` to a smooth form on `M × M'` does not change its slice
   `y ↦ (b, y)`.
+* `TauCeti.SmoothForm.mpullback_prodMk_apply`: the slice `y ↦ (b, y)` of a smooth form on
+  `M × M'` takes at `y` the value of the form at `(b, y)` on the vectors `(0, v i)`.
 * `TauCeti.mpullback_comp_prodMk_apply`: the pullback along a slice `z ↦ f (s, z)` of a map on a
   product, as the pullback along `f` on the vectors `(0, m i)`.
 * `TauCeti.mpullback_comp_prodMk_apply_modelSpace`: the same, for a map on a product of normed
@@ -405,6 +409,15 @@ theorem mpullback_prodMk_add_mpullback_fst (b : M) (τ : SmoothForm (I.prod I') 
   have h := congrArg Subtype.val (mpullback_prodMk_mpullback_fst (I' := I') (M' := M') b γ)
   rw [coe_mpullback, ZeroMemClass.coe_zero] at h
   rw [Submodule.coe_add, TauCeti.mpullback_add, h, add_zero]
+
+/-- The slice `y ↦ (b, y)` of a smooth form `φ` on `M × M'` takes at `y`, on vectors `v i`, the
+value of `φ` at `(b, y)` on the vectors `(0, v i)`. -/
+theorem mpullback_prodMk_apply (b : M) (φ : SmoothForm (I.prod I') (M × M') F k) (y : M')
+    (v : Fin k → TangentSpace I' y) :
+    (mpullback (Prod.mk b : M' → M × M') (contMDiff_const.prodMk contMDiff_id) φ).val y v =
+      φ.val (b, y) fun i ↦ (((0 : E), v i) : TangentSpace (I.prod I') (b, y)) := by
+  rw [mpullback_apply]
+  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_right_apply (v i))
 
 /-- Let `γ : E → M'` be a smooth map from a normed space. Evaluating a smooth `k`-form `η` at
 `γ y` on the images under `dγ_y` of fixed vectors `v i` gives a smooth function of `y`. -/
