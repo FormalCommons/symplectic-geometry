@@ -14931,7 +14931,16 @@ disc of `ι 0` off `φ̂` itself.
    and the level `c > 0` of 14d20a.
 5. `ε₀ > 0`, any; then `δ'' ∈ (0, min δ₁ c)` such that `ψ` is strictly
    plurisubharmonic on an open set around `{ψ ≤ h δ''}` (`{ψ ≤ 0}` is
-   compact here).
+   compact here), and such that `f₁` has no critical point in
+   `f₁ ⁻¹' Ioc 0 δ''`. For the latter, apply Tau Ceti's
+   `TauCeti.exists_mem_Ioc_forall_notMem_criticalPoints` to `f₁` with
+   `a = 0` and `b = δ₀`, and take `δ''` below the `a'` it gives. Its
+   hypotheses hold: `f₁ = φ` off `U` (`ψ = h ∘ φ` near each point off
+   `U`, and `h` is injective), so `f₁ ⁻¹' Icc 0 δ₀` is a closed subset of
+   the compact `closure U ∪ φ ⁻¹' Iic δ₀`; and `0` is a regular value of
+   `f₁`, since `ψ = h ∘ f₁` has the critical points of `f₁`
+   (`TauCeti.mem_criticalPoints_scalar_comp_iff`, `h' > 0`), `h 0 = 0`
+   and `0` is a regular value of `ψ`.
 6. `δ₃ ∈ (0, δ'')`, then `A` large: `A * h a₀ < a₀ + ε₀`;
    `A * h (-δ₃) - 2 * ε₀ < inf φ̂ - ε₀` and
    `A * h δ₃ - 2 * ε₀ > sup φ̂ + ε₀`, both over the closure of `D'`, so
@@ -14970,8 +14979,10 @@ case split of *Step 7 of 14d20* (14d20a):
   bounds of 14d20a.
 
 A critical point of `φ̂` is `ι 0`, where `ψ' = φ̂` near it, or one of `φ`
-in `{φ < 0}`; a critical point of `S` with `S ≤ c₀` is one of `f₁` in
-`{f₁ < c}`, so `ι 0` or one of `φ` near which `f₁ = φ` (14d20a). By the
+in `{φ < 0}`; a critical point `x` of `S` with `S ≤ c₀` is one of `f₁`
+with `f₁ x ≤ δ''`. By step 5 then `f₁ x ≤ 0`, that is `ψ x ≤ 0`, and
+14d20a, which describes the critical points of `ψ` only on `{ψ ≤ 0}`,
+makes `x` either `ι 0` or a critical point of `φ` near which `f₁ = φ`. By the
 choice of `U` in step 3, such critical points of `φ` lie off the
 closure of `U`, where `ψ' = κ̃ ∘ φ` near them. Their values are
 `κ̃ (φ x) < 0 < c₀`, and `ψ' (ι 0) = φ̂ (ι 0) < c₀`, so `c₀` is regular.
