@@ -13411,7 +13411,8 @@ containing `ι '' closedBall 0 1`:
     image of `closedBall 0 1`, its tangent images are those of `ι`, and
     `IsJOrthogonallyAttached E φ (ι ∘ σ)`. The radial derivative of `τ`
     on the sphere is fixed by `mvfderiv_mfderiv_self_neg`, and the
-    building issue keeps `‖x‖ τ x` increasing along each ray.
+    building issue keeps `‖x‖ τ x` increasing along each ray, and the
+    statement gives this as `∀ x, 0 < τ x + fderiv ℝ τ x x`.
   - `IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker` (14d18):
     for `ι : EuclideanSpace ℝ (Fin k) → M` as in 14d9, `φ` smooth and
     `IsJOrthogonallyAttached E φ ι`, there is a frame `A` with every
@@ -13433,12 +13434,14 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19): let `φ` be
     smooth and strictly plurisubharmonic at every point of
     `{x | φ x ≤ 0}`, `ι` a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `O ⊇ range ι` and
-    `U ⊇ ι '' sphere 0 1` open, and `2 ≤ N`. There are `σ` as in
+    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `C` and `hC` as in
+    *The chart before the open set*, `O ⊇ range ι` open, and `2 ≤ N`.
+    There are `σ` as in
     `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`;
     `Φ` from `exists_modelChart` for `ι ∘ σ`,
     `O`, `N` and the frame of `exists_complexFrame_mfderiv_ker` for
-    `ι ∘ σ`; open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
+    `ι ∘ σ`, with `dΦ 0 (0, w) ∈ C`; and then, for every open
+    `U ⊇ ι '' sphere 0 1`, open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
     `θ : M → ℝ` with `θ = modelLevel k m ∘ Φ.symm` on `V`,
     `θ =ᶠ[𝓝 x] φ` for every `x ∉ W`, `θ x` between `φ x` and
     `modelLevel k m (Φ.symm x)` on `W`, `θ` strictly plurisubharmonic at
@@ -15138,8 +15141,7 @@ there is #13651's. Then:
   ```lean
   theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet
       (hW : IsWeinsteinStructure ω X f) (hW' : IsWeinsteinStructure ω' X' f') {p : M}
-      (hp : X p = 0) (hX : ∀ x ∈ hW.flow.stableSet p, X' x = X x)
-      (hXp : ∀ᶠ x in 𝓝 p, X' x = X x) :
+      (hX : EqOn X' X (hW.flow.stableSet p)) (hXp : X' =ᶠ[𝓝 p] X) :
       hW'.flow.stableSet p = hW.flow.stableSet p
   ```
 
@@ -15922,11 +15924,12 @@ agree (forms pulled back by `Subtype.val`).
   18d before 18f, and 18f does not build on 18d (point 5). No
   hypothesis on `f'` at `p` is needed: near `p` it is `f`.
 
-  *The statement.* With these hypotheses and `0 < ε`, the theorem
+  *The statement.* With these hypotheses, a compact `L ⊆ N` and
+  `0 < ε`, the theorem
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
   gives families `ωt`, `Xt`, `ft`, a compact `C ⊆ U` and opens `N'`,
-  `U'` with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`, `Δ ⊆ U'` and
-  `U' ⊆ U`, such that
+  `U'` with `L ⊆ N'`, `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`,
+  `Δ ⊆ U'` and `U' ⊆ U`, such that
   - `IsWeinsteinHomotopy ωt Xt ft`, with `ωt 0 = ω`, `Xt 0 = X`,
     `ft 0 = f`;
   - for every `t` and every `x ∈ Cᶜ ∪ N'`: `(ωt t).val x = ω.val x`,
@@ -15935,6 +15938,7 @@ agree (forms pulled back by `Subtype.val`).
   - the restrictions of `ωt 1`, `Xt 1`, `ft 1` to `U'` equal those of
     `ω'`, `X'`, `f'` to `U'`;
   - if `ω' = ω|U`, then `ωt t = ω` for every `t`;
+  - `∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`;
   - the barriers of *Barriers*, with the set `f '' Δ` in place of a
     value: `ft t '' C ⊆ thickening ε (f '' Δ)` for every `t`, and
     `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' Δ) →
