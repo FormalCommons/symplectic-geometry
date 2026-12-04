@@ -93,6 +93,8 @@ itself it is integrable.
   open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
   accepts partial diffeomorphisms into another normed space whose sources need not lie in `U`.
+* `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen`: integrability passes to
+  every open set.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_le`: integrability on an open
   set passes to every smaller open set; by
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_eqOn`, it depends only on
@@ -383,6 +385,14 @@ theorem IsIntegrable.restrictOpen_of_eqOn {J' : SmoothAlmostComplexStructure I M
   refine J'.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun x hx ↦ ?_
   obtain ⟨ψ, J₀, hxψ, hψU, hψ⟩ := hJ.exists_partialDiffeomorph_of_restrictOpen hx
   exact ⟨ψ, J₀, hxψ, fun y hy v ↦ by rw [← h y (hψU hy), hψ y hy]⟩
+
+variable {J} in
+/-- **Integrability passes to open sets.** If `J` is integrable, then so is its restriction to
+every open set. -/
+theorem IsIntegrable.restrictOpen (hJ : J.IsIntegrable) (U : Opens M) :
+    (J.restrictOpen U).IsIntegrable :=
+  J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph fun x _ ↦
+    J.isIntegrable_iff_mfderiv.1 hJ x
 
 /-- **Integrability on a union of open sets.** If the restriction of `J` to each of a family of
 open sets is integrable, then so is its restriction to their union. -/
