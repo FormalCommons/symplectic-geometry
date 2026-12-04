@@ -8,8 +8,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Hessian
-import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 
@@ -61,10 +61,8 @@ its smoothness and critical Hessian are read off from the normal-quadratic state
 To make a normal quadratic global, multiply it by a smooth bump function at `f x` supported
 where it is `C^n`, which needs `N` Hausdorff with a finite-dimensional model and `n ≤ ∞`; the
 product agrees with the normal quadratic near `f y` for `y` near `x`
-(`Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`),
-as in
-`Manifold.IsSmoothEmbedding.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`
-of `Geometry/Manifold/Complex/JConvex/TotallyReal.lean`.
+(`Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`,
+by `ContMDiffOn.exists_contMDiff_eventuallyEq` of `Geometry/Manifold/BumpFunction.lean`).
 
 The set-level statement follows the proof of Tau Ceti's
 `TauCeti.exists_contMDiffOn_isSliceChart_of_isEmbedding_of_isImmersionAtOfComplement`, but
@@ -344,19 +342,12 @@ theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensio
   have hSo : IsOpen S :=
     h.codChart.isOpen_extend_preimage (hU.preimage (continuous_fst.comp h.equiv.symm.continuous))
   have hxS : f x ∈ S := ⟨h.mem_codChart_source, hxU⟩
-  -- A bump function at `f x` supported in `S`, where the normal quadratic is `C^n`.
-  obtain ⟨b, hbS⟩ := ((SmoothBumpFunction.nhds_basis_tsupport (I := J) (f x)).mem_iff.1
-    (hSo.mem_nhds hxS)).imp fun _ h ↦ h.2
+  -- Cut the normal quadratic, which is `C^n` on `S`, off near `f x`.
   have hP : ContMDiffOn J 𝓘(ℝ) n P S := h.contMDiffOn_bilin_snd hQ
-  refine ⟨⇑b * P, contMDiff_of_tsupport fun p hp ↦ (b.contMDiffAt.of_le hn').mul
-    (hP.contMDiffAt (hSo.mem_nhds (hbS (tsupport_mul_subset_left hp)))), ?_, ?_⟩
-  · filter_upwards [b.eventuallyEq_one] with p hp
-    simp [hp]
-  -- Near `x`, the product agrees with the normal quadratic near `f y`.
-  have hev : ∀ᶠ y in 𝓝 x, ⇑b * P =ᶠ[𝓝 (f y)] P := by
-    filter_upwards [h.continuousAt.eventually b.eventuallyEq_one.eventually_nhds] with y hy
-    filter_upwards [hy] with p hp
-    simp [hp]
+  obtain ⟨G, hG, hGP⟩ := hP.exists_contMDiff_eventuallyEq hn' hSo hxS
+  refine ⟨G, hG, hGP, ?_⟩
+  -- Near `x`, the cut-off agrees with the normal quadratic near `f y`.
+  have hev : ∀ᶠ y in 𝓝 x, G =ᶠ[𝓝 (f y)] P := h.continuousAt.eventually hGP.eventuallyEq_nhds
   filter_upwards [hev, h.continuousAt.preimage_mem_nhds (hSo.mem_nhds hxS),
     h.domChart.open_source.mem_nhds h.mem_domChart_source] with y hy hyS hyd
   have hQ2 : ContDiffAt ℝ 2 Q (h.equiv.symm (h.codChart.extend J (f y))).1 :=

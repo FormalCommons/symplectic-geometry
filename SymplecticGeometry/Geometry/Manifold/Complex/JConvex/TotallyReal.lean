@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 public import TauCeti.Geometry.Symplectic.Lagrangian.TotallyReal
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
+import SymplecticGeometry.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
@@ -461,10 +462,7 @@ theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact [T2Sp
   set ρ : M → ℝ := ∑ y ∈ t, ⇑(b y) * g y with hρ_def
   have hρ (x : M) : ρ x = ∑ y ∈ t, b y x * g y x := by simp [hρ_def]
   have hterm (y : N) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n (⇑(b y) * g y) :=
-    contMDiff_of_tsupport fun x hx ↦
-      have hxU := hbU y (tsupport_mul_subset_left hx)
-      ((b y).contMDiffAt.of_le (WithTop.coe_le_coe.2 le_top)).mul
-        ((hg y).contMDiffAt ((hUo y).mem_nhds hxU))
+    (b y).contMDiff_mul_of_contMDiffOn (WithTop.coe_le_coe.2 le_top) (hUo y) (hbU y) (hg y)
   have hρs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n ρ := contMDiff_finsetSum' fun y _ ↦ hterm y
   have hρ0 (x : M) : 0 ≤ ρ x := by
     rw [hρ]; exact Finset.sum_nonneg fun y _ ↦ mul_nonneg (b y).nonneg (hg0 y x)
