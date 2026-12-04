@@ -13527,8 +13527,9 @@ containing `ι '' closedBall 0 1`:
     and `hC` be as in *The chart before the open set*. There are
     `σ` and `Φ` as `exists_normalForm` gives them for `O = univ` and
     `N = 8`, with `dΦ 0 (0, w) ∈ C`, and then, for every open set `U`
-    containing `ι '' closedBall 0 1`:
-    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U`,
+    containing `ι '' closedBall 0 1` and every open set `U₁` containing
+    `ι '' sphere 0 1`:
+    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U ∩ U₁`,
       with the radial factor `τ`;
       of their properties the statement keeps that `τ` is smooth,
       positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
@@ -13591,7 +13592,7 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `N = 8` and then `U`, so that `Φ` has
+       for `O = univ`, `N = 8` and then `U ∩ U₁`, so that `Φ` has
        `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
@@ -14109,9 +14110,10 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
-    does, and then, for every open `U ⊇ ι '' closedBall 0 1`, the rest
-    of its conclusions. Its steps 2–7 run after `U`, as now. Among the
-    properties of `Ψ` it keeps are the two signs of 14d8g.
+    does, and then, for every open `U ⊇ ι '' closedBall 0 1` and every
+    open `U₁ ⊇ ι '' sphere 0 1`, the rest of its conclusions, with
+    `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7 run after `U`, as now.
+    Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
