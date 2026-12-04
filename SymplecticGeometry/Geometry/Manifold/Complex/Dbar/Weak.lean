@@ -586,7 +586,244 @@ theorem ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero (hΩ : IsOpen 
 
 end Metric
 
--- REST2
+/-! ### The weak `∂̄` operators -/
+
+section Operators
+
+variable [IsManifold 𝓘(ℂ, E) ∞ M]
+
+local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
+  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+
+variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {Ω : Set M}
+  {ψ₁ ψ₂ ψ₃ : M → ℝ}
+
+variable (Ω ψ₁ ψ₂) in
+/-- The graph of the weak `∂̄` from functions to `(0,1)`-forms: the pairs of classes with
+representatives that satisfy the weak equation `HasWeakDbarOn`. -/
+private def weakDbarGraph : Submodule ℂ
+    (Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) ×
+      ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) where
+  carrier := {p | ∃ (u : M → ℂ) (f : RoughForm 𝓘(ℝ, E) M ℂ 1),
+    ⇑p.1 =ᵐ[weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁] u ∧
+    (∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+        (p.2.val x) = f x) ∧
+    HasWeakDbarOn Ω u f}
+  add_mem' := by
+    rintro ⟨u₁, f₁⟩ ⟨u₂, f₂⟩ ⟨u, f, hu, hf, h⟩ ⟨u', f', hu', hf', h'⟩
+    refine ⟨u + u', f + f', (Lp.coeFn_add _ _).trans (hu.add hu'), ?_, h.add h'⟩
+    filter_upwards [hf, hf', TauCeti.LpSection.coeFn_add f₁.val
+      f₂.val] with x h₁ h₂ h₃
+    simp only [Prod.snd_add, Submodule.coe_add, h₃, map_add, h₁, h₂, Pi.add_apply]
+  zero_mem' := by
+    refine ⟨0, 0, Lp.coeFn_zero _ _ _, ?_, hasWeakDbarOn_zero⟩
+    filter_upwards [TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 1)]→L[ℝ] ℂ)
+      (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 1)) (p := 2)
+      (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)] with x hx
+    simp [hx]
+  smul_mem' := by
+    rintro c ⟨u₁, f₁⟩ ⟨u, f, hu, hf, h⟩
+    refine ⟨c • u, c • f, (Lp.coeFn_smul _ _).trans (hu.const_smul c), ?_, h.const_smul c⟩
+    filter_upwards [hf, TauCeti.LpSection.coeFn_smul
+      (f := f₁.val) c] with x h₁ h₂
+    simp only [Prod.smul_snd, Submodule.coe_smul, h₂, map_smul, h₁, Pi.smul_apply]
+
+variable (Ω ψ₂ ψ₃) in
+/-- The graph of the weak `∂̄` from `(0,1)`-forms to `(0,2)`-forms: the pairs of classes with
+representatives that satisfy the weak equation `HasWeakDbarOneOn`. -/
+private def weakDbarOneGraph : Submodule ℂ
+    (ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) ×
+      ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)) where
+  carrier := {p | ∃ (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (h : RoughForm 𝓘(ℝ, E) M ℂ 2),
+    (∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+        (p.1.val x) = f x) ∧
+    (∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+        (p.2.val x) = h x) ∧
+    HasWeakDbarOneOn Ω f h}
+  add_mem' := by
+    rintro ⟨f₁, h₁⟩ ⟨f₂, h₂⟩ ⟨f, h, hf, hh, H⟩ ⟨f', h', hf', hh', H'⟩
+    refine ⟨f + f', h + h', ?_, ?_, H.add H'⟩
+    · filter_upwards [hf, hf', TauCeti.LpSection.coeFn_add
+        f₁.val f₂.val] with x e₁ e₂ e₃
+      simp only [Prod.fst_add, Submodule.coe_add, e₃, map_add, e₁, e₂, Pi.add_apply]
+    · filter_upwards [hh, hh', TauCeti.LpSection.coeFn_add
+        h₁.val h₂.val] with x e₁ e₂ e₃
+      simp only [Prod.snd_add, Submodule.coe_add, e₃, map_add, e₁, e₂, Pi.add_apply]
+  zero_mem' := by
+    refine ⟨0, 0, ?_, ?_, hasWeakDbarOneOn_zero⟩
+    · filter_upwards [TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 1)]→L[ℝ] ℂ)
+        (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 1)) (p := 2)
+        (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)] with x hx
+      simp [hx]
+    · filter_upwards [TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 2)]→L[ℝ] ℂ)
+        (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 2)) (p := 2)
+        (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)] with x hx
+      simp [hx]
+  smul_mem' := by
+    rintro c ⟨f₁, h₁⟩ ⟨f, h, hf, hh, H⟩
+    refine ⟨c • f, c • h, ?_, ?_, H.const_smul c⟩
+    · filter_upwards [hf, TauCeti.LpSection.coeFn_smul
+        (f := f₁.val) c] with x e₁ e₂
+      simp only [Prod.smul_fst, Submodule.coe_smul, e₂, map_smul, e₁, Pi.smul_apply]
+    · filter_upwards [hh, TauCeti.LpSection.coeFn_smul
+        (f := h₁.val) c] with x e₁ e₂
+      simp only [Prod.smul_snd, Submodule.coe_smul, e₂, map_smul, e₁, Pi.smul_apply]
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- A square-integrable form of type `(0,q)` that vanishes almost everywhere on `Ω` is zero. -/
+private theorem ofType_eq_zero_of_ae {q : ℕ} {ψ : M → ℝ}
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 q
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)} {f' : RoughForm 𝓘(ℝ, E) M ℂ (0 + q)}
+    (hf : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + q) x).symm
+        (f.val x) = f' x)
+    (h0 : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω, f' x = 0) : f = 0 := by
+  refine Subtype.ext ((TauCeti.LpSection.ext_iff _ _).2 ?_)
+  filter_upwards [hf, weightedRestrict_absolutelyContinuous.ae_le h0,
+    TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + q)]→L[ℝ] ℂ)
+      (E := WithHermitianGram 𝓘(ℝ, E) M (0 + q)) (p := 2)
+      (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)] with x h₁ h₂ h₃
+  rw [Submodule.coe_zero, h₃]
+  exact (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + q) x).symm.injective
+    (h₁.trans (h₂.trans (map_zero _).symm))
+
+private theorem weakDbarGraph_snd_eq_zero (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
+    ∀ p ∈ weakDbarGraph (E := E) Ω ψ₁ ψ₂, p.1 = 0 → p.2 = 0 := by
+  rintro ⟨u₀, f₀⟩ ⟨u, f, hu, hf, h⟩ (rfl : u₀ = 0)
+  have hu0 : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω, (0 : M → ℂ) x = u x :=
+    (ae_weightedRestrict_iff hψ₁).1 ((Lp.coeFn_zero _ _ _).symm.trans hu)
+  have h' := h.congr_ae hΩ hu0 (ae_of_all _ fun _ ↦ rfl)
+  have hv (v : Fin 1 → E) : v = ![v 0] := funext fun i ↦ by fin_cases i; rfl
+  refine ofType_eq_zero_of_ae hf
+    (ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero hΩ (fun x v ↦ ?_)
+      fun x v θ hθ hθc hθD ↦ ?_)
+  · rw [hv v]
+    exact (h' x (v 0)).2.1
+  · have := (h' x (v 0)).2.2 θ hθ hθc hθD
+    simp only [Pi.zero_apply, zero_mul, integral_zero] at this
+    rw [hv v]
+    exact neg_eq_zero.1 this.symm
+
+private theorem weakDbarOneGraph_snd_eq_zero (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
+    ∀ p ∈ weakDbarOneGraph (E := E) Ω ψ₂ ψ₃, p.1 = 0 → p.2 = 0 := by
+  rintro ⟨f₀, h₀⟩ ⟨f, h, hf, hh, H⟩ (rfl : f₀ = 0)
+  have hf0 : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω,
+      (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) x = f x := by
+    refine (ae_weightedRestrict_iff hψ₂).1 ?_
+    filter_upwards [hf, TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 1)]→L[ℝ] ℂ)
+      (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 1)) (p := 2)
+      (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)] with x h₁ h₂
+    rw [← h₁, Submodule.coe_zero, h₂, map_zero]
+    rfl
+  have H' := H.congr_ae hΩ hf0 (ae_of_all _ fun _ ↦ rfl)
+  have hv (v : Fin 2 → E) : v = ![v 0, v 1] := funext fun i ↦ by fin_cases i <;> rfl
+  refine ofType_eq_zero_of_ae hh
+    (ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero hΩ (fun x v ↦ ?_)
+      fun x v θ hθ hθc hθD ↦ ?_)
+  · rw [hv v]
+    exact (H' x (v 0) (v 1)).2.1
+  · have := (H' x (v 0) (v 1)).2.2 θ hθ hθc hθD
+    simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+      sub_zero, integral_zero] at this
+    rw [hv v]
+    exact neg_eq_zero.1 this.symm
+
+variable (Ω ψ₁ ψ₂) in
+/-- The **weak `∂̄`** from functions to `(0,1)`-forms on an open set `Ω` of a complex manifold
+with a continuous Riemannian metric, between the weighted `L²` spaces of weights `ψ₁` and `ψ₂`
+for the Riemannian volume: the maximal operator, whose graph consists of the pairs `(u, f)` with
+`∂̄u = f` weakly in every chart (`HasWeakDbarOn`, `SymplecticGeometry.mem_graph_weakDbar_iff`).
+It is meaningful for `Ω` open and weights almost everywhere measurable on `Ω`; otherwise its graph
+need not be that of a linear map, and its values are junk. -/
+def weakDbar : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) →ₗ.[ℂ]
+    ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) :=
+  (weakDbarGraph Ω ψ₁ ψ₂).toLinearPMap
+
+variable (Ω ψ₂ ψ₃) in
+/-- The **weak `∂̄`** from `(0,1)`-forms to `(0,2)`-forms on an open set `Ω` of a complex manifold
+with a continuous Riemannian metric, between the weighted `L²` spaces of weights `ψ₂` and `ψ₃`
+for the Riemannian volume: the maximal operator, whose graph consists of the pairs `(f, h)` with
+`∂̄f = h` weakly in every chart (`HasWeakDbarOneOn`,
+`SymplecticGeometry.mem_graph_weakDbarOne_iff`). It is meaningful for `Ω` open and weights almost
+everywhere measurable on `Ω`; otherwise its graph need not be that of a linear map, and its
+values are junk. -/
+def weakDbarOne : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) →ₗ.[ℂ]
+    ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
+  (weakDbarOneGraph Ω ψ₂ ψ₃).toLinearPMap
+
+/-- For `Ω` open and weights almost everywhere measurable on `Ω`, `(u, f)` lies in the graph of
+the weak `∂̄` exactly when `∂̄u = f` weakly in every chart, for the representatives of the
+classes `u` and `f`. -/
+theorem mem_graph_weakDbar_iff (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)} :
+    (u, f) ∈ (weakDbar Ω ψ₁ ψ₂).graph ↔
+      HasWeakDbarOn Ω u fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+        (f.val x) := by
+  rw [weakDbar, Submodule.toLinearPMap_graph_eq _ (weakDbarGraph_snd_eq_zero hΩ hψ₁)]
+  refine ⟨fun ⟨u', f', hu, hf, h⟩ ↦ ?_, fun h ↦ ⟨_, _, ae_eq_refl _, ae_of_all _ fun _ ↦ rfl, h⟩⟩
+  exact h.congr_ae hΩ ((ae_weightedRestrict_iff hψ₁).1 hu) ((ae_weightedRestrict_iff hψ₂).1 hf)
+
+/-- For `Ω` open and weights almost everywhere measurable on `Ω`, `(f, h)` lies in the graph of
+the weak `∂̄` on `(0,1)`-forms exactly when `∂̄f = h` weakly in every chart, for the
+representatives of the classes `f` and `h`. -/
+theorem mem_graph_weakDbarOne_iff (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    {h : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)} :
+    (f, h) ∈ (weakDbarOne Ω ψ₂ ψ₃).graph ↔
+      HasWeakDbarOneOn Ω
+        (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+          (f.val x))
+        fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+          (h.val x) := by
+  rw [weakDbarOne, Submodule.toLinearPMap_graph_eq _ (weakDbarOneGraph_snd_eq_zero hΩ hψ₂)]
+  refine ⟨fun ⟨f', h', hf, hh, H⟩ ↦ ?_,
+    fun H ↦ ⟨_, _, ae_of_all _ fun _ ↦ rfl, ae_of_all _ fun _ ↦ rfl, H⟩⟩
+  exact H.congr_ae hΩ ((ae_weightedRestrict_iff hψ₂).1 hf) ((ae_weightedRestrict_iff hψ₃).1 hh)
+
+/-- **`∂̄ ∂̄ = 0` for the weak operators.** For `Ω` open and weights almost everywhere measurable
+on `Ω`, the range of the weak `∂̄` on functions lies in the kernel of the weak `∂̄` on
+`(0,1)`-forms. -/
+theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
+    (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
+    LinearMap.range (weakDbar (E := E) Ω ψ₁ ψ₂).toFun ≤ (weakDbarOne (E := E) Ω ψ₂ ψ₃).ker := by
+  rintro _ ⟨u, rfl⟩
+  have hu := (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1 ((weakDbar Ω ψ₁ ψ₂).mem_graph u)
+  have h0 : ((weakDbar Ω ψ₁ ψ₂).toFun u, 0) ∈ (weakDbarOne Ω ψ₂ ψ₃).graph := by
+    refine (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2
+      (hu.hasWeakDbarOneOn_zero.congr_ae hΩ (ae_of_all _ fun _ ↦ rfl) ?_)
+    refine (ae_weightedRestrict_iff hψ₃).1 ?_
+    filter_upwards [TauCeti.LpSection.coeFn_zero (𝕜 := ℂ) (F := E [⋀^Fin (0 + 2)]→L[ℝ] ℂ)
+      (E := WithHermitianGram 𝓘(ℝ, E) M (0 + 2)) (p := 2)
+      (μ := weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)] with x hx
+    rw [Submodule.coe_zero, hx, map_zero]
+    rfl
+  obtain ⟨y, hy₁, hy₂⟩ := (LinearPMap.mem_graph_iff _).1 h0
+  exact Submodule.mem_map.2 ⟨y, hy₂, hy₁⟩
+
+end Operators
 
 end WeakDbar
 
