@@ -17434,7 +17434,7 @@ The rows.
   regular for `f∞`, since `f∞` is proper and equals the late functions
   near each of its compact level sets. 400 lines.
 - **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
-  `isCompleteVectorField_rescaledField_exp_comp`: for a smooth field `X`
+  `isCompleteVectorField_rescaledField_exp_comp` (`Liouville/Rescale.lean`): for a smooth field `X`
   and a smooth proper `f` with `0 ≤ df(X)`, the field
   `rescaledField X (exp ∘ f)` is complete, with no completeness of `X`
   assumed; with `rescaledField_exp_comp_apply` (the field is

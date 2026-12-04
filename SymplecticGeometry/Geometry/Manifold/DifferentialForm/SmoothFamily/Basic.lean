@@ -100,8 +100,9 @@ Families live on `N × M`, the parameter first. A form on `M × N` is turned aro
 * `SymplecticGeometry.IsSmoothFamily.contMDiffAt_of_mpullback_family`: the slice section of a
   family is smooth at `(p.1, f p)` when its pullbacks along the maps `f (t, ·)` form a smooth
   family and `q ↦ (q.1, f q)` is a local diffeomorphism at `p`.
-* `SymplecticGeometry.isSmoothFamily_interiorₗ`: the contractions of a two-form with a jointly
-  smooth family of vector fields form a smooth family of one-forms.
+* `SymplecticGeometry.IsSmoothFamily.interiorₗ`, `SymplecticGeometry.isSmoothFamily_interiorₗ`:
+  the contractions of a smooth family of two-forms, or of one two-form, with a jointly smooth
+  family of vector fields form a smooth family of one-forms.
 * `SymplecticGeometry.isSmoothFamily_iff_mpullback_inclusion_sup`: smoothness of a family on
   `U ⊔ V` is smoothness of its restrictions to `U` and to `V`.
 * `TauCeti.SmoothForm.mpullback_prodMap_ofSlices`: the pullback of `ofSlices α hα` along a
@@ -724,20 +725,6 @@ variable {E H M EN HN N : Type*}
   [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
   [TopologicalSpace N] [ChartedSpace HN N] {J : ModelWithCorners ℝ EN HN} [IsManifold J 1 N]
 
-/-- For a jointly smooth family `X_t`, `t ∈ N`, of vector fields, the contractions `ι_{X_t} σ` of
-a two-form `σ` form a smooth family of one-forms. -/
-theorem isSmoothFamily_interiorₗ (σ : SmoothTwoForm I M)
-    {X : N → Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯}
-    (hX : ContMDiff (J.prod I) I.tangent ∞
-      fun p : N × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)) :
-    IsSmoothFamily J fun t ↦ σ.interiorₗ (X t) := by
-  rw [isSmoothFamily_iff_contMDiff, sliceSection_def]
-  intro p
-  rw [← SmoothForm.contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := Prod.snd)
-    (α := fun q : N × M ↦ σ.interiorₗ (X q.1))]
-  simp only [SmoothTwoForm.degreeOneEquiv_interiorₗ]
-  exact ((σ.contMDiff_flat.comp contMDiff_snd).clm_bundle_apply hX) p
-
 /-- For a smooth family `σ_t` of two-forms and a jointly smooth family `X_t` of vector fields,
 `t ∈ N`, the contractions `ι_{X_t} σ_t` form a smooth family of one-forms. -/
 theorem IsSmoothFamily.interiorₗ {σ : N → SmoothTwoForm I M} (hσ : IsSmoothFamily J σ)
@@ -750,7 +737,17 @@ theorem IsSmoothFamily.interiorₗ {σ : N → SmoothTwoForm I M} (hσ : IsSmoot
   rw [← SmoothForm.contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := Prod.snd)
     (α := fun q : N × M ↦ (σ q.1).interiorₗ (X q.1))]
   simp only [SmoothTwoForm.degreeOneEquiv_interiorₗ]
-  exact (SmoothTwoForm.contMDiffAt_sectionAlong_flat (b := Prod.snd) (hσ p)).clm_bundle_apply (hX p)
+  exact (SmoothTwoForm.contMDiffAt_sectionAlong_flat (b := Prod.snd) (hσ p)).clm_bundle_apply
+    (hX p)
+
+/-- For a jointly smooth family `X_t`, `t ∈ N`, of vector fields, the contractions `ι_{X_t} σ` of
+a two-form `σ` form a smooth family of one-forms. -/
+theorem isSmoothFamily_interiorₗ (σ : SmoothTwoForm I M)
+    {X : N → Cₛ^∞⟮I; E, TangentSpace I (M := M)⟯}
+    (hX : ContMDiff (J.prod I) I.tangent ∞
+      fun p : N × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)) :
+    IsSmoothFamily J fun t ↦ σ.interiorₗ (X t) :=
+  (isSmoothFamily_const σ).interiorₗ hX
 
 end Interior
 

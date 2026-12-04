@@ -31,6 +31,14 @@ a Weinstein structure again, joined to `(ω, X, f)` by a Weinstein homotopy that
   forms are `(1 - t) ω + t d(h λ)`; it starts at `(ω, X, f)` and ends at the rescaled structure.
 * `SymplecticGeometry.IsWeinsteinStructure.areWeinsteinHomotopic_rescale`: the two structures are
   Weinstein homotopic.
+* `SymplecticGeometry.isWeinsteinStructure_rescale_of_isCompleteVectorField`: the rescaling of a
+  triple with every property of a Weinstein structure but completeness, when the rescaled field is
+  complete; both results below and `rescale` are cases of it.
+* `SymplecticGeometry.IsWeinsteinStructure.of_rescale_exp_comp`: for such a triple `(ω, X, f)`,
+  rescaling by `exp ∘ f` gives a Weinstein structure, with no completeness of `X` assumed.
+* `SymplecticGeometry.IsWeinsteinHomotopy.rescale_exp_comp`: rescaling each member of a Weinstein
+  homotopy by `exp ∘ f_t` gives a Weinstein homotopy with the same functions, hence the same
+  regular barriers.
 
 ## Implementation notes
 
@@ -52,11 +60,22 @@ that `SymplecticGeometry.IsWeinsteinHomotopy.refl` provides, is a regular barrie
 homotopy, and homotopies of this kind glue by `SymplecticGeometry.IsWeinsteinHomotopy.trans` at
 any such barrier.
 
+For `h = exp ∘ f` the rescaled field is `(1 + df(X))⁻¹ X`, complete by
+`SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp` since `f` is proper. In a
+homotopy, the factor `(1 + df_t(X_t))⁻¹` is jointly smooth by Tau Ceti's
+`ContMDiff.contMDiff_totalSpaceMk_mvfderiv_uncurry`, and the forms are a smooth family since
+contraction, multiplication by a jointly smooth function and the exterior derivative preserve
+smooth families (`SymplecticGeometry.IsSmoothFamily.interiorₗ`,
+`SymplecticGeometry.IsSmoothFamily.funSMul_family`, `SymplecticGeometry.IsSmoothFamily.mextDeriv`).
+The plan of this rescaling follows the maintainer's addendum on issue #14209.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i), Remark 12.2 (a) and Corollary 12.3 (i): rescaling the Liouville form of a
   Weinstein structure by a positive function that does not decrease along the Liouville field.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Remark 11.16: reparametrizing by the exponential of the function to make the field complete.
 -/
 
 public section

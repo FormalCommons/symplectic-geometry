@@ -45,6 +45,10 @@ field dual to the primitive `h λ` of the rescaled form, and it is a Liouville f
   `rescaledForm_one_sub_smul_one_add_smul`: the rescaled form is linear in `h`, so that
   `t ↦ rescaledForm σ X ((1 - t) • 1 + t • h)` interpolates linearly between `σ` and
   `rescaledForm σ X h`.
+* `SymplecticGeometry.rescaledField_exp_comp_apply`: rescaling by `exp ∘ f` gives the field
+  `(1 + df(X))⁻¹ • X`.
+* `SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp`: for a smooth proper `f` with
+  `df(X) ≥ 0`, that field is complete, whether or not `X` is.
 
 ## Implementation notes
 
@@ -57,12 +61,19 @@ only the Liouville condition enters. Nondegeneracy is proved pointwise on the ke
 on it gives `dh(v) = 0`, hence `v = 0`. The Leibniz rule is Tau Ceti's
 `TauCeti.mextDeriv_fun_smul_apply`.
 
+Along the field rescaled by `exp ∘ f`, the function `f` changes at the rate
+`df(X) / (1 + df(X)) ∈ [0, 1)`, so with `f` proper the field is complete by Tau Ceti's
+`TauCeti.isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le`; the argument is that of
+`SymplecticGeometry.isCompleteVectorField_dCLiouvilleField_exp_comp`.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i) and Remark 12.2 (a): rescaling the Liouville form of a Weinstein structure by a
   positive function. Here only `h + dh(X) ≠ 0` (and `h ≠ 0` for nondegeneracy) is assumed,
   which holds for a positive `h` with `dh(X) ≥ 0`.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Remark 11.16: reparametrizing by the exponential to make the field complete.
 -/
 
 public section
