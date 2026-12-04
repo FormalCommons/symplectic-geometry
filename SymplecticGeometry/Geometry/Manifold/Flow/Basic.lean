@@ -34,6 +34,12 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   `γ` has only a one-sided derivative. The shifted flow line and `γ` are integral curves on the
   preconnected set `[a, ∞)` that agree at `a`, so they agree by Tau Ceti's
   `IsMIntegralCurveOn.eqOn_of_isPreconnected`.
+* `IsMIntegralCurveOn.globalFlow_eq_uIcc`: in the same way, an integral curve `γ` of a complete
+  field on the segment `uIcc 0 t` satisfies `γ t = φ_t (γ 0)`.
+* `IsMIntegralCurveOn.globalFlow_apply_eq_apply_uIcc`: if a map `j : N → M` sends a field `V` on
+  `N` to `v` along an integral curve `γ` of `V` on `uIcc 0 t`, then `j (γ t) = φ_t (j (γ 0))`,
+  since `j ∘ γ` is an integral curve of `v` there by Tau Ceti's
+  `IsMIntegralCurveOn.map_of_mfderiv_eq`.
 * `TauCeti.antitone_comp_globalFlow`: if `df(v) ≤ 0` everywhere for a complete field `v`, then
   `f` is antitone along each orbit of its flow, by Tau Ceti's `IsMIntegralCurve.antitone_comp`.
 * `TauCeti.eventuallyEq_flowOf_sub_of_isMIntegralCurveOn`,
@@ -126,6 +132,34 @@ theorem _root_.IsMIntegralCurveOn.globalFlow_sub_eq_Ici [CompleteSpace E] [T2Spa
       (fun s _ ↦ by simp [sub_eq_add_neg])
   exact hφ.eqOn_of_isPreconnected hγ isPreconnected_Ici self_mem_Ici
     (fun s _ ↦ hv.contMDiffAt) (by simp) ht
+
+/-- **An integral curve on a segment is a trajectory of the flow.** On a Hausdorff boundaryless
+manifold, if `γ` is an integral curve of a complete `C¹` vector field `v` on the segment
+`uIcc 0 t`, then the flow of `v` takes `γ 0` to `γ t` in time `t`. -/
+theorem _root_.IsMIntegralCurveOn.globalFlow_eq_uIcc [CompleteSpace E] [T2Space M]
+    [IsManifold I 1 M] [BoundarylessManifold I M]
+    (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hcomplete : IsCompleteVectorField v) (hγ : IsMIntegralCurveOn γ v (uIcc 0 t)) :
+    globalFlow v hv hcomplete t (γ 0) = γ t :=
+  ((isMIntegralCurve_globalFlow hv hcomplete (γ 0)).isMIntegralCurveOn _).eqOn_of_isPreconnected
+    hγ isPreconnected_uIcc left_mem_uIcc (fun _ _ ↦ hv _) (by simp) right_mem_uIcc
+
+/-- **The flow along the push-forward of an integral curve.** Let `v` be a complete `C¹` vector
+field on a Hausdorff boundaryless manifold `M`, and let `γ` be an integral curve on `uIcc 0 t`
+of a vector field `V` on a manifold `N`. If `j : N → M` is differentiable along `γ` there and
+sends `V` to `v` along it, `dj (V (γ s)) = v (j (γ s))`, then the flow of `v` takes `j (γ 0)` to
+`j (γ t)` in time `t`. -/
+theorem _root_.IsMIntegralCurveOn.globalFlow_apply_eq_apply_uIcc [CompleteSpace E] [T2Space M]
+    [IsManifold I 1 M] [BoundarylessManifold I M]
+    {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    {V : (x : N) → TangentSpace I' x} {γ : ℝ → N} {j : N → M}
+    (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hcomplete : IsCompleteVectorField v) (hγ : IsMIntegralCurveOn γ V (uIcc 0 t))
+    (hj : ∀ s ∈ uIcc 0 t, MDifferentiableAt I' I j (γ s))
+    (hjv : ∀ s ∈ uIcc 0 t, mfderiv I' I j (γ s) (V (γ s)) = v (j (γ s))) :
+    globalFlow v hv hcomplete t (j (γ 0)) = j (γ t) :=
+  (hγ.map_of_mfderiv_eq hj hjv).globalFlow_eq_uIcc hv hcomplete
 
 /-- **A function is antitone along the orbits of a descending flow.** Let `v` be a complete `C¹`
 vector field on a Hausdorff boundaryless manifold, and `f` a differentiable function with
