@@ -26,6 +26,7 @@ import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
+import TauCeti.LinearAlgebra.Complex.LinearPart
 import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 /-!
@@ -43,28 +44,33 @@ file shows that it is injective when `dι` is, and that it depends smoothly on t
 in tangent coordinates, as Tau Ceti's `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq`
 asks of a prescribed differential.
 
-The other factor of such a frame is a complement of these images. For `f : Y → M` a continuous
-map from a contractible paracompact R₁ space, such as a disc, and `E` finite-dimensional, the file
-completes a continuous family of injective complex-linear maps `L y : G₁ → T_(f y) M` to a
-continuous family of complex-linear isomorphisms `G₁ × G₂ → T_(f y) M`, for `G₂` of the
+The other factor of such a frame is a complement of these images. This part of the file needs
+no complex charts: `M` may be any real manifold modelled on a finite-dimensional complex space
+`E`, with a smooth almost complex structure `J`, and complex linearity of a map into a tangent
+space means that it carries `Complex.I •` to `J`. For a complex manifold, `J` is
+`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold`, multiplication by `i` on each tangent
+space. For `f : Y → M` a continuous map from a contractible paracompact R₁ space, such as a
+disc, the file completes a continuous family of injective `J`-linear maps `L y : G₁ → T_(f y) M`
+to a continuous family of `J`-linear isomorphisms `G₁ × G₂ → T_(f y) M`, for `G₂` of the
 complementary dimension.
 
-The tangent spaces of the underlying real manifold are those of the complex manifold, and
-multiplication by `i` on them is the almost complex structure
-`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold`. Tau Ceti's
-`TauCeti.ContMDiffAlmostComplexStructure.exists_continuous_frame` gives a continuous
-complex-linear frame `φ y : E ≃ T_(f y) M` along `f`. The maps `(φ y)⁻¹ ∘ L y : G₁ → E` are then
-a continuous family of injective complex-linear maps into the fixed space `E`
-(`SymplecticGeometry.Bundle.continuous_frame_symm_comp`), and a continuous complement of their
-ranges (`Continuous.exists_continuous_isInvertible_coprod`), carried back by `φ y`, gives the
-second factor.
+Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.exists_continuous_frame` gives a continuous
+frame `φ y : E ≃ T_(f y) M` along `f` carrying `Complex.I •` to `J`. The maps
+`(φ y)⁻¹ ∘ L y : G₁ → E` are then a continuous family of injective complex-linear maps into the
+fixed space `E` (`SymplecticGeometry.Bundle.continuous_frame_symm_comp`), and a continuous
+complement of their ranges (`Continuous.exists_continuous_isInvertible_coprod`), carried back by
+`φ y`, gives the second factor.
 
 For `ι` smooth, such a complement can be taken smooth in tangent coordinates when `L` is. Near
 each point `x₀`, the frame `B₀ x₀` carried to the nearby tangent spaces by the tangent coordinate
-changes is smooth (`SymplecticGeometry.contMDiffAt_inTangentCoordinates_tangentCoordChange_comp`)
-and complex linear, and it stays close to `B₀` in the sense that
-`(L y, B₀ y)⁻¹ ∘ (B - B₀ y) ∘ snd` has norm less than `1`. That condition is convex in `B`, does
-not depend on charts, and keeps `(L y, B)` invertible
+changes is smooth (`SymplecticGeometry.contMDiffAt_inTangentCoordinates_tangentCoordChange_comp`),
+but for a general `J` it need not be `J`-linear. Its `J`-linear part `C ↦ ½ (C - J ∘ C ∘ i)`
+(Tau Ceti's `TauCeti.complexLinearPart`, with `TauCeti.isComplexLinear_complexLinearPart`) is
+still smooth, since `J` is smooth in tangent coordinates
+(`ContMDiffAt.inTangentCoordinates_comp`), and it agrees with `B₀` at `x₀`, where `B₀ x₀` is
+already `J`-linear. So near `x₀` it stays close to `B₀` in the sense that
+`(L y, B₀ y)⁻¹ ∘ (B - B₀ y) ∘ snd` has norm less than `1`. That condition, together with
+`J`-linearity, is convex in `B`, does not depend on charts, and keeps `(L y, B)` invertible
 (`ContinuousLinearMap.IsInvertible.of_norm_inverse_comp_sub_lt_one`). Mathlib's
 `exists_contMDiffSection_forall_mem_convex_of_local` glues these local frames to a smooth section
 of the bundle of maps from the trivial bundle with fibre `G₂` to the pullback of `TM` along `ι`,
@@ -72,8 +78,9 @@ which is smooth in tangent coordinates
 (`Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates`). The gluing follows
 that of Tau Ceti's `Bundle.Pullback.exists_contMDiff_hom_map_smul_eq_cast`.
 
-Together the two factors give the frame along a smooth immersion `ι : ℝᵏ → M`, such as a disc,
-with totally real tangent images, when `dim_ℂ E = k + m`. The differential of an immersion is
+Together the two factors give the frame along a smooth immersion `ι : ℝᵏ → M` into a complex
+manifold, such as a disc, with totally real tangent images, when `dim_ℂ E = k + m`, taking
+`J = ofComplexManifold E M`. The differential of an immersion is
 injective, so the extension of `dι x` is injective on `ℂᵏ`. It is smooth in tangent
 coordinates, and hence continuous as a map `ℝᵏ × ℂᵏ → TM`
 (`SymplecticGeometry.continuous_of_continuousAt_inTangentCoordinates`), and `ℝᵏ` is
@@ -89,15 +96,16 @@ contractible, so it has a smooth complex complement `B`. The frame
   of the differential of a map `ι` smooth at a point is smooth in tangent coordinates there. It
   rests on `SymplecticGeometry.inTangentCoordinates_complexExtension_eq`: the tangent coordinate
   changes of a complex manifold are complex linear, so they commute with the extension.
-* `SymplecticGeometry.exists_continuous_isInvertible_coprod_tangentSpace`: a continuous family of
-  injective complex-linear maps into the tangent spaces along a map from a contractible space
-  extends to a continuous family of complex-linear isomorphisms.
+* `SymplecticGeometry.exists_continuous_isInvertible_coprod_tangentSpace`: for a smooth almost
+  complex structure `J`, a continuous family of injective `J`-linear maps into the tangent spaces
+  along a map from a contractible space extends to a continuous family of `J`-linear
+  isomorphisms.
 * `SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous`:
-  along a smooth map, a continuous complex complement of a family smooth in tangent coordinates
-  can be replaced by one smooth in tangent coordinates.
+  along a smooth map, a continuous `J`-linear complement of a family smooth in tangent
+  coordinates can be replaced by one smooth in tangent coordinates.
 * `SymplecticGeometry.exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod`: over a
-  contractible manifold, a family of injective complex-linear maps into the tangent spaces, smooth
-  in tangent coordinates, extends to a family of complex-linear isomorphisms smooth in tangent
+  contractible manifold, a family of injective `J`-linear maps into the tangent spaces, smooth
+  in tangent coordinates, extends to a family of `J`-linear isomorphisms smooth in tangent
   coordinates.
 * `SymplecticGeometry.exists_complexFrame_mfderiv`: along a smooth immersion of `ℝᵏ` with totally
   real tangent images there is a frame `ℂᵏ × ℂᵐ → T_(ι x) M`, invertible, complex linear and
@@ -121,7 +129,11 @@ namespace SymplecticGeometry
 open TauCeti ContinuousLinearMap
 
 variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+section ComplexExtension
+
+variable [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- The complex-linear extension `x + i y ↦ dι x + i dι y` of an injective differential of
 `ι : ℝᵏ → M` into a complex manifold, whose image is totally real for the complex structure of
@@ -156,50 +168,46 @@ theorem contMDiffAt_inTangentCoordinates_complexExtension_mfderiv
   filter_upwards [hnear] with x hx
   exact inTangentCoordinates_complexExtension_eq _ hx
 
-/-- The underlying real manifold of the complex manifold `M`. -/
-private local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+end ComplexExtension
 
 section ContinuousComplement
 
 open _root_.Bundle Function Module TauCeti.SmoothAlmostComplexStructure
 
-variable [FiniteDimensional ℂ E]
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℝ, E) ∞ M]
+  (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
   {Y : Type*} [TopologicalSpace Y] [R1Space Y] [ParacompactSpace Y] [ContractibleSpace Y]
   {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
   [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
 
 /-- **A continuous complex complement along a map from a contractible space.** Let `M` be a
-complex manifold modelled on a finite-dimensional space `E`, `Y` a contractible paracompact R₁
-space and `L y : G₁ → T_(f y) M` injective complex-linear maps, continuous as a map
-`Y × G₁ → TM`. If `dim G₁ + dim G₂ = dim E`, there are complex-linear maps
-`K y : G₂ → T_(f y) M`, continuous as a map `Y × G₂ → TM`, such that each
-`(L y, K y) : G₁ × G₂ → T_(f y) M` is an isomorphism.
+real manifold modelled on a finite-dimensional complex space `E`, with a smooth almost complex
+structure `J`, `Y` a contractible paracompact R₁ space and `L y : G₁ → T_(f y) M` injective maps,
+complex linear for `J` and continuous as a map `Y × G₁ → TM`. If `dim G₁ + dim G₂ = dim E`, there
+are maps `K y : G₂ → T_(f y) M`, complex linear for `J` and continuous as a map `Y × G₂ → TM`,
+such that each `(L y, K y) : G₁ × G₂ → T_(f y) M` is an isomorphism.
 
-Complex linearity is stated with `ofComplexManifold E M`, which is multiplication by `i` on each
-tangent space (`ofComplexManifold_apply`). The real manifold structure `IsManifold 𝓘(ℝ, E) 1 M`,
-which the complex one implies, gives `TM` its topology. -/
-theorem exists_continuous_isInvertible_coprod_tangentSpace [IsManifold 𝓘(ℝ, E) 1 M]
+For a complex manifold, `J` is `ofComplexManifold E M`, multiplication by `i` on each tangent
+space (`ofComplexManifold_apply`). -/
+theorem exists_continuous_isInvertible_coprod_tangentSpace
     (hdim : finrank ℂ E = finrank ℂ G₁ + finrank ℂ G₂) {f : Y → M}
     {L : ∀ y, G₁ →L[ℝ] TangentSpace 𝓘(ℝ, E) (f y)}
     (hL : Continuous fun q : Y × G₁ ↦ (⟨f q.1, L q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
-    (hLI : ∀ y v, L y (Complex.I • v) = ofComplexManifold E M (f y) (L y v))
+    (hLI : ∀ y v, L y (Complex.I • v) = J.toEndomorphism (f y) (L y v))
     (hinj : ∀ y, Injective (L y)) :
     ∃ K : ∀ y, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (f y),
       Continuous (fun q : Y × G₂ ↦ (⟨f q.1, K q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
-      (∀ y v, K y (Complex.I • v) = ofComplexManifold E M (f y) (K y v)) ∧
+      (∀ y v, K y (Complex.I • v) = J.toEndomorphism (f y) (K y v)) ∧
       ∀ y, ((L y).coprod (K y)).IsInvertible := by
   have hf : Continuous f := (FiberBundle.continuous_proj E _).comp (hL.curry_left (y := 0))
   have := Complex.fact_finrank_real_eq_two_mul_finrank E
-  -- A continuous frame of `TM` along `f` carrying multiplication by `i` to itself.
-  obtain ⟨φ, hφ, hφI⟩ := ((TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M).toContMDiff
-    ⊤).exists_continuous_frame (G := E) hf
+  -- A continuous frame of `TM` along `f` carrying multiplication by `i` to `J`.
+  obtain ⟨φ, hφ, hφI⟩ := (J.toContMDiff ⊤).exists_continuous_frame (G := E) hf
   simp only [toContMDiff_toEndomorphism_apply] at hφI
   -- In the frame, `L` becomes a continuous family of injective complex-linear maps `G₁ → E`.
   have hjI (y : Y) (v : G₁) : (φ y).symm (L y (Complex.I • v)) =
       Complex.I • (φ y).symm (L y v) := by
     rw [hLI]
-    beta_reduce
     rw [ContinuousLinearEquiv.symm_apply_eq, hφI, ContinuousLinearEquiv.apply_symm_apply]
   let j : Y → G₁ →L[ℂ] E := fun y ↦
     ((φ y).symm.toContinuousLinearMap.comp (L y)).complexOfMapISmul (hjI y)
@@ -225,18 +233,20 @@ end ContinuousComplement
 
 section Smoothing
 
-open _root_.Bundle Function Module TauCeti.SmoothAlmostComplexStructure
+open _root_.Bundle Function Module
 
 variable {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [TopologicalSpace HX]
   {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X] [ChartedSpace HX X]
+  [IsManifold 𝓘(ℝ, E) ∞ M] (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
 
-/-- On a neighbourhood `U` of each point `x₀` there is a family `s` of complex-linear maps,
-smooth in tangent coordinates at the points of `U`, whose defect
-`(L y, B₀ y)⁻¹ ∘ (s y - B₀ y) ∘ snd` from `B₀` has norm less than `1`: the map `B₀ x₀`, carried
-to the tangent spaces along `ι` by the tangent coordinate changes. This is the local step of
+/-- On a neighbourhood `U` of each point `x₀` there is a family `s` of maps, complex linear for
+`J` and smooth in tangent coordinates at the points of `U`, whose defect
+`(L y, B₀ y)⁻¹ ∘ (s y - B₀ y) ∘ snd` from `B₀` has norm less than `1`: the `J`-linear part
+`½ (C - J ∘ C ∘ i)` of the map `C y` obtained by carrying `B₀ x₀` to the tangent spaces along `ι`
+by the tangent coordinate changes. This is the local step of
 `exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous`, with the maps read
 in the model space `E`. -/
-private theorem exists_mem_nhds_frame_near [IsManifold 𝓘(ℝ, E) 1 M]
+private theorem exists_mem_nhds_frame_near
     {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁] [FiniteDimensional ℝ G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
     {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι) {f₁ : X → G₁} {L : X → G₁ →L[ℝ] E}
@@ -244,12 +254,12 @@ private theorem exists_mem_nhds_frame_near [IsManifold 𝓘(ℝ, E) 1 M]
       (inTangentCoordinates 𝓘(ℝ, G₁) 𝓘(ℝ, E) f₁ ι L x₀) x₀)
     {B₀ : X → G₂ →L[ℝ] E}
     (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
-    (hB₀I : ∀ x v, B₀ x (Complex.I • v) = Complex.I • B₀ x v)
+    (hB₀I : ∀ x v, B₀ x (Complex.I • v) = J.toEndomorphism (ι x) (B₀ x v))
     (hB₀L : ∀ x, ((L x).coprod (B₀ x)).IsInvertible) (x₀ : X) :
     ∃ U ∈ 𝓝 x₀, ∃ s : X → G₂ →L[ℝ] E,
       (∀ y ∈ U, ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
         (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y) y) ∧
-      ∀ y ∈ U, (∀ v, s y (Complex.I • v) = Complex.I • s y v) ∧
+      ∀ y ∈ U, (∀ v, s y (Complex.I • v) = J.toEndomorphism (ι y) (s y v)) ∧
         ((L y).coprod (B₀ y)).inverse ∘L (s y - B₀ y) ∘L snd ℝ G₁ G₂ ∈ Metric.ball 0 1 := by
   -- Near `x₀`, read everything in the tangent coordinates at `ι x₀`.
   let Ω : Set X := ι ⁻¹' (chartAt E (ι x₀)).source
@@ -269,7 +279,58 @@ private theorem exists_mem_nhds_frame_near [IsManifold 𝓘(ℝ, E) 1 M]
   have hT₀ : T x₀ = .id ℝ E := by
     ext v
     exact tangentCoordChange_self (hsrc x₀ hx₀Ω).1
-  -- The coordinates of `L` and `B₀` are continuous at `x₀`.
+  have hR₀ : R x₀ = .id ℝ E := hT₀
+  -- The local section: the `J`-linear part (Tau Ceti's `complexLinearPart`) of `B₀ x₀` carried
+  -- along `ι`.
+  let jI : G₂ →L[ℝ] G₂ := Complex.smulIEquiv G₂
+  let Jι (y : X) : E →L[ℝ] E := J.toEndomorphism (ι y)
+  let C (y : X) : G₂ →L[ℝ] E := R y ∘L B₀ x₀
+  let s (y : X) : G₂ →L[ℝ] E := (2⁻¹ : ℝ) • (C y - (Jι y ∘L C y) ∘L jI)
+  have hjI (v : G₂) : jI v = Complex.I • v := Complex.smulIEquiv_apply v
+  have hjI2 : (jI : G₂ →ₗ[ℝ] G₂) ∘ₗ (jI : G₂ →ₗ[ℝ] G₂) = -LinearMap.id := by
+    ext v
+    simp [hjI, smul_smul]
+  have hJι2 (y : X) : (Jι y : E →ₗ[ℝ] E) ∘ₗ (Jι y : E →ₗ[ℝ] E) = -LinearMap.id :=
+    LinearMap.ext (J.apply_apply (ι y))
+  have hsL (y : X) : (s y : G₂ →ₗ[ℝ] E) = complexLinearPart (jI : G₂ →ₗ[ℝ] G₂)
+      (Jι y : E →ₗ[ℝ] E) (C y : G₂ →ₗ[ℝ] E) := by
+    ext v
+    simp [s]
+  have hsI (y : X) (v : G₂) : s y (Complex.I • v) = Jι y (s y v) := by
+    have h := (isComplexLinear_complexLinearPart hjI2 (hJι2 y) (C y : G₂ →ₗ[ℝ] E)).apply v
+    rwa [← hsL, ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, hjI] at h
+  have hs₀ : s x₀ = B₀ x₀ := by
+    have hC₀ : C x₀ = B₀ x₀ := by
+      rw [show C x₀ = R x₀ ∘L B₀ x₀ from rfl, hR₀, ContinuousLinearMap.id_comp]
+    have hB : IsComplexLinear (jI : G₂ →ₗ[ℝ] G₂) (Jι x₀ : E →ₗ[ℝ] E) (B₀ x₀ : G₂ →ₗ[ℝ] E) :=
+      isComplexLinear_of_apply fun v ↦ by
+        simp only [ContinuousLinearMap.coe_coe, hjI]
+        exact hB₀I x₀ v
+    refine ContinuousLinearMap.coe_injective ?_
+    rw [hsL, hC₀, hB.complexLinearPart_eq (hJι2 x₀)]
+  have hs (y₁ : X) (hy₁ : y₁ ∈ Ω) : ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
+      (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) (0 : X → G₂) ι s y₁) y₁ := by
+    have hC := contMDiffAt_inTangentCoordinates_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0)
+      (hι y₁) hy₁ (B₀ x₀)
+    have hJ : ContMDiffAt IX 𝓘(ℝ, E →L[ℝ] E) ∞ (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι
+        (fun y ↦ J.toEndomorphism (ι y)) y₁) y₁ :=
+      ((contMDiffAt_hom_bundle _).1 ((J.toEndomorphism.contMDiff (ι y₁)).comp y₁ (hι y₁))).2
+    have hJC := (hJ.inTangentCoordinates_comp 𝓘(ℝ, E) (hι y₁).continuousAt hC
+      ).inTangentCoordinates_clm_comp 𝓘(ℝ, E) (f' := 0) (U := fun _ ↦ jI) contMDiffAt_const
+    refine ((contMDiffAt_const : ContMDiffAt IX 𝓘(ℝ, ℝ) ∞ (fun _ ↦ (2⁻¹ : ℝ)) y₁).smul
+      (hC.sub hJC)).congr_of_eventuallyEq ?_
+    filter_upwards [(hι y₁).continuousAt.preimage_mem_nhds ((chartAt E (ι y₁)).open_source.mem_nhds
+      (mem_chart_source E (ι y₁)))] with y hy
+    simp only [Pi.smul_apply']
+    rw [inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) s hy,
+      inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) C hy]
+    -- The family from `hJC` composes maps into the tangent spaces, which are `E` only up to
+    -- unfolding, so `rw` does not see it as the reading of a family of maps into `E`.
+    erw [inTangentCoordinates_eq_tangentCoordChange_comp 𝓘(ℝ, E) (f := 0) _ hy]
+    rw [comp_smul, comp_sub]
+    -- Both sides are `½ (T y ∘ C y - T y ∘ (J ∘ C y) ∘ i)`, with `s`, `C` and `Jι` unfolded.
+    rfl
+  -- The coordinates of `L`, `B₀` and `s` are continuous at `x₀`.
   have hLc : ContinuousAt (fun y ↦ T y ∘L L y) x₀ :=
     (hL x₀).continuousAt.congr (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
       fun y hy ↦ inTangentCoordinates_eq_tangentCoordChange_comp _ L hy)
@@ -277,6 +338,9 @@ private theorem exists_mem_nhds_frame_near [IsManifold 𝓘(ℝ, E) 1 M]
     (continuousAt_inTangentCoordinates_of_continuous 𝓘(ℝ, E) (f := (0 : X → G₂)) hB₀ x₀).congr
       (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
         fun y hy ↦ inTangentCoordinates_eq_tangentCoordChange_comp _ B₀ hy)
+  have hsc : ContinuousAt (fun y ↦ T y ∘L s y) x₀ :=
+    (hs x₀ hx₀Ω).continuousAt.congr (Filter.eventually_of_mem (hΩ.mem_nhds hx₀Ω)
+      fun y hy ↦ inTangentCoordinates_eq_tangentCoordChange_comp _ s hy)
   let A' (y : X) : G₁ × G₂ →L[ℝ] E := (T y ∘L L y).coprod (T y ∘L B₀ y)
   have hA' (y : X) : A' y = T y ∘L (L y).coprod (B₀ y) := (comp_coprod _ _ _).symm
   have hA'c : ContinuousAt A' x₀ :=
@@ -289,43 +353,38 @@ private theorem exists_mem_nhds_frame_near [IsManifold 𝓘(ℝ, E) 1 M]
     exact hinv.comp hA'c
   -- The defect of the local section, in coordinates.
   let Q (y : X) : G₁ × G₂ →L[ℝ] G₁ × G₂ :=
-    (A' y).inverse ∘L (B₀ x₀ - T y ∘L B₀ y) ∘L snd ℝ G₁ G₂
+    (A' y).inverse ∘L (T y ∘L s y - T y ∘L B₀ y) ∘L snd ℝ G₁ G₂
   have hQc : ContinuousAt Q x₀ :=
-    hinvc.clm_comp ((continuousAt_const.sub hBc).clm_comp continuousAt_const)
-  have hQ₀ : Q x₀ = 0 := by simp [Q, hT₀]
+    hinvc.clm_comp ((hsc.sub hBc).clm_comp continuousAt_const)
+  have hQ₀ : Q x₀ = 0 := by simp [Q, hs₀]
   refine ⟨Ω ∩ Q ⁻¹' Metric.ball 0 1, inter_mem (hΩ.mem_nhds hx₀Ω)
     (hQc.preimage_mem_nhds (Metric.isOpen_ball.mem_nhds (by simp [hQ₀]))),
-    fun y ↦ R y ∘L B₀ x₀, fun y₁ hy₁ ↦
-      contMDiffAt_inTangentCoordinates_tangentCoordChange_comp 𝓘(ℝ, E) (hι y₁) hy₁.1 (B₀ x₀), ?_⟩
+    s, fun y₁ hy₁ ↦ hs y₁ hy₁.1, ?_⟩
   rintro y ⟨hy, hQy⟩
-  have hy' : ι y ∈ (chartAt E (ι x₀)).source ∩ (chartAt E (ι y)).source :=
-    ⟨hy, mem_chart_source E (ι y)⟩
-  refine ⟨fun v ↦ ?_, ?_⟩
-  · simp only [ContinuousLinearMap.comp_apply]
-    rw [hB₀I, tangentCoordChange_complex_smul hy']
-  · have hPQ : ((L y).coprod (B₀ y)).inverse ∘L (R y ∘L B₀ x₀ - B₀ y) ∘L snd ℝ G₁ G₂ = Q y := by
-      simp only [Q, hA' y, (hTinv y hy).inverse_comp_of_left, hTinverse y hy,
-        ContinuousLinearMap.comp_assoc]
-      have hRTv (w : E) : R y (T y w) = w := by
-        rw [← ContinuousLinearMap.comp_apply, hRT y hy, ContinuousLinearMap.id_apply]
-      ext p <;> simp [hRTv]
-    rw [hPQ]
-    exact hQy
+  refine ⟨hsI y, ?_⟩
+  have hPQ : ((L y).coprod (B₀ y)).inverse ∘L (s y - B₀ y) ∘L snd ℝ G₁ G₂ = Q y := by
+    simp only [Q, hA' y, (hTinv y hy).inverse_comp_of_left, hTinverse y hy, ← comp_sub,
+      ContinuousLinearMap.comp_assoc]
+    have hRTv (w : E) : R y (T y w) = w := by
+      rw [← ContinuousLinearMap.comp_apply, hRT y hy, ContinuousLinearMap.id_apply]
+    ext p <;> simp [hRTv]
+  rw [hPQ]
+  exact hQy
 
 /-- **Smoothing a complex complement.** Let `ι : X → M` be a smooth map from a σ-compact
-Hausdorff finite-dimensional manifold into a complex manifold, `L x : G₁ → T_(ι x) M` a family of
-real-linear maps smooth in tangent coordinates, and `B₀ x : G₂ → T_(ι x) M` complex-linear maps,
+Hausdorff finite-dimensional manifold into a real manifold modelled on a complex space `E`, with a
+smooth almost complex structure `J`. Let `L x : G₁ → T_(ι x) M` be a family of real-linear maps
+smooth in tangent coordinates, and `B₀ x : G₂ → T_(ι x) M` maps complex linear for `J`,
 continuous as a map `X × G₂ → TM`, such that each `(L x, B₀ x) : G₁ × G₂ → T_(ι x) M` is an
-isomorphism. Then there are complex-linear maps `B x : G₂ → T_(ι x) M`, smooth in tangent
-coordinates, such that each `(L x, B x)` is again an isomorphism.
+isomorphism. Then there are maps `B x : G₂ → T_(ι x) M`, complex linear for `J` and smooth in
+tangent coordinates, such that each `(L x, B x)` is again an isomorphism.
 
 The family `B` is a smooth section, glued by a partition of unity
 (`exists_contMDiffSection_forall_mem_convex_of_local`), of the bundle of maps from the trivial
-bundle `ι^* G₂` to `ι^* TM`, with values in the convex sets of complex-linear maps `B` for which
+bundle `ι^* G₂` to `ι^* TM`, with values in the convex sets of `J`-linear maps `B` for which
 `(L x, B₀ x)⁻¹ ∘ (B - B₀ x) ∘ snd` has norm less than `1`. -/
 theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
-    [IsManifold 𝓘(ℝ, E) 1 M]
     {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁] [FiniteDimensional ℝ G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
     {ι : X → M} (hι : ContMDiff IX 𝓘(ℝ, E) ∞ ι) {f₁ : X → G₁}
@@ -334,18 +393,16 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
       (inTangentCoordinates 𝓘(ℝ, G₁) 𝓘(ℝ, E) f₁ ι L x₀) x₀)
     {B₀ : ∀ x, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
     (hB₀ : Continuous fun q : X × G₂ ↦ (⟨ι q.1, B₀ q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M))
-    (hB₀I : ∀ x v, B₀ x (Complex.I • v) = ofComplexManifold E M (ι x) (B₀ x v))
+    (hB₀I : ∀ x v, B₀ x (Complex.I • v) = J.toEndomorphism (ι x) (B₀ x v))
     (hB₀L : ∀ x, ((L x).coprod (B₀ x)).IsInvertible) :
     ∃ B : ∀ x, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x),
       (∀ (f₂ : X → G₂) x₀, ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
         (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) f₂ ι B x₀) x₀) ∧
-      (∀ x v, B x (Complex.I • v) = ofComplexManifold E M (ι x) (B x v)) ∧
+      (∀ x v, B x (Complex.I • v) = J.toEndomorphism (ι x) (B x v)) ∧
       ∀ x, ((L x).coprod (B x)).IsInvertible := by
   -- `L` and `B₀` as families of maps into the fixed space `E`.
   let L' (x : X) : G₁ →L[ℝ] E := L x
   let B₀' (x : X) : G₂ →L[ℝ] E := B₀ x
-  replace hB₀I (x : X) (v : G₂) : B₀' x (Complex.I • v) = Complex.I • B₀' x v :=
-    (hB₀I x v).trans (ofComplexManifold_apply _ _)
   let ιc : C(X, M) := ⟨ι, hι.continuous⟩
   have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := G₂) (E := Trivial M G₂)
     (IB := 𝓘(ℝ, E)) (f := ιc) hι
@@ -359,13 +416,16 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
   let P (x : X) (B : G₂ →L[ℝ] E) : G₁ × G₂ →L[ℝ] G₁ × G₂ :=
     ((L' x).coprod (B₀' x)).inverse ∘L (B - B₀' x) ∘L snd ℝ G₁ G₂
   let t (x : X) : Set (Z x) := {B | (∀ v, toE x B (Complex.I • v) =
-    Complex.I • toE x B v) ∧ P x (toE x B) ∈ Metric.ball 0 1}
+    J.toEndomorphism (ι x) (toE x B v)) ∧ P x (toE x B) ∈ Metric.ball 0 1}
   have hconv (x : X) : Convex ℝ (t x) := by
     rintro B ⟨hBI, hBP⟩ B' ⟨hB'I, hB'P⟩ a b ha hb hab
     have hE : toE x (a • B + b • B') = a • toE x B + b • toE x B' := rfl
     refine ⟨fun v ↦ ?_, ?_⟩
-    · rw [hE, add_apply, smul_apply, smul_apply, hBI, hB'I, add_apply, smul_apply, smul_apply,
-        smul_add, smul_comm a, smul_comm b]
+    · rw [hE, add_apply, smul_apply, smul_apply, hBI, hB'I, add_apply, smul_apply, smul_apply]
+      -- `J` acts on the tangent space, which is `E` only up to unfolding.
+      let Jx : E →L[ℝ] E := J.toEndomorphism (ι x)
+      change a • Jx (toE x B v) + b • Jx (toE x B' v) = Jx (a • toE x B v + b • toE x B' v)
+      rw [map_add, map_smul, map_smul]
     · obtain rfl : b = 1 - a := by linarith
       have hPab : P x (toE x (a • B + (1 - a) • B')) =
           a • P x (toE x B) + (1 - a) • P x (toE x B') := by
@@ -378,13 +438,12 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
       ContMDiffOn IX (IX.prod 𝓘(ℝ, G₂ →L[ℝ] E)) ∞
         (fun x ↦ TotalSpace.mk' (G₂ →L[ℝ] E) x (s x)) U ∧ ∀ y ∈ U, s y ∈ t y := by
     obtain ⟨U, hU, s, hs, hst⟩ :=
-      exists_mem_nhds_frame_near hι (L := L') hL hB₀ hB₀I hB₀L x₀
+      exists_mem_nhds_frame_near J hι (L := L') hL (B₀ := B₀') hB₀ hB₀I hB₀L x₀
     exact ⟨U, hU, s, fun y hy ↦
       ((Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates ιc (hι y) 0
         s).2 (hs y hy)).contMDiffWithinAt, hst⟩
   obtain ⟨σ, hσ⟩ := exists_contMDiffSection_forall_mem_convex_of_local IX Z t hconv hloc
-  refine ⟨fun x ↦ σ x, fun f₂ x₀ ↦ ?_,
-    fun x v ↦ ((hσ x).1 v).trans (ofComplexManifold_apply _ _).symm, fun x ↦ ?_⟩
+  refine ⟨fun x ↦ σ x, fun f₂ x₀ ↦ ?_, fun x v ↦ (hσ x).1 v, fun x ↦ ?_⟩
   · exact (Bundle.Pullback.contMDiffAt_hom_trivial_section_iff_inTangentCoordinates ιc (hι x₀) f₂
       (fun x ↦ σ x)).1 (σ.contMDiff x₀)
   · -- Read the maps in the normed space `E`, which the tangent spaces are only up to unfolding.
@@ -398,10 +457,11 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
     exact mem_ball_zero_iff.1 (hσ x).2
 
 /-- **A smooth complex complement along a map from a contractible manifold.** Let `ι : X → M` be
-a smooth map from a contractible σ-compact Hausdorff finite-dimensional manifold into a complex
-manifold modelled on a finite-dimensional space `E`, and `L x : G₁ → T_(ι x) M` injective
-complex-linear maps, smooth in tangent coordinates. If `dim G₁ + dim G₂ = dim E`, there are
-complex-linear maps `B x : G₂ → T_(ι x) M`, smooth in tangent coordinates, such that each
+a smooth map from a contractible σ-compact Hausdorff finite-dimensional manifold into a real
+manifold modelled on a finite-dimensional complex space `E`, with a smooth almost complex
+structure `J`, and `L x : G₁ → T_(ι x) M` injective maps, complex linear for `J` and smooth in
+tangent coordinates. If `dim G₁ + dim G₂ = dim E`, there are maps `B x : G₂ → T_(ι x) M`, complex
+linear for `J` and smooth in tangent coordinates, such that each
 `(L x, B x) : G₁ × G₂ → T_(ι x) M` is an isomorphism.
 
 This is `exists_continuous_isInvertible_coprod_tangentSpace`, made smooth by
@@ -410,7 +470,7 @@ This is `exists_continuous_isInvertible_coprod_tangentSpace`, made smooth by
 coordinates (`continuous_of_continuousAt_inTangentCoordinates`). -/
 theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod
     [IsManifold IX ∞ X] [FiniteDimensional ℝ EX] [T2Space X] [SigmaCompactSpace X]
-    [ContractibleSpace X] [FiniteDimensional ℂ E] [IsManifold 𝓘(ℝ, E) 1 M]
+    [ContractibleSpace X] [FiniteDimensional ℂ E]
     {G₁ G₂ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [FiniteDimensional ℂ G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [FiniteDimensional ℂ G₂]
     (hdim : finrank ℂ E = finrank ℂ G₁ + finrank ℂ G₂)
@@ -418,20 +478,20 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod
     {L : ∀ x, G₁ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)}
     (hL : ∀ x₀, ContMDiffAt IX 𝓘(ℝ, G₁ →L[ℝ] E) ∞
       (inTangentCoordinates 𝓘(ℝ, G₁) 𝓘(ℝ, E) f₁ ι L x₀) x₀)
-    (hLI : ∀ x v, L x (Complex.I • v) = ofComplexManifold E M (ι x) (L x v))
+    (hLI : ∀ x v, L x (Complex.I • v) = J.toEndomorphism (ι x) (L x v))
     (hinj : ∀ x, Injective (L x)) :
     ∃ B : ∀ x, G₂ →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x),
       (∀ (f₂ : X → G₂) x₀, ContMDiffAt IX 𝓘(ℝ, G₂ →L[ℝ] E) ∞
         (inTangentCoordinates 𝓘(ℝ, G₂) 𝓘(ℝ, E) f₂ ι B x₀) x₀) ∧
-      (∀ x v, B x (Complex.I • v) = ofComplexManifold E M (ι x) (B x v)) ∧
+      (∀ x v, B x (Complex.I • v) = J.toEndomorphism (ι x) (B x v)) ∧
       ∀ x, ((L x).coprod (B x)).IsInvertible := by
   have := Manifold.locallyCompact_of_finiteDimensional IX (M := X)
   have hLc : Continuous fun q : X × G₁ ↦ (⟨ι q.1, L q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M) :=
     continuous_of_continuousAt_inTangentCoordinates 𝓘(ℝ, E) hι.continuous fun x₀ ↦
       (hL x₀).continuousAt
   obtain ⟨B₀, hB₀, hB₀I, hB₀L⟩ :=
-    exists_continuous_isInvertible_coprod_tangentSpace (G₂ := G₂) hdim hLc hLI hinj
-  exact exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous hι hL hB₀
+    exists_continuous_isInvertible_coprod_tangentSpace J (G₂ := G₂) hdim hLc hLI hinj
+  exact exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuous J hι hL hB₀
     hB₀I hB₀L
 
 end Smoothing
@@ -440,7 +500,11 @@ section Frame
 
 open Function Module TauCeti.SmoothAlmostComplexStructure
 
-variable {m : ℕ} [FiniteDimensional ℂ E]
+variable {m : ℕ} [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- The underlying real manifold of the complex manifold `M`. -/
+private local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
+  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
 
 /-- **Complex frames along a totally real disc.** Let `M` be a complex manifold modelled on `E`,
 with `dim_ℂ E = k + m`, and `ι : ℝᵏ → M` a smooth immersion whose tangent images are totally
@@ -482,6 +546,7 @@ theorem exists_complexFrame_mfderiv {ι : EuclideanSpace ℝ (Fin k) → M}
     complexExtension_mfderiv_injective (hι.mfderiv_injective (by simp) x) (hιR x)
   -- The second factor: a smooth complex complement.
   obtain ⟨B, hB, hBI, hBL⟩ := exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod
+    (ofComplexManifold E M)
     (G₂ := EuclideanSpace ℂ (Fin m)) (by simp [hdim]) hιs (hL 0)
     (fun x v ↦ (hLI x v).trans (ofComplexManifold_apply _ _).symm) hinj
   -- Read `B` as a family of maps into the model space `E`, as `L` is.
