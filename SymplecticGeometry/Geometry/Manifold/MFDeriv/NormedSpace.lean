@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -47,6 +48,11 @@ product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
 then `df_z w` lies in the kernel of `dg_(f z)`. It combines Tau Ceti's
 `TauCeti.mfderiv_apply_eq_zero_of_const_line`, applied to `g ∘ f`, with the chain rule.
+
+`MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt` says that the differential of a map
+`f` from a normed space, differentiable at `x`, is the Fréchet derivative at `x` of `f` read in
+the chart of the target at `f x`, since the chart of the source is the identity. It is Tau Ceti's
+`MDifferentiableAt.fderiv_writtenInExtChartAt` with the chart of the source unfolded.
 
 `MDifferentiableAt.range_fderiv_comp_eq_map` says that for maps `f` from a normed space to a
 manifold and `Φ` from the manifold to a normed space, the range of the derivative of `Φ ∘ f` is the
@@ -207,6 +213,23 @@ theorem mfderiv_comp_continuousLinearMap {f : W → M} (L : V →L[𝕜] W) {v :
   ContinuousLinearMap.ext (mfderiv_comp_continuousLinearMap_apply L hf)
 
 end CompContinuousLinearMap
+
+section WrittenInExtChartAt
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+
+/-- The differential at `x` of a map `f` from a normed space `V` to a manifold, differentiable at
+`x`, is the Fréchet derivative at `x` of `f` read in the chart of the manifold at `f x`. -/
+theorem MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt {f : V → M} {x : V}
+    (hf : MDifferentiableAt 𝓘(𝕜, V) I f x) :
+    mfderiv 𝓘(𝕜, V) I f x = fderiv 𝕜 (writtenInExtChartAt 𝓘(𝕜, V) I x f) x := by
+  rw [← hf.fderiv_writtenInExtChartAt, extChartAt_self_apply, modelWithCornersSelf_coe, id_eq]
+
+end WrittenInExtChartAt
 
 section RangeComp
 
