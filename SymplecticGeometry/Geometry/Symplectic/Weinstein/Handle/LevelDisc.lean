@@ -5,12 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import SymplecticGeometry.Analysis.InnerProductSpace.Normalize
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
@@ -65,6 +70,14 @@ computation of the derivative follows the library's
 `TauCeti.injective_mfderiv_globalFlow_timeChange` (`Geometry/Manifold/Flow/TimeChange.lean`),
 whose flow starts at `z` itself instead of `j (ρ • n z)`.
 
+For `F` finite-dimensional and `j` injective on the core, the level parametrization is then an
+injective immersion, so it is a smooth embedding of an open set around each closed ball
+(`TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`). Precomposed with a radial embedding of `F`
+onto a ball, the identity on a smaller ball (`exists_isSmoothEmbedding_range_eq_ball_eqOn_id`),
+it gives a smooth embedding of all of `F` that agrees with it on that smaller ball. This follows
+the embedding step of `TauCeti.MorseChart.exists_isSmoothEmbedding_globalFlow_toChart_symm`
+(`Morse/Core/FlowOut.lean`), which applies the same lemma to the flow-out of a sphere.
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -96,6 +109,8 @@ extended radially.
   level is reached in the core, and `x ↦ j (√(f p - c) • x)` near `0`.
 * `SymplecticGeometry.IsWeinsteinStructure.contMDiff_levelDisc`: it is smooth.
 * `SymplecticGeometry.IsWeinsteinStructure.injective_mfderiv_levelDisc`: it is an immersion.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isSmoothEmbedding_eqOn_levelDisc`: a smooth
+  embedding of `F` that agrees with it on a given ball and has range in its range.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_levelDisc`: a profile `κ` and a radius `1 < r`
   for which it has all these properties and the levels `f p + (c - f p) * ‖x‖ ^ 2` on
   `ball 0 r`.
@@ -619,6 +634,40 @@ theorem injective_mfderiv_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 
   · subst hjp
     exact hW.injective_mfderiv_levelDisc_of_ne_zero hj hjd hjX hjf ha hc hρ hρr hcp hκc hκs hκd hA
       hκA hx
+
+/-- **The level parametrization gives a smooth embedding of `F`.** Under the hypotheses of
+`injective_mfderiv_levelDisc`, with `F` finite-dimensional and `j` injective on `ball 0 r₀`, for
+every radius `r` there is a smooth embedding `ι : F → M` that agrees with the level
+parametrization on `ball 0 r` and whose range lies in the range of the level parametrization. -/
+theorem exists_isSmoothEmbedding_eqOn_levelDisc [FiniteDimensional ℝ F]
+    (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ball 0 r₀)) (hjinj : InjOn j (ball 0 r₀))
+    (hjd : ∀ v ∈ ball (0 : F) r₀, Injective (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v))
+    (hjX : ∀ v ∈ ball (0 : F) r₀, X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v))
+    (hjf : ∀ v ∈ ball (0 : F) r₀, f (j v) = f p - ‖v‖ ^ 2) (hjp : j 0 = p) (ha : 0 < a)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico c' (f p) = ∅) (hρ : 0 < ρ) (hρr : ρ < r₀)
+    (hcp : c < f p) (hκc : ∀ s, c' < f p + (c - f p) * κ s)
+    (hκs : ContDiff ℝ (⊤ : ℕ∞) κ) (hκd : ∀ s, 0 < deriv κ s) {A : ℝ} (hA : 0 < A)
+    (hκA : EqOn κ id (Iic A)) (r : ℝ) :
+    ∃ ι : F → M, Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι ∧
+      EqOn ι (hW.levelDisc j ρ c κ) (ball 0 r) ∧ range ι ⊆ range (hW.levelDisc j ρ c κ) := by
+  have hκ : StrictMono κ := strictMono_of_deriv_pos hκd
+  have hκ0 : κ 0 = 0 := hκA (mem_Iic.2 hA.le)
+  have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
+  -- The level parametrization embeds an open set around a closed ball of radius `R > r`.
+  have hR : 0 < |r| + 1 := by positivity
+  obtain ⟨V, hKV, -, hV⟩ := exists_isOpen_isSmoothEmbedding_of_injOn isOpen_univ
+    (hW.contMDiff_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκc hκs hA hκA).contMDiffOn
+    (isCompact_closedBall (0 : F) (|r| + 1)) (subset_univ _)
+    (hW.levelDisc_injective hj' hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc hjinj).injOn
+    fun x _ ↦ hW.injective_mfderiv_levelDisc hj hjd hjX hjf hjp ha hc hρ hρr hcp hκc hκs hκd hA
+      hκA x
+  -- A radial embedding of `F` onto the open ball of radius `R`, the identity on `ball 0 r`.
+  obtain ⟨σ, hσ, hσR, hσr, -⟩ := exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := F) (r := r) hR
+    (by linarith [le_abs_self r])
+  have hσV (x : F) : σ x ∈ V := hKV (ball_subset_closedBall (hσR ▸ mem_range_self x))
+  refine ⟨hW.levelDisc j ρ c κ ∘ σ, hV.comp_of_boundaryless (hσ.codRestrict V hσV) (by simp),
+    fun x hx ↦ ?_, range_comp_subset_range _ _⟩
+  rw [comp_apply, hσr hx, id]
 
 /-- **The level parametrization of the stable disc.** Let `j` be a smooth radial core on
 `ball 0 r₀` with `j 0 = p`, `f (j v) = f p - ‖v‖ ^ 2` and `X (j v) = dj_v (-a • v)` there, with
