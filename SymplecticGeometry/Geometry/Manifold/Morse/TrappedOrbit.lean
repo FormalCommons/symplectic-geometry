@@ -34,11 +34,13 @@ that its flow is complete.
 * `SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg`: if moreover the backward flow maps `K`
   into itself, then for every `T` large enough it maps `K` into `O` at time `-T`.
 * `SymplecticGeometry.val_mem_of_forall_flow_apply_mem` and
-  `SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`: the last two when `Φ`, `Y`,
-  `g` and `K` live on an open subset `W` of the manifold of `Ψ` and `X`, which need not be
-  invariant under `Ψ`, and `Y = X` near each point of `K` over `O`.
+  `SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`: the same two results when
+  `Φ`, `Y`, `g` and `K` live on an open subset `W` of the manifold of `Ψ` and `X`, which need not
+  be invariant under `Ψ`, and `Y = X` near each point of `K` over `O`.
 
-The last two are the step `Ω_T ⊆ O` of the conjugation of two Weinstein structures by their
+`SymplecticGeometry.mem_of_forall_flow_apply_mem` and
+`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg`, or their counterparts on an open subset,
+are the step `Ω_T ⊆ O` of the conjugation of two Weinstein structures by their
 Liouville flows, with `Ψ` the flow of the Weinstein structure and `Φ` the flow of a cut-off of the
 other Liouville field. The fields need to agree only near `O ∩ K`, not on all of `O`: the stable
 sets in `O` reach outside the region where the cut-off is trivial.
@@ -55,11 +57,14 @@ cluster points force convergence, by Tau Ceti's
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
-On an open subset `W`, the `Φ`-orbit is carried to the manifold by the
-inclusion, as an integral curve of `Y` extended by zero off `W`
-(`VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`). This extension agrees with `X` near
-each point of `K` over `O`, since `W` is open, so
+On an open subset `W`, the `Φ`-orbit is carried to the manifold by the inclusion, as an integral
+curve of the extension by zero `TauCeti.extendSectionByZero` of `Y`
+(`VectorField.isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff`). This extension agrees
+with `X` near each point of `K` over `O`, since `W` is open
+(`VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq`), so
 `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`) applies to it.
+The backward statement then follows from `Flow.exists_forall_ge_mapsTo_neg`
+(`Dynamics/Flow/OmegaLimit.lean`).
 
 ## References
 
@@ -184,22 +189,15 @@ theorem val_mem_of_forall_flow_apply_mem {W : Opens M} {Φ : Flow ℝ W}
     (hcritO : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, (q : M) ∈ O)
     (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O) {x : W}
     (hx : ∀ t, 0 ≤ t → Φ t x ∈ K) : (x : M) ∈ O := by
-  classical
   obtain ⟨q, hq, hxq⟩ := exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK hg hY hfin hx
-  -- The field `Y`, extended by zero off `W`, has the `Φ`-orbits as integral curves in `M`.
-  let Y' : (p : M) → TangentSpace 𝓘(ℝ, E) p := fun p ↦ if h : p ∈ W then Y ⟨p, h⟩ else 0
-  have hY' (z : W) : Y' z = Y z := dite_eq_left z.property
-  have hpull : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val Y' = Y :=
-    funext fun z ↦ (VectorField.mpullback_subtypeVal_apply Y' z).trans (hY' z)
-  have hγ : IsMIntegralCurve (fun t ↦ (Φ t x : M)) Y' := by
-    rw [isMIntegralCurve_iff_isMIntegralCurveOn]
-    exact VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.1
-      (hpull ▸ (hΦ x).isMIntegralCurveOn univ)
-  have hY'X : ∀ p ∈ O ∩ Subtype.val '' K, Y' =ᶠ[𝓝 p] X := by
+  -- Read in `M`, the `Φ`-orbit is an integral curve of `Y` extended by zero off `W`.
+  have hγ : IsMIntegralCurve (fun t ↦ (Φ t x : M))
+      (TauCeti.extendSectionByZero (V := TangentSpace 𝓘(ℝ, E)) Y) :=
+    VectorField.isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff.2 (hΦ x)
+  have hY'X : ∀ p ∈ O ∩ Subtype.val '' K,
+      TauCeti.extendSectionByZero (V := TangentSpace 𝓘(ℝ, E)) Y =ᶠ[𝓝 p] X := by
     rintro _ ⟨hp, z, hz, rfl⟩
-    filter_upwards [W.isOpen.isOpenMap_subtypeVal.image_mem_nhds (hYX z ⟨hp, hz⟩)]
-    rintro _ ⟨w, hw, rfl⟩
-    exact (hY' w).trans hw
+    exact VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq (hYX z ⟨hp, hz⟩)
   have hxΨ := hγ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hY'X (hcritO q hq)
     (hstable q hq) ((continuous_subtypeVal.tendsto q).comp (Flow.mem_stableSet.1 hxq))
     fun t ht ↦ mem_image_of_mem _ (hx t ht)
@@ -221,16 +219,9 @@ theorem exists_forall_ge_mapsTo_flow_neg_preimage_val {W : Opens M} {Φ : Flow �
     (hcritO : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, (q : M) ∈ O)
     (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O)
     (hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K) :
-    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (Φ (-T)) K (Subtype.val ⁻¹' O) := by
-  have h := Flow.eventually_mapsTo_of_isCompact_of_isOpen (ϕ := Φ.reverse) (f := atTop)
-    (fun t ↦ tendsto_atTop_add_const_left _ t tendsto_id) hK
-    ((eventually_ge_atTop 0).mono fun t ht y hy ↦ by
-      simpa only [Flow.reverse_apply] using hmaps t ht hy)
-    (hO.preimage continuous_subtypeVal) fun x hx ↦
-      val_mem_of_forall_flow_apply_mem hX hΦ hΨ hK hg hY hfin hO hYX hcritO hstable
-        fun t _ ↦ by simpa only [Flow.reverse_apply, neg_neg] using hx (-t)
-  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
-  exact ⟨T₀, fun T hT y hy ↦ by simpa only [Flow.reverse_apply] using hT₀ T hT hy⟩
+    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (Φ (-T)) K (Subtype.val ⁻¹' O) :=
+  Flow.exists_forall_ge_mapsTo_neg hK hmaps (hO.preimage continuous_subtypeVal) fun _ ↦
+    val_mem_of_forall_flow_apply_mem hX hΦ hΨ hK hg hY hfin hO hYX hcritO hstable
 
 end SymplecticGeometry
 
