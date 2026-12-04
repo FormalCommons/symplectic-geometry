@@ -789,7 +789,8 @@ theorem contMDiff_verticalEquivZero :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
             fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
-              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) y).ker)
+              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
+              y).ker)
           x.proj (verticalEquivZero IB P x.proj x.snd)) :=
   AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
     PowerModel.toTangentSpace_smul_zero hD
@@ -814,7 +815,8 @@ theorem contMDiff_verticalEquivInfty :
               C(B, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))) :
                 B → _) *ᵖ
             fun y ↦ (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
-              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) y).ker)
+              (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
+              y).ker)
           x.proj (verticalEquivInfty IB P x.proj x.snd)) :=
   AssociatedBundle.contMDiff_fixedPointVerticalEquiv _ le_rfl _ _
     PowerModel.toTangentSpace_smul_infty hD
@@ -1083,8 +1085,8 @@ theorem diffeomorphicOver_associatedBundle_of_chernNumber_eq
       exact contMDiff_symplecticFrameMap hΨ Φ.contMDiff)
     fun _ _ ↦ rfl, ManifoldTotalSpace.isOverBase_iff.2 fun y ↦ ?_⟩
   obtain ⟨z, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective y
-  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, Homeomorph.symm_apply_apply,
-    Homeomorph.symm_apply_apply]
+  rw [AssociatedBundle.diffeomorphOfEquivariant_apply, ManifoldTotalSpace.proj_homeomorph_apply,
+    ManifoldTotalSpace.proj_homeomorph_apply]
 
 end EqualChernNumber
 
@@ -1358,7 +1360,7 @@ theorem even_chernNumber_of_diffeomorph_prod
   rw [← (verticalChernNumber_poleSection (F := F) (V := V)).2]
   exact even_verticalChernNumber_of_diffeomorph_prod ManifoldTotalSpace.isContMDiff_mapFiberAtlas
     (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ)) Φ hΦ _ _
-    fun _ ↦ by rw [Homeomorph.symm_apply_apply]
+    fun _ ↦ by rw [ManifoldTotalSpace.proj_homeomorph_apply]
 
 /-- **The associated sphere bundle is trivial exactly when the Chern number is even.** Let `V` be
 a complex line bundle with a smooth Hermitian metric over `S` and `P` its principal

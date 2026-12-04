@@ -755,7 +755,8 @@ theorem contMDiff_circleFiber_frame_one :
       exact h'.1
     rw [Set.mem_preimage, hst] at hx
     rw [hst] at hq
-    simp only [Function.comp_apply, hst]
+    -- Unfold `proj`, so that the rewrite of `h.symm x` below also reaches the base point.
+    simp only [Function.comp_apply, hst, ManifoldTotalSpace.proj]
     conv_lhs => rw [← (Trivialization.toOpenPartialHomeomorph _).left_inv hx]
     exact e.frame_transModelFiber_orthonormalFrameBundleFiber_symm_one c b hq _
 

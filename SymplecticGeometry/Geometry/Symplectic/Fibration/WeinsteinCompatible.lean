@@ -123,7 +123,7 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
     -- `mfderiv` of the chart is `hd.mfderiv hx` by definition (`coe_mfderiv`), up to the coercion
     -- of the trivialization to a function.
     exact congrArg Prod.fst ((hd.mfderiv hx).apply_symm_apply Z)
-  have hpx : ((ManifoldTotalSpace.homeomorph F _).symm x).proj = (((𝒜).trivAt b) x).1 :=
+  have hpx : ManifoldTotalSpace.proj F _ x = (((𝒜).trivAt b) x).1 :=
     (((𝒜).trivAt b).coe_fst hx).symm
   rw [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_smul, SmoothForm.bilinFormAt_mpullback,
     LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
