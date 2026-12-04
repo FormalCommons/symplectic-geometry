@@ -14531,8 +14531,10 @@ Below, `ω φ` abbreviates `mextDerivₗ 𝓘(ℝ, E) 1
 them out, as `apply_dCLiouvilleField_toEndomorphism` does.
 
 *Row 19g1: the Liouville field of a sum that changes only to second
-order.* In `Geometry/Manifold/Complex/JConvex/LiouvilleField.lean`, in
-`SymplecticGeometry`, with `[FiniteDimensional ℂ E]`:
+order.* In `SymplecticGeometry`, with `[FiniteDimensional ℂ E]`: the first in
+`Geometry/Symplectic/Weinstein/OfStein.lean`, the second in
+`Geometry/Manifold/Complex/Plurisubharmonic.lean`, the third in
+`Geometry/Manifold/Complex/JConvex/LiouvilleField.lean`:
 
 ```lean
 theorem dCLiouvilleField_eq_of_forall {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
@@ -14560,13 +14562,12 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
 The first is the injectivity of the flat map of `ω_φ` at `x`
 (`isInvertible_flat_mextDerivₗ_covectorComplexStructure`) with
 `apply_dCLiouvilleField_toEndomorphism`. The second is Tau Ceti's
-Leibniz rules, `mextDeriv_ofFunction_mul` for `d(ρ q)`, which gives
-`λ_(ρ q) = ρ λ_q + q λ_ρ`, and `mextDerivₗ_funSMulₗ_apply` for `d` of
-each term: at `x` the terms with `q x`, `dq x` and `λ_q x` vanish. The third
-follows from them, `mextDerivₗ` and `covectorComplexStructure` being
-linear, with `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` for
-the convex combination; a term with `x ∉ tsupport (ρ i)` vanishes near
-`x` and so adds nothing to `ω` at `x`. Expected size: 250 lines.
+`manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero`, since `ω_f` at `x`
+depends only on the Levi form of `f` at `x`. The third works with Levi
+forms: that lemma for each term, `manifoldLeviForm_add`, and
+`isManifoldStrictlyPlurisubharmonicAt_iff` for the convex combination; a
+term with `x ∉ tsupport (ρ i)` vanishes near `x` and so adds nothing at
+`x`. Expected size: 250 lines.
 
 *Row 19g2: the normal Hessian.* In
 `Analysis/InnerProductSpace/NormalHessian.lean`, in `SymplecticGeometry`,
@@ -17992,7 +17993,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
       SmoothTwoForm.IsSymplecticMap … Ψ ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj
+        q x = ι (ManifoldTotalSpace.proj _ _ (e x))
 ```
 
 `e` and `Ψ` have the types of `exists_isStrongFilling_compl_zeroSet`.
