@@ -14,18 +14,15 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 
-import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
-import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
-import TauCeti.LinearAlgebra.TotallyReal.Finrank
-import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Almost holomorphic extensions along a totally real map
@@ -75,13 +72,13 @@ in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction`. The map `φ` is read in the holomorphic
   chart at `φ x₀` followed by a complex-linear isomorphism `L : E ≃ ℂⁿ`, where its total reality
   makes the complex-linear extension of its derivative invertible
-  (`MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp`); the Euclidean
+  (`MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp`); the Euclidean
   result with `N = k + 1` gives `Ψ` and `Q`, and `F = Q ∘ L ∘ chart`. Its `∂̄` is that of `Q`
-  composed with the derivative of the holomorphic chart (Tau Ceti's
-  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_comp_of_isPseudoholomorphicAt`), the
-  imaginary coordinate is controlled by `ρ₀` through the lower bound above, applied to the
-  complexification read back in `M`, and `g` controls the chart derivative near `φ x₀` by
-  Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
+  composed with the derivative of the holomorphic chart
+  (`SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`),
+  the imaginary coordinate is controlled by `ρ₀` through the lower bound above, applied to the
+  complexification read back in `M`, and `g` controls the chart derivative near `φ x₀`
+  (`Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le`).
 
 ## References
 
@@ -270,59 +267,6 @@ variable {ι E M : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E
   [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 omit [FiniteDimensional ℂ E] in
-/-- Read in a holomorphic chart `e` at `φ x₀`, followed by a complex-linear isomorphism
-`L : E ≃ ℂⁿ`, and in the Euclidean coordinates of `ℝⁿ`, a map `φ` with maximal totally real
-tangent image at `x₀` has a derivative at `x₀` whose complex-linear extension is invertible. -/
-private theorem isInvertible_complexExtension_fderiv_chart_comp
-    (hcard : Fintype.card ι = Module.finrank ℂ E) {φ : (ι → ℝ) → M} {x₀ : ι → ℝ}
-    (hφ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀) {e : OpenPartialHomeomorph M E}
-    (he : e ∈ atlas E M) (hpe : φ x₀ ∈ e.source)
-    (htr : IsMaximalTotallyReal
-      ((ofComplexManifold E M).almostComplexStructureAt (φ x₀)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap))
-    (L : E ≃L[ℂ] EuclideanSpace ℂ ι) :
-    (ContinuousLinearMap.complexExtension ι _
-      (fderiv ℝ (fun x ↦ L (e (φ (EuclideanSpace.equiv ι ℝ x))))
-        ((EuclideanSpace.equiv ι ℝ).symm x₀))).IsInvertible := by
-  set q := EuclideanSpace.equiv ι ℝ
-  set D := fderiv ℝ (e ∘ φ) x₀
-  have hdD : DifferentiableAt ℝ (e ∘ φ) x₀ :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_atlas he hpe).comp x₀ hφ)
-  have hdψ : fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀) =
-      ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).comp (D.comp (q : _ →L[ℝ] _)) := by
-    have h1 : HasFDerivAt (e ∘ φ) D (q (q.symm x₀)) :=
-      (q.apply_symm_apply x₀).symm ▸ hdD.hasFDerivAt
-    exact (((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).hasFDerivAt.comp _
-      (h1.comp _ q.hasFDerivAt)).fderiv
-  have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
-      (LinearMap.range D.toLinearMap) :=
-    (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe hφ).1 htr
-  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
-    simpa [Complex.I_ne_zero] using h
-  have hDinj : Function.Injective D :=
-    IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
-      (by rw [Module.finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
-  refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq rfl).2
-    (ContinuousLinearMap.complexExtension_injective ?_ ?_)
-  · rw [hdψ]
-    exact L.injective.comp (hDinj.comp q.injective)
-  -- The image of the derivative is the image under `L` of that of `D`, which is totally real.
-  have hr : LinearMap.range (fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀)).toLinearMap =
-      (LinearMap.range D.toLinearMap).map
-        ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).toLinearMap := by
-    rw [hdψ]
-    ext w
-    constructor
-    · rintro ⟨u, rfl⟩
-      exact ⟨D (q u), ⟨q u, rfl⟩, rfl⟩
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨q.symm a, by simp⟩
-  rw [hr]
-  refine hD.isTotallyReal.map L.injective ?_
-  ext v
-  simp
-
-omit [FiniteDimensional ℂ E] in
 /-- Let `Ψ : ℂⁿ → ℂⁿ` be smooth, with invertible derivative at `z₀ = x₀' + i 0`, and equal near
 `z₀`, at the real points `x + i 0`, to `φ` read in a holomorphic chart `e` at `φ x₀` followed by
 `L : E ≃ ℂⁿ`, where `x₀'` is `x₀` in Euclidean coordinates. If `ρ₀` satisfies the hypotheses of
@@ -490,13 +434,13 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   have hψ : ContDiffOn ℝ ∞ ψ (q ⁻¹' W) :=
     (L.contDiff.restrict_scalars ℝ).comp_contDiffOn
       (hd.comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h)
-  have hinv := isInvertible_complexExtension_fderiv_chart_comp hcard
-    ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt (hU.mem_nhds hx₀)) he hpe htr L
+  have hinv := ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt
+    (hU.mem_nhds hx₀)).isInvertible_complexExtension_fderiv_chart_comp hcard he hpe htr L
   -- The Euclidean complexification `Ψ` of `ψ` and the extension `Q` of `f` through it.
   have hf' : ContDiffOn ℝ ∞ (fun x ↦ f (q x)) (q ⁻¹' W) :=
     (hf.mono inter_subset_left).comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h
   have hx₀' : x₀' ∈ q ⁻¹' W := by simpa [x₀'] using hx₀W
-  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hΨinv, hΨre, V₁, hV₁o, hSV₁, Q, hQ, hQf, C₁, hC₁⟩ :=
+  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, -, hΨinv, hΨre, V₁, hV₁o, hSV₁, Q, hQ, hQf, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification (N := k + 1) (by omega)
       (hW.preimage q.continuous) hψ hf' hx₀' hinv
   set c₀ := complexEuclideanEquivRealProd ι
@@ -511,25 +455,9 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   -- The local inverse `P` of `Ψ` near `z₀`, and the open set `V`.
   obtain ⟨P, hP, hz₀P, -, -⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
     hΨ.contDiffOn isOpen_univ (mem_univ z₀) (by simp) hA
-  -- Near `p`, `g` bounds the chart derivative from below: install `g` as the fibre metric and use
-  -- Mathlib's local bound on the derivative of the extended chart.
-  obtain ⟨B, hB⟩ : ∃ B, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) y,
-      ‖(show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v)‖ ^ 2 ≤ B * g.inner y v v := by
-    let _ : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-      ⟨⟨g.inner, g.continuous, fun _ _ _ ↦ rfl⟩⟩
-    let _ (y : E) : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) y) :=
-      normedAddCommGroupTangentSpaceVectorSpace y
-    let _ (y : E) : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) y) := normedSpaceTangentSpaceVectorSpace y
-    obtain ⟨C, -, hC⟩ := eventually_norm_mfderiv_extChartAt_lt 𝓘(ℝ, E) p
-    refine ⟨C ^ 2, ?_⟩
-    filter_upwards [hC] with y hy v
-    have h := (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p) y).le_of_opNorm_le hy.le v
-    rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at h
-    have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
-    rw [← hv, ← mul_pow]
-    gcongr
-    exact h
+  -- Near `p`, `g` bounds the derivative of the chart.
+  obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le p
+  rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at hB
   obtain ⟨T, hTB, hTo, hpT⟩ := _root_.mem_nhds_iff.1 hB
   set S' := S ∩ P.source ∩ interior U₂ ∩ Metric.ball z₀ 1
   have hS'o : IsOpen S' :=
@@ -563,20 +491,18 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   have hxe : x ∈ e.source := hx.2.1
   set t := ‖(c₀ z).2‖
   -- `∂̄ F` at `x` is `∂̄ Q` at `Ψ z = L (e x)`, after `L ∘ de`.
-  have hQd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℂ) (fun w ↦ Q (L w)) (e x) :=
-    (((hQ.differentiableOn (by simp)).differentiableAt (hV₁o.mem_nhds (hV₁ x hx))).comp _
-      (L.differentiableAt.restrictScalars ℝ)).mdifferentiableAt
-  have hhol : IsPseudoholomorphicAt (ofComplexManifold E M) (ofComplexManifold E E) e x :=
-    isPseudoholomorphicAt_ofComplexManifold_iff.2 (mdifferentiableAt_atlas he hxe)
+  have hQd : DifferentiableAt ℝ (fun w ↦ Q (L w)) (e x) :=
+    ((hQ.differentiableOn (by simp)).differentiableAt (hV₁o.mem_nhds (hV₁ x hx))).comp _
+      (L.differentiableAt.restrictScalars ℝ)
   have hdbar : (ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v =
       conjWirtingerDeriv Q (Ψ z) (L (show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v)) := by
-    have h := congrArg (fun T ↦ T v) (dbarFunction_comp_of_isPseudoholomorphicAt hhol hQd)
-    simp only [ContinuousLinearMap.comp_apply] at h
-    rw [show (fun x ↦ Q (L (e x))) = (fun w ↦ Q (L w)) ∘ e from rfl, h]
-    refine (dbarFunction_ofComplexManifold_self_apply (fun w ↦ Q (L w)) (e x) _).trans ?_
-    rw [show (fun w ↦ Q (L w)) = Q ∘ L from rfl, conjWirtingerDeriv_comp_continuousLinearEquiv,
-      hzx]
-    rfl
+    rw [← Function.comp_def (fun w ↦ Q (L w)) e,
+      dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt
+        (mdifferentiableAt_atlas he hxe) hQd,
+      ← Function.comp_def Q L, conjWirtingerDeriv_comp_continuousLinearEquiv, hzx]
+    -- `mfderiv e x v` lives in `TangentSpace 𝓘(ℝ, E) (e x)`, a type synonym of `E`, so
+    -- `comp_apply` is applied with the vector given by unification rather than by `rw`.
+    exact ContinuousLinearMap.comp_apply _ _ _
   -- The bounds: `∂̄ Q` at `Ψ z`, `ρ₀ x` from below, and `g` from below.
   have ht1 : t ≤ 1 := by
     have h := norm_complexEuclideanEquivRealProd_snd_le (z - z₀)

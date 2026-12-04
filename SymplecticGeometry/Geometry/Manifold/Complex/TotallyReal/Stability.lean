@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
@@ -14,6 +15,7 @@ import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Stability of totally real maps
@@ -36,6 +38,13 @@ their closeness is assumed.
   holomorphic chart `e`, the tangent image of a map `f` is maximal totally real exactly when the
   range of the derivative of `e ∘ f` is maximal totally real for multiplication by `i`. The real
   derivative of a holomorphic chart is a real linear isomorphism that commutes with `i`.
+* `MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp`: for `φ : ℝⁿ → M`, `n`
+  the complex dimension of `M`, with maximal totally real tangent image at `x₀`, read in a
+  holomorphic chart followed by a complex-linear `L : E ≃ ℂⁿ`, the complex-linear extension of
+  the derivative at `x₀` is invertible. By the previous result the range of the derivative is
+  maximal totally real for `i`, so the derivative is injective
+  (`TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`), and `L` keeps the range
+  totally real (`TauCeti.IsTotallyReal.map`).
 * `ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`: the stability theorem. On each `C k`
   it applies Tau Ceti's linear `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn` to
   the continuous family `fderiv ℝ (e k ∘ φ)` and multiplication by `i`, and takes the least of the
@@ -102,6 +111,57 @@ theorem MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_co
     rw [hr]
     -- `hr` identifies the two submodules of `E` up to the definition of the tangent space.
     exact Iff.rfl
+
+/-- Let `φ : ℝⁿ → M` be differentiable at `x₀`, with `n` the complex dimension of `M`, and read
+it in a holomorphic chart `e` at `φ x₀`, followed by a complex-linear isomorphism
+`L : E ≃ ℂⁿ`, and in the Euclidean coordinates of `ℝⁿ`. If the tangent image of `φ` at `x₀` is
+maximal totally real, the complex-linear extension of the derivative of this reading at `x₀` is
+invertible. -/
+theorem MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp {ι : Type*} [Fintype ι]
+    (hcard : Fintype.card ι = finrank ℂ E) {φ : (ι → ℝ) → M} {x₀ : ι → ℝ}
+    (hφ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ atlas E M) (hpe : φ x₀ ∈ e.source)
+    (htr : IsMaximalTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt (φ x₀)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap))
+    (L : E ≃L[ℂ] EuclideanSpace ℂ ι) :
+    (ContinuousLinearMap.complexExtension ι _
+      (fderiv ℝ (fun x ↦ L (e (φ (EuclideanSpace.equiv ι ℝ x))))
+        ((EuclideanSpace.equiv ι ℝ).symm x₀))).IsInvertible := by
+  set q := EuclideanSpace.equiv ι ℝ
+  set D := fderiv ℝ (e ∘ φ) x₀
+  have hdD : DifferentiableAt ℝ (e ∘ φ) x₀ :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_atlas he hpe).comp x₀ hφ)
+  have hdψ : fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀) =
+      ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).comp (D.comp (q : _ →L[ℝ] _)) := by
+    have h1 : HasFDerivAt (e ∘ φ) D (q (q.symm x₀)) :=
+      (q.apply_symm_apply x₀).symm ▸ hdD.hasFDerivAt
+    exact (((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).hasFDerivAt.comp _
+      (h1.comp _ q.hasFDerivAt)).fderiv
+  have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
+      (LinearMap.range D.toLinearMap) :=
+    (hφ.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe).1 htr
+  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
+    simpa [Complex.I_ne_zero] using h
+  have hDinj : Function.Injective D :=
+    IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
+      (by rw [finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
+  refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq rfl).2
+    (ContinuousLinearMap.complexExtension_injective ?_ ?_)
+  · rw [hdψ]
+    exact L.injective.comp (hDinj.comp q.injective)
+  -- The image of the derivative is the image under `L` of that of `D`, which is totally real.
+  have hr : LinearMap.range (fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀)).toLinearMap =
+      (LinearMap.range D.toLinearMap).map
+        ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).toLinearMap := by
+    rw [hdψ, ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp,
+      LinearMap.range_comp]
+    exact congrArg _ (LinearMap.range_comp_of_range_eq_top _
+      (LinearMap.range_eq_top.2 q.surjective))
+  rw [hr]
+  refine hD.isTotallyReal.map L.injective ?_
+  ext v
+  simp
 
 /-- **Total reality is stable under `C¹`-small changes of the map.** Let `F` be a
 finite-dimensional real space whose dimension is the complex dimension of `M`, and let

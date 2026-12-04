@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
+import Mathlib.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 
@@ -45,6 +46,10 @@ through the comparison above.
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
   compact set, it is bounded below there.
+* `Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le`: for a
+  continuous Riemannian metric `g`, given as data rather than as an instance, the derivative of
+  the extended chart at `p` is bounded near `p` by `g`. It installs `g` as the fibre metric and
+  applies Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
 -/
 
 public section
@@ -125,6 +130,41 @@ theorem exists_pos_mul_norm_le_norm_mfderiv (hf : ContMDiffOn 𝓘(ℝ, F) I n f
     (mfderiv 𝓘(ℝ, F) I f y₀ : F →L[ℝ] TangentSpace I (f y₀))).1 (hinj y₀ hy₀) u₀ h
 
 end ContMDiffOn
+
+section ExtChartAt
+
+open Filter
+open scoped Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, the derivative of the
+extended chart at `p` is bounded near `p`, measured by `g` on the tangent spaces of `M` and by
+the norm of `E`: there is `C > 0` with `‖d(extChartAt I p)_y v‖ ^ 2 ≤ C * g_y(v, v)` for every
+`y` near `p` and every `v`. -/
+theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mfderiv_extChartAt_sq_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) (p : M) :
+    ∃ C > 0, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace I y,
+      ‖(show E from mfderiv I 𝓘(ℝ, E) (extChartAt I p) y v)‖ ^ 2 ≤ C * g.inner y v v := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
+  have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
+    instIsContinuousRiemannianBundle g
+  let _ (y : E) : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) y) :=
+    normedAddCommGroupTangentSpaceVectorSpace y
+  let _ (y : E) : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) y) := normedSpaceTangentSpaceVectorSpace y
+  obtain ⟨C, hC, hCp⟩ := eventually_norm_mfderiv_extChartAt_lt I p
+  refine ⟨C ^ 2, by positivity, ?_⟩
+  filter_upwards [hCp] with y hy v
+  have h := (mfderiv I 𝓘(ℝ, E) (extChartAt I p) y).le_of_opNorm_le hy.le v
+  -- With `g` installed as the fibre metric, the norm of `v` is `√(g_y(v, v))`.
+  have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
+  rw [← hv, ← mul_pow]
+  gcongr
+  exact h
+
+end ExtChartAt
 
 section Compact
 
