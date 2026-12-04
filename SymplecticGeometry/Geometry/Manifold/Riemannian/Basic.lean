@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Topology.Order.Compact
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 
 /-!
@@ -50,6 +51,10 @@ through the comparison above.
   continuous Riemannian metric `g`, given as data rather than as an instance, the derivative of
   the extended chart at `p` is bounded near `p` by `g`. It installs `g` as the fibre metric and
   applies Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
+* `Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_sq_le_of_eventuallyEq`:
+  near `p`, `g` bounds the derivative of a map that is read through the extended chart at `p`,
+  by the derivative of its reading. It is the bound above composed with the chain rule
+  (Tau Ceti's `TauCeti.mvfderiv_comp_apply_of_differentiableAt`).
 -/
 
 public section
@@ -165,6 +170,28 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_ex
   -- `mvfderiv` reads `mfderiv` through `NormedSpace.fromTangentSpace`, which is the identity of
   -- `E`, and Mathlib states no lemma for its application.
   exact h
+
+/-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, let `f : M → F` agree
+near `p` with `h ∘ extChartAt I p`, where `h : E → F` is differentiable at `extChartAt I p y` for
+`y` near `p`. Then there is `C > 0` with
+`‖df_y v‖ ^ 2 ≤ ‖dh (extChartAt I p y)‖ ^ 2 * C * g_y(v, v)` for every `y` near `p` and every
+`v`. -/
+theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_sq_le_of_eventuallyEq
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) {p : M}
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : M → F} {h : E → F}
+    (hfh : f =ᶠ[𝓝 p] h ∘ extChartAt I p)
+    (hh : ∀ᶠ y in 𝓝 p, DifferentiableAt ℝ h (extChartAt I p y)) :
+    ∃ C > 0, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace I y,
+      ‖mvfderiv I f y v‖ ^ 2 ≤ ‖fderiv ℝ h (extChartAt I p y)‖ ^ 2 * C * g.inner y v v := by
+  obtain ⟨C, hC, hCp⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hCp, hfh.eventuallyEq_nhds, hh, extChartAt_source_mem_nhds (I := I) p] with
+    y hy hfy hhy hys v
+  rw [Filter.EventuallyEq.mvfderiv_eq hfy, TauCeti.mvfderiv_comp_apply_of_differentiableAt hhy
+    (mdifferentiableAt_extChartAt (by simpa using hys))]
+  calc _ ≤ (‖fderiv ℝ h (extChartAt I p y)‖ * ‖mvfderiv I (extChartAt I p) y v‖) ^ 2 := by
+        gcongr; exact ContinuousLinearMap.le_opNorm _ _
+    _ ≤ _ := by rw [mul_pow, mul_assoc]; gcongr; exact hy v
 
 end ExtChartAt
 
