@@ -110,7 +110,7 @@ For the shift by a constant `δ`, the family is `G t = f + t δ β`, for a cut-o
 near `p` whose support `K` lies in `U`, contains no critical point of `f` but `p`, and on which
 `f` stays within `ε / 2` of `f p` (`IsCompact.exists_cutoff_of_forall_eq_zero` with `h = 0`).
 Its differential differs from `df` by `t δ dβ`, which vanishes where `β = 1` and is bounded by
-`|δ|` times a bound on `‖dβ‖` (`IsCompact.exists_pos_bound_norm_mvfderiv`), so
+`|δ|` times a bound on `‖dβ‖` (`HasCompactSupport.exists_pos_bound_norm_mvfderiv`), so
 `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le` keeps `X`
 gradient-like for `G t` once `|δ|` is small. At a critical point, `X` is then gradient-like for
 both `f` and `G t`, which passes the type of the critical point of `f` to `G t`
@@ -287,14 +287,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
     (fun x _ ↦ (hW.contMDiff_field x).of_le (by simp)) fun x hx hX0 ↦
       hx.2 ((hKW₀ hx.1).2.1 ((hXgl x).eq_zero_iff.1 hX0) ▸ hpO)
   -- A bound `C` on `‖dβ‖`.
-  obtain ⟨C, hC, hβC⟩ := hβc.exists_pos_bound_norm_mvfderiv fun x _ ↦ (hβs x).of_le (by simp)
-  have hβC' (x : M) : ‖mvfderiv 𝓘(ℝ, E) β x‖ ≤ C := by
-    by_cases hx : x ∈ K
-    · exact hβC x hx
-    · rw [mvfderiv_of_notMem_tsupport hx]
-      exact ContinuousLinearMap.opNorm_le_bound _ hC.le fun v ↦ by
-        simp only [zero_apply, norm_zero]
-        positivity
+  obtain ⟨C, hC, hβC'⟩ := hβc.exists_pos_bound_norm_mvfderiv (hβs.of_le (by simp))
   refine ⟨min (ε / 2) (η / C), lt_min (half_pos hε) (div_pos hη hC), K, hβc,
     fun x hx ↦ (hKW₀ hx).1, hpK, fun δ hδ ↦ ?_⟩
   have hδε : |δ| < ε / 2 := hδ.trans_le (min_le_left _ _)
