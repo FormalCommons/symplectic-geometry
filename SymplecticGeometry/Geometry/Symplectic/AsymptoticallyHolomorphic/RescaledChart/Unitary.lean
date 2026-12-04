@@ -189,7 +189,7 @@ theorem IsCircleConnectionForm.exists_mpullback_symm_mpullback_eq_stdConnectionF
   have hθχ : ContMDiffOn I 𝓘(ℝ) ∞ (fun x ↦ θ (χ x)) (χ.symm '' s) :=
     hθ'.contMDiffOn.comp (χ.contMDiffOn.mono hsrc) (by
       rintro _ ⟨z, hz, rfl⟩
-      simpa [χ.toPartialEquiv.right_inv (hsχ hz)] using hz)
+      simpa [χ.right_inv (hsχ hz)] using hz)
   refine ⟨fun x ↦ op (Circle.exp (θ (χ x))) • τ₀ x,
     hτ₀.totalSpaceMk_smul (contMDiff_circleExp.comp_contMDiffOn hθχ), fun z hz ↦ ?_⟩
   have hz' := hsχ hz
@@ -689,9 +689,10 @@ theorem sqrt_eval₂_mfderiv_chart_symm_apply_le {k : ℕ} (hk : k₀ ≤ k) (x 
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
   have hy : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
   have hu := (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hzt u
-  have h := D.sqrt_eval₂_apply_le hk x ((D.chart k x).map_target hzt) (by rw [hy]; exact hz)
+  have h := D.sqrt_eval₂_apply_le hk x ((D.chart k x).map_target hzt)
+    (by rw [PartialDiffeomorph.coe_toPartialEquiv_symm, hy]; exact hz)
     (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
-  rwa [hu, hy] at h
+  rwa [PartialDiffeomorph.coe_toPartialEquiv_symm, hu, hy] at h
 
 /-- `D.IsComparisonRadius k x ρ₁` says that on the ball of radius `ρ₁ * √k` the quadratic form
 `2π k σ(v, J v)` is comparable with the square of the norm in the chart `D.chart k x`: for every

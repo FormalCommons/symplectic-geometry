@@ -703,7 +703,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
     (contMDiffAt_iff_contDiffAt.1 (((hC2 hφ).of_le one_le_two).comp p hΦp)).differentiableAt
       one_ne_zero
   have hTx' : ‖fderiv ℝ (e ∘ Φ) p‖ ≤ ‖T x₀ x₀‖ + 1 := by
-    simpa only [T, Φ.left_inv hp] using hTx.le
+    simpa only [T, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hp] using hTx.le
   have hφe : ‖fderiv ℝ (φ ∘ e.symm) (e (Φ p))‖ ≤ ‖fderiv ℝ (φ ∘ Φ) p‖ * (‖S x₀ x₀‖ + 1) := by
     rw [Φ.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp hn hp hxs hφΦ]
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans

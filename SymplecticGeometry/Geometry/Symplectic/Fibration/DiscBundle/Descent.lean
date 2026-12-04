@@ -146,9 +146,9 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     have hp' : |p.2| < r₂ := by rwa [abs_of_pos hp0]
     have hPp : p ∈ P.source := (hPs p).2 ⟨hp0, (hband p hp').1⟩
     refine ⟨Ψ.map_source (hband p hp').2, ?_⟩
-    rw [mem_preimage, Ψ.toPartialEquiv.left_inv (hband p hp').2,
+    rw [mem_preimage, Ψ.left_inv (hband p hp').2,
       ← coe_discBundlePolarPartialDiffeomorph IB]
-    exact ⟨P.map_source hPp, by rw [mem_preimage, P.toPartialEquiv.left_inv hPp]; exact hp⟩
+    exact ⟨P.map_source hPp, by rw [mem_preimage, P.left_inv hPp]; exact hp⟩
   -- The compact image `K` of the closed band `0 ≤ r ≤ r₂ / 2` under `Ψ ∘ discBundlePolar Q k`.
   set K : Set M := (fun p ↦ Ψ (discBundlePolar Q k p)) '' (univ ×ˢ Icc 0 (r₂ / 2))
   have hsub : univ ×ˢ Icc 0 (r₂ / 2) ⊆
@@ -186,8 +186,8 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
       exact hχx (hχ0 _ (not_lt.1 hle))
     refine ⟨w x, ((hPs _).1 (P.map_target hxT.2.1)).1, hlt, ?_, χ (w x).2,
       ⟨linearCutoff_nonneg _ _ _ _, linearCutoff_le_one _ _ _ _⟩, indicator_of_mem hxT _⟩
-    rw [← coe_discBundlePolarPartialDiffeomorph IB, P.toPartialEquiv.right_inv hxT.2.1,
-      Ψ.toPartialEquiv.right_inv hxT.1]
+    rw [← coe_discBundlePolarPartialDiffeomorph IB, P.right_inv hxT.2.1,
+      Ψ.right_inv hxT.1]
   -- The support of the function lies in `K`.
   have hsupp : Function.support (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K := by
     intro x hx
@@ -203,8 +203,8 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     have hp' : |p.2| < r₂ := by rwa [abs_of_pos hp]
     rw [indicator_of_mem (hmemT p hp hp2), hw]
     dsimp only
-    rw [Ψ.toPartialEquiv.left_inv (hband p hp').2, ← coe_discBundlePolarPartialDiffeomorph IB,
-      P.toPartialEquiv.left_inv ((hPs p).2 ⟨hp, (hband p hp').1⟩)]
+    rw [Ψ.left_inv (hband p hp').2, ← coe_discBundlePolarPartialDiffeomorph IB,
+      P.left_inv ((hPs p).2 ⟨hp, (hband p hp').1⟩)]
   refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, htK, fun x hx ↦ ?_,
     fun p hp hp4 ↦ by rw [hval p hp (by linarith), hχ1 _ hp4, one_mul], hnz, χ, hχs,
     fun r ↦ ⟨linearCutoff_nonneg _ _ _ _, linearCutoff_le_one _ _ _ _⟩, hχ1, hχ0, hχd,
@@ -221,7 +221,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
       ((hχs.contMDiff.comp contMDiff_snd).comp_contMDiffOn hwT).mul
         (hg₀.comp hwT fun x hx ↦ by
           rw [mem_preimage, mem_ofPred_eq,
-            abs_of_pos ((hPs _).1 (P.toPartialEquiv.map_target hx.2.1)).1]
+            abs_of_pos ((hPs _).1 (P.map_target hx.2.1)).1]
           exact hx.2.2)
     refine (hFT.contMDiffAt (hTo.mem_nhds hxT)).congr_of_eventuallyEq ?_
     filter_upwards [hTo.mem_nhds hxT] with y hy using indicator_of_mem hy _
