@@ -73,11 +73,10 @@ theorem circleLieGenerator_ne_zero : circleLieGenerator ≠ 0 := fun h ↦
 continuous linear map into `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with
 corners `𝓡 1`, which is `GroupLieAlgebra (𝓡 1) Circle` by definition. The forms that this map is
 applied to by `SmoothForm.mapCoeff` need a normed coefficient space, and the tangent space carries
-no norm, so the codomain is the model vector space. As the two types agree only after unfolding,
-Mathlib's `ContinuousLinearMap.toSpanSingleton_apply` does not rewrite these terms, and
-`toSpanSingleton_circleLieGenerator_apply` does. Its right side is stated with
-`circleLieGeneratorModel`, the generator typed in the model vector space, so that the scalar
-action there is that of `EuclideanSpace ℝ (Fin 1)`, and `simp` can go on with it. -/
+no norm, so the codomain is the model vector space. The map is written
+`ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel`, with the generator typed in the
+model vector space, so that Mathlib's `ContinuousLinearMap.toSpanSingleton_apply` rewrites it and
+the scalar action in its values is that of `EuclideanSpace ℝ (Fin 1)`. -/
 
 /-- The generator `circleLieGenerator` of the Lie algebra of `Circle`, as an element of
 `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`. This is the
@@ -86,15 +85,6 @@ differs, so that scalar multiples of it and equations about them are read in the
 space. -/
 abbrev circleLieGeneratorModel : EuclideanSpace ℝ (Fin 1) :=
   circleLieGenerator
-
-/-- The map `r ↦ r ξ₀` from `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the
-model with corners `𝓡 1`, with `ξ₀ = circleLieGenerator`, sends `r` to `r • ξ₀`, a scalar
-multiple in the model vector space. -/
-@[simp]
-theorem toSpanSingleton_circleLieGenerator_apply (r : ℝ) :
-    ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator r =
-      r • circleLieGeneratorModel :=
-  ContinuousLinearMap.toSpanSingleton_apply _ _ _
 
 /-- A scalar multiple of `circleLieGeneratorModel` in `EuclideanSpace ℝ (Fin 1)` is the same
 scalar multiple of `circleLieGenerator` in the Lie algebra `GroupLieAlgebra (𝓡 1) Circle`. -/
@@ -105,17 +95,16 @@ theorem smul_circleLieGeneratorModel (r : ℝ) :
 /-- The map `r ↦ r ξ₀` from `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the
 model with corners `𝓡 1`, with `ξ₀ = circleLieGenerator`, is injective. -/
 theorem toSpanSingleton_circleLieGenerator_injective :
-    Function.Injective
-      (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) :=
+    Function.Injective (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) :=
   fun a b h ↦ smul_left_injective ℝ circleLieGenerator_ne_zero
-    ((toSpanSingleton_circleLieGenerator_apply a).symm.trans
-      (h.trans (toSpanSingleton_circleLieGenerator_apply b)))
+    ((ContinuousLinearMap.toSpanSingleton_apply ℝ circleLieGeneratorModel a).symm.trans
+      (h.trans (ContinuousLinearMap.toSpanSingleton_apply ℝ circleLieGeneratorModel b)))
 
 /-- The map `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`, as a continuous linear equivalence from
 `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`. -/
 def circleLieGeneratorEquiv : ℝ ≃L[ℝ] EuclideanSpace ℝ (Fin 1) :=
   (LinearMap.linearEquivOfInjective
-    (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator :
+    (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel :
       ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 1))
     toSpanSingleton_circleLieGenerator_injective
     (by rw [Module.finrank_self, finrank_euclideanSpace_fin])).toContinuousLinearEquiv
@@ -124,7 +113,7 @@ def circleLieGeneratorEquiv : ℝ ≃L[ℝ] EuclideanSpace ℝ (Fin 1) :=
 `ξ₀ = circleLieGenerator`. -/
 theorem coe_circleLieGeneratorEquiv :
     (circleLieGeneratorEquiv : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) =
-      ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator :=
+      ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel :=
   (rfl)
 
 /-- `circleLieGeneratorEquiv` sends `r` to `r • ξ₀`, a scalar multiple in the model vector
@@ -132,7 +121,7 @@ space, with `ξ₀ = circleLieGeneratorModel`. -/
 @[simp]
 theorem circleLieGeneratorEquiv_apply (r : ℝ) :
     circleLieGeneratorEquiv r = r • circleLieGeneratorModel :=
-  toSpanSingleton_circleLieGenerator_apply r
+  ContinuousLinearMap.toSpanSingleton_apply _ _ _
 
 /-- The inverse of `circleLieGeneratorEquiv` sends `r • ξ₀` to `r`, with
 `ξ₀ = circleLieGeneratorModel`. -/
