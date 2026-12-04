@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Complex.DdbarForm.Basic
 public import TauCeti.Geometry.Manifold.Complex.Pseudoconvex.Morse
 public import TauCeti.Geometry.Manifold.Complex.SquaredDistance
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
+public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Topology.Maps.Proper.Metric
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
@@ -16,6 +17,7 @@ import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 
 /-!
 # Stein functions and their Kähler forms
@@ -37,6 +39,8 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
 * `SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`: `ω_f` is Kähler for `J`
   when `f` is strictly plurisubharmonic at every point; `SymplecticGeometry.isKahler_potentialForm`:
   so is its quarter, the form `potentialForm` of the potential `f`.
+* `SymplecticGeometry.isInvertible_flat_mextDerivₗ_covectorComplexStructure`: the flat map of
+  `ω_f` is invertible at a point where `f` is strictly plurisubharmonic.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exp_comp`: `exp ∘ f` is strictly
   plurisubharmonic at `x` when `f` is.
 * `SymplecticGeometry.IsSteinFunction E φ`: smooth, proper, bounded below and strictly
@@ -124,6 +128,21 @@ theorem isKahler_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
   · simp only [SmoothBundleForm.eval₂_apply]
     rw [hJ]
     exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 (hf x) v hv
+
+/-- **Strict plurisubharmonicity at a point makes `ω_f` nondegenerate there.** If a smooth real
+function `f` on a finite-dimensional complex manifold is strictly plurisubharmonic at `x`, then
+the flat map of `ω_f = d(-df ∘ J)` at `x` is invertible. -/
+theorem isInvertible_flat_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
+    {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) :
+    (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x).IsInvertible :=
+  SmoothTwoForm.isInvertible_flat_of_forall_pos ((ofComplexManifold E M).toEndomorphism x)
+    fun v hv ↦ by
+      -- The complex structure is multiplication by `I` on the tangent space `E`.
+      have hJ : (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
+        ofComplexManifold_apply (E := E) x v
+      rw [SmoothBundleForm.eval₂_apply, hJ]
+      exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hf v hv
 
 /-- **The form of a strictly plurisubharmonic potential is Kähler.** If a smooth real function
 `f` on a complex manifold is strictly plurisubharmonic at every point, then its form
