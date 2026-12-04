@@ -13714,8 +13714,9 @@ containing `ι '' closedBall 0 1`:
 - **The differential near the sphere (rows 14d17a and 14d20a).** Design
   issue 19h (#13809) takes a smoothed maximum of the Stein germ `φ̂` with
   `A * ψ + c`. It has to rule out critical points of that maximum where
-  the two functions are close. Near the sphere, `f` is `θ` or `θ'` there,
-  and such a point is one where `df` is a nonpositive multiple of `dφ̂`.
+  the two functions are close. In that band near the sphere, `f` is `θ`
+  or `θ'`, and such a point is one where `df` is a nonpositive multiple
+  of `dφ̂`.
   On the sphere, `φ`, `modelLevel k m ∘ Φ.symm`, `(1 + Ψst) ∘ Φ.symm` and
   `φ̂` all have the same differential, which is not zero. So it suffices
   that `df` stays near a convex combination of the first three. 14d17,
@@ -13728,19 +13729,19 @@ containing `ι '' closedBall 0 1`:
     `(1 - t₀) dφ₁ + t₀ d(modelLevel k m)` up to `η ‖dφ₁‖`. By 14d20,
     `dθ₁'` is `(1 - t₁) dθ₁ + t₁ dΨst` up to `η ‖dθ₁‖`. So `dθ₁'` is a
     convex combination of `dφ₁`, `d(modelLevel k m)` and `dΨst`, up to
-    `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of the three, and
-    `dφ₁` in particular, lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
+    `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of these three
+    lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
     Then `‖dθ₁ p - v‖ ≤ (κ + η (1 + κ)) ‖v‖`, and
     `‖dθ₁' p - v‖ ≤ (κ + η (1 + κ) + η (1 + κ) (1 + η)) ‖v‖`. For
     `κ, η ≤ 1 / 8` this is less than `‖v‖`. A nonpositive multiple
-    `-λ • v` has distance `(1 + λ) ‖v‖ ≥ ‖v‖` from `v`, so neither `dθ₁`
-    nor `dθ₁'` is one. As `dΦ p` is invertible, the same holds for `dθ`,
+    `-λ • v`, `0 ≤ λ`, has distance `(1 + λ) ‖v‖ ≥ ‖v‖` from `v`, so
+    neither `dθ₁` nor `dθ₁'` is one. As `dΦ p` is invertible, the same holds for `dθ`,
     `dθ'` and `dφ̂` at `Φ p`. Since the four differentials agree on the
     sphere and `v ≠ 0` there, the condition on `κ` holds on a
-    neighbourhood of the sphere that depends on `φ`, `Φ` and `φ̂` alone. Row
-    19h therefore needs `W₀ ∪ W₁` inside that neighbourhood, so `U` must
-    be chosen after `Φ`. That reordering is the form of row 14f that
-    #13875 designs, which takes over the two bounds and the level `c`
+    neighbourhood of the sphere that depends on `φ`, `Φ` and `φ̂` alone.
+    Row 19h therefore needs `W₀ ∪ W₁` inside that neighbourhood, so `U`
+    must be chosen after `Φ`. That reordering is for #13875, whose form
+    of row 14f is to take over the two bounds and the level `c`
     below. `η = 1 / 8` is fixed before everything else.
   - *Step 7 of 14d20.* The convex combination there adds no error near
     the level `0`, so no third bound is needed. Off `Φ '' H γ`, `f`
