@@ -18,6 +18,9 @@ continuous, and let the band `f⁻¹[a, b]`, `a < b`, be compact. A neighbourhoo
 or of the sublevels themselves, which need not be compact; this is what distinguishes it from Tau
 Ceti's `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`, whose argument through
 `IsCompact.exists_forall_le'` it follows.
+
+If a continuous `f` is at least `c` on the frontier of a set `W`, then `f = c` on the frontier of
+`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`).
 -/
 
 public section
@@ -44,5 +47,16 @@ theorem exists_pos_sublevel_subset_of_isCompact_preimage_Icc {X : Type*} [Topolo
   · exact hxU (hsub hxa)
   have := hc x ⟨⟨hxa.le, by linarith [min_le_left (b - a) ((c - a) / 2)]⟩, hxU⟩
   linarith [min_le_right (b - a) ((c - a) / 2)]
+
+/-- If a continuous function `ρ` is at least `c` on the frontier of `W`, then it equals `c` on the
+frontier of `W ∩ {ρ < c}`. -/
+theorem frontier_inter_setOf_lt_subset {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [OrderClosedTopology α] {W : Set X} {ρ : X → α} {c : α}
+    (hρ : Continuous ρ) (h : ∀ x ∈ frontier W, c ≤ ρ x) :
+    frontier (W ∩ {x | ρ x < c}) ⊆ {x | ρ x = c} := by
+  intro x hx
+  obtain ⟨hx, hx'⟩ | ⟨-, hx'⟩ := frontier_inter_subset W {x | ρ x < c} hx
+  · exact le_antisymm (closure_lt_subset_le hρ continuous_const hx') (h x hx)
+  · exact frontier_lt_subset_eq hρ continuous_const hx'
 
 end
