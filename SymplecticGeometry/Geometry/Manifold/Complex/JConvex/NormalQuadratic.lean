@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.Geometry.Manifold.Morse.Hessian
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import Mathlib.Geometry.Manifold.Immersion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
@@ -99,8 +99,8 @@ Total reality near `x₀` comes from
 result. The positivity that the third result asks for is, by the identity for `Γ` at
 `w = dι (Y y)`, the positivity of `d(φ₁ ∘ ι) (Y y)`, which holds near `x₀` when it holds at `x₀`.
 
-The last result is the local germ along the disc, for a smooth embedding `ι`. Its slice chart
-at `x₀` is taken with a Euclidean normal space (Tau Ceti's
+The last result is the local germ along the disc, for a smooth map `ι` that is an immersion
+at `x₀`. Its slice chart at `x₀` is taken with a Euclidean normal space (Tau Ceti's
 `Manifold.IsImmersionAtOfComplement.nonempty_continuousLinearEquiv` and Mathlib's
 `Manifold.IsImmersionAtOfComplement.congr_F`). The fourth result gives `Γ` and `V`, the sixth
 a large `R`, and `q` is a global function equal near `ι x₀` to the normal quadratic
@@ -129,9 +129,10 @@ This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 * `Manifold.IsImmersionAtOfComplement.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add`:
   along an immersion, `φ₁ + q` is strictly plurisubharmonic at the points `ι y` near `x₀` for
   large `R`, given data as the fourth result provides.
-* `Manifold.IsSmoothEmbedding.exists_dCLiouvilleField_add_eq`: along a smooth embedding with
-  totally real tangent image at `x₀`, a smooth `q` vanishing to first order along the image
-  near `ι x₀`, with `φ₁ + q` strictly plurisubharmonic there and Liouville field `dι Y`.
+* `Manifold.IsImmersionAt.exists_dCLiouvilleField_add_eq`: along a smooth map that is an
+  immersion at `x₀`, with totally real tangent image at `x₀`, a smooth `q` vanishing to first
+  order along the image near `ι x₀`, with `φ₁ + q` strictly plurisubharmonic there and
+  Liouville field `dι Y`.
 
 ## References
 
@@ -844,7 +845,7 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
 
 end Manifold.IsImmersionAtOfComplement
 
-namespace Manifold.IsSmoothEmbedding
+namespace Manifold.IsImmersionAt
 
 open SymplecticGeometry TauCeti TauCeti.SmoothAlmostComplexStructure Topology
 
@@ -852,15 +853,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **The local germ along the disc.** Let `ι : F → M` be a smooth embedding into a complex
-manifold, `Y` a smooth vector field on `F`, and `φ₁` a smooth function on `M`. Suppose that at
-`x₀` the image of `dι` is totally real, that near `x₀` the differential of `φ₁` vanishes on the
-image of `J dι`, and that `d(φ₁ ∘ ι) (Y x₀) > 0`. Then there is a smooth function `q` on `M` such
-that, at every point `ι x` with `x` near `x₀`, `q` and its differential vanish, `φ₁ + q` is
-strictly plurisubharmonic, and the Liouville field of `φ₁ + q` is `dι (Y x)`. -/
+/-- **The local germ along the disc.** Let `ι : F → M` be a smooth map into a complex manifold
+that is an immersion at `x₀`, `Y` a smooth vector field on `F`, and `φ₁` a smooth function on
+`M`. Suppose that at `x₀` the image of `dι` is totally real, that near `x₀` the differential of
+`φ₁` vanishes on the image of `J dι`, and that `d(φ₁ ∘ ι) (Y x₀) > 0`. Then there is a smooth
+function `q` on `M` such that, at every point `ι x` with `x` near `x₀`, `q` and its differential
+vanish, `φ₁ + q` is strictly plurisubharmonic, and the Liouville field of `φ₁ + q` is `dι (Y x)`. -/
 theorem exists_dCLiouvilleField_add_eq [FiniteDimensional ℂ E] [T2Space M] {ι : F → M}
-    (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {Y : F → F} (hY : ContDiff ℝ ∞ Y)
-    {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x₀ : F}
+    {x₀ : F} (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) (hι₀ : IsImmersionAt 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι x₀)
+    {Y : F → F} (hY : ContDiff ℝ ∞ Y) {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     (hιJ : IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x₀)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀).toLinearMap))
     (hφ₁J : ∀ᶠ x in 𝓝 x₀, ∀ u, mvfderiv 𝓘(ℝ, E) φ₁ (ι x)
@@ -871,14 +872,14 @@ theorem exists_dCLiouvilleField_add_eq [FiniteDimensional ℂ E] [T2Space M] {ι
       dCLiouvilleField (φ₁ + q) (ι x) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x (Y x) := by
   -- A slice chart at `x₀` whose normal space is a Euclidean space.
   set G := EuclideanSpace ℝ (Fin (Module.finrank ℝ E - Module.finrank ℝ F))
-  have h₀ := (hι.isImmersion.isImmersionAt x₀).isImmersionAtOfComplement_complement
+  have h₀ := hι₀.isImmersionAtOfComplement_complement
   obtain ⟨eG⟩ := h₀.nonempty_continuousLinearEquiv (Q := G) (by simp [G])
   have h : IsImmersionAtOfComplement G 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι x₀ :=
     (IsImmersionAtOfComplement.congr_F eG).1 h₀
   have hY0 : Y x₀ ≠ 0 := fun h0 ↦ by simp [h0] at hY₀
   -- The normal data `Γ` and `V` along the slice, and a large `R`.
   obtain ⟨U, hU, hxU, Γ, V, hΓ, hV, hV0, hdata⟩ :=
-    h.exists_contDiffOn_normalCovector hι.contMDiff hY hY0 φ₁ hιJ hφ₁J
+    h.exists_contDiffOn_normalCovector hι hY hY0 φ₁ hιJ hφ₁J
   obtain ⟨R, hR⟩ := (h.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add hY.continuous
     φ₁ hιJ hU hΓ.continuousOn hV0 hdata hY₀).exists
   -- The normal quadratic of `Q s = normalHessian (V s) (Γ s) R`.
@@ -912,6 +913,6 @@ theorem exists_dCLiouvilleField_add_eq [FiniteDimensional ℂ E] [T2Space M] {ι
     rw [hn, hn, hn, ← hVy]
     exact hHg a b
 
-end Manifold.IsSmoothEmbedding
+end Manifold.IsImmersionAt
 
 end
