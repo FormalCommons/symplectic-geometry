@@ -33,7 +33,7 @@ with `k₁ y = h (1 + e y)`.
 
 ## Main results
 
-* `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: the
+* `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: the
   J-convex surrounding `ψ`, equal near every point outside `U` to a convex reparametrization
   `h ∘ φ`, with `0` a regular value and the disc in `{ψ < 0}`, and equal on a neighbourhood `O`
   of the disc to `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` for a chart `Φ` along the disc holomorphic
@@ -71,7 +71,7 @@ J-orthogonally to `{φ ≤ 0}`, and `U` an open set containing `ι '' closedBall
   core, with `range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
 * an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target` and a smooth `k₁ : ℝ → ℝ` with `k₁' > 0`
   such that `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`. -/
-theorem IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm {φ : M → ℝ}
+theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M → ℝ}
     (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) {ι : F → M}
