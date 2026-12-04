@@ -13730,9 +13730,11 @@ containing `ι '' closedBall 0 1`:
   the sphere. A norm on the tangent spaces of `M` is not needed: the bound
   is between derivatives of functions on `V`.
   - *What the two bounds give.* Write `φ₁ = φ ∘ Φ`, `θ₁ = θ ∘ Φ` and
-    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, `dθ₁` is
-    `(1 - t₀) dφ₁ + t₀ d(modelLevel k m)` up to `η ‖dφ₁‖`. By 14d20,
-    `dθ₁'` is `(1 - t₁) dθ₁ + t₁ dΨst` up to `η ‖dθ₁‖`. So `dθ₁'` is a
+    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, at each `p ∈ Φ.source` there
+    is `u₀ ∈ Icc 0 1` with `fderiv ℝ θ₁ p` within `η * ‖fderiv ℝ φ₁ p‖` of
+    `(1 - u₀) • fderiv ℝ φ₁ p + u₀ • fderiv ℝ (modelLevel k m) p`. By 14d20,
+    there is `u₁ ∈ Icc 0 1` with `fderiv ℝ θ₁' p` within
+    `η * ‖fderiv ℝ θ₁ p‖` of `(1 - u₁) • fderiv ℝ θ₁ p + u₁ • fderiv ℝ Ψst p`. So `dθ₁'` is a
     convex combination of `dφ₁`, `d(modelLevel k m)` and `dΨst`, up to
     `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of these three
     lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
@@ -13747,8 +13749,8 @@ containing `ι '' closedBall 0 1`:
     On `Φ '' H γ` the bounds say nothing, as `f = (1 + Ψ) ∘ Φ.symm`
     there. Where `s ≤ 4` and `t < t₀`, 14d8
     (`exists_modelSurround_comp_modelChart_symm`) gives `Ψ = e ∘ Ψst`
-    with `e' > 0`, so `dΨ p = e' (Ψst p) • dΨst p` is a positive multiple of
-    `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
+    with `e' > 0`, so `fderiv ℝ Ψ p = deriv e (Ψst p) • fderiv ℝ Ψst p` is a
+    positive multiple of `fderiv ℝ Ψst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
     nonpositive multiple of `v`, and neither is a positive multiple of
     it; so the same condition on `κ` covers these points. The rest of
     `H γ` is covered by the signs of row 14d8g (*The chart before the
@@ -16751,18 +16753,25 @@ asks that.
   they glue come from the library's `SmoothAlmostComplexStructure.glue`.
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
-  of step 1. Route: Tau Ceti's `exists_continuous_frame` (for
-  `ContMDiffAlmostComplexStructure`) gives a complex frame of `(TV, J)`
-  along `ι`; in it the tangent images of `ι` span a complex subspace of
-  dimension `k`, and a complex complement is transported from the centre
-  along each ray as `Q (y) Q (λ_{m-1} y) ⋯ Q (λ_1 y)` applied to the
-  complement at the centre, `Q` the orthogonal projection onto the complement and the
-  `λ_j = j / m` fine enough that consecutive projections differ by less
-  than `1`; after smoothing, with invertibility open, Tau Ceti's
-  `SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq` realizes the
-  resulting complex-linear isomorphisms as the differential of `Ψ` along
-  the real points of `L₀`. If no smoothing of a frame along a map is
-  found in either library, the issue proposes a design issue for it.
+  of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.
+  Route: `F` is read as `ℝᵏ` through a linear isomorphism `e`; the frame
+  `exists_complexFrame_mfderiv` (`Surround/ComplexFrame.lean`) along
+  `ι ∘ e`, for the smooth `J`, and the chart
+  `exists_partialDiffeomorph_modelDisc` (`Surround/Chart.lean`) give a
+  partial diffeomorphism `Φ₀` from `ℂᵏ × ℂⁿ⁻ᵏ` along the model disc
+  whose differential there carries `I` to `J`. Then `Ψ = Φ₀ ∘ T`, for
+  the complex-linear isomorphism `T : (Fin n → ℂ) ≃L[ℂ] ℂᵏ × ℂⁿ⁻ᵏ` of
+  `exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc`, the
+  complexification of a real isomorphism that sends `L₀ ∘ e` to the
+  model disc. The library's
+  `exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM`
+  (`TotallyReal/Stability.lean`) gives the maximal total reality. The
+  theorem holds along all of `F`, not only `D`: `re (L₀ x) ∈ Ψ.source`,
+  `Ψ (re (L₀ x)) = ι x` and `dΨ` carries `I` to `J` there for every `x`,
+  and `range ι ⊆ Ψ.target ⊆ O` for a given open `O ⊇ range ι`; and it
+  gives an open `U ⊇ range L₀` on which `re` maps into `Ψ.source` and
+  the tangent images of `Ψ ∘ re` are maximal totally real, from which
+  step 2 takes `B` as a compact neighbourhood of `L₀ '' D` inside `U`.
   Expected size: 400 lines.
 - 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
   step 6 on the product model `V × V` of Tau Ceti's
