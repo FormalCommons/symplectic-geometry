@@ -17003,7 +17003,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   on `frontier W`, `c` is half its minimum there, and
   `Ω = W ∩ {ρ < c}`. No total reality is used. Expected size: 250 lines.
 
-- `Geometry/Manifold/Complex/TotallyReal/AlmostHolomorphic.lean` (issue
+- `Geometry/Manifold/Complex/TotallyReal/GluedExtension.lean` (issue
   19e8): the almost holomorphic extension.
   `ContMDiffOn.exists_almostHolomorphic_extension`: for `φ` as in 19d3,
   `f : (ι → ℝ) → ℂ` smooth on `U`, `K ⊆ U` compact, `k : ℕ`, and

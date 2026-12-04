@@ -22,9 +22,9 @@ import SymplecticGeometry.Topology.Compactness.LocallyCompact
 /-!
 # Almost holomorphic extension along a totally real map, near a compact set
 
-Let `M` be a complex manifold of complex dimension `n`, with a continuous Riemannian metric `g`,
-and `φ : ℝⁿ → M` a smooth map, injective on an open set `U`, whose tangent images at the points
-of a compact `K ⊆ U` are maximal totally real. Given `f : ℝⁿ → ℂ` smooth on `U` and a
+Let `M` be a Hausdorff complex manifold of complex dimension `n`, with a continuous Riemannian
+metric `g`, and `φ : ℝⁿ → M` a smooth map, injective on an open set `U`, whose tangent images at
+the points of a compact `K ⊆ U` are maximal totally real. Given `f : ℝⁿ → ℂ` smooth on `U` and a
 nonnegative function `ρ₀` vanishing along `φ`, with critical Hessian positive off the tangent
 images of `φ`, this file builds one map `F₀ : M → ℂ`, smooth near `φ '' K`, with `F₀ ∘ φ = f`
 near `K` and `‖∂̄ F₀ (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `φ '' K`.
@@ -33,11 +33,11 @@ near `K` and `‖∂̄ F₀ (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `φ '' 
 
 * `ContMDiffOn.exists_almostHolomorphic_extension`: the extension above. The local extensions of
   `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`, at finitely many points of `K`, are
-  glued by a smooth partition of unity `χᵢ` of a compact neighbourhood of `φ '' K` (Mathlib's
-  `SmoothPartitionOfUnity.exists_isSubordinate`). The localization
-  `ContinuousOn.exists_isOpen_forall_isOpen_exists_inter_preimage_eq` makes the open sets of the
-  local extensions small enough that each `Fᵢ` with `χᵢ (φ y) ≠ 0` agrees with `f` at `y`. The
-  bound on `∂̄ (∑ χᵢ Fᵢ)` is
+  glued by finitely many smooth `χᵢ ≥ 0` with sum `1` on a compact neighbourhood of `φ '' K` (Tau
+  Ceti's `IsCompact.exists_finset_contMDiff_sum_eq_one`, which needs no σ-compactness). The
+  localization `ContinuousOn.exists_isOpen_forall_isOpen_exists_inter_preimage_eq` makes the
+  open sets of the local extensions small enough that each `Fᵢ` with `χᵢ (φ y) ≠ 0` agrees with
+  `f` at `y`. The bound on `∂̄ (∑ χᵢ Fᵢ)` is
   `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_fun_sum_ofReal_smul_le`, with the
   differences `Fᵢ - Fⱼ` of size `O(ρ₀ ^ ((k + 1) / 2))` by
   `ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le`, and `∂̄ χᵢ` bounded by `g`
@@ -60,7 +60,7 @@ variable {ι E M : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E
 
 /-- The gluing bound at one point `φ x₀`. Let `χᵢ` be finitely many smooth real functions with
 values in `[-1, 1]` and sum `1` near `φ x₀`, and let `Fᵢ` be, for each `i` with `φ x₀` in the
-support of `χᵢ`, smooth near `φ x₀`, equal to `f` along `φ` near `x₀`, with
+topological support of `χᵢ`, smooth near `φ x₀` and equal to `f` along `φ` near `x₀`, with
 `‖∂̄ Fᵢ (v)‖ ^ 2 ≤ Cᵢ * ρ₀ ^ k * g(v, v)` near `φ x₀`. Then `∂̄ (∑ χᵢ Fᵢ)` satisfies such a bound
 near `φ x₀`. -/
 private theorem exists_eventually_norm_dbarFunction_sum_sq_le

@@ -67,6 +67,10 @@ by a function in an extended chart of `M`, for the norms of a continuous Riemann
   The inverse chart is holomorphic, so the previous bound applies to it, and its differential
   is bounded for `g` on a compact ball
   (`PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`).
+* `exists_eventually_norm_dbarFunction_sq_le`, in the same namespace: on such a manifold, `∂bar u`
+  of a map `u` that is `C¹` at `p` satisfies `‖∂bar u (v)‖ ^ 2 ≤ C * g(v, v)` near `p`. In the
+  extended chart `χ` at `p`, which is holomorphic, `∂bar u (v)` is the conjugate Wirtinger
+  derivative of `u ∘ χ.symm` applied to `dχ v`, and both factors are bounded near `p`.
 
 ## References
 
