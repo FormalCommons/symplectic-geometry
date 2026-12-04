@@ -319,9 +319,8 @@ theorem exists_timeDependentField_eqOn_parallelTransport_apply_eq (hn : 1 ≤ n)
   -- An interval about `0` that `γ` maps into the base set of the trivialization at `f x`.
   let e := trivializationAt F (TangentSpace J) (f x)
   obtain ⟨a, b, h0, hab, hγe⟩ := exists_Icc_mem_subset_of_mem_nhds
-    (hγ.continuous.continuousAt.preimage_mem_nhds (by
-      rw [hγ0]
-      exact FiberBundle.eventually_mem_baseSet_trivializationAt F (TangentSpace J) (f x)))
+    (hγ0 ▸ hγ.continuous.continuousAt.eventually_mem_baseSet_trivializationAt F
+      (TangentSpace J))
   obtain ⟨X, hXc, hX, hXD, hXv, hXγ⟩ :=
     hD.exists_timeDependentField_eqOn_parallelTransport_of_mapsTo_baseSet hn hf hfp hγn e hγe
   refine ⟨γ, hγ, hγ0, hγv, a, b, hab, X, hXc, hX, hXD, hXγ, ?_⟩
