@@ -49,6 +49,10 @@ and `TangentBundle.mem_chart_source_iff`.
 
 * `SymplecticGeometry.range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source`: the
   range of `mvfderiv I f y` is that of the coordinate derivative at the chart image of `y`.
+* `SymplecticGeometry.fderiv_comp_extChartAt_symm`: on a boundaryless manifold, the derivative of
+  the coordinate expression at the chart image of `y` is the differential at `y` precomposed
+  with a tangent coordinate change; the boundaryless form of Tau Ceti's
+  `TauCeti.fderivWithin_comp_extChartAt_symm`.
 * `ContMDiff.contDiffOn_comp_extChartAt_symm`: a `C^n` map into a normed space is `C^n` in every
   chart.
 * `ContMDiffOn.contDiffOn_extChartAt_comp`: a map from a normed space into a manifold, `C^n` on a
@@ -115,6 +119,19 @@ theorem injective_mfderiv_extChartAt_symm_comp [I.Boundaryless] [IsManifold I 1 
   TauCeti.injective_mfderiv_comp (f := h)
     (TauCeti.isInvertible_mfderiv_extChartAt_symm (I := I) hz).injective
     (by rwa [mfderiv_eq_fderiv])
+
+/-- On a boundaryless `C¹` manifold, at a point `y` of the source of the extended chart at `x`,
+the Fréchet derivative of the coordinate expression `f ∘ (extChartAt I x).symm` of a map into a
+normed space, at the chart image of `y`, is the differential of `f` at `y` precomposed with the
+change of tangent coordinates from the chart at `x` to the chart at `y`. Both sides vanish when
+`f` is not differentiable at `y`. -/
+theorem fderiv_comp_extChartAt_symm [I.Boundaryless] [IsManifold I 1 M]
+    (hy : y ∈ (extChartAt I x).source) :
+    fderiv 𝕜 (f ∘ (extChartAt I x).symm) (extChartAt I x y) =
+      -- `TangentSpace I y` and `TangentSpace 𝓘(𝕜, F) (f y)` unfold to `E` and `F`.
+      (mfderiv I 𝓘(𝕜, F) f y ∘L tangentCoordChange I x y y : E →L[𝕜] F) := by
+  rw [← fderivWithin_univ, ← ModelWithCorners.Boundaryless.range_eq_univ (I := I),
+    TauCeti.fderivWithin_comp_extChartAt_symm x hy]
 
 end SymplecticGeometry
 
