@@ -154,7 +154,6 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg {u w : V → ℂ} {�
   rw [h₁, h₂]
   exact integral_wirtingerDeriv_apply_mul_conj_eq_neg hg hw h' e
 
-
 /-- **The weighted Kohn–Morrey–Hörmander identity.** Let `b` be a basis of `V`, indexed by a
 finite linear order, `φ` a real `C²` weight, and `f = (f j)` a `(0,1)`-form with `C²`
 compactly supported coefficients. Write `δⱼ u = ∂_{b j} u - (∂_{b j} φ) u` for the twisted
