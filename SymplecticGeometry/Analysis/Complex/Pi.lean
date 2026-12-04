@@ -30,6 +30,7 @@ Mathlib's `Analysis/Complex/Basic.lean`:
 * `Complex.norm_piReCLM_le`, `Complex.norm_piImCLM_le`, `Complex.norm_piOfRealCLM_le`: for finite
   `ι`, the three maps have operator norm at most `1`, with equality for nonempty `ι`
   (`Complex.norm_piReCLM`, `Complex.norm_piImCLM`, `Complex.norm_piOfRealCLM`).
+* `Complex.piOfRealCLM_injective`: the inclusion of the real points is injective.
 * `Complex.norm_piOfRealCLM_apply`: the inclusion of the real points preserves the norm.
 * `Complex.piReCLM_comp_piOfRealCLM`, `Complex.piImCLM_comp_piOfRealCLM`: the real part is a left
   inverse of the inclusion, and the imaginary part vanishes on its image.
@@ -84,6 +85,10 @@ theorem piImCLM_apply (z : ι → ℂ) : piImCLM ι z = fun i ↦ (z i).im := by
 theorem piOfRealCLM_apply (x : ι → ℝ) : piOfRealCLM ι x = fun i ↦ (x i : ℂ) := by
   ext i
   simp [piOfRealCLM_def]
+
+/-- The inclusion of the real points is injective. -/
+theorem piOfRealCLM_injective : Function.Injective (piOfRealCLM ι) :=
+  Function.Injective.piMap fun _ ↦ ofReal_injective
 
 /-- The real part is a left inverse of the inclusion of the real points. -/
 @[simp]

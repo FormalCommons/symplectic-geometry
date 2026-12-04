@@ -106,11 +106,12 @@ theorem isLagrangianEmbedding_mapProjective_ofReal :
   intro x (v : Fin (n + 1) → ℝ) (w : Fin (n + 1) → ℝ)
   rw [fubiniStudyLift_apply, mfderiv_puncturedSpaceOfReal_apply x v,
     mfderiv_puncturedSpaceOfReal_apply x w]
-  set L := ContinuousLinearMap.piMap fun _ : Fin (n + 1) ↦ Complex.ofRealCLM
   -- `ω₀` vanishes on pairs of real vectors.
+  have hlag := isLagrangian_stdComplexPiSymplecticForm_range_ofReal (ι := Fin (n + 1))
+  rw [← Complex.piOfRealCLM_def] at hlag
+  set L := Complex.piOfRealCLM (Fin (n + 1))
   have h (a b : Fin (n + 1) → ℝ) : stdComplexPiSymplecticForm (Fin (n + 1)) (L a) (L b) = 0 :=
-    isLagrangian_stdComplexPiSymplecticForm_range_ofReal.symplecticForm_apply_eq_zero
-      ⟨a, rfl⟩ ⟨b, rfl⟩
+    hlag.symplecticForm_apply_eq_zero ⟨a, rfl⟩ ⟨b, rfl⟩
   have hx : (puncturedSpaceOfReal n x : Fin (n + 1) → ℂ) = L x := funext fun i ↦ by simp [L]
   beta_reduce at h ⊢
   rw [hx, h, h, h]
