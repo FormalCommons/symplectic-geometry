@@ -44,16 +44,16 @@ into a chart, as a bound by a power of the imaginary coordinate.
 ## Main results
 
 * `SymplecticGeometry.exists_almostHolomorphic_complexification_openPartialHomeomorph`: for
-  `ψ : ℝⁿ → ℂⁿ` smooth near `x₀`, with the complex-linear extension of `dψ x₀` invertible, a
-  smooth `Ψ : ℂⁿ → ℂⁿ` equal to `ψ` at the real points near `x₀ + i 0`, with `∂̄ Ψ` at
-  `x + i y` of size `O(‖y‖ ^ N)`, together with its local inverse: an open partial
-  homeomorphism `P` with `⇑P = Ψ`, `P.symm` smooth, and `dP.symm` bounded at the points
-  `Ψ (x + i y)`. The map `Ψ` is the truncated Taylor extension
-  `SymplecticGeometry.taylorExtension N` of a globally smooth map that agrees with `ψ` near `x₀`
+  `ψ : ℝⁿ → ℂⁿ` smooth near `x₀`, with the complex-linear extension of `dψ x₀` invertible, an
+  open partial homeomorphism `P` of `ℂⁿ` whose underlying map is smooth and equal to `ψ` at the
+  real points near `x₀ + i 0`, with `∂̄ P` at `x + i y` of size `O(‖y‖ ^ N)`, `P.symm` smooth,
+  and `dP.symm` bounded at the points `P (x + i y)`. The map `⇑P` is the truncated Taylor
+  extension `SymplecticGeometry.taylorExtension N` of a globally smooth map that agrees with `ψ`
+  near `x₀`
   (`SymplecticGeometry.exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le`,
   which also bounds its `∂̄`), `P` comes from Tau Ceti's
   `TauCeti.ContDiffOn.exists_openPartialHomeomorph`, and `dP.symm` is bounded near
-  `Ψ (x₀ + i 0)` by continuity.
+  `P (x₀ + i 0)` by continuity.
 * `SymplecticGeometry.exists_almostHolomorphic_extension_comp_symm`: for such a `P` and
   `f : ℝⁿ → ℂ` smooth near `x₀`, a map `Q` smooth on the target of `P` with
   `Q (P (x + i 0)) = f x` near `x₀` and `∂̄ Q` at `P (x + i y)` of size `O(‖y‖ ^ N)`. The
@@ -146,26 +146,25 @@ open Metric Set in
 /-- **An almost holomorphic complexification of a totally real map, with its local inverse.** Let
 `ψ : ℝⁿ → ℂⁿ` be smooth on an open set `U ∋ x₀`, suppose that the complex-linear extension of the
 derivative of `ψ` at `x₀` is invertible, and let `1 ≤ N`. Write `z₀ = x₀ + i 0`. Then there are an
-open `S ∋ z₀`, a smooth map `Ψ : ℂⁿ → ℂⁿ` with `Ψ (x + i 0) = ψ x` at the real points of `S`,
-whose real derivative at `z₀` is that complex-linear extension, an open partial homeomorphism `P`
-with `⇑P = Ψ`, `S ⊆ P.source` and `P.symm` smooth on `P.target`, and a constant `C` such that, for
-`z = x + i y ∈ S`, the derivative of `P.symm` at `Ψ z` has norm at most `C` and the conjugate
-Wirtinger derivative of `Ψ` at `z` has norm at most `C * ‖y‖ ^ N`. -/
+open `S ∋ z₀` and an open partial homeomorphism `P` of `ℂⁿ` with `S ⊆ P.source`, whose
+underlying map is smooth, with `P (x + i 0) = ψ x` at the real points of `S` and real derivative
+at `z₀` that complex-linear extension, with `P.symm` smooth on `P.target`, and a constant `C` such
+that, for `z = x + i y ∈ S`, the derivative of `P.symm` at `P z` has norm at most `C` and the
+conjugate Wirtinger derivative of `P` at `z` has norm at most `C * ‖y‖ ^ N`. -/
 theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ} (hN : 1 ≤ N)
     {ψ : EuclideanSpace ℝ ι' → EuclideanSpace ℂ ι'} {U : Set (EuclideanSpace ℝ ι')}
     (hU : IsOpen U) (hψ : ContDiffOn ℝ ∞ ψ U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
     (hinv : (ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀)).IsInvertible) :
     ∃ S, IsOpen S ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S ∧
-    ∃ Ψ : EuclideanSpace ℂ ι' → EuclideanSpace ℂ ι', ContDiff ℝ ∞ Ψ ∧
-      fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0)) =
+    ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι') (EuclideanSpace ℂ ι'), ContDiff ℝ ∞ ⇑P ∧
+      fderiv ℝ P ((complexEuclideanEquivRealProd ι').symm (x₀, 0)) =
         ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
-      (fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0))).IsInvertible ∧
+      (fderiv ℝ P ((complexEuclideanEquivRealProd ι').symm (x₀, 0))).IsInvertible ∧
       (∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 →
-        Ψ z = ψ (complexEuclideanEquivRealProd ι' z).1) ∧
-    ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι') (EuclideanSpace ℂ ι'), ⇑P = Ψ ∧
+        P z = ψ (complexEuclideanEquivRealProd ι' z).1) ∧
       S ⊆ P.source ∧ ContDiffOn ℝ ∞ P.symm P.target ∧
-    ∃ C, ∀ z ∈ S, ‖fderiv ℝ P.symm (Ψ z)‖ ≤ C ∧
-      ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
+    ∃ C, ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ C ∧
+      ‖conjWirtingerDeriv P z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
   set e := complexEuclideanEquivRealProd ι'
   set z₀ := e.symm (x₀, 0)
   -- A globally smooth map `ψ'` that agrees with `ψ` on a ball around `x₀`, with a bound
@@ -196,7 +195,9 @@ theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ
       (((hdPs.continuousAt (P.open_target.mem_nhds hΨz₀)).comp
         hΨ.continuous.continuousAt).norm.eventually (gt_mem_nhds (lt_add_one _))))
   obtain ⟨S, hSs, hSo, hz₀S⟩ := _root_.mem_nhds_iff.1 hev
-  refine ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hdΨ ▸ ⟨A, hA⟩, fun z hz hz0 ↦ ?_, P, hP,
+  refine ⟨S, hSo, hz₀S, P, ?_⟩
+  rw [hP]
+  refine ⟨hΨ, hdΨ, hdΨ ▸ ⟨A, hA⟩, fun z hz hz0 ↦ ?_,
     fun z hz ↦ (hSs hz).1, hPc, max K C₁, fun z hz ↦ ⟨(hSs hz).2.2.le.trans (le_max_left _ _),
       (hC₁ z (hSs hz).2.1).1.trans (by gcongr; exact le_max_right _ _)⟩⟩
   -- At the real points, `Ψ` is `ψ' = ψ`.
@@ -303,7 +304,7 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
         ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
         ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
   set e := complexEuclideanEquivRealProd ι'
-  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hΨinv, hΨre, P, rfl, hSP, hPs, C₁, hC₁⟩ :=
+  obtain ⟨S, hSo, hz₀S, P, hΨ, hdΨ, hΨinv, hΨre, hSP, hPs, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification_openPartialHomeomorph hN hU hψ hx₀ hinv
   obtain ⟨S', hS'S, hS'o, hz₀S', Q, hQ, hQf, C₂, hC₂⟩ :=
     exists_almostHolomorphic_extension_comp_symm P hPs hSo hSP
@@ -652,9 +653,10 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
       (hd.comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h)
   have hinv := ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt
     (hU.mem_nhds hx₀)).isInvertible_complexExtension_fderiv_chart_comp hcard he hpe htr L
-  -- The Euclidean complexification `Ψ` of `ψ`, with its local inverse `P.symm`.
+  -- The Euclidean complexification `P` of `ψ`, an open partial homeomorphism, with its local
+  -- inverse `P.symm`.
   have hx₀' : x₀' ∈ q ⁻¹' W := by simpa [x₀'] using hx₀W
-  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, -, hΨinv, hΨre, P, rfl, hSP, hPs, C₁, hC₁⟩ :=
+  obtain ⟨S, hSo, hz₀S, P, hΨ, -, hΨinv, hΨre, hSP, hPs, C₁, hC₁⟩ :=
     exists_almostHolomorphic_complexification_openPartialHomeomorph hN (hW.preimage q.continuous)
       hψ hx₀' hinv
   set c₀ := complexEuclideanEquivRealProd ι
@@ -667,7 +669,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
   set S₀ := S ∩ interior U₂
   have hS₀ : S₀ ∈ 𝓝 z₀ :=
     (hSo.inter isOpen_interior).mem_nhds ⟨hz₀S, mem_interior_iff_mem_nhds.2 hU₂⟩
-  -- The local inverse of `Ψ` read on `M`: `G = P.symm ∘ L ∘ e`, which lifts `L ∘ e` through `P`.
+  -- The local inverse of `P` read on `M`: `G = P.symm ∘ L ∘ e`, which lifts `L ∘ e` through `P`.
   have hχ : (extChartAt 𝓘(ℝ, E) p : M → E) = e := by simp [e]
   have hLep : L.restrictScalars' ℝ (e p) ∈ P.target := by
     rw [ContinuousLinearEquiv.coe_restrictScalars', ← hΨz₀]
