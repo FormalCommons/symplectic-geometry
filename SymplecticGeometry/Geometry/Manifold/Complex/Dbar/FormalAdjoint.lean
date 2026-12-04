@@ -23,6 +23,8 @@ import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
+import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -59,11 +61,21 @@ weighted formal adjoint
 `∫ ⟪∂̄u, f⟫ e^{-ψ} dV = ∫ conj u · ϑ_ψ f · e^{-ψ} dV` for every smooth `u` when `f` has compact
 support. The identity holds for every compactly supported `1`-form, of type `(0,1)` or not.
 
+The same formula defines `ϑ_ψ f` as a function for any weight `ψ : M → ℝ`
+(`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`). It vanishes off the support of
+`f` and depends only on `ψ` near that support. So when `ψ` and `u` are smooth only on an open set
+`Ω` containing the compact support of `f`, replacing them by global smooth functions that agree
+with them near the support of `f` (the library's
+`IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`, a product with a cut-off) changes
+neither side, and the identity follows on `Ω` from the global one.
+
 ## Main definitions
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldRe`,
   `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldIm`: the fields `A` and `B` of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`: the weighted formal adjoint `ϑ_ψ f`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`: the same formula as a function,
+  for any weight `ψ : M → ℝ`.
 
 ## Main results
 
@@ -79,6 +91,11 @@ support. The identity holds for every compactly supported `1`-form, of type `(0,
   the support of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.integral_complexAlternatingFormInner_delBar_mul_exp`: the
   weighted formal adjoint identity.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun`: `ϑ_ψ f` is smooth when
+  `ψ` is smooth on an open set containing the compact support of `f`.
+* `setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: the identity on an open set `Ω`, for a weight `ψ` and a
+  function `u` smooth only on `Ω`.
 
 ## References
 
@@ -272,20 +289,79 @@ theorem dbarFormalAdjoint_smul (ψ : C^∞⟮I, M; ℝ⟯) (c : ℝ) (f : Smooth
   simp
   ring
 
-/-- `ϑ_ψ f` vanishes off the support of `f`. -/
-theorem tsupport_dbarFormalAdjoint_subset (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) :
-    tsupport (J.dbarFormalAdjoint ψ f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
-  refine closure_minimal (fun x hx ↦ by_contra fun h ↦ hx ?_) (isClosed_tsupport _)
-  have hA := fun hA ↦ h (J.tsupport_dbarAdjointFieldRe_subset f hA)
-  have hB := fun hB ↦ h (J.tsupport_dbarAdjointFieldIm_subset f hB)
+/-- The weighted formal adjoint `ϑ_ψ f` of `∂̄` as a function, for any weight `ψ : M → ℝ`: with
+`A = J.dbarAdjointFieldRe f` and `B = J.dbarAdjointFieldIm f`, its value at `x` is
+`(dψ(A) - div A) + i (div B - dψ(B))` at `x`, where `dψ` is `mvfderiv I ψ`. For a smooth weight
+it is `J.dbarFormalAdjoint ψ f` (`TauCeti.SmoothAlmostComplexStructure.coe_dbarFormalAdjoint`). -/
+def dbarFormalAdjointFun (ψ : M → ℝ) (f : SmoothForm I M ℂ 1) (x : M) : ℂ :=
+  (mvfderiv I ψ x (J.dbarAdjointFieldRe f x) : ℂ) - divergence I (J.dbarAdjointFieldRe f) x +
+    Complex.I * ((divergence I (J.dbarAdjointFieldIm f) x : ℂ) -
+      mvfderiv I ψ x (J.dbarAdjointFieldIm f x))
+
+theorem dbarFormalAdjointFun_def (ψ : M → ℝ) (f : SmoothForm I M ℂ 1) (x : M) :
+    J.dbarFormalAdjointFun ψ f x =
+      (mvfderiv I ψ x (J.dbarAdjointFieldRe f x) : ℂ) - divergence I (J.dbarAdjointFieldRe f) x +
+        Complex.I * ((divergence I (J.dbarAdjointFieldIm f) x : ℂ) -
+          mvfderiv I ψ x (J.dbarAdjointFieldIm f x)) :=
+  (rfl)
+
+/-- For a smooth weight `ψ`, the function `ϑ_ψ f` is the smooth function
+`J.dbarFormalAdjoint ψ f`. -/
+theorem coe_dbarFormalAdjoint (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) :
+    ⇑(J.dbarFormalAdjoint ψ f) = J.dbarFormalAdjointFun ψ f :=
+  funext fun x ↦ (J.dbarFormalAdjoint_apply ψ f x).trans (J.dbarFormalAdjointFun_def ψ f x).symm
+
+/-- `ϑ_ψ f` vanishes at each point outside the support of `f`, for any weight `ψ`. -/
+theorem dbarFormalAdjointFun_eq_zero (ψ : M → ℝ) {f : SmoothForm I M ℂ 1} {x : M}
+    (hx : x ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
+    J.dbarFormalAdjointFun ψ f x = 0 := by
+  have hA := fun hA ↦ hx (J.tsupport_dbarAdjointFieldRe_subset f hA)
+  have hB := fun hB ↦ hx (J.tsupport_dbarAdjointFieldIm_subset f hB)
   have hA0 : (J.dbarAdjointFieldRe f x : TangentSpace I x) = 0 :=
     image_eq_zero_of_notMem_tsupport hA
   have hB0 : (J.dbarAdjointFieldIm f x : TangentSpace I x) = 0 :=
     image_eq_zero_of_notMem_tsupport hB
-  rw [dbarFormalAdjoint_apply, hA0, hB0, map_zero,
+  rw [dbarFormalAdjointFun_def, hA0, hB0, map_zero,
     Manifold.divergence_eq_zero_of_notMem_tsupport I hA,
     Manifold.divergence_eq_zero_of_notMem_tsupport I hB]
   simp
+
+/-- The support of `ϑ_ψ f` lies in the support of `f`, for any weight `ψ`. -/
+theorem tsupport_dbarFormalAdjointFun_subset (ψ : M → ℝ) (f : SmoothForm I M ℂ 1) :
+    tsupport (J.dbarFormalAdjointFun ψ f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+  closure_minimal (fun _ hx ↦ by_contra fun h ↦ hx (J.dbarFormalAdjointFun_eq_zero ψ h))
+    (isClosed_tsupport _)
+
+/-- `ϑ_ψ f` vanishes off the support of `f`. -/
+theorem tsupport_dbarFormalAdjoint_subset (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) :
+    tsupport (J.dbarFormalAdjoint ψ f) ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
+  rw [coe_dbarFormalAdjoint]
+  exact J.tsupport_dbarFormalAdjointFun_subset ψ f
+
+/-- `ϑ_ψ f` depends only on the values of `ψ` near the support of `f`. -/
+theorem dbarFormalAdjointFun_congr {ψ₁ ψ₂ : M → ℝ} {f : SmoothForm I M ℂ 1}
+    (h : ψ₁ =ᶠ[nhdsSet (tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)] ψ₂) :
+    J.dbarFormalAdjointFun ψ₁ f = J.dbarFormalAdjointFun ψ₂ f := by
+  ext x
+  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  · rw [dbarFormalAdjointFun_def, dbarFormalAdjointFun_def,
+      (h.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq (I := I)]
+  · rw [J.dbarFormalAdjointFun_eq_zero _ hx, J.dbarFormalAdjointFun_eq_zero _ hx]
+
+/-- On a Hausdorff manifold, if the weight `ψ` is smooth on an open set `Ω` and `f` has compact
+support in `Ω`, then `ϑ_ψ f` is smooth on all of `M`. -/
+theorem contMDiff_dbarFormalAdjointFun [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm I M ℂ 1}
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
+    ContMDiff I 𝓘(ℝ, ℂ) ∞ (J.dbarFormalAdjointFun ψ f) := by
+  obtain ⟨ψ', hψ', -, -, hψψ'⟩ :=
+    hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq I hΩ hfΩ hψ
+  let Ψ : C^∞⟮I, M; ℝ⟯ := ⟨ψ', hψ'⟩
+  have hΨ : ⇑Ψ = ψ' := ContMDiffMap.coeFn_mk ψ' hψ'
+  rw [← J.dbarFormalAdjointFun_congr hψψ', ← hΨ, ← coe_dbarFormalAdjoint]
+  exact (J.dbarFormalAdjoint Ψ f).contMDiff
+
 variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
 
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
@@ -366,6 +442,53 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
       congr 1 with x
       simp only [map_mul, conj_conj, conj_ofReal]
       rfl
+
+/-- **The weighted formal adjoint of `∂̄` on an open set.** On a Hausdorff manifold without
+boundary with a smooth almost complex structure `J` and a smooth Riemannian metric with volume
+`dV`, let `Ω` be open, `ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact
+support in `Ω`. Then for every `u : M → ℂ` smooth on `Ω`,
+`∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dV = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dV`, where `∂̄u` is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.dbarFunction` and the pairing is the Hermitian one,
+conjugate-linear in `∂̄u`. -/
+theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp {Ω : Set M} (hΩ : IsOpen Ω)
+    {ψ : M → ℝ} (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm I M ℂ 1}
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) {u : M → ℂ}
+    (hu : ContMDiffOn I 𝓘(ℝ, ℂ) ∞ u Ω) :
+    ∫ x in Ω, complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction u x)) (f.val x) * Real.exp (-ψ x) ∂riemannianVolume I M =
+      ∫ x in Ω, conj (u x) * J.dbarFormalAdjointFun ψ f x * Real.exp (-ψ x)
+        ∂riemannianVolume I M := by
+  obtain ⟨ψ', hψ', -, -, hψψ'⟩ :=
+    hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq I hΩ hfΩ hψ
+  obtain ⟨u', hu', -, -, huu'⟩ :=
+    hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq I hΩ hfΩ hu
+  let Ψ : C^∞⟮I, M; ℝ⟯ := ⟨ψ', hψ'⟩
+  let U : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ := ⟨u', hu'⟩
+  have hΨ : ⇑Ψ = ψ' := ContMDiffMap.coeFn_mk ψ' hψ'
+  have hU : ⇑U = u' := ContMDiffMap.coeFn_mk u' hu'
+  have key := J.integral_complexAlternatingFormInner_delBar_mul_exp Ψ hf U
+  rw [coe_dbarFormalAdjoint, hΨ, J.dbarFormalAdjointFun_congr hψψ', hU] at key
+  have hf0 {x : M} (hx : x ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) : f.val x = 0 :=
+    image_eq_zero_of_notMem_tsupport hx
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [hf0 fun h ↦ hx (hfΩ h), map_zero, zero_mul],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hfΩ h), mul_zero, zero_mul]]
+  convert key using 2 <;> ext x
+  · by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+    · have hdu : J.dbarFunction u x = J.dbarFunction u' x :=
+        (J.dbarFunction_congr_of_eventuallyEq (huu'.filter_mono (nhds_le_nhdsSet hx))).symm
+      congr 3
+      · refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
+        rw [delBar_apply_apply_eq_dbarFunction, SmoothForm.ofFunction_apply_zero,
+          ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one, hdu, hU]
+      · rw [hψψ'.self_of_nhdsSet hx]
+    · rw [hf0 hx, map_zero, map_zero, zero_mul, zero_mul]
+  · by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+    · rw [huu'.self_of_nhdsSet hx, hψψ'.self_of_nhdsSet hx]
+    · rw [J.dbarFormalAdjointFun_eq_zero ψ hx, mul_zero, zero_mul, mul_zero, zero_mul]
 
 end TauCeti.SmoothAlmostComplexStructure
 
