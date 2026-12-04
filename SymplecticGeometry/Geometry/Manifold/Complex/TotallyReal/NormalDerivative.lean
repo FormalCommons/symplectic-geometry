@@ -193,9 +193,8 @@ theorem Manifold.IsSmoothEmbedding.exists_eq_comp_and_mvfderiv_toEndomorphism_eq
   have hgd (k : Fin n) (y : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (g k) y :=
     (hg k y).mdifferentiableAt (by simp)
   -- Off the supports of the `σ k`, every `g k` vanishes.
-  have hg0 (k : Fin n) {y : M} (hy : y ∉ tsupport (σ k)) : g k =ᶠ[𝓝 y] 0 := by
-    filter_upwards [(isClosed_tsupport _).isOpen_compl.mem_nhds hy] with z hz
-    simp [hg_def, image_eq_zero_of_notMem_tsupport hz]
+  have hg0 (k : Fin n) {y : M} (hy : y ∉ tsupport (σ k)) : g k =ᶠ[𝓝 y] 0 :=
+    notMem_tsupport_iff_eventuallyEq.1 fun h' ↦ hy (tsupport_smul_subset_left _ _ h')
   -- Along the disc, each `g k` vanishes and its derivative on `J (dι u)` is `σ k` times that
   -- of `h`.
   have hgι (k : Fin n) (x : F) : g k (ι x) = 0 ∧ ∀ u,
@@ -219,14 +218,9 @@ theorem Manifold.IsSmoothEmbedding.exists_eq_comp_and_mvfderiv_toEndomorphism_eq
   have hφ₁ : (φ₁ : M → ℝ) = fun y ↦ h y - ∑ k, g k y := ContMDiffMap.coeFn_mk _ _
   refine ⟨φ₁, fun y hy ↦ ?_, ?_⟩
   · -- Near a point off `W`, every `σ k` vanishes.
-    have hyS : y ∉ ⋃ k, tsupport (σ k) := fun h' ↦ by
-      obtain ⟨k, hk⟩ := mem_iUnion.1 h'
-      exact hy (hσ k hk).2
-    have hSc : IsClosed (⋃ k, tsupport (σ k)) :=
-      isClosed_iUnion_of_finite fun k ↦ isClosed_tsupport _
-    filter_upwards [hSc.isOpen_compl.mem_nhds hyS] with z hz
-    have hz' (k : Fin n) : z ∉ tsupport (σ k) := fun h' ↦ hz (mem_iUnion.2 ⟨k, h'⟩)
-    simp [hφ₁, fun k ↦ (hg0 k (hz' k)).self_of_nhds]
+    filter_upwards [eventually_all.2 fun k ↦ hg0 k fun h' ↦ hy (hσ k h').2] with z hz
+    simp only [Pi.zero_apply] at hz
+    simp [hφ₁, hz]
   · -- The required neighbourhood of `K`: the points of `U`, and those sent into `interior C`.
     have hN : IsOpen (ι ⁻¹' interior C ∪ U) :=
       (isOpen_interior.preimage hι.isEmbedding.continuous).union hU
