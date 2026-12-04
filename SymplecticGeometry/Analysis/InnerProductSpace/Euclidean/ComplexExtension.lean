@@ -61,12 +61,18 @@ and imaginary parts, and `TauCeti.norm_complexEuclideanEquivRealProd_fst_le`,
 `TauCeti.norm_complexEuclideanEquivRealProd_snd_le` bound their norms by that of the point, and
 `TauCeti.norm_complexEuclideanEquivRealProd_symm_mk_zero` and
 `TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk` give the norms of the points `x + i 0`
-and `0 + i y`. Finally `TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff` says that the
+and `0 + i y`. `TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero` gives the distance
+`‖y‖` from `x + i y` to `x + i 0`, and
+`TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le` says that `x + i 0` is at
+least as close as `x + i y` to every real point. Finally
+`TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff` says that the
 points with imaginary part `0` are those of Tau Ceti's `TauCeti.realSubspace`,
 `TauCeti.complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero` that such a point is the
 point `x + i 0` of its real part `x`, and
 `TauCeti.complexEuclideanEquivRealProd_sumEquivProd_symm_snd_eq_zero_iff` reads this through
-`EuclideanSpace.sumEquivProd` as the vanishing of the imaginary parts of all coordinates.
+`EuclideanSpace.sumEquivProd` as the vanishing of the imaginary parts of all coordinates, and
+`TauCeti.infDist_realSubspace` that the distance from `x + i y` to `TauCeti.realSubspace` is
+`‖y‖`.
 
 ## References
 
@@ -210,6 +216,29 @@ theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_zero_mk
   rw [norm_zero, zero_pow two_ne_zero, zero_add] at h
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
 
+/-- A point `x + i y` of `ℂⁿ` lies at distance `‖y‖` from the real point `x + i 0`. -/
+theorem _root_.TauCeti.norm_sub_complexEuclideanEquivRealProd_symm_fst_zero
+    (z : EuclideanSpace ℂ ι) :
+    ‖z - (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0)‖ =
+      ‖(complexEuclideanEquivRealProd ι z).2‖ := by
+  have h : z - (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) =
+      (complexEuclideanEquivRealProd ι).symm (0, (complexEuclideanEquivRealProd ι z).2) :=
+    (complexEuclideanEquivRealProd ι).injective (by ext <;> simp)
+  rw [h, norm_complexEuclideanEquivRealProd_symm_zero_mk]
+
+/-- Replacing a point `x + i y` of `ℂⁿ` by its real point `x + i 0` does not increase its
+distance to a real point `k`. -/
+theorem _root_.TauCeti.norm_complexEuclideanEquivRealProd_symm_fst_zero_sub_le
+    (z : EuclideanSpace ℂ ι) {k : EuclideanSpace ℂ ι}
+    (hk : (complexEuclideanEquivRealProd ι k).2 = 0) :
+    ‖(complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) - k‖ ≤
+      ‖z - k‖ := by
+  have h : (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) - k =
+      (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι (z - k)).1, 0) :=
+    (complexEuclideanEquivRealProd ι).injective (by ext <;> simp [hk])
+  rw [h, norm_complexEuclideanEquivRealProd_symm_mk_zero]
+  exact norm_complexEuclideanEquivRealProd_fst_le _
+
 /-- A point of `ℂⁿ` has imaginary part `0` exactly when it lies in the real subspace `ℝⁿ`. -/
 theorem _root_.TauCeti.complexEuclideanEquivRealProd_snd_eq_zero_iff {z : EuclideanSpace ℂ ι} :
     (complexEuclideanEquivRealProd ι z).2 = 0 ↔ z ∈ realSubspace ι := by
@@ -221,6 +250,21 @@ theorem _root_.TauCeti.complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zer
     (complexEuclideanEquivRealProd ι).symm ((complexEuclideanEquivRealProd ι z).1, 0) = z := by
   rw [← hz]
   simp
+
+/-- The distance from a point `x + i y` of `ℂⁿ` to the real subspace `ℝⁿ` is `‖y‖`. -/
+theorem _root_.TauCeti.infDist_realSubspace (z : EuclideanSpace ℂ ι) :
+    Metric.infDist z (realSubspace ι : Set (EuclideanSpace ℂ ι)) =
+      ‖(complexEuclideanEquivRealProd ι z).2‖ := by
+  refine le_antisymm ?_ ((Metric.le_infDist ⟨0, zero_mem _⟩).2 fun k hk ↦ ?_)
+  · refine (Metric.infDist_le_dist_of_mem (complexEuclideanEquivRealProd_snd_eq_zero_iff.1
+      (by simp : (complexEuclideanEquivRealProd ι ((complexEuclideanEquivRealProd ι).symm
+        ((complexEuclideanEquivRealProd ι z).1, 0))).2 = 0))).trans_eq ?_
+    rw [dist_eq_norm, norm_sub_complexEuclideanEquivRealProd_symm_fst_zero]
+  · have hk : (complexEuclideanEquivRealProd ι k).2 = 0 :=
+      complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hk
+    calc ‖(complexEuclideanEquivRealProd ι z).2‖
+        = ‖(complexEuclideanEquivRealProd ι (z - k)).2‖ := by simp [hk]
+      _ ≤ dist z k := dist_eq_norm z k ▸ norm_complexEuclideanEquivRealProd_snd_le _
 
 /-- The point of `EuclideanSpace ℂ (ι ⊕ κ)` that corresponds to `p = (z, w)` has imaginary part
 `0` exactly when all coordinates of `z` and of `w` are real. -/
