@@ -52,6 +52,11 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
   sphere of radius `r`, then `‖τ x • x‖ < r ↔ ‖x‖ < r`, so that `σ` maps the open ball, the
   closed ball and the sphere of radius `r` onto themselves
   (`SymplecticGeometry.image_radialSmulDiffeomorph_ball` and its neighbours).
+* `SymplecticGeometry.range_smul_self_eq_ball`: if `s ↦ s * k (s ^ 2)` is continuous and
+  positive for `s > 0`, below `R` and arbitrarily close to `R`, then `x ↦ k (‖x‖ ^ 2) • x` maps
+  `F` onto `ball 0 R`, by the intermediate value theorem on each ray.
+* `SymplecticGeometry.fderiv_comp_norm_sq_apply_self`: for `τ x = k (‖x‖ ^ 2)` on an inner
+  product space, `dτ_x x = 2 ‖x‖ ^ 2 k' (‖x‖ ^ 2)`.
 * `SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`: for `E` a
   finite-dimensional real inner product space and `r < R` with `0 < R`, a radial smooth embedding
   of `E` onto `ball 0 R` that is the identity on `ball 0 r`.
@@ -61,8 +66,7 @@ Mathlib's `Real.smoothTransition` to `q ↦ R / √(q + c)`, which turns `x` int
 `R • x / √(‖x‖ ^ 2 + c)`, a map onto `ball 0 R` like Mathlib's `OpenPartialHomeomorph.univBall`.
 The constant `c` is chosen so that `R / √(q + c) ≥ 1` on the transition, which makes the
 derivative of `s ↦ s * k (s ^ 2)` positive. Injectivity and the local diffeomorphism property
-then come from the results above, and the range is found ray by ray by the intermediate value
-theorem.
+then come from the results above, and the range from `range_smul_self_eq_ball`.
 
 This is the reparametrization of a ball along its rays in Step 2 of the proof of Theorem 8.5 of
 [CieliebakEliashberg2012].
@@ -150,6 +154,35 @@ theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ 
   obtain ⟨s, -, hs⟩ := intermediate_value_Icc (by linarith) hcont
     (show (1 : ℝ) ∈ Icc (0 * τ ((0 : ℝ) • y)) (S * τ (S • y)) by simp [hSy, hS])
   exact ⟨s • y, by simp only [smul_smul, mul_comm, hs, one_smul]⟩
+
+/-- Let `k : ℝ → ℝ` be such that `g s = s * k (s ^ 2)` is continuous on `[0, ∞)`, positive for `s > 0`,
+stays below `R` on `[0, ∞)` and comes arbitrarily close to `R`. Then `x ↦ k (‖x‖ ^ 2) • x` maps
+`F` onto `ball 0 R`. -/
+theorem range_smul_self_eq_ball {k : ℝ → ℝ} {R : ℝ}
+    (hc : ContinuousOn (fun s : ℝ ↦ s * k (s ^ 2)) (Ici 0))
+    (hpos : ∀ s, 0 < s → 0 < s * k (s ^ 2)) (hlt : ∀ s, 0 ≤ s → s * k (s ^ 2) < R)
+    (hy : ∀ y < R, ∃ s, 0 ≤ s ∧ y ≤ s * k (s ^ 2)) :
+    range (fun x : F ↦ k (‖x‖ ^ 2) • x) = ball 0 R := by
+  refine Subset.antisymm ?_ fun y hyR ↦ ?_
+  · rintro _ ⟨x, rfl⟩
+    rw [mem_ball_zero_iff]
+    rcases eq_or_ne x 0 with rfl | hx
+    · simpa using hlt 0 le_rfl
+    have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
+    rw [norm_smul, Real.norm_of_nonneg (pos_of_mul_pos_right (hpos _ hx') hx'.le).le, mul_comm]
+    exact hlt _ hx'.le
+  rw [mem_ball_zero_iff] at hyR
+  rcases eq_or_ne y 0 with rfl | hy0
+  · exact ⟨0, by simp⟩
+  have hy' : 0 < ‖y‖ := norm_pos_iff.2 hy0
+  obtain ⟨S, hS, hSy⟩ := hy _ hyR
+  obtain ⟨s, hs, hsy⟩ := intermediate_value_Icc hS (hc.mono Icc_subset_Ici_self) ⟨by simp, hSy⟩
+  refine ⟨(s / ‖y‖) • y, ?_⟩
+  have hn : ‖(s / ‖y‖) • y‖ = s := by
+    rw [norm_smul, Real.norm_of_nonneg (div_nonneg hs.1 hy'.le), div_mul_cancel₀ _ hy'.ne']
+  simp only [hn, smul_smul]
+  simp only at hsy
+  rw [div_eq_mul_inv, ← mul_assoc, mul_comm (k _), hsy, mul_inv_cancel₀ hy'.ne', one_smul]
 
 /-- If `τ` is differentiable at `x`, the differential of `y ↦ τ y • y` at `x` is
 `v ↦ τ x • v + dτ_x v • x`. -/
@@ -331,6 +364,121 @@ section Ball
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- For `k : ℝ → ℝ` differentiable at `‖x‖ ^ 2`, the differential of `y ↦ k (‖y‖ ^ 2)` at `x`,
+applied to `x`, is `k' (‖x‖ ^ 2) * 2 ‖x‖ ^ 2`. -/
+theorem fderiv_comp_norm_sq_apply_self {k : ℝ → ℝ} {x : E}
+    (hk : DifferentiableAt ℝ k (‖x‖ ^ 2)) :
+    fderiv ℝ (fun y ↦ k (‖y‖ ^ 2)) x x = deriv k (‖x‖ ^ 2) * (2 * ‖x‖ ^ 2) := by
+  have h : HasFDerivAt (fun y ↦ k (‖y‖ ^ 2)) _ x :=
+    hk.hasDerivAt.comp_hasFDerivAt x (hasStrictFDerivAt_norm_sq x).hasFDerivAt
+  rw [h.fderiv]
+  simp
+
+/-- The derivative of `q ↦ R / √(q + c)` where `q + c > 0`. -/
+private theorem hasDerivAt_div_sqrt_add {R c q : ℝ} (h : 0 < q + c) :
+    HasDerivAt (fun q ↦ R / √(q + c)) (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2) q := by
+  convert (hasDerivAt_const q R).div (((hasDerivAt_id q).add_const c).sqrt h.ne')
+    (Real.sqrt_pos.2 h).ne' using 1
+  · ext x
+    simp
+  · simp
+
+/-- For `m q = R / √(q + c)` with `R, c > 0`, `m + 2 q m'` is positive on `[0, ∞)`: it is
+`R c / (q + c) ^ (3 / 2)`. -/
+private theorem div_sqrt_add_two_mul_deriv_pos {R c q : ℝ} (hR : 0 < R) (hc : 0 < c)
+    (hq : 0 ≤ q) : 0 < R / √(q + c) + deriv (fun q ↦ R / √(q + c)) q * (2 * q) := by
+  have hu : 0 < q + c := by linarith
+  rw [(hasDerivAt_div_sqrt_add hu).deriv]
+  have : R / √(q + c) + -(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2 * (2 * q) =
+      R * c / (√(q + c) * (q + c)) := by
+    field_simp
+    rw [Real.sq_sqrt hu.le]
+    ring
+  rw [this]
+  positivity
+
+/-- For `R, c > 0` and `s ≥ 0`, `s * R / √(s ^ 2 + c) < R`. -/
+private theorem mul_div_sqrt_add_lt {R c s : ℝ} (hR : 0 < R) (hc : 0 < c) (hs : 0 ≤ s) :
+    s * (R / √(s ^ 2 + c)) < R := by
+  have hlt : s < √(s ^ 2 + c) := by
+    rw [Real.lt_sqrt hs]; linarith
+  calc s * (R / √(s ^ 2 + c)) = R * (s / √(s ^ 2 + c)) := by ring
+    _ < R * 1 := mul_lt_mul_of_pos_left ((div_lt_one (hs.trans_lt hlt)).2 hlt) hR
+    _ = R := mul_one R
+
+/-- For `R, c > 0`, `s * R / √(s ^ 2 + c)` is at least any given `y < R` for some `s ≥ t`. -/
+private theorem exists_le_mul_div_sqrt_add {R c y : ℝ} (hR : 0 < R) (hc : 0 < c) (hy : y < R)
+    {t : ℝ} (ht : 0 ≤ t) : ∃ s, t ≤ s ∧ y ≤ s * (R / √(s ^ 2 + c)) := by
+  rcases le_or_gt y 0 with hy0 | hy0
+  · exact ⟨t, le_rfl, hy0.trans (mul_nonneg ht (div_nonneg hR.le (Real.sqrt_nonneg _)))⟩
+  set s := max t √(y ^ 2 * c / (R ^ 2 - y ^ 2))
+  have hR2 : 0 < R ^ 2 - y ^ 2 := by nlinarith
+  have hs : 0 ≤ s := ht.trans (le_max_left _ _)
+  have hs2 : y ^ 2 * c / (R ^ 2 - y ^ 2) ≤ s ^ 2 := by
+    rw [← Real.sqrt_le_left hs]
+    exact le_max_right _ _
+  refine ⟨s, le_max_left _ _, ?_⟩
+  have hu : 0 < s ^ 2 + c := add_pos_of_nonneg_of_pos (sq_nonneg s) hc
+  rw [mul_div_assoc', le_div_iff₀ (Real.sqrt_pos.2 hu)]
+  have h1 : y ^ 2 * (s ^ 2 + c) ≤ (s * R) ^ 2 := by
+    rw [div_le_iff₀ hR2] at hs2; nlinarith
+  calc y * √(s ^ 2 + c) = √(y ^ 2 * (s ^ 2 + c)) := by
+        rw [Real.sqrt_mul (sq_nonneg y), Real.sqrt_sq hy0.le]
+    _ ≤ √((s * R) ^ 2) := Real.sqrt_le_sqrt h1
+    _ = s * R := Real.sqrt_sq (mul_nonneg hs hR.le)
+
+/-- Gluing a profile: if `φ` is a smooth antitone transition from `1` (up to `b`) to `0` (from
+`a ≤ R ^ 2` on), and `m ≥ 1` on `[0, a]` has `m + 2 q m' > 0` and `s * m (s ^ 2)` below `R` and
+close to `R` past `√a`, then `k = φ + (1 - φ) * m` has the properties of `exists_profile_ball`. -/
+private theorem exists_profile_of_glue {φ m : ℝ → ℝ} {a b R : ℝ} (hφ : ContDiff ℝ ∞ φ)
+    (hφ0 : ∀ q, 0 ≤ φ q) (hφ1 : ∀ q, φ q ≤ 1) (hφm : Antitone φ) (hφb : ∀ q ≤ b, φ q = 1)
+    (hφa : ∀ q, a ≤ q → φ q = 0) (hm : ∀ q, 0 ≤ q → ContDiffAt ℝ ∞ m q)
+    (hm1 : ∀ q, 0 ≤ q → q ≤ a → 1 ≤ m q) (hmd : ∀ q, 0 ≤ q → 0 < m q + deriv m q * (2 * q))
+    (haR : a ≤ R ^ 2) (hmR : ∀ s, 0 ≤ s → s * m (s ^ 2) < R)
+    (hmy : ∀ y < R, ∃ s, 0 ≤ s ∧ a ≤ s ^ 2 ∧ y ≤ s * m (s ^ 2)) :
+    ∃ k : ℝ → ℝ, (∀ q, 0 ≤ q → ContDiffAt ℝ ∞ k q) ∧ (∀ q ≤ b, k q = 1) ∧
+      (∀ q, 0 ≤ q → 0 < k q + deriv k q * (2 * q)) ∧ (∀ s, 0 ≤ s → s * k (s ^ 2) < R) ∧
+      ∀ y < R, ∃ s, 0 ≤ s ∧ y ≤ s * k (s ^ 2) := by
+  have hR0 : 0 < R := by simpa using hmR 0 le_rfl
+  refine ⟨fun q ↦ φ q + (1 - φ q) * m q,
+    fun q hq ↦ hφ.contDiffAt.add ((contDiffAt_const.sub hφ.contDiffAt).mul (hm q hq)),
+    fun q hq ↦ by simp [hφb q hq], fun q hq ↦ ?_, fun s hs ↦ ?_, fun y hy ↦ ?_⟩
+  · have hφd := (hφ.differentiable (by simp) q).hasDerivAt
+    have hk : HasDerivAt (fun q ↦ φ q + (1 - φ q) * m q) _ q :=
+      hφd.add ((hφd.const_sub 1).mul ((hm q hq).differentiableAt (by simp)).hasDerivAt)
+    rw [hk.deriv]
+    -- `φ' * (1 - m) ≥ 0`: up to `a`, `m ≥ 1`; past `a`, `φ` is locally `0`.
+    have hB : 0 ≤ 2 * q * (deriv φ q * (1 - m q)) := by
+      refine mul_nonneg (by linarith) ?_
+      rcases le_or_gt q a with hqa | hqa
+      · exact mul_nonneg_of_nonpos_of_nonpos hφm.deriv_nonpos (sub_nonpos.2 (hm1 q hq hqa))
+      · have : deriv φ q = 0 := by
+          rw [Filter.EventuallyEq.deriv_eq (f := fun _ ↦ (0 : ℝ))
+            ((eventually_ge_nhds hqa).mono fun x hx ↦ hφa x hx)]
+          simp
+        simp [this]
+    have hC : 0 < φ q + (1 - φ q) * (m q + deriv m q * (2 * q)) := by
+      rcases (hφ0 q).eq_or_lt with h | h
+      · rw [← h]; simpa using hmd q hq
+      · exact add_pos_of_pos_of_nonneg h (mul_nonneg (by linarith [hφ1 q]) (hmd q hq).le)
+    beta_reduce
+    nlinarith
+  · -- `s * m (s ^ 2) < R`, and `s < R` where `φ (s ^ 2) ≠ 0`.
+    have hk : s * (φ (s ^ 2) + (1 - φ (s ^ 2)) * m (s ^ 2)) =
+        φ (s ^ 2) * s + (1 - φ (s ^ 2)) * (s * m (s ^ 2)) := by ring
+    beta_reduce
+    rw [hk]
+    rcases (hφ0 (s ^ 2)).eq_or_lt with h | h
+    · rw [← h]; simpa using hmR s hs
+    · have hsa : s ^ 2 < a := by
+        by_contra! h'
+        rw [hφa _ h'] at h
+        exact h.false
+      have hsR : s < R := lt_of_pow_lt_pow_left₀ 2 hR0.le (hsa.trans_le haR)
+      nlinarith [hφ1 (s ^ 2), hmR s hs]
+  · obtain ⟨s, hs, hsa, hsy⟩ := hmy y hy
+    exact ⟨s, hs, by simpa [hφa _ hsa] using hsy⟩
+
 /-- A profile for a radial map of `E` onto `ball 0 R` that fixes `ball 0 r`: a function `k` of
 `q = ‖x‖ ^ 2`, smooth on `[0, ∞)`, equal to `1` up to `r ^ 2`, such that `s ↦ s * k (s ^ 2)` has
 positive derivative and values below `R` that come arbitrarily close to `R`. It is
@@ -341,129 +489,38 @@ private theorem exists_profile_ball {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
       (∀ q, 0 ≤ q → 0 < k q + deriv k q * (2 * q)) ∧ (∀ s, 0 ≤ s → s * k (s ^ 2) < R) ∧
       ∀ y < R, ∃ s, 0 ≤ s ∧ y ≤ s * k (s ^ 2) := by
   set a := ((r + R) / 2) ^ 2
-  set c := R ^ 2 - a
   have ha : r ^ 2 < a := by simp only [a]; gcongr; linarith
-  have hc : 0 < c := by simp only [c, a]; nlinarith
   have hR0 : 0 < R := hr.trans hrR
-  set φ : ℝ → ℝ := fun q ↦ Real.smoothTransition ((a - q) / (a - r ^ 2))
-  set m : ℝ → ℝ := fun q ↦ R / √(q + c)
-  have hφ : ContDiff ℝ ∞ φ := Real.smoothTransition.contDiff.comp (by fun_prop)
-  have hφ0 (q : ℝ) : 0 ≤ φ q := Real.smoothTransition.nonneg _
-  have hφ1 (q : ℝ) : φ q ≤ 1 := Real.smoothTransition.le_one _
-  have hφr {q : ℝ} (hq : q ≤ r ^ 2) : φ q = 1 :=
-    Real.smoothTransition.one_of_one_le ((one_le_div₀ (by linarith)).2 (by linarith))
-  have hφa {q : ℝ} (hq : a ≤ q) : φ q = 0 :=
-    Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith)
-      (by linarith))
-  have hφ' (q : ℝ) : deriv φ q ≤ 0 := by
-    refine Antitone.deriv_nonpos fun x y hxy ↦ Real.smoothTransition.monotone ?_
-    gcongr
-  have hu {q : ℝ} (hq : 0 ≤ q) : 0 < q + c := by linarith
-  have hm {q : ℝ} (hq : 0 ≤ q) :
-      HasDerivAt m (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2) q := by
-    have h := ((hasDerivAt_id q).add_const c).sqrt (hu hq).ne'
-    convert (hasDerivAt_const q R).div h (Real.sqrt_pos.2 (hu hq)).ne' using 1
-    · ext x
-      simp [m]
-    · simp
-  set k : ℝ → ℝ := fun q ↦ φ q + (1 - φ q) * m q
-  refine ⟨k, fun q hq ↦ ?_, fun q hq ↦ by simp [k, hφr hq], fun q hq ↦ ?_, fun s hs ↦ ?_,
-    fun y hy ↦ ?_⟩
-  · have hm' : ContDiffAt ℝ ∞ m q := contDiffAt_const.div
-      ((Real.contDiffAt_sqrt (hu hq).ne').comp q (by fun_prop)) (Real.sqrt_pos.2 (hu hq)).ne'
-    exact hφ.contDiffAt.add ((contDiffAt_const.sub hφ.contDiffAt).mul hm')
-  · have hk : HasDerivAt k (deriv φ q + (-deriv φ q * m q + (1 - φ q) *
-        (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2))) q := by
-      have h := (hφ.differentiable (by simp) q).hasDerivAt
-      exact h.add ((h.const_sub 1).mul (hm hq))
-    rw [hk.deriv]
-    have hsq : √(q + c) ^ 2 = q + c := Real.sq_sqrt (hu hq).le
-    have hs0 : 0 < √(q + c) := Real.sqrt_pos.2 (hu hq)
-    -- `m + 2 q m' = R c / (q + c) ^ (3 / 2)`.
-    have hA : 0 < m q + 2 * q * (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2) := by
-      have : m q + 2 * q * (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2) =
-          R * c / (√(q + c) * (q + c)) := by
-        simp only [m]
-        field_simp
-        rw [hsq]
-        ring
-      rw [this]
-      have := hu hq
-      positivity
-    -- `φ' * (1 - m) ≥ 0`: before `a`, `m ≥ 1`; after `a`, `φ` is locally `0`.
-    have hB : 0 ≤ 2 * q * (deriv φ q * (1 - m q)) := by
-      refine mul_nonneg (by linarith) ?_
-      rcases le_or_gt q a with hqa | hqa
-      · refine mul_nonneg_of_nonpos_of_nonpos (hφ' q) (sub_nonpos.2 ?_)
-        rw [one_le_div₀ hs0, Real.sqrt_le_left (by linarith)]
-        nlinarith
-      · have : deriv φ q = 0 := by
-          rw [Filter.EventuallyEq.deriv_eq (f := fun _ ↦ (0 : ℝ))
-            ((eventually_ge_nhds hqa).mono fun x hx ↦ hφa hx)]
-          simp
-        simp [this]
-    have hC : 0 < φ q + (1 - φ q) * (m q + 2 * q *
-        (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2)) := by
-      rcases (hφ0 q).eq_or_lt with h | h
-      · rw [← h]; simpa using hA
-      · exact add_pos_of_pos_of_nonneg h (mul_nonneg (by linarith [hφ1 q]) hA.le)
-    simp only [k]
-    nlinarith
-  · -- `s * m (s ^ 2) < R`, and `s < R` where `φ (s ^ 2) ≠ 0`.
-    have hH : s * m (s ^ 2) < R := by
-      have hlt : s < √(s ^ 2 + c) := by
-        rw [Real.lt_sqrt hs]; linarith
-      have h0 := hs.trans_lt hlt
-      calc s * m (s ^ 2) = R * (s / √(s ^ 2 + c)) := by simp only [m]; ring
-        _ < R * 1 := mul_lt_mul_of_pos_left ((div_lt_one h0).2 hlt) hR0
-        _ = R := mul_one R
-    have hk : s * k (s ^ 2) = φ (s ^ 2) * s + (1 - φ (s ^ 2)) * (s * m (s ^ 2)) := by
-      simp only [k]; ring
-    rw [hk]
-    rcases (hφ0 (s ^ 2)).eq_or_lt with h | h
-    · rw [← h]; simpa using hH
-    · have hsa : s ^ 2 < a := by
-        by_contra! h'
-        rw [hφa h'] at h
-        exact h.false
-      have hsR : s < R := by
-        have : s < (r + R) / 2 := by
-          by_contra! h'
-          have : a ≤ s ^ 2 := by simp only [a]; gcongr
-          linarith
-        linarith
-      nlinarith [hφ1 (s ^ 2)]
-  · -- Past `√a`, `s * k (s ^ 2) = R * s / √(s ^ 2 + c)`, which exceeds `y` for `s` large.
-    rcases le_or_gt y 0 with hy0 | hy0
-    · exact ⟨0, le_rfl, by simpa using hy0⟩
-    set s := max ((r + R) / 2) √(y ^ 2 * c / (R ^ 2 - y ^ 2))
-    have hR2 : 0 < R ^ 2 - y ^ 2 := by nlinarith
-    have hs : 0 ≤ s := (by linarith : 0 ≤ (r + R) / 2).trans (le_max_left _ _)
-    have hsa : a ≤ s ^ 2 := pow_le_pow_left₀ (by linarith) (le_max_left _ _) 2
-    have hs2 : y ^ 2 * c / (R ^ 2 - y ^ 2) ≤ s ^ 2 := by
-      rw [← Real.sqrt_le_left hs]
-      exact le_max_right _ _
-    refine ⟨s, hs, ?_⟩
-    have hu' := hu (sq_nonneg s)
-    have hk : s * k (s ^ 2) = R * s / √(s ^ 2 + c) := by
-      simp only [k, m, hφa hsa]; ring
-    rw [hk, le_div_iff₀ (Real.sqrt_pos.2 hu')]
-    have h1 : y ^ 2 * (s ^ 2 + c) ≤ (R * s) ^ 2 := by
-      rw [div_le_iff₀ hR2] at hs2; nlinarith
-    calc y * √(s ^ 2 + c) = √(y ^ 2 * (s ^ 2 + c)) := by
-          rw [Real.sqrt_mul (sq_nonneg y), Real.sqrt_sq hy0.le]
-      _ ≤ √((R * s) ^ 2) := Real.sqrt_le_sqrt h1
-      _ = R * s := Real.sqrt_sq (by positivity)
+  have hc : 0 < R ^ 2 - a := by simp only [a]; nlinarith
+  refine exists_profile_of_glue (φ := fun q ↦ Real.smoothTransition ((a - q) / (a - r ^ 2)))
+    (m := fun q ↦ R / √(q + (R ^ 2 - a))) (a := a)
+    (Real.smoothTransition.contDiff.comp (by fun_prop)) (fun _ ↦ Real.smoothTransition.nonneg _)
+    (fun _ ↦ Real.smoothTransition.le_one _)
+    (fun _ _ hxy ↦ Real.smoothTransition.monotone (by gcongr))
+    (fun _ hq ↦ Real.smoothTransition.one_of_one_le ((one_le_div₀ (by linarith)).2 (by linarith)))
+    (fun _ hq ↦ Real.smoothTransition.zero_of_nonpos
+      (div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)))
+    (fun q hq ↦ ?_) (fun q hq hqa ↦ ?_) (fun q hq ↦ div_sqrt_add_two_mul_deriv_pos hR0 hc hq)
+    (pow_le_pow_left₀ (by linarith) (by linarith) 2) (fun s hs ↦ mul_div_sqrt_add_lt hR0 hc hs)
+    (fun y hy ↦ ?_)
+  · have hu : 0 < q + (R ^ 2 - a) := by linarith
+    exact contDiffAt_const.div ((Real.contDiffAt_sqrt hu.ne').comp q (by fun_prop))
+      (Real.sqrt_pos.2 hu).ne'
+  · rw [one_le_div₀ (Real.sqrt_pos.2 (by linarith)), Real.sqrt_le_left hR0.le]
+    linarith
+  · obtain ⟨s, hs, hsy⟩ := exists_le_mul_div_sqrt_add hR0 hc hy (t := (r + R) / 2) (by linarith)
+    exact ⟨s, by linarith, pow_le_pow_left₀ (by linarith) hs 2, hsy⟩
 
 /-- **A smooth embedding of `E` onto a ball that fixes a smaller ball.** For `E` a
 finite-dimensional real inner product space and `r < R` with `0 < R`, there is a smooth embedding
 `σ : E → E` with range `ball 0 R` that is the identity on `ball 0 r`. It is radial: there is a
-strictly increasing `g : ℝ → ℝ` with `σ x = (g ‖x‖ / ‖x‖) • x` for every `x`, so that `σ` sends
-each ray from `0` into itself, increasingly, and `‖σ x‖ = g ‖x‖`. -/
+strictly increasing `g : ℝ → ℝ` with `g 0 = 0` and `σ x = (g ‖x‖ / ‖x‖) • x` for every `x`, so
+that `σ` sends each ray from `0` into itself, increasingly, and `‖σ x‖ = g ‖x‖`. -/
 theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E] {r R : ℝ}
     (hR : 0 < R) (hrR : r < R) :
     ∃ σ : E → E, Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ σ ∧ range σ = ball 0 R ∧
-      EqOn σ id (ball 0 r) ∧ ∃ g : ℝ → ℝ, StrictMono g ∧ ∀ x, σ x = (g ‖x‖ / ‖x‖) • x := by
+      EqOn σ id (ball 0 r) ∧
+      ∃ g : ℝ → ℝ, StrictMono g ∧ g 0 = 0 ∧ ∀ x, σ x = (g ‖x‖ / ‖x‖) • x := by
   -- Reduce to `0 < r`.
   wlog hr : 0 < r generalizing r
   · obtain ⟨σ, h₁, h₂, h₃, h₄⟩ := this (r := R / 2) (by linarith) (by linarith)
@@ -473,17 +530,10 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E]
   have hτ : ContDiff ℝ ∞ τ := contDiff_iff_contDiffAt.2 fun x ↦
     (hk _ (sq_nonneg _)).comp x (contDiff_norm_sq ℝ).contDiffAt
   have hτ' : Differentiable ℝ τ := hτ.differentiable (by simp)
-  have hfd (x : E) : fderiv ℝ τ x x = deriv k (‖x‖ ^ 2) * (2 * ‖x‖ ^ 2) := by
-    have h : HasFDerivAt τ _ x :=
-      ((hk _ (sq_nonneg ‖x‖)).differentiableAt (by simp)).hasDerivAt.comp_hasFDerivAt x
-        (hasStrictFDerivAt_norm_sq x).hasFDerivAt
-    rw [h.fderiv]
-    simp
   have hd (x : E) : 0 < τ x + fderiv ℝ τ x x := by
-    rw [hfd]; exact hkd _ (sq_nonneg _)
-  have hpos := pos_of_forall_add_fderiv_pos hτ' hd
-  have hnorm (x : E) : ‖τ x • x‖ = ‖x‖ * k (‖x‖ ^ 2) := by
-    rw [norm_smul, Real.norm_of_nonneg (hpos x).le, mul_comm]
+    have h := fderiv_comp_norm_sq_apply_self ((hk _ (sq_nonneg ‖x‖)).differentiableAt (by simp))
+    simp only [τ, h]
+    exact hkd _ (sq_nonneg _)
   -- `g s = s * k (s ^ 2)` has derivative `k q + 2 q k' q`, `q = s ^ 2`.
   have hgd (s : ℝ) : HasDerivAt (fun s : ℝ ↦ s * k (s ^ 2))
       (k (s ^ 2) + deriv k (s ^ 2) * (2 * s ^ 2)) s := by
@@ -496,30 +546,13 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E]
       ring
   have hg : StrictMono fun s : ℝ ↦ s * k (s ^ 2) :=
     strictMono_of_hasDerivAt_pos hgd fun s ↦ hkd _ (sq_nonneg s)
-  have hgc : Continuous fun s : ℝ ↦ s * k (s ^ 2) :=
-    continuous_iff_continuousAt.2 fun s ↦ (hgd s).continuousAt
   refine ⟨fun x ↦ τ x • x,
     (isLocalDiffeomorph_smul_self (n := ∞) (by simp) hτ hd).isSmoothEmbedding (by simp)
-      (injective_smul_self hτ' hd), ?_, fun x hx ↦ ?_,
-    ⟨fun s ↦ s * k (s ^ 2), hg, fun x ↦ ?_⟩⟩
-  · refine Subset.antisymm ?_ fun y hy ↦ ?_
-    · rintro _ ⟨x, rfl⟩
-      rw [mem_ball_zero_iff, hnorm]
-      exact hkR _ (norm_nonneg x)
-    rw [mem_ball_zero_iff] at hy
-    rcases eq_or_ne y 0 with rfl | hy0
-    · exact ⟨0, by simp⟩
-    have hy' : 0 < ‖y‖ := norm_pos_iff.2 hy0
-    obtain ⟨S, hS, hSy⟩ := hky _ hy
-    obtain ⟨s, hs, hsy⟩ := intermediate_value_Icc hS
-      (hgc.continuousOn : ContinuousOn (fun s : ℝ ↦ s * k (s ^ 2)) (Icc 0 S))
-      ⟨by simp, hSy⟩
-    refine ⟨(s / ‖y‖) • y, ?_⟩
-    have hn : ‖(s / ‖y‖) • y‖ = s := by
-      rw [norm_smul, Real.norm_of_nonneg (div_nonneg hs.1 hy'.le), div_mul_cancel₀ _ hy'.ne']
-    simp only [τ, hn, smul_smul]
-    simp only at hsy
-    rw [div_eq_mul_inv, ← mul_assoc, mul_comm (k _), hsy, mul_inv_cancel₀ hy'.ne', one_smul]
+      (injective_smul_self hτ' hd),
+    range_smul_self_eq_ball
+      (continuous_iff_continuousAt.2 fun s ↦ (hgd s).continuousAt).continuousOn
+      (fun s hs ↦ by simpa using hg hs) hkR hky, fun x hx ↦ ?_,
+    ⟨fun s ↦ s * k (s ^ 2), hg, by simp, fun x ↦ ?_⟩⟩
   · have : ‖x‖ ^ 2 ≤ r ^ 2 := by
       have := mem_ball_zero_iff.1 hx
       gcongr
