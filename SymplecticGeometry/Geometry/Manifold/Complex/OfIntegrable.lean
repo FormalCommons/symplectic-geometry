@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Manifold.Complex.PseudoholomorphicAtlas
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -53,16 +54,17 @@ isothermal charts of a surface to the charts of an integrable structure in any d
   an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
   smooth function on `N` for `f` smooth on `O`; `IntegrableModel.isLocalDiffeomorph_val`: `e` is a
   local diffeomorphism.
-* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: the map that a local diffeomorphism
-  `q : M' → M` induces from the complex manifold of `q^* J` on the preimage of `O` to that of `J`
-  on `O`. It is a local diffeomorphism (`isLocalDiffeomorph_map`) and holomorphic
-  (`mdifferentiable_map`), with bijective complex derivative (`bijective_mfderiv_map`).
-* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.inclusion`: for open sets `O' ≤ O` on
-  which `J` is integrable, the map from the complex manifold of `J` on `O'` to that on `O`, with
-  `val_inclusion` (it commutes with the maps to `M`), `isPseudoholomorphic_inclusion` (it is
-  holomorphic, by `isPseudoholomorphic_homeomorph`, `isPseudoholomorphic_homeomorph_symm` and
-  `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion`)
-  and `bijective_mfderiv_inclusion`.
+* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
+  an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
+  `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
+  (it lies over `q`). It is smooth (`contMDiff_map`) if `q` is smooth on `O'`, a local
+  diffeomorphism (`isLocalDiffeomorph_map`) if `q` is one on `O'`, and holomorphic
+  (`isPseudoholomorphic_map`, `mdifferentiable_map`, by `isPseudoholomorphic_homeomorph` and
+  `isPseudoholomorphic_homeomorph_symm`) if the restriction `O' → O` of `q` is pseudoholomorphic,
+  with bijective complex derivative (`bijective_mfderiv_map`) if `q` is moreover a local
+  diffeomorphism on `O'`. Along the identity it is the map between the complex
+  manifolds of `J` on open sets `O' ≤ O`; along a local diffeomorphism `q` it is the map from the
+  complex manifold of `q^* J` on the preimage of `O` to that of `J` on `O`.
 
 ## References
 
@@ -309,6 +311,8 @@ theorem val_mem (hK : K.IsIntegrable) (p : K.IntegrableModel hK) : val hK p ∈ 
 theorem val_ofModel (hK : K.IsIntegrable) (x : O) : val hK (ofModel x) = x := by
   rw [val_def, Function.comp_apply, ← homeomorph_symm_apply, Homeomorph.apply_symm_apply]
 
+section Smooth
+
 variable [FiniteDimensional ℂ E]
 
 /-- The map `e : N → M` is smooth, for the real manifold structure of `N`. -/
@@ -359,155 +363,85 @@ theorem compVal_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
     rw [compVal_apply, compVal_apply]
     exact h (val_mem hK p)
 
+end Smooth
+
 section Map
 
-variable {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} (hJ : (J.restrictOpen O).IsIntegrable)
-  {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {q : M' → M}
-  (hq : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q)
+variable {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M']
+  {O' : Opens M'} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'} (hK' : K'.IsIntegrable)
+  (hK : K.IsIntegrable) {q : M' → M} (hqO : Set.MapsTo q O' O)
 
-/-- **The map of complex manifolds induced by a local diffeomorphism.** Let `J` be integrable on
-`O`, and `q : M' → M` a smooth local diffeomorphism, so that `q^* J` is integrable on the preimage
-`O'` of `O` (`IsIntegrable.localPullback_restrictOpen`). This is the map `g` that `q` induces
-from the complex manifold of `q^* J` on `O'` to that of `J` on `O`: it satisfies `e ∘ g = q ∘ e'`
-for their maps `e'` to `M'` and `e` to `M` (`val_comp_map`). -/
-def map : ((localPullback hq J).restrictOpen (O.comap ⟨q, hq.contMDiff.continuous⟩)).IntegrableModel
-    (hJ.localPullback_restrictOpen hq) → (J.restrictOpen O).IntegrableModel hJ :=
-  fun p ↦ ofModel ⟨q (val (hJ.localPullback_restrictOpen hq) p),
-    val_mem (hJ.localPullback_restrictOpen hq) p⟩
+/-- **The map of complex manifolds induced by a map of open sets.** Let `K'` and `K` be integrable
+structures on open sets `O'` of `M'` and `O` of `M`, and `q : M' → M` a map that sends `O'` into
+`O`. This is the map `g` from the complex manifold of `K'` to that of `K` that the restriction
+`O' → O` of `q` induces: it satisfies `e ∘ g = q ∘ e'` for their maps `e'` to `M'` and `e` to `M`
+(`val_comp_map`). -/
+def map : K'.IntegrableModel hK' → K.IntegrableModel hK :=
+  (homeomorph hK).symm ∘ hqO.restrict q O' O ∘ homeomorph hK'
 
-theorem map_def : map hJ hq = fun p ↦ ofModel ⟨q (val (hJ.localPullback_restrictOpen hq) p),
-    val_mem (hJ.localPullback_restrictOpen hq) p⟩ :=
+theorem map_def : map hK' hK hqO = (homeomorph hK).symm ∘ hqO.restrict q O' O ∘ homeomorph hK' :=
   (rfl)
 
 /-- The map `g` that `q` induces lies over `q`: `e (g p) = q (e' p)`. -/
 @[simp]
-theorem val_map (p) : val hJ (map hJ hq p) = q (val (hJ.localPullback_restrictOpen hq) p) := by
-  rw [map_def, val_ofModel]
+theorem val_map (p : K'.IntegrableModel hK') : val hK (map hK' hK hqO p) = q (val hK' p) := by
+  simp [map_def, val_def]
 
 /-- The map `g` that `q` induces lies over `q`: `e ∘ g = q ∘ e'`. -/
-theorem val_comp_map : val hJ ∘ map hJ hq = q ∘ val (hJ.localPullback_restrictOpen hq) :=
-  funext (val_map hJ hq)
-
-/-- The map `g` that `q` induces is the restriction `O' → O` of `q`, read through the
-identifications of the two complex manifolds with `O'` and `O`. -/
-theorem map_eq_comp : map hJ hq = (diffeomorph hJ).symm ∘
-    (Set.MapsTo.restrict q (O.comap ⟨q, hq.contMDiff.continuous⟩) O fun _ hy ↦ hy) ∘
-      diffeomorph (hJ.localPullback_restrictOpen hq) := by
-  funext p
-  rw [map_def, Function.comp_apply, Function.comp_apply, coe_diffeomorph_symm,
-    homeomorph_symm_apply, coe_diffeomorph]
-  -- Both sides are `ofModel` of `q` applied to the point of `O'` under `p`; `rfl` is needed
-  -- because `MapsTo.restrict` lands in the subtype of `(O : Set M)`, which `rw` does not match
-  -- with that of `O`.
-  rfl
-
-/-- The map `g` that `q` induces is a smooth local diffeomorphism of the underlying real
-manifolds. -/
-theorem isLocalDiffeomorph_map : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hJ hq) := by
-  have hr := (hq.isLocalDiffeomorphOn (O.comap ⟨q, hq.contMDiff.continuous⟩)).mapsToRestrict
-    (V := O) fun _ hy ↦ hy
-  rw [map_eq_comp]
-  exact fun p ↦ (((diffeomorph _).isLocalDiffeomorph p).comp (hg := hr _)).comp
-    (hg := (diffeomorph hJ).symm.isLocalDiffeomorph _)
-
-/-- The map `g` that `q` induces is smooth for the real manifold structures. -/
-theorem contMDiff_map : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hJ hq) :=
-  (isLocalDiffeomorph_map hJ hq).contMDiff
-
-/-- The map `g` that `q` induces is holomorphic. -/
-theorem mdifferentiable_map : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) (map hJ hq) := by
-  -- `g` is pseudoholomorphic, since `e ∘ g = q ∘ e'` is and `de` is injective.
-  have hqe' : IsPseudoholomorphic (ofComplexManifold E
-      (((localPullback hq J).restrictOpen (O.comap ⟨q, hq.contMDiff.continuous⟩)).IntegrableModel
-        (hJ.localPullback_restrictOpen hq))) J (val hJ ∘ map hJ hq) :=
-    val_comp_map hJ hq ▸ (isPseudoholomorphic_localPullback hq J).comp (isPseudoholomorphic_val _)
-  exact isPseudoholomorphic_ofComplexManifold_iff.1 <| isPseudoholomorphic_iff.2 fun p ↦
-    (hqe'.isPseudoholomorphicAt p).of_comp
-      ((isPseudoholomorphic_val hJ).isPseudoholomorphicAt (map hJ hq p))
-      (bijective_mfderiv_val hJ (map hJ hq p)).1
-      ((contMDiff_map hJ hq).mdifferentiableAt (by simp))
-
-/-- The complex derivative of the map `g` that `q` induces is bijective at every point. -/
-theorem bijective_mfderiv_map (p) :
-    Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hJ hq) p) := by
-  -- The complex derivative of `g` is its real derivative, which is invertible.
-  have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hJ hq) p) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (map hJ hq) p :=
-    funext fun v ↦
-      ((mdifferentiable_map hJ hq p).mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
-  rw [heq]
-  exact ((isLocalDiffeomorph_map hJ hq p).isInvertible_mfderiv (by simp)).bijective
-
-end Map
-
-end IntegrableModel
-
-/-! ### Complex manifolds of a structure on nested open sets -/
-
-namespace IntegrableModel
-
-section Inclusion
-
-variable {O O' : Opens M} (hJ' : (J.restrictOpen O').IsIntegrable)
-  (hJ : (J.restrictOpen O).IsIntegrable) (hO : O' ≤ O)
-
-/-- For open sets `O' ≤ O` on which `J` is integrable, the map from the complex manifold of `J`
-on `O'` to that of `J` on `O` that the inclusion of `O'` in `O` induces. -/
-def inclusion : (J.restrictOpen O').IntegrableModel hJ' → (J.restrictOpen O).IntegrableModel hJ :=
-  (homeomorph hJ).symm ∘ Opens.inclusion hO ∘ homeomorph hJ'
-
-theorem inclusion_def :
-    inclusion hJ' hJ hO = (homeomorph hJ).symm ∘ Opens.inclusion hO ∘ homeomorph hJ' :=
-  (rfl)
-
-/-- The map between the complex manifolds of `J` on `O' ≤ O` commutes with their maps to `M`. -/
-@[simp]
-theorem val_inclusion (p : (J.restrictOpen O').IntegrableModel hJ') :
-    val hJ (inclusion hJ' hJ hO p) = val hJ' p := by
-  simp [inclusion_def, val_def]
-
-theorem val_comp_inclusion : val hJ ∘ inclusion hJ' hJ hO = val hJ' :=
-  funext (val_inclusion hJ' hJ hO)
+theorem val_comp_map : val hK ∘ map hK' hK hqO = q ∘ val hK' :=
+  funext (val_map hK' hK hqO)
 
 variable [FiniteDimensional ℂ E]
 
-/-- The map between the complex manifolds of `J` on `O' ≤ O` is pseudoholomorphic for their
-complex structures. -/
-theorem isPseudoholomorphic_inclusion :
-    IsPseudoholomorphic (ofComplexManifold E ((J.restrictOpen O').IntegrableModel hJ'))
-      (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) (inclusion hJ' hJ hO) :=
-  (isPseudoholomorphic_homeomorph_symm hJ).comp
-    ((J.isPseudoholomorphic_restrictOpen_inclusion hO).comp (isPseudoholomorphic_homeomorph hJ'))
+/-- If `q` is a smooth local diffeomorphism on `O'`, the map `g` that it induces is a smooth local
+diffeomorphism of the underlying real manifolds. -/
+theorem isLocalDiffeomorph_map (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O') :
+    IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hK' hK hqO) := by
+  rw [map_def, ← coe_diffeomorph, ← coe_diffeomorph_symm]
+  exact fun p ↦ (((diffeomorph _).isLocalDiffeomorph p).comp
+    (hg := hq.mapsToRestrict hqO _)).comp (hg := (diffeomorph hK).symm.isLocalDiffeomorph _)
 
-/-- The map between the complex manifolds of `J` on `O' ≤ O` is holomorphic. -/
-theorem mdifferentiable_inclusion :
-    MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) :=
-  isPseudoholomorphic_ofComplexManifold_iff.1 (isPseudoholomorphic_inclusion hJ' hJ hO)
-
-/-- The map between the complex manifolds of `J` on `O' ≤ O` is smooth, for their real manifold
+/-- If `q` is smooth on `O'`, the map `g` that it induces is smooth for the real manifold
 structures. -/
-theorem contMDiff_inclusion : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (inclusion hJ' hJ hO) := by
-  simpa using ((mdifferentiable_inclusion hJ' hJ hO).contMDiff (n := ∞)).restrictScalars ℝ
+theorem contMDiff_map (hq : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O') :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (map hK' hK hqO) := by
+  rw [map_def]
+  -- `M' := O'` reads the domain of the restriction as the open submanifold `O'` and not as
+  -- the subtype of the set `O'`, for which no charted space instance is found.
+  refine (contMDiff_homeomorph_symm hK).comp
+    (ContMDiff.comp (M' := O') ?_ (contMDiff_homeomorph hK'))
+  exact (TauCeti.ContMDiff.subtypeVal_comp_iff O _).1 (contMDiff_subtype_iff.2 hq)
 
-/-- The complex derivative of the map between the complex manifolds of `J` on `O' ≤ O` is
+/-- If the restriction `O' → O` of `q` is pseudoholomorphic from `K'` to `K`, the map `g` that `q`
+induces is pseudoholomorphic for the complex structures of the two complex manifolds. -/
+theorem isPseudoholomorphic_map (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
+    IsPseudoholomorphic (ofComplexManifold E (K'.IntegrableModel hK'))
+      (ofComplexManifold E (K.IntegrableModel hK)) (map hK' hK hqO) := by
+  rw [map_def]
+  exact (isPseudoholomorphic_homeomorph_symm hK).comp
+    (hqK.comp (isPseudoholomorphic_homeomorph hK'))
+
+/-- If the restriction `O' → O` of `q` is pseudoholomorphic from `K'` to `K`, the map `g` that `q`
+induces is holomorphic. -/
+theorem mdifferentiable_map (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) :
+    MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) :=
+  isPseudoholomorphic_ofComplexManifold_iff.1 (isPseudoholomorphic_map hK' hK hqO hqK)
+
+/-- If `q` is a smooth local diffeomorphism on `O'` whose restriction `O' → O` is
+pseudoholomorphic from `K'` to `K`, the complex derivative of the map `g` that `q` induces is
 bijective at every point. -/
-theorem bijective_mfderiv_inclusion (p : (J.restrictOpen O').IntegrableModel hJ') :
-    Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p) := by
-  have hhol : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p :=
-    mdifferentiable_inclusion hJ' hJ hO p
-  -- The complex derivative is the real one, and `de ∘ dι = de'` for the maps `e`, `e'` to `M`,
-  -- whose real derivatives are bijective.
-  have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p) =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (inclusion hJ' hJ hO) p :=
-    funext fun v ↦ (hhol.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
-  have hcomp : ⇑(mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (inclusion hJ' hJ hO p)) ∘
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (inclusion hJ' hJ hO) p = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ') p := by
-    rw [← val_comp_inclusion hJ' hJ hO, mfderiv_comp p
-      ((contMDiff_val hJ).mdifferentiableAt (by simp))
-      ((contMDiff_inclusion hJ' hJ hO).mdifferentiableAt (by simp)), ContinuousLinearMap.coe_comp]
+theorem bijective_mfderiv_map (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O')
+    (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) (p : K'.IntegrableModel hK') :
+    Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) p) := by
+  -- The complex derivative of `g` is its real derivative, which is invertible.
+  have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (map hK' hK hqO) p) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (map hK' hK hqO) p :=
+    funext fun v ↦ ((mdifferentiable_map hK' hK hqO hqK p)
+      |>.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
   rw [heq]
-  exact ((bijective_mfderiv_val hJ _).of_comp_iff' _).1 (hcomp ▸ bijective_mfderiv_val hJ' p)
+  exact ((isLocalDiffeomorph_map hK' hK hqO hq p).isInvertible_mfderiv (by simp)).bijective
 
-end Inclusion
+end Map
 
 end IntegrableModel
 
