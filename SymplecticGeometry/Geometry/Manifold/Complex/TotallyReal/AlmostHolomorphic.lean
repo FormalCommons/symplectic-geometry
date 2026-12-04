@@ -6,17 +6,27 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Topology.VectorBundle.Riemannian
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import TauCeti.Geometry.Manifold.Morse.Hessian
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+public import TauCeti.LinearAlgebra.TotallyReal.Basic
 
+import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.Complex.Orientation
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
+import TauCeti.LinearAlgebra.TotallyReal.Finrank
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Almost holomorphic extensions along a totally real map
@@ -191,6 +201,8 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
   calc _ ≤ (b * t ^ N + K * (a * t ^ N)) * K := by grw [hb, h1, h2, hKQ, hKs]
     _ ≤ _ := by nlinarith [show 0 ≤ a * t ^ N by positivity]
 
+section Manifold
+
 variable {F H M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
 
@@ -234,6 +246,300 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   refine (hpos _ fun hmem ↦ hv ?_).trans_eq hchain.symm
   obtain ⟨u, hu⟩ := hL _ hmem
   simpa using (congrArg Prod.snd (e.symm.injective (hinj hu))).symm
+
+end Manifold
+
+section Extension
+
+open Bundle Filter Set SmoothAlmostComplexStructure
+open scoped ComplexManifold
+
+variable {ι E M : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E]
+  [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+/-- **A local almost holomorphic extension along a totally real map.** On a complex manifold `M`
+whose complex dimension is `n = Fintype.card ι`, with a continuous Riemannian metric `g`,
+manifold of complex dimension `n = Fintype.card ι`, with a continuous Riemannian metric `g`, and
+let `φ : ℝⁿ → M` be smooth on an open set `U ∋ x₀`, with maximal totally real tangent image at
+`x₀`. Let `f : ℝⁿ → ℂ` be smooth on `U`, `k : ℕ`, and `ρ₀ : M → ℝ` be `C²` at `φ x₀`,
+nonnegative near `φ x₀`, zero at `φ x` for `x` near `x₀`, and with critical Hessian at `φ x₀`
+positive on every vector outside the tangent image of `φ` at `x₀`. Then there are open sets
+`V ∋ φ x₀` and `U₀ ∋ x₀`, a map `F : M → ℂ` smooth on `V` with `F ∘ φ = f` on `U₀`, and a
+constant `C` with `‖∂̄ F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g x v v` for `x ∈ V`, where `∂̄` is
+`(ofComplexManifold E M).dbarFunction`. -/
+theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
+    (hcard : Fintype.card ι = Module.finrank ℂ E)
+    {φ : (ι → ℝ) → M} {U : Set (ι → ℝ)} (hU : IsOpen U)
+    (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ∞ φ U) {x₀ : ι → ℝ} (hx₀ : x₀ ∈ U)
+    (htr : IsMaximalTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt (φ x₀)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap))
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f : (ι → ℝ) → ℂ} (hf : ContDiffOn ℝ ∞ f U) (k : ℕ) {ρ₀ : M → ℝ}
+    (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ₀ (φ x₀)) (hρ0 : ∀ᶠ y in 𝓝 (φ x₀), 0 ≤ ρ₀ y)
+    (hρφ : ∀ᶠ x in 𝓝 x₀, ρ₀ (φ x) = 0)
+    (hpos : ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap,
+      0 < criticalHessian 𝓘(ℝ, E) ρ₀ (φ x₀) w w) :
+    ∃ V, IsOpen V ∧ φ x₀ ∈ V ∧ ∃ U₀, IsOpen U₀ ∧ x₀ ∈ U₀ ∧ ∃ F : M → ℂ,
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F V ∧ EqOn (F ∘ φ) f U₀ ∧ ∃ C, ∀ x ∈ V, ∀ v,
+        ‖(ofComplexManifold E M).dbarFunction F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v := by
+  set p := φ x₀
+  set e := chartAt E p
+  have he : e ∈ atlas E M := chart_mem_atlas E p
+  have hpe : p ∈ e.source := mem_chart_source E p
+  obtain ⟨L⟩ : Nonempty (E ≃L[ℂ] EuclideanSpace ℂ ι) :=
+    FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq (by simp [hcard])
+  set q := EuclideanSpace.equiv ι ℝ
+  set W := U ∩ φ ⁻¹' e.source
+  have hW : IsOpen W := hφ.continuousOn.isOpen_inter_preimage hU e.open_source
+  have hx₀W : x₀ ∈ W := ⟨hx₀, hpe⟩
+  have hd : ContDiffOn ℝ ∞ (e ∘ φ) W :=
+    contMDiffOn_iff_contDiffOn.1 <|
+      (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas he)).comp
+        (hφ.mono inter_subset_left) fun _ hx ↦ hx.2
+  set ψ : EuclideanSpace ℝ ι → EuclideanSpace ℂ ι := fun x ↦ L (e (φ (q x)))
+  set x₀' := q.symm x₀
+  have hψ : ContDiffOn ℝ ∞ ψ (q ⁻¹' W) :=
+    (L.contDiff.restrict_scalars ℝ).comp_contDiffOn
+      (hd.comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h)
+  set D := fderiv ℝ (e ∘ φ) x₀
+  have hdD : DifferentiableAt ℝ (e ∘ φ) x₀ :=
+    (hd.differentiableOn (by simp)).differentiableAt (hW.mem_nhds hx₀W)
+  have hdψ : fderiv ℝ ψ x₀' =
+      ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).comp (D.comp (q : _ →L[ℝ] _)) := by
+    have h1 : HasFDerivAt (e ∘ φ) D (q x₀') := (q.apply_symm_apply x₀).symm ▸ hdD.hasFDerivAt
+    exact (((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).hasFDerivAt.comp x₀'
+      (h1.comp x₀' q.hasFDerivAt)).fderiv
+  have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
+      (LinearMap.range D.toLinearMap) :=
+    (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe
+      ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt (hU.mem_nhds hx₀))).1 htr
+  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
+    simpa [Complex.I_ne_zero] using h
+  have hDinj : Function.Injective D :=
+    IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
+      (by rw [Module.finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
+  have hinv : (ContinuousLinearMap.complexExtension ι _ (fderiv ℝ ψ x₀')).IsInvertible := by
+    refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq rfl).2
+      (ContinuousLinearMap.complexExtension_injective ?_ ?_)
+    · rw [hdψ]
+      exact L.injective.comp (hDinj.comp q.injective)
+    · have hr : LinearMap.range (fderiv ℝ ψ x₀').toLinearMap =
+          (LinearMap.range D.toLinearMap).map
+            ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).toLinearMap := by
+        rw [hdψ]
+        ext w
+        constructor
+        · rintro ⟨u, rfl⟩
+          exact ⟨D (q u), ⟨q u, rfl⟩, rfl⟩
+        · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
+          exact ⟨q.symm a, by simp⟩
+      rw [hr]
+      refine hD.isTotallyReal.map L.injective ?_
+      ext v
+      simp
+  -- The Euclidean complexification `Ψ` of `ψ` and the extension `Q` of `f` through it.
+  have hf' : ContDiffOn ℝ ∞ (fun x ↦ f (q x)) (q ⁻¹' W) :=
+    (hf.mono inter_subset_left).comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h
+  have hx₀' : x₀' ∈ q ⁻¹' W := by simpa [x₀'] using hx₀W
+  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hΨinv, hΨre, V₁, hV₁o, hSV₁, Q, hQ, hQf, C₁, hC₁⟩ :=
+    exists_almostHolomorphic_complexification (N := k + 1) (by omega)
+      (hW.preimage q.continuous) hψ hf' hx₀' hinv
+  set c₀ := complexEuclideanEquivRealProd ι
+  set z₀ := c₀.symm (x₀', 0)
+  have hz₀re : (c₀ z₀).2 = 0 := by simp [z₀]
+  have hΨz₀ : Ψ z₀ = L (e p) := by
+    rw [hΨre z₀ hz₀S hz₀re]
+    simp [ψ, x₀', z₀, c₀, p]
+  -- `Ψ'`: the complexification read back in `M`.
+  set Ψ' : EuclideanSpace ℂ ι → M := fun z ↦ e.symm (L.symm (Ψ z))
+  have hΨ'z₀ : Ψ' z₀ = p := by simp [Ψ', hΨz₀, e.left_inv hpe]
+  have hepT : L.symm (Ψ z₀) ∈ e.target := by simpa [hΨz₀] using e.map_source hpe
+  have hLΨ : ContDiff ℝ ∞ (fun z ↦ L.symm (Ψ z)) := (L.symm.contDiff.restrict_scalars ℝ).comp hΨ
+  have hΨ'd : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) ∞ Ψ' z₀ :=
+    ((contMDiffOn_chart_symm (I := 𝓘(ℝ, E)) (x := p)).contMDiffAt
+      (e.open_target.mem_nhds hepT)).comp z₀ hLΨ.contMDiff.contMDiffAt
+  have hΨ'md : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ :=
+    hΨ'd.mdifferentiableAt (by simp)
+  -- At the real points near `z₀`, `Ψ'` is `φ ∘ q`.
+  have hfst : Tendsto (fun z ↦ (c₀ z).1) (𝓝 z₀) (𝓝 x₀') := by
+    have h : (c₀ z₀).1 = x₀' := by simp [z₀]
+    exact h ▸ c₀.continuous.fst.continuousAt
+  have hreal : ∀ᶠ u in 𝓝 x₀', c₀.symm (u, 0) ∈ S ∧ Ψ' (c₀.symm (u, 0)) = φ (q u) ∧
+      ρ₀ (φ (q u)) = 0 := by
+    have hR : Tendsto (fun u ↦ c₀.symm (u, 0)) (𝓝 x₀') (𝓝 z₀) :=
+      (c₀.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀'
+    filter_upwards [hR.eventually (hSo.mem_nhds hz₀S),
+      (hW.preimage q.continuous).mem_nhds hx₀',
+      (q.continuous.tendsto' x₀' x₀ (by simp [x₀'])).eventually hρφ] with u hu huW hu0
+    refine ⟨hu, ?_, hu0⟩
+    simp only [Ψ']
+    rw [hΨre _ hu (by simp)]
+    simp [ψ, c₀, e.left_inv huW.2]
+  -- The derivative of `Ψ'` on real vectors is that of `φ`.
+  set R : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℂ ι :=
+    (c₀.symm : (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) →L[ℝ] EuclideanSpace ℂ ι).comp
+      (ContinuousLinearMap.inl ℝ _ _)
+  have hRx : R x₀' = z₀ := by simp [R, z₀]
+  have hmf (u : EuclideanSpace ℝ ι) :
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (c₀.symm (u, 0)) =
+        mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ (q u) := by
+    have hΨ'R : HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' (R x₀')
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀) := by
+      rw [hRx]; exact hΨ'md.hasMFDerivAt
+    have h1 : HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℝ ι) 𝓘(ℝ, E) (Ψ' ∘ R) x₀'
+        ((mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀).comp R) :=
+      hΨ'R.comp x₀' R.hasMFDerivAt
+    have hφx₀ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ (q x₀') := by
+      simpa [x₀'] using (hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt
+        (hU.mem_nhds hx₀)
+    have hq' : HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℝ ι) 𝓘(ℝ, ι → ℝ) q x₀'
+        (q : EuclideanSpace ℝ ι →L[ℝ] (ι → ℝ)) :=
+      hasMFDerivAt_iff_hasFDerivAt.2 q.hasFDerivAt
+    have h2' := hφx₀.hasMFDerivAt.comp x₀' hq'
+    have h2 := h2'.congr_of_eventuallyEq (f₁ := Ψ' ∘ R)
+      (hreal.mono fun u hu ↦ by simpa [R] using hu.2.1)
+    have h := congrArg (fun T ↦ T u) (h1.mfderiv.symm.trans h2.mfderiv)
+    have hRu : R u = c₀.symm (u, 0) := by simp [R]
+    have hqx : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ (q x₀') = mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀ := by
+      rw [ContinuousLinearEquiv.apply_symm_apply]
+    rw [← hRu]
+    exact h.trans (congrArg (fun T ↦ T (q u)) hqx)
+  obtain ⟨A, hA⟩ := hΨinv
+  -- `dΨ'` is injective: `Ψ' = e.symm ∘ L.symm ∘ Ψ`, and the three derivatives are invertible.
+  have hinj : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀) := by
+    have hes : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (L.symm (Ψ z₀)) :=
+      mdifferentiableAt_atlas_symm (I := 𝓘(ℝ, E)) he hepT
+    have hG : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) (fun z ↦ L.symm (Ψ z)) z₀ :=
+      (hLΨ.differentiable (by simp) z₀).mdifferentiableAt
+    have hcomp := mfderiv_comp z₀ hes hG
+    have h1 := (isInvertible_mfderiv_chart_symm
+      (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hepT).injective
+    have h2 : Function.Injective
+        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) (fun z ↦ L.symm (Ψ z)) z₀) := by
+      have hGd : HasFDerivAt (fun z ↦ L.symm (Ψ z))
+          (((L.symm : EuclideanSpace ℂ ι →L[ℂ] E).restrictScalars ℝ).comp (fderiv ℝ Ψ z₀)) z₀ :=
+        ((L.symm : EuclideanSpace ℂ ι →L[ℂ] E).restrictScalars ℝ).hasFDerivAt.comp z₀
+          (hΨ.differentiable (by simp) z₀).hasFDerivAt
+      rw [(hasMFDerivAt_iff_hasFDerivAt.2 hGd).mfderiv]
+      exact L.symm.injective.comp (hA ▸ A.injective)
+    convert h1.comp h2 using 1
+    exact congrArg DFunLike.coe hcomp
+  have hre : ∀ᶠ z in 𝓝 z₀, (c₀ z).2 = 0 → ρ₀ (Ψ' z) = 0 := by
+    filter_upwards [hfst.eventually hreal] with z hz hz0
+    rw [← complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
+    rw [hz.2.1]
+    exact hz.2.2
+  have hL : ∀ w ∈ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap, ∃ u,
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ (c₀.symm (u, 0)) = w := by
+    rintro _ ⟨a, rfl⟩
+    exact ⟨q.symm a, (hmf _).trans
+      (congrArg (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀) (q.apply_symm_apply a))⟩
+  obtain ⟨U₂, hU₂, c, hc, hcρ⟩ := exists_mul_norm_sq_le_comp_of_criticalHessian_pos
+    hΨ'z₀ hρ (hΨ'd.of_le (by simp)) hρ0 hre hz₀re hinj hL hpos
+  -- The local inverse `P` of `Ψ` near `z₀`, and the open set `V`.
+  obtain ⟨P, hP, hz₀P, -, -⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
+    hΨ.contDiffOn isOpen_univ (mem_univ z₀) (by simp) hA
+  -- Near `p`, `g` bounds the chart derivative from below: install `g` as the fibre metric and use
+  -- Mathlib's local bound on the derivative of the extended chart.
+  obtain ⟨B, hB⟩ : ∃ B, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) y,
+      ‖(show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v)‖ ^ 2 ≤ B * g.inner y v v := by
+    let _ : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+      ⟨⟨g.inner, g.continuous, fun _ _ _ ↦ rfl⟩⟩
+    let _ (y : E) : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) y) :=
+      normedAddCommGroupTangentSpaceVectorSpace y
+    let _ (y : E) : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) y) := normedSpaceTangentSpaceVectorSpace y
+    obtain ⟨C, -, hC⟩ := eventually_norm_mfderiv_extChartAt_lt 𝓘(ℝ, E) p
+    refine ⟨C ^ 2, ?_⟩
+    filter_upwards [hC] with y hy v
+    have h := (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p) y).le_of_opNorm_le hy.le v
+    rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at h
+    have hv : ‖v‖ ^ 2 = g.inner y v v := (real_inner_self_eq_norm_sq v).symm
+    rw [← hv, ← mul_pow]
+    gcongr
+    exact h
+  obtain ⟨T, hTB, hTo, hpT⟩ := _root_.mem_nhds_iff.1 hB
+  set S' := S ∩ P.source ∩ interior U₂ ∩ Metric.ball z₀ 1
+  have hS'o : IsOpen S' :=
+    ((hSo.inter P.open_source).inter isOpen_interior).inter Metric.isOpen_ball
+  have hz₀S' : z₀ ∈ S' :=
+    ⟨⟨⟨hz₀S, hz₀P⟩, mem_interior_iff_mem_nhds.2 hU₂⟩, Metric.mem_ball_self one_pos⟩
+  have hPS' : IsOpen (P '' S') :=
+    (P.isOpen_image_iff_of_subset_source (s := S') fun z hz ↦ hz.1.1.2).2 hS'o
+  have hΛ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ ι) ∞ (fun x ↦ L (e x)) e.source :=
+    (L.contDiff.restrict_scalars ℝ).contMDiff.comp_contMDiffOn
+      (contMDiffOn_chart (I := 𝓘(ℝ, E)) (x := p))
+  set V := T ∩ (e.source ∩ (fun x ↦ L (e x)) ⁻¹' (P '' S'))
+  have hVo : IsOpen V := hTo.inter (hΛ.continuousOn.isOpen_inter_preimage e.open_source hPS')
+  have hpV : p ∈ V := ⟨hpT, hpe, z₀, hz₀S', by rw [hP]; exact hΨz₀⟩
+  have hVS (x : M) (hx : x ∈ V) : ∃ z ∈ S', Ψ z = L (e x) := by
+    obtain ⟨-, -, z, hz, hzx⟩ := hx
+    exact ⟨z, hz, hP ▸ hzx⟩
+  have hV₁ (x : M) (hx : x ∈ V) : L (e x) ∈ V₁ := by
+    obtain ⟨z, hz, hzx⟩ := hVS x hx
+    exact hSV₁ ⟨z, hz.1.1.1, hzx⟩
+  -- `F = Q ∘ L ∘ e` agrees with `f` along `φ` near `x₀`.
+  have hU₀ : ∀ᶠ x in 𝓝 x₀, Q (L (e (φ x))) = f x := by
+    filter_upwards [(q.symm.continuous.tendsto' x₀ x₀' rfl).eventually hQf] with x hx
+    simpa [ψ] using hx
+  obtain ⟨U₀, hU₀s, hU₀o, hx₀U₀⟩ := _root_.mem_nhds_iff.1 hU₀
+  refine ⟨V, hVo, hpV, U₀, hU₀o, hx₀U₀, fun x ↦ Q (L (e x)),
+    hQ.contMDiffOn.comp (hΛ.mono fun x hx ↦ hx.2.1) hV₁, fun x hx ↦ hU₀s hx,
+    (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * c⁻¹ ^ k * B, fun x hx v ↦ ?_⟩
+  obtain ⟨z, hzS', hzx⟩ := hVS x hx
+  obtain ⟨⟨⟨hzS, -⟩, hzU₂⟩, hzb⟩ := hzS'
+  have hxe : x ∈ e.source := hx.2.1
+  set t := ‖(c₀ z).2‖
+  -- `∂̄ F` at `x` is `∂̄ Q` at `Ψ z = L (e x)`, after `L ∘ de`.
+  have hQd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℂ) (fun w ↦ Q (L w)) (e x) :=
+    (((hQ.differentiableOn (by simp)).differentiableAt (hV₁o.mem_nhds (hV₁ x hx))).comp _
+      (L.differentiableAt.restrictScalars ℝ)).mdifferentiableAt
+  have hhol : IsPseudoholomorphicAt (ofComplexManifold E M) (ofComplexManifold E E) e x :=
+    isPseudoholomorphicAt_ofComplexManifold_iff.2 (mdifferentiableAt_atlas he hxe)
+  have hdbar : (ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v =
+      conjWirtingerDeriv Q (Ψ z) (L (show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v)) := by
+    have h := congrArg (fun T ↦ T v) (dbarFunction_comp_of_isPseudoholomorphicAt hhol hQd)
+    simp only [ContinuousLinearMap.comp_apply] at h
+    rw [show (fun x ↦ Q (L (e x))) = (fun w ↦ Q (L w)) ∘ e from rfl, h]
+    refine (dbarFunction_ofComplexManifold_self_apply (fun w ↦ Q (L w)) (e x) _).trans ?_
+    rw [show (fun w ↦ Q (L w)) = Q ∘ L from rfl, conjWirtingerDeriv_comp_continuousLinearEquiv,
+      hzx]
+    rfl
+  -- The bounds: `∂̄ Q` at `Ψ z`, `ρ₀ x` from below, and `g` from below.
+  have ht1 : t ≤ 1 := by
+    have h := norm_complexEuclideanEquivRealProd_snd_le (z - z₀)
+    rw [map_sub, Prod.snd_sub, hz₀re, sub_zero] at h
+    exact h.trans (by simpa [dist_eq_norm] using (Metric.mem_ball.1 hzb).le)
+  have hΨ'z : Ψ' z = x := by simp [Ψ', hzx, e.left_inv hxe]
+  have hcz : c * t ^ 2 ≤ ρ₀ x := hΨ'z ▸ hcρ z (interior_subset hzU₂)
+  have hQz : ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ max C₁ 0 * t ^ k :=
+    (hC₁ z hzS).1.trans (mul_le_mul (le_max_left _ _)
+      (pow_le_pow_of_le_one (norm_nonneg _) ht1 (Nat.le_succ k)) (by positivity)
+      (le_max_right _ _))
+  set w : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v
+  have hd1 : ‖(ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v‖ ≤
+      max C₁ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖) := by
+    rw [hdbar]
+    exact (ContinuousLinearMap.le_opNorm _ _).trans
+      (by gcongr; exact (L : E →L[ℂ] EuclideanSpace ℂ ι).le_opNorm w)
+  have htk : (t ^ 2) ^ k ≤ (c⁻¹ * ρ₀ x) ^ k := by
+    gcongr
+    rw [le_inv_mul_iff₀ hc]
+    exact hcz
+  calc ‖(ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v‖ ^ 2
+      ≤ (max C₁ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖)) ^ 2 := by gcongr
+    _ = (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (t ^ 2) ^ k * ‖w‖ ^ 2 := by
+      ring
+    _ ≤ (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (c⁻¹ * ρ₀ x) ^ k *
+        (B * g.inner x v v) := by
+      have h0 : 0 ≤ (c⁻¹ * ρ₀ x) ^ k :=
+        pow_nonneg (mul_nonneg (inv_nonneg.2 hc.le) ((by positivity : 0 ≤ c * t ^ 2).trans hcz)) _
+      gcongr
+      exact hTB hx.1 v
+    _ = _ := by rw [mul_pow]; ring
+
+
+end Extension
 
 end SymplecticGeometry
 
