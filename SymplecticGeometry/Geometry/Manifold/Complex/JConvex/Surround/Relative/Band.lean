@@ -8,6 +8,8 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
@@ -41,7 +43,8 @@ each of the three pieces is excluded where it enters:
 
 The second result reads this for `S = A * h ∘ f - b` with `A > 0` and `h' > 0`, whose
 differential `A * h' (f x) • df` is then a positive multiple of `df`, so that
-`SymplecticGeometry.mvfderiv_mul_comp_sub_ne_neg_smul` reduces it to the first. Where a smoothed
+`SymplecticGeometry.mvfderiv_comp_ne_neg_smul`, for the outer map `t ↦ A * h t - b`, reduces it
+to the first. Where a smoothed
 maximum of `φ'` and `S` has a critical point at which the two functions are close,
 `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax` gives such an
 opposite differential, so this excludes those critical points.
@@ -142,7 +145,8 @@ theorem mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm
     (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f x) {h : ℝ → ℝ} (hh : DifferentiableAt ℝ h (f x))
     (hh' : 0 < deriv h (f x)) {A : ℝ} (hA : 0 < A) (b : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     mvfderiv 𝓘(ℝ, E) (fun y ↦ A * h (f y) - b) x ≠ -μ • mvfderiv 𝓘(ℝ, E) φ' x := by
-  refine mvfderiv_mul_comp_sub_ne_neg_smul hf hh hh' hA b (fun ν hν heq ↦ ?_) hμ
+  refine mvfderiv_comp_ne_neg_smul (g := fun t ↦ A * h t - b) hf ((hh.const_mul A).sub_const b)
+    (by simpa using mul_pos hA hh') (fun ν hν heq ↦ ?_) hμ
   refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0 hν
     (ContinuousLinearMap.ext fun v ↦ ?_)
   have hv := DFunLike.congr_fun heq v

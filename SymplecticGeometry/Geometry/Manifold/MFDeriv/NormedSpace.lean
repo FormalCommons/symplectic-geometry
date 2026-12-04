@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -65,10 +63,10 @@ between two scalar functions that increase along a tangent vector `v` increases 
 when `0 ≤ u ≤ 1` at the point and the variation of the weight, `du(v) (ψ - φ)`, is nonnegative
 there. It is the product and sum rules `mvfderiv_fun_mul` and `mvfderiv_fun_add`.
 
-`SymplecticGeometry.mvfderiv_mul_comp_sub_ne_neg_smul` says that if the differential of a scalar
-function `f` is not a negative multiple of that of `φ'` at `x`, the same holds for
-`y ↦ A * h (f y) - b` when `A > 0` and `h' (f x) > 0`: by Tau Ceti's chain rule
-`TauCeti.mvfderiv_scalar_comp`, its differential is the positive multiple `A * h' (f x)` of `df`.
+`SymplecticGeometry.mvfderiv_comp_ne_neg_smul` says that if the differential of a scalar
+function `f` is not a negative multiple of that of `φ'` at `x`, the same holds for `g ∘ f` when
+`g : ℝ → ℝ` has positive derivative at `f x`: by Tau Ceti's chain rule
+`TauCeti.mvfderiv_scalar_comp`, its differential is the positive multiple `g' (f x)` of `df`.
 -/
 
 public section
@@ -336,21 +334,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- If the differential of `f : M → ℝ` at `x` is not a negative multiple of that of `φ'`, then
-neither is the differential of `y ↦ A * h (f y) - b`, for `A > 0`, `f` differentiable at `x` and
-`h : ℝ → ℝ` differentiable at `f x` with `h' (f x) > 0`. -/
-theorem mvfderiv_mul_comp_sub_ne_neg_smul {f φ' : M → ℝ} {x : M}
-    (hf : MDifferentiableAt I 𝓘(ℝ) f x) {h : ℝ → ℝ} (hh : DifferentiableAt ℝ h (f x))
-    (hh' : 0 < deriv h (f x)) {A : ℝ} (hA : 0 < A) (b : ℝ)
+neither is the differential of `g ∘ f`, for `f` differentiable at `x` and `g : ℝ → ℝ`
+differentiable at `f x` with `g' (f x) > 0`. -/
+theorem mvfderiv_comp_ne_neg_smul {f φ' : M → ℝ} {x : M}
+    (hf : MDifferentiableAt I 𝓘(ℝ) f x) {g : ℝ → ℝ} (hg : DifferentiableAt ℝ g (f x))
+    (hg' : 0 < deriv g (f x))
     (hfφ' : ∀ ν : ℝ, 0 < ν → mvfderiv I f x ≠ -ν • mvfderiv I φ' x) {μ : ℝ} (hμ : 0 < μ) :
-    mvfderiv I (fun y ↦ A * h (f y) - b) x ≠ -μ • mvfderiv I φ' x := by
-  have ha : 0 < A * deriv h (f x) := mul_pos hA hh'
-  have hS := TauCeti.mvfderiv_scalar_comp (I := I) (φ := fun t ↦ A * h t - b) hf
-    ((hh.const_mul A).sub_const b)
-  simp only [Function.comp_def, deriv_sub_const, deriv_const_mul_field'] at hS
-  rw [hS]
+    mvfderiv I (g ∘ f) x ≠ -μ • mvfderiv I φ' x := by
+  rw [TauCeti.mvfderiv_scalar_comp hf hg]
   intro heq
-  apply hfφ' (μ / (A * deriv h (f x))) (div_pos hμ ha)
-  apply smul_right_injective _ ha.ne'
+  apply hfφ' (μ / deriv g (f x)) (div_pos hμ hg')
+  apply smul_right_injective _ hg'.ne'
   simp only [heq, smul_smul]
   congr 1
   field_simp
