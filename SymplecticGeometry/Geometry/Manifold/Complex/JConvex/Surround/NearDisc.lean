@@ -18,7 +18,8 @@ Let `M` be a Hausdorff complex manifold, `φ : M → ℝ` smooth, strictly pluri
 `{φ ≤ 0}` and with `0` as a regular value, and `ι : F → M` a smooth embedding with totally real
 tangent images, attached J-orthogonally to `{φ ≤ 0}`. This file first fixes a chart `Φ` along
 the disc, whose differential at the centre maps the second factor into a given complex
-complement `C` of the tangent image there. Then, for every open `U` containing the disc
+complement `C` of the complex span of the tangent image there. Then, for every open `U`
+containing the disc
 `ι '' closedBall 0 1` (and every open `U₁` containing its boundary sphere), it gives a J-convex
 surrounding `ψ = h ∘ f` of the disc as
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant` builds it, together with
@@ -36,7 +37,7 @@ so `finrank ℂ E = k + m`, and the disc is reparametrized by the linear isometr
 onto `F` given by the standard orthonormal basis
 (`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`); then
 `exists_modelSurround_implant` applies to `ι ∘ L`, whose tangent image at `0` is that of `ι`
-(`Diffeomorph.mfderiv_comp_diffeomorph`). On the image `Φ '' H γ` of a handle,
+(`Diffeomorph.range_mfderiv_comp_diffeomorph`). On the image `Φ '' H γ` of a handle,
 `f = (1 + Ψ) ∘ Φ.symm`, and `Ψ = e ∘ Ψst` close to the core where `s ≤ 4`; the core points of the
 closed disc lie in the open part of the handle on which both hold, so `ψ = k₁ ∘ Ψst ∘ Φ.symm` there
 with `k₁ y = h (1 + e y)`. Since `h' > 0`, a critical point of `ψ` in `{ψ ≤ 0}` is one of `f`
@@ -45,12 +46,14 @@ in `{f ≤ 0}`, and `exists_modelSurround_implant` classifies those.
 ## Main results
 
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: a chart `Φ`
-  along the disc, holomorphic to order `8` along the core, and then, for every `U`, the J-convex
-  surrounding `ψ`, equal near every point outside `U` to a convex reparametrization `h ∘ φ`, with
-  `0` a regular value and the disc in `{ψ < 0}`, equal on a neighbourhood `O` of the disc to
-  `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm`, and with no critical points in `{ψ ≤ 0}` other than
-  `ι 0` and critical points of `φ` near which `ψ = h ∘ φ`; together with `f`, `Ψ`, `W₀`, `θ`,
-  `θ'` and `c` as above.
+  along the disc, holomorphic to order `8` along the core, whose differential at the centre maps
+  `0 × ℂᵐ` into a given complex complement `C` of the complex span of the tangent image of `ι`
+  at `0`; and then, for a given `η > 0` and for every open `U ⊇ ι '' closedBall 0 1` and
+  `U₁ ⊇ ι '' sphere 0 1`, the J-convex surrounding `ψ`, equal near every point outside `U` to a
+  convex reparametrization `h ∘ φ`, with `0` a regular value and the disc in `{ψ < 0}`, equal
+  on a neighbourhood `O` of the disc to `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm`, and with no
+  critical points in `{ψ ≤ 0}` other than `ι 0` and critical points of `φ` near which
+  `ψ = h ∘ φ`; together with `f`, `Ψ`, `W₀`, `θ`, `θ'` and `c` as above.
 
 ## References
 
@@ -173,14 +176,12 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   -- that of `ι`, so `C` is a complement of its complex span too.
   have hrange : range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E)
       (ι ∘ L) 0) = range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) := by
-    set D : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ
-      (Fin (Module.finrank ℝ F))), 𝓘(ℝ, F)⟯ F := L.toContinuousLinearEquiv.toDiffeomorph
-    have hD : ι ∘ L = ι ∘ D := by ext; simp [D]
-    rw [hD, D.mfderiv_comp_diffeomorph (by simp), ContinuousLinearMap.coe_comp, range_comp,
-      (D.isInvertible_mfderiv (by simp) (x := 0)).surjective.range_eq, image_univ]
-    simp only [D, ContinuousLinearEquiv.coe_toDiffeomorph,
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    exact congrArg (fun x ↦ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x)) L.map_zero
+    have h := (L.toContinuousLinearEquiv.toDiffeomorph : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))
+      ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))), 𝓘(ℝ, F)⟯ F)
+      |>.range_mfderiv_comp_diffeomorph (K := 𝓘(ℝ, E)) (by simp) ι 0
+    rw [ContinuousLinearEquiv.coe_toDiffeomorph, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      L.map_zero] at h
+    exact congrArg SetLike.coe h
   obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, hΦC, hU'⟩ :=
     hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
   refine ⟨m, hdim, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC,
