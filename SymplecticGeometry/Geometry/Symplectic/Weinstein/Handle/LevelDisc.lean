@@ -10,7 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import SymplecticGeometry.Analysis.Normed.Module.Normalize
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Normalize
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import TauCeti.Analysis.InnerProductSpace.Normalize
@@ -40,7 +41,8 @@ by the uniqueness of the crossing time (`IsWeinsteinStructure.eq_levelCrossingTi
 These orbits sweep out the part of the stable disc above `c'`, and a profile `κ : ℝ → ℝ` turns
 them into a map from `F`. For `0 < ρ < r₀`, the level parametrization
 `IsWeinsteinStructure.levelDisc j ρ c κ` sends `0` to `p` and `x ≠ 0` to the point where the
-orbit of `j (ρ • ‖x‖⁻¹ • x)` crosses the level `f p + (c - f p) * κ (‖x‖ ^ 2)`. When `κ` is
+orbit of `j (ρ • normalize x)` crosses the level `f p + (c - f p) * κ (‖x‖ ^ 2)`, with
+`normalize = NormedSpace.normalize`. When `κ` is
 strictly increasing with `κ 0 = 0` and keeps these levels above `c'`, the map has
 `f (levelDisc x) = f p + (c - f p) * κ (‖x‖ ^ 2)`, so `f` decreases strictly along each ray from
 `0`, and it lies in the stable set of `p`. If `j` is injective on the core, distinct directions
@@ -57,16 +59,16 @@ smooth on `F`. A profile with positive derivative that is the identity on `(-∞
 If moreover `0 < deriv κ` and `dj` is injective on the ball, the level parametrization is an
 immersion. At `0` this is the injectivity of `dj_0`, since there the map is `j` rescaled. Away from
 `0` the map is `y ↦ φ (τ y) (j (ρ • n y))`, with `n = NormedSpace.normalize` and `τ` the
-crossing time, so Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply` and
-`TauCeti.mfderiv_flowOf_apply_self` give its derivative as
+crossing time, so `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`
+(`Geometry/Manifold/Flow/Basic.lean`) gives its derivative as
 `w ↦ dφ_{τ x} (dτ(w) • X + dj (ρ • dn w))`. As `dφ_{τ x}` is bijective
 (`TauCeti.bijective_mfderiv_flowOf`), `dj` is injective and `X` is `dj` of a radial vector, a
 vector `w` in the kernel has `dn w` a multiple of `x`. The levels give `⟪x, w⟫ = 0`, since `f`
 changes in the radial direction, and then `w = 0`
 (`NormedSpace.eq_zero_of_hasFDerivAt_normalize_of_inner_eq_zero_of_mem_span_singleton`). The
-computation of the derivative follows the library's
-`TauCeti.injective_mfderiv_globalFlow_timeChange` (`Geometry/Manifold/Flow/TimeChange.lean`),
-whose flow starts at `z` itself instead of `j (ρ • n z)`.
+argument follows the library's `TauCeti.injective_mfderiv_globalFlow_timeChange`
+(`Geometry/Manifold/Flow/TimeChange.lean`), whose flow starts at `z` itself instead of
+`j (ρ • n z)`.
 
 For `F` finite-dimensional and `j` injective on the core, the level parametrization is then an
 injective immersion, so a radial reparametrization of it, the identity on a given ball, is a
@@ -243,12 +245,12 @@ variable (hW : IsWeinsteinStructure ω X f) {F : Type*} [NormedAddCommGroup F] [
 open scoped Classical in
 /-- **The level parametrization of the stable disc.** For a map `j : F → M` (a radial core), a
 radius `ρ`, a level `c` and a profile `κ : ℝ → ℝ`, the map that sends `0` to `p = j 0` and a
-vector `x ≠ 0` to the point where the orbit of `j (ρ • ‖x‖⁻¹ • x)` crosses the level
+vector `x ≠ 0` to the point where the orbit of `j (ρ • normalize x)` crosses the level
 `f p + (c - f p) * κ (‖x‖ ^ 2)`. -/
 noncomputable def levelDisc (j : F → M) (ρ c : ℝ) (κ : ℝ → ℝ) (x : F) : M :=
   if x = 0 then j 0 else
     hW.flow (Flow.levelCrossingTime hW.flow f (f (j 0) + (c - f (j 0)) * κ (‖x‖ ^ 2))
-      (j (ρ • ‖x‖⁻¹ • x))) (j (ρ • ‖x‖⁻¹ • x))
+      (j (ρ • NormedSpace.normalize x))) (j (ρ • NormedSpace.normalize x))
 
 variable {j : F → M} {ρ c : ℝ} {κ : ℝ → ℝ}
 
@@ -256,12 +258,12 @@ variable {j : F → M} {ρ c : ℝ} {κ : ℝ → ℝ}
 @[simp]
 theorem levelDisc_zero : hW.levelDisc j ρ c κ 0 = j 0 := by simp [levelDisc]
 
-/-- For `x ≠ 0`, the level parametrization follows the orbit of `j (ρ • ‖x‖⁻¹ • x)` to the
+/-- For `x ≠ 0`, the level parametrization follows the orbit of `j (ρ • normalize x)` to the
 level `f (j 0) + (c - f (j 0)) * κ (‖x‖ ^ 2)`. -/
 theorem levelDisc_of_ne_zero {x : F} (hx : x ≠ 0) :
     hW.levelDisc j ρ c κ x =
       hW.flow (Flow.levelCrossingTime hW.flow f (f (j 0) + (c - f (j 0)) * κ (‖x‖ ^ 2))
-        (j (ρ • ‖x‖⁻¹ • x))) (j (ρ • ‖x‖⁻¹ • x)) := by
+        (j (ρ • NormedSpace.normalize x))) (j (ρ • NormedSpace.normalize x)) := by
   simp [levelDisc, hx]
 
 variable {r₀ a c' : ℝ} {p : M}
@@ -292,10 +294,10 @@ variable (hj : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀))
 include hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc
 
 omit hjp in
-/-- For `x ≠ 0`, the orbit of `j (ρ • ‖x‖⁻¹ • x)` meets the level of `x`. -/
+/-- For `x ≠ 0`, the orbit of `j (ρ • normalize x)` meets the level of `x`. -/
 private theorem exists_flow_apply_eq_level {x : F} (hx : x ≠ 0) :
-    ∃ t, f (hW.flow t (j (ρ • ‖x‖⁻¹ • x))) = f p + (c - f p) * κ (‖x‖ ^ 2) := by
-  have hv := smul_inv_norm_smul_mem_sphere hρ.le hx
+    ∃ t, f (hW.flow t (j (ρ • NormedSpace.normalize x))) = f p + (c - f p) * κ (‖x‖ ^ 2) := by
+  have hv := NormedSpace.smul_normalize_mem_sphere hρ.le hx
   exact hW.exists_flow_apply_eq_of_mem_Ioo hj hjX hjf ha.ne' hc (sphere_subset_ball hρr hv)
     (ne_of_mem_sphere hv hρ.ne') (level_mem_Ioo hcp hκ hκ0 hκc hx)
 
@@ -319,7 +321,7 @@ theorem levelDisc_mem_stableSet (x : F) : hW.levelDisc j ρ c κ x ∈ hW.flow.s
     exact hcore ⟨0, mem_ball_self (hρ.trans hρr), rfl⟩
   · rw [hW.levelDisc_of_ne_zero hx]
     exact Flow.isInvariant_stableSet _ _ _
-      (hcore ⟨_, sphere_subset_ball hρr (smul_inv_norm_smul_mem_sphere hρ.le hx), rfl⟩)
+      (hcore ⟨_, sphere_subset_ball hρr (NormedSpace.smul_normalize_mem_sphere hρ.le hx), rfl⟩)
 
 omit hjf hc hcp hκ hκ0 hκc in
 /-- **The range of the level parametrization lies in the stable set.** -/
@@ -345,12 +347,13 @@ theorem strictAntiOn_apply_levelDisc_smul {x : F} (hx : x ≠ 0) :
 theorem levelDisc_eq_apply_smul {x : F} (hx : x ≠ 0) (hr : (f p - c) * κ (‖x‖ ^ 2) < r₀ ^ 2) :
     hW.levelDisc j ρ c κ x = j ((√((f p - c) * κ (‖x‖ ^ 2)) / ‖x‖) • x) := by
   subst hjp
-  have hv := smul_inv_norm_smul_mem_sphere hρ.le hx
+  have hv := NormedSpace.smul_normalize_mem_sphere hρ.le hx
   have hsub : f (j 0) - (f (j 0) + (c - f (j 0)) * κ (‖x‖ ^ 2)) =
       (f (j 0) - c) * κ (‖x‖ ^ 2) := by ring
   rw [hW.levelDisc_of_ne_zero hx, hW.flow_levelCrossingTime_eq_apply_smul hj hjX hjf ha.ne' hc
     (sphere_subset_ball hρr hv) (ne_of_mem_sphere hv hρ.ne') (level_mem_Ioo hcp hκ hκ0 hκc hx)
-    (hsub ▸ hr), mem_sphere_zero_iff_norm.1 hv, hsub, smul_smul, smul_smul]
+    (hsub ▸ hr), mem_sphere_zero_iff_norm.1 hv, hsub, smul_smul,
+    NormedSpace.normalize.eq_1, smul_smul]
   congr 2
   field_simp
 
@@ -415,11 +418,12 @@ theorem levelDisc_injective (hjinj : InjOn j (ball 0 r₀)) :
   rcases eq_or_ne x' 0 with rfl | hx'
   · exact norm_eq_zero.1 (hn.trans norm_zero)
   rw [hW.levelDisc_of_ne_zero hx, hW.levelDisc_of_ne_zero hx', ← hn] at h
-  have hv := mem_sphere_zero_iff_norm.1 (smul_inv_norm_smul_mem_sphere hρ.le hx)
-  have hv' := mem_sphere_zero_iff_norm.1 (smul_inv_norm_smul_mem_sphere hρ.le hx')
-  rw [← hn] at hv'
-  exact smul_right_injective F (inv_ne_zero (norm_ne_zero_iff.2 hx))
-    (smul_right_injective F hρ.ne' (horbit hv hv' h))
+  have hv := mem_sphere_zero_iff_norm.1 (NormedSpace.smul_normalize_mem_sphere hρ.le hx)
+  have hv' := mem_sphere_zero_iff_norm.1 (NormedSpace.smul_normalize_mem_sphere hρ.le hx')
+  have hxx' := smul_right_injective F hρ.ne' (horbit hv hv' h)
+  calc x = ‖x‖ • NormedSpace.normalize x := (NormedSpace.norm_smul_normalize x).symm
+    _ = ‖x'‖ • NormedSpace.normalize x' := by rw [hn, hxx']
+    _ = x' := NormedSpace.norm_smul_normalize x'
 
 omit hj hjX hjf ha hρ hρr in
 /-- **The level parametrization from a crossing.** For `x ≠ 0`, a point of the orbit of
@@ -517,9 +521,8 @@ private theorem mapsTo_prodMk_level
     (hκc : ∀ s, c' < f (j 0) + (c - f (j 0)) * κ s) :
     MapsTo (fun y ↦ (j (ρ • NormedSpace.normalize y), f (j 0) + (c - f (j 0)) * κ (‖y‖ ^ 2)))
       {y | y ≠ 0} {q | q.2 ∈ Ioo c' (f (j 0)) ∧ ∃ t, f (hW.flow t q.1) = q.2} := fun _ hy ↦
-  ⟨level_mem_Ioo hcp hκ hκ0 hκc hy, by
-    simpa only [← NormedSpace.normalize.eq_1] using
-      hW.exists_flow_apply_eq_level hj hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
+  ⟨level_mem_Ioo hcp hκ hκ0 hκc hy,
+    hW.exists_flow_apply_eq_level hj hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc hy⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
 /-- The pair of the point `j (ρ • normalize y)` of the sphere of radius `ρ` and the level
@@ -532,8 +535,8 @@ private theorem contMDiffOn_prodMk_level
   intro y hy
   have hy' : y ≠ 0 := hy
   have hjy : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) j (ρ • NormedSpace.normalize y) :=
-    hj.contMDiffAt (isOpen_ball.mem_nhds (sphere_subset_ball hρr (mem_sphere_zero_iff_norm.2
-      (by rw [norm_smul, NormedSpace.norm_normalize hy', Real.norm_of_nonneg hρ.le, mul_one]))))
+    hj.contMDiffAt (isOpen_ball.mem_nhds
+      (sphere_subset_ball hρr (NormedSpace.smul_normalize_mem_sphere hρ.le hy')))
   have hsc : ContDiffAt ℝ (⊤ : ℕ∞) (fun z : F ↦ ρ • NormedSpace.normalize z) y :=
     contDiffAt_const.smul (NormedSpace.contDiffAt_normalize hy')
   refine ContMDiffAt.contMDiffWithinAt (ContMDiffAt.prodMk (hjy.comp y hsc.contMDiffAt) ?_)
@@ -568,7 +571,7 @@ theorem contMDiff_levelDisc (hj : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : �
       (hW.mapsTo_prodMk_level hj' hjX hjf ha hc hρ hρr hcp hκ hκ0 hκc)).contMDiffAt
       (isOpen_ne.mem_nhds hx)).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    rw [hW.levelDisc_of_ne_zero hy, ← NormedSpace.normalize.eq_1, comp_apply]
+    rw [hW.levelDisc_of_ne_zero hy, comp_apply]
 
 /-- The derivative of the level parametrization at `x` kills only vectors orthogonal to `x`,
 since `f ∘ levelDisc` is `y ↦ f p + (c - f p) * κ (‖y‖ ^ 2)` and `0 < deriv κ`. -/
@@ -637,8 +640,7 @@ private theorem injective_mfderiv_levelDisc_of_ne_zero
   have hκ : StrictMono κ := strictMono_of_deriv_pos hκd
   have hj' : MDifferentiableOn 𝓘(ℝ, F) 𝓘(ℝ, E) j (ball 0 r₀) := hj.mdifferentiableOn (by simp)
   have hub : ρ • NormedSpace.normalize x ∈ ball (0 : F) r₀ :=
-    sphere_subset_ball hρr (mem_sphere_zero_iff_norm.2
-      (by rw [norm_smul, NormedSpace.norm_normalize hx, Real.norm_of_nonneg hρ.le, mul_one]))
+    sphere_subset_ball hρr (NormedSpace.smul_normalize_mem_sphere hρ.le hx)
   -- The derivative `dn` of `normalize`, and that of the map `y ↦ ρ • normalize y` onto the
   -- sphere of radius `ρ`.
   obtain ⟨dn, hnD⟩ : ∃ dn, HasFDerivAt (NormedSpace.normalize : F → F) dn x :=
@@ -672,7 +674,7 @@ private theorem injective_mfderiv_levelDisc_of_ne_zero
   have heq : hW.levelDisc j ρ c κ =ᶠ[𝓝 x]
       fun y ↦ flowOf X (τ y) (j (ρ • NormedSpace.normalize y)) := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    rw [hW.levelDisc_of_ne_zero hy, hW.flowOf_eq_flow, ← NormedSpace.normalize.eq_1]
+    rw [hW.levelDisc_of_ne_zero hy, hW.flowOf_eq_flow]
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   -- The same tangent vector `w` at `x`, as a vector of `F`.
   obtain ⟨v, hv⟩ : ∃ v : F, w = v := ⟨w, rfl⟩
@@ -682,8 +684,7 @@ private theorem injective_mfderiv_levelDisc_of_ne_zero
   -- The derivative of the flow-out is `dφ_{τ x} (dτ(w) • X + dj (ρ • dn w))`.
   rw [heq.mfderiv_eq, ContinuousLinearMap.coe_comp, comp_apply, ContinuousLinearEquiv.coe_coe,
     map_eq_zero_iff _ (tangentSpaceCast _ _ _).injective,
-    mfderiv_flowOf_comp_prodMk_apply hX hτ hσd hdom,
-    hσ, ← mfderiv_flowOf_apply_self hX hdom, ← map_smul, ← map_add] at hw
+    mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply hX hτ hσd hdom, hσ] at hw
   have h0 := (injective_iff_map_eq_zero _).1 (bijective_mfderiv_flowOf hX hdom).1 _ hw
   set s := mvfderiv 𝓘(ℝ, F) τ x w
   rw [hjX _ hub, hv] at h0
@@ -703,7 +704,7 @@ private theorem injective_mfderiv_levelDisc_of_ne_zero
   rw [hv]
   refine NormedSpace.eq_zero_of_hasFDerivAt_normalize_of_inner_eq_zero_of_mem_span_singleton hx hnD
     hinner ?_
-  rw [h2, NormedSpace.normalize, smul_smul]
+  rw [h2, NormedSpace.normalize.eq_1, smul_smul]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)
 
 /-- **The level parametrization is an immersion.** Under the hypotheses of

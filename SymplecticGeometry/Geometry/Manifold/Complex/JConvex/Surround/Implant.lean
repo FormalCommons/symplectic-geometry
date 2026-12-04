@@ -433,12 +433,13 @@ and let `0 < η`. Then there are
 * a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`, holomorphic to order `8` along the core, whose
   differential at `0` maps `0 × ℂᵐ` into `C`;
 
-and then, for every open `U` containing `ι '' closedBall 0 1`,
-* open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ Φ.target`, and a smooth `θ`
-  equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`, between
-  `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}`, without
-  critical points on `W₀`, and whose differential read through `Φ` is at every point of
-  `Φ.source` a convex combination of those of `φ ∘ Φ` and `modelLevel k m` up to
+and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U₁` containing
+`ι '' sphere 0 1`,
+* open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ U₁ ∩ Φ.target`, and a
+  smooth `θ` equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`,
+  between `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}`,
+  without critical points on `W₀`, and whose differential read through `Φ` is at every point
+  of `Φ.source` a convex combination of those of `φ ∘ Φ` and `modelLevel k m` up to
   `η ‖d(φ ∘ Φ)‖`;
 * a smooth `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on `V₁ ⊇ ι '' sphere 0 1`, to `θ` near every
   point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, strictly plurisubharmonic
@@ -481,8 +482,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
         (0, w) ∈ C) ∧
       ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
+      ∀ U₁ : Set M, IsOpen U₁ → ι '' sphere 0 1 ⊆ U₁ →
       ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
-        W₀ ⊆ U ∩ Φ.target ∧
+        W₀ ⊆ U ∩ U₁ ∩ Φ.target ∧
       ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V₀ ∧
         (∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ) ∧
         (∀ x ∈ W₀, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
@@ -542,9 +544,11 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC, fun U hU hιU ↦ ?_⟩
+  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC,
+    fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
-    hU' U hU ((image_mono sphere_subset_closedBall).trans hιU)
+    hU' (U ∩ U₁) (hU.inter hU₁)
+      (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
   have hsrc := hΦ.range_modelDisc_subset_source
   have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
     σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hball)
