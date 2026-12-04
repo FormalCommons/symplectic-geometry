@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CompactSupport
+public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 public import TauCeti.MeasureTheory.Function.LpSection.Dense
 
 /-!
@@ -86,13 +87,6 @@ complex-valued `k`-forms, for the Hermitian Gram product on its fibres and the m
 modulo equality `μ`-almost everywhere. Its inner product is `⟪α, β⟫ = ∫ ⟪α x, β x⟫ dμ`. -/
 abbrev ComplexL2Form (μ : Measure M) : Type _ :=
   TauCeti.LpSection ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) 2 μ
-
-/-- The space of square-integrable complex-valued `k`-forms is complete. -/
-instance (μ : Measure M) : CompleteSpace (ComplexL2Form I M k μ) :=
-  -- Tau Ceti's completeness of `L²` sections asks for a fibre finite-dimensional over `ℂ`, and
-  -- only the real finiteness of the model fibre is an instance.
-  haveI : FiniteDimensional ℂ (E [⋀^Fin k]→L[ℝ] ℂ) := .of_restrictScalars_finite ℝ ℂ _
-  inferInstance
 
 end L2
 
