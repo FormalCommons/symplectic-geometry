@@ -96,14 +96,12 @@ theorem adaptedNormalBlend_of_eq_one {p : V × V} (h : β p.1 = 1) :
     adaptedNormalBlend ρ J Φ β p = Φ p := by
   simp [adaptedNormalBlend_apply, h]
 
-/-- At a real point `x` such that `Φ (x, 0) = ρ x` whenever `x` lies in the support of `β`,
-the blend is `ρ x`. -/
-theorem adaptedNormalBlend_zero {x : V} (h : x ∈ tsupport β → Φ (x, 0) = ρ x) :
+/-- At a real point `x` such that `Φ (x, 0) = ρ x` wherever `β x ≠ 0`, the blend is `ρ x`. -/
+theorem adaptedNormalBlend_zero {x : V} (h : β x ≠ 0 → Φ (x, 0) = ρ x) :
     adaptedNormalBlend ρ J Φ β (x, 0) = ρ x := by
-  by_cases hx : x ∈ tsupport β
+  by_cases hx : β x = 0
+  · rw [adaptedNormalBlend_of_eq_zero hx, TauCeti.adaptedNormalExtension_zero]
   · simp [adaptedNormalBlend_apply, h hx]
-  · rw [adaptedNormalBlend_of_eq_zero (image_eq_zero_of_notMem_tsupport hx),
-      TauCeti.adaptedNormalExtension_zero]
 
 /-- If `Φ` agrees with the adapted normal extension to first order at the real point `x`
 whenever `x` lies in the support of `β`, the blend has at `(x, 0)` the derivative
@@ -221,7 +219,7 @@ theorem exists_partialDiffeomorph_adaptedNormalBlend [CompleteSpace V] [Complete
   -- on the real points of `K` the blend is `ρ`, so it is injective there
   have hreal : ∀ p ∈ K ×ˢ ({0} : Set V), adaptedNormalBlend ρ J Φ β p = ρ p.1 := by
     rintro ⟨x, y⟩ ⟨hx, rfl⟩
-    exact adaptedNormalBlend_zero fun h ↦ (hΦK x hx h).1
+    exact adaptedNormalBlend_zero fun h ↦ (hΦK x hx (subset_tsupport _ h)).1
   have hinjK : InjOn (adaptedNormalBlend ρ J Φ β) (K ×ˢ ({0} : Set V)) := by
     rintro ⟨x, y⟩ hp ⟨x', y'⟩ hp' h
     rw [hreal _ hp, hreal _ hp'] at h
@@ -300,7 +298,7 @@ theorem exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn [CompleteS
   set s := s₀ ∩ G ⁻¹' S
   have hs : IsOpen s := hGc.isOpen_inter_preimage hs₀ hS
   have hreal : ∀ x ∈ K, G (x, 0) = ρ x := fun x hx ↦
-    adaptedNormalBlend_zero fun h ↦ (hΦK x hx h).2.1
+    adaptedNormalBlend_zero fun h ↦ (hΦK x hx (subset_tsupport _ h)).2.1
   have hKs : K ×ˢ {0} ⊆ s := by
     rintro ⟨x, y⟩ ⟨hx, rfl : y = 0⟩
     refine ⟨⟨mk_mem_prod (hKU hx) (mem_univ _), ?_⟩, ?_⟩
