@@ -8,10 +8,10 @@ module
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 
 /-!
 # Smooth forms: values at a point, bilinear forms of two-forms, function multiples, `0`-forms
@@ -53,6 +53,13 @@ evaluated on two such vector fields, are functions differentiable at `x`
 `TauCeti.RoughForm.mdifferentiableAt_apply_one` and
 `TauCeti.RoughForm.mdifferentiableAt_apply_two` for the underlying rough form.
 
+Tau Ceti's coordinate expression `TauCeti.RoughForm.inChartAt α x` of a form in the extended
+chart at `x` is the pullback of `α` along the inverse chart, within the model range
+(`TauCeti.RoughForm.inChartAt_eq_mpullbackWithin`). On a boundaryless model this reading of a
+smooth form is smooth on the chart target, which is open
+(`TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`), by Tau Ceti's
+`TauCeti.IsSmoothForm.contDiffOn_inChartAt_interior_target`.
+
 Finally, the smooth `F`-valued `0`-forms are the smooth `F`-valued functions:
 `TauCeti.SmoothForm.ofFunctionEquiv` is the linear equivalence that sends a function `f` to
 Tau Ceti's `0`-form `TauCeti.SmoothForm.ofFunction f`, and whose inverse reads a `0`-form `α` as
@@ -84,6 +91,10 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
   differentiable at `x` is differentiable at `x`.
 * `TauCeti.SmoothForm.mdifferentiableAt_apply_two`: a smooth two-form on two vector fields
   differentiable at `x` is differentiable at `x`.
+* `TauCeti.RoughForm.inChartAt_eq_mpullbackWithin`: the reading of a form in a chart is its
+  pullback along the inverse chart within the model range.
+* `TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`: on a boundaryless model, a
+  smooth form read in the extended chart at `x` is smooth on the chart target.
 * `TauCeti.SmoothForm.ofFunctionEquiv`, with `ofFunctionEquiv_apply`,
   `coe_ofFunctionEquiv_symm` and `ofFunctionEquiv_symm_apply`.
 * `TauCeti.SmoothForm.ofFunction_zero`, `TauCeti.SmoothForm.ofFunction_add`,
@@ -145,6 +156,23 @@ theorem sum_apply {ι : Type*} (s : Finset ι) (φ : ι → SmoothBundleForm I F
   rw [Submodule.coe_sum, Finset.sum_apply]
 
 end TauCeti.SmoothBundleForm
+
+namespace TauCeti.RoughForm
+
+open Set
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  [TopologicalSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ E H}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- The coordinate expression of a form `α` in the extended chart at `x` is the pullback of `α`
+along the inverse chart, with the derivative taken within the model range. -/
+theorem inChartAt_eq_mpullbackWithin (α : RoughForm I M F k) (x : M) :
+    α.inChartAt x = mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I) α := by
+  ext z v
+  exact (inChartAt_apply α x z v).trans (mpullbackWithin_apply _ _ α z v).symm
+
+end TauCeti.RoughForm
 
 namespace TauCeti.SmoothForm
 
@@ -322,6 +350,26 @@ theorem mdifferentiableAt_apply_two (φ : SmoothForm I M F 2)
   RoughForm.mdifferentiableAt_apply_two (φ.mdifferentiableAt x) hA hB
 
 end Evaluation
+
+section ChartReading
+
+open Set
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- On a smooth manifold with a boundaryless model, a smooth form read in the extended chart at
+`x`, that is pulled back along the inverse chart within the model range, is smooth on the chart
+target. -/
+theorem contDiffOn_mpullbackWithin_extChartAt_symm [I.Boundaryless] [IsManifold I ∞ M]
+    (α : SmoothForm I M F k) (x : M) :
+    ContDiffOn ℝ (E := E) (F := E [⋀^Fin k]→L[ℝ] F) ∞
+      (mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I) α.val)
+      (extChartAt I x).target := by
+  have : IsManifold I (∞ + 1) M := .of_le (n := ∞) (by simp)
+  have h := α.isSmoothForm.contDiffOn_inChartAt_interior_target x
+  rwa [(isOpen_extChartAt_target x).interior_eq, RoughForm.inChartAt_eq_mpullbackWithin] at h
+
+end ChartReading
 
 section ZeroForm
 

@@ -15,13 +15,17 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyCutoff
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Analysis.Normed.Module.TotallyReal
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
 
 /-!
 # The integrable structure near a totally real disc, in a chart
@@ -82,6 +86,32 @@ of a constant structure
 and on `U \ Z₁` for every open `U` on which `J₁` is integrable, where it is `J₁`; the two
 combine by `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
 
+Last, a disc `ρ : V → W` that is maximal totally real for `J₁` stays so for `J₁'`. Over `P`
+the weight is `1` near `ρ x = G (x, 0)`, so `J₁' = J_G` there, and the differential of `G`
+carries the first factor `V × {0}`, maximal totally real for the standard structure (Tau Ceti's
+`TauCeti.Submodule.isMaximalTotallyReal_prod_top_bot_skewSwap`), to the image of `dρ`. Off `P`
+the point `ρ x` is not in `Z₁`: where `ρ x = G (x, 0)`, because `G` is injective on its
+source; elsewhere, because the support of the weight is taken away from the compact image under
+`ρ` of the rest of the disc, which misses the image of the compact set where the weight is `1`
+since `ρ` is injective. There `J₁' = J₁`.
+
+The disc is then moved back onto the real points. Let `h` be a diffeomorphism of `ι → ℂ`, such
+as `SymplecticGeometry.shiftRealPoints ρ μ`, that is the identity off a compact set `C ⊆ S` and
+sends `re x` to `ρ x`. A permutation that fixes every point off `C` maps `S` onto itself
+(Mathlib's `MulAction.set_mem_fixedBy_of_movedBy_subset`), so `h` restricts to a diffeomorphism
+`h_S` of `S` (Tau Ceti's `Diffeomorph.subtype`), whose differential is that of `h`
+(`TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`). So the real subspace at `re x` is
+maximal totally real for `h_S^* J` exactly when the image of the derivative of `h ∘ re` at `x` is
+for `J` at `h (re x)`
+(`SymplecticGeometry.isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff`). The pullback
+`h_S^* J₁'` is
+integrable on `h_S⁻¹ O₁` (`IsIntegrable.pullback_restrictOpen_of_mapsTo`, in
+`TauCeti.SmoothAlmostComplexStructure`),
+agrees with `J₁` off the compact set `h_S⁻¹ Z₁ ∪ C`
+(`TauCeti.SmoothAlmostComplexStructure.pullback_apply_eq_of_notMem`), and makes the real subspace
+maximal totally real at `re x`, since the differential of `h` carries it onto the image of `dρ`
+(`TauCeti.SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM`: maps
@@ -108,6 +138,16 @@ combine by `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
   `J₁' = J₁` off `Z₁`.
 * `SymplecticGeometry.isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise`:
   `J₁'` is integrable on every open set inside `interior {κ = 1} ∪ (U \ Z₁)`.
+* `SymplecticGeometry.isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl`:
+  the image of `V × {0}` under `dG` is maximal totally real for `J_G`.
+* `SymplecticGeometry.exists_tames_isIntegrable_isMaximalTotallyReal_range`: a structure
+  `J₁'` tamed by `σ`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
+  image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, and for
+  which the disc is maximal totally real.
+* `SymplecticGeometry.exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback`: its
+  pullback by a diffeomorphism that is the identity off a compact subset of `S` and sends the real
+  points onto the disc, integrable on the preimage, equal to `J₁` off a compact set, and for
+  which the real points are maximal totally real.
 
 ## References
 
@@ -213,18 +253,14 @@ theorem exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product
     (AlmostComplexStructure.isIntegrable_constSmooth _)
 
 omit [FiniteDimensional ℝ W] in
-/-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
-`J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
-linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
-differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
-Then the field that `G`, read with values in `S`, pushes forward from the standard structure is
-`J₁` at `G p`. -/
-theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
-    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
-    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
-    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) (v : W) :
+/-- **`G` carries the standard structure to its pushforward.** At the image `G p` of a point `p`
+of the source of `G` with `G p ∈ S`, the field that `G`, read with values in `S`, pushes forward
+from the standard structure `(v, w) ↦ (-w, v)` of `V × V` sends `dG_p u` to `dG_p (-u.2, u.1)`. -/
+theorem pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply {p : V × V}
+    (hp : p ∈ G.source) (hpS : G p ∈ S) (u : V × V) :
     (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
-        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
+        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ (fderiv ℝ G p u) =
+      fderiv ℝ G p (AlmostComplexStructure.product V u) := by
   set Φ := (G.symm.subtypeRestr S hS).symm
   have hsrc : p ∈ Φ.source := by simpa [Φ] using ⟨hp, hpS⟩
   have htgt : p ∈ (G.symm.toOpenPartialHomeomorph.subtypeRestr hS).target := by
@@ -242,20 +278,35 @@ theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
     rw [← PartialDiffeomorph.subtypeRestr_toOpenPartialHomeomorph, hGG] at h
     exact h.trans ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans
       (mvfderiv_eq_fderiv_apply _ _ _))
-  have hint (u : V × V) : J₁ (Φ p) (fderiv ℝ G p u) =
-      fderiv ℝ G p (AlmostComplexStructure.product V u) := by
-    rw [AlmostComplexStructure.product_apply, hG, hJ, hpt]
-  have key := Φ.eq_pushforwardEndomorphism_of_mfderiv_apply
-    (AlmostComplexStructure.product V).constSmooth hsrc (A := J₁.toEndomorphism _) fun u ↦ by
-      rw [hmf, hmf]
-      exact (hint u).trans
-        (congrArg (fderiv ℝ G p) (AlmostComplexStructure.constSmooth_apply _ p u).symm)
+  have key := Φ.pushforwardEndomorphism_mfderiv_apply
+    (AlmostComplexStructure.product V).constSmooth hsrc u
+  rw [hmf u, hmf] at key
+  simp only [AlmostComplexStructure.constSmooth_apply] at key
   -- Move from the point `Φ p` of `S` to `⟨G p, hpS⟩`.
   have hmove : ∀ y : S, y = Φ p →
-      Φ.pushforwardEndomorphism (AlmostComplexStructure.product V).constSmooth y v = J₁ y v := by
+      Φ.pushforwardEndomorphism (AlmostComplexStructure.product V).constSmooth y
+        (fderiv ℝ G p u) = fderiv ℝ G p (AlmostComplexStructure.product V u) := by
     rintro y rfl
-    exact (congrArg (fun A : W →L[ℝ] W ↦ A v) key).symm
+    exact key
   exact hmove _ hpt.symm
+
+omit [FiniteDimensional ℝ W] in
+/-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
+`J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
+linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
+differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
+Then the field that `G`, read with values in `S`, pushes forward from the standard structure is
+`J₁` at `G p`. -/
+theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
+    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
+    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) (v : W) :
+    (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
+  obtain ⟨u, rfl⟩ : ∃ u, fderiv ℝ G p u = v := by
+    exact (G.isInvertible_fderiv (by simp) hp).surjective v
+  rw [pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply G S hS hp hpS,
+    AlmostComplexStructure.product_apply, hG, hJ]
 
 /-- **A form taming `J₁` tames the pushforward near the points where `G` is holomorphic.** Let
 `σ` be a smooth two-form on an open set `S` of `W` that tames a smooth almost complex structure
@@ -347,6 +398,37 @@ theorem tames_pushforwardProductPiecewise {J₁ : SmoothAlmostComplexStructure �
       pushforwardProductPiecewise_apply_of_mem (hT hy)]
     exact hσT y hy v hv
 
+omit [FiniteDimensional ℝ W] in
+/-- **The real directions are maximal totally real for `J_G`.** At the image `G p` of a point
+`p` of the source of `G`, the image under the differential of `G` of the first factor `V × {0}`
+of `V × V` is maximal totally real for `J_G`. -/
+theorem isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {p : V × V} (hp : p ∈ G.source) {y : S}
+    (hy : (y : W) = G p) :
+    IsMaximalTotallyReal (pushforwardProductPiecewise G S hS J₁ y).toLinearMap
+      (LinearMap.range ((fderiv ℝ G p).comp (ContinuousLinearMap.inl ℝ V V)).toLinearMap) := by
+  obtain ⟨y, hyS⟩ := y
+  dsimp only at hy
+  subst hy
+  set e := LinearEquiv.ofBijective (fderiv ℝ G p).toLinearMap
+    (G.isInvertible_fderiv (by simp) hp).bijective
+  have hrange : LinearMap.range ((fderiv ℝ G p).comp (ContinuousLinearMap.inl ℝ V V)).toLinearMap =
+      ((⊤ : Submodule ℝ V).prod ⊥).map (fderiv ℝ G p).toLinearMap := by
+    rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.coe_inl, LinearMap.range_comp,
+      ← Submodule.map_top, Submodule.map_inl]
+  have key : IsMaximalTotallyReal (pushforwardProductPiecewise G S hS J₁ ⟨G p, hyS⟩).toLinearMap
+      (((⊤ : Submodule ℝ V).prod ⊥).map e.toLinearMap) := by
+    refine (e.isMaximalTotallyReal_map_iff ?_).2
+      Submodule.isMaximalTotallyReal_prod_top_bot_skewSwap
+    refine LinearMap.ext fun u ↦ ?_
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, e, LinearEquiv.ofBijective_apply,
+      ContinuousLinearMap.coe_coe]
+    -- `erw`: the tangent space at `⟨G p, hyS⟩` is `W` only up to unfolding `TangentSpace`.
+    erw [pushforwardProductPiecewise_apply_of_mem (G.map_source hp),
+      pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply G S hS hp,
+      AlmostComplexStructure.product_apply]
+  exact hrange ▸ key
+
 /-! The structure `J₁'` is
 `hσ.cayleyCutoff (pushforwardProductPiecewise G S hS J₁) hJ κ hκ hT hJs hκs hsupp`, for a weight
 `κ` supported in an open set `T` of points of `S` in the target of `G` on
@@ -415,6 +497,20 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_inter
     hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT hJs hκs hsupp (interior_subset hz)]
   exact pushforwardProductPiecewise_apply_of_mem (hsub hz) w
 
+omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
+/-- **The points over `P` in the support of the weight form a compact set.** Let `κ` have
+compact support inside the points of `S` in the target of `G`, and let `P` be a closed set of
+`V`. Then the set of points of `tsupport κ` of the form `G p`, `p` in the source of `G` with
+`p.1 ∈ P`, is compact. -/
+theorem isCompact_tsupport_inter_preimage_image_source_inter (hκc : HasCompactSupport κ)
+    (hκG : tsupport κ ⊆ Subtype.val ⁻¹' G.target) {P : Set V} (hP : IsClosed P) :
+    IsCompact (tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))) := by
+  refine Subtype.isCompact_iff.2 ?_
+  rw [Set.image_inter_preimage]
+  exact G.toOpenPartialHomeomorph.isCompact_inter_image_source_inter
+    (Subtype.isCompact_iff.1 hκc) (by rintro _ ⟨y, hy, rfl⟩; exact hκG hy)
+    (hP.preimage continuous_fst)
+
 /-- **The cut-off is integrable near the disc and where `J₁` was.** Let `P` be a closed set of `V`
 such that `G` is holomorphic for `J₁` at every point `p` of its source with `G p ∈ S` and
 `p.1 ∉ P`, let `κ` have compact support inside an open set `T` of points of `S` in the target of
@@ -432,12 +528,8 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise
       ((U : Set S) \ (tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))))) :
     ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen O).IsIntegrable := by
   set Z₁ := tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))
-  have hZ₁ : IsClosed Z₁ := by
-    refine (Subtype.isCompact_iff.2 ?_).isClosed
-    rw [Set.image_inter_preimage]
-    exact G.toOpenPartialHomeomorph.isCompact_inter_image_source_inter
-      (Subtype.isCompact_iff.1 hκc) (by rintro _ ⟨y, hy, rfl⟩; exact hTG (hsupp hy))
-      (hP.preimage continuous_fst)
+  have hZ₁ : IsClosed Z₁ :=
+    (isCompact_tsupport_inter_preimage_image_source_inter hκc (hsupp.trans hTG) hP).isClosed
   have h₁ := isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_interior
     (G := G) (hS := hS) hσ hT (hκ := hκ) (hJ := hJ) (hJs := hJs) (hκs := hκs) (hsupp := hsupp) hTG
   have h₂ : ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen
@@ -450,7 +542,237 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise
   exact (SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup _ h₁ h₂).restrictOpen_of_le
     fun y hy ↦ (hO hy).imp id fun h ↦ ⟨h.1, h.2⟩
 
+/-- **A structure integrable near the disc, for which the disc stays totally real.** Let `σ` be
+compatible with `J₁`, given by a field `J` of linear maps of `W`, and let `J₁` be integrable on an
+open set `U` of `S`. Let `P` be closed and `Q` open in `V`, with `G` holomorphic for `J₁` at the
+points `p` of its source with `G p ∈ S` and `p.1 ∉ P`. Let `ρ : V → W` be continuous and
+injective on a compact set `B`, with values in `S` there, and equal to `x ↦ G (x, 0)` on
+`B ∩ Q`, with `(x, 0)` in the source of `G`. Let `K ⊆ B ∩ Q` be compact, with `dG` complex
+linear for `J₁` at the points `(x, 0)`, `x ∈ K`, and let `X ⊆ B` be a set with `X ∩ P ⊆ K`.
+Suppose that, at each `x ∈ X`, `ρ' x` is the restriction of `dG_(x, 0)` to `V × {0}` if
+`x ∈ P`, and has a maximal totally real image for `J₁` if `x ∉ P`, in which case also
+`ρ x ∈ U`. Then, for every open set `O ⊇ ρ '' K`, there are a smooth almost complex structure
+`J₁'` on `S` tamed by `σ`, a compact set `Z₁` with `Z₁ ⊆ O` off which `J₁' = J₁`, and an open set
+`O₁ ⊇ U \ Z₁` on which `J₁'` is integrable, such that `ρ x ∈ O₁` and the image of `ρ' x` is
+maximal totally real for `J₁'` at each `x ∈ X`. -/
+theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
+    (hσ : σ.Compatible J₁) {J : W → W →L[ℝ] W} (hJ₁ : ∀ (y : S) (v : W), J₁ y v = J y v)
+    {P Q : Set V} (hP : IsClosed P) (hQ : IsOpen Q)
+    (hG : ∀ p ∈ G.source, G p ∈ S → p.1 ∉ P →
+      ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)))
+    {U : Opens S} (hU : (J₁.restrictOpen U).IsIntegrable)
+    {B K X : Set V} (hB : IsCompact B) (hK : IsCompact K) (hKB : K ⊆ B) (hKQ : K ⊆ Q)
+    (hXB : X ⊆ B) (hXPK : X ∩ P ⊆ K) {ρ : V → W} {ρ' : V → V →L[ℝ] W}
+    (hρc : ContinuousOn ρ B) (hρi : InjOn ρ B) (hBS : ∀ x ∈ B, ρ x ∈ S)
+    (hρG : ∀ x ∈ B ∩ Q, (x, 0) ∈ G.source ∧ G (x, 0) = ρ x)
+    (hGK : ∀ x ∈ K, ∀ v w,
+      fderiv ℝ G (x, 0) (-w, v) = J (G (x, 0)) (fderiv ℝ G (x, 0) (v, w)))
+    (hρ' : ∀ x ∈ X ∩ P, ρ' x = (fderiv ℝ G (x, 0)).comp (ContinuousLinearMap.inl ℝ V V))
+    (hρJ : ∀ x ∈ X, x ∉ P →
+      IsMaximalTotallyReal (J (ρ x)).toLinearMap (LinearMap.range (ρ' x).toLinearMap))
+    (hXU : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ U)
+    {O : Set W} (hO : IsOpen O) (hKO : ρ '' K ⊆ O) :
+    ∃ (J₁' : SmoothAlmostComplexStructure 𝓘(ℝ, W) S) (Z₁ : Set S) (O₁ : Opens S),
+      σ.Tames J₁' ∧ IsCompact Z₁ ∧ Subtype.val '' Z₁ ⊆ O ∧
+      (∀ y ∉ Z₁, J₁'.almostComplexStructureAt y = J₁.almostComplexStructureAt y) ∧
+      (U : Set S) \ Z₁ ⊆ O₁ ∧ (J₁'.restrictOpen O₁).IsIntegrable ∧
+      ∀ x (hx : x ∈ X), (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ O₁ ∧
+        IsMaximalTotallyReal (J₁'.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap
+          (LinearMap.range (ρ' x).toLinearMap) := by
+  -- `J₁'` is the Cayley cut-off from `J₁` towards `J_G`, with a weight `κ` that is `1` near
+  -- `ρ '' K`, and `Z₁` is the set of the points over `P` in the support of `κ`.
+  rcases isEmpty_or_nonempty S with hS | hS
+  · exact ⟨J₁, ∅, U, hσ.tames, isCompact_empty, by simp, fun _ _ ↦ rfl, by simp, hU,
+      fun x hx ↦ (IsEmpty.false (⟨ρ x, hBS x (hXB hx)⟩ : S)).elim⟩
+  obtain ⟨T, hTo, hTG, hTmem, hTpos⟩ :=
+    exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_symm_product G S hS hJ₁
+      hσ.tames
+  -- The image of `B \ Q` is compact, and misses `ρ '' K` since `ρ` is injective on `B`.
+  set C := ρ '' (B \ Q)
+  have hC : IsClosed C := ((hB.diff hQ).image_of_continuousOn (hρc.mono sdiff_subset)).isClosed
+  set T' : Set S := T ∩ Subtype.val ⁻¹' (O ∩ Cᶜ)
+  have hT'o : IsOpen T' :=
+    hTo.inter ((hO.inter hC.isOpen_compl).preimage continuous_subtypeVal)
+  have hT'G : T' ⊆ Subtype.val ⁻¹' G.target := fun y hy ↦ hTG hy.1
+  have hKe : K ×ˢ {(0 : V)} ⊆ G.source := by
+    rintro ⟨x, y⟩ ⟨hx, rfl⟩
+    exact (hρG x ⟨hKB hx, hKQ hx⟩).1
+  have hKT : G '' (K ×ˢ {(0 : V)}) ⊆ Subtype.val '' T' := by
+    rintro _ ⟨⟨x, y⟩, ⟨hx, rfl⟩, rfl⟩
+    obtain ⟨hxs, hxρ⟩ := hρG x ⟨hKB hx, hKQ hx⟩
+    have hS' : G (x, 0) ∈ S := by
+      rw [hxρ]
+      exact hBS x (hKB hx)
+    refine ⟨⟨G (x, 0), hS'⟩, ⟨hTmem _ hxs hS' (hGK x hx), ?_, ?_⟩, rfl⟩
+    · exact (congrArg (· ∈ O) hxρ).mpr (hKO (mem_image_of_mem ρ hx))
+    · rintro ⟨z, ⟨hzB, hzQ⟩, hz⟩
+      exact hzQ ((hρi hzB (hKB hx) (hz.trans hxρ)) ▸ hKQ hx)
+  obtain ⟨δ, -, -, -, κ, hκs, hκ, hκ1, hκc, hsupp, -⟩ :=
+    G.toOpenPartialHomeomorph.exists_pos_image_cthickening_subset_and_exists_contMDiff_cutoff
+      (hK.prod isCompact_singleton) hKe hT'o hKT
+  have hJ := tames_pushforwardProductPiecewise (hS := hS) hσ hT'G fun y hy ↦ hTpos y hy.1
+  have hJs := (contMDiffOn_pushforwardProductPiecewise (G := G) (hS := hS) J₁).mono hT'G
+  set Z₁ := tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))
+  have hZ₁ : IsCompact Z₁ :=
+    isCompact_tsupport_inter_preimage_image_source_inter hκc (hsupp.trans hT'G) hP
+  -- The points `ρ x`, `x ∈ X \ P`, are not in `Z₁`: by injectivity of `G` on its source over
+  -- `Q`, and since `tsupport κ` misses `C` off `Q`.
+  have hρZ : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hBS x (hXB hx)⟩ : S) ∉ Z₁ := by
+    rintro x hx hxP ⟨hκx, q, ⟨hq, hqP⟩, hqx⟩
+    by_cases hxQ : x ∈ Q
+    · obtain ⟨hxs, hxρ⟩ := hρG x ⟨hXB hx, hxQ⟩
+      obtain rfl := G.injOn hq hxs (hqx.trans hxρ.symm)
+      exact hxP hqP
+    · exact (hsupp hκx).2.2 ⟨x, ⟨hXB hx, hxQ⟩, rfl⟩
+  let O₁ : Opens S := ⟨interior {y | κ y = 1} ∪ ((U : Set S) ∩ Z₁ᶜ),
+    isOpen_interior.union (U.isOpen.inter hZ₁.isClosed.isOpen_compl)⟩
+  refine ⟨hσ.cayleyCutoff _ hJ κ hκ hT'o hJs hκs hsupp, Z₁, O₁,
+    hσ.tames_cayleyCutoff _ hJ hT'o hJs hκs hsupp, hZ₁, ?_, fun y hy ↦
+      almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o hT'G
+        hJ₁ hG hy, fun y hy ↦ Or.inr hy,
+    isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise hσ hT'o hT'G hκc hJ₁ hP
+      hG hU fun _ h ↦ h, fun x hx ↦ ?_⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact (hsupp hy.1).2.1
+  by_cases hxP : x ∈ P
+  · -- Over `P`, the weight is `1` near `ρ x`, so `J₁' = J_G` there.
+    have hxK := hXPK ⟨hx, hxP⟩
+    obtain ⟨hxs, hxρ⟩ := hρG x ⟨hKB hxK, hKQ hxK⟩
+    have h1 : (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ interior {y | κ y = 1} :=
+      subset_interior_iff_mem_nhdsSet.2 hκ1
+        ⟨(x, 0), self_subset_cthickening _ ⟨hxK, rfl⟩, hxρ⟩
+    refine ⟨Or.inl h1, ?_⟩
+    rw [hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT'o hJs hκs hsupp
+      (interior_subset h1), hρ' x ⟨hx, hxP⟩]
+    exact isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl hxs hxρ.symm
+  · -- Off `P`, `J₁' = J₁` at `ρ x`.
+    refine ⟨Or.inr ⟨hXU x hx hxP, hρZ x hx hxP⟩, ?_⟩
+    rw [almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem hσ hT'o hT'G
+      hJ₁ hG (hρZ x hx hxP)]
+    have hJx : (J₁.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap =
+        (J (ρ x)).toLinearMap := LinearMap.ext fun v ↦
+      (SmoothAlmostComplexStructure.almostComplexStructureAt_apply _ _ v).trans (hJ₁ _ v)
+    exact hJx ▸ hρJ x hx hxP
+
 end Pushforward
+
+section ShiftPullback
+
+open scoped Manifold ContDiff
+open TopologicalSpace
+
+variable {S : Opens (ι → ℂ)} {h : (ι → ℂ) ≃ₘ⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ)}
+  {C : Set (ι → ℂ)}
+
+/-- Let `h` be a diffeomorphism of `ι → ℂ` that maps `S` onto itself, `h_S` its restriction to a
+diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`), and `ρ'` the derivative of
+`x' ↦ h (re x')` at a point `x` with `re x ∈ S`. Then the real subspace, the image of
+`Complex.piOfRealCLM ι`, is maximal totally real for `h_S^* J` at `re x` exactly when the image
+of `ρ'` is maximal totally real for `J` at `h_S (re x)`. -/
+theorem isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, ι → ℂ) S) (hhS : ∀ y, y ∈ S ↔ h y ∈ S)
+    {x : ι → ℝ} (hxS : Complex.piOfRealCLM ι x ∈ S) {ρ' : (ι → ℝ) →L[ℝ] ι → ℂ}
+    (hρ' : HasFDerivAt (fun x ↦ h (Complex.piOfRealCLM ι x)) ρ' x) :
+    IsMaximalTotallyReal
+        ((J.pullback (h.subtype hhS)).almostComplexStructureAt ⟨_, hxS⟩).toLinearMap
+        (LinearMap.range (Complex.piOfRealCLM ι).toLinearMap) ↔
+      IsMaximalTotallyReal (J.almostComplexStructureAt (h.subtype hhS ⟨_, hxS⟩)).toLinearMap
+        (LinearMap.range ρ'.toLinearMap) := by
+  have hd : ρ' = (fderiv ℝ h (Complex.piOfRealCLM ι x)).comp (Complex.piOfRealCLM ι) :=
+    hρ'.unique (((mdifferentiable_iff_differentiable.1 (h.mdifferentiable (by simp))) _
+      ).hasFDerivAt.comp x (Complex.piOfRealCLM ι).hasFDerivAt)
+  have hdv (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, ι → ℂ) (h.subtype hhS) ⟨_, hxS⟩
+      (Complex.piOfRealCLM ι v) = ρ' v := by
+    refine (TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := h.subtype hhS) (A := h)
+      (funext fun y ↦ Diffeomorph.subtype_apply_coe _ _ y) _).trans ?_
+    rw [mfderiv_eq_fderiv, hd]
+    -- `NormedSpace.fromTangentSpace` is the identity of `ι → ℂ` by definition.
+    rfl
+  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff]
+  congr! 2
+  ext w
+  simp only [Submodule.mem_map, ContinuousLinearMap.coe_coe]
+  constructor
+  · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
+    exact ⟨v, (hdv v).symm⟩
+  · rintro ⟨v, rfl⟩
+    exact ⟨_, ⟨v, rfl⟩, hdv v⟩
+
+/-- **Pulling the structure back so that the real points become totally real.** Let `h` be a
+diffeomorphism of `ι → ℂ` that is the identity off a compact set `C ⊆ S`, and so maps `S` onto
+itself (`hhS`, which follows from Mathlib's `MulAction.set_mem_fixedBy_of_movedBy_subset`), and
+let `h_S` be its restriction to a diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`).
+Let `J₁'` be a smooth almost complex structure on `S` that
+agrees with `J₁` off a compact set `Z₁` and is integrable on an open set `O₁ ⊇ U \ Z₁`. Let
+`X` be a set of `ι → ℝ` such that, at each `x ∈ X`, the point `ρ x = h (re x)` lies in `O₁` and
+the image of `ρ' x`, the derivative of `x ↦ h (re x)`, is maximal totally real for `J₁'`.
+
+Then the pullback `h_S^* J₁'` agrees with `J₁` off a compact set `Z₁''` whose image in `ι → ℂ`
+lies in `Z₁ ∪ C`, and is integrable on an open set `O₁'' ⊇ U \ Z₁''` that contains the real
+points `re x`, `x ∈ X`; at these points, the real subspace, the image of
+`Complex.piOfRealCLM ι`, is maximal totally real for `h_S^* J₁'`. -/
+theorem exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback
+    {J₁ J₁' : SmoothAlmostComplexStructure 𝓘(ℝ, ι → ℂ) S} {Z₁ : Set S} (hZ₁ : IsCompact Z₁)
+    (hJ₁' : ∀ y ∉ Z₁, J₁'.almostComplexStructureAt y = J₁.almostComplexStructureAt y)
+    {U O₁ : Opens S} (hUO₁ : (U : Set S) \ Z₁ ⊆ O₁) (hO₁ : (J₁'.restrictOpen O₁).IsIntegrable)
+    (hC : IsCompact C) (hCS : C ⊆ S) (hhC : ∀ y ∉ C, h y = y)
+    (hhS : ∀ y, y ∈ S ↔ h y ∈ S)
+    {X : Set (ι → ℝ)} {ρ : (ι → ℝ) → ι → ℂ} {ρ' : (ι → ℝ) → (ι → ℝ) →L[ℝ] ι → ℂ}
+    (hXS : ∀ x ∈ X, ρ x ∈ S) (hhρ : ∀ x ∈ X, h (Complex.piOfRealCLM ι x) = ρ x)
+    (hρ' : ∀ x ∈ X, HasFDerivAt (fun x ↦ h (Complex.piOfRealCLM ι x)) (ρ' x) x)
+    (hXO₁ : ∀ x (hx : x ∈ X), (⟨ρ x, hXS x hx⟩ : S) ∈ O₁)
+    (hρJ : ∀ x (hx : x ∈ X), IsMaximalTotallyReal
+      (J₁'.almostComplexStructureAt ⟨ρ x, hXS x hx⟩).toLinearMap
+      (LinearMap.range (ρ' x).toLinearMap)) :
+    ∃ (Z₁'' : Set S) (O₁'' : Opens S), IsCompact Z₁'' ∧
+      Subtype.val '' Z₁'' ⊆ Subtype.val '' Z₁ ∪ C ∧
+      (∀ y ∉ Z₁'', (J₁'.pullback (h.subtype hhS)).almostComplexStructureAt y =
+        J₁.almostComplexStructureAt y) ∧
+      (U : Set S) \ Z₁'' ⊆ O₁'' ∧
+      ((J₁'.pullback (h.subtype hhS)).restrictOpen O₁'').IsIntegrable ∧
+      ∀ x ∈ X, ∃ hx : Complex.piOfRealCLM ι x ∈ S, (⟨_, hx⟩ : S) ∈ O₁'' ∧
+        IsMaximalTotallyReal
+          ((J₁'.pullback (h.subtype hhS)).almostComplexStructureAt ⟨_, hx⟩).toLinearMap
+          (LinearMap.range (Complex.piOfRealCLM ι).toLinearMap) := by
+  set hS := h.subtype hhS
+  have hShC : ∀ y : S, (y : ι → ℂ) ∉ C → hS y = y := fun y hy ↦
+    Subtype.ext ((Diffeomorph.subtype_apply_coe _ _ y).trans (hhC y hy))
+  set Z₁'' : Set S := hS ⁻¹' Z₁ ∪ Subtype.val ⁻¹' C
+  -- `h_S` moves no point off `C`, so a point of `Z₁''` off `C` is in `Z₁`.
+  have hZ₁'' : ∀ y ∈ hS ⁻¹' Z₁, (y : ι → ℂ) ∉ C → y ∈ Z₁ := fun y hy hyC ↦ hShC y hyC ▸ hy
+  refine ⟨Z₁'', ⟨hS ⁻¹' O₁, O₁.isOpen.preimage hS.continuous⟩,
+    ((hS.toHomeomorph.isCompact_preimage).2 hZ₁).union
+      (Subtype.isCompact_iff.2 (by
+        rwa [image_preimage_eq_of_subset (by rwa [Subtype.range_coe])])),
+    ?_, fun y hy ↦ ?_, fun y hy ↦ ?_,
+    hO₁.pullback_restrictOpen_of_mapsTo hS fun _ hy ↦ hy, fun x hx ↦ ?_⟩
+  · rintro _ ⟨y, hy | hy, rfl⟩
+    · by_cases hyC : (y : ι → ℂ) ∈ C
+      · exact Or.inr hyC
+      · exact Or.inl ⟨y, hZ₁'' y hy hyC, rfl⟩
+    · exact Or.inr hy
+  · ext v
+    rw [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+      SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
+    refine congrFun (SmoothAlmostComplexStructure.pullback_apply_eq_of_notMem hS
+      (fun z hz ↦ funext fun w ↦ ?_) (hC.isClosed.preimage continuous_subtypeVal) hShC hy) v
+    simpa using LinearMap.congr_fun (congrArg AlmostComplexStructure.toLinearMap (hJ₁' z hz)) w
+  · -- Off `Z₁''`, `h_S` fixes the point, which lies in `U \ Z₁ ⊆ O₁`.
+    have hyC : (y : ι → ℂ) ∉ C := fun h ↦ hy.2 (Or.inr h)
+    rw [Opens.coe_mk, mem_preimage, hShC y hyC]
+    exact hUO₁ ⟨hy.1, fun h ↦ hy.2 (Or.inl (by rwa [Set.mem_preimage, hShC y hyC]))⟩
+  · -- `h` sends `re x` to `ρ x`, and its differential there sends the real subspace onto the
+    -- image of `ρ' x`.
+    have hxS : Complex.piOfRealCLM ι x ∈ S := (hhS _).2 ((hhρ x hx).symm ▸ hXS x hx)
+    have hp : hS ⟨_, hxS⟩ = ⟨ρ x, hXS x hx⟩ :=
+      Subtype.ext ((Diffeomorph.subtype_apply_coe _ _ _).trans (hhρ x hx))
+    refine ⟨hxS, by rw [Opens.mem_mk, mem_preimage, hp]; exact hXO₁ x hx, ?_⟩
+    rw [isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff J₁' hhS hxS (hρ' x hx), hp]
+    exact hρJ x hx
+
+end ShiftPullback
 
 end SymplecticGeometry
 

@@ -477,7 +477,7 @@ theorem contMDiff_normalizedSection {n : ℕ∞ω} (hn : n ≤ ∞) {σ : ∀ x,
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, EB) n F V := .of_le hn
   refine ((isSmoothEmbedding_val (F := F) (V := V)).of_le hn).contMDiff_iff_comp.2 ?_
   refine (hσ.normalize_bundle hσ₀).congr fun x ↦ ?_
-  rw [Function.comp_apply, val_normalizedSection, NormedSpace.normalize.eq_1]
+  rw [Function.comp_apply, val_normalizedSection]
 
 /-! ### The vertical tangent spaces of the unit vectors -/
 

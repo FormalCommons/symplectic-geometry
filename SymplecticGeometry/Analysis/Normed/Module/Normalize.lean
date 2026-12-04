@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.Normalize
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
+import Mathlib.Topology.Instances.RealVectorSpace
 
 /-!
 # Normalizing a family of vectors near a point
@@ -17,6 +19,12 @@ provided `z ↦ ‖t z‖` is continuous at `y` (`ContinuousAt.eventually_norm_n
 Mathlib's `NormedSpace.norm_normalize` is the pointwise statement. Rescaled to a length `ρ ≥ 0`,
 a nonzero vector `x` gives the point `ρ • normalize x` of the sphere of radius `ρ`
 (`NormedSpace.smul_normalize_mem_sphere`).
+
+A real-linear map `f` with `‖f x‖ = ‖x‖` sends `normalize x` to `normalize (f x)`
+(`NormedSpace.map_normalize_of_norm_eq`); so does a continuous additive map, which is real-linear
+by Mathlib's `map_real_smul` (`NormedSpace.map_normalize_of_continuous_of_norm_eq`). In particular
+every bundled semilinear isometry, whatever its scalars, commutes with normalization
+(`NormedSpace.map_normalize`).
 -/
 
 public section
@@ -37,6 +45,31 @@ sphere of radius `ρ` about `0`. -/
 theorem smul_normalize_mem_sphere {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {ρ : ℝ} (hρ : 0 ≤ ρ) {x : E} (hx : x ≠ 0) : ρ • normalize x ∈ Metric.sphere (0 : E) ρ := by
   simp [norm_smul, norm_normalize hx, hρ]
+
+variable {E F 𝓕 : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [FunLike 𝓕 E F]
+
+/-- A real-linear map `f` with `‖f x‖ = ‖x‖` commutes with normalization at `x`:
+`f (normalize x) = normalize (f x)`. -/
+theorem map_normalize_of_norm_eq [LinearMapClass 𝓕 ℝ E F] (f : 𝓕) {x : E}
+    (hx : ‖f x‖ = ‖x‖) : f (normalize x) = normalize (f x) := by
+  rw [normalize, normalize, map_smul, hx]
+
+/-- A continuous additive map `f` between real normed spaces with `‖f x‖ = ‖x‖` commutes with
+normalization at `x`: `f (normalize x) = normalize (f x)`. Such a map is real-linear
+(`map_real_smul`), even when it is only given as linear over another field. -/
+theorem map_normalize_of_continuous_of_norm_eq [AddMonoidHomClass 𝓕 E F] (f : 𝓕)
+    (hf : Continuous f) {x : E} (hx : ‖f x‖ = ‖x‖) : f (normalize x) = normalize (f x) := by
+  rw [normalize, normalize, map_real_smul f hf, hx]
+
+/-- A semilinear isometry `f`, over any rings of scalars, between real normed spaces commutes
+with normalization: `f (normalize x) = normalize (f x)`. This covers linear isometries and linear
+isometry equivalences over `ℝ` or over `ℂ`. -/
+@[simp]
+theorem map_normalize {R R₂ : Type*} [Semiring R] [Semiring R₂] {σ : R →+* R₂} [Module R E]
+    [Module R₂ F] [SemilinearIsometryClass 𝓕 σ E F] (f : 𝓕) (x : E) :
+    f (normalize x) = normalize (f x) :=
+  map_normalize_of_continuous_of_norm_eq f (SemilinearIsometryClass.continuous f) (norm_map f x)
 
 end NormedSpace
 

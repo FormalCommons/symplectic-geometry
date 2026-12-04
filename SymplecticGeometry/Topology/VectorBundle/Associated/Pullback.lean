@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Normed.Module.Normalize
 public import TauCeti.Topology.VectorBundle.Associated.Metric
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
+import SymplecticGeometry.Analysis.Normed.Module.Normalize
 
 /-!
 # The pull-back comparison of associated bundles is isometric
@@ -42,8 +44,8 @@ in the latter fibre the norm is also given there, where `rw` can use it.
   `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm`: the norm of an image under
   the continuous linear comparison and its inverse, in the fibre of `AssociatedBundle G P F` where
   `rw` can use it.
-* `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul`: the inverse of the
-  comparison commutes with normalization `v ↦ ‖v‖⁻¹ • v`.
+* `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv_symm_normalize`: the inverse of the
+  comparison commutes with `NormedSpace.normalize`.
 
 ## References
 
@@ -147,18 +149,19 @@ theorem norm_pullbackContinuousLinearEquiv_symm (b : B') (v : AssociatedBundle G
   -- The two norms of `v` agree once `Bundle.Pullback` is unfolded.
   (pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v
 
-variable [NormedSpace ℝ F]
+variable [NormedSpace ℝ F] [SMulCommClass G ℝ F]
 
 /-- The inverse `e⁻¹` of the pull-back comparison `e = pullbackContinuousLinearEquiv 𝕜 f b`
-commutes with normalization: `e⁻¹ (‖v‖⁻¹ • v) = ‖e⁻¹ v‖⁻¹ • e⁻¹ v` for `v` in the fibre of
+commutes with normalization: `e⁻¹ (normalize v) = normalize (e⁻¹ v)` for `v` in the fibre of
 `AssociatedBundle G P F` at `f b`. -/
-theorem pullbackContinuousLinearEquiv_symm_inv_norm_smul (b : B')
+theorem pullbackContinuousLinearEquiv_symm_normalize (b : B')
     (v : AssociatedBundle G P F (f b)) :
-    (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm (‖v‖⁻¹ • v) =
-      ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖⁻¹ •
-        (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v := by
-  rw [norm_pullbackContinuousLinearEquiv_symm]
-  exact map_real_smul _ (ContinuousLinearEquiv.continuous _) _ _
+    (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm
+        (NormedSpace.normalize v) =
+      NormedSpace.normalize
+        ((pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v) :=
+  NormedSpace.map_normalize_of_continuous_of_norm_eq _ (ContinuousLinearEquiv.continuous _)
+    (norm_pullbackContinuousLinearEquiv_symm f b v)
 
 end NormedSpace
 
