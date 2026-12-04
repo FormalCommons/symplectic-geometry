@@ -81,7 +81,7 @@ theorem MDifferentiableAt.exists_linearEquiv_range_fderiv_chart_comp_eq_map
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) {f : F → M} {x : F}
     (hx : f x ∈ e.source) (hf : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) f x) :
-    ∃ D : E ≃L[ℝ] E,
+    ∃ D : E ≃L[ℝ] E, (D : E →L[ℝ] E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x) ∧
       (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap ∘ₗ D.toLinearEquiv.toLinearMap =
           D.toLinearEquiv.toLinearMap ∘ₗ
             ((ofComplexManifold E M).toEndomorphism (f x)).toLinearMap ∧
@@ -93,7 +93,7 @@ theorem MDifferentiableAt.exists_linearEquiv_range_fderiv_chart_comp_eq_map
     isInvertible_mfderiv_chart (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
   have key (v : F) : fderiv ℝ (e ∘ f) x v = D (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x v) := by
     rw [fderiv_comp_apply_eq_mfderiv hR hf, ← hD, ContinuousLinearEquiv.coe_coe]
-  refine ⟨D, LinearMap.ext fun v ↦ ?_, ?_⟩
+  refine ⟨D, hD, LinearMap.ext fun v ↦ ?_, ?_⟩
   · have h := SymplecticGeometry.mfderiv_chart_toEndomorphism_ofComplexManifold he hx v
     rw [← hD, ContinuousLinearEquiv.coe_coe] at h
     simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
@@ -117,7 +117,7 @@ theorem MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_co
         (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x).toLinearMap) ↔
       IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
         (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
-  obtain ⟨D, hDJ, hr⟩ := hf.exists_linearEquiv_range_fderiv_chart_comp_eq_map he hx
+  obtain ⟨D, -, hDJ, hr⟩ := hf.exists_linearEquiv_range_fderiv_chart_comp_eq_map he hx
   rw [hr, almostComplexStructureAt_toLinearMap]
   exact (D.toLinearEquiv.isMaximalTotallyReal_map_iff hDJ).symm
 
@@ -133,7 +133,7 @@ theorem MDifferentiableAt.isTotallyReal_range_fderiv_chart_comp
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x).toLinearMap)) :
     IsTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
       (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
-  obtain ⟨D, hDJ, hr⟩ := hf.exists_linearEquiv_range_fderiv_chart_comp_eq_map he hx
+  obtain ⟨D, -, hDJ, hr⟩ := hf.exists_linearEquiv_range_fderiv_chart_comp_eq_map he hx
   rw [hr]
   exact hL.map D.injective hDJ.symm
 
