@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
-import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
 
@@ -62,16 +62,18 @@ homotopy, and homotopies of this kind glue by `SymplecticGeometry.IsWeinsteinHom
 any such barrier.
 
 For the reparametrization, each `h s = (1 - s) • id + s • κ` is smooth with positive derivative
-(`Real.deriv_one_sub_mul_add_mul_pos`) and lies above `min id κ`, so it tends to infinity, and
+(`deriv_mul_add_one_sub_mul_pos`) and lies above `min id κ`, so it tends to infinity, and
 `h s ∘ f` is proper (`IsProperMap.comp_of_tendsto_atTop`) and bounded below; so
 `SymplecticGeometry.IsWeinsteinStructure.comp` makes `(ω, X, h s ∘ f)` a Weinstein structure.
 The levels `h s (v k)` increase strictly with `k`, tend to infinity uniformly in `s`, and are
 regular values of `h s ∘ f` (`TauCeti.IsRegularValue.scalar_comp`). The case of a `κ` equal to
 the identity off a bounded interval, with the function fixed off a compact set, is
 `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`, whose homotopy is taken from
-here. The use of this step at the end of the construction of a Stein structure, moving the
-function from `φ` to `exp ∘ φ`, follows the plan given in the third comment on issue #14209 of
-this repository.
+here. Both the homotopy `(1 - s) u + s eᵘ`, a convex combination of the identity and a
+reparametrization, and its use at the end of the construction of a Stein structure, moving the
+function from `φ` to `exp ∘ φ`, follow the maintainer's addendum to the proposal on issue #14209
+of this repository,
+<https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 
 ## References
 
@@ -223,9 +225,11 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   set h : unitInterval → ℝ → ℝ := fun s y ↦ (1 - s) * y + s * κ y with hh
   have hhs (s : unitInterval) : ContDiff ℝ (⊤ : ℕ∞) (h s) :=
     (contDiff_const.mul contDiff_id).add (contDiff_const.mul hκ)
-  have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y :=
-    Real.deriv_one_sub_mul_add_mul_pos (hκ.differentiable (by simp) y) (hκ' y)
-      (unitInterval.nonneg s) (unitInterval.le_one s)
+  have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
+    have : h s = fun y ↦ s * κ y + (1 - s) * y := funext fun y ↦ by simp only [hh]; ring
+    rw [this]
+    exact deriv_mul_add_one_sub_mul_pos (hκ' y) (by simp) (unitInterval.nonneg s)
+      (unitInterval.le_one s)
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   -- `h s` lies above `min id κ`, so it tends to infinity, uniformly in `s`.
   have hmin (s : unitInterval) (y : ℝ) : min y (κ y) ≤ h s y := by

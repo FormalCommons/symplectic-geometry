@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -103,7 +104,7 @@ For the reparametrization, `κ` is the identity from `b` on, so it tends to infi
 homotopy is the case of an unbounded reparametrization,
 `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`
 (`Weinstein/Rescale.lean`). Each `(1 - s) • id + s • κ` is injective with positive derivative
-(`Real.deriv_one_sub_mul_add_mul_pos`) and fixes the values outside `(a, b)`, so it keeps those
+(`deriv_mul_add_one_sub_mul_pos`) and fixes the values outside `(a, b)`, so it keeps those
 regular values of `f` (`TauCeti.IsRegularValue.scalar_comp`). That `h ∘ f` is a Weinstein
 structure for such an `h` is `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`.
 
@@ -395,9 +396,11 @@ theorem isWeinsteinHomotopy_comp (hW : IsWeinsteinStructure ω X f)
   have hf := hW.isGeneralizedMorse.contMDiff
   -- The reparametrizations `h s = (1 - s) • id + s • κ`, smooth with positive derivative.
   set h : unitInterval → ℝ → ℝ := fun s y ↦ (1 - s) * y + s * κ y with hh
-  have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y :=
-    Real.deriv_one_sub_mul_add_mul_pos (hκ.differentiable (by simp) y) (hκ' y)
-      (unitInterval.nonneg s) (unitInterval.le_one s)
+  have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
+    have : h s = fun y ↦ s * κ y + (1 - s) * y := funext fun y ↦ by simp only [hh]; ring
+    rw [this]
+    exact deriv_mul_add_one_sub_mul_pos (hκ' y) (by simp) (unitInterval.nonneg s)
+      (unitInterval.le_one s)
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   have hid (s : unitInterval) {y : ℝ} (hy : y ≤ a ∨ b ≤ y) : h s y = y := by
     have : κ y = y := hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
