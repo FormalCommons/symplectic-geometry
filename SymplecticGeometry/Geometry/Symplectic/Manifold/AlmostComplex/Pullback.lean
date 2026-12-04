@@ -230,9 +230,9 @@ theorem isMaximalTotallyReal_pullback_range_mfderiv_iff (φ : M ≃ₘ⟮I, I'�
   ext v
   simp [Diffeomorph.mfderivToContinuousLinearEquiv_apply]
 
-/-- Let `φ` be a diffeomorphism of `M` that is the identity off a closed set `Z'`, and let `J` be
-an almost complex structure on `M` that agrees with `J₀` off a set `Z`. Then the pullback `φ^* J`
-agrees with `J₀` at every point outside `φ⁻¹ Z ∪ Z'`. -/
+/-- If a diffeomorphism `φ` of `M` is the identity off a closed set `Z'`, and two almost complex
+structures `J` and `J₀` on `M` agree off a set `Z`, then the pullback `φ^* J` agrees with `J₀` at
+every point outside `φ⁻¹ Z ∪ Z'`. -/
 theorem pullback_apply_eq_of_notMem (φ : M ≃ₘ⟮I, I⟯ M) {J J₀ : SmoothAlmostComplexStructure I M}
     {Z Z' : Set M} (hJ : ∀ y ∉ Z, J y = J₀ y) (hZ' : IsClosed Z') (hφ : ∀ y ∉ Z', φ y = y)
     {x : M} (hx : x ∉ φ ⁻¹' Z ∪ Z') : J.pullback φ x = J₀ x := by
