@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.ConvexProfile
+import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Topology.Algebra.Order.Field
 
 /-!
@@ -70,15 +71,9 @@ private lemma exists_contDiff_convex_profile :
       have hsub : Ioi (0 : ℝ) ⊆ {u | 0 ≤ deriv (deriv Λ) u} := fun u hu ↦
         le_of_eq_of_le (by simp) (hΛ'' u hu)
       exact hcl.closure_subset_iff.2 hsub (by rwa [closure_Ioi])
-  -- `Λ s - s` is monotone on `[1, ∞)`, as `Λ' ≥ 1` there.
-  · have hmono : MonotoneOn (fun s ↦ Λ s - s) (Ici 1) :=
-      monotoneOn_of_deriv_nonneg (convex_Ici 1)
-        (hΛ.continuous.sub continuous_id).continuousOn
-        (hΛd.sub differentiable_id).differentiableOn fun s hs ↦ by
-          rw [interior_Ici] at hs
-          rw [deriv_fun_sub (hΛd s) differentiableAt_fun_id, deriv_id'', sub_nonneg]
-          exact hΛ'1 s (le_of_lt hs)
-    have := hmono self_mem_Ici hs hs
+  -- `s - 1 ≤ Λ s - Λ 1` on `[1, ∞)`, by the mean value inequality, as `Λ' ≥ 1` there.
+  · have := (convex_Ici (1 : ℝ)).mul_sub_le_image_sub_of_le_deriv hΛ.continuous.continuousOn
+      hΛd.differentiableOn (fun s hs ↦ hΛ'1 s (interior_subset hs)) 1 self_mem_Ici s hs hs
     linarith [hΛnn 1]
 
 /-- For reals `l < c` there is a function `κ : ℝ → ℝ` that is smooth on `(-∞, c)`, the identity
@@ -124,10 +119,8 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
   · have : y t ≤ 0 := sub_nonpos.2 (inv_anti₀ (sub_pos.2 hlc) (by linarith))
     simp [hΛ0 (mem_Iic.2 this)]
   · refine MonotoneOn.congr ?_ hderiv.symm
-    exact monotoneOn_of_deriv_nonneg (convex_Iio c)
-      (fun t ht ↦ (hD t ht).continuousAt.continuousWithinAt)
-      (fun t ht ↦ (hD t (interior_subset ht)).differentiableAt.differentiableWithinAt)
-      fun t ht ↦ hD'nn t (interior_subset ht)
+    exact TauCeti.monotoneOn_of_hasDerivAt_nonneg (convex_Iio c) hD fun t ht ↦
+      (hD t (interior_subset ht)).deriv ▸ hD'nn t (interior_subset ht)
   · have : (deriv fun t ↦ t + Λ (y t)) =ᶠ[𝓝 t] D :=
       eventually_of_mem (Iio_mem_nhds ht) hderiv
     rw [iteratedDeriv_succ, iteratedDeriv_one, this.deriv_eq]
