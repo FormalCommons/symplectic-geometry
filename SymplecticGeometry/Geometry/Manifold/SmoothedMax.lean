@@ -34,6 +34,9 @@ structure.
 * `SymplecticGeometry.contMDiff_piecewise_smoothedMax`: the function equal to `smoothedMax δ φ S`
   on an open set `D'` and to `S` off it, where `φ` is only `C^n` near the closure of `D'` and
   `φ + δ < S` on the frontier of `D'`, is `C^n`.
+* `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`: a
+  critical point of that function lies off `D'` and is one of `S`, near which the function is
+  `S`, or lies in `D'` and is of one of the three kinds above.
 
 ## References
 
@@ -172,6 +175,34 @@ theorem contMDiff_piecewise_smoothedMax {φ S : M → ℝ} {D D' : Set M}
   · exact (hS x).congr_of_eventuallyEq (piecewise_smoothedMax_eventuallyEq_right hδ
       (fun y hy ↦ (hφ.continuousOn.continuousAt (hD.mem_nhds (hDD' hy.1))))
       (fun y _ ↦ (hS y).continuousAt) hfr hx)
+
+/-- **Critical points of a piecewise smoothed maximum.** Let `φ` be differentiable on an open set
+`D` and `S` be differentiable, let `D'` be open with closure in `D`, and suppose that
+`φ + δ < S` on the frontier of `D'`, with `δ > 0`. Let `x` be a critical point of the function
+equal to `smoothedMax δ φ S` on `D'` and to `S` off `D'`. Then either `x ∉ D'`, that function
+equals `S` near `x`, and `x` is a critical point of `S`; or `x ∈ D'` and `x` is a critical point
+of `φ` with `S x + δ ≤ φ x`, or one of `S` with `φ x + δ ≤ S x`, or a point with
+`|φ x - S x| < δ` at which `dS = -μ • dφ` for some `μ > 0`. -/
+theorem mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax {φ S : M → ℝ}
+    {D D' : Set M} [∀ y, Decidable (y ∈ D')] (hδ : 0 < δ) (hD : IsOpen D) (hD' : IsOpen D')
+    (hDD' : closure D' ⊆ D) (hφ : MDifferentiableOn I 𝓘(ℝ) φ D)
+    (hS : MDifferentiable I 𝓘(ℝ) S) (hfr : ∀ x ∈ frontier D', φ x + δ < S x)
+    (hx : x ∈ criticalPoints I (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S)) :
+    (x ∉ D' ∧ D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S =ᶠ[𝓝 x] S ∧
+        x ∈ criticalPoints I S) ∨
+      (x ∈ D' ∧ ((x ∈ criticalPoints I φ ∧ S x + δ ≤ φ x) ∨
+        (x ∈ criticalPoints I S ∧ φ x + δ ≤ S x) ∨
+        (|φ x - S x| < δ ∧ ∃ μ : ℝ, 0 < μ ∧ mvfderiv I S x = -μ • mvfderiv I φ x))) := by
+  by_cases hxD' : x ∈ D'
+  · have hxD := hD.mem_nhds (hDD' (subset_closure hxD'))
+    refine Or.inr ⟨hxD', mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax hδ
+      ((hφ x (mem_of_mem_nhds hxD)).mdifferentiableAt hxD) (hS x) ?_⟩
+    exact ((piecewise_eqOn _ _ _).eventuallyEq_of_mem
+      (hD'.mem_nhds hxD')).mem_criticalPoints_iff.1 hx
+  · have h := piecewise_smoothedMax_eventuallyEq_right hδ
+      (fun y hy ↦ (hφ.continuousOn.continuousAt (hD.mem_nhds (hDD' hy.1))))
+      (fun y _ ↦ (hS y).continuousAt) hfr hxD'
+    exact Or.inl ⟨hxD', h, h.mem_criticalPoints_iff.1 hx⟩
 
 end SymplecticGeometry
 
