@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
@@ -63,7 +64,7 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 ## Main declarations
 
 * `SymplecticGeometry.dCLiouvilleField`: the field `(ω_φ♭)⁻¹ λ_φ`, with
-  `SymplecticGeometry.dCLiouvilleField_def`.
+  `SymplecticGeometry.dCLiouvilleField_def`: it is `TauCeti.SmoothForm.liouvilleField` of `λ_φ`.
 * `SymplecticGeometry.apply_dCLiouvilleField_of_isInvertible`: `ω_φ(X, w) = λ_φ(w)` at a point
   where the flat map of `ω_φ` is invertible.
 * `SymplecticGeometry.apply_dCLiouvilleField_toEndomorphism`: `ω_φ(X, J w) = dφ(w)` at such a
@@ -79,8 +80,8 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.contMDiff_dCLiouvilleField`: the field is smooth when `ω_φ` is
   nondegenerate.
 * `SymplecticGeometry.isLiouvilleVectorField_dCLiouvilleField`: when `ω_φ` is nondegenerate,
-  the field is a Liouville field of `ω_φ`, by Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsSymplectic.mlieDerivForm_interiorEquiv_symm`.
+  the field is a Liouville field of `ω_φ`, by
+  `TauCeti.SmoothForm.isLiouvilleVectorField_liouvilleField`.
 * `SymplecticGeometry.dCLiouvilleField_mem_of_codisjoint`: at a point where `φ` is strictly
   plurisubharmonic, the field lies in a subspace `T` with `T + N` the whole tangent space,
   for some subspace `N` on which `dφ` vanishes and with `ω_φ(T, J N) = 0`.
@@ -147,12 +148,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 
 ## Implementation notes
 
-The field is defined pointwise with `ContinuousLinearMap.inverse`, as Tau Ceti's
-`TauCeti.SmoothTwoForm.hamiltonianVectorField`, rather than through Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv`, which needs nondegeneracy everywhere to
-be stated. Where `ω_φ` is nondegenerate the two agree
-(`SymplecticGeometry.dCLiouvilleField_eq_interiorEquiv_symm`), which gives the contraction
-identity and the smoothness.
+The field is the Liouville field `TauCeti.SmoothForm.liouvilleField` of the one-form `λ_φ`
+(`Liouville/OfPrimitive.lean`), defined pointwise with `ContinuousLinearMap.inverse`, so that
+it needs no nondegeneracy to be stated. The contraction identity, the smoothness and the
+Liouville property of the field are those of that general field.
 
 The form of `IsSteinStructureOn` is named `σ` rather than `ω`, which the scoped notation of
 `ContDiff` takes for analytic smoothness in this file.
@@ -178,23 +177,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- The **Liouville field of a function** `φ` on a complex manifold: the vector field
-`X = (ω_φ♭)⁻¹ λ_φ`, where `λ_φ = -dφ ∘ J` and `ω_φ = dλ_φ`. Where the flat map of `ω_φ` is
+`X = (ω_φ♭)⁻¹ λ_φ`, where `λ_φ = -dφ ∘ J` and `ω_φ = dλ_φ`, that is the Liouville field
+`TauCeti.SmoothForm.liouvilleField` of the one-form `λ_φ`. Where the flat map of `ω_φ` is
 invertible, `X` is the vector with `ι_X ω_φ = λ_φ`; elsewhere it is `0`. -/
-def dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : TangentSpace 𝓘(ℝ, E) x :=
-  (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x).inverse
-    (SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x)
+def dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) : (x : M) → TangentSpace 𝓘(ℝ, E) x :=
+  ((ofComplexManifold E M).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).liouvilleField
 
-/-- The Liouville field of `φ` unfolds as the inverse flat map of `ω_φ` applied to `λ_φ`. -/
-theorem dCLiouvilleField_def (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) :
-    dCLiouvilleField φ x =
-      (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
-          ((ofComplexManifold E M).covectorComplexStructure
-            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x).inverse
-        (SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x) :=
+/-- The Liouville field of `φ` is the Liouville field of the one-form `λ_φ`. -/
+theorem dCLiouvilleField_def (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) :
+    dCLiouvilleField φ = ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).liouvilleField :=
   (rfl)
 
 /-- **The Liouville field depends only on the germ of the function.** If `ψ` agrees with `φ`
@@ -220,7 +213,8 @@ theorem dCLiouvilleField_congr_of_eventuallyEq {φ ψ : C^∞⟮𝓘(ℝ, E), M;
     ext v
     simp only [SmoothForm.degreeOneEquiv_apply_apply_vec, covectorComplexStructure_apply_vec,
       SmoothForm.mextDerivₗ_ofFunction_apply, h.mvfderiv_eq]
-  rw [dCLiouvilleField_def, dCLiouvilleField_def, hflat, hlam]
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, SmoothForm.liouvilleField_def,
+    SmoothForm.liouvilleField_def, hflat, hlam]
 
 /-- At a point where the flat map of `ω_φ` is invertible, `ω_φ(X, w) = λ_φ(w)` for the
 Liouville field `X` of `φ`. -/
@@ -233,8 +227,7 @@ theorem apply_dCLiouvilleField_of_isInvertible (φ : C^∞⟮𝓘(ℝ, E), M; �
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x ![dCLiouvilleField φ x, w] =
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x ![w] := by
-  rw [← SmoothBundleForm.eval₂_apply, dCLiouvilleField_def,
-    SmoothTwoForm.eval₂_flat_inverse_apply hx, SmoothForm.degreeOneEquiv_apply_apply_vec]
+  rw [← SmoothBundleForm.eval₂_apply, dCLiouvilleField_def, SmoothForm.eval₂_liouvilleField hx]
 
 /-- **The Liouville field paired with `J w`.** At a point where the flat map of `ω_φ` is
 invertible, `ω_φ(X, J w) = dφ(w)` for the Liouville field `X` of `φ`. -/
@@ -270,7 +263,8 @@ theorem dCLiouvilleField_eq_of_eq_mul_add {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ�
   rw [SmoothForm.funSMulₗ_zero, add_zero, SmoothForm.funSMulₗ_const] at hω
   rw [SmoothForm.funSMulₗ_const] at hl
   funext x
-  rw [dCLiouvilleField_def, dCLiouvilleField_def, hω, hl, SmoothTwoForm.flat_smul,
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, SmoothForm.liouvilleField_def,
+    SmoothForm.liouvilleField_def, hω, hl, SmoothTwoForm.flat_smul,
     ContinuousLinearMap.inverse_smul, map_smul, smul_apply, ContMDiffSection.coe_smul,
     Pi.smul_apply, map_smul, inv_smul_smul₀ hA]
 
@@ -337,18 +331,6 @@ theorem four_mul_re_manifoldLeviForm_dCLiouvilleField {φ : C^∞⟮𝓘(ℝ, E)
     apply_dCLiouvilleField_toEndomorphism φ
       (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ)]
 
-/-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is the vector field that Tau Ceti's
-contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to
-`λ_φ`. -/
-theorem dCLiouvilleField_eq_interiorEquiv_symm (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
-    (hω : SmoothTwoForm.IsNondegenerate (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))) :
-    dCLiouvilleField φ = ⇑(hω.interiorEquiv.symm ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) :=
-  funext fun x ↦ by
-    rw [dCLiouvilleField_def, SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply]
-
 /-- Where `ω_φ` is nondegenerate, the Liouville field `X` of `φ` satisfies `ι_X ω_φ = λ_φ`. -/
 theorem interior_dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
     (hω : SmoothTwoForm.IsNondegenerate (mextDerivₗ 𝓘(ℝ, E) 1
@@ -359,8 +341,7 @@ theorem interior_dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val =
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val := by
-  rw [dCLiouvilleField_eq_interiorEquiv_symm φ hω,
-    SmoothTwoForm.IsNondegenerate.interior_interiorEquiv_symm]
+  rw [dCLiouvilleField_def, SmoothForm.interior_liouvilleField hω]
 
 /-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is smooth. -/
 theorem contMDiff_dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
@@ -368,8 +349,8 @@ theorem contMDiff_dCLiouvilleField (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% (dCLiouvilleField φ)) := by
-  rw [dCLiouvilleField_eq_interiorEquiv_symm φ hω]
-  exact ContMDiffSection.contMDiff _
+  rw [dCLiouvilleField_def]
+  exact SmoothForm.contMDiff_liouvilleField hω
 
 variable {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
 
@@ -381,12 +362,8 @@ theorem isLiouvilleVectorField_dCLiouvilleField
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))) :
     IsLiouvilleVectorField (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
       (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val (dCLiouvilleField φ) := by
-  have hσ : SmoothTwoForm.IsSymplectic (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) :=
-    ⟨SmoothForm.isClosed_mextDerivₗ _, hω⟩
-  rw [isLiouvilleVectorField_iff, dCLiouvilleField_eq_interiorEquiv_symm φ hω,
-    hσ.mlieDerivForm_interiorEquiv_symm, mextDerivₗ_apply]
+  rw [dCLiouvilleField_def]
+  exact SmoothForm.isLiouvilleVectorField_liouvilleField hω
 
 /-- **A criterion for the Liouville field to lie in a subspace.** Let `φ` be strictly
 plurisubharmonic at `x`, and let `T` and `N` be real subspaces of the tangent space at `x` with
@@ -421,15 +398,8 @@ theorem contMDiffAt_dCLiouvilleField {x : M}
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x).IsInvertible) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (T% (dCLiouvilleField φ)) x := by
-  have hl := (SmoothForm.contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := id) (m₀ := x)
-    (α := fun _ : M ↦ (ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).2
-    ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).contMDiff.contMDiffAt
-  exact SmoothTwoForm.contMDiffAt_sectionAlong_flat_inverse_apply (b := id)
-    (σ := fun _ : M ↦ mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))
-    (SmoothForm.contMDiff _).contMDiffAt hx hl
+  rw [dCLiouvilleField_def]
+  exact SmoothForm.contMDiffAt_liouvilleField hx
 
 /-- **`φ` increases along its Liouville field.** At a point `x` where `φ` is strictly
 plurisubharmonic and the Liouville field `X` of `φ` does not vanish, `dφ(X) = ω_φ(X, J X) > 0`.
@@ -547,7 +517,7 @@ theorem dCLiouvilleField_comp_eq_rescaledField {g g' g'' : ℝ → ℝ} {ψ a : 
     (fun x ↦ (ha x ▸ hg'₀ x).ne') hne
   -- Both fields contract `ω_ψ` to `λ_ψ`.
   funext x
-  rw [dCLiouvilleField_eq_interiorEquiv_symm ψ hndψ,
+  rw [dCLiouvilleField_def, SmoothForm.liouvilleField_eq_interiorEquiv_symm hndψ,
     SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply_eq_iff]
   intro w
   rw [SmoothBundleForm.eval₂_apply, ← hY, RoughForm.interior_apply]
