@@ -25,8 +25,8 @@ block of the smoothed maximum of `SmoothedMax/Basic.lean`.
 
 * `SymplecticGeometry.smoothedSign`: the smooth step, with `smoothedSign_of_le`,
   `smoothedSign_of_le_neg`, `smoothedSign_neg`, `abs_smoothedSign_le_one`,
-  `monotone_smoothedSign`, its signs `smoothedSign_nonneg` and `smoothedSign_nonpos`, and its
-  derivative `hasDerivAt_smoothedSign`, `deriv_smoothedSign`.
+  `abs_smoothedSign_lt_one`, `monotone_smoothedSign`, its signs `smoothedSign_nonneg` and
+  `smoothedSign_nonpos`, and its derivative `hasDerivAt_smoothedSign`, `deriv_smoothedSign`.
 * `SymplecticGeometry.smoothedAbs`: the smoothing of `|t|` on `(-δ, δ)`.
 * `SymplecticGeometry.contDiff_smoothedAbs`, `SymplecticGeometry.deriv_smoothedAbs`,
   `SymplecticGeometry.abs_deriv_smoothedAbs_le_one`,
@@ -115,6 +115,17 @@ theorem abs_smoothedSign_le_one (δ s : ℝ) : |smoothedSign δ s| ≤ 1 := by
   have h₀ := Real.smoothTransition.nonneg ((s + δ) / (2 * δ))
   have h₁ := Real.smoothTransition.le_one ((s + δ) / (2 * δ))
   rw [smoothedSign_def, abs_le]
+  constructor <;> linarith
+
+/-- On `(-δ, δ)`, `smoothedSign δ` lies strictly between `-1` and `1`. -/
+theorem abs_smoothedSign_lt_one {s : ℝ} (hs : |s| < δ) : |smoothedSign δ s| < 1 := by
+  have hδ : 0 < δ := (abs_nonneg s).trans_lt hs
+  obtain ⟨h₁, h₂⟩ := abs_lt.1 hs
+  have h₀ := Real.smoothTransition.pos_of_pos (x := (s + δ) / (2 * δ))
+    (div_pos (by linarith) (by positivity))
+  have h₃ := Real.smoothTransition.lt_one_of_lt_one (x := (s + δ) / (2 * δ))
+    ((div_lt_one (by positivity)).2 (by linarith))
+  rw [smoothedSign_def, abs_lt]
   constructor <;> linarith
 
 /-- For `δ ≥ 0`, `smoothedSign δ` is nondecreasing. -/
