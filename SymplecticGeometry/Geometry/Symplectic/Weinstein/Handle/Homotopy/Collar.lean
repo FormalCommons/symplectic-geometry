@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
@@ -70,7 +71,23 @@ proof that the path is a Weinstein homotopy is built on these.
   dual to `b` under `Ω ρ`; and `SymplecticGeometry.one_le_one_add_mul_mvfderiv_moserField_sub`:
   that factor is at least `1` where `|df (Z ρ)| ≤ C df (Y ρ)` and `τ ≤ 0`.
 * `SymplecticGeometry.interior_collarField`: where the flat map of the exterior derivative at
-  `x` is invertible, the interior product of the field with the derivative is the form at `x`.
+  `x` is invertible, the interior product of the field with the derivative is the form at `x`;
+  and `SymplecticGeometry.collarField_eq_iff`: the field is then the only vector with that
+  property.
+* `SymplecticGeometry.collarField_eq`: with `H s` the Moser field of `mextDerivₗ _ 1 Λ` with the
+  pullback of `-df` along `Prod.snd` (cut-off `1`), and under the hypotheses of the
+  nondegeneracy lemma, the field at `x` is
+  `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H ρ - τ df (Y ρ) • (Z ρ - C Y ρ))`, by
+  `LinearMap.BilinForm.IsAlt.eq_add_smul_of_add_linMulLin_sub` with `u = τ H ρ` and `y = Y ρ`,
+  as `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`; and `SymplecticGeometry.mvfderiv_collarField`: then
+  `df` of the field is `(1 + a w)⁻¹ df (Y ρ)`.
+* `SymplecticGeometry.collarField_eq_moserField_of_mul_deriv_eq_zero`,
+  `SymplecticGeometry.collarField_apply_of_eq_one`,
+  `SymplecticGeometry.collarField_apply_of_eq_zero`
+  and `SymplecticGeometry.collarField_zero`: the field is `Y ρ` where `τ = 0`, `Y t` where
+  moreover `χ ∘ f = 1`, the field `X` with `λ 0 = ι_X η` where `χ ∘ f = 0` and `d (λ 0) = η`,
+  and `X` at `t = 0`. These are proved from `SymplecticGeometry.collarField_eq_iff`, not from the
+  formula.
 * `SymplecticGeometry.isSmoothFamily_collarForm` and
   `SymplecticGeometry.isSmoothFamily_mextDeriv_collarForm`: the forms and their exterior
   derivatives are smooth families in `t`.
@@ -304,6 +321,18 @@ theorem interior_collarField {x : M}
   funext i
   rw [Fin.fin_one_eq_zero i]
 
+/-- **The field is the vector dual to the form.** Where the flat map of the exterior derivative
+of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is invertible,
+`SymplecticGeometry.collarField Λ f χ C t x` is the unique tangent vector `y` at `x` with
+`d (collarForm t) (y, w) = collarForm t (w)` at `x` for every `w`. -/
+theorem collarField_eq_iff {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).IsInvertible)
+    {y : TangentSpace I x} :
+    collarField Λ f χ C t x = y ↔ ∀ w, (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x ![y, w] =
+      (collarForm Λ f χ C t).val x ![w] := by
+  rw [collarField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx]
+  simp only [SmoothBundleForm.eval₂_apply, SmoothForm.degreeOneEquiv_apply_apply_vec]
+
 /-- **Nondegeneracy of the interpolated form.** Write `ρ = t χ (f x)`, `τ = t χ' (f x)`, and
 `Y s`, `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and
 cut-off `1`. If the flat map of `Ω ρ = d (λ ρ)` at `x` is invertible and
@@ -322,10 +351,8 @@ theorem isInvertible_flat_mextDeriv_collarForm [FiniteDimensional ℝ E] {x : M}
           (contMDiff_const.prodMk contMDiff_id) Λ)).bilinFormAt x
           (moserField (mextDerivₗ _ 1 Λ) (-β) 1 (t * χ (f x)) x) v =
         (SmoothForm.mpullback (Prod.mk (t * χ (f x))) (contMDiff_const.prodMk contMDiff_id)
-          β).val x ![v] := by
-    rw [SmoothForm.mextDerivₗ_mpullback] at hΩ ⊢
-    rw [bilinFormAt_moserField _ _ _ hΩ]
-    simp
+          β).val x ![v] :=
+    bilinFormAt_mextDeriv_mpullback_moserField_neg Λ β hΩ v
   set s := t * χ (f x)
   set ls := SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ
   set ms := SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ.timeDeriv
@@ -367,6 +394,182 @@ theorem one_le_one_add_mul_mvfderiv_moserField_sub {x : M}
   rw [map_sub, map_smul, smul_eq_mul, le_add_iff_nonneg_right]
   exact mul_nonneg_of_nonpos_of_nonpos hτ (by linarith [le_abs_self (mvfderiv I f x
     (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x))])
+
+/-- **The Liouville field of the interpolated form.** Write `ρ = t χ (f x)`, `τ = t χ' (f x)`,
+`λ ρ` and `μ ρ` for the slices of `Λ` and of its time derivative at `ρ`, and `Y s`, `Z s` and
+`H s` for the Moser fields of `mextDerivₗ _ 1 Λ` with cut-off `1` and with `-Λ`,
+`-Λ.timeDeriv` and the pullback of `-df` along `Prod.snd`, so that `ι_{Y ρ} Ω ρ = λ ρ`,
+`ι_{Z ρ} Ω ρ = μ ρ` and `ι_{H ρ} Ω ρ = df` at `x`. If the flat map of `Ω ρ = d (λ ρ)` at `x` is
+invertible and `1 + τ df (Z ρ x - C Y ρ x) ≠ 0`, then
+`SymplecticGeometry.collarField Λ f χ C t x` is
+`Y ρ x + (1 + τ df (Z ρ x - C Y ρ x))⁻¹ •
+  (τ μ ρ (Y ρ x) • H ρ x - τ df (Y ρ x) • (Z ρ x - C Y ρ x))`. -/
+theorem collarField_eq [FiniteDimensional ℝ E] {x : M}
+    (hΩ : (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (haw : 1 + t * deriv χ (f x) * mvfderiv I f x
+      (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x -
+        C • moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x) ≠ 0) :
+    collarField Λ f χ C t x = moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x +
+      (1 + t * deriv χ (f x) * mvfderiv I f x
+        (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x -
+          C • moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x))⁻¹ •
+        ((t * deriv χ (f x) * (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+            (contMDiff_const.prodMk contMDiff_id) Λ.timeDeriv).val x
+              ![moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x]) •
+            moserField (mextDerivₗ _ 1 Λ) (-SmoothForm.mpullback Prod.snd contMDiff_snd
+              (mextDerivₗ I 0 (SmoothForm.ofFunction f))) 1 (t * χ (f x)) x -
+          (t * deriv χ (f x) *
+            mvfderiv I f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x)) •
+            (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x -
+              C • moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x)) := by
+  have hinv := isInvertible_flat_mextDeriv_collarForm Λ f χ C t hΩ haw
+  have hdual (β : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (v : TangentSpace I x) :=
+    bilinFormAt_mextDeriv_mpullback_moserField_neg (t := t * χ (f x)) Λ β hΩ v
+  have hX := (collarField_eq_iff Λ f χ C t hinv).1 rfl
+  set s := t * χ (f x)
+  set τ := t * deriv χ (f x)
+  set ls := SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ
+  set ms := SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ.timeDeriv
+  set B := (mextDerivₗ I 1 ls).bilinFormAt x
+  set Y := moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x
+  set Z := moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x
+  set a : TangentSpace I x →ₗ[ℝ] ℝ := τ • (mvfderiv I f x).toLinearMap
+  set b : TangentSpace I x →ₗ[ℝ] ℝ :=
+    (SmoothForm.degreeOneEquiv ms x - C • SmoothForm.degreeOneEquiv ls x).toLinearMap
+  set l : TangentSpace I x →ₗ[ℝ] ℝ := (SmoothForm.degreeOneEquiv ls x).toLinearMap
+  have hY (v : TangentSpace I x) : B Y v = l v := by
+    rw [hdual]
+    simp [l, ls]
+  have hH (v : TangentSpace I x) : B (τ • moserField (mextDerivₗ _ 1 Λ)
+      (-SmoothForm.mpullback Prod.snd contMDiff_snd
+        (mextDerivₗ I 0 (SmoothForm.ofFunction f))) 1 s x) v = a v := by
+    rw [map_smul, LinearMap.smul_apply, hdual, SmoothForm.mpullback_prodMk_mpullback_snd,
+      SmoothForm.mextDerivₗ_ofFunction_apply]
+    simp [a]
+  have hw (v : TangentSpace I x) : B (Z - C • Y) v = b v := by
+    rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, hdual, hdual]
+    simp [b, ls, ms]
+  have hx (v : TangentSpace I x) :
+      (B + LinearMap.BilinForm.linMulLin a b - LinearMap.BilinForm.linMulLin b a)
+        (collarField Λ f χ C t x) v = l v := by
+    have h := hX v
+    rw [mextDeriv_collarForm_apply, collarForm_apply, ContinuousAlternatingMap.smul_apply,
+      smul_eq_mul] at h
+    have h' := mul_left_cancel₀ (Real.exp_pos _).ne' h
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.BilinForm.linMulLin_apply, a,
+      b, l, B, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply, LinearMap.smul_apply,
+      ContinuousLinearMap.coe_coe, sub_apply,
+      smul_apply, SmoothForm.degreeOneEquiv_apply_apply_vec, smul_eq_mul]
+    linear_combination h'
+  have hlY : ls.val x ![Y] = 0 := by
+    rw [← hdual]
+    exact (SmoothForm.isAlt_bilinFormAt _ x).self_eq_zero Y
+  rw [(SmoothForm.isAlt_bilinFormAt _ x).eq_add_smul_of_add_linMulLin_sub
+    (SmoothTwoForm.isInvertible_flat_iff.1 hΩ) hH hw hY
+    (by simpa only [a, LinearMap.smul_apply, ContinuousLinearMap.coe_coe, smul_eq_mul] using haw)
+    hx]
+  simp only [a, b, LinearMap.smul_apply, ContinuousLinearMap.coe_coe, sub_apply, smul_apply,
+    SmoothForm.degreeOneEquiv_apply_apply_vec, hlY, smul_eq_mul, mul_zero, sub_zero]
+  module
+
+/-- **The derivative of `f` along the Liouville field of the interpolated form.** Under the
+hypotheses of `SymplecticGeometry.collarField_eq`, and with its notation,
+`df (collarField Λ f χ C t x) = (1 + τ df (Z ρ x - C Y ρ x))⁻¹ * df (Y ρ x)`. -/
+theorem mvfderiv_collarField [FiniteDimensional ℝ E] {x : M}
+    (hΩ : (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (haw : 1 + t * deriv χ (f x) * mvfderiv I f x
+      (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x -
+        C • moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x) ≠ 0) :
+    mvfderiv I f x (collarField Λ f χ C t x) =
+      (1 + t * deriv χ (f x) * mvfderiv I f x
+        (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 (t * χ (f x)) x -
+          C • moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x))⁻¹ *
+        mvfderiv I f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x) := by
+  -- `df` vanishes on `H ρ x`, which is dual to `df` under the alternating form `Ω ρ`.
+  have hH : mvfderiv I f x (moserField (mextDerivₗ _ 1 Λ)
+      (-SmoothForm.mpullback Prod.snd contMDiff_snd
+        (mextDerivₗ I 0 (SmoothForm.ofFunction f))) 1 (t * χ (f x)) x) = 0 := by
+    have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ
+      (SmoothForm.mpullback Prod.snd contMDiff_snd (mextDerivₗ I 0 (SmoothForm.ofFunction f)))
+      hΩ (moserField (mextDerivₗ _ 1 Λ)
+      (-SmoothForm.mpullback Prod.snd contMDiff_snd
+        (mextDerivₗ I 0 (SmoothForm.ofFunction f))) 1 (t * χ (f x)) x)
+    rw [(SmoothForm.isAlt_bilinFormAt _ x).self_eq_zero] at h
+    rw [SmoothForm.mpullback_prodMk_mpullback_snd, SmoothForm.mextDerivₗ_ofFunction_apply] at h
+    exact h.symm
+  rw [collarField_eq Λ f χ C t hΩ haw]
+  simp only [map_add, map_sub, map_smul, smul_eq_mul, hH, mul_zero, zero_sub] at haw ⊢
+  linear_combination (-mvfderiv I f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x)) *
+    mul_inv_cancel₀ haw
+
+/-- **The field where the cut-off is flat.** Write `ρ = t χ (f x)` and `Y s` for the Moser field
+of `mextDerivₗ _ 1 Λ` with `-Λ` and cut-off `1`. Where `t χ' (f x) = 0` and the flat map of
+`Ω ρ = d (λ ρ)` at `x` is invertible, `SymplecticGeometry.collarField Λ f χ C t x = Y ρ x`. -/
+theorem collarField_eq_moserField_of_mul_deriv_eq_zero [FiniteDimensional ℝ E] {x : M}
+    (hΩ : (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hτ : t * deriv χ (f x) = 0) :
+    collarField Λ f χ C t x = moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x := by
+  have hinv := isInvertible_flat_mextDeriv_collarForm Λ f χ C t hΩ
+    (by rw [hτ, zero_mul, add_zero]; exact one_ne_zero)
+  refine (collarField_eq_iff Λ f χ C t hinv).2 fun w ↦ ?_
+  have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ Λ hΩ w
+  rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h
+  rw [mextDeriv_collarForm_apply, collarForm_apply, hτ, h, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul]
+  ring
+
+/-- Where `χ (f x) = 1`, `χ' (f x) = 0` and the flat map of `Ω t = d (λ t)` at `x` is
+invertible, `SymplecticGeometry.collarField Λ f χ C t x` is `Y t x`, for `Y s` the Moser field
+of `mextDerivₗ _ 1 Λ` with `-Λ` and cut-off `1`. -/
+theorem collarField_apply_of_eq_one [FiniteDimensional ℝ E] {x : M} (hx : χ (f x) = 1)
+    (hx' : deriv χ (f x) = 0)
+    (hΩ : (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk t)
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible) :
+    collarField Λ f χ C t x = moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 t x := by
+  have h := collarField_eq_moserField_of_mul_deriv_eq_zero Λ f χ C t (x := x)
+    (by rwa [hx, mul_one]) (by rw [hx', mul_zero])
+  rwa [hx, mul_one] at h
+
+/-- Let `η` be a two-form and `X` a vector field on `M`. Where `χ (f x) = 0`, `χ' (f x) = 0`,
+the flat map of `Ω 0 = d (λ 0)` at `x` is invertible, `Ω 0` is `η` at `x` and `λ 0` is `ι_X η`
+at `x`, `SymplecticGeometry.collarField Λ f χ C t x` is `X x`. -/
+theorem collarField_apply_of_eq_zero [FiniteDimensional ℝ E] {η : SmoothForm I M ℝ 2}
+    {X : (x : M) → TangentSpace I x} {x : M} (hx : χ (f x) = 0) (hx' : deriv χ (f x) = 0)
+    (hΩ : (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk 0)
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hη : (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk 0)
+      (contMDiff_const.prodMk contMDiff_id) Λ)).val x = η.val x)
+    (hΛ : (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ).val x =
+      RoughForm.interior X η.val x) :
+    collarField Λ f χ C t x = X x := by
+  have hinv := isInvertible_flat_mextDeriv_collarForm Λ f χ C t (x := x) (by rwa [hx, mul_zero])
+    (by rw [hx', mul_zero, zero_mul, add_zero]; exact one_ne_zero)
+  refine (collarField_eq_iff Λ f χ C t hinv).2 fun w ↦ ?_
+  rw [mextDeriv_collarForm_apply_of_eq_zero Λ f χ C t hx hx',
+    collarForm_apply_of_eq_zero Λ f χ C t hx, ContinuousAlternatingMap.smul_apply,
+    ContinuousAlternatingMap.smul_apply, hη, hΛ,
+    SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat]
+  simp
+
+/-- **The field at time zero.** Let `η` be a two-form and `X` a vector field on `M` with
+`λ 0 = ι_X η` and `d (λ 0) = η`, where the flat map of `d (λ 0)` is invertible at every point.
+Then `SymplecticGeometry.collarField Λ f χ C 0 = X`. -/
+theorem collarField_zero {η : SmoothForm I M ℝ 2} {X : (x : M) → TangentSpace I x}
+    (hΩ : ∀ x, (SmoothTwoForm.flat (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk 0)
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hη : mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk 0)
+      (contMDiff_const.prodMk contMDiff_id) Λ) = η)
+    (hΛ : ∀ x, (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ).val x =
+      RoughForm.interior X η.val x) :
+    collarField Λ f χ C 0 = X := by
+  funext x
+  refine (collarField_eq_iff Λ f χ C 0 (by rw [collarForm_zero]; exact hΩ x)).2 fun w ↦ ?_
+  rw [collarForm_zero, hη, hΛ, SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat]
+  simp
+
 
 section Bound
 

@@ -49,7 +49,9 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
   `σ` and `β` at `t` and on `ρ (t, ·)`.
 * `SymplecticGeometry.interior_moserField`, `SymplecticGeometry.interior_moserField_eq`:
   the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`, and `SymplecticGeometry.bilinFormAt_moserField`:
-  its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point.
+  its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point; and
+  `SymplecticGeometry.bilinFormAt_mextDeriv_mpullback_moserField_neg`: for `σ = d Λ`, the
+  one-form `-β` and cut-off `1`, the field pairs with `d Λ_t` as `β_t`.
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
@@ -212,6 +214,21 @@ theorem bilinFormAt_moserField (σ : SmoothForm (J.prod I) (N × M) ℝ 2)
         (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x ![v] := by
   rw [moserField_def, map_smul, LinearMap.smul_apply, SmoothForm.bilinFormAt_apply,
     SmoothTwoForm.eval₂_flat_inverse_apply hx]
+  simp
+
+/-- **The Moser field of an exterior derivative is dual to the slice of `β`.** For one-forms `Λ`
+and `β` on `N × M`, where the flat map of `d Λ_t`, the exterior derivative of the slice of `Λ`
+at `t`, is invertible at `x`, the Moser field of `d Λ` with `-β` and cut-off `1` satisfies
+`d Λ_t (X_t(x), v) = β_t(x)(v)` for every tangent vector `v` at `x`. -/
+theorem bilinFormAt_mextDeriv_mpullback_moserField_neg (Λ β : SmoothForm (J.prod I) (N × M) ℝ 1)
+    {t : N} {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I 1
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (v : TangentSpace I x) :
+    (mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id)
+        Λ)).bilinFormAt x (moserField (mextDerivₗ _ 1 Λ) (-β) 1 t x) v =
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x ![v] := by
+  rw [SmoothForm.mextDerivₗ_mpullback] at hx ⊢
+  rw [bilinFormAt_moserField _ _ _ hx]
   simp
 
 /-- When the flat map of the slice `σ_t` at `x` is invertible at every point `(t, x)` of the
