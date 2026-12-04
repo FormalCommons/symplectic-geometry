@@ -207,8 +207,7 @@ derivative of the projection (`TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply
 `p` by the derivative of the action (`TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`). -/
 def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b) :
     TangentSpace IF v ≃L[𝕜] (mfderiv (IB.prod IF) IB
-      (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
-        ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj)
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
         ⟨b, fixedPointSection ⟨v, hv⟩ b⟩)).ker :=
   have := contMDiffFiberBundle (n := n) (G := G) (P := P) (F := F) (IB := IB) (IF := IF) IG
@@ -218,8 +217,7 @@ def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b
       (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.mdifferentiable_trivAt hn b) _ _).trans <|
     (tangentSpaceCast _ _ _).ofSubmodules _ _ <|
     map_tangentSpaceCast (fun x ↦ (mfderiv (IB.prod IF) IB
-      (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
-        ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj) x).ker) <| by
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <| by
       rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
         ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
         fixedPointSection_apply ⟨v, hv⟩ p]
@@ -243,8 +241,7 @@ theorem mfderivMkEquiv_def (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} 
         (tangentSpaceCast (IB.prod IF) _ (ManifoldTotalSpace.homeomorph F
           (AssociatedBundle G P F) ⟨b, fixedPointSection ⟨v, hv⟩ b⟩)).ofSubmodules _ _ <|
           map_tangentSpaceCast (fun x ↦ (mfderiv (IB.prod IF) IB
-          (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
-            ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj) x).ker) <| by
+          (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <| by
           rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
             ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
             fixedPointSection_apply ⟨v, hv⟩ p]) :=
@@ -402,8 +399,7 @@ derivative at `v` of the action on `F`, the same formula holds for every `p`
 def fixedPointVerticalEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v)
     (L : E ≃L[𝕜] TangentSpace IF v) (b : B) :
     AssociatedBundle G P E b ≃L[𝕜] (mfderiv (IB.prod IF) IB
-      (fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦
-        ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm x).proj)
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
         ⟨b, fixedPointSection ⟨v, hv⟩ b⟩)).ker :=
   letI p : P b := (FiberBundle.homeomorphAt G P b).symm 1
@@ -509,7 +505,7 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
     (hL : ∀ (g : G) (e : E), L (g • e) = mfderiv IF IF (g • · : F → F) v (L e))
     (hD : IsContMDiffDistribution (IB.prod IF) m k
       fun x : ManifoldTotalSpace F (AssociatedBundle G P F) ↦ (mfderiv (IB.prod IF) IB
-        (fun y ↦ ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm y).proj) x).ker) :
+        (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) :
     letI := hD.fiberBundle
     ContMDiff (IB.prod 𝓘(𝕜, E)) (IB.prod 𝓘(𝕜, Fin k → 𝕜)) m
       (fun x : TotalSpace E (AssociatedBundle G P E) ↦
@@ -519,7 +515,7 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
               (contMDiff_homeomorph_fixedPointSection 0 IB IF hv).continuous⟩ :
               C(B, ManifoldTotalSpace F (AssociatedBundle G P F))) : B → _) *ᵖ
             fun y ↦ (mfderiv (IB.prod IF) IB
-              (fun y ↦ ((ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)).symm y).proj)
+              (ManifoldTotalSpace.proj F (AssociatedBundle G P F))
               y).ker)
           x.proj (fixedPointVerticalEquiv IB IG hn hv L x.proj x.snd)) := by
   let := hD.fiberBundle
