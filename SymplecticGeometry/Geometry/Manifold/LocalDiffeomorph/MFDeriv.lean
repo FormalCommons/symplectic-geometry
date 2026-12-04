@@ -289,8 +289,9 @@ theorem fderiv_comp_eq_smul_of_mfderiv_eq_smul (Φ : PartialDiffeomorph 𝓘(�
 as maps into the normed space `G`. -/
 theorem fderiv_comp_eq_of_mvfderiv_eq (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 0)
     {f g : M → G} {x : F} (hx : x ∈ Φ.source) (h : mvfderiv I f (Φ x) = mvfderiv I g (Φ x)) :
-    fderiv 𝕜 (f ∘ Φ) x = fderiv 𝕜 (g ∘ Φ) x :=
-  Φ.fderiv_comp_eq_of_mfderiv_eq hn hx (mvfderiv_eq_mvfderiv_iff.1 h)
+    fderiv 𝕜 (f ∘ Φ) x = fderiv 𝕜 (g ∘ Φ) x := by
+  rw [mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv] at h
+  exact Φ.fderiv_comp_eq_of_mfderiv_eq hn hx h
 
 /-- `PartialDiffeomorph.fderiv_comp_symm` applied to a vector: for a partial diffeomorphism `Φ`
 from `M` into a normed space `F`, of nonzero regularity, `w` in its target and `u : F`, the

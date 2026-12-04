@@ -141,8 +141,8 @@ theorem mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm
     mvfderiv 𝓘(ℝ, E) (fun y ↦ A * h (f y) - b) x ≠ -μ • mvfderiv 𝓘(ℝ, E) φ' x := by
   refine mvfderiv_comp_ne_neg_smul (g := fun t ↦ A * h t - b) hf ((hh.const_mul A).sub_const b)
     (by simpa using mul_pos hA hh') (fun ν hν heq ↦ ?_) hμ
-  refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0 hν
-    (mvfderiv_eq_smul_mvfderiv_iff.1 heq)
+  refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0 hν ?_
+  rwa [mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv] at heq
 
 end SymplecticGeometry
 
