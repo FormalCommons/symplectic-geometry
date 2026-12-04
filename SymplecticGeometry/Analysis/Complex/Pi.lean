@@ -145,9 +145,7 @@ theorem piEquivRealProdCLM_symm_neg_swap (v w : ι → ℝ) :
   ext i
   simp only [piEquivRealProdCLM_symm_apply, piOfRealCLM_apply, Pi.add_apply, Pi.smul_apply,
     Pi.neg_apply, smul_eq_mul, ofReal_neg]
-  ring_nf
-  rw [I_sq]
-  ring
+  linear_combination (-(w i : ℂ)) * I_sq
 
 section Norm
 
