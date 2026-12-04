@@ -16570,14 +16570,17 @@ difference in `ERRATA.md`.
    structure near the handle is the problem of the step itself. So it is
    not a way out.
 
-*The route: (i), in the book's form.* Row 19 delivers the conclusion of
-point 2, with the Stein sublevel `{ft 1 ≤ c}` for some `c < b`. The
-Stein structure of `θ` is pulled back by a diffeomorphism that carries
-the sublevels of `κ 1 ∘ f` to those of `θ` (Lemma 9.29), and the result
-is joined to the given structure by a homotopy with fixed function
-(Gray's theorem, Theorem 6.23, and Corollary 12.3), so *Not used*
-changes in #14128, which also gives Lemma 9.29 a row unless the library
-has it. The top is handled by a new interpolation lemma that
+*The route: a marked regular level and a scaled top.* How the structure
+inside the handle is joined to the Stein one was weighed in #14240.
+The book's way pulls
+the Stein structure of `θ` back by a diffeomorphism carrying the
+sublevels of `κ 1 ∘ f` to those of `θ` (Lemma 9.29) and joins it to the
+given structure with fixed function (Gray's theorem, Theorem 6.23, and
+Corollary 12.3). It was not taken; the marked regular level below was,
+and it uses neither, so *Not used* stays. Row 19 then delivers the
+conclusion of *The comparison inside the handle* below, which gives
+(a), (b) and (c) of point 2 without `ft t = κ t ∘ f` inside the handle.
+The top is handled by a new interpolation lemma that
 replaces Lemma 12.7 (i): on a regular collar `{c' ≤ f ≤ c''}` with
 `c < c' < c'' < b` and a path of Liouville forms `λ s` whose fields are
 gradient-like for `f`, with `χ` decreasing from `1` at `c'` to `0` at
@@ -16592,9 +16595,8 @@ the same computation. Option (iii) would only move this work into row
 20 and change #13652's design, so it is not taken.
 
 *The interpolation on a regular collar (rows 19l1, 19l2 and 19l,
-#14239).* The lemma that the route above uses at the top of the step;
-both routes still weighed in #14128 need it, so it is designed before
-them. The formula is the one of point 3 of the maintainer's first
+#14239).* The lemma that the route above uses at the top of the step,
+through row 19l3 below. The formula is the one of point 3 of the maintainer's first
 comment on #14209. The path of Liouville forms is given as one smooth
 one-form `Λ` on `ℝ × M`, so that its derivative in the path parameter
 is Tau Ceti's `TauCeti.SmoothForm.timeDeriv`
@@ -16796,6 +16798,249 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   pattern of `isNondegenerate_rescaledForm`, not the definitions.
   `isWeinsteinHomotopy_rescale` runs along `1 - t + t h`, not along this
   family, and is not used. Expected size: 400 lines.
+
+*The comparison inside the handle: the marked regular level (#14240).*
+The two candidates for joining the given structure to a Stein one
+inside the handle, as #14240 names them, and the one taken. Write `m`
+for the marked level, `d` for its path and `D = {f ≤ m}`; the name `r`
+is not used, as it names the scaling in point 2.
+
+1. *Route (i), the book's way.* After step 8 the function is
+   `θ = ψ' ∘ h` near `{θ ≤ c₁}`. To end at `κ 1 ∘ f`, the end structure
+   is pulled back by a diffeomorphism that carries the sublevels of
+   `κ 1 ∘ f` to those of `θ` (Lemma 9.29), and then joined to
+   `(ω, X, f)` with the function fixed (Theorem 6.23 and Corollary
+   12.3). Neither step is in the library or in Tau Ceti.
+   `TauCeti.exists_diffeomorph_sublevel` and
+   `TauCeti.exists_flow_apply_eq_sub`
+   (`Geometry/Manifold/Morse/Deformation.lean`) move the sublevels of
+   one function across a band with no critical point; Lemma 9.29 compares
+   two functions across the critical level of `p`, and near `p` the
+   function is the point model of row 18d, not `κ 1 ∘ f`, so it needs a
+   Morse lemma with parameters too. The map `h` of row 19i2 conjugates
+   the two Liouville flows and carries no sublevel of `f` to one of `θ`.
+   The library's `Geometry/Contact/Gray.lean`, `Moser.lean` and
+   `Family.lean`, and Tau Ceti's Gray files, give isotopies of families
+   of contact structures, which would serve on the regular levels of
+   `κ 1 ∘ f`. Turning them into a homotopy with fixed function on the
+   handle, across the critical level of `p` where the level is singular,
+   is not in them and would be new design. Route (i) gives the strongest
+   conclusion (`ft t = κ t ∘ f`, point 2), and costs these three
+   pieces.
+2. *The marked regular level.* The proposal of the maintainer's second
+   comment on #14209 and its addendum: keep steps 1–9 and rows
+   19i1–19i3, keep one level `m ∈ (f p, b)` regular through them, then
+   move `D` by a diffeotopy onto the sublevels `{F t ≤ d t}` of the
+   path, with `d` going from `m` down to `c₁`, and pull the path back.
+   The top is then interpolated on a collar above `D` (row 19l3, which
+   builds on row 19l). It needs no Lemma 9.29, no Gray theorem and no
+   Morse lemma with parameters, and it reuses every row already built
+   inside the handle.
+
+The marked level is taken: it reuses what exists, and it gives the three
+conclusions (a), (b) and (c) of point 2, which is all that row 20 asks of
+one step; what it does not give, `ft t = κ t ∘ f` inside `D`, no row
+uses. Each step, tested against the rows as they are stated on `main`:
+
+- *The level.* `m` is taken in step 1, in `(f p, b)`; `f` has no
+  critical value in `(f p, b]`, so `m` is regular for `f`. Step 1 also
+  takes `ε < m - f p`, and step 8 takes `c₂ < c₄ < m` for the `c₄` of
+  row 19i4.
+- *Row 18d* (step 2) holds as stated. Every `ft t` maps its `K` into
+  `(f p - ε, f p + ε)`; at `t = 0` this puts `K` inside `{f < m}`, and
+  `m` lies outside the interval, so it is a regular value of every
+  `ft t` by the last conclusion.
+- *Row 18f5* (step 6) holds as stated. Its `C` is mapped into the
+  `ε`-thickening of the image of `Δ`, on which the function of the
+  structure after step 2 is at most `f p`, as `Δ` lies in the stable set
+  of `p`. So again `m` is regular for every function and `C` lies in
+  `{f < m}`.
+- *Row 19i3* (step 8) fails as stated: it keeps the regular values
+  outside `(a, c₄)` for a `c₄` that it chooses. Its proof takes `c₄`
+  from `Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`,
+  where it is `max a' c₂ + 4 * max 0 (c₂ - a') + 1`, which can lie above
+  `m` and above `b`, and then the value `κ (f p)` at `p` can be `m`.
+  Row 19i4 lets the user give `c₄`. With `c₂ < c₄ < m`, and `m` regular
+  for `fE` by the two rows above, `m` is regular for every function of
+  19i3.
+- *Rows 19i1 and 19i2* are used as in step 8 and need no change: they
+  do not see `m`.
+- *The end of step 8.* Its function `F₁` has no critical point but
+  those of `f` (row 18d makes none in its `U`, row 18f5 keeps them, and
+  row 19i3 keeps the field); at `p` its value is `θ p = f p < c₁`, and at
+  the others it is that of `f`, below `a₂` or above `b`. So `[c₁, m]`
+  holds no critical value of `F₁`.
+- *The isotopy (row 19m).* Glue steps 2–8 by `IsWeinsteinHomotopy.trans`
+  at the barriers of *The barriers*, reparametrized by `.comp` to be
+  stationary near both ends, followed by the constant homotopy at the
+  end of step 8; call its functions `F t`. They equal `f` off one
+  compact set. Let `d` be smooth, equal to `m` on the steps and
+  decreasing to `c₁` on the constant piece; by the points above, `d t`
+  is a regular value of `F t` at every time. Row 19m, with the closed set
+  `{f ≤ a''} ∪ criticalPoints 𝓘(ℝ, E) f` for an `a'' > a` with
+  `F t < c₁` on `{f ≤ a''}` at all times (the tube lemma on the compact
+  `{f ≤ a}`, where `F t = f`), on which `F t ≠ d t` by the points
+  above, gives a compactly supported diffeotopy
+  `η` fixed near that set, with `F t ∘ η t = f + (d t - m)` on an open
+  `V` around `{f = m}` and `η t '' D = {F t ≤ d t}`.
+  `IsWeinsteinHomotopy.pullback_diffeotopy` (`Weinstein/Homotopy.lean`)
+  gives the homotopy `(ω̂ t, X̂ t, F̂ t)` of the pullbacks along `η t`;
+  it starts at `(ω, X, f)`, as `η 0` is the identity. On `V` the field
+  `X̂ t` is gradient-like for `f + (d t - m)`, so for `f`.
+- *The top (row 19l3).* Choose `m < c' < c'' < b` with
+  `f ⁻¹' Icc m c''` inside `V` (an open set around a compact level
+  holds a band around it). Then `F̂ t ≤ c'` on `{f ≤ c'}`, as
+  `F̂ t ≤ d t ≤ m` on `D` and `F̂ t = f + (d t - m)` on `V`. Row 19l3,
+  for the Liouville forms
+  `ι_{X̂ s} ω̂ s` and the offset `e t = d t - m ≤ 0`, gives a Weinstein
+  homotopy equal to `(ω̂ t, X̂ t, F̂ t)` on `{f ≤ c'}`, with the function
+  `f + e t * χ (f)` on the collar and equal to `(exp (C t) • ω, X, f)`
+  on `{f ≥ c''}`. This is the homotopy of row 19.
+
+What it ends at, with `G t` its functions: `D = {G t ≤ d t}` at every
+time, since `η t '' D = {F t ≤ d t}` and `G t > d t` on the collar. At
+the end the structure is the Stein structure of `θ ∘ η 1` for the
+pullback of `h^* J'` by `η 1` (`IsSteinStructureOn.pullback`, row 19j) on
+an open set around `D = {G 1 ≤ c₁}`, since `η 1` carries `D` onto
+`{F₁ ≤ c₁} = {θ ≤ c₁}` (row 19i3). Near `{f ≤ a}` nothing moves, so the
+structure and the almost complex structure are those given there. The
+critical points of every `G t` are among those of `f`, since `η` fixes
+them and the collar holds none. `G t` maps `{f ≤ c''}` into `Iic c''`
+and keeps `G t > a` on `{f > a}`.
+
+Against (a), (b) and (c) of point 2:
+
+- (a) The next step takes its `l` and its `a` in `(c₁, c₁ + δ)`, for a
+  `δ > 0` such that `{G 1 ≤ c₁ + δ}` lies in the Stein open set and has
+  no critical value of `G 1` (on the collar `G 1` is an increasing
+  function of `f`, of derivative at least `1`). So it fixes an open set
+  around `D` for good. The `D` of the step across `p_k` is `{f₀ ≤ m_k}`
+  for the function `f₀` that row 20 starts from: the input of that step
+  equals `f₀` above the `c''` of the step before and is below that `c''`
+  elsewhere, and `m_k > f₀ p_k > c''`. These sublevels increase, and
+  they exhaust `M` when the `m_k` tend to infinity, so every compact set
+  is fixed by all steps after some index.
+- (b) On `{f ≥ c''}`, and so near the critical points above `b`, the
+  function and the field are `f` and `X` and the form is
+  `exp (C t) • ω`; the next step's hypotheses hold there, and its Stein
+  germ is the open set around `D`.
+- (c) The path `d`, extended by `m` before the step and by `c₁` after
+  it, is a smooth path of regular values of every function; so are the
+  regular values of `f` below `a` and above `c''`, as constant paths.
+  `IsRegularBarrier` takes such paths; ordering them and making them
+  uniformly cofinal over all steps is row 20's (#13652), as the
+  addendum on #14209 says.
+
+The form is `exp (C t) • ω` above `c''`, as in point 2; inside `D` the
+function is `F t ∘ η t`, not `κ t ∘ f`.
+
+*Volume.* The route needs no volume bound, for any `c₁` in
+`(f p, c₂)`, and in particular none for `c₁` near `f p` (note of the
+review of #14175). The obstruction of *Why steps 8 and 9 do not keep the
+changes below `b`* holds when the form is fixed near a level above the
+Stein sublevel. Here it is not: Stokes on `{f ≤ c''}`, near whose boundary
+the end primitive is `exp C • ι_X ω`, gives
+`vol_{ω_ψ'} {ψ' ≤ c₁} < exp (n * C) * vol_ω {f ≤ c''}` (`η 1` and
+`h` keep the forms, and the collar has positive volume), with `2 * n`
+the real dimension. This is a consequence of row 19l3, whose `C` is only
+asked to bound `|df (Z s)| / df (Y s)` on the collar, not something to
+prove about `ψ'`. As `c₁` decreases to `f p` the left side tends to the
+volume of `{ψ' ≤ f p}`, which is finite, and the companion of row 19l
+gives the `C` for each `c₁`.
+
+*Another integrable structure (note of the review of #14175).* Reason 1
+of *Why steps 8 and 9 do not keep the changes below `b`* forces the end
+function only for the form held fixed with `h^* J'`. In this route the
+form on `D` is the pullback of `ωE` by `η 1`, and nothing is held fixed
+above `D` but up to the factor `exp (C t)`, so neither the form nor the
+integrable structure has to be changed to escape the bound; point 4
+above stands as it is.
+
+*Lemma 12.7 (i) (note of the review of #14234).* The route uses row
+19l3 at the top, not Lemma 12.7, so the design does not rest on item 1
+of *What row 20 needs of one step*, nor on the remark of *Normal forms
+of homotopies* that Lemmas 12.5–12.7 serve only Chapter 14. The book was
+not at hand here either, and no difference between it and either account
+has been shown, so `ERRATA.md` gets no entry; item 1 stays marked as
+coming from the maintainer's comment.
+
+- **Row 19i4** (refactor; `Handle/Homotopy/Function.lean` and
+  `Analysis/SpecialFunctions/SmoothTransition/Basic.lean`). Two
+  statements take as an argument the level they now return.
+  `Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos` takes
+  `b` with `a' < b` and `c < b`, and gives `κ` equal to the identity on
+  `Iic a` and on `Ici b`, with `0 < deriv κ` and `c ≤ κ y` for
+  `a' ≤ y`: on `[a', b]`, `κ` can be any smooth increasing path from a
+  value at least `c` up to `b` that is flat to the identity at `b`, and
+  the present construction, which takes `b` large to keep the derivative
+  above `1 / 2`, is one case. And
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`
+  takes `c₄` with `c₂ < c₄` and concludes
+  `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ → ∀ t,
+  IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c` in place of the `∃ c₄`; its
+  proof passes `c₄` to the first. Each has no other user. Expected
+  size: 100 lines.
+- **Row 19m** (`Geometry/Manifold/Morse/SublevelIsotopy.lean`). A
+  regular sublevel moved along a family of functions by a diffeotopy.
+  For `M` Hausdorff and boundaryless over a finite-dimensional `E`:
+
+  ```lean
+  theorem exists_diffeotopy_comp_eq_add_of_isRegularValue
+      {F : ℝ → M → ℝ} (hF : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) ∞ fun p : ℝ × M ↦ F p.1 p.2)
+      (hF₀ : IsProperMap (F 0)) {K : Set M} (hK : IsCompact K)
+      (hFK : ∀ t ∈ Icc (0 : ℝ) 1, EqOn (F t) (F 0) Kᶜ) {d : ℝ → ℝ} (hd : ContDiff ℝ ∞ d)
+      (hreg : ∀ t ∈ Icc (0 : ℝ) 1, IsRegularValue I 𝓘(ℝ) (F t) (d t))
+      {A : Set M} (hA : IsClosed A) (hAd : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ A, F t x ≠ d t) :
+      ∃ η : Diffeotopy I ∞ M, (∃ C, IsCompact C ∧ ∀ t, ∀ x ∉ C, η (t, x) = x) ∧
+        (∃ V ∈ 𝓝ˢ A, ∀ t, ∀ x ∈ V, η (t, x) = x) ∧
+        (∃ V ∈ 𝓝ˢ (F 0 ⁻¹' {d 0}), ∀ t : unitInterval, ∀ x ∈ V,
+          F t (η (t, x)) = F 0 x + (d t - d 0)) ∧
+        ∀ t : unitInterval, η.timeSlice t '' (F 0 ⁻¹' Iic (d 0)) = F t ⁻¹' Iic (d t)
+  ```
+
+  The family is over `ℝ`, as Tau Ceti's time-dependent flows are; row
+  19 extends a homotopy that is stationary near both ends by constants.
+  Proof: the set of `(t, x)`, `t ∈ [0, 1]`, with `|F t x - d t| ≤ δ` is
+  compact (`F t = F 0` off `K`, and `F 0` is proper), and for `δ` small
+  it holds no critical point and misses `A` (`hreg`, `hAd`, compactness).
+  Near it take a vertical field `W t` with `d (F t) (W t) = 1`, as in
+  the proof of Tau Ceti's `exists_vectorField_mvfderiv_eq_neg_one`
+  with the time as a parameter, and the time-dependent field
+  `Y t = (d' t - ∂_t F t) • W t`, cut off to a compact set near the band.
+  Tau Ceti's `timeDependentFlowDiffeotopy`
+  (`Geometry/Diffeomorphism/Diffeotopy/Flow.lean`) runs it; its
+  suspension is complete since the field vanishes off a compact set.
+  Along an orbit where the cut-off is `1`, `F t - d t` is constant, which
+  gives the third conclusion; it also shows that an orbit meets the
+  moving level `{F t = d t}` only if it starts on `{F 0 = d 0}`, so the
+  sign of `F t - d t` is constant along orbits, which gives the last.
+  The building issue searches Tau Ceti's `Morse/` and `Diffeotopy/` for
+  this first. Expected size: 350 lines.
+- **Row 19l3** (`Handle/Homotopy/Collar.lean`). Row 19l above a
+  homotopy whose function moves by a constant on the collar. Its inputs
+  are those of row 19l, with `hY` and `hΛ` replaced by a Weinstein
+  homotopy `hH : IsWeinsteinHomotopy ωt Xt Ft` starting at
+  `(ω, X, f)` whose Liouville forms are the slices of `Λ`
+  (`∀ s : unitInterval, ∀ x, (λ s).val x = RoughForm.interior (Xt s) (ωt s).val x`),
+  a smooth `e : unitInterval → ℝ` with `e 0 = 0` and `e ≤ 0`, an open
+  `V ⊇ f ⁻¹' Icc c' c''` with `Ft t = f + e t` on `V`, and
+  `Ft t x ≤ c'` wherever `f x ≤ c'`. Then `hnd` holds everywhere, and
+  `hY` on `V`, as `Xt s` is gradient-like for `f + e s` there. Its
+  conclusion is `IsWeinsteinHomotopy` of the forms and fields of row 19l
+  with the functions `G t`, equal to `Ft t` on `{f ≤ c'}` and to
+  `f + e t * χ (f)` elsewhere (smooth, since on `V` both are
+  `f + e t * χ (f)`), with the values of row 19l on `{f ≥ c''}` and those of
+  `hH` on `{f ≤ c'}`. Steps 1–4 and 6 of row 19l hold as written, since
+  they read the path only through `hnd` and through `hY` and `hC` on the
+  collar. Step 5 changes: on `{f < c'}` the field is `Xt t`, gradient-like
+  for `Ft t = G t`; on the collar `G t` is `y ↦ y + e t * χ y` composed
+  with `f`, whose derivative `1 + e t * χ'` is at least `1`, and `df` is
+  positive on the field (row 19l2's companion); above `c''` it is
+  `(X, f)`. The barrier is the tail above `c''` of that of
+  `IsWeinsteinHomotopy.refl hW`, since `G t ≤ c''` on `{f ≤ c''}` and
+  `G t = f` above. The companion of row 19l, whose proof reads `hY` only
+  on the collar, is stated with `hY` on an open set around the collar,
+  so that it serves both rows. Expected size: 250 lines.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
 with the list of where it agrees with what, are row 19k
@@ -19247,6 +19492,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19l1 | The exterior derivative of the slice of a family along a function | `SmoothFamily/Graph.lean` | — | 150 |
 | 19l2 | A nondegenerate alternating form plus a decomposable one | `LinearAlgebra/BilinearForm/Nondegenerate.lean` | — | 120 |
 | 19l | Interpolating Liouville forms on a regular collar, ending at a constant multiple | `Handle/Homotopy/Collar.lean` | 19l1, 19l2 | 400 |
+| 19l3 | Interpolating on a regular collar above a homotopy whose function moves by a constant there | `Handle/Homotopy/Collar.lean` | 19l | 250 |
+| 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
+| 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19k | 450 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
