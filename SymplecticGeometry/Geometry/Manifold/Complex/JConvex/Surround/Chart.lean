@@ -27,6 +27,7 @@ import SymplecticGeometry.Analysis.Calculus.Jet.LocalInverse
 import SymplecticGeometry.Analysis.Calculus.Jet.Sub
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
+import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
