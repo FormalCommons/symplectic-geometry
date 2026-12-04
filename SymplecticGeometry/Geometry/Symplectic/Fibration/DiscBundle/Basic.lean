@@ -448,7 +448,7 @@ private theorem mpullback_prodMap_realLine_momentPairing :
   refine SmoothBundleForm.ext_eval₁ fun p w ↦ ?_
   rw [momentPairing_apply, SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply,
     SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
-  simp [toSpanSingleton_circleLieGenerator_apply, realLine_apply]
+  simp [smul_circleLieGeneratorModel, realLine_apply]
   field_simp
 
 variable (Q k) in
