@@ -170,7 +170,7 @@ of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ =
 connection form exactly when `α` is a circle connection form. -/
 theorem isConnectionForm_mapCoeff_iff :
     IsConnectionForm (SmoothForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
         α) ↔
       IsCircleConnectionForm α := by
   have hinj := SmoothForm.mapCoeff_injective (I := IB.prod (𝓡 1))
@@ -178,12 +178,10 @@ theorem isConnectionForm_mapCoeff_iff :
   have hpull (z : Circle) :
       (SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
         (contMDiff_const_smul (op z)) (SmoothForm.mapCoeff
-          (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-            circleLieGenerator) α) =
+          (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α) =
         SmoothForm.mapCoeff (F := EuclideanSpace ℝ (Fin 1)) (G := EuclideanSpace ℝ (Fin 1))
           (adjointContinuousLinearMap (I := 𝓡 1) z⁻¹) (SmoothForm.mapCoeff
-          (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
-            circleLieGenerator) α)) ↔
+          (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)) ↔
       SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
         (contMDiff_const_smul (op z)) α = α := by
     -- Tau Ceti states the triviality of `Ad` as the identity of `GroupLieAlgebra (𝓡 1) Circle`; the
@@ -194,12 +192,11 @@ theorem isConnectionForm_mapCoeff_iff :
           adjointContinuousLinearMap_eq_id z⁻¹,
       SmoothForm.mapCoeff_id, LinearMap.id_apply, hinj.eq_iff]
   have hval (x : ManifoldTotalSpace Circle P) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-          (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α).val x
+      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α).val x
         ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] =
         α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] • circleLieGenerator := by
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply]
-    exact toSpanSingleton_circleLieGenerator_apply _
+    exact ContinuousLinearMap.toSpanSingleton_apply _ _ _
   refine ⟨fun hA ↦ ⟨fun z ↦ (hpull z).mp (hA.mpullback_op_smul z), fun x ↦ ?_⟩,
     fun hα ↦ IsConnectionForm.of_mpullback_op_smul (fun x ξ ↦ ?_)
       fun g ↦ (hpull g).mpr (hα.mpullback_op_smul g)⟩
@@ -232,7 +229,7 @@ theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionFor
           (ξ := circleLieGenerator) (GroupLieAlgebra.bracketL_self _), SmoothForm.coe_mapCoeff,
         RoughForm.mapCoeff_apply] at h
       -- `h` reads `α ξ₀` in the model space; turn it into `c • ξ₀` in the Lie algebra.
-      exact (smul_eq_zero.mp ((toSpanSingleton_circleLieGenerator_apply _).symm.trans h))
+      exact (smul_eq_zero.mp ((ContinuousLinearMap.toSpanSingleton_apply _ _ _).symm.trans h))
         |>.resolve_right circleLieGenerator_ne_zero)
 
 /-- The **curvature** of a connection form `α` on a principal `Circle`-bundle over `B`: the unique
@@ -294,8 +291,7 @@ theorem IsCircleConnectionForm.add_mpullback (hα : IsCircleConnectionForm α)
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a) := by
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).add_mpullback_proj
-    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) a)
+    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) a)
   rw [SmoothForm.mpullback_mapCoeff, ← map_add] at h
   -- `h` pulls back along Tau Ceti's `ManifoldTotalSpace.proj Circle P`, which is the map underlying
   -- `projContMDiffMap` by definition.
@@ -315,7 +311,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
   -- `r ↦ r ξ₀` is `circleLieGeneratorEquiv`, whose inverse `L` is a left inverse of it.
   set L := (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
   have hL' : L.comp (ContinuousLinearMap.toSpanSingleton ℝ
-      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) = ContinuousLinearMap.id ℝ ℝ := by
+      circleLieGeneratorModel) = ContinuousLinearMap.id ℝ ℝ := by
     rw [← coe_circleLieGeneratorEquiv, ContinuousLinearEquiv.coe_symm_comp_coe]
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
@@ -326,7 +322,7 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     -- As in `add_mpullback`, `ManifoldTotalSpace.proj Circle P` is the map of `projContMDiffMap`.
     exact h
   · suffices h : SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-        (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) a' = a by
+        circleLieGeneratorModel) a' = a by
       rw [← h, SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply]
     refine huniq _ ?_
     beta_reduce

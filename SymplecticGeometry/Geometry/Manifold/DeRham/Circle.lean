@@ -418,7 +418,7 @@ theorem circleAngularForm_one_circleLieGenerator :
 `ξ₀ = circleLieGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. -/
 theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1) z) :
     (leftMaurerCartanForm (𝓡 1) Circle).val z ![v] =
-      ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator
+      ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel
         (circleAngularForm z ![v]) := by
   obtain ⟨ξ, rfl⟩ := exists_mulInvariantVectorField_eq (I := 𝓡 1) (G := Circle) v
   obtain ⟨c, rfl⟩ :=
@@ -428,13 +428,13 @@ theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1
   rw [mpullback_apply_one, ← GroupLieAlgebra.mulInvariantVectorField_apply, mul_one] at hL
   rw [leftMaurerCartanForm_apply_mulInvariantVectorField, hL,
     ContinuousAlternatingMap.vecCons_smul, circleAngularForm_one_circleLieGenerator, smul_eq_mul,
-    mul_one, toSpanSingleton_circleLieGenerator_apply, smul_circleLieGeneratorModel]
+    mul_one, ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel]
 
 /-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` with coefficients mapped
 into the Lie algebra by `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`. -/
 theorem mapCoeff_toSpanSingleton_circleAngularForm :
     RoughForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
         circleAngularForm =
       (leftMaurerCartanForm (𝓡 1) Circle).val := by
   ext z v

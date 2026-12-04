@@ -440,8 +440,7 @@ private theorem mpullback_prodMap_realLine_momentPairing :
         (contMDiff_id.prodMap (realLine k).contMDiff)
         (momentPairing (PowerModel.momentMap k)
           (PowerModel.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
-          (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-            (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)) =
+          (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)) =
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
   rw [mpullback_prodMap_id_momentPairing (realLine k).contMDiff]
