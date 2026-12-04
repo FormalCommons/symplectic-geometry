@@ -45,12 +45,12 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.isSemibasic_projContMDiffMap_iff`: whether a form is semibasic for
   `projContMDiffMap n` (`TauCeti.RoughForm.IsSemibasic`) does not depend on `n`.
 * `TauCeti.ManifoldTotalSpace.isSubmersion_projContMDiffMap`: the projection is a submersion.
-* `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk`: a section is a right inverse
+* `TauCeti.ManifoldTotalSpace.proj_comp_homeomorph_mk`: a section is a right inverse
   of the projection.
 * `TauCeti.ManifoldTotalSpace.zeroSection`: the zero section of a vector bundle, as a map into
   the charted total space, with `TauCeti.ManifoldTotalSpace.contMDiff_zeroSection` and
-  `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_zeroSection`: it is a `C^n` section.
-* `TauCeti.ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift`: the canonical map
+  `TauCeti.ManifoldTotalSpace.proj_comp_zeroSection`: it is a `C^n` section.
+* `TauCeti.ManifoldTotalSpace.proj_comp_pullbackLift`: the canonical map
   `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that of `E` covers `f`.
 * `TauCeti.ManifoldTotalSpace.exists_contMDiffOn_section`: over a neighbourhood of every point of
   the base there is a `C^n` local section, the inverse of a trivialization at a constant fibre
@@ -144,10 +144,11 @@ theorem isSubmersion_projContMDiffMap [IsManifold IB n B] [IsManifold IF n F]
   rw [coe_projContMDiffMap]
   exact isSubmersion_proj n F E IB IF
 
+omit [TopologicalSpace B] [∀ b, TopologicalSpace (E b)] [TopologicalSpace F] [FiberBundle F E] in
 /-- A section `τ` of a fibre bundle, read as a map into the charted total space, is a right
 inverse of the projection: `π ∘ τ = id`. -/
-theorem projContMDiffMap_comp_homeomorph_mk (τ : ∀ b, E b) :
-    projContMDiffMap n F E IB IF ∘ (fun b ↦ homeomorph F E ⟨b, τ b⟩) = id :=
+theorem proj_comp_homeomorph_mk (τ : ∀ b, E b) :
+    proj F E ∘ (fun b ↦ homeomorph F E ⟨b, τ b⟩) = id :=
   funext fun b ↦ by simp
 
 /-- A section `τ` of a fibre bundle, differentiable at `x` as a map into the charted total space, is
@@ -157,9 +158,8 @@ theorem mfderiv_proj_mfderiv_section_apply {τ : ∀ b, E b} {x : B}
     (v : TangentSpace IB x) :
     mfderiv (IB.prod IF) IB (proj F E) (homeomorph F E ⟨x, τ x⟩)
         (mfderiv IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x v) = v := by
-  rw [← mfderiv_comp_apply x (mdifferentiableAt_proj _) hτ,
-    ← coe_projContMDiffMap (n := 0) (IB := IB) (IF := IF), projContMDiffMap_comp_homeomorph_mk,
-    mfderiv_id, ContinuousLinearMap.id_apply]
+  rw [← mfderiv_comp_apply x (mdifferentiableAt_proj _) hτ, proj_comp_homeomorph_mk, mfderiv_id,
+    ContinuousLinearMap.id_apply]
 
 variable (n F E IB IF) in
 /-- **Local sections of a fibre bundle.** Over an open neighbourhood of every point of the base
@@ -201,16 +201,16 @@ theorem homeomorph_symm_zeroSection [∀ b, Zero (E b)] (b : B) :
     (homeomorph F E).symm (zeroSection F E b) = Bundle.zeroSection F E b := by
   simp [zeroSection_def]
 
+variable {F E} in
+/-- The zero section is a section: its composite with the projection is the identity. -/
+theorem proj_comp_zeroSection [∀ b, Zero (E b)] :
+    proj F E ∘ zeroSection F E = id :=
+  funext fun b ↦ by simp [zeroSection_def]
+
 variable {n : ℕ∞ω} {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
   {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
   [∀ b, TopologicalSpace (E b)] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiberBundle F E]
-
-variable {F E} in
-/-- The zero section is a section: its composite with the projection is the identity. -/
-theorem projContMDiffMap_comp_zeroSection [∀ b, Zero (E b)] :
-    projContMDiffMap n F E IB 𝓘(𝕜, F) ∘ zeroSection F E = id :=
-  funext fun b ↦ by simp [zeroSection_def]
 
 variable (𝕜 IB) in
 /-- The zero section of a `C^n` vector bundle is `C^n` as a map into the charted total space. -/
@@ -227,25 +227,17 @@ end ZeroSection
 
 section PullbackLift
 
-variable {n : ℕ∞ω} {𝕜 B B' F : Type*} {E : B → Type*} [NontriviallyNormedField 𝕜]
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
-  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
-  {EB' : Type*} [NormedAddCommGroup EB'] [NormedSpace 𝕜 EB'] {HB' : Type*} [TopologicalSpace HB']
-  {IB' : ModelWithCorners 𝕜 EB' HB'} [TopologicalSpace B'] [ChartedSpace HB' B']
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF] {HF : Type*}
-  [TopologicalSpace HF] {IF : ModelWithCorners 𝕜 EF HF} [TopologicalSpace F] [ChartedSpace HF F]
-  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
-  {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
+variable {B B' F : Type*} {E : B → Type*} [TopologicalSpace B'] [TopologicalSpace (TotalSpace F E)]
 
 /-- The canonical map `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that
 of `E` covers `f`. -/
-theorem projContMDiffMap_comp_pullbackLift [∀ b, Nonempty (E b)] :
-    projContMDiffMap n F E IB IF ∘
-        (fun q : ManifoldTotalSpace F ((f : B' → B) *ᵖ E) ↦
-          homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm q))) =
-      f ∘ projContMDiffMap n F ((f : B' → B) *ᵖ E) IB' IF := by
+theorem proj_comp_pullbackLift (f : B' → B) :
+    proj F E ∘
+        (fun q : ManifoldTotalSpace F (f *ᵖ E) ↦
+          homeomorph F E (Pullback.lift f ((homeomorph F (f *ᵖ E)).symm q))) =
+      f ∘ proj F (f *ᵖ E) := by
   funext q
-  obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F ((f : B' → B) *ᵖ E)).surjective q
+  obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F (f *ᵖ E)).surjective q
   simp
 
 end PullbackLift
@@ -293,8 +285,7 @@ theorem mpullback_mpullback_proj_apply {n : ℕ∞ω} (a : RoughForm IB B G k) {
     TauCeti.mpullback IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩)
         (TauCeti.mpullback (IB.prod IF) IB (projContMDiffMap n F E IB IF) a) x = a x := by
   rw [coe_projContMDiffMap, ← mpullback_comp_at hτ (mdifferentiableAt_proj _),
-    ← coe_projContMDiffMap (n := n) (IB := IB) (IF := IF), projContMDiffMap_comp_homeomorph_mk,
-    mpullback_id]
+    proj_comp_homeomorph_mk, mpullback_id]
 
 /-- The pull-back of `α + π^* a` along a section `τ` of a fibre bundle, differentiable at `x` as a
 map into the charted total space, is `τ^* α + a` at `x`. -/
