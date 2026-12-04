@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
+public import SymplecticGeometry.Topology.Order.Sublevel
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 
@@ -40,7 +41,6 @@ hypotheses.
 
 ## Main results
 
-* `SymplecticGeometry.IsWeinsteinStructure.sublevelOpens`: the open sublevel `{f < c}`.
 * `SymplecticGeometry.IsWeinsteinStructure.one_add_mvfderiv_log_deriv_comp_pos` and
   `SymplecticGeometry.IsWeinsteinStructure.surjOn_add_log_deriv_comp_flow`: the hypotheses of the
   time change on `0 < 1 + dτ(X)` and on the reparametrizations of the orbits.
@@ -55,9 +55,9 @@ hypotheses.
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Remark 11.16, for the reparametrization by a convex function blowing up at a level. The use of
-  a time change by `log (κ' ∘ f)` at the end of a Weinstein manifold follows the maintainer's
-  addendum to the proposal on issue #14209 of this repository,
+  Remark 11.16, for the reparametrization by a convex function blowing up at a level. This file
+  is a step of the plan in the maintainer's addendum to the proposal on issue #14209 of this
+  repository,
   <https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 -/
 
@@ -80,20 +80,6 @@ variable (hW : IsWeinsteinStructure ω X f) {κ : ℝ → ℝ} {l c : ℝ}
   (hmono : MonotoneOn (deriv κ) (Iio c)) (hκc : Tendsto (deriv κ) (𝓝[<] c) atTop)
   (hcrit : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l)
 
-/-- The open sublevel `{f < c}` of the function of a Weinstein structure. -/
-noncomputable def sublevelOpens (c : ℝ) : TopologicalSpace.Opens M :=
-  ⟨f ⁻¹' Iio c, isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous⟩
-
-omit [T2Space M] in
-@[simp]
-theorem coe_sublevelOpens (c : ℝ) : (hW.sublevelOpens c : Set M) = f ⁻¹' Iio c :=
-  (rfl)
-
-omit [T2Space M] in
-@[simp]
-theorem mem_sublevelOpens {c : ℝ} {x : M} : x ∈ hW.sublevelOpens c ↔ f x < c :=
-  Iff.rfl
-
 /-! ### The time `τ = log (κ' ∘ f)` -/
 
 section Time
@@ -103,18 +89,20 @@ include hW hκ hκl hmono
 omit [T2Space M] in
 /-- The time `log (κ' ∘ f)` is smooth on `{f < c}`. -/
 theorem contMDiffOn_log_deriv_comp :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (fun x ↦ Real.log (deriv κ (f x))) (hW.sublevelOpens c) :=
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (fun x ↦ Real.log (deriv κ (f x)))
+      (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :=
   ((hκ.deriv_of_isOpen isOpen_Iio (by simp)).log fun _ ht ↦
     (zero_lt_one.trans_le (one_le_deriv_of_monotoneOn_deriv
       (hκ.differentiableOn (by simp)) hκl hmono ht)).ne').contMDiffOn.comp
-    hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hx ↦ hx
+    hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hx ↦ (Continuous.mem_sublevelOpens _).1 hx
 
 omit [T2Space M] in
 /-- The time `log (κ' ∘ f)` is differentiable at each point of `{f < c}`. -/
 theorem mdifferentiableAt_log_deriv_comp {x : M} (hx : f x < c) :
     MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun x ↦ Real.log (deriv κ (f x))) x :=
   ((hW.contMDiffOn_log_deriv_comp hκ hκl hmono).contMDiffAt
-    ((hW.sublevelOpens c).isOpen.mem_nhds hx)).mdifferentiableAt (by simp)
+    ((hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c).isOpen.mem_nhds
+      (Continuous.mem_sublevelOpens _ |>.2 hx))).mdifferentiableAt (by simp)
 
 /-- At each point `y` of `{f < c}`, the time `τ = log (κ' ∘ f)` satisfies `0 < 1 + dτ(X)`:
 `dτ(X)` is the derivative of `τ` along the orbit of `y`, where `τ` is nondecreasing, as `f` is
@@ -150,13 +138,8 @@ theorem surjOn_add_log_deriv_comp_flow (hcrit : criticalPoints 𝓘(ℝ, E) f �
   -- The backward orbit of `x` enters `{f < c}`, as no critical point lies in `Icc l (f x)`.
   have hK : {z | f z ≤ l} ∪ ⋃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l (f x),
       hW.flow.stableSet p ⊆ {z | f z - c < 0} := by
-    -- `l < c`, as `κ' = 1` on `(-∞, l]` and `κ' → ∞` at `c`.
-    have hlc : l < c := by
-      by_contra! hcl
-      obtain ⟨t, ht, ht'⟩ := ((hκc.eventually_gt_atTop 1).and self_mem_nhdsWithin).exists
-      exact ht.ne' (deriv_eq_one_of_forall_le_eq_self
-        ((hκ.differentiableOn (by simp)).differentiableAt (Iio_mem_nhds ht')) hκl
-        (ht'.le.trans hcl))
+    have hlc : l < c :=
+      lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc
     rintro z (hz | hz)
     · simp only [mem_ofPred_eq] at hz ⊢
       linarith
@@ -201,12 +184,13 @@ theorem surjOn_add_log_deriv_comp_flow (hcrit : criticalPoints 𝓘(ℝ, E) f �
     have := Real.log_nonneg (hone (hall _ (le_max_left s₁ y)))
     linarith [le_max_right s₁ y]
   -- The intermediate value theorem between `s₁` and `s₂`.
-  have hsub : MapsTo (fun s ↦ hW.flow s x) (Icc s₁ s₂) (hW.sublevelOpens c) :=
-    fun s hs ↦ (hmonof hs.2).trans_lt hs₂
+  have hsub : MapsTo (fun s ↦ hW.flow s x) (Icc s₁ s₂)
+      (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :=
+    fun s hs ↦ Continuous.mem_sublevelOpens _ |>.2 ((hmonof hs.2).trans_lt hs₂)
   obtain ⟨s, hs, hGs⟩ := intermediate_value_Icc hs₁₂
     (continuousOn_id.add ((hW.contMDiffOn_log_deriv_comp hκ hκl hmono).continuousOn.comp
       (hW.isMIntegralCurve_flow x).continuous.continuousOn hsub)) ⟨hG₁.le, hG₂⟩
-  exact ⟨s, hsub hs, hGs⟩
+  exact ⟨s, (Continuous.mem_sublevelOpens _).1 (hsub hs), hGs⟩
 
 end Time
 
@@ -222,29 +206,37 @@ include hW hκ hκl hmono hκc hcrit
 and tending to `∞` at `c` from the left. Then the time change `x ↦ Φ (log (κ' (f x))) x` is a
 smooth diffeomorphism from `{f < c}` onto `M` (`sublevelTimeChangeDiffeomorph_apply`). -/
 noncomputable def sublevelTimeChangeDiffeomorph :
-    hW.sublevelOpens c ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M :=
+    hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+      ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M :=
   globalFlowTimeChangeOpensDiffeomorph hW.isCompleteVectorField le_top hW.contMDiff_field
     (hW.contMDiffOn_log_deriv_comp hκ hκl hmono)
-    (fun _ hy ↦ hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hy)
+    (fun _ hy ↦ hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono
+      ((Continuous.mem_sublevelOpens _).1 hy))
     (fun x ↦ by
+      simp only [Continuous.mem_sublevelOpens]
       rw [← hW.flow_def]
       exact ((IsLowerSet.Iio c).preimage (hW.monotone_comp_flow x)).ordConnected)
     (fun x ↦ by
+      simp only [Continuous.mem_sublevelOpens]
       rw [← hW.flow_def]
       exact hW.surjOn_add_log_deriv_comp_flow hκ hκl hmono hκc hcrit x)
 
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` moves `x` along the flow for the time
 `log (κ' (f x))`. -/
-theorem sublevelTimeChangeDiffeomorph_apply (x : hW.sublevelOpens c) :
+@[simp]
+theorem sublevelTimeChangeDiffeomorph_apply
+    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
     hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit x =
       hW.flow (Real.log (deriv κ (f x))) x := by
   rw [sublevelTimeChangeDiffeomorph, globalFlowTimeChangeOpensDiffeomorph_apply, flow_def]
 
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
-theorem sublevelTimeChangeDiffeomorph_apply_of_le (x : hW.sublevelOpens c) (hx : f x ≤ l) :
+theorem sublevelTimeChangeDiffeomorph_apply_of_le
+    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) (hx : f x ≤ l) :
     hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit x = x := by
   rw [sublevelTimeChangeDiffeomorph_apply, deriv_eq_one_of_forall_le_eq_self
-    ((hκ.differentiableOn (by simp)).differentiableAt (Iio_mem_nhds x.property)) hκl hx,
+    ((hκ.differentiableOn (by simp)).differentiableAt
+      (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
 end Diffeomorph

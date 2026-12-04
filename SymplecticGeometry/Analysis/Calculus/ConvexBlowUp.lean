@@ -29,6 +29,8 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
   `SymplecticGeometry.one_le_deriv_of_monotoneOn_deriv`, `SymplecticGeometry.monotoneOn_log_deriv`:
   for a reparametrization that is the identity on `(-∞, l]` with `κ'` nondecreasing on
   `(-∞, c)`, `κ' = 1` on `(-∞, l]`, `κ' ≥ 1` and `log ∘ κ'` nondecreasing on `(-∞, c)`.
+* `SymplecticGeometry.lt_of_forall_le_eq_self_of_tendsto_deriv`: a `κ` differentiable on
+  `(-∞, c)` and the identity on `(-∞, l]`, with `κ' → ∞` at `c` from the left, has `l < c`.
 
 ## Construction
 
@@ -147,6 +149,16 @@ theorem deriv_eq_one_of_forall_le_eq_self {κ : ℝ → ℝ} {l t : ℝ} (hκ : 
     (hκl : ∀ s ≤ l, κ s = s) (ht : t ≤ l) : deriv κ t = 1 :=
   (uniqueDiffWithinAt_Iic t).eq_deriv _ hκ.hasDerivAt.hasDerivWithinAt <|
     (hasDerivWithinAt_id t _).congr (fun s hs ↦ hκl s (hs.trans ht)) (hκl t ht)
+
+/-- If `κ` is differentiable on `(-∞, c)` and the identity on `(-∞, l]`, and `κ' → ∞` at `c` from
+the left, then `l < c`. -/
+theorem lt_of_forall_le_eq_self_of_tendsto_deriv {κ : ℝ → ℝ} {l c : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hκc : Tendsto (deriv κ) (𝓝[<] c) atTop) : l < c := by
+  by_contra! hcl
+  obtain ⟨t, ht, ht'⟩ := ((hκc.eventually_gt_atTop 1).and self_mem_nhdsWithin).exists
+  exact ht.ne' (deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds ht')) hκl
+    (ht'.le.trans hcl))
 
 /-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
 on `(-∞, c)`, then `κ' ≥ 1` on `(-∞, c)`. -/
