@@ -69,16 +69,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 
 omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- **The differential of a function read through the chart along a disc kills the complementary
-directions at the core.** Let `Φ : ℂᵏ × ℂᵐ → M` be a smooth partial diffeomorphism holomorphic to
-some order along the core `ι₀ (ℝᵏ)`, for the model disc `ι₀ = modelDisc k m`. Let `ψ : M → ℝ` be
+directions at the core.** Let `Φ : ℂᵏ × ℂᵐ → M` be a smooth partial diffeomorphism whose source
+contains the core point `ι₀ z`, for the model disc `ι₀ = modelDisc k m`. Let `ψ : M → ℝ` be
 equal near `Φ (ι₀ z)` to `g ∘ modelHandle k m a b ∘ Φ.symm`, for `g : ℝ → ℝ` differentiable at
 the value of the model handle function at `ι₀ z`. Then the differential of `ψ` at `Φ (ι₀ z)`
 vanishes on the image of `iℝᵏ × ℂᵐ`, the kernel of `modelDiscProj k m`, under the differential
 of `Φ` at `ι₀ z`. -/
-theorem mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero {N : ℕ}
+theorem mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero
     {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
-    (hΦ : IsHolomorphicToOrderAlongCore N Φ) {z : EuclideanSpace ℝ (Fin k)} {ψ : M → ℝ}
+    {z : EuclideanSpace ℝ (Fin k)} (hsrc : modelDisc k m z ∈ Φ.source) {ψ : M → ℝ}
     {g : ℝ → ℝ} {a b : ℝ} (hg : DifferentiableAt ℝ g (modelHandle k m a b (modelDisc k m z)))
     (hψg : ψ =ᶠ[𝓝 (Φ (modelDisc k m z))] g ∘ modelHandle k m a b ∘ Φ.symm) :
     ∀ n ∈ (LinearMap.ker (modelDiscProj k m).toLinearMap).map
@@ -86,7 +86,6 @@ theorem mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero {N : ℕ}
           (modelDisc k m z)).toLinearMap,
       mvfderiv 𝓘(ℝ, E) ψ (Φ (modelDisc k m z)) n = 0 := by
   set p₀ := modelDisc k m z
-  have hsrc : p₀ ∈ Φ.source := hΦ.range_modelDisc_subset_source ⟨z, rfl⟩
   have hΨd : DifferentiableAt ℝ (modelHandle k m a b) p₀ :=
     (contDiff_modelHandle (n := 1) a b).differentiable one_ne_zero p₀
   rintro _ ⟨n, hn, rfl⟩
@@ -131,7 +130,8 @@ theorem dCLiouvilleField_mem_map_mfderiv_range_modelDisc {N : ℕ}
     (Φ.isInvertible_mfderiv (by simp) (hΦ.range_modelDisc_subset_source hp₀)).surjective
     isCompl_range_modelDisc_ker_modelDiscProj.codisjoint
   refine dCLiouvilleField_mem_of_codisjoint hψ hTN
-    (mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero hΦ (hg.differentiableAt two_ne_zero) hψg) ?_
+    (mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero (hΦ.range_modelDisc_subset_source hp₀)
+      (hg.differentiableAt two_ne_zero) hψg) ?_
   -- `ω_ψ(u, J n) = 4 Re L_ψ(u, n)`, and at a core point the chart carries the Levi form.
   rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩ _ ⟨n, hn, rfl⟩
   rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,

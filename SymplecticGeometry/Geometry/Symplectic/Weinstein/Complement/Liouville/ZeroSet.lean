@@ -172,12 +172,14 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
           (fun p ↦ Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))
           (fun p ↦ s (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))) (φ, 0)) =
       TotalSpace.mk' (PowerModel k)
-        ((ι.toContMDiffMap : _ → M) ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        ((ι.toContMDiffMap : _ → M) (ManifoldTotalSpace.proj _ _ φ))
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ ι.toContMDiffMap ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
-          (√(c ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) •
+          (F := PowerModel k) ℂ ι.toContMDiffMap (ManifoldTotalSpace.proj _ _ φ)
+          (√(c (ManifoldTotalSpace.proj _ _ φ)) •
             ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) := by
     obtain ⟨⟨z, φ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
+    -- The fibre point depends on the base point: expose both to rewrite them together.
+    unfold ManifoldTotalSpace.proj
     rw [Homeomorph.symm_apply_apply]
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk hα hσ hc hασ
       D hs hdom hE hc0 (by exact hΦ) z φ
@@ -210,7 +212,7 @@ of `PowerBundle P k` whose derivative for a covariant derivative `D` has, at eac
 complex-antilinear part smaller than its complex-linear part, for the metric of `(σ, J)`. Let `Z`
 be its zero set, modelled on `E'` with `dim E' + 2 = dim E`, with inclusion `ι`, and `S` the
 bundle of unitary frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, with
-projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Let `U` be a
+projection `π v = ManifoldTotalSpace.proj _ _ v` to `Z`. Let `U` be a
 neighbourhood of `Z` and `ε > 0`. Then there is a function `h : M → ℝ`, smooth on the complement
 `nonzeroOpens hs` of `Z` (`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), such
 that
@@ -281,7 +283,7 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         (𝓘(ℝ, E').prod (𝓡 1))
         fun φ : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ↦
-          ι ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj := by
+          ι (ManifoldTotalSpace.proj _ _ φ) := by
   intro ι
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom

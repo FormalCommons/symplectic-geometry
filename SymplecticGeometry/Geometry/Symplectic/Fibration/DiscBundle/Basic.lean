@@ -303,7 +303,7 @@ theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
     SmoothForm.mpullback_mpullback]
   -- The fibre inclusion followed by the projection is constant.
   rw [SmoothForm.mpullback_congr _ contMDiff_const (by funext z; simp :
-      _ = fun _ : PowerModel k ↦ ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj),
+      _ = fun _ : PowerModel k ↦ ManifoldTotalSpace.proj Circle Q q),
     SmoothForm.mpullback_const]
 
 /-- The pull-back of the model form to `Q × ℂ` along the quotient map `(q, z) ↦ [q, z]` is
@@ -537,18 +537,18 @@ theorem val_discBundlePolar
 @[simp]
 theorem proj_discBundlePolar
     (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
-    ((ManifoldTotalSpace.homeomorph _ _).symm
-        (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k))).proj =
-      ((ManifoldTotalSpace.homeomorph _ _).symm p.1).proj := by
+    ManifoldTotalSpace.proj _ _
+        (discBundlePolar Q k p : ManifoldTotalSpace (PowerModel k) (PowerBundle Q k)) =
+      ManifoldTotalSpace.proj _ _ p.1 := by
   rw [discBundlePolar_def]
-  split_ifs <;> rw [Homeomorph.symm_apply_apply, Bundle.proj_sphereScale]
+  split_ifs <;> rw [ManifoldTotalSpace.proj_homeomorph_apply, Bundle.proj_sphereScale]
 
 variable (IB) in
 /-- The polar map sends `(φ, 0)` to the point of the zero section over the base point of `φ`. -/
 theorem discBundlePolar_zero
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
     discBundlePolar Q k (φ, 0) =
-      discBundleZeroSection IB Q k ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj := by
+      discBundleZeroSection IB Q k (ManifoldTotalSpace.proj _ _ φ) := by
   refine Subtype.ext ?_
   rw [val_discBundlePolar (by simp), val_discBundleZeroSection_apply,
     ManifoldTotalSpace.zeroSection_def, Bundle.zeroSection_def, Bundle.sphereScale_def, zero_smul]
@@ -583,7 +583,7 @@ its base point. -/
 theorem eq_discBundleZeroSection_of_norm_eq_zero {v : discBundleOpens Q k}
     (hv : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).snd‖ = 0) :
     v = discBundleZeroSection IB Q k
-      ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).proj := by
+      (ManifoldTotalSpace.proj (PowerModel k) (PowerBundle Q k) v) := by
   obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
   rw [hv] at hφ
   rw [← hφ, proj_discBundlePolar]
@@ -729,7 +729,7 @@ the normalized frame of `v` and its norm. -/
 theorem discBundlePolarPartialDiffeomorph_symm_apply (y : discBundleOpens Q k) :
     (discBundlePolarPartialDiffeomorph IB Q k).toPartialEquiv.symm y =
       (ManifoldTotalSpace.homeomorph _ _
-        ⟨((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).proj,
+        ⟨ManifoldTotalSpace.proj (PowerModel k) (PowerBundle Q k) y,
           Bundle.normalizedFrame (F := PowerModel k)
             ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd⟩,
         ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖) :=

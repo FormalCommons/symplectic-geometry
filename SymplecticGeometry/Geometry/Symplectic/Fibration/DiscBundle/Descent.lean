@@ -231,7 +231,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
       · obtain ⟨φ, r⟩ := p
         obtain rfl : r = 0 := hp0
         have hx0 : Ψ (discBundleZeroSection IB Q k
-            ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) = x := by
+            (ManifoldTotalSpace.proj _ _ φ)) = x := by
           rw [← discBundlePolar_zero IB]
           exact hpx
         exact hx _ hx0
