@@ -13,8 +13,8 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Analysis.Complex.LeviForm.CompSymm
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Margins carried to the manifold by the chart along a disc
@@ -100,20 +100,6 @@ section Chart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-/-- The map `Φ` followed by the chart of `M` at `y` is smooth on its source, and its inverse on
-its target. -/
-private theorem contDiffOn_trans_chartAt [IsManifold 𝓘(ℝ, E) ∞ M]
-    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞) (y : M) :
-    ContDiffOn ℝ ∞ (Φ.toOpenPartialHomeomorph.trans (chartAt E y))
-        (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source ∧
-      ContDiffOn ℝ ∞ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm
-        (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).target := by
-  have h := Φ.toOpenPartialHomeomorph.symm.contDiffOn_symm_trans_and_symm_of_contMDiffOn
-    (ψ₂ := chartAt E y) Φ.symm.contMDiffOn Φ.contMDiffOn contMDiffOn_chart
-    contMDiffOn_chart_symm
-  rwa [OpenPartialHomeomorph.symm_symm] at h
-
 /-- The uniform constants of the proof of `exists_bounds_modelChart_handle`: on a handle of some
 width `γ₁ ∈ (0, 1)`, every point lies in the source of `Φ` followed by some chart of `M`, that
 composite and its inverse are `C²` there, their first derivatives and the second derivative of
@@ -142,7 +128,7 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
   -- The composites `e x` and their inverses are smooth, and `e x` is the reading of `Φ` at `x`.
   have hsm (x : V) : ContDiffOn ℝ ∞ (e x) (e x).source ∧
       ContDiffOn ℝ ∞ (e x).symm (e x).target :=
-    contDiffOn_trans_chartAt Φ (Φ x)
+    Φ.contDiffOn_trans_chartAt (Φ x)
   have hw (x : V) : writtenInExtChartAt 𝓘(ℝ, V) 𝓘(ℝ, E) x Φ = e x := by
     simp [e]
   -- The neighbourhoods of the bounds, and closed balls inside them.
@@ -196,6 +182,27 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
     hB'.2.2.trans (hle hx), hCe.1.trans (by gcongr; exact hle hx),
     hCe.2.trans (by gcongr; exact hle hx)⟩
 
+/-- The identities that read `Φ` in the chart of `M` at `y` through the map `e`, `Φ` followed by
+that chart: `p` lies in the source of `e` exactly when it lies in that of `Φ` and `Φ p` in that
+of the chart, every real function `u` on the model space has `u ∘ Φ⁻¹` reading as `u ∘ e⁻¹` in the
+chart, and the chart takes `Φ p` to `e p`. -/
+private theorem trans_chartAt_reading
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (y : M) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (p ∈ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source ↔
+        p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source) ∧
+      (∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ,
+        (u ∘ Φ.symm) ∘ (chartAt E y).symm =
+          u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm) ∧
+      chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
+  refine ⟨?_, fun u ↦ ?_, ?_⟩
+  · simp only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
+      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage]
+  · rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
+      Function.comp_assoc]
+  · rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
+
 /-- The reading of `Φ` in the chart of `M` at `y`, at a point `p` of the source of `e`, the map
 `Φ` followed by that chart: `p` lies in the source of `Φ` and `Φ p` in that of the chart, and for
 every `C²` function `u` on the model space, `u ∘ Φ⁻¹` is `C²` at `Φ p` and reads as `u ∘ e⁻¹` at
@@ -211,15 +218,12 @@ private theorem modelChart_reading [IsManifold 𝓘(ℝ, E) ∞ M]
         (u ∘ Φ.symm) ∘ (chartAt E y).symm =
           u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm ∧
         chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
-  have hmem : p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source := by
-    simpa only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
-      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage] using hp
+  obtain ⟨hsrc, hcomp, happ⟩ := trans_chartAt_reading Φ y p
+  have hmem := hsrc.1 hp
   have hΦp : Φ p ∈ Φ.target := Φ.map_source hmem.1
-  refine ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
-    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), ?_, ?_⟩⟩
-  · rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
-      Function.comp_assoc]
-  · rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
+  exact ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
+    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), hcomp u,
+    happ⟩⟩
 
 /-- **The Levi form through the chart along a disc, at a point of the core.** Let `Φ` be a
 smooth partial diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is
@@ -249,15 +253,10 @@ theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(�
     simp
   obtain ⟨h₀, h₁⟩ := hC p₀ (mem_of_mem_nhds hU)
   rw [hw, ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₀ h₁
-  have hp : p₀ ∈ e.source := by
-    rw [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
-      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
-    exact ⟨hUs (mem_of_mem_nhds hU), hUc (mem_of_mem_nhds hU)⟩
-  have hs := contDiffOn_trans_chartAt Φ (Φ p₀)
-  have hmd : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) Φ p₀ :=
-    (Φ.contMDiffOn.contMDiffAt (Φ.open_source.mem_nhds
-      (hUs (mem_of_mem_nhds hU)))).mdifferentiableAt (by simp)
+  obtain ⟨hsrc, hfun, hpt⟩ := trans_chartAt_reading Φ (Φ p₀) p₀
+  have hp : p₀ ∈ e.source := hsrc.2 ⟨hUs (mem_of_mem_nhds hU), hUc (mem_of_mem_nhds hU)⟩
+  have hs := Φ.contDiffOn_trans_chartAt (Φ p₀)
+  have hmd := Φ.mdifferentiableAt (by simp) (hUs (mem_of_mem_nhds hU))
   have hmv (x : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
       mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ x =
         fderiv ℝ e p₀ x := by
@@ -266,12 +265,7 @@ theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(�
     -- The two sides differ only in the instances of the tangent spaces, which are the model
     -- spaces.
     rfl
-  have hfun : (g ∘ Φ.symm) ∘ (chartAt E (Φ p₀)).symm = g ∘ e.symm := by
-    rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
-      Function.comp_assoc]
-  have hpt : chartAt E (Φ p₀) (Φ p₀) = e p₀ := by
-    rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
-  rw [hmv, hmv, manifoldLeviForm_def, hfun, hpt]
+  rw [hmv, hmv, manifoldLeviForm_def, hfun g, hpt]
   exact leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero hp
     ((hs.1.contDiffAt (e.open_source.mem_nhds hp)).of_le (by simp))
     ((hs.2.contDiffAt (e.open_target.mem_nhds (e.map_source hp))).of_le (by simp))
