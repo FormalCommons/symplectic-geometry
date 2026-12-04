@@ -407,29 +407,27 @@ theorem mfderiv_conjugationMap_apply_self [CompleteSpace E]
     (hXX' _ hR.2.1)
 
 /-- **The conjugating map is the identity where the backward orbit stays where the fields
-agree.** Let `O` be open, with `X' = X` over `O`. If the orbit of `x ∈ U` under `X` stays in
-`O ∩ W` for the times between `-T` and `0`, then the conjugating map fixes `x`. -/
+agree.** Let `O` be open, with `X' = X` over `O`. If the flow of `X` is defined at `x ∈ U` up to
+time `-T`, and the orbit of `x` stays in `O ∩ W` for the times between `-T` and `0`, then the
+conjugating map fixes `x`. -/
 theorem coe_conjugationMap_of_mapsTo
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (hO : IsOpen O)
-    (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) {x : U}
+    (hO : IsOpen O) (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) {x : U}
+    (hxT : (-T, (x : M)) ∈ flowDomain X)
     (hxO : Set.MapsTo (fun s ↦ flowOf X s x) (Set.uIcc (-T) 0) (O ∩ W)) :
     (conjugationMap X X' T U hU x : M) = x := by
-  have hR := hUR x.property
   have hyT : (T, flowOf X (-T) (x : M)) ∈ flowDomain X := by
-    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hR.1
+    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hxT
   -- The orbit of `φ_{-T} x` up to time `T` is the orbit of `x` from time `-T` to `0`.
   have hmaps : Set.MapsTo (fun s ↦ flowOf X s (flowOf X (-T) (x : M))) (Set.uIcc 0 T)
       (O ∩ W) := fun s hs ↦ by
     dsimp only
-    rw [(flowOf_add hX hR.1 (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
+    rw [(flowOf_add hX hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
     refine hxO ?_
-    rcases Set.mem_uIcc.1 hs with h | h
-    · exact Set.mem_uIcc.2 (.inl ⟨by linarith [h.1], by linarith [h.2]⟩)
-    · exact Set.mem_uIcc.2 (.inr ⟨by linarith [h.1], by linarith [h.2]⟩)
+    rwa [← Set.mem_preimage, Set.preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
   rw [conjugationMap_def, (coe_flowOf_opens_eq_flowOf hX hX' hO hXX' (hU x) hyT hmaps).2]
-  simpa only [neg_neg] using flowOf_neg_flowOf hX hR.1
+  simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
 
 end Field
 
