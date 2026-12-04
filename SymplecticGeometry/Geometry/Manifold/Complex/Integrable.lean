@@ -38,6 +38,10 @@ interior points. Each chart has its own `J₀`. With a single `J₀` for all cha
 modelled on a space of odd dimension would not be integrable, although its Nijenhuis tensor
 vanishes.
 
+Integrability is local: the restriction of `J` to an open set is integrable exactly when
+the open set is covered by charts of `M` inside it in which `J` is constant, so integrability
+on each of a family of open sets gives integrability on their union.
+
 The structure of a complex manifold is integrable, through its holomorphic charts. Integrability
 is preserved by pulling back along local diffeomorphisms, and it forces the Nijenhuis tensor to
 vanish: the pullbacks along a chart of the constant vector fields of `E` span every tangent space,
@@ -78,6 +82,13 @@ itself it is integrable.
   `TauCeti.SmoothAlmostComplexStructure.isIntegrable_ofTangentCoordChange`: the constant structure
   of a complex structure of the model that commutes with the changes of coordinates, and its
   integrability.
+* `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iff`: `J` is integrable on an
+  open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
+  `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
+  accepts partial diffeomorphisms into another normed space whose sources need not lie in `U`.
+* `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iSup` and
+  `isIntegrable_restrictOpen_sup`: integrability on each of a family of open sets, or on each
+  of two, gives integrability on their union.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_source`: `J` is integrable on
   the source of a partial diffeomorphism onto an open subset of a normed space whose derivative
   carries `J` to a fixed linear complex structure.
@@ -99,7 +110,7 @@ itself it is integrable.
 
 public section
 
-open Set Filter VectorField
+open Set Filter TopologicalSpace VectorField
 open scoped Manifold ContDiff Topology
 
 namespace TauCeti
@@ -262,6 +273,98 @@ theorem isIntegrable_of_forall_exists_isLocalDiffeomorphAt {G : Type*} [NormedAd
   rw [hd]
   exact hJ y (hts (hΦt hy)) v
 
+/-- The restriction of `J` to an open set `U` is integrable when every point of `U` lies in the
+source of a partial diffeomorphism `φ` from `M` onto an open subset of a normed space `G` whose
+derivative carries `J` to a fixed linear complex structure of `G` at every point of its source.
+Here `G` need not be the model of `M`, and the source of `φ` need not lie in `U`. -/
+theorem isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {U : Opens M}
+    (h : ∀ x ∈ U, ∃ (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (J₀ : AlmostComplexStructure G),
+      x ∈ φ.source ∧ ∀ y ∈ φ.source, ∀ v : TangentSpace I y,
+        mfderiv I 𝓘(ℝ, G) φ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, G) φ y v)) :
+    (J.restrictOpen U).IsIntegrable := by
+  refine (J.restrictOpen U).isIntegrable_of_forall_exists_partialDiffeomorph (G := G) fun x ↦ ?_
+  obtain ⟨φ, J₀, hx, hφ⟩ := h x x.property
+  -- The restriction of `φ` to `U` is a chart of `U` into `G` in which `J` is `J₀`.
+  let ψ := φ.subtypeRestr U ⟨x⟩
+  have hψ : (ψ : U → G) = φ ∘ Subtype.val := funext (φ.subtypeRestr_apply U ⟨x⟩)
+  have hd (y : U) (v : TangentSpace I y) : mfderiv I 𝓘(ℝ, G) ψ y v =
+      mfderiv I 𝓘(ℝ, G) φ y (Manifold.tangentSpaceOpenEquiv (I := I) y v) := by
+    rw [hψ, Manifold.tangentSpaceOpenEquiv_apply]
+    exact Manifold.mfderiv_comp_subtype_val_apply (J := I) (I := 𝓘(ℝ, G)) (U := U)
+      (f := (φ : M → G)) (x := y) v
+  refine ⟨ψ, J₀, by simpa [ψ, PartialDiffeomorph.subtypeRestr_source] using hx,
+    fun y hy v ↦ ?_⟩
+  rw [PartialDiffeomorph.subtypeRestr_source] at hy
+  rw [hd, hd, restrictOpen_apply, ContinuousLinearEquiv.apply_symm_apply, hφ y hy]
+
+variable {J} in
+/-- If the restriction of `J` to an open set `U` is integrable, then every point of `U` lies in
+the source of a smooth chart `ψ : M → E` whose source lies in `U` and whose derivative carries
+`J` to a fixed linear complex structure of `E` at every point of its source. -/
+theorem IsIntegrable.exists_partialDiffeomorph_of_restrictOpen {U : Opens M}
+    (hU : (J.restrictOpen U).IsIntegrable) {x : M} (hx : x ∈ U) :
+    ∃ (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞) (J₀ : AlmostComplexStructure E),
+      x ∈ ψ.source ∧ ψ.source ⊆ U ∧ ∀ y ∈ ψ.source, ∀ v : TangentSpace I y,
+        mfderiv I 𝓘(ℝ, E) ψ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, E) ψ y v) := by
+  obtain ⟨Φ, J₀, hxΦ, hΦ⟩ := (J.restrictOpen U).isIntegrable_iff_mfderiv.1 hU ⟨x, hx⟩
+  obtain ⟨ψ, hxψ, hψU, -, hψt, hψs⟩ := Φ.exists_ambient_of_opens hxΦ
+  refine ⟨ψ, J₀, hxψ, hψU, fun y hy v ↦ ?_⟩
+  -- On the preimage of the source of `ψ` in `U`, `ψ` read on `U` is `Φ`.
+  have hΦψ (z : U) (hz : (z : M) ∈ ψ.source) : z ∈ Φ.source ∧ Φ z = ψ z := by
+    have hzt := ψ.map_source hz
+    have hz' : (Φ.symm (ψ z) : M) = z := (hψs _ hzt).symm.trans (ψ.left_inv hz)
+    have hz'' : Φ.symm (ψ z) = z := Subtype.ext hz'
+    refine ⟨hz'' ▸ Φ.map_target (hψt hzt), ?_⟩
+    calc Φ z = Φ (Φ.symm (ψ z)) := by rw [hz'']
+      _ = ψ z := Φ.right_inv (hψt hzt)
+  set z : U := ⟨y, hψU hy⟩
+  have hd (w : TangentSpace I y) : mfderiv I 𝓘(ℝ, E) ψ y w = mfderiv I 𝓘(ℝ, E) Φ z w := by
+    have hev : mfderiv I 𝓘(ℝ, E) (Φ : U → E) z =
+        mfderiv I 𝓘(ℝ, E) ((ψ : M → E) ∘ Subtype.val) z :=
+      Filter.EventuallyEq.mfderiv_eq <| Filter.eventually_of_mem
+        ((ψ.open_source.preimage continuous_subtypeVal).mem_nhds hy) fun z hz ↦ (hΦψ z hz).2
+    rw [hev]
+    exact (Manifold.mfderiv_comp_subtype_val_apply (J := I) (I := 𝓘(ℝ, E)) (U := U)
+      (f := (ψ : M → E)) (x := z) w).symm
+  have hJz : J.restrictOpen U z v = J y v := by
+    refine (J.restrictOpen_apply U z v).trans ?_
+    rw [Manifold.tangentSpaceOpenEquiv_symm_apply]
+    exact congrArg (J y) (Manifold.tangentSpaceOpenEquiv_apply (I := I) z v)
+  rw [hd, hd, ← hJz]
+  exact hΦ z (hΦψ z hy).1 v
+
+/-- **Integrability on an open set, through charts of `M`.** The restriction of `J` to an open
+set `U` is integrable exactly when every point of `U` lies in the source of a smooth chart
+`ψ : M → E`, with source inside `U`, whose derivative carries `J` to a fixed linear complex
+structure of `E` at every point of its source. -/
+theorem isIntegrable_restrictOpen_iff {U : Opens M} :
+    (J.restrictOpen U).IsIntegrable ↔
+      ∀ x ∈ U, ∃ (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞) (J₀ : AlmostComplexStructure E),
+        x ∈ ψ.source ∧ ψ.source ⊆ U ∧ ∀ y ∈ ψ.source, ∀ v : TangentSpace I y,
+          mfderiv I 𝓘(ℝ, E) ψ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, E) ψ y v) :=
+  ⟨fun hU _ hx ↦ hU.exists_partialDiffeomorph_of_restrictOpen hx, fun h ↦
+    J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun x hx ↦
+      let ⟨ψ, J₀, hxψ, _, hψ⟩ := h x hx
+      ⟨ψ, J₀, hxψ, hψ⟩⟩
+
+/-- **Integrability on a union of open sets.** If the restriction of `J` to each of a family of
+open sets is integrable, then so is its restriction to their union. -/
+theorem isIntegrable_restrictOpen_iSup {ι : Sort*} {U : ι → Opens M}
+    (hU : ∀ i, (J.restrictOpen (U i)).IsIntegrable) :
+    (J.restrictOpen (⨆ i, U i)).IsIntegrable := by
+  refine J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun x hx ↦ ?_
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hx
+  obtain ⟨ψ, J₀, hxψ, -, hψ⟩ := (hU i).exists_partialDiffeomorph_of_restrictOpen hi
+  exact ⟨ψ, J₀, hxψ, hψ⟩
+
+/-- **Integrability on a union of two open sets.** If the restrictions of `J` to two open sets
+are integrable, then so is its restriction to their union. -/
+theorem isIntegrable_restrictOpen_sup {U V : Opens M} (hU : (J.restrictOpen U).IsIntegrable)
+    (hV : (J.restrictOpen V).IsIntegrable) : (J.restrictOpen (U ⊔ V)).IsIntegrable := by
+  rw [sup_eq_iSup]
+  exact J.isIntegrable_restrictOpen_iSup fun b ↦ by cases b <;> assumption
+
 /-- **A chart in which `J` is constant makes `J` integrable on its source.** If the derivative
 of a partial diffeomorphism `φ` from `M` onto an open subset of a normed space `G` carries `J` to a
 fixed linear complex structure `J₀` of `G` at every point of its source, then the restriction of
@@ -270,20 +373,8 @@ theorem isIntegrable_restrictOpen_source {G : Type*} [NormedAddCommGroup G] [Nor
     {φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞} {J₀ : AlmostComplexStructure G}
     (hφ : ∀ y ∈ φ.source, ∀ v : TangentSpace I y,
       mfderiv I 𝓘(ℝ, G) φ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, G) φ y v)) :
-    (J.restrictOpen ⟨φ.source, φ.open_source⟩).IsIntegrable := by
-  set U : TopologicalSpace.Opens M := ⟨φ.source, φ.open_source⟩
-  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  refine (J.restrictOpen U).isIntegrable_of_forall_exists_partialDiffeomorph (G := G) fun x ↦ ?_
-  -- The restriction of `φ` to `U` is a chart of `U` into `G` in which `J` is `J₀`.
-  let ψ := φ.subtypeRestr U ⟨x⟩
-  have hψ : (ψ : U → G) = φ ∘ Subtype.val := funext (φ.subtypeRestr_apply U ⟨x⟩)
-  have hd (y : U) (v : TangentSpace I y) : mfderiv I 𝓘(ℝ, G) ψ y v =
-      mfderiv I 𝓘(ℝ, G) φ y (Manifold.tangentSpaceOpenEquiv (I := I) y v) := by
-    rw [hψ, mfderiv_comp_apply y (φ.mdifferentiableAt hn y.property)
-      mdifferentiableAt_subtypeVal, Manifold.mfderiv_subtype_val,
-      ContinuousLinearEquiv.coe_coe]
-  refine ⟨ψ, J₀, by simp [ψ], fun y _ v ↦ ?_⟩
-  rw [hd, hd, restrictOpen_apply, ContinuousLinearEquiv.apply_symm_apply, hφ y y.property]
+    (J.restrictOpen ⟨φ.source, φ.open_source⟩).IsIntegrable :=
+  J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph fun _ hx ↦ ⟨φ, J₀, hx, hφ⟩
 
 /-- **A normalized chart in which an integrable structure is constant.** If `J` is integrable,
 then every point `x` of `M` lies in the source of a smooth chart `ψ : M → E` with `ψ x = 0`,
