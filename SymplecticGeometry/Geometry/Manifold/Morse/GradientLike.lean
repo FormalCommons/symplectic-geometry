@@ -204,6 +204,8 @@ point critical. This follows the proof of the library's
   §9.3 (the gradient-like condition (9.9)), the proof of Lemma 12.9 (convex combinations of
   fields and their small perturbations), and the proof of Proposition 9.23 (small perturbations
   of convex combinations of functions)
+* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
+  Proposition 2.1.6.
 -/
 
 public section
