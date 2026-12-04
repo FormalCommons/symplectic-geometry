@@ -8,12 +8,19 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Topology.MetricSpace.Ball
+import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
-# The Stein gradient of the surrounding is tangent to the disc
+# The stable disc of the Stein gradient of the surrounding
 
 Let `ψ` be a smooth real function on a complex manifold `M` that, near an attached disc
 `ι '' closedBall 0 1`, is a reparametrization `g ∘ Ψ ∘ Φ.symm` of the model handle function
@@ -23,7 +30,8 @@ isometry `L` and a diffeomorphism `σ`. This is what
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm` gives for the
 J-convex surrounding. This file shows that at every point of the disc where `ψ` is strictly
 plurisubharmonic, the Liouville field `dCLiouvilleField ψ`, the gradient of `ψ` for the metric
-`ω_ψ(·, J ·)`, is tangent to the disc.
+`ω_ψ(·, J ·)`, is tangent to the disc, and that the disc lies in the stable set of that field:
+from each of its points a forward integral curve stays in the disc and tends to its centre.
 
 At a core point `p₀ = ι₀ z`, put `T = DΦ(ℝᵏ × 0)` and `N = DΦ(iℝᵏ × ℂᵐ)`, the images of the two
 complementary subspaces of `SymplecticGeometry.isCompl_range_modelDisc_ker_modelDiscProj`. Then
@@ -39,6 +47,16 @@ on `N`, since that of `Ψ` vanishes on `iℝᵏ × ℂᵐ` along the core
 Finally `T` lies in the tangent space of the disc at `Φ p₀`, by the chain rule applied to
 `Φ ∘ ι₀ = ι ∘ L ∘ σ`.
 
+For the stable disc, `ψ (ι (L (σ z))) = g (-(a ‖z‖²))` near the disc, by
+`SymplecticGeometry.modelHandle_modelDisc`. For `a > 0` and `g' > 0`, and `σ` keeping the closed
+unit ball, the closed ball is then the part of a neighbourhood of it on which `ψ ∘ ι ≥ g (-a)`,
+and the only critical point of `ψ ∘ ι` on it is `0`. Where `ψ` is strictly plurisubharmonic, the
+Liouville field is smooth, `ψ` increases along it, and its zeros are critical points of `ψ`
+(`SymplecticGeometry.contMDiffAt_dCLiouvilleField`,
+`SymplecticGeometry.mvfderiv_dCLiouvilleField_pos`,
+`SymplecticGeometry.mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero`). With the tangency, this is what
+`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv` needs.
+
 ## Main results
 
 * `SymplecticGeometry.mvfderiv_map_mfderiv_ker_modelDiscProj_eq_zero`: at a core point
@@ -49,6 +67,9 @@ Finally `T` lies in the tangent space of the disc at `Φ p₀`, by the chain rul
   tangency at a single point `ι x`, under hypotheses at that point only, which the data of
   `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm` meet on a
   neighbourhood of the closed disc.
+* `SymplecticGeometry.exists_isMIntegralCurveOn_dCLiouvilleField_tendsto_of_eqOn_comp_symm`:
+  from each point of the closed disc, a forward integral curve of the Liouville field stays in
+  the disc and tends to `ι 0`.
 
 ## References
 
@@ -181,6 +202,119 @@ theorem dCLiouvilleField_mem_range_mfderiv_of_eventuallyEq_comp_symm {N : ℕ}
     ContinuousLinearMap.mfderiv_eq] at h₁
   rw [← hq]
   exact ⟨_, h₁.trans hw⟩
+
+
+omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- A step of the proof of `exists_isMIntegralCurveOn_dCLiouvilleField_tendsto_of_eqOn_comp_symm`:
+if `ψ (ι (L (σ z))) = g (-(a ‖z‖²))` wherever `ι (L (σ z))` lies in an open set `O`, with
+`a > 0` and `g' > 0`, then the only `z` with `ι (L (σ z)) ∈ O` at which `dψ` vanishes is `0`. -/
+private theorem eq_zero_of_mvfderiv_eq_zero_of_eq_radial {ι : F → M}
+    (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
+    {σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
+      𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)}
+    {ψ : M → ℝ} (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) {g : ℝ → ℝ}
+    (hg' : ∀ t, 0 < deriv g t) {a : ℝ} (ha : 0 < a) {O : Set M} (hO : IsOpen O)
+    (hrad : ∀ z, ι (L (σ z)) ∈ O → ψ (ι (L (σ z))) = g (-(a * ‖z‖ ^ 2)))
+    {z : EuclideanSpace ℝ (Fin k)} (hz : ι (L (σ z)) ∈ O)
+    (hdψ : mvfderiv 𝓘(ℝ, E) ψ (ι (L (σ z))) = 0) : z = 0 := by
+  have hLσ : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ fun w ↦ ι (L (σ w)) :=
+    hι.comp (L.toContinuousLinearEquiv.contDiff.contMDiff.comp σ.contMDiff)
+  -- `z` is a critical point of `ψ ∘ ι ∘ L ∘ σ`, which is the radial function near `z`.
+  have hc := mem_criticalPoints_comp (hψ.mdifferentiableAt (by simp))
+    (hLσ.mdifferentiableAt (by simp) (x := z)) (mem_criticalPoints.2 hdψ)
+  have heq : (ψ ∘ fun w ↦ ι (L (σ w))) =ᶠ[𝓝 z] g ∘ (fun t ↦ -(a * t)) ∘ fun w ↦ ‖w‖ ^ 2 :=
+    Filter.mem_of_superset ((hO.preimage hLσ.continuous).mem_nhds hz) fun w hw ↦ hrad w hw
+  have hn := (hasStrictFDerivAt_norm_sq z).differentiableAt
+  have hn' : DifferentiableAt ℝ ((fun t ↦ -(a * t)) ∘ fun w ↦ ‖w‖ ^ 2) z :=
+    (differentiableAt_id.const_mul a).neg.comp z hn
+  rw [heq.mem_criticalPoints_iff, mem_criticalPoints_scalar_comp_iff hn'.mdifferentiableAt
+      (hg' _).ne',
+    mem_criticalPoints_scalar_comp_iff hn.mdifferentiableAt (by simp [ha.ne']),
+    mem_criticalPoints_iff_fderiv_eq_zero, fderiv_norm_sq_eq_zero_iff] at hc
+  exact hc
+
+/-- **The disc lies in the stable set of the Stein gradient of the surrounding.** Let
+`Φ : ℂᵏ × ℂᵐ → M` be a smooth partial diffeomorphism holomorphic to order `N ≥ 2` along the core,
+`ι : F → M` a smooth embedding of a finite-dimensional real space, `L : ℝᵏ ≃ F` a linear isometry
+equivalence and `σ` a diffeomorphism of `ℝᵏ` that fixes `0` and the unit sphere and keeps points
+in the open unit ball and out of it, with `Φ (ι₀ y) = ι (L (σ y))` for the model disc
+`ι₀ = modelDisc k m`. Let `ψ` be a smooth real function on `M`, strictly plurisubharmonic on
+`{ψ < 0}`, which contains `ι '' closedBall 0 1`, and equal on an open set
+`O ⊇ ι '' closedBall 0 1` to `g ∘ modelHandle k m a b ∘ Φ.symm`, for `a > 0` and a `C²` function
+`g` with `g' > 0`. Then from each point `ι x` of the disc, `x ∈ closedBall 0 1`, a forward integral
+curve of the Liouville field `dCLiouvilleField ψ` stays in the disc and tends to `ι 0`.
+
+The data of `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm` meet these hypotheses,
+with `N = 8`, `a = 1`, `b = 64` and `g = k₁`. -/
+theorem exists_isMIntegralCurveOn_dCLiouvilleField_tendsto_of_eqOn_comp_symm
+    [FiniteDimensional ℝ F] {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N) {ι : F → M}
+    (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
+    {σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
+      𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)}
+    (hσ0 : σ 0 = 0) (hσball : ∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) (hσs : ∀ x, ‖x‖ = 1 → σ x = x)
+    (hval : ∀ y, Φ (modelDisc k m y) = ι (L (σ y))) {ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hψ : ∀ p, ψ p < 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ p)
+    (hψι : ι '' closedBall 0 1 ⊆ {p | ψ p < 0}) {O : Set M} (hO : IsOpen O)
+    (hιO : ι '' closedBall 0 1 ⊆ O) {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g)
+    (hg' : ∀ t, 0 < deriv g t) {a b : ℝ} (ha : 0 < a)
+    (hψg : EqOn ψ (g ∘ modelHandle k m a b ∘ Φ.symm) O) {x : F} (hx : x ∈ closedBall 0 1) :
+    ∃ γ : ℝ → M, γ 0 = ι x ∧ IsMIntegralCurveOn γ (dCLiouvilleField ψ) (Ici 0) ∧
+      MapsTo γ (Ici 0) (ι '' closedBall 0 1) ∧ Tendsto γ atTop (𝓝 (ι 0)) := by
+  have hgm : StrictMono g := strictMono_of_deriv_pos hg'
+  have hιc : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι := hι.isImmersion.contMDiff
+  -- `ψ ∘ ι ∘ L ∘ σ` is the radial function `z ↦ g (-(a ‖z‖²))` where `ι ∘ L ∘ σ` meets `O`.
+  have hrad (z : EuclideanSpace ℝ (Fin k)) (hz : ι (L (σ z)) ∈ O) :
+      ψ (ι (L (σ z))) = g (-(a * ‖z‖ ^ 2)) := by
+    have hl : Φ.symm (Φ (modelDisc k m z)) = modelDisc k m z :=
+      Φ.left_inv (hΦ.range_modelDisc_subset_source ⟨z, rfl⟩)
+    rw [hψg hz, ← hval, Function.comp_apply, Function.comp_apply, hl, modelHandle_modelDisc]
+  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
+    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hσball)
+      fun x hx ↦ hσs x (by simpa using hx)
+  have hσle (z : EuclideanSpace ℝ (Fin k)) : ‖σ z‖ ≤ 1 ↔ ‖z‖ ≤ 1 := by
+    have := σ.injective.mem_set_image (s := closedBall 0 1) (a := z)
+    simp only [Diffeomorph.coe_toEquiv, hσcb] at this
+    simpa using this
+  set U : Set F := ι ⁻¹' (O ∩ {p | ψ p < 0})
+  have hU : IsOpen U :=
+    (hO.inter (isOpen_lt ψ.contMDiff.continuous continuous_const)).preimage hιc.continuous
+  have hBU : closedBall (0 : F) 1 ⊆ U := fun y hy ↦
+    ⟨hιO (mem_image_of_mem ι hy), hψι (mem_image_of_mem ι hy)⟩
+  have hKU : closedBall (0 : F) 1 = U ∩ {y | g (-a) ≤ ψ (ι y)} := by
+    ext y
+    obtain ⟨z, rfl⟩ : ∃ z, L (σ z) = y := ⟨σ.symm (L.symm y), by simp⟩
+    refine ⟨fun hy ↦ ⟨hBU hy, ?_⟩, fun ⟨hyU, hy⟩ ↦ ?_⟩
+    · rw [mem_ofPred_eq, hrad z (hBU hy).1, hgm.le_iff_le]
+      have : ‖z‖ ≤ 1 := (hσle z).1 (by simpa using hy)
+      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+      nlinarith
+    · rw [mem_ofPred_eq, hrad z hyU.1, hgm.le_iff_le] at hy
+      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith
+      have : ‖z‖ ≤ 1 := by nlinarith [norm_nonneg z]
+      simpa using (hσle z).2 this
+  have hψd (p : M) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) ψ p :=
+    ψ.contMDiff.mdifferentiableAt (by simp)
+  refine exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv hU
+    (fun y _ ↦ (hιc.of_le (by simp)).contMDiffAt)
+    (fun y _ ↦ isDiffImmersionAt_iff.1 (hι.isImmersion.isDiffImmersionAt (by simp) y))
+    (fun y hy ↦ (contMDiffAt_dCLiouvilleField
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure (hψ _ hy.2))).of_le (by simp))
+    (fun y hy ↦ dCLiouvilleField_mem_range_mfderiv_of_eventuallyEq_comp_symm hΦ hN hval
+      (hιc.mdifferentiableAt (by simp)) (hψ _ hy.2) hg
+      (hψg.eventuallyEq_of_mem (hO.mem_nhds hy.1)))
+    (isCompact_closedBall 0 1) hKU (fun y _ ↦ hψd _)
+    (fun y hy h ↦ mvfderiv_dCLiouvilleField_pos (hψ _ hy.2) h) (fun y hy h ↦ ?_) hx
+  -- A zero of the Liouville field on the disc is a critical point of `ψ`, and the only one of
+  -- `ψ ∘ ι ∘ L ∘ σ`, the radial function `z ↦ g (-(a ‖z‖²))`, is `0`.
+  obtain ⟨z, rfl⟩ : ∃ z, L (σ z) = y := ⟨σ.symm (L.symm y), by simp⟩
+  rw [eq_zero_of_mvfderiv_eq_zero_of_eq_radial hιc ψ.contMDiff hg' ha hO
+    hrad (hBU hy).1 (mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero
+      (isInvertible_flat_mextDerivₗ_covectorComplexStructure (hψ _ (hBU hy).2)) h), hσ0,
+    map_zero]
 
 end SymplecticGeometry
 
