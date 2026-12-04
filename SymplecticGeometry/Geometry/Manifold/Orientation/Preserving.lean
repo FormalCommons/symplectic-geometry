@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 import TauCeti.Geometry.Manifold.Orientation.Pullback

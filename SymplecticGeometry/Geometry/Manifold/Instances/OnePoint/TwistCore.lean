@@ -9,9 +9,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle
 public import TauCeti.Geometry.Manifold.VectorBundle.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Core.Basic
-public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CoordRatio
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.ContinuousLinearMap

@@ -5,19 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.ChartGram
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Topology.Order.Compact
 
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set
@@ -243,7 +238,7 @@ theorem exists_norm_mvfderiv_le_mul_norm [FiniteDimensional ℝ E]
   have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hKψ hy)
   -- Apply the lower bound at `ψ (ψ.symm y)` rather than at `y`, so that the differential of
   -- `ψ.symm` there undoes that of `ψ` at `ψ.symm y` without moving between tangent spaces.
-  have hy' : ψ (ψ.symm y) ∈ K := by simpa [ψ.toPartialEquiv.right_inv (hKψ hy)] using hy
+  have hy' : ψ (ψ.symm y) ∈ K := by simpa [ψ.right_inv (hKψ hy)] using hy
   have key : mfderiv 𝓘(ℝ, E) I ψ.symm (ψ (ψ.symm y)) (mvfderiv I ψ (ψ.symm y) w) = w :=
     ψ.mfderiv_symm_apply_mvfderiv_apply hn hx w
   have h := (hcK _ hy' (mvfderiv I ψ (ψ.symm y) w)).1
@@ -279,7 +274,7 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
         fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v) := by
       rw [h1.mvfderiv_eq,
         mvfderiv_comp_apply_of_differentiableAt (hβ _) (ψ.mdifferentiableAt hn hx),
-        ψ.right_inv (hTψ hy)]
+        ← PartialDiffeomorph.coe_toPartialEquiv_symm, ψ.right_inv (hTψ hy)]
     rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, hd]
     calc ‖fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v)‖
         ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := (fderiv ℝ β y).le_opNorm_of_le <|
@@ -315,7 +310,7 @@ theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
     exact hx (ψ.map_target (hTψ hy))
   by_cases hxT : x ∈ ψ.symm '' T
   · obtain ⟨y, hy, rfl⟩ := hxT
-    rw [ψ.right_inv (hTψ hy)]
+    rw [← PartialDiffeomorph.coe_toPartialEquiv_symm, ψ.right_inv (hTψ hy)]
     exact hd y hy v
   · rw [hz x hxT, zero_apply, norm_zero]
     positivity

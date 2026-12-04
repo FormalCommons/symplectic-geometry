@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
@@ -488,7 +487,8 @@ theorem fderiv_comp_chartAt_symm_eq_fderiv_comp_comp
       with z hz
     exact (congrArg f (Φ.right_inv hz.2)).symm
   have hpt : (Φ.symm ∘ (chartAt E x).symm) (chartAt E x (Φ p)) = p := by
-    simp only [Function.comp_apply, (chartAt E x).left_inv hx, Φ.left_inv hp]
+    simp only [Function.comp_apply, (chartAt E x).left_inv hx,
+      ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hp]
   have h1 : HasFDerivAt (f ∘ Φ) (fderiv 𝕜 (f ∘ Φ) p)
       ((Φ.symm ∘ (chartAt E x).symm) (chartAt E x (Φ p))) := by
     rw [hpt]; exact hf.hasFDerivAt
@@ -504,7 +504,8 @@ theorem continuousAt_fderiv_chartAt_comp_symm (Φ : PartialDiffeomorph 𝓘(𝕜
     ContinuousAt (fun z ↦ fderiv 𝕜 (chartAt E x ∘ Φ) (Φ.symm z)) y := by
   have ho := Φ.isOpen_inter_preimage (chartAt E x).open_source
   have hmem : Φ.symm y ∈ Φ.source ∩ Φ ⁻¹' (chartAt E x).source :=
-    ⟨Φ.map_target hy, by rwa [Set.mem_preimage, Φ.right_inv hy]⟩
+    ⟨Φ.map_target hy, by
+      rwa [Set.mem_preimage, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.right_inv hy]⟩
   have h : ContDiffOn 𝕜 1 (chartAt E x ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x).source) := by
     simpa using (Φ.contMDiffOn.of_le hn).contDiffOn_extChartAt_comp x
   exact ((h.continuousOn_fderiv_of_isOpen ho le_rfl).continuousAt (ho.mem_nhds hmem)).comp

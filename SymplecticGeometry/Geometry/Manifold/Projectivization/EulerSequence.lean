@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization

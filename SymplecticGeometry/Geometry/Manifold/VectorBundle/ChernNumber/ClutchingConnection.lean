@@ -12,9 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Cir
 import SymplecticGeometry.Analysis.Complex.RadialProjection
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Topology.Sets.Annulus
-import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Topology.Separation.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 

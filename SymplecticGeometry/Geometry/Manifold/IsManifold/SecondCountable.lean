@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.Topology.Compactness.Lindelof
 import Mathlib.Topology.LocalAtTarget
 
 /-!

@@ -19,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The de Rham class of the Fubini–Study form

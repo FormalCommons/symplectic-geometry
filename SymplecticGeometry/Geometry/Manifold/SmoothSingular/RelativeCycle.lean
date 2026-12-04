@@ -9,9 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeClass
 public import TauCeti.Algebra.Category.ModuleCat.AB
 public import TauCeti.Geometry.Manifold.SmoothSingular.Smoothing
 
-import TauCeti.Algebra.Homology.ModuleCat.Basic
 import TauCeti.Algebra.Homology.ModuleCat.QuasiIso
-import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 import TauCeti.Geometry.Manifold.SmoothSingular.Relative
 
 /-!

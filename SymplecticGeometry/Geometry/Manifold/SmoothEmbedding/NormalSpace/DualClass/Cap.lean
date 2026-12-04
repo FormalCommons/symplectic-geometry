@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
-public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
-public import TauCeti.CategoryTheory.Monoidal.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OpenEmbedding
 import SymplecticGeometry.Topology.VectorBundle.TotalSpaceHomotopy
 

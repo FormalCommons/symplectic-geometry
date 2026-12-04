@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Isotropy
-public import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 
 /-!

@@ -7,14 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 public import TauCeti.Geometry.Manifold.Gluing.PartialDiffeomorph
-public import TauCeti.Geometry.Manifold.Gluing.GlueData
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.Compactness.Compact
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 

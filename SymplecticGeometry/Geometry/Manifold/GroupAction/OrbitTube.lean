@@ -5,14 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.LocallyConvex.HahnBanach
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Isotropy
 public import TauCeti.Geometry.Lie.Subgroup.Stabilizer
 public import TauCeti.Geometry.Manifold.GroupAction.EquivariantSlice
 public import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.Submersion.Basic
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.LinearAlgebra.Prod
 public import TauCeti.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
@@ -21,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Submodule
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
 # The tube map of an orbit

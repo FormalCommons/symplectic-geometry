@@ -174,7 +174,7 @@ theorem exists_foliatedChart (𝓕 : Foliation I ∞ M k) (h₁ : finrank ℝ F�
       (huΦ u').2).trans hVt
   have h := sameLeaf_symm_of_segment_subset (fun y hy v ↦ (hflat y hy v).1) hseg
     (by simp only [← hΨ, huu'])
-  simpa [Φ.toPartialEquiv.left_inv (huΦ u).1, Φ.toPartialEquiv.left_inv (huΦ u').1] using h
+  simpa [Φ.left_inv (huΦ u).1, Φ.left_inv (huΦ u').1] using h
 
 /-- **Transverse coordinates of a foliation.** Let `𝓕` be a smooth foliation of rank `k` of a
 boundaryless manifold modelled on `E`, and let `F₂` be a normed space with
@@ -261,13 +261,13 @@ private theorem transportable_of_snd_eq {Φ : PartialDiffeomorph I 𝓘(ℝ, F�
   have hV : IsOpen (Φ.source ∩ Φ ⁻¹' W) :=
     Φ.isOpen_inter_preimage hW
   refine ⟨Φ.source ∩ Φ ⁻¹' W, hV.mem_nhds ⟨ha, ha', by simpa [d] using hb'⟩,
-    fun z ↦ Φ.symm (Φ z + d), ?_, by simp [d, Φ.toPartialEquiv.left_inv hb], fun z hz ↦ ?_⟩
+    fun z ↦ Φ.symm (Φ z + d), ?_, by simp [d, Φ.left_inv hb], fun z hz ↦ ?_⟩
   · exact Φ.symm.contMDiffOn.comp ((contDiff_id.add contDiff_const).contMDiff.comp_contMDiffOn
       (Φ.contMDiffOn.mono inter_subset_left)) fun z hz ↦ hball hz.2.2
   · have hseg : segment ℝ (Φ z) (Φ z + d) ⊆ Φ.target :=
       ((convex_ball (0 : F₁ × F₂) 1).segment_subset hz.2.1 hz.2.2).trans hball
     have h := sameLeaf_symm_of_segment_subset hflat hseg (by simp [hd])
-    simpa [Φ.toPartialEquiv.left_inv hz.1] using h
+    simpa [Φ.left_inv hz.1] using h
 
 /-- Along a curve tangent to `𝓕`, each point can be carried to each nearby point of the curve and
 back: in a flat chart around it, the second coordinate is constant along the curve. -/

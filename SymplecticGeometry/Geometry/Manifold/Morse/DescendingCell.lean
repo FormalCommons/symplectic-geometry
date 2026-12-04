@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Descending cells of a Morse chart in normalized coordinates

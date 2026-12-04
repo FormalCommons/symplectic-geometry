@@ -6,14 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
-public import TauCeti.Geometry.Manifold.Orientation.AddCircle
 public import TauCeti.Geometry.Manifold.SmoothSingular.Torus
 import TauCeti.Geometry.Manifold.ContMDiff.Fract
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.AddCircle
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
-import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
-import TauCeti.Geometry.Manifold.Instances.AddCircle
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 

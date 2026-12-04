@@ -6,13 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
-public import Mathlib.Geometry.Manifold.VectorField.LieBracket
-public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tensoriality
-import TauCeti.Geometry.Manifold.VectorField.Related
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
 import SymplecticGeometry.Geometry.Manifold.Distribution.Frame
 import TauCeti.Geometry.Manifold.Distribution.Kernel

@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Connected.Clopen
 public import Mathlib.Topology.LocalAtTarget
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
 public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
 public import TauCeti.Topology.FiberBundle.MapFiber
-public import Mathlib.Analysis.InnerProductSpace.Basic
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.RegularValue.RestrictPreimage
 import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization

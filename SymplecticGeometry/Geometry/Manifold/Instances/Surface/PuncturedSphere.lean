@@ -6,19 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Puncture
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.PlaneMinusRealPoints
-import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
-import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
 import SymplecticGeometry.Geometry.Euclidean.Inversion
 import TauCeti.Topology.Path.Map
-import TauCeti.Topology.Circle.Degree
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
-public import TauCeti.GroupTheory.SurfaceGroup.Basic
 import TauCeti.GroupTheory.SurfaceGroup.LowGenus
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.GroupTheory.FreeGroup.Primitive
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The punctured sphere as the plane minus real points

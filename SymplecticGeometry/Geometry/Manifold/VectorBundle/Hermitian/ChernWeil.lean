@@ -8,15 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import TauCeti.Geometry.Manifold.Projectivization.Atlas
-public import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.FundamentalClass
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Normalization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
-import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.RealCohomology
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Projectivization

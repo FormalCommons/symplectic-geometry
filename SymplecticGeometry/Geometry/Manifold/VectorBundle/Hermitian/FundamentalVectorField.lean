@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorField
-import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # The tautological unit vector along the fundamental vector field of the circle bundle

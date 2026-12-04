@@ -359,7 +359,7 @@ def tubeSliceDiffeomorph :
     contMDiff_fst.comp_contMDiffOn (T.symm.contMDiffOn.comp contMDiff_subtypeVal.contMDiffOn
       (by rintro _ ⟨φ, rfl⟩; rw [mem_preimage, hgT]; exact T.toPartialEquiv.map_source (hT φ)))
   boundaryScalarRegularSublevelDiffeomorphOfLeftInverse hc hn (by simp) hF hg hlevel' hr
-    fun φ ↦ by simp only [hgT]; exact congrArg Prod.fst (T.toPartialEquiv.left_inv (hT φ))
+    fun φ ↦ by simp only [hgT]; exact congrArg Prod.fst (T.left_inv (hT φ))
 
 /-- The diffeomorphism `tubeSliceDiffeomorph` sends a frame `φ` to the point
 `Ψ (discBundlePolar (φ, ε))` of `M`. -/

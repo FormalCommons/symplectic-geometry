@@ -233,10 +233,11 @@ theorem contMDiff_indicator_image_comp_symm {F : Type*} [NormedAddCommGroup F]
     · rintro _ ⟨z, hz, rfl⟩
       exact ψ.map_source (hWs hz)
     · rintro _ ⟨z, hz, rfl⟩
-      rw [mem_preimage, ψ.left_inv (hWs hz)]
+      rw [mem_preimage, ← PartialDiffeomorph.coe_toPartialEquiv_symm, ψ.left_inv (hWs hz)]
       exact hz
   · rintro _ ⟨⟨z, hz, rfl⟩, hx⟩
-    rw [Function.mem_support, ψ.left_inv (hWs hz)] at hx
+    rw [Function.mem_support, ← PartialDiffeomorph.coe_toPartialEquiv_symm,
+      ψ.left_inv (hWs hz)] at hx
     exact mem_image_of_mem _ (hχ0 ⟨hz, hx⟩)
 
 /-- If `χ` is `C^n` and its support is compact and lies in the source of `ψ`, the function
@@ -307,7 +308,7 @@ theorem contMDiff_indicator_smul_comp_symm {h : N → F} (hβ : ContMDiff I 𝓘
   rw [ψ.toPartialEquiv.image_source_eq_target] at hχ
   refine hχ.congr fun y ↦ ?_
   by_cases hy : y ∈ ψ.target
-  · simp only [indicator_of_mem hy, ψ.right_inv hy]
+  · simp only [indicator_of_mem hy, ← PartialDiffeomorph.coe_toPartialEquiv_symm, ψ.right_inv hy]
   · simp only [indicator_of_notMem hy]
 
 /-- **Joining two functions along a cutoff in a partial diffeomorphism.** Let `f` be `C^n` on

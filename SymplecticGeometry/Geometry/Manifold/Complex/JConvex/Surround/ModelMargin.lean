@@ -832,7 +832,8 @@ theorem isManifoldStrictlyPlurisubharmonicAt_bentSurroundMax_comp_symm
   rcases lt_or_ge (bentSurroundLevel γ (shape p)) (-τ) with hlt | hge
   · -- Below the collar, `bentSurroundMax = Ψst` near `p`.
     have hT : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
-      simpa only [ContinuousAt, Φ.left_inv hp] using (Φ.symm.contMDiffAt hx).continuousAt
+      simpa only [ContinuousAt, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hp] using
+        (Φ.symm.contMDiffAt hx).continuousAt
     exact hst.congr_of_eventuallyEq
       ((bentSurroundMax_eventuallyEq_modelHandle hγ hg₀.continuous hg₀m hτ hs hlt).comp_tendsto hT)
   · -- On the collar, both pieces are strictly plurisubharmonic at `Φ p`.

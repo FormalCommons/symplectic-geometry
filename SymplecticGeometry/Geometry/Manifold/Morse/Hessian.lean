@@ -5,19 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Geometry.Manifold.Algebra.Structures
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import TauCeti.Analysis.InnerProductSpace.Calculus
 public import TauCeti.Geometry.Manifold.Morse.Hessian
-public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Analysis.Normed.Group.LocalExtr
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
 
@@ -512,7 +507,8 @@ theorem isManifoldNondegenerateCriticalPoint_iff_comp_symm (Φ : PartialDiffeomo
     IsManifoldNondegenerateCriticalPoint I g x ↔
       IsManifoldNondegenerateCriticalPoint J (g ∘ Φ.symm) (Φ x) := by
   rw [((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)
-    ).isManifoldNondegenerateCriticalPoint_comp_iff hn), Φ.left_inv hx]
+    ).isManifoldNondegenerateCriticalPoint_comp_iff hn),
+    ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hx]
 
 /-- **Nondegeneracy read in a partial diffeomorphism onto a normed space.** Let `Φ` be a `C^n`
 partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed space `G`,
@@ -535,7 +531,7 @@ theorem manifoldMorseIndex_comp_symm
     manifoldMorseIndex J (g ∘ Φ.symm) (Φ x) = manifoldMorseIndex I g x := by
   rw [← Φ.left_inv hx] at hg hcrit
   rw [(Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)).manifoldMorseIndex_comp hn hg hcrit,
-    Φ.left_inv hx]
+    ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hx]
 
 end Models
 

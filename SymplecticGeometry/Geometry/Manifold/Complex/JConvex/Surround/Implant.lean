@@ -265,12 +265,12 @@ private theorem pos_of_pos_of_shape_fst_lt_one
   have hθp : 0 < θ (Φ p) := by
     by_cases hW : Φ p ∈ W₀
     · refine (lt_min hφp ?_).trans_le (hθb _ hW)
-      rw [Φ.left_inv hp]
+      rw [← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hp]
       exact modelLevel_pos hs
     · rw [(hθφ _ hW).eq_of_nhds]
       exact hφp
   refine (lt_min hθp ?_).trans_le (hθ'b _)
-  rw [Φ.left_inv hp]
+  rw [← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hp]
   exact one_add_modelHandle_one_pos (by norm_num) hs
 
 /-- In `exists_modelSurround_implant`, the join `f` is negative at the points `Φ (ι₀ x)` of the
@@ -375,7 +375,8 @@ private theorem exists_pos_eventuallyEq_of_lt
     obtain ⟨hpsrc, hs4⟩ := hsupp hp
     have hst : 0 < 1 + modelHandle k m 1 64 p :=
       one_add_modelHandle_one_pos (by norm_num) (hs.trans_lt (by nlinarith))
-    rw [hfΦ _ (Φ.map_source hpsrc), Φ.left_inv hpsrc, hΨst p hs4.le hγp]
+    rw [hfΦ _ (Φ.map_source hpsrc), ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hpsrc,
+      hΨst p hs4.le hγp]
     simpa using (convex_Ioi (0 : ℝ)).add_smul_sub_mem (hθ'pos p (hβs hp) hs) hst
       (hβ01 (mem_range_self p))
   -- That part is compact, so `f ∘ Φ` is at least some `c > 0` there.
@@ -425,7 +426,8 @@ private theorem eventuallyEq_or_exists_le_neg_one_of_nonpos
   refine hx.imp_right ?_
   rintro ⟨⟨p, hp, rfl⟩, hΨx⟩
   refine ⟨p, hp, hS hp, rfl, ?_, hΨx⟩
-  rw [hΨx.eq_of_nhds, Function.comp_apply, Φ.left_inv (hS hp)] at hx0
+  rw [hΨx.eq_of_nhds, Function.comp_apply, ← PartialDiffeomorph.coe_toPartialEquiv_symm,
+    Φ.left_inv (hS hp)] at hx0
   linarith
 
 /-- The critical points of the join `f` at the points of `{f ≤ 0}` in
@@ -460,8 +462,8 @@ private theorem eq_or_mem_criticalPoints_of_eventuallyEq
     left
     rw [hΨx.mem_criticalPoints_iff,
       (Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hpsrc)).mem_criticalPoints_comp_iff
-        (by simp), Φ.left_inv hpsrc, mem_criticalPoints_iff_fderiv_eq_zero,
-      fderiv_const_add] at hxc
+        (by simp), ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hpsrc,
+      mem_criticalPoints_iff_fderiv_eq_zero, fderiv_const_add] at hxc
     rw [hΨcrit p hp.1 hp.2 hΨp hxc]
 
 /-- The reparametrized join `h ∘ f` of `exists_modelSurround_implant` is strictly
@@ -511,7 +513,7 @@ private theorem image_closedBall_subset_setOf_lt_zero
     simp only [mem_ofPred_eq, shape_modelDisc]
     exact ⟨by positivity, by nlinarith [norm_nonneg y, mem_closedBall_zero_iff.1 hy]⟩
   rw [mem_ofPred_eq, ← hval, (hfΨ _ hyH).eq_of_nhds, Function.comp_apply,
-    Φ.left_inv (hsrc (mem_range_self y))]
+    ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv (hsrc (mem_range_self y))]
   linarith [hΨdisc y hy]
 
 

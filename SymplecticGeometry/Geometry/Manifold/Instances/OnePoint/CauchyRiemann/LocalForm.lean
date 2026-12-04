@@ -6,12 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Sobolev
-public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Smooth
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Weak
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Isothermal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroOnePart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
@@ -21,15 +19,12 @@ import TauCeti.Analysis.Complex.Wirtinger.Similarity.Basic
 import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Holomorphic
 import TauCeti.Topology.DiscreteSubset
 import TauCeti.Geometry.Manifold.VectorBundle.MaximalAtlas
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Similarity.Weak
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
 import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.Geometry.Manifold.VectorField.Regularity
-import TauCeti.MeasureTheory.Function.Jacobian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffRepresentative
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -349,7 +344,7 @@ theorem exists_conjWirtingerDeriv_apply_one_eq_mul_of_mem_twistOneKernel
   have hU : IsOpen U :=
     ψ.isOpen_inter_preimage_symm (chartAt ℂ y).open_source
   have hxU : ψ x ∈ U :=
-    ⟨ψ.map_source hx, by simpa [ψ.toPartialEquiv.left_inv hx] using hxy⟩
+    ⟨ψ.map_source hx, by simpa [ψ.left_inv hx] using hxy⟩
   have hsm := (mem_twistOneKernel_iff J).1 hs
   set φ : OnePoint ℂ → ℂ := fun p ↦ (e ⟨p, s p⟩).2
   have hφ : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ φ (chartAt ℂ y).source :=
@@ -461,7 +456,7 @@ theorem exists_trivialization_analyticAt_of_mem_twistOneKernel {s : OnePoint ℂ
     -- `change` exposes it, since `twistOneKernel` types sections as maps into `ℂ` while `e₀`
     -- sees them in the fibres of `twistCore 1`.
     change _ = _ * Complex.exp (-g (ψ (ψ.symm w)))
-    have hr : ψ.toPartialEquiv (ψ.symm.toPartialEquiv w) = w := ψ.toPartialEquiv.right_inv hw
+    have hr : ψ.toPartialEquiv (ψ.symm.toPartialEquiv w) = w := ψ.right_inv hw
     rw [hr, mul_comm]
   · rw [VectorBundleOrientation.reindex_apply, Trivialization.mapOrientation_reindex,
       VectorBundleOrientation.mapOrientation_complex_of_isLinear e hx]
@@ -647,7 +642,7 @@ theorem exists_contDiffOn_ae_eq_chartValueL_of_twistOneDelBarSobolev_eq_zero
   have hS : ContDiffOn ℝ ∞ S U :=
     (ψ.contDiffOn_chartAt_symm_trans ((twistCoreAtlas 1).center i)).mono hUS
   have hmaps : MapsTo S U (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) := fun z hz ↦ by
-    simpa [S, ψ.toPartialEquiv.left_inv hz.2.1] using ⟨ψ.map_source hz.2.1, hz.2.2⟩
+    simpa [S, ψ.left_inv hz.2.1] using ⟨ψ.map_source hz.2.1, hz.2.2⟩
   have hO : IsOpen (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) :=
     ψ.isOpen_inter_preimage_symm ((twistCoreAtlas 1).isOpen_dom i)
   have hF : ContDiffOn ℝ ∞ (fun z ↦ Complex.exp (-g z) * h z)
@@ -666,7 +661,7 @@ theorem exists_contDiffOn_ae_eq_chartValueL_of_twistOneDelBarSobolev_eq_zero
     hmaps hae
   filter_upwards [hae', ae_restrict_mem hU.measurableSet] with z hz hzU
   have hφz : φ (ψ.symm (S z)) = z := by
-    simp [S, ψ.toPartialEquiv.left_inv hzU.2.1, φ.right_inv hzU.1]
+    simp [S, ψ.left_inv hzU.2.1, φ.right_inv hzU.1]
   rwa [hφz] at hz
 
 /-! ### Regularity of the kernel on Sobolev sections -/
