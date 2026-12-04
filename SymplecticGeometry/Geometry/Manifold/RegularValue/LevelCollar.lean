@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Deformation
+public import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # The collar of a regular level set
@@ -64,15 +65,17 @@ the open set `{g < 0}`, taken as a `TopologicalSpace.Opens M`; these are the poi
 `g x = 0`. When `0` is a regular value of a smooth `g`, this is the boundary of `{g ≤ 0}`, in the
 form that the boundary degree (`TauCeti.HomologicalOrientation.boundaryDegree`) takes. For
 other `g` it need not be the frontier of `{g ≤ 0}`: for `g = 0` it is all of `M`. -/
-abbrev sublevelBoundary (hg : Continuous g) : Set (g ⁻¹' Iic 0) :=
-  (range (inclusion (s := ((⟨g ⁻¹' Iio 0, isOpen_Iio.preimage hg⟩ :
-    TopologicalSpace.Opens M) : Set M)) (preimage_mono Iio_subset_Iic_self)))ᶜ
+noncomputable abbrev sublevelBoundary (hg : Continuous g) : Set (g ⁻¹' Iic 0) :=
+  (range (inclusion (s := (hg.sublevelOpens 0 : Set M))
+    ((hg.coe_sublevelOpens 0).trans_subset (preimage_mono Iio_subset_Iic_self))))ᶜ
 
 /-- A point `x` of `{g ≤ 0}` lies on the boundary `sublevelBoundary hg` if and only if
 `0 ≤ g x`. -/
 theorem mem_sublevelBoundary_iff {hg : Continuous g} {x : g ⁻¹' Iic 0} :
     x ∈ sublevelBoundary hg ↔ 0 ≤ g x := by
-  simp [range_inclusion]
+  simp only [mem_compl_iff, mem_range, Subtype.exists, SetLike.mem_coe, hg.mem_sublevelOpens,
+    not_exists]
+  exact ⟨fun h ↦ not_lt.1 fun hx ↦ h x hx rfl, fun hx y hy hyx ↦ by subst hyx; exact hx.not_gt hy⟩
 
 /-- A point `x` of `{g ≤ 0}` lies in `sublevelBoundary hg` if and only if `g x = 0`. -/
 theorem mem_sublevelBoundary_iff_eq_zero {hg : Continuous g} {x : g ⁻¹' Iic 0} :
@@ -91,17 +94,17 @@ theorem sublevelBoundary_eq_range_inclusion (hg : Continuous g) :
 /-- The image of the open set `{g < 0}` in `{g ≤ 0}` is the complement of the image of the level
 set `g⁻¹(0)`. -/
 theorem range_inclusion_preimage_Iio (hg : Continuous g) :
-    range (inclusion (s := ((⟨g ⁻¹' Iio 0, isOpen_Iio.preimage hg⟩ :
-      TopologicalSpace.Opens M) : Set M)) (preimage_mono Iio_subset_Iic_self)) =
+    range (inclusion (s := (hg.sublevelOpens 0 : Set M))
+      ((hg.coe_sublevelOpens 0).trans_subset (preimage_mono Iio_subset_Iic_self))) =
       (range (inclusion (preimage_mono (singleton_subset_iff.2 self_mem_Iic)) :
         g ⁻¹' {0} → g ⁻¹' Iic 0))ᶜ :=
   (compl_compl _).symm.trans (congrArg _ (sublevelBoundary_eq_range_inclusion hg))
 
 /-- The inclusion of the open set `{g < 0}` into `{g ≤ 0}` is an open embedding. -/
 theorem isOpenEmbedding_inclusion_preimage_Iio (hg : Continuous g) :
-    IsOpenEmbedding (inclusion (s := ((⟨g ⁻¹' Iio 0, isOpen_Iio.preimage hg⟩ :
-      TopologicalSpace.Opens M) : Set M)) (preimage_mono Iio_subset_Iic_self)) :=
-  IsOpenEmbedding.inclusion _ ((isOpen_Iio.preimage hg).preimage continuous_subtypeVal)
+    IsOpenEmbedding (inclusion (s := (hg.sublevelOpens 0 : Set M))
+      ((hg.coe_sublevelOpens 0).trans_subset (preimage_mono Iio_subset_Iic_self))) :=
+  IsOpenEmbedding.inclusion _ ((hg.sublevelOpens 0).isOpen.preimage continuous_subtypeVal)
 
 /-- On a compact space, the sublevel set `{g ≤ 0}` of a continuous `g` is compact. -/
 theorem compactSpace_preimage_Iic [CompactSpace M] (hg : Continuous g) :
