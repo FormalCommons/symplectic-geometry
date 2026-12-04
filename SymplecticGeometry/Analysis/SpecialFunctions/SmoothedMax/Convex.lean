@@ -93,10 +93,7 @@ theorem smoothedMax_id_mul_sub_two_mul {n : ℕ∞} {h : ℝ → ℝ} (hh : Cont
   have hh2 : ContDiff ℝ 2 h := hh.of_le (WithTop.coe_le_coe.2 hn)
   have hh1 : Differentiable ℝ h := hh2.differentiable two_ne_zero
   -- `h` is convex, as its second derivative is nonnegative, and so is `A * h - 2 * ε₀`.
-  have hhc : ConvexOn ℝ univ h := by
-    refine convexOn_univ_of_deriv2_nonneg hh1 ?_ fun y ↦ ?_
-    · simpa only [iteratedDeriv_one] using hh2.differentiable_iteratedDeriv' 1
-    · simpa only [iteratedDeriv_eq_iterate] using hd2 y
+  have hhc : ConvexOn ℝ univ h := convexOn_univ_of_iteratedDeriv_two_nonneg hh2 hd2
   refine contDiff_deriv_pos_convex_eqOn_smoothedMax_id hε₀
     ((contDiff_const.mul hh).sub contDiff_const) hn
     ((hhc.smul hA.le).sub (concaveOn_const _ convex_univ)) (fun y ↦ ?_)
