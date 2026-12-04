@@ -82,8 +82,9 @@ theorem eval₂_liouvilleField {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I
 vector `v` with `dα(v, w) = α(w)` for every `w`. -/
 theorem liouvilleField_eq_iff {x : M}
     (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) {v : TangentSpace I x} :
-    α.liouvilleField x = v ↔ ∀ w, SmoothBundleForm.eval₂ (mextDerivₗ I 1 α) x v w = α.val x ![w] :=
-  by simp only [liouvilleField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx,
+    α.liouvilleField x = v ↔
+      ∀ w, SmoothBundleForm.eval₂ (mextDerivₗ I 1 α) x v w = α.val x ![w] := by
+  simp only [liouvilleField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx,
     degreeOneEquiv_apply_apply_vec]
 
 /-- **The contraction identity at a point.** Where the flat map of `dα` is invertible at `x`,
