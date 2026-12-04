@@ -129,6 +129,10 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
 * `SymplecticGeometry.IsHolomorphicToOrderAlongCore`: a partial diffeomorphism from the model
   space whose reading in a chart of `M` near each point of the core has `∂̄` of order `N` in
   `√(t p)`, and the derivative of `∂̄` of order `N - 1`.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero`: for `N ≥ 1`, `∂̄`
+  of the chart reading of such a map vanishes at each point of the core.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.mfderiv_apply_I_smul`: for `N ≥ 1` such a
+  map has a complex-linear differential at each point of the core.
 * `SymplecticGeometry.exists_modelChart`: the chart of order `N` along the disc, a partial
   diffeomorphism with the first-order data of `exists_partialDiffeomorph_modelDisc` whose reading
   in a chart of `M` near each point of the core has `∂̄` of order `N` in `√(t p)`, and the
@@ -137,7 +141,8 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Proposition 5.55 and its proof (a chart along a totally real disc).
+  Proposition 5.55 and its proof (a chart along a totally real disc), and the proof of
+  Theorem 8.5 (the chart is holomorphic on the core).
 -/
 
 public section
@@ -761,6 +766,46 @@ theorem IsHolomorphicToOrderAlongCore.range_modelDisc_subset_source {N : ℕ}
   intro p₀ hp₀
   obtain ⟨U, hU, hUs, -⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
   exact hUs (mem_of_mem_nhds hU)
+
+/-- If a partial diffeomorphism `Φ` is holomorphic to order `N ≥ 1` along the core, then at each
+point `p₀` of the core, `∂̄` of the reading of `Φ` in the chart of `M` at `Φ p₀` vanishes at
+`p₀`. -/
+theorem IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 1 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m)) :
+    conjWirtingerDeriv (writtenInExtChartAt
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ) p₀ = 0 := by
+  obtain ⟨U, hU, -, -, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  have ht : (shape p₀).2 = 0 := by
+    obtain ⟨x, rfl⟩ := hp₀
+    simp
+  -- On the core `t = 0`, so the bound on `∂̄` there is `0`.
+  have h₀ := (hC p₀ (mem_of_mem_nhds hU)).1
+  rwa [ht, Real.sqrt_zero, zero_pow (by omega), mul_zero, norm_le_zero_iff] at h₀
+
+/-- A partial diffeomorphism `Φ` holomorphic to order `N ≥ 1` along the core is complex linear
+to first order there: at each point `p₀` of the core, its differential commutes with
+multiplication by `i`. -/
+theorem IsHolomorphicToOrderAlongCore.mfderiv_apply_I_smul {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 1 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m))
+    (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀
+        (Complex.I • v) =
+      Complex.I • (show E from
+        mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ v) := by
+  have hI := two_smul_I_smul_conjWirtingerDeriv_apply (writtenInExtChartAt
+    𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ) p₀ v
+  rw [hΦ.conjWirtingerDeriv_eq_zero hN hp₀, zero_apply, smul_zero, smul_zero, eq_comm,
+    sub_eq_zero] at hI
+  rw [(Φ.mdifferentiableAt (by simp)
+    (hΦ.range_modelDisc_subset_source hp₀)).mfderiv_eq_fderiv_writtenInExtChartAt]
+  -- The tangent spaces are the model spaces, so `hI` states the goal.
+  exact hI.symm
 
 end HolomorphicAlongCore
 

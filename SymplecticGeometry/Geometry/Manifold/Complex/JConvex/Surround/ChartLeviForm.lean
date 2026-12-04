@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
 # Margins carried to the manifold by the chart along a disc
@@ -248,29 +248,21 @@ theorem manifoldLeviForm_comp_symm_mfderiv_apply_of_mem_range [IsManifold 𝓘(�
   have hw : writtenInExtChartAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) p₀ Φ = e := by
     simp [e]
-  -- At a point of the core `t = 0`, so both bounds on `∂̄e` vanish there, as `N ≥ 2`.
+  -- At a point of the core `t = 0`, so the bound on `D(∂̄e)` vanishes there, as `N ≥ 2`.
   have ht : (shape p₀).2 = 0 := by
     obtain ⟨x, rfl⟩ := hp₀
     simp
-  obtain ⟨h₀, h₁⟩ := hC p₀ (mem_of_mem_nhds hU)
-  rw [hw, ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₀ h₁
+  have h₁ := (hC p₀ (mem_of_mem_nhds hU)).2
+  rw [hw, ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₁
   obtain ⟨hsrc, hfun, hpt⟩ := trans_chartAt_reading Φ (Φ p₀) p₀
   have hp : p₀ ∈ e.source := hsrc.2 ⟨hUs (mem_of_mem_nhds hU), hUc (mem_of_mem_nhds hU)⟩
   have hs := Φ.contDiffOn_trans_chartAt (Φ p₀)
   have hmd := Φ.mdifferentiableAt (by simp) (hUs (mem_of_mem_nhds hU))
-  have hmv (x : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-      mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ x =
-        fderiv ℝ e p₀ x := by
-    rw [← hmd.fderiv_writtenInExtChartAt, hw, extChartAt_self_apply, modelWithCornersSelf_coe,
-      id_eq]
-    -- The two sides differ only in the instances of the tangent spaces, which are the model
-    -- spaces.
-    rfl
-  rw [hmv, hmv, manifoldLeviForm_def, hfun g, hpt]
+  rw [hmd.mfderiv_eq_fderiv_writtenInExtChartAt, hw, manifoldLeviForm_def, hfun g, hpt]
   exact leviForm_comp_symm_apply_of_conjWirtingerDeriv_eq_zero hp
     ((hs.1.contDiffAt (e.open_source.mem_nhds hp)).of_le (by simp))
     ((hs.2.contDiffAt (e.open_target.mem_nhds (e.map_source hp))).of_le (by simp))
-    (norm_le_zero_iff.1 h₀)
+    (hw ▸ hΦ.conjWirtingerDeriv_eq_zero (by omega) hp₀)
     ((ContinuousLinearMap.opNorm_zero_iff _).1 (le_antisymm h₁ (norm_nonneg _))) hg v w
 
 /-- The bounds on `∂̄e` at a point `p` of a handle of width `γ ∈ (0, 1]`, in terms of `γ`: if
