@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -19,6 +21,11 @@ If the kernel of a one-form `α` at `x` lies in that of `β`, and `α_x(v) = 1`,
 with no smoothness asked. It is derived from Tau Ceti's
 `Module.Dual.mem_span_singleton_of_ker_le_ker`, applied to the linear maps `α_x` and `β_x`, and
 names the coefficient as `β_x(v)`.
+
+At a point `z` of the target of the preferred chart `φ = extChartAt 𝓘(ℝ, E) x`, the value of a
+one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
+coordinates in `b` of `V` read in the chart at `z`, times the value at `z` of the pullback of `w`
+by `φ.symm` on `b j` (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`).
 
 Let `α` be a smooth one-form with values in a real normed space `F`, and `x ↦ (b x, V x)` a
 `C^n` map from a manifold into the tangent bundle, for some `n ≤ ∞`. Then `x ↦ α_{b x}(V x)`
@@ -66,6 +73,63 @@ theorem apply_eq_smul_of_ker_le {α β : RoughForm I M ℝ 1} {x : M} {v : Tange
     simpa using (LinearMap.congr_fun hc w).symm
   ext w
   simp [h, hv]
+
+section Chart
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {N : Type*} [TopologicalSpace N]
+  [ChartedSpace E N] [IsManifold 𝓘(ℝ, E) 1 N]
+
+/-- At a point `z` of the target of the preferred chart `φ` at `x`, the value of an `F`-valued
+one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
+coordinates in `b` of the field `V` read in the chart at `z`, times the value at `z` of the
+pullback of `w` by `φ.symm` on `b j`. -/
+theorem apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) N F 1)
+    (V : (y : N) → TangentSpace 𝓘(ℝ, E) y) {x : N} {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) x).target) {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) :
+    w ((extChartAt 𝓘(ℝ, E) x).symm z) ![V ((extChartAt 𝓘(ℝ, E) x).symm z)] =
+      ∑ j, b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j •
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (Set.range 𝓘(ℝ, E)) w z
+          ![b j] := by
+  set φ := extChartAt 𝓘(ℝ, E) x
+  set p := φ.symm z
+  set D := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (Set.range 𝓘(ℝ, E)) z
+  have hD : D = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm z := by
+    simp only [D, modelWithCornersSelf_coe, Set.range_id, mfderivWithin_univ]
+    congr
+  have hu : D (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) = V p := by
+    have hinv : D.IsInvertible := isInvertible_mfderivWithin_extChartAt_symm hz
+    rw [VectorField.mpullback, ← hD]
+    have hp : (chartAt E x).symm z = p := by
+      simp [p, φ]
+    rw [hp]
+    exact hinv.self_apply_inverse _
+  let ℓ : E →L[ℝ] F :=
+    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)).symm
+      (w p)).comp D
+  have hℓ (v : E) : ℓ v = w p ![D v] := by
+    conv_rhs => rw [← Equiv.apply_symm_apply
+      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)) (w p)]
+    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+    -- `ℓ` is a composition of maps between tangent spaces of the model, which are `E`;
+    -- `ContinuousLinearMap.comp_apply` does not match through them.
+    rfl
+  have hW (v : E) :
+      mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
+    rw [hℓ, mpullbackWithin_apply]
+    congr 1
+    ext i
+    fin_cases i
+    -- The same: `![v] 0` and `![D v] 0` are `v` and `D v` in tangent spaces of the model.
+    rfl
+  have key : w p ![V p] =
+      ℓ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) :=
+    (congrArg (fun v ↦ w p ![v]) hu).symm.trans (hℓ _).symm
+  rw [key]
+  simp only [hW]
+  conv_lhs => rw [← b.sum_repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z)]
+  simp [map_sum, map_smul]
+
+end Chart
 
 end TauCeti.RoughForm
 

@@ -9,11 +9,13 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingFo
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
@@ -33,7 +35,7 @@ of any rough complex `1`-form `w` with `f` as a finite sum of integrals over the
 `D = φ.target ∩ φ.symm ⁻¹' Ω` of `Ω`, for Haar measure, of the readings of `w` in the chart on
 the vectors of the basis `b = Module.finBasis ℝ E`, against smooth test functions `θ_j` with
 compact support in `D` that do not depend on `w`
-(`TauCeti.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`). The only
+(`SymplecticGeometry.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`). The only
 hypothesis on `w` is that its readings are locally integrable on `D`, which is what the weak
 equations of `Geometry/Manifold/Complex/Dbar/Weak.lean` provide, and the pairing is then
 integrable on `Ω`.
@@ -45,7 +47,8 @@ The steps:
   `TauCeti.SmoothForm.sharp_mapCoeff_apply`).
 * At a point of the chart target, the value of a `1`-form on a vector field is its reading in the
   chart on the coordinate field, expanded in the basis `b`
-  (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`). The coordinate fields of `X` and `Y` are
+  (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`, in
+  `Geometry/Manifold/DifferentialForm/DegreeOne.lean`). The coordinate fields of `X` and `Y` are
   smooth on the chart target (`ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`).
 * The inverse chart carries Haar measure on `D`, weighted by the Riemannian Jacobian
   `TauCeti.riemannianJacobian` of the inverse chart, to the volume on the image of `D`
@@ -57,12 +60,10 @@ The steps:
 
 ## Main results
 
-* `TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`: a `1`-form evaluated on a vector field, read
-  in a chart and expanded in a basis.
 * `TauCeti.SmoothForm.conj_complexAlternatingFormInner_one_eq_sub`: `conj ⟪η, f⟫ = η(X) - i η(Y)`
   for a smooth complex `1`-form `f`.
-* `TauCeti.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`: the weighted
-  pairing with `f` as a sum of chart integrals against test functions.
+* `SymplecticGeometry.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`:
+  the weighted pairing with `f` as a sum of chart integrals against test functions.
 
 ## References
 
@@ -77,65 +78,8 @@ noncomputable section
 open Bundle Complex ComplexConjugate MeasureTheory Set
 open scoped ContDiff Manifold Topology
 
-namespace TauCeti
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-section Chart
-
-variable [IsManifold 𝓘(ℝ, E) 1 M]
-
-/-- At a point `z` of the target of the preferred chart `φ` at `x`, the value of a complex
-`1`-form `w` on a vector field `V` at `φ.symm z` is the sum, over the basis `b` of `E`, of the
-coordinates of the coordinate field of `V` at `z` times the reading of `w` in the chart on `b j`.
--/
-theorem RoughForm.apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) M ℂ 1)
-    (V : (y : M) → TangentSpace 𝓘(ℝ, E) y) {x : M} {z : E}
-    (hz : z ∈ (extChartAt 𝓘(ℝ, E) x).target) {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) :
-    w ((extChartAt 𝓘(ℝ, E) x).symm z) ![V ((extChartAt 𝓘(ℝ, E) x).symm z)] =
-      ∑ j, (b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j : ℂ) *
-        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) w z
-          ![b j] := by
-  set φ := extChartAt 𝓘(ℝ, E) x
-  set p := φ.symm z
-  set D := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) z
-  have hD : D = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm z := by
-    simp only [D, modelWithCornersSelf_coe, range_id, mfderivWithin_univ]
-    congr
-  have hu : D (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) = V p := by
-    have hinv : D.IsInvertible := isInvertible_mfderivWithin_extChartAt_symm hz
-    rw [VectorField.mpullback, ← hD]
-    have hp : (chartAt E x).symm z = p := by
-      simp [p, φ]
-    rw [hp]
-    exact hinv.self_apply_inverse _
-  let ℓ : E →L[ℝ] ℂ :=
-    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)).symm
-      (w p)).comp D
-  have hℓ (v : E) : ℓ v = w p ![D v] := by
-    conv_rhs => rw [← Equiv.apply_symm_apply
-      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)) (w p)]
-    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
-    -- `ℓ` is a composition of maps between tangent spaces of the model, which are `E`;
-    -- `ContinuousLinearMap.comp_apply` does not match through them.
-    rfl
-  have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
-    rw [hℓ, mpullbackWithin_apply]
-    congr 1
-    ext i
-    fin_cases i
-    -- The same: `![v] 0` and `![D v] 0` are `v` and `D v` in tangent spaces of the model.
-    rfl
-  have key : w p ![V p] =
-      ℓ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) :=
-    (congrArg (fun v ↦ w p ![v]) hu).symm.trans (hℓ _).symm
-  rw [key]
-  simp only [hW]
-  conv_lhs => rw [← b.sum_repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z)]
-  simp [map_sum, Complex.real_smul]
-
-end Chart
 
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -144,7 +88,8 @@ variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
 /-- In degree one, the conjugate of the Hermitian pairing `⟪η, f y⟫` with the value of a smooth
 complex `1`-form `f` is `η(X) - i η(Y)`, for the sharps `X` and `Y` of the real and imaginary
 parts of `f`. -/
-theorem SmoothForm.conj_complexAlternatingFormInner_one_eq_sub (f : SmoothForm 𝓘(ℝ, E) M ℂ 1)
+theorem TauCeti.SmoothForm.conj_complexAlternatingFormInner_one_eq_sub
+    (f : SmoothForm 𝓘(ℝ, E) M ℂ 1)
     (y : M) (η : TangentSpace 𝓘(ℝ, E) y [⋀^Fin 1]→L[ℝ] ℂ) :
     conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 η (f.val y)) =
       η ![SmoothForm.sharp (SmoothForm.mapCoeff reCLM f) y] -
@@ -152,9 +97,13 @@ theorem SmoothForm.conj_complexAlternatingFormInner_one_eq_sub (f : SmoothForm �
   rw [complexAlternatingFormInner_one_eq_conj, conj_conj, SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply]
 
+namespace SymplecticGeometry
+
+open TauCeti
+
 /-- The test functions of
-`TauCeti.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`: smooth functions
-with compact support in the chart image `D` of `Ω` such that, at each point of `D`, the
+`exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`: smooth functions with
+compact support in the chart image `D` of `Ω` such that, at each point of `D`, the
 Riemannian Jacobian of the inverse chart times the weighted pairing of any `w` with `f` is the sum
 of the readings of `w` against them. -/
 private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
@@ -196,9 +145,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
   have hXY {y : M} (hy : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) : X y = 0 ∧ Y y = 0 := by
     have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport hy
     simp only [X, Y, SmoothForm.sharp_mapCoeff_apply, h0]
-    have hL (L : ℂ →L[ℝ] ℝ) : L.compContinuousAlternatingMap
-        (0 : TangentSpace 𝓘(ℝ, E) y [⋀^Fin 1]→L[ℝ] ℂ) = 0 := by ext; simp
-    simp [hL]
+    simp [ContinuousLinearMap.compContinuousAlternatingMap_zero]
   have hΘ0 (j) {z : E} (hz : φ.symm z ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
       Θ j z = 0 := by
     have hc : (chartAt E x).symm z ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
@@ -242,21 +189,17 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
     ((((hcoord j).comp_contDiffOn (hfield X)).sub (contDiffOn_const.mul
       ((hcoord j).comp_contDiffOn (hfield Y)))).mono inter_subset_left).mul
       (ofRealCLM.contDiff.comp_contDiffOn ((hρ.mono inter_subset_left).mul hexp))
-  have hθ (j) : ContDiff ℝ ∞ (θ j) := by
-    refine contDiff_iff_contDiffAt.2 fun z ↦ ?_
-    by_cases hzD : z ∈ D
-    · exact ((hΘ j).contDiffAt (hDo.mem_nhds hzD)).congr_of_eventuallyEq
-        (Filter.eventuallyEq_of_mem (hDo.mem_nhds hzD) fun y hy ↦ indicator_of_mem hy _)
-    · have hzK : z ∉ K := fun h ↦ hzD (hKD h)
-      exact contDiffAt_const.congr_of_eventuallyEq
-        (Filter.eventuallyEq_of_mem (hK.isClosed.isOpen_compl.mem_nhds hzK) fun y hy ↦ hθK j y hy)
+  have hθ (j) : ContDiff ℝ ∞ (θ j) :=
+    (hΘ j).contDiff_indicator_of_isClosed hDo hK.isClosed hKD fun z ⟨hzD, hz⟩ ↦
+      by_contra fun h ↦ hz (by simpa [θ, indicator_of_mem hzD] using hθK j z h)
   refine ⟨θ, fun j ↦ ⟨hθ j, hK.of_isClosed_subset (isClosed_tsupport _) (htθ j),
     (htθ j).trans hKD⟩, fun w z hz ↦ ?_⟩
   simp only [θ, indicator_of_mem hz, Θ]
   rw [SmoothForm.conj_complexAlternatingFormInner_one_eq_sub,
     RoughForm.apply_extChartAt_symm_eq_sum w (fun y ↦ X y) hz.1 b,
-    RoughForm.apply_extChartAt_symm_eq_sum w (fun y ↦ Y y) hz.1 b, Finset.mul_sum,
-    ← Finset.sum_sub_distrib, Finset.sum_mul, Complex.real_smul, Finset.mul_sum]
+    RoughForm.apply_extChartAt_symm_eq_sum w (fun y ↦ Y y) hz.1 b]
+  simp only [Complex.real_smul]
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   push_cast
   ring
@@ -332,6 +275,6 @@ theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum {Ω :
       setIntegral_congr_fun hDo.measurableSet (hpt w)]
     exact integral_finsetSum _ fun j _ ↦ hint j
 
-end TauCeti
+end SymplecticGeometry
 
 end
