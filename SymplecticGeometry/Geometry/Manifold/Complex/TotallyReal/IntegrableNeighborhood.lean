@@ -361,6 +361,47 @@ theorem tames_pushforwardProductPiecewise {J₁ : SmoothAlmostComplexStructure �
       pushforwardProductPiecewise_apply_of_mem (hT hy)]
     exact hσT y hy v hv
 
+omit [FiniteDimensional ℝ W] in
+/-- **The real directions are maximal totally real for `J_G`.** At the image `G p` of a point
+`p` of the source of `G`, the image under the differential of `G` of the first factor `V × {0}`
+of `V × V` is maximal totally real for `J_G`. -/
+theorem isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {p : V × V} (hp : p ∈ G.source) {y : S}
+    (hy : (y : W) = G p) :
+    IsMaximalTotallyReal (pushforwardProductPiecewise G S hS J₁ y).toLinearMap
+      (LinearMap.range ((fderiv ℝ G p).comp (ContinuousLinearMap.inl ℝ V V)).toLinearMap) := by
+  obtain ⟨y, hyS⟩ := y
+  dsimp only at hy
+  subst hy
+  have hd : (mfderiv 𝓘(ℝ, V × V) 𝓘(ℝ, W) G p : V × V → W) = fderiv ℝ G p := funext fun u ↦
+    (mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans (mvfderiv_eq_fderiv_apply _ _ _)
+  have hbij : Bijective (fderiv ℝ G p) := by
+    rw [← hd]
+    exact (G.isInvertible_mfderiv (by simp) hp).bijective
+  set e := LinearEquiv.ofBijective (fderiv ℝ G p).toLinearMap hbij
+  have hrange : LinearMap.range ((fderiv ℝ G p).comp (ContinuousLinearMap.inl ℝ V V)).toLinearMap =
+      ((⊤ : Submodule ℝ V).prod ⊥).map e.toLinearMap := by
+    ext w
+    constructor
+    · rintro ⟨v, rfl⟩
+      exact ⟨(v, 0), ⟨trivial, (Submodule.mem_bot ℝ).2 rfl⟩, rfl⟩
+    · rintro ⟨u, ⟨-, hu⟩, rfl⟩
+      refine ⟨u.1, ?_⟩
+      conv_rhs => rw [← Prod.mk.eta (p := u), (Submodule.mem_bot ℝ).1 hu]
+      rfl
+  have key : IsMaximalTotallyReal (pushforwardProductPiecewise G S hS J₁ ⟨G p, hyS⟩).toLinearMap
+      (((⊤ : Submodule ℝ V).prod ⊥).map e.toLinearMap) := by
+    refine (e.isMaximalTotallyReal_map_iff ?_).2
+      Submodule.isMaximalTotallyReal_prod_top_bot_skewSwap
+    refine LinearMap.ext fun u ↦ ?_
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, e, LinearEquiv.ofBijective_apply,
+      ContinuousLinearMap.coe_coe]
+    -- `erw`: the tangent space at `⟨G p, hyS⟩` is `W` only up to unfolding `TangentSpace`.
+    erw [pushforwardProductPiecewise_apply_of_mem (G.map_source hp),
+      pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply G S hS hp,
+      AlmostComplexStructure.product_apply]
+  exact hrange ▸ key
+
 /-! The structure `J₁'` is
 `hσ.cayleyCutoff (pushforwardProductPiecewise G S hS J₁) hJ κ hκ hT hJs hκs hsupp`, for a weight
 `κ` supported in an open set `T` of points of `S` in the target of `G` on
