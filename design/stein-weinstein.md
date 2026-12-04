@@ -13523,10 +13523,13 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_modelSurround_implant`: let `φ` be
     smooth, strictly plurisubharmonic at every point of `{x | φ x ≤ 0}`,
     with `0` a regular value; let `ι` be a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
-    an open set containing `ι '' closedBall 0 1`. There are:
-    - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`, with the radial factor `τ`;
+    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `C`
+    and `hC` be as in *The chart before the open set*. There are
+    `σ` and `Φ` as `exists_normalForm` gives them for `O = univ` and
+    `N = 8`, with `dΦ 0 (0, w) ∈ C`, and then, for every open set `U`
+    containing `ι '' closedBall 0 1`:
+    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U`,
+      with the radial factor `τ`;
       of their properties the statement keeps that `τ` is smooth,
       positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
       the sphere and preserves the open unit ball, that `ι ∘ σ` is
@@ -13541,12 +13544,12 @@ containing `ι '' closedBall 0 1`:
       `x ∉ W₁`, `θ'` between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and,
       at every point of `W₁`, `θ'` strictly plurisubharmonic and with
       nonzero differential;
-    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source` and
-      `Φ '' H γ' ⊆ U`;
+    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source`,
+      `Φ '' H γ' ⊆ U`, `H γ ⊆ Φ.source` and `Φ '' H γ ⊆ U`;
     - `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` (row
       14d8) gives them for `Φ` and `γ`, with their smoothness, `Ψ = Ψst`
-      off `H γ` where `s ≤ 4`, the critical points of `Ψ` and
-      `Ψ = e ∘ Ψst` near the core;
+      off `H γ` where `s ≤ 4`, the critical points of `Ψ`, the two
+      signs of row 14d8g and `Ψ = e ∘ Ψst` near the core;
     - a smooth `f : M → ℝ`.
     They satisfy:
     - `f =ᶠ[𝓝 x] φ` for every `x ∉ W₀ ∪ Φ '' H γ'`;
@@ -13588,7 +13591,7 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `U` and `N = 8`, so that `Φ` has
+       for `O = univ`, `N = 8` and then `U`, so that `Φ` has
        `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
@@ -13824,8 +13827,9 @@ containing `ι '' closedBall 0 1`:
      `ι ∘ σ` in 14d18), with the same tangent images as `ι`, attached
      by `IsJOrthogonallyAttached.comp_linearIsometry`, and with the same
      image of `closedBall 0 1`, since `L` maps that ball onto the ball.
-  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L` and
-     `U` gives `f` and `h`. Put `ψ = h ∘ f`.
+  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L`, a
+     complement `C` from `Submodule.exists_isCompl` and `U` gives `f`
+     and `h`. Put `ψ = h ∘ f`.
   3. The checks. `ψ` is smooth, and `h` has the properties that the
      statement asks. For `x ∉ U`, `x ∉ W₀ ∪ Φ '' H γ'`, since both sets
      lie in `U` (`W₀ ⊆ U ∩ Φ.target` by 14d19, `Φ '' H γ' ⊆ U` by
