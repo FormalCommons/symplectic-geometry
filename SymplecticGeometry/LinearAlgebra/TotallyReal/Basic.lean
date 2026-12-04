@@ -16,12 +16,16 @@ Let `L` be a subspace of a real vector space `E` that is totally real for an end
 (Tau Ceti's `TauCeti.IsTotallyReal`). This file shows that a continuous bilinear form `B` with
 `B v v > 0` for every `v ∉ L` has `B v v + B (J v) (J v) > 0` for every `v ≠ 0`, once `J` is
 injective. This is the linear algebra behind criteria for strict plurisubharmonicity whose
-Hessian degenerates along a totally real subspace.
+Hessian degenerates along a totally real subspace. It also shows that the doubled frame of a map
+with totally real image is injective.
 
 ## Main results
 
 * `TauCeti.IsTotallyReal.apply_eq_zero_of_mem_of_apply_mem`: if `v` and `J v` both lie in `L`,
   then `J v = 0`.
+* `TauCeti.IsTotallyReal.injective_coprod`: for `A` with image totally real for `J` and `J ∘ A`
+  injective, the doubled frame `(x, y) ↦ A x + J (A y)` is injective. The argument is the first
+  half of Tau Ceti's `TauCeti.IsMaximalTotallyReal.bijective_coprod`.
 * `TauCeti.IsTotallyReal.add_pos_of_forall_notMem_pos`: the positivity statement above. The form
   `B` is nonnegative everywhere by `ContinuousLinearMap.nonneg_of_forall_notMem_nonneg`, and by
   the previous lemma at most one of `v` and `J v` lies in `L`.
@@ -51,6 +55,21 @@ theorem apply_eq_zero_of_mem_of_apply_mem (hL : IsTotallyReal J L) {v : E} (hv :
   Submodule.disjoint_def.1 hL.disjoint _ hJv ⟨v, hv, rfl⟩
 
 end Semiring
+
+section Ring
+
+variable {R E F : Type*} [Ring R] [AddCommGroup E] [Module R E] [AddCommGroup F] [Module R F]
+  {J : E →ₗ[R] E} {A : F →ₗ[R] E}
+
+/-- If the image of `A` is totally real for `J` and `J ∘ A` is injective, then the doubled frame
+`(x, y) ↦ A x + J (A y)` is injective. -/
+theorem injective_coprod (hA : IsTotallyReal J (LinearMap.range A))
+    (hJA : Function.Injective (J ∘ₗ A)) : Function.Injective (A.coprod (J ∘ₗ A)) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range _ _
+      (by simpa only [LinearMap.range_comp] using hA.disjoint),
+    LinearMap.ker_eq_bot.2 (hJA.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJA, Submodule.prod_bot]
+
+end Ring
 
 variable {J : E →ₗ[ℝ] E} {L : Submodule ℝ E}
 
