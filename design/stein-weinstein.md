@@ -13523,10 +13523,13 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_modelSurround_implant`: let `φ` be
     smooth, strictly plurisubharmonic at every point of `{x | φ x ≤ 0}`,
     with `0` a regular value; let `ι` be a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
-    an open set containing `ι '' closedBall 0 1`. There are:
-    - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`, with the radial factor `τ`;
+    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `C`
+    and `hC` be as in *The chart before the open set*. There are
+    `σ` and `Φ` as `exists_normalForm` gives them for `O = univ` and
+    `N = 8`, with `dΦ 0 (0, w) ∈ C`, and then, for every open set `U`
+    containing `ι '' closedBall 0 1`:
+    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U`,
+      with the radial factor `τ`;
       of their properties the statement keeps that `τ` is smooth,
       positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
       the sphere and preserves the open unit ball, that `ι ∘ σ` is
@@ -13541,12 +13544,12 @@ containing `ι '' closedBall 0 1`:
       `x ∉ W₁`, `θ'` between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and,
       at every point of `W₁`, `θ'` strictly plurisubharmonic and with
       nonzero differential;
-    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source` and
-      `Φ '' H γ' ⊆ U`;
+    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source`,
+      `Φ '' H γ' ⊆ U`, `H γ ⊆ Φ.source` and `Φ '' H γ ⊆ U`;
     - `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` (row
       14d8) gives them for `Φ` and `γ`, with their smoothness, `Ψ = Ψst`
-      off `H γ` where `s ≤ 4`, the critical points of `Ψ` and
-      `Ψ = e ∘ Ψst` near the core;
+      off `H γ` where `s ≤ 4`, the critical points of `Ψ`, the two
+      signs of row 14d8g and `Ψ = e ∘ Ψst` near the core;
     - a smooth `f : M → ℝ`.
     They satisfy:
     - `f =ᶠ[𝓝 x] φ` for every `x ∉ W₀ ∪ Φ '' H γ'`;
@@ -13588,7 +13591,7 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `U` and `N = 8`, so that `Φ` has
+       for `O = univ`, `N = 8` and then `U`, so that `Φ` has
        `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
@@ -13824,8 +13827,9 @@ containing `ι '' closedBall 0 1`:
      `ι ∘ σ` in 14d18), with the same tangent images as `ι`, attached
      by `IsJOrthogonallyAttached.comp_linearIsometry`, and with the same
      image of `closedBall 0 1`, since `L` maps that ball onto the ball.
-  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L` and
-     `U` gives `f` and `h`. Put `ψ = h ∘ f`.
+  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L`, a
+     complement `C` from `Submodule.exists_isCompl` and `U` gives `f`
+     and `h`. Put `ψ = h ∘ f`.
   3. The checks. `ψ` is smooth, and `h` has the properties that the
      statement asks. For `x ∉ U`, `x ∉ W₀ ∪ Φ '' H γ'`, since both sets
      lie in `U` (`W₀ ⊆ U ∩ Φ.target` by 14d19, `Φ '' H γ' ⊆ U` by
@@ -15030,14 +15034,17 @@ near a compact set, through 18f2's `O' ⊇ L` and 18f3's `O'`. Row 18f5
 `L ⊆ N` with the conclusion `L ⊆ N'`, by passing
 `L ∪ ι '' sphere 0 1 ∪ {p}` where the proof now passes
 `ι '' sphere 0 1 ∪ {p}`, and adds the conclusion
-`∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`. The
-latter holds because each step of the proof moves the field among
-gradient-like fields of `f` or the function among functions with the
-same gradient-like field, so the zeros stay those of `X`, and `χ` fixes
-`p` and moves no other critical point (the building issue checks this
-against the built proof and drops the conclusion with a comment on the
-issue if it does not hold; only the critical points with values at most
-`c₁` below are used). Expected size: 150 lines.
+`∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`. For
+the fixed form this holds because the functions of 18f's step 3 all have
+the field `Y 1` that its step 2 ends with, and `Y 1` is gradient-like for
+`f` as well, so `IsGradientLike.eq_zero_iff` makes both critical sets the
+zeros of `Y 1`. For a general form, the open set of the Moser step
+(18f's step 1) omits the critical points of `f` outside a compact
+neighbourhood `B ⊆ N` of `p`, and its closed set to fix contains those
+in `B`; as `Δ` meets no critical point but `p`, `χ` fixes every
+critical point of `f`, and
+`IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` gives the conclusion
+for `ft 1 ∘ χ_s⁻¹`. Expected size: 150 lines.
 
 Issue 19 uses it with `L = Δ⁻ ∪ {p}`, where, for a regular level `a₂`
 of the lower Stein germ with `a₂ < -3 * ε`,
@@ -15953,7 +15960,11 @@ agree (forms pulled back by `Subtype.val`).
      manifold `U` with `K = Δ` and `O = N`, gives `χ`, fixing `Δ` and an
      open `N' ⊆ N` (around `ι '' sphere 0 1` and `p`) at all times,
      supported in a compact subset of `U` as close to `Δ` as needed,
-     with `χ_1^* ω' = ω` near `Δ`. The local structure
+     with `χ_1^* ω' = ω` near `Δ`. In the form of 18f5, the open set
+     passed to 18f2 leaves out the critical points of `f` outside a
+     compact neighbourhood `B ⊆ N` of `p`, and the closed set it fixes
+     contains those in `B`, so `χ` fixes every critical point of `f`.
+     The local structure
      `χ_1^*(ω', X', f')` has form `ω` near `Δ` and still meets the
      hypotheses along `Δ` and on `N'`: `χ_1` fixes `Δ` pointwise, so its
      derivative is the identity on the tangent spaces of the disc, to
