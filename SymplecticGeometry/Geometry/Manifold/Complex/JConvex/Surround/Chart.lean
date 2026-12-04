@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shap
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gluing
+import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
