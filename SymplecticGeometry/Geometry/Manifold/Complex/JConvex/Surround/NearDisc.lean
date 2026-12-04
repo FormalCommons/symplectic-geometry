@@ -71,7 +71,7 @@ J-orthogonally to `{φ ≤ 0}`, and `U` an open set containing `ι '' closedBall
 * a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
   smooth positive `τ` equal to `1` near `0`, that fixes `sphere 0 1` and keeps points in the
   open ball and out of it, and a chart `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the
-  core, with `range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
+  core, with `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
 * an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target` and a smooth `k₁ : ℝ → ℝ` with `k₁' > 0`
   such that `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`;
 * every critical point `x` of `ψ` with `ψ x ≤ 0` is `ι 0`, or a critical point of `φ` near
@@ -101,7 +101,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
         (EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) M ∞),
       ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧ τ =ᶠ[𝓝 0] 1 ∧ (∀ x, σ x = τ x • x) ∧
       (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
-      range (modelDisc _ m) ⊆ Φ.source ∧ (∀ x, Φ (modelDisc _ m x) = ι (L (σ x))) ∧
+      (∀ x, Φ (modelDisc _ m x) = ι (L (σ x))) ∧
       IsHolomorphicToOrderAlongCore 8 Φ ∧
     ∃ O : Set M, IsOpen O ∧ ι '' closedBall 0 1 ⊆ O ∧ O ⊆ Φ.target ∧
     ∃ k₁ : ℝ → ℝ, ContDiff ℝ ∞ k₁ ∧ (∀ y, 0 < deriv k₁ y) ∧
@@ -114,7 +114,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     (stdOrthonormalBasis ℝ F).repr.symm
   obtain ⟨m, hdim⟩ := Nat.exists_eq_add_of_le hk
   -- Step 2: the model handle joined to the normal form.
-  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hsrc, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
+  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, -, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
       θ, -, -, -, -, -, -, V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, hγ, γ', hγ',
       hHsrc, hHU, Ψ, g, -, -, -, -, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, -, hfcrit,
       hf0, hfdisc, hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
@@ -123,7 +123,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
   -- Step 3: the checks.
   refine ⟨m, hdim, hh, hh ∘ f, hhs, hh0, hh', hh'', hhs.comp_contMDiff hf, fun x hx ↦ ?_,
-    fun x hx ↦ hhf x ?_, ?_, fun x hx ↦ ?_, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hsrc,
+    fun x hx ↦ hhf x ?_, ?_, fun x hx ↦ ?_, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs,
     hval, hΦ, ?_⟩
   · refine (hfφ x fun hx' ↦ hx ?_).fun_comp hh
     rcases hx' with hx' | hx'

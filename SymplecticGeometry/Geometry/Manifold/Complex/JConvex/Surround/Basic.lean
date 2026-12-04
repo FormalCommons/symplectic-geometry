@@ -136,8 +136,9 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
       manifoldMorseIndex 𝓘(ℝ, E) ψ (ι 0) = Module.finrank ℝ F ∧
       ∀ x : F, ‖x‖ = 1 → StrictAntiOn (fun t : ℝ ↦ ψ (ι (t • x))) (Icc 0 1) := by
   obtain ⟨m, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, L, τ, σ, Φ, hτ, -, -, hστ, -,
-      hσs, hsrc, hval, -, O, hO, hιO, -, k₁, hk₁, hk₁', hψO, hcrit⟩ :=
+      hσs, hval, hΦ, O, hO, hιO, -, k₁, hk₁, hk₁', hψO, hcrit⟩ :=
     hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
+  have hsrc := hΦ.range_modelDisc_subset_source
   -- The centre of the disc is `Φ 0`, and near it `ψ = k₁ ∘ Ψst ∘ Φ.symm`.
   have hΦ0 : Φ 0 = ι 0 := by simpa [hστ] using hval 0
   have h0src : (0 : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) ∈
