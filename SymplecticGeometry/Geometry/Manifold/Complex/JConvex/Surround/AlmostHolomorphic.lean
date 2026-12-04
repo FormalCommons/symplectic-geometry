@@ -44,7 +44,8 @@ to `f` on the real points.
 * `SymplecticGeometry.taylorExtension_ofReal`: on a real point `x + i 0` it equals `f x`;
 * `SymplecticGeometry.taylorExtension_zero`: of order zero, it is `f` applied to the real part;
 * `SymplecticGeometry.contDiff_taylorExtension`: if `f` is `C^(r + N)`, then
-  `taylorExtension N f` is `C^r` over `ℝ`;
+  `taylorExtension N f` is `C^r` over `ℝ`; `SymplecticGeometry.contDiff_infty_taylorExtension`
+  is its smooth case;
 * `SymplecticGeometry.fderiv_taylorExtension_apply_real`,
   `SymplecticGeometry.fderiv_taylorExtension_apply_imag`: its real derivative at `x + i y` in a
   real direction `u` and in the imaginary direction `i u`, for `f` of class `C^(N + 1)`;
@@ -85,6 +86,11 @@ to `f` on the real points.
   `SymplecticGeometry.exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le` gives them
   for `1 ≤ N`, then the bounds `C₁ * ‖y‖ ^ N` on `∂̄ e₁` and `C₁ * ‖y‖ ^ (N - 1)` on its
   derivative pass to `e₂`, with another constant;
+* `SymplecticGeometry.exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le`: a
+  map smooth on an open set around `x₀` agrees on a ball around `x₀` with a globally smooth `f`
+  (Tau Ceti's `ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), with one constant
+  `C` for the bounds `C * ‖y‖ ^ N` on `∂̄ (taylorExtension N f)` at `x + i y` and
+  `C * ‖y‖ ^ (N - 1)` on its derivative for `‖y‖ ≤ 1`, for `x` in that ball;
 * `SymplecticGeometry.exists_localInverse_comp_taylorExtension`: for `h : ℂⁿ → W` smooth near a
   real point `z₀` with invertible real derivative there, and `1 ≤ N`, there is a map `G`, smooth
   near `z₀`, that fixes the real points, has derivative the identity at the real points where the
@@ -170,6 +176,11 @@ theorem contDiff_taylorExtension {N : ℕ} {r : WithTop ℕ∞} {f : EuclideanSp
     hf.iteratedFDeriv_right (add_le_add_right (by exact_mod_cast Finset.mem_range_succ_iff.1 hj) _)
   exact ContinuousMultilinearMap.analyticOnNhd_apply.contDiff.comp
     ((hD.comp hre).prodMk (contDiff_pi.2 fun _ ↦ him))
+
+/-- If `f` is smooth, then so is its truncated Taylor extension of each order, over `ℝ`. -/
+theorem contDiff_infty_taylorExtension {N : ℕ} {f : EuclideanSpace ℝ ι' → W}
+    (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (taylorExtension N f) :=
+  contDiff_taylorExtension (by rwa [← WithTop.coe_natCast, ← WithTop.coe_add, top_add])
 
 /-- The real derivative of the truncated Taylor extension at `x + i y` in a real direction `u`:
 `∑_{j ≤ N} (i ^ j / j!) • D^(j+1) f(x) (u, y, …, y)`. -/
@@ -574,17 +585,15 @@ theorem exists_norm_conjWirtingerDeriv_le_of_norm_iteratedFDeriv_sub_le {N : ℕ
       _ = _ := by rw [add_mul]
 
 open Metric Set in
-/-- The smooth map `f` and the bounds of `exists_localInverse_comp_taylorExtension`: for `h`
-smooth on an open set containing the real point `x₀ + i 0`, a smooth `f : ℝⁿ → W` that agrees
-with `y ↦ h (y + i 0)` on a ball around `x₀`, with a constant `C` that bounds `∂̄` of its truncated
-Taylor extension by `C * ‖y‖ ^ N`, and the derivative of `∂̄` by `C * ‖y‖ ^ (N - 1)` for
-`‖y‖ ≤ 1`, at the points `x + i y` with `x` in that ball. -/
-private theorem exists_contDiff_eqOn_ball_taylorExtension_bounds {N : ℕ}
-    {h : EuclideanSpace ℂ ι' → W} {S : Set (EuclideanSpace ℂ ι')} (hS : IsOpen S)
-    (hh : ContDiffOn ℝ ∞ h S) {x₀ : EuclideanSpace ℝ ι'}
-    (hx₀ : (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S) :
-    ∃ (f : EuclideanSpace ℝ ι' → W) (δ C : ℝ), 0 < δ ∧ ContDiff ℝ ∞ f ∧
-      (∀ y ∈ ball x₀ δ, f y = h ((complexEuclideanEquivRealProd ι').symm (y, 0))) ∧
+/-- A map `g : ℝⁿ → W` that is smooth on an open set `U ∋ x₀` agrees on a ball around `x₀` with
+a globally smooth map `f`, whose truncated Taylor extension of order `N` satisfies, at the points
+`z = x + i y` with `x` in that ball, `‖∂̄ (taylorExtension N f) z‖ ≤ C * ‖y‖ ^ N`, and, when
+moreover `‖y‖ ≤ 1`, the bound `C * ‖y‖ ^ (N - 1)` on the derivative of `∂̄`, taken in the bundled
+form `w ↦ complexAntilinearPartL (fderiv ℝ (taylorExtension N f) w)`. -/
+theorem exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le {N : ℕ}
+    {g : EuclideanSpace ℝ ι' → W} {U : Set (EuclideanSpace ℝ ι')} (hU : IsOpen U)
+    (hg : ContDiffOn ℝ ∞ g U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U) :
+    ∃ (f : EuclideanSpace ℝ ι' → W) (δ C : ℝ), 0 < δ ∧ ContDiff ℝ ∞ f ∧ EqOn f g (ball x₀ δ) ∧
       ∀ z, (complexEuclideanEquivRealProd ι' z).1 ∈ ball x₀ δ →
         ‖conjWirtingerDeriv (taylorExtension N f) z‖ ≤
           C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
@@ -592,13 +601,9 @@ private theorem exists_contDiff_eqOn_ball_taylorExtension_bounds {N : ℕ}
           ‖fderiv ℝ (fun w ↦ ContinuousLinearMap.complexAntilinearPartL
             (fderiv ℝ (taylorExtension N f) w)) z‖ ≤
             C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N - 1)) := by
-  set e := complexEuclideanEquivRealProd ι'
-  have hofR : ContDiff ℝ ∞ fun y : EuclideanSpace ℝ ι' ↦ e.symm (y, 0) :=
-    e.symm.contDiff.comp (contDiff_prodMk_left _)
-  obtain ⟨f, hf, -, hfh⟩ := ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional (n := ⊤)
-    (hh.comp hofR.contDiffOn fun _ hy ↦ hy)
-    (hofR.continuous.continuousAt.preimage_mem_nhds (hS.mem_nhds hx₀))
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hfh
+  obtain ⟨f, hf, -, hfg⟩ :=
+    ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional (n := ⊤) hg (hU.mem_nhds hx₀)
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hfg
   have hfN : ∀ n : ℕ, ContDiff ℝ n f := fun n ↦ hf.of_le (mod_cast le_top)
   -- The bounds hold over the compact ball of radius `δ / 2`.
   obtain ⟨C₁, hC₁⟩ := norm_conjWirtingerDeriv_taylorExtension_le (N := N)
@@ -657,16 +662,19 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
   have hPsymm : ∀ a ∈ P.target, ContDiffAt ℝ ∞ P.symm a := fun a ha ↦
     hPc.contDiffAt (P.open_target.mem_nhds ha)
   -- `f`: a smooth map on `ℝⁿ` that agrees with `y ↦ h (y + i 0)` on `ball (e z₀).1 δ`.
+  have hofR : Continuous fun y : EuclideanSpace ℝ ι' ↦ e.symm (y, 0) := by fun_prop
   obtain ⟨f, δ, C, hδ, hf, hfh, hC⟩ :=
-    exists_contDiff_eqOn_ball_taylorExtension_bounds (N := N) hS hh (by rwa [hre _ hz₀])
+    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N)
+      (g := fun y ↦ h (e.symm (y, 0)))
+      (hS.preimage hofR) (hh.comp (e.symm.contDiff.comp (contDiff_prodMk_left _)).contDiffOn
+        fun _ hy ↦ hy) (show e.symm ((e z₀).1, 0) ∈ S by rwa [hre _ hz₀])
   set T := taylorExtension N f
-  have hT : ContDiff ℝ ∞ T := contDiff_taylorExtension (by
-    rwa [← WithTop.coe_natCast, ← WithTop.coe_add, top_add])
+  have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf
   -- At the real points of `U`, `T` agrees with `h`.
   have hreal : ∀ z, (e z).1 ∈ ball (e z₀).1 δ → (e z).2 = 0 → T z = h z := fun z hz hz0 ↦ by
     rw [← hre _ hz0]
     simp only [T]
-    rw [taylorExtension_ofReal, hfh _ hz]
+    rw [taylorExtension_ofReal, hfh hz]
   set U := {z | (e z).1 ∈ ball (e z₀).1 δ} ∩ {z | ‖(e z).2‖ < 1} ∩ P.source ∩ T ⁻¹' P.target
   have hU : IsOpen U :=
     (((isOpen_ball.preimage (by fun_prop)).inter (isOpen_lt (by fun_prop) continuous_const)).inter
@@ -681,7 +689,7 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
     filter_upwards [hU.mem_nhds hz] with w hw using hGT w hw
   refine ⟨U, hU, hz₀U, fun z hz ↦ hPS hz.1.2, G, f, C,
     fun z hz ↦ ((hPsymm _ hz.2).comp z hT.contDiffAt).contDiffWithinAt, ?_, ?_, ?_, ?_, ?_, hf,
-    hGT, fun z hz ↦ hfh _ hz.1.1.1⟩
+    hGT, fun z hz ↦ hfh hz.1.1.1⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact hPS (P.map_target hz.2)
   · intro z hz hz0
@@ -693,7 +701,7 @@ theorem exists_localInverse_comp_taylorExtension {N : ℕ} (hN : 1 ≤ N)
     have hTz : fderiv ℝ T z = fderiv ℝ h z := by
       rw [← hre _ hz0] at hhz hI ⊢
       refine fderiv_taylorExtension_comp_ofReal hN (hf.of_le (mod_cast le_top)) ?_ hhz hI
-      filter_upwards [isOpen_ball.mem_nhds hz.1.1.1] with y hy using hfh y hy
+      filter_upwards [isOpen_ball.mem_nhds hz.1.1.1] with y hy using hfh hy
     have hPd : DifferentiableAt ℝ P.symm (h z) :=
       (hPsymm _ (hreal z hz.1.1.1 hz0 ▸ hz.2)).differentiableAt (by simp)
     exact fderiv_comp_eq_id_of_eventuallyEq_id hPd hhz (hT.differentiable (by simp) z)

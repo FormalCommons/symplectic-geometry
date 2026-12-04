@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
