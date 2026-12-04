@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
-public import SymplecticGeometry.Geometry.Manifold.SmoothedMax
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 
 /-!
 # Smoothing the maximum of strictly plurisubharmonic functions
