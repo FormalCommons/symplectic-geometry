@@ -13,7 +13,7 @@ import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -46,8 +46,8 @@ critical point in the region (`IsGradientLike.exists_flow_apply_le_or_mapCluster
 which is a rest point and so lies in `K`
 (`SymplecticGeometry.IsWeinsteinStructure.mem_stableSet_self`), inside the open set `{g < 0}`.
 A forward orbit from `g ⁻¹' {0}` that stays below `b` tends to a critical point in the region
-(`IsGradientLike.exists_mem_stableSet_of_isCompact`), which would put its starting point
-in `K`, where `g < 0`.
+(`IsGradientLike.exists_mem_stableSet_of_isCompact`, `Morse/TrappedOrbit.lean`), which would
+put its starting point in `K`, where `g < 0`.
 
 For fact (4), `IsWeinsteinStructure.contMDiffOn_levelCrossingTime_of_mvfderiv_pos` and
 `IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos`
