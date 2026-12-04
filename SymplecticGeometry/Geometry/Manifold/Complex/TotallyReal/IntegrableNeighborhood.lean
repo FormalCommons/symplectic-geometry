@@ -21,6 +21,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Analysis.Normed.Module.TotallyReal
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 
 /-!
@@ -213,18 +214,14 @@ theorem exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product
     (AlmostComplexStructure.isIntegrable_constSmooth _)
 
 omit [FiniteDimensional ℝ W] in
-/-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
-`J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
-linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
-differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
-Then the field that `G`, read with values in `S`, pushes forward from the standard structure is
-`J₁` at `G p`. -/
-theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
-    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
-    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
-    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) (v : W) :
+/-- **`G` carries the standard structure to its pushforward.** At the image `G p` of a point `p`
+of the source of `G` with `G p ∈ S`, the field that `G`, read with values in `S`, pushes forward
+from the standard structure `(v, w) ↦ (-w, v)` of `V × V` sends `dG_p u` to `dG_p (-u.2, u.1)`. -/
+theorem pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply {p : V × V}
+    (hp : p ∈ G.source) (hpS : G p ∈ S) (u : V × V) :
     (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
-        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
+        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ (fderiv ℝ G p u) =
+      fderiv ℝ G p (AlmostComplexStructure.product V u) := by
   set Φ := (G.symm.subtypeRestr S hS).symm
   have hsrc : p ∈ Φ.source := by simpa [Φ] using ⟨hp, hpS⟩
   have htgt : p ∈ (G.symm.toOpenPartialHomeomorph.subtypeRestr hS).target := by
@@ -242,20 +239,37 @@ theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
     rw [← PartialDiffeomorph.subtypeRestr_toOpenPartialHomeomorph, hGG] at h
     exact h.trans ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans
       (mvfderiv_eq_fderiv_apply _ _ _))
-  have hint (u : V × V) : J₁ (Φ p) (fderiv ℝ G p u) =
-      fderiv ℝ G p (AlmostComplexStructure.product V u) := by
-    rw [AlmostComplexStructure.product_apply, hG, hJ, hpt]
-  have key := Φ.eq_pushforwardEndomorphism_of_mfderiv_apply
-    (AlmostComplexStructure.product V).constSmooth hsrc (A := J₁.toEndomorphism _) fun u ↦ by
-      rw [hmf, hmf]
-      exact (hint u).trans
-        (congrArg (fderiv ℝ G p) (AlmostComplexStructure.constSmooth_apply _ p u).symm)
+  have key := Φ.pushforwardEndomorphism_mfderiv_apply
+    (AlmostComplexStructure.product V).constSmooth hsrc u
+  rw [hmf u, hmf] at key
+  simp only [AlmostComplexStructure.constSmooth_apply] at key
   -- Move from the point `Φ p` of `S` to `⟨G p, hpS⟩`.
   have hmove : ∀ y : S, y = Φ p →
-      Φ.pushforwardEndomorphism (AlmostComplexStructure.product V).constSmooth y v = J₁ y v := by
+      Φ.pushforwardEndomorphism (AlmostComplexStructure.product V).constSmooth y
+        (fderiv ℝ G p u) = fderiv ℝ G p (AlmostComplexStructure.product V u) := by
     rintro y rfl
-    exact (congrArg (fun A : W →L[ℝ] W ↦ A v) key).symm
+    exact key
   exact hmove _ hpt.symm
+
+omit [FiniteDimensional ℝ W] in
+/-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
+`J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
+linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
+differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
+Then the field that `G`, read with values in `S`, pushes forward from the standard structure is
+`J₁` at `G p`. -/
+theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
+    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
+    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) (v : W) :
+    (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
+  obtain ⟨u, rfl⟩ : ∃ u, fderiv ℝ G p u = v := by
+    obtain ⟨u, hu⟩ := (G.isInvertible_mfderiv (by simp) hp).surjective v
+    exact ⟨u, (mvfderiv_eq_fderiv_apply _ _ _).symm.trans
+      ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).trans hu)⟩
+  rw [pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply G S hS hp hpS,
+    AlmostComplexStructure.product_apply, hG, hJ]
 
 /-- **A form taming `J₁` tames the pushforward near the points where `G` is holomorphic.** Let
 `σ` be a smooth two-form on an open set `S` of `W` that tames a smooth almost complex structure
