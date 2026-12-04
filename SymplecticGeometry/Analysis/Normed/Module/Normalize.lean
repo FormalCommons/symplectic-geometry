@@ -24,8 +24,8 @@ a nonzero vector `x` gives the point `ρ • normalize x` of the sphere of radiu
 A real-linear map `f` with `‖f x‖ = ‖x‖` sends `normalize x` to `normalize (f x)`
 (`NormedSpace.map_normalize_of_norm_eq`); so does a continuous additive map, which is real-linear
 by Mathlib's `map_real_smul` (`NormedSpace.map_normalize_of_continuous_of_norm_eq`). In particular
-real linear isometries commute with normalization (`LinearIsometry.map_normalize`,
-`LinearIsometryEquiv.map_normalize`).
+every bundled semilinear isometry, whatever its scalars, commutes with normalization
+(`NormedSpace.map_normalize`).
 -/
 
 public section
@@ -63,20 +63,15 @@ theorem map_normalize_of_continuous_of_norm_eq [AddMonoidHomClass 𝓕 E F] (f :
     (hf : Continuous f) {x : E} (hx : ‖f x‖ = ‖x‖) : f (normalize x) = normalize (f x) := by
   rw [normalize, normalize, map_real_smul f hf, hx]
 
+/-- A semilinear isometry `f`, over any rings of scalars, between real normed spaces commutes
+with normalization: `f (normalize x) = normalize (f x)`. This covers linear isometries and linear
+isometry equivalences over `ℝ` or over `ℂ`. -/
+@[simp]
+theorem map_normalize {R R₂ : Type*} [Semiring R] [Semiring R₂] {σ : R →+* R₂} [Module R E]
+    [Module R₂ F] [SemilinearIsometryClass 𝓕 σ E F] (f : 𝓕) (x : E) :
+    f (normalize x) = normalize (f x) :=
+  map_normalize_of_continuous_of_norm_eq f (SemilinearIsometryClass.continuous f) (norm_map f x)
+
 end NormedSpace
-
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
-  [NormedSpace ℝ F]
-
-/-- A real linear isometry commutes with normalization: `f (normalize x) = normalize (f x)`. -/
-theorem LinearIsometry.map_normalize (f : E →ₗᵢ[ℝ] F) (x : E) :
-    f (NormedSpace.normalize x) = NormedSpace.normalize (f x) :=
-  NormedSpace.map_normalize_of_norm_eq f (f.norm_map x)
-
-/-- A real linear isometry equivalence commutes with normalization:
-`f (normalize x) = normalize (f x)`. -/
-theorem LinearIsometryEquiv.map_normalize (f : E ≃ₗᵢ[ℝ] F) (x : E) :
-    f (NormedSpace.normalize x) = NormedSpace.normalize (f x) :=
-  NormedSpace.map_normalize_of_norm_eq f (f.norm_map x)
 
 end
