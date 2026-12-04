@@ -92,12 +92,8 @@ theorem exists_vectorField_eventually_mem_range_mfderiv [IsManifold J 1 N] [Comp
     have hψz := isInvertible_mfderiv_extend hψ (h.source_subset_preimage_source hz)
     have hφz := isInvertible_mfderiv_extend hφ hz
     set w := (mfderiv I 𝓘(𝕜, E) φ z).inverse (mfderiv I 𝓘(𝕜, E) φ x v)
-    have hcomp : mfderiv J 𝓘(𝕜, E'') ψ (f z) (mfderiv I J f z w) = c := by
-      have := DFunLike.congr_fun (h.mfderiv_extend_comp_mfderiv hn hz) w
-      -- `ContinuousLinearMap.comp_apply` does not rewrite the inner composite, whose source is
-      -- the tangent space `TangentSpace I z` rather than `E`; it holds by definition.
-      rw [ContinuousLinearMap.comp_apply] at this
-      exact this.trans (congrArg A (hφz.self_apply_inverse _))
+    have hcomp : mfderiv J 𝓘(𝕜, E'') ψ (f z) (mfderiv I J f z w) = c :=
+      (h.mfderiv_extend_mfderiv_apply hn hz w).trans (congrArg A (hφz.self_apply_inverse _))
     refine (VectorField.mpullback_apply (I := J) (I' := 𝓘(𝕜, E'')) (f := ψ) (V := fun _ ↦ c)
       (x := f z)).trans ?_
     rw [← hcomp, hψz.inverse_apply_self]
