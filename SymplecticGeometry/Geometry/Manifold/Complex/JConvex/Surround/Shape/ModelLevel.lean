@@ -6,17 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
-public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
-import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
