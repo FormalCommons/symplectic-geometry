@@ -25,6 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Complex.QuadraticLeviForm
 import TauCeti.Analysis.Normed.Operator.Prod
+import TauCeti.LinearAlgebra.LinearMap.Comp
 
 /-!
 # The model of the J-convex surrounding
@@ -50,7 +51,7 @@ that is the locus `y = 0`, `w = 0`.
   real continuous linear left inverse of `ι₀` (`SymplecticGeometry.leftInverse_modelDiscProj`),
   built from Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`. Its kernel, the vectors whose
   first component has purely imaginary coordinates (`SymplecticGeometry.mem_ker_modelDiscProj`),
-  is a complement of the image of `ι₀`
+  is a complement of the image of `ι₀`, by Tau Ceti's `LinearMap.bijective_comp_iff`
   (`SymplecticGeometry.isCompl_range_modelDisc_ker_modelDiscProj`);
 * `SymplecticGeometry.modelImProj k m`: the projection `(x + i y, w) ↦ y`, the other component
   of `TauCeti.complexEuclideanEquivRealProd`. By Tau Ceti's
@@ -306,18 +307,9 @@ theorem mem_ker_modelDiscProj {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace 
 model disc. -/
 theorem isCompl_range_modelDisc_ker_modelDiscProj :
     IsCompl (LinearMap.range (modelDisc k m).toLinearMap)
-      (LinearMap.ker (modelDiscProj k m).toLinearMap) := by
-  refine ⟨?_, ?_⟩
-  · rw [Submodule.disjoint_def]
-    rintro _ ⟨x, rfl⟩ hx
-    simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, leftInverse_modelDiscProj x] at hx
-    rw [ContinuousLinearMap.coe_coe, hx, map_zero]
-  · rw [Submodule.codisjoint_iff_exists_add_eq]
-    intro v
-    refine ⟨modelDisc k m (modelDiscProj k m v), v - modelDisc k m (modelDiscProj k m v),
-      ⟨_, rfl⟩, ?_, add_sub_cancel _ _⟩
-    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub, leftInverse_modelDiscProj,
-      sub_self]
+      (LinearMap.ker (modelDiscProj k m).toLinearMap) :=
+  (LinearMap.bijective_comp_iff.1 (by
+    simpa [← ContinuousLinearMap.coe_comp] using Function.bijective_id)).2.1
 
 /-- The model disc is a smooth embedding, of any regularity. -/
 theorem isSmoothEmbedding_modelDisc (n : WithTop ℕ∞) :
