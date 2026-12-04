@@ -6,11 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
-# Integral curves defined for all times meet a level at most once
+# Monotonicity along integral curves, and levels met at most once
 
-Two results on how an integral curve `γ` of a vector field `v`, defined for all times, meets a
+First, a monotonicity criterion: if `f` is differentiable along an integral curve `γ` of `v` on a
+convex set of times, and `df(v) ≥ 0` along `γ` at the interior times, then `f ∘ γ` is monotone
+there (`IsMIntegralCurveOn.monotoneOn_comp`).
+
+Then two results on how an integral curve `γ` of a vector field `v`, defined for all times, meets a
 level `{f = c}` of a real function `f`.
 
 If `f` decreases along `γ` (weakly), and is differentiable and transverse to `v` wherever `γ`
@@ -34,6 +40,9 @@ on the set of all times.
   curve crosses a level on which `df(v) > 0` only upwards.
 * `IsMIntegralCurve.subsingleton_setOfPred_apply_eq_of_mvfderiv_pos`: so it meets that level at most
   once.
+* `IsMIntegralCurveOn.monotoneOn_comp`: `f` increases weakly along an integral curve on a convex
+  set of times when `df(v) ≥ 0` along it. This is the weak, increasing form of Tau Ceti's
+  `IsMIntegralCurveOn.strictAntiOn_comp`, and its proof follows that one.
 -/
 
 public section
@@ -104,5 +113,27 @@ theorem subsingleton_setOfPred_apply_eq_of_mvfderiv_pos (hγ : IsMIntegralCurve 
   · exact (hγ.lt_apply_of_le_apply hf hvf ht.ge hts).ne' hs
 
 end IsMIntegralCurve
+
+namespace IsMIntegralCurveOn
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {v : (x : M) → TangentSpace I x} {γ : ℝ → M} {f : M → ℝ} {s : Set ℝ}
+
+/-- **Weak increase along an integral curve on a set of times.** If `f` is differentiable along
+an integral curve `γ` of `v` on a convex set of times `s`, such as `[0, ∞)`, and `df(v) ≥ 0` at
+the points of `γ` at interior times of `s`, then `f ∘ γ` is monotone on `s`. -/
+theorem monotoneOn_comp (hγ : IsMIntegralCurveOn γ v s) (hs : Convex ℝ s)
+    (hf : ∀ t ∈ s, MDifferentiableAt I 𝓘(ℝ) f (γ t))
+    (hvf : ∀ t ∈ interior s, 0 ≤ mvfderiv I f (γ t) (v (γ t))) : MonotoneOn (f ∘ γ) s := by
+  have hd (t : ℝ) (ht : t ∈ s) := TauCeti.Manifold.hasDerivWithinAt_comp_curve (hf t ht) (hγ t ht)
+  have hd' (t : ℝ) (ht : t ∈ interior s) :=
+    (hd t (interior_subset ht)).hasDerivAt (mem_interior_iff_mem_nhds.1 ht)
+  refine monotoneOn_of_deriv_nonneg hs (fun t ht ↦ (hd t ht).continuousWithinAt)
+    (fun t ht ↦ (hd' t ht).differentiableAt.differentiableWithinAt) fun t ht ↦ ?_
+  rw [(hd' t ht).deriv]
+  exact hvf t ht
+
+end IsMIntegralCurveOn
 
 end

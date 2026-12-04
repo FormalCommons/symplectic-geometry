@@ -95,21 +95,21 @@ second-order chain rule `TauCeti.criticalHessian_comp_apply` applied to `Φ.symm
 `PartialDiffeomorph.contMDiffAt_of_contDiffAt_comp_symm` gives the `C²` hypothesis on `f` that
 the chain rule needs.
 
-In the same setting, `x` is a nondegenerate critical point of `f` exactly when `Φ x` is one of
-`f ∘ Φ.symm` (`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff`): near `x`, `f` is
-`(f ∘ Φ.symm) ∘ Φ`, and Tau Ceti's
-`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` applies to `Φ`. The same
-lemma, for the inclusion of an open subset `U`, shows that a point of `U` is a nondegenerate
-critical point of the restriction of `f` to `U` exactly when it is one of `f`
+For a `C^n` partial diffeomorphism `Φ` between boundaryless manifolds, `2 ≤ n`, and `x` in its
+source, `x` is a nondegenerate critical point of `g` exactly when `Φ x` is one of `g ∘ Φ.symm`
+(`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff_comp_symm`), by Tau Ceti's
+`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` applied to `Φ.symm`. When
+the target is a normed space `G` with the model `𝓘(ℝ, G)`, the right side is nondegeneracy of
+`g ∘ Φ.symm` in the sense of normed spaces
+(`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff`), by Tau Ceti's
+`isManifoldNondegenerateCriticalPoint_modelSpace_iff`. The same Tau Ceti lemma, for the inclusion
+of an open subset `U`, shows that a point of `U` is a nondegenerate critical point of the
+restriction of `f` to `U` exactly when it is one of `f`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`), as Tau Ceti's
-`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points.
-
-For a partial diffeomorphism `Φ` between boundaryless manifolds and `x` in its source, a
-function that agrees with `g ∘ Φ.symm` near `Φ x` has at `Φ x` the Morse data of `g` at `x`:
-nondegeneracy (`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm`)
-and the Morse index (`PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm`). Both
-apply Tau Ceti's `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
-`IsLocalDiffeomorphAt.manifoldMorseIndex_comp` to `Φ.symm`.
+`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points. A function that agrees with
+`g ∘ Φ.symm` near `Φ x` has there the Morse index of `g` at `x`
+(`PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm`), by Tau Ceti's
+`IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm`.
 
 ## References
 
@@ -498,40 +498,35 @@ theorem criticalHessian_apply_eq_fderiv_fderiv (Φ : PartialDiffeomorph I 𝓘(�
     criticalHessian_modelSpace] at h
   exact h.symm
 
-/-- **Nondegeneracy read in a partial diffeomorphism onto a normed space.** Let `Φ` be a `C^n`
-partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed space `G`,
-with `2 ≤ n`, and `x` a point of its source. Then `x` is a nondegenerate critical point of `f`
-exactly when `Φ x` is a nondegenerate critical point of `f ∘ Φ.symm`. -/
-theorem isManifoldNondegenerateCriticalPoint_iff (Φ : PartialDiffeomorph I 𝓘(ℝ, G) M G n)
-    (hn : 2 ≤ n) (hx : x ∈ Φ.source) :
-    IsManifoldNondegenerateCriticalPoint I f x ↔
-      IsNondegenerateCriticalPoint (f ∘ Φ.symm) (Φ x) := by
-  have heq : (f ∘ Φ.symm) ∘ Φ =ᶠ[𝓝 x] f := by
-    filter_upwards [Φ.open_source.mem_nhds hx] with y hy
-    simp only [Function.comp_apply, Φ.left_inv hy]
-  rw [← heq.isManifoldNondegenerateCriticalPoint_iff,
-    (Φ.isLocalDiffeomorphAt I 𝓘(ℝ, G) n hx).isManifoldNondegenerateCriticalPoint_comp_iff hn,
-    isManifoldNondegenerateCriticalPoint_modelSpace_iff]
-
 section Models
 
 variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {J : ModelWithCorners ℝ E' H'} [J.Boundaryless] [TopologicalSpace N] [ChartedSpace H' N]
   {g : M → ℝ} {ψ : N → ℝ}
 
-/-- **Nondegeneracy carried forward by a partial diffeomorphism.** Let `Φ` be a `C^n` partial
-diffeomorphism between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source. If `x`
-is a nondegenerate critical point of `g` and `ψ` agrees with `g ∘ Φ.symm` near `Φ x`, then `Φ x`
-is a nondegenerate critical point of `ψ`. -/
-theorem isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm
-    (Φ : PartialDiffeomorph I J M N n) (hn : 2 ≤ n) (hx : x ∈ Φ.source)
-    (hg : IsManifoldNondegenerateCriticalPoint I g x) (hψ : ψ =ᶠ[𝓝 (Φ x)] g ∘ Φ.symm) :
-    IsManifoldNondegenerateCriticalPoint J ψ (Φ x) := by
+/-- **Nondegeneracy under a partial diffeomorphism.** Let `Φ` be a `C^n` partial diffeomorphism
+between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source. Then `x` is a
+nondegenerate critical point of `g` exactly when `Φ x` is a nondegenerate critical point of
+`g ∘ Φ.symm`. -/
+theorem isManifoldNondegenerateCriticalPoint_iff_comp_symm (Φ : PartialDiffeomorph I J M N n)
+    (hn : 2 ≤ n) (hx : x ∈ Φ.source) :
+    IsManifoldNondegenerateCriticalPoint I g x ↔
+      IsManifoldNondegenerateCriticalPoint J (g ∘ Φ.symm) (Φ x) := by
   -- `left_inv`, restated with the coercions that `Φ.symm (Φ x)` elaborates to here, for `rw`.
   have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
-  rw [← hΦx] at hg
-  exact ((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)
-    ).isManifoldNondegenerateCriticalPoint_comp_iff hn).2 hg |>.congr_of_eventuallyEq hψ.symm
+  rw [((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)
+    ).isManifoldNondegenerateCriticalPoint_comp_iff hn), hΦx]
+
+/-- **Nondegeneracy read in a partial diffeomorphism onto a normed space.** Let `Φ` be a `C^n`
+partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed space `G`,
+with `2 ≤ n`, and `x` a point of its source. Then `x` is a nondegenerate critical point of `g`
+exactly when `Φ x` is a nondegenerate critical point of `g ∘ Φ.symm`. -/
+theorem isManifoldNondegenerateCriticalPoint_iff (Φ : PartialDiffeomorph I 𝓘(ℝ, G) M G n)
+    (hn : 2 ≤ n) (hx : x ∈ Φ.source) :
+    IsManifoldNondegenerateCriticalPoint I g x ↔
+      IsNondegenerateCriticalPoint (g ∘ Φ.symm) (Φ x) := by
+  rw [Φ.isManifoldNondegenerateCriticalPoint_iff_comp_symm hn hx,
+    isManifoldNondegenerateCriticalPoint_modelSpace_iff]
 
 /-- **The Morse index carried forward by a partial diffeomorphism.** Let `Φ` be a `C^n` partial
 diffeomorphism between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source at

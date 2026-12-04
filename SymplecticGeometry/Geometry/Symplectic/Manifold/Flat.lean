@@ -24,6 +24,7 @@ fields smooth only near a set, and to families of two-forms along a map.
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.flat_smul`: the flat map of `c • σ` is `c` times that of `σ`.
 * `TauCeti.SmoothTwoForm.interior_flat_inverse_apply`: `ι_{(σ♭)⁻¹ c} σ = c` at a point where
   `σ♭` is invertible, and
   `TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`, the identity of
@@ -72,6 +73,12 @@ section FlatInverse
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {σ : SmoothTwoForm I M}
+
+/-- The flat map of a constant multiple of a two-form: `(c • σ)♭_x = c • σ♭_x`. -/
+@[simp]
+theorem flat_smul (c : ℝ) (σ : SmoothTwoForm I M) (x : M) : (c • σ).flat x = c • σ.flat x := by
+  ext v w
+  simp [SmoothBundleForm.eval₂_apply]
 
 /-- At a point `x` where the flat map of `σ` is invertible, the vector field
 `y ↦ (σ♭_y)⁻¹ (c y)` contracts with `σ` to the covector `c x`, read as a one-form:

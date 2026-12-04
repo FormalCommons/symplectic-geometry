@@ -173,10 +173,9 @@ the numbers `k`, with its Hermitian metric, the trivialization, with fibre `OneP
 projection of the charted total space of `P ×_{S¹} OnePoint ℂ` over the base set of the chart
 `a`, that sends `[clutchingUnitFrame φ k hdisj a x, v]` to `(x, v)`. -/
 def clutchingSphereTrivialization (a : Option ι) :
-    Trivialization (OnePoint ℂ) (fun y : ManifoldTotalSpace (OnePoint ℂ)
+    Trivialization (OnePoint ℂ) (ManifoldTotalSpace.proj (OnePoint ℂ)
       (AssociatedBundle Circle (Fiber ℂ ℂ (clutchingLineBundle φ k hdisj).Fiber ℂ)
-        (OnePoint ℂ)) ↦
-        ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) :=
+        (OnePoint ℂ))) :=
   (AssociatedBundle.trivializationOfSection (clutchingUnitFrame φ k hdisj a)
     ((clutchingLineBundle φ k hdisj).isOpen_baseSet a)
     (continuousOn_clutchingUnitFrame φ k hdisj a)).compHomeomorph
