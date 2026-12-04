@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.FiberBundle.Basic
-public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 public import TauCeti.Geometry.Manifold.Distribution.Submersion
 public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber

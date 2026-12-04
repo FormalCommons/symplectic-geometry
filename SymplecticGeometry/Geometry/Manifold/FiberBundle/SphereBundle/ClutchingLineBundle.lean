@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Glui
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
