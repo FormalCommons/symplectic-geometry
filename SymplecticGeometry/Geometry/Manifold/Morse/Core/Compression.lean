@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Dynamics.OmegaLimit
 public import TauCeti.Dynamics.Flow.Stable
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
-public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Flow

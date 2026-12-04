@@ -6,14 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
-import TauCeti.Geometry.Manifold.TubularNeighborhood.Riemannian.Differential
-import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Radial
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
-import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Riemannian.Noncompact
 import SymplecticGeometry.Topology.VectorBundle.Basic
 public import SymplecticGeometry.Data.ENat.Basic

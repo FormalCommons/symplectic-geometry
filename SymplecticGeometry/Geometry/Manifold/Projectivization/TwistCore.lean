@@ -5,16 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import Mathlib.Topology.VectorBundle.Constructions
 public import TauCeti.Geometry.Manifold.Projectivization.LineBundle.Sum
 public import TauCeti.Topology.Algebra.Module.Equiv.Pi
 public import TauCeti.Topology.VectorBundle.Core.Trivial
 public import TauCeti.Geometry.Manifold.VectorBundle.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Core.ScalarCocycle
-public import TauCeti.Topology.VectorBundle.Hom
-public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 
 import Mathlib.Analysis.Analytic.Polynomial
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.Section

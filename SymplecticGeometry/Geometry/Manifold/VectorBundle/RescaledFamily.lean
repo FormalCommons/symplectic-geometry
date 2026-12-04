@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 public import TauCeti.Geometry.Manifold.VectorBundle.FiberScaling
-public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
 public import TauCeti.Topology.VectorBundle.Radial
 
 import Mathlib.Analysis.Calculus.LineDeriv.Basic

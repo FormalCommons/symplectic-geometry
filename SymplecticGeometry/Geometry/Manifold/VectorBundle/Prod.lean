@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Module.Equiv.Prod
 public import TauCeti.Geometry.Manifold.VectorBundle.Prod
 
 /-!

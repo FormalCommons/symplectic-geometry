@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Complementary.Subbundle
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal

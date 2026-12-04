@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Invariant
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Flat

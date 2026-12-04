@@ -6,16 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.EulerCharacteristic
-public import TauCeti.AlgebraicTopology.Singular.BettiNumber
 
 import SymplecticGeometry.AlgebraicTopology.Cellular.ComplexProjective.BettiNumber
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PoincareDuality
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Lefschetz
-import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Algebra.BigOperators.Finset.Range
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Manifold
 import TauCeti.Geometry.Manifold.Morse.BettiNumber
-import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
 
 /-!
 # The Betti numbers of a smooth projective hypersurface

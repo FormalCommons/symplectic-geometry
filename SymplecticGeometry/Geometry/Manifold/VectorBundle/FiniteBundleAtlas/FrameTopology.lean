@@ -9,9 +9,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.FiniteAtlas
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
-import TauCeti.Geometry.Manifold.ExtChartAt
-import TauCeti.Geometry.Manifold.VectorBundle.Section.FiniteAtlas
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!

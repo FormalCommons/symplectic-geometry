@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeClass
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.RelativeCycle
-public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
 public import TauCeti.Geometry.Manifold.DeRham.Relative.SingularCohomology
 import TauCeti.Algebra.Homology.Embedding.Extend
-import TauCeti.Algebra.Homology.ModuleCat.Basic
 import TauCeti.Algebra.Homology.ModuleCat.LinearYoneda
 import all TauCeti.Geometry.Manifold.DeRham.Relative.SingularCohomology
 

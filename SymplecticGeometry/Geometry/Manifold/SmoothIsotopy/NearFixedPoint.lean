@@ -12,8 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.CoordinateBall
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.DiscTheorem
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Topology.Algebra.Module.Determinant
 
 /-!

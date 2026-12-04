@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
-public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffSection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
 
 /-!
