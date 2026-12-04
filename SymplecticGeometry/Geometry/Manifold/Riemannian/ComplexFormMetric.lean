@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
+public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Topology
 public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
 public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
@@ -102,6 +103,9 @@ instance (x : M) : IsTopologicalAddGroup (WithHermitianGram I M k x) :=
 
 instance (x : M) : ContinuousConstSMul ℂ (WithHermitianGram I M k x) :=
   inferInstanceAs (ContinuousConstSMul ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+instance (x : M) : ContinuousSMul ℂ (WithHermitianGram I M k x) :=
+  inferInstanceAs (ContinuousSMul ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
 
 /-- The total space of the copy is the total space of the bundle of complex-valued forms. -/
 instance : TopologicalSpace (TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k)) :=
@@ -205,10 +209,6 @@ theorem isVonNBounded_innerProductCore (x : M) :
       RCLike.re ((innerProductCore I M k x).inner ω ω) < 1} := by
   set A := {α : TangentSpace I x [⋀^Fin k]→L[ℝ] ℝ | (TauCeti.formMetric I M k).inner x α α < 1}
   have hA : Bornology.IsVonNBounded ℝ A := (TauCeti.formMetric I M k).isVonNBounded x
-  -- The tangent space at `x` is the model space `E`, whose norm makes the action of `ℂ` on the
-  -- forms continuous; the topology of the forms does not depend on that norm.
-  have : ContinuousSMul ℂ (WithHermitianGram I M k x) :=
-    inferInstanceAs (ContinuousSMul ℂ (E [⋀^Fin k]→L[ℝ] ℂ))
   let Φ (L : ℝ →L[ℝ] ℂ) := (toWithHermitianGram I M k x).toContinuousLinearMap.restrictScalars ℝ
     ∘L ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ (TangentSpace I x) ℝ ℂ (Fin k) L
   refine Bornology.IsVonNBounded.extend_scalars (𝕜 := ℝ) ℂ
