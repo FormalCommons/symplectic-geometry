@@ -29,7 +29,8 @@ forwards along `X'` for time `T`. If the two structures agree at the point `y = 
 * `TauCeti.IsLiouvilleVectorField.apply_mfderiv_flowOf_mfderiv_flowOf_neg`: `(h^* σ')ₓ = σₓ`;
 * `TauCeti.apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq`: `(h^* α')ₓ = αₓ` for the
   primitives `α = ι_X σ` and `α' = ι_{X'} σ'`, when `dα = σ` and `dα' = σ'`;
-* `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`: `dhₓ (X x) = X' (h x)`.
+* `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`, in
+  `SymplecticGeometry.Geometry.Manifold.Flow.Basic`: `dhₓ (X x) = X' (h x)`.
 
 Both identities for forms are cases of `TauCeti.apply_mfderiv_mfderiv_of_mpullback_eq_smul`: if
 `f` scales a form `β` by `a` at `x`, `g` scales a form `β'` by `b` at `f x`, `b * a = 1`, and
@@ -128,26 +129,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {X : (x : M) → TangentSpace I x} {W : Opens M} {X' : (y : W) → TangentSpace I y}
   {T : ℝ} {x : M}
-
-section Field
-
-variable [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
-
-/-- **The conjugated flow carries one field to the other.** Let `X` be a `C¹` field on `M` and `X'`
-a `C¹` field on an open set `W`. If the flow of `X` takes `x` at time `-T` to a point `y` of `W`,
-the flow of `X'` is defined at `(T, y)`, and `X' y = X y`, then the derivative of
-`φ'_T ∘ φ_{-T}` at `x` takes `X x` to `X'` at the image point. -/
-theorem mfderiv_flowOf_mfderiv_flowOf_neg_apply_self
-    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
-    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hxT : (-T, x) ∈ flowDomain X) (hxW : flowOf X (-T) x ∈ W)
-    (hyT : (T, (⟨_, hxW⟩ : W)) ∈ flowDomain X')
-    (hXX' : X' ⟨_, hxW⟩ = X (flowOf X (-T) x)) :
-    mfderiv I I (flowOf X' T) ⟨_, hxW⟩ (mfderiv I I (flowOf X (-T)) x (X x)) =
-      X' (flowOf X' T ⟨_, hxW⟩) := by
-  rw [mfderiv_flowOf_apply_self hX hxT, ← hXX', mfderiv_flowOf_apply_self hX' hyT]
-
-end Field
 
 /-- **Composing two pullbacks that scale two forms by inverse factors.** Let `f : M → M` and
 `g : W → W`, with `y = f x` in `W`. Let `β` be a `k`-form on `M` with `(f^* β)ₓ = a βₓ`, and `β'`
