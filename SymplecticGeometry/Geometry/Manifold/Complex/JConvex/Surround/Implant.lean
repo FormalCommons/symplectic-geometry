@@ -87,10 +87,10 @@ variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fin
 /-- **The model handle function joined to the normal form near the attaching sphere.** Let
 `ι : ℝᵏ → M` be a smooth embedding into a Hausdorff complex manifold, with totally real
 tangent images at the points of `sphere 0 1`, and `Φ` a smooth partial diffeomorphism from
-`ℂᵏ × ℂᵐ` to `M`, holomorphic to order `N ≥ 2` along the core, with
-`range (modelDisc k m) ⊆ Φ.source` and `Φ ∘ modelDisc k m = ι`. Let `θ : M → ℝ` be
-smooth, equal to `modelLevel k m ∘ Φ.symm` on an open set `V₀ ⊇ ι '' sphere 0 1`, and
-without critical points on `ι '' sphere 0 1`. With `Ψst = modelHandle k m 1 64`, there
+`ℂᵏ × ℂᵐ` to `M`, holomorphic to order `N ≥ 2` along the core, with `Φ ∘ modelDisc k m = ι`.
+Let `θ : M → ℝ` be smooth, equal to `modelLevel k m ∘ Φ.symm` on an open set
+`V₀ ⊇ ι '' sphere 0 1`, and without critical points on `ι '' sphere 0 1`. With
+`Ψst = modelHandle k m 1 64`, there
 are open sets `V ⊆ W` with `ι '' sphere 0 1 ⊆ V` and `W ⊆ V₀ ∩ Φ.target`, and a smooth
 `θ' : M → ℝ` equal to `(1 + Ψst) ∘ Φ.symm` on `V`, to `θ` near every point outside `W`,
 lying between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and strictly plurisubharmonic and
@@ -106,7 +106,7 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
         (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
-    (hsrc : range (modelDisc k m) ⊆ Φ.source) (hval : ∀ x, Φ (modelDisc k m x) = ι x)
+    (hval : ∀ x, Φ (modelDisc k m x) = ι x)
     (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
     {V₀ : Set M} (hV₀ : IsOpen V₀) (hιV₀ : ι '' sphere 0 1 ⊆ V₀)
     {θ : M → ℝ} (hθ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ) (hθV₀ : EqOn θ (modelLevel k m ∘ Φ.symm) V₀)
@@ -119,6 +119,7 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
           θ' x ≤ max (θ x) (1 + modelHandle k m 1 64 (Φ.symm x))) ∧
         (∀ x ∈ W, IsManifoldStrictlyPlurisubharmonicAt E θ' x) ∧
         (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ' x ≠ 0) := by
+  have hsrc := hΦ.range_modelDisc_subset_source
   set ψ : M → ℝ := (fun p ↦ 1 + modelHandle k m 1 64 p) ∘ Φ.symm
   have hsph : Φ '' (modelDisc k m '' sphere 0 1) = ι '' sphere 0 1 := by
     rw [image_image]
@@ -220,7 +221,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧ τ =ᶠ[𝓝 0] 1 ∧ (∀ x, σ x = τ x • x) ∧
       (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
       IsJOrthogonallyAttached E φ (ι ∘ σ) ∧
-      range (modelDisc k m) ⊆ Φ.source ∧ (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
+      (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
       IsHolomorphicToOrderAlongCore 8 Φ ∧
       ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
         W₀ ⊆ U ∩ Φ.target ∧
@@ -266,10 +267,11 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
   classical
   -- Step 1: the normal form, with `N = 8`.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, hsrc, -, hval, -, hΦ,
+  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ,
       V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim isOpen_univ (subset_univ _) hU
       ((image_mono sphere_subset_closedBall).trans hιU) (by norm_num)
+  have hsrc := hΦ.range_modelDisc_subset_source
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
   have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
@@ -283,7 +285,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       (isSmoothEmbedding_comp_diffeomorph σ hι)
       (fun x _ ↦ (hιR (σ x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
         (σ.contMDiff.mdifferentiableAt (by simp)))
-      Φ hsrc hval hΦ (by norm_num) hV₀ (hsph ▸ hsV₀) hθ hθV₀
+      Φ hval hΦ (by norm_num) hV₀ (hsph ▸ hsV₀) hθ hθV₀
       (fun x hx ↦ hθc x (hV₀W₀ (hsV₀ (hsph ▸ hx))))
   replace hsV₁ : ι '' sphere 0 1 ⊆ V₁ := by rw [← hsph]; exact hsV₁
   -- Step 3: the constant `γ₀` of the function inside the bent hypersurface.
@@ -496,7 +498,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hderiv2 (y) : iteratedDeriv 2 hh y = iteratedDeriv 2 g (y - 1) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv, deriv_comp_sub_const, iteratedDeriv_succ,
       iteratedDeriv_one]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hsrc, hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀,
+  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀,
     hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ',
     hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,

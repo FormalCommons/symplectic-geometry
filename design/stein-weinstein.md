@@ -13041,8 +13041,8 @@ containing `ι '' closedBall 0 1`:
     theorem asks for `SecondCountableTopology` and the statements above
     do not.
   - `exists_modelChart` (14d13; Proposition 5.55 for integrable `J`):
-    for `ι`, `O`, `A` as above and `N : ℕ`, there is `Φ` as in 14d10 (source,
-    target, `Φ ∘ modelDisc k m = ι`, `mfderiv _ _ Φ (modelDisc k m x) = A x`
+    for `ι`, `O`, `A` as above and `N : ℕ`, there is `Φ` as in 14d10 (target,
+    `Φ ∘ modelDisc k m = ι`, `mfderiv _ _ Φ (modelDisc k m x) = A x`
     for all `x`), when `A x (Complex.I • v) = Complex.I • A x v` for all
     `x` and `v`, such that `IsHolomorphicToOrderAlongCore N Φ`, defined in
     `Surround/Chart.lean` as: every point `p₀` of
