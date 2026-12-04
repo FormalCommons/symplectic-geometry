@@ -15,6 +15,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Geometry.Manifold.Complex.IdentityTheorem
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Analysis.Analytic.Complexification.Basic
 import TauCeti.Analysis.Complex.PiBall
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
@@ -247,7 +248,7 @@ theorem _root_.MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal
   have hD (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x v = D (u v) := by
     have hcomp : (fun y : ι → ℝ ↦ Φ fun i ↦ (y i : ℂ)) = Φ ∘ u := by
       ext y; simp [hu]
-    rw [hΦφ.mfderiv_eq, hcomp, mfderiv_comp x hR u.mdifferentiableAt, u.mfderiv_eq]
+    rw [hΦφ.mfderiv_eq, hcomp, mfderiv_comp_continuousLinearMap u hR]
     have h := hΦ.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ (u v)
     rw [← hu x] at h
     exact h.trans (by rw [hu x]; rfl)

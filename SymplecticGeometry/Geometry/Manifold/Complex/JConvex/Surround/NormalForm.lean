@@ -33,6 +33,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.Sphere.Restriction
+import TauCeti.Topology.OpenPartialHomeomorph.Composition
 
 /-!
 # Frames adapted to the attaching sphere of a disc
@@ -116,13 +117,17 @@ differential (`SymplecticGeometry.exists_modelChart`). On the sphere, `φ` and
 `ψ` by the previous paragraph, `φ` because the sphere lies in `{φ = 0}`. The sphere, embedded by
 `ι ∘ σ`, is a compact totally real submanifold (`isSmoothEmbedding_coe_sphere`,
 `TauCeti.IsTotallyReal.range_mfderiv_comp`), so the interpolation along it,
-`Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate` (the route of
-Proposition 3.26 of Cieliebak–Eliashberg), gives `θ` equal to `ψ` near the sphere and to `φ` away
-from it. The disc `ι ∘ σ` stays attached J-orthogonally to `{θ ≤ 0}`: near the sphere `θ` is the
-model level read through `Φ` (`SymplecticGeometry.isJOrthogonallyAttached_modelLevel_comp_symm`),
-and on the open disc `θ` lies above the smaller of `φ` and `ψ`, both positive there. For `k = 0`
-the sphere is empty and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of
-Cieliebak–Eliashberg.
+in the form
+`IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
+for the chart `Φ` (the route of Proposition 3.26 of Cieliebak–Eliashberg), gives `θ` equal to `ψ`
+near the sphere and to `φ` away from it. For a given `η > 0`, the differential of `θ ∘ Φ` is
+then at every point of `Φ.source` a convex combination of those of `φ ∘ Φ` and of
+`modelLevel k m` (`ψ ∘ Φ` is `modelLevel k m` on `Φ.source`), up to `η ‖d(φ ∘ Φ)‖`; on the
+sphere `φ` has no critical point, since its radial derivative there is `-2`. The disc `ι ∘ σ`
+stays attached J-orthogonally to `{θ ≤ 0}`: near the sphere `θ` is the model level read through
+`Φ` (`SymplecticGeometry.isJOrthogonallyAttached_modelLevel_comp_symm`), and on the open disc
+`θ` lies above the smaller of `φ` and `ψ`, both positive there. For `k = 0` the sphere is empty
+and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–Eliashberg.
 
 ## Main results
 
@@ -149,7 +154,9 @@ Cieliebak–Eliashberg.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm`: after a radial
   reparametrization of the disc and in a chart along it, `φ` is changed near the attaching
   sphere into a function `θ` that is the model level near the sphere, stays strictly
-  plurisubharmonic, has no new critical points, and keeps the disc attached J-orthogonally.
+  plurisubharmonic, has no new critical points, keeps the disc attached J-orthogonally, and
+  whose differential read through the chart stays close to a convex combination of those of
+  `φ` and the model level.
 
 ## References
 
@@ -761,7 +768,8 @@ namespace IsJOrthogonallyAttached
 
 /-- The interpolation step of `exists_normalForm`: for a disc whose radial derivative of `φ` is
 `-2` on the sphere, and a chart `Φ` along it with an adapted frame, `φ` is joined to
-`modelLevel k m ∘ Φ.symm` near the sphere. -/
+`modelLevel k m ∘ Φ.symm` near the sphere, and the differential of the result read through `Φ`
+is a convex combination of those of `φ ∘ Φ` and `modelLevel k m` up to `η ‖d(φ ∘ Φ)‖`. -/
 private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) → M}
     (hι : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
     (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
@@ -784,22 +792,28 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
     (hd : ∀ x, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
       (modelDisc k m x) = A x)
     (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
-    {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) :
+    {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) {η : ℝ} (hη : 0 < η) :
     ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' sphere 0 1 ⊆ V ∧ V ⊆ W ∧ W ⊆ U ∩ Φ.target ∧
       ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V ∧
         (∀ x ∉ W, θ =ᶠ[𝓝 x] φ) ∧
         (∀ x ∈ W, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
           θ x ≤ max (φ x) (modelLevel k m (Φ.symm x))) ∧
         (∀ x ∈ W ∪ {x | θ x ≤ 0}, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
-        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧ IsJOrthogonallyAttached E θ ι := by
+        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧ IsJOrthogonallyAttached E θ ι ∧
+        ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
+          ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
+            t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
   -- For `k = 0` the sphere is empty, and `θ = φ`.
   obtain _ | j := k
   · have hs : sphere (0 : EuclideanSpace ℝ (Fin 0)) 1 = ∅ :=
       eq_empty_of_forall_notMem fun x hx ↦ by simp [Subsingleton.elim x 0] at hx
     refine ⟨∅, ∅, isOpen_empty, isOpen_empty, by simp [hs], subset_rfl, empty_subset _, φ, hφ,
-      eqOn_empty _ _, fun _ _ ↦ EventuallyEq.rfl, fun _ hx ↦ hx.elim, ?_, fun _ hx ↦ hx.elim, h⟩
-    rintro x (hx | hx)
-    exacts [hx.elim, hφs x hx]
+      eqOn_empty _ _, fun _ _ ↦ EventuallyEq.rfl, fun _ hx ↦ hx.elim, ?_, fun _ hx ↦ hx.elim, h,
+      fun p _ ↦ ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩⟩
+    · rintro x (hx | hx)
+      exacts [hx.elim, hφs x hx]
+    · simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
+      positivity
   have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin (j + 1))) = j + 1) := ⟨finrank_euclideanSpace_fin⟩
   have hsrc := hΦ.range_modelDisc_subset_source
   set ψ := modelLevel (j + 1) m ∘ Φ.symm
@@ -834,40 +848,49 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
     exact ⟨h.apply_eq_modelLevel_symm_apply Φ hy (hsrc (mem_range_self _)) (hval _),
       h.mvfderiv_eq_mvfderiv_modelLevel_comp_symm hy (hrad _ hy) (hAI _) (hAd _) (hA0 _ hy)
         (by simp) Φ (hsrc (mem_range_self _)) (hval _) (hd _)⟩
-  obtain ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθψ, hθφ, hθs, hθb, hθc⟩ :=
-    hιs.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate isCompact_univ hιsR hV₁
-      (by rw [hK, ← hsph]; exact hsV₁) hφ.contMDiffOn hψsm
+  -- `φ` has no critical point on the sphere, where its radial derivative is `-2`.
+  have hcrit (x) (hx : x ∈ ιs '' univ) : mvfderiv 𝓘(ℝ, E) φ x ≠ 0 := by
+    rw [hK] at hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    intro h0
+    have := h.mvfderiv_mfderiv_self_neg y (by simpa using hy)
+    have h0' : mvfderiv 𝓘(ℝ, E) φ (ι y) = 0 := h0
+    rw [h0'] at this
+    simp at this
+  obtain ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθψ, hθφ, hθs, hθb, hθc, hθη⟩ :=
+    hιs.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le
+      isCompact_univ hιsR hV₁ (by rw [hK, ← hsph]; exact hsV₁) hφ.contMDiffOn hψsm
       (fun x hx ↦ hφs x (hφsph x (by rwa [hK] at hx)).le)
-      (fun x hx ↦ hψs x (hsV₁ (by rwa [hsph, ← hK]))) hjet hU (by rwa [hK])
+      (fun x hx ↦ hψs x (hsV₁ (by rwa [hsph, ← hK]))) hjet hU (by rwa [hK]) hcrit Φ (by simp)
+      (by rw [hK, ← hsph]; exact hsV₁.trans hV₁t) hη
   rw [hK] at hKV
   -- `θ` is the model level near the sphere, so the attachment of the model carries over.
   have hmodel := isJOrthogonallyAttached_modelLevel_comp_symm (by simp) Φ
     (fun _ ⟨x, _, hx⟩ ↦ hx ▸ hsrc (mem_range_self x)) fun x _ v ↦ by rw [hd x]; exact hAI x v
   rw [show Φ ∘ modelDisc (j + 1) m = ι from funext hval] at hmodel
-  refine ⟨V, W, hV, hW, hKV, hVW, fun x hx ↦ ⟨(hWUO hx).1, hV₁t (hWUO hx).2⟩, θ,
-    fun x ↦ ?_, hθψ, hθφ, fun x _ ↦ hθb x, ?_, hθc ?_, ?_⟩
+  refine ⟨V, W, hV, hW, hKV, hVW, fun x hx ↦ ⟨(hWUO hx).1.1, (hWUO hx).2⟩, θ,
+    fun x ↦ ?_, hθψ, hθφ, fun x _ ↦ hθb x, ?_, hθc, ?_, fun p hp ↦ ?_⟩
   · by_cases hx : x ∈ V₁
     · exact hθ.contMDiffAt (hV₁.mem_nhds hx)
-    · exact (hφ x).congr_of_eventuallyEq (hθφ x fun hxW ↦ hx (hWUO hxW).2)
+    · exact (hφ x).congr_of_eventuallyEq (hθφ x fun hxW ↦ hx (hWUO hxW).1.2)
   · rintro x (hx | hx)
     · exact hθs x hx
     by_cases hxW : x ∈ W
     · exact hθs x hxW
     exact (hφs x ((hθφ x hxW).eq_of_nhds ▸ hx)).congr_of_eventuallyEq (hθφ x hxW)
-  · rintro _ ⟨y, -, rfl⟩ h0
-    have := h.mvfderiv_mfderiv_self_neg y (by simp)
-    have h0' : mvfderiv 𝓘(ℝ, E) φ (ι y) = 0 := h0
-    rw [h0'] at this
-    simp at this
   · exact hmodel.congr_of_eventuallyEq
       (fun x hx ↦ eventuallyEq_of_mem (hV.mem_nhds (hKV ⟨x, by simpa using hx, rfl⟩)) hθψ)
       fun x hx ↦ (lt_min (h.pos x hx) (hmodel.pos x hx)).trans_le (hθb _).1
+  · -- On the open set `Φ.source`, `ψ ∘ Φ` is the model level.
+    rw [(Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp (f := modelLevel (j + 1) m)
+      hp).fderiv_eq]
+    exact hθη p hp
 
 /-- **The normal form of `φ` near the attaching sphere.** Let `M` be a Hausdorff complex manifold
 modelled on `E`, with `dim_ℂ E = k + m`, and `φ : M → ℝ` smooth and strictly plurisubharmonic on
 `{φ ≤ 0}`. Let `ι : ℝᵏ → M` be a smooth embedding with totally real tangent images, attached
 J-orthogonally to `{φ ≤ 0}`, and let `O ⊇ range ι` and `U ⊇ ι '' sphere 0 1` be open and
-`2 ≤ N`. Then there are:
+`2 ≤ N` and `0 < η`. Then there are:
 * a radial reparametrization `σ x = τ x • x` of the disc, as in
   `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`, after which the radial derivative of
   `φ` along `ι ∘ σ` is `-2` on the sphere and `ι ∘ σ` is still attached J-orthogonally;
@@ -877,7 +900,10 @@ J-orthogonally to `{φ ≤ 0}`, and let `O ⊇ range ι` and `U ⊇ ι '' sphere
 * open sets `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`, and a smooth `θ : M → ℝ` equal to
   the model level `modelLevel k m ∘ Φ.symm` on `V`, to `φ` near every point outside `W`, lying
   between the two on `W`, strictly plurisubharmonic on `W ∪ {θ ≤ 0}`, without critical points
-  in `W`, and such that `ι ∘ σ` is attached J-orthogonally to `{θ ≤ 0}`. -/
+  in `W`, and such that `ι ∘ σ` is attached J-orthogonally to `{θ ≤ 0}`;
+* at every `p ∈ Φ.source`, some `t ∈ [0, 1]` such that `fderiv ℝ (θ ∘ Φ) p` differs from
+  `(1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (modelLevel k m) p` by at most
+  `η * ‖fderiv ℝ (φ ∘ Φ) p‖`. -/
 theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     {ι : EuclideanSpace ℝ (Fin k) → M}
@@ -886,7 +912,8 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
     (hdim : finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι)
     {O : Set M} (hO : IsOpen O) (hιO : range ι ⊆ O)
-    {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) (hN : 2 ≤ N) :
+    {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) (hN : 2 ≤ N)
+    {η : ℝ} (hη : 0 < η) :
     ∃ (τ : EuclideanSpace ℝ (Fin k) → ℝ)
       (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
         𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)),
@@ -921,7 +948,10 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
         (∀ x ∈ W, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
           θ x ≤ max (φ x) (modelLevel k m (Φ.symm x))) ∧
         (∀ x ∈ W ∪ {x | θ x ≤ 0}, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
-        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧ IsJOrthogonallyAttached E θ (ι ∘ σ) := by
+        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧ IsJOrthogonallyAttached E θ (ι ∘ σ) ∧
+        ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
+          ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
+            t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
   -- The radial reparametrization, and the disc `ι' = ι ∘ σ`.
   obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h'⟩ :=
     h.exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two hφ hι.contMDiff
@@ -949,7 +979,7 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
       ((range_comp_subset_range _ _).trans hιO) N
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=
     exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
-      (hsph ▸ hιU)
+      (hsph ▸ hιU) hη
   exact ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
     htgt, hval, hd, hΦ, V, W, hV, hW, hsph ▸ hKV, hVW, hWUΦ, θ, hθ⟩
 

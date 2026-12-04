@@ -15,7 +15,8 @@ For a dependent family `t : Π z, V z` of vectors in real normed spaces over a t
 space, such as a section of a normed vector bundle, the rescaled vector `‖t z‖⁻¹ • t z` has
 norm one at every `z` near a point `y` where `t y ≠ 0`, provided `z ↦ ‖t z‖` is continuous at
 `y` (`ContinuousAt.eventually_norm_inv_norm_smul_eq_one`). Mathlib's `norm_smul_inv_norm` is the
-pointwise statement.
+pointwise statement. Rescaled to a length `ρ ≥ 0`, a nonzero vector `x` gives the point
+`ρ • ‖x‖⁻¹ • x` of the sphere of radius `ρ` (`smul_inv_norm_smul_mem_sphere`).
 -/
 
 public section
@@ -28,5 +29,11 @@ theorem ContinuousAt.eventually_norm_inv_norm_smul_eq_one {X : Type*} [Topologic
     ∀ᶠ z in nhds y, ‖‖t z‖⁻¹ • t z‖ = 1 :=
   (ht.eventually_ne (norm_ne_zero_iff.2 hy)).mono
     fun _ hz ↦ norm_smul_inv_norm (𝕜 := ℝ) (norm_ne_zero_iff.1 hz)
+
+/-- For `0 ≤ ρ` and `x ≠ 0` in a real normed space, the vector `ρ • ‖x‖⁻¹ • x` lies on the sphere
+of radius `ρ` about `0`. -/
+theorem smul_inv_norm_smul_mem_sphere {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {ρ : ℝ} (hρ : 0 ≤ ρ) {x : E} (hx : x ≠ 0) : ρ • ‖x‖⁻¹ • x ∈ Metric.sphere (0 : E) ρ := by
+  simp [norm_smul, hx, hρ]
 
 end
