@@ -39,6 +39,11 @@ hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
 `fderiv_sub_const`.
 
+`mvfderiv_eq_smul_mvfderiv_iff` says that for maps `f`, `g` into a normed space and a scalar `c`,
+`mvfderiv I f x = c • mvfderiv I g x` holds exactly when the same equation holds for `mfderiv`,
+and `mvfderiv_eq_mvfderiv_iff` is its form for `c = 1`. Both follow from Tau Ceti's
+`mvfderiv_apply_eq_mfderiv_apply` applied to each tangent vector.
+
 `mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
 `g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
 product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `x` off it.
@@ -137,6 +142,39 @@ theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
   exact TauCeti.mvfderiv_add_const g (-c) x
 
 end SubConst
+
+section Proportional
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- For maps `f` and `g` into a normed space `F` and a scalar `c`, the differential of `f` at `x`
+read in `F` is `c` times that of `g` exactly when the same holds for their manifold
+differentials into `𝓘(𝕜, F)`. -/
+theorem mvfderiv_eq_smul_mvfderiv_iff {f g : M → F} {x : M} {c : 𝕜} :
+    mvfderiv I f x = c • mvfderiv I g x ↔
+      mfderiv I 𝓘(𝕜, F) f x = c • mfderiv I 𝓘(𝕜, F) g x := by
+  refine ⟨fun h ↦ ContinuousLinearMap.ext fun v ↦ ?_, fun h ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
+  · have hv := DFunLike.congr_fun h v
+    rw [smul_apply, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
+    -- `hv` is the goal read in `F`: the two sides of the goal lie in the tangent spaces of `F`
+    -- at `f x` and at `g x`, which are `F` by definition but differ syntactically.
+    exact hv
+  · rw [smul_apply, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+    -- As above, the goal is `h` applied to `v`, read in `F`.
+    exact DFunLike.congr_fun h v
+
+/-- For maps `f` and `g` into a normed space `F`, their differentials at `x` read in `F` are
+equal exactly when their manifold differentials into `𝓘(𝕜, F)` are. -/
+theorem mvfderiv_eq_mvfderiv_iff {f g : M → F} {x : M} :
+    mvfderiv I f x = mvfderiv I g x ↔ mfderiv I 𝓘(𝕜, F) f x = mfderiv I 𝓘(𝕜, F) g x := by
+  simpa only [one_smul] using mvfderiv_eq_smul_mvfderiv_iff (I := I) (f := f) (g := g) (x := x)
+    (c := (1 : 𝕜))
+
+end Proportional
 
 section MulTsupport
 

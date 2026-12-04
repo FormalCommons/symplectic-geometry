@@ -142,12 +142,7 @@ theorem mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm
   refine mvfderiv_comp_ne_neg_smul (g := fun t ↦ A * h t - b) hf ((hh.const_mul A).sub_const b)
     (by simpa using mul_pos hA hh') (fun ν hν heq ↦ ?_) hμ
   refine mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm hc hθ' hφ hHG hG hΨ hW₀ hxc hxδ hx0 hν
-    (ContinuousLinearMap.ext fun v ↦ ?_)
-  have hv := DFunLike.congr_fun heq v
-  rw [smul_apply, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
-  -- `hv` is the goal read in `ℝ`: the two sides of the goal lie in the tangent spaces of `ℝ` at
-  -- `f x` and at `φ' x`, which are `ℝ` by definition but differ syntactically.
-  exact hv
+    (mvfderiv_eq_smul_mvfderiv_iff.1 heq)
 
 end SymplecticGeometry
 
