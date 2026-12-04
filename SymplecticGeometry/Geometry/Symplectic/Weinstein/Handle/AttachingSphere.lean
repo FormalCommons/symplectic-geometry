@@ -22,8 +22,6 @@ import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.Flow.Parametric
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism
@@ -165,22 +163,12 @@ crosses upwards. That `df(X) > 0` on the level `a` is
 the orbit of `x` reaches the level by
 `SymplecticGeometry.IsWeinsteinStructure.mapsTo_flow_levelCrossingTime`.
 
-For a moving level, the level becomes a coordinate. On `ℝ × M`, Tau Ceti's vertical field
-`TauCeti.verticalField` of the constant family `X` is `(ℓ, y) ↦ (0, X y)`, with flow
-`(ℓ, y) ↦ (ℓ, φ t y)`, the product `Flow.prod` of the identity flow and `φ`
-(`TauCeti.flowOf_verticalField`). The function `(ℓ, y) ↦ -ℓ + f y`
-vanishes along the orbit of `(ℓ, x)` exactly when the orbit of `x` lies on the level `ℓ`, and
-its derivative along the vertical field is `df (X)`
-(`TauCeti.mvfderiv_comp_fst_add_comp_snd_apply`), positive on the levels in `Ioo a b`. So for
-`ℓ ∈ Ioo a b` the two crossing times agree, by the
-uniqueness of the crossing (`Flow.levelCrossingTime_eq_of_subsingleton`), and the library's
-`TauCeti.contMDiffAt_levelCrossingTime` makes the first one smooth; its hypothesis that nearby
-orbits meet the level at most once holds since `Ioo a b` is open. Exchanging the factors gives
-the statements on `M × ℝ`, and the point on the level is the smooth flow taken at that time.
-These steps, uniqueness of the crossing along each orbit and then the implicit function theorem
-through `TauCeti.contMDiffAt_levelCrossingTime`, adapt those of the library's
-`TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
-to a level that moves.
+For a moving level, `df (X) > 0` on `f ⁻¹' Ioo a b` by
+`IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`. So each orbit
+meets a level in `Ioo a b` at most once, by
+`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, and the smoothness in the point and
+the level is that of a complete field that crosses upwards the levels in an open set of values:
+`TauCeti.contMDiffOn_levelCrossingTime_prod` and `TauCeti.contMDiffOn_flow_levelCrossingTime_prod`.
 
 The immersion is the chain rule with Mathlib's `injective_mvfderiv_subtypeVal_sphere` for the
 inclusion of the sphere, and injectivity comes from the left inverse of the disc. That the
@@ -426,92 +414,6 @@ theorem eq_levelCrossingTime_iff_of_mem_Ioo
     (Flow.levelCrossingTime_eq_of_subsingleton (hW.subsingleton_setOf_flow_apply_eq hab hℓ x)
       h).symm⟩
 
-/-! ### The level as a coordinate -/
-
-include hW
-
-omit [T2Space M] in
-/-- The vertical field `(ℓ, y) ↦ (0, X y)` on `ℝ × M` is smooth. -/
-private theorem contMDiff_verticalField_const :
-    ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) (𝓘(ℝ).prod 𝓘(ℝ, E)).tangent (⊤ : ℕ∞)
-      (fun z : ℝ × M ↦ (⟨z, verticalField 𝓘(ℝ) (fun _ : ℝ ↦ X) z⟩ :
-        TangentBundle (𝓘(ℝ).prod 𝓘(ℝ, E)) (ℝ × M))) :=
-  contMDiff_verticalField (hW.contMDiff_field.comp contMDiff_snd)
-
-omit [T2Space M] in
-/-- The vertical field `(ℓ, y) ↦ (0, X y)` on `ℝ × M` is complete. -/
-private theorem isCompleteVectorField_verticalField_const :
-    IsCompleteVectorField (verticalField 𝓘(ℝ) (fun _ : ℝ ↦ X)) :=
-  isCompleteVectorField_iff_maximalIntegralCurveInterval.2 fun z ↦ by
-    rw [maximalIntegralCurveInterval_verticalField]
-    exact hW.isCompleteVectorField.maximalIntegralCurveInterval_eq_univ z.2
-
-/-- The flow of the vertical field `(ℓ, y) ↦ (0, X y)` on `ℝ × M` is the product of the identity
-flow of `ℝ` and the flow of `X`. -/
-private theorem flowOf_verticalField_const :
-    flowOf (verticalField 𝓘(ℝ) (fun _ : ℝ ↦ X)) = ⇑((Flow.id ℝ ℝ).prod hW.flow) := by
-  funext t z
-  rw [flowOf_verticalField (hW.contMDiff_field.of_le (by simp)), hW.flowOf_eq_flow,
-    Flow.prod_apply, Flow.id_apply, id_eq]
-
-/-- The function `(ℓ, y) ↦ -ℓ + f y` on `ℝ × M`, whose zero set along the orbit of `(ℓ, x)`
-records when the orbit of `x` reaches the level `ℓ`. -/
-private noncomputable def levelGap (f : M → ℝ) : ℝ × M → ℝ :=
-  (fun s : ℝ ↦ -s) ∘ Prod.fst + f ∘ Prod.snd
-
-private theorem levelGap_eq_zero_iff (t : ℝ) (z : ℝ × M) :
-    levelGap f ((Flow.id ℝ ℝ).prod hW.flow t z) = 0 ↔ f (hW.flow t z.2) = z.1 := by
-  rw [Flow.prod_apply, Flow.id_apply, id_eq, levelGap, Pi.add_apply, comp_apply, comp_apply,
-    neg_add_eq_zero, eq_comm]
-
-/-- For `ℓ ∈ Ioo a b`, the crossing time of the level `levelGap f = 0` from `(ℓ, x)` is the
-crossing time of the level `f = ℓ` from `x`. -/
-private theorem levelCrossingTime_prod_flow
-    (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) {z : ℝ × M} (hz : z.1 ∈ Ioo a b) :
-    Flow.levelCrossingTime ((Flow.id ℝ ℝ).prod hW.flow) (levelGap f) 0 z =
-      Flow.levelCrossingTime hW.flow f z.1 z.2 := by
-  by_cases hex : ∃ t, f (hW.flow t z.2) = z.1
-  · refine Flow.levelCrossingTime_eq_of_subsingleton (fun s hs s' hs' ↦ ?_)
-      ((hW.levelGap_eq_zero_iff _ z).2 (Flow.apply_flow_levelCrossingTime hex))
-    exact hW.subsingleton_setOf_flow_apply_eq hab hz z.2
-      ((hW.levelGap_eq_zero_iff s z).1 hs) ((hW.levelGap_eq_zero_iff s' z).1 hs')
-  · rw [Flow.levelCrossingTime_of_forall_ne fun t ht ↦
-        hex ⟨t, (hW.levelGap_eq_zero_iff t z).1 ht⟩,
-      Flow.levelCrossingTime_of_forall_ne fun t ht ↦ hex ⟨t, ht⟩]
-
-/-- The crossing time of the level `levelGap f = 0` is smooth at each `(ℓ, x)` with
-`ℓ ∈ Ioo a b` whose orbit reaches it. -/
-private theorem contMDiffAt_levelCrossingTime_prod_flow
-    (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) {z : ℝ × M} (hz : z.1 ∈ Ioo a b)
-    (hex : ∃ t, f (hW.flow t z.2) = z.1) :
-    ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
-      (Flow.levelCrossingTime ((Flow.id ℝ ℝ).prod hW.flow) (levelGap f) 0) z := by
-  have hf := hW.isGeneralizedMorse.contMDiff
-  have hg : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) (levelGap f) :=
-    (contDiff_neg.contMDiff.comp contMDiff_fst).add (hf.comp contMDiff_snd)
-  set T := Flow.levelCrossingTime ((Flow.id ℝ ℝ).prod hW.flow) (levelGap f) 0 z
-  have hex' : ∃ t, levelGap f ((Flow.id ℝ ℝ).prod hW.flow t z) = 0 :=
-    hex.imp fun t ht ↦ (hW.levelGap_eq_zero_iff t z).2 ht
-  have hT : f (hW.flow T z.2) = z.1 :=
-    (hW.levelGap_eq_zero_iff T z).1 (Flow.apply_flow_levelCrossingTime hex')
-  refine contMDiffAt_levelCrossingTime le_top hW.contMDiff_verticalField_const
-    hW.isCompleteVectorField_verticalField_const hW.flowOf_verticalField_const ?_ hex' (hg _) ?_
-  · filter_upwards [continuous_fst.continuousAt.preimage_mem_nhds (isOpen_Ioo.mem_nhds hz)]
-      with w hw s hs s' hs'
-    exact hW.subsingleton_setOf_flow_apply_eq hab hw w.2
-      ((hW.levelGap_eq_zero_iff s w).1 hs) ((hW.levelGap_eq_zero_iff s' w).1 hs')
-  · have hd (w : ℝ × M) : mvfderiv (𝓘(ℝ).prod 𝓘(ℝ, E)) (levelGap f) w
-        (verticalField 𝓘(ℝ) (fun _ : ℝ ↦ X) w) = mvfderiv 𝓘(ℝ, E) f w.2 (X w.2) := by
-      rw [levelGap, mvfderiv_comp_fst_add_comp_snd_apply
-        ((contDiff_neg (n := 1)).contMDiff.mdifferentiableAt one_ne_zero)
-        ((hf _).mdifferentiableAt (by simp))]
-      rw [verticalField_snd, add_eq_right]
-      convert map_zero (mvfderiv 𝓘(ℝ) (fun s : ℝ ↦ -s) w.1)
-      exact congrArg _ (verticalField_fst _ _)
-    rw [hd, Flow.prod_apply, Flow.id_apply, id_eq]
-    exact (hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty hab
-      (hT ▸ hz)).ne'
-
 /-! ### Smoothness in the point and the level -/
 
 /-- **The time to reach a level is smooth in the point and the level.** Let `f` have no critical
@@ -522,16 +424,11 @@ theorem contMDiffOn_levelCrossingTime_prod
     (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅) :
     ContMDiffOn (𝓘(ℝ, E).prod 𝓘(ℝ)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun p : M × ℝ ↦ Flow.levelCrossingTime hW.flow f p.2 p.1)
-      {p | p.2 ∈ Ioo a b ∧ ∃ t, f (hW.flow t p.1) = p.2} := by
-  rintro p ⟨hp, hex⟩
-  have hswap : ContMDiff (𝓘(ℝ, E).prod 𝓘(ℝ)) (𝓘(ℝ).prod 𝓘(ℝ, E)) (⊤ : ℕ∞)
-      (Prod.swap : M × ℝ → ℝ × M) :=
-    contMDiff_snd.prodMk contMDiff_fst
-  refine ((hW.contMDiffAt_levelCrossingTime_prod_flow hab (z := p.swap) hp hex).comp p
-    hswap.contMDiffAt).congr_of_eventuallyEq ?_ |>.contMDiffWithinAt
-  filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds (isOpen_Ioo.mem_nhds hp)]
-    with q hq
-  exact (hW.levelCrossingTime_prod_flow hab (z := q.swap) hq).symm
+      {p | p.2 ∈ Ioo a b ∧ ∃ t, f (hW.flow t p.1) = p.2} :=
+  _root_.TauCeti.contMDiffOn_levelCrossingTime_prod le_top hW.contMDiff_field
+    hW.isCompleteVectorField hW.flowOf_eq_flow isOpen_Ioo hW.isGeneralizedMorse.contMDiff
+    fun _ hy ↦
+      hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty hab hy
 
 /-- **The point reached on a level is smooth in the point and the level.** Let `f` have no
 critical point in `f ⁻¹' Ioo a b`. The map `(x, ℓ) ↦ φ (Flow.levelCrossingTime φ f ℓ x) x`, for
@@ -542,8 +439,10 @@ theorem contMDiffOn_flow_levelCrossingTime_prod
     ContMDiffOn (𝓘(ℝ, E).prod 𝓘(ℝ)) 𝓘(ℝ, E) (⊤ : ℕ∞)
       (fun p : M × ℝ ↦ hW.flow (Flow.levelCrossingTime hW.flow f p.2 p.1) p.1)
       {p | p.2 ∈ Ioo a b ∧ ∃ t, f (hW.flow t p.1) = p.2} :=
-  hW.contMDiff_flow_uncurry.comp_contMDiffOn
-    ((hW.contMDiffOn_levelCrossingTime_prod hab).prodMk contMDiffOn_fst)
+  _root_.TauCeti.contMDiffOn_flow_levelCrossingTime_prod le_top hW.contMDiff_field
+    hW.isCompleteVectorField hW.flowOf_eq_flow isOpen_Ioo hW.isGeneralizedMorse.contMDiff
+    fun _ hy ↦
+      hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty hab hy
 
 end MovingLevel
 
