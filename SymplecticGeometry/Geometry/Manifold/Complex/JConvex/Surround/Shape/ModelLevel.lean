@@ -656,8 +656,9 @@ theorem isJOrthogonallyAttached_model :
   · -- The radial derivative is `-2 |x|²`.
     have key : mvfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
         (modelLevel k m) (modelDisc k m x) (modelDisc k m x) = -2 := by
-      refine (mvfderiv_eq_fderiv_apply _ _ _).trans ((fderiv_modelLevel_apply _ _).trans ?_)
-      simp [← sq, ← EuclideanSpace.real_norm_sq_eq, hx]
+      refine (mvfderiv_eq_fderiv_apply _ _ _).trans
+        ((fderiv_modelLevel_modelDisc_apply_self x).trans ?_)
+      simp [hx]
     rw [mfderiv_modelDisc]
     exact key.trans_lt (by norm_num)
   · -- The differential at `ι₀ x` only sees the real parts of the first factor.
