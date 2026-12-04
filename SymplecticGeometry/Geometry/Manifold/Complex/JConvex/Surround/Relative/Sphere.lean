@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Opposite.Sphere
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelBand
 
 /-!
@@ -37,8 +38,8 @@ of the model level and of the model handle function then lie within `‖v‖ / 8
 `v = d(φ' ∘ Φ)` on an open set around the sphere of the core, which depends on `φ`, `φ'`, `D`
 and `Φ` alone. There, `SymplecticGeometry.ne_neg_smul_of_near_segments` rules out
 `d(θ ∘ Φ) = -μ • v` and `d(θ' ∘ Φ) = -μ • v` for functions `θ`, `θ'` with the two bounds on
-their differentials that `exists_surround_comp_modelChart_symm` exports, and the chain rule
-carries this to `M`.
+their differentials that `exists_surround_comp_modelChart_symm` exports, and the chain
+rule through `Φ` (`PartialDiffeomorph.fderiv_comp`) carries this to `M`.
 
 ## Main results
 
@@ -113,13 +114,6 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_sphere_zero_iff_norm] at hx
     exact ⟨hsrc x hx, by rw [mem_preimage, hval x hx]; exact hιD ⟨L x, by simpa using hx, rfl⟩⟩
-  -- The chain rule through `Φ`. Below, equalities of differentials on `M` are applied
-  -- pointwise, as the tangent spaces of `ℝ` at different values are not syntactically equal.
-  have hchain (g : M → ℝ) {p} (hp : p ∈ Φ.source) :
-      fderiv ℝ (g ∘ Φ) p = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g (Φ p)).comp
-        (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p) := by
-    have := (Φ.isLocalDiffeomorphAt _ _ _ hp).mfderiv_comp (I' := 𝓘(ℝ)) (by simp) g
-    rwa [mfderiv_eq_fderiv] at this
   -- On `K`, the four differentials agree and do not vanish.
   have hφ'K {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) :
       fderiv ℝ (φ' ∘ Φ) (modelDisc k m x) = fderiv ℝ (φ ∘ Φ) (modelDisc k m x) := by
@@ -132,7 +126,9 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
       ((hφ'D.contMDiffAt (hD.mem_nhds hp.2)).mdifferentiableAt one_ne_zero) hreg (by
         intro y hy
         exact hφ'φ (by simpa [hΦK hx] using hy))
-    rw [hchain φ' hp.1, hchain φ hp.1]
+    rw [Φ.fderiv_comp (by simp) φ' hp.1, Φ.fderiv_comp (by simp) φ hp.1]
+    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
+    -- of differentials on `M` is applied pointwise.
     exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _
   have hK0 : ∀ p ∈ K, fderiv ℝ (φ' ∘ Φ) p ≠ 0 := by
     rintro _ ⟨x, hx, rfl⟩
@@ -186,7 +182,7 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g (Φ p) ≠ -μ • mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' (Φ p) := by
     intro heq
     apply hne
-    rw [hchain g hpO.1, hchain φ' hpO.1]
+    rw [Φ.fderiv_comp (by simp) g hpO.1, Φ.fderiv_comp (by simp) φ' hpO.1]
     exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _
   exact ⟨hcomp h₁, hcomp h₂⟩
 
