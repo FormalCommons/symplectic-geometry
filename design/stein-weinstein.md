@@ -12960,12 +12960,13 @@ containing `ι '' closedBall 0 1`:
   weak sense, there is `A : ∀ x, V →L[ℝ] TangentSpace 𝓘(ℝ, E) (ι x)`,
   smooth in tangent coordinates (`inTangentCoordinates`, as Tau Ceti's
   `exists_partialDiffeomorph_mfderiv_eq` asks), with each `A x`
-  invertible, complex linear (`A x (Complex.I • v) = ofComplexManifold E M (ι x) (A x v)`)
+  invertible, complex linear for a smooth almost complex structure `J`
+  (`A x (Complex.I • v) = J.toEndomorphism (ι x) (A x v)`)
   and `(A x).comp (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, V)
   (modelDisc k m) x) = mfderiv _ _ ι x`. The theorem itself asks only
   that `ι` be a smooth immersion (`IsImmersion`), which a smooth embedding
   is. On the first factor `A x` is the
-  complex-linear extension of `dι x`, injective since `dι x` is and its
+  extension of `dι x` along `J`, injective since `dι x` is and its
   image is totally real;
   the second factor needs a frame of a complex complement, which exists
   because the base is contractible: Tau Ceti's
@@ -13368,6 +13369,33 @@ containing `ι '' closedBall 0 1`:
     charts over `ι '' K` for uniform constants; the differential of `θ`
     differs from a convex combination of those of `φ` and `ψ` by
     `D • dβ`, which is small in the same way.
+  - `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
+    (14d17a): the form of 14d17 that bounds the differential of `θ`,
+    read through a chart given in advance. Its hypotheses are those of
+    14d17, together with `mvfderiv 𝓘(ℝ, E) φ x ≠ 0` for `x ∈ ι '' K`, a
+    real normed space `F`, `Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M n`
+    with `1 ≤ n` and `ι '' K ⊆ Φ.target`, and `0 < η`. Its conclusions
+    are those of 14d17 with `W ⊆ U ∩ O ∩ Φ.target`, and: for every
+    `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+    `‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖`.
+    The bound is relative to `‖d(φ ∘ Φ)‖`, so that a caller can fix `η`
+    before it knows the constants of `Φ` (14d19 chooses `Φ` itself).
+    Proof: the construction of 14d17 for `U ∩ Φ.target`, with
+    `t = β (Φ p)`. Off `W`, `θ =ᶠ[𝓝 (Φ p)] φ`, so `θ ∘ Φ` and `φ ∘ Φ`
+    agree near `p` and `t = 0` works. At `Φ p ∈ W`, take a chart `e` of
+    the finite cover whose closed ball contains `e (Φ p)`. There the
+    library's `TauCeti.norm_fderiv_add_logCutoff_mul_sub_sub_le`
+    (`Riemannian/Surface/LogCutoff/Interpolation.lean`) bounds the error
+    in `e` by `(logCutoffConst * A ^ 2 + A * B) * η' ^ 2`, for the `η'`
+    of the proof (`δ = η' ^ 2`, `log (δ / ε) = 1 / η'`). The chain rule
+    through `T = fderiv ℝ (e ∘ Φ) p` multiplies that error by at most
+    `‖T‖`. It divides `‖fderiv ℝ (φ ∘ e.symm) (e (Φ p))‖ ≥ m` by at most
+    the norm of `T⁻¹ = fderiv ℝ (Φ.symm ∘ e.symm) (e (Φ p))`. Both
+    norms are bounded on the closed ball, which is compact and lies in
+    `Φ.target`. So `η'` is taken small against these bounds too, with
+    the other conditions on it. 14d17 keeps its statement. The two
+    theorems share one construction, and the building issue factors it
+    out so that no step is proved twice.
 
 - `Surround/NormalForm.lean` (issues 14d18 and 14d19), with `V`,
   `modelDisc k m` and `finrank ℂ E = k + m` as for issues 14d9–14d15.
@@ -13435,6 +13463,15 @@ containing `ι '' closedBall 0 1`:
     of `θ` holds because `θ ∘ ι ∘ σ` lies between two functions positive
     on the open ball, and `θ` is the model level near the sphere, where
     `isJOrthogonallyAttached_model` carries over through `Φ`.
+    Refactor row 14d20a adds a hypothesis `0 < η` and one more
+    conclusion: for every `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+    `‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖`.
+    The interpolation is then 14d17a for this `Φ`, which is chosen
+    before `θ`, with `modelLevel k m ∘ Φ.symm` for `ψ`. That function
+    composed with `Φ` is `modelLevel k m` on the open set `Φ.source`, so
+    the two have the same derivative there. `dφ` does not vanish on the
+    sphere, since `dφ (d(ι ∘ σ) x x) = -2` there. For `k = 0`, `θ = φ`
+    and `t = 0`.
 
   `θ` is not below `φ`: near the sphere the two differ at second order,
   with either sign; see *Comparison with `φ`* below.
@@ -13533,6 +13570,18 @@ containing `ι '' closedBall 0 1`:
     (`isJOrthogonallyAttached_modelLevel_comp_symm` covers only
     `modelLevel k m`); 14d and 14e below read none.
 
+    Refactor row 14d20a changes this statement in three ways, for
+    *The differential near the sphere (row 14d20a)* below:
+    - a hypothesis `0 < η`, passed on to `exists_normalForm`. Among the
+      properties of `θ` that the statement keeps is its bound from 14d19
+      for this `η`;
+    - for `θ'`: for every `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+      `‖fderiv ℝ (θ' ∘ Φ) p - ((1 - t) • fderiv ℝ (θ ∘ Φ) p + t • fderiv ℝ Ψst p)‖ ≤ η * ‖fderiv ℝ (θ ∘ Φ) p‖`;
+    - the item on the points with `f x ≤ 0` becomes: there is `c > 0`
+      such that every `x` with `f x < c` has `f =ᶠ[𝓝 x] θ'`, or
+      `x ∈ Φ '' H γ` and `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`. The old item is
+      the case `f x ≤ 0`, and the proofs that use it take it that way.
+
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
        for `O = univ`, `U` and `N = 8`, so that `Φ` has
@@ -13554,7 +13603,10 @@ containing `ι '' closedBall 0 1`:
        differentials agree there. `θ` has no critical point in `W₀`, so
        `θ'` has none in `W₁`. `θ'` is smooth on `Φ.target` and equal to
        `θ` near every point off `W₁ ⊆ Φ.target`, so it is smooth on
-       `M`.
+       `M`. With 14d20a, the step uses 14d17a for the same data, this
+       `Φ` and `η`: `θ` has no critical point on the sphere, and
+       `(1 + Ψst) ∘ Φ.symm ∘ Φ = 1 + Ψst` on `Φ.source`, whose derivative
+       is `fderiv ℝ Ψst`.
     3. `γ₀` by `exists_modelSurround_comp_modelChart_symm` for `Φ`.
     4. `ε ∈ Ioo 0 γ₀` with
        `Φ '' {p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2} ⊆ V₁`.
@@ -13659,6 +13711,82 @@ containing `ι '' closedBall 0 1`:
   `q` at least `64 * t` in every transverse direction, a bound that
   `J`-convexity of `∂W` does not give even in the `y` directions; this
   design does not say whether such a correction exists.
+
+- **The differential near the sphere (rows 14d17a and 14d20a).** Design
+  issue 19h (#13809) takes a smoothed maximum of the Stein germ `φ̂` with
+  `A * ψ + c`. It has to rule out critical points of that maximum where
+  the two functions are close. Such a point is one where `df` is a
+  nonpositive multiple of `dφ̂`. The sphere itself lies in the interior
+  of `Φ '' H γ`, since on `modelDisc k m` of the unit sphere `s = 1` and
+  `t = 0`, and there 14d20 gives `f = (1 + Ψ) ∘ Φ.symm`. Only off
+  `Φ '' H γ` is `f`, in that band, equal to `θ` or `θ'`.
+  On the sphere, `φ`, `modelLevel k m ∘ Φ.symm`, `(1 + Ψst) ∘ Φ.symm` and
+  `φ̂` all have the same differential, which is not zero. So off
+  `Φ '' H γ` it suffices that `df` stays near a convex combination of the
+  first three. 14d17,
+  14d19 and 14d20 do not say this. The rows here add it, in the
+  coordinates of `Φ`, in which 14d20 and 14f already read everything near
+  the sphere. A norm on the tangent spaces of `M` is not needed: the bound
+  is between derivatives of functions on `V`.
+  - *What the two bounds give.* Write `φ₁ = φ ∘ Φ`, `θ₁ = θ ∘ Φ` and
+    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, `dθ₁` is
+    `(1 - t₀) dφ₁ + t₀ d(modelLevel k m)` up to `η ‖dφ₁‖`. By 14d20,
+    `dθ₁'` is `(1 - t₁) dθ₁ + t₁ dΨst` up to `η ‖dθ₁‖`. So `dθ₁'` is a
+    convex combination of `dφ₁`, `d(modelLevel k m)` and `dΨst`, up to
+    `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of these three
+    lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
+    Then `‖dθ₁ p - v‖ ≤ (κ + η (1 + κ)) ‖v‖`, and
+    `‖dθ₁' p - v‖ ≤ (κ + η (1 + κ) + η (1 + κ) (1 + η)) ‖v‖`. For
+    `κ, η ≤ 1 / 8` this is less than `‖v‖`. A nonpositive multiple
+    `-λ • v`, `0 ≤ λ`, has distance `(1 + λ) ‖v‖ ≥ ‖v‖` from `v`, so
+    neither `dθ₁` nor `dθ₁'` is one. As `dΦ p` is invertible, the same holds for `dθ`,
+    `dθ'` and `dφ̂` at `Φ p`. Since the four differentials agree on the
+    sphere and `v ≠ 0` there, the condition on `κ` holds on a
+    neighbourhood of the sphere that depends on `φ`, `Φ` and `φ̂` alone.
+    On `Φ '' H γ` the bounds say nothing, as `f = (1 + Ψ) ∘ Φ.symm`
+    there. Where `s ≤ 4` and `t < t₀`, 14d8
+    (`exists_modelSurround_comp_modelChart_symm`) gives `Ψ = e ∘ Ψst`
+    with `e' > 0`, so `dΨ p = e' (Ψst p) • dΨst p` is a positive multiple of
+    `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
+    nonpositive multiple of `v`, and neither is a positive multiple of
+    it; so the same condition on `κ` covers these points. The rest of
+    `H γ`, and whether the band reaches points with `t₀ ≤ t`, is left to
+    #13875, which already asks whether `Ψ = e ∘ Ψst` holds on all of
+    `H γ` near the core.
+    Row 19h therefore needs `W₀ ∪ W₁` inside the neighbourhood where the
+    condition on `κ` holds, so `U`
+    must be chosen after `Φ`. That reordering is for #13875, whose form
+    of row 14f is to take over the two bounds and the level `c`
+    below. `η = 1 / 8` is fixed before everything else.
+  - *Step 7 of 14d20.* The convex combination there adds no error near
+    the level `0`, so no third bound is needed. Off `Φ '' H γ`, `f`
+    differs from `θ'` only on
+    `Q = Φ '' {p ∈ H γ' | s p ≤ (1 - ε) ^ 2 ∧ p ∉ interior (H γ)}`, which
+    is compact. On `Q`, `f` is positive: by the third check of 14d20,
+    with `Ψ = Ψst` on the boundary of `H γ` by continuity. So `f ≥ c` on
+    `Q` for some `c > 0` (`c = 1` if `Q` is empty). Every other point
+    `x` with `f x < c` is of one of three kinds:
+    - in `Φ '' H γ`, where `f = (1 + Ψ) ∘ Φ.symm` near `x`, as `β = 1`
+      near `H γ`;
+    - in `Φ '' (H γ' \ H γ)` with `(1 - ε) ^ 2 < s`, where a neighbourhood
+      misses `Φ '' H γ` and lies in `V₁` (step 4), so `f = θ'` near `x`;
+    - off `Φ` of the support of `β`, where `f = θ'` near `x`, since that
+      support is compact in `Φ.source`.
+
+    So the item of 14d20 on the points of `{f ≤ 0}` holds on
+    `{f < c}`. The band of 19h lies in `{f < c}` once `A` is large.
+  - *Relative forms.* The bounds compare `θ` and `θ'` only with the
+    functions that they interpolate, and 19h compares those with `φ̂`
+    itself. So 14d19 and 14d20 need no forms relative to the Stein germ,
+    which answers the note of the review of #13806. No open issue of
+    row 14 gains a blocker.
+  - *New form or change.* 14d17 keeps its statement, and 14d17a is a new
+    theorem beside it, since its hypotheses ask for a chart `Φ` around
+    `ι '' K`. 14d19 and 14d20 change their statements (refactor row
+    14d20a), because an `η` and a bound added beside them would repeat
+    their proofs. The refactor updates every use: 14d20 calls 14d19, and
+    14f (`Surround/NearDisc.lean`) calls 14d20 with some `η`, such as
+    `1`, and takes the old item from the case `f x ≤ 0 < c`.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
   `IsJOrthogonallyAttached.exists_surround`, a weaker form of
@@ -13950,8 +14078,12 @@ and the old lower level has no critical point. Where the levels `a₁`,
 1. *The point model (row 18d), first.* At `p`, row 18d with the local
    structure `(ω_Q, dCLiouvilleField Q, φ p + Q)` read through a chart
    at `p`, where `Q` is a strictly plurisubharmonic quadratic form on
-   `ℂⁿ` with a nondegenerate critical point at `0` of index `k`, such as
-   `∑ j < k, (2 * (z j).im ^ 2 - (z j).re ^ 2) + ∑ j ≥ k, ‖z j‖ ^ 2`.
+   `ℂⁿ` with a nondegenerate critical point at `0` of index `k`. It is
+   `Q = modelHandle k m 1 2` on `V = ℂᵏ × ℂᵐ`, `k + m = n`, that is
+   `2 * (‖y‖ ^ 2 + ‖w‖ ^ 2) - ‖x‖ ^ 2` (strictly plurisubharmonic by
+   `isManifoldStrictlyPlurisubharmonicAt_modelHandle`), so that its
+   Liouville field is the handle field of `Handle/Model.lean` (row 19h2
+   below) and step 2 can read the stable disc off its flow.
    This is a local structure as 18d asks: `isLiouvilleVectorField_dCLiouvilleField`
    and `isGradientLike_dCLiouvilleField`, and the chart is chosen to
    carry the symplectic orientation of `ω` at `p` to that of `ω_Q`. Its
@@ -13962,7 +14094,10 @@ and the old lower level has no critical point. Where the levels `a₁`,
 2. *The disc.* `ι` parametrizes the part above the level `0` of the
    stable disc of `p` for the structure after step 1, as in row 18f's
    *The disc*. It need not be the disc of the structure before step 1,
-   since 18d may move the stable set outside `B`.
+   since 18d may move the stable set outside `B`. It is the `ι` of row
+   19h2 below, for the level `0`, along which `φ ∘ ι` is
+   `φ p * (1 - ‖x‖ ^ 2)` on a ball of radius above `1` (*The disc of
+   step 2*).
 3. *The almost complex structure.* An almost complex structure equal
    to `J` on an open set around `{φ ≤ 0}`, to `J_p` on `B`, and
    compatible with `ω` on an open set around the disc. These agree
@@ -14009,6 +14144,162 @@ and the old lower level has no critical point. Where the levels `a₁`,
 So 18d comes first and 18f after it, and the disc of 18f and of 19g is
 the stable disc of the structure after 18d, which is also the disc that
 steps 3, 4 and 6 use.
+
+*The disc of step 2 (#13873).* Row 19h needs a parametrization of
+the disc along which `φ` strictly decreases on each radius: at a core
+point `ι (σ x)`, `x ≠ 0`, of the surrounding of #13809's route A, the
+differential of `φ̂` and that of the model level are opposite only if
+the gradient of `φ ∘ ι ∘ σ` at `x` is a positive multiple of `x`, and
+a function that does not increase along the radius through `x` has no
+such gradient there. Rows 15d and 18f1 do not give one: 15d's
+`LocalStableDisc` is a graph over the stable subspace near `p`, on
+which nothing makes `φ` radial, and 18f1 is the tangency of the field.
+Tau Ceti's `IsAdaptedPseudoGradient.exists_isSliceChart_unstableSet`
+(`Morse/Stable/Manifold.lean`) flows a sphere out to a level, but for
+adapted pseudo-gradients on compact manifolds, and the library's
+`Morse/Core/CrossingTime.lean` and `Morse/Core/FlowOut.lean` do it in a
+Morse chart in which the field is `TauCeti.MorseChart.field`, with
+weights `±1`. A Liouville field is never of that form at a zero, since
+its eigenvalues there pair to sum `1`, so neither applies as it is.
+After step 1 more is true. Near `p` the stable set is the linear core
+`ℝᵏ × 0` of the chart, along which the field is `x ↦ -x`, and the rest
+of the disc is the flow-out of that core by the backward flow. Sending
+`x` to the point of the orbit through the ray of `x` whose level is
+`φ p + (c - φ p) * ‖x‖ ^ 2` gives a parametrization on which `φ` is an
+explicit decreasing function of `‖x‖ ^ 2`. Near `0` it is the linear
+core itself, rescaled, which is what makes it smooth there. Two rows:
+
+- **Row 19h1** (`Weinstein/Handle/LevelDisc.lean`): the stable disc as
+  the flow-out of a radial core. For `hW : IsWeinsteinStructure ω X f`
+  on a Hausdorff `M`, `F` a finite-dimensional real inner product space,
+  `j : F → M`, `0 < r₀` and `0 < a`, with `j 0 = p`, `j` smooth with
+  injective `mfderiv` and injective on `ball 0 r₀`, and for
+  `v ∈ ball 0 r₀`
+  `f (j v) = f p - ‖v‖ ^ 2` and
+  `X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-a • v)`; and `c' < c < f p`
+  with no critical point of `f` in `f ⁻¹' Ico c' (f p)`:
+
+  ```lean
+  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_sub_mul_norm_sq :
+      ∃ (ι : F → M) (r : ℝ), IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι ∧ ι 0 = p ∧ 1 < r ∧
+        ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
+        (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧
+        (∀ x, x ≠ 0 → StrictAntiOn (fun s : ℝ ↦ f (ι (s • x))) (Ici 0)) ∧
+        ((∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀) →
+          hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1)
+  ```
+
+  Proof.
+  1. *The core is radial.* While it stays in `j '' ball 0 r₀`,
+     `t ↦ j (Real.exp (-a * t) • v)` is an integral curve of `X`, so it
+     is the flow (`flow_apply_eq_of_isMIntegralCurve`, on an interval,
+     as `MorseChart.globalFlow_toChart_symm_negativeExtend` does in
+     `Morse/UnstableSet.lean`). So `j '' ball 0 r₀` lies in the stable
+     set, and the orbit through `j v` meets the core along the ray of `v`.
+  2. *The time to a level.* Fix `ρ < r₀` and put `y u = j (ρ • u)` for
+     `‖u‖ = 1`. Along the orbit of `y u`, `f` is strictly increasing
+     (`strictMono_comp_flow_of_mem_stableSet`), tends to `f p` forwards,
+     and backwards goes below `c'`: otherwise the backward orbit stays in
+     the compact `f ⁻¹' Icc c' (f (y u))` (`hW.isProperMap`), which has
+     no critical point, so that `df (X)` has a positive lower bound
+     there. So for `ℓ ∈ Ioo c' (f p)` there is one time
+     `T u ℓ` with `f (hW.flow (T u ℓ) (y u)) = ℓ`. It is smooth in
+     `(u, ℓ)`: apply `TauCeti.contMDiffOn_levelCrossingTime_of_mvfderiv_pos`
+     (`Geometry/Manifold/Flow/LevelCrossing.lean`) to the field `(X, 0)`
+     on `M × ℝ` and the function `(y, s) ↦ f y - s` at the level `0`,
+     or Tau Ceti's `TauCeti.flowHittingTime` directly.
+  3. *The map.* Fix `1 < r < r₁` with `c' < f p + (c - f p) * r₁ ^ 2`,
+     and a smooth increasing `κ` with `κ s = s` for `s ≤ r ^ 2` and
+     `κ < r₁ ^ 2`. For `x ≠ 0` put `u = ‖x‖⁻¹ • x`,
+     `ℓ x = f p + (c - f p) * κ (‖x‖ ^ 2)` and
+     `ι x = hW.flow (T u (ℓ x)) (y u)`, and `ι 0 = p`. Where
+     `(f p - c) * κ (‖x‖ ^ 2) < r₀ ^ 2`, step 1 and the uniqueness of the
+     time give `ι x = j (√((f p - c) * κ (‖x‖ ^ 2) / ‖x‖ ^ 2) • x)`,
+     which near `0` is `j (√(f p - c) • x)`. So `ι` is smooth, and `f ∘ ι`
+     is as stated.
+  4. *An embedding.* `ι` is injective: the orbits of distinct `y u` are
+     distinct, since they meet the core along distinct rays, and on one
+     orbit `ℓ` separates the points. Its derivative is injective at
+     `x ≠ 0`: in the radial direction `f` changes, and on the tangent
+     space of the sphere the map is `u ↦ y u` followed by the map to the
+     level, whose kernel is the line of the field
+     (`TauCeti.ker_mfderiv_flow_levelCrossingTime`), while the tangent
+     vectors of the sphere are not radial and `X (y u)` is. Near `0` it
+     is `j` rescaled. An injective immersion is a smooth embedding on a
+     neighbourhood of a compact ball `closedBall 0 r₂`, `r < r₂` (as in
+     `MorseChart.exists_isSmoothEmbedding_globalFlow_toChart_symm`,
+     `Morse/Core/FlowOut.lean`), and a radial diffeomorphism of `F` onto
+     `ball 0 r₂` that is the identity on `ball 0 r`
+     (`Diffeomorph/Radial.lean`) makes its source `F`.
+  5. *The whole stable set above `c`.* Under the last hypothesis, a
+     point `y ≠ p` of the stable set with `c ≤ f y` flows into
+     `j '' ball 0 r₀`, so it lies on the orbit of some `y u`, at the
+     level `f y ∈ [c, f p)`, which `ι` reaches at a radius at most `1`.
+
+  For `F = 0`, `ι` is constant at `p`, and under the last hypothesis the
+  stable set is `{p}`. The construction is that of `Morse/Core/CrossingTime.lean`
+  and `Morse/Core/FlowOut.lean` with a time that depends on the level
+  instead of a fixed level, and their module docstrings are credited.
+  Sources: Milnor, *Morse Theory*, §3, for the flow-out; the proof of
+  Proposition 13.12 of [CieliebakEliashberg2012] for its use. Expected
+  size: 400 lines.
+
+- **Row 19h2** (`Handle/Model.lean` and `Weinstein/Handle/LevelDisc.lean`):
+  the point model. First, on `V = ℂᵏ × ℂᵐ` with its complex structure,
+  the Liouville field of `modelHandle k m 1 2`, as a smooth function, is
+  `modelHandleField k m` (`dCLiouvilleField_modelHandle_one_two`). On
+  each complex line of the first factor the function is `2 y ^ 2 - x ^ 2`
+  and on the second `2 ‖w‖ ^ 2`; their Kähler metrics are constant
+  multiples of the standard one, and the field is the gradient. The
+  building issue computes the two constants under the conventions of
+  `dCLiouvilleField` (`Weinstein/OfStein.lean`); if they differ from
+  those of `modelHandleField`, it states the field it finds, and the
+  rest needs only that it is linear, `x ↦ -a • x` with `0 < a` on the
+  core and expanding on `iℝᵏ × ℂᵐ`, and records the change in step 1.
+  Second, `IsWeinsteinStructure.exists_isSmoothEmbedding_stableSet_eq_image_closedBall`:
+  for `hW` as in 19h1, a chart `e : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, V) M V ∞`
+  with `e p = 0` and, on `e.source`,
+  `f y = f p + modelHandle k m 1 2 (e y)` and
+  `mfderiv 𝓘(ℝ, E) 𝓘(ℝ, V) e y (X y) = modelHandleField k m (e y)`, a
+  linear isometry `L : F ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin k)`, and
+  `c' < c < f p` as in 19h1: the conclusions of 19h1 without the last
+  hypothesis, so with
+  `hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`. Proof: 19h1
+  for `j v = e.symm (ofReal (L v), 0)` (the real points of the first
+  factor), with `a = 1` and the `r₀` of a ball of the core inside
+  `e.target`. For the last hypothesis: on `e.source` the orbit is read
+  through `e` as the linear flow
+  `(x + i y, w) ↦ (e^{-t} x + i e^{2t} y, e^{t/2} w)` of
+  `modelHandleField_flow_apply` while it stays there. A point of the
+  stable set close to `p` with `y ≠ 0` or `w ≠ 0` would leave a fixed
+  ball of `e.source` forwards at a point where
+  `modelHandle k m 1 2 > 0`, so with `f > f p`, against
+  `apply_le_of_mem_stableSet` and the increase of `f`; this is the
+  argument of `MorseChart.unstableSet_inter_lt_subset_descendingCell`
+  (`Morse/UnstableSet.lean`). Issue 19 applies it to the structure
+  after step 1, for the level `0` and a `c'` in the lower Stein germ,
+  where the cobordism has no critical point, which gives the `ι` of
+  step 2 with `φ ∘ ι = φ p * (1 - ‖x‖ ^ 2)` on `ball 0 r`. Expected size:
+  300 lines.
+
+*What this answers.*
+- Row 14d18 needs no stronger statement. Its `σ x = τ x • x` with
+  `τ > 0` is injective and continuous on each ray `s ↦ s • x`, `s ≥ 0`,
+  and fixes `0`, so `s ↦ s * τ (s • x)` is strictly increasing
+  (a continuous injective map on an interval is strictly monotone), and
+  `φ ∘ ι ∘ σ` is strictly decreasing along each radius whenever
+  `φ ∘ ι` is. 19h proves that step where it uses it; the issue of row
+  14d18 keeps its statement.
+- Route B of #13809 needs the values of `φ̂ ∘ ι` along the disc to be a
+  function of `‖x‖ ^ 2`, and 19h1 gives exactly that before `σ`:
+  `φ ∘ ι = φ p + (c - φ p) * ‖x‖ ^ 2`. After `σ` it stays a function of
+  `‖x‖` only if `τ` is radial. With this `ι` the radial derivative of
+  `φ ∘ ι` on the sphere is the constant `2 * (c - φ p)`, so a radial `τ`
+  would do for 14d18's normalization; but 14d18 as built does not say
+  that its `τ` is radial, so route B would need that added to 14d18 by
+  a refactor issue. Route A needs nothing of the kind.
+- The disc of step 2 is the disc of 18f, 19g and step 6, as before; row
+  18f's *The disc* now names it.
 
 *Row 19g (Lemma 8.7): a Stein germ along a disc in the stable set.* In
 `Geometry/Manifold/Complex/JConvex/DiscGerm.lean`, on a complex
@@ -14134,9 +14425,11 @@ the convex combination; a term with `x ∉ tsupport (ρ i)` vanishes near
 `x` and so adds nothing to `ω` at `x`. Expected size: 250 lines.
 
 *Row 19g2: the normal Hessian.* In
-`LinearAlgebra/TotallyReal/NormalHessian.lean`, in `SymplecticGeometry`,
+`Analysis/InnerProductSpace/NormalHessian.lean`, in `SymplecticGeometry`,
+for the form, and `LinearAlgebra/TotallyReal/NormalHessian.lean` for the
+positivity lemma,
 pointwise linear algebra on a complex space `E`, seen as a real one,
-with `G` a finite-dimensional real inner product space (the normal
+with `G` a real inner product space (the normal
 coordinates; `toEuclidean` provides one). For `w₀ ≠ 0` and a covector
 `γ` on `G`, `normalHessian w₀ γ R` is the symmetric bilinear form
 
@@ -14153,10 +14446,10 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian {X : Type*} [Topologic
     {K : Set X} (hK : IsCompact K)
     {ω₁ : X → E →L[ℝ] E →L[ℝ] ℝ} {n : X → E →L[ℝ] G} {v : X → E} {γ : X → G →L[ℝ] ℝ}
     (hc : ContinuousOn (fun x ↦ (ω₁ x, n x, v x, γ x)) K)
-    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b ∧ ω₁ x (I • a) (I • b) = ω₁ x a b)
-    (hn : ∀ x ∈ K, Function.Surjective (n x))
-    (hT : ∀ x ∈ K, IsTotallyReal (Complex.I • LinearMap.id : E →ₗ[ℝ] E) (LinearMap.ker (n x)))
-    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x) ∧ v x ≠ 0)
+    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b)
+    (hT : ∀ x ∈ K, IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
+      (LinearMap.ker (n x : E →ₗ[ℝ] G)))
+    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x : E →ₗ[ℝ] G) ∧ v x ≠ 0)
     (hline : ∀ x ∈ K, 0 < ω₁ x (v x) (I • v x) + γ x (n x (I • v x))) :
     ∀ᶠ R in atTop, ∀ x ∈ K, ∀ a ≠ 0, 0 < ω₁ x a (I • a) +
       normalHessian (n x (I • v x)) (γ x) R (n x a) (n x a) +
@@ -14974,8 +15267,9 @@ agree (forms pulled back by `Subtype.val`).
   `ι '' ball 0 r ⊆ hW.flow.stableSet p`. A closed disc in the stable
   set extends to a larger open one, since the stable set continues
   along backward orbits, and a radial diffeomorphism then makes its
-  source `F`. Issue 19 takes `ι` from the stable disc of its elementary
-  cobordism, and uses the same `ι` for 14b. For `k = 0`, `Δ = {p}`,
+  source `F`. Issue 19 takes for `ι` the parametrization of row 19h2
+  (*The disc of step 2*, under *The Weinstein germ near the disc*),
+  and uses the same `ι` for 14b. For `k = 0`, `Δ = {p}`,
   the sphere is empty, and the statement holds with the constant
   homotopy.
 
@@ -17579,6 +17873,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d18 | Radial reparametrization and frames adapted to the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14b, 14d9 | 300 |
 | 14d19 | The normal form of $\varphi$ near the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14d13, 14d15, 14d17, 14d18 | 300 |
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
+| 14d17a | The differential of the interpolation along a totally real submanifold, read through a chart | `JConvex/Interpolation.lean` | 14d17 | 200 |
+| 14d20a | Refactor: the differential near the attaching sphere, carried through 14d19 and 14d20 | `JConvex/Surround/NormalForm.lean`, `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d17a, 14d20, 14f | 200 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14f | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
@@ -17636,10 +17932,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
 | 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
-| 19g2 | The normal Hessian along a totally real subspace | `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
+| 19g2 | The normal Hessian along a totally real subspace | `Analysis/InnerProductSpace/NormalHessian.lean`, `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
 | 19g3 | A function whose `λ` vanishes along a totally real disc | `Complex/TotallyReal/NormalDerivative.lean` | 14a | 300 |
 | 19g4 | The local germ along the disc with a prescribed Liouville field | `Complex/JConvex/NormalQuadratic.lean` | 8, 14a, 19g1, 19g2 | 400 |
 | 19g | A Stein germ along a disc with a prescribed Liouville field (Lemma 8.7) | `Complex/JConvex/DiscGerm.lean` | 8, 19g1, 19g3, 19g4 | 300 |
+| 19h1 | The stable disc as the flow-out of a radial core, parametrized by the level | `Handle/LevelDisc.lean` | 15d | 400 |
+| 19h2 | The level parametrization of the stable disc of the point model | `Handle/Model.lean`, `Handle/LevelDisc.lean` | 8, 16b, 19h1 | 300 |
 | 19h | Design: the surrounding relative to a Stein germ near the collar and the disc | this file | — | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |

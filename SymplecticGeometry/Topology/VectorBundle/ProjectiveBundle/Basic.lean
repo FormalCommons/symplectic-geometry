@@ -22,7 +22,6 @@ import SymplecticGeometry.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.Algebra.Projectivization
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Topology.FiberBundle.Prod
-import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # The projective bundle of a vector bundle
