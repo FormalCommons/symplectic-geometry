@@ -10,6 +10,8 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.FrameTrivialization
 import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
+import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Fibrewise linear maps as sections of hom bundles
@@ -208,13 +210,10 @@ theorem Bundle.contMDiff_bundleMap_of_coordinates (φ : ∀ x, E₁ x → E₂ x
   have hc := (contMDiffAt_totalSpace_iff.mp
     (contMDiffAt_id (I := IB.prod 𝓘(𝕜, F₁)) (x := p) (n := n))).2
   refine ((hA.comp p (contMDiffAt_proj E₁)).clm_apply hc).congr_of_eventuallyEq ?_
-  have hb := ((FiberBundle.continuous_proj F₁ E₁).continuousAt).preimage_mem_nhds
-    (((trivializationAt F₁ E₁ p.proj).open_baseSet.inter
-      (trivializationAt F₂ E₂ p.proj).open_baseSet).mem_nhds
-        ⟨mem_baseSet_trivializationAt F₁ E₁ p.proj,
-          mem_baseSet_trivializationAt F₂ E₂ p.proj⟩)
-  filter_upwards [hb] with q hq
-  exact hφA q.proj hq q.snd
+  filter_upwards [TotalSpace.eventually_proj_mem_baseSet_trivializationAt p,
+    (FiberBundle.continuous_proj F₁ E₁).continuousAt.eventually_mem_baseSet_trivializationAt
+      F₂ E₂] with q hq₁ hq₂
+  exact hφA q.proj ⟨hq₁, hq₂⟩ q.snd
 
 end Coordinates
 
