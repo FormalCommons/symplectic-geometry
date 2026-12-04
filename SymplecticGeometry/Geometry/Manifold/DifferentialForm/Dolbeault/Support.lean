@@ -26,6 +26,8 @@ of a compactly supported form is compactly supported
   support.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_ofFunction_eq_zero_of_notMem_tsupport`: `∂bar`
   of the `0`-form of a smooth function vanishes off the support of the function.
+* `TauCeti.SmoothAlmostComplexStructure.delBar_congr_of_eventuallyEq`: `∂bar φ` at a point only
+  depends on the germ of `φ` there.
 
 ## References
 
@@ -75,5 +77,20 @@ theorem delBar_ofFunction_eq_zero_of_notMem_tsupport (f : C^∞⟮I, M; 𝓘(ℝ
   image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (0 + 1)]→L[ℝ] F) fun h ↦ hx <| by
     simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using
       J.tsupport_delBar_subset (SmoothForm.ofFunction f) h
+
+/-- `∂bar φ` at a point `x` only depends on the germ of `φ` at `x`: smooth forms that agree near
+`x` have the same `∂bar` at `x`. -/
+theorem delBar_congr_of_eventuallyEq {φ η : SmoothForm I M F k} {x : M}
+    (h : ∀ᶠ y in 𝓝 x, φ.val y = η.val y) : (J.delBar φ).val x = (J.delBar η).val x := by
+  have hx : x ∉ _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) (φ - η).val := by
+    refine notMem_tsupport_iff_eventuallyEq.2 ?_
+    filter_upwards [h] with y hy
+    -- The zero of the fibre is that of the alternating maps, up to the bundle synonym.
+    exact sub_eq_zero.2 hy
+  have h0 : (J.delBar (φ - η)).val x = 0 :=
+    image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) fun h' ↦
+      hx (J.tsupport_delBar_subset _ h')
+  rw [map_sub] at h0
+  simpa [sub_eq_zero] using h0
 
 end TauCeti.SmoothAlmostComplexStructure
