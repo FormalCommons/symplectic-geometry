@@ -353,10 +353,10 @@ variable {B F F' F'' : Type*} {E : B → Type*} {E' : B → Type*} {E'' : B → 
 when it commutes with the projections to `B`: it sends the fibre over each `b` into the fibre
 over `b`. -/
 def IsOverBase (f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E') : Prop :=
-  ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj
+  ∀ y, proj F' E' (f y) = proj F E y
 
 theorem isOverBase_iff {f : ManifoldTotalSpace F E → ManifoldTotalSpace F' E'} :
-    IsOverBase f ↔ ∀ y, ((homeomorph F' E').symm (f y)).proj = ((homeomorph F E).symm y).proj :=
+    IsOverBase f ↔ ∀ y, proj F' E' (f y) = proj F E y :=
   Iff.rfl
 
 /-- The identity lies over the base. -/
@@ -533,7 +533,7 @@ every point of the charted total space over `U`. -/
 theorem contMDiffAt_snd_trivializationOfSection
     (hσ' : ContMDiffOn IB (IB.prod IG) n
       (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩) U)
-    {x : ManifoldTotalSpace G P} (hx : ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ U) :
+    {x : ManifoldTotalSpace G P} (hx : ManifoldTotalSpace.proj G P x ∈ U) :
     ContMDiffAt (IB.prod IG) IG n (trivializationOfSection σ hU hσ).manifoldSnd x :=
   (contMDiff_snd.comp_contMDiffOn (contMDiffOn_trivializationOfSection hσ')).contMDiffAt
     ((hU.preimage (ManifoldTotalSpace.contMDiff_proj n G P IB IG).continuous).mem_nhds hx)

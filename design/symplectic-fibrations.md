@@ -135,7 +135,7 @@ of a map, read pointwise. About 300 lines.
   `ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv`.
 - The bridge from Tau Ceti's smooth fibre bundles:
   `TauCeti.ManifoldTotalSpace.mapFiberAtlas F E`, the atlas of the projection
-  `fun x : ManifoldTotalSpace F E ↦ ((homeomorph F E).symm x).proj` with
+  `ManifoldTotalSpace.proj F E` with
   `trivAt b := (trivializationAt F E b).compHomeomorph (homeomorph F E).symm`
   (Mathlib's `Bundle.Trivialization.compHomeomorph`), with
   `isContMDiff_mapFiberAtlas` under `[ContMDiffFiberBundle ∞ F E IB IF]`

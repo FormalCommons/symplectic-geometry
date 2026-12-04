@@ -107,7 +107,7 @@ theorem isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos (f : C^∞⟮𝓘(�
     mextDerivₗ_covectorComplexStructure_apply_I_smul]
   exact forall₂_congr fun _ _ ↦ by constructor <;> intro h <;> linarith
 
-/-- **Strict plurisubharmonicity is positivity of `ω_f` on `(v, J v)`.** If a smooth real
+/-- **Strict plurisubharmonicity gives positivity of `ω_f` on `(v, J v)`.** If a smooth real
 function `f` on a complex manifold is strictly plurisubharmonic at `x`, then `0 < ω_f(v, J v)` at
 `x` for every nonzero tangent vector `v` at `x`, where `ω_f = d(-df ∘ J)`. -/
 theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂ {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
