@@ -281,7 +281,7 @@ theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleC
   exact hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
     (by
       rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.coe_projContMDiffMap]
-      exact ManifoldTotalSpace.proj_comp_pullbackLift f)
+      exact ManifoldTotalSpace.proj_comp_pullbackLift ⇑f)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 /-- If the curvature of a connection form `α` on `P` is `-(2π) σ`, then for every `k` the

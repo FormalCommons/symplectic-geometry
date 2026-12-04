@@ -764,8 +764,7 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
       k * α.val q ![ξ] := by
   set p := ManifoldTotalSpace.proj Circle Q
-  set pS := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
-    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+  set pS := ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
   have hσc : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U :=
     ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph hσ
   -- The local section `τ = unitFrameAt k ∘ σ` of the frame bundle, with unit vector `[σ, 1]`.
@@ -819,7 +818,7 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
   have hpSd : MDifferentiableAt (IB.prod (𝓡 1)) IB pS (unitFrame k q) :=
     ((ManifoldTotalSpace.contMDiff_proj ∞ _ _ IB (𝓡 1)) _).mdifferentiableAt (by simp)
   rw [← mpullback_apply_one pS, ← mpullback_apply_one (unitFrame k), ← mpullback_comp_at hf hpSd,
-    show pS ∘ unitFrame k = p from proj_comp_unitFrame k]
+    proj_comp_unitFrame k]
   -- The local form of `α` in `σ` is `θ^* dθ + π^* σ^* α`, and `(θ ^ k)^* dθ = k θ^* dθ`.
   rw [hW_def, mpullback_fun_zpow_circleAngularForm_apply hθd k,
     hα.apply_eq_mpullback_add_mpullback hU hσc hσ hqU, ContinuousAlternatingMap.add_apply,

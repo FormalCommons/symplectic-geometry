@@ -234,27 +234,17 @@ end ZeroSection
 
 section PullbackLift
 
-variable {n : ℕ∞ω} {𝕜 B B' F : Type*} {E : B → Type*} [NontriviallyNormedField 𝕜]
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
-  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
-  {EB' : Type*} [NormedAddCommGroup EB'] [NormedSpace 𝕜 EB'] {HB' : Type*} [TopologicalSpace HB']
-  {IB' : ModelWithCorners 𝕜 EB' HB'} [TopologicalSpace B'] [ChartedSpace HB' B']
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF] {HF : Type*}
-  [TopologicalSpace HF] {IF : ModelWithCorners 𝕜 EF HF} [TopologicalSpace F] [ChartedSpace HF F]
-  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
-  {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
+variable {B B' F : Type*} {E : B → Type*} [TopologicalSpace B'] [TopologicalSpace (TotalSpace F E)]
 
-omit [TopologicalSpace B] [TopologicalSpace F] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
-  [ContinuousMapClass K B' B] in
 /-- The canonical map `Bundle.Pullback.lift f` from the charted total space of `f *ᵖ E` to that
 of `E` covers `f`. -/
-theorem proj_comp_pullbackLift [∀ b, Nonempty (E b)] :
+theorem proj_comp_pullbackLift (f : B' → B) :
     proj F E ∘
-        (fun q : ManifoldTotalSpace F ((f : B' → B) *ᵖ E) ↦
-          homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm q))) =
-      f ∘ proj F ((f : B' → B) *ᵖ E) := by
+        (fun q : ManifoldTotalSpace F (f *ᵖ E) ↦
+          homeomorph F E (Pullback.lift f ((homeomorph F (f *ᵖ E)).symm q))) =
+      f ∘ proj F (f *ᵖ E) := by
   funext q
-  obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F ((f : B' → B) *ᵖ E)).surjective q
+  obtain ⟨⟨b', p⟩, rfl⟩ := (homeomorph F (f *ᵖ E)).surjective q
   simp
 
 end PullbackLift
