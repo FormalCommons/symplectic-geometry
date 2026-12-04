@@ -324,7 +324,7 @@ private theorem ker_restrict_eq_span_couplingField (h : IsCouplingForm σ τ) {t
         w.1 = 0 := by
       refine (SmoothTwoForm.isNondegenerate_iff_separatingLeft.mp hτ) _ _ fun z ↦ ?_
       obtain ⟨u, rfl⟩ :=
-        (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle P IB (𝓡 1)).surjective_mfderiv
+        (ManifoldTotalSpace.isSubmersion_proj ∞ Circle P IB (𝓡 1)).surjective_mfderiv
           (by simp) p z
       let u₀ : TangentSpace ((IB.prod (𝓡 1)).prod (𝓡∂ 1)) (p, t) := (u, 0)
       have hu0 : u₀ ∈ LinearMap.ker (σ.bilinFormAt (p, t) (couplingField IB P a b (p, t))) := by

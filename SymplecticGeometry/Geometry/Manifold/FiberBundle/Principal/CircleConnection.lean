@@ -129,11 +129,10 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
 omit [IsManifold IB ∞ B] in
 /-- A vertical tangent vector of the total space of a principal `Circle`-bundle is a multiple of
 the fundamental vector field of any nonzero element `ξ` of the Lie algebra of `Circle`. -/
-theorem exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero {n : ℕ∞ω}
+theorem exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
     {ξ : GroupLieAlgebra (𝓡 1) Circle} (hξ : ξ ≠ 0)
     {x : ManifoldTotalSpace Circle P} {v : TangentSpace (IB.prod (𝓡 1)) x}
-    (hv : mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap n Circle P IB (𝓡 1)) x
-      v = 0) :
+    (hv : mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.proj Circle P) x v = 0) :
     ∃ c : ℝ, v = c • rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x := by
   have hv' : v ∈ LinearMap.range (PrincipalBundle.rightFundamentalLinearMap IB (𝓡 1) x) := by
     rw [PrincipalBundle.range_rightFundamentalLinearMap_eq_ker_mfderiv_proj]

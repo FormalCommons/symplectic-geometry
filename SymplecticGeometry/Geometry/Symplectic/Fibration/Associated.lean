@@ -1005,6 +1005,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
       (congrFun (ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk (n := ∞) (IB := IB)
         (IF := 𝓡 1) (PrincipalBundle.localSection Circle P b)) y.1))
     funext i
+    rw [ManifoldTotalSpace.coe_projContMDiffMap]
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
     fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
