@@ -76,10 +76,10 @@ All names below are in the namespace `SymplecticGeometry`.
   same on the level `f⁻¹(a)` when `f` has no critical point in a band `f⁻¹([a, c))` with `a < c`.
 * `IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
   This holds already where the inequality holds at the point itself
-  (`eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
-  gradient-like (`IsGradientLikeAt.eq_zero_iff`). There also `df(X) ≥ 0`, with `df(X) > 0` off
-  the critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`,
-  `IsGradientLikeAt.mvfderiv_apply_pos`).
+  (`eq_zero_iff_mem_criticalPoints_of_mul_le`; there `df(X) > 0` off the critical points,
+  `mvfderiv_apply_pos_of_mul_le`), and near a point where `X` is
+  gradient-like (`IsGradientLikeAt.eq_zero_iff`), where also `df(X) ≥ 0`, positive off the
+  critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -271,17 +271,26 @@ theorem eq_zero_iff_mem_criticalPoints_of_mul_le
     have := g.pos p (X p) hne
     nlinarith [sq_nonneg ‖mgradient 𝓘(ℝ, E) f p‖]
 
+/-- Under the inequality of `eq_zero_iff_mem_criticalPoints_of_mul_le` at a point `p` that is
+not critical for `f`, `df_p (X p) > 0`. -/
+theorem mvfderiv_apply_pos_of_mul_le
+    (g : RiemannianMetric (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) {c : ℝ} (hc : 0 < c) {p : M}
+    (h : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g⟩
+      c * (g.inner p (X p) (X p) + ‖mgradient 𝓘(ℝ, E) f p‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f p (X p))
+    (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f p (X p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g⟩
+  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f p‖ :=
+    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
+  have : 0 ≤ g.inner p (X p) (X p) := g.inner_self_nonneg p (X p)
+  exact lt_of_lt_of_le (by positivity) h
+
 namespace IsGradientLike
 
 /-- A gradient-like field increases `f` strictly at every point that is not critical for `f`. -/
 theorem mvfderiv_apply_pos (hX : IsGradientLike f X) {x : M}
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
   obtain ⟨g, δ, -, hδ, h⟩ := hX
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f x‖ :=
-    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
-  have : 0 ≤ g.inner x (X x) (X x) := g.toRiemannianMetric.inner_self_nonneg x (X x)
-  exact lt_of_lt_of_le (by have := hδ x; positivity) (h x)
+  exact mvfderiv_apply_pos_of_mul_le g.toRiemannianMetric (hδ x) (h x) hx
 
 /-- A gradient-like field does not decrease `f`: `df(X) ≥ 0` at every point. -/
 theorem mvfderiv_apply_nonneg (hX : IsGradientLike f X) (x : M) :
@@ -603,11 +612,7 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
 theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f x‖ :=
-    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
-  have : 0 ≤ g.inner x (X x) (X x) := g.toRiemannianMetric.inner_self_nonneg x (X x)
-  exact lt_of_lt_of_le (by positivity) (hg x (mem_of_mem_nhds hU))
+  exact mvfderiv_apply_pos_of_mul_le g.toRiemannianMetric hc (hg x (mem_of_mem_nhds hU)) hx
 
 /-- If `X` is gradient-like for `f` near `x`, then `df_x (X x) ≥ 0`. -/
 theorem IsGradientLikeAt.mvfderiv_apply_nonneg {x : M} (h : IsGradientLikeAt f X x) :
