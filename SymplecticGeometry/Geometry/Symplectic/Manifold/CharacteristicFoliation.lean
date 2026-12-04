@@ -16,7 +16,6 @@ import TauCeti.Geometry.Manifold.Submersion.Split
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Characteristic foliations and local symplectic quotients

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.FormSpaces
 public import TauCeti.Topology.ConnectedComponents
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
-public import Mathlib.Topology.Homotopy.Equiv
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Components
 import TauCeti.AlgebraicTopology.Homotopy.Whitehead
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.Relative.Basic
@@ -16,10 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Relative.WeakEquivalence
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Relative.FreeCompression
-import TauCeti.Topology.Homotopy.Extension.Cube
 import SymplecticGeometry.Topology.Homotopy.Cube.ConvexExtension
-import TauCeti.Topology.Homotopy.Cube.Basic
-import Mathlib.Topology.Homotopy.Path
 
 /-!
 # The parametric h-principle for symplectic forms on open manifolds

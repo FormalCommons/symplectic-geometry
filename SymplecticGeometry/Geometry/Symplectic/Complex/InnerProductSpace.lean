@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
-public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Extend
 
 /-!

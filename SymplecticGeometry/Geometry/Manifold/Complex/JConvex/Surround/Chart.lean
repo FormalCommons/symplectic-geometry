@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -128,6 +129,12 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
 * `SymplecticGeometry.IsHolomorphicToOrderAlongCore`: a partial diffeomorphism from the model
   space whose reading in a chart of `M` near each point of the core has `∂̄` of order `N` in
   `√(t p)`, and the derivative of `∂̄` of order `N - 1`.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero`: for `N ≥ 1`, `∂̄`
+  of the chart reading of such a map vanishes at each point of the core.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.fderiv_conjWirtingerDeriv_eq_zero`: for
+  `N ≥ 2`, so does the derivative of that `∂̄`.
+* `SymplecticGeometry.IsHolomorphicToOrderAlongCore.mfderiv_apply_I_smul`: for `N ≥ 1` such a
+  map has a complex-linear differential at each point of the core.
 * `SymplecticGeometry.exists_modelChart`: the chart of order `N` along the disc, a partial
   diffeomorphism with the first-order data of `exists_partialDiffeomorph_modelDisc` whose reading
   in a chart of `M` near each point of the core has `∂̄` of order `N` in `√(t p)`, and the
@@ -136,7 +143,8 @@ bounds on `∂̄` from one to the other. The bounds are then read on the model s
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Proposition 5.55 and its proof (a chart along a totally real disc).
+  Proposition 5.55 and its proof (a chart along a totally real disc), and the proof of
+  Theorem 8.5 (the chart is holomorphic on the core).
 -/
 
 public section
@@ -435,7 +443,7 @@ theorem exists_almostHolomorphic_modelDisc {N : ℕ} (hN : 1 ≤ N)
   set κ := extChartAt 𝓘(ℝ, E) (Φ₀ p₀)
   set S₀ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source
   have hS₀ : IsOpen S₀ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
   -- `h`: `Φ₀` read in the chart `κ` and in the coordinates of `L`.
   set h : EuclideanSpace ℂ (Fin k ⊕ Fin m) → E := κ ∘ Φ₀ ∘ Lr.symm
   have hh : ContDiffOn ℝ ∞ h (Lr.symm ⁻¹' S₀) :=
@@ -616,7 +624,7 @@ theorem exists_norm_iteratedFDeriv_sub_le_of_norm_conjWirtingerDeriv_le {N : ℕ
   set e := complexEuclideanEquivRealProd (Fin k ⊕ Fin m)
   set S₁ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E x₁).source
   have hS₁ : IsOpen S₁ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E x₁).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E x₁).open_source
   -- `h₁`: `Φ₀` read in the chart at `x₁`.
   set h₁ := extChartAt 𝓘(ℝ, E) x₁ ∘ Φ₀
   have hh₁ : ContDiffOn ℝ ∞ h₁ S₁ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp x₁
@@ -760,6 +768,65 @@ theorem IsHolomorphicToOrderAlongCore.range_modelDisc_subset_source {N : ℕ}
   intro p₀ hp₀
   obtain ⟨U, hU, hUs, -⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
   exact hUs (mem_of_mem_nhds hU)
+
+/-- If a partial diffeomorphism `Φ` is holomorphic to order `N ≥ 1` along the core, then at each
+point `p₀` of the core, `∂̄` of the reading of `Φ` in the chart of `M` at `Φ p₀` vanishes at
+`p₀`. -/
+theorem IsHolomorphicToOrderAlongCore.conjWirtingerDeriv_eq_zero {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 1 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m)) :
+    conjWirtingerDeriv (writtenInExtChartAt
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ) p₀ = 0 := by
+  obtain ⟨U, hU, -, -, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  have ht : (shape p₀).2 = 0 := by
+    obtain ⟨x, rfl⟩ := hp₀
+    simp
+  -- On the core `t = 0`, so the bound on `∂̄` there is `0`.
+  have h₀ := (hC p₀ (mem_of_mem_nhds hU)).1
+  rwa [ht, Real.sqrt_zero, zero_pow (by omega), mul_zero, norm_le_zero_iff] at h₀
+
+/-- If a partial diffeomorphism `Φ` is holomorphic to order `N ≥ 2` along the core, then at each
+point `p₀` of the core, the derivative of `∂̄` of the reading of `Φ` in the chart of `M` at `Φ p₀`
+vanishes at `p₀`. -/
+theorem IsHolomorphicToOrderAlongCore.fderiv_conjWirtingerDeriv_eq_zero {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m)) :
+    fderiv ℝ (conjWirtingerDeriv (writtenInExtChartAt
+      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ)) p₀ = 0 := by
+  obtain ⟨U, hU, -, -, C, hC⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  have ht : (shape p₀).2 = 0 := by
+    obtain ⟨x, rfl⟩ := hp₀
+    simp
+  -- On the core `t = 0`, so the bound on `D(∂̄)` there is `0`, as `N - 1 ≥ 1`.
+  have h₁ := (hC p₀ (mem_of_mem_nhds hU)).2
+  rw [ht, Real.sqrt_zero, zero_pow (by omega), mul_zero] at h₁
+  exact (ContinuousLinearMap.opNorm_zero_iff _).1 (le_antisymm h₁ (norm_nonneg _))
+
+/-- A partial diffeomorphism `Φ` holomorphic to order `N ≥ 1` along the core is complex linear
+to first order there: at each point `p₀` of the core, its differential commutes with
+multiplication by `i`. -/
+theorem IsHolomorphicToOrderAlongCore.mfderiv_apply_I_smul {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 1 ≤ N)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp₀ : p₀ ∈ range (modelDisc k m))
+    (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀
+        (Complex.I • v) =
+      Complex.I • (show E from
+        mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ p₀ v) := by
+  have hI := two_smul_I_smul_conjWirtingerDeriv_apply (writtenInExtChartAt
+    𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) p₀ Φ) p₀ v
+  rw [hΦ.conjWirtingerDeriv_eq_zero hN hp₀, zero_apply, smul_zero, smul_zero, eq_comm,
+    sub_eq_zero] at hI
+  rw [(Φ.mdifferentiableAt (by simp)
+    (hΦ.range_modelDisc_subset_source hp₀)).mfderiv_eq_fderiv_writtenInExtChartAt]
+  -- The tangent spaces are the model spaces, so `hI` states the goal.
+  exact hI.symm
 
 end HolomorphicAlongCore
 
@@ -1006,7 +1073,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
   set κ := extChartAt 𝓘(ℝ, E) (Φ₀ p₀)
   set S₀ := Φ₀.source ∩ Φ₀ ⁻¹' (chartAt E (Φ₀ p₀)).source
   have hS₀ : IsOpen S₀ :=
-    Φ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
+    Φ₀.isOpen_inter_preimage (chartAt E (Φ₀ p₀)).open_source
   have hh : ContDiffOn ℝ ∞ (fun y ↦ κ (Φ₀ y)) S₀ := Φ₀.contMDiffOn.contDiffOn_extChartAt_comp _
   -- Near `p₀`, `G'` agrees with the local map `G x₀` to order `N + 2`.
   obtain ⟨Cg, hCg⟩ := hG'b x₀ {p₀} isCompact_singleton
@@ -1043,7 +1110,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
     fun p hp ↦ ?_⟩
   · refine (((isOpen_interior.preimage EuclideanSpace.sumEquivProd.symm.continuous).inter
       (isOpen_lt hw continuous_const)).inter
-      (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (chartAt E _).open_source)).mem_nhds
+      (Φ.isOpen_inter_preimage (chartAt E _).open_source)).mem_nhds
       ⟨⟨mem_interior_iff_mem_nhds.2 hUE, ?_⟩, hsrc' (mem_range_self x₀), mem_chart_source E _⟩
     simp only [mem_ofPred_eq, w]
     exact (norm_eq_zero.2 (hreal x₀)).trans_lt zero_lt_one

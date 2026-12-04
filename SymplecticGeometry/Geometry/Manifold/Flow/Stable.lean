@@ -8,13 +8,16 @@ module
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Uniqueness
 
 /-!
-# Stable sets of the global flows of two fields that agree along one of them
+# Stable sets of the flows of two fields that agree on part of the manifold
 
-Let `v` and `w` be complete `C¹` vector fields on a Hausdorff boundaryless manifold, with global
-flows `φ` and `ψ` (`TauCeti.globalFlow`). This file compares their orbits and stable sets where
-the fields agree.
+This file compares the orbits and stable sets of the flows of two vector fields on a Hausdorff
+manifold where the fields agree. For complete `C¹` fields `v` and `w` on a boundaryless manifold,
+with global flows `φ` and `ψ` (`TauCeti.globalFlow`), it compares these flows. It also compares
+any two flows `Φ` and `Ψ` whose orbits are integral curves of fields `Y` and `X`, with `X` of
+class `C¹`, when `Y = X` only near part of an open set.
 
 ## Main results
 
@@ -23,6 +26,13 @@ the fields agree.
   at the times in `s`, since that piece of the `φ`-orbit is an integral curve of `w` on `s`.
 * `TauCeti.stableSet_globalFlow_eq_of_eqOn`: if `w = v` on the stable set of `p` for `φ` and on
   a neighbourhood of `p`, then `p` has the same stable set for `ψ` as for `φ`.
+* `Flow.mem_stableSet_of_eventuallyEq`: let `O` be an open set and `K` a set such that `Y = X`
+  near each point of `O ∩ K`. If `q ∈ O` and the stable set of `q` for `Ψ` lies in `O`, then
+  every point of the stable set of `q` for `Φ` whose forward `Φ`-orbit stays in `K` lies in the
+  stable set of `q` for `Ψ`.
+* `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq`: the same for any integral curve
+  `γ` of `Y` that tends to `q` and stays in `K` for `t ≥ 0`, in place of a `Φ`-orbit. It applies
+  to an orbit of a flow on an open subset, carried to the manifold.
 
 ## Implementation notes
 
@@ -35,10 +45,22 @@ hence a `φ`-orbit (`IsMIntegralCurveOn.globalFlow_sub_eq_Ici`). Its point at ti
 the stable set of `p` for `φ` (`Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn`), where the two
 orbits agree for all times, so the starting point lies there too.
 
+For the fourth result, the curve `γ` enters `O` and stays there from some time `t₁ ≥ 0` on.
+From then on it runs in `O ∩ K`, where `Y = X` nearby, so it agrees with the `Ψ`-orbit of
+`y = γ t₁`; hence `y` lies in the stable set of `q` for `Ψ`. That stable set is invariant and lies
+in `O`, so the whole `Ψ`-orbit of `y` lies in `O`. Going back from `y` for the time `t₁`, the curve
+and that orbit therefore meet only at points of `O ∩ K`, so they agree, and the `Ψ`-orbit of `y`
+passes through `γ 0`. Both steps use the uniqueness of integral curves of fields that agree near
+their common points (`IsMIntegralCurveOn.eqOn_of_isPreconnected_of_eventuallyEq`). The third
+result is the case of the `Φ`-orbit `t ↦ Φ t x`, which starts at `x` (`Flow.map_zero_apply`) and
+tends to `q` by `Flow.mem_stableSet`.
+
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Chapter 9 (uniqueness of integral curves)
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], for flows of vector fields and the
+  uniqueness of their integral curves.
 -/
 
 public section
@@ -99,3 +121,62 @@ theorem stableSet_globalFlow_eq_of_eqOn {p : M}
   exact (Flow.apply_mem_stableSet_iff φ (-T)).2 hy
 
 end TauCeti
+
+namespace Flow
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [T2Space M] {Φ Ψ : Flow ℝ M} {X Y : (x : M) → TangentSpace I x}
+
+/-- **Integral curves that tend to a point where two fields agree.** Let `Ψ` be a flow whose
+orbits are integral curves of a `C¹` field `X`, and `γ` an integral curve of a field `Y`. Let `O`
+be an open set containing `q` and the stable set of `q` for `Ψ`, and `K` a set such that `Y = X`
+near each point of `O ∩ K`. If `γ` tends to `q` and `γ t ∈ K` for all `t ≥ 0`, then `γ 0` lies in
+the stable set of `q` for `Ψ`. -/
+theorem _root_.IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq
+    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M))) {γ : ℝ → M}
+    (hγ : IsMIntegralCurve γ Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
+    (hΨq : Ψ.stableSet q ⊆ O) (hγq : Tendsto γ atTop (𝓝 q)) (hγK : ∀ t, 0 ≤ t → γ t ∈ K) :
+    γ 0 ∈ Ψ.stableSet q := by
+  have hev : ∀ᶠ t in atTop, γ t ∈ O := hγq (hO.mem_nhds hq)
+  obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 (hev.and (eventually_ge_atTop 0))
+  have ht₁0 : 0 ≤ t₁ := (ht₁ t₁ le_rfl).2
+  have hδ := hγ.comp_add t₁
+  have hyK (t : ℝ) (ht : -t₁ ≤ t) : γ (t + t₁) ∈ K := hγK _ (by linarith)
+  -- From time `t₁` on, `γ` runs in `O ∩ K`, so it is the `Ψ`-orbit of `γ t₁`.
+  have heq := (hδ.isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
+    ((hΨ (γ t₁)).isMIntegralCurveOn _) (isPreconnected_Ici (a := 0)) self_mem_Ici (by simp)
+    fun t (ht : 0 ≤ t) _ ↦ ⟨hX.contMDiffAt, hYX _ ⟨(ht₁ _ (by linarith)).1, hyK t (by linarith)⟩⟩
+  have hyΨ : γ t₁ ∈ Ψ.stableSet q := mem_stableSet.2 <|
+    (hγq.comp (tendsto_atTop_add_const_right _ t₁ tendsto_id)).congr'
+      (eventuallyEq_of_mem (Ici_mem_atTop 0) heq)
+  -- The whole `Ψ`-orbit stays in `O`, so going back for the time `t₁` they meet in `O ∩ K`.
+  have horb (t : ℝ) : Ψ t (γ t₁) ∈ O := hΨq ((apply_mem_stableSet_iff Ψ t).2 hyΨ)
+  have hall := (hδ.isMIntegralCurveOn _).eqOn_of_isPreconnected_of_eventuallyEq
+    ((hΨ (γ t₁)).isMIntegralCurveOn _) (isPreconnected_Ici (a := -t₁))
+    (neg_nonpos.2 ht₁0 : (0 : ℝ) ∈ Ici (-t₁)) (by simp)
+    fun t ht h ↦ ⟨hX.contMDiffAt, hYX _ ⟨h ▸ horb t, hyK t ht⟩⟩
+  have hx : Ψ (-t₁) (γ t₁) = γ 0 := by
+    simpa using (hall (self_mem_Ici : -t₁ ∈ Ici (-t₁))).symm
+  exact hx ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
+
+/-- **Stable sets of flows of fields that agree near part of an open set.** Let `Ψ` be a flow
+whose orbits are integral curves of a vector field `X` of class `C¹`, and `Φ` a flow whose orbit
+through `x` is an integral curve of a vector field `Y`. Let `O` be an open set containing `q` and
+the stable set of `q` for `Ψ`, and `K` a set such that `Y = X` near each point of `O ∩ K`. If `x`
+lies in the stable set of `q` for `Φ` and its forward `Φ`-orbit stays in `K`, then `x` lies in
+the stable set of `q` for `Ψ`. -/
+theorem mem_stableSet_of_eventuallyEq
+    (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
+    {x : M} (hΦ : IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
+    (hΨq : Ψ.stableSet q ⊆ O) (hx : x ∈ Φ.stableSet q) (hxK : ∀ t, 0 ≤ t → Φ t x ∈ K) :
+    x ∈ Ψ.stableSet q := by
+  simpa only [map_zero_apply] using hΦ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hYX
+    hq hΨq (mem_stableSet.1 hx) hxK
+
+end Flow
+
+end

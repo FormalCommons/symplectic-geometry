@@ -12,7 +12,11 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
 
 /-!
@@ -64,6 +68,10 @@ by a function in an extended chart of `M`, for the norms of a continuous Riemann
   The inverse chart is holomorphic, so the previous bound applies to it, and its differential
   is bounded for `g` on a compact ball
   (`PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`).
+* `exists_eventually_norm_dbarFunction_sq_le`, in the same namespace: on such a manifold, `∂bar u`
+  of a map `u` that is `C¹` at `p` satisfies `‖∂bar u (v)‖ ^ 2 ≤ C * g(v, v)` near `p`. In the
+  extended chart `χ` at `p`, which is holomorphic, `∂bar u (v)` is the conjugate Wirtinger
+  derivative of `u ∘ χ.symm` applied to `dχ v`, and both factors are bounded near `p`.
 
 ## References
 
@@ -230,8 +238,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   obtain ⟨hut, hDd, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
   -- `χ.symm` is holomorphic: `χ` is also the extended chart at `p` of the complex manifold.
   have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ.symm u :=
-    (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := p) u hut).mdifferentiableAt
-      ((isOpen_extChartAt_target p).mem_nhds hut)
+    mdifferentiableAt_extChartAt_symm hut
   have : 0 ≤ ρ₀ (χ.symm u) ^ k := pow_nonneg hρu k
   have hDn : ‖(ofComplexManifold E M).dbarFunction D (χ.symm u)‖ ≤
       Real.sqrt (Cp * ρ₀ (χ.symm u) ^ k) := by
@@ -247,6 +254,45 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
           fun w ↦ (hB₁ u hu' w).2.trans (by gcongr; exact le_max_left _ _)).trans ?_
         gcongr
     _ = _ := by rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
+
+
+omit [FiniteDimensional ℂ E] in
+/-- On a complex manifold `M` with a continuous Riemannian metric `g`, the `∂bar` of a map
+`u : M → F` that is `C¹` at `p` is bounded by `g` near `p`: there is `C` with
+`‖∂bar u (v)‖ ^ 2 ≤ C * g_x(v, v)` for every `x` near `p` and every tangent vector `v` at `x`. -/
+theorem exists_eventually_norm_dbarFunction_sq_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) {p : M} {u : M → F}
+    (hu : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 u p) :
+    ∃ C, ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ‖(ofComplexManifold E M).dbarFunction u x v‖ ^ 2 ≤ C * g.inner x v v := by
+  set χ := extChartAt 𝓘(ℝ, E) p
+  set h := u ∘ χ.symm
+  have hh : ContDiffAt ℝ 1 h (χ p) := hu.contDiffAt_comp_extChartAt_symm
+  have hχ : ContinuousAt χ p := continuousAt_extChartAt p
+  obtain ⟨B, -, hBp⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
+  refine ⟨(‖fderiv ℝ h (χ p)‖ + 1) ^ 2 * B, ?_⟩
+  filter_upwards [hBp, (isOpen_extChartAt_source (I := 𝓘(ℝ, E)) p).eventually_mem
+      (mem_extChartAt_source p), hχ.eventually (hh.eventually (by simp)),
+    hχ.eventually ((hh.continuousAt_fderiv (by simp)).norm.eventually
+      (gt_mem_nhds (lt_add_one _)))] with x hxB hxs hxd hxb v
+  -- Near `x`, `u` is `h ∘ χ`, and `χ` is also the holomorphic chart at `p`.
+  have heq : u =ᶠ[𝓝 x] h ∘ χ := by
+    filter_upwards [(isOpen_extChartAt_source (I := 𝓘(ℝ, E)) p).mem_nhds hxs] with y hy
+    simp [h, χ.left_inv hy]
+  have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ x :=
+    mdifferentiableAt_extChartAt (I := 𝓘(ℂ, E)) (by simpa using hxs)
+  rw [dbarFunction_congr_of_eventuallyEq _ heq,
+    dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt hχd
+      (hxd.differentiableAt (by simp))]
+  have hv := hxB v
+  rw [mvfderiv_apply_eq_mfderiv_apply] at hv
+  -- `w` is `dχ_x v`, seen in `E` rather than in the tangent space at `χ x`.
+  set w : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) χ x v
+  calc _ ≤ (‖fderiv ℝ h (χ x)‖ * ‖w‖) ^ 2 := by
+        gcongr; exact norm_conjWirtingerDeriv_apply_le h (χ x) w
+    _ ≤ ((‖fderiv ℝ h (χ p)‖ + 1) * ‖w‖) ^ 2 := by
+        gcongr
+    _ ≤ _ := by rw [mul_pow, mul_assoc]; gcongr
 
 end Chart
 

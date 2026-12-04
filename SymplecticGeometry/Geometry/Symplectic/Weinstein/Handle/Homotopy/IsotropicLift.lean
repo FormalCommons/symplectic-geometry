@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
-public import TauCeti.Analysis.ODE.Linear
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.ODE.Linear
@@ -16,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Symplectic.Complex.ImInner
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import TauCeti.Analysis.InnerProductSpace.Adjoint
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The Liouville lift of a vector field on the core of the handle

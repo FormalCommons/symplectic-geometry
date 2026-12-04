@@ -17,9 +17,12 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Changing the function of a Weinstein structure near a critical point or a compact set
+# Changing the function of a Weinstein structure, with the form and the field fixed
 
 Let `(ω, X, f)` be a Weinstein structure and `p` a critical point of `f`. Let `f'` be smooth on an
 open `U ∋ p`, with `f' p = f p` and `X` gradient-like for `f'` near `p`. Then for every `ε > 0`
@@ -45,6 +48,14 @@ Last, the file reparametrizes the function: for a smooth `κ : ℝ → ℝ` with
 is the identity outside a bounded interval `(a, b)`, the functions `(1 - s) • f + s • (κ ∘ f)`
 join `f` to `κ ∘ f` by a Weinstein homotopy that is fixed where `f ∉ (a, b)`.
 
+With these two steps the file changes `f`, with the form and the field fixed, into a function
+whose sublevel set `c₁` is a prescribed one `{θ ≤ c₁}`: here `θ` is smooth on an open set `R`,
+`X` is gradient-like for `θ` on the compact set `{θ ≤ c₂}`, `θ = f` on `{f < a'}` and near the
+critical points of `θ` in `{θ ≤ c₂}`, `θ > a` on `R` where `f > a`, and `a < a' < c₁ < c₂`. The
+homotopy is fixed on `{f ≤ a}` and off a compact set, stays above `a` on `{f > a}`, ends equal
+to `θ` near `{θ ≤ c₁}`, and keeps the regular values of `f` outside a bounded interval
+`(a, c₄)` regular.
+
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`: the
@@ -53,6 +64,8 @@ join `f` to `κ ∘ f` by a Weinstein homotopy that is fixed where `f ∉ (a, b)
   version near a compact set.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`: the homotopy from `f` to
   `κ ∘ f`, with the form and the field fixed.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
+  the homotopy to a function with the prescribed sublevel set `{θ ≤ c₁}`.
 
 ## Implementation notes
 
@@ -89,12 +102,34 @@ For the reparametrization, each `(1 - s) • id + s • κ` is smooth with posit
 `SymplecticGeometry.IsWeinsteinStructure.comp` makes each `(ω, X, F s)` a Weinstein structure,
 and `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl` applies with the
 compact set `f ⁻¹' [a, b]`. Its regular values are moved by the injective reparametrization,
-which fixes those outside `(a, b)` (`TauCeti.IsRegularValue.scalar_comp`).
+which fixes those outside `(a, b)` (`TauCeti.IsRegularValue.scalar_comp`). That `h ∘ f` is a
+Weinstein structure for such an `h` is `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`.
+
+For the prescribed sublevel set, `κ` is the identity up to `a` and above some `b`, and at least
+`c₂` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`). After the
+homotopy from `f` to `κ ∘ f`, the family is
+`G s = κ ∘ f + s β(θ) (θ - κ ∘ f)`, for an antitone cut-off `β` equal to `1` up to some
+`d₁ > c₁` and `0` from some `d₂ < c₂` on
+(`SymplecticGeometry.exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv`), and `β(θ)`
+extended by `0` off `R` (`ContMDiffOn.contMDiff_indicator_of_isClosed`). Its differential is
+`(1 - s β(θ)) d(κ ∘ f) + (s β(θ) + s β'(θ) (θ - κ ∘ f)) dθ`, and `β'(θ) (θ - κ ∘ f) ≥ 0`:
+where `β'(θ) ≠ 0`, `θ > a'`, so `f ≥ a'` and `κ ∘ f ≥ c₂ ≥ θ`. So `dG(X) > 0` where `X ≠ 0`
+(`SymplecticGeometry.mvfderiv_add_mul_sub_apply_pos`), and
+`SymplecticGeometry.isGradientLikeAt_of_mvfderiv_apply_pos` makes `X` gradient-like there.
+At a zero of `X` in `{θ ≤ c₂}`, `θ = f` nearby, so `G s = H s ∘ f` for
+`H s y = κ y + s β(y) (y - κ y)`, which has positive derivative (`Real.deriv_add_mul_sub_pos`)
+and is the identity outside `(a, b)`; off `{θ ≤ c₂}`, `G s = κ ∘ f`. This gives the Weinstein
+structures and the regular values, by
+`SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl_of_eventuallyEq_comp`. The two
+homotopies are joined by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`. On
+`R`, each `G s` is a combination of `κ ∘ f` and `θ` with weights in `[0, 1]`, so it lies above
+`a` where `f` does, and above `c₁` where `f ≥ a'` and `θ > c₁`.
 
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Proposition 9.23 (a), and its proof for the version along a disc
+  Proposition 9.23 (a), and its proof for the version along a disc; the proof of Theorem 13.6,
+  for the change of the function to one with a prescribed sublevel set
 -/
 
 public section
@@ -282,8 +317,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
   have hGgl (t : unitInterval) : IsGradientLike (G t) X := by
     refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     by_cases hx : x ∈ V
-    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ ⟨mul_nonneg (unitInterval.nonneg t)
-        (hβI y).1, (mul_le_of_le_one_left (hβI y).1 (unitInterval.le_one t)).trans (hβI y).2⟩)
+    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ unitInterval.mul_mem t.property (hβI y))
         (fun y _ ↦ ?_) (fun y hy ↦ ?_) x hx
       · rw [hdG, add_sub_cancel_left]
         exact hnorm t y
@@ -326,7 +360,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       rw [abs_mul, abs_mul, abs_of_nonneg (unitInterval.nonneg t), abs_of_nonneg (hβI x).1,
         ← mul_assoc]
       exact mul_le_of_le_one_left (abs_nonneg _)
-        ((mul_le_of_le_one_left (hβI x).1 (unitInterval.le_one t)).trans (hβI x).2)
+        (unitInterval.mul_mem t.property (hβI x)).2
     rw [← add_halves ε]
     refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
     rw [Real.dist_eq, hGapp, add_sub_cancel_left]
@@ -362,12 +396,14 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
   have hhs (s : unitInterval) : ContDiff ℝ (⊤ : ℕ∞) (h s) :=
     (contDiff_const.mul contDiff_id).add (contDiff_const.mul hκ)
   have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
-    have hd : HasDerivAt (h s) ((1 - s) * 1 + s * deriv κ y) y :=
-      ((hasDerivAt_id y).const_mul _).add
-        (((hκ.differentiable (by simp)) y).hasDerivAt.const_mul _)
-    rw [hd.deriv]
-    exact convex_Ioi (0 : ℝ) one_pos (hκ' y) (sub_nonneg.2 (unitInterval.le_one s))
-      (unitInterval.nonneg s) (by ring)
+    have : h s = fun y ↦ y + (fun _ ↦ (s : ℝ)) y * (κ y - y) := by
+      funext y
+      simp only [hh]
+      ring
+    rw [this]
+    exact Real.deriv_add_mul_sub_pos differentiableAt_id (hκ.differentiable (by simp) y)
+      (differentiableAt_const _) (by simp) (hκ' y) (unitInterval.nonneg s)
+      (unitInterval.le_one s) (by simp)
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   have hid (s : unitInterval) {y : ℝ} (hy : y ≤ a ∨ b ≤ y) : h s y = y := by
     have : κ y = y := hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
@@ -384,11 +420,8 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
     rintro _ ⟨x, ⟨hxa, hxb⟩, rfl⟩
     rw [← hid s (.inl le_rfl), ← hid s (.inr (le_refl b))]
     exact ⟨(hmono s).monotone hxa, (hmono s).monotone hxb⟩
-  have hWs (s : unitInterval) : IsWeinsteinStructure ω X (F s) := by
-    refine hW.comp (hhs s) (fun x ↦ hderiv s (f x)) ?_ ?_
-    · exact hW.isProperMap.congr_cocompact ((hhs s).continuous.comp hf.continuous)
-        (eventuallyEq_of_mem hC.compl_mem_cocompact (hFC s))
-    · exact hW.bddBelow.range_comp_left (hmono s).monotone
+  have hWs (s : unitInterval) : IsWeinsteinStructure ω X (F s) :=
+    hW.comp_of_eqOn_id (hhs s) (hderiv s) (fun y hy ↦ hid s (.inl hy)) fun y hy ↦ hid s (.inr hy)
   have hFs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun q : unitInterval × M ↦ F q.1 q.2) := by
     have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ (q.1 : ℝ) :=
@@ -403,6 +436,216 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
     have hc' := hc.scalar_comp (hf.mdifferentiable (by simp)) (hmono s).injective
       fun x ↦ (hderiv s (f x)).ne'
     rwa [hid s (by rw [mem_Ioo, not_and_or, not_lt, not_lt] at hcab; exact hcab)] at hc'
+
+/-- **Changing the function of a Weinstein structure to one with a prescribed sublevel set.** Let
+`(ω, X, f)` be a Weinstein structure on a Hausdorff manifold, `R` an open set and `θ` a function
+smooth on `R`, with `X` gradient-like for `θ` near every point `x ∈ R` with `θ x ≤ c₂`. Let
+`a < a' < c₁ < c₂`, such that `{x ∈ R | θ x ≤ c₂}` is compact, `{f < a'} ⊆ R` with `θ = f`
+there, `θ > a` wherever `f > a` on `R`, and `θ = f` near every critical point `x ∈ R` of `θ` with
+`θ x ≤ c₂`. Then there is a Weinstein homotopy `(ω, X, F t)`, with the form and the field fixed,
+such that `F 0 = f`, every `F t` equals `f` on `{f ≤ a}` and off a compact set and is greater than
+`a` on `{f > a}`, `F 1 = θ` near `{x ∈ R | θ x ≤ c₁}`, the sublevel set `{F 1 ≤ c₁}` is
+`{x ∈ R | θ x ≤ c₁}`, and for some `c₄` every regular value of `f` outside `(a, c₄)` is a regular
+value of every `F t`. -/
+theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
+    (hW : IsWeinsteinStructure ω X f) {R : Set M} (hR : IsOpen R) {θ : M → ℝ}
+    (hθ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ R) {a a' c₁ c₂ : ℝ}
+    (hθX : ∀ x ∈ R, θ x ≤ c₂ → IsGradientLikeAt θ X x)
+    (haa' : a < a') (ha'c₁ : a' < c₁) (hc₁₂ : c₁ < c₂)
+    (hK : IsCompact {x ∈ R | θ x ≤ c₂}) (hfR : f ⁻¹' Iio a' ⊆ R)
+    (hθf : EqOn θ f (f ⁻¹' Iio a')) (haθ : ∀ x ∈ R, a < f x → a < θ x)
+    (hcrit : ∀ x ∈ R, θ x ≤ c₂ → x ∈ criticalPoints 𝓘(ℝ, E) θ → θ =ᶠ[𝓝 x] f) :
+    ∃ F : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F ∧ F 0 = f ∧
+      (∀ t x, f x ≤ a → F t x = f x) ∧ (∀ t x, a < f x → a < F t x) ∧
+      (∃ C : Set M, IsCompact C ∧ ∀ t, EqOn (F t) f Cᶜ) ∧
+      F 1 =ᶠ[𝓝ˢ {x ∈ R | θ x ≤ c₁}] θ ∧ {x | F 1 x ≤ c₁} = {x ∈ R | θ x ≤ c₁} ∧
+      ∃ c₄, ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  have hf := hW.isGeneralizedMorse.contMDiff
+  have hθs {x : M} (hx : x ∈ R) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) θ x :=
+    (hθ x hx).contMDiffAt (hR.mem_nhds hx)
+  -- A value `(1 - u) p + u q` with `u ∈ [0, 1]` lies above `m` when `p` and `q` do.
+  have hcomb {m p q u : ℝ} (hp : m < p) (hq : m < q) (hu : u ∈ Icc (0 : ℝ) 1) :
+      m < (1 - u) * p + u * q := by
+    simpa using convex_Ioi m hp hq (sub_nonneg.2 hu.2) hu.1 (by ring)
+  -- First step: the homotopy from `f` to `κ ∘ f`, for a `κ` that is at least `c₂` from `a'` on.
+  obtain ⟨b, κ, hκ, hκm, hκ', hκa, hκb, hκc⟩ :=
+    Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos haa' c₂
+  obtain ⟨hF₁, hF₁f, hF₁reg⟩ := hW.isWeinsteinHomotopy_comp hκ hκ' hκa hκb
+  have hWκ : IsWeinsteinStructure ω X (κ ∘ f) := hW.comp_of_eqOn_id hκ hκ' hκa hκb
+  have hκid {y : ℝ} (hy : y ∉ Ioo a b) : κ y = y := by
+    rw [mem_Ioo, not_and_or, not_lt, not_lt] at hy
+    exact hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
+  have hκfa {x : M} (hx : a < f x) : a < κ (f x) := (hκa (mem_Iic.2 le_rfl)).symm.trans_lt (hκm hx)
+  -- The weights `βs s = s β` of the second step, for a cut-off `β` equal to `1` up to `d₁` and
+  -- `0` from `d₂` on.
+  set d₁ := (2 * c₁ + c₂) / 3
+  set d₂ := (c₁ + 2 * c₂) / 3
+  have hd₁ : c₁ < d₁ := by simp only [d₁]; linarith
+  have hd₂ : d₂ < c₂ := by simp only [d₂]; linarith
+  obtain ⟨β, hβ, hβI, hβm, hβ1, hβ0, hβ'1, hβ'0, -, -⟩ :=
+    exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv
+      (show d₁ < d₂ by simp only [d₁, d₂]; linarith)
+  set βs : unitInterval → ℝ → ℝ := fun s z ↦ s * β z with hβs
+  have hβsd (s : unitInterval) : Differentiable ℝ (βs s) :=
+    (contDiff_const.mul hβ).differentiable (by simp)
+  have hβsI (s : unitInterval) (z : ℝ) : βs s z ∈ Icc (0 : ℝ) 1 :=
+    unitInterval.mul_mem s.prop (hβI z)
+  -- Where `β' ≠ 0`, the value lies above `a'`, where `κ` is at least `c₂`.
+  have hβsκ (s : unitInterval) {y z : ℝ} (hyz : a' ≤ y → a' ≤ z) :
+      0 ≤ deriv (βs s) y * (y - κ z) := by
+    rw [hβs, deriv_const_mul _ (hβ.differentiable (by simp) y), mul_assoc]
+    refine mul_nonneg (unitInterval.nonneg s) ?_
+    by_cases h1 : y ≤ d₁
+    · simp [hβ'1 h1]
+    by_cases h2 : d₂ ≤ y
+    · simp [hβ'0 h2]
+    exact mul_nonneg_of_nonpos_of_nonpos hβm.deriv_nonpos
+      (by linarith [hκc z (hyz (by linarith))])
+  -- The reparametrizations `H s = κ + βs s (id - κ)`, which `G s` is near its critical points.
+  set H : unitInterval → ℝ → ℝ := fun s y ↦ κ y + βs s y * (y - κ y) with hH
+  have hHpos (s : unitInterval) (y : ℝ) : 0 < deriv (H s) y :=
+    Real.deriv_add_mul_sub_pos (ψ := fun y ↦ y) (hκ.differentiable (by simp) y)
+      differentiableAt_id (hβsd s y) (hκ' y) (by simp) (hβsI s y).1 (hβsI s y).2 (hβsκ s id)
+  have hHfix (s : unitInterval) {y : ℝ} (hy : y ∉ Ioo a b) : H s y = y := by
+    simp [hH, hκid hy]
+  have hWH (s : unitInterval) : IsWeinsteinStructure ω X (H s ∘ f) :=
+    hW.comp_of_eqOn_id (hκ.add ((contDiff_const.mul hβ).mul (contDiff_id.sub hκ))) (hHpos s)
+      (fun y hy ↦ hHfix s fun h ↦ not_lt.2 hy h.1) fun y hy ↦ hHfix s fun h ↦ not_lt.2 hy h.2
+  -- The correction `k = β(θ) (θ - κ ∘ f)` on `R`, extended by `0`; it vanishes off `K`.
+  set K := {x ∈ R | θ x ≤ c₂}
+  set k : M → ℝ := R.indicator fun x ↦ β (θ x) * (θ x - κ (f x)) with hk
+  have hkR {x : M} (hx : x ∈ R) : k x = β (θ x) * (θ x - κ (f x)) := indicator_of_mem hx _
+  have hkK {x : M} (hx : x ∉ K) : k x = 0 := by
+    by_cases hxR : x ∈ R
+    · rw [hkR hxR, hβ0 (mem_Ici.2 (by have : ¬θ x ≤ c₂ := fun h ↦ hx ⟨hxR, h⟩; linarith)),
+        Pi.zero_apply, zero_mul]
+    · exact indicator_of_notMem hxR _
+  have hks : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) k :=
+    ((hβ.contMDiff.comp_contMDiffOn hθ).mul
+      (hθ.sub (hκ.contMDiff.comp hf).contMDiffOn)).contMDiff_indicator_of_isClosed hR
+      hK.isClosed (fun x hx ↦ hx.1) fun x ⟨hxR, hx⟩ ↦ by_contra fun hxK ↦ hx (by
+        simpa [hkR hxR] using hkK hxK)
+  -- The second step: `G s = κ ∘ f + s k`.
+  set G : unitInterval → M → ℝ := fun s x ↦ κ (f x) + s * k x with hG
+  have hGK (s : unitInterval) {x : M} (hx : x ∉ K) : G s x = κ (f x) := by simp [hG, hkK hx]
+  have hGR (s : unitInterval) {x : M} (hx : x ∈ R) :
+      G s =ᶠ[𝓝 x] fun y ↦ κ (f y) + βs s (θ y) * (θ y - κ (f y)) := by
+    filter_upwards [hR.mem_nhds hx] with y hy
+    simp [hG, hβs, hkR hy, mul_assoc]
+  have hGs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun q : unitInterval × M ↦ G q.1 q.2) :=
+    ((hκ.contMDiff.comp hf).comp contMDiff_snd).add
+      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul (hks.comp contMDiff_snd))
+  have hGs₁ (s : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (G s) :=
+    hGs.comp (contMDiff_const.prodMk contMDiff_id)
+  -- On `K`, where `X ≠ 0`, `G s` increases along `X`, as `κ ∘ f` and `θ` do.
+  have hpos (s : unitInterval) {x : M} (hxK : x ∈ K) (hX : X x ≠ 0) :
+      0 < mvfderiv 𝓘(ℝ, E) (G s) x (X x) := by
+    have hdθ := (hθs hxK.1).mdifferentiableAt (by simp)
+    have hθXx := hθX x hxK.1 hxK.2
+    rw [(hGR s hxK.1).mvfderiv_eq]
+    refine mvfderiv_add_mul_sub_apply_pos (φ := κ ∘ f)
+      ((hWκ.isGeneralizedMorse.contMDiff x).mdifferentiableAt (by simp)) hdθ
+      ((hβsd s _).mdifferentiableAt.comp x hdθ)
+      (hWκ.isGradientLike.mvfderiv_apply_pos_of_ne_zero hX)
+      (hθXx.mvfderiv_apply_pos_of_ne_zero hX) (hβsI s _).1 (hβsI s _).2 ?_
+    rw [mvfderiv_scalar_comp hdθ (hβsd s _), smul_apply, smul_eq_mul, mul_right_comm]
+    refine mul_nonneg (hβsκ s fun h ↦ ?_) hθXx.mvfderiv_apply_nonneg
+    by_contra hfx
+    have hxa : x ∈ f ⁻¹' Iio a' := not_le.1 hfx
+    linarith [hθf hxa, show f x < a' from hxa]
+  -- Near each point, `G s` is `κ ∘ f`, or `H s ∘ f`, or increases along `X`.
+  have hloc (s : unitInterval) (x : M) : G s =ᶠ[𝓝 x] κ ∘ f ∨ G s =ᶠ[𝓝 x] H s ∘ f ∨
+      0 < mvfderiv 𝓘(ℝ, E) (G s) x (X x) := by
+    by_cases hxK : x ∈ K
+    · by_cases hX : X x = 0
+      · refine .inr (.inl ?_)
+        filter_upwards [hGR s hxK.1, hcrit x hxK.1 hxK.2
+          ((hθX x hxK.1 hxK.2).eq_zero_iff.1 hX)] with y hy h
+        simp [hy, hH, h]
+      · exact .inr (.inr (hpos s hxK hX))
+    · exact .inl (Filter.eventuallyEq_of_mem (hK.isClosed.isOpen_compl.mem_nhds hxK)
+        fun y hy ↦ hGK s hy)
+  have hGgl (s : unitInterval) : IsGradientLike (G s) X := by
+    refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+    rcases hloc s x with h | h | h
+    · exact (hWκ.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq h
+    · exact ((hWH s).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq h
+    · exact isGradientLikeAt_of_mvfderiv_apply_pos ((hGs₁ s x).of_le (by simp))
+        ((hW.contMDiff_field x).of_le (by simp)) h
+  -- So each `(ω, X, G s)` is a Weinstein structure that keeps the regular values of `f`
+  -- outside `(a, b)`.
+  have hWG (s : unitInterval) := hW.of_eqOn_compl_of_eventuallyEq_comp hWκ hK (hGs₁ s) (hGgl s)
+    (fun x hx ↦ hGK s hx) (a := a) (b := b) fun x hx ↦ by
+      rcases hloc s x with h | h | h
+      · exact ⟨κ, hκm, fun y hy ↦ hκid hy, hWκ, h⟩
+      · exact ⟨H s, strictMono_of_deriv_pos (hHpos s), fun y hy ↦ hHfix s hy, hWH s, h⟩
+      · rw [mem_criticalPoints.1 hx] at h
+        simp at h
+  set S := (fun q : unitInterval × M ↦ G q.1 q.2) '' (univ ×ˢ K)
+  have hGW := (hWκ.isWeinsteinHomotopy_of_eqOn_compl (hW.contMDiff_field.comp contMDiff_snd) hGs
+    (fun s ↦ (hWG s).1) hK.isClosed (fun s x hx ↦ hGK s hx) (S := S)
+    ((isCompact_univ.prod hK).image hGs.continuous).bddAbove
+    fun s ↦ by rintro _ ⟨x, hx, rfl⟩; exact ⟨(s, x), ⟨trivial, hx⟩, rfl⟩).1
+  -- The two steps joined.
+  have hF₁G : (fun (s : unitInterval) x ↦ (1 - s) * f x + s * κ (f x)) 1 = G 0 := by
+    funext x
+    simp [hG]
+  obtain ⟨hF, hFreg⟩ := hF₁.trans_of_isRegularValue hGW rfl rfl hF₁G hW.isGeneralizedMorse
+    hW.isProperMap bddAbove_Ioo hF₁reg fun c hc hcab s ↦ (hWG s).2 c hc hcab
+  rw [collaredConcat_const, collaredConcat_const] at hF
+  -- On `R`, `G s` is a combination of `κ ∘ f` and `θ`, and `G 1 = θ` where `β ∘ θ = 1`.
+  have hGθ (s : unitInterval) {x : M} (hx : x ∈ R) :
+      G s x = (1 - βs s (θ x)) * κ (f x) + βs s (θ x) * θ x := by
+    rw [(hGR s hx).eq_of_nhds]
+    ring
+  have hG₁ {x : M} (hx : x ∈ R) (hθx : θ x ≤ d₁) : G 1 x = θ x := by
+    simp [hG, hkR hx, hβ1 hθx]
+  refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, ⟨f ⁻¹' Icc a b ∪ K,
+    (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩, ?_, ?_,
+    b, hFreg⟩
+  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
+    · exact hF₁f s x (.inl hx)
+    · have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith
+      simp [hG, hkR (hfR hxa), hθf hxa, hκa (show f x ∈ Iic a from hx)]
+  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
+    · exact hcomb hx (hκfa hx) s.prop
+    · by_cases hxR : x ∈ R
+      · rw [hGθ s hxR]
+        exact hcomb (hκfa hx) (haθ x hxR hx) (hβsI s _)
+      · simpa [hG, hk, indicator_of_notMem hxR] using hκfa hx
+  · simp only [mem_compl_iff, mem_union, mem_preimage, mem_Icc, not_or, not_and_or,
+      not_le] at hx
+    have hfab : f x ≤ a ∨ b ≤ f x := hx.1.imp le_of_lt le_of_lt
+    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
+    · exact hF₁f s x hfab
+    · rw [hGK s hx.2]
+      exact hfab.elim (fun h ↦ hκa h) fun h ↦ hκb h
+  · rw [collaredConcat_one]
+    have hV : IsOpen {x ∈ R | θ x < d₁} := hθ.continuousOn.isOpen_inter_preimage hR isOpen_Iio
+    filter_upwards [hV.mem_nhdsSet.2 fun x hx ↦ ⟨hx.1, hx.2.trans_lt hd₁⟩] with x hx
+    exact hG₁ hx.1 hx.2.le
+  · rw [collaredConcat_one]
+    ext x
+    simp only [mem_ofPred_eq]
+    constructor
+    · intro hx
+      by_contra hxθ
+      have hfx : a' ≤ f x := by
+        by_contra hfx
+        have hxa : x ∈ f ⁻¹' Iio a' := not_le.1 hfx
+        exact hxθ ⟨hfR hxa, by rw [hθf hxa]; linarith [show f x < a' from hxa]⟩
+      have hκx : c₁ < κ (f x) := by linarith [hκc _ hfx]
+      by_cases hxR : x ∈ R
+      · rw [hGθ 1 hxR] at hx
+        exact not_lt.2 hx (hcomb hκx (not_le.1 fun h ↦ hxθ ⟨hxR, h⟩) (hβsI 1 _))
+      · have : G 1 x = κ (f x) := by simp [hG, hk, indicator_of_notMem hxR]
+        linarith
+    · rintro ⟨hxR, hθx⟩
+      rw [hG₁ hxR (hθx.trans hd₁.le)]
+      exact hθx
 
 end IsWeinsteinStructure
 

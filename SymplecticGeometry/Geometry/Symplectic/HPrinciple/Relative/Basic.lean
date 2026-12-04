@@ -10,9 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Exhaustion
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.InfiniteConcat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
-import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Exhaustion
-import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!

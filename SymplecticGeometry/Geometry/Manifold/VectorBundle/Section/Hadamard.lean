@@ -6,15 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Analysis.Calculus.Deriv.Mul
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.Topology.FiberBundle.Basic
 

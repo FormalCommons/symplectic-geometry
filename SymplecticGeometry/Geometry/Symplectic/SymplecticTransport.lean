@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
-import TauCeti.Geometry.Symplectic.AlmostComplex
 
 /-!
 # Linear maps that pull a symplectic form back to plus or minus itself

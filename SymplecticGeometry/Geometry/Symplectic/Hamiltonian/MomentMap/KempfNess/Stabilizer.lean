@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Basic
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Restrict
-public import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Topology.Connected.Basic
 import SymplecticGeometry.Topology.Algebra.Group.Connected

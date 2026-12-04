@@ -12,6 +12,8 @@ import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Symplectic.Complex.Module.Conjugacy
 import TauCeti.Topology.OpenPartialHomeomorph.Composition
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
+import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
 # The complex manifold of an integrable almost complex structure
@@ -45,6 +47,16 @@ isothermal charts of a surface to the charts of an integrable structure in any d
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.isPseudoholomorphic_homeomorph` and
   `isPseudoholomorphic_homeomorph_symm`: the identity carries multiplication by `i` to `J`, and
   its inverse carries `J` to multiplication by `i`.
+* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.val` and
+  `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.compVal`: for an integrable structure on
+  an open set `O` of `M`, the map `e : N → M` from its complex manifold `N`, and `f ∘ e` as a
+  smooth function on `N` for `f` smooth on `O`.
+* `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.inclusion`: for open sets `O' ≤ O` on
+  which `J` is integrable, the map from the complex manifold of `J` on `O'` to that on `O`, with
+  `val_inclusion` (it commutes with the maps to `M`), `isPseudoholomorphic_inclusion` (it is
+  holomorphic, by `isPseudoholomorphic_homeomorph`, `isPseudoholomorphic_homeomorph_symm` and
+  `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion`)
+  and `bijective_mfderiv_inclusion`.
 
 ## References
 
@@ -263,6 +275,148 @@ theorem mfderiv_homeomorph_I_smul (p : J.IntegrableModel hJ) (v : E) :
   have h := (isPseudoholomorphic_iff.1 (isPseudoholomorphic_homeomorph hJ) p).mfderiv_apply_commute
     v
   rwa [ofComplexManifold_apply] at h
+
+end IntegrableModel
+
+/-! ### The complex manifold of a structure on an open set, as a map to `M` -/
+
+namespace IntegrableModel
+
+variable {O : Opens M} {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O}
+
+/-- For an integrable structure `K` on an open set `O` of `M`, the map `e : N → M` from the complex
+manifold `N = K.IntegrableModel hK` of `K`: its identification with `O`, followed by the
+inclusion of `O` in `M`. -/
+def val (hK : K.IsIntegrable) : K.IntegrableModel hK → M :=
+  Subtype.val ∘ homeomorph hK
+
+theorem val_def (hK : K.IsIntegrable) : val hK = Subtype.val ∘ homeomorph hK :=
+  (rfl)
+
+/-- The map `e : N → M` takes its values in `O`. -/
+theorem val_mem (hK : K.IsIntegrable) (p : K.IntegrableModel hK) : val hK p ∈ O := by
+  rw [val_def, Function.comp_apply]
+  exact (homeomorph hK p).property
+
+/-- Every point of `O` is the image under `e` of the corresponding point of `N`. -/
+@[simp]
+theorem val_ofModel (hK : K.IsIntegrable) (x : O) : val hK (ofModel x) = x := by
+  rw [val_def, Function.comp_apply, ← homeomorph_symm_apply, Homeomorph.apply_symm_apply]
+
+variable [FiniteDimensional ℂ E]
+
+/-- The map `e : N → M` is smooth, for the real manifold structure of `N`. -/
+theorem contMDiff_val (hK : K.IsIntegrable) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (val hK) := by
+  rw [val_def]
+  exact contMDiff_subtypeVal.comp (contMDiff_homeomorph hK)
+
+/-- The real derivative of `e : N → M` is bijective at every point. -/
+theorem bijective_mfderiv_val (hK : K.IsIntegrable) (p : K.IntegrableModel hK) :
+    Function.Bijective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) p) := by
+  rw [val_def, ← coe_diffeomorph]
+  exact (((diffeomorph hK).isLocalDiffeomorph p).comp (hg := isLocalDiffeomorph_subtype_val _)
+    |>.isInvertible_mfderiv (by simp)).bijective
+
+/-- The map `e : N → M` is pseudoholomorphic from the complex structure of `N` to `J`. -/
+theorem isPseudoholomorphic_val {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M}
+    (hJ : (J.restrictOpen O).IsIntegrable) :
+    IsPseudoholomorphic (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) J
+      (val hJ) := by
+  rw [val_def]
+  exact (isPseudoholomorphic_subtype_val J O).comp (isPseudoholomorphic_homeomorph hJ)
+
+/-- For a function `f` smooth on `O`, the composite `f ∘ e` of `f` with `e : N → M`, as a smooth
+function on the complex manifold `N` of an integrable structure on `O`. -/
+def compVal (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+    C^∞⟮𝓘(ℝ, E), K.IntegrableModel hK; ℝ⟯ :=
+  ⟨f ∘ val hK, hf.comp_contMDiff (contMDiff_val hK) (val_mem hK)⟩
+
+theorem coe_compVal (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+    ⇑(compVal hK hf) = f ∘ val hK :=
+  (rfl)
+
+@[simp]
+theorem compVal_apply (hK : K.IsIntegrable) {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O)
+    (p : K.IntegrableModel hK) : compVal hK hf p = f (val hK p) := by
+  rw [coe_compVal, Function.comp_apply]
+
+/-- Functions equal on `O` have the same composite with `e : N → M`. -/
+theorem compVal_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O)
+    (h : Set.EqOn f' f O) : compVal hK hf' = compVal hK hf :=
+  ContMDiffMap.ext fun p ↦ by
+    rw [compVal_apply, compVal_apply]
+    exact h (val_mem hK p)
+
+end IntegrableModel
+
+/-! ### Complex manifolds of a structure on nested open sets -/
+
+namespace IntegrableModel
+
+section Inclusion
+
+variable {O O' : Opens M} (hJ' : (J.restrictOpen O').IsIntegrable)
+  (hJ : (J.restrictOpen O).IsIntegrable) (hO : O' ≤ O)
+
+/-- For open sets `O' ≤ O` on which `J` is integrable, the map from the complex manifold of `J`
+on `O'` to that of `J` on `O` that the inclusion of `O'` in `O` induces. -/
+def inclusion : (J.restrictOpen O').IntegrableModel hJ' → (J.restrictOpen O).IntegrableModel hJ :=
+  (homeomorph hJ).symm ∘ Opens.inclusion hO ∘ homeomorph hJ'
+
+theorem inclusion_def :
+    inclusion hJ' hJ hO = (homeomorph hJ).symm ∘ Opens.inclusion hO ∘ homeomorph hJ' :=
+  (rfl)
+
+/-- The map between the complex manifolds of `J` on `O' ≤ O` commutes with their maps to `M`. -/
+@[simp]
+theorem val_inclusion (p : (J.restrictOpen O').IntegrableModel hJ') :
+    val hJ (inclusion hJ' hJ hO p) = val hJ' p := by
+  simp [inclusion_def, val_def]
+
+theorem val_comp_inclusion : val hJ ∘ inclusion hJ' hJ hO = val hJ' :=
+  funext (val_inclusion hJ' hJ hO)
+
+variable [FiniteDimensional ℂ E]
+
+/-- The map between the complex manifolds of `J` on `O' ≤ O` is pseudoholomorphic for their
+complex structures. -/
+theorem isPseudoholomorphic_inclusion :
+    IsPseudoholomorphic (ofComplexManifold E ((J.restrictOpen O').IntegrableModel hJ'))
+      (ofComplexManifold E ((J.restrictOpen O).IntegrableModel hJ)) (inclusion hJ' hJ hO) :=
+  (isPseudoholomorphic_homeomorph_symm hJ).comp
+    ((J.isPseudoholomorphic_restrictOpen_inclusion hO).comp (isPseudoholomorphic_homeomorph hJ'))
+
+/-- The map between the complex manifolds of `J` on `O' ≤ O` is holomorphic. -/
+theorem mdifferentiable_inclusion :
+    MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) :=
+  isPseudoholomorphic_ofComplexManifold_iff.1 (isPseudoholomorphic_inclusion hJ' hJ hO)
+
+/-- The map between the complex manifolds of `J` on `O' ≤ O` is smooth, for their real manifold
+structures. -/
+theorem contMDiff_inclusion : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (inclusion hJ' hJ hO) := by
+  simpa using ((mdifferentiable_inclusion hJ' hJ hO).contMDiff (n := ∞)).restrictScalars ℝ
+
+/-- The complex derivative of the map between the complex manifolds of `J` on `O' ≤ O` is
+bijective at every point. -/
+theorem bijective_mfderiv_inclusion (p : (J.restrictOpen O').IntegrableModel hJ') :
+    Function.Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p) := by
+  have hhol : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p :=
+    mdifferentiable_inclusion hJ' hJ hO p
+  -- The complex derivative is the real one, and `de ∘ dι = de'` for the maps `e`, `e'` to `M`,
+  -- whose real derivatives are bijective.
+  have heq : ⇑(mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (inclusion hJ' hJ hO) p) =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (inclusion hJ' hJ hO) p :=
+    funext fun v ↦ (hhol.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v).symm
+  have hcomp : ⇑(mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ) (inclusion hJ' hJ hO p)) ∘
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (inclusion hJ' hJ hO) p = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hJ') p := by
+    rw [← val_comp_inclusion hJ' hJ hO, mfderiv_comp p
+      ((contMDiff_val hJ).mdifferentiableAt (by simp))
+      ((contMDiff_inclusion hJ' hJ hO).mdifferentiableAt (by simp)), ContinuousLinearMap.coe_comp]
+  rw [heq]
+  exact ((bijective_mfderiv_val hJ _).of_comp_iff' _).1 (hcomp ▸ bijective_mfderiv_val hJ' p)
+
+end Inclusion
 
 end IntegrableModel
 

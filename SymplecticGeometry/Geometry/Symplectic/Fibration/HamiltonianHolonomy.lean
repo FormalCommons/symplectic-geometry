@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.SmallDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ContractedExtDeriv

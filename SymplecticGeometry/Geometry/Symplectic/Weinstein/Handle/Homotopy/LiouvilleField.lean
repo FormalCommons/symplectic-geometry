@@ -7,12 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -20,13 +17,9 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.LogCutoff
 import SymplecticGeometry.Geometry.Manifold.Morse.RadialEstimate
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
-import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import TauCeti.Geometry.Manifold.Morse.Lemma
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
-import TauCeti.Topology.Maps.Proper.Basic
 
 /-!
 # Interpolating Liouville fields near a critical point and along a disc

@@ -39,6 +39,8 @@ compact support in the range of `f` has compact support
   in the preimage under `f` of the support of `β`.
 * `TauCeti.RoughForm.tsupport_mpullback_wedge_subset_preimage`: the support of `f^* α ∧ η` lies
   in the preimage under `f` of the support of `α`.
+* `TauCeti.RoughForm.tsupport_ofFunction`: the `0`-form of a function has the support of the
+  function.
 * `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
   Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
   given neighbourhood of a point.
@@ -92,6 +94,25 @@ theorem RoughForm.tsupport_mpullback_wedge_subset_preimage {f : X → Y} (hf : C
     (RoughForm.tsupport_mpullback_subset_preimage hf α)
 
 end Inducing
+
+section OfFunction
+
+variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
+
+variable (I) in
+/-- The `0`-form of a function `f` has the same topological support as `f`. -/
+theorem RoughForm.tsupport_ofFunction (f : M → F) :
+    _root_.tsupport (α := E [⋀^Fin 0]→L[ℝ] F) (RoughForm.ofFunction I f) = tsupport f := by
+  -- The support is taken in `E [⋀^Fin 0]→L[ℝ] F`, whose zero is that of the fibres
+  -- `TangentSpace I x [⋀^Fin 0]→L[ℝ] F` only after unfolding `TangentSpace`, so `simp` cannot
+  -- evaluate it and the zero applications close by `rfl`.
+  refine congrArg closure (Set.ext fun x ↦ not_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩)
+  · rw [← RoughForm.ofFunction_apply (I := I) f x 0, h]; rfl
+  · ext v; rw [RoughForm.ofFunction_apply, h]; rfl
+
+end OfFunction
 
 variable {E H B : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] [IsManifold I 1 B]

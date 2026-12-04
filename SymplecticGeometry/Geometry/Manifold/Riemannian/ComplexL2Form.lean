@@ -9,6 +9,11 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CompactSupport
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 public import TauCeti.MeasureTheory.Function.LpSection.Dense
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
+import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 
 /-!
 # Square-integrable complex-valued differential forms
@@ -28,7 +33,10 @@ A compactly supported smooth complex-valued form, an element of
 is a compactly supported continuous section, and so has a class in `ComplexL2Form I M k μ` for
 every measure finite on compact sets; the `L²` inner product of two classes is the integral of
 the pointwise Hermitian Gram product, and the classes determine the forms when `μ` charges every
-nonempty open set.
+nonempty open set. For a measure that need not be finite on every compact set, such as a
+weighted measure restricted to an open set, a smooth form that vanishes off a compact set of
+finite measure still has a class (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`). When both
+classes are defined they agree (`SymplecticGeometry.ComplexL2Form.ofSmoothForm_eq_toComplexL2Form`).
 
 The definitions and proofs follow Tau Ceti's `TauCeti.L2Form`,
 `TauCeti.compactlySupportedForms.toContinuousSection`,
@@ -46,6 +54,8 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
   carrying the Hermitian Gram product.
 * `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form`: its class in
   `ComplexL2Form I M k μ`, a complex-linear map.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothForm`: the class of a smooth complex-valued form
+  that vanishes off a compact set of finite measure.
 
 ## Main results
 
@@ -53,6 +63,15 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
   product of two classes is `∫ ⟪α x, β x⟫ dμ` for the Hermitian Gram product.
 * `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_injective`: for a measure
   positive on open sets, distinct forms have distinct classes.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothForm_eq_toComplexL2Form`: for a measure finite on
+  compact sets, `ofSmoothForm` and `toComplexL2Form` give a compactly supported form the same
+  class.
+* `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`: for a
+  measure `ν` for which the Riemannian volume restricted to an open set `Ω` is absolutely
+  continuous, a class read in a preferred chart, through the pullback by the inverse chart, is
+  measurable on the chart image of `Ω`. It is the coordinate of the class in a trivialization of
+  the atlas, and Haar measure on the chart image, carried to `M`, has at least the null sets of
+  the volume (`TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`).
 
 ## References
 
@@ -100,6 +119,60 @@ theorem coeFn_zero : ∀ᵐ x ∂μ, (0 : ComplexL2Form I M k μ) x = 0 :=
 end ComplexL2Form
 
 end L2
+
+section ChartReadings
+
+/-! ### Classes read in a chart -/
+
+variable [MeasurableSpace E] [BorelSpace E] [I.Boundaryless] [MeasurableSpace M] [BorelSpace M]
+  [SecondCountableTopology M] {Ω : Set M}
+
+namespace ComplexL2Form
+
+open Set TauCeti
+
+/-- For a measure `ν` on `M` for which the Riemannian volume restricted to an open set `Ω` is
+absolutely continuous, the reading of a class of `ComplexL2Form I M k ν` in the preferred chart at
+`x`, the pullback of a representative by the inverse chart evaluated on `v`, is almost everywhere
+strongly measurable on the chart image of `Ω` for Haar measure. -/
+theorem aestronglyMeasurable_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω) {ν : Measure M}
+    (hν : (riemannianVolume I M).restrict Ω ≪ ν) (f : ComplexL2Form I M k ν) (x : M)
+    (v : Fin k → E) :
+    AEStronglyMeasurable (fun y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
+        (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
+      ((Module.finBasis ℝ E).addHaar.restrict
+        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)) := by
+  set φ := extChartAt I x
+  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
+  have hD := isOpen_extChartAt_target_inter_preimage (I := I) hΩ x
+  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
+    hD.measurableSet inter_subset_left
+  have hbase : ∀ y ∈ φ.target, φ.symm y ∈ e.baseSet := fun y hy ↦ by
+    rw [WithHermitianGram.trivializationAt_baseSet]
+    exact extChartAt_symm_mem_chart_source hy
+  -- Haar measure on the chart image, carried to `M`, lives on the base set of `e` and has at
+  -- least the null sets of `ν` there.
+  have hac : ((Module.finBasis ℝ E).addHaar.restrict (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm ≪
+      ν.restrict e.baseSet := by
+    have hmem : ∀ᵐ p ∂((Module.finBasis ℝ E).addHaar.restrict
+        (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm, p ∈ e.baseSet := by
+      refine (ae_map_iff hm e.open_baseSet.measurableSet).2 ?_
+      filter_upwards [ae_restrict_mem hD.measurableSet] with y hy using hbase y hy.1
+    rw [← Measure.restrict_eq_self_of_ae_mem hmem]
+    exact ((map_restrict_extChartAt_symm_absolutelyContinuous _ hΩ x).trans hν).restrict _
+  -- The coordinates of `f` in `e` are measurable on its base set, and are the reading.
+  have hg := ((f.aestronglyMeasurableSection.aestronglyMeasurable_coord e).mono_ac
+    hac).comp_aemeasurable hm
+  refine ((ContinuousAlternatingMap.apply ℝ E ℂ v).continuous.comp_aestronglyMeasurable
+    hg).congr ?_
+  filter_upwards [ae_restrict_mem hD.measurableSet] with y hy
+  exact (WithHermitianGram.trivializationAt_extChartAt_symm_apply_snd_apply x hy.1 _ v).trans
+    (mpullbackWithin_apply (I := 𝓘(ℝ, E)) (I' := I) φ.symm (range I)
+      (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v).symm
+
+end ComplexL2Form
+
+end ChartReadings
 
 namespace complexCompactlySupportedForms
 
@@ -187,6 +260,69 @@ theorem toComplexL2Form_injective [μ.IsOpenPosMeasure] :
   TauCeti.LpSection.ofCompactlySupported_injective.comp toContinuousSection_injective
 
 end complexCompactlySupportedForms
+
+namespace ComplexL2Form
+
+variable [MeasurableSpace M] [BorelSpace M] {μ : Measure M} {K : Set M}
+  {β : TauCeti.SmoothForm I M ℂ k}
+
+/-- The fibre norm of a smooth complex-valued form that vanishes off a compact set `K` of finite
+measure is square integrable. -/
+theorem memLp_norm_toWithHermitianGram_of_measure_ne_top (hK : IsCompact K) (hKμ : μ K ≠ ⊤)
+    (hβ : ∀ x ∉ K, β.val x = 0) :
+    MemLp (fun x ↦ ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖) 2 μ := by
+  have hc := (TauCeti.SmoothForm.continuous_toWithHermitianGram β
+    ).norm_bundle_of_continuousFiberNorm
+  have hz : ∀ x ∉ K, ‖WithHermitianGram.toWithHermitianGram I M k x (β.val x)‖ = 0 :=
+    fun x hx ↦ by rw [hβ x hx, map_zero, norm_zero]
+  obtain ⟨C, hC⟩ := hK.bddAbove_image hc.continuousOn
+  refine memLp_of_norm_le_of_measure_support_ne_top hc.aestronglyMeasurable (c := max C 0)
+    (ae_of_all _ fun x ↦ ?_) hKμ hz 2
+  rw [Real.norm_of_nonneg (norm_nonneg _)]
+  by_cases hx : x ∈ K
+  · exact (hC (Set.mem_image_of_mem _ hx)).trans (le_max_left _ _)
+  · exact (hz x hx).le.trans (le_max_right _ _)
+
+variable [SecondCountableTopology M]
+
+variable (μ) in
+/-- The class in `ComplexL2Form I M k μ` of a smooth complex-valued form `β` that vanishes off a
+compact set `K` of finite measure. -/
+def ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ComplexL2Form I M k μ :=
+  TauCeti.LpSection.mk _ (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)
+
+/-- `ofSmoothForm` is the class of the continuous section of `β`. -/
+theorem ofSmoothForm_def (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ofSmoothForm μ hK hKμ hβ =
+      TauCeti.LpSection.mk _
+        (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+        (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ) :=
+  (rfl)
+
+/-- The class `ofSmoothForm` of a smooth form `β` is represented by `β`, read in the fibres
+carrying the Hermitian Gram product. -/
+theorem coeFn_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
+    ∀ᵐ x ∂μ, ofSmoothForm μ hK hKμ hβ x =
+      WithHermitianGram.toWithHermitianGram I M k x (β.val x) := by
+  filter_upwards [TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) (μ := μ)
+    (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
+    (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)] with x hx
+  rw [ofSmoothForm_def, hx]
+
+/-- For a measure finite on compact sets, the class `ofSmoothForm` of a compactly supported
+smooth form is its class `complexCompactlySupportedForms.toComplexL2Form`. -/
+theorem ofSmoothForm_eq_toComplexL2Form [IsFiniteMeasureOnCompacts μ] (hK : IsCompact K)
+    (hβ : ∀ x ∉ K, β.val x = 0) (hβc : β ∈ complexCompactlySupportedForms I M k) :
+    ofSmoothForm μ hK hK.measure_lt_top.ne hβ =
+      complexCompactlySupportedForms.toComplexL2Form I M k μ ⟨β, hβc⟩ :=
+  (TauCeti.LpSection.ext_iff _ _).2 <| by
+    filter_upwards [coeFn_ofSmoothForm hK hK.measure_lt_top.ne hβ,
+      complexCompactlySupportedForms.coeFn_toComplexL2Form (μ := μ) ⟨β, hβc⟩] with x h₁ h₂
+    rw [h₁, h₂]
+
+end ComplexL2Form
 
 end SymplecticGeometry
 

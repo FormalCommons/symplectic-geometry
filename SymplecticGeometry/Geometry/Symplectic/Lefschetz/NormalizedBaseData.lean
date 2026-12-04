@@ -6,10 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
-public import SymplecticGeometry.Topology.Sets.Opens.Basic
-public import TauCeti.Analysis.Complex.Euclidean.Space
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback

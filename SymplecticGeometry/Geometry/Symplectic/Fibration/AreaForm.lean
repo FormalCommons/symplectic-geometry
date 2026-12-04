@@ -6,25 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.TwoForm.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.FiberBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Symplectic.Moser.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Area forms on the fibres of an oriented surface fibration

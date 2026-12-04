@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.GermFamily
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.TransitionGerm
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 
 /-!
 # Normalization of a family of symplectic ball embeddings

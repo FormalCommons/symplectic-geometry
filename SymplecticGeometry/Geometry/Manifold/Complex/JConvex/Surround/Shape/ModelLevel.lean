@@ -166,6 +166,12 @@ theorem neg_mul_shape_fst_le_modelHandle {a b : ℝ} (hb : 0 ≤ b)
   rw [modelHandle_def]
   nlinarith [shape_snd_nonneg p]
 
+/-- For `0 ≤ b`, `1` plus the model handle function `b t - s` is positive where `s < 1`. -/
+theorem one_add_modelHandle_one_pos {b : ℝ} (hb : 0 ≤ b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 < 1) :
+    0 < 1 + modelHandle k m 1 b p := by
+  linarith [neg_mul_shape_fst_le_modelHandle (a := 1) hb p]
+
 open scoped InnerProductSpace in
 /-- The differential of the model handle function `b t - a s` at `p = (x + i y, w)`:
 `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`. -/
@@ -574,6 +580,12 @@ theorem criticalPoints_modelLevel :
 /-- The model level takes the value `1` at the origin. -/
 theorem modelLevel_zero : modelLevel k m 0 = 1 := by
   simp [modelLevel_def, shape_fst, shape_snd]
+
+/-- The model level `1 - s + 2 t` is positive where `s < 1`. -/
+theorem modelLevel_pos {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hs : (shape p).1 < 1) : 0 < modelLevel k m p := by
+  rw [modelLevel_eq]
+  exact one_add_modelHandle_one_pos two_pos.le hs
 
 /-- **The model level is a J-convex level**: `0` is a regular value of `φ₀ = 1 - s + 2 t` on
 `ℂᵏ × ℂᵐ`, and `φ₀` is strictly plurisubharmonic on its zero level. -/

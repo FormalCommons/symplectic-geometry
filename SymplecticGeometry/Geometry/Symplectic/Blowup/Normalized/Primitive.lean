@@ -8,11 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Family
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Symplectic.Complex.Radial
 import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
 
 /-!

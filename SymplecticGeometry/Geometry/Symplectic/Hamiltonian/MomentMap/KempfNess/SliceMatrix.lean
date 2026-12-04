@@ -6,11 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceRepresentation
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 public import SymplecticGeometry.Geometry.Symplectic.Complex.Matrix
-public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import TauCeti.Analysis.Matrix.L2OpNorm
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unitary
 import TauCeti.RepresentationTheory.Continuous.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace

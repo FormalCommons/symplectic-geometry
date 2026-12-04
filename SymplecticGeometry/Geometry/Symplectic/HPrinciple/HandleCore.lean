@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Symplectic.HPrinciple.HandleCore.Approximatio
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.HandleCore.Collar
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.HandleCore.CompressionIsotopy
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.HandleCore.Homotopy
-import TauCeti.Geometry.Manifold.Instances.Icc
 
 /-!
 # The handle-core lemma

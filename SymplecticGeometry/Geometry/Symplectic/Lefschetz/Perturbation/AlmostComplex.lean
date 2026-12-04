@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 
 /-!
 # A compatible structure that is standard in the rescaled charts on disjoint balls

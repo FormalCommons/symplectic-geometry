@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Williamson
 import SymplecticGeometry.LinearAlgebra.Matrix.Rank
-import TauCeti.Analysis.InnerProductSpace.Nondegenerate
 
 /-!
 # Orthogonal Darboux bases and the uniqueness of Williamson's frequencies

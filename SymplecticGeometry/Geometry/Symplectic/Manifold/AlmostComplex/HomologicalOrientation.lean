@@ -7,14 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
-public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Symplectic.Manifold.Orientation
-public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Charts that carry a tamed almost complex structure to `i`

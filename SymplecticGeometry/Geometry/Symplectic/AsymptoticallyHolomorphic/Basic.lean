@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
 # Asymptotically holomorphic sequences and uniform transversality

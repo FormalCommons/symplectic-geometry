@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 

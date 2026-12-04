@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Equivariant.
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.WeightOneForm
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.Weights
-public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Equivariant.Localization
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.LocalizingForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure

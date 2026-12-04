@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 
 /-!
 # Lifting normalizations at the other base points to the blowup

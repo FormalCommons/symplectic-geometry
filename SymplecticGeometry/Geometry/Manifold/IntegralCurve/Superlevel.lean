@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
+import SymplecticGeometry.Topology.Order.OrderClosed
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
@@ -22,7 +23,10 @@ differentiable with `dg(v) ≥ 0` on an open set `U`. Then the relative superlev
 through a point of `K` stays in `K` at every positive time of its interval of existence
 (`SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`). The set `K` need not be
 a level set of a regular value, and `v` may vanish on its boundary; what keeps the curves in `K`
-is that `g` cannot decrease along them while they are in `U`.
+is that `g` cannot decrease along them while they are in `U`. This is a continuous induction on
+an interval of times, which needs neither the regularity of `v` nor maximal curves: any integral
+curve of `v` on `[a, b]` that starts in `K` stays in `K`
+(`IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`).
 
 If moreover `K` is compact, `dg(v) > 0` at the points of `U` where `v` does not vanish, and `v`
 vanishes nowhere in `K` except possibly at `p`, then through every point of `K` there is an
@@ -33,9 +37,11 @@ curve is the maximal integral curve, and carries it back to `M` by the inclusion
 Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`. On `U`, the cluster points as `t → ∞` lie in
 `K`, and the maximal curves through them stay among the cluster points (Tau Ceti's
 `TauCeti.mapClusterPt_atTop_maximalIntegralCurve`). Since `g` increases along the curve, it
-takes one value at all cluster points, so it is constant along the curves through them, `dg(v)`
-vanishes there, and they are zeros of `v`, hence equal to `p`. Tau Ceti's
-`TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset` turns this into convergence.
+takes at each cluster point the supremum of its values along the curve
+(`MapClusterPt.isLUB_image_Ici_of_monotoneOn`), hence one value at all of them, so it is constant
+along the curves through them, `dg(v)` vanishes there, and they are zeros of `v`, hence equal to
+`p`. Tau Ceti's `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset` turns this into
+convergence.
 
 This argument follows the proof of Tau Ceti's
 `TauCeti.mem_criticalPoints_of_mapClusterPt_maximalIntegralCurve_neg_mgradient`
@@ -44,6 +50,8 @@ field along which `g` increases, with `g` only differentiable on `U`.
 
 ## Main results
 
+* `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`: an integral curve on `[a, b]` that starts
+  in a closed relative superlevel set stays in it.
 * `SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`: forward invariance of a
   closed relative superlevel set.
 * `SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`: in a compact
@@ -61,6 +69,41 @@ public section
 open Filter Set TopologicalSpace
 open scoped Manifold Topology
 
+namespace IsMIntegralCurveOn
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {v : (x : M) → TangentSpace I x} {g : M → ℝ} {U K : Set M} {c : ℝ} {γ : ℝ → M} {a b : ℝ}
+
+/-- **An integral curve on `[a, b]` stays in a closed relative superlevel set.** Let `g` be
+differentiable with `dg(v) ≥ 0` on an open set `U`, and let `K = U ∩ {c ≤ g}` be closed. If `γ`
+is an integral curve of `v` on `[a, b]` with `γ a ∈ K`, then `γ` maps `[a, b]` into `K`. -/
+theorem mapsTo_Icc_of_eq_inter_setOf_le (hγ : IsMIntegralCurveOn γ v (Icc a b)) (hU : IsOpen U)
+    (hK : IsClosed K) (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
+    (hgv : ∀ y ∈ U, 0 ≤ mvfderiv I g y (v y)) (ha : γ a ∈ K) : MapsTo γ (Icc a b) K := by
+  -- Continuous induction on `[a, b]`: from a time in `K`, the curve stays in `U` for a while,
+  -- and `g` does not decrease along it there.
+  refine fun s hs ↦ IsClosed.Icc_subset_of_forall_mem_nhdsWithin (s := γ ⁻¹' K) ?_ ha ?_ hs
+  · rw [inter_comm]
+    exact hγ.continuousOn.preimage_isClosed_of_isClosed isClosed_Icc hK
+  rintro t ⟨htK, hta, htb⟩
+  have hKt : γ t ∈ U ∩ {y | c ≤ g y} := hKU ▸ htK
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.1
+    (hγ.continuousOn t ⟨hta, htb.le⟩ (hU.mem_nhds hKt.1))
+  filter_upwards [Ioo_mem_nhdsGT (show t < min (t + ε) b by simp [hε, htb])] with u hu
+  have hu' : u < t + ε ∧ u < b := lt_min_iff.1 hu.2
+  have hsub : Icc t u ⊆ Icc a b := Icc_subset_Icc hta hu'.2.le
+  have hmem (r : ℝ) (hr : r ∈ Icc t u) : γ r ∈ U := by
+    refine hball ⟨?_, hsub hr⟩
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [hr.1, hr.2, hu'.1]
+  have hmono := (hγ.mono hsub).monotoneOn_comp (convex_Icc t u) (fun r hr ↦ hg _ (hmem r hr))
+    (fun r hr ↦ hgv _ (hmem r (interior_subset hr))) ⟨le_rfl, hu.1.le⟩ ⟨hu.1.le, le_rfl⟩ hu.1.le
+  rw [mem_preimage, hKU]
+  exact ⟨hmem u ⟨hu.1.le, le_rfl⟩, hKt.2.trans hmono⟩
+
+end IsMIntegralCurveOn
+
 namespace SymplecticGeometry
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -77,36 +120,13 @@ theorem mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le
     (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
     (hgv : ∀ y ∈ U, 0 ≤ mvfderiv I g y (v y)) (hx : x ∈ K) :
     MapsTo (maximalIntegralCurve v x) (maximalIntegralCurveInterval v x ∩ Ici 0) K := by
-  set γ := maximalIntegralCurve v x
-  set J := maximalIntegralCurveInterval v x
-  have hγ : IsMIntegralCurveOn γ v J := isMIntegralCurveOn_maximalIntegralCurve hv
-  have hJ : IsOpen J := isOpen_maximalIntegralCurveInterval
   rintro b ⟨hb, hb0⟩
-  have h0 : (0 : ℝ) ∈ J := zero_mem_maximalIntegralCurveInterval hv.contMDiffAt
-  have hIcc : Icc 0 b ⊆ J := ordConnected_maximalIntegralCurveInterval.out h0 hb
-  -- Continuous induction on `[0, b]`: from a time in `K`, the curve stays in `U` for a while,
-  -- and `g` does not decrease along it there.
-  refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin (s := γ ⁻¹' K) ?_ ?_ ?_ ⟨hb0, le_rfl⟩
-  · rw [inter_comm]
-    exact (hγ.continuousOn.mono hIcc).preimage_isClosed_of_isClosed isClosed_Icc hK
-  · simpa only [mem_preimage, γ, maximalIntegralCurve_zero] using hx
-  · rintro t ⟨htK, htb⟩
-    have htJ : t ∈ J := hIcc (Ico_subset_Icc_self htb)
-    have hcont : ContinuousAt γ t := (hγ.continuousOn.continuousWithinAt htJ).continuousAt
-      (hJ.mem_nhds htJ)
-    have hKt : γ t ∈ U ∩ {y | c ≤ g y} := hKU ▸ htK
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
-      (inter_mem (hJ.mem_nhds htJ) (hcont.preimage_mem_nhds (hU.mem_nhds hKt.1)))
-    filter_upwards [Ioo_mem_nhdsGT (show t < t + ε by linarith)] with u hu
-    have hsub : Icc t u ⊆ Metric.ball t ε := fun r hr ↦ by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hr.1, hr.2, hu.2]
-    have hmem (r : ℝ) (hr : r ∈ Icc t u) : r ∈ J ∧ γ r ∈ U := hball (hsub hr)
-    have hmono := (hγ.mono fun r hr ↦ (hmem r hr).1).monotoneOn_comp (convex_Icc t u)
-      (fun r hr ↦ hg _ (hmem r hr).2) (fun r hr ↦ hgv _ (hmem r (interior_subset hr)).2)
-      ⟨le_rfl, hu.1.le⟩ ⟨hu.1.le, le_rfl⟩ hu.1.le
-    rw [mem_preimage, hKU]
-    exact ⟨(hmem u ⟨hu.1.le, le_rfl⟩).2, hKt.2.trans hmono⟩
+  have h0 : (0 : ℝ) ∈ maximalIntegralCurveInterval v x :=
+    zero_mem_maximalIntegralCurveInterval hv.contMDiffAt
+  have hIcc : Icc 0 b ⊆ maximalIntegralCurveInterval v x :=
+    ordConnected_maximalIntegralCurveInterval.out h0 hb
+  exact ((isMIntegralCurveOn_maximalIntegralCurve hv).mono hIcc).mapsTo_Icc_of_eq_inter_setOf_le
+    hU hK hKU hg hgv (by rwa [maximalIntegralCurve_zero]) ⟨hb0, le_rfl⟩
 
 /-- The case of `exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le` where `v` is `C¹` on
 all of `M`, with the conclusion that the curve tends to a zero of `v` in `K`. -/
@@ -131,19 +151,14 @@ private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
   have hKsub : K ⊆ U := hKU ▸ inter_subset_left
   have hmono : MonotoneOn (g ∘ γ) (Ici 0) := hγ.monotoneOn_comp (convex_Ici 0)
     (fun t ht ↦ hg _ (hKsub (hmaps ht))) fun t ht ↦ hgv' _ (hKsub (hmaps (interior_subset ht)))
-  -- The cluster points of `γ` lie in `K`, and `g` takes there a value bounding it along `γ`.
+  -- The cluster points of `γ` lie in `K`, and `g` takes there the supremum of its values
+  -- along `γ`.
   have hclK (z : M) (hz : MapClusterPt z atTop γ) : z ∈ K :=
     hK.isClosed.mem_of_mapClusterPt hz (by
       filter_upwards [eventually_ge_atTop 0] with t ht using hmaps ht)
-  have hcl (z : M) (hz : MapClusterPt z atTop γ) : MapClusterPt (g z) atTop (g ∘ γ) :=
-    hz.continuousAt_comp (hg z (hKsub (hclK z hz))).continuousAt
-  have hle (z : M) (hz : MapClusterPt z atTop γ) (t : ℝ) (ht : 0 ≤ t) : g (γ t) ≤ g z :=
-    isClosed_Ici.mem_of_mapClusterPt (hcl z hz) (by
-      filter_upwards [eventually_ge_atTop t] with s hs using hmono ht (ht.trans hs) hs)
-  have hgz (z z' : M) (hz : MapClusterPt z atTop γ) (hz' : MapClusterPt z' atTop γ) :
-      g z ≤ g z' :=
-    isClosed_Iic.mem_of_mapClusterPt (hcl z hz) (by
-      filter_upwards [eventually_ge_atTop 0] with s hs using hle z' hz' s hs)
+  have hlub (z : M) (hz : MapClusterPt z atTop γ) : IsLUB ((fun t ↦ g (γ t)) '' Ici 0) (g z) :=
+    (hz.continuousAt_comp (hg z (hKsub (hclK z hz))).continuousAt).isLUB_image_Ici_of_monotoneOn
+      hmono
   -- Along the maximal curve through a cluster point `g` is constant near time `0`, since the
   -- points of that curve are cluster points too; so `dg(v)` vanishes there, and `v` with it.
   have hsub : {z | MapClusterPt z atTop γ} ⊆ K ∩ {y | v y = 0} := by
@@ -154,7 +169,7 @@ private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     have hconst : g ∘ maximalIntegralCurve v z =ᶠ[𝓝 0] fun _ ↦ g z := by
       filter_upwards [hJ] with s hs
       have hs' := TauCeti.mapClusterPt_atTop_maximalIntegralCurve hv hI hz hs
-      exact le_antisymm (hgz _ _ hs' hz) (hgz _ _ hz hs')
+      exact (hlub _ hs').unique (hlub _ hz)
     have hzU := hKsub (hclK z hz)
     have h0 := ((isMIntegralCurveOn_maximalIntegralCurve hv).isMIntegralCurveAt
       hJ).mfderiv_apply_eq_zero_of_eventuallyEq_const

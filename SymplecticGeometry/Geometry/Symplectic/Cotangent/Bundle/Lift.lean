@@ -5,17 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.DifferentialForm.Flow
-public import TauCeti.Geometry.Manifold.Flow.Related
 public import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
-public import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Classification
-public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Lift
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
-public import TauCeti.Topology.FiberBundle.Separation
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
-import TauCeti.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Liouville
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.ZeroSection
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold

@@ -87,6 +87,8 @@ In the other direction, for `a < a'` and any `c`, the map `y ↦ y + C (σ₁ y 
 smooth steps `σ₁` on `[a, a']` and `σ₂` on a long interval further right and `C = max 0 (c - a')`,
 is a smooth function with positive derivative that is the identity up to `a` and from some `b`
 on, and at least `c` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`).
+An interpolation `φ + u (ψ - φ)` of two functions with positive derivative, by a weight
+`0 ≤ u ≤ 1` with `u' (ψ - φ) ≥ 0`, has positive derivative too (`Real.deriv_add_mul_sub_pos`).
 
 For `p < q` and `κ > 0`, the step `x ↦ κ * smoothTransition ((x - p) / (q - p))` from `0` to `κ`
 is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive after `p`, and
@@ -620,6 +622,20 @@ theorem exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos {a a' : ℝ} (ha
     · rw [hσ₂0 (hcy.le.trans (le_max_right _ _))]
       have : c - a' ≤ C := le_max_right _ _
       linarith
+
+/-- An interpolation `φ + u (ψ - φ)` between two functions with positive derivative at `y` has
+positive derivative at `y` when `0 ≤ u y ≤ 1` and `u' y (ψ y - φ y) ≥ 0`: the derivative is
+`(1 - u y) φ' y + u y ψ' y + u' y (ψ y - φ y)`. -/
+theorem deriv_add_mul_sub_pos {φ ψ u : ℝ → ℝ} {y : ℝ} (hφ : DifferentiableAt ℝ φ y)
+    (hψ : DifferentiableAt ℝ ψ y) (hu : DifferentiableAt ℝ u y) (hφ' : 0 < deriv φ y)
+    (hψ' : 0 < deriv ψ y) (hu0 : 0 ≤ u y) (hu1 : u y ≤ 1)
+    (hu' : 0 ≤ deriv u y * (ψ y - φ y)) :
+    0 < deriv (fun y ↦ φ y + u y * (ψ y - φ y)) y := by
+  have hd : HasDerivAt (fun y ↦ φ y + u y * (ψ y - φ y))
+      (deriv φ y + (deriv u y * (ψ y - φ y) + u y * (deriv ψ y - deriv φ y))) y :=
+    hφ.hasDerivAt.add (hu.hasDerivAt.mul (hψ.hasDerivAt.sub hφ.hasDerivAt))
+  rw [hd.deriv]
+  nlinarith [mul_nonneg (sub_nonneg.2 hu1) hφ'.le, mul_nonneg hu0 hψ'.le]
 
 end Real
 

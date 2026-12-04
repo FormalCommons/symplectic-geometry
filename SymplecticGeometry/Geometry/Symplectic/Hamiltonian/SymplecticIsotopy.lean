@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Manifold.DifferentialForm.Flow
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Eulerian

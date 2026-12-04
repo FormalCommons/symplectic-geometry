@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
+import TauCeti.Topology.Order.Interval.Basic
 
 /-!
 # Maximal flows: integral curves, equivariance, translation
@@ -29,6 +30,12 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   integral curve, and for `t₀, t ∈ (a, b)` the maximal flow takes `γ t₀` to `γ t` in time
   `t - t₀`, from Tau Ceti's `IsMIntegralCurveOn.subset_maximalIntegralCurveInterval` and
   `IsMIntegralCurveOn.eqOn_maximalIntegralCurve`.
+* `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
+  times between `0` and `t` that lies in an open set extends to an open interval of times on
+  which the trajectory is defined and stays in that set.
+* `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
+  field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
+  `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
 * `IsMIntegralCurveOn.globalFlow_sub_eq`: for a complete field, an integral curve `γ` on a
   preconnected set `s` of times satisfies `γ t = φ_{t - t₀} (γ t₀)` for `t₀, t ∈ s`, also at
   endpoints of `s` where `γ` has only a one-sided derivative. The shifted flow line and `γ` are
@@ -59,6 +66,10 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   contains every level of `f` between `f x` and `f x + t`. Here the trajectory is not assumed to
   stay in `W`: the times near which `f` grows like time form an open subset of `[0, t]` (or
   `[t, 0]`) that is closed in it, so all of it, by connectedness.
+* `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`: for maps `τ` and `g` from
+  another manifold, the differential of `y ↦ φ (τ y) (g y)` is
+  `w ↦ dφ_{τ z} (dτ(w) • v + dg(w))`, by Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply`
+  and `TauCeti.mfderiv_flowOf_apply_self`. The field need not be complete.
 * `TauCeti.apply_flowOf_sub_eq`, `TauCeti.flowOf_sub_level_injective`,
   `TauCeti.range_flowOf_sub_level`: if moreover the field is complete and `W` contains the band
   `f⁻¹([a, b])`, the map `(x, s) ↦ φ_{s - a} x` from `{x // f x = a} × [a, b]` to `M` takes
@@ -116,6 +127,44 @@ theorem _root_.IsMIntegralCurveOn.flowOf_sub_eq [T2Space M] [IsManifold I 1 M]
   rw [flowOf_apply, (hγ.comp_add_Ioo t₀).eqOn_maximalIntegralCurve hv
     ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩ (by simp) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
   simp
+
+/-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
+a `C¹` field `v` is defined up to time `t` and lies in an open set `O` for the times between `0`
+and `t`, then it is defined and lies in `O` for all times of an open interval containing those
+times. -/
+theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {O : Set M} (hO : IsOpen O) {x : M} (ht : (t, x) ∈ flowDomain v)
+    (htO : MapsTo (fun s ↦ flowOf v s x) (uIcc 0 t) O) :
+    ∃ a b, uIcc 0 t ⊆ Ioo a b ∧ ∀ s ∈ Ioo a b, (s, x) ∈ flowDomain v ∧ flowOf v s x ∈ O := by
+  have hdom : IsOpen {s | (s, x) ∈ flowDomain v} := by
+    simpa only [mem_flowDomain, ofPred_mem_eq] using isOpen_maximalIntegralCurveInterval
+  have hS : IsOpen ({s | (s, x) ∈ flowDomain v} ∩ (fun s ↦ flowOf v s x) ⁻¹' O) :=
+    (isMIntegralCurveOn_flowOf hv x).continuousOn.isOpen_inter_preimage hdom hO
+  obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
+    fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
+  exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
+
+/-- **An integral curve of a field agreeing with `v` along a segment is a trajectory of `v`.**
+On a Hausdorff boundaryless manifold, let `γ` be an integral curve of a field `Y`, and `v` a `C¹`
+field equal to `Y` on an open set `U` that contains `γ s` for the times `s` between `0` and `t`.
+Then the maximal flow of `v` from `γ 0` is defined at time `t` and takes `γ 0` to `γ t`. Nothing
+is assumed of `Y` off `U`. -/
+theorem _root_.IsMIntegralCurve.flowOf_eq_of_eqOn [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {Y : (x : M) → TangentSpace I x} (hγ : IsMIntegralCurve γ Y) {U : Set M} (hU : IsOpen U)
+    (hYv : EqOn Y v U) (htU : MapsTo γ (uIcc 0 t) U) :
+    (t, γ 0) ∈ flowDomain v ∧ flowOf v t (γ 0) = γ t := by
+  obtain ⟨a, b, hsub, hab⟩ := (hU.preimage hγ.continuous).exists_Ioo_subset_of_uIcc_subset htU
+  have hγv : IsMIntegralCurveOn γ v (Ioo a b) := fun s hs ↦ by
+    rw [← hYv (hab hs)]
+    exact (hγ s).hasMFDerivWithinAt
+  have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
+  have ht : t ∈ Ioo a b := hsub right_mem_uIcc
+  have h₁ := hγv.sub_mem_flowDomain h0 ht
+  have h₂ := hγv.flowOf_sub_eq hv h0 ht
+  rw [sub_zero] at h₁ h₂
+  exact ⟨h₁, h₂⟩
 
 /-- **An integral curve on a preconnected set is a trajectory of the flow.** On a Hausdorff
 boundaryless manifold, if `γ` is an integral curve of a complete `C¹` vector field `v` on a
@@ -316,6 +365,20 @@ theorem apply_flowOf_eq_add_of_preimage_uIcc_subset
     rw [closure_singleton, mem_singleton_iff] at hr'
     exact hloc r (by linarith) hrt
   exact (hsub right_mem_uIcc).self_of_nhds
+
+/-- **The differential of a flow-out along a time function.** At a point `z` where `φ_{τ z}(g z)`
+is defined, the differential of `y ↦ φ_{τ y}(g y)` sends `w` to `dφ_{τ z}(dτ(w) • v + dg(w))`,
+since `dφ_{τ z}` carries `v (g z)` to `v (φ_{τ z}(g z))`. -/
+theorem mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply [CompleteSpace E]
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] {τ : N → ℝ}
+    {g : N → M} {z : N} (hτ : MDifferentiableAt J 𝓘(ℝ) τ z) (hg : MDifferentiableAt J I g z)
+    (hz : (τ z, g z) ∈ flowDomain v) (w : TangentSpace J z) :
+    mfderiv J I (fun y ↦ flowOf v (τ y) (g y)) z w =
+      mfderiv I I (flowOf v (τ z)) (g z) (mvfderiv J τ z w • v (g z) + mfderiv J I g z w) := by
+  rw [map_add, map_smul, mfderiv_flowOf_apply_self hv hz]
+  exact mfderiv_flowOf_comp_prodMk_apply hv hτ hg hz w
 
 section Band
 

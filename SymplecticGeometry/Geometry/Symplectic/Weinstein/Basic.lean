@@ -8,16 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
-public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Flow.Complete
-public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Examples.Sphere
-public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
-public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
@@ -30,7 +24,6 @@ import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
-import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Topology.Maps.Proper.Metric
 
 /-!
@@ -58,11 +51,17 @@ results that need it take.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
+* `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`: the case of an `h` with `h' > 0`
+  everywhere that is the identity outside a bounded interval, where both conditions hold.
 * `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, Y, g)` is a Weinstein structure
   for a smooth Liouville field `Y` that equals `X` off a compact set and a smooth `g` that equals
   `f` off a compact set, for which `Y` is gradient-like, and whose critical points in that set are
   nondegenerate or birth–death; properness off the compact set is `IsProperMap.congr_cocompact`,
   and completeness is `TauCeti.IsCompleteVectorField.of_eqOn_compl`.
+* `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl_of_eventuallyEq_comp`: the case of the
+  field `X` and a `g` that equals, near each of its critical points, a Weinstein function `h ∘ f`
+  with `h` strictly monotone and the identity off `(a, b)`; then the regular values of `f` outside
+  `(a, b)` are regular for `g`.
 * `SymplecticGeometry.IsWeinsteinStructure.of_forall_eventuallyEq`: a complete field and a
   function, within a uniform distance of `f`, that agree near each point with a Weinstein
   structure with the form `ω` make one with `ω`; each condition but completeness is local or
@@ -225,6 +224,21 @@ theorem comp (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ} (hh : ContDiff
   isGradientLike := hW.isGradientLike.comp (hW.isGeneralizedMorse.contMDiff.mdifferentiable
     (by simp)) (hh.of_le (by simp)) hpos
 
+/-- **Reparametrizing the function by a map equal to the identity off a bounded interval.** If
+`(ω, X, f)` is a Weinstein structure and `h : ℝ → ℝ` is smooth with positive derivative and equal
+to the identity on `(-∞, a]` and on `[b, ∞)`, then `(ω, X, h ∘ f)` is a Weinstein structure. -/
+theorem comp_of_eqOn_id (hW : IsWeinsteinStructure ω X f) {h : ℝ → ℝ}
+    (hh : ContDiff ℝ (⊤ : ℕ∞) h) (hh' : ∀ y, 0 < deriv h y) {a b : ℝ} (hha : EqOn h id (Iic a))
+    (hhb : EqOn h id (Ici b)) : IsWeinsteinStructure ω X (h ∘ f) := by
+  have hC : IsCompact (f ⁻¹' Icc a b) := hW.isProperMap.isCompact_preimage isCompact_Icc
+  refine hW.comp hh (fun x ↦ hh' (f x)) ?_
+    (hW.bddBelow.range_comp_left (strictMono_of_deriv_pos hh').monotone)
+  refine hW.isProperMap.congr_cocompact
+    (hh.continuous.comp hW.isGeneralizedMorse.contMDiff.continuous)
+    (Filter.eventuallyEq_of_mem hC.compl_mem_cocompact fun x hx ↦ ?_)
+  simp only [mem_compl_iff, mem_preimage, mem_Icc, not_and_or, not_le] at hx
+  exact hx.elim (fun hx ↦ hha hx.le) fun hx ↦ hhb hx.le
+
 /-- **Changing the field and the function of a Weinstein structure on compact sets.** Let
 `(ω, X, f)` be a Weinstein structure on a Hausdorff manifold. Let `Y` be a smooth Liouville field
 of `ω` equal to `X` off a compact set `L`, and `g` a smooth function equal to `f` off a compact
@@ -250,6 +264,39 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f)
     by_cases hxK : x ∈ K
     · exact .inl ⟨x, hxK, rfl⟩
     · exact .inr ⟨x, (hfg hxK).symm⟩
+
+open scoped Topology in
+/-- **Changing the function on a compact set, by reparametrizations near the critical points.**
+Let `(ω, X, f)` and `(ω, X, f₀)` be Weinstein structures on a Hausdorff manifold, and `g` a smooth
+function equal to `f₀` off a compact set, with `X` gradient-like for `g`. Suppose that near each
+critical point of `g`, `g = h ∘ f` for a strictly monotone `h` that is the identity off `(a, b)`
+and such that `(ω, X, h ∘ f)` is a Weinstein structure. Then `(ω, X, g)` is a Weinstein
+structure, and every regular value of `f` outside `(a, b)` is a regular value of `g`. -/
+theorem of_eqOn_compl_of_eventuallyEq_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
+    {f₀ : M → ℝ} (hW₀ : IsWeinsteinStructure ω X f₀) {g : M → ℝ} {K : Set M} (hK : IsCompact K)
+    (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g) (hgX : IsGradientLike g X) (hgf₀ : EqOn g f₀ Kᶜ)
+    {a b : ℝ} (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) g, ∃ h : ℝ → ℝ, StrictMono h ∧
+      (∀ y ∉ Ioo a b, h y = y) ∧ IsWeinsteinStructure ω X (h ∘ f) ∧ g =ᶠ[𝓝 x] h ∘ f) :
+    IsWeinsteinStructure ω X g ∧ ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a b →
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g c := by
+  refine ⟨hW₀.of_eqOn_compl hK isCompact_empty hW.contMDiff_field hW.isLiouvilleVectorField
+    (eqOn_refl _ _) hg hgX hgf₀ fun x _ hx ↦ ?_, fun c hc hcab ↦ ?_⟩
+  · -- Near a critical point, `g` is the Weinstein function `h ∘ f`.
+    obtain ⟨h, -, -, hWh, hgh⟩ := hcrit x hx
+    rcases hWh.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
+      (hgh.mem_criticalPoints_iff.1 hx) with hnd | hφ
+    · exact .inl (hnd.congr_of_eventuallyEq hgh.symm)
+    · exact .inr (hφ.some.nonempty_of_eventuallyEq hgh.symm)
+  · -- A critical point of `g` with value `c` is one of `f` with value `h⁻¹ c = c`.
+    rw [isRegularValue_iff_notMem_image_criticalPoints]
+    rintro ⟨x, hxc, hx⟩
+    obtain ⟨h, hhm, hhid, hWh, hgh⟩ := hcrit x hxc
+    have hcf : f x = c := hhm.injective <| by
+      rw [hhid c hcab, ← hx, hgh.eq_of_nhds, Function.comp_apply]
+    have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f :=
+      hW.isGradientLike.eq_zero_iff.1 (hWh.isGradientLike.eq_zero_iff.2
+        (hgh.mem_criticalPoints_iff.1 hxc))
+    exact (isRegularPoint_iff_notMem_criticalPoints.1 (hc.isRegularPoint hcf)) hxf
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein
 structure on `M` and `Φ : M' → M` is a diffeomorphism, then the pulled-back form `Φ^* ω`, the

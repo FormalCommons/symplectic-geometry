@@ -13523,10 +13523,14 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_modelSurround_implant`: let `φ` be
     smooth, strictly plurisubharmonic at every point of `{x | φ x ≤ 0}`,
     with `0` a regular value; let `ι` be a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
-    an open set containing `ι '' closedBall 0 1`. There are:
-    - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`, with the radial factor `τ`;
+    `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `C`
+    and `hC` be as in *The chart before the open set*. There are
+    `σ` and `Φ` as `exists_normalForm` gives them for `O = univ` and
+    `N = 8`, with `dΦ 0 (0, w) ∈ C`, and then, for every open set `U`
+    containing `ι '' closedBall 0 1` and every open set `U₁` containing
+    `ι '' sphere 0 1`:
+    - `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for `U ∩ U₁`,
+      with the radial factor `τ`;
       of their properties the statement keeps that `τ` is smooth,
       positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
       the sphere and preserves the open unit ball, that `ι ∘ σ` is
@@ -13541,12 +13545,12 @@ containing `ι '' closedBall 0 1`:
       `x ∉ W₁`, `θ'` between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and,
       at every point of `W₁`, `θ'` strictly plurisubharmonic and with
       nonzero differential;
-    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source` and
-      `Φ '' H γ' ⊆ U`;
+    - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source`,
+      `Φ '' H γ' ⊆ U`, `H γ ⊆ Φ.source` and `Φ '' H γ ⊆ U`;
     - `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` (row
       14d8) gives them for `Φ` and `γ`, with their smoothness, `Ψ = Ψst`
-      off `H γ` where `s ≤ 4`, the critical points of `Ψ` and
-      `Ψ = e ∘ Ψst` near the core;
+      off `H γ` where `s ≤ 4`, the critical points of `Ψ`, the two
+      signs of row 14d8g and `Ψ = e ∘ Ψst` near the core;
     - a smooth `f : M → ℝ`.
     They satisfy:
     - `f =ᶠ[𝓝 x] φ` for every `x ∉ W₀ ∪ Φ '' H γ'`;
@@ -13588,7 +13592,7 @@ containing `ι '' closedBall 0 1`:
 
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
-       for `O = univ`, `U` and `N = 8`, so that `Φ` has
+       for `O = univ`, `N = 8` and then `U ∩ U₁`, so that `Φ` has
        `IsHolomorphicToOrderAlongCore 8 Φ`. None of these depends on
        `γ`.
     2. `V₁`, `W₁` and `θ'` by
@@ -13824,8 +13828,9 @@ containing `ι '' closedBall 0 1`:
      `ι ∘ σ` in 14d18), with the same tangent images as `ι`, attached
      by `IsJOrthogonallyAttached.comp_linearIsometry`, and with the same
      image of `closedBall 0 1`, since `L` maps that ball onto the ball.
-  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L` and
-     `U` gives `f` and `h`. Put `ψ = h ∘ f`.
+  2. `exists_modelSurround_implant` (issue 14d20) for `φ`, `ι ∘ L`, a
+     complement `C` from `Submodule.exists_isCompl` and `U` gives `f`
+     and `h`. Put `ψ = h ∘ f`.
   3. The checks. `ψ` is smooth, and `h` has the properties that the
      statement asks. For `x ∉ U`, `x ∉ W₀ ∪ Φ '' H γ'`, since both sets
      lie in `U` (`W₀ ⊆ U ∩ Φ.target` by 14d19, `Φ '' H γ' ⊆ U` by
@@ -14105,9 +14110,10 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
-    does, and then, for every open `U ⊇ ι '' closedBall 0 1`, the rest
-    of its conclusions. Its steps 2–7 run after `U`, as now. Among the
-    properties of `Ψ` it keeps are the two signs of 14d8g.
+    does, and then, for every open `U ⊇ ι '' closedBall 0 1` and every
+    open `U₁ ⊇ ι '' sphere 0 1`, the rest of its conclusions, with
+    `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7 run after `U`, as now.
+    Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
@@ -14333,7 +14339,7 @@ core itself, rescaled, which is what makes it smooth there. Two rows:
   with no critical point of `f` in `f ⁻¹' Ico c' (f p)`:
 
   ```lean
-  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_sub_mul_norm_sq :
+  theorem IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq :
       ∃ (ι : F → M) (r : ℝ), IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι ∧ ι 0 = p ∧ 1 < r ∧
         ι '' ball 0 r ⊆ hW.flow.stableSet p ∧
         (∀ x ∈ ball (0 : F) r, f (ι x) = f p + (c - f p) * ‖x‖ ^ 2) ∧
@@ -15230,13 +15236,15 @@ is the identity, so `θ = fE` there, and the functions of the family are
 - **Row 19i3** (`Handle/Homotopy/Function.lean`):
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
-  gradient-like, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}` compact,
-  `c₁` and `c₂` regular for `θ`, `{f < a'} ⊆ R` with `θ = f` there, and
+  gradient-like on `{θ ≤ c₂}`, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}`
+  compact, `{f < a'} ⊆ R` with `θ = f` there, `θ > a` on `R` where
+  `f > a`, and
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
   homotopy `(ω, X, ft)` with `ft 0 = f`,
-  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft 1 = θ` near
+  `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
+  `f > a`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
-  outside `[a, c₄]` regular for every `ft t`, for some `c₄` it gives.
+  outside `(a, c₄)` regular for every `ft t`, for some `c₄` it gives.
   Expected size: 300 lines.
 
 *What the homotopy ends at.* The homotopy of issue 19 is that of steps
@@ -15247,10 +15255,12 @@ Stein structure of `θ = ψ' ∘ h` for the integrable structure `h^* J'`,
 and near the collar it is the lower Stein germ, with `θ = φ` and
 `h^* J' = J`. Its barriers: each step keeps every regular value of `φ`
 outside a bounded interval that it names (18d's and 18f5's thickenings,
-19i3's `[a, c₄]`), and the steps after 18d are fixed on
+19i3's `(a, c₄)`), and the steps after 18d are fixed on
 `{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
-`φ` below `-3 * ε` and above the largest of these bounds, which row 20
-can place by its choice of `ε` and `T`. 16d, Gray's theorem and
+`φ` below `-3 * ε` and above the largest of these bounds. These
+barriers serve the finitely many steps of issue 19, not row 20's
+induction (the bullet *The barriers*, under *Across one critical
+level*, and item 1 of #14119). 16d, Gray's theorem and
 Corollary 12.3 are not used across one critical level; row 20 needs no
 identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
 since the next step starts from the end structure (*Across one critical
@@ -16330,9 +16340,15 @@ these conclusions as follows.
   an open set, and on `K` its values lie in `(a, b')` for `b'` above the
   maximum of the family on the compact `unitInterval × K` and of `f` on
   `K`. So a regular barrier of `fun _ ↦ f` whose terms avoid `(a, b')`
-  is one of the homotopy, and the steps of row 20 glue by `.trans` at
-  such levels: `a` is chosen, `b'` is given (*Barriers*, under *Normal
-  forms of homotopies*).
+  is one of the homotopy. Finitely many homotopies, such as steps 1–9
+  below, glue by `.trans` at a level that is such a barrier for each of
+  them: `a` is chosen, `b'` is given (*Barriers*, under *Normal forms of
+  homotopies*). This does not reach row 20's induction, which has
+  infinitely many steps: nothing bounds `b'`, which can lie above the
+  next critical values of `f`, so after some step a level may be a
+  barrier of no later step, and nothing says that the steps stabilize
+  on compact sets. Row 20 needs the bound of the changes below `b`
+  (item 1 of #14119), which the statement above does not give.
 - *The next step.* Every critical point of `ft 1` is one of `f`, and
   those in `{ft 1 ≤ c}` are `p` and those below `l`; so `{ft 1 ≤ c}`
   is the lower Stein germ of the next step, for `ft 1` and `J'`, with
@@ -16447,8 +16463,129 @@ and `θ ≥ -2 * ε` where `fE ≥ -2 * ε`). The last holds because a point
 `{ψ' < -2 * ε} = {φ < -2 * ε}`, which is invariant under the backward
 flow of `S` and lies in `O`, so the orbit of length `T` that defines `h`
 stays where `E = S`. The critical points: 18d moves no zero of the field off `p` in its `U`, 18f5
-keeps the critical points, and 19i3 keeps the field. Steps 1–9 glue by
-`IsWeinsteinHomotopy.trans` at the barriers above.
+keeps the critical points, and 19i3 keeps the field. Steps 1–9, which
+are finitely many, glue by `IsWeinsteinHomotopy.trans` at the barriers
+above; this says nothing of the infinitely many steps of row 20.
+
+*Why steps 8 and 9 do not keep the changes below `b`.* In positive
+dimension, two facts show that some choice of `T`, `c₁` and `c₂` in
+these steps gives `∀ t, ft t '' K ⊆ Ioo a b` only if
+`vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}` for some `c₁` in
+`(f p, min c₀ b)`. No choice of `T` helps, and rows 19h5 and 19h6 give
+no such inequality, so the design as it stands has no route to the
+bound. (In dimension zero the constant homotopy gives it.)
+
+1. *The end function is forced.* Rows 19i2 and 19i3 leave the form and
+   the field at those of `E`. If, for one integrable structure, the
+   Stein structures of two functions `g` and `g'` have the same form and
+   field, their Liouville forms `ι_X ω = -d^c g = -d^c g'` agree, so
+   `d (g - g') ∘ J = 0`, and `g - g'` is locally constant. So the end
+   function on the Stein sublevel is `θ = ψ' ∘ h`, up to a constant,
+   and only the choices of `T`, `c₁` and `c₂` are left.
+2. *Volume.* Assume the bound, in positive dimension. Then `K` lies in
+   `{a < f < b}` (take `t = 0`), so the end structure equals `(ω, X, f)`
+   on an open set around `{f ≥ b}`. Every Weinstein structure is exact,
+   with primitive `ι_X ω`, since `ω` is closed and `L_X ω = ω`, and the
+   two primitives agree near `{f = b}`. As `{f ≤ b}` is compact with the
+   regular boundary `{f = b}`, Stokes gives it the same volume for the
+   end form `ωE` and for `ω`. The level `{f = b}` is not empty, since
+   each component of `M` that meets `{f ≤ b}` is noncompact (no closed
+   manifold of positive dimension has an exact symplectic form) and
+   `f` is proper, and near it `ft 1 = f > c₁`; so the sublevel
+   `{ft 1 ≤ c₁} = {θ ≤ c₁}` misses a nonempty open part of `{f < b}`.
+   By row 19i2, `h` maps `{θ ≤ c₁}` onto `{ψ' ≤ c₁}` with
+   `h^* λS = λE`, so it keeps the volume. Together:
+   `vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}`. The function `ψ'` and its
+   form come from rows 19h5 and 19h6, which give no such inequality,
+   and the left side does not depend on `T`, though it does depend on
+   `c₁`.
+
+So unless that inequality is proved, a design that keeps the changes
+below `b` changes the form or the field inside `{a < f < b}`, and not
+only the function as 19i3 does. Row 19's
+statement and steps stay as above until #14128 changes them.
+
+*What row 20 needs of one step, and the route of #14128 (#14209).*
+The book was not at hand for this paragraph either. The numbers
+Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
+homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
+Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
+#14209, and #14128 checks them against the book and records a
+difference in `ERRATA.md`.
+
+1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
+   sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
+   lower boundary and keeps the function, but it does not keep the top:
+   there the Liouville form ends at a constant multiple `r λ`, `r > 0`
+   (Proposition 13.12 (i), through Lemma 12.1 and Corollary 12.3 (iii)).
+   Each step is then extended over the rest of the manifold with the
+   same function and the same constant above `W_k` (Lemma 12.7 (i)).
+   So the deduction is the second alternative: it needs only that every
+   compact set is fixed by all steps after some index, which holds
+   since step `k + 1` is fixed near `W_k`. With the function fixed, the
+   regular values of the original function give the barrier that
+   `IsWeinsteinHomotopy.exists_isRegularBarrier` asks for at every time.
+2. *What the statement above gives.* (b) It gives the next step's
+   hypotheses only if `ft 1 = f` near the critical points above `b`,
+   which it does not say: `K` may contain them. (c) It gives barriers
+   only for finitely many steps (*The barriers* above). (a) It does not
+   give stabilization. Nor does item 1 of #14119 alone: the bands
+   `(a_k, b_k)` of successive steps overlap, since `a_{k+1} < c_k < b_k`,
+   so a point can be pushed up into the next band at every step and
+   leave every set that later steps fix. What gives (a), (b) and (c)
+   together is the conclusion of the book: for each `t`, `ft t = κ t ∘ f`
+   for an increasing diffeomorphism `κ t` of `ℝ`, smooth in `t`, with
+   `κ 0 = id` and `κ t = id` off `(a, b)`; the structure fixed near
+   `{f ≤ a}`; and `Xt t = X`, `ωt t = r t • ω` on `{f ≥ b}` for a
+   positive `r` with `r 0 = 1`. Sublevels of every `ft t` are then
+   sublevels of `f`, so the step after `p_k` can take its `a` above
+   `ft 1 (p_k)` and fixes `{f ≤ f p_k}` for good; above `b` the critical
+   points and values of `f` are kept; and `t ↦ κ t r`, for the regular
+   values `r` of `f`, is a regular barrier, time-dependent as
+   `IsRegularBarrier` allows. The two candidates of the issue are
+   weaker in (a) for the reason just given. Since `ωt` is not fixed off a
+   compact set, `IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`
+   no longer applies to whole steps; `.trans_of_isRegularValue` and
+   `.exists_fin_of_isRegularValue` still do, with `S = Ioo a b`.
+3. *The volume bound by choices in 19h5 and 19h6.* Not from the rows as
+   designed. As `c₁` decreases to `f p`, the left side tends to the
+   volume of `{ψ' ≤ f p}` for the Kähler form of `ψ'`. This contains
+   `{f < -2 * ε}`, and on the shell and along the handle it depends on
+   second derivatives of `ψ'` that neither row bounds. A thinner
+   surrounding makes the set smaller but not its volume for that form.
+   With the top fixed only up to `r`, Stokes multiplies the right side
+   by `r ^ n`, `2 * n` the real dimension, so the necessary condition
+   holds once `r` is large. That is why the route below needs no bound.
+4. *Another integrable structure.* Reason 2 uses `J'` only through `h`,
+   which carries `{θ ≤ c₁}` to `{ψ' ≤ c₁}`. For any other `J''` for
+   which the end form and field are Stein for some `g` on a sublevel
+   inside `{f < b}`, the volume argument gives nothing: with the top
+   fixed, that sublevel has less volume than `{f < b}` for the end form
+   anyway. But no row builds such
+   a `J''`: making the fixed form `ωE` Kähler for a new integrable
+   structure near the handle is the problem of the step itself. So it is
+   not a way out.
+
+*The route: (i), in the book's form.* Row 19 delivers the conclusion of
+point 2, with the Stein sublevel `{ft 1 ≤ c}` for some `c < b`. The
+Stein structure of `θ` is pulled back by a diffeomorphism that carries
+the sublevels of `κ 1 ∘ f` to those of `θ` (Lemma 9.29), and the result
+is joined to the given structure by a homotopy with fixed function
+(Gray's theorem, Theorem 6.23, and Corollary 12.3), so *Not used*
+changes in #14128, which also gives Lemma 9.29 a row unless the library
+has it. The top is handled by a new interpolation lemma that
+replaces Lemma 12.7 (i): on a regular collar `{c' ≤ f ≤ c''}` with
+`c < c' < c'' < b` and a path of Liouville forms `λ s` whose fields are
+gradient-like for `f`, with `χ` decreasing from `1` at `c'` to `0` at
+`c''` and `C` at least the supremum of `|B s / A s|`, where
+`A s = df ∧ λ s ∧ (dλ s) ^ (n - 1)` and
+`B s = df ∧ ∂_s λ s ∧ (dλ s) ^ (n - 1)` on the collar, the forms
+`exp (C t (1 - χ ∘ f)) • λ (t χ ∘ f)` are Liouville forms that join
+`λ t` below `c'` to `exp (C t) • λ 0` above `c''`. Their `n`-th power of
+`d` is a positive multiple of `(dλ s) ^ n - n t (χ' ∘ f) (C A s - B s)`,
+which is positive as `χ' ≤ 0`, and `df` is positive on their fields by
+the same computation. Option (iii) would only move this work into row
+20 and change #13652's design, so it is not taken.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
 with the list of where it agrees with what, are row 19k
@@ -16913,7 +17050,8 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   point, the reading of `u` has weak `∂̄` equal to the reading of `f`,
   against smooth test functions compactly supported in the chart's image
   of `Ω`, for Lebesgue measure. API: `mem_graph_weakDbar_iff`,
-  `isClosed_weakDbar` (convergence in `μ_ψ` gives convergence in `L¹` on
+  `isClosed_weakDbar` (in `Dbar/Closed.lean`; convergence in `μ_ψ` gives
+  convergence in `L¹` on
   compact sets of the charts, since the weight and the volume density
   are bounded above and below there), `dense_domain_weakDbar`
   (compactly supported smooth functions), `weakDbar_apply_of_contMDiffOn`
@@ -17010,7 +17148,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   on `frontier W`, `c` is half its minimum there, and
   `Ω = W ∩ {ρ < c}`. No total reality is used. Expected size: 250 lines.
 
-- `Geometry/Manifold/Complex/TotallyReal/AlmostHolomorphic.lean` (issue
+- `Geometry/Manifold/Complex/TotallyReal/GluedExtension.lean` (issue
   19e8): the almost holomorphic extension.
   `ContMDiffOn.exists_almostHolomorphic_extension`: for `φ` as in 19d3,
   `f : (ι → ℝ) → ℂ` smooth on `U`, `K ⊆ U` compact, `k : ℕ`, and
@@ -17018,7 +17156,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   critical Hessian positive off the tangent images of `φ` at the points
   of `φ '' K` (what
   `exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`
-  gives), there are an open `V ⊇ φ '' K`, `F₀ : M → ℂ` smooth on `V` and
+  gives), there are an open `V ⊇ φ '' K`, `F₀ : M → ℂ` smooth and
   `C` with `F₀ ∘ φ = f` on a neighbourhood of `K` and
   `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v` for
   `x ∈ V`. Proof: near each point of `φ '' K`, in a holomorphic chart,
@@ -17287,8 +17425,8 @@ asks that.
   diffeomorphism of real manifolds between it and `M`, whose differential
   carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
   integrability on a union of two open sets from integrability on each,
-  which steps 7 and 9 use; the structures
-  they glue come from the library's `SmoothAlmostComplexStructure.glue`.
+  which steps 7 and 9 use; the structures step 9 glues come from the
+  library's `SmoothAlmostComplexStructure.glue` (step 7 uses the Cayley cut-off).
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
   of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.
@@ -17427,7 +17565,7 @@ statements hold vacuously. `k = 0` is excluded: the unit section then
 gives `dβ = 0`, no primitive of `σ`, and `Z` may be empty.
 
 **Normalisation.** Write `c = (2 * π * k)⁻¹`. On the complement, the unit
-section `u = ‖s‖⁻¹ • s` (`contMDiff_inv_norm_smul_and_norm_eq_one`) has
+section `u = normalize s` (`contMDiff_normalize_and_norm_eq_one`) has
 `D_k u = (i β) • u` with `dβ = k F_α = -2πk σ`
 (`exists_powerConnection_eq_smul_of_norm_eq_one`,
 `mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`), so
@@ -18868,7 +19006,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
 | 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/SublevelDomain.lean` | 19e | 250 |
-| 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
+| 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean`, `Complex/TotallyReal/GluedExtension.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
 | 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 300 |

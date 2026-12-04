@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Convex
 
 /-!
 # The smoothed maximum of the identity and a function convex on a half-line
@@ -80,11 +81,8 @@ theorem ite_smoothedMax_eq_left (hδ : 0 < δ) (hg : ConvexOn ℝ (Ici c) g) (hc
     {x₀ x : ℝ} (hx₀ : g x₀ + δ ≤ x₀) (hx : x ≤ x₀) :
     (if c < x then smoothedMax δ x (g x) else x) = x := by
   split_ifs with hcx
-  · refine smoothedMax_eq_left hδ ?_
-    have h := (hg.sub (concaveOn_id (convex_Ici c))).le_max_of_mem_Icc self_mem_Ici
-      (mem_Ici.2 (hcx.le.trans hx)) ⟨hcx.le, hx⟩
-    simp only [Pi.sub_apply, id, le_max_iff] at h
-    rcases h with h | h <;> linarith
+  · exact eqOn_smoothedMax_id_of_convexOn hδ (hg.subset Icc_subset_Ici_self (convex_Icc _ _)) hc
+      hx₀ ⟨hcx.le, hx⟩
   · rfl
 
 /-- If `g` is convex on `[c, ∞)` with `g c + δ ≤ c` and `x₁ + δ ≤ g x₁` for some `x₁ > c`, then

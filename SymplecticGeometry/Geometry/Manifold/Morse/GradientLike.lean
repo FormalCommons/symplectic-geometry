@@ -27,8 +27,6 @@ import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
-import TauCeti.Dynamics.Flow.Lyapunov
-import TauCeti.Topology.OmegaLimit
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
@@ -66,7 +64,8 @@ structures are defined. It makes `f` increase strictly along `X` away from the c
 All names below are in the namespace `SymplecticGeometry`.
 
 * `IsGradientLike`: the predicate, with `isGradientLike_def`.
-* `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`.
+* `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`;
+  `IsGradientLike.mvfderiv_apply_pos_of_ne_zero`: the same wherever `X` does not vanish.
 * `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`:
   `df(X) > 0` at the points of `f⁻¹(s)`, for any set `s` of values such that `f` has no critical
   point in `f⁻¹(s)`.
@@ -76,8 +75,11 @@ All names below are in the namespace `SymplecticGeometry`.
   same on the level `f⁻¹(a)` when `f` has no critical point in a band `f⁻¹([a, c))` with `a < c`.
 * `IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
   This holds already where the inequality holds at the point itself
-  (`eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
-  gradient-like (`IsGradientLikeAt.eq_zero_iff`).
+  (`eq_zero_iff_mem_criticalPoints_of_mul_le`; there `df(X) > 0` off the critical points,
+  `mvfderiv_apply_pos_of_mul_le`), and near a point where `X` is
+  gradient-like (`IsGradientLikeAt.eq_zero_iff`), where also `df(X) ≥ 0`, positive off the
+  critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`), hence wherever `X` does
+  not vanish (`IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -132,17 +134,15 @@ All names below are in the namespace `SymplecticGeometry`.
   `f ∘ Φ = f'`. `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt` is the case of a
   field gradient-like everywhere, and `IsGradientLike.isGradientLikeAt_subtypeVal` that of the
   inclusion of an open subset.
-* `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
-  `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
-  are integral curves of `X`, the cluster points of an orbit at `+∞` and at `-∞` are critical
-  points of `f`.
+* `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits are
+  integral curves of `X`, the cluster points of an orbit at `-∞` are critical points of `f`.
 * `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`: when `f ⁻¹' Icc a b` is
   compact, the backward orbit of a point of `{f ≤ b}` either reaches `{f ≤ a}` or clusters at
   `-∞`, only at critical points in `f ⁻¹' Icc a b`.
-* `IsGradientLike.exists_mapClusterPt_atTop_of_isCompact` and
-  `IsGradientLike.exists_mem_stableSet_of_isCompact`: a forward orbit from `{a ≤ f}` that
-  stays in `{f ≤ b}` clusters at `+∞`, only at critical points in `f ⁻¹' Icc a b`, and lies in
-  the stable set of one of them when they are finitely many.
+* `IsGradientLike.mapsTo_flow_Ici_preimage_Icc`: a forward orbit from `{a ≤ f}` that stays in
+  `{f ≤ b}` stays in `f ⁻¹' Icc a b`. Such an orbit converges to a critical point when
+  `f ⁻¹' Icc a b` is compact with finitely many of them
+  (`IsGradientLike.exists_mem_stableSet_of_isCompact`, `Morse/TrappedOrbit.lean`).
 
 ## Implementation notes
 
@@ -194,12 +194,10 @@ neighbourhood `K` of `Φ y`, and the gluing by
 The limit points of the flow are treated for any flow `Φ : Flow ℝ M` whose orbits are integral
 curves of `X`, such as Tau Ceti's `TauCeti.globalFlow` of a complete field, without any symplectic
 structure. Since `f` increases along the orbits, `-f` is a Lyapunov function, so it is constant
-along the orbit of a cluster point, by Tau Ceti's `Flow.apply_flow_eq_of_mapClusterPt_of_antitone`
-in forward time and the library's `Flow.apply_flow_eq_of_mapClusterPt_atBot_of_antitone` in
-backward time; then `df(X) = 0` there, which makes the point critical. This follows the proof of
-the library's `TauCeti.mvfderiv_eq_zero_of_mapClusterPt_atBot_globalFlow`
-(`Morse/Core/Compression.lean`). The convergence of a forward orbit with finitely many cluster
-points is Tau Ceti's `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`.
+along the orbit of a cluster point at `-∞`, by the library's
+`Flow.apply_flow_eq_of_mapClusterPt_atBot_of_antitone`; then `df(X) = 0` there, which makes the
+point critical. This follows the proof of the library's
+`TauCeti.mvfderiv_eq_zero_of_mapClusterPt_atBot_globalFlow` (`Morse/Core/Compression.lean`).
 
 ## References
 
@@ -269,17 +267,26 @@ theorem eq_zero_iff_mem_criticalPoints_of_mul_le
     have := g.pos p (X p) hne
     nlinarith [sq_nonneg ‖mgradient 𝓘(ℝ, E) f p‖]
 
+/-- Under the inequality of `eq_zero_iff_mem_criticalPoints_of_mul_le` at a point `p` that is
+not critical for `f`, `df_p (X p) > 0`. -/
+theorem mvfderiv_apply_pos_of_mul_le
+    (g : RiemannianMetric (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) {c : ℝ} (hc : 0 < c) {p : M}
+    (h : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g⟩
+      c * (g.inner p (X p) (X p) + ‖mgradient 𝓘(ℝ, E) f p‖ ^ 2) ≤ mvfderiv 𝓘(ℝ, E) f p (X p))
+    (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f p (X p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g⟩
+  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f p‖ :=
+    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
+  have : 0 ≤ g.inner p (X p) (X p) := g.inner_self_nonneg p (X p)
+  exact lt_of_lt_of_le (by positivity) h
+
 namespace IsGradientLike
 
 /-- A gradient-like field increases `f` strictly at every point that is not critical for `f`. -/
 theorem mvfderiv_apply_pos (hX : IsGradientLike f X) {x : M}
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
   obtain ⟨g, δ, -, hδ, h⟩ := hX
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hgrad : 0 < ‖mgradient 𝓘(ℝ, E) f x‖ :=
-    norm_pos_iff.2 (by rwa [ne_eq, mgradient_eq_zero_iff, ← mem_criticalPoints])
-  have : 0 ≤ g.inner x (X x) (X x) := g.toRiemannianMetric.inner_self_nonneg x (X x)
-  exact lt_of_lt_of_le (by have := hδ x; positivity) (h x)
+  exact mvfderiv_apply_pos_of_mul_le g.toRiemannianMetric (hδ x) (h x) hx
 
 /-- A gradient-like field does not decrease `f`: `df(X) ≥ 0` at every point. -/
 theorem mvfderiv_apply_nonneg (hX : IsGradientLike f X) (x : M) :
@@ -315,6 +322,11 @@ theorem eq_zero_iff (hX : IsGradientLike f X) {x : M} :
     X x = 0 ↔ x ∈ criticalPoints 𝓘(ℝ, E) f := by
   obtain ⟨g, δ, -, hδ, h⟩ := hX
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric (hδ x) (h x)
+
+/-- A gradient-like field increases `f` strictly at every point where it does not vanish. -/
+theorem mvfderiv_apply_pos_of_ne_zero (hX : IsGradientLike f X) {x : M} (hx : X x ≠ 0) :
+    0 < mvfderiv 𝓘(ℝ, E) f x (X x) :=
+  hX.mvfderiv_apply_pos fun h ↦ hx (hX.eq_zero_iff.2 h)
 
 /-- Along an integral curve of a gradient-like field on a convex set `s` of times that meets no
 critical point of `f`, the function `f` is strictly increasing on `s`. -/
@@ -595,6 +607,25 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric hc
     (hg x (mem_of_mem_nhds hU))
+
+/-- If `X` is gradient-like for `f` near `x` and `x` is not a critical point of `f`, then
+`df_x (X x) > 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
+    (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
+  obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
+  exact mvfderiv_apply_pos_of_mul_le g.toRiemannianMetric hc (hg x (mem_of_mem_nhds hU)) hx
+
+/-- If `X` is gradient-like for `f` near `x` and `X x ≠ 0`, then `df_x (X x) > 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero {x : M} (h : IsGradientLikeAt f X x)
+    (hx : X x ≠ 0) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) :=
+  h.mvfderiv_apply_pos fun hc ↦ hx (h.eq_zero_iff.2 hc)
+
+/-- If `X` is gradient-like for `f` near `x`, then `df_x (X x) ≥ 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_nonneg {x : M} (h : IsGradientLikeAt f X x) :
+    0 ≤ mvfderiv 𝓘(ℝ, E) f x (X x) := by
+  by_cases hx : x ∈ criticalPoints 𝓘(ℝ, E) f
+  · simp [mem_criticalPoints.1 hx]
+  · exact (h.mvfderiv_apply_pos hx).le
 
 /-- The inequality of `IsGradientLike` at `y`, with the constant `δ` and with a bilinear
 form `s` on `T_y M` in place of the metric, put in a form that is convex in `s`: the bound
@@ -1356,36 +1387,25 @@ open Filter Topology
 
 variable {Φ : Flow ℝ M}
 
-namespace IsGradientLike
-
-/-- An integral curve of a gradient-like field along which `f` is constant near the time `t₀`
-passes at `t₀` through a critical point of `f`. -/
-theorem mem_criticalPoints_of_eventuallyEq_const (hX : IsGradientLike f X) {γ : ℝ → M}
-    {t₀ c : ℝ} (hγ : IsMIntegralCurveAt γ X t₀) (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t₀))
-    (hfγ : f ∘ γ =ᶠ[𝓝 t₀] fun _ ↦ c) : γ t₀ ∈ criticalPoints 𝓘(ℝ, E) f := by
+/-- An integral curve of a field that is gradient-like for `f` near `γ t₀`, along which `f` is
+constant near the time `t₀`, passes at `t₀` through a critical point of `f`. -/
+theorem IsGradientLikeAt.mem_criticalPoints_of_eventuallyEq_const {γ : ℝ → M} {t₀ c : ℝ}
+    (hX : IsGradientLikeAt f X (γ t₀)) (hγ : IsMIntegralCurveAt γ X t₀)
+    (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t₀)) (hfγ : f ∘ γ =ᶠ[𝓝 t₀] fun _ ↦ c) :
+    γ t₀ ∈ criticalPoints 𝓘(ℝ, E) f := by
   by_contra h
-  have := (hX.mvfderiv_apply_pos h).ne'
-  rw [mvfderiv_apply_eq_mfderiv_apply] at this
-  exact this (hγ.mfderiv_apply_eq_zero_of_eventuallyEq_const hf hfγ)
+  exact (hX.mvfderiv_apply_pos h).ne' <| (mvfderiv_apply_eq_mfderiv_apply ..).trans <|
+    hγ.mfderiv_apply_eq_zero_of_eventuallyEq_const hf hfγ
+
+namespace IsGradientLike
 
 /-- A point along whose orbit `f` is constant is a critical point of `f`. -/
 theorem mem_criticalPoints_of_forall_flow_apply_eq (hX : IsGradientLike f X) {z : M}
     (hz' : IsMIntegralCurve (fun t ↦ Φ t z) X) (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f z)
     (hz : ∀ t, f (Φ t z) = f z) : z ∈ criticalPoints 𝓘(ℝ, E) f := by
-  have h := hX.mem_criticalPoints_of_eventuallyEq_const (hz'.isMIntegralCurveAt 0)
-    (c := f z) (by simpa only [Flow.map_zero_apply] using hf) (.of_forall hz)
+  have h := (hX.isGradientLikeAt _).mem_criticalPoints_of_eventuallyEq_const
+    (hz'.isMIntegralCurveAt 0) (by simpa only [Flow.map_zero_apply] using hf) (.of_forall hz)
   rwa [Flow.map_zero_apply] at h
-
-/-- **Forward limit points of a gradient-like flow are critical.** If `Φ` is a flow of a
-gradient-like field `X` for a differentiable `f`, every cluster point at `+∞` of an orbit of `Φ`
-is a critical point of `f`. -/
-theorem mem_criticalPoints_of_mapClusterPt_atTop (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {x z : M} (hz : MapClusterPt z atTop fun t ↦ Φ t x) : z ∈ criticalPoints 𝓘(ℝ, E) f :=
-  hX.mem_criticalPoints_of_forall_flow_apply_eq (hΦ z) (hf z) fun t ↦ neg_inj.1 <|
-    Flow.apply_flow_eq_of_mapClusterPt_of_antitone (g := -f)
-      (fun _ _ h ↦ neg_le_neg (hX.monotone_comp (hΦ x) (fun _ ↦ hf _) h))
-      hf.continuous.neg hz t
 
 /-- **Backward limit points of a gradient-like flow are critical.** If `Φ` is a flow of a
 gradient-like field `X` for a differentiable `f`, every cluster point at `-∞` of an orbit of `Φ`
@@ -1429,40 +1449,6 @@ theorem mapsTo_flow_Ici_preimage_Icc (hX : IsGradientLike f X) {x : M}
   exact hx.trans (by
     simpa only [Function.comp_apply, Flow.map_zero_apply] using hX.monotone_comp hx' hf ht),
     hb t ht⟩
-
-/-- **Forward orbits in a compact region of a gradient-like flow.** Let `Φ` be a flow of a
-gradient-like field `X` for a differentiable `f`, and `a, b` reals with `f ⁻¹' Icc a b` compact.
-If `a ≤ f x` and `f (Φ t x) ≤ b` for all `t ≥ 0`, then the forward orbit of `x` has a cluster
-point at `+∞`, and every such cluster point is a critical point of `f` in `f ⁻¹' Icc a b`. -/
-theorem exists_mapClusterPt_atTop_of_isCompact (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b)) {x : M} (hx : a ≤ f x)
-    (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
-    (∃ z, MapClusterPt z atTop fun t ↦ Φ t x) ∧ ∀ z, MapClusterPt z atTop (fun t ↦ Φ t x) →
-      z ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b := by
-  have hmem : ∀ᶠ t in atTop, Φ t x ∈ f ⁻¹' Icc a b :=
-    (eventually_ge_atTop 0).mono fun t ht ↦
-      hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
-  obtain ⟨z, -, hz⟩ := hK.exists_mapClusterPt_of_frequently hmem.frequently
-  exact ⟨⟨z, hz⟩, fun z hz ↦ ⟨hX.mem_criticalPoints_of_mapClusterPt_atTop hΦ hf hz,
-    (isClosed_Icc.preimage hf.continuous).mem_of_mapClusterPt hz hmem⟩⟩
-
-/-- **Forward orbits in a compact region tend to a critical point.** Let `Φ` be a flow of a
-gradient-like field `X` for a differentiable `f` on a Hausdorff manifold, and `a, b` reals such
-that `f ⁻¹' Icc a b` is compact and contains finitely many critical points of `f`. If `a ≤ f x`
-and `f (Φ t x) ≤ b` for all `t ≥ 0`, then `x` lies in the stable set of one of these critical
-points. -/
-theorem exists_mem_stableSet_of_isCompact [T2Space M] (hX : IsGradientLike f X)
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b))
-    (hfin : (criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b).Finite) {x : M} (hx : a ≤ f x)
-    (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
-    ∃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b, x ∈ Φ.stableSet p := by
-  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atTop_of_setOf_mapClusterPt_subset hK
-    (Φ.continuous_eval_const x).continuousOn
-    (hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb) hfin
-    (hX.exists_mapClusterPt_atTop_of_isCompact hΦ hf hK hx hb).2
-  exact ⟨p, hp, Flow.mem_stableSet.2 hlim⟩
 
 end IsGradientLike
 

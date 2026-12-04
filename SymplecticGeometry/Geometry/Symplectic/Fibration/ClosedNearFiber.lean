@@ -8,9 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCurvature
-import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LocalClosedForm
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 
 /-!

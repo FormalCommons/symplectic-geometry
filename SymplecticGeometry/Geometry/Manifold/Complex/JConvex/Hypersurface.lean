@@ -435,7 +435,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
   set O := interior {x : M | IsManifoldStrictlyPlurisubharmonicAt E (g ∘ ℓ ∘ Φ.symm) x}
   obtain ⟨τ, hτ, hτO⟩ := hH.exists_pos_forall_mem_of_norm_le hℓ.continuous.continuousOn
     continuousOn_id
-      (Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source (isOpen_interior (s := _)))
+      (Φ.isOpen_inter_preimage (isOpen_interior (s := _)))
     fun p hp h0 ↦ ⟨hHΦ hp, mem_interior_iff_mem_nhds.2 ((hg _ ⟨p, ⟨hp, h0⟩, rfl⟩).eventually
       (hcomp (hgs.comp hℓ) (hKt _ ⟨p, ⟨hp, h0⟩, rfl⟩)))⟩
   refine ⟨C + 1, hA, τ, hτ, fun p hp hpτ ↦ ?_⟩

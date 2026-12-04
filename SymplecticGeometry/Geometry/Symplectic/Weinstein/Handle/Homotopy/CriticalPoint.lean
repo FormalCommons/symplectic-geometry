@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import TauCeti.Geometry.Symplectic.Orientation
@@ -28,15 +25,11 @@ import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
-import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Geometry.Manifold.Morse.Hessian
-import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Liouville.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Weinstein structures near a critical point
@@ -575,7 +568,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   obtain ⟨S, hSσ, hSo, hpS⟩ := mem_nhds_iff.1 hσ
   set V : TopologicalSpace.Opens M :=
     ⟨U ∩ (e.source ∩ e ⁻¹' S) ∩ f ⁻¹' Ioo (f p - ε) (f p + ε),
-      (U.isOpen.inter (e.continuousOn.isOpen_inter_preimage e.open_source hSo)).inter
+      (U.isOpen.inter (e.isOpen_inter_preimage hSo)).inter
         (isOpen_Ioo.preimage hfc.continuous)⟩
   have hpV : p ∈ V := ⟨⟨hp, hpe, hpS⟩, by simp [hε]⟩
   have hVU : (V : Set M) ⊆ U := fun x hx ↦ hx.1.1
