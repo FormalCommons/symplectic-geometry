@@ -43,6 +43,16 @@ into a manifold with finite-dimensional model, every point of the image has an o
 neighbourhood carrying such a function
 (`Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`).
 
+More generally, for a `C^n` family `Q : E → F →L[ℝ] F →L[ℝ] ℝ` of bilinear forms on the
+complement, the *normal quadratic* `g p = ½ Q (s p) (y p) (y p)`, with tangential coordinate
+`s p = (L⁻¹ (ψ p)).1` and normal coordinate `y p = (L⁻¹ (ψ p)).2`, is `C^n` on the source of `ψ`
+and vanishes at each `f y'` with `y'` in the source of `φ`; for `n ≥ 1` these points are critical,
+and for `n ≥ 2` the critical Hessian there is the symmetrization of
+`(u, w) ↦ Q (s (f y')) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`, which is that form itself when
+`Q (s (f y'))` is symmetric. Since `y` vanishes at `f y'`, the derivative of `Q` along `s` drops
+out of the Hessian (`fderiv_fderiv_bilin_apply_of_eq_zero`). The squared normal coordinate is
+not restated as a special case.
+
 The set-level statement follows the proof of Tau Ceti's
 `TauCeti.exists_contMDiffOn_isSliceChart_of_isEmbedding_of_isImmersionAtOfComplement`, but
 concludes in the coordinates `h.equiv.symm (h.codChart.extend J p)` of `ψ`, with
@@ -69,6 +79,12 @@ on the chart are `TauCeti.mem_criticalPoints_norm_sq_of_eq_zero` and
   `Manifold.IsImmersionAtOfComplement.criticalHessian_norm_sq_snd_apply` and
   `Manifold.IsImmersionAtOfComplement.criticalHessian_norm_sq_snd_pos`: smoothness, critical
   points and the critical Hessian of the squared normal coordinate.
+* `Manifold.IsImmersionAtOfComplement.contMDiffOn_bilin_snd`,
+  `Manifold.IsImmersionAtOfComplement.bilin_snd_eq_zero`,
+  `Manifold.IsImmersionAtOfComplement.mem_criticalPoints_bilin_snd`,
+  `Manifold.IsImmersionAtOfComplement.criticalHessian_bilin_snd_apply` and
+  `Manifold.IsImmersionAtOfComplement.criticalHessian_bilin_snd_apply_of_symm`: the same for a
+  normal quadratic.
 * `Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`: these facts, collected for
   a `C^n` embedding near a point of its image.
 
@@ -77,6 +93,8 @@ on the chart are `TauCeti.mem_criticalPoints_norm_sq_of_eq_zero` and
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
   Chapter 5 (slice charts of embedded submanifolds).
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Springer GTM 33 (1976), Chapter 1.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  AMS Colloquium Publications 59 (2012), proof of Lemma 8.7 (the normal quadratic).
 -/
 
 public section

@@ -38,6 +38,8 @@ multiplied by a value of `A` or `B` at `x`. The proof applies Tau Ceti's product
   `‖fderiv 𝕜 (fun y ↦ c y v) x‖ ≤ ‖fderiv 𝕜 c x‖ * ‖v‖`.
 * `DifferentiableAt.fderiv_clm_apply_const_apply`: for `c` into `𝕜`-linear maps, differentiable
   over `𝕜'`, the `𝕜'`-derivative of `y ↦ c y v` in the direction `a` is `Dc(x) a v`.
+* `fderiv_bilin_eq_zero_of_eq_zero`: the derivative of `y ↦ c y (A y) (B y)` vanishes at a
+  common zero of `A` and `B`.
 * `fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of `y ↦ c y (A y) (B y)` at a
   common zero of `A` and `B`.
 -/
