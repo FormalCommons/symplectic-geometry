@@ -314,11 +314,11 @@ theorem coeFn_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x
 /-- For a measure finite on compact sets, the class `ofSmoothForm` of a compactly supported
 smooth form is its class `complexCompactlySupportedForms.toComplexL2Form`. -/
 theorem ofSmoothForm_eq_toComplexL2Form [IsFiniteMeasureOnCompacts μ] (hK : IsCompact K)
-    (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0)
-    (hβc : β ∈ complexCompactlySupportedForms I M k) :
-    ofSmoothForm μ hK hKμ hβ = complexCompactlySupportedForms.toComplexL2Form I M k μ ⟨β, hβc⟩ :=
+    (hβ : ∀ x ∉ K, β.val x = 0) (hβc : β ∈ complexCompactlySupportedForms I M k) :
+    ofSmoothForm μ hK hK.measure_lt_top.ne hβ =
+      complexCompactlySupportedForms.toComplexL2Form I M k μ ⟨β, hβc⟩ :=
   (TauCeti.LpSection.ext_iff _ _).2 <| by
-    filter_upwards [coeFn_ofSmoothForm hK hKμ hβ,
+    filter_upwards [coeFn_ofSmoothForm hK hK.measure_lt_top.ne hβ,
       complexCompactlySupportedForms.coeFn_toComplexL2Form (μ := μ) ⟨β, hβc⟩] with x h₁ h₂
     rw [h₁, h₂]
 
