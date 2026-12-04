@@ -108,8 +108,8 @@ theorem apply_flow_eq_of_mapClusterPt_of_monotoneOn {a : ℝ}
     (hg : ∀ z, MapClusterPt z atTop (fun t ↦ φ t y) → ContinuousAt g z)
     (hx : MapClusterPt x atTop fun t ↦ φ t y) (t : ℝ) : g (φ t x) = g x :=
   have hxt := mapClusterPt_atTop_flow hx t
-  (hxt.isLUB_image_Ici_of_monotoneOn hmono (hg _ hxt)).unique
-    (hx.isLUB_image_Ici_of_monotoneOn hmono (hg _ hx))
+  ((hxt.continuousAt_comp (hg _ hxt)).isLUB_image_Ici_of_monotoneOn hmono).unique
+    ((hx.continuousAt_comp (hg _ hx)).isLUB_image_Ici_of_monotoneOn hmono)
 
 /-- **Backward orbits of points of an ω-limit set.** Let `S` be a compact subset of a Hausdorff
 space, mapped into itself by `φ t` for `t ≥ 0`, and `g` a continuous function antitone along the
