@@ -98,9 +98,9 @@ from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core. Near t
 * `SymplecticGeometry.exists_modelSurround_comp_modelChart_symm`: for `Φ` holomorphic to order
   `N ≥ 8` along the core and every small `γ`, a smooth function `Ψ` on `ℂᵏ × ℂᵐ` and a convex
   increasing `g` such that `g ∘ Ψ ∘ Φ⁻¹` is strictly plurisubharmonic on the part `Ψ ≤ -1` of
-  the handle, `Ψ` is `Ψst` off the bend and a reparametrization of `Ψst` near the axis, `-1` is
-  a regular value of `Ψ` where `s ≤ 4`, the origin is its only critical point with `Ψ ≤ -1` in
-  the handle, and the core lies in `Ψ < -1`. The margin `c γ⁶` of the leaf is carried to `M` by
+  the handle, `Ψ` is `Ψst` off the bend and a reparametrization of `Ψst` near the axis, the
+  origin is its only critical point with `Ψ ≤ -1` in the handle, and the core lies in
+  `Ψ < -1`. The margin `c γ⁶` of the leaf is carried to `M` by
   `SymplecticGeometry.isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`,
   and the convex function `g₀ = κ + l exp (A y)` of the level is chosen on `M`, after `Φ` and
   `γ`.
@@ -701,7 +701,6 @@ that for `0 < γ < γ₀` the handle `H γ = {p | t p ≤ γ² ∧ s p ≤ (1 + 
 that, with `Ψst = modelHandle k m 1 64` and `(s, t) = shape p`:
 * `g ∘ Ψ ∘ Φ⁻¹` is strictly plurisubharmonic at `Φ p` for every `p ∈ H γ` with `Ψ p ≤ -1`;
 * `Ψ = Ψst` where `s ≤ 4` and `γ² ≤ t` or `(1 + γ)² ≤ s`;
-* the differential of `Ψ` does not vanish where `s ≤ 4` and `Ψ = -1`;
 * the only critical point of `Ψ` in `H γ` at which `Ψ ≤ -1` is `0`;
 * `Ψ < -1` on the image of the closed unit ball under `modelDisc k m`;
 * there are a smooth `e` with `e' > 0` and `t₀ > 0` such that `Ψ = e ∘ Ψst` where `s ≤ 4` and
@@ -720,7 +719,6 @@ theorem exists_modelSurround_comp_modelChart_symm [FiniteDimensional ℂ E]
           IsManifoldStrictlyPlurisubharmonicAt E (g ∘ Ψ ∘ Φ.symm) (Φ p)) ∧
         (∀ p, (shape p).1 ≤ 4 → γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1 →
           Ψ p = modelHandle k m 1 64 p) ∧
-        (∀ p, (shape p).1 ≤ 4 → Ψ p = -1 → fderiv ℝ Ψ p ≠ 0) ∧
         (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
           fderiv ℝ Ψ p = 0 → p = 0) ∧
         (∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, Ψ (modelDisc k m x) < -1) ∧
@@ -789,7 +787,6 @@ theorem exists_modelSurround_comp_modelChart_symm [FiniteDimensional ℂ E]
   refine ⟨⇑e.symm ∘ F, e, hes.comp (contDiff_bentSurroundMax hγ' hg₀s), hed,
     fun y ↦ one_pos.trans_le (h1 y), h2, fun p ht hs hp ↦ ?_,
     fun p hs hp ↦ symm_bentSurroundMax_eq_modelHandle hγ' hg₀m.monotone hg₀τ he hs hp,
-    fun p _ hp ↦ fderiv_symm_bentSurroundMax_ne_zero hγ' hτ0 hg₀D hg₀d hg₀0 he hes'' hp,
     fun p _ hs hp hd ↦ eq_zero_of_fderiv_symm_bentSurroundMax_eq_zero hγ' hτ0
       (by nlinarith) hg₀D hg₀d hg₀τ hg₀0 he hes'' (hs4 hs) hp hd,
     fun x _ ↦ symm_bentSurroundMax_modelDisc_lt_neg_one hγ' hτ0 hg₀m hg₀0 he x,
