@@ -544,15 +544,21 @@ theorem fderiv_shape_snd_apply (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpa
   rw [shape_snd_eq, ((HasFDerivAt.sum fun j _ ↦ h j).add h₂).fderiv]
   simp [coordCLM_apply, PiLp.inner_apply, Complex.re_sum, Finset.mul_sum, mul_add, mul_assoc]
 
+/-- On `p` itself, the differentials of `s` and `t` at `p` take the values `2 s` and `2 t`. -/
+theorem fderiv_shape_apply_self (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (fderiv ℝ (fun q ↦ (shape q).1) p p, fderiv ℝ (fun q ↦ (shape q).2) p p) =
+      (2 * (shape p).1, 2 * (shape p).2) := by
+  rw [fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst, shape_snd,
+    ← RCLike.re_to_complex, inner_self_eq_norm_sq]
+  simp only [← sq]
+
 /-- The differential of `t = |y|² + |w|²` at `p` is nonzero where `t p ≠ 0`: it takes the value
 `2 t p` on `p`. -/
 theorem fderiv_shape_snd_ne_zero {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hp : (shape p).2 ≠ 0) : fderiv ℝ (fun q ↦ (shape q).2) p ≠ 0 := by
   intro h0
-  have h := fderiv_shape_snd_apply p p
-  rw [h0, zero_apply, ← RCLike.re_to_complex, inner_self_eq_norm_sq] at h
-  have ht := shape_snd p
-  simp only [← sq] at h
+  have h := (Prod.mk.inj (fderiv_shape_apply_self p)).2
+  rw [h0, zero_apply] at h
   exact hp (by linarith)
 
 /-- The differential of `shape` at `p` is the pair of the differentials of `s` and of `t`. -/
@@ -593,10 +599,8 @@ theorem fderiv_shape_apply_sub_modelDisc_modelDiscProj
       fderiv ℝ (fun q ↦ (shape q).2) p (p - modelDisc k m (modelDiscProj k m p))) =
       (0, 2 * (shape p).2) := by
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj (fderiv_shape_apply_modelDisc_modelDiscProj p)
-  rw [map_sub, map_sub, h₁, h₂, fderiv_shape_fst_apply, fderiv_shape_snd_apply, shape_fst,
-    shape_snd]
-  simp [← sq]
-  norm_cast
+  obtain ⟨h₃, h₄⟩ := Prod.mk.inj (fderiv_shape_apply_self p)
+  rw [map_sub, map_sub, h₁, h₂, h₃, h₄, sub_self, sub_zero]
 
 /-- Over a point with `t > 0`, the differential of `H ∘ shape` does not vanish where `∂H/∂t` does
 not: on `p` and on its real part `ι₀ (π₀ p)` the derivative `ds` takes the same value and `dt`
@@ -610,15 +614,8 @@ theorem fderiv_comp_shape_ne_zero {H : ℝ × ℝ → ℝ}
   have h2 := fderiv_comp_shape_apply hH (modelDisc k m (modelDiscProj k m p))
   rw [h0, zero_apply, fderiv_shape_apply_modelDisc_modelDiscProj,
     ContinuousLinearMap.apply_mk_eq_smul_add_smul, zero_smul, add_zero, smul_eq_mul] at h2
-  rw [h0, zero_apply, fderiv_shape_fst_apply, fderiv_shape_snd_apply,
-    ContinuousLinearMap.apply_mk_eq_smul_add_smul, smul_eq_mul, smul_eq_mul] at h1
-  have hts : ∑ j, (p.1 j).im * (p.1 j).im + (inner ℂ p.2 p.2).re = (shape p).2 := by
-    rw [shape_snd, ← RCLike.re_to_complex, inner_self_eq_norm_sq]
-    simp only [← sq]
-  have hss : 2 * ∑ j, (p.1 j).re * (p.1 j).re = 2 * (shape p).1 := by
-    rw [shape_fst]
-    simp only [← sq]
-  rw [hts, hss] at h1
+  rw [h0, zero_apply, fderiv_shape_apply_self, ContinuousLinearMap.apply_mk_eq_smul_add_smul,
+    smul_eq_mul, smul_eq_mul] at h1
   exact hHt (by nlinarith)
 
 /-- Over a point with `s > 0`, the differential of `H ∘ shape` does not vanish where `∂H/∂s` does

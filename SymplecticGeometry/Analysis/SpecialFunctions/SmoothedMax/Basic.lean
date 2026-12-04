@@ -31,11 +31,14 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   (`hasFDerivAt_smoothedMax_weighted`, with the weight in `[0, 1]` by
   `one_add_smoothedSign_div_two_mem_Icc`), which in each direction is at least the smaller of the
   two derivatives (`min_le_fderiv_smoothedMax_apply`, `fderiv_smoothedMax_apply_pos`) and at
-  most the larger (`fderiv_smoothedMax_apply_le_max`, `fderiv_smoothedMax_apply_nonpos`), from which
-  follow the first and second derivatives
-  `hasDerivAt_smoothedMax`, `deriv_smoothedMax` and `iteratedDeriv_two_smoothedMax` of the
-  smoothed maximum of two functions of one variable (the second one nonnegative where theirs
-  are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least the smaller of theirs,
+  most the larger (`fderiv_smoothedMax_apply_le_max`, `fderiv_smoothedMax_apply_nonpos`), which
+  give the signs of the partial derivatives of `smoothedMax δ (a t - s) (g (H (s, t)))` in the
+  plane of `(s, t)` (`fderiv_smoothedMax_mul_snd_sub_fst_apply_one_zero_nonpos`,
+  `fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos`), and from which follow the first and
+  second derivatives `hasDerivAt_smoothedMax`, `deriv_smoothedMax` and
+  `iteratedDeriv_two_smoothedMax` of the smoothed maximum of two functions of one variable (the
+  second one nonnegative where theirs are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least
+  the smaller of theirs,
   `min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax`), the first one also as a weighted
   average (`hasDerivAt_smoothedMax_weighted`, `deriv_smoothedMax_weighted`), the bounds
   `min_deriv_le_deriv_smoothedMax` and `deriv_smoothedMax_le_max`, its positivity where the
@@ -273,6 +276,28 @@ theorem fderiv_smoothedMax_apply_nonpos {E : Type*} [NormedAddCommGroup E] [Norm
     (hg : HasFDerivAt g g' x) (hf' : f' v ≤ 0) (hg' : g' v ≤ 0) :
     fderiv ℝ (fun y ↦ smoothedMax δ (f y) (g y)) x v ≤ 0 :=
   (fderiv_smoothedMax_apply_le_max hf hg v).trans (max_le hf' hg')
+
+/-- In the plane of the coordinates `q = (s, t)`, the smoothed maximum of `a t - s` and
+`g (H q)` does not increase in `s` at `q` if `g` is differentiable at `H q` with `0 ≤ g' (H q)`
+and `H` is differentiable at `q` with `∂H/∂s ≤ 0` there. -/
+theorem fderiv_smoothedMax_mul_snd_sub_fst_apply_one_zero_nonpos {a : ℝ} {g : ℝ → ℝ}
+    {H : ℝ × ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g (H q)) (hH : DifferentiableAt ℝ H q)
+    (hg' : 0 ≤ deriv g (H q)) (hHs : fderiv ℝ H q (1, 0) ≤ 0) :
+    fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax δ (a * q.2 - q.1) (g (H q))) q (1, 0) ≤ 0 := by
+  refine fderiv_smoothedMax_apply_nonpos ((hasFDerivAt_snd.const_mul a).sub hasFDerivAt_fst)
+    (hg.hasDerivAt.comp_hasFDerivAt q hH.hasFDerivAt) (by simp) ?_
+  simpa only [smul_apply, smul_eq_mul] using mul_nonpos_of_nonneg_of_nonpos hg' hHs
+
+/-- In the plane of the coordinates `q = (s, t)`, the smoothed maximum of `a t - s` and
+`g (H q)` increases in `t` at `q` if `0 < a`, `g` is differentiable at `H q` with
+`0 < g' (H q)`, and `H` is differentiable at `q` with `0 < ∂H/∂t` there. -/
+theorem fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos {a : ℝ} {g : ℝ → ℝ}
+    {H : ℝ × ℝ → ℝ} {q : ℝ × ℝ} (ha : 0 < a) (hg : DifferentiableAt ℝ g (H q))
+    (hH : DifferentiableAt ℝ H q) (hg' : 0 < deriv g (H q)) (hHt : 0 < fderiv ℝ H q (0, 1)) :
+    0 < fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax δ (a * q.2 - q.1) (g (H q))) q (0, 1) := by
+  refine fderiv_smoothedMax_apply_pos ((hasFDerivAt_snd.const_mul a).sub hasFDerivAt_fst)
+    (hg.hasDerivAt.comp_hasFDerivAt q hH.hasFDerivAt) (by simpa using ha) ?_
+  simpa only [smul_apply, smul_eq_mul] using mul_pos hg' hHt
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x` is at least
 the smaller of their derivatives. -/
