@@ -501,7 +501,7 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
   obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
     (F := PowerModel k) (V := PowerBundle Q k) (p φ)
   have hpg : p ∘ g = p := by
-    simpa using PrincipalBundle.proj_comp_op_smul (IB := IB) (IG := 𝓡 1) (n := ∞) z
+    simpa using PrincipalBundle.proj_comp_op_smul z
   have hφ' : p (g φ) ∈ U := by rwa [← Function.comp_apply (f := p), hpg]
   rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ',
     sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hx₀]

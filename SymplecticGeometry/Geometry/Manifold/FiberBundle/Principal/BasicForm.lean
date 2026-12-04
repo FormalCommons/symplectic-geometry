@@ -118,11 +118,11 @@ variable {B G : Type*}
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)]
 
+omit [TopologicalSpace B] [TopologicalSpace G] [∀ b, TopologicalSpace (P b)] [FiberBundle G P] in
 /-- The projection of the charted total space of a principal bundle is invariant under the right
 action. -/
-theorem proj_comp_op_smul {n : ℕ∞ω} (g : G) :
-    ManifoldTotalSpace.projContMDiffMap n G P IB IG ∘ (fun x ↦ op g • x) =
-      ManifoldTotalSpace.projContMDiffMap n G P IB IG :=
+theorem proj_comp_op_smul (g : G) :
+    ManifoldTotalSpace.proj G P ∘ (fun x ↦ op g • x) = ManifoldTotalSpace.proj G P :=
   funext (ManifoldTotalSpace.proj_smul (op g))
 
 section Basic
@@ -155,7 +155,8 @@ theorem mpullback_op_smul_mpullback_proj {F : Type*} [NormedAddCommGroup F] [Nor
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a) =
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG)
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a := by
-  simp only [SmoothForm.mpullback_mpullback, proj_comp_op_smul]
+  simp only [SmoothForm.mpullback_mpullback, ManifoldTotalSpace.coe_projContMDiffMap,
+    proj_comp_op_smul]
 
 /-- **Invariant semibasic forms are basic.** On a smooth principal bundle, a smooth form that is
 invariant under the right action of `G` and semibasic for the projection, that is, vanishes as

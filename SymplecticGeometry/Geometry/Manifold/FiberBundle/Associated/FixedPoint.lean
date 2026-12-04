@@ -72,7 +72,7 @@ smoothness proof here follows.
   the value of the section at `b`.
 * `TauCeti.AssociatedBundle.contMDiff_homeomorph_fixedPointSection`: the section is `C^n` into the
   charted total space.
-* `TauCeti.AssociatedBundle.fixedPointSection_comp_projContMDiffMap`: composed with the
+* `TauCeti.AssociatedBundle.fixedPointSection_comp_proj`: composed with the
   projection of `P`, it is the quotient map `TauCeti.AssociatedBundle.chartedMk` on `P × {v}`.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is the derivative at `v`
   of `w ↦ [p, w]`.
@@ -169,12 +169,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
 
 /-- The section through a fixed point `v`, composed with the projection of `P`, is the quotient
 map `(x, w) ↦ [x, w]` on `P × {v}`: its value at the image of `x` is `[x, v]`. -/
-theorem fixedPointSection_comp_projContMDiffMap (hv : ∀ g : G, g • v = v) :
+theorem fixedPointSection_comp_proj (hv : ∀ g : G, g • v = v) :
     (fun b ↦ ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
-        ⟨b, fixedPointSection ⟨v, hv⟩ b⟩) ∘ ManifoldTotalSpace.projContMDiffMap n G P IB IG =
+        ⟨b, fixedPointSection ⟨v, hv⟩ b⟩) ∘ ManifoldTotalSpace.proj G P =
       chartedMk G F P ∘ fun x ↦ (x, v) := by
   funext x
-  rw [Function.comp_apply, Function.comp_apply, ManifoldTotalSpace.coe_projContMDiffMap,
+  rw [Function.comp_apply, Function.comp_apply,
     fixedPointSection_apply ⟨v, hv⟩ ((ManifoldTotalSpace.homeomorph G P).symm x).snd,
     chartedMk_apply]
 
