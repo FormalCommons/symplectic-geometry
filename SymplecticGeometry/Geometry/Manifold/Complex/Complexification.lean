@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Geometry.Manifold.Complex.IdentityTheorem
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Analytic.Complexification.Basic
@@ -238,9 +239,8 @@ theorem _root_.MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal
       (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x).toLinearMap)) :
     Function.Bijective (mfderiv 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ fun i ↦ (x i : ℂ)) := by
   set D : (ι → ℂ) →L[ℂ] E := mfderiv 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ fun i ↦ (x i : ℂ)
-  let u : (ι → ℝ) →L[ℝ] (ι → ℂ) := ContinuousLinearMap.piMap fun _ ↦ Complex.ofRealCLM
-  have hu (y : ι → ℝ) : u y = fun i ↦ (y i : ℂ) := by
-    ext i; simp [u]
+  let u := Complex.piOfRealCLM ι
+  have hu (y : ι → ℝ) : u y = fun i ↦ (y i : ℂ) := Complex.piOfRealCLM_apply y
   -- the real derivative of `φ` is that of `Φ` along the real points
   have hR : MDifferentiableAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) Φ (u x) := by
     simpa only [modelWithCornersSelf_restrictScalars, hu] using hΦ.restrictScalars ℝ
@@ -248,9 +248,9 @@ theorem _root_.MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal
     have hcomp : (fun y : ι → ℝ ↦ Φ fun i ↦ (y i : ℂ)) = Φ ∘ u := by
       ext y; simp [hu]
     rw [hΦφ.mfderiv_eq, hcomp, mfderiv_comp x hR u.mdifferentiableAt, u.mfderiv_eq]
-    have := hΦ.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ (u v)
-    simp only [hu] at this ⊢
-    exact this
+    have h := hΦ.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ (u v)
+    rw [← hu x] at h
+    exact h.trans (by rw [hu x]; rfl)
   set L : (ι → ℝ) →L[ℝ] E := mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x
   have hJ : TauCeti.IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
       (LinearMap.range L.toLinearMap) := by
