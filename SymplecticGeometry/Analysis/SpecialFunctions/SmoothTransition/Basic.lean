@@ -86,6 +86,10 @@ identity up to `c`, equal to `d` from `b` on, at most `d`, and with positive der
 multiple of `x ↦ expNegInvGlue (x - A)` to that map, for `b = d = (A + B) / 2` and `c = A`,
 gives for `A < B` a smooth function that is the identity up to `A`, stays below `B`, and has
 positive derivative everywhere (`Real.exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos`).
+In the other direction, for `a < a'` and any `c`, the map `y ↦ y + C (σ₁ y - σ₂ y)`, for two
+smooth steps `σ₁` on `[a, a']` and `σ₂` on a long interval further right and `C = max 0 (c - a')`,
+is a smooth function with positive derivative that is the identity up to `a` and from some `b`
+on, and at least `c` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`).
 
 For `p < q` and `κ > 0`, the step `x ↦ κ * smoothTransition ((x - p) / (q - p))` from `0` to `κ`
 is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive after `p`, and
@@ -557,6 +561,68 @@ theorem exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos {A B : ℝ} (hAB : A
     have h2 := hφle x
     simp only [κ, m, δ] at h1 h2 ⊢
     linarith
+
+/-- For `a < a'` and any `c` there are `b` and a smooth function `κ : ℝ → ℝ` with positive
+derivative at every point, so strictly monotone, that is the identity on `(-∞, a]` and on
+`[b, ∞)` and at least `c` on `[a', ∞)`. It is `y ↦ y + C (σ₁ y - σ₂ y)` for
+`C = max 0 (c - a')`, a smooth step `σ₁` from `0` to `1` on `[a, a']`, and a smooth step `σ₂`
+from `0` to `1` on `[d, b]`, where `d = max a' c` and `b = d + 4 C + 1`: the slope of `σ₂` is
+then at most `1 / (2 C)`, so the derivative stays at least `1 / 2`. -/
+theorem exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos {a a' : ℝ} (ha : a < a')
+    (c : ℝ) :
+    ∃ b : ℝ, ∃ κ : ℝ → ℝ, ContDiff ℝ ∞ κ ∧ StrictMono κ ∧ (∀ y, 0 < deriv κ y) ∧
+      EqOn κ id (Iic a) ∧ EqOn κ id (Ici b) ∧ ∀ y, a' ≤ y → c ≤ κ y := by
+  set C := max 0 (c - a')
+  set d := max a' c
+  set w := 4 * C + 1
+  have hC : 0 ≤ C := le_max_left _ _
+  have hw : 0 < w := by positivity
+  have haa' : 0 < a' - a := sub_pos.2 ha
+  set σ₁ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (a' - a)⁻¹ a
+  set σ₂ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ d
+  have hσ₁0 {y : ℝ} (hy : y ≤ a) : σ₁ y = 0 :=
+    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 haa'.le) hy
+  have hσ₁1 {y : ℝ} (hy : a' ≤ y) : σ₁ y = 1 :=
+    TauCeti.linearCutoff_inv_eq_one_of_add_le haa' (by simpa using hy)
+  have hσ₂0 {y : ℝ} (hy : y ≤ d) : σ₂ y = 0 :=
+    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hw.le) hy
+  have hσ₂1 {y : ℝ} (hy : d + w ≤ y) : σ₂ y = 1 :=
+    TauCeti.linearCutoff_inv_eq_one_of_add_le hw hy
+  set κ : ℝ → ℝ := fun y ↦ y + C * (σ₁ y - σ₂ y)
+  have hκ : ContDiff ℝ ∞ κ := by fun_prop
+  have hσ₁ : Differentiable ℝ σ₁ :=
+    (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
+  have hσ₂ : Differentiable ℝ σ₂ :=
+    (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
+  have hpos (y : ℝ) : 0 < deriv κ y := by
+    have hd : HasDerivAt κ (1 + C * (deriv σ₁ y - deriv σ₂ y)) y :=
+      (hasDerivAt_id y).add (((hσ₁ y).hasDerivAt.sub (hσ₂ y).hasDerivAt).const_mul C)
+    rw [hd.deriv]
+    have h₁ : 0 ≤ deriv σ₁ y :=
+      (TauCeti.monotone_linearCutoff_id (inv_nonneg.2 haa'.le) a).deriv_nonneg
+    have h₂ : deriv σ₂ y ≤ 2 * w⁻¹ := by
+      have := TauCeti.abs_deriv_linearCutoff_id_le w⁻¹ d y
+      rw [abs_of_pos (inv_pos.2 hw)] at this
+      exact (le_abs_self _).trans this
+    have h₃ : C * (2 * w⁻¹) ≤ 1 / 2 := by
+      rw [← mul_assoc, ← div_eq_mul_inv, div_le_iff₀ hw]
+      simp only [w]
+      linarith
+    nlinarith
+  refine ⟨d + w, κ, hκ, strictMono_of_deriv_pos hpos, hpos, fun y hy ↦ ?_, fun y hy ↦ ?_,
+    fun y hy ↦ ?_⟩
+  · have hyd : y ≤ d := (mem_Iic.1 hy).trans (ha.le.trans (le_max_left _ _))
+    simp [κ, hσ₁0 (mem_Iic.1 hy), hσ₂0 hyd]
+  · have hy : d + w ≤ y := hy
+    have hya' : a' ≤ y := by linarith [le_max_left a' c]
+    simp [κ, hσ₁1 hya', hσ₂1 hy]
+  · have h1 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) w⁻¹ d y
+    simp only [κ, hσ₁1 hy]
+    rcases le_or_gt c y with hcy | hcy
+    · nlinarith
+    · rw [hσ₂0 (hcy.le.trans (le_max_right _ _))]
+      have : c - a' ≤ C := le_max_right _ _
+      linarith
 
 end Real
 
