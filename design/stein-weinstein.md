@@ -15252,8 +15252,8 @@ is the identity, so `θ = fE` there, and the functions of the family are
   outside `(a, c₄)` regular for every `ft t`, for some `c₄` it gives.
   Expected size: 300 lines.
 
-*What the homotopy ends at.* The homotopy of issue 19 is that of steps
-1–5 (rows 18d and 18f5) followed by that of 19i3 with `a = -3 * ε` and
+*What the homotopy ends at.* The homotopy of issue 19 up to its step 8
+is that of steps 1–5 (rows 18d and 18f5) followed by that of 19i3 with `a = -3 * ε` and
 `a' = -2 * ε`, which changes only the function. Its end structure
 equals, on an open set around the regular sublevel `{θ ≤ c₁}` of `θ` (which is also its own sublevel `c₁`), the
 Stein structure of `θ = ψ' ∘ h` for the integrable structure `h^* J'`,
@@ -15261,15 +15261,17 @@ and near the collar it is the lower Stein germ, with `θ = φ` and
 `h^* J' = J`. Its barriers: each step keeps every regular value of `φ`
 outside a bounded interval that it names (18d's and 18f5's thickenings,
 19i3's `(a, c₄)`), and the steps after 18d are fixed on
-`{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
-`φ` below `-3 * ε` and above the largest of these bounds. These
-barriers serve the finitely many steps of issue 19, not row 20's
-induction (the bullet *The barriers*, under *Across one critical
-level*, and item 1 of #14119). 16d, Gray's theorem and
+`{φ ≤ -3 * ε}`, so the regular values of `φ` below `-3 * ε` and above
+the largest of these bounds are barriers of each of them. They serve to
+glue these finitely many steps (step 10 under *Across one critical
+level*), not row 20's induction: issue 19 then moves a marked regular
+level and scales the form at the top (rows 19m and 19l3), and the
+barriers that it gives row 20 are those of its statement (the bullet
+*The barriers* there). 16d, Gray's theorem and
 Corollary 12.3 are not used across one critical level; row 20 needs no
 identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
-since the next step starts from the end structure (*Across one critical
-level*, under `Weinstein/SteinHandle.lean`, which gives the statement
+since the next step starts from the end structure of issue 19
+(*Across one critical level*, under `Weinstein/SteinHandle.lean`, which gives the statement
 of row 19). The note of the review of #7776 on the isotopy of 16d is not
 needed here, as 16d is not used.
 
@@ -16305,7 +16307,10 @@ in this form. Expected size: 250 lines.
 *The statement (issue 19).* In `Weinstein/SteinHandle.lean`, for `M`
 Hausdorff and boundaryless, `hW : IsWeinsteinStructure ω X f`, an
 almost complex structure `J` and an open `O` with
-`hS : IsSteinStructureOn J ω X f O`:
+`hS : IsSteinStructureOn J ω X f O`. The statement is that of the route
+of #14128, the marked regular level with a scaled top (*The comparison
+inside the handle* below), so it gives (a), (b) and (c) of point 2 of
+*What row 20 needs of one step* rather than `∀ t, ft t '' K ⊆ Ioo a b`:
 
 ```lean
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel
@@ -16317,60 +16322,72 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
       (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
       IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
-      (∃ K : Set M, IsCompact K ∧ K ⊆ f ⁻¹' Ioi a ∧
-        (∀ t, ∀ x ∉ K, (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-        ∀ t, ft t '' K ⊆ Ioi a) ∧
+      (∃ U ∈ 𝓝ˢ (f ⁻¹' Iic a), ∀ t, ∀ x ∈ U,
+        (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
       (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
-      ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O' : Opens M) (c : ℝ),
-        f p < c ∧ c < b ∧ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft 1) c ∧
-        IsCompact (ft 1 ⁻¹' Iic c) ∧ ft 1 ⁻¹' Iic c ⊆ O' ∧
-        IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O' ∧
-        (∀ x ∈ criticalPoints 𝓘(ℝ, E) (ft 1), ft 1 x ≤ c → x = p ∨ f x < l) ∧
-        ∃ G : Opens M, f ⁻¹' Iic a ⊆ G ∧ ∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x
+      ∃ (m c'' C : ℝ) (d : unitInterval → ℝ), f p < m ∧ m < c'' ∧ c'' < b ∧
+        (∀ t, ∀ x, c'' ≤ f x →
+          (ωt t).val x = Real.exp (C * t) • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+        (∀ t, MapsTo (ft t) (f ⁻¹' Ioc a c'') (Ioc a c'')) ∧
+        ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) d ∧ d 0 = m ∧
+        (∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) (d t) ∧
+          ft t ⁻¹' Iic (d t) = f ⁻¹' Iic m) ∧
+        ft 1 p < d 1 ∧
+        ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O' : Opens M),
+          f ⁻¹' Iic m ⊆ O' ∧ IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O' ∧
+          ∃ G : Opens M, f ⁻¹' Iic a ⊆ G ∧ ∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x
 ```
 
-Read: the structure is fixed outside a compact set above the level
-`a`, on which the functions keep their values above `a`; no critical
-point is created; and at the end it is the Stein structure of `ft 1`
-for a new `J'` on an open set around a compact regular sublevel
-`{ft 1 ≤ c}` above `p`, whose critical points are `p` and those of `f`
-below `l`, with `J' = J` near `{f ≤ a}`. The statement does not say
-that the changes stay below `b`: the conjugation of row 19i2 moves points
-along flows that the design does not bound by `f`. Rows 20 and 21 use
-these conclusions as follows.
+Read: the structure is fixed near `{f ≤ a}`; on `{f ≥ c''}`, a level
+below `b`, the function and the field are fixed and the form is scaled
+by `exp (C t)`; every `ft t` maps the band `{a < f ≤ c''}` into
+`(a, c'']`; no critical point is created; the marked level `m`, above
+`f p`, moves along a smooth path `d` of regular values, `d t` a regular
+value of `ft t`, whose sublevel `{ft t ≤ d t}` is `D = {f ≤ m}` at every
+time; and at the end the structure is the Stein structure of `ft 1` for
+a new `J'` on an open set around `D = {ft 1 ≤ d 1}`, which holds `p`
+(`ft 1 p < d 1`), with `J' = J` near `{f ≤ a}`. The critical points of
+`ft 1` in `D` are `p` and those of `f` below `l`, by the inclusion of
+critical points and `hcrit`, so the statement does not list them, and
+`D` is compact since `f` is proper. The changes are not compactly
+supported, since the form is scaled above `c''`, so the first
+conclusion of #14119 holds only in this form: the function is moved
+inside `(a, c'']` and nowhere else, and the form and field only up to
+the factor `exp (C t)` above `c''`. The conclusion is a long
+conjunction (note of the review of #14077); the building issue may
+bundle it into a structure of `SteinHandle.lean` with these fields,
+which row 20 then reads by name. Rows 20 and 21 use the conclusions as
+follows.
 
-- *The barriers (note of the review of #5426).* The first conclusion
-  gives, as a corollary in the same file, a `b'` with
-  `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a b' → ∀ t,
-  IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c`: off `K` each `ft t` is `f` on
-  an open set, and on `K` its values lie in `(a, b')` for `b'` above the
-  maximum of the family on the compact `unitInterval × K` and of `f` on
-  `K`. So a regular barrier of `fun _ ↦ f` whose terms avoid `(a, b')`
-  is one of the homotopy. Finitely many homotopies, such as steps 1–9
-  below, glue by `.trans` at a level that is such a barrier for each of
-  them: `a` is chosen, `b'` is given (*Barriers*, under *Normal forms of
-  homotopies*). This does not reach row 20's induction, which has
-  infinitely many steps: nothing bounds `b'`, which can lie above the
-  next critical values of `f`, so after some step a level may be a
-  barrier of no later step, and nothing says that the steps stabilize
-  on compact sets. Row 20 needs the bound of the changes below `b`
-  (item 1 of #14119), which the statement above does not give.
-- *The next step.* Every critical point of `ft 1` is one of `f`, and
-  those in `{ft 1 ≤ c}` are `p` and those below `l`; so `{ft 1 ≤ c}`
-  is the lower Stein germ of the next step, for `ft 1` and `J'`, with
-  `l = c`. The identification of the new sublevel with the
-  cobordism that #13643 asks for is therefore not needed: the next
-  step starts from the end structure itself, and its sublevel is
-  regular by construction. Row 16d is not used (as *What the homotopy
-  ends at* under the comparison already says), and the note of the
-  review of #7776 on its isotopy is not needed. The design uses no
-  lemma on a regular collar either; the collar of the next step is the
-  open set `O'` of this one. Whether row 20 needs more of the collar is
-  #13652's.
+- *The barriers (note of the review of #5426).* A corollary in the same
+  file: every regular value of `f` outside `Ioc a c''` is a regular value
+  of every `ft t`. A level `v > c''` is met only on `{f > c''}`, where
+  `ft t = f`, as `ft t ≤ c''` on `{f ≤ c''}`; a level `v ≤ a` only on
+  `{f ≤ a}`, where `ft t = f` on the open `U`, as `ft t > a` on
+  `{f > a}`. So the hypotheses of
+  `IsWeinsteinHomotopy.trans_of_isRegularValue` and
+  `.exists_fin_of_isRegularValue` hold with `f₀ = f` and the bounded
+  `S = Ioc a c''`. Inside the band, the path `d` is a barrier of the
+  homotopy that `IsRegularBarrier` allows, since its terms may depend on
+  time. Ordering such paths over infinitely many steps and making them
+  cofinal is row 20's (#13652).
+- *The next step.* Every critical point of `ft 1` is one of `f`, those
+  in `D` are `p` and those below `l`, and those above `c''` are those of
+  `f` above `b`, near which the structure is `(exp C • ω, X, f)`. So the
+  next step starts from the end structure, with its `l` and its `a` in
+  `(d 1, d 1 + δ)` for a small `δ` (point (a) under *The comparison
+  inside the handle*), and its lower Stein germ the open set `O'`. The identification of the new
+  sublevel with the cobordism that #13643 asks for is not needed, nor
+  row 16d (as *What the homotopy ends at* under the comparison already
+  says), nor the note of the review of #7776 on its isotopy. A lemma on
+  a regular collar is needed, at the top of the step: rows 19l and
+  19l3.
 - *The agreement near the collar.* `J' = J` near `{f ≤ a}`, and the
   structure is fixed there. So the integrable structures of successive
   steps agree on open sets around the lower sublevels, which is what
-  #13652 needs to glue one complex manifold.
+  #13652 needs to glue one complex manifold. And since each step fixes
+  the open set around `D` that the next takes as `{f ≤ a}`, every
+  compact set is fixed by all steps after some index (point (a)).
 
 The hypothesis `hS` asks the Stein structure only on `O`; the other
 hypotheses are those of one elementary cobordism `f ⁻¹' Icc l b` with one
@@ -16379,9 +16396,11 @@ before the induction, #13652). Its index is at most `finrank ℂ E` (row
 15c). In dimension zero every point is a nondegenerate critical point
 (*Dimension and degenerate cases*), so the hypotheses can hold, and then
 `p` is the only point with a value in `[l, b]`. The statement then holds
-with the constant homotopy, `K = ∅`, `J' = J`, `O' = G = ⊤` and any `c`
-in `(f p, b)`: `f` takes no value there, so `c` is regular, and
-`{f ≤ c}` is finite since `f` is proper on a discrete space; every
+with the constant homotopy, `U = ⊤`, `C = 0`, `J' = J`, `O' = G = ⊤`,
+any `f p < m < c'' < b` and the constant path `d = fun _ ↦ m`: `f`
+takes no value in `(f p, b]`, so `m` is regular and the band
+`{a < f ≤ c''}` is mapped into itself, and `{f ≤ m}` is finite since
+`f` is proper on a discrete space; every
 tensor on a zero-dimensional model vanishes, so the structure is Stein
 on all of `M`. The proof need not treat this case apart if its steps
 hold there, but it must not look for a contradiction. The levels `l` and `b` are arbitrary: the proof translates `f` by
@@ -16393,7 +16412,9 @@ corrections (notes of the review of #14026, below).
 
 1. *Levels.* `a₁` and a regular `a₂ < a₁ < 0` with no critical value
    of `f` in `[a₂, 0]`; then the `ε` of row 18f with `a₂ < -3 * ε`,
-   `a < -3 * ε` and `ε < -a₁`. The levels `c₁ < c₂` of row 19i3 are
+   `a < -3 * ε` and `ε < -a₁`. The marked level `m` is taken in
+   `(f p, b)`, with `ε < m - f p` (*The level*, under *The comparison
+   inside the handle*). The levels `c₁ < c₂` of row 19i3 are
    chosen in step 8, in `(f p, min c₀ b)`, after the `c₀` of 19h6; the
    comparison uses only the critical points of `ψ'` in `{ψ' ≤ c₀}`, so
    nothing uses `c₁` before.
@@ -16439,53 +16460,83 @@ corrections (notes of the review of #14026, below).
    row 14b. And `f` is strictly plurisubharmonic, with no critical point,
    on `{f ≤ δ₀}` minus `{f < 0}` for a small `δ₀`, since `O` is open
    around the compact `{f ≤ 0}` and `0` is regular.
-8. *The comparison (rows 19i1 and 19i2)* and *the function (row 19i3)*,
-   as under the comparison, with `a = -3 * ε` and `a' = -2 * ε` there,
-   and `f p < c₁ < c₂ < min c₀ b`.
-   The critical points of `ft 1` with value at most `c₁`: near a
-   critical point `h` is the identity, so each function of 19i3 lies
-   between `fE` and `κ ∘ fE` there; at `q` with `fE q > c₁` both are
-   above `c₁` (`κ ≥ c₂` on `[-2 * ε, c₃]` and `κ = id` above `c₃`), and
-   `fE` has no critical value in `[-2 * ε, c₁]` but `f p`. So they are
-   `p` and those of `f` below `-2 * ε`.
-9. *The new structure on `M`.* The end form and field are those of the
-   Stein structure of `θ = ψ' ∘ h` for `h^* J'` on `R` (`.pullback`),
-   which is compatible with the end form there (`.compatible`).
-   `exists_compatible_eqOn` for the end form and a closed neighbourhood
-   of `{ft 1 ≤ c₁}` inside `R` gives the `J'` of the statement, equal to `h^* J'` on an
-   open `O' ⊆ R` around it; near `{f ≤ a}` this is `J`, since `h` is the
-   identity on `{f < -2 * ε}` and the structure of step 5 is `J` there.
-   `c` is `c₁`.
+8. *The comparison (rows 19i1 and 19i2)* and *the function (row 19i3,
+   with the `c₄` that row 19i4 lets the user give)*, as under the
+   comparison, with `a = -3 * ε` and `a' = -2 * ε` there,
+   `f p < c₁ < c₂ < min c₀ m` and `c₂ < c₄ < m`.
+   The critical points of the end function `F₁` with value at most `c₁`:
+   near a critical point `h` is the identity, so each function of 19i3
+   lies between `fE` and `κ ∘ fE` there; at `q` with `fE q > c₁` both are
+   above `c₁` (`κ ≥ c₂` on `Ici (-2 * ε)`, `κ` being the identity on
+   `Ici c₄`), and `fE` has no critical value in `[-2 * ε, c₁]` but
+   `f p`. So they are `p` and those of `f` below `-2 * ε`.
+9. *The almost complex structure at the end of step 8.* The end form and
+   field are those of the Stein structure of `θ = ψ' ∘ h` for `h^* J'`
+   on `R` (`.pullback`), which is compatible with the end form there
+   (`.compatible`). `exists_compatible_eqOn` for the end form and a
+   closed neighbourhood of `{F₁ ≤ c₁}` inside `R` gives a structure
+   `J₉` on `M`, equal to `h^* J'` on an open `O₉ ⊆ R` around it; near
+   `{f ≤ a}` this is `J`, since `h` is the identity on `{f < -2 * ε}`
+   and the structure of step 5 is `J` there.
+10. *Gluing and the isotopy (row 19m).* Steps 2–8 and a constant
+    homotopy at the end of step 8 glue by
+    `IsWeinsteinHomotopy.exists_fin_of_isRegularValue` with `f₀ = f` and
+    `S = Ioo a b'`, `b'` above the bounds that 18d, 18f5 and 19i3 name
+    (note of the review of #14175; `.trans_of_isRegularValue_of_notMem`
+    serves as well, as each of them is fixed off a compact set), with
+    each piece made stationary near both ends by `.comp`. Then row 19m
+    with the path `d` and the closed set `A`, and
+    `IsWeinsteinHomotopy.pullback_diffeotopy`, as in *The isotopy* under
+    *The comparison inside the handle* below.
+11. *The top (row 19l3)*, as in *The top* there, for `m < c' < c'' < b`
+    and a `C` that the companion of row 19l gives. Its homotopy is that
+    of the statement, with this `m`, `c''`, `C` and `d`.
+12. *The end.* `J'` is the pullback of `J₉` along the diffeomorphism
+    `η 1`, and `O'` is `η 1 ⁻¹' O₉ ∩ {f < c'}`, an open set around `D`,
+    since `η 1` carries `D` onto `{F₁ ≤ c₁}`. On `{f < c'}` row 19l3
+    leaves the pulled back structure, so `.pullback` along `η 1` gives
+    the Stein conclusion. Near `{f ≤ a}`, `η 1` is the identity and
+    `J₉ = J`, so `J' = J`; `G` is the interior of that set.
 
-The compact `K` of the statement is the union of the compact sets off
-which rows 18d, 18f5 and 19i3 fix the structure; each lies in
-`{f > -3 * ε}` by the choices of step 1 (18d's `U`, 18f5's `C` in
-`{f > -ε}`, and 19i3's `ft t = f` on `{f ≤ -3 * ε}`), and each keeps
-its values above `-3 * ε > a` there (18d's interval around `f p`,
-18f5's thickening of `[0, f p]`, and 19i3's functions, which are `fE`
-on `{fE ≤ -3 * ε}` and lie between `fE`, `κ ∘ fE` and `θ` elsewhere,
-and `θ ≥ -2 * ε` where `fE ≥ -2 * ε`). The last holds because a point
-`x` with `θ x < -2 * ε` is fixed by `h`: `h x` lies in
+The conclusions, from the steps (*What it ends at*, under *The
+comparison inside the handle*, checks the same points). Near `{f ≤ a}`
+nothing moves: steps 2–8 are fixed on `{f ≤ -3 * ε}` (18d's `U` and
+18f5's `C` lie in `{f > -ε}`, and 19i3 fixes `{f ≤ -3 * ε}`), row 19m
+fixes a neighbourhood of `A ⊇ {f ≤ a''}`, and row 19l3 changes nothing
+below `c'`. The band: the functions `F t` of step 10 are above
+`-3 * ε > a` on `{f > a}` (the bounds of 18d and 18f5, and for 19i3,
+its functions are `fE` on `{fE ≤ -3 * ε}` and lie between `fE`,
+`κ ∘ fE` and `θ` elsewhere, with `θ ≥ -2 * ε` where `fE ≥ -2 * ε`);
+`η t` maps the complement of `A` into itself, so `F̂ t > a` on
+`{f > a}`; and on the collar `G t ≥ f + (d t - m) > d t`. So
+`MapsTo (ft t) (f ⁻¹' Ioc a c'') (Ioc a c'')`, the upper bound being
+point *The top* under the comparison. The bound `θ ≥ -2 * ε` holds
+because a point `x` with `θ x < -2 * ε` is fixed by `h`: `h x` lies in
 `{ψ' < -2 * ε} = {φ < -2 * ε}`, which is invariant under the backward
 flow of `S` and lies in `O`, so the orbit of length `T` that defines `h`
-stays where `E = S`. The critical points: 18d moves no zero of the field off `p` in its `U`, 18f5
-keeps the critical points, and 19i3 keeps the field. Steps 1–9, which
-are finitely many, glue by `IsWeinsteinHomotopy.trans` at the barriers
-above; this says nothing of the infinitely many steps of row 20.
+stays where `E = S`. The critical points: 18d moves no zero of the field
+off `p` in its `U`, 18f5 keeps the critical points, 19i3 keeps the
+field, `η` fixes the critical points of `f`, and the collar of 19l3
+holds none. At `p`, `ft 1 p = F₁ p = θ p = f p < c₁ = d 1`, as `η 1`
+fixes `p` and `h` is the identity there. The regular path and the
+sublevels are those of *What it ends at*.
 
 *Why steps 8 and 9 do not keep the changes below `b`.* In positive
 dimension, two facts show that some choice of `T`, `c₁` and `c₂` in
-these steps gives `∀ t, ft t '' K ⊆ Ioo a b` only if
+these steps, with the structure fixed off a compact `K` as in the
+statement that row 19 had before #14128, gives
+`∀ t, ft t '' K ⊆ Ioo a b` only if
 `vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}` for some `c₁` in
 `(f p, min c₀ b)`. No choice of `T` helps, and rows 19h5 and 19h6 give
-no such inequality, so the design as it stands has no route to the
-bound. (In dimension zero the constant homotopy gives it.)
+no such inequality, so these steps alone have no route to the
+bound. (In dimension zero the bound is met trivially.)
 
 1. *The end function is forced.* Rows 19i2 and 19i3 leave the form and
    the field at those of `E`. If, for one integrable structure, the
    Stein structures of two functions `g` and `g'` have the same form and
-   field, their Liouville forms `ι_X ω = -d^c g = -d^c g'` agree, so
-   `d (g - g') ∘ J = 0`, and `g - g'` is locally constant. So the end
+   field, their Liouville forms `ι_X ω = λ_g = λ_{g'}` agree, with
+   `λ_g = -dg ∘ J` as elsewhere in this file, so `dg ∘ J = dg' ∘ J`;
+   as `J` is invertible, `dg = dg'`, and `g - g'` is locally constant. So the end
    function on the Stein sublevel is `θ = ψ' ∘ h`, up to a constant,
    and only the choices of `T`, `c₁` and `c₂` are left.
 2. *Volume.* Assume the bound, in positive dimension. Then `K` lies in
@@ -16497,8 +16548,9 @@ bound. (In dimension zero the constant homotopy gives it.)
    end form `ωE` and for `ω`. The level `{f = b}` is not empty, since
    each component of `M` that meets `{f ≤ b}` is noncompact (no closed
    manifold of positive dimension has an exact symplectic form) and
-   `f` is proper, and near it `ft 1 = f > c₁`; so the sublevel
-   `{ft 1 ≤ c₁} = {θ ≤ c₁}` misses a nonempty open part of `{f < b}`.
+   `f` is proper, and near it `ft 1 = f > c₁`. The sublevel
+   `{ft 1 ≤ c₁} = {θ ≤ c₁}` lies in `{f < b}`, since `ft 1 = f` off `K`
+   and `K ⊆ {f < b}`; so it misses a nonempty open part of `{f < b}`.
    By row 19i2, `h` maps `{θ ≤ c₁}` onto `{ψ' ≤ c₁}` with
    `h^* λS = λE`, so it keeps the volume. Together:
    `vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}`. The function `ψ'` and its
@@ -16508,16 +16560,20 @@ bound. (In dimension zero the constant homotopy gives it.)
 
 So unless that inequality is proved, a design that keeps the changes
 below `b` changes the form or the field inside `{a < f < b}`, and not
-only the function as 19i3 does. Row 19's
-statement and steps stay as above until #14128 changes them.
+only the function as 19i3 does. The statement above does: it scales
+the form above `c''` and moves the marked level, so this obstruction
+does not apply to it (*Volume*, under *The comparison inside the
+handle*).
 
 *What row 20 needs of one step, and the route of #14128 (#14209).*
 The book was not at hand for this paragraph either. The numbers
 Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
 homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
 Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
-#14209, and #14128 checks them against the book and records a
-difference in `ERRATA.md`.
+#14209. The book was not at hand for #14128 either. The route that
+#14128 takes rests on none of these four (*Lemma 12.7 (i)* below), and
+no difference between them and the book has been shown, so `ERRATA.md`
+has no entry for them.
 
 1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
    sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
@@ -16525,17 +16581,17 @@ difference in `ERRATA.md`.
    there the Liouville form ends at a constant multiple `r λ`, `r > 0`
    (Proposition 13.12 (i), through Lemma 12.1 and Corollary 12.3 (iii)).
    Each step is then extended over the rest of the manifold with the
-   same function and the same constant above `W_k` (Lemma 12.7 (i)).
+   same function and the same constant above `W_k` (Lemma 12.7 (i), in
+   that comment; the design does this with row 19l3 instead).
    So the deduction is the second alternative: it needs only that every
    compact set is fixed by all steps after some index, which holds
    since step `k + 1` is fixed near `W_k`. With the function fixed, the
    regular values of the original function give the barrier that
    `IsWeinsteinHomotopy.exists_isRegularBarrier` asks for at every time.
-2. *What the statement above gives.* (b) It gives the next step's
+2. *What row 19's statement before #14128 gave.* (b) It gave the next step's
    hypotheses only if `ft 1 = f` near the critical points above `b`,
-   which it does not say: `K` may contain them. (c) It gives barriers
-   only for finitely many steps (*The barriers* above). (a) It does not
-   give stabilization. Nor does item 1 of #14119 alone: the bands
+   which it did not say: `K` could contain them. (c) It gave barriers
+   only for finitely many steps. (a) It did not give stabilization. Nor does item 1 of #14119 alone: the bands
    `(a_k, b_k)` of successive steps overlap, since `a_{k+1} < c_k < b_k`,
    so a point can be pushed up into the next band at every step and
    leave every set that later steps fix. What gives (a), (b) and (c)
@@ -16546,10 +16602,14 @@ difference in `ERRATA.md`.
    positive `r` with `r 0 = 1`. Sublevels of every `ft t` are then
    sublevels of `f`, so the step after `p_k` can take its `a` above
    `ft 1 (p_k)` and fixes `{f ≤ f p_k}` for good; above `b` the critical
-   points and values of `f` are kept; and `t ↦ κ t r`, for the regular
-   values `r` of `f`, is a regular barrier, time-dependent as
-   `IsRegularBarrier` allows. The two candidates of the issue are
-   weaker in (a) for the reason just given. Since `ωt` is not fixed off a
+   points and values of `f` are kept; and `t ↦ κ t v`, for the regular
+   values `v` of `f`, is a regular barrier, time-dependent as
+   `IsRegularBarrier` allows. The two routes that #14128 first
+   listed, a homotopy on the cobordism `{l ≤ f ≤ b}` followed by a
+   collar at the top, and stopping row 19 at the pair `(E, S)` of a
+   Weinstein and a Stein structure that agree near the stable sets below
+   `b`, aim at item 1 of #14119, and so are weaker in (a) for the reason
+   just given. Since `ωt` is not fixed off a
    compact set, `IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`
    no longer applies to whole steps; `.trans_of_isRegularValue` and
    `.exists_fin_of_isRegularValue` still do, with `S = Ioo a b`.
@@ -16580,7 +16640,8 @@ sublevels of `κ 1 ∘ f` to those of `θ` (Lemma 9.29) and joins it to the
 given structure with fixed function (Gray's theorem, Theorem 6.23, and
 Corollary 12.3). It was not taken; the marked regular level below was,
 and it uses neither, so *Not used* stays. Row 19 then delivers the
-conclusion of *The comparison inside the handle* below, which gives
+conclusion of *The comparison inside the handle* below, which is the
+statement above and gives
 (a), (b) and (c) of point 2 without `ft t = κ t ∘ f` inside the handle.
 The top is handled by a new interpolation lemma that
 replaces Lemma 12.7 (i): on a regular collar `{c' ≤ f ≤ c''}` with
@@ -16914,8 +16975,13 @@ Against (a), (b) and (c) of point 2:
 
 - (a) The next step takes its `l` and its `a` in `(c₁, c₁ + δ)`, for a
   `δ > 0` such that `{G 1 ≤ c₁ + δ}` lies in the Stein open set and has
-  no critical value of `G 1` (on the collar `G 1` is an increasing
-  function of `f`, of derivative at least `1`). So it fixes an open set
+  no critical value of `G 1` in `(c₁, c₁ + δ]`. Such a `δ` exists: as
+  `G 1 > c₁` off `D` and `G 1` is proper, the sublevels
+  `{G 1 ≤ c₁ + δ}` shrink to `D` and so lie, for small `δ`, in the
+  Stein open set and in `D ∪ V`, and on `V` minus `D`,
+  `G 1 = f + (c₁ - m)`, which has no critical point there once `V` is
+  shrunk to a band around the regular level `{f = m}` that holds no
+  critical point of `f`. So it fixes an open set
   around `D` for good. The `D` of the step across `p_k` is `{f₀ ≤ m_k}`
   for the function `f₀` that row 20 starts from: the input of that step
   equals `f₀` above the `c''` of the step before and is below that `c''`
@@ -17052,11 +17118,17 @@ stating the conclusions that *What the homotopy ends at (item 4 of
 #13781)* lists, with `L = Δ⁻ ∪ {p}`, the almost complex structure `J'`
 of step 5, and the structure `E` as `IsSteinStructureOn J'` on `U'`); 450 lines. Its
 own file keeps `SteinHandle.lean`, which row 20 extends, under 1000
-lines. Steps 7–9 and the theorem are row 19; 450 lines.
+lines. Steps 7–12, the theorem and the corollary of *The barriers* are
+row 19; 500 lines, as steps 10–12 apply rows 19m, 19l3 and 19j. With
+row 20's 500 lines this brings `SteinHandle.lean` to the limit of
+1000 for a new file, so #13652, which decides the paths (*Not used*),
+puts row 20 in a file of its own.
 
 *Not used.* Gray's theorem (Theorem 6.23) and Corollary 12.3 (row 18a)
 are not used across one critical level (*The route of #13989 and where it
-stops*), nor row 16d, nor row 18e. Whether row 20 or 21 uses 18a is
+stops*, and the marked regular level, which replaces route (i) of
+*The comparison inside the handle*), nor Lemma 9.29, nor Lemma 12.7
+(row 19l3 serves at the top), nor row 16d, nor row 18e. Whether row 20 or 21 uses 18a is
 #13652's. The folders: `OfStein.lean`, `Stein.lean` and
 `SteinHandle.lean` side by side are the pattern that `AGENTS.md` turns
 into a folder (note of the review of #3345). None of them but
@@ -17065,10 +17137,11 @@ into a folder (note of the review of #3345). None of them but
 
 *The notes of earlier reviews, checked.*
 
-- #5426 (barriers): the first conclusion and its corollary above.
+- #5426 (barriers): the conclusions on the band and on the path `d`,
+  and the corollary of *The barriers*.
 - #5857 (`W ⊆ {ψ ≤ 0}`): not needed. The statement asks only that
-  `{f ≤ a}` lies in the new sublevel, which holds as `ft 1 = f ≤ a < c`
-  there; the next step's germ is `O'`, whatever part of `{f ≤ l}` it
+  `{f ≤ a}` lies in the new sublevel `D = {f ≤ m}`, which holds as
+  `a < m`; the next step's germ is `O'`, whatever part of `{f ≤ l}` it
   holds. The replacement of `φ` by `h ∘ φ` above the level `0` does not
   reach row 18: row 18f5 is applied before the surrounding.
 - #6050 (`exists_surround` as stated): row 19h5 replaces it.
@@ -17087,6 +17160,26 @@ into a folder (note of the review of #3345). None of them but
   other than `p` lie below `a₂` or above `b`, off `C`, and `c₁ < b`.
   Row 18a has no planned user in row 19, as above. The application of
   19g and 18f's `hNU` are in step 6.
+- #14077 (row 19): the gluing is in step 10, by
+  `.exists_fin_of_isRegularValue`; the next step's hypotheses are
+  delivered (*The next step*); the induction needs a lemma on a regular
+  collar (rows 19l and 19l3), not the identification of the sublevel
+  with the cobordism; the long conjunction may become a structure, as
+  after the statement.
+- #14175 (the obstruction): reason 2 now says why `{θ ≤ c₁}` lies in
+  `{f < b}`; the dimension-zero aside and the notation of reason 1 are
+  restated; the volume check and the other integrable structure are
+  under *The comparison inside the handle*; the barrier sentence of
+  *What the homotopy ends at* and the bullet *The next step* are
+  rewritten.
+- #14234 (route (i)): item 1 of *What row 20 needs of one step* no
+  longer rests on Lemma 12.7 (i); the passages that exclude Gray's
+  theorem and Corollary 12.3 stay true, since the marked level uses
+  neither; inside the band the barrier is the path `d`, and `r` names
+  no regular value; the two candidates of #14128 are stated in point 2.
+- #14265 (the marked level): step 8 uses the `c₄` of row 19i4; the
+  reason for the next step's `δ` in point (a) is the band `V`; row
+  19's entry in the table builds on 19i4, 19l3 and 19m.
 
 #### Real analytic approximation and complexification
 
@@ -19498,7 +19591,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i4 | Refactor: changing the function with a prescribed bound on the changed values | `Handle/Homotopy/Function.lean`, `SmoothTransition/Basic.lean` | 19i3 | 100 |
 | 19m | Moving a regular sublevel along a family of functions by a diffeotopy | `Morse/SublevelIsotopy.lean` | — | 350 |
 | 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
-| 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19k | 450 |
+| 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19i4, 19k, 19l, 19l3, 19m | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
