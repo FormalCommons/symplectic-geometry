@@ -15,8 +15,8 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 # The critical points of the glued function of the relative surrounding
 
 Let `D'` be open with closure in an open set `D`, let `φ'` be differentiable on `D`, and let
-`S = g ∘ f` for a differentiable `f : M → ℝ` and a strictly increasing differentiable
-`g : ℝ → ℝ` with nowhere vanishing derivative, with `φ' + ε₀ < S` on the frontier of `D'`. The
+`S = g ∘ f` for a differentiable `f : M → ℝ` and a strictly increasing `g : ℝ → ℝ` with
+nowhere vanishing derivative, with `φ' + ε₀ < S` on the frontier of `D'`. The
 glued function `ψ'` equals `smoothedMax ε₀ φ' S` on `D'` and `S` off `D'`. In the relative
 surrounding, `g t = A * h t - 2 * ε₀` for the reparametrization `h` of the surrounding and a
 large `A > 0`, and the level of interest is `c₀ = g δ''`.
@@ -68,8 +68,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The critical points of the glued function below the level `g δ''`.** Let `D'` be open
 with closure in an open set `D`, `φ` continuous, `φ'` differentiable on `D` with `φ' = φ` on
-`{φ ≤ 0}`, `f` differentiable, and `g : ℝ → ℝ` strictly increasing and differentiable with
-`g' ≠ 0`, with `φ' + ε₀ < g ∘ f` on the frontier of `D'` and `ε₀ > 0`. Let
+`{φ ≤ 0}`, `f` differentiable, and `g : ℝ → ℝ` strictly increasing with `g' ≠ 0` everywhere,
+with `φ' + ε₀ < g ∘ f` on the frontier of `D'` and `ε₀ > 0`. Let
 `ψ'` be `smoothedMax ε₀ φ' (g ∘ f)` on `D'` and `g ∘ f` off `D'`. Suppose that
 
 * every critical point of `φ'` in `D` is `p₀` or lies in `{φ < 0}`;
@@ -86,7 +86,7 @@ critical point of `φ` with `φ x < 0` near which `ψ' = κ ∘ φ`. -/
 theorem eq_or_mem_criticalPoints_of_mem_criticalPoints_piecewise_smoothedMax (hε₀ : 0 < ε₀)
     (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D) (hφ : Continuous φ)
     (hφ' : MDifferentiableOn I 𝓘(ℝ) φ' D) (hf : MDifferentiable I 𝓘(ℝ) f)
-    (hg : StrictMono g) (hgd : Differentiable ℝ g) (hg' : ∀ t, deriv g t ≠ 0)
+    (hg : StrictMono g) (hg' : ∀ t, deriv g t ≠ 0)
     (hfr : ∀ x ∈ frontier D', φ' x + ε₀ < g (f x)) (hφ'φ : EqOn φ' φ (φ ⁻¹' Iic 0))
     (hφ'c : ∀ x ∈ D, x ∈ criticalPoints I φ' → x = p₀ ∨ φ x < 0)
     (hfc : ∀ x ∈ criticalPoints I f, f x ≤ δ'' →
@@ -120,7 +120,8 @@ theorem eq_or_mem_criticalPoints_of_mem_criticalPoints_piecewise_smoothedMax (h�
     rw [← hfφ.eq_of_nhds]
     exact hg.le_iff_le.1 hle
   rcases mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax hε₀ hD hD' hDD' hφ'
-      (fun y ↦ (hgd (f y)).comp_mdifferentiableAt (hf y)) hfr hx with
+      (fun y ↦ (differentiableAt_of_deriv_ne_zero (hg' _)).comp_mdifferentiableAt (hf y)) hfr
+      hx with
     ⟨-, heq, hxS⟩ | ⟨hxD', ⟨hxφ', -⟩ | ⟨hxS, hle⟩ | ⟨hband', μ, hμ, hdS⟩⟩
   · rcases hS x hxS (heq.eq_of_nhds.symm.trans_le hxc) with h | ⟨hφx, hφx'⟩
     · exact .inl h
@@ -128,9 +129,8 @@ theorem eq_or_mem_criticalPoints_of_mem_criticalPoints_piecewise_smoothedMax (h�
   · rcases hφ'c x (hDD' (subset_closure hxD')) hxφ' with h | hφx
     · exact .inl h
     -- Near `x`, `φ < 0`, so `φ' = φ` there.
-    have heq : φ' =ᶠ[𝓝 x] φ := by
-      filter_upwards [(hφ.isOpen_preimage _ isOpen_Iio).mem_nhds hφx] with y hy
-      exact hφ'φ (le_of_lt hy)
+    have heq : φ' =ᶠ[𝓝 x] φ := (hφ'φ.mono fun _ hy ↦ le_of_lt hy).eventuallyEq_of_mem
+      ((hφ.isOpen_preimage _ isOpen_Iio).mem_nhds hφx)
     exact hneg x (heq.mem_criticalPoints_iff.1 hxφ') hφx
   · rw [piecewise_eq_of_mem _ _ _ hxD', smoothedMax_eq_right (b := g (f x)) hε₀ hle] at hxc
     rcases hS x hxS hxc with h | ⟨hφx, hφx'⟩
@@ -146,7 +146,7 @@ regular value of `ψ'`. -/
 theorem isRegularValue_piecewise_smoothedMax (hε₀ : 0 < ε₀)
     (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D) (hφ : Continuous φ)
     (hφ' : MDifferentiableOn I 𝓘(ℝ) φ' D) (hf : MDifferentiable I 𝓘(ℝ) f)
-    (hg : StrictMono g) (hgd : Differentiable ℝ g) (hg' : ∀ t, deriv g t ≠ 0)
+    (hg : StrictMono g) (hg' : ∀ t, deriv g t ≠ 0)
     (hfr : ∀ x ∈ frontier D', φ' x + ε₀ < g (f x)) (hφ'φ : EqOn φ' φ (φ ⁻¹' Iic 0))
     (hφ'c : ∀ x ∈ D, x ∈ criticalPoints I φ' → x = p₀ ∨ φ x < 0)
     (hfc : ∀ x ∈ criticalPoints I f, f x ≤ δ'' →
@@ -164,7 +164,7 @@ theorem isRegularValue_piecewise_smoothedMax (hε₀ : 0 < ε₀)
   rw [isRegularValue_iff_notMem_image_criticalPoints]
   rintro ⟨x, hx, hxc⟩
   rcases eq_or_mem_criticalPoints_of_mem_criticalPoints_piecewise_smoothedMax hε₀ hD hD' hDD'
-      hφ hφ' hf hg hgd hg' hfr hφ'φ hφ'c hfc hφc hband hU hκ hx hxc.le with rfl | ⟨-, -, hφx, hκx⟩
+      hφ hφ' hf hg hg' hfr hφ'φ hφ'c hfc hφc hband hU hκ hx hxc.le with rfl | ⟨-, -, hφx, hκx⟩
   · exact hp₀.ne hxc
   · rw [hκx.eq_of_nhds] at hxc
     exact (hκc _ hφx).ne hxc
