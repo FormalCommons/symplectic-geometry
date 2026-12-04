@@ -549,8 +549,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     refine mvfderiv_add_mul_sub_apply_pos (φ := κ ∘ f)
       ((hWκ.isGeneralizedMorse.contMDiff x).mdifferentiableAt (by simp)) hdθ
       ((hβsd s _).mdifferentiableAt.comp x hdθ)
-      (hWκ.isGradientLike.mvfderiv_apply_pos fun h ↦ hX (hWκ.isGradientLike.eq_zero_iff.2 h))
-      (hθXx.mvfderiv_apply_pos fun h ↦ hX (hθXx.eq_zero_iff.2 h)) (hβsI s _).1 (hβsI s _).2 ?_
+      (hWκ.isGradientLike.mvfderiv_apply_pos_of_ne_zero hX)
+      (hθXx.mvfderiv_apply_pos_of_ne_zero hX) (hβsI s _).1 (hβsI s _).2 ?_
     rw [mvfderiv_scalar_comp hdθ (hβsd s _), smul_apply, smul_eq_mul, mul_right_comm]
     refine mul_nonneg (hβsκ s fun h ↦ ?_) hθXx.mvfderiv_apply_nonneg
     by_contra hfx

@@ -44,6 +44,9 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
 * `SymplecticGeometry.strictMono_mul_apply_smul_of_injective`: if `τ` is only continuous, `σ`
   injective and `0 < τ u` for some `u ≠ 0`, then `s ↦ s * τ (s • u)` is strictly increasing,
   by the intermediate value theorem.
+* `SymplecticGeometry.add_fderiv_apply_self_pos_of_injective`: conversely, if `σ` is injective,
+  its differential at `x` is injective and `0 < τ x`, then `0 < τ x + dτ_x x`, since
+  `s ↦ s * τ (s • x)` is increasing and the differential sends `x` to `(τ x + dτ_x x) • x`.
 * `SymplecticGeometry.isLocalDiffeomorph_smul_self`: for `F` finite-dimensional and `τ` of class
   `C^n` with `1 ≤ n`, `σ` is a `C^n` local diffeomorphism, by Tau Ceti's inverse function theorem
   `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`.
@@ -204,6 +207,28 @@ theorem injective_fderiv_smul_self {x : F} (hτ : DifferentiableAt ℝ τ x) (hx
     exact (mul_eq_zero.1 h').resolve_right hd.ne'
   rw [ha, zero_smul, add_zero] at hv'
   exact (smul_eq_zero.1 hv').resolve_left hx
+
+/-- A converse of `injective_fderiv_smul_self`: if `τ` is continuous and differentiable at `x`
+with `0 < τ x`, the map `y ↦ τ y • y` is injective and its differential at `x` is injective, then
+`0 < τ x + dτ_x x`. -/
+theorem add_fderiv_apply_self_pos_of_injective {x : F} (hτ : Continuous τ)
+    (hτx : DifferentiableAt ℝ τ x) (hinj : Function.Injective fun y : F ↦ τ y • y)
+    (hdinj : Function.Injective (fderiv ℝ (fun y ↦ τ y • y) x)) (hpos : 0 < τ x) :
+    0 < τ x + fderiv ℝ τ x x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simpa using hpos
+  have hder : HasDerivAt (fun s : ℝ ↦ s * τ (s • x)) (τ x + fderiv ℝ τ x x) 1 := by
+    have h1 : HasDerivAt (fun s : ℝ ↦ s • x) x 1 := by
+      simpa using (hasDerivAt_id (1 : ℝ)).smul_const x
+    have h2 : HasDerivAt (fun s : ℝ ↦ τ (s • x)) (fderiv ℝ τ x x) 1 :=
+      (by simpa using hτx.hasFDerivAt : HasFDerivAt τ (fderiv ℝ τ x) ((1 : ℝ) • x))
+        |>.comp_hasDerivAt (1 : ℝ) h1
+    convert (hasDerivAt_id' (1 : ℝ)).mul h2 using 1; simp
+  have hle : 0 ≤ τ x + fderiv ℝ τ x x := hder.deriv ▸
+    (strictMono_mul_apply_smul_of_injective hτ hinj hx hpos).monotone.deriv_nonneg
+  refine hle.lt_of_ne fun h ↦ hx (hdinj ?_)
+  rw [(hasFDerivAt_smul_self hτx).fderiv, map_zero]
+  simp [← add_smul, ← h]
 
 /-- For `F` finite-dimensional, `1 ≤ n` and `τ` of class `C^n` with `0 < τ y + dτ_y y` for every
 `y`, the map `x ↦ τ x • x` is a `C^n` local diffeomorphism. -/
