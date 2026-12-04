@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 import TauCeti.Geometry.Manifold.IntegralCurve.Flow
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
@@ -23,13 +24,16 @@ a level set of a regular value, and `v` may vanish on its boundary; what keeps t
 is that `g` cannot decrease along them while they are in `U`.
 
 If moreover `K` is compact, `dg(v) > 0` at the points of `U` where `v` does not vanish, and `v`
-vanishes nowhere in `K` except possibly at `p`, then every such curve is defined for all positive
-time and converges to `p`
-(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`). Its
-cluster points as `t → ∞` lie in `K`, and the maximal curves through them stay among the cluster
-points (Tau Ceti's `TauCeti.mapClusterPt_atTop_maximalIntegralCurve`). Since `g` increases along
-the curve, it takes one value at all cluster points, so it is constant along the curves through
-them, `dg(v)` vanishes there, and they are zeros of `v`, hence equal to `p`. Tau Ceti's
+vanishes nowhere in `K` except possibly at `p`, then through every point of `K` there is an
+integral curve defined for all positive time which stays in `K` and converges to `p`
+(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`). There `v`
+need only be `C¹` at the points of `U`: the proof runs on the open submanifold `U`, where the
+curve is the maximal integral curve, and carries it back to `M` by the inclusion, along Tau
+Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`. On `U`, the cluster points as `t → ∞` lie in
+`K`, and the maximal curves through them stay among the cluster points (Tau Ceti's
+`TauCeti.mapClusterPt_atTop_maximalIntegralCurve`). Since `g` increases along the curve, it
+takes one value at all cluster points, so it is constant along the curves through them, `dg(v)`
+vanishes there, and they are zeros of `v`, hence equal to `p`. Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset` turns this into convergence.
 
 This argument follows the proof of Tau Ceti's
@@ -53,7 +57,7 @@ field along which `g` increases, with `g` only differentiable on `U`.
 
 public section
 
-open Filter Set
+open Filter Set TopologicalSpace
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
@@ -103,18 +107,15 @@ theorem mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le
     rw [mem_preimage, hKU]
     exact ⟨(hmem u ⟨hu.1.le, le_rfl⟩).2, hKt.2.trans hmono⟩
 
-/-- **Forward integral curves in a compact superlevel set converge to its only zero.** Let `v`
-be a `C¹` vector field on a boundaryless manifold and `g` a function differentiable on an open
-set `U`, with `dg(v) > 0` at the points of `U` where `v` does not vanish. Let `K = U ∩ {c ≤ g}`
-be compact, and suppose that `v` has no zero in `K` other than `p`. Then through every point `x`
-of `K` there is an integral curve of `v` on `[0, ∞)` which stays in `K` and tends to `p`. -/
-theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
+/-- The case of `exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le` where `v` is `C¹` on
+all of `M`, with the conclusion that the curve tends to a zero of `v` in `K`. -/
+private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hU : IsOpen U) (hK : IsCompact K)
     (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
-    (hgv : ∀ y ∈ U, v y ≠ 0 → 0 < mvfderiv I g y (v y)) {p : M}
-    (hp : ∀ y ∈ K, v y = 0 → y = p) (hx : x ∈ K) :
+    (hgv : ∀ y ∈ U, v y ≠ 0 → 0 < mvfderiv I g y (v y))
+    (hp : (K ∩ {y | v y = 0}).Subsingleton) (hx : x ∈ K) :
     ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurveOn γ v (Ici 0) ∧ MapsTo γ (Ici 0) K ∧
-      Tendsto γ atTop (𝓝 p) := by
+      ∃ q ∈ K ∩ {y | v y = 0}, Tendsto γ atTop (𝓝 q) := by
   set γ := maximalIntegralCurve v x
   have hgv' (y : M) (hy : y ∈ U) : 0 ≤ mvfderiv I g y (v y) := by
     by_cases h : v y = 0
@@ -144,7 +145,7 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
       filter_upwards [eventually_ge_atTop 0] with s hs using hle z' hz' s hs)
   -- Along the maximal curve through a cluster point `g` is constant near time `0`, since the
   -- points of that curve are cluster points too; so `dg(v)` vanishes there, and `v` with it.
-  have hsub : {z | MapClusterPt z atTop γ} ⊆ {p} := by
+  have hsub : {z | MapClusterPt z atTop γ} ⊆ K ∩ {y | v y = 0} := by
     intro z hz
     have hz0 : (0 : ℝ) ∈ maximalIntegralCurveInterval v z :=
       zero_mem_maximalIntegralCurveInterval hv.contMDiffAt
@@ -158,11 +159,48 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
       hJ).mfderiv_apply_eq_zero_of_eventuallyEq_const
       (by rw [maximalIntegralCurve_zero]; exact hg z hzU) hconst
     rw [maximalIntegralCurve_zero] at h0
-    refine hp z (hclK z hz) (by_contra fun h ↦ (hgv z hzU h).ne' h0)
+    exact ⟨hclK z hz, by_contra fun h ↦ (hgv z hzU h).ne' h0⟩
   obtain ⟨q, hq, hlim⟩ := TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset hK
-    hγ.continuousOn hmaps (finite_singleton p) hsub
-  rw [mem_singleton_iff] at hq
-  exact ⟨γ, maximalIntegralCurve_zero, hγ, hmaps, hq ▸ hlim⟩
+    hγ.continuousOn hmaps hp.finite hsub
+  exact ⟨γ, maximalIntegralCurve_zero, hγ, hmaps, q, hq, hlim⟩
+
+/-- **Forward integral curves in a compact superlevel set converge to its only zero.** Let `v`
+be a vector field on a boundaryless manifold which is `C¹` at the points of an open set `U`, and
+`g` a function differentiable on `U`, with `dg(v) > 0` at the points of `U` where `v` does not
+vanish. Let `K = U ∩ {c ≤ g}` be compact, and suppose that `v` has no zero in `K` other than `p`.
+Then through every point `x` of `K` there is an integral curve of `v` on `[0, ∞)` which stays in
+`K` and tends to `p`. -/
+theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
+    (hv : ∀ y ∈ U, CMDiffAt 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)) y) (hU : IsOpen U)
+    (hK : IsCompact K) (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
+    (hgv : ∀ y ∈ U, v y ≠ 0 → 0 < mvfderiv I g y (v y)) {p : M}
+    (hp : ∀ y ∈ K, v y = 0 → y = p) (hx : x ∈ K) :
+    ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurveOn γ v (Ici 0) ∧ MapsTo γ (Ici 0) K ∧
+      Tendsto γ atTop (𝓝 p) := by
+  -- Work on the open submanifold `U`, where `v` is `C¹` everywhere, and carry the curve back to
+  -- `M` by the inclusion, whose differential is the identity.
+  obtain ⟨V, rfl⟩ : ∃ V : Opens M, (V : Set M) = U := ⟨⟨U, hU⟩, rfl⟩
+  have hKsub : K ⊆ V := hKU ▸ inter_subset_left
+  have hvV : CMDiff 1 (fun y : V ↦ (⟨y, v y⟩ : TangentBundle I V)) := fun y ↦
+    TauCeti.Manifold.contMDiffAt_tangentBundle_opens_iff.2 ((hv y y.property).comp y
+      (contMDiff_subtypeVal (n := 1)).contMDiffAt)
+  have hKV : IsCompact (Subtype.val ⁻¹' K : Set V) :=
+    Topology.IsInducing.subtypeVal.isCompact_preimage' hK (by simpa using hKsub)
+  have hgV (y : V) : MDifferentiableAt I 𝓘(ℝ) (g ∘ Subtype.val) y :=
+    TauCeti.Manifold.mdifferentiableAt_comp_subtype_val_iff.2 (hg y y.property)
+  have hdV (y : V) : mvfderiv I (g ∘ Subtype.val) y (v y) = mvfderiv I g y (v y) := by
+    simp only [mvfderiv, ContinuousLinearMap.comp_apply]
+    exact congrArg (NormedSpace.fromTangentSpace (g y))
+      (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (v y))
+  obtain ⟨γ, hγ0, hγ, hmaps, q, hq, hlim⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
+    (M := V) (U := univ) (g := g ∘ Subtype.val) (c := c) (x := ⟨x, hKsub hx⟩) hvV isOpen_univ
+    hKV (by ext y; simp [hKU]) (fun y _ ↦ hgV y) (fun y _ hy ↦ (hdV y).symm ▸ hgv y y.property hy)
+    (fun y hy z hz ↦ Subtype.ext ((hp _ hy.1 hy.2).trans (hp _ hz.1 hz.2).symm)) hx
+  refine ⟨Subtype.val ∘ γ, by simp [hγ0], hγ.map_of_mfderiv_eq
+    (fun t _ ↦ (contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero)
+    (fun t _ ↦ TauCeti.Manifold.mfderiv_subtype_val_apply _ _), hmaps, ?_⟩
+  rw [← hp _ hq.1 hq.2]
+  exact (continuous_subtypeVal.tendsto _).comp hlim
 
 end SymplecticGeometry
 

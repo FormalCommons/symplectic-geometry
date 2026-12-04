@@ -10,9 +10,13 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
-# Integral curves defined for all times meet a level at most once
+# Monotonicity along integral curves, and levels met at most once
 
-Two results on how an integral curve `γ` of a vector field `v`, defined for all times, meets a
+First, a monotonicity criterion: if `f` is differentiable along an integral curve `γ` of `v` on a
+convex set of times, and `df(v) ≥ 0` along `γ` at the interior times, then `f ∘ γ` is monotone
+there (`IsMIntegralCurveOn.monotoneOn_comp`).
+
+Then two results on how an integral curve `γ` of a vector field `v`, defined for all times, meets a
 level `{f = c}` of a real function `f`.
 
 If `f` decreases along `γ` (weakly), and is differentiable and transverse to `v` wherever `γ`
