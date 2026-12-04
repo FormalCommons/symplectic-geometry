@@ -31,8 +31,6 @@ fields smooth only near a set, and to families of two-forms along a map.
 * `TauCeti.SmoothTwoForm.eval₂_flat_inverse_apply` and
   `TauCeti.SmoothTwoForm.flat_inverse_apply_eq_iff`: at a point where `σ♭` is invertible,
   `(σ♭)⁻¹ c` pairs in `σ` with each vector `v` to `c v`, and it is the only such vector.
-* `TauCeti.SmoothTwoForm.isInvertible_flat_of_forall_pos`: in finite dimensions, `σ♭_x` is
-  invertible when `σ_x(v, C v) > 0` for every nonzero `v`, for some map `C`.
 * `TauCeti.SmoothTwoForm.exists_forall_val_apply_eq`: in finite dimensions, at a point where
   `σ` is nondegenerate, every covector is `σ_x(z, ·)` for some vector `z`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm` and
@@ -122,18 +120,6 @@ theorem exists_forall_val_apply_eq [FiniteDimensional ℝ E] (σ : SmoothTwoForm
   obtain ⟨z, hz⟩ := (isInvertible_flat_iff.2 hnd).surjective c
   exact ⟨z, fun v ↦ (SmoothBundleForm.eval₂_apply _ x z v).symm.trans
     ((flat_apply σ x z v).symm.trans (congrArg (fun L ↦ L v) hz))⟩
-
-/-- On a finite-dimensional manifold, if `σ_x(v, C v) > 0` for every nonzero tangent vector `v`
-at `x`, for some map `C` of the tangent space at `x` (such as an almost complex structure that
-`σ` tames at `x`), then the flat map of `σ` at `x` is invertible. -/
-theorem isInvertible_flat_of_forall_pos [FiniteDimensional ℝ E] {x : M}
-    (C : TangentSpace I x → TangentSpace I x)
-    (hσ : ∀ v : TangentSpace I x, v ≠ 0 → 0 < SmoothBundleForm.eval₂ σ x v (C v)) :
-    (σ.flat x).IsInvertible :=
-  isInvertible_flat_iff.2 <|
-    (SmoothForm.isAlt_bilinFormAt σ x).isRefl.nondegenerate_iff_separatingLeft.2 fun v hv ↦ by
-      by_contra hv0
-      exact (hσ v hv0).ne' (by rw [← SmoothForm.bilinFormAt_apply, hv])
 
 variable [CompleteSpace E]
 

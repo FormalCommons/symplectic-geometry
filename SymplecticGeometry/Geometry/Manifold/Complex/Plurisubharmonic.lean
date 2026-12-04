@@ -17,7 +17,6 @@ import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 
 /-!
 # Stein functions and their Kähler forms
@@ -36,6 +35,8 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
 
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos`: a smooth `f` is
   strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`.
+* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`: at a point where `f` is strictly
+  plurisubharmonic, `0 < ω_f(v, J v)` for every nonzero tangent vector `v`.
 * `SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`: `ω_f` is Kähler for `J`
   when `f` is strictly plurisubharmonic at every point; `SymplecticGeometry.isKahler_potentialForm`:
   so is its quarter, the form `potentialForm` of the potential `f`.
@@ -106,6 +107,22 @@ theorem isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos (f : C^∞⟮𝓘(�
     mextDerivₗ_covectorComplexStructure_apply_I_smul]
   exact forall₂_congr fun _ _ ↦ by constructor <;> intro h <;> linarith
 
+/-- **Strict plurisubharmonicity is positivity of `ω_f` on `(v, J v)`.** If a smooth real
+function `f` on a complex manifold is strictly plurisubharmonic at `x`, then `0 < ω_f(v, J v)` at
+`x` for every nonzero tangent vector `v` at `x`, where `ω_f = d(-df ∘ J)`. -/
+theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂ {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) {v : TangentSpace 𝓘(ℝ, E) x}
+    (hv : v ≠ 0) :
+    0 < SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x v
+      ((ofComplexManifold E M).toEndomorphism x v) := by
+  -- The complex structure is multiplication by `I` on the tangent space `E`.
+  have hJ : (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
+    ofComplexManifold_apply (E := E) x v
+  rw [SmoothBundleForm.eval₂_apply, hJ]
+  exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hf v hv
+
 /-- **The form of a strictly plurisubharmonic function is Kähler.** If a smooth real function `f`
 on a complex manifold is strictly plurisubharmonic at every point, then `ω_f = d(-df ∘ J)` is a
 Kähler form for the complex structure of `M`. -/
@@ -121,13 +138,10 @@ theorem isKahler_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
     ofComplexManifold_apply (E := E) x v
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2
     ⟨SmoothForm.isClosed_mextDerivₗ _, ⟨SmoothTwoForm.invariant_iff.2 fun x v w ↦ ?_,
-      SmoothTwoForm.tames_iff.2 fun x v hv ↦ ?_⟩⟩
-  · simp only [SmoothBundleForm.eval₂_apply]
-    rw [hJ, hJ, hω]
-    simpa using ddbarForm_apply_I_smul (E := E) f x v w
-  · simp only [SmoothBundleForm.eval₂_apply]
-    rw [hJ]
-    exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 (hf x) v hv
+      SmoothTwoForm.tames_iff.2 fun x _ hv ↦ (hf x).pos_eval₂ hv⟩⟩
+  simp only [SmoothBundleForm.eval₂_apply]
+  rw [hJ, hJ, hω]
+  simpa using ddbarForm_apply_I_smul (E := E) f x v w
 
 /-- **Strict plurisubharmonicity at a point makes `ω_f` nondegenerate there.** If a smooth real
 function `f` on a finite-dimensional complex manifold is strictly plurisubharmonic at `x`, then
@@ -135,14 +149,13 @@ the flat map of `ω_f = d(-df ∘ J)` at `x` is invertible. -/
 theorem isInvertible_flat_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
     {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) :
     (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x).IsInvertible :=
-  SmoothTwoForm.isInvertible_flat_of_forall_pos ((ofComplexManifold E M).toEndomorphism x)
-    fun v hv ↦ by
-      -- The complex structure is multiplication by `I` on the tangent space `E`.
-      have hJ : (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
-        ofComplexManifold_apply (E := E) x v
-      rw [SmoothBundleForm.eval₂_apply, hJ]
-      exact (isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hf v hv
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x).IsInvertible := by
+  refine SmoothTwoForm.isInvertible_flat_iff.2 ?_
+  -- `ω_f` tames `J` at `x`, so Tau Ceti's `SymplecticForm.ofTames` makes it nondegenerate there.
+  rw [← SymplecticForm.ofTames_toBilinForm (SmoothForm.isAlt_bilinFormAt _ x)
+    (J := (ofComplexManifold E M).almostComplexStructureAt x) fun _ hv ↦ ?_]
+  · exact SymplecticForm.nondegenerate _
+  · simpa [SmoothForm.bilinFormAt_apply] using hf.pos_eval₂ hv
 
 /-- **The form of a strictly plurisubharmonic potential is Kähler.** If a smooth real function
 `f` on a complex manifold is strictly plurisubharmonic at every point, then its form
