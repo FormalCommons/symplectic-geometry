@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
-import SymplecticGeometry.Geometry.Manifold.Flow.StableSet
+import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Dynamics.Flow.OmegaLimit
 import TauCeti.Topology.OmegaLimit
@@ -43,7 +43,7 @@ cluster points at `+∞` (`Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`,
 (`SymplecticGeometry.IsGradientLikeAt.mem_criticalPoints_of_eventuallyEq_const`). Finitely many
 cluster points force convergence, by Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The second result then follows from
-`Flow.mem_stableSet_of_eventuallyEq` (`Flow/StableSet.lean`), and the third from Tau Ceti's
+`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the third from Tau Ceti's
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
