@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
