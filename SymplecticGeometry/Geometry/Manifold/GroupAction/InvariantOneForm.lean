@@ -92,7 +92,7 @@ theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg
   have hXa (a : G) (x : M) : mfderiv I I (a • ·) x (X x) = X (a • x) := by
     rw [mfderiv_smul_fundamentalVectorField, Lie.adjointContinuousLinearMap_eq_id,
       ContinuousLinearMap.id_apply]
-  refine ⟨SmoothForm.flat X hX, fun a ↦ SmoothForm.mpullback_flat _ (hg a) (hXa a), fun x ↦ ?_⟩
+  refine ⟨SmoothForm.flat X hX, fun a ↦ SmoothForm.mpullback_flat hX _ (hg a) (hXa a), fun x ↦ ?_⟩
   rw [SmoothForm.flat_apply_self]
   exact ⟨sq_nonneg _, by simp⟩
 
