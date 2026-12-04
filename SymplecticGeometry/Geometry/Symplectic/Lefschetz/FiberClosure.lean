@@ -170,8 +170,8 @@ theorem exists_basePoint_normalizations [T2Space M]
   have hψU : ∀ b, ∀ᶠ δ in nhdsWithin (0 : ℝ) (Set.Ioi 0), ψ b '' closedBall 0 δ ⊆ U b := by
     intro b
     have hcont : ContinuousAt (ψ b) 0 :=
-      ((D.chart k b).symm.contMDiffOn.continuousOn.continuousAt
-        ((D.chart k b).symm.open_source.mem_nhds (D.zero_mem_chart_target hk b))).comp_of_eq
+      ((D.chart k b).symm.mdifferentiableAt (by simp)
+        (D.zero_mem_chart_target hk b)).continuousAt.comp_of_eq
         (continuous_const_smul c).continuousAt (smul_zero c)
     obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1 (hcont.preimage_mem_nhds
       ((hU b).2.mem_nhds (by rw [hψ0 b]; exact (hU b).1)))
