@@ -1,0 +1,93 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
+import Mathlib.Analysis.Convex.Deriv
+import SymplecticGeometry.Analysis.Convex.Deriv
+
+/-!
+# The smoothed maximum of the identity and a convex function
+
+For a function `g : ℝ → ℝ` and a width `δ > 0`, this file studies
+`y ↦ smoothedMax δ y (g y)` when `g` is convex.
+
+## Main declarations
+
+* `SymplecticGeometry.eqOn_smoothedMax_id_of_convexOn`: if `g` is convex on `[a, b]` and lies at
+  least `δ` below the identity at both ends, the smoothed maximum is the identity on `[a, b]`.
+* `SymplecticGeometry.smoothedMax_id_mul_sub_two_mul`: for a smooth `h` with `h 0 = 0`, `h' > 0`
+  and `h'' ≥ 0`, and `A > 0`, `ε₀ > 0`, `a₀` with `A * h a₀ ≤ a₀ + ε₀`, the function
+  `κ y = smoothedMax ε₀ y (A * h y - 2 * ε₀)` is as smooth as `h`, has `κ' > 0` and `κ'' ≥ 0`
+  everywhere, and is the identity on `[a₀, 0]`. This is the profile that the surrounding
+  relative to a Stein germ applies off the germ.
+
+## References
+
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Chapter 3, smoothing of maxima, and the proof of Theorem 8.5.
+-/
+
+public section
+
+noncomputable section
+
+open Set
+
+namespace SymplecticGeometry
+
+variable {δ : ℝ}
+
+/-- For `δ > 0`, if `g` is convex on `[a, b]` with `g a + δ ≤ a` and `g b + δ ≤ b`, then the
+smoothed maximum of width `δ` of the identity and `g` is the identity on `[a, b]`. -/
+theorem eqOn_smoothedMax_id_of_convexOn (hδ : 0 < δ) {g : ℝ → ℝ} {a b : ℝ}
+    (hg : ConvexOn ℝ (Icc a b) g) (ha : g a + δ ≤ a) (hb : g b + δ ≤ b) :
+    EqOn (fun y ↦ smoothedMax δ y (g y)) id (Icc a b) := by
+  intro y hy
+  refine smoothedMax_eq_left hδ ?_
+  -- `g - id` is convex on `[a, b]`, so it is at most `-δ` there as it is at both ends.
+  have hab := hy.1.trans hy.2
+  have h := (hg.sub (concaveOn_id (convex_Icc a b))).le_max_of_mem_Icc
+    (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) hy
+  simp only [Pi.sub_apply, id, le_max_iff] at h
+  rcases h with h | h <;> linarith
+
+/-- Let `h : ℝ → ℝ` be `Cⁿ`, `2 ≤ n`, with `h 0 = 0`, `h' > 0` and `h'' ≥ 0` everywhere, and let
+`ε₀ > 0`, `A > 0` and `a₀` with `A * h a₀ ≤ a₀ + ε₀`. Then
+`κ y = smoothedMax ε₀ y (A * h y - 2 * ε₀)` is `Cⁿ`, has `κ' > 0` and `κ'' ≥ 0` everywhere, and
+is the identity on `[a₀, 0]` (so `κ 0 = 0` when `a₀ ≤ 0`). -/
+theorem smoothedMax_id_mul_sub_two_mul {n : ℕ∞} {h : ℝ → ℝ} (hh : ContDiff ℝ n h) (hn : 2 ≤ n)
+    (h0 : h 0 = 0) (hd : ∀ y, 0 < deriv h y) (hd2 : ∀ y, 0 ≤ iteratedDeriv 2 h y)
+    {ε₀ A a₀ : ℝ} (hε₀ : 0 < ε₀) (hA : 0 < A) (hAa₀ : A * h a₀ ≤ a₀ + ε₀) :
+    ContDiff ℝ n (fun y ↦ smoothedMax ε₀ y (A * h y - 2 * ε₀)) ∧
+      (∀ y, 0 < deriv (fun y ↦ smoothedMax ε₀ y (A * h y - 2 * ε₀)) y) ∧
+      (∀ y, 0 ≤ iteratedDeriv 2 (fun y ↦ smoothedMax ε₀ y (A * h y - 2 * ε₀)) y) ∧
+      EqOn (fun y ↦ smoothedMax ε₀ y (A * h y - 2 * ε₀)) id (Icc a₀ 0) := by
+  have hh2 : ContDiff ℝ 2 h := hh.of_le (WithTop.coe_le_coe.2 hn)
+  have hh1 : Differentiable ℝ h := hh2.differentiable two_ne_zero
+  have hg2 : ContDiff ℝ 2 fun y ↦ A * h y - 2 * ε₀ := (contDiff_const.mul hh2).sub contDiff_const
+  -- `h` is convex, as its second derivative is nonnegative, and so is `A * h - 2 * ε₀`.
+  have hhc : ConvexOn ℝ univ h := by
+    refine convexOn_univ_of_deriv2_nonneg hh1 ?_ fun y ↦ ?_
+    · simpa only [iteratedDeriv_one] using hh2.differentiable_iteratedDeriv' 1
+    · simpa only [iteratedDeriv_eq_iterate] using hd2 y
+  have hgc : ConvexOn ℝ univ fun y ↦ A * h y - 2 * ε₀ :=
+    (hhc.smul hA.le).sub (concaveOn_const _ convex_univ)
+  refine ⟨contDiff_id.smoothedMax ((contDiff_const.mul hh).sub contDiff_const) ε₀,
+    fun y ↦ ?_, fun y ↦ ?_, ?_⟩
+  · refine lt_of_lt_of_le ?_ (min_deriv_le_deriv_smoothedMax (f := fun y ↦ y)
+      differentiableAt_id (hg2.differentiable two_ne_zero y))
+    rw [deriv_sub_const, deriv_const_mul _ (hh1 y), deriv_id'']
+    exact lt_min one_pos (mul_pos hA (hd y))
+  · refine iteratedDeriv_two_smoothedMax_nonneg (f := fun y ↦ y) contDiffAt_id hg2.contDiffAt
+      hε₀.le (by rw [iteratedDeriv_fun_id]; norm_num) ?_
+    exact hgc.iteratedDeriv_two_nonneg (fun y _ ↦ hg2.differentiable two_ne_zero y) (by simp)
+  · refine eqOn_smoothedMax_id_of_convexOn hε₀ (hgc.subset (subset_univ _) (convex_Icc _ _))
+      (by linarith) (by rw [h0]; linarith)
+
+end SymplecticGeometry
+
+end
