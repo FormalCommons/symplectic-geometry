@@ -44,12 +44,11 @@ coordinates commutes with composing on the right with linear maps between model 
 coordinates stays so after composing on the right with a `Cⁿ` family of linear maps between model
 spaces (`ContMDiffAt.inTangentCoordinates_clm_comp`, a smooth counterpart of Tau Ceti's
 `ContinuousAt.inCoordinates_clm_comp`), and two such families give one on the product
-(`ContMDiffAt.inTangentCoordinates_clm_coprod`). Composing two families of maps between tangent
-spaces, along three maps from `X`, such as an almost complex structure after a family of maps
-into the tangent spaces, reads as the composite of the two readings near `x₀`
-(`inTangentCoordinates_comp`, from Tau Ceti's `ContinuousLinearMap.inCoordinates_comp`), so the
-composite of two families that are `Cⁿ` in tangent coordinates is again `Cⁿ`
-(`ContMDiffAt.inTangentCoordinates_comp`). A family of maps from a model space that is
+(`ContMDiffAt.inTangentCoordinates_clm_coprod`). Near `x₀`, the composite of two
+families of maps between tangent spaces is read as the composite of their readings
+(`inTangentCoordinates_comp`, from Tau Ceti's `ContinuousLinearMap.inCoordinates_comp`), so it
+is `Cⁿ` when both are (`ContMDiffAt.inTangentCoordinates_comp`, which also follows the steps of
+Tau Ceti's `ContinuousAt.inCoordinates_clm_comp`). Such a family that is
 continuous as a map `X × G → TM` is continuous in tangent coordinates
 (`continuousAt_inTangentCoordinates_of_continuous`, from
 `Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp`). Conversely, a family that is
@@ -200,24 +199,25 @@ theorem _root_.ContMDiffAt.inTangentCoordinates_clm_coprod {n : WithTop ℕ∞}
   rw [inTangentCoordinates_coprod I f₁ f₂ f g A B x₀]
   exact hA.clm_coprod hB
 
-/-- Read in tangent coordinates, the composite of a family of maps
-`A x : T_(g x) M' → T_(h x) M''` with a family of maps `B x : T_(f x) M → T_(g x) M'` is, at each
-`x` with `g x` in the source of the chart at `g x₀`, the composite of their readings. -/
+/-- Read in tangent coordinates at `x₀`, the composite of families of maps
+`A x : T_(f x) M → T_(g x) M'` and `Φ x : T_(g x) M' → T_(h x) M''` is, at each `x` with `g x`
+in the source of the chart at `g x₀`, the reading of `Φ` composed with that of `A`. -/
 theorem inTangentCoordinates_comp {E' H' M' E'' H'' M'' X : Type*} [NormedAddCommGroup E']
     [NormedSpace 𝕜 E'] [TopologicalSpace H'] (I' : ModelWithCorners 𝕜 E' H') [TopologicalSpace M']
     [ChartedSpace H' M'] [IsManifold I' 1 M'] [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
     [TopologicalSpace H''] (I'' : ModelWithCorners 𝕜 E'' H'') [TopologicalSpace M'']
     [ChartedSpace H'' M''] [IsManifold I'' 1 M''] (f : X → M) (g : X → M') (h : X → M'')
-    (A : ∀ x, TangentSpace I' (g x) →L[𝕜] TangentSpace I'' (h x))
-    (B : ∀ x, TangentSpace I (f x) →L[𝕜] TangentSpace I' (g x)) {x₀ x : X}
+    (Φ : ∀ x, TangentSpace I' (g x) →L[𝕜] TangentSpace I'' (h x))
+    (A : ∀ x, TangentSpace I (f x) →L[𝕜] TangentSpace I' (g x)) {x₀ x : X}
     (hx : g x ∈ (chartAt H' (g x₀)).source) :
-    inTangentCoordinates I I'' f h (fun x ↦ A x ∘L B x) x₀ x =
-      inTangentCoordinates I' I'' g h A x₀ x ∘L inTangentCoordinates I I' f g B x₀ x :=
-  ContinuousLinearMap.inCoordinates_comp _ _ (by simpa using hx)
+    inTangentCoordinates I I'' f h (fun x ↦ Φ x ∘L A x) x₀ x =
+      inTangentCoordinates I' I'' g h Φ x₀ x ∘L inTangentCoordinates I I' f g A x₀ x := by
+  simp only [inTangentCoordinates]
+  exact ContinuousLinearMap.inCoordinates_comp (Φ x) (A x) (by simpa using hx)
 
-/-- Let `A x : T_(g x) M' → T_(h x) M''` and `B x : T_(f x) M → T_(g x) M'` be families of maps,
-along maps `f`, `g` and `h` from `X`, with `g` continuous at `x₀`. If both are `Cⁿ` at `x₀` when
-read in tangent coordinates, then so is `x ↦ A x ∘ B x`. -/
+/-- Let `A x : T_(f x) M → T_(g x) M'` and `Φ x : T_(g x) M' → T_(h x) M''` be families of maps,
+along a map `g : X → M'` continuous at `x₀`. If `Φ` and `A` read in tangent coordinates are `Cⁿ`
+at `x₀`, then so is `x ↦ Φ x ∘ A x` read in tangent coordinates. -/
 theorem _root_.ContMDiffAt.inTangentCoordinates_comp {n : WithTop ℕ∞}
     {E' H' M' E'' H'' M'' X EX HX : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'} [TopologicalSpace M']
@@ -226,17 +226,17 @@ theorem _root_.ContMDiffAt.inTangentCoordinates_comp {n : WithTop ℕ∞}
     [ChartedSpace H'' M''] [IsManifold I'' 1 M''] [NormedAddCommGroup EX] [NormedSpace 𝕜 EX]
     [TopologicalSpace HX] {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X]
     [ChartedSpace HX X] {f : X → M} {g : X → M'} {h : X → M''}
-    {A : ∀ x, TangentSpace I' (g x) →L[𝕜] TangentSpace I'' (h x)}
-    {B : ∀ x, TangentSpace I (f x) →L[𝕜] TangentSpace I' (g x)} {x₀ : X}
+    {Φ : ∀ x, TangentSpace I' (g x) →L[𝕜] TangentSpace I'' (h x)}
+    {A : ∀ x, TangentSpace I (f x) →L[𝕜] TangentSpace I' (g x)} {x₀ : X}
     (hg : ContinuousAt g x₀)
-    (hA : ContMDiffAt IX 𝓘(𝕜, E' →L[𝕜] E'') n (inTangentCoordinates I' I'' g h A x₀) x₀)
-    (hB : ContMDiffAt IX 𝓘(𝕜, E →L[𝕜] E') n (inTangentCoordinates I I' f g B x₀) x₀) :
+    (hΦ : ContMDiffAt IX 𝓘(𝕜, E' →L[𝕜] E'') n (inTangentCoordinates I' I'' g h Φ x₀) x₀)
+    (hA : ContMDiffAt IX 𝓘(𝕜, E →L[𝕜] E') n (inTangentCoordinates I I' f g A x₀) x₀) :
     ContMDiffAt IX 𝓘(𝕜, E →L[𝕜] E'') n
-      (inTangentCoordinates I I'' f h (fun x ↦ A x ∘L B x) x₀) x₀ := by
-  refine (hA.clm_comp hB).congr_of_eventuallyEq ?_
-  filter_upwards [hg.preimage_mem_nhds ((chartAt H' (g x₀)).open_source.mem_nhds
-    (mem_chart_source H' (g x₀)))] with x hx
-  exact SymplecticGeometry.inTangentCoordinates_comp I I' I'' f g h A B hx
+      (inTangentCoordinates I I'' f h (fun x ↦ Φ x ∘L A x) x₀) x₀ := by
+  refine (hΦ.clm_comp hA).congr_of_eventuallyEq ?_
+  filter_upwards [hg.preimage_mem_nhds
+    ((chartAt H' (g x₀)).open_source.mem_nhds (mem_chart_source H' (g x₀)))] with x hx
+  exact SymplecticGeometry.inTangentCoordinates_comp I I' I'' f g h Φ A hx
 
 /-- A family of maps `ϕ x` from a finite-dimensional normed space `G` into the tangent spaces
 `T_(g x) M`, continuous as a map `X × G → TM`, is continuous at `x₀` when read in the tangent

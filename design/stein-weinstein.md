@@ -15804,8 +15804,9 @@ asks that.
   complex structure on `E` is conjugate to it, by dimension), as a
   `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ω`; the identity, as a
   diffeomorphism of real manifolds between it and `M`, whose differential
-  carries `I •` to `J`. Also integrability on a union of two open sets
-  from integrability on each, which steps 7 and 9 use; the structures
+  carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
+  integrability on a union of two open sets from integrability on each,
+  which steps 7 and 9 use; the structures
   they glue come from the library's `SmoothAlmostComplexStructure.glue`.
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
