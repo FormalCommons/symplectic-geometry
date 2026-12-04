@@ -209,8 +209,7 @@ theorem IsCircleConnectionForm.mpullback (hα : IsCircleConnectionForm α)
 variable {f : B' → B} (hf : ContMDiff IB' IB ∞ f)
   (hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ)
   (hΦz : ∀ (z : Circle) (q : ManifoldTotalSpace Circle Q), Φ (op z • q) = op z • Φ q)
-  (hΦf : ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1) ∘ Φ =
-    f ∘ ManifoldTotalSpace.projContMDiffMap ∞ Circle Q IB' (𝓡 1))
+  (hΦf : ManifoldTotalSpace.proj Circle P ∘ Φ = f ∘ ManifoldTotalSpace.proj Circle Q)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 include hΦf in
@@ -220,7 +219,8 @@ pull-back `f^* F_α` of the curvature of `α`. -/
 theorem IsCircleConnectionForm.curvature_mpullback (hα : IsCircleConnectionForm α) :
     (hα.mpullback hΦ hΦz).curvature = SmoothForm.mpullback f hf hα.curvature := by
   rw [curvature_eq_iff, SmoothForm.mpullback_mpullback_of_comp_eq _ hf hΦ
-    (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hΦf.symm,
+    (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
+    (by simpa using hΦf.symm),
     mpullback_curvature, SmoothForm.mextDerivₗ_mpullback]
 
 variable [FiniteDimensional ℝ EB'] [T2Space B'] [SigmaCompactSpace B']
@@ -246,8 +246,7 @@ theorem realFirstChernClass_eq_of_map {Q : B → Type*} [TopologicalSpace (Total
     {Φ : ManifoldTotalSpace Circle Q → ManifoldTotalSpace Circle P}
     (hΦ : ContMDiff (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ)
     (hΦz : ∀ (z : Circle) (q : ManifoldTotalSpace Circle Q), Φ (op z • q) = op z • Φ q)
-    (hΦπ : ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1) ∘ Φ =
-      ManifoldTotalSpace.projContMDiffMap ∞ Circle Q IB (𝓡 1)) :
+    (hΦπ : ManifoldTotalSpace.proj Circle P ∘ Φ = ManifoldTotalSpace.proj Circle Q) :
     realFirstChernClass IB Q = realFirstChernClass IB P := by
   rw [realFirstChernClass_map contMDiff_id hΦ hΦz hΦπ, deRhamCohomology.map_id,
     LinearMap.id_apply]
@@ -279,9 +278,7 @@ curvature of `α`. -/
 theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
     (hα.mpullback_pullbackLift f).curvature = SmoothForm.mpullback f f.contMDiff hα.curvature := by
   exact hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
-    (by
-      rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.coe_projContMDiffMap]
-      exact ManifoldTotalSpace.proj_comp_pullbackLift ⇑f)
+    (ManifoldTotalSpace.proj_comp_pullbackLift ⇑f)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 /-- If the curvature of a connection form `α` on `P` is `-(2π) σ`, then for every `k` the

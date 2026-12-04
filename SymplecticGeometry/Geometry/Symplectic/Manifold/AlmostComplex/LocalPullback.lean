@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -45,6 +46,10 @@ A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pus
 the diffeomorphism `G.toDiffeomorphSourceTarget.symm` from `T` onto the source of `G` followed by
 the inclusion of the source, so no new definition is needed. The differential of `G` is complex
 linear from `K` to the pushforward (`mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm`).
+Read on the tangent spaces of `M`, the pushforward at a point of `T` is the value there of Tau
+Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`
+(`localPullback_toDiffeomorphSourceTarget_symm_apply`), so the results of either side, such as
+Tau Ceti's `PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`, apply to the other.
 At a point where the differential of `G` is also complex linear from `K` to a structure `J` of
 `M`, the pushforward agrees with `J` at the image point
 (`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and
@@ -159,6 +164,42 @@ theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : N} (hz :
   rw [h, G.mfderiv_symm_apply_mfderiv_apply hn hz, G.mfderiv_symm_apply_mfderiv_apply hn hz]
   -- `G⁻¹ (G z)` is `z`.
   exact (K.apply_congr (G.left_inv hz) v).symm
+
+/-- The pushforward of `K` by `G` on the target of `G`, the pullback of `K` along `G⁻¹`, read on
+the tangent spaces of `M` through `Manifold.tangentSpaceOpenEquiv`, is Tau Ceti's field
+`G.pushforwardEndomorphism K`.
+
+Here `hq` is any proof that `G⁻¹` is a local diffeomorphism on the target, such as
+`G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp`. The map is written as
+`G.toPartialEquiv.symm`, the form to which `simp` brings it, so that `simp` can use this lemma. -/
+@[simp]
+theorem localPullback_toDiffeomorphSourceTarget_symm_apply
+    (hq : IsLocalDiffeomorph I IN ∞
+      (fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y))
+    (x : Opens.mk G.target G.open_target) (v : TangentSpace I x) :
+    localPullback hq K x v =
+      (Manifold.tangentSpaceOpenEquiv (I := I) x).symm
+        (G.pushforwardEndomorphism K x (Manifold.tangentSpaceOpenEquiv (I := I) x v)) := by
+  -- Replace `hq` by the proof for `G.toDiffeomorphSourceTarget.symm`, whose map is the same.
+  have hmap : (fun y : Opens.mk G.target G.open_target ↦
+      (G.toDiffeomorphSourceTarget.symm y : N)) =
+      fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y :=
+    funext fun y ↦ by simp
+  have h₀ := G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp
+  have key : ∀ (q : Opens.mk G.target G.open_target → N) (hq' : IsLocalDiffeomorph I IN ∞ q),
+      q = (fun y ↦ (G.toDiffeomorphSourceTarget.symm y : N)) →
+        localPullback hq' K x v = localPullback h₀ K x v := by
+    rintro q hq' rfl
+    rfl
+  rw [key _ hq hmap.symm]
+  obtain ⟨y, hy⟩ := x
+  obtain ⟨z, hz, rfl⟩ : ∃ z ∈ G.source, G z = y := ⟨G.symm y, G.map_target hy, G.right_inv hy⟩
+  obtain ⟨u, hu⟩ := (G.isInvertible_mfderiv (by simp) hz).surjective
+    (Manifold.tangentSpaceOpenEquiv (I := I) _ v)
+  rw [Manifold.tangentSpaceOpenEquiv_apply] at hu
+  rw [Manifold.tangentSpaceOpenEquiv_apply, Manifold.tangentSpaceOpenEquiv_symm_apply, ← hu,
+    G.pushforwardEndomorphism_mfderiv_apply K hz,
+    mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm G K hz]
 
 /-- The pushforward of `K` by `G` agrees with a structure `J` of `M` at the image `G z` of a
 point `z` of the source at which the differential of `G` is complex linear from `K` to `J`. -/

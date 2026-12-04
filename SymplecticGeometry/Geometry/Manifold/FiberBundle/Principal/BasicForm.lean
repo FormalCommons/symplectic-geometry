@@ -118,11 +118,11 @@ variable {B G : Type*}
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)]
 
+omit [TopologicalSpace B] [TopologicalSpace G] [∀ b, TopologicalSpace (P b)] [FiberBundle G P] in
 /-- The projection of the charted total space of a principal bundle is invariant under the right
 action. -/
-theorem proj_comp_op_smul {n : ℕ∞ω} (g : G) :
-    ManifoldTotalSpace.projContMDiffMap n G P IB IG ∘ (fun x ↦ op g • x) =
-      ManifoldTotalSpace.projContMDiffMap n G P IB IG :=
+theorem proj_comp_op_smul (g : G) :
+    ManifoldTotalSpace.proj G P ∘ (fun x ↦ op g • x) = ManifoldTotalSpace.proj G P :=
   funext (ManifoldTotalSpace.proj_smul (op g))
 
 section Basic
@@ -139,11 +139,10 @@ theorem mfderiv_proj_op_smul (g : G) (x : ManifoldTotalSpace G P)
     mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) (op g • x)
         (mfderiv (IB.prod IG) (IB.prod IG) (fun y ↦ op g • y) x v) =
       mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) x v := by
-  have h : ManifoldTotalSpace.proj G P ∘ (fun y ↦ op g • y) = ManifoldTotalSpace.proj G P :=
-    funext (ManifoldTotalSpace.proj_smul (op g))
   rw [← mfderiv_comp_apply (f := fun y ↦ op g • y) (x := x)
     (ManifoldTotalSpace.mdifferentiableAt_proj _)
-    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero), h]
+    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero),
+    proj_comp_op_smul g]
 
 /-- A form pulled back from the base of a smooth principal bundle is invariant under the right
 action. -/
@@ -155,7 +154,8 @@ theorem mpullback_op_smul_mpullback_proj {F : Type*} [NormedAddCommGroup F] [Nor
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a) =
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG)
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a := by
-  simp only [SmoothForm.mpullback_mpullback, proj_comp_op_smul]
+  simp only [SmoothForm.mpullback_mpullback, ManifoldTotalSpace.coe_projContMDiffMap,
+    proj_comp_op_smul]
 
 /-- **Invariant semibasic forms are basic.** On a smooth principal bundle, a smooth form that is
 invariant under the right action of `G` and semibasic for the projection, that is, vanishes as
@@ -172,7 +172,7 @@ theorem isBasic_of_mpullback_op_smul {F : Type*} [NormedAddCommGroup F] [NormedS
     (σ := fun (g : G) (x : ManifoldTotalSpace G P) ↦ op g • x)
     (ManifoldTotalSpace.mdifferentiableAt_proj (IB := IB) (IF := IG))
     (fun g ↦ (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp))
-    (fun g ↦ funext (ManifoldTotalSpace.proj_smul (op g)))
+    proj_comp_op_smul
     (fun x y hxy ↦ Or.inr (exists_op_smul_eq_of_proj_eq hxy))
     (RoughForm.isSemibasic_iff.mp hvert) fun g ↦ ?_
   rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul (op g)), hβ]
