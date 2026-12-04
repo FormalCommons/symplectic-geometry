@@ -418,9 +418,10 @@ theorem isWeinsteinStructure_modelHandle_zero (a : ℝ) {b : ℝ} (hb : 0 < b) :
 /-! ### The core: stable subspace, isotropy and attaching sphere -/
 
 /-- On the core `ι₀ (ℝᵏ)` the handle field is the radial field `x ↦ -x`:
-`modelHandleField k m (ι₀ x) = ι₀ (-x)`. -/
+`modelHandleField k m (ι₀ x) = -ι₀ x`. -/
+@[simp]
 theorem modelHandleField_modelDisc (x : EuclideanSpace ℝ (Fin k)) :
-    modelHandleField k m (modelDisc k m x) = modelDisc k m (-x) := by
+    modelHandleField k m (modelDisc k m x) = -modelDisc k m x := by
   ext j <;> simp [modelHandleField_apply_fst_apply]
 
 /-- On the core `ι₀ (ℝᵏ)` the flow of the handle field is the contraction `x ↦ e^{-t} x`. -/

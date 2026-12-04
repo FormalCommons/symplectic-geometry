@@ -162,6 +162,9 @@ extended radially.
   a smooth embedding `ι` of `F` with `ι 0 = p`, `f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` near the
   closed unit ball, `f` strictly decreasing along its rays, and, when the stable set near `p` lies
   in the core, the part of the stable set on or above `c` equal to `ι '' closedBall 0 1`.
+* `SymplecticGeometry.eventually_apply_symm_eq_modelHandle_of_mpullback_eventuallyEq`: where
+  the coordinate field of `X` and the function `f` are the point model in a chart `e`, near
+  `e p` the field `X` along `e.symm` and the function `f ∘ e.symm` read as the model.
 * `SymplecticGeometry.IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mem_stableSet`,
   `IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`:
   where the structure is the point model near `p`, the stable set near `p` lies in the real
@@ -188,6 +191,31 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   [T2Space M]
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+/-- **The point model read in a chart.** Let `e` be a chart of the `C¹` maximal atlas of `M`
+with `p` in its source, and `L : E ≃L[ℝ] ℂᵏ × ℂᵐ` such that, near `e p`, the coordinate field of
+`X` in `e` is `z ↦ L⁻¹ (A (L (z - e p)))` for the handle field `A = modelHandleField k m`, and
+near `p`, `f x = f p + modelHandle k m a b (L (e x - e p))`. Then every point `z` near `e p` lies
+in `e.target`, `X (e.symm z)` is the image of `L⁻¹ (A (L (z - e p)))` under the derivative of
+`e.symm` at `z`, and `f (e.symm z) = f p + modelHandle k m a b (L (z - e p))`. -/
+theorem eventually_apply_symm_eq_modelHandle_of_mpullback_eventuallyEq {k m : ℕ} {a b : ℝ}
+    {p : M} {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hpe : p ∈ e.source) (L : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)]
+      fun z ↦ L.symm (modelHandleField k m (L (z - e p))))
+    (hf : ∀ᶠ x in 𝓝 p, f x = f p + modelHandle k m a b (L (e x - e p))) :
+    ∀ᶠ z in 𝓝 (e p), z ∈ e.target ∧
+      X (e.symm z) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z
+        (L.symm (modelHandleField k m (L (z - e p)))) ∧
+      f (e.symm z) = f p + modelHandle k m a b (L (z - e p)) := by
+  have hep : e p ∈ e.target := e.map_source hpe
+  have hs := (e.continuousAt_symm hep).tendsto
+  rw [e.left_inv hpe] at hs
+  filter_upwards [e.open_target.mem_nhds hep, hX, hs.eventually hf] with z hzt hzX hzf
+  refine ⟨hzt, ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he hzt) X
+    _).1 hzX).symm, ?_⟩
+  rw [hzf, e.right_inv hzt]
 
 namespace IsWeinsteinStructure
 
@@ -1010,19 +1038,9 @@ theorem eventually_mem_image_modelDisc_of_mpullback_eventuallyEq
     L.symm.toHomeomorph.trans (Homeomorph.addLeft (e p))
   have hh (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) : h w = e p + L.symm w :=
     rfl
-  have hep : e p ∈ e.target := e.map_source hpe
-  have hfe : ∀ᶠ z in 𝓝 (e p), f (e.symm z) = f p + modelHandle k m a b (L (z - e p)) := by
-    have hs := (e.continuousAt_symm hep).tendsto
-    rw [e.left_inv hpe] at hs
-    filter_upwards [hs.eventually hf, e.open_target.mem_nhds hep] with z hz hzt
-    rw [hz, e.right_inv hzt]
-  have hU : h ⁻¹' {z | z ∈ e.target ∧
-      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X z = L.symm (modelHandleField k m
-        (L (z - e p))) ∧ f (e.symm z) = f p + modelHandle k m a b (L (z - e p))} ∈ 𝓝 0 :=
-    h.continuous.continuousAt.preimage_mem_nhds (by
-      rw [hh, map_zero, add_zero]
-      exact (show ∀ᶠ z in 𝓝 (e p), z ∈ e.target from e.open_target.mem_nhds hep).and
-        (hX.and hfe))
+  have hU := h.continuous.continuousAt.preimage_mem_nhds (by
+    rw [hh, map_zero, add_zero]
+    exact eventually_apply_symm_eq_modelHandle_of_mpullback_eventuallyEq he hpe L hX hf)
   have hhd (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
       HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) h w
         (L.symm : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] E) := by
@@ -1039,9 +1057,9 @@ theorem eventually_mem_image_modelDisc_of_mpullback_eventuallyEq
     rw [((mdifferentiableAt_symm_of_mem_maximalAtlas he hwt).hasMFDerivAt.comp w (hhd w)).mfderiv]
     simp only [Function.comp_apply]
     -- `h w` is `e p + L⁻¹ w` by definition (`hh`), the point at which `hwX` is stated.
-    exact ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he hwt) X _).1
-      hwX).symm
-  · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm.map_nhds_eq hep,
+    exact hwX
+  · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm.map_nhds_eq
+      (e.map_source hpe),
       e.left_inv hpe]
 
 /-- In a chart in which the structure is the point model, the core read through a linear isometry
@@ -1075,20 +1093,11 @@ private theorem exists_radialCore_of_mpullback_eventuallyEq
   have hℓf (v : F) : modelHandle k m a b (L' (ℓ v)) = -‖v‖ ^ 2 := by
     rw [hℓ, modelHandle_modelDisc, norm_smul, L.norm_map, norm_inv, Real.norm_of_nonneg hsa.le,
       mul_pow, inv_pow, Real.sq_sqrt ha.le, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
-  -- The set of points of `e.target` where the structure reads as the point model.
-  have hep : e p ∈ e.target := e.map_source hpe
-  have hfe : ∀ᶠ z in 𝓝 (e p), f (e.symm z) = f p + modelHandle k m a b (L' (z - e p)) := by
-    have hs := (e.continuousAt_symm hep).tendsto
-    rw [e.left_inv hpe] at hs
-    filter_upwards [hs.eventually hf, e.open_target.mem_nhds hep] with z hz hzt
-    rw [hz, e.right_inv hzt]
-  have hT : {z | z ∈ e.target ∧
-      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X z = L'.symm (modelHandleField k m
-        (L' (z - e p))) ∧ f (e.symm z) = f p + modelHandle k m a b (L' (z - e p))} ∈ 𝓝 (e p) :=
-    (show ∀ᶠ z in 𝓝 (e p), z ∈ e.target from e.open_target.mem_nhds hep).and (hX.and hfe)
+  -- The points near `e p` where the structure reads as the point model, pulled back to `F`.
   have hU : (fun v ↦ e p + ℓ v) ⁻¹' _ ∈ 𝓝 0 :=
     (continuous_const.add ℓ.continuous).continuousAt.preimage_mem_nhds
-      ((congrArg 𝓝 (by simp)).le hT)
+    ((congrArg 𝓝 (by simp : e p + ℓ 0 = e p)).le
+      (eventually_apply_symm_eq_modelHandle_of_mpullback_eventuallyEq he1 hpe L' hX hf))
   obtain ⟨r₀, hr₀, hr₀U⟩ := Metric.mem_nhds_iff.1 hU
   set j : F → M := fun v ↦ e.symm (e p + ℓ v)
   have hjd' (v : F) (hv : v ∈ ball (0 : F) r₀) : HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E) j v
@@ -1107,12 +1116,11 @@ private theorem exists_radialCore_of_mpullback_eventuallyEq
     exact (isInvertible_mfderiv_chart_symm he1 (hr₀U hv).1).injective.comp hℓinj
   have hjX (v : F) (hv : v ∈ ball (0 : F) r₀) :
       X (j v) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) j v (-(1 : ℝ) • v) := by
-    obtain ⟨hvt, hvX, -⟩ := hr₀U hv
-    rw [add_sub_cancel_left, hℓ, modelHandleField_modelDisc, ← smul_neg, ← map_neg, ← hℓ,
-      L'.symm_apply_apply] at hvX
-    rw [(hjd' v hv).mfderiv, neg_one_smul]
-    exact ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he1 hvt) X _).1
-      hvX).symm
+    obtain ⟨-, hvX, -⟩ := hr₀U hv
+    rw [add_sub_cancel_left, hℓ, modelHandleField_modelDisc, ← map_neg, ← smul_neg, ← map_neg,
+      ← hℓ, L'.symm_apply_apply] at hvX
+    rw [(hjd' v hv).mfderiv, neg_one_smul, ContinuousLinearMap.comp_apply]
+    exact hvX
   have hjf (v : F) (hv : v ∈ ball (0 : F) r₀) : f (j v) = f p - ‖v‖ ^ 2 := by
     rw [(hr₀U hv).2.2, add_sub_cancel_left, hℓf, ← sub_eq_add_neg]
   have hjp : j 0 = p := by simp [j, e.left_inv hpe]

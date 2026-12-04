@@ -14428,14 +14428,14 @@ core itself, rescaled, which is what makes it smooth there. Two rows:
   hypothesis, so with
   `hW.flow.stableSet p ∩ f ⁻¹' Ici c = ι '' closedBall 0 1`. Proof: 19h1
   for `j v = e.symm (e p + L'.symm (ofReal (L v / √a), 0))` (the real points
-  of the first factor), with `a = 1` and the `r₀` of a ball of the core
-  inside `e.target`. For the last hypothesis: near `p` the orbit is read
-  through `e` and `L'` as the linear flow
+  of the first factor), with rate `1` in 19h1 and the `r₀` of a ball
+  of the core inside `e.target`. For the last hypothesis: near `p` the
+  orbit is read through `e` and `L'` as the linear flow
   `(x + i y, w) ↦ (e^{-t} x + i e^{2t} y, e^{t/2} w)` of
   `modelHandleField_flow_apply` while it stays there. A point of the
   stable set close to `p` with `y ≠ 0` or `w ≠ 0` would leave a fixed
   ball of `e.source` forwards at a point where
-  `modelHandle k m 1 2 > 0`, so with `f > f p`, against
+  `modelHandle k m a b > 0`, so with `f > f p`, against
   `apply_le_of_mem_stableSet` and the increase of `f`; this is the
   argument of `MorseChart.unstableSet_inter_lt_subset_descendingCell`
   (`Morse/UnstableSet.lean`). Issue 19 applies it to the structure
