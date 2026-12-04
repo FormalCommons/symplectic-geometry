@@ -17,6 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.Order.IntermediateValue
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
@@ -52,11 +53,9 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
   sphere of radius `r`, then `‖τ x • x‖ < r ↔ ‖x‖ < r`, so that `σ` maps the open ball, the
   closed ball and the sphere of radius `r` onto themselves
   (`SymplecticGeometry.image_radialSmulDiffeomorph_ball` and its neighbours).
-* `SymplecticGeometry.range_smul_self_eq_ball`: if `s ↦ s * k (s ^ 2)` is continuous and
-  positive for `s > 0`, below `R` and arbitrarily close to `R`, then `x ↦ k (‖x‖ ^ 2) • x` maps
-  `F` onto `ball 0 R`, by the intermediate value theorem on each ray.
-* `SymplecticGeometry.fderiv_comp_norm_sq_apply_self`: for `τ x = k (‖x‖ ^ 2)` on an inner
-  product space, `dτ_x x = 2 ‖x‖ ^ 2 k' (‖x‖ ^ 2)`.
+* `SymplecticGeometry.range_smul_self_eq_ball`: if `s ↦ s * k s` is continuous on `[0, ∞)`,
+  nonnegative for `s > 0`, below `R` on `[0, ∞)` and arbitrarily close to `R`, then
+  `x ↦ k ‖x‖ • x` maps `F` onto `ball 0 R`, by the intermediate value theorem on each ray.
 * `SymplecticGeometry.exists_isSmoothEmbedding_range_eq_ball_eqOn_id`: for `E` a
   finite-dimensional real inner product space and `r < R` with `0 < R`, a radial smooth embedding
   of `E` onto `ball 0 R` that is the identity on `ball 0 r`.
@@ -155,21 +154,21 @@ theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ 
     (show (1 : ℝ) ∈ Icc (0 * τ ((0 : ℝ) • y)) (S * τ (S • y)) by simp [hSy, hS])
   exact ⟨s • y, by simp only [smul_smul, mul_comm, hs, one_smul]⟩
 
-/-- Let `k : ℝ → ℝ` be such that `g s = s * k (s ^ 2)` is continuous on `[0, ∞)`, positive
-for `s > 0`, stays below `R` on `[0, ∞)` and comes arbitrarily close to `R`. Then
-`x ↦ k (‖x‖ ^ 2) • x` maps `F` onto `ball 0 R`. -/
+/-- Let `k : ℝ → ℝ` be such that `g s = s * k s` is continuous on `[0, ∞)`, nonnegative for
+`s > 0`, stays below `R` on `[0, ∞)` and comes arbitrarily close to `R`. Then `x ↦ k ‖x‖ • x`
+maps `F` onto `ball 0 R`. -/
 theorem range_smul_self_eq_ball {k : ℝ → ℝ} {R : ℝ}
-    (hc : ContinuousOn (fun s : ℝ ↦ s * k (s ^ 2)) (Ici 0))
-    (hpos : ∀ s, 0 < s → 0 < s * k (s ^ 2)) (hlt : ∀ s, 0 ≤ s → s * k (s ^ 2) < R)
-    (hy : ∀ y < R, ∃ s, 0 ≤ s ∧ y ≤ s * k (s ^ 2)) :
-    range (fun x : F ↦ k (‖x‖ ^ 2) • x) = ball 0 R := by
+    (hc : ContinuousOn (fun s : ℝ ↦ s * k s) (Ici 0))
+    (hpos : ∀ s, 0 < s → 0 ≤ s * k s) (hlt : ∀ s, 0 ≤ s → s * k s < R)
+    (hy : ∀ y < R, ∃ s, 0 ≤ s ∧ y ≤ s * k s) :
+    range (fun x : F ↦ k ‖x‖ • x) = ball 0 R := by
   refine Subset.antisymm ?_ fun y hyR ↦ ?_
   · rintro _ ⟨x, rfl⟩
     rw [mem_ball_zero_iff]
     rcases eq_or_ne x 0 with rfl | hx
     · simpa using hlt 0 le_rfl
     have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
-    rw [norm_smul, Real.norm_of_nonneg (pos_of_mul_pos_right (hpos _ hx') hx'.le).le, mul_comm]
+    rw [norm_smul, Real.norm_of_nonneg (nonneg_of_mul_nonneg_right (hpos _ hx') hx'), mul_comm]
     exact hlt _ hx'.le
   rw [mem_ball_zero_iff] at hyR
   rcases eq_or_ne y 0 with rfl | hy0
@@ -364,16 +363,6 @@ section Ball
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- For `k : ℝ → ℝ` differentiable at `‖x‖ ^ 2`, the differential of `y ↦ k (‖y‖ ^ 2)` at `x`,
-applied to `x`, is `k' (‖x‖ ^ 2) * 2 ‖x‖ ^ 2`. -/
-theorem fderiv_comp_norm_sq_apply_self {k : ℝ → ℝ} {x : E}
-    (hk : DifferentiableAt ℝ k (‖x‖ ^ 2)) :
-    fderiv ℝ (fun y ↦ k (‖y‖ ^ 2)) x x = deriv k (‖x‖ ^ 2) * (2 * ‖x‖ ^ 2) := by
-  have h : HasFDerivAt (fun y ↦ k (‖y‖ ^ 2)) _ x :=
-    hk.hasDerivAt.comp_hasFDerivAt x (hasStrictFDerivAt_norm_sq x).hasFDerivAt
-  rw [h.fderiv]
-  simp
-
 /-- The derivative of `q ↦ R / √(q + c)` where `q + c > 0`. -/
 private theorem hasDerivAt_div_sqrt_add {R c q : ℝ} (h : 0 < q + c) :
     HasDerivAt (fun q ↦ R / √(q + c)) (-(R * (1 / (2 * √(q + c)))) / √(q + c) ^ 2) q := by
@@ -532,8 +521,8 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E]
   have hτ' : Differentiable ℝ τ := hτ.differentiable (by simp)
   have hd (x : E) : 0 < τ x + fderiv ℝ τ x x := by
     have h := fderiv_comp_norm_sq_apply_self ((hk _ (sq_nonneg ‖x‖)).differentiableAt (by simp))
-    simp only [τ, h]
-    exact hkd _ (sq_nonneg _)
+    simp only [τ, h, smul_eq_mul]
+    linarith [hkd _ (sq_nonneg ‖x‖)]
   -- `g s = s * k (s ^ 2)` has derivative `k q + 2 q k' q`, `q = s ^ 2`.
   have hgd (s : ℝ) : HasDerivAt (fun s : ℝ ↦ s * k (s ^ 2))
       (k (s ^ 2) + deriv k (s ^ 2) * (2 * s ^ 2)) s := by
@@ -549,9 +538,9 @@ theorem exists_isSmoothEmbedding_range_eq_ball_eqOn_id [FiniteDimensional ℝ E]
   refine ⟨fun x ↦ τ x • x,
     (isLocalDiffeomorph_smul_self (n := ∞) (by simp) hτ hd).isSmoothEmbedding (by simp)
       (injective_smul_self hτ' hd),
-    range_smul_self_eq_ball
+    range_smul_self_eq_ball (k := fun s ↦ k (s ^ 2))
       (continuous_iff_continuousAt.2 fun s ↦ (hgd s).continuousAt).continuousOn
-      (fun s hs ↦ by simpa using hg hs) hkR hky, fun x hx ↦ ?_,
+      (fun s hs ↦ by simpa using (hg hs).le) hkR hky, fun x hx ↦ ?_,
     ⟨fun s ↦ s * k (s ^ 2), hg, by simp, fun x ↦ ?_⟩⟩
   · have : ‖x‖ ^ 2 ≤ r ^ 2 := by
       have := mem_ball_zero_iff.1 hx
