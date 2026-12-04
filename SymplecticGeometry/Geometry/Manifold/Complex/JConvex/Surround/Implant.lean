@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Topology.OpenPartialHomeomorph.Composition
 
 /-!
@@ -595,8 +596,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         linarith
       have hG := hpsh p hp.1 hp.2 hΨp
       have hGs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (g ∘ Ψ ∘ Φ.symm) (Φ p) :=
-        (((hg.comp hΨ).contMDiff.comp_contMDiffOn Φ.symm.contMDiffOn).contMDiffAt
-          (Φ.open_target.mem_nhds (Φ.map_source hpsrc))).of_le (by simp)
+        ((hg.comp hΨ).contMDiff.contMDiffAt.comp _
+          (Φ.symm.contMDiffAt (Φ.map_source hpsrc))).of_le (by simp)
       have := hG.scalar_comp (φ := fun y ↦ y - g (-1)) (contDiffAt_id.sub contDiffAt_const)
         hGs (by simp) (by simp [iteratedDeriv_succ])
       refine this.congr_of_eventuallyEq ?_
