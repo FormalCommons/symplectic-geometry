@@ -317,8 +317,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
   have hGgl (t : unitInterval) : IsGradientLike (G t) X := by
     refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     by_cases hx : x ∈ V
-    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ ⟨mul_nonneg (unitInterval.nonneg t)
-        (hβI y).1, (mul_le_of_le_one_left (hβI y).1 (unitInterval.le_one t)).trans (hβI y).2⟩)
+    · refine hgl (G t) (fun y ↦ t * β y) (fun y _ ↦ unitInterval.mul_mem t.property (hβI y))
         (fun y _ ↦ ?_) (fun y hy ↦ ?_) x hx
       · rw [hdG, add_sub_cancel_left]
         exact hnorm t y
@@ -361,7 +360,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       rw [abs_mul, abs_mul, abs_of_nonneg (unitInterval.nonneg t), abs_of_nonneg (hβI x).1,
         ← mul_assoc]
       exact mul_le_of_le_one_left (abs_nonneg _)
-        ((mul_le_of_le_one_left (hβI x).1 (unitInterval.le_one t)).trans (hβI x).2)
+        (unitInterval.mul_mem t.property (hβI x)).2
     rw [← add_halves ε]
     refine thickening_thickening_subset (ε / 2) (ε / 2) S (mem_thickening_iff.2 ⟨f x, hxW.1.2, ?_⟩)
     rw [Real.dist_eq, hGapp, add_sub_cancel_left]
