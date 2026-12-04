@@ -19,6 +19,12 @@ near `x`, and so does strict plurisubharmonicity:
 * `TauCeti.IsStronglyPseudoconvexAt.eventually`,
 * `TauCeti.IsStrictlyPlurisubharmonicAt.eventually`.
 
+Both survive adding `t • g` for a function `g` that is `C²` at `x`, at all `(t, y)` near `(0, x)`,
+since the second derivative of `f + t • g` is jointly continuous there:
+
+* `TauCeti.IsStronglyPseudoconvexAt.eventually_add_smul`,
+* `TauCeti.IsStrictlyPlurisubharmonicAt.eventually_add_smul`.
+
 On a compact set at every point of which `f` is `C²` and strictly plurisubharmonic, its Levi form
 is at least `c * ‖v‖ ^ 2` for a single `c > 0`:
 
@@ -82,6 +88,42 @@ theorem IsStrictlyPlurisubharmonicAt.eventually (h : IsStrictlyPlurisubharmonicA
     (hf : ContDiffAt ℝ 2 f x) : ∀ᶠ y in 𝓝 x, IsStrictlyPlurisubharmonicAt f y := by
   simpa only [isStronglyPseudoconvexAt_zero_iff] using
     (h.isStronglyPseudoconvexAt 0).eventually hf
+
+/-- **Strong `q`-pseudoconvexity survives small multiples of a `C²` function.** If `f` is `C²`
+and strongly `q`-pseudoconvex at `x`, and `g` is `C²` at `x`, then `f + t • g` is strongly
+`q`-pseudoconvex at `y` for all `(t, y)` near `(0, x)`. -/
+theorem IsStronglyPseudoconvexAt.eventually_add_smul {q : ℕ} {g : V → ℝ}
+    (h : IsStronglyPseudoconvexAt q f x) (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    ∀ᶠ p : ℝ × V in 𝓝 (0, x), IsStronglyPseudoconvexAt q (f + p.1 • g) p.2 := by
+  -- The second derivative of `f + t • g` at `y`, near `x`, as a jointly continuous function.
+  have hc : ContinuousAt (fun p : ℝ × V ↦
+      fderiv ℝ (fderiv ℝ f) p.2 + p.1 • fderiv ℝ (fderiv ℝ g) p.2) (0, x) :=
+    ((hf.continuousAt_fderiv_fderiv le_rfl).comp continuousAt_snd).add
+      (continuousAt_fst.smul ((hg.continuousAt_fderiv_fderiv le_rfl).comp continuousAt_snd))
+  have hmem := hc.eventually_mem ((isOpen_setOf_re_leviForm_posOnSubspace q).mem_nhds
+    (by simpa only [Set.mem_ofPred_eq, leviForm_def, zero_smul, add_zero] using
+      isStronglyPseudoconvexAt_iff.mp h))
+  filter_upwards [hmem, continuousAt_snd.eventually (hf.eventually (by simp)),
+    continuousAt_snd.eventually (hg.eventually (by simp))] with p hp hfp hgp
+  obtain ⟨P, hP, hpos⟩ := hp
+  refine isStronglyPseudoconvexAt_iff.mpr ⟨P, hP, fun v hv hv0 ↦ ?_⟩
+  have := hpos v hv hv0
+  have hgs : ContDiffAt ℝ 2 (p.1 • g) p.2 := hgp.const_smul p.1
+  rw [leviForm_add hfp hgs, leviForm_smul, leviForm_def, leviForm_def,
+    ← LinearMap.BilinForm.leviForm_smul, ← LinearMap.BilinForm.leviForm_add]
+  -- The two bilinear forms agree, since `toBilinForm` is linear.
+  convert this using 5
+  ext
+  simp
+
+/-- **Strict plurisubharmonicity survives small multiples of a `C²` function.** If `f` is `C²` and
+strictly plurisubharmonic at `x`, and `g` is `C²` at `x`, then `f + t • g` is strictly
+plurisubharmonic at `y` for all `(t, y)` near `(0, x)`. -/
+theorem IsStrictlyPlurisubharmonicAt.eventually_add_smul {g : V → ℝ}
+    (h : IsStrictlyPlurisubharmonicAt f x) (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    ∀ᶠ p : ℝ × V in 𝓝 (0, x), IsStrictlyPlurisubharmonicAt (f + p.1 • g) p.2 := by
+  simpa only [isStronglyPseudoconvexAt_zero_iff] using
+    (h.isStronglyPseudoconvexAt 0).eventually_add_smul hf hg
 
 /-- **Uniform strict plurisubharmonicity on compact sets.** If `f` is `C²` and strictly
 plurisubharmonic at every point of a compact set `K`, then there is `c > 0` with

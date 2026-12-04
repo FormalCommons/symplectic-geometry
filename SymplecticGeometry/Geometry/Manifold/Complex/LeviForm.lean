@@ -21,6 +21,11 @@ does strict plurisubharmonicity:
 * `TauCeti.IsManifoldStronglyPseudoconvexAt.eventually`,
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.eventually`.
 
+Both survive adding `t • g` for a real `C²` function `g`, at all `(t, y)` near `(0, x)`:
+
+* `TauCeti.IsManifoldStronglyPseudoconvexAt.eventually_add_smul`,
+* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.eventually_add_smul`.
+
 In the preferred chart at `x` this is `TauCeti.IsStronglyPseudoconvexAt.eventually`, and Tau
 Ceti's `isManifoldStronglyPseudoconvexAt_iff_of_mem_maximalAtlas` lets that one chart serve all
 nearby points.
@@ -235,6 +240,40 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.eventually
     ∀ᶠ y in 𝓝 x, IsManifoldStrictlyPlurisubharmonicAt E f y := by
   simpa only [isManifoldStronglyPseudoconvexAt_zero_iff] using
     (h.isManifoldStronglyPseudoconvexAt 0).eventually hf
+
+/-- **Strong `q`-pseudoconvexity survives small multiples of a `C²` function** on a complex
+manifold. If `f` is real `C²` and strongly `q`-pseudoconvex at `x`, and `g` is real `C²` at `x`,
+then `f + t • g` is strongly `q`-pseudoconvex at `y` for all `(t, y)` near `(0, x)`. -/
+theorem IsManifoldStronglyPseudoconvexAt.eventually_add_smul {q : ℕ} {g : M → ℝ}
+    (h : IsManifoldStronglyPseudoconvexAt E q f x) (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
+    (hg : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 g x) :
+    ∀ᶠ p : ℝ × M in 𝓝 (0, x), IsManifoldStronglyPseudoconvexAt E q (f + p.1 • g) p.2 := by
+  have : IsManifold 𝓘(ℝ, E) 2 M :=
+    IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) 2 M)
+  have he := IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℂ, E)) (n := 2) x
+  have hx := mem_chart_source E x
+  -- Read `f` and `g` in the preferred chart at `x`, and use the statement on the model space.
+  have h' := ((isManifoldStronglyPseudoconvexAt_iff_of_mem_maximalAtlas he hx hf).1 h
+    ).eventually_add_smul hf.contDiffAt_comp_chartAt_symm hg.contDiffAt_comp_chartAt_symm
+  have hcont : ContinuousAt (fun p : ℝ × M ↦ (p.1, chartAt E x p.2)) (0, x) :=
+    continuousAt_fst.prodMk ((chartAt E x).continuousAt hx |>.comp continuousAt_snd)
+  have hfg := ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf).and
+    ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hg)
+  filter_upwards [continuousAt_snd.eventually hfg,
+    continuousAt_snd.eventually ((chartAt E x).open_source.mem_nhds hx), hcont h']
+    with p ⟨hfy, hgy⟩ hy hy'
+  exact (isManifoldStronglyPseudoconvexAt_iff_of_mem_maximalAtlas he hy
+    (hfy.add ((contMDiffAt_const (I' := 𝓘(ℝ)) (c := p.1)).smul hgy))).2 hy'
+
+/-- **Strict plurisubharmonicity survives small multiples of a `C²` function** on a complex
+manifold. If `f` is real `C²` and strictly plurisubharmonic at `x`, and `g` is real `C²` at `x`,
+then `f + t • g` is strictly plurisubharmonic at `y` for all `(t, y)` near `(0, x)`. -/
+theorem IsManifoldStrictlyPlurisubharmonicAt.eventually_add_smul {g : M → ℝ}
+    (h : IsManifoldStrictlyPlurisubharmonicAt E f x) (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
+    (hg : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 g x) :
+    ∀ᶠ p : ℝ × M in 𝓝 (0, x), IsManifoldStrictlyPlurisubharmonicAt E (f + p.1 • g) p.2 := by
+  simpa only [isManifoldStronglyPseudoconvexAt_zero_iff] using
+    (h.isManifoldStronglyPseudoconvexAt 0).eventually_add_smul hf hg
 
 end Eventually
 

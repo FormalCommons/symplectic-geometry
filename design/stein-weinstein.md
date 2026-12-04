@@ -15349,10 +15349,10 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   stated bound, and `F₀ - u` has weak `∂̄`
   zero in every chart, so 19e5 gives `H`. Expected size: 450 lines.
 
-- `Geometry/Manifold/Complex/TotallyReal/Tube.lean` (issue 19e7): the
-  domain. `exists_isOpen_frontier_eq_of_isManifoldStrictlyPlurisubharmonicAt`:
-  let `ρ₀ ≥ 0` be smooth and strictly plurisubharmonic on an open `V`,
-  and `P ⊆ V` compact with `ρ₀ = 0` on `P`. There are a smooth `ρ`, an
+- `Geometry/Manifold/Complex/SublevelDomain.lean` (issue 19e7): the
+  domain. `exists_isOpen_eqOn_frontier_of_isManifoldStrictlyPlurisubharmonicAt`:
+  let `ρ₀ ≥ 0` be `Cⁿ`, `2 ≤ n ≤ ∞`, and strictly plurisubharmonic on an open `V`,
+  and `P ⊆ V` compact with `ρ₀ = 0` on `P`. There are a `Cⁿ` `ρ`, an
   open `Ω` and `c > 0` with `ρ₀ ≤ ρ`, `ρ = ρ₀` on a neighbourhood of `P`,
   `P ⊆ Ω`, `closure Ω` compact and contained in `V`, `ρ < c` on `Ω`,
   `ρ = c` on `frontier Ω`, and `ρ` strictly plurisubharmonic at every
@@ -16916,7 +16916,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
-| 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/TotallyReal/Tube.lean` | 19e | 250 |
+| 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/SublevelDomain.lean` | 19e | 250 |
 | 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
