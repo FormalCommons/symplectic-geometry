@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.FiniteZeros
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Topology.VectorBundle.Orientation.ArgumentPrinciple
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
-import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.FiberBundle.Trivial

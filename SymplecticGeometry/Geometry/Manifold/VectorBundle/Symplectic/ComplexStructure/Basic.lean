@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.PolarEnd
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Section
-public import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Basic

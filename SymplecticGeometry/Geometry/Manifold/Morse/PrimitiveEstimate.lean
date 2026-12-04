@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 public import TauCeti.Geometry.Manifold.Morse.Bott.Chart.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates

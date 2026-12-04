@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Diffeomorph
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 
 /-!
 # Biholomorphisms of the projective line in affine coordinates

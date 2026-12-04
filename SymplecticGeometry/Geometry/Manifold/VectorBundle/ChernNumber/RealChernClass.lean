@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Determinant
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 

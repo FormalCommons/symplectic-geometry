@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
-public import TauCeti.Geometry.Convex.FullSimplex
 public import TauCeti.Geometry.Manifold.Orientation.Euclidean
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.SmoothSingular.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -21,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import SymplecticGeometry.Topology.Algebra.ConstMulAction
 import TauCeti.Geometry.Manifold.Orientation.Chart
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Positively oriented simplices in an oriented manifold

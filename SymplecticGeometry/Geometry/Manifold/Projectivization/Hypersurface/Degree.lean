@@ -8,17 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.ChernClass
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.LinearSection
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Module
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Line
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
-import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.EulerClass
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
-import TauCeti.LinearAlgebra.Matrix.Rank.Closed
-import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 

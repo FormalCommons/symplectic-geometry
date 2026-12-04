@@ -9,11 +9,9 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import Mathlib.Topology.Homotopy.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
-import TauCeti.Geometry.Manifold.Morse.Bott.DiscBundle
 import TauCeti.Geometry.Manifold.Morse.Bott.Index.Zero
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Metric
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
-import TauCeti.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 

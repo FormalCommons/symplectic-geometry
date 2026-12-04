@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # The tangent orientations of a restricted orientation

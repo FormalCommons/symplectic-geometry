@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classification

@@ -15,8 +15,6 @@ public import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Clutching
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 import Mathlib.Analysis.Complex.Isometry
-import TauCeti.Geometry.Manifold.Algebra.LieGroup
-import TauCeti.Topology.VectorBundle.RestrictScalars
 import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.DiscFrame
