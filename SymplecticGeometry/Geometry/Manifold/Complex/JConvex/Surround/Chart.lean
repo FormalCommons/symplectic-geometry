@@ -750,6 +750,16 @@ theorem isHolomorphicToOrderAlongCore_def (N : ℕ)
           C * √(shape p).2 ^ (N - 1) :=
   Iff.rfl
 
+/-- A partial diffeomorphism holomorphic to some order along the core contains the core in its
+source. -/
+theorem IsHolomorphicToOrderAlongCore.range_modelDisc_subset_source {N : ℕ}
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) : range (modelDisc k m) ⊆ Φ.source := by
+  intro p₀ hp₀
+  obtain ⟨U, hU, hUs, -⟩ := (isHolomorphicToOrderAlongCore_def N Φ).1 hΦ p₀ hp₀
+  exact hUs (mem_of_mem_nhds hU)
+
 end HolomorphicAlongCore
 
 section ModelChart
