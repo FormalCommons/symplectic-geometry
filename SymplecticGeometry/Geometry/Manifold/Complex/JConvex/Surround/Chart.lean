@@ -956,8 +956,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
     {O : Set M} (hO : IsOpen O) (hιO : range ι ⊆ O) (N : ℕ) :
     ∃ Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
         𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞,
-      range (modelDisc k m) ⊆ Φ.source ∧ Φ.target ⊆ O ∧
-        (∀ x, Φ (modelDisc k m x) = ι x) ∧
+      Φ.target ⊆ O ∧ (∀ x, Φ (modelDisc k m x) = ι x) ∧
         (∀ x, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
           (modelDisc k m x) = A x) ∧
         IsHolomorphicToOrderAlongCore N Φ := by
@@ -995,7 +994,7 @@ theorem exists_modelChart {ι : EuclideanSpace ℝ (Fin k) → M}
   -- Step 5: `G'` is a diffeomorphism near the core, and `Φ = Φ₀ ∘ G'`.
   obtain ⟨Ψ, hΨ, -, -, hsrc', htgt', hval', hd'⟩ := exists_partialDiffeomorph_trans_modelDisc Φ₀
     hsrc isOpen_univ (subset_univ _) hG'.contDiffOn hG'fix hG'd
-  refine ⟨Ψ.trans Φ₀, hsrc', htgt'.trans htgt, fun x ↦ (hval' x).trans (hval x),
+  refine ⟨Ψ.trans Φ₀, htgt'.trans htgt, fun x ↦ (hval' x).trans (hval x),
     fun x ↦ (hd' x).trans (hd x), (isHolomorphicToOrderAlongCore_def N _).2 ?_⟩
   -- Step 6: the bounds near `p₀ = ι₀ x₀`.
   rintro _ ⟨x₀, rfl⟩

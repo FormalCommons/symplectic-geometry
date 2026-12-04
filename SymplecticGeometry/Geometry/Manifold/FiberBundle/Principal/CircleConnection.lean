@@ -217,8 +217,9 @@ variable [IB.Boundaryless]
 /-- The exterior derivative of a connection form is basic for the projection. -/
 theorem IsCircleConnectionForm.isBasic_mextDerivₗ (hα : IsCircleConnectionForm α) {n : ℕ∞ω} :
     RoughForm.IsBasic (V := ℝ) IB (ManifoldTotalSpace.projContMDiffMap n Circle P IB (𝓡 1))
-      (mextDerivₗ (IB.prod (𝓡 1)) 1 α).val :=
-  PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
+      (mextDerivₗ (IB.prod (𝓡 1)) 1 α).val := by
+  rw [ManifoldTotalSpace.coe_projContMDiffMap]
+  exact PrincipalBundle.isBasic_of_mpullback_op_smul (β := mextDerivₗ (IB.prod (𝓡 1)) 1 α)
     (fun z ↦ by rw [← SmoothForm.mextDerivₗ_mpullback, hα.mpullback_op_smul])
     (SmoothForm.isSemibasic_iff.mpr fun x v j hv ↦ by
       have h := (isConnectionForm_mapCoeff_iff.mpr hα)

@@ -17,6 +17,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Glaeser
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Geometry.Manifold.Immersion.InfDist
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
@@ -44,6 +46,16 @@ uniform local data, on a closed ball of a holomorphic chart, from which it choos
   there are open `V ⊆ W ⊆ U ∩ O` about `ι '' K`, for any open `U ⊇ ι '' K`, and `θ` smooth on
   `O`, equal to `ψ` on `V` and to `φ` near each point off `W`, strictly plurisubharmonic on `W`,
   between `φ` and `ψ`, and without critical points in `W` if `φ` has none on `ι '' K`.
+* `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
+  (in `Manifold.IsSmoothEmbedding`, as the next one): the same, for `φ` without critical points
+  on `ι '' K` and a partial `C¹` diffeomorphism `Φ` from a real normed space whose target
+  contains `ι '' K`, with `W ⊆ Φ.target` and, at every `p ∈ Φ.source`, the differential of
+  `θ ∘ Φ` within `η * ‖fderiv ℝ (φ ∘ Φ) p‖` of a convex combination of those of `φ ∘ Φ` and
+  `ψ ∘ Φ`, for a given `η > 0`.
+* `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_chartAt_symm_sub_le`:
+  the construction that both share, with the differential of `θ` bounded in the holomorphic
+  charts of the proof, relative to that of `φ`, by a given `κ x₀ > 0` in the chart at `x₀`, and
+  with each chart ball inside a given neighbourhood of its centre.
 * `Manifold.IsSmoothEmbedding.exists_abs_comp_symm_le`: let `ι : N → M` be a `C^n` embedding,
   `n ≥ 2`, of a boundaryless manifold into a manifold modelled on a finite-dimensional real
   normed space `E`, let `ρ : M → ℝ` be `C²` at `ι y`, nonnegative near `ι y`, zero on the image
@@ -104,6 +116,19 @@ these charts the Levi form of `θ` is bounded below by
 `log (δ / ε) = 1 / η` with `η` small, uniformly over the finitely many charts. This is the
 logarithmic cutoff route of the library's design for Proposition 3.26, and we do not claim that
 it follows the lemmas of Cieliebak–Eliashberg's proof step by step.
+
+In the same charts `TauCeti.norm_fderiv_add_logCutoff_mul_sub_sub_le` bounds the distance from the
+differential of `θ` to the convex combination with weight `β`; once the internal parameter `η`
+above is small, this is at most `κ` times the lower bound on the differential of `φ`. Read
+through `Φ`, the chain rule
+(`PartialDiffeomorph.fderiv_comp_eq_fderiv_comp_chartAt_symm_comp`) multiplies the error by the
+norm of the differential of `e ∘ Φ`, and the differential of `φ` in the chart `e` is at most
+that of `φ ∘ Φ` times the norm of the differential of `Φ.symm ∘ e.symm`
+(`PartialDiffeomorph.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp`). Both norms are continuous
+at the centre of the chart (`PartialDiffeomorph.continuousAt_fderiv_chartAt_comp_symm` and
+`PartialDiffeomorph.continuousAt_fderiv_symm_comp_chartAt_symm`), so the chart balls are taken
+where they are below their value there plus one, and `κ` is the given bound `η > 0` of the
+statement divided by the product of these bounds.
 
 ## References
 
@@ -346,17 +371,18 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   {ι : N → M} {φ ψ : M → ℝ} {K : Set N} {O U : Set M}
 
-/-- **Interpolation along a totally real submanifold.** Let `ι : N → M` be a smooth embedding of
-a boundaryless manifold into a Hausdorff complex manifold modelled on a finite-dimensional space
-`E`, and `K ⊆ N` a compact set at whose points the tangent images of `ι` are totally real. Let
-`φ` and `ψ` be smooth on an open set `O ⊇ ι '' K`, strictly plurisubharmonic at the points of
-`ι '' K`, with `φ (ι y) = ψ (ι y)` and `mvfderiv 𝓘(ℝ, E) φ (ι y) = mvfderiv 𝓘(ℝ, E) ψ (ι y)` for
-`y` near `K`, and let `U ⊇ ι '' K` be open. Then there are open sets `V ⊆ W` with
-`ι '' K ⊆ V` and `W ⊆ U ∩ O`, and a function `θ`, smooth on `O`, such that `θ = ψ` on `V`,
-`θ` agrees with `φ` near every point outside `W`, `θ` is strictly plurisubharmonic at every point
-of `W`, `θ` lies between `φ` and `ψ` everywhere, and, if `φ` has no critical point on `ι '' K`,
-then `θ` has none in `W`. -/
-theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.Boundaryless]
+/-- **Interpolation along a totally real submanifold, with the differential read in charts.**
+Under the hypotheses of
+`Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`, let
+`G x` be a neighbourhood of `x` and `κ x > 0` for every `x ∈ ι '' K`. Then there are `V`, `W` and
+`θ` with all the conclusions of that theorem but the last, and, if `φ` has no critical point on
+`ι '' K`, then for every `x ∈ W`: `θ` has no critical point at `x`, and there are a point
+`x₀ ∈ ι '' K`, with `x ∈ G x₀` and `x` in the source of the chart `e = chartAt E x₀`, and
+`t ∈ [0, 1]`, such that the differential of `θ ∘ e.symm` at `e x` differs from
+`(1 - t) • fderiv ℝ (φ ∘ e.symm) (e x) + t • fderiv ℝ (ψ ∘ e.symm) (e x)` by at most
+`κ x₀ * ‖fderiv ℝ (φ ∘ e.symm) (e x)‖`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_chartAt_symm_sub_le
+    [T2Space M] [I'.Boundaryless]
     (h : IsSmoothEmbedding I' 𝓘(ℝ, E) ∞ ι) (hK : IsCompact K)
     (hι : ∀ y ∈ K, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap
       (LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap))
@@ -366,12 +392,18 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     (hψs : ∀ x ∈ ι '' K, IsManifoldStrictlyPlurisubharmonicAt E ψ x)
     (hφψ : ∀ᶠ y in 𝓝ˢ K, φ (ι y) = ψ (ι y) ∧
       mvfderiv 𝓘(ℝ, E) φ (ι y) = mvfderiv 𝓘(ℝ, E) ψ (ι y))
-    (hU : IsOpen U) (hKU : ι '' K ⊆ U) :
+    (hU : IsOpen U) (hKU : ι '' K ⊆ U) (G : M → Set M) (hG : ∀ x ∈ ι '' K, G x ∈ 𝓝 x)
+    (κ : M → ℝ) (hκ : ∀ x ∈ ι '' K, 0 < κ x) :
     ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' K ⊆ V ∧ V ⊆ W ∧ W ⊆ U ∩ O ∧
       ∃ θ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ O ∧ EqOn θ ψ V ∧
         (∀ x ∉ W, θ =ᶠ[𝓝 x] φ) ∧ (∀ x ∈ W, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
         (∀ x, min (φ x) (ψ x) ≤ θ x ∧ θ x ≤ max (φ x) (ψ x)) ∧
-        ((∀ x ∈ ι '' K, mvfderiv 𝓘(ℝ, E) φ x ≠ 0) → ∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) := by
+        ((∀ x ∈ ι '' K, mvfderiv 𝓘(ℝ, E) φ x ≠ 0) → ∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0 ∧
+          ∃ x₀ ∈ ι '' K, x ∈ G x₀ ∧ x ∈ (chartAt E x₀).source ∧ ∃ t ∈ Icc (0 : ℝ) 1,
+            ‖fderiv ℝ (θ ∘ (chartAt E x₀).symm) (chartAt E x₀ x) -
+                ((1 - t) • fderiv ℝ (φ ∘ (chartAt E x₀).symm) (chartAt E x₀ x) +
+                  t • fderiv ℝ (ψ ∘ (chartAt E x₀).symm) (chartAt E x₀ x))‖ ≤
+              κ x₀ * ‖fderiv ℝ (φ ∘ (chartAt E x₀).symm) (chartAt E x₀ x)‖) := by
   classical
   have := FiniteDimensional.proper ℂ E
   have : IsManifold 𝓘(ℂ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
@@ -394,8 +426,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     (eventually_of_mem (hO.mem_nhds (hKO ⟨y, y.property, rfl⟩)) fun _ hx ↦ hC2 hψ hx)
     (hφs _ ⟨y, y.property, rfl⟩) (hψs _ ⟨y, y.property, rfl⟩)
     (hφψ.filter_mono (nhds_le_nhdsSet y.property))
-    (((hU.inter hO).inter hV₀).mem_nhds
+    (inter_mem (((hU.inter hO).inter hV₀).mem_nhds
       ⟨⟨hKU ⟨y, y.property, rfl⟩, hKO ⟨y, y.property, rfl⟩⟩, hKV₀ ⟨y, y.property, rfl⟩⟩)
+      (hG _ ⟨y, y.property, rfl⟩))
     (IsManifold.chart_mem_maximalAtlas (ι y)) (mem_chart_source E (ι y))
   choose r hr hrt hrS A m hm hdata using hloc
   set e : K → OpenPartialHomeomorph M E := fun y ↦ chartAt E (ι y)
@@ -421,7 +454,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     obtain ⟨y, -, -, hz, hzx⟩ := hmemW hx
     have := hrS y ⟨_, hz, rfl⟩
     rw [hzx] at this
-    exact this.1
+    exact this.1.1
   -- A cutoff `χ`, equal to `1` near `ι '' K` and supported in `W`.
   obtain ⟨χ, hχs, hχ1, -, hχW, hχI⟩ :=
     (hK.image hι_cont).exists_contMDiff_one_nhds_tsupport_subset 𝓘(ℝ, E) hWo ht
@@ -444,10 +477,13 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
   obtain ⟨Kc, hKc⟩ := exists_mul_sq_norm_le_re_leviForm_add_logCutoff_mul_sub
   have hev : ∀ᶠ η in 𝓝 (0 : ℝ), η ≤ 1 / 3 ∧ ∀ y ∈ t,
       Kc * (A y ^ 2 + A y ^ 3 + A y ^ 2 * B y + A y * B y) * (η + η) < m y ∧
-      A y * η + (logCutoffConst * A y ^ 2 * η * η + A y * B y * η ^ 2) < m y := by
+      A y * η + (logCutoffConst * A y ^ 2 * η * η + A y * B y * η ^ 2) < m y ∧
+      logCutoffConst * A y ^ 2 * η * η + A y * B y * η ^ 2 < κ (ι y) * m y := by
     refine (eventually_le_nhds (by norm_num)).and ((t.eventually_all).2 fun y _ ↦ ?_)
     refine (ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hm y)).and
-      (ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hm y))
+      ((ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using hm y)).and
+        (ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
+          (by simpa using mul_pos (hκ _ ⟨y, y.property, rfl⟩) (hm y))))
   obtain ⟨η, ⟨hη3, hηt⟩, hη0⟩ :=
     ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi 0))).exists
   set δ := η ^ 2
@@ -511,10 +547,11 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     rw [segment_eq_uIcc, ← Icc_min_max, AffineMap.lineMap_apply_ring', add_comm, ← hθx] at h
     exact h
   · intro hcrit x hx
-    obtain ⟨y, hy, hxs, hz, -⟩ := hmemW hx
+    obtain ⟨y, hy, hxs, hz, hzx⟩ := hmemW hx
     have hxO := (hWUO hx).2
     set z := e y x
     obtain ⟨hD, hDD, hDρ, hD2ρ, -, -, hDφ⟩ := hdata y z hz
+    have hm' := hDφ (hcrit _ ⟨y, y.property, rfl⟩)
     have hA0 : 0 ≤ A y := (norm_nonneg (E := E →L[ℝ] E →L[ℝ] ℝ) _).trans hD2ρ
     have hf := (hC2 hφ hxO).contDiffAt_comp_symm_of_mem_maximalAtlas (heR y) hxs
     have hg := (hC2 hψ hxO).contDiffAt_comp_symm_of_mem_maximalAtlas (heR y) hxs
@@ -523,14 +560,168 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.
     have hk := sub_le_norm_fderiv_add_logCutoff_mul_sub hε0 h4 (hf.differentiableAt (by simp))
       (hg.differentiableAt (by simp)) (hρz.differentiableAt (by simp))
       (hχz.differentiableAt (by simp)) (hχI _).1 (hχI _).2 (hB y z hz).1 (hρ0 _) hA0 hDρ hD hDD
-      (hDφ (hcrit _ ⟨y, y.property, rfl⟩))
+      hm'
     rw [hΛ, hsδ, div_div_eq_mul_div, div_one, ← hθe] at hk
-    intro h0
-    have h0' : fderiv ℝ (θ ∘ (e y).symm) z = 0 := by
-      exact (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
-        (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero (he y)) hxs).1 h0
-    rw [h0', norm_zero] at hk
-    linarith [(hηt y hy).2]
+    -- The differential of `θ` in the chart is a convex combination up to a small error.
+    have hk2 := norm_fderiv_add_logCutoff_mul_sub_sub_le hε0 h4 (hf.differentiableAt (by simp))
+      (hg.differentiableAt (by simp)) (hρz.differentiableAt (by simp))
+      (hχz.differentiableAt (by simp))
+      (abs_le.2 ⟨(neg_nonpos.2 zero_le_one).trans (hχI _).1, (hχI _).2⟩) (hB y z hz).1 (hρ0 _) hA0
+      hDρ hD
+    have htz : (χ ∘ (e y).symm * (1 - logCutoffProfile ε δ ∘ (ρ ∘ (e y).symm))) z = β x := by
+      simp [hβx, z, hzx]
+    rw [hΛ, hsδ, div_div_eq_mul_div, div_one, ← hθe, htz] at hk2
+    refine ⟨fun h0 ↦ ?_, ι y, ⟨y, y.property, rfl⟩, ?_, hxs, β x, hβ01 x, ?_⟩
+    · have h0' : fderiv ℝ (θ ∘ (e y).symm) z = 0 :=
+        (SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero
+          (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero (he y)) hxs).1 h0
+      rw [h0', norm_zero] at hk
+      linarith [(hηt y hy).2.1]
+    · have := hrS y ⟨_, hz, rfl⟩
+      rw [hzx] at this
+      exact this.2
+    · calc _ ≤ _ := hk2
+        _ ≤ κ (ι y) * m y := (hηt y hy).2.2.le
+        _ ≤ _ := mul_le_mul_of_nonneg_left hm' (hκ _ ⟨y, y.property, rfl⟩).le
+
+/-- **Interpolation along a totally real submanifold.** Let `ι : N → M` be a smooth embedding of
+a boundaryless manifold into a Hausdorff complex manifold modelled on a finite-dimensional space
+`E`, and `K ⊆ N` a compact set at whose points the tangent images of `ι` are totally real. Let
+`φ` and `ψ` be smooth on an open set `O ⊇ ι '' K`, strictly plurisubharmonic at the points of
+`ι '' K`, with `φ (ι y) = ψ (ι y)` and `mvfderiv 𝓘(ℝ, E) φ (ι y) = mvfderiv 𝓘(ℝ, E) ψ (ι y)` for
+`y` near `K`, and let `U ⊇ ι '' K` be open. Then there are open sets `V ⊆ W` with
+`ι '' K ⊆ V` and `W ⊆ U ∩ O`, and a function `θ`, smooth on `O`, such that `θ = ψ` on `V`,
+`θ` agrees with `φ` near every point outside `W`, `θ` is strictly plurisubharmonic at every point
+of `W`, `θ` lies between `φ` and `ψ` everywhere, and, if `φ` has no critical point on `ι '' K`,
+then `θ` has none in `W`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate [T2Space M] [I'.Boundaryless]
+    (h : IsSmoothEmbedding I' 𝓘(ℝ, E) ∞ ι) (hK : IsCompact K)
+    (hι : ∀ y ∈ K, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap))
+    (hO : IsOpen O) (hKO : ι '' K ⊆ O)
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ O) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ O)
+    (hφs : ∀ x ∈ ι '' K, IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hψs : ∀ x ∈ ι '' K, IsManifoldStrictlyPlurisubharmonicAt E ψ x)
+    (hφψ : ∀ᶠ y in 𝓝ˢ K, φ (ι y) = ψ (ι y) ∧
+      mvfderiv 𝓘(ℝ, E) φ (ι y) = mvfderiv 𝓘(ℝ, E) ψ (ι y))
+    (hU : IsOpen U) (hKU : ι '' K ⊆ U) :
+    ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' K ⊆ V ∧ V ⊆ W ∧ W ⊆ U ∩ O ∧
+      ∃ θ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ O ∧ EqOn θ ψ V ∧
+        (∀ x ∉ W, θ =ᶠ[𝓝 x] φ) ∧ (∀ x ∈ W, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
+        (∀ x, min (φ x) (ψ x) ≤ θ x ∧ θ x ≤ max (φ x) (ψ x)) ∧
+        ((∀ x ∈ ι '' K, mvfderiv 𝓘(ℝ, E) φ x ≠ 0) → ∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) := by
+  obtain ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθV, hθW, hθs, hθb, hθc⟩ :=
+    h.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_chartAt_symm_sub_le
+      hK hι hO hKO hφ hψ hφs hψs hφψ hU hKU (fun _ ↦ univ) (fun _ _ ↦ univ_mem) (fun _ ↦ 1)
+      fun _ _ ↦ one_pos
+  exact ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθV, hθW, hθs, hθb, fun hc x hx ↦ (hθc hc x hx).1⟩
+
+/-- **Interpolation along a totally real submanifold, with a bound on the differential through a
+given map.** Under the hypotheses of
+`Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`, suppose
+moreover that `φ` has no critical point on `ι '' K`, let `Φ` be a partial `C^n` diffeomorphism,
+`1 ≤ n`, from a real normed space `F` onto an open set of `M` containing `ι '' K`, and let
+`0 < η`. Then there are `V`, `W` and `θ` with the conclusions of that theorem and with
+`W ⊆ U ∩ O ∩ Φ.target`, `θ` has no critical point in `W`, and at every `p ∈ Φ.source` there is
+`t ∈ [0, 1]` such that the differential of `θ ∘ Φ` at `p` differs from
+`(1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p` by at most `η * ‖fderiv ℝ (φ ∘ Φ) p‖`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le
+    [T2Space M] [I'.Boundaryless]
+    (h : IsSmoothEmbedding I' 𝓘(ℝ, E) ∞ ι) (hK : IsCompact K)
+    (hι : ∀ y ∈ K, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap))
+    (hO : IsOpen O) (hKO : ι '' K ⊆ O)
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ O) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ O)
+    (hφs : ∀ x ∈ ι '' K, IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hψs : ∀ x ∈ ι '' K, IsManifoldStrictlyPlurisubharmonicAt E ψ x)
+    (hφψ : ∀ᶠ y in 𝓝ˢ K, φ (ι y) = ψ (ι y) ∧
+      mvfderiv 𝓘(ℝ, E) φ (ι y) = mvfderiv 𝓘(ℝ, E) ψ (ι y))
+    (hU : IsOpen U) (hKU : ι '' K ⊆ U) (hcrit : ∀ x ∈ ι '' K, mvfderiv 𝓘(ℝ, E) φ x ≠ 0)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {n : WithTop ℕ∞}
+    (Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M n) (hn : 1 ≤ n) (hKΦ : ι '' K ⊆ Φ.target)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' K ⊆ V ∧ V ⊆ W ∧ W ⊆ U ∩ O ∩ Φ.target ∧
+      ∃ θ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ O ∧ EqOn θ ψ V ∧
+        (∀ x ∉ W, θ =ᶠ[𝓝 x] φ) ∧ (∀ x ∈ W, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
+        (∀ x, min (φ x) (ψ x) ≤ θ x ∧ θ x ≤ max (φ x) (ψ x)) ∧
+        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧
+        ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
+          ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p)‖ ≤
+            η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
+  have : IsManifold 𝓘(ℂ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.restrictScalars_of_ne_zero 1 two_ne_zero this
+  have heR (x₀ : M) : chartAt E x₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M :=
+    IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 two_ne_zero
+      (IsManifold.chart_mem_maximalAtlas x₀)
+  -- The derivatives of the readings of `Φ` and `Φ.symm` in the chart at `x₀`.
+  set T : M → M → F →L[ℝ] E := fun x₀ x ↦ fderiv ℝ (chartAt E x₀ ∘ Φ) (Φ.symm x)
+  set S : M → M → E →L[ℝ] F := fun x₀ x ↦
+    fderiv ℝ (Φ.symm ∘ (chartAt E x₀).symm) (chartAt E x₀ x)
+  -- Both are continuous at a point `x₀` of `Φ.target`, so bounded near it.
+  set G : M → Set M := fun x₀ ↦ {x | x ∈ Φ.target ∧ ‖T x₀ x‖ < ‖T x₀ x₀‖ + 1 ∧
+    ‖S x₀ x‖ < ‖S x₀ x₀‖ + 1}
+  have hG (x₀ : M) (hx₀ : x₀ ∈ ι '' K) : G x₀ ∈ 𝓝 x₀ := by
+    have hx₀Φ := hKΦ hx₀
+    filter_upwards [Φ.open_target.mem_nhds hx₀Φ,
+      (Φ.continuousAt_fderiv_chartAt_comp_symm hn hx₀Φ (mem_chart_source E x₀)).norm.eventually_lt
+        continuousAt_const (lt_add_one _),
+      (Φ.continuousAt_fderiv_symm_comp_chartAt_symm hn hx₀Φ
+        (mem_chart_source E x₀)).norm.eventually_lt continuousAt_const (lt_add_one _)]
+      with x h₁ h₂ h₃
+    exact ⟨h₁, h₂, h₃⟩
+  set κ : M → ℝ := fun x₀ ↦ η / ((‖T x₀ x₀‖ + 1) * (‖S x₀ x₀‖ + 1))
+  obtain ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθV, hθW, hθs, hθb, hθc⟩ :=
+    h.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_chartAt_symm_sub_le
+      hK hι hO hKO hφ hψ hφs hψs hφψ (hU.inter Φ.open_target) (subset_inter hKU hKΦ) G hG κ
+      fun _ _ ↦ by positivity
+  have hWUO' : W ⊆ U ∩ O ∩ Φ.target := fun x hx ↦
+    ⟨⟨(hWUO hx).1.1, (hWUO hx).2⟩, (hWUO hx).1.2⟩
+  refine ⟨V, W, hV, hW, hKV, hVW, hWUO', θ, hθ, hθV, hθW, hθs, hθb,
+    fun x hx ↦ (hθc hcrit x hx).1, fun p hp ↦ ?_⟩
+  have hΦp : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) 1 Φ p := (Φ.contMDiffAt hp).of_le hn
+  by_cases hx : Φ p ∈ W
+  swap
+  · -- Off `W`, `θ ∘ Φ` agrees with `φ ∘ Φ` near `p`.
+    have heq : θ ∘ Φ =ᶠ[𝓝 p] φ ∘ Φ := hΦp.continuousAt.eventually (hθW _ hx)
+    refine ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩
+    rw [heq.fderiv_eq]
+    simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
+    positivity
+  obtain ⟨-, x₀, -, ⟨-, hTx, hSx⟩, hxs, t, ht, hbound⟩ := hθc hcrit _ hx
+  set e := chartAt E x₀
+  have hxO := (hWUO hx).2
+  have hC2 {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f (Φ p) :=
+    (hf.contMDiffAt (hO.mem_nhds hxO)).of_le (by simp)
+  -- The chain rule through the reading `e ∘ Φ` of `Φ`.
+  have hchain {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
+      fderiv ℝ (f ∘ Φ) p = (fderiv ℝ (f ∘ e.symm) (e (Φ p))).comp (fderiv ℝ (e ∘ Φ) p) :=
+    Φ.fderiv_comp_eq_fderiv_comp_chartAt_symm_comp hn hp hxs
+      (((hC2 hf).contDiffAt_comp_symm_of_mem_maximalAtlas (heR x₀) hxs).differentiableAt
+        (by simp))
+  have hφΦ : DifferentiableAt ℝ (φ ∘ Φ) p :=
+    (contMDiffAt_iff_contDiffAt.1 (((hC2 hφ).of_le one_le_two).comp p hΦp)).differentiableAt
+      one_ne_zero
+  have hTx' : ‖fderiv ℝ (e ∘ Φ) p‖ ≤ ‖T x₀ x₀‖ + 1 := by
+    simpa only [T, Φ.left_inv hp] using hTx.le
+  have hφe : ‖fderiv ℝ (φ ∘ e.symm) (e (Φ p))‖ ≤ ‖fderiv ℝ (φ ∘ Φ) p‖ * (‖S x₀ x₀‖ + 1) := by
+    rw [Φ.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp hn hp hxs hφΦ]
+    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_mul_of_nonneg_left hSx.le (norm_nonneg _))
+  refine ⟨t, ht, ?_⟩
+  have hsplit : fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p) =
+      (fderiv ℝ (θ ∘ e.symm) (e (Φ p)) - ((1 - t) • fderiv ℝ (φ ∘ e.symm) (e (Φ p)) +
+        t • fderiv ℝ (ψ ∘ e.symm) (e (Φ p)))).comp (fderiv ℝ (e ∘ Φ) p) := by
+    rw [hchain hθ, hchain hφ, hchain hψ, ContinuousLinearMap.sub_comp,
+      ContinuousLinearMap.add_comp, ContinuousLinearMap.smul_comp, ContinuousLinearMap.smul_comp]
+  rw [hsplit]
+  calc _ ≤ _ * ‖fderiv ℝ (e ∘ Φ) p‖ := ContinuousLinearMap.opNorm_comp_le _ _
+    _ ≤ κ x₀ * (‖fderiv ℝ (φ ∘ Φ) p‖ * (‖S x₀ x₀‖ + 1)) * (‖T x₀ x₀‖ + 1) := by
+      gcongr
+      exact hbound.trans (by gcongr)
+    _ = η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
+      simp only [κ]
+      field_simp
 
 end Manifold.IsSmoothEmbedding
 

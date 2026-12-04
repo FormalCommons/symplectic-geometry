@@ -2538,8 +2538,8 @@ complete target and a function on the whole half-space.
   whose target Tau Ceti's `chartPushforward` of `J` is a linear structure
   `J₀ : TauCeti.AlmostComplexStructure E`, one for each chart; on a
   manifold with boundary no boundary point has such a chart; with
-  `isIntegrable_ofComplexManifold`, from Tau Ceti's
-  `MDifferentiableAt.mfderiv_ofComplexManifold_apply`, invariance under
+  `isIntegrable_ofComplexManifold`, from
+  `mfderiv_chart_toEndomorphism_ofComplexManifold`, invariance under
   `pullback`, and
   `IsIntegrable.nijenhuis_eq_zero`, from Mathlib's
   `VectorField.mpullback_mlieBracket` for constant fields pulled back along a

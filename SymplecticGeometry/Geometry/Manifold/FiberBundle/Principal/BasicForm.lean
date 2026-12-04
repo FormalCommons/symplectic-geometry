@@ -161,13 +161,11 @@ theorem mpullback_op_smul_mpullback_proj {F : Type*} [NormedAddCommGroup F] [Nor
 invariant under the right action of `G` and semibasic for the projection, that is, vanishes as
 soon as one of its arguments is vertical, is basic for the projection. -/
 theorem isBasic_of_mpullback_op_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {k : ℕ} {n : ℕ∞ω} {β : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) F k}
+    {k : ℕ} {β : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) F k}
     (hβ : ∀ g : G, SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ op g • x)
       (contMDiff_const_smul (op g)) β = β)
-    (hvert : RoughForm.IsSemibasic (F := F) IB
-      (ManifoldTotalSpace.projContMDiffMap n G P IB IG) β.val) :
-    RoughForm.IsBasic (V := F) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) β.val := by
-  rw [ManifoldTotalSpace.coe_projContMDiffMap] at hvert ⊢
+    (hvert : RoughForm.IsSemibasic (F := F) IB (ManifoldTotalSpace.proj G P) β.val) :
+    RoughForm.IsBasic (V := F) IB (ManifoldTotalSpace.proj G P) β.val := by
   refine RoughForm.isBasic_of_mpullback_eq
     (σ := fun (g : G) (x : ManifoldTotalSpace G P) ↦ op g • x)
     (ManifoldTotalSpace.mdifferentiableAt_proj (IB := IB) (IF := IG))
