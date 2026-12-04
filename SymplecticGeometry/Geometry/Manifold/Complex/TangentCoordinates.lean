@@ -8,8 +8,11 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 
@@ -21,7 +24,8 @@ coordinates are differentials of holomorphic chart transitions: the real ones ag
 complex ones (Tau Ceti's `TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply`),
 so they are complex linear. This file records this and two consequences: for reading families of
 maps into `T M` in tangent coordinates (`inTangentCoordinates`), and for reading a map into `M`
-in a chart.
+in a chart. It also reads the derivative of a real function along the complex structure of `M`
+in a holomorphic chart, where that structure is multiplication by `i`.
 
 ## Main results
 
@@ -35,6 +39,9 @@ in a chart.
   the derivative there of `f` read in a chart of `M`.
 * `SymplecticGeometry.fderiv_extChartAt_comp_comp_I_smul`: the same for `f` after a
   complex-linear map.
+* `SymplecticGeometry.mvfderiv_ofComplexManifold_eq_fderiv_comp_symm`: in a holomorphic chart
+  `e`, the derivative of a real function along `J w` is the derivative of the function read in
+  the chart along `i • de w`.
 
 ## References
 
@@ -126,5 +133,27 @@ theorem fderiv_extChartAt_comp_comp_I_smul {V W : Type*} [NormedAddCommGroup V]
     rfl
   exact fderiv_extChartAt_comp_I_smul (hf.continuousAt.comp L.continuous.continuousAt)
     (fun w ↦ by rw [hd, hd, map_smul, hfI]) hx v
+
+open scoped ContDiff TauCeti.ComplexManifold in
+open SmoothAlmostComplexStructure in
+omit [IsManifold 𝓘(ℂ, E) 1 M] [IsManifold 𝓘(ℝ, E) 1 M] in
+/-- In a holomorphic chart `e` of the complex manifold `M`, the derivative of a real function `k`
+at a point `y` of the source, along the complex structure `J w` of a tangent vector `w`, is the
+derivative of `k` read in the chart along `i` times the image of `w`:
+`dk (J w) = D(k ∘ e⁻¹) (e y) (i • de w)`. -/
+theorem mvfderiv_ofComplexManifold_eq_fderiv_comp_symm [IsManifold 𝓘(ℂ, E) ∞ M]
+    {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) {y : M} (hy : y ∈ e.source)
+    (k : M → ℝ) (w : TangentSpace 𝓘(ℝ, E) y) :
+    mvfderiv 𝓘(ℝ, E) k y ((ofComplexManifold E M).toEndomorphism y w) =
+      fderiv ℝ (k ∘ e.symm) (e y)
+        ((Complex.I • ContinuousLinearMap.id ℝ E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y w)) := by
+  have hC : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) e y := mdifferentiableAt_atlas he hy
+  have hJ := hC.mfderiv_ofComplexManifold_apply w
+  simp only [toEndomorphism_ofComplexManifold] at hJ
+  rw [mvfderiv_apply_eq_fderiv_comp_symm (IsManifold.subset_maximalAtlas (n := 1) he) hy,
+    toEndomorphism_ofComplexManifold, hJ]
+  -- `hJ` types multiplication by `i` on the tangent space of `E` at `e y`, the statement on `E`;
+  -- the two are the same map.
+  rfl
 
 end SymplecticGeometry
