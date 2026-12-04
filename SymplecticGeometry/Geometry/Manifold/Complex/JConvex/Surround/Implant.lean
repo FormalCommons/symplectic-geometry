@@ -49,17 +49,18 @@ on `M`.
 
 The file then assembles Step 5. The normal form (`exists_normalForm`, with `N = 8`) gives `σ` and
 the chart `Φ`, whose differential at `0` maps `0 × ℂᵐ` into a given complex complement `C` of the
-tangent image, before the open set `U` is given; all later choices depend on `U`. After the normal
-form and `θ'`, `exists_modelSurround_comp_modelChart_symm` gives the function `Ψ` inside the bent
+tangent image, before the open set `U` is given; the later steps use `U`. After the normal form and
+`θ'`, `exists_modelSurround_comp_modelChart_symm` gives the function `Ψ` inside the bent
 hypersurface on a handle `H γ = {t ≤ γ², s ≤ (1 + γ)²}`, read through `Φ`. The widths are chosen
 with the lemmas of `Surround/Shape/Handle.lean`: a shell around the sphere inside the set where
-`θ' = (1 + Ψst) ∘ Φ.symm`, and a handle `H γ'` inside `U` on whose part `s ≤ (1 - ε)²` the function
-`φ` is positive. A cutoff `β` equal to `1` near `H γ` and supported in the open handle of width `γ'`
-(Tau Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one`) joins `θ'` to `(1 + Ψ) ∘ Φ.symm`:
-off `H γ` and where `s ≤ 4` we have `Ψ = Ψst`, so the join changes nothing near the shell, and below
-the shell both functions are positive. Off the interior of `H γ` and below the shell, the support of
-`β` is compact and `f` is positive on it, so it has a positive lower bound `c` there; so the
-description of `f` near the points of `{f ≤ 0}` holds on `{f < c}`.
+`θ' = (1 + Ψst) ∘ Φ.symm`, and a handle `H γ'` inside `U` on whose part `s ≤ (1 - ε)²` the
+function `φ` is positive. A cutoff `β` equal to `1` near `H γ` and supported in the open handle
+of width `γ'` (Tau Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one`) joins `θ'` to
+`(1 + Ψ) ∘ Φ.symm`: off `H γ` and where `s ≤ 4` we have `Ψ = Ψst`, so the join changes nothing
+near the shell, and below the shell both functions are positive. Off the interior of `H γ`
+and below the shell, the support of `β` is compact and `f` is positive on it, so it has a
+positive lower bound `c` there; so the description of `f` near the points of `{f ≤ 0}` holds on
+`{f < c}`.
 
 For a given `η > 0`, the differentials of `θ` (from `exists_normalForm`) and of `θ'` read
 through `Φ` are convex combinations of those of the functions they join, up to `η` times the
