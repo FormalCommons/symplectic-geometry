@@ -14,10 +14,12 @@ import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
 # The model handle function and the model level
@@ -62,7 +64,17 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.norm_fderiv_modelHandle_le`). This differential is linear in `p`:
   `SymplecticGeometry.modelHandleBilin k m a b` is the symmetric bilinear form with
   `B u v = d(bt - as)_u v` (`SymplecticGeometry.modelHandleBilin_comm`), and the function is
-  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`).
+  `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`). The same Morse data hold
+  at `Φ 0` for any function that agrees near `Φ 0` with `k₁ ∘ (b t - a s) ∘ Φ.symm`, where `Φ`
+  is a partial diffeomorphism from `V` with `0` in its source and `k₁ : ℝ → ℝ` is `C²` at `0`
+  with `k₁' 0 ≠ 0`, by
+`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
+  for nondegeneracy, and with `0 < k₁' 0` for the index
+  (`SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`): Tau
+  Ceti's `TauCeti.IsManifoldNondegenerateCriticalPoint.scalar_comp` and
+  `TauCeti.manifoldMorseIndex_scalar_comp_of_pos` handle `k₁`, and
+  `PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm` and
+  `PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm` handle `Φ.symm`.
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,
@@ -95,7 +107,7 @@ public section
 
 noncomputable section
 
-open Manifold
+open Manifold Topology
 open scoped ContDiff
 
 namespace SymplecticGeometry
@@ -429,6 +441,49 @@ theorem manifoldMorseIndex_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       hq.fderiv_eq_zero (isInvertible_fderiv_modelHandleSplitting ha hb 0),
     morseIndex_neg_norm_sq_add_norm_sq, finrank_euclideanSpace_fin]
 
+/-- For `0 < a` and `0 < b`, let `Φ` be a `C^n` partial diffeomorphism, `2 ≤ n`, from `ℂᵏ × ℂᵐ`
+to a boundaryless manifold `M` with `0` in its source, and let `k₁ : ℝ → ℝ` be `C²` at `0` with
+`k₁' 0 ≠ 0`. A function `ψ` on `M` that agrees near `Φ 0` with `k₁ ∘ (b t - a s) ∘ Φ.symm` has a
+nondegenerate critical point at `Φ 0`. -/
+theorem isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
+    {n : WithTop ℕ∞} (hn : 2 ≤ n)
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) I
+      (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M n} (h0 : 0 ∈ Φ.source)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {k₁ : ℝ → ℝ} (hk₁ : ContDiffAt ℝ 2 k₁ 0)
+    (hk₁' : deriv k₁ 0 ≠ 0) {ψ : M → ℝ}
+    (hψ : ψ =ᶠ[𝓝 (Φ 0)] k₁ ∘ modelHandle k m a b ∘ Φ.symm) :
+    IsManifoldNondegenerateCriticalPoint I ψ (Φ 0) := by
+  have h00 : modelHandle k m a b 0 = 0 := by simp [modelHandle_def]
+  have hψ' : ψ =ᶠ[𝓝 (Φ 0)] (k₁ ∘ modelHandle k m a b) ∘ Φ.symm := by rwa [Function.comp_assoc]
+  refine Φ.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm hn h0 ?_ hψ'
+  exact (isManifoldNondegenerateCriticalPoint_modelSpace_iff.2
+    (isNondegenerateCriticalPoint_modelHandle_zero ha hb)).scalar_comp (by rwa [h00])
+    (by rwa [h00])
+
+/-- For `0 < a` and `0 < b`, let `Φ` be a `C^n` partial diffeomorphism, `2 ≤ n`, from `ℂᵏ × ℂᵐ`
+to a boundaryless manifold `M` with `0` in its source, and let `k₁ : ℝ → ℝ` be `C²` at `0` with
+`0 < k₁' 0`. A function `ψ` on `M` that agrees near `Φ 0` with `k₁ ∘ (b t - a s) ∘ Φ.symm` has
+Morse index `k` at `Φ 0`. -/
+theorem manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
+    {n : WithTop ℕ∞} (hn : 2 ≤ n)
+    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) I
+      (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M n} (h0 : 0 ∈ Φ.source)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {k₁ : ℝ → ℝ} (hk₁ : ContDiffAt ℝ 2 k₁ 0)
+    (hk₁' : 0 < deriv k₁ 0) {ψ : M → ℝ}
+    (hψ : ψ =ᶠ[𝓝 (Φ 0)] k₁ ∘ modelHandle k m a b ∘ Φ.symm) :
+    manifoldMorseIndex I ψ (Φ 0) = k := by
+  have h00 : modelHandle k m a b 0 = 0 := by simp [modelHandle_def]
+  have hψ' : ψ =ᶠ[𝓝 (Φ 0)] (k₁ ∘ modelHandle k m a b) ∘ Φ.symm := by rwa [Function.comp_assoc]
+  have hq := isManifoldNondegenerateCriticalPoint_modelSpace_iff.2
+    (isNondegenerateCriticalPoint_modelHandle_zero (k := k) (m := m) ha hb)
+  have hg := hq.scalar_comp (φ := k₁) (by rwa [h00]) (by rw [h00]; exact hk₁'.ne')
+  rw [Φ.manifoldMorseIndex_of_eventuallyEq_comp_symm hn h0 hg.contMDiffAt hg.mem_criticalPoints hψ',
+    manifoldMorseIndex_scalar_comp_of_pos hq.contMDiffAt (by rwa [h00]) hq.mem_criticalPoints
+      (by rwa [h00]), manifoldMorseIndex_modelHandle ha hb]
 
 variable (k m) in
 /-- The **model level** `φ₀ = 1 - s + 2 t` on `ℂᵏ × ℂᵐ`, in the shape coordinates `s = |x|²` and
