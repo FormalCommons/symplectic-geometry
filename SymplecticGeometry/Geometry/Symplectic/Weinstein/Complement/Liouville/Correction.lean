@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Topology.Order.Compact
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The primitives along the tube in polar coordinates and the corrected Liouville field
@@ -298,7 +299,7 @@ theorem contMDiffAt_comp_discBundlePolar
     {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
     (hp : π * k * p.2 ^ 2 < 1) (hΨ : discBundlePolar Q k p ∈ Ψ.source) :
     ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ (fun p ↦ Ψ (discBundlePolar Q k p)) p :=
-  (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hΨ)).comp p
+  (Ψ.contMDiffAt hΨ).comp p
     (contMDiffAt_discBundlePolar IB hp)
 
 /-- The Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))`, restricted to
