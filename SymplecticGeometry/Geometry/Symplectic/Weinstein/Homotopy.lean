@@ -15,6 +15,7 @@ import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.LocallyFinite
+import SymplecticGeometry.Topology.Instances.Real
 
 /-!
 # Weinstein homotopies
@@ -856,26 +857,11 @@ theorem IsWeinsteinStructure.exists_isOpen_pairwise_disjoint_window
         ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ V i := by
   have := hW.isProperMap.sigmaCompactSpace
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional 𝓘(ℝ, E)
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hfc := hW.isGeneralizedMorse.contMDiff.continuous
-  -- The barrier has finitely many terms below each level, and none at a critical value, so a
-  -- window around the value at each point misses it.
-  have hbfin (c : ℝ) : (range b ∩ Iic c).Finite :=
-    ((eventually_cofinite.1 ((Nat.cofinite_eq_atTop ▸ hb').eventually_gt_atTop c)).image
-      b).subset fun _ ⟨⟨k, hk⟩, hc⟩ ↦ ⟨k, not_lt.2 (hk ▸ hc), hk⟩
-  have hwin (i : P) : ∃ w > 0, w ≤ ε ∧ ∀ k, b k ∉ Ioo (f₀ i - w) (f₀ i + w) := by
-    obtain ⟨δ, hδ, hδs⟩ := Metric.isOpen_iff.1 (hbfin (f₀ i + 1)).isClosed.isOpen_compl (f₀ i)
-      fun h ↦ by
-        obtain ⟨k, hk⟩ := h.1
-        exact isRegularValue_iff_notMem_image_criticalPoints.1 (hbf k)
-          ⟨i, hPc i.property, hk.symm⟩
-    have h₁ := min_le_left (min δ 1) ε
-    have h₂ := min_le_left δ 1
-    have h₃ := min_le_right δ 1
-    refine ⟨min (min δ 1) ε, lt_min (lt_min hδ one_pos) hε, min_le_right _ _,
-      fun k hk ↦ hδs ?_ ⟨⟨k, rfl⟩, mem_Iic.2 (by linarith [hk.2])⟩⟩
-    rw [Metric.mem_ball, Real.dist_eq, abs_sub_lt_iff]
-    constructor <;> linarith [hk.1, hk.2]
+  -- No term of the barrier is a critical value, so a window around each value misses it.
+  have hwin (i : P) : ∃ w > 0, w ≤ ε ∧ ∀ k, b k ∉ Ioo (f₀ i - w) (f₀ i + w) :=
+    hb'.exists_pos_forall_notMem_Ioo (fun ⟨k, hk⟩ ↦
+      isRegularValue_iff_notMem_image_criticalPoints.1 (hbf k) ⟨i, hPc i.property, hk.symm⟩) hε
   choose w hw hwε hbw using hwin
   -- Pairwise disjoint, locally finite open sets around the points, inside `U` and the windows.
   have hlf : LocallyFinite fun i : P ↦ ({(i : M)} : Set M) :=
