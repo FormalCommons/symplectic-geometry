@@ -61,7 +61,12 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   back along the splitting. Its differential
   at `p = (x + i y, w)` is `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`
   (`SymplecticGeometry.fderiv_modelHandle_apply`), of norm at most `(2 |a| + 4 |b|) ‖p‖`
-  (`SymplecticGeometry.norm_fderiv_modelHandle_le`). This differential is linear in `p`:
+  (`SymplecticGeometry.norm_fderiv_modelHandle_le`). At a core point `ι₀ y` it vanishes on the
+  kernel `iℝᵏ × ℂᵐ` of `π₀` (`SymplecticGeometry.fderiv_modelHandle_modelDisc_apply_eq_zero`),
+  and for `g : ℝ → ℝ` that is `C²` there, the Levi form of `g ∘ (b t - a s)` at `ι₀ y` has real
+  part zero on a tangent vector `ι₀ x` of the core and a vector of that kernel
+  (`SymplecticGeometry.re_leviForm_comp_modelHandle_modelDisc_apply_eq_zero`, through Tau Ceti's
+  chain rule `TauCeti.leviForm_scalar_comp_apply`). The differential is linear in `p`:
   `SymplecticGeometry.modelHandleBilin k m a b` is the symmetric bilinear form with
   `B u v = d(bt - as)_u v` (`SymplecticGeometry.modelHandleBilin_comm`), and the function is
   `z ↦ B z z / 2` (`SymplecticGeometry.modelHandleBilin_apply_self`). The same Morse data hold
@@ -314,6 +319,38 @@ theorem re_leviForm_modelHandle_apply_self (a b : ℝ)
   rw [leviForm_modelHandle_apply, Complex.add_re, Complex.div_ofNat_re, Complex.re_ofReal_mul,
     Complex.re_ofReal_mul, ← RCLike.re_to_complex, ← RCLike.re_to_complex, inner_self_eq_norm_sq,
     inner_self_eq_norm_sq]
+
+/-- At a point `ι₀ y` of the core, the differential of the model handle function vanishes on the
+kernel of `π₀`, the vectors `n = (n₁, n₂)` whose first component has purely imaginary
+coordinates: there it is `v ↦ -2 a ∑ⱼ yⱼ Re v₁ⱼ`. -/
+theorem fderiv_modelHandle_modelDisc_apply_eq_zero (a b : ℝ) (y : EuclideanSpace ℝ (Fin k))
+    {n : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hn : n ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) :
+    fderiv ℝ (modelHandle k m a b) (modelDisc k m y) n = 0 := by
+  rw [mem_ker_modelDiscProj] at hn
+  simp [fderiv_modelHandle_apply, hn]
+
+/-- At a point `ι₀ y` of the core, for `g : ℝ → ℝ` that is `C²` at the value there, the Levi form
+of `g ∘ (b t - a s)` pairs the tangent vector `ι₀ x` of the core with a vector `n` of the kernel
+of `π₀` to a purely imaginary number. By Tau Ceti's `TauCeti.leviForm_scalar_comp_apply`, it is
+`g'` times the Levi form of `b t - a s`, whose real part on `(ι₀ x, n)` is
+`(b - a) ∑ⱼ xⱼ Re n₁ⱼ / 2 = 0`, plus `g'' / 4` times the product of the conjugate of
+`∂(ι₀ x) = d(ι₀ x) - i d(i ι₀ x)` with `∂n = dn - i d(i n)`. The differential vanishes on `n`
+and on `i ι₀ x` (`SymplecticGeometry.fderiv_modelHandle_modelDisc_apply_eq_zero`), so the first
+factor is real and the second purely imaginary. -/
+theorem re_leviForm_comp_modelHandle_modelDisc_apply_eq_zero {g : ℝ → ℝ} (a b : ℝ)
+    (x y : EuclideanSpace ℝ (Fin k)) {n : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hg : ContDiffAt ℝ 2 g (modelHandle k m a b (modelDisc k m y)))
+    (hn : n ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) :
+    (leviForm (g ∘ modelHandle k m a b) (modelDisc k m y) (modelDisc k m x) n).re = 0 := by
+  have hI : (RCLike.I : ℂ) • modelDisc k m x ∈ LinearMap.ker (modelDiscProj k m).toLinearMap :=
+    mem_ker_modelDiscProj.2 fun j ↦ by simp
+  rw [leviForm_scalar_comp_apply hg (contDiff_modelHandle a b).contDiffAt,
+    StrongDual.extendRCLike_apply, StrongDual.extendRCLike_apply,
+    fderiv_modelHandle_modelDisc_apply_eq_zero a b y hI,
+    fderiv_modelHandle_modelDisc_apply_eq_zero a b y hn, leviForm_modelHandle_apply]
+  rw [mem_ker_modelDiscProj] at hn
+  simp [PiLp.inner_apply, Complex.mul_re, RCLike.I_to_complex, hn]
 
 /-- For `0 < b` and `a < b`, the model handle function `b t - a s` is strictly plurisubharmonic
 at every point of `ℂᵏ × ℂᵐ`, as a function on a complex vector space. -/

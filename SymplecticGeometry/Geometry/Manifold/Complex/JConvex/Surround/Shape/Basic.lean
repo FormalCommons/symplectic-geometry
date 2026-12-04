@@ -48,7 +48,10 @@ that is the locus `y = 0`, `w = 0`.
   (`SymplecticGeometry.modelDisc_apply`);
 * `SymplecticGeometry.modelDiscProj k m`: the projection `π₀ : V → ℝᵏ`, `(x + i y, w) ↦ x`, a
   real continuous linear left inverse of `ι₀` (`SymplecticGeometry.leftInverse_modelDiscProj`),
-  built from Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`;
+  built from Tau Ceti's `TauCeti.complexEuclideanEquivRealProd`. Its kernel, the vectors whose
+  first component has purely imaginary coordinates (`SymplecticGeometry.mem_ker_modelDiscProj`),
+  is a complement of the image of `ι₀`
+  (`SymplecticGeometry.isCompl_range_modelDisc_ker_modelDiscProj`);
 * `SymplecticGeometry.modelImProj k m`: the projection `(x + i y, w) ↦ y`, the other component
   of `TauCeti.complexEuclideanEquivRealProd`. By Tau Ceti's
   `TauCeti.norm_complexEuclideanEquivRealProd_symm_sq`, `‖π₀ p‖² + ‖y‖² = ‖x + i y‖²`
@@ -292,6 +295,30 @@ theorem range_modelDisc :
     ext j
     · apply Complex.ext <;> simp [hz j]
     · simp
+
+/-- A vector lies in the kernel of `π₀` exactly when the coordinates of its first component are
+purely imaginary. -/
+theorem mem_ker_modelDiscProj {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
+    v ∈ LinearMap.ker (modelDiscProj k m).toLinearMap ↔ ∀ j, (v.1 j).re = 0 := by
+  simp [funext_iff]
+
+/-- The kernel of `π₀`, the vectors `(i y, w)`, is a complement of the image `ℝᵏ × 0` of the
+model disc. -/
+theorem isCompl_range_modelDisc_ker_modelDiscProj :
+    IsCompl (LinearMap.range (modelDisc k m).toLinearMap)
+      (LinearMap.ker (modelDiscProj k m).toLinearMap) := by
+  refine ⟨?_, ?_⟩
+  · rw [Submodule.disjoint_def]
+    rintro _ ⟨x, rfl⟩ hx
+    simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, leftInverse_modelDiscProj x] at hx
+    rw [ContinuousLinearMap.coe_coe]
+    rw [hx, map_zero]
+  · rw [Submodule.codisjoint_iff_exists_add_eq]
+    intro v
+    refine ⟨modelDisc k m (modelDiscProj k m v), v - modelDisc k m (modelDiscProj k m v),
+      ⟨_, rfl⟩, ?_, add_sub_cancel _ _⟩
+    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub, leftInverse_modelDiscProj,
+      sub_self]
 
 /-- The model disc is a smooth embedding, of any regularity. -/
 theorem isSmoothEmbedding_modelDisc (n : WithTop ℕ∞) :
