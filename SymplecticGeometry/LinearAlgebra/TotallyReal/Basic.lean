@@ -16,8 +16,8 @@ Let `L` be a subspace of a real vector space `E` that is totally real for an end
 (Tau Ceti's `TauCeti.IsTotallyReal`). This file shows that a continuous bilinear form `B` with
 `B v v > 0` for every `v ∉ L` has `B v v + B (J v) (J v) > 0` for every `v ≠ 0`, once `J` is
 injective. This is the linear algebra behind criteria for strict plurisubharmonicity whose
-Hessian degenerates along a totally real subspace. It also shows that the doubled frame of a map
-with totally real image is injective.
+Hessian degenerates along a totally real subspace. It also shows that, when `J ∘ A` is injective,
+the doubled frame of a linear map `A` is injective exactly when the image of `A` is totally real.
 
 ## Main results
 
@@ -26,6 +26,12 @@ with totally real image is injective.
 * `TauCeti.IsTotallyReal.injective_coprod`: for `A` with image totally real for `J` and `J ∘ A`
   injective, the doubled frame `(x, y) ↦ A x + J (A y)` is injective. The argument is the first
   half of Tau Ceti's `TauCeti.IsMaximalTotallyReal.bijective_coprod`.
+* `TauCeti.isTotallyReal_range_of_injective_coprod`: the converse, with no hypothesis on
+  `J ∘ A`. It is the counterpart for total reality of Tau Ceti's
+  `TauCeti.isMaximalTotallyReal_range_of_bijective_coprod`.
+* `TauCeti.injective_coprod_iff_isTotallyReal_range`: the two directions together, for `J ∘ A`
+  injective. It is the counterpart for total reality of Tau Ceti's
+  `TauCeti.bijective_coprod_iff_isMaximalTotallyReal_range`.
 * `TauCeti.IsTotallyReal.add_pos_of_forall_notMem_pos`: the positivity statement above. The form
   `B` is nonnegative everywhere by `ContinuousLinearMap.nonneg_of_forall_notMem_nonneg`, and by
   the previous lemma at most one of `v` and `J v` lies in `L`.
@@ -80,6 +86,22 @@ theorem injective_coprod (hA : IsTotallyReal J (LinearMap.range A))
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range _ _
       (by simpa only [LinearMap.range_comp] using hA.disjoint),
     LinearMap.ker_eq_bot.2 (hJA.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJA, Submodule.prod_bot]
+
+/-- If the doubled frame `(x, y) ↦ A x + J (A y)` is injective, then the image of `A` is totally
+real for `J`. -/
+theorem _root_.TauCeti.isTotallyReal_range_of_injective_coprod
+    (h : Function.Injective (A.coprod (J ∘ₗ A))) : IsTotallyReal J (LinearMap.range A) := by
+  rw [isTotallyReal_iff, Submodule.disjoint_def]
+  rintro _ ⟨x, rfl⟩ ⟨_, ⟨y, rfl⟩, hy⟩
+  have h0 : (x, -y) = 0 := h (by simp [hy])
+  rw [show x = 0 from congrArg Prod.fst h0, map_zero]
+
+/-- For `J ∘ A` injective, the doubled frame `(x, y) ↦ A x + J (A y)` is injective exactly when
+the image of `A` is totally real for `J`. -/
+@[simp] theorem _root_.TauCeti.injective_coprod_iff_isTotallyReal_range
+    (hJA : Function.Injective (J ∘ A)) :
+    Function.Injective (A.coprod (J ∘ₗ A)) ↔ IsTotallyReal J (LinearMap.range A) :=
+  ⟨isTotallyReal_range_of_injective_coprod, fun h ↦ h.injective_coprod hJA⟩
 
 end Ring
 
