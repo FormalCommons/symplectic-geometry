@@ -9,6 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
+import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Rescaling the Liouville form of a Weinstein structure
@@ -19,6 +22,12 @@ Replacing the primitive `λ = ι_X ω` by `h λ` gives the form `d(h λ)`
 (`SymplecticGeometry.rescaledField`). This file shows that, with the same function `f`, they form
 a Weinstein structure again, joined to `(ω, X, f)` by a Weinstein homotopy that keeps `f` fixed.
 
+The file also moves the function with the form and the field fixed: for a smooth `κ : ℝ → ℝ`
+with positive derivative that tends to infinity at infinity, the functions
+`(1 - s) • f + s • (κ ∘ f)` join `f` to `κ ∘ f` by a Weinstein homotopy. Together with a
+rescaling by `exp ∘ f`, which gives the form and the field of the Stein structure of `exp ∘ f`
+when `f` is a Stein function, this lets a construction end at the function `exp ∘ f`.
+
 ## Main declarations
 
 * `SymplecticGeometry.IsWeinsteinStructure.rescale`: `(d(h λ), (h / (h + dh(X))) X, f)` is a
@@ -28,6 +37,9 @@ a Weinstein structure again, joined to `(ω, X, f)` by a Weinstein homotopy that
   forms are `(1 - t) ω + t d(h λ)`; it starts at `(ω, X, f)` and ends at the rescaled structure.
 * `SymplecticGeometry.IsWeinsteinStructure.areWeinsteinHomotopic_rescale`: the two structures are
   Weinstein homotopic.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`: the homotopy
+  from `f` to `κ ∘ f`, with the form and the field fixed, for an unbounded `κ`; the moved levels
+  `(1 - s) v k + s κ (v k)` of regular values `v k` of `f` are a regular barrier of it.
 
 ## Implementation notes
 
@@ -49,18 +61,34 @@ that `SymplecticGeometry.IsWeinsteinHomotopy.refl` provides, is a regular barrie
 homotopy, and homotopies of this kind glue by `SymplecticGeometry.IsWeinsteinHomotopy.trans` at
 any such barrier.
 
+For the reparametrization, each `h s = (1 - s) • id + s • κ` is smooth with positive derivative
+(`deriv_mul_add_one_sub_mul_pos`) and lies above `min id κ`, so it tends to infinity, and
+`h s ∘ f` is proper (`IsProperMap.comp_of_tendsto_atTop`) and bounded below; so
+`SymplecticGeometry.IsWeinsteinStructure.comp` makes `(ω, X, h s ∘ f)` a Weinstein structure.
+The levels `h s (v k)` increase strictly with `k`, tend to infinity uniformly in `s`, and are
+regular values of `h s ∘ f` (`TauCeti.IsRegularValue.scalar_comp`). The case of a `κ` equal to
+the identity off a bounded interval, with the function fixed off a compact set, is
+`SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp`, whose homotopy is taken from
+here. Both the homotopy `(1 - s) u + s eᵘ`, a convex combination of the identity and a
+reparametrization, and its use at the end of the construction of a Stein structure, moving the
+function from `φ` to `exp ∘ φ`, follow the maintainer's addendum to the proposal on issue #14209
+of this repository,
+<https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i), Remark 12.2 (a) and Corollary 12.3 (i): rescaling the Liouville form of a
   Weinstein structure by a positive function that does not decrease along the Liouville field.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Remark 11.16: the exponential reparametrization of a Stein function.
 -/
 
 public section
 
 noncomputable section
 
-open Bundle TauCeti
+open Bundle Filter Set TauCeti
 open scoped Manifold
 
 namespace SymplecticGeometry
@@ -171,6 +199,79 @@ theorem areWeinsteinHomotopic_rescale [T2Space M] (hW : IsWeinsteinStructure ω 
     AreWeinsteinHomotopic ω X f (rescaledForm ω X h) (rescaledField X h) f := by
   have := (hW.isWeinsteinHomotopy_rescale hpos hX).areWeinsteinHomotopic
   simpa using this
+
+
+section Reparametrize
+
+variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **Reparametrizing the function of a Weinstein structure by an unbounded map.** Let
+`(ω, X, f)` be a Weinstein structure and `κ : ℝ → ℝ` smooth with positive derivative and
+`κ y → ∞` as `y → ∞`. Then the functions `F s = (1 - s) • f + s • (κ ∘ f)`, `s ∈ [0, 1]`, which
+join `f` to `κ ∘ f`, form a Weinstein homotopy `(ω, X, F s)` with the form and the field fixed.
+Moreover, for every strictly increasing sequence `v` of regular values of `f` that tends to
+infinity, the moved levels `(1 - s) v k + s κ (v k)` form a regular barrier of `F`. -/
+theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {κ : ℝ → ℝ}
+    (hκ : ContDiff ℝ (⊤ : ℕ∞) κ) (hκ' : ∀ y, 0 < deriv κ y)
+    (hκt : Tendsto κ atTop atTop) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X)
+        (fun (s : unitInterval) x ↦ (1 - s) * f x + s * κ (f x)) ∧
+      ∀ v : ℕ → ℝ, StrictMono v → Tendsto v atTop atTop →
+        (∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (v k)) →
+        IsRegularBarrier E (fun (s : unitInterval) x ↦ (1 - s) * f x + s * κ (f x))
+          fun k s ↦ (1 - s) * v k + s * κ (v k) := by
+  have hf := hW.isGeneralizedMorse.contMDiff
+  -- The reparametrizations `h s = (1 - s) • id + s • κ`, smooth with positive derivative.
+  set h : unitInterval → ℝ → ℝ := fun s y ↦ (1 - s) * y + s * κ y with hh
+  have hhs (s : unitInterval) : ContDiff ℝ (⊤ : ℕ∞) (h s) :=
+    (contDiff_const.mul contDiff_id).add (contDiff_const.mul hκ)
+  have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
+    have : h s = fun y ↦ s * κ y + (1 - s) * y := funext fun y ↦ by simp only [hh]; ring
+    rw [this]
+    exact deriv_mul_add_one_sub_mul_pos (hκ' y) (by simp) (unitInterval.nonneg s)
+      (unitInterval.le_one s)
+  have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
+  -- `h s` lies above `min id κ`, so it tends to infinity, uniformly in `s`.
+  have hmin (s : unitInterval) (y : ℝ) : min y (κ y) ≤ h s y := by
+    have := unitInterval.nonneg s
+    have := unitInterval.le_one s
+    simp only [hh]
+    nlinarith [min_le_left y (κ y), min_le_right y (κ y)]
+  have htmin : Tendsto (fun y ↦ min y (κ y)) atTop atTop := tendsto_atTop.2 fun b ↦
+    ((eventually_ge_atTop b).and (hκt.eventually_ge_atTop b)).mono fun _ hy ↦ le_min hy.1 hy.2
+  have hWs (s : unitInterval) : IsWeinsteinStructure ω X (h s ∘ f) :=
+    hW.comp (hhs s) (fun x ↦ hderiv s (f x))
+      (hW.isProperMap.comp_of_tendsto_atTop hW.bddBelow (hhs s).continuous
+        (tendsto_atTop_mono (hmin s) htmin))
+      (hW.bddBelow.range_comp_left (hmono s).monotone)
+  have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
+    contMDiff_subtypeVal_Icc
+  have hFs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun q : unitInterval × M ↦ h q.1 (f q.2)) := by
+    have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ (q.1 : ℝ) :=
+      hT.comp contMDiff_fst
+    have hfx : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ f q.2 :=
+      hf.comp contMDiff_snd
+    exact ((contMDiff_const.sub ht).mul hfx).add (ht.mul (hκ.contMDiff.comp hfx))
+  -- The moved levels `h s (v k)` of regular values `v k` of `f` are a regular barrier.
+  have hbar (v : ℕ → ℝ) (hv : StrictMono v) (hvt : Tendsto v atTop atTop)
+      (hvr : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (v k)) :
+      IsRegularBarrier E (fun s ↦ h s ∘ f) fun k s ↦ h s (v k) :=
+    { contMDiff := fun _ ↦
+        ((contMDiff_const.sub hT).mul contMDiff_const).add (hT.mul contMDiff_const)
+      strictMono := fun s ↦ (hmono s).comp hv
+      eventually_le := fun C ↦ by
+        filter_upwards [(htmin.comp hvt).eventually_ge_atTop C] with k hk s
+        exact hk.trans (hmin s (v k))
+      isRegularValue := fun k s ↦
+        (hvr k).scalar_comp (hf.mdifferentiable (by simp)) (hmono s).injective
+          fun x ↦ (hderiv s (f x)).ne' }
+  obtain ⟨v, hv, hvt, -, hvr⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap 0
+  exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hFs, hWs,
+    ⟨_, hbar v hv hvt hvr⟩⟩, hbar⟩
+
+end Reparametrize
 
 end IsWeinsteinStructure
 
