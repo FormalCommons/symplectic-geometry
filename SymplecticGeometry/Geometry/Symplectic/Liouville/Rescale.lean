@@ -7,10 +7,12 @@ module
 
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import TauCeti.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
@@ -286,6 +288,38 @@ theorem isSymplectic_rescaledForm (hσ : σ.IsSymplectic) (hX : IsLiouvilleVecto
     (rescaledForm σ X h).IsSymplectic :=
   ⟨isClosed_rescaledForm σ X h,
     isNondegenerate_rescaledForm hσ.isClosed hσ.isNondegenerate hX hh hne⟩
+
+/-! ### Rescaling by the exponential of a function -/
+
+omit [IsManifold I ∞ M] in
+/-- **The field rescaled by `exp ∘ f`.** Where `f` is differentiable, rescaling `X` by `exp ∘ f`
+gives `(1 + df(X))⁻¹ • X`. -/
+theorem rescaledField_exp_comp_apply (X : (x : M) → TangentSpace I x) {f : M → ℝ} {x : M}
+    (hf : MDifferentiableAt I 𝓘(ℝ) f x) :
+    rescaledField X (Real.exp ∘ f) x = (1 + mvfderiv I f x (X x))⁻¹ • X x := by
+  simp only [rescaledField_apply, Function.comp_def, mvfderiv_exp hf,
+    smul_apply, smul_eq_mul]
+  rw [← mul_one_add, div_mul_cancel_left₀ (Real.exp_pos _).ne']
+
+/-- **Rescaling by `exp ∘ f` makes a field complete.** Let `X` be a smooth vector field and `f` a
+smooth proper function with `df(X) ≥ 0`. Then the rescaled field `(1 + df(X))⁻¹ • X` of `X` by
+`exp ∘ f` is complete, whether or not `X` is: along it, `f` changes at a rate in `[0, 1)`. -/
+theorem isCompleteVectorField_rescaledField_exp_comp [T2Space M] [BoundarylessManifold I M]
+    {X : (x : M) → TangentSpace I x} (hX : ContMDiff I I.tangent ∞ (T% X)) {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hfp : IsProperMap f) (hXf : ∀ x, 0 ≤ mvfderiv I f x (X x)) :
+    IsCompleteVectorField (rescaledField X (Real.exp ∘ f)) := by
+  have hfd : MDifferentiable I 𝓘(ℝ) f := hf.mdifferentiable (by simp)
+  have hY : rescaledField X (Real.exp ∘ f) = fun x ↦ (1 + mvfderiv I f x (X x))⁻¹ • X x :=
+    funext fun x ↦ rescaledField_exp_comp_apply X (hfd x)
+  have hc : ContMDiff I 𝓘(ℝ, ℝ) ∞ fun x ↦ (1 + mvfderiv I f x (X x))⁻¹ :=
+    (contMDiff_const.add ((hf.contMDiff_mvfderiv_apply (by simp)).comp hX)).inv₀
+      fun x ↦ (add_pos_of_pos_of_nonneg one_pos (hXf x)).ne'
+  rw [hY]
+  refine isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le
+    ((hc.smul_section hX).of_le (by simp)) hfp hfd (C := 1) fun x ↦ ?_
+  have h₀ := hXf x
+  rw [map_smul, smul_eq_mul, abs_of_nonneg (by positivity), inv_mul_le_iff₀ (by positivity)]
+  linarith
 
 end SymplecticGeometry
 
