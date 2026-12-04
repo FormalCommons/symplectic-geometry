@@ -7,11 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import TauCeti.LinearAlgebra.TotallyReal.Complex
 
 /-!
 # The J-convex surrounding of an attached disc
@@ -26,7 +22,8 @@ negative on the disc, and agrees near every point outside `U` with `h ∘ φ`, f
 interior, agrees with `W` outside `U` and lies in `W ∪ U`.
 
 The proof is an assembly. The disc is first read on `ℝᵏ`, `k = dim F`, through a linear
-isometry; total reality of its tangent spaces gives `k ≤ dim_ℂ E`. Then
+isometry, and total reality of its tangent spaces gives `k ≤ dim_ℂ E`
+(`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`). Then
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant` gives `f` and `h`, and
 `ψ = h ∘ f`. As `h` is strictly increasing with `h 0 = 0`, the sets `{ψ ≤ 0}` and `{ψ < 0}` are
 those of `f`, and `0` stays a regular value (`TauCeti.IsRegularValue.scalar_comp`).
@@ -89,38 +86,13 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} := by
   -- Step 1: the disc read on `ℝᵏ`, and `k ≤ dim_ℂ E`.
-  have hk : Module.finrank ℝ F ≤ Module.finrank ℂ E := by
-    -- The tangent space of `M` at `ι 0` is `E`, where the complex structure is `i • ·`.
-    let D : F →L[ℝ] E := mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0
-    have hJ : ((ofComplexManifold E M).toEndomorphism (ι 0)).toLinearMap =
-        ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ : E →ₗ[ℝ] E) :=
-      LinearMap.ext fun v : E ↦ ofComplexManifold_apply (ι 0) v
-    have hR : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
-        (LinearMap.range D.toLinearMap) := hJ ▸ hιR 0
-    have h0 := hR.finrank_span_complex
-    rw [LinearMap.finrank_range_of_inj (f := D.toLinearMap)
-      (by exact hι.isImmersion.mfderiv_injective (by simp) 0)] at h0
-    exact h0 ▸ Submodule.finrank_le _
+  obtain ⟨hk, hιL, hιLR, hAL, hball⟩ := hA.comp_stdOrthonormalBasis_repr_symm hι hιR
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hk
-  let L : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₗᵢ[ℝ] F :=
-    (stdOrthonormalBasis ℝ F).repr.symm
-  have hιL : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E) ∞
-      (ι ∘ L) :=
-    isSmoothEmbedding_comp_continuousLinearEquiv L.toContinuousLinearEquiv hι
-  have hιLR (x : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) :
-      IsTotallyReal ((ofComplexManifold E M).toEndomorphism ((ι ∘ L) x)).toLinearMap
-        (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E)
-          (ι ∘ L) x).toLinearMap) :=
-    (hιR (L x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
-      ((L.contDiff (n := 1)).contMDiff.mdifferentiableAt one_ne_zero)
-  have hball : (ι ∘ L) '' closedBall 0 1 = ι '' closedBall 0 1 := by
-    rw [image_comp, LinearIsometryEquiv.image_closedBall, map_zero]
   -- Step 2: the implanted model handle gives `f` and `h`.
   obtain ⟨-, -, Φ, -, -, -, -, -, -, -, -, -, -, V₀, W₀, -, -, -, -, hW₀U, θ, -, -, -, -, -, -,
       V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, -, γ', -, -, hHU, Ψ, g, -, -, -, -, -,
       f, hf, hfφ, -, -, hreg, hdisc, h, -, h0, hd, hd2, hc, hs⟩ :=
-    (hA.comp_linearIsometry L.toLinearIsometry).exists_modelSurround_implant hφ hφs hφ0 hιL
-      hιLR hm hU (hball ▸ hιU)
+    hAL.exists_modelSurround_implant hφ hφs hφ0 hιL hιLR hm hU (hball ▸ hιU)
   -- Step 3: `ψ = h ∘ f`, and the checks.
   have hmono : StrictMono h := strictMono_of_deriv_pos hd
   have hle (y : ℝ) : h y ≤ 0 ↔ y ≤ 0 := by
