@@ -77,7 +77,8 @@ All names below are in the namespace `SymplecticGeometry`.
 * `IsGradientLike.eq_zero_iff`: `X x = 0` exactly when `x` is a critical point of `f`.
   This holds already where the inequality holds at the point itself
   (`eq_zero_iff_mem_criticalPoints_of_mul_le`), and near a point where `X` is
-  gradient-like (`IsGradientLikeAt.eq_zero_iff`).
+  gradient-like (`IsGradientLikeAt.eq_zero_iff`), and there `df(X) > 0` where `X ≠ 0`
+  (`IsGradientLikeAt.mvfderiv_apply_pos`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -595,6 +596,15 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric hc
     (hg x (mem_of_mem_nhds hU))
+
+/-- If `X` is gradient-like for `f` near `x` and `X x ≠ 0`, then `df_x (X x) > 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
+    (hx : X x ≠ 0) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
+  obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hpos : 0 < g.inner x (X x) (X x) := g.toRiemannianMetric.pos x (X x) hx
+  have := hg x (mem_of_mem_nhds hU)
+  nlinarith [sq_nonneg ‖mgradient 𝓘(ℝ, E) f x‖]
 
 /-- The inequality of `IsGradientLike` at `y`, with the constant `δ` and with a bilinear
 form `s` on `T_y M` in place of the metric, put in a form that is convex in `s`: the bound
