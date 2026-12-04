@@ -80,9 +80,12 @@ the open ball of radius `ρ` about `0`, followed by the identification
 `(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ` and by `A`. -/
 noncomputable def criticalPointChart (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
     PartialDiffeomorph I 𝓘(ℝ, ι → ℂ) M (ι → ℂ) ∞ :=
+  -- `by exact` elaborates the proof of openness only after the set. Given as a plain term, its
+  -- type, stated for `toOpenPartialHomeomorph`, takes part in elaborating the set, and the
+  -- simp lemmas of `PartialDiffeomorph.restrOpen` then no longer apply to the result.
   ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
-      ((D.chart k x).contMDiffOn_toFun.continuousOn.isOpen_inter_preimage
-        (D.chart k x).open_source Metric.isOpen_ball)).trans
+      (by exact (D.chart k x).toOpenPartialHomeomorph.isOpen_inter_preimage
+            Metric.isOpen_ball)).trans
     ((complexToRealEuclidean ι).symm.trans
       (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph
 
@@ -93,8 +96,8 @@ omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle 
 theorem criticalPointChart_def (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
     D.criticalPointChart k x ρ A =
       ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
-          ((D.chart k x).contMDiffOn_toFun.continuousOn.isOpen_inter_preimage
-            (D.chart k x).open_source Metric.isOpen_ball)).trans
+          (by exact (D.chart k x).toOpenPartialHomeomorph.isOpen_inter_preimage
+                Metric.isOpen_ball)).trans
         ((complexToRealEuclidean ι).symm.trans
           (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph :=
   (rfl)

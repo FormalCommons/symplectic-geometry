@@ -134,7 +134,7 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
   obtain ⟨O', hO', hO'S⟩ := hι.isEmbedding.isInducing.isOpen_iff.1 (hSo.inter hU)
   have hmemO' (x : F) : ι x ∈ O' ↔ x ∈ S ∩ U := by rw [← mem_preimage, hO'S]
   refine ⟨(φ.source ∩ φ ⁻¹' V) ∩ O',
-    (φ.continuousOn.isOpen_inter_preimage φ.open_source hV).inter hO',
+    (φ.isOpen_inter_preimage hV).inter hO',
     ⟨⟨mem_chart_source E _, (hSP x₀ hx₀S).1⟩, (hmemO' x₀).2 ⟨hx₀S, hx₀⟩⟩, g ∘ φ,
     (contMDiffOn_iff_contDiffOn.2 hg).comp
       ((contMDiffOn_chart (I := 𝓘(ℝ, E))).mono fun y hy ↦ hy.1.1) fun y hy ↦ hy.1.2,
