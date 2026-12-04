@@ -15608,10 +15608,11 @@ asks that.
   found in either library, the issue proposes a design issue for it.
   Expected size: 400 lines.
 - 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
-  step 6 on an open subset of `Fin n → ℂ`, for any almost complex
-  structure `J₁` given as a smooth map into `(Fin n → ℂ) →L[ℝ] (Fin n → ℂ)`:
+  step 6 on the product model `V × V` of Tau Ceti's
+  `adaptedNormalExtension` (real points `V × {0}`), for any field
+  `J₁ : W → W →L[𝕜] W`, as `adaptedNormalBlend ρ J₁ Φ₁ β`:
   the blend of Tau Ceti's `adaptedNormalExtension ρ J₁` with a map
-  holomorphic for `J₁` that agrees with it to first order at real points,
+  `Φ₁` that agrees with it to first order at real points,
   its differential at real points, and the diffeomorphism near a compact
   set of real points, built on Tau Ceti's lemmas of step 6.
   Expected size: 250 lines.
