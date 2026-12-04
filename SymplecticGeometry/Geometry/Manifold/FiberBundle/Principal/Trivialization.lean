@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import TauCeti.Topology.FiberBundle.Principal.Basic
 
 /-!
 # The fibre coordinate of an equivariant trivialization

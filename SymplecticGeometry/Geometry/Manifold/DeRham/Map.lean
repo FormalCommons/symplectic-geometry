@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 
 /-!
 # Pullbacks of closed forms

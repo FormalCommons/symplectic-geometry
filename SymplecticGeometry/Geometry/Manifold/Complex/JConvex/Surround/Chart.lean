@@ -5,24 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gluing
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
-import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.MFDeriv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Section
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Chart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import SymplecticGeometry.Analysis.Calculus.Jet.LocalInverse
 import SymplecticGeometry.Analysis.Calculus.Jet.Sub

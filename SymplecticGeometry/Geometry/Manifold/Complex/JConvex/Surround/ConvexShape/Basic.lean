@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.InnerProductSpace.ProdL2
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
@@ -16,9 +15,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
-import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
-import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # `i`-convex shapes

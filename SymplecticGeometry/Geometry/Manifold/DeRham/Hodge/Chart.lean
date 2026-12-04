@@ -6,16 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
-public import TauCeti.Analysis.InnerProductSpace.AlternatingForm
 public import TauCeti.Analysis.Matrix.Normed
 public import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
-public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.Riemannian.Codifferential
-public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartialDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
@@ -23,7 +17,6 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Basis
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 
 /-!

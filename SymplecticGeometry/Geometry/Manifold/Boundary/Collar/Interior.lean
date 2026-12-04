@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
-public import TauCeti.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 

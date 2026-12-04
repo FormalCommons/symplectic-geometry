@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
-public import TauCeti.Geometry.Manifold.DeRham.Map
 
 /-!
 # Closed `0`-forms on a connected manifold

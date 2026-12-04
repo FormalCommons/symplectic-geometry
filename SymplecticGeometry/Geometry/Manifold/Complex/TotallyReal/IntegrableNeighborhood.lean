@@ -5,21 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import Mathlib.Topology.Algebra.Support
-public import Mathlib.Topology.MetricSpace.Thickening
-public import SymplecticGeometry.Analysis.Complex.Pi
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyCutoff
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.FirstOrderExtension
-import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank

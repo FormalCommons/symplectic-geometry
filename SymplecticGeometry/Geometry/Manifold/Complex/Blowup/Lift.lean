@@ -7,14 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Model
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Analysis.Analytic.Order
 public import TauCeti.Topology.Codiscrete
 public import TauCeti.Analysis.Analytic.Hadamard
 import SymplecticGeometry.Analysis.Analytic.Order
 import TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!

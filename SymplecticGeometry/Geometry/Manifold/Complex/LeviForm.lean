@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
-import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # The Levi form on a complex manifold: its diagonal, and positivity near a point

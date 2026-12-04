@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 public import TauCeti.Geometry.Manifold.Boundary.Orientation
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.Boundary.BoundaryFlow.Basic
 import TauCeti.Geometry.Manifold.Boundary.BoundaryFlow.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Boundary.Collar.Existence

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Chart.Basic
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 
 /-!
 # The change of chart between blowups

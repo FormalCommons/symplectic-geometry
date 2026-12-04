@@ -6,20 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ExceptionalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.DimensionOne
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Multiple
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
-import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
-import TauCeti.AlgebraicTopology.Cohomology.Point
 
 /-!
 # The first Chern class of the blowup

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Chart.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Lift
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Uniqueness
 import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 import TauCeti.Geometry.Manifold.Complex.Analytic

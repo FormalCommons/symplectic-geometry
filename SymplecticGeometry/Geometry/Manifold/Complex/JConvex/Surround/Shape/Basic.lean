@@ -5,11 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
@@ -19,11 +15,6 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
-import TauCeti.Analysis.InnerProductSpace.SquaredDistance
-import TauCeti.Analysis.Calculus.FDeriv.Prod
-import TauCeti.Analysis.Complex.QuadraticLeviForm
 import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.LinearAlgebra.LinearMap.Comp
 

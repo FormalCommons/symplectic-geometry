@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
 import TauCeti.Geometry.Manifold.SmoothApprox.PeriodicLoop
-import TauCeti.Topology.Homotopy.HomotopyGroup.LoopSpace
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Path
 

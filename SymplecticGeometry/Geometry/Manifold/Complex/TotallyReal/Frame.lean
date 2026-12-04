@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.Normed.Operator.Perturbation
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -20,10 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLine
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.VectorBundle.Complement
 import SymplecticGeometry.Topology.VectorBundle.Frame
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
-import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
 /-!
 # Frames along a map for a smooth almost complex structure

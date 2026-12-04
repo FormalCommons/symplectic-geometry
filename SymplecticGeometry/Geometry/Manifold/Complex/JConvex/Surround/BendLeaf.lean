@@ -14,7 +14,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.GraphMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SpecialMargin
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.StruweMargin
 
 /-!
 # The bent leaf past the Struwe stretch

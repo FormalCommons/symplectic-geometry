@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
-import TauCeti.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
