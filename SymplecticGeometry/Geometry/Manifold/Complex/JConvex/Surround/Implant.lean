@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelMargin
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
@@ -223,16 +224,17 @@ private theorem exists_shell_subset_handle_subset
       {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ Φ.source ∩ Φ ⁻¹' U ∧
       ∀ p ∈ {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2},
         (shape p).1 ≤ (1 - ε) ^ 2 → 0 < φ (Φ p) := by
-  have hO {O : Set M} (hO : IsOpen O) : IsOpen (Φ.source ∩ Φ ⁻¹' O) :=
-    Φ.contMDiffOn.continuousOn.isOpen_inter_preimage Φ.open_source hO
   have hdisc {S : Set (EuclideanSpace ℝ (Fin k))} {O : Set M} (hSO : ι' '' S ⊆ O) :
       modelDisc k m '' S ⊆ Φ.source ∩ Φ ⁻¹' O := by
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨hsrc (mem_range_self y), by rw [mem_preimage, hval]; exact hSO ⟨y, hy, rfl⟩⟩
-  obtain ⟨ε, hε, hεV⟩ := exists_setOfPred_shape_shell_subset (hO hV) (hdisc hsV) hγ₀
-  obtain ⟨γ₁, hγ₁, hγ₁U⟩ := exists_setOfPred_shape_le_subset (hO hU) (hdisc hιU) hε.1
+  obtain ⟨ε, hε, hεV⟩ := exists_setOfPred_shape_shell_subset
+    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage hV) (hdisc hsV) hγ₀
+  obtain ⟨γ₁, hγ₁, hγ₁U⟩ := exists_setOfPred_shape_le_subset
+    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage hU) (hdisc hιU) hε.1
   obtain ⟨γ₂, hγ₂, hγ₂φ⟩ := exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset
-    (hO (isOpen_lt continuous_const hφ)) (r := 1 - ε) (by linarith [hε.2])
+    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (isOpen_lt continuous_const hφ))
+    (r := 1 - ε) (by linarith [hε.2])
     (hdisc fun _ ⟨y, hy, hyx⟩ ↦ hyx ▸ hφpos y (by
       linarith [mem_closedBall_zero_iff.1 hy, hε.1])) hε.1
   have hγ'0 : 0 < min γ₁ γ₂ := lt_min hγ₁.1 hγ₂.1
@@ -257,13 +259,13 @@ private theorem pos_of_pos_of_shape_fst_lt_one
   have hθp : 0 < θ (Φ p) := by
     by_cases hW : Φ p ∈ W₀
     · refine (lt_min hφp ?_).trans_le (hθb _ hW)
-      rw [Φ.left_inv hp, modelLevel_def]
-      nlinarith [shape_snd_nonneg p]
+      rw [Φ.left_inv hp]
+      exact modelLevel_pos hs
     · rw [(hθφ _ hW).eq_of_nhds]
       exact hφp
   refine (lt_min hθp ?_).trans_le (hθ'b _)
-  rw [Φ.left_inv hp, modelHandle_def]
-  nlinarith [shape_snd_nonneg p]
+  rw [Φ.left_inv hp]
+  exact one_add_modelHandle_one_pos (by norm_num) hs
 
 /-- The lower bound `c` of `exists_modelSurround_implant`. Let `f` be continuous, equal near
 every point off `Φ '' tsupport β` to `θ'`, equal on `Φ.target` to the join
@@ -311,9 +313,8 @@ private theorem exists_pos_eventuallyEq_of_lt
   have hpos (p) (hp : p ∈ tsupport β) (hγp : γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1)
       (hs : (shape p).1 ≤ (1 - ε) ^ 2) : 0 < f (Φ p) := by
     obtain ⟨hpsrc, hs4⟩ := hsupp hp
-    have hst : 0 < 1 + modelHandle k m 1 64 p := by
-      rw [modelHandle_def]
-      nlinarith [shape_snd_nonneg p]
+    have hst : 0 < 1 + modelHandle k m 1 64 p :=
+      one_add_modelHandle_one_pos (by norm_num) (hs.trans_lt (by nlinarith))
     rw [hfΦ _ (Φ.map_source hpsrc), Φ.left_inv hpsrc, hΨst p hs4.le hγp]
     simpa using (convex_Ioi (0 : ℝ)).add_smul_sub_mem (hθ'pos p (hβs hp) hs) hst
       (hβ01 (mem_range_self p))
@@ -387,15 +388,15 @@ private theorem eq_or_mem_criticalPoints_of_eventuallyEq
 
 /-- The reparametrized join `h ∘ f` of `exists_modelSurround_implant` is strictly
 plurisubharmonic at a point `x` of `{f ≤ 0}`, if near `x` the function `f` is `θ'`, strictly
-plurisubharmonic on `{θ' ≤ 0}`, or if `x = Φ p` for some `p ∈ H γ ∩ Φ.source` with `Ψ p ≤ -1`
-and near `x` the function `f` is `(1 + Ψ) ∘ Φ.symm`. Here `h` is smooth with `h' > 0` and
+plurisubharmonic on `{θ' ≤ 0}`, or if `x = Φ p` for some `p ∈ H γ` with `Ψ p ≤ -1` and
+near `x` the function `f` is `(1 + Ψ) ∘ Φ.symm`. Here `h` is smooth with `h' > 0` and
 `h'' ≥ 0`, `h y = g (y - 1) - g (-1)`, and `g ∘ Ψ ∘ Φ.symm` is strictly plurisubharmonic at the
 points `Φ p` with `p ∈ H γ` and `Ψ p ≤ -1`. -/
 private theorem isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq
     {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
     {θ' f : M → ℝ} {Ψ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ}
-    {g h : ℝ → ℝ} {γ : ℝ} (hΨ : ContDiff ℝ ∞ Ψ) (hg : ContDiff ℝ ∞ g) (hh : ContDiff ℝ ∞ h)
+    {g h : ℝ → ℝ} {γ : ℝ} (hh : ContDiff ℝ ∞ h)
     (hhg : ∀ y, h y = g (y - 1) - g (-1)) (hh1 : ∀ y, 0 < deriv h y)
     (hh2 : ∀ y, 0 ≤ iteratedDeriv 2 h y) (hθ' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ')
     (hθ'psh : ∀ x, θ' x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E θ' x)
@@ -403,20 +404,15 @@ private theorem isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq
       IsManifoldStrictlyPlurisubharmonicAt E (g ∘ Ψ ∘ Φ.symm) (Φ p))
     {x : M} (hx0 : f x ≤ 0)
     (hx : f =ᶠ[𝓝 x] θ' ∨ ∃ p ∈ {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2},
-      p ∈ Φ.source ∧ Φ p = x ∧ Ψ p ≤ -1 ∧ f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm) :
+      Φ p = x ∧ Ψ p ≤ -1 ∧ f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm) :
     IsManifoldStrictlyPlurisubharmonicAt E (h ∘ f) x := by
-  rcases hx with hθ'x | ⟨p, hp, hpsrc, rfl, hΨp, hΨx⟩
+  rcases hx with hθ'x | ⟨p, hp, rfl, hΨp, hΨx⟩
   · rw [hθ'x.eq_of_nhds] at hx0
     exact ((hθ'psh x hx0).scalar_comp (φ := h) (hh.contDiffAt.of_le (by simp))
       ((hθ' x).of_le (by simp)) (hh1 _) (hh2 _)).congr_of_eventuallyEq (hθ'x.fun_comp h)
-  · have hGs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (g ∘ Ψ ∘ Φ.symm) (Φ p) :=
-      ((hg.comp hΨ).contMDiff.contMDiffAt.comp _
-        (Φ.symm.contMDiffAt (Φ.map_source hpsrc))).of_le (by simp)
-    refine ((hpsh p hp.1 hp.2 hΨp).scalar_comp (φ := fun y ↦ y - g (-1))
-      (contDiffAt_id.sub contDiffAt_const) hGs (by simp)
-      (by simp [iteratedDeriv_succ])).congr_of_eventuallyEq ?_
+  · refine ((hpsh p hp.1 hp.2 hΨp).const_mul_add (-g (-1)) one_pos).congr_of_eventuallyEq ?_
     filter_upwards [hΨx] with y hy
-    simp only [Function.comp_apply, hy, hhg, add_sub_cancel_left]
+    simp only [Function.comp_apply, hy, hhg, add_sub_cancel_left, one_mul, ← sub_eq_add_neg]
 
 end Steps
 
@@ -692,8 +688,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     · rw [isRegularValue_iff_notMem_image_criticalPoints] at hφ0
       exact hφ0 ⟨x, hxφ, hfφ.eq_of_nhds ▸ hx0⟩
   · -- `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`.
-    exact fun x hx ↦ isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq hΨ hg hhd
-      (fun _ ↦ rfl) hh1 hh2 hθ' hθ'psh hpsh hx (hcases x hx)
+    exact fun x hx ↦ isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq hhd
+      (fun _ ↦ rfl) hh1 hh2 hθ' hθ'psh hpsh hx
+      ((hcases x hx).imp_right fun ⟨p, hp, _, hpx⟩ ↦ ⟨p, hp, hpx⟩)
 
 end IsJOrthogonallyAttached
 
