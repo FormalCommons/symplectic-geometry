@@ -24,9 +24,10 @@ forwards along `X'` for time `T`. If the two structures agree at the point `y = 
   primitives `α = ι_X σ` and `α' = ι_{X'} σ'`, when `dα = σ` and `dα' = σ'`;
 * `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`: `dhₓ (X x) = X' (h x)`.
 
-Both identities for forms are cases of
-`TauCeti.apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_mpullback_eq`, for a form of any degree that
-the two flows scale by `e^{-T}` and `e^T`.
+Both identities for forms are cases of `TauCeti.apply_mfderiv_mfderiv_of_mpullback_eq_smul`: if
+`f` scales a form `β` by `a` at `x`, `g` scales a form `β'` by `b` at `f x`, `b * a = 1`, and
+the two forms agree at `f x`, then `g ∘ f` pulls `β'` back to `β` at `x`. Here `f = φ_{-T}`,
+`g = φ'_T`, `a = e^{-T}` and `b = e^T`.
 
 The derivative of `h` at `x` is written as the composite of the derivatives of the two flows, so
 the identities do not depend on how `h` is extended away from `x`. They follow from the scaling of
@@ -36,12 +37,12 @@ forms by Liouville flows, `(φ_{-T}^* β)ₓ = e^{-T} βₓ` and `(φ'_T^* β')_
 field, and from the invariance of a field under its own flow (`TauCeti.mfderiv_flowOf_apply_self`).
 
 These identities are the pointwise content of conjugating two Weinstein structures that agree near
-the stable sets of their critical points by their Liouville flows.
+the stable sets of their critical points by their Liouville flows, a step of the library's proof of
+Proposition 13.12 of [CieliebakEliashberg2012].
 
 ## References
 
-* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  the proof of Proposition 13.12.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012]
 -/
 
 public section
@@ -60,7 +61,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 section Field
 
-variable [CompleteSpace E] [I.Boundaryless] [IsManifold I 1 M] [T2Space M]
+variable [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
 
 /-- **The conjugated flow carries one field to the other.** Let `X` be a `C¹` field on `M` and `X'`
 a `C¹` field on an open set `W`. If the flow of `X` takes `x` at time `-T` to a point `y` of `W`,
@@ -78,29 +79,24 @@ theorem mfderiv_flowOf_mfderiv_flowOf_neg_apply_self
 
 end Field
 
-/-- **Conjugating two flows that scale two forms oppositely.** Let `β` be a `k`-form on `M` that
-the time `-T` map of the flow of `X` scales by `e^{-T}` at `x`, and `β'` a `k`-form on `W` that
-the time `T` map of the flow of `X'` scales by `e^T` at `y = φ_{-T} x`. If `β' y = β y`, then
-`φ'_T ∘ φ_{-T}` pulls `β'` back to `β` at `x`. -/
-theorem apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_mpullback_eq {k : ℕ}
-    {β : RoughForm I M ℝ k} {β' : RoughForm I W ℝ k} (hxW : flowOf X (-T) x ∈ W)
-    (hβ : mpullback I I (flowOf X (-T)) β x = Real.exp (-T) • β x)
-    (hβ' : mpullback I I (flowOf X' T) β' ⟨_, hxW⟩ = Real.exp T • β' ⟨_, hxW⟩)
-    (hββ' : β' ⟨_, hxW⟩ = β (flowOf X (-T) x)) (v : Fin k → TangentSpace I x) :
-    β' (flowOf X' T ⟨_, hxW⟩)
-        (fun i ↦ mfderiv I I (flowOf X' T) ⟨_, hxW⟩ (mfderiv I I (flowOf X (-T)) x (v i))) =
-      β x v := by
-  have h₁ := (mpullback_apply (I := I) (I' := I) (flowOf X' T) β' ⟨_, hxW⟩
-    (fun i ↦ mfderiv I I (flowOf X (-T)) x (v i))).symm.trans
-    (congrArg (fun b ↦ b (fun i ↦ mfderiv I I (flowOf X (-T)) x (v i))) hβ')
-  have h₂ := congrArg (fun b ↦ b v) hβ
-  have h₃ := congrArg
-    (fun b ↦ (Real.exp T • b) (fun i ↦ mfderiv I I (flowOf X (-T)) x (v i))) hββ'
+/-- **Composing two pullbacks that scale two forms by inverse factors.** Let `f : M → M` and
+`g : W → W`, with `y = f x` in `W`. Let `β` be a `k`-form on `M` with `(f^* β)ₓ = a βₓ`, and `β'`
+a `k`-form on `W` with `(g^* β')_y = b β'_y`, where `b * a = 1`. If `β' y = β y`, then `g ∘ f`
+pulls `β'` back to `β` at `x`, its derivative at `x` being written as `dg_y ∘ df_x`. -/
+theorem apply_mfderiv_mfderiv_of_mpullback_eq_smul {k : ℕ}
+    {β : RoughForm I M ℝ k} {β' : RoughForm I W ℝ k} {f : M → M} {g : W → W} {a b : ℝ}
+    (hxW : f x ∈ W) (hab : b * a = 1) (hβ : mpullback I I f β x = a • β x)
+    (hβ' : mpullback I I g β' ⟨_, hxW⟩ = b • β' ⟨_, hxW⟩)
+    (hββ' : β' ⟨_, hxW⟩ = β (f x)) (v : Fin k → TangentSpace I x) :
+    β' (g ⟨_, hxW⟩) (fun i ↦ mfderiv I I g ⟨_, hxW⟩ (mfderiv I I f x (v i))) = β x v := by
+  have h₁ := (mpullback_apply (I := I) (I' := I) g β' ⟨_, hxW⟩
+    (fun i ↦ mfderiv I I f x (v i))).symm.trans
+    (congrArg (fun c ↦ c (fun i ↦ mfderiv I I f x (v i))) hβ')
+  have h₂ := congrArg (fun c ↦ c v) hβ
+  have h₃ := congrArg (fun c ↦ (b • c) (fun i ↦ mfderiv I I f x (v i))) hββ'
   rw [mpullback_apply, ContinuousAlternatingMap.smul_apply] at h₂
-  have h₄ : (Real.exp T • β (flowOf X (-T) x)) (fun i ↦ mfderiv I I (flowOf X (-T)) x (v i)) =
-      β x v := by
-    rw [ContinuousAlternatingMap.smul_apply, h₂, smul_smul, ← Real.exp_add, add_neg_cancel,
-      Real.exp_zero, one_smul]
+  have h₄ : (b • β (f x)) (fun i ↦ mfderiv I I f x (v i)) = β x v := by
+    rw [ContinuousAlternatingMap.smul_apply, h₂, smul_smul, hab, one_smul]
   exact (h₁.trans h₃).trans h₄
 
 section Forms
@@ -126,7 +122,8 @@ theorem IsLiouvilleVectorField.apply_mfderiv_flowOf_mfderiv_flowOf_neg
     σ' (flowOf X' T ⟨_, hxW⟩)
         (fun i ↦ mfderiv I I (flowOf X' T) ⟨_, hxW⟩ (mfderiv I I (flowOf X (-T)) x (v i))) =
       σ x v :=
-  apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_mpullback_eq hxW
+  apply_mfderiv_mfderiv_of_mpullback_eq_smul hxW
+    (by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero])
     (hXσ.mpullback_flowOf_apply_eq_exp_smul hX hσ hxT)
     (hX'σ'.mpullback_flowOf_apply_eq_exp_smul hX' hσ' hyT) hσσ' v
 
@@ -153,7 +150,8 @@ theorem apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq
     α' (flowOf X' T ⟨_, hxW⟩)
         (fun i ↦ mfderiv I I (flowOf X' T) ⟨_, hxW⟩ (mfderiv I I (flowOf X (-T)) x (v i))) =
       α x v := by
-  refine apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_mpullback_eq hxW
+  refine apply_mfderiv_mfderiv_of_mpullback_eq_smul hxW
+    (by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero])
     (mpullback_flowOf_apply_eq_exp_smul_of_interior_eq hX hα hdα hXα hxT)
     (mpullback_flowOf_apply_eq_exp_smul_of_interior_eq hX' hα' hdα' hX'α' hyT) ?_ v
   rw [← hXα, ← hX'α']
