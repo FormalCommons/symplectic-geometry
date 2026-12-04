@@ -322,7 +322,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
           ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
+        q x = ι (ManifoldTotalSpace.proj _ _ (e x)) := by
   intro ι
   have hTr := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
