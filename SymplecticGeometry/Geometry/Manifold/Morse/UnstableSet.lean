@@ -83,7 +83,7 @@ the flow of any complete `C¹` field that reads `(-wᵢ zᵢ)ᵢ` in a Morse–B
 `TauCeti.IsBottAdaptedPseudoGradient.flow_toChart_symm_of_forall_mem_uIcc`
 (`Morse/Bott/Flow.lean`), which is stated for the flow of an adapted pseudo-gradient, and has the
 same two steps: the linear orbit is an integral curve, and two integral curves that agree at
-time `0` agree on `uIcc 0 t`, here `IsMIntegralCurveOn.globalFlow_eq_uIcc`
+time `0` agree on `uIcc 0 t`, here `IsMIntegralCurveOn.globalFlow_sub_eq`
 (`Flow/Basic.lean`). The use of the coordinates of negative weight follows
 `TauCeti.MorseChart.linearFlow_coord_negativeExtend` and
 `TauCeti.IsAdaptedPseudoGradient.exists_isSliceChart_unstableSet` (`Morse/Stable/Manifold.lean`),
@@ -171,7 +171,8 @@ theorem globalFlow_toChart_symm_coord_symm
     (hz : ∀ s ∈ uIcc 0 t, φ.coord.symm (φ.linearFlow s z) ∈ φ.toChart.target) :
     globalFlow X hX hXc t (φ.toChart.symm (φ.coord.symm z)) =
       φ.toChart.symm (φ.coord.symm (φ.linearFlow t z)) := by
-  simpa using (φ.isMIntegralCurveOn_toChart_symm_linearFlow hφ hz).globalFlow_eq_uIcc hX hXc
+  simpa using (φ.isMIntegralCurveOn_toChart_symm_linearFlow hφ hz).globalFlow_sub_eq hX hXc
+    isPreconnected_uIcc left_mem_uIcc right_mem_uIcc
 
 end MorseBottChart
 

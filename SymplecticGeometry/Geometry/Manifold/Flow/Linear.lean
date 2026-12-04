@@ -36,7 +36,7 @@ in place of that of the real one.
 * `ContinuousLinearMap.globalFlow_apply_eq_apply_flow`: if `j : X → M` sends the field `x ↦ A x`
   to a complete field `v` on an open set that contains the linear orbit of `w` up to time `t`,
   the flow of `v` moves `j w` at time `t` to `j (A.flow t w)`, by
-  `IsMIntegralCurveOn.globalFlow_apply_eq_apply_uIcc` (`Flow/Basic.lean`).
+  `IsMIntegralCurveOn.globalFlow_sub_apply_eq_apply` (`Flow/Basic.lean`).
 
 ## References
 
@@ -109,9 +109,9 @@ theorem globalFlow_apply_eq_apply_flow
     (hw : ∀ s ∈ uIcc 0 t, A.flow s w ∈ U) :
     globalFlow v hv hcomplete t (j w) = j (A.flow t w) := by
   simpa using ((A.isMIntegralCurve_flow w).isMIntegralCurveOn (uIcc 0 t)
-    ).globalFlow_apply_eq_apply_uIcc
+    ).globalFlow_sub_apply_eq_apply
     hv hcomplete (fun s hs ↦ hj.mdifferentiableAt (hU.mem_nhds (hw s hs)))
-    fun s hs ↦ (hjv _ (hw s hs)).symm
+    (fun s hs ↦ (hjv _ (hw s hs)).symm) isPreconnected_uIcc left_mem_uIcc right_mem_uIcc
 
 end PushForward
 

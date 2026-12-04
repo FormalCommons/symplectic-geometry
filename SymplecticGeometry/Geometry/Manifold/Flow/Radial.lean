@@ -28,7 +28,7 @@ along a ray into `j 0`, so this image lies in the stable set of `j 0`.
   in the stable set of `j 0`.
 
 The ray is an integral curve of `w ↦ -a • w` by Tau Ceti's `TauCeti.isMIntegralCurve_dilation`,
-and `IsMIntegralCurveOn.globalFlow_apply_eq_apply_uIcc` (`Flow/Basic.lean`) pushes it forward by
+and `IsMIntegralCurveOn.globalFlow_sub_apply_eq_apply` (`Flow/Basic.lean`) pushes it forward by
 `j` and identifies it with the orbit.
 
 ## References
@@ -72,9 +72,9 @@ theorem globalFlow_apply_eq_apply_exp_smul
     · exact (mul_le_of_le_one_left (norm_nonneg w) (Real.exp_le_one_iff.2 h)).trans_lt hw
     · exact (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 h) (norm_nonneg w)).trans_lt ht
   simpa using ((isMIntegralCurve_dilation (E := F) (-a) w).isMIntegralCurveOn _
-    ).globalFlow_apply_eq_apply_uIcc hv hc
+    ).globalFlow_sub_apply_eq_apply hv hc
       (fun s hs ↦ hj.mdifferentiableAt (isOpen_ball.mem_nhds (hmem s hs)))
-      fun s hs ↦ (hjv _ (hmem s hs)).symm
+      (fun s hs ↦ (hjv _ (hmem s hs)).symm) isPreconnected_uIcc left_mem_uIcc right_mem_uIcc
 
 /-- **A radial core lies in the stable set.** Let `v` be a complete `C¹` vector field, and
 `j : F → M` differentiable on `ball 0 r₀`, with `j 0 = p` and with `v (j w)` the image under
