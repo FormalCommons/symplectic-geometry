@@ -36,6 +36,8 @@ of complex-valued forms, and describes the range of Tau Ceti's type projections.
   the complexification of the real derivation.
 * `TauCeti.SmoothForm.complexifyₗ_alternatingDerivation`: if a real-linear map of real forms
   commutes with the real derivation, its complexification commutes with the complex one.
+* `TauCeti.SmoothForm.IsOfType.funSMulₗ`: multiplying by a smooth real function preserves the
+  type of a form.
 * `TauCeti.SmoothAlmostComplexStructure.mem_range_typeProjection_iff`: the range of the
   type-`(p,q)` projection is the forms of type `(p,q)`.
 * `TauCeti.SmoothAlmostComplexStructure.typeProjection_eq_aeval`: the type projection is a
@@ -141,6 +143,16 @@ theorem complexifyₗ_alternatingDerivation {l : ℕ}
   have h : f ∘ₗ A.realAlternatingDerivation = A.realAlternatingDerivation ∘ₗ f := LinearMap.ext hf
   simp only [ContMDiffSection.alternatingDerivation_eq_complexifyₗ, ← LinearMap.comp_apply,
     ← complexifyₗ_comp, h]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- The product of a smooth form of type `(p,q)` with a smooth real function has type `(p,q)`. -/
+theorem IsOfType.funSMulₗ [IsManifold I ∞ M] {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℂ F] {J : SmoothAlmostComplexStructure I M} {p q : ℕ} {φ : SmoothForm I M F k}
+    (h : φ.IsOfType J p q) (g : C^∞⟮I, M; ℝ⟯) : (funSMulₗ g φ).IsOfType J p q := by
+  refine isOfType_iff.2 ⟨h.add_eq, ?_⟩
+  rw [ContMDiffSection.alternatingDerivation_funSMulₗ, (isOfType_iff.1 h).2]
+  ext x v
+  simp [coe_funSMulₗ, smul_comm (g x)]
 
 end TauCeti.SmoothForm
 
