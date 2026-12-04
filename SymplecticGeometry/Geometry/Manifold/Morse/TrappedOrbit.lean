@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Dynamics.Flow.OmegaLimit
 import TauCeti.Topology.OmegaLimit
@@ -58,10 +59,10 @@ cluster points then force convergence, which is the second result, by Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The third is the second with
 `K = f ⁻¹' Icc a b`, which the forward orbit does not leave
 (`SymplecticGeometry.IsGradientLike.mapsTo_flow_Ici_preimage_Icc`). The backward invariance of
-`U ∩ {g ≤ c}` is a continuous induction along the backward orbit, as in the proof of
-`SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`
-(`IntegralCurve/Superlevel.lean`): `Y` is gradient-like on an open set around `K`
-(`SymplecticGeometry.isOpen_setOf_isGradientLikeAt`), where `g` cannot increase along the
+`U ∩ {g ≤ c}` is `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`
+(`IntegralCurve/Superlevel.lean`) for the backward orbit, an integral curve of `-Y` by Tau Ceti's
+`IsMIntegralCurve.comp_neg`, and the function `-g`: `Y` is gradient-like on an open set around
+`K` (`SymplecticGeometry.isOpen_setOf_isGradientLikeAt`), where `-g` cannot decrease along the
 backward orbit. The field need not be `C¹`, nor the level regular. The fifth result follows from
 `Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the sixth from Tau Ceti's
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
@@ -164,28 +165,20 @@ theorem mapsTo_flow_neg_of_eq_inter_setOf_le (hΦ : ∀ x, IsMIntegralCurve (fun
   set W := U ∩ {y | IsGradientLikeAt g Y y}
   have hW : IsOpen W := hU.inter isOpen_setOf_isGradientLikeAt
   have hKW : K ⊆ W := fun y hy ↦ ⟨(hKU ▸ hy).1, hY y hy⟩
+  -- Along the backward orbit, an integral curve of `-Y`, the function `-g` does not decrease
+  -- in `W`, and `K` is the superlevel set `W ∩ {-c ≤ -g}`.
+  have hKW' : K = W ∩ {y | -c ≤ (-g) y} := by
+    refine Subset.antisymm (fun y hy ↦ ⟨hKW hy, ?_⟩) fun y hy ↦ ?_
+    · rw [hKU] at hy
+      simpa using hy.2
+    · rw [hKU]
+      exact ⟨hy.1.1, by simpa using hy.2⟩
   intro x hx
-  -- Continuous induction on `[0, t]` along the backward orbit `s ↦ Φ (-s) x`.
-  have hcont : Continuous fun s : ℝ ↦ Φ (-s) x := (Φ.continuous_eval_const x).comp continuous_neg
-  refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin (s := (fun s ↦ Φ (-s) x) ⁻¹' K)
-    ((hK.preimage hcont).inter isClosed_Icc) (by simpa using hx) ?_ ⟨ht, le_rfl⟩
-  rintro s ⟨hsK, -⟩
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
-    (hcont.continuousAt.preimage_mem_nhds (hW.mem_nhds (hKW hsK)))
-  filter_upwards [Ioo_mem_nhdsGT (show s < s + ε by linarith)] with u hu
-  -- On `[-u, -s]` the forward orbit stays in `W`, so `g` does not decrease along it there.
-  have hmem (r : ℝ) (hr : r ∈ Icc (-u) (-s)) : Φ r x ∈ W := by
-    have : -r ∈ Metric.ball s ε := by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hr.1, hr.2, hu.2]
-    simpa using hball this
-  have hmono := ((hΦ x).isMIntegralCurveOn _).monotoneOn_comp (convex_Icc (-u) (-s))
-    (fun r hr ↦ hg _ (hmem r hr).1)
-    (fun r hr ↦ (hmem r (interior_subset hr)).2.mvfderiv_apply_nonneg)
-    ⟨le_rfl, by linarith [hu.1]⟩ ⟨by linarith [hu.1], le_rfl⟩ (by linarith [hu.1])
-  have hsK' : Φ (-s) x ∈ U ∩ {y | g y ≤ c} := hKU ▸ hsK
-  rw [mem_preimage, hKU]
-  exact ⟨(hmem (-u) ⟨le_rfl, by linarith [hu.1]⟩).1, hmono.trans hsK'.2⟩
+  exact (((hΦ x).comp_neg).isMIntegralCurveOn _).mapsTo_Icc_of_eq_inter_setOf_le hW hK hKW'
+    (fun y hy ↦ (hg y hy.1).neg) (fun y hy ↦ by
+      rw [mvfderiv_neg, Pi.neg_apply, map_neg]
+      exact hy.2.mvfderiv_apply_nonneg.trans_eq (neg_neg _).symm)
+    (by simpa using hx) ⟨ht, le_rfl⟩
 
 variable {Ψ : Flow ℝ M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {O : Set M}
 
