@@ -5,23 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.Topology.OpenPartialHomeomorph.Composition
 public import SymplecticGeometry.Algebra.Notation.Pi.Basic
 public import TauCeti.Analysis.Calculus.ContDiff.Pi
-public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 public import TauCeti.Geometry.Manifold.AnalyticSubmanifold.Transport
 public import TauCeti.Geometry.Manifold.Immersion.Differential
 public import TauCeti.Geometry.Manifold.Instances.Cylinder
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-public import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Basic
-public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import TauCeti.Topology.Algebra.Projectivization
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
@@ -29,7 +21,6 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.Topology.Order.Sublevel
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The model blowup of `ℂⁿ⁺¹` at the origin

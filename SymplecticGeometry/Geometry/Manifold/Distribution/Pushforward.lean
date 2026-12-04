@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import TauCeti.Geometry.Manifold.Distribution
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv

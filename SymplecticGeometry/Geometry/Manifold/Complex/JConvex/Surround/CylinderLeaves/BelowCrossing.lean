@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Order.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 import SymplecticGeometry.Order.Monotone.Basic
 
 /-!

@@ -5,20 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
-public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
 import TauCeti.Analysis.Complex.Wirtinger.Forms
 import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Opens.Basic

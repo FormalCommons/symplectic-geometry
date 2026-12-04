@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
-public import TauCeti.Geometry.Manifold.Morse.Hessian
 
-import Mathlib.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Opposite.Core
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv

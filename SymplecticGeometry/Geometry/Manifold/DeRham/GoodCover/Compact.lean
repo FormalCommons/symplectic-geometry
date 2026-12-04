@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
 import SymplecticGeometry.Geometry.Manifold.Immersion.TangentProjection
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Geometry.Manifold.WhitneyEmbedding
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ExtChartAt
-public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall

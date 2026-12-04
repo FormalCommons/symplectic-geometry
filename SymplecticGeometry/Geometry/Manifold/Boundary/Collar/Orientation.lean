@@ -7,12 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
-public import TauCeti.Geometry.Manifold.Orientation.Prod
-public import TauCeti.Geometry.Manifold.Orientation.Sign
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
-import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # A smooth collar and the induced boundary orientation

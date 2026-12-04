@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SignedSqrt
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Topology.Order.LeftRightNhds
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!

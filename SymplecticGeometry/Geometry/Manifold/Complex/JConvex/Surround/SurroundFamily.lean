@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.BridgeLeaf.Family
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFamily
 
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod

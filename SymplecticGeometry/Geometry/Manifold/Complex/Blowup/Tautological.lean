@@ -9,18 +9,12 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Lift
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.RestrictScalars
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.Complex.Orientation
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.HolomorphicEmbedding
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-import TauCeti.Geometry.Manifold.RegularValue
 
 /-!
 # The model blowup as the total space of the tautological line

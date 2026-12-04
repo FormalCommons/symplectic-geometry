@@ -8,9 +8,6 @@ module
 public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
-public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
-public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod

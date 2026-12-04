@@ -48,7 +48,8 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
 * `SymplecticGeometry.moserField_congr`: the field at time `t` depends only on the slices of
   `σ` and `β` at `t` and on `ρ (t, ·)`.
 * `SymplecticGeometry.interior_moserField`, `SymplecticGeometry.interior_moserField_eq`:
-  the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`.
+  the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`, and `SymplecticGeometry.bilinFormAt_moserField`:
+  its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point.
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
@@ -195,6 +196,22 @@ theorem interior_moserField (σ : SmoothForm (J.prod I) (N × M) ℝ 2)
   rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat, moserField_def, map_smul,
     hx.self_apply_inverse]
   ext w
+  simp
+
+/-- **The Moser field pairs with the slice of `σ` as `-ρ β`.** Where the flat map of the slice
+`σ_t` at `x` is invertible, `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` for every tangent vector
+`v` at `x`. -/
+theorem bilinFormAt_moserField (σ : SmoothForm (J.prod I) (N × M) ℝ 2)
+    (β : SmoothForm (J.prod I) (N × M) ℝ 1) (ρ : N × M → ℝ) {t : N} {x : M}
+    (hx : (SmoothTwoForm.flat
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ) x).IsInvertible)
+    (v : TangentSpace I x) :
+    (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) σ).bilinFormAt x
+        (moserField σ β ρ t x) v =
+      -ρ (t, x) *
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x ![v] := by
+  rw [moserField_def, map_smul, LinearMap.smul_apply, SmoothForm.bilinFormAt_apply,
+    SmoothTwoForm.eval₂_flat_inverse_apply hx]
   simp
 
 /-- When the flat map of the slice `σ_t` at `x` is invertible at every point `(t, x)` of the

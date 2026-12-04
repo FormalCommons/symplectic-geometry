@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
-public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import Mathlib.Geometry.Manifold.Immersion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -21,11 +20,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Kernel
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
-import TauCeti.Geometry.Manifold.Complex.LeviForm
-import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.PartialDiffeomorph
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Adding a function with a normal Hessian to `φ₁`
