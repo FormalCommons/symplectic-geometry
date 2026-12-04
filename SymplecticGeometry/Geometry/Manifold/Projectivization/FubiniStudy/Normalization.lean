@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
 public import TauCeti.Geometry.Manifold.Orientation.Sphere
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Sphere.RiemannSphere
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.HolomorphicSphere
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
@@ -106,11 +107,11 @@ theorem eval₂_fubiniStudyForm_affineParam (i : Fin 2) (t v w : ℂ) :
     ((contMDiff_affineLift ℂ i 1).comp c.contMDiff t).mdifferentiableAt one_ne_zero
   have hd (u : TangentSpace 𝓘(ℝ, ℂ) t) :
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin 2 → ℂ) (affineLift ℂ i ∘ c) t u =
-        Fin.insertNth (α := fun _ ↦ ℂ) i 0 (c u) := by
-    rw [mfderiv_comp_apply t ((contMDiff_affineLift ℂ i 1 _).mdifferentiableAt one_ne_zero)
-      c.mdifferentiableAt, ContinuousLinearMap.mfderiv_eq]
-    -- `c u` is read in the tangent space at `c t`, which is the model space `Fin 1 → ℂ`.
-    exact mfderiv_affineLift_apply i (c t) (c u)
+        Fin.insertNth (α := fun _ ↦ ℂ) i 0 (c u) :=
+    -- `u` is read as a vector of the model space `ℂ`, and `c u` as a tangent vector at `c t`.
+    (mfderiv_comp_continuousLinearMap_apply c
+      ((contMDiff_affineLift ℂ i 1 _).mdifferentiableAt one_ne_zero) u).trans
+      (mfderiv_affineLift_apply i (c t) (c u))
   -- Read `v` and `w` as tangent vectors at `t`, so that the chain rule applies to them.
   revert v w
   intro (v : TangentSpace 𝓘(ℝ, ℂ) t) (w : TangentSpace 𝓘(ℝ, ℂ) t)

@@ -10,6 +10,9 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Dual
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
+import TauCeti.Geometry.Symplectic.Manifold.Flat
+import TauCeti.Topology.VectorBundle.Bilinear
+import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Symplectic.AlmostComplex
 
@@ -41,12 +44,26 @@ and expanding `σ` in the basis `D 1`, `D i` gives
 `σ(D 1, J D 1) = Im (J.inChart y z 1) · σ(D 1, D i)`. In particular `J.inChart y z 1 ≠ -i`
 (`TauCeti.SmoothAlmostComplexStructure.inChart_apply_one_ne_neg_I_of_tames`).
 
+For a finite-dimensional model, positivity of `σ(v, A v)` on the nonzero tangent vectors is an
+open condition when both the smooth two-form `σ` and a field `A` of tangent endomorphisms vary
+with the point, `A` being only continuous as a section of `End(TM)`
+(`TauCeti.SmoothTwoForm.eventually_forall_eval₂_pos`,
+`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`). The field `x ↦ -σ(A x ·, ·)` of
+bilinear forms is a continuous section of the bilinear bundle (Tau Ceti's
+`TauCeti.SmoothTwoForm.contMDiff_flat` and `ContinuousAt.clm_bundle_comp`), its diagonal is
+`v ↦ σ(v, A v)`, and diagonal positivity is open in the total space of that bundle
+(`TauCeti.isOpen_setOf_forall_bilinear_bundle_apply_self_pos`). The proof adapts Tau Ceti's
+`TauCeti.SmoothTwoForm.isOpen_setOf_forall_mem_eval₂_pos_contMDiffSection_frameTopology`, which
+varies a section over a fixed compact set of points instead.
+
 ## Main results
 
 * `TauCeti.SmoothAlmostComplexStructure.ne_neg_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.injOn_zeroOnePart_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.im_inChart_apply_one_pos_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.inChart_apply_one_ne_neg_I_of_tames`.
+* `TauCeti.SmoothTwoForm.eventually_forall_eval₂_pos`.
+* `TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`.
 
 ## References
 
@@ -156,3 +173,46 @@ theorem inChart_apply_one_ne_neg_I_of_tames {σ : SmoothTwoForm 𝓘(ℝ, ℂ) N
   norm_num at this
 
 end TauCeti.SmoothAlmostComplexStructure
+
+namespace TauCeti.SmoothTwoForm
+
+open Bundle Filter Set
+open scoped Topology
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] (σ : SmoothTwoForm I M)
+  {A : ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x}
+
+/-- For a finite-dimensional model, if `σ(v, A x₀ v) > 0` for every nonzero tangent vector `v`
+at `x₀`, and the field `A` of tangent endomorphisms is continuous at `x₀` as a section of
+`End(TM)`, then `σ(v, A x v) > 0` for every nonzero `v` at every point `x` near `x₀`. -/
+theorem eventually_forall_eval₂_pos {x₀ : M}
+    (hA : ContinuousAt (fun x ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x (A x)) x₀)
+    (h₀ : ∀ v : TangentSpace I x₀, v ≠ 0 → 0 < σ.eval₂ x₀ v (A x₀ v)) :
+    ∀ᶠ x in 𝓝 x₀, ∀ v : TangentSpace I x, v ≠ 0 → 0 < σ.eval₂ x v (A x v) := by
+  -- The bilinear form `(v, w) ↦ -σ(A v, w)` has diagonal `v ↦ σ(v, A v)`.
+  have key (x : M) (v : TangentSpace I x) :
+      ((-σ).flat x).comp (A x) v v = σ.eval₂ x v (A x v) := by
+    rw [ContinuousLinearMap.comp_apply, flat_apply, SmoothBundleForm.eval₂_neg,
+      SmoothBundleForm.eval₂_swap, neg_neg]
+  have hc := ((-σ).contMDiff_flat.continuous.continuousAt (x := x₀)).clm_bundle_comp
+    (F₃ := E →L[ℝ] ℝ) (E₃ := fun x : M ↦ TangentSpace I x →L[ℝ] ℝ) hA
+  simpa only [key] using hc.eventually
+    (isOpen_setOf_forall_bilinear_bundle_apply_self_pos.mem_nhds fun v hv ↦
+      (key x₀ v).symm ▸ h₀ v hv)
+
+/-- For a finite-dimensional model, if the field `A` of tangent endomorphisms is continuous on an
+open set `U` as a section of `End(TM)`, then the points of `U` at which `σ(v, A x v) > 0` for every
+nonzero tangent vector `v` form an open set. -/
+theorem isOpen_setOf_forall_eval₂_pos {U : Set M} (hU : IsOpen U)
+    (hA : ContinuousOn (fun x ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x (A x)) U) :
+    IsOpen {x | x ∈ U ∧ ∀ v : TangentSpace I x, v ≠ 0 → 0 < σ.eval₂ x v (A x v)} := by
+  refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
+  filter_upwards [hU.mem_nhds hx.1,
+    σ.eventually_forall_eval₂_pos ((hA x hx.1).continuousAt (hU.mem_nhds hx.1)) hx.2]
+    with y hy hy' using ⟨hy, hy'⟩
+
+end TauCeti.SmoothTwoForm

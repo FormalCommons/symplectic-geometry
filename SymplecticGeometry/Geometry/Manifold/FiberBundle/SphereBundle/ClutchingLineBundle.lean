@@ -7,12 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Rotation
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.TrivializationOfSection
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Gluing
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Gluing
-import SymplecticGeometry.Topology.FiberBundle.Basic
-import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # The sphere bundle of a clutching line bundle, read over the discs and over their complement
