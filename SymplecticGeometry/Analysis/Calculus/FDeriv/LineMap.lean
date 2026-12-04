@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.Topology.Algebra.Support
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -32,6 +33,8 @@ the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   point, the blend has that derivative there, whatever `c` is.
 * `HasFDerivAt.lineMap_of_eventuallyEq_zero`: where `c` vanishes nearby, the blend has the
   derivative of `f`, whatever `g` is.
+* `DifferentiableAt.lineMap_of_mem_tsupport`: the blend is differentiable at `x` if `f` and `c`
+  are, and `g` is when `x` lies in the closed support of `c`.
 * `Filter.EventuallyEq.lineMap_eventuallyEq_right`: where `f` and `g` agree, the blend is `g`.
 * `SymplecticGeometry.fderiv_lineMap_of_eventuallyEq_nhdsWithin`: if `f` and `g` agree near `x`
   within a set with unique derivatives at `x`, the blend has the differential of `g` at `x`.
@@ -42,6 +45,10 @@ the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   the derivatives of `f` and `g`, up to `L * ‖g x - f x‖`.
 * `SymplecticGeometry.norm_fderiv_lineMap_sub_apply_le`: the same bound on each vector `w`, with
   the error `L * ‖w‖ * ‖g x - f x‖`.
+* `SymplecticGeometry.norm_lineMap_sub_le_of_mem_tsupport`,
+  `SymplecticGeometry.norm_fderiv_lineMap_sub_le_of_mem_tsupport`: if `g` is close to `f`, in
+  value and in derivative, wherever `x` lies in the closed support of `c`, then so is the blend,
+  with the loss of a factor `1 + L` in the derivative.
 * `SymplecticGeometry.norm_fderiv_lineMap_comp_sub_le`: the case `c = χ ∘ ℓ` of a cutoff
   `χ : ℝ → ℝ` in a linear coordinate `ℓ`, with the error `L * ‖ℓ‖ * ‖g x - f x‖`.
 
@@ -109,6 +116,16 @@ theorem HasFDerivAt.lineMap_of_eventuallyEq_zero (hf : HasFDerivAt f D x) (hc : 
     HasFDerivAt (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) D x :=
   hf.congr_of_eventuallyEq (hc.mono fun y hy ↦ by simp [hy])
 
+/-- The blend `y ↦ lineMap (f y) (g y) (c y)` is differentiable at `x` if `f` and `c` are, and
+`g` is differentiable at `x` when `x` lies in the closed support of `c`. -/
+theorem DifferentiableAt.lineMap_of_mem_tsupport (hf : DifferentiableAt 𝕜 f x)
+    (hg : x ∈ tsupport c → DifferentiableAt 𝕜 g x) (hc : DifferentiableAt 𝕜 c x) :
+    DifferentiableAt 𝕜 (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) x := by
+  by_cases hx : x ∈ tsupport c
+  · exact hf.lineMap (hg hx) hc
+  · exact (hf.hasFDerivAt.lineMap_of_eventuallyEq_zero
+      (notMem_tsupport_iff_eventuallyEq.1 hx)).differentiableAt
+
 end Field
 
 /-- Where `H` and `L` agree, a blend `z ↦ lineMap (H z) (L z) (w z)` of them is `L`. -/
@@ -157,6 +174,38 @@ theorem norm_fderiv_lineMap_sub_le {f g : E → F} {c : E → ℝ} (A : E →L[�
   refine (norm_add_le _ _).trans (add_le_add (norm_lineMap_sub_le_max _ _ _ hc₀ hc₁) ?_)
   rw [ContinuousLinearMap.norm_smulRight_apply]
   gcongr
+
+/-- If `0 ≤ c x ≤ 1`, the blend `lineMap (f x) (g x) (c x)` is within `ε` of `f x` when `g x`
+is, this being asked only when `x` lies in the closed support of `c`. -/
+theorem norm_lineMap_sub_le_of_mem_tsupport {X : Type*} [TopologicalSpace X] {f g : X → F}
+    {c : X → ℝ} {x : X} {ε : ℝ} (hε : 0 ≤ ε) (hc₀ : 0 ≤ c x) (hc₁ : c x ≤ 1)
+    (hg : x ∈ tsupport c → ‖g x - f x‖ ≤ ε) :
+    ‖lineMap (f x) (g x) (c x) - f x‖ ≤ ε := by
+  by_cases hx : x ∈ tsupport c
+  · refine (norm_lineMap_sub_le_max _ _ _ hc₀ hc₁).trans ?_
+    simpa [hε] using hg hx
+  · rw [image_eq_zero_of_notMem_tsupport hx, AffineMap.lineMap_apply_zero, sub_self, norm_zero]
+    exact hε
+
+/-- Let `f` have derivative `A` at `x`, and let `0 ≤ c x ≤ 1` and `‖fderiv ℝ c x‖ ≤ L`. If,
+when `x` lies in the closed support of `c`, `g` is differentiable at `x` with derivative within
+`ε` of `A` and value within `ε` of `f x`, then the derivative at `x` of
+`y ↦ lineMap (f y) (g y) (c y)` is within `(1 + L) * ε` of `A`. -/
+theorem norm_fderiv_lineMap_sub_le_of_mem_tsupport {f g : E → F} {c : E → ℝ} {A : E →L[ℝ] F}
+    {x : E} {ε L : ℝ} (hε : 0 ≤ ε) (hf : HasFDerivAt f A x) (hc : DifferentiableAt ℝ c x)
+    (hc₀ : 0 ≤ c x) (hc₁ : c x ≤ 1) (hL : ‖fderiv ℝ c x‖ ≤ L)
+    (hg : x ∈ tsupport c →
+      DifferentiableAt ℝ g x ∧ ‖fderiv ℝ g x - A‖ ≤ ε ∧ ‖g x - f x‖ ≤ ε) :
+    ‖fderiv ℝ (fun y ↦ lineMap (f y) (g y) (c y)) x - A‖ ≤ (1 + L) * ε := by
+  have hL₀ : 0 ≤ L := (norm_nonneg _).trans hL
+  by_cases hx : x ∈ tsupport c
+  · obtain ⟨hgd, hg', hgv⟩ := hg hx
+    refine (norm_fderiv_lineMap_sub_le A hf.differentiableAt hgd hc hc₀ hc₁ hL).trans ?_
+    rw [hf.fderiv, sub_self, norm_zero, max_eq_right (norm_nonneg _)]
+    nlinarith [mul_le_mul_of_nonneg_left hgv hL₀]
+  · rw [(hf.lineMap_of_eventuallyEq_zero (notMem_tsupport_iff_eventuallyEq.1 hx)).fderiv,
+      sub_self, norm_zero]
+    exact mul_nonneg (add_nonneg zero_le_one hL₀) hε
 
 /-- The value on a vector `w` of `norm_fderiv_lineMap_sub_le`: if `0 ≤ c x ≤ 1` and
 `‖fderiv ℝ c x‖ ≤ L`, then the derivative at `x` of `y ↦ lineMap (f y) (g y) (c y)`, minus `A`,

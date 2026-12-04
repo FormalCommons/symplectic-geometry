@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
+import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 
 /-!
 # Real forms of holomorphic embeddings and almost complex structures
@@ -88,8 +89,7 @@ theorem mapsTo_ofComplexManifold_tangentRange_restrictScalars
     Set.MapsTo (ofComplexManifold E' N (f.restrictScalars ℝ hnm hn x))
       ((f.restrictScalars ℝ hnm hn).isImmersion.tangentRange x hn₀)
       ((f.restrictScalars ℝ hnm hn).isImmersion.tangentRange x hn₀) := fun v hv ↦
-  -- `ofComplexManifold_apply` states `v` in `E'`, so it does not rewrite the goal directly.
-  (ofComplexManifold_apply (E := E') (M := N) _ v).symm ▸
+  (ofComplexManifold_apply_tangentSpace (M := N) _ v).symm ▸
     f.smul_mem_tangentRange_restrictScalars hnm hn x hn₀ Complex.I hv
 
 /-- The almost complex structure that the complex structure of `N` restricts to along the real
@@ -101,11 +101,8 @@ theorem restrict_ofComplexManifold [CompleteSpace E] [IsManifold 𝓘(ℂ, E) �
         (f.mapsTo_ofComplexManifold_tangentRange_restrictScalars hnm (by simp) hn₀) =
       ofComplexManifold E M := by
   refine ((eq_restrict_iff _).2 fun x v ↦ ?_).symm
-  -- `ofComplexManifold_apply` states `v` in the model space, so it does not rewrite directly.
-  have hJ := ofComplexManifold_apply (E := E) x v
-  have h := ofComplexManifold_apply (E := E') (f.restrictScalars ℝ hnm (by simp) x)
-    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E') (f.restrictScalars ℝ hnm (by simp)) x v)
-  rw [hJ, h, coe_mfderiv_restrictScalars]
+  rw [ofComplexManifold_apply_tangentSpace, ofComplexManifold_apply_tangentSpace,
+    coe_mfderiv_restrictScalars]
   exact (mfderiv _ _ f x).map_smul Complex.I v
 
 section NormalSpaceEquivOfLevel
@@ -175,13 +172,11 @@ theorem restrict_prod_ofComplexManifold [CompleteSpace E] [IsManifold 𝓘(ℂ, 
         (f.mapsTo_prod_ofComplexManifold_tangentRange_restrictScalarsProd hnm (by simp) hn₀) =
       ofComplexManifold E M := by
   refine ((eq_restrict_iff _).2 fun x v ↦ ?_).symm
-  -- `ofComplexManifold_apply` and `prod_ofComplexManifold_apply` state `v` in the model space,
-  -- so they do not rewrite directly.
-  have hJ := ofComplexManifold_apply (E := E) x v
+  -- `prod_ofComplexManifold_apply` states `v` in the model space, so it does not rewrite directly.
   have h := prod_ofComplexManifold_apply (M := N) (N := N')
     (f.restrictScalarsProd ℝ hnm (by simp) x)
     (mfderiv 𝓘(ℝ, E) (𝓘(ℝ, E').prod 𝓘(ℝ, F')) (f.restrictScalarsProd ℝ hnm (by simp)) x v)
-  rw [hJ, h, coe_mfderiv_restrictScalarsProd]
+  rw [ofComplexManifold_apply_tangentSpace, h, coe_mfderiv_restrictScalarsProd]
   exact (mfderiv _ _ f x).map_smul Complex.I v
 
 end TauCeti.SmoothEmbedding

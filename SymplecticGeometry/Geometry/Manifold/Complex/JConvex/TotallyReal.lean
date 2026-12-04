@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.TotallyReal
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -164,9 +165,8 @@ theorem isTotallyReal_of_isManifoldStrictlyPlurisubharmonicAt
       (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))
   -- At `x`, `ω_f` is positive on `(v, J v)`, so it is a symplectic form tamed by `J`.
   have hpos : ∀ v, v ≠ 0 → 0 < σ.bilinFormAt x v
-      ((ofComplexManifold E M).almostComplexStructureAt x v) := fun _ hv ↦ by
-    rw [SmoothForm.bilinFormAt_apply, almostComplexStructureAt_apply]
-    exact hf.pos_eval₂ hv
+      ((ofComplexManifold E M).almostComplexStructureAt x v) := fun _ hv ↦
+    hf.pos_bilinFormAt hv
   rw [isTotallyReal_iff, ← almostComplexStructureAt_toLinearMap]
   refine SymplecticForm.IsIsotropic.disjoint_map_of_tames ?_
     (SymplecticForm.tames_ofTames (SmoothForm.isAlt_bilinFormAt σ x) hpos)
@@ -230,12 +230,10 @@ theorem isManifoldStrictlyPlurisubharmonicAt_of_criticalHessian_pos
     (hpos : ∀ v ∉ L, 0 < criticalHessian 𝓘(ℝ, E) f x v v) :
     IsManifoldStrictlyPlurisubharmonicAt E f x := by
   rw [isManifoldStrictlyPlurisubharmonicAt_iff_criticalHessian]
-  have hJv (v : E) : ((ofComplexManifold E M).toEndomorphism x).toLinearMap v = Complex.I • v :=
-    -- `toLinearMap` and `toEndomorphism` only coerce `ofComplexManifold E M x`.
-    ofComplexManifold_apply x v
   intro v hv
   have h := hL.add_pos_of_forall_notMem_pos ((ofComplexManifold E M).injective x) hpos hv
-  rw [← hJv v]
+  rw [← toEndomorphism_ofComplexManifold_apply x v]
+  -- `h` applies `toEndomorphism x` through its coercion to a linear map.
   exact h
 
 /-- **Strict plurisubharmonicity near a totally real submanifold.** Let `ι : S → M` and `K ⊆ S`,

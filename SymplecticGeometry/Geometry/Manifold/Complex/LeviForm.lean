@@ -130,8 +130,8 @@ theorem manifoldLeviForm_sum {ι : Type*} (s : Finset ι) {f : ι → M → ℝ}
     ∑ i ∈ s, f i ∘ (chartAt E x).symm by ext; simp]
   exact leviForm_sum s fun i hi ↦ (hf i hi).contDiffAt_comp_chartAt_symm
 
-/-- **The Levi form of a product that vanishes to first order on the support of a factor.** If
-`p` vanishes with its differential at `x` whenever `x` lies in the closed support of `r`, then
+/-- **The Levi form of `r * p` where `p` vanishes to first order on `tsupport r`.** If `p`
+vanishes with its differential at `x` whenever `x` lies in the closed support of `r`, then
 the Levi form of `r * p` at `x` is `r(x)` times that of `p`. -/
 theorem manifoldLeviForm_mul_of_mem_tsupport_imp {r p : M → ℝ} {x : M}
     (hr : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 r x) (hp : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 p x)
@@ -139,12 +139,9 @@ theorem manifoldLeviForm_mul_of_mem_tsupport_imp {r p : M → ℝ} {x : M}
     manifoldLeviForm E (r * p) x = (r x : ℂ) • manifoldLeviForm E p x := by
   by_cases hx : x ∈ tsupport r
   · exact manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero hr hp (h hx).1 (h hx).2
-  · -- Off the closed support of `r`, the product vanishes near `x`.
-    have hev : r * p =ᶠ[𝓝 x] fun _ ↦ 0 := by
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
-      simp [hy]
-    rw [manifoldLeviForm_congr_of_eventuallyEq hev, manifoldLeviForm_const,
-      image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
+  · rw [manifoldLeviForm_congr_of_eventuallyEq (f := r * p)
+      (notMem_tsupport_iff_eventuallyEq.1 fun h ↦ hx (tsupport_mul_subset_left h)), Pi.zero_def,
+      manifoldLeviForm_const, image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
 
 /-- If `f` is strictly plurisubharmonic at `x` and `A > 0`, then so is `A * f + c`, for every
 constant `c`. -/
