@@ -156,6 +156,9 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   [RiemannianBundle (fun x : M' ↦ TangentSpace I' x)]
   [IsContMDiffRiemannianBundle I' ∞ E' (fun x : M' ↦ TangentSpace I' x)]
 
+/- The smoothness proof `hX` occurs only on the right-hand side, so unification cannot find it:
+it is an explicit argument. -/
+variable (hX) in
 /-- If a smooth map `f` preserves the Riemannian metrics and its differential carries `X` to
 `Y`, then `f` pulls the flat of `Y` back to the flat of `X`. -/
 theorem mpullback_flat {f : M → M'} (hf : ContMDiff I I' ∞ f)
