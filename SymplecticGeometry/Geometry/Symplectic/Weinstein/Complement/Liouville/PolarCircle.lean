@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The derivative of the tube's polar map along the circle of the frame
@@ -352,7 +353,7 @@ theorem mfderiv_comp_discBundlePolar_rightFundamentalVectorField_zero
       (discBundlePolar Q k) (φ, 0) :=
     mdifferentiableAt_discBundlePolar IB (by simp)
   have hΨ : MDifferentiableAt (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0)) :=
-    (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hφ)).mdifferentiableAt (by simp)
+    Ψ.mdifferentiableAt (by simp) hφ
   refine (mfderiv_comp_apply (φ, 0) hΨ hpolar _).trans ?_
   rw [mfderiv_discBundlePolar_rightFundamentalVectorField_zero, map_zero]
 
@@ -417,13 +418,13 @@ theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
       (discBundlePolar Q k) p
       (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)))]
   · refine hadamardQuotient_mfderiv_apply_zero
-      ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hφ)).of_le (by simp)) ?_
+      ((Ψ.contMDiffAt hφ).of_le (by simp)) ?_
       (mfderiv_discBundlePolar_rightFundamentalVectorField_zero φ)
     exact (contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField
       (p := (φ, 0)) (by simp)).mdifferentiableAt (by simp)
   · filter_upwards [hW.mem_nhds hφW] with p hp
     exact mfderiv_comp_apply p
-      ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).mdifferentiableAt (by simp))
+      (Ψ.mdifferentiableAt (by simp) hp.2)
       (mdifferentiableAt_discBundlePolar IB hp.1) _
 
 /-- **The derivative of the tube's polar map with the circle quotient on the slice.** At a point

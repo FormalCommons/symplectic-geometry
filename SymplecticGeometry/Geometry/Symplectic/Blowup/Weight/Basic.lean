@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The blowup of weight `λ` along a symplectic ball
@@ -803,8 +804,7 @@ theorem continuous_normalSpaceDivisorEquiv {K : Type*} :
     rw [coe_divisor, ← Function.comp_assoc, hvr, val_comp_zeroSectionOpenNbhd, Function.comp_id]
   have hv : ∀ y, ContMDiffAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ v
       (GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph y) := fun y ↦
-    (modelChart hψ hl hε).contMDiffOn.contMDiffAt ((modelChart hψ hl hε).open_source.mem_nhds
-      (by rw [modelChart_source]; exact mem_range_self y))
+    (modelChart hψ hl hε).contMDiffAt (by rw [modelChart_source]; exact mem_range_self y)
   -- The isomorphisms of the divisor are those of the model after the normal-bundle map of `v`.
   convert (continuous_normalSpaceZeroSectionRealEquiv hn (K := ℂ)).comp
     ((divisor hψ hl hε).continuous_normalBundleMap_of_contMDiffAt (K := K) (K' := ℂ)
