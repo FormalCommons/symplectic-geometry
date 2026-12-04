@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
+import SymplecticGeometry.Analysis.Complex.Pi
 import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation
 
 /-!
@@ -132,16 +133,8 @@ theorem exists_diffeomorph_coe_eq_shiftRealPoints {k : WithTop ℕ∞} (hk : 1 �
     (hM : ∀ y, |μ y| ≤ M) (hM' : ∀ y, ‖fderiv ℝ μ y‖ ≤ M') (hsmall : M * b + M' * a < 1) :
     ∃ e : (ι → ℂ) ≃ₘ^k⟮𝓘(ℝ, ι → ℂ), 𝓘(ℝ, ι → ℂ)⟯ (ι → ℂ), ⇑e = shiftRealPoints ρ μ := by
   set σ : (ι → ℝ) → ι → ℂ := fun x ↦ ρ x - fun i ↦ (x i : ℂ)
-  let reL : (ι → ℂ) →L[ℝ] ι → ℝ :=
-    ContinuousLinearMap.pi fun i ↦ reCLM.comp (ContinuousLinearMap.proj i)
-  let imL : (ι → ℂ) →L[ℝ] ι → ℝ :=
-    ContinuousLinearMap.pi fun i ↦ imCLM.comp (ContinuousLinearMap.proj i)
-  have hreL (v : ι → ℂ) : ‖reL v‖ ≤ ‖v‖ :=
-    (pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun i ↦
-      (abs_re_le_norm (v i)).trans (norm_le_pi_norm v i)
-  have himL (v : ι → ℂ) : ‖imL v‖ ≤ ‖v‖ :=
-    (pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun i ↦
-      (abs_im_le_norm (v i)).trans (norm_le_pi_norm v i)
+  let reL := piReCLM ι
+  let imL := piImCLM ι
   set u : (ι → ℂ) → ι → ℂ := fun z ↦ μ (imL z) • σ (reL z)
   have hk0 : k ≠ 0 := (zero_lt_one.trans_le hk).ne'
   have hu : ContDiff ℝ k u :=
@@ -161,10 +154,10 @@ theorem exists_diffeomorph_coe_eq_shiftRealPoints {k : WithTop ℕ∞} (hk : 1 �
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply]
     have h₁ : |μ (imL z)| * ‖fderiv ℝ σ (reL z) (reL v)‖ ≤ M * (b * ‖v‖) :=
       mul_le_mul (hM _) (((fderiv ℝ σ _).le_opNorm _).trans
-        (mul_le_mul (hb _) (hreL v) (norm_nonneg _) hb0)) (norm_nonneg _) hM0
+        (mul_le_mul (hb _) (norm_piReCLM_apply_le v) (norm_nonneg _) hb0)) (norm_nonneg _) hM0
     have h₂ : ‖fderiv ℝ μ (imL z) (imL v)‖ * ‖σ (reL z)‖ ≤ M' * ‖v‖ * a :=
       mul_le_mul (((fderiv ℝ μ _).le_opNorm _).trans
-        (mul_le_mul (hM' _) (himL v) (norm_nonneg _) hM'0)) (ha _)
+        (mul_le_mul (hM' _) (norm_piImCLM_apply_le v) (norm_nonneg _) hM'0)) (ha _)
         (norm_nonneg _) (by positivity)
     refine (norm_add_le _ _).trans ?_
     rw [norm_smul, norm_smul, Real.norm_eq_abs]
