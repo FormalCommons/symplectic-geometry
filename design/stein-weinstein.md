@@ -13695,8 +13695,8 @@ containing `ι '' closedBall 0 1`:
   restriction of `ψ` to the disc a function with one critical point, at
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
-  reparametrization of `Ψst` (row 14d8), so it repeats
-  steps 1–3 with the further data that 14d20 gives.
+  reparametrization of `Ψst` (row 14d8); row 14f
+  (`exists_surround_eq_comp_modelChart_symm`) gives that reading.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
