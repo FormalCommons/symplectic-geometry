@@ -47,6 +47,15 @@ disc. This file corrects them so that, along the boundary sphere, the second fac
 in the kernel of `dφ`. This is the comparison of first-order data along the sphere in Step 3 of
 the proof of Cieliebak–Eliashberg's Theorem 8.5.
 
+First the frame is fixed at the centre of the disc
+(`SymplecticGeometry.exists_complexFrame_mfderiv_apply_zero_mem`). Given a complex subspace `C`
+of `E` complementary to the complex span `P` of `dι 0 (ℝᵏ)`, the span `P` lies in the image of
+the first factor under `A 0`, which is injective and complex linear, so there is a
+complex-linear `S : ℂᵐ → ℂᵏ` with `A 0 (S w, 0)` the component in `P` along `C` of
+`A 0 (0, w)` (Mathlib's `Submodule.projection`). The frame `A x ∘ T`, with the constant shear
+`T (z, w) = (z - S w, w)`, keeps the properties of `A`, since `T` is complex linear, invertible
+and fixes `ℂᵏ × 0`, and `A 0 (T (0, w))` lies in `C`.
+
 Write `x₀ = (modelDisc k m x).1` for the point `x` seen in `ℂᵏ`, and `λ x`, `μ x` for the
 complex-linear extensions (`StrongDual.extendRCLike`) of `z ↦ dφ (A x (z, 0))` and
 `w ↦ dφ (A x (0, w))`. On the sphere the real part of `λ x x₀` is `dφ (dι x x)`, which is
@@ -62,7 +71,8 @@ The coefficients `λ x` and `μ x` depend smoothly on `x` because `x ↦ dφ (ι
 `StrongDual.extendRCLikeL` is a continuous real-linear equivalence; the coefficient
 `χ x • (λ x x₀)⁻¹` is smooth by Tau Ceti's `ContDiffOn.contDiff_smul_of_tsupport_subset`. Unlike
 a cutoff in `‖x‖`, the function `χ` needs neither an annulus around the sphere nor care at the
-origin.
+origin. Since `x₀ = 0` at `x = 0`, the map `U 0` is the identity on `0 × ℂᵐ`, so the
+corrected frame still sends `0 × ℂᵐ` into `C` at the centre.
 
 The file also builds the radial factor of a reparametrization `x ↦ τ x • x` of the disc that
 makes the radial derivative of `φ ∘ ι` equal to `-2` along the sphere, as in Step 2 of the proof
@@ -131,9 +141,12 @@ and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–El
 
 ## Main results
 
+* `SymplecticGeometry.exists_complexFrame_mfderiv_apply_zero_mem`: a frame with the properties
+  of `exists_complexFrame_mfderiv` on a complex manifold whose second factor at the centre lies
+  in a given complex complement `C` of the complex span of `dι 0 (ℝᵏ)`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker`: along a disc
-  attached J-orthogonally to `{φ ≤ 0}` there is a frame with the properties of
-  `exists_complexFrame_mfderiv` whose second factor lies in the kernel of `dφ` along the sphere.
+  attached J-orthogonally to `{φ ≤ 0}` there is such a frame whose second factor moreover lies
+  in the kernel of `dφ` along the sphere.
 * `SymplecticGeometry.exists_contDiff_fderiv_apply_self_eq_on_sphere`: a smooth positive radial
   factor `τ`, equal to `1` near `0`, on the unit sphere and far out, with `τ + dτ y y > 0` and a
   prescribed radial derivative `dτ x x = -2 / dg x x - 1` on the sphere.
@@ -161,8 +174,8 @@ and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–El
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
-  Corollary 8.1, Proposition 3.26, §4.7 (the model handle function), and Steps 2, 3 and 4 of
-  the proof of Theorem 8.5.
+  Corollary 8.1, Proposition 3.26, Proposition 5.55 (the frame at the centre of the disc),
+  §4.7 (the model handle function), and Steps 2, 3 and 4 of the proof of Theorem 8.5.
 -/
 
 public section
@@ -183,6 +196,116 @@ variable {k m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 variable [FiniteDimensional ℂ E]
 
+/-- **Complex frames along a disc, fixed at the centre in a given complement.** Let `M` be a
+complex manifold modelled on `E`, with `dim_ℂ E = k + m`, and `ι : ℝᵏ → M` a smooth immersion
+with totally real tangent images. Let `C` be a complex subspace of `E` complementary to the
+complex span of the tangent image of `ι` at `0`. There are real-linear maps
+`A x : ℂᵏ × ℂᵐ → T_(ι x) M`, smooth in tangent coordinates along the model disc
+`modelDisc k m`, each invertible and complex linear, such that `A x` composed with the
+differential of `modelDisc k m` at `x` is the differential of `ι` at `x`, and such that `A 0`
+sends the second factor `0 × ℂᵐ` into `C`. -/
+theorem exists_complexFrame_mfderiv_apply_zero_mem {ι : EuclideanSpace ℝ (Fin k) → M}
+    (hι : IsImmersion 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
+    (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
+    (hdim : finrank ℂ E = k + m) {C : Submodule ℂ E}
+    (hC : IsCompl (Submodule.span ℂ
+      (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)) C) :
+    ∃ A : ∀ x, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ]
+        TangentSpace 𝓘(ℝ, E) (ι x),
+      (∀ x₀, ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
+        𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] E) ∞
+        (inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+          𝓘(ℝ, E) (modelDisc k m) ι A x₀) x₀) ∧
+      (∀ x, (A x).IsInvertible) ∧
+      (∀ x v, A x (Complex.I • v) = ofComplexManifold E M (ι x) (A x v)) ∧
+      (∀ x, (A x).comp (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
+          𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelDisc k m) x) =
+        mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x) ∧
+      ∀ w, A 0 (0, w) ∈ C := by
+  -- Outline: precompose the frame `A` of `exists_complexFrame_mfderiv` with the constant shear
+  -- `T (z, w) = (z - S w, w)`, where `A 0 (S w, 0)` is the component of `A 0 (0, w)` in the
+  -- span `P` along `C`.
+  obtain ⟨A, hAs, hAinv, hAI, hAd⟩ :=
+    exists_complexFrame_mfderiv (ofComplexManifold E M) hι hιR hdim
+  -- The two factors of `A 0`, as complex-linear maps into `E`.
+  let a : EuclideanSpace ℂ (Fin k) →L[ℝ] E := (A 0).comp (inl ℝ _ _)
+  let b : EuclideanSpace ℂ (Fin m) →L[ℝ] E := (A 0).comp (inr ℝ _ _)
+  have ha (z : EuclideanSpace ℂ (Fin k)) : a z = A 0 (z, 0) := rfl
+  have hb (w : EuclideanSpace ℂ (Fin m)) : b w = A 0 (0, w) := rfl
+  have haI (z : EuclideanSpace ℂ (Fin k)) : a (Complex.I • z) = Complex.I • a z := by
+    have h := (hAI 0 (z, 0)).trans (ofComplexManifold_apply _ _)
+    rwa [Prod.smul_mk, smul_zero] at h
+  have hbI (w : EuclideanSpace ℂ (Fin m)) : b (Complex.I • w) = Complex.I • b w := by
+    have h := (hAI 0 (0, w)).trans (ofComplexManifold_apply _ _)
+    rwa [Prod.smul_mk, smul_zero] at h
+  let aC := (a.complexOfMapISmul haI).toLinearMap
+  let bC := (b.complexOfMapISmul hbI).toLinearMap
+  have haC_apply (z : EuclideanSpace ℂ (Fin k)) : aC z = a z :=
+    congrFun (a.coe_complexOfMapISmul haI) z
+  have hbC_apply (w : EuclideanSpace ℂ (Fin m)) : bC w = b w :=
+    congrFun (b.coe_complexOfMapISmul hbI) w
+  have haC : Function.Injective aC := fun z z' h ↦ by
+    have h' : A 0 (z, 0) = A 0 (z', 0) := by rw [← ha, ← ha, ← haC_apply, ← haC_apply, h]
+    exact congrArg Prod.fst ((hAinv 0).injective h')
+  -- The span `P` of the tangent image lies in the image of the first factor.
+  let P := Submodule.span ℂ
+    (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)
+  have hP : P ≤ LinearMap.range aC := Submodule.span_le.2 <| by
+    rintro _ ⟨v, rfl⟩
+    refine ⟨(modelDisc k m v).1, ?_⟩
+    -- `v` is a tangent vector, which is a point of `ℝᵏ` only up to unfolding.
+    have hv : ((modelDisc k m v).1, 0) = modelDisc k m v :=
+      Prod.ext rfl (modelDisc_apply_snd (m := m) (show EuclideanSpace ℝ (Fin k) from v)).symm
+    rw [← hAd 0, mfderiv_modelDisc, haC_apply, ha]
+    exact (congrArg (A 0) hv).trans (ContinuousLinearMap.comp_apply (A 0) (modelDisc k m) v).symm
+  -- The shear coefficient `S`.
+  let Sₗ : EuclideanSpace ℂ (Fin m) →ₗ[ℂ] EuclideanSpace ℂ (Fin k) :=
+    (LinearEquiv.ofInjective aC haC).symm.toLinearMap ∘ₗ Submodule.inclusion hP ∘ₗ
+      P.projectionOnto C hC ∘ₗ bC
+  let S := LinearMap.toContinuousLinearMap Sₗ
+  have hS (w : EuclideanSpace ℂ (Fin m)) : a (S w) = P.projection C hC (b w) := by
+    have h := LinearEquiv.ofInjective_apply aC (h := haC)
+      ((LinearEquiv.ofInjective aC haC).symm
+        (Submodule.inclusion hP (P.projectionOnto C hC (bC w))))
+    rw [LinearEquiv.apply_symm_apply] at h
+    simp only [S, Sₗ, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
+      Function.comp_apply, LinearEquiv.coe_coe]
+    rw [← haC_apply, ← h, Submodule.coe_inclusion, Submodule.coe_projectionOnto_apply,
+      hbC_apply]
+  -- The shear `T`, invertible, complex linear and the identity on the first factor.
+  let T : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ]
+      EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
+    ContinuousLinearMap.id ℝ _ - (inl ℝ _ _).comp ((S.restrictScalars ℝ).comp (snd ℝ _ _))
+  have hT (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      T v = (v.1 - S v.2, v.2) := by
+    refine Prod.ext ?_ ?_ <;> simp [T]
+  have hTinv : T.IsInvertible := isInvertible_iff_isUnit.2
+    (IsNilpotent.isUnit_one_sub ⟨2, ContinuousLinearMap.ext fun v ↦ by simp [pow_two]⟩)
+  refine ⟨fun x ↦ (A x).comp T, fun x₀ ↦ ?_, fun x ↦ (hAinv x).comp hTinv, fun x v ↦ ?_,
+    fun x ↦ ?_, fun w ↦ ?_⟩
+  · exact (hAs x₀).inTangentCoordinates_clm_comp 𝓘(ℝ, E) contMDiffAt_const
+  · have hTI : T (Complex.I • v) = Complex.I • T v := by
+      simp only [hT, Prod.smul_fst, Prod.smul_snd, map_smul, smul_sub, Prod.smul_mk]
+    rw [ContinuousLinearMap.comp_apply, hTI]
+    exact hAI x _
+  · refine Eq.trans ?_ (hAd x)
+    rw [mfderiv_modelDisc]
+    refine ContinuousLinearMap.ext fun x' ↦ ?_
+    have hTx : T (modelDisc k m x') = modelDisc k m x' := by
+      -- `x'` is a tangent vector, which is a point of `ℝᵏ` only up to unfolding.
+      have h2 : (modelDisc k m x').2 = 0 :=
+        modelDisc_apply_snd (m := m) (show EuclideanSpace ℝ (Fin k) from x')
+      simp only [hT, h2, map_zero, sub_zero]
+      exact Prod.ext rfl h2.symm
+    exact congrArg (A x) hTx
+  · have h : (A 0).comp T (0, w) = A 0 (0, w) - A 0 (S w, 0) := by
+      rw [ContinuousLinearMap.comp_apply, hT, zero_sub,
+        show ((-S w, w) : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) =
+          (0, w) - (S w, 0) by simp, map_sub]
+    rw [h, ← ha, ← hb, hS]
+    exact Submodule.sub_projection_mem hC _
+
 namespace IsJOrthogonallyAttached
 
 /-- **Complex frames adapted to the attaching sphere.** Let `M` be a complex manifold modelled on
@@ -190,13 +313,17 @@ namespace IsJOrthogonallyAttached
 real tangent images, attached J-orthogonally to `{φ ≤ 0}`. There are real-linear maps
 `A x : ℂᵏ × ℂᵐ → T_(ι x) M`, smooth in tangent coordinates along the model disc
 `modelDisc k m`, each invertible and complex linear, such that `A x` composed with the
-differential of `modelDisc k m` at `x` is the differential of `ι` at `x`, and such that for `x`
-on the unit sphere, `dφ` vanishes on the image `A x (0 × ℂᵐ)` of the second factor. -/
+differential of `modelDisc k m` at `x` is the differential of `ι` at `x`, such that for `x`
+on the unit sphere, `dφ` vanishes on the image `A x (0 × ℂᵐ)` of the second factor, and such
+that `A 0 (0 × ℂᵐ)` lies in a given complex subspace `C` of `E` complementary to the complex
+span of the tangent image of `ι` at `0`. -/
 theorem exists_complexFrame_mfderiv_ker {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
     (hι : IsImmersion 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
     (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
-    (hdim : finrank ℂ E = k + m)
+    (hdim : finrank ℂ E = k + m) {C : Submodule ℂ E}
+    (hC : IsCompl (Submodule.span ℂ
+      (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)) C)
     (h : IsJOrthogonallyAttached E φ ι) (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ) :
     ∃ A : ∀ x, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ]
         TangentSpace 𝓘(ℝ, E) (ι x),
@@ -209,14 +336,16 @@ theorem exists_complexFrame_mfderiv_ker {φ : M → ℝ} {ι : EuclideanSpace �
       (∀ x, (A x).comp (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
           𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelDisc k m) x) =
         mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x) ∧
-      ∀ x, ‖x‖ = 1 → ∀ w, mvfderiv 𝓘(ℝ, E) φ (ι x) (A x (0, w)) = 0 := by
-  -- Outline: start from the frame `A` of `exists_complexFrame_mfderiv`; read `dφ` through it as
-  -- a smooth family `D` of real forms, and take their complex-linear extensions `lam`, `μ` on the
-  -- two factors; on an open set `S` around the sphere `lam x x₀ ≠ 0`, and a cutoff `χ` supported
-  -- in `S` gives a smooth coefficient `c`; the frame is `A x ∘ (id - N x)` for the nilpotent,
-  -- complex-linear correction `N x (z, w) = (μ x w • c x • x₀, 0)`.
-  obtain ⟨A, hAs, hAinv, hAI, hAd⟩ :=
-    exists_complexFrame_mfderiv (ofComplexManifold E M) hι hιR hdim
+      (∀ x, ‖x‖ = 1 → ∀ w, mvfderiv 𝓘(ℝ, E) φ (ι x) (A x (0, w)) = 0) ∧
+      ∀ w, A 0 (0, w) ∈ C := by
+  -- Outline: start from the frame `A` of `exists_complexFrame_mfderiv_apply_zero_mem`; read
+  -- `dφ` through it as a smooth family `D` of real forms, and take their complex-linear
+  -- extensions `lam`, `μ` on the two factors; on an open set `S` around the sphere
+  -- `lam x x₀ ≠ 0`, and a cutoff `χ` supported in `S` gives a smooth coefficient `c`; the frame
+  -- is `A x ∘ (id - N x)` for the nilpotent, complex-linear correction
+  -- `N x (z, w) = (μ x w • c x • x₀, 0)`, which vanishes at the centre `x = 0`.
+  obtain ⟨A, hAs, hAinv, hAI, hAd, hAC⟩ :=
+    exists_complexFrame_mfderiv_apply_zero_mem hι hιR hdim hC
   -- The differential of `φ` read through the frame, a smooth family of maps `ℂᵏ × ℂᵐ → ℝ`.
   let D (x : EuclideanSpace ℝ (Fin k)) :
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] ℝ :=
@@ -300,11 +429,10 @@ theorem exists_complexFrame_mfderiv_ker {φ : M → ℝ} {ι : EuclideanSpace �
   -- The corrected frame `A x ∘ (id - N x)`.
   let U (x : EuclideanSpace ℝ (Fin k)) := ContinuousLinearMap.id ℝ
     (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) - N x
-  have hU (x : EuclideanSpace ℝ (Fin k)) : (U x).IsInvertible := by
-    refine .of_inverse (g := ContinuousLinearMap.id ℝ _ + N x) ?_ ?_ <;>
-      refine ContinuousLinearMap.ext fun v ↦ ?_ <;> simp [U, hNN]
+  have hU (x : EuclideanSpace ℝ (Fin k)) : (U x).IsInvertible := isInvertible_iff_isUnit.2
+    (IsNilpotent.isUnit_one_sub ⟨2, ContinuousLinearMap.ext fun v ↦ by simp [pow_two, hNN]⟩)
   refine ⟨fun x ↦ (A x).comp (U x), fun x₀ ↦ ?_, fun x ↦ (hAinv x).comp (hU x),
-    fun x v ↦ ?_, fun x ↦ ?_, fun x hx w ↦ ?_⟩
+    fun x v ↦ ?_, fun x ↦ ?_, fun x hx w ↦ ?_, fun w ↦ ?_⟩
   · have hUs : ContDiff ℝ ∞ U := contDiff_const.sub hNs
     exact (hAs x₀).inTangentCoordinates_clm_comp 𝓘(ℝ, E) hUs.contMDiff.contMDiffAt
   · have hUI : U x (Complex.I • v) = Complex.I • U x v := by simp [U, hNI, smul_sub]
@@ -324,6 +452,11 @@ theorem exists_complexFrame_mfderiv_ker {φ : M → ℝ} {ι : EuclideanSpace �
       simp [U, hN]
     rw [hD0, hsplit, map_sub, hz x, hw x w, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
       ← mul_assoc, mul_assoc (μ x w), hc1 x hx, mul_one, sub_self]
+  · -- At the centre `p 0 = 0`, so the correction vanishes and the frame is `A 0`.
+    have hU0 : U 0 (0, w) = (0, w) := by
+      simp [U, hN, p]
+    rw [ContinuousLinearMap.comp_apply, hU0]
+    exact hAC w
 
 end IsJOrthogonallyAttached
 
@@ -970,8 +1103,10 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
   have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
     image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
   -- The adapted frame and the chart along `ι'`.
-  obtain ⟨A, hA, hAinv, hAI, hAd, hA0⟩ :=
-    h'.exists_complexFrame_mfderiv_ker hι'.isImmersion hιR' hdim hφ
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (Submodule.span ℂ
+    (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ σ) 0) : Set E))
+  obtain ⟨A, hA, hAinv, hAI, hAd, hA0, -⟩ :=
+    h'.exists_complexFrame_mfderiv_ker hι'.isImmersion hιR' hdim hC hφ
   have hAI' (x) (v) : A x (Complex.I • v) = Complex.I • (show E from A x v) :=
     (hAI x v).trans (ofComplexManifold_apply _ _)
   obtain ⟨Φ, htgt, hval, hd, hΦ⟩ :=
