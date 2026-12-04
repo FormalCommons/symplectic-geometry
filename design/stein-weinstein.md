@@ -12981,7 +12981,7 @@ containing `ι '' closedBall 0 1`:
   as a vector bundle costs more than the row allows, the row splits.
 
 - `Analysis/Complex/TaylorExtension.lean` (issue 14d11) and
-  `Surround/AlmostHolomorphic.lean` (issue 14d12): almost
+  `Analysis/Complex/Wirtinger/VanishingOnReal.lean` (issue 14d12): almost
   holomorphic extension, in Euclidean spaces. For a finite type `ι'`,
   write `re z` and `im z` for the real and imaginary parts of
   `z : EuclideanSpace ℂ ι'`, as points of `EuclideanSpace ℝ ι'`, and call
@@ -16924,7 +16924,8 @@ from `J'` on `O` by issue 19f1.
    which `J₁` is orthogonal (Tau Ceti's `compatibleAverage` of any
    smooth metric, `kahlerTwoForm` and `compatible_kahlerTwoForm`), so
    that `σ.Compatible J₁`. Tameness is open
-   (`SymplecticForm.Tames.eventually_of_continuousAt`), so `σ` tames
+   (`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`, in
+   `Geometry/Symplectic/Manifold/AlmostComplex/Tames.lean`), so `σ` tames
    `J_G` on an open `T ⊆ G '' N` containing `ρ '' (B₀ ∩ closure P₄)`.
    With `K = B₀ ∩ closure P₃`, compact, choose `δ > 0` with
    `cthickening (2 * δ) (K ×ˢ {0}) ⊆ N` and its image under `G`
@@ -18544,7 +18545,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |
 | 14d11 | Almost holomorphic Taylor extensions | `Analysis/Complex/TaylorExtension.lean` | 13 | 350 |
-| 14d12 | Maps with small $\bar\partial$ that vanish on the real points | `JConvex/Surround/AlmostHolomorphic.lean` | 14d11 | 350 |
+| 14d12 | Maps with small $\bar\partial$ that vanish on the real points | `Analysis/Complex/Wirtinger/VanishingOnReal.lean` | 14d11 | 350 |
 | 14d13 | The chart of order $N$ along a disc (Proposition 5.55) | `JConvex/Surround/Chart.lean` | 14d10, 14d12 | 400 |
 | 14d14 | The Levi form through a chart that is not holomorphic | `Analysis/Complex/LeviForm/CompSymm.lean` | 13 | 300 |
 | 14d15 | Margins carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d13, 14d14 | 300 |
