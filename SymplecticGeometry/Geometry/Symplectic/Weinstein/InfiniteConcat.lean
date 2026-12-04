@@ -33,9 +33,10 @@ Before time `1` the concatenation is, near each time, one step reparametrized in
 time `1` it is near each point a late step, constant in time. So the smoothness of the forms is
 `SymplecticGeometry.IsSmoothFamily.infiniteConcat`, over the open sets on which the steps from
 some index on are the limit, and that of the fields, the functions and the barriers is
-`ContMDiff.infiniteConcat`. Both are stated for families over a parameter space; here the
-parameter space is `[0, 1]`, on which the families do not depend, and the diagonal `t ↦ (t, t)`
-gives back a family over `[0, 1]`.
+`ContMDiff.infiniteConcat`. Both are stated for families over a parameter space. For the fields
+and the functions that space is the manifold `M` itself. For the forms and the barrier levels it
+is `[0, 1]`, on which the families do not depend, and the diagonal `t ↦ (t, t)` gives back a
+family over `[0, 1]`.
 
 At each time before `1`, the concatenation of the structures and that of the barriers run through
 the same step at the same time, by the definition of `SymplecticGeometry.infiniteConcat`. At time
@@ -46,8 +47,11 @@ function of a late step, for which `c' j` is a level of its barrier
 The completeness of the limit field `X'` is a hypothesis here, as a part of the Weinstein
 structure `(ω', X', f')`; it does not follow from that of the fields of the steps. The induction
 over sublevels that this gluing serves gets it by rescaling every step by `exp ∘ f`, as in
-Cieliebak–Eliashberg's Remark 11.16, before gluing. The plan of that induction follows advice of
-Adam Topaz on the FormalCommons issue tracker (issue 14209).
+Cieliebak–Eliashberg's Remark 11.16, before gluing. The gluing in this file, with smoothness at
+time `1` coming from the steps settling near each point and the barrier ending at the eventual
+values of its levels, follows the maintainer's addendum to the proposal on issue #14209 of this
+repository,
+<https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 
 ## References
 
@@ -70,14 +74,14 @@ namespace IsRegularBarrier
 /-- **Infinite concatenation of regular barriers.** Let `c k` be regular barriers of families of
 functions `f k`, with `c (k + 1) j 0 = c k j 1` for all `k` and `j`, such that each level `j`
 is, from some step on, the constant `c' j`, and the levels tend to infinity uniformly in the step
-and the time. If near each point the functions `f k t` of the late steps are `f'` at all times,
-then the level-by-level infinite concatenation of the barriers, ending at `c'`, is a regular
+and the time. If near each point the end functions `f k 1` of the late steps are `f'`, then the
+level-by-level infinite concatenation of the barriers, ending at `c'`, is a regular
 barrier of the infinite concatenation of the `f k`, ending at `f'`. -/
 protected theorem infiniteConcat {f : ℕ → unitInterval → M → ℝ} {f' : M → ℝ}
     {c : ℕ → ℕ → unitInterval → ℝ} {c' : ℕ → ℝ} (hc : ∀ k, IsRegularBarrier E (f k) (c k))
     (hcc : ∀ k j, c (k + 1) j 0 = c k j 1) (hc' : ∀ j, ∃ n, ∀ k ≥ n, ∀ t, c k j t = c' j)
     (hcC : ∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t)
-    (hf' : ∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, ∀ t, f k t y = f' y) :
+    (hf' : ∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, f k 1 y = f' y) :
     IsRegularBarrier E (infiniteConcat f f') fun j ↦ infiniteConcat (fun k ↦ c k j) (c' j) where
   contMDiff j := by
     obtain ⟨n, hn⟩ := hc' j
@@ -111,7 +115,7 @@ protected theorem infiniteConcat {f : ℕ → unitInterval → M → ℝ} {f' : 
       obtain ⟨n, hn⟩ := hc' j
       obtain ⟨n', hn'⟩ := hf' x
       have hfe : f' =ᶠ[𝓝 x] f (max n n') 1 :=
-        hn'.mono fun y hy ↦ (hy _ (le_max_right _ _) 1).symm
+        hn'.mono fun y hy ↦ (hy _ (le_max_right _ _)).symm
       refine (((hc (max n n')).isRegularValue j 1).isRegularPoint ?_).congr_of_eventuallyEq hfe
       rw [← hfe.self_of_nhds, hx, hn _ (le_max_left _ _)]
 
@@ -174,7 +178,7 @@ protected theorem infiniteConcat {ω : ℕ → unitInterval → SmoothTwoForm �
     split_ifs
     exacts [(h _).isWeinsteinStructure _, hW]
   exists_isRegularBarrier := ⟨_, IsRegularBarrier.infiniteConcat hc hcc hc' hcC fun x ↦
-    (hstab x).imp fun _ hn ↦ hn.mono fun _ hy k hk t ↦ (hy k hk t).2.2⟩
+    (hstab x).imp fun _ hn ↦ hn.mono fun _ hy k hk ↦ (hy k hk 1).2.2⟩
 
 end IsWeinsteinHomotopy
 
