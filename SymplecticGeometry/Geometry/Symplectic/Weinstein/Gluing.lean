@@ -145,8 +145,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
         ((hH x).mdifferentiableAt (by simp))) (Y x))).trans (hHY x (hw.le.trans hx))
     have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
       one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
-    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
-      hφY.mvfderiv_apply_pos fun hc ↦ hY0 (hφY.eq_zero_iff.2 hc)
+    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) := hφY.mvfderiv_apply_pos_of_ne_zero hY0
     have hχd : DifferentiableAt ℝ χ (h x) := hχs.differentiable (by simp) (h x)
     have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
         deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=

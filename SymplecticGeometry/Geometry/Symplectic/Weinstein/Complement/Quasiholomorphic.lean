@@ -45,12 +45,12 @@ on `M` and the norm of the fibre, as in `SymplecticGeometry.transversalityQuanti
 Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the results that need
 `κ < 1` take it as a hypothesis.
 
-At a point `x` where `s` is differentiable and nonzero, write `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
+At a point `x` where `s` is differentiable and nonzero, write `ρ = ‖s‖`, `u = normalize s` and
 `β_x` the phase form `CovariantDerivative.phaseForm` of `u` at `x`, for `D_k` and multiplication
 by `i`, so that `β_x v = ⟪i u x, D_k u x v⟫`. The
 results below about such points use the local form
 `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
-(`SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`,
+(`SymplecticGeometry.powerConnection_eq_smul_normalize`,
 in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 
 ## Main definitions
@@ -362,20 +362,20 @@ private theorem norm_parts_powerConnection {x : M} (hJ : ∀ v : TangentSpace I 
     ‖J.oneZeroPart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x +
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 ∧
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ / 2 ∧
     ‖J.zeroOnePart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 := by
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ / 2 := by
   set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
   set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-    (fun y ↦ ‖s y‖⁻¹ • s y) x
+    (fun y ↦ NormedSpace.normalize (s y)) x
   -- The complex one-form `dρ_x + i ρ(x) β_x`, so that `D_k s x = η ⊗ u x` by the local form.
   set η : TangentSpace I x →L[ℝ] ℂ :=
     Complex.ofRealCLM ∘L dρ + Complex.I • (Complex.ofRealCLM ∘L (‖s x‖ • β))
-  have hD : powerConnection α k s x = η.smulRight (‖s x‖⁻¹ • s x) := by
+  have hD : powerConnection α k s x = η.smulRight (NormedSpace.normalize (s x)) := by
     ext v
-    rw [powerConnection_eq_smul_inv_norm_smul α k hd hx v]
+    rw [powerConnection_eq_smul_normalize α k hd hx v]
     simp only [Complex.ofReal_mul, ContinuousLinearMap.comp_smulₛₗ, RingHom.id_apply,
       ContinuousLinearMap.smulRight_apply, add_apply, ContinuousLinearMap.comp_apply, smul_apply,
       Complex.ofRealCLM_apply, Complex.real_smul, smul_eq_mul, η, dρ, β]
@@ -385,14 +385,14 @@ private theorem norm_parts_powerConnection {x : M} (hJ : ∀ v : TangentSpace I 
   have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L J.toEndomorphism x =
       dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
     ext v; simp [η]
-  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
+  have hu : ‖NormedSpace.normalize (s x)‖ = 1 := NormedSpace.norm_normalize hx
   rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu, mul_one,
     mul_one]
   exact ⟨rfl, rfl⟩
 
 /-- The norm of the `(1,0)`-part of `D_k s x` at a point `x` where `s` is differentiable and
-nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
-`β_x` the phase form of `u` at `x`, it is half the norm of the real covector
+nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`,
+`u = normalize s` and `β_x` the phase form of `u` at `x`, it is half the norm of the real covector
 `dρ_x + ρ(x) β_x ∘ J x`. -/
 theorem norm_oneZeroPart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
@@ -401,12 +401,12 @@ theorem norm_oneZeroPart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x,
     ‖J.oneZeroPart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x +
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 :=
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ / 2 :=
   (norm_parts_powerConnection hJ hd hx).1
 
 /-- The norm of the `(0,1)`-part of `D_k s x` at a point `x` where `s` is differentiable and
-nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
-`β_x` the phase form of `u` at `x`, it is half the norm of the real covector
+nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`,
+`u = normalize s` and `β_x` the phase form of `u` at `x`, it is half the norm of the real covector
 `dρ_x - ρ(x) β_x ∘ J x`. -/
 theorem norm_zeroOnePart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
@@ -415,15 +415,16 @@ theorem norm_zeroOnePart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x,
     ‖J.zeroOnePart (powerConnection α k s x)‖ =
       ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 :=
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ / 2 :=
   (norm_parts_powerConnection hJ hd hx).2
 
 /-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a section of
 `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of
 `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, and suppose that `J x`
 preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
-`u = ‖s‖⁻¹ • s`, and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
-that `β_x v = ⟪i u x, D_k u x v⟫` as in `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`.
+`u = normalize s`, and
+`β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
+that `β_x v = ⟪i u x, D_k u x v⟫` as in `SymplecticGeometry.powerConnection_eq_smul_normalize`.
 Then the real covectors
 `a = dρ_x + ρ(x) β_x ∘ J x` and `b = dρ_x - ρ(x) β_x ∘ J x` at `x` satisfy `‖b‖ ≤ κ ‖a‖`: up to
 the same factor `1 / 2`, they are the norms of the `(1,0)`- and `(0,1)`-parts of `D_k s x`. -/
@@ -436,10 +437,10 @@ theorem norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le {x : M
     (hx : s x ≠ 0) :
     ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ ≤
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ ≤
       κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x +
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ := by
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ := by
   rw [norm_zeroOnePart_powerConnection hJ hd hx, norm_oneZeroPart_powerConnection hJ hd hx] at hκ
   linarith
 
@@ -454,16 +455,16 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
     (hx : s x ≠ 0) :
     ‖mvfderiv I (fun y ↦ ‖s y‖) x -
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ ≤
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ ≤
       κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x +
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ :=
+          (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x)‖ :=
   norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le (hs x) hJ hd hx
 
 /-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a section of `PowerBundle P k`,
 differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of `D_k s x` has norm at
 most `κ` times the norm of its `(1,0)`-part, and suppose that `J x` preserves the
-norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `u = ‖s‖⁻¹ • s` be the unit section
+norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `u = normalize s` be the unit section
 and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so that
 `β_x v = ⟪i u x, D_k u x v⟫`, and let
 `X` be a tangent vector at `x` with `⟪X, v⟫ = -β_x (J x v)` for every `v`, that is,
@@ -481,13 +482,13 @@ theorem one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
     (hX : ∀ v, ⟪X, v⟫_ℝ =
-      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
-        (J x v)) :
+      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ NormedSpace.normalize (s y)) x (J x v)) :
     (1 - κ ^ 2) * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
   set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
   set B := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-    (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x
+    (fun y ↦ NormedSpace.normalize (s y)) x ∘L J.toEndomorphism x
   set e := InnerProductSpace.toDual ℝ (TangentSpace I x)
   -- `X` is the dual vector of `-B`.
   obtain rfl : X = -e.symm B := ext_inner_right ℝ fun v ↦ by
@@ -525,8 +526,8 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
     (hX : ∀ v, ⟪X, v⟫_ℝ =
-      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
-        (J x v)) :
+      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ NormedSpace.normalize (s y)) x (J x v)) :
     (1 - κ ^ 2) * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X :=
   one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le (hs x) hJ hd hx hX
@@ -674,15 +675,15 @@ variable (α k) in
 field `Z = zeroSetLiouvilleField α k hα hσ hs`, so
 `σ_x(Z x, v) = -(2πk)⁻¹ β_x v` for the phase form
 `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x` of the unit section
-`u = ‖s‖⁻¹ • s`. -/
+`u = normalize s`. -/
 theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (x : nonzeroOpens hs) (v : TangentSpace I (x : M)) :
     σ.eval₂ x (zeroSetLiouvilleField α k hα hσ hs x) v =
       -(2 * Real.pi * k)⁻¹ *
-        (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun z ↦ ‖s z‖⁻¹ • s z)
-          x v := by
+        (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun z ↦ NormedSpace.normalize (s z)) x v := by
   rw [zeroSetLiouvilleField_def]
   exact (SmoothForm.eval₂_mpullback_subtypeVal σ x _ v).symm.trans <|
     (SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm _ _ x v).trans
@@ -773,20 +774,20 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
       linarith) hε₁
   -- The phase form of the unit section of `s'` is `β_x + dθ_x`.
   have hβ : (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-        (fun y ↦ ‖s' y‖⁻¹ • s' y) x =
+        (fun y ↦ NormedSpace.normalize (s' y)) x =
       (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-        (fun y ↦ ‖s y‖⁻¹ • s y) x + mvfderiv I θ x := by
-    have hu : (fun y ↦ ‖s' y‖⁻¹ • s' y) =
-        fun y ↦ Complex.exp (θ y * Complex.I) • (‖s y‖⁻¹ • s y) := by
+        (fun y ↦ NormedSpace.normalize (s y)) x + mvfderiv I θ x := by
+    have hu : (fun y ↦ NormedSpace.normalize (s' y)) =
+        fun y ↦ Complex.exp (θ y * Complex.I) • (NormedSpace.normalize (s y)) := by
       ext1 y
-      rw [hnorm, smul_comm]
+      rw [NormedSpace.normalize.eq_1, NormedSpace.normalize.eq_1, hnorm, smul_comm]
     rw [hu, CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm_eq_one _
-      (isComplexLinearOperator_powerConnection α k) hθ (hd.inv_norm_smul_bundle hx)
-      (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx)])]
+      (isComplexLinearOperator_powerConnection α k) hθ (hd.normalize_bundle hx)
+      (NormedSpace.norm_normalize hx)]
   -- `X` is the metric dual of `-β'_x ∘ J x`.
   have hX' (v : TangentSpace I (x : M)) :
       ⟪X, v⟫_ℝ = -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-        (fun y ↦ ‖s' y‖⁻¹ • s' y) x (J x v) := by
+        (fun y ↦ NormedSpace.normalize (s' y)) x (J x v) := by
     rw [hg, hX, zeroSetPrimitive_apply α k hα hs x (J x v), hβ, add_apply, hdθ, smul_apply,
       smul_eq_mul]
     field_simp [hk']

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
@@ -53,6 +54,17 @@ that `φ_{-T}` takes into `W`, `conjugationMap X X' T U _ : U → W` is `x ↦ �
   (`bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by `TauCeti.bijective_mfderiv_flowOf`.
 
 No completeness of either field is assumed.
+
+Through the chain rule, the pointwise identities become identities of the map `h`, when the
+structures agree over `O`:
+
+* `mfderiv_conjugationMap_apply_self`: `dhₓ (X x) = X' (h x)` when `X' = X` over `O`;
+* `mpullback_conjugationMap_of_isLiouvilleVectorField`: `h^* σ' = σ|U` when `σ' = σ` over `O`;
+* `mpullback_conjugationMap_of_interior_eq`: `h^* α' = α|U` for the primitives, when moreover
+  `X' = X` over `O`;
+* `coe_conjugationMap_of_mapsTo`: `h x = x` when `O` is open, `X' = X` over `O`, and the orbit
+  of `x` under `X` stays in `O ∩ W` between the times `-T` and `0`, since that orbit is then
+  also an orbit of `X'` (`TauCeti.coe_flowOf_opens_eq_flowOf`).
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -368,6 +380,117 @@ theorem bijective_mfderiv_conjugationMap
   exact (bijective_mfderiv_flowOf hX' hR.2.2.2).comp (bijective_mfderiv_flowOf hX hR.1)
 
 end Embedding
+
+/-! ### The conjugating map carries one structure to the other -/
+
+section Structures
+
+variable {O : Set M} {U : Opens M} {hU : ∀ x : U, flowOf X (-T) x ∈ W}
+
+section Field
+
+variable [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
+
+/-- **The conjugating map carries one field to the other.** On an open subset `U` of the domain
+of the conjugating map `h` for `O`, if `X' = X` over `O`, then `dhₓ (X x) = X' (h x)` for every
+`x ∈ U`. -/
+theorem mfderiv_conjugationMap_apply_self [CompleteSpace E]
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T)
+    (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) (x : U) :
+    mfderiv I I (conjugationMap X X' T U hU) x (X x) = X' (conjugationMap X X' T U hU x) := by
+  have hR := hUR x.property
+  refine (mfderiv_conjugationMap_apply hX hX' hUR x (X x)).trans ?_
+  rw [conjugationMap_def]
+  exact mfderiv_flowOf_mfderiv_flowOf_neg_apply_self hX hX' hR.1 (hU x) hR.2.2.2
+    (hXX' _ hR.2.1)
+
+/-- **The conjugating map is the identity where the backward orbit stays where the fields
+agree.** Let `O` be open, with `X' = X` over `O`. If the flow of `X` is defined at `x ∈ U` up to
+time `-T`, and the orbit of `x` stays in `O ∩ W` for the times between `-T` and `0`, then the
+conjugating map fixes `x`. -/
+theorem coe_conjugationMap_of_mapsTo
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hO : IsOpen O) (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) {x : U}
+    (hxT : (-T, (x : M)) ∈ flowDomain X)
+    (hxO : Set.MapsTo (fun s ↦ flowOf X s x) (Set.uIcc (-T) 0) (O ∩ W)) :
+    (conjugationMap X X' T U hU x : M) = x := by
+  have hyT : (T, flowOf X (-T) (x : M)) ∈ flowDomain X := by
+    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hxT
+  -- The orbit of `φ_{-T} x` up to time `T` is the orbit of `x` from time `-T` to `0`.
+  have hmaps : Set.MapsTo (fun s ↦ flowOf X s (flowOf X (-T) (x : M))) (Set.uIcc 0 T)
+      (O ∩ W) := fun s hs ↦ by
+    dsimp only
+    rw [(flowOf_add hX hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
+    refine hxO ?_
+    rwa [← Set.mem_preimage, Set.preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
+  rw [conjugationMap_def, (coe_flowOf_opens_eq_flowOf hX hX' hO hXX' (hU x) hyT hmaps).2]
+  simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
+
+end Field
+
+section Forms
+
+variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I 2 M] [T2Space M]
+
+/-- **The conjugating map carries one Liouville form to the other.** Let `X` be a `C¹` Liouville
+field of a differentiable two-form `σ` on `M`, and `X'` one of a differentiable two-form `σ'` on
+`W`. On an open subset `U` of the domain of the conjugating map `h` for `O`, if `σ' = σ` over `O`,
+then `h` pulls `σ'` back to the restriction of `σ` to `U`. -/
+theorem mpullback_conjugationMap_of_isLiouvilleVectorField
+    {σ : RoughForm I M ℝ 2} {σ' : RoughForm I W ℝ 2}
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hσ : MDifferentiable I (I.prod 𝓘(ℝ, E [⋀^Fin 2]→L[ℝ] ℝ))
+      (fun z ↦ TotalSpace.mk' (E [⋀^Fin 2]→L[ℝ] ℝ) z (σ z)))
+    (hσ' : MDifferentiable I (I.prod 𝓘(ℝ, E [⋀^Fin 2]→L[ℝ] ℝ))
+      (fun z ↦ TotalSpace.mk' (E [⋀^Fin 2]→L[ℝ] ℝ) z (σ' z)))
+    (hXσ : IsLiouvilleVectorField σ X) (hX'σ' : IsLiouvilleVectorField σ' X')
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T)
+    (hσσ' : ∀ y : W, (y : M) ∈ O → σ' y = σ y) :
+    mpullback I I (conjugationMap X X' T U hU) σ' = mpullback I I (Subtype.val : U → M) σ := by
+  funext x
+  ext v
+  have hR := hUR x.property
+  rw [mpullback_apply, mpullback_apply]
+  simp only [mfderiv_conjugationMap_apply hX hX' hUR, Manifold.mfderiv_subtype_val_apply]
+  rw [conjugationMap_def]
+  exact hXσ.apply_mfderiv_flowOf_mfderiv_flowOf_neg hX hX' hσ hσ' hX'σ' hR.1 (hU x) hR.2.2.2
+    (hσσ' _ hR.2.1) v
+
+/-- **The conjugating map carries one Liouville primitive to the other.** Let `α` be a
+differentiable one-form on `M` with `dα = σ`, and `X` a `C¹` field with `ι_X σ = α`; let `α'`,
+`σ'` and `X'` on `W` be the same. On an open subset `U` of the domain of the conjugating map `h`
+for `O`, if `σ' = σ` and `X' = X` over `O`, then `h` pulls `α'` back to the restriction of `α`
+to `U`. -/
+theorem mpullback_conjugationMap_of_interior_eq
+    {σ : RoughForm I M ℝ 2} {σ' : RoughForm I W ℝ 2}
+    {α : RoughForm I M ℝ 1} {α' : RoughForm I W ℝ 1}
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hα : MDifferentiable I (I.prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] ℝ))
+      (fun z ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℝ) z (α z)))
+    (hα' : MDifferentiable I (I.prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] ℝ))
+      (fun z ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℝ) z (α' z)))
+    (hdα : mextDeriv α = σ) (hdα' : mextDeriv α' = σ')
+    (hXα : σ.interior X = α) (hX'α' : σ'.interior X' = α')
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T)
+    (hσσ' : ∀ y : W, (y : M) ∈ O → σ' y = σ y) (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) :
+    mpullback I I (conjugationMap X X' T U hU) α' = mpullback I I (Subtype.val : U → M) α := by
+  funext x
+  ext v
+  have hR := hUR x.property
+  rw [mpullback_apply, mpullback_apply]
+  simp only [mfderiv_conjugationMap_apply hX hX' hUR, Manifold.mfderiv_subtype_val_apply]
+  rw [conjugationMap_def]
+  exact apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq hX hX' hα hα' hdα hdα' hXα hX'α'
+    hR.1 (hU x) hR.2.2.2 (hσσ' _ hR.2.1) (hXX' _ hR.2.1) v
+
+end Forms
+
+end Structures
 
 end SymplecticGeometry
 
