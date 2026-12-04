@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Topology.Algebra.Support
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
 /-!
 # Smooth cutoff functions near a closed set, and smooth majorants
@@ -21,11 +22,12 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
   and `A`; Mathlib's `exists_contMDiffMap_one_nhds_of_subset_interior` bounds only the support,
   and Tau Ceti's `IsClosed.exists_contMDiff_tsupport_subset_eq_one_iff` gives the value `1` only
   on `A`.
-* `IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`: a function that is `C^n` on an
-  open set `U` containing a compact set `K` agrees near `K` with a globally `C^n` function of
-  compact support in `U`, its product with such a cutoff. This is Tau Ceti's
-  `ContMDiffOn.exists_contMDiffMap_eventuallyEq` for a compact set in place of a point, with the
-  cutoff above in place of a bump function; the product is smooth by Tau Ceti's
+* `IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`: on a Hausdorff manifold modelled
+  on a finite-dimensional space, a function that is `C^n` on an open set `U` containing a
+  compact set `K` agrees near `K` with a globally `C^n` function of compact support in `U`, its
+  product with Tau Ceti's compact cutoff `IsCompact.exists_contMDiff_one_nhds_tsupport_subset`.
+  This is Tau Ceti's `ContMDiffOn.exists_contMDiffMap_eventuallyEq` for a compact set in place
+  of a point, with that cutoff in place of a bump function; the product is smooth by Tau Ceti's
   `ContMDiffOn.contMDiff_smul_of_tsupport_subset`.
 * `exists_contMDiffMap_forall_lt`: a real function on a Hausdorff σ-compact manifold modelled on
   a finite-dimensional space that is bounded above near each point lies strictly below a smooth
@@ -62,28 +64,6 @@ theorem IsClosed.exists_contMDiffMap_tsupport_subset_eventually_eq_one {A U : Se
     (fun x hx ↦ hθO x (not_not.1 hx))).trans (compl_subset_comm.1 hUO), hθ1, hθ⟩
 
 variable (I) in
-/-- **Globalizing a function smooth near a compact set.** If `f` is `C^n`, `n ≤ ∞`, on an open set
-`U` containing a compact set `K` of a Hausdorff σ-compact manifold modelled on a
-finite-dimensional real space, there is a globally `C^n` function `g` with compact topological
-support in `U` that agrees with `f` on a neighbourhood of `K`. -/
-theorem IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ∞} {K U : Set M} {f : M → F}
-    (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) (hf : ContMDiffOn I 𝓘(ℝ, F) n f U) :
-    ∃ g : M → F, ContMDiff I 𝓘(ℝ, F) n g ∧ HasCompactSupport g ∧ tsupport g ⊆ U ∧
-      g =ᶠ[𝓝ˢ K] f := by
-  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
-  obtain ⟨V, hV, hKV, hVU, hVc⟩ := exists_open_between_and_isCompact_closure hK hU hKU
-  obtain ⟨θ, hθV, hθ1, -⟩ :=
-    hK.isClosed.exists_contMDiffMap_tsupport_subset_eventually_eq_one I hV hKV
-  have hθU : tsupport θ ⊆ U := hθV.trans (subset_closure.trans hVU)
-  have hsupp : tsupport (fun x ↦ θ x • f x) ⊆ closure V :=
-    (tsupport_smul_subset_left _ _).trans (hθV.trans subset_closure)
-  refine ⟨fun x ↦ θ x • f x,
-    hf.contMDiff_smul_of_tsupport_subset hU (θ.contMDiff.of_le (mod_cast le_top)).contMDiffOn hθU,
-    hVc.of_isClosed_subset (isClosed_tsupport _) hsupp, hsupp.trans hVU,
-    hθ1.mono fun x hx ↦ by simp [hx]⟩
-
-variable (I) in
 /-- **A smooth majorant.** A real function on a Hausdorff σ-compact manifold modelled on a
 finite-dimensional real space that is bounded above on a neighbourhood of each point lies
 strictly below a smooth function. -/
@@ -96,3 +76,27 @@ theorem exists_contMDiffMap_forall_lt {f : M → ℝ} (hf : ∀ x, ∃ U ∈ �
         (hc (mem_image_of_mem f hy)).trans_lt (lt_add_one c)⟩
 
 end Cutoff
+
+section CompactCutoff
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M]
+
+variable (I) in
+/-- **Globalizing a function smooth near a compact set.** If `f` is `C^n`, `n ≤ ∞`, on an open set
+`U` containing a compact set `K` of a Hausdorff manifold modelled on a finite-dimensional real
+space, there is a globally `C^n` function `g` with compact topological support in `U` that agrees
+with `f` on a neighbourhood of `K`. -/
+theorem IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ∞} {K U : Set M} {f : M → F}
+    (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) (hf : ContMDiffOn I 𝓘(ℝ, F) n f U) :
+    ∃ g : M → F, ContMDiff I 𝓘(ℝ, F) n g ∧ HasCompactSupport g ∧ tsupport g ⊆ U ∧
+      g =ᶠ[𝓝ˢ K] f := by
+  obtain ⟨θ, hθ, hθ1, hθc, hθU, -⟩ := hK.exists_contMDiff_one_nhds_tsupport_subset I hU hKU
+  exact ⟨fun x ↦ θ x • f x,
+    hf.contMDiff_smul_of_tsupport_subset hU (hθ.of_le (mod_cast le_top)).contMDiffOn hθU,
+    hθc.smul_right, (tsupport_smul_subset_left _ _).trans hθU,
+    hθ1.mono fun x hx ↦ by simp [hx]⟩
+
+end CompactCutoff

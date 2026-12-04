@@ -30,6 +30,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Measure.WithDensity
 
@@ -110,11 +111,12 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   functions in coordinates.
 * `SymplecticGeometry.weakDbar_apply_of_contMDiffOn`: for `Ω` with compact closure and weights
   continuous and bounded below on `Ω`, the class of a function `F` smooth near `closure Ω` lies
-  in the domain of `weakDbar`, which sends it to the class of its classical `∂̄`. A cutoff equal
-  to `1` near `closure Ω` (`IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`) replaces
-  `F` by a compactly supported smooth function, whose `∂̄` (Tau Ceti's
+  in the domain of `weakDbar`, which sends it to the class of its classical `∂̄`. Globalizing `F`
+  near `closure Ω` (`IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`) replaces it by
+  a compactly supported smooth function equal to `F` near `closure Ω`, whose `∂̄` (Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.delBar` of the `0`-form) is compactly supported
-  (`TauCeti.SmoothAlmostComplexStructure.isCompact_tsupport_delBar`) and has its class by
+  (`TauCeti.SmoothAlmostComplexStructure.isCompact_tsupport_delBar`, with
+  `TauCeti.RoughForm.tsupport_ofFunction`) and has its class by
   `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form`; the weak equation is
   `SymplecticGeometry.hasWeakDbarOn_dbarFunction`.
 
@@ -1126,7 +1128,6 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   set μ := riemannianVolume 𝓘(ℝ, E) M
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   -- A smooth function `G` with compact support, equal to `F` near `closure Ω`.
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   obtain ⟨G, hGs, hGc, -, hGF⟩ :=
     hΩc.exists_contMDiff_hasCompactSupport_eventuallyEq 𝓘(ℝ, E) hU hΩU hF
   have hGF' {x : M} (hx : x ∈ Ω) : G =ᶠ[𝓝 x] F :=
@@ -1145,12 +1146,10 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     simp
   have hβc : β ∈ complexCompactlySupportedForms 𝓘(ℝ, E) M (0 + 1) := by
     rw [mem_complexCompactlySupportedForms]
-    refine J.isCompact_tsupport_delBar (φ := SmoothForm.ofFunction ⟨G, hGs⟩)
-      (hGc.of_isClosed_subset (isClosed_tsupport _) (closure_mono fun x hx ↦ ?_))
-    refine Function.mem_support.2 fun hG ↦ hx ?_
-    ext v
-    rw [Subsingleton.elim v 0]
-    exact (congrFun hG₀ x).trans hG
+    refine J.isCompact_tsupport_delBar (φ := SmoothForm.ofFunction ⟨G, hGs⟩) ?_
+    rw [SmoothForm.coe_ofFunction (⟨G, hGs⟩ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℂ), ℂ⟯),
+      RoughForm.tsupport_ofFunction, ContMDiffMap.coeFn_mk]
+    exact hGc
   -- The weighted measures are finite.
   have hμΩ : μ Ω ≠ (∞ : ℝ≥0∞) :=
     ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne
