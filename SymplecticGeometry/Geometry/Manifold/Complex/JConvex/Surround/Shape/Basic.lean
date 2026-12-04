@@ -310,6 +310,16 @@ theorem mem_ker_modelDiscProj {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace 
     v ∈ LinearMap.ker (modelDiscProj k m).toLinearMap ↔ ∀ j, (v.1 j).re = 0 := by
   simp [funext_iff]
 
+/-- Every vector `v = (x + i y, w)` of `ℂᵏ × ℂᵐ` is `ι₀ x + i • ι₀ y + (0, w)`, where
+`x = π₀ v` and `y = modelImProj k m v`. -/
+theorem modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add
+    (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelDisc k m (modelDiscProj k m v) +
+        Complex.I • modelDisc k m (modelImProj k m v) + (0, v.2) = v := by
+  ext j
+  · apply Complex.ext <;> simp [modelDisc_apply]
+  · simp
+
 /-- The kernel of `π₀`, the vectors `(i y, w)`, is a complement of the image `ℝᵏ × 0` of the
 model disc. -/
 theorem isCompl_range_modelDisc_ker_modelDiscProj :

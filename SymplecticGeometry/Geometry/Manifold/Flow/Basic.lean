@@ -65,6 +65,10 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   `[t, 0]`) that is closed in it, so all of it, by connectedness.
 * `TauCeti.mapsTo_flowOf_flowOf_neg`: the orbit of `φ_{-T} x` over the times in `[0, T]` is the
   orbit of `x` over those in `[-T, 0]`, so a set that holds the latter holds the former.
+* `TauCeti.mfderiv_flowOf_mfderiv_flowOf_neg_apply_self`: for a field `v'` on an open set `W`
+  that agrees with `v` at `y = φ_{-T} x ∈ W`, the derivative of `φ'_T ∘ φ_{-T}` at `x`, written
+  as `dφ'_T ∘ dφ_{-T}`, takes `v x` to `v'` at the image point, by Tau Ceti's
+  `TauCeti.mfderiv_flowOf_apply_self` for both flows.
 * `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`: for maps `τ` and `g` from
   another manifold, the differential of `y ↦ φ (τ y) (g y)` is
   `w ↦ dφ_{τ z} (dτ(w) • v + dg(w))`, by Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply`
@@ -378,6 +382,22 @@ theorem mapsTo_flowOf_flowOf_neg
   rw [(flowOf_add hv hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
   refine hxA ?_
   rwa [← mem_preimage, preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
+
+/-- **Flowing back along one field and forward along another carries one field to the other.**
+Let `v` be a `C¹` field on `M` and `v'` a `C¹` field on an open set `W`. If the flow of `v` takes
+`x` at time `-T` to a point `y` of `W`, the flow of `v'` is defined at `(T, y)`, and
+`v' y = v y`, then the derivative of `φ'_T ∘ φ_{-T}` at `x` takes `v x` to `v'` at the image
+point. -/
+theorem mfderiv_flowOf_mfderiv_flowOf_neg_apply_self [CompleteSpace E]
+    {W : TopologicalSpace.Opens M} {v' : (y : W) → TangentSpace I y}
+    (hv : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, v z⟩ : TangentBundle I M)))
+    (hv' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, v' z⟩ : TangentBundle I W)))
+    {T : ℝ} {x : M} (hxT : (-T, x) ∈ flowDomain v) (hxW : flowOf v (-T) x ∈ W)
+    (hyT : (T, (⟨_, hxW⟩ : W)) ∈ flowDomain v')
+    (hvv' : v' ⟨_, hxW⟩ = v (flowOf v (-T) x)) :
+    mfderiv I I (flowOf v' T) ⟨_, hxW⟩ (mfderiv I I (flowOf v (-T)) x (v x)) =
+      v' (flowOf v' T ⟨_, hxW⟩) := by
+  rw [mfderiv_flowOf_apply_self hv hxT, ← hvv', mfderiv_flowOf_apply_self hv' hyT]
 
 /-- **The differential of a flow-out along a time function.** At a point `z` where `φ_{τ z}(g z)`
 is defined, the differential of `y ↦ φ_{τ y}(g y)` sends `w` to `dφ_{τ z}(dτ(w) • v + dg(w))`,
