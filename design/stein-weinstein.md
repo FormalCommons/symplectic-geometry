@@ -13714,12 +13714,15 @@ containing `ι '' closedBall 0 1`:
 - **The differential near the sphere (rows 14d17a and 14d20a).** Design
   issue 19h (#13809) takes a smoothed maximum of the Stein germ `φ̂` with
   `A * ψ + c`. It has to rule out critical points of that maximum where
-  the two functions are close. In that band near the sphere, `f` is `θ`
-  or `θ'`, and such a point is one where `df` is a nonpositive multiple
-  of `dφ̂`.
+  the two functions are close. Such a point is one where `df` is a
+  nonpositive multiple of `dφ̂`. The sphere itself lies in the interior
+  of `Φ '' H γ`, since on `modelDisc k m` of the unit sphere `s = 1` and
+  `t = 0`, and there 14d20 gives `f = (1 + Ψ) ∘ Φ.symm`. Only off
+  `Φ '' H γ` is `f`, in that band, equal to `θ` or `θ'`.
   On the sphere, `φ`, `modelLevel k m ∘ Φ.symm`, `(1 + Ψst) ∘ Φ.symm` and
-  `φ̂` all have the same differential, which is not zero. So it suffices
-  that `df` stays near a convex combination of the first three. 14d17,
+  `φ̂` all have the same differential, which is not zero. So off
+  `Φ '' H γ` it suffices that `df` stays near a convex combination of the
+  first three. 14d17,
   14d19 and 14d20 do not say this. The rows here add it, in the
   coordinates of `Φ`, in which 14d20 and 14f already read everything near
   the sphere. A norm on the tangent spaces of `M` is not needed: the bound
@@ -13739,7 +13742,18 @@ containing `ι '' closedBall 0 1`:
     `dθ'` and `dφ̂` at `Φ p`. Since the four differentials agree on the
     sphere and `v ≠ 0` there, the condition on `κ` holds on a
     neighbourhood of the sphere that depends on `φ`, `Φ` and `φ̂` alone.
-    Row 19h therefore needs `W₀ ∪ W₁` inside that neighbourhood, so `U`
+    On `Φ '' H γ` the bounds say nothing, as `f = (1 + Ψ) ∘ Φ.symm`
+    there. Where `s ≤ 4` and `t < t₀`, 14d8
+    (`exists_modelSurround_comp_modelChart_symm`) gives `Ψ = e ∘ Ψst`
+    with `e' > 0`, so `dΨ p = e' (Ψst p) • dΨst p` is a positive multiple of
+    `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
+    nonpositive multiple of `v`, and neither is a positive multiple of
+    it; so the same condition on `κ` covers these points. The rest of
+    `H γ`, and whether the band reaches points with `t₀ ≤ t`, is left to
+    #13875, which already asks whether `Ψ = e ∘ Ψst` holds on all of
+    `H γ` near the core.
+    Row 19h therefore needs `W₀ ∪ W₁` inside the neighbourhood where the
+    condition on `κ` holds, so `U`
     must be chosen after `Φ`. That reordering is for #13875, whose form
     of row 14f is to take over the two bounds and the level `c`
     below. `η = 1 / 8` is fixed before everything else.
