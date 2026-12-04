@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Tactic.Module
+import SymplecticGeometry.Analysis.Normed.Module.NegSMul
 
 /-!
 # Differentials that cannot be opposite near the attaching sphere
@@ -27,8 +27,6 @@ every `-μ • v` with `0 ≤ μ` lies at distance `(1 + μ) * ‖v‖` from `v`
 
 ## Main results
 
-* `SymplecticGeometry.ne_neg_smul_of_norm_sub_lt`: a vector at distance less than `‖v‖` from `v`
-  is not a nonpositive multiple of `v`.
 * `SymplecticGeometry.norm_sub_lt_of_near_segments`: the two estimates above.
 * `SymplecticGeometry.ne_neg_smul_of_near_segments`: neither `d` nor `d'` is a nonpositive
   multiple of `v`.
@@ -50,18 +48,7 @@ open Metric Set
 
 section Linear
 
-variable {E : Type*}
-
-/-- A vector at distance less than `‖v‖` from `v` is not a nonpositive multiple of `v`. -/
-theorem ne_neg_smul_of_norm_sub_lt [SeminormedAddCommGroup E] [NormedSpace ℝ E] {v w : E}
-    (h : ‖w - v‖ < ‖v‖) {μ : ℝ} (hμ : 0 ≤ μ) : w ≠ -μ • v := by
-  rintro rfl
-  have : ‖-μ • v - v‖ = (1 + μ) * ‖v‖ := by
-    rw [show -μ • v - v = -(1 + μ) • v by module, norm_smul, Real.norm_eq_abs, abs_neg,
-      abs_of_nonneg (by linarith)]
-  nlinarith [norm_nonneg v]
-
-variable [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Let `a`, `b`, `e` lie within `κ * ‖v‖` of `v ≠ 0`, with `κ, η ≤ 1 / 8`. If `d` lies within
 `η * ‖a‖` of the point `(1 - t₀) • a + t₀ • b` of the segment `[a, b]`, and `d'` within
