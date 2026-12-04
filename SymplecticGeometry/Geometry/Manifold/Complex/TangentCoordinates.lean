@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -22,8 +22,7 @@ import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordC
 Regard a complex manifold `M`, with model space `E`, also as a real one. Its changes of tangent
 coordinates are differentials of holomorphic chart transitions: the real ones agree with the
 complex ones (Tau Ceti's `TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply`),
-so they are complex linear. This file records this and two consequences: for reading families of
-maps into `T M` in tangent coordinates (`inTangentCoordinates`), and for reading a map into `M`
+so they are complex linear. This file records this and a consequence for reading a map into `M`
 in a chart. It also reads the derivative of a real function along the complex structure of `M`
 in a holomorphic chart, where that structure is multiplication by `i`.
 
@@ -31,9 +30,6 @@ in a holomorphic chart, where that structure is multiplication by `i`.
 
 * `SymplecticGeometry.tangentCoordChange_complex_smul`: the real tangent coordinate changes of `M`
   are complex linear.
-* `SymplecticGeometry.inTangentCoordinates_complexExtension_eq`: near a point, reading the
-  complex-linear extensions `x + i y ↦ ϕ x + i ϕ y` of maps `ϕ : ℝᵏ → T M` in tangent
-  coordinates gives the complex-linear extensions of the maps read in tangent coordinates.
 * `SymplecticGeometry.fderiv_extChartAt_comp_I_smul`: if the real differential of a map
   `f : V → M` from a complex normed space commutes with multiplication by `i` at a point, so does
   the derivative there of `f` read in a chart of `M`.
@@ -56,9 +52,9 @@ open Manifold
 
 namespace SymplecticGeometry
 
-open TauCeti ContinuousLinearMap
+open TauCeti
 
-variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
   [IsManifold 𝓘(ℝ, E) 1 M]
 
@@ -70,28 +66,6 @@ theorem tangentCoordChange_complex_smul {x y z : M}
     tangentCoordChange 𝓘(ℝ, E) x y z (c • w) = c • tangentCoordChange 𝓘(ℝ, E) x y z w := by
   rw [tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) h,
     tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) h, map_smul]
-
-/-- Near `x₀`, reading the complex-linear extensions of a family of real maps
-`ϕ x : ℝᵏ → T_{g x} M` in tangent coordinates gives the complex-linear extensions of the family
-read in tangent coordinates: the tangent coordinate changes of the complex manifold `M` are
-complex linear. The coordinates on the source, a model space, play no role. -/
-theorem inTangentCoordinates_complexExtension_eq
-    {N : Type*} {f : N → EuclideanSpace ℂ (Fin k)} {f' : N → EuclideanSpace ℝ (Fin k)}
-    {g : N → M} (ϕ : ∀ x, EuclideanSpace ℝ (Fin k) →L[ℝ] TangentSpace 𝓘(ℝ, E) (g x))
-    {x₀ x : N} (hx : g x ∈ (chartAt E (g x₀)).source) :
-    inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℂ (Fin k)) 𝓘(ℝ, E) f g
-        (fun x ↦ complexExtension (Fin k) E (ϕ x)) x₀ x =
-      complexExtension (Fin k) E
-        (inTangentCoordinates 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) f' g ϕ x₀ x) := by
-  -- The family of extensions is only type-correct up to `TangentSpace 𝓘(ℝ, E) (g x) = E`, which
-  -- `rw` does not see through, so the first step is a `trans`.
-  refine (inTangentCoordinates_eq f g (fun x ↦ complexExtension (Fin k) E (ϕ x)) (by simp)
-    hx).trans ?_
-  rw [inTangentCoordinates_eq f' g ϕ (by simp) hx]
-  simp only [tangentBundleCore_coordChange_model_space]
-  -- The coordinate change of `M` from `g x` to `g x₀` is complex linear.
-  exact comp_complexExtension _
-    (fun v ↦ tangentCoordChange_complex_smul ⟨mem_chart_source E (g x), hx⟩ _ v) _
 
 /-- Let `f : V → M` be a map from a complex normed space into the complex manifold `M`, continuous
 at `q`, whose real differential at `q` commutes with multiplication by `i`. Then the derivative at
