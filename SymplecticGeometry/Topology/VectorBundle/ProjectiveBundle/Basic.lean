@@ -368,9 +368,9 @@ theorem continuous_mk' : Continuous (mk' 𝕜 G E) := by
   refine ⟨((FiberBundle.continuous_proj G E).comp continuous_subtypeVal).continuousAt, ?_⟩
   let e := trivializationAt G E v.val.proj
   let U := {w : zeroSectionCompl G E | w.val.proj ∈ e.baseSet}
-  have hU : IsOpen U :=
-    e.open_baseSet.preimage ((FiberBundle.continuous_proj G E).comp continuous_subtypeVal)
-  refine ContinuousOn.continuousAt ?_ (hU.mem_nhds (mem_baseSet_trivializationAt G E _))
+  refine ContinuousOn.continuousAt ?_
+    (((FiberBundle.continuous_proj G E).comp continuous_subtypeVal).continuousAt
+      |>.eventually_mem_baseSet_trivializationAt G E)
   have he : ContinuousOn (fun w : zeroSectionCompl G E ↦ (e w.val).2) U :=
     (e.continuousOn.comp continuous_subtypeVal.continuousOn fun w hw ↦ e.mem_source.2 hw).snd
   rw [continuousOn_iff_continuous_domRestrict]
