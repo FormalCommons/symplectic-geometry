@@ -18,6 +18,9 @@ differentiating this identity gives `dψ ∘ df = L (·, 0) ∘ dφ` at every po
 `φ`. Since the chart derivatives are invertible, a tangent vector `v` at `f y` is in the range of
 `df` exactly when the `F`-component of `L⁻¹ (dψ v)` vanishes.
 
+The slice point `f (φ⁻¹ s)` over a coordinate `s` of `φ` is a `C^n` function of `s` on the target
+of `φ`.
+
 The proof of the derivative identity follows Tau Ceti's
 `Manifold.IsSubmersionAtOfComplement.mfderiv_extend_comp_mfderiv`, in
 `TauCeti/Geometry/Manifold/Submersion/Basic.lean`, its analogue for submersions.
@@ -28,6 +31,11 @@ The proof of the derivative identity follows Tau Ceti's
   normal-form charts.
 * `Manifold.IsImmersionAtOfComplement.mfderiv_extend_comp_mfderiv`: the derivative of an
   immersion in its normal-form charts.
+* `Manifold.IsImmersionAtOfComplement.mfderiv_extend_mfderiv_apply` and
+  `Manifold.IsImmersionAtOfComplement.equiv_symm_mfderiv_extend_mfderiv_apply`: the same identity,
+  applied to a tangent vector.
+* `Manifold.IsImmersionAtOfComplement.contMDiffOn_comp_domChart_extend_symm`: the slice point over
+  a coordinate of the domain chart depends smoothly on it.
 * `Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`: in these
   charts, the range of the derivative of an immersion is the zero set of the `F`-component.
 
@@ -98,6 +106,35 @@ theorem mfderiv_extend_comp_mfderiv (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChar
     ((ContinuousLinearMap.hasMFDerivAt _).comp y hφ.hasMFDerivAt |>.congr_of_eventuallyEq_abuse
       heq)
 
+/-- The derivative of an immersion in its normal-form charts, applied to a tangent vector `v` at
+`y`: `dψ (df v) = L (dφ v, 0)`, where `φ` and `ψ` are the extended domain and codomain charts and
+`L = h.equiv`. -/
+theorem mfderiv_extend_mfderiv_apply (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChart.source)
+    (v : TangentSpace I y) :
+    mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) (mfderiv I J f y v) =
+      h.equiv (mfderiv I 𝓘(𝕜, E) (h.domChart.extend I) y v, 0) :=
+  congr($(h.mfderiv_extend_comp_mfderiv hn hy) v)
+
+/-- The derivative of an immersion in its normal-form charts, applied to a tangent vector `v` at
+`y` and read through `L = h.equiv`: `L⁻¹ (dψ (df v)) = (dφ v, 0)`, where `φ` and `ψ` are the
+extended domain and codomain charts. -/
+theorem equiv_symm_mfderiv_extend_mfderiv_apply (hn : n ≠ 0) {y : M}
+    (hy : y ∈ h.domChart.source) (v : TangentSpace I y) :
+    h.equiv.symm (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) (mfderiv I J f y v)) =
+      (mfderiv I 𝓘(𝕜, E) (h.domChart.extend I) y v, 0) := by
+  rw [h.mfderiv_extend_mfderiv_apply hn hy]
+  -- `symm_apply_apply` read in `TangentSpace 𝓘(𝕜, E) _ × F`, which is `E × F` by definition.
+  exact h.equiv.symm_apply_apply _
+
+/-- The point over `s` of the slice of an immersion: on the target of the extended domain chart
+`φ`, the map `s ↦ f (φ⁻¹ s)` is `C^n`. -/
+theorem contMDiffOn_comp_domChart_extend_symm :
+    ContMDiffOn 𝓘(𝕜, E) J n (f ∘ (h.domChart.extend I).symm) (h.domChart.extend I).target := by
+  refine h.contMDiffOn.comp ?_ fun s hs ↦ ?_
+  · rw [h.domChart.extend_target']
+    exact contMDiffOn_extend_symm h.domChart_mem_maximalAtlas
+  · simpa using (h.domChart.extend I).map_target hs
+
 /-- **The tangent image of an immersion in its normal-form charts.** For `n ≠ 0` and `y` in the
 source of the domain chart, a tangent vector `v` at `f y` is in the range of the derivative of `f`
 exactly when the `F`-component of `L⁻¹ (dψ v)` vanishes, where `ψ` is the extended codomain chart
@@ -107,11 +144,6 @@ theorem snd_equiv_symm_mfderiv_extend_eq_zero_iff (hn : n ≠ 0) {y : M}
     (h.equiv.symm (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) v)).2 = 0 ↔
       v ∈ LinearMap.range (mfderiv I J f y).toLinearMap := by
   have h1 : 1 ≤ n := ENat.one_le_iff_ne_zero_withTop.2 hn
-  -- `dψ (df w) = L (dφ w, 0)` for every `w`.
-  have hc (w : TangentSpace I y) :
-      mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) (mfderiv I J f y w) =
-        h.equiv (mfderiv I 𝓘(𝕜, E) (h.domChart.extend I) y w, 0) :=
-    congr($(h.mfderiv_extend_comp_mfderiv hn hy) w)
   constructor
   · intro h0
     obtain ⟨Lφ, hLφ⟩ := isInvertible_mfderiv_extend
@@ -124,10 +156,10 @@ theorem snd_equiv_symm_mfderiv_extend_eq_zero_iff (hn : n ≠ 0) {y : M}
       hLψ ▸ Lψ.injective
     obtain ⟨w, hw⟩ := hsurj (h.equiv.symm (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) v)).1
     refine ⟨w, hinj ?_⟩
-    rw [ContinuousLinearMap.coe_coe, hc, hw, ← h0, Prod.mk.eta]
+    rw [ContinuousLinearMap.coe_coe, h.mfderiv_extend_mfderiv_apply hn hy, hw, ← h0, Prod.mk.eta]
     -- `apply_symm_apply` read in `TangentSpace 𝓘(𝕜, E'') _`, which is `E''` by definition.
     exact h.equiv.apply_symm_apply _
   · rintro ⟨w, rfl⟩
-    rw [ContinuousLinearMap.coe_coe, hc, ContinuousLinearEquiv.symm_apply_apply]
+    rw [ContinuousLinearMap.coe_coe, h.equiv_symm_mfderiv_extend_mfderiv_apply hn hy]
 
 end Manifold.IsImmersionAtOfComplement

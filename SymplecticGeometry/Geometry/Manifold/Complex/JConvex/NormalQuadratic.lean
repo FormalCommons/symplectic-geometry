@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
 import TauCeti.Geometry.Manifold.Complex.LeviForm
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
 # Adding a function with a normal Hessian to `φ₁`
@@ -31,6 +33,15 @@ The computation: `ω_f(v, J w) = 4 Re L_f(v, w)`
 point (`TauCeti.re_manifoldLeviForm_apply`). The first term vanishes since `n v = 0`, and the
 second is `N(n (i v), n (i w)) = γ (n (i w))` by `normalHessian_apply_left`.
 
+The third result is about positivity rather than the Liouville field. Over a compact set `K` in
+the source of the chart at `x₀`, with data `n`, `v`, `γ` read in that chart and continuous on `K`,
+with `ker n` totally real and `ω_φ₁(v, J v) + γ (n (J v)) > 0`, every `q` with such a Hessian
+makes `φ₁ + q` strictly plurisubharmonic at the points of `K` once `R` is large. In the chart,
+`4 Re L_φ₁(a, a)` is `ω₁(a, i a)` for the form `ω₁ = 4 Im L_φ₁` (`TauCeti.imLeviFormCLM`), which
+is antisymmetric since `L_φ₁` is Hermitian and continuous on `K` by
+`TauCeti.continuousOn_imLeviFormCLM`. Then `IsCompact.eventually_forall_pos_add_normalHessian`
+gives one `R` for all of `K`.
+
 This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 
 ## Main results
@@ -39,6 +50,8 @@ This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
   `ω_q(v, J w) = γ (n (J w))` at `x`.
 * `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_add_apply_toEndomorphism_eq_mvfderiv`:
   `ω_(φ₁ + q)(v, J w) = d(φ₁ + q)(w)` at `x`, under the conditions above.
+* `IsCompact.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add`: `φ₁ + q` is strictly
+  plurisubharmonic on `K` for large `R`, under the conditions above.
 
 ## References
 
@@ -49,6 +62,8 @@ This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 public section
 
 noncomputable section
+
+open Filter
 
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
@@ -126,6 +141,75 @@ theorem mextDerivₗ_covectorComplexStructure_add_apply_toEndomorphism_eq_mvfder
     rw [ContMDiffMap.coe_add, manifoldLeviForm_add (hC _) (hC _), LinearMap.add_apply,
       LinearMap.add_apply, Complex.add_re]
   rw [hadd v w, ContMDiffMap.coe_add, mvfderiv_add (hD _) (hD _), hdq, add_zero]
+  linarith
+
+/-- **Strict plurisubharmonicity of `φ₁ + q` for a normal Hessian, uniformly over a compact set.**
+Let `K` be a compact subset of the source of the chart at `x₀`, and write `T x` for the tangent
+coordinate change from the chart at `x₀` to the chart at `x`. Over `K`, let `n x : E →L[ℝ] G` be
+real linear maps whose kernels are totally real for multiplication by `i`, `v x ≠ 0` vectors in
+those kernels, and `γ x` covectors on `G`, all continuous on `K`, read in the chart at `x₀`.
+Suppose that `ω_φ₁(T x (v x), J (T x (v x))) + γ x (n x (i v x)) > 0` on `K`, where
+`ω_f = d(-df ∘ J)`. Then for every large `R`, at every `x ∈ K`, each smooth `q` whose Hessian at
+`x` reads `normalHessian (n x (i v x)) (γ x) R (n x a) (n x b)` on `T x a` and `T x b` makes
+`φ₁ + q` strictly plurisubharmonic at `x`. -/
+theorem _root_.IsCompact.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
+    [FiniteDimensional ℂ E] {K : Set M} (hK : IsCompact K) {x₀ : M}
+    (hKx₀ : K ⊆ (chartAt E x₀).source) (φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+    {n : M → E →L[ℝ] G} {v : M → E} {γ : M → G →L[ℝ] ℝ}
+    (hc : ContinuousOn (fun x ↦ (n x, v x, γ x)) K)
+    (hT : ∀ x ∈ K, IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
+      (LinearMap.ker (n x : E →ₗ[ℝ] G)))
+    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x : E →ₗ[ℝ] G) ∧ v x ≠ 0)
+    (hline : ∀ x ∈ K, 0 <
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val x
+        ![tangentCoordChange 𝓘(ℂ, E) x₀ x x (v x),
+          (ofComplexManifold E M).toEndomorphism x (tangentCoordChange 𝓘(ℂ, E) x₀ x x (v x))] +
+        γ x (n x (Complex.I • v x))) :
+    ∀ᶠ R in atTop, ∀ x ∈ K, ∀ q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯,
+      (∀ a b, criticalHessian 𝓘(ℝ, E) q x (tangentCoordChange 𝓘(ℂ, E) x₀ x x a)
+          (tangentCoordChange 𝓘(ℂ, E) x₀ x x b) =
+        normalHessian (n x (Complex.I • v x)) (γ x) R (n x a) (n x b)) →
+      IsManifoldStrictlyPlurisubharmonicAt E (φ₁ + q) x := by
+  set c := chartAt E x₀
+  have hca : c ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M := IsManifold.chart_mem_maximalAtlas x₀
+  have hC (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x :=
+    f.contMDiff.contMDiffAt.of_le (by simp)
+  have hg {x : M} (hx : x ∈ c.source) : ContDiffAt ℝ ∞ (φ₁ ∘ c.symm) (c x) :=
+    φ₁.contMDiff.contMDiffAt.contDiffAt_comp_symm_of_mem_maximalAtlas
+      (IsManifold.maximalAtlas_subset_restrictScalars ℝ hca) hx
+  -- `ω₁ x = 4 Im L_φ₁`, read in the chart at `x₀`: this is `ω_φ₁` in that chart.
+  set ω₁ : M → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦ (4 : ℝ) • imLeviFormCLM (φ₁ ∘ c.symm) (c x)
+  have hre {x : M} (hx : x ∈ c.source) (a : E) :
+      4 * (manifoldLeviForm E φ₁ x (tangentCoordChange 𝓘(ℂ, E) x₀ x x a)
+        (tangentCoordChange 𝓘(ℂ, E) x₀ x x a)).re = ω₁ x a (Complex.I • a) := by
+    rw [manifoldLeviForm_tangentCoordChange hx (hC φ₁ x)]
+    simp [ω₁, c]
+  have hωc : ContinuousOn ω₁ K := by
+    refine (((continuousOn_imLeviFormCLM c.open_target fun y hy ↦ ?_).comp c.continuousOn
+      c.mapsTo).const_smul (4 : ℝ)).mono hKx₀
+    have h := hg (c.map_target hy)
+    rw [c.right_inv hy] at h
+    exact (h.of_le (by simp)).contDiffWithinAt
+  have hpos := hK.eventually_forall_pos_add_normalHessian (hωc.prodMk hc)
+    (fun x hx a b ↦ by
+      simp [ω₁, ← (isSymm_leviForm ((hg (hKx₀ hx)).of_le (by simp))).eq a b])
+    hT hv fun x hx ↦ by
+      have h := hline x hx
+      have e := mextDerivₗ_covectorComplexStructure_apply_toEndomorphism φ₁ x
+        (tangentCoordChange 𝓘(ℂ, E) x₀ x x (v x)) (tangentCoordChange 𝓘(ℂ, E) x₀ x x (v x))
+      rw [hre (hKx₀ hx)] at e
+      linarith
+  filter_upwards [hpos] with R hR x hx q hq
+  rw [isManifoldStrictlyPlurisubharmonicAt_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (by simp) hca) (hKx₀ hx) (hC (φ₁ + q) x),
+    isStrictlyPlurisubharmonicAt_iff]
+  intro a ha
+  rw [← manifoldLeviForm_tangentCoordChange (hKx₀ hx) (hC (φ₁ + q) x), ContMDiffMap.coe_add,
+    manifoldLeviForm_add (hC φ₁ x) (hC q x), LinearMap.add_apply, LinearMap.add_apply,
+    Complex.add_re, re_manifoldLeviForm_apply (f := q), ← map_smul, hq, hq]
+  have := hre (hKx₀ hx) a
+  have := hR x hx a ha
   linarith
 
 end SymplecticGeometry
