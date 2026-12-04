@@ -299,6 +299,17 @@ theorem four_mul_re_manifoldLeviForm_dCLiouvilleField {φ : C^∞⟮𝓘(ℝ, E)
     apply_dCLiouvilleField_toEndomorphism φ
       (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ)]
 
+/-- **The Liouville field depends only on the germ of the function.** If `φ` is strictly
+plurisubharmonic at `x` and `ψ` agrees with `φ` near `x`, then `ψ` has the Liouville field of `φ`
+at `x`. -/
+theorem dCLiouvilleField_congr_of_eventuallyEq {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) (h : (ψ : M → ℝ) =ᶠ[nhds x] φ) :
+    dCLiouvilleField ψ x = dCLiouvilleField φ x :=
+  dCLiouvilleField_eq_of_forall (hφ.congr_of_eventuallyEq h) fun w ↦ by
+    rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
+      manifoldLeviForm_congr_of_eventuallyEq h, four_mul_re_manifoldLeviForm_dCLiouvilleField hφ,
+      h.mvfderiv_eq]
+
 /-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is the vector field that Tau Ceti's
 contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to
 `λ_φ`. -/
