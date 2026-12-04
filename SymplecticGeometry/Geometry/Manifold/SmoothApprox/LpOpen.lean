@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Indicator
+import SymplecticGeometry.MeasureTheory.Function.LpSpace.Dense
 import TauCeti.Geometry.Manifold.SmoothApprox.Lp
 
 /-!
@@ -31,8 +32,8 @@ the function off to a compact subset `K` of `Ω` with a small `Lᵖ` tail
 (`MeasureTheory.MemLp.exists_isCompact_subset_eLpNorm_indicator_compl_lt`, `Ω` being σ-compact),
 and applies Tau Ceti's lemma to the cut-off function and to `μ` restricted to the closure of an open
 neighbourhood `U` of `K` that is relatively compact in `Ω`; there `μ` is finite, and the
-approximants have support in `U`. The density statement follows Mathlib's
-`MeasureTheory.Lp.dense_hasCompactSupport_contDiff` on normed spaces.
+approximants have support in `U`. The density statement follows from the first one by
+`MeasureTheory.Lp.dense_of_forall_exists_eLpNorm_sub_le`.
 -/
 
 public section
@@ -92,21 +93,12 @@ that does not charge the complement of `Ω` and is finite on the compact subsets
 theorem Lp.dense_hasCompactSupport_contMDiff_tsupport_subset (hp : p ≠ ⊤) [hp₁ : Fact (1 ≤ p)]
     (hΩ : IsOpen Ω) (hμΩc : μ Ωᶜ = 0) (hμΩ : ∀ K, IsCompact K → K ⊆ Ω → μ K < (∞ : ℝ≥0∞)) :
     Dense {f : Lp F p μ | ∃ g : M → F, f =ᵐ[μ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
-      ContMDiff I 𝓘(ℝ, F) ∞ g} := by
-  intro f
-  refine (mem_closure_iff_nhds_basis Metric.nhds_basis_closedBall).2 fun ε hε ↦ ?_
-  have hfΩ : ∀ᵐ x ∂μ, x ∉ Ω → f x = 0 := measure_mono_null (fun x hx ↦ by grind) hμΩc
-  obtain ⟨g, hgc, hgΩ, hfg⟩ :=
-    (Lp.memLp f).exists_contMDiff_tsupport_subset_eLpNorm_sub_le_of_isOpen
-      I hp hp₁.out hΩ hμΩ hfΩ (ENNReal.ofReal_pos.2 hε).ne'
-  have hfg' : MemLp (⇑f - ⇑g) p μ := memLp_iff.2 (hfg.trans_lt ENNReal.ofReal_lt_top)
-  have hg : MemLp (g : M → F) p μ := by simpa using (Lp.memLp f).sub hfg'
-  refine ⟨hg.toLp, ⟨g, hg.coeFn_toLp, hgc, hgΩ, g.contMDiff⟩, ?_⟩
-  rw [Metric.mem_closedBall, dist_comm, Lp.dist_def,
-    ← ENNReal.le_ofReal_iff_toReal_le ((Lp.memLp f).sub (Lp.memLp hg.toLp)).eLpNorm_ne_top hε.le]
-  convert hfg using 1
-  apply eLpNorm_congr_ae
-  gcongr
-  exact hg.coeFn_toLp
+      ContMDiff I 𝓘(ℝ, F) ∞ g} :=
+  Lp.dense_of_forall_exists_eLpNorm_sub_le fun f ε hε ↦
+    have hfΩ : ∀ᵐ x ∂μ, x ∉ Ω → f x = 0 := measure_mono_null (fun x hx ↦ by grind) hμΩc
+    have ⟨g, hgc, hgΩ, hfg⟩ :=
+      (Lp.memLp f).exists_contMDiff_tsupport_subset_eLpNorm_sub_le_of_isOpen
+        I hp hp₁.out hΩ hμΩ hfΩ hε
+    ⟨g, ⟨hgc, hgΩ, g.contMDiff⟩, hfg⟩
 
 end MeasureTheory
