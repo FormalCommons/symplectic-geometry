@@ -33,7 +33,7 @@ curve is pushed forward by `j` with Tau Ceti's `IsMIntegralCurveOn.map_of_mfderi
 
 ## References
 
-* [J. Milnor, *Morse Theory*], §3: the flow of a vector field and its integral curves
+* [J. Milnor, *Morse Theory*], §3
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   the proof of Proposition 13.12
 -/
