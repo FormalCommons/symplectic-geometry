@@ -1,0 +1,159 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.Flat
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+
+/-!
+# The Liouville field of a one-form
+
+For a smooth one-form `α`, the vector field `α.liouvilleField` is `x ↦ ((dα)♭_x)⁻¹ α_x`: the
+inverse of the flat map of `dα` at `x`, applied to the covector `α_x`. Where that flat map is
+invertible, it is the only vector `X` with `ι_X dα = α` at `x`; elsewhere it is `0`, the value
+of `ContinuousLinearMap.inverse` at a map that is not invertible. Defining it pointwise, as Tau
+Ceti's `TauCeti.SmoothTwoForm.hamiltonianVectorField`, lets it be used where `dα` is
+nondegenerate only near a point; where `dα` is nondegenerate everywhere it is the field that Tau
+Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to `α`.
+
+When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`, since
+`ι_X dα = α` and so `L_X dα = d ι_X dα = dα` (Tau Ceti's
+`TauCeti.isLiouvilleVectorField_mextDeriv_of_interior_eq`).
+
+## Main declarations
+
+* `TauCeti.SmoothForm.liouvilleField`: the field `((dα)♭)⁻¹ α`, with
+  `TauCeti.SmoothForm.liouvilleField_def`.
+* `TauCeti.SmoothForm.liouvilleField_smul`: scaling `α` by a nonzero constant leaves its field
+  unchanged.
+* `TauCeti.SmoothForm.eval₂_liouvilleField` and `TauCeti.SmoothForm.liouvilleField_eq_iff`: at a
+  point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for every `w`, and `X` is the
+  only vector with this property.
+* `TauCeti.SmoothForm.interior_liouvilleField_apply`: `ι_X dα = α` at such a point.
+* `TauCeti.SmoothForm.contMDiffAt_liouvilleField`: the field is smooth at such a point.
+* `TauCeti.SmoothForm.liouvilleField_eq_interiorEquiv_symm`,
+  `TauCeti.SmoothForm.interior_liouvilleField`, `TauCeti.SmoothForm.contMDiff_liouvilleField`
+  and `TauCeti.SmoothForm.isLiouvilleVectorField_liouvilleField`: for `dα` nondegenerate, the
+  field is Tau Ceti's `interiorEquiv.symm α`, `ι_X dα = α`, and the field is smooth and a
+  Liouville field of `dα`.
+
+## References
+
+* [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Chapter 11
+-/
+
+public section
+
+noncomputable section
+
+open Bundle
+open scoped Manifold ContDiff
+
+namespace TauCeti.SmoothForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  (α : SmoothForm I M ℝ 1)
+
+/-- The **Liouville field of a one-form** `α`: the vector field `X = ((dα)♭)⁻¹ α`. Where the flat
+map of `dα` is invertible, `X` is the vector with `ι_X dα = α`; elsewhere it is `0`. -/
+def liouvilleField (x : M) : TangentSpace I x :=
+  (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).inverse (degreeOneEquiv α x)
+
+/-- The Liouville field of `α` unfolds as the inverse flat map of `dα` applied to `α`. -/
+theorem liouvilleField_def (x : M) :
+    α.liouvilleField x = (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).inverse (degreeOneEquiv α x) :=
+  (rfl)
+
+variable {α}
+
+/-- **The Liouville field is unchanged by scaling.** For `c ≠ 0`, the one-forms `c • α` and `α`
+have the same Liouville field: `d(c • α) = c • dα`, and the factor `c` cancels. -/
+@[simp]
+theorem liouvilleField_smul {c : ℝ} (hc : c ≠ 0) : (c • α).liouvilleField = α.liouvilleField := by
+  funext x
+  rw [liouvilleField_def, liouvilleField_def, map_smul, SmoothTwoForm.flat_smul,
+    ContinuousLinearMap.inverse_smul, map_smul, smul_apply,
+    ContMDiffSection.coe_smul, Pi.smul_apply, map_smul, inv_smul_smul₀ hc]
+
+/-- At a point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for the Liouville
+field `X` of `α`. -/
+theorem eval₂_liouvilleField {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible)
+    (w : TangentSpace I x) :
+    SmoothBundleForm.eval₂ (mextDerivₗ I 1 α) x (α.liouvilleField x) w = α.val x ![w] := by
+  rw [liouvilleField_def, SmoothTwoForm.eval₂_flat_inverse_apply hx,
+    degreeOneEquiv_apply_apply_vec]
+
+/-- At a point where the flat map of `dα` is invertible, the Liouville field of `α` is the only
+vector `v` with `dα(v, w) = α(w)` for every `w`. -/
+theorem liouvilleField_eq_iff {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) {v : TangentSpace I x} :
+    α.liouvilleField x = v ↔
+      ∀ w, SmoothBundleForm.eval₂ (mextDerivₗ I 1 α) x v w = α.val x ![w] := by
+  simp only [liouvilleField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx,
+    degreeOneEquiv_apply_apply_vec]
+
+/-- **The contraction identity at a point.** Where the flat map of `dα` is invertible at `x`,
+the Liouville field `X` of `α` satisfies `ι_X dα = α` at `x`. -/
+theorem interior_liouvilleField_apply {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) :
+    RoughForm.interior α.liouvilleField (mextDerivₗ I 1 α).val x = α.val x := by
+  ext v
+  have hv : v = ![v 0] := by
+    ext i
+    fin_cases i
+    rfl
+  rw [RoughForm.interior_apply, hv, ← SmoothBundleForm.eval₂_apply, eval₂_liouvilleField hx]
+
+/-- **The Liouville field is smooth where `dα` is nondegenerate.** If the flat map of `dα` is
+invertible at `x`, the Liouville field of `α` is smooth at `x`, as a map into the tangent
+bundle. -/
+theorem contMDiffAt_liouvilleField [CompleteSpace E] {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) :
+    ContMDiffAt I I.tangent ∞ (T% α.liouvilleField) x :=
+  SmoothTwoForm.contMDiffAt_sectionAlong_flat_inverse_apply (b := id)
+    (σ := fun _ : M ↦ mextDerivₗ I 1 α) (SmoothForm.contMDiff _).contMDiffAt hx
+    ((contMDiffAt_sectionAlong_degreeOneEquiv_iff (b := id) (α := fun _ : M ↦ α)).2
+      α.contMDiff.contMDiffAt)
+
+variable [FiniteDimensional ℝ E]
+
+/-- Where `dα` is nondegenerate, the Liouville field of `α` is the vector field that Tau Ceti's
+contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to `α`. -/
+theorem liouvilleField_eq_interiorEquiv_symm
+    (hα : SmoothTwoForm.IsNondegenerate (mextDerivₗ I 1 α)) :
+    α.liouvilleField = ⇑(hα.interiorEquiv.symm α) :=
+  funext fun x ↦ by
+    rw [liouvilleField_def, SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply]
+
+/-- Where `dα` is nondegenerate, the Liouville field `X` of `α` satisfies `ι_X dα = α`. -/
+theorem interior_liouvilleField (hα : SmoothTwoForm.IsNondegenerate (mextDerivₗ I 1 α)) :
+    RoughForm.interior α.liouvilleField (mextDerivₗ I 1 α).val = α.val := by
+  rw [liouvilleField_eq_interiorEquiv_symm hα,
+    SmoothTwoForm.IsNondegenerate.interior_interiorEquiv_symm]
+
+/-- Where `dα` is nondegenerate, the Liouville field of `α` is smooth. -/
+theorem contMDiff_liouvilleField (hα : SmoothTwoForm.IsNondegenerate (mextDerivₗ I 1 α)) :
+    ContMDiff I I.tangent ∞ (T% α.liouvilleField) := by
+  rw [liouvilleField_eq_interiorEquiv_symm hα]
+  exact ContMDiffSection.contMDiff _
+
+/-- **The Liouville field of `α` is a Liouville field of `dα`** when `dα` is nondegenerate:
+`L_X dα = dα`. -/
+theorem isLiouvilleVectorField_liouvilleField
+    (hα : SmoothTwoForm.IsNondegenerate (mextDerivₗ I 1 α)) :
+    IsLiouvilleVectorField (mextDerivₗ I 1 α).val α.liouvilleField := by
+  rw [mextDerivₗ_apply]
+  refine isLiouvilleVectorField_mextDeriv_of_interior_eq (α.isSmoothForm.of_le (by simp))
+    ((contMDiff_liouvilleField hα).mdifferentiable (by simp)) ?_
+  rw [← mextDerivₗ_apply, interior_liouvilleField hα]
+
+end TauCeti.SmoothForm
+
+end
