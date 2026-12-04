@@ -220,7 +220,7 @@ left-invariant fields.
 - The circle comparison, for `G = Circle`:
   `isConnectionForm_mapCoeff_iff : IsConnectionForm
   (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-  circleLieGenerator) α) ↔ IsCircleConnectionForm α`, in
+  circleLieGeneratorModel) α) ↔ IsCircleConnectionForm α`, in
   `Principal/CircleConnection.lean`, and every
   $\mathfrak g$-valued connection form is of this form for a unique
   $\alpha$, a circle connection form
