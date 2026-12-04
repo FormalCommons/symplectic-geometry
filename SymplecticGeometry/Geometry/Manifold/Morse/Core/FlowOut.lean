@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
@@ -41,7 +42,7 @@ builds; the other half is the injectivity of `c ↦ Ψ (c, 0)` on a ball.
   defined, for a smooth field and a smooth `θ`.
 * `TauCeti.MorseChart.mfderiv_globalFlow_toChart_symm_apply`: the differential of `Ψ` at `(c, 0)`
   sends `(δc, δy)` to `dΦ` of the image under the inverse chart of `dθ_c(δc) • c + δc + δy`, by
-  Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply` and `TauCeti.mfderiv_globalFlow_apply_self`
+  `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply` (`Flow/TimeChange.lean`)
   and by `TauCeti.MorseChart.field_toChart_symm_negativeExtend` (`Morse/UnstableSet.lean`).
 * `TauCeti.MorseChart.injective_mfderiv_globalFlow_toChart_symm`: the differential of `Ψ` is
   injective at `(c, 0)` as soon as `1 + dθ_c(c) > 0`, that is, as soon as
@@ -186,23 +187,18 @@ theorem mfderiv_globalFlow_toChart_symm_apply (hXφ : ∀ y ∈ φ.toChart.sourc
   have hτw : mvfderiv 𝓘(ℝ, EuclideanSpace ℝ {i // φ.weight i < 0} × φ.stableSubspace)
       (θ ∘ Prod.fst) (c, 0) w = fderiv ℝ θ c w.1 := by
     rw [mvfderiv_eq_fderiv_apply, hτ.fderiv]; exact ContinuousLinearMap.comp_apply _ _ w
-  have h := mfderiv_flowOf_comp_prodMk_apply hX (τ := θ ∘ Prod.fst)
-    (f := fun q ↦ φ.toChart.symm (T q)) hτ.differentiableAt.mdifferentiableAt
+  have h := mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply hX (τ := θ ∘ Prod.fst)
+    (g := fun q ↦ φ.toChart.symm (T q)) hτ.differentiableAt.mdifferentiableAt
     (hsymm.comp (c, 0) T.mdifferentiableAt) (hXc.mem_flowDomain _ _) w
   have hιd : mfderiv 𝓘(ℝ, EuclideanSpace ℝ {i // φ.weight i < 0} × φ.stableSubspace) 𝓘(ℝ, E)
       (fun q ↦ φ.toChart.symm (T q)) (c, 0) w =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart.symm (T (c, 0)) (T w) :=
     mfderiv_comp_continuousLinearMap_apply T hsymm w
-  rw [flowOf_eq_globalFlow hX hXc, hτw, hιd, comp_apply,
-    ← mfderiv_globalFlow_apply_self hX hXc (θ c)] at h
+  rw [flowOf_eq_globalFlow hX hXc, hτw, hιd, comp_apply] at h
   refine h.trans ?_
   rw [hT0, hXφ _ (φ.toChart.map_target hc), φ.field_toChart_symm_negativeExtend hc]
-  set dΦ := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (globalFlow X hX hXc (θ c))
-    (φ.toChart.symm (φ.negativeExtend c.ofLp))
   set D := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart.symm (φ.negativeExtend c.ofLp)
-  exact ((congrArg (· + dΦ (D (T w))) (dΦ.map_smul _ (D _)).symm).trans
-    (dΦ.map_add _ _).symm).trans
-    (congrArg dΦ ((congrArg (· + D (T w)) (D.map_smul _ _).symm).trans (D.map_add _ _).symm))
+  exact congrArg _ ((congrArg (· + D (T w)) (D.map_smul _ _).symm).trans (D.map_add _ _).symm)
 
 /-- **The time-`θ` flow-out is an immersion along the ball.** Let `X` be the linear field of the
 Morse chart `φ` on its source, with flow `Φ`, and let `c` be coordinates of negative weight whose

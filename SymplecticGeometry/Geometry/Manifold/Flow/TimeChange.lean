@@ -50,6 +50,10 @@ then bijective, hold for any flow of `ℝ` on a topological space: they are
   gives its value.
 * `TauCeti.one_add_mvfderiv_const_smul_pos`: the hypothesis `1 + dτ(v) > 0` passes to `c • τ` for
   `c ∈ [0, 1]`.
+* `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`: more generally, the
+  differential of `y ↦ φ (τ y) (g y)` for maps `τ` and `g` from another manifold is
+  `w ↦ dφ_{τ z} (dτ(w) • v + dg(w))`, by Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply`
+  and `TauCeti.mfderiv_flowOf_apply_self`. This needs neither completeness nor `1 + dτ(v) ≠ 0`.
 
 ## References
 
@@ -80,6 +84,20 @@ theorem one_add_mvfderiv_const_smul_pos {y : M} {c : ℝ} (hc : c ∈ Icc 0 1)
   rcases hc.2.lt_or_eq with hc1 | rfl
   · nlinarith [hc.1]
   · rwa [one_mul]
+
+include hv in
+/-- **The differential of a flow-out along a time function.** At a point `z` where `φ_{τ z}(g z)`
+is defined, the differential of `y ↦ φ_{τ y}(g y)` sends `w` to `dφ_{τ z}(dτ(w) • v + dg(w))`,
+since `dφ_{τ z}` carries `v (g z)` to `v (φ_{τ z}(g z))`. -/
+theorem mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply
+    {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] {τ : N → ℝ}
+    {g : N → M} {z : N} (hτ : MDifferentiableAt J 𝓘(ℝ) τ z) (hg : MDifferentiableAt J I g z)
+    (hz : (τ z, g z) ∈ flowDomain v) (w : TangentSpace J z) :
+    mfderiv J I (fun y ↦ flowOf v (τ y) (g y)) z w =
+      mfderiv I I (flowOf v (τ z)) (g z) (mvfderiv J τ z w • v (g z) + mfderiv J I g z w) := by
+  rw [map_add, map_smul, mfderiv_flowOf_apply_self hv hz]
+  exact mfderiv_flowOf_comp_prodMk_apply hv hτ hg hz w
 
 include hv hcomplete
 
@@ -120,11 +138,9 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
   have hd (w : TangentSpace I x) :
       mfderiv I I (fun z ↦ flowOf v (τ z) z) x w =
         mfderiv I I (flowOf v (τ x)) x (mvfderiv I τ x w • v x + w) := by
-    have h := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id
-      (hcomplete.mem_flowDomain _ _) w
-    rw [mfderiv_id, ContinuousLinearMap.id_apply] at h
-    rw [map_add, map_smul, mfderiv_flowOf_apply_self hv (hcomplete.mem_flowDomain _ _)]
-    exact h
+    have h := mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply (g := id) hv hτ
+      mdifferentiableAt_id (hcomplete.mem_flowDomain _ _) w
+    rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   have h0 : mvfderiv I τ x w • v x + w = 0 :=
     (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain (τ x) x)).1
