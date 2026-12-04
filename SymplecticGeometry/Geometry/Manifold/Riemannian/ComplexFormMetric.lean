@@ -10,8 +10,8 @@ public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
 public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
-public import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 
 /-!
 # The bundle of complex-valued forms with its Hermitian Gram metric
