@@ -52,7 +52,7 @@ open Manifold
 
 namespace SymplecticGeometry
 
-open TauCeti ContinuousLinearMap
+open TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]

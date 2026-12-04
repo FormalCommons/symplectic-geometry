@@ -109,7 +109,7 @@ public section
 noncomputable section
 
 open Manifold Set Filter
-open scoped ContDiff Topology TauCeti.ComplexManifold
+open scoped ContDiff Topology
 
 namespace SymplecticGeometry
 
