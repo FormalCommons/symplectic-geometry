@@ -15,8 +15,6 @@ import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Finrank
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 
 /-!

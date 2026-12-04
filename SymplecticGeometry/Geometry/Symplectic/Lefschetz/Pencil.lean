@@ -7,16 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupStep
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.FiberClosure
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.EulerCharacteristic
-public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
-public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.NormalizedBaseData
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.Geometry.Manifold.ModelTransport.Boundaryless
 
 /-!
 # The Lefschetz fibration on the blowup of a pencil at all its base points

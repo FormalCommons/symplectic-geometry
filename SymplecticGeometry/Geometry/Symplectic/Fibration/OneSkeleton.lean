@@ -5,24 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
-public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
-public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.FluxHomomorphism
-public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
-public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
-import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
-import Mathlib.Tactic.TFAE
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Characterization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Topology.Path
 import SymplecticGeometry.Geometry.Symplectic.Fibration.SkeletonTrivialization
 

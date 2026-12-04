@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
-public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceRepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Curve
 

@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
 import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.Morse.GradientFlow
-import TauCeti.LinearAlgebra.BilinearForm.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 

@@ -5,17 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Model
 import SymplecticGeometry.Analysis.Calculus.Deriv.UniqueDifferential
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold

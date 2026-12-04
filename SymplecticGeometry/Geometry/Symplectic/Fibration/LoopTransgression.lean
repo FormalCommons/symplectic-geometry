@@ -7,18 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.HomotopyOperator
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 public import TauCeti.Geometry.Symplectic.Flux.Eulerian
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 
 /-!

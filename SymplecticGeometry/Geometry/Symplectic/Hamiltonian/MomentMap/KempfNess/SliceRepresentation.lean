@@ -11,10 +11,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Normed.Operator.InvariantSubmodule
-public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-public import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
-import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
-import TauCeti.RepresentationTheory.Continuous.Subrepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart

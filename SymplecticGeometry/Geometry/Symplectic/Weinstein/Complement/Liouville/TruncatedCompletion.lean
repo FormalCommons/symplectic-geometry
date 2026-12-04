@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback

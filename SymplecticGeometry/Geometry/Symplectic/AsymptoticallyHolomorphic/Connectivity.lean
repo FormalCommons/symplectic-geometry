@@ -7,15 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.ComplexNegativity
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import TauCeti.Geometry.Manifold.Morse.CWModel
-public import TauCeti.Topology.Homotopy.HomotopyGroup.ConnectedMap.Basic
-public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-public import TauCeti.Geometry.Manifold.Morse.Hessian
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Relative.CellDimension
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -23,14 +15,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Lin
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartHessian
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.CWModel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
-import TauCeti.Analysis.SpecialFunctions.Pow.Real
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Critical points of `log |s_k|²` and Lefschetz connectivity for uniformly transverse sequences

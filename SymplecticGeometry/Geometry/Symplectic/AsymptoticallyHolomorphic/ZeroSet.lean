@@ -5,11 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NormalSpace
-public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
@@ -17,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.D
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 public import SymplecticGeometry.Topology.VectorBundle.LineBundle
-public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization

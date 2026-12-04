@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
-public import TauCeti.Geometry.Manifold.Orientation.TopForm
 public import TauCeti.Geometry.Symplectic.Manifold.Torus.Basic
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.AddCircle
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 

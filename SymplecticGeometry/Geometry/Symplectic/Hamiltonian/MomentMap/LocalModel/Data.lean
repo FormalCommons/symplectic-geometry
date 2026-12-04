@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.RepresentationTheory.Subrepresentation
-public import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Basic
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Linear
 

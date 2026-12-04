@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
-public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarCircle
 import SymplecticGeometry.Topology.VectorBundle.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Prod

@@ -11,9 +11,6 @@ public import TauCeti.Geometry.Manifold.DeRham.Map
 public import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
-import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
-import Mathlib.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 
 /-!
 # Closed extensions of the fibre forms

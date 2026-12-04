@@ -19,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.WeaklyHamiltonian
 import TauCeti.Geometry.Manifold.DeRham.Algebra
 import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.ConvexHull
-import TauCeti.Geometry.Symplectic.Manifold.Volume
 import TauCeti.RepresentationTheory.Compact.Haar
 
 /-!

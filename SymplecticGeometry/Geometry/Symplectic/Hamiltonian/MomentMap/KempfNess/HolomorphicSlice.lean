@@ -6,23 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Basic
-public import TauCeti.Geometry.Lie.FundamentalVectorField.Isotropy
-public import Mathlib.Analysis.InnerProductSpace.Orthogonal
-public import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
 public import TauCeti.RepresentationTheory.Continuous.Unitary.Basic
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.OrbitTube
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Analysis.Normed.Operator.FinrankKer
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicChart
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stabilizer
 import TauCeti.RepresentationTheory.Continuous.InvariantComplement
-import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.AlmostComplex
 
 /-!

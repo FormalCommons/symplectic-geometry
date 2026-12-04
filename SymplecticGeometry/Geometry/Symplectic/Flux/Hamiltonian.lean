@@ -6,18 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Truncate
-public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
-public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Path
 public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
-public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
-import TauCeti.Geometry.Diffeomorphism.Group
-import TauCeti.Geometry.Manifold.MFDeriv.Constancy
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Velocity
-import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 
 /-!
 # Hamiltonians of a diffeotopy on the manifold

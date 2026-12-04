@@ -8,18 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
-public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The Weinstein domain of the complement of a zero set

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Connection
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Stabilizer
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.OfContMDiff
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import TauCeti.Algebra.Order.ToIntervalMod
