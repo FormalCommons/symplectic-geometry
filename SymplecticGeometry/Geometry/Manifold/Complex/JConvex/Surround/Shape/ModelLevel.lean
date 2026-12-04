@@ -89,7 +89,8 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`TauCeti.leviForm_const_add`). It is strictly plurisubharmonic everywhere
   (`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelLevel`). Its only critical
   point is `0`
-  (`SymplecticGeometry.criticalPoints_modelLevel`), where it takes the value `1`
+  (`SymplecticGeometry.criticalPoints_modelLevel`), so its differential vanishes nowhere else
+  (`SymplecticGeometry.fderiv_modelLevel_ne_zero`), and there it takes the value `1`
   (`SymplecticGeometry.modelLevel_zero`), so its zero level is a J-convex level
   (`SymplecticGeometry.isJConvexLevel_modelLevel`).
   Through `SymplecticGeometry.modelLevel_eq`, its Levi form and its margin on bounded sets are
@@ -632,15 +633,13 @@ theorem fderiv_modelLevel_modelDisc_apply_self (x : EuclideanSpace ℝ (Fin k)) 
   rw [fderiv_modelLevel_apply]
   simp [← sq, ← EuclideanSpace.real_norm_sq_eq]
 
-/-- At a point `ι₀ x` of the core with `x ≠ 0`, the differential of the model level does not
-vanish. -/
-theorem fderiv_modelLevel_modelDisc_ne_zero {x : EuclideanSpace ℝ (Fin k)} (hx : x ≠ 0) :
-    fderiv ℝ (modelLevel k m) (modelDisc k m x) ≠ 0 := by
+/-- Away from the origin, the differential of the model level does not vanish. -/
+theorem fderiv_modelLevel_ne_zero {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : p ≠ 0) : fderiv ℝ (modelLevel k m) p ≠ 0 := by
   intro h
-  have h' := fderiv_modelLevel_modelDisc_apply_self (m := m) x
-  rw [h, zero_apply] at h'
-  have : 0 < ‖x‖ := norm_pos_iff.2 hx
-  nlinarith
+  have := mem_criticalPoints_iff_fderiv_eq_zero.2 h
+  rw [criticalPoints_modelLevel] at this
+  exact hp this
 
 /-- **The model of a J-orthogonally attached disc.** The model disc `ι₀ : x ↦ (x, 0)` of
 `ℂᵏ × ℂᵐ` is attached J-orthogonally to the domain `{φ₀ ≤ 0}` of the model level
