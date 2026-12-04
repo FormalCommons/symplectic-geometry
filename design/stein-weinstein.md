@@ -14075,7 +14075,7 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
   with it the frame at the centre, comes before `U`. The rest of
   the argument, and the order of `ε`, `δ''` and `A`, is for 19h.
 - *The frame at the centre.* Given a complex subspace `C` of `E` with
-  `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0))) C`,
+  `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E)) C`,
   the frame `A` of 14d9 is replaced by
   `A'' x (z, w) = A x (z - L w, w)`, for the complex-linear
   `L : ℂᵐ → ℂᵏ` with `A 0 (L w, 0)` the component of `A 0 (0, w)` in the
