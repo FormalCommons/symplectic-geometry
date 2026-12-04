@@ -14263,11 +14263,14 @@ surrounding relative to the germ* below.
    Row 19g gives `φ̃`, strictly plurisubharmonic for `J'` on an open
    `V ⊇ ι '' closedBall 0 1`, equal to `φ` near the boundary sphere and
    on `B'` near `p`, with `φ̃ = φ` and `dCLiouvilleField φ̃ = X` at the
-   points of the disc. Row 18f, with `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on
-   `V`, homotopes the given structure for some `ε > 0`. Its end
-   structure equals the Stein structure of `φ̃` on an open
-   `U' ⊇ ι '' closedBall 0 1`, and the given structure off a compact
-   `C ⊆ V` and on an open `N' ⊆ N` around the sphere and `p`. Of `C`
+   points of the disc. Row 18f in the form of refactor row 18f5, with
+   `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V` together with an open set
+   around the compact `Δ⁻` where `φ̃ = φ` (*(G1), settled by refactor
+   row 18f5*, below, defines `Δ⁻` and makes these choices), homotopes
+   the given structure for some `ε > 0`. Its end structure equals the
+   Stein structure of `φ̃` on an open `U' ⊇ ι '' closedBall 0 1`, and
+   the given structure off a compact `C` in that domain and on an open
+   `N' ⊆ N` around `Δ⁻`, the sphere and `p`. Of `C`
    itself 18f says only that every function of the homotopy maps it into
    the `ε`-thickening of `φ '' (ι '' closedBall 0 1)`; at `t = 0` this
    puts `C` in `{-ε < φ}`. The check of 18f's hypotheses is below.
@@ -14480,10 +14483,13 @@ theorem Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_d
 
 `Y` is the field of the disc read through `ι` (row 18f1 makes `X`
 tangent to it); its zeros lie in `O`, where `φ₀` already has the
-prescribed germ. In step 5, `φ₀` is `φ` on an open set around the
-sphere and `φ p + Q` read through the chart on `B'`, joined by cut-offs
-with disjoint supports, `O` is the union of those two open sets, and
-`L` is a compact neighbourhood, inside `O`, of the sphere and `p`. The
+prescribed germ. In step 5, `φ₀` is `φ` on an open set around
+`Δ⁻ ∪ ι '' (closedBall 0 r₁ \ ball 0 1)` (with `Δ⁻` and `r₁` as in
+*(G1), settled by refactor row 18f5* and *Row 18f's hypotheses for the
+structure of step 5*, below) and `φ p + Q` read through the chart on
+`B'`, joined by cut-offs with disjoint supports, `O` is the union of
+those two open sets, and `L` is a compact neighbourhood, inside `O`, of
+`Δ⁻`, the sphere and `p`. The
 building issue writes the statement with the names that rows 8 and 14a
 give, and keeps its hypotheses. For `F = 0` the disc is `{p}`, which
 lies in `O`, and `φ₀` serves.
@@ -14739,15 +14745,19 @@ isotropic neighbourhood step of row 18f's entry). Expected size: 150
 lines.
 
 *Row 18f's hypotheses for the structure of step 5.* The local structure
-is `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V`; `ω_φ̃` is closed, its field is
-Liouville and gradient-like for `φ̃` (rows 8 and 9).
+is `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on `V` together with an open set
+around `Δ⁻` where `φ̃ = φ`, as *(G1), settled by refactor row 18f5*
+says; `ω_φ̃` is closed, its field is Liouville and gradient-like for `φ̃`
+(rows 8 and 9).
 
 - Near `p` and the boundary sphere: on `B'`, `φ̃ = φ p + Q` read through
   the chart, and `J' = J_p` there since `B' ⊆ W`, so the Stein structure
   of `φ̃` is that of the model, which the given structure equals after
   step 1. Near the sphere, `φ̃ = φ` and `J' = J`, and the given structure
-  is the Stein structure of `φ` there (the lower Stein germ). Both hold
-  on an open `N`, the interior of the compact `L` of row 19g.
+  is the Stein structure of `φ` there (the lower Stein germ). The same
+  holds near `Δ⁻`, which lies in `{φ ≤ 0}`, where `φ̃ = φ` and `J' = J`.
+  These hold on an open `N`, the interior of the compact `L` of row 19g,
+  which contains `Δ⁻`, so `Δ⁻ ∪ {p} ⊆ N`.
 - At the points of the disc: `φ̃ = φ` and `dCLiouvilleField φ̃ = X`, by
   row 19g with `Y` the field `X` read through `ι`.
 - The forms. Row 19g is applied to `x ↦ ι (r₁ • x)` for some `r₁ > 1`
@@ -15030,7 +15040,8 @@ of the lower Stein germ with `a₂ < -3 * ε`,
 `a₂` and `0` of the structure after step 1. It is compact: row 19h2 at
 the level `a₂` gives a disc `ι₂ '' closedBall 0 1` equal to the stable
 set above `a₂`, and `Δ⁻` is its part in `φ ⁻¹' Iic 0`. So `L ⊆ N` must
-hold, which steps 5 and 19g arrange: `φ₀ = φ` on an open set around
+hold, which these choices of step 5 and row 19g, stated there too,
+arrange: `φ₀ = φ` on an open set around
 `Δ⁻ ∪ ι '' (closedBall 0 r₁ \ ball 0 1)` inside the lower Stein germ and
 disjoint from the closure of `B'` (`Δ⁻` lies in `{φ ≤ 0}` and `B'` near
 `p`, where `φ > 0`), the compact `L` of row 19g contains `Δ⁻`, and the
