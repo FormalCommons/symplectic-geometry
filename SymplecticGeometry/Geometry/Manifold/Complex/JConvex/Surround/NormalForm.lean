@@ -208,7 +208,8 @@ theorem exists_complexFrame_mfderiv_ker {φ : M → ℝ} {ι : EuclideanSpace �
   -- two factors; on an open set `S` around the sphere `lam x x₀ ≠ 0`, and a cutoff `χ` supported
   -- in `S` gives a smooth coefficient `c`; the frame is `A x ∘ (id - N x)` for the nilpotent,
   -- complex-linear correction `N x (z, w) = (μ x w • c x • x₀, 0)`.
-  obtain ⟨A, hAs, hAinv, hAI, hAd⟩ := exists_complexFrame_mfderiv hι hιR hdim
+  obtain ⟨A, hAs, hAinv, hAI, hAd⟩ :=
+    exists_complexFrame_mfderiv (ofComplexManifold E M) hι hιR hdim
   -- The differential of `φ` read through the frame, a smooth family of maps `ℂᵏ × ℂᵐ → ℝ`.
   let D (x : EuclideanSpace ℝ (Fin k)) :
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] ℝ :=
