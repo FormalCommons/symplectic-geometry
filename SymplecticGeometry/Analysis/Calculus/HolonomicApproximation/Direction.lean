@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Pi
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
-import SymplecticGeometry.Analysis.Calculus.FDeriv.AddSmulSub
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.ZigZag
 import SymplecticGeometry.Topology.MetricSpace.Thickening
@@ -148,7 +148,9 @@ private theorem glue_estimate {E F : Type*} [NormedAddCommGroup E] [NormedSpace 
     refine ⟨?_, fun w hw ↦ ?_⟩
     · rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hχ₀]
       exact (mul_le_of_le_one_left (norm_nonneg _) hχ₁).trans_lt (hf₀x.trans_le hε₀ε)
-    · refine (norm_fderiv_add_smul_sub_sub_apply_le (G x) (hf x) (hf₀ x) (hχ x) hχ₀ hχ₁ (hL x)
+    · rw [show (fun y ↦ f y + χ y • (f₀ y - f y)) = fun y ↦ AffineMap.lineMap (f y) (f₀ y) (χ y)
+        from funext fun y ↦ by rw [AffineMap.lineMap_apply_module', add_comm]]
+      refine (norm_fderiv_lineMap_sub_apply_le (G x) (hf x) (hf₀ x) (hχ x) hχ₀ hχ₁ (hL x)
         w).trans ?_
       rw [hUf x hxU, sub_self, zero_apply, norm_zero,
         max_eq_right (norm_nonneg _)]
