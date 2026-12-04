@@ -49,16 +49,22 @@ that `φ_{-T}` takes into `W`, `conjugationMap X X' T U _ : U → W` is `x ↦ �
 * `flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h`, so `h` is injective;
 * `image_conjugationMap`: the image of a set `V ⊆ U` is the set of `y` with `φ'_{-T} y`
   and `φ_T (φ'_{-T} y)` defined, the latter in `V`, so that `h` is an open map and
-  (`isOpenEmbedding_conjugationMap`) an open embedding;
+  (`isOpenEmbedding_conjugationMap`) an open embedding.
+
+At each point `x` of `U` at which both flows are defined, whether or not `U` lies in the domain:
+
 * `mfderiv_conjugationMap_apply`: `dhₓ = dφ'_T ∘ dφ_{-T}`, so that
-  (`bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by `TauCeti.bijective_mfderiv_flowOf`.
+  (`bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by `TauCeti.bijective_mfderiv_flowOf`;
+* `mpullback_conjugationMap_apply`: `(h^* β')ₓ` is `β'` at `h x` evaluated through
+  `dφ'_T ∘ dφ_{-T}`.
 
 No completeness of either field is assumed.
 
 Through the chain rule, the pointwise identities become identities of the map `h`, when the
 structures agree over `O`:
 
-* `mfderiv_conjugationMap_apply_self`: `dhₓ (X x) = X' (h x)` when `X' = X` over `O`;
+* `mfderiv_conjugationMap_apply_self`: `dhₓ (X x) = X' (h x)` when `X' = X` over `O`, at each
+  `x ∈ U` in the domain;
 * `mpullback_conjugationMap_of_isLiouvilleVectorField`: `h^* σ' = σ|U` when `σ' = σ` over `O`;
 * `mpullback_conjugationMap_of_interior_eq`: `h^* α' = α|U` for the primitives, when moreover
   `X' = X` over `O`;
@@ -342,22 +348,23 @@ theorem isOpenEmbedding_conjugationMap
   .of_continuous_injective_isOpenMap (contMDiff_conjugationMap le_rfl hX hX' hUR).continuous
     (injective_conjugationMap hX hX' hUR) (isOpenMap_conjugationMap hX hX' hUR)
 
-/-- **The chain rule for the conjugating map.** On an open subset of its domain, the derivative of
+/-- **The chain rule for the conjugating map.** At a point `x` of `U` at which the flow of `X` is
+defined up to time `-T`, and the flow of `X'` at `φ_{-T} x` up to time `T`, the derivative of
 `x ↦ φ'_T (φ_{-T} x)` is the composite of the derivatives of the two flow maps, the tangent spaces
 of `U`, `W` and `M` all being the model space. -/
 theorem mfderiv_conjugationMap_apply
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) (v : TangentSpace I x) :
+    {x : U} (hxT : (-T, (x : M)) ∈ flowDomain X) (hyT : (T, (⟨_, hU x⟩ : W)) ∈ flowDomain X')
+    (v : TangentSpace I x) :
     mfderiv I I (conjugationMap X X' T U hU) x v =
       mfderiv I I (flowOf X' T) ⟨_, hU x⟩ (mfderiv I I (flowOf X (-T)) x v) := by
-  have hR := hUR x.property
   set g : U → W := fun z ↦ ⟨_, hU z⟩
   have hφ : ContMDiffAt I I 1 (flowOf X (-T) ∘ Subtype.val) x :=
-    contMDiffAt_flowOf_comp le_rfl hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hR.1
+    contMDiffAt_flowOf_comp le_rfl hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hxT
   have hg : ContMDiffAt I I 1 g x := (TauCeti.ContMDiffAt.subtypeVal_comp_iff (n := 1) W _ x).1 hφ
   have hφ' : ContMDiffAt I I 1 (flowOf X' T) (g x) :=
-    contMDiffAt_flowOf_comp le_rfl hX' contMDiffAt_const contMDiffAt_id hR.2.2.2
+    contMDiffAt_flowOf_comp le_rfl hX' contMDiffAt_const contMDiffAt_id hyT
   -- The derivative of `g` is that of `φ_{-T}`, as `Subtype.val ∘ g = φ_{-T} ∘ Subtype.val`.
   have hdg : mfderiv I I g x v = mfderiv I I (flowOf X (-T)) x v :=
     Manifold.mfderiv_apply_of_subtype_val_comp_eq (I' := I) (f := g) (A := flowOf X (-T)) rfl v
@@ -365,19 +372,34 @@ theorem mfderiv_conjugationMap_apply
   rw [hh, mfderiv_comp_apply (I' := I) x (hφ'.mdifferentiableAt one_ne_zero)
     (hg.mdifferentiableAt one_ne_zero) v, hdg]
 
-/-- The derivative of the conjugating map is bijective at every point of an open subset of its
-domain. -/
+/-- The derivative of the conjugating map is bijective at a point `x` of `U` at which the flow of
+`X` is defined up to time `-T`, and the flow of `X'` at `φ_{-T} x` up to time `T`. -/
 theorem bijective_mfderiv_conjugationMap
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) :
+    {x : U} (hxT : (-T, (x : M)) ∈ flowDomain X) (hyT : (T, (⟨_, hU x⟩ : W)) ∈ flowDomain X') :
     Function.Bijective (mfderiv I I (conjugationMap X X' T U hU) x) := by
-  have hR := hUR x.property
   have h : ⇑(mfderiv I I (conjugationMap X X' T U hU) x) =
       ⇑(mfderiv I I (flowOf X' T) ⟨_, hU x⟩) ∘ ⇑(mfderiv I I (flowOf X (-T)) x) :=
-    funext (mfderiv_conjugationMap_apply hX hX' hUR x)
+    funext (mfderiv_conjugationMap_apply hX hX' hxT hyT)
   rw [h]
-  exact (bijective_mfderiv_flowOf hX' hR.2.2.2).comp (bijective_mfderiv_flowOf hX hR.1)
+  exact (bijective_mfderiv_flowOf hX' hyT).comp (bijective_mfderiv_flowOf hX hxT)
+
+/-- **The pullback by the conjugating map at a point.** At a point `x` of `U` at which the flow of
+`X` is defined up to time `-T`, and the flow of `X'` at `φ_{-T} x` up to time `T`, the pullback
+of a `k`-form `β'` on `W` by the conjugating map is, at `x`, the form `β'` at `φ'_T (φ_{-T} x)`
+evaluated on the images of the vectors under `dφ'_T ∘ dφ_{-T}`. -/
+theorem mpullback_conjugationMap_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {k : ℕ} (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (β' : RoughForm I W F k) {x : U} (hxT : (-T, (x : M)) ∈ flowDomain X)
+    (hyT : (T, (⟨_, hU x⟩ : W)) ∈ flowDomain X') (v : Fin k → TangentSpace I x) :
+    mpullback I I (conjugationMap X X' T U hU) β' x v =
+      β' (flowOf X' T ⟨_, hU x⟩)
+        (fun i ↦ mfderiv I I (flowOf X' T) ⟨_, hU x⟩ (mfderiv I I (flowOf X (-T)) x (v i))) := by
+  rw [mpullback_apply]
+  simp only [mfderiv_conjugationMap_apply hX hX' hxT hyT]
+  rw [conjugationMap_def]
 
 end Embedding
 
@@ -391,20 +413,19 @@ section Field
 
 variable [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
 
-/-- **The conjugating map carries one field to the other.** On an open subset `U` of the domain
-of the conjugating map `h` for `O`, if `X' = X` over `O`, then `dhₓ (X x) = X' (h x)` for every
-`x ∈ U`. -/
+/-- **The conjugating map carries one field to the other.** If `X' = X` over `O`, then
+`dhₓ (X x) = X' (h x)` at every point `x` of `U` that lies in the domain of the conjugating map `h`
+for `O`. -/
 theorem mfderiv_conjugationMap_apply_self [CompleteSpace E]
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T)
-    (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) (x : U) :
+    (hXX' : ∀ y : W, (y : M) ∈ O → X' y = X y) {x : U}
+    (hx : (x : M) ∈ conjugationDomain X X' O T) :
     mfderiv I I (conjugationMap X X' T U hU) x (X x) = X' (conjugationMap X X' T U hU x) := by
-  have hR := hUR x.property
-  refine (mfderiv_conjugationMap_apply hX hX' hUR x (X x)).trans ?_
+  refine (mfderiv_conjugationMap_apply (hU := hU) hX hX' hx.1 hx.2.2.2 (X x)).trans ?_
   rw [conjugationMap_def]
-  exact mfderiv_flowOf_mfderiv_flowOf_neg_apply_self hX hX' hR.1 (hU x) hR.2.2.2
-    (hXX' _ hR.2.1)
+  exact mfderiv_flowOf_mfderiv_flowOf_neg_apply_self hX hX' hx.1 (hU x) hx.2.2.2
+    (hXX' _ hx.2.1)
 
 /-- **The conjugating map is the identity where the backward orbit stays where the fields
 agree.** Let `O` be open, with `X' = X` over `O`. If the flow of `X` is defined at `x ∈ U` up to
@@ -454,9 +475,8 @@ theorem mpullback_conjugationMap_of_isLiouvilleVectorField
   funext x
   ext v
   have hR := hUR x.property
-  rw [mpullback_apply, mpullback_apply]
-  simp only [mfderiv_conjugationMap_apply hX hX' hUR, Manifold.mfderiv_subtype_val_apply]
-  rw [conjugationMap_def]
+  rw [mpullback_conjugationMap_apply (hU := hU) hX hX' _ hR.1 hR.2.2.2, mpullback_apply]
+  simp only [Manifold.mfderiv_subtype_val_apply]
   exact hXσ.apply_mfderiv_flowOf_mfderiv_flowOf_neg hX hX' hσ hσ' hX'σ' hR.1 (hU x) hR.2.2.2
     (hσσ' _ hR.2.1) v
 
@@ -482,9 +502,8 @@ theorem mpullback_conjugationMap_of_interior_eq
   funext x
   ext v
   have hR := hUR x.property
-  rw [mpullback_apply, mpullback_apply]
-  simp only [mfderiv_conjugationMap_apply hX hX' hUR, Manifold.mfderiv_subtype_val_apply]
-  rw [conjugationMap_def]
+  rw [mpullback_conjugationMap_apply (hU := hU) hX hX' _ hR.1 hR.2.2.2, mpullback_apply]
+  simp only [Manifold.mfderiv_subtype_val_apply]
   exact apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq hX hX' hα hα' hdα hdα' hXα hX'α'
     hR.1 (hU x) hR.2.2.2 (hσσ' _ hR.2.1) (hXX' _ hR.2.1) v
 
