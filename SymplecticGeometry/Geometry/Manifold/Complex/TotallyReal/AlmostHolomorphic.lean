@@ -18,7 +18,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.TaylorExtension
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
+import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
