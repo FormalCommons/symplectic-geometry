@@ -37,8 +37,8 @@ continuity of composition in the weak Whitney topology concludes.
 * `Bundle.Trivialization.frameCoordinates_continuousLinearMap_apply`: the frame coefficient of a
   section of `Hom(V, W)`, in the trivialization induced by trivializations of `V` and `W`,
   applied to a vector.
-* `ContMDiffSection.totalSpaceMap`, with `ContMDiffSection.totalSpaceMap_apply`, and its unbundled
-  form `ContMDiffSection.contMDiff_totalSpace_apply`
+* `ContMDiffSection.contMDiff_totalSpace_apply`: the fibrewise action of `A` is `C^n`
+* `ContMDiffSection.totalSpaceMap`, with `ContMDiffSection.totalSpaceMap_apply`
 * `ContMDiffSection.applyLinearMap`: the `𝕜`-linear map `s ↦ (x ↦ A x (s x))` from sections of
   `V` to sections of `W`, with `ContMDiffSection.applyLinearMap_apply` and
   `ContMDiffSection.tsupport_applyLinearMap_subset`
@@ -91,13 +91,20 @@ end Bundle.Trivialization
 
 namespace ContMDiffSection
 
+omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
+/-- A section `A` of `Hom(V, W)` applied fibrewise, `v ↦ ⟨v.proj, A v.proj v.snd⟩`, is a `C^n` map
+from the total space of `V` to that of `W`. -/
+theorem contMDiff_totalSpace_apply (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
+    ContMDiff (I.prod 𝓘(𝕜, F₁)) (I.prod 𝓘(𝕜, F₂)) n
+      (fun v : TotalSpace F₁ V ↦ (⟨v.proj, A v.proj v.snd⟩ : TotalSpace F₂ W)) :=
+  (A.contMDiff.comp (contMDiff_proj V)).clm_bundle_apply contMDiff_id
+
 omit [IsManifold I n M] in
 /-- A section `A` of `Hom(V, W)`, as the `C^n` map `v ↦ ⟨v.proj, A v.proj v.snd⟩` from the total
 space of `V` to that of `W`. -/
 noncomputable def totalSpaceMap (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
     C^n⟮I.prod 𝓘(𝕜, F₁), TotalSpace F₁ V; I.prod 𝓘(𝕜, F₂), TotalSpace F₂ W⟯ :=
-  ⟨fun v ↦ ⟨v.proj, A v.proj v.snd⟩,
-    (A.contMDiff.comp (contMDiff_proj V)).clm_bundle_apply contMDiff_id⟩
+  ⟨fun v ↦ ⟨v.proj, A v.proj v.snd⟩, A.contMDiff_totalSpace_apply⟩
 
 omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
 /-- The map of total spaces of a section `A` of `Hom(V, W)` sends `v` to `A v` in the fibre of
@@ -108,16 +115,6 @@ theorem totalSpaceMap_apply (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x
   (rfl)
 
 omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
-/-- A section `A` of `Hom(V, W)` applied fibrewise, `v ↦ ⟨v.proj, A v.proj v.snd⟩`, is a `C^n` map
-from the total space of `V` to that of `W`: the unbundled form of `A.totalSpaceMap`. -/
-theorem contMDiff_totalSpace_apply (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
-    ContMDiff (I.prod 𝓘(𝕜, F₁)) (I.prod 𝓘(𝕜, F₂)) n
-      (fun v : TotalSpace F₁ V ↦ (⟨v.proj, A v.proj v.snd⟩ : TotalSpace F₂ W)) := by
-  convert A.totalSpaceMap.contMDiff using 1
-  funext v
-  rw [totalSpaceMap_apply]
-
-omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
 /-- A section `A` of `Hom(V, W)` acts on sections of `V`: the `𝕜`-linear map sending a section
 `s` of `V` to the section `x ↦ A x (s x)` of `W`. It is Tau Ceti's `ContMDiffSection.mapLinearMap`
 for the fibre maps `A x`. -/
@@ -126,6 +123,7 @@ noncomputable def applyLinearMap (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x �
   mapLinearMap (fun x ↦ (A x : V x →ₗ[𝕜] W x)) A.contMDiff_totalSpace_apply
 
 omit [ContMDiffVectorBundle n F₁ V I] [ContMDiffVectorBundle n F₂ W I] [IsManifold I n M] in
+/-- `A.applyLinearMap` is Tau Ceti's `ContMDiffSection.mapLinearMap` for the fibre maps of `A`. -/
 theorem applyLinearMap_def (A : Cₛ^n⟮I; F₁ →L[𝕜] F₂, fun x ↦ V x →L[𝕜] W x⟯) :
     A.applyLinearMap =
       mapLinearMap (fun x ↦ (A x : V x →ₗ[𝕜] W x)) A.contMDiff_totalSpace_apply :=
