@@ -76,7 +76,7 @@ Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.chartPushforward`, smooth by
 The fifth result supplies the total reality that the third asks for, along the immersion. Take
 any chart at `z` and the complex tangent coordinate change `T` from it to the chart at `ι y`,
 as in the third result. The kernel of `n ∘ T` is the preimage under `T` of the image of `dι`
-(`Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`), that is the
+(`Manifold.IsImmersionAtOfComplement.normalMap_eq_zero_iff`), that is the
 image of `dι` under the reverse coordinate change. That map is injective and complex linear,
 and `J` is multiplication by `i`, so Tau Ceti's `TauCeti.IsTotallyReal.map` carries total
 reality of the image of `dι` for `J` to total reality of the kernel for `i`.
@@ -306,10 +306,8 @@ private theorem exists_contDiffOn_normalVector_covector
     {Y : F → F} (hY : ContDiff ℝ ∞ Y) (φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) :
     ∃ V : F → F', ∃ β : F → E →L[ℝ] ℝ, ContDiffOn ℝ ∞ V h.domChart.target ∧
       ContDiffOn ℝ ∞ β h.domChart.target ∧ ∀ y ∈ h.domChart.source,
-        V (h.domChart y) =
-          (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
-            ((ofComplexManifold E M).toEndomorphism (ι y)
-              (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))))).2 ∧
+        V (h.domChart y) = h.normalMap (ι y)
+          ((ofComplexManifold E M).toEndomorphism (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))) ∧
         ∀ a : TangentSpace 𝓘(ℝ, E) (ι y),
           β (h.domChart y) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y) a) =
             mvfderiv 𝓘(ℝ, E) φ₁ (ι y) a -
@@ -400,7 +398,7 @@ private theorem exists_contDiffOn_normalVector_covector
       Jc (Φ (ι y)) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) u) =
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) (Jx (ι y) u) :=
     (ofComplexManifold E M).chartPushforward_apply_mfderiv Φ hp u
-  refine ⟨by simp only; rw [hzy, hDy, hJy], fun a ↦ ?_⟩
+  refine ⟨by rw [h.normalMap_apply, ← hΦ]; simp only; rw [hzy, hDy, hJy], fun a ↦ ?_⟩
   have e1 : θ (Φ (ι y)) (fun _ ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) a) =
       mvfderiv 𝓘(ℝ, E) φ₁ (ι y) a := by
     have h1 := hform α₁.val hp ![a]
@@ -438,33 +436,28 @@ private theorem apply_mfderiv_eq_apply_mfderiv_neg_of_snd_eq
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (ι y)
             ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y), (ofComplexManifold E M).toEndomorphism (ι y) a])
     {w X : TangentSpace 𝓘(ℝ, E) (ι y)}
-    (hX : (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y) X)).2 =
-      (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
-        ((ofComplexManifold E M).toEndomorphism (ι y) w))).2) :
+    (hX : h.normalMap (ι y) X =
+      h.normalMap (ι y) ((ofComplexManifold E M).toEndomorphism (ι y) w)) :
     β₀ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y) w) =
       β₀ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
         (-(ofComplexManifold E M).toEndomorphism (ι y) X)) := by
   set Jx := (ofComplexManifold E M).toEndomorphism
   set dψ := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
-  -- `α = β₀ ∘ dψ` and `n = (h.equiv⁻¹ ∘ dψ) (·) |>.2`, as linear maps on the tangent space.
+  -- `α = β₀ ∘ dψ`, as a linear map on the tangent space.
   obtain ⟨α, hα⟩ : ∃ α : TangentSpace 𝓘(ℝ, E) (ι y) →ₗ[ℝ] ℝ, ∀ a, α a = β₀ (dψ a) :=
     ⟨(β₀.comp dψ).toLinearMap, fun a ↦ ContinuousLinearMap.comp_apply _ _ a⟩
-  obtain ⟨n, hn⟩ : ∃ n : TangentSpace 𝓘(ℝ, E) (ι y) →ₗ[ℝ] F',
-      ∀ a, n a = (h.equiv.symm (dψ a)).2 :=
-    ⟨(LinearMap.snd ℝ F F').comp ((h.equiv.symm : E →L[ℝ] F × F').toLinearMap.comp
-      dψ.toLinearMap), fun a ↦ rfl⟩
-  have hkey := LinearMap.apply_eq_apply_neg_of_map_eq (J := (Jx (ι y)).toLinearMap) (n := n)
+  have hkey := LinearMap.apply_eq_apply_neg_of_map_eq (J := (Jx (ι y)).toLinearMap)
+    (n := (h.normalMap (ι y)).toLinearMap)
     (α := α) (w := w) (X := X) (LinearMap.ext fun a ↦ by simp [Jx]) (fun k hk ↦ by
-      -- The kernel of `n` is the range of `dι`, where `α ∘ J` vanishes.
-      obtain ⟨r, rfl⟩ := LinearMap.mem_range.1
-        ((h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy k).1 ((hn k).symm.trans hk))
+      -- The kernel of the normal map is the range of `dι`, where `α ∘ J` vanishes.
+      obtain ⟨r, rfl⟩ := LinearMap.mem_range.1 ((h.normalMap_eq_zero_iff (by simp) hy k).1 hk)
       simp only [ContinuousLinearMap.coe_coe]
       rw [hα, hβ, hφ r, zero_sub, neg_eq_zero]
       have h1 := hω (Y y) (-r)
       rw [map_neg, SmoothBundleForm.eval₂_apply] at h1
       rwa [show Jx (ι y) (Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y r)) =
         -mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y r by simp [Jx]])
-    (by rw [hn, hn, hX, ContinuousLinearMap.coe_coe])
+    (by simpa only [ContinuousLinearMap.coe_coe] using hX)
   rwa [ContinuousLinearMap.coe_coe, hα, hα] at hkey
 
 /-- **A smooth choice of the normal data along a slice.** Let `ι : F → M` be a smooth map that is
@@ -501,7 +494,6 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
                 (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (ι y)
                 ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y),
                   (ofComplexManifold E M).toEndomorphism (ι y) w] := by
-  simp only [h.tangentialCoord_def, h.normalMap_apply]
   obtain ⟨V, β, hV, hβ, hVβ⟩ := exists_contDiffOn_normalVector_covector h hY φ₁
   set c := h.codChart
   set e := h.domChart
@@ -514,7 +506,7 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
     (c.coe_toPartialDiffeomorphOfMemMaximalAtlas hc).trans c.extend_coe.symm
   have hΦs : Φ.source = c.source := c.toPartialDiffeomorphOfMemMaximalAtlas_source hc
   have hVβ' := hVβ
-  rw [← hΦ] at hVβ ⊢
+  rw [← hΦ] at hVβ
   -- The covector `Γ s = α ∘ (-J) ∘ dΦ⁻¹ ∘ L (0, ·)`, with `J` read in `Φ`.
   set Jc := (ofComplexManifold E M).chartPushforward Φ.toOpenPartialHomeomorph
   have hJc : ContDiffOn ℝ ∞ Jc Φ.target :=
@@ -530,14 +522,6 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
   -- Pointwise identities over the source of `e`.
   have hpy {y : F} (hy : y ∈ e.source) : ι y ∈ Φ.source :=
     hΦs ▸ h.source_subset_preimage_source hy
-  have hsy {y : F} (hy : y ∈ e.source) : (L.symm (Φ (ι y))).1 = e y := by
-    rw [hΦ, h.equiv_symm_codChart_extend_apply hy, heE]
-  -- In `Φ`, the range of `dι` at `y` is the kernel of `n = (L⁻¹ ∘ dΦ) (·) |>.2`.
-  have hrange {y : F} (hy : y ∈ e.source) (a : TangentSpace 𝓘(ℝ, E) (ι y)) :
-      a ∈ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y).toLinearMap ↔
-        (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) a)).2 = 0 := by
-    rw [hΦ]
-    exact (h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy a).symm
   -- The open set `U`, where `V ≠ 0` on the target of `e`.
   set U := e.target ∩ V ⁻¹' {0}ᶜ
   have hUo : IsOpen U :=
@@ -551,21 +535,21 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
     rw [(hVβ x₀ hx₀).1]
     intro h0
     have h3 := hιJ.apply_eq_zero_of_mem_of_apply_mem (LinearMap.mem_range.2 ⟨Y x₀, rfl⟩)
-      ((hrange hx₀ _).2 h0)
+      ((h.normalMap_eq_zero_iff (by simp) hx₀ _).1 h0)
     rw [ContinuousLinearMap.coe_coe, toEndomorphism_ofComplexManifold_apply] at h3
     exact (smul_eq_zero (M := E).1 h3).elim Complex.I_ne_zero hv₀
   have hx₀U : e x₀ ∈ U := ⟨e.map_source hx₀, hV₀⟩
-  refine ⟨U, hUo, (hsy hx₀).symm ▸ hx₀U, Γ, V, (hβ.clm_comp hA).mono Set.inter_subset_left,
-    hV.mono Set.inter_subset_left, fun s hs ↦ hs.2, ?_⟩
+  refine ⟨U, hUo, by rwa [h.tangentialCoord_eq_domChart_extend hx₀, heE], Γ, V,
+    (hβ.clm_comp hA).mono Set.inter_subset_left, hV.mono Set.inter_subset_left, fun s hs ↦ hs.2, ?_⟩
   have hω := eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero hι hφ₁J
   have hUn : ∀ᶠ y in 𝓝 x₀, e y ∈ U :=
     (e.continuousAt hx₀).preimage_mem_nhds (hUo.mem_nhds hx₀U)
   filter_upwards [hω, hφ₁J, e.open_source.mem_nhds hx₀, hUn] with y hωy hφy hy hyU
   have hp := hpy hy
-  rw [hsy hy]
-  refine ⟨hyU, (hVβ y hy).1, (hrange hy _).1 (LinearMap.mem_range.2 ⟨Y y, rfl⟩), fun w ↦ ?_⟩
+  rw [h.tangentialCoord_eq_domChart_extend hy, heE]
+  refine ⟨hyU, (hVβ y hy).1, h.normalMap_mfderiv_apply (by simp) hy _, fun w ↦ ?_⟩
   -- `X = dΦ⁻¹ (L (0, u))` lifts `u = n (J w)`.
-  set u := (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) (Jx (ι y) w))).2
+  set u := h.normalMap (ι y) (Jx (ι y) w)
   set X : TangentSpace 𝓘(ℝ, E) (ι y) := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.symm (Φ (ι y)) (L (0, u))
   have hX : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ (ι y) X = L (0, u) := by
     have h1 := Φ.mfderiv_apply_mfderiv_symm_apply (by simp) (Φ.map_source hp) (L (0, u))
@@ -580,7 +564,8 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
     exact (map_neg _ _).symm
   -- `α w = α (-J X)` for `α = dφ₁ - ω_φ₁(v, J ·)`, which is `Γ (e y) u`.
   have hkey := apply_mfderiv_eq_apply_mfderiv_neg_of_snd_eq h hy hφy hωy (hVβ' y hy).2
-    (w := w) (X := X) (by rw [← hΦ, hX, ContinuousLinearEquiv.symm_apply_apply])
+    (w := w) (X := X)
+    (by rw [h.normalMap_apply, ← hΦ, hX, ContinuousLinearEquiv.symm_apply_apply])
   rw [← hΦ] at hkey
   rw [← (hVβ y hy).2 w, hkey]
   simp only [Γ, ContinuousLinearMap.comp_apply]
@@ -681,7 +666,6 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
           (Γ (h.tangentialCoord (ι y))) R (h.normalMap (ι y) a)
           (h.normalMap (ι y) b)) →
       IsManifoldStrictlyPlurisubharmonicAt E (φ₁ + q) (ι y) := by
-  simp only [h.tangentialCoord_def, h.normalMap_apply] at hdata ⊢
   have : FiniteDimensional ℝ F :=
     finiteDimensional_of_injective_mfderiv (h.mfderiv_injective (by simp))
   set c := h.codChart
@@ -695,25 +679,19 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
   have hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp) h.codChart_mem_maximalAtlas
   have heE : (e.extend 𝓘(ℝ, F) : F → F) = e := by simp
-  -- The tangential coordinate `s`, its continuity, and the point of `F` over `p`.
-  set s : M → F := fun p ↦ (L.symm (c.extend 𝓘(ℝ, E) p)).1
-  have hsy {y : F} (hy : y ∈ e.source) : s (ι y) = e y := by
-    simp only [s]
-    rw [h.equiv_symm_codChart_extend_apply hy, heE]
-  have hsc {p : M} (hp : p ∈ c.source) : ContinuousAt s p :=
-    continuous_fst.continuousAt.comp (L.symm.continuous.continuousAt.comp
-      (c.continuousAt_extend (I := 𝓘(ℝ, E)) hp))
-  set yOf : M → F := fun p ↦ e.symm (s p)
+  -- The point of `F` over `p`, through the tangential coordinate.
+  have hsc {p : M} (hp : p ∈ c.source) : ContinuousAt h.tangentialCoord p :=
+    h.continuousOn_tangentialCoord.continuousAt (c.open_source.mem_nhds hp)
+  set yOf : M → F := fun p ↦ e.symm (h.tangentialCoord p)
   have hyOf {y : F} (hy : y ∈ e.source) : yOf (ι y) = y := by
     simp only [yOf]
-    rw [hsy hy, e.left_inv hy]
+    rw [h.tangentialCoord_eq_domChart_extend hy, heE, e.left_inv hy]
   -- The data on `F`, read in the chart at `z = ι x₀` through the complex coordinate changes.
-  set N : F → E →L[ℝ] G := fun y ↦ (ContinuousLinearMap.snd ℝ F G).comp
-    ((L.symm : E →L[ℝ] F × G).comp ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c.extend 𝓘(ℝ, E)) (ι y)).comp
-      ((tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)).restrictScalars ℝ)))
+  set N : F → E →L[ℝ] G := fun y ↦
+    (h.normalMap (ι y)).comp ((tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)).restrictScalars ℝ)
   set vF : F → E := fun y ↦
     tangentCoordChange 𝓘(ℂ, E) (ι y) z (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))
-  set γF : F → G →L[ℝ] ℝ := fun y ↦ Γ (s (ι y))
+  set γF : F → G →L[ℝ] ℝ := fun y ↦ Γ (h.tangentialCoord (ι y))
   have hN {y : F} (hy : y ∈ e.source) (hz : ι y ∈ (chartAt E z).source) :
       ContinuousAt N y := by
     have h1 := ((continuousOn_mvfderiv_extend_comp_tangentCoordChange_restrictScalars ℝ (𝕜' := ℂ)
@@ -723,14 +701,22 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
       ((continuousAt_const (y := (L.symm : E →L[ℝ] F × G))).clm_comp h1)).congr ?_
     filter_upwards with y'
     ext a
+    simp only [N, Function.comp_apply]
+    refine Eq.trans ?_ (ContinuousLinearMap.comp_apply _ _ _).symm
+    rw [h.normalMap_apply]
     -- `d%` is `mfderiv` into `E`.
     exact congrArg (fun b ↦ (L.symm b).2) (mvfderiv_apply_eq_mfderiv_apply _ _ _)
   have hvF {y : F} (hy : y ∈ e.source) (hz : ι y ∈ (chartAt E z).source) : ContinuousAt vF y :=
     continuousAt_tangentCoordChange_mfderiv_apply ℝ (hι hy) hY.continuousAt hz
-  have hγF {y : F} (hy : y ∈ e.source) (hU' : s (ι y) ∈ U) : ContinuousAt γF y :=
-    (hΓ.continuousAt (hU.mem_nhds hU')).comp (f := s ∘ ι)
+  have hγF {y : F} (hy : y ∈ e.source) (hU' : h.tangentialCoord (ι y) ∈ U) :
+      ContinuousAt γF y :=
+    (hΓ.continuousAt (hU.mem_nhds hU')).comp (f := h.tangentialCoord ∘ ι)
       ((hsc (h.source_subset_preimage_source hy)).comp (hι hy).continuousAt)
   -- `T⁻¹` followed by `T`, and `N` on `i • vF`.
+  have hTr (y : F) (b : E) :
+      (tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)).restrictScalars ℝ b =
+        tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y) b :=
+    congrFun (ContinuousLinearMap.coe_restrictScalars' _) b
   have hTT {y : F} (hz : ι y ∈ (chartAt E z).source) (b : E) :
       tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y) (tangentCoordChange 𝓘(ℂ, E) (ι y) z (ι y) b) = b :=
     tangentCoordChange_tangentCoordChange (mem_extChartAt_source (ι y))
@@ -739,12 +725,14 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
       tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y) (vF y) = mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y) :=
     hTT hz _
   have hNJ {y : F} (hz : ι y ∈ (chartAt E z).source) :
-      N y (Complex.I • vF y) = (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c.extend 𝓘(ℝ, E)) (ι y)
-        (Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))))).2 := by
+      N y (Complex.I • vF y) =
+        h.normalMap (ι y) (Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))) := by
     have h1 : tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y) (Complex.I • vF y) =
         Jx (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)) := by
       rw [map_smul, hvy hz, toEndomorphism_ofComplexManifold_apply]
-    exact congrArg (fun b ↦ (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c.extend 𝓘(ℝ, E)) (ι y) b)).2) h1
+    simp only [N]
+    refine (ContinuousLinearMap.comp_apply _ _ _).trans ?_
+    exact congrArg (h.normalMap (ι y)) ((hTr y _).trans h1)
   -- The conditions near `x₀`, on a closed ball of radius `r`.
   have hTR := ((ofComplexManifold E M).toContMDiff 0).eventually_isTotallyReal_range_mfderiv
     ((hι h.mem_domChart_source).of_le (by simp)) (h.mfderiv_injective (by simp))
@@ -778,8 +766,10 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
   have hyOfc : ContinuousOn yOf K := by
     rintro _ ⟨y, hy, rfl⟩
     have hy' := (hP hy).1
-    exact ((e.continuousAt_symm (by rw [hsy hy']; exact e.map_source hy')).comp
-      (hsc (hcy hy'))).continuousWithinAt
+    have hs : h.tangentialCoord (ι y) ∈ e.target := by
+      rw [h.tangentialCoord_eq_domChart_extend hy', heE]
+      exact e.map_source hy'
+    exact ((e.continuousAt_symm hs).comp (hsc (hcy hy'))).continuousWithinAt
   have hmaps : Set.MapsTo yOf K (Metric.closedBall x₀ r) := by
     rintro _ ⟨y, hy, rfl⟩
     rwa [hyOf (hP hy).1]
@@ -788,23 +778,21 @@ theorem eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hye, hyz, -, hTRy, -⟩ := hP hy
     rw [hyOf hye]
-    have hTR' := h.isTotallyReal_ker_normalMap_comp hye hyz hTRy
-    rwa [normalMap_def] at hTR'
+    exact h.isTotallyReal_ker_normalMap_comp hye hyz hTRy
   have hv : ∀ p ∈ K, vF (yOf p) ∈ LinearMap.ker (N (yOf p) : E →ₗ[ℝ] G) ∧ vF (yOf p) ≠ 0 := by
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hye, hyz, ⟨hsU, hVy, hnv, -⟩, -, -⟩ := hP hy
     rw [hyOf hye]
     refine ⟨LinearMap.mem_ker.2 ?_, fun h0 ↦ hV0 _ hsU ?_⟩
     · -- `N y (vF y)` is the normal map at `ι y` applied to `T (T⁻¹ v_y) = v_y`.
-      exact (congrArg (fun b ↦ (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (c.extend 𝓘(ℝ, E)) (ι y) b)).2)
-        (hvy hyz)).trans hnv
+      simp only [N, ContinuousLinearMap.coe_coe]
+      refine (ContinuousLinearMap.comp_apply _ _ _).trans ?_
+      exact (congrArg (h.normalMap (ι y)) ((hTr y _).trans (hvy hyz))).trans hnv
     · have h1 := hTT hyz (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))
       rw [show tangentCoordChange 𝓘(ℂ, E) (ι y) z (ι y)
         (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)) = 0 from h0, map_zero] at h1
       have hv0 : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y) = 0 := h1.symm
       rw [hVy, hv0, map_zero, map_zero]
-      -- The zero tangent vector at `ψ (ι y)` is the zero of `E`.
-      exact congrArg Prod.snd (map_zero L.symm)
   have hline : ∀ p ∈ K, 0 <
       (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val p
