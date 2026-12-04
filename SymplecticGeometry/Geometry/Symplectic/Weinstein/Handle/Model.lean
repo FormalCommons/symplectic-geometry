@@ -49,6 +49,9 @@ and the triple is a Weinstein structure.
   is `(x + i y, w) ↦ (e^{-t} x + i e^{2t} y, e^{t/2} w)`. The right side is an integral curve
   through `(x + i y, w)`, so it is the flow by uniqueness of integral curves
   (`ContinuousLinearMap.flow_eq_of_isMIntegralCurve`).
+* `SymplecticGeometry.shape_fst_modelHandleField_flow`,
+  `SymplecticGeometry.shape_snd_modelHandleField_flow`: along it the shape coordinate
+  `s = |x|²` contracts and `t = |y|² + |w|²` expands.
 * `SymplecticGeometry.isLiouvilleVectorField_modelHandleField`: the handle field is a Liouville
   field of the constant product form. On each complex line of the first factor the field is
   `diag (-1, 2)`, of trace `1`, and on the second factor it is `1 / 2`, so that
@@ -368,6 +371,31 @@ theorem modelHandleField_flow_modelDisc (t : ℝ) (x : EuclideanSpace ℝ (Fin k
     (modelHandleField k m).flow t (modelDisc k m x) = modelDisc k m (Real.exp (-t) • x) := by
   rw [modelHandleField_flow_apply]
   ext j <;> simp
+
+/-- Along the flow of the handle field the shape coordinate `s = |x|²` contracts:
+`s (φ_t q) = e^{-t}² s q`. -/
+theorem shape_fst_modelHandleField_flow (t : ℝ)
+    (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (shape ((modelHandleField k m).flow t q)).1 = Real.exp (-t) ^ 2 * (shape q).1 := by
+  rw [shape_fst, shape_fst, modelHandleField_flow_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im]
+  ring
+
+/-- Along the flow of the handle field the shape coordinate `t = |y|² + |w|²` expands:
+`t (φ_s q) = e^{2s}² |y|² + e^{s/2}² |w|²`. -/
+theorem shape_snd_modelHandleField_flow (t : ℝ)
+    (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (shape ((modelHandleField k m).flow t q)).2 =
+      Real.exp (2 * t) ^ 2 * ∑ j, (q.1 j).im ^ 2 + Real.exp (t / 2) ^ 2 * ‖q.2‖ ^ 2 := by
+  rw [shape_snd, modelHandleField_flow_apply, Finset.mul_sum, norm_smul, Real.norm_of_nonneg
+    (Real.exp_pos _).le, mul_pow]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+    Complex.ofReal_re, Complex.I_re, Complex.I_im]
+  ring
 
 /-- **Stable subspaces of block-diagonal fields on the handle.** For `A B : ℝᵏ →L[ℝ] ℝᵏ` with
 `B.stableSubspace = ⊥`, the field on `ℂᵏ × ℂᵐ` that is `A ⊕ B ⊕ ½ I` in the real coordinates

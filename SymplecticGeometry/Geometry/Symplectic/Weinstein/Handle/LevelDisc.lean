@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
@@ -16,6 +17,9 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Normalize
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Radial
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Analysis.Normed.Group.Prod
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Dynamics.Flow.Stable
 
 /-!
@@ -86,6 +90,26 @@ A point `y ≠ p` of the stable set with `c ≤ f y` then flows forwards into th
 on or above the level `c` is the image of the closed unit ball. Putting everything together
 gives `IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq`.
 
+That hypothesis holds where the structure is the point model near `p`: when a map
+`j : ℂᵏ × ℂᵐ → M` sends the handle field `modelHandleField k m` to `X` near `0`, with
+`f ∘ j = f p + modelHandle k m a b` there, `0 < a` and `0 < b`, and `j` maps the
+neighbourhoods of `0` to neighbourhoods of `p`. Write a point as
+`(x + i y, w)`, with shape coordinates `s = |x|²` and `t = |y|² + |w|²`. While the linear orbit of
+a point `w₀` stays in a ball `ball 0 δ` where `j` is the model, the flow moves `j w₀` along
+`j` of that orbit (`ContinuousLinearMap.globalFlow_apply_eq_apply_flow`), on which `s` contracts
+and `t` grows at least like `e^{τ}` (`shape_fst_modelHandleField_flow`,
+`shape_snd_modelHandleField_flow`). So if `t ≠ 0` at a point
+`w₀` close to `0`, the orbit first reaches the sphere of radius `δ / 2` at a time where `s` is
+still small and `t` is not, where `modelHandle k m a b > 0` and `f > f p`; a point of the stable
+set has no such time (`IsWeinsteinStructure.apply_le_of_mem_stableSet`). Hence the stable points
+near `p` are `j` of points with `t = 0`, which are those of the real core `modelDisc k m`
+(`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mem_stableSet`). This is the argument
+of the library's `TauCeti.MorseChart.unstableSet_inter_lt_subset_descendingCell`
+(`Morse/UnstableSet.lean`), there for the unstable set and a Morse chart. A chart `e` of `M`
+and `L : E ≃L[ℝ] ℂᵏ × ℂᵐ` in which the coordinate field of `X` and the function `f` are the
+model near `e p` give the case `j w = e.symm (e p + L⁻¹ w)`
+(`IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`).
+
 Following the orbits through a sphere of a radial chart up to a level, for a time given by the
 crossing time and smooth by the implicit function theorem, is how the library's
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
@@ -132,6 +156,10 @@ extended radially.
   a smooth embedding `ι` of `F` with `ι 0 = p`, `f (ι x) = f p + (c - f p) * ‖x‖ ^ 2` near the
   closed unit ball, `f` strictly decreasing along its rays, and, when the stable set near `p` lies
   in the core, the part of the stable set on or above `c` equal to `ι '' closedBall 0 1`.
+* `SymplecticGeometry.IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mem_stableSet`,
+  `IsWeinsteinStructure.eventually_mem_image_modelDisc_of_mpullback_eventuallyEq`:
+  where the structure is the point model near `p`, the stable set near `p` lies in the real
+  core of the model.
 
 ## References
 
@@ -856,6 +884,203 @@ theorem exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq [FiniteDimensional
       hρr hcp hκ hκc (hκA.mono (Iic_subset_Iic.2 (one_le_pow₀ hr1.le))) hcore
 
 end Smooth
+
+/-! ### The stable set near the critical point of the point model -/
+
+section PointModel
+
+variable (hW : IsWeinsteinStructure ω X f) {k m : ℕ}
+  {j : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → M} {p : M} {a b δ : ℝ}
+
+/-- A point `j w` near `p` off the core of the point model flows, while its linear orbit stays in
+the ball `ball 0 δ` on which `j` reads the structure as the point model, to a point above the
+level of `p`. -/
+private theorem exists_lt_apply_flow (hδ : 0 < δ)
+    (hj : MDifferentiableOn 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) j
+      (ball 0 δ))
+    (hjX : ∀ w ∈ ball (0 : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) δ,
+      X (j w) = mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) j w
+        (modelHandleField k m w))
+    (hjf : ∀ w ∈ ball (0 : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) δ,
+      f (j w) = f p + modelHandle k m a b w)
+    (ha : 0 < a) (hb : 0 < b) {w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hw : ‖w‖ ≤ δ * b / (4 * (a + b))) (hT : 0 < (shape w).2) :
+    ∃ t, f p < f (hW.flow t (j w)) := by
+  set A := modelHandleField k m
+  set g : ℝ → ℝ := fun s ↦ ‖A.flow s w‖
+  have hg : Continuous g := (A.isMIntegralCurve_flow w).continuous.norm
+  -- The norm of a point bounds the shape coordinates, and conversely.
+  have hnorm (q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      ‖q‖ ^ 2 ≤ (shape q).1 + (shape q).2 ∧ (shape q).2 ≤ 2 * ‖q‖ ^ 2 ∧ (shape q).1 ≤ ‖q‖ ^ 2 := by
+    have h1 := norm_fst_le q
+    have h2 := norm_snd_le q
+    have hs := shape_fst_add_shape_snd q
+    have hs1 := shape_fst_nonneg q
+    have hs3 : (shape q).1 ≤ ‖q.1‖ ^ 2 := by
+      rw [← norm_modelDiscProj_sq]
+      exact pow_le_pow_left₀ (norm_nonneg _) (norm_modelDiscProj_le q) 2
+    refine ⟨?_, by nlinarith [norm_nonneg q.1, norm_nonneg q.2],
+      by nlinarith [norm_nonneg q.1, norm_nonneg q.2]⟩
+    rw [hs]
+    simpa using Prod.min_mul_norm_pow_le_add q 2 (a := 1) (b := 1) (by norm_num)
+  have hab : 0 < a + b := add_pos ha hb
+  have hw4 : ‖w‖ ≤ δ / 4 := hw.trans (by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith)
+  -- The first time `T₀ ≥ 0` at which the linear orbit of `w` reaches the sphere of radius `δ / 2`.
+  set K := {s : ℝ | 0 ≤ s ∧ δ / 2 ≤ g s}
+  have hK : IsClosed K := (isClosed_le continuous_const continuous_id).inter
+    (isClosed_le continuous_const hg)
+  have hKne : K.Nonempty := by
+    set x := (δ / 2) ^ 2 / (shape w).2
+    have hx : 0 ≤ x := by positivity
+    refine ⟨2 * x, by positivity, ?_⟩
+    have h1 : 1 + x ≤ Real.exp (2 * x / 2) := by
+      rw [mul_div_cancel_left₀ _ two_ne_zero]
+      linarith [Real.add_one_le_exp x]
+    have h2 : Real.exp (2 * x / 2) ^ 2 * (shape w).2 ≤ (shape (A.flow (2 * x) w)).2 := by
+      rw [shape_snd_modelHandleField_flow, shape_snd, mul_add]
+      gcongr
+      linarith
+    have h3 : 2 * (δ / 2) ^ 2 ≤ 2 * g (2 * x) ^ 2 := by
+      have hxT : x * (shape w).2 = (δ / 2) ^ 2 := div_mul_cancel₀ _ hT.ne'
+      nlinarith [(hnorm (A.flow (2 * x) w)).2.1, pow_le_pow_left₀ (by linarith) h1 2]
+    exact (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _) two_ne_zero).1 (by linarith)
+  have hKb : BddBelow K := ⟨0, fun _ h ↦ h.1⟩
+  set T₀ := sInf K
+  have hT₀ : T₀ ∈ K := hK.csInf_mem hKne hKb
+  have hlt (s : ℝ) (hs : 0 ≤ s) (hsT : s < T₀) : g s < δ / 2 :=
+    not_le.1 fun h ↦ (csInf_le hKb ⟨hs, h⟩).not_gt hsT
+  have hT₀pos : 0 < T₀ := by
+    refine lt_of_le_of_ne hT₀.1 fun h ↦ ?_
+    have := hT₀.2
+    rw [← h] at this
+    simp only [g, Flow.map_zero_apply] at this
+    linarith
+  have hle : g T₀ ≤ δ / 2 :=
+    le_of_tendsto (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      (Filter.mem_of_superset (Ioo_mem_nhdsLT hT₀pos) fun s hs ↦ (hlt s hs.1.le hs.2).le)
+  -- Up to `T₀` the linear orbit stays in `ball 0 δ`, so the flow is read there as the linear one.
+  have hmem (s : ℝ) (hs : s ∈ uIcc 0 T₀) : A.flow s w ∈ ball 0 δ := by
+    rw [uIcc_of_le hT₀.1] at hs
+    rw [mem_ball_zero_iff]
+    rcases hs.2.lt_or_eq with h | rfl
+    · exact (hlt s hs.1 h).trans (half_lt_self hδ)
+    · exact hle.trans_lt (half_lt_self hδ)
+  have hflow : hW.flow T₀ (j w) = j (A.flow T₀ w) := by
+    rw [hW.flow_def]
+    exact A.globalFlow_apply_eq_apply_flow _ _ isOpen_ball hj hjX hmem
+  refine ⟨T₀, ?_⟩
+  rw [hflow, hjf _ (hmem T₀ right_mem_uIcc), lt_add_iff_pos_right, modelHandle_def]
+  -- There `s` is at most `‖w‖ ^ 2`, and `s + t` is at least `(δ / 2) ^ 2`.
+  have hs : (shape (A.flow T₀ w)).1 ≤ ‖w‖ ^ 2 := by
+    rw [shape_fst_modelHandleField_flow]
+    have h1 : Real.exp (-T₀) ^ 2 ≤ 1 :=
+      pow_le_one₀ (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by linarith))
+    nlinarith [shape_fst_nonneg w, (hnorm w).2.2]
+  have hst : (δ / 2) ^ 2 ≤ (shape (A.flow T₀ w)).1 + (shape (A.flow T₀ w)).2 :=
+    (pow_le_pow_left₀ (by positivity) hT₀.2 2).trans (hnorm _).1
+  have hw2 : (a + b) * ‖w‖ ^ 2 ≤ δ * b / 4 * (δ / 4) := by
+    have h1 : (a + b) * ‖w‖ ≤ δ * b / 4 := by
+      rw [le_div_iff₀ (by positivity)] at hw
+      linarith
+    calc (a + b) * ‖w‖ ^ 2 = (a + b) * ‖w‖ * ‖w‖ := by ring
+      _ ≤ δ * b / 4 * (δ / 4) := mul_le_mul h1 hw4 (norm_nonneg _) (by positivity)
+  nlinarith [mul_le_mul_of_nonneg_left hst hb.le, mul_le_mul_of_nonneg_left hs hab.le,
+    mul_pos hb (pow_pos hδ 2)]
+
+/-- **Near the critical point of the point model, the stable set lies in the core.** Let
+`j : ℂᵏ × ℂᵐ → M` read the Weinstein structure as the point model on a neighbourhood `U` of `0`:
+there `j` is differentiable, sends the handle field `modelHandleField k m` to `X`, and
+`f ∘ j = f p + modelHandle k m a b` with `0 < a` and `0 < b`; and suppose that the image under
+`j` of every neighbourhood of `0` is a neighbourhood of `p`. Then for every `r₀ > 0`, every
+point of the stable set of `p` close enough to `p` is `j (ι₀ x)` for a point `x` of `ball 0 r₀`,
+where `ι₀ = modelDisc k m` is the inclusion of the real core. -/
+theorem eventually_mem_image_modelDisc_of_mem_stableSet
+    {U : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))} (hU : U ∈ 𝓝 0)
+    (hj : MDifferentiableOn 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) j U)
+    (hjX : ∀ w ∈ U, X (j w) =
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) j w
+        (modelHandleField k m w))
+    (hjf : ∀ w ∈ U, f (j w) = f p + modelHandle k m a b w) (hjp : 𝓝 p ≤ Filter.map j (𝓝 0))
+    (ha : 0 < a) (hb : 0 < b) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ (fun x ↦ j (modelDisc k m x)) '' ball 0 r₀ := by
+  obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 hU
+  set ε := min r₀ (δ * b / (4 * (a + b)))
+  have hε : 0 < ε := lt_min hr₀ (by positivity)
+  filter_upwards [hjp (Filter.image_mem_map (ball_mem_nhds 0 hε))] with y ⟨w, hw, hwy⟩ hys
+  subst hwy
+  rw [mem_ball_zero_iff] at hw
+  -- Off the core, `j w` would flow above the level of `p`, which no stable point does.
+  have hT : (shape w).2 = 0 := by
+    refine le_antisymm (not_lt.1 fun hT ↦ ?_) (shape_snd_nonneg w)
+    obtain ⟨t, ht⟩ := hW.exists_lt_apply_flow hδ (hj.mono hδU) (fun w hw ↦ hjX w (hδU hw))
+      (fun w hw ↦ hjf w (hδU hw)) ha hb (hw.le.trans (min_le_right _ _)) hT
+    exact ht.not_ge (hW.apply_le_of_mem_stableSet ((Flow.apply_mem_stableSet_iff _ t).2 hys))
+  refine ⟨modelDiscProj k m w, mem_ball_zero_iff.2 ((norm_modelDiscProj_le w).trans_lt
+    ((norm_fst_le w).trans_lt (hw.trans_le (min_le_left _ _)))), ?_⟩
+  have h := norm_sub_modelDisc_modelDiscProj_sq_le w
+  rw [hT] at h
+  dsimp only
+  rw [← sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
+    (le_antisymm h (sq_nonneg _))))]
+
+/-- **Near the critical point of the point model, the stable set lies in the core**, for the
+point model read in a chart. Let `e` be a chart of the `C¹` maximal atlas of `M` with `p` in
+its source, and `L : E ≃L[ℝ] ℂᵏ × ℂᵐ` such that, near `e p`, the coordinate field of `X` in `e`
+is `z ↦ L⁻¹ (A (L (z - e p)))` for the handle field `A = modelHandleField k m`, and near `p`,
+`f x = f p + modelHandle k m a b (L (e x - e p))`, with `0 < a` and `0 < b`. Then for every
+`r₀ > 0`, every point of the stable set of `p` close enough to `p` is `e.symm (e p + L⁻¹ (ι₀ x))`
+for a point `x` of `ball 0 r₀`. -/
+theorem eventually_mem_image_modelDisc_of_mpullback_eventuallyEq
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hpe : p ∈ e.source) (L : E ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    (hX : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X =ᶠ[𝓝 (e p)]
+      fun z ↦ L.symm (modelHandleField k m (L (z - e p))))
+    (hf : ∀ᶠ x in 𝓝 p, f x = f p + modelHandle k m a b (L (e x - e p))) (ha : 0 < a)
+    (hb : 0 < b) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p →
+      y ∈ (fun x ↦ e.symm (e p + L.symm (modelDisc k m x))) '' ball 0 r₀ := by
+  -- The affine map `h w = e p + L⁻¹ w`, sending `0` to `e p`.
+  set h : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ≃ₜ E :=
+    L.symm.toHomeomorph.trans (Homeomorph.addLeft (e p))
+  have hh (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) : h w = e p + L.symm w :=
+    rfl
+  have hep : e p ∈ e.target := e.map_source hpe
+  have hfe : ∀ᶠ z in 𝓝 (e p), f (e.symm z) = f p + modelHandle k m a b (L (z - e p)) := by
+    have hs := (e.continuousAt_symm hep).tendsto
+    rw [e.left_inv hpe] at hs
+    filter_upwards [hs.eventually hf, e.open_target.mem_nhds hep] with z hz hzt
+    rw [hz, e.right_inv hzt]
+  have hU : h ⁻¹' {z | z ∈ e.target ∧
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X z = L.symm (modelHandleField k m
+        (L (z - e p))) ∧ f (e.symm z) = f p + modelHandle k m a b (L (z - e p))} ∈ 𝓝 0 :=
+    h.continuous.continuousAt.preimage_mem_nhds (by
+      rw [hh, map_zero, add_zero]
+      exact (show ∀ᶠ z in 𝓝 (e p), z ∈ e.target from e.open_target.mem_nhds hep).and
+        (hX.and hfe))
+  have hhd (w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+      HasMFDerivAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) h w
+        (L.symm : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] E) := by
+    rw [show (h : _ → E) = fun w ↦ e p + L.symm w from funext hh]
+    exact ((L.symm : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ] E).hasFDerivAt
+      |>.const_add (e p)).hasMFDerivAt
+  refine hW.eventually_mem_image_modelDisc_of_mem_stableSet (j := e.symm ∘ h) hU
+    (fun w hw ↦ ((mdifferentiableAt_symm_of_mem_maximalAtlas he hw.1).comp w
+      (hhd w).mdifferentiableAt).mdifferentiableWithinAt) (fun w hw ↦ ?_)
+    (fun w hw ↦ by rw [Function.comp_apply, hw.2.2, hh, add_sub_cancel_left, L.apply_symm_apply])
+    ?_ ha hb hr₀
+  · obtain ⟨hwt, hwX, -⟩ := hw
+    rw [hh, add_sub_cancel_left, L.apply_symm_apply] at hwX
+    rw [((mdifferentiableAt_symm_of_mem_maximalAtlas he hwt).hasMFDerivAt.comp w (hhd w)).mfderiv]
+    simp only [Function.comp_apply]
+    -- `h w` is `e p + L⁻¹ w` by definition (`hh`), the point at which `hwX` is stated.
+    exact ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he hwt) X _).1
+      hwX).symm
+  · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm.map_nhds_eq hep,
+      e.left_inv hpe]
+
+end PointModel
 
 end IsWeinsteinStructure
 
