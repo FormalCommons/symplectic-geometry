@@ -45,14 +45,20 @@ where a field is gradient-like.
 * `Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`: a function monotone along a forward orbit
   from some time on, and continuous at its cluster points, is constant along the orbit of each of
   them.
+* `Flow.exists_forall_ge_mapsTo_neg`: if the backward flow maps a compact set `K` into itself,
+  then from some time on it maps `K` into any open set that contains each point of `K` whose
+  forward orbit stays in `K`.
 
 The first two are the backward-time counterparts of Tau Ceti's
 `Flow.isGLB_of_mapClusterPt_of_antitone` and `Flow.apply_flow_eq_of_mapClusterPt_of_antitone`
 (`TauCeti/Dynamics/Flow/Lyapunov.lean`), with the same proofs, and `Flow.mapClusterPt_atBot_flow`
-is that of `Flow.mapClusterPt_atTop_flow` (`TauCeti/Topology/OmegaLimit.lean`). The last adapts
+is that of `Flow.mapClusterPt_atTop_flow` (`TauCeti/Topology/OmegaLimit.lean`).
+`Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn` adapts
 the second of these lemmas of Tau Ceti, with the same proof, to a function that is monotone only
 from some time on, and continuous only at the cluster points, through the supremum step
 `MapClusterPt.isLUB_image_Ici_of_monotoneOn` (`SymplecticGeometry/Topology/Order/OrderClosed.lean`).
+`Flow.exists_forall_ge_mapsTo_neg` is Tau Ceti's `Flow.eventually_mapsTo_of_isCompact_of_isOpen`
+for the reversed flow.
 
 ## References
 
@@ -129,5 +135,21 @@ theorem exists_mapClusterPt_atBot_of_mem_omegaLimit [T2Space α] {S : Set α} (h
   have hlub := isLUB_of_mapClusterPt_atBot_of_antitone hanti hg.continuousAt hz
   refine ⟨horb, z, hzS, hz, ?_, apply_flow_eq_of_mapClusterPt_atBot_of_antitone hanti hg hz⟩
   simpa only [map_zero_apply] using hlub.1 ⟨0, rfl⟩
+
+/-- **The backward flow eventually pushes a compact set into an open set holding its trapped
+points.** Let `φ` be a flow of `ℝ` on a Hausdorff space, `K` a compact set that `φ (-t)` maps
+into itself for every `t ≥ 0`, and `U` an open set that contains each point whose forward orbit
+stays in `K`. Then there is a `T₀` such that `φ (-T)` maps `K` into `U` for every `T ≥ T₀`. -/
+theorem exists_forall_ge_mapsTo_neg [T2Space α] {K U : Set α} (hK : IsCompact K)
+    (hmaps : ∀ t, 0 ≤ t → MapsTo (φ (-t)) K K) (hU : IsOpen U)
+    (h : ∀ x, (∀ t, 0 ≤ t → φ t x ∈ K) → x ∈ U) :
+    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (φ (-T)) K U := by
+  have h' := eventually_mapsTo_of_isCompact_of_isOpen (ϕ := φ.reverse) (f := atTop)
+    (fun t ↦ tendsto_atTop_add_const_left _ t tendsto_id) hK
+    ((eventually_ge_atTop 0).mono fun t ht y hy ↦ by
+      simpa only [Flow.reverse_apply] using hmaps t ht hy)
+    hU fun x hx ↦ h x fun t _ ↦ by simpa only [Flow.reverse_apply, neg_neg] using hx (-t)
+  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h'
+  exact ⟨T₀, fun T hT y hy ↦ by simpa only [Flow.reverse_apply] using hT₀ T hT hy⟩
 
 end Flow

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Dynamics.Flow.OmegaLimit
 import TauCeti.Topology.OmegaLimit
 
@@ -34,8 +35,14 @@ that its flow is complete.
   `Φ`-orbit stays in `K` lies in `O`.
 * `SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg`: if moreover the backward flow maps `K`
   into itself, then for every `T` large enough it maps `K` into `O` at time `-T`.
+* `SymplecticGeometry.val_mem_of_forall_flow_apply_mem` and
+  `SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`: the same two results when
+  `Φ`, `Y`, `g` and `K` live on an open subset `W` of the manifold of `Ψ` and `X`, which need not
+  be invariant under `Ψ`, and `Y = X` near each point of `K` over `O`.
 
-The last two are the step `Ω_T ⊆ O` of the conjugation of two Weinstein structures by their
+`SymplecticGeometry.mem_of_forall_flow_apply_mem` and
+`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg`, or their counterparts on an open subset,
+are the step `Ω_T ⊆ O` of the conjugation of two Weinstein structures by their
 Liouville flows, with `Ψ` the flow of the Weinstein structure and `Φ` the flow of a cut-off of the
 other Liouville field. The fields need to agree only near `O ∩ K`, not on all of `O`: the stable
 sets in `O` reach outside the region where the cut-off is trivial.
@@ -57,6 +64,15 @@ backward orbit. The field need not be `C¹`, nor the level regular. The fourth r
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
+On an open subset `W`, the `Φ`-orbit is carried to the manifold by the inclusion, as an integral
+curve of the extension by zero `TauCeti.extendSectionByZero` of `Y`
+(`VectorField.isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff`). This extension agrees
+with `X` near each point of `K` over `O`, since `W` is open
+(`VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq`), so
+`IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`) applies to it.
+The backward statement then follows from `Flow.exists_forall_ge_mapsTo_neg`
+(`Dynamics/Flow/OmegaLimit.lean`).
+
 ## References
 
 * M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
@@ -66,7 +82,7 @@ backward orbit. The field need not be `C¹`, nor the level regular. The fourth r
 
 public section
 
-open Filter Set TauCeti TauCeti.Manifold Topology
+open Filter Set TauCeti TauCeti.Manifold TopologicalSpace Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -199,6 +215,58 @@ theorem exists_forall_ge_mapsTo_flow_neg
       fun t _ ↦ by simpa only [Flow.reverse_apply, neg_neg] using hx (-t)
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
   exact ⟨T₀, fun T hT y hy ↦ by simpa only [Flow.reverse_apply] using hT₀ T hT hy⟩
+
+/-- **Trapped forward orbits on an open subset start in a set holding the stable sets.** Let `W`
+be an open subset of `M`, `Φ` a flow on `W` whose orbits are integral curves of a field `Y` on
+`W`, and `Ψ` a flow on `M` whose orbits are integral curves of a `C¹` field `X`. Let `K ⊆ W` be a
+compact set on which `g` is differentiable and `Y` is gradient-like for `g` near each point, with
+finitely many critical points of `g` in `K`, and `O ⊆ M` an open set such that `Y = X` near each
+point of `K` over `O`, containing each critical point `q` of `g` in `K` and its stable set for
+`Ψ`. Then every point of `W` whose forward `Φ`-orbit stays in `K` lies in `O`. -/
+theorem val_mem_of_forall_flow_apply_mem {W : Opens M} {Φ : Flow ℝ W}
+    {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ} {K : Set W}
+    (hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    (hK : IsCompact K) (hg : ∀ x ∈ K, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g x)
+    (hY : ∀ x ∈ K, IsGradientLikeAt g Y x) (hfin : (criticalPoints 𝓘(ℝ, E) g ∩ K).Finite)
+    (hO : IsOpen O)
+    (hYX : ∀ x ∈ Subtype.val ⁻¹' O ∩ K, Y =ᶠ[𝓝 x] fun y ↦ (X y : TangentSpace 𝓘(ℝ, E) y))
+    (hcritO : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, (q : M) ∈ O)
+    (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O) {x : W}
+    (hx : ∀ t, 0 ≤ t → Φ t x ∈ K) : (x : M) ∈ O := by
+  obtain ⟨q, hq, hxq⟩ := exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK hg hY hfin hx
+  -- Read in `M`, the `Φ`-orbit is an integral curve of `Y` extended by zero off `W`.
+  have hγ : IsMIntegralCurve (fun t ↦ (Φ t x : M))
+      (TauCeti.extendSectionByZero (V := TangentSpace 𝓘(ℝ, E)) Y) :=
+    VectorField.isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff.2 (hΦ x)
+  have hY'X : ∀ p ∈ O ∩ Subtype.val '' K,
+      TauCeti.extendSectionByZero (V := TangentSpace 𝓘(ℝ, E)) Y =ᶠ[𝓝 p] X := by
+    rintro _ ⟨hp, z, hz, rfl⟩
+    exact VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq (hYX z ⟨hp, hz⟩)
+  have hxΨ := hγ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hY'X (hcritO q hq)
+    (hstable q hq) ((continuous_subtypeVal.tendsto q).comp (Flow.mem_stableSet.1 hxq))
+    fun t ht ↦ mem_image_of_mem _ (hx t ht)
+  rw [Flow.map_zero_apply] at hxΨ
+  exact hstable q hq hxΨ
+
+/-- **The backward flow on an open subset eventually pushes `K` into `O`.** In the setting of
+`SymplecticGeometry.val_mem_of_forall_flow_apply_mem`, if moreover `Φ (-t)` maps `K` into itself
+for every `t ≥ 0`, then there is a `T₀` such that `Φ (-T)` maps `K` into the points of `W` that
+lie in `O`, for every `T ≥ T₀`. -/
+theorem exists_forall_ge_mapsTo_flow_neg_preimage_val {W : Opens M} {Φ : Flow ℝ W}
+    {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ} {K : Set W}
+    (hX : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    (hK : IsCompact K) (hg : ∀ x ∈ K, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g x)
+    (hY : ∀ x ∈ K, IsGradientLikeAt g Y x) (hfin : (criticalPoints 𝓘(ℝ, E) g ∩ K).Finite)
+    (hO : IsOpen O)
+    (hYX : ∀ x ∈ Subtype.val ⁻¹' O ∩ K, Y =ᶠ[𝓝 x] fun y ↦ (X y : TangentSpace 𝓘(ℝ, E) y))
+    (hcritO : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, (q : M) ∈ O)
+    (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O)
+    (hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K) :
+    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (Φ (-T)) K (Subtype.val ⁻¹' O) :=
+  Flow.exists_forall_ge_mapsTo_neg hK hmaps (hO.preimage continuous_subtypeVal) fun _ ↦
+    val_mem_of_forall_flow_apply_mem hX hΦ hΨ hK hg hY hfin hO hYX hcritO hstable
 
 end SymplecticGeometry
 
