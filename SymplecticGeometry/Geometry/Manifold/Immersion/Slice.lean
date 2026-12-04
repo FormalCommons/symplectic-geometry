@@ -103,7 +103,8 @@ of a chart adapted to a totally real submanifold; the critical point is found as
 * `Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`: these facts, collected for
   a `C^n` embedding near a point of its image.
 * `Manifold.IsImmersionAtOfComplement.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd`:
-  a global `C^n` function equal to a normal quadratic near the image of a point.
+  a global `C^n` function equal to a normal quadratic near the image of a point, with its value,
+  differential and critical Hessian along `f` near that point.
 
 ## References
 
@@ -319,14 +320,19 @@ theorem criticalHessian_bilin_snd_apply_of_symm [J.Boundaryless] (hn : 2 ≤ n) 
 boundaryless finite-dimensional model, and `2 ≤ n ≤ ∞`. Let `Q` be a family of bilinear forms on
 the complement, `C^n` and symmetric on an open set `U` that contains `s (f x)`, where
 `s p = (L⁻¹ (ψ p)).1`, `ψ` is the extended codomain chart and `L = h.equiv`. Then there is a
-`C^n` function `g : N → ℝ` such that, for every `y` near `x`, `g` vanishes at `f y`, has
+`C^n` function `g : N → ℝ` that equals the normal quadratic
+`p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` near `f x`, and such that, for every `y` near
+`x`, `g` vanishes at `f y`, has
 differential `0` there, and has critical Hessian `Q (s (f y)) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`
 there. -/
 theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensional ℝ E'']
     [T2Space N] [IsManifold J ∞ N] [J.Boundaryless] (hn : 2 ≤ n) (hn' : n ≤ ∞) {U : Set E}
     (hU : IsOpen U) (hxU : (h.equiv.symm (h.codChart.extend J (f x))).1 ∈ U)
     (hQ : ContDiffOn ℝ n Q U) (hQs : ∀ u ∈ U, ∀ a b, Q u a b = Q u b a) :
-    ∃ g : N → ℝ, ContMDiff J 𝓘(ℝ) n g ∧ ∀ᶠ y in 𝓝 x, g (f y) = 0 ∧
+    ∃ g : N → ℝ, ContMDiff J 𝓘(ℝ) n g ∧
+      g =ᶠ[𝓝 (f x)] (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) ∧
+      ∀ᶠ y in 𝓝 x, g (f y) = 0 ∧
       mfderiv J 𝓘(ℝ) g (f y) = 0 ∧ ∀ u w : TangentSpace J (f y),
         criticalHessian J g (f y) u w =
           Q (h.equiv.symm (h.codChart.extend J (f y))).1
@@ -335,18 +341,17 @@ theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensio
   set P : N → ℝ := fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
     (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2
   set S := h.codChart.source ∩ (fun p ↦ (h.equiv.symm (h.codChart.extend J p)).1) ⁻¹' U
-  have hSo : IsOpen S := by
-    have hc := h.codChart.continuousOn_extend (I := J)
-    rw [h.codChart.extend_source] at hc
-    exact ((continuous_fst.comp h.equiv.symm.continuous).comp_continuousOn hc).isOpen_inter_preimage
-      h.codChart.open_source hU
+  have hSo : IsOpen S :=
+    h.codChart.isOpen_extend_preimage (hU.preimage (continuous_fst.comp h.equiv.symm.continuous))
   have hxS : f x ∈ S := ⟨h.mem_codChart_source, hxU⟩
   -- A bump function at `f x` supported in `S`, where the normal quadratic is `C^n`.
   obtain ⟨b, hbS⟩ := ((SmoothBumpFunction.nhds_basis_tsupport (I := J) (f x)).mem_iff.1
     (hSo.mem_nhds hxS)).imp fun _ h ↦ h.2
   have hP : ContMDiffOn J 𝓘(ℝ) n P S := h.contMDiffOn_bilin_snd hQ
   refine ⟨⇑b * P, contMDiff_of_tsupport fun p hp ↦ (b.contMDiffAt.of_le hn').mul
-    (hP.contMDiffAt (hSo.mem_nhds (hbS (tsupport_mul_subset_left hp)))), ?_⟩
+    (hP.contMDiffAt (hSo.mem_nhds (hbS (tsupport_mul_subset_left hp)))), ?_, ?_⟩
+  · filter_upwards [b.eventuallyEq_one] with p hp
+    simp [hp]
   -- Near `x`, the product agrees with the normal quadratic near `f y`.
   have hev : ∀ᶠ y in 𝓝 x, ⇑b * P =ᶠ[𝓝 (f y)] P := by
     filter_upwards [h.continuousAt.eventually b.eventuallyEq_one.eventually_nhds] with y hy
