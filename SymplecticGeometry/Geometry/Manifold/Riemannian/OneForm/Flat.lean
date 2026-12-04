@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Dual
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Tangent
 
 /-!
 # The one-form metrically dual to a smooth vector field
@@ -83,8 +84,10 @@ theorem flat_apply_self (x : M) : (flat X hX).val x ![X x] = ‖X x‖ ^ 2 := by
 
 section Linear
 
-variable {Y : (x : M) → TangentSpace I x}
-  {hY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M))}
+/- The smoothness proofs `hX` and `hY` of the parts occur only on the right-hand sides of the
+linearity lemmas, so unification cannot find them: they are explicit arguments. -/
+variable (hX) {Y : (x : M) → TangentSpace I x}
+  (hY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M)))
 
 /-- The flat of a sum of smooth vector fields is the sum of their flats. -/
 @[simp]
@@ -123,6 +126,22 @@ theorem flat_sub {hXY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, (X - Y) x⟩
     flat (X - Y) hXY = flat X hX - flat Y hY :=
   degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
     simp [inner_sub_left]
+
+/-- `simp` splits the flat of a sum of bundled vector fields: it discharges the smoothness of the
+parts with `ContMDiffSection.contMDiff_tangentBundle`. -/
+example (X Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    flat ⇑(X + Y) (X + Y).contMDiff = flat X X.contMDiff + flat Y Y.contMDiff := by
+  simp
+
+/-- `simp` splits the flat of a difference of bundled vector fields. -/
+example (X Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    flat ⇑(X - Y) (X - Y).contMDiff = flat X X.contMDiff - flat Y Y.contMDiff := by
+  simp
+
+/-- `simp` takes a scalar out of the flat of a bundled vector field. -/
+example (c : ℝ) (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+    flat ⇑(c • X) (c • X).contMDiff = c • flat X X.contMDiff := by
+  simp
 
 end Linear
 
