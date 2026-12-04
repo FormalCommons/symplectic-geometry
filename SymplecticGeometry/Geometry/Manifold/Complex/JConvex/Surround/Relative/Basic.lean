@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NearDisc
+import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Convex
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Band
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Core
@@ -15,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Sp
 import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelBand
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
 # The J-convex surrounding relative to a Stein germ
@@ -199,6 +201,138 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     (subset_inter (subset_inter (subset_inter hιU₀ (hD'sub.trans' subset_union_right)) hιG) hιZ)
   have hUD' : closure U ⊆ D' := fun x hx ↦ (hUW hx).1.1.2
   have hUZ : Disjoint (closure U) Z := disjoint_left.2 fun x hx ↦ (hUW hx).2
+  -- Step 4: the surrounding for `U` and `Ns`.
+  obtain ⟨hh, ψ, hhs, hh0, hh', hh'', hψ, hψφ, hψs, hψ0, hψdisc, -, -, -, -, -, -, -, -, hψcrit,
+      -, f, hf, hψf, γ, -, -, hHU, Ψ, -, hfΨ, hΨX, hΨY, W₀, -, hW₀sub, θ, θ', -, -, -, hθ'φ,
+      hθη, hθ'η, c, hc, hcf⟩ :=
+    hU' U hUo hιU Ns hNso hsphNs
+  have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
+  have hhd : Differentiable ℝ hh := hhs.differentiable (by simp)
+  have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by simp)
+  -- Off `U`, `f = φ` near every point.
+  have hfφ : ∀ x ∉ U, f =ᶠ[𝓝 x] φ := fun x hx ↦ by
+    filter_upwards [hψφ x hx] with y hy
+    exact hhmono.injective (by simpa [hψf] using hy)
+  have hfδ₀ : IsCompact (f ⁻¹' Iic δ₀) :=
+    (hUc.union hK).of_isClosed_subset (isClosed_Iic.preimage hf.continuous) fun x hx ↦ by
+      by_cases hxU : x ∈ U
+      · exact .inl (subset_closure hxU)
+      · exact .inr (show φ x ≤ δ₀ from (hfφ x hxU).eq_of_nhds ▸ hx)
+  have hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 := by
+    rw [isRegularValue_iff_notMem_image_criticalPoints]
+    rintro ⟨x, hx, hx0⟩
+    rw [isRegularValue_iff_notMem_image_criticalPoints] at hψ0
+    refine hψ0 ⟨x, ?_, by rw [hψf, Function.comp_apply, hx0, hh0]⟩
+    rw [hψf, mem_criticalPoints_scalar_comp_iff (hf1.mdifferentiableAt one_ne_zero) (hh' _).ne']
+    exact hx
+  -- Step 5: `ε₀ > 0`, any, and the level `δ''`.
+  obtain ⟨ε₀, hε₀⟩ : ∃ ε₀ : ℝ, 0 < ε₀ := ⟨1, one_pos⟩
+  obtain ⟨a', ha', ha'c⟩ := exists_mem_Ioc_forall_notMem_criticalPoints hf1 hδ₀
+    (hfδ₀.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) fun x hx ↦ hx.2) hf0
+  have hψso : IsOpen {x | IsManifoldStrictlyPlurisubharmonicAt E ψ x} :=
+    isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hψ.of_le (by simp))
+  obtain ⟨δs, hδs, hδsO, hδsK⟩ := exists_mem_Ioo_preimage_Iic_subset hf.continuous hδ₀ hfδ₀ hψso
+    fun x (hx : f x ≤ 0) ↦ hψs x (by rw [hψf, Function.comp_apply, ← hh0]; exact hhmono.monotone hx)
+  set δ'' := min (min (δ₁ / 2) (c / 2)) (min a' δs)
+  have hδ''pos : 0 < δ'' := lt_min (lt_min (half_pos hδ₁) (half_pos hc)) (lt_min ha'.1 hδs.1)
+  have hδ''₁ : δ'' < δ₁ := (min_le_left _ _).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ₁))
+  have hδ''c : δ'' < c := (min_le_left _ _).trans_lt ((min_le_right _ _).trans_lt (half_lt_self hc))
+  have hδ''a' : δ'' ≤ a' := (min_le_right _ _).trans (min_le_left _ _)
+  have hδ''s : δ'' ≤ δs := (min_le_right _ _).trans (min_le_right _ _)
+  have hδ''₀ : δ'' ≤ δ₀ := hδ''a'.trans ha'.2
+  have hfδ'' : IsCompact (f ⁻¹' Iic δ'') :=
+    hδsK.of_isClosed_subset (isClosed_Iic.preimage hf.continuous)
+      (preimage_mono (Iic_subset_Iic.2 hδ''s))
+  -- Step 6: `δ₃` and `A`, with the bounds of `φ'` on the closure of `D'`.
+  have hφ'cl : ContinuousOn φ' (closure D') := hφ'D.continuousOn.mono hD'D
+  obtain ⟨lo, hlo⟩ := (hD'c.bddBelow_image hφ'cl)
+  obtain ⟨hi, hhi⟩ := (hD'c.bddAbove_image hφ'cl)
+  have hlo' : ∀ x ∈ closure D', lo ≤ φ' x := fun x hx ↦ hlo (mem_image_of_mem _ hx)
+  have hhi' : ∀ x ∈ closure D', φ' x ≤ hi := fun x hx ↦ hhi (mem_image_of_mem _ hx)
+  set δ₃ := δ'' / 2
+  have hδ₃ : 0 < δ₃ := half_pos hδ''pos
+  obtain ⟨A, hA, hAa₀, hAlo, hAhi⟩ :=
+    exists_pos_mul_lt_and_mul_sub_two_mul_lt hhmono hh0 ha₀ hδ₃ ε₀ lo hi
+  set g : ℝ → ℝ := fun t ↦ A * hh t - 2 * ε₀
+  have hgmono : StrictMono g := (hhmono.const_mul hA).add_const _
+  have hgd : ∀ t, deriv g t ≠ 0 := fun t ↦ by
+    simp only [g]
+    rw [deriv_sub_const, deriv_const_mul _ (hhd t)]
+    exact (mul_pos hA (hh' t)).ne'
+  have hgS : g ∘ f = fun y ↦ A * ψ y + -(2 * ε₀) := by
+    ext y; simp [g, hψf, sub_eq_add_neg]
+  have hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (g ∘ f) := by
+    rw [hgS]; exact (contMDiff_const.mul hψ).add contMDiff_const
+  obtain ⟨hκs, hκ', hκ'', hκid⟩ := smoothedMax_id_mul_sub_two_mul hhs (by simp) hh0 hh' hh''
+    hε₀ hA hAa₀.le
+  set κ : ℝ → ℝ := fun y ↦ smoothedMax ε₀ y (A * hh y - 2 * ε₀)
+  set ψ' := D'.piecewise (fun y ↦ smoothedMax ε₀ (φ' y) (g (f y))) (g ∘ f)
+  have hδ₃₂ : δ₃ < δ₂ := (half_lt_self hδ''pos).trans (hδ''₁.trans hδ₁₂)
+  -- On the frontier of `D'`, which misses the closure of `U`, `S = g ∘ φ > φ' + ε₀`.
+  have hfr : ∀ x ∈ frontier D', φ' x + ε₀ < g (f x) := by
+    intro x hx
+    have hxU : x ∉ U := fun hxU ↦ (hD'o.frontier_eq ▸ hx).2 (hUD' (subset_closure hxU))
+    have hφx : δ₂ ≤ φ x := hD'fr hx
+    rw [(hfφ x hxU).eq_of_nhds]
+    calc φ' x + ε₀ ≤ hi + ε₀ := by gcongr; exact hhi' x hx.1
+      _ < g δ₃ := hAhi
+      _ ≤ g (φ x) := hgmono.monotone (hδ₃₂.le.trans hφx)
+  -- On the band `|S - φ'| < ε₀` inside `D'`, `|f| < δ₃`.
+  have hfband : ∀ x ∈ closure D', |g (f x) - φ' x| < ε₀ → f x ∈ Ioo (-δ₃) δ₃ := by
+    intro x hx hxb
+    obtain ⟨h₁, h₂⟩ := abs_lt.1 hxb
+    refine ⟨lt_of_not_ge fun hle ↦ ?_, lt_of_not_ge fun hle ↦ ?_⟩
+    · have := hgmono.monotone hle
+      linarith [hlo' x hx]
+    · have := hgmono.monotone hle
+      linarith [hhi' x hx]
+  -- Near points off `U` where `φ < 0`, `ψ' = κ ∘ φ`.
+  have hκφ : ∀ x ∉ U, φ x < 0 → ψ' =ᶠ[𝓝 x] κ ∘ φ := by
+    intro x hxU hφx
+    have hneg : ∀ᶠ y in 𝓝 x, φ y < 0 := hφ.continuous.continuousAt.eventually_lt_const hφx
+    filter_upwards [hfφ x hxU, hneg] with y hfy hy
+    have hyD' : y ∈ D' := hD'sub (.inl (show φ y < δ₂ from hy.trans hδ₂.1))
+    simp only [ψ', piecewise_eq_of_mem _ _ _ hyD', Function.comp_apply, κ, g, hfy,
+      hφ'φ (show φ y ≤ 0 from hy.le)]
+  -- The open set `V'` on which `ψ' = φ'`.
+  obtain ⟨V', hV'o, hV'eq, hV'sub⟩ := exists_isOpen_eqOn_piecewise_smoothedMax_left hε₀ hD'o
+    (hφ'D.continuousOn.mono fun x hx ↦ hD'D (subset_closure hx))
+    (f := φ') (g := g ∘ f) hS.continuous.continuousOn
+  have hhc : ConvexOn ℝ univ hh :=
+    convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh''
+  -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h` between `a₀` and `0`.
+  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := by
+    intro y hy
+    set t := y / a₀
+    have ht0 : 0 ≤ t := div_nonneg_of_nonpos hy.2 ha₀.le
+    have ht1 : t ≤ 1 := (div_le_one_of_neg ha₀).2 hy.1
+    have hty : t * a₀ = y := div_mul_cancel₀ y ha₀.ne
+    have hcv := hhc.2 (mem_univ a₀) (mem_univ 0) ht0 (sub_nonneg.2 ht1) (by ring)
+    simp only [smul_eq_mul, mul_zero, add_zero, hh0, hty] at hcv
+    have h₁ : A * hh y ≤ t * (A * hh a₀) := by nlinarith
+    rcases ht1.lt_or_eq with ht | ht
+    · nlinarith [mul_le_mul_of_nonneg_left hAa₀.le ht0]
+    · rw [ht, one_mul] at h₁ hty
+      linarith
+  have hιV' : ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V' := by
+    rintro x (⟨y, hy, rfl⟩ | ⟨hx, hxU⟩)
+    · refine hV'sub ⟨hUD' (subset_closure (hιU (mem_image_of_mem _ hy))), ?_⟩
+      have hfx : f (ι y) < 0 := by
+        have := hψdisc (mem_image_of_mem _ hy)
+        rw [mem_ofPred_eq, hψf, Function.comp_apply, ← hh0] at this
+        exact hhmono.lt_iff_lt.1 this
+      have hφ'y : 0 ≤ φ' (ι y) := by
+        rw [hφ'ι y (closedBall_subset_ball hr hy)]
+        have : ‖y‖ ≤ 1 := mem_closedBall_zero_iff.1 hy
+        exact mul_nonneg hφ'0.le (by nlinarith [norm_nonneg y])
+      have : g (f (ι y)) < g 0 := hgmono hfx
+      simp only [Function.comp_apply, g, hh0] at this ⊢
+      linarith
+    · have hxD' : x ∈ D' := hD'sub (.inl (show φ x < δ₂ from hx.2.trans_lt hδ₂.1))
+      refine hV'sub ⟨hxD', ?_⟩
+      simp only [Function.comp_apply, g, (hfφ x hxU).eq_of_nhds, hφ'φ (show φ x ≤ 0 from hx.2)]
+      linarith [hAy _ hx]
+  have hψ'V' : EqOn ψ' φ' V' := hV'eq
   sorry
 
 end IsJOrthogonallyAttached
