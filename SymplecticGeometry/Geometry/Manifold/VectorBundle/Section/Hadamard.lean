@@ -16,7 +16,6 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorField.Regularity
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
