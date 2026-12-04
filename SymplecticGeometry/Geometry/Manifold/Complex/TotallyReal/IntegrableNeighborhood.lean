@@ -15,7 +15,6 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Topology.UniformSpace.HeineCantor
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
@@ -81,12 +80,6 @@ tames this field on an open set of the target of `G` around those points.
   `SymplecticGeometry`:
   a two-form taming `J₁` tames it on an open set containing the points where `G` is holomorphic
   for `J₁`.
-* `exists_pos_image_cthickening_subset_and_exists_contMDiff_cutoff`, in `SymplecticGeometry`:
-  given an open set `T` of `S` around the image under `G` of a compact `K ×ˢ {0}`, a radius
-  `δ` and a smooth weight `κ` on `S`, equal to `1` near the image of the closed
-  `δ`-thickening of `K ×ˢ {0}` and with compact support inside `T` and inside the image of the
-  open `2 δ`-thickening; the weight is the restriction of Tau Ceti's
-  `IsCompact.exists_contDiff_cutoff` on `W`.
 
 ## References
 
@@ -260,65 +253,6 @@ theorem exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_sy
     fun y hy ↦ hy.1, fun p hp hpS hG ↦ ⟨G.map_source hp, fun v hv ↦ ?_⟩, fun y hy ↦ hy.2⟩
   rw [pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ hp hpS hG v]
   exact SmoothTwoForm.tames_iff.1 hσ _ v hv
-
-/-- **The radius and the weight of the cut-off near the image of a compact set.** Let `K ⊆ V` be
-compact with `K ×ˢ {0}` in the source of `G`, and let `T` be an open set of points of an open set
-`S` of `W` that contains every `G (x, 0)`, `x ∈ K`. Then there is `δ > 0` such that the closed
-`2 δ`-thickening of `K ×ˢ {0}` lies in the source of `G` with its image under `G` in `T`, and a
-smooth function `κ` on `S` with values in `[0, 1]` that is `1` on a neighbourhood of the image under
-`G` of the closed `δ`-thickening of `K ×ˢ {0}`, whose closed support is compact and lies in `T`
-and in the image under `G` of the open `2 δ`-thickening of `K ×ˢ {0}`. -/
-theorem exists_pos_image_cthickening_subset_and_exists_contMDiff_cutoff {K : Set V}
-    (hK : IsCompact K) (hKG : K ×ˢ {(0 : V)} ⊆ G.source) {T : Set S} (hT : IsOpen T)
-    (hKT : G '' (K ×ˢ {(0 : V)}) ⊆ (↑) '' T) :
-    ∃ δ > 0, cthickening (2 * δ) (K ×ˢ {(0 : V)}) ⊆ G.source ∧
-      G '' cthickening (2 * δ) (K ×ˢ {(0 : V)}) ⊆ (↑) '' T ∧
-      ∃ κ : S → ℝ, ContMDiff 𝓘(ℝ, W) 𝓘(ℝ) ∞ κ ∧ (∀ y, κ y ∈ Icc (0 : ℝ) 1) ∧
-        (∀ᶠ y in 𝓝ˢ ((↑) ⁻¹' (G '' cthickening δ (K ×ˢ {(0 : V)}))), κ y = 1) ∧
-        HasCompactSupport κ ∧ tsupport κ ⊆ T ∧
-        tsupport κ ⊆ (↑) ⁻¹' (G '' thickening (2 * δ) (K ×ˢ {(0 : V)})) := by
-  set K₀ := K ×ˢ {(0 : V)}
-  have hK₀ : IsCompact K₀ := hK.prod isCompact_singleton
-  have hGc := G.toOpenPartialHomeomorph.continuousOn
-  have hTW : IsOpen ((↑) '' T : Set W) := S.isOpen.isOpenMap_subtypeVal _ hT
-  -- The radius: twice it keeps the closed thickening in the source and its image in `T`.
-  obtain ⟨ε, hε, hεU⟩ := hK₀.exists_cthickening_subset_open
-    (hGc.isOpen_inter_preimage G.open_source hTW)
-    (fun p hp ↦ ⟨hKG hp, hKT (mem_image_of_mem G hp)⟩)
-  obtain ⟨δ, hδ, rfl⟩ : ∃ δ > 0, ε = 2 * δ := ⟨ε / 2, by positivity, by ring⟩
-  have hsrc : cthickening (2 * δ) K₀ ⊆ G.source := fun p hp ↦ (hεU hp).1
-  have himT : G '' cthickening (2 * δ) K₀ ⊆ (↑) '' T :=
-    image_subset_iff.2 fun p hp ↦ (hεU hp).2
-  refine ⟨δ, hδ, hsrc, himT, ?_⟩
-  -- The weight: a smooth cut-off on `W` between the two images, restricted to `S`.
-  have hδ2 : δ ≤ 2 * δ := by linarith
-  have hC : IsCompact (G '' cthickening δ K₀) :=
-    hK₀.cthickening.image_of_continuousOn
-      (hGc.mono ((cthickening_mono hδ2 _).trans hsrc))
-  have hO : IsOpen (G '' thickening (2 * δ) K₀ ∩ (↑) '' T) :=
-    (G.toOpenPartialHomeomorph.isOpen_image_of_subset_source isOpen_thickening
-      ((thickening_subset_cthickening _ _).trans hsrc)).inter hTW
-  have hCO : G '' cthickening δ K₀ ⊆ G '' thickening (2 * δ) K₀ ∩ (↑) '' T :=
-    subset_inter (image_mono (cthickening_subset_thickening' (by positivity) (by linarith) _))
-      ((image_mono (cthickening_mono hδ2 _)).trans himT)
-  obtain ⟨ψ, hψ, hψr, hψ1, hψc, hψs⟩ := hC.exists_contDiff_cutoff hO hCO
-  have hts : tsupport (ψ ∘ (↑) : S → ℝ) ⊆ (↑) ⁻¹' tsupport ψ :=
-    closure_minimal (fun y hy ↦ subset_tsupport _ hy)
-      ((isClosed_tsupport ψ).preimage continuous_subtypeVal)
-  have hTs : (↑) ⁻¹' tsupport ψ ⊆ T := fun y hy ↦ by
-    obtain ⟨z, hz, hzy⟩ := (hψs hy).2
-    exact Subtype.val_injective hzy ▸ hz
-  refine ⟨ψ ∘ (↑), (contMDiff_iff_contDiff.2 hψ).comp contMDiff_subtypeVal,
-    fun y ↦ hψr (mem_range_self _), ?_, ?_, hts.trans hTs, fun y hy ↦ (hψs (hts hy)).1⟩
-  · exact Filter.eventually_of_mem
-      ((isOpen_interior.preimage continuous_subtypeVal).mem_nhdsSet.2 fun y hy ↦ hψ1 hy)
-      fun y hy ↦ interior_subset hy
-  · refine IsCompact.of_isClosed_subset ?_ (isClosed_tsupport _) hts
-    rw [Subtype.isCompact_iff, image_preimage_eq_inter_range, Subtype.range_coe,
-      inter_eq_left.2 fun z hz ↦ ?_]
-    · exact hψc
-    · obtain ⟨y, -, rfl⟩ := (hψs hz).2
-      exact y.property
 
 end Pushforward
 
