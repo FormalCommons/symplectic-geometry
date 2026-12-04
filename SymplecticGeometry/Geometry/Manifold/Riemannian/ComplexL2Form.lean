@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CompactSupport
 public import TauCeti.MeasureTheory.Function.LpSection.Dense
 
 /-!
@@ -19,17 +19,18 @@ of the bundle of complex-valued `k`-forms carry the Hermitian Gram product
 complex-valued `k`-forms for `μ`, `SymplecticGeometry.ComplexL2Form I M k μ`, is the space of
 square-integrable sections of this copy (`TauCeti.LpSection ℂ` of exponent `2`). Any measure is
 allowed, not only the Riemannian volume, so that weighted measures and measures restricted to an
-open set fit.
+open set fit. It is complete, so a Hilbert space.
 
-Smooth complex-valued forms with compact support form a complex subspace
-`SymplecticGeometry.complexCompactlySupportedForms I M k` of all smooth complex-valued forms.
-Such a form, read in the copy, is a compactly supported continuous section, and so has a class
-in `ComplexL2Form I M k μ` for every measure finite on compact sets; the `L²` inner product of
-two classes is the integral of the pointwise Hermitian Gram product, and the classes determine
-the forms when `μ` charges every nonempty open set.
+A compactly supported smooth complex-valued form, an element of
+`SymplecticGeometry.complexCompactlySupportedForms I M k`
+(`SymplecticGeometry/Geometry/Manifold/DifferentialForm/CompactSupport.lean`), read in the copy,
+is a compactly supported continuous section, and so has a class in `ComplexL2Form I M k μ` for
+every measure finite on compact sets; the `L²` inner product of two classes is the integral of
+the pointwise Hermitian Gram product, and the classes determine the forms when `μ` charges every
+nonempty open set.
 
 The definitions and proofs follow Tau Ceti's `TauCeti.L2Form`,
-`TauCeti.compactlySupportedForms`, `TauCeti.compactlySupportedForms.toContinuousSection`,
+`TauCeti.compactlySupportedForms.toContinuousSection`,
 `TauCeti.compactlySupportedForms.toL2Form`, `TauCeti.compactlySupportedForms.coeFn_toL2Form`,
 `TauCeti.compactlySupportedForms.inner_toL2Form` and
 `TauCeti.compactlySupportedForms.toL2Form_injective`, which do the same for real forms and the
@@ -39,10 +40,9 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
 
 * `SymplecticGeometry.ComplexL2Form I M k μ`: the Hilbert space of square-integrable
   complex-valued `k`-forms for the measure `μ`.
-* `SymplecticGeometry.complexCompactlySupportedForms I M k`: the compactly supported smooth
-  complex-valued `k`-forms.
-* `SymplecticGeometry.complexCompactlySupportedForms.toContinuousSection`: such a form as a
-  compactly supported continuous section of the copy carrying the Hermitian Gram product.
+* `SymplecticGeometry.complexCompactlySupportedForms.toContinuousSection`: a compactly
+  supported smooth complex-valued form as a compactly supported continuous section of the copy
+  carrying the Hermitian Gram product.
 * `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form`: its class in
   `ComplexL2Form I M k μ`, a complex-linear map.
 
@@ -72,27 +72,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I 1 M] {k : ℕ}
 
-variable (I M) in
-/-- The complex subspace of smooth complex-valued `k`-forms with compact topological support. -/
-def complexCompactlySupportedForms (k : ℕ) : Submodule ℂ (TauCeti.SmoothForm I M ℂ k) where
-  carrier := {φ | IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] ℂ) φ.val)}
-  add_mem' := TauCeti.RoughForm.isCompact_tsupport_add
-  zero_mem' := TauCeti.RoughForm.isCompact_tsupport_zero
-  smul_mem' c φ hφ := by
-    refine hφ.of_isClosed_subset (_root_.isClosed_tsupport (α := E [⋀^Fin k]→L[ℝ] ℂ) _)
-      (closure_mono fun x hx h ↦ hx ?_)
-    rw [TauCeti.SmoothForm.smul_toRoughForm, Pi.smul_apply, show φ.val x = 0 from h, smul_zero]
-    -- The zero of the fibre at `x` is, by definition, that of the model `E [⋀^Fin k]→L[ℝ] ℂ`.
-    rfl
-
-/-- A smooth complex-valued form is compactly supported when its topological support is
-compact. -/
-@[simp]
-theorem mem_complexCompactlySupportedForms {φ : TauCeti.SmoothForm I M ℂ k} :
-    φ ∈ complexCompactlySupportedForms I M k ↔
-      IsCompact (_root_.tsupport (α := E [⋀^Fin k]→L[ℝ] ℂ) φ.val) :=
-  Iff.rfl
-
 variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
@@ -107,6 +86,13 @@ complex-valued `k`-forms, for the Hermitian Gram product on its fibres and the m
 modulo equality `μ`-almost everywhere. Its inner product is `⟪α, β⟫ = ∫ ⟪α x, β x⟫ dμ`. -/
 abbrev ComplexL2Form (μ : Measure M) : Type _ :=
   TauCeti.LpSection ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) 2 μ
+
+/-- The space of square-integrable complex-valued `k`-forms is complete. -/
+instance (μ : Measure M) : CompleteSpace (ComplexL2Form I M k μ) :=
+  -- Tau Ceti's completeness of `L²` sections asks for a fibre finite-dimensional over `ℂ`, and
+  -- only the real finiteness of the model fibre is an instance.
+  haveI : FiniteDimensional ℂ (E [⋀^Fin k]→L[ℝ] ℂ) := .of_restrictScalars_finite ℝ ℂ _
+  inferInstance
 
 end L2
 
