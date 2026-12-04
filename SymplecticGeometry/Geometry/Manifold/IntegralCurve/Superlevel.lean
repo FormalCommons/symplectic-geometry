@@ -11,7 +11,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
-import SymplecticGeometry.Dynamics.Flow.OmegaLimit
+import SymplecticGeometry.Topology.Order.OrderClosed
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
