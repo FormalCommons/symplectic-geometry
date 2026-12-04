@@ -156,9 +156,7 @@ theorem mapsTo_prod_ofComplexManifold_tangentRange_restrictScalarsProd
         (f.restrictScalarsProd ℝ hnm hn x))
       ((f.restrictScalarsProd ℝ hnm hn).isImmersion.tangentRange x hn₀)
       ((f.restrictScalarsProd ℝ hnm hn).isImmersion.tangentRange x hn₀) := fun v hv ↦
-  -- `prod_ofComplexManifold_apply` states `v` in `E' × F'`, so it does not rewrite the goal
-  -- directly.
-  (prod_ofComplexManifold_apply (M := N) (N := N') _ v).symm ▸
+  (prod_ofComplexManifold_apply_tangentSpace (M := N) (N := N') _ v).symm ▸
     f.smul_mem_tangentRange_restrictScalarsProd hnm hn x hn₀ Complex.I hv
 
 /-- The almost complex structure that the product of the complex structures of `N` and `N'`
@@ -172,11 +170,8 @@ theorem restrict_prod_ofComplexManifold [CompleteSpace E] [IsManifold 𝓘(ℂ, 
         (f.mapsTo_prod_ofComplexManifold_tangentRange_restrictScalarsProd hnm (by simp) hn₀) =
       ofComplexManifold E M := by
   refine ((eq_restrict_iff _).2 fun x v ↦ ?_).symm
-  -- `prod_ofComplexManifold_apply` states `v` in the model space, so it does not rewrite directly.
-  have h := prod_ofComplexManifold_apply (M := N) (N := N')
-    (f.restrictScalarsProd ℝ hnm (by simp) x)
-    (mfderiv 𝓘(ℝ, E) (𝓘(ℝ, E').prod 𝓘(ℝ, F')) (f.restrictScalarsProd ℝ hnm (by simp)) x v)
-  rw [ofComplexManifold_apply_tangentSpace, h, coe_mfderiv_restrictScalarsProd]
+  rw [ofComplexManifold_apply_tangentSpace, prod_ofComplexManifold_apply_tangentSpace,
+    coe_mfderiv_restrictScalarsProd]
   exact (mfderiv _ _ f x).map_smul Complex.I v
 
 end TauCeti.SmoothEmbedding
