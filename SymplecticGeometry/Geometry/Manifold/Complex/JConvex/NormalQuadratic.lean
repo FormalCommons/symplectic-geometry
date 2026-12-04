@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import Mathlib.Geometry.Manifold.Immersion
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
-import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -72,13 +71,13 @@ Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.chartPushforward`, smooth by
 `ψ⁻¹ (L (s, 0))`, and `L (s, 0)` lies in the target of `ψ`
 (Mathlib's `Manifold.IsImmersionAtOfComplement.target_subset_preimage_target`).
 
-The fifth result supplies the total reality that the third asks for, along the immersion: read
-in any chart at `z` through the tangent coordinate change `T` to `ι y`, the kernel of `n` is
-`T⁻¹` of the image of `dι`
-(`Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`).
-Since `T` is invertible and complex linear (`SymplecticGeometry.tangentCoordChange_complex_smul`),
-and `J` is multiplication by `i`, `LinearEquiv.isTotallyReal_map_iff` carries total reality of
-that image for `J` to total reality of the kernel for `i`.
+The fifth result supplies the total reality that the third asks for, along the immersion. Take
+any chart at `z` and the complex tangent coordinate change `T` from it to the chart at `ι y`,
+as in the third result. The kernel of `n ∘ T` is the preimage under `T` of the image of `dι`
+(`Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`), that is the
+image of `dι` under the reverse coordinate change. That map is injective and complex linear,
+and `J` is multiplication by `i`, so Tau Ceti's `TauCeti.IsTotallyReal.map` carries total
+reality of the image of `dι` for `J` to total reality of the kernel for `i`.
 
 This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 
@@ -555,9 +554,10 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovect
 /-- **The slice-chart normal map in tangent coordinates has a totally real kernel.** Let `ι` be an
 immersion at `x₀` with slice chart `ψ = h.codChart` and `L = h.equiv`, and `y` a point of the
 domain chart. If the image of `dι` at `y` is totally real for the complex structure `J` at `ι y`,
-then for every chart of `M` at `z` whose source contains `ι y`, the kernel of the normal map
-`a ↦ (L⁻¹ (dψ (T a))).2`, read in that chart through the tangent coordinate change
-`T = tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y)`, is totally real for multiplication by `i`. -/
+then for every chart of `M` at `z` whose source contains `ι y`, the kernel of
+`a ↦ (L⁻¹ (dψ (T a))).2`, the normal map read in that chart through the complex tangent
+coordinate change `T = tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)`, is totally real for
+multiplication by `i`. -/
 theorem _root_.Manifold.IsImmersionAtOfComplement.isTotallyReal_ker_snd_equiv_symm_mfderiv
     {ι : F → M} {x₀ : F} (h : IsImmersionAtOfComplement F' 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι x₀)
     {y : F} (hy : y ∈ h.domChart.source) {z : M} (hz : ι y ∈ (chartAt E z).source)
@@ -567,48 +567,36 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.isTotallyReal_ker_snd_equiv_sy
       (LinearMap.ker ((ContinuousLinearMap.snd ℝ F F').comp
         ((h.equiv.symm : E →L[ℝ] F × F').comp
           ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)).comp
-            (tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y))))).toLinearMap) := by
-  have hz' : ι y ∈ (extChartAt 𝓘(ℝ, E) z).source := by rwa [extChartAt_source]
-  have hy' : ι y ∈ (extChartAt 𝓘(ℝ, E) (ι y)).source := mem_extChartAt_source _
+            ((tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)).restrictScalars ℝ)))).toLinearMap) := by
+  have hz' : ι y ∈ (extChartAt 𝓘(ℂ, E) z).source := by rwa [extChartAt_source]
+  have hy' : ι y ∈ (extChartAt 𝓘(ℂ, E) (ι y)).source := mem_extChartAt_source _
   -- `S = T⁻¹`, the tangent coordinate change back from `ι y` to `z`.
-  have hST (b : E) : tangentCoordChange 𝓘(ℝ, E) (ι y) z (ι y)
-      (tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y) b) = b :=
+  set S := tangentCoordChange 𝓘(ℂ, E) (ι y) z (ι y)
+  set T := tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)
+  have hST (b : E) : S (T b) = b :=
     congrArg (· b) (tangentCoordChange_comp_tangentCoordChange _ hz' hy')
-  have hTS (b : E) : tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y)
-      (tangentCoordChange 𝓘(ℝ, E) (ι y) z (ι y) b) = b :=
+  have hTS (b : E) : T (S b) = b :=
     congrArg (· b) (tangentCoordChange_comp_tangentCoordChange _ hy' hz')
-  let e : E ≃ₗ[ℝ] E := LinearEquiv.ofLinearMap
-    (tangentCoordChange 𝓘(ℝ, E) (ι y) z (ι y) : E →ₗ[ℝ] E)
-    (tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y) : E →ₗ[ℝ] E)
-    (LinearMap.ext hST) (LinearMap.ext hTS)
-  have he (b : E) : e b = tangentCoordChange 𝓘(ℝ, E) (ι y) z (ι y) b := by
-    rw [LinearEquiv.coe_ofLinearMap, ContinuousLinearMap.coe_coe]
   -- The kernel is `T⁻¹ (range dι) = S (range dι)`.
   have hker : LinearMap.ker ((ContinuousLinearMap.snd ℝ F F').comp
       ((h.equiv.symm : E →L[ℝ] F × F').comp
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)).comp
-          (tangentCoordChange 𝓘(ℝ, E) z (ι y) (ι y))))).toLinearMap =
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y).toLinearMap).map e.toLinearMap := by
+          (T.restrictScalars ℝ)))).toLinearMap =
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y).toLinearMap).map
+        ((S : E →ₗ[ℂ] E).restrictScalars ℝ) := by
     ext a
-    -- The statement reads `T` as a map into the tangent space at `ι y`, which is `E`, so the
-    -- rewriting lemmas are applied through `Iff.trans` rather than by `rw`.
     refine LinearMap.mem_ker.trans <|
       (h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy _).trans <|
         Iff.trans ?_ Submodule.mem_map.symm
-    refine ⟨fun ha ↦ ⟨_, ha, (he _).trans (hST a)⟩, ?_⟩
+    refine ⟨fun ha ↦ ⟨_, ha, hST a⟩, ?_⟩
     rintro ⟨b, hb, rfl⟩
-    exact ((congrArg _ (he b)).trans (hTS b)).symm ▸ hb
+    exact (hTS b).symm ▸ hb
   rw [hker]
-  refine (e.isTotallyReal_map_iff ?_).2 hT
-  ext v
-  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.lsmul_apply,
-    LinearEquiv.coe_coe]
-  calc Complex.I • e v = e (Complex.I • v) := by
-        rw [he, he, tangentCoordChange_complex_smul ⟨mem_chart_source E (ι y), hz⟩]
-    _ = e ((ofComplexManifold E M).toEndomorphism (ι y) v) :=
-        congrArg e (toEndomorphism_ofComplexManifold_apply (ι y) v).symm
-    _ = (e.toLinearMap ∘ₗ ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap) v :=
-        (LinearMap.comp_apply _ _ _).symm
+  refine hT.map (Function.LeftInverse.injective (g := T) hTS) (LinearMap.ext fun v ↦ ?_)
+  -- `v` is a tangent vector at `ι y`, read as a vector of `E` to multiply it by `i`, as in
+  -- `toEndomorphism_ofComplexManifold_apply`.
+  exact (congrArg S (toEndomorphism_ofComplexManifold_apply (ι y) v)).trans
+    (map_smul S Complex.I (show E from v))
 
 end NormalCovector
 
