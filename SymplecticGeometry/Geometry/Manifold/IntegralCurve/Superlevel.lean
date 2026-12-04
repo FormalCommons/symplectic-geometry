@@ -11,7 +11,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
-import SymplecticGeometry.Dynamics.Flow.OmegaLimit
+import SymplecticGeometry.Topology.Order.OrderClosed
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 
 /-!
@@ -140,7 +140,8 @@ private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     hK.isClosed.mem_of_mapClusterPt hz (by
       filter_upwards [eventually_ge_atTop 0] with t ht using hmaps ht)
   have hlub (z : M) (hz : MapClusterPt z atTop γ) : IsLUB ((fun t ↦ g (γ t)) '' Ici 0) (g z) :=
-    hz.isLUB_image_Ici_of_monotoneOn hmono (hg z (hKsub (hclK z hz))).continuousAt
+    (hz.continuousAt_comp (hg z (hKsub (hclK z hz))).continuousAt).isLUB_image_Ici_of_monotoneOn
+      hmono
   -- Along the maximal curve through a cluster point `g` is constant near time `0`, since the
   -- points of that curve are cluster points too; so `dg(v)` vanishes there, and `v` with it.
   have hsub : {z | MapClusterPt z atTop γ} ⊆ K ∩ {y | v y = 0} := by
