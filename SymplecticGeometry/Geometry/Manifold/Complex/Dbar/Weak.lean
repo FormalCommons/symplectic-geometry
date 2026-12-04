@@ -83,8 +83,9 @@ the inverse chart, is at most a constant multiple of the weighted measure
 chart readings of weighted `Lᵖ` functions, `1 ≤ p`, are locally integrable on the chart image of
 `Ω` (`SymplecticGeometry.locallyIntegrableOn_comp_extChartAt_symm_of_memLp`), with `L¹` norms
 on `K` bounded by a constant multiple of the weighted `Lᵖ` norm
-(`SymplecticGeometry.exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub`): this is
-what lets weak equations in the charts pass to limits in the weighted spaces.
+(`SymplecticGeometry.exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm`). This is what lets
+weak equations in the charts pass to limits in the weighted spaces, in
+`Geometry/Manifold/Complex/Dbar/Closed.lean`.
 
 The same holds for square-integrable complex-valued forms, read in a chart through the pullback
 by the inverse chart. For a measure `ν` for which the volume restricted to `Ω` is
@@ -96,9 +97,7 @@ are the coordinates of the class in a trivialization of the atlas, and Haar meas
 carried to `M`, has at least the null sets of the volume
 (`TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`). Bounded on compact sets by the
 Hermitian Gram norm, the readings of classes for the weighted measure are locally integrable
-(`SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`), with
-`L¹` distances on compact sets bounded by the `L²` distance
-(`ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`).
+(`SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`).
 
 On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
 `TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
@@ -183,14 +182,12 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   subsets of the chart images of `Ω`, Haar measure is controlled by the weighted measure.
 * `SymplecticGeometry.integrableOn_comp_extChartAt_symm_of_memLp`,
   `SymplecticGeometry.locallyIntegrableOn_comp_extChartAt_symm_of_memLp`,
-  `SymplecticGeometry.exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm`,
-  `SymplecticGeometry.exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub`: weighted
+  `SymplecticGeometry.exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm`: weighted
   `Lᵖ` functions read in a chart are locally integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`,
-  `SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`,
-  `ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`:
+  `SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`:
   square-integrable forms read in a chart are measurable and, for the weighted measure, locally
-  integrable, with `L¹` bounds on compact sets.
+  integrable.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
 * `SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`: the class of a smooth form of type
@@ -641,29 +638,6 @@ theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {F : Type*}
         exact eLpNorm_le_of_measure_le_smul hle
     _ = _ := by ring
 
-/-- On a compact subset `K` of the chart image of an open set `Ω`, the coordinate integral of
-`‖u - u'‖` read in the preferred chart at `x` is at most a constant multiple, independent of `u`
-and `u'`, of the distance between `u` and `u'` in the weighted `Lᵖ` space on `Ω`, for `1 ≤ p`. -/
-theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*}
-    [NormedAddCommGroup F] {p : ℝ≥0∞} [Fact (1 ≤ p)] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    (x : M) (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ, ∀ u u' : Lp F p (weightedRestrict (riemannianVolume I M) Ω ψ),
-      ∫ y in K, ‖u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y)‖
-          ∂(Module.finBasis ℝ E).addHaar ≤ C * ‖u - u'‖ := by
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := F) (p := p)
-    Fact.out hΩ hψ x hK hKD
-  refine ⟨C.toReal, fun u u' ↦ ?_⟩
-  have hi := integrableOn_comp_extChartAt_symm_of_memLp Fact.out
-    ((Lp.memLp u).sub (Lp.memLp u')) hΩ hψ x hK hKD
-  rw [← dist_eq_norm, Lp.dist_def, ← ENNReal.toReal_mul]
-  calc _ = (eLpNorm (fun y ↦ (⇑u - ⇑u') ((extChartAt I x).symm y)) 1
-          ((Module.finBasis ℝ E).addHaar.restrict K)).toReal :=
-        (integral_norm_eq_lintegral_eNorm hi.1).trans
-          (congrArg _ (eLpNorm_one_eq_lintegral_eNorm hi.1).symm)
-    _ ≤ _ := ENNReal.toReal_mono
-          (ENNReal.mul_ne_top hC (by rw [← Lp.edist_def]; exact edist_ne_top u u'))
-          (hle _ ((Lp.aestronglyMeasurable u).sub (Lp.aestronglyMeasurable u')))
-
 end ChartComparison
 
 /-! ### Square-integrable forms read in a chart
@@ -675,8 +649,7 @@ are this reading, so the reading is measurable on the chart image of `Ω` for ev
 for which the Riemannian volume restricted to `Ω` is absolutely continuous. Over compact sets,
 the reading is bounded by the Hermitian Gram norm of `f`
 (`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`),
-so for the weighted measure it is locally integrable, with `L¹` norms on compact sets bounded by
-the `L²` norm of `f`, by the comparison of measures above. -/
+so for the weighted measure it is locally integrable, by the comparison of measures above. -/
 
 section ChartReadings
 
@@ -755,55 +728,6 @@ theorem locallyIntegrableOn_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω)
   refine (congrArg norm (mpullbackWithin_apply _ _ _ y v)).trans_le ?_
   exact (hC y hy _ v).trans_eq (by ring)
 
-/-- For a weight `ψ` continuous on an open set `Ω` and a compact subset `K` of the chart image of
-`Ω` in the preferred chart at `x`, the coordinate integral over `K` of the distance between the
-readings of two classes `f` and `g` of square-integrable forms for the weighted measure, evaluated
-on `v`, is at most `C ∏ ‖vᵢ‖ ‖f - g‖`, for a constant `C` independent of `f`, `g` and `v`. -/
-theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) {K : Set E} (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ, ∀ (f g : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ))
-      (v : Fin k → E),
-      ∫ y in K, ‖mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
-            (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v -
-          mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
-            (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (g p)) y v‖
-          ∂(Module.finBasis ℝ E).addHaar ≤ C * (∏ i, ‖v i‖) * ‖f - g‖ := by
-  set ν := weightedRestrict (riemannianVolume I M) Ω ψ
-  obtain ⟨C₁, hC₁⟩ := WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le
-    (k := k) x hK fun y hy ↦ (hKD hy).1
-  obtain ⟨C₂, hC₂, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := ℝ)
-    (p := 2) one_le_two hΩ hψ x hK hKD
-  refine ⟨C₁ * C₂.toReal, fun f g v ↦ ?_⟩
-  -- The pointwise distance of the representatives, a real function in `L²(ν)`.
-  set h : M → ℝ := fun p ↦ ‖f p - g p‖
-  have hh : MemLp h 2 ν := memLp_norm_sub f.aestronglyMeasurableSection f.memLp_norm
-    g.aestronglyMeasurableSection g.memLp_norm
-  have hhn : eLpNorm h 2 ν = eLpNorm (fun p ↦ ‖(f - g) p‖) 2 ν :=
-    eLpNorm_congr_ae (by filter_upwards [LpSection.coeFn_sub f g] with p hp; rw [hp])
-  have hi := integrableOn_comp_extChartAt_symm_of_memLp one_le_two hh hΩ hψ x hK hKD
-  calc _ ≤ ∫ y in K, C₁ * (∏ i, ‖v i‖) * ‖h ((extChartAt I x).symm y)‖
-          ∂(Module.finBasis ℝ E).addHaar := by
-        refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _)
-          (hi.norm.const_mul _) ?_
-        filter_upwards [ae_restrict_mem hK.measurableSet] with y hy
-        refine (congrArg norm ((congrArg₂ (· - ·) (mpullbackWithin_apply _ _ _ y v)
-          (mpullbackWithin_apply _ _ _ y v)).trans ?_)).trans_le
-            ((hC₁ y hy (f _ - g _) v).trans_eq ?_)
-        · rw [map_sub, ContinuousAlternatingMap.sub_apply]
-        · rw [norm_norm]
-          ring
-    _ = C₁ * (∏ i, ‖v i‖) * (eLpNorm (fun y ↦ h ((extChartAt I x).symm y)) 1
-          ((Module.finBasis ℝ E).addHaar.restrict K)).toReal := by
-        rw [integral_const_mul, integral_norm_eq_lintegral_eNorm hi.1,
-          eLpNorm_one_eq_lintegral_eNorm hi.1]
-    _ ≤ C₁ * (∏ i, ‖v i‖) * (C₂ * eLpNorm h 2 ν).toReal := by
-        gcongr
-        · exact ENNReal.mul_ne_top hC₂ hh.eLpNorm_ne_top
-        · exact hle h hh.aestronglyMeasurable
-    _ = _ := by
-        rw [ENNReal.toReal_mul, hhn, ← LpSection.norm_def]
-        ring
 
 end ComplexL2Form
 
