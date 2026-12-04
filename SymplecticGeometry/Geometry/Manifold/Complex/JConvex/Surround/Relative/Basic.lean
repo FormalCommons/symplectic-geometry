@@ -76,6 +76,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+/-- Let `ψ = hh ∘ f` with `hh` strictly increasing, `hh 0 = 0` and `hh' > 0`, let every critical
+point `x` of `ψ` with `ψ x ≤ 0` be `p₀` or a critical point of `φ` near which `ψ = hh ∘ φ`, and
+let `f` have no critical value in `[0, a']`. Then for `δ ≤ a'`, every critical point `x` of `f`
+with `f x ≤ δ` is `p₀`, or a critical point of `φ` near which `f = φ`. -/
+private theorem eq_or_mem_criticalPoints_of_comp_of_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {φ f : M → ℝ}
+    {hh : ℝ → ℝ} {p₀ : M} {a' δ : ℝ} (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
+    (hhmono : StrictMono hh) (hh0 : hh 0 = 0) (hh' : ∀ y, 0 < deriv hh y)
+    (hψcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) (hh ∘ f), (hh ∘ f) x ≤ 0 →
+      x = p₀ ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ hh ∘ f =ᶠ[𝓝 x] hh ∘ φ)
+    (ha' : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∉ Icc 0 a') (hδ : δ ≤ a')
+    {x : M} (hx : x ∈ criticalPoints 𝓘(ℝ, E) f) (hxδ : f x ≤ δ) :
+    x = p₀ ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := by
+  have hneg : f x < 0 := lt_of_not_ge fun h0 ↦ ha' x hx ⟨h0, hxδ.trans hδ⟩
+  rw [← mem_criticalPoints_scalar_comp_iff (hf x) (hh' _).ne'] at hx
+  rcases hψcrit x hx (hh0 ▸ hhmono.monotone hneg.le) with h | ⟨hφx, hψx⟩
+  · exact .inl h
+  · refine .inr ⟨hφx, ?_⟩
+    filter_upwards [hψx] with y hy
+    exact hhmono.injective hy
+
 namespace IsJOrthogonallyAttached
 
 /-- **The J-convex surrounding relative to a Stein germ.** Let `φ : M → ℝ` be smooth on a
@@ -341,18 +362,9 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     ((strictMono_of_deriv_pos hκ') hy).trans_le (hκ0.trans_le (hφ'0.trans hc₀).le)
   have hp₀ : ψ' (ι 0) < g δ'' := by rw [hψ'V' (hιV' (.inl hι0))]; exact hc₀
   have hfc : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ δ'' →
-      x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := by
-    intro x hx hxle
-    have hneg : f x < 0 := lt_of_not_ge fun h0 ↦ ha'c x hx ⟨h0, hxle.trans hδ''a'⟩
-    have hxψ : x ∈ criticalPoints 𝓘(ℝ, E) ψ := by
-      rw [hψf, mem_criticalPoints_scalar_comp_iff (hf1.mdifferentiableAt one_ne_zero) (hh' _).ne']
-      exact hx
-    rcases hψcrit x hxψ (by rw [hψf, Function.comp_apply, ← hh0]; exact hhmono.monotone hneg.le)
-      with h | ⟨hφx, hψx⟩
-    · exact .inl h
-    · refine .inr ⟨hφx, ?_⟩
-      filter_upwards [hψx] with y hy
-      exact hhmono.injective (by simpa [hψf] using hy)
+      x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := fun x hx hxδ ↦
+    eq_or_mem_criticalPoints_of_comp_of_le (hf1.mdifferentiable one_ne_zero) hhmono hh0 hh'
+      (hψf ▸ hψcrit) ha'c hδ''a' hx hxδ
   have hφcδ : criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Icc 0 δ'' = ∅ :=
     eq_empty_iff_forall_notMem.2 fun x hx ↦ hφc x ⟨hx.2.1, hx.2.2.trans hδ''₀⟩ hx.1
   have hband : ∀ x ∈ D', x ≠ ι 0 → |g (f x) - φ' x| < ε₀ → ∀ μ : ℝ, 0 < μ →
