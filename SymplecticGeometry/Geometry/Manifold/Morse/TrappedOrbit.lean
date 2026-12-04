@@ -102,15 +102,15 @@ gradient-like field `Y` for a differentiable `f` on a Hausdorff manifold, and `a
 that `f ⁻¹' Icc a b` is compact and contains finitely many critical points of `f`. If `a ≤ f x`
 and `f (Φ t x) ≤ b` for all `t ≥ 0`, then `x` lies in the stable set of one of these critical
 points. -/
-theorem IsGradientLike.exists_mem_stableSet_of_isCompact {f : M → ℝ} (hX : IsGradientLike f Y)
+theorem IsGradientLike.exists_mem_stableSet_of_isCompact {f : M → ℝ} (hY : IsGradientLike f Y)
     (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
     {a b : ℝ} (hK : IsCompact (f ⁻¹' Icc a b))
     (hfin : (criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b).Finite) {x : M} (hx : a ≤ f x)
     (hb : ∀ t, 0 ≤ t → f (Φ t x) ≤ b) :
     ∃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b, x ∈ Φ.stableSet p :=
   exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK (fun y _ ↦ hf y)
-    (fun y _ ↦ hX.isGradientLikeAt y) hfin fun _ ht ↦
-      hX.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
+    (fun y _ ↦ hY.isGradientLikeAt y) hfin fun _ ht ↦
+      hY.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
 
 variable {Ψ : Flow ℝ M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {O : Set M}
 
