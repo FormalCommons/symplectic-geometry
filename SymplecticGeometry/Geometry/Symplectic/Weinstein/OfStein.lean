@@ -114,7 +114,10 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
   strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
-  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`).
+  `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`)
+  and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets, through
+  the holomorphic map `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.inclusion` between
+  the complex manifolds of `J` on the two sets).
 * `SymplecticGeometry.isSteinStructureOn_top`: on a complex manifold, a smooth strictly
   plurisubharmonic function with its form and its Liouville field is a Stein structure on `⊤`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
@@ -680,6 +683,41 @@ theorem IsSteinStructureOn.congr (h : IsSteinStructureOn J σ X f O)
     ext p v
     rw [SmoothForm.mpullback_apply, SmoothForm.mpullback_apply, hσ _ (IntegrableModel.val_mem hK p)]
   · rw [hfield p, hX _ (IntegrableModel.val_mem hK p)]
+
+/-- **Stein structures restrict to smaller open sets.** A Stein structure on `O` is a Stein
+structure on every open set `O' ≤ O`. -/
+theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens M}
+    (hO : O' ≤ O) : IsSteinStructureOn J σ X f O' := by
+  obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
+  have hK' : (J.restrictOpen O').IsIntegrable := hK.restrictOpen_of_le hO
+  have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O' := hc.mono hO
+  -- The complex manifold `N'` of `J` on `O'` maps to that `N` on `O` by a holomorphic map `ι`
+  -- with bijective complex derivative, through which `e' = e ∘ ι` and `φ' = φ ∘ ι`.
+  set ι := IntegrableModel.inclusion hK' hK hO
+  have hhol := IntegrableModel.mdifferentiable_inclusion hK' hK hO
+  have hbij := IntegrableModel.bijective_mfderiv_inclusion hK' hK hO
+  have hι := IntegrableModel.contMDiff_inclusion hK' hK hO
+  have he := IntegrableModel.contMDiff_val hK
+  have hφ : ⇑(IntegrableModel.compVal hK' hc') = IntegrableModel.compVal hK hc ∘ ι := by
+    rw [IntegrableModel.coe_compVal, IntegrableModel.coe_compVal, Function.comp_assoc,
+      IntegrableModel.val_comp_inclusion]
+  refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
+  · rw [hφ]
+    exact (hpsh (ι p)).comp
+      ((IntegrableModel.compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
+      ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
+  · rw [SmoothForm.mpullback_congr _ (he.comp hι)
+        (IntegrableModel.val_comp_inclusion hK' hK hO).symm,
+      ← SmoothForm.mpullback_mpullback _ _ hι he, hpull]
+    exact mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hι
+      (IntegrableModel.isPseudoholomorphic_inclusion hK' hK hO) hφ
+  · -- `de' = de ∘ dι`, and `dι` carries the Liouville field of `φ'` to that of `φ`.
+    have hd := mfderiv_comp_apply (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) (I'' := 𝓘(ℝ, E)) p
+      (he.mdifferentiableAt (by simp))
+      (hι.mdifferentiableAt (by simp)) (dCLiouvilleField (IntegrableModel.compVal hK' hc') p)
+    rw [mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (ι p)) (hbij p), hfield,
+      IntegrableModel.val_inclusion] at hd
+    rwa [IntegrableModel.val_comp_inclusion] at hd
 
 /-- **The form of a Stein structure is compatible with its almost complex structure.** If
 `(J, σ, X, f)` is a Stein structure on `O` and `σ` is nondegenerate, then at every point of `O`
