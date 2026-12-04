@@ -16,18 +16,27 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 Let `M` be a Hausdorff complex manifold, `φ : M → ℝ` smooth, strictly plurisubharmonic on
 `{φ ≤ 0}` and with `0` as a regular value, and `ι : F → M` a smooth embedding with totally real
-tangent images, attached J-orthogonally to `{φ ≤ 0}`. For every open `U` containing the disc
-`ι '' closedBall 0 1`, this file gives a J-convex surrounding `ψ = h ∘ f` of the disc as
+tangent images, attached J-orthogonally to `{φ ≤ 0}`. This file first fixes a chart `Φ` along
+the disc, whose differential at the centre maps the second factor into a given complex
+complement `C` of the tangent image there. Then, for every open `U` containing the disc
+`ι '' closedBall 0 1` (and every open `U₁` containing its boundary sphere), it gives a J-convex
+surrounding `ψ = h ∘ f` of the disc as
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant` builds it, together with
 a description of `ψ` near the disc: there it is a reparametrization `k₁ ∘ Ψst ∘ Φ.symm` of the
-model handle function `Ψst = modelHandle k m 1 64` read through the chart `Φ` along the disc.
+model handle function `Ψst = modelHandle k m 1 64` read through `Φ`. It also keeps the data of
+the construction that later steps read near the disc: `f` and the handle function `Ψ` with the
+signs of its derivative, the functions `θ` and `θ'` near the sphere with the bounds on their
+differentials, the open set `W₀ ⊆ U ∩ U₁` off which they are `φ`, and the level `c`. Since `Φ` is
+chosen before `U`, these can be compared on a neighbourhood of the disc that does not depend on
+`U`.
 
 The proof follows the assembly of Step 5 of the proof of Theorem 8.5 of Cieliebak–Eliashberg.
 With `k = finrank ℝ F`, the totally real tangent space of the disc at `0` gives `k ≤ finrank ℂ E`,
 so `finrank ℂ E = k + m`, and the disc is reparametrized by the linear isometry `L` from `ℝᵏ`
 onto `F` given by the standard orthonormal basis
 (`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`); then
-`exists_modelSurround_implant` applies to `ι ∘ L`. On the image `Φ '' H γ` of a handle,
+`exists_modelSurround_implant` applies to `ι ∘ L`, whose tangent image at `0` is that of `ι`
+(`Diffeomorph.mfderiv_comp_diffeomorph`). On the image `Φ '' H γ` of a handle,
 `f = (1 + Ψ) ∘ Φ.symm`, and `Ψ = e ∘ Ψst` close to the core where `s ≤ 4`; the core points of the
 closed disc lie in the open part of the handle on which both hold, so `ψ = k₁ ∘ Ψst ∘ Φ.symm` there
 with `k₁ y = h (1 + e y)`. Since `h' > 0`, a critical point of `ψ` in `{ψ ≤ 0}` is one of `f`
@@ -35,12 +44,13 @@ in `{f ≤ 0}`, and `exists_modelSurround_implant` classifies those.
 
 ## Main results
 
-* `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: the
-  J-convex surrounding `ψ`, equal near every point outside `U` to a convex reparametrization
-  `h ∘ φ`, with `0` a regular value and the disc in `{ψ < 0}`, and equal on a neighbourhood `O`
-  of the disc to `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` for a chart `Φ` along the disc holomorphic
-  to order `8` along the core, and with no critical points in `{ψ ≤ 0}` other than `ι 0` and
-  critical points of `φ` near which `ψ = h ∘ φ`.
+* `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: a chart `Φ`
+  along the disc, holomorphic to order `8` along the core, and then, for every `U`, the J-convex
+  surrounding `ψ`, equal near every point outside `U` to a convex reparametrization `h ∘ φ`, with
+  `0` a regular value and the disc in `{ψ < 0}`, equal on a neighbourhood `O` of the disc to
+  `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm`, and with no critical points in `{ψ ≤ 0}` other than
+  `ι 0` and critical points of `φ` near which `ψ = h ∘ φ`; together with `f`, `Ψ`, `W₀`, `θ`,
+  `θ'` and `c` as above.
 
 ## References
 
@@ -62,20 +72,38 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 /-- **The J-convex surrounding read through the chart near the disc.** Let `φ : M → ℝ` be smooth
 on a Hausdorff complex manifold, strictly plurisubharmonic on `{φ ≤ 0}`, with `0` as a regular
 value, and let `ι : F → M` be a smooth embedding with totally real tangent images, attached
-J-orthogonally to `{φ ≤ 0}`, and `U` an open set containing `ι '' closedBall 0 1`. Put
-`k = finrank ℝ F`. Then `finrank ℂ E = k + m` for some `m`, and there are
+J-orthogonally to `{φ ≤ 0}`. Let `C` be a complex complement of the complex span of the tangent
+image of `ι` at `0`, and `0 < η`. Put `k = finrank ℝ F` and
+write `(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and
+`Ψst = modelHandle k m 1 64`.
+Then `finrank ℂ E = k + m` for some `m`, and there are
+
+* a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
+  smooth positive `τ` equal to `1` near `0`, that fixes `sphere 0 1` and keeps points in the
+  open ball and out of it, and a chart `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the
+  core, with `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, whose differential at `0` maps `0 × ℂᵐ` into `C`;
+
+and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U₁` containing
+`ι '' sphere 0 1`,
 
 * a smooth `h : ℝ → ℝ` with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, and a smooth `ψ : M → ℝ` equal to
   `h ∘ φ` near every point outside `U`, strictly plurisubharmonic at every point of `{ψ ≤ 0}`,
   with `0` as a regular value and `ι '' closedBall 0 1 ⊆ {ψ < 0}`;
-* a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
-  smooth positive `τ` equal to `1` near `0`, that fixes `sphere 0 1` and keeps points in the
-  open ball and out of it, and a chart `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the
-  core, with `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`;
 * an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target` and a smooth `k₁ : ℝ → ℝ` with `k₁' > 0`
-  such that `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`;
+  such that `ψ = k₁ ∘ Ψst ∘ Φ.symm` on `O`;
 * every critical point `x` of `ψ` with `ψ x ≤ 0` is `ι 0`, or a critical point of `φ` near
-  which `ψ = h ∘ φ`. -/
+  which `ψ = h ∘ φ`;
+* a smooth `f : M → ℝ` with `ψ = h ∘ f`;
+* `γ ∈ Ioo 0 1` with `H γ ⊆ Φ.source` and `Φ '' H γ ⊆ U`, and a smooth `Ψ` with
+  `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, whose derivative at `p` is `≤ 0` on the real part
+  `X p = modelDisc k m (modelDiscProj k m p)` of `p`, and `> 0` on `p - X p` where `s ≤ 1` and
+  `t > 0`;
+* an open `W₀ ⊆ U ∩ U₁ ∩ Φ.target` and smooth `θ`, `θ'`, both equal to `φ` near every point off
+  `W₀`, whose differentials read through `Φ` are at every point of `Φ.source` a convex
+  combination of those of `φ ∘ Φ` and `modelLevel k m` up to `η ‖d(φ ∘ Φ)‖`, and of those of
+  `θ ∘ Φ` and `Ψst` up to `η ‖d(θ ∘ Φ)‖`, respectively;
+* a level `c > 0` such that near every point `x` with `f x < c`, `f = θ'`, or `x ∈ Φ '' H γ` and
+  `f = (1 + Ψ) ∘ Φ.symm`. -/
 theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M → ℝ}
     (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     (hφs : ∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x)
@@ -83,14 +111,10 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
     (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap))
-    (h : IsJOrthogonallyAttached E φ ι) {U : Set M} (hU : IsOpen U)
-    (hιU : ι '' closedBall 0 1 ⊆ U) :
+    (h : IsJOrthogonallyAttached E φ ι) {C : Submodule ℂ E}
+    (hC : IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E)) C)
+    {η : ℝ} (hη : 0 < η) :
     ∃ m : ℕ, Module.finrank ℂ E = Module.finrank ℝ F + m ∧
-    ∃ (hh : ℝ → ℝ) (ψ : M → ℝ), ContDiff ℝ ∞ hh ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
-      (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ ∧
-      (∀ x ∉ U, ψ =ᶠ[𝓝 x] hh ∘ φ) ∧
-      (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
-      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} ∧
     ∃ (L : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₗᵢ[ℝ] F)
       (τ : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) → ℝ)
       (σ : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ
@@ -103,36 +127,79 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
       (∀ x, Φ (modelDisc _ m x) = ι (L (σ x))) ∧
       IsHolomorphicToOrderAlongCore 8 Φ ∧
+      (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m))
+        𝓘(ℝ, E) Φ 0 (0, w) ∈ C) ∧
+    ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
+    ∀ U₁ : Set M, IsOpen U₁ → ι '' sphere 0 1 ⊆ U₁ →
+    ∃ (hh : ℝ → ℝ) (ψ : M → ℝ), ContDiff ℝ ∞ hh ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
+      (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ ∧
+      (∀ x ∉ U, ψ =ᶠ[𝓝 x] hh ∘ φ) ∧
+      (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} ∧
     ∃ O : Set M, IsOpen O ∧ ι '' closedBall 0 1 ⊆ O ∧ O ⊆ Φ.target ∧
     ∃ k₁ : ℝ → ℝ, ContDiff ℝ ∞ k₁ ∧ (∀ y, 0 < deriv k₁ y) ∧
       EqOn ψ (k₁ ∘ modelHandle _ m 1 64 ∘ Φ.symm) O ∧
-    ∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ x ≤ 0 →
-      x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ ψ =ᶠ[𝓝 x] hh ∘ φ := by
+      (∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ x ≤ 0 →
+        x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ ψ =ᶠ[𝓝 x] hh ∘ φ) ∧
+    ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧ ψ = hh ∘ f ∧
+    ∃ γ ∈ Ioo (0 : ℝ) 1,
+      {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+      Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ U ∧
+    ∃ Ψ : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m) → ℝ,
+      ContDiff ℝ ∞ Ψ ∧
+      EqOn f ((fun p ↦ 1 + Ψ p) ∘ Φ.symm)
+        (Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}) ∧
+      (∀ p, fderiv ℝ Ψ p (modelDisc _ m (modelDiscProj _ m p)) ≤ 0) ∧
+      (∀ p, (shape p).1 ≤ 1 → 0 < (shape p).2 →
+        0 < fderiv ℝ Ψ p (p - modelDisc _ m (modelDiscProj _ m p))) ∧
+    ∃ W₀ : Set M, IsOpen W₀ ∧ W₀ ⊆ U ∩ U₁ ∩ Φ.target ∧
+    ∃ θ θ' : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ' ∧
+      (∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ) ∧ (∀ x ∉ W₀, θ' =ᶠ[𝓝 x] φ) ∧
+      (∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
+        ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
+          t • fderiv ℝ (modelLevel _ m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖) ∧
+      (∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
+        ‖fderiv ℝ (θ' ∘ Φ) p - ((1 - t) • fderiv ℝ (θ ∘ Φ) p +
+          t • fderiv ℝ (modelHandle _ m 1 64) p)‖ ≤ η * ‖fderiv ℝ (θ ∘ Φ) p‖) ∧
+    ∃ c > 0, ∀ x, f x < c → f =ᶠ[𝓝 x] θ' ∨
+      x ∈ Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∧
+        f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm := by
   -- Step 1: the dimension count and the disc read from `ℝᵏ`.
   obtain ⟨hk, hL, hLR, hLA, hLball⟩ := h.comp_stdOrthonormalBasis_repr_symm hι hιR
   set L : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₗᵢ[ℝ] F :=
     (stdOrthonormalBasis ℝ F).repr.symm
   obtain ⟨m, hdim⟩ := Nat.exists_eq_add_of_le hk
-  -- Step 2: the model handle joined to the normal form, for some complex complement of the
-  -- tangent image at the centre.
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (Submodule.span ℂ
-    (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E) (ι ∘ L) 0) :
-      Set E))
-  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, -, hU'⟩ :=
-    hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim hC one_pos
-  obtain ⟨V₀, W₀, -, -, -, -, hW₀U, θ, -, -, -, -, -, -, -, V₁, W₁, -, -, -, -, -, θ', -, -, -, -,
-      -, -, -, γ, hγ, γ', hγ', hHsrc, hHU, -, -, Ψ, g, -, -, -, -, -, -, ⟨e, he, he', t₀, ht₀, hΨe⟩,
-      f, hf, hfφ, hfΨ, -, hfcrit, hf0, hfdisc, hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
-    hU' U hU (hLball ▸ hιU)
+  -- Step 2: the model handle joined to the normal form. The tangent image of `ι ∘ L` at `0` is
+  -- that of `ι`, so `C` is a complement of its complex span too.
+  have hrange : range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))) 𝓘(ℝ, E)
+      (ι ∘ L) 0) = range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) := by
+    set D : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ
+      (Fin (Module.finrank ℝ F))), 𝓘(ℝ, F)⟯ F := L.toContinuousLinearEquiv.toDiffeomorph
+    have hD : ι ∘ L = ι ∘ D := by ext; simp [D]
+    rw [hD, D.mfderiv_comp_diffeomorph (by simp), ContinuousLinearMap.coe_comp, range_comp,
+      (D.isInvertible_mfderiv (by simp) (x := 0)).surjective.range_eq, image_univ]
+    simp only [D, ContinuousLinearEquiv.coe_toDiffeomorph,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+    exact congrArg (fun x ↦ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x)) L.map_zero
+  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, hΦC, hU'⟩ :=
+    hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
+  refine ⟨m, hdim, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC,
+    fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
+  have hLsph : (ι ∘ L) '' sphere 0 1 = ι '' sphere 0 1 := by
+    rw [image_comp, LinearIsometryEquiv.image_sphere, map_zero]
+  obtain ⟨V₀, W₀, -, hW₀, -, hV₀W₀, hW₀U, θ, hθ, -, hθφ, -, -, -, hθη, V₁, W₁, -, -, -, -, hW₁V₀,
+      θ', hθ', -, hθ'θ, -, -, -, hθ'η, γ, hγ, γ', hγ', hHsrc, hHU, hHsrcγ, hHUγ, Ψ, g, hΨ, -, -,
+      -, hΨX, hΨY, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, hfc, hfcrit, hf0, hfdisc, hh, -,
+      hh0, hh', hh'', hhs, hhf⟩ :=
+    hU' U hU (hLball ▸ hιU) U₁ hU₁ (hLsph ▸ hιU₁)
   replace hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := hLball ▸ hfdisc
   have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
   -- Step 3: the checks.
-  refine ⟨m, hdim, hh, hh ∘ f, hhs, hh0, hh', hh'', hhs.comp_contMDiff hf, fun x hx ↦ ?_,
-    fun x hx ↦ hhf x ?_, ?_, fun x hx ↦ ?_, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs,
-    hval, hΦ, ?_⟩
+  refine ⟨hh, hh ∘ f, hhs, hh0, hh', hh'', hhs.comp_contMDiff hf, fun x hx ↦ ?_,
+    fun x hx ↦ hhf x ?_, ?_, fun x hx ↦ ?_, ?_⟩
   · refine (hfφ x fun hx' ↦ hx ?_).fun_comp hh
     rcases hx' with hx' | hx'
-    · exact (hW₀U hx').1
+    · exact (hW₀U hx').1.1
     · exact hHU hx'
   · rwa [Function.comp_apply, ← hh0, hhmono.le_iff_le] at hx
   · simpa [hh0] using
@@ -155,7 +222,9 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       fun x hx ↦ hσs x (by simpa using hx)
   refine ⟨Φ '' O', Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hO' hO'src, ?_,
     image_subset_iff.2 fun p hp ↦ Φ.map_source (hO'src hp), fun y ↦ hh (1 + e y),
-    hhs.comp (contDiff_const.add he), fun y ↦ ?_, ?_, fun x hxc hx ↦ ?_⟩
+    hhs.comp (contDiff_const.add he), fun y ↦ ?_, ?_, fun x hxc hx ↦ ?_,
+    f, hf, rfl, γ, hγ, hHsrcγ, hHUγ, Ψ, hΨ, hfΨ, hΨX, hΨY, W₀, hW₀, hW₀U, θ, θ', hθ, hθ', hθφ,
+    fun x hx ↦ ?_, hθη, hθ'η, hfc⟩
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨z, hz, hzx⟩ : L.symm x ∈ σ '' closedBall 0 1 := by
       rw [hσcb]
@@ -182,6 +251,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     rcases hfcrit x hxc hfx with rfl | ⟨hxφ, hfφ'⟩
     · simp [hστ]
     · exact .inr ⟨hxφ, hfφ'.fun_comp hh⟩
+  · -- `W₁ ⊆ V₀ ⊆ W₀`, so off `W₀` the function `θ'` is `θ`, which is `φ` there.
+    exact (hθ'θ x fun hx₁ ↦ hx (hV₀W₀ (hW₁V₀ hx₁).1)).trans (hθφ x hx)
 
 end SymplecticGeometry
 
