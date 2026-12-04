@@ -399,7 +399,7 @@ theorem IsCircleConnectionForm.apply_eq_mpullback_add_mpullback (hα : IsCircleC
     (hσ' : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
     {x : ManifoldTotalSpace Circle P}
-    (hx : ((ManifoldTotalSpace.homeomorph Circle P).symm x).proj ∈ U) :
+    (hx : ManifoldTotalSpace.proj Circle P x ∈ U) :
     α.val x = TauCeti.mpullback (IB.prod (𝓡 1)) (𝓡 1)
         (PrincipalBundle.trivializationOfSection σ hU hσ).manifoldSnd circleAngularForm x +
       TauCeti.mpullback (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
