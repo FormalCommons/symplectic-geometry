@@ -66,6 +66,22 @@ in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean
   (Tau Ceti's `TauCeti.criticalHessian_comp_apply`), and `dΨ` sends no nonzero imaginary vector
   into `L`. The Euclidean bound it reduces to is
   `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`.
+* `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`: the two results above, carried to a
+  complex manifold `M` with a continuous Riemannian metric `g`. For `φ : ℝⁿ → M` smooth near `x₀`
+  with maximal totally real tangent image at `x₀`, `f : ℝⁿ → ℂ` smooth, and `ρ₀ ≥ 0` vanishing
+  along `φ` with critical Hessian at `φ x₀` positive off the tangent image of `φ`, there is
+  `F : M → ℂ`, smooth near `φ x₀`, with `F ∘ φ = f` near `x₀` and
+  `‖∂̄ F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g x v v` near `φ x₀`, `∂̄` being Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction`. The map `φ` is read in the holomorphic
+  chart at `φ x₀` followed by a complex-linear isomorphism `L : E ≃ ℂⁿ`, where its total reality
+  makes the complex-linear extension of its derivative invertible
+  (`MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp`); the Euclidean
+  result with `N = k + 1` gives `Ψ` and `Q`, and `F = Q ∘ L ∘ chart`. Its `∂̄` is that of `Q`
+  composed with the derivative of the holomorphic chart (Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_comp_of_isPseudoholomorphicAt`), the
+  imaginary coordinate is controlled by `ρ₀` through the lower bound above, applied to the
+  complexification read back in `M`, and `g` controls the chart derivative near `φ x₀` by
+  Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
 
 ## References
 
