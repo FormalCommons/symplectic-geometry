@@ -399,8 +399,8 @@ type `(p,q)`. -/
 theorem ofSmoothForm_mem_ofType {β : TauCeti.SmoothForm I M ℂ (p + q)} (hK : IsCompact K)
     (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) (hβJ : β.IsOfType J p q) :
     ofSmoothForm μ hK hKμ hβ ∈ ofType J p q μ := by
-  filter_upwards [coeFn_ofSmoothForm hK hKμ hβ] with x hx
-  rw [hx, ContinuousLinearEquiv.symm_apply_apply]
+  filter_upwards [coeFn_symm_ofSmoothForm hK hKμ hβ] with x hx
+  rw [hx]
   exact hβJ.apply x
 
 /-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
@@ -413,10 +413,9 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSu
           (ofSmoothForm μ hgc hgμ
             (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) ![v] =
         J.dbarFunction g x v := by
-  filter_upwards [coeFn_ofSmoothForm hgc hgμ
+  filter_upwards [coeFn_symm_ofSmoothForm hgc hgμ
     fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx v
-  rw [hx, ContinuousLinearEquiv.symm_apply_apply,
-    TauCeti.SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction]
+  rw [hx, TauCeti.SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction]
   exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
 
 end ComplexL2Form

@@ -66,6 +66,8 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
 * `SymplecticGeometry.ComplexL2Form.ofSmoothForm_eq_toComplexL2Form`: for a measure finite on
   compact sets, `ofSmoothForm` and `toComplexL2Form` give a compactly supported form the same
   class.
+* `SymplecticGeometry.ComplexL2Form.coeFn_symm_ofSmoothForm`: read back in the fibres of the
+  forms, the class `ofSmoothForm` of `β` is `β` at almost every point.
 * `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`: for a
   measure `ν` for which the Riemannian volume restricted to an open set `Ω` is absolutely
   continuous, a class read in a preferred chart, through the pullback by the inverse chart, is
@@ -310,6 +312,15 @@ theorem coeFn_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x
     (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
     (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)] with x hx
   rw [ofSmoothForm_def, hx]
+
+/-- Read back in the fibres of the forms, the class `ofSmoothForm` of a smooth form `β` is `β`
+at almost every point. -/
+theorem coeFn_symm_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤)
+    (hβ : ∀ x ∉ K, β.val x = 0) :
+    ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M k x).symm
+      (ofSmoothForm μ hK hKμ hβ x) = β.val x := by
+  filter_upwards [coeFn_ofSmoothForm hK hKμ hβ] with x hx
+  rw [hx, ContinuousLinearEquiv.symm_apply_apply]
 
 /-- For a measure finite on compact sets, the class `ofSmoothForm` of a compactly supported
 smooth form is its class `complexCompactlySupportedForms.toComplexL2Form`. -/
