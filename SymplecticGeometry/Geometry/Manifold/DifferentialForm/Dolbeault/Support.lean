@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 
 /-!
 # The support of `∂bar`
@@ -23,6 +24,8 @@ of a compactly supported form is compactly supported
   the support of `φ`.
 * `TauCeti.SmoothAlmostComplexStructure.isCompact_tsupport_delBar`: `∂bar` preserves compact
   support.
+* `TauCeti.SmoothAlmostComplexStructure.delBar_ofFunction_eq_zero_of_notMem_tsupport`: `∂bar`
+  of the `0`-form of a smooth function vanishes off the support of the function.
 
 ## References
 
@@ -65,5 +68,12 @@ theorem isCompact_tsupport_delBar {φ : SmoothForm I M F k}
     IsCompact (_root_.tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) (J.delBar φ).val) :=
   hφ.of_isClosed_subset (isClosed_tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) _)
     (J.tsupport_delBar_subset φ)
+
+/-- `∂bar` of the `0`-form of a smooth function `f` vanishes off the topological support of `f`. -/
+theorem delBar_ofFunction_eq_zero_of_notMem_tsupport (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) {x : M}
+    (hx : x ∉ tsupport f) : (J.delBar (SmoothForm.ofFunction f)).val x = 0 :=
+  image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (0 + 1)]→L[ℝ] F) fun h ↦ hx <| by
+    simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using
+      J.tsupport_delBar_subset (SmoothForm.ofFunction f) h
 
 end TauCeti.SmoothAlmostComplexStructure
