@@ -13,6 +13,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # `∂bar_J` of a function read in a chart that carries `J` to `i`
@@ -35,6 +36,8 @@ by a function in an extended chart of `M`, for the norms of a continuous Riemann
 
 ## Main results
 
+* `Filter.EventuallyEq.dbarFunction_eq`: `∂bar_J f` at `x` only depends on the germ of `f` at
+  `x`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
@@ -75,6 +78,13 @@ namespace TauCeti.SmoothAlmostComplexStructure
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+open scoped Topology in
+/-- `∂bar_J f` at `x` only depends on the germ of `f` at `x`: functions that agree near `x`
+have the same `∂bar_J` there. -/
+theorem _root_.Filter.EventuallyEq.dbarFunction_eq {f g : M → F} {x : M} (h : f =ᶠ[𝓝 x] g)
+    (J : SmoothAlmostComplexStructure I M) : J.dbarFunction f x = J.dbarFunction g x := by
+  rw [dbarFunction_eq_zeroOnePart, dbarFunction_eq_zeroOnePart, h.mvfderiv_eq]
 
 /-- Let `ψ` be a partial diffeomorphism from `M` to `ℂ` that is pseudoholomorphic from `J` to
 multiplication by `i` at every point of its source. At `w` in its target, `∂bar_J f` at
