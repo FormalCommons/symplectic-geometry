@@ -14,6 +14,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Geometry.Manifold.Algebra.Monoid
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
+import TauCeti.Topology.VectorBundle.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
@@ -26,7 +27,7 @@ Let `M` be a Hausdorff complex manifold of complex dimension `n`, with a continu
 metric `g`, and `φ : ℝⁿ → M` a smooth map, injective on an open set `U`, whose tangent images at
 the points of a compact `K ⊆ U` are maximal totally real. Given `f : ℝⁿ → ℂ` smooth on `U` and a
 nonnegative function `ρ₀` vanishing along `φ`, with critical Hessian positive off the tangent
-images of `φ`, this file builds one map `F₀ : M → ℂ`, smooth near `φ '' K`, with `F₀ ∘ φ = f`
+images of `φ`, this file builds one smooth map `F₀ : M → ℂ` with `F₀ ∘ φ = f`
 near `K` and `‖∂̄ F₀ (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `φ '' K`.
 
 ## Main results
@@ -133,11 +134,6 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
   have hρp : ρ₀ p = 0 := hρφ.self_of_nhds
   have hρ1 : ∀ᶠ y in 𝓝 p, ρ₀ y < 1 :=
     hρ.continuousAt.eventually (gt_mem_nhds (by rw [hρp]; norm_num))
-  have hg0 : ∀ y (v : TangentSpace 𝓘(ℝ, E) y), 0 ≤ g.inner y v v :=
-    fun y v ↦ by
-      rcases eq_or_ne v 0 with rfl | hv
-      · simp
-      · exact (g.pos y v hv).le
   refine ⟨s.card * ∑ i ∈ s, 2 * (C i + max (B i) 0 * max (C' i) 0), ?_⟩
   filter_upwards [hout.eventually_nhds, hsum.eventually_nhds, hρ0, hρ1,
     eventually_all_finset s |>.2 fun i hi ↦ (hFs i ((hs i).1 hi)).and
@@ -159,7 +155,7 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
     (fun i hi ↦ (hyF i hi).1.mdifferentiableAt (by simp)) hsum' (F i₀ y) v
   rw [J.dbarFunction_congr_of_eventuallyEq heq]
   set a := ρ₀ y ^ k * g.inner y v v
-  have ha : 0 ≤ a := mul_nonneg (pow_nonneg hy0 k) (hg0 y v)
+  have ha : 0 ≤ a := mul_nonneg (pow_nonneg hy0 k) (g.inner_self_nonneg y v)
   -- Each term of the bound is at most `2 (Cᵢ + Bᵢ C'ᵢ) a`, squared.
   have hterm : ∀ i ∈ s, (|χ i y| * ‖J.dbarFunction (F i) y v‖ +
       ‖J.dbarFunction (fun y ↦ (χ i y : ℂ)) y v‖ * ‖F i y - F i₀ y‖) ^ 2 ≤
@@ -177,9 +173,9 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
       rw [mul_pow]
       calc _ ≤ (max (B i) 0 * g.inner y v v) * (max (C' i) 0 * ρ₀ y ^ k) := by
             refine mul_le_mul ((hyB i v).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-              (hg0 y v))) (hD.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _)
+              (g.inner_self_nonneg y v))) (hD.trans ((mul_le_mul_of_nonneg_right (le_max_left _ _)
                 (pow_nonneg hy0 _)).trans (mul_le_mul_of_nonneg_left hρk (le_max_right _ _))))
-              (sq_nonneg _) (mul_nonneg (le_max_right _ _) (hg0 y v))
+              (sq_nonneg _) (mul_nonneg (le_max_right _ _) (g.inner_self_nonneg y v))
         _ = _ := by ring
     nlinarith [sq_nonneg (|χ i y| * ‖J.dbarFunction (F i) y v‖ -
       ‖J.dbarFunction (fun y ↦ (χ i y : ℂ)) y v‖ * ‖F i y - F i₀ y‖)]
@@ -200,7 +196,7 @@ with maximal totally real tangent images at the points of a compact `K ⊆ U`. L
 be smooth on `U`, `k : ℕ`, and `ρ₀ : M → ℝ` be, at each point `φ x` with `x ∈ K`, `C²`,
 nonnegative nearby, zero along `φ` near `x`, and with critical Hessian positive on every vector
 outside the tangent image of `φ` at `x`. Then there are an open set `V ⊇ φ '' K`, a map
-`F₀ : M → ℂ` smooth on `V` with `F₀ ∘ φ = f` on an open set containing `K`, and a constant `C`
+`F₀ : M → ℂ` smooth with `F₀ ∘ φ = f` on an open set containing `K`, and a constant `C`
 with `‖∂̄ F₀ x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g x v v` for `x ∈ V`, where `∂̄` is
 `(ofComplexManifold E M).dbarFunction`. -/
 theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension [T2Space M]
@@ -218,7 +214,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension [T2Space M]
     (hρφ : ∀ x ∈ K, ∀ᶠ y in 𝓝 x, ρ₀ (φ y) = 0)
     (hpos : ∀ x ∈ K, ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x).toLinearMap,
       0 < criticalHessian 𝓘(ℝ, E) ρ₀ (φ x) w w) :
-    ∃ V, IsOpen V ∧ φ '' K ⊆ V ∧ ∃ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ V ∧
+    ∃ V, IsOpen V ∧ φ '' K ⊆ V ∧ ∃ F₀ : M → ℂ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ ∧
       (∃ U₀, IsOpen U₀ ∧ K ⊆ U₀ ∧ EqOn (F₀ ∘ φ) f U₀) ∧ ∃ C, ∀ x ∈ V, ∀ v,
         ‖(ofComplexManifold E M).dbarFunction F₀ x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v := by
   classical
@@ -325,15 +321,12 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension [T2Space M]
   obtain ⟨t', ht'K, hKt'⟩ := hK.elim_nhds_subcover (fun x ↦ φ ⁻¹' Y x)
     fun x hx ↦ (hφc x (hKU hx)).preimage_mem_nhds ((hYo x hx).mem_nhds (hxY x hx))
   refine ⟨⋃ x ∈ t', Y x, isOpen_biUnion fun x hx ↦ hYo x (ht'K x hx), ?_, F₀,
-    hF₀s.contMDiffOn, hF₀f, ∑ x ∈ t', max (B x) 0, fun y hy v ↦ ?_⟩
+    hF₀s, hF₀f, ∑ x ∈ t', max (B x) 0, fun y hy v ↦ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     simpa using hKt' hx
   obtain ⟨x, hx, hyx⟩ := mem_iUnion₂.1 hy
   obtain ⟨hy0, hyB⟩ := hB x (ht'K x hx) y hyx
-  have ha : 0 ≤ ρ₀ y ^ k * g.inner y v v := mul_nonneg (pow_nonneg hy0 k) (by
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    · exact (g.pos y v hv).le)
+  have ha := mul_nonneg (pow_nonneg hy0 k) (g.inner_self_nonneg y v)
   calc _ ≤ B x * ρ₀ y ^ k * g.inner y v v := hyB v
     _ ≤ max (B x) 0 * (ρ₀ y ^ k * g.inner y v v) := by
         rw [mul_assoc]; exact mul_le_mul_of_nonneg_right (le_max_left _ _) ha

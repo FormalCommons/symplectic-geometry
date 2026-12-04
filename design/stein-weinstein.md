@@ -17022,7 +17022,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   critical Hessian positive off the tangent images of `φ` at the points
   of `φ '' K` (what
   `exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`
-  gives), there are an open `V ⊇ φ '' K`, `F₀ : M → ℂ` smooth on `V` and
+  gives), there are an open `V ⊇ φ '' K`, `F₀ : M → ℂ` smooth and
   `C` with `F₀ ∘ φ = f` on a neighbourhood of `K` and
   `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v` for
   `x ∈ V`. Proof: near each point of `φ '' K`, in a holomorphic chart,
@@ -18872,7 +18872,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
 | 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/SublevelDomain.lean` | 19e | 250 |
-| 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
+| 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean`, `Complex/TotallyReal/GluedExtension.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
 | 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 300 |
