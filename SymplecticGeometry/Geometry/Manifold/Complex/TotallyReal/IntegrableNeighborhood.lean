@@ -415,8 +415,9 @@ theorem almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_not
   · exact hσ.almostComplexStructureAt_cayleyCutoff_of_eq_zero _ hJ hT hJs hκs hsupp
       (image_eq_zero_of_notMem_tsupport hyκ)
 
-/-- **The cut-off is integrable where the weight is one.** On the interior of the set where the
-weight `κ` is `1`, the Cayley cut-off `J₁'` from `J₁` towards `J_G` is integrable. -/
+/-- **The cut-off is integrable where the weight is one.** Let the weight `κ` be supported in an
+open set `T` of points of `S` in the target of `G`. On the interior of the set where `κ` is `1`,
+the Cayley cut-off `J₁'` from `J₁` towards `J_G` is integrable. -/
 theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_interior
     (hTG : T ⊆ Subtype.val ⁻¹' G.target) :
     ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen
@@ -454,7 +455,8 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_inter
 
 /-- **The cut-off is integrable near the disc and where `J₁` was.** Let `P` be a closed set of `V`
 such that `G` is holomorphic for `J₁` at every point `p` of its source with `G p ∈ S` and
-`p.1 ∉ P`, let `κ` have compact support, and let `J₁` be integrable on an open set `U` of `S`.
+`p.1 ∉ P`, let `κ` have compact support inside an open set `T` of points of `S` in the target of
+`G`, and let `J₁` be integrable on an open set `U` of `S`.
 Let `Z₁` be the set of points of `tsupport κ` of the form `G p`, `p` in the source of `G` with
 `p.1 ∈ P`. Then the Cayley cut-off `J₁'` from `J₁` towards `J_G` is integrable on every open set
 inside `interior {κ = 1} ∪ (U \ Z₁)`. -/
