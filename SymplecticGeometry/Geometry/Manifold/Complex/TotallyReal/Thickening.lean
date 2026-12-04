@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Analysis.Complex.Pi
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
@@ -170,6 +171,92 @@ theorem isMaximalTotallyReal_range_comp_piOfRealCLM {ι W : Type*} [AddCommGroup
   rw [h]
   exact hD.comp hg
 
+section RealPoints
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E' M] [IsManifold 𝓘(ℝ, E') ∞ M]
+  {ι : Type*} [Fintype ι]
+
+/-- **Maximal total reality of the real points near a set.** Let `J` be a smooth almost complex
+structure on `M`, `Ψ` a smooth partial diffeomorphism from `ℂ^ι` to `M`, and `K ⊆ ℝ^ι` a set
+whose real points lie in the source of `Ψ`, at which the differential of `Ψ` is bijective and
+carries multiplication by `i` to `J`. Then on an open neighbourhood `U` of `K` the real points
+lie in the source of `Ψ`, and the tangent images of the restriction of `Ψ` to the real points
+are maximal totally real for `J`. -/
+theorem _root_.PartialDiffeomorph.exists_isOpen_isMaximalTotallyReal_comp_piOfRealCLM
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, E') M)
+    (Ψ : PartialDiffeomorph 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') (ι → ℂ) M ∞) {K : Set (ι → ℝ)}
+    (hK : ∀ y ∈ K, Complex.piOfRealCLM ι y ∈ Ψ.source)
+    (hD : ∀ y ∈ K, Bijective (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (Complex.piOfRealCLM ι y)))
+    (hJ : ∀ y ∈ K, ∀ v : ι → ℂ,
+      mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (Complex.piOfRealCLM ι y) (Complex.I • v) =
+        J.toEndomorphism (Ψ (Complex.piOfRealCLM ι y))
+          (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (Complex.piOfRealCLM ι y) v)) :
+    ∃ U : Set (ι → ℝ), IsOpen U ∧ K ⊆ U ∧ ∀ y ∈ U, Complex.piOfRealCLM ι y ∈ Ψ.source ∧
+      IsMaximalTotallyReal (J.toEndomorphism (Ψ (Complex.piOfRealCLM ι y))).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E')
+          (Ψ ∘ Complex.piOfRealCLM ι) y).toLinearMap) := by
+  set re := Complex.piOfRealCLM ι
+  -- The differential of `Ψ ∘ re` is that of `Ψ` on the real vectors.
+  have hdr (y : ι → ℝ) (hy : re y ∈ Ψ.source) (w : ι → ℝ) :
+      mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y w =
+        mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (re y) (re w) := by
+    have h := mfderiv_comp_apply y ((Ψ.contMDiffAt hy).mdifferentiableAt (by simp))
+      re.mdifferentiableAt w
+    rw [re.mfderiv_eq] at h
+    exact h
+  have hinj (y : ι → ℝ) (hy : y ∈ K) :
+      Injective (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y) := fun w w' h ↦
+    Complex.piOfRealCLM_injective ((hD y hy).injective
+      ((hdr _ (hK y hy) w).symm.trans (h.trans (hdr _ (hK y hy) w'))))
+  have hmax (y : ι → ℝ) (hy : y ∈ K) :
+      IsMaximalTotallyReal (J.toEndomorphism (Ψ (re y))).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y).toLinearMap) := by
+    have h : (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E') (Ψ ∘ re) y).toLinearMap =
+        (mfderiv 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E') Ψ (re y)).toLinearMap ∘ₗ re.toLinearMap :=
+      LinearMap.ext (hdr _ (hK y hy))
+    rw [h]
+    exact isMaximalTotallyReal_range_comp_piOfRealCLM (hD y hy) (hJ y hy)
+  -- Maximal total reality is open.
+  have hev := (J.toContMDiff 1).eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
+    (I' := 𝓘(ℝ, ι → ℝ)) (f := Ψ ∘ re) (K := K)
+    (fun y hy ↦ ((Ψ.contMDiffAt (hK y hy)).of_le (by simp)).comp _
+      re.contDiff.contMDiff.contMDiffAt)
+    hinj (fun y hy ↦ by simpa using hmax y hy)
+  obtain ⟨U, hUo, hKU, hU⟩ := mem_nhdsSet_iff_exists.1 (hev.and
+    ((Ψ.open_source.preimage re.continuous).mem_nhdsSet.2 hK))
+  exact ⟨U, hUo, hKU, fun y hy ↦ ⟨(hU hy).2, by simpa using (hU hy).1⟩⟩
+
+end RealPoints
+
+/-- **Complex coordinates in which a real subspace is the model disc.** For an injective linear
+map `L : ℝᵏ → ℝⁿ`, there is a real-linear isomorphism `T : ℂⁿ ≃ ℂᵏ × ℂⁿ⁻ᵏ` that commutes with
+multiplication by `i` and sends each real point `L a` to the point `modelDisc k (n - k) a` of the
+model disc. -/
+theorem exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc {k n : ℕ} (hkn : k ≤ n)
+    {L : EuclideanSpace ℝ (Fin k) →L[ℝ] Fin n → ℝ} (hL : Injective L) :
+    ∃ T : (Fin n → ℂ) ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)),
+      (∀ z, T (Complex.I • z) = Complex.I • T z) ∧
+        ∀ a, T (Complex.piOfRealCLM (Fin n) (L a)) = modelDisc k (n - k) a := by
+  -- A real isomorphism `ℝᵏ × ℝⁿ⁻ᵏ ≃ ℝⁿ` extending `L`, complexified.
+  obtain ⟨P₀, hP₀⟩ := LinearMap.exists_linearEquiv_prod_apply_inl
+    (V₂ := EuclideanSpace ℝ (Fin (n - k))) (L := L.toLinearMap) hL (by simp; omega)
+  let P : EuclideanSpace ℝ (Fin k ⊕ Fin (n - k)) ≃L[ℝ] (Fin n → ℝ) :=
+    EuclideanSpace.sumEquivProd.trans P₀.toContinuousLinearEquiv
+  have hP (a : EuclideanSpace ℝ (Fin k)) :
+      P.symm (L a) = EuclideanSpace.sumEquivProd.symm (a, 0) := by
+    rw [P.symm_apply_eq]
+    simp [P, hP₀]
+  refine ⟨P.symm.complexifyPi.trans
+      ((EuclideanSpace.sumEquivProd (𝕜 := ℂ)).toLinearEquiv.restrictScalars
+        ℝ).toContinuousLinearEquiv, fun z ↦ ?_, fun a ↦ ?_⟩
+  · simp [ContinuousLinearEquiv.complexifyPi_I_smul]
+  · simp only [ContinuousLinearEquiv.trans_apply,
+      ContinuousLinearEquiv.complexifyPi_apply_piOfRealCLM, hP]
+    ext j
+    · simp [modelDisc_apply, TauCeti.complexEuclideanEquivRealProd_symm_apply]
+    · simp [modelDisc_apply, TauCeti.complexEuclideanEquivRealProd_symm_apply]
+
 /-- **A chart around a totally real disc, thickened to full dimension.** Let `V` be a real
 manifold modelled on a finite-dimensional complex space `E` with `dim_ℂ E = n`, `J` a smooth
 almost complex structure on `V`, `ι : F → V` a smooth embedding of a finite-dimensional real space
@@ -242,106 +329,56 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
   obtain ⟨Φ₀, hsrc, htgt, hval, hdΦ⟩ := exists_partialDiffeomorph_modelDisc hιes
     (hι.isEmbedding.isInducing.comp e.toHomeomorph.isInducing) hA hAinv hAι hO
     ((range_comp_subset_range _ _).trans hιO)
-  -- Step 3: a complex-linear isomorphism of `ℂⁿ` with `ℂᵏ × ℂᵐ` sending `L₀ ∘ e` to the model
-  -- disc.
-  obtain ⟨P₀, hP₀⟩ := LinearMap.exists_linearEquiv_prod_apply_inl
-    (V₂ := EuclideanSpace ℝ (Fin (n - k))) (L := (L₀.comp eL).toLinearMap)
-    (hL₀.comp e.injective) (by simp [k]; omega)
-  let P : EuclideanSpace ℝ (Fin k ⊕ Fin (n - k)) ≃L[ℝ] (Fin n → ℝ) :=
-    EuclideanSpace.sumEquivProd.trans P₀.toContinuousLinearEquiv
-  have hP (a : EuclideanSpace ℝ (Fin k)) :
-      P (EuclideanSpace.sumEquivProd.symm (a, 0)) = L₀ (e a) := by
-    simp [P, hP₀, eL]
-  let T : (Fin n → ℂ) ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) :=
-    P.symm.complexifyPi.trans
-      ((EuclideanSpace.sumEquivProd (𝕜 := ℂ)).toLinearEquiv.restrictScalars
-        ℝ).toContinuousLinearEquiv
-  have hTI (z : Fin n → ℂ) : T (Complex.I • z) = Complex.I • T z := by
-    simp [T, ContinuousLinearEquiv.complexifyPi_I_smul]
-  have hTre (x : F) : T (re (L₀ x)) = modelDisc k (n - k) (e.symm x) := by
-    have hx : P.symm (L₀ x) = EuclideanSpace.sumEquivProd.symm (e.symm x, 0) := by
-      rw [P.symm_apply_eq, hP, e.apply_symm_apply]
-    simp only [T, re, ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearEquiv.complexifyPi_apply_piOfRealCLM, hx]
-    ext j
-    · simp [modelDisc_apply, TauCeti.complexEuclideanEquivRealProd_symm_apply]
-    · simp [modelDisc_apply, TauCeti.complexEuclideanEquivRealProd_symm_apply]
-  -- Step 4: the chart `Ψ = Φ₀ ∘ T`, its values and its differential at the real points.
+  -- Step 3: complex coordinates on `ℂⁿ` in which `L₀ ∘ e` is the model disc, and `Ψ = Φ₀ ∘ T`.
+  obtain ⟨T, hTI, hTre⟩ := exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc hkn
+    (L := L₀.comp eL) (hL₀.comp e.injective)
+  have hTre' (x : F) : T (re (L₀ x)) = modelDisc k (n - k) (e.symm x) := by
+    have h := hTre (e.symm x)
+    simp only [eL, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      e.apply_symm_apply] at h
+    exact h
   let Ψ := T.toPartialDiffeomorph.trans Φ₀
   have hΨ : ⇑Ψ = Φ₀ ∘ T := by
     rw [PartialDiffeomorph.coe_trans, ContinuousLinearEquiv.coe_toPartialDiffeomorph]
-  have hΨsrc (p : Fin n → ℂ) (hp : T p ∈ Φ₀.source) : p ∈ Ψ.source := by
+  have hTsrc (x : F) : T (re (L₀ x)) ∈ Φ₀.source := hTre' x ▸ hsrc (mem_range_self _)
+  have hsrcre (x : F) : re (L₀ x) ∈ Ψ.source := by
     rw [PartialDiffeomorph.trans_source]
-    exact ⟨by simp, by simpa using hp⟩
-  have hTsrc (x : F) : T (re (L₀ x)) ∈ Φ₀.source := hTre x ▸ hsrc (mem_range_self _)
-  have hdΨ (p : Fin n → ℂ) (hp : T p ∈ Φ₀.source) (v : Fin n → ℂ) :
-      mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ p v =
-        mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀
-          (T p) (T v) := by
-    let TL : (Fin n → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) := T
-    have hT : mfderiv 𝓘(ℝ, Fin n → ℂ)
-        𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) T p = TL :=
-      TL.mfderiv_eq
-    have h := mfderiv_comp_apply p ((Φ₀.contMDiffAt hp).mdifferentiableAt (by simp))
-      TL.mdifferentiableAt v
-    rw [hT] at h
-    rw [hΨ]
-    exact h
+    exact ⟨by simp, by simpa using hTsrc x⟩
+  have hΨre (x : F) : Ψ (re (L₀ x)) = ι x := by
+    rw [hΨ, Function.comp_apply, hTre', hval, Function.comp_apply, e.apply_symm_apply]
+  -- Step 4: the differential of `Ψ` at the real points `L₀ x` is `A (e⁻¹ x) ∘ T`.
   have hdre (x : F) (v : Fin n → ℂ) :
       mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v = A (e.symm x) (T v) := by
-    rw [hdΨ _ (hTsrc x), ← hdΦ (e.symm x)]
-    exact congrArg (fun p ↦ mfderiv
+    let TL : (Fin n → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) := T
+    have hT : mfderiv 𝓘(ℝ, Fin n → ℂ)
+        𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) T (re (L₀ x)) = TL :=
+      TL.mfderiv_eq
+    have h := mfderiv_comp_apply (re (L₀ x))
+      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) TL.mdifferentiableAt v
+    rw [hT] at h
+    rw [hΨ, ← hdΦ (e.symm x)]
+    exact h.trans (congrArg (fun p ↦ mfderiv
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀ p (T v))
-      (hTre x)
-  have hΨre (x : F) : Ψ (re (L₀ x)) = ι x := by
-    rw [hΨ, Function.comp_apply, hTre, hval, Function.comp_apply, e.apply_symm_apply]
+      (hTre' x))
   have hJ (x : F) (v : Fin n → ℂ) :
       mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (Complex.I • v) =
         J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v) := by
     rw [hdre, hdre, hTI, hAI]
     exact congrArg (fun y ↦ J.toEndomorphism y (A (e.symm x) (T v)))
       (by rw [Function.comp_apply, e.apply_symm_apply])
-  -- The differential of `Ψ ∘ re`.
-  have hdr (y : Fin n → ℝ) (hy : re y ∈ Ψ.source) (w : Fin n → ℝ) :
-      mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E) (Ψ ∘ re) y w =
-        mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re y) (re w) := by
-    have h := mfderiv_comp_apply y ((Ψ.contMDiffAt hy).mdifferentiableAt (by simp))
-      re.mdifferentiableAt w
-    rw [re.mfderiv_eq] at h
-    exact h
-  -- At the real points `L₀ x`, `Ψ ∘ re` has injective differential and maximal totally real
-  -- tangent image.
   have hDbij (x : F) : Bijective (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))) := by
-    have h : ⇑(mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))) = A (e.symm x) ∘ T :=
-      funext (hdre x)
-    rw [h]
+    rw [show ⇑(mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))) = A (e.symm x) ∘ T from
+      funext (hdre x)]
     exact (hAinv _).bijective.comp T.bijective
-  have hsrcre (x : F) : re (L₀ x) ∈ Ψ.source := hΨsrc _ (hTsrc x)
-  have hinjre (x : F) :
-      Injective (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E) (Ψ ∘ re) (L₀ x)) := fun w w' h ↦
-    Complex.piOfRealCLM_injective ((hDbij x).injective
-      ((hdr _ (hsrcre x) w).symm.trans (h.trans (hdr _ (hsrcre x) w'))))
-  have hmax (x : F) :
-      IsMaximalTotallyReal (J.toEndomorphism (Ψ (re (L₀ x)))).toLinearMap
-        (LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E) (Ψ ∘ re) (L₀ x)).toLinearMap) := by
-    have h : (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E) (Ψ ∘ re) (L₀ x)).toLinearMap =
-        (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x))).toLinearMap ∘ₗ re.toLinearMap :=
-      LinearMap.ext (hdr _ (hsrcre x))
-    rw [h]
-    exact isMaximalTotallyReal_range_comp_piOfRealCLM (hDbij x) fun v ↦ (hJ x v).trans
-      (congrArg (fun y ↦ J.toEndomorphism y (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v))
-        (hΨre x).symm)
-  -- Step 5: maximal total reality near the image of `L₀`, by openness.
-  have hev := (J.toContMDiff 1).eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
-    (I' := 𝓘(ℝ, Fin n → ℝ)) (f := Ψ ∘ re) (K := range L₀)
+  -- Step 5: maximal total reality near the image of `L₀`.
+  obtain ⟨U, hUo, hKU, hU⟩ := Ψ.exists_isOpen_isMaximalTotallyReal_comp_piOfRealCLM J
+    (K := range L₀) (by rintro _ ⟨x, rfl⟩; exact hsrcre x)
+    (by rintro _ ⟨x, rfl⟩; exact hDbij x)
     (by
-      rintro _ ⟨x, rfl⟩
-      exact ((Ψ.contMDiffAt (hsrcre x)).of_le (by simp)).comp _ re.contDiff.contMDiff.contMDiffAt)
-    (by rintro _ ⟨x, rfl⟩; exact hinjre x)
-    (by rintro _ ⟨x, rfl⟩; simpa using hmax x)
-  obtain ⟨U, hUo, hKU, hU⟩ := mem_nhdsSet_iff_exists.1 (hev.and
-    ((Ψ.open_source.preimage re.continuous).mem_nhdsSet.2 (by rintro _ ⟨x, rfl⟩; exact hsrcre x)))
-  refine ⟨Ψ, ?_, hsrcre, hΨre, hJ, U, hUo, hKU, fun y hy ↦ ⟨(hU hy).2, by simpa using (hU hy).1⟩⟩
+      rintro _ ⟨x, rfl⟩ v
+      exact (hJ x v).trans (congrArg (fun y ↦ J.toEndomorphism y
+        (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v)) (hΨre x).symm))
+  refine ⟨Ψ, ?_, hsrcre, hΨre, hJ, U, hUo, hKU, hU⟩
   rw [PartialDiffeomorph.trans_target]
   exact inter_subset_left.trans htgt
 
