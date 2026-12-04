@@ -58,6 +58,11 @@ Adding a constant to `f`, on either side, or subtracting one, does not change it
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.const_mul_add`: `A * f + c` is strictly
 plurisubharmonic wherever `f` is, for `A > 0`.
 
+By `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`, if `u ∘ g` is strictly
+plurisubharmonic at `x` and the complex derivative of `g` at `x` is surjective, then `u` is
+strictly plurisubharmonic at `g x`: the converse of Tau Ceti's
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
+
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
 plurisubharmonicity is that of the Levi form on `E`.
@@ -298,6 +303,30 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.eventually
     (h.isManifoldStronglyPseudoconvexAt 0).eventually hf
 
 end Eventually
+
+section Comp
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+  {N : Type*} [TopologicalSpace N] [ChartedSpace F N] {g : M → N} {u : N → ℝ} {x : M}
+
+/-- **Strict plurisubharmonicity descends along holomorphic submersions.** If the complex
+manifold derivative of the complex `C²` map `g` at `x` is surjective, `u` is real `C²` at `g x`,
+and `u ∘ g` is strictly plurisubharmonic at `x`, then `u` is strictly plurisubharmonic at `g x`.
+This is a converse of Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`. -/
+theorem IsManifoldStrictlyPlurisubharmonicAt.of_comp
+    (h : IsManifoldStrictlyPlurisubharmonicAt E (u ∘ g) x)
+    (hu : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ) 2 u (g x)) (hg : ContMDiffAt 𝓘(ℂ, E) 𝓘(ℂ, F) 2 g x)
+    (hg' : Function.Surjective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, F) g x)) :
+    IsManifoldStrictlyPlurisubharmonicAt F u (g x) := by
+  rw [isManifoldStrictlyPlurisubharmonicAt_iff] at h ⊢
+  intro w hw
+  obtain ⟨v, rfl⟩ := hg' w
+  refine (h v fun hv ↦ hw (by subst hv; exact map_zero _)).trans_eq ?_
+  exact congrArg Complex.re (manifoldLeviForm_comp_apply hu hg v v)
+
+end Comp
 
 end TauCeti
 
