@@ -57,6 +57,9 @@ diffeomorphism from `U` onto `M`.
 * `TauCeti.globalFlowTimeChangeDiffeomorph`: the time change of a complete `C^n` field (`1 ≤ n`)
   for a `C^n` time `τ`, as a `C^n` diffeomorphism; `TauCeti.globalFlowTimeChangeDiffeomorph_apply`
   gives its value.
+* `TauCeti.mfderiv_flowOf_timeChange_apply` and
+  `TauCeti.mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply`: the differential of the time
+  change of the maximal flow at a point, in two forms.
 * `TauCeti.mpullback_flowOf_timeChange_apply`: at a point, the time change of the maximal flow
   pulls a one-form that vanishes on `v` back as the fixed-time map does.
 * `TauCeti.one_add_mvfderiv_const_smul_pos`: the hypothesis `1 + dτ(v) > 0` passes to `c • τ` for
@@ -97,9 +100,32 @@ theorem one_add_mvfderiv_const_smul_pos {y : M} {c : ℝ} (hc : c ∈ Icc 0 1)
   · nlinarith [hc.1]
   · rwa [one_mul]
 
-section Pullback
+section MaximalFlow
 
 include hv
+
+/-- **The differential of a time change.** If `τ` is differentiable at `x` and `φ_{τ x} x` is
+defined, the differential at `x` of the time change `z ↦ φ (τ z) z` sends `w` to
+`dτ(w) • v (φ_{τ x} x) + dφ_{τ x}(w)`. -/
+theorem mfderiv_flowOf_timeChange_apply {x : M} (hτ : MDifferentiableAt I 𝓘(ℝ) τ x)
+    (hx : (τ x, x) ∈ flowDomain v) (w : TangentSpace I x) :
+    mfderiv I I (fun z ↦ flowOf v (τ z) z) x w =
+      mvfderiv I τ x w • v (flowOf v (τ x) x) + mfderiv I I (flowOf v (τ x)) x w := by
+  have h := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id hx w
+  -- `id z` reduces to `z`, so `h` is then the goal.
+  rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
+
+/-- If `τ` is differentiable at `x` and `φ_{τ x} x` is defined, the differential at `x` of the
+time change `z ↦ φ (τ z) z` sends `w` to `dφ_{τ x}(dτ(w) • v x + w)`, since `dφ_{τ x}` carries
+`v x` to `v (φ_{τ x} x)`. -/
+theorem mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply {x : M}
+    (hτ : MDifferentiableAt I 𝓘(ℝ) τ x) (hx : (τ x, x) ∈ flowDomain v) (w : TangentSpace I x) :
+    mfderiv I I (fun z ↦ flowOf v (τ z) z) x w =
+      mfderiv I I (flowOf v (τ x)) x (mvfderiv I τ x w • v x + w) := by
+  have h := mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply (g := id) hv hτ
+    mdifferentiableAt_id hx w
+  -- `id z` reduces to `z`, so `h` is then the goal.
+  rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
 
 /-- **The pullback by a time change.** Let `φ` be the maximal flow of a `C¹` vector field `v`,
 `τ` differentiable at `x` with `φ_{τ x} x` defined, and `α` a one-form vanishing on `v` at the
@@ -111,8 +137,7 @@ theorem mpullback_flowOf_timeChange_apply {F : Type*} [NormedAddCommGroup F] [No
     mpullback I I (fun z ↦ flowOf v (τ z) z) α x = mpullback I I (flowOf v (τ x)) α x := by
   ext u
   obtain ⟨w, rfl⟩ : ∃ w, u = ![w] := ⟨u 0, funext fun i ↦ by fin_cases i; simp⟩
-  have hd := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id hx w
-  rw [mfderiv_id, ContinuousLinearMap.id_apply] at hd
+  have hd := mfderiv_flowOf_timeChange_apply hv hτ hx w
   simp only [mpullback_apply, Matrix.cons_val_fin_one]
   -- The `dτ(w) v` part of the differential contributes nothing, as `α` vanishes on `v`.
   rw [show (fun _ : Fin 1 ↦ mfderiv I I (fun z ↦ flowOf v (τ z) z) x w) =
@@ -123,7 +148,7 @@ theorem mpullback_flowOf_timeChange_apply {F : Type*} [NormedAddCommGroup F] [No
   congr 1
   exact funext fun i ↦ by fin_cases i; simp
 
-end Pullback
+end MaximalFlow
 
 include hv hcomplete
 
@@ -161,13 +186,9 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
     (hτ : MDifferentiableAt I 𝓘(ℝ) τ x) (hx : 1 + mvfderiv I τ x (v x) ≠ 0) :
     Injective (mfderiv I I (fun z ↦ globalFlow v hv hcomplete (τ z) z) x) := by
   rw [← flowOf_eq_globalFlow hv hcomplete]
-  -- The differential is `dφ_{τ x} ∘ (id + dτ ⊗ v)`, since `dφ_{τ x}` carries `v x` to `v (Ψ x)`.
-  have hd (w : TangentSpace I x) :
-      mfderiv I I (fun z ↦ flowOf v (τ z) z) x w =
-        mfderiv I I (flowOf v (τ x)) x (mvfderiv I τ x w • v x + w) := by
-    have h := mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply (g := id) hv hτ
-      mdifferentiableAt_id (hcomplete.mem_flowDomain _ _) w
-    rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
+  -- The differential is `dφ_{τ x} ∘ (id + dτ ⊗ v)`.
+  have hd := mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply hv hτ
+    (hcomplete.mem_flowDomain (τ x) x)
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   have h0 : mvfderiv I τ x w • v x + w = 0 :=
     (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain (τ x) x)).1
