@@ -89,7 +89,8 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`TauCeti.leviForm_const_add`). It is strictly plurisubharmonic everywhere
   (`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelLevel`). Its only critical
   point is `0`
-  (`SymplecticGeometry.criticalPoints_modelLevel`), where it takes the value `1`
+  (`SymplecticGeometry.criticalPoints_modelLevel`), so its differential vanishes nowhere else
+  (`SymplecticGeometry.fderiv_modelLevel_ne_zero`), and there it takes the value `1`
   (`SymplecticGeometry.modelLevel_zero`), so its zero level is a J-convex level
   (`SymplecticGeometry.isJConvexLevel_modelLevel`).
   Through `SymplecticGeometry.modelLevel_eq`, its Levi form and its margin on bounded sets are
@@ -98,7 +99,10 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   to `{φ₀ ≤ 0}`, the model case of `SymplecticGeometry.IsJOrthogonallyAttached`. Along the disc
   `φ₀ (ι₀ x) = 1 - |x|²` (`SymplecticGeometry.modelLevel_modelDisc`), and the differential of
   `φ₀` there (`SymplecticGeometry.fderiv_modelLevel_apply`) only sees the real parts of the
-  first factor, so it vanishes on `i` times the tangent vectors of the disc.
+  first factor, so it vanishes on `i` times the tangent vectors of the disc. It is the
+  differential of the model handle function with `a = 1` and any `b`
+  (`SymplecticGeometry.fderiv_modelHandle_one_modelDisc`), and radially it is `-2 |x|²`
+  (`SymplecticGeometry.fderiv_modelLevel_modelDisc_apply_self`).
 * `SymplecticGeometry.isJOrthogonallyAttached_modelLevel_comp_symm`: the same through a partial
   diffeomorphism `Φ` from `V` whose differential is complex linear along the sphere, such as
   the chart of `SymplecticGeometry.exists_modelChart`: `Φ ∘ ι₀` is attached J-orthogonally to
@@ -613,6 +617,30 @@ theorem fderiv_modelLevel_apply (p v : EuclideanSpace ℂ (Fin k) × EuclideanSp
   rw [modelLevel_eq, fderiv_const_add, fderiv_modelHandle_apply]
   ring
 
+/-- On the core, the model handle function `modelHandle k m 1 b` and the model level
+`modelLevel k m` have the same differential: both are `-ds` there, as the coordinate `t` and its
+differential vanish on the core. -/
+theorem fderiv_modelHandle_one_modelDisc (b : ℝ) (x : EuclideanSpace ℝ (Fin k)) :
+    fderiv ℝ (modelHandle k m 1 b) (modelDisc k m x) =
+      fderiv ℝ (modelLevel k m) (modelDisc k m x) := by
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  rw [fderiv_modelLevel_apply, fderiv_modelHandle_apply]
+  simp
+
+/-- At a point `ι₀ x` of the core, the radial derivative of the model level is `-2 ‖x‖²`. -/
+theorem fderiv_modelLevel_modelDisc_apply_self (x : EuclideanSpace ℝ (Fin k)) :
+    fderiv ℝ (modelLevel k m) (modelDisc k m x) (modelDisc k m x) = -2 * ‖x‖ ^ 2 := by
+  rw [fderiv_modelLevel_apply]
+  simp [← sq, ← EuclideanSpace.real_norm_sq_eq]
+
+/-- Away from the origin, the differential of the model level does not vanish. -/
+theorem fderiv_modelLevel_ne_zero {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : p ≠ 0) : fderiv ℝ (modelLevel k m) p ≠ 0 := by
+  intro h
+  have := mem_criticalPoints_iff_fderiv_eq_zero.2 h
+  rw [criticalPoints_modelLevel] at this
+  exact hp this
+
 /-- **The model of a J-orthogonally attached disc.** The model disc `ι₀ : x ↦ (x, 0)` of
 `ℂᵏ × ℂᵐ` is attached J-orthogonally to the domain `{φ₀ ≤ 0}` of the model level
 `φ₀ = 1 - |x|² + 2 (|y|² + |w|²)`, at `p = (x + i y, w)`. -/
@@ -627,8 +655,9 @@ theorem isJOrthogonallyAttached_model :
   · -- The radial derivative is `-2 |x|²`.
     have key : mvfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
         (modelLevel k m) (modelDisc k m x) (modelDisc k m x) = -2 := by
-      refine (mvfderiv_eq_fderiv_apply _ _ _).trans ((fderiv_modelLevel_apply _ _).trans ?_)
-      simp [← sq, ← EuclideanSpace.real_norm_sq_eq, hx]
+      refine (mvfderiv_eq_fderiv_apply _ _ _).trans
+        ((fderiv_modelLevel_modelDisc_apply_self x).trans ?_)
+      simp [hx]
     rw [mfderiv_modelDisc]
     exact key.trans_lt (by norm_num)
   · -- The differential at `ι₀ x` only sees the real parts of the first factor.
