@@ -126,6 +126,8 @@ theorem eventually_mfderiv_ne_neg_smul (hφ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ)
   refine ne_neg_smul_of_norm_sub_lt hy hμ ?_
   beta_reduce
   rw [fderiv_comp_extChartAt_symm hys, fderiv_comp_extChartAt_symm hys, h]
+  -- `ContinuousLinearMap.smul_comp` does not apply across the tangent spaces, which only unfold
+  -- to `E` and `ℝ`; pointwise both sides are `-μ * dφ' (T v)`.
   exact ContinuousLinearMap.ext fun v ↦ rfl
 
 /-- Let `φ : M → ℝ` be `C¹`, with `{φ ≤ δ₀}` compact for some `δ₀ > 0` and no critical point on
