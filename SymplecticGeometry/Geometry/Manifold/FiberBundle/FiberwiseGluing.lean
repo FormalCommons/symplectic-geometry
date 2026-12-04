@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
-public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.FiberwiseGluing
 

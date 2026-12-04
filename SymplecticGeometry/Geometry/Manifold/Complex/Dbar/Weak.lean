@@ -5,20 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.MeasureTheory.Measure.WithDensity
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
-public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
-public import Mathlib.LinearAlgebra.LinearPMap
-public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -33,7 +22,6 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Measure.WithDensity
-public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set

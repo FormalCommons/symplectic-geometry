@@ -5,17 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-public import TauCeti.Geometry.Manifold.Complex.PseudoholomorphicAtlas
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Symplectic.Complex.Module.Conjugacy
-import TauCeti.Topology.OpenPartialHomeomorph.Composition
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 
 /-!
 # The complex manifold of an integrable almost complex structure

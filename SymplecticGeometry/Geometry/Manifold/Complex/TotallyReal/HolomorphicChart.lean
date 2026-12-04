@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
-public import Mathlib.Analysis.Complex.Basic
 public import SymplecticGeometry.Analysis.Complex.Pi
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexExtension
 import TauCeti.Geometry.Manifold.Complex.Analytic
@@ -110,7 +108,7 @@ theorem MDifferentiableOn.exists_pos_injOn_of_near (hcard : Fintype.card ι = Mo
     (hK : IsCompact K) (hKK' : K ⊆ interior K') :
     ∃ ε > (0 : ℝ), ∀ (G : M → ι → ℂ) (V : Set M), IsOpen V → φ '' K' ⊆ V →
       MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G V →
-      (∀ x ∈ K', ‖G (φ x) - (fun i ↦ (x i : ℂ))‖ < ε ∧
+      (∀ x ∈ K', ‖G (φ x) - Complex.piOfRealCLM ι x‖ < ε ∧
         ‖fderiv ℝ (G ∘ φ) x - Complex.piOfRealCLM ι‖ < ε) →
       ∃ V', IsOpen V' ∧ φ '' K ⊆ V' ∧ V' ⊆ V ∧ InjOn G V' ∧
         ∀ y ∈ V', Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G y) := by

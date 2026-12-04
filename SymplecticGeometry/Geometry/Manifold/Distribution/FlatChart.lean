@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.Distribution.FlatChart
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Flat charts of a distribution into a product

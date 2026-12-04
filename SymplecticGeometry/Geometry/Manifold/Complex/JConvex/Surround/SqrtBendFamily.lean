@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedMin
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Margin
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.LineSqrtLeaf
 
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.JoinMargin

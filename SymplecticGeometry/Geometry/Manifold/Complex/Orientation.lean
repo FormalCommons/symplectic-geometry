@@ -7,16 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
-public import TauCeti.Geometry.Manifold.Orientation.Sign
-public import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!

@@ -5,14 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
-public import TauCeti.Geometry.Manifold.Morse.Hessian
-import Mathlib.Analysis.Convex.Segment
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Glaeser
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
@@ -20,10 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.InfDist
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
-import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Analysis.Complex.LeviForm.LogCutoff
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal

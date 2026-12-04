@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import SymplecticGeometry.Analysis.Normed.Module.Alternating.AppendLeft
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
@@ -17,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Produ
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
-import TauCeti.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import TauCeti.Topology.FiberBundle.Trivialization

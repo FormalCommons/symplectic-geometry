@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Pullback
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # The pull-back comparison as a diffeomorphism of the native total spaces

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.Monotone
@@ -18,8 +19,9 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 This file constructs a smooth function `Λ : ℝ → ℝ` that vanishes, with its derivative, on
 `(-∞, t₀]`, has positive derivative after `t₀`, satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` there for
-a given function `L` that is bounded above on bounded intervals, has `Λ' ≥ A` from a given
-point `b > t₀` on, and is controlled by its derivative: `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`.
+a given function `L` that is bounded above on bounded intervals, has `Λ'' ≥ 0` everywhere, has
+`Λ' ≥ A` and so `Λ t ≥ A * (t - b)` from a given point `b > t₀` on, and is controlled by its
+derivative: `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`.
 
 ## Main results
 
@@ -50,15 +52,17 @@ namespace SymplecticGeometry
 
 /-- A smooth profile `Λ` that vanishes together with its derivative up to `t₀`, is increasing
 after it, satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` for `t > t₀` where `L` is any function bounded
-above on bounded intervals, has `Λ' ≥ A` on `[b, ∞)`, is nonnegative with nonnegative
-derivative, and satisfies `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
+above on bounded intervals, and has `Λ'' ≥ 0` on all of `ℝ`. It has `Λ' ≥ A` on `[b, ∞)`, hence
+`A * (t - b) ≤ Λ t` there, is nonnegative with nonnegative derivative, and satisfies
+`Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
 theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ}
     (hL : ∀ c d, BddAbove (L '' Icc c d)) :
     ∃ Λ : ℝ → ℝ, ContDiff ℝ ∞ Λ ∧ EqOn Λ 0 (Iic t₀) ∧ EqOn (deriv Λ) 0 (Iic t₀) ∧
       (∀ t, 0 ≤ Λ t) ∧ (∀ t, 0 ≤ deriv Λ t) ∧
       (∀ t, t₀ < t → 0 < deriv Λ t) ∧
       (∀ t, t₀ < t → max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t) ∧
-      (∀ t, b ≤ t → A ≤ deriv Λ t) ∧
+      (∀ t, 0 ≤ deriv (deriv Λ) t) ∧
+      (∀ t, b ≤ t → A ≤ deriv Λ t) ∧ (∀ t, b ≤ t → A * (t - b) ≤ Λ t) ∧
       ∀ t, t₀ < t → Λ t ≤ (t - t₀) * deriv Λ t := by
   -- A smooth majorant `g` of `max L 0`, and its primitive `G` from `t₀`.
   obtain ⟨g, hg⟩ := exists_contMDiffMap_forall_lt 𝓘(ℝ) (f := fun t ↦ max (L t) 0) fun x ↦ by
@@ -89,30 +93,12 @@ theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → �
   have hDmono : MonotoneOn D (Ici t₀) :=
     TauCeti.monotoneOn_of_hasDerivAt_nonneg (convex_Ici t₀) (fun t _ ↦ hD' t) fun t _ ↦
       mul_nonneg (hDnn t) (add_nonneg (by positivity) (hg0 t))
-  -- The profile.
-  have hderiv : deriv (fun u ↦ ∫ s in t₀..u, D s) = D :=
-    funext (hDs.continuous.deriv_integral D t₀)
-  have hΛ0 : ∀ t, t ≤ t₀ → ∫ s in t₀..t, D s = 0 := fun t ht ↦ by
-    rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun u hu ↦ hD0 u ?_,
-      intervalIntegral.integral_zero]
-    rw [uIcc_of_ge ht] at hu
-    exact hu.2
-  refine ⟨fun u ↦ ∫ s in t₀..u, D s, (hDs.contDiff_add_one_integral t₀).of_le le_self_add,
-    fun t ht ↦ hΛ0 t ht, fun t ht ↦ (congrFun hderiv t).trans (hD0 t ht), fun t ↦ ?_,
-    fun t ↦ (congrFun hderiv t).trans_ge (hDnn t),
-    fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · rcases le_total t₀ t with h | h
-    · exact intervalIntegral.integral_nonneg h fun u _ ↦ hDnn u
-    · exact (hΛ0 t h).ge
-  · rw [hderiv]
-    exact hDpos t ht
-  · rw [hderiv, (hD' t).deriv]
-    have hpos := hDpos t ht
-    nlinarith [(hg t).le, sq_nonneg (t - t₀)⁻¹]
-  · have ht₀ : t₀ < t := hb.trans_le ht
+  -- `D ≥ A` on `[b, ∞)`.
+  have hDA : ∀ t, b ≤ t → A ≤ D t := fun t ht ↦ by
+    have ht₀ : t₀ < t := hb.trans_le ht
     have hDt : D t = exp (-(t - t₀)⁻¹ + (c + G t)) := by
       simp only [hDdef, expNegInvGlue, not_le.2 (sub_pos.2 ht₀), ite_false, ← exp_add]
-    rw [hderiv, hDt]
+    rw [hDt]
     calc A ≤ max A 1 := le_max_left _ _
       _ = exp (-(b - t₀)⁻¹ + c) := by
           rw [hc, neg_add_cancel_left, exp_log (lt_max_of_lt_right one_pos)]
@@ -121,6 +107,34 @@ theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → �
           have : (t - t₀)⁻¹ ≤ (b - t₀)⁻¹ :=
             inv_anti₀ (sub_pos.2 hb) (sub_le_sub_right ht t₀)
           linarith [hG0 t ht₀.le]
+  -- The profile `Λ`, the primitive of `D` from `t₀`.
+  set Λ : ℝ → ℝ := fun u ↦ ∫ s in t₀..u, D s with hΛdef
+  have hΛs : ContDiff ℝ ∞ Λ := (hDs.contDiff_add_one_integral t₀).of_le le_self_add
+  have hderiv : deriv Λ = D := funext (hDs.continuous.deriv_integral D t₀)
+  have hΛ0 : ∀ t, t ≤ t₀ → Λ t = 0 := fun t ht ↦ by
+    simp only [hΛdef]
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun u hu ↦ hD0 u ?_,
+      intervalIntegral.integral_zero]
+    rw [uIcc_of_ge ht] at hu
+    exact hu.2
+  have hΛnn : ∀ t, 0 ≤ Λ t := fun t ↦ by
+    rcases le_total t₀ t with h | h
+    · exact intervalIntegral.integral_nonneg h fun u _ ↦ hDnn u
+    · exact (hΛ0 t h).ge
+  refine ⟨Λ, hΛs, fun t ht ↦ hΛ0 t ht, fun t ht ↦ (congrFun hderiv t).trans (hD0 t ht), hΛnn,
+    fun t ↦ (congrFun hderiv t).trans_ge (hDnn t),
+    fun t ht ↦ hderiv ▸ hDpos t ht, fun t ht ↦ ?_, fun t ↦ ?_, fun t ht ↦ hderiv ▸ hDA t ht,
+    fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+  · rw [hderiv, (hD' t).deriv]
+    have hpos := hDpos t ht
+    nlinarith [(hg t).le, sq_nonneg (t - t₀)⁻¹]
+  · rw [hderiv, (hD' t).deriv]
+    exact mul_nonneg (hDnn t) (add_nonneg (by positivity) (hg0 t))
+  -- `A * (t - b) ≤ Λ t - Λ b` on `[b, ∞)`, by the mean value inequality.
+  · have := (convex_Ici b).mul_sub_le_image_sub_of_le_deriv hΛs.continuous.continuousOn
+      (hΛs.differentiable (by simp)).differentiableOn
+      (fun s hs ↦ hderiv ▸ hDA s (interior_subset hs)) b self_mem_Ici t ht ht
+    linarith [hΛnn b]
   · rw [hderiv]
     exact (hDmono.mono Icc_subset_Ici_self).intervalIntegral_le_sub_mul ht.le
 

@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Pullback
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import SymplecticGeometry.Geometry.Manifold.Quotient.AssociatedBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap

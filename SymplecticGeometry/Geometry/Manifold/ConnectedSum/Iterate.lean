@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.OrientationPreserving
-public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Euclidean
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.EulerCharacteristic
 import TauCeti.Geometry.Manifold.Morse.CWModel

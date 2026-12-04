@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 

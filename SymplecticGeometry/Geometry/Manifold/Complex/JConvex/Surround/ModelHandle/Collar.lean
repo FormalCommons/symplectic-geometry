@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Spec
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.StrictMonoExtension
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
 

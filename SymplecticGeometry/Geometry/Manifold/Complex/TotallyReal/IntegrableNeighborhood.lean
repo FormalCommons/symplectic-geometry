@@ -5,21 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import Mathlib.Topology.Algebra.Support
-public import Mathlib.Topology.MetricSpace.Thickening
-public import SymplecticGeometry.Analysis.Complex.Pi
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyCutoff
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.FirstOrderExtension
-import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -246,8 +234,7 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
   · refine injOn_of_hasFDerivAt_of_norm_sub_ofReal_le (fun x hx ↦ hρ x (hδU hx))
       (fun x hx ↦ ((hρ' x (hδU hx)).trans_le ?_).le) (fun x hx ↦ ?_)
     · exact (min_le_left _ _).trans (min_le_right _ _)
-    · rw [← Complex.piOfRealCLM_apply]
-      exact (hρB x hx).trans_le ((min_le_left _ _).trans (min_le_left _ _))
+    · exact (hρB x hx).trans_le ((min_le_left _ _).trans (min_le_left _ _))
   · intro x hx
     refine hrad x hx (ρ' x) (J (ρ x)) ((hρ' x (hBU hx)).trans_le ?_) ?_
     · exact (min_le_right _ _).trans (min_le_right _ _)
@@ -910,9 +897,9 @@ theorem exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedN
     hJ.continuousOn.continuousAt (hΩ.mem_nhds (hBΩ x hx).1)
   obtain ⟨ε₁, hε₁, h₅⟩ := exists_pos_forall_lineMap_piOfRealCLM_injOn_and_isMaximalTotallyReal
     hB hJc hJB (hc.differentiable (by simp)) hc₀ hc₁ hL
-  -- A thickening of the real points of `B` inside `Ω ∩ S`.
-  obtain ⟨r, hr, hrΩ⟩ := (hB.image E.continuous).exists_thickening_subset_open (hΩ.inter hS)
-    (by rintro _ ⟨x, hx, rfl⟩; exact hBΩ x hx)
+  -- A radius that keeps a map near the real points of `B` inside `Ω ∩ S`.
+  obtain ⟨r, hr, hrΩ⟩ := hB.exists_pos_forall_mem_of_norm_le (d := fun _ ↦ (0 : ℝ))
+    continuousOn_const E.continuous.continuousOn (hΩ.inter hS) fun x hx _ ↦ hBΩ x hx
   have hL₀ : 0 ≤ L := (norm_nonneg _).trans (hL 0)
   refine ⟨min ε₁ (min r (1 / (1 + L))), by positivity,
     fun φ U δ hU hcU hφ hδ hδε hφδ ρ hρ ↦ ?_⟩
@@ -934,8 +921,8 @@ theorem exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedN
     rw [hρ]
     exact E.contDiff.contDiffAt.lineMap_of_mem_tsupport
       (fun hx ↦ hφ.contDiffAt (hU.mem_nhds (hcU hx))) hc.contDiffAt
-  have hρΩS : ∀ x ∈ B, ρ x ∈ Ω ∩ S := fun x hx ↦ hrΩ (mem_thickening_iff.2
-    ⟨E x, mem_image_of_mem E hx, by rw [dist_eq_norm]; exact (hval x).trans_lt hδr⟩)
+  have hρΩS : ∀ x ∈ B, ρ x ∈ Ω ∩ S := fun x hx ↦
+    hrΩ x hx _ (by simpa using hr.le) (by rw [dist_eq_norm]; exact (hval x).trans hδr.le)
   have hρ0 : ∀ x, c x = 0 → ρ x = E x := fun x hx ↦ by simp [hρ, hx]
   refine ⟨hρs, hinj, hmax, hval, hder, hρ0, fun Φ₁ Ω₁ hΩ₁ hΦ₁ hΦ₁hol hΦA ↦ ?_⟩
   -- The derivative of `ρ` is within `(1 + L) * δ < 1` of the isometry `E`, so it is injective.
@@ -1185,19 +1172,15 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
       hρs.continuous.continuousOn hinj hρS (fun x hx ↦ hQG x hx.2) hGK
       (fun x hx ↦ hρG x (hXPK hx)) (fun x hx _ ↦ hmax x (hXB hx)) hXU hO hρO
   -- Step 8: the shift `h` of the real points onto `ρ`, the identity off a compact `C ⊆ S ∩ O`.
-  have hEx (x : ι → ℝ) : E x = fun i ↦ (x i : ℂ) := Complex.piOfRealCLM_apply x
-  have hfun : (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) = fun x ↦ ρ x - E x :=
-    funext fun x ↦ by rw [hEx]
-  have hρE : ContDiff ℝ ∞ fun x ↦ ρ x - fun i ↦ (x i : ℂ) := hfun ▸ hρs.sub E.contDiff
   have hder₂ : (1 + L) * δ ≤ ε₂ := by
     rw [lt_div_iff₀ (by positivity), mul_comm] at hδ₂
     exact hδ₂.le
-  obtain ⟨e, he⟩ := h8 ρ hρE
-    (fun x ↦ hEx x ▸ (hval x).trans (hδ₂.le.trans (div_le_self hε₂.le (by linarith))))
-    fun x ↦ hfun ▸ (hder x).trans hder₂
-  have hsupp : tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ⊆ tsupport c :=
-    hfun ▸ closure_mono fun x hx h0 ↦ hx (sub_eq_zero.2 (hρ0 x h0))
-  set C : Set (ι → ℂ) := {z | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ∧
+  obtain ⟨e, he⟩ := h8 ρ (hρs.sub E.contDiff)
+    (fun x ↦ (hval x).trans (hδ₂.le.trans (div_le_self hε₂.le (by linarith))))
+    fun x ↦ (hder x).trans hder₂
+  have hsupp : tsupport (fun x ↦ ρ x - E x) ⊆ tsupport c :=
+    closure_mono fun x hx h0 ↦ hx (sub_eq_zero.2 (hρ0 x h0))
+  set C : Set (ι → ℂ) := {z | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - E x) ∧
     (fun i ↦ (z i).im) ∈ tsupport μ}
   have hCc : IsCompact C := isCompact_shiftRealPoints_support
     (hcc.mono' ((subset_tsupport _).trans hsupp)) hμc
@@ -1208,7 +1191,7 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
   have hhS : ∀ y, y ∈ S ↔ e y ∈ S := fun y ↦
     (e.injective.apply_mem_iff_of_eq_self hhC (fun z hz ↦ (hCSO z hz).1) y).symm
   have hhρ : (fun x ↦ e (E x)) = ρ := funext fun x ↦ by
-    rw [he, hEx]
+    rw [he]
     exact shiftRealPoints_ofReal hμ0 x
   obtain ⟨Z, O₁'', hZ, hZC, hJZ, hUZ, hO₁'', hX''⟩ :=
     exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback hZ₁ hJ₁' hUO₁ hO₁ hCc

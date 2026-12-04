@@ -5,15 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
@@ -31,7 +26,6 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.InnerProductSpace.NormPow
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.Sphere.Restriction
 import TauCeti.Topology.OpenPartialHomeomorph.Composition
@@ -623,11 +617,9 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
   have hA (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
       mvfderiv 𝓘(ℝ, E) φ (ι x) (A v) = fderiv ℝ (modelLevel k m) p v := by
     set a := modelDiscProj k m v
-    set b := modelDiscProj k m (-(Complex.I • v))
-    have hv : v = modelDisc k m a + Complex.I • modelDisc k m b + (0, v.2) := by
-      ext j
-      · apply Complex.ext <;> simp [a, b, modelDisc_apply]
-      · simp
+    set b := modelImProj k m v
+    have hv : v = modelDisc k m a + Complex.I • modelDisc k m b + (0, v.2) :=
+      (modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add v).symm
     have hAm (u : EuclideanSpace ℝ (Fin k)) :
         A (modelDisc k m u) = mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x u := by
       rw [← hAd, mfderiv_modelDisc]
@@ -1036,18 +1028,9 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     have hlev : fderiv ℝ (modelLevel k m) (modelDisc k m x) =
         fderiv ℝ ((modelLevel k m ∘ Φ.symm) ∘ Φ) (modelDisc k m x) :=
       (Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp hp).fderiv_eq
-    rw [hlev, Φ.fderiv_comp (by simp) _ hp, Φ.fderiv_comp (by simp) _ hp]
+    rw [hlev]
     rw [← hval x] at heq
-    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
-    -- of differentials on `M` is applied pointwise. `ContinuousLinearMap.comp_apply` does not
-    -- rewrite the composites, whose domain is a tangent space of `ℂᵏ × ℂᵐ`, so the closing
-    -- `exact` unfolds them.
-    refine ContinuousLinearMap.ext fun v ↦ ?_
-    have hv := DFunLike.congr_fun heq
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
-        (modelDisc k m x) v)
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
-    exact hv
+    exact Φ.fderiv_comp_eq_of_mvfderiv_eq (by simp) hp heq
   refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hτd, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
     htgt, hval, hd, hΦ, hΦC, hφΦ, fun U hU hιU ↦ ?_⟩
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=

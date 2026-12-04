@@ -116,11 +116,8 @@ theorem mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm
         ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hps]
     intro heq
     apply hΨ q hqG (by rintro rfl; exact hx0 rfl) μ hμ
-    rw [← fderiv_const_add 1, ← hfΦ.fderiv_eq, Φ.fderiv_comp (by simp) f hq,
-      Φ.fderiv_comp (by simp) φ' hq]
-    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
-    -- of differentials on `M` is applied pointwise.
-    exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _
+    rw [← fderiv_const_add 1, ← hfΦ.fderiv_eq]
+    exact Φ.fderiv_comp_eq_smul_of_mfderiv_eq_smul (by simp) hq heq
 
 /-- **No opposite differentials over the band, for a reparametrization of `f`.** Under the
 hypotheses of `mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm`, let `f` be differentiable at

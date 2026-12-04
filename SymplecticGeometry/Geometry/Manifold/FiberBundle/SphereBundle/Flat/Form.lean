@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Pullback
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ProductCompatible

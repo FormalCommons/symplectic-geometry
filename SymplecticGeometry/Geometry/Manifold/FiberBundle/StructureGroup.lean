@@ -5,12 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
 # Structure groups of atlases of a map

@@ -7,10 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-public import TauCeti.Geometry.Diffeomorphism.Group
-public import Mathlib.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
-import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle

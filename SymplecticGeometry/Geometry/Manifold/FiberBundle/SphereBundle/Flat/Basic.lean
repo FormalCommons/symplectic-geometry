@@ -5,27 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Topology.Algebra.Module.Determinant
 public import SymplecticGeometry.Geometry.Manifold.Degree.Torus
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.AssociatedBundle
 public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.CrossProduct
-public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
-public import TauCeti.Topology.VectorBundle.Complex.Structure
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
-import TauCeti.Analysis.Complex.Circle.Basic
-import TauCeti.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
-import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 
 /-!
