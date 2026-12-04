@@ -113,6 +113,22 @@ theorem manifoldLeviForm_sub_const (f : M → ℝ) (c : ℝ) (x : M) :
   simp_rw [sub_eq_add_neg]
   exact manifoldLeviForm_add_const f (-c) x
 
+/-- **The sum rule for a finite sum.** The Levi form at `x` of a finite sum of real functions
+that are `C²` at `x` is the sum of their Levi forms. -/
+theorem manifoldLeviForm_sum {ι : Type*} {s : Finset ι} {f : ι → M → ℝ} {x : M}
+    (hf : ∀ i ∈ s, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f i) x) :
+    manifoldLeviForm E (∑ i ∈ s, f i) x = ∑ i ∈ s, manifoldLeviForm E (f i) x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [Finset.sum_empty, Finset.sum_empty, Pi.zero_def, manifoldLeviForm_const]
+  | insert a s ha ih =>
+    have hs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (∑ i ∈ s, f i) x := by
+      simpa only [← Finset.sum_fn] using
+        ContMDiffAt.sum fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+    rw [Finset.sum_insert ha, Finset.sum_insert ha,
+      manifoldLeviForm_add (hf a (Finset.mem_insert_self a s)) hs,
+      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 /-- If `f` is strictly plurisubharmonic at `x` and `A > 0`, then so is `A * f + c`, for every
 constant `c`. -/
 theorem IsManifoldStrictlyPlurisubharmonicAt.const_mul_add {f : M → ℝ} {x : M} {A : ℝ}
