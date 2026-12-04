@@ -149,7 +149,7 @@ theorem complexExtensionOf_mfderiv_injective {ι : EuclideanSpace ℝ (Fin k) �
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap)) :
     Function.Injective (complexExtensionOf (W := E) (Fin k) (J.toEndomorphism (ι x))
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) :=
-  complexExtensionOf_injective (W := E) hι ((J.injective (ι x)).comp hι) hιR
+  complexExtensionOf_injective (W := E) ((J.injective (ι x)).comp hι) hιR
 
 /-- For a smooth almost complex structure `J` on `V` and a map `ι : ℝᵏ → V` smooth at `x₀`, the
 extensions `x + i y ↦ dι x + J (dι y)` of its differentials form a smooth family of maps

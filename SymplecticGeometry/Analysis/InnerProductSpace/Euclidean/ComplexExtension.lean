@@ -47,8 +47,8 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
   is totally real (Tau Ceti's `TauCeti.IsTotallyReal`) is injective.
 * `ContinuousLinearMap.complexExtensionOf_apply_I_smul`: for `J² = -1`, the extension along `J`
   takes multiplication by `i` to `J`.
-* `ContinuousLinearMap.complexExtensionOf_injective`: the extension along `J` of an injective map
-  `f` whose image is totally real for `J`, with `J ∘ f` injective, is injective. Its proof reads
+* `ContinuousLinearMap.complexExtensionOf_injective`: the extension along `J` of a map `f` with
+  `J ∘ f` injective and image totally real for `J` is injective. Its proof reads
   the extension as the doubled frame `(f, J ∘ f)`
   (`ContinuousLinearMap.complexExtensionOf_eq_coprod_comp`).
 * `ContinuousMultilinearMap.eq_zero_of_map_update_I_smul`: a real-multilinear map on `ℂⁿ` that
@@ -239,11 +239,11 @@ theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}
   rw [complexExtensionOf_apply, complexExtensionOf_apply, complexEuclideanEquivRealProd_I_smul,
     map_add, hJJ, map_neg, add_comm]
 
-/-- Let `f : ℝⁿ → W` be an injective real-linear map whose image is totally real for `J`, that is
-meets its image under `J` only in `0`, and such that `J ∘ f` is injective. Then the extension of
-`f` along `J` is injective. -/
+/-- Let `f : ℝⁿ → W` be a real-linear map such that `J ∘ f` is injective, and whose image is
+totally real for `J`, that is meets its image under `J` only in `0`. Then the extension of `f`
+along `J` is injective. -/
 theorem complexExtensionOf_injective {J : W →L[ℝ] W} {f : EuclideanSpace ℝ ι →L[ℝ] W}
-    (hf : Function.Injective f) (hJf : Function.Injective (J.comp f))
+    (hJf : Function.Injective (J.comp f))
     (hfR : IsTotallyReal J.toLinearMap (LinearMap.range f.toLinearMap)) :
     Function.Injective (complexExtensionOf ι J f) := by
   rw [complexExtensionOf_eq_coprod_comp, coe_comp]
@@ -251,7 +251,8 @@ theorem complexExtensionOf_injective {J : W →L[ℝ] W} {f : EuclideanSpace ℝ
   -- The doubled frame is injective: its two halves are, and their ranges are disjoint.
   have hker := ker_coprod_of_disjoint_range (f₁ := f) (f₂ := J.comp f)
     (by simpa [LinearMap.range_comp] using hfR.disjoint)
-  rw [LinearMap.ker_eq_bot.2 hf, LinearMap.ker_eq_bot.2 hJf, Submodule.prod_bot] at hker
+  rw [LinearMap.ker_eq_bot.2 (hJf.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJf, Submodule.prod_bot]
+    at hker
   exact LinearMap.ker_eq_bot.1 hker
 
 /-- The complex-linear extension of `f` commutes with multiplication by `i`. -/
@@ -299,7 +300,7 @@ theorem complexExtension_injective {f : EuclideanSpace ℝ ι →L[ℝ] F}
     (hfR : IsTotallyReal ((LinearMap.lsmul ℂ F Complex.I).restrictScalars ℝ)
       (LinearMap.range f.toLinearMap)) :
     Function.Injective (complexExtension ι F f) :=
-  complexExtensionOf_injective hf ((smul_right_injective F Complex.I_ne_zero).comp hf) hfR
+  complexExtensionOf_injective ((smul_right_injective F Complex.I_ne_zero).comp hf) hfR
 
 end ContinuousLinearMap
 
