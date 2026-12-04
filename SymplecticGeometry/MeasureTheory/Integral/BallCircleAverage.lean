@@ -54,19 +54,13 @@ theorem setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap {h : E 
     ∫⁻ v in ball (0 : E) 1, h v ∂μ =
       ∫⁻ v in ball (0 : E) 1, (⨍⁻ θ in Ioc 0 (2 * π), h (circleMap 0 1 θ • v)) ∂μ := by
   have : NeZero (volume.restrict (Ioc 0 (2 * π))) := ⟨by simp [Real.pi_pos]⟩
-  have hrot (θ : ℝ) : MeasurePreserving (fun v : E ↦ circleMap 0 1 θ • v)
-      (μ.restrict (ball 0 1)) (μ.restrict (ball 0 1)) := by
-    have hz : ‖circleMap 0 1 θ‖ = 1 := by simp
-    have hpre : (circleMap 0 1 θ • · : E → E) ⁻¹' ball 0 1 = ball 0 1 := by
-      ext v
-      simp [norm_smul, hz]
-    have := (Measure.measurePreserving_smul_of_norm_eq_one μ hz).restrict_preimage
-      (measurableSet_ball (x := (0 : E)) (ε := 1))
-    rwa [hpre] at this
   simp_rw [laverage_eq']
   exact lintegral_eq_lintegral_lintegral_of_measurePreserving
     (T := fun p : E × ℝ ↦ circleMap 0 1 p.2 • p.1) (by unfold circleMap; fun_prop)
-    (ae_of_all _ hrot) hh.aemeasurable
+    (ae_of_all _ fun θ ↦
+      Measure.measurePreserving_smul_restrict_ball_zero_of_norm_eq_one μ
+        (z := circleMap 0 1 θ) (by simp) 1)
+    hh.aemeasurable
 
 /-- **Balls as families of circles.** For a measurable `g ≥ 0` and `ρ > 0`, the lower integral of
 `g` over `Metric.ball c ρ` against an additive Haar measure is `ρ ^ finrank ℝ E` times the lower
