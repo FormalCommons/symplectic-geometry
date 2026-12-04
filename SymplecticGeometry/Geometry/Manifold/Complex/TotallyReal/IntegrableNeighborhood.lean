@@ -27,7 +27,9 @@ import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Analysis.Normed.Module.TotallyReal
+import TauCeti.Data.Set.Function
 import TauCeti.Analysis.Normed.Operator.Basic
+import TauCeti.Topology.MetricSpace.HausdorffDistance
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
@@ -113,8 +115,8 @@ since `ρ` is injective. There `J₁' = J₁`.
 
 The disc is then moved back onto the real points. Let `h` be a diffeomorphism of `ι → ℂ`, such
 as `SymplecticGeometry.shiftRealPoints ρ μ`, that is the identity off a compact set `C ⊆ S` and
-sends `re x` to `ρ x`. A permutation that fixes every point off `C` maps `S` onto itself
-(Mathlib's `MulAction.set_mem_fixedBy_of_movedBy_subset`), so `h` restricts to a diffeomorphism
+sends `re x` to `ρ x`. An injective map that fixes every point off `C` maps `S` onto itself
+(Tau Ceti's `Function.Injective.apply_mem_iff_of_eq_self`), so `h` restricts to a diffeomorphism
 `h_S` of `S` (Tau Ceti's `Diffeomorph.subtype`), whose differential is that of `h`
 (`TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`). So the real subspace at `re x` is
 maximal totally real for `h_S^* J` exactly when the image of the derivative of `h ∘ re` at `x` is
@@ -1004,7 +1006,7 @@ theorem isMaximalTotallyReal_pullback_subtype_range_piOfRealCLM_iff
 
 /-- **Pulling the structure back so that the real points become totally real.** Let `h` be a
 diffeomorphism of `ι → ℂ` that is the identity off a compact set `C ⊆ S`, and so maps `S` onto
-itself (`hhS`, which follows from Mathlib's `MulAction.set_mem_fixedBy_of_movedBy_subset`), and
+itself (`hhS`, which follows from Tau Ceti's `Function.Injective.apply_mem_iff_of_eq_self`), and
 let `h_S` be its restriction to a diffeomorphism of `S` (Tau Ceti's `Diffeomorph.subtype`).
 Let `J₁'` be a smooth almost complex structure on `S` that
 agrees with `J₁` off a compact set `Z₁` and is integrable on an open set `O₁ ⊇ U \ Z₁`. Let
@@ -1150,18 +1152,14 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
   obtain ⟨ε₂, hε₂, h8⟩ :=
     exists_pos_forall_exists_diffeomorph_coe_eq_shiftRealPoints (k := ∞) (by simp) hμ hμc
   -- Radii that keep a map near the inclusion inside `S`, `U₀` and `O` where it should be.
-  have hthick : ∀ {Kc : Set (ι → ℝ)} {O' : Set (ι → ℂ)}, IsCompact Kc → IsOpen O' →
-      (∀ x ∈ Kc, E x ∈ O') → ∃ r > 0, ∀ x ∈ Kc, ∀ z, ‖z - E x‖ < r → z ∈ O' := by
-    intro Kc O' hKc hO' hKO'
-    obtain ⟨r, hr, hrO⟩ := (hKc.image E.continuous).exists_thickening_subset_open hO'
-      (by rintro _ ⟨x, hx, rfl⟩; exact hKO' x hx)
-    exact ⟨r, hr, fun x hx z hz ↦ hrO (mem_thickening_iff.2
-      ⟨E x, mem_image_of_mem E hx, by rwa [dist_eq_norm]⟩)⟩
-  obtain ⟨r₁, hr₁, hr₁S⟩ := hthick hB S.isOpen hBS
-  obtain ⟨r₂, hr₂, hr₂U⟩ := hthick (hB.diff isOpen_interior)
+  obtain ⟨r₁, hr₁, hr₁S⟩ := hB.exists_pos_forall_mem_of_norm_le (d := fun _ ↦ (0 : ℝ))
+    continuousOn_const E.continuous.continuousOn S.isOpen fun x hx _ ↦ hBS x hx
+  obtain ⟨r₂, hr₂, hr₂U⟩ := (hB.diff isOpen_interior).exists_pos_forall_mem_of_norm_le
+    (d := fun _ ↦ (0 : ℝ)) continuousOn_const E.continuous.continuousOn
     (S.isOpen.isOpenMap_subtypeVal _ U₀.isOpen)
-    fun x hx ↦ ⟨⟨E x, hBS x hx.1⟩, hBU x hx.1 hx.2, rfl⟩
-  obtain ⟨r₃, hr₃, hr₃O⟩ := hthick hK hO hKO
+    fun x hx _ ↦ ⟨⟨E x, hBS x hx.1⟩, hBU x hx.1 hx.2, rfl⟩
+  obtain ⟨r₃, hr₃, hr₃O⟩ := hK.exists_pos_forall_mem_of_norm_le (d := fun _ ↦ (0 : ℝ))
+    continuousOn_const E.continuous.continuousOn hO fun x hx _ ↦ hKO x hx
   have hL₀ : 0 ≤ L := (norm_nonneg _).trans (hL 0)
   refine ⟨min ε₁ (min r₁ (min r₂ (min r₃ (ε₂ / (1 + L))))), by positivity,
     fun φ U δ hU hcU hφ hδ hδε hφδ Φ₁ Ω₁ hΩ₁ hΦ₁ hΦhol hΦA ↦ ?_⟩
@@ -1171,14 +1169,15 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
   set ρ := fun x ↦ AffineMap.lineMap (E x) (φ x) (c x)
   obtain ⟨hρs, hinj, hmax, hval, hder, hρ0, hG⟩ := h56 φ U δ hU hcU hφ hδ hδ₁ hφδ ρ rfl
   obtain ⟨G, Q, -, -, -, hQ, hKQ, hQG, hGK, hρG, hGP⟩ := hG Φ₁ Ω₁ hΩ₁ hΦ₁ hΦhol hΦA
-  have hρS : ∀ x ∈ B, ρ x ∈ S := fun x hx ↦ hr₁S x hx _ ((hval x).trans_lt hδr₁)
+  have hρS : ∀ x ∈ B, ρ x ∈ S := fun x hx ↦
+    hr₁S x hx _ (by simpa using hr₁.le) (by rw [dist_eq_norm]; exact (hval x).trans hδr₁.le)
   have hXU : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hρS x (hXB hx)⟩ : S) ∈ U₀ := fun x hx hxP ↦ by
     obtain ⟨y, hy, hyx⟩ := hr₂U x ⟨hXB hx, fun h ↦ hxP (interior_subset h)⟩ _
-      ((hval x).trans_lt hδr₂)
+      (by simpa using hr₂.le) (by rw [dist_eq_norm]; exact (hval x).trans hδr₂.le)
     exact (Subtype.ext hyx : y = ⟨ρ x, _⟩) ▸ hy
   have hρO : ρ '' K ⊆ O := by
     rintro _ ⟨x, hx, rfl⟩
-    exact hr₃O x hx _ ((hval x).trans_lt hδr₃)
+    exact hr₃O x hx _ (by simpa using hr₃.le) (by rw [dist_eq_norm]; exact (hval x).trans hδr₃.le)
   -- Step 7: the Cayley cut-off `J₁'` from `J₁` towards the pushforward by `G`.
   obtain ⟨J₁', Z₁, O₁, -, hZ₁, hZ₁O, hJ₁', hUO₁, hO₁, hXO₁⟩ :=
     exists_tames_isIntegrable_isMaximalTotallyReal_range (G := G) hσ hJ₁ hP hQ
@@ -1207,11 +1206,7 @@ theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRea
     rw [he]
     exact shiftRealPoints_eq_self_of_notMem hy
   have hhS : ∀ y, y ∈ S ↔ e y ∈ S := fun y ↦
-    (((MulAction.set_mem_fixedBy_iff _ _).1 (MulAction.set_mem_fixedBy_of_movedBy_subset
-      (s := (S : Set (ι → ℂ))) (g := e.toEquiv)
-      fun z hz ↦ (hCSO z (by_contra fun hzC ↦ hz (by
-        rw [MulAction.mem_fixedBy, Equiv.Perm.smul_def, Diffeomorph.coe_toEquiv]
-        exact hhC z hzC))).1)) y).symm
+    (e.injective.apply_mem_iff_of_eq_self hhC (fun z hz ↦ (hCSO z hz).1) y).symm
   have hhρ : (fun x ↦ e (E x)) = ρ := funext fun x ↦ by
     rw [he, hEx]
     exact shiftRealPoints_ofReal hμ0 x
