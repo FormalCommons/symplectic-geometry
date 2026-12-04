@@ -84,6 +84,11 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `PartialDiffeomorph.fderiv_comp`: for a partial diffeomorphism `Φ` from a normed space into
   `M`, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ` is the
   differential of `g` composed with that of `Φ`.
+* `PartialDiffeomorph.fderiv_comp_eq_of_mfderiv_eq`,
+  `PartialDiffeomorph.fderiv_comp_eq_smul_of_mfderiv_eq_smul` and
+  `PartialDiffeomorph.fderiv_comp_eq_of_mvfderiv_eq`: for such a `Φ`, maps `f` and `g` whose
+  differentials at `Φ x` are equal, or proportional, have derivatives after `Φ` at `x` that are
+  equal, or proportional with the same factor.
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: its corollary for a chart
   `e` of the `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space: the derivative of
   `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`.
@@ -255,6 +260,41 @@ theorem fderiv_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 
     fderiv 𝕜 (g ∘ Φ) x = (mfderiv I 𝓘(𝕜, G) g (Φ x)).comp (mfderiv 𝓘(𝕜, F) I Φ x) := by
   have h := (Φ.isLocalDiffeomorphAt _ _ _ hx).mfderiv_comp (I' := 𝓘(𝕜, G)) hn g
   rwa [mfderiv_eq_fderiv] at h
+
+/-- For a partial diffeomorphism `Φ` from a normed space `F` into `M`, of nonzero regularity, and
+`x` in its source, two maps `f` and `g` from `M` into a normed space whose differentials at `Φ x`
+agree have the same derivative after composition with `Φ` at `x`. -/
+theorem fderiv_comp_eq_of_mfderiv_eq (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 0)
+    {f g : M → G} {x : F} (hx : x ∈ Φ.source)
+    (h : mfderiv I 𝓘(𝕜, G) f (Φ x) = mfderiv I 𝓘(𝕜, G) g (Φ x)) :
+    fderiv 𝕜 (f ∘ Φ) x = fderiv 𝕜 (g ∘ Φ) x := by
+  rw [Φ.fderiv_comp hn f hx, Φ.fderiv_comp hn g hx]
+  -- The differentials of `f` and `g` take values in the tangent spaces of `G` at `f (Φ x)` and at
+  -- `g (Φ x)`, which are `G` by definition but differ syntactically, so `h` is applied pointwise.
+  exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun h _
+
+/-- For a partial diffeomorphism `Φ` from a normed space `F` into `M`, of nonzero regularity, and
+`x` in its source, if the differential of `f` at `Φ x` is `c` times that of `g`, then the
+derivative of `f ∘ Φ` at `x` is `c` times that of `g ∘ Φ`. -/
+theorem fderiv_comp_eq_smul_of_mfderiv_eq_smul (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n)
+    (hn : n ≠ 0) {f g : M → G} {x : F} (hx : x ∈ Φ.source) {c : 𝕜}
+    (h : mfderiv I 𝓘(𝕜, G) f (Φ x) = c • mfderiv I 𝓘(𝕜, G) g (Φ x)) :
+    fderiv 𝕜 (f ∘ Φ) x = c • fderiv 𝕜 (g ∘ Φ) x := by
+  rw [Φ.fderiv_comp hn f hx, Φ.fderiv_comp hn g hx]
+  -- As in `PartialDiffeomorph.fderiv_comp_eq_of_mfderiv_eq`, `h` is applied pointwise.
+  exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun h _
+
+/-- `PartialDiffeomorph.fderiv_comp_eq_of_mfderiv_eq` with the differentials of `f` and `g` read
+as maps into the normed space `G`. -/
+theorem fderiv_comp_eq_of_mvfderiv_eq (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 0)
+    {f g : M → G} {x : F} (hx : x ∈ Φ.source) (h : mvfderiv I f (Φ x) = mvfderiv I g (Φ x)) :
+    fderiv 𝕜 (f ∘ Φ) x = fderiv 𝕜 (g ∘ Φ) x := by
+  refine Φ.fderiv_comp_eq_of_mfderiv_eq hn hx (ContinuousLinearMap.ext fun v ↦ ?_)
+  have hv := DFunLike.congr_fun h v
+  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
+  -- `hv` is the goal read in `G`: the two sides of the goal lie in the tangent spaces of `G` at
+  -- `f (Φ x)` and at `g (Φ x)`, which are `G` by definition but differ syntactically.
+  exact hv
 
 /-- `PartialDiffeomorph.fderiv_comp_symm` applied to a vector: for a partial diffeomorphism `Φ`
 from `M` into a normed space `F`, of nonzero regularity, `w` in its target and `u : F`, the
