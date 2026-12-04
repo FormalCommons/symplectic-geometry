@@ -16,21 +16,21 @@ import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
 /-!
 # Forward integral curves of a field tangent to an immersion
 
-Let `ι : M → N` be a map which near a set `U ⊆ M` is `C²` with split-injective differential, and
-`V` a vector field on `N` tangent to `ι` along `U`: `V (ι y)` lies in the range of `dι_y`. Then
-`V` pulls back to a unique field `W` on `U` with `dι (W y) = V (ι y)`, and `W` is `C¹` where `V`
-is, by Tau Ceti's `ContMDiffAt.vectorField_of_mfderiv`. Along `W`, the derivative of `g ∘ ι` is
-that of `g` along `V`.
+Let `ι : M → N` be a map which at the points of an open set `U ⊆ M` is `C²` with split-injective
+differential, and `V` a vector field on `N` tangent to `ι` along `U`: `V (ι y)` lies in the range
+of `dι_y`. Then `V` pulls back to a unique field `W` on `U` with `dι (W y) = V (ι y)`, and `W`
+is `C¹` at `y` when `V` is `C¹` at `ι y`, by Tau Ceti's `ContMDiffAt.vectorField_of_mfderiv`.
+Along `W`, the derivative of `g ∘ ι` is that of `g` along `V`.
 
 So the convergence statement for compact relative superlevel sets
 (`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`) applies to `W`
 and `g ∘ ι`, and its curves, carried to `N` by `ι` (Tau Ceti's
 `IsMIntegralCurveOn.map_of_mfderiv_eq`), are integral curves of `V`. This gives
-`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv`: if `ι` sends
-the compact set `K = U ∩ {c ≤ g ∘ ι}` into `N`, `g` increases strictly along `V` off its zeros
-near `ι '' K`, and `p` is the only point of `K` where `V ∘ ι` vanishes, then the forward curve of
-`V` through each point of `ι '' K` exists for all time, stays in `ι '' K` and tends to `ι p`. The
-main example is a closed ball of a finite-dimensional space, embedded in a manifold.
+`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv`: if the set
+`K = U ∩ {c ≤ g ∘ ι}` is compact, `g` increases strictly along `V` off its zeros at the points of
+`ι '' U`, and `p` is the only point of `K` where `V ∘ ι` vanishes, then through each point of
+`ι '' K` there is an integral curve of `V` on `[0, ∞)` which stays in `ι '' K` and tends to
+`ι p`. The main example is a closed ball of a finite-dimensional space, embedded in a manifold.
 
 ## Main results
 
