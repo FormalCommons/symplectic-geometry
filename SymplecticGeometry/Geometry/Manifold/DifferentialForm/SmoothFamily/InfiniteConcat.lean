@@ -18,7 +18,10 @@ Let `Φ n : N × [0, 1] → SmoothForm I M F k`, `n : ℕ`, be smooth families o
 `Φ m (l, t) = Φ n (l, 1)` on `V n` for `m > n`. Run `Φ n` on the times `[1 - 2⁻ⁿ, 1 - 2⁻ⁿ⁻¹]`
 and end at a form `ε l` equal on each `V n` to `Φ n (l, 1)`; this is
 `SymplecticGeometry.infiniteConcat` of `Geometry/Manifold/Instances/Icc.lean`. The result is a
-smooth family over `N × [0, 1]` (`SymplecticGeometry.IsSmoothFamily.infiniteConcat`).
+smooth family over `N × [0, 1]` (`SymplecticGeometry.IsSmoothFamily.infiniteConcat`). For
+families over `[0, 1]` with no parameter, this is
+`SymplecticGeometry.isSmoothFamily_infiniteConcat`: take `N = [0, 1]` and restrict to the
+diagonal.
 
 A family of forms is smooth when its slice, the map `(p, x) ↦ (x, Φ p x)` into the bundle of
 alternating `k`-linear maps, is smooth (`SymplecticGeometry.isSmoothFamily_iff_contMDiff`). The
@@ -36,6 +39,8 @@ The end forms exist, and have there the exterior derivatives of the `Φ n (l, 1)
 
 * `SymplecticGeometry.IsSmoothFamily.infiniteConcat`: the infinite concatenation of smooth
   families of forms that settle on the sets of an open cover, with a given end, is smooth.
+* `SymplecticGeometry.isSmoothFamily_infiniteConcat`: the same for families over `[0, 1]` with
+  no parameter.
 * `SymplecticGeometry.exists_isSmoothFamily_infiniteConcat`: the end exists, and the
   concatenation with it is smooth.
 
@@ -94,6 +99,22 @@ protected theorem IsSmoothFamily.infiniteConcat {ε : N → SmoothForm I M F k}
     refine ⟨Set.univ ×ˢ V n, prod_mem_nhds Filter.univ_mem ((hVo n).mem_nhds hx), n + 1,
       fun m hm t z hz ↦ ?_⟩
     simp only [sliceSection_apply, hΦV n m hm _ z.2 hz.2, hε n z.1 z.2 hz.2]
+
+/-- **Infinite concatenation of smooth families of forms over `[0, 1]`.** Let `Ψ n` be smooth
+families of forms over `[0, 1]` with `Ψ (n + 1) 0 = Ψ n 1`, and `V n` open sets covering `M` with
+`Ψ m t = Ψ n 1` on `V n` whenever `n < m`. Let `ε` be a form equal on each `V n` to `Ψ n 1`.
+Then the infinite concatenation of the `Ψ n` ending at `ε` is a smooth family over `[0, 1]`. -/
+theorem isSmoothFamily_infiniteConcat {Ψ : ℕ → unitInterval → SmoothForm I M F k}
+    {ε : SmoothForm I M F k} (hΨ : ∀ n, IsSmoothFamily (𝓡∂ 1) (Ψ n))
+    (hseam : ∀ n, Ψ (n + 1) 0 = Ψ n 1) (hVo : ∀ n, IsOpen (V n)) (hV : ∀ x, ∃ n, x ∈ V n)
+    (hΨV : ∀ n m, n < m → ∀ t, ∀ x ∈ V n, (Ψ m t).val x = (Ψ n 1).val x)
+    (hε : ∀ n, ∀ x ∈ V n, ε.val x = (Ψ n 1).val x) :
+    IsSmoothFamily (𝓡∂ 1) (infiniteConcat Ψ ε) :=
+  -- The families over the parameter space `[0, 1]`, restricted to the diagonal.
+  (IsSmoothFamily.infiniteConcat (N := unitInterval) (J := 𝓡∂ 1) (Φ := fun n p ↦ Ψ n p.2)
+    (ε := fun _ ↦ ε) (fun n ↦ (hΨ n).comp Prod.snd contMDiff_snd) (fun n _ ↦ hseam n) hVo hV
+    (fun n m hnm p ↦ hΨV n m hnm p.2) (fun n _ ↦ hε n)).comp (fun t ↦ (t, t))
+    (contMDiff_id.prodMk contMDiff_id)
 
 /-- **Infinite concatenation of smooth families of forms, with its end.** Let `Φ n` be smooth
 families of forms over `N × [0, 1]` with `Φ (n + 1) (l, 0) = Φ n (l, 1)`, and `V n` open sets

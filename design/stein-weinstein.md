@@ -17440,7 +17440,7 @@ The rows.
   `c k j t` equal to `c∞ j` for `k` beyond some index depending on `j`, and
   `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
   `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `infiniteConcat` of
-  the steps (the forms by `IsSmoothFamily.infiniteConcat`, the fields
+  the steps (the forms by `isSmoothFamily_infiniteConcat`, the fields
   and the functions by row 20c), with the `infiniteConcat` of the
   barriers, ending at `c∞`, as its barrier
   (`IsRegularBarrier.infiniteConcat`). The limit levels are

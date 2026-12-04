@@ -32,11 +32,10 @@ level by level, after finitely many steps, and tend to infinity uniformly in the
 Before time `1` the concatenation is, near each time, one step reparametrized in time, and at
 time `1` it is near each point a late step, constant in time. So the smoothness of the forms is
 `SymplecticGeometry.IsSmoothFamily.infiniteConcat`, over the open sets on which the steps from
-some index on are the limit, and that of the fields, the functions and the barriers is
-`ContMDiff.infiniteConcat`. Both are stated for families over a parameter space. For the fields
-and the functions that space is the manifold `M` itself. For the forms and the barrier levels it
-is `[0, 1]`, on which the families do not depend, and the diagonal `t ↦ (t, t)` gives back a
-family over `[0, 1]`.
+some index on are the limit, and that of the fields and the functions is
+`ContMDiff.infiniteConcat`, over the manifold `M` as parameter space. The forms and the barrier
+levels have no parameter: their smoothness is `SymplecticGeometry.isSmoothFamily_infiniteConcat`
+and `SymplecticGeometry.contMDiff_infiniteConcat`.
 
 At each time before `1`, the concatenation of the structures and that of the barriers run through
 the same step at the same time, by the definition of `SymplecticGeometry.infiniteConcat`. At time
@@ -83,13 +82,8 @@ protected theorem infiniteConcat {f : ℕ → unitInterval → M → ℝ} {f' : 
     (hcC : ∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t)
     (hf' : ∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, f k 1 y = f' y) :
     IsRegularBarrier E (infiniteConcat f f') fun j ↦ infiniteConcat (fun k ↦ c k j) (c' j) where
-  contMDiff j := by
-    obtain ⟨n, hn⟩ := hc' j
-    -- The levels as a family over the parameter space `[0, 1]`, restricted to the diagonal.
-    have hj := ContMDiff.infiniteConcat (N := unitInterval) (I := 𝓡∂ 1) (a := fun k q ↦ c k j q.1)
-      (e := fun _ ↦ c' j) (fun k ↦ ((hc k).contMDiff j).comp contMDiff_fst)
-      (fun k _ ↦ hcc k j) (fun _ ↦ ⟨univ, univ_mem, n, fun k hk t _ _ ↦ hn k hk t⟩) le_rfl
-    exact hj.comp (contMDiff_id.prodMk contMDiff_id)
+  contMDiff j := contMDiff_infiniteConcat (fun k ↦ (hc k).contMDiff j) (fun k ↦ hcc k j)
+    (hc' j) le_rfl
   strictMono t := by
     simp only [infiniteConcat_def]
     split_ifs
@@ -147,18 +141,14 @@ protected theorem infiniteConcat {ω : ℕ → unitInterval → SmoothTwoForm �
     (hcC : ∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t) :
     IsWeinsteinHomotopy (infiniteConcat ω ω') (infiniteConcat X X') (infiniteConcat f f') where
   isSmoothFamily := by
-    -- The forms as families over the parameter space `[0, 1]`, restricted to the diagonal.
     have hV (x : M) : ∃ n, x ∈ interior {y | ∀ k ≥ n, ∀ t, (ω k t).val y = ω'.val y} := by
       obtain ⟨n, hn⟩ := hstab x
       exact ⟨n, mem_interior_iff_mem_nhds.2 (hn.mono fun y hy k hk t ↦ (hy k hk t).1)⟩
-    have hΦ := IsSmoothFamily.infiniteConcat (N := unitInterval) (J := 𝓡∂ 1)
-      (Φ := fun k p ↦ ω k p.2) (ε := fun _ ↦ ω')
-      (fun k ↦ (h k).isSmoothFamily.comp Prod.snd contMDiff_snd)
-      (fun k _ ↦ hω k) (fun _ ↦ isOpen_interior) hV
-      (fun _ m hnm p _ hx ↦ ((interior_subset hx) m hnm.le p.2).trans
+    exact isSmoothFamily_infiniteConcat (fun k ↦ (h k).isSmoothFamily) hω
+      (fun _ ↦ isOpen_interior) hV
+      (fun _ m hnm t _ hx ↦ ((interior_subset hx) m hnm.le t).trans
         ((interior_subset hx) _ le_rfl 1).symm)
-      (fun _ _ _ hx ↦ ((interior_subset hx) _ le_rfl 1).symm)
-    exact hΦ.comp (fun t ↦ (t, t)) (contMDiff_id.prodMk contMDiff_id)
+      (fun _ _ hx ↦ ((interior_subset hx) _ le_rfl 1).symm)
   contMDiff_field := by
     refine (ContMDiff.infiniteConcat (a := fun k q ↦ (⟨q.2, X k q.1 q.2⟩ : TangentBundle _ M))
       (e := fun y ↦ ⟨y, X' y⟩) (fun k ↦ (h k).contMDiff_field) (fun k y ↦ by rw [hX])
