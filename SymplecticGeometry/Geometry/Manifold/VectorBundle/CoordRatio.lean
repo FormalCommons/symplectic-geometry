@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
-import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
 import TauCeti.Topology.VectorBundle.Trivialization

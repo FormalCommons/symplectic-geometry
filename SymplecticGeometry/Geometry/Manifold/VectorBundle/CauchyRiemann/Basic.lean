@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-import Mathlib.Geometry.Manifold.Notation
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 
 /-!

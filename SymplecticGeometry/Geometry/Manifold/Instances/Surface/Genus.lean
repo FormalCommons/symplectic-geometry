@@ -7,8 +7,6 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import Mathlib.Topology.Instances.AddCircle.Real
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.ModelPi
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
@@ -17,7 +15,6 @@ public import TauCeti.Geometry.Manifold.ConnectedSum.Topology
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Range
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Analysis.Normed.Module.Ball
-import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Torus
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Sphere.Connected

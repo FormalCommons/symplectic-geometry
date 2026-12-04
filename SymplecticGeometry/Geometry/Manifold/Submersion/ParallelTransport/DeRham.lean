@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
 public import TauCeti.Geometry.Manifold.DeRham.Map
 import TauCeti.Geometry.Manifold.DeRham.HomotopyInvariance
-import Mathlib.Geometry.Manifold.Instances.Icc
 
 /-!
 # Parallel transport inside one trivialization acts trivially on de Rham cohomology

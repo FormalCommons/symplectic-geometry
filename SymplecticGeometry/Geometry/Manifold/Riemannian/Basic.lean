@@ -5,11 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
-import Mathlib.Analysis.Normed.Module.RCLike.Basic
-import Mathlib.Geometry.Manifold.Riemannian.Basic
-import Mathlib.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 

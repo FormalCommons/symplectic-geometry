@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Projectivization.ZeroLocus
-public import TauCeti.Topology.Algebra.Projectivization
 public import TauCeti.Topology.Algebra.Projectivization.ZeroLocus
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TauCeti.RingTheory.MvPolynomial.CommonZero

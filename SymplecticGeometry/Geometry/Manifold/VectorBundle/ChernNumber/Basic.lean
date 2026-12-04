@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.Degree.Homological
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernClass
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 

@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axio
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Splitting
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Topology
-import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Clutching
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Topology.Homeomorph.SetCongr

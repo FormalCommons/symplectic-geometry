@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Homogeneity
-public import SymplecticGeometry.Topology.FilledHull
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Topology.LeavesForGood
 import SymplecticGeometry.Geometry.Manifold.Connected

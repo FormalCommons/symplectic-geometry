@@ -7,11 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
 # Critical points along a segment of functions with a common gradient-like field

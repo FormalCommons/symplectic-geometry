@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
 import TauCeti.Analysis.Calculus.Deriv.Second

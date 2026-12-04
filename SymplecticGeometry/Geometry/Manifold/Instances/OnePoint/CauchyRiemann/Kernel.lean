@@ -8,14 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
-public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.LocalForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
-public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Sobolev
-public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
-public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Standard
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Hilbert
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Contractible
@@ -24,16 +19,11 @@ import TauCeti.Analysis.Fredholm.ContinuousFamily
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.HomologicalOrientation
 import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Holomorphic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.ContinuousLinearMap
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 import TauCeti.Analysis.Normed.Operator.Splitting.Family
-public import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
-public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
-import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Complex
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.FrameTopology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ContDiffBound
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic

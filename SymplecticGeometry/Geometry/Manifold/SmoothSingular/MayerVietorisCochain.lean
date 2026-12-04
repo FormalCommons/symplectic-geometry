@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.SmoothSingular.MayerVietoris
 public import TauCeti.Geometry.Manifold.SmoothSingular.Smoothing
 public import TauCeti.AlgebraicTopology.Cohomology.MayerVietoris.Basic
 

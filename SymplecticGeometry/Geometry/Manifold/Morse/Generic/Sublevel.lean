@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Generic.Relative
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
 
 /-!
 # Morse perturbations fixed on a sublevel set

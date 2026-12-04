@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
-public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Data.Bundle
 
