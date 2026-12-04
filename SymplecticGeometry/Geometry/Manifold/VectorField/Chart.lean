@@ -56,7 +56,10 @@ chart, which need not be the chart at a point; it is the case of the model `E` o
 the `C^n` maximal atlas is `C^m` at each point of its target where `V` is `C^m`, for
 `m + 1 ≤ n`: `e.symm` is a local diffeomorphism there;
 `ContMDiffAt.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas` says the same of the reading
-`w ↦ de_{e.symm w} (V (e.symm w))`. For such a chart `e`,
+`w ↦ de_{e.symm w} (V (e.symm w))`. For a chart `e` of the `C^n` maximal atlas of `E` itself
+and a map `Y : E → E` that is `C^m` on the source of `e`,
+`OpenPartialHomeomorph.contDiffOn_fderiv_symm_apply` says that the reading of `Y` in `e` is `C^m`
+on the whole target. For a chart `e` of the maximal atlas of a manifold modelled on `E`,
 `VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback` says that
 a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z` on `E` along
 `e|U` has coordinate field equal to `Z` near the image of each point of `U`; extending that
@@ -326,6 +329,21 @@ theorem ContMDiffAt.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas [CompleteSpace 
     Filter.eventuallyEq_of_mem (e.open_target.mem_nhds hz) fun _ hw ↦
       (VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V
         (IsManifold.maximalAtlas_subset_of_le (le_trans le_add_self hmn) he) hw).symm
+
+/-- Let `e` be a chart of the `C^n` maximal atlas of the normed space `E`, and `Y : E → E` a map
+that is `C^m` on the source of `e`, with `m + 1 ≤ n`. Then its reading
+`s ↦ de_{e.symm s} (Y (e.symm s))` in `e` is `C^m` on the target of `e`. -/
+theorem OpenPartialHomeomorph.contDiffOn_fderiv_symm_apply {m n : WithTop ℕ∞}
+    {e : OpenPartialHomeomorph E E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n E)
+    (hm : m + 1 ≤ n) {Y : E → E} (hY : ContDiffOn 𝕜 m Y e.source) :
+    ContDiffOn 𝕜 m (fun s ↦ fderiv 𝕜 e (e.symm s) (Y (e.symm s))) e.target := by
+  have hmaps : MapsTo e.symm e.target e.source := fun _ hs ↦ e.map_target hs
+  have he' : ContDiffOn 𝕜 n e e.source := by
+    simpa using contMDiffOn_iff_contDiffOn.1 (e.contMDiffOn_extend he)
+  have hes : ContDiffOn 𝕜 m e.symm e.target := by
+    simpa using (contMDiffOn_iff_contDiffOn.1 (contMDiffOn_extend_symm he)).of_le
+      (le_self_add.trans hm)
+  exact ((he'.fderiv_of_isOpen e.open_source hm).comp hes hmaps).clm_apply (hY.comp hes hmaps)
 
 /-- On a manifold modelled on `E`, if the vector field `V` is differentiable at `x` as a section of
 the tangent bundle, its coordinate field in the chart at `x` has, at the image of `x`, the

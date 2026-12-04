@@ -16,7 +16,7 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.Measure.Atlas
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
-public import Mathlib.Topology.Algebra.Module.LinearPMap
+public import Mathlib.LinearAlgebra.LinearPMap
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
@@ -27,8 +27,13 @@ import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
-import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
+import TauCeti.MeasureTheory.Measure.WithDensity
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -41,9 +46,11 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   density `exp (-ψ)`. It has the null sets of `μ.restrict Ω`
   (`SymplecticGeometry.weightedRestrict_apply_eq_zero_iff`,
   `SymplecticGeometry.ae_weightedRestrict_iff`), charges every nonempty open subset of `Ω` when
-  `μ` charges nonempty open sets (`SymplecticGeometry.weightedRestrict_pos_of_isOpen`), and is
+  `μ` charges nonempty open sets (`SymplecticGeometry.weightedRestrict_pos_of_isOpen`), is
   finite on compact subsets of `Ω` when `μ` is locally finite
-  (`SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`).
+  (`SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`), and is finite when `μ Ω` is
+  finite and `ψ` is bounded below on `Ω` (`SymplecticGeometry.isFiniteMeasure_weightedRestrict`,
+  from Tau Ceti's `MeasureTheory.isFiniteMeasure_withDensity_ofReal_exp`).
 * Square-integrable functions for this measure are `MeasureTheory.Lp ℂ 2 (weightedRestrict μ Ω ψ)`.
   On a finite-dimensional Hausdorff second-countable manifold, for `μ` locally finite and
   `1 ≤ p < ∞`, the classes of smooth functions with compact support inside `Ω` are dense in
@@ -87,11 +94,6 @@ Hermitian Gram norm, the readings of classes for the weighted measure are locall
 (`SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`), with
 `L¹` distances on compact sets bounded by the `L²` distance
 (`ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`).
-Paired with a continuous function of compact support in the chart image of `Ω`, the readings of
-weighted functions and forms therefore integrate to Lipschitz functions of the class
-(`SymplecticGeometry.exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul`,
-`ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`), through
-`MeasureTheory.lipschitzWith_setIntegral_smul`.
 
 On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
 `TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
@@ -128,10 +130,16 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   tested against the derivatives `∂̄θ(v)`, and the second conjugate Wirtinger derivatives of `θ`
   commute (`TauCeti.conjWirtingerDeriv_conjWirtingerDeriv_comm`): this is `∂̄∂̄ = 0` on test
   functions in coordinates.
-* `SymplecticGeometry.isClosed_weakDbar`, `SymplecticGeometry.isClosed_weakDbarOne`: for weights
-  continuous on `Ω`, both operators are closed. Every class has locally integrable readings, and
-  each integral of a weak equation is continuous in the class, so the weak equations pass to
-  limits in the graph.
+* `SymplecticGeometry.weakDbar_apply_of_contMDiffOn`: for `Ω` with compact closure and weights
+  continuous and bounded below on `Ω`, the class of a function `F` smooth near `closure Ω` lies
+  in the domain of `weakDbar`, which sends it to the class of its classical `∂̄`. Globalizing `F`
+  near `closure Ω` (`IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`) replaces it by
+  a compactly supported smooth function equal to `F` near `closure Ω`, whose `∂̄` (Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.delBar` of the `0`-form) is compactly supported
+  (`TauCeti.SmoothAlmostComplexStructure.isCompact_tsupport_delBar`, with
+  `TauCeti.RoughForm.tsupport_ofFunction`) and has its class by
+  `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form`; the weak equation is
+  `SymplecticGeometry.hasWeakDbarOn_dbarFunction`.
 
 The shape of this API follows Tau Ceti's weak exterior derivative `TauCeti.L2Form.weakExtDeriv`,
 with `TauCeti.L2Form.mem_graph_weakExtDeriv_iff` and
@@ -152,6 +160,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`: compact subsets of `Ω` have finite
   weighted measure.
+* `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
+  `μ Ω` is finite and the weight is bounded below on `Ω`.
 * `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
   compact support in `Ω` are dense in the weighted `Lᵖ` spaces.
 * `SymplecticGeometry.exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`,
@@ -174,8 +184,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
   classical `∂̄`.
 * `SymplecticGeometry.weakDbarOne_weakDbar`: `∂̄ ∂̄ = 0` for the weak operators.
-* `SymplecticGeometry.isClosed_weakDbar`, `SymplecticGeometry.isClosed_weakDbarOne`: the weak
-  operators are closed.
+* `SymplecticGeometry.weakDbar_apply_of_contMDiffOn`: a function smooth near the compact closure
+  of `Ω` is in the domain of `weakDbar`, with its classical `∂̄` as image.
 
 ## References
 
@@ -189,7 +199,7 @@ public section
 noncomputable section
 
 open Bundle MeasureTheory Set
-open scoped ContDiff ENNReal Manifold
+open scoped ContDiff ENNReal Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -232,6 +242,16 @@ theorem ae_weightedRestrict_iff (hψ : AEMeasurable ψ (μ.restrict Ω)) {P : M 
 theorem weightedRestrict_absolutelyContinuous : weightedRestrict μ Ω ψ ≪ μ.restrict Ω := by
   rw [weightedRestrict_def]
   exact withDensity_absolutelyContinuous _ _
+
+/-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
+is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
+theorem isFiniteMeasure_weightedRestrict (hΩ : MeasurableSet Ω) (hμΩ : μ Ω ≠ (∞ : ℝ≥0∞))
+    (hψ : BddBelow (ψ '' Ω)) : IsFiniteMeasure (weightedRestrict μ Ω ψ) := by
+  have : Fact (μ Ω < (∞ : ℝ≥0∞)) := ⟨hμΩ.lt_top⟩
+  obtain ⟨C, hC⟩ := hψ
+  rw [weightedRestrict_def]
+  exact isFiniteMeasure_withDensity_ofReal_exp (M := -C)
+    ((ae_restrict_mem hΩ).mono fun x hx ↦ neg_le_neg (hC (mem_image_of_mem ψ hx)))
 
 /-- For `ψ` almost everywhere measurable on `Ω`, `μ` restricted to `Ω` is absolutely continuous
 with respect to the weighted measure: both have the same null sets. -/
@@ -611,25 +631,6 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
           (ENNReal.mul_ne_top hC (by rw [← Lp.edist_def]; exact edist_ne_top u u'))
           (hle _ ((Lp.aestronglyMeasurable u).sub (Lp.aestronglyMeasurable u')))
 
-/-- For a continuous `g : E → ℂ` with compact support inside the chart image `D` of an open set
-`Ω` in the preferred chart at `x`, the integral over `D` of the reading of `u` times `g` is
-Lipschitz in `u` in the weighted `Lᵖ` space on `Ω`, for `1 ≤ p`. -/
-theorem exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) {g : E → ℂ} (hg : Continuous g)
-    (hgc : HasCompactSupport g)
-    (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ K, LipschitzWith K fun u : Lp ℂ p (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
-      ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
-        u ((extChartAt I x).symm y) * g y ∂(Module.finBasis ℝ E).addHaar := by
-  obtain ⟨C, hC⟩ := exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub (F := ℂ)
-    (p := p) hΩ hψ x hgc hgD
-  obtain ⟨B, hB⟩ := hg.bounded_above_of_compact_support hgc
-  refine ⟨(B * C).toNNReal, ?_⟩
-  simpa only [smul_eq_mul, mul_comm (g _)] using lipschitzWith_setIntegral_smul
-    (R := fun u y ↦ u ((extChartAt I x).symm y))
-    (fun u ↦ locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u) hΩ hψ x)
-    hg.continuousOn hgc hgD hB hC
-
 end ChartComparison
 
 /-! ### Square-integrable forms read in a chart
@@ -771,30 +772,6 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
         rw [ENNReal.toReal_mul, hhn, ← LpSection.norm_def]
         ring
 
-/-- For a continuous `g : E → ℂ` with compact support inside the chart image `D` of an open set
-`Ω` in the preferred chart at `x`, and vectors `v`, the integral over `D` of the reading of
-`f` on `v` times `g` is Lipschitz in the class `f` of square-integrable forms for the weighted
-measure on `Ω`. -/
-theorem exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) (v : Fin k → E) {g : E → ℂ} (hg : Continuous g)
-    (hgc : HasCompactSupport g)
-    (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ K, LipschitzWith K
-      fun f : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
-        ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
-          mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
-            (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v * g y
-          ∂(Module.finBasis ℝ E).addHaar := by
-  obtain ⟨C, hC⟩ := exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
-    (k := k) hΩ hψ x hgc hgD
-  obtain ⟨B, hB⟩ := hg.bounded_above_of_compact_support hgc
-  refine ⟨(B * (C * ∏ i, ‖v i‖)).toNNReal, ?_⟩
-  simpa only [smul_eq_mul, mul_comm (g _)] using lipschitzWith_setIntegral_smul
-    (R := fun f y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
-      (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
-    (fun f ↦ f.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x v)
-    hg.continuousOn hgc hgD hB fun f f' ↦ hC f f' v
-
 end ComplexL2Form
 
 end ChartReadings
@@ -828,6 +805,27 @@ def HasWeakDbarOn (u : M → ℂ) (f : RoughForm 𝓘(ℝ, E) M ℂ 1) : Prop :=
           mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] *
             θ y ∂(Module.finBasis ℝ E).addHaar
 
+/-- The weak equation `∂̄u = f` on `Ω`, unfolded. -/
+theorem hasWeakDbarOn_def {Ω : Set M} {u : M → ℂ} {f : RoughForm 𝓘(ℝ, E) M ℂ 1} :
+    HasWeakDbarOn Ω u f ↔
+    ∀ x : M, ∀ v : E,
+      LocallyIntegrableOn (fun y ↦ u ((extChartAt 𝓘(ℝ, E) x).symm y))
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar ∧
+      LocallyIntegrableOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+          (range 𝓘(ℝ, E)) f y ![v])
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar ∧
+      ∀ θ : E → ℂ, ContDiff ℝ ∞ θ → HasCompactSupport θ →
+        tsupport θ ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω →
+        ∫ y in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+            u ((extChartAt 𝓘(ℝ, E) x).symm y) * conjWirtingerDeriv θ y v
+              ∂(Module.finBasis ℝ E).addHaar =
+          -∫ y in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+            mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] *
+              θ y ∂(Module.finBasis ℝ E).addHaar :=
+  Iff.rfl
+
 variable (Ω : Set M) in
 /-- The `1`-form `f` has the weak `∂̄` `h` on `Ω`: in the preferred chart `φ = extChartAt 𝓘(ℝ, E) x`
 at every point `x`, on the chart image `D = φ.target ∩ φ.symm ⁻¹' Ω` of `Ω`, the evaluations of
@@ -854,6 +852,30 @@ def HasWeakDbarOneOn (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (h : RoughForm 𝓘(�
         -∫ y in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
           mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
             ![v, w] * θ y ∂(Module.finBasis ℝ E).addHaar
+
+/-- The weak equation `∂̄f = h` on `Ω`, unfolded. -/
+theorem hasWeakDbarOneOn_def {Ω : Set M} {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
+    {h : RoughForm 𝓘(ℝ, E) M ℂ 2} : HasWeakDbarOneOn Ω f h ↔
+    ∀ x : M, ∀ v w : E,
+      LocallyIntegrableOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+          (range 𝓘(ℝ, E)) f y ![v])
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar ∧
+      LocallyIntegrableOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+          (range 𝓘(ℝ, E)) h y ![v, w])
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar ∧
+      ∀ θ : E → ℂ, ContDiff ℝ ∞ θ → HasCompactSupport θ →
+        tsupport θ ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω →
+        ∫ y in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+            (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![w] *
+                conjWirtingerDeriv θ y v -
+              mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] *
+                conjWirtingerDeriv θ y w) ∂(Module.finBasis ℝ E).addHaar =
+          -∫ y in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+            mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
+              ![v, w] * θ y ∂(Module.finBasis ℝ E).addHaar :=
+  Iff.rfl
 
 /-! ### Closure properties of the weak equations -/
 
@@ -1346,79 +1368,89 @@ theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
   obtain ⟨y, hy₁, hy₂⟩ := (LinearPMap.mem_graph_iff _).1 h0
   exact Submodule.mem_map.2 ⟨y, hy₂, hy₁⟩
 
-/-- For `Ω` open and weights continuous on `Ω`, the weak `∂̄` on functions is a closed
-operator. -/
-theorem isClosed_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω) :
-    (weakDbar E Ω ψ₁ ψ₂).IsClosed := by
-  have hm₁ := hψ₁.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
-  have hm₂ := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
-  refine isClosed_of_closure_subset fun p hp ↦ ?_
-  rw [SetLike.mem_coe, mem_graph_weakDbar_iff hΩ hm₁ hm₂]
-  intro x v
-  refine ⟨locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp p.1) hΩ hψ₁ x,
-    p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v],
-    fun θ hθ hθc hθD ↦ ?_⟩
-  have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
-  -- Both sides of the weak equation are Lipschitz, hence continuous, in the class.
-  obtain ⟨K₁, hK₁⟩ := exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul (p := 2) hΩ hψ₁ x
-    (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
-    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)
-  obtain ⟨K₂, hK₂⟩ :=
-    ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
-      ![v] hθ.continuous hθc hθD
-  have hc := (hK₁.continuous.comp continuous_fst).add
-    ((hK₂.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
-        (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp continuous_snd)
-  refine eq_neg_of_add_eq_zero_left (closure_minimal (fun q hq ↦ ?_)
-    (isClosed_eq hc continuous_const) hp)
-  rw [SetLike.mem_coe, mem_graph_weakDbar_iff hΩ hm₁ hm₂] at hq
-  simp only [mem_ofPred_eq, Pi.add_apply, Function.comp_apply]
-  exact add_eq_zero_iff_eq_neg.2 ((hq x v).2.2 θ hθ hθc hθD)
-
-/-- For `Ω` open and weights continuous on `Ω`, the weak `∂̄` on `(0,1)`-forms is a closed
-operator. -/
-theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
-    (hψ₃ : ContinuousOn ψ₃ Ω) : (weakDbarOne E Ω ψ₂ ψ₃).IsClosed := by
-  have hm₂ := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
-  have hm₃ := hψ₃.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
-  refine isClosed_of_closure_subset fun p hp ↦ ?_
-  rw [SetLike.mem_coe, mem_graph_weakDbarOne_iff hΩ hm₂ hm₃]
-  intro x v w
-  have hA (f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (v : E) :=
-    f.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v]
-  refine ⟨hA p.1 v, p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₃ x ![v, w],
-    fun θ hθ hθc hθD ↦ ?_⟩
-  have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
-  -- Each integral in the weak equation is Lipschitz, hence continuous, in the class.
-  have hL (v w : E) :=
-    ((ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
-      ![w] (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
-      ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).choose_spec.continuous.comp
-      (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
-        (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp
-      (continuous_fst (Y := ComplexL2Form.ofType
-        (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)))
-  obtain ⟨K, hK⟩ :=
-    ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₃ x
-      ![v, w] hθ.continuous hθc hθD
-  have hc := ((hL v w).sub (hL w v)).add
-    ((hK.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
-        (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃))))).comp continuous_snd)
-  refine (integral_sub ((hA p.1 w).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD v)
-    ((hA p.1 v).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD w)).trans
-      (eq_neg_of_add_eq_zero_left (closure_minimal (fun q hq ↦ ?_)
-        (isClosed_eq hc continuous_const) hp))
-  rw [SetLike.mem_coe, mem_graph_weakDbarOne_iff hΩ hm₂ hm₃] at hq
-  simp only [mem_ofPred_eq, Pi.add_apply, Pi.sub_apply, Function.comp_apply]
-  exact add_eq_zero_iff_eq_neg.2 <|
-    (integral_sub ((hA q.1 w).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD v)
-      ((hA q.1 v).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD w)).symm.trans
-      ((hq x v w).2.2 θ hθ hθc hθD)
+/-- **The weak `∂̄` of a function smooth near the closure.** Let `Ω` be an open set with compact
+closure in a complex manifold with a continuous Riemannian metric, let the weights `ψ₁`, `ψ₂` be
+continuous and bounded below on `Ω`, and let `F` be smooth on an open set `U ⊇ closure Ω`. Then
+the class `u` of `F` in the weighted `L²` space of weight `ψ₁` lies in the domain of
+`weakDbar E Ω ψ₁ ψ₂`, and `weakDbar` sends it to the class of the classical `∂̄F`: at almost
+every point `x`, its value on `v` is `∂̄F x (v)` (Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.dbarFunction`). -/
+theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCompact (closure Ω))
+    (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₁b : BddBelow (ψ₁ '' Ω)) (hψ₂ : ContinuousOn ψ₂ Ω)
+    (hψ₂b : BddBelow (ψ₂ '' Ω)) {U : Set M} (hU : IsOpen U) (hΩU : closure Ω ⊆ U) {F : M → ℂ}
+    (hF : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F U) :
+    ∃ (u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
+      (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain),
+      u =ᵐ[weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁] F ∧
+      ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
+            ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) ![v] =
+          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F x v := by
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  -- A smooth function `G` with compact support, equal to `F` near `closure Ω`.
+  obtain ⟨G, hGs, hGc, -, hGF⟩ :=
+    hΩc.exists_contMDiff_hasCompactSupport_eventuallyEq 𝓘(ℝ, E) hU hΩU hF
+  have hGF' {x : M} (hx : x ∈ Ω) : G =ᶠ[𝓝 x] F :=
+    hGF.filter_mono (nhds_le_nhdsSet (subset_closure hx))
+  -- Its `∂̄`, a compactly supported smooth form of type `(0,1)`.
+  set β : SmoothForm 𝓘(ℝ, E) M ℂ (0 + 1) := J.delBar (SmoothForm.ofFunction ⟨G, hGs⟩)
+  have hG₀ : (fun y ↦ (SmoothForm.ofFunction ⟨G, hGs⟩).val y 0) = G :=
+    SmoothForm.ofFunction_apply_zero _
+  have hβ (x : M) (v : TangentSpace 𝓘(ℝ, E) x) : β.val x ![v] = J.dbarFunction G x v := by
+    rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hG₀]
+  have hβF {x : M} (hx : x ∈ Ω) : β.val x =
+      ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
+        (J.dbarFunction F x) := by
+    refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
+    rw [hβ, J.dbarFunction_congr_of_eventuallyEq (hGF' hx)]
+    simp
+  have hβc : β ∈ complexCompactlySupportedForms 𝓘(ℝ, E) M (0 + 1) := by
+    rw [mem_complexCompactlySupportedForms]
+    refine J.isCompact_tsupport_delBar (φ := SmoothForm.ofFunction ⟨G, hGs⟩) ?_
+    rw [SmoothForm.coe_ofFunction (⟨G, hGs⟩ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℂ), ℂ⟯),
+      RoughForm.tsupport_ofFunction, ContMDiffMap.coeFn_mk]
+    exact hGc
+  -- The weighted measures are finite.
+  have hμΩ : μ Ω ≠ (∞ : ℝ≥0∞) :=
+    ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne
+  have := isFiniteMeasure_weightedRestrict hΩ.measurableSet hμΩ hψ₁b
+  have := isFiniteMeasure_weightedRestrict hΩ.measurableSet hμΩ hψ₂b
+  have hψ₁m : AEMeasurable ψ₁ (μ.restrict Ω) := hψ₁.aemeasurable hΩ.measurableSet
+  have hψ₂m : AEMeasurable ψ₂ (μ.restrict Ω) := hψ₂.aemeasurable hΩ.measurableSet
+  -- The classes of `G` and of `∂̄ G`.
+  have hGm : MemLp G 2 (weightedRestrict μ Ω ψ₁) := hGs.continuous.memLp_of_hasCompactSupport hGc
+  set u := hGm.toLp G
+  set f : ComplexL2Form.ofType J 0 1 (weightedRestrict μ Ω ψ₂) :=
+    ⟨complexCompactlySupportedForms.toComplexL2Form 𝓘(ℝ, E) M (0 + 1)
+      (weightedRestrict μ Ω ψ₂) ⟨β, hβc⟩,
+      complexCompactlySupportedForms.toComplexL2Form_mem_ofType
+        (SmoothForm.isOfType_zero_zero _ J).delBar⟩
+  have huF : ∀ᵐ x ∂μ.restrict Ω, u x = F x := by
+    refine (ae_weightedRestrict_iff hψ₁m).1 ?_
+    filter_upwards [hGm.coeFn_toLp, (ae_weightedRestrict_iff hψ₁m).2
+      (ae_restrict_mem hΩ.measurableSet)] with x h₁ h₂
+    rw [h₁]
+    exact (hGF' h₂).eq_of_nhds
+  have hfβ : ∀ᵐ x ∂μ.restrict Ω,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) = β.val x := by
+    refine (ae_weightedRestrict_iff hψ₂m).1 ?_
+    filter_upwards [complexCompactlySupportedForms.coeFn_toComplexL2Form
+      (μ := weightedRestrict μ Ω ψ₂) ⟨β, hβc⟩] with x hx
+    rw [hx, ContinuousLinearEquiv.symm_apply_apply]
+  -- The weak equation, from the classical one for `F` on `Ω`.
+  have hgraph : (u, f) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
+    refine (mem_graph_weakDbar_iff hΩ hψ₁m hψ₂m).2 ?_
+    refine (hasWeakDbarOn_dbarFunction hΩ ((hF.mono (subset_closure.trans hΩU)).of_le
+      (by simp))).congr_ae hΩ huF ?_
+    filter_upwards [hfβ, ae_restrict_mem hΩ.measurableSet] with x hx hxΩ
+    rw [hx, hβF hxΩ]
+  have hu := LinearPMap.mem_domain_of_mem_graph hgraph
+  refine ⟨u, hu, (ae_weightedRestrict_iff hψ₁m).2 huF, ?_⟩
+  rw [← (LinearPMap.image_iff hu).2 hgraph]
+  filter_upwards [(ae_weightedRestrict_iff hψ₂m).2 (hfβ.and
+    (ae_restrict_mem hΩ.measurableSet))] with x ⟨hx, hxΩ⟩ v
+  rw [hx, hβ, J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
 
 end Operators
 

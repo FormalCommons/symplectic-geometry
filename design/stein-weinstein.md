@@ -16917,7 +16917,8 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   point, the reading of `u` has weak `∂̄` equal to the reading of `f`,
   against smooth test functions compactly supported in the chart's image
   of `Ω`, for Lebesgue measure. API: `mem_graph_weakDbar_iff`,
-  `isClosed_weakDbar` (convergence in `μ_ψ` gives convergence in `L¹` on
+  `isClosed_weakDbar` (in `Dbar/Closed.lean`; convergence in `μ_ψ` gives
+  convergence in `L¹` on
   compact sets of the charts, since the weight and the volume density
   are bounded above and below there), `dense_domain_weakDbar`
   (compactly supported smooth functions), `weakDbar_apply_of_contMDiffOn`
