@@ -21,8 +21,8 @@ and `K` a compact set at each point of which `Y` is gradient-like for a function
 is assumed of `Y` off `K`: it may be a cut-off of a field that is gradient-like only near `K`, so
 that its flow is complete.
 
-* `SymplecticGeometry.mem_criticalPoints_of_mapClusterPt_atTop_of_forall_flow_apply_mem`: for
-  `K` only closed, the cluster points at `+∞` of a forward orbit that stays in `K` are critical
+* `SymplecticGeometry.mem_criticalPoints_of_mapClusterPt_atTop_of_eventually_mem`: for `K` only
+  closed, the cluster points at `+∞` of a forward orbit that eventually stays in `K` are critical
   points of `g` in `K`.
 * `SymplecticGeometry.exists_mem_stableSet_of_forall_flow_apply_mem`: a point whose forward orbit
   stays in `K` lies in the stable set of a critical point of `g` in `K`.
@@ -74,17 +74,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [T2Space M] in
 /-- **Cluster points of trapped forward orbits are critical.** Let `Φ` be a flow whose orbits are
 integral curves of `Y`, and `K` a closed set on which `g` is differentiable and `Y` is
-gradient-like for `g` near each point. If the forward orbit of `x` stays in `K`, then each of its
-cluster points at `+∞` is a critical point of `g` in `K`. -/
-theorem mem_criticalPoints_of_mapClusterPt_atTop_of_forall_flow_apply_mem
+gradient-like for `g` near each point. If the forward orbit of `x` eventually stays in `K`, then
+each of its cluster points at `+∞` is a critical point of `g` in `K`. -/
+theorem mem_criticalPoints_of_mapClusterPt_atTop_of_eventually_mem
     (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hK : IsClosed K)
     (hg : ∀ x ∈ K, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g x) (hY : ∀ x ∈ K, IsGradientLikeAt g Y x)
-    {x z : M} (hx : ∀ t, 0 ≤ t → Φ t x ∈ K) (hz : MapClusterPt z atTop fun t ↦ Φ t x) :
+    {x z : M} (hev : ∀ᶠ t in atTop, Φ t x ∈ K) (hz : MapClusterPt z atTop fun t ↦ Φ t x) :
     z ∈ criticalPoints 𝓘(ℝ, E) g ∩ K := by
-  have hmono : MonotoneOn (g ∘ fun t ↦ Φ t x) (Ici 0) :=
-    ((hΦ x).isMIntegralCurveOn _).monotoneOn_comp (convex_Ici 0) (fun t ht ↦ hg _ (hx t ht))
+  obtain ⟨a, hx⟩ := eventually_atTop.1 hev
+  have hmono : MonotoneOn (g ∘ fun t ↦ Φ t x) (Ici a) :=
+    ((hΦ x).isMIntegralCurveOn _).monotoneOn_comp (convex_Ici a) (fun t ht ↦ hg _ (hx t ht))
       fun t ht ↦ (hY _ (hx t (interior_subset ht))).mvfderiv_apply_nonneg
-  have hev : ∀ᶠ t in atTop, Φ t x ∈ K := eventually_atTop.2 ⟨0, hx⟩
   have hzK {w : M} (hw : MapClusterPt w atTop fun t ↦ Φ t x) : w ∈ K :=
     hK.mem_of_mapClusterPt hw hev
   have hz0 : Φ 0 z ∈ K := by rw [Flow.map_zero_apply]; exact hzK hz
@@ -107,7 +107,8 @@ theorem exists_mem_stableSet_of_forall_flow_apply_mem
     ∃ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, x ∈ Φ.stableSet q := by
   obtain ⟨q, hq, hlim⟩ := TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset hK
     (Φ.continuous_eval_const x).continuousOn (fun t ht ↦ hx t ht) hfin fun _ hz ↦
-      mem_criticalPoints_of_mapClusterPt_atTop_of_forall_flow_apply_mem hΦ hK.isClosed hg hY hx hz
+      mem_criticalPoints_of_mapClusterPt_atTop_of_eventually_mem hΦ hK.isClosed hg hY
+        (eventually_atTop.2 ⟨0, hx⟩) hz
   exact ⟨q, hq, Flow.mem_stableSet.2 hlim⟩
 
 /-- **Forward orbits in a compact region tend to a critical point.** Let `Φ` be a flow of a
