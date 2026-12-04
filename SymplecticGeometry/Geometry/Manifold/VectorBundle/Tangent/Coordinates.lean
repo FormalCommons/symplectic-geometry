@@ -62,9 +62,9 @@ chart and carried to the tangent spaces along a `Cⁿ` map by the tangent coordi
 A family of maps `A x : G → T_(g x) M`, `Cᵐ` in tangent coordinates, composed with the
 differential of a `Cⁿ` map `φ : M → V` with `m + 1 ≤ n`, is a `Cᵐ` family of linear maps `G → V`
 (`contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`), from Mathlib's `ContMDiffAt.mfderiv`.
-In particular, for a chart `ψ` of the maximal atlas, the differential of `ψ.extend I` read in the
-tangent coordinates of the chart at a point `x₀` is continuous on the overlap of the two charts
-(`continuousOn_mfderiv_extend_comp_tangentCoordChange`).
+In particular, for a chart `ψ` of the maximal atlas, the differential `mvfderiv` of `ψ.extend I`
+read in the tangent coordinates of the chart at a point `x₀` is continuous on the overlap of the
+two charts (`continuousOn_mvfderiv_extend_comp_tangentCoordChange`).
 -/
 
 public section
@@ -342,26 +342,20 @@ theorem contMDiffAt_mvfderiv_comp_of_inTangentCoordinates {m n : WithTop ℕ∞}
       (show E from A x v))).symm
 
 /-- Let `ψ` be a chart of the maximal `C¹` atlas of `M` and `x₀` a point of `M`. On the overlap of
-the source of `ψ` with that of the chart at `x₀`, the differential of the extended chart
-`ψ.extend I` at `p`, read in the tangent coordinates of the chart at `x₀` (that is, precomposed
-with the tangent coordinate change from the chart at `x₀` to the chart at `p`), depends
-continuously on `p`. -/
-theorem continuousOn_mfderiv_extend_comp_tangentCoordChange
+the source of `ψ` with that of the chart at `x₀`, the differential `mvfderiv I (ψ.extend I) p` of
+the extended chart at `p`, read in the tangent coordinates of the chart at `x₀` (that is,
+precomposed with the tangent coordinate change from the chart at `x₀` to the chart at `p`),
+depends continuously on `p`. -/
+theorem continuousOn_mvfderiv_extend_comp_tangentCoordChange
     {ψ : OpenPartialHomeomorph M H} (hψ : ψ ∈ IsManifold.maximalAtlas I 1 M) (x₀ : M) :
-    ContinuousOn (fun p ↦
-      -- `TangentSpace I p` and `TangentSpace 𝓘(𝕜, E) (ψ.extend I p)` unfold to `E`.
-      (mfderiv I 𝓘(𝕜, E) (ψ.extend I) p ∘L tangentCoordChange I x₀ p p : E →L[𝕜] E))
+    ContinuousOn (fun p ↦ mvfderiv I (ψ.extend I) p ∘L tangentCoordChange I x₀ p p)
       (ψ.source ∩ (extChartAt I x₀).source) := by
   intro p hp
   have : IsManifold I (0 + 1) M := by rwa [zero_add]
   have hA := contMDiffAt_inTangentCoordinates_tangentCoordChange_comp (n := 0) I (G := E)
     (f := fun _ ↦ 0) (ι := id) (x₀ := x₀) contMDiffAt_id (by simpa using hp.2) (.id 𝕜 E)
-  refine ((contMDiffAt_mvfderiv_comp_of_inTangentCoordinates I (m := 0) (n := 1)
-    (ψ.contMDiffAt_extend hψ hp.1) contMDiffAt_id hA (by simp)).continuousAt.congr
-    (.of_forall fun q ↦ ?_)).continuousWithinAt
-  -- `mvfderiv` is `mfderiv` followed by `NormedSpace.fromTangentSpace`, and both it and the
-  -- identity of `E` act as the identity; Mathlib states this identification by no lemma.
-  rfl
+  exact (contMDiffAt_mvfderiv_comp_of_inTangentCoordinates I (m := 0) (n := 1)
+    (ψ.contMDiffAt_extend hψ hp.1) contMDiffAt_id hA (by simp)).continuousAt.continuousWithinAt
 
 end SymplecticGeometry
 
