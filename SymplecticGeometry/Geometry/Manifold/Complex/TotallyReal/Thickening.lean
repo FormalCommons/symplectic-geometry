@@ -108,9 +108,7 @@ theorem exists_continuousLinearEquiv_piOfRealCLM_eq_modelDisc {k n : ℕ} (hkn :
       (EuclideanSpace.equiv _ ℝ)).toLinearEquiv).toContinuousLinearEquiv
   have hR (a : EuclideanSpace ℝ (Fin k)) :
       R (L a) = EuclideanSpace.equiv _ ℝ (EuclideanSpace.sumEquivProd.symm (a, 0)) := by
-    simp only [R, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.trans_apply]
-    rw [← hP, LinearEquiv.symm_apply_apply, ContinuousLinearEquiv.coe_toLinearEquiv,
-      ContinuousLinearEquiv.trans_apply]
+    simp [R, ← hP]
   refine ⟨(Complexification.equivPi _).symm.trans (R.complexify.trans
     ((Complexification.equivPi _).trans
       ((EuclideanSpace.equiv _ ℂ).symm.trans EuclideanSpace.sumEquivProd))), fun a ↦ ?_⟩
@@ -224,28 +222,18 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
     rw [hΨ, Function.comp_apply, hTre', hval, e.apply_symm_apply]
   -- Step 4: the differential of `Ψ` at the real point `L₀ x` is that of `Φ₀` after `T`.
   let TL : (Fin n → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) := TR
-  have hdΨ (x : F) : mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) =
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀
-        (TR (re (L₀ x)))).comp TL := by
-    have h := mfderiv_comp_continuousLinearMap TL
-      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) (v := re (L₀ x))
-    rwa [ContinuousLinearEquiv.coe_coe, ← hΨ] at h
   have hdre (x : F) (v : Fin n → ℂ) :
       mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v =
         mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀
           (modelDisc k (n - k) (e.symm x)) (T v) := by
-    rw [hdΨ, ← hTR v]
-    -- `(D ∘L TL) v` is `D (TR v)`, but the tangent spaces at two ways of writing the same point
-    -- in its type block `comp_apply`; `exact` matches them by unfolding.
-    exact congrArg (fun p ↦ mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) ×
-      EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀ p (TR v)) (hTre' x)
+    have h := mfderiv_comp_continuousLinearMap_apply TL
+      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) v
+    rw [ContinuousLinearEquiv.coe_coe, ← hΨ, hTre', hTR] at h
+    exact h
   have hJ (x : F) (v : Fin n → ℂ) :
       mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) (Complex.I • v) =
         J.toEndomorphism (ι x) (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v) := by
-    rw [hdre, hdre, map_smul, hΦJ]
-    exact congrArg (fun y ↦ J.toEndomorphism y (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) ×
-      EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀ (modelDisc k (n - k) (e.symm x)) (T v)))
-      (by rw [e.apply_symm_apply])
+    rw [hdre, hdre, map_smul, hΦJ, e.apply_symm_apply]
   -- Step 5: maximal total reality near the image of `L₀`.
   obtain ⟨U, hUo, hKU, hU⟩ :=
     (J.toContMDiff 1).exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM
@@ -259,8 +247,7 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
         rintro _ ⟨x, rfl⟩ v
         rw [ContMDiffAlmostComplexStructure.almostComplexStructureAt_apply,
           SmoothAlmostComplexStructure.toContMDiff_apply]
-        exact (hJ x v).trans (congrArg (fun y ↦ J.toEndomorphism y
-          (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, E) Ψ (re (L₀ x)) v)) (hΨre x).symm))
+        rw [hJ x v, hΨre])
   refine ⟨Ψ, ?_, ?_, hsrcre, hΨre, hJ, U, hUo, hKU, fun y hy ↦ ⟨(hU y hy).1, ?_⟩⟩
   · rintro _ ⟨x, rfl⟩
     rw [← hΨre x]
