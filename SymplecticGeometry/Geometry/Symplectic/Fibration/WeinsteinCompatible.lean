@@ -118,8 +118,7 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
       (((𝒜).trivAt b).toOpenPartialHomeomorph x) Y] at hΘ
   -- The derivative of the projection after `D⁻¹` is the first projection.
   have hπ (Z : TangentSpace IB (((𝒜).trivAt b) x).1 × TangentSpace IF (((𝒜).trivAt b) x).2) :
-      mfderiv (IB.prod IF) IB (fun x : ManifoldTotalSpace F (AssociatedBundle Circle P F) ↦
-        ((ManifoldTotalSpace.homeomorph F _).symm x).proj) x ((hd.mfderiv hx).symm Z) = Z.1 := by
+      mfderiv (IB.prod IF) IB (ManifoldTotalSpace.proj F _) x ((hd.mfderiv hx).symm Z) = Z.1 := by
     rw [((𝒜).trivAt b).mfderiv_proj_apply hx (hd.mdifferentiableAt hx)]
     -- `mfderiv` of the chart is `hd.mfderiv hx` by definition (`coe_mfderiv`), up to the coercion
     -- of the trivialization to a function.

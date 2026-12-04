@@ -720,7 +720,7 @@ total space of the smooth principal `Circle`-bundle of `contMDiffFiberBundle_cir
 total space of `V`. -/
 theorem contMDiff_circleFiber_frame_one :
     ContMDiff (I.prod (𝓡 1)) (I.prod 𝓘(ℝ, F)) n fun x : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
-      (⟨((ManifoldTotalSpace.homeomorph _ _).symm x).proj,
+      (⟨ManifoldTotalSpace.proj _ _ x,
         ((ManifoldTotalSpace.homeomorph _ _).symm x).snd.frame 1⟩ : TotalSpace F V) := by
   intro x₀
   set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)

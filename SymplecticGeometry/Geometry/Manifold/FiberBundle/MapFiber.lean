@@ -1189,7 +1189,7 @@ variable (F E) in
 /-- The atlas of the projection of the charted total space of a fibre bundle: at each point `b`
 of the base, the bundle's trivialization at `b`, read on the charted total space. -/
 def mapFiberAtlas :
-    MapFiber.Atlas F (fun x : ManifoldTotalSpace F E ↦ ((homeomorph F E).symm x).proj) :=
+    MapFiber.Atlas F (ManifoldTotalSpace.proj F E) :=
   .ofTrivAt (fun b ↦ (trivializationAt F E b).compHomeomorph (homeomorph F E).symm)
     fun b ↦ by
       rw [Trivialization.compHomeomorph_baseSet]

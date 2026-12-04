@@ -60,7 +60,7 @@ omit [∀ b, TopologicalSpace (P b)] [FiberBundle G P] [PrincipalBundle G P] in
 /-- Over the base set of an equivariant trivialization `e`, the fibre coordinate of `x • g` is that
 of `x` times `g`. -/
 theorem manifoldSnd_op_smul {x : ManifoldTotalSpace G P}
-    (hx : ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ e.baseSet) (g : G) :
+    (hx : ManifoldTotalSpace.proj G P x ∈ e.baseSet) (g : G) :
     e.manifoldSnd (op g • x) = e.manifoldSnd x * g := by
   rw [manifoldSnd_apply, manifoldSnd_apply, ManifoldTotalSpace.homeomorph_symm_smul]
   exact e.snd_apply_smul hx _ g
@@ -71,9 +71,9 @@ base set. At a point `x` over the base set, the action of `g` pulls back `θ^* �
 theorem mpullback_op_smul_mpullback_snd {F : Type*} [AddCommGroup F] [Module ℝ F]
     [TopologicalSpace F] {k : ℕ} {x : ManifoldTotalSpace G P}
     (hθ : ∀ x : ManifoldTotalSpace G P,
-      ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ e.baseSet →
+      ManifoldTotalSpace.proj G P x ∈ e.baseSet →
         MDifferentiableAt (IB.prod IG) IG e.manifoldSnd x)
-    (hx : ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ e.baseSet) (g : G)
+    (hx : ManifoldTotalSpace.proj G P x ∈ e.baseSet) (g : G)
     (η : RoughForm IG G F k) :
     TauCeti.mpullback (IB.prod IG) (IB.prod IG) (fun y : ManifoldTotalSpace G P ↦ op g • y)
       (TauCeti.mpullback (IB.prod IG) IG e.manifoldSnd η) x =
