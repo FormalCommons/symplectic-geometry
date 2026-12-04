@@ -1381,24 +1381,24 @@ open Filter Topology
 
 variable {Φ : Flow ℝ M}
 
-namespace IsGradientLike
-
-/-- An integral curve of a gradient-like field along which `f` is constant near the time `t₀`
-passes at `t₀` through a critical point of `f`. -/
-theorem mem_criticalPoints_of_eventuallyEq_const (hX : IsGradientLike f X) {γ : ℝ → M}
-    {t₀ c : ℝ} (hγ : IsMIntegralCurveAt γ X t₀) (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t₀))
-    (hfγ : f ∘ γ =ᶠ[𝓝 t₀] fun _ ↦ c) : γ t₀ ∈ criticalPoints 𝓘(ℝ, E) f := by
+/-- An integral curve of a field that is gradient-like for `f` near `γ t₀`, along which `f` is
+constant near the time `t₀`, passes at `t₀` through a critical point of `f`. -/
+theorem IsGradientLikeAt.mem_criticalPoints_of_eventuallyEq_const {γ : ℝ → M} {t₀ c : ℝ}
+    (hX : IsGradientLikeAt f X (γ t₀)) (hγ : IsMIntegralCurveAt γ X t₀)
+    (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (γ t₀)) (hfγ : f ∘ γ =ᶠ[𝓝 t₀] fun _ ↦ c) :
+    γ t₀ ∈ criticalPoints 𝓘(ℝ, E) f := by
   by_contra h
-  have := (hX.mvfderiv_apply_pos h).ne'
-  rw [mvfderiv_apply_eq_mfderiv_apply] at this
-  exact this (hγ.mfderiv_apply_eq_zero_of_eventuallyEq_const hf hfγ)
+  exact (hX.mvfderiv_apply_pos h).ne' <| (mvfderiv_apply_eq_mfderiv_apply ..).trans <|
+    hγ.mfderiv_apply_eq_zero_of_eventuallyEq_const hf hfγ
+
+namespace IsGradientLike
 
 /-- A point along whose orbit `f` is constant is a critical point of `f`. -/
 theorem mem_criticalPoints_of_forall_flow_apply_eq (hX : IsGradientLike f X) {z : M}
     (hz' : IsMIntegralCurve (fun t ↦ Φ t z) X) (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f z)
     (hz : ∀ t, f (Φ t z) = f z) : z ∈ criticalPoints 𝓘(ℝ, E) f := by
-  have h := hX.mem_criticalPoints_of_eventuallyEq_const (hz'.isMIntegralCurveAt 0)
-    (c := f z) (by simpa only [Flow.map_zero_apply] using hf) (.of_forall hz)
+  have h := (hX.isGradientLikeAt _).mem_criticalPoints_of_eventuallyEq_const
+    (hz'.isMIntegralCurveAt 0) (by simpa only [Flow.map_zero_apply] using hf) (.of_forall hz)
   rwa [Flow.map_zero_apply] at h
 
 /-- **Forward limit points of a gradient-like flow are critical.** If `Φ` is a flow of a
