@@ -21,6 +21,8 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 
 /-!
 # The Liouville field and the Weinstein structure of a Stein function
@@ -117,8 +119,8 @@ plurisubharmonic `φ = f ∘ e` on `N`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
   `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`)
   and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets, through
-  the holomorphic map `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.inclusion` between
-  the complex manifolds of `J` on the two sets).
+  the holomorphic map `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that the
+  identity induces between the complex manifolds of `J` on the two sets).
 * `SymplecticGeometry.isSteinStructureOn_top`: on a complex manifold, a smooth strictly
   plurisubharmonic function with its form and its Liouville field is a Stein structure on `⊤`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
@@ -697,33 +699,36 @@ theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens 
   obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
   have hK' : (J.restrictOpen O').IsIntegrable := hK.restrictOpen_of_le hO
   have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O' := hc.mono hO
-  -- The complex manifold `N'` of `J` on `O'` maps to that `N` on `O` by a holomorphic map `ι`
-  -- with bijective complex derivative, through which `e' = e ∘ ι` and `φ' = φ ∘ ι`.
-  set ι := IntegrableModel.inclusion hK' hK hO
-  have hhol := IntegrableModel.mdifferentiable_inclusion hK' hK hO
-  have hbij := IntegrableModel.bijective_mfderiv_inclusion hK' hK hO
-  have hι := IntegrableModel.contMDiff_inclusion hK' hK hO
+  -- The complex manifold `N'` of `J` on `O'` maps to that `N` on `O` by the holomorphic map `ι`
+  -- that the identity induces, with bijective complex derivative, through which `e' = e ∘ ι` and
+  -- `φ' = φ ∘ ι`.
+  have hid : Set.MapsTo id (O' : Set M) O := fun _ hx ↦ hO hx
+  have hlid := (isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn (O' : Set M)
+  have hpid := (isPseudoholomorphic_id J).mapsToRestrict hid
+  set ι := IntegrableModel.map hK' hK hid
+  have hhol := IntegrableModel.mdifferentiable_map hK' hK hid hpid
+  have hbij := IntegrableModel.bijective_mfderiv_map hK' hK hid hlid hpid
+  have hι := IntegrableModel.contMDiff_map hK' hK hid hlid
   have he := IntegrableModel.contMDiff_val hK
+  have hιe : IntegrableModel.val hK ∘ ι = IntegrableModel.val hK' := by
+    rw [IntegrableModel.val_comp_map, Function.id_comp]
   have hφ : ⇑(IntegrableModel.compVal hK' hc') = IntegrableModel.compVal hK hc ∘ ι := by
-    rw [IntegrableModel.coe_compVal, IntegrableModel.coe_compVal, Function.comp_assoc,
-      IntegrableModel.val_comp_inclusion]
+    rw [IntegrableModel.coe_compVal, IntegrableModel.coe_compVal, Function.comp_assoc, hιe]
   refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
   · rw [hφ]
     exact (hpsh (ι p)).comp
       ((IntegrableModel.compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
       ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
-  · rw [SmoothForm.mpullback_congr _ (he.comp hι)
-        (IntegrableModel.val_comp_inclusion hK' hK hO).symm,
+  · rw [SmoothForm.mpullback_congr _ (he.comp hι) hιe.symm,
       ← SmoothForm.mpullback_mpullback _ _ hι he, hpull]
     exact mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hι
-      (IntegrableModel.isPseudoholomorphic_inclusion hK' hK hO) hφ
+      (IntegrableModel.isPseudoholomorphic_map hK' hK hid hpid) hφ
   · -- `de' = de ∘ dι`, and `dι` carries the Liouville field of `φ'` to that of `φ`.
     have hd := mfderiv_comp_apply (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) (I'' := 𝓘(ℝ, E)) p
       (he.mdifferentiableAt (by simp))
       (hι.mdifferentiableAt (by simp)) (dCLiouvilleField (IntegrableModel.compVal hK' hc') p)
-    rw [mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (ι p)) (hbij p), hfield,
-      IntegrableModel.val_inclusion] at hd
-    rwa [IntegrableModel.val_comp_inclusion] at hd
+    rwa [mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (ι p)) (hbij p), hfield,
+      ← Function.comp_apply (f := IntegrableModel.val hK), hιe] at hd
 
 /-- **The form of a Stein structure is compatible with its almost complex structure.** If
 `(J, σ, X, f)` is a Stein structure on `O` and `σ` is nondegenerate, then at every point of `O`
@@ -789,11 +794,14 @@ theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Ty
   have he := isLocalDiffeomorph_val hK
   -- The holomorphic map `g : N' → N` of the complex manifolds of `q^* J` and of `J` that `q`
   -- induces, with `e ∘ g = q ∘ e'`.
-  set g := map hK hq
-  have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK hq
-  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK hq
-  have hbij := bijective_mfderiv_map hK hq
-  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK hq
+  have hqO : Set.MapsTo q (O.comap ⟨q, hq.contMDiff.continuous⟩ : Set M') O := fun _ hy ↦ hy
+  have hlq := hq.isLocalDiffeomorphOn (O.comap ⟨q, hq.contMDiff.continuous⟩)
+  have hpq := (isPseudoholomorphic_localPullback hq J).mapsToRestrict hqO
+  set g := map hK' hK hqO
+  have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK' hK hqO
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK' hK hqO hpq
+  have hbij := bijective_mfderiv_map hK' hK hqO hlq hpq
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hlq
   have hφ : ⇑(compVal hK' hc') = compVal hK hc ∘ g := by
     simp only [coe_compVal, Function.comp_assoc, hge]
   refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩

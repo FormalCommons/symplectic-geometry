@@ -93,7 +93,9 @@ The same two facts, with Tau Ceti's `TauCeti.IsPseudoholomorphicAt.of_comp`, sho
 pseudoholomorphic into `J` (`TauCeti.isPseudoholomorphicAt_restrictOpen_iff`). In particular,
 for open subsets `U' ≤ U`, the inclusion of `U'` in `U` is pseudoholomorphic between the
 restrictions of `J`
-(`TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion`).
+(`TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion`), and a
+pseudoholomorphic map that sends an open subset `U` into an open subset `V` restricts to one
+from `U` to `V` (`TauCeti.IsPseudoholomorphic.mapsToRestrict`).
 The kernel of the derivative of a pseudoholomorphic map is `J`-invariant, so by Tau Ceti's
 `TauCeti.SymplecticForm.Tames.isSymplectic_of_mem_invtSubmodule` a taming form is nondegenerate
 on it (`TauCeti.SmoothTwoForm.Tames.nondegenerate_restrict_ker_mfderiv`).
@@ -520,6 +522,15 @@ theorem SmoothAlmostComplexStructure.isPseudoholomorphic_restrictOpen_inclusion
       (TopologicalSpace.Opens.inclusion hU) :=
   isPseudoholomorphic_iff.2 fun x ↦ isPseudoholomorphicAt_restrictOpen_iff.2
     (isPseudoholomorphic_iff.1 (J.isPseudoholomorphic_subtype_val U') x)
+
+/-- A map `u` pseudoholomorphic from `J` to `L` that sends an open subset `U` into an open subset
+`V` restricts to a map `U → V` pseudoholomorphic from `J.restrictOpen U` to `L.restrictOpen V`. -/
+theorem IsPseudoholomorphic.mapsToRestrict (hu : IsPseudoholomorphic J L u)
+    {U : TopologicalSpace.Opens X} {V : TopologicalSpace.Opens Y} (h : Set.MapsTo u U V) :
+    IsPseudoholomorphic (J.restrictOpen U) (L.restrictOpen V) (h.restrict u U V) :=
+  isPseudoholomorphic_iff.2 fun x ↦ isPseudoholomorphicAt_restrictOpen_iff.2 <| by
+    rw [Set.MapsTo.restrict_commutes]
+    exact (hu.comp (J.isPseudoholomorphic_subtype_val U)).isPseudoholomorphicAt x
 
 namespace SmoothTwoForm
 
