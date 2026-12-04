@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import TauCeti.Topology.VectorBundle.Associated.Metric
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
+import SymplecticGeometry.Analysis.Normed.Module.Normalize
 
 /-!
 # The pull-back comparison of associated bundles is isometric
@@ -158,9 +159,9 @@ theorem pullbackContinuousLinearEquiv_symm_normalize (b : B')
     (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm
         (NormedSpace.normalize v) =
       NormedSpace.normalize
-        ((pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v) := by
-  simp only [NormedSpace.normalize, norm_pullbackContinuousLinearEquiv_symm]
-  exact map_real_smul _ (ContinuousLinearEquiv.continuous _) _ _
+        ((pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v) :=
+  NormedSpace.map_normalize_of_continuous_of_norm_eq _ (ContinuousLinearEquiv.continuous _)
+    (norm_pullbackContinuousLinearEquiv_symm f b v)
 
 end NormedSpace
 

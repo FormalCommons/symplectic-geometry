@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Calculus.AdaptedChart
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+public import SymplecticGeometry.Analysis.Complex.Pi
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import TauCeti.Analysis.Calculus.ContDiff.Cutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -30,12 +31,20 @@ points (`TauCeti.isInvertible_fderiv_adaptedNormalExtension_zero_iff`). With the
 function theorem this makes the blend, near a compact set of real points on which `ρ` is
 injective, a partial diffeomorphism onto an open set. In the construction of an integrable
 structure along a totally real disc, `Φ` is holomorphic for `J`, and the blend is a chart which
-is holomorphic where `β = 1`.
+is holomorphic where `β = 1`. A map `Φ` that is holomorphic for `J` at a real point `(x, 0)` and
+equals `ρ` along the real points near `x` agrees with the adapted normal extension to first order
+there, since its derivative in the directions `(v, 0)` is that of `ρ`, and holomorphy determines
+the rest. A holomorphic map `Φ₁` on `ι → ℂ` is read on the product model `(ι → ℝ) × (ι → ℝ)`
+through `(x, y) ↦ x + I • y`.
 
 ## Main declarations
 
 * `SymplecticGeometry.adaptedNormalBlend`: the blend of the adapted normal extension with `Φ`.
-* `SymplecticGeometry.hasFDerivAt_adaptedNormalBlend_zero`: its derivative at real points.
+* `SymplecticGeometry.hasFDerivAt_coprod_fderiv_of_intertwines`: a map holomorphic for `J` at a
+  real point `(x, 0)`, and equal to `ρ` at the real points near it, has there the derivative of
+  the adapted normal extension.
+* `SymplecticGeometry.hasFDerivAt_adaptedNormalBlend_zero`: the derivative of the blend at real
+  points.
 * `SymplecticGeometry.isInvertible_fderiv_adaptedNormalBlend_zero_iff`: that derivative is
   invertible exactly at maximal totally real points.
 * `SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend`: the blend is a partial
@@ -44,8 +53,12 @@ is holomorphic where `β = 1`.
 * `SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn`: if `Φ` is
   holomorphic for `J`, that chart, with values in a given open set, carries `(v, w) ↦ (-w, v)`
   to `J` at the real points and is holomorphic for `J` where `β` is `1` near the base point.
+* `SymplecticGeometry.fderiv_comp_piEquivRealProdCLM_symm_intertwines`: read on
+  `(ι → ℝ) × (ι → ℝ)`, a map on `ι → ℂ` whose derivative carries multiplication by `I` to `J`
+  has a derivative that carries `(v, w) ↦ (-w, v)` to `J`.
 
-The last step follows `TauCeti.exists_adaptedChart`, which inverts the adapted normal extension
+The partial diffeomorphism `exists_partialDiffeomorph_adaptedNormalBlend` follows
+`TauCeti.exists_adaptedChart`, which inverts the adapted normal extension
 near one point, and the proof of `MDifferentiableOn.exists_pos_injOn_of_near` in
 `SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicChart`, which passes from
 one point to a compact set by `Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn`.
@@ -102,6 +115,27 @@ theorem adaptedNormalBlend_zero {x : V} (h : β x ≠ 0 → Φ (x, 0) = ρ x) :
   by_cases hx : β x = 0
   · rw [adaptedNormalBlend_of_eq_zero hx, TauCeti.adaptedNormalExtension_zero]
   · simp [adaptedNormalBlend_apply, h hx]
+
+/-- If `Φ` is differentiable at the real point `(x, 0)` and holomorphic for `J` there, in the
+sense that its derivative carries `(v, w) ↦ (-w, v)` to `J (Φ (x, 0))`, and `Φ (x', 0) = ρ x'`
+for all `x'` near `x`, then `Φ` agrees with the adapted normal extension of `ρ` to first order
+at `(x, 0)`: its derivative there is `(v, w) ↦ Dρ x v + J (ρ x) (Dρ x w)`. -/
+theorem hasFDerivAt_coprod_fderiv_of_intertwines {x : V}
+    (hΦ : DifferentiableAt 𝕜 Φ (x, 0))
+    (hhol : ∀ v w, fderiv 𝕜 Φ (x, 0) (-w, v) = J (Φ (x, 0)) (fderiv 𝕜 Φ (x, 0) (v, w)))
+    (hΦρ : ∀ᶠ x' in 𝓝 x, Φ (x', 0) = ρ x') :
+    HasFDerivAt Φ ((fderiv 𝕜 ρ x).coprod ((J (ρ x)).comp (fderiv 𝕜 ρ x))) (x, 0) := by
+  -- along the real points `Φ` is `ρ`, which gives the derivative in the directions `(v, 0)`
+  have hreal : ∀ v, fderiv 𝕜 Φ (x, 0) (v, 0) = fderiv 𝕜 ρ x v := fun v ↦ by
+    rw [((hΦ.hasFDerivAt.comp x (hasFDerivAt_prodMk_left x 0)).congr_of_eventuallyEq
+      (hΦρ.mono fun _ h ↦ h.symm)).fderiv, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.inl_apply]
+  refine hΦ.hasFDerivAt.congr_fderiv (ContinuousLinearMap.ext fun ⟨v, w⟩ ↦ ?_)
+  -- holomorphy gives the derivative in the directions `(0, w)`
+  have himag := hhol w 0
+  rw [neg_zero, hreal, hΦρ.self_of_nhds] at himag
+  rw [ContinuousLinearMap.coprod_apply, ContinuousLinearMap.comp_apply, ← himag, ← hreal,
+    ← map_add, Prod.mk_add_mk, add_zero, zero_add]
 
 /-- If `Φ` agrees with the adapted normal extension to first order at the real point `x`
 whenever `x` lies in the support of `β`, the blend has at `(x, 0)` the derivative
@@ -333,6 +367,35 @@ theorem exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn [CompleteS
     exact hΦhol p hpt v w
 
 end Chart
+
+section ProductModel
+
+variable {ι W : Type*} [Finite ι] [NormedAddCommGroup W] [NormedSpace ℝ W]
+  {J : W → W →L[ℝ] W} {Φ₁ : (ι → ℂ) → W}
+
+/-- Read on the product model `(ι → ℝ) × (ι → ℝ)` through `(x, y) ↦ x + I • y`
+(`Complex.piEquivRealProdCLM`), a map `Φ₁ : (ι → ℂ) → W` whose derivative at `x + I • y` carries
+multiplication by `I` to `J (Φ₁ (x + I • y))` has at `(x, y)` a derivative that carries
+`(v, w) ↦ (-w, v)` to the same endomorphism. Together with `ContDiffOn.comp_continuousLinearMap`
+for smoothness and `Complex.piEquivRealProdCLM_symm_mk_zero` for the values at `(x, 0)`, this
+is what `SymplecticGeometry.hasFDerivAt_coprod_fderiv_of_intertwines` and
+`SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn` ask of a
+holomorphic map on `ι → ℂ`. -/
+theorem fderiv_comp_piEquivRealProdCLM_symm_intertwines (p : (ι → ℝ) × (ι → ℝ))
+    (h : ∀ u, fderiv ℝ Φ₁ ((Complex.piEquivRealProdCLM ι).symm p) (Complex.I • u) =
+      J (Φ₁ ((Complex.piEquivRealProdCLM ι).symm p))
+        (fderiv ℝ Φ₁ ((Complex.piEquivRealProdCLM ι).symm p) u))
+    (v w : ι → ℝ) :
+    fderiv ℝ (Φ₁ ∘ (Complex.piEquivRealProdCLM ι).symm) p (-w, v) =
+      J ((Φ₁ ∘ (Complex.piEquivRealProdCLM ι).symm) p)
+        (fderiv ℝ (Φ₁ ∘ (Complex.piEquivRealProdCLM ι).symm) p (v, w)) := by
+  have := Fintype.ofFinite ι
+  rw [ContinuousLinearEquiv.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Complex.piEquivRealProdCLM_symm_neg_swap, Function.comp_apply]
+  exact h _
+
+end ProductModel
 
 end SymplecticGeometry
 
