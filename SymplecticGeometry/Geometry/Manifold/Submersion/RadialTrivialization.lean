@@ -15,10 +15,8 @@ public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.Submersion.Basic
-public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Basic
-public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # Complex-linear parts and composition with complex-linear maps
@@ -140,7 +141,7 @@ theorem complexLinearPart_apply_ne_zero {F : V →ₗ[ℝ] W}
   simp only [AlmostComplexStructure.ofComplexModule_apply] at h
   have hIv : Complex.I • v ≠ 0 := smul_ne_zero Complex.I_ne_zero hv
   have h1 := hF v (Complex.I • v)
-  rw [sub_eq_zero.1 h, smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left,
+  rw [sub_eq_zero.1 h, Complex.I_smul_I_smul, inner_neg_left,
     real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h1
   have := pow_pos (norm_pos_iff.2 hIv) 2
   nlinarith [sq_nonneg ‖F (Complex.I • v)‖]

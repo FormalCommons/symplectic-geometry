@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.Analysis.ODE.ScalarLinear
-import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -84,8 +83,8 @@ the flow of any complete `C¹` field that reads `(-wᵢ zᵢ)ᵢ` in a Morse–B
 `TauCeti.IsBottAdaptedPseudoGradient.flow_toChart_symm_of_forall_mem_uIcc`
 (`Morse/Bott/Flow.lean`), which is stated for the flow of an adapted pseudo-gradient, and has the
 same two steps: the linear orbit is an integral curve, and two integral curves that agree at
-time `0` agree on `uIcc 0 t` (`IsMIntegralCurveOn.eqOn_of_isPreconnected`). The use of the
-coordinates of negative weight follows
+time `0` agree on `uIcc 0 t`, here `IsMIntegralCurveOn.globalFlow_sub_eq`
+(`Flow/Basic.lean`). The use of the coordinates of negative weight follows
 `TauCeti.MorseChart.linearFlow_coord_negativeExtend` and
 `TauCeti.IsAdaptedPseudoGradient.exists_isSliceChart_unstableSet` (`Morse/Stable/Manifold.lean`),
 which treat adapted pseudo-gradients on compact manifolds.
@@ -171,11 +170,9 @@ theorem globalFlow_toChart_symm_coord_symm
     {z : Fin (Module.finrank ℝ E) → ℝ} {t : ℝ}
     (hz : ∀ s ∈ uIcc 0 t, φ.coord.symm (φ.linearFlow s z) ∈ φ.toChart.target) :
     globalFlow X hX hXc t (φ.toChart.symm (φ.coord.symm z)) =
-      φ.toChart.symm (φ.coord.symm (φ.linearFlow t z)) :=
-  ((φ.isMIntegralCurveOn_toChart_symm_linearFlow hφ hz).eqOn_of_isPreconnected
-    ((isMIntegralCurve_globalFlow hX hXc _).isMIntegralCurveOn _) isPreconnected_uIcc
-    left_mem_uIcc (fun _ _ ↦ hX _)
-    (by rw [linearFlow_zero, Flow.map_zero_apply]) right_mem_uIcc).symm
+      φ.toChart.symm (φ.coord.symm (φ.linearFlow t z)) := by
+  simpa using (φ.isMIntegralCurveOn_toChart_symm_linearFlow hφ hz).globalFlow_sub_eq hX hXc
+    isPreconnected_uIcc left_mem_uIcc right_mem_uIcc
 
 end MorseBottChart
 

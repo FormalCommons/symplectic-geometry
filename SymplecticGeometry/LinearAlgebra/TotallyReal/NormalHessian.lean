@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # Positivity of a normal Hessian over a totally real kernel
@@ -62,8 +63,6 @@ private theorem pos_add_normalHessian_of_eq_zero {ω₁ : E →L[ℝ] E →L[ℝ
     0 < ω₁ a (Complex.I • a) + normalHessian (n (Complex.I • v)) γ 0 (n a) (n a) +
       normalHessian (n (Complex.I • v)) γ 0 (n (Complex.I • a)) (n (Complex.I • a)) := by
   set w₀ := n (Complex.I • v)
-  have hII (a : E) : Complex.I • Complex.I • a = -a := by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
   rw [normalHessian_zero_one_apply_self, normalHessian_zero_one_apply_self,
     add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)] at hA0
   obtain ⟨h₂, h₁⟩ : n a = (⟪w₀, n a⟫ / ‖w₀‖ ^ 2) • w₀ ∧
@@ -77,12 +76,12 @@ private theorem pos_add_normalHessian_of_eq_zero {ω₁ : E →L[ℝ] E →L[ℝ
     refine hT.eq_zero_of_mem_of_I_smul_mem (LinearMap.mem_ker.2 ?_) (LinearMap.mem_ker.2 ?_) <;>
       simp only [ContinuousLinearMap.coe_coe]
     · simp only [map_sub, map_add, map_smul, hv, h₂, smul_zero, zero_add, w₀, sub_self]
-    · simp only [smul_sub, smul_add, smul_comm Complex.I t, smul_comm Complex.I s, hII,
-        map_sub, map_add, map_smul, map_neg, hv, h₁, smul_zero, neg_zero, add_zero, w₀,
-        sub_self]
+    · simp only [smul_sub, smul_add, smul_comm Complex.I t, smul_comm Complex.I s,
+        Complex.I_smul_I_smul, map_sub, map_add, map_smul, map_neg, hv, h₁, smul_zero, neg_zero,
+        add_zero, w₀, sub_self]
   have hIa : Complex.I • a = t • Complex.I • v - s • v := by
-    rw [ha', smul_add, smul_comm Complex.I t, smul_comm Complex.I s, hII, smul_neg,
-      sub_eq_add_neg]
+    rw [ha', smul_add, smul_comm Complex.I t, smul_comm Complex.I s, Complex.I_smul_I_smul,
+      smul_neg, sub_eq_add_neg]
   have hvv : ω₁ v v = 0 := by linarith [hω₁ v v]
   have hIvIv : ω₁ (Complex.I • v) (Complex.I • v) = 0 := by
     linarith [hω₁ (Complex.I • v) (Complex.I • v)]
