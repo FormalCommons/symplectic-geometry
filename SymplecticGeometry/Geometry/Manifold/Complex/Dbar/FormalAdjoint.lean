@@ -16,8 +16,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Geometry.Manifold.VectorBundle.Hom
-import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
@@ -47,7 +46,7 @@ identity does not use it.
 For a smooth complex `1`-form `f`, the same construction at every point gives smooth real vector
 fields `A = J.dbarAdjointFieldRe f` and `B = J.dbarAdjointFieldIm f`, built from the sharps of the
 real and imaginary parts of `f` (`TauCeti.SmoothForm.sharp`) and the vector field `J X`, the
-image of `X` under Tau Ceti's `ContMDiffSection.mapLinearMap` for `J`. For a smooth weight `ψ`,
+image of `X` under `ContMDiffSection.applyLinearMap` for `J`. For a smooth weight `ψ`,
 integrating `du(A) e^{-ψ}` and `du(B) e^{-ψ}` by parts along these compactly supported fields
 (`TauCeti.Manifold.integral_mvfderiv_complex_mul_of_hasCompactSupport_field`), with
 `d(e^{-ψ}) = -e^{-ψ} dψ`, moves all derivatives onto the weight and the fields, which gives the
@@ -159,16 +158,12 @@ metrically dual to the real and imaginary parts of `f`. The pairing `⟪∂̄u, 
 of `du(A) + i du(B)`, with `B = J.dbarAdjointFieldIm f`. -/
 def dbarAdjointFieldRe (f : SmoothForm I M ℂ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
   (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
-    ContMDiffSection.mapLinearMap (fun x ↦ (J.toEndomorphism x).toLinearMap)
-      ((J.toEndomorphism.contMDiff.comp (contMDiff_proj _)).clm_bundle_apply contMDiff_id)
-      (SmoothForm.mapCoeff imCLM f).sharp)
+    J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp)
 
 /-- For a complex `1`-form `f`, the real vector field `B = (J X - Y) / 2`, where `X` and `Y` are
 metrically dual to the real and imaginary parts of `f`. -/
 def dbarAdjointFieldIm (f : SmoothForm I M ℂ 1) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
-  (2⁻¹ : ℝ) • (ContMDiffSection.mapLinearMap (fun x ↦ (J.toEndomorphism x).toLinearMap)
-      ((J.toEndomorphism.contMDiff.comp (contMDiff_proj _)).clm_bundle_apply contMDiff_id)
-      (SmoothForm.mapCoeff reCLM f).sharp -
+  (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff reCLM f).sharp -
     (SmoothForm.mapCoeff imCLM f).sharp)
 
 /-- The value of `A` at `x` is `(X x + J (Y x)) / 2`. -/
@@ -176,16 +171,14 @@ theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldRe f x = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp x +
       J x ((SmoothForm.mapCoeff imCLM f).sharp x)) := by
   simp only [dbarAdjointFieldRe, ContMDiffSection.coe_smul, ContMDiffSection.coe_add,
-    Pi.smul_apply, Pi.add_apply, ContMDiffSection.mapLinearMap_apply,
-    ContinuousLinearMap.coe_coe]
+    Pi.smul_apply, Pi.add_apply, ContMDiffSection.applyLinearMap_apply]
 
 /-- The value of `B` at `x` is `(J (X x) - Y x) / 2`. -/
 theorem dbarAdjointFieldIm_apply (f : SmoothForm I M ℂ 1) (x : M) :
     J.dbarAdjointFieldIm f x = (2⁻¹ : ℝ) • (J x ((SmoothForm.mapCoeff reCLM f).sharp x) -
       (SmoothForm.mapCoeff imCLM f).sharp x) := by
   simp only [dbarAdjointFieldIm, ContMDiffSection.coe_smul, ContMDiffSection.coe_sub,
-    Pi.smul_apply, Pi.sub_apply, ContMDiffSection.mapLinearMap_apply,
-    ContinuousLinearMap.coe_coe]
+    Pi.smul_apply, Pi.sub_apply, ContMDiffSection.applyLinearMap_apply]
 
 /-- `A` vanishes where `f` does. -/
 theorem dbarAdjointFieldRe_eq_zero {f : SmoothForm I M ℂ 1} {x : M} (hx : f.val x = 0) :

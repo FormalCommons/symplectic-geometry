@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
 import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 
@@ -153,7 +154,7 @@ theorem hasLocalContMDiffSubbundleFrames_map_radical (hω : σ.IsNondegenerate)
     simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
       ContinuousLinearMap.coe_coe]
     exact Bundle.Pullback.contMDiff_fiberwise (fun x v ↦ Jc x v)
-      ((Jc.toEndomorphism.contMDiff.comp (contMDiff_proj _)).clm_bundle_apply contMDiff_id)
+      Jc.toEndomorphism.contMDiff_totalSpace_apply
       f f.contMDiff
   refine (f.hasLocalContMDiffSubbundleFrames_radical hω hk).map
     (E := (f : Q → M) *ᵖ (TangentSpace I)) (E₂ := (f : Q → M) *ᵖ (TangentSpace I))
