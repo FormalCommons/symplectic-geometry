@@ -17414,7 +17414,7 @@ The rows.
   `apply_infiniteConcat`; for forms the library has
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
-  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
+  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The map
   lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
@@ -17423,8 +17423,9 @@ The rows.
   on `unitInterval × N`. Proof: before time `1` by
   `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
   stage, near time `1` since the map is `e` there
-  (`infiniteConcat_mem_of_le`), as in `IsSmoothFamily.infiniteConcat`.
-  120 lines.
+  (`infiniteConcat_mem_of_le`). `IsSmoothFamily.infiniteConcat` is
+  derived from it through `isSmoothFamily_iff_contMDiff` and
+  `apply_infiniteConcat`. 120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
   `IsWeinsteinHomotopy.infiniteConcat`: for `h : ∀ k, IsWeinsteinHomotopy
