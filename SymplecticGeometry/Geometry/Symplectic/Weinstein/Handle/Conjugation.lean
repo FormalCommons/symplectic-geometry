@@ -94,7 +94,11 @@ on a flow `Φ` on `W` of a field equal to `X'` near `K`, such as a cut-off of `X
 backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`), so it agrees there with
 `φ'` (`IsMIntegralCurve.flowOf_eq_of_eqOn`), and it pushes `K` into `O` for large times, by the
 comparison of its trapped orbits with the orbits of `φ` on `M`
-(`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`).
+(`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`). That comparison needs the
+critical points of `g` in `K` to be finitely many, and the lemma derives this itself: by `hcrit`
+each of them is a critical point of the generalized Morse function `f` in the compact image of
+`K` in `M`, and there are only finitely many of those
+(`IsGeneralizedMorse.finite_criticalPoints_inter`).
 
 `SymplecticGeometry.IsWeinsteinStructure.exists_conjugation` puts the pieces together. When
 moreover `X'` is a smooth Liouville field of a two-form `σ'` on `W` that equals `σ` over `O`,
@@ -102,9 +106,7 @@ then for every large `T` the conjugating map `h` on `R = conjugationDomain X X' 
 open embedding that carries `(σ, X)` to `(σ', X')`. Its domain holds, and `h` fixes, the points
 whose backward orbit of length `T` stays in `O ∩ W`. Its range holds `K`, and for each `c ≤ c₀`
 the sublevel `{g ∘ h ≤ c}` is compact, with image `φ_T '' (φ'_{-T} '' {g ≤ c})` in `M`, by
-`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`. The finiteness of the
-critical points of `g` in `K` comes from that of the critical points of the generalized Morse
-function `f` in the compact image of `K` in `M`.
+`image_val_preimage_conjugationMap`, since `φ'_{-T}` maps `K` into `O`.
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
