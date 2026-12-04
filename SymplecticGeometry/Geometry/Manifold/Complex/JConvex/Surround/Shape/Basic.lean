@@ -411,6 +411,25 @@ theorem shape_fst_add_shape_snd (p : EuclideanSpace ℂ (Fin k) × EuclideanSpac
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ by rw [Complex.sq_norm, Complex.normSq_apply]; ring
 
+/-- For the norm of `ℂᵏ × ℂᵐ` that is the maximum of the norms of the factors, `‖p‖²` is at
+most `s + t`. -/
+theorem sq_norm_le_shape_fst_add_shape_snd
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖p‖ ^ 2 ≤ (shape p).1 + (shape p).2 := by
+  rw [shape_fst_add_shape_snd, Prod.norm_def]
+  rcases max_cases ‖p.1‖ ‖p.2‖ with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;> nlinarith [sq_nonneg ‖p.1‖,
+    sq_nonneg ‖p.2‖]
+
+/-- For the norm of `ℂᵏ × ℂᵐ` that is the maximum of the norms of the factors, the shape
+coordinate `t` is at most `2 ‖p‖²`. -/
+theorem shape_snd_le_two_mul_sq_norm
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (shape p).2 ≤ 2 * ‖p‖ ^ 2 := by
+  have h := shape_fst_add_shape_snd p
+  have h1 := norm_fst_le p
+  have h2 := norm_snd_le p
+  nlinarith [shape_fst_nonneg p, norm_nonneg p.1, norm_nonneg p.2]
+
 /-- The complex-linear functional `(z, w) ↦ c * z j` on `ℂᵏ × ℂᵐ`. -/
 private def coordCLM (c : ℂ) (j : Fin k) :
     EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℂ] ℂ :=
@@ -635,6 +654,12 @@ theorem fderiv_comp_shape_ne_zero_of_fst {H : ℝ × ℝ → ℝ}
 theorem norm_modelDiscProj_sq (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     ‖modelDiscProj k m p‖ ^ 2 = (shape p).1 := by
   simp [EuclideanSpace.real_norm_sq_eq]
+
+/-- The shape coordinate `s` is at most `‖p‖²`. -/
+theorem shape_fst_le_sq_norm (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (shape p).1 ≤ ‖p‖ ^ 2 := by
+  rw [← norm_modelDiscProj_sq]
+  exact pow_le_pow_left₀ (norm_nonneg _) ((norm_modelDiscProj_le p).trans (norm_fst_le p)) 2
 
 /-- The squares of the norms of `Im p₁` and of `p₂` add up to `t`. -/
 theorem norm_modelImProj_sq_add_norm_snd_sq
