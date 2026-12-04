@@ -7,11 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Veronese
 public import TauCeti.Geometry.Manifold.Projectivization.Lefschetz
-public import TauCeti.Topology.Homotopy.HomotopyGroup.ConnectedMap.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.HomologyMap
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
-import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
 # The Lefschetz hyperplane theorems for smooth projective hypersurfaces

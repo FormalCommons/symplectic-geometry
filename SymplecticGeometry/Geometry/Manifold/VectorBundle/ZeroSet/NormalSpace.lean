@@ -7,15 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Comap
 public import Mathlib.Topology.VectorBundle.Riemannian
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Map
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Topology.VectorBundle.Riemannian.FiniteDimensional
 
 /-!

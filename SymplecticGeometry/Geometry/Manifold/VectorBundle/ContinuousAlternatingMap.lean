@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Topology.VectorBundle.FiniteDimensional
 public import TauCeti.Analysis.Calculus.ContDiff.ContinuousAlternatingMap
 public import TauCeti.Analysis.Normed.Module.Alternating.Curry

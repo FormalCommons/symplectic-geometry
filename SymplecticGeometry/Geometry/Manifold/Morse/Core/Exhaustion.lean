@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Core.Basic
 public import TauCeti.Geometry.Manifold.Morse.Basic
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
 import SymplecticGeometry.Geometry.Manifold.Morse.OpenManifold
 import SymplecticGeometry.Order.Filter.AtTopBot.Archimedean

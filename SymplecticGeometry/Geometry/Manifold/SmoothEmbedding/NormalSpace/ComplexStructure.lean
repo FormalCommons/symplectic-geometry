@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
 

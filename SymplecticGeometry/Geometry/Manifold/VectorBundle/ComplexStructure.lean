@@ -5,25 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.Geometry.Manifold.VectorBundle.Complexification
-public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
-public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.Geometry.Symplectic.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
-public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
-public import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Prod
 import SymplecticGeometry.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.VectorBundle.Pullback
-import TauCeti.Geometry.Symplectic.Finrank
-import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
 # Complex structures on a vector bundle

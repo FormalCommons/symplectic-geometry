@@ -6,13 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Isotropy
-public import TauCeti.Geometry.Lie.Subgroup.Differential
-public import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
-
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import TauCeti.Geometry.Lie.Exponential.Derivative.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # Smoothness of the tangent representation of a stabilizer

@@ -7,18 +7,13 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
 public import TauCeti.Geometry.Manifold.Distribution.Horizontal
-public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
-public import TauCeti.Geometry.Manifold.ContMDiff.Curve
-public import Mathlib.Algebra.Ring.Periodic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Algebra.Order.Monoid.NatCast
-import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Distribution.Horizontal
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic

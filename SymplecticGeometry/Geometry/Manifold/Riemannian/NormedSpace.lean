@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 public import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 
 /-!
 # An analytic Riemannian metric on a finite-dimensional normed space

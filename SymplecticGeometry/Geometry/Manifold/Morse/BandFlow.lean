@@ -7,14 +7,10 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Deformation
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.NormalizedMetric
-public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 public import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
-import TauCeti.Geometry.Manifold.Flow.Complete
-import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 
 /-!
 # Descending flows across a band with a set removed

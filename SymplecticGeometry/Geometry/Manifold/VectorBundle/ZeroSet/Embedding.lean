@@ -8,8 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.SmoothZero
 
-import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import Mathlib.Topology.VectorBundle.FiniteDimensional
 import TauCeti.Geometry.Manifold.ModelTransport.Immersion
 import TauCeti.Geometry.Manifold.PullbackGroupoid
 import TauCeti.Geometry.Manifold.Immersion.Basic

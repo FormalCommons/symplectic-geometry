@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.VectorField.Immersion
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 

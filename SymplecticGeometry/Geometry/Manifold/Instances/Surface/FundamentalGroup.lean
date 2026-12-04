@@ -6,26 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Puncture
-public import Mathlib.Algebra.Category.Grp.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
-public import TauCeti.GroupTheory.SurfaceGroup.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.FundamentalGroup
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Restrict
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Topology.Maps.Embedding
 import SymplecticGeometry.Algebra.Category.Grp.Pushout
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
-import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.PuncturedPlane
-import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedTorus
 import SymplecticGeometry.GroupTheory.SurfaceGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 import TauCeti.GroupTheory.SurfaceGroup.Gluing
 import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedSphere
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The fundamental groups of the punctured closed surfaces

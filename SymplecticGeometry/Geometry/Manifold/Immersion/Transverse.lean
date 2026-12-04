@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.Topology.FiberBundle.Basic
 

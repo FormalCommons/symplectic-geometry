@@ -7,9 +7,7 @@ module
 
 public import SymplecticGeometry.Data.ENat.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
-import Mathlib.Topology.VectorBundle.FiniteDimensional
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotient
 

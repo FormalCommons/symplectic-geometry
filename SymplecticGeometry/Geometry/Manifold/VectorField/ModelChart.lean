@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-import TauCeti.Geometry.Manifold.ModelTransport.Boundaryless
 import TauCeti.Geometry.Manifold.Morse.PseudoGradient.ModelTransport
-import TauCeti.Geometry.Manifold.VectorField.ModelChart
 
 /-!
 # A unit-speed descending field on a manifold with an arbitrary boundaryless model
