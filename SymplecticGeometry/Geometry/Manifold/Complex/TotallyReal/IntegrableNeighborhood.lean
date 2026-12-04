@@ -16,6 +16,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyCutoff
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
+public import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.FirstOrderExtension
 import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -140,6 +141,11 @@ maximal totally real at `re x`, since the differential of `h` carries it onto th
   `J₁'` is integrable on every open set inside `interior {κ = 1} ∪ (U \ Z₁)`.
 * `SymplecticGeometry.isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl`:
   the image of `V × {0}` under `dG` is maximal totally real for `J_G`.
+* `exists_partialDiffeomorph_adaptedNormalBlend_comp_piEquivRealProdCLM_symm`, in
+  `SymplecticGeometry`: for a disc `ρ` from `ι → ℝ` and a map `Φ₁` holomorphic for `J` that
+  equals `ρ` at the real points over the support of the cut-off, the chart `G` of
+  `SymplecticGeometry.exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn` with the
+  properties that the next result asks of it.
 * `SymplecticGeometry.exists_tames_isIntegrable_isMaximalTotallyReal_range`: a structure
   `J₁'` tamed by `σ`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
   image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, and for
@@ -655,6 +661,96 @@ theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
     exact hJx ▸ hρJ x hx hxP
 
 end Pushforward
+
+section BlendedChart
+
+open scoped Manifold ContDiff
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+
+/-- **The blended chart of a disc.** Let `ρ : (ι → ℝ) → W` be smooth on an open `U`, `J` a field
+of linear maps of `W` smooth on an open `Ω ⊇ ρ '' U`, and `K ⊆ U` compact, with `ρ` injective on
+`K` with values in an open `S`, and, at each `x ∈ K`, `J (ρ x) ^ 2 = -1` and `Dρ x` injective
+with image maximal totally real for `J (ρ x)`. Let `β` be smooth on `U` and equal to `1` off a
+closed set `P`, and let `Φ₁ : (ι → ℂ) → W` be smooth and holomorphic for `J` on an open `Ω₁`,
+such that, at each `x ∈ K` in the support of `β`, the real point `x` lies in `Ω₁` and `Φ₁`
+equals `ρ` at the real points near `x`.
+
+Then the blend `G = adaptedNormalBlend ρ J Φ β` of the adapted normal extension of `ρ` with
+`Φ = Φ₁ ∘ (Complex.piEquivRealProdCLM ι).symm`, the map `Φ₁` read on `(ι → ℝ) × (ι → ℝ)`,
+restricts to a smooth partial diffeomorphism with source containing `K ×ˢ {0}` and target in `S`,
+and there is an open `Q ⊇ K` with `(x, 0)` in that source and `G (x, 0) = ρ x` for `x ∈ Q`. At the
+points `x ∈ K`, the derivative of `G` at `(x, 0)` carries `(v, w) ↦ (-w, v)` to `J (G (x, 0))`
+and restricts to `Dρ x` on the first factor, and `G` is holomorphic for `J` at every point of
+its source whose first coordinate lies outside `P`. -/
+theorem exists_partialDiffeomorph_adaptedNormalBlend_comp_piEquivRealProdCLM_symm
+    {ρ : (ι → ℝ) → W} {J : W → W →L[ℝ] W} {β : (ι → ℝ) → ℝ} {Φ₁ : (ι → ℂ) → W}
+    {U : Set (ι → ℝ)} {Ω S : Set W} {Ω₁ : Set (ι → ℂ)} {K P : Set (ι → ℝ)}
+    (hU : IsOpen U) (hΩ : IsOpen Ω) (hΩ₁ : IsOpen Ω₁) (hS : IsOpen S)
+    (hρ : ContDiffOn ℝ ∞ ρ U) (hJ : ContDiffOn ℝ ∞ J Ω) (hρΩ : MapsTo ρ U Ω)
+    (hK : IsCompact K) (hKU : K ⊆ U) (hρK : InjOn ρ K) (hρS : MapsTo ρ K S)
+    (hsq : ∀ x ∈ K, ∀ v, J (ρ x) (J (ρ x) v) = -v)
+    (hinj : ∀ x ∈ K, Function.Injective (fderiv ℝ ρ x))
+    (htr : ∀ x ∈ K, IsMaximalTotallyReal (J (ρ x)).toLinearMap (fderiv ℝ ρ x).range)
+    (hβ : ContDiffOn ℝ ∞ β U) (hP : IsClosed P) (hβP : ∀ x ∉ P, β x = 1)
+    (hΦ₁ : ContDiffOn ℝ ∞ Φ₁ Ω₁)
+    (hΦ₁hol : ∀ z ∈ Ω₁, ∀ u, fderiv ℝ Φ₁ z (Complex.I • u) = J (Φ₁ z) (fderiv ℝ Φ₁ z u))
+    (hΦ₁K : ∀ x ∈ K, x ∈ tsupport β → Complex.piOfRealCLM ι x ∈ Ω₁ ∧
+      ∀ᶠ x' in 𝓝 x, Φ₁ (Complex.piOfRealCLM ι x') = ρ x') :
+    ∃ (G : PartialDiffeomorph 𝓘(ℝ, (ι → ℝ) × (ι → ℝ)) 𝓘(ℝ, W) ((ι → ℝ) × (ι → ℝ)) W ∞)
+      (Q : Set (ι → ℝ)),
+      ⇑G = adaptedNormalBlend ρ J (Φ₁ ∘ (Complex.piEquivRealProdCLM ι).symm) β ∧
+      K ×ˢ {0} ⊆ G.source ∧ G.target ⊆ S ∧ IsOpen Q ∧ K ⊆ Q ∧
+      (∀ x ∈ Q, (x, 0) ∈ G.source ∧ G (x, 0) = ρ x) ∧
+      (∀ x ∈ K, ∀ v w,
+        fderiv ℝ G (x, 0) (-w, v) = J (G (x, 0)) (fderiv ℝ G (x, 0) (v, w))) ∧
+      (∀ x ∈ K, fderiv ℝ ρ x = (fderiv ℝ G (x, 0)).comp (ContinuousLinearMap.inl ℝ _ _)) ∧
+      ∀ p ∈ G.source, p.1 ∉ P →
+        ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)) := by
+  set e := Complex.piEquivRealProdCLM ι
+  set Φ := Φ₁ ∘ e.symm
+  set t := e.symm ⁻¹' Ω₁
+  have ht : IsOpen t := hΩ₁.preimage e.symm.continuous
+  have hΦ : ContDiffOn ℝ ∞ Φ t := hΦ₁.comp e.symm.contDiff.contDiffOn fun _ h ↦ h
+  have hΦhol : ∀ p ∈ t, ∀ v w, fderiv ℝ Φ p (-w, v) = J (Φ p) (fderiv ℝ Φ p (v, w)) :=
+    fun p hp ↦ fderiv_comp_piEquivRealProdCLM_symm_intertwines p (hΦ₁hol _ hp)
+  have hΦρ : ∀ x, (∀ᶠ x' in 𝓝 x, Φ₁ (Complex.piOfRealCLM ι x') = ρ x') →
+      ∀ᶠ x' in 𝓝 x, Φ (x', 0) = ρ x' := fun x h ↦ h.mono fun x' hx' ↦ by
+    simp only [Φ, e, Function.comp_apply, Complex.piEquivRealProdCLM_symm_mk_zero, hx']
+  -- `Φ` agrees with the adapted normal extension to first order over `K ∩ tsupport β`
+  have hΦK : ∀ x ∈ K, x ∈ tsupport β → (x, 0) ∈ t ∧ Φ (x, 0) = ρ x ∧
+      HasFDerivAt Φ ((fderiv ℝ ρ x).coprod ((J (ρ x)).comp (fderiv ℝ ρ x))) (x, 0) := by
+    intro x hx hxβ
+    obtain ⟨hxΩ, hxρ⟩ := hΦ₁K x hx hxβ
+    have hxt : (x, (0 : ι → ℝ)) ∈ t := by
+      rwa [mem_preimage, Complex.piEquivRealProdCLM_symm_mk_zero]
+    exact ⟨hxt, (hΦρ x hxρ).self_of_nhds, hasFDerivAt_coprod_fderiv_of_intertwines
+      ((hΦ.contDiffAt (ht.mem_nhds hxt)).differentiableAt (by simp)) (hΦhol _ hxt) (hΦρ x hxρ)⟩
+  have hρ' : ContDiffOn ℝ (∞ + 1) ρ U := by simpa using hρ
+  obtain ⟨G, hG, hKG, -, hGS, hreal, hhol⟩ :=
+    exists_partialDiffeomorph_adaptedNormalBlend_of_holomorphicOn (by simp) hU hΩ hS ht hρ' hJ
+      hρΩ hΦ hΦhol hβ hK hKU hρK hρS hsq hinj htr hΦK
+  have hQ : IsOpen ({x | ∀ᶠ x' in 𝓝 x, Φ₁ (Complex.piOfRealCLM ι x') = ρ x'} ∪
+      (tsupport β)ᶜ) := isOpen_setOfPred_eventually_nhds.union (isClosed_tsupport β).isOpen_compl
+  refine ⟨G, {x | (x, 0) ∈ G.source} ∩
+      ({x | ∀ᶠ x' in 𝓝 x, Φ₁ (Complex.piOfRealCLM ι x') = ρ x'} ∪ (tsupport β)ᶜ), hG, hKG, hGS,
+      (G.open_source.preimage (by fun_prop)).inter hQ, fun x hx ↦ ⟨hKG ⟨hx, rfl⟩, ?_⟩,
+      fun x hx ↦ ⟨hx.1, ?_⟩, fun x hx ↦ (hreal x hx).1 ▸ (hreal x hx).2, fun x hx ↦ ?_,
+      fun p hp hpP ↦ hhol p hp (hP.isOpen_compl.eventually_mem hpP |>.mono hβP)⟩
+  · by_cases hxβ : x ∈ tsupport β
+    exacts [Or.inl (hΦ₁K x hx hxβ).2, Or.inr hxβ]
+  · rw [hG]
+    refine adaptedNormalBlend_zero fun hβx ↦ ?_
+    obtain h | h := hx.2
+    · exact (hΦρ x h).self_of_nhds
+    · exact absurd (subset_tsupport β hβx) h
+  · have hxU := hU.mem_nhds (hKU hx)
+    rw [hG, (hasFDerivAt_adaptedNormalBlend_zero ((hρ.contDiffAt hxU).of_le (by simp))
+      (hJ.continuousOn.continuousAt (hΩ.mem_nhds (hρΩ (hKU hx))))
+      ((hβ.contDiffAt hxU).differentiableAt (by simp)) fun hxβ ↦ (hΦK x hx hxβ).2).fderiv,
+      ContinuousLinearMap.coprod_comp_inl]
+
+end BlendedChart
 
 section ShiftPullback
 
