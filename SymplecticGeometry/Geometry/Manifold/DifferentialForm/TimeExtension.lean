@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Time extension of forms
@@ -115,7 +116,8 @@ private theorem contMDiff_timeExtend_slice (Ω : SmoothForm ((𝓡∂ 1).prod I)
   have hh := ((e.contMDiffOn_iff (s := univ ×ˢ e.baseSet) fun q hq ↦
     e.mem_source.mpr hq.2).mp hS.contMDiffOn).2.timeExtend e.open_baseSet
   have hU : univ ×ˢ e.baseSet ∈ 𝓝 p₀ :=
-    prod_mem_nhds univ_mem (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' _))
+    prod_mem_nhds univ_mem
+      (FiberBundle.eventually_mem_baseSet_trivializationAt _ _ p₀.2 : ∀ᶠ y in 𝓝 p₀.2, y ∈ e.baseSet)
   refine SymplecticGeometry.contMDiffAt_sliceSection_iff.mpr ?_
   refine (hh.contMDiffAt hU).congr_of_eventuallyEq (Eventually.of_forall fun q ↦ ?_)
   -- At `q`, both sides precompose with the inverse tangent trivialization at `q.2`, which
