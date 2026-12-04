@@ -12,7 +12,9 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
+import SymplecticGeometry.Topology.VectorBundle.TotallyReal
 import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
@@ -28,7 +30,8 @@ Let `M` be a complex manifold, seen as a real manifold whose complex structure i
 real `C¹` map `φ : F → M`, from a finite-dimensional real space `F` of half the real dimension of
 `M`, survives `C¹`-small changes of `φ` on compact sets. It also shows that, for a fixed map into a
 real manifold with a continuous almost complex structure, maximal total reality of the tangent
-images is an open condition on the point, where the map is `C¹` with injective differential.
+images is an open condition on the point, where the map is `C¹` with injective differential, and
+so is total reality that need not be maximal.
 
 Closeness is measured in finitely many holomorphic charts `e k ∈ atlas E M`, given in advance,
 on compact sets `C k` that `φ` maps into the sources of the charts: this describes a basic
@@ -63,6 +66,16 @@ their closeness is assumed.
   of Tau Ceti's `TauCeti.eventually_forall_isMaximalTotallyReal_of_isCompact`.
 * `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`:
   the same on a neighbourhood of any set of such points.
+* `TauCeti.ContMDiffAlmostComplexStructure.eventually_isTotallyReal_range_mfderiv` and
+  `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isTotallyReal_range_mfderiv`: the
+  same two statements for total reality that need not be maximal. The proof follows Tau Ceti's
+  `TauCeti.exists_pos_eventually_isMaximalTotallyReal_range_mfderiv`, with injectivity of the
+  doubled frame (`ContinuousLinearMap.isOpen_injective`) in place of its ε-stability. Read in
+  the charts at `x₀` and `f x₀`, the doubled frame `(u, v) ↦ D u + J (D v)` of the differential
+  `D` is injective at `x₀` (`TauCeti.IsTotallyReal.injective_coprod`), hence near `x₀`, since
+  injective maps from a finite-dimensional space form an open set. Its injectivity gives total
+  reality back (`TauCeti.isTotallyReal_range_of_injective_coprod`), and
+  `TauCeti.isTotallyReal_inCoordinates_iff` takes it out of the charts.
 * In the same namespace, `exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM`:
   for a map `f` from `ℂ^ι` whose differential is bijective and carries `i` to `J` at the real
   points of a set `K`, the restriction of `f` to the real points `ℝ^ι` is maximal totally real on
@@ -283,6 +296,63 @@ theorem eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
       (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
   eventually_nhdsSet_iff_forall.2 fun x hx ↦
     J.eventually_isMaximalTotallyReal_range_mfderiv (hf x hx) (hinj x hx) (h x hx)
+
+/-- **Total reality of tangent images is an open condition.** Let `J` be a continuous almost
+complex structure on `M` and `f : N → M` a map from a finite-dimensional manifold that is `C¹`
+at `x₀`, with injective differential at `x₀`. If the tangent image of `f` at `x₀` is totally real
+for `J (f x₀)`, then the tangent image of `f` at `x` is totally real for `J (f x)` for all `x`
+near `x₀`. -/
+theorem eventually_isTotallyReal_range_mfderiv (J : ContMDiffAlmostComplexStructure I n M)
+    {f : N → M} {x₀ : N} (hf : ContMDiffAt I' I 1 f x₀) (hinj : Injective (mfderiv I' I f x₀))
+    (h : IsTotallyReal (J.almostComplexStructureAt (f x₀)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x₀).toLinearMap)) :
+    ∀ᶠ x in 𝓝 x₀, IsTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) := by
+  simp only [almostComplexStructureAt_toLinearMap] at h ⊢
+  -- The differential of `f` and `J` along `f`, read in the charts at `x₀` and `f x₀`.
+  let D : N → F →L[ℝ] E := inTangentCoordinates I' I id f (mfderiv I' I f) x₀
+  let K : N → E →L[ℝ] E := fun x ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E
+    (TangentSpace I) (f x₀) (f x) (f x₀) (f x) (J.toEndomorphism (f x))
+  have hD : ContinuousAt D x₀ := (hf.mfderiv_const (m := 0) (by simp)).continuousAt
+  have hD₀ : D x₀ = mfderiv I' I f x₀ :=
+    Manifold.inTangentCoordinates_eq_self_of_eq id f _ rfl rfl
+  have hK : ContinuousAt K x₀ := ((continuousAt_hom_bundle (RingHom.id ℝ) _).1
+    (J.toEndomorphism.contMDiff.continuous.continuousAt.comp (x := x₀) hf.continuousAt)).2
+  have hK₀ : K x₀ = J.toEndomorphism (f x₀) := Manifold.inCoordinates_tangentSpace_self _ _ _
+  -- The doubled frame `(u, v) ↦ D u + K (D v)` is injective at `x₀`, hence near `x₀`.
+  let Φ : N → F × F →L[ℝ] E := fun x ↦ (D x).coprod ((K x).comp (D x))
+  have hΦ : ContinuousAt Φ x₀ := by
+    simp only [Φ, ← ContinuousLinearMap.comp_fst_add_comp_snd]
+    exact (hD.clm_comp continuousAt_const).add ((hK.clm_comp hD).clm_comp continuousAt_const)
+  -- `Φ x` is the doubled frame of `D x` and `K x`, as a function.
+  have hΦc (x : N) : ⇑(Φ x) = (D x).toLinearMap.coprod ((K x).toLinearMap ∘ₗ (D x).toLinearMap) :=
+    funext fun _ ↦ by simp [Φ]
+  have hΦ₀ : Injective (Φ x₀) := by
+    rw [hΦc, hD₀, hK₀]
+    exact h.injective_coprod ((J.injective (f x₀)).comp hinj)
+  filter_upwards [hΦ.preimage_mem_nhds (ContinuousLinearMap.isOpen_injective.mem_nhds hΦ₀),
+    chart_source_mem_nhds H' x₀, hf.continuousAt.preimage_mem_nhds (chart_source_mem_nhds H (f x₀))]
+    with x hΦx hx hy
+  -- `D x` is by definition the coordinate expression of `mfderiv I' I f x`, for which Mathlib
+  -- states no unfolding lemma.
+  exact (isTotallyReal_inCoordinates_iff (F₁ := F) (F₂ := E) hx hy (mfderiv I' I f x)
+    (J.toEndomorphism (f x))).1
+    (isTotallyReal_range_of_injective_coprod (hΦc x ▸ hΦx))
+
+/-- **Total reality of tangent images holds near a set where it holds.** Let `J` be a continuous
+almost complex structure on `M` and `f : N → M` a map from a finite-dimensional manifold that is
+`C¹` at the points of a set `K`, with injective differentials there. If the tangent images of `f`
+at the points of `K` are totally real for `J`, then so are those at all points of a
+neighbourhood of `K`. -/
+theorem eventually_nhdsSet_isTotallyReal_range_mfderiv
+    (J : ContMDiffAlmostComplexStructure I n M) {f : N → M} {K : Set N}
+    (hf : ∀ x ∈ K, ContMDiffAt I' I 1 f x) (hinj : ∀ x ∈ K, Injective (mfderiv I' I f x))
+    (h : ∀ x ∈ K, IsTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap)) :
+    ∀ᶠ x in 𝓝ˢ K, IsTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
+  eventually_nhdsSet_iff_forall.2 fun x hx ↦
+    J.eventually_isTotallyReal_range_mfderiv (hf x hx) (hinj x hx) (h x hx)
 
 /-- **Maximal total reality of the real points near a set.** Let `J` be a continuous almost
 complex structure on `M`, `f : ℂ^ι → M` a map that is `C¹` on an open set `s`, and `K ⊆ ℝ^ι` a
