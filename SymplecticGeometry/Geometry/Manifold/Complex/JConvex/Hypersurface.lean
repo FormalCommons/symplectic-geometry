@@ -21,6 +21,7 @@ import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Topology.MetricSpace.HausdorffDistance
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # J-convex hypersurfaces and their contact structure
@@ -529,12 +530,12 @@ theorem IsJConvexLevel.isContactForm_mpullback [IsManifold I 2 S] [FiniteDimensi
     have h1 := (hz (-(Complex.I • v))).trans (hαv (-(Complex.I • v)))
     have h0 : σ.val x ![z, -(Complex.I • v)] = 0 :=
       (σ.val x).map_coord_zero 0 hz0
-    rw [h0, smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, _root_.neg_neg, eq_comm,
+    rw [h0, smul_neg, Complex.I_smul_I_smul, _root_.neg_neg, eq_comm,
       neg_eq_zero] at h1
     exact h1
   · have h1 := ((isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hfx z hz0).trans_eq
       ((hz (Complex.I • z)).trans (hαv _))
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul,
+    rw [Complex.I_smul_I_smul,
       show mvfderiv 𝓘(ℝ, E) f x (-z) = -mvfderiv 𝓘(ℝ, E) f x z from map_neg _ z,
       _root_.neg_neg] at h1
     exact h1.ne' hdz
