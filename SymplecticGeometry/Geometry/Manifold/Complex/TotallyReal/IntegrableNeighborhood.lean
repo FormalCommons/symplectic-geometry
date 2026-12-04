@@ -45,6 +45,19 @@ neighbourhood of a compact set `B` is injective on `B` and has maximal totally r
 images for a field of linear maps `J` that is continuous at the real points of `B` and for which
 those real points are maximal totally real; how close depends only on `J` and `B`.
 
+Finally, it gives the structure that a chart carries over from its model. Let `G` be a partial
+diffeomorphism from `V × V`, with its standard structure `(v, w) ↦ (-w, v)` (Tau Ceti's
+`AlmostComplexStructure.product`), into `W`, and let `S` be a nonempty open set of `W` with a
+structure `J₁`. Read with values in `S` (`PartialDiffeomorph.codRestrict`), `G` pushes the
+standard structure forward to Tau Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`,
+defined on all of `S`. On the points of `S` in the target of `G` this field is smooth (Tau Ceti's
+`PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`) and integrable, as the pullback of a
+constant structure along the inverse of `G`
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toDiffeomorphSourceTarget_symm_apply` and
+`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback`). It is `J₁` at the image of
+each point at which the differential of `G` is complex linear for `J₁` (Tau Ceti's
+`PartialDiffeomorph.eq_pushforwardEndomorphism_of_mfderiv_apply`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM`: maps
@@ -52,6 +65,12 @@ those real points are maximal totally real; how close depends only on `J` and `B
   injectivity is `SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`, the total
   reality Tau Ceti's `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn`, which
   perturbs the subspace and the linear structure together.
+* `SymplecticGeometry.contMDiffOn_pushforwardEndomorphism_codRestrict_product` and
+  `SymplecticGeometry.exists_isIntegrable_eq_pushforwardEndomorphism_codRestrict_product`: the
+  pushforward of the standard structure by `G`, on `S`, is smooth and integrable on the target
+  of `G`.
+* `SymplecticGeometry.pushforwardEndomorphism_codRestrict_product_apply_of_fderiv`: it is `J₁`
+  where `G` is holomorphic for `J₁`.
 
 ## References
 
@@ -163,9 +182,7 @@ omit [FiniteDimensional ℝ W] in
 `J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
 linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
 differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
-Then the field that `G` pushes forward from the standard structure is `J₁` at `G p`.
-
-At a real point `p = (x, 0)` with `G (x, 0) = ρ x`, this is the agreement at `ρ x`. -/
+Then the field that `G` pushes forward from the standard structure is `J₁` at `G p`. -/
 theorem pushforwardEndomorphism_codRestrict_product_apply_of_fderiv
     {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
     (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
