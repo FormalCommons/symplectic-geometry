@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -555,14 +556,9 @@ theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H'
   set U := O.comap ⟨q, hq.contMDiff.continuous⟩
   set r : U → O := Set.MapsTo.restrict q U O fun _ hy ↦ hy
   have hr : IsLocalDiffeomorph I I' ∞ r := (hq.isLocalDiffeomorphOn _).mapsToRestrict _
-  have hqU := (isPseudoholomorphic_localPullback hq K).comp
-    ((SmoothAlmostComplexStructure.localPullback hq K).isPseudoholomorphic_subtype_val U)
   rw [(eq_localPullback_iff_isPseudoholomorphic hr (K.restrictOpen O)
     ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen U)).2 <|
-    isPseudoholomorphic_iff.2 fun y ↦
-      (hqU.isPseudoholomorphicAt y).of_comp (v := Subtype.val) (u := r)
-      ((K.isPseudoholomorphic_subtype_val O).isPseudoholomorphicAt (r y))
-      (Manifold.mfderiv_subtype_val_injective (r y)) ((hr y).mdifferentiableAt (by simp))]
+    ((isPseudoholomorphic_localPullback hq K).isPseudoholomorphicOn U).mapsToRestrict _]
   exact hK.localPullback hr
 
 /-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
