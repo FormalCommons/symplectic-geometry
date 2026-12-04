@@ -15228,18 +15228,20 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   Expected size: 200 lines.
 
 - `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
-  estimates in `L²` on the balls of the sup norm of `ι → ℂ`, which are
-  polydiscs. For `h` holomorphic on a neighbourhood of `closedBall c r`:
+  estimates in `L²` on the balls of a finite-dimensional complex normed
+  space `V` with an additive Haar measure `μ`; for the sup norm of
+  `ι → ℂ`, these balls are polydiscs. For `h` complex differentiable on
+  `closedBall c r`:
   `DifferentiableOn.eq_setAverage_ball` (the mean value property, by
-  averaging the Cauchy formula on polydiscs over the polyradii),
+  averaging over the rotations `v ↦ c + exp (θ * I) • (v - c)` and the
+  mean value property on circles),
   `DifferentiableOn.norm_le_setAverage_ball`,
   `DifferentiableOn.norm_sq_le_setAverage_ball`
-  (`‖h c‖ ^ 2 ≤ ⨍ z in ball c r, ‖h z‖ ^ 2`), and
-  `DifferentiableOn.norm_fderiv_le_ball`: there is `C`, depending only on
-  `Fintype.card ι`, with
-  `‖fderiv ℂ h c‖ ^ 2 ≤ C * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2` (the
-  Cauchy formula for `∂h/∂z_j` on the torus of radius `r / 2`, and the
-  previous bound at its points). Expected size: 250 lines.
+  (`‖h c‖ ^ 2 ≤ ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`), and
+  `DifferentiableOn.norm_fderiv_le_ball`:
+  `‖fderiv ℂ h c‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`
+  (`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le` on `ball c (r / 2)`,
+  and the previous bound at its points). Expected size: 250 lines.
 
 - `Analysis/Complex/Wirtinger/WeakPi.lean` (issue 19e5): Weyl's lemma for
   `∂̄` in several variables.
