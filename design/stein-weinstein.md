@@ -17435,7 +17435,13 @@ The rows.
   and the functions by row 20c), with the `infiniteConcat` of the
   barriers. The limit levels are
   regular for `f∞`, since `f∞` is proper and equals the late functions
-  near each of its compact level sets. 400 lines.
+  near each of its compact level sets. The end field and function of
+  the limit `W ∞` are `SymplecticGeometry.eventualValue` of the fields
+  and functions (`Topology/LocallyEventuallyConst.lean`), smooth by
+  `IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue` and
+  `IsLocallyEventuallyConst.contMDiff_eventualValue`
+  (`Geometry/Manifold/ContMDiff/EventualValue.lean`); `J ∞` of row 20g
+  is built on the same construction. 400 lines.
 - **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
   `isCompleteVectorField_rescaledField_exp_comp`: for a smooth field `X`
   and a smooth proper `f` with `0 ≤ df(X)`, the field
