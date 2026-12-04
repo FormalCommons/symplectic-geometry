@@ -13948,9 +13948,13 @@ and the old lower level has no critical point. Where the levels `a₁`,
    `V ⊇ ι '' closedBall 0 1`, equal to `φ` near the boundary sphere and
    on `B'` near `p`, with `φ̃ = φ` and `dCLiouvilleField φ̃ = X` at the
    points of the disc. Row 18f, with `(ω_φ̃, dCLiouvilleField φ̃, φ̃)` on
-   `V`, homotopes the given structure to one that equals the Stein
-   structure of `φ̃` near the disc. The check of 18f's hypotheses is
-   below.
+   `V`, homotopes the given structure for some `ε > 0`. Its end
+   structure equals the Stein structure of `φ̃` on an open
+   `U' ⊇ ι '' closedBall 0 1`, and the given structure off a compact
+   `C ⊆ V` and on an open `N' ⊆ N` around the sphere and `p`. Of `C`
+   itself 18f says only that every function of the homotopy maps it into
+   the `ε`-thickening of `φ '' (ι '' closedBall 0 1)`; at `t = 0` this
+   puts `C` in `{-ε < φ}`. The check of 18f's hypotheses is below.
 6. *The surrounding relative to the germ (design issue 19h).* The
    function `φ̂`, equal to `φ` on `{φ ≤ 0}` and to `φ̃` near the disc, is
    strictly plurisubharmonic for `J'` on an open set around
@@ -13959,6 +13963,10 @@ and the old lower level has no critical point. Where the levels `a₁`,
    equals `φ̂` on a smaller open set `V'` around the collar and the disc,
    with the regular level `c₀`, the critical points and the comparison
    with `φ` that row 14h gives the surrounding of `exists_surround`.
+   Since 18f controls nothing on `C` off `N' ∪ U'`, the collar lies in
+   `{φ < -ε}`, with the `ε` of step 5 taken small against `-a₀` and the
+   levels that 19h places, and `V'` lies in `G ∪ N' ∪ U'`, for `G` the
+   part of the lower Stein germ in `{φ < -ε}`.
    Issue 19h designs it; it may use 14d, 14e and 14h, and
    Proposition 3.26 (row 14d17). Whether it uses 14f and 14g is for
    19h.
@@ -14062,17 +14070,22 @@ Liouville and gradient-like for `φ̃` (rows 8 and 9).
   `J'` at the points of the disc and is nondegenerate there.
 
 *What the homotopy ends at (item 4 of #13781).* After step 5 the
-structure equals the Stein structure of `φ̃` for `J'` on an open set
-around the disc, and that of `φ` on the lower Stein germ, so that of
-`φ̂` on an open set around `{a₀ ≤ φ ≤ 0} ∪ ι '' closedBall 0 1`. With the
-surrounding of step 6 it equals the Stein structure of `ψ'` on `V'`.
+structure equals the Stein structure of `φ̃` for `J'` on `U'`, and the
+given structure off `C` and on `N'`. So it is the Stein structure of
+`φ` on the part of the lower Stein germ off `C`, which contains
+`{a₀ ≤ φ ≤ -ε}`, and on `N'` near the sphere; on `N'` near `p` it is
+that of the model, which `φ̃` equals there. On `C` off `N' ∪ U'`, which
+can meet `{-ε < φ ≤ 0}`, it is neither. Hence it is the Stein structure
+of `φ̂` on `G ∪ N' ∪ U'`, with `G` as in step 6, and, by the condition
+on `V'` there, that of `ψ'` on `V'`.
 The lower domain and the stable set of `p` lie in `{ψ' < c₀}`, if 19h
 gives the regular level as `exists_surround` does (the stable set is
 the disc and backward orbits that end in the lower domain). What cannot
 be had from these steps is that the field of the end structure points
 out of `{ψ' ≤ c₀}`: the level `c₀` leaves `V'` where the surrounding
-closes off the handle, and there the end structure is the given one,
-whose field need not be transverse to it. So row 16d with `g = ψ' - c₀`
+closes off the handle, and there the end structure is the given one
+off `C` and only what 18f leaves on `C`; in neither case need its field
+be transverse to that level. So row 16d with `g = ψ' - c₀`
 applies to the Stein structure of `ψ'`, not to the end structure, and
 the comparison of the two on `{ψ' ≤ c₀}` off `V'` is #13651's (Gray's
 theorem and Corollary 12.3, as #13643 has it).
