@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Analysis.ODE.LyapunovPerron.ParameterDerivative
@@ -540,9 +541,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
   have hιC (m : ℕ) (z : S) (hz : z ∈ ball (0 : S) ρ) (hgz : ContDiffAt ℝ m g z) :
       ContMDiffAt 𝓘(ℝ, S) 𝓘(ℝ, E) m ι z := by
     have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) m e.symm (e p + ((z : E) + g z)) :=
-      ((contMDiffOn_extChartAt_symm (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) p).of_le
-        (by exact_mod_cast le_top)).contMDiffAt
-        ((isOpen_extChartAt_target p).mem_nhds (hq z hz))
+      (contMDiffAt_extChartAt_symm (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) (hq z hz)).of_le
+        (by exact_mod_cast le_top)
     exact hsymm.comp z (hF m z hgz).contMDiffAt
   -- A confined forward solution that starts over the ball starts on the graph of `g`.
   have hgraph (c : ℝ → E) (hc : IsIntegralCurveOn c

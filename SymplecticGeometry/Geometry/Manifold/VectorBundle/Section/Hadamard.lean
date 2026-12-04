@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Analysis.Calculus.Deriv.Mul
@@ -266,8 +267,7 @@ private theorem contMDiffAt_fiberRescale_trivializationAt (hW : IsOpen W)
   -- the chart of `X` at `x₀`, in the first variable
   have hκ : ContMDiffOn 𝓘(ℝ, EX × ℝ) (IX.prod 𝓘(ℝ, ℝ)) (n + 1)
       (fun q : EX × ℝ ↦ (φ.symm q.1, q.2)) (φ.target ×ˢ univ) := fun q hq ↦
-    (((((contMDiffOn_extChartAt_symm x₀).contMDiffAt
-      ((isOpen_extChartAt_target x₀).mem_nhds hq.1)).of_le hn1).comp q
+    ((((contMDiffAt_extChartAt_symm hq.1).of_le hn1).comp q
         contDiff_fst.contMDiff.contMDiffAt).prodMk
           contDiff_snd.contMDiff.contMDiffAt).contMDiffWithinAt
   have hκ₀ : (φ.symm (φ x₀), (0 : ℝ)) = (x₀, 0) := by simp [φ]
