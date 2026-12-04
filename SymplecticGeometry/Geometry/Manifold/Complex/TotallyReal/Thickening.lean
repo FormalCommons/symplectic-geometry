@@ -12,12 +12,11 @@ public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 
-import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.LinearAlgebra.Projection
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.LinearAlgebra.TotallyReal.Frame
@@ -171,25 +170,6 @@ theorem isMaximalTotallyReal_range_comp_piOfRealCLM {ι W : Type*} [AddCommGroup
   rw [h]
   exact hD.comp hg
 
-/-- A real-linear isomorphism `ℝᵏ ⊕ ℝᵐ ≃ ℝⁿ` that restricts to a given injective linear map on
-`ℝᵏ ⊕ 0`, when `k + m = n`. -/
-private theorem exists_continuousLinearEquiv_inl {k m n : ℕ} (hkmn : k + m = n)
-    {L : EuclideanSpace ℝ (Fin k) →L[ℝ] Fin n → ℝ} (hL : Injective L) :
-    ∃ P : EuclideanSpace ℝ (Fin k ⊕ Fin m) ≃L[ℝ] (Fin n → ℝ),
-      ∀ a, P (EuclideanSpace.sumEquivProd.symm (a, 0)) = L a := by
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (LinearMap.range L.toLinearMap)
-  have hCdim : finrank ℝ (EuclideanSpace ℝ (Fin m)) = finrank ℝ C := by
-    have h := Submodule.finrank_add_eq_of_isCompl hC
-    rw [LinearMap.finrank_range_of_inj hL] at h
-    simp only [finrank_euclideanSpace_fin, finrank_fintype_fun_eq_card, Fintype.card_fin] at h ⊢
-    omega
-  let eC := LinearEquiv.ofFinrankEq _ _ hCdim
-  let eW := LinearEquiv.ofInjective L.toLinearMap hL
-  let P' := (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := Fin k) (κ := Fin m)).toLinearEquiv.trans
-    ((eW.prodCongr eC).trans (Submodule.prodEquivOfIsCompl _ _ hC))
-  refine ⟨P'.toContinuousLinearEquiv, fun a ↦ ?_⟩
-  simp [P', eW]
-
 /-- **A chart around a totally real disc, thickened to full dimension.** Let `V` be a real
 manifold modelled on a finite-dimensional complex space `E` with `dim_ℂ E = n`, `J` a smooth
 almost complex structure on `V`, `ι : F → V` a smooth embedding of a finite-dimensional real space
@@ -264,8 +244,14 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
     ((range_comp_subset_range _ _).trans hιO)
   -- Step 3: a complex-linear isomorphism of `ℂⁿ` with `ℂᵏ × ℂᵐ` sending `L₀ ∘ e` to the model
   -- disc.
-  obtain ⟨P, hP⟩ := exists_continuousLinearEquiv_inl (m := n - k) (by omega)
-    (L := L₀.comp eL) (hL₀.comp e.injective)
+  obtain ⟨P₀, hP₀⟩ := LinearMap.exists_linearEquiv_prod_apply_inl
+    (V₂ := EuclideanSpace ℝ (Fin (n - k))) (L := (L₀.comp eL).toLinearMap)
+    (hL₀.comp e.injective) (by simp [k]; omega)
+  let P : EuclideanSpace ℝ (Fin k ⊕ Fin (n - k)) ≃L[ℝ] (Fin n → ℝ) :=
+    EuclideanSpace.sumEquivProd.trans P₀.toContinuousLinearEquiv
+  have hP (a : EuclideanSpace ℝ (Fin k)) :
+      P (EuclideanSpace.sumEquivProd.symm (a, 0)) = L₀ (e a) := by
+    simp [P, hP₀, eL]
   let T : (Fin n → ℂ) ≃L[ℝ] EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k)) :=
     P.symm.complexifyPi.trans
       ((EuclideanSpace.sumEquivProd (𝕜 := ℂ)).toLinearEquiv.restrictScalars
@@ -274,7 +260,7 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
     simp [T, ContinuousLinearEquiv.complexifyPi_I_smul]
   have hTre (x : F) : T (re (L₀ x)) = modelDisc k (n - k) (e.symm x) := by
     have hx : P.symm (L₀ x) = EuclideanSpace.sumEquivProd.symm (e.symm x, 0) := by
-      rw [P.symm_apply_eq, hP]; simp [eL]
+      rw [P.symm_apply_eq, hP, e.apply_symm_apply]
     simp only [T, re, ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.complexifyPi_apply_piOfRealCLM, hx]
     ext j
