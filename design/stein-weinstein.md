@@ -15241,7 +15241,7 @@ is the identity, so `θ = fE` there, and the functions of the family are
 - **Row 19i3** (`Handle/Homotopy/Function.lean`):
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`:
   for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
-  gradient-like on `{θ ≤ c₂}`, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}`
+  gradient-like on `{θ ≤ c₂}`, `a < a' < c₁ < c₂ < c₄` with `{x ∈ R | θ x ≤ c₂}`
   compact, `{f < a'} ⊆ R` with `θ = f` there, `θ > a` on `R` where
   `f > a`, and
   `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
@@ -15249,7 +15249,7 @@ is the identity, so `θ = fE` there, and the functions of the family are
   `ft t = f` on `{f ≤ a}` and outside a compact set, `ft t > a` where
   `f > a`, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
-  outside `(a, c₄)` regular for every `ft t`, for some `c₄` it gives.
+  outside `(a, c₄)` regular for every `ft t`.
   Expected size: 300 lines.
 
 *What the homotopy ends at.* The homotopy of issue 19 up to its step 8
@@ -16918,10 +16918,10 @@ uses. Each step, tested against the rows as they are stated on `main`:
   structure after step 2 is at most `f p`, as `Δ` lies in the stable set
   of `p`. So again `m` is regular for every function and `C` lies in
   `{f < m}`.
-- *Row 19i3* (step 8) fails as stated: it keeps the regular values
-  outside `(a, c₄)` for a `c₄` that it chooses. Its proof takes `c₄`
+- *Row 19i3* (step 8) failed as first stated: it kept the regular values
+  outside `(a, c₄)` for a `c₄` that it chose. Its proof took `c₄`
   from `Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`,
-  where it is `max a' c₂ + 4 * max 0 (c₂ - a') + 1`, which can lie above
+  where it was `max a' c₂ + 4 * max 0 (c₂ - a') + 1`, which can lie above
   `m` and above `b`, and then the value `κ (f p)` at `p` can be `m`.
   Row 19i4 lets the user give `c₄`. With `c₂ < c₄ < m`, and `m` regular
   for `fE` by the two rows above, `m` is regular for every function of
@@ -17039,9 +17039,9 @@ coming from the maintainer's comment.
   `b` with `a' < b` and `c < b`, and gives `κ` equal to the identity on
   `Iic a` and on `Ici b`, with `0 < deriv κ` and `c ≤ κ y` for
   `a' ≤ y`: on `[a', b]`, `κ` can be any smooth increasing path from a
-  value at least `c` up to `b` that is flat to the identity at `b`, and
-  the present construction, which takes `b` large to keep the derivative
-  above `1 / 2`, is one case. And
+  value at least `c` up to `b` that is flat to the identity at `b`; the
+  proof interpolates between the identity and a map that is below the
+  identity near `b` (`Real.deriv_add_mul_sub_pos`). And
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel`
   takes `c₄` with `c₂ < c₄` and concludes
   `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a c₄ → ∀ t,
