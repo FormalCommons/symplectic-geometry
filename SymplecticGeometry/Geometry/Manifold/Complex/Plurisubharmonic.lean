@@ -37,6 +37,11 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
 * `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_apply_I_smul`,
   `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_apply_toEndomorphism`: at every point,
   `ω_f(v, J w) = 4 Re L_f(v, w)`, where `L_f` is the Levi form of `f`.
+* `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq`: `ω_f`
+  at `x` depends only on the Levi form of `f` at `x`.
+* `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_mul_apply_of_eq_zero`:
+  `ω_(ρ q) = ρ(x) ω_q` at a point `x` where `q` and `dq` vanish, by Tau Ceti's
+  `TauCeti.manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos`: a smooth `f` is
   strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`: at a point where `f` is strictly

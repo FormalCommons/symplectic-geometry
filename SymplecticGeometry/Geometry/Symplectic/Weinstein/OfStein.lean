@@ -53,6 +53,8 @@ complete.
   where the flat map of `ω_φ` is invertible.
 * `SymplecticGeometry.apply_dCLiouvilleField_toEndomorphism`: `ω_φ(X, J w) = dφ(w)` at such a
   point.
+* `SymplecticGeometry.dCLiouvilleField_eq_of_forall`: at a point where `φ` is strictly
+  plurisubharmonic, a vector `v` with `ω_φ(v, J w) = dφ(w)` for every `w` is the field.
 * `SymplecticGeometry.dCLiouvilleField_eq_of_eq_mul_add`: `A * φ + c₀`, for `A ≠ 0`, has the
   same Liouville field as `φ`, by Tau Ceti's `ContinuousLinearMap.inverse_smul`.
 * `SymplecticGeometry.interior_dCLiouvilleField`: `ι_X ω_φ = λ_φ` when `ω_φ` is nondegenerate,

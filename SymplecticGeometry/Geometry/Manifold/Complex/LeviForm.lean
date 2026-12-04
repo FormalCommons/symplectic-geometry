@@ -43,6 +43,9 @@ It also records three facts about the real part of the Levi form on the diagonal
   `df(v)² + df(i v)²` is added. This is Tau Ceti's Finsler lemma
   `IsCompact.eventually_exists_pos_forall_mul_norm_sq_le_mul_add` for one pair of forms.
 
+`TauCeti.manifoldLeviForm_sum` extends Tau Ceti's sum rule `TauCeti.manifoldLeviForm_add` to
+finite sums.
+
 Adding a constant to `f`, on either side, or subtracting one, does not change its Levi form:
 `TauCeti.manifoldLeviForm_add_const`, `TauCeti.manifoldLeviForm_const_add` and
 `TauCeti.manifoldLeviForm_sub_const`, read in the preferred chart from the normed-space forms
