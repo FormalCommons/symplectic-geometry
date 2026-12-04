@@ -14546,10 +14546,13 @@ joined to `φ₀`. Along the disc, the field condition forces the pulled
 back form `α = ι^* λ` to satisfy `ι_Y dα = α`. The construction makes
 `α = 0` along the whole disc, and a combination with variable weights
 of two solutions of that equation is in general not one, so the `α` of
-`φ₀` has to vanish where the new function is joined to it. Whether the book's Lemma 8.7 has this
-hypothesis was not checked here, since the book's text was not at
-hand; the building issue of row 19g checks it and, if the book has no
-such hypothesis, records the difference in `ERRATA.md`.
+`φ₀` has to vanish where the new function is joined to it. The book's
+Lemma 8.7 has this hypothesis too (#14366): on `Op K` it asks that `L`
+be `J`-orthogonal to the level sets of `φ`, which by its Definition
+2.22 includes `J(T_x L) ⊆ ker dφ` at regular points, that is
+`d^Cφ|_{TL} = 0` (its Remark 2.23 (b)); at a critical point `dφ = 0`.
+So `hφ₀J` is that hypothesis, with `O` for `Op K`, and `ERRATA.md`
+needs no entry.
 
 *Why the earlier sketch is replaced (#13829).* At a point where `φ` is
 strictly plurisubharmonic, `dCLiouvilleField φ` is fixed by
@@ -17141,7 +17144,7 @@ coming from the maintainer's comment.
   `(X, f)`. The barrier is the tail above `c''` of that of
   `IsWeinsteinHomotopy.refl hW`, since `G t ≤ c''` on `{f ≤ c''}` and
   `G t = f` above. The companion of row 19l, whose proof reads `hY` only
-  on the collar, is stated with `hY` on an open set around the collar,
+  on the collar, is stated with `hnd` and `hY` on the collar only,
   so that it serves both rows. Expected size: 250 lines.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
@@ -17414,7 +17417,7 @@ The rows.
   `apply_infiniteConcat`; for forms the library has
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
-  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
+  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The map
   lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
@@ -17423,24 +17426,26 @@ The rows.
   on `unitInterval × N`. Proof: before time `1` by
   `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
   stage, near time `1` since the map is `e` there
-  (`infiniteConcat_mem_of_le`), as in `IsSmoothFamily.infiniteConcat`.
-  120 lines.
+  (`infiniteConcat_mem_of_le`). `IsSmoothFamily.infiniteConcat` is
+  derived from it through `isSmoothFamily_iff_contMDiff` and
+  `apply_infiniteConcat`. 120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
-  `IsWeinsteinHomotopy.exists_seq`: for `h : ∀ k, IsWeinsteinHomotopy
+  `IsWeinsteinHomotopy.infiniteConcat`: for `h : ∀ k, IsWeinsteinHomotopy
   (ω k) (X k) (f k)` with each start the end of the step before, a
-  Weinstein structure `hW∞ : IsWeinsteinStructure ω∞ X∞ f∞`, the
-  stabilization `∀ K, IsCompact K → ∃ n, ∃ U ∈ 𝓝ˢ K, ∀ k ≥ n, ∀ t,
-  ∀ x ∈ U, (ω k t).val x = ω∞.val x ∧ X k t x = X∞ x ∧ f k t x = f∞ x`,
-  and barriers `c k` of `f k` with `c k j 1 = c (k + 1) j 0`, each `c k j`
-  constant for `k` beyond some index depending on `j`, and
+  Weinstein structure `hW : IsWeinsteinStructure ω∞ X∞ f∞`, the
+  stabilization `∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, ∀ t,
+  (ω k t).val y = ω∞.val y ∧ X k t y = X∞ y ∧ f k t y = f∞ y`,
+  and barriers `c k` of `f k` with `c (k + 1) j 0 = c k j 1`, each
+  `c k j t` equal to `c∞ j` for `k` beyond some index depending on `j`, and
   `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
   `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `infiniteConcat` of
   the steps (the forms by `IsSmoothFamily.infiniteConcat`, the fields
   and the functions by row 20c), with the `infiniteConcat` of the
-  barriers. The limit levels are
-  regular for `f∞`, since `f∞` is proper and equals the late functions
-  near each of its compact level sets. The end field and function of
+  barriers, ending at `c∞`, as its barrier
+  (`IsRegularBarrier.infiniteConcat`). The limit levels are
+  regular for `f∞`, since `f∞` equals the late functions
+  near each point. The end field and function of
   the limit `W ∞` are `SymplecticGeometry.eventualValue` of the fields
   and functions (`Topology/LocallyEventuallyConst.lean`), smooth by
   `IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue` and

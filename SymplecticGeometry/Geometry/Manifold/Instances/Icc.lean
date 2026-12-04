@@ -84,9 +84,10 @@ concatenation of the function applied to the families and the end (`apply_infini
 
 For `C^n` maps `a k : [0, 1] × N → N'`, `n ≤ ∞`, that meet at the seams and are, near each point
 of `N` and from some `k` on, a fixed map `e`, the infinite concatenation of the curves
-`a k (·, y)` ending at `e y` is a `C^n` map on `[0, 1] × N` (`ContMDiff.infiniteConcat`). The
-proof follows the library's `SymplecticGeometry.IsSmoothFamily.infiniteConcat` for forms: before
-time `1` the map is locally a reparametrized stage, and near time `1` it is `e`.
+`a k (·, y)` ending at `e y` is a `C^n` map on `[0, 1] × N` (`ContMDiff.infiniteConcat`). Its
+proof is local: before time `1` the map is locally a reparametrized stage, and near time `1` it
+is `e`. The library derives from it the smoothness of the infinite concatenation of families of
+forms, `SymplecticGeometry.IsSmoothFamily.infiniteConcat`.
 -/
 
 public section
