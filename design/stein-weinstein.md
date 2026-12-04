@@ -16924,7 +16924,8 @@ from `J'` on `O` by issue 19f1.
    which `J₁` is orthogonal (Tau Ceti's `compatibleAverage` of any
    smooth metric, `kahlerTwoForm` and `compatible_kahlerTwoForm`), so
    that `σ.Compatible J₁`. Tameness is open
-   (`SymplecticForm.Tames.eventually_of_continuousAt`), so `σ` tames
+   (`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`, in
+   `Geometry/Symplectic/Manifold/AlmostComplex/Tames.lean`), so `σ` tames
    `J_G` on an open `T ⊆ G '' N` containing `ρ '' (B₀ ∩ closure P₄)`.
    With `K = B₀ ∩ closure P₃`, compact, choose `δ > 0` with
    `cthickening (2 * δ) (K ×ˢ {0}) ⊆ N` and its image under `G`
