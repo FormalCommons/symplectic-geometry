@@ -10,10 +10,7 @@ public import TauCeti.Geometry.Symplectic.Liouville.Completion
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Topology.Compactness.Normed
-import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The completion of a Liouville domain is a completion in Tau Ceti's sense

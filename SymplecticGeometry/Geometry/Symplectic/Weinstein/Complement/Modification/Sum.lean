@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasih
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 
 /-!
 # The changes near finitely many zeros of `∇′s` at once

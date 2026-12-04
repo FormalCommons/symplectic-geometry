@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 import Mathlib.MeasureTheory.Integral.CircleIntegral
 import SymplecticGeometry.Analysis.Normed.Group.NormSq
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 
 /-!

@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.MorseBott
-import TauCeti.Geometry.Manifold.Morse.Bott.Intrinsic
 import TauCeti.Geometry.Manifold.Morse.Bott.ExponentialConvergence
 
 /-!

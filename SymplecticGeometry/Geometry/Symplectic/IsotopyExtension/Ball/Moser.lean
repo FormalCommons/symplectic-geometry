@@ -10,7 +10,6 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth

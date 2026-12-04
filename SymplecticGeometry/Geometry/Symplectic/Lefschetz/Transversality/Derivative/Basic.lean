@@ -6,19 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
-public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
-public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CoordRatio
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 
 /-!
 # The quotient of the two components of a pair, and its derivative

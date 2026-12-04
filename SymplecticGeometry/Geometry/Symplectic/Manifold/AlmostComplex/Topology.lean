@@ -11,8 +11,6 @@ public import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.TangentMap
 public import TauCeti.Geometry.Diffeomorphism.Topology
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Diffeomorphism.Inversion
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 /-!
 # Continuity of almost complex structures from their action on the tangent bundle

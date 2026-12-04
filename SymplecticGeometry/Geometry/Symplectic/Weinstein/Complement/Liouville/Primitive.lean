@@ -5,14 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.TwoForm.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Pullback
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap

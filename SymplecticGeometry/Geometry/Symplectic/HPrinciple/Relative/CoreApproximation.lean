@@ -5,14 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.MetricSpace.Thickening
-public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Core.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Topology
 public import SymplecticGeometry.Geometry.Symplectic.HPrinciple.FormalPrimitive
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Parametric
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Extend
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Slice
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support

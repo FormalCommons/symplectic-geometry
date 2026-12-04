@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Function
-public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ComplexProjectiveSpace
 import SymplecticGeometry.Geometry.Lie.Exponential.Units
@@ -15,7 +13,6 @@ import SymplecticGeometry.Algebra.Lie.Unitary
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Matrix.HermitianExp
 import SymplecticGeometry.Analysis.Matrix.Spectrum
-import TauCeti.LinearAlgebra.Eigenspace.Anticommute
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
 import TauCeti.Geometry.Manifold.Instances.Unitary.Special
@@ -24,10 +21,8 @@ import SymplecticGeometry.Geometry.Manifold.GroupAction.LogNorm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
-import TauCeti.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Restrict
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
 
 /-!
 # Complexified linear actions on complex projective space

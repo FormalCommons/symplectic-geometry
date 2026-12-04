@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.PatchForm
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
-import TauCeti.Geometry.Manifold.Submersion.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 /-!
 # Hamiltonian curvature, read in local coordinates

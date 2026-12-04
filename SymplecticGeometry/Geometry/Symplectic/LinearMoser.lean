@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import TauCeti.Analysis.SpecialFunctions.SmoothSegmentPath
 public import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 public import TauCeti.Geometry.Symplectic.Transport
-public import TauCeti.Topology.Algebra.Module.BilinearForm
 public import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Analysis.ODE.DysonSeries
 import SymplecticGeometry.Analysis.ODE.DysonSeries

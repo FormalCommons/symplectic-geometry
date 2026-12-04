@@ -6,10 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
-public import TauCeti.Dynamics.Flow.LevelCrossing
-public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Distribution.Horizontal
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Stable
@@ -19,9 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Analysis.Normed.MulAction
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
-import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism

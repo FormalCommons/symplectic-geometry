@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PencilMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularSet
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedZeros

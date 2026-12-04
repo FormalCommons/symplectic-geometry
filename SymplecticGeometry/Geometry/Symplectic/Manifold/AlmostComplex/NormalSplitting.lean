@@ -7,20 +7,15 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Prod
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Representative
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Dual
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Splitting
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Representative
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
-import TauCeti.Geometry.Manifold.VectorBundle.Prod
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 
 /-!
 # The symplectic splitting of the tangent bundle along a `J`-invariant submanifold

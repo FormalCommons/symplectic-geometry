@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import TauCeti.Geometry.Symplectic.Flux.Eulerian
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
 import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 

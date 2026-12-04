@@ -10,8 +10,6 @@ public import SymplecticGeometry.Topology.Sets.Strip
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.ContactType
 import Mathlib.Geometry.Manifold.Metrizable
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens

@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Matrix.EuclideanLin
-public import TauCeti.Analysis.Matrix.Normed
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
 public import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Geodesic

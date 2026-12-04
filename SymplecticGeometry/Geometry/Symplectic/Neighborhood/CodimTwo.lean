@@ -9,11 +9,10 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
-import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
@@ -274,7 +273,7 @@ theorem HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two [
   -- `s i`.
   let Ψ₀ := ψ.toPartialDiffeomorph.liftOpens hU₀ hU₁
   have hs' : IsOpen (Ψ₀.source ∩ Ψ₀ ⁻¹' s i) :=
-    Ψ₀.toOpenPartialHomeomorph.isOpen_inter_preimage (hso i hi)
+    Ψ₀.isOpen_inter_preimage (hso i hi)
   refine ⟨c, hcs, hc0, hc, i, hi, Ψ₀.restrOpen _ hs', ?_, fun q ↦ ?_,
     Ψ₀.isSymplecticMapOn_restrOpen
       (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ) hs'⟩

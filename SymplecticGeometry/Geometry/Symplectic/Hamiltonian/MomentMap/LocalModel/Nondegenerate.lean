@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Nondegenerate
 
 /-!
 # The local model's descended form is symplectic near the zero section

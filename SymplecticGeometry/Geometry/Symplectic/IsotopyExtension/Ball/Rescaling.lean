@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Analysis.Calculus.FiberRescale
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.LinearAlgebra.BilinearForm.Isometry
 

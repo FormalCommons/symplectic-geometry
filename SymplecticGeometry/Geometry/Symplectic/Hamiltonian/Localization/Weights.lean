@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.NormalForm
-public import TauCeti.Geometry.Symplectic.Hamiltonian.WeightModel.NormalForm
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.LinearAlgebra.QuadraticForm.Signature
 import SymplecticGeometry.Geometry.Manifold.GroupAction.FixedPoints
@@ -18,12 +16,10 @@ import TauCeti.Algebra.Order.BigOperators.Ring.Finset
 import TauCeti.Analysis.Fourier.AddCircle
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 import TauCeti.Data.Set.Card
-import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Invariants
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
-import TauCeti.LinearAlgebra.Complex.Determinant
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!

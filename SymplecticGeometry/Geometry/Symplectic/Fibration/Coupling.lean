@@ -6,27 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Descent
-public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Calculus
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Pow
-import SymplecticGeometry.Topology.FiberBundle.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Coupling forms: normalization and uniqueness

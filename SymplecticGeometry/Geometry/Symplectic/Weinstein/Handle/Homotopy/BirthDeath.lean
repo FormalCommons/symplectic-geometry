@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Liouvill
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Removal
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Perturbation
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete

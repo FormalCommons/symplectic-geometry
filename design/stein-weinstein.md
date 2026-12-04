@@ -16505,6 +16505,88 @@ below `b` changes the form or the field inside `{a < f < b}`, and not
 only the function as 19i3 does. Row 19's
 statement and steps stay as above until #14128 changes them.
 
+*What row 20 needs of one step, and the route of #14128 (#14209).*
+The book was not at hand for this paragraph either. The numbers
+Lemma 12.1, Corollary 12.3 and Proposition 13.12 are those that *Normal forms of
+homotopies* checked; Proposition 13.12 (i), Corollary 12.3 (iii),
+Lemma 12.7 (i) and Lemma 9.29 come from a maintainer's comment on
+#14209, and #14128 checks them against the book and records a
+difference in `ERRATA.md`.
+
+1. *The deduction of Theorem 13.9.* Over an exhaustion by regular
+   sublevels `W_k`, the homotopy on `W_k \ W_{k-1}` is fixed near the
+   lower boundary and keeps the function, but it does not keep the top:
+   there the Liouville form ends at a constant multiple `r λ`, `r > 0`
+   (Proposition 13.12 (i), through Lemma 12.1 and Corollary 12.3 (iii)).
+   Each step is then extended over the rest of the manifold with the
+   same function and the same constant above `W_k` (Lemma 12.7 (i)).
+   So the deduction is the second alternative: it needs only that every
+   compact set is fixed by all steps after some index, which holds
+   since step `k + 1` is fixed near `W_k`. With the function fixed, the
+   regular values of the original function give the barrier that
+   `IsWeinsteinHomotopy.exists_isRegularBarrier` asks for at every time.
+2. *What the statement above gives.* (b) It gives the next step's
+   hypotheses only if `ft 1 = f` near the critical points above `b`,
+   which it does not say: `K` may contain them. (c) It gives barriers
+   only for finitely many steps (*The barriers* above). (a) It does not
+   give stabilization. Nor does item 1 of #14119 alone: the bands
+   `(a_k, b_k)` of successive steps overlap, since `a_{k+1} < c_k < b_k`,
+   so a point can be pushed up into the next band at every step and
+   leave every set that later steps fix. What gives (a), (b) and (c)
+   together is the conclusion of the book: for each `t`, `ft t = κ t ∘ f`
+   for an increasing diffeomorphism `κ t` of `ℝ`, smooth in `t`, with
+   `κ 0 = id` and `κ t = id` off `(a, b)`; the structure fixed near
+   `{f ≤ a}`; and `Xt t = X`, `ωt t = r t • ω` on `{f ≥ b}` for a
+   positive `r` with `r 0 = 1`. Sublevels of every `ft t` are then
+   sublevels of `f`, so the step after `p_k` can take its `a` above
+   `ft 1 (p_k)` and fixes `{f ≤ f p_k}` for good; above `b` the critical
+   points and values of `f` are kept; and `t ↦ κ t r`, for the regular
+   values `r` of `f`, is a regular barrier, time-dependent as
+   `IsRegularBarrier` allows. The two candidates of the issue are
+   weaker in (a) for the reason just given. Since `ωt` is not fixed off a
+   compact set, `IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`
+   no longer applies to whole steps; `.trans_of_isRegularValue` and
+   `.exists_fin_of_isRegularValue` still do, with `S = Ioo a b`.
+3. *The volume bound by choices in 19h5 and 19h6.* Not from the rows as
+   designed. As `c₁` decreases to `f p`, the left side tends to the
+   volume of `{ψ' ≤ f p}` for the Kähler form of `ψ'`. This contains
+   `{f < -2 * ε}`, and on the shell and along the handle it depends on
+   second derivatives of `ψ'` that neither row bounds. A thinner
+   surrounding makes the set smaller but not its volume for that form.
+   With the top fixed only up to `r`, Stokes multiplies the right side
+   by `r ^ n`, `2 * n` the real dimension, so the necessary condition
+   holds once `r` is large. That is why the route below needs no bound.
+4. *Another integrable structure.* Reason 2 uses `J'` only through `h`,
+   which carries `{θ ≤ c₁}` to `{ψ' ≤ c₁}`. For any other `J''` for
+   which the end form and field are Stein for some `g` on a sublevel
+   inside `{f < b}`, the volume argument gives nothing: with the top
+   fixed, that sublevel has less volume than `{f < b}` for the end form
+   anyway. But no row builds such
+   a `J''`: making the fixed form `ωE` Kähler for a new integrable
+   structure near the handle is the problem of the step itself. So it is
+   not a way out.
+
+*The route: (i), in the book's form.* Row 19 delivers the conclusion of
+point 2, with the Stein sublevel `{ft 1 ≤ c}` for some `c < b`. The
+Stein structure of `θ` is pulled back by a diffeomorphism that carries
+the sublevels of `κ 1 ∘ f` to those of `θ` (Lemma 9.29), and the result
+is joined to the given structure by a homotopy with fixed function
+(Gray's theorem, Theorem 6.23, and Corollary 12.3), so *Not used*
+changes in #14128, which also gives Lemma 9.29 a row unless the library
+has it. The top is handled by a new interpolation lemma that
+replaces Lemma 12.7 (i): on a regular collar `{c' ≤ f ≤ c''}` with
+`c < c' < c'' < b` and a path of Liouville forms `λ s` whose fields are
+gradient-like for `f`, with `χ` decreasing from `1` at `c'` to `0` at
+`c''` and `C` at least the supremum of `|B s / A s|`, where
+`A s = df ∧ λ s ∧ (dλ s) ^ (n - 1)` and
+`B s = df ∧ ∂_s λ s ∧ (dλ s) ^ (n - 1)` on the collar, the forms
+`exp (C t (1 - χ ∘ f)) • λ (t χ ∘ f)` are Liouville forms that join
+`λ t` below `c'` to `exp (C t) • λ 0` above `c''`. Their `n`-th power of
+`d` is a positive multiple of `(dλ s) ^ n - n t (χ' ∘ f) (C A s - B s)`,
+which is positive as `χ' ≤ 0`, and `df` is positive on their fields by
+the same computation. Option (iii) would only move this work into row
+20 and change #13652's design, so it is not taken.
+
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
 with the list of where it agrees with what, are row 19k
 (`Weinstein/Handle/SteinGerm.lean`,
@@ -17343,8 +17425,8 @@ asks that.
   diffeomorphism of real manifolds between it and `M`, whose differential
   carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
   integrability on a union of two open sets from integrability on each,
-  which steps 7 and 9 use; the structures
-  they glue come from the library's `SmoothAlmostComplexStructure.glue`.
+  which steps 7 and 9 use; the structures step 9 glues come from the
+  library's `SmoothAlmostComplexStructure.glue` (step 7 uses the Cayley cut-off).
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
   of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.

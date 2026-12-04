@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.MeasureTheory.Integral.PolarCoord
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 

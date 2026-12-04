@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modifi
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Dbar
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.CentreDel
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Carrying a function near the slice `r = 0` of `S × ℝ` to a manifold
@@ -211,15 +212,16 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   refine ContMDiffAt.contMDiffWithinAt ?_
   by_cases hxT : x ∈ T
   · -- On the open set `T`, the function is `χ (w x).2 * g₀ (w x)`, which is smooth.
-    have hTo : IsOpen T := Ψ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm
-      (P.toOpenPartialHomeomorph.isOpen_inter_preimage_symm
+    have hTo : IsOpen T := Ψ.isOpen_inter_preimage_symm
+      (P.isOpen_inter_preimage_symm
         (isOpen_lt continuous_snd continuous_const))
     have hwT : ContMDiffOn I ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞ w T :=
       P.symm.contMDiffOn.comp (Ψ.symm.contMDiffOn.mono inter_subset_left) fun _ hx ↦ hx.2.1
     have hFT : ContMDiffOn I 𝓘(ℝ) ∞ (fun x ↦ χ (w x).2 * g₀ (w x)) T :=
       ((hχs.contMDiff.comp contMDiff_snd).comp_contMDiffOn hwT).mul
         (hg₀.comp hwT fun x hx ↦ by
-          rw [mem_preimage, mem_ofPred_eq, abs_of_pos ((hPs _).1 (P.map_target hx.2.1)).1]
+          rw [mem_preimage, mem_ofPred_eq,
+            abs_of_pos ((hPs _).1 (P.toPartialEquiv.map_target hx.2.1)).1]
           exact hx.2.2)
     refine (hFT.contMDiffAt (hTo.mem_nhds hxT)).congr_of_eventuallyEq ?_
     filter_upwards [hTo.mem_nhds hxT] with y hy using indicator_of_mem hy _

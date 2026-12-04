@@ -7,11 +7,6 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Tactic.Linarith
-import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Topology.Algebra.Order.Group
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 public import Mathlib.Topology.Sets.Opens
 
