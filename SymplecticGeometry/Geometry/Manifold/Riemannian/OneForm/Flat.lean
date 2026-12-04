@@ -27,6 +27,9 @@ linear map, not a smooth form.
 
 * `TauCeti.SmoothForm.flat`: the smooth one-form `g(X, ·)` of a smooth vector field `X`.
 * `TauCeti.SmoothForm.flat_apply`: `X♭_x(v) = g_x(X x, v)`.
+* `TauCeti.SmoothForm.flat_add`, `TauCeti.SmoothForm.flat_smul`, `TauCeti.SmoothForm.flat_zero`,
+  `TauCeti.SmoothForm.flat_neg`, `TauCeti.SmoothForm.flat_sub`: the flat is `ℝ`-linear in the
+  field.
 * `TauCeti.SmoothForm.mpullback_flat`: a map that preserves the metrics and carries `X` to `Y`
   pulls `Y♭` back to `X♭`.
 
@@ -77,6 +80,51 @@ theorem degreeOneEquiv_flat_apply (x : M) (v : TangentSpace I x) :
 /-- The flat of `X` evaluated on `X` itself is the squared length of `X`. -/
 theorem flat_apply_self (x : M) : (flat X hX).val x ![X x] = ‖X x‖ ^ 2 := by
   rw [flat_apply, real_inner_self_eq_norm_sq]
+
+section Linear
+
+variable {Y : (x : M) → TangentSpace I x}
+  {hY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M))}
+
+/-- The flat of a sum of smooth vector fields is the sum of their flats. -/
+@[simp]
+theorem flat_add {hXY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, (X + Y) x⟩ : TangentBundle I M))} :
+    flat (X + Y) hXY = flat X hX + flat Y hY :=
+  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
+    simp [inner_add_left]
+
+/-- The flat of `c • X` is `c` times the flat of `X`. -/
+@[simp]
+theorem flat_smul (c : ℝ)
+    {hcX : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, (c • X) x⟩ : TangentBundle I M))} :
+    flat (c • X) hcX = c • flat X hX :=
+  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
+    simp [real_inner_smul_left]
+
+/-- The flat of the zero vector field is the zero one-form. -/
+@[simp]
+theorem flat_zero
+    {h0 : ContMDiff I I.tangent ∞
+      (fun x ↦ (⟨x, (0 : (x : M) → TangentSpace I x) x⟩ : TangentBundle I M))} :
+    flat 0 h0 = 0 :=
+  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
+    simp
+
+/-- The flat of `-X` is minus the flat of `X`. -/
+@[simp]
+theorem flat_neg {hnX : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, (-X) x⟩ : TangentBundle I M))} :
+    flat (-X) hnX = -flat X hX :=
+  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
+    simp [inner_neg_left]
+
+/-- The flat of `X - Y` is the difference of the flats of `X` and `Y`. -/
+@[simp]
+theorem flat_sub {hXY : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, (X - Y) x⟩ : TangentBundle I M))} :
+    flat (X - Y) hXY = flat X hX - flat Y hY :=
+  degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
+    simp [inner_sub_left]
+
+end Linear
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
