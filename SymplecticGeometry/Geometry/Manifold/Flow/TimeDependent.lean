@@ -98,6 +98,8 @@ neighbourhood of `a₀` with the interval.
   integral curve of the suspension, and the suspension of a field `C^n` at a point is `C^n` there.
 * `TauCeti.isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff`: a curve solves the
   equation on a set of times if and only if its lift is an integral curve of the suspension there.
+* `TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`: for a complete suspension, the curves of
+  the flow, lifted through their clocks, are integral curves of the suspension.
 * `TauCeti.timeDependentFlowOf_eq_of_hasMFDerivWithinAt`: uniqueness of solutions on a
   preconnected set of times.
 * `TauCeti.timeDependentFlowOf_snd_eq_of_forall_snd_eq_zero`: a flow tangent to a level
@@ -272,6 +274,20 @@ theorem timeDependentFlowOf_eq_of_hasMFDerivWithinAt
     (by simp [timeDependentFlowOf_self]) ht
   exact congrArg Prod.snd heq
 
+
+/-- **The curves of a complete time-dependent flow, lifted through their clocks.** If the
+suspension of a `C¹` time-dependent vector field `X` is complete, then for every initial time `s`
+and point `x`, the curve `r ↦ (r, timeDependentFlowOf X s r x)` is an integral curve of the
+suspension of `X`, defined for all times. -/
+theorem isMIntegralCurve_prodMk_timeDependentFlowOf
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    (hc : IsCompleteVectorField (timeDependentSuspensionField X)) (s : ℝ) (x : M) :
+    IsMIntegralCurve (fun r ↦ (r, timeDependentFlowOf X s r x))
+      (timeDependentSuspensionField X) := fun _ ↦
+  hasMFDerivWithinAt_univ.1 (hasMFDerivWithinAt_prodMk_timeDependentSuspensionField
+    (hasMFDerivAt_timeDependentFlowOf hX
+      (mem_timeDependentFlowDomain.2 (hc.mem_flowDomain _ _))).hasMFDerivWithinAt)
 end Icc
 
 /-! ### Flows that keep a level of a product -/
