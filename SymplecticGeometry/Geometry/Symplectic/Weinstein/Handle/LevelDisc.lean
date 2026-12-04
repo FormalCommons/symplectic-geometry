@@ -73,7 +73,7 @@ extended radially.
   the decrease of `f` along its rays.
 * `SymplecticGeometry.IsWeinsteinStructure.range_levelDisc_subset_stableSet`: it lies in the
   stable set of `p`.
-* `SymplecticGeometry.IsWeinsteinStructure.injective_levelDisc`: it is injective when `j` is
+* `SymplecticGeometry.IsWeinsteinStructure.levelDisc_injective`: it is injective when `j` is
   injective on `ball 0 r₀`.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eq_apply_smul`,
   `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eventuallyEq`: it is `j` along rays where the
@@ -324,7 +324,6 @@ theorem levelDisc_eventuallyEq {A : ℝ} (hA : 0 < A) (hκA : EqOn κ id (Iic A)
       (by rw [hκx]; exact (lt_div_iff₀' hfc).1 h2), hκx, Real.sqrt_mul hfc.le,
       Real.sqrt_sq (norm_nonneg x), mul_div_assoc, div_self (norm_ne_zero_iff.2 hx), mul_one]
 
-
 omit hjf hjp hc hcp hκ hκ0 hκc in
 /-- Two points of the sphere of radius `ρ` of a radial core, one of which the flow moves to the
 other in nonnegative time, are equal, when `j` is injective on the core. -/
@@ -344,7 +343,7 @@ private theorem eq_of_flow_apply_eq (hjinj : InjOn j (ball 0 r₀)) {v v' : F} (
   rwa [h1, one_smul] at heq
 
 /-- **The level parametrization is injective**, when `j` is injective on `ball 0 r₀`. -/
-theorem injective_levelDisc (hjinj : InjOn j (ball 0 r₀)) :
+theorem levelDisc_injective (hjinj : InjOn j (ball 0 r₀)) :
     Function.Injective (hW.levelDisc j ρ c κ) := by
   have hl := hW.apply_levelDisc hj hjX hjf hjp ha hc hρ hρr hcp hκ hκ0 hκc
   have hnorm {x x' : F} (h : hW.levelDisc j ρ c κ x = hW.levelDisc j ρ c κ x') :
@@ -358,9 +357,9 @@ theorem injective_levelDisc (hjinj : InjOn j (ball 0 r₀)) :
       (h : hW.flow t (j v) = hW.flow t' (j v')) : v = v' := by
     rcases le_total t' t with htt | htt
     · refine hW.eq_of_flow_apply_eq hj hjX ha hρ hρr hjinj hv hv' (sub_nonneg.2 htt) ?_
-      rw [sub_eq_neg_add, Flow.map_add, h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+      rw [sub_eq_neg_add, Flow.map_add, h, Flow.map_neg_apply_map]
     · refine (hW.eq_of_flow_apply_eq hj hjX ha hρ hρr hjinj hv' hv (sub_nonneg.2 htt) ?_).symm
-      rw [sub_eq_neg_add, Flow.map_add, ← h, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+      rw [sub_eq_neg_add, Flow.map_add, ← h, Flow.map_neg_apply_map]
   intro x x' h
   have hn := hnorm h
   rcases eq_or_ne x 0 with rfl | hx
