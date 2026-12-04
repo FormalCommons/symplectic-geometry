@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Subtype.Cutoff
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Product
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 
 /-!
 # Slices of families of forms on `ℝ × M`
@@ -33,13 +34,14 @@ Finally, the file contracts forms on `ℝ × M` with the time field `∂_t = (1,
 section `SymplecticGeometry.timeField` of the tangent bundle. The contraction `ι_{∂_t} σ` of a
 smooth form (`TauCeti.SmoothForm.timeInterior`) is the library's bundled interior product
 `TauCeti.SmoothForm.interiorProduct` with it, which is linear in `σ`; it needs only a `C¹`
-manifold `M`. Tau Ceti's Cartan formula
-`TauCeti.SmoothForm.mlieDerivForm_eq_interior_mextDeriv_add` writes the time derivative of `σ`
-as `ι_{∂_t} dσ + d (ι_{∂_t} σ)`; for closed `σ`, the time derivative is the exterior derivative
-of the contraction. Since `id × f` sends `∂_t` to `∂_t`, the contraction commutes with
-pullback along `id × f`, and it vanishes on forms pulled back from `M` along the projection. For
-a one-form `Λ` that need not be closed, Tau Ceti's `TauCeti.mlieDerivForm_apply_eq_mextDeriv_add`
-gives the slices of `∂_t Λ` on vectors tangent to `M` as `dΛ (∂_t, ·) + d (Λ (∂_t))`.
+manifold `M`. The library's bundled Cartan formula
+`TauCeti.SmoothForm.lieDeriv_eq_interiorProduct_add`, at the time field, writes the time
+derivative of `σ` as `ι_{∂_t} dσ + d (ι_{∂_t} σ)`; for closed `σ`, the time derivative is the
+exterior derivative of the contraction. Since `id × f` sends `∂_t` to `∂_t`, the contraction
+commutes with pullback along `id × f`, and it vanishes on forms pulled back from `M` along the
+projection. For a one-form `Λ` that need not be closed, Tau Ceti's
+`TauCeti.mlieDerivForm_apply_eq_mextDeriv_add` gives the slices of `∂_t Λ` on vectors tangent to
+`M` as `dΛ (∂_t, ·) + d (Λ (∂_t))`.
 
 Last, the restriction of a form on `ℝ × M` to `J × M`, for an open set `J` of times, has the
 same time derivative at each time of `J`. It is read on `ℝ × M` through a map `ℝ → J` which is
@@ -183,21 +185,17 @@ variable [IsManifold I 2 M]
 form `σ` on `ℝ × M` is `ι_{∂_t} dσ + d (ι_{∂_t} σ)`. -/
 theorem timeDeriv_eq_timeInterior_mextDerivₗ_add
     (σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)) :
-    σ.timeDeriv = (mextDerivₗ _ (k + 1) σ).timeInterior + mextDerivₗ _ k σ.timeInterior := by
-  refine Subtype.ext ?_
-  rw [coe_timeDeriv, Submodule.coe_add, coe_timeInterior, mextDerivₗ_apply, mextDerivₗ_apply,
-    coe_timeInterior]
-  exact mlieDerivForm_eq_interior_mextDeriv_add
-    (SymplecticGeometry.contMDiff_timeField.mdifferentiable (by simp))
+    σ.timeDeriv = (mextDerivₗ _ (k + 1) σ).timeInterior + mextDerivₗ _ k σ.timeInterior :=
+  (Subtype.ext (by rw [coe_timeDeriv, coe_lieDeriv, SymplecticGeometry.coe_timeField])).trans
+    (lieDeriv_eq_interiorProduct_add SymplecticGeometry.timeField σ)
 
 /-- **Cartan's formula for the time field, on closed forms.** For a closed form `σ` on `ℝ × M`,
 the exterior derivative of `ι_{∂_t} σ` is the time derivative `∂_t σ = L_{∂_t} σ`. -/
 theorem mextDerivₗ_timeInterior {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)}
     (hσ : σ.IsClosed) :
     mextDerivₗ (𝓘(ℝ, ℝ).prod I) k σ.timeInterior = σ.timeDeriv := by
-  have hdσ : mextDerivₗ _ (k + 1) σ = 0 :=
-    Subtype.ext ((mextDerivₗ_apply _ _ σ).trans ((isClosed_def σ).1 hσ))
-  rw [timeDeriv_eq_timeInterior_mextDerivₗ_add, hdσ, timeInterior_zero, zero_add]
+  rw [timeDeriv_eq_timeInterior_mextDerivₗ_add, (isClosed_iff_mextDerivₗ_eq_zero σ).1 hσ,
+    timeInterior_zero, zero_add]
 
 /-- For a closed form `σ` on `ℝ × M`, the slice at time `t` of the time derivative
 `L_{∂_t} σ` is the exterior derivative of the slice of `ι_{∂_t} σ`:
