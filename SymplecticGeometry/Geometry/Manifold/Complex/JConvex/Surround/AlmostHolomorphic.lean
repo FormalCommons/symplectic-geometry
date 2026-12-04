@@ -26,7 +26,7 @@ For a finite type `ι'`, write a point `z` of `EuclideanSpace ℂ ι'` as `x + i
 `y` in `EuclideanSpace ℝ ι'` the two components of Tau Ceti's
 `TauCeti.complexEuclideanEquivRealProd ι' z`, and call `z` real when `y = 0`. This file shows
 that a map whose conjugate Wirtinger derivative is `O(‖y‖ ^ N)` and which vanishes at the real
-points vanishes there to order `N`, and builds from the truncated Taylor extensions of
+points vanishes there to order `N + 1`, and builds from the truncated Taylor extensions of
 `SymplecticGeometry.Analysis.Complex.TaylorExtension` the local changes of coordinates that make
 a smooth map almost holomorphic along the real points.
 
