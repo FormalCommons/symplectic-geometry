@@ -21,7 +21,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Analysis.Normed.Module.TotallyReal
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
 
@@ -121,8 +121,8 @@ since `ρ` is injective. There `J₁' = J₁`.
   `J₁'` is integrable on every open set inside `interior {κ = 1} ∪ (U \ Z₁)`.
 * `SymplecticGeometry.isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl`:
   the image of `V × {0}` under `dG` is maximal totally real for `J_G`.
-* `SymplecticGeometry.exists_isIntegrable_isMaximalTotallyReal_range_cayleyCutoff`: the
-  structure `J₁'`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
+* `SymplecticGeometry.exists_tames_isIntegrable_isMaximalTotallyReal_range`: a structure
+  `J₁'` tamed by `σ`, equal to `J₁` off a compact set `Z₁` inside a given neighbourhood of the
   image of the compact set over `P`, integrable near the disc and off `Z₁` where `J₁` is, and for
   which the disc is maximal totally real.
 
@@ -281,9 +281,7 @@ theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
     (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
         (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
   obtain ⟨u, rfl⟩ : ∃ u, fderiv ℝ G p u = v := by
-    obtain ⟨u, hu⟩ := (G.isInvertible_mfderiv (by simp) hp).surjective v
-    exact ⟨u, (mvfderiv_eq_fderiv_apply _ _ _).symm.trans
-      ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).trans hu)⟩
+    exact (G.isInvertible_fderiv (by simp) hp).surjective v
   rw [pushforwardEndomorphism_subtypeRestr_symm_product_fderiv_apply G S hS hp hpS,
     AlmostComplexStructure.product_apply, hG, hJ]
 
@@ -389,22 +387,12 @@ theorem isMaximalTotallyReal_pushforwardProductPiecewise_range_fderiv_comp_inl
   obtain ⟨y, hyS⟩ := y
   dsimp only at hy
   subst hy
-  have hd : (mfderiv 𝓘(ℝ, V × V) 𝓘(ℝ, W) G p : V × V → W) = fderiv ℝ G p := funext fun u ↦
-    (mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans (mvfderiv_eq_fderiv_apply _ _ _)
-  have hbij : Bijective (fderiv ℝ G p) := by
-    rw [← hd]
-    exact (G.isInvertible_mfderiv (by simp) hp).bijective
-  set e := LinearEquiv.ofBijective (fderiv ℝ G p).toLinearMap hbij
+  set e := LinearEquiv.ofBijective (fderiv ℝ G p).toLinearMap
+    (G.isInvertible_fderiv (by simp) hp).bijective
   have hrange : LinearMap.range ((fderiv ℝ G p).comp (ContinuousLinearMap.inl ℝ V V)).toLinearMap =
-      ((⊤ : Submodule ℝ V).prod ⊥).map e.toLinearMap := by
-    ext w
-    constructor
-    · rintro ⟨v, rfl⟩
-      exact ⟨(v, 0), ⟨trivial, (Submodule.mem_bot ℝ).2 rfl⟩, rfl⟩
-    · rintro ⟨u, ⟨-, hu⟩, rfl⟩
-      refine ⟨u.1, ?_⟩
-      conv_rhs => rw [← Prod.mk.eta (p := u), (Submodule.mem_bot ℝ).1 hu]
-      rfl
+      ((⊤ : Submodule ℝ V).prod ⊥).map (fderiv ℝ G p).toLinearMap := by
+    rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.coe_inl, LinearMap.range_comp,
+      ← Submodule.map_top, Submodule.map_inl]
   have key : IsMaximalTotallyReal (pushforwardProductPiecewise G S hS J₁ ⟨G p, hyS⟩).toLinearMap
       (((⊤ : Submodule ℝ V).prod ⊥).map e.toLinearMap) := by
     refine (e.isMaximalTotallyReal_map_iff ?_).2
@@ -543,11 +531,8 @@ Suppose that, at each `x ∈ X`, `ρ' x` is the restriction of `dG_(x, 0)` to `V
 `ρ x ∈ U`. Then, for every open set `O ⊇ ρ '' K`, there are a smooth almost complex structure
 `J₁'` on `S` tamed by `σ`, a compact set `Z₁` with `Z₁ ⊆ O` off which `J₁' = J₁`, and an open set
 `O₁ ⊇ U \ Z₁` on which `J₁'` is integrable, such that `ρ x ∈ O₁` and the image of `ρ' x` is
-maximal totally real for `J₁'` at each `x ∈ X`.
-
-The structure `J₁'` is the Cayley cut-off from `J₁` towards `J_G`, with a weight that is `1`
-near `ρ '' K`, and `Z₁` the set of the points over `P` in the support of the weight. -/
-theorem exists_isIntegrable_isMaximalTotallyReal_range_cayleyCutoff
+maximal totally real for `J₁'` at each `x ∈ X`. -/
+theorem exists_tames_isIntegrable_isMaximalTotallyReal_range
     (hσ : σ.Compatible J₁) {J : W → W →L[ℝ] W} (hJ₁ : ∀ (y : S) (v : W), J₁ y v = J y v)
     {P Q : Set V} (hP : IsClosed P) (hQ : IsOpen Q)
     (hG : ∀ p ∈ G.source, G p ∈ S → p.1 ∉ P →
@@ -571,6 +556,8 @@ theorem exists_isIntegrable_isMaximalTotallyReal_range_cayleyCutoff
       ∀ x (hx : x ∈ X), (⟨ρ x, hBS x (hXB hx)⟩ : S) ∈ O₁ ∧
         IsMaximalTotallyReal (J₁'.almostComplexStructureAt ⟨ρ x, hBS x (hXB hx)⟩).toLinearMap
           (LinearMap.range (ρ' x).toLinearMap) := by
+  -- `J₁'` is the Cayley cut-off from `J₁` towards `J_G`, with a weight `κ` that is `1` near
+  -- `ρ '' K`, and `Z₁` is the set of the points over `P` in the support of `κ`.
   rcases isEmpty_or_nonempty S with hS | hS
   · exact ⟨J₁, ∅, U, hσ.tames, isCompact_empty, by simp, fun _ _ ↦ rfl, by simp, hU,
       fun x hx ↦ (IsEmpty.false (⟨ρ x, hBS x (hXB hx)⟩ : S)).elim⟩

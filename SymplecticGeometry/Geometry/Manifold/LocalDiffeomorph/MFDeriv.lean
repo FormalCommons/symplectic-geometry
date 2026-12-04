@@ -69,6 +69,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   inverse.
 * `OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`: two vector fields whose
   readings in such a chart agree near `e p` agree near `p`.
+* `PartialDiffeomorph.isInvertible_fderiv`: a partial diffeomorphism between normed spaces has
+  invertible derivative at each point of its source.
 * `PartialDiffeomorph.mvfderiv_apply_mfderiv_symm_apply`: for `Φ` into a normed space and `w` in
   its target, `dΦ_{Φ⁻¹ w} ∘ d(Φ⁻¹)_w` is the identity, with `dΦ` read as a map into the space.
 * `PartialDiffeomorph.mfderiv_symm_apply_mvfderiv_apply`: for `Φ` into a normed space and `x` in
@@ -183,6 +185,19 @@ theorem toContinuousLinearMap_mfderivSymmEquiv_symm (Φ : PartialDiffeomorph I J
   (rfl)
 
 end MFDerivSymmEquiv
+
+section NormedSpace
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- The derivative of a partial diffeomorphism of nonzero regularity between normed spaces is
+invertible at each point of its source. -/
+theorem isInvertible_fderiv (Φ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, F) E F n) (hn : n ≠ 0) {x : E}
+    (hx : x ∈ Φ.source) : (fderiv 𝕜 Φ x).IsInvertible := by
+  have := Φ.isInvertible_mfderiv hn hx
+  rwa [mfderiv_eq_fderiv] at this
+
+end NormedSpace
 
 section CompSymm
 
