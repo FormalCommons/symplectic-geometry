@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Associated.TrivializationOfSection
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
