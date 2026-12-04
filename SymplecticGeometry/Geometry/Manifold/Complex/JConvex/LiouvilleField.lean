@@ -49,35 +49,10 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
-open TauCeti TauCeti.SmoothAlmostComplexStructure
+open TauCeti
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
-
-omit [IsManifold 𝓘(ℂ, E) ∞ M] in
-/-- Each term `ρ q` of the sum, with `q` vanishing to first order at `x` wherever `ρ` does not
-vanish near `x`, has Levi form `ρ(x) L_q` and differential `0` at `x`. -/
-private theorem manifoldLeviForm_mul_eq_and_mvfderiv_eq_zero {ρ q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
-    (hq : x ∈ tsupport ρ → q x = 0 ∧ mvfderiv 𝓘(ℝ, E) q x = 0) :
-    manifoldLeviForm E (ρ * q) x = (ρ x : ℂ) • manifoldLeviForm E q x ∧
-      mvfderiv 𝓘(ℝ, E) (ρ * q) x = 0 := by
-  rw [ContMDiffMap.coe_mul]
-  by_cases hx : x ∈ tsupport ρ
-  · obtain ⟨h₀, h₁⟩ := hq hx
-    refine ⟨manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero
-      (ρ.contMDiff.contMDiffAt.of_le (by simp)) (q.contMDiff.contMDiffAt.of_le (by simp)) h₀ h₁,
-      ?_⟩
-    rw [mvfderiv_mul (ρ.contMDiff.mdifferentiableAt (by simp))
-      (q.contMDiff.mdifferentiableAt (by simp)), h₀, h₁, smul_zero, zero_smul, add_zero]
-  · -- Off the support of `ρ`, the product vanishes near `x`.
-    have hev : (ρ * q : M → ℝ) =ᶠ[𝓝 x] fun _ ↦ 0 := by
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
-      simp [hy]
-    rw [manifoldLeviForm_congr_of_eventuallyEq hev, manifoldLeviForm_const, hev.mvfderiv_eq,
-      mvfderiv_const, image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
-    exact ⟨rfl, rfl⟩
-
-variable [FiniteDimensional ℂ E]
 
 /-- **The Liouville field of a sum that changes only to second order.** Let `ρᵢ` be smooth
 weights with `ρᵢ(x) ≥ 0` and `∑ ρᵢ(x) ≤ 1`, and `qᵢ` smooth functions that vanish with their
@@ -97,7 +72,23 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
       dCLiouvilleField (φ₁ + ∑ i ∈ s, ρ i * q i) x = v := by
   have hC (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x :=
     f.contMDiff.contMDiffAt.of_le (by simp)
-  have hterm (i : α) (hi : i ∈ s) := manifoldLeviForm_mul_eq_and_mvfderiv_eq_zero (hq i hi)
+  -- Each term `ρᵢ qᵢ` has Levi form `ρᵢ(x) L_qᵢ` and differential `0` at `x`.
+  have hterm (i : α) (hi : i ∈ s) :
+      manifoldLeviForm E (ρ i * q i) x = (ρ i x : ℂ) • manifoldLeviForm E (q i) x ∧
+        mvfderiv 𝓘(ℝ, E) (ρ i * q i) x = 0 := by
+    rw [ContMDiffMap.coe_mul]
+    by_cases hx : x ∈ tsupport (ρ i)
+    · obtain ⟨h₀, h₁⟩ := hq i hi hx
+      refine ⟨manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero (hC _) (hC _) h₀ h₁, ?_⟩
+      rw [mvfderiv_mul ((ρ i).contMDiff.mdifferentiableAt (by simp))
+        ((q i).contMDiff.mdifferentiableAt (by simp)), h₀, h₁, smul_zero, zero_smul, add_zero]
+    · -- Off the support of `ρᵢ`, the product vanishes near `x`.
+      have hev : (ρ i * q i : M → ℝ) =ᶠ[𝓝 x] fun _ ↦ 0 := by
+        filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
+        simp [hy]
+      rw [manifoldLeviForm_congr_of_eventuallyEq hev, manifoldLeviForm_const, hev.mvfderiv_eq,
+        mvfderiv_const, image_eq_zero_of_notMem_tsupport hx, Complex.ofReal_zero, zero_smul]
+      exact ⟨rfl, rfl⟩
   -- The Levi form of the sum is the convex combination of those of the pieces.
   have hre (a b : E) : (manifoldLeviForm E (φ₁ + ∑ i ∈ s, ρ i * q i) x a b).re =
       (1 - ∑ i ∈ s, ρ i x) * (manifoldLeviForm E φ₁ x a b).re +
