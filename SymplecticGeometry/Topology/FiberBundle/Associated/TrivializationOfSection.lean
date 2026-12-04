@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The trivialization of an associated bundle given by a local section
@@ -108,8 +109,7 @@ noncomputable def trivializationOfSection : Trivialization F (π F (AssociatedBu
       continuous_snd.continuousAt.comp
         (eA.continuousAt (eA.mem_source.2 (by simpa [eA] using hb₀)))
     refine (hg.inv.smul hA).congr_of_eventuallyEq ?_
-    filter_upwards [hπ.continuousAt
-      (FiberBundle.eventually_mem_baseSet_trivializationAt G P y₀.proj)] with y hy
+    filter_upwards [hπ.continuousAt.eventually_mem_baseSet_trivializationAt G P] with y hy
     exact ofBijective_mk_symm_eq_inv_smul hy _ _
   continuousOn_invFun := ContinuousOn.totalSpaceMk_associatedBundleMk (f := Prod.fst)
     (p := fun x ↦ σ x.1) (hσ.comp continuousOn_fst fun _ hx ↦ hx.1) continuousOn_snd

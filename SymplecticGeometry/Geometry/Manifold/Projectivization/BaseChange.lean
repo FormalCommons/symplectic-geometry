@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.Pi
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
@@ -22,7 +23,7 @@ the underlying real manifolds.
 
 * `Projectivization.puncturedSpaceOfReal n` is the inclusion `x ↦ (xᵢ : ℂ)ᵢ` of the nonzero
   real vectors into the nonzero complex vectors, the map `TauCeti.puncturedSpace.map` of the
-  real linear inclusion `ℝⁿ⁺¹ → ℂⁿ⁺¹`. It is smooth
+  real linear inclusion `Complex.piOfRealCLM : ℝⁿ⁺¹ → ℂⁿ⁺¹`. It is smooth
   (`contMDiff_puncturedSpaceOfReal`), its derivative is again the inclusion of real vectors
   (`mfderiv_puncturedSpaceOfReal_apply`), and it lifts the change of field:
   `ofRealHom.mapProjective (mkNonzero ℝ n x) = mkNonzero ℂ n (puncturedSpaceOfReal n x)`
@@ -75,13 +76,11 @@ variable (n : ℕ)
 map of punctured spaces induced by the injective real linear map `x ↦ (xᵢ : ℂ)ᵢ`. -/
 noncomputable def puncturedSpaceOfReal :
     puncturedSpace (Fin (n + 1) → ℝ) → puncturedSpace (Fin (n + 1) → ℂ) :=
-  puncturedSpace.map (ContinuousLinearMap.piMap fun _ : Fin (n + 1) ↦ Complex.ofRealCLM)
-    (by exact Injective.piMap fun _ ↦ Complex.ofReal_injective)
+  puncturedSpace.map (Complex.piOfRealCLM (Fin (n + 1))) Complex.piOfRealCLM_injective
 
 theorem puncturedSpaceOfReal_def :
     puncturedSpaceOfReal n =
-      puncturedSpace.map (ContinuousLinearMap.piMap fun _ : Fin (n + 1) ↦ Complex.ofRealCLM)
-        (by exact Injective.piMap fun _ ↦ Complex.ofReal_injective) :=
+      puncturedSpace.map (Complex.piOfRealCLM (Fin (n + 1))) Complex.piOfRealCLM_injective :=
   (rfl)
 
 variable {n}
@@ -105,7 +104,7 @@ real vectors into complex ones. -/
 theorem mfderiv_puncturedSpaceOfReal_apply (x : puncturedSpace (Fin (n + 1) → ℝ))
     (v : TangentSpace 𝓘(ℝ, Fin (n + 1) → ℝ) x) :
     mfderiv 𝓘(ℝ, Fin (n + 1) → ℝ) 𝓘(ℝ, Fin (n + 1) → ℂ) (puncturedSpaceOfReal n) x v =
-      (ContinuousLinearMap.piMap fun _ : Fin (n + 1) ↦ Complex.ofRealCLM) v := by
+      Complex.piOfRealCLM (Fin (n + 1)) v := by
   rw [puncturedSpaceOfReal_def, puncturedSpace.mfderiv_map_apply]
 
 /-- Changing the field of the line through a real vector `x` gives the complex line through `x`. -/
@@ -144,10 +143,9 @@ theorem isSmoothEmbedding_mapProjective_ofReal :
       have h₂ := ker_mfderiv_mkNonzero (𝕜 := ℝ) x
       rw [h₂]
       refine Iff.trans ?_ (Complex.ofReal_mem_span_singleton_iff _ v)
-      have h := SetLike.ext_iff.1 h₁
-        ((ContinuousLinearMap.piMap fun _ : Fin (n + 1) ↦ Complex.ofRealCLM) v)
+      have h := SetLike.ext_iff.1 h₁ (Complex.piOfRealCLM (Fin (n + 1)) v)
       rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-        mfderiv_puncturedSpaceOfReal_apply]
+        mfderiv_puncturedSpaceOfReal_apply, ← Complex.piOfRealCLM_apply (v : Fin (n + 1) → ℝ)]
       -- Membership in `restrictScalars ℝ` is membership in the complex line, and the tangent
       -- spaces are the model spaces.
       rwa [coe_puncturedSpaceOfReal] at h

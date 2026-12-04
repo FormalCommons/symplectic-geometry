@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.FiberBundle.Associated.TrivializationO
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
+import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The smooth trivialization of an associated bundle given by a smooth local section
@@ -93,8 +94,8 @@ theorem contMDiffOn_trivializationOfSection [LieGroup IG n G]
   have hsnd : ContMDiffAt (IB.prod IF) IF n
       (fun x ↦ (trivializationOfSection σ hU hσ (h.symm x)).2) x₀ := by
     refine (hg.inv.smul hA).congr_of_eventuallyEq ?_
-    filter_upwards [(hproj x₀).continuousAt
-      (FiberBundle.eventually_mem_baseSet_trivializationAt G P b₀)] with x hx
+    filter_upwards [(hproj x₀).continuousAt.eventually_mem_baseSet_trivializationAt G P]
+      with x hx
     exact trivializationOfSection_snd_eq_inv_smul σ hU hσ hx
   refine (((hproj x₀).prodMk hsnd).congr_of_eventuallyEq (.of_forall fun x ↦ ?_)).contMDiffWithinAt
   rw [Trivialization.compHomeomorph_apply]
