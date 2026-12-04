@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 public import Mathlib.Analysis.Complex.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
@@ -63,13 +64,11 @@ private theorem pos_add_normalHessian_of_eq_zero {ω₁ : E →L[ℝ] E →L[ℝ
   set w₀ := n (Complex.I • v)
   have hII (a : E) : Complex.I • Complex.I • a = -a := by
     rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  rw [normalHessian_zero_one_apply_self, normalHessian_zero_one_apply_self] at hA0
-  have h₁ := sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
-    (le_antisymm (by nlinarith [sq_nonneg ‖n (Complex.I • a) - (⟪w₀, n (Complex.I • a)⟫ /
-      ‖w₀‖ ^ 2) • w₀‖]) (sq_nonneg _))))
-  have h₂ := sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
-    (le_antisymm (by nlinarith [sq_nonneg ‖n a - (⟪w₀, n a⟫ / ‖w₀‖ ^ 2) • w₀‖])
-      (sq_nonneg _))))
+  rw [normalHessian_zero_one_apply_self, normalHessian_zero_one_apply_self,
+    add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)] at hA0
+  obtain ⟨h₂, h₁⟩ : n a = (⟪w₀, n a⟫ / ‖w₀‖ ^ 2) • w₀ ∧
+      n (Complex.I • a) = (⟪w₀, n (Complex.I • a)⟫ / ‖w₀‖ ^ 2) • w₀ := by
+    simpa [sub_eq_zero] using hA0
   set s := ⟪w₀, n a⟫ / ‖w₀‖ ^ 2
   set t := ⟪w₀, n (Complex.I • a)⟫ / ‖w₀‖ ^ 2
   -- `a = t v + s i v`.
@@ -140,25 +139,15 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian [FiniteDimensional ℝ
   have hQ (γ' : X → G →L[ℝ] ℝ) (hγ' : ContinuousOn γ' K) (R : ℝ) :
       ContinuousOn (fun x ↦ normalHessian (w₀ x) (γ' x) R) K :=
     (contDiffOn_normalHessian (n := 0) R).continuousOn.comp (hw.prodMk hγ') fun x hx ↦ hw₀0 hx
-  -- The form `(a, a') ↦ Q (f a) (f a')` depends continuously on `(Q, f)`.
-  have continuousOn_pullback {Q : X → G →L[ℝ] G →L[ℝ] ℝ} {f : X → E →L[ℝ] G}
-      (hQ : ContinuousOn Q K) (hf : ContinuousOn f K) :
-      ContinuousOn (fun x ↦ ((ContinuousLinearMap.compL ℝ E G ℝ).flip (f x)).comp
-        ((Q x).comp (f x))) K :=
-    (((ContinuousLinearMap.compL ℝ E G ℝ).flip.continuous.comp_continuousOn hf)).clm_comp
-      (hQ.clm_comp hf)
   have hnJ : ContinuousOn (fun x ↦ (n x).comp J) K := hn.clm_comp continuousOn_const
   -- The term in `R`, and the rest.
   let A : X → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦
-    ((ContinuousLinearMap.compL ℝ E G ℝ).flip (n x)).comp ((normalHessian (w₀ x) 0 1).comp (n x)) +
-    ((ContinuousLinearMap.compL ℝ E G ℝ).flip ((n x).comp J)).comp
-      ((normalHessian (w₀ x) 0 1).comp ((n x).comp J))
+    (normalHessian (w₀ x) 0 1).bilinearComp (n x) (n x) +
+      (normalHessian (w₀ x) 0 1).bilinearComp ((n x).comp J) ((n x).comp J)
   let B : X → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦
     ((ContinuousLinearMap.compL ℝ E E ℝ).flip J).comp (ω₁ x) +
-    ((ContinuousLinearMap.compL ℝ E G ℝ).flip (n x)).comp
-      ((normalHessian (w₀ x) (γ x) 0).comp (n x)) +
-    ((ContinuousLinearMap.compL ℝ E G ℝ).flip ((n x).comp J)).comp
-      ((normalHessian (w₀ x) (γ x) 0).comp ((n x).comp J))
+    (normalHessian (w₀ x) (γ x) 0).bilinearComp (n x) (n x) +
+    (normalHessian (w₀ x) (γ x) 0).bilinearComp ((n x).comp J) ((n x).comp J)
   have hA (x : X) (a : E) : A x a a =
       normalHessian (w₀ x) 0 1 (n x a) (n x a) +
         normalHessian (w₀ x) 0 1 (n x (Complex.I • a)) (n x (Complex.I • a)) := by
@@ -168,13 +157,13 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian [FiniteDimensional ℝ
         normalHessian (w₀ x) (γ x) 0 (n x (Complex.I • a)) (n x (Complex.I • a)) := by
     simp [B, hJ]
   have hAc : ContinuousOn A K :=
-    (continuousOn_pullback (hQ _ continuousOn_const 1) hn).add
-      (continuousOn_pullback (hQ _ continuousOn_const 1) hnJ)
+    ((hQ _ continuousOn_const 1).clm_bilinearComp hn hn).add
+      ((hQ _ continuousOn_const 1).clm_bilinearComp hnJ hnJ)
   have hBc : ContinuousOn B K :=
     (((ContinuousLinearMap.compL ℝ E E ℝ).flip.continuous.comp_continuousOn
       continuousOn_const).clm_comp hω |>.add
-      (continuousOn_pullback (hQ _ hγ 0) hn)).add
-      (continuousOn_pullback (hQ _ hγ 0) hnJ)
+      ((hQ _ hγ 0).clm_bilinearComp hn hn)).add
+      ((hQ _ hγ 0).clm_bilinearComp hnJ hnJ)
   have hA₀ (x : X) (a : E) : 0 ≤ A x a a := by
     rw [hA, normalHessian_zero_one_apply_self, normalHessian_zero_one_apply_self]
     positivity

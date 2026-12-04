@@ -29,6 +29,8 @@ is as convex as wanted in the other normal directions.
 * `SymplecticGeometry.normalHessian_apply`: its value on two vectors;
 * `SymplecticGeometry.normalHessian_comm`: it is symmetric;
 * `SymplecticGeometry.normalHessian_apply_left`: its row at `w₀ ≠ 0` is `γ`;
+* `SymplecticGeometry.normalHessian_apply_of_inner_eq_zero`: on `(ℝ ∙ w₀)ᗮ` it is `R` times the
+  inner product;
 * `SymplecticGeometry.normalHessian_eq_add_smul`: it is affine in `R`, the coefficient of `R`
   being `normalHessian w₀ 0 1`, which is `⟪P z, P z'⟫` by
   `SymplecticGeometry.normalHessian_zero_one_apply`;
@@ -97,6 +99,11 @@ theorem normalHessian_apply_left {w₀ : G} (hw₀ : w₀ ≠ 0) (γ : G →L[�
 theorem normalHessian_apply_right {w₀ : G} (hw₀ : w₀ ≠ 0) (γ : G →L[ℝ] ℝ) (R : ℝ) (z : G) :
     normalHessian w₀ γ R z w₀ = γ z := by
   rw [normalHessian_comm, normalHessian_apply_left hw₀]
+
+/-- On vectors orthogonal to `w₀`, `normalHessian w₀ γ R` is `R` times the inner product. -/
+theorem normalHessian_apply_of_inner_eq_zero {w₀ z z' : G} (γ : G →L[ℝ] ℝ) (R : ℝ)
+    (hz : ⟪w₀, z⟫ = 0) (hz' : ⟪w₀, z'⟫ = 0) : normalHessian w₀ γ R z z' = R * ⟪z, z'⟫ := by
+  simp [normalHessian_apply, hz, hz']
 
 /-- `normalHessian w₀ γ R` is affine in `R`. -/
 theorem normalHessian_eq_add_smul (w₀ : G) (γ : G →L[ℝ] ℝ) (R : ℝ) :

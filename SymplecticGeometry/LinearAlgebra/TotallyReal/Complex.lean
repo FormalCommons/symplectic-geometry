@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.TotallyReal.Complex
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 
 /-!
 # Totally real subspaces of a complex space
@@ -42,9 +43,8 @@ omit [Module.Finite ℂ E] in
 `i • v ∈ L`, is zero. -/
 theorem eq_zero_of_mem_of_I_smul_mem
     (hL : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ) L) {v : E}
-    (hv : v ∈ L) (hIv : Complex.I • v ∈ L) : v = 0 := by
-  have h : Complex.I • v = 0 := Submodule.disjoint_def.1 hL.disjoint _ hIv ⟨v, hv, by simp⟩
-  simpa [Complex.I_ne_zero] using h
+    (hv : v ∈ L) (hIv : Complex.I • v ∈ L) : v = 0 :=
+  (smul_eq_zero.1 (hL.apply_eq_zero_of_mem_of_apply_mem hv hIv)).resolve_left Complex.I_ne_zero
 
 /-- A real subspace `L` of a finite-dimensional complex space `E` that is totally real for
 multiplication by `i` has `dim_ℝ L ≤ dim_ℂ E`. -/
