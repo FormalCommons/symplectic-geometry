@@ -16021,10 +16021,10 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   closed subspaces of forms of type `(0,1)` and `(0,2)` (Tau Ceti's
   `ContinuousAlternatingMap.IsOfType` at each point) in the `TauCeti.LpSection` of
   complex-valued `1`- and `2`-forms, with the Hermitian metric that `g`
-  gives. `weakDbar g Ω ψ₁ ψ₂` from functions to `(0,1)`-forms and
-  `weakDbarOne g Ω ψ₂ ψ₃` from `(0,1)`- to `(0,2)`-forms are the
-  maximal operators: `T u = f` when, in every holomorphic chart of the
-  atlas, the reading of `u` has weak `∂̄` equal to the reading of `f`,
+  gives. `weakDbar E Ω ψ₁ ψ₂` from functions to `(0,1)`-forms and
+  `weakDbarOne E Ω ψ₂ ψ₃` from `(0,1)`- to `(0,2)`-forms are the
+  maximal operators: `T u = f` when, in the preferred chart at every
+  point, the reading of `u` has weak `∂̄` equal to the reading of `f`,
   against smooth test functions compactly supported in the chart's image
   of `Ω`, for Lebesgue measure. API: `mem_graph_weakDbar_iff`,
   `isClosed_weakDbar` (convergence in `μ_ψ` gives convergence in `L¹` on
@@ -16034,8 +16034,9 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   (a function smooth on a neighbourhood of `closure Ω`, with `Ω`
   relatively compact, is in the domain with its classical `∂̄`), the same
   for `weakDbarOne`, and `weakDbarOne_weakDbar` (the range of `weakDbar`
-  lies in the kernel of `weakDbarOne`, from Tau Ceti's `∂̄² = 0` on test
-  forms). Expected size: 450 lines.
+  lies in the kernel of `weakDbarOne`, from the symmetry of the second
+  conjugate Wirtinger derivatives of test functions). Expected size: 450
+  lines.
 
 - `Geometry/Manifold/Complex/Dbar/BasicEstimate.lean` (issue 19e3): the
   basic estimate. For `L ⊆ M` compact and `ρ` smooth and strictly
@@ -16046,7 +16047,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`
   of Hörmander's density lemma,
   `∫ (a t - A + a λ_χ - C ‖dσ‖_g ^ 2) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
-  for `T = weakDbar g Ω φ₁ φ₂` and `S = weakDbarOne g Ω φ₂ φ₃`. Here
+  for `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`. Here
   `λ_χ x ≥ 0` is the least value of `(manifoldLeviForm χ x v v).re` over
   `g.inner x v v = 1`: the Levi form of `χ` stays on the left, since
   it is what absorbs `‖dσ‖_g ^ 2`, which 19e4 needs unbounded on `Ω`.

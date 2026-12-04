@@ -11,17 +11,19 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
+import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import Mathlib.LinearAlgebra.LinearPMap
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 
 /-!
-# Weighted `L²` spaces of functions and `(0,q)`-forms on an open set
+# Weighted `L²` spaces and the weak `∂̄` on an open set
 
 This file sets up the Hilbert spaces on which the weak `∂̄` operator of `L²` theory acts, on an
 open set `Ω` of a manifold with a measure `μ` (on a complex manifold, the Riemannian volume of a
@@ -46,10 +48,46 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   A compactly supported smooth form of type `(p,q)` has its class there
   (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`).
 
+On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
+`TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
+linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ₂`, `ψ₃`:
+
+* `SymplecticGeometry.weakDbar E Ω ψ₁ ψ₂` from functions to `(0,1)`-forms and
+  `SymplecticGeometry.weakDbarOne E Ω ψ₂ ψ₃` from `(0,1)`- to `(0,2)`-forms are the maximal
+  operators of distribution theory. Their graphs (`SymplecticGeometry.mem_graph_weakDbar_iff`,
+  `SymplecticGeometry.mem_graph_weakDbarOne_iff`) consist of the pairs whose readings in every
+  preferred chart `φ = extChartAt 𝓘(ℝ, E) x`, through the pullback by `φ.symm`, are locally
+  integrable for Haar measure on the chart image `D` of `Ω` and satisfy the weak equations
+  `∫_D u ∂̄θ(v) = -∫_D f(v) θ` (`SymplecticGeometry.HasWeakDbarOn`) and
+  `∫_D (f(w) ∂̄θ(v) - f(v) ∂̄θ(w)) = -∫_D h(v, w) θ` (`SymplecticGeometry.HasWeakDbarOneOn`)
+  against every smooth `θ` with compact support in `D`, where `∂̄θ` is Tau Ceti's
+  `TauCeti.conjWirtingerDeriv`. These are the coordinate formulas of Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.delBar` on functions and one-forms of a model space,
+  integrated by parts.
+* The graphs are those of linear maps because a form whose readings integrate to zero against
+  every test function vanishes almost everywhere
+  (`SymplecticGeometry.ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero`): almost
+  everywhere for the Riemannian volume is almost everywhere in the charts
+  (`TauCeti.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`, from Tau
+  Ceti's `TauCeti.isNullSet_iff_riemannianVolume_eq_zero`).
+* `SymplecticGeometry.weakDbarOne_weakDbar`: the range of `weakDbar` lies in the kernel of
+  `weakDbarOne`. Tested against `θ`, the equation for `∂̄f = 0` is the equation for `∂̄u = f`
+  tested against the derivatives `∂̄θ(v)`, and the second conjugate Wirtinger derivatives of `θ`
+  commute (`TauCeti.conjWirtingerDeriv_conjWirtingerDeriv_comm`): this is `∂̄∂̄ = 0` on test
+  functions in coordinates.
+
+The shape of this API follows Tau Ceti's weak exterior derivative `TauCeti.L2Form.weakExtDeriv`,
+with `TauCeti.L2Form.mem_graph_weakExtDeriv_iff` and
+`TauCeti.L2Form.range_toL2Operator_mextDerivₗ_le_ker_weakExtDeriv`; the operators here are
+defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
+
 ## Main definitions
 
 * `SymplecticGeometry.weightedRestrict μ Ω ψ`: the measure `exp (-ψ) • μ` restricted to `Ω`.
 * `SymplecticGeometry.ComplexL2Form.ofType J p q μ`: the square-integrable forms of type `(p,q)`.
+* `SymplecticGeometry.HasWeakDbarOn`, `SymplecticGeometry.HasWeakDbarOneOn`: the weak equations
+  `∂̄u = f` and `∂̄f = h` in the charts.
+* `SymplecticGeometry.weakDbar`, `SymplecticGeometry.weakDbarOne`: the weak `∂̄` operators.
 
 ## Main results
 
@@ -59,10 +97,15 @@ smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
   weighted measure.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
+* `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
+  the graphs of the weak operators.
+* `SymplecticGeometry.weakDbarOne_weakDbar`: `∂̄ ∂̄ = 0` for the weak operators.
 
 ## References
 
 * [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012], Chapter VIII.
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
+  North-Holland, 1990, Chapter IV.
 -/
 
 public section
@@ -267,21 +310,6 @@ theorem tsupport_conjWirtingerDeriv_apply_subset {V W : Type*} [NormedAddCommGro
 
 end TauCeti
 
-namespace MeasureTheory.LocallyIntegrableOn
-
-/-- The product of a function locally integrable on `s` with a continuous function that vanishes
-off a compact subset of `s` is integrable. -/
-theorem integrable_mul_of_isCompact {X R : Type*} [TopologicalSpace X] [T2Space X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] [NormedRing R] [SecondCountableTopologyEither X R]
-    {μ : Measure X} {s K : Set X}
-    {f g : X → R} (hf : LocallyIntegrableOn f s μ) (hK : IsCompact K) (hKs : K ⊆ s)
-    (hg : Continuous g) (hgK : ∀ x ∉ K, g x = 0) : Integrable (fun x ↦ f x * g x) μ :=
-  (integrableOn_iff_integrable_of_support_subset fun x hx ↦ by_contra fun h ↦
-    hx (by simp [hgK x h])).1 ((hf.integrableOn_compact_subset hKs hK).mul_continuousOn
-      hg.continuousOn hK)
-
-end MeasureTheory.LocallyIntegrableOn
-
 namespace SymplecticGeometry
 
 open TauCeti
@@ -355,19 +383,10 @@ theorem _root_.MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDer
     {ν : Measure E} {D : Set E} {F : E → ℂ} (hF : LocallyIntegrableOn F D ν) {θ : E → ℂ}
     (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ) (hθD : tsupport θ ⊆ D) (v : E) :
     Integrable (fun y ↦ F y * conjWirtingerDeriv θ y v) (ν.restrict D) :=
-  (hF.integrable_mul_of_isCompact hθc hθD
-    ((hθ.of_le (by exact_mod_cast le_top)).continuous_conjWirtingerDeriv_apply v)
-    fun y hy ↦ by simp [conjWirtingerDeriv_of_notMem_tsupport hy]).restrict
-
-omit [NormedSpace ℂ E] [FiniteDimensional ℂ E] in
-/-- The product of a function locally integrable on `D` with a continuous function with compact
-support in `D` is integrable on `D`. -/
-theorem _root_.MeasureTheory.LocallyIntegrableOn.integrable_mul_of_tsupport_subset
-    {ν : Measure E} {D : Set E} {F : E → ℂ} (hF : LocallyIntegrableOn F D ν) {θ : E → ℂ}
-    (hθ : Continuous θ) (hθc : HasCompactSupport θ) (hθD : tsupport θ ⊆ D) :
-    Integrable (fun y ↦ F y * θ y) (ν.restrict D) :=
-  (hF.integrable_mul_of_isCompact hθc hθD hθ fun _ hy ↦
-    image_eq_zero_of_notMem_tsupport hy).restrict
+  (hF.integrable_smul_right_of_hasCompactSupport
+    ((hθ.of_le (by exact_mod_cast le_top)).continuous_conjWirtingerDeriv_apply v).continuousOn
+    (hθc.mono' ((subset_tsupport _).trans (tsupport_conjWirtingerDeriv_apply_subset θ v)))
+    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).restrict
 
 /-- The weak equation `∂̄u = f` is additive. -/
 theorem HasWeakDbarOn.add {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
@@ -381,8 +400,10 @@ theorem HasWeakDbarOn.add {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(�
   simp only [add_mul]
   rw [integral_add (a₁.integrable_mul_conjWirtingerDeriv hθ hθc hθD v)
       (a₂.integrable_mul_conjWirtingerDeriv hθ hθc hθD v),
-    integral_add (b₁.integrable_mul_of_tsupport_subset hθ.continuous hθc hθD)
-      (b₂.integrable_mul_of_tsupport_subset hθ.continuous hθc hθD),
+    integral_add (by exact (b₁.integrable_smul_right_of_hasCompactSupport
+        hθ.continuous.continuousOn hθc hθD).restrict)
+      (by exact (b₂.integrable_smul_right_of_hasCompactSupport
+        hθ.continuous.continuousOn hθc hθD).restrict),
     c₁ θ hθ hθc hθD, c₂ θ hθ hθc hθD, neg_add]
 
 /-- The weak equation `∂̄u = f` is homogeneous. -/
@@ -420,8 +441,10 @@ theorem HasWeakDbarOneOn.add {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
     (a₂.integrable_mul_conjWirtingerDeriv hθ hθc hθD w)
   simp only [add_mul, add_sub_add_comm]
   rw [integral_add (by exact i₁) (by exact i₂),
-    integral_add (b₁.integrable_mul_of_tsupport_subset hθ.continuous hθc hθD)
-      (b₂.integrable_mul_of_tsupport_subset hθ.continuous hθc hθD),
+    integral_add (by exact (b₁.integrable_smul_right_of_hasCompactSupport
+        hθ.continuous.continuousOn hθc hθD).restrict)
+      (by exact (b₂.integrable_smul_right_of_hasCompactSupport
+        hθ.continuous.continuousOn hθc hθD).restrict),
     c₁ θ hθ hθc hθD, c₂ θ hθ hθc hθD, neg_add]
 
 /-- The weak equation `∂̄f = h` for `1`-forms is homogeneous. -/
@@ -481,7 +504,8 @@ variable [IsManifold 𝓘(ℝ, E) 1 M] [MeasurableSpace M] [BorelSpace M] [Secon
 
 /-- Forms that agree almost everywhere on `Ω` have pullbacks by the inverse chart that agree
 almost everywhere on the chart image of `Ω`. -/
-private theorem ae_mpullbackWithin_eq {k : ℕ} (hΩ : IsOpen Ω) {f f' : RoughForm 𝓘(ℝ, E) M ℂ k}
+theorem ae_mpullbackWithin_extChartAt_symm_eq {k : ℕ} (hΩ : IsOpen Ω)
+    {f f' : RoughForm 𝓘(ℝ, E) M ℂ k}
     (hf : ∀ᵐ p ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω, f' p = f p) (x : M) (v : Fin k → E) :
     ∀ᵐ y ∂(Module.finBasis ℝ E).addHaar.restrict
         ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω),
@@ -502,7 +526,7 @@ theorem HasWeakDbarOn.congr_ae (hΩ : IsOpen Ω) {u u' : M → ℂ} {f f' : Roug
   obtain ⟨h₁, h₂, h₃⟩ := h x v
   have hu' := (ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm
     (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E).addHaar hΩ).1 hu x
-  have hf' := ae_mpullbackWithin_eq hΩ hf x ![v]
+  have hf' := ae_mpullbackWithin_extChartAt_symm_eq hΩ hf x ![v]
   refine ⟨(locallyIntegrableOn_congr hu').2 h₁, (locallyIntegrableOn_congr hf').2 h₂,
     fun θ hθ hθc hθD ↦ ?_⟩
   refine (integral_congr_ae ?_).trans ((h₃ θ hθ hθc hθD).trans
@@ -521,9 +545,9 @@ theorem HasWeakDbarOneOn.congr_ae (hΩ : IsOpen Ω) {f f' : RoughForm 𝓘(ℝ, 
     HasWeakDbarOneOn Ω f' h' := by
   intro x v w
   obtain ⟨h₁, h₂, h₃⟩ := H x v w
-  have hfv := ae_mpullbackWithin_eq hΩ hf x ![v]
-  have hfw := ae_mpullbackWithin_eq hΩ hf x ![w]
-  have hh' := ae_mpullbackWithin_eq hΩ hh x ![v, w]
+  have hfv := ae_mpullbackWithin_extChartAt_symm_eq hΩ hf x ![v]
+  have hfw := ae_mpullbackWithin_extChartAt_symm_eq hΩ hf x ![w]
+  have hh' := ae_mpullbackWithin_extChartAt_symm_eq hΩ hh x ![v, w]
   refine ⟨(locallyIntegrableOn_congr hfv).2 h₁, (locallyIntegrableOn_congr hh').2 h₂,
     fun θ hθ hθc hθD ↦ ?_⟩
   refine (integral_congr_ae ?_).trans ((h₃ θ hθ hθc hθD).trans
@@ -738,7 +762,7 @@ private theorem weakDbarOneGraph_snd_eq_zero (hΩ : IsOpen Ω)
     rw [hv v]
     exact neg_eq_zero.1 this.symm
 
-variable (Ω ψ₁ ψ₂) in
+variable (E Ω ψ₁ ψ₂) in
 /-- The **weak `∂̄`** from functions to `(0,1)`-forms on an open set `Ω` of a complex manifold
 with a continuous Riemannian metric, between the weighted `L²` spaces of weights `ψ₁` and `ψ₂`
 for the Riemannian volume: the maximal operator, whose graph consists of the pairs `(u, f)` with
@@ -750,7 +774,7 @@ def weakDbar : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω �
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) :=
   (weakDbarGraph Ω ψ₁ ψ₂).toLinearPMap
 
-variable (Ω ψ₂ ψ₃) in
+variable (E Ω ψ₂ ψ₃) in
 /-- The **weak `∂̄`** from `(0,1)`-forms to `(0,2)`-forms on an open set `Ω` of a complex manifold
 with a continuous Riemannian metric, between the weighted `L²` spaces of weights `ψ₂` and `ψ₃`
 for the Riemannian volume: the maximal operator, whose graph consists of the pairs `(f, h)` with
@@ -773,7 +797,7 @@ theorem mem_graph_weakDbar_iff (hΩ : IsOpen Ω)
     {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
     {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)} :
-    (u, f) ∈ (weakDbar Ω ψ₁ ψ₂).graph ↔
+    (u, f) ∈ (weakDbar E Ω ψ₁ ψ₂).graph ↔
       HasWeakDbarOn Ω u fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
         (f.val x) := by
   rw [weakDbar, Submodule.toLinearPMap_graph_eq _ (weakDbarGraph_snd_eq_zero hΩ hψ₁)]
@@ -790,7 +814,7 @@ theorem mem_graph_weakDbarOne_iff (hΩ : IsOpen Ω)
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
     {h : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)} :
-    (f, h) ∈ (weakDbarOne Ω ψ₂ ψ₃).graph ↔
+    (f, h) ∈ (weakDbarOne E Ω ψ₂ ψ₃).graph ↔
       HasWeakDbarOneOn Ω
         (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
           (f.val x))
@@ -808,10 +832,10 @@ theorem weakDbarOne_weakDbar (hΩ : IsOpen Ω)
     (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
     (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) :
-    LinearMap.range (weakDbar (E := E) Ω ψ₁ ψ₂).toFun ≤ (weakDbarOne (E := E) Ω ψ₂ ψ₃).ker := by
+    LinearMap.range (weakDbar E Ω ψ₁ ψ₂).toFun ≤ (weakDbarOne E Ω ψ₂ ψ₃).ker := by
   rintro _ ⟨u, rfl⟩
-  have hu := (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1 ((weakDbar Ω ψ₁ ψ₂).mem_graph u)
-  have h0 : ((weakDbar Ω ψ₁ ψ₂).toFun u, 0) ∈ (weakDbarOne Ω ψ₂ ψ₃).graph := by
+  have hu := (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1 ((weakDbar E Ω ψ₁ ψ₂).mem_graph u)
+  have h0 : ((weakDbar E Ω ψ₁ ψ₂).toFun u, 0) ∈ (weakDbarOne E Ω ψ₂ ψ₃).graph := by
     refine (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2
       (hu.hasWeakDbarOneOn_zero.congr_ae hΩ (ae_of_all _ fun _ ↦ rfl) ?_)
     refine (ae_weightedRestrict_iff hψ₃).1 ?_
