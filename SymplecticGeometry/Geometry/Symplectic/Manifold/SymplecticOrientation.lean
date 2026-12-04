@@ -164,10 +164,8 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
     ((isSymplecticMapOn_constSmooth_symm hφ).comp
       ((isSymplecticMapOn_constSmooth_iff.2 hχ).mono fun y hy ↦ (hmem.1 hy).1)
       (fun y hy ↦ (hmem.1 hy).2)
-      (fun y hy ↦ (φ.symm.contMDiffOn_toFun.contMDiffAt
-        (φ.symm.open_source.mem_nhds (hmem.1 hy).2)).mdifferentiableAt (by simp))
-      (fun y hy ↦ (χ.contMDiffOn_toFun.contMDiffAt
-        (χ.open_source.mem_nhds (hmem.1 hy).1)).mdifferentiableAt (by simp)))
+      (fun y hy ↦ φ.symm.mdifferentiableAt (by simp) (hmem.1 hy).2)
+      (fun y hy ↦ χ.mdifferentiableAt (by simp) (hmem.1 hy).1))
   have hpull (y : U) (hy : (y : M) ∈ Θ.source) :
       mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Θ σ.val y = σ'.val y := by
     rw [← hsymp.mpullback_apply hy, ← hΘ]
@@ -176,7 +174,7 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
       (I' := 𝓘(ℝ, E)) (Θ ∘ Subtype.val) σ.val y v).symm)
     exact congrArg _ (funext fun i ↦ (Manifold.mfderiv_comp_subtype_val_apply (v i)).symm)
   have hΘd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Θ p :=
-    (Θ.contMDiffOn_toFun.contMDiffAt (Θ.open_source.mem_nhds hpΘ)).mdifferentiableAt (by simp)
+    Θ.mdifferentiableAt (by simp) hpΘ
   refine ⟨Θ.source, Θ.open_source, hpΘ, fun x hx ↦ ?_, Θ, Θ.contMDiffOn_toFun, hΘp,
     (hσ.isNondegenerate.det_fderiv_pos_iff_orientation_eq hσ'.isNondegenerate hΘd hΘp
       (hpull ⟨p, hp⟩ hpΘ)).2 hor, hpull⟩
