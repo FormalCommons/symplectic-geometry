@@ -29,6 +29,8 @@ that its flow is complete.
 * `SymplecticGeometry.IsGradientLike.exists_mem_stableSet_of_isCompact`: the case of a field
   gradient-like for `f` everywhere and `K = f ⁻¹' Icc a b`, for a point `x` with `a ≤ f x` whose
   forward orbit stays in `{f ≤ b}`.
+* `SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`: if `K = U ∩ {g ≤ c}` with `U` open
+  and `g` differentiable on `U`, then `Φ (-t)` maps `K` into itself for every `t ≥ 0`.
 * `SymplecticGeometry.mem_of_forall_flow_apply_mem`: let `Ψ` be the flow of a `C¹` field `X`,
   and `O` an open set such that `Y = X` near each point of `O ∩ K`, and which contains each
   critical point `q` of `g` in `K` with its stable set for `Ψ`. Then every point whose forward
@@ -48,8 +50,13 @@ along the orbits of its cluster points at `+∞` (`Flow.apply_flow_eq_of_mapClus
 cluster points then force convergence, which is the second result, by Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The third is the second with
 `K = f ⁻¹' Icc a b`, which the forward orbit does not leave
-(`SymplecticGeometry.IsGradientLike.mapsTo_flow_Ici_preimage_Icc`). The fourth then follows from
-`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the fifth from Tau Ceti's
+(`SymplecticGeometry.IsGradientLike.mapsTo_flow_Ici_preimage_Icc`). The backward invariance of
+`U ∩ {g ≤ c}` is a continuous induction along the backward orbit, as in the proof of
+`SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`
+(`IntegralCurve/Superlevel.lean`): `Y` is gradient-like on an open set around `K`
+(`SymplecticGeometry.isOpen_setOf_isGradientLikeAt`), where `g` cannot increase along the
+backward orbit. The field need not be `C¹`, nor the level regular. The fifth result follows from
+`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the sixth from Tau Ceti's
 `Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
@@ -125,6 +132,44 @@ theorem IsGradientLike.exists_mem_stableSet_of_isCompact {f : M → ℝ} (hY : I
   exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK (fun y _ ↦ hf y)
     (fun y _ ↦ hY.isGradientLikeAt y) hfin fun _ ht ↦
       hY.mapsTo_flow_Ici_preimage_Icc (hΦ x) (fun _ ↦ hf _) hx hb ht
+
+variable {U : Set M} {c : ℝ}
+
+omit [T2Space M] in
+/-- **A closed relative sublevel set is backward invariant.** Let `Φ` be a flow whose orbits are
+integral curves of `Y`, and `K = U ∩ {g ≤ c}` a closed set, with `U` open, such that `g` is
+differentiable on `U` and `Y` is gradient-like for `g` near each point of `K`. Then `Φ (-t)` maps
+`K` into itself for every `t ≥ 0`. -/
+theorem mapsTo_flow_neg_of_eq_inter_setOf_le (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hU : IsOpen U) (hK : IsClosed K) (hKU : K = U ∩ {y | g y ≤ c})
+    (hg : ∀ y ∈ U, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g y) (hY : ∀ x ∈ K, IsGradientLikeAt g Y x)
+    {t : ℝ} (ht : 0 ≤ t) : MapsTo (Φ (-t)) K K := by
+  -- On the open set `W ⊇ K`, `g` is differentiable and does not decrease along `Y`.
+  set W := U ∩ {y | IsGradientLikeAt g Y y}
+  have hW : IsOpen W := hU.inter isOpen_setOf_isGradientLikeAt
+  have hKW : K ⊆ W := fun y hy ↦ ⟨(hKU ▸ hy).1, hY y hy⟩
+  intro x hx
+  -- Continuous induction on `[0, t]` along the backward orbit `s ↦ Φ (-s) x`.
+  have hcont : Continuous fun s : ℝ ↦ Φ (-s) x := (Φ.continuous_eval_const x).comp continuous_neg
+  refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin (s := (fun s ↦ Φ (-s) x) ⁻¹' K)
+    ((hK.preimage hcont).inter isClosed_Icc) (by simpa using hx) ?_ ⟨ht, le_rfl⟩
+  rintro s ⟨hsK, -⟩
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
+    (hcont.continuousAt.preimage_mem_nhds (hW.mem_nhds (hKW hsK)))
+  filter_upwards [Ioo_mem_nhdsGT (show s < s + ε by linarith)] with u hu
+  -- On `[-u, -s]` the forward orbit stays in `W`, so `g` does not decrease along it there.
+  have hmem (r : ℝ) (hr : r ∈ Icc (-u) (-s)) : Φ r x ∈ W := by
+    have : -r ∈ Metric.ball s ε := by
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      constructor <;> linarith [hr.1, hr.2, hu.2]
+    simpa using hball this
+  have hmono := ((hΦ x).isMIntegralCurveOn _).monotoneOn_comp (convex_Icc (-u) (-s))
+    (fun r hr ↦ hg _ (hmem r hr).1)
+    (fun r hr ↦ (hmem r (interior_subset hr)).2.mvfderiv_apply_nonneg)
+    ⟨le_rfl, by linarith [hu.1]⟩ ⟨by linarith [hu.1], le_rfl⟩ (by linarith [hu.1])
+  have hsK' : Φ (-s) x ∈ U ∩ {y | g y ≤ c} := hKU ▸ hsK
+  rw [mem_preimage, hKU]
+  exact ⟨(hmem (-u) ⟨le_rfl, by linarith [hu.1]⟩).1, hmono.trans hsK'.2⟩
 
 variable {Ψ : Flow ℝ M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {O : Set M}
 
