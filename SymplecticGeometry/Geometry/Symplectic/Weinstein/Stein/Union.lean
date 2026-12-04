@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -43,12 +42,12 @@ function:
 
 On the complex manifold `N` of `J` on `O`, with `φ = f ∘ e` and `ψ = κ ∘ φ`, the function `ψ` is
 strictly plurisubharmonic by Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`,
-and `λ_ψ = (κ' ∘ φ) λ_φ`. Since `e` carries the Liouville field `X_φ` of `φ` to `X` and pulls `σ`
-back to `ω_φ`, it pulls the rescaled form back to the rescaled form `d((h ∘ e) ι_{X_φ} ω_φ)` on
-`N`, which is `ω_ψ`. On `N` the rescaled field of `X_φ` contracts `ω_ψ` to `λ_ψ`
-(`SymplecticGeometry.interior_rescaledField_rescaledForm`, with `h ∘ e + d(h ∘ e)(X_φ) > 0` as
-`dφ(X_φ) ≥ 0`), so it is the Liouville field of `ψ`, and `de` carries it to the rescaled field of
-`X`.
+and on `N` the form and the Liouville field of `ψ` are the rescaled form and field of `ω_φ` and
+`X_φ` by `h ∘ e = κ' ∘ φ` (`SymplecticGeometry.rescaledForm_dCLiouvilleField_comp`,
+`SymplecticGeometry.dCLiouvilleField_comp_eq_rescaledField`). Since `de` carries the Liouville
+field `X_φ` of `φ` to `X` (so `e` pulls `ι_X σ` back to `ι_{X_φ} ω_φ`, by Tau Ceti's
+`TauCeti.mpullback_interior`) and pullback commutes with `d`, `e` pulls the rescaled form back to
+`ω_ψ`, and the chain rule shows that `de` carries the rescaled field of `X_φ` to that of `X`.
 
 ## References
 
@@ -190,15 +189,18 @@ theorem IsSteinStructureOn.rescale_comp {X : Cₛ^∞⟮𝓘(ℝ, E); E, Tangent
   have hψ : ⇑ψ = κ ∘ ⇑φ := by
     rw [IntegrableModel.coe_compVal, IntegrableModel.coe_compVal, Function.comp_assoc]
   -- `a = h ∘ e = κ' ∘ φ` on `N`, for `e : N → M`.
-  obtain ⟨a, hae⟩ : ∃ a : C^∞⟮𝓘(ℝ, E), N; ℝ⟯, ⇑a = h ∘ IntegrableModel.val hK :=
-    ⟨h.comp ⟨IntegrableModel.val hK, he⟩, rfl⟩
+  set a : C^∞⟮𝓘(ℝ, E), N; ℝ⟯ := h.comp ⟨IntegrableModel.val hK, he⟩
+  have hae (p : N) : a p = h (IntegrableModel.val hK p) := ContMDiffMap.comp_apply _ _ p
   have ha (p : N) : a p = deriv κ (φ p) := by
-    rw [IntegrableModel.compVal_apply, hae, Function.comp_apply]
+    rw [hae, IntegrableModel.compVal_apply]
     exact hh _ (IntegrableModel.val_mem hK p)
   have hg (p : N) : HasDerivAt κ (deriv κ (φ p)) (φ p) :=
     ((hκc _ (hφU p)).differentiableAt (by simp)).hasDerivAt
   have hg' (p : N) : HasDerivAt (deriv κ) (deriv (deriv κ) (φ p)) (φ p) :=
     ((hκ'.contDiffAt (hU.mem_nhds (hφU p))).differentiableAt (by simp)).hasDerivAt
+  have hκ₂' (p : N) : 0 ≤ deriv (deriv κ) (φ p) := by
+    have h2 := hκ₂ _ (hφU p)
+    rwa [iteratedDeriv_succ, iteratedDeriv_one] at h2
   -- `ψ` is strictly plurisubharmonic, as `κ' > 0` and `κ'' ≥ 0`.
   have hpsh' (p : N) : IsManifoldStrictlyPlurisubharmonicAt E ψ p := by
     rw [hψ]
@@ -209,69 +211,22 @@ theorem IsSteinStructureOn.rescale_comp {X : Cₛ^∞⟮𝓘(ℝ, E); E, Tangent
   obtain ⟨Xφ, hXφ⟩ : ∃ Y : Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := N)⟯,
       ⇑Y = dCLiouvilleField φ :=
     ⟨⟨dCLiouvilleField φ, contMDiff_dCLiouvilleField φ hnd⟩, rfl⟩
-  have hlφ : SmoothTwoForm.interiorₗ (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E N).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) Xφ =
-      (ofComplexManifold E N).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) :=
-    Subtype.ext ((SmoothTwoForm.coe_interiorₗ _).trans (hXφ ▸ interior_dCLiouvilleField φ hnd))
-  -- `λ_ψ = a λ_φ`.
-  have hlψ := covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
-    (J := ofComplexManifold E N) (g' := a) (fun p ↦ congrFun hψ p) fun p ↦ ha p ▸ hg p
-  -- `e^* (h ι_X σ) = a ι_{Xφ} ω_φ`.
-  have hpull₁ : SmoothForm.mpullback (IntegrableModel.val hK) he
-      (SmoothForm.funSMulₗ h (σ.interiorₗ X)) =
-      SmoothForm.funSMulₗ a (SmoothTwoForm.interiorₗ (mextDerivₗ 𝓘(ℝ, E) 1
+  -- `e^* (ι_X σ) = ι_{Xφ} ω_φ`, as `de` carries `Xφ` to `X`.
+  have hi : SmoothForm.mpullback (IntegrableModel.val hK) he (σ.interiorₗ X) =
+      SmoothTwoForm.interiorₗ (mextDerivₗ 𝓘(ℝ, E) 1
         ((ofComplexManifold E N).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) Xφ) := by
-    refine Subtype.ext (funext fun p ↦ ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_)
-    rw [SmoothForm.mpullback_apply_one, SmoothForm.coe_funSMulₗ, SmoothForm.coe_funSMulₗ,
-      ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply,
-      SmoothTwoForm.coe_interiorₗ, SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply,
-      RoughForm.interior_apply, ← hpull, SmoothForm.mpullback_apply, ← hfield p]
-    rw [hae, Function.comp_apply, hXφ]
-    congr 2
-    ext i
-    fin_cases i <;> simp
-  have hω : rescaledForm (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E N).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) Xφ a =
-      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) := by
-    rw [rescaledForm_def, hlφ, hlψ]
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) Xφ := by
+    refine Subtype.ext ?_
+    rw [SmoothForm.coe_mpullback, SmoothTwoForm.coe_interiorₗ, SmoothTwoForm.coe_interiorₗ,
+      TauCeti.mpullback_interior _ _ _ _ fun p ↦ hXφ ▸ hfield p, ← SmoothForm.coe_mpullback _ he,
+      hpull]
   refine ⟨hK, hc', hpsh', ?_, fun p ↦ ?_⟩
-  · rw [rescaledForm_def, ← SmoothForm.mextDerivₗ_mpullback, hpull₁, ← rescaledForm_def, hω]
-  · -- `a + da(Xφ) = κ' ∘ φ + (κ'' ∘ φ) dφ(Xφ) > 0`, as `dφ(Xφ) ≥ 0`.
-    have haf : ⇑a = deriv κ ∘ ⇑φ := funext ha
-    have hne (q : N) : a q + mvfderiv 𝓘(ℝ, E) a q (Xφ q) ≠ 0 := by
-      have hd : 0 ≤ mvfderiv 𝓘(ℝ, E) φ q (dCLiouvilleField φ q) := by
-        rcases eq_or_ne (dCLiouvilleField φ q) 0 with h0 | h0
-        · rw [h0, map_zero]
-        · exact (mvfderiv_dCLiouvilleField_pos (hpsh q) h0).le
-      have h2 := hκ₂ _ (hφU q)
-      rw [iteratedDeriv_succ, iteratedDeriv_one] at h2
-      rw [haf, mvfderiv_comp_apply_of_differentiableAt (hg' q).differentiableAt
-        (φ.contMDiff.mdifferentiableAt (by simp)), (hg' q).hasFDerivAt.fderiv,
-        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, hXφ,
-        Function.comp_apply]
-      exact (add_pos_of_pos_of_nonneg (hκ₁ _ (hφU q)) (mul_nonneg hd h2)).ne'
-    have hLiou : IsLiouvilleVectorField (mextDerivₗ 𝓘(ℝ, E) 1
-        ((ofComplexManifold E N).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val Xφ := by
-      rw [hXφ]
-      exact isLiouvilleVectorField_dCLiouvilleField hnd
-    have hY := interior_rescaledField_rescaledForm (SmoothForm.isClosed_mextDerivₗ _) hLiou hne
-    rw [hlφ, ← hlψ] at hY
-    -- The Liouville field of `ψ` is the rescaled field of `Xφ`, as both contract `ω_ψ` to `λ_ψ`.
-    have hXψ : dCLiouvilleField ψ p = rescaledField Xφ a p := by
-      have hinv := isInvertible_flat_mextDerivₗ_covectorComplexStructure (hpsh' p)
-      refine hinv.injective (ContinuousLinearMap.ext fun u ↦ ?_)
-      have hu := congrArg (· ![u]) (congrFun hY p)
-      simp only [RoughForm.interior_apply] at hu
-      rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
-        SmoothBundleForm.eval₂_apply, apply_dCLiouvilleField_of_isInvertible ψ hinv, ← hω, hu]
-    rw [hXψ, rescaledField_apply, rescaledField_apply, map_smul, hXφ, hfield p, hae,
-      Function.comp_apply, mvfderiv_comp_apply p (h.contMDiff.mdifferentiableAt (by simp))
+  · rw [rescaledForm_def, ← SmoothForm.mextDerivₗ_mpullback, SmoothForm.mpullback_funSMulₗ, hi,
+      ← rescaledForm_def, rescaledForm_dCLiouvilleField_comp (fun p ↦ congrFun hψ p) ha hg hnd hXφ]
+  · rw [dCLiouvilleField_comp_eq_rescaledField hpsh (fun p ↦ congrFun hψ p) ha hg hg'
+        (fun p ↦ hκ₁ _ (hφU p)) hκ₂' hXφ, rescaledField_apply, rescaledField_apply, map_smul,
+      hXφ, hfield p, hae, show ⇑a = h ∘ IntegrableModel.val hK from funext hae,
+      mvfderiv_comp_apply p (h.contMDiff.mdifferentiableAt (by simp))
         (he.mdifferentiableAt (by simp)), hfield p]
 
 end SymplecticGeometry
