@@ -149,7 +149,7 @@ theorem complexExtensionOf_mfderiv_injective {ι : EuclideanSpace ℝ (Fin k) �
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap)) :
     Function.Injective (complexExtensionOf (W := E) (Fin k) (J.toEndomorphism (ι x))
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x)) :=
-  complexExtensionOf_injective (W := E) (J.injective (ι x)) hι hιR
+  complexExtensionOf_injective (W := E) hι ((J.injective (ι x)).comp hι) hιR
 
 /-- For a smooth almost complex structure `J` on `V` and a map `ι : ℝᵏ → V` smooth at `x₀`, the
 extensions `x + i y ↦ dι x + J (dι y)` of its differentials form a smooth family of maps
@@ -167,9 +167,9 @@ theorem contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv
   have hJ : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E →L[ℝ] E) ∞
       (inTangentCoordinates 𝓘(ℝ, E) 𝓘(ℝ, E) ι ι (fun x ↦ J.toEndomorphism (ι x)) x₀) x₀ :=
     ((contMDiffAt_hom_bundle _).1 ((J.toEndomorphism.contMDiff (ι x₀)).comp x₀ hι)).2
+  have hJD := hJ.inTangentCoordinates_comp 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) hι.continuousAt hD
   have h := (hD.inTangentCoordinates_clm_coprod 𝓘(ℝ, E) (f := fun _ ↦ 0)
-    (hJ.inTangentCoordinates_comp 𝓘(ℝ, E) hι.continuousAt hD)).inTangentCoordinates_clm_comp
-    𝓘(ℝ, E) (f := fun _ ↦ 0) (f' := f)
+    hJD).inTangentCoordinates_clm_comp 𝓘(ℝ, E) (f := fun _ ↦ 0) (f' := f)
     (contMDiffAt_const (c := (complexEuclideanEquivRealProd (Fin k)).toContinuousLinearMap))
   refine h.congr_of_eventuallyEq (.of_forall fun x ↦ ?_)
   -- The families are typed with `TangentSpace 𝓘(ℝ, E) (ι x)`, which is `E` only up to unfolding,
@@ -189,7 +189,7 @@ theorem complexExtensionOf_toEndomorphism_ofComplexManifold {ι : Type*} [Fintyp
     complexExtensionOf (W := E) ι
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism y) =
       complexExtension ι E := by
-  rw [← complexExtensionOf_I_smul_id]
+  rw [complexExtension_def]
   exact congrArg _ (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold y)
 
 /-- The complex-linear extension `x + i y ↦ dι x + i dι y` of an injective differential of
