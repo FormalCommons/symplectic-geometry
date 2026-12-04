@@ -38,20 +38,19 @@ forms by Liouville flows, `(φ_{-T}^* β)ₓ = e^{-T} βₓ` and `(φ'_T^* β')_
 `TauCeti.mpullback_flowOf_apply_eq_exp_smul_of_interior_eq`), which need no completeness of either
 field, and from the invariance of a field under its own flow (`TauCeti.mfderiv_flowOf_apply_self`).
 
-The second half of the file makes `h` a map. For a set `O ⊆ M`, the set
-`TauCeti.conjugationDomain X X' O T` of the `x` with `φ_{-T} x` defined and in `O ∩ W`, and
-`φ'_T` defined there, is open for open `O` (`TauCeti.isOpen_conjugationDomain`). On an open set
-`U` that `φ_{-T}` takes into `W`, `TauCeti.conjugationMap X X' T U _ : U → W` is
-`x ↦ φ'_T (φ_{-T} x)`. If `U` lies in the domain:
+The second half of the file makes `h` a map, in the namespace `SymplecticGeometry`. For a set
+`O ⊆ M`, the set `conjugationDomain X X' O T` of the `x` with `φ_{-T} x` defined and in `O ∩ W`,
+and `φ'_T` defined there, is open for open `O` (`isOpen_conjugationDomain`). On an open set `U`
+that `φ_{-T}` takes into `W`, `conjugationMap X X' T U _ : U → W` is `x ↦ φ'_T (φ_{-T} x)`. If
+`U` lies in the domain:
 
-* `TauCeti.contMDiff_conjugationMap`: `h` is `C^n` for `C^n` fields;
-* `TauCeti.flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h`, so `h` is injective;
-* `TauCeti.image_conjugationMap`: the image of a set `V ⊆ U` is the set of `y` with `φ'_{-T} y`
+* `contMDiff_conjugationMap`: `h` is `C^n` for `C^n` fields;
+* `flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h`, so `h` is injective;
+* `image_conjugationMap`: the image of a set `V ⊆ U` is the set of `y` with `φ'_{-T} y`
   and `φ_T (φ'_{-T} y)` defined, the latter in `V`, so that `h` is an open map and
-  (`TauCeti.isOpenEmbedding_conjugationMap`) an open embedding;
-* `TauCeti.mfderiv_conjugationMap_apply`: `dhₓ = dφ'_T ∘ dφ_{-T}`, so that
-  (`TauCeti.bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by
-  `TauCeti.bijective_mfderiv_flowOf`.
+  (`isOpenEmbedding_conjugationMap`) an open embedding;
+* `mfderiv_conjugationMap_apply`: `dhₓ = dφ'_T ∘ dφ_{-T}`, so that
+  (`bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by `TauCeti.bijective_mfderiv_flowOf`.
 
 No completeness of either field is assumed.
 
@@ -182,7 +181,18 @@ theorem apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq
 
 end Forms
 
+end TauCeti
+
 /-! ### The conjugating map as a smooth open embedding -/
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {X : (x : M) → TangentSpace I x} {W : Opens M} {X' : (y : W) → TangentSpace I y}
+  {T : ℝ} {x : M}
 
 section Embedding
 
@@ -245,7 +255,7 @@ theorem contMDiff_conjugationMap {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
   have hR := hUR x.property
   -- First `x ↦ φ_{-T} x`, as a map from `U` into `W`.
   have hg : ContMDiffAt I I n (fun z : U ↦ (⟨_, hU z⟩ : W)) x :=
-    (ContMDiffAt.subtypeVal_comp_iff (n := (n : WithTop ℕ∞)) W _ x).1 <|
+    (TauCeti.ContMDiffAt.subtypeVal_comp_iff (n := (n : WithTop ℕ∞)) W _ x).1 <|
       contMDiffAt_flowOf_comp hn hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hR.1
   rw [funext (conjugationMap_def hU)]
   exact contMDiffAt_flowOf_comp hn hX' contMDiffAt_const hg hR.2.2.2
@@ -333,7 +343,7 @@ theorem mfderiv_conjugationMap_apply
   set g : U → W := fun z ↦ ⟨_, hU z⟩
   have hφ : ContMDiffAt I I 1 (flowOf X (-T) ∘ Subtype.val) x :=
     contMDiffAt_flowOf_comp le_rfl hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hR.1
-  have hg : ContMDiffAt I I 1 g x := (ContMDiffAt.subtypeVal_comp_iff (n := 1) W _ x).1 hφ
+  have hg : ContMDiffAt I I 1 g x := (TauCeti.ContMDiffAt.subtypeVal_comp_iff (n := 1) W _ x).1 hφ
   have hφ' : ContMDiffAt I I 1 (flowOf X' T) (g x) :=
     contMDiffAt_flowOf_comp le_rfl hX' contMDiffAt_const contMDiffAt_id hR.2.2.2
   -- The derivative of `g` is that of `φ_{-T}`, as `Subtype.val ∘ g = φ_{-T} ∘ Subtype.val`.
@@ -359,6 +369,6 @@ theorem bijective_mfderiv_conjugationMap
 
 end Embedding
 
-end TauCeti
+end SymplecticGeometry
 
 end
