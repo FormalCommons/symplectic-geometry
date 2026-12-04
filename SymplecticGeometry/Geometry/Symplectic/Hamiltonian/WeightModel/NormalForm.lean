@@ -182,8 +182,9 @@ theorem symm_smul (h : IsWeightChart σ μ p χ α Φ r) (g : G) {y : M} (hy : y
   have hu : C (C.symm (Φ.symm y)) ∈ Φ.source := by
     rw [C.apply_symm_apply]; exact Φ.map_target hy
   obtain ⟨h₁, h₂⟩ := h.equivariant g _ hu
-  rw [C.apply_symm_apply, Φ.right_inv hy] at h₂
-  rw [← h₂, Φ.left_inv h₁]
+  rw [C.apply_symm_apply, ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.right_inv hy] at h₂
+  rw [← h₂]
+  simpa using Φ.left_inv h₁
 
 /-- The model space of a manifold that has a weight chart from `StdSpace (Fin n)` has real
 dimension `2 * n`. -/
