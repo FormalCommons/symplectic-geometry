@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentB
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
@@ -72,7 +73,7 @@ def ofComplexManifoldTangentEquiv (n : ℕ∞) (x : M) :
     (W := TangentSpace 𝓘(ℂ, E)) (fun _ ↦ ContinuousLinearEquiv.refl ℝ E)
     (fun x v ↦ by
       rw [ContMDiffAlmostComplexStructure.toContinuousComplexStructure_apply, toContMDiff_apply]
-      exact ofComplexManifold_apply (E := E) x v)
+      exact ofComplexManifold_apply_tangentSpace x v)
     x
 
 @[simp]
