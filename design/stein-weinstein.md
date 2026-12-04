@@ -14297,9 +14297,11 @@ the convex combination; a term with `x ∉ tsupport (ρ i)` vanishes near
 `x` and so adds nothing to `ω` at `x`. Expected size: 250 lines.
 
 *Row 19g2: the normal Hessian.* In
-`LinearAlgebra/TotallyReal/NormalHessian.lean`, in `SymplecticGeometry`,
+`Analysis/InnerProductSpace/NormalHessian.lean`, in `SymplecticGeometry`,
+for the form, and `LinearAlgebra/TotallyReal/NormalHessian.lean` for the
+positivity lemma,
 pointwise linear algebra on a complex space `E`, seen as a real one,
-with `G` a finite-dimensional real inner product space (the normal
+with `G` a real inner product space (the normal
 coordinates; `toEuclidean` provides one). For `w₀ ≠ 0` and a covector
 `γ` on `G`, `normalHessian w₀ γ R` is the symmetric bilinear form
 
@@ -14316,10 +14318,10 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian {X : Type*} [Topologic
     {K : Set X} (hK : IsCompact K)
     {ω₁ : X → E →L[ℝ] E →L[ℝ] ℝ} {n : X → E →L[ℝ] G} {v : X → E} {γ : X → G →L[ℝ] ℝ}
     (hc : ContinuousOn (fun x ↦ (ω₁ x, n x, v x, γ x)) K)
-    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b ∧ ω₁ x (I • a) (I • b) = ω₁ x a b)
-    (hn : ∀ x ∈ K, Function.Surjective (n x))
-    (hT : ∀ x ∈ K, IsTotallyReal (Complex.I • LinearMap.id : E →ₗ[ℝ] E) (LinearMap.ker (n x)))
-    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x) ∧ v x ≠ 0)
+    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b)
+    (hT : ∀ x ∈ K, IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
+      (LinearMap.ker (n x : E →ₗ[ℝ] G)))
+    (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x : E →ₗ[ℝ] G) ∧ v x ≠ 0)
     (hline : ∀ x ∈ K, 0 < ω₁ x (v x) (I • v x) + γ x (n x (I • v x))) :
     ∀ᶠ R in atTop, ∀ x ∈ K, ∀ a ≠ 0, 0 < ω₁ x a (I • a) +
       normalHessian (n x (I • v x)) (γ x) R (n x a) (n x a) +
@@ -17800,7 +17802,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19f7 | The integrable structure across one handle, tamed by a given form near the disc | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f6 | 150 |
 | 19g1 | The Liouville field of a sum that changes only to second order | `Complex/JConvex/LiouvilleField.lean` | 8 | 250 |
-| 19g2 | The normal Hessian along a totally real subspace | `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
+| 19g2 | The normal Hessian along a totally real subspace | `Analysis/InnerProductSpace/NormalHessian.lean`, `LinearAlgebra/TotallyReal/NormalHessian.lean` | — | 250 |
 | 19g3 | A function whose `λ` vanishes along a totally real disc | `Complex/TotallyReal/NormalDerivative.lean` | 14a | 300 |
 | 19g4 | The local germ along the disc with a prescribed Liouville field | `Complex/JConvex/NormalQuadratic.lean` | 8, 14a, 19g1, 19g2 | 400 |
 | 19g | A Stein germ along a disc with a prescribed Liouville field (Lemma 8.7) | `Complex/JConvex/DiscGerm.lean` | 8, 19g1, 19g3, 19g4 | 300 |
