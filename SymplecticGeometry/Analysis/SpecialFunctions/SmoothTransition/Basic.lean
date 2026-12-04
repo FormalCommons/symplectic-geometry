@@ -86,12 +86,13 @@ identity up to `c`, equal to `d` from `b` on, at most `d`, and with positive der
 multiple of `x ↦ expNegInvGlue (x - A)` to that map, for `b = d = (A + B) / 2` and `c = A`,
 gives for `A < B` a smooth function that is the identity up to `A`, stays below `B`, and has
 positive derivative everywhere (`Real.exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos`).
-In the other direction, for `a < a'` and any `c`, the map `y ↦ y + C (σ₁ y - σ₂ y)`, for two
-smooth steps `σ₁` on `[a, a']` and `σ₂` on a long interval further right and `C = max 0 (c - a')`,
-is a smooth function with positive derivative that is the identity up to `a` and from some `b`
-on, and at least `c` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`).
 An interpolation `φ + u (ψ - φ)` of two functions with positive derivative, by a weight
 `0 ≤ u ≤ 1` with `u' (ψ - φ) ≥ 0`, has positive derivative too (`Real.deriv_add_mul_sub_pos`).
+In the other direction, for `a < a'` and `c < b` with `a' < b`, such an interpolation of the
+identity and a function that is the identity up to `a`, at least `c` from `a'` on and below
+the identity near `b`, is a smooth function with positive derivative that is the identity up
+to `a` and from `b` on, and at least `c` from `a'` on
+(`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`).
 
 For `p < q` and `κ > 0`, the step `x ↦ κ * smoothTransition ((x - p) / (q - p))` from `0` to `κ`
 is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive after `p`, and
@@ -564,68 +565,6 @@ theorem exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos {A B : ℝ} (hAB : A
     simp only [κ, m, δ] at h1 h2 ⊢
     linarith
 
-/-- For `a < a'` and any `c` there are `b` and a smooth function `κ : ℝ → ℝ` with positive
-derivative at every point, so strictly monotone, that is the identity on `(-∞, a]` and on
-`[b, ∞)` and at least `c` on `[a', ∞)`. It is `y ↦ y + C (σ₁ y - σ₂ y)` for
-`C = max 0 (c - a')`, a smooth step `σ₁` from `0` to `1` on `[a, a']`, and a smooth step `σ₂`
-from `0` to `1` on `[d, b]`, where `d = max a' c` and `b = d + 4 C + 1`: the slope of `σ₂` is
-then at most `1 / (2 C)`, so the derivative stays at least `1 / 2`. -/
-theorem exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos {a a' : ℝ} (ha : a < a')
-    (c : ℝ) :
-    ∃ b : ℝ, ∃ κ : ℝ → ℝ, ContDiff ℝ ∞ κ ∧ StrictMono κ ∧ (∀ y, 0 < deriv κ y) ∧
-      EqOn κ id (Iic a) ∧ EqOn κ id (Ici b) ∧ ∀ y, a' ≤ y → c ≤ κ y := by
-  set C := max 0 (c - a')
-  set d := max a' c
-  set w := 4 * C + 1
-  have hC : 0 ≤ C := le_max_left _ _
-  have hw : 0 < w := by positivity
-  have haa' : 0 < a' - a := sub_pos.2 ha
-  set σ₁ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (a' - a)⁻¹ a
-  set σ₂ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ d
-  have hσ₁0 {y : ℝ} (hy : y ≤ a) : σ₁ y = 0 :=
-    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 haa'.le) hy
-  have hσ₁1 {y : ℝ} (hy : a' ≤ y) : σ₁ y = 1 :=
-    TauCeti.linearCutoff_inv_eq_one_of_add_le haa' (by simpa using hy)
-  have hσ₂0 {y : ℝ} (hy : y ≤ d) : σ₂ y = 0 :=
-    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hw.le) hy
-  have hσ₂1 {y : ℝ} (hy : d + w ≤ y) : σ₂ y = 1 :=
-    TauCeti.linearCutoff_inv_eq_one_of_add_le hw hy
-  set κ : ℝ → ℝ := fun y ↦ y + C * (σ₁ y - σ₂ y)
-  have hκ : ContDiff ℝ ∞ κ := by fun_prop
-  have hσ₁ : Differentiable ℝ σ₁ :=
-    (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
-  have hσ₂ : Differentiable ℝ σ₂ :=
-    (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
-  have hpos (y : ℝ) : 0 < deriv κ y := by
-    have hd : HasDerivAt κ (1 + C * (deriv σ₁ y - deriv σ₂ y)) y :=
-      (hasDerivAt_id y).add (((hσ₁ y).hasDerivAt.sub (hσ₂ y).hasDerivAt).const_mul C)
-    rw [hd.deriv]
-    have h₁ : 0 ≤ deriv σ₁ y :=
-      (TauCeti.monotone_linearCutoff_id (inv_nonneg.2 haa'.le) a).deriv_nonneg
-    have h₂ : deriv σ₂ y ≤ 2 * w⁻¹ := by
-      have := TauCeti.abs_deriv_linearCutoff_id_le w⁻¹ d y
-      rw [abs_of_pos (inv_pos.2 hw)] at this
-      exact (le_abs_self _).trans this
-    have h₃ : C * (2 * w⁻¹) ≤ 1 / 2 := by
-      rw [← mul_assoc, ← div_eq_mul_inv, div_le_iff₀ hw]
-      simp only [w]
-      linarith
-    nlinarith
-  refine ⟨d + w, κ, hκ, strictMono_of_deriv_pos hpos, hpos, fun y hy ↦ ?_, fun y hy ↦ ?_,
-    fun y hy ↦ ?_⟩
-  · have hyd : y ≤ d := (mem_Iic.1 hy).trans (ha.le.trans (le_max_left _ _))
-    simp [κ, hσ₁0 (mem_Iic.1 hy), hσ₂0 hyd]
-  · have hy : d + w ≤ y := hy
-    have hya' : a' ≤ y := by linarith [le_max_left a' c]
-    simp [κ, hσ₁1 hya', hσ₂1 hy]
-  · have h1 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) w⁻¹ d y
-    simp only [κ, hσ₁1 hy]
-    rcases le_or_gt c y with hcy | hcy
-    · nlinarith
-    · rw [hσ₂0 (hcy.le.trans (le_max_right _ _))]
-      have : c - a' ≤ C := le_max_right _ _
-      linarith
-
 /-- An interpolation `φ + u (ψ - φ)` between two functions with positive derivative at `y` has
 positive derivative at `y` when `0 ≤ u y ≤ 1` and `u' y (ψ y - φ y) ≥ 0`: the derivative is
 `(1 - u y) φ' y + u y ψ' y + u' y (ψ y - φ y)`. -/
@@ -639,6 +578,85 @@ theorem deriv_add_mul_sub_pos {φ ψ u : ℝ → ℝ} {y : ℝ} (hφ : Different
     hφ.hasDerivAt.add (hu.hasDerivAt.mul (hψ.hasDerivAt.sub hφ.hasDerivAt))
   rw [hd.deriv]
   nlinarith [mul_nonneg (sub_nonneg.2 hu1) hφ'.le, mul_nonneg hu0 hψ'.le]
+
+/-- For `a < a'` and `c < b` with `a' < b` there is a smooth function `κ : ℝ → ℝ` with positive
+derivative at every point, so strictly monotone, that is the identity on `(-∞, a]` and on
+`[b, ∞)` and at least `c` on `[a', ∞)`. For `e = max c a'` and `q = (e + b) / 2`, it is the
+interpolation `κ₀ + u (id - κ₀)` of `Real.deriv_add_mul_sub_pos`, for a smooth step `u` from `0`
+to `1` on `[q, b]` and `κ₀ = κ₂ ∘ κ₁`, where `κ₁ y = y + (e - a') σ y` for a smooth step `σ`
+from `0` to `1` on `[a, a']`, and `κ₂` is the identity up to `e` and below `q`
+(`Real.exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos`): `κ₀` is at least `e` from `a'` on
+and below `q`, hence below the identity on `[q, ∞)`. -/
+theorem exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos {a a' b c : ℝ} (ha : a < a')
+    (ha'b : a' < b) (hcb : c < b) :
+    ∃ κ : ℝ → ℝ, ContDiff ℝ ∞ κ ∧ StrictMono κ ∧ (∀ y, 0 < deriv κ y) ∧
+      EqOn κ id (Iic a) ∧ EqOn κ id (Ici b) ∧ ∀ y, a' ≤ y → c ≤ κ y := by
+  set e := max c a'
+  have heb : e < b := max_lt hcb ha'b
+  set q := (e + b) / 2
+  have heq : e < q := by simp only [q]; linarith
+  have hqb : 0 < b - q := by simp only [q]; linarith
+  have haa' : 0 < a' - a := sub_pos.2 ha
+  set C := e - a'
+  have hC : 0 ≤ C := sub_nonneg.2 (le_max_right _ _)
+  set σ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (a' - a)⁻¹ a
+  set u : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (b - q)⁻¹ q
+  have hσ : Differentiable ℝ σ := (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
+  have hu : Differentiable ℝ u := (TauCeti.contDiff_linearCutoff _ _ _).differentiable (by simp)
+  have hu0 {y : ℝ} (hy : y ≤ q) : u y = 0 :=
+    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hqb.le) hy
+  have hu1 {y : ℝ} (hy : b ≤ y) : u y = 1 :=
+    TauCeti.linearCutoff_inv_eq_one_of_add_le hqb (by linarith : q + (b - q) ≤ y)
+  -- `κ₀ = κ₂ ∘ κ₁` is the identity up to `a`, at least `e` from `a'` on, and below `q`.
+  set κ₁ : ℝ → ℝ := fun y ↦ y + C * σ y
+  have hκ₁ : ContDiff ℝ ∞ κ₁ := by fun_prop
+  have hκ₁' (y : ℝ) : HasDerivAt κ₁ (1 + C * deriv σ y) y :=
+    (hasDerivAt_id y).add ((hσ y).hasDerivAt.const_mul C)
+  have hκ₁'pos (y : ℝ) : 0 < 1 + C * deriv σ y := by
+    have := (TauCeti.monotone_linearCutoff_id (inv_nonneg.2 haa'.le) a).deriv_nonneg (x := y)
+    positivity
+  obtain ⟨κ₂, hκ₂, hκ₂m, hκ₂id, hκ₂q, hκ₂'⟩ :=
+    exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos heq
+  set κ₀ : ℝ → ℝ := κ₂ ∘ κ₁
+  have hκ₀ : ContDiff ℝ ∞ κ₀ := hκ₂.comp hκ₁
+  have hκ₀' (y : ℝ) : 0 < deriv κ₀ y := by
+    rw [((((hκ₂.differentiable (by simp)) _).hasDerivAt).comp y (hκ₁' y)).deriv]
+    exact mul_pos (hκ₂' _) (hκ₁'pos y)
+  have hκ₀a {y : ℝ} (hy : y ≤ a) : κ₀ y = y := by
+    have hσ0 : σ y = 0 := TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 haa'.le) hy
+    have hye : y ≤ e := hy.trans (ha.le.trans (le_max_right _ _))
+    simp [κ₀, κ₁, hσ0, hκ₂id (mem_Iic.2 hye)]
+  have hκ₀e {y : ℝ} (hy : a' ≤ y) : e ≤ κ₀ y := by
+    have hσ1 : σ y = 1 := TauCeti.linearCutoff_inv_eq_one_of_add_le haa' (by simpa using hy)
+    have h : e ≤ κ₁ y := by simp only [κ₁, hσ1, C]; linarith
+    calc e = κ₂ e := (hκ₂id (mem_Iic.2 le_rfl)).symm
+      _ ≤ κ₀ y := hκ₂m.monotone h
+  -- Where `u' ≠ 0`, `y > q > κ₀ y`, so the interpolation has positive derivative.
+  set κ : ℝ → ℝ := fun y ↦ κ₀ y + u y * (y - κ₀ y)
+  have hpos (y : ℝ) : 0 < deriv κ y := by
+    refine deriv_add_mul_sub_pos (ψ := fun y ↦ y) ((hκ₀.differentiable (by simp)) y)
+      differentiableAt_id (hu y) (hκ₀' y) (by simp) (TauCeti.linearCutoff_nonneg _ _ _ y)
+      (TauCeti.linearCutoff_le_one _ _ _ y) ?_
+    rcases le_or_gt y q with hy | hy
+    · rw [TauCeti.deriv_linearCutoff_id, Real.smoothTransition.deriv_of_nonpos
+        (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hqb.le) (sub_nonpos.2 hy))]
+      simp
+    · exact mul_nonneg (TauCeti.monotone_linearCutoff_id (inv_nonneg.2 hqb.le) q).deriv_nonneg
+        (by have : κ₀ y < q := hκ₂q (κ₁ y); linarith)
+  refine ⟨κ, hκ₀.add ((TauCeti.contDiff_linearCutoff _ _ _).mul (contDiff_id.sub hκ₀)),
+    strictMono_of_deriv_pos hpos, hpos, fun y hy ↦ ?_, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+  · simp [κ, hκ₀a (mem_Iic.1 hy)]
+  · simp [κ, hu1 (mem_Ici.1 hy)]
+  · have hce : c ≤ e := le_max_left _ _
+    have h0 := TauCeti.linearCutoff_nonneg (.id ℝ ℝ) (b - q)⁻¹ q y
+    have h1 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) (b - q)⁻¹ q y
+    have hκe := hκ₀e hy
+    simp only [κ]
+    rcases le_or_gt y q with hyq | hyq
+    · rw [hu0 hyq]
+      linarith
+    · nlinarith [mul_nonneg h0 (by linarith : (0 : ℝ) ≤ y - e),
+        mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 hκe)]
 
 end Real
 
