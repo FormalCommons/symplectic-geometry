@@ -15499,9 +15499,16 @@ from `J'` on `O` by issue 19f1.
    the subspace and the structure together. `J₁` is fixed here, so `ε`
    does not depend on `ψ`.
 6. *A chart that is holomorphic towards `W` (issue 19f3).* The
-   first-order extension `E₁ (x + I y) = ρ x + J₁ (ρ x) (dρ_x y)` has, at
-   each real point of `B`, the differential `u + I v ↦ dρ u + J₁ (dρ v)`,
-   which is bijective since `ρ` is totally real. On the inner band `Φ₁`
+   first-order extension is Tau Ceti's `adaptedNormalExtension ρ J₁`, on
+   `(Fin n → ℝ) × (Fin n → ℝ)`, read on `Fin n → ℂ` through
+   `(x, y) ↦ x + I y`: `E₁ (x + I y) = ρ x + J₁ (ρ x) (dρ_x y)`
+   (`adaptedNormalExtension_apply`). It is smooth
+   (`contDiffOn_adaptedNormalExtension`), and at each real point of `B`
+   its differential is `u + I v ↦ dρ u + J₁ (dρ v)`
+   (`fderiv_adaptedNormalExtension_zero`), which carries `I` to `J₁`
+   (`fderiv_adaptedNormalExtension_intertwines`) and is bijective since
+   `ρ` is maximal totally real
+   (`isInvertible_fderiv_adaptedNormalExtension_zero_iff`). On the inner band `Φ₁`
    has the same value and the same differential at real points, both
    being the extension of `dφ_ω` that carries `I` to `J₁`. With a smooth
    `β`, equal to `0` on `P₂` and to `1` off `P₃`, the map
@@ -15520,7 +15527,9 @@ from `J'` on `O` by issue 19f1.
    and `ρ y ∉ Z₁` for `y ∈ L₀ '' D \ closure P₄`.
 7. *The new structure on `S`.* `J₁'` is the pushforward of `I` by `G` on
    `G '' N`, and `J₁` off `Z₁`. The two agree on the overlap, since `G`
-   is holomorphic for `J₁` there. It is integrable on
+   is holomorphic for `J₁` there, so `J₁'` is the library's
+   `SmoothAlmostComplexStructure.glue` for the two-set `IsOpenCover`
+   (`AgreeOnOverlaps`, `restrictOpen_glue`). It is integrable on
    `G '' N ∪ (Ψ⁻¹ U₀ \ Z₁)`, which contains `ρ '' (L₀ '' D)` for small
    `ε` and `δ`, and `ρ` is totally real for it: on `B₀ ∩ closure P₄`,
    where `ρ` is `G` at real points, for the pushforward of `I`, and
@@ -15534,7 +15543,7 @@ from `J'` on `O` by issue 19f1.
    `L₀ '' D` totally real, is integrable on `h⁻¹` of the set of step 7,
    and equals `J₁` off the compact `Z₁'' = h⁻¹ Z₁ ∪ tsupport (h - id)`.
 9. *Back to `V`.* `J'` is `Ψ_* J₁''` on the target of `Ψ` and `J` off
-   `Z = Ψ '' Z₁''`. `Z` is compact, lies in `Q` and so misses `W`, and
+   `Z = Ψ '' Z₁''`, glued by `glue` as in step 7. `Z` is compact, lies in `Q` and so misses `W`, and
    `O` is the union of `U₀ \ Z` and the image under `Ψ` of the set where
    `J₁''` is integrable.
 
@@ -15581,10 +15590,9 @@ asks that.
   `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ∞`; the identity, as a
   diffeomorphism of real manifolds between it and `M`, whose differential
   carries `I •` to `J`. Also integrability on a union of two open sets
-  from integrability on each, and, unless one of the libraries has it,
-  the smooth almost complex structure glued from two that agree on the
-  intersection of two open sets, which steps 7 and 9 use. Expected
-  size: 350 lines.
+  from integrability on each, which steps 7 and 9 use; the structures
+  they glue come from the library's `SmoothAlmostComplexStructure.glue`.
+  Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
   of step 1. Route: Tau Ceti's `exists_continuous_frame` (for
   `ContMDiffAlmostComplexStructure`) gives a complex frame of `(TV, J)`
@@ -15602,10 +15610,11 @@ asks that.
 - 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
   step 6 on an open subset of `Fin n → ℂ`, for any almost complex
   structure `J₁` given as a smooth map into `(Fin n → ℂ) →L[ℝ] (Fin n → ℂ)`:
-  the first-order extension, its differential at real points, its blend
-  with a map holomorphic for `J₁` that agrees with it to first order at
-  real points, and the diffeomorphism near a compact set of real points.
-  Expected size: 350 lines.
+  the blend of Tau Ceti's `adaptedNormalExtension ρ J₁` with a map
+  holomorphic for `J₁` that agrees with it to first order at real points,
+  its differential at real points, and the diffeomorphism near a compact
+  set of real points, built on Tau Ceti's lemmas of step 6.
+  Expected size: 250 lines.
 - 19f4, in the same file: step 8, the diffeomorphism
   `x + I y ↦ x + I y + μ y • (ρ x - x)` for `ρ` `C^1`-close to `re`, with
   its support. Expected size: 150 lines.
@@ -17149,11 +17158,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
-| 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 350 |
+| 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 300 |
 | 19f2 | A chart around a totally real disc, thickened to full dimension | `Complex/TotallyReal/Thickening.lean` | — | 400 |
-| 19f3 | The first-order extension and its blend with a holomorphic map | `Complex/TotallyReal/FirstOrderExtension.lean` | — | 350 |
+| 19f3 | The blend of the first-order extension with a holomorphic map | `Complex/TotallyReal/FirstOrderExtension.lean` | — | 250 |
 | 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
-| 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f3, 19f4 | 400 |
+| 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
 | 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
