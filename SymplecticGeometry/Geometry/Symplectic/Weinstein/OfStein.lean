@@ -164,15 +164,7 @@ theorem dCLiouvilleField_eq_of_eq_mul_add {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ�
   rw [SmoothForm.funSMulₗ_zero, add_zero, SmoothForm.funSMulₗ_const] at hω
   rw [SmoothForm.funSMulₗ_const] at hl
   funext x
-  have hflat : SmoothTwoForm.flat (A • mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x =
-      A • SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
-        ((ofComplexManifold E M).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x := by
-    ext v w
-    simp [SmoothBundleForm.eval₂_apply]
-  rw [dCLiouvilleField_def, dCLiouvilleField_def, hω, hl, hflat,
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, hω, hl, SmoothTwoForm.flat_smul,
     ContinuousLinearMap.inverse_smul, map_smul, smul_apply, ContMDiffSection.coe_smul,
     Pi.smul_apply, map_smul, inv_smul_smul₀ hA]
 
