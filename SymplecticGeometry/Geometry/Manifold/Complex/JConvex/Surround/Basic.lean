@@ -103,7 +103,7 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl
     (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
-  obtain ⟨_, -, _, _, _, _, -, -, -, -, -, -, -, -, -, hU'⟩ :=
+  obtain ⟨_, -, _, _, _, _, -, -, -, -, -, -, -, -, -, -, hU'⟩ :=
     hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
   obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ := hU' U hU hιU U hU
     ((image_mono sphere_subset_closedBall).trans hιU)
@@ -141,7 +141,7 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
       ∀ x : F, ‖x‖ = 1 → StrictAntiOn (fun t : ℝ ↦ ψ (ι (t • x))) (Icc 0 1) := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl
     (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
-  obtain ⟨m, -, L, τ, σ, Φ, hτ, -, -, hστ, -, hσs, hval, hΦ, -, hU'⟩ :=
+  obtain ⟨m, -, L, τ, σ, Φ, hτ, -, -, hστ, -, hσs, hval, hΦ, -, -, hU'⟩ :=
     hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
   obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, O, hO, hιO, -, k₁, hk₁, hk₁', hψO,
       hcrit, -⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
