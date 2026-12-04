@@ -10,16 +10,17 @@ public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
-import TauCeti.Geometry.Manifold.VectorField.Immersion
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Superlevel
+import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
 
 /-!
 # Forward integral curves of a field tangent to an immersion
 
 Let `ι : M → N` be a map which at the points of an open set `U ⊆ M` is `C²` with split-injective
 differential, and `V` a vector field on `N` tangent to `ι` along `U`: `V (ι y)` lies in the range
-of `dι_y`. Then `V` pulls back to a unique field `W` on `U` with `dι (W y) = V (ι y)`, and `W`
-is `C¹` at `y` when `V` is `C¹` at `ι y`, by Tau Ceti's `ContMDiffAt.vectorField_of_mfderiv`.
+of `dι_y`. If `V` is `C¹` at the points of `ι '' U`, it pulls back to a field `W` on `U`, `C¹`
+at each point of `U`, with `dι (W y) = V (ι y)`: this is `IsOpen.exists_vectorField_mfderiv_eq`,
+which glues the local lifts of Tau Ceti's `ContMDiffAt.exists_vectorField_mfderiv_eventuallyEq`.
 Along `W`, the derivative of `g ∘ ι` is that of `g` along `V`.
 
 So the convergence statement for compact relative superlevel sets
@@ -77,22 +78,10 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv {ι : M → N
     (hp : ∀ y ∈ K, V (ι y) = 0 → y = p) (hx : x ∈ K) :
     ∃ γ : ℝ → N, γ 0 = ι x ∧ IsMIntegralCurveOn γ V (Ici 0) ∧ MapsTo γ (Ici 0) (ι '' K) ∧
       Tendsto γ atTop (𝓝 (ι p)) := by
-  classical
-  -- The pulled-back field: a preimage of `V (ι y)` under `dι_y` where there is one.
-  let W : (y : M) → TangentSpace I y := fun y ↦
-    if h : V (ι y) ∈ LinearMap.range (mfderiv I J ι y).toLinearMap then h.choose else 0
-  have hWV (y : M) (hy : y ∈ U) : mfderiv I J ι y (W y) = V (ι y) := by
-    simp only [W, dite_eq_left (htan y hy)]
-    exact (htan y hy).choose_spec
+  -- The pulled-back field: a `C¹` field on `U` that `dι` carries to `V ∘ ι`.
+  obtain ⟨W, hW, hWV⟩ := hU.exists_vectorField_mfderiv_eq hι (by norm_num) hιd hV htan
   have hιm (y : M) (hy : y ∈ U) : MDifferentiableAt I J ι y :=
     (hι y hy).mdifferentiableAt two_ne_zero
-  have hW (y : M) (hy : y ∈ U) : CMDiffAt 1 (fun z ↦ (⟨z, W z⟩ : TangentBundle I M)) y := by
-    refine (hι y hy).vectorField_of_mfderiv (by norm_num) (hιd y hy) ?_
-    have hpush : (fun z ↦ (⟨ι z, mfderiv I J ι z (W z)⟩ : TangentBundle J N)) =ᶠ[𝓝 y]
-        (fun z ↦ (⟨z, V z⟩ : TangentBundle J N)) ∘ ι := by
-      filter_upwards [hU.mem_nhds hy] with z hz
-      simp only [Function.comp_apply, hWV z hz]
-    exact ((hV y hy).comp y ((hι y hy).of_le one_le_two)).congr_of_eventuallyEq hpush
   have hgW (y : M) (hy : y ∈ U) :
       mvfderiv I (g ∘ ι) y (W y) = mvfderiv J g (ι y) (V (ι y)) := by
     rw [mvfderiv_comp_apply y (hg y hy) (hιm y hy), hWV y hy]
