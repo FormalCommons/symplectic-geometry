@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Analysis.Complex.LeviForm.CompSymm
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
@@ -222,7 +223,7 @@ private theorem modelChart_reading [IsManifold 𝓘(ℝ, E) ∞ M]
   have hmem := hsrc.1 hp
   have hΦp : Φ p ∈ Φ.target := Φ.map_source hmem.1
   exact ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
-    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), hcomp u,
+    ((Φ.symm.contMDiffAt hΦp).of_le (by simp)), hcomp u,
     happ⟩⟩
 
 /-- **The Levi form through the chart along a disc, at a point of the core.** Let `Φ` be a
@@ -593,7 +594,7 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt
   have hleft : Φ.symm (Φ p) = p := Φ.left_inv hpΦ
   have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 2
       Φ.symm (Φ p) :=
-    (Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds (Φ.map_source hpΦ))).of_le (by simp)
+    (Φ.symm.contMDiffAt (Φ.map_source hpΦ)).of_le (by simp)
   have hcomp {f : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ}
       (hf : ContDiff ℝ 2 f) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) (Φ p) :=
     hf.contMDiff.contMDiffAt.comp _ hsymm
