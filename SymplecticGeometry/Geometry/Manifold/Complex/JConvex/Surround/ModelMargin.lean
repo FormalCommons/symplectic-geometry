@@ -631,14 +631,10 @@ differential of `H (s, t) = smoothedMax 1 (64 t - s) (g₀ (bentSurroundLevel γ
 theorem fderiv_smoothedMax_bentSurroundLevel_apply_one_zero_nonpos (hγ : γ ∈ Ioc 0 (1 / 100))
     (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 ≤ deriv g₀ y) (q : ℝ × ℝ) :
     fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q))) q
-      (1, 0) ≤ 0 := by
-  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q).hasFDerivAt
-  refine fderiv_smoothedMax_apply_nonpos
-    (((hasFDerivAt_snd (𝕜 := ℝ) (p := q)).const_mul 64).sub (hasFDerivAt_fst (𝕜 := ℝ) (p := q)))
-    ((hg₀ _).hasDerivAt.comp_hasFDerivAt q hL) ?_ ?_
-  · simp
-  · simpa only [smul_apply, smul_eq_mul] using mul_nonpos_of_nonneg_of_nonpos (hg₀' _)
-      (fderiv_bentSurroundLevel_apply_one_zero_nonpos hγ q)
+      (1, 0) ≤ 0 :=
+  fderiv_smoothedMax_mul_snd_sub_fst_apply_one_zero_nonpos (hg₀ _)
+    ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q) (hg₀' _)
+    (fderiv_bentSurroundLevel_apply_one_zero_nonpos hγ q)
 
 /-- **The smoothed maximum inside the bent hypersurface increases in `t` where `s ≤ 1`, in the
 shape plane.** For `γ ∈ (0, 1 / 100]`, `g₀` differentiable with `0 < g₀'` everywhere, and `q`
@@ -648,14 +644,10 @@ with `q.1 ≤ 1`, the differential of
 theorem fderiv_smoothedMax_bentSurroundLevel_apply_zero_one_pos (hγ : γ ∈ Ioc 0 (1 / 100))
     (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 < deriv g₀ y) {q : ℝ × ℝ} (hq : q.1 ≤ 1) :
     0 < fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q)))
-      q (0, 1) := by
-  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q).hasFDerivAt
-  refine fderiv_smoothedMax_apply_pos
-    (((hasFDerivAt_snd (𝕜 := ℝ) (p := q)).const_mul 64).sub (hasFDerivAt_fst (𝕜 := ℝ) (p := q)))
-    ((hg₀ _).hasDerivAt.comp_hasFDerivAt q hL) ?_ ?_
-  · simp
-  · simpa only [smul_apply, smul_eq_mul] using mul_pos (hg₀' _)
-      (one_pos.trans_le (one_le_fderiv_bentSurroundLevel_apply_zero_one hγ hq))
+      q (0, 1) :=
+  fderiv_smoothedMax_mul_snd_sub_fst_apply_zero_one_pos (by norm_num) (hg₀ _)
+    ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q) (hg₀' _)
+    (one_pos.trans_le (one_le_fderiv_bentSurroundLevel_apply_zero_one hγ hq))
 
 /-- The function of the shape plane whose composite with `shape` is `bentSurroundMax k m γ g₀`
 is differentiable, for `γ ∈ (0, 1 / 100]` and differentiable `g₀`. -/
