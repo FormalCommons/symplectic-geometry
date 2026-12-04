@@ -68,11 +68,13 @@ their closeness is assumed.
   the same on a neighbourhood of any set of such points.
 * `TauCeti.ContMDiffAlmostComplexStructure.eventually_isTotallyReal_range_mfderiv` and
   `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isTotallyReal_range_mfderiv`: the
-  same two statements for total reality that need not be maximal. Read in the charts at `x₀` and
-  `f x₀`, the doubled frame `(u, v) ↦ D u + J (D v)` of the differential `D` is injective at
-  `x₀` (`TauCeti.IsTotallyReal.injective_coprod`), hence near `x₀`, since injective maps from a
-  finite-dimensional space form an open set (`ContinuousLinearMap.isOpen_injective`). Its
-  injectivity gives total reality back (`TauCeti.isTotallyReal_range_of_injective_coprod`), and
+  same two statements for total reality that need not be maximal. The proof follows Tau Ceti's
+  `TauCeti.exists_pos_eventually_isMaximalTotallyReal_range_mfderiv`, with injectivity of the
+  doubled frame (`ContinuousLinearMap.isOpen_injective`) in place of its ε-stability. Read in
+  the charts at `x₀` and `f x₀`, the doubled frame `(u, v) ↦ D u + J (D v)` of the differential
+  `D` is injective at `x₀` (`TauCeti.IsTotallyReal.injective_coprod`), hence near `x₀`, since
+  injective maps from a finite-dimensional space form an open set. Its injectivity gives total
+  reality back (`TauCeti.isTotallyReal_range_of_injective_coprod`), and
   `TauCeti.isTotallyReal_inCoordinates_iff` takes it out of the charts.
 * In the same namespace, `exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM`:
   for a map `f` from `ℂ^ι` whose differential is bijective and carries `i` to `J` at the real
