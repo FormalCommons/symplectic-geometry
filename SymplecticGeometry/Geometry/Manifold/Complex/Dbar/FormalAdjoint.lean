@@ -24,6 +24,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -92,8 +93,9 @@ neither side, and the identity follows on `Ω` from the global one.
   weighted formal adjoint identity.
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun`: `ϑ_ψ f` is smooth when
   `ψ` is smooth on an open set containing the compact support of `f`.
-* `SmoothAlmostComplexStructure.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`:
-  the identity on an open set `Ω`, for a weight `ψ` and a function `u` smooth only on `Ω`.
+* `setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: the identity on an open set `Ω`, for a weight `ψ` and a
+  function `u` smooth only on `Ω`.
 
 ## References
 
@@ -476,10 +478,8 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp {Ω : Set M
       rw [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hfΩ h), mul_zero, zero_mul]]
   convert key using 2 <;> ext x
   · by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-    · have hdu : J.dbarFunction u x = J.dbarFunction u' x := by
-        ext v
-        rw [dbarFunction_apply, dbarFunction_apply,
-          (huu'.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq (I := I)]
+    · have hdu : J.dbarFunction u x = J.dbarFunction u' x :=
+        (J.dbarFunction_congr_of_eventuallyEq (huu'.filter_mono (nhds_le_nhdsSet hx))).symm
       congr 3
       · refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
         rw [delBar_apply_apply_eq_dbarFunction, SmoothForm.ofFunction_apply_zero,
