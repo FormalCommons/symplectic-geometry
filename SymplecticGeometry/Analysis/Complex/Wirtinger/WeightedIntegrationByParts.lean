@@ -9,7 +9,8 @@ public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
-import TauCeti.Algebra.BigOperators.Finset.Pairs
+import SymplecticGeometry.Algebra.BigOperators.Pairs
+import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -40,7 +41,8 @@ computation behind the basic `L²` estimate for `∂̄`.
 * `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: for a basis `b` of `V` indexed by a
   finite linear order and `C²` compactly supported coefficients `fⱼ`,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
-  with `ξ = ∑ⱼ fⱼ • b j`. The sum over the pairs `j < k` comes from Tau Ceti's
+  with `ξ = ∑ⱼ fⱼ • b j`. The sum over the pairs `j < k` comes from
+  `Finset.sum_sum_eq_sum_sum_lt_add_swap`, the curried form of Tau Ceti's
   `TauCeti.sum_univ_prod_eq_sum_lt_add_swap`.
 
 ## References
@@ -152,9 +154,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq {u w 
   have hD : ContDiff ℝ 1 D :=
     (hw.wirtingerDeriv_apply (by norm_num) v).sub (hdψ.mul (hw.of_le (by norm_num)))
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
-  have hLc : Continuous L := continuous_iff_continuousAt.2 fun z ↦
-    ((hφ.fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0) (by norm_num)).continuous
-      |>.continuousAt.leviForm_apply e v
+  have hLc : Continuous L := hφ.continuous_leviForm_apply e v
   have hI (F : V → ℂ) (hF : Continuous F) (h0 : ∀ z, z ∉ tsupport u → F z = 0) :
       Integrable F μ :=
     hF.integrable_of_hasCompactSupport (HasCompactSupport.intro huc h0)
@@ -223,9 +223,7 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
     ((hf k).wirtingerDeriv_apply (by norm_num) _).sub
       ((hψ.wirtingerDeriv_apply (by norm_num) _).mul ((hf k).of_le (by norm_num)))
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
-  have hLc (j k : ι) : Continuous (L j k) := continuous_iff_continuousAt.2 fun z ↦
-    ((hφ.fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0) (by norm_num)).continuous
-      |>.continuousAt.leviForm_apply _ _
+  have hLc (j k : ι) : Continuous (L j k) := hφ.continuous_leviForm_apply _ _
   -- Everything below vanishes off the union of the supports of the `f j`.
   have hI (F : V → ℂ) (hF : Continuous F) (h0 : ∀ z, (∀ j, z ∉ tsupport (f j)) → F z = 0) :
       Integrable F μ :=
@@ -282,14 +280,10 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
       ring
     have hQ : Q z = (∑ j, ∑ k, ((‖A j k z‖ ^ 2 : ℝ) : ℂ) -
         ∑ j, ∑ k, A j k z * conj (A k j z)) * E z := by
-      -- The summand vanishes on the diagonal, so its double sum folds onto the pairs `j < k`.
-      have h : ∀ g : ι → ι → ℂ, (∀ i, g i i = 0) →
-          ∑ j, ∑ k, g j k = ∑ j, ∑ k with j < k, (g j k + g k j) := fun g hd ↦ by
-        rw [← Fintype.sum_prod_type' g, sum_univ_prod_eq_sum_lt_add_swap _ fun i ↦ hd i,
-          Finset.sum_filter, Fintype.sum_prod_type]
-        simp only [Finset.sum_filter, Prod.fst_swap, Prod.snd_swap]
       simp only [Q, ofReal_sum, hsq, ← Finset.sum_sub_distrib]
-      rw [h (fun j k ↦ A j k z * conj (A j k z) - A j k z * conj (A k j z)) fun i ↦ sub_self _]
+      -- The summand vanishes on the diagonal, so its double sum folds onto the pairs `j < k`.
+      rw [Finset.sum_sum_eq_sum_sum_lt_add_swap _
+        (g := fun j k ↦ A j k z * conj (A j k z) - A j k z * conj (A k j z)) fun _ _ ↦ sub_self _]
       congr 1
       refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
       rw [map_sub]; ring

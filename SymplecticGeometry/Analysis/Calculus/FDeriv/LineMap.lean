@@ -5,7 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+<<<<<<< HEAD
+=======
+public import Mathlib.Analysis.Calculus.TangentCone.Defs
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.Topology.Algebra.Support
+import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
+>>>>>>> origin/main
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Congr
@@ -28,7 +36,8 @@ the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 * `HasFDerivAt.lineMap_of_eventuallyEq_zero`: where `c` vanishes nearby, the blend has the
   derivative of `f`, whatever `g` is.
 * `DifferentiableAt.lineMap_of_mem_tsupport`: the blend is differentiable at `x` if `f` and `c`
-  are, and `g` is when `x` lies in the closed support of `c`.
+  are, and `g` is when `x` lies in the closed support of `c`;
+  `ContDiffAt.lineMap_of_mem_tsupport` is its analogue for `C^n` maps.
 * `Filter.EventuallyEq.lineMap_eventuallyEq_right`: where `f` and `g` agree, the blend is `g`.
 * `SymplecticGeometry.fderiv_lineMap_of_eventuallyEq_nhdsWithin`: if `f` and `g` agree near `x`
   within a set with unique derivatives at `x`, the blend has the differential of `g` at `x`.
@@ -119,6 +128,16 @@ theorem DifferentiableAt.lineMap_of_mem_tsupport (hf : DifferentiableAt 𝕜 f x
   · exact hf.lineMap (hg hx) hc
   · exact (hf.hasFDerivAt.lineMap_of_eventuallyEq_zero
       (notMem_tsupport_iff_eventuallyEq.1 hx)).differentiableAt
+
+/-- The blend `y ↦ lineMap (f y) (g y) (c y)` is `C^n` at `x` if `f` and `c` are, and `g` is
+`C^n` at `x` when `x` lies in the closed support of `c`. -/
+theorem ContDiffAt.lineMap_of_mem_tsupport {n : WithTop ℕ∞} (hf : ContDiffAt 𝕜 n f x)
+    (hg : x ∈ tsupport c → ContDiffAt 𝕜 n g x) (hc : ContDiffAt 𝕜 n c x) :
+    ContDiffAt 𝕜 n (fun y ↦ AffineMap.lineMap (f y) (g y) (c y)) x := by
+  by_cases hx : x ∈ tsupport c
+  · exact hf.lineMap (hg hx) hc
+  · exact hf.congr_of_eventuallyEq
+      ((notMem_tsupport_iff_eventuallyEq.1 hx).mono fun y hy ↦ by simp [hy])
 
 end Field
 

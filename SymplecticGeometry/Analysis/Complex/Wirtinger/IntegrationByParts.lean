@@ -36,7 +36,8 @@ the support of `θ`, adapts the proof of that same lemma.
 
 ## References
 
-* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
+  North-Holland, 1990.
 -/
 
 public section

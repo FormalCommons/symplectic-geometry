@@ -24,8 +24,9 @@ sublevel sets `f ⁻¹' Iic c` once its range is bounded below
 This is the step that makes a proper function bounded below an exhaustion function, as in Tau
 Ceti's `TauCeti.IsMorse.finite_criticalPoints_inter_preimage_Iic`, from whose proof it is taken.
 It follows that a continuous function into a linear order that lies above a proper function
-bounded below is proper (`IsProperMap.of_le`), and that a proper map bounded below on a nonempty
-space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
+bounded below is proper (`IsProperMap.of_le`), and so is its composition with a continuous map
+that tends to infinity at infinity (`IsProperMap.comp_of_tendsto_atTop`); and that a proper map
+bounded below on a nonempty space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
 
 ## Closed images of half-lines
 
@@ -102,6 +103,23 @@ theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsP
   obtain ⟨b, hb⟩ := hK.bddAbove
   exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
     fun x hx ↦ (hfg x).trans (hb hx)
+
+/-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
+below, stays proper after composition with a continuous `h` that tends to infinity at infinity:
+`h ∘ f` is proper. No monotonicity of `h` is needed. -/
+theorem IsProperMap.comp_of_tendsto_atTop [CompactlyCoherentSpace α] [NoMaxOrder α] {f : X → α}
+    {h : α → α} (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
+    (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsProperMap (h ∘ f) := by
+  refine isProperMap_iff_isCompact_preimage.2 ⟨hh.comp hf.continuous, fun K hK ↦ ?_⟩
+  rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
+  · simp
+  have : Nonempty α := ⟨k⟩
+  obtain ⟨b, hb⟩ := hK.bddAbove
+  -- `h > b` from some `y₀` on, so `h ∘ f` lands in `K ⊆ Iic b` only where `f < y₀`.
+  obtain ⟨y₀, hy₀⟩ := Filter.eventually_atTop.1 (hht.eventually_gt_atTop b)
+  exact (hf.isCompact_preimage_Iic hbdd y₀).of_isClosed_subset
+    (hK.isClosed.preimage (hh.comp hf.continuous))
+    fun x hx ↦ le_of_not_ge fun hx' ↦ (hy₀ _ hx').not_ge (hb hx)
 
 /-- A map `f` from a linear order with compact closed intervals into a Hausdorff compactly
 coherent space, continuous on the half-line `[a, ∞)` and tending to the cocompact filter at `+∞`,

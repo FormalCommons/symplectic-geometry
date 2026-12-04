@@ -25,6 +25,9 @@ complex tangency `v` of `g` is `f(x) L g(x)(v, v)`
 part of the Levi diagonal moves with the vector: for a continuous real bilinear form `B`, by `‖B‖`
 (`ContinuousLinearMap.abs_re_leviForm_toBilinForm_apply_self_sub_apply_self_le`), and for a
 function, by its second derivative (`TauCeti.abs_re_leviForm_apply_self_sub_apply_self_le`).
+Finally, for `f` of class `C²`, the Levi form on fixed vectors is a continuous function of the
+point (`ContDiff.continuous_leviForm_apply`), the global form of Tau Ceti's pointwise
+`ContinuousAt.leviForm_apply`.
 -/
 
 public section
@@ -98,6 +101,14 @@ theorem abs_re_leviForm_apply_self_sub_apply_self_le (f : V → ℝ) (x v w : V)
       ‖fderiv ℝ (fderiv ℝ f) x‖ * (‖v‖ + ‖w‖) * ‖v - w‖ / 2 := by
   rw [leviForm_def]
   exact ContinuousLinearMap.abs_re_leviForm_toBilinForm_apply_self_sub_apply_self_le _ v w
+
+/-- For `f` of class `C²`, the Levi form of `f` evaluated on fixed vectors `v`, `w` is a
+continuous function of the point. -/
+theorem _root_.ContDiff.continuous_leviForm_apply (hf : ContDiff ℝ 2 f) (v w : V) :
+    Continuous fun y ↦ leviForm f y v w :=
+  continuous_iff_continuousAt.2 fun _ ↦
+    ((hf.fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0) (by norm_num)).continuous
+      |>.continuousAt.leviForm_apply v w
 
 end TauCeti
 
