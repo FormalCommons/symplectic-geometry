@@ -68,9 +68,6 @@ target of `Λ`, not only at `x`.
   every point that it sends into the interior of its range.
 * `PartialDiffeomorph.contMDiffAt`: a partial diffeomorphism is `C^n` at each point of its
   source.
-* `PartialDiffeomorph.left_inv`, `PartialDiffeomorph.right_inv`: a partial diffeomorphism and
-  its inverse undo each other, on its source and on its target, stated for the coercions of `Φ`
-  and `Φ.symm` to functions.
 * `PartialDiffeomorph.contMDiffAt_of_contDiffAt_comp_symm`: for a partial diffeomorphism `Φ` onto
   an open subset of a normed space, a map `g` is `C^m` at a point of the source of `Φ` when
   `g ∘ Φ.symm` is `C^m` at its image, for `m ≤ n`. It applies Tau Ceti's
@@ -281,24 +278,6 @@ counterpart of Mathlib's `PartialDiffeomorph.mdifferentiableAt`. -/
 protected theorem PartialDiffeomorph.contMDiffAt (Φ : PartialDiffeomorph I J M N n) {x : M}
     (hx : x ∈ Φ.source) : ContMDiffAt I J n Φ x :=
   Φ.contMDiffOn.contMDiffAt (Φ.open_source.mem_nhds hx)
-
-/-- The inverse of a partial diffeomorphism undoes it on its source. -/
-@[mfld_simps]
-theorem PartialDiffeomorph.left_inv (Φ : PartialDiffeomorph I J M N n) {x : M}
-    (hx : x ∈ Φ.source) : Φ.symm (Φ x) = x :=
-  Φ.toPartialEquiv.left_inv hx
-
-/-- A partial diffeomorphism undoes its inverse on its target. -/
-@[mfld_simps]
-theorem PartialDiffeomorph.right_inv (Φ : PartialDiffeomorph I J M N n) {y : N}
-    (hy : y ∈ Φ.target) : Φ (Φ.symm y) = y :=
-  Φ.toPartialEquiv.right_inv hy
-
-/-- The inverse of a partial diffeomorphism sends its target into its source. -/
-@[mfld_simps]
-theorem PartialDiffeomorph.map_target (Φ : PartialDiffeomorph I J M N n) {y : N}
-    (hy : y ∈ Φ.target) : Φ.symm y ∈ Φ.source :=
-  Φ.toPartialEquiv.map_target hy
 
 /-- If `Φ` is a `C^n` partial diffeomorphism from `M` onto an open subset of a normed space `G`,
 `m ≤ n`, and `g ∘ Φ.symm` is `C^m` at `Φ x` for a point `x` of the source, then `g` is `C^m`

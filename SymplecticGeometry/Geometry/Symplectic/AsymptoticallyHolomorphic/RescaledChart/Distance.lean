@@ -525,7 +525,7 @@ theorem mem_source_and_norm_le_of_rescaledEDist_le [T2Space M]
       _ = ρ₁ * √k := mul_inv_cancel_left₀ h2.ne' _
   have hzt : z ∈ (D.chart k y).target := D.ball_subset_target_of_le hk y (by gcongr) hzB
   refine ⟨(D.chart k y).map_target hzt, ?_⟩
-  rw [(D.chart k y).right_inv hzt]
+  rw [← PartialDiffeomorph.coe_toPartialEquiv_symm, (D.chart k y).right_inv hzt]
   have h := (D.ofReal_mul_norm_le_rescaledEDist_symm hg hρ₁₀ hk y hcmp hzB).trans hxy
   rw [ENNReal.ofReal_le_ofReal_iff hr] at h
   calc ‖z‖ = √2 * ((√2)⁻¹ * ‖z‖) := (mul_inv_cancel_left₀ h2.ne' _).symm
