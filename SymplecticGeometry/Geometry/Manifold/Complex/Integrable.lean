@@ -18,6 +18,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -110,7 +111,8 @@ itself it is integrable.
   (`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism`);
   `IsIntegrable.pullback_restrictOpen_of_mapsTo` gives the same for integrability on an open set
   `O`: the pullback along a diffeomorphism `h` is integrable on every open set that `h` maps into
-  `O`.
+  `O`; and `IsIntegrable.localPullback_restrictOpen`: the pullback along a local diffeomorphism
+  `q` is integrable on the preimage of `O`.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`: the Nijenhuis tensor of
   an integrable structure vanishes.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_iff_forall_exists_isIsothermalChart`: on a
@@ -520,6 +522,34 @@ theorem IsIntegrable.pullback_restrictOpen_of_mapsTo [FiniteDimensional ℝ E] {
     rw [restrictOpen_pullback h (V := O) fun _ ↦ Iff.rfl]
     exact hJ.pullback _
   exact hpre.restrictOpen_of_le fun _ hx ↦ hU hx
+
+/-- **Integrability on an open set is invariant under pullback along local diffeomorphisms.** If
+the restriction of `K` to an open set `O` of `N` is integrable and `q : M → N` is a smooth local
+diffeomorphism, then the restriction of the pullback `q^* K` to the preimage of `O` is
+integrable. -/
+theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H' N : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    [IsManifold I' ∞ N] {q : M → N} (hq : IsLocalDiffeomorph I I' ∞ q)
+    {K : SmoothAlmostComplexStructure I' N} {O : Opens N} (hK : (K.restrictOpen O).IsIntegrable) :
+    ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen
+      (O.comap ⟨q, hq.contMDiff.continuous⟩)).IsIntegrable := by
+  -- On the preimage `U` of `O`, the restriction of `q^* K` is the pullback of the restriction of
+  -- `K` to `O` along the restriction `r : U → O` of `q`.
+  set U := O.comap ⟨q, hq.contMDiff.continuous⟩
+  set r : U → O := fun y ↦ ⟨q y, y.property⟩
+  have hr : IsLocalDiffeomorph I I' ∞ r :=
+    IsLocalDiffeomorph.subtypeVal_comp_iff.1 fun y ↦
+      (TauCeti.isLocalDiffeomorph_subtype_val y).comp (hg := hq y)
+  have hqU := (isPseudoholomorphic_localPullback hq K).comp
+    ((SmoothAlmostComplexStructure.localPullback hq K).isPseudoholomorphic_subtype_val U)
+  rw [(eq_localPullback_iff_isPseudoholomorphic hr (K.restrictOpen O)
+    ((SmoothAlmostComplexStructure.localPullback hq K).restrictOpen U)).2 <|
+    isPseudoholomorphic_iff.2 fun y ↦
+      (hqU.isPseudoholomorphicAt y).of_comp (v := Subtype.val) (u := r)
+      ((K.isPseudoholomorphic_subtype_val O).isPseudoholomorphicAt (r y))
+      (Manifold.mfderiv_subtype_val_injective (r y)) ((hr y).mdifferentiableAt (by simp))]
+  exact hK.localPullback hr
 
 end Chart
 

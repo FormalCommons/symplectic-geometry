@@ -16290,8 +16290,9 @@ smaller open set), `.congr` (data equal on `O`),
 `ofComplexManifold E M` and the Stein structure of a strictly
 plurisubharmonic function (its example), `.compatible` (`ω` is
 compatible with `J` at every point of `O`, the Kähler form being
-compatible with its structure), and `.pullback` along a diffeomorphism
-onto an open set, which is the naturality that row 19i2 states for its
+compatible with its structure), and `.pullback` along a local
+diffeomorphism (such as a diffeomorphism onto an open set followed by the
+inclusion), which is the naturality that row 19i2 states for its
 conjugation. Row 19i2 proves its Stein statement through `.pullback`
 if row 19j is merged first, and otherwise row 19j restates that lemma
 in this form. Expected size: 250 lines.
