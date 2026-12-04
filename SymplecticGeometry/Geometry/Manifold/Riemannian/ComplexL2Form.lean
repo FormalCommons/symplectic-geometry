@@ -35,7 +35,8 @@ every measure finite on compact sets; the `L²` inner product of two classes is 
 the pointwise Hermitian Gram product, and the classes determine the forms when `μ` charges every
 nonempty open set. For a measure that need not be finite on every compact set, such as a
 weighted measure restricted to an open set, a smooth form that vanishes off a compact set of
-finite measure still has a class (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`).
+finite measure still has a class (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`). When both
+classes are defined they agree (`SymplecticGeometry.ComplexL2Form.ofSmoothForm_eq_toComplexL2Form`).
 
 The definitions and proofs follow Tau Ceti's `TauCeti.L2Form`,
 `TauCeti.compactlySupportedForms.toContinuousSection`,
@@ -62,6 +63,9 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
   product of two classes is `∫ ⟪α x, β x⟫ dμ` for the Hermitian Gram product.
 * `SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_injective`: for a measure
   positive on open sets, distinct forms have distinct classes.
+* `SymplecticGeometry.ComplexL2Form.ofSmoothForm_eq_toComplexL2Form`: for a measure finite on
+  compact sets, `ofSmoothForm` and `toComplexL2Form` give a compactly supported form the same
+  class.
 * `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`: for a
   measure `ν` for which the Riemannian volume restricted to an open set `Ω` is absolutely
   continuous, a class read in a preferred chart, through the pullback by the inverse chart, is
@@ -297,14 +301,26 @@ theorem ofSmoothForm_def (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x �
         (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ) :=
   (rfl)
 
-/-- The class `ofSmoothForm` of a smooth form `β` is represented by `β`. -/
+/-- The class `ofSmoothForm` of a smooth form `β` is represented by `β`, read in the fibres
+carrying the Hermitian Gram product. -/
 theorem coeFn_ofSmoothForm (hK : IsCompact K) (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0) :
-    ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M k x).symm
-      (ofSmoothForm μ hK hKμ hβ x) = β.val x := by
+    ∀ᵐ x ∂μ, ofSmoothForm μ hK hKμ hβ x =
+      WithHermitianGram.toWithHermitianGram I M k x (β.val x) := by
   filter_upwards [TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) (μ := μ)
     (.of_continuous (TauCeti.SmoothForm.continuous_toWithHermitianGram β))
     (memLp_norm_toWithHermitianGram_of_measure_ne_top hK hKμ hβ)] with x hx
-  rw [ofSmoothForm_def, hx, ContinuousLinearEquiv.symm_apply_apply]
+  rw [ofSmoothForm_def, hx]
+
+/-- For a measure finite on compact sets, the class `ofSmoothForm` of a compactly supported
+smooth form is its class `complexCompactlySupportedForms.toComplexL2Form`. -/
+theorem ofSmoothForm_eq_toComplexL2Form [IsFiniteMeasureOnCompacts μ] (hK : IsCompact K)
+    (hKμ : μ K ≠ ⊤) (hβ : ∀ x ∉ K, β.val x = 0)
+    (hβc : β ∈ complexCompactlySupportedForms I M k) :
+    ofSmoothForm μ hK hKμ hβ = complexCompactlySupportedForms.toComplexL2Form I M k μ ⟨β, hβc⟩ :=
+  (TauCeti.LpSection.ext_iff _ _).2 <| by
+    filter_upwards [coeFn_ofSmoothForm hK hKμ hβ,
+      complexCompactlySupportedForms.coeFn_toComplexL2Form (μ := μ) ⟨β, hβc⟩] with x h₁ h₂
+    rw [h₁, h₂]
 
 end ComplexL2Form
 
