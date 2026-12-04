@@ -53,7 +53,8 @@ in `{f ≤ 0}`, and `exists_modelSurround_implant` classifies those.
   convex reparametrization `h ∘ φ`, with `0` a regular value and the disc in `{ψ < 0}`, equal
   on a neighbourhood `O` of the disc to `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm`, and with no
   critical points in `{ψ ≤ 0}` other than `ι 0` and critical points of `φ` near which
-  `ψ = h ∘ φ`; together with `f`, `Ψ`, `W₀`, `θ`, `θ'` and `c` as above.
+  `ψ = h ∘ φ`, and negative at the points of the core beyond the sphere where `φ < 0`; together
+  with `f`, `Ψ`, `W₀`, `θ`, `θ'` and `c` as above.
 
 ## References
 
@@ -96,6 +97,8 @@ and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U
   such that `ψ = k₁ ∘ Ψst ∘ Φ.symm` on `O`;
 * every critical point `x` of `ψ` with `ψ x ≤ 0` is `ι 0`, or a critical point of `φ` near
   which `ψ = h ∘ φ`;
+* `ψ < 0` at every point `Φ (modelDisc k m x)` of the core with `1 < ‖x‖` and
+  `modelDisc k m x ∈ Φ.source` at which `φ < 0`;
 * a smooth `f : M → ℝ` with `ψ = h ∘ f`;
 * `γ ∈ Ioo 0 1` with `H γ ⊆ Φ.source` and `Φ '' H γ ⊆ U`, and a smooth `Ψ` with
   `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, whose derivative at `p` is `≤ 0` on the real part
@@ -144,6 +147,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       EqOn ψ (k₁ ∘ modelHandle _ m 1 64 ∘ Φ.symm) O ∧
       (∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ x ≤ 0 →
         x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ ψ =ᶠ[𝓝 x] hh ∘ φ) ∧
+      (∀ x, 1 < ‖x‖ → modelDisc _ m x ∈ Φ.source → φ (Φ (modelDisc _ m x)) < 0 →
+        ψ (Φ (modelDisc _ m x)) < 0) ∧
     ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧ ψ = hh ∘ f ∧
     ∃ γ ∈ Ioo (0 : ℝ) 1,
       {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
@@ -190,8 +195,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     rw [image_comp, LinearIsometryEquiv.image_sphere, map_zero]
   obtain ⟨V₀, W₀, -, hW₀, -, hV₀W₀, hW₀U, θ, hθ, -, hθφ, -, -, -, hθη, V₁, W₁, -, -, -, -, hW₁V₀,
       θ', hθ', -, hθ'θ, -, -, -, hθ'η, γ, hγ, γ', hγ', hHsrc, hHU, hHsrcγ, hHUγ, Ψ, g, hΨ, -, -,
-      -, hΨX, hΨY, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, hfc, hfcrit, hf0, hfdisc, hh, -,
-      hh0, hh', hh'', hhs, hhf⟩ :=
+      -, hΨX, hΨY, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, hfc, hfcrit, hf0, hfdisc, hfcore,
+      hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
     hU' U hU (hLball ▸ hιU) U₁ hU₁ (hLsph ▸ hιU₁)
   replace hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := hLball ▸ hfdisc
   have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
@@ -224,6 +229,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   refine ⟨Φ '' O', Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hO' hO'src, ?_,
     image_subset_iff.2 fun p hp ↦ Φ.map_source (hO'src hp), fun y ↦ hh (1 + e y),
     hhs.comp (contDiff_const.add he), fun y ↦ ?_, ?_, fun x hxc hx ↦ ?_,
+    fun x hx hxs hφx ↦ hh0 ▸ hhmono (hfcore x hx hxs hφx),
     f, hf, rfl, γ, hγ, hHsrcγ, hHUγ, Ψ, hΨ, hfΨ, hΨX, hΨY, W₀, hW₀, hW₀U, θ, θ', hθ, hθ', hθφ,
     fun x hx ↦ ?_, hθη, hθ'η, hfc⟩
   · rintro _ ⟨x, hx, rfl⟩
