@@ -141,6 +141,16 @@ theorem im_complexAlternatingFormInner_self (ω : V [⋀^Fin k]→L[ℝ] ℂ) :
     (complexAlternatingFormInner V k ω ω).im = 0 := by
   simp [alternatingFormInner_comm (imCLM.compContinuousAlternatingMap ω)]
 
+/-- The Hermitian Gram product of a form with itself is the real number
+`⟨Re ω, Re ω⟩ + ⟨Im ω, Im ω⟩`. -/
+theorem complexAlternatingFormInner_self (ω : V [⋀^Fin k]→L[ℝ] ℂ) :
+    complexAlternatingFormInner V k ω ω =
+      ((alternatingFormInner V k (reCLM.compContinuousAlternatingMap ω)
+          (reCLM.compContinuousAlternatingMap ω) +
+        alternatingFormInner V k (imCLM.compContinuousAlternatingMap ω)
+          (imCLM.compContinuousAlternatingMap ω) : ℝ) : ℂ) :=
+  Complex.ext (by simp) (by rw [im_complexAlternatingFormInner_self, ofReal_im])
+
 /-- The Hermitian Gram product is positive semidefinite. -/
 theorem re_complexAlternatingFormInner_self_nonneg (ω : V [⋀^Fin k]→L[ℝ] ℂ) :
     0 ≤ (complexAlternatingFormInner V k ω ω).re := by

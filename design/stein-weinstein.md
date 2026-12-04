@@ -13699,7 +13699,23 @@ containing `ι '' closedBall 0 1`:
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
   reparametrization of `Ψst` (row 14d8); row 14f
-  (`exists_surround_comp_modelChart_symm`) gives that reading.
+  (`exists_surround_comp_modelChart_symm`) gives that reading, and,
+  for the same `ψ` and `h`, the classification of the critical points
+  of `ψ` in `{ψ ≤ 0}`. From 14f's conclusions, 14e takes:
+  - the conclusions of `exists_surround`, and the classification, as
+    they are;
+  - the Morse data at `ι 0 = Φ 0` (`modelDisc k m 0 = 0` and
+    `σ 0 = 0`) from
+    `isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
+    and `manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`
+    (`Surround/Shape/ModelLevel.lean`, #13767), for `a = 1`, `b = 64`,
+    the `k₁` of 14f, and `ψ = k₁ ∘ Ψst ∘ Φ.symm` on the open `O ∋ ι 0`;
+  - the radial decrease from `modelHandle_modelDisc`: on the disc,
+    `ψ (ι (L (σ z))) = k₁ (-‖z‖ ^ 2)`, and `σ x = τ x • x` with
+    `τ > 0` maps each radius of `closedBall 0 1` onto itself,
+    increasingly, since it is injective and fixes `0` and the sphere;
+    `L` is a linear isometry, so it maps radii to radii.
+  So 14e runs none of steps 1–3 again.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
@@ -13810,7 +13826,11 @@ the hypotheses of `exists_surround`, the conclusions of
   `finrank ℂ E = k + m`;
 - an open `O` with `ι '' closedBall 0 1 ⊆ O ⊆ Φ.target`, and a smooth
   `k₁ : ℝ → ℝ` with `∀ y, 0 < deriv k₁ y`, such that
-  `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`.
+  `ψ = k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` on `O`;
+- the classification of the critical points: every
+  `x ∈ criticalPoints 𝓘(ℝ, E) ψ` with `ψ x ≤ 0` is `ι 0`, or lies in
+  `criticalPoints 𝓘(ℝ, E) φ` with `ψ =ᶠ[𝓝 x] h ∘ φ`. This holds for
+  every `x`, not only for `x ∈ U`.
 
 Proof: steps 1–3 of 14d. On `Φ '' H γ`, 14d20 gives
 `f = (1 + Ψ) ∘ Φ.symm`, and row 14d8 gives `Ψ = e ∘ Ψst` where
@@ -13819,11 +13839,18 @@ of `H γ`. So `O` is the image under `Φ` of the interior of
 `H γ ∩ {p | t p < t₀}`, and `k₁ y = h (1 + e y)`. 14e's nondegeneracy,
 index and radial monotonicity at `ι 0` follow from this, since
 `Ψst = 64 * t - s` is a nondegenerate quadratic form of index `k`
-and `-s` on the core. This answers the note of the review of #6050
-that 14e repeats steps 1–3. 14d and 14e (#4960, #4962) keep their
-statements; 14d follows from 14f. If 14f is merged before 14e, 14e takes its
-reading near `ι 0` from 14f. Otherwise a refactor issue moves 14e's
-proof onto 14f.
+and `-s` on the core. The classification is the case split of the
+proof in 14d20 that `0` is a regular value of `f`. A critical point
+of `ψ = h ∘ f` is one of `f`, as `h' > 0`
+(`TauCeti.mem_criticalPoints_scalar_comp_iff`). By 14d20, near a point
+of `{f ≤ 0}`, `f` is `θ'` or `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`. In
+the first case `θ'` has no critical point on `W₁` and `θ` none on
+`W₀`, so off them `f = θ' = θ = φ` near `x`. In the second,
+`Φ.symm x` is a critical point of `Ψ` in `H γ` with `Ψ ≤ -1`,
+which is `0` (row 14d8), and `Φ 0 = ι (L (σ 0)) = ι 0`. This answers
+the note of the review of #6050 that 14e repeats steps 1–3. 14d and
+14e (#4960, #4962) keep their statements; 14d follows from 14f. 14e
+takes all it needs from 14f, as the entry of `Surround/Basic.lean` says.
 
 **The stable disc of the Stein gradient (row 14g).** In
 `Surround/StableDisc.lean`, after 14f.
@@ -15455,7 +15482,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   (`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le` on `ball c (r / 2)`,
   and the previous bound at its points). Expected size: 250 lines.
 
-- `Analysis/Complex/Wirtinger/WeakPi.lean` (issue 19e5): Weyl's lemma for
+- `Analysis/Complex/Wirtinger/Pi/Weak.lean` (issue 19e5): Weyl's lemma for
   `∂̄` in several variables.
   `exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_eq_zero`:
   for `U ⊆ ι → ℂ` open and `u` locally integrable on `U` with
@@ -17330,7 +17357,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14f | 150 |
-| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
+| 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
@@ -17369,7 +17396,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
 | 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
 | 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/MeanValue.lean` | 19e | 250 |
-| 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/WeakPi.lean` | 19e6 | 300 |
+| 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/Pi/Weak.lean` | 19e6 | 300 |
 | 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
 | 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
