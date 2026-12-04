@@ -5,9 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.Pi
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
@@ -51,6 +54,10 @@ their closeness is assumed.
   of Tau Ceti's `TauCeti.eventually_forall_isMaximalTotallyReal_of_isCompact`.
 * `TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`:
   the same on a neighbourhood of any set of such points.
+* In the same namespace, `exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM`:
+  for a map `f` from `ℂ^ι` whose differential is bijective and carries `i` to `J` at the real
+  points of a set `K`, the restriction of `f` to the real points `ℝ^ι` is maximal totally real on
+  an open neighbourhood of `K`, by `TauCeti.isMaximalTotallyReal_range_comp_piOfRealCLM`.
 
 ## References
 
@@ -244,5 +251,45 @@ theorem eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
       (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
   eventually_nhdsSet_iff_forall.2 fun x hx ↦
     J.eventually_isMaximalTotallyReal_range_mfderiv (hf x hx) (hinj x hx) (h x hx)
+
+/-- **Maximal total reality of the real points near a set.** Let `J` be a continuous almost
+complex structure on `M`, `f : ℂ^ι → M` a map that is `C¹` on an open set `s`, and `K ⊆ ℝ^ι` a
+set whose real points lie in `s`, at which the differential of `f` is bijective and carries
+multiplication by `i` to `J`. Then on an open neighbourhood `U` of `K` the real points lie in `s`,
+and the tangent images of the restriction of `f` to the real points are maximal totally real for
+`J`. -/
+theorem exists_isOpen_isMaximalTotallyReal_range_mfderiv_comp_piOfRealCLM
+    (J : ContMDiffAlmostComplexStructure I n M) {ι : Type*} [Fintype ι] {f : (ι → ℂ) → M}
+    {s : Set (ι → ℂ)} (hs : IsOpen s) (hf : ContMDiffOn 𝓘(ℝ, ι → ℂ) I 1 f s) {K : Set (ι → ℝ)}
+    (hK : ∀ y ∈ K, Complex.piOfRealCLM ι y ∈ s)
+    (hD : ∀ y ∈ K, Bijective (mfderiv 𝓘(ℝ, ι → ℂ) I f (Complex.piOfRealCLM ι y)))
+    (hJ : ∀ y ∈ K, ∀ v : ι → ℂ,
+      mfderiv 𝓘(ℝ, ι → ℂ) I f (Complex.piOfRealCLM ι y) (Complex.I • v) =
+        J.almostComplexStructureAt (f (Complex.piOfRealCLM ι y))
+          (mfderiv 𝓘(ℝ, ι → ℂ) I f (Complex.piOfRealCLM ι y) v)) :
+    ∃ U : Set (ι → ℝ), IsOpen U ∧ K ⊆ U ∧ ∀ y ∈ U, Complex.piOfRealCLM ι y ∈ s ∧
+      IsMaximalTotallyReal (J.almostComplexStructureAt (f (Complex.piOfRealCLM ι y))).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) I (f ∘ Complex.piOfRealCLM ι) y).toLinearMap) := by
+  set re := Complex.piOfRealCLM ι
+  have hfre (y : ι → ℝ) (hy : re y ∈ s) : ContMDiffAt 𝓘(ℝ, ι → ℂ) I 1 f (re y) :=
+    hf.contMDiffAt (hs.mem_nhds hy)
+  -- The differential of `f ∘ re` is that of `f` on the real vectors. Its codomain is a tangent
+  -- space, so `ContinuousLinearMap.coe_comp` does not rewrite it; the uses below close by `exact`.
+  have hdr (y : ι → ℝ) (hy : re y ∈ s) :
+      mfderiv 𝓘(ℝ, ι → ℝ) I (f ∘ re) y = (mfderiv 𝓘(ℝ, ι → ℂ) I f (re y)).comp re :=
+    mfderiv_comp_continuousLinearMap re ((hfre y hy).mdifferentiableAt one_ne_zero)
+  have hinj (y : ι → ℝ) (hy : y ∈ K) : Injective (mfderiv 𝓘(ℝ, ι → ℝ) I (f ∘ re) y) := by
+    rw [hdr y (hK y hy)]
+    exact (hD y hy).injective.comp Complex.piOfRealCLM_injective
+  have hmax (y : ι → ℝ) (hy : y ∈ K) :
+      IsMaximalTotallyReal (J.almostComplexStructureAt (f (re y))).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) I (f ∘ re) y).toLinearMap) := by
+    rw [hdr y (hK y hy)]
+    exact isMaximalTotallyReal_range_comp_piOfRealCLM (hD y hy) (hJ y hy)
+  obtain ⟨U, hUo, hKU, hU⟩ := mem_nhdsSet_iff_exists.1
+    ((J.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
+      (fun y hy ↦ (hfre y (hK y hy)).comp _ re.contDiff.contMDiff.contMDiffAt) hinj hmax).and
+    ((hs.preimage re.continuous).mem_nhdsSet.2 hK))
+  exact ⟨U, hUo, hKU, fun y hy ↦ ⟨(hU hy).2, (hU hy).1⟩⟩
 
 end TauCeti.ContMDiffAlmostComplexStructure

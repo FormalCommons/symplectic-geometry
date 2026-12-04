@@ -30,7 +30,8 @@ It is Tau Ceti's Leibniz rule `TauCeti.mvfderiv_smul_algebra`, for the algebra a
 left multiplication, evaluated at a tangent vector.
 
 The file also states the chain rule for a map on a normed space precomposed with a continuous
-linear map, `mfderiv_comp_continuousLinearMap_apply`, applied to a vector.
+linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector,
+`mfderiv_comp_continuousLinearMap_apply`.
 
 `mvfderiv_sub_const` says that subtracting a constant does not change `mvfderiv`, with no
 hypothesis on the function. It is the form for subtraction of Tau Ceti's
@@ -164,6 +165,13 @@ theorem mfderiv_comp_continuousLinearMap_apply {f : W → M} (L : V →L[𝕜] W
   rw [L.mfderiv_eq] at h
   -- `h` applies the differential of `f` to `L w` as a tangent vector at `L v`.
   exact h
+
+/-- The chain rule for a map `f` on a normed space precomposed with a continuous linear map `L`:
+the differential of `f ∘ L` at `v` is the differential of `f` at `L v` composed with `L`. -/
+theorem mfderiv_comp_continuousLinearMap {f : W → M} (L : V →L[𝕜] W) {v : V}
+    (hf : MDifferentiableAt 𝓘(𝕜, W) I f (L v)) :
+    mfderiv 𝓘(𝕜, V) I (f ∘ L) v = (mfderiv 𝓘(𝕜, W) I f (L v)).comp L :=
+  ContinuousLinearMap.ext (mfderiv_comp_continuousLinearMap_apply L hf)
 
 end CompContinuousLinearMap
 

@@ -110,18 +110,6 @@ theorem piOfRealCLM_comp_piReCLM_add_I_smul :
   ext z i
   simp [mul_comm I, re_add_im]
 
-/-- The real part of `x + I • y`, for real points `x` and `y`, is `x`. -/
-theorem piReCLM_piOfRealCLM_add_I_smul (x y : ι → ℝ) :
-    piReCLM ι (piOfRealCLM ι x + I • piOfRealCLM ι y) = x := by
-  ext i
-  simp [piReCLM_apply, piOfRealCLM_apply]
-
-/-- The imaginary part of `x + I • y`, for real points `x` and `y`, is `y`. -/
-theorem piImCLM_piOfRealCLM_add_I_smul (x y : ι → ℝ) :
-    piImCLM ι (piOfRealCLM ι x + I • piOfRealCLM ι y) = y := by
-  ext i
-  simp [piImCLM_apply, piOfRealCLM_apply]
-
 section Norm
 
 variable [Fintype ι]
