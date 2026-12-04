@@ -20,14 +20,12 @@ and end at a form `ε l` equal on each `V n` to `Φ n (l, 1)`; this is
 `SymplecticGeometry.infiniteConcat` of `Geometry/Manifold/Instances/Icc.lean`. The result is a
 smooth family over `N × [0, 1]` (`SymplecticGeometry.IsSmoothFamily.infiniteConcat`).
 
-Before time `1` the concatenation is, near each time, one of the families `Φ n` reparametrized
-by a smooth time step that is constant near the ends of its stage
-(`SymplecticGeometry.infiniteConcat_of_mem_Ioo`, on the neighbourhood of
-`unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo`), so it is smooth there. Near time `1` and a
-point of `V n` it is constant in time, equal to `Φ n (l, 1)`
-(`SymplecticGeometry.infiniteConcat_mem_of_le`, with
-`unitInterval.eventually_two_pow_mul_one_sub_lt`). Smoothness of a family is local in the point,
-by `SymplecticGeometry.isSmoothFamily_iff_contMDiff`.
+A family of forms is smooth when its slice, the map `(p, x) ↦ (x, Φ p x)` into the bundle of
+`k`-linear maps, is smooth (`SymplecticGeometry.isSmoothFamily_iff_contMDiff`). The slice of the
+concatenation is, up to reordering the factors of `(N × [0, 1]) × M`, the infinite concatenation
+of the slices of the `Φ n` ending at the slice of `ε` (`SymplecticGeometry.apply_infiniteConcat`),
+and over `N × V n` those slices are the slice of `ε` from stage `n + 1` on. So the smoothness of
+the infinite concatenation of maps, `ContMDiff.infiniteConcat`, gives that of the family.
 
 The end forms exist, and have there the exterior derivatives of the `Φ n (l, 1)`, by
 `TauCeti.SmoothForm.exists_eq_limit` (`DifferentialForm/Exhaustion.lean`); together this is
@@ -49,7 +47,7 @@ The end forms exist, and have there the exterior derivatives of the `Φ n (l, 1)
 public section
 
 open TauCeti Bundle
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
@@ -74,42 +72,27 @@ protected theorem IsSmoothFamily.infiniteConcat {ε : N → SmoothForm I M F k}
     (hε : ∀ n l, ∀ x ∈ V n, (ε l).val x = (Φ n (l, 1)).val x) :
     IsSmoothFamily (J.prod (𝓡∂ 1))
       (fun p : N × unitInterval ↦ infiniteConcat (fun n s ↦ Φ n (p.1, s)) (ε p.1) p.2) := by
-  rw [isSmoothFamily_iff_contMDiff]
-  rintro ⟨⟨l, t⟩, x⟩
-  rcases lt_or_ge (t : ℝ) 1 with ht | ht
-  · -- Before time `1`, near the stage `n` of `t`, the concatenation is `Φ n` reparametrized.
-    obtain ⟨n, hn⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
-    have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ fun s : unitInterval ↦ 2 - 2 ^ (n + 1) * (1 - (s : ℝ)) :=
-      (contDiff_const.sub (contDiff_const.mul (contDiff_const.sub contDiff_id))).contMDiff.comp
-        contMDiff_subtypeVal_Icc
-    have hG := (hΦ n).comp (fun p : N × unitInterval ↦
-        (p.1, collaredSmoothTransitionUnit (2 - 2 ^ (n + 1) * (1 - (p.2 : ℝ)))))
-      (contMDiff_fst.prodMk ((contMDiff_collaredSmoothTransitionUnit le_rfl).comp
-        (hs.comp contMDiff_snd)))
-    rw [isSmoothFamily_iff_contMDiff] at hG
-    refine (hG _).congr_of_eventuallyEq ?_
-    -- The families vary with `l`, so take the times near `t` where every concatenation of
-    -- families that meet is the reparametrized stage `n`, and pull them back along `q ↦ q.1.2`.
-    filter_upwards [(continuous_fst.snd.tendsto ((l, t), x)).eventually
-      (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo (t := t) (k := n)
-        ⟨by linarith [hn.1], by linarith [hn.2]⟩)] with q hq
-    rw [sliceSection_apply, sliceSection_apply,
-      infiniteConcat_of_mem_Ioo (fun m ↦ hseam m q.1.1) hq]
-  · -- Near time `1` and a point of `V n`, the concatenation is `Φ n (l, 1)` there.
+  simp_rw [isSmoothFamily_iff_contMDiff] at hΦ ⊢
+  -- The stages and the end as maps on `[0, 1] × (N × M)`, through their slices.
+  have hreo : ContMDiff ((𝓡∂ 1).prod (J.prod I)) ((J.prod (𝓡∂ 1)).prod I) ∞
+      fun q : unitInterval × (N × M) ↦ ((q.2.1, q.1), q.2.2) :=
+    (contMDiff_snd.fst.prodMk contMDiff_fst).prodMk contMDiff_snd.snd
+  have h := ContMDiff.infiniteConcat
+    (a := fun n q ↦ sliceSection (fun p ↦ (Φ n p).val) ((q.2.1, q.1), q.2.2))
+    (e := sliceSection fun l ↦ (ε l).val) (fun n ↦ (hΦ n).comp hreo)
+    (fun n y ↦ by simp only [sliceSection_apply, hseam]) ?_ le_rfl
+  · refine (h.comp ((contMDiff_fst.snd.prodMk (contMDiff_fst.fst.prodMk contMDiff_snd)) :
+      ContMDiff ((J.prod (𝓡∂ 1)).prod I) ((𝓡∂ 1).prod (J.prod I)) ∞
+        fun q : (N × unitInterval) × M ↦ (q.1.2, (q.1.1, q.2)))).congr fun q ↦ ?_
+    simp only [Function.comp_apply, sliceSection_apply]
+    exact apply_infiniteConcat (fun η : SmoothForm I M F k ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F)
+      (E := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) q.2 (η.val q.2)) _ _ _
+  · -- Near a point of `N × V n`, the stages after `n` are the end.
+    rintro ⟨l, x⟩
     obtain ⟨n, hx⟩ := hV x
-    have hG := (hΦ n).comp (fun p : N × unitInterval ↦ (p.1, (1 : unitInterval)))
-      (contMDiff_fst.prodMk contMDiff_const : ContMDiff (J.prod (𝓡∂ 1)) (J.prod (𝓡∂ 1)) ∞ _)
-    rw [isSmoothFamily_iff_contMDiff] at hG
-    refine (hG _).congr_of_eventuallyEq ?_
-    obtain rfl : t = 1 := Subtype.ext (le_antisymm (unitInterval.le_one t) ht)
-    filter_upwards [(continuous_fst.snd.tendsto ((l, 1), x)).eventually
-        (unitInterval.eventually_two_pow_mul_one_sub_lt n),
-      continuous_snd.tendsto ((l, 1), x) |>.eventually ((hVo n).mem_nhds hx)] with q hq hqV
-    have hmem := infiniteConcat_mem_of_le (a := fun m s ↦ Φ m (q.1.1, s)) (e := ε q.1.1)
-      (s := {η | η.val q.2 = (Φ n (q.1.1, 1)).val q.2}) (fun m hm s ↦ hΦV n m hm _ q.2 hqV)
-      (hε n q.1.1 q.2 hqV) hq.le
-    rw [sliceSection_apply, sliceSection_apply]
-    exact congrArg _ hmem
+    refine ⟨Set.univ ×ˢ V n, prod_mem_nhds Filter.univ_mem ((hVo n).mem_nhds hx), n + 1,
+      fun m hm t z hz ↦ ?_⟩
+    simp only [sliceSection_apply, hΦV n m hm _ z.2 hz.2, hε n z.1 z.2 hz.2]
 
 /-- **Infinite concatenation of smooth families of forms, with its end.** Let `Φ n` be smooth
 families of forms over `N × [0, 1]` with `Φ (n + 1) (l, 0) = Φ n (l, 1)`, and `V n` open sets
