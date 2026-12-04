@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 
 /-!
@@ -102,13 +103,9 @@ theorem fderiv_extChartAt_comp_comp_I_smul {V W : Type*} [NormedAddCommGroup V]
     {x₀ : M} (hx : f (L q) ∈ (chartAt E x₀).source) (v : W) :
     fderiv ℝ (extChartAt 𝓘(ℝ, E) x₀ ∘ f ∘ L) q (Complex.I • v) =
       Complex.I • fderiv ℝ (extChartAt 𝓘(ℝ, E) x₀ ∘ f ∘ L) q v := by
-  have hL : HasFDerivAt L (L.restrictScalars ℝ) q := (L.restrictScalars ℝ).hasFDerivAt
   have hd (w : W) : mfderiv 𝓘(ℝ, W) 𝓘(ℝ, E) (f ∘ L) q w =
-      mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) f (L q) (L w) := by
-    rw [mfderiv_comp q hf hL.differentiableAt.mdifferentiableAt, mfderiv_eq_fderiv, hL.fderiv]
-    -- `mfderiv_eq_fderiv` only inserts the identifications of the tangent spaces of a normed
-    -- space with the space itself, which are the identity.
-    rfl
+      mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) f (L q) (L w) :=
+    mfderiv_comp_continuousLinearMap_apply (L.restrictScalars ℝ) hf w
   exact fderiv_extChartAt_comp_I_smul (hf.continuousAt.comp L.continuous.continuousAt)
     (fun w ↦ by rw [hd, hd, map_smul, hfI]) hx v
 

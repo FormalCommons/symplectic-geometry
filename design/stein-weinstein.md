@@ -14925,14 +14925,14 @@ compact.
 *The two lemmas.*
 
 - **Row 19h3** (`Surround/Opposite/Core.lean`): near the core. Let
-  `g : V → ℝ` be `C²` on an open `O ⊇ modelDisc k m '' closedBall 0 r`,
-  `1 < r`, with `fderiv ℝ g 0 = 0`, its second derivative at `0`
+  `g : V → ℝ` be `C²` on an open `O ⊇ modelDisc k m '' closedBall 0 1`,
+  with `fderiv ℝ g 0 = 0`, its second derivative at `0`
   negative on `range (modelDisc k m) \ {0}`, positive on
   `ker (modelDiscProj k m) \ {0}`, and zero between the two, and
   `fderiv ℝ g (modelDisc k m x) (modelDisc k m x) < 0` for
-  `x ∈ ball 0 r \ {0}`. Then there is an open
+  `x ∈ closedBall 0 1 \ {0}`. Then there is an open
   `G ⊇ modelDisc k m '' closedBall 0 1` such that for every
-  differentiable `Ψ : V → ℝ` with the two signs of 14d8g, every
+  `Ψ : V → ℝ` with the two signs of 14d8g, every
   `p ∈ G \ {0}` and every `0 < μ`,
   `fderiv ℝ Ψ p ≠ -μ • fderiv ℝ g p`. Proof: the argument of *Why the
   two signs suffice* above, by evaluating both sides on
