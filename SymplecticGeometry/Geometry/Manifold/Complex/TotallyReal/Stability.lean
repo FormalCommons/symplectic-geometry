@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
@@ -80,18 +81,13 @@ theorem MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_co
         (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
   obtain ⟨D, hD⟩ :=
     isInvertible_mfderiv_chart (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
-  have hDJ : (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap ∘ₗ D.toLinearEquiv.toLinearMap =
-      D.toLinearEquiv.toLinearMap ∘ₗ ((ofComplexManifold E M).toEndomorphism (f x)).toLinearMap :=
-    LinearMap.ext fun v ↦ by
-      have h := SymplecticGeometry.mfderiv_chart_toEndomorphism_ofComplexManifold
-        (IsManifold.subset_maximalAtlas he) hx v
-      rw [← hD, ContinuousLinearEquiv.coe_coe] at h
-      -- `h` is the goal with the compositions applied, typed in the tangent space of `E` at
-      -- `e (f x)`, which is `E` only by definition, so `simp` cannot unfold the compositions.
-      exact h.symm
-  rw [hf.range_fderiv_chart_comp_eq_map (IsManifold.subset_maximalAtlas he) hx, ← hD,
-    almostComplexStructureAt_toLinearMap]
-  exact (D.toLinearEquiv.isMaximalTotallyReal_map_iff hDJ).symm
+  have hDJ := congrArg ContinuousLinearMap.toLinearMap
+    (SymplecticGeometry.mfderiv_chart_comp_toEndomorphism_ofComplexManifold
+      (IsManifold.subset_maximalAtlas he) hx)
+  rw [← hD] at hDJ
+  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x) := mdifferentiableAt_atlas he hx
+  rw [hR.range_fderiv_comp_eq_map hf, ← hD, almostComplexStructureAt_toLinearMap]
+  exact (D.toLinearEquiv.isMaximalTotallyReal_map_iff hDJ.symm).symm
 
 /-- In a holomorphic chart `e` of a complex manifold `M` whose source contains `f x`, if the
 tangent image at `x` of a real map `f`, differentiable at `x`, is totally real for the complex
@@ -107,17 +103,13 @@ theorem MDifferentiableAt.isTotallyReal_range_fderiv_chart_comp
       (LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap) := by
   obtain ⟨D, hD⟩ :=
     isInvertible_mfderiv_chart (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1) he) hx
-  have hDJ : (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap ∘ₗ D.toLinearEquiv.toLinearMap =
-      D.toLinearEquiv.toLinearMap ∘ₗ ((ofComplexManifold E M).toEndomorphism (f x)).toLinearMap :=
-    LinearMap.ext fun v ↦ by
-      have h := SymplecticGeometry.mfderiv_chart_toEndomorphism_ofComplexManifold
-        (IsManifold.subset_maximalAtlas he) hx v
-      rw [← hD, ContinuousLinearEquiv.coe_coe] at h
-      -- `h` is the goal with the compositions applied, typed in the tangent space of `E` at
-      -- `e (f x)`, which is `E` only by definition, so `simp` cannot unfold the compositions.
-      exact h.symm
-  rw [hf.range_fderiv_chart_comp_eq_map (IsManifold.subset_maximalAtlas he) hx, ← hD]
-  exact hL.map D.injective hDJ.symm
+  have hDJ := congrArg ContinuousLinearMap.toLinearMap
+    (SymplecticGeometry.mfderiv_chart_comp_toEndomorphism_ofComplexManifold
+      (IsManifold.subset_maximalAtlas he) hx)
+  rw [← hD] at hDJ
+  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x) := mdifferentiableAt_atlas he hx
+  rw [hR.range_fderiv_comp_eq_map hf, ← hD]
+  exact hL.map D.injective hDJ
 
 /-- **Total reality is stable under `C¹`-small changes of the map.** Let `F` be a
 finite-dimensional real space whose dimension is the complex dimension of `M`, and let
