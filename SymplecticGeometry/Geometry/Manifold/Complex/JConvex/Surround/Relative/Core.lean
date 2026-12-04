@@ -142,9 +142,9 @@ theorem IsHolomorphicToOrderAlongCore.fderiv_fderiv_comp_signs {N : ℕ}
   -- `A` maps the kernel of `π₀` into `N`: a point of it is `i • ι₀ b + (0, w)`.
   have hAN (y) (hy : modelDiscProj k m y = 0) : A y ∈ Submodule.span ℝ
       (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E) ∪ (C : Set E)) := by
-    set b := modelDiscProj k m (-(Complex.I • y))
+    set b := modelImProj k m y
     have hyb : y = Complex.I • modelDisc k m b + (0, y.2) := by
-      have h := modelDisc_modelDiscProj_add_I_smul_modelDisc_add y
+      have h := modelDisc_modelDiscProj_add_I_smul_modelDisc_modelImProj_add y
       rw [hy, map_zero, zero_add] at h
       exact h.symm
     have hA : A y = A (Complex.I • modelDisc k m b) + A (0, y.2) := by
