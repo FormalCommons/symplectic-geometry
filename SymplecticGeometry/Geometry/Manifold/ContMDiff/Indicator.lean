@@ -52,10 +52,15 @@ other way:
   `N` that equals `c` near a set `S`, pulled back to `β ∘ ψ` and extended by zero off
   `ψ.source`, equals `c` near the points of `ψ.source` that `ψ` sends into `S`.
 
-* `PartialDiffeomorph.contMDiff_add_indicator_smul_sub`: the join
+* `PartialDiffeomorph.contMDiff_indicator_smul_comp_symm`: for a `C^n` cutoff `β` on `M` whose
+  support is compact and lies in `ψ.source`, and a function `h` that is `C^n` on `ψ.target`, the
+  product `(β ∘ ψ.symm) • h` on `ψ.target`, extended by zero off it, is `C^n`, by
+  `PartialDiffeomorph.contMDiff_indicator_image_comp_symm`. This is the counterpart, for a
+  partial diffeomorphism, of
+  `OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul` below.
+* `PartialDiffeomorph.contMDiff_add_indicator_smul_sub`: hence the join
   `f + 1_{ψ.target} · (β ∘ ψ.symm) • (g - f)` of a `C^n` function `f` on `N` and a function `g`
-  that is `C^n` on `ψ.target`, along a `C^n` cutoff `β` whose support is compact and lies in
-  `ψ.source`, is `C^n`, by `PartialDiffeomorph.contMDiff_indicator_image_comp_symm`. It is `f`
+  that is `C^n` on `ψ.target` is `C^n`. It is `f`
   near every point off `ψ '' tsupport β`
   (`PartialDiffeomorph.add_indicator_smul_sub_eventuallyEq_of_notMem`), and `g` near `ψ p`
   wherever `β` is `1` near `p`
@@ -285,8 +290,27 @@ theorem add_indicator_smul_sub_eventuallyEq_of_notMem (hK : IsCompact (tsupport 
     (f + ψ.target.indicator fun y ↦ β (ψ.symm y) • (g y - f y)) =ᶠ[𝓝 y] f := by
   filter_upwards [(ψ.isCompact_image_of_subset_source hK hβs).isClosed.isOpen_compl.mem_nhds hy]
     with z hz
-  refine (congrArg (f z + ·) (indicator_apply_eq_zero.2 fun hzt ↦ ?_)).trans (add_zero _)
-  rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz ⟨_, h, ψ.right_inv hzt⟩, zero_smul]
+  rw [Pi.add_apply, indicator_smul_apply_left,
+    Function.notMem_support.1 (mt (ψ.support_indicator_comp_symm_subset β ·) hz), zero_smul,
+    add_zero]
+
+/-- If `β` is `C^n` and its support is compact and lies in the source of `ψ`, and `h` is `C^n`
+on the target of `ψ`, then `(β ∘ ψ.symm) • h` on `ψ.target`, extended by `0` off it, is
+`C^n`. -/
+theorem contMDiff_indicator_smul_comp_symm {h : N → F} (hβ : ContMDiff I 𝓘(𝕜) n β)
+    (hK : IsCompact (tsupport β)) (hβs : tsupport β ⊆ ψ.source)
+    (hh : ContMDiffOn I' 𝓘(𝕜, F) n h ψ.target) :
+    ContMDiff I' 𝓘(𝕜, F) n (ψ.target.indicator fun y ↦ β (ψ.symm y) • h y) := by
+  have hχ := contMDiff_indicator_image_comp_symm (χ := fun p ↦ β p • h (ψ p))
+    (hβ.contMDiffOn.smul (hh.comp ψ.contMDiffOn ψ.mapsTo))
+    (ψ.isCompact_image_of_subset_source hK hβs).isClosed ψ.open_source hβs subset_rfl
+    (inter_subset_right.trans ((Function.support_smul_subset_left β _).trans
+      (subset_tsupport β)))
+  rw [ψ.toPartialEquiv.image_source_eq_target] at hχ
+  refine hχ.congr fun y ↦ ?_
+  by_cases hy : y ∈ ψ.target
+  · simp only [indicator_of_mem hy, ψ.right_inv hy]
+  · simp only [indicator_of_notMem hy]
 
 /-- **Joining two functions along a cutoff in a partial diffeomorphism.** Let `f` be `C^n` on
 `N`, `g` be `C^n` on the target of `ψ`, and `β` a `C^n` function on `M` whose support is compact
@@ -295,18 +319,8 @@ is `f + (β ∘ ψ.symm) • (g - f)` on `ψ.target` and `f` off it, is `C^n`. -
 theorem contMDiff_add_indicator_smul_sub (hβ : ContMDiff I 𝓘(𝕜) n β)
     (hK : IsCompact (tsupport β)) (hβs : tsupport β ⊆ ψ.source)
     (hf : ContMDiff I' 𝓘(𝕜, F) n f) (hg : ContMDiffOn I' 𝓘(𝕜, F) n g ψ.target) :
-    ContMDiff I' 𝓘(𝕜, F) n (f + ψ.target.indicator fun y ↦ β (ψ.symm y) • (g y - f y)) := by
-  have h := contMDiff_indicator_image_comp_symm (χ := fun p ↦ β p • (g (ψ p) - f (ψ p)))
-    (hβ.contMDiffOn.smul (ContMDiffOn.sub (hg.comp ψ.contMDiffOn ψ.mapsTo)
-      (hf.comp_contMDiffOn ψ.contMDiffOn)))
-    (ψ.isCompact_image_of_subset_source hK hβs).isClosed ψ.open_source hβs subset_rfl
-    (inter_subset_right.trans ((Function.support_smul_subset_left β _).trans
-      (subset_tsupport β)))
-  rw [ψ.toPartialEquiv.image_source_eq_target] at h
-  refine hf.add (h.congr fun y ↦ ?_)
-  by_cases hy : y ∈ ψ.target
-  · simp only [indicator_of_mem hy, ψ.right_inv hy]
-  · simp only [indicator_of_notMem hy]
+    ContMDiff I' 𝓘(𝕜, F) n (f + ψ.target.indicator fun y ↦ β (ψ.symm y) • (g y - f y)) :=
+  hf.add (contMDiff_indicator_smul_comp_symm (h := g - f) hβ hK hβs (hg.sub hf.contMDiffOn))
 
 end Join
 
