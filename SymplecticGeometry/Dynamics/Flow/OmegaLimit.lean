@@ -11,6 +11,7 @@ public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Separation.Hausdorff
 import TauCeti.Dynamics.Flow.OmegaLimit
+import TauCeti.Topology.OmegaLimit
 
 /-!
 # Backward orbits of points of an ω-limit set
@@ -26,6 +27,10 @@ for the flow of a field `Y` with `dg(Y) ≤ 0`, constancy of `g` along the orbit
 `dg(Y) = 0` at `z`, so every point of the ω-limit set lies on a backward orbit that comes from the
 zeros of `dg(Y)` at a level no lower than its own.
 
+For forward orbits, the file also has the supremum and constancy steps for a function that is
+monotone along the orbit only from some time on, as along an orbit that stays in a compact set
+where a field is gradient-like.
+
 ## Main results
 
 * `Flow.isLUB_of_mapClusterPt_atBot_of_antitone`: at a cluster point at `-∞` of an orbit, a
@@ -35,11 +40,18 @@ zeros of `dg(Y)` at a level no lower than its own.
 * `Flow.exists_mapClusterPt_atBot_of_mem_omegaLimit`: the backward orbit of a point of the
   ω-limit set of a compact forward invariant set clusters at a point of that set, along whose
   orbit the function is constant at a value no lower than at the point.
+* `MapClusterPt.isLUB_image_Ici_of_monotoneOn`: at a cluster point at `+∞` of a curve, a
+  function monotone along the curve from some time on, and continuous there, takes the supremum
+  of its values along the curve from that time on.
+* `Flow.apply_flow_eq_of_mapClusterPt_of_monotoneOn`: such a function, continuous at the cluster
+  points of a forward orbit, is constant along the orbit of each of them.
 
 The first two are the backward-time counterparts of Tau Ceti's
 `Flow.isGLB_of_mapClusterPt_of_antitone` and `Flow.apply_flow_eq_of_mapClusterPt_of_antitone`
 (`TauCeti/Dynamics/Flow/Lyapunov.lean`), with the same proofs, and `Flow.mapClusterPt_atBot_flow`
-is that of `Flow.mapClusterPt_atTop_flow` (`TauCeti/Topology/OmegaLimit.lean`).
+is that of `Flow.mapClusterPt_atTop_flow` (`TauCeti/Topology/OmegaLimit.lean`). The last two adapt
+the same two lemmas of Tau Ceti, with the same proofs, to a function that is monotone only from
+some time on, and continuous only at the cluster points.
 
 ## References
 
@@ -52,9 +64,23 @@ public section
 open Filter Set Topology
 open scoped omegaLimit
 
-namespace Flow
-
 variable {α : Type*} [TopologicalSpace α] {φ : Flow ℝ α} {g : α → ℝ} {x y : α}
+
+/-- **A function monotone along a curve from some time on attains its supremum at the cluster
+points.** If `g` is monotone along `γ` on `[a, ∞)` and continuous at a cluster point `x` of `γ`
+at `+∞`, then `g x` is the least upper bound of the values of `g` along `γ` on `[a, ∞)`. -/
+theorem MapClusterPt.isLUB_image_Ici_of_monotoneOn {γ : ℝ → α} {a : ℝ}
+    (hx : MapClusterPt x atTop γ) (hmono : MonotoneOn (fun t ↦ g (γ t)) (Ici a))
+    (hg : ContinuousAt g x) : IsLUB ((fun t ↦ g (γ t)) '' Ici a) (g x) := by
+  have hcl : MapClusterPt (g x) atTop fun t ↦ g (γ t) := hx.continuousAt_comp hg
+  refine ⟨?_, fun b hb ↦ ?_⟩
+  · rintro _ ⟨t, ht, rfl⟩
+    exact isClosed_Ici.mem_of_mapClusterPt hcl
+      ((eventually_ge_atTop t).mono fun s hs ↦ hmono ht (ht.trans hs) hs)
+  · exact isClosed_Iic.mem_of_mapClusterPt hcl
+      ((eventually_ge_atTop a).mono fun s hs ↦ hb ⟨s, hs, rfl⟩)
+
+namespace Flow
 
 /-- **The α-limit set of an orbit of a flow is invariant.** If `z` is a cluster point at `-∞` of
 the orbit `t ↦ φ t y` of a flow of `ℝ`, so is `φ s z` for every time `s`. -/
@@ -84,6 +110,18 @@ theorem apply_flow_eq_of_mapClusterPt_atBot_of_antitone (hanti : Antitone fun t 
   (isLUB_of_mapClusterPt_atBot_of_antitone hanti hg.continuousAt
     (mapClusterPt_atBot_flow hx t)).unique
     (isLUB_of_mapClusterPt_atBot_of_antitone hanti hg.continuousAt hx)
+
+/-- **A function monotone along an orbit from some time on is constant along the orbits of its
+cluster points.** If `g` is monotone along the orbit of `y` on `[a, ∞)` and continuous at each
+cluster point of the forward orbit of `y`, it is constant along the orbit of every such cluster
+point `x`. -/
+theorem apply_flow_eq_of_mapClusterPt_of_monotoneOn {a : ℝ}
+    (hmono : MonotoneOn (fun t ↦ g (φ t y)) (Ici a))
+    (hg : ∀ z, MapClusterPt z atTop (fun t ↦ φ t y) → ContinuousAt g z)
+    (hx : MapClusterPt x atTop fun t ↦ φ t y) (t : ℝ) : g (φ t x) = g x :=
+  have hxt := mapClusterPt_atTop_flow hx t
+  (hxt.isLUB_image_Ici_of_monotoneOn hmono (hg _ hxt)).unique
+    (hx.isLUB_image_Ici_of_monotoneOn hmono (hg _ hx))
 
 /-- **Backward orbits of points of an ω-limit set.** Let `S` be a compact subset of a Hausdorff
 space, mapped into itself by `φ t` for `t ≥ 0`, and `g` a continuous function antitone along the
