@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Real.Sqrt
 public import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.SecondDeriv

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap

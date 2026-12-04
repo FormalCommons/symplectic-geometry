@@ -6,13 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
 import TauCeti.Analysis.Calculus.Taylor.Integral
-import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # Removing a birth–death zero in a chart: the linearization and the removing family

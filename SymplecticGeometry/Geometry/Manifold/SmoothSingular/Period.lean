@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Countable
-public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 public import TauCeti.Geometry.Manifold.Morse.CWModel
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 

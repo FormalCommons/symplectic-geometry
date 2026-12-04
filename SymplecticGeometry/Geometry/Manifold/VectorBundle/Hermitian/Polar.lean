@@ -6,10 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import TauCeti.Topology.VectorBundle.ZeroSection
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
-import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 
 /-!

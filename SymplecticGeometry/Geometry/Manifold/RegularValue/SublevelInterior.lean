@@ -10,8 +10,6 @@ public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The interior of a regular sublevel is a local diffeomorphism onto its image

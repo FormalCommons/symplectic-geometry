@@ -5,10 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.Geometry.Manifold.Immersion
-public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Topology.ComplexStructure.Compatible.Cayley
 public import TauCeti.Geometry.Manifold.Immersion.Differential
 public import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic

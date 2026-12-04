@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-public import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Manifold.Instances.Icc
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition

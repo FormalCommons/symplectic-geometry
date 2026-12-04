@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
-public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 public import TauCeti.Topology.VectorBundle.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Cayley.Domain
 import SymplecticGeometry.Topology.FiberBundle.Basic

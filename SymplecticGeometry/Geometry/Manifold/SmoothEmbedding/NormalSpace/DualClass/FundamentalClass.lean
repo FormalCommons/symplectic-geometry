@@ -7,10 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.LocalClass
 public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalCap
-public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
-public import TauCeti.CategoryTheory.Monoidal.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDimChart
 import SymplecticGeometry.Topology.VectorBundle.Thom.FundamentalClass
 
 /-!

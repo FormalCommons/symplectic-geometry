@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Immersion
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -17,8 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.Complement
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import TauCeti.Geometry.Manifold.Immersion.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!

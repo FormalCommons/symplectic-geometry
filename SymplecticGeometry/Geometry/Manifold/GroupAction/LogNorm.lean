@@ -5,16 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import TauCeti.Geometry.Lie.FundamentalVectorField
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The logarithm of the norm along an orbit

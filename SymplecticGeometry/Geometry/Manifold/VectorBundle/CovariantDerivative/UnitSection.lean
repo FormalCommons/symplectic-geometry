@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
