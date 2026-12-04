@@ -53,7 +53,9 @@ strictly plurisubharmonic functions is strictly plurisubharmonic.
   continuous at `a` within `[a, ∞)` (`exists_eqOn_smoothedMax_right`), its gluing to the second
   argument off a set across whose frontier the second argument dominates
   (`piecewise_smoothedMax_eventuallyEq_right`), the open set on which that gluing is the first
-  argument (`exists_isOpen_eqOn_piecewise_smoothedMax_left`), `max_le_smoothedMax`,
+  argument (`exists_isOpen_eqOn_piecewise_smoothedMax_left`), the bound of that gluing below by
+  the second argument (`le_piecewise_smoothedMax_right`), the compactness of its sublevel sets
+  (`isCompact_piecewise_smoothedMax_le`), `max_le_smoothedMax`,
   `le_smoothedMax_left`, `le_smoothedMax_right`, `smoothedMax_le_max_add`,
   `smoothedMax_le_of_le_sub` and `one_div_smoothedMax_le`.
 * `SymplecticGeometry.smoothedMax_eq_mul_smoothedMax_one`: for `δ ≠ 0`, `smoothedMax δ` is
@@ -532,6 +534,23 @@ theorem le_smoothedMax_left (hδ : 0 < δ) (a b : ℝ) : a ≤ smoothedMax δ a 
 /-- For `δ > 0`, the smoothed maximum of `a` and `b` lies above `b`. -/
 theorem le_smoothedMax_right (hδ : 0 < δ) (a b : ℝ) : b ≤ smoothedMax δ a b :=
   (le_max_right a b).trans (max_le_smoothedMax hδ a b)
+
+/-- For `δ > 0`, the function equal to `smoothedMax δ f g` on `s` and to `g` off `s` lies above
+`g`. -/
+theorem le_piecewise_smoothedMax_right {X : Type*} {f g : X → ℝ} {s : Set X}
+    [∀ y, Decidable (y ∈ s)] (hδ : 0 < δ) (x : X) :
+    g x ≤ s.piecewise (fun y ↦ smoothedMax δ (f y) (g y)) g x :=
+  Set.le_piecewise (fun _ _ ↦ le_smoothedMax_right hδ _ _) (fun _ _ ↦ le_rfl) x
+
+/-- Let `δ > 0`, and let the function `ψ` equal to `smoothedMax δ f g` on `s` and to `g` off `s`
+be continuous. If `{x | g x ≤ c}` is compact, then so is `{x | ψ x ≤ c}`. -/
+theorem isCompact_piecewise_smoothedMax_le {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
+    {s : Set X} [∀ y, Decidable (y ∈ s)] (hδ : 0 < δ)
+    (hψ : Continuous (s.piecewise (fun y ↦ smoothedMax δ (f y) (g y)) g)) {c : ℝ}
+    (hg : IsCompact {x | g x ≤ c}) :
+    IsCompact {x | s.piecewise (fun y ↦ smoothedMax δ (f y) (g y)) g x ≤ c} :=
+  hg.of_isClosed_subset (isClosed_le hψ continuous_const)
+    fun x hx ↦ (le_piecewise_smoothedMax_right hδ x).trans hx
 
 /-- For `δ > 0`, the smoothed maximum lies below `max a b + δ / 2`. -/
 theorem smoothedMax_le_max_add (hδ : 0 < δ) (a b : ℝ) :

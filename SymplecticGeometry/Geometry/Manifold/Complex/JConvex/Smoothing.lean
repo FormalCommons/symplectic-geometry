@@ -58,6 +58,9 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
   `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_lt`: that
   glued function is strictly plurisubharmonic where `S` is, if `φ` is so on `D'`, and at the
   points of `D'` where `φ` is so and exceeds `S` by more than `δ`.
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le`: if
+  moreover `S` is strictly plurisubharmonic on `{S ≤ c}`, that glued function is so on its own
+  sublevel set `{· ≤ c}`.
 
 ## References
 
@@ -362,6 +365,23 @@ theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax (hn : 2 ≤ n
   · exact hSx.congr_of_eventuallyEq (piecewise_smoothedMax_eventuallyEq_right hδ
       (fun y hy ↦ (hφ.continuousOn.continuousAt (hD.mem_nhds (hDD' hy.1))))
       (fun y _ ↦ (hS y).continuousAt) hfr hx)
+
+/-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D` and `S` be `C^n`, let `D'` be open with
+closure in `D`, let `φ` be strictly plurisubharmonic on `D'`, and suppose that `φ + δ < S` on
+the frontier of `D'`, with `δ > 0`. If `S` is strictly plurisubharmonic at every point where
+`S ≤ c`, then the function equal to `smoothedMax δ φ S` on `D'` and to `S` off `D'` is strictly
+plurisubharmonic at every point where it is at most `c`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le (hn : 2 ≤ n)
+    (hδ : 0 < δ) (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D)
+    (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) n φ D)
+    (hφD : ∀ x ∈ D', IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n S) (hfr : ∀ x ∈ frontier D', φ x + δ < S x) {c : ℝ}
+    (hSc : ∀ x, S x ≤ c → IsManifoldStrictlyPlurisubharmonicAt E S x) {x : M}
+    (hx : D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S x ≤ c) :
+    IsManifoldStrictlyPlurisubharmonicAt E
+      (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) x :=
+  isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax hn hδ hD hD' hDD' hφ hφD hS hfr
+    (hSc x ((le_piecewise_smoothedMax_right hδ x).trans hx))
 
 /-- Let `D'` be open and `δ > 0`, and let `x ∈ D'` be a point at which `φ` and `S` are
 continuous, `φ` is strictly plurisubharmonic and `S x + δ < φ x`. Then the function equal to
