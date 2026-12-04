@@ -18,8 +18,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 # Flat convex profiles with a prescribed lower bound on `Λ'' / Λ'`
 
 This file constructs a smooth function `Λ : ℝ → ℝ` that vanishes, with its derivative, on
-`(-∞, t₀]`, has positive derivative after `t₀`, satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` there for
-a given function `L` that is bounded above on bounded intervals, has `Λ'' ≥ 0` everywhere, has
+`(-∞, t₀]`, has positive derivative after `t₀`, satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` on all
+of `ℝ` for a given function `L` that is bounded above on bounded intervals, hence `Λ'' ≥ 0`, has
 `Λ' ≥ A` and so `Λ t ≥ A * (t - b)` from a given point `b > t₀` on, and is controlled by its
 derivative: `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`.
 
@@ -51,8 +51,8 @@ open scoped Topology Manifold ContDiff
 namespace SymplecticGeometry
 
 /-- A smooth profile `Λ` that vanishes together with its derivative up to `t₀`, is increasing
-after it, satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` for `t > t₀` where `L` is any function bounded
-above on bounded intervals, and has `Λ'' ≥ 0` on all of `ℝ`. It has `Λ' ≥ A` on `[b, ∞)`, hence
+after it, and satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` on all of `ℝ`, where `L` is any function
+bounded above on bounded intervals, hence `Λ'' ≥ 0`. It has `Λ' ≥ A` on `[b, ∞)`, hence
 `A * (t - b) ≤ Λ t` there, is nonnegative with nonnegative derivative, and satisfies
 `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
 theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ}
@@ -60,7 +60,7 @@ theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → �
     ∃ Λ : ℝ → ℝ, ContDiff ℝ ∞ Λ ∧ EqOn Λ 0 (Iic t₀) ∧ EqOn (deriv Λ) 0 (Iic t₀) ∧
       (∀ t, 0 ≤ Λ t) ∧ (∀ t, 0 ≤ deriv Λ t) ∧
       (∀ t, t₀ < t → 0 < deriv Λ t) ∧
-      (∀ t, t₀ < t → max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t) ∧
+      (∀ t, max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t) ∧
       (∀ t, 0 ≤ deriv (deriv Λ) t) ∧
       (∀ t, b ≤ t → A ≤ deriv Λ t) ∧ (∀ t, b ≤ t → A * (t - b) ≤ Λ t) ∧
       ∀ t, t₀ < t → Λ t ≤ (t - t₀) * deriv Λ t := by
@@ -121,15 +121,15 @@ theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → �
     rcases le_total t₀ t with h | h
     · exact intervalIntegral.integral_nonneg h fun u _ ↦ hDnn u
     · exact (hΛ0 t h).ge
+  have hΛ'nn : ∀ t, 0 ≤ deriv Λ t := fun t ↦ (congrFun hderiv t).trans_ge (hDnn t)
+  -- `Λ'' = D * ((t - t₀)⁻¹ ^ 2 + g) ≥ max L 0 * Λ'`, also where `D` vanishes.
+  have hΛ'' : ∀ t, max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t := fun t ↦ by
+    rw [hderiv, (hD' t).deriv]
+    nlinarith [(hg t).le, sq_nonneg (t - t₀)⁻¹, hDnn t]
   refine ⟨Λ, hΛs, fun t ht ↦ hΛ0 t ht, fun t ht ↦ (congrFun hderiv t).trans (hD0 t ht), hΛnn,
-    fun t ↦ (congrFun hderiv t).trans_ge (hDnn t),
-    fun t ht ↦ hderiv ▸ hDpos t ht, fun t ht ↦ ?_, fun t ↦ ?_, fun t ht ↦ hderiv ▸ hDA t ht,
-    fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · rw [hderiv, (hD' t).deriv]
-    have hpos := hDpos t ht
-    nlinarith [(hg t).le, sq_nonneg (t - t₀)⁻¹]
-  · rw [hderiv, (hD' t).deriv]
-    exact mul_nonneg (hDnn t) (add_nonneg (by positivity) (hg0 t))
+    hΛ'nn, fun t ht ↦ hderiv ▸ hDpos t ht, hΛ'',
+    fun t ↦ (mul_nonneg (le_max_right _ _) (hΛ'nn t)).trans (hΛ'' t),
+    fun t ht ↦ hderiv ▸ hDA t ht, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
   -- `A * (t - b) ≤ Λ t - Λ b` on `[b, ∞)`, by the mean value inequality.
   · have := (convex_Ici b).mul_sub_le_image_sub_of_le_deriv hΛs.continuous.continuousOn
       (hΛs.differentiable (by simp)).differentiableOn
