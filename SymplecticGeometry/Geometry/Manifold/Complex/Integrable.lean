@@ -94,7 +94,9 @@ itself it is integrable.
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
   accepts partial diffeomorphisms into another normed space whose sources need not lie in `U`.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_le`: integrability on an open
-  set passes to every smaller open set.
+  set passes to every smaller open set; by
+  `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrictOpen_of_eqOn`, it depends only on
+  the values of `J` on that set.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iSup` and
   `isIntegrable_restrictOpen_sup`: integrability on each of a family of open sets, or on each
   of two, gives integrability on their union.
@@ -370,6 +372,17 @@ theorem IsIntegrable.restrictOpen_of_le {U V : Opens M} (hV : (J.restrictOpen V)
   J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun _ hx ↦
     let ⟨ψ, J₀, hxψ, _, hψ⟩ := hV.exists_partialDiffeomorph_of_restrictOpen (hUV hx)
     ⟨ψ, J₀, hxψ, hψ⟩
+
+variable {J} in
+/-- **Integrability on an open set depends only on the structure there.** If the restriction of
+`J` to an open set `U` is integrable and `J'` agrees with `J` at every point of `U`, then the
+restriction of `J'` to `U` is integrable. -/
+theorem IsIntegrable.restrictOpen_of_eqOn {J' : SmoothAlmostComplexStructure I M} {U : Opens M}
+    (hJ : (J.restrictOpen U).IsIntegrable) (h : ∀ y ∈ U, ∀ v : TangentSpace I y, J y v = J' y v) :
+    (J'.restrictOpen U).IsIntegrable := by
+  refine J'.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := E) fun x hx ↦ ?_
+  obtain ⟨ψ, J₀, hxψ, hψU, hψ⟩ := hJ.exists_partialDiffeomorph_of_restrictOpen hx
+  exact ⟨ψ, J₀, hxψ, fun y hy v ↦ by rw [← h y (hψU hy), hψ y hy]⟩
 
 /-- **Integrability on a union of open sets.** If the restriction of `J` to each of a family of
 open sets is integrable, then so is its restriction to their union. -/
