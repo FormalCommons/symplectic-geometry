@@ -80,6 +80,7 @@ theorem tangentSpaceProdEquiv_verticalField (v : N → (x : M) → TangentSpace 
   (Manifold.tangentSpaceProdEquiv_apply z _).trans (verticalField_apply v z)
 
 /-- The vertical field of a family scaled by a function on `N × M` is the scaled vertical field. -/
+@[simp]
 theorem verticalField_smul (f : N × M → ℝ) (v : N → (x : M) → TangentSpace I x) (z : N × M) :
     verticalField J (fun a x ↦ f (a, x) • v a x) z = f z • verticalField J v z := by
   apply (Manifold.tangentSpaceProdEquiv z).injective
@@ -87,6 +88,7 @@ theorem verticalField_smul (f : N × M → ℝ) (v : N → (x : M) → TangentSp
     Prod.smul_mk, smul_zero]
 
 /-- The vertical field of the negated family is the negated vertical field. -/
+@[simp]
 theorem verticalField_neg (v : N → (x : M) → TangentSpace I x) (z : N × M) :
     verticalField J (fun a x ↦ -v a x) z = -verticalField J v z := by
   apply (Manifold.tangentSpaceProdEquiv z).injective
@@ -94,6 +96,7 @@ theorem verticalField_neg (v : N → (x : M) → TangentSpace I x) (z : N × M) 
     Prod.neg_mk, neg_zero]
 
 /-- The vertical field of a finite sum of families is the sum of their vertical fields. -/
+@[simp]
 theorem verticalField_sum {ι : Type*} (s : Finset ι) (v : ι → N → (x : M) → TangentSpace I x)
     (z : N × M) :
     verticalField J (fun a x ↦ ∑ i ∈ s, v i a x) z = ∑ i ∈ s, verticalField J (v i) z := by
