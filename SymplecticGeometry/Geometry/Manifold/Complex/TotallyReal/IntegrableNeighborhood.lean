@@ -234,8 +234,7 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
   · refine injOn_of_hasFDerivAt_of_norm_sub_ofReal_le (fun x hx ↦ hρ x (hδU hx))
       (fun x hx ↦ ((hρ' x (hδU hx)).trans_le ?_).le) (fun x hx ↦ ?_)
     · exact (min_le_left _ _).trans (min_le_right _ _)
-    · rw [← Complex.piOfRealCLM_apply]
-      exact (hρB x hx).trans_le ((min_le_left _ _).trans (min_le_left _ _))
+    · exact (hρB x hx).trans_le ((min_le_left _ _).trans (min_le_left _ _))
   · intro x hx
     refine hrad x hx (ρ' x) (J (ρ x)) ((hρ' x (hBU hx)).trans_le ?_) ?_
     · exact (min_le_right _ _).trans (min_le_right _ _)
