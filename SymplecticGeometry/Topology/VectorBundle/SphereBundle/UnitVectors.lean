@@ -44,7 +44,7 @@ isometry (`Bundle.Trivialization.norm_coordChangeL_apply_of_forall_norm_eq`).
   `SymplecticGeometry.Bundle.UnitVectors.val`, their topology, the embedding
   `SymplecticGeometry.Bundle.UnitVectors.isEmbedding_val` in the total space, and their
   projection `SymplecticGeometry.Bundle.UnitVectors.proj`.
-* `SymplecticGeometry.Bundle.UnitVectors.normalizedSection`: the section `x ↦ ‖σ x‖⁻¹ • σ x` of
+* `SymplecticGeometry.Bundle.UnitVectors.normalizedSection`: the section `x ↦ normalize (σ x)` of
   the unit vectors given by a nowhere-zero section `σ` of a bundle with real normed fibres.
 * `SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`: the unit vectors are
   homeomorphic to `TauCeti.sphereBundle F V`.
@@ -153,21 +153,22 @@ section NormalizedSection
 variable [∀ b, NormedSpace ℝ (V b)]
 
 variable (F) in
-/-- The section `x ↦ ‖σ x‖⁻¹ • σ x` of the unit vectors of `V` given by a nowhere-zero section
+/-- The section `x ↦ normalize (σ x)` of the unit vectors of `V` given by a nowhere-zero section
 `σ` of `V`. -/
 noncomputable def normalizedSection (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
     UnitVectors F V :=
-  mk ⟨x, ‖σ x‖⁻¹ • σ x⟩ (norm_smul_inv_norm (𝕜 := ℝ) (hσ x))
+  mk ⟨x, NormedSpace.normalize (σ x)⟩ (NormedSpace.norm_normalize (hσ x))
 
-/-- `normalizedSection F σ hσ x` is the unit vector `‖σ x‖⁻¹ • σ x` over `x`. -/
+/-- `normalizedSection F σ hσ x` is the unit vector `normalize (σ x)` over `x`. -/
 theorem normalizedSection_def (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
-    normalizedSection F σ hσ x = mk ⟨x, ‖σ x‖⁻¹ • σ x⟩ (norm_smul_inv_norm (𝕜 := ℝ) (hσ x)) :=
+    normalizedSection F σ hσ x =
+      mk ⟨x, NormedSpace.normalize (σ x)⟩ (NormedSpace.norm_normalize (hσ x)) :=
   (rfl)
 
-/-- The vector of `normalizedSection F σ hσ` at `x` is `‖σ x‖⁻¹ • σ x`, in the fibre over `x`. -/
+/-- The vector of `normalizedSection F σ hσ` at `x` is `normalize (σ x)`, in the fibre over `x`. -/
 @[simp]
 theorem val_normalizedSection (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
-    (normalizedSection F σ hσ x).val = ⟨x, ‖σ x‖⁻¹ • σ x⟩ :=
+    (normalizedSection F σ hσ x).val = ⟨x, NormedSpace.normalize (σ x)⟩ :=
   val_mk _ _
 
 /-- `normalizedSection F σ hσ` is a section of the projection of the unit vectors. -/
