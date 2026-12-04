@@ -188,6 +188,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   subspace, hence a Hilbert space.
 * `SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`: the class of a smooth form of type
   `(p,q)` that vanishes off a compact set of finite measure has type `(p,q)`.
+* `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction`: the `ofSmoothForm`
+  class of `∂̄g`, for `g` smooth with compact support, is represented by the function `∂̄g`.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
@@ -417,6 +419,22 @@ theorem ofSmoothForm_mem_ofType {β : TauCeti.SmoothForm I M ℂ (p + q)} (hK : 
   filter_upwards [coeFn_ofSmoothForm hK hKμ hβ] with x hx
   rw [hx, ContinuousLinearEquiv.symm_apply_apply]
   exact hβJ.apply x
+
+/-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
+`∂̄g` is represented by the function `∂̄g`: at almost every point `x`, its value on `v` is
+`J.dbarFunction g x v`. -/
+theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSupport g)
+    (hg : ContMDiff I 𝓘(ℝ, ℂ) ∞ g) (hgμ : μ (tsupport g) ≠ ⊤) :
+    ∀ᵐ x ∂μ, ∀ v : TangentSpace I x,
+      (WithHermitianGram.toWithHermitianGram I M (0 + 1) x).symm
+          (ofSmoothForm μ hgc hgμ
+            (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) ![v] =
+        J.dbarFunction g x v := by
+  filter_upwards [coeFn_ofSmoothForm hgc hgμ
+    fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx v
+  rw [hx, ContinuousLinearEquiv.symm_apply_apply,
+    TauCeti.SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction]
+  exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
 
 end ComplexL2Form
 
@@ -1244,18 +1262,12 @@ theorem mem_graph_weakDbar_ofSmoothForm_delBar (hΩ : IsOpen Ω)
           (SmoothAlmostComplexStructure.ofComplexManifold E M) ⟨g, hg⟩,
       ComplexL2Form.ofSmoothForm_mem_ofType _ _ _
         (SmoothForm.isOfType_zero_zero _ _).delBar⟩) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
-  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
-  have hg₀ : (fun y ↦ (SmoothForm.ofFunction ⟨g, hg⟩).val y 0) = g :=
-    SmoothForm.ofFunction_apply_zero _
   refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 <|
     (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
       ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂).1 ?_)
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (μ := weightedRestrict _ Ω ψ₂) hgc hgμ
-    fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx
-  rw [hx, ContinuousLinearEquiv.symm_apply_apply]
-  exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by
-    rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hg₀]
-    simp [J]
+  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
+    (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ] with x hx
+  exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
 
 /-- For `Ω` open, a weight `ψ₁` almost everywhere measurable on `Ω` and a weight `ψ₂` continuous
 on `Ω`, the class `u` of a smooth function `g` with compact support inside `Ω` lies in the domain
@@ -1309,8 +1321,6 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     hΩc.exists_contMDiff_hasCompactSupport_eventuallyEq 𝓘(ℝ, E) hU hΩU hF
   have hGF' {x : M} (hx : x ∈ Ω) : G =ᶠ[𝓝 x] F :=
     hGF.filter_mono (nhds_le_nhdsSet (subset_closure hx))
-  have hG₀ : (fun y ↦ (SmoothForm.ofFunction ⟨G, hGs⟩).val y 0) = G :=
-    SmoothForm.ofFunction_apply_zero _
   -- The weighted measures are finite.
   have hμΩ : μ Ω ≠ (∞ : ℝ≥0∞) :=
     ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne
@@ -1330,12 +1340,9 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     rw [h₁]
     exact (hGF' h₂).eq_of_nhds
   rw [← (LinearPMap.image_iff hu).2 hgraph]
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (μ := weightedRestrict μ Ω ψ₂) hGc
-    (measure_ne_top _ _) fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨G, hGs⟩, hΩae ψ₂]
-    with x hx hxΩ v
-  rw [hx, ContinuousLinearEquiv.symm_apply_apply,
-    SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction, hG₀,
-    J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
+  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
+    (μ := weightedRestrict μ Ω ψ₂) hGc hGs (measure_ne_top _ _), hΩae ψ₂] with x hx hxΩ v
+  rw [hx v, J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
 
 end Operators
 
