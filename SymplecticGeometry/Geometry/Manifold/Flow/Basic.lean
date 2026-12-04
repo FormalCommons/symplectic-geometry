@@ -59,6 +59,10 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   contains every level of `f` between `f x` and `f x + t`. Here the trajectory is not assumed to
   stay in `W`: the times near which `f` grows like time form an open subset of `[0, t]` (or
   `[t, 0]`) that is closed in it, so all of it, by connectedness.
+* `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`: for maps `τ` and `g` from
+  another manifold, the differential of `y ↦ φ (τ y) (g y)` is
+  `w ↦ dφ_{τ z} (dτ(w) • v + dg(w))`, by Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply`
+  and `TauCeti.mfderiv_flowOf_apply_self`. The field need not be complete.
 * `TauCeti.apply_flowOf_sub_eq`, `TauCeti.flowOf_sub_level_injective`,
   `TauCeti.range_flowOf_sub_level`: if moreover the field is complete and `W` contains the band
   `f⁻¹([a, b])`, the map `(x, s) ↦ φ_{s - a} x` from `{x // f x = a} × [a, b]` to `M` takes
@@ -316,6 +320,20 @@ theorem apply_flowOf_eq_add_of_preimage_uIcc_subset
     rw [closure_singleton, mem_singleton_iff] at hr'
     exact hloc r (by linarith) hrt
   exact (hsub right_mem_uIcc).self_of_nhds
+
+/-- **The differential of a flow-out along a time function.** At a point `z` where `φ_{τ z}(g z)`
+is defined, the differential of `y ↦ φ_{τ y}(g y)` sends `w` to `dφ_{τ z}(dτ(w) • v + dg(w))`,
+since `dφ_{τ z}` carries `v (g z)` to `v (φ_{τ z}(g z))`. -/
+theorem mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply [CompleteSpace E]
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] {τ : N → ℝ}
+    {g : N → M} {z : N} (hτ : MDifferentiableAt J 𝓘(ℝ) τ z) (hg : MDifferentiableAt J I g z)
+    (hz : (τ z, g z) ∈ flowDomain v) (w : TangentSpace J z) :
+    mfderiv J I (fun y ↦ flowOf v (τ y) (g y)) z w =
+      mfderiv I I (flowOf v (τ z)) (g z) (mvfderiv J τ z w • v (g z) + mfderiv J I g z w) := by
+  rw [map_add, map_smul, mfderiv_flowOf_apply_self hv hz]
+  exact mfderiv_flowOf_comp_prodMk_apply hv hτ hg hz w
 
 section Band
 

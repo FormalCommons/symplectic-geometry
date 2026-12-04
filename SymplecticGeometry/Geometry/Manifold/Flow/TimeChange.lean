@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
@@ -120,11 +121,9 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
   have hd (w : TangentSpace I x) :
       mfderiv I I (fun z ↦ flowOf v (τ z) z) x w =
         mfderiv I I (flowOf v (τ x)) x (mvfderiv I τ x w • v x + w) := by
-    have h := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id
-      (hcomplete.mem_flowDomain _ _) w
-    rw [mfderiv_id, ContinuousLinearMap.id_apply] at h
-    rw [map_add, map_smul, mfderiv_flowOf_apply_self hv (hcomplete.mem_flowDomain _ _)]
-    exact h
+    have h := mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply (g := id) hv hτ
+      mdifferentiableAt_id (hcomplete.mem_flowDomain _ _) w
+    rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   have h0 : mvfderiv I τ x w • v x + w = 0 :=
     (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain (τ x) x)).1
