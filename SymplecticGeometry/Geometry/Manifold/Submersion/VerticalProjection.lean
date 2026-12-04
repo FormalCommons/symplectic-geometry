@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
 public import Mathlib.Topology.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 

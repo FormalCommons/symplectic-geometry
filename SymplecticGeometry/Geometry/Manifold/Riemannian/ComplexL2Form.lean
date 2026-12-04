@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CompactSupport
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 public import TauCeti.MeasureTheory.Function.LpSection.Dense
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image

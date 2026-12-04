@@ -8,10 +8,6 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Isotropy
 public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
 
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.MeanValue
-import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 

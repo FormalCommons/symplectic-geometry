@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.Morse.Bott.Basic
-public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 
 import TauCeti.Geometry.Manifold.Riemannian.Basic

@@ -5,17 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Matrix.OrthogonalRows
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2

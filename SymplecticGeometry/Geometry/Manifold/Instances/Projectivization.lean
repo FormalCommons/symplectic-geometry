@@ -9,11 +9,9 @@ public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 

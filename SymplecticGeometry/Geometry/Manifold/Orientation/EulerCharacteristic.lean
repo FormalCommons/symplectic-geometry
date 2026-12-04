@@ -14,7 +14,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Derivative
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
-import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!

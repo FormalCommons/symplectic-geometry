@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Immersion
 public import TauCeti.Geometry.Manifold.Immersion.Basic
 
 /-!

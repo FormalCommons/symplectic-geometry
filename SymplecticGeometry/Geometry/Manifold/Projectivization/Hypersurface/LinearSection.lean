@@ -5,20 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.LinearMap.Polynomial
-public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-public import Mathlib.LinearAlgebra.Complex.Module
-public import Mathlib.Topology.VectorBundle.Constructions
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-public import TauCeti.Topology.VectorBundle.Pullback
 
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.KerInf
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.LinearAlgebra.Dimension.Submodule
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 import TauCeti.Topology.Algebra.Module.FiniteDimension

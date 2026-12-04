@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CubeToSphere
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Clutching
-import SymplecticGeometry.Topology.Circle.Degree.Square
 import SymplecticGeometry.Topology.Homotopy.Cube.Radius
 import SymplecticGeometry.Topology.VectorBundle.Complex.Clutching
 import SymplecticGeometry.Topology.VectorBundle.Pullback
