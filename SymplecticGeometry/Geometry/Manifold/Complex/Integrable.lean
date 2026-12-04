@@ -655,9 +655,9 @@ theorem isIntegrable_constSmooth (J₀ : AlmostComplexStructure E) : J₀.constS
 
 /-- **The pushforward of a constant structure is integrable.** Let `G` be a partial
 diffeomorphism from a finite-dimensional normed space `E` to a manifold `M` modelled on a
-finite-dimensional space, and `J₀` a linear complex structure of `E`. On the target of `G`, the field that `G` pushes forward
-from the constant structure `J₀` is, read on the tangent spaces of the target, an integrable
-smooth almost complex structure. -/
+finite-dimensional space, and `J₀` a linear complex structure of `E`. On the target of `G`, the
+field that `G` pushes forward from the constant structure `J₀` is, read on the tangent spaces of
+the target, an integrable smooth almost complex structure. -/
 theorem _root_.PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism_constSmooth
     {F H M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     [TopologicalSpace H] {I : ModelWithCorners ℝ F H} [TopologicalSpace M]

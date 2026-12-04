@@ -65,11 +65,11 @@ restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_app
   reality Tau Ceti's `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn`, which
   perturbs the subspace and the linear structure together.
 * `SymplecticGeometry.contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product` and
-  `SymplecticGeometry.exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product`: the
-  pushforward of the standard structure by `G`, on `S`, is smooth and integrable on the target
-  of `G`.
-* `SymplecticGeometry.pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv`: it is `J₁`
-  where `G` is holomorphic for `J₁`.
+  `SymplecticGeometry.exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product`:
+  the pushforward of the standard structure by `G`, on `S`, is smooth and integrable on the
+  target of `G`.
+* `SymplecticGeometry.pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv`: it is
+  `J₁` where `G` is holomorphic for `J₁`.
 
 ## References
 
