@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.IntegralCurve.Maximal
 import TauCeti.Geometry.Manifold.IntegralCurve.Flow
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Topology.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
@@ -181,17 +182,14 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
   -- `M` by the inclusion, whose differential is the identity.
   obtain ⟨V, rfl⟩ : ∃ V : Opens M, (V : Set M) = U := ⟨⟨U, hU⟩, rfl⟩
   have hKsub : K ⊆ V := hKU ▸ inter_subset_left
-  have hvV : CMDiff 1 (fun y : V ↦ (⟨y, v y⟩ : TangentBundle I V)) := fun y ↦
-    TauCeti.Manifold.contMDiffAt_tangentBundle_opens_iff.2 ((hv y y.property).comp y
-      (contMDiff_subtypeVal (n := 1)).contMDiffAt)
+  have hvV : CMDiff 1 (fun y : V ↦ (⟨y, v y⟩ : TangentBundle I V)) := fun y ↦ by
+    simpa using TauCeti.Manifold.contMDiffAt_restrictOpen_vectorField (hv y y.property)
   have hKV : IsCompact (Subtype.val ⁻¹' K : Set V) :=
     Topology.IsInducing.subtypeVal.isCompact_preimage' hK (by simpa using hKsub)
   have hgV (y : V) : MDifferentiableAt I 𝓘(ℝ) (g ∘ Subtype.val) y :=
     TauCeti.Manifold.mdifferentiableAt_comp_subtype_val_iff.2 (hg y y.property)
-  have hdV (y : V) : mvfderiv I (g ∘ Subtype.val) y (v y) = mvfderiv I g y (v y) := by
-    simp only [mvfderiv, ContinuousLinearMap.comp_apply]
-    exact congrArg (NormedSpace.fromTangentSpace (g y))
-      (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (v y))
+  have hdV (y : V) : mvfderiv I (g ∘ Subtype.val) y (v y) = mvfderiv I g y (v y) :=
+    DFunLike.congr_fun (TauCeti.Manifold.mvfderiv_comp_subtype_val g y) (v y)
   obtain ⟨γ, hγ0, hγ, hmaps, q, hq, hlim⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     (M := V) (U := univ) (g := g ∘ Subtype.val) (c := c) (x := ⟨x, hKsub hx⟩) hvV isOpen_univ
     hKV (by ext y; simp [hKU]) (fun y _ ↦ hgV y) (fun y _ hy ↦ (hdV y).symm ▸ hgv y y.property hy)
