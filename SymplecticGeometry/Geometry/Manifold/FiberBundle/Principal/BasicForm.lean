@@ -42,7 +42,7 @@ applies: the points of a fibre are related by the action
 ## Main results
 
 * `TauCeti.PrincipalBundle.proj_comp_op_smul`,
-  `TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_op_smul`: the projection and its differential
+  `TauCeti.PrincipalBundle.mfderiv_proj_op_smul`: the projection and its differential
   are invariant under the action.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
   invariant under the action.
@@ -134,15 +134,16 @@ omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
 /-- The differential of the projection of the charted total space of a principal bundle is
 invariant under the right action: at `op g • x`, its value on the image of `v` under the
 differential of `y ↦ op g • y` is its value at `x` on `v`. -/
-theorem mfderiv_projContMDiffMap_op_smul {n : ℕ∞ω} (g : G) (x : ManifoldTotalSpace G P)
+theorem mfderiv_proj_op_smul (g : G) (x : ManifoldTotalSpace G P)
     (v : TangentSpace (IB.prod IG) x) :
-    mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) (op g • x)
+    mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) (op g • x)
         (mfderiv (IB.prod IG) (IB.prod IG) (fun y ↦ op g • y) x v) =
-      mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) x v := by
+      mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) x v := by
+  have h : ManifoldTotalSpace.proj G P ∘ (fun y ↦ op g • y) = ManifoldTotalSpace.proj G P :=
+    funext (ManifoldTotalSpace.proj_smul (op g))
   rw [← mfderiv_comp_apply (f := fun y ↦ op g • y) (x := x)
-    (ManifoldTotalSpace.mdifferentiable_projContMDiffMap _)
-    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero),
-    proj_comp_op_smul]
+    (ManifoldTotalSpace.mdifferentiableAt_proj _)
+    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero), h]
 
 /-- A form pulled back from the base of a smooth principal bundle is invariant under the right
 action. -/
@@ -166,11 +167,12 @@ theorem isBasic_of_mpullback_op_smul {F : Type*} [NormedAddCommGroup F] [NormedS
     (hvert : RoughForm.IsSemibasic (F := F) IB
       (ManifoldTotalSpace.projContMDiffMap n G P IB IG) β.val) :
     RoughForm.IsBasic (V := F) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG) β.val := by
+  rw [ManifoldTotalSpace.coe_projContMDiffMap] at hvert ⊢
   refine RoughForm.isBasic_of_mpullback_eq
     (σ := fun (g : G) (x : ManifoldTotalSpace G P) ↦ op g • x)
-    ManifoldTotalSpace.mdifferentiable_projContMDiffMap
+    (ManifoldTotalSpace.mdifferentiableAt_proj (IB := IB) (IF := IG))
     (fun g ↦ (contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiable (by simp))
-    proj_comp_op_smul
+    (fun g ↦ funext (ManifoldTotalSpace.proj_smul (op g)))
     (fun x y hxy ↦ Or.inr (exists_op_smul_eq_of_proj_eq hxy))
     (RoughForm.isSemibasic_iff.mp hvert) fun g ↦ ?_
   rw [← SmoothForm.coe_mpullback _ (contMDiff_const_smul (op g)), hβ]
