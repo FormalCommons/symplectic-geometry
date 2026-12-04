@@ -535,15 +535,8 @@ theorem IsJConvexLevel.isContactForm_mpullback [IsManifold I 2 S] [FiniteDimensi
     rw [h0, smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, _root_.neg_neg, eq_comm,
       neg_eq_zero] at h1
     exact h1
-  · -- The complex structure is multiplication by `I` on the tangent space `E`.
-    have hJ : (ofComplexManifold E M).toEndomorphism x z = Complex.I • z :=
-      ofComplexManifold_apply (E := E) x z
-    have h1 : 0 < -mvfderiv 𝓘(ℝ, E) f x (Complex.I • Complex.I • z) := calc
-      0 < SmoothBundleForm.eval₂ σ x z ((ofComplexManifold E M).toEndomorphism x z) :=
-        hfx.pos_eval₂ hz0
-      _ = σ.val x ![z, Complex.I • z] :=
-        (SmoothBundleForm.eval₂_apply σ x z _).trans (by rw [hJ])
-      _ = _ := (hz _).trans (hαv _)
+  · have h1 := ((isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos f x).1 hfx z hz0).trans_eq
+      ((hz (Complex.I • z)).trans (hαv _))
     rw [smul_smul, Complex.I_mul_I, neg_one_smul,
       show mvfderiv 𝓘(ℝ, E) f x (-z) = -mvfderiv 𝓘(ℝ, E) f x z from map_neg _ z,
       _root_.neg_neg] at h1
