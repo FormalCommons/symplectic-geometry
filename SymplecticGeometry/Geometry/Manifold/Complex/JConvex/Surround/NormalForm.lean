@@ -33,6 +33,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.Sphere.Restriction
+import TauCeti.Topology.OpenPartialHomeomorph.Composition
 
 /-!
 # Frames adapted to the attaching sphere of a disc
@@ -881,11 +882,8 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
       (fun x hx ↦ eventuallyEq_of_mem (hV.mem_nhds (hKV ⟨x, by simpa using hx, rfl⟩)) hθψ)
       fun x hx ↦ (lt_min (h.pos x hx) (hmodel.pos x hx)).trans_le (hθb _).1
   · -- On the open set `Φ.source`, `ψ ∘ Φ` is the model level.
-    have hψΦ : ψ ∘ Φ =ᶠ[𝓝 p] modelLevel (j + 1) m :=
-      eventuallyEq_of_mem (Φ.open_source.mem_nhds hp) fun q hq ↦ by
-        simp only [ψ, Function.comp_apply]
-        exact congrArg _ (Φ.left_inv hq)
-    rw [← hψΦ.fderiv_eq]
+    rw [(Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp (f := modelLevel (j + 1) m)
+      hp).fderiv_eq]
     exact hθη p hp
 
 /-- **The normal form of `φ` near the attaching sphere.** Let `M` be a Hausdorff complex manifold

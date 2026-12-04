@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Topology.OpenPartialHomeomorph.Composition
 
 /-!
 # The model handle function joined to the normal form near the attaching sphere
@@ -189,12 +190,9 @@ theorem exists_interpolate_const_add_modelHandle_comp_symm
     · exact hθ'O.contMDiffAt (Φ.open_target.mem_nhds hx)
     · exact (hθ x).congr_of_eventuallyEq (hθ'θ x fun hxW ↦ hx (hWV₀ hxW).2)
   · -- On the open set `Φ.source`, `ψ ∘ Φ` is `1 + Ψst`, whose derivative is that of `Ψst`.
-    have hψΦ : ψ ∘ Φ =ᶠ[𝓝 p] fun q ↦ 1 + modelHandle k m 1 64 q :=
-      eventuallyEq_of_mem (Φ.open_source.mem_nhds hp) fun q hq ↦ by
-        have hq' : Φ.symm (Φ q) = q := Φ.left_inv hq
-        simp only [ψ, Function.comp_apply, hq']
-    have hd : fderiv ℝ (ψ ∘ Φ) p = fderiv ℝ (modelHandle k m 1 64) p := by
-      rw [hψΦ.fderiv_eq, fderiv_const_add]
+    have hd : fderiv ℝ (ψ ∘ Φ) p = fderiv ℝ (modelHandle k m 1 64) p :=
+      (Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp
+        (f := fun q ↦ 1 + modelHandle k m 1 64 q) hp).fderiv_eq.symm.trans (fderiv_const_add _)
     rw [← hd]
     exact hθ'η p hp
 
