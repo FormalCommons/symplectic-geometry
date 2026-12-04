@@ -110,6 +110,8 @@ extended radially.
   stable set of `p`.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_injective`: it is injective when `j` is
   injective on `ball 0 r₀`.
+* `SymplecticGeometry.IsWeinsteinStructure.flow_apply_eq_levelDisc_of_apply_eq`: the point of
+  the orbit of `j (ρ • ‖x‖⁻¹ • x)` on the level of `x` is its value at `x`.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eq_apply_smul`,
   `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eventuallyEq`: it is `j` along rays where the
   level is reached in the core, and `x ↦ j (√(f p - c) • x)` near `0`.
@@ -121,7 +123,7 @@ extended radially.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_levelDisc`: a profile `κ` and a radius `1 < r`
   for which it has all these properties and the levels `f p + (c - f p) * ‖x‖ ^ 2` on
   `ball 0 r`.
-* `SymplecticGeometry.IsWeinsteinStructure.stableSet_inter_preimage_Ici_eq_image_closedBall`:
+* `IsWeinsteinStructure.stableSet_inter_preimage_Ici_eq_image_levelDisc_closedBall`:
   when the stable set near `p` lies in the core, its part on or above the level `c` is the image
   of the closed unit ball.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq`:
@@ -419,12 +421,23 @@ theorem levelDisc_injective (hjinj : InjOn j (ball 0 r₀)) :
   exact smul_right_injective F (inv_ne_zero (norm_ne_zero_iff.2 hx))
     (smul_right_injective F hρ.ne' (horbit hv hv' h))
 
+omit hj hjX hjf ha hρ hρr in
+/-- **The level parametrization from a crossing.** For `x ≠ 0`, a point of the orbit of
+`j (ρ • ‖x‖⁻¹ • x)` on the level `f p + (c - f p) * κ (‖x‖ ^ 2)` is `levelDisc x`. -/
+theorem flow_apply_eq_levelDisc_of_apply_eq {x : F} (hx : x ≠ 0) {t : ℝ}
+    (ht : f (hW.flow t (j (ρ • ‖x‖⁻¹ • x))) = f p + (c - f p) * κ (‖x‖ ^ 2)) :
+    hW.flow t (j (ρ • ‖x‖⁻¹ • x)) = hW.levelDisc j ρ c κ x := by
+  subst hjp
+  rw [hW.levelDisc_of_ne_zero hx, ← (hW.eq_levelCrossingTime_iff_of_mem_Ioo
+    (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self)))
+    (level_mem_Ioo hcp hκ hκ0 hκc hx) ⟨t, ht⟩).2 ht]
+
 omit hκ0 in
 /-- **The stable set above a level.** If, near `p`, every point of the stable set of `p` lies
 in the core `j '' ball 0 r₀`, and `κ` is the identity on `(-∞, 1]`, then the part of the stable
 set of `p` on or above the level `c` is the image under the level parametrization of the closed
 unit ball. -/
-theorem stableSet_inter_preimage_Ici_eq_image_closedBall (hκ1 : EqOn κ id (Iic 1))
+theorem stableSet_inter_preimage_Ici_eq_image_levelDisc_closedBall (hκ1 : EqOn κ id (Iic 1))
     (hcore : ∀ᶠ y in 𝓝 p, y ∈ hW.flow.stableSet p → y ∈ j '' ball 0 r₀) :
     hW.flow.stableSet p ∩ f ⁻¹' Ici c = hW.levelDisc j ρ c κ '' closedBall 0 1 := by
   have hκ0 : κ 0 = 0 := hκ1 (mem_Iic.2 zero_le_one)
@@ -446,14 +459,14 @@ theorem stableSet_inter_preimage_Ici_eq_image_closedBall (hκ1 : EqOn κ id (Iic
     set u := ‖v‖⁻¹ • v
     have hu : ‖u‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv0
     -- The point `j v` lies on the orbit of `j (ρ • u)`.
-    set s := -Real.log (‖v‖ / ρ) / a
-    have hes : Real.exp (-a * s) = ‖v‖ / ρ := by
-      rw [show -a * s = Real.log (‖v‖ / ρ) by simp only [s]; field_simp]
-      exact Real.exp_log (div_pos hvn hρ)
-    have hw : ‖ρ • u‖ = ρ := by rw [norm_smul, hu, Real.norm_of_nonneg hρ.le, mul_one]
-    have hjv : hW.flow s (j (ρ • u)) = j v := by
-      rw [hW.flow_apply_eq_apply_exp_smul hj hjX (mem_ball_zero_iff.2 (by rw [hw]; exact hρr))
-        (by rw [hw, hes, div_mul_cancel₀ _ hρ.ne']; exact mem_ball_zero_iff.1 hv), hes,
+    obtain ⟨s, hjv⟩ : ∃ s, hW.flow s (j (ρ • u)) = j v := by
+      have hw : ρ • u ∈ sphere (0 : F) ρ := smul_inv_norm_smul_mem_sphere hρ.le hv0
+      refine ⟨-Real.log (‖v‖ / ρ) / a, ?_⟩
+      rw [hW.flow_def, globalFlow_neg_log_div_apply_eq_apply_smul
+        (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hj hjX ha.ne'
+        (sphere_subset_ball hρr hw) (div_pos hvn hρ)
+        (by rw [mem_sphere_zero_iff_norm.1 hw, div_mul_cancel₀ _ hρ.ne']
+            exact mem_ball_zero_iff.1 hv),
         smul_smul, div_mul_cancel₀ _ hρ.ne', smul_inv_smul₀ (norm_ne_zero_iff.2 hv0)]
     have hy : y = hW.flow (-t + s) (j (ρ • u)) := by
       rw [Flow.map_add, hjv, hvt, Flow.map_neg_apply_map]
@@ -473,17 +486,9 @@ theorem stableSet_inter_preimage_Ici_eq_image_closedBall (hκ1 : EqOn κ id (Iic
       ring
     have hdir : ρ • ‖σ • u‖⁻¹ • σ • u = ρ • u := by
       rw [hx, inv_smul_smul₀ hσ.ne']
-    subst hjp
-    rw [hW.levelDisc_of_ne_zero hx0, hdir, hlev]
-    have hcI : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo c' (j 0 |> f) = ∅ :=
-      subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self))
-    have hc'c : c' < c := by
-      have h1 := hκc 1
-      rw [hκ1 (mem_Iic.2 le_rfl), id, mul_one] at h1
-      linarith
-    have hyI : f y ∈ Ioo c' (f (j 0)) := ⟨by linarith [mem_Ici.1 (mem_preimage.1 hyc)], hyl⟩
-    have hyf : f (hW.flow (-t + s) (j (ρ • u))) = f y := by rw [← hy]
-    rw [← (hW.eq_levelCrossingTime_iff_of_mem_Ioo hcI hyI ⟨-t + s, hyf⟩).2 hyf, ← hy]
+    have hyf : f (hW.flow (-t + s) (j (ρ • ‖σ • u‖⁻¹ • σ • u))) =
+        f p + (c - f p) * κ (‖σ • u‖ ^ 2) := by rw [hdir, ← hy, hlev]
+    rw [← hW.flow_apply_eq_levelDisc_of_apply_eq hjp hc hcp hκ hκ0 hκc hx0 hyf, hdir, ← hy]
   · rintro _ ⟨x, hx, rfl⟩
     refine ⟨hW.levelDisc_mem_stableSet hj hjX hjp ha hρ hρr x, mem_Ici.2 ?_⟩
     have hx1 : ‖x‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg x) (mem_closedBall_zero_iff.1 hx)
@@ -846,8 +851,8 @@ theorem exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq [FiniteDimensional
     fun x hx ↦ hιeq hx ▸ hlev x hx, hanti, fun hcore ↦ ?_⟩
   · rw [hιeq (mem_ball_self (zero_lt_one.trans hr1)), levelDisc_zero, hjp]
   · rw [(hιeq.mono (closedBall_subset_ball hr1)).image_eq]
-    exact hW.stableSet_inter_preimage_Ici_eq_image_closedBall hj' hjX hjf hjp ha hc hρ hρr hcp hκ
-      hκc (hκA.mono (Iic_subset_Iic.2 (one_le_pow₀ hr1.le))) hcore
+    exact hW.stableSet_inter_preimage_Ici_eq_image_levelDisc_closedBall hj' hjX hjf hjp ha hc hρ
+      hρr hcp hκ hκc (hκA.mono (Iic_subset_Iic.2 (one_le_pow₀ hr1.le))) hcore
 
 end Smooth
 
