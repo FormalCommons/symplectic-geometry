@@ -10,7 +10,6 @@ import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Dynamics.Flow.OmegaLimit
 import TauCeti.Topology.OmegaLimit
 
 /-!
@@ -63,8 +62,8 @@ cluster points then force convergence, which is the second result, by Tau Ceti's
 (`IntegralCurve/Superlevel.lean`): `Y` is gradient-like on an open set around `K`
 (`SymplecticGeometry.isOpen_setOf_isGradientLikeAt`), where `g` cannot increase along the
 backward orbit. The field need not be `C¹`, nor the level regular. The fifth result follows from
-`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the sixth from Tau Ceti's
-`Flow.eventually_mapsTo_of_isCompact_of_isOpen` for the reversed flow: the decreasing compact sets
+`Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the sixth from the fifth by
+`Flow.exists_forall_ge_mapsTo_neg` (`Dynamics/Flow/OmegaLimit.lean`): the decreasing compact sets
 `Φ (-T) '' K` close down on the points of `K` whose whole orbit stays in `K`.
 
 On an open subset `W`, the `Φ`-orbit is carried to the manifold by the inclusion, as an integral
@@ -73,8 +72,7 @@ curve of the extension by zero `TauCeti.extendSectionByZero` of `Y`
 with `X` near each point of `K` over `O`, since `W` is open
 (`VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq`), so
 `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`) applies to it.
-The backward statement then follows from `Flow.exists_forall_ge_mapsTo_neg`
-(`Dynamics/Flow/OmegaLimit.lean`).
+The backward statement then follows from `Flow.exists_forall_ge_mapsTo_neg` as before.
 
 ## References
 
@@ -220,15 +218,9 @@ theorem exists_forall_ge_mapsTo_flow_neg
     (hcritO : criticalPoints 𝓘(ℝ, E) g ∩ K ⊆ O)
     (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O)
     (hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K) :
-    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (Φ (-T)) K O := by
-  have h := Flow.eventually_mapsTo_of_isCompact_of_isOpen (ϕ := Φ.reverse) (f := atTop)
-    (fun t ↦ tendsto_atTop_add_const_left _ t tendsto_id) hK
-    ((eventually_ge_atTop 0).mono fun t ht y hy ↦ by
-      simpa only [Flow.reverse_apply] using hmaps t ht hy)
-    hO fun x hx ↦ mem_of_forall_flow_apply_mem hX hΦ hΨ hK hg hY hfin hO hYX hcritO hstable
-      fun t _ ↦ by simpa only [Flow.reverse_apply, neg_neg] using hx (-t)
-  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
-  exact ⟨T₀, fun T hT y hy ↦ by simpa only [Flow.reverse_apply] using hT₀ T hT hy⟩
+    ∃ T₀, ∀ T, T₀ ≤ T → MapsTo (Φ (-T)) K O :=
+  Flow.exists_forall_ge_mapsTo_neg hK hmaps hO fun _ ↦
+    mem_of_forall_flow_apply_mem hX hΦ hΨ hK hg hY hfin hO hYX hcritO hstable
 
 /-- **Trapped forward orbits on an open subset start in a set holding the stable sets.** Let `W`
 be an open subset of `M`, `Φ` a flow on `W` whose orbits are integral curves of a field `Y` on
