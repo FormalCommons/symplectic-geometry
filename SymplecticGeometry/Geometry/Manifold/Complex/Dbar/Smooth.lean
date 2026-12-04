@@ -32,9 +32,9 @@ classical one, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`.
   of `SymplecticGeometry.hasWeakDbarOn_dbarFunction` for functions, which integrates by parts
   once.
 * `SymplecticGeometry.mem_graph_weakDbarOne_ofSmoothForm_delBar`: for `Ω` open, a smooth form of
-  type `(0,1)` that vanishes off a compact set, paired with the class of its `J.delBar`, lies in
-  the graph of `weakDbarOne`. This is `SymplecticGeometry.mem_graph_weakDbar_ofSmoothForm_delBar`
-  one degree up.
+  type `(0,1)` that vanishes off a compact set of finite measure for the second weight,
+  paired with the class of its `J.delBar`, lies in the graph of `weakDbarOne`. This is
+  `SymplecticGeometry.mem_graph_weakDbar_ofSmoothForm_delBar` one degree up.
 * `SymplecticGeometry.mem_domain_weakDbarOne_of_isOfType`: such a form that vanishes off a
   compact subset of `Ω` lies in the domain of `weakDbarOne`, as
   `SymplecticGeometry.mem_domain_weakDbar_of_contMDiff` does for functions.
@@ -164,10 +164,8 @@ theorem mem_graph_weakDbarOne_ofSmoothForm_delBar (hΩ : IsOpen Ω)
       (weakDbarOne E Ω ψ₂ ψ₃).graph := by
   refine (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2 <| (hasWeakDbarOneOn_delBar hΩ β).congr_ae hΩ
     ((ae_weightedRestrict_iff hψ₂).1 hf) ((ae_weightedRestrict_iff hψ₃).1 ?_)
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (k := 0 + 2) (μ := weightedRestrict _ Ω ψ₃)
-    hK hKμ fun _ ↦
-      SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_of_isClosed _ hK.isClosed hβ] with x hx
-  exact (congrArg _ hx).trans (ContinuousLinearEquiv.symm_apply_apply _ _)
+  exact ComplexL2Form.coeFn_symm_ofSmoothForm (k := 0 + 2) (μ := weightedRestrict _ Ω ψ₃) hK hKμ
+    fun _ ↦ SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_of_isClosed _ hK.isClosed hβ
 
 /-- For `Ω` open, a weight `ψ₂` almost everywhere measurable on `Ω` and a weight `ψ₃` continuous
 on `Ω`, a class `f` of `(0,1)`-forms of weight `ψ₂` represented by a smooth `1`-form of type
@@ -236,10 +234,9 @@ theorem weakDbarOne_apply_of_isOfType (hΩ : IsOpen Ω) (hΩc : IsCompact (closu
     ⟨ComplexL2Form.ofSmoothForm _ hσc (measure_ne_top _ _) hβ0,
       ComplexL2Form.ofSmoothForm_mem_ofType (p := 0) (q := 1) _ _ _ (hα.funSMulₗ _)⟩
   have hf : ∀ᵐ x ∂weightedRestrict μ Ω ψ₂,
-      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) = β.val x := by
-    filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (μ := weightedRestrict μ Ω ψ₂) hσc
-      (measure_ne_top _ _) hβ0] with x hx
-    exact (congrArg _ hx).trans (ContinuousLinearEquiv.symm_apply_apply _ _)
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) = β.val x :=
+    ComplexL2Form.coeFn_symm_ofSmoothForm (μ := weightedRestrict μ Ω ψ₂) hσc
+      (measure_ne_top _ _) hβ0
   have hgraph := mem_graph_weakDbarOne_ofSmoothForm_delBar hΩ hψ₂m hψ₃m hf (hα.funSMulₗ _) hσc
     (measure_ne_top _ _) hβ0
   have hu := LinearPMap.mem_domain_of_mem_graph hgraph
@@ -247,11 +244,11 @@ theorem weakDbarOne_apply_of_isOfType (hΩ : IsOpen Ω) (hΩc : IsCompact (closu
   · filter_upwards [hf, hΩae ψ₂] with x hx hxΩ
     exact hx.trans (hβα hxΩ).self_of_nhds
   rw [← (LinearPMap.image_iff hu).2 hgraph]
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (k := 0 + 2) (μ := weightedRestrict μ Ω ψ₃)
-    hσc (measure_ne_top _ _) fun _ ↦ J.delBar_eq_zero_of_notMem_of_isClosed hσc.isClosed hβ0,
+  filter_upwards [ComplexL2Form.coeFn_symm_ofSmoothForm (k := 0 + 2)
+      (μ := weightedRestrict μ Ω ψ₃) hσc (measure_ne_top _ _)
+        fun _ ↦ J.delBar_eq_zero_of_notMem_of_isClosed hσc.isClosed hβ0,
     hΩae ψ₃] with x hx hxΩ
-  exact ((congrArg _ hx).trans (ContinuousLinearEquiv.symm_apply_apply _ _)).trans
-    (J.delBar_congr_of_eventuallyEq (hβα hxΩ))
+  exact hx.trans (J.delBar_congr_of_eventuallyEq (hβα hxΩ))
 
 end SymplecticGeometry
 
