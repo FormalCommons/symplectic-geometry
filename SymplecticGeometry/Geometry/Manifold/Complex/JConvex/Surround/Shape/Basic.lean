@@ -832,36 +832,15 @@ theorem two_mul_max_le_norm_fderiv_comp_shape {H : ℝ × ℝ → ℝ}
     nlinarith [mul_le_mul_of_nonneg_left hu (norm_nonneg (fderiv ℝ (H ∘ shape) p))]
   have hs := shape_fst_nonneg p
   have ht := shape_snd_nonneg p
-  -- The vector `(i y, w)`, with `y = Im p₁` and `w = p₂`.
-  set u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) :=
-    ((complexEuclideanEquivRealProd (Fin k)).symm (0, modelImProj k m p), p.2) with hu
   rw [mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
-  refine max_le (key _ _ hs (modelDisc k m (modelDiscProj k m p)) ?_ ?_) (key _ _ ht u ?_ ?_)
-  · refine (le_abs_self _).trans (Real.abs_le_sqrt ?_)
-    rw [modelDisc_apply, Prod.norm_mk, norm_zero, ← norm_modelDiscProj_sq,
-      max_eq_left (norm_nonneg _), EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-    simp
+  refine max_le (key _ _ hs (modelDisc k m (modelDiscProj k m p)) ?_ ?_)
+    (key _ _ ht (p - modelDisc k m (modelDiscProj k m p)) ?_ ?_)
+  · rw [norm_modelDisc, ← norm_modelDiscProj_sq, Real.sqrt_sq (norm_nonneg _)]
   · rw [fderiv_comp_shape_apply hH, fderiv_shape_apply_modelDisc_modelDiscProj,
       ContinuousLinearMap.apply_mk_eq_smul_add_smul, zero_smul, add_zero, smul_eq_mul]
-  · rw [hu, Prod.norm_mk]
-    refine max_le ((le_abs_self _).trans (Real.abs_le_sqrt ?_))
-      ((le_abs_self _).trans (Real.abs_le_sqrt ?_))
-    · rw [← norm_modelImProj_sq_add_norm_snd_sq, norm_complexEuclideanEquivRealProd_symm_sq,
-        norm_zero]
-      nlinarith [norm_nonneg p.2]
-    · rw [← norm_modelImProj_sq_add_norm_snd_sq]
-      nlinarith [norm_nonneg (modelImProj k m p)]
-  · have h1 : modelDiscProj k m u = 0 := by
-      rw [modelDiscProj_apply_eq_complexEuclideanEquivRealProd, hu,
-        ContinuousLinearEquiv.apply_symm_apply]
-    have h2 : modelImProj k m u = modelImProj k m p := by
-      rw [modelImProj_apply_eq_complexEuclideanEquivRealProd u, hu,
-        ContinuousLinearEquiv.apply_symm_apply]
-    rw [fderiv_comp_shape_apply hH, fderiv_shape_fst_apply_eq_inner,
-      fderiv_shape_snd_apply_eq_inner, h1, h2, hu, inner_zero_right, mul_zero,
-      real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
-      norm_modelImProj_sq_add_norm_snd_sq, ContinuousLinearMap.apply_mk_eq_smul_add_smul,
-      zero_smul, zero_add, smul_eq_mul]
+  · exact Real.le_sqrt_of_sq_le (norm_sub_modelDisc_modelDiscProj_sq_le p)
+  · rw [fderiv_comp_shape_apply hH, fderiv_shape_apply_sub_modelDisc_modelDiscProj,
+      ContinuousLinearMap.apply_mk_eq_smul_add_smul, zero_smul, zero_add, smul_eq_mul]
 
 /-- **A bound on the second derivative of a function of the shape coordinates.** For
 `H : ℝ × ℝ → ℝ` of class `C²` at `(s, t) = shape p`, with first partial derivatives `Hₛ`, `Hₜ`
