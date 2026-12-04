@@ -3953,7 +3953,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   on Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt`, and the
   lemma that it means $\omega_f(v,Jv)>0$, as the conventions say),
   `OfStein.lean` (from Stein to Weinstein: the gradient of a strictly
-  plurisubharmonic exhaustion, reparametrized to be complete), `Stein.lean`
+  plurisubharmonic exhaustion, reparametrized to be complete), `Stein/`
   (the converse up to homotopy of Weinstein structures, Cieliebak–Eliashberg's
   theorem, and the passage in both directions) and `Complement/` (Giroux's
   theorem: a Stein structure on the complement of a suitable Donaldson
@@ -4328,7 +4328,7 @@ existing inputs.
 | *Local quantitative transversality for approximately holomorphic functions* | *Asymptotically holomorphic sections* (`LocalTransversality.lean`). |
 | *Global uniform transversality of asymptotically holomorphic sections* | *Asymptotically holomorphic sections* (`GlobalTransversality.lean`). |
 | *Lefschetz connectivity of asymptotically holomorphic hypersurfaces* | *Asymptotically holomorphic sections* (`Connectivity.lean`). |
-| *Passage between Stein and Weinstein structures* | *Stein and Weinstein structures* (`Stein.lean`). |
+| *Passage between Stein and Weinstein structures* | *Stein and Weinstein structures* (`Stein/Basic.lean`). |
 | *Stein and Weinstein complements of Donaldson hypersurfaces* | *Stein and Weinstein structures* (`Complement/Basic.lean`). |
 | *Donaldson's Lefschetz pencil theorem in dimension four* | *Lefschetz pencils* (`Pencil.lean`). |
 
