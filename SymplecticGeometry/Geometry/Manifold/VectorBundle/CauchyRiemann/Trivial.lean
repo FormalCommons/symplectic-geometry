@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Locality of `∂` and `∂̄` on functions, and `∂̄` of a glued sum
@@ -83,12 +84,8 @@ theorem dbarFunction_fun_sum_smul {ι : Type*} {s : Finset ι} {χ : ι → M �
     j.dbarFunction (fun y ↦ ∑ i ∈ s, χ i y • f i y) x =
       ∑ i ∈ s, χ i x • j.dbarFunction (f i) x +
         ∑ i ∈ s, (j.dbarFunction (χ i) x).smulRight (f i x) := by
-  have hprod : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (χ i • f i) x := fun i hi ↦
-    (((ContinuousLinearMap.lsmul ℝ ℂ : ℂ →L[ℝ] F →L[ℝ] F).differentiableAt.comp_mdifferentiableAt
-      (hχ i hi)).clm_apply (hf i hi))
-  have hfun : (fun y ↦ ∑ i ∈ s, χ i y • f i y) = fun y ↦ ∑ i ∈ s, (χ i • f i) y := by
-    simp only [Pi.smul_apply']
-  rw [hfun, j.dbarFunction_fun_sum hprod, ← Finset.sum_add_distrib]
+  rw [j.dbarFunction_fun_sum fun i hi ↦ (hχ i hi).fun_smul_algebra (hf i hi),
+    ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i hi ↦ j.dbarFunction_smul (hχ i hi) (hf i hi)
 
 /-- `∂̄` of a sum `∑ᵢ χᵢ Fᵢ` glued by real functions `χᵢ` whose sum is constant near `x`, all
