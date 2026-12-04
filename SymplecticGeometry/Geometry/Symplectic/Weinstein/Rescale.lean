@@ -31,8 +31,8 @@ with positive derivative that tends to infinity at infinity, the functions
 rescaling by `exp ∘ f`, which gives the form and the field of the Stein structure of `exp ∘ f`
 when `f` is a Stein function, this lets a construction end at the function `exp ∘ f`.
 In the same way it joins two functions `f` and `g` of Weinstein structures with the same form and
-field by the straight line `(1 - s) • f + s • g`, when they agree on a sublevel `{f ≤ l}` that
-contains every critical point of `f`.
+field by the straight line `(1 - s) • f + s • g`, when they agree on a sublevel `{f ≤ l}` and
+every critical point of `f` lies in `{f < l}`.
 
 ## Main declarations
 
@@ -101,8 +101,9 @@ For the straight line from `f` to `g`, `X` is gradient-like for each member by
 of `f`, the zeros of `X` (`SymplecticGeometry.IsGradientLike.eq_zero_iff`). These lie in the open
 set `{f < l}`, where every member equals `f`, so each member is generalized Morse by
 `SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`, and takes no value above `l` at a
-critical point. Each member lies above `min f g`, hence is bounded below and proper
-(`IsProperMap.of_min_le`). The joint smoothness in `(s, x)` is proved as for the reparametrization.
+critical point. Each member lies above `min f g` (`Convex.min_le_combo`), which is proper
+(`IsProperMap.min`), hence is bounded below and proper (`IsProperMap.of_le`). The joint smoothness
+in `(s, x)` is proved as for the reparametrization.
 
 For `h = exp ∘ f` the rescaled field is `(1 + df(X))⁻¹ X`, complete by
 `SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp` since `f` is proper. In a
@@ -365,10 +366,9 @@ theorem isWeinsteinHomotopy_one_sub_mul_add_mul [T2Space M] (hf : IsWeinsteinStr
     ring
   -- `F s` lies above `min f g`.
   have hmin (s : unitInterval) (x : M) : min (f x) (g x) ≤ F s x := by
-    have := unitInterval.nonneg s
-    have := unitInterval.le_one s
-    simp only [hF]
-    nlinarith [min_le_left (f x) (g x), min_le_right (f x) (g x)]
+    simpa only [hF, smul_eq_mul] using
+      Convex.min_le_combo (f x) (g x) (unitInterval.one_sub_nonneg s)
+        (unitInterval.nonneg s) (sub_add_cancel 1 (s : ℝ))
   have hGs (s : unitInterval) : IsGradientLike (F s) X := by
     have : F s = (1 - (s : ℝ)) • f + (s : ℝ) • g := funext fun x ↦ by simp [hF]
     rw [this]
@@ -390,10 +390,11 @@ theorem isWeinsteinHomotopy_one_sub_mul_add_mul [T2Space M] (hf : IsWeinsteinStr
   have hWs (s : unitInterval) : IsWeinsteinStructure ω X (F s) := by
     obtain ⟨a, ha⟩ := hf.bddBelow
     obtain ⟨b, hb⟩ := hg.bddBelow
+    have hab : BddBelow (range fun x ↦ min (f x) (g x)) := ⟨min a b, forall_mem_range.2 fun x ↦
+      min_le_min (ha (mem_range_self x)) (hb (mem_range_self x))⟩
     refine
       { hf with
-        isProperMap := hf.isProperMap.of_min_le hf.bddBelow hg.isProperMap hg.bddBelow
-          (hFs s).continuous (hmin s)
+        isProperMap := (hf.isProperMap.min hg.isProperMap).of_le hab (hFs s).continuous (hmin s)
         bddBelow := ⟨min a b, forall_mem_range.2 fun x ↦
           (min_le_min (ha (mem_range_self x)) (hb (mem_range_self x))).trans (hmin s x)⟩
         isGeneralizedMorse := hf.isGeneralizedMorse.of_forall_eventuallyEq (s := ∅) (hFs s)
@@ -446,7 +447,9 @@ theorem mapsTo_one_sub_mul_add_mul_preimage_Ioi (hfg : EqOn f g (f ⁻¹' Iic l)
     linarith
   · -- Both values exceed `l`, and the combination lies above the smaller one.
     have hm : l < min (f x) (g x) := lt_min h (hlt x h)
-    nlinarith [hs.1, hs.2, min_le_left (f x) (g x), min_le_right (f x) (g x)]
+    exact ha.trans_lt (hm.trans_le
+      (by simpa only [smul_eq_mul] using
+        Convex.min_le_combo (f x) (g x) (sub_nonneg.2 hs.2) hs.1 (sub_add_cancel 1 s)))
 
 end StraightLine
 

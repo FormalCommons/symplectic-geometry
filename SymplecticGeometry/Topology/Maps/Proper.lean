@@ -29,10 +29,11 @@ sublevel sets `f ⁻¹' Iic c` once its range is bounded below
 This is the step that makes a proper function bounded below an exhaustion function, as in Tau
 Ceti's `TauCeti.IsMorse.finite_criticalPoints_inter_preimage_Iic`, from whose proof it is taken.
 It follows that a continuous function into a linear order that lies above a proper function
-bounded below is proper (`IsProperMap.of_le`), as is one that lies above the minimum of two such
-maps (`IsProperMap.of_min_le`), and so is its composition with a continuous map
+bounded below is proper (`IsProperMap.of_le`), and so is its composition with a continuous map
 that tends to infinity at infinity (`IsProperMap.comp_of_tendsto_atTop`); and that a proper map
 bounded below on a nonempty space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
+The pointwise minimum of two proper maps into such an order is proper (`IsProperMap.min`), with
+no bound below needed: a value in `[a, b]` is a value of one of the two maps.
 
 ## Closed images of half-lines
 
@@ -116,19 +117,24 @@ theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsP
   exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
     fun x hx ↦ (hfg x).trans (hb hx)
 
-/-- A continuous function into a linear order with compact closed intervals that lies above the
-minimum of two proper functions bounded below is proper. -/
-theorem IsProperMap.of_min_le [CompactlyCoherentSpace α] {f g h : X → α} (hf : IsProperMap f)
-    (hfb : BddBelow (range f)) (hg : IsProperMap g) (hgb : BddBelow (range g))
-    (hh : Continuous h) (hle : ∀ x, min (f x) (g x) ≤ h x) : IsProperMap h := by
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hh, fun K hK ↦ ?_⟩
+/-- The pointwise minimum of two proper maps into a linear order with compact closed intervals is
+proper. -/
+theorem IsProperMap.min [CompactlyCoherentSpace α] {f g : X → α} (hf : IsProperMap f)
+    (hg : IsProperMap g) : IsProperMap fun x ↦ min (f x) (g x) := by
+  -- Inside this proof `min` names this theorem, so the function is written with `Min.min`.
+  have hc : Continuous fun x ↦ Min.min (f x) (g x) := hf.continuous.min hg.continuous
+  refine isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K hK ↦ ?_⟩
   rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
   · simp
   have : Nonempty α := ⟨k⟩
+  obtain ⟨a, ha⟩ := hK.bddBelow
   obtain ⟨b, hb⟩ := hK.bddAbove
-  exact ((hf.isCompact_preimage_Iic hfb b).union (hg.isCompact_preimage_Iic hgb b))
-    |>.of_isClosed_subset (hK.isClosed.preimage hh)
-    fun x hx ↦ min_le_iff.1 ((hle x).trans (hb hx))
+  have hI : IsCompact (Icc a b) := isCompact_Icc
+  refine ((hf.isCompact_preimage hI).union (hg.isCompact_preimage hI))
+    |>.of_isClosed_subset (hK.isClosed.preimage hc) fun x hx ↦ ?_
+  have h : Min.min (f x) (g x) ∈ Icc a b := ⟨ha hx, hb hx⟩
+  rcases min_choice (f x) (g x) with he | he <;> rw [he] at h
+  exacts [Or.inl h, Or.inr h]
 
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
 below, stays proper after composition with a continuous `h` that tends to infinity at infinity:
