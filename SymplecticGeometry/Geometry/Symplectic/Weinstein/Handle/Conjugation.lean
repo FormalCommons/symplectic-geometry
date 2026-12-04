@@ -8,7 +8,11 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Flow.Opens
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
@@ -65,6 +69,18 @@ structures agree over `O`:
 * `coe_conjugationMap_of_mapsTo`: `h x = x` when `O` is open, `X' = X` over `O`, and the orbit
   of `x` under `X` stays in `O ∩ W` between the times `-T` and `0`, since that orbit is then
   also an orbit of `X'` (`TauCeti.coe_flowOf_opens_eq_flowOf`).
+
+The last section chooses the time `T`. In
+`SymplecticGeometry.IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg`, `X` is the Liouville
+field of a Weinstein structure, with flow `φ`, and `X'` is gradient-like for a function `g` on `W`
+with compact sublevel `K = {g ≤ c₀}`. If `X' = X` over an open set `O` that holds the critical
+points of `g` in `K` with their stable sets for `φ`, then for every large `T` the flow `φ'_{-T}`
+is defined on `K` and maps it into `K ∩ O`, and `φ_T '' (φ'_{-T} '' K)` is compact. The proof runs
+on a flow `Φ` on `W` of a field equal to `X'` near `K`, such as a cut-off of `X'`. `Φ` keeps `K`
+backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`), so it agrees there with
+`φ'` (`IsMIntegralCurve.flowOf_eq_of_eqOn`), and it pushes `K` into `O` for large times, by the
+comparison of its trapped orbits with the orbits of `φ` on `M`
+(`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`).
 
 The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
@@ -491,6 +507,83 @@ theorem mpullback_conjugationMap_of_interior_eq
 end Forms
 
 end Structures
+
+end SymplecticGeometry
+/-! ### The backward flow of the second field on a compact sublevel -/
+
+namespace SymplecticGeometry
+
+open Filter Set TauCeti
+open scoped Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+  [T2Space M] {σ : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+/-- **The backward flow of the second field keeps a compact sublevel in the agreement set.** Let
+`(σ, X, f)` be a Weinstein structure on `M`, with flow `φ`, and `X'` a `C¹` field on an open set
+`W` that is gradient-like for a differentiable `g : W → ℝ`, with `K = {g ≤ c₀}` compact. Let `O`
+be an open set of `M` with `X' = X` over `O`, such that each critical point `q` of `g` in `K` is a
+critical point of `f` with stable set `φ.stableSet q ⊆ O`, and finitely many of them. Let `Φ` be a
+flow on `W` whose orbits are integral curves of a field `Y` equal to `X'` near each point of `K`.
+Then for every `T` large enough, the maximal flow `φ'` of `X'` is defined on `K` at time `-T`,
+`φ'_{-T}` maps `K` into `K` and into `O`, and `φ_T '' (φ'_{-T} '' K)` is compact. -/
+theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinsteinStructure σ X f)
+    {W : Opens M} {X' : (x : W) → TangentSpace 𝓘(ℝ, E) x} {g : W → ℝ}
+    (hX' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (fun x ↦ (⟨x, X' x⟩ : TangentBundle 𝓘(ℝ, E) W)))
+    (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) (hgX' : IsGradientLike g X') {c₀ : ℝ}
+    (hK : IsCompact {x | g x ≤ c₀}) {O : Set M} (hO : IsOpen O)
+    (hXX' : ∀ x : W, (x : M) ∈ O → X' x = X x)
+    (hcrit : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀},
+      (q : M) ∈ criticalPoints 𝓘(ℝ, E) f ∧ hW.flow.stableSet q ⊆ O)
+    (hfin : (criticalPoints 𝓘(ℝ, E) g ∩ {x | g x ≤ c₀}).Finite) {Φ : Flow ℝ W}
+    {Y : (x : W) → TangentSpace 𝓘(ℝ, E) x} (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hYX' : ∀ x ∈ {x | g x ≤ c₀}, Y =ᶠ[𝓝 x] X') :
+    ∃ T₀, ∀ T, T₀ ≤ T →
+      (∀ x ∈ {x | g x ≤ c₀}, (-T, x) ∈ flowDomain X') ∧
+      MapsTo (flowOf X' (-T)) {x | g x ≤ c₀} {x | g x ≤ c₀} ∧
+      MapsTo (flowOf X' (-T)) {x | g x ≤ c₀} (Subtype.val ⁻¹' O) ∧
+      IsCompact (hW.flow T '' (Subtype.val '' (flowOf X' (-T) '' {x | g x ≤ c₀}))) := by
+  set K := {x | g x ≤ c₀}
+  have hY : ∀ x ∈ K, IsGradientLikeAt g Y x := fun x hx ↦
+    (hgX'.isGradientLikeAt x).congr_field (hYX' x hx)
+  -- Step 1: the backward flow of `Φ` keeps `K`, since `g` does not increase along it.
+  have hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K := fun t ht ↦
+    mapsTo_flow_neg_of_eq_inter_setOf_le hΦ isOpen_univ (isClosed_le hg.continuous
+      continuous_const) (univ_inter _).symm (fun y _ ↦ hg y) hY ht
+  -- Step 2: for `T ≥ 0`, on `K` the backward flow of `Φ` is that of `X'`, since its orbit
+  -- stays in `K`, near which `Y = X'`.
+  have hflow : ∀ T, 0 ≤ T → ∀ x ∈ K, (-T, x) ∈ flowDomain X' ∧ flowOf X' (-T) x = Φ (-T) x := by
+    intro T hT x hx
+    have h := (hΦ x).flowOf_eq_of_eqOn hX'
+      (isOpen_setOfPred_eventually_nhds (p := fun y ↦ Y y = X' y)) (fun _ hy ↦ hy.self_of_nhds)
+      fun s hs ↦ hYX' _ <| by
+        rw [uIcc_of_ge (neg_nonpos.2 hT)] at hs
+        simpa using hmaps (-s) (by linarith [hs.2]) hx
+    simpa only [Flow.map_zero_apply] using h
+  -- Step 3: the backward flow of `Φ` eventually maps `K` into `O`, by comparing `Φ` with the flow
+  -- of `X` on `M`; each critical point of `g` in `K` lies in `O`, being in its own stable set.
+  obtain ⟨T₀, hT₀⟩ := exists_forall_ge_mapsTo_flow_neg_preimage_val
+    (hW.contMDiff_field.of_le (by simp)) hΦ hW.isMIntegralCurve_flow hK (fun y _ ↦ hg y) hY hfin
+    hO (fun x hx ↦ by
+      filter_upwards [hYX' x hx.2, (hO.preimage continuous_subtypeVal).mem_nhds hx.1]
+        with y hy hyO
+      rw [hy, hXX' y hyO])
+    (fun q hq ↦ (hcrit q hq).2 (hW.mem_stableSet_self (hcrit q hq).1))
+    (fun q hq ↦ (hcrit q hq).2) hmaps
+  refine ⟨max T₀ 0, fun T hT ↦ ?_⟩
+  have hT0 : 0 ≤ T := (le_max_right _ _).trans hT
+  have himage : flowOf X' (-T) '' K = Φ (-T) '' K :=
+    image_congr fun x hx ↦ (hflow T hT0 x hx).2
+  refine ⟨fun x hx ↦ (hflow T hT0 x hx).1, fun x hx ↦ ?_, fun x hx ↦ ?_, ?_⟩
+  · rw [(hflow T hT0 x hx).2]
+    exact hmaps T hT0 hx
+  · rw [(hflow T hT0 x hx).2]
+    exact hT₀ T ((le_max_left _ _).trans hT) hx
+  -- Step 4: the set is a continuous image of the compact set `K`.
+  rw [himage]
+  exact ((hK.image (Φ.continuous continuous_const continuous_id)).image
+    continuous_subtypeVal).image (hW.flow.continuous continuous_const continuous_id)
 
 end SymplecticGeometry
 

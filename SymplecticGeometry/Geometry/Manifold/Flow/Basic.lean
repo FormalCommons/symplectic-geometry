@@ -33,6 +33,9 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
 * `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
   times between `0` and `t` that lies in an open set extends to an open interval of times on
   which the trajectory is defined and stays in that set.
+* `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
+  field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
+  `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
 * `IsMIntegralCurveOn.globalFlow_sub_eq`: for a complete field, an integral curve `γ` on a
   preconnected set `s` of times satisfies `γ t = φ_{t - t₀} (γ t₀)` for `t₀, t ∈ s`, also at
   endpoints of `s` where `γ` has only a one-sided derivative. The shifted flow line and `γ` are
@@ -141,6 +144,27 @@ theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold 
   obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
     fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
   exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
+
+/-- **An integral curve of a field agreeing with `v` along a segment is a trajectory of `v`.**
+On a Hausdorff boundaryless manifold, let `γ` be an integral curve of a field `Y`, and `v` a `C¹`
+field equal to `Y` on an open set `U` that contains `γ s` for the times `s` between `0` and `t`.
+Then the maximal flow of `v` from `γ 0` is defined at time `t` and takes `γ 0` to `γ t`. Nothing
+is assumed of `Y` off `U`. -/
+theorem _root_.IsMIntegralCurve.flowOf_eq_of_eqOn [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {Y : (x : M) → TangentSpace I x} (hγ : IsMIntegralCurve γ Y) {U : Set M} (hU : IsOpen U)
+    (hYv : EqOn Y v U) (htU : MapsTo γ (uIcc 0 t) U) :
+    (t, γ 0) ∈ flowDomain v ∧ flowOf v t (γ 0) = γ t := by
+  obtain ⟨a, b, hsub, hab⟩ := (hU.preimage hγ.continuous).exists_Ioo_subset_of_uIcc_subset htU
+  have hγv : IsMIntegralCurveOn γ v (Ioo a b) := fun s hs ↦ by
+    rw [← hYv (hab hs)]
+    exact (hγ s).hasMFDerivWithinAt
+  have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
+  have ht : t ∈ Ioo a b := hsub right_mem_uIcc
+  have h₁ := hγv.sub_mem_flowDomain h0 ht
+  have h₂ := hγv.flowOf_sub_eq hv h0 ht
+  rw [sub_zero] at h₁ h₂
+  exact ⟨h₁, h₂⟩
 
 /-- **An integral curve on a preconnected set is a trajectory of the flow.** On a Hausdorff
 boundaryless manifold, if `γ` is an integral curve of a complete `C¹` vector field `v` on a
