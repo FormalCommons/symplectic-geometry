@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
+public import SymplecticGeometry.Topology.LocallyEventuallyConst
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.EventualValue
 
 /-!
 # The eventual value of a locally eventually constant sequence of almost complex structures
@@ -16,6 +18,13 @@ each point: every `x` has a neighbourhood and an index `k₀` such that, on that
 of the sequence is again a smooth almost complex structure,
 `TauCeti.SmoothAlmostComplexStructure.eventualValue`. Smoothness is local: near `x` the eventual
 value is `J k₀`.
+
+Both the predicate and the endomorphism field of the eventual value are the general ones of
+`SymplecticGeometry.IsLocallyEventuallyConst` and `SymplecticGeometry.eventualValue`
+(`SymplecticGeometry/Topology/LocallyEventuallyConst.lean`), applied to the endomorphism fields
+of the `J k`; smoothness is
+`SymplecticGeometry.IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue`. This file adds
+the identity `J² = -1` and states the general lemmas for almost complex structures.
 
 Such sequences arise as limits of inductive constructions that, step by step, change an almost
 complex structure only outside ever larger sets.
@@ -60,55 +69,56 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 every point `x` has a neighbourhood and an index `k₀` such that on that neighbourhood the
 endomorphism field of `J k` is that of `J k₀` for every `k ≥ k₀`. -/
 def IsLocallyEventuallyConst (J : ℕ → SmoothAlmostComplexStructure I M) : Prop :=
-  ∀ x : M, ∃ k₀, ∀ᶠ y in 𝓝 x, ∀ k ≥ k₀, (J k).toEndomorphism y = (J k₀).toEndomorphism y
+  SymplecticGeometry.IsLocallyEventuallyConst fun k ↦ ⇑(J k).toEndomorphism
 
 /-- Unfolds `IsLocallyEventuallyConst`. -/
 theorem isLocallyEventuallyConst_def (J : ℕ → SmoothAlmostComplexStructure I M) :
     IsLocallyEventuallyConst J ↔
       ∀ x : M, ∃ k₀, ∀ᶠ y in 𝓝 x, ∀ k ≥ k₀, (J k).toEndomorphism y = (J k₀).toEndomorphism y :=
-  Iff.rfl
+  SymplecticGeometry.isLocallyEventuallyConst_def _
 
 /-- A constant sequence is eventually constant near each point. -/
 theorem isLocallyEventuallyConst_const (K : SmoothAlmostComplexStructure I M) :
     IsLocallyEventuallyConst fun _ : ℕ ↦ K :=
-  fun _ ↦ ⟨0, Eventually.of_forall fun _ _ _ ↦ rfl⟩
+  SymplecticGeometry.isLocallyEventuallyConst_const _
 
 variable {J : ℕ → SmoothAlmostComplexStructure I M}
 
-/-- The pointwise eventual value of a locally eventually constant sequence: at `x`, the value of
-`J k₀` for an index `k₀` from which the sequence is constant near `x`. -/
-private def eventualValueEnd (hJ : IsLocallyEventuallyConst J) (x : M) :
-    TangentSpace I x →L[ℝ] TangentSpace I x :=
-  (J (hJ x).choose).toEndomorphism x
-
-private theorem eventualValueEnd_eq {hJ : IsLocallyEventuallyConst J} {x : M} {k₀ : ℕ}
-    (h : ∀ k ≥ k₀, (J k).toEndomorphism x = (J k₀).toEndomorphism x) :
-    eventualValueEnd hJ x = (J k₀).toEndomorphism x :=
-  ((hJ x).choose_spec.self_of_nhds _ (le_max_left _ k₀)).symm.trans (h _ (le_max_right _ k₀))
-
-private theorem contMDiff_eventualValueEnd (hJ : IsLocallyEventuallyConst J) :
-    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ fun x : M ↦
-      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
-        x (eventualValueEnd hJ x) := by
-  intro x
-  obtain ⟨k₀, hk₀⟩ := hJ x
-  refine ((J k₀).toEndomorphism.contMDiff x).congr_of_eventuallyEq ?_
-  filter_upwards [hk₀] with y hy
-  rw [eventualValueEnd_eq hy]
+/-- A sequence of smooth almost complex structures is eventually constant near each point exactly
+when the sequence of its endomorphism fields is. -/
+theorem isLocallyEventuallyConst_iff :
+    IsLocallyEventuallyConst J ↔
+      SymplecticGeometry.IsLocallyEventuallyConst fun k ↦ ⇑(J k).toEndomorphism :=
+  Iff.rfl
 
 /-- The eventual value of a sequence `J` of smooth almost complex structures that is eventually
 constant near each point: at each point it is the value of `J k` for all large `k`. -/
 def eventualValue (J : ℕ → SmoothAlmostComplexStructure I M) (hJ : IsLocallyEventuallyConst J) :
     SmoothAlmostComplexStructure I M where
-  toEndomorphism := ⟨eventualValueEnd hJ, contMDiff_eventualValueEnd hJ⟩
-  square_neg x := (J (hJ x).choose).square_neg x
+  toEndomorphism :=
+    ⟨SymplecticGeometry.eventualValue fun k ↦ ⇑(J k).toEndomorphism,
+      (isLocallyEventuallyConst_iff.1 hJ).contMDiff_totalSpaceMk_eventualValue fun k ↦
+        (J k).toEndomorphism.contMDiff⟩
+  square_neg x := by
+    obtain ⟨k₀, hk₀⟩ := (isLocallyEventuallyConst_def J).1 hJ x
+    rw [ContMDiffSection.coeFn_mk,
+      SymplecticGeometry.eventualValue_eq_of_forall_ge hk₀.self_of_nhds le_rfl]
+    exact (J k₀).square_neg x
+
+/-- The endomorphism field of the eventual value is the eventual value of the endomorphism
+fields. -/
+theorem coe_toEndomorphism_eventualValue (hJ : IsLocallyEventuallyConst J) :
+    ⇑(eventualValue J hJ).toEndomorphism =
+      SymplecticGeometry.eventualValue fun k ↦ ⇑(J k).toEndomorphism :=
+  ContMDiffSection.coeFn_mk _ _
 
 /-- At a point `x` where the sequence is constant from `k₀` on, the eventual value is `J k` for
 every `k ≥ k₀`. -/
 theorem toEndomorphism_eventualValue_of_forall_ge (hJ : IsLocallyEventuallyConst J) {x : M}
     {k₀ : ℕ} (h : ∀ k ≥ k₀, (J k).toEndomorphism x = (J k₀).toEndomorphism x) {k : ℕ}
-    (hk : k₀ ≤ k) : (eventualValue J hJ).toEndomorphism x = (J k).toEndomorphism x :=
-  (eventualValueEnd_eq h).trans (h k hk).symm
+    (hk : k₀ ≤ k) : (eventualValue J hJ).toEndomorphism x = (J k).toEndomorphism x := by
+  rw [coe_toEndomorphism_eventualValue]
+  exact SymplecticGeometry.eventualValue_eq_of_forall_ge h hk
 
 /-- At a point `x` where the sequence is constant from `k₀` on, the eventual value is `J k` for
 every `k ≥ k₀`, applied to a tangent vector. -/
@@ -123,15 +133,16 @@ agrees with `J k` for every `k ≥ k₀`. -/
 theorem eventuallyEq_eventualValue (hJ : IsLocallyEventuallyConst J) {x : M} {k₀ : ℕ}
     (h : ∀ᶠ y in 𝓝 x, ∀ k ≥ k₀, (J k).toEndomorphism y = (J k₀).toEndomorphism y) {k : ℕ}
     (hk : k₀ ≤ k) :
-    ∀ᶠ y in 𝓝 x, (eventualValue J hJ).toEndomorphism y = (J k).toEndomorphism y :=
-  h.mono fun _ hy ↦ toEndomorphism_eventualValue_of_forall_ge hJ hy hk
+    ∀ᶠ y in 𝓝 x, (eventualValue J hJ).toEndomorphism y = (J k).toEndomorphism y := by
+  rw [coe_toEndomorphism_eventualValue]
+  exact SymplecticGeometry.eventuallyEq_eventualValue h hk
 
 /-- Near each point, the eventual value agrees with `J k` for all large `k`. -/
 theorem eventually_eventuallyEq_eventualValue (hJ : IsLocallyEventuallyConst J) (x : M) :
     ∀ᶠ k in atTop,
       ∀ᶠ y in 𝓝 x, (eventualValue J hJ).toEndomorphism y = (J k).toEndomorphism y := by
-  obtain ⟨k₀, hk₀⟩ := hJ x
-  exact eventually_atTop.2 ⟨k₀, fun _ hk ↦ eventuallyEq_eventualValue hJ hk₀ hk⟩
+  rw [coe_toEndomorphism_eventualValue]
+  exact (isLocallyEventuallyConst_iff.1 hJ).eventually_eventuallyEq_eventualValue x
 
 /-- A smooth almost complex structure is the eventual value of `J` exactly when, at each point,
 it agrees with `J k` for all large `k`. -/
@@ -139,13 +150,9 @@ theorem eq_eventualValue_iff (hJ : IsLocallyEventuallyConst J)
     (K : SmoothAlmostComplexStructure I M) :
     K = eventualValue J hJ ↔
       ∀ x, ∀ᶠ k in atTop, K.toEndomorphism x = (J k).toEndomorphism x := by
-  refine ⟨fun h x ↦ h ▸ (eventually_eventuallyEq_eventualValue hJ x).mono
-    fun _ hk ↦ hk.self_of_nhds, fun h ↦ ?_⟩
-  apply toEndomorphism_injective
-  ext1 x
-  obtain ⟨k, hk, hk'⟩ :=
-    ((h x).and (eventually_eventuallyEq_eventualValue hJ x)).exists
-  exact hk.trans hk'.self_of_nhds.symm
+  rw [← toEndomorphism_injective.eq_iff, ← ContMDiffSection.coe_injective.eq_iff,
+    coe_toEndomorphism_eventualValue]
+  exact (isLocallyEventuallyConst_iff.1 hJ).eq_eventualValue_iff _
 
 /-- The eventual value of a constant sequence is its value. -/
 @[simp]
