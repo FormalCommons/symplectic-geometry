@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
 /-!
@@ -27,7 +28,7 @@ on the frontier of `W` (Tau Ceti's `IsCompact.exists_contMDiff_one_nhds_tsupport
 `ρ = ρ₀ + ε • χ` with `ε > 0` so small that strict plurisubharmonicity survives on the closure
 of `W` (`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.eventually_add_smul` and compactness). Then
 `ρ > 0` on the frontier of `W`, a level `c` below its minimum there is chosen, and
-`Ω = W ∩ {ρ < c}`.
+`Ω = W ∩ {ρ < c}`, on whose frontier `ρ = c` by `frontier_inter_setOf_lt_subset`.
 
 ## References
 
@@ -113,18 +114,12 @@ theorem exists_isOpen_eqOn_frontier_of_isManifoldStrictlyPlurisubharmonicAt
       (inter_subset_inter_right _ (closure_lt_subset_le hρ.continuous continuous_const))
   have hclW := hcl.trans inter_subset_left
   refine ⟨hΩ, fun x hx ↦ ⟨hPW hx, ?_⟩, hWc.of_isClosed_subset isClosed_closure hclW,
-    hclW.trans hWV, b / 2, by positivity, fun x hx ↦ hx.2, fun x hx ↦ ?_,
+    hclW.trans hWV, b / 2, by positivity, fun x hx ↦ hx.2,
+    fun x hx ↦ frontier_inter_setOf_lt_subset hρ.continuous
+      (fun y hy ↦ by linarith [hbW y hy]) hx,
     fun x hx ↦ hεW x (hclW hx)⟩
-  · rw [mem_ofPred_eq, hρ_apply, hρ₀P x hx, (hχ0.self_of_nhdsSet hx : χ x = 0)]
-    simpa using hb
-  · -- A frontier point of `Ω` lies in `W`, since `ρ ≥ b` on the frontier of `W`.
-    rw [hΩ.frontier_eq] at hx
-    obtain ⟨hxW, hxb⟩ := hcl hx.1
-    have hxW' : x ∈ W := by
-      by_contra h
-      have := hbW x (by rw [hW.frontier_eq]; exact ⟨hxW, h⟩)
-      linarith [mem_ofPred_eq ▸ hxb]
-    exact le_antisymm hxb (not_lt.1 fun h ↦ hx.2 ⟨hxW', h⟩)
+  rw [mem_ofPred_eq, hρ_apply, hρ₀P x hx, (hχ0.self_of_nhdsSet hx : χ x = 0)]
+  simpa using hb
 
 end SymplecticGeometry
 

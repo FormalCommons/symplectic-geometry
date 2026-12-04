@@ -25,6 +25,8 @@ since the second derivative of `f + t • g` is jointly continuous there:
 * `TauCeti.IsStronglyPseudoconvexAt.eventually_add_smul`,
 * `TauCeti.IsStrictlyPlurisubharmonicAt.eventually_add_smul`.
 
+The first of these is proved directly; the openness statements above are its case `g = 0`.
+
 On a compact set at every point of which `f` is `C²` and strictly plurisubharmonic, its Levi form
 is at least `c * ‖v‖ ^ 2` for a single `c > 0`:
 
@@ -38,7 +40,7 @@ Since the first two derivatives of `f` are bounded on that set, the Levi form is
 Adding a constant to `f` does not change whether it is strictly plurisubharmonic, in any dimension
 (`TauCeti.isStrictlyPlurisubharmonicAt_const_add_iff`).
 
-The second derivative of `f` is continuous at `x` (Tau Ceti's
+The second derivatives of `f` and `g` are continuous at `x` (Tau Ceti's
 `ContDiffAt.continuousAt_fderiv_fderiv`), and the bilinear forms whose Levi form is positive on a
 subspace of codimension at most `q` form an open set
 (`TauCeti.isOpen_setOf_re_leviForm_posOnSubspace`). The bound on a compact set is Tau Ceti's
@@ -71,23 +73,6 @@ end Const
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
   {f : V → ℝ} {x : V}
-
-/-- **Strong `q`-pseudoconvexity is an open condition.** If `f` is `C²` at `x` and strongly
-`q`-pseudoconvex at `x`, then it is strongly `q`-pseudoconvex at every point near `x`. -/
-theorem IsStronglyPseudoconvexAt.eventually {q : ℕ} (h : IsStronglyPseudoconvexAt q f x)
-    (hf : ContDiffAt ℝ 2 f x) : ∀ᶠ y in 𝓝 x, IsStronglyPseudoconvexAt q f y := by
-  have hmem := (hf.continuousAt_fderiv_fderiv le_rfl).eventually_mem
-    ((isOpen_setOf_re_leviForm_posOnSubspace q).mem_nhds
-      (by simpa only [Set.mem_ofPred_eq, leviForm_def] using isStronglyPseudoconvexAt_iff.mp h))
-  filter_upwards [hmem] with y hy
-  simpa only [isStronglyPseudoconvexAt_iff, Set.mem_ofPred_eq, leviForm_def] using hy
-
-/-- **Strict plurisubharmonicity is an open condition.** If `f` is `C²` at `x` and strictly
-plurisubharmonic at `x`, then it is strictly plurisubharmonic at every point near `x`. -/
-theorem IsStrictlyPlurisubharmonicAt.eventually (h : IsStrictlyPlurisubharmonicAt f x)
-    (hf : ContDiffAt ℝ 2 f x) : ∀ᶠ y in 𝓝 x, IsStrictlyPlurisubharmonicAt f y := by
-  simpa only [isStronglyPseudoconvexAt_zero_iff] using
-    (h.isStronglyPseudoconvexAt 0).eventually hf
 
 /-- **Strong `q`-pseudoconvexity survives small multiples of a `C²` function.** If `f` is `C²`
 and strongly `q`-pseudoconvex at `x`, and `g` is `C²` at `x`, then `f + t • g` is strongly
@@ -124,6 +109,20 @@ theorem IsStrictlyPlurisubharmonicAt.eventually_add_smul {g : V → ℝ}
     ∀ᶠ p : ℝ × V in 𝓝 (0, x), IsStrictlyPlurisubharmonicAt (f + p.1 • g) p.2 := by
   simpa only [isStronglyPseudoconvexAt_zero_iff] using
     (h.isStronglyPseudoconvexAt 0).eventually_add_smul hf hg
+
+/-- **Strong `q`-pseudoconvexity is an open condition.** If `f` is `C²` at `x` and strongly
+`q`-pseudoconvex at `x`, then it is strongly `q`-pseudoconvex at every point near `x`. -/
+theorem IsStronglyPseudoconvexAt.eventually {q : ℕ} (h : IsStronglyPseudoconvexAt q f x)
+    (hf : ContDiffAt ℝ 2 f x) : ∀ᶠ y in 𝓝 x, IsStronglyPseudoconvexAt q f y := by
+  simpa using (continuousAt_const.prodMk continuousAt_id).eventually
+    (h.eventually_add_smul hf (contDiffAt_const (c := (0 : ℝ))))
+
+/-- **Strict plurisubharmonicity is an open condition.** If `f` is `C²` at `x` and strictly
+plurisubharmonic at `x`, then it is strictly plurisubharmonic at every point near `x`. -/
+theorem IsStrictlyPlurisubharmonicAt.eventually (h : IsStrictlyPlurisubharmonicAt f x)
+    (hf : ContDiffAt ℝ 2 f x) : ∀ᶠ y in 𝓝 x, IsStrictlyPlurisubharmonicAt f y := by
+  simpa only [isStronglyPseudoconvexAt_zero_iff] using
+    (h.isStronglyPseudoconvexAt 0).eventually hf
 
 /-- **Uniform strict plurisubharmonicity on compact sets.** If `f` is `C²` and strictly
 plurisubharmonic at every point of a compact set `K`, then there is `c > 0` with
