@@ -13,6 +13,7 @@ public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # Complex-linear functionals on the standard space and the vectors `e_i`
@@ -268,7 +269,7 @@ theorem mul_norm_le_norm_stdFrameCoords_add {F : Type*}
   have hA : ‖A‖ = 2⁻¹ * ‖L ∘L J - Complex.I • L‖ := by
     have hAi : A = (2⁻¹ : ℝ) • Complex.I • (L ∘L J - Complex.I • L) :=
       (complexAntilinearPartContinuousLinearMap_smulIEquiv_eq J L).trans <| by
-        rw [smul_sub, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, add_comm]
+        rw [smul_sub, Complex.I_smul_I_smul, sub_neg_eq_add, add_comm]
     rw [hAi, norm_smul, norm_smul, Complex.norm_I, one_mul, Real.norm_of_nonneg (by norm_num)]
   have hA' : ‖stdFrameCoords ι F A‖ ≤ √(Fintype.card ι) * ‖A‖ :=
     norm_stdFrameCoords_apply_le A
