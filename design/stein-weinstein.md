@@ -15255,8 +15255,10 @@ and near the collar it is the lower Stein germ, with `θ = φ` and
 outside a bounded interval that it names (18d's and 18f5's thickenings,
 19i3's `(a, c₄)`), and the steps after 18d are fixed on
 `{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
-`φ` below `-3 * ε` and above the largest of these bounds, which row 20
-can place by its choice of `ε` and `T`. 16d, Gray's theorem and
+`φ` below `-3 * ε` and above the largest of these bounds. These
+barriers serve the finitely many steps of issue 19, not row 20's
+induction (the bullet *The barriers*, under *Across one critical
+level*, and item 1 of #14119). 16d, Gray's theorem and
 Corollary 12.3 are not used across one critical level; row 20 needs no
 identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
 since the next step starts from the end structure (*Across one critical
@@ -16463,9 +16465,13 @@ keeps the critical points, and 19i3 keeps the field. Steps 1–9, which
 are finitely many, glue by `IsWeinsteinHomotopy.trans` at the barriers
 above; this says nothing of the infinitely many steps of row 20.
 
-*Why steps 8 and 9 do not keep the changes below `b`.* Two facts show
-that no choice of `T`, `c₁` and `c₂` in these steps gives
-`∀ t, ft t '' K ⊆ Ioo a b`.
+*Why steps 8 and 9 do not keep the changes below `b`.* In positive
+dimension, two facts show that some choice of `T`, `c₁` and `c₂` in
+these steps gives `∀ t, ft t '' K ⊆ Ioo a b` only if
+`vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}` for some `c₁` in
+`(f p, min c₀ b)`. No choice of `T` helps, and rows 19h5 and 19h6 give
+no such inequality, so the design as it stands has no route to the
+bound. (In dimension zero the constant homotopy gives it.)
 
 1. *The end function is forced.* Rows 19i2 and 19i3 leave the form and
    the field at those of `E`. If, for one integrable structure, the
@@ -16489,10 +16495,12 @@ that no choice of `T`, `c₁` and `c₂` in these steps gives
    `h^* λS = λE`, so it keeps the volume. Together:
    `vol_{ω_ψ'} {ψ' ≤ c₁} < vol_ω {f < b}`. The function `ψ'` and its
    form come from rows 19h5 and 19h6, which give no such inequality,
-   and the left side does not depend on `T`.
+   and the left side does not depend on `T`, though it does depend on
+   `c₁`.
 
-So a design that keeps the changes below `b` changes the form inside
-`{a < f < b}`, and not only the function as 19i3 does. Row 19's
+So unless that inequality is proved, a design that keeps the changes
+below `b` changes the form or the field inside `{a < f < b}`, and not
+only the function as 19i3 does. Row 19's
 statement and steps stay as above until #14128 changes them.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
