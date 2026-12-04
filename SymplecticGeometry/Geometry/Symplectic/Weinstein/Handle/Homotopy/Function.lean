@@ -286,9 +286,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
     (fun x _ ↦ (hW.contMDiff_field x).of_le (by simp)) fun x hx hX0 ↦
       hx.2 ((hKW₀ hx.1).2.1 ((hXgl x).eq_zero_iff.1 hX0) ▸ hpO)
   -- A bound `C` on `‖dβ‖`.
-  obtain ⟨C, hC, hβC'⟩ := (HasCompactSupport.intro' hβc (isClosed_tsupport β)
-    fun _ ↦ image_eq_zero_of_notMem_tsupport).exists_pos_bound_norm_mvfderiv
-    (hβs.of_le (by simp))
+  obtain ⟨C, hC, hβC'⟩ := hβc.exists_pos_bound_norm_mvfderiv (hβs.of_le (by simp))
   refine ⟨min (ε / 2) (η / C), lt_min (half_pos hε) (div_pos hη hC), K, hβc,
     fun x hx ↦ (hKW₀ hx).1, hpK, fun δ hδ ↦ ?_⟩
   have hδε : |δ| < ε / 2 := hδ.trans_le (min_le_left _ _)
