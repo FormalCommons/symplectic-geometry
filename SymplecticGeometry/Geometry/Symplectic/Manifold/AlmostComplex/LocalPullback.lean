@@ -165,14 +165,33 @@ theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : N} (hz :
   -- `G⁻¹ (G z)` is `z`.
   exact (K.apply_congr (G.left_inv hz) v).symm
 
-/-- The pushforward of `K` by `G` on the target of `G`, read on the tangent spaces of `M` through
-`Manifold.tangentSpaceOpenEquiv`, is Tau Ceti's field `G.pushforwardEndomorphism K`. -/
+/-- The pushforward of `K` by `G` on the target of `G`, the pullback of `K` along `G⁻¹`, read on
+the tangent spaces of `M` through `Manifold.tangentSpaceOpenEquiv`, is Tau Ceti's field
+`G.pushforwardEndomorphism K`.
+
+Here `hq` is any proof that `G⁻¹` is a local diffeomorphism on the target, such as
+`G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp`. The map is written as
+`G.toPartialEquiv.symm`, the form to which `simp` brings it, so that `simp` can use this lemma. -/
 @[simp]
-theorem localPullback_toDiffeomorphSourceTarget_symm_apply (x : Opens.mk G.target G.open_target)
-    (v : TangentSpace I x) :
-    localPullback G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp K x v =
+theorem localPullback_toDiffeomorphSourceTarget_symm_apply
+    (hq : IsLocalDiffeomorph I IN ∞
+      (fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y))
+    (x : Opens.mk G.target G.open_target) (v : TangentSpace I x) :
+    localPullback hq K x v =
       (Manifold.tangentSpaceOpenEquiv (I := I) x).symm
         (G.pushforwardEndomorphism K x (Manifold.tangentSpaceOpenEquiv (I := I) x v)) := by
+  -- Replace `hq` by the proof for `G.toDiffeomorphSourceTarget.symm`, whose map is the same.
+  have hmap : (fun y : Opens.mk G.target G.open_target ↦
+      (G.toDiffeomorphSourceTarget.symm y : N)) =
+      fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y :=
+    funext fun y ↦ by simp
+  have h₀ := G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp
+  have key : ∀ (q : Opens.mk G.target G.open_target → N) (hq' : IsLocalDiffeomorph I IN ∞ q),
+      q = (fun y ↦ (G.toDiffeomorphSourceTarget.symm y : N)) →
+        localPullback hq' K x v = localPullback h₀ K x v := by
+    rintro q hq' rfl
+    rfl
+  rw [key _ hq hmap.symm]
   obtain ⟨y, hy⟩ := x
   obtain ⟨z, hz, rfl⟩ : ∃ z ∈ G.source, G z = y := ⟨G.symm y, G.map_target hy, G.right_inv hy⟩
   obtain ⟨u, hu⟩ := (G.isInvertible_mfderiv (by simp) hz).surjective
