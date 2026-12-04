@@ -1372,10 +1372,10 @@ theorem mem_domain_weakDbar_of_contMDiff (hΩ : IsOpen Ω)
   set β : SmoothForm 𝓘(ℝ, E) M ℂ (0 + 1) := J.delBar (SmoothForm.ofFunction ⟨g, hg⟩)
   have hg₀ : (fun y ↦ (SmoothForm.ofFunction ⟨g, hg⟩).val y 0) = g :=
     SmoothForm.ofFunction_apply_zero _
-  have hβ0 : ∀ x ∉ tsupport g, β.val x = 0 := fun x hx ↦ by
-    rw [J.delBar_apply_eq_zero_iff_dbarFunction_eq_zero, hg₀,
-      J.dbarFunction_congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 hx),
-      SmoothAlmostComplexStructure.dbarFunction_zero]
+  have hβ0 : ∀ x ∉ tsupport g, β.val x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport
+    (α := E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) fun hxβ ↦ hx <| by
+      simpa [SmoothForm.coe_ofFunction ⟨g, hg⟩, RoughForm.tsupport_ofFunction] using
+        J.tsupport_delBar_subset _ hxβ
   have hgμ := (weightedRestrict_lt_top_of_isCompact (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ hψ₂
     hgc hgΩ).ne
   -- Its class among the weighted `(0,1)`-forms, and the weak equation from the classical one.
