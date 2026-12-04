@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.RightInverse
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Frame
@@ -246,8 +247,7 @@ private theorem exists_contMDiffOn_mpullback_eq_of_path [FiniteDimensional ℝ E
         (fun z ↦ ψ 1 (j₀ z)) ∘ B := by
       rw [Set.Icc.coe_one, hP1]
       rfl
-    rw [hcomp, mfderiv_comp 0 (by rw [map_zero]; exact hψj 1)
-      B.differentiableAt.mdifferentiableAt, mfderiv_eq_fderiv, B.fderiv, map_zero]
+    rw [hcomp, mfderiv_comp_continuousLinearMap B (by rw [map_zero]; exact hψj 1), map_zero]
     ext v
     exact hAB v
 
