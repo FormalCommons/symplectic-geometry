@@ -32,8 +32,8 @@ The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
 
 * `SymplecticGeometry.injective_smul_self`, `SymplecticGeometry.surjective_smul_self`: `σ` is
   injective, and onto when `τ = 1` outside a ball.
-* `SymplecticGeometry.strictMonoOn_mul_apply_smul`: if `τ` is only continuous, `σ` injective
-  and `τ u = 1` for some `u ≠ 0`, then `s ↦ s * τ (s • u)` is strictly increasing on `[0, 1]`,
+* `SymplecticGeometry.strictMono_mul_apply_smul_of_injective`: if `τ` is only continuous, `σ`
+  injective and `0 < τ u` for some `u ≠ 0`, then `s ↦ s * τ (s • u)` is strictly increasing,
   by the intermediate value theorem.
 * `SymplecticGeometry.isLocalDiffeomorph_smul_self`: for `F` finite-dimensional and `τ` of class
   `C^n` with `1 ≤ n`, `σ` is a `C^n` local diffeomorphism, by Tau Ceti's inverse function theorem
@@ -101,15 +101,20 @@ theorem injective_smul_self (hτ : Differentiable ℝ τ) (hd : ∀ x, 0 < τ x 
     rw [hxy, hy, smul_smul, mul_comm]
   rw [hy, strictMono_mul_apply_smul hτ hd x |>.injective ht, one_smul]
 
-/-- If `τ` is continuous, `x ↦ τ x • x` is injective and `τ u = 1` for some `u ≠ 0`, then
-`s ↦ s * τ (s • u)` is strictly increasing on `[0, 1]`. -/
-theorem strictMonoOn_mul_apply_smul (hτ : Continuous τ)
-    (hinj : Function.Injective fun x : F ↦ τ x • x) {u : F} (hu : u ≠ 0) (h1 : τ u = 1) :
-    StrictMonoOn (fun s : ℝ ↦ s * τ (s • u)) (Icc 0 1) := by
-  refine ContinuousOn.strictMonoOn_of_injOn_Icc zero_le_one (by simp [h1]) (by fun_prop)
-    fun s _ t _ hst ↦ smul_left_injective ℝ hu (hinj ?_)
-  simp only at hst ⊢
-  rw [smul_smul, mul_comm, hst, mul_comm, ← smul_smul]
+/-- If `τ` is continuous, `x ↦ τ x • x` is injective and `0 < τ u` for some `u ≠ 0`, then
+`s ↦ s * τ (s • u)` is strictly increasing. -/
+theorem strictMono_mul_apply_smul_of_injective (hτ : Continuous τ)
+    (hinj : Function.Injective fun x : F ↦ τ x • x) {u : F} (hu : u ≠ 0) (hpos : 0 < τ u) :
+    StrictMono fun s : ℝ ↦ s * τ (s • u) := by
+  have hi : Function.Injective fun s : ℝ ↦ s * τ (s • u) := fun s t hst ↦
+    smul_left_injective ℝ hu (hinj (by
+      simp only at hst ⊢
+      rw [smul_smul, mul_comm, hst, mul_comm, ← smul_smul]))
+  refine ((by fun_prop : Continuous fun s : ℝ ↦ s * τ (s • u)).strictMono_of_inj hi).resolve_right
+    fun h ↦ ?_
+  have := h zero_lt_one
+  simp only [zero_smul, zero_mul, one_smul, one_mul] at this
+  exact this.not_gt hpos
 
 /-- If `τ` is continuous and `τ = 1` outside a ball, then `x ↦ τ x • x` is onto. -/
 theorem surjective_smul_self (hτ : Continuous τ) {R : ℝ} (hR : ∀ x, R ≤ ‖x‖ → τ x = 1) :

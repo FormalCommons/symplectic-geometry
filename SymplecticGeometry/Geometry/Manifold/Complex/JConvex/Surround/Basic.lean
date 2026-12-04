@@ -38,7 +38,8 @@ critical point of index `k`, by
 and `SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`. On the disc,
 `ψ (ι (L (σ z))) = k₁ (-‖z‖ ^ 2)` (`SymplecticGeometry.modelHandle_modelDisc`), and the radial
 rescaling `σ z = τ z • z` moves points of a radius `[0, 1] • u` of the unit ball increasingly along
-it (`SymplecticGeometry.strictMonoOn_mul_apply_smul`), so `ψ ∘ ι` decreases along each radius.
+it (`SymplecticGeometry.strictMono_mul_apply_smul_of_injective`), so `ψ ∘ ι` decreases along
+each radius.
 
 This is the form of Cieliebak–Eliashberg's surrounding (their Theorem 8.4, proved through the
 construction of Theorem 8.5) that this library proves. It is weaker on containment: Theorem 8.4
@@ -156,16 +157,16 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
   have hτu : τ u = 1 := smul_left_injective ℝ hu0 (show τ u • u = (1 : ℝ) • u by
     rw [← hστ, hσs u hu, one_smul])
   set g : ℝ → ℝ := fun s ↦ s * τ (s • u)
-  have hg : StrictMonoOn g (Icc 0 1) := strictMonoOn_mul_apply_smul hτ.continuous
-    (fun a b hab ↦ σ.injective (by simpa [hστ] using hab)) hu0 hτu
+  have hg : StrictMono g := strictMono_mul_apply_smul_of_injective hτ.continuous
+    (fun a b hab ↦ σ.injective (by simpa [hστ] using hab)) hu0 (hτu ▸ one_pos)
   have hgψ : ∀ s ∈ Icc (0 : ℝ) 1, ψ (ι (g s • x)) = k₁ (-s ^ 2) := by
     intro s hs
     have hgs : ι (g s • x) = Φ (modelDisc _ m (s • u)) := by
       rw [hval, hστ, smul_smul, mul_comm, ← map_smul, LinearIsometryEquiv.apply_symm_apply]
     have hmem : ι (g s • x) ∈ O := hιO ⟨g s • x, by
       rw [mem_closedBall_zero_iff, norm_smul, hx, mul_one, Real.norm_of_nonneg
-        ((hg.monotoneOn ⟨le_rfl, zero_le_one⟩ hs hs.1).trans_eq' (by simp [g]))]
-      exact (hg.monotoneOn hs ⟨zero_le_one, le_rfl⟩ hs.2).trans_eq (by simp [g, hτu]), rfl⟩
+        ((hg.monotone hs.1).trans_eq' (by simp [g]))]
+      exact (hg.monotone hs.2).trans_eq (by simp [g, hτu]), rfl⟩
     have hl : Φ.symm (Φ (modelDisc _ m (s • u))) = modelDisc _ m (s • u) :=
       Φ.left_inv (hsrc ⟨_, rfl⟩)
     rw [hψO hmem, hgs]
@@ -177,7 +178,7 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
   intro t₁ ht₁ t₂ ht₂ ht
   obtain ⟨s₁, hs₁, rfl⟩ := hgsurj ht₁
   obtain ⟨s₂, hs₂, rfl⟩ := hgsurj ht₂
-  have hs : s₁ < s₂ := (hg.lt_iff_lt hs₁ hs₂).1 ht
+  have hs : s₁ < s₂ := hg.lt_iff_lt.1 ht
   simp only [hgψ s₁ hs₁, hgψ s₂ hs₂]
   exact strictMono_of_deriv_pos hk₁' (by nlinarith [hs₁.1])
 
