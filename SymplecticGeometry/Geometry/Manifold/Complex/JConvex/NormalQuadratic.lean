@@ -10,10 +10,8 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import TauCeti.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # Adding a function with a normal Hessian to `φ₁`
@@ -38,10 +36,11 @@ second is `N(n (i v), n (i w)) = γ (n (i w))` by `normalHessian_apply_left`.
 The third result is about positivity rather than the Liouville field. Over a compact set `K` in
 the source of the chart at `x₀`, with data `n`, `v`, `γ` read in that chart and continuous on `K`,
 with `ker n` totally real and `ω_φ₁(v, J v) + γ (n (J v)) > 0`, every `q` with such a Hessian
-makes `φ₁ + q` strictly plurisubharmonic at the points of `K` once `R` is large. Written with the
-second derivative `H` of `φ₁` in the chart, `4 Re L_φ₁(a, a)` is `ω₁(a, i a)` for the
-antisymmetric form `ω₁(a, b) = H(i a, b) - H(a, i b)`, continuous on `K`, and
-`IsCompact.eventually_forall_pos_add_normalHessian` gives one `R` for all of `K`.
+makes `φ₁ + q` strictly plurisubharmonic at the points of `K` once `R` is large. In the chart,
+`4 Re L_φ₁(a, a)` is `ω₁(a, i a)` for the form `ω₁ = 4 Im L_φ₁` (`TauCeti.imLeviFormCLM`), which
+is antisymmetric since `L_φ₁` is Hermitian and continuous on `K` by
+`TauCeti.continuousOn_imLeviFormCLM`. Then `IsCompact.eventually_forall_pos_add_normalHessian`
+gives one `R` for all of `K`.
 
 This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 
@@ -176,36 +175,25 @@ theorem _root_.IsCompact.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_
   have hca : c ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M := IsManifold.chart_mem_maximalAtlas x₀
   have hC (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x :=
     f.contMDiff.contMDiffAt.of_le (by simp)
-  -- The second derivative `H` of `φ₁` read in the chart at `x₀`, continuous and symmetric.
-  set H : M → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦ fderiv ℝ (fderiv ℝ (φ₁ ∘ c.symm)) (c x)
   have hg {x : M} (hx : x ∈ c.source) : ContDiffAt ℝ ∞ (φ₁ ∘ c.symm) (c x) :=
     φ₁.contMDiff.contMDiffAt.contDiffAt_comp_symm_of_mem_maximalAtlas
       (IsManifold.maximalAtlas_subset_restrictScalars ℝ hca) hx
-  have hH : ContinuousOn H c.source := fun x hx ↦
-    (((hg hx).fderiv_right (m := 1) (by simp)).fderiv_right (m := 0)
-      (by simp)).continuousAt.comp_continuousWithinAt (c.continuousOn x hx)
-  have hsymm {x : M} (hx : x ∈ c.source) (a b : E) : H x a b = H x b a :=
-    ((hg hx).isSymmSndFDerivAt (by simp)) a b
-  -- `ω₁ x a b = H x (i a) b - H x a (i b)`, which is `ω_φ₁` in the chart at `x₀`.
-  let J : E →L[ℝ] E := (Complex.I • ContinuousLinearMap.id ℂ E).restrictScalars ℝ
-  have hJ (a : E) : J a = Complex.I • a := by simp [J]
-  set ω₁ : M → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦
-    (H x).bilinearComp J (.id ℝ E) - (H x).bilinearComp (.id ℝ E) J
-  have hω₁ (x : M) (a b : E) : ω₁ x a b = H x (Complex.I • a) b - H x a (Complex.I • b) := by
-    simp [ω₁, hJ]
-  have hω₁I (x : M) (a : E) :
-      ω₁ x a (Complex.I • a) = H x a a + H x (Complex.I • a) (Complex.I • a) := by
-    rw [hω₁, Complex.I_smul_I_smul, map_neg, sub_neg_eq_add, add_comm]
+  -- `ω₁ x = 4 Im L_φ₁`, read in the chart at `x₀`: this is `ω_φ₁` in that chart.
+  set ω₁ : M → E →L[ℝ] E →L[ℝ] ℝ := fun x ↦ (4 : ℝ) • imLeviFormCLM (φ₁ ∘ c.symm) (c x)
   have hre {x : M} (hx : x ∈ c.source) (a : E) :
       4 * (manifoldLeviForm E φ₁ x (tangentCoordChange 𝓘(ℂ, E) x₀ x x a)
         (tangentCoordChange 𝓘(ℂ, E) x₀ x x a)).re = ω₁ x a (Complex.I • a) := by
-    rw [manifoldLeviForm_tangentCoordChange hx (hC φ₁ x), re_leviForm_apply, hω₁I]
-    ring
-  have hωc : ContinuousOn ω₁ K :=
-    ((hH.clm_bilinearComp continuousOn_const continuousOn_const).sub
-      (hH.clm_bilinearComp continuousOn_const continuousOn_const)).mono hKx₀
+    rw [manifoldLeviForm_tangentCoordChange hx (hC φ₁ x)]
+    simp [ω₁, c]
+  have hωc : ContinuousOn ω₁ K := by
+    refine (((continuousOn_imLeviFormCLM c.open_target fun y hy ↦ ?_).comp c.continuousOn
+      c.mapsTo).const_smul (4 : ℝ)).mono hKx₀
+    have h := hg (c.map_target hy)
+    rw [c.right_inv hy] at h
+    exact (h.of_le (by simp)).contDiffWithinAt
   have hpos := hK.eventually_forall_pos_add_normalHessian (hωc.prodMk hc)
-    (fun x hx a b ↦ by rw [hω₁, hω₁, hsymm (hKx₀ hx) a, hsymm (hKx₀ hx) (Complex.I • a)]; ring)
+    (fun x hx a b ↦ by
+      simp [ω₁, ← (isSymm_leviForm ((hg (hKx₀ hx)).of_le (by simp))).eq a b])
     hT hv fun x hx ↦ by
       have h := hline x hx
       have e := mextDerivₗ_covectorComplexStructure_apply_toEndomorphism φ₁ x
