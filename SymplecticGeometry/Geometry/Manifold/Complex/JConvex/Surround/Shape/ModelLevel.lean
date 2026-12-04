@@ -73,7 +73,7 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`): Tau
   Ceti's `TauCeti.IsManifoldNondegenerateCriticalPoint.scalar_comp` and
   `TauCeti.manifoldMorseIndex_scalar_comp_of_pos` handle `k₁`, and
-  `PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm` and
+  `PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff_comp_symm` and
   `PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm` handle `Φ.symm`.
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
@@ -457,7 +457,8 @@ theorem isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_co
     IsManifoldNondegenerateCriticalPoint I ψ (Φ 0) := by
   have h00 : modelHandle k m a b 0 = 0 := by simp [modelHandle_def]
   have hψ' : ψ =ᶠ[𝓝 (Φ 0)] (k₁ ∘ modelHandle k m a b) ∘ Φ.symm := by rwa [Function.comp_assoc]
-  refine Φ.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm hn h0 ?_ hψ'
+  refine ((Φ.isManifoldNondegenerateCriticalPoint_iff_comp_symm hn h0).1 ?_).congr_of_eventuallyEq
+    hψ'.symm
   exact (isManifoldNondegenerateCriticalPoint_modelSpace_iff.2
     (isNondegenerateCriticalPoint_modelHandle_zero ha hb)).scalar_comp (by rwa [h00])
     (by rwa [h00])

@@ -15589,11 +15589,12 @@ asks that.
 - 19f1, `Geometry/Manifold/Complex/OfIntegrable.lean`: the complex
   manifold of an integrable structure. For
   `J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M` with `hJ : J.IsIntegrable`,
-  a type synonym `J.IntegrableModel hJ` of `M` with the charts `T ∘ ψ`,
+  a one-field structure `J.IntegrableModel hJ`, a copy of `M`, charted by
+  the charts of `M` in which `J` is multiplication by `I`, such as `T ∘ ψ`,
   `ψ` a chart of `IsIntegrable` with structure `J₀` and `T` a real-linear
   equivalence carrying `J₀` to multiplication by `I` (every linear
   complex structure on `E` is conjugate to it, by dimension), as a
-  `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ∞`; the identity, as a
+  `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ω`; the identity, as a
   diffeomorphism of real manifolds between it and `M`, whose differential
   carries `I •` to `J`. Also integrability on a union of two open sets
   from integrability on each, which steps 7 and 9 use; the structures
