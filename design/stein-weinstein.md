@@ -14155,7 +14155,7 @@ theorem IsCompact.eventually_forall_pos_add_normalHessian {X : Type*} [Topologic
     {K : Set X} (hK : IsCompact K)
     {ω₁ : X → E →L[ℝ] E →L[ℝ] ℝ} {n : X → E →L[ℝ] G} {v : X → E} {γ : X → G →L[ℝ] ℝ}
     (hc : ContinuousOn (fun x ↦ (ω₁ x, n x, v x, γ x)) K)
-    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b ∧ ω₁ x (I • a) (I • b) = ω₁ x a b)
+    (hω₁ : ∀ x ∈ K, ∀ a b, ω₁ x b a = -ω₁ x a b)
     (hT : ∀ x ∈ K, IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ)
       (LinearMap.ker (n x : E →ₗ[ℝ] G)))
     (hv : ∀ x ∈ K, v x ∈ LinearMap.ker (n x : E →ₗ[ℝ] G) ∧ v x ≠ 0)

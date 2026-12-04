@@ -8,7 +8,7 @@ module
 public import TauCeti.LinearAlgebra.TotallyReal.Complex
 
 /-!
-# The dimension of a totally real subspace of a complex space
+# Totally real subspaces of a complex space
 
 A real subspace `L` of a complex vector space `E` that is totally real for multiplication by `i`
 has a complex span of complex dimension `dim_ℝ L` (Tau Ceti's
@@ -17,6 +17,8 @@ bound `dim_ℝ L ≤ dim_ℂ E` for finite-dimensional `E`.
 
 ## Main results
 
+* `TauCeti.IsTotallyReal.eq_zero_of_mem_of_I_smul_mem`: a vector `v` of a subspace `L` that is
+  totally real for multiplication by `i`, with `i • v ∈ L`, is zero.
 * `TauCeti.IsTotallyReal.finrank_le_finrank_complex`: a totally real subspace of a
   finite-dimensional complex space `E` has real dimension at most `dim_ℂ E`.
 
@@ -34,6 +36,15 @@ open Module
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [Module ℂ E] [IsScalarTower ℝ ℂ E]
   [Module.Finite ℂ E] {L : Submodule ℝ E}
+
+omit [Module.Finite ℂ E] in
+/-- A vector `v` of a real subspace `L` that is totally real for multiplication by `i`, with
+`i • v ∈ L`, is zero. -/
+theorem eq_zero_of_mem_of_I_smul_mem
+    (hL : IsTotallyReal ((LinearMap.lsmul ℂ E Complex.I).restrictScalars ℝ) L) {v : E}
+    (hv : v ∈ L) (hIv : Complex.I • v ∈ L) : v = 0 := by
+  have h : Complex.I • v = 0 := Submodule.disjoint_def.1 hL.disjoint _ hIv ⟨v, hv, by simp⟩
+  simpa [Complex.I_ne_zero] using h
 
 /-- A real subspace `L` of a finite-dimensional complex space `E` that is totally real for
 multiplication by `i` has `dim_ℝ L ≤ dim_ℂ E`. -/
