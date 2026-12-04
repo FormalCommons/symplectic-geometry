@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-import SymplecticGeometry.NumberTheory.Real.Irrational
+import SymplecticGeometry.Topology.Instances.Real
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
