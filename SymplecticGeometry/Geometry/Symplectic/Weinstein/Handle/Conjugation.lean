@@ -46,13 +46,14 @@ that `φ_{-T}` takes into `W`, `conjugationMap X X' T U _ : U → W` is `x ↦ �
 `U` lies in the domain:
 
 * `contMDiff_conjugationMap`: `h` is `C^n` for `C^n` fields;
-* `flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h`, so `h` is injective;
+* `injective_conjugationMap`: `h` is injective;
 * `image_conjugationMap`: the image of a set `V ⊆ U` is the set of `y` with `φ'_{-T} y`
   and `φ_T (φ'_{-T} y)` defined, the latter in `V`, so that `h` is an open map and
   (`isOpenEmbedding_conjugationMap`) an open embedding.
 
 At each point `x` of `U` at which both flows are defined, whether or not `U` lies in the domain:
 
+* `flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h` at `x`;
 * `mfderiv_conjugationMap_apply`: `dhₓ = dφ'_T ∘ dφ_{-T}`, so that
   (`bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by `TauCeti.bijective_mfderiv_flowOf`;
 * `mpullback_conjugationMap_apply`: `(h^* β')ₓ` is `β'` at `h x` evaluated through
@@ -279,15 +280,15 @@ theorem contMDiff_conjugationMap {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
   exact contMDiffAt_flowOf_comp hn hX' contMDiffAt_const hg hR.2.2.2
 
 omit [CompleteSpace E] in
-/-- The conjugating map is undone by `y ↦ φ_T (φ'_{-T} y)` on an open subset of its domain. -/
+/-- The conjugating map is undone by `y ↦ φ_T (φ'_{-T} y)` at each point `x` of `U` at which
+the flow of `X` is defined up to time `-T`, and the flow of `X'` at `φ_{-T} x` up to time `T`. -/
 theorem flowOf_flowOf_neg_conjugationMap
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
-    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) :
+    {x : U} (hxT : (-T, (x : M)) ∈ flowDomain X) (hyT : (T, (⟨_, hU x⟩ : W)) ∈ flowDomain X') :
     flowOf X T ((flowOf X' (-T) (conjugationMap X X' T U hU x) : W) : M) = x := by
-  have hR := hUR x.property
-  rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
-  simpa only [neg_neg] using flowOf_neg_flowOf hX hR.1
+  rw [conjugationMap_def, flowOf_neg_flowOf hX' hyT]
+  simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
 
 omit [CompleteSpace E] in
 /-- The conjugating map is injective on an open subset of its domain. -/
@@ -296,7 +297,8 @@ theorem injective_conjugationMap
     (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
     (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) :
     Function.Injective (conjugationMap X X' T U hU) := fun x x' hxx' ↦ Subtype.ext <| by
-  have h := flowOf_flowOf_neg_conjugationMap (hU := hU) hX hX' hUR
+  have h (z : U) :=
+    flowOf_flowOf_neg_conjugationMap (hU := hU) hX hX' (hUR z.property).1 (hUR z.property).2.2.2
   rw [← h x, hxx', h x']
 
 omit [CompleteSpace E] in
@@ -314,7 +316,7 @@ theorem image_conjugationMap
   · rintro ⟨x, hxV, rfl⟩
     have hR := hUR x.property
     refine ⟨neg_mem_flowDomain_flowOf hX' hR.2.2.2, ?_, x, hxV,
-      (flowOf_flowOf_neg_conjugationMap hX hX' hUR x).symm⟩
+      (flowOf_flowOf_neg_conjugationMap (hU := hU) hX hX' hR.1 hR.2.2.2).symm⟩
     rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
     simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hR.1
   · rintro ⟨hy, hyT, x, hxV, hx⟩
