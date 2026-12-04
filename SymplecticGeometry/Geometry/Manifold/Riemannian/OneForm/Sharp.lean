@@ -68,29 +68,25 @@ theorem inner_sharp_apply (a : SmoothForm I M ℝ 1) (x : M) (v : TangentSpace I
 @[simp]
 theorem sharp_add (a b : SmoothForm I M ℝ 1) : (a + b).sharp = a.sharp + b.sharp := by
   ext x
-  rw [ContMDiffSection.coe_add, Pi.add_apply, sharp_apply, sharp_apply, sharp_apply,
-    Submodule.coe_add, RoughForm.metricDual_add, Pi.add_apply]
+  simp
 
 /-- The sharp of `c • a` is `c` times the sharp of `a`. -/
 @[simp]
 theorem sharp_smul (c : ℝ) (a : SmoothForm I M ℝ 1) : (c • a).sharp = c • a.sharp := by
   ext x
-  rw [ContMDiffSection.coe_smul, Pi.smul_apply, sharp_apply, sharp_apply, Submodule.coe_smul,
-    RoughForm.metricDual_smul, Pi.smul_apply]
+  simp
 
 /-- The sharp of the zero one-form is the zero vector field. -/
 @[simp]
 theorem sharp_zero : (0 : SmoothForm I M ℝ 1).sharp = 0 := by
   ext x
-  rw [ContMDiffSection.coe_zero, Pi.zero_apply, sharp_apply, Submodule.coe_zero,
-    RoughForm.metricDual_zero, Pi.zero_apply]
+  simp
 
 /-- The sharp of `-a` is minus the sharp of `a`. -/
 @[simp]
 theorem sharp_neg (a : SmoothForm I M ℝ 1) : (-a).sharp = -a.sharp := by
   ext x
-  rw [ContMDiffSection.coe_neg, Pi.neg_apply, sharp_apply, sharp_apply, Submodule.coe_neg,
-    RoughForm.metricDual_neg, Pi.neg_apply]
+  simp
 
 end TauCeti.SmoothForm
 
