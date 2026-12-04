@@ -17427,20 +17427,21 @@ The rows.
   120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
-  `IsWeinsteinHomotopy.exists_seq`: for `h : ∀ k, IsWeinsteinHomotopy
+  `IsWeinsteinHomotopy.infiniteConcat`: for `h : ∀ k, IsWeinsteinHomotopy
   (ω k) (X k) (f k)` with each start the end of the step before, a
-  Weinstein structure `hW∞ : IsWeinsteinStructure ω∞ X∞ f∞`, the
-  stabilization `∀ K, IsCompact K → ∃ n, ∃ U ∈ 𝓝ˢ K, ∀ k ≥ n, ∀ t,
-  ∀ x ∈ U, (ω k t).val x = ω∞.val x ∧ X k t x = X∞ x ∧ f k t x = f∞ x`,
-  and barriers `c k` of `f k` with `c k j 1 = c (k + 1) j 0`, each `c k j`
-  constant for `k` beyond some index depending on `j`, and
+  Weinstein structure `hW : IsWeinsteinStructure ω∞ X∞ f∞`, the
+  stabilization `∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, ∀ t,
+  (ω k t).val y = ω∞.val y ∧ X k t y = X∞ y ∧ f k t y = f∞ y`,
+  and barriers `c k` of `f k` with `c (k + 1) j 0 = c k j 1`, each
+  `c k j t` equal to `c∞ j` for `k` beyond some index depending on `j`, and
   `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
   `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `infiniteConcat` of
   the steps (the forms by `IsSmoothFamily.infiniteConcat`, the fields
   and the functions by row 20c), with the `infiniteConcat` of the
-  barriers. The limit levels are
-  regular for `f∞`, since `f∞` is proper and equals the late functions
-  near each of its compact level sets. The end field and function of
+  barriers, ending at `c∞`, as its barrier
+  (`IsRegularBarrier.infiniteConcat`). The limit levels are
+  regular for `f∞`, since `f∞` equals the late functions
+  near each point. The end field and function of
   the limit `W ∞` are `SymplecticGeometry.eventualValue` of the fields
   and functions (`Topology/LocallyEventuallyConst.lean`), smooth by
   `IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue` and
