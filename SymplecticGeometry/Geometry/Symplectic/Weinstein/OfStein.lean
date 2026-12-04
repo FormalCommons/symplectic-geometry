@@ -226,6 +226,29 @@ theorem mul_mvfderiv_dCLiouvilleField_comp {g g' g'' : ℝ → ℝ} {φ ψ a b :
 
 variable [FiniteDimensional ℂ E]
 
+/-- **The Liouville field is the gradient of `φ` for `ω_φ(·, J ·)`.** At a point `x` where `φ` is
+strictly plurisubharmonic, a tangent vector `v` with `ω_φ(v, J w) = dφ(w)` for every `w` is the
+Liouville field of `φ` at `x`. -/
+theorem dCLiouvilleField_eq_of_forall {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) {v : TangentSpace 𝓘(ℝ, E) x}
+    (hv : ∀ w, (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x
+        ![v, (ofComplexManifold E M).toEndomorphism x w] = mvfderiv 𝓘(ℝ, E) φ x w) :
+    dCLiouvilleField φ x = v := by
+  have hinv := isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ
+  -- The flat map of `ω_φ` at `x` is injective, and takes the same value at both vectors.
+  obtain ⟨e, he⟩ := hinv
+  have hinj : Function.Injective (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x) := he ▸ e.injective
+  refine hinj (ContinuousLinearMap.ext fun u ↦ ?_)
+  -- Every tangent vector `u` is `J w` for `w = -J u`.
+  have hu : u = (ofComplexManifold E M).toEndomorphism x
+      (-(ofComplexManifold E M).toEndomorphism x u) := by
+    simp [SmoothAlmostComplexStructure.apply_apply]
+  rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
+    SmoothBundleForm.eval₂_apply, hu, apply_dCLiouvilleField_toEndomorphism φ ⟨e, he⟩, hv]
+
 /-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is the vector field that Tau Ceti's
 contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to
 `λ_φ`. -/

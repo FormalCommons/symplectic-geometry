@@ -14,6 +14,7 @@ public import TauCeti.Topology.Maps.Proper.Metric
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
@@ -112,6 +113,48 @@ theorem mextDerivₗ_covectorComplexStructure_apply_toEndomorphism (f : C^∞⟮
     ofComplexManifold_apply (E := E) x w
   rw [hJ]
   exact mextDerivₗ_covectorComplexStructure_apply_I_smul f x v w
+
+/-- **`ω_f` at a point is determined by the Levi form there.** If two smooth real functions `f`
+and `g` have the same Levi form at `x`, then `ω_f` and `ω_g` agree at `x`. -/
+theorem mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq
+    {f g : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (h : manifoldLeviForm E f x = manifoldLeviForm E g x) :
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x =
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction g)))).val x := by
+  have key (v w : TangentSpace 𝓘(ℝ, E) x) :
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).val x
+          ![v, (ofComplexManifold E M).toEndomorphism x w] =
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction g)))).val x
+          ![v, (ofComplexManifold E M).toEndomorphism x w] := by
+    rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
+      mextDerivₗ_covectorComplexStructure_apply_toEndomorphism, h]
+  ext m
+  -- Every pair `(v, w)` of tangent vectors is `(v, J (-(J w)))`.
+  have hm : m = ![m 0, (ofComplexManifold E M).toEndomorphism x
+      (-(ofComplexManifold E M).toEndomorphism x (m 1))] := by
+    ext i
+    fin_cases i <;> simp [SmoothAlmostComplexStructure.apply_apply]
+  rw [hm]
+  exact key _ _
+
+/-- **`ω` of a product at a first-order zero.** If the smooth real function `q` vanishes with its
+differential at `x`, then `ω_(ρ q) = ρ(x) ω_q` at `x`, for every smooth real function `ρ`. -/
+theorem mextDerivₗ_covectorComplexStructure_mul_apply_of_eq_zero
+    {ρ q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hq : q x = 0) (hdq : mvfderiv 𝓘(ℝ, E) q x = 0) :
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (ρ * q))))).val x =
+      ρ x • (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction q)))).val x := by
+  -- `ρ q` and `ρ(x) q` have the same Levi form at `x`.
+  rw [mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq (g := ρ x • q),
+    SmoothForm.ofFunction_smul, map_smul, map_smul, map_smul]
+  · exact SmoothBundleForm.smul_apply _ _ x
+  · rw [ContMDiffMap.coe_mul, ContMDiffMap.coe_smul, manifoldLeviForm_smul]
+    exact manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero
+      (ρ.contMDiff.contMDiffAt.of_le (by simp)) (q.contMDiff.contMDiffAt.of_le (by simp)) hq hdq
 
 /-- **Strict plurisubharmonicity is positivity of `ω_f`.** A smooth real function `f` on a complex
 manifold is strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`,
