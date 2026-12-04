@@ -351,7 +351,8 @@ theorem contMDiffOn_norm_sq_snd :
     ContMDiffOn J 𝓘(ℝ) n (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2)
       h.codChart.source := by
   rw [h.norm_sq_snd_eq_bilin_snd e]
-  exact h.contMDiffOn_bilin_snd (Q := fun _ ↦ _) contDiff_const
+  exact (h.contMDiffOn_bilin_snd (Q := fun _ ↦ _) (U := univ) contDiff_const.contDiffOn).mono
+    fun _ hp ↦ ⟨hp, trivial⟩
 
 /-- The image `f y` of a point `y` of the domain chart's source is a critical point of the squared
 normal coordinate, which takes its minimum `0` there. -/
