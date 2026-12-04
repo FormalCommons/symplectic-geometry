@@ -8,9 +8,12 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
 
@@ -65,6 +68,17 @@ differential of a `Cⁿ` map `φ : M → V` with `m + 1 ≤ n`, is a `Cᵐ` fami
 In particular, for a chart `ψ` of the maximal atlas, the differential `mvfderiv` of `ψ.extend I`
 read in the tangent coordinates of the chart at a point `x₀` is continuous on the overlap of the
 two charts (`continuousOn_mvfderiv_extend_comp_tangentCoordChange`).
+
+On a manifold modelled on `E` over a field `𝕜'`, also regarded as a manifold over a subfield
+`𝕜`, the differential over `𝕜` can be read through the tangent coordinate changes over `𝕜'`,
+which agree with those over `𝕜` by Tau Ceti's
+`TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply`. So the differential of
+a chart `ψ` read in this way is continuous on the overlap
+(`continuousOn_mvfderiv_extend_comp_tangentCoordChange_restrictScalars`), and so is the image of
+a continuous vector field under the differential of a `C¹` map `g : F → M`, read in the
+coordinates of a chart (`continuousAt_tangentCoordChange_mfderiv_apply`), since the differential
+of the chart at `z` is the tangent coordinate change to `z` (Mathlib's
+`mfderiv_chartAt_eq_tangentCoordChange`).
 -/
 
 public section
@@ -356,6 +370,56 @@ theorem continuousOn_mvfderiv_extend_comp_tangentCoordChange
     (f := fun _ ↦ 0) (ι := id) (x₀ := x₀) contMDiffAt_id (by simpa using hp.2) (.id 𝕜 E)
   exact (contMDiffAt_mvfderiv_comp_of_inTangentCoordinates I (m := 0) (n := 1)
     (ψ.contMDiffAt_extend hψ hp.1) contMDiffAt_id hA (by simp)).continuousAt.continuousWithinAt
+
+section RestrictScalars
+
+variable (𝕜) {𝕜' : Type*} [NontriviallyNormedField 𝕜'] {E M : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedSpace 𝕜' E] [LinearMap.CompatibleSMul E E 𝕜 𝕜'] [TopologicalSpace M]
+  [ChartedSpace E M] [IsManifold 𝓘(𝕜', E) 1 M] [IsManifold 𝓘(𝕜, E) 1 M]
+
+/-- Let `ψ` be a chart of the maximal `C¹` atlas of `M` over `𝕜` and `x₀` a point of `M`. On the
+overlap of the source of `ψ` with that of the chart at `x₀`, the differential over `𝕜` of
+`ψ.extend` at `p`, precomposed with the tangent coordinate change over `𝕜'` from the chart at
+`x₀` to the chart at `p`, depends continuously on `p`. -/
+theorem continuousOn_mvfderiv_extend_comp_tangentCoordChange_restrictScalars
+    {ψ : OpenPartialHomeomorph M E} (hψ : ψ ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M) (x₀ : M) :
+    ContinuousOn (fun p ↦ mvfderiv 𝓘(𝕜, E) (ψ.extend 𝓘(𝕜, E)) p ∘L
+      (tangentCoordChange 𝓘(𝕜', E) x₀ p p).restrictScalars 𝕜)
+      (ψ.source ∩ (chartAt E x₀).source) := by
+  refine ((continuousOn_mvfderiv_extend_comp_tangentCoordChange 𝓘(𝕜, E) hψ x₀).mono
+    (by simp)).congr fun p hp ↦ ?_
+  ext a
+  -- `ContinuousLinearMap.comp_apply` does not fire, since the composites are typed through
+  -- `TangentSpace 𝓘(𝕜, E) p`, so the goal is stated applied.
+  change mvfderiv 𝓘(𝕜, E) (ψ.extend 𝓘(𝕜, E)) p
+      ((tangentCoordChange 𝓘(𝕜', E) x₀ p p).restrictScalars 𝕜 a) =
+    mvfderiv 𝓘(𝕜, E) (ψ.extend 𝓘(𝕜, E)) p (tangentCoordChange 𝓘(𝕜, E) x₀ p p a)
+  rw [ContinuousLinearMap.coe_restrictScalars',
+    TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply 𝕜 (𝕜' := 𝕜')
+      ⟨hp.2, mem_chart_source E p⟩ a]
+
+/-- Let `g : F → M` be `C¹` at `y₀`, `Y : F → F` continuous at `y₀`, and `z` a point of `M` whose
+chart contains `g y₀`. Then the vector `dg_y (Y y)`, read in the chart at `z` through the tangent
+coordinate change over `𝕜'`, depends continuously on `y` at `y₀`. -/
+theorem continuousAt_tangentCoordChange_mfderiv_apply {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] {g : F → M} {y₀ : F} (hg : ContMDiffAt 𝓘(𝕜, F) 𝓘(𝕜, E) 1 g y₀)
+    {Y : F → F} (hY : ContinuousAt Y y₀) {z : M} (hz : g y₀ ∈ (chartAt E z).source) :
+    ContinuousAt (fun y ↦ tangentCoordChange 𝓘(𝕜', E) (g y) z (g y)
+      (mfderiv 𝓘(𝕜, F) 𝓘(𝕜, E) g y (Y y))) y₀ := by
+  have h1 := contMDiffAt_mvfderiv_comp_of_inTangentCoordinates 𝓘(𝕜, E) (m := 0) (n := 1)
+    (φ := extChartAt 𝓘(𝕜, E) z) (contMDiffAt_extChartAt' hz) (hg.of_le (by simp))
+    (hg.mfderiv_const (m := 0) (by simp)) (by norm_num)
+  refine (h1.continuousAt.clm_apply hY).congr ?_
+  filter_upwards [hg.continuousAt.preimage_mem_nhds
+    ((chartAt E z).open_source.mem_nhds hz)] with y hy
+  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp]
+  exact (mvfderiv_apply_eq_mfderiv_apply _ _ _).trans
+    ((congrArg (· (mfderiv 𝓘(𝕜, F) 𝓘(𝕜, E) g y (Y y)))
+      (mfderiv_chartAt_eq_tangentCoordChange hy)).trans
+      (TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply 𝕜 (𝕜' := 𝕜')
+        ⟨mem_chart_source E (g y), hy⟩ _))
+
+end RestrictScalars
 
 end SymplecticGeometry
 
