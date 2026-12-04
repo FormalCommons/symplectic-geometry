@@ -35,9 +35,10 @@ definite on the tangent image `T` of `ι` at `0`, positive definite on the real 
   conditions on the second derivative of `g` at `0`, from Tau Ceti's
   `TauCeti.criticalHessian_comp_apply`, because `dΦ 0` maps `ℝᵏ × 0` into `T`, commutes with `i`
   there, and maps `0 × ℂᵐ` into `C`.
-* `SymplecticGeometry.fderiv_comp_modelDisc_apply_self_neg`: along the core,
-  `dg (ι₀ x) (ι₀ x) = -2 φ (ι 0) τ x (τ x + dτ_x x) ‖x‖² < 0` for `x ≠ 0` with `‖σ x‖ < r`, using
-  `SymplecticGeometry.add_fderiv_apply_self_pos_of_injective`.
+* `SymplecticGeometry.fderiv_apply_modelDisc_self_neg`: if `g (ι₀ y) = c (1 - ‖σ y‖²)` near
+  `x ≠ 0`, with `0 < c`, then `dg (ι₀ x) (ι₀ x) = -2 c τ x (τ x + dτ_x x) ‖x‖² < 0`, using
+  `SymplecticGeometry.add_fderiv_apply_self_pos_of_injective`. Along the core, `g = φ ∘ Φ` has
+  this form with `c = φ (ι 0)`.
 * `SymplecticGeometry.IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp`:
   with these, and with `g` of class `C²` on the open set `Φ.source ∩ Φ ⁻¹' D` around the core and
   `dg 0 = 0` (Tau Ceti's `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`),
@@ -62,13 +63,13 @@ variable {k m : ℕ}
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **The differential of the chart along the disc at the centre.** Let `Φ` be a partial
-diffeomorphism defined at `0` with `Φ ∘ ι₀ = ι ∘ L ∘ σ`, where `σ x = τ x • x` and `τ = 1` near
-`0`. Then `dΦ 0 (ι₀ x) = dι 0 (L x)` for every `x`. -/
+/-- **The differential of the chart along the disc at the centre.** Let `Φ : ℂᵏ × ℂᵐ → M` be
+differentiable at `0` with `Φ ∘ ι₀ = ι ∘ L ∘ σ`, where `σ x = τ x • x` and `τ = 1` near `0`.
+Then `dΦ 0 (ι₀ x) = dι 0 (L x)` for every `x`. -/
 theorem mfderiv_apply_modelDisc_eq_mfderiv_apply
-    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
-    (h0 : 0 ∈ Φ.source) {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
+    {Φ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → M}
+    (h0 : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0)
+    {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
     {τ : EuclideanSpace ℝ (Fin k) → ℝ} {σ : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k)}
     (hτ0 : τ =ᶠ[𝓝 0] 1) (hστ : ∀ x, σ x = τ x • x)
     (hval : ∀ x, Φ (modelDisc k m x) = ι (L (σ x))) (x : EuclideanSpace ℝ (Fin k)) :
@@ -84,8 +85,7 @@ theorem mfderiv_apply_modelDisc_eq_mfderiv_apply
     simp [G, hval, hστ, hy]
   have hΦd : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) Φ (G 0) := by
-    rw [map_zero]
-    exact Φ.mdifferentiableAt (by simp) h0
+    rwa [map_zero]
   have hd := (hΦd.hasMFDerivAt.comp 0 G.hasMFDerivAt).congr_of_eventuallyEq hιG
   rw [hd.mfderiv, map_zero]
   -- `tangentSpaceCast` is the identity, by definition, so the right side is `dΦ 0 (G (L x))`.
@@ -135,21 +135,18 @@ theorem IsHolomorphicToOrderAlongCore.fderiv_fderiv_comp_signs {N : ℕ}
     have := criticalHessian_comp_apply hι0 hφ
       ((Φ.contMDiffOn.contMDiffAt (Φ.open_source.mem_nhds h0)).of_le (by simp)) hcrit u w
     rwa [criticalHessian_modelSpace] at this
-  have hAinj : Function.Injective A := fun u v huv ↦ by
-    rw [← Φ.mfderiv_symm_apply_mfderiv_apply (by simp) h0 u,
-      ← Φ.mfderiv_symm_apply_mfderiv_apply (by simp) h0 v]
-    exact congrArg _ huv
+  have hAinj : Function.Injective A := (Φ.isInvertible_mfderiv (by simp) h0).injective
   have hAT (x) : A (modelDisc k m x) ∈ range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) :=
-    ⟨L x, (mfderiv_apply_modelDisc_eq_mfderiv_apply h0 hτ0 hστ hval x).symm⟩
+    ⟨L x, (mfderiv_apply_modelDisc_eq_mfderiv_apply (Φ.mdifferentiableAt (by simp) h0) hτ0 hστ
+      hval x).symm⟩
   -- `A` maps the kernel of `π₀` into `N`: a point of it is `i • ι₀ b + (0, w)`.
   have hAN (y) (hy : modelDiscProj k m y = 0) : A y ∈ Submodule.span ℝ
       (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E) ∪ (C : Set E)) := by
     set b := modelDiscProj k m (-(Complex.I • y))
-    have hre (j) : (y.1 j).re = 0 := by simpa using congrArg (· j) hy
     have hyb : y = Complex.I • modelDisc k m b + (0, y.2) := by
-      ext j
-      · apply Complex.ext <;> simp [b, modelDisc_apply, hre]
-      · simp
+      have h := modelDisc_modelDiscProj_add_I_smul_modelDisc_add y
+      rw [hy, map_zero, zero_add] at h
+      exact h.symm
     have hA : A y = A (Complex.I • modelDisc k m b) + A (0, y.2) := by
       rw [congrArg A hyb]
       exact A.map_add (Complex.I • modelDisc k m b) ((0, y.2) : EuclideanSpace ℂ (Fin k) × _)
@@ -174,33 +171,24 @@ theorem IsHolomorphicToOrderAlongCore.fderiv_fderiv_comp_signs {N : ℕ}
   · rw [hQ]
     exact hTN _ (hAT x) _ (hAN y hy)
 
-/-- **The radial derivative of a germ along the core.** Let `Φ ∘ ι₀ = ι ∘ L ∘ σ` for a linear
-isometry `L` and a diffeomorphism `σ x = τ x • x` of `ℝᵏ` with `τ` of class `C¹` and positive,
-and let `φ (ι x) = φ (ι 0) (1 - ‖x‖²)` on `ball 0 r` with `0 < φ (ι 0)`. If `φ ∘ Φ` is
-differentiable at `ι₀ x` for some `x ≠ 0` with `‖σ x‖ < r`, then its radial derivative
-`d(φ ∘ Φ) (ι₀ x) (ι₀ x)` is negative. -/
-theorem fderiv_comp_modelDisc_apply_self_neg
-    {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
-    {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F} {τ : EuclideanSpace ℝ (Fin k) → ℝ}
+/-- **The radial derivative along the core of a function of the norm of `σ`.** Let
+`σ x = τ x • x` be a diffeomorphism of `ℝᵏ` with `τ` of class `C¹` and positive, and let
+`g : ℂᵏ × ℂᵐ → ℝ` be differentiable at `ι₀ x`, for some `x ≠ 0`, with
+`g (ι₀ y) = c (1 - ‖σ y‖²)` for `y` near `x` and `0 < c`. Then the radial derivative
+`dg (ι₀ x) (ι₀ x)` is negative. -/
+theorem fderiv_apply_modelDisc_self_neg {τ : EuclideanSpace ℝ (Fin k) → ℝ}
     {σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
       𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)}
     (hτ : ContDiff ℝ 1 τ) (hτpos : ∀ x, 0 < τ x) (hστ : ∀ x, σ x = τ x • x)
-    (hval : ∀ x, Φ (modelDisc k m x) = ι (L (σ x))) {φ : M → ℝ} {r : ℝ}
-    (hφι : ∀ x ∈ ball (0 : F) r, φ (ι x) = φ (ι 0) * (1 - ‖x‖ ^ 2)) (hφ0 : 0 < φ (ι 0))
-    {x : EuclideanSpace ℝ (Fin k)} (hx : x ≠ 0) (hσx : ‖σ x‖ < r)
-    (hg : DifferentiableAt ℝ (φ ∘ Φ) (modelDisc k m x)) :
-    fderiv ℝ (φ ∘ Φ) (modelDisc k m x) (modelDisc k m x) < 0 := by
-  set c := φ (ι 0)
+    {g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ} {c : ℝ} (hc : 0 < c)
+    {x : EuclideanSpace ℝ (Fin k)} (hx : x ≠ 0)
+    (hgσ : ∀ᶠ y in 𝓝 x, g (modelDisc k m y) = c * (1 - ‖σ y‖ ^ 2))
+    (hg : DifferentiableAt ℝ g (modelDisc k m x)) :
+    fderiv ℝ g (modelDisc k m x) (modelDisc k m x) < 0 := by
   have hτx : DifferentiableAt ℝ τ x := hτ.differentiable one_ne_zero x
-  -- Near `x`, `φ ∘ Φ ∘ ι₀ = c (1 - ‖τ y • y‖²)`.
-  have heq : (φ ∘ Φ) ∘ modelDisc k m =ᶠ[𝓝 x] fun y ↦ c * (1 - ‖τ y • y‖ ^ 2) := by
-    have : ∀ᶠ y in 𝓝 x, ‖σ y‖ < r :=
-      (continuous_norm.comp σ.continuous).continuousAt.eventually_lt continuousAt_const hσx
-    filter_upwards [this] with y hy
-    have hy' : L (σ y) ∈ ball (0 : F) r := by simpa using hy
-    rw [Function.comp_apply, Function.comp_apply, hval, hφι _ hy', LinearIsometryEquiv.norm_map,
-      hστ]
+  have heq : g ∘ modelDisc k m =ᶠ[𝓝 x] fun y ↦ c * (1 - ‖τ y • y‖ ^ 2) := by
+    filter_upwards [hgσ] with y hy
+    rw [Function.comp_apply, hy, hστ]
   have h₁ := (((hasFDerivAt_smul_self hτx).norm_sq).const_sub 1).const_mul c
   have h₂ := hg.hasFDerivAt.comp x (modelDisc k m).hasFDerivAt
   have h₃ := congrArg (· x) (h₂.unique (h₁.congr_of_eventuallyEq heq))
@@ -210,20 +198,14 @@ theorem fderiv_comp_modelDisc_apply_self_neg
   have hσf : (fun y ↦ τ y • y) = σ := funext fun y ↦ (hστ y).symm
   have hpos := add_fderiv_apply_self_pos_of_injective hτ.continuous hτx (hσf ▸ σ.injective)
     (by
-      have h : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
-          𝓘(ℝ, EuclideanSpace ℝ (Fin k)) σ x) := by
-        rw [← σ.mfderivToContinuousLinearEquiv_coe (by simp)]
-        exact (σ.mfderivToContinuousLinearEquiv (by simp) x).injective
+      have h := (σ.isInvertible_mfderiv (x := x) (by simp)).injective
       rw [mfderiv_eq_fderiv] at h
       rw [hσf]
       -- `NormedSpace.fromTangentSpace` is the identity of the model space, by definition.
       exact h) (hτpos x)
   have hx2 : 0 < ‖x‖ ^ 2 := by positivity
-  simp only [smul_apply, neg_apply, add_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
-    ContinuousLinearMap.coe_id', id_eq, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
-    nsmul_eq_mul, Nat.cast_ofNat, norm_smul, Real.norm_of_nonneg (hτpos x).le, mul_pow,
-    inner_add_right, real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq]
-  have := mul_pos (mul_pos hφ0 (hτpos x)) (mul_pos hpos hx2)
+  simp
+  have := mul_pos (mul_pos hc (hτpos x)) (mul_pos hpos hx2)
   nlinarith
 
 /-- **Opposite differentials near the core, for a germ read through the chart.** Let `Φ` be
@@ -290,8 +272,15 @@ theorem IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp {N :
     hφD.contMDiffAt (hD.mem_nhds (hιD ⟨0, mem_ball_self (by linarith), rfl⟩))
   obtain ⟨hneg, hpos, hzero⟩ :=
     hΦ.fderiv_fderiv_comp_signs hN hτ0 hστ hval hC hφι0 hcrit hT hNpos hTN
+  -- Along the core, `φ ∘ Φ ∘ ι₀ = φ (ι 0) (1 - ‖σ y‖²)` near each point of the closed disc.
+  have hgσ {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ closedBall 0 1) : ∀ᶠ y in 𝓝 x,
+      (φ ∘ Φ) (modelDisc k m y) = φ (ι 0) * (1 - ‖σ y‖ ^ 2) := by
+    have : ∀ᶠ y in 𝓝 x, ‖σ y‖ < r :=
+      (continuous_norm.comp σ.continuous).continuousAt.eventually_lt continuousAt_const (hσr hx)
+    filter_upwards [this] with y hy
+    rw [Function.comp_apply, hval, hφι _ (by simpa using hy), LinearIsometryEquiv.norm_map]
   obtain ⟨G, hG, hDG, hGΨ⟩ := exists_isOpen_fderiv_ne_neg_smul hO hDO hgO hg0 hneg hpos hzero
-    fun x hx hx0 ↦ fderiv_comp_modelDisc_apply_self_neg hτ hτpos hστ hval hφι hφ0 hx0 (hσr hx)
+    fun x hx hx0 ↦ fderiv_apply_modelDisc_self_neg hτ hτpos hστ hφ0 hx0 (hgσ hx)
       ((hgO.differentiableOn (by simp)).differentiableAt (hO.mem_nhds (hDO ⟨x, hx, rfl⟩)))
   exact ⟨G ∩ O, hG.inter hO, subset_inter hDG hDO, inter_subset_right,
     fun Ψ hΨX hΨY p hp ↦ hGΨ Ψ hΨX hΨY p hp.1⟩
