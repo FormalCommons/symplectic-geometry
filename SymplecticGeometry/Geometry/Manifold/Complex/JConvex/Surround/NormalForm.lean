@@ -780,7 +780,7 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
     (hA0 : ∀ x, ‖x‖ = 1 → ∀ w, mvfderiv 𝓘(ℝ, E) φ (ι x) (A x (0, w)) = 0)
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
-    (hsrc : range (modelDisc k m) ⊆ Φ.source) (hval : ∀ x, Φ (modelDisc k m x) = ι x)
+    (hval : ∀ x, Φ (modelDisc k m x) = ι x)
     (hd : ∀ x, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
       (modelDisc k m x) = A x)
     (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
@@ -801,6 +801,7 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
     rintro x (hx | hx)
     exacts [hx.elim, hφs x hx]
   have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin (j + 1))) = j + 1) := ⟨finrank_euclideanSpace_fin⟩
+  have hsrc := hΦ.range_modelDisc_subset_source
   set ψ := modelLevel (j + 1) m ∘ Φ.symm
   -- The model level through `Φ` is strictly plurisubharmonic on an open `V₁ ⊇ ι '' sphere 0 1`.
   obtain ⟨V₁, hV₁, hV₁t, hsV₁, hψs⟩ :=
@@ -908,7 +909,7 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
         (∀ x, ‖x‖ = 1 → ∀ w, mvfderiv 𝓘(ℝ, E) φ ((ι ∘ σ) x) (A x (0, w)) = 0) ∧
       ∃ Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
           𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞,
-        range (modelDisc k m) ⊆ Φ.source ∧ Φ.target ⊆ O ∧
+        Φ.target ⊆ O ∧
         (∀ x, Φ (modelDisc k m x) = (ι ∘ σ) x) ∧
         (∀ x, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
           (modelDisc k m x) = A x) ∧
@@ -943,13 +944,13 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
     h'.exists_complexFrame_mfderiv_ker hι'.isImmersion hιR' hdim hφ
   have hAI' (x) (v) : A x (Complex.I • v) = Complex.I • (show E from A x v) :=
     (hAI x v).trans (ofComplexManifold_apply _ _)
-  obtain ⟨Φ, hsrc, htgt, hval, hd, hΦ⟩ :=
+  obtain ⟨Φ, htgt, hval, hd, hΦ⟩ :=
     exists_modelChart hι'.contMDiff hι'.isEmbedding.isInducing hA hAinv hAd hAI' hO
       ((range_comp_subset_range _ _).trans hιO) N
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=
-    exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hsrc hval hd hΦ hN hU
+    exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
       (hsph ▸ hιU)
-  exact ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ, hsrc,
+  exact ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
     htgt, hval, hd, hΦ, V, W, hV, hW, hsph ▸ hKV, hVW, hWUΦ, θ, hθ⟩
 
 end IsJOrthogonallyAttached
