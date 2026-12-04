@@ -9,11 +9,11 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Topology.MetricSpace.Thickening
+import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
+import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.VanishingOnSet
 import SymplecticGeometry.Analysis.Calculus.SliceLowerBound
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Flat
 
 /-!
 # Vanishing order in the imaginary coordinate
@@ -30,15 +30,16 @@ second derivative is positive in the imaginary directions.
 * `SymplecticGeometry.exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero`: a map into a real
   normed space that is `C^(N + 1)` on an open set `U`, with derivatives of order at most `N` zero
   at the real points of `U`, has `‖D^j D (x + i y)‖ ≤ C * ‖y‖ ^ (N + 1 - j)` for `j ≤ N + 1` on a
-  neighbourhood of any compact set of real points in `U`. It follows from Tau Ceti's
-  `TauCeti.norm_iteratedFDeriv_sub_le_of_iteratedFDeriv_eq_zero` on a ball about a point of the
-  compact set, between `x` and `x + i y`.
+  neighbourhood of any compact set of real points in `U`. It is the bound in the distance to a
+  set, `IsCompact.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow`, for the real
+  subspace, whose distance to `x + i y` is `‖y‖` (`TauCeti.infDist_realSubspace`).
 * `SymplecticGeometry.exists_le_mul_norm_sq_of_nonneg_of_eq_zero`: a real function `r` that is
   `C²` and nonnegative on an open set `S`, and zero at the real points of `S`, satisfies
   `r (x + i y) ≤ C * ‖y‖ ^ 2` on a neighbourhood of any compact set of real points of `S`.
   The real points of `S` are local minima of `r`, so the derivative of `r` vanishes there as
-  well (`IsLocalMin.fderiv_eq_zero`), and the bound is the case of order one of the previous
-  result.
+  well (`IsLocalMin.fderiv_eq_zero`), and the bound is the quadratic bound in the distance to a
+  set, `IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist`, for
+  the real subspace, whose distance to `x + i y` is `‖y‖` (`TauCeti.infDist_realSubspace`).
 * `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`: the matching lower bound
   `c * ‖y‖ ^ 2 ≤ r (x + i y)`, with `c > 0`, near a real point `z₀` of `S` at which the second
   derivative of `r` is positive on the nonzero imaginary vectors. In the coordinates `(x, y)`
@@ -74,35 +75,13 @@ theorem exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero {F : Type*}
       ∀ j ≤ N, iteratedFDeriv ℝ j D x = 0) :
     ∃ U' ∈ 𝓝ˢ K, ∃ C, ∀ z ∈ U', ∀ j ≤ N + 1,
       ‖iteratedFDeriv ℝ j D z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ (N + 1 - j) := by
-  set e := complexEuclideanEquivRealProd ι'
-  obtain ⟨δ, hδ, hδU⟩ := hK.exists_cthickening_subset_open hU hKU
-  obtain ⟨M, hM⟩ := (hK.cthickening (r := δ)).exists_bound_of_continuousOn
-    fun w hw ↦ ((hD.contDiffAt (hU.mem_nhds (hδU hw))).continuousAt_iteratedFDeriv
-      le_rfl).continuousWithinAt
-  refine ⟨Metric.thickening δ K, Metric.thickening_mem_nhdsSet K hδ, M, fun z hz j hj ↦ ?_⟩
-  obtain ⟨k, hk, hzk⟩ := Metric.mem_thickening_iff.1 hz
-  have hball : Metric.ball k δ ⊆ Metric.cthickening δ K :=
-    (Metric.ball_subset_thickening hk δ).trans (Metric.thickening_subset_cthickening _ _)
-  -- `x` is the real part of `z`, as a point of `ℂⁿ`.
-  set x := e.symm ((e z).1, 0)
-  have hzx : ‖z - x‖ = ‖(e z).2‖ := by
-    rw [← e.symm_apply_apply z, ← map_sub, e.symm_apply_apply, Prod.mk_sub_mk, sub_self,
-      sub_zero, norm_complexEuclideanEquivRealProd_symm_zero_mk]
-  have hx : x ∈ Metric.ball k δ := by
-    have hk' : k = e.symm ((e k).1, 0) :=
-      (complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero (hKre k hk)).symm
-    rw [Metric.mem_ball, dist_eq_norm, hk', ← map_sub, Prod.mk_sub_mk, sub_zero,
-      norm_complexEuclideanEquivRealProd_symm_mk_zero]
-    refine lt_of_le_of_lt ?_ (dist_eq_norm z k ▸ hzk)
-    simpa using norm_complexEuclideanEquivRealProd_fst_le (z - k)
-  rcases hj.eq_or_lt with rfl | hj
-  · simpa using hM z (hball hzk)
-  have hx0 := h0 x (hδU (hball hx)) (by simp [x])
-  have h := norm_iteratedFDeriv_sub_le_of_iteratedFDeriv_eq_zero (s := Metric.ball k δ) (k := N)
-    (fun w hw ↦ hD.contDiffAt (hU.mem_nhds (hδU (hball hw)))) (convex_ball k δ) hx
-    (fun w hw ↦ hM w (hball hw)) (fun i _ hi ↦ hx0 i hi) (N - j) (by omega) z hzk
-  rwa [Nat.sub_sub_self (by omega), hx0 j (by omega), sub_zero, hzx,
-    show N - j + 1 = N + 1 - j by omega] at h
+  obtain ⟨C, hC⟩ := hK.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow
+    (Z := (realSubspace ι' : Set (EuclideanSpace ℂ ι')))
+    (fun z hz ↦ complexEuclideanEquivRealProd_snd_eq_zero_iff.1 (hKre z hz)) hU hKU hD
+    fun x hx ↦ h0 x hx.2 (complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hx.1)
+  refine ⟨_, hC, C, fun z hz j hj ↦ ?_⟩
+  rw [← infDist_realSubspace]
+  exact hz j hj
 
 /-- **Quadratic upper bound in the imaginary coordinate.** Let `r : ℂⁿ → ℝ` be `C²` and
 nonnegative on an open set `S`, and zero at the real points `x + i 0` of `S`. For every compact
@@ -114,16 +93,17 @@ theorem exists_le_mul_norm_sq_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' �
     (hre : ∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 → r z = 0)
     (hL : IsCompact L) (hLS : L ⊆ S) (hLre : ∀ z ∈ L, (complexEuclideanEquivRealProd ι' z).2 = 0) :
     ∃ U ∈ 𝓝ˢ L, ∃ C, ∀ z ∈ U, r z ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 := by
-  obtain ⟨U, hU, C, hC⟩ := exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero (N := 1)
-    hS hr hL hLS hLre fun x hx hxre j hj ↦ by
-      have hx0 := hre x hx hxre
-      interval_cases j
-      · ext; simp [hx0]
-      · have hmin : IsLocalMin r x :=
-          Filter.mem_of_superset (hS.mem_nhds hx) fun z hz ↦ hx0 ▸ hr0 z hz
-        ext; simp [iteratedFDeriv_one_apply, hmin.fderiv_eq_zero]
-  refine ⟨U, hU, C, fun z hz ↦ (le_abs_self _).trans ?_⟩
-  simpa using hC z hz 0 (Nat.zero_le _)
+  have hre' : ∀ z ∈ (realSubspace ι' : Set (EuclideanSpace ℂ ι')) ∩ S, r z = 0 := fun z hz ↦
+    hre z hz.2 (complexEuclideanEquivRealProd_snd_eq_zero_iff.2 hz.1)
+  -- The real points of `S` are local minima of `r`, so `r` vanishes there to first order.
+  obtain ⟨C, hC⟩ :=
+    hL.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist
+      (fun z hz ↦ complexEuclideanEquivRealProd_snd_eq_zero_iff.1 (hLre z hz)) hS hLS hr hre'
+      fun z hz ↦ IsLocalMin.fderiv_eq_zero <|
+        Filter.mem_of_superset (hS.mem_nhds hz.2) fun w hw ↦ (hre' z hz).symm ▸ hr0 w hw
+  refine ⟨_, hC, C, fun z hz ↦ ?_⟩
+  rw [← infDist_realSubspace]
+  exact (le_abs_self _).trans hz.1
 
 /-- **Quadratic lower bound in the imaginary coordinate.** Let `r : ℂⁿ → ℝ` be `C²` and
 nonnegative on an open set `S`, and zero at the real points `x + i 0` of `S`. If at a real point
