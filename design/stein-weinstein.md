@@ -15503,28 +15503,31 @@ from `J'` on `O` by issue 19f1.
    does not depend on `ψ`.
 6. *A chart that is holomorphic towards `W` (issue 19f3).* The
    first-order extension is Tau Ceti's `adaptedNormalExtension ρ J₁`, on
-   `(Fin n → ℝ) × (Fin n → ℝ)`, read on `Fin n → ℂ` through
-   `(x, y) ↦ x + I y`: `E₁ (x + I y) = ρ x + J₁ (ρ x) (dρ_x y)`
+   the product model `(Fin n → ℝ) × (Fin n → ℝ)`, whose real points are
+   the `(x, 0)` and on which `I` acts by `(v, w) ↦ (-w, v)`:
+   `E₁ (x, y) = ρ x + J₁ (ρ x) (dρ_x y)`
    (`adaptedNormalExtension_apply`). It is smooth
    (`contDiffOn_adaptedNormalExtension`), and at each real point of `B`
-   its differential is `u + I v ↦ dρ u + J₁ (dρ v)`
+   its differential is `(u, v) ↦ dρ u + J₁ (dρ v)`
    (`fderiv_adaptedNormalExtension_zero`), which carries `I` to `J₁`
    (`fderiv_adaptedNormalExtension_intertwines`) and is bijective since
    `ρ` is maximal totally real
-   (`isInvertible_fderiv_adaptedNormalExtension_zero_iff`). On the inner band `Φ₁`
-   has the same value and the same differential at real points, both
+   (`isInvertible_fderiv_adaptedNormalExtension_zero_iff`). `Φ₁`, read on
+   the product model through `(x, y) ↦ x + I y`, has on the inner band
+   the same value and the same differential at real points, both
    being the extension of `dφ_ω` that carries `I` to `J₁`. With a smooth
    `β`, equal to `0` on `P₂` and to `1` off `P₃`, the map
-   `G z = E₁ z + β (Re z) • (Φ₁ z - E₁ z)`, `Re z` the real part, has at
-   the real points of `B₀ ∩ closure P₄` the differential of `E₁`, since
+   `G (x, y) = E₁ (x, y) + β x • (Φ₁ (x, y) - E₁ (x, y))`
+   (`adaptedNormalBlend ρ J₁ Φ₁ β`) has at
+   the real points over `B₀ ∩ closure P₄` the differential of `E₁`, since
    `Φ₁ - E₁` vanishes there to first order. So `G` is a local
-   diffeomorphism at those points and injective on them (its real part
-   there is `ρ`), hence (Mathlib's `Set.InjOn.exists_isOpen_superset`
+   diffeomorphism at those points and injective on them (`G (x, 0)` is
+   `ρ x` there), hence (Mathlib's `Set.InjOn.exists_isOpen_superset`
    and Tau Ceti's inverse function theorem) a diffeomorphism of an open
-   `N` containing them onto an open set, and `G = Φ₁` where `Re z` lies
+   `N` containing them onto an open set, and `G = Φ₁` where `x` lies
    outside `P₃`. Shrinking `N` to
-   `N ∩ ({z | ‖Im z‖ < δ} ∪ {z | Re z ∉ closure P₃})` makes
-   `Z₁ = G '' {z ∈ N | Re z ∈ B₀ ∩ closure P₃ ∧ ‖Im z‖ ≤ δ}` compact (for small
+   `N ∩ ({(x, y) | ‖y‖ < δ} ∪ {(x, y) | x ∉ closure P₃})` makes
+   `Z₁ = G '' {(x, y) ∈ N | x ∈ B₀ ∩ closure P₃ ∧ ‖y‖ ≤ δ}` compact (for small
    `δ` that set is compact and lies in `N`), with `G` holomorphic for
    `J₁` on `N \ G⁻¹ Z₁`; and, for small `ε` and `δ`, `Ψ '' Z₁ ⊆ Q`
    and `ρ y ∉ Z₁` for `y ∈ L₀ '' D \ closure P₄`.
@@ -15586,11 +15589,12 @@ asks that.
 - 19f1, `Geometry/Manifold/Complex/OfIntegrable.lean`: the complex
   manifold of an integrable structure. For
   `J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M` with `hJ : J.IsIntegrable`,
-  a type synonym `J.IntegrableModel hJ` of `M` with the charts `T ∘ ψ`,
+  a one-field structure `J.IntegrableModel hJ`, a copy of `M`, charted by
+  the charts of `M` in which `J` is multiplication by `I`, such as `T ∘ ψ`,
   `ψ` a chart of `IsIntegrable` with structure `J₀` and `T` a real-linear
   equivalence carrying `J₀` to multiplication by `I` (every linear
   complex structure on `E` is conjugate to it, by dimension), as a
-  `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ∞`; the identity, as a
+  `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ω`; the identity, as a
   diffeomorphism of real manifolds between it and `M`, whose differential
   carries `I •` to `J`. Also integrability on a union of two open sets
   from integrability on each, which steps 7 and 9 use; the structures
@@ -15611,10 +15615,11 @@ asks that.
   found in either library, the issue proposes a design issue for it.
   Expected size: 400 lines.
 - 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
-  step 6 on an open subset of `Fin n → ℂ`, for any almost complex
-  structure `J₁` given as a smooth map into `(Fin n → ℂ) →L[ℝ] (Fin n → ℂ)`:
+  step 6 on the product model `V × V` of Tau Ceti's
+  `adaptedNormalExtension` (real points `V × {0}`), for any field
+  `J₁ : W → W →L[𝕜] W`, as `adaptedNormalBlend ρ J₁ Φ₁ β`:
   the blend of Tau Ceti's `adaptedNormalExtension ρ J₁` with a map
-  holomorphic for `J₁` that agrees with it to first order at real points,
+  `Φ₁` that agrees with it to first order at real points,
   its differential at real points, and the diffeomorphism near a compact
   set of real points, built on Tau Ceti's lemmas of step 6.
   Expected size: 250 lines.
@@ -15624,7 +15629,9 @@ asks that.
 - 19f5, `Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`:
   steps 5–8 in `S`, with the analytic data `φ_ω` and `Φ₁` as
   hypotheses, quantified as "there is `ε > 0` such that every `φ_ω`
-  `C^1`-close within `ε` and every `Φ₁` …". Expected size: 400 lines.
+  `C^1`-close within `ε` and every `Φ₁` …". The chart of step 6 is taken
+  on the product model of 19f3, with `Φ₁` read there through
+  `(x, y) ↦ x + I y`. Expected size: 400 lines.
 - 19f6, same file: steps 2–4 and 9 and the theorem above. Expected
   size: 400 lines.
 
