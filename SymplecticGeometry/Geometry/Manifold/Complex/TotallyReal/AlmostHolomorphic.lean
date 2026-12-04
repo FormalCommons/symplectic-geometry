@@ -18,7 +18,6 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
-import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
@@ -44,7 +43,8 @@ into a chart, as a bound by a power of the imaginary coordinate.
   near the image of `Ψ` with `Q ∘ ψ = f` near `x₀`, such that `∂̄ Ψ` at `x + i y` and `∂̄ Q` at
   `Ψ (x + i y)` are `O(‖y‖ ^ N)`. The map `Ψ` is the truncated Taylor extension
   `SymplecticGeometry.taylorExtension N` of a globally smooth map that agrees with `ψ` near `x₀`
-  (Tau Ceti's `ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional`), and `Q` is the
+  (`SymplecticGeometry.exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le`,
+  which also bounds its `∂̄`), and `Q` is the
   Taylor extension of `f` composed with the local inverse of `Ψ` from Tau Ceti's
   `TauCeti.ContDiffOn.exists_openPartialHomeomorph`. Its conjugate Wirtinger derivative is
   bounded by `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`, with the
@@ -122,22 +122,23 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
         ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
   set e := complexEuclideanEquivRealProd ι'
   set z₀ := e.symm (x₀, 0)
-  -- Globally smooth maps `ψ'` and `f'` that agree with `ψ` and `f` on `ball x₀ δ`.
-  obtain ⟨ψ', hψ', -, hψψ'⟩ := ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional
-    (n := ⊤) hψ (hU.mem_nhds hx₀)
-  obtain ⟨f', hf', -, hff'⟩ := ContDiffOn.exists_contDiff_eventuallyEq_of_finiteDimensional
-    (n := ⊤) hf (hU.mem_nhds hx₀)
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 (hψψ'.and hff')
+  -- Globally smooth maps `ψ'` and `f'` that agree with `ψ` and `f` on a ball around `x₀`,
+  -- with bounds `C₁ * ‖y‖ ^ N` and `C₂ * ‖y‖ ^ N` on `∂̄` of their Taylor extensions over it.
+  obtain ⟨ψ', δ₁, C₁, hδ₁, hψ', hψψ', hC₁⟩ :=
+    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hψ hx₀
+  obtain ⟨f', δ₂, C₂, hδ₂, hf', hff', hC₂⟩ :=
+    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hf hx₀
+  set δ := min δ₁ δ₂
+  have hδ : 0 < δ := lt_min hδ₁ hδ₂
   set Ψ := taylorExtension N ψ'
   set T := taylorExtension N f'
-  have hΨ : ContDiff ℝ ∞ Ψ := contDiff_taylorExtension (by
-    rwa [← WithTop.coe_natCast, ← WithTop.coe_add, top_add])
-  have hT : ContDiff ℝ ∞ T := contDiff_taylorExtension (by
-    rwa [← WithTop.coe_natCast, ← WithTop.coe_add, top_add])
+  have hΨ : ContDiff ℝ ∞ Ψ := contDiff_infty_taylorExtension hψ'
+  have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf'
   have hψN : ContDiff ℝ (N + 1) ψ' := hψ'.of_le (mod_cast le_top)
-  have hfN : ContDiff ℝ (N + 1) f' := hf'.of_le (mod_cast le_top)
+  have hψψ'x₀ : ψ' =ᶠ[𝓝 x₀] ψ :=
+    Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self hδ₁)) hψψ'
   have hdΨ : fderiv ℝ Ψ z₀ = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) := by
-    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'.fderiv_eq]
+    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
   -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
   obtain ⟨A, hA⟩ := hinv
   obtain ⟨P, hP, hz₀P, -, hPc⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
@@ -150,20 +151,15 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
   have hdQ : ContinuousOn (fderiv ℝ Q) P.target :=
     hQ.continuousOn_fderiv_of_isOpen P.open_target (by simp)
   have hΨz₀ : Ψ z₀ ∈ P.target := hPΨ z₀ ▸ P.map_source hz₀P
-  -- Bounds on `∂̄ Ψ` and `∂̄ T` over the compact ball of radius `δ / 2`.
-  obtain ⟨C₁, hC₁⟩ := norm_conjWirtingerDeriv_taylorExtension_le hψN
-    (isCompact_closedBall x₀ (δ / 2))
-  obtain ⟨C₂, hC₂⟩ := norm_conjWirtingerDeriv_taylorExtension_le hfN
-    (isCompact_closedBall x₀ (δ / 2))
   -- `S`: an open set around `z₀` on which the derivatives of `P.symm` and of `Q` at `Ψ z` stay
   -- bounded by `K`.
   set K := max (‖fderiv ℝ P.symm (Ψ z₀)‖ + 1) (‖fderiv ℝ Q (Ψ z₀)‖ + 1)
   have hcont := hΨ.continuous.continuousAt (x := z₀)
-  have hball2 : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ (δ / 2) := by
+  have hball2 : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ := by
     have h : (e z₀).1 = x₀ := by simp [z₀]
     have hc : ContinuousAt (fun z ↦ (e z).1) z₀ := e.continuous.fst.continuousAt
     exact hc.preimage_mem_nhds (h ▸ isOpen_ball.mem_nhds (mem_ball_self (by positivity)))
-  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ (e z).1 ∈ ball x₀ (δ / 2) ∧
+  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧
       ‖fderiv ℝ P.symm (Ψ z)‖ < ‖fderiv ℝ P.symm (Ψ z₀)‖ + 1 ∧
       ‖fderiv ℝ Q (Ψ z)‖ < ‖fderiv ℝ Q (Ψ z₀)‖ + 1 :=
     (P.open_source.eventually_mem hz₀P).and (hball2.and
@@ -172,12 +168,12 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
       (((hdQ.continuousAt (P.open_target.mem_nhds hΨz₀)).comp hcont).norm.eventually
         (gt_mem_nhds (lt_add_one _)))))
   obtain ⟨S, hSs, hSo, hz₀S⟩ := _root_.mem_nhds_iff.1 hev
-  have hzS : ∀ z ∈ S, z ∈ P.source ∧ (e z).1 ∈ ball x₀ (δ / 2) ∧
+  have hzS : ∀ z ∈ S, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧
       ‖fderiv ℝ P.symm (Ψ z)‖ ≤ K ∧ ‖fderiv ℝ Q (Ψ z)‖ ≤ K := fun z hz ↦
     ⟨(hSs hz).1, (hSs hz).2.1, (hSs hz).2.2.1.le.trans (le_max_left _ _),
       (hSs hz).2.2.2.le.trans (le_max_right _ _)⟩
-  have hball' : ∀ x ∈ ball x₀ (δ / 2), ψ' x = ψ x ∧ f' x = f x := fun x hx ↦
-    hball (ball_subset_ball (by linarith) hx)
+  have hball' : ∀ x ∈ ball x₀ δ, ψ' x = ψ x ∧ f' x = f x := fun x hx ↦
+    ⟨hψψ' (ball_subset_ball (min_le_left _ _) hx), hff' (ball_subset_ball (min_le_right _ _) hx)⟩
   set a := max C₁ 0
   set b := max C₂ 0
   refine ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hdΨ ▸ ⟨A, hA⟩, fun z hz hz0 ↦ ?_, P.target, P.open_target,
@@ -193,7 +189,7 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
     have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 z₀) :=
       (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀
     filter_upwards [hofR.eventually (P.open_source.eventually_mem hz₀P),
-      isOpen_ball.mem_nhds (mem_ball_self (half_pos hδ))] with x hxP hxb
+      isOpen_ball.mem_nhds (mem_ball_self hδ)] with x hxP hxb
     obtain ⟨h1, h2⟩ := hball' x hxb
     have hx : ψ x = P (e.symm (x, 0)) := by
       rw [hPΨ, ← h1]; exact (taylorExtension_ofReal N ψ' x).symm
@@ -202,9 +198,9 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
   obtain ⟨hzP, hzb, hKs, hKQ⟩ := hzS z hz
   set t := ‖(e z).2‖
   have h1 : ‖conjWirtingerDeriv Ψ z‖ ≤ a * t ^ N :=
-    (hC₁ z (ball_subset_closedBall hzb)).trans (by gcongr; exact le_max_left _ _)
+    ((hC₁ z (ball_subset_ball (min_le_left _ _) hzb)).1).trans (by gcongr; exact le_max_left _ _)
   have h2 : ‖conjWirtingerDeriv T z‖ ≤ b * t ^ N :=
-    (hC₂ z (ball_subset_closedBall hzb)).trans (by gcongr; exact le_max_left _ _)
+    ((hC₂ z (ball_subset_ball (min_le_right _ _) hzb)).1).trans (by gcongr; exact le_max_left _ _)
   refine ⟨?_, h1.trans (by gcongr; exact le_add_of_nonneg_right (by positivity))⟩
   -- `Q = T ∘ P.symm`, and `dP.symm (Ψ z)` inverts `dΨ z`.
   have hPsd : DifferentiableAt ℝ P.symm (P z) :=
