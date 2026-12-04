@@ -13369,6 +13369,33 @@ containing `ι '' closedBall 0 1`:
     charts over `ι '' K` for uniform constants; the differential of `θ`
     differs from a convex combination of those of `φ` and `ψ` by
     `D • dβ`, which is small in the same way.
+  - `Manifold.IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
+    (14d17a): the form of 14d17 that bounds the differential of `θ`,
+    read through a chart given in advance. Its hypotheses are those of
+    14d17, together with `mvfderiv 𝓘(ℝ, E) φ x ≠ 0` for `x ∈ ι '' K`, a
+    real normed space `F`, `Φ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M n`
+    with `1 ≤ n` and `ι '' K ⊆ Φ.target`, and `0 < η`. Its conclusions
+    are those of 14d17 with `W ⊆ U ∩ O ∩ Φ.target`, and: for every
+    `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+    `‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖`.
+    The bound is relative to `‖d(φ ∘ Φ)‖`, so that a caller can fix `η`
+    before it knows the constants of `Φ` (14d19 chooses `Φ` itself).
+    Proof: the construction of 14d17 for `U ∩ Φ.target`, with
+    `t = β (Φ p)`. Off `W`, `θ =ᶠ[𝓝 (Φ p)] φ`, so `θ ∘ Φ` and `φ ∘ Φ`
+    agree near `p` and `t = 0` works. At `Φ p ∈ W`, take a chart `e` of
+    the finite cover whose closed ball contains `e (Φ p)`. There the
+    library's `TauCeti.norm_fderiv_add_logCutoff_mul_sub_sub_le`
+    (`Riemannian/Surface/LogCutoff/Interpolation.lean`) bounds the error
+    in `e` by `(logCutoffConst * A ^ 2 + A * B) * η' ^ 2`, for the `η'`
+    of the proof (`δ = η' ^ 2`, `log (δ / ε) = 1 / η'`). The chain rule
+    through `T = fderiv ℝ (e ∘ Φ) p` multiplies that error by at most
+    `‖T‖`. It divides `‖fderiv ℝ (φ ∘ e.symm) (e (Φ p))‖ ≥ m` by at most
+    the norm of `T⁻¹ = fderiv ℝ (Φ.symm ∘ e.symm) (e (Φ p))`. Both
+    norms are bounded on the closed ball, which is compact and lies in
+    `Φ.target`. So `η'` is taken small against these bounds too, with
+    the other conditions on it. 14d17 keeps its statement. The two
+    theorems share one construction, and the building issue factors it
+    out so that no step is proved twice.
 
 - `Surround/NormalForm.lean` (issues 14d18 and 14d19), with `V`,
   `modelDisc k m` and `finrank ℂ E = k + m` as for issues 14d9–14d15.
@@ -13436,6 +13463,15 @@ containing `ι '' closedBall 0 1`:
     of `θ` holds because `θ ∘ ι ∘ σ` lies between two functions positive
     on the open ball, and `θ` is the model level near the sphere, where
     `isJOrthogonallyAttached_model` carries over through `Φ`.
+    Refactor row 14d20a adds a hypothesis `0 < η` and one more
+    conclusion: for every `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+    `‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖`.
+    The interpolation is then 14d17a for this `Φ`, which is chosen
+    before `θ`, with `modelLevel k m ∘ Φ.symm` for `ψ`. That function
+    composed with `Φ` is `modelLevel k m` on the open set `Φ.source`, so
+    the two have the same derivative there. `dφ` does not vanish on the
+    sphere, since `dφ (d(ι ∘ σ) x x) = -2` there. For `k = 0`, `θ = φ`
+    and `t = 0`.
 
   `θ` is not below `φ`: near the sphere the two differ at second order,
   with either sign; see *Comparison with `φ`* below.
@@ -13534,6 +13570,18 @@ containing `ι '' closedBall 0 1`:
     (`isJOrthogonallyAttached_modelLevel_comp_symm` covers only
     `modelLevel k m`); 14d and 14e below read none.
 
+    Refactor row 14d20a changes this statement in three ways, for
+    *The differential near the sphere (row 14d20a)* below:
+    - a hypothesis `0 < η`, passed on to `exists_normalForm`. Among the
+      properties of `θ` that the statement keeps is its bound from 14d19
+      for this `η`;
+    - for `θ'`: for every `p ∈ Φ.source` there is `t ∈ Icc 0 1` with
+      `‖fderiv ℝ (θ' ∘ Φ) p - ((1 - t) • fderiv ℝ (θ ∘ Φ) p + t • fderiv ℝ Ψst p)‖ ≤ η * ‖fderiv ℝ (θ ∘ Φ) p‖`;
+    - the item on the points with `f x ≤ 0` becomes: there is `c > 0`
+      such that every `x` with `f x < c` has `f =ᶠ[𝓝 x] θ'`, or
+      `x ∈ Φ '' H γ` and `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`. The old item is
+      the case `f x ≤ 0`, and the proofs that use it take it that way.
+
     The choices are made in this order, each by the statement named:
     1. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
        for `O = univ`, `U` and `N = 8`, so that `Φ` has
@@ -13555,7 +13603,10 @@ containing `ι '' closedBall 0 1`:
        differentials agree there. `θ` has no critical point in `W₀`, so
        `θ'` has none in `W₁`. `θ'` is smooth on `Φ.target` and equal to
        `θ` near every point off `W₁ ⊆ Φ.target`, so it is smooth on
-       `M`.
+       `M`. With 14d20a, the step uses 14d17a for the same data, this
+       `Φ` and `η`: `θ` has no critical point on the sphere, and
+       `(1 + Ψst) ∘ Φ.symm ∘ Φ = 1 + Ψst` on `Φ.source`, whose derivative
+       is `fderiv ℝ Ψst`.
     3. `γ₀` by `exists_modelSurround_comp_modelChart_symm` for `Φ`.
     4. `ε ∈ Ioo 0 γ₀` with
        `Φ '' {p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2} ⊆ V₁`.
@@ -13660,6 +13711,82 @@ containing `ι '' closedBall 0 1`:
   `q` at least `64 * t` in every transverse direction, a bound that
   `J`-convexity of `∂W` does not give even in the `y` directions; this
   design does not say whether such a correction exists.
+
+- **The differential near the sphere (rows 14d17a and 14d20a).** Design
+  issue 19h (#13809) takes a smoothed maximum of the Stein germ `φ̂` with
+  `A * ψ + c`. It has to rule out critical points of that maximum where
+  the two functions are close. Such a point is one where `df` is a
+  nonpositive multiple of `dφ̂`. The sphere itself lies in the interior
+  of `Φ '' H γ`, since on `modelDisc k m` of the unit sphere `s = 1` and
+  `t = 0`, and there 14d20 gives `f = (1 + Ψ) ∘ Φ.symm`. Only off
+  `Φ '' H γ` is `f`, in that band, equal to `θ` or `θ'`.
+  On the sphere, `φ`, `modelLevel k m ∘ Φ.symm`, `(1 + Ψst) ∘ Φ.symm` and
+  `φ̂` all have the same differential, which is not zero. So off
+  `Φ '' H γ` it suffices that `df` stays near a convex combination of the
+  first three. 14d17,
+  14d19 and 14d20 do not say this. The rows here add it, in the
+  coordinates of `Φ`, in which 14d20 and 14f already read everything near
+  the sphere. A norm on the tangent spaces of `M` is not needed: the bound
+  is between derivatives of functions on `V`.
+  - *What the two bounds give.* Write `φ₁ = φ ∘ Φ`, `θ₁ = θ ∘ Φ` and
+    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, `dθ₁` is
+    `(1 - t₀) dφ₁ + t₀ d(modelLevel k m)` up to `η ‖dφ₁‖`. By 14d20,
+    `dθ₁'` is `(1 - t₁) dθ₁ + t₁ dΨst` up to `η ‖dθ₁‖`. So `dθ₁'` is a
+    convex combination of `dφ₁`, `d(modelLevel k m)` and `dΨst`, up to
+    `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of these three
+    lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
+    Then `‖dθ₁ p - v‖ ≤ (κ + η (1 + κ)) ‖v‖`, and
+    `‖dθ₁' p - v‖ ≤ (κ + η (1 + κ) + η (1 + κ) (1 + η)) ‖v‖`. For
+    `κ, η ≤ 1 / 8` this is less than `‖v‖`. A nonpositive multiple
+    `-λ • v`, `0 ≤ λ`, has distance `(1 + λ) ‖v‖ ≥ ‖v‖` from `v`, so
+    neither `dθ₁` nor `dθ₁'` is one. As `dΦ p` is invertible, the same holds for `dθ`,
+    `dθ'` and `dφ̂` at `Φ p`. Since the four differentials agree on the
+    sphere and `v ≠ 0` there, the condition on `κ` holds on a
+    neighbourhood of the sphere that depends on `φ`, `Φ` and `φ̂` alone.
+    On `Φ '' H γ` the bounds say nothing, as `f = (1 + Ψ) ∘ Φ.symm`
+    there. Where `s ≤ 4` and `t < t₀`, 14d8
+    (`exists_modelSurround_comp_modelChart_symm`) gives `Ψ = e ∘ Ψst`
+    with `e' > 0`, so `dΨ p = e' (Ψst p) • dΨst p` is a positive multiple of
+    `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
+    nonpositive multiple of `v`, and neither is a positive multiple of
+    it; so the same condition on `κ` covers these points. The rest of
+    `H γ`, and whether the band reaches points with `t₀ ≤ t`, is left to
+    #13875, which already asks whether `Ψ = e ∘ Ψst` holds on all of
+    `H γ` near the core.
+    Row 19h therefore needs `W₀ ∪ W₁` inside the neighbourhood where the
+    condition on `κ` holds, so `U`
+    must be chosen after `Φ`. That reordering is for #13875, whose form
+    of row 14f is to take over the two bounds and the level `c`
+    below. `η = 1 / 8` is fixed before everything else.
+  - *Step 7 of 14d20.* The convex combination there adds no error near
+    the level `0`, so no third bound is needed. Off `Φ '' H γ`, `f`
+    differs from `θ'` only on
+    `Q = Φ '' {p ∈ H γ' | s p ≤ (1 - ε) ^ 2 ∧ p ∉ interior (H γ)}`, which
+    is compact. On `Q`, `f` is positive: by the third check of 14d20,
+    with `Ψ = Ψst` on the boundary of `H γ` by continuity. So `f ≥ c` on
+    `Q` for some `c > 0` (`c = 1` if `Q` is empty). Every other point
+    `x` with `f x < c` is of one of three kinds:
+    - in `Φ '' H γ`, where `f = (1 + Ψ) ∘ Φ.symm` near `x`, as `β = 1`
+      near `H γ`;
+    - in `Φ '' (H γ' \ H γ)` with `(1 - ε) ^ 2 < s`, where a neighbourhood
+      misses `Φ '' H γ` and lies in `V₁` (step 4), so `f = θ'` near `x`;
+    - off `Φ` of the support of `β`, where `f = θ'` near `x`, since that
+      support is compact in `Φ.source`.
+
+    So the item of 14d20 on the points of `{f ≤ 0}` holds on
+    `{f < c}`. The band of 19h lies in `{f < c}` once `A` is large.
+  - *Relative forms.* The bounds compare `θ` and `θ'` only with the
+    functions that they interpolate, and 19h compares those with `φ̂`
+    itself. So 14d19 and 14d20 need no forms relative to the Stein germ,
+    which answers the note of the review of #13806. No open issue of
+    row 14 gains a blocker.
+  - *New form or change.* 14d17 keeps its statement, and 14d17a is a new
+    theorem beside it, since its hypotheses ask for a chart `Φ` around
+    `ι '' K`. 14d19 and 14d20 change their statements (refactor row
+    14d20a), because an `η` and a bound added beside them would repeat
+    their proofs. The refactor updates every use: 14d20 calls 14d19, and
+    14f (`Surround/NearDisc.lean`) calls 14d20 with some `η`, such as
+    `1`, and takes the old item from the case `f x ≤ 0 < c`.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
   `IsJOrthogonallyAttached.exists_surround`, a weaker form of
@@ -17746,6 +17873,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d18 | Radial reparametrization and frames adapted to the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14b, 14d9 | 300 |
 | 14d19 | The normal form of $\varphi$ near the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14d13, 14d15, 14d17, 14d18 | 300 |
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
+| 14d17a | The differential of the interpolation along a totally real submanifold, read through a chart | `JConvex/Interpolation.lean` | 14d17 | 200 |
+| 14d20a | Refactor: the differential near the attaching sphere, carried through 14d19 and 14d20 | `JConvex/Surround/NormalForm.lean`, `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d17a, 14d20, 14f | 200 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14f | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
