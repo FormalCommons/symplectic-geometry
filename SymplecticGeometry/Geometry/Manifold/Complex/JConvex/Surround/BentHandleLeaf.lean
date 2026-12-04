@@ -65,8 +65,8 @@ The leaf over `s`, `T s = bentHandleLeaf γ (√s) ^ 2`, and its level function:
 * `SymplecticGeometry.contDiff_bentHandleLeaf_sqrt_sq`: `T` is smooth on all of `ℝ`, as it is
   constant for `s ≤ 1` (`SymplecticGeometry.bentHandleLeaf_sqrt_sq_of_le_one`), and its first
   two derivatives vanish for `s < 1` (`SymplecticGeometry.deriv_bentHandleLeaf_sqrt_sq_of_lt_one`,
-  `SymplecticGeometry.iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one`), and monotone
-  (`SymplecticGeometry.monotone_bentHandleLeaf_sqrt_sq`);
+  `SymplecticGeometry.iteratedDeriv_two_bentHandleLeaf_sqrt_sq_of_lt_one`);
+* `SymplecticGeometry.monotone_bentHandleLeaf_sqrt_sq`: `T` is monotone;
 * `SymplecticGeometry.exists_bentHandleLeaf_sqrt_sq_deriv_bounds`: an absolute `A` with
   `|T' s| ≤ 2` and `s |T'' s| ≤ A / γ²` where `s ≥ 0` and `T s ≤ γ²`, from the bounds on `σ'`
   and on `σ σ''`;

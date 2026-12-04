@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviFo
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.OrderIso
 import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.SpecialFunctions.ConstAddMulExp
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NormalForm
@@ -96,8 +97,14 @@ it is nonpositive on the real part `ι₀ (π₀ p)` of `p`
 (`SymplecticGeometry.fderiv_bentSurroundMax_apply_modelDisc_modelDiscProj_nonpos`), and, for
 positive `g₀'`, positive on `p - ι₀ (π₀ p)` where `s ≤ 1` and `t > 0`
 (`SymplecticGeometry.fderiv_bentSurroundMax_apply_sub_modelDisc_modelDiscProj_pos`), as `ds` and
-`dt` take the values `(2 s, 0)` and `(0, 2 t)` on these two vectors and the smoothed maximum has
-weights in `[0, 1]`.
+`dt` take the values `(2 s, 0)` and `(0, 2 t)` on these two vectors. They follow from two
+signs of the function `H` of the shape plane with `bentSurroundMax = H ∘ shape`: its differential
+is nonpositive on `(1, 0)`
+(`SymplecticGeometry.fderiv_smoothedMax_bentSurroundLevel_apply_one_zero_nonpos`) and positive
+on `(0, 1)` where `s ≤ 1`
+(`SymplecticGeometry.fderiv_smoothedMax_bentSurroundLevel_apply_zero_one_pos`), as the smoothed
+maximum has weights in `[0, 1]`; `H` is differentiable by
+`SymplecticGeometry.differentiable_smoothedMax_bentSurroundLevel`.
 
 The last part reads all this on a complex manifold `M` through a partial diffeomorphism `Φ`
 from `ℂᵏ × ℂᵐ` that is holomorphic to high order along the core. Near the leaf, a convex function
@@ -403,8 +410,9 @@ theorem bentSurroundMax_eq (γ : ℝ) (g₀ : ℝ → ℝ) :
 and `ℓ = bentSurroundLevel γ`. -/
 theorem bentSurroundMax_eq_comp_shape (γ : ℝ) (g₀ : ℝ → ℝ) :
     bentSurroundMax k m γ g₀ = (fun q : ℝ × ℝ ↦
-      smoothedMax 1 (64 * q.2 - 1 * q.1) (g₀ (bentSurroundLevel γ q))) ∘ shape :=
-  funext fun _ ↦ by simp only [Function.comp_apply, bentSurroundMax_def, modelHandle_def]
+      smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q))) ∘ shape :=
+  funext fun _ ↦ by
+    simp only [Function.comp_apply, bentSurroundMax_def, modelHandle_def, one_mul]
 
 /-- **The smoothed maximum inside the bent hypersurface is smooth**, for `γ ∈ (0, 1 / 100]` and
 smooth `g₀`. -/
@@ -616,6 +624,47 @@ theorem differentiable_bentSurroundMax (hγ : γ ∈ Ioc 0 (1 / 100)) (hg₀ : D
   exact ((contDiff_modelHandle (n := 1) 1 64).differentiable one_ne_zero).smoothedMax
     (hg₀.comp (((contDiff_bentSurroundLevel hγ).comp contDiff_shape).differentiable (by simp))) 1
 
+/-- **The smoothed maximum inside the bent hypersurface does not increase in `s`, in the shape
+plane.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with `0 ≤ g₀'` everywhere, the
+differential of `H (s, t) = smoothedMax 1 (64 t - s) (g₀ (bentSurroundLevel γ (s, t)))` at every
+`q` is nonpositive on `(1, 0)`. -/
+theorem fderiv_smoothedMax_bentSurroundLevel_apply_one_zero_nonpos (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 ≤ deriv g₀ y) (q : ℝ × ℝ) :
+    fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q))) q
+      (1, 0) ≤ 0 := by
+  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q).hasFDerivAt
+  refine fderiv_smoothedMax_apply_nonpos
+    (((hasFDerivAt_snd (𝕜 := ℝ) (p := q)).const_mul 64).sub (hasFDerivAt_fst (𝕜 := ℝ) (p := q)))
+    ((hg₀ _).hasDerivAt.comp_hasFDerivAt q hL) ?_ ?_
+  · simp
+  · simpa only [smul_apply, smul_eq_mul] using mul_nonpos_of_nonneg_of_nonpos (hg₀' _)
+      (fderiv_bentSurroundLevel_apply_one_zero_nonpos hγ q)
+
+/-- **The smoothed maximum inside the bent hypersurface increases in `t` where `s ≤ 1`, in the
+shape plane.** For `γ ∈ (0, 1 / 100]`, `g₀` differentiable with `0 < g₀'` everywhere, and `q`
+with `q.1 ≤ 1`, the differential of
+`H (s, t) = smoothedMax 1 (64 t - s) (g₀ (bentSurroundLevel γ (s, t)))` at `q` is positive on
+`(0, 1)`. -/
+theorem fderiv_smoothedMax_bentSurroundLevel_apply_zero_one_pos (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 < deriv g₀ y) {q : ℝ × ℝ} (hq : q.1 ≤ 1) :
+    0 < fderiv ℝ (fun q : ℝ × ℝ ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q)))
+      q (0, 1) := by
+  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) q).hasFDerivAt
+  refine fderiv_smoothedMax_apply_pos
+    (((hasFDerivAt_snd (𝕜 := ℝ) (p := q)).const_mul 64).sub (hasFDerivAt_fst (𝕜 := ℝ) (p := q)))
+    ((hg₀ _).hasDerivAt.comp_hasFDerivAt q hL) ?_ ?_
+  · simp
+  · simpa only [smul_apply, smul_eq_mul] using mul_pos (hg₀' _)
+      (one_pos.trans_le (one_le_fderiv_bentSurroundLevel_apply_zero_one hγ hq))
+
+/-- The function of the shape plane whose composite with `shape` is `bentSurroundMax k m γ g₀`
+is differentiable, for `γ ∈ (0, 1 / 100]` and differentiable `g₀`. -/
+theorem differentiable_smoothedMax_bentSurroundLevel (hγ : γ ∈ Ioc 0 (1 / 100))
+    (hg₀ : Differentiable ℝ g₀) :
+    Differentiable ℝ fun q : ℝ × ℝ ↦ smoothedMax 1 (64 * q.2 - q.1) (g₀ (bentSurroundLevel γ q)) :=
+  ((differentiable_snd.const_mul 64).sub differentiable_fst).smoothedMax
+    (hg₀.comp ((contDiff_bentSurroundLevel hγ).differentiable (by simp))) 1
+
 /-- **The smoothed maximum inside the bent hypersurface does not increase along the real
 part.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with `0 ≤ g₀'` everywhere, the
 differential of `bentSurroundMax k m γ g₀` at every `p` is nonpositive on the real part
@@ -624,25 +673,14 @@ theorem fderiv_bentSurroundMax_apply_modelDisc_modelDiscProj_nonpos (hγ : γ �
     (hg₀ : Differentiable ℝ g₀) (hg₀' : ∀ y, 0 ≤ deriv g₀ y)
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     fderiv ℝ (bentSurroundMax k m γ g₀) p (modelDisc k m (modelDiscProj k m p)) ≤ 0 := by
-  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) (shape p)).hasFDerivAt
-  have hf : HasFDerivAt (fun q : ℝ × ℝ ↦ 64 * q.2 - 1 * q.1) _ (shape p) :=
-    ((hasFDerivAt_snd (𝕜 := ℝ) (p := shape p)).const_mul 64).sub
-      ((hasFDerivAt_fst (𝕜 := ℝ) (p := shape p)).const_mul 1)
-  have hg : HasFDerivAt (fun q ↦ g₀ (bentSurroundLevel γ q)) _ (shape p) :=
-    (hg₀ _).hasDerivAt.comp_hasFDerivAt (shape p) hL
   rw [bentSurroundMax_eq_comp_shape,
-    fderiv_comp_shape_apply (hf.differentiableAt.smoothedMax hg.differentiableAt 1),
-    fderiv_shape_apply_modelDisc_modelDiscProj]
+    fderiv_comp_shape_apply (differentiable_smoothedMax_bentSurroundLevel hγ hg₀ _),
+    fderiv_shape_apply_modelDisc_modelDiscProj,
+    show ((2 * (shape p).1, 0) : ℝ × ℝ) = (2 * (shape p).1) • ((1, 0) : ℝ × ℝ) by simp,
+    map_smul, smul_eq_mul]
   have hs : 0 ≤ (shape p).1 := shape_fst_nonneg p
-  refine (fderiv_smoothedMax_apply_le_max hf hg _).trans (max_le ?_ ?_)
-  · simp only [sub_apply, smul_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
-    linarith
-  · have h := fderiv_bentSurroundLevel_apply_one_zero_nonpos hγ (shape p)
-    rw [show ((2 * (shape p).1, 0) : ℝ × ℝ) = (2 * (shape p).1) • ((1, 0) : ℝ × ℝ) by simp,
-      smul_apply, map_smul, smul_eq_mul, smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (hg₀' _)
-      (mul_nonpos_of_nonneg_of_nonpos (by positivity) h)
+  exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+    (fderiv_smoothedMax_bentSurroundLevel_apply_one_zero_nonpos hγ hg₀ hg₀' _)
 
 /-- **The smoothed maximum inside the bent hypersurface increases off the real part where
 `s ≤ 1`.** For `γ ∈ (0, 1 / 100]`, `g₀` differentiable with `0 < g₀'` everywhere, and `p` with
@@ -653,23 +691,13 @@ theorem fderiv_bentSurroundMax_apply_sub_modelDisc_modelDiscProj_pos (hγ : γ �
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 ≤ 1)
     (ht : 0 < (shape p).2) :
     0 < fderiv ℝ (bentSurroundMax k m γ g₀) p (p - modelDisc k m (modelDiscProj k m p)) := by
-  have hL := ((contDiff_bentSurroundLevel hγ).differentiable (by simp) (shape p)).hasFDerivAt
-  have hf : HasFDerivAt (fun q : ℝ × ℝ ↦ 64 * q.2 - 1 * q.1) _ (shape p) :=
-    ((hasFDerivAt_snd (𝕜 := ℝ) (p := shape p)).const_mul 64).sub
-      ((hasFDerivAt_fst (𝕜 := ℝ) (p := shape p)).const_mul 1)
-  have hg : HasFDerivAt (fun q ↦ g₀ (bentSurroundLevel γ q)) _ (shape p) :=
-    (hg₀ _).hasDerivAt.comp_hasFDerivAt (shape p) hL
   rw [bentSurroundMax_eq_comp_shape,
-    fderiv_comp_shape_apply (hf.differentiableAt.smoothedMax hg.differentiableAt 1),
-    fderiv_shape_apply_sub_modelDisc_modelDiscProj]
-  refine fderiv_smoothedMax_apply_pos hf hg ?_ ?_
-  · simp only [sub_apply, smul_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
-    linarith
-  · have h := one_le_fderiv_bentSurroundLevel_apply_zero_one hγ hs
-    rw [show ((0, 2 * (shape p).2) : ℝ × ℝ) = (2 * (shape p).2) • ((0, 1) : ℝ × ℝ) by simp,
-      smul_apply, map_smul, smul_eq_mul, smul_eq_mul]
-    exact mul_pos (hg₀' _) (mul_pos (by positivity) (one_pos.trans_le h))
+    fderiv_comp_shape_apply (differentiable_smoothedMax_bentSurroundLevel hγ hg₀ _),
+    fderiv_shape_apply_sub_modelDisc_modelDiscProj,
+    show ((0, 2 * (shape p).2) : ℝ × ℝ) = (2 * (shape p).2) • ((0, 1) : ℝ × ℝ) by simp,
+    map_smul, smul_eq_mul]
+  exact mul_pos (by positivity)
+    (fderiv_smoothedMax_bentSurroundLevel_apply_zero_one_pos hγ hg₀ hg₀' hs)
 
 /-- **The smoothed maximum inside the bent hypersurface has no critical point where the function
 inside the bent hypersurface vanishes.** For `γ ∈ (0, 1 / 100]` and `g₀` differentiable with
@@ -924,9 +952,9 @@ theorem exists_modelSurround_comp_modelChart_symm [FiniteDimensional ℂ E]
   have hes'' : ∀ y, deriv e.symm y ≠ 0 := fun y ↦ (hes' y).ne'
   have hdΨ (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
       fderiv ℝ (⇑e.symm ∘ F) p v = deriv e.symm (F p) * fderiv ℝ F p v := by
-    rw [((hes.differentiable (by simp) _).hasDerivAt.comp_hasFDerivAt p
-      (differentiable_bentSurroundMax hγ' hg₀D p).hasFDerivAt).fderiv]
-    simp [hFdef]
+    rw [fderiv_scalar_comp (hes.differentiable (by simp) _)
+      (differentiable_bentSurroundMax hγ' hg₀D p), ContinuousLinearMap.smulRight_apply,
+      smul_eq_mul, mul_comm]
   refine ⟨⇑e.symm ∘ F, e, hes.comp (contDiff_bentSurroundMax hγ' hg₀s), hed,
     fun y ↦ one_pos.trans_le (h1 y), h2, fun p ht hs hp ↦ ?_,
     fun p hs hp ↦ symm_bentSurroundMax_eq_modelHandle hγ' hg₀m.monotone hg₀τ he hs hp,
