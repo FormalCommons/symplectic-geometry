@@ -833,12 +833,12 @@ structure NormalFormChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (F
   frame_comp_mfderiv_modelDisc (x) : (frame x).comp (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k))
       𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelDisc k m) x) =
     mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ reparam) x
-  mvfderiv_frame_zero_prod (x) : ‖x‖ = 1 →
+  mvfderiv_frame_zero_prod_eq_zero (x) : ‖x‖ = 1 →
     ∀ w, mvfderiv 𝓘(ℝ, E) φ ((ι ∘ reparam) x) (frame x (0, w)) = 0
   /-- The chart `Φ` along `ι ∘ σ`. -/
   chart : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
     𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞
-  target_chart_subset : chart.target ⊆ O
+  chart_target_subset : chart.target ⊆ O
   chart_modelDisc (x) : chart (modelDisc k m x) = (ι ∘ reparam) x
   mfderiv_chart_modelDisc (x) : mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
     𝓘(ℝ, E) chart (modelDisc k m x) = frame x
@@ -847,6 +847,12 @@ structure NormalFormChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (F
     mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) chart 0 (0, w) ∈ C
   fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
     fderiv ℝ (φ ∘ chart) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)
+
+/-- The radial reparametrization of the normal form fixes every point of the unit sphere. -/
+theorem NormalFormChart.reparam_eq_self {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
+    {C : Submodule ℂ E} {O : Set M} {N : ℕ} (D : NormalFormChart E m φ ι C O N)
+    {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.reparam x = x := by
+  rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
 
 /-- **The interpolated level of the normal form in an open set.** Given the chart `D` of the
 normal form, an open set `U` and `η`, this bundles the data of
@@ -1119,9 +1125,9 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
             isInvertible_frame := hAinv
             frame_I_smul := hAI
             frame_comp_mfderiv_modelDisc := hAd
-            mvfderiv_frame_zero_prod := hA0
+            mvfderiv_frame_zero_prod_eq_zero := hA0
             chart := Φ
-            target_chart_subset := htgt
+            chart_target_subset := htgt
             chart_modelDisc := hval
             mfderiv_chart_modelDisc := hd
             isHolomorphicToOrderAlongCore_chart := hΦ

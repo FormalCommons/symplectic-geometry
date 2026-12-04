@@ -781,10 +781,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- come before `U`, which only the later steps use.
   obtain ⟨D, hU'⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
-  have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : D.reparam x = x := by
-    rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
   refine ⟨D.radialFactor, D.reparam, D.chart, D.contDiff_radialFactor, D.radialFactor_pos,
-    D.radialFactor_eventuallyEq_one, D.reparam_apply, D.norm_reparam_lt_one_iff, hσs,
+    D.radialFactor_eventuallyEq_one, D.reparam_apply, D.norm_reparam_lt_one_iff,
+    fun _ ↦ D.reparam_eq_self,
     D.isJOrthogonallyAttached, D.chart_modelDisc, D.isHolomorphicToOrderAlongCore_chart,
     D.mfderiv_chart_zero_zero_prod_mem, D.fderiv_comp_chart_modelDisc,
     fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
@@ -793,9 +792,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
   have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
     D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
-      fun x hx ↦ hσs x (by simpa using hx)
+      fun _ hx ↦ D.reparam_eq_self (by simpa using hx)
   have hsph : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
-    image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
+    image_congr fun _ hx ↦ congrArg ι (D.reparam_eq_self (by simpa using hx))
   -- Step 2: the second interpolation `θ'`.
   obtain ⟨V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η⟩ :=
     exists_interpolate_const_add_modelHandle_comp_symm (N := 8)
