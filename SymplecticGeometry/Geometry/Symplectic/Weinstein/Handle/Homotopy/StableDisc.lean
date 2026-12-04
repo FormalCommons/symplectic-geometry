@@ -41,12 +41,12 @@ there is a Weinstein homotopy `(ω, Xt t, ft t)` with fixed form from `(ω, X, f
 compact subset of `U` and near any given compact subset of `N`, that ends equal to `(X', f')`
 near `Δ`, and whose functions keep their values on that compact set in the `ε`-thickening of
 `f '' Δ` and keep the regular values of `f` outside it. Every function of the homotopy has the
-critical points of `f`.
+same critical points as `f`.
 
 This is the case of Proposition 12.14 of [CieliebakEliashberg2012] in which the local structure
 already has the form `ω`, so that no Moser step is needed. For a local form `ω'` on `U`, the file
-also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of `ι '' sphere 0 1`, `p`
-and any given closed subset of `N`, that pulls `ω'` back to `ω` near `Δ` and keeps the field
+also gives that step: a diffeotopy `χ`, fixing `Δ` and a neighbourhood of any given closed
+subset of `N`, that pulls `ω'` back to `ω` near `Δ` and keeps the field
 equal to `X` along `Δ`. Finally, it pulls a whole local structure `(ω', X', f')` back along that
 diffeotopy, to one with the form `ω` near `Δ` that meets the hypotheses of the first result.
 
@@ -94,8 +94,8 @@ the field of the end of step 1, which is gradient-like for `f` as well, so they 
 points of `f` (`SymplecticGeometry.IsGradientLike.eq_zero_iff`).
 
 The Moser step applies `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq` on
-the manifold `U`, with the disc as the compact set and `L ∪ ι '' sphere 0 1 ∪ {p}`, for the given
-closed `L ⊆ N`, as the closed set around which the forms agree, and extends the diffeotopy of `U`
+the manifold `U`, with the disc as the compact set and the given closed `L ⊆ N` as the closed set
+around which the forms agree, and extends the diffeotopy of `U`
 to `M` by the identity (`TauCeti.Diffeotopy.exists_extend_of_isCompact`). Its time slices are
 the identity on the disc, so they fix `X` along it
 (`SymplecticGeometry.IsWeinsteinStructure.mpullback_apply_eq_of_forall_image_closedBall_eq`,
@@ -258,11 +258,10 @@ whose disc `Δ = ι '' closedBall 0 1` lies in an open set `U`. Let `ω'` be a c
 with the same pullback as `ω|U` along a smooth embedding `g` into `U` whose image contains `Δ`
 (in practice `ι` on a ball of radius greater than `1`), such that every form
 `ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the points of `Δ`, and such that
-`ω' = ω|U` on an open set `N ⊆ U` containing `ι '' sphere 0 1` and `p`. Let `L ⊆ N` be closed
-and `V ⊇ Δ` open.
+`ω' = ω|U` on an open set `N ⊆ U`. Let `L ⊆ N` be closed and `V ⊇ Δ` open.
 
 Then there are a diffeotopy `Ψ` of `U` and its extension `χ` to `M` (`χ_t` restricts to `Ψ_t` on
-`U`), and an open `N' ⊆ N` containing `L`, `ι '' sphere 0 1` and `p`, such that `χ` fixes every
+`U`), and an open `N' ⊆ N` containing `L`, such that `χ` fixes every
 point outside a compact subset of `U ∩ V`, every point of `Δ` and every point of `N'` at all times,
 `Ψ_1^* ω' = ω|U` near `Δ`, and for every field `Y'` equal to `X` at the points of `Δ` and every
 time `t`, the pullback `χ_t^* Y'` equals `X` at the points of `Δ`. Since `χ_t` fixes `Δ`, a
@@ -289,14 +288,13 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
     {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U)
     (hωN : ∀ x : U, (x : M) ∈ N →
       ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x)
-    (hSN : ι '' sphere 0 1 ⊆ N) (hpN : p ∈ N) {L : Set M} (hL : IsClosed L) (hLN : L ⊆ N)
+    {L : Set M} (hL : IsClosed L) (hLN : L ⊆ N)
     {V : Set M} (hV : IsOpen V) (hΔV : ι '' closedBall 0 1 ⊆ V) :
     ∃ (Ψ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) U) (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M),
       (∀ t (x : U), χ (t, x) = Ψ (t, x)) ∧
       (∃ C ⊆ (U : Set M) ∩ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, χ (t, x) = x) ∧
       (∀ t, ∀ x ∈ ι '' closedBall 0 1, χ (t, x) = x) ∧
-      (∃ N' : Set M, IsOpen N' ∧ L ⊆ N' ∧ ι '' sphere 0 1 ⊆ N' ∧ p ∈ N' ∧ N' ⊆ N ∧
-        ∀ t, ∀ x ∈ N', χ (t, x) = x) ∧
+      (∃ N' : Set M, IsOpen N' ∧ L ⊆ N' ∧ N' ⊆ N ∧ ∀ t, ∀ x ∈ N', χ (t, x) = x) ∧
       (∀ᶠ x in 𝓝ˢ (Subtype.val ⁻¹' (ι '' closedBall 0 1) : Set U),
         (SmoothForm.mpullback (Ψ.timeSlice 1) (Ψ.timeSlice 1).contMDiff ω').val x =
           (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x) ∧
@@ -314,13 +312,9 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
   have hKg : K ⊆ range g := fun x hx ↦ by
     obtain ⟨y, ⟨q, hqy⟩, hyx⟩ := hΔg hx
     exact ⟨q, hqy.trans (Subtype.ext hyx)⟩
-  set L₀ : Set U := Subtype.val ⁻¹' (L ∪ ι '' sphere 0 1 ∪ {p})
-  have hL₀ : IsClosed L₀ :=
-    ((hL.union ((isCompact_sphere (0 : F) 1).image hι.isEmbedding.continuous).isClosed).union
-      isClosed_singleton).preimage continuous_subtypeVal
-  have hLO : L₀ ⊆ Subtype.val ⁻¹' N := by
-    rintro x ((hx | hx) | hx)
-    exacts [hLN hx, hSN hx, show (x : M) ∈ N from (mem_singleton_iff.1 hx).symm ▸ hpN]
+  set L₀ : Set U := Subtype.val ⁻¹' L
+  have hL₀ : IsClosed L₀ := hL.preimage continuous_subtypeVal
+  have hLO : L₀ ⊆ Subtype.val ⁻¹' N := fun _ hx ↦ hLN hx
   -- The Moser diffeotopy on `U`, and its extension to `M`.
   obtain ⟨Ψ, O', hO', hLO', hO'N, ⟨C, hCV, hC, hΨC⟩, hΨK, hΨO', hΨω⟩ :=
     g.exists_diffeotopy_fix_eventually_mpullback_eq
@@ -336,12 +330,9 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
   have hχN' (t : unitInterval) (x : M) (hx : x ∈ N') : χ (t, x) = x := by
     obtain ⟨x, hx, rfl⟩ := hx
     rw [hχΨ, hΨO' t x hx]
-  have hLN' : L ⊆ N' := fun x hx ↦ ⟨⟨x, hNU (hLN hx)⟩, hLO' (.inl (.inl hx)), rfl⟩
-  have hSN' : ι '' sphere 0 1 ⊆ N' := fun x hx ↦
-    ⟨⟨x, hNU (hSN hx)⟩, hLO' (.inl (.inr hx)), rfl⟩
+  have hLN' : L ⊆ N' := fun x hx ↦ ⟨⟨x, hNU (hLN hx)⟩, hLO' hx, rfl⟩
   refine ⟨Ψ, χ, hχΨ, ⟨Subtype.val '' C, ?_, hC.image continuous_subtypeVal, hχC⟩, hχΔ,
-    ⟨N', hN', hLN', hSN', ⟨⟨p, hNU hpN⟩, hLO' (.inr rfl), rfl⟩,
-      fun _ ⟨x, hx, h⟩ ↦ h ▸ hO'N hx, hχN'⟩,
+    ⟨N', hN', hLN', fun _ ⟨x, hx, h⟩ ↦ h ▸ hO'N hx, hχN'⟩,
     hΨω.mono fun x hx ↦ ?_, fun t Y' hY' ↦ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨x.property, hCV hx⟩
@@ -357,14 +348,14 @@ theorem exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet
 Liouville field of `ω'` on `U`, gradient-like for `f'` on the manifold `U`, `f'` smooth on `U`
 and `Y'` a field on `M` equal to `X'` on `U`. Suppose that `Y' = X` and `f' = f` at the points
 of `Δ`, that `ω' = ω|U`, `Y' = X`
-and `f' = f` on an open `N ⊆ U` containing `ι '' sphere 0 1` and `p`, that for some `1 < r'` with
+and `f' = f` on an open `N ⊆ U`, that for some `1 < r'` with
 `ι '' ball 0 r' ⊆ U` the pullbacks of `ω'` and `ω|U` along `ι` agree on `ball 0 r'`, and that
 every form `ω|U + s • (ω' - ω|U)`, `s ∈ [0, 1]`, is nondegenerate at the points of `Δ`. Let
 `L ⊆ N` be closed and `V ⊇ Δ` open.
 
 Then there are a diffeotopy `Ψ` of `U` and its extension `χ` to `M`, fixing every point outside a
 compact subset of `U ∩ V`, every point of `Δ` and every point of an open `N₁ ⊆ N` containing
-`L`, `ι '' sphere 0 1` and `p`, and an open `U₁` with `Δ ⊆ U₁ ⊆ U`, such that `Ψ_1^* ω' = ω|U` on
+`L`, and an open `U₁` with `Δ ⊆ U₁ ⊆ U`, such that `Ψ_1^* ω' = ω|U` on
 `U₁`, and the pullbacks `Y₁ = χ_1^* Y'` and `f₁ = f' ∘ χ_1` satisfy: `Y₁` restricts on `U₁` to a
 smooth Liouville field of `ω|U₁`; `f₁` is smooth on `U`; `Y₁` is gradient-like for `f₁` near each
 point of `U`; and `Y₁ = X`, `f₁ = f` at the points of `Δ` and of `N₁`. -/
@@ -383,7 +374,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     {f' : M → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) f' U)
     (hX'f' : IsGradientLike (fun x : U ↦ f' x) X')
     (hY'Δ : ∀ x ∈ ι '' closedBall 0 1, Y' x = X x) (hf'Δ : ∀ x ∈ ι '' closedBall 0 1, f' x = f x)
-    {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U) (hSN : ι '' sphere 0 1 ⊆ N) (hpN : p ∈ N)
+    {N : Set M} (hN : IsOpen N) (hNU : N ⊆ U)
     (hωN : ∀ x : U, (x : M) ∈ N →
       ω'.val x = (SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal ω).val x)
     (hY'N : ∀ x ∈ N, Y' x = X x) (hf'N : ∀ x ∈ N, f' x = f x)
@@ -405,7 +396,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
       (∀ t (x : U), χ (t, x) = Ψ (t, x)) ∧
       (∃ C ⊆ (U : Set M) ∩ V, IsCompact C ∧ ∀ t, ∀ x ∉ C, χ (t, x) = x) ∧
       (∀ t, ∀ x ∈ ι '' closedBall 0 1, χ (t, x) = x) ∧
-      ∃ N₁ : Set M, IsOpen N₁ ∧ L ⊆ N₁ ∧ ι '' sphere 0 1 ⊆ N₁ ∧ p ∈ N₁ ∧ N₁ ⊆ N ∧
+      ∃ N₁ : Set M, IsOpen N₁ ∧ L ⊆ N₁ ∧ N₁ ⊆ N ∧
         (∀ t, ∀ x ∈ N₁, χ (t, x) = x) ∧
       ∃ U₁ : Opens M, ι '' closedBall 0 1 ⊆ U₁ ∧ U₁ ≤ U ∧
         (∀ x : U, (x : M) ∈ U₁ →
@@ -449,9 +440,9 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
       mem_range_self _, ?_⟩
     rw [hg]
   -- The Moser diffeotopy.
-  obtain ⟨Ψ, χ, hχΨ, hC, hχΔ, ⟨N₁, hN₁, hLN₁, hSN₁, hpN₁, hN₁N, hχN₁⟩, hΨω, hχX⟩ :=
+  obtain ⟨Ψ, χ, hχΨ, hC, hχΔ, ⟨N₁, hN₁, hLN₁, hN₁N, hχN₁⟩, hΨω, hχX⟩ :=
     hW.exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet hp hk hι hr hιp hΔU hω' g
-      hgω hΔg hnd hN hNU hωN hSN hpN hL hLN hV hΔV
+      hgω hΔg hnd hN hNU hωN hL hLN hV hΔV
   set Ψ₁ := Ψ.timeSlice 1
   set χ₁ := χ.timeSlice 1
   have hχΨ₁ : Subtype.val ∘ Ψ₁ = χ₁ ∘ (Subtype.val : U → M) := funext fun x ↦ by
@@ -484,7 +475,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   have hL₁ := hL₂.mpullback_inclusion hU₁U (hX₂.of_le (by simp))
   rw [SmoothForm.mpullback_eq_of_forall_apply_eq _ fun x ↦ hU₁ω _ x.property,
     SmoothForm.mpullback_inclusion_mpullback_subtypeVal] at hL₁
-  refine ⟨Ψ, χ, hχΨ, hC, hχΔ, N₁, hN₁, hLN₁, hSN₁, hpN₁, hN₁N, hχN₁, U₁,
+  refine ⟨Ψ, χ, hχΨ, hC, hχΔ, N₁, hN₁, hLN₁, hN₁N, hχN₁, U₁,
     fun x hx ↦ Opens.mem_imageVal.2 ⟨hΔU hx, hKW hx⟩, hU₁U, hU₁ω, X₁, hX₁, hL₁,
     fun x hx ↦ hY₁ ⟨x, hU₁U hx⟩, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · exact hf'.comp χ₁.contMDiff.contMDiffOn fun x hx ↦ by
@@ -637,12 +628,13 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
       by_cases hxp : x = p
       · exact hxp ▸ hpB
       · exact absurd hxZ.1 (hW.notMem_criticalPoints_of_mem_stableSet (hΔp hx) hxp)⟩
-  obtain ⟨Ψ, χ, hχΨ, ⟨C₀, hC₀UV, hC₀, hχC₀⟩, hχΔ, N₁, hN₁, hLN₁, -, hpN₁, hN₁N, hχN₁, U₁,
+  obtain ⟨Ψ, χ, hχΨ, ⟨C₀, hC₀UV, hC₀, hχC₀⟩, hχΔ, N₁, hN₁, hLN₁, hN₁N, hχN₁, U₁,
       hΔU₁, hU₁U, hU₁ω, X₁, hX₁, hX₁ω, hY₁X₁, hf₁, hY₁f₁, hΔ₁, hN₁₁⟩ :=
     hW.exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_stableSet hp hk
-      hι hr hιp hω' hX' hX'ω' hY'X' hg' hX'g' hY'Δ hg'Δ hN hNU hSN hpN hωN hY'N hg'N hr' hιU hωι
+      hι hr hιp hω' hX' hX'ω' hY'X' hg' hX'g' hY'Δ hg'Δ hN hNU hωN hY'N hg'N hr' hιU hωι
       hnd (hL₀.isClosed.union (hZ.inter hB.isClosed)) (union_subset hL₀N
         (inter_subset_right.trans hBN)) hV hΔV
+  have hpN₁ : p ∈ N₁ := hLN₁ (.inl (.inr rfl))
   have hχZ (t : unitInterval) (x : M) (hx : x ∈ Z) : χ (t, x) = x := by
     by_cases hx₀ : x ∈ C₀
     · exact hχN₁ t x (hLN₁ (.inr ⟨hx, interior_subset (not_not.1 fun h ↦ (hC₀UV hx₀).2.2
