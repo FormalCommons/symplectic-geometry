@@ -39,6 +39,8 @@ in a holomorphic chart, where that structure is multiplication by `i`.
   the derivative there of `f` read in a chart of `M`.
 * `SymplecticGeometry.fderiv_extChartAt_comp_comp_I_smul`: the same for `f` after a
   complex-linear map.
+* `MDifferentiableAt.range_fderiv_chart_comp_eq_map`: the derivative of a map `f` read in a chart
+  `e` has as range the image under the derivative of `e` of the tangent image of `f`.
 * `SymplecticGeometry.mfderiv_chart_toEndomorphism_ofComplexManifold`: the real derivative of a
   holomorphic chart carries the complex structure of `M` to multiplication by `i`.
 * `SymplecticGeometry.mvfderiv_ofComplexManifold_eq_fderiv_comp_symm`: in a holomorphic chart
@@ -59,6 +61,23 @@ open Manifold
 namespace SymplecticGeometry
 
 open TauCeti ContinuousLinearMap
+
+/-- For a chart `e` of the real manifold `M` whose source contains `f x`, and a map `f`
+differentiable at `x`, the range of the derivative at `x` of `e ∘ f` is the image of the tangent
+image of `f` at `x` under the derivative of `e` at `f x`. -/
+theorem _root_.MDifferentiableAt.range_fderiv_chart_comp_eq_map
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+    [ChartedSpace E M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {f : F → M} {x : F}
+    (hx : f x ∈ e.source) (hf : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) f x) :
+    LinearMap.range (fderiv ℝ (e ∘ f) x).toLinearMap =
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) f x).toLinearMap).map
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (f x)).toLinearMap := by
+  rw [← LinearMap.range_comp]
+  congr 1
+  ext v
+  exact fderiv_comp_apply_eq_mfderiv (mdifferentiableAt_of_mem_maximalAtlas he hx) hf v
 
 variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
@@ -143,12 +162,14 @@ omit [IsManifold 𝓘(ℂ, E) 1 M] [IsManifold 𝓘(ℝ, E) 1 M] in
 manifold `M` carries the complex structure `J` of `M` to multiplication by `i` on `E`:
 `de (J w) = i • de w`. -/
 theorem mfderiv_chart_toEndomorphism_ofComplexManifold [IsManifold 𝓘(ℂ, E) ∞ M]
-    {e : OpenPartialHomeomorph M E} (he : e ∈ atlas E M) {y : M} (hy : y ∈ e.source)
-    (w : TangentSpace 𝓘(ℝ, E) y) :
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) 1 M) {y : M}
+    (hy : y ∈ e.source) (w : TangentSpace 𝓘(ℝ, E) y) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y ((ofComplexManifold E M).toEndomorphism y w) =
-      Complex.I • (show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y w) := by
-  have hJ := (mdifferentiableAt_atlas (I := 𝓘(ℂ, E)) he hy).mfderiv_ofComplexManifold_apply w
+      (Complex.I • ContinuousLinearMap.id ℝ E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y w) := by
+  have hJ := (mdifferentiableAt_of_mem_maximalAtlas he hy).mfderiv_ofComplexManifold_apply w
   simp only [toEndomorphism_ofComplexManifold] at hJ ⊢
+  -- `hJ` multiplies by `i` in the tangent space of `E` at `e y`, the goal in `E`: the two differ
+  -- only in that the tangent space is `E` by definition.
   exact hJ
 
 open scoped ContDiff TauCeti.ComplexManifold in
@@ -165,9 +186,6 @@ theorem mvfderiv_ofComplexManifold_eq_fderiv_comp_symm [IsManifold 𝓘(ℂ, E) 
       fderiv ℝ (k ∘ e.symm) (e y)
         ((Complex.I • ContinuousLinearMap.id ℝ E) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y w)) := by
   rw [mvfderiv_apply_eq_fderiv_comp_symm (IsManifold.subset_maximalAtlas (n := 1) he) hy,
-    mfderiv_chart_toEndomorphism_ofComplexManifold he hy]
-  -- Multiplication by `i` on the tangent space of `E` at `e y` and on `E` are the same map, but
-  -- the tangent space is `E` only by definition, so no lemma rewrites one into the other.
-  rfl
+    mfderiv_chart_toEndomorphism_ofComplexManifold (IsManifold.subset_maximalAtlas he) hy]
 
 end SymplecticGeometry
