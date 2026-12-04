@@ -39,9 +39,10 @@ namespace TauCeti
 
 section Measurable
 
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
-  [OpensMeasurableSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
-  [TopologicalSpace M] [ChartedSpace H M] [MeasurableSpace M] [BorelSpace M]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [MeasurableSpace E] [OpensMeasurableSpace E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [MeasurableSpace M] [BorelSpace M]
 
 /-- The inverse of the preferred chart at `x` is almost everywhere measurable for any measure on
 the model restricted to a measurable subset of the chart target. -/
