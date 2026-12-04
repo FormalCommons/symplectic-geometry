@@ -19,8 +19,7 @@ differentiating this identity gives `dψ ∘ df = L (·, 0) ∘ dφ` at every po
 `df` exactly when the `F`-component of `L⁻¹ (dψ v)` vanishes.
 
 The slice point `f (φ⁻¹ s)` over a coordinate `s` of `φ` is a `C^n` function of `s` on the target
-of `φ`. For an immersion of a normed space `E` and a map `Y : E → E` that is `C^m` on the source
-of `φ`, with `m + 1 ≤ n`, the reading `s ↦ dφ (Y (φ⁻¹ s))` of `Y` in `φ` is `C^m` there too.
+of `φ`.
 
 The proof of the derivative identity follows Tau Ceti's
 `Manifold.IsSubmersionAtOfComplement.mfderiv_extend_comp_mfderiv`, in
@@ -37,8 +36,6 @@ The proof of the derivative identity follows Tau Ceti's
   applied to a tangent vector.
 * `Manifold.IsImmersionAtOfComplement.contMDiffOn_comp_domChart_extend_symm`: the slice point over
   a coordinate of the domain chart depends smoothly on it.
-* `Manifold.IsImmersionAtOfComplement.contDiffOn_fderiv_domChart_extend_apply`: a smooth map
-  `E → E` read in the domain chart of an immersion of `E`.
 * `Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`: in these
   charts, the range of the derivative of an immersion is the zero set of the `F`-component.
 
@@ -164,35 +161,5 @@ theorem snd_equiv_symm_mfderiv_extend_eq_zero_iff (hn : n ≠ 0) {y : M}
     exact h.equiv.apply_symm_apply _
   · rintro ⟨w, rfl⟩
     rw [ContinuousLinearMap.coe_coe, h.equiv_symm_mfderiv_extend_mfderiv_apply hn hy]
-
-end Manifold.IsImmersionAtOfComplement
-
-/-! ### Immersions of a normed space -/
-
-namespace Manifold.IsImmersionAtOfComplement
-
-variable {f : E → N} {x : E} (h : IsImmersionAtOfComplement F 𝓘(𝕜, E) J n f x)
-include h
-
-/-- A vector field along the source of an immersion of a normed space `E`, read in the extended
-domain chart `φ`: if `Y : E → E` is `C^m` on the source of `φ` and `m + 1 ≤ n`, then
-`s ↦ dφ (Y (φ⁻¹ s))`, the derivative taken at `φ⁻¹ s`, is `C^m` on the target of `φ`. -/
-theorem contDiffOn_fderiv_domChart_extend_apply {m : WithTop ℕ∞} (hm : m + 1 ≤ n) {Y : E → E}
-    (hY : ContDiffOn 𝕜 m Y h.domChart.source) :
-    ContDiffOn 𝕜 m (fun s ↦ fderiv 𝕜 (h.domChart.extend 𝓘(𝕜, E))
-        ((h.domChart.extend 𝓘(𝕜, E)).symm s) (Y ((h.domChart.extend 𝓘(𝕜, E)).symm s)))
-      (h.domChart.extend 𝓘(𝕜, E)).target := by
-  have hmaps : MapsTo (h.domChart.extend 𝓘(𝕜, E)).symm (h.domChart.extend 𝓘(𝕜, E)).target
-      h.domChart.source := fun s hs ↦ by
-    simpa using (h.domChart.extend 𝓘(𝕜, E)).map_target hs
-  have hφ : ContDiffOn 𝕜 n (h.domChart.extend 𝓘(𝕜, E)) h.domChart.source :=
-    contMDiffOn_iff_contDiffOn.1 (h.domChart.contMDiffOn_extend h.domChart_mem_maximalAtlas)
-  have hφs : ContDiffOn 𝕜 m (h.domChart.extend 𝓘(𝕜, E)).symm
-      (h.domChart.extend 𝓘(𝕜, E)).target := by
-    rw [h.domChart.extend_target']
-    exact (contMDiffOn_iff_contDiffOn.1
-      (contMDiffOn_extend_symm h.domChart_mem_maximalAtlas)).of_le (le_self_add.trans hm)
-  exact ((hφ.fderiv_of_isOpen h.domChart.open_source hm).comp hφs hmaps).clm_apply
-    (hY.comp hφs hmaps)
 
 end Manifold.IsImmersionAtOfComplement
