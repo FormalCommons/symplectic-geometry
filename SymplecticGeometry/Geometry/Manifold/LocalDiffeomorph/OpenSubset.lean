@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -507,6 +508,58 @@ theorem exists_diffeomorph_ball_prod_ball {F₁ F₂ : Type*} [NormedAddCommGrou
     rw [← SetLike.mem_coe, hU, Set.mem_inter_iff, Set.mem_preimage, Opens.coe_mk]
   have hxU : x ∈ U := (hmem x).2 ⟨hx, by simp [h0]⟩
   exact ⟨U, hxU, Ψ, by rw [hΨ, h0], fun u ↦ ⟨((hmem u).1 u.property).1, hΨ u⟩⟩
+
+section CodRestrict
+
+variable (Φ : PartialDiffeomorph I J M N n) (V : Opens N) (hV : Nonempty V)
+
+/-- A partial diffeomorphism `Φ : M → N` read with values in a nonempty open subset `V` of `N`:
+`Φ` followed by the inverse of the inclusion of `V`. Its source is the part of the source of `Φ`
+that `Φ` maps into `V` (`PartialDiffeomorph.codRestrict_source`), and its target the part of the
+target of `Φ` in `V` (`PartialDiffeomorph.codRestrict_target`). -/
+noncomputable def codRestrict : PartialDiffeomorph I J M V n :=
+  Φ.trans (subtypeVal J n V hV).symm
+
+theorem codRestrict_def : Φ.codRestrict V hV = Φ.trans (subtypeVal J n V hV).symm :=
+  (rfl)
+
+@[simp]
+theorem codRestrict_source : (Φ.codRestrict V hV).source = Φ.source ∩ Φ ⁻¹' V := by
+  rw [codRestrict_def, trans_source, symm_toPartialEquiv]
+  simp
+
+@[simp]
+theorem codRestrict_target : (Φ.codRestrict V hV).target = Subtype.val ⁻¹' Φ.target := by
+  rw [codRestrict_def, trans_target, symm_toPartialEquiv]
+  simp
+
+/-- Where `Φ` takes its values in `V`, its restriction takes the same values. -/
+@[simp]
+theorem coe_codRestrict_apply {x : M} (hx : Φ x ∈ V) : (Φ.codRestrict V hV x : N) = Φ x := by
+  rw [codRestrict_def, coe_trans, Function.comp_apply]
+  exact congrArg Subtype.val (subtypeVal_symm_apply V hV hx)
+
+/-- The inverse of the restriction is the inverse of `Φ`. -/
+@[simp]
+theorem codRestrict_symm_apply (y : V) : (Φ.codRestrict V hV).symm y = Φ.symm y := by
+  rw [codRestrict_def, coe_trans_symm, Function.comp_apply]
+  exact congrArg Φ.symm (congrFun (coe_subtypeVal (I := J) (n := n) V hV) y)
+
+/-- At a point of its source, the restriction has the differential of `Φ`, the tangent spaces of
+`V` being those of `N`. -/
+theorem mfderiv_codRestrict_apply {x : M} (hx : x ∈ Φ.source ∩ Φ ⁻¹' V)
+    (v : TangentSpace I x) :
+    mfderiv I J (Φ.codRestrict V hV) x v = mfderiv I J Φ x v := by
+  have hev : (Subtype.val ∘ Φ.codRestrict V hV) =ᶠ[nhds x] Φ :=
+    Filter.eventuallyEq_of_mem
+      ((Φ.toOpenPartialHomeomorph.isOpen_inter_preimage V.isOpen).mem_nhds hx)
+      fun y hy ↦ Φ.coe_codRestrict_apply V hV hy.2
+  rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hev.mfderiv_eq]
+  -- The base points `(Subtype.val ∘ Φ.codRestrict V hV) x` and `Φ x` differ syntactically, so
+  -- `mfderiv_eq` inserts a cast between their tangent spaces, which is the identity of `F`.
+  rfl
+
+end CodRestrict
 
 end PartialDiffeomorph
 
