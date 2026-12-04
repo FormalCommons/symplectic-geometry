@@ -24,6 +24,8 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`.
 
 * `SymplecticGeometry.circleLieGenerator`: the velocity of `Circle.exp` at `0`, in the Lie algebra
   of `Circle`.
+* `SymplecticGeometry.circleLieGeneratorModel`: the same element, typed in
+  `EuclideanSpace ℝ (Fin 1)`, the model vector space of `𝓡 1`.
 
 ## Main results
 
@@ -73,14 +75,32 @@ corners `𝓡 1`, which is `GroupLieAlgebra (𝓡 1) Circle` by definition. The 
 applied to by `SmoothForm.mapCoeff` need a normed coefficient space, and the tangent space carries
 no norm, so the codomain is the model vector space. As the two types agree only after unfolding,
 Mathlib's `ContinuousLinearMap.toSpanSingleton_apply` does not rewrite these terms, and
-`toSpanSingleton_circleLieGenerator_apply` does. -/
+`toSpanSingleton_circleLieGenerator_apply` does. Its right side is stated with
+`circleLieGeneratorModel`, the generator typed in the model vector space, so that the scalar
+action there is that of `EuclideanSpace ℝ (Fin 1)`, and `simp` can go on with it. -/
+
+/-- The generator `circleLieGenerator` of the Lie algebra of `Circle`, as an element of
+`EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`. This is the
+same element, since `GroupLieAlgebra (𝓡 1) Circle` is that space by definition; only its type
+differs, so that scalar multiples of it and equations about them are read in the model vector
+space. -/
+abbrev circleLieGeneratorModel : EuclideanSpace ℝ (Fin 1) :=
+  circleLieGenerator
 
 /-- The map `r ↦ r ξ₀` from `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the
-model with corners `𝓡 1`, with `ξ₀ = circleLieGenerator`, sends `r` to `r • ξ₀`. -/
+model with corners `𝓡 1`, with `ξ₀ = circleLieGenerator`, sends `r` to `r • ξ₀`, a scalar
+multiple in the model vector space. -/
+@[simp]
 theorem toSpanSingleton_circleLieGenerator_apply (r : ℝ) :
     ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator r =
-      r • circleLieGenerator :=
+      r • circleLieGeneratorModel :=
   ContinuousLinearMap.toSpanSingleton_apply _ _ _
+
+/-- A scalar multiple of `circleLieGeneratorModel` in `EuclideanSpace ℝ (Fin 1)` is the same
+scalar multiple of `circleLieGenerator` in the Lie algebra `GroupLieAlgebra (𝓡 1) Circle`. -/
+theorem smul_circleLieGeneratorModel (r : ℝ) :
+    r • circleLieGeneratorModel = (r • circleLieGenerator : GroupLieAlgebra (𝓡 1) Circle) :=
+  rfl
 
 /-- The map `r ↦ r ξ₀` from `ℝ` to `EuclideanSpace ℝ (Fin 1)`, the model vector space of the
 model with corners `𝓡 1`, with `ξ₀ = circleLieGenerator`, is injective. -/
@@ -107,23 +127,23 @@ theorem coe_circleLieGeneratorEquiv :
       ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator :=
   (rfl)
 
-/-- `circleLieGeneratorEquiv` sends `r` to `r • ξ₀`, with `ξ₀ = circleLieGenerator`. -/
+/-- `circleLieGeneratorEquiv` sends `r` to `r • ξ₀`, a scalar multiple in the model vector
+space, with `ξ₀ = circleLieGeneratorModel`. -/
 @[simp]
 theorem circleLieGeneratorEquiv_apply (r : ℝ) :
-    circleLieGeneratorEquiv r = r • circleLieGenerator :=
+    circleLieGeneratorEquiv r = r • circleLieGeneratorModel :=
   toSpanSingleton_circleLieGenerator_apply r
 
 /-- The inverse of `circleLieGeneratorEquiv` sends `r • ξ₀` to `r`, with
-`ξ₀ = circleLieGenerator`. -/
-@[simp]
+`ξ₀ = circleLieGeneratorModel`. -/
 theorem circleLieGeneratorEquiv_symm_smul (r : ℝ) :
-    circleLieGeneratorEquiv.symm (r • circleLieGenerator) = r := by
+    circleLieGeneratorEquiv.symm (r • circleLieGeneratorModel) = r := by
   rw [← circleLieGeneratorEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
 
-/-- The inverse of `circleLieGeneratorEquiv` sends `ξ₀ = circleLieGenerator` to `1`. -/
+/-- The inverse of `circleLieGeneratorEquiv` sends `ξ₀ = circleLieGeneratorModel` to `1`. -/
 @[simp]
-theorem circleLieGeneratorEquiv_symm_circleLieGenerator :
-    circleLieGeneratorEquiv.symm circleLieGenerator = 1 := by
+theorem circleLieGeneratorEquiv_symm_circleLieGeneratorModel :
+    circleLieGeneratorEquiv.symm circleLieGeneratorModel = 1 := by
   simpa using circleLieGeneratorEquiv_symm_smul 1
 
 /-- The Lie algebra of `Circle` is a real vector space of dimension one. -/

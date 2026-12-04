@@ -3035,7 +3035,7 @@ containing `ι '' closedBall 0 1`:
     no `g` and 14d20 took its `h` by compactness (item 5 of *The route
     past the points of slope one (#12632)*). On the route of one bent
     hypersurface, 14d8 gives `g`, 14d20 sets `h y = g (y - 1) - g (-1)`,
-    and the one choice by compactness is made inside 14d8 (item 6 of
+    and the one choice by compactness that `h` needs is made inside 14d8 (item 6 of
     *The function inside the bent hypersurface (#13192)*).
   - *What #12158 and #12159 must give.* Constants that depend on `a`,
     `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
@@ -12758,8 +12758,8 @@ containing `ι '' closedBall 0 1`:
   6. *Where `h` is chosen, and 14d20.* The only choice by compactness
      is `C` in step 2 of item 4. It comes after `Φ` and `γ`, and
      nothing depends on it but `g₀`, `ω`, `F` and `Ψ`. Row 14d20 takes
-     `Ψ` and `g` from item 3 and `h y = g (y - 1) - g (-1)`, and makes
-     no choice by compactness of its own; its statement, the order of
+     `Ψ` and `g` from item 3 and `h y = g (y - 1) - g (-1)`, and needs
+     no choice by compactness for `h`; its statement, the order of
      its choices and its checks are those of *`Surround/Implant.lean`*
      (row 14d20) below. The statements of
      `IsJOrthogonallyAttached.exists_surround` and
@@ -13466,7 +13466,7 @@ containing `ι '' closedBall 0 1`:
   `Ψ ≤ -1` by row 14d8. Elsewhere on `{f ≤ 0}` it holds because `θ'`
   is strictly plurisubharmonic there and `h` is convex and increasing
   (Tau Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`). The
-  one choice by compactness is made inside row 14d8, after `Φ` and
+  one choice by compactness that `h` needs is made inside row 14d8, after `Φ` and
   `γ`. Outside `U`, `h ∘ f` is `h ∘ φ`, which is why `exists_surround`
   is stated with an `h`. No neighbourhood depends on `h`.
 
@@ -13486,17 +13486,27 @@ containing `ι '' closedBall 0 1`:
     `IsJOrthogonallyAttached E φ ι`; let `[T2Space M]` hold; and let `U` be
     an open set containing `ι '' closedBall 0 1`. There are:
     - `σ`, `Φ`, `V₀ ⊆ W₀` and `θ` as `exists_normalForm` gives them for
-      `O = univ`, for `U` and for `N = 8`;
+      `O = univ`, for `U` and for `N = 8`, with the radial factor `τ`;
+      of their properties the statement keeps that `τ` is smooth,
+      positive and `1` near `0` with `σ x = τ x • x`, that `σ` fixes
+      the sphere and preserves the open unit ball, that `ι ∘ σ` is
+      attached, that `Φ ∘ modelDisc k m = ι ∘ σ` with
+      `IsHolomorphicToOrderAlongCore 8 Φ`, and that `θ` is smooth, the
+      model level on `V₀`, `φ` near every point off `W₀`, between `φ`
+      and the model level on `W₀`, strictly plurisubharmonic on
+      `W₀ ∪ {θ ≤ 0}` and with nonzero differential on `W₀`;
     - open sets `V₁ ⊆ W₁` with `ι '' sphere 0 1 ⊆ V₁` and
       `W₁ ⊆ V₀ ∩ Φ.target`, and a smooth `θ' : M → ℝ` with
       `θ' = (1 + Ψst) ∘ Φ.symm` on `V₁`, `θ' =ᶠ[𝓝 x] θ` for every
-      `x ∉ W₁`, and, at every point of `W₁`, `θ'` between `θ` and
-      `(1 + Ψst) ∘ Φ.symm`, strictly plurisubharmonic and with nonzero
-      differential;
+      `x ∉ W₁`, `θ'` between `θ` and `(1 + Ψst) ∘ Φ.symm` everywhere, and,
+      at every point of `W₁`, `θ'` strictly plurisubharmonic and with
+      nonzero differential;
     - `γ ∈ Ioo 0 1` and `γ' ∈ Ioo γ 1` with `H γ' ⊆ Φ.source` and
       `Φ '' H γ' ⊆ U`;
     - `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` (row
-      14d8) gives them for `Φ` and `γ`;
+      14d8) gives them for `Φ` and `γ`, with their smoothness, `Ψ = Ψst`
+      off `H γ` where `s ≤ 4`, the critical points of `Ψ` and
+      `Ψ = e ∘ Ψst` near the core;
     - a smooth `f : M → ℝ`.
     They satisfy:
     - `f =ᶠ[𝓝 x] φ` for every `x ∉ W₀ ∪ Φ '' H γ'`;
@@ -13553,12 +13563,12 @@ containing `ι '' closedBall 0 1`:
        `γ`, and `h y = g (y - 1) - g (-1)`, so that
        `h ∘ (1 + Ψ) = g ∘ Ψ - g (-1)`. `h` depends on `γ` and on `Φ`,
        and nothing is chosen after it.
-    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on `H γ`
-       and with compact support inside `H γ'`: Mathlib's
-       `exists_contDiff_support_eq_eq_one_iff` for the closed set `H γ`
-       and the open set `{p | t p < γ'' ^ 2 ∧ s p < (1 + γ'') ^ 2}`,
-       `γ < γ'' < γ'`,
-       whose closure `H γ''` lies in `H γ'`. Then
+    7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` near
+       every point of `H γ`, and with compact support inside `H γ'`: Tau
+       Ceti's `IsCompact.exists_contDiff_cutoff_eventuallyEq_one` for the
+       compact set `H γ` and the open set
+       `{p | t p < γ' ^ 2 ∧ s p < (1 + γ') ^ 2}`. As `β = 1` near `H γ`,
+       `f` is the model near every point of `Φ '' H γ`. Then
        `f = θ' + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ')` on `Φ.target`,
        and `f = θ'` elsewhere.
 
@@ -15110,35 +15120,269 @@ complex structure read in each is multiplication by `Complex.I`.
   an open `V ⊇ φ '' K` and `F : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)`
   on `V`, with `‖F (φ x) - f x‖ < ε` and
   `‖fderiv ℝ (F ∘ φ) x - fderiv ℝ f x‖ < ε` for `x ∈ K`. The route of
-  Harvey and Wells has three steps, which issue 19e splits into building
-  issues.
+  Harvey and Wells has three steps, which issue 19e designs as building
+  issues 19e1–19e8 (*The `L²` theory of `∂̄` (issue 19e)* below).
   (a) An extension `F₀` of `f ∘ φ⁻¹` to a neighbourhood of `φ '' K` whose
-  `∂̄` vanishes to order `k` along `φ '' U`: in a holomorphic chart `e`,
-  the complex Taylor extensions `Φ` of order `k` of `e ∘ φ` and `F₁` of
-  `f`, of the form `Σ_{|α| ≤ k} ∂^α g(x) (i y)^α / α!` at `x + i y`, have
-  `∂̄` vanishing to order `k` along `y = 0`; `dΦ` is bijective there, since
-  `φ` is totally real, so `Φ` has a local inverse, and `F₁ ∘ Φ⁻¹ ∘ e` is
-  the local extension. (Tau Ceti's
-  `IsTotallyRealEmbedding.exists_adaptedChart` does not serve: its chart
-  is not holomorphic and is exact only to first order.) The local
-  extensions are glued by a partition of unity, two of them differing by
-  a function that vanishes to order `k + 1`.
-  (b) A strictly plurisubharmonic `ρ ≥ 0` near `φ '' K`, comparable to the
-  squared distance to `φ '' U`, glued from squared distances in charts:
-  near a totally real submanifold the terms that the cut-offs bring vanish
-  to second order, so strict plurisubharmonicity survives. The sublevels
-  `{ρ < δ}` near `φ '' K` are then strongly pseudoconvex.
-  (c) Hörmander's weighted `L²` solution `u` of `∂̄ u = ∂̄ F₀` on such a
-  sublevel, with a bound by a power of `δ` that tends to zero once `k` is
-  large, and an interior estimate for `∂̄` on polydiscs of radius
-  comparable to `δ^{1/2}` about the points of `φ '' K` (the Cauchy–Pompeiu
-  formula in each variable), which bounds `u` and its first derivatives
-  there; `F = F₀ - u`.
-  Step (c) needs the `L²` theory of `∂̄`: closed densely defined
-  operators and their adjoints, Friedrichs regularization, and the
-  Kohn–Morrey–Hörmander identity. Neither library has it, so 19e is a
-  design issue of its own, and 19d4 waits for it. Expected size of 19d4
-  itself, from the results of 19e: 200 lines.
+  `∂̄` vanishes to order `k` along `φ '' U` (issue 19e8).
+  (b) One relatively compact open set `Ω ⊇ φ '' K` and a strictly
+  plurisubharmonic `ρ ≥ 0` near its closure, vanishing on `φ '' K` and
+  equal to a constant `c` on the frontier of `Ω` (issue 19e7).
+  (c) For large `t`, a holomorphic `H_t` on `Ω` with
+  `∫_Ω |F₀ - H_t|² e^{-tρ} ≤ C (t - A)⁻¹ ∫_Ω |∂̄ F₀|² e^{-tρ}`
+  (issue 19e4), which is `O(t^{-k-1})` by (a). At `p = φ x`, `x ∈ K`,
+  in a holomorphic chart, the affine Taylor polynomial `P` of `F₀` at `p`
+  is holomorphic, since `∂̄ F₀` vanishes at `p`; on the polydisc of
+  radius `r = t^{-1/2}` about `p` the weight is bounded below and
+  `|F₀ - P| = O(r²)`, so the `L²` Cauchy estimates of issue 19e6 for the
+  holomorphic `H_t - P` bound `H_t - F₀` and its derivative at `p` by
+  `O(t^{(n-k-1)/2} + t^{-1})` and `O(t^{(n-k)/2} + t^{-1/2})`, for
+  `n = Fintype.card ι`. With `k > n`, `F = H_t` for a large `t`.
+  No derivative estimate for the solution of `∂̄ u = ∂̄ F₀` is used.
+  Expected size of 19d4 itself, from the results of 19e: 200 lines.
+
+*The `L²` theory of `∂̄` (issue 19e).* Steps (a)–(c) of 19d4, as
+building issues 19e1–19e8. The route has one fixed domain `Ω` and the
+one weight `e^{-tρ}`, with `t → ∞`. It needs no family of sublevels, no
+bound uniform in a width, no boundary regularity, and no interior
+estimate for the inhomogeneous equation: the solution only has to be
+small in `L²`, and its difference with `F₀` is holomorphic, so that
+Cauchy estimates for holomorphic functions control it. The estimate is
+Hörmander's; [Demailly2012], Chapter VIII, §6, states it on weakly
+pseudoconvex Kähler manifolds, and `Ω` is one, with the Kähler form
+`i∂∂̄ρ` and the plurisubharmonic exhaustion `-log (c - ρ)`. The proof follows Hörmander, Chapters IV and V: an abstract
+lemma on Hilbert spaces, the basic estimate for compactly supported
+forms in local holomorphic coordinates, with the terms that the metric
+brings bounded by a constant `A` on the compact closure of `Ω` and
+absorbed by `t i∂∂̄ρ`, and the density of compactly supported forms in
+the domains of the adjoint, through cut-offs of the exhaustion and the
+weights of Hörmander's density lemma.
+
+*What exists.* Mathlib has `LinearPMap.adjoint`, `LinearPMap.IsClosed`,
+`LinearPMap.adjoint_isClosed` and Riesz representation
+(`InnerProductSpace.toDual`); Tau Ceti has, at the pinned commit:
+
+- for partial linear maps between Hilbert spaces,
+  `LinearPMap.orthogonal_range_eq_ker_adjoint`,
+  `LinearPMap.adjoint_adjoint_eq_closure` and the closed range theorem
+  (`Analysis/InnerProductSpace/LinearPMap/ClosedRange.lean`), Friedrichs
+  extensions (`Analysis/InnerProductSpace/LinearPMap/Friedrichs/`) and
+  Hilbert complexes (`Analysis/InnerProductSpace/LinearPMap/HilbertComplex/`);
+  none of them solves `T u = g` with a bound from an estimate for the
+  adjoint;
+- spaces of `L²` sections of a vector bundle with fibre inner products,
+  for any measure (`TauCeti.LpSection`,
+  `MeasureTheory/Function/LpSection/`), the Riemannian volume
+  `TauCeti.riemannianVolume` with its comparisons to coordinate integrals
+  (`Geometry/Manifold/Riemannian/VolumeDensity/Volume.lean`), and real
+  `L²` forms with the weak `d` and `d*` as adjoints
+  (`Geometry/Manifold/Riemannian/L2Form/`), the pattern that 19e2
+  follows;
+- `∂̄` on complex-valued smooth forms of every type, with `∂̄² = 0` on a
+  complex manifold
+  (`TauCeti.SmoothAlmostComplexStructure.delBar`,
+  `Geometry/Manifold/DifferentialForm/Dolbeault/`);
+- in one variable, weak conjugate Wirtinger derivatives, their
+  mollification and Weyl's lemma
+  (`HasWeakConjWirtingerDerivOn.exists_differentiableOn_ae_eq`,
+  `Analysis/Complex/Wirtinger/`); in several, `TauCeti.polydisc`, the
+  Cauchy formula on polydiscs
+  (`DifferentiableOn.torusIntegral_prod_sub_inv_smul`), Osgood's lemma
+  and the `∂̄`-lemma on polydiscs (`Analysis/Complex/Wirtinger/Polydisc.lean`).
+
+Neither library has weighted `L²` estimates for `∂̄`, weak `∂̄` in several
+variables, or `L²` Cauchy estimates. The library has the almost
+holomorphic Taylor extension and its local inverses
+(`exists_localInverse_comp_taylorExtension`,
+`JConvex/Surround/AlmostHolomorphic.lean`) and a nonnegative function
+strictly plurisubharmonic near a compact part of a totally real
+embedding (`Manifold.IsSmoothEmbedding.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`,
+`JConvex/TotallyReal.lean`), which 19e8 and 19d4 use.
+
+Setting of 19e2–19e4: `M` as in *Signs and setting*, with `[T2Space M]`,
+a smooth Riemannian metric
+`g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)`,
+introduced as a `RiemannianBundle` by `letI` as in issue 1, and its
+volume `μ = riemannianVolume 𝓘(ℝ, E) M`. The metric need not be
+Hermitian or Kähler: a change of metric changes the constants only, as
+`Ω` is relatively compact. `∂̄ F₀` at `x` is measured through
+`v ↦ dF₀ v + i dF₀ (J v)`, twice the `(0,1)`-part, with
+`J = (ofComplexManifold E M).toEndomorphism x`, so no norm on
+`TangentSpace 𝓘(ℝ, E) x` other than `g` enters.
+
+- `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` (issue 19e1).
+  For `T : E →ₗ.[𝕜] F` closed and densely defined between Hilbert spaces
+  (`[RCLike 𝕜]`):
+  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint`: if `0 ≤ C` and
+    `‖⟪g, f⟫‖ ≤ C * ‖T† f‖` for every `f` in the domain of `T†`, there is
+    `u` in the domain of `T` with `T u = g` and `‖u‖ ≤ C`. Proof: the
+    functional `T† f ↦ ⟪f, g⟫` is well defined and bounded on the range
+    of `T†`; Riesz representation on its closure gives `u` with
+    `⟪T† f, u⟫ = ⟪f, g⟫`, so `u` is in the domain of `T†† = T`.
+  - `LinearPMap.exists_apply_eq_of_norm_sq_le_adjoint_add`: for a second
+    closed `S : F →ₗ.[𝕜] G` with `T u ∈ ker S` for every `u`, if
+    `‖f‖ ^ 2 ≤ c * (‖T† f‖ ^ 2 + ‖S f‖ ^ 2)` on the intersection of the
+    domains of `T†` and `S`, then every `g ∈ ker S` is `T u` with
+    `‖u‖ ^ 2 ≤ c * ‖g‖ ^ 2`. Proof: split `f` along the closed `ker S`;
+    its part orthogonal to `ker S` lies in `ker T†` by
+    `orthogonal_range_eq_ker_adjoint`.
+  Expected size: 200 lines.
+
+- `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
+  estimates in `L²` on the balls of the sup norm of `ι → ℂ`, which are
+  polydiscs. For `h` holomorphic on a neighbourhood of `closedBall c r`:
+  `DifferentiableOn.eq_setAverage_ball` (the mean value property, by
+  averaging the Cauchy formula on polydiscs over the polyradii),
+  `DifferentiableOn.norm_le_setAverage_ball`,
+  `DifferentiableOn.norm_sq_le_setAverage_ball`
+  (`‖h c‖ ^ 2 ≤ ⨍ z in ball c r, ‖h z‖ ^ 2`), and
+  `DifferentiableOn.norm_fderiv_le_ball`: there is `C`, depending only on
+  `Fintype.card ι`, with
+  `‖fderiv ℂ h c‖ ^ 2 ≤ C * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2` (the
+  Cauchy formula for `∂h/∂z_j` on the torus of radius `r / 2`, and the
+  previous bound at its points). Expected size: 250 lines.
+
+- `Analysis/Complex/Wirtinger/WeakPi.lean` (issue 19e5): Weyl's lemma for
+  `∂̄` in several variables.
+  `exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_eq_zero`:
+  for `U ⊆ ι → ℂ` open and `u` locally integrable on `U` with
+  `∫ z, u z * conjWirtingerDeriv θ z (Pi.single j 1) = 0` for every `j`
+  and every smooth `θ` with compact support in `U`, there is `H`
+  holomorphic on `U` equal to `u` almost everywhere on `U`. Proof:
+  convolution with a smooth bump is smooth with vanishing `∂̄` where the
+  bump fits (as in Tau Ceti's `Wirtinger/Mollification.lean`), hence
+  holomorphic; the convolutions tend to `u` in `L¹` on compact sets, and
+  by `DifferentiableOn.norm_le_setAverage_ball` holomorphic functions
+  that converge in `L¹` on compact sets converge locally uniformly, so
+  the limit is holomorphic. Expected size: 300 lines.
+
+- `Geometry/Manifold/Complex/Dbar/Weak.lean` (issue 19e2): the weighted
+  spaces and the weak `∂̄`. For `Ω ⊆ M` open and a continuous weight
+  `ψ`, `μ_ψ = (μ.restrict Ω).withDensity (fun x ↦ ENNReal.ofReal (exp (-ψ x)))`;
+  functions are `Lp ℂ 2 μ_ψ`, and `(0,1)`- and `(0,2)`-forms are the
+  closed subspaces of forms of type `(0,1)` and `(0,2)` (Tau Ceti's
+  `ContinuousAlternatingMap.IsOfType` at each point) in the `TauCeti.LpSection` of
+  complex-valued `1`- and `2`-forms, with the Hermitian metric that `g`
+  gives. `weakDbar g Ω ψ₁ ψ₂` from functions to `(0,1)`-forms and
+  `weakDbarOne g Ω ψ₂ ψ₃` from `(0,1)`- to `(0,2)`-forms are the
+  maximal operators: `T u = f` when, in every holomorphic chart of the
+  atlas, the reading of `u` has weak `∂̄` equal to the reading of `f`,
+  against smooth test functions compactly supported in the chart's image
+  of `Ω`, for Lebesgue measure. API: `mem_graph_weakDbar_iff`,
+  `isClosed_weakDbar` (convergence in `μ_ψ` gives convergence in `L¹` on
+  compact sets of the charts, since the weight and the volume density
+  are bounded above and below there), `dense_domain_weakDbar`
+  (compactly supported smooth functions), `weakDbar_apply_of_contMDiffOn`
+  (a function smooth on a neighbourhood of `closure Ω`, with `Ω`
+  relatively compact, is in the domain with its classical `∂̄`), the same
+  for `weakDbarOne`, and `weakDbarOne_weakDbar` (the range of `weakDbar`
+  lies in the kernel of `weakDbarOne`, from Tau Ceti's `∂̄² = 0` on test
+  forms). Expected size: 450 lines.
+
+- `Geometry/Manifold/Complex/Dbar/BasicEstimate.lean` (issue 19e3): the
+  basic estimate. For `L ⊆ M` compact and `ρ` smooth and strictly
+  plurisubharmonic on a neighbourhood of `L`, there are `a > 0`, `A` and
+  `C` such that for every open `Ω`, every `t ≥ 0`, all `χ` and `σ`
+  smooth on `Ω` with `χ` plurisubharmonic on `Ω`, and every smooth
+  `(0,1)`-form `f` with compact support in `L ∩ Ω`, for the three
+  weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`
+  of Hörmander's density lemma,
+  `∫ (a t - A + a λ_χ - C ‖dσ‖_g ^ 2) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
+  for `T = weakDbar g Ω φ₁ φ₂` and `S = weakDbarOne g Ω φ₂ φ₃`. Here
+  `λ_χ x ≥ 0` is the least value of `(manifoldLeviForm χ x v v).re` over
+  `g.inner x v v = 1`: the Levi form of `χ` stays on the left, since
+  it is what absorbs `‖dσ‖_g ^ 2`, which 19e4 needs unbounded on `Ω`.
+  Proof: on such `f`,
+  `T† f` is the formal adjoint of `∂̄` for these weights (integration by
+  parts in charts); in a holomorphic chart, the identity of Kohn, Morrey
+  and Hörmander for compactly supported forms (Hörmander, §4.2), with
+  the coefficients of `g`: the terms with derivatives of `g` are bounded
+  by `‖f‖ (‖f‖ + ‖T† f‖ + ‖S f‖ + Σ‖∂̄_j f_k‖)` and absorbed by the
+  nonnegative `Σ‖∂̄_j f_k‖²`; a finite partition of unity by charts
+  covering `L` costs one more such term (Hörmander, §5.2). Expected
+  size: 500 lines; the issue splits off the chart computation if it is
+  larger.
+
+- `Geometry/Manifold/Complex/Dbar/Existence.lean` (issue 19e4): the
+  `L²` solution. `exists_mdifferentiableOn_lintegral_sub_le`: let `ρ` be
+  smooth, `Ω` open with `closure Ω` compact, `ρ < c` on `Ω`, `ρ = c` on
+  `frontier Ω`, and `ρ` strictly plurisubharmonic at every point of
+  `closure Ω`. There are `A` and `C` such that for every `t > A`, every
+  `F₀ : M → ℂ` smooth on an open `W ⊇ closure Ω`, and every `b : M → ℝ`
+  with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x * g.inner x v v` for `x ∈ Ω`,
+  there is `H : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)` on `Ω`, with
+
+  ```lean
+  ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ ≤
+    ENNReal.ofReal (C / (t - A)) *
+      ∫⁻ x in Ω, ENNReal.ofReal (b x * Real.exp (-(t * ρ x))) ∂μ
+  ```
+
+  Proof: the estimate of 19e3 holds on the domains of the adjoint and
+  of `weakDbarOne`, for the weights built from `t ρ` and the exhaustion
+  `-log (c - ρ)` of `Ω`, by the density of compactly supported smooth
+  forms: cut-offs `η_ν` of the exhaustion and mollification in charts
+  (Hörmander, §4.1 and §5.2). The cut-offs need `|∂̄η_ν|² ≤ e^σ`, so `σ`
+  tends to `∞` at `frontier Ω`. Fix a level `N`. Both `σ` and `χ` are
+  functions of `s = -log (c - ρ)`: `σ ≥ 0` vanishes on `{s < N}`, and
+  `χ` is convex, increasing, `0` on `{s < N}`, at least `2 σ`, and
+  grows fast enough that `a λ_χ ≥ C ‖dσ‖_g ^ 2` on `Ω`. Then
+  `w = e^{2σ - χ}` has `w ≤ 1` on `Ω` and `w = 1` on `{s < N}`, and
+  19e3 leaves `∫ (a t - A) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`.
+  Let `g = ∂̄ F₀`, which lies in `ker S`. As
+  `⟪g, f⟫_{φ₂} = ∫ ⟪g, f⟫ e^σ e^{-φ₃} dμ`, Cauchy–Schwarz and this
+  bound give, for `f` in the domain of `T†` with `f ∈ ker S`,
+  `‖⟪g, f⟫_{φ₂}‖ ^ 2 ≤ C / (a t - A) * (∫ |g|² w e^{-tρ} dμ) * ‖T† f‖ ^ 2`.
+  For any `f` in the domain of `T†`, split `f` along the closed
+  `ker S`: the part orthogonal to `ker S` is orthogonal to `g` and to
+  the range of `T`, so it lies in `ker T†` by
+  `orthogonal_range_eq_ker_adjoint`, and the bound holds for `f`. The
+  first lemma of 19e1 then gives `u_N` with `weakDbar u_N = g` and
+  `∫ |u_N|² w e^{-tρ} dμ ≤ C / (a t - A) * ∫ |g|² w e^{-tρ} dμ`, with
+  the same weight `w` on both sides. As `|g|²_g ≤ b` and `w ≤ 1`,
+  `∫_{s < N} |u_N|² e^{-tρ} dμ ≤ C / (a t - A) * ∫_Ω b e^{-tρ} dμ`. For
+  each `m`, the `u_N` with `N ≥ m` are bounded in `L²(e^{-tρ})` on
+  `{s < m}`, so a diagonal subsequence converges weakly on each
+  `{s < m}` to some `u` on `Ω` (Hörmander, §4.2 and §4.4). The bound
+  passes to `u` by weak lower semicontinuity of the norm, and
+  `∂̄ u = ∂̄ F₀` weakly, since the test functions have compact support
+  in `Ω`. With `C / (a t - A) = (C / a) / (t - A / a)` this is the
+  stated bound, and `F₀ - u` has weak `∂̄`
+  zero in every chart, so 19e5 gives `H`. Expected size: 450 lines.
+
+- `Geometry/Manifold/Complex/TotallyReal/Tube.lean` (issue 19e7): the
+  domain. `exists_isOpen_frontier_eq_of_isManifoldStrictlyPlurisubharmonicAt`:
+  let `ρ₀ ≥ 0` be smooth and strictly plurisubharmonic on an open `V`,
+  and `P ⊆ V` compact with `ρ₀ = 0` on `P`. There are a smooth `ρ`, an
+  open `Ω` and `c > 0` with `ρ₀ ≤ ρ`, `ρ = ρ₀` on a neighbourhood of `P`,
+  `P ⊆ Ω`, `closure Ω` compact and contained in `V`, `ρ < c` on `Ω`,
+  `ρ = c` on `frontier Ω`, and `ρ` strictly plurisubharmonic at every
+  point of `closure Ω`. Proof: take `W ⊇ P` open with compact closure
+  in `V`; the zeros of `ρ₀` on `frontier W` form a compact set disjoint
+  from `P`; a smooth `χ ∈ [0, 1]` equal to `0` near `P` and to `1` near
+  them, and `ρ = ρ₀ + ε χ` for `ε` small enough that strict
+  plurisubharmonicity survives on the compact `closure W`; then `ρ > 0`
+  on `frontier W`, `c` is half its minimum there, and
+  `Ω = W ∩ {ρ < c}`. No total reality is used. Expected size: 250 lines.
+
+- `Geometry/Manifold/Complex/TotallyReal/AlmostHolomorphic.lean` (issue
+  19e8): the almost holomorphic extension.
+  `ContMDiffOn.exists_almostHolomorphic_extension`: for `φ` as in 19d3,
+  `f : (ι → ℝ) → ℂ` smooth on `U`, `K ⊆ U` compact, `k : ℕ`, and
+  `ρ₀ ≥ 0` of class `C²` vanishing on `φ '' U` near `φ '' K` with
+  critical Hessian positive off the tangent images of `φ` at the points
+  of `φ '' K` (what
+  `exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`
+  gives), there are an open `V ⊇ φ '' K`, `F₀ : M → ℂ` smooth on `V` and
+  `C` with `F₀ ∘ φ = f` on a neighbourhood of `K` and
+  `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v` for
+  `x ∈ V`. Proof: near each point of `φ '' K`, in a holomorphic chart,
+  `exists_localInverse_comp_taylorExtension` for the complexification of
+  `φ` and the Taylor extension of `f` gives a local extension with `∂̄`
+  bounded by `C |y| ^ k` in the imaginary coordinate `y`; two of them
+  differ by `O(|y| ^ (k + 1))` with derivative `O(|y| ^ k)`, as in the
+  pairwise step of `exists_modelChart`, so a finite partition of unity
+  glues them; and `|y| ^ 2 ≤ C ρ₀` near `φ '' K` by the positive normal
+  Hessian. Expected size: 400 lines.
 
 Issues 19a–19c give #13649 the case in which `φ '' K` lies in the source
 of one holomorphic chart; issues 19d1–19d4 give the general case.
@@ -16892,7 +17136,15 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19d1 | Total reality is stable under `C^1`-small changes of the map | `Complex/TotallyReal/Stability.lean` | — | 150 |
 | 19d2 | A holomorphic chart near a totally real compact set | `Complex/AnalyticApproximation.lean` | — | 250 |
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
-| 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e | 200 |
+| 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
+| 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/Polydisc/L2Cauchy.lean` | 19e | 250 |
+| 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/WeakPi.lean` | 19e6 | 300 |
+| 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
+| 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
+| 19e4 | The weighted `L²` solution of `∂̄ u = ∂̄ F₀` | `Complex/Dbar/Existence.lean` | 19e1, 19e3, 19e5 | 450 |
+| 19e7 | A relatively compact domain with a strictly plurisubharmonic defining function | `Complex/TotallyReal/Tube.lean` | 19e | 250 |
+| 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
+| 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
 | 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 350 |
 | 19f2 | A chart around a totally real disc, thickened to full dimension | `Complex/TotallyReal/Thickening.lean` | — | 400 |
@@ -16959,7 +17211,8 @@ building issue of #13190, 14d8d the building issues that those of
 of issues, listed in the items it names in *What the route of one
 bent hypersurface keeps (#13193)*), 14d8e the three building issues
 of #13191, 14d8f the margin of `Ψst` and 14d8 the second and third
-building issues of #13192.
+building issues of #13192. Rows 19e1–19e8 are the building issues of the
+design issue 19e, which row 19d4 builds on.
 
 Issues 1, 2 and 3 can start at once. The first milestone is proved in
 issue 21 and the second in issue 28. Issues 13 and 17 are design issues:
@@ -16998,4 +17251,9 @@ Theorem 13.9 that the page omits, records it in `ERRATA.md`.
   theory on a $C^1$ totally real submanifold of a complex manifold*, Math.
   Ann. 197 (1972), 287–318: the holomorphic approximation of issue 19d4.
 * L. Hörmander, *An introduction to complex analysis in several
-  variables*, Chapters IV and V: the `L²` estimates for `∂̄` of issue 19e.
+  variables*, 3rd ed., North-Holland Mathematical Library 7,
+  North-Holland, Amsterdam, 1990, Chapters IV and V: the `L²` estimates
+  for `∂̄` of issues 19e1–19e4.
+* [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012],
+  Chapter VIII, §6: the weighted `L²` estimate on a weakly pseudoconvex
+  manifold that issue 19e4 states.
