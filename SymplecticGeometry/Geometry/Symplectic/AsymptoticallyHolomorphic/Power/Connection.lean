@@ -187,15 +187,13 @@ every `α`, at each point `x` it is the operator `d + i k σ_x^* α` read in the
 has this form in every local section of `P` (`SymplecticGeometry.powerConnection_apply_frame`). -/
 def powerConnection : CovariantDerivative IB (PowerModel k) (PowerBundle P k) :=
   AssociatedBundle.covariantDerivative
-    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-      (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)
+    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)
 
 /-- `D_k` is Tau Ceti's covariant derivative on the associated bundle for the form `α ξ₀`, where
 `ξ₀ = circleLieGenerator`. -/
 theorem powerConnection_def :
     powerConnection α k = AssociatedBundle.covariantDerivative
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-        (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α) :=
+      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α) :=
   (rfl)
 
 /-- At `x`, `D_k` is the flat derivative of the preferred frame of `PowerBundle P k` at `x` plus
@@ -213,7 +211,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
   ext v
   rw [AssociatedBundle.connectionTerm_apply_apply, AssociatedBundle.localPotential_apply,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
-    RoughForm.mapCoeff_apply, toSpanSingleton_circleLieGenerator_apply,
+    RoughForm.mapCoeff_apply, ContinuousLinearMap.toSpanSingleton_apply,
     smul_circleLieGeneratorModel,
     PowerModel.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
   -- At `x`, `e` reads `[σ_x x, z]` as `z`, so it commutes with complex scalars.
@@ -319,7 +317,7 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
   rw [powerConnection_def, AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
-    toSpanSingleton_circleLieGenerator_apply, smul_circleLieGeneratorModel,
+    ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
     PowerModel.fundamentalLinearMap_smul_circleLieGenerator]
 
 /-! ### Smoothness -/

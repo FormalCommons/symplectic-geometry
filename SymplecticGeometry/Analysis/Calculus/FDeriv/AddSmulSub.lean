@@ -24,6 +24,11 @@ maps glue two local solutions by a cutoff, as in the proof of holonomic approxim
 
 * `HasFDerivAt.add_smul_sub`: the derivative of the interpolated map is
   `s₁' + c x • (s₂' - s₁') + c'.smulRight (s₂ x - s₁ x)`.
+* `HasFDerivAt.add_smul_sub_of_eq`: over any nontrivially normed field, if `s₁` and `s₂` have the
+  same value and the same derivative at a point, the interpolated map has that derivative there,
+  whatever `c` is.
+* `HasFDerivAt.add_smul_sub_of_eventuallyEq_zero`: where `c` vanishes nearby, the interpolated
+  map has the derivative of `s₁`, whatever `s₂` is.
 * `SymplecticGeometry.norm_add_smul_sub_sub_le_max`: for `0 ≤ t ≤ 1`, the point `u + t • (v - u)`
   is at most as far from `w` as the farther of `u` and `v`.
 * `SymplecticGeometry.norm_fderiv_add_smul_sub_sub_le`: where `0 ≤ c x ≤ 1` and
@@ -52,6 +57,29 @@ theorem HasFDerivAt.add_smul_sub {s₁ s₂ : E → F} {s₁' s₂' : E →L[ℝ
     HasFDerivAt (fun y ↦ s₁ y + c y • (s₂ y - s₁ y))
       (s₁' + c x • (s₂' - s₁') + c'.smulRight (s₂ x - s₁ x)) x :=
   (h₁.add (hc.smul (h₂.sub h₁))).congr_fderiv (add_assoc _ _ _).symm
+
+section Field
+
+variable {𝕜 X W : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+  [NormedAddCommGroup W] [NormedSpace 𝕜 W] {f g : X → W} {β : X → 𝕜} {D : X →L[𝕜] W} {a : X}
+
+/-- If `f` and `g` have the same value and the same derivative `D` at `a`, then the blend
+`f + β • (g - f)` has derivative `D` at `a`, for any `β` differentiable at `a`. -/
+theorem HasFDerivAt.add_smul_sub_of_eq (hf : HasFDerivAt f D a) (hg : HasFDerivAt g D a)
+    (hfg : f a = g a) (hβ : DifferentiableAt 𝕜 β a) :
+    HasFDerivAt (fun x ↦ f x + β x • (g x - f x)) D a := by
+  have h0 : HasFDerivAt (fun x ↦ g x - f x) (0 : X →L[𝕜] W) a :=
+    (hg.sub hf).congr_fderiv (sub_self D)
+  refine (hf.add (hβ.hasFDerivAt.smul h0)).congr_fderiv ?_
+  simp [hfg]
+
+/-- If `β` vanishes near `a`, the blend `f + β • (g - f)` has at `a` the derivative of `f`,
+whatever `g` is. -/
+theorem HasFDerivAt.add_smul_sub_of_eventuallyEq_zero (hf : HasFDerivAt f D a)
+    (hβ : β =ᶠ[nhds a] 0) : HasFDerivAt (fun x ↦ f x + β x • (g x - f x)) D a :=
+  hf.congr_of_eventuallyEq (hβ.mono fun x hx ↦ by simp [hx])
+
+end Field
 
 namespace SymplecticGeometry
 

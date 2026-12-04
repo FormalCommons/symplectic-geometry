@@ -7,9 +7,13 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import SymplecticGeometry.Analysis.Calculus.SliceLowerBound
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
 # Almost holomorphic extensions along a totally real map
@@ -28,6 +32,23 @@ coordinate near the real points where it vanishes.
   well (`IsLocalMin.fderiv_eq_zero`), and the bound is the case of order one of
   `SymplecticGeometry.exists_norm_iteratedFDeriv_le_of_iteratedFDeriv_eq_zero`, the Taylor
   estimate in the imaginary direction.
+* `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`: the matching lower bound
+  `c * ‖y‖ ^ 2 ≤ r (x + i y)`, with `c > 0`, near a real point `z₀` of `S` at which the second
+  derivative of `r` is positive on the nonzero imaginary vectors. In the coordinates `(x, y)`
+  the real points of `S` are local minima of `r`, so `r` is critical along the slice `y = 0`,
+  and the bound is the slice lemma
+  `ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub`, with the second derivative moved
+  across the change of coordinates by Tau Ceti's
+  `ContinuousLinearEquiv.fderiv_fderiv_comp_right_apply_apply`.
+* `SymplecticGeometry.exists_mul_norm_sq_le_comp_of_criticalHessian_pos`: the same lower bound
+  for `ρ₀ ∘ Ψ`, where `Ψ : EuclideanSpace ℂ ι' → M` is `C²` at a real point `z₀`, and
+  `ρ₀ : M → ℝ` is `C²` at `Ψ z₀` and nonnegative near it, with `ρ₀ ∘ Ψ` zero at the real
+  points near `z₀`. Its hypothesis is on `M`: the critical Hessian of `ρ₀` at `Ψ z₀` is positive
+  off a subspace `L` (in the application, the tangent image of a totally real map), and the
+  injective derivative `dΨ` maps the real vectors onto a space containing `L`. The point `Ψ z₀`
+  is a local minimum, hence a critical point, of `ρ₀`, so the second derivative of `ρ₀ ∘ Ψ` at
+  `z₀` is the critical Hessian of `ρ₀` on the image vectors (Tau Ceti's
+  `TauCeti.criticalHessian_comp_apply`), and `dΨ` sends no nonzero imaginary vector into `L`.
 
 ## References
 
@@ -39,6 +60,7 @@ public section
 namespace SymplecticGeometry
 
 open TauCeti Topology
+open scoped Manifold
 
 variable {ι' : Type*} [Fintype ι']
 
@@ -62,6 +84,88 @@ theorem exists_le_mul_norm_sq_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' �
         ext; simp [iteratedFDeriv_one_apply, hmin.fderiv_eq_zero]
   refine ⟨U, hU, C, fun z hz ↦ (le_abs_self _).trans ?_⟩
   simpa using hC z hz 0 (Nat.zero_le _)
+
+/-- **Quadratic lower bound in the imaginary coordinate.** Let `r : ℂⁿ → ℝ` be `C²` and
+nonnegative on an open set `S`, and zero at the real points `x + i 0` of `S`. If at a real point
+`z₀ ∈ S` the second derivative of `r` is positive on every nonzero imaginary vector `i v`, then
+there are a neighbourhood `U` of `z₀` and a constant `c > 0` with `c * ‖y‖ ^ 2 ≤ r (x + i y)` for
+`x + i y ∈ U`. -/
+theorem exists_mul_norm_sq_le_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' → ℝ}
+    {S : Set (EuclideanSpace ℂ ι')} {z₀ : EuclideanSpace ℂ ι'} (hS : IsOpen S)
+    (hr : ContDiffOn ℝ 2 r S) (hr0 : ∀ z ∈ S, 0 ≤ r z)
+    (hre : ∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 → r z = 0) (hz₀ : z₀ ∈ S)
+    (hz₀re : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
+    (hpos : ∀ v, v ≠ 0 → 0 < fderiv ℝ (fderiv ℝ r) z₀
+      ((complexEuclideanEquivRealProd ι').symm (0, v))
+      ((complexEuclideanEquivRealProd ι').symm (0, v))) :
+    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 ≤ r z := by
+  set e := complexEuclideanEquivRealProd ι'
+  -- Work with `f = r ∘ e.symm` on `ℝⁿ × ℝⁿ`, near the point `(a₀, 0) = e z₀`.
+  set a₀ := (e z₀).1
+  have he₀ : e.symm (a₀, 0) = z₀ := by rw [← hz₀re]; exact e.symm_apply_apply z₀
+  have hf : ContDiffAt ℝ 2 (r ∘ e.symm) (a₀, 0) :=
+    (hr.contDiffAt (he₀ ▸ hS.mem_nhds hz₀)).comp _ e.symm.contDiff.contDiffAt
+  -- The real points of `S` are local minima of `r`, so `f` is critical along the slice.
+  have hcrit : ∀ᶠ a in 𝓝 a₀, fderiv ℝ (r ∘ e.symm) (a, 0) = 0 := by
+    have hmk : Filter.Tendsto (fun a ↦ e.symm (a, 0)) (𝓝 a₀) (𝓝 z₀) :=
+      he₀ ▸ (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto a₀
+    filter_upwards [hmk.eventually (hS.eventually_mem hz₀)] with a ha
+    have hra : r (e.symm (a, 0)) = 0 := hre _ ha (by simp)
+    have hmin : IsLocalMin r (e.symm (a, 0)) :=
+      Filter.mem_of_superset (hS.mem_nhds ha) fun z hz ↦ hra ▸ hr0 z hz
+    rw [e.symm.comp_right_fderiv, hmin.fderiv_eq_zero, ContinuousLinearMap.zero_comp]
+  obtain ⟨c, hc, hcb⟩ := hf.exists_pos_eventually_mul_norm_snd_sq_le_sub hcrit fun w hw ↦ by
+    rw [e.symm.fderiv_fderiv_comp_right_apply_apply, he₀]
+    exact hpos w hw
+  -- Pull the bound back along `e`; there `r z₀ = 0`.
+  have hez₀ : e z₀ = (a₀, 0) := Prod.ext rfl hz₀re
+  refine ⟨_, (hez₀ ▸ e.continuous.tendsto z₀) hcb, c, hc, fun z hz ↦ ?_⟩
+  have hrz₀ : r z₀ = 0 := hre z₀ hz₀ hz₀re
+  simpa [he₀, hrz₀] using hz
+
+variable {F H M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **Quadratic lower bound in the imaginary coordinate on a manifold.** Let `ρ₀ : M → ℝ` be `C²`
+at a point `x` of a manifold without boundary and nonnegative near `x`, and let `Ψ : ℂⁿ → M` be
+`C²` at a real point `z₀` with `Ψ z₀ = x`, such that `ρ₀ (Ψ z) = 0` at the real points `z`
+near `z₀`. Suppose that the derivative of `Ψ` at `z₀` is injective, that every vector of a
+subspace `L` of `T_x M` is the image under it of a real vector, and that the critical Hessian of
+`ρ₀` at `x` is positive on every vector outside `L`. Then there are a neighbourhood `U` of `z₀`
+and a constant `c > 0` with `c * ‖y‖ ^ 2 ≤ ρ₀ (Ψ z)` for `z = x' + i y ∈ U`. -/
+theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
+    {Ψ : EuclideanSpace ℂ ι' → M} {z₀ : EuclideanSpace ℂ ι'} {x : M} (hΨx : Ψ z₀ = x)
+    (hρ : ContMDiffAt I 𝓘(ℝ) 2 ρ₀ x) (hΨ : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℂ ι') I 2 Ψ z₀)
+    (hρ0 : ∀ᶠ x' in 𝓝 x, 0 ≤ ρ₀ x')
+    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι' z).2 = 0 → ρ₀ (Ψ z) = 0)
+    (hz₀re : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
+    (hinj : Function.Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι') I Ψ z₀))
+    {L : Submodule ℝ (TangentSpace I x)}
+    (hL : ∀ w ∈ L, ∃ u, mfderiv 𝓘(ℝ, EuclideanSpace ℂ ι') I Ψ z₀
+      ((complexEuclideanEquivRealProd ι').symm (u, 0)) = w)
+    (hpos : ∀ w ∉ L, 0 < criticalHessian I ρ₀ x w w) :
+    ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ 2 ≤ ρ₀ (Ψ z) := by
+  subst hΨx
+  set e := complexEuclideanEquivRealProd ι'
+  -- `Ψ z₀` is a minimum of `ρ₀`, hence a critical point.
+  have hmin : IsLocalMin ρ₀ (Ψ z₀) := by
+    have hx0 : ρ₀ (Ψ z₀) = 0 := hre.self_of_nhds hz₀re
+    exact hρ0.mono fun x' hx' ↦ hx0 ▸ hx'
+  have hcrit := hmin.mem_criticalPoints (I := I) BoundarylessManifold.isInteriorPoint
+  -- An open set around `z₀` on which `ρ₀ ∘ Ψ` satisfies the hypotheses of the Euclidean bound.
+  obtain ⟨S, hSs, hSo, hz₀S⟩ := mem_nhds_iff.1
+    (((contMDiffAt_iff_contDiffAt.1 (hρ.comp z₀ hΨ)).eventually (by simp)).and
+      ((hΨ.continuousAt.eventually hρ0).and hre))
+  refine exists_mul_norm_sq_le_of_nonneg_of_eq_zero hSo
+    (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
+    (fun z hz ↦ (hSs hz).2.2) hz₀S hz₀re fun v hv ↦ ?_
+  -- The second derivative of `ρ₀ ∘ Ψ` is the critical Hessian of `ρ₀` on the image vectors, and
+  -- an imaginary vector `i v` with `dΨ (i v) ∈ L` is real, hence zero.
+  have hchain := criticalHessian_comp_apply rfl hρ hΨ hcrit (e.symm (0, v)) (e.symm (0, v))
+  rw [criticalHessian_modelSpace] at hchain
+  refine (hpos _ fun hmem ↦ hv ?_).trans_eq hchain.symm
+  obtain ⟨u, hu⟩ := hL _ hmem
+  simpa using (congrArg Prod.snd (e.symm.injective (hinj hu))).symm
 
 end SymplecticGeometry
 
