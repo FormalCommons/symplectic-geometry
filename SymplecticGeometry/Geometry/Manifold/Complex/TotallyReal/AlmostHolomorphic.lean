@@ -256,9 +256,9 @@ open scoped ComplexManifold
 
 variable {ι E M : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E]
   [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
 /-- **A local almost holomorphic extension along a totally real map.** On a complex manifold `M`
 whose complex dimension is `n = Fintype.card ι`, with a continuous Riemannian metric `g`,
-manifold of complex dimension `n = Fintype.card ι`, with a continuous Riemannian metric `g`, and
 let `φ : ℝⁿ → M` be smooth on an open set `U ∋ x₀`, with maximal totally real tangent image at
 `x₀`. Let `f : ℝⁿ → ℂ` be smooth on `U`, `k : ℕ`, and `ρ₀ : M → ℝ` be `C²` at `φ x₀`,
 nonnegative near `φ x₀`, zero at `φ x` for `x` near `x₀`, and with critical Hessian at `φ x₀`
