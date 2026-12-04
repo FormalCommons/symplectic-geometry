@@ -16,14 +16,15 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
 
-On a complex manifold `M` modelled on `E`, with a Riemannian metric `g` and its almost complex
-structure `J = TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`, the formal adjoint of
-`∂̄` on smooth `(0,1)`-forms comes from writing the Hermitian pairing `⟪∂̄u, f⟫` as a derivative
-of `u` along a complex vector field, and then using the formal adjoints of vector fields for the
-Riemannian volume.
+On a complex manifold `M` with a Riemannian metric `g`, the formal adjoint of `∂̄` on smooth
+`(0,1)`-forms comes from writing the Hermitian pairing `⟪∂̄u, f⟫` as a derivative of `u` along a
+complex vector field, and then using the formal adjoints of vector fields for the Riemannian
+volume.
 
-This file proves the pointwise identity behind that step. For a `1`-form `f` at `x`, let `X` and
-`Y` be the tangent vectors metrically dual to the real and imaginary parts of `f`. Since
+This file proves the pointwise identity behind that step, on a manifold with an almost complex
+structure `J` and a Riemannian metric; for a complex manifold, `J` is
+`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`. For a `1`-form `f` at `x`, let `X`
+and `Y` be the tangent vectors metrically dual to the real and imaginary parts of `f`. Since
 `∂̄u(v) = (du(v) + i du(J v)) / 2`, the degree-one formula
 `TauCeti.complexAlternatingFormInner_one_eq_conj` gives
 
@@ -34,11 +35,12 @@ identity does not use it.
 
 ## Main results
 
-* `SymplecticGeometry.complexAlternatingFormInner_dbarFunction`: the identity for the `1`-form of
-  Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of any function `u : M → ℂ`.
-* `SymplecticGeometry.complexAlternatingFormInner_delBar`: the same for `∂̄` of a smooth
-  `0`-form, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`, which is the `∂̄` of
-  `Geometry/Manifold/Complex/Dbar/Weak.lean`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction`: the
+  identity for the `1`-form of Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of
+  any function `u : M → ℂ`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_delBar`: the same for `∂̄` of
+  a smooth `0`-form, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`, which is the `∂̄`
+  of `Geometry/Manifold/Complex/Dbar/Weak.lean`.
 
 ## References
 
@@ -51,59 +53,58 @@ public section
 noncomputable section
 
 open Bundle Complex ComplexConjugate TauCeti
-open scoped ContDiff Manifold TauCeti.ComplexManifold
+open scoped ContDiff Manifold
 
-namespace SymplecticGeometry
+namespace TauCeti.SmoothAlmostComplexStructure
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  (J : SmoothAlmostComplexStructure I M)
 
-/-- On a complex manifold with a Riemannian metric, the Hermitian pairing of `∂̄u` at `x` with a
-`1`-form `f` at `x` is `conj (du(A) + i du(B))`, for the tangent vectors `A = (X + J Y) / 2` and
-`B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts of
-`f`. -/
+/-- On a manifold with an almost complex structure `J` and a Riemannian metric, the Hermitian
+pairing of `∂̄u` at `x` with a `1`-form `f` at `x` is `conj (du(A) + i du(B))`, for the tangent
+vectors `A = (X + J Y) / 2` and `B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the
+real and imaginary parts of `f`. -/
 theorem complexAlternatingFormInner_dbarFunction (u : M → ℂ) (x : M)
-    (f : TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ) :
-    let J := SmoothAlmostComplexStructure.ofComplexManifold E M
-    let X := (InnerProductSpace.toDual ℝ (TangentSpace 𝓘(ℝ, E) x)).symm
+    (f : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℂ) :
+    let X := (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
       (ContinuousAlternatingMap.toDual (reCLM.compContinuousAlternatingMap f))
-    let Y := (InnerProductSpace.toDual ℝ (TangentSpace 𝓘(ℝ, E) x)).symm
+    let Y := (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
       (ContinuousAlternatingMap.toDual (imCLM.compContinuousAlternatingMap f))
-    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
+    complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
           (J.dbarFunction u x)) f =
-      conj (mvfderiv 𝓘(ℝ, E) u x ((2⁻¹ : ℝ) • (X + J x Y)) +
-        I * mvfderiv 𝓘(ℝ, E) u x ((2⁻¹ : ℝ) • (J x X - Y))) := by
-  intro J X Y
+      conj (mvfderiv I u x ((2⁻¹ : ℝ) • (X + J x Y)) +
+        Complex.I * mvfderiv I u x ((2⁻¹ : ℝ) • (J x X - Y))) := by
+  intro X Y
   rw [complexAlternatingFormInner_one_eq_conj]
   congr 1
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one,
-    SmoothAlmostComplexStructure.dbarFunction_apply, map_smul, map_add, map_sub, real_smul,
-    ofReal_inv, ofReal_ofNat]
-  linear_combination (-2⁻¹ * mvfderiv 𝓘(ℝ, E) u x (J x Y)) * I_sq
+    dbarFunction_apply, map_smul, map_add, map_sub, real_smul, ofReal_inv, ofReal_ofNat]
+  linear_combination (-2⁻¹ * mvfderiv I u x (J x Y)) * I_sq
 
-/-- On a complex manifold with a Riemannian metric, the Hermitian pairing of `∂̄α` at `x`, for a
-smooth `0`-form `α` with function `u`, with a `1`-form `f` at `x` is `conj (du(A) + i du(B))`, for
-the tangent vectors `A = (X + J Y) / 2` and `B = (J X - Y) / 2`, where `X` and `Y` are
-metrically dual to the real and imaginary parts of `f`. -/
-theorem complexAlternatingFormInner_delBar (α : SmoothForm 𝓘(ℝ, E) M ℂ 0) (x : M)
-    (f : TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ) :
-    let J := SmoothAlmostComplexStructure.ofComplexManifold E M
-    let X := (InnerProductSpace.toDual ℝ (TangentSpace 𝓘(ℝ, E) x)).symm
+/-- On a manifold with an almost complex structure `J` and a Riemannian metric, the Hermitian
+pairing of `∂̄α` at `x`, for a smooth `0`-form `α` with function `u`, with a `1`-form `f` at `x`
+is `conj (du(A) + i du(B))`, for the tangent vectors `A = (X + J Y) / 2` and
+`B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts of
+`f`. -/
+theorem complexAlternatingFormInner_delBar (α : SmoothForm I M ℂ 0) (x : M)
+    (f : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℂ) :
+    let X := (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
       (ContinuousAlternatingMap.toDual (reCLM.compContinuousAlternatingMap f))
-    let Y := (InnerProductSpace.toDual ℝ (TangentSpace 𝓘(ℝ, E) x)).symm
+    let Y := (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
       (ContinuousAlternatingMap.toDual (imCLM.compContinuousAlternatingMap f))
-    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 ((J.delBar α).val x) f =
-      conj (mvfderiv 𝓘(ℝ, E) (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (X + J x Y)) +
-        I * mvfderiv 𝓘(ℝ, E) (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (J x X - Y))) := by
-  intro J X Y
+    complexAlternatingFormInner (TangentSpace I x) 1 ((J.delBar α).val x) f =
+      conj (mvfderiv I (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (X + J x Y)) +
+        Complex.I * mvfderiv I (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (J x X - Y))) := by
+  intro X Y
   rw [← complexAlternatingFormInner_dbarFunction]
   congr 2
   refine ContinuousAlternatingMap.ext_fin_one fun v ↦ ?_
-  rw [SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one]
+  rw [delBar_apply_apply_eq_dbarFunction, ContinuousAlternatingMap.ofSubsingleton_apply_apply,
+    Matrix.cons_val_fin_one]
 
-end SymplecticGeometry
+end TauCeti.SmoothAlmostComplexStructure
 
 end

@@ -217,7 +217,9 @@ theorem complexAlternatingFormInner_one_eq_conj (ω f : V [⋀^Fin 1]→L[ℝ] �
           (ContinuousAlternatingMap.toDual (reCLM.compContinuousAlternatingMap f))] -
         I * ω ![(InnerProductSpace.toDual ℝ V).symm
           (ContinuousAlternatingMap.toDual (imCLM.compContinuousAlternatingMap f))]) := by
-  apply Complex.ext <;>
-    simp [alternatingFormInner_one_eq_apply]; ring
+  apply Complex.ext
+  · simp [alternatingFormInner_one_eq_apply]
+  · simp [alternatingFormInner_one_eq_apply]
+    ring
 
 end TauCeti
