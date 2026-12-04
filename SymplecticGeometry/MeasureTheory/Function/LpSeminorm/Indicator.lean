@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
-public import Mathlib.Topology.Compactness.SigmaCompact
-import Mathlib.Order.SetAccumulate
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
 /-!

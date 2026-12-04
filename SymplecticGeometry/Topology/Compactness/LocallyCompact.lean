@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Compactness.LocallyCompact
 public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
