@@ -182,7 +182,7 @@ fit Tau Ceti's without a change of sign.
 | `Geometry/Symplectic/Weinstein/Completion.lean` | the completion of a Weinstein domain | 6 |
 | `Geometry/Symplectic/Weinstein/Homotopy.lean` | Weinstein homotopies | 7 |
 | `Geometry/Symplectic/Weinstein/Rescale.lean` | rescaling the Liouville form | 18a |
-| `Geometry/Symplectic/Weinstein/OfStein.lean` | the Weinstein structure of a Stein function | 8, 9 |
+| `Geometry/Symplectic/Weinstein/OfStein.lean` | the Weinstein structure of a Stein function | 8, 9, 19j |
 | `Geometry/Symplectic/Weinstein/Stein.lean` | the converse and the first milestone | 21 |
 | `Geometry/Manifold/Complex/JConvex/` | the $J$-convex toolkit of the converse | 10–14e |
 | `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` | the bounded parameter derivative of local stable solutions | 15b |
@@ -12981,7 +12981,7 @@ containing `ι '' closedBall 0 1`:
   as a vector bundle costs more than the row allows, the row splits.
 
 - `Analysis/Complex/TaylorExtension.lean` (issue 14d11) and
-  `Surround/AlmostHolomorphic.lean` (issue 14d12): almost
+  `Analysis/Complex/Wirtinger/VanishingOnReal.lean` (issue 14d12): almost
   holomorphic extension, in Euclidean spaces. For a finite type `ι'`,
   write `re z` and `im z` for the real and imaginary parts of
   `z : EuclideanSpace ℂ ι'`, as points of `EuclideanSpace ℝ ι'`, and call
@@ -14796,8 +14796,8 @@ the comparison of the two on `{ψ' ≤ c₀}` off `V'` is designed in *The
 comparison with the Stein structure of the surrounding* below, without
 Gray's theorem and Corollary 12.3.
 
-The rewrite of row 19's entry and of its *Builds on* is #13651's
-(#13643, item 3).
+Row 19's entry is rewritten in *Across one critical level*, under
+`Weinstein/SteinHandle.lean`.
 
 **The surrounding relative to the germ (design issue 19h, #13809).**
 Step 6 above, designed along route A of #13809: a smoothed maximum of
@@ -15120,9 +15120,10 @@ there is #13651's. Then:
   point (on `{φ < 0}`, and near the sphere because `φ̃ = φ` near `L`).
   Near the disc both are the Stein structure of `φ̃`, on `U' ∩ V'`.
 - `{ψ' < -2 * ε} = {φ < -2 * ε}`, by the bound of 19h6.
-- Every critical point of `fE` with value at most `c₁` is `p` or a
-  critical point `q` of `φ` with `φ q < -2 * ε` (18f5 and the choice of
-  `a₂`), and its stable set for `E` lies in `O`. For `q`,
+- Every critical point of `ψ'` in `Ω` is `p` or a critical point `q`
+  of `φ` with `φ q < -2 * ε` (the last conclusion of 19h5 and the choice
+  of `a₂`); it is a critical point of `fE`, as `E = S` near it, and its
+  stable set for `E` lies in `O`. For `q`,
   `hE.flow.stableSet q ⊆ {fE ≤ fE q} ⊆ {φ < -2 * ε}`
   (`apply_le_of_mem_stableSet`). For `p`, row 19i1 below: `XE = X` at
   every point of the stable set `Σ` of `p` for the structure after
@@ -15137,8 +15138,7 @@ there is #13651's. Then:
   ```lean
   theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet
       (hW : IsWeinsteinStructure ω X f) (hW' : IsWeinsteinStructure ω' X' f') {p : M}
-      (hp : X p = 0) (hX : ∀ x ∈ hW.flow.stableSet p, X' x = X x)
-      (hXp : ∀ᶠ x in 𝓝 p, X' x = X x) :
+      (hX : EqOn X' X (hW.flow.stableSet p)) (hXp : X' =ᶠ[𝓝 p] X) :
       hW'.flow.stableSet p = hW.flow.stableSet p
   ```
 
@@ -15245,11 +15245,12 @@ outside a bounded interval that it names (18d's and 18f5's thickenings,
 `{φ ≤ -3 * ε}`, so issue 19 exposes as barriers the regular values of
 `φ` below `-3 * ε` and above the largest of these bounds, which row 20
 can place by its choice of `ε` and `T`. 16d, Gray's theorem and
-Corollary 12.3 are not used across one critical level; whether row 20
-needs 16d to identify `{θ ≤ c₁}` with a sublevel of the next cobordism
-is #13651's (Lemma 12.7). The note of the review of #7776 on the
-isotopy of 16d is not needed here, as 16d is not used. The statement of
-row 19 and its table entry stay with #13651.
+Corollary 12.3 are not used across one critical level; row 20 needs no
+identification of `{θ ≤ c₁}` with a sublevel of the next cobordism,
+since the next step starts from the end structure (*Across one critical
+level*, under `Weinstein/SteinHandle.lean`, which gives the statement
+of row 19). The note of the review of #7776 on the isotopy of 16d is not
+needed here, as 16d is not used.
 
 *Earlier notes.* The radial derivative of `‖x‖ * τ x` (review of
 #13940) is not needed in that form: 19h3 is applied to `φ̂ ∘ Φ`, whose
@@ -15738,10 +15739,8 @@ agree (forms pulled back by `Subtype.val`).
   instead. The field is `X` times a function with values in `(0, 1]`, so
   it is complete; if neither library has that fact for a field multiplied
   by a bounded positive function, it is added with Tau Ceti's flows.
-  Issue 19 uses 18a for `h = g' ∘ f` with `g'' ≥ 0`, the Liouville form of
-  `W(J, g ∘ f)` near the boundary of the surrounding (Proposition 13.12,
-  step 4), and again for the chain of homotopies that ends the proof of
-  Theorem 13.4. Expected size: 350 lines.
+  Issue 19 does not use it (*Across one critical level*, under
+  `Weinstein/SteinHandle.lean`). Expected size: 350 lines.
 - **Issue 18b** (`Handle/Homotopy/LiouvilleField.lean`; Lemma 12.9 for an
   isotropic submanifold that is a point, its steps 1 and 2). With `ω` and
   `f` fixed: if `X` and `X'` are Liouville fields of `ω` on `M` and on an
@@ -15922,11 +15921,12 @@ agree (forms pulled back by `Subtype.val`).
   18d before 18f, and 18f does not build on 18d (point 5). No
   hypothesis on `f'` at `p` is needed: near `p` it is `f`.
 
-  *The statement.* With these hypotheses and `0 < ε`, the theorem
+  *The statement.* With these hypotheses, a compact `L ⊆ N` and
+  `0 < ε`, the theorem
   `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet`
   gives families `ωt`, `Xt`, `ft`, a compact `C ⊆ U` and opens `N'`,
-  `U'` with `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`, `Δ ⊆ U'` and
-  `U' ⊆ U`, such that
+  `U'` with `L ⊆ N'`, `ι '' sphere 0 1 ⊆ N'`, `p ∈ N'`, `N' ⊆ N`,
+  `Δ ⊆ U'` and `U' ⊆ U`, such that
   - `IsWeinsteinHomotopy ωt Xt ft`, with `ωt 0 = ω`, `Xt 0 = X`,
     `ft 0 = f`;
   - for every `t` and every `x ∈ Cᶜ ∪ N'`: `(ωt t).val x = ω.val x`,
@@ -15935,6 +15935,7 @@ agree (forms pulled back by `Subtype.val`).
   - the restrictions of `ωt 1`, `Xt 1`, `ft 1` to `U'` equal those of
     `ω'`, `X'`, `f'` to `U'`;
   - if `ω' = ω|U`, then `ωt t = ω` for every `t`;
+  - `∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f`;
   - the barriers of *Barriers*, with the set `f '' Δ` in place of a
     value: `ft t '' C ⊆ thickening ε (f '' Δ)` for every `t`, and
     `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ thickening ε (f '' Δ) →
@@ -16220,17 +16221,268 @@ it finds.
 
 ### `Geometry/Symplectic/Weinstein/SteinHandle.lean`
 
-Issues 19 and 20: Cieliebak–Eliashberg's proof of Theorem 13.9. A
-Stein function on the lower part extends across an elementary Weinstein
-cobordism attached along isotropic spheres, made totally real by issue
-12, by the surrounding of issues 13–14e and the smoothing of issue 11;
-the Weinstein structure of the extension is homotopic to the given one by
-issue 18. Issue 19 covers one critical level; issue 20 runs the induction
-over an exhaustion by regular sublevels (Tau Ceti's
-`IsMorse.exists_regular_sublevel_exhaustion`, adapted to generalized Morse
-functions), with the condition at infinity of the homotopy.
+Issues 19 and 20: the proof of Theorem 13.6 of
+[CieliebakEliashberg2012] with a point as the parameter space, one
+critical level at a time (issue 19), and the induction over sublevels
+(issue 20, designed by #13652). Issue 19 does not derive the result from
+the ambient Theorem 13.4, which assumes an integrable structure on the
+whole cobordism: it builds the integrable structure across the handle
+first (*The integrable structure across one handle* below) and then
+makes the Weinstein structure Stein near the new sublevel. The
+subsection *Across one critical level* below gives its statement and its
+steps.
 
-Expected size: 500 lines each.
+#### Across one critical level
+
+The design of the steps is spread over earlier sections, which this
+subsection assembles: *The Weinstein germ near the disc (#13781)*,
+*The surrounding relative to the germ (design issue 19h, #13809)* and
+*The comparison with the Stein structure of the surrounding (#13989)*,
+all under `JConvex/Surround/`, and *The integrable structure across one
+handle* below. The book's text was not at hand when this subsection was
+written; it rests on what those rows state, and the building issues
+compare the result with the proof of Theorem 13.6 and record a
+difference in `ERRATA.md`.
+
+*Stein structures on an open set (row 19j).* Issue 19 works on a real
+manifold `M` over `𝓘(ℝ, E)`, `E` a finite-dimensional complex normed
+space, with an almost complex structure that is integrable only on an
+open set, so it needs to say that a Weinstein structure is the Stein
+structure of its function there. In `Weinstein/OfStein.lean`:
+
+```lean
+structure IsSteinStructureOn (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
+    (ω : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ)
+    (O : Opens M) : Prop
+```
+
+with the fields: `(J.restrictOpen O).IsIntegrable`; `f` smooth on `O`;
+and, on the complex manifold `N = (J.restrictOpen O).IntegrableModel _`
+of row 19f1, with `e : N → M` its identification with `O` followed by
+`Subtype.val`, that `f ∘ e` is strictly plurisubharmonic at every
+point, that the pullback of `ω` along `e` is
+`mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
+(mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (f ∘ e))))`, the form of
+`IsSteinFunction.isWeinsteinStructure`, and that `mfderiv e` carries
+`dCLiouvilleField (f ∘ e)` to `X`. API: `IsSteinStructureOn.mono` (a
+smaller open set), `.congr` (data equal on `O`),
+`isSteinStructureOn_top` for a complex manifold with
+`ofComplexManifold E M` and the Stein structure of a strictly
+plurisubharmonic function (its example), `.compatible` (`ω` is
+compatible with `J` at every point of `O`, the Kähler form being
+compatible with its structure), and `.pullback` along a diffeomorphism
+onto an open set, which is the naturality that row 19i2 states for its
+conjugation. Row 19i2 proves its Stein statement through `.pullback`
+if row 19j is merged first, and otherwise row 19j restates that lemma
+in this form. Expected size: 250 lines.
+
+*The statement (issue 19).* In `Weinstein/SteinHandle.lean`, for `M`
+Hausdorff and boundaryless, `hW : IsWeinsteinStructure ω X f`, an
+almost complex structure `J` and an open `O` with
+`hS : IsSteinStructureOn J ω X f O`:
+
+```lean
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel
+    (hW : IsWeinsteinStructure ω X f) (hS : IsSteinStructureOn J ω X f O)
+    {l b : ℝ} (hlO : f ⁻¹' Iic l ⊆ O) (hl : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f l)
+    (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b) {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b = {p}) {a : ℝ} (ha : a < l) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
+      (∃ K : Set M, IsCompact K ∧ K ⊆ f ⁻¹' Ioi a ∧
+        (∀ t, ∀ x ∉ K, (ωt t).val x = ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+        ∀ t, ft t '' K ⊆ Ioi a) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O' : Opens M) (c : ℝ),
+        f p < c ∧ c < b ∧ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft 1) c ∧
+        IsCompact (ft 1 ⁻¹' Iic c) ∧ ft 1 ⁻¹' Iic c ⊆ O' ∧
+        IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O' ∧
+        (∀ x ∈ criticalPoints 𝓘(ℝ, E) (ft 1), ft 1 x ≤ c → x = p ∨ f x < l) ∧
+        ∃ G : Opens M, f ⁻¹' Iic a ⊆ G ∧ ∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x
+```
+
+Read: the structure is fixed outside a compact set above the level
+`a`, on which the functions keep their values above `a`; no critical
+point is created; and at the end it is the Stein structure of `ft 1`
+for a new `J'` on an open set around a compact regular sublevel
+`{ft 1 ≤ c}` above `p`, whose critical points are `p` and those of `f`
+below `l`, with `J' = J` near `{f ≤ a}`. The statement does not say
+that the changes stay below `b`: the conjugation of row 19i2 moves points
+along flows that the design does not bound by `f`. Rows 20 and 21 use
+these conclusions as follows.
+
+- *The barriers (note of the review of #5426).* The first conclusion
+  gives, as a corollary in the same file, a `b'` with
+  `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo a b' → ∀ t,
+  IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) c`: off `K` each `ft t` is `f` on
+  an open set, and on `K` its values lie in `(a, b')` for `b'` above the
+  maximum of the family on the compact `unitInterval × K` and of `f` on
+  `K`. So a regular barrier of `fun _ ↦ f` whose terms avoid `(a, b')`
+  is one of the homotopy, and the steps of row 20 glue by `.trans` at
+  such levels: `a` is chosen, `b'` is given (*Barriers*, under *Normal
+  forms of homotopies*).
+- *The next step.* Every critical point of `ft 1` is one of `f`, and
+  those in `{ft 1 ≤ c}` are `p` and those below `l`; so `{ft 1 ≤ c}`
+  is the lower Stein germ of the next step, for `ft 1` and `J'`, with
+  `l = c`. The identification of the new sublevel with the
+  cobordism that #13643 asks for is therefore not needed: the next
+  step starts from the end structure itself, and its sublevel is
+  regular by construction. Row 16d is not used (as *What the homotopy
+  ends at* under the comparison already says), and the note of the
+  review of #7776 on its isotopy is not needed. The design uses no
+  lemma on a regular collar either; the collar of the next step is the
+  open set `O'` of this one. Whether row 20 needs more of the collar is
+  #13652's.
+- *The agreement near the collar.* `J' = J` near `{f ≤ a}`, and the
+  structure is fixed there. So the integrable structures of successive
+  steps agree on open sets around the lower sublevels, which is what
+  #13652 needs to glue one complex manifold.
+
+The hypothesis `hS` asks the Stein structure only on `O`; the other
+hypotheses are those of one elementary cobordism `f ⁻¹' Icc l b` with one
+critical point, which is nondegenerate (row 18g makes the function Morse
+before the induction, #13652). Its index is at most `finrank ℂ E` (row
+15c). In dimension zero every point is a nondegenerate critical point
+(*Dimension and degenerate cases*), so the hypotheses can hold, and then
+`p` is the only point with a value in `[l, b]`. The statement then holds
+with the constant homotopy, `K = ∅`, `J' = J`, `O' = G = ⊤` and any `c`
+in `(f p, b)`: `f` takes no value there, so `c` is regular, and
+`{f ≤ c}` is finite since `f` is proper on a discrete space; every
+tensor on a zero-dimensional model vanishes, so the structure is Stein
+on all of `M`. The proof need not treat this case apart if its steps
+hold there, but it must not look for a contradiction. The levels `l` and `b` are arbitrary: the proof translates `f` by
+`l` and reads the steps below, which use the level `0`, for `f - l`.
+
+*The proof.* Write the steps for `l = 0`. The choices are those of *The
+choices of issue 19, in order* under the comparison, with two
+corrections (notes of the review of #14026, below).
+
+1. *Levels.* `a₁` and a regular `a₂ < a₁ < 0` with no critical value
+   of `f` in `[a₂, 0]`; then the `ε` of row 18f with `a₂ < -3 * ε`,
+   `a < -3 * ε` and `ε < -a₁`. The levels `c₁ < c₂` of row 19i3 are
+   chosen in step 8, in `(f p, min c₀ b)`, after the `c₀` of 19h6; the
+   comparison uses only the critical points of `ψ'` in `{ψ' ≤ c₀}`, so
+   nothing uses `c₁` before.
+2. *The point model (row 18d).* As step 1 of *The Weinstein germ near
+   the disc*, with `exists_isWeinsteinHomotopy_eq_nhds_of_isManifoldNondegenerateCriticalPoint`,
+   its `U` inside `f ⁻¹' Ioi 0` and its `ε` at most the `ε` above.
+3. *The disc (row 19h2).* `ι`, for the level `0`, and `ι₂`, for the
+   level `a₂`, which gives `Δ⁻` (*(G1), settled by refactor row 18f5*).
+4. *The almost complex structure.* Tau Ceti's
+   `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`
+   (`Geometry/Symplectic/Manifold/AlmostComplex/Extension.lean`) for the
+   closed set `{f ≤ δ} ∪ closure B''`, for a small `δ > 0` and an open
+   `B'' ∋ p` with closure in `B`, and the structure that is `J` on an
+   open `O₁ ⊆ O` around `{f ≤ δ}` and `J_p` on `B`, with `O₁` and `B`
+   disjoint (`f > 0` near `p`); both are compatible with `ω` there
+   (`hS.compatible`, and the model). It gives equality on the closed
+   set, so on its interior, which contains `{f ≤ 0}` and `p`, and a
+   structure compatible with `ω` on all of `M`, so along the disc, which is isotropic (row 15d) and so totally
+   real for it: `ω (v, J v) > 0` for `v ≠ 0` rules out `J v` in an
+   isotropic subspace through `v` (the building issue searches Tau Ceti
+   for this before proving it).
+5. *Integrability (rows 19f6 and 19f7).* As step 4 of *The Weinstein
+   germ near the disc*.
+6. *The Stein germ along the disc and row 18f5.* As step 5 there. Row
+   19g is applied to `ι` composed with a diffeomorphism of `F` onto
+   `ball 0 r` that is the scaling by `r₁` on `closedBall 0 1`
+   (`OpenPartialHomeomorph.univBall`, rescaled), not to `x ↦ ι (r₁ • x)`
+   on all of `F`, since 19g's hypotheses quantify over every point of
+   the source whose image meets its open set (note of the review of
+   #14026). The domain of the local structure of 18f5 is
+   `V ∪ interior L`, on which `φ̃` is strictly plurisubharmonic, so that 18f's
+   `hNU : N ⊆ U` holds for `N = interior L` (same note). `V` is taken
+   inside `{f < b}`, so that `C` misses the critical points above `b`.
+7. *The surrounding (row 19h6)*, on the open submanifold where the
+   structure of step 5 is integrable, with the choices of *The choices of
+   issue 19, in order*. Its hypotheses of `exists_surround` are checked
+   there. Near the sphere the disc is tangent to the field `X`, the
+   Kähler gradient of `f`, so `J X` is tangent to the level (it lies in
+   the kernel of `df`, as `df (J X) = -λ_f (X) = -ω (X, X) = 0`), and
+   the tangent space of the sphere, isotropic in the contact distribution
+   of the level, is carried by `J` into it; this is the `J`-orthogonal
+   attachment, which the building issue checks against the definition of
+   row 14b. And `f` is strictly plurisubharmonic, with no critical point,
+   on `{f ≤ δ₀}` minus `{f < 0}` for a small `δ₀`, since `O` is open
+   around the compact `{f ≤ 0}` and `0` is regular.
+8. *The comparison (rows 19i1 and 19i2)* and *the function (row 19i3)*,
+   as under the comparison, with `a = -3 * ε` and `a' = -2 * ε` there,
+   and `f p < c₁ < c₂ < min c₀ b`.
+   The critical points of `ft 1` with value at most `c₁`: near a
+   critical point `h` is the identity, so each function of 19i3 lies
+   between `fE` and `κ ∘ fE` there; at `q` with `fE q > c₁` both are
+   above `c₁` (`κ ≥ c₂` on `[-2 * ε, c₃]` and `κ = id` above `c₃`), and
+   `fE` has no critical value in `[-2 * ε, c₁]` but `f p`. So they are
+   `p` and those of `f` below `-2 * ε`.
+9. *The new structure on `M`.* The end form and field are those of the
+   Stein structure of `θ = ψ' ∘ h` for `h^* J'` on `R` (`.pullback`),
+   which is compatible with the end form there (`.compatible`).
+   `exists_compatible_eqOn` for the end form and a closed neighbourhood
+   of `{ft 1 ≤ c₁}` inside `R` gives the `J'` of the statement, equal to `h^* J'` on an
+   open `O' ⊆ R` around it; near `{f ≤ a}` this is `J`, since `h` is the
+   identity on `{f < -2 * ε}` and the structure of step 5 is `J` there.
+   `c` is `c₁`.
+
+The compact `K` of the statement is the union of the compact sets off
+which rows 18d, 18f5 and 19i3 fix the structure; each lies in
+`{f > -3 * ε}` by the choices of step 1 (18d's `U`, 18f5's `C` in
+`{f > -ε}`, and 19i3's `ft t = f` on `{f ≤ -3 * ε}`), and each keeps
+its values above `-3 * ε > a` there (18d's interval around `f p`,
+18f5's thickening of `[0, f p]`, and 19i3's functions, which are `fE`
+on `{fE ≤ -3 * ε}` and lie between `fE`, `κ ∘ fE` and `θ` elsewhere,
+and `θ ≥ -2 * ε` where `fE ≥ -2 * ε`). The last holds because a point
+`x` with `θ x < -2 * ε` is fixed by `h`: `h x` lies in
+`{ψ' < -2 * ε} = {φ < -2 * ε}`, which is invariant under the backward
+flow of `S` and lies in `O`, so the orbit of length `T` that defines `h`
+stays where `E = S`. The critical points: 18d moves no zero of the field off `p` in its `U`, 18f5
+keeps the critical points, and 19i3 keeps the field. Steps 1–9 glue by
+`IsWeinsteinHomotopy.trans` at the barriers above.
+
+*Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
+with the list of where it agrees with what, are row 19k
+(`Weinstein/Handle/SteinGerm.lean`,
+`IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_nhds_stableDisc`,
+stating the conclusions that *What the homotopy ends at (item 4 of
+#13781)* lists, with `L = Δ⁻ ∪ {p}`, the almost complex structure `J'`
+of step 5, and the structure `E` as `IsSteinStructureOn J'` on `U'`); 450 lines. Its
+own file keeps `SteinHandle.lean`, which row 20 extends, under 1000
+lines. Steps 7–9 and the theorem are row 19; 450 lines.
+
+*Not used.* Gray's theorem (Theorem 6.23) and Corollary 12.3 (row 18a)
+are not used across one critical level (*The route of #13989 and where it
+stops*), nor row 16d, nor row 18e. Whether row 20 or 21 uses 18a is
+#13652's. The folders: `OfStein.lean`, `Stein.lean` and
+`SteinHandle.lean` side by side are the pattern that `AGENTS.md` turns
+into a folder (note of the review of #3345). None of them but
+`OfStein.lean` exists yet, and rows 20 and 21 share two of them, so
+#13652 decides the paths, together with the titles of #3543–#3545.
+
+*The notes of earlier reviews, checked.*
+
+- #5426 (barriers): the first conclusion and its corollary above.
+- #5857 (`W ⊆ {ψ ≤ 0}`): not needed. The statement asks only that
+  `{f ≤ a}` lies in the new sublevel, which holds as `ft 1 = f ≤ a < c`
+  there; the next step's germ is `O'`, whatever part of `{f ≤ l}` it
+  holds. The replacement of `φ` by `h ∘ φ` above the level `0` does not
+  reach row 18: row 18f5 is applied before the surrounding.
+- #6050 (`exists_surround` as stated): row 19h5 replaces it.
+- #7776 (16d's isotopy): not needed, as above.
+- #9545 (row 18f's hypotheses): *Row 18f's hypotheses for the structure
+  of step 5*, with the correction of step 6 above. The radial
+  diffeomorphism is `univBall`, as that note asks. Row 18e
+  (`Handle/Homotopy/IsotropicLift.lean`) keeps no planned user here.
+- #3345 (folders): left to #13652, as above.
+- #13666: the second way of its open point was chosen by #13781.
+- #13725 (tameness): row 19f7.
+- #14026: `c₁` is chosen in step 8 and is not used before it: the
+  bullet of the comparison that used it now speaks of the critical points
+  of `ψ'` in `Ω`. `p` is the only critical point of `fE` with value in
+  `[-2 * ε, c₁]`, since 18f5 keeps the critical points, those of `f`
+  other than `p` lie below `a₂` or above `b`, off `C`, and `c₁ < b`.
+  Row 18a has no planned user in row 19, as above. The application of
+  19g and 18f's `hNU` are in step 6.
 
 #### Real analytic approximation and complexification
 
@@ -16924,7 +17176,8 @@ from `J'` on `O` by issue 19f1.
    which `J₁` is orthogonal (Tau Ceti's `compatibleAverage` of any
    smooth metric, `kahlerTwoForm` and `compatible_kahlerTwoForm`), so
    that `σ.Compatible J₁`. Tameness is open
-   (`SymplecticForm.Tames.eventually_of_continuousAt`), so `σ` tames
+   (`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`, in
+   `Geometry/Symplectic/Manifold/AlmostComplex/Tames.lean`), so `σ` tames
    `J_G` on an open `T ⊆ G '' N` containing `ρ '' (B₀ ∩ closure P₄)`.
    With `K = B₀ ∩ closure P₃`, compact, choose `δ > 0` with
    `cthickening (2 * δ) (K ×ˢ {0}) ⊆ N` and its image under `G`
@@ -18544,7 +18797,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |
 | 14d11 | Almost holomorphic Taylor extensions | `Analysis/Complex/TaylorExtension.lean` | 13 | 350 |
-| 14d12 | Maps with small $\bar\partial$ that vanish on the real points | `JConvex/Surround/AlmostHolomorphic.lean` | 14d11 | 350 |
+| 14d12 | Maps with small $\bar\partial$ that vanish on the real points | `Analysis/Complex/Wirtinger/VanishingOnReal.lean` | 14d11 | 350 |
 | 14d13 | The chart of order $N$ along a disc (Proposition 5.55) | `JConvex/Surround/Chart.lean` | 14d10, 14d12 | 400 |
 | 14d14 | The Levi form through a chart that is not holomorphic | `Analysis/Complex/LeviForm/CompSymm.lean` | 13 | 300 |
 | 14d15 | Margins carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d13, 14d14 | 300 |
@@ -18632,7 +18885,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19i1 | Stable sets of two Weinstein structures whose fields agree along one of them | `Handle/Cobordism.lean` | 15 | 150 |
 | 19i2 | Conjugation by the Liouville flows where two structures agree near the stable sets | `Handle/Conjugation.lean` | 8, 15 | 400 |
 | 19i3 | Changing the function to one with a prescribed regular sublevel, the field fixed | `Handle/Homotopy/Function.lean` | 18c | 300 |
-| 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
+| 19j | Stein structures on an open set of an almost complex manifold | `Weinstein/OfStein.lean` | 9, 19f1 | 250 |
+| 19k | The Weinstein structure made Stein near the stable disc | `Handle/SteinGerm.lean` | 18d, 18f5, 19f7, 19g, 19h2, 19j | 450 |
+| 19 | A Stein structure across one critical level | `SteinHandle.lean` | 19h6, 19i1, 19i2, 19i3, 19k | 450 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
