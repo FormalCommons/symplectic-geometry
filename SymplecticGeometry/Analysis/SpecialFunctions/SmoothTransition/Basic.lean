@@ -588,6 +588,18 @@ theorem deriv_add_mul_sub_pos {φ ψ u : ℝ → ℝ} {y : ℝ} (hφ : Different
   rw [hd.deriv]
   nlinarith [mul_nonneg (sub_nonneg.2 hu1) hφ'.le, mul_nonneg hu0 hψ'.le]
 
+/-- For `0 ≤ s ≤ 1`, the convex combination `(1 - s) y + s κ y` of the identity and a function
+`κ` with positive derivative at `y` has positive derivative at `y`, namely `(1 - s) + s κ' y`. -/
+theorem deriv_one_sub_mul_add_mul_pos {κ : ℝ → ℝ} {y s : ℝ} (hκ : DifferentiableAt ℝ κ y)
+    (hκ' : 0 < deriv κ y) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
+    0 < deriv (fun y ↦ (1 - s) * y + s * κ y) y := by
+  have hd : HasDerivAt (fun y ↦ (1 - s) * y + s * κ y) ((1 - s) * 1 + s * deriv κ y) y :=
+    ((hasDerivAt_id y).const_mul _).add (hκ.hasDerivAt.const_mul s)
+  rw [hd.deriv]
+  rcases hs0.lt_or_eq with hs | rfl
+  · nlinarith [mul_pos hs hκ']
+  · simp
+
 /-- For `a < a' ≤ e < q` there is a smooth function `κ₀ : ℝ → ℝ` with positive derivative at
 every point that is the identity on `(-∞, a]`, at least `e` on `[a', ∞)`, and below `q`
 everywhere. It is `κ₂ ∘ κ₁`, where `κ₁ y = y + (e - a') σ y` for a smooth step `σ` from `0` to
