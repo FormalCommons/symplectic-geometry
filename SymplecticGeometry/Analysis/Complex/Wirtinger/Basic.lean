@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
@@ -23,6 +24,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Comp
 import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Complex.Wirtinger.Inverse
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Basic facts of Wirtinger calculus
@@ -35,6 +37,11 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `TauCeti.wirtingerDeriv_of_notMem_tsupport`: `∂g` vanishes off the topological support of `g`.
   The proof is that of Tau Ceti's `TauCeti.conjWirtingerDeriv_of_notMem_tsupport`, for `∂` in
   place of `\bar∂`.
+* `TauCeti.tsupport_conjWirtingerDeriv_apply_subset`, `HasCompactSupport.conjWirtingerDeriv_apply`:
+  `\bar∂g(·) v` vanishes off the topological support of `g`, so it has compact support with `g`.
+* `MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDeriv`: a function locally
+  integrable on `D` times `\bar∂θ(·) v`, for `θ` of class `C¹` with compact support in `D`, is
+  integrable on `D`.
 * `TauCeti.conjWirtingerDeriv_zero_of_not_differentiableAt`: `\bar∂g(x) = 0` where `g` is not
   real differentiable, as for Mathlib's `fderiv_zero_of_not_differentiableAt`.
 * `TauCeti.wirtingerDeriv_comp`: `∂(φ ∘ g)(x) = dφ(g x) ∘ ∂g(x)` for `φ` complex differentiable
@@ -154,6 +161,31 @@ theorem wirtingerDeriv_of_notMem_tsupport {z : V} (hz : z ∉ tsupport g) :
     wirtingerDeriv g z = 0 := by
   ext b
   simp [wirtingerDeriv_apply, fderiv_of_notMem_tsupport ℝ hz]
+
+/-- The conjugate Wirtinger derivative of `θ` in a fixed direction vanishes off the support of
+`θ`. -/
+theorem tsupport_conjWirtingerDeriv_apply_subset (θ : V → W) (v : V) :
+    tsupport (fun y ↦ conjWirtingerDeriv θ y v) ⊆ tsupport θ :=
+  closure_minimal (fun y hy ↦ by_contra fun h ↦
+    hy (by simp [conjWirtingerDeriv_of_notMem_tsupport h])) (isClosed_tsupport θ)
+
+/-- The conjugate Wirtinger derivative, in a fixed direction, of a map with compact support has
+compact support. -/
+theorem _root_.HasCompactSupport.conjWirtingerDeriv_apply {θ : V → W} (hθ : HasCompactSupport θ)
+    (v : V) : HasCompactSupport fun y ↦ conjWirtingerDeriv θ y v :=
+  hθ.mono' ((subset_tsupport _).trans (tsupport_conjWirtingerDeriv_apply_subset θ v))
+
+/-- The product of a function locally integrable on `D` with a conjugate Wirtinger derivative, in a
+fixed direction, of a `C¹` function with compact support in `D` is integrable on `D`. -/
+theorem _root_.MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDeriv
+    [MeasurableSpace V] [OpensMeasurableSpace V] {ν : MeasureTheory.Measure V} {D : Set V}
+    {F : V → ℂ} (hF : MeasureTheory.LocallyIntegrableOn F D ν) {θ : V → ℂ}
+    (hθ : ContDiff ℝ 1 θ) (hθc : HasCompactSupport θ) (hθD : tsupport θ ⊆ D) (v : V) :
+    MeasureTheory.Integrable (fun y ↦ F y * conjWirtingerDeriv θ y v) (ν.restrict D) :=
+  (hF.integrable_smul_right_of_hasCompactSupport
+    (hθ.continuous_conjWirtingerDeriv_apply v).continuousOn
+    (hθc.conjWirtingerDeriv_apply v)
+    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).restrict
 
 /-- The conjugate Wirtinger derivative is `0` at a point where the map is not real
 differentiable, as the real derivative is. -/
