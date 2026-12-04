@@ -17457,7 +17457,8 @@ The rows.
   and limits. `isSteinStructureOn_bot` (every Weinstein structure, any
   `J`); `IsSteinStructureOn.iSup` (Stein on each `O i` gives Stein on
   `⨆ i, O i`: integrability and the conditions on the integrable model
-  are local, read through `IsIntegrableModel`'s charts of row 19f1);
+  are local, read through the maps `IntegrableModel.map` from the
+  models on the `O i`);
   `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
   and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
