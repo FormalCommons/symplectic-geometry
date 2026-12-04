@@ -15138,8 +15138,7 @@ there is #13651's. Then:
   ```lean
   theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet
       (hW : IsWeinsteinStructure ω X f) (hW' : IsWeinsteinStructure ω' X' f') {p : M}
-      (hp : X p = 0) (hX : ∀ x ∈ hW.flow.stableSet p, X' x = X x)
-      (hXp : ∀ᶠ x in 𝓝 p, X' x = X x) :
+      (hX : EqOn X' X (hW.flow.stableSet p)) (hXp : X' =ᶠ[𝓝 p] X) :
       hW'.flow.stableSet p = hW.flow.stableSet p
   ```
 
