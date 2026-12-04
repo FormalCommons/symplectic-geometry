@@ -44,6 +44,11 @@ product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `
 then `df_z w` lies in the kernel of `dg_(f z)`. It combines Tau Ceti's
 `TauCeti.mfderiv_apply_eq_zero_of_const_line`, applied to `g ∘ f`, with the chain rule.
 
+`MDifferentiableAt.range_fderiv_comp_eq_map` says that for maps `f` from a normed space to a
+manifold and `Φ` from the manifold to a normed space, the range of the derivative of `Φ ∘ f` is the
+image under `dΦ` of the range of `df`. It is Tau Ceti's chain rule
+`TauCeti.fderiv_comp_apply_eq_mfderiv` combined with `LinearMap.range_comp`.
+
 `mul_mvfderiv_sub_mul_mvfderiv_comp_of_rotation` says that if a map `g` rotates two scalar
 functions `a`, `b` by constant coefficients `c`, `s` with `c ^ 2 + s ^ 2 = 1`, then the one-form
 `a db - b da` is invariant under `g`. It follows from the chain rule `mvfderiv_comp_apply` and
@@ -165,6 +170,31 @@ theorem mfderiv_apply_mem_ker_of_const_line {f : V → M} {g : M → M'} {z w : 
     (TauCeti.mfderiv_apply_eq_zero_of_const_line (f := g ∘ f) hconst)
 
 end ConstLine
+
+section RangeComp
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+
+/-- Let `f` be a map from a normed space `F` to a manifold, differentiable at `x`, and `Φ` a map
+from the manifold to a normed space `F'`, differentiable at `f x`. The range of the derivative of
+`Φ ∘ f` at `x` is the image under the derivative of `Φ` at `f x` of the range of the derivative of
+`f` at `x`. -/
+theorem MDifferentiableAt.range_fderiv_comp_eq_map {Φ : M → F'} {f : F → M} {x : F}
+    (hΦ : MDifferentiableAt I 𝓘(𝕜, F') Φ (f x)) (hf : MDifferentiableAt 𝓘(𝕜, F) I f x) :
+    LinearMap.range (fderiv 𝕜 (Φ ∘ f) x).toLinearMap =
+      (LinearMap.range (mfderiv 𝓘(𝕜, F) I f x).toLinearMap).map
+        (mfderiv I 𝓘(𝕜, F') Φ (f x)).toLinearMap := by
+  rw [← LinearMap.range_comp]
+  congr 1
+  ext v
+  exact TauCeti.fderiv_comp_apply_eq_mfderiv hΦ hf v
+
+end RangeComp
 
 section Rotation
 

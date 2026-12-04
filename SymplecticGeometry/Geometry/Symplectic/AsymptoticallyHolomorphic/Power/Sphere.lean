@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVe
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -370,8 +371,6 @@ theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen 
     rwa [mul_comm, ← smul_smul, Complex.coe_smul] at h
   set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u (p φ)
     (mfderiv (IB.prod (𝓡 1)) IB p φ ξ)
-  have hII : Complex.I • Complex.I • u (p φ) = -u (p φ) := by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
   have hVφ : V φ = a φ • u (p φ) + b φ • Complex.I • u (p φ) := congrFun hdec φ
   have hnV : ‖V φ‖ = 1 := by simp [hV_def]
   -- `a ^ 2 + b ^ 2 = ‖i • V‖ ^ 2 = 1`.
@@ -379,7 +378,8 @@ theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen 
     have h := real_inner_I_smul_smul_add_smul (u (p φ)) (a φ) (b φ) (-b φ) (a φ)
     rw [show -b φ • u (p φ) + a φ • Complex.I • u (p φ) =
         Complex.I • (a φ • u (p φ) + b φ • Complex.I • u (p φ)) by
-      rw [smul_add, smul_comm Complex.I (a φ), smul_comm Complex.I (b φ), hII]; module,
+      rw [smul_add, smul_comm Complex.I (a φ), smul_comm Complex.I (b φ),
+        Complex.I_smul_I_smul]; module,
       ← hVφ, real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul, hnV, hun] at h
     linear_combination -h
   have hform : sphereConnectionFormAt α k φ ![ξ] =
@@ -393,7 +393,7 @@ theorem sphereConnectionFormAt_apply_eq_of_contMDiffOn {U : Set B} (hU : IsOpen 
         mvfderiv (IB.prod (𝓡 1)) b φ ξ • Complex.I • u (p φ)) =
       (mvfderiv (IB.prod (𝓡 1)) a φ ξ - b φ * β) • u (p φ) +
         (mvfderiv (IB.prod (𝓡 1)) b φ ξ + a φ * β) • Complex.I • u (p φ) by
-    rw [smul_comm Complex.I β, hII]; module, real_inner_I_smul_smul_add_smul, hun]
+    rw [smul_comm Complex.I β, Complex.I_smul_I_smul]; module, real_inner_I_smul_smul_add_smul, hun]
   linear_combination β * hab
 
 variable {α} in
@@ -518,7 +518,7 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
   have hbg (ψ) : b (g ψ) = (z : ℂ).re * b ψ + (z : ℂ).im * a ψ := by
     simp only [ha_def, hb_def, g]
     rw [ManifoldTotalSpace.homeomorph_symm_smul, Fiber.real_inner_frame_one_op_circle_smul,
-      smul_smul, Complex.I_mul_I, neg_one_smul, inner_neg_left]
+      Complex.I_smul_I_smul, inner_neg_left]
     ring
   have hp : ContMDiff (IB.prod (𝓡 1)) IB ∞ p := ManifoldTotalSpace.contMDiff_proj _ _ _ IB (𝓡 1)
   have hdiff {ψ} (hψ : p ψ ∈ U) {c : ℂ} : MDifferentiableAt (IB.prod (𝓡 1)) 𝓘(ℝ)
