@@ -8,10 +8,18 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.Geometry.Manifold.Morse.Hessian
+public import Mathlib.Geometry.Manifold.Immersion
+import Mathlib.Analysis.Normed.Module.Multilinear.Curry
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.TotallyReal
+import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.LinearAlgebra.TotallyReal.NormalHessian
 import TauCeti.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 
 /-!
 # Adding a function with a normal Hessian to `φ₁`
@@ -42,6 +50,21 @@ is antisymmetric since `L_φ₁` is Hermitian and continuous on `K` by
 `TauCeti.continuousOn_imLeviFormCLM`. Then `IsCompact.eventually_forall_pos_add_normalHessian`
 gives one `R` for all of `K`.
 
+The fourth result chooses `γ` (as `Γ s`) and `n (J v)` smoothly along the image of an
+immersion `ι`, as functions of the tangential coordinate `s` of a slice chart `ψ`
+(`IsImmersionAtOfComplement`, with `L = h.equiv` and `n_p u = (L⁻¹ (dψ_p u)).2`), so that the
+family of normal Hessians is smooth in `s`. Write `α = dφ₁ - ω_φ₁(v, J ·)`. If `X` is a tangent
+vector with `n X = n (J w)`, then `J w - X` is tangent to the image of `ι`, and
+`w + J X = -J (J w - X)`; since `α` vanishes on `J dι` (by `dφ₁ (J dι ·) = 0` and since `ω_φ₁`
+vanishes on the image of `dι`), we get `α (w) = α (-J X)`.
+Taking `X = dψ⁻¹ (L (0, u))` for `u = n (J w)` gives
+`Γ s u = α (-J dψ⁻¹ (L (0, u)))`, which needs no total reality; total reality at `x₀` only makes
+`n (J v) ≠ 0`. Read in `ψ`, the complex structure is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.chartPushforward`, smooth by
+`TauCeti.SmoothAlmostComplexStructure.contDiffOn_chartPushforward`, and `dφ₁` and `ω_φ₁` are
+pullbacks along `ψ⁻¹`, smooth by `TauCeti.SmoothForm.contDiffOn_mpullback`; the slice point over
+`s` is `ψ⁻¹ (L (s, 0))`.
+
 This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
 
 ## Main results
@@ -52,6 +75,8 @@ This is a step of the proof of Cieliebak–Eliashberg, Lemma 8.7.
   `ω_(φ₁ + q)(v, J w) = d(φ₁ + q)(w)` at `x`, under the conditions above.
 * `IsCompact.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_add`: `φ₁ + q` is strictly
   plurisubharmonic on `K` for large `R`, under the conditions above.
+* `Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovector`: a smooth choice of `γ`
+  and of `n (J v)` along the image of an immersion, in the tangential coordinate of a slice chart.
 
 ## References
 
@@ -211,6 +236,281 @@ theorem _root_.IsCompact.eventually_forall_isManifoldStrictlyPlurisubharmonicAt_
   have := hre (hKx₀ hx) a
   have := hR x hx a ha
   linarith
+
+section NormalCovector
+
+open Manifold Topology
+
+variable {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F']
+
+/-- **A smooth choice of the normal data along a slice.** Let `ι : F → M` be a smooth map that is
+an immersion at `x₀`, with slice chart `ψ = h.codChart` and `L = h.equiv`, tangential coordinate
+`s p = (L⁻¹ (ψ p)).1` and normal map `n_p u = (L⁻¹ (dψ_p u)).2`. Let `Y` be a smooth vector field
+on `F` with `Y x₀ ≠ 0`, and `φ₁` a smooth function such that `dφ₁ (J dι u) = 0` near `x₀` and
+the image of `dι` is totally real at `x₀`. Then there are an open set `U ∋ s (ι x₀)` and maps
+`Γ : F → (F' →L[ℝ] ℝ)` and `V : F → F'`, smooth on `U`, with `V ≠ 0` on `U`, such that for every
+`y` near `x₀`, with `p = ι y` and `v = dι (Y y)`: `s p ∈ U`, `V (s p) = n_p (J v)`, `n_p v = 0`,
+and `Γ (s p) (n_p (J w)) = dφ₁(w) - ω_φ₁(v, J w)` for every tangent vector `w` at `p`, where
+`ω_φ₁ = d(-dφ₁ ∘ J)`. -/
+theorem _root_.Manifold.IsImmersionAtOfComplement.exists_contDiffOn_normalCovector
+    {ι : F → M} (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι) {x₀ : F}
+    (h : IsImmersionAtOfComplement F' 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι x₀)
+    {Y : F → F} (hY : ContDiff ℝ ∞ Y) (hY₀ : Y x₀ ≠ 0) (φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+    (hιJ : IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x₀)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀).toLinearMap))
+    (hφ₁J : ∀ᶠ y in 𝓝 x₀, ∀ u, mvfderiv 𝓘(ℝ, E) φ₁ (ι y)
+      ((ofComplexManifold E M).toEndomorphism (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y u)) = 0) :
+    ∃ U : Set F, IsOpen U ∧ (h.equiv.symm (h.codChart.extend 𝓘(ℝ, E) (ι x₀))).1 ∈ U ∧
+    ∃ Γ : F → F' →L[ℝ] ℝ, ∃ V : F → F', ContDiffOn ℝ ∞ Γ U ∧ ContDiffOn ℝ ∞ V U ∧
+      (∀ s ∈ U, V s ≠ 0) ∧ ∀ᶠ y in 𝓝 x₀,
+        (h.equiv.symm (h.codChart.extend 𝓘(ℝ, E) (ι y))).1 ∈ U ∧
+        V (h.equiv.symm (h.codChart.extend 𝓘(ℝ, E) (ι y))).1 =
+          (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
+            ((ofComplexManifold E M).toEndomorphism (ι y)
+              (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))))).2 ∧
+        (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
+          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)))).2 = 0 ∧
+        ∀ w : TangentSpace 𝓘(ℝ, E) (ι y),
+          Γ (h.equiv.symm (h.codChart.extend 𝓘(ℝ, E) (ι y))).1
+              (h.equiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (h.codChart.extend 𝓘(ℝ, E)) (ι y)
+                ((ofComplexManifold E M).toEndomorphism (ι y) w))).2 =
+            mvfderiv 𝓘(ℝ, E) φ₁ (ι y) w -
+              (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+                (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (ι y)
+                ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y),
+                  (ofComplexManifold E M).toEndomorphism (ι y) w] := by
+  set c := h.codChart
+  set e := h.domChart
+  set L := h.equiv
+  have hcE : (c.extend 𝓘(ℝ, E) : M → E) = c := by simp
+  have heE : (e.extend 𝓘(ℝ, F) : F → F) = e := by simp
+  have hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M := h.codChart_mem_maximalAtlas
+  have he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, F) ∞ F := h.domChart_mem_maximalAtlas
+  have hcs : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ c.symm c.target :=
+    contMDiffOn_symm_of_mem_maximalAtlas hc
+  have hcc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ c c.source := contMDiffOn_of_mem_maximalAtlas hc
+  -- The data read in the chart `c`: the complex structure, `dφ₁` and `ω_φ₁`.
+  set Jc := (ofComplexManifold E M).chartPushforward c
+  set θ := TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)).val
+  set θ' : E → E [⋀^Fin 1]→L[ℝ] ℝ := fun x ↦ θ x
+  set Ω := TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val
+  set Ω' : E → E [⋀^Fin 2]→L[ℝ] ℝ := fun x ↦ Ω x
+  have hJc : ContDiffOn ℝ ∞ Jc c.target :=
+    (ofComplexManifold E M).contDiffOn_chartPushforward hcc hcs
+  have hθ := SmoothForm.contDiffOn_mpullback
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)) c.open_target hcs
+  have hΩ := SmoothForm.contDiffOn_mpullback
+    (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))) c.open_target hcs
+  -- The slice point over `s`, and the tangent image of `Y` there, read in `c`.
+  set z : F → E := fun s ↦ L (s, 0)
+  set D : F → E := fun s ↦ L (fderiv ℝ e (e.symm s) (Y (e.symm s)), 0)
+  have hz : ContDiff ℝ ∞ z := (L.contDiff).comp (contDiff_id.prodMk contDiff_const)
+  have hD : ContDiffOn ℝ ∞ D e.target :=
+    (L.contDiff).comp_contDiffOn ((OpenPartialHomeomorph.contDiffOn_fderiv_symm_apply he (by simp)
+      hY.contDiffOn).prodMk contDiffOn_const)
+  have hzc : Set.MapsTo z e.target c.target := fun s hs ↦ by
+    have hs' : e.symm s ∈ e.source := e.map_target hs
+    have := h.equiv_domChart_extend_apply hs'
+    rw [heE, hcE, e.right_inv hs] at this
+    simp only [z]
+    rw [this]
+    exact c.map_source (h.source_subset_preimage_source hs')
+  -- `V s = n (J v)`, and the covector `Γ s = α ∘ (-J) ∘ dψ⁻¹ ∘ L (0, ·)`, read in `c`.
+  set V : F → F' := fun s ↦ (L.symm (Jc (z s) (D s))).2
+  have hV : ContDiffOn ℝ ∞ V e.target :=
+    (contDiff_snd.comp L.symm.contDiff).comp_contDiffOn
+      ((hJc.comp hz.contDiffOn hzc).clm_apply hD)
+  set A : F → F' →L[ℝ] E := fun s ↦
+    -((Jc (z s)).comp ((L : F × F' →L[ℝ] E).comp (ContinuousLinearMap.inr ℝ F F')))
+  have hA : ContDiffOn ℝ ∞ A e.target :=
+    ((hJc.comp hz.contDiffOn hzc).clm_comp contDiffOn_const).neg
+  set β : F → E →L[ℝ] ℝ := fun s ↦
+    continuousMultilinearCurryFin1 ℝ E ℝ
+        (ContinuousAlternatingMap.toContinuousMultilinearMapCLM ℝ
+          (θ' (z s))) -
+      (continuousMultilinearCurryFin1 ℝ E (E →L[ℝ] ℝ)
+        (continuousMultilinearCurryRightEquiv' ℝ 1 E ℝ
+          (ContinuousAlternatingMap.toContinuousMultilinearMapCLM ℝ
+            (Ω' (z s)))) (D s)).comp (Jc (z s))
+  have hθz : ContDiffOn ℝ ∞ (fun s ↦ (θ' (z s))) e.target := by
+    exact hθ.comp hz.contDiffOn hzc
+  have hΩz : ContDiffOn ℝ ∞ (fun s ↦ (Ω' (z s))) e.target := by
+    exact hΩ.comp hz.contDiffOn hzc
+  have hβ₁ := (continuousMultilinearCurryFin1 ℝ E ℝ).contDiff.comp_contDiffOn
+    ((ContinuousAlternatingMap.toContinuousMultilinearMapCLM ℝ).contDiff.comp_contDiffOn hθz)
+  have hβ₂ := (continuousMultilinearCurryFin1 ℝ E (E →L[ℝ] ℝ)).contDiff.comp_contDiffOn
+    ((continuousMultilinearCurryRightEquiv' ℝ 1 E ℝ).contDiff.comp_contDiffOn
+      ((ContinuousAlternatingMap.toContinuousMultilinearMapCLM ℝ).contDiff.comp_contDiffOn hΩz))
+  have hβ : ContDiffOn ℝ ∞ β e.target :=
+    hβ₁.sub ((hβ₂.clm_apply hD).clm_comp (hJc.comp hz.contDiffOn hzc))
+  set Γ : F → F' →L[ℝ] ℝ := fun s ↦ (β s).comp (A s)
+  have hΓ : ContDiffOn ℝ ∞ Γ e.target := hβ.clm_comp hA
+  -- Pointwise identities over the source of `e`.
+  have hpy {y : F} (hy : y ∈ e.source) : ι y ∈ c.source := h.source_subset_preimage_source hy
+  have hsy {y : F} (hy : y ∈ e.source) : (L.symm (c.extend 𝓘(ℝ, E) (ι y))).1 = e y := by
+    rw [h.equiv_symm_codChart_extend_apply hy, heE]
+  have hzy {y : F} (hy : y ∈ e.source) : z (e y) = c (ι y) := by
+    have := h.equiv_domChart_extend_apply hy
+    rwa [heE, hcE] at this
+  have hdc {p : M} (hp : p ∈ c.source) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) c p :=
+    (hcc.contMDiffAt (c.open_source.mem_nhds hp)).mdifferentiableAt (by simp)
+  have hdcs {p : M} (hp : p ∈ c.source) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (c p) :=
+    (hcs.contMDiffAt (c.open_target.mem_nhds (c.map_source hp))).mdifferentiableAt (by simp)
+  have hDy {y : F} (hy : y ∈ e.source) :
+      D (e y) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)) := by
+    have := h.mfderiv_extend_mfderiv_apply (by simp) hy (Y y)
+    rw [hcE, heE, mfderiv_eq_fderiv] at this
+    rw [this]
+    simp only [D, e.left_inv hy]
+    -- `NormedSpace.fromTangentSpace` is the identity of `E`, by definition.
+    rfl
+  have hJy {p : M} (hp : p ∈ c.source)
+      (u : TangentSpace 𝓘(ℝ, E) p) :
+      Jc (c p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c p u) =
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c p ((ofComplexManifold E M).toEndomorphism p u) := by
+    have := ContMDiffAlmostComplexStructure.mfderiv_comp_toEndomorphism
+      ((ofComplexManifold E M).toContMDiff ⊤) c hp (hdc hp) (hdcs hp)
+    rw [toContMDiff_chartPushforward] at this
+    simp only [toContMDiff_toEndomorphism_apply] at this
+    exact congr($this u).symm
+  have hVy {y : F} (hy : y ∈ e.source) : V (e y) =
+      (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) ((ofComplexManifold E M).toEndomorphism (ι y)
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))))).2 := by
+    simp only [V]
+    rw [hzy hy, hDy hy]
+    exact congrArg (fun x ↦ (L.symm x).2) (hJy (hpy hy) _)
+  -- `β` at the slice point is `α = dφ₁ - ω_φ₁(v, J ·)`, read in `c`.
+  have hβa {y : F} (hy : y ∈ e.source)
+      (a : TangentSpace 𝓘(ℝ, E) (ι y)) :
+      β (e y) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) a) =
+        mvfderiv 𝓘(ℝ, E) φ₁ (ι y) a -
+          (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (ι y)
+            ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y),
+              (ofComplexManifold E M).toEndomorphism (ι y) a] := by
+    have hp := hpy hy
+    have hinv (u : TangentSpace 𝓘(ℝ, E) (ι y)) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (c (ι y))
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) u) = u :=
+      c.mfderiv_symm_apply_mfderiv_apply hp (hdc hp) (hdcs hp) u
+    have e1 (x : E) : (Fin.snoc 0 x : Fin 1 → E) = ![x] := by
+      funext i; fin_cases i; rfl
+    have e2 (x x' : E) : (Fin.snoc (Fin.snoc 0 x : Fin 1 → E) x' : Fin 2 → E) = ![x, x'] := by
+      funext i; fin_cases i <;> rfl
+    have hβapp (s : F) (b : E) :
+        β s b = θ' (z s) ![b] - Ω' (z s) ![D s, Jc (z s) b] := by
+      simp only [β, _root_.sub_apply, ContinuousLinearMap.comp_apply,
+        continuousMultilinearCurryFin1_apply, continuousMultilinearCurryRightEquiv_apply',
+        ContinuousAlternatingMap.toContinuousMultilinearMapCLM_apply,
+        ContinuousAlternatingMap.coe_toContinuousMultilinearMap, e2]
+      rw [e1]
+    refine (hβapp (e y) _).trans ?_
+    rw [hzy hy, hDy hy, hJy hp]
+    have hθp : θ' (c (ι y)) ![mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) a] =
+        mvfderiv 𝓘(ℝ, E) φ₁ (ι y) a := by
+      have h1 := mpullback_apply_one (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) c.symm
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)).val (c (ι y))
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) a)
+      rw [hinv, c.left_inv hp, mextDerivₗ_zero_apply, SmoothForm.ofFunction_apply_zero] at h1
+      exact h1
+    have hΩp : Ω' (c (ι y)) ![mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)),
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) ((ofComplexManifold E M).toEndomorphism (ι y) a)] =
+        (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (ι y)
+            ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y),
+              (ofComplexManifold E M).toEndomorphism (ι y) a] := by
+      have h1 := mpullback_apply_pair (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) c.symm
+        (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ₁)))).val (c (ι y))
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y)))
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) ((ofComplexManifold E M).toEndomorphism (ι y) a))
+      rw [hinv, hinv, c.left_inv hp] at h1
+      exact h1
+    rw [hθp, hΩp]
+  -- The open set `U`, where `V ≠ 0` on the target of `e`.
+  set U := e.target ∩ V ⁻¹' {0}ᶜ
+  have hUo : IsOpen U :=
+    hV.continuousOn.isOpen_inter_preimage e.open_target isOpen_compl_singleton
+  have hx₀ : x₀ ∈ e.source := h.mem_domChart_source
+  -- `v ≠ 0` at `x₀`, since `dι` is injective there.
+  have hv₀ : mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀ (Y x₀) ≠ 0 := fun h0 ↦
+    hY₀ (h.mfderiv_injective (by simp) (h0.trans (map_zero _).symm))
+  -- `n (J v) ≠ 0` at `x₀`, by total reality.
+  have hV₀ : V (e x₀) ≠ 0 := by
+    rw [hVy hx₀]
+    intro h0
+    have hJv := (h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hx₀ _).1
+      (by rw [hcE]; exact h0)
+    have hmem : (ofComplexManifold E M).toEndomorphism (ι x₀)
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀ (Y x₀)) ∈
+        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀).toLinearMap).map
+          ((ofComplexManifold E M).toEndomorphism (ι x₀)).toLinearMap :=
+      Submodule.mem_map_of_mem (LinearMap.mem_range.2 ⟨Y x₀, rfl⟩)
+    have h3 := Submodule.disjoint_def.1 ((isTotallyReal_iff _ _).1 hιJ) _ hJv hmem
+    rw [toEndomorphism_ofComplexManifold_apply] at h3
+    exact (smul_eq_zero (M := E).1 h3).elim Complex.I_ne_zero hv₀
+  have hx₀U : e x₀ ∈ U := ⟨e.map_source hx₀, hV₀⟩
+  refine ⟨U, hUo, (hsy hx₀).symm ▸ hx₀U, Γ, V, hΓ.mono Set.inter_subset_left,
+    hV.mono Set.inter_subset_left, fun s hs ↦ hs.2, ?_⟩
+  have hω := eventually_eval₂_mextDerivₗ_covectorComplexStructure_mfderiv_eq_zero hι hφ₁J
+  have hUn : ∀ᶠ y in 𝓝 x₀, e y ∈ U :=
+    (e.continuousAt hx₀).preimage_mem_nhds (hUo.mem_nhds hx₀U)
+  filter_upwards [hω, hφ₁J, e.open_source.mem_nhds hx₀, hUn] with y hωy hφy hy hyU
+  have hp := hpy hy
+  rw [hsy hy, hcE]
+  refine ⟨hyU, hVy hy, ?_, fun w ↦ ?_⟩
+  · have h1 := (h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy
+      (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y (Y y))).2 (LinearMap.mem_range.2 ⟨Y y, rfl⟩)
+    rwa [hcE] at h1
+  -- `X = dc⁻¹ (L (0, u))` lifts `u = n (J w)`; then `J w - X` is tangent to the image of `ι`.
+  set u := (L.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y)
+    ((ofComplexManifold E M).toEndomorphism (ι y) w))).2 with hu
+  set X : TangentSpace 𝓘(ℝ, E) (ι y) := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (c (ι y)) (L (0, u))
+  have hX : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y) X = L (0, u) := by
+    have h1 := c.mfderiv_apply_mfderiv_symm_apply (c.map_source hp)
+      (by rw [c.left_inv hp]; exact hdc hp) (hdcs hp) (L (0, u))
+    rw [c.left_inv hp] at h1
+    exact h1
+  have hA : A (e y) u = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y)
+      (-(ofComplexManifold E M).toEndomorphism (ι y) X) := by
+    simp only [A, _root_.neg_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.inr_apply, ContinuousLinearEquiv.coe_coe]
+    rw [hzy hy, ← hX, hJy hp]
+    exact (map_neg _ _).symm
+  have hr : (ofComplexManifold E M).toEndomorphism (ι y) w - X ∈
+      LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y).toLinearMap := by
+    rw [← h.snd_equiv_symm_mfderiv_extend_eq_zero_iff (by simp) hy, hcE, map_sub]
+    refine (congrArg Prod.snd (L.symm.map_sub _ _)).trans ?_
+    rw [hX, Prod.snd_sub, ContinuousLinearEquiv.symm_apply_apply, ← hu, sub_self]
+  obtain ⟨r, hr⟩ := LinearMap.mem_range.1 hr
+  have hJJ (a : TangentSpace 𝓘(ℝ, E) (ι y)) : (ofComplexManifold E M).toEndomorphism (ι y)
+      ((ofComplexManifold E M).toEndomorphism (ι y) a) = -a := by
+    simp
+  have hw : w - -(ofComplexManifold E M).toEndomorphism (ι y) X =
+      -(ofComplexManifold E M).toEndomorphism (ι y) (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y r) := by
+    rw [ContinuousLinearMap.coe_coe] at hr
+    rw [hr, map_sub, hJJ]
+    abel
+  -- `α` vanishes on `J dι r`, by `hφ₁J` and since `ω_φ₁` vanishes on the image of `dι`.
+  have hkey : β (e y) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y)
+      (w - -(ofComplexManifold E M).toEndomorphism (ι y) X)) = 0 := by
+    rw [hw, hβa hy, map_neg, hφy r, neg_zero, zero_sub, neg_eq_zero, map_neg, hJJ, _root_.neg_neg,
+      ← SmoothBundleForm.eval₂_apply]
+    exact hωy _ _
+  have hΓu : Γ (e y) u = β (e y) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c (ι y)
+      (-(ofComplexManifold E M).toEndomorphism (ι y) X)) := by
+    simp only [Γ, ContinuousLinearMap.comp_apply]
+    rw [hA]
+  rw [hΓu, ← hβa hy w]
+  exact (sub_eq_zero.1 ((map_sub _ _ _).symm.trans
+    ((congrArg (β (e y)) (map_sub _ _ _).symm).trans hkey))).symm
+
+
+end NormalCovector
 
 end SymplecticGeometry
 
