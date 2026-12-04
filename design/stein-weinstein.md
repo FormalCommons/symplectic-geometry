@@ -14690,9 +14690,10 @@ vanishes on the disc, so the sum keeps them. Expected size: 300 lines.
 `[FiniteDimensional ℂ E]`:
 
 ```lean
-theorem Manifold.IsSmoothEmbedding.exists_dCLiouvilleField_add_eq
-    [T2Space M] {ι : F → M} (hι : IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
-    {Y : F → F} (hY : ContDiff ℝ ∞ Y) {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x₀ : F}
+theorem Manifold.IsImmersionAt.exists_dCLiouvilleField_add_eq
+    [T2Space M] {ι : F → M} {x₀ : F} (hι : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    (hι₀ : IsImmersionAt 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι x₀)
+    {Y : F → F} (hY : ContDiff ℝ ∞ Y) {φ₁ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     (hιJ : IsTotallyReal (J (ι x₀)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x₀).toLinearMap))
     (hφ₁J : ∀ᶠ x in 𝓝 x₀, ∀ u,
