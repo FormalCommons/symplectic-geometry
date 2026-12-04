@@ -8,10 +8,12 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 
 /-!
-# Conjugating one Liouville flow by another: the identities at a point
+# Conjugating one Liouville flow by another
 
 Let `X` be a Liouville field of a two-form `σ` on `M`, with maximal flow `φ`, and `X'` a Liouville
 field of a two-form `σ'` on an open set `W` of `M`, with maximal flow `φ'`. Where both are defined,
@@ -36,7 +38,24 @@ forms by Liouville flows, `(φ_{-T}^* β)ₓ = e^{-T} βₓ` and `(φ'_T^* β')_
 `TauCeti.mpullback_flowOf_apply_eq_exp_smul_of_interior_eq`), which need no completeness of either
 field, and from the invariance of a field under its own flow (`TauCeti.mfderiv_flowOf_apply_self`).
 
-These identities are the pointwise content of conjugating two Weinstein structures that agree near
+The second half of the file makes `h` a map. For a set `O ⊆ M`, the set
+`TauCeti.conjugationDomain X X' O T` of the `x` with `φ_{-T} x` defined and in `O ∩ W`, and
+`φ'_T` defined there, is open for open `O` (`TauCeti.isOpen_conjugationDomain`). On an open set
+`U` that `φ_{-T}` takes into `W`, `TauCeti.conjugationMap X X' T U _ : U → W` is
+`x ↦ φ'_T (φ_{-T} x)`. If `U` lies in the domain:
+
+* `TauCeti.contMDiff_conjugationMap`: `h` is `C^n` for `C^n` fields;
+* `TauCeti.flowOf_flowOf_neg_conjugationMap`: `φ_T ∘ φ'_{-T}` undoes `h`, so `h` is injective;
+* `TauCeti.image_conjugationMap`: the image of a set `V ⊆ U` is the set of `y` with `φ'_{-T} y`
+  and `φ_T (φ'_{-T} y)` defined, the latter in `V`, so that `h` is an open map and
+  (`TauCeti.isOpenEmbedding_conjugationMap`) an open embedding;
+* `TauCeti.mfderiv_conjugationMap_apply`: `dhₓ = dφ'_T ∘ dφ_{-T}`, so that
+  (`TauCeti.bijective_mfderiv_conjugationMap`) `dhₓ` is bijective, by
+  `TauCeti.bijective_mfderiv_flowOf`.
+
+No completeness of either field is assumed.
+
+The identities and the map are the content of conjugating two Weinstein structures that agree near
 the stable sets of their critical points by their Liouville flows, a step of the library's proof of
 Proposition 13.12 of [CieliebakEliashberg2012].
 
@@ -162,6 +181,183 @@ theorem apply_mfderiv_flowOf_mfderiv_flowOf_neg_of_interior_eq
     (RoughForm.interior_apply _ _ _ _).symm
 
 end Forms
+
+/-! ### The conjugating map as a smooth open embedding -/
+
+section Embedding
+
+/-- The **domain of the conjugating map** of two flows: the points `x` of `M` that the flow of `X`
+takes at time `-T` to a point `y` of `O ∩ W` at which the flow of the field `X'` on `W` is defined
+up to time `T`. -/
+def conjugationDomain (X : (x : M) → TangentSpace I x) (X' : (y : W) → TangentSpace I y)
+    (O : Set M) (T : ℝ) : Set M :=
+  {x | (-T, x) ∈ flowDomain X ∧ flowOf X (-T) x ∈ O ∧
+    ∃ hx : flowOf X (-T) x ∈ W, (T, (⟨_, hx⟩ : W)) ∈ flowDomain X'}
+
+theorem mem_conjugationDomain_iff {O : Set M} :
+    x ∈ conjugationDomain X X' O T ↔ (-T, x) ∈ flowDomain X ∧ flowOf X (-T) x ∈ O ∧
+      ∃ hx : flowOf X (-T) x ∈ W, (T, (⟨_, hx⟩ : W)) ∈ flowDomain X' :=
+  Iff.rfl
+
+/-- The domain of the conjugating map is open, when `O` is. -/
+theorem isOpen_conjugationDomain [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M]
+    [T2Space M]
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    {O : Set M} (hO : IsOpen O) : IsOpen (conjugationDomain X X' O T) := by
+  -- The points of `W` at which the flow of `X'` is defined up to time `T` form an open set of `M`.
+  have hS : IsOpen (Subtype.val '' {y : W | (T, y) ∈ flowDomain X'}) :=
+    W.isOpen.isOpenMap_subtypeVal _
+      (isOpen_setOf_mem_flowDomain hX' continuous_const continuous_id)
+  have h := (isOpen_setOf_mem_flowDomain_and_flowOf_mem hX (hO.inter hS)).preimage
+    (continuous_const.prodMk continuous_id : Continuous fun x : M ↦ (-T, x))
+  convert h using 1
+  ext x
+  simp only [mem_conjugationDomain_iff, Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_inter_iff,
+    Set.mem_image, Subtype.exists, exists_and_right, exists_eq_right]
+
+/-- A point of the domain of the conjugating map is taken into `W` by the flow of `X` at
+time `-T`. -/
+theorem flowOf_neg_mem_of_mem_conjugationDomain {O : Set M}
+    (hx : x ∈ conjugationDomain X X' O T) : flowOf X (-T) x ∈ W :=
+  hx.2.2.1
+
+/-- The **conjugating map** `x ↦ φ'_T (φ_{-T} x)` of the flow `φ` of `X` on `M` and the flow `φ'`
+of `X'` on `W`, on an open set `U` that `φ_{-T}` takes into `W`. -/
+def conjugationMap (X : (x : M) → TangentSpace I x) (X' : (y : W) → TangentSpace I y) (T : ℝ)
+    (U : Opens M) (hU : ∀ x : U, flowOf X (-T) x ∈ W) : U → W :=
+  fun x ↦ flowOf X' T ⟨_, hU x⟩
+
+theorem conjugationMap_def {U : Opens M} (hU : ∀ x : U, flowOf X (-T) x ∈ W) (x : U) :
+    conjugationMap X X' T U hU x = flowOf X' T ⟨_, hU x⟩ :=
+  (rfl)
+
+variable {O : Set M} {U : Opens M} {hU : ∀ x : U, flowOf X (-T) x ∈ W}
+variable [CompleteSpace E] [BoundarylessManifold I M] [IsManifold I 1 M] [T2Space M]
+
+/-- The conjugating map is `C^n` on an open subset of its domain, for `C^n` fields. -/
+theorem contMDiff_conjugationMap {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
+    (hX : ContMDiff I I.tangent n (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent n (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) :
+    ContMDiff I I n (conjugationMap X X' T U hU) := by
+  intro x
+  have hR := hUR x.property
+  -- First `x ↦ φ_{-T} x`, as a map from `U` into `W`.
+  have hg : ContMDiffAt I I n (fun z : U ↦ (⟨_, hU z⟩ : W)) x :=
+    (ContMDiffAt.subtypeVal_comp_iff (n := (n : WithTop ℕ∞)) W _ x).1 <|
+      contMDiffAt_flowOf_comp hn hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hR.1
+  rw [funext (conjugationMap_def hU)]
+  exact contMDiffAt_flowOf_comp hn hX' contMDiffAt_const hg hR.2.2.2
+
+omit [CompleteSpace E] in
+/-- The conjugating map is undone by `y ↦ φ_T (φ'_{-T} y)` on an open subset of its domain. -/
+theorem flowOf_flowOf_neg_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) :
+    flowOf X T ((flowOf X' (-T) (conjugationMap X X' T U hU x) : W) : M) = x := by
+  have hR := hUR x.property
+  rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
+  simpa only [neg_neg] using flowOf_neg_flowOf hX hR.1
+
+omit [CompleteSpace E] in
+/-- The conjugating map is injective on an open subset of its domain. -/
+theorem injective_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) :
+    Function.Injective (conjugationMap X X' T U hU) := fun x x' hxx' ↦ Subtype.ext <| by
+  have h := flowOf_flowOf_neg_conjugationMap (hU := hU) hX hX' hUR
+  rw [← h x, hxx', h x']
+
+omit [CompleteSpace E] in
+/-- The image of a set `V` under the conjugating map is the set of points `y` of `W` at
+which `φ'_{-T}` and then `φ_T` are defined, landing in `V`. -/
+theorem image_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (V : Set U) :
+    conjugationMap X X' T U hU '' V = {y : W | (-T, y) ∈ flowDomain X' ∧
+      (T, ((flowOf X' (-T) y : W) : M)) ∈ flowDomain X ∧
+      flowOf X T ((flowOf X' (-T) y : W) : M) ∈ Subtype.val '' V} := by
+  ext y
+  constructor
+  · rintro ⟨x, hxV, rfl⟩
+    have hR := hUR x.property
+    refine ⟨neg_mem_flowDomain_flowOf hX' hR.2.2.2, ?_, x, hxV,
+      (flowOf_flowOf_neg_conjugationMap hX hX' hUR x).symm⟩
+    rw [conjugationMap_def, flowOf_neg_flowOf hX' hR.2.2.2]
+    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX hR.1
+  · rintro ⟨hy, hyT, x, hxV, hx⟩
+    refine ⟨x, hxV, ?_⟩
+    have hg : (⟨_, hU x⟩ : W) = flowOf X' (-T) y :=
+      Subtype.ext ((congrArg (flowOf X (-T)) hx).trans (flowOf_neg_flowOf hX hyT))
+    rw [conjugationMap_def, hg]
+    simpa only [neg_neg] using flowOf_neg_flowOf hX' hy
+
+/-- The conjugating map is an open map on an open subset of its domain. -/
+theorem isOpenMap_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) :
+    IsOpenMap (conjugationMap X X' T U hU) := fun V hV ↦ by
+  rw [image_conjugationMap hX hX' hUR]
+  have hS : IsOpen (Subtype.val ⁻¹' {z : M | (T, z) ∈ flowDomain X ∧
+      flowOf X T z ∈ Subtype.val '' V} : Set W) :=
+    ((isOpen_setOf_mem_flowDomain_and_flowOf_mem hX (U.isOpen.isOpenMap_subtypeVal V hV)).preimage
+      (continuous_const.prodMk continuous_id : Continuous fun z : M ↦ (T, z))).preimage
+        continuous_subtypeVal
+  exact (isOpen_setOf_mem_flowDomain_and_flowOf_mem hX' hS).preimage
+    (continuous_const.prodMk continuous_id : Continuous fun y : W ↦ (-T, y))
+
+/-- The conjugating map is an open embedding on an open subset of its domain. -/
+theorem isOpenEmbedding_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) :
+    Topology.IsOpenEmbedding (conjugationMap X X' T U hU) :=
+  .of_continuous_injective_isOpenMap (contMDiff_conjugationMap le_rfl hX hX' hUR).continuous
+    (injective_conjugationMap hX hX' hUR) (isOpenMap_conjugationMap hX hX' hUR)
+
+/-- **The chain rule for the conjugating map.** On an open subset of its domain, the derivative of
+`x ↦ φ'_T (φ_{-T} x)` is the composite of the derivatives of the two flow maps, the tangent spaces
+of `U`, `W` and `M` all being the model space. -/
+theorem mfderiv_conjugationMap_apply
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) (v : TangentSpace I x) :
+    mfderiv I I (conjugationMap X X' T U hU) x v =
+      mfderiv I I (flowOf X' T) ⟨_, hU x⟩ (mfderiv I I (flowOf X (-T)) x v) := by
+  have hR := hUR x.property
+  set g : U → W := fun z ↦ ⟨_, hU z⟩
+  have hφ : ContMDiffAt I I 1 (flowOf X (-T) ∘ Subtype.val) x :=
+    contMDiffAt_flowOf_comp le_rfl hX contMDiffAt_const contMDiff_subtypeVal.contMDiffAt hR.1
+  have hg : ContMDiffAt I I 1 g x := (ContMDiffAt.subtypeVal_comp_iff (n := 1) W _ x).1 hφ
+  have hφ' : ContMDiffAt I I 1 (flowOf X' T) (g x) :=
+    contMDiffAt_flowOf_comp le_rfl hX' contMDiffAt_const contMDiffAt_id hR.2.2.2
+  -- The derivative of `g` is that of `φ_{-T}`, as `Subtype.val ∘ g = φ_{-T} ∘ Subtype.val`.
+  have hdg : mfderiv I I g x v = mfderiv I I (flowOf X (-T)) x v :=
+    Manifold.mfderiv_apply_of_subtype_val_comp_eq (I' := I) (f := g) (A := flowOf X (-T)) rfl v
+  have hh : conjugationMap X X' T U hU = flowOf X' T ∘ g := funext (conjugationMap_def hU)
+  rw [hh, mfderiv_comp_apply (I' := I) x (hφ'.mdifferentiableAt one_ne_zero)
+    (hg.mdifferentiableAt one_ne_zero) v, hdg]
+
+/-- The derivative of the conjugating map is bijective at every point of an open subset of its
+domain. -/
+theorem bijective_mfderiv_conjugationMap
+    (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
+    (hX' : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X' z⟩ : TangentBundle I W)))
+    (hUR : (U : Set M) ⊆ conjugationDomain X X' O T) (x : U) :
+    Function.Bijective (mfderiv I I (conjugationMap X X' T U hU) x) := by
+  have hR := hUR x.property
+  have h : ⇑(mfderiv I I (conjugationMap X X' T U hU) x) =
+      ⇑(mfderiv I I (flowOf X' T) ⟨_, hU x⟩) ∘ ⇑(mfderiv I I (flowOf X (-T)) x) :=
+    funext (mfderiv_conjugationMap_apply hX hX' hUR x)
+  rw [h]
+  exact (bijective_mfderiv_flowOf hX' hR.2.2.2).comp (bijective_mfderiv_flowOf hX hR.1)
+
+end Embedding
 
 end TauCeti
 
