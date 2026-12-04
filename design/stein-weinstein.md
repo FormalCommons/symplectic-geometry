@@ -14998,10 +14998,10 @@ sublevels of `fE`, and `{fE ≤ b}` meets the points of `Ω` where
 `φ` above the level `0`); a pull-back or push-forward by a
 diffeomorphism only relabels them. So 16d gives no regular sublevel on
 which the structure is Stein. Changing only the function cannot mend
-this with `Ω_T` itself as the sublevel either: a function that is Stein
-for the fixed form and field of `S` near `Ω_T` and has `Ω_T` as a
-sublevel is `e^{-T} ψ' ∘ φ^S_T`, Stein for `(φ^S_T)^* J'`, which is not
-`J` near the collar. What does work is the classical conjugation by the
+this with `Ω_T` itself as the sublevel either: the function that the
+flow of `S` gives for the form and field of `S` near `Ω_T`, with `Ω_T`
+as a sublevel, is `e^{-T} ψ' ∘ φ^S_T`, Stein for `(φ^S_T)^* J'`, which
+is not `J` near the collar. What does work is the classical conjugation by the
 Liouville flows below, which keeps the collar and needs neither 16d nor
 Gray's theorem (Theorem 6.23) nor Corollary 12.3 (row 18a): the whole
 homotopy after 18f changes only the function. #13643's account, which
@@ -15093,7 +15093,10 @@ of 18f with `a₂ < -3 * ε` and `ε < -a₁`; steps
 the minimum of `φ` on the compact `{φ ≤ 0}` (so that `κ̃ = id` on all
 values of `φ` there, as the review of #13963 suggests), `K = Δ⁻`, the
 level `-2 * ε` for its `a₂`, and `U₀ ⊆ {φ > -ε} ∩ (N' ∪ U')`. Then
-`J' = J` on an open set around `{φ ≤ 0}` (steps 3 and 4), and:
+`J' = J` on an open set around `{φ ≤ 0}` (steps 3 and 4). 19h6 is
+applied on the open submanifold where `J'` is the complex structure, as
+the review of #13963 asks; checking the hypotheses of `exists_surround`
+there is #13651's. Then:
 
 - `E = S` on an open `O` that contains
   `{φ < -2 * ε} ∪ Δ⁻ ∪ ι '' closedBall 0 1`. On `{φ < -2 * ε}` both are
@@ -15210,7 +15213,8 @@ is the identity, so `θ = fE` there, and the functions of the family are
   for `hW`, an open `R`, a smooth `θ` on `R` for which `X` is
   gradient-like, `a < a' < c₁ < c₂` with `{x ∈ R | θ x ≤ c₂}` compact,
   `c₁` and `c₂` regular for `θ`, `{f < a'} ⊆ R` with `θ = f` there, and
-  `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein homotopy `(ω, X, ft)` with `ft 0 = f`,
+  `θ = f` near every critical point of `θ` in `{θ ≤ c₂}`: a Weinstein
+  homotopy `(ω, X, ft)` with `ft 0 = f`,
   `ft t = f` on `{f ≤ a}` and outside a compact set, `ft 1 = θ` near
   `{θ ≤ c₁}`, `{ft 1 ≤ c₁} = {θ ≤ c₁}`, and every regular value of `f`
   outside `[a, c₄]` regular for every `ft t`, for some `c₄` it gives.
@@ -15218,8 +15222,8 @@ is the identity, so `θ = fE` there, and the functions of the family are
 
 *What the homotopy ends at.* The homotopy of issue 19 is that of steps
 1–5 (rows 18d and 18f5) followed by that of 19i3 with `a = -3 * ε` and
-`a' = -2 * ε`, which changes only the function. Its end structure equals, on an open set around the regular
-sublevel `{θ ≤ c₁}` of `θ` (which is also its own sublevel `c₁`), the
+`a' = -2 * ε`, which changes only the function. Its end structure
+equals, on an open set around the regular sublevel `{θ ≤ c₁}` of `θ` (which is also its own sublevel `c₁`), the
 Stein structure of `θ = ψ' ∘ h` for the integrable structure `h^* J'`,
 and near the collar it is the lower Stein germ, with `θ = φ` and
 `h^* J' = J`. Its barriers: each step keeps every regular value of `φ`
