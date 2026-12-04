@@ -17411,7 +17411,7 @@ The rows.
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
   (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
-  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k` on
+  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
   `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
@@ -17470,7 +17470,7 @@ The rows.
   are local, read through the maps `IntegrableModel.map` from the
   models on the `O i`);
   `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
-  and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
+  and `κ'' ≥ 0` on an open set that holds `f '' O`, the rescaling by `κ' ∘ f` is
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
   composition formulas of issue 3); and the almost complex structure
   that is the eventual value of a sequence `J k` that is eventually

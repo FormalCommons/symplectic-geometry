@@ -8,6 +8,10 @@ module
 public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
+public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 
@@ -35,6 +39,12 @@ A map `f` from a linear order with compact closed intervals into a Hausdorff com
 space, continuous on `[a, ∞)` and tending to the cocompact filter at `+∞`, maps `[a, ∞)` onto a
 closed set (`Filter.Tendsto.isClosed_image_Ici`). The proof uses Tau Ceti's
 `IsClosed.image_of_isCompact_inter_preimage`.
+
+## Compact bands around a moving level
+
+A jointly continuous family `F t` that agrees with a proper `f : X → ℝ` outside a compact set, for
+`t` in a compact set `T`, has compact bands `{(t, x) | t ∈ T, |F t x - d t| ≤ r}` around a moving
+level `d` (`IsProperMap.isCompact_setOf_abs_sub_le`).
 -/
 
 public section
@@ -134,5 +144,35 @@ theorem Filter.Tendsto.isClosed_image_Ici [T2Space X] [CompactlyCoherentSpace X]
   exact isCompact_Icc.of_isClosed_subset
     (hf.preimage_isClosed_of_isClosed isClosed_Ici hK.isClosed)
     fun t ht ↦ ⟨ht.1, le_of_not_gt fun hTt ↦ hT t hTt.le ht.2⟩
+
+
+/-! ### Compact bands around a moving level -/
+
+/-- **Compact bands around a moving level.** Let `f : X → ℝ` be proper, and let `F : Y → X → ℝ`
+be jointly continuous, with `F t = f` outside a compact set `K` for every `t` in a compact set
+`T`. For a continuous `d : Y → ℝ` and any `r : ℝ`, the set of `(t, x)` with `t ∈ T` and
+`|F t x - d t| ≤ r` is compact. -/
+theorem IsProperMap.isCompact_setOf_abs_sub_le {Y : Type*} [TopologicalSpace Y] {f : X → ℝ}
+    (hf : IsProperMap f) {F : Y → X → ℝ} (hF : Continuous fun p : Y × X ↦ F p.1 p.2)
+    {T : Set Y} (hT : IsCompact T) {K : Set X} (hK : IsCompact K)
+    (hFK : ∀ t ∈ T, EqOn (F t) f Kᶜ) {d : Y → ℝ} (hd : Continuous d) (r : ℝ) :
+    IsCompact {p : Y × X | p.1 ∈ T ∧ |F p.1 p.2 - d p.1| ≤ r} := by
+  obtain ⟨R, hR⟩ := hT.exists_bound_of_continuousOn hd.continuousOn
+  -- Over `T`, the band lies in `T × (K ∪ f ⁻¹' [-(R + r), R + r])`, and it is closed there.
+  have hS := hT.prod (hK.union (hf.isCompact_preimage (isCompact_Icc (a := -(R + r))
+    (b := R + r))))
+  have hC : IsClosed {p : Y × X | |F p.1 p.2 - d p.1| ≤ r} :=
+    isClosed_le (continuous_abs.comp (hF.sub (hd.comp continuous_fst))) continuous_const
+  convert hS.inter_right hC using 1
+  ext ⟨t, x⟩
+  refine ⟨fun ⟨ht, hx⟩ ↦ ⟨⟨ht, ?_⟩, hx⟩, fun ⟨⟨ht, _⟩, hx⟩ ↦ ⟨ht, hx⟩⟩
+  by_cases hxK : x ∈ K
+  · exact Or.inl hxK
+  refine Or.inr ?_
+  have h1 := hR t ht
+  rw [Real.norm_eq_abs] at h1
+  simp only [hFK t ht hxK] at hx
+  simp only [mem_preimage, mem_Icc]
+  constructor <;> linarith [abs_le.1 hx, abs_le.1 h1]
 
 end

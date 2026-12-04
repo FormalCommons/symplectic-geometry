@@ -1,0 +1,244 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+
+/-!
+# Interpolating Liouville forms on a regular collar
+
+Let `Λ` be a smooth one-form on `ℝ × M`, read as the path of one-forms `λ s` on `M` given by
+its slices at `s` (`TauCeti.SmoothForm.mpullback (Prod.mk s)`), with `Ω s = d (λ s)` and with
+`μ s` the slice of the time derivative `TauCeti.SmoothForm.timeDeriv Λ`, the velocity of the
+path at `s`. For a smooth function `f` on `M`, a smooth cut-off `χ : ℝ → ℝ` and real `C` and
+`t`, this file defines the one-form
+
+  `collarForm Λ f χ C t = exp (C t (1 - χ ∘ f)) • λ (t χ ∘ f)`,
+
+whose value at `x` is that of `λ (t χ (f x))` at `x`, rescaled by `exp (C t (1 - χ (f x)))`.
+For a cut-off equal to `1` below a level `c'` and to `0` above a level `c''` of `f`, it is
+`λ t` on `{f ≤ c'}` and `exp (C t) • λ 0` on `{f ≥ c''}`; on the collar
+`{c' ≤ f ≤ c''}` it interpolates between the two. This file gives its values, its exterior
+derivative and its smoothness in `t`; the Liouville field of its exterior derivative and the
+choice of `C` that makes the path a Weinstein homotopy are built on these.
+
+## Main definitions
+
+* `SymplecticGeometry.collarForm Λ f χ C t`: the one-form above, the product of the function
+  `x ↦ exp (C t (1 - χ (f x)))` (`TauCeti.SmoothForm.funSMulₗ`) with the slice of the path
+  along `x ↦ t χ (f x)` (`SymplecticGeometry.IsSmoothFamily.sliceAlong`).
+
+## Main results
+
+* `SymplecticGeometry.collarForm_apply`: its value at `x`.
+* `SymplecticGeometry.collarForm_apply_of_eq_one`, `SymplecticGeometry.collarForm_apply_of_eq_zero`
+  and `SymplecticGeometry.collarForm_zero`: it is `λ t` where `χ ∘ f = 1`, `exp (C t) • λ 0`
+  where `χ ∘ f = 0`, and `λ 0` at `t = 0`.
+* `SymplecticGeometry.mextDeriv_collarForm_apply`: with `ρ = t χ (f x)`,
+  `g = C t (1 - χ (f x))` and `τ = t χ' (f x)`, its exterior derivative at `x` is
+  `exp g • (Ω ρ + a ∧ b)` for `a = τ df` and `b = μ ρ - C λ ρ`: on `v` and `w` it is
+  `exp g * (Ω ρ (v, w) + a v * b w - b v * a w)`, the form of
+  `LinearMap.BilinForm.IsAlt.nondegenerate_add_linMulLin_sub`.
+* `SymplecticGeometry.mextDeriv_collarForm_apply_of_eq_one` and
+  `SymplecticGeometry.mextDeriv_collarForm_apply_of_eq_zero`: where moreover `χ' (f x) = 0`, it
+  is `Ω t` at `x` where `χ (f x) = 1`, and `exp (C t) • Ω 0` where `χ (f x) = 0`. A cut-off
+  constant on `(-∞, c']` and on `[c'', ∞)` has `χ' = 0` off `(c', c'')`, by Tau Ceti's
+  `TauCeti.deriv_eq_zero_of_not_mem_Ioo`.
+* `SymplecticGeometry.isSmoothFamily_collarForm` and
+  `SymplecticGeometry.isSmoothFamily_mextDeriv_collarForm`: the forms and their exterior
+  derivatives are smooth families in `t`.
+
+## Implementation notes
+
+The exterior derivative is computed by the Leibniz rule for the product with a function
+(`TauCeti.mextDeriv_fun_smul_apply`), as for `SymplecticGeometry.rescaledForm_apply`
+(`Liouville/Rescale.lean`), and by the formula
+`d (λ ∘ σ) = Ω ∘ σ + dσ ∧ μ ∘ σ` for the slice along a function
+(`SymplecticGeometry.IsSmoothFamily.mextDeriv_sliceAlong_apply`). The statements are pointwise,
+with hypotheses on `χ (f x)` and `χ' (f x)` at the point only, so that they apply on any part of
+`M` where the path is known.
+
+## References
+
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  Lemma 12.7 (i) and Lemma 12.1.
+-/
+
+public section
+
+noncomputable section
+
+open TauCeti
+open scoped Manifold ContDiff
+
+namespace SymplecticGeometry
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+/-- **The interpolated Liouville form on a collar.** For a one-form `Λ` on `ℝ × M`, with slices
+`λ s`, a smooth function `f` on `M`, a smooth `χ : ℝ → ℝ` and real `C` and `t`, the one-form on
+`M` whose value at `x` is `exp (C t (1 - χ (f x))) • (λ (t χ (f x)))_x`
+(`SymplecticGeometry.collarForm_apply`). -/
+def collarForm (Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (f : C^∞⟮I, M; ℝ⟯)
+    (χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯) (C t : ℝ) : SmoothForm I M ℝ 1 :=
+  SmoothForm.funSMulₗ
+    (⟨fun x ↦ Real.exp (C * t * (1 - χ (f x))), Real.contDiff_exp.comp_contMDiff
+      (contMDiff_const.mul (contMDiff_const.sub (χ.contMDiff.comp f.contMDiff)))⟩ :
+        C^∞⟮I, M; ℝ⟯)
+    ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun x ↦ t * χ (f x))
+      (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff)))
+
+variable (Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (f : C^∞⟮I, M; ℝ⟯)
+  (χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯) (C t : ℝ)
+
+/-- The definition of `SymplecticGeometry.collarForm`. -/
+theorem collarForm_def :
+    collarForm Λ f χ C t = SmoothForm.funSMulₗ
+      (⟨fun x ↦ Real.exp (C * t * (1 - χ (f x))), Real.contDiff_exp.comp_contMDiff
+        (contMDiff_const.mul (contMDiff_const.sub (χ.contMDiff.comp f.contMDiff)))⟩ :
+          C^∞⟮I, M; ℝ⟯)
+      ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun x ↦ t * χ (f x))
+        (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff))) :=
+  (rfl)
+
+/-- The value of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is
+`exp (C t (1 - χ (f x))) • (λ (t χ (f x)))_x`, for the slices `λ s` of `Λ`. -/
+theorem collarForm_apply (x : M) :
+    (collarForm Λ f χ C t).val x = Real.exp (C * t * (1 - χ (f x))) •
+      (SmoothForm.mpullback (Prod.mk (t * χ (f x))) (contMDiff_const.prodMk contMDiff_id)
+        Λ).val x := by
+  rw [collarForm_def]
+  refine (congrFun (SmoothForm.coe_funSMulₗ _ _) x).trans ?_
+  rw [ContMDiffMap.coeFn_mk, IsSmoothFamily.sliceAlong_val]
+
+/-- Where `χ (f x) = 1`, the value of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of
+the slice `λ t`. -/
+theorem collarForm_apply_of_eq_one {x : M} (hx : χ (f x) = 1) :
+    (collarForm Λ f χ C t).val x =
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ).val x := by
+  rw [collarForm_apply, hx, sub_self, mul_zero, Real.exp_zero, one_smul, mul_one]
+
+/-- Where `χ (f x) = 0`, the value of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of
+`exp (C t) • λ 0`. -/
+theorem collarForm_apply_of_eq_zero {x : M} (hx : χ (f x) = 0) :
+    (collarForm Λ f χ C t).val x = Real.exp (C * t) •
+      (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ).val x := by
+  rw [collarForm_apply, hx, sub_zero, mul_one, mul_zero]
+
+/-- At `t = 0`, `SymplecticGeometry.collarForm Λ f χ C 0` is the slice `λ 0`. -/
+@[simp]
+theorem collarForm_zero :
+    collarForm Λ f χ C 0 =
+      SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ :=
+  Subtype.ext <| funext fun x ↦ by
+    rw [collarForm_apply, zero_mul, mul_zero, zero_mul, Real.exp_zero, one_smul]
+
+/-- **The exterior derivative of the interpolated form.** Write `λ s`, `Ω s = d (λ s)` and `μ s`
+for the slices of `Λ`, of its exterior derivative and of its time derivative at `s`, and
+`ρ = t χ (f x)`, `g = C t (1 - χ (f x))` and `τ = t χ' (f x)`. The exterior derivative of
+`SymplecticGeometry.collarForm Λ f χ C t` at `x` is `exp g • (Ω ρ + a ∧ b)`, for the linear forms
+`a = τ df` and `b = μ ρ - C λ ρ` at `x`: on `v` and `w` it is
+`exp g * (Ω ρ (v, w) + a v * b w - b v * a w)`. -/
+theorem mextDeriv_collarForm_apply (x : M) (v w : TangentSpace I x) :
+    (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x ![v, w] =
+      Real.exp (C * t * (1 - χ (f x))) *
+        ((mextDerivₗ I 1 (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+            (contMDiff_const.prodMk contMDiff_id) Λ)).val x ![v, w] +
+          t * deriv χ (f x) * mvfderiv I f x v *
+            ((SmoothForm.mpullback (Prod.mk (t * χ (f x))) (contMDiff_const.prodMk contMDiff_id)
+                Λ.timeDeriv).val x ![w] -
+              C * (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+                (contMDiff_const.prodMk contMDiff_id) Λ).val x ![w]) -
+          ((SmoothForm.mpullback (Prod.mk (t * χ (f x))) (contMDiff_const.prodMk contMDiff_id)
+                Λ.timeDeriv).val x ![v] -
+              C * (SmoothForm.mpullback (Prod.mk (t * χ (f x)))
+                (contMDiff_const.prodMk contMDiff_id) Λ).val x ![v]) *
+            (t * deriv χ (f x) * mvfderiv I f x w)) := by
+  have hχ : Differentiable ℝ χ :=
+    (contMDiff_iff_contDiff.1 χ.contMDiff).differentiable (by simp)
+  have hf : MDifferentiableAt I 𝓘(ℝ) f x := f.contMDiff.mdifferentiableAt (by simp)
+  -- The derivatives of the two functions of `f`, by the chain rule.
+  have hdg : ∀ u : TangentSpace I x,
+      mvfderiv I (fun y ↦ Real.exp (C * t * (1 - χ (f y)))) x u =
+        Real.exp (C * t * (1 - χ (f x))) * (-(C * (t * deriv χ (f x)))) *
+          mvfderiv I f x u := fun u ↦ by
+    have hd : HasDerivAt (fun r ↦ Real.exp (C * t * (1 - χ r)))
+        (Real.exp (C * t * (1 - χ (f x))) * (C * t * (0 - deriv χ (f x)))) (f x) :=
+      (((hasDerivAt_const (f x) (1 : ℝ)).sub (hχ (f x)).hasDerivAt).const_mul (C * t)).exp
+    rw [← Function.comp_def (fun r ↦ Real.exp (C * t * (1 - χ r))) f,
+      mvfderiv_scalar_comp hf hd.differentiableAt, hd.deriv, smul_apply,
+      smul_eq_mul]
+    ring
+  have hdσ : ∀ u : TangentSpace I x,
+      mvfderiv I (fun y ↦ t * χ (f y)) x u = t * deriv χ (f x) * mvfderiv I f x u := fun u ↦ by
+    have hd : HasDerivAt (fun r ↦ t * χ r) (t * deriv χ (f x)) (f x) :=
+      (hχ (f x)).hasDerivAt.const_mul t
+    rw [← Function.comp_def (fun r ↦ t * χ r) f, mvfderiv_scalar_comp hf hd.differentiableAt,
+      hd.deriv, smul_apply, smul_eq_mul]
+  have hβ := ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun y ↦ t * χ (f y))
+    (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff))).mdifferentiableAt x
+  have hc : (collarForm Λ f χ C t).val = fun y ↦ Real.exp (C * t * (1 - χ (f y))) •
+      ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun y ↦ t * χ (f y))
+        (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff))).val y :=
+    funext fun y ↦ by rw [collarForm_apply, IsSmoothFamily.sliceAlong_val]
+  have hgd : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ Real.exp (C * t * (1 - χ (f y)))) x :=
+    (Real.contDiff_exp.comp_contMDiff (contMDiff_const.mul (contMDiff_const.sub
+      (χ.contMDiff.comp f.contMDiff)))).mdifferentiableAt (by simp)
+  rw [mextDerivₗ_apply, hc, mextDeriv_fun_smul_apply hgd hβ v w,
+    IsSmoothFamily.mextDeriv_sliceAlong_apply _ (fun _ ↦ rfl), hdg, hdg, hdσ, hdσ,
+    IsSmoothFamily.sliceAlong_val]
+  ring
+
+/-- Where `χ (f x) = 1` and `χ' (f x) = 0`, the exterior derivative of
+`SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of the slice `λ t`. -/
+theorem mextDeriv_collarForm_apply_of_eq_one {x : M} (hx : χ (f x) = 1)
+    (hx' : deriv χ (f x) = 0) :
+    (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
+      (mextDerivₗ I 1
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
+  ext u
+  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
+    hx']
+  simp only [sub_self, sub_zero, mul_zero, zero_mul, mul_one, Real.exp_zero, one_mul, add_zero]
+
+/-- Where `χ (f x) = 0` and `χ' (f x) = 0`, the exterior derivative of
+`SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of `exp (C t) • λ 0`. -/
+theorem mextDeriv_collarForm_apply_of_eq_zero {x : M} (hx : χ (f x) = 0)
+    (hx' : deriv χ (f x) = 0) :
+    (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) •
+      (mextDerivₗ I 1
+        (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
+  ext u
+  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
+    hx']
+  simp only [sub_zero, mul_zero, zero_mul, mul_one, add_zero,
+    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+
+/-- The interpolated forms `SymplecticGeometry.collarForm Λ f χ C t` are a smooth family in
+`t`. -/
+theorem isSmoothFamily_collarForm :
+    IsSmoothFamily 𝓘(ℝ, ℝ) fun t ↦ collarForm Λ f χ C t := by
+  simp_rw [collarForm_def]
+  exact ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong_family
+    (σ := fun p : ℝ × M ↦ p.1 * χ (f p.2))
+    (contMDiff_fst.mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))).funSMul_family _
+    (Real.contDiff_exp.comp_contMDiff ((contMDiff_const.mul contMDiff_fst).mul
+      (contMDiff_const.sub (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))))
+
+/-- The exterior derivatives of the interpolated forms `SymplecticGeometry.collarForm Λ f χ C t`
+are a smooth family in `t`. -/
+theorem isSmoothFamily_mextDeriv_collarForm :
+    IsSmoothFamily 𝓘(ℝ, ℝ) fun t ↦ mextDerivₗ I 1 (collarForm Λ f χ C t) :=
+  (isSmoothFamily_collarForm Λ f χ C).mextDeriv
+
+end SymplecticGeometry
+
+end
