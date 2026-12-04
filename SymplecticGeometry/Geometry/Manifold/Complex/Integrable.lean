@@ -83,6 +83,11 @@ itself it is integrable.
   `TauCeti.SmoothAlmostComplexStructure.isIntegrable_ofTangentCoordChange`: the constant structure
   of a complex structure of the model that commutes with the changes of coordinates, and its
   integrability.
+* `TauCeti.AlmostComplexStructure.isIntegrable_constSmooth`: on a normed space, the
+  structure that is a fixed linear complex structure at every point (Tau Ceti's
+  `AlmostComplexStructure.constSmooth`) is integrable. With `IsIntegrable.localPullback`, so is
+  its pushforward by a partial diffeomorphism from the normed space onto an open set of a
+  manifold, the pullback along the inverse.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iff`: `J` is integrable on an
   open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
@@ -624,6 +629,27 @@ theorem isIntegrable_iff_forall_exists_isIsothermalChart :
 end Surface
 
 end SmoothAlmostComplexStructure
+
+namespace AlmostComplexStructure
+
+section ConstSmooth
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **A constant structure on a normed space is integrable.** On a normed space `E`, the smooth
+almost complex structure that is a fixed linear complex structure `J₀` of `E` at every point is
+integrable: in the identity chart it is `J₀`. -/
+theorem isIntegrable_constSmooth (J₀ : AlmostComplexStructure E) : J₀.constSmooth.IsIntegrable :=
+  SmoothAlmostComplexStructure.isIntegrable_of_forall_mem_maximalAtlas fun x ↦
+    ⟨chartAt E x, IsManifold.chart_mem_maximalAtlas x, mem_chart_source E x, J₀, fun y _ v ↦ by
+      rw [chartAt_self_eq, OpenPartialHomeomorph.refl_apply, mfderiv_id,
+        ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]
+      -- `v` lies in the tangent space at `y`, which is `E` by definition.
+      exact constSmooth_apply J₀ y v⟩
+
+end ConstSmooth
+
+end AlmostComplexStructure
 
 section ComplexManifold
 
