@@ -15043,8 +15043,8 @@ For maps into `ι → ℂ` closeness on `K` is the plain condition on values
 and `fderiv` at the points of `K`. The charts are holomorphic, so the
 complex structure read in each is multiplication by `Complex.I`.
 
-- `Geometry/Manifold/Complex/AnalyticApproximation.lean` (issues 19d2,
-  19d3); 19d1 is in `Geometry/Manifold/Complex/TotallyReal/Stability.lean`.
+- `Geometry/Manifold/Complex/AnalyticApproximation.lean` (issue 19d3);
+  19d1 is in `Geometry/Manifold/Complex/TotallyReal/Stability.lean`.
 
   Issue 19d1, stability of total reality under `C^1`-small changes of the
   map (note of the review of #13656: Tau Ceti's
@@ -15065,31 +15065,34 @@ complex structure read in each is multiplication by `Complex.I`.
   multiplication by `Complex.I`; take the least of the finitely many `ε`.
   Expected size: 150 lines.
 
-  Issue 19d2, a holomorphic chart near a totally real compact set.
-  `ContMDiffOn.exists_pos_injOn_of_near`: let `φ` be `C^1` on `U`, injective
-  on `U`, with maximal totally real tangent images on `U`, and `K ⊆ K' ⊆ U`
-  compact with `K ⊆ interior K'`. There is `ε > 0`, depending on `K'`,
+  Issue 19d2, a holomorphic chart near a totally real compact set, in
+  `Geometry/Manifold/Complex/TotallyReal/HolomorphicChart.lean`.
+  `MDifferentiableOn.exists_pos_injOn_of_near`: let `φ` be differentiable
+  on `K'` (`MDifferentiableOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)`), and `K` compact with
+  `K ⊆ interior K'`. There is `ε > 0`, depending on `K` and `K'`,
   such that, for every `G : M → ι → ℂ` holomorphic
   (`MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ)`) on an open `V ⊇ φ '' K'` with
   `G ∘ φ` `C^1`-close on `K'` within `ε` to `fun x i ↦ (x i : ℂ)`, there is
   an open `V'` with `φ '' K ⊆ V' ⊆ V`, `G` injective on `V'` and `mfderiv`
-  of `G` bijective at each point of `V'`. Closeness at the points of `K`
+  of `G` bijective at each point of `V'`. Injectivity and total reality of
+  `φ` are not assumed: closeness to the real inclusion gives what is used
+  of them. Closeness at the points of `K`
   alone would not do: for `K = {0} ∪ {1/m}` in `ℝ ⊆ ℂ`, a `G` equal to
   `z - d` near `1/N` and to `z` elsewhere, with `d = 1/N - 1/(N+1)`, is
-  `C^1`-close on `K` and not injective on `K`. Proof: the restriction of the complex-linear `mfderiv G (φ x)` to
-  the tangent image of `φ` at `x` is close to the real inclusion, whose
-  range is maximal totally real in `ι → ℂ`, so its range is maximal totally
-  real too (the linear lemma that 19d1 uses); a complex-linear map whose range
-  contains a maximal totally real subspace is surjective, hence bijective
-  by dimension, and bijectivity is open. `G ∘ φ` is injective on `K`: fix
-  `δ > 0` with the closed ball of radius `δ` about each point of `K` inside
-  `K'`; pairs in `K` at distance at least `δ` are separated once `2 ε < δ`,
-  and on each ball the real part of `G ∘ φ` is within `ε` in `fderiv` of
-  the identity, so by the mean value inequality on the convex ball
-  Mathlib's `ApproximatesLinearOn.injOn` applies to it. Tau Ceti's
-  `isLocalDiffeomorphAt_of_bijective_mfderiv` makes `G` injective near
-  each point of `φ '' K`, and Mathlib's `Set.InjOn.exists_isOpen_superset`
-  gives `V'`. Expected size: 250 lines.
+  `C^1`-close on `K` and not injective on `K`. Proof: by the chain rule
+  the real derivative `S` of `G ∘ φ` at `x` factors through the
+  complex-linear `mfderiv G (φ x)`, so the range of the latter contains
+  that of `z ↦ S (re z) + i S (im z)`, which is within `2 ε < 1` of the
+  identity and hence invertible; so `mfderiv G (φ x)` is surjective, hence
+  bijective by dimension. `G ∘ φ` is injective on `K`: fix
+  `δ > 0` with the ball of radius `δ` about each point of `K` inside
+  the interior of `K'`; pairs in `K` at distance at least `δ` are
+  separated once `2 ε ≤ δ`, and on each ball Tau Ceti's
+  `Convex.injOn_and_injective_of_norm_hasFDerivWithin_sub_le`, with the
+  real part as left inverse of the inclusion, applies to `G ∘ φ`. Tau Ceti's
+  `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv` and
+  `Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn` give `V'`.
+  Expected size: 250 lines.
 
   Issue 19d3, the approximation theorem.
   `ContMDiffOn.exists_contMDiffOn_omega_near`: let `φ` be smooth on `U`,
@@ -16908,7 +16911,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19b | Holomorphic extension of a real analytic map into a complex manifold | `Complex/Complexification.lean` | — | 350 |
 | 19c | The holomorphic extension is biholomorphic near a compact set | `Complex/Complexification.lean` | 19b | 200 |
 | 19d1 | Total reality is stable under `C^1`-small changes of the map | `Complex/TotallyReal/Stability.lean` | — | 150 |
-| 19d2 | A holomorphic chart near a totally real compact set | `Complex/AnalyticApproximation.lean` | — | 250 |
+| 19d2 | A holomorphic chart near a totally real compact set | `Complex/TotallyReal/HolomorphicChart.lean` | — | 250 |
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
 | 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
 | 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/Polydisc/L2Cauchy.lean` | 19e | 250 |
