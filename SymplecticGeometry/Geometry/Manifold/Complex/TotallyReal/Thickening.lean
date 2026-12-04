@@ -227,7 +227,7 @@ theorem exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal
         mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin (n - k))) 𝓘(ℝ, E) Φ₀
           (modelDisc k (n - k) (e.symm x)) (T v) := by
     have h := mfderiv_comp_continuousLinearMap_apply TL
-      ((Φ₀.contMDiffAt (hTsrc x)).mdifferentiableAt (by simp)) v
+      (Φ₀.mdifferentiableAt (by simp) (hTsrc x)) v
     rw [ContinuousLinearEquiv.coe_coe, ← hΨ, hTre', hTR] at h
     exact h
   have hJ (x : F) (v : Fin n → ℂ) :

@@ -25,6 +25,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # Almost holomorphic extensions along a totally real map
@@ -42,20 +43,29 @@ into a chart, as a bound by a power of the imaginary coordinate.
 
 ## Main results
 
-* `SymplecticGeometry.exists_almostHolomorphic_complexification`: for `ψ : ℝⁿ → ℂⁿ` and
-  `f : ℝⁿ → ℂ` smooth near `x₀`, with the complex-linear extension of `dψ x₀` invertible, a
-  smooth `Ψ : ℂⁿ → ℂⁿ` equal to `ψ` at the real points near `x₀ + i 0`, and a map `Q` smooth
-  near the image of `Ψ` with `Q ∘ ψ = f` near `x₀`, such that `∂̄ Ψ` at `x + i y` and `∂̄ Q` at
-  `Ψ (x + i y)` are `O(‖y‖ ^ N)`. The map `Ψ` is the truncated Taylor extension
+* `SymplecticGeometry.exists_almostHolomorphic_complexification_openPartialHomeomorph`: for
+  `ψ : ℝⁿ → ℂⁿ` smooth near `x₀`, with the complex-linear extension of `dψ x₀` invertible, a
+  smooth `Ψ : ℂⁿ → ℂⁿ` equal to `ψ` at the real points near `x₀ + i 0`, with `∂̄ Ψ` at
+  `x + i y` of size `O(‖y‖ ^ N)`, together with its local inverse: an open partial
+  homeomorphism `P` with `⇑P = Ψ`, `P.symm` smooth, and `dP.symm` bounded at the points
+  `Ψ (x + i y)`. The map `Ψ` is the truncated Taylor extension
   `SymplecticGeometry.taylorExtension N` of a globally smooth map that agrees with `ψ` near `x₀`
   (`SymplecticGeometry.exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le`,
-  which also bounds its `∂̄`), and `Q` is the
-  Taylor extension of `f` composed with the local inverse of `Ψ` from Tau Ceti's
-  `TauCeti.ContDiffOn.exists_openPartialHomeomorph`. Its conjugate Wirtinger derivative is
-  bounded by `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`, with the
-  derivatives of `Q` and of the local inverse kept bounded near `Ψ (x₀ + i 0)` by continuity.
-  The construction is that of `SymplecticGeometry.exists_localInverse_comp_taylorExtension`,
-  with the inverse taken of the Taylor extension and not of the map extended.
+  which also bounds its `∂̄`), `P` comes from Tau Ceti's
+  `TauCeti.ContDiffOn.exists_openPartialHomeomorph`, and `dP.symm` is bounded near
+  `Ψ (x₀ + i 0)` by continuity.
+* `SymplecticGeometry.exists_almostHolomorphic_extension_comp_symm`: for such a `P` and
+  `f : ℝⁿ → ℂ` smooth near `x₀`, a map `Q` smooth on the target of `P` with
+  `Q (P (x + i 0)) = f x` near `x₀` and `∂̄ Q` at `P (x + i y)` of size `O(‖y‖ ^ N)`. The
+  map `Q` is the Taylor extension of `f` composed with `P.symm`; its conjugate Wirtinger
+  derivative is bounded by `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`, with
+  the derivative of `Q` kept bounded near `P (x₀ + i 0)` by continuity. The construction is
+  that of `SymplecticGeometry.exists_localInverse_comp_taylorExtension`, with the inverse taken
+  of the Taylor extension and not of the map extended.
+* `SymplecticGeometry.exists_almostHolomorphic_complexification`: the two results above
+  together, for `ψ` and `f` smooth near `x₀`: `Ψ` as above and `Q` smooth near the image
+  of `Ψ` with `Q ∘ ψ = f` near `x₀`, such that `∂̄ Ψ` at `x + i y` and `∂̄ Q` at
+  `Ψ (x + i y)` are `O(‖y‖ ^ N)`.
 * `SymplecticGeometry.exists_mul_norm_sq_le_comp_of_criticalHessian_pos`: a lower bound
   `c * ‖y‖ ^ 2 ≤ ρ₀ (Ψ (x + i y))`, with `c > 0`, where `Ψ : EuclideanSpace ℂ ι' → M` is `C²`
   at a real point `z₀`, and `ρ₀ : M → ℝ` is `C²` at `Ψ z₀` and nonnegative near it, with
@@ -79,24 +89,27 @@ into a chart, as a bound by a power of the imaginary coordinate.
   `SymplecticGeometry.exists_le_mul_norm_sq_of_nonneg_of_eq_zero`; the weighted bound
   `TauCeti.exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le`, with the
   weight `‖y‖`, then applies to `D ∘ χ.symm` and `Ψ`.
-* `ContMDiffOn.exists_almostHolomorphic_complexification_chartAt`: the first two results above,
-  carried to a complex manifold `M` with a continuous Riemannian metric `g`. For `φ : ℝⁿ → M`
-  smooth near `x₀` with maximal totally real tangent image at `x₀`, `f : ℝⁿ → ℂ` smooth, and
+* `ContMDiffOn.exists_almostHolomorphic_complexification_chartAt`: the first and fourth
+  results above, carried to a complex manifold `M` with a continuous Riemannian metric `g`.
+  For `φ : ℝⁿ → M` smooth near `x₀` with maximal totally real tangent image at `x₀`, and
   `ρ₀ ≥ 0` vanishing along `φ` with critical Hessian at `φ x₀` positive off the tangent image
   of `φ`, the map `φ` is read in the holomorphic chart `e` at `φ x₀` followed by a complex-linear
   isomorphism `L : E ≃ ℂⁿ`, where its total reality makes the complex-linear extension of its
   derivative invertible (`MDifferentiableAt.isInvertible_complexExtension_fderiv_chart_comp`).
-  The Euclidean result then gives `Ψ` and `Q`, with `e⁻¹ (L⁻¹ (Ψ (x + i 0))) = φ x` near `x₀`.
-  The result also gives the local inverse of `Ψ` read on `M`, a map `G` with `Ψ ∘ G = L ∘ e`
-  near `φ x₀` whose derivative `g` controls
-  (`Bundle.ContinuousRiemannianMetric.exists_eventually_comp_eq_comp_extChartAt`). The lower
+  The Euclidean result then gives `Ψ` and its local inverse `P.symm`, with
+  `Ψ (x + i 0) = L (e (φ x))` for `x + i 0` near `z₀`. The local inverse read on `M` is
+  `G = P.symm ∘ L ∘ e`, with `Ψ ∘ G = L ∘ e` near `φ x₀`; the bound on `dP.symm` makes `g`
+  control its derivative (`exists_eventually_comp_eq_comp_extChartAt`, in the namespace
+  `Bundle.ContinuousRiemannianMetric`). The lower
   bound above, applied to the complexification read back in `M`, then gives
   `‖y‖ ^ 2 ≤ c * ρ₀ x` at `G x = x' + i y`, for `x` near `φ x₀`.
 * `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`: in that setting, there is
   `F : M → ℂ`, smooth near `φ x₀`, with `F ∘ φ = f` near `x₀` and
   `‖∂̄ F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g x v v` near `φ x₀`, `∂̄` being Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction`. With `N = k + 1` in the previous result,
-  `F = Q ∘ L ∘ e`. Its `∂̄` is that of `Q` composed with the derivative of the holomorphic chart
+  `F = Q ∘ L ∘ e`, for the extension `Q` of `f` through `P.symm` given by
+  `SymplecticGeometry.exists_almostHolomorphic_extension_comp_symm`. Its `∂̄` is that of `Q`
+  composed with the derivative of the holomorphic chart
   (`SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`),
   the imaginary coordinate is controlled by `ρ₀`, and `g` controls the chart derivative near
   `φ x₀` (`Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le`).
@@ -128,6 +141,141 @@ open scoped ContDiff Manifold
 variable {ι' : Type*} [Fintype ι']
 
 open Metric Set in
+/-- **An almost holomorphic complexification of a totally real map, with its local inverse.** Let
+`ψ : ℝⁿ → ℂⁿ` be smooth on an open set `U ∋ x₀`, suppose that the complex-linear extension of the
+derivative of `ψ` at `x₀` is invertible, and let `1 ≤ N`. Write `z₀ = x₀ + i 0`. Then there are an
+open `S ∋ z₀`, a smooth map `Ψ : ℂⁿ → ℂⁿ` with `Ψ (x + i 0) = ψ x` at the real points of `S`,
+whose real derivative at `z₀` is that complex-linear extension, an open partial homeomorphism `P`
+with `⇑P = Ψ`, `S ⊆ P.source` and `P.symm` smooth on `P.target`, and a constant `C` such that, for
+`z = x + i y ∈ S`, the derivative of `P.symm` at `Ψ z` has norm at most `C` and the conjugate
+Wirtinger derivative of `Ψ` at `z` has norm at most `C * ‖y‖ ^ N`. -/
+theorem exists_almostHolomorphic_complexification_openPartialHomeomorph {N : ℕ} (hN : 1 ≤ N)
+    {ψ : EuclideanSpace ℝ ι' → EuclideanSpace ℂ ι'} {U : Set (EuclideanSpace ℝ ι')}
+    (hU : IsOpen U) (hψ : ContDiffOn ℝ ∞ ψ U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
+    (hinv : (ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀)).IsInvertible) :
+    ∃ S, IsOpen S ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S ∧
+    ∃ Ψ : EuclideanSpace ℂ ι' → EuclideanSpace ℂ ι', ContDiff ℝ ∞ Ψ ∧
+      fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0)) =
+        ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) ∧
+      (fderiv ℝ Ψ ((complexEuclideanEquivRealProd ι').symm (x₀, 0))).IsInvertible ∧
+      (∀ z ∈ S, (complexEuclideanEquivRealProd ι' z).2 = 0 →
+        Ψ z = ψ (complexEuclideanEquivRealProd ι' z).1) ∧
+    ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι') (EuclideanSpace ℂ ι'), ⇑P = Ψ ∧
+      S ⊆ P.source ∧ ContDiffOn ℝ ∞ P.symm P.target ∧
+    ∃ C, ∀ z ∈ S, ‖fderiv ℝ P.symm (Ψ z)‖ ≤ C ∧
+      ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
+  set e := complexEuclideanEquivRealProd ι'
+  set z₀ := e.symm (x₀, 0)
+  -- A globally smooth map `ψ'` that agrees with `ψ` on a ball around `x₀`, with a bound
+  -- `C₁ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `Ψ` over it.
+  obtain ⟨ψ', δ, C₁, hδ, hψ', hψψ', hC₁⟩ :=
+    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hψ hx₀
+  set Ψ := taylorExtension N ψ'
+  have hΨ : ContDiff ℝ ∞ Ψ := contDiff_infty_taylorExtension hψ'
+  have hψN : ContDiff ℝ (N + 1) ψ' := hψ'.of_le (mod_cast le_top)
+  have hψψ'x₀ : ψ' =ᶠ[𝓝 x₀] ψ :=
+    Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self hδ)) hψψ'
+  have hdΨ : fderiv ℝ Ψ z₀ = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) := by
+    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
+  -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
+  obtain ⟨A, hA⟩ := hinv
+  obtain ⟨P, hP, hz₀P, -, hPc⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
+    hΨ.contDiffOn isOpen_univ (mem_univ z₀) (by simp) (hA.trans hdΨ.symm)
+  have hdPs : ContinuousOn (fderiv ℝ P.symm) P.target :=
+    hPc.continuousOn_fderiv_of_isOpen P.open_target (by simp)
+  have hΨz₀ : Ψ z₀ ∈ P.target := hP ▸ P.map_source hz₀P
+  -- `S`: an open set around `z₀`, in `P.source` and over the ball, on which the derivative of
+  -- `P.symm` at `Ψ z` stays below `K`.
+  set K := ‖fderiv ℝ P.symm (Ψ z₀)‖ + 1
+  have hball : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ :=
+    (e.continuous.fst.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
+  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧ ‖fderiv ℝ P.symm (Ψ z)‖ < K :=
+    (P.open_source.eventually_mem hz₀P).and (hball.and
+      (((hdPs.continuousAt (P.open_target.mem_nhds hΨz₀)).comp
+        hΨ.continuous.continuousAt).norm.eventually (gt_mem_nhds (lt_add_one _))))
+  obtain ⟨S, hSs, hSo, hz₀S⟩ := _root_.mem_nhds_iff.1 hev
+  refine ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hdΨ ▸ ⟨A, hA⟩, fun z hz hz0 ↦ ?_, P, hP,
+    fun z hz ↦ (hSs hz).1, hPc, max K C₁, fun z hz ↦ ⟨(hSs hz).2.2.le.trans (le_max_left _ _),
+      (hC₁ z (hSs hz).2.1).1.trans (by gcongr; exact le_max_right _ _)⟩⟩
+  -- At the real points, `Ψ` is `ψ' = ψ`.
+  calc Ψ z = Ψ (e.symm ((e z).1, 0)) := by
+        rw [complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
+    _ = ψ (e z).1 := (taylorExtension_ofReal N ψ' _).trans (hψψ' (hSs hz).2.1)
+
+open Metric Set in
+/-- **An almost holomorphic extension through a local inverse.** Let `P` be an open partial
+homeomorphism of `ℂⁿ` with `P.symm` smooth on `P.target`, and let `S ⊆ P.source` be open, with `P`
+differentiable on `S`, and constants `K` and `C` such that `‖dP.symm (P z)‖ ≤ K` and
+`‖∂̄ P z‖ ≤ C * ‖y‖ ^ N` for `z = x + i y ∈ S`. Let `f : ℝⁿ → ℂ` be smooth on an open set `U ∋ x₀`,
+with `z₀ = x₀ + i 0 ∈ S`. Then there are an open `S' ⊆ S` containing `z₀`, a map `Q : ℂⁿ → ℂ`
+smooth on `P.target` with `Q (P (x + i 0)) = f x` for `x` near `x₀`, and a constant `C'` with
+`‖∂̄ Q (P z)‖ ≤ C' * ‖y‖ ^ N` for `z = x + i y ∈ S'`. The map `Q` is the Taylor extension of a
+smooth map that agrees with `f` near `x₀`, composed with `P.symm`. -/
+theorem exists_almostHolomorphic_extension_comp_symm {N : ℕ}
+    (P : OpenPartialHomeomorph (EuclideanSpace ℂ ι') (EuclideanSpace ℂ ι'))
+    (hPs : ContDiffOn ℝ ∞ P.symm P.target) {S : Set (EuclideanSpace ℂ ι')} (hSo : IsOpen S)
+    (hSP : S ⊆ P.source) (hPd : DifferentiableOn ℝ P S) {K C : ℝ}
+    (hK : ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ K)
+    (hC : ∀ z ∈ S, ‖conjWirtingerDeriv P z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N)
+    {f : EuclideanSpace ℝ ι' → ℂ} {U : Set (EuclideanSpace ℝ ι')} (hU : IsOpen U)
+    (hf : ContDiffOn ℝ ∞ f U) {x₀ : EuclideanSpace ℝ ι'} (hx₀ : x₀ ∈ U)
+    (hz₀ : (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S) :
+    ∃ S' ⊆ S, IsOpen S' ∧ (complexEuclideanEquivRealProd ι').symm (x₀, 0) ∈ S' ∧
+    ∃ Q : EuclideanSpace ℂ ι' → ℂ, ContDiffOn ℝ ∞ Q P.target ∧
+      (∀ᶠ x in 𝓝 x₀, Q (P ((complexEuclideanEquivRealProd ι').symm (x, 0))) = f x) ∧
+    ∃ C', ∀ z ∈ S',
+      ‖conjWirtingerDeriv Q (P z)‖ ≤ C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
+  set e := complexEuclideanEquivRealProd ι'
+  set z₀ := e.symm (x₀, 0)
+  -- A globally smooth map `f'` that agrees with `f` on a ball around `x₀`, with a bound
+  -- `C₂ * ‖y‖ ^ N` on `∂̄` of its Taylor extension `T` over it, and `Q = T ∘ P.symm`.
+  obtain ⟨f', δ, C₂, hδ, hf', hff', hC₂⟩ :=
+    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hf hx₀
+  set T := taylorExtension N f'
+  have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf'
+  set Q := T ∘ P.symm
+  have hQ : ContDiffOn ℝ ∞ Q P.target := hT.comp_contDiffOn hPs
+  have hdQ : ContinuousOn (fderiv ℝ Q) P.target :=
+    hQ.continuousOn_fderiv_of_isOpen P.open_target (by simp)
+  have hz₀P := hSP hz₀
+  -- `S'`: an open set around `z₀`, in `S` and over the ball, on which the derivative of `Q` at
+  -- `P z` stays below `B`.
+  set B := ‖fderiv ℝ Q (P z₀)‖ + 1
+  have hball : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ :=
+    (e.continuous.fst.tendsto' z₀ x₀ (by simp [z₀])).eventually (ball_mem_nhds x₀ hδ)
+  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ S ∧ (e z).1 ∈ ball x₀ δ ∧ ‖fderiv ℝ Q (P z)‖ < B :=
+    (hSo.eventually_mem hz₀).and (hball.and
+      (((hdQ.continuousAt (P.open_target.mem_nhds (P.map_source hz₀P))).comp
+        (P.continuousAt hz₀P)).norm.eventually (gt_mem_nhds (lt_add_one _))))
+  obtain ⟨S', hS's, hS'o, hz₀S'⟩ := _root_.mem_nhds_iff.1 hev
+  set a := max C 0
+  set b := max C₂ 0
+  set K' := max K 0
+  refine ⟨S', fun z hz ↦ (hS's hz).1, hS'o, hz₀S', Q, hQ, ?_, (b + B * a) * K', fun z hz ↦ ?_⟩
+  · -- `Q (P (x + i 0)) = T (x + i 0) = f' x = f x` near `x₀`.
+    have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 z₀) :=
+      (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀
+    filter_upwards [hofR.eventually (P.open_source.eventually_mem hz₀P),
+      isOpen_ball.mem_nhds (mem_ball_self hδ)] with x hxP hxb
+    simp only [Q, Function.comp_apply, P.left_inv hxP]
+    exact (taylorExtension_ofReal N f' x).trans (hff' hxb)
+  -- `∂̄ Q (P z)` through `∂̄ T z`, `∂̄ P z` and `dP.symm (P z)`.
+  obtain ⟨hzS, hzb, hzB⟩ := hS's hz
+  set t := ‖(e z).2‖
+  have hzP := hSP hzS
+  have h1 : ‖conjWirtingerDeriv P z‖ ≤ a * t ^ N :=
+    (hC z hzS).trans (by gcongr; exact le_max_left _ _)
+  have h2 : ‖conjWirtingerDeriv T z‖ ≤ b * t ^ N :=
+    (hC₂ z hzb).1.trans (by gcongr; exact le_max_left _ _)
+  have h3 : ‖fderiv ℝ P.symm (P z)‖ ≤ K' := (hK z hzS).trans (le_max_left _ _)
+  have hPsd : DifferentiableAt ℝ P.symm (P z) :=
+    (hPs.contDiffAt (P.open_target.mem_nhds (P.map_source hzP))).differentiableAt (by simp)
+  have hb := P.norm_conjWirtingerDeriv_comp_symm_le hzP
+    ((hPd z hzS).differentiableAt (hSo.mem_nhds hzS)) hPsd (hT.differentiable (by simp) z)
+  calc _ ≤ (b * t ^ N + B * (a * t ^ N)) * K' := by grw [hb, h1, h2, hzB.le, h3]
+    _ = _ := by ring
+
+open Metric Set in
 /-- **An almost holomorphic complexification of a totally real map, with an extension through
 it.** Let `ψ : ℝⁿ → ℂⁿ` and `f : ℝⁿ → ℂ` be smooth on an open set `U ∋ x₀`, suppose that the
 complex-linear extension of the derivative of `ψ` at `x₀` is invertible, and let `1 ≤ N`.
@@ -153,95 +301,25 @@ theorem exists_almostHolomorphic_complexification {N : ℕ} (hN : 1 ≤ N)
         ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N ∧
         ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N := by
   set e := complexEuclideanEquivRealProd ι'
-  set z₀ := e.symm (x₀, 0)
-  -- Globally smooth maps `ψ'` and `f'` that agree with `ψ` and `f` on a ball around `x₀`,
-  -- with bounds `C₁ * ‖y‖ ^ N` and `C₂ * ‖y‖ ^ N` on `∂̄` of their Taylor extensions over it.
-  obtain ⟨ψ', δ₁, C₁, hδ₁, hψ', hψψ', hC₁⟩ :=
-    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hψ hx₀
-  obtain ⟨f', δ₂, C₂, hδ₂, hf', hff', hC₂⟩ :=
-    exists_contDiff_eqOn_ball_norm_conjWirtingerDeriv_taylorExtension_le (N := N) hU hf hx₀
-  set δ := min δ₁ δ₂
-  have hδ : 0 < δ := lt_min hδ₁ hδ₂
-  set Ψ := taylorExtension N ψ'
-  set T := taylorExtension N f'
-  have hΨ : ContDiff ℝ ∞ Ψ := contDiff_infty_taylorExtension hψ'
-  have hT : ContDiff ℝ ∞ T := contDiff_infty_taylorExtension hf'
-  have hψN : ContDiff ℝ (N + 1) ψ' := hψ'.of_le (mod_cast le_top)
-  have hψψ'x₀ : ψ' =ᶠ[𝓝 x₀] ψ :=
-    Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self hδ₁)) hψψ'
-  have hdΨ : fderiv ℝ Ψ z₀ = ContinuousLinearMap.complexExtension ι' _ (fderiv ℝ ψ x₀) := by
-    rw [fderiv_taylorExtension_ofReal hN hψN, hψψ'x₀.fderiv_eq]
-  -- `P`: the local homeomorphism of the inverse function theorem, `P.symm` the local inverse.
-  obtain ⟨A, hA⟩ := hinv
-  obtain ⟨P, hP, hz₀P, -, hPc⟩ := TauCeti.ContDiffOn.exists_openPartialHomeomorph
-    hΨ.contDiffOn isOpen_univ (mem_univ z₀) (by simp) (hA.trans hdΨ.symm)
-  have hPΨ : ∀ z, P z = Ψ z := fun z ↦ by rw [hP]
-  set Q := T ∘ P.symm
-  have hQ : ContDiffOn ℝ ∞ Q P.target := hT.comp_contDiffOn hPc
-  have hdPs : ContinuousOn (fderiv ℝ P.symm) P.target :=
-    hPc.continuousOn_fderiv_of_isOpen P.open_target (by simp)
-  have hdQ : ContinuousOn (fderiv ℝ Q) P.target :=
-    hQ.continuousOn_fderiv_of_isOpen P.open_target (by simp)
-  have hΨz₀ : Ψ z₀ ∈ P.target := hPΨ z₀ ▸ P.map_source hz₀P
-  -- `S`: an open set around `z₀` on which the derivatives of `P.symm` and of `Q` at `Ψ z` stay
-  -- bounded by `K`.
-  set K := max (‖fderiv ℝ P.symm (Ψ z₀)‖ + 1) (‖fderiv ℝ Q (Ψ z₀)‖ + 1)
-  have hcont := hΨ.continuous.continuousAt (x := z₀)
-  have hball2 : ∀ᶠ z in 𝓝 z₀, (e z).1 ∈ ball x₀ δ := by
-    have h : (e z₀).1 = x₀ := by simp [z₀]
-    have hc : ContinuousAt (fun z ↦ (e z).1) z₀ := e.continuous.fst.continuousAt
-    exact hc.preimage_mem_nhds (h ▸ isOpen_ball.mem_nhds (mem_ball_self (by positivity)))
-  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧
-      ‖fderiv ℝ P.symm (Ψ z)‖ < ‖fderiv ℝ P.symm (Ψ z₀)‖ + 1 ∧
-      ‖fderiv ℝ Q (Ψ z)‖ < ‖fderiv ℝ Q (Ψ z₀)‖ + 1 :=
-    (P.open_source.eventually_mem hz₀P).and (hball2.and
-      ((((hdPs.continuousAt (P.open_target.mem_nhds hΨz₀)).comp hcont).norm.eventually
-        (gt_mem_nhds (lt_add_one _))).and
-      (((hdQ.continuousAt (P.open_target.mem_nhds hΨz₀)).comp hcont).norm.eventually
-        (gt_mem_nhds (lt_add_one _)))))
-  obtain ⟨S, hSs, hSo, hz₀S⟩ := _root_.mem_nhds_iff.1 hev
-  have hzS : ∀ z ∈ S, z ∈ P.source ∧ (e z).1 ∈ ball x₀ δ ∧
-      ‖fderiv ℝ P.symm (Ψ z)‖ ≤ K ∧ ‖fderiv ℝ Q (Ψ z)‖ ≤ K := fun z hz ↦
-    ⟨(hSs hz).1, (hSs hz).2.1, (hSs hz).2.2.1.le.trans (le_max_left _ _),
-      (hSs hz).2.2.2.le.trans (le_max_right _ _)⟩
-  have hball' : ∀ x ∈ ball x₀ δ, ψ' x = ψ x ∧ f' x = f x := fun x hx ↦
-    ⟨hψψ' (ball_subset_ball (min_le_left _ _) hx), hff' (ball_subset_ball (min_le_right _ _) hx)⟩
-  set a := max C₁ 0
-  set b := max C₂ 0
-  refine ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hdΨ ▸ ⟨A, hA⟩, fun z hz hz0 ↦ ?_, P.target, P.open_target,
-    ?_, Q, hQ, ?_, a + (b + K * a) * K, fun z hz ↦ ?_⟩
-  · -- At the real points, `Ψ` is `ψ' = ψ`.
-    calc Ψ z = Ψ (e.symm ((e z).1, 0)) := by
-          rw [complexEuclideanEquivRealProd_symm_fst_zero_of_snd_eq_zero hz0]
-      _ = ψ (e z).1 := (taylorExtension_ofReal N ψ' _).trans (hball' _ (hzS z hz).2.1).1
+  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, hdΨ, hΨinv, hΨre, P, rfl, hSP, hPs, C₁, hC₁⟩ :=
+    exists_almostHolomorphic_complexification_openPartialHomeomorph hN hU hψ hx₀ hinv
+  obtain ⟨S', hS'S, hS'o, hz₀S', Q, hQ, hQf, C₂, hC₂⟩ :=
+    exists_almostHolomorphic_extension_comp_symm P hPs hSo hSP
+      (hΨ.differentiable (by simp)).differentiableOn
+      (fun z hz ↦ (hC₁ z hz).1) (fun z hz ↦ (hC₁ z hz).2) hU hf hx₀ hz₀S
+  refine ⟨S', hS'o, hz₀S', P, hΨ, hdΨ, hΨinv, fun z hz ↦ hΨre z (hS'S hz), P.target,
+    P.open_target, ?_, Q, hQ, ?_, max C₁ C₂, fun z hz ↦ ⟨(hC₂ z hz).trans ?_,
+      (hC₁ z (hS'S hz)).2.trans ?_⟩⟩
   · rintro _ ⟨z, hz, rfl⟩
-    rw [← hPΨ]
-    exact P.map_source (hzS z hz).1
-  · -- `Q (ψ x) = T (x + i 0) = f' x = f x` near `x₀`.
-    have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 z₀) :=
+    exact P.map_source (hSP (hS'S hz))
+  · -- At `x + i 0 ∈ S`, `P (x + i 0) = ψ x`.
+    have hofR : Filter.Tendsto (fun x ↦ e.symm (x, 0)) (𝓝 x₀) (𝓝 (e.symm (x₀, 0))) :=
       (e.symm.continuous.comp (Continuous.prodMk_left 0)).tendsto x₀
-    filter_upwards [hofR.eventually (P.open_source.eventually_mem hz₀P),
-      isOpen_ball.mem_nhds (mem_ball_self hδ)] with x hxP hxb
-    obtain ⟨h1, h2⟩ := hball' x hxb
-    have hx : ψ x = P (e.symm (x, 0)) := by
-      rw [hPΨ, ← h1]; exact (taylorExtension_ofReal N ψ' x).symm
-    simp only [hx, Q, Function.comp_apply, P.left_inv hxP]
-    exact (taylorExtension_ofReal N f' x).trans h2
-  obtain ⟨hzP, hzb, hKs, hKQ⟩ := hzS z hz
-  set t := ‖(e z).2‖
-  have h1 : ‖conjWirtingerDeriv Ψ z‖ ≤ a * t ^ N :=
-    ((hC₁ z (ball_subset_ball (min_le_left _ _) hzb)).1).trans (by gcongr; exact le_max_left _ _)
-  have h2 : ‖conjWirtingerDeriv T z‖ ≤ b * t ^ N :=
-    ((hC₂ z (ball_subset_ball (min_le_right _ _) hzb)).1).trans (by gcongr; exact le_max_left _ _)
-  refine ⟨?_, h1.trans (by gcongr; exact le_add_of_nonneg_right (by positivity))⟩
-  -- `Q = T ∘ P.symm`, and `dP.symm (Ψ z)` inverts `dΨ z`.
-  have hPsd : DifferentiableAt ℝ P.symm (P z) :=
-    (hPc.contDiffAt (P.open_target.mem_nhds (P.map_source hzP))).differentiableAt (by simp)
-  have hb := P.norm_conjWirtingerDeriv_comp_symm_le hzP (hP ▸ hΨ.differentiable (by simp) z) hPsd
-    (hT.differentiable (by simp) z)
-  rw [hP] at hb
-  calc _ ≤ (b * t ^ N + K * (a * t ^ N)) * K := by grw [hb, h1, h2, hKQ, hKs]
-    _ ≤ _ := by nlinarith [show 0 ≤ a * t ^ N by positivity]
+    filter_upwards [hQf, hofR.eventually (hSo.mem_nhds hz₀S)] with x hx hxS
+    rw [← hx, hΨre (e.symm (x, 0)) hxS (by simp [e])]
+    simp [e]
+  · gcongr; exact le_max_right _ _
+  · gcongr; exact le_max_left _ _
 
 section Manifold
 
@@ -508,18 +586,18 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
 /-- **An almost holomorphic complexification of a totally real map into a complex manifold.** On
 a complex manifold `M` whose complex dimension is `n = Fintype.card ι`, with a continuous
 Riemannian metric `g`, let `φ : ℝⁿ → M` be smooth on an open set `U ∋ x₀`, with maximal totally
-real tangent image at `x₀`, let `f : ℝⁿ → ℂ` be smooth on `U`, let `1 ≤ N`, and let `ρ₀ : M → ℝ`
-be `C²` at `φ x₀`, nonnegative near `φ x₀`, zero at `φ x` for `x` near `x₀`, and with critical
-Hessian at `φ x₀` positive on every vector outside the tangent image of `φ` at `x₀`. Let `e` be
-the chart at `φ x₀`, write `z₀ = x₀ + i 0` in `ℂⁿ`, and read `ℝⁿ` as `EuclideanSpace ℝ ι` through
-`EuclideanSpace.equiv`. Then there are a complex-linear isomorphism `L : E ≃ ℂⁿ`, a smooth
-`Ψ : ℂⁿ → ℂⁿ` with `Ψ z₀ = L (e (φ x₀))`, an open `S ∋ z₀`, an open `V ⊇ Ψ '' S`, a map
-`Q : ℂⁿ → ℂ` smooth on `V`, a map `G : M → ℂⁿ` and constants `C`, `c > 0` and `K ≥ 0` such that
-* `e⁻¹ (L⁻¹ (Ψ (x + i 0))) = φ x` for `x` near `x₀`, so that each property that holds at `φ x`
-  for every `x` near `x₀` holds at `e⁻¹ (L⁻¹ (Ψ z))` for every real point `z` near `z₀`, and
-  `Q (L (e (φ x))) = f x` for `x` near `x₀`;
-* the conjugate Wirtinger derivatives of `L⁻¹ ∘ Ψ` at `z` and of `Q` at `Ψ z` have norm at most
-  `C * ‖y‖ ^ N`, for `z = x + i y ∈ S`;
+real tangent image at `x₀`, let `1 ≤ N`, and let `ρ₀ : M → ℝ` be `C²` at `φ x₀`, nonnegative near
+`φ x₀`, zero at `φ x` for `x` near `x₀`, and with critical Hessian at `φ x₀` positive on every
+vector outside the tangent image of `φ` at `x₀`. Let `e` be the chart at `φ x₀`, write
+`z₀ = x₀ + i 0` in `ℂⁿ`, and read `ℝⁿ` as `EuclideanSpace ℝ ι` through `EuclideanSpace.equiv`.
+Then there are a complex-linear isomorphism `L : E ≃ ℂⁿ`, a smooth `Ψ : ℂⁿ → ℂⁿ` with
+`Ψ z₀ = L (e (φ x₀))`, an open `S ∋ z₀`, an open partial homeomorphism `P` with `⇑P = Ψ`,
+`S ⊆ P.source` and `P.symm` smooth on `P.target`, a map `G : M → ℂⁿ` and constants `C`, `c > 0`
+and `K ≥ 0` such that
+* each property that holds at `φ x` for every `x` near `x₀` holds at `e⁻¹ (L⁻¹ (Ψ z))` for
+  every real point `z` near `z₀`, and `Ψ (x + i 0) = L (e (φ x))` for `x + i 0 ∈ S`;
+* for `z = x + i y ∈ S`, the derivative of `P.symm` at `Ψ z` has norm at most `C`, and the
+  conjugate Wirtinger derivatives of `Ψ` and of `L⁻¹ ∘ Ψ` at `z` have norm at most `C * ‖y‖ ^ N`;
 * `G x` tends to `z₀` as `x` tends to `φ x₀`, and for `x` near `φ x₀`: `x` lies in the source of
   `e`, `Ψ (G x) = L (e x)`, `e⁻¹ (L⁻¹ (Ψ (G x))) = x`, `G x ∈ S`, `‖y‖ ^ 2 ≤ c * ρ₀ x` where
   `G x = x' + i y`, `G` is differentiable at `x`, and `‖dG x v‖ ^ 2 ≤ K * g x v v`. -/
@@ -531,7 +609,7 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
       ((ofComplexManifold E M).almostComplexStructureAt (φ x₀)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap))
     (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    {f : (ι → ℝ) → ℂ} (hf : ContDiffOn ℝ ∞ f U) {N : ℕ} (hN : 1 ≤ N) {ρ₀ : M → ℝ}
+    {N : ℕ} (hN : 1 ≤ N) {ρ₀ : M → ℝ}
     (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ₀ (φ x₀)) (hρ0 : ∀ᶠ y in 𝓝 (φ x₀), 0 ≤ ρ₀ y)
     (hρφ : ∀ᶠ x in 𝓝 x₀, ρ₀ (φ x) = 0)
     (hpos : ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap,
@@ -540,19 +618,20 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
       ContDiff ℝ ∞ Ψ ∧
       Ψ ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0)) =
         L (chartAt E (φ x₀) (φ x₀)) ∧
-      (∀ P : M → Prop, (∀ᶠ x in 𝓝 x₀, P (φ x)) → ∀ᶠ z in
+      (∀ R : M → Prop, (∀ᶠ x in 𝓝 x₀, R (φ x)) → ∀ᶠ z in
         𝓝 ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0)),
-        (complexEuclideanEquivRealProd ι z).2 = 0 → P ((chartAt E (φ x₀)).symm (L.symm (Ψ z)))) ∧
-      (∀ᶠ z in 𝓝 ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0)),
-        (complexEuclideanEquivRealProd ι z).2 = 0 → (chartAt E (φ x₀)).symm (L.symm (Ψ z)) =
-          φ (EuclideanSpace.equiv ι ℝ (complexEuclideanEquivRealProd ι z).1)) ∧
+        (complexEuclideanEquivRealProd ι z).2 = 0 → R ((chartAt E (φ x₀)).symm (L.symm (Ψ z)))) ∧
       ∃ S, IsOpen S ∧
         (complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0) ∈ S ∧
-      ∃ V, IsOpen V ∧ Ψ '' S ⊆ V ∧ ∃ Q : EuclideanSpace ℂ ι → ℂ, ContDiffOn ℝ ∞ Q V ∧
-      (∀ᶠ x in 𝓝 x₀, Q (L (chartAt E (φ x₀) (φ x))) = f x) ∧
-      ∃ C, (∀ z ∈ S, ‖conjWirtingerDeriv (fun z ↦ L.symm (Ψ z)) z‖ ≤
-          C * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ N ∧
-        ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ C * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ N) ∧
+      (∀ z ∈ S, (complexEuclideanEquivRealProd ι z).2 = 0 →
+        Ψ z = L (chartAt E (φ x₀)
+          (φ (EuclideanSpace.equiv ι ℝ (complexEuclideanEquivRealProd ι z).1)))) ∧
+      ∃ P : OpenPartialHomeomorph (EuclideanSpace ℂ ι) (EuclideanSpace ℂ ι), ⇑P = Ψ ∧
+        S ⊆ P.source ∧ ContDiffOn ℝ ∞ P.symm P.target ∧
+      ∃ C, (∀ z ∈ S, ‖fderiv ℝ P.symm (Ψ z)‖ ≤ C ∧
+        ‖conjWirtingerDeriv Ψ z‖ ≤ C * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ N ∧
+        ‖conjWirtingerDeriv (fun z ↦ L.symm (Ψ z)) z‖ ≤
+          C * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ N) ∧
       ∃ G : M → EuclideanSpace ℂ ι, Tendsto G (𝓝 (φ x₀))
         (𝓝 ((complexEuclideanEquivRealProd ι).symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0))) ∧
       ∃ c > 0, ∃ K ≥ 0, ∀ᶠ x in 𝓝 (φ x₀), x ∈ (chartAt E (φ x₀)).source ∧
@@ -581,12 +660,11 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
       (hd.comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h)
   have hinv := ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt
     (hU.mem_nhds hx₀)).isInvertible_complexExtension_fderiv_chart_comp hcard he hpe htr L
-  -- The Euclidean complexification `Ψ` of `ψ` and the extension `Q` of `f` through it.
-  have hf' : ContDiffOn ℝ ∞ (fun x ↦ f (q x)) (q ⁻¹' W) :=
-    (hf.mono inter_subset_left).comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h
+  -- The Euclidean complexification `Ψ` of `ψ`, with its local inverse `P.symm`.
   have hx₀' : x₀' ∈ q ⁻¹' W := by simpa [x₀'] using hx₀W
-  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, -, hΨinv, hΨre, V₁, hV₁o, hSV₁, Q, hQ, hQf, C₁, hC₁⟩ :=
-    exists_almostHolomorphic_complexification hN (hW.preimage q.continuous) hψ hf' hx₀' hinv
+  obtain ⟨S, hSo, hz₀S, Ψ, hΨ, -, hΨinv, hΨre, P, hP, hSP, hPs, C₁, hC₁⟩ :=
+    exists_almostHolomorphic_complexification_openPartialHomeomorph hN (hW.preimage q.continuous)
+      hψ hx₀' hinv
   set c₀ := complexEuclideanEquivRealProd ι
   set z₀ := c₀.symm (x₀', 0)
   have hΨz₀ : Ψ z₀ = L (e p) := by
@@ -594,32 +672,57 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
     simp [ψ, x₀', z₀, c₀, p]
   obtain ⟨U₂, hU₂, c, hc, hcρ⟩ := exists_mul_norm_sq_le_comp_chart_symm hU hφ hx₀ he hpe L hΨ
     hSo hz₀S hΨinv hΨre hρ hρ0 hρφ hpos
-  have hS' : S ∩ interior U₂ ∈ 𝓝 z₀ :=
+  set S₀ := S ∩ interior U₂
+  have hS₀ : S₀ ∈ 𝓝 z₀ :=
     (hSo.inter isOpen_interior).mem_nhds ⟨hz₀S, mem_interior_iff_mem_nhds.2 hU₂⟩
   have hfst : Tendsto (fun z ↦ q (c₀ z).1) (𝓝 z₀) (𝓝 x₀) := by
     have hq : q (c₀ z₀).1 = x₀ := by simp [z₀, x₀', c₀]
     exact hq ▸ (q.continuous.comp c₀.continuous.fst).continuousAt
-  -- The local inverse of `Ψ` near `z₀`, read on `M` as a map `G` with `Ψ ∘ G = L ∘ e`.
-  have hχ : (extChartAt 𝓘(ℝ, E) p : M → E) = e := by simp [e]
-  obtain ⟨A, hA⟩ := hΨinv
-  obtain ⟨G, hG, K, hK, hGe⟩ := g.exists_eventually_comp_eq_comp_extChartAt
-    (hΨ.contDiffOn.of_le (by simp)) isOpen_univ (mem_univ z₀) hA (Λ := fun w ↦ L w)
-    ((L.contDiff (n := 1)).restrict_scalars ℝ).contDiffAt (by rw [hχ]; exact hΨz₀)
-  rw [hχ] at hGe
   have hφre : ∀ᶠ z in 𝓝 z₀, (c₀ z).2 = 0 → e.symm (L.symm (Ψ z)) = φ (q (c₀ z).1) := by
     filter_upwards [hSo.mem_nhds hz₀S, hfst.eventually (hW.mem_nhds hx₀W)] with z hzS hz hz0
     rw [hΨre z hzS hz0]
     simp [ψ, e.left_inv hz.2]
-  refine ⟨L, Ψ, hΨ, hΨz₀, fun R hR ↦ ?_, hφre, S ∩ interior U₂, hSo.inter isOpen_interior,
-    mem_of_mem_nhds hS', V₁, hV₁o, (image_mono inter_subset_left).trans hSV₁, Q, hQ,
-    (q.symm.continuous.tendsto' x₀ x₀' rfl).eventually hQf,
+  -- The local inverse of `Ψ` read on `M`: `G = P.symm ∘ L ∘ e`, which lifts `L ∘ e` through `P`.
+  have hχ : (extChartAt 𝓘(ℝ, E) p : M → E) = e := by simp [e]
+  have hLep : L.restrictScalars' ℝ (e p) ∈ P.target := by
+    rw [ContinuousLinearEquiv.coe_restrictScalars', ← hΨz₀, ← hP]
+    exact P.map_source (hSP hz₀S)
+  have hGp : P.symm (L.restrictScalars' ℝ (e p)) = z₀ := by
+    rw [ContinuousLinearEquiv.coe_restrictScalars', ← hΨz₀, ← hP, P.left_inv (hSP hz₀S)]
+  -- Near `p`, `L (e x)` stays in `P.target ∩ P.symm ⁻¹' S`, where `‖dP.symm‖ ≤ C₁`.
+  have hT : ∀ᶠ x in 𝓝 p, L.restrictScalars' ℝ (e x) ∈ P.target ∩ P.symm ⁻¹' S :=
+    ((L.restrictScalars' ℝ).continuous.continuousAt.comp (e.continuousAt hpe)).eventually
+      ((P.isOpen_inter_preimage_symm hSo).mem_nhds
+        ⟨hLep, by rwa [mem_preimage, Function.comp_apply, hGp]⟩)
+  obtain ⟨hG, K, hK, hGK⟩ := g.exists_eventually_comp_eq_comp_extChartAt P
+    (L.restrictScalars' ℝ).continuous.continuousAt (by rwa [hχ])
+    (B := C₁ * ‖(L.restrictScalars' ℝ : E →L[ℝ] EuclideanSpace ℂ ι)‖) (by
+      rw [hχ]
+      filter_upwards [hT] with x ⟨hxT, hxS⟩
+      have hd : DifferentiableAt ℝ P.symm (L.restrictScalars' ℝ (e x)) :=
+        (hPs.contDiffAt (P.open_target.mem_nhds hxT)).differentiableAt (by simp)
+      refine ⟨hd.comp _ (L.restrictScalars' ℝ).differentiableAt, ?_⟩
+      rw [ContinuousLinearEquiv.comp_right_fderiv]
+      refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
+        (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+      have hb := (hC₁ _ hxS).1
+      rwa [← hP, P.right_inv hxT] at hb)
+  rw [hχ, hGp] at hG
+  rw [hχ] at hGK
+  set G : M → EuclideanSpace ℂ ι := P.symm ∘ L.restrictScalars' ℝ ∘ e
+  have hGev : ∀ᶠ x in 𝓝 p, x ∈ e.source ∧ G x ∈ S₀ ∧ Ψ (G x) = L (e x) := by
+    filter_upwards [e.open_source.eventually_mem hpe, hG.eventually_mem hS₀, hGK] with x hxe hxS hx
+    refine ⟨hxe, hxS, ?_⟩
+    rw [← hP, hx.1, ContinuousLinearEquiv.coe_restrictScalars']
+  refine ⟨L, Ψ, hΨ, hΨz₀, fun R hR ↦ ?_, S₀, hSo.inter isOpen_interior, mem_of_mem_nhds hS₀,
+    fun z hz hz0 ↦ hΨre z hz.1 hz0, P, hP, fun z hz ↦ hSP hz.1, hPs,
     max C₁ (‖(L.symm : EuclideanSpace ℂ ι →L[ℂ] E)‖ * C₁), fun z hz ↦ ?_, G, hG, c⁻¹,
     inv_pos.2 hc, K, hK, ?_⟩
   · filter_upwards [hφre, hfst.eventually hR] with z hz hzR hz0
     rw [hz hz0]
     exact hzR
-  · obtain ⟨hQb, hΨb⟩ := hC₁ z hz.1
-    refine ⟨?_, hQb.trans (by gcongr; exact le_max_left _ _)⟩
+  · obtain ⟨hPb, hΨb⟩ := hC₁ z hz.1
+    refine ⟨hPb.trans (le_max_left _ _), hΨb.trans (by gcongr; exact le_max_left _ _), ?_⟩
     have hL := (L.symm : EuclideanSpace ℂ ι →L[ℂ] E).conjWirtingerDeriv_comp_left
       (hΨ.differentiable (by simp) z)
     simp only [ContinuousLinearEquiv.coe_coe] at hL
@@ -628,13 +731,13 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_complexification_chartAt
     calc _ ≤ ‖(L.symm : EuclideanSpace ℂ ι →L[ℂ] E)‖ * C₁ * ‖(c₀ z).2‖ ^ N := by
           rw [mul_assoc]; gcongr
       _ ≤ _ := by gcongr; exact le_max_right _ _
-  filter_upwards [e.open_source.eventually_mem hpe, hG.eventually_mem hS', hGe] with
-    x hxe hxS ⟨hΨG, hxK⟩
+  filter_upwards [hGev, hGK] with x hx hxK
+  obtain ⟨hxe, hxS, hΨG⟩ := hx
   have hΨ'G : e.symm (L.symm (Ψ (G x))) = x := by
     rw [hΨG, ContinuousLinearEquiv.symm_apply_apply, e.left_inv hxe]
   have hcG := hcρ (G x) (interior_subset hxS.2)
   rw [hΨ'G] at hcG
-  exact ⟨hxe, hΨG, hΨ'G, hxS, (le_inv_mul_iff₀ hc).2 hcG, hxK⟩
+  exact ⟨hxe, hΨG, hΨ'G, hxS, (le_inv_mul_iff₀ hc).2 hcG, hxK.2⟩
 
 /-- **A local almost holomorphic extension along a totally real map.** On a complex manifold `M`
 whose complex dimension is `n = Fintype.card ι`, with a continuous Riemannian metric `g`,
@@ -661,37 +764,56 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     ∃ V, IsOpen V ∧ φ x₀ ∈ V ∧ ∃ U₀, IsOpen U₀ ∧ x₀ ∈ U₀ ∧ ∃ F : M → ℂ,
       ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F V ∧ EqOn (F ∘ φ) f U₀ ∧ ∃ C, ∀ x ∈ V, ∀ v,
         ‖(ofComplexManifold E M).dbarFunction F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v := by
-  obtain ⟨L, Ψ, -, -, -, -, S, -, -, V₁, hV₁o, hSV₁, Q, hQ, hQf, C₁, hC₁, G, hG, c, -, _, -, hGe⟩ :=
-    hφ.exists_almostHolomorphic_complexification_chartAt hcard hU hx₀ htr g hf
+  obtain ⟨L, Ψ, hΨ, -, -, S, hSo, hz₀S, hΨre, P, hP, hSP, hPs, C₁, hC₁, G, hG, c, -, _, -, hGe⟩ :=
+    hφ.exists_almostHolomorphic_complexification_chartAt hcard hU hx₀ htr g
       (N := k + 1) (by omega) hρ hρ0 hρφ hpos
   set p := φ x₀
   set e := chartAt E p
   have he : e ∈ atlas E M := chart_mem_atlas E p
+  set q := EuclideanSpace.equiv ι ℝ
   set c₀ := complexEuclideanEquivRealProd ι
-  set z₀ := c₀.symm ((EuclideanSpace.equiv ι ℝ).symm x₀, 0)
+  set z₀ := c₀.symm (q.symm x₀, 0)
   have hz₀re : (c₀ z₀).2 = 0 := by simp [z₀]
+  -- The extension `Q` of `f` through the local inverse `P.symm` of `Ψ`.
+  have hPK : ∀ z ∈ S, ‖fderiv ℝ P.symm (P z)‖ ≤ C₁ := by rw [hP]; exact fun z hz ↦ (hC₁ z hz).1
+  have hPC : ∀ z ∈ S, ‖conjWirtingerDeriv P z‖ ≤ C₁ * ‖(c₀ z).2‖ ^ (k + 1) := by
+    rw [hP]; exact fun z hz ↦ (hC₁ z hz).2.1
+  obtain ⟨S', -, hS'o, hz₀S', Q, hQ, hQf', C₂, hC₂⟩ :=
+    exists_almostHolomorphic_extension_comp_symm P hPs hSo hSP
+      (hP ▸ (hΨ.differentiable (by simp)).differentiableOn) hPK hPC (hU.preimage q.continuous)
+      (hf.comp (s := q ⁻¹' U) q.contDiff.contDiffOn fun _ h ↦ h) (x₀ := q.symm x₀)
+      (by simpa using hx₀) hz₀S
+  rw [hP] at hQf' hC₂
+  have hQf : ∀ᶠ x in 𝓝 x₀, Q (L (e (φ x))) = f x := by
+    have hR : Tendsto (fun x ↦ c₀.symm (q.symm x, 0)) (𝓝 x₀) (𝓝 z₀) :=
+      (c₀.symm.continuous.comp ((q.symm.continuous).prodMk continuous_const)).tendsto x₀
+    filter_upwards [(q.symm.continuous.tendsto x₀).eventually hQf',
+      hR.eventually (hSo.mem_nhds hz₀S)] with x hx hxS
+    rw [hΨre (c₀.symm (q.symm x, 0)) hxS (by simp)] at hx
+    simpa [c₀] using hx
   -- Near `p`, `g` bounds the derivative of the chart; the open set `V`.
   obtain ⟨B, -, hB⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
   rw [show (extChartAt 𝓘(ℝ, E) p : M → E) = e by simp [e]] at hB
-  obtain ⟨V, hVs, hVo, hpV⟩ := _root_.mem_nhds_iff.1 (hB.and (hGe.and (hG.eventually_mem
-    (Metric.ball_mem_nhds z₀ one_pos))))
+  obtain ⟨V, hVs, hVo, hpV⟩ := _root_.mem_nhds_iff.1 (hB.and (hGe.and ((hG.eventually_mem
+    (Metric.ball_mem_nhds z₀ one_pos)).and (hG.eventually_mem (hS'o.mem_nhds hz₀S')))))
   have hΛ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ ι) ∞ (fun x ↦ L (e x)) e.source :=
     (L.contDiff.restrict_scalars ℝ).contMDiff.comp_contMDiffOn
       (contMDiffOn_chart (I := 𝓘(ℝ, E)) (x := p))
-  have hV₁ (x : M) (hx : x ∈ V) : L (e x) ∈ V₁ := by
+  have hV₁ (x : M) (hx : x ∈ V) : L (e x) ∈ P.target := by
     obtain ⟨-, ⟨-, hzx, -, hzS, -⟩, -⟩ := hVs hx
-    exact hSV₁ ⟨G x, hzS, hzx⟩
+    rw [← hzx, ← hP]
+    exact P.map_source (hSP hzS)
   -- `F = Q ∘ L ∘ e` agrees with `f` along `φ` near `x₀`.
   obtain ⟨U₀, hU₀s, hU₀o, hx₀U₀⟩ := _root_.mem_nhds_iff.1 hQf
   refine ⟨V, hVo, hpV, U₀, hU₀o, hx₀U₀, fun x ↦ Q (L (e x)),
     hQ.contMDiffOn.comp (hΛ.mono fun x hx ↦ (hVs hx).2.1.1) hV₁, fun x hx ↦ hU₀s hx,
-    (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * c ^ k * B, fun x hx v ↦ ?_⟩
-  obtain ⟨hTB, ⟨hxe, hzx, -, hzS, hcz, -⟩, hzb⟩ := hVs hx
+    (max C₂ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * c ^ k * B, fun x hx v ↦ ?_⟩
+  obtain ⟨hTB, ⟨hxe, hzx, -, -, hcz, -⟩, hzb, hzS'⟩ := hVs hx
   set z := G x
   set t := ‖(c₀ z).2‖
   -- `∂̄ F` at `x` is `∂̄ Q` at `Ψ z = L (e x)`, after `L ∘ de`.
   have hQd : DifferentiableAt ℝ (fun w ↦ Q (L w)) (e x) :=
-    ((hQ.differentiableOn (by simp)).differentiableAt (hV₁o.mem_nhds (hV₁ x hx))).comp _
+    ((hQ.differentiableOn (by simp)).differentiableAt (P.open_target.mem_nhds (hV₁ x hx))).comp _
       (L.differentiableAt.restrictScalars ℝ)
   have hdbar : (ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v =
       conjWirtingerDeriv Q (Ψ z) (L (show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v)) := by
@@ -707,22 +829,22 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
     have h := norm_complexEuclideanEquivRealProd_snd_le (z - z₀)
     rw [map_sub, Prod.snd_sub, hz₀re, sub_zero] at h
     exact h.trans (by simpa [dist_eq_norm] using (Metric.mem_ball.1 hzb).le)
-  have hQz : ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ max C₁ 0 * t ^ k :=
-    (hC₁ z hzS).2.trans (mul_le_mul (le_max_left _ _)
+  have hQz : ‖conjWirtingerDeriv Q (Ψ z)‖ ≤ max C₂ 0 * t ^ k :=
+    (hC₂ z hzS').trans (mul_le_mul (le_max_left _ _)
       (pow_le_pow_of_le_one (norm_nonneg _) ht1 (Nat.le_succ k)) (by positivity)
       (le_max_right _ _))
   set w : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x v
   have hd1 : ‖(ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v‖ ≤
-      max C₁ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖) := by
+      max C₂ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖) := by
     rw [hdbar]
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       (by gcongr; exact (L : E →L[ℂ] EuclideanSpace ℂ ι).le_opNorm w)
   have htk : (t ^ 2) ^ k ≤ (c * ρ₀ x) ^ k := pow_le_pow_left₀ (sq_nonneg t) hcz k
   calc ‖(ofComplexManifold E M).dbarFunction (fun x ↦ Q (L (e x))) x v‖ ^ 2
-      ≤ (max C₁ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖)) ^ 2 := by gcongr
-    _ = (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (t ^ 2) ^ k * ‖w‖ ^ 2 := by
+      ≤ (max C₂ 0 * t ^ k * (‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ * ‖w‖)) ^ 2 := by gcongr
+    _ = (max C₂ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (t ^ 2) ^ k * ‖w‖ ^ 2 := by
       ring
-    _ ≤ (max C₁ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (c * ρ₀ x) ^ k *
+    _ ≤ (max C₂ 0) ^ 2 * ‖(L : E →L[ℂ] EuclideanSpace ℂ ι)‖ ^ 2 * (c * ρ₀ x) ^ k *
         (B * g.inner x v v) := by
       have h0 : 0 ≤ (c * ρ₀ x) ^ k := (pow_nonneg (sq_nonneg t) k).trans htk
       gcongr
@@ -812,9 +934,9 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     ∃ V, IsOpen V ∧ φ x₀ ∈ V ∧ ∃ C', ∀ x ∈ V, ‖D x‖ ^ 2 ≤ C' * ρ₀ x ^ (k + 1) ∧
       ∀ v, ‖mvfderiv 𝓘(ℝ, E) D x v‖ ^ 2 ≤ C' * ρ₀ x ^ k * g.inner x v v := by
   -- A complexification `Ψ` of `φ` read in the chart, with `∂̄ (L⁻¹ ∘ Ψ) = O(‖y‖ ^ (k + 1))`.
-  obtain ⟨L, Ψ, hΨ, hΨz₀, hreal, -, S, hSo, hz₀S, _, -, -, _, -, -, C₁, hC₁, G, hG, c, hc, K, hK,
+  obtain ⟨L, Ψ, hΨ, hΨz₀, hreal, S, hSo, hz₀S, -, P, -, -, -, C₁, hC₁, G, hG, c, hc, K, hK,
     hGe⟩ := hφ.exists_almostHolomorphic_complexification_chartAt hcard hU hx₀ htr g
-      (f := fun _ ↦ (0 : ℂ)) contDiffOn_const (N := k + 1) (by omega) hρ hρ0 hρφ hpos
+      (N := k + 1) (by omega) hρ hρ0 hρφ hpos
   set e := chartAt E (φ x₀)
   -- So `D' = D ∘ e⁻¹ ∘ L⁻¹ ∘ Ψ` is `O(‖y‖ ^ (k + 1))` and `dD'` is `O(‖y‖ ^ k)` on `U₃`.
   set D' := D ∘ e.symm ∘ fun z ↦ L.symm (Ψ z)
@@ -822,7 +944,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     hDbar (Ψ := fun z ↦ L.symm (Ψ z)) ((L.symm.contDiff.restrict_scalars ℝ).comp hΨ)
     (by rw [hΨz₀, ContinuousLinearEquiv.symm_apply_apply]) (by simp)
     (hreal (fun y ↦ ρ₀ y = 0 ∧ D y = 0) (hρφ.and hDφ))
-    (Filter.eventually_of_mem (hSo.mem_nhds hz₀S) fun z hz ↦ (hC₁ z hz).1)
+    (Filter.eventually_of_mem (hSo.mem_nhds hz₀S) fun z hz ↦ (hC₁ z hz).2.2)
   -- On an open `V ∋ φ x₀`, `D = D' ∘ G`, with `G x ∈ U₃`.
   obtain ⟨V, hVs, hVo, hpV⟩ := _root_.mem_nhds_iff.1 (hGe.and (hρ0.and (hG.eventually_mem hU₃)))
   have hDG (x : M) (hx : x ∈ V) : D =ᶠ[𝓝 x] D' ∘ G :=
