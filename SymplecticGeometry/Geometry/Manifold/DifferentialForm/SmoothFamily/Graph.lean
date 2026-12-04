@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 
@@ -213,12 +214,11 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
   -- by naturality, Leibniz' rule, and Cartan's formula for `μ = ι^* L_{∂ₜ} Λ`.
   set g : M → ℝ × M := fun y ↦ (σ y, y)
   have hg : ContMDiff I (𝓘(ℝ, ℝ).prod I) ∞ g := hσ.prodMk contMDiff_id
-  have hT := contMDiff_const_prod_field (I := I) (M := M) (n := ∞) 1 (X := 0)
-    ((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd)
   set f : ℝ × M → ℝ := fun p ↦ Λ.val p ![((1 : ℝ), (0 : E))]
   have hf : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ) ∞ f :=
     Λ.contMDiff_apply_vectorField
-      (V := fun p : ℝ × M ↦ (((1 : ℝ), (0 : E)) : TangentSpace (𝓘(ℝ, ℝ).prod I) p)) hT
+      (V := fun p : ℝ × M ↦ (((1 : ℝ), (0 : E)) : TangentSpace (𝓘(ℝ, ℝ).prod I) p))
+      contMDiff_timeField
   let h : C^∞⟮I, M; ℝ⟯ := ⟨f ∘ g, hf.comp hg⟩
   have hh : ∀ y, h y = f (g y) := fun y ↦ by
     rw [show ⇑h = f ∘ g from ContMDiffMap.coeFn_mk _ _, Function.comp_apply]
@@ -311,7 +311,7 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
           mvfderiv (𝓘(ℝ, ℝ).prod I) f (g x) ((0 : ℝ), u) := fun u ↦ by
     rw [hsl1, SmoothForm.coe_timeDeriv, mextDerivₗ_apply]
     exact mlieDerivForm_apply_eq_mextDeriv_add (fun _ ↦ rfl) (Λ.mdifferentiableAt _)
-      (hT.mdifferentiableAt (by simp)) _
+      (contMDiff_timeField.mdifferentiableAt (by simp)) _
   have hΩ : (mextDerivₗ I 1 (α (σ x))).val x ![v, w] =
       (mextDerivₗ _ 1 Λ).val (g x) ![((0 : ℝ), v), ((0 : ℝ), w)] := by
     rw [hΛ, SmoothForm.mextDerivₗ_mpullback, hsl2]

@@ -16693,17 +16693,19 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
 
 - **Row 19l1** (`SmoothFamily/Graph.lean`). The exterior derivative of
   the slice of a family along a function, in degree one: for smooth
-  `σ : M → ℝ`, the form
-  `IsSmoothFamily.sliceAlong (isSmoothFamily_mpullback_prodMk Λ) σ hσ`,
+  `σ : M → ℝ` and a smooth family `hα : IsSmoothFamily 𝓘(ℝ, ℝ) α` with
+  `hΛ : ∀ t, α t = λ t` (such as `isSmoothFamily_mpullback_prodMk Λ`,
+  with `fun _ ↦ rfl`), the form `hα.sliceAlong σ hσ`,
   whose value at `x` is that of `λ (σ x)`, has
   `d (λ ∘ σ) = Ω ∘ σ + dσ ∧ (μ ∘ σ)`, stated pointwise as
   `IsSmoothFamily.mextDeriv_sliceAlong_apply`:
   `mextDeriv (sliceAlong …).val x ![v, w] = (Ω (σ x)).val x ![v, w] +
   mvfderiv I σ x v * (μ (σ x)).val x ![w] -
-  mvfderiv I σ x w * (μ (σ x)).val x ![v]`. The proof is the chain rule
-  for `(s, y) ↦ λ s y` along `y ↦ (σ y, y)`, read in a chart: the
-  slice depends on the point through `σ`, which gives the term in
-  `dσ`. Only degree one is needed.
+  mvfderiv I σ x w * (μ (σ x)).val x ![v]`. The proof writes the slice
+  as `g^* Λ - (f ∘ g) dσ`, for the graph map `g = (σ, id)` and
+  `f = Λ (∂_t)`, and uses naturality of `d`, the Leibniz rule and
+  Cartan's formula for `Λ.timeDeriv`: the slice depends on the point
+  through `σ`, which gives the term in `dσ`. Only degree one is needed.
   Expected size: 150 lines.
 - **Row 19l2** (`LinearAlgebra/BilinearForm/Nondegenerate.lean`). A
   nondegenerate alternating form plus a decomposable one. For a
