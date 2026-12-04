@@ -62,8 +62,9 @@ near the shell, and below the shell both functions are positive.
   and strictly plurisubharmonic and without critical points on `W`, if `θ` has no critical
   point on `ι '' sphere 0 1`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant`: a smooth `f` equal
-  to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with `0` a regular
-  value and the disc in `{f < 0}`, and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly
+  to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with no critical
+  points in `{f ≤ 0}` but `ι (σ 0)` and critical points of `φ` near which `f = φ`, with `0`
+  a regular value and the disc in `{f < 0}`, and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly
   plurisubharmonic on `{f ≤ 0}`.
 
 ## References
@@ -197,7 +198,8 @@ embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 
   near the core where `s ≤ 4`, for a smooth `e` with `e' > 0`;
 * a smooth `f : M → ℝ` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
   `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal near every point of `{f ≤ 0}` to `θ'` or, at the
-  points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, with `0` a regular value and
+  points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, whose critical points in `{f ≤ 0}` are
+  `ι (σ 0)` and critical points of `φ` near which `f = φ`, with `0` a regular value and
   `ι '' closedBall 0 1 ⊆ {f < 0}`;
 * the function `h y = g (y - 1) - g (-1)`, smooth with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, such
   that `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`. -/
@@ -256,6 +258,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (∀ x, f x ≤ 0 → f =ᶠ[𝓝 x] θ' ∨
           x ∈ Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∧
             f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm) ∧
+        (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ 0 →
+          x = ι (σ 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ) ∧
         IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 ∧ ι '' closedBall 0 1 ⊆ {x | f x < 0} ∧
       ∃ hh : ℝ → ℝ, (∀ y, hh y = g (y - 1) - g (-1)) ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
         (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContDiff ℝ ∞ hh ∧
@@ -438,6 +442,45 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         mul_nonneg hb0 (sub_nonneg.2 (min_le_left (θ' (Φ p)) (1 + modelHandle k m 1 64 p))),
         lt_min hθ'p hst, mul_nonneg (sub_nonneg.2 hb1)
           (sub_nonneg.2 (min_le_right (θ' (Φ p)) (1 + modelHandle k m 1 64 p)))]
+  -- The critical points of `f` in `{f ≤ 0}`: near such a point `f` is `θ'` or the model.
+  have hcrit (x) (hxc : x ∈ criticalPoints 𝓘(ℝ, E) f) (hx : f x ≤ 0) :
+      x = ι (σ 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := by
+    rcases hcases x hx with hθ'x | ⟨⟨p, hp, rfl⟩, hΨx⟩
+    · -- `θ'` and `θ` have no critical points on `W₁` and `W₀`, and `θ = φ` off `W₀`.
+      rw [hθ'x.mem_criticalPoints_iff] at hxc
+      have hxW₁ : x ∉ W₁ := fun hxW ↦ hθ'c x hxW (mem_criticalPoints.1 hxc)
+      rw [(hθ'θ x hxW₁).mem_criticalPoints_iff] at hxc
+      have hxW₀ : x ∉ W₀ := fun hxW ↦ hθc x hxW (mem_criticalPoints.1 hxc)
+      exact .inr ⟨(hθφ x hxW₀).mem_criticalPoints_iff.1 hxc,
+        (hθ'x.trans (hθ'θ x hxW₁)).trans (hθφ x hxW₀)⟩
+    · -- On the handle, the only critical point of `Ψ` in `{Ψ ≤ -1}` is `0`.
+      left
+      have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+      have hΨp : Ψ p ≤ -1 := by
+        have := hΨx.eq_of_nhds ▸ hx
+        simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
+        linarith
+      rw [hΨx.mem_criticalPoints_iff,
+        (Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hpsrc)).mem_criticalPoints_comp_iff
+          (by simp), hleft hpsrc, mem_criticalPoints_iff_fderiv_eq_zero,
+        fderiv_const_add] at hxc
+      obtain rfl := hΨcrit p hp.1 hp.2 hΨp hxc
+      simpa using hdisc 0
+  -- The disc lies in `{f < 0}`.
+  have hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := by
+    rintro _ ⟨y, hy, rfl⟩
+    rw [← hσcb] at hy
+    obtain ⟨z, hz, rfl⟩ := hy
+    have hzy : ι (σ z) = Φ (modelDisc k m z) := (hdisc z).symm
+    replace hz : ‖z‖ ≤ 1 := mem_closedBall_zero_iff.1 hz
+    have hpH : modelDisc k m z ∈ Hs γ := by
+      simp only [hHs, mem_ofPred_eq, shape_modelDisc]
+      constructor
+      · positivity
+      · nlinarith [norm_nonneg z]
+    rw [mem_ofPred_eq, hzy, (hfΨ _ hpH).eq_of_nhds]
+    simp only [Ψ₁, Function.comp_apply, hleft (hsrc (mem_range_self z))]
+    linarith [hΨdisc z (mem_closedBall_zero_iff.2 hz)]
   -- `θ'` is strictly plurisubharmonic at the points of `{θ' ≤ 0}`.
   have hθ'psh (x) (hx : θ' x ≤ 0) : IsManifoldStrictlyPlurisubharmonicAt E θ' x := by
     by_cases hxW : x ∈ W₁
@@ -458,7 +501,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
     fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, he, f, hfsm, ?_, ?_,
-    hcases, ?_, ?_, hh, fun _ ↦ rfl, by simp [hhdef], fun y ↦ by rw [hderiv]; exact hg1 _,
+    hcases, hcrit, ?_, hfdisc, hh, fun _ ↦ rfl, by simp [hhdef],
+    fun y ↦ by rw [hderiv]; exact hg1 _,
     fun y ↦ by rw [hderiv2]; exact hg2 _, hhd, ?_⟩
   · -- Off `W₀ ∪ Φ '' H γ'`, `f` is `φ`.
     intro x hx
@@ -468,46 +512,14 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       (hθφ x hx.1)
   · rintro _ ⟨p, hp, rfl⟩
     exact (hfΨ p hp).eq_of_nhds
-  · -- The regular value `0`.
+  · -- The regular value `0`: the critical points of `f` in `{f ≤ 0}` are the centre of the
+    -- disc, where `f < 0`, and critical points of `φ`, where `f = φ`.
     rw [isRegularValue_iff_notMem_image_criticalPoints]
     rintro ⟨x, hxc, hx0⟩
-    rcases hcases x hx0.le with hθ'x | ⟨⟨p, hp, rfl⟩, hΨx⟩
-    · rw [hθ'x.mem_criticalPoints_iff] at hxc
-      have h0 : θ' x = 0 := hθ'x.eq_of_nhds ▸ hx0
-      by_cases hxW : x ∈ W₁
-      · exact hθ'c x hxW (mem_criticalPoints.1 hxc)
-      rw [(hθ'θ x hxW).mem_criticalPoints_iff] at hxc
-      rw [(hθ'θ x hxW).eq_of_nhds] at h0
-      by_cases hxW₀ : x ∈ W₀
-      · exact hθc x hxW₀ (mem_criticalPoints.1 hxc)
-      rw [(hθφ x hxW₀).mem_criticalPoints_iff] at hxc
-      rw [(hθφ x hxW₀).eq_of_nhds] at h0
-      rw [isRegularValue_iff_notMem_image_criticalPoints] at hφ0
-      exact hφ0 ⟨x, hxc, h0⟩
-    · have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
-      rw [hΨx.mem_criticalPoints_iff] at hxc
-      have hΨp : Ψ p = -1 := by
-        have := hΨx.eq_of_nhds ▸ hx0
-        simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
-        linarith
-      rw [(Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hpsrc)).mem_criticalPoints_comp_iff
-        (by simp), hleft hpsrc, mem_criticalPoints_iff_fderiv_eq_zero,
-        fderiv_const_add] at hxc
-      exact hΨreg p (hp.2.trans (by nlinarith [hγγ', hγ'ε, hε1])) hΨp hxc
-  · -- The disc lies in `{f < 0}`.
-    rintro _ ⟨y, hy, rfl⟩
-    rw [← hσcb] at hy
-    obtain ⟨z, hz, rfl⟩ := hy
-    have hzy : ι (σ z) = Φ (modelDisc k m z) := (hdisc z).symm
-    replace hz : ‖z‖ ≤ 1 := mem_closedBall_zero_iff.1 hz
-    have hpH : modelDisc k m z ∈ Hs γ := by
-      simp only [hHs, mem_ofPred_eq, shape_modelDisc]
-      constructor
-      · positivity
-      · nlinarith [norm_nonneg z]
-    rw [mem_ofPred_eq, hzy, (hfΨ _ hpH).eq_of_nhds]
-    simp only [Ψ₁, Function.comp_apply, hleft (hsrc (mem_range_self z))]
-    linarith [hΨdisc z (mem_closedBall_zero_iff.2 hz)]
+    rcases hcrit x hxc hx0.le with rfl | ⟨hxφ, hfφ⟩
+    · exact (hfdisc ⟨σ 0, by simp [hσ], rfl⟩).ne hx0
+    · rw [isRegularValue_iff_notMem_image_criticalPoints] at hφ0
+      exact hφ0 ⟨x, hxφ, hfφ.eq_of_nhds ▸ hx0⟩
   · -- `h ∘ f` is strictly plurisubharmonic on `{f ≤ 0}`.
     intro x hx
     have hhx : 0 < deriv hh (f x) := by rw [hderiv]; exact hg1 _

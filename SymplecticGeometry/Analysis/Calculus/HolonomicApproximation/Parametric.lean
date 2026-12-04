@@ -7,14 +7,17 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Topology.Algebra.Module.Equiv.Fin
+import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Geometry.Manifold.PartitionOfUnity
@@ -105,14 +108,14 @@ those of `D`; those outside `J` record the parameter.
   `TauCeti.Diffeotopy.ofContMDiff`, since Tau Ceti's `TauCeti.Diffeotopy.transDiffeomorph` keeps
   the model and `familyCubeEquiv` changes it. It keeps the parameter, and the bound on the space
   derivative is `SymplecticGeometry.norm_fderiv_comp_familyCubeEquiv_sub_le`.
-* `SymplecticGeometry.contDiff_add_smul_fderiv_sub`: for a smooth cutoff `χ` on `L × E`, the
-  blend `G + χ • (∂ₓf - G)` of a datum is smooth, holonomic where `χ = 1`, equal to `G` where the
+* `SymplecticGeometry.contDiff_lineMap_fderiv`: for a smooth cutoff `χ` on `L × E`, the
+  blend `lineMap G ∂ₓf χ` of a datum is smooth, holonomic where `χ = 1`, equal to `G` where the
   datum is holonomic, and differs from `G` by `‖χ‖ * ‖∂ₓf - G‖`. The two smooth cutoffs below
   are made of it.
 * `SymplecticGeometry.exists_contDiff_fderiv_eq_of_fderiv_eq_on_prod`: a datum on `L × E`
   that is holonomic on `K ×ˢ W`, for a set `K` of parameters and an open `W` containing a
   closed `S`, becomes holonomic on an open set containing `univ ×ˢ S` when `G` is replaced by
-  `G + χ • (∂ₓf - G)`, with `χ` a smooth cutoff on `E` equal to `1` near `S` and to `0` near the
+  `lineMap G ∂ₓf χ`, with `χ` a smooth cutoff on `E` equal to `1` near `S` and to `0` near the
   complement of `W` (Mathlib's `exists_contMDiffMap_zero_one_nhds_of_isClosed`). Nothing changes
   where the datum is already holonomic or over `K`, so the output meets the hypotheses of
   `exists_holonomic_approximation_family` for a datum that is holonomic near `B ×ˢ {0}` only
@@ -120,7 +123,7 @@ those of `D`; those outside `J` record the parameter.
 * `SymplecticGeometry.exists_contDiff_fderiv_eq_of_fderiv_eq_on_param`: the same kind of cutoff
   in the parameter. A datum on `L × E` that is holonomic at every point over a closed `P₀`
   becomes holonomic over an open set containing `P₀` when `G` is replaced by
-  `G + χ • (∂ₓf - G)`, with `χ` a smooth cutoff on `L` equal to `1` near `P₀` and to `0` off the
+  `lineMap G ∂ₓf χ`, with `χ` a smooth cutoff on `L` equal to `1` near `P₀` and to `0` off the
   open set of parameters over which `∂ₓf` is uniformly `ε`-close to `G` on a compact `T`
   (`IsCompact.isOpen_setOfPred_forall_norm_sub_lt`); so `G` changes by less than `ε` on `T`.
 * `SymplecticGeometry.exists_contDiff_fderiv_eq_of_fderiv_eq_on_param_of_continuous`: the same
@@ -701,6 +704,7 @@ end Conjugation
 section Cutoff
 
 open scoped ContDiff Topology Manifold
+open AffineMap (lineMap)
 
 variable {L E F : Type*} [NormedAddCommGroup L] [NormedSpace ℝ L] [NormedAddCommGroup E]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -708,25 +712,23 @@ variable {L E F : Type*} [NormedAddCommGroup L] [NormedSpace ℝ L] [NormedAddCo
 omit [FiniteDimensional ℝ E] in
 /-- **Blending a datum towards holonomy by a cutoff.** Let `f : L × E → F` be `Cᵐ` and
 `G : L × E → E →L[ℝ] F` be `Cⁿ`, with `n + 1 ≤ m`, write `d (l, x)` for the derivative of `f` in
-the space variable at `(l, x)`, and let `χ : L × E → ℝ` be `Cⁿ`. Then `G' := G + χ • (d - G)` is
-`Cⁿ`, equals `d` where `χ = 1`, equals `G` where `d = G`, and satisfies
-`‖G' - G‖ = ‖χ‖ * ‖d - G‖` at every point. -/
-theorem contDiff_add_smul_fderiv_sub {m n : WithTop ℕ∞} {f : L × E → F}
+the space variable at `(l, x)`, and let `χ : L × E → ℝ` be `Cⁿ`. Then the blend
+`G' p := lineMap (G p) (d p) (χ p)` is `Cⁿ`, equals `d` where `χ = 1`, equals `G` where `d = G`,
+and satisfies `‖G' - G‖ = ‖χ‖ * ‖d - G‖` at every point. -/
+theorem contDiff_lineMap_fderiv {m n : WithTop ℕ∞} {f : L × E → F}
     {G : L × E → E →L[ℝ] F} (hf : ContDiff ℝ m f) (hG : ContDiff ℝ n G) (hnm : n + 1 ≤ m)
     {χ : L × E → ℝ} (hχ : ContDiff ℝ n χ) :
-    ContDiff ℝ n (fun p ↦ G p + χ p • (fderiv ℝ (fun x ↦ f (p.1, x)) p.2 - G p)) ∧
+    ContDiff ℝ n (fun p ↦ lineMap (G p) (fderiv ℝ (fun x ↦ f (p.1, x)) p.2) (χ p)) ∧
       (∀ p, χ p = 1 → fderiv ℝ (fun x ↦ f (p.1, x)) p.2 =
-        G p + χ p • (fderiv ℝ (fun x ↦ f (p.1, x)) p.2 - G p)) ∧
+        lineMap (G p) (fderiv ℝ (fun x ↦ f (p.1, x)) p.2) (χ p)) ∧
       (∀ p, fderiv ℝ (fun x ↦ f (p.1, x)) p.2 = G p →
-        G p + χ p • (fderiv ℝ (fun x ↦ f (p.1, x)) p.2 - G p) = G p) ∧
-      ∀ p, ‖G p + χ p • (fderiv ℝ (fun x ↦ f (p.1, x)) p.2 - G p) - G p‖ =
+        lineMap (G p) (fderiv ℝ (fun x ↦ f (p.1, x)) p.2) (χ p) = G p) ∧
+      ∀ p, ‖lineMap (G p) (fderiv ℝ (fun x ↦ f (p.1, x)) p.2) (χ p) - G p‖ =
         ‖χ p‖ * ‖fderiv ℝ (fun x ↦ f (p.1, x)) p.2 - G p‖ := by
-  have hd : ContDiff ℝ n fun p : L × E ↦ fderiv ℝ (fun x ↦ f (p.1, x)) p.2 :=
-    hf.fderiv_slice hnm
-  refine ⟨hG.add (hχ.smul (hd.sub hG)), fun p hp ↦ ?_, fun p hp ↦ ?_, fun p ↦ ?_⟩
-  · rw [hp, one_smul, add_sub_cancel]
-  · rw [hp, sub_self, smul_zero, add_zero]
-  · rw [add_sub_cancel_left, norm_smul]
+  refine ⟨hG.lineMap (hf.fderiv_slice hnm) hχ, fun p hp ↦ ?_, fun p hp ↦ ?_, fun p ↦ ?_⟩
+  · rw [hp, AffineMap.lineMap_apply_one]
+  · rw [hp, AffineMap.lineMap_same_apply]
+  · rw [← dist_eq_norm, dist_lineMap_left, dist_eq_norm']
 
 /-- A cutoff in space makes a family of data holonomic near a closed set `S` for every
 parameter, without changing it over a set `K` of parameters. Let `f : L × E → F` be `Cᵐ` and
@@ -754,13 +756,13 @@ theorem exists_contDiff_fderiv_eq_of_fderiv_eq_on_prod {m n : WithTop ℕ∞}
     (I := 𝓘(ℝ, E)) (n := ⊤) hW.isClosed_compl hS (disjoint_compl_left_iff_subset.2 hSW)
   obtain ⟨O, hO, hSO, hOχ⟩ := mem_nhdsSet_iff_exists.1 hχ1
   have hχ : ContDiff ℝ n χ := (contMDiff_iff_contDiff.1 χ.contMDiff).of_le hn
-  obtain ⟨hG', hG'1, hGd, -⟩ := contDiff_add_smul_fderiv_sub hf hG hnm (hχ.comp contDiff_snd)
+  obtain ⟨hG', hG'1, hGd, -⟩ := contDiff_lineMap_fderiv hf hG hnm (hχ.comp contDiff_snd)
   refine ⟨_, hG',
     ⟨univ ×ˢ O, isOpen_univ.prod hO, fun p hp ↦ ⟨mem_univ _, hSO hp.2⟩,
       fun p hp ↦ hG'1 p (hOχ hp.2)⟩, hGd, fun l hl x ↦ ?_⟩
   by_cases hx : x ∈ W
   · exact hGd _ (hWf l hl x hx)
-  · simp only [Function.comp_apply, hχ0.self_of_nhdsSet x hx, zero_smul, add_zero]
+  · simp only [Function.comp_apply, hχ0.self_of_nhdsSet x hx, AffineMap.lineMap_apply_zero]
 
 omit [FiniteDimensional ℝ E] in
 /-- A cutoff in the parameter makes a family of data holonomic near a closed set `P₀` of
@@ -798,7 +800,7 @@ theorem exists_contDiff_fderiv_eq_of_fderiv_eq_on_param [FiniteDimensional ℝ L
   obtain ⟨O, hO, hP₀O, hOχ⟩ := mem_nhdsSet_iff_exists.1 hχ1
   have hχ : ContDiff ℝ n χ := (contMDiff_iff_contDiff.1 χ.contMDiff).of_le hn
   obtain ⟨hG', hG'1, hGd, hG'G⟩ :=
-    contDiff_add_smul_fderiv_sub hf hG hnm (hχ.comp contDiff_fst)
+    contDiff_lineMap_fderiv hf hG hnm (hχ.comp contDiff_fst)
   refine ⟨_, hG', ⟨O, hO, hP₀O, fun p hp ↦ hG'1 p (hOχ hp)⟩, hGd, fun p hp ↦ ?_⟩
   rw [hG'G p, Function.comp_apply]
   by_cases hpW : p.1 ∈ W
@@ -822,7 +824,7 @@ a compact `T ⊆ E` and `ε > 0` there are `G'`, with each `G' l` of class `Cⁿ
 `fderiv ℝ (f l) x = G l x`, and `‖G' l x - G l x‖ < ε` for every `l` and every `x ∈ T`.
 
 The map is `G' l x = G l x + χ l • (fderiv ℝ (f l) x - G l x)`, the blend of
-`contDiff_add_smul_fderiv_sub` taken for each `l`, for a continuous `χ : P → [0, 1]` from Mathlib's
+`contDiff_lineMap_fderiv` taken for each `l`, for a continuous `χ : P → [0, 1]` from Mathlib's
 `exists_continuous_zero_one_of_isClosed`, equal to `1` on the closure of `O` and to `0` off the
 open set of parameters over which the datum is `ε`-close to holonomic on `T`. With
 `U := (univ ×ˢ W) ∪ (O ×ˢ univ)` for an open `W` on which the datum is holonomic, the output fits

@@ -7,11 +7,9 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Analysis.Complex.OperatorNorm
+public import SymplecticGeometry.Analysis.Complex.Pi
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Analysis.SpecificLimits.Normed
-import SymplecticGeometry.Analysis.Normed.Operator.Pi
 
 /-!
 # Complex-linear maps close to the inclusion of the real points
@@ -42,22 +40,17 @@ variable {ι : Type*} [Fintype ι] {E : Type*} [NormedAddCommGroup E] [NormedSpa
 `x ↦ (x i : ℂ)ᵢ` of the real points. -/
 theorem surjective_of_norm_restrictScalars_comp_sub_lt {D : E →L[ℂ] ι → ℂ}
     {T : (ι → ℝ) →L[ℝ] E}
-    (h : ‖(D.restrictScalars ℝ).comp T - piMap fun _ : ι ↦ Complex.ofRealCLM‖ < 1 / 2) :
+    (h : ‖(D.restrictScalars ℝ).comp T - Complex.piOfRealCLM ι‖ < 1 / 2) :
     Surjective D := by
-  set A : (ι → ℝ) →L[ℝ] ι → ℂ := piMap fun _ : ι ↦ Complex.ofRealCLM
+  set A := Complex.piOfRealCLM ι
   set S := (D.restrictScalars ℝ).comp T
-  let R : (ι → ℂ) →L[ℝ] ι → ℝ := piMap fun _ : ι ↦ Complex.reCLM
-  let J : (ι → ℂ) →L[ℝ] ι → ℝ := piMap fun _ : ι ↦ Complex.imCLM
-  have hR : ‖R‖ ≤ 1 := norm_piMap_le zero_le_one fun _ ↦ Complex.reCLM_norm.le
-  have hJ : ‖J‖ ≤ 1 := norm_piMap_le zero_le_one fun _ ↦ Complex.imCLM_norm.le
+  set R := Complex.piReCLM ι
+  set J := Complex.piImCLM ι
   -- the complex-linear extension `Q` of `S`, which is within `1` of the identity
   let Q : (ι → ℂ) →L[ℝ] ι → ℂ := S.comp R + Complex.I • S.comp J
   have hQ : ‖1 - Q‖ < 1 := by
-    have hid : (1 : (ι → ℂ) →L[ℝ] ι → ℂ) = A.comp R + Complex.I • A.comp J := by
-      ext z i
-      simp [A, R, J, mul_comm Complex.I, Complex.re_add_im]
     have : 1 - Q = (A - S).comp R + Complex.I • (A - S).comp J := by
-      rw [hid]
+      rw [one_def, ← Complex.piOfRealCLM_comp_piReCLM_add_I_smul]
       simp only [Q, sub_comp]
       module
     rw [this]
@@ -66,7 +59,9 @@ theorem surjective_of_norm_restrictScalars_comp_sub_lt {D : E →L[ℂ] ι → �
           refine (norm_add_le _ _).trans (add_le_add (opNorm_comp_le _ _) ?_)
           rw [norm_smul, Complex.norm_I, one_mul]
           exact opNorm_comp_le _ _
-      _ ≤ ‖A - S‖ * 1 + ‖A - S‖ * 1 := by gcongr
+      _ ≤ ‖A - S‖ * 1 + ‖A - S‖ * 1 := by
+          gcongr
+          exacts [Complex.norm_piReCLM_le, Complex.norm_piImCLM_le]
       _ < 1 := by rw [norm_sub_rev]; linarith
   have hQs : Surjective Q :=
     (isUnit_iff_bijective.1 (sub_sub_cancel 1 Q ▸ IsUnit.one_sub_of_norm_lt_one hQ)).2
