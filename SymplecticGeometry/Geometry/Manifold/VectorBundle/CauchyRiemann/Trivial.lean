@@ -22,10 +22,14 @@ Together with Tau Ceti's Leibniz rule `dbarFunction_smul`, locality computes `�
 `∑ᵢ χᵢ Fᵢ` glued by real functions `χᵢ` whose sum is constant near `x`. Then `∑ᵢ ∂̄ χᵢ = 0` at `x`,
 so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑ᵢ (∂̄ χᵢ) ⊗ (Fᵢ - w)` at `x`:
 
-* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_sum`: `∂̄` of a finite sum;
-* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_sum_ofReal_smul`: the identity above;
-* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_sum_ofReal_smul_le`: the pointwise
-  bound on its norm that follows.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_fun_sum`: `∂̄` of a finite sum;
+* `TauCeti.SmoothAlmostComplexStructure.sum_dbarFunction_eq_zero`: the `∂̄` of functions whose
+  sum is constant near `x` sum to zero at `x`;
+* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_fun_sum_smul`: the Leibniz rule for a
+  finite sum of products by complex functions;
+* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_fun_sum_ofReal_smul`: the identity above;
+* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_fun_sum_ofReal_smul_le`: the
+  pointwise bound on its norm that follows.
 
 ## References
 
@@ -56,15 +60,41 @@ theorem delFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
     j.dbarFunction_congr_of_eventuallyEq h]
 
 /-- `∂̄` of a finite sum of functions differentiable at `x` is the sum of their `∂̄` at `x`. -/
-theorem dbarFunction_sum {ι : Type*} (s : Finset ι) {f : ι → M → F}
+theorem dbarFunction_fun_sum {ι : Type*} {s : Finset ι} {f : ι → M → F}
     (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) :
     j.dbarFunction (fun y ↦ ∑ i ∈ s, f i y) x = ∑ i ∈ s, j.dbarFunction (f i) x := by
   simp only [dbarFunction_eq_zeroOnePart, mvfderiv_fun_sum hf, zeroOnePart_sum]
 
+/-- If finitely many functions differentiable at `x` have a sum that is constant near `x`, then
+their `∂̄` at `x` sum to zero. -/
+theorem sum_dbarFunction_eq_zero {ι : Type*} {s : Finset ι} {f : ι → M → F}
+    (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) {c : F}
+    (hsum : ∀ᶠ y in 𝓝 x, ∑ i ∈ s, f i y = c) :
+    ∑ i ∈ s, j.dbarFunction (f i) x = 0 := by
+  rw [← j.dbarFunction_fun_sum hf, j.dbarFunction_congr_of_eventuallyEq hsum,
+    dbarFunction_const]
+
+/-- The Leibniz rule for `∂̄` of a finite sum `∑ᵢ χᵢ Fᵢ` of products of complex functions `χᵢ`
+and functions `Fᵢ`, all differentiable at `x`: at `x` it is
+`∑ᵢ χᵢ ∂̄ Fᵢ + ∑ᵢ (∂̄ χᵢ) ⊗ Fᵢ`. -/
+theorem dbarFunction_fun_sum_smul {ι : Type*} {s : Finset ι} {χ : ι → M → ℂ}
+    {f : ι → M → F} (hχ : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, ℂ) (χ i) x)
+    (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) :
+    j.dbarFunction (fun y ↦ ∑ i ∈ s, χ i y • f i y) x =
+      ∑ i ∈ s, χ i x • j.dbarFunction (f i) x +
+        ∑ i ∈ s, (j.dbarFunction (χ i) x).smulRight (f i x) := by
+  have hprod : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (χ i • f i) x := fun i hi ↦
+    (((ContinuousLinearMap.lsmul ℝ ℂ : ℂ →L[ℝ] F →L[ℝ] F).differentiableAt.comp_mdifferentiableAt
+      (hχ i hi)).clm_apply (hf i hi))
+  have hfun : (fun y ↦ ∑ i ∈ s, χ i y • f i y) = fun y ↦ ∑ i ∈ s, (χ i • f i) y := by
+    simp only [Pi.smul_apply']
+  rw [hfun, j.dbarFunction_fun_sum hprod, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i hi ↦ j.dbarFunction_smul (hχ i hi) (hf i hi)
+
 /-- `∂̄` of a sum `∑ᵢ χᵢ Fᵢ` glued by real functions `χᵢ` whose sum is constant near `x`, all
 functions being differentiable at `x`: for every `w : F`, at `x` it is
 `∑ᵢ χᵢ ∂̄ Fᵢ + ∑ᵢ (∂̄ χᵢ) ⊗ (Fᵢ - w)`. -/
-theorem dbarFunction_sum_ofReal_smul {ι : Type*} (s : Finset ι) {χ : ι → M → ℝ}
+theorem dbarFunction_fun_sum_ofReal_smul {ι : Type*} {s : Finset ι} {χ : ι → M → ℝ}
     {f : ι → M → F} (hχ : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, ℝ) (χ i) x)
     (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) {c : ℝ}
     (hsum : ∀ᶠ y in 𝓝 x, ∑ i ∈ s, χ i y = c) (w : F) :
@@ -73,21 +103,10 @@ theorem dbarFunction_sum_ofReal_smul {ι : Type*} (s : Finset ι) {χ : ι → M
         ∑ i ∈ s, (j.dbarFunction (fun y ↦ (χ i y : ℂ)) x).smulRight (f i x - w) := by
   have hχℂ : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (χ i y : ℂ)) x := fun i hi ↦
     Complex.ofRealCLM.differentiableAt.comp_mdifferentiableAt (hχ i hi)
-  -- The `∂̄ χᵢ` sum to zero at `x`, since `∑ᵢ χᵢ` is constant near `x`.
-  have hzero : ∑ i ∈ s, j.dbarFunction (fun y ↦ (χ i y : ℂ)) x = 0 := by
-    rw [← j.dbarFunction_sum s hχℂ,
-      j.dbarFunction_congr_of_eventuallyEq (g := fun _ ↦ (c : ℂ)) ?_, dbarFunction_const]
+  have hzero := j.sum_dbarFunction_eq_zero hχℂ (c := (c : ℂ)) <| by
     filter_upwards [hsum] with y hy
     rw [← hy, Complex.ofReal_sum]
-  have hfun : (fun y ↦ ∑ i ∈ s, (χ i y : ℂ) • f i y) =
-      fun y ↦ ∑ i ∈ s, ((fun y ↦ (χ i y : ℂ)) • f i) y := by
-    simp only [Pi.smul_apply']
-  have hprod : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) ((fun y ↦ (χ i y : ℂ)) • f i) x :=
-    fun i hi ↦ ((hχ i hi).smul (hf i hi)).congr_of_eventuallyEq <| .of_forall fun y ↦ by
-      simp only [Pi.smul_apply', ← algebraMap_smul ℂ (χ i y), Complex.coe_algebraMap]
-  rw [hfun, j.dbarFunction_sum s hprod,
-    Finset.sum_congr rfl fun i hi ↦ j.dbarFunction_smul (hχℂ i hi) (hf i hi),
-    Finset.sum_add_distrib, add_right_inj]
+  rw [j.dbarFunction_fun_sum_smul hχℂ hf, add_right_inj]
   ext v
   have hv := congr($hzero v)
   simp only [sum_apply, ContinuousLinearMap.smulRight_apply, zero_apply] at hv ⊢
@@ -97,14 +116,14 @@ theorem dbarFunction_sum_ofReal_smul {ι : Type*} (s : Finset ι) {χ : ι → M
 constant near `x`, all functions being differentiable at `x`: for every `w : F` and tangent
 vector `v` at `x`,
 `‖∂̄ (∑ᵢ χᵢ Fᵢ) v‖ ≤ ∑ᵢ |χᵢ x| ‖∂̄ Fᵢ v‖ + ∑ᵢ ‖∂̄ χᵢ v‖ ‖Fᵢ x - w‖`. -/
-theorem norm_dbarFunction_sum_ofReal_smul_le {ι : Type*} (s : Finset ι) {χ : ι → M → ℝ}
+theorem norm_dbarFunction_fun_sum_ofReal_smul_le {ι : Type*} {s : Finset ι} {χ : ι → M → ℝ}
     {f : ι → M → F} (hχ : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, ℝ) (χ i) x)
     (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) {c : ℝ}
     (hsum : ∀ᶠ y in 𝓝 x, ∑ i ∈ s, χ i y = c) (w : F) (v : TangentSpace I x) :
     ‖j.dbarFunction (fun y ↦ ∑ i ∈ s, (χ i y : ℂ) • f i y) x v‖ ≤
       ∑ i ∈ s, |χ i x| * ‖j.dbarFunction (f i) x v‖ +
         ∑ i ∈ s, ‖j.dbarFunction (fun y ↦ (χ i y : ℂ)) x v‖ * ‖f i x - w‖ := by
-  rw [j.dbarFunction_sum_ofReal_smul s hχ hf hsum w]
+  rw [j.dbarFunction_fun_sum_ofReal_smul hχ hf hsum w]
   simp only [add_apply, sum_apply, smul_apply, ContinuousLinearMap.smulRight_apply]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_) <;>
