@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.ComplexExtension
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
@@ -83,14 +84,9 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
       simpa only [modelWithCornersSelf_restrictScalars] using hG.restrictScalars ℝ
     refine (mdifferentiableAt_iff_differentiableAt.1 (hGR.comp x hφ)).hasFDerivAt.congr_fderiv ?_
     ext1 v
-    have h := mfderiv_comp_apply x hGR hφ ((NormedSpace.fromTangentSpace x).symm v)
-    rw [mfderiv_eq_fderiv] at h
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      ContinuousLinearEquiv.apply_symm_apply, Function.comp_apply] at h
-    rw [ContinuousLinearEquiv.symm_apply_eq] at h
+    rw [TauCeti.fderiv_comp_apply_eq_mfderiv hGR hφ]
     simp only [D, T, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearMap.coe_restrictScalars']
-    rw [h]
     -- the two sides differ by the identifications of the tangent spaces with the model spaces
     exact hG.mfderiv_modelWithCornersSelf_restrictScalars_apply (R := ℝ) _
   have hs : Surjective D :=

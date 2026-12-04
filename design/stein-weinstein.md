@@ -13696,7 +13696,7 @@ containing `ι '' closedBall 0 1`:
   its centre, which the model handle function of issue 14c describes
   there. It reads `ψ` near `ι 0` through `Φ`, where `Ψ` is a
   reparametrization of `Ψst` (row 14d8); row 14f
-  (`exists_surround_eq_comp_modelChart_symm`) gives that reading.
+  (`exists_surround_comp_modelChart_symm`) gives that reading.
 
 **Across one critical level (#13650).** What rows 14d and 14e give to
 the proof of Cieliebak–Eliashberg's Theorem 13.6 with a point as the
@@ -13795,8 +13795,8 @@ needs only item 3 and `U ∩ {φ ≤ β} = ∅` for some `β < 0`.
   barriers. This section does not decide that.
 
 **The disc read through the chart (row 14f).** A lemma after 14d20, in
-`Surround/Core.lean` so that it does not wait for 14d and 14e.
-`IsJOrthogonallyAttached.exists_surround_eq_comp_modelChart_symm`: under
+`Surround/NearDisc.lean` so that it does not wait for 14d and 14e.
+`IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`: under
 the hypotheses of `exists_surround`, the conclusions of
 `exists_surround` hold for some `h` and `ψ`, together with:
 
@@ -15221,13 +15221,14 @@ Hermitian or Kähler: a change of metric changes the constants only, as
     functional `T† f ↦ ⟪f, g⟫` is well defined and bounded on the range
     of `T†`; Riesz representation on its closure gives `u` with
     `⟪T† f, u⟫ = ⟪f, g⟫`, so `u` is in the domain of `T†† = T`.
-  - `LinearPMap.exists_apply_eq_of_norm_sq_le_adjoint_add`: for a second
-    closed `S : F →ₗ.[𝕜] G` with `T u ∈ ker S` for every `u`, if
-    `‖f‖ ^ 2 ≤ c * (‖T† f‖ ^ 2 + ‖S f‖ ^ 2)` on the intersection of the
-    domains of `T†` and `S`, then every `g ∈ ker S` is `T u` with
-    `‖u‖ ^ 2 ≤ c * ‖g‖ ^ 2`. Proof: split `f` along the closed `ker S`;
-    its part orthogonal to `ker S` lies in `ker T†` by
-    `orthogonal_range_eq_ker_adjoint`.
+  - `LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem`:
+    for a submodule `V` of `F` with `[V.HasOrthogonalProjection]` and
+    `T u ∈ V` for every `u` (such as `V = ker S` for a closed `S`),
+    if `0 ≤ K`, `g ∈ V` and `‖⟪g, f⟫‖ ≤ K * ‖T† f‖` for every `f` in
+    the domain of `T†` with `f ∈ V`, there is `u` in the domain of
+    `T` with `T u = g` and `‖u‖ ≤ K`. Proof: split `f` along `V`; its
+    part orthogonal to `V` is orthogonal to `g` and lies in `ker T†`
+    (`orthogonal_range_eq_ker_adjoint`).
   Expected size: 200 lines.
 
 - `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
@@ -15389,6 +15390,241 @@ Hermitian or Kähler: a change of metric changes the constants only, as
 
 Issues 19a–19c give #13649 the case in which `φ '' K` lies in the source
 of one holomorphic chart; issues 19d1–19d4 give the general case.
+
+#### The integrable structure across one handle
+
+Issue 19 (#13651) needs an integrable complex structure on a
+neighbourhood of the lower part and the attached disc, equal to the
+given one near the lower part, for which the disc is still totally real.
+This is Proposition 8.12 of [CieliebakEliashberg2012] for one disc,
+relative to the lower part. The route below is that proof, with one
+change: the band on which the disc is made real analytic lies outside
+the lower part, in the region where the given structure is already
+integrable. So the new structure equals the old one on an open set
+around the whole lower part, and not only on a smaller collar, and the
+`J`-orthogonal attachment and the strict plurisubharmonicity of `φ`
+there, which only see the structure near `{φ ≤ 0}`, are unchanged. The
+book's text was not at hand. The account of its proof is that of
+#13643 and #13649, and nothing below rests on its wording.
+
+*Setting.* `V` is a real manifold modelled on `𝓘(ℝ, E)`, with `E` a
+finite-dimensional complex normed space, `[T2Space V]`,
+`[SecondCountableTopology V]` and no boundary, and `n = finrank ℂ E`.
+`J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V` is any smooth almost
+complex structure. Integrability on an open `U : Opens V` is
+`(J.restrictOpen U).IsIntegrable`, with Tau Ceti's `restrictOpen` and
+the library's `IsIntegrable`. The disc is `ι : F → V`, `F` a
+finite-dimensional real inner product space, a smooth embedding with
+tangent images totally real for `J` in Tau Ceti's weak sense, as for the
+disc of `Surround/` (`IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+(LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)`). Its
+dimension `k = finrank ℝ F` is at most `n`, by total reality.
+
+*The statement (issue 19f6).* In
+`Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`:
+
+```lean
+theorem SmoothAlmostComplexStructure.exists_isIntegrable_nhds_disc
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) {U₀ : Opens V}
+    (hJ : (J.restrictOpen U₀).IsIntegrable) {W : Set V} (hW : IsClosed W)
+    (hWU : W ⊆ U₀) {ι : F → V} (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ ι)
+    (hιJ : ∀ x, IsTotallyReal (J.toEndomorphism (ι x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)) :
+    ∃ (J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) V) (Z : Set V) (O : Opens V),
+      IsCompact Z ∧ Disjoint Z W ∧ (∀ y ∉ Z, J'.toEndomorphism y = J.toEndomorphism y) ∧
+      W ∪ ι '' closedBall 0 1 ⊆ O ∧ (J'.restrictOpen O).IsIntegrable ∧
+      ∀ x ∈ closedBall (0 : F) 1, IsTotallyReal (J'.toEndomorphism (ι x)).toLinearMap
+        (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι x).toLinearMap)
+```
+
+`W` is any closed set inside the integrable region; issue 19 takes
+`W = {φ ≤ 0}`, and `J' = J` off the compact `Z` gives `J' = J` on the
+open set `Zᶜ ⊇ W`. No attachment hypothesis is needed: the disc may meet
+`W` anywhere. The old disc and its sphere are only smooth. For `F = 0`
+the disc is a point and the proof is the same. The conclusion is an
+almost complex structure on all of `V`, so that issue 19 can go on
+using `V`; the complex manifold that `Surround/` works on is obtained
+from `J'` on `O` by issue 19f1.
+
+*The proof.* Write `D = closedBall (0 : F) 1`.
+
+1. *A chart around the disc (issue 19f2).* A partial diffeomorphism `Ψ`
+   from an open `S ⊆ Fin n → ℂ` onto a neighbourhood of `ι '' D`, with
+   `Ψ (re ∘ L₀ x) = ι x` for a fixed linear injection
+   `L₀ : F → Fin n → ℝ` (`re y = fun i ↦ (y i : ℂ)`), whose
+   restriction `L = Ψ ∘ re` to the real points near `L₀ '' D` is a
+   maximal totally real embedding of dimension `n`. This is the
+   thickening of the disc to full dimension. Everything below is read in
+   `S`, through `J₁ = Ψ^* J` (Tau Ceti's `localPullback`), so that maps
+   into `V` are only needed for the approximation of step 3.
+2. *Separating the non-integrable part.* Let `B ⊆ Fin n → ℝ` be a
+   compact neighbourhood of `L₀ '' D` on which `L` is defined,
+   `B₀ ⊆ interior B` a smaller one, `θ` a smooth cut-off equal to `1`
+   on `B₀` and supported in `interior B`, and `K_bad` the compact set
+   of `y ∈ B` with `Ψ (re y) ∉ U₀`. Since `W ⊆ U₀`, `Ψ (re '' K_bad)`
+   is a compact set disjoint from `W`, so there are open sets
+   `P₁, …, P₅` with `K_bad ⊆ P₁` and `closure Pᵢ ⊆ Pᵢ₊₁`, and a compact
+   neighbourhood `Q` of `Ψ (re '' (B ∩ closure P₅))` with `Q ∩ W = ∅`.
+   The band is `A = B ∩ (closure P₅ \ P₁)`. Its image `L '' A` lies in `U₀ \ W`.
+   All the changes below happen inside `Ψ⁻¹ Q`.
+3. *The approximation (issue 19d3, #13686).* On the complex manifold of
+   `J` on `U₀` (issue 19f1), `L` is smooth, injective and maximal totally
+   real near `A`, so `ContMDiffOn.exists_contMDiffOn_omega_near` gives a
+   real analytic `ψ` near `A`, `C^1`-close to `L` on `A` in finitely many
+   holomorphic charts chosen in advance. Uniform continuity of the
+   derivatives of the coordinate changes between those charts and `Ψ⁻¹`
+   on a compact neighbourhood of `L '' A` turns this into
+   `C^1`-closeness of `φ_ω = Ψ⁻¹ ∘ ψ` to `re` on `A`, for any `ε` chosen
+   first.
+4. *The holomorphic extension (issues 19b, 19c).*
+   `ContMDiffOn.exists_complexification` and
+   `MDifferentiableOn.exists_isOpen_injOn_bijective_mfderiv` give `Φ`,
+   holomorphic and a biholomorphism of an open set containing the real
+   points of `A' = B ∩ (closure P₄ \ P₂)` onto an open set of the
+   complex manifold, equal to `ψ` at real points. Several target charts
+   are allowed: 19b glues the local extensions by the identity theorem.
+   Read in `S`, `Φ₁ = Ψ⁻¹ ∘ Φ` satisfies `dΦ₁ ∘ (I • ·) = J₁ ∘ dΦ₁`.
+   That `ψ` is injective near `A`, which 19c asks, follows from its
+   `C^1`-closeness to `L` as in step 5.
+5. *A real disc that is analytic on the inner band.* With a smooth
+   `χ : (Fin n → ℝ) → ℝ`, `0 ≤ χ ≤ 1`, equal to `1` on
+   `closure P₄ \ P₂` and to `0` on `P₁` and off `P₅`, put
+   `ρ = re + (θ * χ) • (φ_ω - re)`, the second term extended by `0`.
+   It equals `φ_ω` on `B₀ ∩ (closure P₄ \ P₂)` and `re` off
+   `B ∩ (P₅ \ P₁)`, and it is `C^1`-close to `re` on `B`, within
+   `ε` times a constant of `χ`. So for small `ε` it is injective on `B`
+   (Mathlib's `ApproximatesLinearOn.injOn` on small balls, and
+   separation of distant pairs, as in issue 19d2), and its tangent
+   images are maximal totally real for `J₁`, by Tau Ceti's
+   `exists_pos_isMaximalTotallyReal_range_of_isCompact`, which perturbs
+   the subspace and the structure together. `J₁` is fixed here, so `ε`
+   does not depend on `ψ`.
+6. *A chart that is holomorphic towards `W` (issue 19f3).* The
+   first-order extension is Tau Ceti's `adaptedNormalExtension ρ J₁`, on
+   `(Fin n → ℝ) × (Fin n → ℝ)`, read on `Fin n → ℂ` through
+   `(x, y) ↦ x + I y`: `E₁ (x + I y) = ρ x + J₁ (ρ x) (dρ_x y)`
+   (`adaptedNormalExtension_apply`). It is smooth
+   (`contDiffOn_adaptedNormalExtension`), and at each real point of `B`
+   its differential is `u + I v ↦ dρ u + J₁ (dρ v)`
+   (`fderiv_adaptedNormalExtension_zero`), which carries `I` to `J₁`
+   (`fderiv_adaptedNormalExtension_intertwines`) and is bijective since
+   `ρ` is maximal totally real
+   (`isInvertible_fderiv_adaptedNormalExtension_zero_iff`). On the inner band `Φ₁`
+   has the same value and the same differential at real points, both
+   being the extension of `dφ_ω` that carries `I` to `J₁`. With a smooth
+   `β`, equal to `0` on `P₂` and to `1` off `P₃`, the map
+   `G z = E₁ z + β (Re z) • (Φ₁ z - E₁ z)`, `Re z` the real part, has at
+   the real points of `B₀ ∩ closure P₄` the differential of `E₁`, since
+   `Φ₁ - E₁` vanishes there to first order. So `G` is a local
+   diffeomorphism at those points and injective on them (its real part
+   there is `ρ`), hence (Mathlib's `Set.InjOn.exists_isOpen_superset`
+   and Tau Ceti's inverse function theorem) a diffeomorphism of an open
+   `N` containing them onto an open set, and `G = Φ₁` where `Re z` lies
+   outside `P₃`. Shrinking `N` to
+   `N ∩ ({z | ‖Im z‖ < δ} ∪ {z | Re z ∉ closure P₃})` makes
+   `Z₁ = G '' {z ∈ N | Re z ∈ B₀ ∩ closure P₃ ∧ ‖Im z‖ ≤ δ}` compact (for small
+   `δ` that set is compact and lies in `N`), with `G` holomorphic for
+   `J₁` on `N \ G⁻¹ Z₁`; and, for small `ε` and `δ`, `Ψ '' Z₁ ⊆ Q`
+   and `ρ y ∉ Z₁` for `y ∈ L₀ '' D \ closure P₄`.
+7. *The new structure on `S`.* `J₁'` is the pushforward of `I` by `G` on
+   `G '' N`, and `J₁` off `Z₁`. The two agree on the overlap, since `G`
+   is holomorphic for `J₁` there, so `J₁'` is the library's
+   `SmoothAlmostComplexStructure.glue` for the two-set `IsOpenCover`
+   (`AgreeOnOverlaps`, `restrictOpen_glue`). It is integrable on
+   `G '' N ∪ (Ψ⁻¹ U₀ \ Z₁)`, which contains `ρ '' (L₀ '' D)` for small
+   `ε` and `δ`, and `ρ` is totally real for it: on `B₀ ∩ closure P₄`,
+   where `ρ` is `G` at real points, for the pushforward of `I`, and
+   elsewhere for `J₁`, by step 5.
+8. *Putting the disc back (issue 19f4).* `h (x + I y) =
+   x + I y + μ y • (ρ x - x)`, with `μ` a cut-off equal to `1` near
+   `0` and supported in `‖y‖ < δ'`, is a diffeomorphism of `Fin n → ℂ`
+   once `ε ≪ δ'`, by Mathlib's `ApproximatesLinearOn.toHomeomorph` with
+   the identity; it is the identity off a compact subset of `Ψ⁻¹ Q`, and
+   `h ∘ re = ρ` on `B`. Then `J₁'' = h^* J₁'` keeps the real points of
+   `L₀ '' D` totally real, is integrable on `h⁻¹` of the set of step 7,
+   and equals `J₁` off the compact `Z₁'' = h⁻¹ Z₁ ∪ tsupport (h - id)`.
+9. *Back to `V`.* `J'` is `Ψ_* J₁''` on the target of `Ψ` and `J` off
+   `Z = Ψ '' Z₁''`, glued by `glue` as in step 7. `Z` is compact, lies in `Q` and so misses `W`, and
+   `O` is the union of `U₀ \ Z` and the image under `Ψ` of the set where
+   `J₁''` is integrable.
+
+*What the gluing needs, checked (note of the review of #13656).* The
+approximation is only `C^1`-close on a compact band and interpolates no
+values, as the section above says, and no real analytic hypersurface
+through the attaching sphere is needed. The small diffeomorphism `h`
+of step 8 is the identity off a compact set that misses `W`, because
+`ρ = re` off `B ∩ (P₅ \ P₁)` and the band `A` lies outside `W`; no part of the
+attaching sphere moves. The hypersurface of the book would be needed
+only if the band had to reach the sphere, that is, if the new structure
+had to be real analytic along the disc up to `W`; nothing in issue 19
+asks that.
+
+*Lighter routes, compared.*
+
+- *No diffeomorphism.* Total reality is open in `C^1`, so one might
+  keep `ι` and show it totally real for `J₁'` directly. But `J₁'` at a
+  point of `ι` near `ρ` depends on derivatives of `G` off the real
+  points, which depend on `ψ`, chosen after `ε`. The diffeomorphism of
+  step 8 breaks this circle.
+- *The chart of order `N` (row 14d13, Proposition 5.55).* It makes the
+  pushforward of `I` agree with `J` to finite order along the core
+  only, so the structure it gives differs from the collar's on every
+  open set where `J` is not real analytic in it. It cannot replace
+  steps 3–6.
+- *The model structure through a normal form of row 18.* It gives a
+  complex structure on the handle, but nothing makes it agree with the
+  collar's structure on an open set; steps 6 and 7 are what give that.
+- *No analytic approximation at all.* Any chart that is holomorphic for
+  the collar's structure on an open set meeting the disc restricts to
+  real analytic maps on real points, so some approximation by real
+  analytic maps is needed; the route uses it only on the band `A`.
+
+*The building issues.* Rows 19f1–19f6 of the table *Building issues*.
+
+- 19f1, `Geometry/Manifold/Complex/OfIntegrable.lean`: the complex
+  manifold of an integrable structure. For
+  `J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M` with `hJ : J.IsIntegrable`,
+  a type synonym `J.IntegrableModel hJ` of `M` with the charts `T ∘ ψ`,
+  `ψ` a chart of `IsIntegrable` with structure `J₀` and `T` a real-linear
+  equivalence carrying `J₀` to multiplication by `I` (every linear
+  complex structure on `E` is conjugate to it, by dimension), as a
+  `ChartedSpace E` with `IsManifold 𝓘(ℂ, E) ∞`; the identity, as a
+  diffeomorphism of real manifolds between it and `M`, whose differential
+  carries `I •` to `J`. Also integrability on a union of two open sets
+  from integrability on each, which steps 7 and 9 use; the structures
+  they glue come from the library's `SmoothAlmostComplexStructure.glue`.
+  Expected size: 300 lines.
+- 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
+  of step 1. Route: Tau Ceti's `exists_continuous_frame` (for
+  `ContMDiffAlmostComplexStructure`) gives a complex frame of `(TV, J)`
+  along `ι`; in it the tangent images of `ι` span a complex subspace of
+  dimension `k`, and a complex complement is transported from the centre
+  along each ray as `Q (y) Q (λ_{m-1} y) ⋯ Q (λ_1 y)` applied to the
+  complement at the centre, `Q` the orthogonal projection onto the complement and the
+  `λ_j = j / m` fine enough that consecutive projections differ by less
+  than `1`; after smoothing, with invertibility open, Tau Ceti's
+  `SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq` realizes the
+  resulting complex-linear isomorphisms as the differential of `Ψ` along
+  the real points of `L₀`. If no smoothing of a frame along a map is
+  found in either library, the issue proposes a design issue for it.
+  Expected size: 400 lines.
+- 19f3, `Geometry/Manifold/Complex/TotallyReal/FirstOrderExtension.lean`:
+  step 6 on an open subset of `Fin n → ℂ`, for any almost complex
+  structure `J₁` given as a smooth map into `(Fin n → ℂ) →L[ℝ] (Fin n → ℂ)`:
+  the blend of Tau Ceti's `adaptedNormalExtension ρ J₁` with a map
+  holomorphic for `J₁` that agrees with it to first order at real points,
+  its differential at real points, and the diffeomorphism near a compact
+  set of real points, built on Tau Ceti's lemmas of step 6.
+  Expected size: 250 lines.
+- 19f4, in the same file: step 8, the diffeomorphism
+  `x + I y ↦ x + I y + μ y • (ρ x - x)` for `ρ` `C^1`-close to `re`, with
+  its support. Expected size: 150 lines.
+- 19f5, `Geometry/Manifold/Complex/TotallyReal/IntegrableNeighborhood.lean`:
+  steps 5–8 in `S`, with the analytic data `φ_ω` and `Φ₁` as
+  hypotheses, quantified as "there is `ε > 0` such that every `φ_ω`
+  `C^1`-close within `ε` and every `Φ₁` …". Expected size: 400 lines.
+- 19f6, same file: steps 2–4 and 9 and the theorem above. Expected
+  size: 400 lines.
 
 ### `Geometry/Symplectic/Weinstein/Complement/`
 
@@ -16876,7 +17112,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d17, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
-| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/Core.lean` | 14d20 | 250 |
+| 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
 | 14h | Target normalization of the surrounding below a level | `JConvex/Surround/Normalize.lean` | 13 | 250 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |
@@ -16923,6 +17159,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19e8 | Almost holomorphic extension along a totally real map | `Complex/TotallyReal/AlmostHolomorphic.lean` | 19e | 400 |
 | 19d4 | Holomorphic approximation on a totally real set | `Complex/TotallyReal/HolomorphicApproximation.lean` | 19e4, 19e6, 19e7, 19e8 | 200 |
 | 19d3 | Real analytic approximation into a complex manifold | `Complex/AnalyticApproximation.lean` | 19a, 19d1, 19d2, 19d4 | 250 |
+| 19f1 | The complex manifold of an integrable structure | `Complex/OfIntegrable.lean` | — | 300 |
+| 19f2 | A chart around a totally real disc, thickened to full dimension | `Complex/TotallyReal/Thickening.lean` | — | 400 |
+| 19f3 | The blend of the first-order extension with a holomorphic map | `Complex/TotallyReal/FirstOrderExtension.lean` | — | 250 |
+| 19f4 | Moving the real points onto a `C^1`-close disc | `Complex/TotallyReal/FirstOrderExtension.lean` | 19f3 | 150 |
+| 19f5 | The integrable structure near the disc, in a chart | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19f1, 19f3, 19f4 | 400 |
+| 19f6 | The integrable structure across one handle | `Complex/TotallyReal/IntegrableNeighborhood.lean` | 19b, 19c, 19d3, 19f1, 19f2, 19f5 | 400 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
