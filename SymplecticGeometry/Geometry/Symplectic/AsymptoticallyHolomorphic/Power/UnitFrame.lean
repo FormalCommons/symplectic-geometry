@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
-import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
+import SymplecticGeometry.Analysis.Normed.Module.Normalize
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ScalarOneForm
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic

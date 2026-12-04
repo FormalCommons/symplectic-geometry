@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
+import SymplecticGeometry.Analysis.Normed.Module.Normalize
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Normalize
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
@@ -57,7 +57,7 @@ If moreover `0 < deriv κ` and `dj` is injective on the ball, the level parametr
 immersion. At `0` this is the injectivity of `dj_0`, since there the map is `j` rescaled. Away from
 `0` the map is `y ↦ φ (τ y) (j (ρ • n y))`, with `n = NormedSpace.normalize` and `τ` the
 crossing time, so `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`
-(`Geometry/Manifold/Flow/TimeChange.lean`) gives its derivative as
+(`Geometry/Manifold/Flow/Basic.lean`) gives its derivative as
 `w ↦ dφ_{τ x} (dτ(w) • X + dj (ρ • dn w))`. As `dφ_{τ x}` is bijective
 (`TauCeti.bijective_mfderiv_flowOf`), `dj` is injective and `X` is `dj` of a radial vector, a
 vector `w` in the kernel has `dn w` a multiple of `x`. The levels give `⟪x, w⟫ = 0`, since `f`

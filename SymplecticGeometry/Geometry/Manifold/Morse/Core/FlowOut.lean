@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
-import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
@@ -42,7 +42,7 @@ builds; the other half is the injectivity of `c ↦ Ψ (c, 0)` on a ball.
   defined, for a smooth field and a smooth `θ`.
 * `TauCeti.MorseChart.mfderiv_globalFlow_toChart_symm_apply`: the differential of `Ψ` at `(c, 0)`
   sends `(δc, δy)` to `dΦ` of the image under the inverse chart of `dθ_c(δc) • c + δc + δy`, by
-  `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply` (`Flow/TimeChange.lean`)
+  `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply` (`Flow/Basic.lean`)
   and by `TauCeti.MorseChart.field_toChart_symm_negativeExtend` (`Morse/UnstableSet.lean`).
 * `TauCeti.MorseChart.injective_mfderiv_globalFlow_toChart_symm`: the differential of `Ψ` is
   injective at `(c, 0)` as soon as `1 + dθ_c(c) > 0`, that is, as soon as

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Normed.Module.Normalize
-import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
+import TauCeti.Analysis.Calculus.FDeriv.Norm
 
 /-!
 # The derivative of the normalization
@@ -16,9 +16,9 @@ In a real inner product space, `NormedSpace.normalize y = ‖y‖⁻¹ • y` se
 unit sphere. Its derivative `dn` at `x ≠ 0` vanishes on no nonzero vector orthogonal to `x`;
 more precisely, a vector `v ⊥ x` with `dn v` a multiple of `x` is zero
 (`NormedSpace.eq_zero_of_hasFDerivAt_normalize_of_inner_eq_zero_of_mem_span_singleton`). Since
-`‖normalize y‖` is constant near `x`, `dn v` is orthogonal to `normalize x`
-(`HasFDerivAt.inner_apply_eq_zero_of_eventually_norm_eq`), hence zero when it is a multiple of
-`x`; and differentiating `‖y‖ • normalize y = y` shows that `v` is then a multiple of `x`.
+`‖normalize y‖` is constant near `x`, `dn v` is orthogonal to `normalize x` (Tau Ceti's
+`IsLocalExtr.inner_fderiv_eq_zero`), hence zero when it is a multiple of `x`; and
+differentiating `‖y‖ • normalize y = y` shows that `v` is then a multiple of `x`.
 -/
 
 public section
@@ -37,8 +37,8 @@ theorem eq_zero_of_hasFDerivAt_normalize_of_inner_eq_zero_of_mem_span_singleton 
     (hv : ⟪x, v⟫_ℝ = 0) (hdn : dn v ∈ ℝ ∙ x) : v = 0 := by
   -- `normalize` takes values in the unit sphere, so `dn v ⊥ normalize x`, hence `dn v = 0`.
   have hperp : ⟪normalize x, dn v⟫_ℝ = 0 :=
-    hnD.inner_apply_eq_zero_of_eventually_norm_eq
-      (Filter.mem_of_superset (isOpen_ne.mem_nhds hx) fun _ hy ↦ norm_normalize hy) v
+    hnD.fderiv ▸ IsLocalExtr.inner_fderiv_eq_zero ((isLocalExtr_const (b := (1 : ℝ))).congr
+      (Filter.mem_of_superset (isOpen_ne.mem_nhds hx) fun _ hy ↦ (norm_normalize hy).symm)) v
   obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hdn
   have hdn0 : dn v = 0 := by
     rw [← ht, real_inner_smul_right, normalize, real_inner_smul_left,
