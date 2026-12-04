@@ -779,40 +779,47 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
   -- Step 1: the normal form, with `N = 8`. The radial reparametrization, the frame and the chart
   -- come before `U`, which only the later steps use.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, -, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ, hΦC,
-      hφΦ, hU'⟩ :=
+  obtain ⟨D, hU'⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
-  have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
-    rw [hσ, hτ1 x hx, one_smul]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC, hφΦ,
+  have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : D.reparam x = x := by
+    rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
+  refine ⟨D.radialFactor, D.reparam, D.chart, D.contDiff_radialFactor, D.radialFactor_pos,
+    D.radialFactor_eventuallyEq_one, D.reparam_apply, D.norm_reparam_lt_one_iff, hσs,
+    D.isJOrthogonallyAttached, D.chart_modelDisc, D.isHolomorphicToOrderAlongCore_chart,
+    D.mfderiv_chart_zero_zero_prod_mem, D.fderiv_comp_chart_modelDisc,
     fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
-  obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
-    hU' (U ∩ U₁) (hU.inter hU₁)
-      (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
-  have hsrc := hΦ.range_modelDisc_subset_source
-  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
-    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hball)
+  obtain ⟨L⟩ := hU' (U ∩ U₁) (hU.inter hU₁)
+    (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
+  have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
+  have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
+    D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
       fun x hx ↦ hσs x (by simpa using hx)
-  have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
+  have hsph : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
     image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
   -- Step 2: the second interpolation `θ'`.
   obtain ⟨V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η⟩ :=
     exists_interpolate_const_add_modelHandle_comp_symm (N := 8)
-      (isSmoothEmbedding_comp_diffeomorph σ hι)
-      (fun x _ ↦ (hιR (σ x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
-        (σ.contMDiff.mdifferentiableAt (by simp)))
-      Φ hval hΦ (by norm_num) hV₀ (hsph ▸ hsV₀) hθ hθV₀
-      (fun x hx ↦ hθc x (hV₀W₀ (hsV₀ (hsph ▸ hx)))) hη
+      (isSmoothEmbedding_comp_diffeomorph D.reparam hι)
+      (fun x _ ↦ (hιR (D.reparam x)).range_mfderiv_comp
+        (hι.contMDiff.mdifferentiableAt (by simp))
+        (D.reparam.contMDiff.mdifferentiableAt (by simp)))
+      D.chart D.chart_modelDisc D.isHolomorphicToOrderAlongCore_chart (by norm_num) L.isOpen_inner
+      (hsph ▸ L.image_sphere_subset_inner) L.contMDiff_level L.eqOn_level
+      (fun x hx ↦ L.mvfderiv_level_ne_zero x
+        (L.inner_subset_outer (L.image_sphere_subset_inner (hsph ▸ hx)))) hη
   replace hsV₁ : ι '' sphere 0 1 ⊆ V₁ := by rw [← hsph]; exact hsV₁
   -- Step 3: the constant `γ₀` of the function inside the bent hypersurface.
-  obtain ⟨γ₀, hγ₀, hmodel⟩ := exists_modelSurround_comp_modelChart_symm Φ hΦ le_rfl
-  have hdisc (y : EuclideanSpace ℝ (Fin k)) : Φ (modelDisc k m y) = ι (σ y) := hval y
+  obtain ⟨γ₀, hγ₀, hmodel⟩ :=
+    exists_modelSurround_comp_modelChart_symm D.chart D.isHolomorphicToOrderAlongCore_chart le_rfl
+  have hdisc (y : EuclideanSpace ℝ (Fin k)) : D.chart (modelDisc k m y) = ι (D.reparam y) :=
+    D.chart_modelDisc y
   -- Steps 4 and 5: the shell of width `ε` lies in `V₁`, and the handle of width `γ'` in `U`,
   -- with `φ > 0` on its part with `s ≤ (1 - ε) ^ 2`.
   obtain ⟨ε, γ', hγ'0, hγ'ε, hεγ₀, hεV₁, hγ'U, hγ'φ⟩ :=
-    exists_shell_subset_handle_subset (ι' := ι ∘ σ) Φ hsrc hdisc hV₁ (hsph.trans_subset hsV₁) hU
-      (by rw [image_comp, hσcb]; exact hιU) hφ.continuous
-      (fun y hy ↦ h.pos (σ y) ((hball y).2 hy)) hγ₀.1 (hγ₀.2.trans (by norm_num))
+    exists_shell_subset_handle_subset (ι' := ι ∘ D.reparam) D.chart hsrc hdisc hV₁
+      (hsph.trans_subset hsV₁) hU (by rw [image_comp, hσcb]; exact hιU) hφ.continuous
+      (fun y hy ↦ h.pos (D.reparam y) ((D.norm_reparam_lt_one_iff y).2 hy)) hγ₀.1
+      (hγ₀.2.trans (by norm_num))
   have hε1 : ε < 1 := hεγ₀.trans_le (hγ₀.2.trans (by norm_num))
   -- Step 6: `Ψ` and `g` for `γ = γ' / 4`.
   set γ := γ' / 4 with hγdef
@@ -824,16 +831,21 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- Step 7: the join `f` of `θ'` and `(1 + Ψ) ∘ Φ.symm` along a cutoff between `H γ` and `H γ'`.
   obtain ⟨e, -, he', t₀, ht₀, hΨe⟩ := id he
   obtain ⟨f, hfsm, hfφ, hfΨ, hcasesc, hcrit, hf0, hfdisc, hcore, hcases⟩ :=
-    exists_join_modelSurround (ι' := ι ∘ σ) hsrc hdisc hφ0 hθφ hθc hV₁
-      (fun x hx ↦ hV₀W₀ (hW₁V₀ hx).1) hθ' hθ'V₁ hθ'θ hθ'c hγ0 hγγ' hγ'ε hε1 hεV₁
+    exists_join_modelSurround (ι' := ι ∘ D.reparam) hsrc hdisc hφ0 L.level_eventuallyEq
+      L.mvfderiv_level_ne_zero hV₁
+      (fun x hx ↦ L.inner_subset_outer (hW₁V₀ hx).1) hθ' hθ'V₁ hθ'θ hθ'c hγ0 hγγ' hγ'ε hε1 hεV₁
       (fun p hp ↦ (hγ'U hp).1)
-      (fun p hp hs ↦ pos_of_pos_of_shape_fst_lt_one hθφ (fun x hx ↦ (hθb x hx).1)
+      (fun p hp hs ↦ pos_of_pos_of_shape_fst_lt_one L.level_eventuallyEq L.min_le_level
         (fun x ↦ (hθ'b x).1) (hγ'U hp).1 (hs.trans_lt (by nlinarith)) (hγ'φ p hp hs))
-      hΨ hΨst hΨcrit hΨdisc (fun x hx ↦ (hθb x hx).2) (fun x ↦ (hθ'b x).2)
+      hΨ hΨst hΨcrit hΨdisc L.level_le_max (fun x ↦ (hθ'b x).2)
       (strictMono_of_deriv_pos he') ht₀ hΨe
   -- Step 8: the reparametrization `h`.
   obtain ⟨hhd, hh0, hh1, hh2⟩ := contDiff_sub_comp_sub_one hg hg1 hg2
-  refine ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, hθη,
+  refine ⟨L.inner, L.outer, L.isOpen_inner, L.isOpen_outer, L.image_sphere_subset_inner,
+    L.inner_subset_outer, L.outer_subset, L.level, L.contMDiff_level, L.eqOn_level,
+    L.level_eventuallyEq, fun x hx ↦ ⟨L.min_le_level x hx, L.level_le_max x hx⟩,
+    L.isManifoldStrictlyPlurisubharmonicAt_level, L.mvfderiv_level_ne_zero,
+    L.exists_norm_fderiv_comp_chart_sub_le,
     V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
     fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, fun p hp ↦ (hγU hp).1,
@@ -842,8 +854,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     hhd,
     fun x hx ↦
       isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq hhd (fun _ ↦ rfl) hh1 hh2 hθ'
-        (fun _ ↦ isManifoldStrictlyPlurisubharmonicAt_of_nonpos (fun x hx ↦ hθs x (.inr hx))
-          hθ'θ hθ's) hpsh hx (hcases x hx)⟩
+        (fun _ ↦ isManifoldStrictlyPlurisubharmonicAt_of_nonpos
+          (fun x hx ↦ L.isManifoldStrictlyPlurisubharmonicAt_level x (.inr hx)) hθ'θ hθ's)
+        hpsh hx (hcases x hx)⟩
   simpa only [image_comp, hσcb] using hfdisc
 
 end IsJOrthogonallyAttached

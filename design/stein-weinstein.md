@@ -14128,13 +14128,14 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
   - `IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker` (14d18)
     takes `C` and `hC` as above and adds `∀ w, A 0 (0, w) ∈ C`.
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19) takes `C`,
-    `hC` and `η` besides `O` and `N`, and no `U`. It gives `σ` and `Φ`, with
+    `hC` and `η` besides `O` and `N`, and no `U`. It gives
+    `D : NormalFormChart E m φ ι C O N`: `σ` and `Φ`, with
     `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C` and
     `∀ x, ‖x‖ = 1 → fderiv ℝ (φ ∘ Φ) (modelDisc k m x) =
     fderiv ℝ (modelLevel k m) (modelDisc k m x)`, and then, for every
-    open `U ⊇ ι '' sphere 0 1`, `V`, `W` and `θ` with the conclusions
-    of 14d19 and 14d20a. The proof is the same, since `σ`, the frame
-    and `Φ` never used `U`.
+    open `U ⊇ ι '' sphere 0 1`, a `NormalFormLevel D U η`: `V`, `W`
+    and `θ` with the conclusions of 14d19 and 14d20a. The proof is the
+    same, since `σ`, the frame and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
     does, and then, for every open `U ⊇ ι '' closedBall 0 1` and every
