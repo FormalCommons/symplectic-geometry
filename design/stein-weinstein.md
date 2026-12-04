@@ -14115,6 +14115,8 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     `Φ '' H γ` and the two signs of 14d8g; `W₀ ⊆ U ∩ Φ.target` open
     and `θ`, `θ'` with `θ =ᶠ[𝓝 x] φ` and `θ' =ᶠ[𝓝 x] φ` for `x ∉ W₀`,
     and the two bounds of 14d20a; and the level `c > 0` of 14d20a.
+    It also takes an open `U₁ ⊇ ι '' sphere 0 1` with `U`, and gives
+    `W₀ ⊆ U ∩ U₁ ∩ Φ.target` (for 19h, *What 14d20b adds* below).
     Here `θ` and `θ'` are those of 14d20. `W₁ ⊆ V₀ ⊆ W₀`, so `W₀`
     covers both.
   - The uses: 14d (`exists_surround`) and 14e
@@ -14215,7 +14217,8 @@ lower Stein germ: the given structure is Stein for `J`, with `ω = ω_φ`
 and `X = dCLiouvilleField φ`, on an open set around `{a₀ ≤ φ ≤ 0}`.
 Any regular level of the germ will do, since the cobordism between it
 and the old lower level has no critical point. Where the levels `a₁`,
-`α` and `β` of *Across one critical level* then go is for 19h.
+`α` and `β` of *Across one critical level* then go is said in *The
+surrounding relative to the germ* below.
 
 1. *The point model (row 18d), first.* At `p`, row 18d with the local
    structure `(ω_Q, dCLiouvilleField Q, φ p + Q)` read through a chart
@@ -14279,9 +14282,8 @@ and the old lower level has no critical point. Where the levels `a₁`,
    `{φ < -ε}`, with the `ε` of step 5 taken small against `-a₀` and the
    levels that 19h places, and `V'` lies in `G ∪ N' ∪ U'`, for `G` the
    part of the lower Stein germ in `{φ < -ε}`.
-   Issue 19h designs it; it may use 14d, 14e and 14h, and
-   Proposition 3.26 (row 14d17). Whether it uses 14f and 14g is for
-   19h.
+   *The surrounding relative to the germ* below designs it, from row
+   14f in the form of 14d20b; it uses neither 14g nor 14d17 directly.
 
 So 18d comes first and 18f after it, and the disc of 18f and of 19g is
 the stable disc of the structure after 18d, which is also the disc that
@@ -14781,6 +14783,207 @@ theorem and Corollary 12.3, as #13643 has it).
 
 The rewrite of row 19's entry and of its *Builds on* is #13651's
 (#13643, item 3).
+
+**The surrounding relative to the germ (design issue 19h, #13809).**
+Step 6 above, designed along route A of #13809: a smoothed maximum of
+the Stein germ `φ̂` with an affine function of the surrounding of row 14f,
+in the form of row 14d20b. The book's text was not at hand here either,
+so the account of Theorem 8.5 is not checked against it; nothing below
+rests on its wording. The building issues compare the result with the
+book and record any difference in `ERRATA.md`.
+
+*What it uses.* Row 14f in the form of 14d20b (so 14d20a and 14d8g with
+it), the smoothed maximum of `JConvex/Smoothing.lean` (row 11), and two
+lemmas on differentials that cannot be opposite (rows 19h3 and 19h4
+below). It does not use rows 14d, 14e, 14g, 14h or 14d17 directly:
+near the disc the function is `φ̂`, whose stable disc is the given one,
+so 14g is not needed, and outside `U` the function is `φ` itself on the
+cobordism, so the target normalization of 14h is not needed either.
+Rows 14d19 and 14d20 need no forms relative to the germ (#13903).
+
+*The real function outside `U`.* For `ε₀ > 0`, `A > 0` and the `h` of
+14f put `g y = A * h y - 2 * ε₀ - y`. It is convex, `g 0 = -2 * ε₀`, and
+for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
+`A * h a₀ < a₀ + ε₀` (convexity, between `a₀` and `0`). So
+`κ̃ y = smoothedMax ε₀ y (A * h y - 2 * ε₀)` is smooth, has `κ̃' > 0`
+(`deriv_smoothedMax_pos_left`), `κ̃'' ≥ 0`
+(`iteratedDeriv_two_smoothedMax_nonneg`), `κ̃ y = y` on `Icc a₀ 0`
+(`smoothedMax_eq_left`) and `κ̃ 0 = 0`. This replaces the `κ`, `α` and
+`β` of row 14h.
+
+*The statement (row 19h5).* In `Surround/Relative.lean`,
+`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`. Hypotheses:
+
+- those of `exists_surround` for `φ` and `ι` (with `[FiniteDimensional ℂ E]`
+  and `[T2Space M]`), with `φ` strictly plurisubharmonic on
+  `φ ⁻¹' Iic δ₀` for some `0 < δ₀`, `IsCompact (φ ⁻¹' Iic δ₀)`, and no
+  critical point of `φ` in `φ ⁻¹' Icc 0 δ₀`;
+- `φ̂ : M → ℝ` and an open `D ⊇ φ ⁻¹' Iic 0 ∪ ι '' ball 0 r`, `1 < r`,
+  with `φ̂` smooth and strictly plurisubharmonic on `D`,
+  `EqOn φ̂ φ (φ ⁻¹' Iic 0)`, and every critical point of `φ̂` in `D`
+  equal to `ι 0` or in `{φ < 0}`;
+- along the disc, `∀ x ∈ ball 0 r, φ̂ (ι x) = φ̂ (ι 0) * (1 - ‖x‖ ^ 2)`
+  with `0 < φ̂ (ι 0)` (the disc of row 19h2 for the level `0`);
+- at `ι 0`, a complex `C` with
+  `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0))) C`
+  such that, for `T` that range and `N` the real span of `Complex.I • T`
+  and `C`, Tau Ceti's `criticalHessian 𝓘(ℝ, E) φ̂ (ι 0)` is negative on
+  `T \ {0}`, positive on `N \ {0}`, and zero on `T × N`;
+- `a₀ < 0` and an open `U₀ ⊇ ι '' closedBall 0 1`.
+
+Conclusion: there are an open `U` with
+`ι '' closedBall 0 1 ⊆ U ⊆ U₀ ∩ D` and compact closure, `κ̃` as above, a
+smooth `ψ' : M → ℝ`, a real `c₀ > φ̂ (ι 0)` and an open `V'` with
+
+- `ψ' = φ̂` on `V'`, and
+  `ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V'`;
+- `ψ' =ᶠ[𝓝 x] κ̃ ∘ φ` for every `x ∉ U` with `φ x < 0`;
+- `ψ'` strictly plurisubharmonic at every point of `{ψ' ≤ c₀}`, which
+  is compact, `c₀` a regular value of `ψ'`, and
+  `ι '' closedBall 0 1 ∪ (φ ⁻¹' Iic 0 \ U) ⊆ {ψ' < c₀}`;
+- every critical point `x` of `ψ'` with `ψ' x ≤ c₀` is `ι 0`, or lies
+  outside `U` with `x ∈ criticalPoints 𝓘(ℝ, E) φ`, `φ x < 0` and
+  `ψ' =ᶠ[𝓝 x] κ̃ ∘ φ`.
+
+Near `ι 0`, `ψ' = φ̂`, so issue 19 reads the Morse data and the stable
+disc of `ι 0` off `φ̂` itself.
+
+*The order of choices.* Each item depends only on those before it.
+
+1. From `φ`, `φ̂` and `D`: `δ₂ ∈ (0, δ₀)` with `φ ⁻¹' Iic δ₂ ⊆ D`
+   (compactness), and an open `D'` with compact closure in `D`,
+   `φ ⁻¹' Iio δ₂ ∪ ι '' closedBall 0 1 ⊆ D'` and
+   `frontier D' ⊆ φ ⁻¹' Ici δ₂`; and `δ₁ ∈ (0, δ₂)` such that on
+   `φ ⁻¹' Icc (-δ₁) δ₁` the differential of `φ` is nonzero and never a
+   negative multiple of that of `φ̂`. On `{φ = 0}` the two are equal (`φ̂ = φ` on
+   `{φ ≤ 0}`, whose interior is dense there as `0` is regular) and
+   nonzero, so this holds on an open set around the compact level, and
+   compactness of `φ ⁻¹' Iic δ₀` gives `δ₁`.
+2. Apply 14f (form of 14d20b) with `C` and `η = 1 / 8`: `L`, `σ`, `Φ`.
+3. From `φ`, `φ̂` and `Φ`: row 19h3 for `φ̂ ∘ Φ` gives an open `G_c ⊆ Φ.source`, and row 19h4 an open `N_s ⊆ M` around the sphere. Put
+   `U` open with compact closure in
+   `U₀ ∩ D' ∩ Φ '' G_c`, around the disc and with closure disjoint from
+   `criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iic δ₀`. That set is closed and
+   misses the disc, which meets `{φ ≤ δ₀}` only in `{0 ≤ φ ≤ δ₀}`
+   (`IsJOrthogonallyAttached.image_closedBall_inter`).
+4. Apply the second half of 14f with `U` and `N_s` (see *What 14d20b
+   adds* below): `h`, `ψ = h ∘ f₁`, `γ`, `Ψ`, `W₀ ⊆ U ∩ N_s`, `θ`, `θ'`
+   and the level `c > 0` of 14d20a.
+5. `ε₀ > 0`, any; then `δ'' ∈ (0, min δ₁ c)` such that `ψ` is strictly
+   plurisubharmonic on an open set around `{ψ ≤ h δ''}` (`{ψ ≤ 0}` is
+   compact here).
+6. `δ₃ ∈ (0, δ'')`, then `A` large: `A * h a₀ < a₀ + ε₀`;
+   `A * h (-δ₃) - 2 * ε₀ < inf φ̂ - ε₀` and
+   `A * h δ₃ - 2 * ε₀ > sup φ̂ + ε₀`, both over the closure of `D'`, so
+   that `|A * ψ - 2 * ε₀ - φ̂| < ε₀` forces `|f₁| < δ₃`; and
+   `A * h δ₂ - 2 * ε₀ > sup φ̂ + ε₀` over the closure of `D'`. As
+   `δ₃ < δ''`, the level `c₀` is then above `sup φ̂ + ε₀`. Put
+   `S = A * ψ - 2 * ε₀` and `c₀ = A * h δ'' - 2 * ε₀`.
+
+Then `ψ' = smoothedMax ε₀ φ̂ S` on `D'` and `ψ' = S` off `D'`. Near the
+frontier of `D'` the points are off the closure of `U`, so
+`S = A * h ∘ φ - 2 * ε₀ > φ̂ + ε₀` there by the last condition on `A`,
+and `ψ'` is smooth (`smoothedMax_eventuallyEq_right`). Strict
+plurisubharmonicity on `{ψ' ≤ c₀}`: where `ψ' ≤ c₀` and `S` enters,
+`f₁ ≤ δ''`, so both functions are strictly plurisubharmonic there, and
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.smoothedMax` applies. On
+the disc `S < -2 * ε₀ < φ̂ - ε₀`, and off `U` on `{a₀ ≤ φ ≤ 0}`,
+`S - φ = g ∘ φ < -ε₀`; both are open conditions, which give `V'`.
+
+*The critical points.* At a point of `D'`, by
+`hasFDerivAt_smoothedMax_weighted` the differential of `ψ'` is
+`w • dφ̂ + (1 - w) • dS` with `w ∈ [0, 1]`, and `w` is `1` or `0` where
+`φ̂ - S` is at least `ε₀` or at most `-ε₀`. So a critical point is a
+critical point of `φ̂`, of `S`, or a point of the band
+`B = {|S - φ̂| < ε₀}` where `df₁ = -μ • dφ̂` for some `μ > 0`
+(`dS = A * h' (f₁) • df₁`, `h' > 0`), or where both vanish. By step 6,
+`B ⊆ {|f₁| < δ₃} ⊆ {f₁ < c}`. Its points are of three kinds, by the
+case split of *Step 7 of 14d20* (14d20a):
+
+- `f₁ = φ` near `x`. Then `|φ x| < δ₃ < δ₁`, and step 1 excludes
+  `dφ = -μ • dφ̂`.
+- `x ∈ Φ '' H γ`, where `f₁ = (1 + Ψ) ∘ Φ.symm` near `x`. As
+  `Φ '' H γ ⊆ U ⊆ Φ '' G_c` and `Φ` is injective, `Φ.symm x ∈ G_c`, and
+  row 19h3 excludes `dΨ = -μ • d(φ̂ ∘ Φ)` there, except at `0`, which is
+  not in `B` (`S < φ̂ - ε₀` on the disc).
+- `f₁ = θ` or `θ'` near `x`, with `x ∈ W₀ ⊆ N_s`: row 19h4 with the two
+  bounds of 14d20a.
+
+A critical point of `φ̂` is `ι 0`, where `ψ' = φ̂` near it, or one of `φ`
+in `{φ < 0}`; a critical point of `S` with `S ≤ c₀` is one of `f₁` in
+`{f₁ < c}`, so `ι 0` or one of `φ` near which `f₁ = φ` (14d20a). By the
+choice of `U` in step 3, such critical points of `φ` lie off the
+closure of `U`, where `ψ' = κ̃ ∘ φ` near them. Their values are
+`κ̃ (φ x) < 0 < c₀`, and `ψ' (ι 0) = φ̂ (ι 0) < c₀`, so `c₀` is regular.
+`{ψ' ≤ c₀}` lies in the closure of `D'` union `φ ⁻¹' Iic δ''`, which is
+compact.
+
+*The two lemmas.*
+
+- **Row 19h3** (`Surround/Opposite/Core.lean`): near the core. Let
+  `g : V → ℝ` be `C²` on an open `O ⊇ modelDisc k m '' closedBall 0 r`,
+  `1 < r`, with `fderiv ℝ g 0 = 0`, its second derivative at `0`
+  negative on `range (modelDisc k m) \ {0}`, positive on
+  `ker (modelDiscProj k m) \ {0}`, and zero between the two, and
+  `fderiv ℝ g (modelDisc k m x) (modelDisc k m x) < 0` for
+  `x ∈ ball 0 r \ {0}`. Then there is an open
+  `G ⊇ modelDisc k m '' closedBall 0 1` such that for every
+  differentiable `Ψ : V → ℝ` with the two signs of 14d8g, every
+  `p ∈ G \ {0}` and every `0 < μ`,
+  `fderiv ℝ Ψ p ≠ -μ • fderiv ℝ g p`. Proof: the argument of *Why the
+  two signs suffice* above, by evaluating both sides on
+  `X p = modelDisc k m (modelDiscProj k m p)` where `t ≤ s` or `δ ^ 2 ≤ s`,
+  and on `Y p = p - X p` where `s ≤ t` near `0`, with the Taylor
+  bounds there. Expected size: 350 lines.
+- **Row 19h4** (`Surround/Opposite/Sphere.lean`): near the sphere. On a
+  normed space, if `a`, `b`, `e` lie within `κ * ‖v‖` of `v ≠ 0`,
+  `κ, η ≤ 1 / 8`, `‖d - ((1 - t₀) • a + t₀ • b)‖ ≤ η * ‖a‖` and
+  `‖d' - ((1 - t₁) • d + t₁ • e)‖ ≤ η * ‖d‖` with `t₀, t₁ ∈ [0, 1]`,
+  then neither `d` nor `d'` is `-μ • v` with `0 ≤ μ`: the computation
+  of *What the two bounds give* above. And for `C¹` functions whose
+  differentials agree and do not vanish on a compact set, the condition
+  on `κ` holds on an open set around it. Expected size: 200 lines.
+
+*What 14d20b adds.* Step 4 needs `W₀` inside `N_s`, which depends on
+`Φ`. So the form of 14f in 14d20b also takes an open
+`U₁ ⊇ ι '' sphere 0 1` with `U`, and gives `W₀ ⊆ U ∩ U₁ ∩ Φ.target`.
+This costs nothing: 14d20 calls 14d19 with an open set around the
+sphere, which can be taken inside `U₁`.
+
+*Where the levels go.* With `κ̃` in place of row 14h's `κ`, the levels
+`α` and `β` of *Across one critical level* are not used, and `ψ' = φ`
+on `{a₀ ≤ φ ≤ 0}` off `U`. The level `a₁` enters only through
+`U ∩ {φ ≤ a₁} = ∅`, which issue 19 gets by taking `U₀ ⊆ {φ > a₁}`; the
+collar `{a₀ ≤ φ ≤ a₁}` then lies in `V'`. The `ε` of row 18f is another
+number than `ε₀`. Following the review of #13806, issue 19 chooses in
+this order: `a₁` from `φ` alone; the `ε` of 18f with `ε < -a₁`; row 18f,
+which gives `C`, `N'` and `U'`, shrinking `U'` so that `U' ∩ {φ ≤ 0}`
+lies where `φ̃ = φ`, so that `φ̂` is well defined; then 19h5 with
+`U₀ ⊆ {φ > a₁} ∩ (N' ∪ U')`; and last `V' ∩ (G ∪ N' ∪ U')` in place of
+`V'`, which still contains the collar (in `G`, as `a₁ < -ε`) and the
+disc (in `U'`). The value `c₀` is above `φ (ι 0)`, so row 18c is not
+needed for the critical value.
+
+*Not settled here.* `{ψ' < c₀}` contains `{φ ≤ 0}` off `U` and the disc,
+but inside `U ∩ {φ ≤ 0}` it holds only where `f₁ < δ''`, and 14d20 does
+not compare `f₁` with `φ` there (*Comparison with `φ`*). Whether the
+stable set of `ι 0` for the end structure of 18f, whose backward orbits
+cross `U ∩ {-ε < φ < 0}`, lies in `{ψ' < c₀}` is therefore left to issue
+19 (#13651), together with the edges from 19g, 19h2 and 19h5 to row 19
+in the table, which the rewrite of row 19's entry adds.
+
+*Earlier notes.* The radial derivative of `‖x‖ * τ x` (review of
+#13940) is not needed in that form: 19h3 is applied to `φ̂ ∘ Φ`, whose
+radial derivative on the core is that of `φ̂ ∘ ι ∘ L ∘ σ`. It is
+negative because `σ x = τ x • x` is a diffeomorphism, so
+`mfderiv σ x x = (τ x + fderiv ℝ τ x x) • x` is nonzero, and
+`s ↦ s * τ (s • u)` is increasing (*What this answers* above). 19h5
+proves this and the Hessian hypothesis of 19h3 for `φ̂ ∘ Φ`, from
+`TauCeti.criticalHessian_comp_apply` and the fact that `mfderiv Φ 0` maps
+`ℝᵏ × 0` onto `T`, `Complex.I • ℝᵏ × 0` onto `Complex.I • T`, and
+`0 × ℂᵐ` into `C`. Issue 19 proves the hypotheses of 19h5: `C` is the
+`ĝ`-orthogonal complement of `T ⊕ J' T` for `ĝ = ω_φ̂(·, J' ·)`, and
+the Hessian condition is that of *Why the two signs suffice*.
 
 **The notes of earlier reviews (#13650).**
 
@@ -18083,6 +18286,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19h1 | The stable disc as the flow-out of a radial core, parametrized by the level | `Handle/LevelDisc.lean` | 15d | 400 |
 | 19h2 | The level parametrization of the stable disc of the point model | `Handle/Model.lean`, `Handle/LevelDisc.lean` | 8, 16b, 19h1 | 300 |
 | 19h | Design: the surrounding relative to a Stein germ near the collar and the disc | this file | — | — |
+| 19h3 | Opposite differentials near the core of the model disc | `JConvex/Surround/Opposite/Core.lean` | 14c | 350 |
+| 19h4 | Opposite differentials near the attaching sphere | `JConvex/Surround/Opposite/Sphere.lean` | — | 200 |
+| 19h5 | The surrounding relative to a Stein germ near the collar and the disc | `JConvex/Surround/Relative.lean` | 11, 14d20a, 14d20b, 19h3, 19h4 | 450 |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
