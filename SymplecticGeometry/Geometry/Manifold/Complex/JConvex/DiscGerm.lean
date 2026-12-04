@@ -199,7 +199,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
       have he := hφ₁C (ι x) (interior_subset hxC)
       have hpsh₀ := hφ₀ _ (hAO (hCA (interior_subset hxC)))
       refine ⟨hpsh₀.congr_of_eventuallyEq he, ?_⟩
-      rw [dCLiouvilleField_congr_of_eventuallyEq hpsh₀ he]
+      rw [dCLiouvilleField_congr_of_eventuallyEq he]
       exact (hφ₀f x (hAO (hCA (interior_subset hxC)))).2
     · exact (hO'P j x (hρU j (subset_tsupport _ hj.ne')).1).2.2
   refine ⟨φ, interior {y | IsManifoldStrictlyPlurisubharmonicAt E φ y}, isOpen_interior, ?_,

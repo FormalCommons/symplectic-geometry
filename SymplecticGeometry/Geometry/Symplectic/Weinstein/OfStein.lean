@@ -189,6 +189,31 @@ theorem dCLiouvilleField_def (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) :
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x) :=
   (rfl)
 
+/-- **The Liouville field depends only on the germ of the function.** If `ψ` agrees with `φ`
+near `x`, then `ψ` and `φ` have the same Liouville field at `x`. -/
+theorem dCLiouvilleField_congr_of_eventuallyEq {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (h : (ψ : M → ℝ) =ᶠ[nhds x] φ) :
+    dCLiouvilleField ψ x = dCLiouvilleField φ x := by
+  have hflat : SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+        ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))) x =
+      SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+        ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x := by
+    ext v w
+    rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
+      SmoothBundleForm.eval₂_apply,
+      mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq
+        (manifoldLeviForm_congr_of_eventuallyEq h)]
+  have hlam : SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) x =
+      SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x := by
+    ext v
+    simp only [SmoothForm.degreeOneEquiv_apply_apply_vec, covectorComplexStructure_apply_vec,
+      SmoothForm.mextDerivₗ_ofFunction_apply, h.mvfderiv_eq]
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, hflat, hlam]
+
 /-- At a point where the flat map of `ω_φ` is invertible, `ω_φ(X, w) = λ_φ(w)` for the
 Liouville field `X` of `φ`. -/
 theorem apply_dCLiouvilleField_of_isInvertible (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) {x : M}
@@ -303,17 +328,6 @@ theorem four_mul_re_manifoldLeviForm_dCLiouvilleField {φ : C^∞⟮𝓘(ℝ, E)
   rw [← mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
     apply_dCLiouvilleField_toEndomorphism φ
       (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ)]
-
-/-- **The Liouville field depends only on the germ of the function.** If `φ` is strictly
-plurisubharmonic at `x` and `ψ` agrees with `φ` near `x`, then `ψ` has the Liouville field of `φ`
-at `x`. -/
-theorem dCLiouvilleField_congr_of_eventuallyEq {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
-    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) (h : (ψ : M → ℝ) =ᶠ[nhds x] φ) :
-    dCLiouvilleField ψ x = dCLiouvilleField φ x :=
-  dCLiouvilleField_eq_of_forall (hφ.congr_of_eventuallyEq h) fun w ↦ by
-    rw [mextDerivₗ_covectorComplexStructure_apply_toEndomorphism,
-      manifoldLeviForm_congr_of_eventuallyEq h, four_mul_re_manifoldLeviForm_dCLiouvilleField hφ,
-      h.mvfderiv_eq]
 
 /-- Where `ω_φ` is nondegenerate, the Liouville field of `φ` is the vector field that Tau Ceti's
 contraction equivalence `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` assigns to
