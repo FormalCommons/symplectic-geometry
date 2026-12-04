@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Normed.Module.Alternating.Curry
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
@@ -81,8 +82,6 @@ neither side, and the identity follows on `Ω` from the global one.
 
 ## Main results
 
-* `TauCeti.SmoothAlmostComplexStructure.ofSubsingleton_dbarFunction_eq_delBar`: `∂̄` of a smooth
-  `0`-form is Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of its function.
 * `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction`: the
   identity for the `1`-form of Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of
   any function `u : M → ℂ`.
@@ -142,18 +141,6 @@ theorem complexAlternatingFormInner_dbarFunction (u : M → ℂ) (x : M)
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one,
     dbarFunction_apply, map_smul, map_add, map_sub, real_smul, ofReal_inv, ofReal_ofNat]
   linear_combination (-2⁻¹ * mvfderiv I u x (J x Y)) * I_sq
-
-omit [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
-/-- For a smooth `0`-form `α`, the `1`-form `∂̄α` at `x` is Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction` at `x` of the function of `α`, seen as an
-alternating map of one vector. -/
-theorem ofSubsingleton_dbarFunction_eq_delBar {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℂ F] (α : SmoothForm I M F 0) (x : M) :
-    ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
-        (J.dbarFunction (fun y ↦ α.val y 0) x) = (J.delBar α).val x :=
-  ContinuousAlternatingMap.ext_fin_one fun v ↦ by
-    rw [delBar_apply_apply_eq_dbarFunction, ContinuousAlternatingMap.ofSubsingleton_apply_apply,
-      Matrix.cons_val_fin_one]
 
 /-- On a manifold with an almost complex structure `J` and a Riemannian metric, the Hermitian
 pairing of `∂̄α` at `x`, for a smooth `0`-form `α` with function `u`, with a `1`-form `f` at `x`
