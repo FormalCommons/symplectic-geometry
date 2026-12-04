@@ -7,8 +7,13 @@ module
 
 public import SymplecticGeometry.Topology.Order.Sublevel
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 
@@ -51,6 +56,15 @@ hypotheses.
   identity on `{f ≤ l}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_log_deriv_comp_apply`: the time change
   pulls `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `{f < c}`.
+* `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm`
+  and
+  `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField`
+  say that, with `h = κ' ∘ f` on `{f < c}`, the diffeomorphism pulls `ω` back to the rescaled form
+  `d(h λ)` and `X` back to the rescaled field `(h / (h + dh(X))) X`
+  (`SymplecticGeometry.rescaledForm`, `SymplecticGeometry.rescaledField`). The first follows from
+  the pullback of `λ`, as pullback commutes with `d`. For the second, the differential of the
+  time change sends `X x` to `(1 + dτ(X x)) X` at the image point, and
+  `1 + dτ(X) = (h + dh(X)) / h` since `τ = log h`.
 
 ## References
 
@@ -239,6 +253,13 @@ theorem sublevelTimeChangeDiffeomorph_apply_of_le
       (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
+/-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the restriction to `{f < c}` of the time
+change `z ↦ Φ (log (κ' (f z))) z` of `M`. -/
+theorem coe_sublevelTimeChangeDiffeomorph :
+    ⇑(hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) =
+      (fun z ↦ hW.flow (Real.log (deriv κ (f z))) z) ∘ Subtype.val :=
+  funext (hW.sublevelTimeChangeDiffeomorph_apply hκ hκl hmono hκc hcrit)
+
 end Diffeomorph
 
 include hW hκ hκl hmono in
@@ -257,6 +278,127 @@ theorem mpullback_flow_log_deriv_comp_apply {x : M} (hx : f x < c) :
     (hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hx),
     Real.exp_log (zero_lt_one.trans_le (one_le_deriv_of_monotoneOn_deriv
       (hκ.differentiableOn (by simp)) hκl hmono hx))]
+
+/-! ### The time change carries the rescaled data on `{f < c}` to `(ω, X)` -/
+
+section Rescaled
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- **The time change pulls `ω` back to the rescaled form.** Let `σ`, `Y` and `h` be the
+restrictions to `O_c = {f < c}` of `ω`, of `X` and of `κ' ∘ f`. Then the diffeomorphism
+`sublevelTimeChangeDiffeomorph : O_c → M` pulls `ω` back to the rescaled form `d(h ι_Y σ)`
+(`SymplecticGeometry.rescaledForm σ Y h`). -/
+theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
+    {σ : SmoothTwoForm 𝓘(ℝ, E) (hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c)}
+    (hσ : σ.val = mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val ω.val)
+    {Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E)
+      (M := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c)⟯}
+    (hY : ∀ x, Y x = X x)
+    {h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c; ℝ⟯}
+    (hh : ∀ x, h x = deriv κ (f x)) :
+    mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) ω.val =
+      (rescaledForm σ Y h).val := by
+  have hα : IsSmoothForm 𝓘(ℝ, E) (⊤ : ℕ∞) (RoughForm.interior X ω.val) :=
+    (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
+  -- The time change pulls `λ = ι_X ω` back to `h • ι_Y σ`.
+  have hlam : mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit)
+      (RoughForm.interior X ω.val) = fun x ↦ h x • RoughForm.interior Y σ.val x := by
+    funext x
+    have hd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E)
+        (fun z ↦ hW.flow (Real.log (deriv κ (f z))) z) x := by
+      refine Manifold.mdifferentiableAt_comp_subtype_val_iff.1 ?_
+      rw [← coe_sublevelTimeChangeDiffeomorph]
+      exact ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff x
+        ).mdifferentiableAt (by simp)
+    -- `Y` is `Subtype.val`-related to `X`, so `ι_Y σ` is the restriction of `ι_X ω`.
+    have hYX (y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val y (Y y) = X y := by
+      rw [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
+        Manifold.tangentSpaceOpenEquiv_apply, hY]
+    rw [coe_sublevelTimeChangeDiffeomorph, mpullback_comp_at
+        (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero) hd,
+      mpullback_subtype_val_apply, mpullback_flow_log_deriv_comp_apply hW hκ hκl hmono
+        ((Continuous.mem_sublevelOpens _).1 x.property), hh, hσ,
+      ← mpullback_interior Subtype.val (⇑Y) X ω.val hYX, mpullback_subtype_val_apply]
+    -- The two sides differ only in how the fibre at `x` is written, as a fibre over `O_c` or
+    -- over `M`; both are the same space of covectors.
+    rfl
+  rw [coe_rescaledForm, ← hlam]
+  conv_lhs => rw [← hW.mextDeriv_interior]
+  funext x
+  exact mpullback_mextDeriv_at
+    ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff.contMDiffAt.of_le
+      (by simp)) (hα.contMDiff.contMDiffAt.of_le (by simp))
+
+/-- **The time change pulls `X` back to the rescaled field.** Let `Y` and `h` be the restrictions
+to `O_c = {f < c}` of `X` and of `κ' ∘ f`. Then the diffeomorphism
+`sublevelTimeChangeDiffeomorph : O_c → M` pulls `X` back to the rescaled field
+`(h / (h + dh(Y))) Y` (`SymplecticGeometry.rescaledField Y h`). -/
+theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
+    {Y : (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) →
+      TangentSpace 𝓘(ℝ, E) x}
+    (hY : ∀ x, Y x = X x)
+    {h : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c → ℝ}
+    (hh : ∀ x, h x = deriv κ (f x)) :
+    VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
+        (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) X =
+      rescaledField Y h := by
+  funext x
+  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
+  -- `g = κ' ∘ f` is differentiable at `x`, and `1 ≤ g x`.
+  have hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ deriv κ (f z)) x :=
+    (((hκ.deriv_of_isOpen isOpen_Iio (by simp)).contMDiffOn.comp
+      hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hz ↦ hz).contMDiffAt
+        ((isOpen_lt hW.isGeneralizedMorse.contMDiff.continuous continuous_const).mem_nhds
+          hxc)).mdifferentiableAt (by simp)
+  have hg1 : 1 ≤ deriv κ (f x) :=
+    one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono hxc
+  -- `dh(Y) = dg(X)` at `x`, and `dτ = g⁻¹ dg` for `τ = log ∘ g`.
+  have hdh : mvfderiv 𝓘(ℝ, E) h x (Y x) =
+      mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
+    rw [show h = (fun z ↦ deriv κ (f z)) ∘ Subtype.val from funext hh,
+      Manifold.mvfderiv_comp_subtype_val]
+    exact congrArg _ (hY x)
+  have hdτ : mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) =
+      (deriv κ (f x))⁻¹ * mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
+    rw [← Function.comp_def Real.log, mvfderiv_scalar_comp hg
+      (Real.differentiableAt_log (by linarith)), Real.deriv_log, smul_apply, smul_eq_mul]
+  -- The factor of the rescaled field times `1 + dτ(X)` is `1`.
+  have ha : h x / (h x + mvfderiv 𝓘(ℝ, E) h x (Y x)) *
+      (1 + mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x)) = 1 := by
+    have hpos := hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc
+    rw [hdτ] at hpos ⊢
+    rw [hdh, hh]
+    have : 0 < deriv κ (f x) + mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
+      have := mul_pos (zero_lt_one.trans_le hg1) hpos
+      rwa [mul_add, mul_one, ← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul] at this
+    field_simp
+  rw [VectorField.mpullback_apply_eq_iff
+    (((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).isLocalDiffeomorph x
+      ).isInvertible_mfderiv (by simp)), rescaledField_apply]
+  generalize h x / (h x + mvfderiv 𝓘(ℝ, E) h x (Y x)) = a at ha
+  have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
+    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
+  have hdom := hW.isCompleteVectorField.mem_flowDomain (Real.log (deriv κ (f x))) x
+  rw [coe_sublevelTimeChangeDiffeomorph, Manifold.mfderiv_comp_subtype_val_apply,
+    Function.comp_apply, ← hW.flowOf_eq_flow]
+  -- `dτ(a X) X + a X = a (1 + dτ(X)) X = X`, which the flow carries to `X`.
+  have hX : mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (a • X x) • X x + a • X x =
+      X x := by
+    rw [map_smul, smul_eq_mul, ← add_smul]
+    conv_rhs => rw [← one_smul ℝ (X x)]
+    congr 1
+    linear_combination ha
+  calc mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ flowOf X (Real.log (deriv κ (f z))) z) x (a • Y x)
+      _ = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ flowOf X (Real.log (deriv κ (f z))) z) x
+          (a • X x) := congrArg _ (congrArg (a • ·) (hY x))
+      _ = X (flowOf X (Real.log (deriv κ (f x))) x) := by
+        rw [mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply hv hτ hdom, hX,
+          mfderiv_flowOf_apply_self hv hdom]
+
+end Rescaled
 
 end IsWeinsteinStructure
 
