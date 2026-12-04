@@ -205,7 +205,7 @@ theorem mem_of_forall_flow_apply_mem
     (hstable : ∀ q ∈ criticalPoints 𝓘(ℝ, E) g ∩ K, Ψ.stableSet q ⊆ O) {x : M}
     (hx : ∀ t, 0 ≤ t → Φ t x ∈ K) : x ∈ O := by
   obtain ⟨q, hq, hxq⟩ := exists_mem_stableSet_of_forall_flow_apply_mem hΦ hK hg hY hfin hx
-  exact hstable q hq (Flow.mem_stableSet_of_eventuallyEq hX hΦ hΨ hO hYX (hcritO hq)
+  exact hstable q hq (Flow.mem_stableSet_of_eventuallyEq hX (hΦ x) hΨ hO hYX (hcritO hq)
     (hstable q hq) hxq hx)
 
 /-- **The backward flow eventually pushes `K` into `O`.** In the setting of

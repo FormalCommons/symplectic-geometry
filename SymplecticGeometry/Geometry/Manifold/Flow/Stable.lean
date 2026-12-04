@@ -161,18 +161,20 @@ theorem _root_.IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq
     simpa using (hall (self_mem_Ici : -t₁ ∈ Ici (-t₁))).symm
   exact hx ▸ (apply_mem_stableSet_iff Ψ (-t₁)).2 hyΨ
 
-/-- **Stable sets of flows of fields that agree near part of an open set.** Let `Φ` and `Ψ` be
-flows whose orbits are integral curves of vector fields `Y` and `X`, with `X` of class `C¹`. Let
-`O` be an open set containing `q` and the stable set of `q` for `Ψ`, and `K` a set such that
-`Y = X` near each point of `O ∩ K`. Then each point `x` of the stable set of `q` for `Φ` whose
-forward `Φ`-orbit stays in `K` lies in the stable set of `q` for `Ψ`. -/
+/-- **Stable sets of flows of fields that agree near part of an open set.** Let `Ψ` be a flow
+whose orbits are integral curves of a vector field `X` of class `C¹`, and `Φ` a flow whose orbit
+through `x` is an integral curve of a vector field `Y`. Let `O` be an open set containing `q` and
+the stable set of `q` for `Ψ`, and `K` a set such that `Y = X` near each point of `O ∩ K`. If `x`
+lies in the stable set of `q` for `Φ` and its forward `Φ`-orbit stays in `K`, then `x` lies in
+the stable set of `q` for `Ψ`. -/
 theorem mem_stableSet_of_eventuallyEq
     (hX : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
-    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y) (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
+    {x : M} (hΦ : IsMIntegralCurve (fun t ↦ Φ t x) Y)
+    (hΨ : ∀ x, IsMIntegralCurve (fun t ↦ Ψ t x) X)
     {O K : Set M} (hO : IsOpen O) (hYX : ∀ x ∈ O ∩ K, Y =ᶠ[𝓝 x] X) {q : M} (hq : q ∈ O)
-    (hΨq : Ψ.stableSet q ⊆ O) {x : M} (hx : x ∈ Φ.stableSet q) (hxK : ∀ t, 0 ≤ t → Φ t x ∈ K) :
+    (hΨq : Ψ.stableSet q ⊆ O) (hx : x ∈ Φ.stableSet q) (hxK : ∀ t, 0 ≤ t → Φ t x ∈ K) :
     x ∈ Ψ.stableSet q := by
-  simpa only [map_zero_apply] using (hΦ x).apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hYX
+  simpa only [map_zero_apply] using hΦ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hYX
     hq hΨq (mem_stableSet.1 hx) hxK
 
 end Flow
