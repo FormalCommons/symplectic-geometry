@@ -27,7 +27,9 @@ For a partial diffeomorphism `Φ` into a normed space `E` and a chart of a manif
 determinant on their sources. Smoothness is Tau Ceti's
 `OpenPartialHomeomorph.contDiffOn_symm_trans_of_contMDiffOn`, and the determinants are Tau
 Ceti's `TauCeti.det_fderiv_symm_trans_ne_zero`, since `Φ` lies in the maximal atlas of the
-manifold.
+manifold. For a partial diffeomorphism `Φ` from a normed space to such a manifold, `Φ` followed
+by a chart is smooth on its source and its inverse on its target, by Tau Ceti's
+`OpenPartialHomeomorph.contDiffOn_symm_trans_and_symm_of_contMDiffOn`.
 
 For a partial diffeomorphism `Φ` from a manifold into a normed space, the derivative of
 `g ∘ Φ.symm` is the differential of `g` composed with that of `Φ.symm`, for any `g` into a normed
@@ -91,6 +93,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   `PartialDiffeomorph.det_fderiv_symm_trans_chartAt_ne_zero` and
   `PartialDiffeomorph.det_fderiv_chartAt_symm_trans_ne_zero`: the transitions between `Φ` and a
   chart are smooth, with derivatives of nonzero determinant.
+* `PartialDiffeomorph.contDiffOn_trans_chartAt`: for `Φ` from a normed space, `Φ` followed by a
+  chart is smooth on its source, and its inverse on its target.
 * `PartialDiffeomorph.isInvertible_fderiv_extChartAt_comp_comp`: for `Φ` from a normed space, the
   reading of `Φ` in a chart of the target, after a linear equivalence, has invertible derivative.
 * `PartialDiffeomorph.contDiffOn_symm_trans`, `PartialDiffeomorph.differentiableAt_symm_trans`
@@ -336,6 +340,20 @@ theorem contDiffOn_chartAt_symm_trans (Φ : PartialDiffeomorph 𝓘(𝕜, E) �
       ((chartAt E x).symm ≫ₕ Φ.toOpenPartialHomeomorph).source :=
   OpenPartialHomeomorph.contDiffOn_symm_trans_of_contMDiffOn
     Φ.contMDiffOn (contMDiffOn_chart_symm (x := x))
+
+/-- For a `C^n` partial diffeomorphism `Φ` from a normed space `F` to `M'` and `y : M'`, the
+map `Φ` followed by the chart of `M'` at `y` is `C^n` on its source, and its inverse on its
+target. -/
+theorem contDiffOn_trans_chartAt {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (Φ : PartialDiffeomorph 𝓘(𝕜, F) 𝓘(𝕜, E) F M' n) (y : M') :
+    ContDiffOn 𝕜 n (Φ.toOpenPartialHomeomorph ≫ₕ chartAt E y)
+        (Φ.toOpenPartialHomeomorph ≫ₕ chartAt E y).source ∧
+      ContDiffOn 𝕜 n (Φ.toOpenPartialHomeomorph ≫ₕ chartAt E y).symm
+        (Φ.toOpenPartialHomeomorph ≫ₕ chartAt E y).target := by
+  have h := Φ.toOpenPartialHomeomorph.symm.contDiffOn_symm_trans_and_symm_of_contMDiffOn
+    (ψ₂ := chartAt E y) Φ.symm.contMDiffOn Φ.contMDiffOn contMDiffOn_chart
+    contMDiffOn_chart_symm
+  rwa [OpenPartialHomeomorph.symm_symm] at h
 
 /-- For a `C^n` partial diffeomorphism `Φ` from `M'` into `E`, `n ≠ 0`, and `x : M'`, the
 derivative of the transition `chartAt E x ∘ Φ⁻¹` has nonzero determinant on its source. -/
