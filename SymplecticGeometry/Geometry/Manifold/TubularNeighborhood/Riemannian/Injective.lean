@@ -130,7 +130,7 @@ theorem exists_contMDiff_injective_normalBundle (f : SmoothEmbedding I J ∞ M N
   -- map sends this line to the image under `Ψ` of the reparametrized line `t ↦ s t • v`, with
   -- `s' 0 = r x`.
   have hΨ0 : MDifferentiableAt (I.prod 𝓘(ℝ, P)) J Ψ (zeroSection P ν x) :=
-    (Ψ.contMDiffAt (hzeroR x ▸ hRS _)).mdifferentiableAt (by simp)
+    Ψ.mdifferentiableAt (by simp) (hzeroR x ▸ hRS _)
   rw [normalFiberDeriv_apply_eq_mfderiv_smul f hn hdim ((hT _).mdifferentiableAt (by simp))]
   let line : ℝ → TotalSpace P ν := fun t ↦ ⟨x, t • v⟩
   have hl : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, P)) 1 line :=
