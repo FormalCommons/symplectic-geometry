@@ -29,7 +29,8 @@ sublevel sets `f ⁻¹' Iic c` once its range is bounded below
 This is the step that makes a proper function bounded below an exhaustion function, as in Tau
 Ceti's `TauCeti.IsMorse.finite_criticalPoints_inter_preimage_Iic`, from whose proof it is taken.
 It follows that a continuous function into a linear order that lies above a proper function
-bounded below is proper (`IsProperMap.of_le`), and so is its composition with a continuous map
+bounded below is proper (`IsProperMap.of_le`), as is one that lies above the minimum of two such
+maps (`IsProperMap.of_min_le`), and so is its composition with a continuous map
 that tends to infinity at infinity (`IsProperMap.comp_of_tendsto_atTop`); and that a proper map
 bounded below on a nonempty space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
 
@@ -114,6 +115,20 @@ theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsP
   obtain ⟨b, hb⟩ := hK.bddAbove
   exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
     fun x hx ↦ (hfg x).trans (hb hx)
+
+/-- A continuous function into a linear order with compact closed intervals that lies above the
+minimum of two proper functions bounded below is proper. -/
+theorem IsProperMap.of_min_le [CompactlyCoherentSpace α] {f g h : X → α} (hf : IsProperMap f)
+    (hfb : BddBelow (range f)) (hg : IsProperMap g) (hgb : BddBelow (range g))
+    (hh : Continuous h) (hle : ∀ x, min (f x) (g x) ≤ h x) : IsProperMap h := by
+  refine isProperMap_iff_isCompact_preimage.2 ⟨hh, fun K hK ↦ ?_⟩
+  rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
+  · simp
+  have : Nonempty α := ⟨k⟩
+  obtain ⟨b, hb⟩ := hK.bddAbove
+  exact ((hf.isCompact_preimage_Iic hfb b).union (hg.isCompact_preimage_Iic hgb b))
+    |>.of_isClosed_subset (hK.isClosed.preimage hh)
+    fun x hx ↦ min_le_iff.1 ((hle x).trans (hb hx))
 
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
 below, stays proper after composition with a continuous `h` that tends to infinity at infinity:
