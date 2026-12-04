@@ -19,6 +19,8 @@ Tau Ceti states the regularity of the differential applied to tangent vectors on
 bundle itself (`ContMDiffAt.contMDiffAt_mvfderiv_apply`), and the differentiable form for a
 vector field along the identity (`TauCeti.mdifferentiableAt_mvfderiv_apply`). The lemmas here
 compose the first with a map into the tangent bundle, as the proof of the second does.
+Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
+`ContMDiffAt.mvfderiv` (globally, `ContMDiff.mvfderiv`); use those in that case.
 
 ## Main results
 
@@ -32,7 +34,6 @@ compose the first with a map into the tangent bundle, as the proof of the second
 
 public section
 
-open Bundle
 open scoped ContDiff Manifold
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]

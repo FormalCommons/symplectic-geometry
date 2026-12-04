@@ -28,7 +28,6 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorp
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 
 /-!
 # Gradient-like vector fields
@@ -857,7 +856,7 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
   have hXX : ContinuousAt (fun y ↦ g.inner y (X y) (X y)) x :=
     g.toContinuousRiemannianMetric.continuousAt_inner (b := id) hX' hX'
   have hP : ContinuousAt (fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y)) x :=
-    hf.continuousAt_mvfderiv_apply (g := fun y ↦ y) hX le_rfl
+    (hf.mvfderiv hX le_rfl).continuousAt
   have hQ : ContinuousAt
       (fun y ↦ g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) x :=
     hXX.add (continuousAt_norm_sq_mgradient hf)
