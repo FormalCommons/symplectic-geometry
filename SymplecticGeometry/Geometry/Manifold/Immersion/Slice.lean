@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 
@@ -42,6 +43,18 @@ into a manifold with finite-dimensional model, every point of the image has an o
 neighbourhood carrying such a function
 (`Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`).
 
+More generally, for a family `Q : E → F →L[ℝ] F →L[ℝ] ℝ` of bilinear forms on the complement,
+consider the *normal quadratic* `g p = ½ Q (s p) (y p) (y p)`, with tangential coordinate
+`s p = (L⁻¹ (ψ p)).1` and normal coordinate `y p = (L⁻¹ (ψ p)).2`. It is `C^n` on the source of
+`ψ` when `Q` is `C^n`, and it vanishes at each `f y'` with `y'` in the source of `φ`. For
+`n ≥ 1`, such a point is critical as soon as `Q` is continuous at `s (f y')`. For `n ≥ 2`, if `Q`
+is `C²` at `s (f y')`, the critical Hessian there is the symmetrization of
+`(u, w) ↦ Q (s (f y')) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`, which is that form itself when
+`Q (s (f y'))` is symmetric. Since `y` vanishes at `f y'`, the derivative of `Q` along `s` drops
+out of the Hessian (`SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`). When `F` is an
+inner product space and `Q` is constantly twice the inner product, the normal quadratic is the
+squared normal coordinate.
+
 The set-level statement follows the proof of Tau Ceti's
 `TauCeti.exists_contMDiffOn_isSliceChart_of_isEmbedding_of_isImmersionAtOfComplement`, but
 concludes in the coordinates `h.equiv.symm (h.codChart.extend J p)` of `ψ`, with
@@ -68,6 +81,14 @@ on the chart are `TauCeti.mem_criticalPoints_norm_sq_of_eq_zero` and
   `Manifold.IsImmersionAtOfComplement.criticalHessian_norm_sq_snd_apply` and
   `Manifold.IsImmersionAtOfComplement.criticalHessian_norm_sq_snd_pos`: smoothness, critical
   points and the critical Hessian of the squared normal coordinate.
+* `Manifold.IsImmersionAtOfComplement.contMDiffOn_bilin_snd`,
+  `Manifold.IsImmersionAtOfComplement.bilin_snd_eq_zero`,
+  `Manifold.IsImmersionAtOfComplement.bilin_snd_eq_comp`,
+  `Manifold.IsImmersionAtOfComplement.hasFDerivAt_bilin_snd_coord`,
+  `Manifold.IsImmersionAtOfComplement.mem_criticalPoints_bilin_snd`,
+  `Manifold.IsImmersionAtOfComplement.criticalHessian_bilin_snd_apply` and
+  `Manifold.IsImmersionAtOfComplement.criticalHessian_bilin_snd_apply_of_symm`: the same for a
+  normal quadratic.
 * `Manifold.IsSmoothEmbedding.exists_contMDiffOn_criticalHessian_pos`: these facts, collected for
   a `C^n` embedding near a point of its image.
 
@@ -76,6 +97,8 @@ on the chart are `TauCeti.mem_criticalPoints_norm_sq_of_eq_zero` and
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
   Chapter 5 (slice charts of embedded submanifolds).
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Springer GTM 33 (1976), Chapter 1.
+* [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
+  AMS Colloquium Publications 59 (2012), proof of Lemma 8.7 (the normal quadratic).
 -/
 
 public section
@@ -221,6 +244,142 @@ theorem criticalHessian_norm_sq_snd_pos [J.Boundaryless] (hn : 2 ≤ n) {y : M}
   positivity
 
 end NormSq
+
+section NormalQuadratic
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
+  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ E'' G}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {n : WithTop ℕ∞} {f : M → N} {x : M} (h : IsImmersionAtOfComplement F I J n f x)
+  {Q : E → F →L[ℝ] F →L[ℝ] ℝ}
+include h
+
+/-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` of an immersion, `ψ`
+the extended codomain chart, `L = h.equiv` and `Q` a `C^n` family of bilinear forms on the
+complement, is `C^n` on the source of `ψ`. -/
+theorem contMDiffOn_bilin_snd (hQ : ContDiff ℝ n Q) :
+    ContMDiffOn J 𝓘(ℝ) n (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+      h.codChart.source :=
+  ((((hQ.comp (contDiff_fst.comp h.equiv.symm.contDiff)).clm_apply
+    (contDiff_snd.comp h.equiv.symm.contDiff)).clm_apply
+      (contDiff_snd.comp h.equiv.symm.contDiff)).div_const 2).contMDiff.comp_contMDiffOn
+    (h.codChart.contMDiffOn_extend h.codChart_mem_maximalAtlas)
+
+/-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` vanishes at the image
+`f y` of each point `y` of the domain chart's source. -/
+theorem bilin_snd_eq_zero {y : M} (hy : y ∈ h.domChart.source) :
+    Q (h.equiv.symm (h.codChart.extend J (f y))).1 (h.equiv.symm (h.codChart.extend J (f y))).2
+      (h.equiv.symm (h.codChart.extend J (f y))).2 / 2 = 0 := by
+  rw [h.equiv_symm_codChart_extend_apply hy]
+  simp
+
+/-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` is the composite of the
+extended codomain chart `ψ` with its coordinate expression
+`z ↦ (2⁻¹ • Q (L⁻¹ z).1) (L⁻¹ z).2 (L⁻¹ z).2`. -/
+theorem bilin_snd_eq_comp :
+    (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+      (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) =
+      (fun z ↦ ((2⁻¹ : ℝ) • Q (h.equiv.symm z).1) (h.equiv.symm z).2 (h.equiv.symm z).2) ∘
+        h.codChart.extend J := by
+  ext p
+  simp [div_eq_inv_mul]
+
+/-- For `y` in the domain chart's source and `Q` continuous at `s (f y)`, where
+`s p = (L⁻¹ (ψ p)).1`, the coordinate expression `z ↦ (2⁻¹ • Q (L⁻¹ z).1) (L⁻¹ z).2 (L⁻¹ z).2`
+of a normal quadratic has derivative `0` at `ψ (f y)`. -/
+theorem hasFDerivAt_bilin_snd_coord {y : M} (hy : y ∈ h.domChart.source)
+    (hQ : ContinuousAt Q (h.equiv.symm (h.codChart.extend J (f y))).1) :
+    HasFDerivAt
+      (fun z ↦ ((2⁻¹ : ℝ) • Q (h.equiv.symm z).1) (h.equiv.symm z).2 (h.equiv.symm z).2)
+      (0 : E'' →L[ℝ] ℝ) (h.codChart.extend J (f y)) := by
+  have h0 : (h.equiv.symm (h.codChart.extend J (f y))).2 = 0 := by
+    rw [h.equiv_symm_codChart_extend_apply hy]
+  have hc : ContinuousAt (fun z ↦ (2⁻¹ : ℝ) • Q (h.equiv.symm z).1)
+      (h.codChart.extend J (f y)) :=
+    (hQ.comp (x := h.codChart.extend J (f y)) h.equiv.symm.continuous.continuousAt.fst).const_smul
+      (2⁻¹ : ℝ)
+  exact SymplecticGeometry.hasFDerivAt_bilin_zero_of_eq_zero hc
+    h.equiv.symm.continuous.continuousAt.snd h.equiv.symm.differentiableAt.snd h0 h0
+
+/-- For `n ≥ 1`, the image `f y` of a point `y` of the domain chart's source is a critical point
+of a normal quadratic `p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2`, `s p = (L⁻¹ (ψ p)).1`, if `Q`
+is continuous at `s (f y)`. -/
+theorem mem_criticalPoints_bilin_snd (hn : 1 ≤ n) {y : M} (hy : y ∈ h.domChart.source)
+    (hQ : ContinuousAt Q (h.equiv.symm (h.codChart.extend J (f y))).1) :
+    f y ∈ criticalPoints J (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+      (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) := by
+  have hψ := (h.codChart.contMDiffAt_extend h.codChart_mem_maximalAtlas
+    (h.source_subset_preimage_source hy)).mdifferentiableAt (ENat.one_le_iff_ne_zero_withTop.1 hn)
+  have hg := h.hasFDerivAt_bilin_snd_coord hy hQ
+  rw [h.bilin_snd_eq_comp, mem_criticalPoints_iff_mfderiv_eq_zero,
+    mfderiv_comp (f y) hg.differentiableAt.mdifferentiableAt hψ, mfderiv_eq_fderiv, hg.fderiv]
+  simp only [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_comp]
+
+/-- **The Hessian of a normal quadratic.** For `n ≥ 2`, `y` in the domain chart's source and `Q`
+a family of bilinear forms on the complement that is `C²` at `s (f y)`, the critical Hessian at
+`f y` of `p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2`, with `ψ` the extended codomain chart,
+`L = h.equiv` and `s p = (L⁻¹ (ψ p)).1`, is the symmetrization
+`½ (Q (s (f y)) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2 + Q (s (f y)) (L⁻¹ (dψ w)).2 (L⁻¹ (dψ u)).2)`. -/
+theorem criticalHessian_bilin_snd_apply [J.Boundaryless] (hn : 2 ≤ n) {y : M}
+    (hy : y ∈ h.domChart.source)
+    (hQ : ContDiffAt ℝ 2 Q (h.equiv.symm (h.codChart.extend J (f y))).1)
+    (u w : TangentSpace J (f y)) :
+    criticalHessian J (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+        (f y) u w =
+      (Q (h.equiv.symm (h.codChart.extend J (f y))).1
+          (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) u)).2
+          (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2 +
+        Q (h.equiv.symm (h.codChart.extend J (f y))).1
+          (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2
+          (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) u)).2) / 2 := by
+  have hc : ContDiffAt ℝ 2 (fun z ↦ (2⁻¹ : ℝ) • Q (h.equiv.symm z).1)
+      (h.codChart.extend J (f y)) :=
+    (hQ.comp (h.codChart.extend J (f y)) h.equiv.symm.contDiff.contDiffAt.fst).const_smul _
+  have hP : ContDiffAt ℝ 2 (fun z ↦ (h.equiv.symm z).2) (h.codChart.extend J (f y)) :=
+    h.equiv.symm.contDiff.contDiffAt.snd
+  have hg := h.hasFDerivAt_bilin_snd_coord hy hQ.continuousAt
+  have hcrit : h.codChart.extend J (f y) ∈ criticalPoints 𝓘(ℝ, E'')
+      (fun z ↦ ((2⁻¹ : ℝ) • Q (h.equiv.symm z).1) (h.equiv.symm z).2 (h.equiv.symm z).2) := by
+    rw [mem_criticalPoints_iff_fderiv_eq_zero]
+    exact hg.fderiv
+  have h0 : (h.equiv.symm (h.codChart.extend J (f y))).2 = 0 := by
+    rw [h.equiv_symm_codChart_extend_apply hy]
+  rw [h.bilin_snd_eq_comp, criticalHessian_comp_apply rfl
+      ((hc.clm_apply hP).clm_apply hP).contMDiffAt
+      ((h.codChart.contMDiffAt_extend h.codChart_mem_maximalAtlas
+        (h.source_subset_preimage_source hy)).of_le hn) hcrit, criticalHessian_modelSpace,
+]
+  refine (SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero hc hP hP h0 h0 _ _).trans ?_
+  rw [h.equiv.symm.hasFDerivAt.snd.fderiv]
+  simp only [smul_apply, ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearMap.coe_snd', smul_eq_mul]
+  simp only [Function.comp_def]
+  ring
+
+/-- **The Hessian of a normal quadratic, symmetric case.** If moreover `Q (s (f y))` is symmetric,
+`s p = (L⁻¹ (ψ p)).1`, then the critical Hessian at `f y` of
+`p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` is `Q (s (f y)) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`. -/
+theorem criticalHessian_bilin_snd_apply_of_symm [J.Boundaryless] (hn : 2 ≤ n) {y : M}
+    (hy : y ∈ h.domChart.source)
+    (hQ : ContDiffAt ℝ 2 Q (h.equiv.symm (h.codChart.extend J (f y))).1)
+    (hQs : ∀ a b, Q (h.equiv.symm (h.codChart.extend J (f y))).1 a b =
+      Q (h.equiv.symm (h.codChart.extend J (f y))).1 b a) (u w : TangentSpace J (f y)) :
+    criticalHessian J (fun p ↦ Q (h.equiv.symm (h.codChart.extend J p)).1
+        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+        (f y) u w =
+      Q (h.equiv.symm (h.codChart.extend J (f y))).1
+        (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) u)).2
+        (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2 := by
+  rw [h.criticalHessian_bilin_snd_apply hn hy hQ,
+    hQs (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2, add_self_div_two]
+
+end NormalQuadratic
 
 end Manifold.IsImmersionAtOfComplement
 
