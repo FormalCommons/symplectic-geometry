@@ -106,6 +106,8 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   continuous at `x₀`, takes the points near `x₀` into the base set of the preferred trivialization
   at its value at `x₀`; Tau Ceti's `Bundle.TotalSpace.eventually_proj_mem_baseSet_trivializationAt`
   is the case of the projection.
+* `ContinuousWithinAt.eventually_mem_baseSet_trivializationAt`: the same for a map continuous
+  within a set `s` at `x₀`, for the points of `s` near `x₀`.
 
 ## Implementation notes
 
@@ -483,6 +485,16 @@ theorem isOpen_of_forall_mem_iff_snd_mem {s : Set (TotalSpace F E)} {t : Set F}
     hpe, (h p.proj p hpe).1 hp⟩
 
 end FiberBundle
+
+open Bundle Filter Topology in
+/-- A map `f` into the base of a fibre bundle that is continuous within `s` at `x₀` takes every
+point of `s` near `x₀` into the base set of the preferred trivialization at `f x₀`. -/
+theorem ContinuousWithinAt.eventually_mem_baseSet_trivializationAt {X B : Type*} (F : Type*)
+    (E : B → Type*) [TopologicalSpace X] [TopologicalSpace B] [TopologicalSpace F]
+    [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
+    {f : X → B} {s : Set X} {x₀ : X} (hf : ContinuousWithinAt f s x₀) :
+    ∀ᶠ x in 𝓝[s] x₀, f x ∈ (trivializationAt F E (f x₀)).baseSet :=
+  hf (FiberBundle.eventually_mem_baseSet_trivializationAt F E (f x₀))
 
 open Bundle Filter Topology in
 /-- A map `f` into the base of a fibre bundle that is continuous at `x₀` takes every point near

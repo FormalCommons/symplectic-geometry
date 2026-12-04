@@ -39,6 +39,8 @@ statement, not a `Tames` statement: the form and the structure are over differen
 * `TauCeti.SmoothAlmostComplexStructure.invariant_prod`: the same for invariant pairs.
 * `TauCeti.SmoothAlmostComplexStructure.prod_ofComplexManifold_apply`: the product of the almost
   complex structures of two complex manifolds is multiplication by `i`.
+* `TauCeti.SmoothAlmostComplexStructure.prod_ofComplexManifold_apply_tangentSpace`: the same
+  for a tangent vector of `M × N`.
 * `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_prod_apply`: the almost complex
   structure of the product complex manifold agrees on tangent vectors with the product of the
   almost complex structures of the factors.
@@ -131,6 +133,16 @@ theorem prod_ofComplexManifold_apply (p : M × N) (v : E × F) :
     Manifold.tangentSpaceProdEquiv_apply p v
   rw [Manifold.tangentSpaceProdEquiv_symm_apply, h]
   exact Prod.ext (ofComplexManifold_apply p.1 v.1) (ofComplexManifold_apply p.2 v.2)
+
+/-- On a tangent vector `v` at `p` of `M × N`, the product of the almost complex structures of
+`M` and `N` is multiplication by `i`, the tangent space being `E × F`. -/
+-- Not `@[simp]`: the right side is a vector of `E × F`, not of the tangent space, as for
+-- `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace`.
+theorem prod_ofComplexManifold_apply_tangentSpace (p : M × N)
+    (v : TangentSpace (𝓘(ℝ, E).prod 𝓘(ℝ, F)) p) :
+    (ofComplexManifold E M).prod (ofComplexManifold F N) p v =
+      Complex.I • (show E × F from v) :=
+  prod_ofComplexManifold_apply p v
 
 attribute [local instance] chartedSpaceProd isManifold_chartedSpaceProd
 

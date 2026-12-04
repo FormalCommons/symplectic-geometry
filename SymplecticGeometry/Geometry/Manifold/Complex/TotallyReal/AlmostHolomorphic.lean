@@ -10,6 +10,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
@@ -35,6 +36,8 @@ vanishes, and builds an almost holomorphic complexification of a map `ψ : ℝ�
 derivative at a point has a maximal totally real image, with an almost holomorphic extension
 through it of a function on `ℝⁿ`. The Euclidean bounds that the comparison rests on are
 in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean`.
+It also reads a bound on `∂̄` by a power of such a function on a complex manifold, through a map
+into a chart, as a bound by a power of the imaginary coordinate.
 
 ## Main results
 
@@ -63,11 +66,23 @@ in `SymplecticGeometry/Analysis/Calculus/IteratedFDeriv/ImaginaryCoordinate.lean
   (Tau Ceti's `TauCeti.criticalHessian_comp_apply`), and `dΨ` sends no nonzero imaginary vector
   into `L`. The Euclidean bound it reduces to is
   `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`.
-* `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`: the two results above, carried to a
-  complex manifold `M` with a continuous Riemannian metric `g`. For `φ : ℝⁿ → M` smooth near `x₀`
-  with maximal totally real tangent image at `x₀`, `f : ℝⁿ → ℂ` smooth, and `ρ₀ ≥ 0` vanishing
-  along `φ` with critical Hessian at `φ x₀` positive off the tangent image of `φ`, there is
-  `F : M → ℂ`, smooth near `φ x₀`, with `F ∘ φ = f` near `x₀` and
+* `SymplecticGeometry.exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le`: on a complex
+  manifold with a continuous Riemannian metric `g`, a bound
+  `‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `p` read through a map `Ψ : ℂⁿ → E` into the
+  extended chart `χ` at `p`, `C²` at a real point `z₀` where it meets `χ p`, with
+  `ρ₀ ∘ χ.symm ∘ Ψ` zero at the real points and `∂̄ Ψ = O(‖y‖ ^ N)`: for `k ≤ N`,
+  `∂̄ (D ∘ χ.symm ∘ Ψ) = O(‖y‖ ^ k)` near `z₀`. The square of `‖∂̄ (D ∘ χ.symm)‖` is
+  `O(ρ₀ ^ k)` near `χ p`, by the chart reading in `Complex/Dbar/Basic.lean`,
+  `exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunction_le`,
+  and `ρ₀ ∘ χ.symm ∘ Ψ ≤ A ‖y‖ ^ 2`, by
+  `SymplecticGeometry.exists_le_mul_norm_sq_of_nonneg_of_eq_zero`; the weighted bound
+  `TauCeti.exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le`, with the
+  weight `‖y‖`, then applies to `D ∘ χ.symm` and `Ψ`.
+* `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`: the first two results above,
+  carried to a complex manifold `M` with a continuous Riemannian metric `g`. For `φ : ℝⁿ → M`
+  smooth near `x₀` with maximal totally real tangent image at `x₀`, `f : ℝⁿ → ℂ` smooth, and
+  `ρ₀ ≥ 0` vanishing along `φ` with critical Hessian at `φ x₀` positive off the tangent image
+  of `φ`, there is `F : M → ℂ`, smooth near `φ x₀`, with `F ∘ φ = f` near `x₀` and
   `‖∂̄ F x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g x v v` near `φ x₀`, `∂̄` being Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction`. The map `φ` is read in the holomorphic
   chart at `φ x₀` followed by a complex-linear isomorphism `L : E ≃ ℂⁿ`, where its total reality
@@ -257,6 +272,88 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   simpa using (congrArg Prod.snd (e.symm.injective (hinj hu))).symm
 
 end Manifold
+
+section Dbar
+
+open Bundle Filter Set SmoothAlmostComplexStructure
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ M]
+
+/-- **A `∂̄` bound by `ρ₀`, read through a complexification as a bound in the imaginary
+coordinate.** Let `M` be a complex manifold modelled on a finite-dimensional `E`, with a continuous
+Riemannian metric `g`, let `χ` be the extended chart at `p`, and let `k ≤ N`. Let `ρ₀ : M → ℝ` be
+`C²` at `p` and nonnegative near `p`, and `D : M → F` be `C¹` at `p`, with
+`‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g_x(v, v)` for `x` near `p`, `∂̄` being `dbarFunction` for the
+almost complex structure of `M`. Let `Ψ : ℂⁿ → E` be `C²` at a real point `z₀` with
+`Ψ z₀ = χ p`, such that `ρ₀ (χ.symm (Ψ z)) = 0` at the real points `z` near `z₀`, and
+`‖∂̄ Ψ z‖ ≤ C₁ * ‖y‖ ^ N` for `z = x + i y` near `z₀`. Then there is `C'` with
+`‖∂̄ (D ∘ χ.symm ∘ Ψ) z‖ ≤ C' * ‖y‖ ^ k` for `z` near `z₀`. -/
+theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {p : M} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {D : M → F} {ρ₀ : M → ℝ}
+    {k N : ℕ} (hkN : k ≤ N) {C C₁ : ℝ}
+    (hD : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 D p) (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ₀ p)
+    (hρ0 : ∀ᶠ x in 𝓝 p, 0 ≤ ρ₀ x)
+    (hDbar : ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v)
+    {Ψ : EuclideanSpace ℂ ι' → E} {z₀ : EuclideanSpace ℂ ι'}
+    (hΨz₀ : Ψ z₀ = extChartAt 𝓘(ℝ, E) p p) (hΨ : ContDiffAt ℝ 2 Ψ z₀)
+    (hz₀ : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
+    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι' z).2 = 0 →
+      ρ₀ ((extChartAt 𝓘(ℝ, E) p).symm (Ψ z)) = 0)
+    (hΨbar : ∀ᶠ z in 𝓝 z₀,
+      ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N) :
+    ∃ C', ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv (D ∘ (extChartAt 𝓘(ℝ, E) p).symm ∘ Ψ) z‖ ≤
+      C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ k := by
+  set e := complexEuclideanEquivRealProd ι'
+  set χ := extChartAt 𝓘(ℝ, E) p
+  set u₀ := χ p
+  have hχs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ χ.symm u₀ :=
+    (contMDiffOn_extChartAt_symm p).contMDiffAt
+      ((isOpen_extChartAt_target p).mem_nhds (mem_extChartAt_target p))
+  have hχu₀ : χ.symm u₀ = p := extChartAt_to_inv p
+  have hΨt : Tendsto Ψ (𝓝 z₀) (𝓝 u₀) := by
+    have h := hΨ.continuousAt.tendsto; rwa [hΨz₀] at h
+  -- `D` and `ρ₀` read in the chart, and the bound on `∂̄ (D ∘ χ.symm)` by `ρ₀`.
+  have hD' : ContDiffAt ℝ 1 (D ∘ χ.symm) u₀ :=
+    contMDiffAt_iff_contDiffAt.1 ((hχu₀ ▸ hD).comp u₀ (hχs.of_le (by simp)))
+  have hρ' : ContDiffAt ℝ 2 (ρ₀ ∘ χ.symm ∘ Ψ) z₀ := by
+    have h := contMDiffAt_iff_contDiffAt.1 ((hχu₀ ▸ hρ).comp u₀ (hχs.of_le (by simp)))
+    exact (hΨz₀ ▸ h).comp (g := ρ₀ ∘ χ.symm) z₀ hΨ
+  obtain ⟨K, hK⟩ := exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunction_le g
+    (((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hD).mono fun _ h ↦
+      h.mdifferentiableAt one_ne_zero) hρ0 hDbar
+  -- `ρ₀ ∘ χ.symm ∘ Ψ` is at most `A ‖y‖ ^ 2` near `z₀`.
+  have hρ0' : ∀ᶠ z in 𝓝 z₀, 0 ≤ ρ₀ (χ.symm (Ψ z)) :=
+    hΨt.eventually (hχs.continuousAt.eventually (by rw [hχu₀]; exact hρ0))
+  obtain ⟨S, hSs, hSo, hz₀S⟩ := _root_.mem_nhds_iff.1
+    ((hρ'.eventually (by simp)).and (hρ0'.and hre))
+  obtain ⟨U, hU, A, hA⟩ := exists_le_mul_norm_sq_of_nonneg_of_eq_zero (r := ρ₀ ∘ χ.symm ∘ Ψ) hSo
+    (fun z hz ↦ (hSs hz).1.contDiffWithinAt) (fun z hz ↦ (hSs hz).2.1)
+    (fun z hz ↦ (hSs hz).2.2) (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
+    (by simpa using hz₀)
+  rw [nhdsSet_singleton] at hU
+  -- So `‖∂̄ (D ∘ χ.symm) (Ψ z)‖ ≤ √(K A ^ k) ‖y‖ ^ k`, and the weighted bound concludes.
+  set A' := max A 0
+  set K' := Real.sqrt (max K 0 * A' ^ k)
+  rw [← Function.comp_assoc]
+  refine exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le (a := K') hkN
+    (hΨz₀ ▸ hD') (hΨ.of_le (by norm_num)) (e.continuous.snd.norm).continuousAt
+    (.of_forall fun _ ↦ norm_nonneg _) ?_ hΨbar
+  filter_upwards [hU, hρ0', hΨt.eventually hK] with z hzU hρu hzK
+  set t := ‖(e z).2‖
+  have : 0 ≤ ρ₀ (χ.symm (Ψ z)) ^ k := pow_nonneg hρu k
+  have hρA : ρ₀ (χ.symm (Ψ z)) ≤ A' * t ^ 2 :=
+    (hA z hzU).trans (by gcongr; exact le_max_left _ _)
+  rw [show K' * t ^ k = Real.sqrt (max K 0 * (A' * t ^ 2) ^ k) by
+    rw [mul_pow, ← pow_mul, mul_comm 2 k, pow_mul, ← mul_assoc, Real.sqrt_mul (by positivity),
+      Real.sqrt_sq (by positivity)]]
+  refine Real.le_sqrt_of_sq_le (hzK.trans ?_)
+  gcongr
+  exact le_max_left _ _
+
+end Dbar
 
 section Extension
 

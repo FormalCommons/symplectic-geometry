@@ -209,9 +209,7 @@ theorem realFirstChernClass_eq_map_of_equivariant {Q : B' → Type*}
   let : ContMDiffHermitianMetric IB ∞ F V := ⟨g, hI⟩
   exact realFirstChernClass_map hf (contMDiff_normalizedFrameMap hσ hσ₀)
     (normalizedFrameMap_op_smul (fun z ↦ z) hσ₀ hσz)
-    (by
-      rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.coe_projContMDiffMap]
-      exact proj_comp_normalizedFrameMap f σ)
+    (proj_comp_normalizedFrameMap f σ)
 
 open scoped ContMDiffHermitianMetric in
 /-- **A complex-linear isomorphism of Hermitian line bundles over a smooth map pulls back the real

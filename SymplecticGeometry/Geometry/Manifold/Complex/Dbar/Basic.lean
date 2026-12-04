@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
 
 /-!
@@ -29,6 +30,9 @@ pseudoholomorphic from `i` to `J`.
 The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` at a point `a` where
 `∂_J f` (`delFunction`) vanishes, for a Riemannian metric on `M` that gives the operator norms.
 
+On a complex manifold `M`, with its own almost complex structure, it reads a bound on `∂bar f`
+by a function in an extended chart of `M`, for the norms of a continuous Riemannian metric.
+
 ## Main results
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
@@ -42,6 +46,18 @@ The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f 
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
   counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
   the holomorphic map goes the other way.
+* `SmoothAlmostComplexStructure.norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le`: for `g`
+  holomorphic from a complex normed space into a complex manifold `M` with a Riemannian metric,
+  with `‖dg z w‖ ≤ b * ‖w‖`, `‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖∂bar f (g z)‖ * b`. It is Tau
+  Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, which writes the left
+  side through `∂bar f` on the image of `dg z`, read with operator norms.
+* `exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunction_le`, in the same
+  namespace: on a complex manifold with a continuous Riemannian metric `g`, a bound
+  `‖∂bar D (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `p`, with `D` differentiable and `ρ₀ ≥ 0`,
+  gives `‖∂bar (D ∘ χ.symm)‖ ^ 2 ≤ K * ρ₀ ^ k` near `χ p` in the extended chart `χ` at `p`.
+  The inverse chart is holomorphic, so the previous bound applies to it, and its differential
+  is bounded for `g` on a compact ball
+  (`PartialDiffeomorph.exists_mul_norm_le_norm_mfderiv_symm_le`).
 
 ## References
 
@@ -114,6 +130,104 @@ theorem dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt {h : M �
   exact dbarFunction_ofComplexManifold_self_apply G (h x) _
 
 end ComplexManifold
+
+section Chart
+
+open Filter Set
+open scoped Topology TauCeti.ComplexManifold
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSpace M]
+  [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] {F : Type*}
+  [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- Let `g` be holomorphic at `z`, from a complex normed space into a complex manifold `M`, and
+`f` real differentiable at `g z`. If `‖dg z w‖ ≤ b * ‖w‖` for every `w`, then the conjugate
+Wirtinger derivative of `f ∘ g` at `z` is at most `‖∂bar f (g z)‖ * b`, the norms on the tangent
+spaces of `M` being those of a Riemannian metric. -/
+theorem norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] {g : E' → M} {z : E'} {f : M → F}
+    (hg : MDifferentiableAt 𝓘(ℂ, E') 𝓘(ℂ, E) g z)
+    (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) f (g z)) {b : ℝ} (hb : 0 ≤ b)
+    (hgb : ∀ w : E', ‖mfderiv 𝓘(ℝ, E') 𝓘(ℝ, E) g z w‖ ≤ b * ‖w‖) :
+    ‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖(ofComplexManifold E M).dbarFunction f (g z)‖ * b := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_
+  rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hg hf, mul_assoc]
+  exact ((ofComplexManifold E M).dbarFunction f (g z)).le_opNorm_of_le (hgb w)
+
+variable [FiniteDimensional ℂ E]
+
+/-- **A `∂bar` bound by a function, read in a chart.** Let `M` be a complex manifold modelled on
+a finite-dimensional `E`, with a continuous Riemannian metric `g`, and let `χ` be the extended
+chart at `p`. If `D` is differentiable and `ρ₀ ≥ 0` near `p`, and
+`‖∂bar D (v)‖ ^ 2 ≤ C * ρ₀ x ^ k * g_x(v, v)` for `x` near `p`, `∂bar` being `dbarFunction` for
+the almost complex structure of `M`, then there is `K` with
+`‖∂bar (D ∘ χ.symm) u‖ ^ 2 ≤ K * ρ₀ (χ.symm u) ^ k` for `u` near `χ p`. -/
+theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunction_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {p : M} {D : M → F} {ρ₀ : M → ℝ} {k : ℕ} {C : ℝ}
+    (hD : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D x)
+    (hρ0 : ∀ᶠ x in 𝓝 p, 0 ≤ ρ₀ x)
+    (hDbar : ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v) :
+    ∃ K, ∀ᶠ u in 𝓝 (extChartAt 𝓘(ℝ, E) p p),
+      ‖conjWirtingerDeriv (D ∘ (extChartAt 𝓘(ℝ, E) p).symm) u‖ ^ 2 ≤
+        K * ρ₀ ((extChartAt 𝓘(ℝ, E) p).symm u) ^ k := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set χ := extChartAt 𝓘(ℝ, E) p
+  set u₀ := χ p
+  have hu₀ : u₀ ∈ χ.target := mem_extChartAt_target p
+  have hχc : ContinuousAt χ.symm u₀ :=
+    ((contMDiffOn_extChartAt_symm (n := ∞) p).contMDiffAt
+      ((isOpen_extChartAt_target p).mem_nhds hu₀)).continuousAt
+  -- A compact ball around `u₀` in the chart target, over which the hypotheses hold.
+  have hev : ∀ᶠ u in 𝓝 u₀, u ∈ χ.target ∧ MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D (χ.symm u) ∧
+      0 ≤ ρ₀ (χ.symm u) ∧
+      ∀ v : TangentSpace 𝓘(ℝ, E) (χ.symm u),
+        ‖(ofComplexManifold E M).dbarFunction D (χ.symm u) v‖ ^ 2 ≤
+          C * ρ₀ (χ.symm u) ^ k * g.inner (χ.symm u) v v :=
+    ((isOpen_extChartAt_target p).eventually_mem hu₀).and
+      (hχc.eventually (by rw [extChartAt_to_inv p]; exact hD.and (hρ0.and hDbar)))
+  obtain ⟨r, hr, hrB⟩ := Metric.eventually_nhds_iff_ball.1 hev
+  set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
+  have hBψ : Metric.closedBall u₀ (r / 2) ⊆ ψ.target := fun u hu ↦ by
+    rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target p).interior_eq]
+    exact (hrB u (Metric.closedBall_subset_ball (by linarith) hu)).1
+  -- `dχ⁻¹` is bounded by `B₁` on the ball, for the norm of `g`.
+  obtain ⟨_, B₁, _, hB₁⟩ := ψ.exists_mul_norm_le_norm_mfderiv_symm_le (by simp)
+    (isCompact_closedBall u₀ (r / 2)) hBψ
+  have hψs : ⇑ψ.symm = χ.symm := funext (extChartPartialDiffeomorph_symm_apply 𝓘(ℝ, E) ∞ p)
+  rw [hψs] at hB₁
+  set Cp := max C 0
+  set B₁' := max B₁ 0
+  -- The norm of `g` on a tangent space is the square root of `g.inner`.
+  have hgn : ∀ x : M, ∀ v : TangentSpace 𝓘(ℝ, E) x, g.inner x v v = ‖v‖ ^ 2 :=
+    fun _ v ↦ real_inner_self_eq_norm_sq v
+  refine ⟨Cp * B₁' ^ 2, ?_⟩
+  filter_upwards [Metric.ball_mem_nhds u₀ (half_pos hr)] with u hu
+  have hu' := Metric.ball_subset_closedBall hu
+  obtain ⟨hut, hDd, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
+  -- `χ.symm` is holomorphic: `χ` is also the extended chart at `p` of the complex manifold.
+  have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ.symm u :=
+    (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := p) u hut).mdifferentiableAt
+      ((isOpen_extChartAt_target p).mem_nhds hut)
+  have : 0 ≤ ρ₀ (χ.symm u) ^ k := pow_nonneg hρu k
+  have hDn : ‖(ofComplexManifold E M).dbarFunction D (χ.symm u)‖ ≤
+      Real.sqrt (Cp * ρ₀ (χ.symm u) ^ k) := by
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+    rw [← Real.sqrt_sq (norm_nonneg v), ← Real.sqrt_mul (by positivity)]
+    refine Real.le_sqrt_of_sq_le ((hDu v).trans ?_)
+    rw [hgn]
+    gcongr
+    exact le_max_left _ _
+  calc _ ≤ (Real.sqrt (Cp * ρ₀ (χ.symm u) ^ k) * B₁') ^ 2 := by
+        gcongr
+        refine (norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le hχd hDd (le_max_right _ _)
+          fun w ↦ (hB₁ u hu' w).2.trans (by gcongr; exact le_max_left _ _)).trans ?_
+        gcongr
+    _ = _ := by rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
+
+end Chart
 
 end TauCeti.SmoothAlmostComplexStructure
 

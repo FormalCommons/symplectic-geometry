@@ -13750,14 +13750,14 @@ containing `ι '' closedBall 0 1`:
     `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
     nonpositive multiple of `v`, and neither is a positive multiple of
     it; so the same condition on `κ` covers these points. The rest of
-    `H γ`, and whether the band reaches points with `t₀ ≤ t`, is left to
-    #13875, which already asks whether `Ψ = e ∘ Ψst` holds on all of
-    `H γ` near the core.
+    `H γ` is covered by the signs of row 14d8g (*The chart before the
+    open set* below): the band does reach points with `t₀ ≤ t`.
     Row 19h therefore needs `W₀ ∪ W₁` inside the neighbourhood where the
     condition on `κ` holds, so `U`
-    must be chosen after `Φ`. That reordering is for #13875, whose form
-    of row 14f is to take over the two bounds and the level `c`
-    below. `η = 1 / 8` is fixed before everything else.
+    must be chosen after `Φ`. Row 14d20b (*The chart before the open
+    set* below) makes that reordering, and its form of row 14f takes
+    over the two bounds and the level `c` below. `η = 1 / 8` is fixed
+    before everything else.
   - *Step 7 of 14d20.* The convex combination there adds no error near
     the level `0`, so no third bound is needed. Off `Φ '' H γ`, `f`
     differs from `θ'` only on
@@ -13984,6 +13984,148 @@ points of `f` in 14d20: a critical point of `ψ = h ∘ f` is one of
 the note of the review of #6050 that 14e repeats steps 1–3. 14d and
 14e (#4960, #4962) keep their statements; 14d follows from 14f. 14e
 takes all it needs from 14f, as the entry of `Surround/Basic.lean` says.
+Refactor row 14d20b chooses `L`, `σ` and `Φ` before `U` and adds
+what 19h reads near the disc (*The chart before the open set* below).
+
+**The chart before the open set (rows 14d8g and 14d20b, #13875).**
+Route A of design issue 19h (#13809) rules out critical points of a
+smoothed maximum of `φ̂` and `A * ψ + c` on a band around the level
+`0` of the function `f` of 14d20. It has to show that the band misses
+the points where `df` is a nonpositive multiple of `dφ̂`, using a
+neighbourhood of the disc that depends on `φ̂` and `Φ` only. Then `U`
+is taken inside it. In 14d19, 14d20 and 14f `U` comes first, and `σ`,
+the frame and `Φ` are chosen after it. Here `Φ` comes first.
+
+- *`Ψ = e ∘ Ψst` does not hold where the band lies.* Off the sphere,
+  the level `{Ψ = -1}` inside `H γ` is the cylinder of the bent leaf:
+  `Ψ = -1` exactly where `ℓ = bentSurroundLevel γ ∘ shape` vanishes
+  (`symm_bentSurroundMax_eq_neg_one_iff`). For `s ≤ 1` this is
+  `t = r₀ ^ 2`, `r₀ = axisTurnRadius * bentHandleScale γ`, since the
+  leaf is the cylinder there (`bentHandleLeaf_of_le_one`) and
+  `r₀ ^ 2 ≤ γ ^ 2 / 4`. Near such a point `Ψ` is an increasing function
+  of `ℓ = t - r₀ ^ 2` (`bentSurroundMax_eventuallyEq_of_eq_zero`). Its
+  differential is a positive multiple of `dt`, and `ds` does not enter
+  it. A function `e ∘ Ψst` has differential `e' * (64 dt - ds)`, which
+  is never such a multiple where `s > 0`: the `dt` part needs
+  `e' > 0`, and the `ds` part `e' = 0`. So `Ψ = e ∘ Ψst` fails at
+  every point of the bent level with `0 < s < 1`, for every `γ`. Those points are at
+  `t = r₀ ^ 2 > t₀ = r₀ ^ 2 / 2`, so the band is not inside
+  `{t < t₀}` either, and `dΨ` is not close to a multiple of `dΨst`
+  there. None of the three ways that the review of #13903 names works,
+  so the design takes a fourth.
+- *What holds instead: two signs.* `Ψ = e⁻¹ ∘ smoothedMax 1 Ψst (g₀ ∘ ℓ)`
+  is `H ∘ shape` for `H` on `ℝ × ℝ`. For `p` write
+  `X p = modelDisc k m (modelDiscProj k m p)`, the real part of `p`, and
+  `Y p = p - X p`. Then `ds p (X p) = 2 * s`, `dt p (X p) = 0`,
+  `ds p (Y p) = 0` and `dt p (Y p) = 2 * t`
+  (`fderiv_shape_apply_modelDisc_modelDiscProj`, and Euler's identity
+  for the quadratic forms `s` and `t`). So `dΨ p (X p) = 2 s ∂ₛH` and
+  `dΨ p (Y p) = 2 t ∂ₜH`. The derivatives of the smoothed maximum
+  are weights in `[0, 1]` that sum to `1`
+  (`hasFDerivAt_smoothedMax_weighted`), `g₀' > 0` and `(e⁻¹)' > 0`. With
+  `T s = bentHandleLeaf γ (√s) ^ 2`, nondecreasing for `s ≥ 0`
+  (`monotone_bentHandleLeaf`), and `χ` the cutoff of
+  `bentSurroundLevel`, `∂ₛℓ = -(1 - χ) T' - χ / 64 ≤ 0` and
+  `∂ₛΨst = -1`. So `∂ₛH ≤ 0` everywhere. For `s ≤ 1`,
+  `∂ₜℓ = 1 + χ' * ((1 - s) / 64 + T s) ≥ 1`, as `χ' ≥ 0`, and
+  `∂ₜΨst = 64`, so `∂ₜH > 0`. Row 14d8g adds to the conclusion of
+  `exists_modelSurround_comp_modelChart_symm`:
+  - `∀ p, fderiv ℝ Ψ p (modelDisc k m (modelDiscProj k m p)) ≤ 0`;
+  - `∀ p, (shape p).1 ≤ 1 → 0 < (shape p).2 →
+    0 < fderiv ℝ Ψ p (p - modelDisc k m (modelDiscProj k m p))`.
+- *Why the two signs suffice, with the frame fixed at the centre.* In
+  the band inside `Φ '' H γ`, `f = (1 + Ψ) ∘ Φ.symm`. At a critical
+  point of the smoothed maximum where its weight on `A * ψ + c` lies in
+  `(0, 1)`, `dΨ p = -λ • d(φ̂ ∘ Φ) p` (at `p = Φ.symm x`) for some
+  `λ > 0`. A weight of `0` or `1` gives a critical point of `φ̂` or of
+  `ψ`, which 19h treats. Evaluate both sides on `X p` or on `Y p`.
+  - Away from the centre, for `δ ^ 2 ≤ s`: on the core,
+    `d(φ̂ ∘ Φ) (X p)` is the radial derivative of `φ ∘ ι ∘ L ∘ σ`
+    (`Φ ∘ modelDisc k m = ι ∘ L ∘ σ` in 14f), which is negative on the
+    disc of row 19h2, since `φ ∘ ι` is `φ p * (1 - ‖x‖ ^ 2)` there, `L`
+    is an isometry, and
+    `‖x‖ * τ x` increases along rays (14d18; its building issue keeps
+    the derivative positive). By compactness `d(φ̂ ∘ Φ) p (X p) < 0`
+    for `p` near the core with `δ ^ 2 ≤ s ≤ (1 + γ) ^ 2`, against
+    `dΨ p (X p) ≤ 0`.
+  - Near the centre: `0` is a critical point of `φ̂ ∘ Φ`. Write `Q` for
+    its Hessian there. Let `N` be the `ĝ`-orthogonal complement of
+    the tangent space `T` of the disc at `ι 0`, for the metric
+    `ĝ = ω_φ̂(·, J' ·)`. The linearized Liouville field
+    `ĝ⁻¹ Hess φ̂` is `ĝ`-self-adjoint, and `T` is its negative
+    eigenspace (the disc is the stable disc). So
+    `Hess φ̂` is negative definite on `T`, positive definite on
+    `N`, and zero on `T × N`. `dΦ 0` maps `ℝᵏ × 0` onto `T` and
+    `Complex.I • ℝᵏ × 0` onto `J' T`, which lies in `N` as the disc is
+    isotropic for `ω_φ̂`. If moreover `dΦ 0` maps `0 × ℂᵐ` into `N`,
+    then `Q` is negative definite on the real part, positive definite
+    on its complement, and zero between them. Then
+    `d(φ̂ ∘ Φ) p (X p) ≤ -c s + C (s + t) √s` and
+    `d(φ̂ ∘ Φ) p (Y p) ≥ c t - C (s + t) √t`. So, near `0`,
+    `X p` decides where `t ≤ s`, and `Y p` where `s ≤ t`, against the
+    two signs of `dΨ`.
+  The neighbourhood of the core that this gives depends on `φ̂` and
+  `Φ`. The band reaches only points within `γ` of the core, and `γ`
+  shrinks with `U`. Off `Φ '' H γ` the bounds of 14d20a and the level
+  `c` of its *Step 7* cover the band, on a neighbourhood of the sphere
+  that again depends on `φ`, `Φ` and `φ̂` only. That is why `Φ`, and
+  with it the frame at the centre, comes before `U`. The rest of
+  the argument, and the order of `ε`, `δ''` and `A`, is for 19h.
+- *The frame at the centre.* Given a complex subspace `C` of `E` with
+  `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0))) C`,
+  the frame `A` of 14d9 is replaced by
+  `A'' x (z, w) = A x (z - L w, w)`, for the complex-linear
+  `L : ℂᵐ → ℂᵏ` with `A 0 (L w, 0)` the component of `A 0 (0, w)` in the
+  complex span of the tangent image, along `C`. Then
+  `A'' 0 (0, w) ∈ C`. This needs no cutoff, keeps every property of
+  `exists_complexFrame_mfderiv`, and agrees with `A` on the first
+  factor. The change of 14d18 near the sphere has `χ = 0` near `0`, so
+  it keeps `A'' 0`. 19h takes for `C` the `ĝ`-orthogonal complement of
+  `T ⊕ J' T`, which is complex since `ĝ` is `J'`-invariant, and lies
+  in `N`. Since
+  `dΦ 0 = A'' 0`, the condition reads
+  `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C`.
+- *The new form of 14f (row 14d20b).* The built statements change, so
+  that no step is proved twice. A form beside 14f would repeat the
+  proofs of 14d19 and 14d20, as 14d20a found for its bound. The
+  changes, in this order of quantifiers:
+  - `IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker` (14d18)
+    takes `C` and `hC` as above and adds `∀ w, A 0 (0, w) ∈ C`.
+  - `IsJOrthogonallyAttached.exists_normalForm` (14d19) takes `C`,
+    `hC` and `η` besides `O` and `N`, and no `U`. It gives `σ` and `Φ`, with
+    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C`, and then, for every
+    open `U ⊇ ι '' sphere 0 1`, `V`, `W` and `θ` with the conclusions
+    of 14d19 and 14d20a. The proof is the same, since `σ`, the frame
+    and `Φ` never used `U`.
+  - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
+    takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
+    does, and then, for every open `U ⊇ ι '' closedBall 0 1`, the rest
+    of its conclusions. Its steps 2–7 run after `U`, as now. Among the
+    properties of `Ψ` it keeps are the two signs of 14d8g.
+  - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
+    (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
+    `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
+    and `Φ`, with the properties that 14f lists and the condition at
+    the centre. Then, for every open `U ⊇ ι '' closedBall 0 1`, it
+    gives `h` and `ψ` with the conclusions of `exists_surround` for
+    `U`, `O` and `k₁`, and the classification, as now. It also gives
+    what 19h reads near the disc:
+    a smooth `f` with `ψ = h ∘ f`; `γ ∈ Ioo 0 1` with
+    `Φ '' H γ ⊆ U` and `Ψ` smooth with `f = (1 + Ψ) ∘ Φ.symm` on
+    `Φ '' H γ` and the two signs of 14d8g; `W₀ ⊆ U ∩ Φ.target` open
+    and `θ`, `θ'` with `θ =ᶠ[𝓝 x] φ` and `θ' =ᶠ[𝓝 x] φ` for `x ∉ W₀`,
+    and the two bounds of 14d20a; and the level `c > 0` of 14d20a.
+    Here `θ` and `θ'` are those of 14d20. `W₁ ⊆ V₀ ⊆ W₀`, so `W₀`
+    covers both.
+  - The uses: 14d (`exists_surround`) and 14e
+    (`exists_surround_critical`) apply 14f for `C` some complement
+    (Mathlib's `Submodule.exists_isCompl`), `η = 1` and their `U`.
+    They keep their statements. 14g reads `ψ`, `Φ`, `O` and `k₁` as
+    before.
+
+  Row 14d20b waits for 14d20a (#13905), whose statements it reorders,
+  and for 14d8g. 19h's building issues that use the new form wait for
+  14d20b.
 
 **The stable disc of the Stein gradient (row 14g).** In
 `Surround/StableDisc.lean`, after 14f.
@@ -14387,8 +14529,10 @@ Below, `ω φ` abbreviates `mextDerivₗ 𝓘(ℝ, E) 1
 them out, as `apply_dCLiouvilleField_toEndomorphism` does.
 
 *Row 19g1: the Liouville field of a sum that changes only to second
-order.* In `Geometry/Manifold/Complex/JConvex/LiouvilleField.lean`, in
-`SymplecticGeometry`, with `[FiniteDimensional ℂ E]`:
+order.* In `SymplecticGeometry`, with `[FiniteDimensional ℂ E]`: the first in
+`Geometry/Symplectic/Weinstein/OfStein.lean`, the second in
+`Geometry/Manifold/Complex/Plurisubharmonic.lean`, the third in
+`Geometry/Manifold/Complex/JConvex/LiouvilleField.lean`:
 
 ```lean
 theorem dCLiouvilleField_eq_of_forall {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
@@ -14416,13 +14560,12 @@ theorem isManifoldStrictlyPlurisubharmonicAt_add_sum_mul_and_dCLiouvilleField_eq
 The first is the injectivity of the flat map of `ω_φ` at `x`
 (`isInvertible_flat_mextDerivₗ_covectorComplexStructure`) with
 `apply_dCLiouvilleField_toEndomorphism`. The second is Tau Ceti's
-Leibniz rules, `mextDeriv_ofFunction_mul` for `d(ρ q)`, which gives
-`λ_(ρ q) = ρ λ_q + q λ_ρ`, and `mextDerivₗ_funSMulₗ_apply` for `d` of
-each term: at `x` the terms with `q x`, `dq x` and `λ_q x` vanish. The third
-follows from them, `mextDerivₗ` and `covectorComplexStructure` being
-linear, with `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` for
-the convex combination; a term with `x ∉ tsupport (ρ i)` vanishes near
-`x` and so adds nothing to `ω` at `x`. Expected size: 250 lines.
+`manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero`, since `ω_f` at `x`
+depends only on the Levi form of `f` at `x`. The third works with Levi
+forms: that lemma for each term, `manifoldLeviForm_add`, and
+`isManifoldStrictlyPlurisubharmonicAt_iff` for the convex combination; a
+term with `x ∉ tsupport (ρ i)` vanishes near `x` and so adds nothing at
+`x`. Expected size: 250 lines.
 
 *Row 19g2: the normal Hessian.* In
 `Analysis/InnerProductSpace/NormalHessian.lean`, in `SymplecticGeometry`,
@@ -17876,6 +18019,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d17a | The differential of the interpolation along a totally real submanifold, read through a chart | `JConvex/Interpolation.lean` | 14d17 | 200 |
 | 14d20a | Refactor: the differential near the attaching sphere, carried through 14d19 and 14d20 | `JConvex/Surround/NormalForm.lean`, `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d17a, 14d20, 14f | 200 |
 | 14f | The surrounding read through the chart near the disc | `JConvex/Surround/NearDisc.lean` | 14d20 | 250 |
+| 14d8g | Refactor: the signs of the differential of the bent surrounding function along the real part and its complement | `JConvex/Surround/ModelMargin.lean`, `JConvex/Surround/Implant.lean` | 14d8, 14d20 | 150 |
+| 14d20b | Refactor: the chart near the disc chosen before the open set, with the frame fixed at the centre | `JConvex/Surround/NormalForm.lean`, `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean`, `JConvex/Surround/Basic.lean` | 14d8g, 14d20a, 14f | 300 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14f | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d, 14f | 400 |
 | 14g | The stable disc of the Stein gradient of the surrounding | `JConvex/Surround/StableDisc.lean` | 14f, 8 | 400 |
