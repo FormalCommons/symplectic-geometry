@@ -26,6 +26,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -1128,8 +1129,7 @@ theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
     -- The inverse chart is holomorphic: `φ` is also the extended chart at `x` of the complex
     -- manifold.
     have hφ : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) φ.symm y :=
-      (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := x) y hy.1).mdifferentiableAt
-        ((isOpen_extChartAt_target x).mem_nhds hy.1)
+      mdifferentiableAt_extChartAt_symm hy.1
     rw [modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
     exact SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply hφ
       ((hu.contMDiffAt (hΩ.mem_nhds hy.2)).mdifferentiableAt one_ne_zero) v
