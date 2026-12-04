@@ -323,9 +323,9 @@ theorem interior_couplingForm (hα : IsCircleConnectionForm α) (σ : SmoothTwoF
         ![couplingField IB P a b x, v] = 0 := by
     rw [SmoothForm.mpullback_mpullback, SmoothForm.coe_mpullback]
     refine (RoughForm.isBasic_mpullback _).apply_eq_zero_of_mfderiv_eq_zero (j := 0) ?_
-    rw [mfderiv_comp x (ManifoldTotalSpace.mdifferentiable_projContMDiffMap x.1)
-      mdifferentiableAt_fst, ContinuousLinearMap.comp_apply, TauCeti.mfderiv_fst_apply,
-      Matrix.cons_val_zero]
+    rw [mfderiv_comp x ((ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
+        |>.mdifferentiableAt (by simp)) mdifferentiableAt_fst, ContinuousLinearMap.comp_apply,
+      TauCeti.mfderiv_fst_apply, Matrix.cons_val_zero]
     have h : mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
         x.1 (couplingField IB P a b x).1 = 0 := by
       -- Tau Ceti's lemma is stated with the projection written out
