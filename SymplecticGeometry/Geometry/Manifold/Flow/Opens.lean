@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Flow.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import TauCeti.Topology.Order.Interval.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!
@@ -27,9 +26,11 @@ fields agree.
   (`TauCeti.flowOf_coe_eq_coe_flowOf_opens`).
 
 In both cases the segment lies in an open interval of times on which the trajectory stays in the
-open set where the fields agree (`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`). On
-that interval the trajectory, carried from `W` to `M` by the inclusion or lifted from `M` to `W`,
-is an integral curve of the other field, and uniqueness of maximal integral curves concludes.
+open set where the fields agree (`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`, in
+`SymplecticGeometry.Geometry.Manifold.Flow.Basic`). On that interval the trajectory, carried from
+`W` to `M` by the inclusion or lifted from `M` to `W`, is an integral curve of the other field, by
+`VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`, since over `U` the field `X'` is the
+restriction of `X` to `W`; uniqueness of maximal integral curves concludes.
 The second comparison follows the proof of Tau Ceti's
 `TauCeti.timeDependentFlowOf_restrict_opens`
 (`TauCeti/Geometry/Manifold/Flow/TimeDependent/Opens.lean`),
@@ -49,31 +50,14 @@ fields need only agree over `U`. No completeness of the model space is needed.
 
 public section
 
-open Set Filter TopologicalSpace
-open scoped Manifold Topology
+open Set TopologicalSpace
+open scoped Manifold
 
 namespace TauCeti
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
-
-/-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
-a `C¹` field `v` is defined up to time `t` and lies in an open set `O` for the times between `0`
-and `t`, then it is defined and lies in `O` for all times of an open interval containing those
-times. -/
-theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem {v : (x : M) → TangentSpace I x}
-    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) {O : Set M} (hO : IsOpen O)
-    {t : ℝ} {x : M} (ht : (t, x) ∈ flowDomain v)
-    (htO : MapsTo (fun s ↦ flowOf v s x) (uIcc 0 t) O) :
-    ∃ a b, uIcc 0 t ⊆ Ioo a b ∧ ∀ s ∈ Ioo a b, (s, x) ∈ flowDomain v ∧ flowOf v s x ∈ O := by
-  have hdom : IsOpen {s | (s, x) ∈ flowDomain v} := by
-    simpa only [mem_flowDomain, ofPred_mem_eq] using isOpen_maximalIntegralCurveInterval
-  have hS : IsOpen ({s | (s, x) ∈ flowDomain v} ∩ (fun s ↦ flowOf v s x) ⁻¹' O) :=
-    (isMIntegralCurveOn_flowOf hv x).continuousOn.isOpen_inter_preimage hdom hO
-  obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
-    fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
-  exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
 
 variable {W : Opens M} {X : (x : M) → TangentSpace I x} {X' : (y : W) → TangentSpace I y}
   (hX : CMDiff 1 (fun y ↦ (⟨y, X y⟩ : TangentBundle I M)))
@@ -101,18 +85,10 @@ theorem coe_flowOf_opens_eq_flowOf {x : M} (hx : x ∈ W) (ht : (t, x) ∈ flowD
     have hm : flowOf X s x ∈ W := (hab s hs).2.2
     simp only [hγ_def, hm, ↓reduceDIte]
   have hcurve : IsMIntegralCurveOn γ X' (Ioo a b) := fun s hs ↦ by
-    have h₁ : HasMFDerivAt 𝓘(ℝ) I (Subtype.val ∘ γ) s
-        ((1 : ℝ →L[ℝ] ℝ).smulRight (X (flowOf X s x))) :=
-      (isMIntegralCurveAt_flowOf hX (hab s hs).1).hasMFDerivAt.congr_of_eventuallyEq
-        (by filter_upwards [isOpen_Ioo.mem_nhds hs] with r hr using hγ r hr)
-    have hd : MDifferentiableAt 𝓘(ℝ) I γ s :=
-      Manifold.mdifferentiableAt_subtype_val_comp_iff.1 h₁.mdifferentiableAt
-    refine (hd.hasMFDerivAt.congr_mfderiv (ContinuousLinearMap.ext fun r ↦ ?_)).hasMFDerivWithinAt
-    have hXs : X' (γ s) = X (flowOf X s x) := by
-      rw [hXX' _ (by rw [hγ s hs]; exact (hab s hs).2.1), hγ s hs]
-    rw [← Manifold.mfderiv_subtype_val_comp_apply, h₁.mfderiv, hXs]
-    -- The two sides differ only in the tangent space at `γ s` or at its image in `M`, both `E`.
-    rfl
+    have hXs : VectorField.mpullback I I Subtype.val X (γ s) = X' (γ s) := by
+      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (by rw [hγ s hs]; exact (hab s hs).2.1)]
+    exact hXs ▸ VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.2
+      (((isMIntegralCurveOn_flowOf hX x).mono fun r hr ↦ (hab r hr).1).congr hγ) s hs
   have hγ0 : γ 0 = ⟨x, hx⟩ := Subtype.ext ((hγ 0 h0).trans (flowOf_zero X x))
   have hdom := hcurve.sub_mem_flowDomain h0 htab
   have heq := hcurve.flowOf_sub_eq hX' h0 htab
@@ -134,10 +110,12 @@ theorem flowOf_coe_eq_coe_flowOf_opens {y : W} (ht : (t, y) ∈ flowDomain (M :=
   have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
   have htab : t ∈ Ioo a b := hsub right_mem_uIcc
   -- The trajectory of `y` under `X'`, carried to `M` by the inclusion.
-  have hcurve : IsMIntegralCurveOn (Subtype.val ∘ fun s ↦ flowOf (M := W) X' s y) X (Ioo a b) :=
-    ((isMIntegralCurveOn_flowOf hX' y).mono fun s hs ↦ (hab s hs).1).map_of_mfderiv_eq
-      (fun _ _ ↦ contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
-      fun s hs ↦ by rw [Manifold.mfderiv_subtype_val_apply]; exact hXX' _ (hab s hs).2
+  have hcurve : IsMIntegralCurveOn (Subtype.val ∘ fun s ↦ flowOf (M := W) X' s y) X (Ioo a b) := by
+    refine VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.1 fun s hs ↦ ?_
+    have hXs : X' (flowOf (M := W) X' s y) =
+        VectorField.mpullback I I Subtype.val X (flowOf (M := W) X' s y) := by
+      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (hab s hs).2]
+    exact hXs ▸ ((isMIntegralCurveOn_flowOf hX' y).mono fun r hr ↦ (hab r hr).1) s hs
   have hdom := hcurve.sub_mem_flowDomain h0 htab
   have heq := hcurve.flowOf_sub_eq hX h0 htab
   simp only [sub_zero, Function.comp_apply, flowOf_zero] at hdom heq
