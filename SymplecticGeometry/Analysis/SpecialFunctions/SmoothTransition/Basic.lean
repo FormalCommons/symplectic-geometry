@@ -82,7 +82,10 @@ monotone for all `a` and `b` (`TauCeti.monotone_smoothLowerTruncation`), with po
 on `(a, ∞)` when `a < b` (`TauCeti.deriv_smoothLowerTruncation_pos`). Conjugating by `x ↦ -x`
 and composing with a smooth shift give, for `c < b ≤ d`, a smooth monotone map that is the
 identity up to `c`, equal to `d` from `b` on, at most `d`, and with positive derivative on
-`(-∞, b)` (`Real.exists_contDiff_monotone_eqOn_id_Iic_eqOn_const_Ici`).
+`(-∞, b)` (`Real.exists_contDiff_monotone_eqOn_id_Iic_eqOn_const_Ici`). Adding a small
+multiple of `x ↦ expNegInvGlue (x - A)` to that map, for `b = d = (A + B) / 2` and `c = A`,
+gives for `A < B` a smooth function that is the identity up to `A`, stays below `B`, and has
+positive derivative everywhere (`Real.exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos`).
 
 For `p < q` and `κ > 0`, the step `x ↦ κ * smoothTransition ((x - p) / (q - p))` from `0` to `κ`
 is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive after `p`, and
@@ -514,6 +517,46 @@ theorem exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo {p q κ : ℝ} (hpq
       rw [inv_mul_eq_div]
     · exact div_pos (sub_pos.2 hx.1) hpq'
     · exact (div_lt_one hpq').2 (sub_lt_sub_right hx.2 p)
+
+
+/-- For `A < B` there is a smooth function `κ : ℝ → ℝ` that is the identity on `(-∞, A]`, stays
+below `B`, and has positive derivative at every point, so is strictly monotone. It is
+`φ + δ * expNegInvGlue (x - A)` for the map `φ` of
+`Real.exists_contDiff_monotone_eqOn_id_Iic_eqOn_const_Ici` with `c = A` and `b = d = (A + B) / 2`,
+and `δ = (B - A) / 4`: the first term has positive derivative below `(A + B) / 2`, the second
+above `A`. -/
+theorem exists_contDiff_strictMono_eqOn_id_Iic_lt_deriv_pos {A B : ℝ} (hAB : A < B) :
+    ∃ κ : ℝ → ℝ, ContDiff ℝ ∞ κ ∧ StrictMono κ ∧ EqOn κ id (Iic A) ∧ (∀ x, κ x < B) ∧
+      ∀ x, 0 < deriv κ x := by
+  set m := (A + B) / 2
+  obtain ⟨φ, hφ, hφm, hφid, -, hφle, hφ'⟩ :=
+    exists_contDiff_monotone_eqOn_id_Iic_eqOn_const_Ici (c := A) (b := m) (d := m)
+      (by simp only [m]; linarith) le_rfl
+  set δ := (B - A) / 4
+  have hδ : 0 < δ := by simp only [δ]; linarith
+  set κ : ℝ → ℝ := fun x ↦ φ x + δ * expNegInvGlue (x - A)
+  have hd : ∀ x, HasDerivAt κ (deriv φ x + δ * (x - A)⁻¹ ^ 2 * expNegInvGlue (x - A)) x :=
+    fun x ↦ by
+      rw [mul_assoc]
+      exact ((hφ.differentiable (by simp)) x).hasDerivAt.add
+        ((HasDerivAt.comp_sub_const x A (expNegInvGlue.hasDerivAt (x - A))).const_mul δ)
+  have hpos : ∀ x, 0 < deriv κ x := fun x ↦ by
+    rw [(hd x).deriv]
+    have hφ0 : 0 ≤ deriv φ x := hφm.deriv_nonneg
+    have he0 : 0 ≤ δ * (x - A)⁻¹ ^ 2 * expNegInvGlue (x - A) :=
+      mul_nonneg (mul_nonneg hδ.le (sq_nonneg _)) (expNegInvGlue.nonneg _)
+    rcases lt_or_ge x m with hx | hx
+    · exact add_pos_of_pos_of_nonneg (hφ' x hx) he0
+    · have hxA : 0 < x - A := by simp only [m] at hx; linarith
+      exact add_pos_of_nonneg_of_pos hφ0 (mul_pos (mul_pos hδ (pow_pos (inv_pos.2 hxA) 2))
+        (expNegInvGlue.pos_of_pos hxA))
+  refine ⟨κ, hφ.add (contDiff_const.mul (expNegInvGlue.contDiff.comp (contDiff_id.sub
+    contDiff_const))), strictMono_of_deriv_pos hpos, fun x hx ↦ ?_, fun x ↦ ?_, hpos⟩
+  · simp [κ, hφid hx, expNegInvGlue.zero_of_nonpos (sub_nonpos.2 (mem_Iic.1 hx))]
+  · have h1 := mul_lt_mul_of_pos_left (expNegInvGlue.lt_one (x - A)) hδ
+    have h2 := hφle x
+    simp only [κ, m, δ] at h1 h2 ⊢
+    linarith
 
 end Real
 
