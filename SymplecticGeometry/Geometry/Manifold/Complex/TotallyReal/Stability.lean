@@ -13,7 +13,6 @@ import TauCeti.Analysis.Normed.Module.TotallyReal
 import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.Complex.TotallyReal.Stability
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
