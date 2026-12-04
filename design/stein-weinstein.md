@@ -15230,18 +15230,18 @@ Hermitian or Kähler: a change of metric changes the constants only, as
     `orthogonal_range_eq_ker_adjoint`.
   Expected size: 200 lines.
 
-- `Analysis/Complex/Polydisc/L2Cauchy.lean` (issue 19e6): Cauchy
+- `Analysis/Complex/MeanValue.lean` (issue 19e6): Cauchy
   estimates in `L²` on the balls of a finite-dimensional complex normed
   space `V` with an additive Haar measure `μ`; for the sup norm of
   `ι → ℂ`, these balls are polydiscs. For `h` complex differentiable on
-  `closedBall c r`:
-  `DifferentiableOn.eq_setAverage_ball` (the mean value property, by
+  `ball c r` and continuous on its closure (`DiffContOnCl ℂ h (ball c r)`):
+  `DiffContOnCl.eq_setAverage_ball` (the mean value property, by
   averaging over the rotations `v ↦ c + exp (θ * I) • (v - c)` and the
   mean value property on circles),
-  `DifferentiableOn.norm_le_setAverage_ball`,
-  `DifferentiableOn.norm_sq_le_setAverage_ball`
+  `DiffContOnCl.norm_le_setAverage_ball`,
+  `DiffContOnCl.norm_sq_le_setAverage_ball`
   (`‖h c‖ ^ 2 ≤ ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`), and
-  `DifferentiableOn.norm_fderiv_le_ball`:
+  `DiffContOnCl.norm_fderiv_sq_le_setAverage_ball`:
   `‖fderiv ℂ h c‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`
   (`TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le` on `ball c (r / 2)`,
   and the previous bound at its points). Expected size: 250 lines.
@@ -15256,7 +15256,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   convolution with a smooth bump is smooth with vanishing `∂̄` where the
   bump fits (as in Tau Ceti's `Wirtinger/Mollification.lean`), hence
   holomorphic; the convolutions tend to `u` in `L¹` on compact sets, and
-  by `DifferentiableOn.norm_le_setAverage_ball` holomorphic functions
+  by `DiffContOnCl.norm_le_setAverage_ball` holomorphic functions
   that converge in `L¹` on compact sets converge locally uniformly, so
   the limit is holomorphic. Expected size: 300 lines.
 
@@ -16916,7 +16916,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19d2 | A holomorphic chart near a totally real compact set | `Complex/TotallyReal/HolomorphicChart.lean` | — | 250 |
 | 19e | Design: the `L²` theory of `∂̄` for holomorphic approximation | this file | — | — |
 | 19e1 | Solving `T u = g` from an estimate for the adjoint | `Analysis/InnerProductSpace/LinearPMap/Hormander.lean` | 19e | 200 |
-| 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/Polydisc/L2Cauchy.lean` | 19e | 250 |
+| 19e6 | Cauchy estimates in `L²` on polydiscs | `Analysis/Complex/MeanValue.lean` | 19e | 250 |
 | 19e5 | Weyl's lemma for `∂̄` in several variables | `Analysis/Complex/Wirtinger/WeakPi.lean` | 19e6 | 300 |
 | 19e2 | Weighted `L²` spaces and the weak `∂̄` on an open set | `Complex/Dbar/Weak.lean` | 19e | 450 |
 | 19e3 | The basic estimate for compactly supported `(0,1)`-forms | `Complex/Dbar/BasicEstimate.lean` | 19e2 | 500 |
