@@ -1327,7 +1327,7 @@ theorem exists_diffeomorph_prod_associatedBundle_clutchingLineBundle_zero :
         ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ ℂ
           (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 0)
             Subsingleton.pairwise).Fiber ℂ) (OnePoint ℂ)),
-      ∀ y, ((ManifoldTotalSpace.homeomorph _ _).symm (Φ y)).proj = y.1 := by
+      ∀ y, ManifoldTotalSpace.proj _ _ (Φ y) = y.1 := by
   have hA := MapFiber.Atlas.isContMDiff_productAtlas (n := ∞) (IB := 𝓡 2) (IF := 𝓘(ℝ, ℂ))
     (B := S) (F := OnePoint ℂ)
   exact rotationClutching_iso_associated (I := (𝓡 2).prod 𝓘(ℝ, ℂ)) (p := Prod.fst)
