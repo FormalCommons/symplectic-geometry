@@ -30,10 +30,8 @@ onto `F` given by the standard orthonormal basis
 `exists_modelSurround_implant` applies to `ι ∘ L`. On the image `Φ '' H γ` of a handle,
 `f = (1 + Ψ) ∘ Φ.symm`, and `Ψ = e ∘ Ψst` close to the core where `s ≤ 4`; the core points of the
 closed disc lie in the open part of the handle on which both hold, so `ψ = k₁ ∘ Ψst ∘ Φ.symm` there
-with `k₁ y = h (1 + e y)`. A critical point of `ψ` in `{ψ ≤ 0}` is one of `f`; near it `f` is
-either the second interpolation `θ'` or the model. The first has no critical points on `W₁` and
-is the first interpolation `θ` off it, which has none on `W₀` and is `φ` off it; the only
-critical point of the model in `{ψ ≤ 0}` is the centre of the disc.
+with `k₁ y = h (1 + e y)`. Since `h' > 0`, a critical point of `ψ` in `{ψ ≤ 0}` is one of `f`
+in `{f ≤ 0}`, and `exists_modelSurround_implant` classifies those.
 
 ## Main results
 
@@ -117,8 +115,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   obtain ⟨m, hdim⟩ := Nat.exists_eq_add_of_le hk
   -- Step 2: the model handle joined to the normal form.
   obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hsrc, hval, hΦ, V₀, W₀, -, -, -, -, hW₀U,
-      θ, -, -, hθφ, -, -, hθc, V₁, W₁, -, -, -, -, -, θ', -, -, hθ'θ, -, -, hθ'c, γ, hγ, γ', hγ',
-      hHsrc, hHU, Ψ, g, -, -, -, hΨcrit, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, hfcases,
+      θ, -, -, -, -, -, -, V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, hγ, γ', hγ',
+      hHsrc, hHU, Ψ, g, -, -, -, -, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, -, hfcrit,
       hf0, hfdisc, hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
     hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim hU (hLball ▸ hιU)
   replace hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := hLball ▸ hfdisc
@@ -173,32 +171,12 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     have hfp : f (Φ p) = 1 + Ψ p := by rw [hfΨ ⟨p, hO'H hp, rfl⟩, Function.comp_apply, hl]
     simp only [Function.comp_apply]
     rw [hfp, hl, hΨe p (by nlinarith [hγ.1, hγ.2]) (hpt.trans_le (min_le_right _ _))]
-  · -- The critical points in `{ψ ≤ 0}`: near such a point `f` is `θ'` or the model.
+  · -- The critical points in `{ψ ≤ 0}` are those of `f` in `{f ≤ 0}`.
     have hfx : f x ≤ 0 := by rwa [Function.comp_apply, ← hh0, hhmono.le_iff_le] at hx
     rw [mem_criticalPoints_scalar_comp_iff (hf.mdifferentiable (by simp) x) (hh' _).ne'] at hxc
-    rcases hfcases x hfx with hθ'x | ⟨⟨p, hp, rfl⟩, hΨx⟩
-    · -- `θ'` and `θ` have no critical points on `W₁` and `W₀`, and `θ = φ` off `W₀`.
-      rw [hθ'x.mem_criticalPoints_iff] at hxc
-      have hxW₁ : x ∉ W₁ := fun hxW ↦ hθ'c x hxW (mem_criticalPoints.1 hxc)
-      rw [(hθ'θ x hxW₁).mem_criticalPoints_iff] at hxc
-      have hxW₀ : x ∉ W₀ := fun hxW ↦ hθc x hxW (mem_criticalPoints.1 hxc)
-      exact .inr ⟨(hθφ x hxW₀).mem_criticalPoints_iff.1 hxc,
-        ((hθ'x.trans (hθ'θ x hxW₁)).trans (hθφ x hxW₀)).fun_comp hh⟩
-    · -- On the handle, the only critical point of `Ψ` in `{Ψ ≤ -1}` is `0`.
-      left
-      have hpsrc : p ∈ Φ.source :=
-        hHsrc ⟨hp.1.trans (by nlinarith [hγ.1, hγ'.1]), hp.2.trans (by nlinarith [hγ.1, hγ'.1])⟩
-      have hl : Φ.symm (Φ p) = p := Φ.left_inv hpsrc
-      have hΨp : Ψ p ≤ -1 := by
-        have := hΨx.eq_of_nhds ▸ hfx
-        simp only [Function.comp_apply, hl] at this
-        linarith
-      rw [hΨx.mem_criticalPoints_iff,
-        (Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hpsrc)).mem_criticalPoints_comp_iff
-          (by simp), hl, mem_criticalPoints_iff_fderiv_eq_zero,
-        fderiv_const_add] at hxc
-      obtain rfl := hΨcrit p hp.1 hp.2 hΨp hxc
-      simpa [hστ] using hval 0
+    rcases hfcrit x hxc hfx with rfl | ⟨hxφ, hfφ'⟩
+    · simp [hστ]
+    · exact .inr ⟨hxφ, hfφ'.fun_comp hh⟩
 
 end SymplecticGeometry
 
