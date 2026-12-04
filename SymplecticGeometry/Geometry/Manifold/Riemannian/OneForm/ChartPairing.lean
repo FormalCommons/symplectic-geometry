@@ -15,7 +15,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
-import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -48,12 +47,22 @@ The steps:
   chart on the coordinate field, expanded in the basis `b`
   (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`). The coordinate fields of `X` and `Y` are
   smooth on the chart target (`ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`).
-* The inverse chart carries Haar measure, weighted by the Riemannian Jacobian
-  `TauCeti.riemannianJacobian`, to the volume, which is smooth on the chart target
-  (`Module.Basis.setIntegral_riemannianVolume_image_of_injOn`,
-  `Module.Basis.integrableOn_riemannianVolume_image_iff_of_injOn` and
-  `TauCeti.contDiffOn_riemannianJacobian`). The test functions are the coordinates of the
-  coordinate fields of `X - i Y`, times this Jacobian and the weight `e^{-ψ ∘ φ.symm}`.
+* The inverse chart carries Haar measure on `D`, weighted by the Riemannian Jacobian
+  `TauCeti.riemannianJacobian` of the inverse chart, to the volume on the image of `D`
+  (`Module.Basis.setIntegral_riemannianVolume_image_of_injOn` and
+  `Module.Basis.integrableOn_riemannianVolume_image_iff_of_injOn`), and this Jacobian is smooth
+  on the chart target (`TauCeti.contDiffOn_riemannianJacobian`). The test function `θ_j` is the
+  `j`-th coordinate of the coordinate field of `X - i Y`, times this Jacobian and the weight
+  `e^{-ψ ∘ φ.symm}`, extended by zero off `D`.
+
+## Main results
+
+* `TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`: a `1`-form evaluated on a vector field, read
+  in a chart and expanded in a basis.
+* `TauCeti.SmoothForm.conj_complexAlternatingFormInner_one_eq_sub`: `conj ⟪η, f⟫ = η(X) - i η(Y)`
+  for a smooth complex `1`-form `f`.
+* `TauCeti.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`: the weighted
+  pairing with `f` as a sum of chart integrals against test functions.
 
 ## References
 
@@ -108,16 +117,19 @@ theorem RoughForm.apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) M ℂ
     conv_rhs => rw [← Equiv.apply_symm_apply
       (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)) (w p)]
     rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+    -- `ℓ` is a composition of maps between tangent spaces of the model, which are `E`;
+    -- `ContinuousLinearMap.comp_apply` does not match through them.
     rfl
   have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
     rw [hℓ, mpullbackWithin_apply]
     congr 1
     ext i
     fin_cases i
+    -- The same: `![v] 0` and `![D v] 0` are `v` and `D v` in tangent spaces of the model.
     rfl
   have key : w p ![V p] =
-      ℓ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) := by
-    exact (congrArg (fun v ↦ w p ![v]) hu).symm.trans (hℓ _).symm
+      ℓ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) :=
+    (congrArg (fun v ↦ w p ![v]) hu).symm.trans (hℓ _).symm
   rw [key]
   simp only [hW]
   conv_lhs => rw [← b.sum_repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z)]
