@@ -397,12 +397,14 @@ theorem isWeinsteinHomotopy_comp [T2Space M] (hW : IsWeinsteinStructure ω X f)
   have hhs (s : unitInterval) : ContDiff ℝ (⊤ : ℕ∞) (h s) :=
     (contDiff_const.mul contDiff_id).add (contDiff_const.mul hκ)
   have hderiv (s : unitInterval) (y : ℝ) : 0 < deriv (h s) y := by
-    have hd : HasDerivAt (h s) ((1 - s) * 1 + s * deriv κ y) y :=
-      ((hasDerivAt_id y).const_mul _).add
-        (((hκ.differentiable (by simp)) y).hasDerivAt.const_mul _)
-    rw [hd.deriv]
-    exact convex_Ioi (0 : ℝ) one_pos (hκ' y) (sub_nonneg.2 (unitInterval.le_one s))
-      (unitInterval.nonneg s) (by ring)
+    have : h s = fun y ↦ y + (fun _ ↦ (s : ℝ)) y * (κ y - y) := by
+      funext y
+      simp only [hh]
+      ring
+    rw [this]
+    exact Real.deriv_add_mul_sub_pos differentiableAt_id (hκ.differentiable (by simp) y)
+      (differentiableAt_const _) (by simp) (hκ' y) (unitInterval.nonneg s)
+      (unitInterval.le_one s) (by simp)
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   have hid (s : unitInterval) {y : ℝ} (hy : y ≤ a ∨ b ≤ y) : h s y = y := by
     have : κ y = y := hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
