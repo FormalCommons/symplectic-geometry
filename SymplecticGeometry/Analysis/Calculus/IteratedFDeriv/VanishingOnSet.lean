@@ -20,9 +20,8 @@ with derivatives of order at most `N` zero at the points of a set `Z` that lie i
 compact set `K ⊆ Z` with `K ⊆ U`, the derivative of order `j ≤ N + 1` of `D` is then bounded by
 a multiple of `infDist x Z ^ (N + 1 - j)`
 (`IsCompact.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow`).
-For `N = 1` and `j ≤ 1` this is, in terms of iterated derivatives, the bound
-`IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist` of
-`SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing`.
+`SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing` derives its cases `N = 0` and
+`N = 1`, stated with `D` and `fderiv ℝ D` in place of the iterated derivatives.
 
 The proof compares `x` with a nearest point `z` of `closure Z`
 (`Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`), at which the derivatives of
