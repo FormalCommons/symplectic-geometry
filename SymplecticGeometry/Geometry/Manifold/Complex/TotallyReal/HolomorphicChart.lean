@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+public import SymplecticGeometry.Analysis.Complex.Pi
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexExtension
@@ -66,7 +66,7 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
     (hcard : Fintype.card ι = Module.finrank ℂ E) {G : M → ι → ℂ} {φ : (ι → ℝ) → M}
     {x : ι → ℝ} (hG : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G (φ x))
     (hφ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x)
-    (h : ‖fderiv ℝ (G ∘ φ) x - ContinuousLinearMap.piMap fun _ : ι ↦ Complex.ofRealCLM‖ < 1 / 2) :
+    (h : ‖fderiv ℝ (G ∘ φ) x - Complex.piOfRealCLM ι‖ < 1 / 2) :
     Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G (φ x)) := by
   -- the differentials of `G` and `φ`, read in the model spaces
   let D : E →L[ℂ] ι → ℂ :=
@@ -111,7 +111,7 @@ theorem MDifferentiableOn.exists_pos_injOn_of_near (hcard : Fintype.card ι = Mo
     ∃ ε > (0 : ℝ), ∀ (G : M → ι → ℂ) (V : Set M), IsOpen V → φ '' K' ⊆ V →
       MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G V →
       (∀ x ∈ K', ‖G (φ x) - (fun i ↦ (x i : ℂ))‖ < ε ∧
-        ‖fderiv ℝ (G ∘ φ) x - ContinuousLinearMap.piMap fun _ : ι ↦ Complex.ofRealCLM‖ < ε) →
+        ‖fderiv ℝ (G ∘ φ) x - Complex.piOfRealCLM ι‖ < ε) →
       ∃ V', IsOpen V' ∧ φ '' K ⊆ V' ∧ V' ⊆ V ∧ InjOn G V' ∧
         ∀ y ∈ V', Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G y) := by
   obtain ⟨δ, hδ, hδK⟩ := hK.exists_thickening_subset_open isOpen_interior hKK'

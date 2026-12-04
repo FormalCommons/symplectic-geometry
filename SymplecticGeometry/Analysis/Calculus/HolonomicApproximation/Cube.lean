@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.Analysis.Calculus.FDeriv.AddSmulSub
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Direction
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Transport
 import SymplecticGeometry.Analysis.Calculus.MeanValue
@@ -108,12 +108,17 @@ private theorem fderiv_add_smul_transverseTaylor_apply {f : (Fin m → ℝ) × (
     ((hf _).hasFDerivAt.comp x hι).add (((hG _).hasFDerivAt.comp x hι).clm_apply hπ)
   have hc' : HasFDerivAt (fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ c y.1) _ x :=
     (hc x.1).hasFDerivAt.comp x (hasFDerivAt_fst (p := x))
-  rw [((hf x).hasFDerivAt.add_smul_sub hT hc').fderiv]
+  rw [show (fun y ↦ f y + c y.1 • ((f (y.1, 0) + G (y.1, 0) (0, y.2)) - f y)) =
+      fun y ↦ AffineMap.lineMap (f y) (f (y.1, 0) + G (y.1, 0) (0, y.2)) (c y.1) from
+    funext fun y ↦ by rw [AffineMap.lineMap_apply_module', add_comm],
+    ((hf x).hasFDerivAt.lineMap hT hc').fderiv]
   have hιw : ι w = 0 := by simp [ι, hw]
   have hπw : π w = w := by ext <;> simp [π, hw]
-  simp only [add_apply, sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
+  simp only [AffineMap.lineMap_apply_module', add_apply, sub_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply, Function.comp_apply, hιw, hπw,
     map_zero, zero_apply, ContinuousLinearMap.coe_fst', hw, zero_smul, add_zero, zero_add]
+  exact add_comm _ _
 
 /-- **Holonomic approximation over the cube in no core direction.** On
 `D = (Fin m → ℝ) × (Fin k → ℝ)` with sup norms, let `Q = closedBall 0 1 ×ˢ {0}` be the core
