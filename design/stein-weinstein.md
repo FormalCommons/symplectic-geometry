@@ -16624,21 +16624,68 @@ from `J'` on `O` by issue 19f1.
    `ρ x` there), hence (Mathlib's `Set.InjOn.exists_isOpen_superset`
    and Tau Ceti's inverse function theorem) a diffeomorphism of an open
    `N` containing them onto an open set, and `G = Φ₁` where `x` lies
-   outside `P₃`. Shrinking `N` to
-   `N ∩ ({(x, y) | ‖y‖ < δ} ∪ {(x, y) | x ∉ closure P₃})` makes
-   `Z₁ = G '' {(x, y) ∈ N | x ∈ B₀ ∩ closure P₃ ∧ ‖y‖ ≤ δ}` compact (for small
-   `δ` that set is compact and lies in `N`), with `G` holomorphic for
-   `J₁` on `N \ G⁻¹ Z₁`; and, for small `ε` and `δ`, `Ψ '' Z₁ ⊆ Q`
-   and `ρ y ∉ Z₁` for `y ∈ L₀ '' D \ closure P₄`.
-7. *The new structure on `S`.* `J₁'` is the pushforward of `I` by `G` on
-   `G '' N`, and `J₁` off `Z₁`. The two agree on the overlap, since `G`
-   is holomorphic for `J₁` there, so `J₁'` is the library's
-   `SmoothAlmostComplexStructure.glue` for the two-set `IsOpenCover`
-   (`AgreeOnOverlaps`, `restrictOpen_glue`). It is integrable on
-   `G '' N ∪ (Ψ⁻¹ U₀ \ Z₁)`, which contains `ρ '' (L₀ '' D)` for small
-   `ε` and `δ`, and `ρ` is totally real for it: on `B₀ ∩ closure P₄`,
-   where `ρ` is `G` at real points, for the pushforward of `I`, and
-   elsewhere for `J₁`, by step 5.
+   outside `P₃`. Intersecting `N` with `P₃ × V ∪ Ω₁`, `Ω₁` the open
+   set on which `Φ₁` is holomorphic, and with `G⁻¹ S`, gives what
+   step 7 uses: `G '' N ⊆ S`, `G (x, 0) = ρ x` and `dG` carries `I` to
+   `J₁` at the real points over `B₀ ∩ closure P₄`, and `G` is
+   holomorphic for `J₁` at every point of `N` whose `x` lies outside
+   `closure P₃`. Nothing is claimed over `closure P₃` off the real
+   points: there `G` is in general not holomorphic at any point with
+   `y ≠ 0` (for `n = 1`, `J₁ = i` and `ρ x = x + i x² / 2`, the map
+   `E₁ (x, y) = (x - x y) + i (x² / 2 + y)` has Cauchy–Riemann defect
+   `-y`), so no compact subset of `G '' N` can hold all the points
+   where `G` fails to be holomorphic.
+7. *The new structure on `S`, by a cut-off in the Cayley chart.* Let
+   `J_G` be the pushforward of `I` by `G` on `G '' N` (Tau Ceti's
+   `localPullback` along `G⁻¹`); it is integrable, it is `J₁` at the
+   points `ρ x`, `x ∈ B₀ ∩ closure P₄`, and it is `J₁` on the image of
+   the points of `N` outside `closure P₃ × V`. The two structures
+   cannot be glued over `closure P₃`, so they are joined across a thin
+   shell. Let `σ` be the Kähler form of `J₁` for a metric on `S` for
+   which `J₁` is orthogonal (Tau Ceti's `compatibleAverage` of any
+   smooth metric, `kahlerTwoForm` and `compatible_kahlerTwoForm`), so
+   that `σ.Compatible J₁`. Tameness is open
+   (`SymplecticForm.Tames.eventually_of_continuousAt`), so `σ` tames
+   `J_G` on an open `T ⊆ G '' N` containing `ρ '' (B₀ ∩ closure P₄)`.
+   With `K = B₀ ∩ closure P₃`, compact, choose `δ > 0` with
+   `cthickening (2 * δ) (K ×ˢ {0}) ⊆ N` and its image under `G`
+   inside `T`, and a smooth `κ : S → [0, 1]` equal to `1` on a
+   neighbourhood of `C = G '' cthickening δ (K ×ˢ {0})`, with compact
+   `tsupport κ ⊆ T ∩ G '' thickening (2 * δ) (K ×ˢ {0})`. Then `J₁'` is
+   the structure whose Cayley coordinate relative to `J₁` is
+   `κ p • cayley (J₁ p) (J_G p)` on `T`, and `J₁` elsewhere: Tau
+   Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.cutoffInterp` and
+   `contMDiff_cutoffInterp`, which ask the target structure to be
+   compatible, but whose construction and smoothness use only that it
+   is tame (`Compatible.cayleyInterp` takes a tame structure). The
+   library adapts them to a tame target in
+   `Geometry/Symplectic/Manifold/AlmostComplex/CayleyCutoff.lean`, as
+   `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff`, with the lemmas that
+   it is `J₀` where the weight is `0` or where the target is `J₀`
+   (`Compatible.cayleyInterp_self`), and the target where the weight
+   is `1`. Put
+   `Z₁ = tsupport κ ∩ G '' {(x, y) ∈ N | x ∈ closure P₃}`. It is
+   compact, being a relatively closed subset of `G '' N` inside the
+   compact `tsupport κ ⊆ G '' N`, and `J₁' = J₁` off `Z₁`: off
+   `tsupport κ` the weight is `0`, and on the rest of `T` the point is
+   `G (x, y)` with `x ∉ closure P₃`, where `J_G = J₁`. The structure
+   `J₁'` is integrable on `O₁ = interior {κ = 1} ∪ (Ψ⁻¹ U₀ \ Z₁)`, by
+   integrability on a union of two open sets (issue 19f1): on the
+   first set it is `J_G`, on the second `J₁`. In the shell, where
+   `0 < κ < 1` over `closure P₃`, it need not be integrable; the shell
+   lies in `Z₁`. For `x ∈ L₀ '' D` (inside `B₀`): if `x ∈ closure P₃`,
+   then `ρ x = G (x, 0) ∈ C`, `J₁' = J_G` near it and `dρ` at `x` is
+   `dG` on the real directions, which are totally real for `I`; if
+   `x ∈ closure P₄ \ closure P₃`, then `ρ x = G (x, 0)` is not in
+   `Z₁`, since `G` is injective on `N`; if `x ∉ closure P₄`, then
+   `ρ x ∉ Z₁` for small `δ`, since `Z₁ ⊆ G '' cthickening (2 * δ)
+   (K ×ˢ {0})` shrinks to `ρ '' K` as `δ → 0`, and `ρ '' K` is a
+   compact set disjoint from `ρ '' (B \ P₄)`, by injectivity of `ρ` on
+   `B`. In the last two cases `ρ x ∈ Ψ⁻¹ U₀ \ Z₁` (`x ∉ P₁`, and `ρ`
+   is close to `re` for small `ε`), and `ρ` is totally real there for
+   `J₁' = J₁`, by step 5. So `O₁ ⊇ ρ '' (L₀ '' D)`, `ρ` is totally
+   real for `J₁'` along `L₀ '' D`, and for small `ε` and `δ`,
+   `Ψ '' Z₁ ⊆ Q`.
 8. *Putting the disc back (issue 19f4).* `h (x + I y) =
    x + I y + μ y • (ρ x - x)`, with `μ` a cut-off equal to `1` near
    `0` and supported in `‖y‖ < δ'`, is a diffeomorphism of `Fin n → ℂ`
@@ -16648,7 +16695,8 @@ from `J'` on `O` by issue 19f1.
    `L₀ '' D` totally real, is integrable on `h⁻¹` of the set of step 7,
    and equals `J₁` off the compact `Z₁'' = h⁻¹ Z₁ ∪ tsupport (h - id)`.
 9. *Back to `V`.* `J'` is `Ψ_* J₁''` on the target of `Ψ` and `J` off
-   `Z = Ψ '' Z₁''`, glued by `glue` as in step 7. `Z` is compact, lies in `Q` and so misses `W`, and
+   `Z = Ψ '' Z₁''`, glued by `glue` for the two-set cover of the target of `Ψ` and the
+   complement of `Z`. `Z` is compact, lies in `Q` and so misses `W`, and
    `O` is the union of `U₀ \ Z` and the image under `Ψ` of the set where
    `J₁''` is integrable.
 
@@ -16731,7 +16779,9 @@ asks that.
   hypotheses, quantified as "there is `ε > 0` such that every `φ_ω`
   `C^1`-close within `ε` and every `Φ₁` …". The chart of step 6 is taken
   on the product model of 19f3, with `Φ₁` read there through
-  `(x, y) ↦ x + I y`. Expected size: 400 lines.
+  `(x, y) ↦ x + I y`. Step 7 includes the tame Cayley cut-off
+  `cayleyCutoff`, in `Geometry/Symplectic/Manifold/AlmostComplex/CayleyCutoff.lean`.
+  Expected size: 400 lines.
 - 19f6, same file: steps 2–4 and 9 and the theorem above. Expected
   size: 400 lines.
 
