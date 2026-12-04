@@ -172,6 +172,8 @@ theorem contMDiffAt_inTangentCoordinates_complexExtensionOf_mfderiv
     𝓘(ℝ, E) (f := fun _ ↦ 0) (f' := f)
     (contMDiffAt_const (c := (complexEuclideanEquivRealProd (Fin k)).toContinuousLinearMap))
   refine h.congr_of_eventuallyEq (.of_forall fun x ↦ ?_)
+  -- The families are typed with `TangentSpace 𝓘(ℝ, E) (ι x)`, which is `E` only up to unfolding,
+  -- so `rw` cannot rewrite inside them; they are compared after unfolding `inTangentCoordinates`.
   simp only [inTangentCoordinates]
   congr 1
   exact complexExtensionOf_eq_coprod_comp (ι := Fin k) (W := E) _ _
