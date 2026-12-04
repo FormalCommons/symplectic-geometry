@@ -6,11 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Topology.Algebra.Support
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -37,8 +35,6 @@ the proof of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   derivative of `f`, whatever `g` is.
 * `DifferentiableAt.lineMap_of_mem_tsupport`: the blend is differentiable at `x` if `f` and `c`
   are, and `g` is when `x` lies in the closed support of `c`.
-* `ContDiff.lineMap_sub_of_tsupport_subset`: the difference between the blend and `f` is `C^n`
-  when `c` is, and `g - f` is on an open set containing the closed support of `c`.
 * `Filter.EventuallyEq.lineMap_eventuallyEq_right`: where `f` and `g` agree, the blend is `g`.
 * `SymplecticGeometry.fderiv_lineMap_of_eventuallyEq_nhdsWithin`: if `f` and `g` agree near `x`
   within a set with unique derivatives at `x`, the blend has the differential of `g` at `x`.
@@ -129,19 +125,6 @@ theorem DifferentiableAt.lineMap_of_mem_tsupport (hf : DifferentiableAt 𝕜 f x
   · exact hf.lineMap (hg hx) hc
   · exact (hf.hasFDerivAt.lineMap_of_eventuallyEq_zero
       (notMem_tsupport_iff_eventuallyEq.1 hx)).differentiableAt
-
-/-- If `c` is `C^n` and `g - f` is `C^n` on an open set containing the closed support of `c`,
-then `y ↦ lineMap (f y) (g y) (c y) - f y`, that is `y ↦ c y • (g y - f y)`, is `C^n`. -/
-theorem ContDiff.lineMap_sub_of_tsupport_subset {n : WithTop ℕ∞} {s : Set E}
-    (hc : ContDiff 𝕜 n c) (hs : IsOpen s) (hcs : tsupport c ⊆ s)
-    (hfg : ContDiffOn 𝕜 n (fun y ↦ g y - f y) s) :
-    ContDiff 𝕜 n (fun y ↦ AffineMap.lineMap (f y) (g y) (c y) - f y) := by
-  simp only [AffineMap.lineMap_apply_module', add_sub_cancel_right]
-  refine contDiff_iff_contDiffAt.2 fun x ↦ ?_
-  by_cases hx : x ∈ tsupport c
-  · exact hc.contDiffAt.smul (hfg.contDiffAt (hs.mem_nhds (hcs hx)))
-  · exact (contDiffAt_const (c := (0 : F))).congr_of_eventuallyEq
-      ((notMem_tsupport_iff_eventuallyEq.1 hx).mono fun y hy ↦ by simp [hy])
 
 end Field
 

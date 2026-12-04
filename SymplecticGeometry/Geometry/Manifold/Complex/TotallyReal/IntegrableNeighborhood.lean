@@ -59,8 +59,6 @@ Applied to the interpolated map, this gives an `ε > 0`, fixed by `J`, `B` and t
 before `φ` is chosen, such that whenever `φ` is within `δ < ε` of the inclusion in value and
 derivative on the closed support of `c`, the interpolated map is injective and maximal totally
 real along `B`, within `δ` of the inclusion in value and within `(1 + L) * δ` in derivative.
-Its difference with the inclusion is `C^k` when `c` is and `φ` is on an open set containing the
-closed support of `c` (`ContDiff.lineMap_sub_of_tsupport_subset`).
 
 Finally, it gives the structure that a chart carries over from its model. Let `G` be a partial
 diffeomorphism from `V × V`, with its standard structure `(v, w) ↦ (-w, v)` (Tau Ceti's
