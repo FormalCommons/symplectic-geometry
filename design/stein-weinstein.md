@@ -13411,7 +13411,8 @@ containing `ι '' closedBall 0 1`:
     image of `closedBall 0 1`, its tangent images are those of `ι`, and
     `IsJOrthogonallyAttached E φ (ι ∘ σ)`. The radial derivative of `τ`
     on the sphere is fixed by `mvfderiv_mfderiv_self_neg`, and the
-    building issue keeps `‖x‖ τ x` increasing along each ray.
+    building issue keeps `‖x‖ τ x` increasing along each ray, and the
+    statement gives this as `∀ x, 0 < τ x + fderiv ℝ τ x x`.
   - `IsJOrthogonallyAttached.exists_complexFrame_mfderiv_ker` (14d18):
     for `ι : EuclideanSpace ℝ (Fin k) → M` as in 14d9, `φ` smooth and
     `IsJOrthogonallyAttached E φ ι`, there is a frame `A` with every
@@ -13433,12 +13434,14 @@ containing `ι '' closedBall 0 1`:
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19): let `φ` be
     smooth and strictly plurisubharmonic at every point of
     `{x | φ x ≤ 0}`, `ι` a disc as in 14d9 with
-    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `O ⊇ range ι` and
-    `U ⊇ ι '' sphere 0 1` open, and `2 ≤ N`. There are `σ` as in
+    `IsJOrthogonallyAttached E φ ι`, `[T2Space M]`, `C` and `hC` as in
+    *The chart before the open set*, `O ⊇ range ι` open, and `2 ≤ N`.
+    There are `σ` as in
     `exists_smul_self_diffeomorph_mvfderiv_comp_eq_neg_two`;
     `Φ` from `exists_modelChart` for `ι ∘ σ`,
     `O`, `N` and the frame of `exists_complexFrame_mfderiv_ker` for
-    `ι ∘ σ`; open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
+    `ι ∘ σ`, with `dΦ 0 (0, w) ∈ C`; and then, for every open
+    `U ⊇ ι '' sphere 0 1`, open `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`; and a smooth
     `θ : M → ℝ` with `θ = modelLevel k m ∘ Φ.symm` on `V`,
     `θ =ᶠ[𝓝 x] φ` for every `x ∉ W`, `θ x` between `φ x` and
     `modelLevel k m (Φ.symm x)` on `W`, `θ` strictly plurisubharmonic at
