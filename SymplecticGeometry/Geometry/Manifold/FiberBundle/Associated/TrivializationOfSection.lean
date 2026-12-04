@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.FiberBundle.Associated.TrivializationOfSection
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The smooth trivialization of an associated bundle given by a smooth local section
