@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handl
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.UnitSlope
@@ -123,11 +124,13 @@ and `ι ∘ σ` have the same tangent image at `0`, so a complement `C` given fo
 the frame, and `dΦ 0` sends `0 × ℂᵐ` into `C`. None of `σ`, the frame and `Φ` depends on the
 open set `U ⊇ ι '' sphere 0 1` in which the change of `φ` is made, so the statement gives
 them first and the rest for every such `U`. On the sphere, `φ` and
-`ψ = modelLevel k m ∘ Φ⁻¹` have the same 1-jet, and both are strictly plurisubharmonic there:
-`ψ` by the previous paragraph, `φ` because the sphere lies in `{φ = 0}`. The sphere, embedded by
-`ι ∘ σ`, is a compact totally real submanifold (`isSmoothEmbedding_coe_sphere`,
-`TauCeti.IsTotallyReal.range_mfderiv_comp`), so the interpolation along it,
-in the form
+`ψ = modelLevel k m ∘ Φ⁻¹` have the same 1-jet; by the chain rule through `Φ`
+(`PartialDiffeomorph.fderiv_comp`), `φ ∘ Φ` then has the derivative of the model level at the
+points of the core over the sphere, which the statement gives with `Φ`. Both are strictly
+plurisubharmonic there: `ψ` by the previous paragraph, `φ` because the sphere lies in
+`{φ = 0}`. The sphere, embedded by `ι ∘ σ`, is a compact totally real submanifold
+(`isSmoothEmbedding_coe_sphere`, `TauCeti.IsTotallyReal.range_mfderiv_comp`), so the
+interpolation along it, in the form
 `IsSmoothEmbedding.exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp_sub_le`
 for the chart `Φ` (the route of Proposition 3.26 of Cieliebak–Eliashberg), gives `θ` equal to `ψ`
 near the sphere and to `φ` away from it. For a given `η > 0`, the differential of `θ ∘ Φ` is
@@ -921,7 +924,8 @@ span of the tangent image of `ι` at `0`, let `O ⊇ range ι` be open, and let 
 * a frame `A` along `ι ∘ σ` as in `exists_complexFrame_mfderiv_ker`;
 * a chart `Φ` along `ι ∘ σ` with differential `A` along the core, holomorphic to order `N`
   along the core and with target in `O`, as `exists_modelChart` gives it, whose differential at
-  `0` sends `0 × ℂᵐ` into `C`;
+  `0` sends `0 × ℂᵐ` into `C`, and such that `φ ∘ Φ` and `modelLevel k m` have the same
+  derivative at every point `modelDisc k m x` with `‖x‖ = 1`;
 
 and then, for every open `U ⊇ ι '' sphere 0 1`:
 * open sets `V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`, and a smooth `θ : M → ℝ` equal to
@@ -971,6 +975,8 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
         IsHolomorphicToOrderAlongCore N Φ ∧
         (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
           (0, w) ∈ C) ∧
+        (∀ x, ‖x‖ = 1 →
+          fderiv ℝ (φ ∘ Φ) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)) ∧
       ∀ U : Set M, IsOpen U → ι '' sphere 0 1 ⊆ U →
       ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' sphere 0 1 ⊆ V ∧ V ⊆ W ∧
         W ⊆ U ∩ Φ.target ∧
@@ -1020,8 +1026,30 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
       (0, w) ∈ C := by
     rw [← map_zero (modelDisc k m), hd]
     exact hAC w
+  -- On the sphere of the core, `dφ` is the differential of `modelLevel k m ∘ Φ.symm`, and
+  -- `(modelLevel k m ∘ Φ.symm) ∘ Φ` is the model level near the core.
+  have hφΦ (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) :
+      fderiv ℝ (φ ∘ Φ) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x) := by
+    have hp := hΦ.range_modelDisc_subset_source (mem_range_self x)
+    have heq := h'.mvfderiv_eq_mvfderiv_modelLevel_comp_symm hx (hrad x hx) (hAI' x) (hAd x)
+      (hA0 x hx) (by simp) Φ hp (hval x) (hd x)
+    have hlev : fderiv ℝ (modelLevel k m) (modelDisc k m x) =
+        fderiv ℝ ((modelLevel k m ∘ Φ.symm) ∘ Φ) (modelDisc k m x) :=
+      (Φ.toOpenPartialHomeomorph.eventuallyEq_comp_symm_comp hp).fderiv_eq
+    rw [hlev, Φ.fderiv_comp (by simp) _ hp, Φ.fderiv_comp (by simp) _ hp]
+    rw [← hval x] at heq
+    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
+    -- of differentials on `M` is applied pointwise. `ContinuousLinearMap.comp_apply` does not
+    -- rewrite the composites, whose domain is a tangent space of `ℂᵏ × ℂᵐ`, so the closing
+    -- `exact` unfolds them.
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    have hv := DFunLike.congr_fun heq
+      (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ
+        (modelDisc k m x) v)
+    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
+    exact hv
   refine ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hτd, hσ, hball, hrad, h', A, hA, hAinv, hAI, hAd, hA0, Φ,
-    htgt, hval, hd, hΦ, hΦC, fun U hU hιU ↦ ?_⟩
+    htgt, hval, hd, hΦ, hΦC, hφΦ, fun U hU hιU ↦ ?_⟩
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ⟩ :=
     exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
       (hsph ▸ hιU) hη

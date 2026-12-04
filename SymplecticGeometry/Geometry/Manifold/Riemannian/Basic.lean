@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 
@@ -31,7 +32,8 @@ standard Riemannian metric, `norm_mfderiv_apply_eq_norm_mvfderiv_apply` computes
 For such a function, `C¹` at each point of a compact set `K` of a manifold with a continuous
 Riemannian metric, `IsCompact.exists_pos_bound_norm_mvfderiv` bounds `‖mvfderiv I f x‖` on `K`.
 It reads Tau Ceti's `IsCompact.exists_pos_bound_norm_mfderiv`, for the standard metric on `F`,
-through the comparison above.
+through the comparison above. When `f` is `C¹` with compact support, its derivative vanishes off
+the support, so `HasCompactSupport.exists_pos_bound_norm_mvfderiv` bounds it on all of `M`.
 
 ## Main results
 
@@ -39,6 +41,8 @@ through the comparison above.
   values in a real inner product space is the norm of its derivative read in that space.
 * `IsCompact.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with values in
   a real inner product space is bounded on a compact set.
+* `HasCompactSupport.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with
+  compact support and values in a real inner product space is bounded.
 * `ContMDiffOn.exists_norm_mfderiv_le_mul_norm`: the differential of a `C¹` map is bounded on a
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
@@ -270,6 +274,19 @@ theorem IsCompact.exists_pos_bound_norm_mvfderiv {f : M → F} {K : Set M} (hK :
   rw [← norm_mfderiv_apply_eq_norm_mvfderiv_apply]
   exact (ContinuousLinearMap.le_opNorm _ v).trans
     (mul_le_mul_of_nonneg_right (hfC x hx) (norm_nonneg v))
+
+/-- The derivative `mvfderiv I f` of a `C¹` function `f` with compact support and values in a
+real inner product space is bounded on all of `M`, for the Riemannian norm on the tangent spaces
+of the source. -/
+theorem HasCompactSupport.exists_pos_bound_norm_mvfderiv {f : M → F} (hf : HasCompactSupport f)
+    (hf₁ : ContMDiff I 𝓘(ℝ, F) 1 f) :
+    ∃ C > 0, ∀ x, ‖mvfderiv I f x‖ ≤ C := by
+  obtain ⟨C, hC, hfC⟩ := hf.isCompact.exists_pos_bound_norm_mvfderiv fun x _ ↦ hf₁ x
+  refine ⟨C, hC, fun x ↦ ?_⟩
+  by_cases hx : x ∈ tsupport f
+  · exact hfC x hx
+  · rw [mvfderiv_of_notMem_tsupport hx, ContinuousLinearMap.opNorm_zero]
+    exact hC.le
 
 end Compact
 

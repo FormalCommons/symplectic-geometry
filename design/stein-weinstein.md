@@ -14129,7 +14129,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     takes `C` and `hC` as above and adds `∀ w, A 0 (0, w) ∈ C`.
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19) takes `C`,
     `hC` and `η` besides `O` and `N`, and no `U`. It gives `σ` and `Φ`, with
-    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C`, and then, for every
+    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C` and
+    `∀ x, ‖x‖ = 1 → fderiv ℝ (φ ∘ Φ) (modelDisc k m x) =
+    fderiv ℝ (modelLevel k m) (modelDisc k m x)`, and then, for every
     open `U ⊇ ι '' sphere 0 1`, `V`, `W` and `θ` with the conclusions
     of 14d19 and 14d20a. The proof is the same, since `σ`, the frame
     and `Φ` never used `U`.
@@ -14143,7 +14145,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
     and `Φ`, with the properties that 14f lists and the condition at
-    the centre. Then, for every open `U ⊇ ι '' closedBall 0 1`, it
+    the centre, and the agreement of `d(φ ∘ Φ)` with
+    `d(modelLevel k m)` at the points `modelDisc k m x`, `‖x‖ = 1`.
+    Then, for every open `U ⊇ ι '' closedBall 0 1`, it
     gives `h` and `ψ` with the conclusions of `exists_surround` for
     `U`, `O` and `k₁`, and the classification, as now. It also gives
     what 19h reads near the disc:
@@ -17137,7 +17141,7 @@ coming from the maintainer's comment.
   `(X, f)`. The barrier is the tail above `c''` of that of
   `IsWeinsteinHomotopy.refl hW`, since `G t ≤ c''` on `{f ≤ c''}` and
   `G t = f` above. The companion of row 19l, whose proof reads `hY` only
-  on the collar, is stated with `hY` on an open set around the collar,
+  on the collar, is stated with `hnd` and `hY` on the collar only,
   so that it serves both rows. Expected size: 250 lines.
 
 *Expected size.* Steps 1–6, which end at the structure `E` of row 18f5
@@ -17423,20 +17427,21 @@ The rows.
   120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
-  `IsWeinsteinHomotopy.exists_seq`: for `h : ∀ k, IsWeinsteinHomotopy
+  `IsWeinsteinHomotopy.infiniteConcat`: for `h : ∀ k, IsWeinsteinHomotopy
   (ω k) (X k) (f k)` with each start the end of the step before, a
-  Weinstein structure `hW∞ : IsWeinsteinStructure ω∞ X∞ f∞`, the
-  stabilization `∀ K, IsCompact K → ∃ n, ∃ U ∈ 𝓝ˢ K, ∀ k ≥ n, ∀ t,
-  ∀ x ∈ U, (ω k t).val x = ω∞.val x ∧ X k t x = X∞ x ∧ f k t x = f∞ x`,
-  and barriers `c k` of `f k` with `c k j 1 = c (k + 1) j 0`, each `c k j`
-  constant for `k` beyond some index depending on `j`, and
+  Weinstein structure `hW : IsWeinsteinStructure ω∞ X∞ f∞`, the
+  stabilization `∀ x, ∃ n, ∀ᶠ y in 𝓝 x, ∀ k ≥ n, ∀ t,
+  (ω k t).val y = ω∞.val y ∧ X k t y = X∞ y ∧ f k t y = f∞ y`,
+  and barriers `c k` of `f k` with `c (k + 1) j 0 = c k j 1`, each
+  `c k j t` equal to `c∞ j` for `k` beyond some index depending on `j`, and
   `∀ C, ∀ᶠ j in atTop, ∀ k t, C ≤ c k j t`: a Weinstein homotopy from
   `(ω 0 0, X 0 0, f 0 0)` to `(ω∞, X∞, f∞)`, the `infiniteConcat` of
   the steps (the forms by `IsSmoothFamily.infiniteConcat`, the fields
   and the functions by row 20c), with the `infiniteConcat` of the
-  barriers. The limit levels are
-  regular for `f∞`, since `f∞` is proper and equals the late functions
-  near each of its compact level sets. The end field and function of
+  barriers, ending at `c∞`, as its barrier
+  (`IsRegularBarrier.infiniteConcat`). The limit levels are
+  regular for `f∞`, since `f∞` equals the late functions
+  near each point. The end field and function of
   the limit `W ∞` are `SymplecticGeometry.eventualValue` of the fields
   and functions (`Topology/LocallyEventuallyConst.lean`), smooth by
   `IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue` and

@@ -8,11 +8,14 @@ module
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Basic.Countable.Defs
 import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Tactic.LinearCombination
 import TauCeti.Analysis.Contour.Crossing.Windows
 
 /-!
-# Balls of the real line away from a finite set
+# Points of the real line in open intervals
 
 `Set.Finite.exists_ball_subset_Ioo_forall_lt_abs_sub`: for a finite set `A ⊆ ℝ` and `a < b`,
 there is a ball `Metric.ball x ρ`, `ρ > 0`, that keeps a distance `ρ` from both ends of
@@ -21,11 +24,17 @@ anywhere in such a ball then stays clear of `A` and of the ends of the interval.
 
 The radius comes from Tau Ceti's `TauCeti.Contour.exists_common_window_radius`, applied to a single
 point `x` of `(a, b)` off `A`; the ball has half that radius.
+
+`Real.exists_injective_forall_mem_Ioo`: for countably many nonempty open intervals `(a i, b i)`
+of the real line, there is a point `c i` in each of them, with `c` injective. Its points are
+taken in pairwise disjoint dense sets: the point of the `i`-th interval lies in `ℚ + n • √2`,
+for `n` the number of `i` in an injection of the index type into `ℕ`. Two such sets for
+different `n` are disjoint since `√2` is irrational (`irrational_sqrt_two`).
 -/
 
 public section
 
-open Set
+open Set Function
 
 /-- For a finite set `A` of reals and `a < b`, there are `x` and `ρ > 0` such that the ball
 `Metric.ball x ρ` lies in `Ioo (a + ρ) (b - ρ)` and each of its points is more than `ρ` away from
@@ -47,5 +56,26 @@ theorem Set.Finite.exists_ball_subset_Ioo_forall_lt_abs_sub {A : Set ℝ} (hA : 
     have h2 : |x - z| ≤ |x - y| + |y - z| := abs_sub_le x y z
     rw [abs_sub_comm x y, abs_sub_comm y z] at h2
     linarith
+
+namespace Real
+
+/-- For a countable family of nonempty open intervals `(a i, b i)` of `ℝ`, there is an injective
+choice of a point `c i` in each interval. -/
+theorem exists_injective_forall_mem_Ioo {ι : Type*} [Countable ι] {a b : ι → ℝ}
+    (h : ∀ i, a i < b i) : ∃ c : ι → ℝ, Injective c ∧ ∀ i, c i ∈ Ioo (a i) (b i) := by
+  obtain ⟨e, he⟩ := exists_injective_nat ι
+  have hq (i : ι) : ∃ q : ℚ, (q : ℝ) + e i * √2 ∈ Ioo (a i) (b i) := by
+    obtain ⟨q, hq₁, hq₂⟩ := exists_rat_btwn (sub_lt_sub_right (h i) (e i * √2))
+    exact ⟨q, by constructor <;> linarith⟩
+  choose q hq using hq
+  refine ⟨fun i ↦ q i + e i * √2, fun i j hij ↦ ?_, hq⟩
+  by_contra hne
+  have hne' : (e i : ℝ) - e j ≠ 0 := sub_ne_zero.2 (Nat.cast_injective.ne (he.ne hne))
+  refine irrational_sqrt_two.ne_rat ((q j - q i) / (e i - e j)) ?_
+  push_cast
+  rw [eq_div_iff hne']
+  linear_combination hij
+
+end Real
 
 end
