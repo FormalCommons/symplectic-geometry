@@ -549,23 +549,6 @@ theorem _root_.PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism
     simpa using G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp
   exact ⟨_, hK.localPullback hq, localPullback_toDiffeomorphSourceTarget_symm_apply _ _ _⟩
 
-/-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
-open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
-into `O`, then the restriction of the pullback `h^* J` to `U` is integrable. -/
-theorem IsIntegrable.pullback_restrictOpen_of_mapsTo [FiniteDimensional ℝ E] {E' H' N : Type*}
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
-    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-    [IsManifold I' ∞ N] (h : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostComplexStructure I' N}
-    {O : Opens N} (hJ : (J.restrictOpen O).IsIntegrable) {U : Opens M}
-    (hU : Set.MapsTo h U O) :
-    ((SmoothAlmostComplexStructure.pullback h J).restrictOpen U).IsIntegrable := by
-  -- On `h⁻¹ O`, the restriction of `h^* J` is the pullback of the restriction of `J` to `O`.
-  have hpre : ((SmoothAlmostComplexStructure.pullback h J).restrictOpen
-      (O.comap ⟨h, h.continuous⟩)).IsIntegrable := by
-    rw [restrictOpen_pullback h (V := O) fun _ ↦ Iff.rfl]
-    exact hJ.pullback _
-  exact hpre.restrictOpen_of_le fun _ hx ↦ hU hx
-
 /-- **Integrability on an open set is invariant under pullback along local diffeomorphisms.** If
 the restriction of `K` to an open set `O` of `N` is integrable and `q : M → N` is a smooth local
 diffeomorphism, then the restriction of the pullback `q^* K` to the preimage of `O` is
@@ -591,6 +574,19 @@ theorem IsIntegrable.localPullback_restrictOpen [FiniteDimensional ℝ E] {E' H'
       ((K.isPseudoholomorphic_subtype_val O).isPseudoholomorphicAt (r y))
       (Manifold.mfderiv_subtype_val_injective (r y)) ((hr y).mdifferentiableAt (by simp))]
   exact hK.localPullback hr
+
+/-- **Integrability on an open set is invariant under pullback.** If the restriction of `J` to an
+open set `O` of `N` is integrable, and a diffeomorphism `h : M → N` maps an open set `U` of `M`
+into `O`, then the restriction of the pullback `h^* J` to `U` is integrable. -/
+theorem IsIntegrable.pullback_restrictOpen_of_mapsTo [FiniteDimensional ℝ E] {E' H' N : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    [IsManifold I' ∞ N] (h : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostComplexStructure I' N}
+    {O : Opens N} (hJ : (J.restrictOpen O).IsIntegrable) {U : Opens M}
+    (hU : Set.MapsTo h U O) :
+    ((SmoothAlmostComplexStructure.pullback h J).restrictOpen U).IsIntegrable := by
+  rw [← localPullback_eq_pullback]
+  exact (hJ.localPullback_restrictOpen h.isLocalDiffeomorph).restrictOpen_of_le fun _ hx ↦ hU hx
 
 end Chart
 
