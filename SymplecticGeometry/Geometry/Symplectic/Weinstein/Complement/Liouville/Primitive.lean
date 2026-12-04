@@ -237,9 +237,9 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
   -- `PowerBundle P k` at `g q`.
   let e (q : X) := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
     (F := PowerModel k) ℂ g q
-  have hsmul (q : X) (y : PowerBundle ((g : X → B) *ᵖ P) k q) (c : ℝ) :
-      (e q (c • y) : PowerBundle P k (g q)) = c • (e q y : PowerBundle P k (g q)) :=
-    map_real_smul (e q) (e q).continuous c y
+  have hsmul_symm (q : X) (w : PowerBundle P k (g q)) (c : ℝ) :
+      (e q).symm (c • w) = c • (e q).symm w :=
+    map_real_smul (e q).symm (e q).symm.continuous c w
   set ŝ' : Π q, PowerBundle ((g : X → B) *ᵖ P) k q := fun q ↦ (e q).symm (ŝ q)
   have hsx : s (g p) ≠ 0 := mem_nonzeroOpens.1 hx
   have hrp : r p ≠ 0 := fun h ↦ hsx (by rw [hsr, h, zero_smul])
@@ -263,32 +263,20 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
     ((phaseForm_powerConnection_mpullback_pullbackLift k g hu v).symm.trans ?_)
-  -- The pulled-back unit section of `s` is `|r|⁻¹ r` times the unit section of `ŝ'`.
+  -- The pulled-back unit section of `s` is `sign r` times the unit section of `ŝ'`.
   -- `V` fixes the fibre type that `(e q).symm` expects, which the elaborator does not infer.
   have hw : (fun q ↦ (e q).symm (NormedSpace.normalize (V := PowerBundle P k (g q)) (s (g q)))) =
-      fun q ↦ (|r q|⁻¹ * r q) • (NormedSpace.normalize (ŝ' q)) := by
+      fun q ↦ (SignType.sign (r q) : ℝ) • (NormedSpace.normalize (ŝ' q)) := by
     funext q
-    rw [NormedSpace.normalize.eq_1, NormedSpace.normalize.eq_1]
-    have hŝq : (e q (ŝ' q) : PowerBundle P k (g q)) = ŝ q :=
-      ContinuousLinearEquiv.apply_symm_apply _ _
-    have hn : ‖ŝ' q‖ = ‖ŝ q‖ :=
-      (AssociatedBundle.norm_pullbackContinuousLinearEquiv g q _).symm.trans (congrArg norm hŝq)
-    apply (e q).injective
-    refine (ContinuousLinearEquiv.apply_symm_apply _ _).trans (Eq.trans ?_ (hsmul q _ _).symm)
-    refine Eq.trans ?_ (congrArg ((|r q|⁻¹ * r q) • ·) (hsmul q _ _)).symm
-    rw [hn, hŝq, hsr, norm_smul, smul_smul]
-    refine (congrArg (· • ŝ q) ?_).trans (smul_smul _ _ (ŝ q)).symm
-    rw [Real.norm_eq_abs, mul_inv]
-    ring
-  -- Near `p`, the factor `|r|⁻¹ r` is `1` or `-1`.
-  have hc : (∀ᶠ q in 𝓝 p, |r q|⁻¹ * r q = 1) ∨ ∀ᶠ q in 𝓝 p, |r q|⁻¹ * r q = -1 := by
+    refine (AssociatedBundle.pullbackContinuousLinearEquiv_symm_normalize g q (s (g q))).trans ?_
+    refine (congrArg (fun w ↦ NormedSpace.normalize ((e q).symm w)) (hsr q)).trans ?_
+    rw [hsmul_symm, NormedSpace.normalize_smul]
+  -- Near `p`, the factor `sign r` is `1` or `-1`.
+  have hc : (∀ᶠ q in 𝓝 p, (SignType.sign (r q) : ℝ) = 1) ∨
+      ∀ᶠ q in 𝓝 p, (SignType.sign (r q) : ℝ) = -1 := by
     rcases hrp.lt_or_gt with h | h
-    · refine Or.inr ((hr.eventually (gt_mem_nhds h)).mono fun q hq ↦ ?_)
-      rw [abs_of_neg hq]
-      field_simp [hq.ne]
-    · refine Or.inl ((hr.eventually (lt_mem_nhds h)).mono fun q hq ↦ ?_)
-      rw [abs_of_pos hq]
-      field_simp [hq.ne']
+    · exact Or.inr ((hr.eventually (gt_mem_nhds h)).mono fun q hq ↦ by simp [sign_neg hq])
+    · exact Or.inl ((hr.eventually (lt_mem_nhds h)).mono fun q hq ↦ by simp [sign_pos hq])
   rw [hw, CovariantDerivative.phaseForm_smul_of_eventuallyEq_one_or_neg_one _ _ hû hc]
 
 
@@ -325,21 +313,23 @@ private theorem totalSpaceMk_normalize_eq_frame
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f (ManifoldTotalSpace.proj _ _ ψ)
           (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
-  rw [NormedSpace.normalize.eq_1,
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul]
+  rw [← AssociatedBundle.pullbackContinuousLinearEquiv_symm_normalize]
   refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
     ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ
       g (j ψ)).apply_symm_apply _)).trans ?_
   refine (congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦
-    TotalSpace.mk' (PowerModel k) z.proj (‖z.snd‖⁻¹ • z.snd)) (hj ψ)).trans
+    TotalSpace.mk' (PowerModel k) z.proj (NormedSpace.normalize z.snd)) (hj ψ)).trans
       (congrArg (TotalSpace.mk' (PowerModel k) _) ?_)
-  rw [AssociatedBundle.norm_pullbackContinuousLinearEquiv]
   -- `map_real_smul` scales in the fibre of `f *ᵖ PowerBundle P k`, the goal in that of
   -- `PowerBundle P k`; the two scalar actions agree by definition.
-  refine (map_real_smul (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-    (F := PowerModel k) ℂ f _) (ContinuousLinearEquiv.continuous _) _ _).symm.trans ?_
-  rw [smul_smul]
-  simp [norm_smul, abs_of_pos (hc ψ), (hc ψ).ne']
+  refine (congrArg (fun w : PowerBundle P k (f (ManifoldTotalSpace.proj _ _ ψ)) ↦
+    NormedSpace.normalize w) (map_real_smul (AssociatedBundle.pullbackContinuousLinearEquiv
+      (G := Circle) (P := P) (F := PowerModel k) ℂ f _) (ContinuousLinearEquiv.continuous _)
+        _ _)).trans ?_
+  refine (NormedSpace.normalize_smul_of_pos (hc ψ) _).trans
+    (NormedSpace.normalize_eq_self_of_norm_eq_one ?_)
+  rw [AssociatedBundle.norm_pullbackContinuousLinearEquiv]
+  simp
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsManifold IX ∞ X]
   [IsManifold IB' ∞ B'] in

@@ -541,7 +541,7 @@ theorem unitSection_def :
 over `x`. -/
 @[simp]
 theorem val_unitSection (x : torus) : (unitSection x).val = ⟨x, flatUnitS x⟩ := by
-  rw [unitSection_def, UnitVectors.val_normalizedSection, flatUnitS_def]
+  rw [unitSection_def, UnitVectors.val_normalizedSection, flatUnitS_def, NormedSpace.normalize.eq_1]
 
 /-- The unit section is a section of the flat sphere bundle. -/
 @[simp]
