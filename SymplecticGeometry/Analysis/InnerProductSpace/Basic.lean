@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 import TauCeti.Analysis.InnerProductSpace.Complex
 import TauCeti.Analysis.InnerProductSpace.LinearMap
 import TauCeti.Analysis.Normed.Module.Dual.Basic
@@ -287,8 +288,8 @@ theorem real_inner_I_smul_smul_add_smul (u : L) (a b c d : ℝ) :
     rw [real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul]
   have h3 : ⟪Complex.I • u, u⟫ = 0 := by simpa using real_inner_complex_smul_self Complex.I u
   have h4 : ⟪u, Complex.I • u⟫ = 0 := by rw [real_inner_comm, h3]
-  rw [smul_add, smul_comm Complex.I a, smul_comm Complex.I b, smul_smul, Complex.I_mul_I,
-    neg_one_smul, smul_neg]
+  rw [smul_add, smul_comm Complex.I a, smul_comm Complex.I b, Complex.I_smul_I_smul,
+    smul_neg]
   simp only [inner_add_left, inner_add_right, inner_neg_left, real_inner_smul_left,
     real_inner_smul_right, h1, h2, h3, h4]
   ring
