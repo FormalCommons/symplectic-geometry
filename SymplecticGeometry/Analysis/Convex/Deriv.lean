@@ -33,7 +33,9 @@ tends to `∞` at `∞`, since there it lies above its tangent line at `x`.
 
 A real function convex on `S` and differentiable on the interior of `S` has a nonnegative second
 derivative there, since its derivative is monotone on the interior (Mathlib's
-`ConvexOn.monotoneOn_deriv`).
+`ConvexOn.monotoneOn_deriv`). Conversely, a `C²` function on `ℝ` with a nonnegative
+`iteratedDeriv 2` is convex: Mathlib's `convexOn_univ_of_deriv2_nonneg`, stated with
+`iteratedDeriv`.
 
 For a function convex on a set of nonnegative numbers and differentiable there, the value
 `f x - x f' x` at `0` of the tangent line at `x` decreases with `x`: the tangent lies below the
@@ -47,6 +49,8 @@ graph, and the slope grows.
   derivative at a point tends to `∞` at `∞`.
 * `ConvexOn.iteratedDeriv_two_nonneg`: a differentiable convex function has a nonnegative second
   derivative.
+* `convexOn_univ_of_iteratedDeriv_two_nonneg`: a `C²` function with a nonnegative second
+  derivative is convex.
 * `ConvexOn.antitoneOn_sub_mul_deriv`: for a differentiable convex function on a set of
   nonnegative numbers, `x ↦ f x - x f' x` is antitone.
 
@@ -172,6 +176,14 @@ theorem ConvexOn.iteratedDeriv_two_nonneg {S : Set ℝ} {f : ℝ → ℝ} {x : �
   have hmono := (hfc.subset interior_subset hfc.1.interior).monotoneOn_deriv hf
   rw [iteratedDeriv_succ, iteratedDeriv_one, ← derivWithin_of_isOpen isOpen_interior hx]
   exact hmono.derivWithin_nonneg
+
+/-- A `C²` real function whose second derivative `iteratedDeriv 2 f` is nonnegative everywhere is
+convex on `ℝ`. This is the converse of `ConvexOn.iteratedDeriv_two_nonneg`. -/
+theorem convexOn_univ_of_iteratedDeriv_two_nonneg {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
+    (hf₂ : ∀ x, 0 ≤ iteratedDeriv 2 f x) : ConvexOn ℝ univ f :=
+  convexOn_univ_of_deriv2_nonneg (hf.differentiable two_ne_zero)
+    (by simpa only [iteratedDeriv_one] using hf.differentiable_iteratedDeriv' 1) fun x ↦ by
+      simpa only [iteratedDeriv_eq_iterate] using hf₂ x
 
 /-- For a real function `f` convex on a set `S ⊆ [0, ∞)` and differentiable at each point of
 `S`, the value `f x - x f' x` at `0` of the tangent line at `x` is antitone on `S`. -/
