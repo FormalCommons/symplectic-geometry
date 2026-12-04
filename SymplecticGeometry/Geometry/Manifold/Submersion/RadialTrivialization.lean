@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.LieGroup
-public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
