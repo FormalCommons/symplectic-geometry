@@ -7,12 +7,14 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
@@ -94,6 +96,13 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   every point, the field is gradient-like for `φ`, by `isGradientLike_mgradient`.
 * `SymplecticGeometry.mul_mvfderiv_dCLiouvilleField_comp`: the identity above, for any
   `ψ = g ∘ φ`.
+* `SymplecticGeometry.funSMulₗ_interiorₗ_dCLiouvilleField_comp`,
+  `SymplecticGeometry.rescaledForm_dCLiouvilleField_comp` and
+  `SymplecticGeometry.dCLiouvilleField_comp_eq_rescaledField`: for `ψ = g ∘ φ` and `a = g' ∘ φ`,
+  with `X` the Liouville field of `φ`, `λ_ψ = a ι_X ω_φ`, so `ω_ψ` is the rescaled form
+  `d(a ι_X ω_φ)` of `Liouville/Rescale.lean`; if moreover `φ` is strictly plurisubharmonic,
+  `g' > 0` and `g'' ≥ 0` at the values of `φ`, the Liouville field of `ψ` is the rescaled field
+  `(a / (a + da(X))) X`.
 * `SymplecticGeometry.mvfderiv_dCLiouvilleField_exp_comp_mem_Icc`: `0 ≤ dφ(X) ≤ 1` for the
   field `X` of `exp ∘ φ`.
 * `SymplecticGeometry.isCompleteVectorField_dCLiouvilleField_exp_comp`: the field of `exp ∘ φ`
@@ -118,19 +127,23 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   strictly plurisubharmonic is Tau Ceti's `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
 * `SymplecticGeometry.IsSteinStructureOn`: `(J, σ, X, f)` is a Stein structure on the open set
   `O`, with `SymplecticGeometry.IsSteinStructureOn.congr` (it depends only on the data on `O`)
-  and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets, through
-  the holomorphic map `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that the
-  identity induces between the complex manifolds of `J` on the two sets).
+  and `SymplecticGeometry.IsSteinStructureOn.mono` (it restricts to smaller open sets).
+* `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_map_and_iff`: the three pointwise
+  conditions of a Stein structure hold at the image of a point under the holomorphic map
+  `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map` that a local diffeomorphism `q`
+  induces between complex manifolds of integrable structures exactly when they hold at the point
+  for the composite with `q`. It gives `IsSteinStructureOn.mono`, along the identity, and
+  `IsSteinStructureOn.pullback`; strict plurisubharmonicity moves by Tau Ceti's
+  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp` and its converse
+  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`, and the form and the field by the two
+  naturality results above.
 * `SymplecticGeometry.isSteinStructureOn_top`: on a complex manifold, a smooth strictly
   plurisubharmonic function with its form and its Liouville field is a Stein structure on `⊤`.
 * `SymplecticGeometry.IsSteinStructureOn.compatible`: for nondegenerate `σ`, `σ` is compatible
   with `J` at every point of `O`, since `ω_φ` is a Kähler form for the complex structure of `N`
   (`SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`).
 * `SymplecticGeometry.IsSteinStructureOn.pullback`: a smooth local diffeomorphism `q : M' → M`
-  pulls a Stein structure on `O` back to one on the preimage of `O`. The map that `q` induces
-  between the complex manifolds of the two restrictions is holomorphic with bijective derivative
-  (`TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`),
-  so the two naturality results above carry the form and the field across it.
+  pulls a Stein structure on `O` back to one on the preimage of `O`.
 
 ## Implementation notes
 
@@ -183,6 +196,31 @@ theorem dCLiouvilleField_def (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) :
         (SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x) :=
   (rfl)
+
+/-- **The Liouville field depends only on the germ of the function.** If `ψ` agrees with `φ`
+near `x`, then `ψ` and `φ` have the same Liouville field at `x`. -/
+theorem dCLiouvilleField_congr_of_eventuallyEq {φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (h : (ψ : M → ℝ) =ᶠ[nhds x] φ) :
+    dCLiouvilleField ψ x = dCLiouvilleField φ x := by
+  have hflat : SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+        ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))) x =
+      SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+        ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x := by
+    ext v w
+    rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, SmoothBundleForm.eval₂_apply,
+      SmoothBundleForm.eval₂_apply,
+      mextDerivₗ_covectorComplexStructure_val_eq_of_manifoldLeviForm_eq
+        (manifoldLeviForm_congr_of_eventuallyEq h)]
+  have hlam : SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) x =
+      SmoothForm.degreeOneEquiv ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x := by
+    ext v
+    simp only [SmoothForm.degreeOneEquiv_apply_apply_vec, covectorComplexStructure_apply_vec,
+      SmoothForm.mextDerivₗ_ofFunction_apply, h.mvfderiv_eq]
+  rw [dCLiouvilleField_def, dCLiouvilleField_def, hflat, hlam]
 
 /-- At a point where the flat map of `ω_φ` is invertible, `ω_φ(X, w) = λ_φ(w)` for the
 Liouville field `X` of `φ`. -/
@@ -436,6 +474,83 @@ theorem isGradientLike_dCLiouvilleField (hφ : ∀ x, IsManifoldStrictlyPlurisub
     IsGradientLike φ (dCLiouvilleField φ) := by
   rw [dCLiouvilleField_eq_mgradient hφ, SmoothTwoForm.Compatible.riemannianBundle_def]
   exact isGradientLike_mgradient _ _
+
+/-- **The primitive of `g ∘ φ` through the Liouville field of `φ`.** Let `ψ = g ∘ φ` and
+`a = g' ∘ φ`, where `g'` is the derivative of `g` at the values of `φ`, and let the smooth field
+`X` be the Liouville field of `φ`. If `ω_φ` is nondegenerate, then `λ_ψ = a ι_X ω_φ`. -/
+theorem funSMulₗ_interiorₗ_dCLiouvilleField_comp {g g' : ℝ → ℝ} {ψ a : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hψ : ∀ x, ψ x = g (φ x)) (ha : ∀ x, a x = g' (φ x))
+    (hg : ∀ x, HasDerivAt g (g' (φ x)) (φ x))
+    (hω : SmoothTwoForm.IsNondegenerate (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))))
+    {X : Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯} (hX : ⇑X = dCLiouvilleField φ) :
+    SmoothForm.funSMulₗ a (SmoothTwoForm.interiorₗ (mextDerivₗ 𝓘(ℝ, E) 1
+        ((ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) X) =
+      (ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)) := by
+  have hl : SmoothTwoForm.interiorₗ (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) X =
+      (ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) :=
+    Subtype.ext ((SmoothTwoForm.coe_interiorₗ _).trans (hX ▸ interior_dCLiouvilleField φ hω))
+  rw [hl, covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt (g' := a) hψ
+    fun x ↦ ha x ▸ hg x]
+
+/-- **The form of `g ∘ φ` is a rescaled form.** Let `ψ = g ∘ φ` and `a = g' ∘ φ`, where `g'` is
+the derivative of `g` at the values of `φ`, and let the smooth field `X` be the Liouville field
+of `φ`. If `ω_φ` is nondegenerate, then `ω_ψ` is the rescaled form `d(a ι_X ω_φ)`. -/
+theorem rescaledForm_dCLiouvilleField_comp {g g' : ℝ → ℝ} {ψ a : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hψ : ∀ x, ψ x = g (φ x)) (ha : ∀ x, a x = g' (φ x))
+    (hg : ∀ x, HasDerivAt g (g' (φ x)) (φ x))
+    (hω : SmoothTwoForm.IsNondegenerate (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))))
+    {X : Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯} (hX : ⇑X = dCLiouvilleField φ) :
+    rescaledForm (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) X a =
+      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) := by
+  rw [rescaledForm_def, funSMulₗ_interiorₗ_dCLiouvilleField_comp hψ ha hg hω hX]
+
+/-- **The Liouville field of `g ∘ φ` is a rescaled field.** Let `φ` be strictly plurisubharmonic
+at every point, `ψ = g ∘ φ` and `a = g' ∘ φ`, where `g'` is the derivative of `g` and `g''` that
+of `g'` at the values of `φ`, with `g' > 0` and `g'' ≥ 0` there, and let the smooth field `X` be
+the Liouville field of `φ`. Then the Liouville field of `ψ` is the rescaled field
+`(a / (a + da(X))) X`. -/
+theorem dCLiouvilleField_comp_eq_rescaledField {g g' g'' : ℝ → ℝ} {ψ a : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hφ : ∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x) (hψ : ∀ x, ψ x = g (φ x))
+    (ha : ∀ x, a x = g' (φ x)) (hg : ∀ x, HasDerivAt g (g' (φ x)) (φ x))
+    (hg' : ∀ x, HasDerivAt g' (g'' (φ x)) (φ x)) (hg'₀ : ∀ x, 0 < g' (φ x))
+    (hg''₀ : ∀ x, 0 ≤ g'' (φ x))
+    {X : Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯} (hX : ⇑X = dCLiouvilleField φ) :
+    dCLiouvilleField ψ = rescaledField X a := by
+  have hnd := (isKahler_mextDerivₗ_covectorComplexStructure hφ).isNondegenerate
+  have hL : IsLiouvilleVectorField (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val X :=
+    hX ▸ isLiouvilleVectorField_dCLiouvilleField hnd
+  -- `a + da(X) = g'(φ) + g''(φ) dφ(X) > 0`, as `dφ(X) ≥ 0`.
+  have hne (x : M) : a x + mvfderiv 𝓘(ℝ, E) a x (X x) ≠ 0 := by
+    have hd := (isGradientLike_dCLiouvilleField hφ).mvfderiv_apply_nonneg x
+    rw [show ⇑a = g' ∘ ⇑φ from funext ha, mvfderiv_comp_apply_of_differentiableAt
+      (hg' x).differentiableAt (φ.contMDiff.mdifferentiableAt (by simp)),
+      (hg' x).hasFDerivAt.fderiv, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul,
+      Function.comp_apply, hX]
+    exact (add_pos_of_pos_of_nonneg (hg'₀ x) (mul_nonneg hd (hg''₀ x))).ne'
+  have hω := rescaledForm_dCLiouvilleField_comp hψ ha hg hnd hX
+  have hY := interior_rescaledField_rescaledForm (SmoothForm.isClosed_mextDerivₗ _) hL hne
+  rw [funSMulₗ_interiorₗ_dCLiouvilleField_comp hψ ha hg hnd hX, hω] at hY
+  have hndψ := hω ▸ isNondegenerate_rescaledForm (SmoothForm.isClosed_mextDerivₗ _) hnd hL
+    (fun x ↦ (ha x ▸ hg'₀ x).ne') hne
+  -- Both fields contract `ω_ψ` to `λ_ψ`.
+  funext x
+  rw [dCLiouvilleField_eq_interiorEquiv_symm ψ hndψ,
+    SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply_eq_iff]
+  intro w
+  rw [SmoothBundleForm.eval₂_apply, ← hY, RoughForm.interior_apply]
 
 /-- **The Liouville field of `exp ∘ φ` moves `φ` at a bounded rate.** If `φ` is strictly
 plurisubharmonic at every point and `ψ = exp ∘ φ`, then
@@ -692,6 +807,85 @@ theorem IsSteinStructureOn.congr (h : IsSteinStructureOn J σ X f O)
     rw [SmoothForm.mpullback_apply, SmoothForm.mpullback_apply, hσ _ (IntegrableModel.val_mem hK p)]
   · rw [hfield p, hX _ (IntegrableModel.val_mem hK p)]
 
+open IntegrableModel in
+/-- **The pointwise conditions of a Stein structure move along the induced map.** Let `K'` and
+`K` be integrable structures on open sets `O'` of `M'` and `O` of `M`, with complex manifolds
+`N'` and `N` and maps `e' : N' → M'`, `e : N → M`, and let `q : M' → M` be a local
+diffeomorphism on `O'` that sends `O'` into `O` and whose restriction `O' → O` is
+pseudoholomorphic, so that the map `g : N' → N` it induces (`IntegrableModel.map`) is a local
+biholomorphism. For `f` smooth on `O` and `f' = f ∘ q` smooth on `O'`, write `φ = f ∘ e` and
+`φ' = f' ∘ e'`, so that `φ' = φ ∘ g`. At a point `p` of `N'`, the function `φ` is strictly
+plurisubharmonic at `g p`, `e^* σ` agrees with `ω_φ` at `g p`, and `de` carries the Liouville
+field of `φ` at `g p` to `Y`, exactly when `φ'` is strictly plurisubharmonic at `p`, the pullback
+of `σ` by `q ∘ e'` (written as any smooth map `ε` equal to it) agrees with `ω_{φ'}` at `p`, and
+`dε` carries the Liouville field of `φ'` at `p` to `Y`. -/
+theorem isManifoldStrictlyPlurisubharmonicAt_map_and_iff {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace E M'] [IsManifold 𝓘(ℝ, E) ∞ M'] {O' : Opens M'}
+    {K : SmoothAlmostComplexStructure 𝓘(ℝ, E) O} {K' : SmoothAlmostComplexStructure 𝓘(ℝ, E) O'}
+    (hK' : K'.IsIntegrable) (hK : K.IsIntegrable) {q : M' → M} (hqO : Set.MapsTo q O' O)
+    (hq : IsLocalDiffeomorphOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ q O')
+    (hqK : IsPseudoholomorphic K' K (hqO.restrict q O' O)) {f : M → ℝ}
+    (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) {f' : M' → ℝ} (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O')
+    (hff' : f ∘ q = f') {ε : K'.IntegrableModel hK' → M} (hε : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ε)
+    (hqε : q ∘ val hK' = ε) (σ : SmoothTwoForm 𝓘(ℝ, E) M) (p : K'.IntegrableModel hK')
+    (Y : TangentSpace 𝓘(ℝ, E) (ε p)) :
+    (IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (map hK' hK hqO p) ∧
+      (SmoothForm.mpullback (val hK) (contMDiff_val hK) σ).val (map hK' hK hqO p) =
+        (mextDerivₗ 𝓘(ℝ, E) 1
+          (covectorComplexStructure (ofComplexManifold E (K.IntegrableModel hK))
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (compVal hK hf))))).val
+          (map hK' hK hqO p) ∧
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (map hK' hK hqO p)
+          (dCLiouvilleField (compVal hK hf) (map hK' hK hqO p)) = Y) ↔
+    (IsManifoldStrictlyPlurisubharmonicAt E (compVal hK' hf') p ∧
+      (SmoothForm.mpullback ε hε σ).val p =
+        (mextDerivₗ 𝓘(ℝ, E) 1
+          (covectorComplexStructure (ofComplexManifold E (K'.IntegrableModel hK'))
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (compVal hK' hf'))))).val p ∧
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ε p (dCLiouvilleField (compVal hK' hf') p) = Y) := by
+  set g := map hK' hK hqO
+  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK' hK hqO hqK
+  have hc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ∞ g := hhol.contMDiff
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hq.contMDiffOn
+  have hbij := bijective_mfderiv_map hK' hK hqO hq hqK p
+  have he := contMDiff_val hK
+  have hge : val hK ∘ g = ε := by rw [val_comp_map, hqε]
+  have hφ : ⇑(compVal hK' hf') = compVal hK hf ∘ g :=
+    (compVal_comp_map hK' hK hqO hf hf' hff').symm
+  -- `φ' = φ ∘ g` is strictly plurisubharmonic at `p` exactly when `φ` is at `g p`.
+  have hpsh : IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (g p) ↔
+      IsManifoldStrictlyPlurisubharmonicAt E (compVal hK' hf') p := by
+    have hφc := (compVal hK hf).contMDiff.contMDiffAt.of_le (m := 2) (x := g p) (by simp)
+    rw [hφ]
+    exact ⟨fun h ↦ h.comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.1,
+      fun h ↦ h.of_comp hφc (hc.contMDiffAt.of_le (by simp)) hbij.2⟩
+  -- `ε^* σ = g^* e^* σ` and `ω_{φ'} = g^* ω_φ`, and the real derivative of `g` at `p` is onto.
+  have hform : (SmoothForm.mpullback (val hK) he σ).val (g p) =
+        (mextDerivₗ 𝓘(ℝ, E) 1
+          (covectorComplexStructure (ofComplexManifold E (K.IntegrableModel hK))
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (compVal hK hf))))).val (g p) ↔
+      (SmoothForm.mpullback ε hε σ).val p =
+        (mextDerivₗ 𝓘(ℝ, E) 1
+          (covectorComplexStructure (ofComplexManifold E (K'.IntegrableModel hK'))
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (compVal hK' hf'))))).val p := by
+    have hsurj : Function.Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) g p) := fun w' ↦
+      (hbij.2 w').imp fun w hw ↦
+        ((hhol p).mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ w).trans hw
+    rw [SmoothForm.mpullback_congr hε (he.comp hg) hge.symm,
+      ← SmoothForm.mpullback_mpullback _ _ hg he,
+      ← mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hg
+        (isPseudoholomorphic_map hK' hK hqO hqK) hφ,
+      SmoothForm.coe_mpullback g hg, SmoothForm.coe_mpullback g hg]
+    exact (TauCeti.mpullback_apply_eq_mpullback_apply_iff hsurj).symm
+  -- `dε = de ∘ dg` at `p`, and `dg` carries the Liouville field of `φ'` to that of `φ`.
+  have hfield (h : IsManifoldStrictlyPlurisubharmonicAt E (compVal hK hf) (g p)) :
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (val hK) (g p) (dCLiouvilleField (compVal hK hf) (g p)) = Y ↔
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ε p (dCLiouvilleField (compVal hK' hf') p) = Y := by
+    rw [← hge, mfderiv_comp_apply p (he.mdifferentiableAt (by simp))
+      (hg.mdifferentiableAt (by simp)), mfderiv_dCLiouvilleField_of_eq_comp hhol hφ h hbij]
+  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.1 h₁, hform.1 h₂, (hfield h₁).1 h₃⟩,
+    fun ⟨h₁, h₂, h₃⟩ ↦ ⟨hpsh.2 h₁, hform.2 h₂, (hfield (hpsh.2 h₁)).2 h₃⟩⟩
+
 /-- **Stein structures restrict to smaller open sets.** A Stein structure on `O` is a Stein
 structure on every open set `O' ≤ O`. -/
 theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens M}
@@ -699,36 +893,18 @@ theorem IsSteinStructureOn.mono (h : IsSteinStructureOn J σ X f O) {O' : Opens 
   obtain ⟨hK, hc, hpsh, hpull, hfield⟩ := h
   have hK' : (J.restrictOpen O').IsIntegrable := hK.restrictOpen_of_le hO
   have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O' := hc.mono hO
-  -- The complex manifold `N'` of `J` on `O'` maps to that `N` on `O` by the holomorphic map `ι`
-  -- that the identity induces, with bijective complex derivative, through which `e' = e ∘ ι` and
-  -- `φ' = φ ∘ ι`.
+  -- The conditions at a point `p` of the complex manifold of `J` on `O'` follow from those at
+  -- its image on that on `O`, under the map that the identity induces.
   have hid : Set.MapsTo id (O' : Set M) O := fun _ hx ↦ hO hx
-  have hlid := (isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn (O' : Set M)
-  have hpid := ((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid
-  set ι := IntegrableModel.map hK' hK hid
-  have hhol := IntegrableModel.mdifferentiable_map hK' hK hid hpid
-  have hbij := IntegrableModel.bijective_mfderiv_map hK' hK hid hlid hpid
-  have hι := IntegrableModel.contMDiff_map hK' hK hid contMDiffOn_id
-  have he := IntegrableModel.contMDiff_val hK
-  have hιe : IntegrableModel.val hK ∘ ι = IntegrableModel.val hK' := by
-    rw [IntegrableModel.val_comp_map, Function.id_comp]
-  have hφ : ⇑(IntegrableModel.compVal hK' hc') = IntegrableModel.compVal hK hc ∘ ι := by
-    rw [IntegrableModel.coe_compVal, IntegrableModel.coe_compVal, Function.comp_assoc, hιe]
-  refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
-  · rw [hφ]
-    exact (hpsh (ι p)).comp
-      ((IntegrableModel.compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
-      ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
-  · rw [SmoothForm.mpullback_congr _ (he.comp hι) hιe.symm,
-      ← SmoothForm.mpullback_mpullback _ _ hι he, hpull]
-    exact mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hι
-      (IntegrableModel.isPseudoholomorphic_map hK' hK hid hpid) hφ
-  · -- `de' = de ∘ dι`, and `dι` carries the Liouville field of `φ'` to that of `φ`.
-    have hd := mfderiv_comp_apply (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) (I'' := 𝓘(ℝ, E)) p
-      (he.mdifferentiableAt (by simp))
-      (hι.mdifferentiableAt (by simp)) (dCLiouvilleField (IntegrableModel.compVal hK' hc') p)
-    rwa [mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (ι p)) (hbij p), hfield,
-      ← Function.comp_apply (f := IntegrableModel.val hK), hιe] at hd
+  have H (p : (J.restrictOpen O').IntegrableModel hK') :=
+    (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK' hK hid
+      ((isLocalDiffeomorph_id (I := 𝓘(ℝ, E)) (n := ∞)).isLocalDiffeomorphOn _)
+      (((isPseudoholomorphic_id J).isPseudoholomorphicOn _).mapsToRestrict hid) hc hc'
+      (Function.comp_id f) (IntegrableModel.contMDiff_val hK') (Function.id_comp _) σ p
+      (X (IntegrableModel.val hK' p))).1
+    ⟨hpsh _, congrFun (congrArg Subtype.val hpull) _,
+      (hfield _).trans (by rw [IntegrableModel.val_map, id_eq])⟩
+  exact ⟨hK', hc', fun p ↦ (H p).1, Subtype.ext (funext fun p ↦ (H p).2.1), fun p ↦ (H p).2.2⟩
 
 /-- **The form of a Stein structure is compatible with its almost complex structure.** If
 `(J, σ, X, f)` is a Stein structure on `O` and `σ` is nondegenerate, then at every point of `O`
@@ -791,36 +967,22 @@ theorem IsSteinStructureOn.pullback (h : IsSteinStructureOn J σ X f O) {M' : Ty
   have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (f ∘ q) (O.comap ⟨q, hq.contMDiff.continuous⟩) :=
     hc.comp hq.contMDiff.contMDiffOn fun _ hy ↦ hy
   have he' := contMDiff_val hK'
-  have he := isLocalDiffeomorph_val hK
-  -- The holomorphic map `g : N' → N` of the complex manifolds of `q^* J` and of `J` that `q`
-  -- induces, with `e ∘ g = q ∘ e'`.
+  -- The conditions at a point `p` of the complex manifold of `q^* J` on the preimage of `O`
+  -- follow from those at its image on that of `J` on `O`, under the map that `q` induces.
   have hqO : Set.MapsTo q (O.comap ⟨q, hq.contMDiff.continuous⟩ : Set M') O := fun _ hy ↦ hy
-  have hlq := hq.isLocalDiffeomorphOn (O.comap ⟨q, hq.contMDiff.continuous⟩)
-  have hpq := ((isPseudoholomorphic_localPullback hq J).isPseudoholomorphicOn _).mapsToRestrict hqO
-  set g := map hK' hK hqO
-  have hge : val hK ∘ g = q ∘ val hK' := val_comp_map hK' hK hqO
-  have hhol : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) g := mdifferentiable_map hK' hK hqO hpq
-  have hbij := bijective_mfderiv_map hK' hK hqO hlq hpq
-  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g := contMDiff_map hK' hK hqO hq.contMDiff.contMDiffOn
-  have hφ : ⇑(compVal hK' hc') = compVal hK hc ∘ g := by
-    simp only [coe_compVal, Function.comp_assoc, hge]
-  refine ⟨hK', hc', fun p ↦ ?_, ?_, fun p ↦ ?_⟩
-  · rw [hφ]
-    exact (hpsh (g p)).comp ((compVal hK hc).contMDiff.contMDiffAt.of_le (by simp))
-      ((hhol.contMDiff (n := ∞)).contMDiffAt.of_le (by simp)) (hbij p).1
-  · -- `e'^* q^* σ = g^* e^* σ = g^* ω_φ = ω_{φ ∘ g}`.
-    rw [SmoothForm.mpullback_mpullback, SmoothForm.mpullback_congr _ (he.contMDiff.comp hg)
-        hge.symm, ← SmoothForm.mpullback_mpullback _ _ hg (contMDiff_val hK), hpull]
-    exact mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp hg
-      (isPseudoholomorphic_ofComplexManifold_iff.2 hhol) hφ
-  · -- `dq (de' X') = de (dg X') = de X_φ = X`, for `X'` the field of `φ ∘ g`.
+  have H (p : ((localPullback hq J).restrictOpen _).IntegrableModel hK') :=
+    (isManifoldStrictlyPlurisubharmonicAt_map_and_iff hK' hK hqO (hq.isLocalDiffeomorphOn _)
+      (((isPseudoholomorphic_localPullback hq J).isPseudoholomorphicOn _).mapsToRestrict hqO)
+      hc hc' rfl (hq.contMDiff.comp he') rfl σ p (X (q (val hK' p)))).1
+    ⟨hpsh _, congrFun (congrArg Subtype.val hpull) _, (hfield _).trans (by rw [val_map])⟩
+  refine ⟨hK', hc', fun p ↦ (H p).1, ?_, fun p ↦ ?_⟩
+  · rw [SmoothForm.mpullback_mpullback]
+    exact Subtype.ext (funext fun p ↦ (H p).2.1)
+  · -- `dq (de' X') = d(q ∘ e') X' = X (q (e' p))`, for `X'` the field of `f ∘ q` read on `N'`.
     refine ((VectorField.mpullback_apply_eq_iff (hq.isInvertible_mfderiv hn (val hK' p)) X
       _).2 ?_).symm
-    rw [← mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn)
-        (he'.mdifferentiableAt hn), ← hge,
-      mfderiv_comp_apply p ((he (g p)).mdifferentiableAt hn) (hg.mdifferentiableAt hn),
-      mfderiv_dCLiouvilleField_of_eq_comp hhol hφ (hpsh (g p)) (hbij p), hfield]
-    exact congrArg X (congrFun hge p)
+    rw [← mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn) (he'.mdifferentiableAt hn)]
+    exact (H p).2.2
 
 end SteinStructureOn
 

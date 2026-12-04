@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Flat
 public import TauCeti.Geometry.Manifold.Riemannian.OneForm.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
+public import TauCeti.Analysis.Normed.Module.Alternating.Curry
 
 /-!
 # The smooth vector field metrically dual to a smooth one-form
@@ -28,6 +30,8 @@ equivalence between smooth one-forms and smooth vector fields.
 * `TauCeti.SmoothForm.sharp_apply`: its value at `x` is `a.val.metricDual x`.
 * `TauCeti.SmoothForm.inner_sharp_apply`: `g_x(a♯ x, v) = a_x(v)`.
 * `TauCeti.SmoothForm.sharp_add`, `TauCeti.SmoothForm.sharp_smul`: the sharp is `ℝ`-linear.
+* `TauCeti.SmoothForm.sharp_mapCoeff_apply`: the sharp of `L ∘ f`, for a real-linear map `L`,
+  is the Riesz representative of `L ∘ f` at each point.
 * `TauCeti.SmoothForm.flat_sharp`, `TauCeti.SmoothForm.sharp_flat`: the flat of `a♯` is `a`, and
   the sharp of `X♭` is `X`; `TauCeti.SmoothForm.sharp_flat_apply` and
   `TauCeti.SmoothForm.metricDual_flat` state the latter pointwise, for a field given as a
@@ -96,6 +100,17 @@ theorem sharp_zero : (0 : SmoothForm I M ℝ 1).sharp = 0 := by
 theorem sharp_neg (a : SmoothForm I M ℝ 1) : (-a).sharp = -a.sharp := by
   ext x
   simp
+
+/-- The sharp of the real `1`-form `L ∘ f`, for a `1`-form `f` with values in `F` and a
+continuous real-linear map `L : F → ℝ`, such as the real or imaginary part of a complex `1`-form,
+is the Riesz representative of `L ∘ f x` at each point `x`. -/
+theorem sharp_mapCoeff_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (L : F →L[ℝ] ℝ) (f : SmoothForm I M F 1) (x : M) :
+    (mapCoeff L f).sharp x = (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
+      (ContinuousAlternatingMap.toDual (L.compContinuousAlternatingMap (f.val x))) :=
+  ext_inner_right ℝ fun v ↦ by
+    rw [inner_sharp_apply, InnerProductSpace.toDual_symm_apply]
+    simp [RoughForm.mapCoeff_apply]
 
 /-- The sharp of `a - b` is the difference of the sharps of `a` and `b`. -/
 @[simp]

@@ -20,7 +20,9 @@ nondegenerate critical point of `f` and `g` is of class `C²` in the chart at `p
 a nondegenerate critical point of every function `(1 - s) • f + s • g` with `s ∈ [0, 1]`
 (`TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul`), and so of every function
 equal to one of them near `p`, by Tau Ceti's
-`TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`.
+`TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`. At `s = 1` this makes `p`
+a nondegenerate critical point of `g` itself
+(`TauCeti.IsManifoldNondegenerateCriticalPoint.of_isGradientLikeAt`).
 
 The same holds for birth–death critical points. If `X` is `C³` at `p` and gradient-like near `p`
 for `f` and for a function `g` that is smooth near `p`, and `f` has a birth–death chart at `p`
@@ -147,6 +149,20 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
   refine ContinuousLinearMap.isInvertible_of_injective (LinearMap.ker_eq_bot.1 ?_)
   rw [ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hm hcBs]
   exact hA
+
+/-- **Nondegeneracy is fixed by a gradient-like field.** Let `X` be differentiable at `p` and
+gradient-like near `p` (`SymplecticGeometry.IsGradientLikeAt`) for `f` and for `g`. If `p` is a
+nondegenerate critical point of `f` and `g` is of class `C²` in the chart at `p`, then `p` is a
+nondegenerate critical point of `g`. -/
+theorem IsManifoldNondegenerateCriticalPoint.of_isGradientLikeAt {p : M}
+    (hf : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hg : ContDiffAt ℝ 2 (g ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p))
+    (hXf : IsGradientLikeAt f X p)
+    (hXg : IsGradientLikeAt g X p)
+    (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
+      (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g p := by
+  simpa using hf.one_sub_smul_add_smul hg hXf hXg hXp zero_le_one le_rfl
 
 end TauCeti
 

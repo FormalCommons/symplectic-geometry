@@ -14129,7 +14129,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     takes `C` and `hC` as above and adds `∀ w, A 0 (0, w) ∈ C`.
   - `IsJOrthogonallyAttached.exists_normalForm` (14d19) takes `C`,
     `hC` and `η` besides `O` and `N`, and no `U`. It gives `σ` and `Φ`, with
-    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C`, and then, for every
+    `∀ w, mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) Φ 0 (0, w) ∈ C` and
+    `∀ x, ‖x‖ = 1 → fderiv ℝ (φ ∘ Φ) (modelDisc k m x) =
+    fderiv ℝ (modelLevel k m) (modelDisc k m x)`, and then, for every
     open `U ⊇ ι '' sphere 0 1`, `V`, `W` and `θ` with the conclusions
     of 14d19 and 14d20a. The proof is the same, since `σ`, the frame
     and `Φ` never used `U`.
@@ -14143,7 +14145,9 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
     `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
     and `Φ`, with the properties that 14f lists and the condition at
-    the centre. Then, for every open `U ⊇ ι '' closedBall 0 1`, it
+    the centre, and the agreement of `d(φ ∘ Φ)` with
+    `d(modelLevel k m)` at the points `modelDisc k m x`, `‖x‖ = 1`.
+    Then, for every open `U ⊇ ι '' closedBall 0 1`, it
     gives `h` and `ψ` with the conclusions of `exists_surround` for
     `U`, `O` and `k₁`, and the classification, as now. It also gives
     what 19h reads near the disc:
@@ -17369,12 +17373,13 @@ The rows.
 
 - **Row 20a** (`Handle/Homotopy/Function.lean`). Shifting the value at a
   critical point. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_add_const_eq_nhds`:
-  for `hW` on a Hausdorff `M`, `p ∈ criticalPoints 𝓘(ℝ, E) f`, an open
+  for `hW` on a Hausdorff `M`, any point `p` (critical or not), an open
   `U ∋ p` and `ε > 0`, there are `δ₀ > 0` and a compact `K ⊆ U` with
   `p ∈ interior K` such that for every `δ` with `|δ| < δ₀` there is a
   Weinstein homotopy `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `F t = f` off `K`, `F 1 =ᶠ[𝓝 p] fun x ↦ f x + δ`,
   `F t '' K ⊆ Ioo (f p - ε) (f p + ε)`, no critical point of `F t` in
-  `K` but `p`, and every regular value of `f` outside that interval
+  `K` but `p`, and that one only if it is a critical point of `f`, and
+  every regular value of `f` outside that interval
   regular for every `F t`: the conclusion of
   `exists_isWeinsteinHomotopy_function_eq_nhds` with `f + δ` in place
   of `f'`, which that lemma excludes by `hff'`. Proof: `F t = f + t δ β`
@@ -17410,7 +17415,7 @@ The rows.
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
   (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
-  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k` on
+  lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
   `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
@@ -17435,9 +17440,15 @@ The rows.
   and the functions by row 20c), with the `infiniteConcat` of the
   barriers. The limit levels are
   regular for `f∞`, since `f∞` is proper and equals the late functions
-  near each of its compact level sets. 400 lines.
+  near each of its compact level sets. The end field and function of
+  the limit `W ∞` are `SymplecticGeometry.eventualValue` of the fields
+  and functions (`Topology/LocallyEventuallyConst.lean`), smooth by
+  `IsLocallyEventuallyConst.contMDiff_totalSpaceMk_eventualValue` and
+  `IsLocallyEventuallyConst.contMDiff_eventualValue`
+  (`Geometry/Manifold/ContMDiff/EventualValue.lean`); `J ∞` of row 20g
+  is built on the same construction. 400 lines.
 - **Row 20e** (`Weinstein/Rescale.lean`). Rescaling by `exp ∘ f`.
-  `isCompleteVectorField_rescaledField_exp_comp`: for a smooth field `X`
+  `isCompleteVectorField_rescaledField_exp_comp` (`Liouville/Rescale.lean`): for a smooth field `X`
   and a smooth proper `f` with `0 ≤ df(X)`, the field
   `rescaledField X (exp ∘ f)` is complete, with no completeness of `X`
   assumed; with `rescaledField_exp_comp_apply` (the field is
@@ -17463,7 +17474,7 @@ The rows.
   are local, read through the maps `IntegrableModel.map` from the
   models on the `O i`);
   `IsSteinStructureOn.rescale_comp`: on `O`, for `κ` smooth with `κ' > 0`
-  and `κ'' ≥ 0` on an open interval that holds `f '' O`, the rescaling by `κ' ∘ f` is
+  and `κ'' ≥ 0` on an open set that holds `f '' O`, the rescaling by `κ' ∘ f` is
   Stein for the function `κ ∘ f` (`λ_{κ ∘ f} = (κ' ∘ f) • λ_f`, the
   composition formulas of issue 3); and the almost complex structure
   that is the eventual value of a sequence `J k` that is eventually

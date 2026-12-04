@@ -57,8 +57,9 @@ isothermal charts of a surface to the charts of an integrable structure in any d
 * `TauCeti.SmoothAlmostComplexStructure.IntegrableModel.map`: for integrable structures `K'` on
   an open set `O'` of `M'` and `K` on an open set `O` of `M`, and `q : M' → M` sending `O'` into
   `O`, the map from the complex manifold of `K'` to that of `K` that `q` induces, with `val_map`
-  (it lies over `q`). It is smooth (`contMDiff_map`) if `q` is smooth on `O'`, a local
-  diffeomorphism (`isLocalDiffeomorph_map`) if `q` is one on `O'`, and holomorphic
+  (it lies over `q`) and `compVal_comp_map` (`(f ∘ e) ∘ g = (f ∘ q) ∘ e'`). It is smooth
+  (`contMDiff_map`) if `q` is smooth on `O'`, a local diffeomorphism (`isLocalDiffeomorph_map`)
+  if `q` is one on `O'`, and holomorphic
   (`isPseudoholomorphic_map`, `mdifferentiable_map`, by `isPseudoholomorphic_homeomorph` and
   `isPseudoholomorphic_homeomorph_symm`) if the restriction `O' → O` of `q` is pseudoholomorphic,
   with bijective complex derivative (`bijective_mfderiv_map`) if `q` is moreover a local
@@ -406,6 +407,13 @@ theorem exists_map_id_eq {O' : Opens M} {K' : SmoothAlmostComplexStructure 𝓘(
   ⟨ofModel ⟨_, hp⟩, val_injective hK (by rw [val_map, val_ofModel, id])⟩
 
 variable [FiniteDimensional ℂ E]
+
+/-- The composite of `f` with `e : N → M`, followed by the map `g` that `q` induces, is the
+composite of `f' = f ∘ q` with `e' : N' → M'`: `(f ∘ e) ∘ g = f' ∘ e'`. -/
+theorem compVal_comp_map {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) {f' : M' → ℝ}
+    (hf' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f' O') (hff' : f ∘ q = f') :
+    compVal hK hf ∘ map hK' hK hqO = compVal hK' hf' := by
+  rw [coe_compVal, coe_compVal, Function.comp_assoc, val_comp_map, ← Function.comp_assoc, hff']
 
 /-- If `q` is a smooth local diffeomorphism on `O'`, the map `g` that it induces is a smooth local
 diffeomorphism of the underlying real manifolds. -/

@@ -32,7 +32,7 @@ each of the three pieces is excluded where it enters:
   `{φ ≤ 0}`, `SymplecticGeometry.exists_pos_mfderiv_ne_neg_smul_of_eqOn` gives such a band;
 * where `x = Φ q` with `q ∈ G`, `G ⊆ Φ.source`, and `f = (1 + Ψ) ∘ Φ.symm` near `x`, then
   `d(f ∘ Φ) q = dΨ q` and the chain rule through `Φ`
-  (`PartialDiffeomorph.fderiv_comp_symm`, applied to `Φ.symm`) reduces the
+  (`PartialDiffeomorph.fderiv_comp`) reduces the
   claim to `dΨ q ≠ -μ • d(φ' ∘ Φ) q`, which
   `SymplecticGeometry.IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp`
   gives on an open `G` around the core, away from `0`;
@@ -116,11 +116,8 @@ theorem mfderiv_ne_neg_smul_of_eventuallyEq_or_comp_symm
         ← PartialDiffeomorph.coe_toPartialEquiv_symm, Φ.left_inv hps]
     intro heq
     apply hΨ q hqG (by rintro rfl; exact hx0 rfl) μ hμ
-    have hq' : q ∈ Φ.symm.target := by simpa using hq
-    -- The chain rule through `Φ`, read as `Φ.symm.symm`.
-    have hchain (g : M → ℝ) := Φ.symm.fderiv_comp_symm (G := ℝ) (by simp) g hq'
-    simp only [PartialDiffeomorph.symm_toPartialEquiv, PartialEquiv.symm_symm] at hchain
-    rw [← fderiv_const_add 1, ← hfΦ.fderiv_eq, hchain f, hchain φ']
+    rw [← fderiv_const_add 1, ← hfΦ.fderiv_eq, Φ.fderiv_comp (by simp) f hq,
+      Φ.fderiv_comp (by simp) φ' hq]
     -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
     -- of differentials on `M` is applied pointwise.
     exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _

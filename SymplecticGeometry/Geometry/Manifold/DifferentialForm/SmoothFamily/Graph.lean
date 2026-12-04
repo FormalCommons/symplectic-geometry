@@ -44,6 +44,8 @@ along `N`; its smoothness is that of the slice section of `α`
   is the slice of the pulled-back family along `χ ∘ f`.
 * `SymplecticGeometry.IsSmoothFamily.sliceAlong_comp`: the slice of the reparametrized family
   `fun s ↦ α (φ s)` along `χ` is the slice of `α` along `φ ∘ χ`.
+* `SymplecticGeometry.IsSmoothFamily.sliceAlong_family`: the slices along the maps `σ (t, ·)`
+  of a jointly smooth `σ` form a smooth family in `t`.
 * `SymplecticGeometry.IsSmoothFamily.mpullback_subtypeVal_sliceAlong`: on an open set where `χ`
   is constantly `t`, its restriction is that of `α t`.
 * `SymplecticGeometry.IsSmoothFamily.isNondegenerate_sliceAlong_iff`: a family of two-forms
@@ -160,6 +162,20 @@ theorem mpullback_subtypeVal_sliceAlong (hα : IsSmoothFamily J α) {χ : M → 
   rw [hα.mpullback_sliceAlong]
   have : χ ∘ (Subtype.val : U → M) = fun _ ↦ t := funext fun x ↦ hU x x.property
   simp only [this, sliceAlong_const]
+
+/-- **Slices along a smooth family of maps.** For a smooth family `α` over `N` and a jointly
+smooth map `σ : N' × M → N`, the slices of `α` along the maps `σ (t, ·)` form a smooth family
+over `N'`. -/
+protected theorem sliceAlong_family {EN' HN' N' : Type*} [NormedAddCommGroup EN']
+    [NormedSpace ℝ EN'] [TopologicalSpace HN'] [TopologicalSpace N'] [ChartedSpace HN' N']
+    {J' : ModelWithCorners ℝ EN' HN'} [IsManifold J' 1 N'] (hα : IsSmoothFamily J α)
+    {σ : N' × M → N} (hσ : ContMDiff (J'.prod I) J ∞ σ) :
+    IsSmoothFamily J' fun t ↦
+      hα.sliceAlong (fun x ↦ σ (t, x)) (hσ.comp (contMDiff_const.prodMk contMDiff_id)) := by
+  rw [isSmoothFamily_iff_contMDiff] at hα ⊢
+  have h := hα.comp (hσ.prodMk contMDiff_snd)
+  rw [sliceSection_def] at h ⊢
+  simpa only [sliceAlong_val, Function.comp_def] using h
 
 end
 

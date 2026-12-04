@@ -42,7 +42,8 @@ space, differentiable or not: `Φ.symm` is a local diffeomorphism at each point 
 so the same rule for `f ∘ e.symm` is a corollary. With Tau Ceti's
 `PartialDiffeomorph.mfderiv_symm_apply_mfderiv_apply`, it also gives the differential of any `f`
 at a point `x` of the source of `Φ` as the derivative of `f ∘ Φ.symm` at `Φ x` after the
-differential of `Φ` at `x`.
+differential of `Φ` at `x`. The same rule of Tau Ceti, at a point of the source of a partial
+diffeomorphism `Φ` from a normed space into `M`, gives the derivative of `g ∘ Φ`.
 
 For two `C^n` partial diffeomorphisms `Φ` and `Ψ` from a manifold into normed spaces, the
 transition `Ψ ∘ Φ⁻¹` is `C^n` on its source and, for `n ≠ 0`, differentiable there, with the
@@ -80,6 +81,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
 * `PartialDiffeomorph.fderiv_comp_symm_apply`: the same, applied to a vector of `F`.
+* `PartialDiffeomorph.fderiv_comp`: for a partial diffeomorphism `Φ` from a normed space into
+  `M`, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ` is the
+  differential of `g` composed with that of `Φ`.
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: its corollary for a chart
   `e` of the `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space: the derivative of
   `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`.
@@ -240,6 +244,16 @@ theorem fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n
       (mfderiv I 𝓘(𝕜, G) g (Φ.symm w)).comp (mfderiv 𝓘(𝕜, F) I Φ.symm w) := by
   have h := (Φ.symm.isLocalDiffeomorphAt _ _ _ (by simpa using hw)).mfderiv_comp (I' := 𝓘(𝕜, G))
     hn g
+  rwa [mfderiv_eq_fderiv] at h
+
+/-- **The derivative of a map composed with a partial diffeomorphism.** For a partial
+diffeomorphism `Φ` from a normed space `F` into `M`, of nonzero regularity, and `x` in its source,
+the derivative of `g ∘ Φ` at `x` is the differential of `g` at `Φ x` composed with that of `Φ` at
+`x`, for any map `g` from `M` into a normed space, differentiable or not. -/
+theorem fderiv_comp (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 0) (g : M → G)
+    {x : F} (hx : x ∈ Φ.source) :
+    fderiv 𝕜 (g ∘ Φ) x = (mfderiv I 𝓘(𝕜, G) g (Φ x)).comp (mfderiv 𝓘(𝕜, F) I Φ x) := by
+  have h := (Φ.isLocalDiffeomorphAt _ _ _ hx).mfderiv_comp (I' := 𝓘(𝕜, G)) hn g
   rwa [mfderiv_eq_fderiv] at h
 
 /-- `PartialDiffeomorph.fderiv_comp_symm` applied to a vector: for a partial diffeomorphism `Φ`
@@ -465,7 +479,7 @@ theorem fderiv_comp_eq_fderiv_comp_chartAt_symm_comp
     filter_upwards [hΦp.preimage_mem_nhds ((chartAt E x).open_source.mem_nhds hx)] with p' hp'
     simp only [Function.comp_apply, (chartAt E x).left_inv hp']
   rw [heq.fderiv_eq]
-  exact fderiv_comp p hf (Φ.differentiableAt_chartAt_comp hn hp hx)
+  exact _root_.fderiv_comp p hf (Φ.differentiableAt_chartAt_comp hn hp hx)
 
 /-- **The chain rule back through a chart.** For a `C^n` partial diffeomorphism `Φ` from a normed
 space to `M'`, `1 ≤ n`, a point `p` of its source with `Φ p` in the source of the chart `e` at
