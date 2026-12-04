@@ -17790,7 +17790,7 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
       (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
       SmoothTwoForm.IsSymplecticMap … Ψ ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj
+        q x = ι (ManifoldTotalSpace.proj _ _ (e x))
 ```
 
 `e` and `Ψ` have the types of `exists_isStrongFilling_compl_zeroSet`.
