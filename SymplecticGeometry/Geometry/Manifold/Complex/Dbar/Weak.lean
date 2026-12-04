@@ -88,10 +88,10 @@ Hermitian Gram norm, the readings of classes for the weighted measure are locall
 `L¹` distances on compact sets bounded by the `L²` distance
 (`ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`).
 Paired with a continuous function of compact support in the chart image of `Ω`, the readings of
-weighted functions and forms therefore integrate to continuous functions of the class
-(`SymplecticGeometry.continuous_setIntegral_comp_extChartAt_symm_mul`,
-`ComplexL2Form.continuous_setIntegral_mpullbackWithin_extChartAt_symm_mul`), through
-`MeasureTheory.LocallyIntegrableOn.norm_setIntegral_mul_sub_setIntegral_mul_le`.
+weighted functions and forms therefore integrate to Lipschitz functions of the class
+(`SymplecticGeometry.exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul`,
+`ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`), through
+`MeasureTheory.lipschitzWith_setIntegral_smul`.
 
 On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
 `TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
@@ -613,27 +613,22 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
 
 /-- For a continuous `g : E → ℂ` with compact support inside the chart image `D` of an open set
 `Ω` in the preferred chart at `x`, the integral over `D` of the reading of `u` times `g` is
-continuous in `u` in the weighted `Lᵖ` space on `Ω`, for `1 ≤ p`. -/
-theorem continuous_setIntegral_comp_extChartAt_symm_mul {p : ℝ≥0∞} [Fact (1 ≤ p)]
+Lipschitz in `u` in the weighted `Lᵖ` space on `Ω`, for `1 ≤ p`. -/
+theorem exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) {g : E → ℂ} (hg : Continuous g)
     (hgc : HasCompactSupport g)
     (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    Continuous fun u : Lp ℂ p (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
+    ∃ K, LipschitzWith K fun u : Lp ℂ p (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
       ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
         u ((extChartAt I x).symm y) * g y ∂(Module.finBasis ℝ E).addHaar := by
   obtain ⟨C, hC⟩ := exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub (F := ℂ)
     (p := p) hΩ hψ x hgc hgD
   obtain ⟨B, hB⟩ := hg.bounded_above_of_compact_support hgc
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  refine (LipschitzWith.of_dist_le_mul (K := (B * C).toNNReal) fun u u' ↦ ?_).continuous
-  rw [dist_eq_norm, dist_eq_norm]
-  refine (LocallyIntegrableOn.norm_setIntegral_mul_sub_setIntegral_mul_le
-    (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x).measurableSet
-    (locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u) hΩ hψ x)
-    (locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u') hΩ hψ x)
-    hg hgc hgD hB).trans ?_
-  exact (mul_le_mul_of_nonneg_left (hC u u') hB0).trans_eq (mul_assoc _ _ _).symm |>.trans
-    (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) (norm_nonneg _))
+  refine ⟨(B * C).toNNReal, ?_⟩
+  simpa only [smul_eq_mul, mul_comm (g _)] using lipschitzWith_setIntegral_smul
+    (R := fun u y ↦ u ((extChartAt I x).symm y))
+    (fun u ↦ locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u) hΩ hψ x)
+    hg.continuousOn hgc hgD hB hC
 
 end ChartComparison
 
@@ -778,31 +773,27 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
 
 /-- For a continuous `g : E → ℂ` with compact support inside the chart image `D` of an open set
 `Ω` in the preferred chart at `x`, and vectors `v`, the integral over `D` of the reading of
-`f` on `v` times `g` is continuous in the class `f` of square-integrable forms for the
-weighted measure on `Ω`. -/
-theorem continuous_setIntegral_mpullbackWithin_extChartAt_symm_mul (hΩ : IsOpen Ω)
+`f` on `v` times `g` is Lipschitz in the class `f` of square-integrable forms for the weighted
+measure on `Ω`. -/
+theorem exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) (v : Fin k → E) {g : E → ℂ} (hg : Continuous g)
     (hgc : HasCompactSupport g)
     (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    Continuous fun f : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
-      ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
-        mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
-          (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v * g y
-        ∂(Module.finBasis ℝ E).addHaar := by
+    ∃ K, LipschitzWith K
+      fun f : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
+        ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
+          mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
+            (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v * g y
+          ∂(Module.finBasis ℝ E).addHaar := by
   obtain ⟨C, hC⟩ := exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
     (k := k) hΩ hψ x hgc hgD
   obtain ⟨B, hB⟩ := hg.bounded_above_of_compact_support hgc
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  refine (LipschitzWith.of_dist_le_mul (K := (B * (C * ∏ i, ‖v i‖)).toNNReal)
-    fun f f' ↦ ?_).continuous
-  rw [dist_eq_norm, dist_eq_norm]
-  refine (LocallyIntegrableOn.norm_setIntegral_mul_sub_setIntegral_mul_le
-    (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x).measurableSet
-    (f.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x v)
-    (f'.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x v)
-    hg hgc hgD hB).trans ?_
-  exact (mul_le_mul_of_nonneg_left (hC f f' v) hB0).trans_eq (mul_assoc _ _ _).symm |>.trans
-    (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) (norm_nonneg _))
+  refine ⟨(B * (C * ∏ i, ‖v i‖)).toNNReal, ?_⟩
+  simpa only [smul_eq_mul, mul_comm (g _)] using lipschitzWith_setIntegral_smul
+    (R := fun f y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
+      (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
+    (fun f ↦ f.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x v)
+    hg.continuousOn hgc hgD hB fun f f' ↦ hC f f' v
 
 end ComplexL2Form
 
@@ -1368,12 +1359,15 @@ theorem isClosed_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (h�
     p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v],
     fun θ hθ hθc hθD ↦ ?_⟩
   have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
-  -- Both sides of the weak equation are continuous on the product of the two spaces.
-  have hc := ((continuous_setIntegral_comp_extChartAt_symm_mul (p := 2) hΩ hψ₁ x
-      (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
-      ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).comp continuous_fst).add
-    (((ComplexL2Form.continuous_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x ![v]
-      hθ.continuous hθc hθD).comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
+  -- Both sides of the weak equation are Lipschitz, hence continuous, in the class.
+  obtain ⟨K₁, hK₁⟩ := exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul (p := 2) hΩ hψ₁ x
+    (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
+    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)
+  obtain ⟨K₂, hK₂⟩ :=
+    ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
+      ![v] hθ.continuous hθc hθD
+  have hc := (hK₁.continuous.comp continuous_fst).add
+    ((hK₂.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp continuous_snd)
   refine eq_neg_of_add_eq_zero_left (closure_minimal (fun q hq ↦ ?_)
@@ -1397,19 +1391,22 @@ theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
   refine ⟨hA p.1 v, p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₃ x ![v, w],
     fun θ hθ hθc hθD ↦ ?_⟩
   have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
-  -- Each integral in the weak equation is continuous on the product of the two spaces.
-  have hL (v w : E) := ((ComplexL2Form.continuous_setIntegral_mpullbackWithin_extChartAt_symm_mul
-    hΩ hψ₂ x ![w] (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
-    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).comp
+  -- Each integral in the weak equation is Lipschitz, hence continuous, in the class.
+  have hL (v w : E) :=
+    ((ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
+      ![w] (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
+      ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).choose_spec.continuous.comp
       (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp
       (continuous_fst (Y := ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)))
+  obtain ⟨K, hK⟩ :=
+    ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₃ x
+      ![v, w] hθ.continuous hθc hθD
   have hc := ((hL v w).sub (hL w v)).add
-    (((ComplexL2Form.continuous_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₃ x ![v, w]
-      hθ.continuous hθc hθD).comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
+    ((hK.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃))))).comp continuous_snd)
   refine (integral_sub ((hA p.1 w).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD v)
