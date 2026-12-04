@@ -13729,9 +13729,11 @@ containing `ι '' closedBall 0 1`:
   the sphere. A norm on the tangent spaces of `M` is not needed: the bound
   is between derivatives of functions on `V`.
   - *What the two bounds give.* Write `φ₁ = φ ∘ Φ`, `θ₁ = θ ∘ Φ` and
-    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, `dθ₁` is
-    `(1 - t₀) dφ₁ + t₀ d(modelLevel k m)` up to `η ‖dφ₁‖`. By 14d20,
-    `dθ₁'` is `(1 - t₁) dθ₁ + t₁ dΨst` up to `η ‖dθ₁‖`. So `dθ₁'` is a
+    `θ₁' = θ' ∘ Φ` on `Φ.source`. By 14d19, at each `p ∈ Φ.source` there
+    is `u₀ ∈ Icc 0 1` with `fderiv ℝ θ₁ p` within `η * ‖fderiv ℝ φ₁ p‖` of
+    `(1 - u₀) • fderiv ℝ φ₁ p + u₀ • fderiv ℝ (modelLevel k m) p`. By 14d20,
+    there is `u₁ ∈ Icc 0 1` with `fderiv ℝ θ₁' p` within
+    `η * ‖fderiv ℝ θ₁ p‖` of `(1 - u₁) • fderiv ℝ θ₁ p + u₁ • fderiv ℝ Ψst p`. So `dθ₁'` is a
     convex combination of `dφ₁`, `d(modelLevel k m)` and `dΨst`, up to
     `η (‖dφ₁‖ + ‖dθ₁‖)`. Suppose that at `p` each of these three
     lies within `κ ‖v‖` of `v = fderiv ℝ (φ̂ ∘ Φ) p`.
@@ -13746,8 +13748,8 @@ containing `ι '' closedBall 0 1`:
     On `Φ '' H γ` the bounds say nothing, as `f = (1 + Ψ) ∘ Φ.symm`
     there. Where `s ≤ 4` and `t < t₀`, 14d8
     (`exists_modelSurround_comp_modelChart_symm`) gives `Ψ = e ∘ Ψst`
-    with `e' > 0`, so `dΨ p = e' (Ψst p) • dΨst p` is a positive multiple of
-    `dΨst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
+    with `e' > 0`, so `fderiv ℝ Ψ p = deriv e (Ψst p) • fderiv ℝ Ψst p` is a
+    positive multiple of `fderiv ℝ Ψst p`. If `dΨst p` lies within `κ ‖v‖ < ‖v‖` of `v`, it is not a
     nonpositive multiple of `v`, and neither is a positive multiple of
     it; so the same condition on `κ` covers these points. The rest of
     `H γ` is covered by the signs of row 14d8g (*The chart before the
