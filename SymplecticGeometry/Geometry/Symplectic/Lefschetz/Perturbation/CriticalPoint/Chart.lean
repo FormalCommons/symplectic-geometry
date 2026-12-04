@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # The Lefschetz chart at a critical point of the pencil quotient
@@ -80,12 +81,8 @@ the open ball of radius `ρ` about `0`, followed by the identification
 `(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ` and by `A`. -/
 noncomputable def criticalPointChart (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
     PartialDiffeomorph I 𝓘(ℝ, ι → ℂ) M (ι → ℂ) ∞ :=
-  -- `by exact` elaborates the proof of openness only after the set. Given as a plain term, its
-  -- type, stated for `toOpenPartialHomeomorph`, takes part in elaborating the set, and the
-  -- simp lemmas of `PartialDiffeomorph.restrOpen` then no longer apply to the result.
   ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
-      (by exact (D.chart k x).toOpenPartialHomeomorph.isOpen_inter_preimage
-            Metric.isOpen_ball)).trans
+      ((D.chart k x).isOpen_inter_preimage Metric.isOpen_ball)).trans
     ((complexToRealEuclidean ι).symm.trans
       (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph
 
@@ -96,8 +93,7 @@ omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle 
 theorem criticalPointChart_def (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
     D.criticalPointChart k x ρ A =
       ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
-          (by exact (D.chart k x).toOpenPartialHomeomorph.isOpen_inter_preimage
-                Metric.isOpen_ball)).trans
+          ((D.chart k x).isOpen_inter_preimage Metric.isOpen_ball)).trans
         ((complexToRealEuclidean ι).symm.trans
           (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph :=
   (rfl)
@@ -137,7 +133,7 @@ theorem criticalPointChart_target (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
         ((D.chart k x).target ∩ Metric.ball 0 ρ) := by
   ext w
   simp +contextual [criticalPointChart_def, (D.chart k x).toPartialEquiv.right_inv,
-    (D.chart k x).map_target]
+    (D.chart k x).toPartialEquiv.map_target]
 
 /-- The inverse of the chart at a critical point sends `w` to the image under the inverse of
 `D.chart k x` of `complexToRealEuclidean ι (A.symm w)`. -/
