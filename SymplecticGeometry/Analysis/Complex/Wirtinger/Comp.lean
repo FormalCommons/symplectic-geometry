@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Normed.Group.Bounded
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ArrowCongr
 import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
+import SymplecticGeometry.LinearAlgebra.Complex.Module
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Equiv
@@ -219,8 +220,8 @@ theorem conjWirtingerDeriv_comp_apply_of_differentiableAt (hg : DifferentiableAt
     rw [conjWirtingerDeriv_apply, smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul]
   have hB : (2 : ℂ) • fderiv ℝ g (D z) (Complex.I • conjWirtingerDeriv D z v) =
       fderiv ℝ g (D z) (Complex.I • fderiv ℝ D z v - fderiv ℝ D z (Complex.I • v)) := by
-    rw [two_smul, ← map_add, ← two_smul ℂ, smul_comm, h2, smul_add, smul_smul, Complex.I_mul_I,
-      neg_one_smul, sub_eq_add_neg]
+    rw [two_smul, ← map_add, ← two_smul ℂ, smul_comm, h2, smul_add, Complex.I_smul_I_smul,
+      sub_eq_add_neg]
   apply smul_right_injective X (two_ne_zero (α := ℂ))
   simp only
   rw [smul_sub, smul_comm (2 : ℂ) Complex.I (fderiv ℝ g (D z) _), hB, conjWirtingerDeriv_apply,
