@@ -235,7 +235,7 @@ theorem isGradientLikeAt_of_mul_le_fderiv_comp_symm [T2Space M] [SigmaCompactSpa
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
   -- A compact neighbourhood `K` of `x` in the source of `e` that `e` maps into the ball.
   have hU : e.source ∩ e ⁻¹' ball (e x) r ∈ 𝓝 x :=
-    (e.continuousOn.isOpen_inter_preimage e.open_source isOpen_ball).mem_nhds
+    (e.isOpen_inter_preimage isOpen_ball).mem_nhds
       ⟨hx, mem_ball_self hr⟩
   obtain ⟨K, hK, hKU, hKc⟩ := local_compact_nhds hU
   obtain ⟨a, C, ha, hAg⟩ := (e.toPartialDiffeomorph he).exists_mul_norm_le_norm_mvfderiv_le

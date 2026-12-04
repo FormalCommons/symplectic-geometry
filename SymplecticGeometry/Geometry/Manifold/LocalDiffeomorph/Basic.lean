@@ -81,6 +81,9 @@ target of `Λ`, not only at `x`.
 * `PartialDiffeomorph.isCompact_image_of_subset_source`: a partial diffeomorphism sends compact
   subsets of its source to compact sets; it is
   `OpenPartialHomeomorph.isCompact_image_of_subset_source` applied to `Φ.toOpenPartialHomeomorph`.
+* `PartialDiffeomorph.isOpen_inter_preimage`: the points of the source of a partial
+  diffeomorphism that it sends into an open set form an open set; it is
+  `OpenPartialHomeomorph.isOpen_inter_preimage` applied to `Φ.toOpenPartialHomeomorph`.
 * `Diffeomorph.toPartialDiffeomorph_trans_source`, `Diffeomorph.coe_toPartialDiffeomorph_trans`:
   a diffeomorphism `φ` read as a partial diffeomorphism, followed by a partial diffeomorphism
   `Ψ`, has source `φ ⁻¹' Ψ.source` and is the map `Ψ ∘ φ`.
@@ -321,6 +324,12 @@ theorem PartialDiffeomorph.contDiffOn_comp_symm {G : Type*} [NormedAddCommGroup 
 theorem PartialDiffeomorph.isCompact_image_of_subset_source (Φ : PartialDiffeomorph I J M N n)
     {K : Set M} (hK : IsCompact K) (hKs : K ⊆ Φ.source) : IsCompact (Φ '' K) := by
   simpa using Φ.toOpenPartialHomeomorph.isCompact_image_of_subset_source hK (by simpa using hKs)
+
+/-- The points of the source of a partial diffeomorphism `Φ` that `Φ` sends into an open set `s`
+form an open set. -/
+theorem PartialDiffeomorph.isOpen_inter_preimage (Φ : PartialDiffeomorph I J M N n) {s : Set N}
+    (hs : IsOpen s) : IsOpen (Φ.source ∩ Φ ⁻¹' s) :=
+  Φ.toOpenPartialHomeomorph.isOpen_inter_preimage hs
 
 section DiffeomorphTrans
 
