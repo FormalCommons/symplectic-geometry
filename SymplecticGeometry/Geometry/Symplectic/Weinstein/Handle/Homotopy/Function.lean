@@ -110,7 +110,7 @@ For the shift by a constant `δ`, the family is `G t = f + t δ β`, for a cut-o
 near `p` whose support `K` lies in `U`, contains no critical point of `f` but `p`, and on which
 `f` stays within `ε / 2` of `f p` (`IsCompact.exists_cutoff_of_forall_eq_zero` with `h = 0`).
 Its differential differs from `df` by `t δ dβ`, which vanishes where `β = 1` and is bounded by
-`|δ|` times a bound on `‖dβ‖` (`IsCompact.exists_pos_bound_norm_mvfderiv`), so
+`|δ|` times a bound on `‖dβ‖` (`HasCompactSupport.exists_pos_bound_norm_mvfderiv`), so
 `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le` keeps `X`
 gradient-like for `G t` once `|δ|` is small. At a critical point, `X` is then gradient-like for
 both `f` and `G t`, which passes the type of the critical point of `f` to `G t`
@@ -124,7 +124,8 @@ homotopy is the case of an unbounded reparametrization,
 (`Weinstein/Rescale.lean`). Each `(1 - s) • id + s • κ` is injective with positive derivative
 (`deriv_mul_add_one_sub_mul_pos`) and fixes the values outside `(a, b)`, so it keeps those
 regular values of `f` (`TauCeti.IsRegularValue.scalar_comp`). That `h ∘ f` is a Weinstein
-structure for such an `h` is `SymplecticGeometry.IsWeinsteinStructure.comp_of_eqOn_id`.
+structure for such an `h` is
+`SymplecticGeometry.IsWeinsteinStructure.comp_of_tendsto_atTop`.
 
 For the prescribed sublevel set, `κ` is the identity up to `a` and from `c₄` on, and at least
 `c₂` from `a'` on (`Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos`). After the
@@ -286,14 +287,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
     (fun x _ ↦ (hW.contMDiff_field x).of_le (by simp)) fun x hx hX0 ↦
       hx.2 ((hKW₀ hx.1).2.1 ((hXgl x).eq_zero_iff.1 hX0) ▸ hpO)
   -- A bound `C` on `‖dβ‖`.
-  obtain ⟨C, hC, hβC⟩ := hβc.exists_pos_bound_norm_mvfderiv fun x _ ↦ (hβs x).of_le (by simp)
-  have hβC' (x : M) : ‖mvfderiv 𝓘(ℝ, E) β x‖ ≤ C := by
-    by_cases hx : x ∈ K
-    · exact hβC x hx
-    · rw [mvfderiv_of_notMem_tsupport hx]
-      exact ContinuousLinearMap.opNorm_le_bound _ hC.le fun v ↦ by
-        simp only [zero_apply, norm_zero]
-        positivity
+  obtain ⟨C, hC, hβC'⟩ := hβc.exists_pos_bound_norm_mvfderiv (hβs.of_le (by simp))
   refine ⟨min (ε / 2) (η / C), lt_min (half_pos hε) (div_pos hη hC), K, hβc,
     fun x hx ↦ (hKW₀ hx).1, hpK, fun δ hδ ↦ ?_⟩
   have hδε : |δ| < ε / 2 := hδ.trans_le (min_le_left _ _)
@@ -621,7 +615,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   obtain ⟨κ, hκ, hκm, hκ', hκa, hκb, hκc⟩ :=
     Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos haa' (by linarith) hc₂₄
   obtain ⟨hF₁, hF₁f, hF₁reg⟩ := hW.isWeinsteinHomotopy_comp hκ hκ' hκa hκb
-  have hWκ : IsWeinsteinStructure ω X (κ ∘ f) := hW.comp_of_eqOn_id hκ hκ' hκa hκb
+  have hκt : Tendsto κ atTop atTop :=
+    tendsto_id.congr' (eventuallyEq_of_mem (Ici_mem_atTop b) fun _ hy ↦ (hκb hy).symm)
+  have hWκ : IsWeinsteinStructure ω X (κ ∘ f) := hW.comp_of_tendsto_atTop hκ hκ' hκt
   have hκid {y : ℝ} (hy : y ∉ Ioo a b) : κ y = y := by
     rw [mem_Ioo, not_and_or, not_lt, not_lt] at hy
     exact hy.elim (fun hy ↦ hκa hy) fun hy ↦ hκb hy
@@ -659,8 +655,10 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   have hHfix (s : unitInterval) {y : ℝ} (hy : y ∉ Ioo a b) : H s y = y := by
     simp [hH, hκid hy]
   have hWH (s : unitInterval) : IsWeinsteinStructure ω X (H s ∘ f) :=
-    hW.comp_of_eqOn_id (hκ.add ((contDiff_const.mul hβ).mul (contDiff_id.sub hκ))) (hHpos s)
-      (fun y hy ↦ hHfix s fun h ↦ not_lt.2 hy h.1) fun y hy ↦ hHfix s fun h ↦ not_lt.2 hy h.2
+    hW.comp_of_tendsto_atTop (hκ.add ((contDiff_const.mul hβ).mul (contDiff_id.sub hκ)))
+      (hHpos s)
+      (tendsto_id.congr' (eventuallyEq_of_mem (Ici_mem_atTop b) fun y hy ↦
+        (hHfix s fun h ↦ not_lt.2 hy h.2).symm))
   -- The correction `k = β(θ) (θ - κ ∘ f)` on `R`, extended by `0`; it vanishes off `K`.
   set K := {x ∈ R | θ x ≤ c₂}
   set k : M → ℝ := R.indicator fun x ↦ β (θ x) * (θ x - κ (f x)) with hk

@@ -277,21 +277,14 @@ theorem comp (hφ : IsSteinFunction E φ) {h : ℝ → ℝ} (hh : ContDiff ℝ �
     IsSteinFunction E (h ∘ φ) where
   contMDiff := hh.contMDiff.comp hφ.contMDiff
   isProperMap := by
-    have hc : Continuous (h ∘ φ) := hh.continuous.comp hφ.contMDiff.continuous
-    refine isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K hK ↦ ?_⟩
-    -- A convex `h` with `h' > 0` tends to `∞`, so `h ∘ φ ∈ K` bounds `φ` above.
+    -- A convex `h` with `h' > 0` tends to `∞`.
     have hd : Differentiable ℝ h := hh.differentiable (by simp)
     have hconv : ConvexOn ℝ univ h := convexOn_univ_of_deriv2_nonneg hd
       ((hh.iterate_deriv 1).differentiable (by simp))
       fun t ↦ by simpa only [iteratedDeriv_eq_iterate] using hh₂ t
     have hh_tendsto := ConvexOn.tendsto_atTop_of_hasDerivWithinAt_Ioi_pos (x := 0)
       (hconv.subset (subset_univ _) (convex_Ici 0)) (hd 0).hasDerivAt.hasDerivWithinAt (hh₁ 0)
-    obtain ⟨c, hc'⟩ := hK.bddAbove
-    obtain ⟨b, hb⟩ := (hh_tendsto.eventually_gt_atTop c).exists_forall_of_atTop
-    have hsub : h ∘ φ ⁻¹' K ⊆ φ ⁻¹' Iic b := fun x hx ↦
-      (not_le.1 fun hbx ↦ (hb _ hbx).not_ge (hc' hx)).le
-    exact (hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow b).of_isClosed_subset
-      (hK.isClosed.preimage hc) hsub
+    exact hφ.isProperMap.comp_of_tendsto_atTop hφ.bddBelow hh.continuous hh_tendsto
   bddBelow := by
     obtain ⟨m, hm⟩ := hφ.bddBelow
     refine ⟨h m, ?_⟩

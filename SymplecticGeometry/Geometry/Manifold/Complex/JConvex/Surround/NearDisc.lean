@@ -18,7 +18,9 @@ Let `M` be a Hausdorff complex manifold, `φ : M → ℝ` smooth, strictly pluri
 `{φ ≤ 0}` and with `0` as a regular value, and `ι : F → M` a smooth embedding with totally real
 tangent images, attached J-orthogonally to `{φ ≤ 0}`. This file first fixes a chart `Φ` along
 the disc, whose differential at the centre maps the second factor into a given complex
-complement `C` of the complex span of the tangent image there. Then, for every open `U`
+complement `C` of the complex span of the tangent image there. Along the sphere of the core,
+`φ` read through `Φ` has the derivative of the model level `modelLevel k m`, as
+`SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm` gives it. Then, for every open `U`
 containing the disc
 `ι '' closedBall 0 1` (and every open `U₁` containing its boundary sphere), it gives a J-convex
 surrounding `ψ = h ∘ f` of the disc as
@@ -85,7 +87,9 @@ Then `finrank ℂ E = k + m` for some `m`, and there are
 * a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
   smooth positive `τ` equal to `1` near `0`, that fixes `sphere 0 1` and keeps points in the
   open ball and out of it, and a chart `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the
-  core, with `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, whose differential at `0` maps `0 × ℂᵐ` into `C`;
+  core, with `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, whose differential at `0` maps `0 × ℂᵐ` into `C`,
+  and such that `φ ∘ Φ` and `modelLevel k m` have the same derivative at every point
+  `modelDisc k m x` with `‖x‖ = 1`;
 
 and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U₁` containing
 `ι '' sphere 0 1`,
@@ -135,6 +139,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       IsHolomorphicToOrderAlongCore 8 Φ ∧
       (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m))
         𝓘(ℝ, E) Φ 0 (0, w) ∈ C) ∧
+      (∀ x, ‖x‖ = 1 → fderiv ℝ (φ ∘ Φ) (modelDisc _ m x) =
+        fderiv ℝ (modelLevel _ m) (modelDisc _ m x)) ∧
     ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
     ∀ U₁ : Set M, IsOpen U₁ → ι '' sphere 0 1 ⊆ U₁ →
     ∃ (hh : ℝ → ℝ) (ψ : M → ℝ), ContDiff ℝ ∞ hh ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
@@ -187,9 +193,9 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     rw [ContinuousLinearEquiv.coe_toDiffeomorph, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       L.map_zero] at h
     exact congrArg SetLike.coe h
-  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, hΦC, hU'⟩ :=
+  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, hΦC, hφΦ, hU'⟩ :=
     hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
-  refine ⟨m, hdim, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC,
+  refine ⟨m, hdim, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC, hφΦ,
     fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   have hLsph : (ι ∘ L) '' sphere 0 1 = ι '' sphere 0 1 := by
     rw [image_comp, LinearIsometryEquiv.image_sphere, map_zero]
