@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -35,7 +36,8 @@ For `w = T / 3` and the cutoff `χ = TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ w
 `φ` above on the compact set `{H ≤ 2w}`, which lies in the interior. On `{H > 2w}`, which contains
 `∂W`, `f = A + H`; on `{H < w}`, `f = φ`. Where `H ≥ w`, the field `Y` does not vanish since
 `dH(Y) = 1`, so `dφ(Y) > 0` by the gradient-like condition, and
-`df(Y) = (1 - χ) dφ(Y) + χ + χ'(H) (A + H - φ) > 0`, since `A + H - φ > 0` where `χ' ≠ 0`. So `f`
+`df(Y) = (1 - χ) dφ(Y) + χ + χ'(H) (A + H - φ) > 0`, since `A + H - φ > 0` where `χ' ≠ 0`
+(`SymplecticGeometry.mvfderiv_add_mul_sub_apply_pos`). So `f`
 has no critical point there, and `isGradientLikeAt_of_mvfderiv_apply_pos` gives the
 gradient-like condition near such points; near the others it is that of `φ`
 (`IsGradientLikeAt.congr_of_eventuallyEq`), and so are the critical points
@@ -63,59 +65,6 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
   {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
 namespace IsStrongFilling
-
-/-- A step of `exists_isWeinsteinDomain_of_height`: at a point of the interior where `H ≥ 0`, so
-that `dH(Y) = 1`, the function `φ + χ(H) (A + H - φ)` increases along `Y`, for `0 ≤ χ ≤ 1` and
-`χ'(H) (A + H - φ) ≥ 0` at that point. -/
-private theorem mvfderiv_add_mul_apply_pos {H φ : W → ℝ} (hH : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H)
-    (hHY : ∀ x, 0 ≤ H x → mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1)
-    (hφ : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
-    (hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
-      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))))
-    {χ : ℝ → ℝ} (hχ : Differentiable ℝ χ) (hχ0 : ∀ t, 0 ≤ χ t) (hχ1 : ∀ t, χ t ≤ 1) {A : ℝ}
-    {x : (𝓡∂ (n + 1)).interior W} (hx : 0 ≤ H x)
-    (hK : 0 ≤ deriv χ (H x) * (A + H x - φ x)) :
-    0 < mvfderiv (𝓡 (n + 1))
-      (fun y : (𝓡∂ (n + 1)).interior W ↦ φ y + χ (H y) * (A + H y - φ y)) x (Y x) := by
-  set p : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ φ x
-  set h : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ H x
-  have hpd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) p x := (hφ x).mdifferentiableAt (by simp)
-  have hval : MDifferentiableAt (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val x :=
-    ((𝓡∂ (n + 1)).contMDiff_subtypeVal_interior (n := 1) x).mdifferentiableAt one_ne_zero
-  have hHd : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) H x := (hH x).mdifferentiableAt (by simp)
-  have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := hHd.comp x hval
-  -- `dh(Y) = 1`, so `Y x ≠ 0` and `dφ(Y) > 0`.
-  have hdh : mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 := by
-    have := mvfderiv_comp_apply (f := Subtype.val) (g := H) x hHd hval (Y x)
-    rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
-    exact this.trans (hHY x hx)
-  have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
-    one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
-  have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
-    hφY.mvfderiv_apply_pos fun hc ↦ hY0 (hφY.eq_zero_iff.2 hc)
-  have hud : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ χ (h y)) x :=
-    (hχ _).mdifferentiableAt.comp x hhd
-  have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
-      deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=
-    mvfderiv_scalar_comp hhd (hχ _)
-  have hq : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ A + h y - p y) x :=
-    (mdifferentiableAt_const.add hhd).sub hpd
-  -- The computation, for a vector `v` of the tangent space of the interior.
-  suffices key : ∀ v : TangentSpace (𝓡 (n + 1)) x, mvfderiv (𝓡 (n + 1)) h x v = 1 →
-      0 < mvfderiv (𝓡 (n + 1)) p x v →
-        0 < mvfderiv (𝓡 (n + 1)) (fun y ↦ p y + χ (h y) * (A + h y - p y)) x v from
-    key _ hdh hdp
-  intro v hdh hdp
-  rw [mvfderiv_fun_add (g' := fun y ↦ χ (h y) * (A + h y - p y)) hpd (hud.mul hq),
-    mvfderiv_fun_mul hud hq,
-    mvfderiv_fun_sub (g := fun y ↦ A + h y) (mdifferentiableAt_const.add hhd) hpd,
-    mvfderiv_const_add, hdu]
-  simp only [add_apply, smul_apply, sub_apply, smul_eq_mul, hdh]
-  -- `df(v) = (1 - u) dφ(v) + u + χ'(H) (A + H - φ)`, with `u = χ (H x)`.
-  rcases (hχ0 (h x)).eq_or_lt with hu | hu
-  · rw [← hu]
-    nlinarith
-  · nlinarith [mul_nonneg (sub_nonneg.2 (hχ1 (h x))) hdp.le]
 
 /-- **A Weinstein domain from a height near the boundary.** Let `(W, σ, Y)` be a compact
 Liouville domain whose interior is Hausdorff, `T > 0`, and `H : W → ℝ` smooth, equal to `T` on
@@ -188,8 +137,35 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
   -- Where `H ≥ w`, the field increases `f`.
   have hdF {x : (𝓡∂ (n + 1)).interior W} (hx : w ≤ H x) :
       0 < mvfderiv (𝓡 (n + 1)) F x (Y x) := by
-    refine mvfderiv_add_mul_apply_pos hH hHY hps hφY (hχs.differentiable (by simp)) hχnn hχle
-      (by linarith) ?_
+    have hval : MDifferentiableAt (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val x :=
+      ((𝓡∂ (n + 1)).contMDiff_subtypeVal_interior (n := 1) x).mdifferentiableAt one_ne_zero
+    have hHd : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) H x := (hH x).mdifferentiableAt (by simp)
+    have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := hHd.comp x hval
+    have hpd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) p x := (hps x).mdifferentiableAt (by simp)
+    -- `dh(Y) = 1`, so `Y x ≠ 0` and `dφ(Y) > 0`.
+    have hdh : mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 := by
+      have := mvfderiv_comp_apply (f := Subtype.val) (g := H) x hHd hval (Y x)
+      rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
+      exact this.trans (hHY x (hw.le.trans hx))
+    have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
+      one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
+    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
+      hφY.mvfderiv_apply_pos fun hc ↦ hY0 (hφY.eq_zero_iff.2 hc)
+    have hχd : DifferentiableAt ℝ χ (h x) := hχs.differentiable (by simp) (h x)
+    have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
+        deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=
+      mvfderiv_scalar_comp hhd hχd
+    -- `F = p + χ(h) (A + h - p)` interpolates between `p` and `A + h`; the computation is for
+    -- a vector `v` of the tangent space of the interior.
+    suffices key : ∀ v : TangentSpace (𝓡 (n + 1)) x, mvfderiv (𝓡 (n + 1)) h x v = 1 →
+        0 < mvfderiv (𝓡 (n + 1)) p x v → 0 < mvfderiv (𝓡 (n + 1)) F x v from
+      key _ hdh hdp
+    intro v hdh hdp
+    refine mvfderiv_add_mul_sub_apply_pos (φ := p) (ψ := fun y ↦ A + h y)
+      (u := fun y ↦ χ (h y)) hpd (mdifferentiableAt_const.add hhd)
+      (hχd.mdifferentiableAt.comp x hhd) hdp (by rw [mvfderiv_const_add, hdh]; exact one_pos)
+      (hχnn _) (hχle _) ?_
+    rw [hdu, smul_apply, hdh, smul_eq_mul, mul_one]
     rcases le_or_gt (H x) (2 * w) with hx2 | hx2
     · have : φ x ≤ A := hpA hx2
       exact mul_nonneg (hχ'nn _) (by linarith)
