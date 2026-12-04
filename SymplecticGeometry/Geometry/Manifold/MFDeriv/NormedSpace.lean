@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -33,6 +34,10 @@ left multiplication, evaluated at a tangent vector.
 hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
 `fderiv_sub_const`.
+
+`mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
+`g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
+product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `x` off it.
 
 `mfderiv_apply_mem_ker_of_const_line` says that if `g ∘ f` is constant along the line through
 `z` in the direction `w`, for a map `f` on a normed space and a map `g` differentiable at `f z`,
@@ -113,6 +118,24 @@ theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
   exact TauCeti.mvfderiv_add_const g (-c) x
 
 end SubConst
+
+section MulTsupport
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- If `g` vanishes with its differential at `x` whenever `x` lies in the closed support of `f`,
+then the differential of `f * g` vanishes at `x`. -/
+theorem mvfderiv_mul_eq_zero_of_mem_tsupport_imp {f g : M → 𝕜} {x : M}
+    (hf : MDifferentiableAt I 𝓘(𝕜) f x) (hg : MDifferentiableAt I 𝓘(𝕜) g x)
+    (h : x ∈ tsupport f → g x = 0 ∧ mvfderiv I g x = 0) : mvfderiv I (f * g) x = 0 := by
+  by_cases hx : x ∈ tsupport f
+  · rw [mvfderiv_mul hf hg, (h hx).1, (h hx).2, smul_zero, zero_smul, add_zero]
+  · exact mvfderiv_of_notMem_tsupport fun h ↦ hx (tsupport_mul_subset_left h)
+
+end MulTsupport
 
 section ConstLine
 
