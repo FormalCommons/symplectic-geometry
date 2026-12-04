@@ -616,6 +616,42 @@ theorem norm_modelImProj_sq_add_norm_snd_sq
     ‖modelImProj k m p‖ ^ 2 + ‖p.2‖ ^ 2 = (shape p).2 := by
   simp [EuclideanSpace.real_norm_sq_eq, modelImProj_apply]
 
+/-- The model disc `ι₀` preserves norms: `‖ι₀ x‖ = ‖x‖`. -/
+@[simp]
+theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ = ‖x‖ := by
+  rw [modelDisc_apply, Prod.norm_mk, norm_zero, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  simp
+
+/-- The first component of `p - ι₀ (π₀ p)` has the norm of `Im p₁`. -/
+theorem norm_fst_sub_modelDisc_modelDiscProj
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖(p - modelDisc k m (modelDiscProj k m p)).1‖ = ‖modelImProj k m p‖ := by
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp [Complex.norm_def, Complex.normSq_apply, ← sq, Real.sq_sqrt (sq_nonneg _)]
+
+/-- The square of the norm of `p - ι₀ (π₀ p)` is at most the shape coordinate `t`. -/
+theorem norm_sub_modelDisc_modelDiscProj_sq_le
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    ‖p - modelDisc k m (modelDiscProj k m p)‖ ^ 2 ≤ (shape p).2 := by
+  rw [← norm_modelImProj_sq_add_norm_snd_sq, ← norm_fst_sub_modelDisc_modelDiscProj,
+    Prod.norm_def]
+  simp only [Prod.snd_sub, modelDisc_apply_snd, sub_zero]
+  rcases le_total ‖(p - modelDisc k m (modelDiscProj k m p)).1‖ ‖p.2‖ with h | h
+  · rw [max_eq_right h]; nlinarith [norm_nonneg (p - modelDisc k m (modelDiscProj k m p)).1]
+  · rw [max_eq_left h]; nlinarith [norm_nonneg p.2]
+
+/-- The shape coordinate `t` is at most twice the square of the norm of `p - ι₀ (π₀ p)`. -/
+theorem shape_snd_le_two_mul_norm_sub_modelDisc_modelDiscProj_sq
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    (shape p).2 ≤ 2 * ‖p - modelDisc k m (modelDiscProj k m p)‖ ^ 2 := by
+  rw [← norm_modelImProj_sq_add_norm_snd_sq, ← norm_fst_sub_modelDisc_modelDiscProj]
+  have h₁ := norm_fst_le (p - modelDisc k m (modelDiscProj k m p))
+  have h₂ := norm_snd_le (p - modelDisc k m (modelDiscProj k m p))
+  simp only [Prod.snd_sub, modelDisc_apply_snd, sub_zero] at h₂
+  nlinarith [norm_nonneg (p - modelDisc k m (modelDiscProj k m p)).1, norm_nonneg p.2]
+
 /-- The differential of `s = |x|²` at `p` is `v ↦ 2 ⟪π₀ p, π₀ v⟫`. -/
 theorem fderiv_shape_fst_apply_eq_inner
     (p v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
