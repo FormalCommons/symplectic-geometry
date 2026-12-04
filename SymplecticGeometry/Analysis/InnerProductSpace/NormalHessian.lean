@@ -52,7 +52,7 @@ variable {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
 /-- For `w₀ ≠ 0`, a covector `γ` and `R : ℝ`, the symmetric bilinear form on `G` whose row at
 `w₀` is `γ` and which is `R` times the inner product on `(ℝ ∙ w₀)ᗮ`:
 `R (⟪z, z'⟫ - ⟪w₀, z⟫ ⟪w₀, z'⟫ / ‖w₀‖²) + (γ z ⟪w₀, z'⟫ + ⟪w₀, z⟫ γ z') / ‖w₀‖²
-  - γ w₀ ⟪w₀, z⟫ ⟪w₀, z'⟫ / ‖w₀‖⁴`. -/
+  - γ w₀ ⟪w₀, z⟫ ⟪w₀, z'⟫ / ‖w₀‖⁴`. For `w₀ = 0` the formula gives `R ⟪z, z'⟫`. -/
 noncomputable def normalHessian (w₀ : G) (γ : G →L[ℝ] ℝ) (R : ℝ) : G →L[ℝ] G →L[ℝ] ℝ :=
   R • ((by exact innerSL ℝ : G →L[ℝ] G →L[ℝ] ℝ) -
       (‖w₀‖ ^ 2)⁻¹ • (innerSL ℝ w₀).smulRight (innerSL ℝ w₀)) +
@@ -129,7 +129,7 @@ theorem normalHessian_zero_one_apply_self (w₀ z : G) :
   rw [normalHessian_zero_one_apply, real_inner_self_eq_norm_sq,
     Submodule.starProjection_orthogonal', sub_apply,
     one_apply_eq_self, Submodule.starProjection_singleton]
-  rfl
+  simp only [RCLike.ofReal_real_eq_id, id]
 
 /-- `normalHessian w₀ γ R` depends smoothly on `(w₀, γ)` where `w₀ ≠ 0`. -/
 theorem contDiffOn_normalHessian {n : WithTop ℕ∞} (R : ℝ) :

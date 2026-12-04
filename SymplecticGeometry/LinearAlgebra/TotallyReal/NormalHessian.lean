@@ -47,8 +47,8 @@ variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensi
   [NormedAddCommGroup G] [InnerProductSpace ℝ G]
 
 /-- **Positivity of a normal Hessian over a totally real kernel, uniformly over a compact
-family.** Let `ω₁ x` be antisymmetric `i`-invariant real bilinear forms on a finite-dimensional
-complex space `E`, `n x : E →L[ℝ] G` real linear maps with kernels totally real for
+family.** Let `ω₁ x` be antisymmetric `i`-invariant real bilinear forms on a complex space `E`
+of finite real dimension, `n x : E →L[ℝ] G` real linear maps with kernels totally real for
 multiplication by `i`, `v x ≠ 0` in the kernel of `n x`, and `γ x` covectors on `G`, all
 continuous on a compact set `K`. If `ω₁ x (v x) (i v x) + γ x (n x (i v x)) > 0` on `K`, then for
 every large `R`, with `Q = normalHessian (n x (i v x)) (γ x) R`,
