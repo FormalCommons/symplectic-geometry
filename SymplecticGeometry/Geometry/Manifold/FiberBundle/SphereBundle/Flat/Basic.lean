@@ -523,6 +523,11 @@ noncomputable def flatUnitS (x : torus) : flatVectorBundleCore.Fiber x :=
 theorem flatUnitS_def (x : torus) : flatUnitS x = ‖flatSectionS x‖⁻¹ • flatSectionS x :=
   (rfl)
 
+/-- `flatUnitS x` is the normalization of `s x`. -/
+theorem flatUnitS_eq_normalize (x : torus) :
+    flatUnitS x = NormedSpace.normalize (flatSectionS x) := by
+  rw [flatUnitS_def, NormedSpace.normalize.eq_1]
+
 namespace flatSphereBundle
 
 open SymplecticGeometry.Bundle (UnitVectors)
@@ -537,11 +542,11 @@ theorem unitSection_def :
     unitSection = UnitVectors.normalizedSection _ flatSectionS flatSectionS_ne_zero :=
   (rfl)
 
-/-- The vector of the unit section at `x` is `flatUnitS x = ‖s x‖⁻¹ • s x`, in the fibre
-over `x`. -/
+/-- The vector of the unit section at `x` is `flatUnitS x`, the normalization of `s x`, in the
+fibre over `x`. -/
 @[simp]
 theorem val_unitSection (x : torus) : (unitSection x).val = ⟨x, flatUnitS x⟩ := by
-  rw [unitSection_def, UnitVectors.val_normalizedSection, flatUnitS_def, NormedSpace.normalize.eq_1]
+  rw [unitSection_def, UnitVectors.val_normalizedSection, flatUnitS_eq_normalize]
 
 /-- The unit section is a section of the flat sphere bundle. -/
 @[simp]
