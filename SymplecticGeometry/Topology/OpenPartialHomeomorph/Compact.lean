@@ -14,7 +14,10 @@ import TauCeti.Topology.OpenPartialHomeomorph.Basic
 An open partial homeomorphism `e : X → Y` is continuous on its source, so it sends a compact
 subset of its source to a compact subset of `Y`
 (`OpenPartialHomeomorph.isCompact_image_of_subset_source`). This is the compact counterpart of
-Mathlib's `OpenPartialHomeomorph.isOpen_image_of_subset_source`.
+Mathlib's `OpenPartialHomeomorph.isOpen_image_of_subset_source`. When `Y` is Hausdorff, the points
+of a compact subset of `e.target` that are images of points of a closed set form a compact set
+(`OpenPartialHomeomorph.isCompact_inter_image_source_inter`), since `e.symm` is continuous on
+the target.
 
 When `X` is Hausdorff and the closure of `s ⊆ Y` is compact and lies in `e.target`, the image
 `e.symm '' s` has closure `e.symm '' closure s`
@@ -36,6 +39,16 @@ compact. -/
 theorem isCompact_image_of_subset_source {s : Set X} (hs : IsCompact s) (h : s ⊆ e.source) :
     IsCompact (e '' s) :=
   hs.image_of_continuousOn (e.continuousOn.mono h)
+
+/-- If `Y` is Hausdorff, `K` is a compact subset of the target of `e` and `C` is a closed set of
+`X`, then the set of points of `K` that are images under `e` of points of `C` in the source of
+`e` is compact. -/
+theorem isCompact_inter_image_source_inter [T2Space Y] {K : Set Y} {C : Set X} (hK : IsCompact K)
+    (hKe : K ⊆ e.target) (hC : IsClosed C) : IsCompact (K ∩ e '' (e.source ∩ C)) := by
+  rw [e.image_source_inter_eq', ← Set.inter_assoc, Set.inter_eq_left.2 hKe]
+  exact hK.of_isClosed_subset
+    ((e.continuousOn_symm.mono hKe).preimage_isClosed_of_isClosed hK.isClosed hC)
+    Set.inter_subset_left
 
 /-- If `X` is Hausdorff and the closure of `s` is compact and lies in the target of `e`, then the
 closure of `e.symm '' s` is the image under `e.symm` of the closure of `s`. -/

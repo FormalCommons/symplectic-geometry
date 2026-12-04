@@ -21,7 +21,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Analysis.Normed.Module.TotallyReal
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 
 /-!
 # The integrable structure near a totally real disc, in a chart
@@ -72,12 +72,15 @@ weight `κ : S → [0, 1]` with compact support in `T`, the new structure `J₁'
 Cayley cut-off `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff` from `J₁` towards `J_G` with
 weight `κ`. Let `P` be a closed set of `V` such that `G` is holomorphic for `J₁` at the points of
 its source whose first coordinate is outside `P`, and let `Z₁` be the set of points of
-`tsupport κ` of the form `G p` with `p.1 ∈ P`. Then `Z₁` is compact, `J₁' = J₁` off `Z₁`
+`tsupport κ` of the form `G p` with `p.1 ∈ P`. Then `Z₁` is compact
+(`OpenPartialHomeomorph.isCompact_inter_image_source_inter`), `J₁' = J₁` off `Z₁`
 (`TauCeti.SmoothTwoForm.Compatible.almostComplexStructureAt_cayleyCutoff_of_eq`, the target being
-`J₁` there), and `J₁'` is integrable on `interior {κ = 1}`, where it is `J_G` and the inverse of
-`G` is a chart in which it is constant, and on `U \ Z₁` for every open `U` on which `J₁` is
-integrable, where it is `J₁`; the two combine by
-`TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
+`J₁` there), and `J₁'` is integrable on `interior {κ = 1}`, where it is `J_G`, the pushforward
+of a constant structure
+(`isIntegrable_restrictOpen_of_eq_pushforwardEndomorphism_constSmooth`, in
+`TauCeti.SmoothAlmostComplexStructure`),
+and on `U \ Z₁` for every open `U` on which `J₁` is integrable, where it is `J₁`; the two
+combine by `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_sup`.
 
 ## Main results
 
@@ -100,7 +103,6 @@ integrable, where it is `J₁`; the two combine by
   `SymplecticGeometry.contMDiffOn_pushforwardProductPiecewise` and
   `SymplecticGeometry.tames_pushforwardProductPiecewise`, which give the hypotheses of the Cayley
   cut-off.
-* `SymplecticGeometry.isCompact_inter_setOf_exists_mem_source`: `Z₁` is compact.
 * `almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_notMem`, in
   `SymplecticGeometry`:
   `J₁' = J₁` off `Z₁`.
@@ -362,27 +364,6 @@ variable {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {σ : SmoothTwoFor
         (pushforwardProductPiecewise G S hS J₁ y).toLinearMap)) T}
   {hκs : ContMDiff 𝓘(ℝ, W) 𝓘(ℝ) ∞ κ} {hsupp : tsupport κ ⊆ T}
 
-omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
-/-- **The points over a closed set form a compact set inside a compact set.** For a compact set
-`K` of points of `S` in the target of `G` and a closed set `P` of `V`, the set of points of `K`
-of the form `G p`, `p` in the source of `G` with `p.1 ∈ P`, is compact. -/
-theorem isCompact_inter_setOf_exists_mem_source {K : Set S} (hK : IsCompact K)
-    (hKG : K ⊆ Subtype.val ⁻¹' G.target) {P : Set V} (hP : IsClosed P) :
-    IsCompact (K ∩ {y : S | ∃ p ∈ G.source, p.1 ∈ P ∧ G p = y}) := by
-  have hc : ContinuousOn (fun y : S ↦ (G.symm y).1) K :=
-    continuous_fst.comp_continuousOn
-      ((G.symm.contMDiffOn.continuousOn.comp continuous_subtypeVal.continuousOn
-        (fun y hy ↦ by simpa using hKG hy)))
-  have heq : K ∩ {y : S | ∃ p ∈ G.source, p.1 ∈ P ∧ G p = y} =
-      K ∩ (fun y : S ↦ (G.symm y).1) ⁻¹' P := by
-    ext y
-    refine ⟨fun ⟨hy, p, hp, hpP, hpy⟩ ↦ ⟨hy, ?_⟩, fun ⟨hy, hyP⟩ ↦ ⟨hy, G.symm y,
-      G.map_target (hKG hy), hyP, G.right_inv (hKG hy)⟩⟩
-    simpa [← hpy, G.left_inv hp] using hpP
-  rw [heq]
-  exact hK.of_isClosed_subset (hc.preimage_isClosed_of_isClosed hK.isClosed hP)
-    inter_subset_left
-
 /-- **The cut-off is `J₁` away from the points over `P`.** Let `P` be a set of `V` such that `G`
 is holomorphic for `J₁` at every point `p` of its source with `G p ∈ S` and `p.1 ∉ P`. Then
 `J₁'`, the Cayley cut-off from `J₁` towards `J_G` with weight `κ` supported in `T`, is `J₁` at
@@ -393,7 +374,7 @@ theorem almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_not
     (hJ₁ : ∀ (y : S) (v : W), J₁ y v = J y v) {P : Set V}
     (hG : ∀ p ∈ G.source, G p ∈ S → p.1 ∉ P →
       ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)))
-    {y : S} (hy : y ∉ tsupport κ ∩ {y : S | ∃ p ∈ G.source, p.1 ∈ P ∧ G p = y}) :
+    {y : S} (hy : y ∉ tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))) :
     (hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).almostComplexStructureAt y =
       J₁.almostComplexStructureAt y := by
   by_cases hyκ : y ∈ tsupport κ
@@ -402,7 +383,7 @@ theorem almostComplexStructureAt_cayleyCutoff_pushforwardProductPiecewise_of_not
     set p := G.symm y
     have hp : p ∈ G.source := G.map_target hyG
     have hpy : G p = y := G.right_inv hyG
-    have hpP : p.1 ∉ P := fun hpP ↦ hy ⟨hyκ, p, hp, hpP, hpy⟩
+    have hpP : p.1 ∉ P := fun hpP ↦ hy ⟨hyκ, p, ⟨hp, hpP⟩, hpy⟩
     have hpS : G p ∈ S := hpy ▸ y.property
     have hyp : y = ⟨G p, hpS⟩ := Subtype.ext hpy.symm
     ext v
@@ -422,36 +403,17 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_inter
     (hTG : T ⊆ Subtype.val ⁻¹' G.target) :
     ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen
       ⟨interior {y | κ y = 1}, isOpen_interior⟩).IsIntegrable := by
-  set Φ := (G.symm.subtypeRestr S hS).symm
-  set J₁' := hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp
-  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  -- Points where `κ = 1` lie in the target of `Φ`.
-  have hsub : interior {y | κ y = 1} ⊆ Φ.target := fun y hy ↦ by
-    have h1 : κ y = 1 := interior_subset hy
-    have hΦ : Φ.target = Subtype.val ⁻¹' G.target := by simp [Φ]
-    rw [hΦ]
-    exact hTG (hsupp (subset_tsupport κ (show y ∈ Function.support κ by simp [h1])))
-  refine J₁'.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := V × V)
-    fun y hy ↦ ⟨Φ.symm.restrOpen _ isOpen_interior, AlmostComplexStructure.product V,
-      by rw [PartialDiffeomorph.restrOpen_source]; exact ⟨hsub hy, hy⟩, fun z hz v ↦ ?_⟩
-  rw [PartialDiffeomorph.restrOpen_source] at hz
-  obtain ⟨-, hz1⟩ := hz
-  have hzT : (z : W) ∈ G.target := by
-    simpa [Φ] using hsub hz1
-  have hJ₁' (w : TangentSpace 𝓘(ℝ, W) z) : J₁' z w = Φ.pushforwardEndomorphism
-      (AlmostComplexStructure.product V).constSmooth z w := by
-    rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
-      hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT hJs hκs hsupp
-        (interior_subset hz1)]
-    exact pushforwardProductPiecewise_apply_of_mem hzT w
-  rw [hJ₁']
-  -- Write `z = Φ x` and `v = dΦ_x u`.
-  have hzΦ' : z ∈ Φ.target := hsub hz1
-  obtain ⟨x, hx, rfl⟩ : ∃ x ∈ Φ.source, Φ x = z := ⟨Φ.symm z, Φ.map_target hzΦ', Φ.right_inv hzΦ'⟩
-  obtain ⟨u, rfl⟩ := (Φ.isInvertible_mfderiv hn hx).surjective v
-  rw [Φ.pushforwardEndomorphism_mfderiv_apply _ hx, PartialDiffeomorph.coe_restrOpen,
-    Φ.mfderiv_symm_apply_mfderiv_apply hn hx, Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
-  exact AlmostComplexStructure.constSmooth_apply _ x u
+  have hΦ : (G.symm.subtypeRestr S hS).symm.target = Subtype.val ⁻¹' G.target := by simp
+  -- Points where `κ = 1` lie in `T`, so in the target of `G`.
+  have hsub : interior {y | κ y = 1} ⊆ Subtype.val ⁻¹' G.target := fun y hy ↦
+    hTG (hsupp (subset_tsupport κ (Function.mem_support.2 (by
+      rw [show κ y = 1 from interior_subset hy]; exact one_ne_zero))))
+  refine (hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp
+    ).isIntegrable_restrictOpen_of_eq_pushforwardEndomorphism_constSmooth _
+    (AlmostComplexStructure.product V) (hΦ ▸ hsub) fun z hz w ↦ ?_
+  rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+    hσ.almostComplexStructureAt_cayleyCutoff_of_eq_one _ hJ hT hJs hκs hsupp (interior_subset hz)]
+  exact pushforwardProductPiecewise_apply_of_mem (hsub hz) w
 
 /-- **The cut-off is integrable near the disc and where `J₁` was.** Let `P` be a closed set of `V`
 such that `G` is holomorphic for `J₁` at every point `p` of its source with `G p ∈ S` and
@@ -467,11 +429,15 @@ theorem isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise
       ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w)))
     {U : Opens S} (hU : (J₁.restrictOpen U).IsIntegrable) {O : Opens S}
     (hO : (O : Set S) ⊆ interior {y | κ y = 1} ∪
-      ((U : Set S) \ (tsupport κ ∩ {y : S | ∃ p ∈ G.source, p.1 ∈ P ∧ G p = y}))) :
+      ((U : Set S) \ (tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))))) :
     ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen O).IsIntegrable := by
-  set Z₁ := tsupport κ ∩ {y : S | ∃ p ∈ G.source, p.1 ∈ P ∧ G p = y}
-  have hZ₁ : IsClosed Z₁ :=
-    (isCompact_inter_setOf_exists_mem_source hκc (hsupp.trans hTG) hP).isClosed
+  set Z₁ := tsupport κ ∩ Subtype.val ⁻¹' (G '' (G.source ∩ Prod.fst ⁻¹' P))
+  have hZ₁ : IsClosed Z₁ := by
+    refine (Subtype.isCompact_iff.2 ?_).isClosed
+    rw [Set.image_inter_preimage]
+    exact G.toOpenPartialHomeomorph.isCompact_inter_image_source_inter
+      (Subtype.isCompact_iff.1 hκc) (by rintro _ ⟨y, hy, rfl⟩; exact hTG (hsupp hy))
+      (hP.preimage continuous_fst)
   have h₁ := isIntegrable_restrictOpen_cayleyCutoff_pushforwardProductPiecewise_interior
     (G := G) (hS := hS) hσ hT (hκ := hκ) (hJ := hJ) (hJs := hJs) (hκs := hκs) (hsupp := hsupp) hTG
   have h₂ : ((hσ.cayleyCutoff _ hJ κ hκ hT hJs hκs hsupp).restrictOpen

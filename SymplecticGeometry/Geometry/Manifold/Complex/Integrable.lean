@@ -104,7 +104,10 @@ itself it is integrable.
   of two, gives integrability on their union.
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_source`: `J` is integrable on
   the source of a partial diffeomorphism onto an open subset of a normed space whose derivative
-  carries `J` to a fixed linear complex structure.
+  carries `J` to a fixed linear complex structure;
+  `isIntegrable_restrictOpen_of_eq_pushforwardEndomorphism_constSmooth`: `J` is integrable on an
+  open set inside the target of a partial diffeomorphism from a finite-dimensional normed space
+  on which it is the pushforward of a constant structure.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback` and
   `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.pullback`: integrability is invariant under
   pullback along a local diffeomorphism (Tau Ceti's `localPullback`), so along a diffeomorphism,
@@ -421,6 +424,33 @@ theorem isIntegrable_restrictOpen_source {G : Type*} [NormedAddCommGroup G] [Nor
       mfderiv I 𝓘(ℝ, G) φ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, G) φ y v)) :
     (J.restrictOpen ⟨φ.source, φ.open_source⟩).IsIntegrable :=
   J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph fun _ hx ↦ ⟨φ, J₀, hx, hφ⟩
+
+/-- **A constant structure pushed forward from a normed space is integrable.** Let `Φ` be a
+partial diffeomorphism from a finite-dimensional normed space `G` into `M`, `J₀` a linear complex
+structure of `G`, and `U` an open set of `M` inside the target of `Φ`. If, at every point of `U`,
+`J` is the field that `Φ` pushes forward from the constant structure `J₀`, then the restriction
+of `J` to `U` is integrable. -/
+theorem isIntegrable_restrictOpen_of_eq_pushforwardEndomorphism_constSmooth {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
+    (Φ : PartialDiffeomorph 𝓘(ℝ, G) I G M ∞) (J₀ : AlmostComplexStructure G) {U : Opens M}
+    (hU : (U : Set M) ⊆ Φ.target)
+    (h : ∀ z ∈ U, ∀ w, J z w = Φ.pushforwardEndomorphism J₀.constSmooth z w) :
+    (J.restrictOpen U).IsIntegrable := by
+  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+  -- The inverse of `Φ`, restricted to `U`, is a chart in which `J` is `J₀`.
+  refine J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := G)
+    fun y hy ↦ ⟨Φ.symm.restrOpen _ U.isOpen, J₀,
+      by rw [PartialDiffeomorph.restrOpen_source]; exact ⟨hU hy, hy⟩, fun z hz v ↦ ?_⟩
+  rw [PartialDiffeomorph.restrOpen_source] at hz
+  obtain ⟨hzΦ, hzU⟩ := hz
+  rw [h z hzU]
+  -- Write `z = Φ x` and `v = dΦ_x u`.
+  obtain ⟨x, hx, rfl⟩ : ∃ x ∈ Φ.source, Φ x = z :=
+    ⟨Φ.symm z, Φ.map_target hzΦ, Φ.right_inv hzΦ⟩
+  obtain ⟨u, rfl⟩ := (Φ.isInvertible_mfderiv hn hx).surjective v
+  rw [Φ.pushforwardEndomorphism_mfderiv_apply _ hx, PartialDiffeomorph.coe_restrOpen,
+    Φ.mfderiv_symm_apply_mfderiv_apply hn hx, Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
+  exact AlmostComplexStructure.constSmooth_apply _ x u
 
 /-- **A normalized chart in which an integrable structure is constant.** If `J` is integrable,
 then every point `x` of `M` lies in the source of a smooth chart `ψ : M → E` with `ψ x = 0`,
