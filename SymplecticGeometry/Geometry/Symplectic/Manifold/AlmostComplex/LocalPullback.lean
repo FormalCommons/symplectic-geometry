@@ -40,8 +40,8 @@ set `W` of `X`, `(J.restrictOpen W).restrictOpen V` is the pullback of the restr
 the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorphism
 `TopologicalSpace.Opens.diffeomorphImageVal`.
 
-A partial diffeomorphism `G` from a normed space `F` onto an open set `T` of `M` pushes a structure
-`K` of `F` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
+A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure
+`K` of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
 the diffeomorphism `G.toDiffeomorphSourceTarget.symm` from `T` onto the source of `G` followed by
 the inclusion of the source, so no new definition is needed. The differential of `G` is complex
 linear from `K` to the pushforward (`mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm`).
@@ -50,9 +50,9 @@ At a point where the differential of `G` is also complex linear from `K` to a st
 (`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and
 `J` on an open set `V` agree on the overlap of the two-set cover when `G` is complex linear there
 (`agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm`), and they can be glued by
-`TauCeti.SmoothAlmostComplexStructure.glue`. For `K` the constant structure of
-a linear complex structure, the pushforward is integrable, by
-`TauCeti.SmoothAlmostComplexStructure.isIntegrable_constSmooth` and
+`TauCeti.SmoothAlmostComplexStructure.glue`. When `N` is a finite-dimensional normed space and
+`K` is the constant structure of a linear complex structure, the pushforward is integrable, by
+`TauCeti.AlmostComplexStructure.isIntegrable_constSmooth` and
 `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback`.
 
 A smooth map `φ` that is a local diffeomorphism at `x` and pseudoholomorphic near `x` agrees,
@@ -128,31 +128,33 @@ theorem restrictOpen_restrictOpen (J : SmoothAlmostComplexStructure I X)
 
 end TauCeti.SmoothAlmostComplexStructure
 
-/-! ### The pushforward along a partial diffeomorphism from a normed space -/
+/-! ### The pushforward along a partial diffeomorphism -/
 
 namespace TauCeti.SmoothAlmostComplexStructure
 
-variable {F E H M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+variable {EN HN N E H M : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
+  [TopologicalSpace HN] {IN : ModelWithCorners ℝ EN HN}
+  [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  (G : PartialDiffeomorph 𝓘(ℝ, F) I F M ∞) (K : SmoothAlmostComplexStructure 𝓘(ℝ, F) F)
+  (G : PartialDiffeomorph IN I N M ∞) (K : SmoothAlmostComplexStructure IN N)
 
-/-- A partial diffeomorphism `G` from a normed space `F` to `M` is pseudoholomorphic from a
-structure `K` of `F` to the pushforward of `K` by `G` on the target of `G`, the pullback of `K`
+/-- A partial diffeomorphism `G` from `N` to `M` is pseudoholomorphic from a structure `K` of `N`
+to the pushforward of `K` by `G` on the target of `G`, the pullback of `K`
 along `G⁻¹`: at a point `z` of the source, `dG_z (K v) = (G_* K) (dG_z v)`. -/
-theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : F} (hz : z ∈ G.source)
-    (v : TangentSpace 𝓘(ℝ, F) z) :
-    mfderiv 𝓘(ℝ, F) I G z (K z v) =
+theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : N} (hz : z ∈ G.source)
+    (v : TangentSpace IN z) :
+    mfderiv IN I G z (K z v) =
       localPullback G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp K
-        ⟨G z, G.map_source hz⟩ (mfderiv 𝓘(ℝ, F) I G z v) := by
+        ⟨G z, G.map_source hz⟩ (mfderiv IN I G z v) := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   -- The differential of `G⁻¹` at `G z` is injective, with left inverse the differential of `G`.
-  have hinj : Function.Injective (mfderiv I 𝓘(ℝ, F) G.symm (G z)) :=
+  have hinj : Function.Injective (mfderiv I IN G.symm (G z)) :=
     Function.LeftInverse.injective (G.mfderiv_apply_mfderiv_symm_apply hn (G.map_source hz))
   have h := mfderiv_apply_localPullback_subtypeVal_comp G.toDiffeomorphSourceTarget.symm
     (f := G.symm) (fun y ↦ (G.toDiffeomorphSourceTarget_symm_apply_coe y).symm) K
-    ⟨G z, G.map_source hz⟩ (mfderiv 𝓘(ℝ, F) I G z v)
+    ⟨G z, G.map_source hz⟩ (mfderiv IN I G z v)
   apply hinj
   rw [h, G.mfderiv_symm_apply_mfderiv_apply hn hz, G.mfderiv_symm_apply_mfderiv_apply hn hz]
   -- `G⁻¹ (G z)` is `z`.
@@ -160,10 +162,10 @@ theorem mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm {z : F} (hz :
 
 /-- The pushforward of `K` by `G` agrees with a structure `J` of `M` at the image `G z` of a
 point `z` of the source at which the differential of `G` is complex linear from `K` to `J`. -/
-theorem localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv {z : F}
+theorem localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv {z : N}
     (hz : z ∈ G.source) {J : SmoothAlmostComplexStructure I M}
-    (hJ : ∀ v : TangentSpace 𝓘(ℝ, F) z,
-      mfderiv 𝓘(ℝ, F) I G z (K z v) = J (G z) (mfderiv 𝓘(ℝ, F) I G z v))
+    (hJ : ∀ v : TangentSpace IN z,
+      mfderiv IN I G z (K z v) = J (G z) (mfderiv IN I G z v))
     (w : TangentSpace I (G z)) :
     localPullback G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp K
         ⟨G z, G.map_source hz⟩ w =
@@ -181,8 +183,8 @@ target of `G` and the restriction of `J` to `V` agree on the overlap, so that th
 (`TauCeti.SmoothAlmostComplexStructure.glue`) when the two sets cover `M`. -/
 theorem agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm
     {J : SmoothAlmostComplexStructure I M} {V : Opens M}
-    (hJ : ∀ z ∈ G.source, G z ∈ V → ∀ v : TangentSpace 𝓘(ℝ, F) z,
-      mfderiv 𝓘(ℝ, F) I G z (K z v) = J (G z) (mfderiv 𝓘(ℝ, F) I G z v)) :
+    (hJ : ∀ z ∈ G.source, G z ∈ V → ∀ v : TangentSpace IN z,
+      mfderiv IN I G z (K z v) = J (G z) (mfderiv IN I G z v)) :
     AgreeOnOverlaps (fun b ↦ bif b then ⟨G.target, G.open_target⟩ else V)
       (Bool.rec (motive := fun b ↦ SmoothAlmostComplexStructure I
           ↥(bif b then (⟨G.target, G.open_target⟩ : Opens M) else V))
