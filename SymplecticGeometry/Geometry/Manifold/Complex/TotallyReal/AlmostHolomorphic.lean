@@ -62,13 +62,6 @@ into a chart, as a bound by a power of the imaginary coordinate.
   (Tau Ceti's `TauCeti.criticalHessian_comp_apply`), and `dΨ` sends no nonzero imaginary vector
   into `L`. The Euclidean bound it reduces to is
   `SymplecticGeometry.exists_mul_norm_sq_le_of_nonneg_of_eq_zero`.
-* `SymplecticGeometry.exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le`:
-  for `Ψ : ℂⁿ → V` `C¹` at a real point `z₀` and `G : V → W` `C¹` at `Ψ z₀`, bounds
-  `‖∂̄ G (Ψ z)‖ = O(‖y‖ ^ k)` and `‖∂̄ Ψ z‖ = O(‖y‖ ^ N)` with `k ≤ N` give
-  `‖∂̄ (G ∘ Ψ) z‖ = O(‖y‖ ^ k)` near `z₀`. By the chain rule
-  `TauCeti.norm_conjWirtingerDeriv_comp_le_of_differentiableAt`, `‖∂̄ (G ∘ Ψ) z‖` is at most
-  `‖∂̄ G (Ψ z)‖ ‖dΨ z‖ + ‖dG (Ψ z)‖ ‖∂̄ Ψ z‖`, the derivatives are bounded near `z₀`, and
-  `‖y‖ < 1` there.
 * `SymplecticGeometry.exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le`: on a complex
   manifold with a continuous Riemannian metric `g`, a bound
   `‖∂̄ D (v)‖ ^ 2 ≤ C * ρ₀ ^ k * g(v, v)` near `p` read through a map `Ψ : ℂⁿ → E` into the
@@ -78,8 +71,9 @@ into a chart, as a bound by a power of the imaginary coordinate.
   `O(ρ₀ ^ k)` near `χ p`, by the chart reading in `Complex/Dbar/Basic.lean`,
   `exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunction_le`,
   and `ρ₀ ∘ χ.symm ∘ Ψ ≤ A ‖y‖ ^ 2`, by
-  `SymplecticGeometry.exists_le_mul_norm_sq_of_nonneg_of_eq_zero`; the previous result then
-  applies to `G = D ∘ χ.symm`.
+  `SymplecticGeometry.exists_le_mul_norm_sq_of_nonneg_of_eq_zero`; the weighted bound
+  `TauCeti.exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le`, with the
+  weight `‖y‖`, then applies to `D ∘ χ.symm` and `Ψ`.
 
 ## References
 
@@ -255,55 +249,9 @@ theorem exists_mul_norm_sq_le_comp_of_criticalHessian_pos {ρ₀ : M → ℝ}
   obtain ⟨u, hu⟩ := hL _ hmem
   simpa using (congrArg Prod.snd (e.symm.injective (hinj hu))).symm
 
-
 section Dbar
 
 open Bundle Filter Set SmoothAlmostComplexStructure
-
-/-- **A `∂̄` bound through a map with small `∂̄`.** Let `Ψ : ℂⁿ → V` be `C¹` at a real point
-`z₀`, `G : V → W` be `C¹` at `Ψ z₀`, and `k ≤ N`. If `‖∂̄ G (Ψ z)‖ ≤ a * ‖y‖ ^ k` and
-`‖∂̄ Ψ z‖ ≤ C₁ * ‖y‖ ^ N` for `z = x + i y` near `z₀`, then there is `C'` with
-`‖∂̄ (G ∘ Ψ) z‖ ≤ C' * ‖y‖ ^ k` for `z` near `z₀`. -/
-theorem exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le
-    {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedAddCommGroup W]
-    [NormedSpace ℂ W] {G : V → W} {Ψ : EuclideanSpace ℂ ι' → V} {z₀ : EuclideanSpace ℂ ι'}
-    {k N : ℕ} (hkN : k ≤ N) {a C₁ : ℝ} (hG : ContDiffAt ℝ 1 G (Ψ z₀))
-    (hΨ : ContDiffAt ℝ 1 Ψ z₀) (hz₀ : (complexEuclideanEquivRealProd ι' z₀).2 = 0)
-    (hGbar : ∀ᶠ z in 𝓝 z₀,
-      ‖conjWirtingerDeriv G (Ψ z)‖ ≤ a * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ k)
-    (hΨbar : ∀ᶠ z in 𝓝 z₀,
-      ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ N) :
-    ∃ C', ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv (G ∘ Ψ) z‖ ≤
-      C' * ‖(complexEuclideanEquivRealProd ι' z).2‖ ^ k := by
-  set e := complexEuclideanEquivRealProd ι'
-  have hΨt : Tendsto Ψ (𝓝 z₀) (𝓝 (Ψ z₀)) := hΨ.continuousAt.tendsto
-  -- Bounds on the derivatives of `G` at `Ψ z` and of `Ψ` at `z`, and `‖y‖ < 1`.
-  have hdG := ((hG.fderiv_right (m := 0) le_rfl).continuousAt.tendsto.comp hΨt).norm
-  have hdΨ := (hΨ.fderiv_right (m := 0) le_rfl).continuousAt.norm
-  have hy : ContinuousAt (fun z ↦ ‖(e z).2‖) z₀ := (e.continuous.snd.norm).continuousAt
-  set B₂ := ‖fderiv ℝ G (Ψ z₀)‖ + 1
-  set B₃ := ‖fderiv ℝ Ψ z₀‖ + 1
-  set a' := max a 0
-  set C₁' := max C₁ 0
-  refine ⟨a' * B₃ + B₂ * C₁', ?_⟩
-  filter_upwards [hGbar, hΨbar, hΨt.eventually (hG.eventually (by simp)),
-    hΨ.eventually (by simp), hdG.eventually (gt_mem_nhds (lt_add_one _)),
-    hdΨ.eventually (gt_mem_nhds (lt_add_one _)),
-    hy.eventually (gt_mem_nhds (show ‖(e z₀).2‖ < 1 by simp [hz₀]))] with
-    z hzG hzΨ hzGd hzΨd hzB₂ hzB₃ hz1
-  set t := ‖(e z).2‖
-  have h1 : ‖conjWirtingerDeriv G (Ψ z)‖ ≤ a' * t ^ k :=
-    hzG.trans (by gcongr; exact le_max_left _ _)
-  have htN : t ^ N ≤ t ^ k := pow_le_pow_of_le_one (norm_nonneg _) hz1.le hkN
-  have h4 : ‖conjWirtingerDeriv Ψ z‖ ≤ C₁' * t ^ k :=
-    hzΨ.trans (by gcongr; exact le_max_left _ _)
-  calc _ ≤ ‖conjWirtingerDeriv G (Ψ z)‖ * ‖fderiv ℝ Ψ z‖ +
-        ‖fderiv ℝ G (Ψ z)‖ * ‖conjWirtingerDeriv Ψ z‖ :=
-        norm_conjWirtingerDeriv_comp_le_of_differentiableAt (hzGd.differentiableAt one_ne_zero)
-          (hzΨd.differentiableAt one_ne_zero)
-    _ ≤ a' * t ^ k * B₃ + B₂ * (C₁' * t ^ k) := by
-        grw [h1, show ‖fderiv ℝ G (Ψ z)‖ ≤ B₂ from hzB₂.le, hzB₃.le, h4]
-    _ = _ := by ring
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -362,12 +310,13 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
     (fun z hz ↦ (hSs hz).2.2) (isCompact_singleton (x := z₀)) (singleton_subset_iff.2 hz₀S)
     (by simpa using hz₀)
   rw [nhdsSet_singleton] at hU
-  -- So `‖∂̄ (D ∘ χ.symm) (Ψ z)‖ ≤ √(K A ^ k) ‖y‖ ^ k`, and the Euclidean step concludes.
+  -- So `‖∂̄ (D ∘ χ.symm) (Ψ z)‖ ≤ √(K A ^ k) ‖y‖ ^ k`, and the weighted bound concludes.
   set A' := max A 0
   set K' := Real.sqrt (max K 0 * A' ^ k)
   rw [← Function.comp_assoc]
   refine exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le (a := K') hkN
-    (hΨz₀ ▸ hD') (hΨ.of_le (by norm_num)) hz₀ ?_ hΨbar
+    (hΨz₀ ▸ hD') (hΨ.of_le (by norm_num)) (e.continuous.snd.norm).continuousAt
+    (.of_forall fun _ ↦ norm_nonneg _) ?_ hΨbar
   filter_upwards [hU, hρ0', hΨt.eventually hK] with z hzU hρu hzK
   set t := ‖(e z).2‖
   have : 0 ≤ ρ₀ (χ.symm (Ψ z)) ^ k := pow_nonneg hρu k

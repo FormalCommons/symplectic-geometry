@@ -59,6 +59,10 @@ need no differentiability. The bound on the derivative is the case of order one 
   differentiable at `D z`.
 * `TauCeti.norm_conjWirtingerDeriv_comp_le_of_differentiableAt`: the bound it gives,
   `‖∂̄ (g ∘ D) z‖ ≤ ‖∂̄ g (D z)‖ ‖dD z‖ + ‖dg (D z)‖ ‖∂̄ D z‖`.
+* `TauCeti.exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le`: for `g` and `D`
+  real `C¹`, a weight `φ ≥ 0` continuous at `z` and `k ≤ N`, bounds
+  `‖∂̄ g (D w)‖ = O(φ w ^ k)` and `‖∂̄ D w‖ = O(φ w ^ N)` near `z` give
+  `‖∂̄ (g ∘ D) w‖ = O(φ w ^ k)` near `z`.
 * `TauCeti.norm_conjWirtingerDeriv_le_of_fderiv_apply_eq`: conversely, a bound on `‖∂̄ g (D z)‖`
   by `‖∂̄ (g ∘ D) z‖` and `‖∂̄ D z‖`, when `dD z` has a right inverse `L`.
 * `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`: the case `g = h ∘ P.symm`,
@@ -241,6 +245,46 @@ theorem norm_conjWirtingerDeriv_comp_le_of_differentiableAt (hg : Differentiable
         grw [le_opNorm (conjWirtingerDeriv g (D z)), le_opNorm (fderiv ℝ D z),
           le_opNorm (fderiv ℝ g (D z)), norm_smul, Complex.norm_I, one_mul,
           le_opNorm (conjWirtingerDeriv D z)]
+    _ = _ := by ring
+
+/-- **A `∂̄` bound by a weight through a map with small `∂̄`.** Let `g` be real `C¹` at `D z`,
+`D` real `C¹` at `z`, `φ` a weight continuous at `z` and nonnegative near `z`, and `k ≤ N`. If
+`‖\bar∂g(D w)‖ ≤ a φ(w) ^ k` and `‖\bar∂D(w)‖ ≤ C₁ φ(w) ^ N` for `w` near `z`, then there is
+`C'` with `‖\bar∂(g ∘ D)(w)‖ ≤ C' φ(w) ^ k` for `w` near `z`. -/
+theorem exists_norm_conjWirtingerDeriv_comp_le_of_norm_conjWirtingerDeriv_le {φ : V → ℝ}
+    {k N : ℕ} (hkN : k ≤ N) {a C₁ : ℝ} (hg : ContDiffAt ℝ 1 g (D z)) (hD : ContDiffAt ℝ 1 D z)
+    (hφ : ContinuousAt φ z) (hφ0 : ∀ᶠ w in 𝓝 z, 0 ≤ φ w)
+    (hgbar : ∀ᶠ w in 𝓝 z, ‖conjWirtingerDeriv g (D w)‖ ≤ a * φ w ^ k)
+    (hDbar : ∀ᶠ w in 𝓝 z, ‖conjWirtingerDeriv D w‖ ≤ C₁ * φ w ^ N) :
+    ∃ C', ∀ᶠ w in 𝓝 z, ‖conjWirtingerDeriv (g ∘ D) w‖ ≤ C' * φ w ^ k := by
+  have hDt : Tendsto D (𝓝 z) (𝓝 (D z)) := hD.continuousAt.tendsto
+  -- Bounds on the derivatives of `g` at `D w` and of `D` at `w`, and on the weight.
+  have hdg := ((hg.fderiv_right (m := 0) le_rfl).continuousAt.tendsto.comp hDt).norm
+  have hdD := (hD.fderiv_right (m := 0) le_rfl).continuousAt.norm
+  set B₂ := ‖fderiv ℝ g (D z)‖ + 1
+  set B₃ := ‖fderiv ℝ D z‖ + 1
+  set T := |φ z| + 1
+  set a' := max a 0
+  set C₁' := max C₁ 0
+  refine ⟨a' * B₃ + B₂ * (C₁' * T ^ (N - k)), ?_⟩
+  filter_upwards [hgbar, hDbar, hφ0, hDt.eventually (hg.eventually (by simp)),
+    hD.eventually (by simp), hdg.eventually (gt_mem_nhds (lt_add_one _)),
+    hdD.eventually (gt_mem_nhds (lt_add_one _)),
+    hφ.eventually (gt_mem_nhds ((le_abs_self (φ z)).trans_lt (lt_add_one _)))] with
+    w hwg hwD hw0 hwgd hwDd hwB₂ hwB₃ hwT
+  have h1 : ‖conjWirtingerDeriv g (D w)‖ ≤ a' * φ w ^ k :=
+    hwg.trans (by gcongr; exact le_max_left _ _)
+  have hN : φ w ^ N ≤ T ^ (N - k) * φ w ^ k := by
+    rw [← Nat.sub_add_cancel hkN, pow_add, Nat.add_sub_cancel]
+    gcongr
+  have h4 : ‖conjWirtingerDeriv D w‖ ≤ C₁' * T ^ (N - k) * φ w ^ k := by
+    grw [hwD, le_max_left C₁ 0, hN, mul_assoc]
+  calc _ ≤ ‖conjWirtingerDeriv g (D w)‖ * ‖fderiv ℝ D w‖ +
+        ‖fderiv ℝ g (D w)‖ * ‖conjWirtingerDeriv D w‖ :=
+        norm_conjWirtingerDeriv_comp_le_of_differentiableAt (hwgd.differentiableAt one_ne_zero)
+          (hwDd.differentiableAt one_ne_zero)
+    _ ≤ a' * φ w ^ k * B₃ + B₂ * (C₁' * T ^ (N - k) * φ w ^ k) := by
+        grw [h1, show ‖fderiv ℝ g (D w)‖ ≤ B₂ from hwB₂.le, hwB₃.le, h4]
     _ = _ := by ring
 
 /-- **The conjugate Wirtinger derivative of `g` read through a composition `g ∘ D`.** If `g` is
