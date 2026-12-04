@@ -14546,10 +14546,13 @@ joined to `φ₀`. Along the disc, the field condition forces the pulled
 back form `α = ι^* λ` to satisfy `ι_Y dα = α`. The construction makes
 `α = 0` along the whole disc, and a combination with variable weights
 of two solutions of that equation is in general not one, so the `α` of
-`φ₀` has to vanish where the new function is joined to it. Whether the book's Lemma 8.7 has this
-hypothesis was not checked here, since the book's text was not at
-hand; the building issue of row 19g checks it and, if the book has no
-such hypothesis, records the difference in `ERRATA.md`.
+`φ₀` has to vanish where the new function is joined to it. The book's
+Lemma 8.7 has this hypothesis too (#14366): on `Op K` it asks that `L`
+be `J`-orthogonal to the level sets of `φ`, which by its Definition
+2.22 includes `J(T_x L) ⊆ ker dφ` at regular points, that is
+`d^Cφ|_{TL} = 0` (its Remark 2.23 (b)); at a critical point `dφ = 0`.
+So `hφ₀J` is that hypothesis, with `O` for `Op K`, and `ERRATA.md`
+needs no entry.
 
 *Why the earlier sketch is replaced (#13829).* At a point where `φ` is
 strictly plurisubharmonic, `dCLiouvilleField φ` is fixed by
@@ -17414,7 +17417,7 @@ The rows.
   `apply_infiniteConcat`; for forms the library has
   `IsSmoothFamily.infiniteConcat` and
   `exists_isSmoothFamily_infiniteConcat`
-  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The missing
+  (`DifferentialForm/SmoothFamily/InfiniteConcat.lean`). The map
   lemma is `ContMDiff.infiniteConcat`: for `C^n` maps `a k`, `n ≤ ∞`, on
   `unitInterval × N` with `a (k + 1) (0, ·) = a k (1, ·)`, and
   `e : N → N'` such that every point of `N` has a neighbourhood on which
@@ -17423,8 +17426,9 @@ The rows.
   on `unitInterval × N`. Proof: before time `1` by
   `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
   stage, near time `1` since the map is `e` there
-  (`infiniteConcat_mem_of_le`), as in `IsSmoothFamily.infiniteConcat`.
-  120 lines.
+  (`infiniteConcat_mem_of_le`). `IsSmoothFamily.infiniteConcat` is
+  derived from it through `isSmoothFamily_iff_contMDiff` and
+  `apply_infiniteConcat`. 120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
   Weinstein homotopies that stabilize on compact sets.
   `IsWeinsteinHomotopy.infiniteConcat`: for `h : ∀ k, IsWeinsteinHomotopy
