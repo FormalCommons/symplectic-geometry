@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -21,7 +22,6 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
 import TauCeti.Analysis.Complex.Wirtinger.Forms
 import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Opens.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
 /-!
 # `∂bar` read in a chart
@@ -42,9 +42,11 @@ The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f 
 On a complex manifold `M`, with its own almost complex structure, it reads a bound on `∂bar f`
 by a function in an extended chart of `M`, for the norms of a continuous Riemannian metric.
 
-Last, it reads Tau Ceti's `∂bar` of a smooth `1`-form in an extended chart of a complex manifold:
-in coordinates, `∂bar α (v, w)` is `∂̄_v (α(w)) - ∂̄_w (α(v))`, as Tau Ceti's
-`TauCeti.SmoothForm.delBar_apply_pair` says on the model space itself, and the proof follows it.
+Last, it reads Tau Ceti's `∂bar` of a smooth `k`-form in an extended chart of a complex manifold:
+in coordinates, `∂bar α (v₀, …, v_k)` is `∑ i, (-1)^i ∂̄_{vᵢ} (α(v₀, …, v_k without vᵢ))`, and
+on a `1`-form `∂bar α (v, w)` is `∂̄_v (α(w)) - ∂̄_w (α(v))`. These are Tau Ceti's
+`TauCeti.SmoothForm.delBar_apply` and `TauCeti.SmoothForm.delBar_apply_pair` on the model space
+itself, read in a chart, and the proofs follow theirs.
 The inverse chart, restricted to the open chart target, is holomorphic, so Tau Ceti's
 `TauCeti.SmoothForm.mpullback_delBar` carries `∂bar` to that open subset of `E`, where
 `TauCeti.SmoothForm.delBar_eq_alternatizeUncurryFin_of_opens` computes it.
@@ -83,8 +85,10 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   of a map `u` that is `C¹` at `p` satisfies `‖∂bar u (v)‖ ^ 2 ≤ C * g(v, v)` near `p`. In the
   extended chart `χ` at `p`, which is holomorphic, `∂bar u (v)` is the conjugate Wirtinger
   derivative of `u ∘ χ.symm` applied to `dχ v`, and both factors are bounded near `p`.
-* `TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`: a smooth form read in the
-  extended chart `φ` at `x`, by `mpullbackWithin` along `φ.symm`, is smooth on `φ.target`.
+* `TauCeti.SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply`: on a complex manifold, for
+  a smooth `k`-form `α` read in the extended chart `φ` as `α_φ`, the reading of `∂bar α` on
+  `v : Fin (k + 1) → E` at `y ∈ φ.target` is
+  `∑ i, (-1) ^ i • conjWirtingerDeriv (α_φ · (i.removeNth v)) y (v i)`.
 * `TauCeti.SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair`: on a complex manifold,
   for a smooth `1`-form `α` read in the extended chart `φ` as `α_φ`, the reading of `∂bar α` on
   `v, w` at `y ∈ φ.target` is
@@ -320,31 +324,52 @@ namespace TauCeti.SmoothForm
 open Set SmoothAlmostComplexStructure
 open scoped TauCeti.ComplexManifold
 
-section Real
-
-variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M]
-  [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] {F : Type*} [NormedAddCommGroup F]
-  [NormedSpace ℝ F] {k : ℕ}
-
-/-- A smooth form on a manifold modelled on a real normed space `E`, read in the extended chart
-`φ` at `x` (its pullback by `φ.symm` within the model range), is smooth on the chart target. It
-is Tau Ceti's `TauCeti.IsSmoothForm.contDiffOn_inChartAt_interior_target`, with the reading
-written by `mpullbackWithin`, and with the chart target, which is open, for its interior. -/
-theorem contDiffOn_mpullbackWithin_extChartAt_symm (α : SmoothForm 𝓘(ℝ, E) M F k) (x : M) :
-    ContDiffOn ℝ (E := E) (F := E [⋀^Fin k]→L[ℝ] F) ∞
-      (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) α.val)
-      (extChartAt 𝓘(ℝ, E) x).target := by
-  have h := α.isSmoothForm.contDiffOn_inChartAt_interior_target x
-  rw [(isOpen_extChartAt_target x).interior_eq] at h
-  refine h.congr fun y _ ↦ ?_
-  ext v
-  exact (mpullbackWithin_apply _ _ _ y v).trans (RoughForm.inChartAt_apply _ x y v).symm
-
-end Real
-
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSpace M]
   [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] {F : Type*} [NormedAddCommGroup F]
   [NormedSpace ℂ F]
+
+/-- On a complex manifold `M` modelled on `E`, with its own almost complex structure, let `α` be
+a smooth `k`-form and `φ` the extended chart at `x`, which is holomorphic. At a point `y` of the
+chart target, the reading of `∂bar α` in `φ` (its pullback by `φ.symm`) on `v₀, …, v_k` is
+`∑ i, (-1)^i ∂̄_{vᵢ} (α_φ(v₀, …, v_k without vᵢ))`, the conjugate Wirtinger derivatives at `y` of
+the reading `α_φ` of `α` in `φ`. This is Tau Ceti's `TauCeti.SmoothForm.delBar_apply`, read in a
+chart. -/
+theorem mpullbackWithin_extChartAt_symm_delBar_apply {k : ℕ} (α : SmoothForm 𝓘(ℝ, E) M F k)
+    (x : M) {y : E} (hy : y ∈ (extChartAt 𝓘(ℝ, E) x).target) (v : Fin (k + 1) → E) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
+        ((ofComplexManifold E M).delBar α).val (F := F) (k := k + 1) y v =
+      ∑ i : Fin (k + 1), (-1 : ℂ) ^ (i : ℕ) •
+        conjWirtingerDeriv (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
+          (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) α.val (F := F) (k := k) z
+            (i.removeNth v)) y (v i) := by
+  set φ := extChartAt 𝓘(ℝ, E) x
+  -- `φ.symm`, restricted to the open chart target `T`, is smooth and holomorphic.
+  let T := extChartTargetOpens 𝓘(ℝ, E) x
+  have hT (z : T) : (z : E) ∈ φ.target := mem_extChartTargetOpens.1 z.property
+  let g : T → M := φ.symm ∘ Subtype.val
+  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g :=
+    (contMDiff_subtypeVal.comp (extChartAtDiffeomorph (I := 𝓘(ℝ, E)) ∞ x).symm.contMDiff).congr
+      fun z ↦ (coe_extChartAtDiffeomorph_symm_apply x z).symm
+  have hJ : IsPseudoholomorphic (ofComplexManifold E T) (ofComplexManifold E M) g :=
+    isPseudoholomorphic_ofComplexManifold_iff.2 fun z ↦
+      (mdifferentiableAt_extChartAt_symm (I := 𝓘(ℂ, E)) (hT z)).comp z
+        ((contMDiff_subtypeVal (I := 𝓘(ℂ, E)) (n := 1)).mdifferentiable one_ne_zero z)
+  -- The pullback by `g` of a form is its reading in `φ`, on `T`.
+  have key {k : ℕ} (β : SmoothForm 𝓘(ℝ, E) M F k) (z : T) :
+      (mpullback g hg β).val z =
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) β.val z := by
+    rw [coe_mpullback, mpullback_comp_at
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero z)
+      (mdifferentiableAt_extChartAt_symm (hT z)), mpullback_subtype_val_apply,
+      modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
+  have hd : DifferentiableAt ℝ (E := E) (F := E [⋀^Fin k]→L[ℝ] F)
+      (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val) y :=
+    ((contDiffOn_mpullbackWithin_extChartAt_symm α x).contDiffAt
+      ((isOpen_extChartAt_target x).mem_nhds hy)).differentiableAt (by simp)
+  rw [← key _ ⟨y, mem_extChartTargetOpens.2 hy⟩, mpullback_delBar _ hg hJ,
+    delBar_eq_alternatizeUncurryFin_of_opens _
+      (η₀ := mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val) (key α)]
+  exact alternatizeUncurryFin_complexAntilinearPartL_fderiv_apply hd v
 
 /-- On a complex manifold `M` modelled on `E`, with its own almost complex structure, let `α` be
 a smooth `1`-form and `φ` the extended chart at `x`, which is holomorphic. At a point `y` of the
@@ -360,40 +385,19 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply_pair (α : SmoothForm 𝓘(
         conjWirtingerDeriv (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
           (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) α.val (F := F) (k := 1) z
             ![v]) y w := by
-  set φ := extChartAt 𝓘(ℝ, E) x
-  -- `φ.symm`, restricted to the open chart target `T`, is smooth and holomorphic.
-  let T : TopologicalSpace.Opens E := ⟨φ.target, isOpen_extChartAt_target x⟩
-  let g : T → M := φ.symm ∘ Subtype.val
-  have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g :=
-    (contMDiffOn_extChartAt_symm x).comp_contMDiff contMDiff_subtypeVal fun z ↦ z.property
-  have hJ : IsPseudoholomorphic (ofComplexManifold E T) (ofComplexManifold E M) g :=
-    isPseudoholomorphic_ofComplexManifold_iff.2 fun z ↦
-      (mdifferentiableAt_extChartAt_symm (I := 𝓘(ℂ, E)) z.property).comp z
-        ((contMDiff_subtypeVal (I := 𝓘(ℂ, E)) (n := 1)).mdifferentiable one_ne_zero z)
-  -- The pullback by `g` of a form is its reading in `φ`, on `T`.
-  have key {k : ℕ} (β : SmoothForm 𝓘(ℝ, E) M F k) (z : T) :
-      (mpullback g hg β).val z =
-        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) β.val z := by
-    rw [coe_mpullback, mpullback_comp_at
-      ((contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero z)
-      (mdifferentiableAt_extChartAt_symm z.property), mpullback_subtype_val_apply,
-      modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
-  have hd : DifferentiableAt ℝ (E := E) (F := E [⋀^Fin 1]→L[ℝ] F)
-      (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val) y :=
-    ((contDiffOn_mpullbackWithin_extChartAt_symm α x).contDiffAt
-      ((isOpen_extChartAt_target x).mem_nhds hy)).differentiableAt (by simp)
-  rw [← key _ ⟨y, hy⟩, mpullback_delBar _ hg hJ,
-    delBar_eq_alternatizeUncurryFin_of_opens _
-      (η₀ := mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val) (key α)]
   have h0 : Fin.removeNth 0 ![v, w] = ![w] := by ext i; fin_cases i; rfl
   have h1 : Fin.removeNth 1 ![v, w] = ![v] := by ext i; fin_cases i; rfl
-  refine (alternatizeUncurryFin_complexAntilinearPartL_fderiv_apply hd ![v, w]).trans ?_
-  rw [Fin.sum_univ_two, h0, h1]
+  -- Read the evaluated vectors in `E` rather than in its tangent-space synonym.
+  change mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
+        ((ofComplexManifold E M).delBar α).val (F := F) (k := 2) y (![v, w] : Fin 2 → E) =
+      conjWirtingerDeriv (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+          (range 𝓘(ℝ, E)) α.val (F := F) (k := 1) z (![w] : Fin 1 → E)) y v -
+        conjWirtingerDeriv (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
+          (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) α.val (F := F) (k := 1) z
+            (![v] : Fin 1 → E)) y w
+  rw [mpullbackWithin_extChartAt_symm_delBar_apply α x hy, Fin.sum_univ_two, h0, h1]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
     Matrix.cons_val_zero, Matrix.cons_val_one, sub_eq_add_neg]
-  -- The two sides differ only in that `![w]` and `![v]` are vectors of `E` on the left and of
-  -- its tangent-space synonym on the right.
-  rfl
 
 end TauCeti.SmoothForm
 
