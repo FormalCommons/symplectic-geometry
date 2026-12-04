@@ -6,12 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import Mathlib.Analysis.Calculus.ContDiff.Comp
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Sublevel
 import SymplecticGeometry.Analysis.Normed.Module.NegSMul
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Differentials that are not opposite near a regular level
@@ -37,7 +38,8 @@ The argument has three steps.
 * The level `{φ = 0}` is compact, so the open set where the conclusion holds contains a band
   around it (`exists_pos_sublevel_subset_of_isCompact_preimage_Icc`, applied to `|φ|`).
 
-Together with `exists_mem_Ioo_preimage_Iic_subset`, this gives the choices that open the
+Together with `exists_mem_Ioo_preimage_Iic_subset` and `exists_isOpen_preimage_Iio_union_subset`,
+this gives the choices that open the
 construction of a function equal to a Stein germ near a sublevel set, by a smoothed maximum.
 
 ## References
@@ -56,51 +58,20 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
   [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M] {φ φ' : M → ℝ} {x : M}
 
-/-- In the chart at `x`, the differential of `f : M → ℝ` at `y` is that of the coordinate
-expression of `f`, composed with a change of tangent coordinates that does not depend on `f`. -/
-private theorem fderiv_comp_extChartAt_symm {f : M → ℝ} {y : M}
-    (hy : y ∈ (extChartAt 𝓘(ℝ, E) x).source) :
-    fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x y) =
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f y ∘L tangentCoordChange 𝓘(ℝ, E) x y y : E →L[ℝ] ℝ) := by
-  rw [← fderivWithin_univ, ← TauCeti.fderivWithin_comp_extChartAt_symm x hy,
-    modelWithCornersSelf_coe, range_id]
-
-private theorem fderiv_comp_extChartAt_symm_self {f : M → ℝ} :
-    fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) =
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x : E →L[ℝ] ℝ) := by
-  ext v
-  rw [fderiv_comp_extChartAt_symm (mem_extChartAt_source x)]
-  -- `ContinuousLinearMap.comp_apply` does not fire, as the tangent spaces only unfold to `E`.
-  change mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x (tangentCoordChange 𝓘(ℝ, E) x x x v) = _
-  rw [tangentCoordChange_self (mem_extChartAt_source x)]
-  rfl
-
+omit [IsManifold 𝓘(ℝ, E) 1 M] in
 /-- At a point `x` that is not critical for `φ`, a function `φ'` that is differentiable at `x`
 and agrees with `φ` on the sublevel set `{y | φ y ≤ φ x}` has the same differential at `x`. -/
-theorem mfderiv_eq_of_eqOn_setOf_le (hφ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ x)
-    (hφ' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ' x) (hx : x ∉ criticalPoints 𝓘(ℝ, E) φ)
-    (h : EqOn φ' φ {y | φ y ≤ φ x}) :
+theorem mfderiv_eq_of_eqOn_setOf_le (hφ' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ' x)
+    (hx : x ∉ criticalPoints 𝓘(ℝ, E) φ) (h : EqOn φ' φ {y | φ y ≤ φ x}) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' x = mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x := by
-  have hd := hφ.differentiableWithinAt_writtenInExtChartAt
-  simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
-    Function.id_comp, modelWithCornersSelf_coe, range_id, differentiableWithinAt_univ] at hd
-  rw [mem_criticalPoints_iff_mfderiv_eq_zero, ← fderiv_comp_extChartAt_symm_self] at hx
-  have hs := hd.hasFDerivAt.uniqueDiffWithinAt_setOf_le hx
+  have hφ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ x := by
+    by_contra hφ
+    exact hx (mem_criticalPoints_iff_mfderiv_eq_zero.2 (mfderiv_zero_of_not_mdifferentiableAt hφ))
+  rw [mem_criticalPoints_iff_fderiv_comp_extChartAt_symm_eq_zero] at hx
+  have hs := hφ.differentiableAt_comp_extChartAt_symm.hasFDerivAt.uniqueDiffWithinAt_setOf_le hx
   simp only [Function.comp_apply, extChartAt_to_inv] at hs
   refine UniqueMDiffWithinAt.mfderiv_eq_of_eqOn ?_ (le_refl (φ x)) hφ' hφ h
   simpa [UniqueMDiffWithinAt, preimage_ofPred_eq] using hs
-
-omit [IsManifold 𝓘(ℝ, E) 1 M] in
-/-- The differential of the coordinate expression of a `C¹` function in the chart at `x`, read
-at the chart image of `y`, is continuous in `y` at `x`. -/
-private theorem continuousAt_fderiv_comp_extChartAt_symm {f : M → ℝ}
-    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f x) :
-    ContinuousAt (fun y ↦ fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)
-      (extChartAt 𝓘(ℝ, E) x y)) x := by
-  have hc := (contMDiffAt_iff.1 hf).2
-  simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_coe, Function.id_comp,
-    modelWithCornersSelf_coe, range_id, contDiffWithinAt_univ] at hc
-  exact (hc.continuousAt_fderiv one_ne_zero).comp (continuousAt_extChartAt x)
 
 /-- Near a point `x` where two `C¹` functions `φ` and `φ'` have the same nonzero differential,
 the differential of `φ` is not a nonpositive multiple of that of `φ'`. With the multiple `0`,
@@ -111,13 +82,24 @@ theorem eventually_mfderiv_ne_neg_smul (hφ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ)
     (hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x ≠ 0) :
     ∀ᶠ y in 𝓝 x, ∀ μ : ℝ, 0 ≤ μ →
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ y ≠ -μ • mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' y := by
-  have hφc := continuousAt_fderiv_comp_extChartAt_symm hφ
-  have hφ'c := continuousAt_fderiv_comp_extChartAt_symm hφ'
+  have hφc : ContinuousAt (fun y ↦ fderiv ℝ (φ ∘ (extChartAt 𝓘(ℝ, E) x).symm)
+      (extChartAt 𝓘(ℝ, E) x y)) x :=
+    (hφ.contDiffAt_comp_extChartAt_symm.continuousAt_fderiv one_ne_zero).comp
+      (continuousAt_extChartAt x)
+  have hφ'c : ContinuousAt (fun y ↦ fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm)
+      (extChartAt 𝓘(ℝ, E) x y)) x :=
+    (hφ'.contDiffAt_comp_extChartAt_symm.continuousAt_fderiv one_ne_zero).comp
+      (continuousAt_extChartAt x)
   have hab : fderiv ℝ (φ ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) =
-      fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) :=
-    fderiv_comp_extChartAt_symm_self.trans (heq.symm.trans fderiv_comp_extChartAt_symm_self.symm)
+      fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) := by
+    rw [← mvfderiv_eq_fderiv_comp_extChartAt_symm, ← mvfderiv_eq_fderiv_comp_extChartAt_symm]
+    ext v
+    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply, heq]
+    -- The two sides read the same value in the tangent spaces of `ℝ` at `φ x` and at `φ' x`,
+    -- both of which are `ℝ` itself.
+    rfl
   have hb : fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) ≠ 0 :=
-    fun h ↦ hx (heq.symm.trans (fderiv_comp_extChartAt_symm_self.symm.trans h))
+    mt mfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm.2 (heq ▸ hx)
   have hlt := (hφc.sub hφ'c).norm.eventually_lt hφ'c.norm (by
     simp only [Pi.sub_apply]
     rw [hab, sub_self, norm_zero]
@@ -150,8 +132,8 @@ theorem exists_pos_mfderiv_ne_neg_smul_of_eqOn {D : Set M} {δ₀ δ₂ : ℝ}
     have hxD : x ∈ D := hφD (show φ x ≤ 0 from hx0.le)
     have hφ'x := hφ'.contMDiffAt (hD.mem_nhds hxD)
     have hφx := hφ x
-    have heqx := mfderiv_eq_of_eqOn_setOf_le (hφx.mdifferentiableAt one_ne_zero)
-      (hφ'x.mdifferentiableAt one_ne_zero) (hcrit x hx0) (by rwa [hx0])
+    have heqx := mfderiv_eq_of_eqOn_setOf_le (hφ'x.mdifferentiableAt one_ne_zero) (hcrit x hx0)
+      (by rwa [hx0])
     filter_upwards [hD.mem_nhds hxD, eventually_mfderiv_ne_neg_smul hφx hφ'x heqx
       fun h ↦ hcrit x hx0 (mem_criticalPoints_iff_mfderiv_eq_zero.2 h)] with y hy h
     exact ⟨hy, h⟩
