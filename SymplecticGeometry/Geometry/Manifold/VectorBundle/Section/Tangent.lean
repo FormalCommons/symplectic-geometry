@@ -19,11 +19,12 @@ form and is tagged `@[simp]`, so that `simp` discharges such hypotheses for bund
 
 For sums, differences, negations and scalar multiples of fields given as functions, Mathlib's
 `ContMDiff.add_section`, `ContMDiff.sub_section`, `ContMDiff.neg_section`,
-`ContMDiff.const_smul_section` and `ContMDiff.smul_section` give the smoothness, but in the
-form `T% s` for the model `I.prod 𝓘(𝕜, E)`, which `simp` does not match against a goal for the
-model `I.tangent`. The lemmas below restate them in the tangent bundle form, with the field taken
-pointwise (`X x + Y x` rather than `(X + Y) x`), as `simp` writes it. Tagged `@[simp]`, they let
-`simp` prove, for instance, that `c • ⇑X - ⇑Y` is smooth for bundled fields `X` and `Y`.
+`ContMDiff.const_smul_section` and `ContMDiff.smul_section` give the smoothness, with the field
+written as an operation on functions, such as `(X + Y) x`. Before it tries to discharge a side
+goal, `simp` rewrites `(X + Y) x` to `X x + Y x`, and then those lemmas no longer match. The
+lemmas below restate them with the field taken pointwise (`X x + Y x`, `c • X x`, …), in the
+form `simp` leaves. Tagged `@[simp]`, they let `simp` prove, for instance, that `c • ⇑X - ⇑Y` is
+smooth for bundled fields `X` and `Y`.
 
 ## Main results
 
