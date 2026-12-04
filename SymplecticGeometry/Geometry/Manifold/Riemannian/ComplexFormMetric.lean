@@ -1,0 +1,338 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
+public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
+public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
+public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
+public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
+
+/-!
+# The bundle of complex-valued forms with its Hermitian Gram metric
+
+Let `M` be a manifold with a continuous Riemannian metric. The complex-valued `k`-forms
+`TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ` form a complex vector bundle over `M`, with model fibre
+`E [⋀^Fin k]→L[ℝ] ℂ` (`SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap`).
+Its fibres carry the operator norm, while their natural metric is the Hermitian Gram product
+`TauCeti.complexAlternatingFormInner`, the Hermitian extension of the Gram product of real forms.
+
+`SymplecticGeometry.WithHermitianGram I M k` is a copy of the fibres of this bundle with the same
+topology, addition, action of `ℂ` and bundle structure, on which the Hermitian Gram product is
+the inner product (`SymplecticGeometry.WithHermitianGram.inner_toWithHermitianGram`). The squared
+norm of a form `ω` in the copy is the sum of the squared norms, for the real Gram metric
+`TauCeti.formMetric`, of its real and imaginary parts
+(`SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`); hence the fibre norm of the
+copy is continuous on the total space (`TauCeti.ContinuousFiberNorm`), and the copy is a bundle
+to which Tau Ceti's `TauCeti.LpSection ℂ` applies. A smooth complex-valued form, read in the
+copy, is a continuous section (`TauCeti.SmoothForm.continuous_toWithHermitianGram`)
+with the closed support of the form.
+
+The copy, its instances and its transport map follow Tau Ceti's `TauCeti.WithFiberMetric` and
+`TauCeti.WithFiberMetric.toWithFiberMetric`, which do the same for a real continuous Riemannian
+metric. `TauCeti.SmoothForm.continuous_toWithHermitianGram` and
+`TauCeti.SmoothForm.closure_setOf_toWithHermitianGram_ne_zero` follow the private
+continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
+`TauCeti.SmoothForm.closure_setOf_toWithFiberMetric_ne_zero`.
+
+## Main definitions
+
+* `SymplecticGeometry.WithHermitianGram I M k`: the fibres of the bundle of complex-valued
+  `k`-forms, carrying the Hermitian Gram product as a complex inner product.
+* `SymplecticGeometry.WithHermitianGram.toWithHermitianGram`: the identity of a fibre, as a
+  continuous complex-linear equivalence onto the copy.
+
+## Main results
+
+* `SymplecticGeometry.WithHermitianGram.inner_toWithHermitianGram`: the inner product of the copy
+  is the Hermitian Gram product.
+  `SymplecticGeometry.WithHermitianGram.inner_eq` says the same for elements of the copy.
+* `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`: the squared norm is that of
+  the real part plus that of the imaginary part.
+  `SymplecticGeometry.WithHermitianGram.norm_sq_eq` says the same for elements of the copy.
+* `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
+
+## References
+
+* [P. Griffiths and J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
+  Chapter 0, §6.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Complex
+open scoped InnerProductSpace
+
+namespace SymplecticGeometry
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I 1 M] {k : ℕ}
+
+-- The copy must unfold to the fibre of the bundle of forms and its instances to those of that
+-- bundle, so that complex-valued forms are sections of the copy.
+variable (I M k) in
+/-- The fibre at `x` of the bundle of complex-valued `k`-forms on `M`, as a copy of
+`TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ` with its topology, addition and scalar action, on which the
+inner product is the Hermitian Gram product of the Riemannian metric of `M`, which then does not
+compete with the operator norm of the original fibre. -/
+@[expose] def WithHermitianGram (x : M) : Type _ :=
+  TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ
+
+namespace WithHermitianGram
+
+instance (x : M) : TopologicalSpace (WithHermitianGram I M k x) :=
+  inferInstanceAs (TopologicalSpace (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+instance (x : M) : AddCommGroup (WithHermitianGram I M k x) :=
+  inferInstanceAs (AddCommGroup (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+instance (x : M) : Module ℂ (WithHermitianGram I M k x) :=
+  inferInstanceAs (Module ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+instance (x : M) : IsTopologicalAddGroup (WithHermitianGram I M k x) :=
+  inferInstanceAs (IsTopologicalAddGroup (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+instance (x : M) : ContinuousConstSMul ℂ (WithHermitianGram I M k x) :=
+  inferInstanceAs (ContinuousConstSMul ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- The total space of the copy is the total space of the bundle of complex-valued forms. -/
+instance : TopologicalSpace (TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k)) :=
+  inferInstanceAs
+    (TopologicalSpace (TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ)
+      (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ)))
+
+instance : FiberBundle (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  inferInstanceAs
+    (FiberBundle (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- The copy is a complex vector bundle, as the bundle of complex-valued forms is. -/
+instance : VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  inferInstanceAs
+    (VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+variable (I M k) in
+/-- The identity of the fibre of the bundle of complex-valued forms over `x`, as a continuous
+complex-linear equivalence onto the copy carrying the Hermitian Gram product. -/
+def toWithHermitianGram (x : M) :
+    (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) ≃L[ℂ] WithHermitianGram I M k x :=
+  ContinuousLinearEquiv.refl ℂ (TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ)
+
+-- Use these identities for explicit rewriting, as for `TauCeti.WithFiberMetric`: simplifying
+-- away the transport loses the copy in inferred types.
+omit [IsManifold I 1 M] in
+/-- Transport to the copy preserves the underlying form. -/
+theorem toWithHermitianGram_apply (x : M) (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    toWithHermitianGram I M k x ω = ω :=
+  (rfl)
+
+omit [IsManifold I 1 M] in
+/-- Transport back from the copy preserves the underlying form. -/
+theorem toWithHermitianGram_symm_apply (x : M) (ω : WithHermitianGram I M k x) :
+    (toWithHermitianGram I M k x).symm ω = ω :=
+  (rfl)
+
+/-- A map into the total space of the bundle of complex-valued forms is continuous exactly when
+it is continuous into the total space of the copy: both carry the same topology. -/
+theorem continuous_totalSpaceMk_toWithHermitianGram_iff {X : Type*} [TopologicalSpace X]
+    {p : X → M} {s : ∀ y, TangentSpace I (p y) [⋀^Fin k]→L[ℝ] ℂ} :
+    Continuous (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) (E := WithHermitianGram I M k)
+        (p y) (toWithHermitianGram I M k (p y) (s y))) ↔
+      Continuous (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ)
+        (E := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) (p y) (s y)) :=
+  Iff.rfl
+
+variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+variable (I M k) in
+/-- The Hermitian Gram product on the fibre of the copy over `x`, as an inner product space
+structure. -/
+abbrev innerProductCore (x : M) : InnerProductSpace.Core ℂ (WithHermitianGram I M k x) :=
+  (TauCeti.isSymm_complexAlternatingFormInner (TangentSpace I x) k).innerProductCore
+    fun _ hω ↦ TauCeti.re_complexAlternatingFormInner_self_pos hω
+
+omit [IsManifold I 1 M] in
+/-- The inner product of `innerProductCore` is the Hermitian Gram product. -/
+theorem innerProductCore_inner (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    (innerProductCore I M k x).inner (toWithHermitianGram I M k x ω)
+        (toWithHermitianGram I M k x η) =
+      TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
+  LinearMap.IsSymm.innerProductCore_inner _ _ ω η
+
+variable [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+
+/-- The Hermitian Gram product of a form with itself is the real number `‖Re ω‖² + ‖Im ω‖²`,
+for the real Gram metric `TauCeti.formMetric`. -/
+theorem innerProductCore_inner_self (x : M) (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    (innerProductCore I M k x).inner (toWithHermitianGram I M k x ω)
+        (toWithHermitianGram I M k x ω) =
+      (((TauCeti.formMetric I M k).inner x (reCLM.compContinuousAlternatingMap ω)
+          (reCLM.compContinuousAlternatingMap ω) +
+        (TauCeti.formMetric I M k).inner x (imCLM.compContinuousAlternatingMap ω)
+          (imCLM.compContinuousAlternatingMap ω) : ℝ) : ℂ) := by
+  simp only [innerProductCore_inner, TauCeti.complexAlternatingFormInner_self,
+    TauCeti.formMetric_inner]
+
+/-- The Hermitian Gram product of a form with itself is continuous at `0` in the topology of the
+bundle of forms, since the real Gram metric is. -/
+theorem continuousAt_innerProductCore_inner_self (x : M) :
+    ContinuousAt (fun ω : WithHermitianGram I M k x ↦ (innerProductCore I M k x).inner ω ω) 0 := by
+  have hq := (TauCeti.formMetric I M k).toRiemannianMetric.continuousAt x
+  have hT := (toWithHermitianGram I M k x).symm.continuous
+  have hre := ((ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ (TangentSpace I x) ℂ ℝ
+    (Fin k) reCLM).continuous.comp hT).continuousAt (x := 0)
+  have him := ((ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ (TangentSpace I x) ℂ ℝ
+    (Fin k) imCLM).continuous.comp hT).continuousAt (x := 0)
+  have h (ω : WithHermitianGram I M k x) := by
+    simpa only [ContinuousLinearEquiv.apply_symm_apply] using
+      innerProductCore_inner_self x ((toWithHermitianGram I M k x).symm ω)
+  simp_rw [h]
+  exact continuous_ofReal.continuousAt.comp
+    ((hq.comp_of_eq hre (by simp)).add (hq.comp_of_eq him (by simp)))
+
+/-- The unit ball of the Hermitian Gram product is bounded in the topology of the bundle of
+forms: the real and imaginary parts of its elements lie in the unit ball of the real Gram
+metric, which is bounded. -/
+theorem isVonNBounded_innerProductCore (x : M) :
+    Bornology.IsVonNBounded ℂ {ω : WithHermitianGram I M k x |
+      RCLike.re ((innerProductCore I M k x).inner ω ω) < 1} := by
+  set A := {α : TangentSpace I x [⋀^Fin k]→L[ℝ] ℝ | (TauCeti.formMetric I M k).inner x α α < 1}
+  have hA : Bornology.IsVonNBounded ℝ A := (TauCeti.formMetric I M k).isVonNBounded x
+  -- The tangent space at `x` is the model space `E`, whose norm makes the action of `ℂ` on the
+  -- forms continuous; the topology of the forms does not depend on that norm.
+  have : ContinuousSMul ℂ (WithHermitianGram I M k x) :=
+    inferInstanceAs (ContinuousSMul ℂ (E [⋀^Fin k]→L[ℝ] ℂ))
+  let Φ (L : ℝ →L[ℝ] ℂ) := (toWithHermitianGram I M k x).toContinuousLinearMap.restrictScalars ℝ
+    ∘L ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ (TangentSpace I x) ℝ ℂ (Fin k) L
+  refine Bornology.IsVonNBounded.extend_scalars (𝕜 := ℝ) ℂ
+    (((hA.image (Φ ofRealCLM)).add (hA.image (Φ (Complex.I • ofRealCLM)))).subset
+      fun ω hω ↦ ?_)
+  obtain ⟨ω, rfl⟩ := (toWithHermitianGram I M k x).surjective ω
+  simp only [Set.mem_ofPred_eq, innerProductCore_inner_self, RCLike.re_to_complex,
+    TauCeti.formMetric_inner, ofReal_re] at hω
+  have h₁ := TauCeti.alternatingFormInner_self_nonneg (V := TangentSpace I x) (k := k)
+    (reCLM.compContinuousAlternatingMap ω)
+  have h₂ := TauCeti.alternatingFormInner_self_nonneg (V := TangentSpace I x) (k := k)
+    (imCLM.compContinuousAlternatingMap ω)
+  refine ⟨_, ⟨reCLM.compContinuousAlternatingMap ω, ?_, rfl⟩, _,
+    ⟨imCLM.compContinuousAlternatingMap ω, ?_, rfl⟩, ?_⟩
+  · simp only [A, Set.mem_ofPred_eq, TauCeti.formMetric_inner]
+    linarith
+  · simp only [A, Set.mem_ofPred_eq, TauCeti.formMetric_inner]
+    linarith
+  · simp only [Φ, ContinuousLinearMap.coe_comp, Function.comp_apply,
+      ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe, ← map_add]
+    congr 1
+    ext v
+    simp [mul_comm Complex.I]
+
+/-- The fibres of the copy are normed spaces, with the norm of the Hermitian Gram product and
+the topology of the bundle of forms. -/
+instance instNormedAddCommGroup (x : M) : NormedAddCommGroup (WithHermitianGram I M k x) :=
+  fast_instance% (innerProductCore I M k x).toNormedAddCommGroupOfTopology
+    (continuousAt_innerProductCore_inner_self x) (isVonNBounded_innerProductCore x)
+
+/-- The inner product on the fibres of the copy is the Hermitian Gram product. -/
+instance instInnerProductSpace (x : M) : InnerProductSpace ℂ (WithHermitianGram I M k x) :=
+  InnerProductSpace.ofCoreOfTopology (innerProductCore I M k x)
+    (continuousAt_innerProductCore_inner_self x) (isVonNBounded_innerProductCore x)
+
+/-- The inner product of the copy is the Hermitian Gram product. -/
+@[simp]
+theorem inner_toWithHermitianGram (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    ⟪toWithHermitianGram I M k x ω, toWithHermitianGram I M k x η⟫_ℂ =
+      TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
+  innerProductCore_inner x ω η
+
+/-- The inner product of two elements of the copy is their Hermitian Gram product. -/
+theorem inner_eq (x : M) (u v : WithHermitianGram I M k x) :
+    ⟪u, v⟫_ℂ = TauCeti.complexAlternatingFormInner (TangentSpace I x) k u v := by
+  have h := inner_toWithHermitianGram x ((toWithHermitianGram I M k x).symm u)
+    ((toWithHermitianGram I M k x).symm v)
+  rwa [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
+    toWithHermitianGram_symm_apply, toWithHermitianGram_symm_apply] at h
+
+/-- The squared norm of a form in the copy is the squared norm, for the real Gram metric
+`TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
+theorem norm_toWithHermitianGram_sq (x : M) (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    ‖toWithHermitianGram I M k x ω‖ ^ 2 =
+      (TauCeti.formMetric I M k).inner x (reCLM.compContinuousAlternatingMap ω)
+          (reCLM.compContinuousAlternatingMap ω) +
+        (TauCeti.formMetric I M k).inner x (imCLM.compContinuousAlternatingMap ω)
+          (imCLM.compContinuousAlternatingMap ω) := by
+  rw [@norm_sq_eq_re_inner ℂ, inner_toWithHermitianGram, ← innerProductCore_inner,
+    innerProductCore_inner_self, RCLike.re_to_complex, ofReal_re]
+
+/-- The squared norm of an element of the copy is the squared norm, for the real Gram metric
+`TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
+theorem norm_sq_eq (x : M) (u : WithHermitianGram I M k x) :
+    ‖u‖ ^ 2 =
+      (TauCeti.formMetric I M k).inner x (reCLM.compContinuousAlternatingMap u)
+          (reCLM.compContinuousAlternatingMap u) +
+        (TauCeti.formMetric I M k).inner x (imCLM.compContinuousAlternatingMap u)
+          (imCLM.compContinuousAlternatingMap u) := by
+  have h := norm_toWithHermitianGram_sq x ((toWithHermitianGram I M k x).symm u)
+  rwa [ContinuousLinearEquiv.apply_symm_apply, toWithHermitianGram_symm_apply] at h
+
+/-- The fibre norm of the copy is continuous on the total space: it is the square root of the
+sum of the squared real Gram norms of the real and imaginary parts, which are continuous. -/
+instance instContinuousFiberNorm :
+    TauCeti.ContinuousFiberNorm (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) := by
+  -- The real Gram metric is continuous on the real forms, read in the copy
+  -- `TauCeti.WithFiberMetric`, and taking real or imaginary parts is continuous.
+  have hpart (L : ℂ →L[ℝ] ℝ) : Continuous fun z : TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ)
+      (WithHermitianGram I M k) ↦
+      (TauCeti.formMetric I M k).inner z.proj
+        (L.compContinuousAlternatingMap ((toWithHermitianGram I M k z.proj).symm z.snd))
+        (L.compContinuousAlternatingMap ((toWithHermitianGram I M k z.proj).symm z.snd)) := by
+    have hv := (TauCeti.WithFiberMetric.continuous_totalSpaceMk_toWithFiberMetric_iff
+      (TauCeti.formMetric I M k) (p := fun z : TotalSpace (E [⋀^Fin k]→L[ℝ] ℂ)
+        (WithHermitianGram I M k) ↦ z.proj)
+      (s := fun z ↦ L.compContinuousAlternatingMap
+        ((toWithHermitianGram I M k z.proj).symm z.snd))).2
+      (Bundle.ContinuousAlternatingMap.continuous_compContinuousAlternatingMap_trivial
+        (F₁ := E) (E₁ := TangentSpace I) (ι := Fin k) L)
+    simpa only [TauCeti.WithFiberMetric.inner_toWithFiberMetric] using hv.inner_bundle hv
+  refine ⟨((hpart reCLM).add (hpart imCLM)).sqrt.congr fun z ↦ ?_⟩
+  rw [Pi.add_apply, toWithHermitianGram_symm_apply, ← norm_sq_eq, Real.sqrt_sq (norm_nonneg _)]
+
+end WithHermitianGram
+
+end SymplecticGeometry
+
+namespace TauCeti.SmoothForm
+
+open SymplecticGeometry
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I 1 M] {k : ℕ}
+
+/-- A smooth complex-valued form, read in the copy carrying the Hermitian Gram product, is a
+continuous section. -/
+theorem continuous_toWithHermitianGram (α : SmoothForm I M ℂ k) :
+    Continuous fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) (E := WithHermitianGram I M k) x
+      (WithHermitianGram.toWithHermitianGram I M k x (α.val x)) :=
+  WithHermitianGram.continuous_totalSpaceMk_toWithHermitianGram_iff.2
+    α.isSmoothForm.contMDiff.continuous
+
+/-- A smooth complex-valued form, read in the copy carrying the Hermitian Gram product, has the
+closed support of the form. -/
+theorem closure_setOf_toWithHermitianGram_ne_zero (α : SmoothForm I M ℂ k) :
+    closure {x | WithHermitianGram.toWithHermitianGram I M k x (α.val x) ≠ 0} =
+      _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] ℂ) α.val := by
+  simp only [EmbeddingLike.map_ne_zero_iff]
+  -- The fibre of the bundle of forms at `x` is `E [⋀^Fin k]→L[ℝ] ℂ` with its own zero, so the
+  -- nonzero locus is the support of `α` by definition.
+  rfl
+
+end TauCeti.SmoothForm
+
+end
