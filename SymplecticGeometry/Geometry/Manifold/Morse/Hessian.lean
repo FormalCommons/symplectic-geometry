@@ -104,6 +104,13 @@ critical point of the restriction of `f` to `U` exactly when it is one of `f`
 (`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`), as Tau Ceti's
 `TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points.
 
+For a partial diffeomorphism `Φ` between boundaryless manifolds and `x` in its source, a
+function that agrees with `g ∘ Φ.symm` near `Φ x` has at `Φ x` the Morse data of `g` at `x`:
+nondegeneracy (`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm`)
+and the Morse index (`PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm`). Both
+apply Tau Ceti's `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
+`IsLocalDiffeomorphAt.manifoldMorseIndex_comp` to `Φ.symm`.
+
 ## References
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
@@ -505,6 +512,44 @@ theorem isManifoldNondegenerateCriticalPoint_iff (Φ : PartialDiffeomorph I 𝓘
   rw [← heq.isManifoldNondegenerateCriticalPoint_iff,
     (Φ.isLocalDiffeomorphAt I 𝓘(ℝ, G) n hx).isManifoldNondegenerateCriticalPoint_comp_iff hn,
     isManifoldNondegenerateCriticalPoint_modelSpace_iff]
+
+section Models
+
+variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {J : ModelWithCorners ℝ E' H'} [J.Boundaryless] [TopologicalSpace N] [ChartedSpace H' N]
+  {g : M → ℝ} {ψ : N → ℝ}
+
+/-- **Nondegeneracy carried forward by a partial diffeomorphism.** Let `Φ` be a `C^n` partial
+diffeomorphism between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source. If `x`
+is a nondegenerate critical point of `g` and `ψ` agrees with `g ∘ Φ.symm` near `Φ x`, then `Φ x`
+is a nondegenerate critical point of `ψ`. -/
+theorem isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_symm
+    (Φ : PartialDiffeomorph I J M N n) (hn : 2 ≤ n) (hx : x ∈ Φ.source)
+    (hg : IsManifoldNondegenerateCriticalPoint I g x) (hψ : ψ =ᶠ[𝓝 (Φ x)] g ∘ Φ.symm) :
+    IsManifoldNondegenerateCriticalPoint J ψ (Φ x) := by
+  -- `left_inv`, restated with the coercions that `Φ.symm (Φ x)` elaborates to here, for `rw`.
+  have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
+  rw [← hΦx] at hg
+  exact ((Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)
+    ).isManifoldNondegenerateCriticalPoint_comp_iff hn).2 hg |>.congr_of_eventuallyEq hψ.symm
+
+/-- **The Morse index carried forward by a partial diffeomorphism.** Let `Φ` be a `C^n` partial
+diffeomorphism between boundaryless manifolds, with `2 ≤ n`, and `x` a point of its source at
+which `g` is `C²` and critical. If `ψ` agrees with `g ∘ Φ.symm` near `Φ x`, then the Morse index
+of `ψ` at `Φ x` is that of `g` at `x`. -/
+theorem manifoldMorseIndex_of_eventuallyEq_comp_symm
+    (Φ : PartialDiffeomorph I J M N n) (hn : 2 ≤ n) (hx : x ∈ Φ.source)
+    (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) (hcrit : x ∈ criticalPoints I g)
+    (hψ : ψ =ᶠ[𝓝 (Φ x)] g ∘ Φ.symm) :
+    manifoldMorseIndex J ψ (Φ x) = manifoldMorseIndex I g x := by
+  -- `left_inv`, restated with the coercions that `Φ.symm (Φ x)` elaborates to here, for `rw`.
+  have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
+  rw [← hΦx] at hg hcrit
+  rw [manifoldMorseIndex_congr_of_eventuallyEq hψ,
+    (Φ.symm.isLocalDiffeomorphAt _ _ _ (Φ.map_source hx)).manifoldMorseIndex_comp hn hg hcrit,
+    hΦx]
+
+end Models
 
 end PartialDiffeomorph
 
