@@ -73,9 +73,7 @@ noncomputable abbrev sublevelBoundary (hg : Continuous g) : Set (g ⁻¹' Iic 0)
 `0 ≤ g x`. -/
 theorem mem_sublevelBoundary_iff {hg : Continuous g} {x : g ⁻¹' Iic 0} :
     x ∈ sublevelBoundary hg ↔ 0 ≤ g x := by
-  simp only [mem_compl_iff, mem_range, Subtype.exists, SetLike.mem_coe, hg.mem_sublevelOpens,
-    not_exists]
-  exact ⟨fun h ↦ not_lt.1 fun hx ↦ h x hx rfl, fun hx y hy hyx ↦ by subst hyx; exact hx.not_gt hy⟩
+  simp [Subtype.ext_iff]
 
 /-- A point `x` of `{g ≤ 0}` lies in `sublevelBoundary hg` if and only if `g x = 0`. -/
 theorem mem_sublevelBoundary_iff_eq_zero {hg : Continuous g} {x : g ⁻¹' Iic 0} :
