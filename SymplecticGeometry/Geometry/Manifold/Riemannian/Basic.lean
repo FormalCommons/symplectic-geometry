@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Topology.Order.Compact
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 
@@ -51,6 +52,15 @@ through the comparison above.
   continuous Riemannian metric `g`, given as data rather than as an instance, the derivative of
   the extended chart at `p` is bounded near `p` by `g`. It installs `g` as the fibre metric and
   applies Mathlib's `eventually_norm_mfderiv_extChartAt_lt`.
+* `Bundle.ContinuousRiemannianMetric.exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le`:
+  near `p`, `g` bounds the derivative of `h ∘ extChartAt I p`, for `h` that is `C¹` at the image
+  of `p`. It is the bound above composed with the chain rule (Tau Ceti's
+  `TauCeti.mvfderiv_comp_apply_of_differentiableAt`), with `‖dh‖` bounded near that image by
+  continuity.
+* `Bundle.ContinuousRiemannianMetric.exists_eventually_comp_eq_comp_extChartAt`: near `p`, a map
+  `Λ ∘ extChartAt I p` lifts through a `C¹` map `Ψ` with invertible derivative, to a map whose
+  derivative `g` bounds. The lift is `Ψ⁻¹ ∘ Λ ∘ extChartAt I p`, with the local inverse of Tau
+  Ceti's `TauCeti.ContDiffOn.exists_openPartialHomeomorph`, and the bound is the previous one.
 -/
 
 public section
@@ -164,6 +174,69 @@ theorem Bundle.ContinuousRiemannianMetric.exists_pos_eventually_norm_mvfderiv_ex
   rw [← hv, ← mul_pow]
   gcongr
   rwa [mvfderiv_apply_eq_mfderiv_apply]
+
+/-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, let `h : E → F` be `C¹`
+at `extChartAt I p p`. Then there is `C ≥ 0` such that, for every `y` near `p`, the map
+`h ∘ extChartAt I p` is differentiable at `y` and `‖d(h ∘ extChartAt I p)_y v‖ ^ 2 ≤ C * g_y(v, v)`
+for every `v`. -/
+theorem Bundle.ContinuousRiemannianMetric.exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) {p : M}
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {h : E → F}
+    (hh : ContDiffAt ℝ 1 h (extChartAt I p p)) :
+    ∃ C ≥ 0, ∀ᶠ y in 𝓝 p, MDifferentiableAt I 𝓘(ℝ, F) (h ∘ extChartAt I p) y ∧
+      ∀ v : TangentSpace I y, ‖mvfderiv I (h ∘ extChartAt I p) y v‖ ^ 2 ≤ C * g.inner y v v := by
+  obtain ⟨C, hC, hCp⟩ := g.exists_pos_eventually_norm_mvfderiv_extChartAt_sq_le p
+  have hχ := continuousAt_extChartAt (I := I) p
+  set B := ‖fderiv ℝ h (extChartAt I p p)‖ + 1
+  refine ⟨B ^ 2 * C, by positivity, ?_⟩
+  filter_upwards [hCp, extChartAt_source_mem_nhds (I := I) p,
+    hχ.eventually (hh.eventually (by simp)),
+    hχ.eventually ((hh.continuousAt_fderiv (by simp)).norm.eventually
+      (gt_mem_nhds (lt_add_one _)))] with y hy hys hhy hBy
+  have hhd := hhy.differentiableAt (by simp)
+  have hχd := mdifferentiableAt_extChartAt (I := I) (by simpa using hys)
+  refine ⟨hhd.mdifferentiableAt.comp y hχd, fun v ↦ ?_⟩
+  rw [TauCeti.mvfderiv_comp_apply_of_differentiableAt hhd hχd]
+  calc _ ≤ (‖fderiv ℝ h (extChartAt I p y)‖ * ‖mvfderiv I (extChartAt I p) y v‖) ^ 2 := by
+        gcongr; exact ContinuousLinearMap.le_opNorm _ _
+    _ ≤ (B * ‖mvfderiv I (extChartAt I p) y v‖) ^ 2 := by gcongr
+    _ ≤ _ := by rw [mul_pow, mul_assoc]; gcongr; exact hy v
+
+/-- For a continuous Riemannian metric `g` on the tangent bundle of `M`, let `Ψ : F → F'` be `C¹`
+on an open set `s ∋ z₀`, with derivative at `z₀` a continuous linear equivalence `A`, and let
+`Λ : E → F'` be `C¹` at `extChartAt I p p`, with `Ψ z₀ = Λ (extChartAt I p p)`. Then
+`Λ ∘ extChartAt I p` lifts through `Ψ` near `p`: there are `G : M → F`, with `G x` tending to `z₀`
+as `x` tends to `p`, and `K ≥ 0` such that, for every `x` near `p`,
+`Ψ (G x) = Λ (extChartAt I p x)`, `G` is differentiable at `x`, and
+`‖dG_x v‖ ^ 2 ≤ K * g_x(v, v)` for every `v`. -/
+theorem Bundle.ContinuousRiemannianMetric.exists_eventually_comp_eq_comp_extChartAt
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace I x)) {p : M}
+    {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F'] {Ψ : F → F'} {s : Set F} {z₀ : F}
+    (hΨ : ContDiffOn ℝ 1 Ψ s) (hs : IsOpen s) (hz₀ : z₀ ∈ s) {A : F ≃L[ℝ] F'}
+    (hA : (A : F →L[ℝ] F') = fderiv ℝ Ψ z₀) {Λ : E → F'}
+    (hΛ : ContDiffAt ℝ 1 Λ (extChartAt I p p)) (hΨz₀ : Ψ z₀ = Λ (extChartAt I p p)) :
+    ∃ G : M → F, Tendsto G (𝓝 p) (𝓝 z₀) ∧ ∃ K ≥ 0, ∀ᶠ x in 𝓝 p,
+      Ψ (G x) = Λ (extChartAt I p x) ∧ MDifferentiableAt I 𝓘(ℝ, F) G x ∧
+      ∀ v : TangentSpace I x, ‖mvfderiv I G x v‖ ^ 2 ≤ K * g.inner x v v := by
+  obtain ⟨P, hP, hz₀P, -, hPs⟩ :=
+    TauCeti.ContDiffOn.exists_openPartialHomeomorph hΨ hs hz₀ le_rfl hA
+  have hΛP : Λ (extChartAt I p p) ∈ P.target := by
+    rw [← hΨz₀, ← hP]
+    exact P.map_source hz₀P
+  have hh : ContDiffAt ℝ 1 (P.symm ∘ Λ) (extChartAt I p p) :=
+    (hPs.contDiffAt (P.open_target.mem_nhds hΛP)).comp _ hΛ
+  have hPz : (P.symm ∘ Λ) (extChartAt I p p) = z₀ := by
+    rw [Function.comp_apply, ← hΨz₀, ← hP]
+    exact P.left_inv hz₀P
+  have hχ := continuousAt_extChartAt (I := I) p
+  obtain ⟨K, hK, hKG⟩ := g.exists_eventually_norm_mvfderiv_comp_extChartAt_sq_le hh
+  refine ⟨(P.symm ∘ Λ) ∘ extChartAt I p, hPz ▸ hh.continuousAt.tendsto.comp hχ, K, hK, ?_⟩
+  filter_upwards [hKG, hχ.eventually (hΛ.continuousAt.eventually
+    (P.open_target.eventually_mem hΛP))] with x hx hxP
+  refine ⟨?_, hx⟩
+  rw [← hP]
+  exact P.right_inv hxP
 
 end ExtChartAt
 
