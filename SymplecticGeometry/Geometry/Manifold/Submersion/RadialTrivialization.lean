@@ -7,17 +7,10 @@ module
 
 public import Mathlib.Geometry.Manifold.Algebra.LieGroup
 public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
-public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-public import TauCeti.Geometry.Manifold.Submersion.Basic
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
-public import SymplecticGeometry.Topology.FiberBundle.Basic
-public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
