@@ -27,16 +27,21 @@ target that is only tame instead of compatible. The proofs adapt those of `cutof
 value lemmas and `contMDiff_cutoffInterp`, and the bundling in
 `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eq_of_cutoff`: they only use that
 `TauCeti.SymplecticForm.Compatible.cayleyInterp` takes a tame structure. The result is then tame,
-by `TauCeti.SymplecticForm.Compatible.tames_cayleyInterp`, but in general not compatible.
+by `TauCeti.SymplecticForm.Compatible.tames_cayleyInterp`, but in general not compatible. The
+uniqueness statement `eq_cayleyCutoff_of_cayley_eq` follows
+`TauCeti.SmoothTwoForm.Compatible.eq_cayleyPath_of_cayley_eq`.
 
 ## Main results
 
 * `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff`: the Cayley cut-off.
-* `TauCeti.SmoothTwoForm.Compatible.cayley_cayleyCutoff_of_mem`: its Cayley coordinate on `W`.
-* `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff_of_notMem`,
-  `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff_of_eq_zero`,
-  `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff_of_eq`,
-  `TauCeti.SmoothTwoForm.Compatible.cayleyCutoff_of_eq_one`: its values.
+* `TauCeti.SmoothTwoForm.Compatible.cayley_almostComplexStructureAt_cayleyCutoff_of_mem`: its
+  Cayley coordinate on `W`.
+* `TauCeti.SmoothTwoForm.Compatible.eq_cayleyCutoff_of_cayley_eq`: it is the only tame smooth
+  almost complex structure with that Cayley coordinate on `W` that is `J₀` off `W`.
+* `TauCeti.SmoothTwoForm.Compatible.almostComplexStructureAt_cayleyCutoff_of_notMem`,
+  `TauCeti.SmoothTwoForm.Compatible.almostComplexStructureAt_cayleyCutoff_of_eq_zero`,
+  `TauCeti.SmoothTwoForm.Compatible.almostComplexStructureAt_cayleyCutoff_of_eq`,
+  `TauCeti.SmoothTwoForm.Compatible.almostComplexStructureAt_cayleyCutoff_of_eq_one`: its values.
 * `TauCeti.SmoothTwoForm.Compatible.tames_cayleyCutoff`: it is tamed by `σ`.
 
 ## References
@@ -170,52 +175,54 @@ private theorem almostComplexStructureAt_cayleyCutoff (x : M) :
 
 /-- On `W`, the Cayley cut-off is the Cayley interpolation from `J₀` towards `J` with weight
 `κ`. -/
-theorem cayleyCutoff_of_mem {x : M} (h : x ∈ W) :
+theorem almostComplexStructureAt_cayleyCutoff_of_mem {x : M} (h : x ∈ W) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x =
       (h₀.compatibleAt x).cayleyInterp (V := E) (hJ x h) (hκ x) := by
   rw [almostComplexStructureAt_cayleyCutoff, cayleyCutoffAt_of_mem h₀ J hJ κ hκ h]
 
 /-- On `W`, the Cayley coordinate of the Cayley cut-off relative to `J₀` is that of `J`, scaled
 by the weight `κ`. -/
-theorem cayley_cayleyCutoff_of_mem {x : M} (h : x ∈ W) :
+@[simp]
+theorem cayley_almostComplexStructureAt_cayleyCutoff_of_mem {x : M} (h : x ∈ W) :
     (J₀.almostComplexStructureAt x).cayley
         ((h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x) =
       κ x • (J₀.almostComplexStructureAt x).cayley (J x) := by
-  rw [cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp h]
+  rw [almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp h]
   exact (h₀.compatibleAt x).cayley_cayleyInterp (V := E) (hJ x h) (hκ x)
 
 /-- Off `W`, the Cayley cut-off is `J₀`. -/
 @[simp]
-theorem cayleyCutoff_of_notMem {x : M} (h : x ∉ W) :
+theorem almostComplexStructureAt_cayleyCutoff_of_notMem {x : M} (h : x ∉ W) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x =
       J₀.almostComplexStructureAt x := by
   rw [almostComplexStructureAt_cayleyCutoff, cayleyCutoffAt_of_notMem h₀ J hJ κ hκ h]
 
 /-- Where the weight vanishes, the Cayley cut-off is `J₀`. -/
 @[simp]
-theorem cayleyCutoff_of_eq_zero {x : M} (h : κ x = 0) :
+theorem almostComplexStructureAt_cayleyCutoff_of_eq_zero {x : M} (h : κ x = 0) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x =
       J₀.almostComplexStructureAt x := by
   rw [almostComplexStructureAt_cayleyCutoff, cayleyCutoffAt_of_eq_zero h₀ J hJ κ hκ h]
 
 /-- Where the target is `J₀`, or off `W`, the Cayley cut-off is `J₀`. -/
-theorem cayleyCutoff_of_eq {x : M} (h : x ∈ W → J x = J₀.almostComplexStructureAt x) :
+theorem almostComplexStructureAt_cayleyCutoff_of_eq {x : M}
+    (h : x ∈ W → J x = J₀.almostComplexStructureAt x) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x =
       J₀.almostComplexStructureAt x := by
   by_cases hW' : x ∈ W
-  · rw [cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp hW']
+  · rw [almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp hW']
     generalize hJ x hW' = h₁
     revert h₁
     rw [h hW']
     exact fun h₁ ↦ (h₀.compatibleAt x).cayleyInterp_self (V := E) h₁ (hκ x)
-  · exact cayleyCutoff_of_notMem h₀ J hJ hW hJs hκs hsupp hW'
+  · exact almostComplexStructureAt_cayleyCutoff_of_notMem h₀ J hJ hW hJs hκs hsupp hW'
 
 /-- Where the weight is one, the Cayley cut-off is the target `J`. -/
 @[simp]
-theorem cayleyCutoff_of_eq_one {x : M} (h : κ x = 1) :
+theorem almostComplexStructureAt_cayleyCutoff_of_eq_one {x : M} (h : κ x = 1) :
     (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp).almostComplexStructureAt x = J x := by
   have hxW : x ∈ W := hsupp (subset_tsupport κ (by simp [Function.mem_support, h]))
-  rw [cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp hxW]
+  rw [almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp hxW]
   simp only [h]
   exact (h₀.compatibleAt x).cayleyInterp_one (V := E) (hJ x hxW)
 
@@ -223,10 +230,27 @@ theorem cayleyCutoff_of_eq_one {x : M} (h : κ x = 1) :
 theorem tames_cayleyCutoff : σ.Tames (h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp) := by
   refine h₀.isNondegenerate.tames_iff.mpr fun x ↦ ?_
   by_cases h : x ∈ W
-  · rw [cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp h]
+  · rw [almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp h]
     exact (h₀.compatibleAt x).tames_cayleyInterp (V := E) (hJ x h) (hκ x)
-  · rw [cayleyCutoff_of_notMem h₀ J hJ hW hJs hκs hsupp h]
+  · rw [almostComplexStructureAt_cayleyCutoff_of_notMem h₀ J hJ hW hJs hκs hsupp h]
     exact (h₀.compatibleAt x).tames
+
+/-- A smooth almost complex structure tamed by `σ`, whose Cayley coordinate relative to `J₀` is
+`κ x • cayley (J₀ x) (J x)` at the points `x` of `W`, and which is `J₀` off `W`, is the Cayley
+cut-off. -/
+theorem eq_cayleyCutoff_of_cayley_eq {J' : SmoothAlmostComplexStructure I M} (hJ' : σ.Tames J')
+    (hmem : ∀ x ∈ W, (J₀.almostComplexStructureAt x).cayley (J'.almostComplexStructureAt x) =
+      κ x • (J₀.almostComplexStructureAt x).cayley (J x))
+    (hnotMem : ∀ x ∉ W, J'.almostComplexStructureAt x = J₀.almostComplexStructureAt x) :
+    J' = h₀.cayleyCutoff J hJ κ hκ hW hJs hκs hsupp := by
+  refine SmoothAlmostComplexStructure.ext_almostComplexStructureAt fun x ↦ ?_
+  by_cases h : x ∈ W
+  · exact SymplecticForm.Compatible.eq_of_cayley_eq (h₀.compatibleAt x)
+      (h₀.isNondegenerate.tames_iff.mp hJ' x)
+      (h₀.isNondegenerate.tames_iff.mp (h₀.tames_cayleyCutoff J hJ hW hJs hκs hsupp) x)
+      ((hmem x h).trans
+        (cayley_almostComplexStructureAt_cayleyCutoff_of_mem h₀ J hJ hW hJs hκs hsupp h).symm)
+  · rw [hnotMem x h, almostComplexStructureAt_cayleyCutoff_of_notMem h₀ J hJ hW hJs hκs hsupp h]
 
 end TauCeti.SmoothTwoForm.Compatible
 
