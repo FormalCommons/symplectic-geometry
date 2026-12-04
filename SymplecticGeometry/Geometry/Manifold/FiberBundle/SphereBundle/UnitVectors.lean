@@ -43,8 +43,8 @@ For the instance above, the section
 nowhere-zero section `σ` of `V` (`Topology/VectorBundle/SphereBundle/UnitVectors.lean`) is `C^n`
 when `σ` is, for `n ≤ ∞` (`SymplecticGeometry.Bundle.UnitVectors.contMDiff_normalizedSection`),
 since the inclusion of the
-unit vectors in the total space is a smooth embedding and `x ↦ ‖σ x‖⁻¹ • σ x` is `C^n`
-(`ContMDiff.inv_norm_smul_bundle`).
+unit vectors in the total space is a smooth embedding and `x ↦ normalize (σ x)` is `C^n`
+(`ContMDiff.normalize_bundle`).
 
 For the charts `levelSetChartedSpace I hn`, the derivative of the inclusion `UnitVectors.val` at
 a unit vector `u` has for image the kernel of the derivative of the squared fibre norm
@@ -469,7 +469,8 @@ theorem contMDiff_normalizedSection {n : ℕ∞ω} (hn : n ≤ ∞) {σ : ∀ x,
       (normalizedSection F σ hσ₀) := by
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, EB) n F V := .of_le hn
   refine ((isSmoothEmbedding_val (F := F) (V := V)).of_le hn).contMDiff_iff_comp.2 ?_
-  exact (hσ.inv_norm_smul_bundle hσ₀).congr fun x ↦ val_normalizedSection σ hσ₀ x
+  refine (hσ.normalize_bundle hσ₀).congr fun x ↦ ?_
+  rw [Function.comp_apply, val_normalizedSection, NormedSpace.normalize.eq_1]
 
 /-! ### The vertical tangent spaces of the unit vectors -/
 

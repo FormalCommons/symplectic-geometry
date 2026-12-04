@@ -64,7 +64,8 @@ structures are defined. It makes `f` increase strictly along `X` away from the c
 All names below are in the namespace `SymplecticGeometry`.
 
 * `IsGradientLike`: the predicate, with `isGradientLike_def`.
-* `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`.
+* `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`;
+  `IsGradientLike.mvfderiv_apply_pos_of_ne_zero`: the same wherever `X` does not vanish.
 * `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`:
   `df(X) > 0` at the points of `f⁻¹(s)`, for any set `s` of values such that `f` has no critical
   point in `f⁻¹(s)`.
@@ -77,7 +78,8 @@ All names below are in the namespace `SymplecticGeometry`.
   (`eq_zero_iff_mem_criticalPoints_of_mul_le`; there `df(X) > 0` off the critical points,
   `mvfderiv_apply_pos_of_mul_le`), and near a point where `X` is
   gradient-like (`IsGradientLikeAt.eq_zero_iff`), where also `df(X) ≥ 0`, positive off the
-  critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`).
+  critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`), hence wherever `X` does
+  not vanish (`IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -320,6 +322,11 @@ theorem eq_zero_iff (hX : IsGradientLike f X) {x : M} :
     X x = 0 ↔ x ∈ criticalPoints 𝓘(ℝ, E) f := by
   obtain ⟨g, δ, -, hδ, h⟩ := hX
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric (hδ x) (h x)
+
+/-- A gradient-like field increases `f` strictly at every point where it does not vanish. -/
+theorem mvfderiv_apply_pos_of_ne_zero (hX : IsGradientLike f X) {x : M} (hx : X x ≠ 0) :
+    0 < mvfderiv 𝓘(ℝ, E) f x (X x) :=
+  hX.mvfderiv_apply_pos fun h ↦ hx (hX.eq_zero_iff.2 h)
 
 /-- Along an integral curve of a gradient-like field on a convex set `s` of times that meets no
 critical point of `f`, the function `f` is strictly increasing on `s`. -/
@@ -607,6 +614,11 @@ theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
   obtain ⟨U, hU, g, c, hc, hg⟩ := (isGradientLikeAt_def f X x).1 h
   exact mvfderiv_apply_pos_of_mul_le g.toRiemannianMetric hc (hg x (mem_of_mem_nhds hU)) hx
+
+/-- If `X` is gradient-like for `f` near `x` and `X x ≠ 0`, then `df_x (X x) > 0`. -/
+theorem IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero {x : M} (h : IsGradientLikeAt f X x)
+    (hx : X x ≠ 0) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) :=
+  h.mvfderiv_apply_pos fun hc ↦ hx (h.eq_zero_iff.2 hc)
 
 /-- If `X` is gradient-like for `f` near `x`, then `df_x (X x) ≥ 0`. -/
 theorem IsGradientLikeAt.mvfderiv_apply_nonneg {x : M} (h : IsGradientLikeAt f X x) :
