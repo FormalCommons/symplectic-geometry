@@ -11,6 +11,8 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -87,8 +89,9 @@ itself it is integrable.
 * `TauCeti.AlmostComplexStructure.isIntegrable_constSmooth`: on a normed space, the
   structure that is a fixed linear complex structure at every point (Tau Ceti's
   `AlmostComplexStructure.constSmooth`) is integrable. With `IsIntegrable.localPullback`, so is
-  its pushforward by a partial diffeomorphism from the normed space onto an open set of a
-  manifold, the pullback along the inverse.
+  its pushforward by a partial diffeomorphism from the normed space to a manifold, on the target,
+  the pullback along the inverse
+  (`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism_constSmooth`).
 * `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_iff`: `J` is integrable on an
   open set `U` exactly when every point of `U` lies in the source of a chart of `M`, inside
   `U`, in which `J` is constant; `isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph`
@@ -649,6 +652,26 @@ theorem isIntegrable_constSmooth (J₀ : AlmostComplexStructure E) : J₀.constS
         ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]
       -- `v` lies in the tangent space at `y`, which is `E` by definition.
       exact constSmooth_apply J₀ y v⟩
+
+/-- **The pushforward of a constant structure is integrable.** Let `G` be a partial
+diffeomorphism from a finite-dimensional normed space `E` to a manifold `M` modelled on a
+finite-dimensional space, and `J₀` a linear complex structure of `E`. On the target of `G`, the field that `G` pushes forward
+from the constant structure `J₀` is, read on the tangent spaces of the target, an integrable
+smooth almost complex structure. -/
+theorem _root_.PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism_constSmooth
+    {F H M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [TopologicalSpace H] {I : ModelWithCorners ℝ F H} [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I ∞ M] (G : PartialDiffeomorph 𝓘(ℝ, E) I E M ∞)
+    (J₀ : AlmostComplexStructure E) :
+    ∃ K : SmoothAlmostComplexStructure I (Opens.mk G.target G.open_target),
+      K.IsIntegrable ∧ ∀ x v, K x v = (Manifold.tangentSpaceOpenEquiv (I := I) x).symm
+        (G.pushforwardEndomorphism J₀.constSmooth x
+          (Manifold.tangentSpaceOpenEquiv (I := I) x v)) := by
+  have hq : IsLocalDiffeomorph I 𝓘(ℝ, E) ∞
+      (fun y : Opens.mk G.target G.open_target ↦ G.toPartialEquiv.symm y) := by
+    simpa using G.toDiffeomorphSourceTarget.symm.isLocalDiffeomorph_subtypeVal_comp
+  exact ⟨_, (isIntegrable_constSmooth J₀).localPullback hq,
+    SmoothAlmostComplexStructure.localPullback_toDiffeomorphSourceTarget_symm_apply _ _ _⟩
 
 end ConstSmooth
 
