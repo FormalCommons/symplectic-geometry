@@ -31,6 +31,7 @@ import TauCeti.Analysis.Normed.Operator.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
+import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.ShiftRealPoints
 
 /-!
 # The integrable structure near a totally real disc, in a chart
@@ -127,6 +128,16 @@ agrees with `J₁` off the compact set `h_S⁻¹ Z₁ ∪ C`
 maximal totally real at `re x`, since the differential of `h` carries it onto the image of `dρ`
 (`TauCeti.SmoothAlmostComplexStructure.isMaximalTotallyReal_pullback_iff`).
 
+The last theorem puts these steps together. Its `ε` is the least of the `ε` of the interpolated
+disc and its chart, of a fraction of the `ε` of
+`SymplecticGeometry.exists_pos_forall_exists_diffeomorph_coe_eq_shiftRealPoints` (the derivative
+of `ρ - re` is only bounded by `(1 + L) * δ`), and of radii that keep the disc, which is within
+`δ` of the inclusion, inside `S`, inside the integrable region off `P`, and inside the given
+open set `O` along `K`. The shift `h = shiftRealPoints ρ μ` is the identity off the compact set
+of points whose real part lies in the closed support of `ρ - re`, inside that of the cut-off,
+and whose imaginary part lies in the closed support of `μ`; so the set off which the final
+structure is `J₁` lies in `O`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM`: maps
@@ -176,6 +187,11 @@ maximal totally real at `re x`, since the differential of `h` carries it onto th
   pullback by a diffeomorphism that is the identity off a compact subset of `S` and sends the real
   points onto the disc, integrable on the preimage, equal to `J₁` off a compact set, and for
   which the real points are maximal totally real.
+* `exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM`, in
+  `SymplecticGeometry`: the previous steps together. There is `ε > 0`, fixed before the data
+  `φ` and `Φ₁`, such that each `φ` within `ε` of the inclusion and each holomorphic `Φ₁` equal
+  to it at the real points of `A` give a structure integrable near the real points of `X`,
+  for which they are maximal totally real, and equal to `J₁` off a compact set inside `O`.
 
 ## References
 
@@ -1059,6 +1075,158 @@ theorem exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback
     exact hρJ x hx
 
 end ShiftPullback
+
+section Assembled
+
+open scoped Manifold ContDiff
+open TopologicalSpace
+
+/-- **The integrable structure near the real disc, for every `C¹`-close datum.** Let `S` be an
+open set of `ι → ℂ` with a smooth almost complex structure `J₁`, given by a field `J` of linear
+maps smooth on `S`, a two-form `σ` compatible with `J₁`, and an open set `U₀` of `S` on which
+`J₁` is integrable. Let `K ⊆ B` be compact sets of `ι → ℝ` with the real points `re x` of `B` in
+`S` and maximal totally real for `J (re x)`, and `X ⊆ B`. Let `c` be a smooth compactly supported
+cut-off with values in `[0, 1]` and derivative of norm at most `L`, `β` a smooth cut-off equal to
+`1` off a closed set `P`, with `c = 1` on an open set `A ⊇ K ∩ tsupport β`, `X ∩ P ⊆ K`, and
+`re x ∈ U₀` for `x ∈ B` off the interior of `P`. Let `μ` be a smooth compactly supported function
+with `μ 0 = 1`, and `O` an open set of `ι → ℂ` that contains `re '' K` and every point whose real
+part lies in `tsupport c` and whose imaginary part lies in `tsupport μ`; these points are also
+assumed to lie in `S`.
+
+Then there is `ε > 0` such that, for every `0 ≤ δ < ε`, every map `φ` smooth on an open set
+containing `tsupport c` and within `δ` of the inclusion of the real points there in value and
+derivative, and every `Φ₁` smooth and holomorphic for `J` on an open `Ω₁`, with `re x ∈ Ω₁` and
+`Φ₁ (re x) = φ x` for `x ∈ A`, there are a smooth almost complex structure `J₁''` on `S`, a
+compact set `Z` with image in `O` off which `J₁'' = J₁`, and an open set `O₁ ⊇ U₀ \ Z` on which
+`J₁''` is integrable, such that at each `x ∈ X` the point `re x` lies in `O₁` and the real
+subspace, the image of `Complex.piOfRealCLM ι`, is maximal totally real for `J₁''` there.
+
+The structure `J₁''` is the pullback, by `SymplecticGeometry.shiftRealPoints ρ μ`, of the Cayley
+cut-off of `exists_tames_isIntegrable_isMaximalTotallyReal_range` for the interpolated disc `ρ`
+and the blended chart of
+`exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedNormalBlend`. -/
+theorem exists_pos_forall_exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM
+    {S : Opens (ι → ℂ)} {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, ι → ℂ) S}
+    {σ : SmoothTwoForm 𝓘(ℝ, ι → ℂ) S} (hσ : σ.Compatible J₁)
+    {J : (ι → ℂ) → (ι → ℂ) →L[ℝ] ι → ℂ} (hJ₁ : ∀ (y : S) (v : ι → ℂ), J₁ y v = J y v)
+    (hJ : ContDiffOn ℝ ∞ J S) {U₀ : Opens S} (hU₀ : (J₁.restrictOpen U₀).IsIntegrable)
+    {B K X : Set (ι → ℝ)} (hB : IsCompact B) (hK : IsCompact K) (hKB : K ⊆ B) (hXB : X ⊆ B)
+    (hBS : ∀ x ∈ B, Complex.piOfRealCLM ι x ∈ S)
+    (hJB : ∀ x ∈ B, IsMaximalTotallyReal (J (Complex.piOfRealCLM ι x)).toLinearMap
+      (LinearMap.range (Complex.piOfRealCLM ι).toLinearMap))
+    {c : (ι → ℝ) → ℝ} {L : ℝ} (hc : ContDiff ℝ ∞ c) (hcc : HasCompactSupport c)
+    (hc₀ : ∀ x, 0 ≤ c x) (hc₁ : ∀ x, c x ≤ 1) (hL : ∀ x, ‖fderiv ℝ c x‖ ≤ L)
+    {β : (ι → ℝ) → ℝ} {P A : Set (ι → ℝ)} (hβ : ContDiff ℝ ∞ β) (hP : IsClosed P)
+    (hβP : ∀ x ∉ P, β x = 1) (hA : IsOpen A) (hKA : K ∩ tsupport β ⊆ A)
+    (hcA : ∀ x ∈ A, c x = 1) (hXPK : X ∩ P ⊆ K)
+    (hBU : ∀ x (hx : x ∈ B), x ∉ interior P → (⟨_, hBS x hx⟩ : S) ∈ U₀)
+    {μ : (ι → ℝ) → ℝ} (hμ : ContDiff ℝ ∞ μ) (hμc : HasCompactSupport μ) (hμ0 : μ 0 = 1)
+    {O : Set (ι → ℂ)} (hO : IsOpen O) (hKO : ∀ x ∈ K, Complex.piOfRealCLM ι x ∈ O)
+    (hcμ : ∀ z : ι → ℂ, (fun i ↦ (z i).re) ∈ tsupport c → (fun i ↦ (z i).im) ∈ tsupport μ →
+      z ∈ S ∧ z ∈ O) :
+    ∃ ε > 0, ∀ (φ : (ι → ℝ) → ι → ℂ) (U : Set (ι → ℝ)) (δ : ℝ), IsOpen U → tsupport c ⊆ U →
+      ContDiffOn ℝ ∞ φ U → 0 ≤ δ → δ < ε →
+      (∀ x ∈ tsupport c, ‖fderiv ℝ φ x - Complex.piOfRealCLM ι‖ ≤ δ ∧
+        ‖φ x - Complex.piOfRealCLM ι x‖ ≤ δ) →
+      ∀ (Φ₁ : (ι → ℂ) → ι → ℂ) (Ω₁ : Set (ι → ℂ)), IsOpen Ω₁ → ContDiffOn ℝ ∞ Φ₁ Ω₁ →
+        (∀ z ∈ Ω₁, ∀ u, fderiv ℝ Φ₁ z (Complex.I • u) = J (Φ₁ z) (fderiv ℝ Φ₁ z u)) →
+        (∀ x ∈ A, Complex.piOfRealCLM ι x ∈ Ω₁ ∧ Φ₁ (Complex.piOfRealCLM ι x) = φ x) →
+        ∃ (J₁'' : SmoothAlmostComplexStructure 𝓘(ℝ, ι → ℂ) S) (Z : Set S) (O₁ : Opens S),
+          IsCompact Z ∧ Subtype.val '' Z ⊆ O ∧
+          (∀ y ∉ Z, J₁''.almostComplexStructureAt y = J₁.almostComplexStructureAt y) ∧
+          (U₀ : Set S) \ Z ⊆ O₁ ∧ (J₁''.restrictOpen O₁).IsIntegrable ∧
+          ∀ x ∈ X, ∃ hx : Complex.piOfRealCLM ι x ∈ S, (⟨_, hx⟩ : S) ∈ O₁ ∧
+            IsMaximalTotallyReal (J₁''.almostComplexStructureAt ⟨_, hx⟩).toLinearMap
+              (LinearMap.range (Complex.piOfRealCLM ι).toLinearMap) := by
+  set E := Complex.piOfRealCLM ι
+  have hsq : ∀ y ∈ (S : Set (ι → ℂ)), ∀ v, J y (J y v) = -v := fun y hy v ↦ by
+    have := J₁.apply_apply ⟨y, hy⟩ v
+    rwa [hJ₁, hJ₁] at this
+  -- The `ε` of steps 5 and 6, and that of the shift of the real points.
+  obtain ⟨ε₁, hε₁, h56⟩ :=
+    exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedNormalBlend
+      S.isOpen S.isOpen hJ hsq hB hK hKB (fun x hx ↦ ⟨hBS x hx, hBS x hx⟩) hJB hc hc₀ hc₁ hL hβ
+      hP hβP hA hKA hcA
+  obtain ⟨ε₂, hε₂, h8⟩ :=
+    exists_pos_forall_exists_diffeomorph_coe_eq_shiftRealPoints (k := ∞) (by simp) hμ hμc
+  -- Radii that keep a map near the inclusion inside `S`, `U₀` and `O` where it should be.
+  have hthick : ∀ {Kc : Set (ι → ℝ)} {O' : Set (ι → ℂ)}, IsCompact Kc → IsOpen O' →
+      (∀ x ∈ Kc, E x ∈ O') → ∃ r > 0, ∀ x ∈ Kc, ∀ z, ‖z - E x‖ < r → z ∈ O' := by
+    intro Kc O' hKc hO' hKO'
+    obtain ⟨r, hr, hrO⟩ := (hKc.image E.continuous).exists_thickening_subset_open hO'
+      (by rintro _ ⟨x, hx, rfl⟩; exact hKO' x hx)
+    exact ⟨r, hr, fun x hx z hz ↦ hrO (mem_thickening_iff.2
+      ⟨E x, mem_image_of_mem E hx, by rwa [dist_eq_norm]⟩)⟩
+  obtain ⟨r₁, hr₁, hr₁S⟩ := hthick hB S.isOpen hBS
+  obtain ⟨r₂, hr₂, hr₂U⟩ := hthick (hB.diff isOpen_interior)
+    (S.isOpen.isOpenMap_subtypeVal _ U₀.isOpen)
+    fun x hx ↦ ⟨⟨E x, hBS x hx.1⟩, hBU x hx.1 hx.2, rfl⟩
+  obtain ⟨r₃, hr₃, hr₃O⟩ := hthick hK hO hKO
+  have hL₀ : 0 ≤ L := (norm_nonneg _).trans (hL 0)
+  refine ⟨min ε₁ (min r₁ (min r₂ (min r₃ (ε₂ / (1 + L))))), by positivity,
+    fun φ U δ hU hcU hφ hδ hδε hφδ Φ₁ Ω₁ hΩ₁ hΦ₁ hΦhol hΦA ↦ ?_⟩
+  simp only [lt_min_iff] at hδε
+  obtain ⟨hδ₁, hδr₁, hδr₂, hδr₃, hδ₂⟩ := hδε
+  -- Steps 5 and 6: the interpolated disc `ρ` and the blended chart `G`.
+  set ρ := fun x ↦ AffineMap.lineMap (E x) (φ x) (c x)
+  obtain ⟨hρs, hinj, hmax, hval, hder, hρ0, hG⟩ := h56 φ U δ hU hcU hφ hδ hδ₁ hφδ ρ rfl
+  obtain ⟨G, Q, -, -, -, hQ, hKQ, hQG, hGK, hρG, hGP⟩ := hG Φ₁ Ω₁ hΩ₁ hΦ₁ hΦhol hΦA
+  have hρS : ∀ x ∈ B, ρ x ∈ S := fun x hx ↦ hr₁S x hx _ ((hval x).trans_lt hδr₁)
+  have hXU : ∀ x (hx : x ∈ X), x ∉ P → (⟨ρ x, hρS x (hXB hx)⟩ : S) ∈ U₀ := fun x hx hxP ↦ by
+    obtain ⟨y, hy, hyx⟩ := hr₂U x ⟨hXB hx, fun h ↦ hxP (interior_subset h)⟩ _
+      ((hval x).trans_lt hδr₂)
+    exact (Subtype.ext hyx : y = ⟨ρ x, _⟩) ▸ hy
+  have hρO : ρ '' K ⊆ O := by
+    rintro _ ⟨x, hx, rfl⟩
+    exact hr₃O x hx _ ((hval x).trans_lt hδr₃)
+  -- Step 7: the Cayley cut-off `J₁'` from `J₁` towards the pushforward by `G`.
+  obtain ⟨J₁', Z₁, O₁, -, hZ₁, hZ₁O, hJ₁', hUO₁, hO₁, hXO₁⟩ :=
+    exists_tames_isIntegrable_isMaximalTotallyReal_range (G := G) hσ hJ₁ hP hQ
+      (fun p hp _ hpP ↦ hGP p hp hpP) hU₀ hB hK hKB hKQ hXB hXPK (ρ' := fderiv ℝ ρ)
+      hρs.continuous.continuousOn hinj hρS (fun x hx ↦ hQG x hx.2) hGK
+      (fun x hx ↦ hρG x (hXPK hx)) (fun x hx _ ↦ hmax x (hXB hx)) hXU hO hρO
+  -- Step 8: the shift `h` of the real points onto `ρ`, the identity off a compact `C ⊆ S ∩ O`.
+  have hEx (x : ι → ℝ) : E x = fun i ↦ (x i : ℂ) := Complex.piOfRealCLM_apply x
+  have hfun : (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) = fun x ↦ ρ x - E x :=
+    funext fun x ↦ by rw [hEx]
+  have hρE : ContDiff ℝ ∞ fun x ↦ ρ x - fun i ↦ (x i : ℂ) := hfun ▸ hρs.sub E.contDiff
+  have hder₂ : (1 + L) * δ ≤ ε₂ := by
+    rw [lt_div_iff₀ (by positivity), mul_comm] at hδ₂
+    exact hδ₂.le
+  obtain ⟨e, he⟩ := h8 ρ hρE
+    (fun x ↦ hEx x ▸ (hval x).trans (hδ₂.le.trans (div_le_self hε₂.le (by linarith))))
+    fun x ↦ hfun ▸ (hder x).trans hder₂
+  have hsupp : tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ⊆ tsupport c :=
+    hfun ▸ closure_mono fun x hx h0 ↦ hx (sub_eq_zero.2 (hρ0 x h0))
+  set C : Set (ι → ℂ) := {z | (fun i ↦ (z i).re) ∈ tsupport (fun x ↦ ρ x - fun i ↦ (x i : ℂ)) ∧
+    (fun i ↦ (z i).im) ∈ tsupport μ}
+  have hCc : IsCompact C := isCompact_shiftRealPoints_support
+    (hcc.mono' ((subset_tsupport _).trans hsupp)) hμc
+  have hCSO : ∀ z ∈ C, z ∈ S ∧ z ∈ O := fun z hz ↦ hcμ z (hsupp hz.1) hz.2
+  have hhC : ∀ y ∉ C, e y = y := fun y hy ↦ by
+    rw [he]
+    exact shiftRealPoints_eq_self_of_notMem hy
+  have hhS : ∀ y, y ∈ S ↔ e y ∈ S := fun y ↦
+    (((MulAction.set_mem_fixedBy_iff _ _).1 (MulAction.set_mem_fixedBy_of_movedBy_subset
+      (s := (S : Set (ι → ℂ))) (g := e.toEquiv)
+      fun z hz ↦ (hCSO z (by_contra fun hzC ↦ hz (by
+        rw [MulAction.mem_fixedBy, Equiv.Perm.smul_def, Diffeomorph.coe_toEquiv]
+        exact hhC z hzC))).1)) y).symm
+  have hhρ : (fun x ↦ e (E x)) = ρ := funext fun x ↦ by
+    rw [he, hEx]
+    exact shiftRealPoints_ofReal hμ0 x
+  obtain ⟨Z, O₁'', hZ, hZC, hJZ, hUZ, hO₁'', hX''⟩ :=
+    exists_isIntegrable_isMaximalTotallyReal_range_piOfRealCLM_pullback hZ₁ hJ₁' hUO₁ hO₁ hCc
+      (fun z hz ↦ (hCSO z hz).1) hhC hhS (X := X) (ρ := ρ) (fun x hx ↦ hρS x (hXB hx))
+      (fun x _ ↦ congrFun hhρ x)
+      (fun x _ ↦ hhρ ▸ (hρs.differentiable (by simp) x).hasFDerivAt)
+      (fun x hx ↦ (hXO₁ x hx).1) fun x hx ↦ (hXO₁ x hx).2
+  refine ⟨_, Z, O₁'', hZ, fun z hz ↦ ?_, hJZ, hUZ, hO₁'', hX''⟩
+  rcases hZC hz with hz | hz
+  · exact hZ₁O hz
+  · exact (hCSO z hz).2
+
+end Assembled
 
 end SymplecticGeometry
 
