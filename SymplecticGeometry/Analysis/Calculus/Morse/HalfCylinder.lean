@@ -271,7 +271,7 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     (hε n _ ⟨hxK, hU⟩) (by rw [hcrv, hμt]) hq (hβI _).1 (hΛnn t) (hΛ'nn t)
     (fun h ↦ h.elim (hβ'1 ·) (hβ'0 ·)) hy
     (hβB _ ⟨norm_nonneg _, hy⟩) (fun h1 h2 ↦ hsK n _ ⟨h1, h2⟩) (fun h ↦ hβanti h.le)
-    (fun h ↦ hΛ0 h) (fun h ↦ hΛ'zero h) (hΛ'' t) (hΛle t) (by linarith [hn ▸ Nat.le_ceil t])
+    (fun h ↦ hΛ0 h) (fun h ↦ hΛ'zero h) (fun _ ↦ hΛ'' t) (hΛle t) (by linarith [hn ▸ Nat.le_ceil t])
     (((le_max_left _ _).trans_eq hLt.symm).trans (le_max_left _ _)) hM2 with h | ⟨hy12, h⟩
   · refine ⟨(1, 0), ?_⟩
     rwa [hHess, fderiv_fderiv_comp_snd_mul_comp_fst_apply_mk_zero (g := fun z : V ↦ β ‖z‖)
