@@ -66,6 +66,8 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   contains every level of `f` between `f x` and `f x + t`. Here the trajectory is not assumed to
   stay in `W`: the times near which `f` grows like time form an open subset of `[0, t]` (or
   `[t, 0]`) that is closed in it, so all of it, by connectedness.
+* `TauCeti.mapsTo_flowOf_flowOf_neg`: the orbit of `φ_{-T} x` over the times in `[0, T]` is the
+  orbit of `x` over those in `[-T, 0]`, so a set that holds the latter holds the former.
 * `TauCeti.mfderiv_flowOf_comp_prodMk_apply_eq_mfderiv_flowOf_apply`: for maps `τ` and `g` from
   another manifold, the differential of `y ↦ φ (τ y) (g y)` is
   `w ↦ dφ_{τ z} (dτ(w) • v + dg(w))`, by Tau Ceti's `TauCeti.mfderiv_flowOf_comp_prodMk_apply`
@@ -365,6 +367,20 @@ theorem apply_flowOf_eq_add_of_preimage_uIcc_subset
     rw [closure_singleton, mem_singleton_iff] at hr'
     exact hloc r (by linarith) hrt
   exact (hsub right_mem_uIcc).self_of_nhds
+
+/-- If the orbit of `x` under a `C¹` field lies in `A` for the times between `-T` and `0`, then
+the orbit of `φ_{-T} x` lies in `A` for the times between `0` and `T`. -/
+theorem mapsTo_flowOf_flowOf_neg
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {T : ℝ} {x : M} (hxT : (-T, x) ∈ flowDomain v) {A : Set M}
+    (hxA : MapsTo (fun s ↦ flowOf v s x) (uIcc (-T) 0) A) :
+    MapsTo (fun s ↦ flowOf v s (flowOf v (-T) x)) (uIcc 0 T) A := fun s hs ↦ by
+  have hyT : (T, flowOf v (-T) x) ∈ flowDomain v := by
+    simpa only [neg_neg] using neg_mem_flowDomain_flowOf hv hxT
+  dsimp only
+  rw [(flowOf_add hv hxT (uIcc_subset_setOf_mem_flowDomain hyT hs)).2]
+  refine hxA ?_
+  rwa [← mem_preimage, preimage_const_add_uIcc, sub_self, zero_sub, neg_neg]
 
 /-- **The differential of a flow-out along a time function.** At a point `z` where `φ_{τ z}(g z)`
 is defined, the differential of `y ↦ φ_{τ y}(g y)` sends `w` to `dφ_{τ z}(dτ(w) • v + dg(w))`,
