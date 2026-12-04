@@ -16365,12 +16365,13 @@ corrections (notes of the review of #14026, below).
 4. *The almost complex structure.* Tau Ceti's
    `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`
    (`Geometry/Symplectic/Manifold/AlmostComplex/Extension.lean`) for the
-   closed set `{f ≤ 0} ∪ closure B''`, for an open `B'' ∋ p` with closure
-   in `B`, and the structure that is `J` on an open `O₁ ⊆ O` around
-   `{f ≤ 0}` and `J_p` on `B`, with `O₁` and `B` disjoint (`f > 0` near
-   `p`); both are compatible with `ω` there (`hS.compatible`, and the
-   model). It gives a structure compatible with `ω` on all of
-   `M`, so along the disc, which is isotropic (row 15d) and so totally
+   closed set `{f ≤ δ} ∪ closure B''`, for a small `δ > 0` and an open
+   `B'' ∋ p` with closure in `B`, and the structure that is `J` on an
+   open `O₁ ⊆ O` around `{f ≤ δ}` and `J_p` on `B`, with `O₁` and `B`
+   disjoint (`f > 0` near `p`); both are compatible with `ω` there
+   (`hS.compatible`, and the model). It gives equality on the closed
+   set, so on its interior, which contains `{f ≤ 0}` and `p`, and a
+   structure compatible with `ω` on all of `M`, so along the disc, which is isotropic (row 15d) and so totally
    real for it: `ω (v, J v) > 0` for `v ≠ 0` rules out `J v` in an
    isotropic subspace through `v` (the building issue searches Tau Ceti
    for this before proving it).
@@ -16410,8 +16411,8 @@ corrections (notes of the review of #14026, below).
 9. *The new structure on `M`.* The end form and field are those of the
    Stein structure of `θ = ψ' ∘ h` for `h^* J'` on `R` (`.pullback`),
    which is compatible with the end form there (`.compatible`).
-   `exists_compatible_eqOn` for the end form and the closed set
-   `{ft 1 ≤ c₁}` gives the `J'` of the statement, equal to `h^* J'` on an
+   `exists_compatible_eqOn` for the end form and a closed neighbourhood
+   of `{ft 1 ≤ c₁}` inside `R` gives the `J'` of the statement, equal to `h^* J'` on an
    open `O' ⊆ R` around it; near `{f ≤ a}` this is `J`, since `h` is the
    identity on `{f < -2 * ε}` and the structure of step 5 is `J` there.
    `c` is `c₁`.
