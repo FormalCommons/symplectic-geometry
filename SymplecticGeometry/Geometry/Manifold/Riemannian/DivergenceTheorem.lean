@@ -31,6 +31,9 @@ supported field `g X`.
   along a compactly supported `C¹` vector field.
 * `TauCeti.Manifold.integral_mvfderiv_complex_mul_of_hasCompactSupport_field`: the same for a
   complex-valued smooth function, by its real and imaginary parts.
+* `TauCeti.Manifold.integrable_mvfderiv_complex_mul_of_hasCompactSupport_field`,
+  `TauCeti.Manifold.integrable_complex_mul_mvfderiv_add_divergence_mul_of_hasCompactSupport_field`:
+  the integrability of its two sides.
 
 ## References
 
@@ -83,7 +86,7 @@ namespace TauCeti.Manifold
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [LindelofSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
   [MeasurableSpace M] [BorelSpace M]
@@ -91,6 +94,41 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
     (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+
+omit [I.Boundaryless] [T2Space M] in
+/-- For a complex-valued smooth function `u`, a real smooth function `g` and a compactly
+supported smooth vector field `X`, the function `du(X) g` is integrable. -/
+theorem integrable_mvfderiv_complex_mul_of_hasCompactSupport_field
+    (u : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (g : C^∞⟮I, M; ℝ⟯)
+    (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (hXc : HasCompactSupport (β := E) X) :
+    Integrable (fun x ↦ mvfderiv I u x (X x) * g x) (riemannianVolume I M) := by
+  refine Continuous.integrable_of_hasCompactSupport ?_
+    (hXc.mono' fun x hx ↦ by_contra fun h ↦ hx ?_)
+  · simp_rw [← complexify_vectorFieldDerivation_apply]
+    exact (Derivation.complexify (vectorFieldDerivation X) u).contMDiff.continuous.mul
+      (continuous_ofReal.comp g.contMDiff.continuous)
+  · dsimp only
+    have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport h
+    rw [h0, map_zero, zero_mul]
+
+omit [I.Boundaryless] [T2Space M] in
+/-- For a complex-valued smooth function `u`, a real smooth function `g` and a compactly
+supported smooth vector field `X`, the function `u (dg(X) + (div X) g)` is integrable. -/
+theorem integrable_complex_mul_mvfderiv_add_divergence_mul_of_hasCompactSupport_field
+    (u : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (g : C^∞⟮I, M; ℝ⟯)
+    (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (hXc : HasCompactSupport (β := E) X) :
+    Integrable (fun x ↦ u x * ((mvfderiv I g x (X x) + divergence I X x * g x : ℝ) : ℂ))
+      (riemannianVolume I M) := by
+  refine Continuous.integrable_of_hasCompactSupport ?_
+    (hXc.mono' fun x hx ↦ by_contra fun h ↦ hx ?_)
+  · simp_rw [← ContMDiffSection.vectorFieldDerivation_apply_apply, ← smoothDivergence_apply]
+    exact u.contMDiff.continuous.mul (continuous_ofReal.comp
+      ((vectorFieldDerivation X g).contMDiff.continuous.add
+        ((smoothDivergence I M X).contMDiff.continuous.mul g.contMDiff.continuous)))
+  · dsimp only
+    have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport h
+    rw [h0, map_zero, divergence_eq_zero_of_notMem_tsupport I h]
+    simp
 
 /-- **Integration by parts along a compactly supported vector field, for a complex-valued
 function**: for a complex-valued smooth function `u`, a real smooth function `g` and a compactly
@@ -110,27 +148,9 @@ theorem integral_mvfderiv_complex_mul_of_hasCompactSupport_field
   simp only [ContMDiffMap.mvfderiv_re u (by simp), ContMDiffMap.mvfderiv_im u (by simp),
     ContinuousLinearMap.comp_apply, reCLM_apply, imCLM_apply, ContMDiffMap.re_apply,
     ContMDiffMap.im_apply] at hre him
-  -- Both integrands are continuous and vanish off the compact set `tsupport X`.
-  have hsupp {F : M → ℂ} (hF : ∀ x, x ∉ tsupport (α := E) X → F x = 0) : HasCompactSupport F :=
-    hXc.mono' fun x hx ↦ by_contra fun h ↦ hx (hF x h)
-  have hl : Integrable (fun x ↦ mvfderiv I u x (X x) * g x) (riemannianVolume I M) := by
-    refine Continuous.integrable_of_hasCompactSupport ?_ (hsupp fun x hx ↦ ?_)
-    · simp_rw [← complexify_vectorFieldDerivation_apply]
-      exact (Derivation.complexify (vectorFieldDerivation X) u).contMDiff.continuous.mul
-        (continuous_ofReal.comp g.contMDiff.continuous)
-    · have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hx
-      rw [h0, map_zero, zero_mul]
-  have hr : Integrable (fun x ↦ u x * ((mvfderiv I g x (X x) + divergence I X x * g x : ℝ) : ℂ))
-      (riemannianVolume I M) := by
-    refine Continuous.integrable_of_hasCompactSupport ?_ (hsupp fun x hx ↦ ?_)
-    · simp_rw [← ContMDiffSection.vectorFieldDerivation_apply_apply, ← smoothDivergence_apply]
-      exact u.contMDiff.continuous.mul (continuous_ofReal.comp
-        ((vectorFieldDerivation X g).contMDiff.continuous.add
-          ((smoothDivergence I M X).contMDiff.continuous.mul g.contMDiff.continuous)))
-    · have h0 : (X x : TangentSpace I x) = 0 := image_eq_zero_of_notMem_tsupport hx
-      rw [h0, map_zero,
-        divergence_eq_zero_of_notMem_tsupport I hx]
-      simp
+  have hl := integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u g X hXc
+  have hr := integrable_complex_mul_mvfderiv_add_divergence_mul_of_hasCompactSupport_field
+    u g X hXc
   have h1 := integral_re hl
   have h2 := integral_re hr
   have h3 := integral_im hl
