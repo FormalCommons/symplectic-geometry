@@ -70,7 +70,8 @@ with `u` almost everywhere on `U` and, near each point, with the local holomorph
 
 ## References
 
-* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
+  North-Holland, 1990.
 -/
 
 public section
