@@ -257,6 +257,59 @@ open scoped ComplexManifold
 variable {ι E M : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E]
   [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
+omit [FiniteDimensional ℂ E] in
+/-- Read in a holomorphic chart `e` at `φ x₀`, followed by a complex-linear isomorphism
+`L : E ≃ ℂⁿ`, and in the Euclidean coordinates of `ℝⁿ`, a map `φ` with maximal totally real
+tangent image at `x₀` has a derivative at `x₀` whose complex-linear extension is invertible. -/
+private theorem isInvertible_complexExtension_fderiv_chart_comp
+    (hcard : Fintype.card ι = Module.finrank ℂ E) {φ : (ι → ℝ) → M} {x₀ : ι → ℝ}
+    (hφ : MDifferentiableAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ atlas E M) (hpe : φ x₀ ∈ e.source)
+    (htr : IsMaximalTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt (φ x₀)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x₀).toLinearMap))
+    (L : E ≃L[ℂ] EuclideanSpace ℂ ι) :
+    (ContinuousLinearMap.complexExtension ι _
+      (fderiv ℝ (fun x ↦ L (e (φ (EuclideanSpace.equiv ι ℝ x))))
+        ((EuclideanSpace.equiv ι ℝ).symm x₀))).IsInvertible := by
+  set q := EuclideanSpace.equiv ι ℝ
+  set D := fderiv ℝ (e ∘ φ) x₀
+  have hdD : DifferentiableAt ℝ (e ∘ φ) x₀ :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_atlas he hpe).comp x₀ hφ)
+  have hdψ : fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀) =
+      ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).comp (D.comp (q : _ →L[ℝ] _)) := by
+    have h1 : HasFDerivAt (e ∘ φ) D (q (q.symm x₀)) :=
+      (q.apply_symm_apply x₀).symm ▸ hdD.hasFDerivAt
+    exact (((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).hasFDerivAt.comp _
+      (h1.comp _ q.hasFDerivAt)).fderiv
+  have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
+      (LinearMap.range D.toLinearMap) :=
+    (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe hφ).1 htr
+  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
+    simpa [Complex.I_ne_zero] using h
+  have hDinj : Function.Injective D :=
+    IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
+      (by rw [Module.finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
+  refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq rfl).2
+    (ContinuousLinearMap.complexExtension_injective ?_ ?_)
+  · rw [hdψ]
+    exact L.injective.comp (hDinj.comp q.injective)
+  -- The image of the derivative is the image under `L` of that of `D`, which is totally real.
+  have hr : LinearMap.range (fderiv ℝ (fun x ↦ L (e (φ (q x)))) (q.symm x₀)).toLinearMap =
+      (LinearMap.range D.toLinearMap).map
+        ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).toLinearMap := by
+    rw [hdψ]
+    ext w
+    constructor
+    · rintro ⟨u, rfl⟩
+      exact ⟨D (q u), ⟨q u, rfl⟩, rfl⟩
+    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
+      exact ⟨q.symm a, by simp⟩
+  rw [hr]
+  refine hD.isTotallyReal.map L.injective ?_
+  ext v
+  simp
+
 /-- **A local almost holomorphic extension along a totally real map.** On a complex manifold `M`
 whose complex dimension is `n = Fintype.card ι`, with a continuous Riemannian metric `g`,
 let `φ : ℝⁿ → M` be smooth on an open set `U ∋ x₀`, with maximal totally real tangent image at
@@ -301,42 +354,8 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
   have hψ : ContDiffOn ℝ ∞ ψ (q ⁻¹' W) :=
     (L.contDiff.restrict_scalars ℝ).comp_contDiffOn
       (hd.comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h)
-  set D := fderiv ℝ (e ∘ φ) x₀
-  have hdD : DifferentiableAt ℝ (e ∘ φ) x₀ :=
-    (hd.differentiableOn (by simp)).differentiableAt (hW.mem_nhds hx₀W)
-  have hdψ : fderiv ℝ ψ x₀' =
-      ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).comp (D.comp (q : _ →L[ℝ] _)) := by
-    have h1 : HasFDerivAt (e ∘ φ) D (q x₀') := (q.apply_symm_apply x₀).symm ▸ hdD.hasFDerivAt
-    exact (((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).hasFDerivAt.comp x₀'
-      (h1.comp x₀' q.hasFDerivAt)).fderiv
-  have hD : IsMaximalTotallyReal (Complex.I • ContinuousLinearMap.id ℝ E).toLinearMap
-      (LinearMap.range D.toLinearMap) :=
-    (MDifferentiableAt.isMaximalTotallyReal_range_mfderiv_iff_fderiv_chart_comp he hpe
-      ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt (hU.mem_nhds hx₀))).1 htr
-  have hJc : Function.Injective (Complex.I • ContinuousLinearMap.id ℝ E) := fun v w h ↦ by
-    simpa [Complex.I_ne_zero] using h
-  have hDinj : Function.Injective D :=
-    IsMaximalTotallyReal.injective_of_two_mul_finrank_eq hD (hJc.comp Subtype.val_injective)
-      (by rw [Module.finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
-  have hinv : (ContinuousLinearMap.complexExtension ι _ (fderiv ℝ ψ x₀')).IsInvertible := by
-    refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq rfl).2
-      (ContinuousLinearMap.complexExtension_injective ?_ ?_)
-    · rw [hdψ]
-      exact L.injective.comp (hDinj.comp q.injective)
-    · have hr : LinearMap.range (fderiv ℝ ψ x₀').toLinearMap =
-          (LinearMap.range D.toLinearMap).map
-            ((L : E →L[ℂ] EuclideanSpace ℂ ι).restrictScalars ℝ).toLinearMap := by
-        rw [hdψ]
-        ext w
-        constructor
-        · rintro ⟨u, rfl⟩
-          exact ⟨D (q u), ⟨q u, rfl⟩, rfl⟩
-        · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-          exact ⟨q.symm a, by simp⟩
-      rw [hr]
-      refine hD.isTotallyReal.map L.injective ?_
-      ext v
-      simp
+  have hinv := isInvertible_complexExtension_fderiv_chart_comp hcard
+    ((hφ.mdifferentiableOn (by simp) x₀ hx₀).mdifferentiableAt (hU.mem_nhds hx₀)) he hpe htr L
   -- The Euclidean complexification `Ψ` of `ψ` and the extension `Q` of `f` through it.
   have hf' : ContDiffOn ℝ ∞ (fun x ↦ f (q x)) (q ⁻¹' W) :=
     (hf.mono inter_subset_left).comp (s := q ⁻¹' W) q.contDiff.contDiffOn fun _ h ↦ h
