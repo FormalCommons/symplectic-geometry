@@ -82,12 +82,13 @@ theorem contMDiffOn_trivializationOfSection [LieGroup IG n G]
   intro x₀ hx₀
   rw [Trivialization.compHomeomorph_source, (trivializationOfSection σ hU hσ).source_eq,
     baseSet_trivializationOfSection] at hx₀
-  set b₀ := (h.symm x₀).proj
+  set pr := ManifoldTotalSpace.proj F (AssociatedBundle G P F)
+  set b₀ := pr x₀
   -- Near `x₀`, the fibre coordinate is `g⁻¹ • w`, where `w` is the fibre coordinate in the
   -- preferred chart of `P ×_G F` at `b₀` and `g` the coordinate of `σ` in that of `P`.
   have hσx : ContMDiffAt (IB.prod IF) (IB.prod IG) n
-      (fun x ↦ ManifoldTotalSpace.homeomorph G P ⟨(h.symm x).proj, σ (h.symm x).proj⟩) x₀ :=
-    (hσ'.contMDiffAt (hU.mem_nhds hx₀)).comp (f := fun x ↦ (h.symm x).proj) x₀ (hproj x₀)
+      (fun x ↦ ManifoldTotalSpace.homeomorph G P ⟨pr x, σ (pr x)⟩) x₀ :=
+    (hσ'.contMDiffAt (hU.mem_nhds hx₀)).comp (f := pr) x₀ (hproj x₀)
   have hg := (ManifoldTotalSpace.contMDiffAt_iff.1 hσx).2
   have hA := ManifoldTotalSpace.contMDiffAt_trivializationAt_snd (E := AssociatedBundle G P F) n
     IB IF x₀
