@@ -27,6 +27,7 @@ import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Analysis.Normed.Module.TotallyReal
+import TauCeti.Analysis.Normed.Operator.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Thickening
@@ -909,17 +910,12 @@ theorem exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedN
     subst hρ
     exact h₅ φ δ hδ hδ₁ fun x hx ↦
       ⟨(hφ.contDiffAt (hU.mem_nhds (hcU hx))).differentiableAt (by simp), hφδ x hx⟩
-  -- `ρ` is smooth: like `φ` on `U`, and equal to the inclusion near each point off `tsupport c`.
-  have hρs : ContDiff ℝ ∞ ρ := by
-    refine contDiff_iff_contDiffAt.2 fun x ↦ ?_
-    by_cases hx : x ∈ U
-    · rw [hρ]
-      simp_rw [AffineMap.lineMap_apply_module]
-      exact ((contDiffAt_const.sub hc.contDiffAt).smul E.contDiff.contDiffAt).add
-        (hc.contDiffAt.smul (hφ.contDiffAt (hU.mem_nhds hx)))
-    · refine E.contDiff.contDiffAt.congr_of_eventuallyEq ?_
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.1 fun h ↦ hx (hcU h)] with y hy
-      simp [hρ, hy]
+  -- `ρ` is smooth: like `φ` on `U ⊇ tsupport c`, and equal to the inclusion near each point off
+  -- `tsupport c`.
+  have hρs : ContDiff ℝ ∞ ρ := contDiff_iff_contDiffAt.2 fun x ↦ by
+    rw [hρ]
+    exact E.contDiff.contDiffAt.lineMap_of_mem_tsupport
+      (fun hx ↦ hφ.contDiffAt (hU.mem_nhds (hcU hx))) hc.contDiffAt
   have hρΩS : ∀ x ∈ B, ρ x ∈ Ω ∩ S := fun x hx ↦ hrΩ (mem_thickening_iff.2
     ⟨E x, mem_image_of_mem E hx, by rw [dist_eq_norm]; exact (hval x).trans_lt hδr⟩)
   have hρ0 : ∀ x, c x = 0 → ρ x = E x := fun x hx ↦ by simp [hρ, hx]
@@ -929,13 +925,12 @@ theorem exists_pos_forall_lineMap_piOfRealCLM_exists_partialDiffeomorph_adaptedN
     intro x
     have hd : fderiv ℝ ρ x - E = fderiv ℝ (fun y ↦ ρ y - E y) x := by
       rw [fderiv_fun_sub (hρs.differentiable (by simp) x) E.differentiableAt, E.fderiv]
-    refine (injective_iff_map_eq_zero _).2 fun v hv ↦ norm_le_zero_iff.1 ?_
-    have h₁ : ‖E v‖ ≤ (1 + L) * δ * ‖v‖ := by
-      have := ((fderiv ℝ ρ x - E).le_opNorm v).trans
-        (mul_le_mul_of_nonneg_right (hd ▸ hder x) (norm_nonneg v))
-      simpa [hv] using this
-    rw [Complex.norm_piOfRealCLM_apply] at h₁
-    nlinarith [norm_nonneg v]
+    refine (injective_iff_map_eq_zero _).2 fun v hv ↦ by_contra fun hv₀ ↦
+      ContinuousLinearMap.apply_add_ne_zero_of_forall_norm_le (f := E) (M := 1)
+        (fun y ↦ by rw [one_mul, Complex.norm_piOfRealCLM_apply]) (by rwa [one_mul]) hv₀
+        (w := (fderiv ℝ ρ x - E) v)
+        (((fderiv ℝ ρ x - E).le_opNorm v).trans (by gcongr; exact hd ▸ hder x)) ?_
+    simpa using hv
   refine exists_partialDiffeomorph_adaptedNormalBlend_comp_piEquivRealProdCLM_symm
     (U := ρ ⁻¹' Ω) (hΩ.preimage hρs.continuous) hΩ hΩ₁ hS hρs.contDiffOn hJ (fun _ h ↦ h) hK
     (fun x hx ↦ (hρΩS x (hKB hx)).1) (hinj.mono hKB) (fun x hx ↦ (hρΩS x (hKB hx)).2)
