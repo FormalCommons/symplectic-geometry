@@ -74,7 +74,9 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   Ceti's `TauCeti.IsManifoldNondegenerateCriticalPoint.scalar_comp` and
   `TauCeti.manifoldMorseIndex_scalar_comp_of_pos` handle `k₁`, and
   `PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff_comp_symm` and
-  `PartialDiffeomorph.manifoldMorseIndex_of_eventuallyEq_comp_symm` handle `Φ.symm`.
+  `PartialDiffeomorph.manifoldMorseIndex_comp_symm` handle `Φ.symm`, and Tau Ceti's
+  `TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq` and
+  `TauCeti.manifoldMorseIndex_congr_of_eventuallyEq` pass to `ψ`.
 * `SymplecticGeometry.modelLevel k m`: the model level `φ₀ = 1 - s + 2 t`, which is `1` plus the
   model handle function with `a = 1` and `b = 2` (`SymplecticGeometry.modelLevel_eq`), from which
   its smoothness, its differential, its Levi form and its strict plurisubharmonicity follow,
@@ -482,7 +484,8 @@ theorem manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm
   have hq := isManifoldNondegenerateCriticalPoint_modelSpace_iff.2
     (isNondegenerateCriticalPoint_modelHandle_zero (k := k) (m := m) ha hb)
   have hg := hq.scalar_comp (φ := k₁) (by rwa [h00]) (by rw [h00]; exact hk₁'.ne')
-  rw [Φ.manifoldMorseIndex_of_eventuallyEq_comp_symm hn h0 hg.contMDiffAt hg.mem_criticalPoints hψ',
+  rw [manifoldMorseIndex_congr_of_eventuallyEq hψ',
+    Φ.manifoldMorseIndex_comp_symm hn h0 hg.contMDiffAt hg.mem_criticalPoints,
     manifoldMorseIndex_scalar_comp_of_pos hq.contMDiffAt (by rwa [h00]) hq.mem_criticalPoints
       (by rwa [h00]), manifoldMorseIndex_modelHandle ha hb]
 

@@ -69,7 +69,7 @@ theorem _root_.TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_mapCoeff
     (hA : IsConnectionForm A) :
     ∃! α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1,
       IsCircleConnectionForm α ∧ A = SmoothForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
         α := by
   rw [← coe_circleLieGeneratorEquiv]
   have hA' : A = SmoothForm.mapCoeff (circleLieGeneratorEquiv : ℝ →L[ℝ] _)
@@ -90,14 +90,14 @@ theorem IsCircleConnectionForm.gaugeCurvature_mapCoeff [IB.Boundaryless]
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) :
     gaugeCurvature (GroupLieAlgebra.bracketL (𝓡 1) Circle) (SmoothForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
         α) =
       SmoothForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
         (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
           (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature) := by
   rw [gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-    (ξ := circleLieGenerator) (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
+    (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
 
 /-! ### Existence -/
 

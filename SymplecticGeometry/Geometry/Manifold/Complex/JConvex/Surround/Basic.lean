@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
-import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NearDisc
 
 /-!
 # The J-convex surrounding of an attached disc
@@ -21,12 +21,12 @@ negative on the disc, and agrees near every point outside `U` with `h ∘ φ`, f
 `h` with `h 0 = 0` and `h' > 0`. So `{ψ ≤ 0}` has J-convex boundary, contains the disc in its
 interior, agrees with `W` outside `U` and lies in `W ∪ U`.
 
-The proof is an assembly. The disc is first read on `ℝᵏ`, `k = dim F`, through a linear
-isometry, and total reality of its tangent spaces gives `k ≤ dim_ℂ E`
-(`SymplecticGeometry.IsJOrthogonallyAttached.comp_stdOrthonormalBasis_repr_symm`). Then
+The theorem keeps the first part of the conclusion of
+`SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
+(`Surround/NearDisc.lean`), which also describes `ψ` near the disc through a chart along it. That
+proof does the assembly: the disc is read on `ℝᵏ`, `k = dim F`, through a linear isometry,
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant` gives `f` and `h`, and
-`ψ = h ∘ f`. As `h` is strictly increasing with `h 0 = 0`, the sets `{ψ ≤ 0}` and `{ψ < 0}` are
-those of `f`, and `0` stays a regular value (`TauCeti.IsRegularValue.scalar_comp`).
+`ψ = h ∘ f`.
 
 This is the form of Cieliebak–Eliashberg's surrounding (their Theorem 8.4, proved through the
 construction of Theorem 8.5) that this library proves. It is weaker on containment: Theorem 8.4
@@ -85,30 +85,9 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
     ∃ ψ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ ∧ (∀ x ∉ U, ψ =ᶠ[𝓝 x] h ∘ φ) ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} := by
-  -- Step 1: the disc read on `ℝᵏ`, and `k ≤ dim_ℂ E`.
-  obtain ⟨hk, hιL, hιLR, hAL, hball⟩ := hA.comp_stdOrthonormalBasis_repr_symm hι hιR
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hk
-  -- Step 2: the implanted model handle gives `f` and `h`.
-  obtain ⟨-, -, Φ, -, -, -, -, -, -, -, -, -, -, V₀, W₀, -, -, -, -, hW₀U, θ, -, -, -, -, -, -,
-      V₁, W₁, -, -, -, -, -, θ', -, -, -, -, -, -, γ, -, γ', -, -, hHU, Ψ, g, -, -, -, -, -,
-      f, hf, hfφ, -, -, hreg, hdisc, h, -, h0, hd, hd2, hc, hs⟩ :=
-    hAL.exists_modelSurround_implant hφ hφs hφ0 hιL hιLR hm hU (hball ▸ hιU)
-  -- Step 3: `ψ = h ∘ f`, and the checks.
-  have hmono : StrictMono h := strictMono_of_deriv_pos hd
-  have hle (y : ℝ) : h y ≤ 0 ↔ y ≤ 0 := by
-    simpa only [h0] using hmono.le_iff_le (a := y) (b := 0)
-  have hlt (y : ℝ) : h y < 0 ↔ y < 0 := by
-    simpa only [h0] using hmono.lt_iff_lt (a := y) (b := 0)
-  refine ⟨h, hc, h0, hd, hd2, h ∘ f, hc.comp_contMDiff hf, fun x hx ↦ ?_,
-    fun x hx ↦ hs x ((hle _).1 hx), ?_, ?_⟩
-  · refine (hfφ x fun hx' ↦ hx ?_).fun_comp h
-    rcases hx' with hx' | hx'
-    · exact (hW₀U hx').1
-    · exact hHU hx'
-  · simpa [h0] using hreg.scalar_comp (hf.mdifferentiable (by simp)) hmono.injective
-      fun x ↦ (hd _).ne'
-  · rw [← hball]
-    exact fun x hx ↦ (hlt _).2 (hdisc hx)
+  obtain ⟨-, -, h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ :=
+    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hU hιU
+  exact ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc⟩
 
 end IsJOrthogonallyAttached
 
