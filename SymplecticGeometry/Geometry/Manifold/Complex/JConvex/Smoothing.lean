@@ -37,9 +37,10 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
 * `ContMDiffAt.smoothedMax`: the smoothed maximum of two `C^n` functions is `C^n`.
 * `HasMFDerivAt.smoothedMax`, `MDifferentiableAt.mfderiv_smoothedMax`: the differential of the
   smoothed maximum is `w • df + (1 - w) • dg` with `w = (1 + smoothedSign δ (f x - g x)) / 2` in
-  `[0, 1]`, the manifold form of `SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`; it is `df`
-  where `g + δ ≤ f` and `dg` where `f + δ ≤ g` (`SymplecticGeometry.mfderiv_smoothedMax_eq_left`,
-  `SymplecticGeometry.mfderiv_smoothedMax_eq_right`).
+  `[0, 1]`, the manifold form of `SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`.
+* `MDifferentiableAt.mvfderiv_smoothedMax`: the same formula for `mvfderiv`. It gives `df` where
+  `g + δ ≤ f` and `dg` where `f + δ ≤ g` (`SymplecticGeometry.mvfderiv_smoothedMax_eq_left`,
+  `SymplecticGeometry.mvfderiv_smoothedMax_eq_right`).
 * `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax`: a critical point
   of the smoothed maximum is one of `f` where `g + δ ≤ f`, one of `g` where `f + δ ≤ g`, or a
   point with `|f - g| < δ` at which `dg = -μ • df` for some `μ > 0`.
@@ -89,26 +90,15 @@ theorem HasMFDerivAt.smoothedMax {f' g' : TangentSpace I x →L[ℝ] ℝ}
     HasMFDerivAt I 𝓘(ℝ) (fun y ↦ SymplecticGeometry.smoothedMax δ (f y) (g y)) x
       (((1 + smoothedSign δ (f x - g x)) / 2) • f' +
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) • g') := by
-  have hh : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ) (smoothedAbs δ) (f x - g x)
-      (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (smoothedSign δ (f x - g x))) :=
-    (hasDerivAt_smoothedAbs δ (f x - g x)).hasFDerivAt.hasMFDerivAt
-  have hF : (fun y ↦ SymplecticGeometry.smoothedMax δ (f y) (g y)) =
-      (1 / 2 : ℝ) • (f + g + smoothedAbs δ ∘ (f - g)) := by
-    funext y
-    simp only [smoothedMax_def, Pi.smul_apply, Pi.add_apply, Pi.sub_apply, Function.comp_apply,
-      smul_eq_mul]
-    ring
-  rw [hF]
-  -- The derivative is stated with values in `ℝ` rather than in the tangent spaces of `ℝ` at the
-  -- values of the functions, so that it can be evaluated termwise below.
-  have h : HasMFDerivAt I 𝓘(ℝ) ((1 / 2 : ℝ) • (f + g + smoothedAbs δ ∘ (f - g))) x
-      ((1 / 2 : ℝ) • (f' + g' + (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ)
-        (smoothedSign δ (f x - g x))).comp (f' - g'))) :=
-    ((hf.add hg).add (hh.comp x (hf.sub hg))).const_smul (1 / 2 : ℝ)
-  refine h.congr_mfderiv ?_
+  have hF := (hasFDerivAt_smoothedMax_weighted (δ := δ)
+    (hasFDerivAt_fst (p := (f x, g x))) hasFDerivAt_snd).hasMFDerivAt
+  rw [modelWithCornersSelf_prod] at hF
+  refine (hF.comp x (hf.prodMk hg)).congr_mfderiv ?_
+  -- The composite is typed through the tangent space of `ℝ × ℝ` at `(f x, g x)`, which is
+  -- `ℝ × ℝ` only by definition, so no rewriting lemma applies to it; the two sides agree by
+  -- unfolding.
   ext v
-  simp
-  ring
+  rfl
 
 /-- The manifold derivative of the smoothed maximum of two real functions differentiable at `x`:
 with `w = (1 + smoothedSign δ (f x - g x)) / 2 ∈ [0, 1]`, it is
@@ -121,39 +111,41 @@ theorem MDifferentiableAt.mfderiv_smoothedMax (hf : MDifferentiableAt I 𝓘(ℝ
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) • (by exact mfderiv I 𝓘(ℝ) g x) :=
   (hf.hasMFDerivAt.smoothedMax hg.hasMFDerivAt δ).mfderiv
 
+/-- The derivative of the smoothed maximum of two real functions differentiable at `x`, read in
+`ℝ`: with `w = (1 + smoothedSign δ (f x - g x)) / 2 ∈ [0, 1]`, it is
+`w • mvfderiv I f x + (1 - w) • mvfderiv I g x`. -/
+theorem MDifferentiableAt.mvfderiv_smoothedMax (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+    (hg : MDifferentiableAt I 𝓘(ℝ) g x) (δ : ℝ) :
+    mvfderiv I (fun y ↦ SymplecticGeometry.smoothedMax δ (f y) (g y)) x =
+      ((1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I f x +
+        (1 - (1 + smoothedSign δ (f x - g x)) / 2) • mvfderiv I g x :=
+  -- For a real-valued function, `mvfderiv` is `mfderiv` followed by the identification of the
+  -- tangent space of `ℝ` with `ℝ`, which is the identity by definition. Rewriting with
+  -- `mvfderiv_apply_eq_mfderiv_apply` does not get through the scalar multiples, whose types
+  -- name different tangent spaces of `ℝ`, so the statement is checked by unfolding.
+  hf.mfderiv_smoothedMax hg δ
+
 namespace SymplecticGeometry
 
 open TauCeti
 
 variable {δ : ℝ}
 
-/-- For `δ > 0`, where `g x + δ ≤ f x` the manifold derivative of the smoothed maximum of `f` and
-`g` is that of `f`. -/
-theorem mfderiv_smoothedMax_eq_left (hδ : 0 < δ) (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+/-- For `δ > 0`, where `g x + δ ≤ f x` the derivative of the smoothed maximum of `f` and `g` is
+that of `f`. -/
+theorem mvfderiv_smoothedMax_eq_left (hδ : 0 < δ) (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     (hg : MDifferentiableAt I 𝓘(ℝ) g x) (h : g x + δ ≤ f x) :
-    mfderiv I 𝓘(ℝ) (fun y ↦ smoothedMax δ (f y) (g y)) x = mfderiv I 𝓘(ℝ) f x := by
-  obtain ⟨f', hf'⟩ : ∃ f' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) f x f' :=
-    ⟨_, hf.hasMFDerivAt⟩
-  obtain ⟨g', hg'⟩ : ∃ g' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) g x g' :=
-    ⟨_, hg.hasMFDerivAt⟩
-  rw [(hf'.smoothedMax hg' δ).mfderiv, hf'.mfderiv, smoothedSign_of_le hδ (by linarith)]
+    mvfderiv I (fun y ↦ smoothedMax δ (f y) (g y)) x = mvfderiv I f x := by
+  rw [hf.mvfderiv_smoothedMax hg δ, smoothedSign_of_le hδ (by linarith)]
   norm_num
-  -- The two sides differ only in the tangent space of `ℝ` that their types name.
-  rfl
 
-/-- For `δ > 0`, where `f x + δ ≤ g x` the manifold derivative of the smoothed maximum of `f` and
-`g` is that of `g`. -/
-theorem mfderiv_smoothedMax_eq_right (hδ : 0 < δ) (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+/-- For `δ > 0`, where `f x + δ ≤ g x` the derivative of the smoothed maximum of `f` and `g` is
+that of `g`. -/
+theorem mvfderiv_smoothedMax_eq_right (hδ : 0 < δ) (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     (hg : MDifferentiableAt I 𝓘(ℝ) g x) (h : f x + δ ≤ g x) :
-    mfderiv I 𝓘(ℝ) (fun y ↦ smoothedMax δ (f y) (g y)) x = mfderiv I 𝓘(ℝ) g x := by
-  obtain ⟨f', hf'⟩ : ∃ f' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) f x f' :=
-    ⟨_, hf.hasMFDerivAt⟩
-  obtain ⟨g', hg'⟩ : ∃ g' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) g x g' :=
-    ⟨_, hg.hasMFDerivAt⟩
-  rw [(hf'.smoothedMax hg' δ).mfderiv, hg'.mfderiv, smoothedSign_of_le_neg hδ (by linarith)]
+    mvfderiv I (fun y ↦ smoothedMax δ (f y) (g y)) x = mvfderiv I g x := by
+  rw [hf.mvfderiv_smoothedMax hg δ, smoothedSign_of_le_neg hδ (by linarith)]
   norm_num
-  -- The two sides differ only in the tangent space of `ℝ` that their types name.
-  rfl
 
 /-- **Critical points of a smoothed maximum.** Let `δ > 0` and `f`, `g` be differentiable at a
 critical point `x` of `y ↦ smoothedMax δ (f y) (g y)`. Then either `g x + δ ≤ f x` and `x` is a
@@ -164,28 +156,18 @@ theorem mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax (hδ : 0 < δ)
     (hf : MDifferentiableAt I 𝓘(ℝ) f x) (hg : MDifferentiableAt I 𝓘(ℝ) g x)
     (hx : x ∈ criticalPoints I fun y ↦ smoothedMax δ (f y) (g y)) :
     (x ∈ criticalPoints I f ∧ g x + δ ≤ f x) ∨ (x ∈ criticalPoints I g ∧ f x + δ ≤ g x) ∨
-      (|f x - g x| < δ ∧ ∃ μ : ℝ, 0 < μ ∧
-        (by exact mfderiv I 𝓘(ℝ) g x : TangentSpace I x →L[ℝ] ℝ) =
-          -μ • (by exact mfderiv I 𝓘(ℝ) f x)) := by
+      (|f x - g x| < δ ∧ ∃ μ : ℝ, 0 < μ ∧ mvfderiv I g x = -μ • mvfderiv I f x) := by
+  rw [mem_criticalPoints] at hx
   by_cases h₁ : g x + δ ≤ f x
-  · exact Or.inl ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2
-      ((mfderiv_smoothedMax_eq_left hδ hf hg h₁).symm.trans
-        (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx)), h₁⟩
+  · exact Or.inl ⟨mem_criticalPoints.2 ((mvfderiv_smoothedMax_eq_left hδ hf hg h₁).symm.trans hx),
+      h₁⟩
   by_cases h₂ : f x + δ ≤ g x
-  · exact Or.inr (Or.inl ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2
-      ((mfderiv_smoothedMax_eq_right hδ hf hg h₂).symm.trans
-        (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx)), h₂⟩)
+  · exact Or.inr (Or.inl ⟨mem_criticalPoints.2
+      ((mvfderiv_smoothedMax_eq_right hδ hf hg h₂).symm.trans hx), h₂⟩)
   have hfg : |f x - g x| < δ := abs_lt.2 ⟨by linarith, by linarith⟩
   have hs := abs_lt.1 (abs_smoothedSign_lt_one hfg)
-  obtain ⟨f', hf'⟩ : ∃ f' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) f x f' :=
-    ⟨_, hf.hasMFDerivAt⟩
-  obtain ⟨g', hg'⟩ : ∃ g' : TangentSpace I x →L[ℝ] ℝ, HasMFDerivAt I 𝓘(ℝ) g x g' :=
-    ⟨_, hg.hasMFDerivAt⟩
-  rw [hf'.mfderiv, hg'.mfderiv]
+  rw [hf.mvfderiv_smoothedMax hg δ] at hx
   set s := smoothedSign δ (f x - g x)
-  have hx : ((1 + s) / 2) • f' + (1 - (1 + s) / 2) • g' = (0 : TangentSpace I x →L[ℝ] ℝ) := by
-    rw [← (hf'.smoothedMax hg' δ).mfderiv]
-    exact mem_criticalPoints_iff_mfderiv_eq_zero.1 hx
   refine Or.inr (Or.inr ⟨hfg, (1 + s) / (1 - s), div_pos (by linarith) (by linarith), ?_⟩)
   ext v
   have hv := DFunLike.congr_fun hx v
