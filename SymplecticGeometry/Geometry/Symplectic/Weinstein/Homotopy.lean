@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Data.Set.Pairwise.Index
+import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.LocallyFinite
 
@@ -92,6 +93,9 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
   into one Weinstein homotopy, provided that the flow of `X` keeps each `K i` inside one of pairwise
   disjoint open sets `U i` for a unit of time. A fixed sequence of common regular values is
   its barrier.
+  `SymplecticGeometry.IsWeinsteinStructure.exists_isOpen_pairwise_disjoint_window` gives such
+  open sets around a set of critical points of `f₀`, inside windows of values that miss a given
+  sequence of regular values tending to infinity.
 * `SymplecticGeometry.AreWeinsteinHomotopic`: two Weinstein structures joined by a Weinstein
   homotopy, with `SymplecticGeometry.AreWeinsteinHomotopic.refl` and `.symm`, and
   `SymplecticGeometry.IsWeinsteinHomotopy.areWeinsteinHomotopic_trans`: the start of one Weinstein
@@ -832,6 +836,64 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
       (fun y hy ↦ (hoff t y hy).2) hx
   · rcases hcx : c x with _ | i <;> simp [hcx, hY, h]
   · rcases hcx : c x with _ | i <;> simp [hcx, hG, h]
+
+/-- **Disjoint windows around critical points.** Let `(ω₀, X₀, f₀)` be a Weinstein structure on
+a Hausdorff manifold, `b` a sequence of regular values of `f₀` tending to infinity, `ε > 0`, and
+`P` a set of critical points of `f₀` inside an open set `U`. Then there are widths `w i ∈ (0, ε]`
+and open sets `V i ∋ i`, for `i ∈ P`, pairwise disjoint and locally finite, such that `V i` lies
+in `U` and in the preimage under `f₀` of `(f₀ i - w i, f₀ i + w i)`, this interval contains no
+`b k`, and every integral curve of `X₀` that starts near `i` stays in `V i` for times in
+`[0, 1]`. -/
+theorem IsWeinsteinStructure.exists_isOpen_pairwise_disjoint_window
+    (hW : IsWeinsteinStructure ω₀ X₀ f₀) {b : ℕ → ℝ} (hb' : Tendsto b atTop atTop)
+    (hbf : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f₀ (b k)) {ε : ℝ} (hε : 0 < ε) {U : Set M}
+    (hU : IsOpen U) {P : Set M} (hPc : P ⊆ criticalPoints 𝓘(ℝ, E) f₀) (hPU : P ⊆ U) :
+    ∃ (w : P → ℝ) (V : P → Set M), (∀ i, IsOpen (V i)) ∧ Pairwise (Disjoint on V) ∧
+      LocallyFinite V ∧ (∀ i, (i : M) ∈ V i) ∧
+      (∀ i : P, V i ⊆ U ∩ f₀ ⁻¹' Ioo (f₀ i - w i) (f₀ i + w i)) ∧ (∀ i, 0 < w i ∧ w i ≤ ε) ∧
+      (∀ (i : P) k, b k ∉ Ioo (f₀ i - w i) (f₀ i + w i)) ∧
+      ∀ i, ∀ᶠ y in 𝓝 (i : M), ∀ γ : ℝ → M, IsMIntegralCurve γ X₀ → γ 0 = y →
+        ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ V i := by
+  have := hW.isProperMap.sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional 𝓘(ℝ, E)
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have hfc := hW.isGeneralizedMorse.contMDiff.continuous
+  -- The barrier has finitely many terms below each level, and none at a critical value, so a
+  -- window around the value at each point misses it.
+  have hbfin (c : ℝ) : (range b ∩ Iic c).Finite :=
+    ((eventually_cofinite.1 ((Nat.cofinite_eq_atTop ▸ hb').eventually_gt_atTop c)).image
+      b).subset fun _ ⟨⟨k, hk⟩, hc⟩ ↦ ⟨k, not_lt.2 (hk ▸ hc), hk⟩
+  have hwin (i : P) : ∃ w > 0, w ≤ ε ∧ ∀ k, b k ∉ Ioo (f₀ i - w) (f₀ i + w) := by
+    obtain ⟨δ, hδ, hδs⟩ := Metric.isOpen_iff.1 (hbfin (f₀ i + 1)).isClosed.isOpen_compl (f₀ i)
+      fun h ↦ by
+        obtain ⟨k, hk⟩ := h.1
+        exact isRegularValue_iff_notMem_image_criticalPoints.1 (hbf k)
+          ⟨i, hPc i.property, hk.symm⟩
+    have h₁ := min_le_left (min δ 1) ε
+    have h₂ := min_le_left δ 1
+    have h₃ := min_le_right δ 1
+    refine ⟨min (min δ 1) ε, lt_min (lt_min hδ one_pos) hε, min_le_right _ _,
+      fun k hk ↦ hδs ?_ ⟨⟨k, rfl⟩, mem_Iic.2 (by linarith [hk.2])⟩⟩
+    rw [Metric.mem_ball, Real.dist_eq, abs_sub_lt_iff]
+    constructor <;> linarith [hk.1, hk.2]
+  choose w hw hwε hbw using hwin
+  -- Pairwise disjoint, locally finite open sets around the points, inside `U` and the windows.
+  have hlf : LocallyFinite fun i : P ↦ ({(i : M)} : Set M) :=
+    hW.isGeneralizedMorse.locallyFinite_singleton_criticalPoints.comp_injective
+      (inclusion_injective hPc)
+  obtain ⟨O, hOo, hOp, hOd, -, hOlf⟩ := hlf.exists_isOpen_superset_pairwise_disjoint
+    (fun _ ↦ isClosed_singleton)
+    (fun i j hij ↦ disjoint_singleton.2 (Subtype.coe_injective.ne hij)) isClosed_empty
+    (fun _ ↦ disjoint_empty _)
+  set V : P → Set M := fun i ↦ (U ∩ f₀ ⁻¹' Ioo (f₀ i - w i) (f₀ i + w i)) ∩ O i
+  have hVo (i : P) : IsOpen (V i) := (hU.inter (isOpen_Ioo.preimage hfc)).inter (hOo i)
+  have hpV (i : P) : (i : M) ∈ V i := ⟨⟨hPU i.property, by simpa using hw i⟩, hOp i rfl⟩
+  refine ⟨w, V, hVo, fun i j hij ↦ (hOd hij).mono inter_subset_right inter_subset_right,
+    hOlf.subset fun i ↦ inter_subset_right, hpV, fun i ↦ inter_subset_left,
+    fun i ↦ ⟨hw i, hwε i⟩, hbw, fun i ↦ ?_⟩
+  -- Near each point, the integral curves of `X₀` stay in its open set for a unit of time.
+  exact eventually_forall_mem_of_eq_zero (hW.contMDiff_field.of_le (by simp))
+    (hW.isGradientLike.eq_zero_iff.2 (hPc i.property)) ((hVo i).mem_nhds (hpV i)) isCompact_Icc
 
 end Glue
 
