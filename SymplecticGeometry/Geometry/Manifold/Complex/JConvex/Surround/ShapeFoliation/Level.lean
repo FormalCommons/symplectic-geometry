@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.Deriv.Rectangle
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Prod
@@ -31,8 +31,8 @@ its form for families of curves `r = ρ ℓ R` over `R`.
   through `p`. It depends only on the germ of `φ` at `q` within the closed quadrant, where the
   shape map takes its values
   (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`), so it passes
-  from `L` to a blend `(1 - w) * H + w * L` when `H` agrees with `L` there
-  (`SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul`). The level
+  from `L` to a blend `z ↦ AffineMap.lineMap (H z) (L z) (w z)` when `H` agrees with `L` there
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin`). The level
   functions below have this property at the points they control, and so does `g t - s` where
   `1 < g' t + 2 min (g'' t, 0) t` (`SymplecticGeometry.isLeviPosShapeLevelAt_sub_fst`), with its
   differential in `SymplecticGeometry.hasFDerivAt_sub_fst`.
@@ -144,12 +144,12 @@ theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} 
   hφ.congr_of_eventuallyEq_nhdsWithin (h.filter_mono nhdsWithin_le_nhds)
 
 /-- If `H` agrees with `L` near `q` on the closed quadrant, Levi positivity of the levels over
-`q` passes from `L` to any blend `(1 - w) * H + w * L` of them, such as the blend by a cutoff
-`w = χ ∘ L` of `L`. -/
-theorem IsLeviPosShapeLevelAt.one_sub_mul_add_mul {H L : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+`q` passes from `L` to any blend `z ↦ lineMap (H z) (L z) (w z)` of them, such as the blend by a
+cutoff `w = χ ∘ L` of `L`. -/
+theorem IsLeviPosShapeLevelAt.lineMap_of_eventuallyEq_nhdsWithin {H L : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
     (hL : IsLeviPosShapeLevelAt L q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L) (w : ℝ × ℝ → ℝ) :
-    IsLeviPosShapeLevelAt (fun z ↦ (1 - w z) * H z + w z * L z) q :=
-  hL.congr_of_eventuallyEq_nhdsWithin (h.one_sub_mul_add_mul w)
+    IsLeviPosShapeLevelAt (fun z ↦ AffineMap.lineMap (H z) (L z) (w z)) q :=
+  hL.congr_of_eventuallyEq_nhdsWithin (h.lineMap_eventuallyEq_right w)
 
 /-- The differential of `g t - s` in the coordinates `(s, t)`. -/
 theorem hasFDerivAt_sub_fst {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
