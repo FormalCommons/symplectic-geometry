@@ -519,10 +519,14 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
   classical
   -- Step 1: the normal form, with `N = 8`.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ,
-      V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
-    h.exists_normalForm (N := 8) hφ hφs hι hιR hdim isOpen_univ (subset_univ _) hU
-      ((image_mono sphere_subset_closedBall).trans hιU) (by norm_num) hη
+  -- Any complex complement of the tangent image at the centre serves here.
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (Submodule.span ℂ
+    (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E))
+  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, -, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ, -,
+      hU'⟩ :=
+    h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
+  obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
+    hU' U hU ((image_mono sphere_subset_closedBall).trans hιU)
   have hsrc := hΦ.range_modelDisc_subset_source
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]

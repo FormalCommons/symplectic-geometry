@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 
 /-!
 # Weinstein cobordisms
@@ -46,6 +48,10 @@ level `f ⁻¹' {c}` with `a < c < b` (or there are none).
 * `SymplecticGeometry.isElementaryWeinsteinCobordism_norm_sq`: for the radial Weinstein structure
   on a symplectic vector space, such as `ℂⁿ`, every region between two nonzero levels of
   `‖x‖ ^ 2` is an elementary Weinstein cobordism.
+* `SymplecticGeometry.IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet`: if the Liouville
+  field of a second Weinstein structure agrees with that of the first on the stable set of `p`
+  for the first flow, and near `p`, then the two flows give `p` the same stable set. This is
+  `TauCeti.stableSet_globalFlow_eq_of_eqOn` for the two flows.
 
 ## Implementation notes
 
@@ -83,7 +89,7 @@ diffeomorphism preserves regular values
 public section
 
 open Set TauCeti TauCeti.Manifold
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -274,6 +280,27 @@ theorem pullback (hW : IsElementaryWeinsteinCobordism ω X f a b) {M' : Type*}
   exact hsub ⟨hx, hxab⟩
 
 end IsElementaryWeinsteinCobordism
+
+/-! ### Stable sets of two Weinstein structures -/
+
+section StableSet
+
+variable [T2Space M] {ω' : SmoothTwoForm 𝓘(ℝ, E) M} {X' : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+  {f' : M → ℝ}
+
+/-- **Stable sets of two Weinstein structures whose fields agree along one of them.** Let
+`(ω, X, f)` and `(ω', X', f')` be Weinstein structures on `M`. If `X' = X` at every point of the
+stable set of `p` under the flow of `X`, and near `p`, then the stable set of `p` under the flow
+of `X'` is that under the flow of `X`. -/
+theorem IsWeinsteinStructure.stableSet_eq_of_eqOn_stableSet (hW : IsWeinsteinStructure ω X f)
+    (hW' : IsWeinsteinStructure ω' X' f') {p : M} (hX : EqOn X' X (hW.flow.stableSet p))
+    (hXp : X' =ᶠ[𝓝 p] X) :
+    hW'.flow.stableSet p = hW.flow.stableSet p := by
+  rw [hW.flow_def] at hX ⊢
+  rw [hW'.flow_def]
+  exact stableSet_globalFlow_eq_of_eqOn _ _ _ _ hX hXp
+
+end StableSet
 
 /-! ### The radial example -/
 
