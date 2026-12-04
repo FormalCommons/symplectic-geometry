@@ -221,8 +221,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   set χ := extChartAt 𝓘(ℝ, E) p
   set u₀ := χ p
   have hu₀ : u₀ ∈ χ.target := mem_extChartAt_target p
-  have hχc : ContinuousAt χ.symm u₀ :=
-    (mdifferentiableAt_extChartAt_symm hu₀).continuousAt
+  have hχc : ContinuousAt χ.symm u₀ := continuousAt_extChartAt_symm p
   -- A compact ball around `u₀` in the chart target, over which the hypotheses hold.
   have hev : ∀ᶠ u in 𝓝 u₀, u ∈ χ.target ∧ MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D (χ.symm u) ∧
       0 ≤ ρ₀ (χ.symm u) ∧
