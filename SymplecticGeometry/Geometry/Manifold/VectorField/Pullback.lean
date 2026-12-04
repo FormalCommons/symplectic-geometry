@@ -63,6 +63,12 @@ pullback is the restriction of a vector field to `U`.
   extension by zero `TauCeti.extendSectionByZero` of a vector field on `U` gives back the field.
 * `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`: a curve in `U` is an integral curve
   of the restriction of `V` exactly when, read in `M`, it is an integral curve of `V`.
+* `VectorField.isMIntegralCurveOn_subtypeVal_comp_extendSectionByZero_iff` and
+  `VectorField.isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff`: the same for a field
+  `X` on `U` and its extension by zero.
+* `VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq`: a field on `U` that agrees with
+  a field `V` on `M` near a point of `U` has an extension by zero that agrees with `V` near that
+  point.
 
 The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback` and
 `TauCeti.IsLocalRiemannianIsometry.mfderiv_apply_mpullback`, which state it for a global
@@ -281,6 +287,16 @@ theorem mpullback_subtypeVal_extendSectionByZero {U : Opens M}
   funext x
   rw [mpullback_subtypeVal_apply, extendSectionByZero_tangentSpace_of_mem X x.property]
 
+/-- If a vector field `X` on an open set `U` agrees near a point `z` of `U` with a vector field
+`V` on `M`, then the extension by zero of `X` agrees with `V` near `z` in `M`. -/
+theorem extendSectionByZero_eventuallyEq_of_eventuallyEq {U : Opens M}
+    {X : Π x : U, TangentSpace I x} {V : Π x : M, TangentSpace I x} {z : U}
+    (h : X =ᶠ[𝓝 z] fun y ↦ (V y : TangentSpace I y)) :
+    TauCeti.extendSectionByZero (V := TangentSpace I) X =ᶠ[𝓝 (z : M)] V := by
+  filter_upwards [U.isOpen.isOpenMap_subtypeVal.image_mem_nhds h]
+  rintro _ ⟨w, hw, rfl⟩
+  exact (extendSectionByZero_tangentSpace_of_mem X w.property).trans hw
+
 end VectorField
 
 section Real
@@ -302,6 +318,23 @@ theorem isMIntegralCurveOn_mpullback_subtypeVal_iff {U : Opens M}
   exact (TauCeti.isLocalDiffeomorph_subtype_val (n := 1)).isMIntegralCurveOn_of_comp one_ne_zero
     (fun t _ ↦ mfderiv_subtypeVal_mpullback_subtypeVal V (γ t))
     (Topology.IsInducing.subtypeVal.continuousOn_iff.2 h.continuousOn) h
+
+/-- A curve `γ` in an open set `U` is an integral curve on `s` of a vector field `X` on `U`
+exactly when, read in `M`, it is an integral curve on `s` of the extension by zero of `X`. -/
+theorem isMIntegralCurveOn_subtypeVal_comp_extendSectionByZero_iff {U : Opens M}
+    {X : Π x : U, TangentSpace I x} {γ : ℝ → U} {s : Set ℝ} :
+    IsMIntegralCurveOn (Subtype.val ∘ γ) (TauCeti.extendSectionByZero (V := TangentSpace I) X) s ↔
+      IsMIntegralCurveOn γ X s := by
+  rw [← isMIntegralCurveOn_mpullback_subtypeVal_iff, mpullback_subtypeVal_extendSectionByZero]
+
+/-- A curve `γ` in an open set `U` is an integral curve of a vector field `X` on `U` exactly when,
+read in `M`, it is an integral curve of the extension by zero of `X`. -/
+theorem isMIntegralCurve_subtypeVal_comp_extendSectionByZero_iff {U : Opens M}
+    {X : Π x : U, TangentSpace I x} {γ : ℝ → U} :
+    IsMIntegralCurve (Subtype.val ∘ γ) (TauCeti.extendSectionByZero (V := TangentSpace I) X) ↔
+      IsMIntegralCurve γ X := by
+  simp only [isMIntegralCurve_iff_isMIntegralCurveOn,
+    isMIntegralCurveOn_subtypeVal_comp_extendSectionByZero_iff]
 
 end VectorField
 
