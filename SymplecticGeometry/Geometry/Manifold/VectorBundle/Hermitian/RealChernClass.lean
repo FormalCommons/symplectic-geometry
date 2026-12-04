@@ -31,7 +31,7 @@ covering `f` and commuting with the action of `Circle`, the map
 `SymplecticGeometry.Bundle.normalizedFrameMap f σ`, sending `q` to the `g`-unitary frame
 `normalizedFrame (σ q)` whose unit vector is `σ q / ‖σ q‖_g`, is a smooth map of circle bundles
 (`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`) over `f`
-(`SymplecticGeometry.Bundle.projContMDiffMap_comp_normalizedFrameMap`) that commutes with the
+(`SymplecticGeometry.Bundle.proj_comp_normalizedFrameMap`) that commutes with the
 action (`SymplecticGeometry.Bundle.normalizedFrameMap_op_smul`, with weight one). So the
 naturality of the real first Chern class, `SymplecticGeometry.realFirstChernClass_map`, applies.
 It is applied once, in
@@ -209,7 +209,9 @@ theorem realFirstChernClass_eq_map_of_equivariant {Q : B' → Type*}
   let : ContMDiffHermitianMetric IB ∞ F V := ⟨g, hI⟩
   exact realFirstChernClass_map hf (contMDiff_normalizedFrameMap hσ hσ₀)
     (normalizedFrameMap_op_smul (fun z ↦ z) hσ₀ hσz)
-    (projContMDiffMap_comp_normalizedFrameMap ∞ f σ)
+    (by
+      rw [ManifoldTotalSpace.coe_projContMDiffMap, ManifoldTotalSpace.coe_projContMDiffMap]
+      exact proj_comp_normalizedFrameMap f σ)
 
 open scoped ContMDiffHermitianMetric in
 /-- **A complex-linear isomorphism of Hermitian line bundles over a smooth map pulls back the real

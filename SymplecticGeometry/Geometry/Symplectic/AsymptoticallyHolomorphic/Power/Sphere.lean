@@ -82,7 +82,7 @@ Ceti's `AssociatedBundle.norm_mk`), it is the library's `Bundle.normalizedFrame`
 (`PowerBundle.unitFrameAt_eq_normalizedFrame`). This is the unit frame map
 `PowerBundle.unitFrame k : Q → S`, the map
 `Bundle.normalizedFrameMap id` of the family `q ↦ [q, 1]` over the identity of `B`, so that it lies
-over `B` (`PowerBundle.projContMDiffMap_comp_unitFrame`). It is smooth
+over `B` (`PowerBundle.proj_comp_unitFrame`). It is smooth
 (`PowerBundle.contMDiff_unitFrame`), by `Bundle.contMDiff_normalizedFrameMap` and the smoothness
 of `q ↦ [q, 1]` (`AssociatedBundle.contMDiff_chartedMk_left`). Since `[q · g, z] = g ^ k • [q, z]`
 (`PowerBundle.mk_op_smul`), it is equivariant with weight `k`, by
@@ -692,10 +692,9 @@ theorem proj_unitFrame (q : ManifoldTotalSpace Circle Q) :
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
 /-- **The unit frame map lies over the base**: it commutes with the projections to `B`. -/
-theorem projContMDiffMap_comp_unitFrame (n : ℕ∞ω) :
-    ManifoldTotalSpace.projContMDiffMap n Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1) ∘ unitFrame k =
-      ManifoldTotalSpace.projContMDiffMap n Circle Q IB (𝓡 1) :=
+theorem proj_comp_unitFrame :
+    ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ∘ unitFrame k =
+      ManifoldTotalSpace.proj Circle Q :=
   funext fun q ↦ by simp
 
 /-- **The unit frame map is equivariant with weight `k`**: `unitFrame k (q · g)` is
@@ -763,9 +762,8 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
     sphereConnectionFormAt α k (unitFrame k q)
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
       k * α.val q ![ξ] := by
-  set p := ⇑(ManifoldTotalSpace.projContMDiffMap ∞ Circle Q IB (𝓡 1))
-  set pS := fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
-    ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+  set p := ManifoldTotalSpace.proj Circle Q
+  set pS := ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
   have hσc : ContinuousOn (fun b ↦ TotalSpace.mk' Circle b (σ b)) U :=
     ManifoldTotalSpace.continuousOn_of_contMDiffOn_homeomorph hσ
   -- The local section `τ = unitFrameAt k ∘ σ` of the frame bundle, with unit vector `[σ, 1]`.
@@ -819,11 +817,11 @@ private theorem sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn
   have hpSd : MDifferentiableAt (IB.prod (𝓡 1)) IB pS (unitFrame k q) :=
     ((ManifoldTotalSpace.contMDiff_proj ∞ _ _ IB (𝓡 1)) _).mdifferentiableAt (by simp)
   rw [← mpullback_apply_one pS, ← mpullback_apply_one (unitFrame k), ← mpullback_comp_at hf hpSd,
-    show pS ∘ unitFrame k = p from projContMDiffMap_comp_unitFrame k ∞]
+    proj_comp_unitFrame k]
   -- The local form of `α` in `σ` is `θ^* dθ + π^* σ^* α`, and `(θ ^ k)^* dθ = k θ^* dθ`.
   rw [hW_def, mpullback_fun_zpow_circleAngularForm_apply hθd k,
     hα.apply_eq_mpullback_add_mpullback hU hσc hσ hqU, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+    ContinuousAlternatingMap.smul_apply, smul_eq_mul, ManifoldTotalSpace.coe_projContMDiffMap]
   ring
 
 /-- **The connection form of the frame bundle along the unit frame map**, at a point. For a
@@ -890,14 +888,12 @@ to `k` times that of the frame bundle. -/
 theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circle Q) :
     Function.Surjective (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q) := by
   intro ξ
-  set pS := ManifoldTotalSpace.projContMDiffMap ∞ Circle
-    (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1) with hpS
+  set pS := ManifoldTotalSpace.proj Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
   obtain ⟨v, hv⟩ := (ManifoldTotalSpace.isSubmersion_projContMDiffMap ∞ Circle Q IB
     (𝓡 1)).surjective_mfderiv (by simp) q (mfderiv (IB.prod (𝓡 1)) IB pS (unitFrame k q) ξ)
   have hdf := (contMDiff_unitFrame (Q := Q) (IB := IB) k).mdifferentiableAt (x := q) (by simp)
-  rw [← projContMDiffMap_comp_unitFrame k ∞,
-    mfderiv_comp_apply q (pS.contMDiff.mdifferentiableAt (by simp)) hdf, hpS,
-    ManifoldTotalSpace.coe_projContMDiffMap] at hv
+  rw [ManifoldTotalSpace.coe_projContMDiffMap, ← proj_comp_unitFrame k,
+    mfderiv_comp_apply q (ManifoldTotalSpace.mdifferentiableAt_proj _) hdf] at hv
   -- `ξ - df v` is vertical, so it is a multiple of the fundamental vector field.
   obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
     circleLieGenerator_ne_zero (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
