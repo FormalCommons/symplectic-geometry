@@ -80,9 +80,9 @@ from `0` forwards along itself, `f` still decreases strictly along the rays of t
 
 Suppose finally that every point of the stable set of `p` close enough to `p` lies in the core.
 A point `y ≠ p` of the stable set with `c ≤ f y` then flows forwards into the core, at a point
-`j v` with `v ≠ 0`, so it lies on the orbit of `j (ρ • ‖v‖⁻¹ • v)`. Its level is
+`j v` with `v ≠ 0`, so it lies on the orbit of `j (ρ • normalize v)`. Its level is
 `f p + (c - f p) * σ ^ 2` for a unique `0 < σ ≤ 1`, and the uniqueness of the crossing time makes
-`y` the value of the level parametrization at `σ • ‖v‖⁻¹ • v`. So the part of the stable set
+`y` the value of the level parametrization at `σ • normalize v`. So the part of the stable set
 on or above the level `c` is the image of the closed unit ball. Putting everything together
 gives `IsWeinsteinStructure.exists_isSmoothEmbedding_apply_eq_add_sub_mul_norm_sq`.
 
@@ -113,7 +113,7 @@ extended radially.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_injective`: it is injective when `j` is
   injective on `ball 0 r₀`.
 * `SymplecticGeometry.IsWeinsteinStructure.flow_apply_eq_levelDisc_of_apply_eq`: the point of
-  the orbit of `j (ρ • ‖x‖⁻¹ • x)` on the level of `x` is its value at `x`.
+  the orbit of `j (ρ • normalize x)` on the level of `x` is its value at `x`.
 * `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eq_apply_smul`,
   `SymplecticGeometry.IsWeinsteinStructure.levelDisc_eventuallyEq`: it is `j` along rays where the
   level is reached in the core, and `x ↦ j (√(f p - c) • x)` near `0`.
@@ -427,10 +427,10 @@ theorem levelDisc_injective (hjinj : InjOn j (ball 0 r₀)) :
 
 omit hj hjX hjf ha hρ hρr in
 /-- **The level parametrization from a crossing.** For `x ≠ 0`, a point of the orbit of
-`j (ρ • ‖x‖⁻¹ • x)` on the level `f p + (c - f p) * κ (‖x‖ ^ 2)` is `levelDisc x`. -/
+`j (ρ • normalize x)` on the level `f p + (c - f p) * κ (‖x‖ ^ 2)` is `levelDisc x`. -/
 theorem flow_apply_eq_levelDisc_of_apply_eq {x : F} (hx : x ≠ 0) {t : ℝ}
-    (ht : f (hW.flow t (j (ρ • ‖x‖⁻¹ • x))) = f p + (c - f p) * κ (‖x‖ ^ 2)) :
-    hW.flow t (j (ρ • ‖x‖⁻¹ • x)) = hW.levelDisc j ρ c κ x := by
+    (ht : f (hW.flow t (j (ρ • NormedSpace.normalize x))) = f p + (c - f p) * κ (‖x‖ ^ 2)) :
+    hW.flow t (j (ρ • NormedSpace.normalize x)) = hW.levelDisc j ρ c κ x := by
   subst hjp
   rw [hW.levelDisc_of_ne_zero hx, ← (hW.eq_levelCrossingTime_iff_of_mem_Ioo
     (subset_empty_iff.1 (hc ▸ inter_subset_inter_right _ (preimage_mono Ioo_subset_Ico_self)))
@@ -460,18 +460,18 @@ theorem stableSet_inter_preimage_Ici_eq_image_levelDisc_closedBall (hκ1 : EqOn 
       rintro rfl
       exact Flow.apply_ne_of_mem_stableSet hys hyp t (hjp ▸ hvt).symm
     have hvn : 0 < ‖v‖ := norm_pos_iff.2 hv0
-    set u := ‖v‖⁻¹ • v
-    have hu : ‖u‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv0
+    set u := NormedSpace.normalize v
+    have hu : ‖u‖ = 1 := NormedSpace.norm_normalize hv0
     -- The point `j v` lies on the orbit of `j (ρ • u)`.
     obtain ⟨s, hjv⟩ : ∃ s, hW.flow s (j (ρ • u)) = j v := by
-      have hw : ρ • u ∈ sphere (0 : F) ρ := smul_inv_norm_smul_mem_sphere hρ.le hv0
+      have hw : ρ • u ∈ sphere (0 : F) ρ := NormedSpace.smul_normalize_mem_sphere hρ.le hv0
       refine ⟨-Real.log (‖v‖ / ρ) / a, ?_⟩
       rw [hW.flow_def, globalFlow_neg_log_div_apply_eq_apply_smul
         (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hj hjX ha.ne'
         (sphere_subset_ball hρr hw) (div_pos hvn hρ)
         (by rw [mem_sphere_zero_iff_norm.1 hw, div_mul_cancel₀ _ hρ.ne']
             exact mem_ball_zero_iff.1 hv),
-        smul_smul, div_mul_cancel₀ _ hρ.ne', smul_inv_smul₀ (norm_ne_zero_iff.2 hv0)]
+        smul_smul, div_mul_cancel₀ _ hρ.ne', NormedSpace.norm_smul_normalize]
     have hy : y = hW.flow (-t + s) (j (ρ • u)) := by
       rw [Flow.map_add, hjv, hvt, Flow.map_neg_apply_map]
     -- The point of the ray of `u` at which the level parametrization reaches `f y`.
@@ -488,9 +488,9 @@ theorem stableSet_inter_preimage_Ici_eq_image_levelDisc_closedBall (hκ1 : EqOn 
       rw [hx, hκ1 (mem_Iic.2 (by nlinarith)), id, hσ2]
       field_simp
       ring
-    have hdir : ρ • ‖σ • u‖⁻¹ • σ • u = ρ • u := by
-      rw [hx, inv_smul_smul₀ hσ.ne']
-    have hyf : f (hW.flow (-t + s) (j (ρ • ‖σ • u‖⁻¹ • σ • u))) =
+    have hdir : ρ • NormedSpace.normalize (σ • u) = ρ • u := by
+      rw [NormedSpace.normalize_smul_of_pos hσ, NormedSpace.normalize_normalize]
+    have hyf : f (hW.flow (-t + s) (j (ρ • NormedSpace.normalize (σ • u)))) =
         f p + (c - f p) * κ (‖σ • u‖ ^ 2) := by rw [hdir, ← hy, hlev]
     rw [← hW.flow_apply_eq_levelDisc_of_apply_eq hjp hc hcp hκ hκ0 hκc hx0 hyf, hdir, ← hy]
   · rintro _ ⟨x, hx, rfl⟩
