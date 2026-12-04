@@ -72,6 +72,11 @@ In the namespace `TauCeti`:
   `dC_mapCoeff_ofReal` and Tau Ceti's `ddbarForm_apply_eq_inv_two_smul_mextDerivₗ_dC_apply`;
   hence `SmoothAlmostComplexStructure.coe_potentialForm_eq_inv_two_smul_ddbarForm`: the form of a
   potential `u` is `(1/2) • TauCeti.ddbarForm V u`.
+* `SmoothAlmostComplexStructure.mpullback_covectorComplexStructure_mextDerivₗ_ofFunction`: for a
+  holomorphic map `h` of complex manifolds and `φ = ψ ∘ h`, `h^* λ_ψ = λ_φ`, from
+  `mpullback_covectorComplexStructure`; and
+  `SmoothAlmostComplexStructure.mpullback_mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction`
+  for its exterior derivative, `h^* ω_ψ = ω_φ`.
 
 ## References
 
@@ -303,6 +308,48 @@ theorem SmoothAlmostComplexStructure.coe_potentialForm_eq_inv_two_smul_ddbarForm
   rw [potentialForm_def, SmoothForm.smul_toRoughForm,
     coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm f hf, smul_smul]
   norm_num
+
+section Pullback
+
+variable {V' : Type*} [NormedAddCommGroup V'] [NormedSpace ℂ V']
+  {N' : Type*} [TopologicalSpace N'] [ChartedSpace V' N'] [IsManifold 𝓘(ℂ, V') ∞ N']
+  {h : N → N'}
+
+namespace SmoothAlmostComplexStructure
+
+/-- **`λ_ψ` pulls back along holomorphic maps.** If `h : N → N'` is a smooth holomorphic map of
+complex manifolds and `φ = ψ ∘ h`, then `h^* λ_ψ = λ_φ`, where `λ_ψ = -dψ ∘ J`. -/
+theorem mpullback_covectorComplexStructure_mextDerivₗ_ofFunction
+    (hh : ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V') ∞ h) (hhol : MDifferentiable 𝓘(ℂ, V) 𝓘(ℂ, V') h)
+    {φ : C^∞⟮𝓘(ℝ, V), N; ℝ⟯} {ψ : C^∞⟮𝓘(ℝ, V'), N'; ℝ⟯} (hφ : ⇑φ = ψ ∘ h) :
+    SmoothForm.mpullback h hh ((ofComplexManifold V' N').covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, V') 0 (SmoothForm.ofFunction ψ))) =
+      (ofComplexManifold V N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, V) 0 (SmoothForm.ofFunction φ)) := by
+  -- `h^* ψ = φ` as `0`-forms, so `h^* dψ = dφ`.
+  have hψφ : SmoothForm.mpullback h hh (SmoothForm.ofFunction ψ) = SmoothForm.ofFunction φ := by
+    ext1
+    simp [TauCeti.mpullback_ofFunction, hφ]
+  rw [mpullback_covectorComplexStructure hh
+      (isPseudoholomorphic_ofComplexManifold_iff.2 hhol),
+    ← SmoothForm.mextDerivₗ_mpullback, hψφ]
+
+/-- **`ω_ψ` pulls back along holomorphic maps.** If `h : N → N'` is a smooth holomorphic map of
+complex manifolds and `φ = ψ ∘ h`, then `h^* ω_ψ = ω_φ`, where `ω_ψ = d(-dψ ∘ J)`. -/
+theorem mpullback_mextDerivₗ_covectorComplexStructure_mextDerivₗ_ofFunction
+    (hh : ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V') ∞ h) (hhol : MDifferentiable 𝓘(ℂ, V) 𝓘(ℂ, V') h)
+    {φ : C^∞⟮𝓘(ℝ, V), N; ℝ⟯} {ψ : C^∞⟮𝓘(ℝ, V'), N'; ℝ⟯} (hφ : ⇑φ = ψ ∘ h) :
+    SmoothForm.mpullback h hh (mextDerivₗ 𝓘(ℝ, V') 1
+        ((ofComplexManifold V' N').covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, V') 0 (SmoothForm.ofFunction ψ)))) =
+      mextDerivₗ 𝓘(ℝ, V) 1 ((ofComplexManifold V N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, V) 0 (SmoothForm.ofFunction φ))) := by
+  rw [← SmoothForm.mextDerivₗ_mpullback,
+    mpullback_covectorComplexStructure_mextDerivₗ_ofFunction hh hhol hφ]
+
+end SmoothAlmostComplexStructure
+
+end Pullback
 
 end ComplexManifold
 
