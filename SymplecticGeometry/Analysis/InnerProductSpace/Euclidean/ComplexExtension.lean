@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
 import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 
 /-!
 # The complex-linear extension of a real map from `ℝⁿ`
@@ -48,9 +49,9 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
 * `ContinuousLinearMap.complexExtensionOf_apply_I_smul`: for `J² = -1`, the extension along `J`
   takes multiplication by `i` to `J`.
 * `ContinuousLinearMap.complexExtensionOf_injective`: the extension along `J` of a map `f` with
-  `J ∘ f` injective and image totally real for `J` is injective. Its proof reads
-  the extension as the doubled frame `(f, J ∘ f)`
-  (`ContinuousLinearMap.complexExtensionOf_eq_coprod_comp`).
+  `J ∘ f` injective and image totally real for `J` is injective. Its proof reads the extension
+  as the doubled frame `(f, J ∘ f)` (`ContinuousLinearMap.complexExtensionOf_eq_coprod_comp`),
+  which is injective by `TauCeti.IsTotallyReal.injective_coprod`.
 * `ContinuousMultilinearMap.eq_zero_of_map_update_I_smul`: a real-multilinear map on `ℂⁿ` that
   commutes with multiplication by `i` in each argument and vanishes on tuples of real points is
   zero.
@@ -246,14 +247,11 @@ theorem complexExtensionOf_injective {J : W →L[ℝ] W} {f : EuclideanSpace ℝ
     (hJf : Function.Injective (J.comp f))
     (hfR : IsTotallyReal J.toLinearMap (LinearMap.range f.toLinearMap)) :
     Function.Injective (complexExtensionOf ι J f) := by
-  rw [complexExtensionOf_eq_coprod_comp, coe_comp]
-  refine Function.Injective.comp ?_ (complexEuclideanEquivRealProd ι).injective
-  -- The doubled frame is injective: its two halves are, and their ranges are disjoint.
-  have hker := ker_coprod_of_disjoint_range (f₁ := f) (f₂ := J.comp f)
-    (by simpa [LinearMap.range_comp] using hfR.disjoint)
-  rw [LinearMap.ker_eq_bot.2 (hJf.of_comp (f := J)), LinearMap.ker_eq_bot.2 hJf, Submodule.prod_bot]
-    at hker
-  exact LinearMap.ker_eq_bot.1 hker
+  have h : ⇑(f.coprod (J.comp f)) = f.toLinearMap.coprod (J.toLinearMap ∘ₗ f.toLinearMap) := by
+    ext p
+    simp
+  rw [complexExtensionOf_eq_coprod_comp, coe_comp, h]
+  exact (hfR.injective_coprod hJf).comp (complexEuclideanEquivRealProd ι).injective
 
 /-- The complex-linear extension of `f` commutes with multiplication by `i`. -/
 theorem complexExtension_apply_I_smul (f : EuclideanSpace ℝ ι →L[ℝ] F)
