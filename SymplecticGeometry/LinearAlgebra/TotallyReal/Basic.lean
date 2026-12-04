@@ -25,6 +25,9 @@ Hessian degenerates along a totally real subspace.
 * `TauCeti.IsTotallyReal.add_pos_of_forall_notMem_pos`: the positivity statement above. The form
   `B` is nonnegative everywhere by `ContinuousLinearMap.nonneg_of_forall_notMem_nonneg`, and by
   the previous lemma at most one of `v` and `J v` lies in `L`.
+* `LinearEquiv.isTotallyReal_map_iff`: a linear equivalence `e` with `K ∘ e = e ∘ J` carries the
+  submodules totally real for `J` exactly onto those totally real for `K`. It is the counterpart
+  for total reality of Tau Ceti's `LinearEquiv.isMaximalTotallyReal_map_iff`.
 
 ## References
 
@@ -49,6 +52,15 @@ variable {R E : Type*} [Semiring R] [AddCommMonoid E] [Module R E] {J : E →ₗ
 theorem apply_eq_zero_of_mem_of_apply_mem (hL : IsTotallyReal J L) {v : E} (hv : v ∈ L)
     (hJv : J v ∈ L) : J v = 0 :=
   Submodule.disjoint_def.1 hL.disjoint _ hJv ⟨v, hv, rfl⟩
+
+/-- A linear equivalence `e` with `K ∘ e = e ∘ J` identifies the submodules that are totally real
+for `J` with those that are totally real for `K`: `L` is totally real for `J` exactly when its
+image under `e` is totally real for `K`. -/
+theorem _root_.LinearEquiv.isTotallyReal_map_iff {F : Type*} [AddCommMonoid F] [Module R F]
+    {K : F →ₗ[R] F} (e : E ≃ₗ[R] F) (he : K ∘ₗ e.toLinearMap = e.toLinearMap ∘ₗ J) :
+    IsTotallyReal K (L.map e.toLinearMap) ↔ IsTotallyReal J L := by
+  rw [isTotallyReal_iff, isTotallyReal_iff, ← Submodule.map_comp, he, Submodule.map_comp]
+  exact disjoint_map_orderIso_iff (Submodule.orderIsoMapComap e)
 
 end Semiring
 
