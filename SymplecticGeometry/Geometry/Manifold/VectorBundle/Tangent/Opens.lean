@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 public import TauCeti.Topology.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!

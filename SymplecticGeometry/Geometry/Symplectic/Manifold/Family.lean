@@ -13,7 +13,6 @@ import Mathlib.Topology.Compactness.Compact
 import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!

@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Reindex
 import TauCeti.Geometry.Diffeomorphism.Composition
 import TauCeti.Geometry.Diffeomorphism.Evaluation
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
-import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
