@@ -9,6 +9,10 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Topology.MetricSpace.Thickening
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import Mathlib.Topology.UniformSpace.HeineCantor
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -40,6 +44,19 @@ neighbourhood of a compact set `B` is injective on `B` and has maximal totally r
 images for a field of linear maps `J` that is continuous at the real points of `B` and for which
 those real points are maximal totally real; how close depends only on `J` and `B`.
 
+Finally, it gives the structure that a chart carries over from its model. Let `G` be a partial
+diffeomorphism from `V × V`, with its standard structure `(v, w) ↦ (-w, v)` (Tau Ceti's
+`AlmostComplexStructure.product`), into `W`, and let `S` be a nonempty open set of `W` with a
+structure `J₁`. Read with values in `S`, as the inverse `(G.symm.subtypeRestr S hS).symm` of Tau
+Ceti's restriction `PartialDiffeomorph.subtypeRestr` of `G⁻¹` to `S`, `G` pushes the standard
+structure forward to Tau Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`, defined on all
+of `S`. On the points of `S` in the target of `G` this field is smooth (Tau Ceti's
+`PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`) and integrable
+(`PartialDiffeomorph.exists_isIntegrable_eq_pushforwardEndomorphism`). It is `J₁` at
+the image of each point at which the differential of `G` is complex linear for `J₁` (Tau Ceti's
+`PartialDiffeomorph.eq_pushforwardEndomorphism_of_mfderiv_apply`, with the differential of the
+restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM`: maps
@@ -47,6 +64,12 @@ those real points are maximal totally real; how close depends only on `J` and `B
   injectivity is `SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`, the total
   reality Tau Ceti's `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn`, which
   perturbs the subspace and the linear structure together.
+* `SymplecticGeometry.contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product` and
+  `SymplecticGeometry.exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product`:
+  the pushforward of the standard structure by `G`, on `S`, is smooth and integrable on the
+  target of `G`.
+* `SymplecticGeometry.pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv`: it is
+  `J₁` where `G` is holomorphic for `J₁`.
 
 ## References
 
@@ -108,6 +131,95 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
       refine hJη ?_ (mem_image_of_mem A hx)
       rw [dist_eq_norm, norm_sub_rev]
       exact (hρB x hx).trans_le ((min_le_right _ _).trans (min_le_left _ _))
+
+/-! ### The pushforward of the standard structure by a chart into an open set -/
+
+section Pushforward
+
+open scoped Manifold ContDiff
+open Bundle TopologicalSpace
+
+variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  (G : PartialDiffeomorph 𝓘(ℝ, V × V) 𝓘(ℝ, W) (V × V) W ∞) (S : Opens W) (hS : Nonempty S)
+
+/-- **The pushforward of the standard structure is smooth where it is meaningful.** Read with
+values in an open set `S`, as the inverse of the restriction of `G⁻¹` to `S`, a partial
+diffeomorphism `G` from `V × V` pushes the standard structure `(v, w) ↦ (-w, v)` forward to a
+field on all of `S` that is smooth, as a section of the tangent endomorphism bundle of `S`, on the
+points of `S` in the target of `G`. -/
+theorem contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product :
+    ContMDiffOn 𝓘(ℝ, W) (𝓘(ℝ, W).prod 𝓘(ℝ, W →L[ℝ] W)) ∞
+      (fun y : S ↦ TotalSpace.mk' (W →L[ℝ] W)
+        (E := fun y : S ↦ TangentSpace 𝓘(ℝ, W) y →L[ℝ] TangentSpace 𝓘(ℝ, W) y) y
+        ((G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+          (AlmostComplexStructure.product V).constSmooth y))
+      (Subtype.val ⁻¹' G.target) := by
+  have h : (G.symm.subtypeRestr S hS).symm.target = Subtype.val ⁻¹' G.target := by simp
+  rw [← h]
+  exact (G.symm.subtypeRestr S hS).symm.contMDiffOn_pushforwardEndomorphism _
+
+/-- **The pushforward of the standard structure is integrable on the target.** On the open set of
+the points of `S` in the target of `G`, the field that `G` pushes forward from the standard
+structure `(v, w) ↦ (-w, v)` of `V × V` is, read on the tangent spaces of that open set, an
+integrable smooth almost complex structure. -/
+theorem exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product :
+    ∃ K : SmoothAlmostComplexStructure 𝓘(ℝ, W)
+        (Opens.mk (G.symm.subtypeRestr S hS).symm.target
+          (G.symm.subtypeRestr S hS).symm.open_target),
+      K.IsIntegrable ∧ ∀ x v, K x v = (Manifold.tangentSpaceOpenEquiv (I := 𝓘(ℝ, W)) x).symm
+        ((G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+          (AlmostComplexStructure.product V).constSmooth x
+          (Manifold.tangentSpaceOpenEquiv (I := 𝓘(ℝ, W)) x v)) :=
+  (G.symm.subtypeRestr S hS).symm.exists_isIntegrable_eq_pushforwardEndomorphism
+    (AlmostComplexStructure.isIntegrable_constSmooth _)
+
+omit [FiniteDimensional ℝ W] in
+/-- **The pushforward of the standard structure agrees with `J₁` where `G` is holomorphic.** Let
+`J₁` be a smooth almost complex structure on an open set `S` of `W`, given by a field `J` of
+linear maps of `W`, and let `p` be a point of the source of `G` with `G p ∈ S` at which the
+differential of `G` carries the standard structure `(v, w) ↦ (-w, v)` of `V × V` to `J (G p)`.
+Then the field that `G`, read with values in `S`, pushes forward from the standard structure is
+`J₁` at `G p`. -/
+theorem pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv
+    {J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, W) S} {J : W → W →L[ℝ] W}
+    (hJ : ∀ (y : S) (v : W), J₁ y v = J y v) {p : V × V} (hp : p ∈ G.source) (hpS : G p ∈ S)
+    (hG : ∀ v w, fderiv ℝ G p (-w, v) = J (G p) (fderiv ℝ G p (v, w))) (v : W) :
+    (G.symm.subtypeRestr S hS).symm.pushforwardEndomorphism
+        (AlmostComplexStructure.product V).constSmooth ⟨G p, hpS⟩ v = J₁ ⟨G p, hpS⟩ v := by
+  set Φ := (G.symm.subtypeRestr S hS).symm
+  have hsrc : p ∈ Φ.source := by simpa [Φ] using ⟨hp, hpS⟩
+  have htgt : p ∈ (G.symm.toOpenPartialHomeomorph.subtypeRestr hS).target := by
+    rw [← PartialDiffeomorph.subtypeRestr_toOpenPartialHomeomorph,
+      PartialDiffeomorph.toOpenPartialHomeomorph_target, PartialDiffeomorph.subtypeRestr_target]
+    simpa using ⟨hp, hpS⟩
+  have hpt : Φ p = ⟨G p, hpS⟩ :=
+    Subtype.ext ((G.symm.coe_subtypeRestr_symm_apply S hS (by simpa using ⟨hp, hpS⟩)).trans
+      (by simp))
+  have hmf (u : TangentSpace 𝓘(ℝ, V × V) p) :
+      mfderiv 𝓘(ℝ, V × V) 𝓘(ℝ, W) Φ p u = fderiv ℝ G p u := by
+    have h := G.symm.toOpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply
+      (I := 𝓘(ℝ, W)) (J := 𝓘(ℝ, V × V)) hS htgt u
+    have hGG : (G.symm.toOpenPartialHomeomorph.symm : V × V → W) = G := by simp
+    rw [← PartialDiffeomorph.subtypeRestr_toOpenPartialHomeomorph, hGG] at h
+    exact h.trans ((mvfderiv_apply_eq_mfderiv_apply (F := W) _ _ _).symm.trans
+      (mvfderiv_eq_fderiv_apply _ _ _))
+  have hint (u : V × V) : J₁ (Φ p) (fderiv ℝ G p u) =
+      fderiv ℝ G p (AlmostComplexStructure.product V u) := by
+    rw [AlmostComplexStructure.product_apply, hG, hJ, hpt]
+  have key := Φ.eq_pushforwardEndomorphism_of_mfderiv_apply
+    (AlmostComplexStructure.product V).constSmooth hsrc (A := J₁.toEndomorphism _) fun u ↦ by
+      rw [hmf, hmf]
+      exact (hint u).trans
+        (congrArg (fderiv ℝ G p) (AlmostComplexStructure.constSmooth_apply _ p u).symm)
+  -- Move from the point `Φ p` of `S` to `⟨G p, hpS⟩`.
+  have hmove : ∀ y : S, y = Φ p →
+      Φ.pushforwardEndomorphism (AlmostComplexStructure.product V).constSmooth y v = J₁ y v := by
+    rintro y rfl
+    exact (congrArg (fun A : W →L[ℝ] W ↦ A v) key).symm
+  exact hmove _ hpt.symm
+
+end Pushforward
 
 end SymplecticGeometry
 

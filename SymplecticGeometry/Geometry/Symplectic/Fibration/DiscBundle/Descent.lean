@@ -90,7 +90,7 @@ theorem exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
     rw [mem_nhdsSet_iff_forall]
     rintro _ ⟨b, rfl⟩
     have hb := Ψ.open_source.mem_nhds (hΨ b)
-    exact Filter.inter_mem hb <| Ψ.contMDiffOn.continuousOn.continuousAt hb
+    exact Filter.inter_mem hb <| (Ψ.mdifferentiableAt (by simp) (hΨ b)).continuousAt
       (mem_nhdsSet_iff_forall.1 hU _ ⟨b, rfl⟩)
   obtain ⟨δ, hδ, h⟩ := exists_pos_discBundlePolar_mem_of_mem_nhdsSet hU'
   exact ⟨δ, hδ, fun p hp ↦ ⟨(h p hp).1, (h p hp).2.1, (h p hp).2.2⟩⟩

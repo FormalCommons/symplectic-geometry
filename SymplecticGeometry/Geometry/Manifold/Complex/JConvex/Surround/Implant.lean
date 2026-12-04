@@ -47,7 +47,9 @@ with `O = Φ.target` and with `V₀` as the open set that contains the change. I
 smooth on `Φ.target` and equal to `θ` near every point off a set inside `Φ.target`, hence smooth
 on `M`.
 
-The file then assembles Step 5. After the normal form (`exists_normalForm`, with `N = 8`) and
+The file then assembles Step 5. The normal form (`exists_normalForm`, with `N = 8`) gives `σ` and
+the chart `Φ`, whose differential at `0` maps `0 × ℂᵐ` into a given complex complement `C` of the
+tangent image, before the open set `U` is given; the later steps use `U`. After the normal form and
 `θ'`, `exists_modelSurround_comp_modelChart_symm` gives the function `Ψ` inside the bent
 hypersurface on a handle `H γ = {t ≤ γ², s ≤ (1 + γ)²}`, read through `Φ`. The widths are chosen
 with the lemmas of `Surround/Shape/Handle.lean`: a shell around the sphere inside the set where
@@ -202,14 +204,17 @@ namespace IsJOrthogonallyAttached
 /-- **The model handle joined to the normal form near the attaching sphere.** Let `φ : M → ℝ` be
 smooth on a Hausdorff complex manifold modelled on `E` with `dim_ℂ E = k + m`, strictly
 plurisubharmonic on `{φ ≤ 0}` and with `0` a regular value, and let `ι : ℝᵏ → M` be a smooth
-embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`, with
-`ι '' closedBall 0 1` inside an open set `U`. Write `(s, t) = shape p`,
-`H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`, and let `0 < η`.
-Then there are
+embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`. Let `C` be a
+complex complement of the complex span of the tangent image of `ι` at `0`. Write
+`(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`,
+and let `0 < η`. Then there are
 * a smooth `τ : ℝᵏ → ℝ`, positive and equal to `1` near `0`, and the diffeomorphism
   `σ x = τ x • x` of `ℝᵏ`, fixing the sphere and preserving the open unit ball, with
   `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`;
-* a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`, holomorphic to order `8` along the core;
+* a chart `Φ` with `Φ ∘ modelDisc k m = ι ∘ σ`, holomorphic to order `8` along the core, whose
+  differential at `0` maps `0 × ℂᵐ` into `C`;
+
+and then, for every open `U` containing `ι '' closedBall 0 1`,
 * open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ Φ.target`, and a smooth `θ`
   equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`, between
   `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}`, without
@@ -220,10 +225,12 @@ Then there are
   point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, strictly plurisubharmonic
   without critical points on `W₁`, and whose differential read through `Φ` is at every point of
   `Φ.source` a convex combination of those of `θ ∘ Φ` and `Ψst` up to `η ‖d(θ ∘ Φ)‖`;
-* `0 < γ < γ' < 1` with `H γ' ⊆ Φ.source` and `Φ '' H γ' ⊆ U`, and smooth `Ψ` and `g` as
-  `exists_modelSurround_comp_modelChart_symm` gives them for `Φ` and `γ`: `Ψ = Ψst` off `H γ`
-  where `s ≤ 4`, every critical point of `Ψ` in `H γ ∩ {Ψ ≤ -1}` is `0`, and `Ψ = e ∘ Ψst`
-  near the core where `s ≤ 4`, for a smooth `e` with `e' > 0`;
+* `0 < γ < γ' < 1` with `H γ` and `H γ'` inside `Φ.source` and their images under `Φ` inside
+  `U`, and smooth `Ψ` and `g` as `exists_modelSurround_comp_modelChart_symm` gives them for
+  `Φ` and `γ`: `Ψ = Ψst` off `H γ` where `s ≤ 4`, every critical point of `Ψ` in
+  `H γ ∩ {Ψ ≤ -1}` is `0`, the derivative of `Ψ` at `p` is `≤ 0` on the real part
+  `X p = modelDisc k m (modelDiscProj k m p)` of `p` and `> 0` on `p - X p` where `s ≤ 1` and
+  `t > 0`, and `Ψ = e ∘ Ψst` near the core where `s ≤ 4`, for a smooth `e` with `e' > 0`;
 * a smooth `f : M → ℝ` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
   `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal, for some `c > 0`, near every point of `{f < c}` to
   `θ'` or, at the points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, whose critical points in
@@ -238,8 +245,10 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     (hι : IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ ι)
     (hιR : ∀ x, IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι x)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι x).toLinearMap))
-    (hdim : Module.finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι)
-    {U : Set M} (hU : IsOpen U) (hιU : ι '' closedBall 0 1 ⊆ U) {η : ℝ} (hη : 0 < η) :
+    (hdim : Module.finrank ℂ E = k + m) (h : IsJOrthogonallyAttached E φ ι) {C : Submodule ℂ E}
+    (hC : IsCompl (Submodule.span ℂ
+      (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)) C)
+    {η : ℝ} (hη : 0 < η) :
     ∃ (τ : EuclideanSpace ℝ (Fin k) → ℝ)
       (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
         𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k))
@@ -250,6 +259,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       IsJOrthogonallyAttached E φ (ι ∘ σ) ∧
       (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
       IsHolomorphicToOrderAlongCore 8 Φ ∧
+      (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
+        (0, w) ∈ C) ∧
+      ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
       ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
         W₀ ⊆ U ∩ Φ.target ∧
       ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V₀ ∧
@@ -276,12 +288,17 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       ∃ γ ∈ Ioo (0 : ℝ) 1, ∃ γ' ∈ Ioo γ 1,
         {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ Φ.source ∧
         Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ U ∧
+        {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+        Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ U ∧
       ∃ (Ψ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ) (g : ℝ → ℝ),
         ContDiff ℝ ∞ Ψ ∧ ContDiff ℝ ∞ g ∧
         (∀ p, (shape p).1 ≤ 4 → γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1 →
           Ψ p = modelHandle k m 1 64 p) ∧
         (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
           fderiv ℝ Ψ p = 0 → p = 0) ∧
+        (∀ p, fderiv ℝ Ψ p (modelDisc k m (modelDiscProj k m p)) ≤ 0) ∧
+        (∀ p, (shape p).1 ≤ 1 → 0 < (shape p).2 →
+          0 < fderiv ℝ Ψ p (p - modelDisc k m (modelDiscProj k m p))) ∧
         (∃ e : ℝ → ℝ, ContDiff ℝ ∞ e ∧ (∀ y, 0 < deriv e y) ∧ ∃ t₀ > 0, ∀ p,
           (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p)) ∧
       ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧
@@ -299,14 +316,17 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContDiff ℝ ∞ hh ∧
         ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
   classical
-  -- Step 1: the normal form, with `N = 8`.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ,
-      V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
-    h.exists_normalForm (N := 8) hφ hφs hι hιR hdim isOpen_univ (subset_univ _) hU
-      ((image_mono sphere_subset_closedBall).trans hιU) (by norm_num) hη
-  have hsrc := hΦ.range_modelDisc_subset_source
+  -- Step 1: the normal form, with `N = 8`. The radial reparametrization, the frame and the chart
+  -- come before `U`, which only the later steps use.
+  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, -, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ, hΦC,
+      hU'⟩ :=
+    h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
   have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
     rw [hσ, hτ1 x hx, one_smul]
+  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC, fun U hU hιU ↦ ?_⟩
+  obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
+    hU' U hU ((image_mono sphere_subset_closedBall).trans hιU)
+  have hsrc := hΦ.range_modelDisc_subset_source
   have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
     σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hball)
       fun x hx ↦ hσs x (by simpa using hx)
@@ -368,11 +388,12 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   set γ := γ' / 4 with hγdef
   have hγ0 : 0 < γ := by positivity
   have hγγ' : γ < γ' := by linarith
-  obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨcrit, hΨdisc, -, -, he⟩ :=
+  have hγU : Hs γ ⊆ Φ.source ∩ Φ ⁻¹' U := (hHmono hγ0.le hγγ'.le).trans hγ'U
+  obtain ⟨-, Ψ, g, hΨ, hg, hg1, hg2, hpsh, hΨst, hΨcrit, hΨdisc, hΨX, hΨY, he⟩ :=
     hmodel γ ⟨hγ0, by linarith [hε.2]⟩
   have hsymm {p} (hp : p ∈ Φ.source) : Tendsto Φ.symm (𝓝 (Φ p)) (𝓝 p) := by
     simpa only [ContinuousAt, hleft hp] using
-      Φ.symm.contMDiffOn.continuousOn.continuousAt (Φ.open_target.mem_nhds (Φ.map_source hp))
+      (Φ.symm.contMDiffAt (Φ.map_source hp)).continuousAt
   -- Step 7: the cutoff `β`, equal to `1` near `H γ` and supported in the open handle of
   -- width `γ'`.
   have hshape := continuous_shape (k := k) (m := m)
@@ -418,7 +439,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
       exact Φ.map_source (hγ'U (hγ₄ hp)).1
   -- On a neighbourhood of `Φ '' H γ`, `f` is `(1 + Ψ) ∘ Φ.symm`.
   have hfΨ (p) (hp : p ∈ Hs γ) : f =ᶠ[𝓝 (Φ p)] Ψ₁ := by
-    have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+    have hpsrc : p ∈ Φ.source := (hγU hp).1
     filter_upwards [Φ.open_target.mem_nhds (Φ.map_source hpsrc), hsymm hpsrc (hβ1 p hp)]
       with y hyt (hy : β (Φ.symm y) = 1)
     simp only [hfdef, hyt, ↓reduceIte, hy, one_mul, add_sub_cancel]
@@ -515,7 +536,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (hθ'x.trans (hθ'θ x hxW₁)).trans (hθφ x hxW₀)⟩
     · -- On the handle, the only critical point of `Ψ` in `{Ψ ≤ -1}` is `0`.
       left
-      have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+      have hpsrc : p ∈ Φ.source := (hγU hp).1
       have hΨp : Ψ p ≤ -1 := by
         have := hΨx.eq_of_nhds ▸ hx
         simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
@@ -556,11 +577,11 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   have hderiv2 (y) : iteratedDeriv 2 hh y = iteratedDeriv 2 g (y - 1) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv, deriv_comp_sub_const, iteratedDeriv_succ,
       iteratedDeriv_one]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, V₀, W₀, hV₀, hW₀, hsV₀,
-    hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, hθη, V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ',
-    hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η,
+  refine ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, hθη,
+    V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η,
     γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
-    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, he, f, hfsm, ?_, ?_,
+    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, fun p hp ↦ (hγU hp).1,
+    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγU hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, hΨX, hΨY, he, f, hfsm, ?_, ?_,
     ⟨c, hc, hcasesc⟩, hcrit, ?_, hfdisc, hh, fun _ ↦ rfl, by simp [hhdef],
     fun y ↦ by rw [hderiv]; exact hg1 _,
     fun y ↦ by rw [hderiv2]; exact hg2 _, hhd, ?_⟩
@@ -589,7 +610,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (hhd.contDiffAt.of_le (by simp)) ((hθ' x).of_le (by simp))
         (hθ'x.eq_of_nhds ▸ hhx) (hθ'x.eq_of_nhds ▸ hhx2))
       exact this.congr_of_eventuallyEq (hθ'x.fun_comp hh)
-    · have hpsrc : p ∈ Φ.source := (hγ'U (hHmono hγ0.le hγγ'.le hp)).1
+    · have hpsrc : p ∈ Φ.source := (hγU hp).1
       have hΨp : Ψ p ≤ -1 := by
         have := hΨx.eq_of_nhds ▸ hx
         simp only [Ψ₁, Function.comp_apply, hleft hpsrc] at this
