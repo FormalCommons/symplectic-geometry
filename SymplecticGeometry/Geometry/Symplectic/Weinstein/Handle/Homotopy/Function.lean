@@ -570,7 +570,7 @@ theorem isWeinsteinHomotopy_comp (hW : IsWeinsteinStructure ω X f)
   -- `κ` is the identity from `b` on, so it tends to infinity, and the homotopy is that of
   -- `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`.
   have hκt : Tendsto κ atTop atTop :=
-    tendsto_id.congr' (eventuallyEq_of_mem (Ici_mem_atTop b) fun y hy ↦ (hκb hy).symm)
+    tendsto_id.congr' (hκb.eventuallyEq_of_mem (Ici_mem_atTop b)).symm
   refine ⟨(hW.isWeinsteinHomotopy_comp_of_tendsto hκ hκ' hκt).1, fun s x hx ↦ hid s hx,
     fun c hc hcab s ↦ ?_⟩
   · -- `F s = h s ∘ f` with `h s` injective, and `h s` fixes `c`.
@@ -616,7 +616,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
     Real.exists_contDiff_strictMono_eqOn_id_Iic_Ici_le_deriv_pos haa' (by linarith) hc₂₄
   obtain ⟨hF₁, hF₁f, hF₁reg⟩ := hW.isWeinsteinHomotopy_comp hκ hκ' hκa hκb
   have hκt : Tendsto κ atTop atTop :=
-    tendsto_id.congr' (eventuallyEq_of_mem (Ici_mem_atTop b) fun _ hy ↦ (hκb hy).symm)
+    tendsto_id.congr' (hκb.eventuallyEq_of_mem (Ici_mem_atTop b)).symm
   have hWκ : IsWeinsteinStructure ω X (κ ∘ f) := hW.comp_of_tendsto_atTop hκ hκ' hκt
   have hκid {y : ℝ} (hy : y ∉ Ioo a b) : κ y = y := by
     rw [mem_Ioo, not_and_or, not_lt, not_lt] at hy
@@ -657,8 +657,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   have hWH (s : unitInterval) : IsWeinsteinStructure ω X (H s ∘ f) :=
     hW.comp_of_tendsto_atTop (hκ.add ((contDiff_const.mul hβ).mul (contDiff_id.sub hκ)))
       (hHpos s)
-      (tendsto_id.congr' (eventuallyEq_of_mem (Ici_mem_atTop b) fun y hy ↦
-        (hHfix s fun h ↦ not_lt.2 hy h.2).symm))
+      (tendsto_id.congr' (EqOn.eventuallyEq_of_mem (g := id)
+        (fun _ hy ↦ hHfix s fun h ↦ not_lt.2 hy h.2) (Ici_mem_atTop b)).symm)
   -- The correction `k = β(θ) (θ - κ ∘ f)` on `R`, extended by `0`; it vanishes off `K`.
   set K := {x ∈ R | θ x ≤ c₂}
   set k : M → ℝ := R.indicator fun x ↦ β (θ x) * (θ x - κ (f x)) with hk
