@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Dynamics.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
@@ -39,6 +40,14 @@ then bijective, hold for any flow of `ℝ` on a topological space: they are
 `Flow.surjective_add_apply` and `Flow.bijective_apply_self`, in
 `SymplecticGeometry/Dynamics/Flow/TimeChange.lean`.
 
+The same holds for a time `τ` that is only `C^n` on an open set `U`, with `1 + dτ(v) > 0` on
+`U`, such as a time that tends to infinity at the frontier of `U`. Boundedness is then replaced
+by two conditions on each orbit: the times `s` with `φ s x ∈ U` form an interval, and
+`s ↦ s + τ (φ s x)` maps it onto `ℝ`. On that interval the reparametrization is strictly
+increasing, so `Flow.bijOn_apply_self` makes the time change a bijection from `U` onto `M`; it is
+a local diffeomorphism on the open submanifold `U` by the same argument as above, hence a
+diffeomorphism from `U` onto `M`.
+
 ## Main results
 
 * `TauCeti.hasDerivAt_add_apply_globalFlow`: the derivative of `t ↦ t + τ (φ t x)`.
@@ -49,8 +58,15 @@ then bijective, hold for any flow of `ℝ` on a topological space: they are
 * `TauCeti.globalFlowTimeChangeDiffeomorph`: the time change of a complete `C^n` field (`1 ≤ n`)
   for a `C^n` time `τ`, as a `C^n` diffeomorphism; `TauCeti.globalFlowTimeChangeDiffeomorph_apply`
   gives its value.
+* `TauCeti.mpullback_flowOf_timeChange_apply`: at a point, the time change of the maximal flow
+  pulls a one-form that vanishes on `v` back as the fixed-time map does.
 * `TauCeti.one_add_mvfderiv_const_smul_pos`: the hypothesis `1 + dτ(v) > 0` passes to `c • τ` for
   `c ∈ [0, 1]`.
+* `TauCeti.strictMonoOn_add_apply_globalFlow`, `TauCeti.bijOn_globalFlow_timeChange`,
+  `TauCeti.isLocalDiffeomorph_globalFlow_timeChange_opens` and
+  `TauCeti.globalFlowTimeChangeOpensDiffeomorph`: the same for a time `τ` that is `C^n` on an
+  open set `U`, giving a diffeomorphism from the open submanifold `U` onto `M`
+  (`TauCeti.globalFlowTimeChangeOpensDiffeomorph_apply`).
 
 ## References
 
@@ -82,23 +98,52 @@ theorem one_add_mvfderiv_const_smul_pos {y : M} {c : ℝ} (hc : c ∈ Icc 0 1)
   · nlinarith [hc.1]
   · rwa [one_mul]
 
+section Pullback
+
+include hv
+
+/-- **The pullback by a time change.** Let `φ` be the maximal flow of a `C¹` vector field `v`,
+`τ` differentiable at `x` with `φ_{τ x} x` defined, and `α` a one-form vanishing on `v` at the
+point `φ_{τ x} x`. Then the time change `z ↦ φ (τ z) z` and the time-`τ x` map `φ_{τ x}` pull `α`
+back to the same covector at `x`. -/
+theorem mpullback_flowOf_timeChange_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {α : RoughForm I M F 1} {x : M} (hτ : MDifferentiableAt I 𝓘(ℝ) τ x)
+    (hx : (τ x, x) ∈ flowDomain v) (hαv : α (flowOf v (τ x) x) ![v (flowOf v (τ x) x)] = 0) :
+    mpullback I I (fun z ↦ flowOf v (τ z) z) α x = mpullback I I (flowOf v (τ x)) α x := by
+  ext u
+  obtain ⟨w, rfl⟩ : ∃ w, u = ![w] := ⟨u 0, funext fun i ↦ by fin_cases i; simp⟩
+  have hd := mfderiv_flowOf_comp_prodMk_apply (f := id) hv hτ mdifferentiableAt_id hx w
+  rw [mfderiv_id, ContinuousLinearMap.id_apply] at hd
+  simp only [mpullback_apply, Matrix.cons_val_fin_one]
+  -- The `dτ(w) v` part of the differential contributes nothing, as `α` vanishes on `v`.
+  rw [show (fun _ : Fin 1 ↦ mfderiv I I (fun z ↦ flowOf v (τ z) z) x w) =
+      ![mvfderiv I τ x w • v (flowOf v (τ x) x) + mfderiv I I (flowOf v (τ x)) x w] from
+      funext fun i ↦ by fin_cases i; simpa using hd,
+    ← (α _).coe_toAlternatingMap, AlternatingMap.map_vecCons_add, AlternatingMap.map_vecCons_smul]
+  simp only [ContinuousAlternatingMap.coe_toAlternatingMap, hαv, smul_zero, zero_add]
+  congr 1
+  exact funext fun i ↦ by fin_cases i; simp
+
+end Pullback
+
 include hv hcomplete
 
 /-- The reparametrization `t ↦ t + τ (φ t x)` of the orbit of `x` has derivative `1 + dτ(v)` at
 `φ t x`. -/
-theorem hasDerivAt_add_apply_globalFlow (hτ : MDifferentiable I 𝓘(ℝ) τ) (t : ℝ) (x : M) :
+theorem hasDerivAt_add_apply_globalFlow {t : ℝ} {x : M}
+    (hτ : MDifferentiableAt I 𝓘(ℝ) τ (globalFlow v hv hcomplete t x)) :
     HasDerivAt (fun s ↦ s + τ (globalFlow v hv hcomplete s x))
       (1 + mvfderiv I τ (globalFlow v hv hcomplete t x) (v (globalFlow v hv hcomplete t x))) t := by
   rw [← flowOf_eq_globalFlow hv hcomplete]
   exact (hasDerivAt_id t).add
-    (hasDerivAt_comp_flowOf hv (hcomplete.mem_flowDomain t x) (hτ _))
+    (hasDerivAt_comp_flowOf hv (hcomplete.mem_flowDomain t x) (by rwa [flowOf_eq_globalFlow]))
 
 /-- If `1 + dτ(v) > 0` everywhere, the reparametrization `t ↦ t + τ (φ t x)` of each orbit is
 strictly increasing. -/
 theorem strictMono_add_apply_globalFlow (hτ : MDifferentiable I 𝓘(ℝ) τ)
     (hpos : ∀ y, 0 < 1 + mvfderiv I τ y (v y)) (x : M) :
     StrictMono (fun s ↦ s + τ (globalFlow v hv hcomplete s x)) :=
-  strictMono_of_hasDerivAt_pos (fun t ↦ hasDerivAt_add_apply_globalFlow hv hcomplete hτ t x)
+  strictMono_of_hasDerivAt_pos (fun _ ↦ hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _))
     fun _ ↦ hpos _
 
 /-- **The time change along a complete flow is bijective.** If `τ` is differentiable and bounded
@@ -137,6 +182,27 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
   simpa [h2] using h0
 
 omit hv in
+/-- **A time change is a local diffeomorphism on an open set.** Let `v` be a complete `C^n`
+vector field, `1 ≤ n`, on a finite-dimensional Hausdorff boundaryless manifold, with flow `φ`,
+and `U` an open set on which `τ` is `C^n` with `1 + dτ(v) ≠ 0`. Then `x ↦ φ (τ x) x` is a `C^n`
+local diffeomorphism at each point of `U`. -/
+theorem isLocalDiffeomorphOn_globalFlow_timeChange [FiniteDimensional ℝ E] {n : ℕ∞}
+    (hn : 1 ≤ n) [IsManifold I n M]
+    (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : Set M} (hU : IsOpen U) (hτ : ContMDiffOn I 𝓘(ℝ) n τ U)
+    (hne : ∀ y ∈ U, 1 + mvfderiv I τ y (v y) ≠ 0) :
+    IsLocalDiffeomorphOn I I n
+      (fun x ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) U := fun x ↦
+  isLocalDiffeomorphAt_of_injective_mfderiv
+    ((contMDiff_globalFlow_uncurry hcomplete hn hvn).comp_contMDiffOn
+      (hτ.prodMk contMDiffOn_id))
+    hU x.property BoundarylessManifold.isInteriorPoint (by exact_mod_cast hn)
+    (injective_mfderiv_globalFlow_timeChange _ hcomplete
+      ((hτ.contMDiffAt (hU.mem_nhds x.property)).mdifferentiableAt
+        (by exact_mod_cast (zero_lt_one.trans_le hn).ne'))
+      (hne x x.property)) rfl
+
+omit hv in
 /-- **A time change along a complete flow is a local diffeomorphism.** Let `v` be a complete
 `C^n` vector field, `1 ≤ n`, on a finite-dimensional Hausdorff boundaryless manifold, with flow
 `φ`, and `τ` a `C^n` function with `1 + dτ(v) ≠ 0` everywhere. Then `x ↦ φ (τ x) x` is a `C^n`
@@ -146,11 +212,8 @@ theorem isLocalDiffeomorph_globalFlow_timeChange [FiniteDimensional ℝ E] {n : 
     (hτ : ContMDiff I 𝓘(ℝ) n τ) (hne : ∀ y, 1 + mvfderiv I τ y (v y) ≠ 0) :
     IsLocalDiffeomorph I I n
       (fun x ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) := fun x ↦
-  isLocalDiffeomorphAt_of_injective_mfderiv (s := univ)
-    ((contMDiff_globalFlow_uncurry hcomplete hn hvn).comp (hτ.prodMk contMDiff_id)).contMDiffOn
-    isOpen_univ (mem_univ x) BoundarylessManifold.isInteriorPoint (by exact_mod_cast hn)
-    (injective_mfderiv_globalFlow_timeChange _ hcomplete
-      ((hτ.mdifferentiable (by exact_mod_cast (zero_lt_one.trans_le hn).ne')) x) (hne x)) rfl
+  isLocalDiffeomorphOn_globalFlow_timeChange hcomplete hn hvn isOpen_univ hτ.contMDiffOn
+    (fun y _ ↦ hne y) ⟨x, mem_univ x⟩
 
 omit hv in
 /-- **A time change along a complete flow is a diffeomorphism.** Let `v` be a complete `C^n`
@@ -176,6 +239,95 @@ theorem globalFlowTimeChangeDiffeomorph_apply [FiniteDimensional ℝ E] {n : ℕ
     globalFlowTimeChangeDiffeomorph hcomplete hn hvn hτ hτb hpos x =
       globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x := by
   rw [globalFlowTimeChangeDiffeomorph, IsLocalDiffeomorph.coe_diffeomorphOfBijective]
+
+/-! ### A time defined on an open set -/
+
+omit hv in
+/-- Let `U` be an open set on which `τ` is `C^n`, `1 ≤ n`, with `1 + dτ(v) ≠ 0` on `U`. Then the
+time change `x ↦ φ (τ x) x` of a complete `C^n` field `v`, with `M` Hausdorff, boundaryless and
+modelled on a finite-dimensional space, is a `C^n` local diffeomorphism on the open submanifold
+`U`. -/
+theorem isLocalDiffeomorph_globalFlow_timeChange_opens [FiniteDimensional ℝ E] {n : ℕ∞}
+    (hn : 1 ≤ n) [IsManifold I n M]
+    (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : TopologicalSpace.Opens M} (hτ : ContMDiffOn I 𝓘(ℝ) n τ U)
+    (hne : ∀ y ∈ U, 1 + mvfderiv I τ y (v y) ≠ 0) :
+    IsLocalDiffeomorph I I n
+      (fun x : U ↦ globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x) := fun x ↦
+  (isLocalDiffeomorph_subtype_val x).comp
+    (hg := isLocalDiffeomorphOn_globalFlow_timeChange hcomplete hn hvn U.isOpen hτ hne x)
+
+/-- If `τ` is differentiable on a set `U`, with `1 + dτ(v) > 0` there, then on each orbit the
+reparametrization `t ↦ t + τ (φ t x)` is strictly increasing on the times `t` with `φ t x ∈ U`,
+provided that these times form an interval. -/
+theorem strictMonoOn_add_apply_globalFlow {U : Set M}
+    (hτ : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) τ y) (hpos : ∀ y ∈ U, 0 < 1 + mvfderiv I τ y (v y))
+    {x : M} (hx : {s | globalFlow v hv hcomplete s x ∈ U}.OrdConnected) :
+    StrictMonoOn (fun s ↦ s + τ (globalFlow v hv hcomplete s x))
+      {s | globalFlow v hv hcomplete s x ∈ U} :=
+  strictMonoOn_of_deriv_pos hx.convex
+    (fun t ht ↦ (hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _ ht)).continuousAt
+      |>.continuousWithinAt)
+    fun t ht ↦ by
+      have ht : t ∈ {s | globalFlow v hv hcomplete s x ∈ U} := interior_subset ht
+      rw [(hasDerivAt_add_apply_globalFlow hv hcomplete (hτ _ ht)).deriv]
+      exact hpos _ ht
+
+/-- **The time change by a time defined on a set is bijective onto `M`.** If `τ` is
+differentiable on `U` with `1 + dτ(v) > 0` there, and along each orbit the times `s` with
+`φ s x ∈ U` form an interval that `s ↦ s + τ (φ s x)` maps onto `ℝ`, then `x ↦ φ (τ x) x` maps
+`U` bijectively onto `M`. -/
+theorem bijOn_globalFlow_timeChange {U : Set M} (hτ : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) τ y)
+    (hpos : ∀ y ∈ U, 0 < 1 + mvfderiv I τ y (v y))
+    (hconn : ∀ x, {s | globalFlow v hv hcomplete s x ∈ U}.OrdConnected)
+    (hsurj : ∀ x, SurjOn (fun s ↦ s + τ (globalFlow v hv hcomplete s x))
+      {s | globalFlow v hv hcomplete s x ∈ U} univ) :
+    BijOn (fun x ↦ globalFlow v hv hcomplete (τ x) x) U univ :=
+  (globalFlow v hv hcomplete).bijOn_apply_self
+    (fun x ↦ (strictMonoOn_add_apply_globalFlow hv hcomplete hτ hpos (hconn x)).injOn) hsurj
+
+omit hv in
+/-- **A time change by a time defined on an open set.** Let `v` be a complete `C^n` vector
+field, `1 ≤ n`, on a finite-dimensional Hausdorff boundaryless manifold, with flow `φ`, and `U`
+an open set on which `τ` is `C^n` with `1 + dτ(v) > 0`. Suppose that along each orbit the times
+`s` with `φ s x ∈ U` form an interval, which `s ↦ s + τ (φ s x)` maps onto `ℝ`. Then
+`x ↦ φ (τ x) x` is a `C^n` diffeomorphism from the open submanifold `U` onto `M`
+(`globalFlowTimeChangeOpensDiffeomorph_apply`). -/
+noncomputable def globalFlowTimeChangeOpensDiffeomorph [FiniteDimensional ℝ E] {n : ℕ∞}
+    (hn : 1 ≤ n) [IsManifold I n M]
+    (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : TopologicalSpace.Opens M} (hτ : ContMDiffOn I 𝓘(ℝ) n τ U)
+    (hpos : ∀ y ∈ U, 0 < 1 + mvfderiv I τ y (v y))
+    (hconn : ∀ x,
+      {s | globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x ∈ U}.OrdConnected)
+    (hsurj : ∀ x,
+      SurjOn (fun s ↦ s + τ (globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x))
+        {s | globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x ∈ U} univ) :
+    U ≃ₘ^n⟮I, I⟯ M :=
+  (isLocalDiffeomorph_globalFlow_timeChange_opens hcomplete hn hvn hτ fun y hy ↦ (hpos y hy).ne')
+    |>.diffeomorphOfBijective <| by
+      have h := bijOn_globalFlow_timeChange _ hcomplete (fun y hy ↦
+        (hτ.contMDiffAt (U.isOpen.mem_nhds hy)).mdifferentiableAt
+          (by exact_mod_cast (zero_lt_one.trans_le hn).ne')) hpos hconn hsurj
+      exact ⟨injOn_iff_injective.1 h.injOn, surjOn_iff_surjective.1 h.surjOn⟩
+
+omit hv in
+/-- The diffeomorphism `globalFlowTimeChangeOpensDiffeomorph` moves `x` along the flow for time
+`τ x`. -/
+@[simp]
+theorem globalFlowTimeChangeOpensDiffeomorph_apply [FiniteDimensional ℝ E] {n : ℕ∞}
+    (hn : 1 ≤ n) [IsManifold I n M]
+    (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : TopologicalSpace.Opens M} (hτ : ContMDiffOn I 𝓘(ℝ) n τ U)
+    (hpos : ∀ y ∈ U, 0 < 1 + mvfderiv I τ y (v y))
+    (hconn : ∀ x,
+      {s | globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x ∈ U}.OrdConnected)
+    (hsurj : ∀ x,
+      SurjOn (fun s ↦ s + τ (globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x))
+        {s | globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete s x ∈ U} univ) (x : U) :
+    globalFlowTimeChangeOpensDiffeomorph hcomplete hn hvn hτ hpos hconn hsurj x =
+      globalFlow v (hvn.of_le (by exact_mod_cast hn)) hcomplete (τ x) x :=
+  congrFun (IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _) x
 
 end TauCeti
 
