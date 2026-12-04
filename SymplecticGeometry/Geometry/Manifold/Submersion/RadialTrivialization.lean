@@ -26,7 +26,6 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.Topology
-import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Local trivializations by parallel transport
