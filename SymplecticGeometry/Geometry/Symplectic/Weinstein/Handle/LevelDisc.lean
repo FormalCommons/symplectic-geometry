@@ -209,10 +209,8 @@ theorem eventually_apply_symm_eq_modelHandle_of_mpullback_eventuallyEq {k m : �
       X (e.symm z) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z
         (L.symm (modelHandleField k m (L (z - e p)))) ∧
       f (e.symm z) = f p + modelHandle k m a b (L (z - e p)) := by
-  have hep : e p ∈ e.target := e.map_source hpe
-  have hs := (e.continuousAt_symm hep).tendsto
-  rw [e.left_inv hpe] at hs
-  filter_upwards [e.open_target.mem_nhds hep, hX, hs.eventually hf] with z hzt hzX hzf
+  filter_upwards [e.open_target.mem_nhds (e.map_source hpe), hX,
+    (e.tendsto_symm hpe).eventually hf] with z hzt hzX hzf
   refine ⟨hzt, ((VectorField.mpullback_apply_eq_iff (isInvertible_mfderiv_chart_symm he hzt) X
     _).1 hzX).symm, ?_⟩
   rw [hzf, e.right_inv hzt]
@@ -1058,9 +1056,7 @@ theorem eventually_mem_image_modelDisc_of_mpullback_eventuallyEq
     simp only [Function.comp_apply]
     -- `h w` is `e p + L⁻¹ w` by definition (`hh`), the point at which `hwX` is stated.
     exact hwX
-  · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm.map_nhds_eq
-      (e.map_source hpe),
-      e.left_inv hpe]
+  · rw [← Filter.map_map, h.map_nhds_eq, hh, map_zero, add_zero, e.symm_map_nhds_eq hpe]
 
 /-- In a chart in which the structure is the point model, the core read through a linear isometry
 `L : F ≃ₗᵢ[ℝ] ℝᵏ` and rescaled by `1 / √a`, `v ↦ e.symm (e p + L'⁻¹ (ι₀ (L v / √a)))`, is a radial
