@@ -14871,7 +14871,7 @@ for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
 (`smoothedMax_eq_left`) and `κ̃ 0 = 0`. This replaces the `κ`, `α` and
 `β` of row 14h.
 
-*The statement (row 19h5).* In `Surround/Relative.lean`,
+*The statement (row 19h5).* In `Surround/Relative/Basic.lean`,
 `IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`. Hypotheses:
 
 - those of `exists_surround` for `φ` and `ι` (with `[FiniteDimensional ℂ E]`
@@ -14884,7 +14884,7 @@ for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
   equal to `ι 0` or in `{φ < 0}`;
 - along the disc, `∀ x ∈ ball 0 r, φ̂ (ι x) = φ̂ (ι 0) * (1 - ‖x‖ ^ 2)`
   with `0 < φ̂ (ι 0)` (the disc of row 19h2 for the level `0`);
-- at `ι 0`, a complex `C` with
+- `ι 0 ∈ criticalPoints 𝓘(ℝ, E) φ̂`, and a complex `C` with
   `IsCompl (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0))) C`
   such that, for `T` that range and `N` the real span of `Complex.I • T`
   and `C`, Tau Ceti's `criticalHessian 𝓘(ℝ, E) φ̂ (ι 0)` is negative on
@@ -15134,7 +15134,7 @@ of 14d19 and 14d20). The second-order comparison that *Comparison with
     ψ (Φ (modelDisc k m x)) < 0`,
   from the same conclusion for `f` in 14d20 and `h 0 = 0`,
   `0 < deriv h`. Expected size: 150 lines.
-- **Row 19h6** (refactor; `Surround/Relative.lean`): the statement of
+- **Row 19h6** (refactor; `Surround/Relative/Basic.lean`): the statement of
   19h5 with two more inputs and two more conclusions. Inputs: a compact
   `K ⊆ φ ⁻¹' Icc a₀ 0` such that every `y ∈ K` with
   `φ̂ (ι 0) * (1 - r ^ 2) < φ y` lies in `ι '' ball 0 r` (the part of
@@ -19943,10 +19943,10 @@ In this order; each is blocked by the ones listed. All are parts of
 | 19h | Design: the surrounding relative to a Stein germ near the collar and the disc | this file | — | — |
 | 19h3 | Opposite differentials near the core of the model disc | `JConvex/Surround/Opposite/Core.lean` | 14c | 350 |
 | 19h4 | Opposite differentials near the attaching sphere | `JConvex/Surround/Opposite/Sphere.lean` | — | 200 |
-| 19h5 | The surrounding relative to a Stein germ near the collar and the disc | `JConvex/Surround/Relative.lean` | 11, 14d20a, 14d20b, 19h3, 19h4 | 450 |
+| 19h5 | The surrounding relative to a Stein germ near the collar and the disc | `JConvex/Surround/Relative/Basic.lean` | 11, 14d20a, 14d20b, 19h3, 19h4 | 450 |
 | 18f5 | Refactor: the normal form near a stable disc, fixed near a given compact set | `Handle/Homotopy/StableDisc.lean` | 18f | 150 |
 | 14d20c | Refactor: the surrounding is negative on the core beyond the attaching sphere | `JConvex/Surround/Implant.lean`, `JConvex/Surround/NearDisc.lean` | 14d20b | 150 |
-| 19h6 | Refactor: the relative surrounding keeps a given compact set below the level `0` | `JConvex/Surround/Relative.lean` | 14d20c, 19h5 | 200 |
+| 19h6 | Refactor: the relative surrounding keeps a given compact set below the level `0` | `JConvex/Surround/Relative/Basic.lean` | 14d20c, 19h5 | 200 |
 | 19i1 | Stable sets of two Weinstein structures whose fields agree along one of them | `Handle/Cobordism.lean` | 15 | 150 |
 | 19i2 | Conjugation by the Liouville flows where two structures agree near the stable sets | `Handle/Conjugation.lean` | 8, 15 | 400 |
 | 19i3 | Changing the function to one with a prescribed regular sublevel, the field fixed | `Handle/Homotopy/Function.lean` | 18c | 300 |

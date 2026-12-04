@@ -269,6 +269,19 @@ theorem _root_.TauCeti.IsRegularValue.scalar_comp {E : Type*} [NormedAddCommGrou
   rw [mem_criticalPoints_scalar_comp_iff (hf x) (hφ x)] at hx
   exact hc ⟨x, hx, hinj hxc⟩
 
+/-- Conversely, if `φ c` is a regular value of `φ ∘ f`, for a differentiable `f` and a
+`φ : ℝ → ℝ` whose derivative does not vanish at the values of `f`, then `c` is a regular value
+of `f`. -/
+theorem _root_.TauCeti.IsRegularValue.of_scalar_comp {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] {f : M → ℝ} {φ : ℝ → ℝ}
+    (hf : MDifferentiable I 𝓘(ℝ) f) (hφ : ∀ x, deriv φ (f x) ≠ 0) {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) (φ ∘ f) (φ c)) : IsRegularValue I 𝓘(ℝ) f c := by
+  rw [isRegularValue_iff_notMem_image_criticalPoints] at hc ⊢
+  rintro ⟨x, hx, hxc⟩
+  exact hc ⟨x, (mem_criticalPoints_scalar_comp_iff (hf x) (hφ x)).2 hx, by
+    rw [Function.comp_apply, hxc]⟩
+
 end SymplecticGeometry
 
 end
