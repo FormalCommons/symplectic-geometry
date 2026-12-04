@@ -17,6 +17,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Glaeser
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import SymplecticGeometry.Geometry.Manifold.Immersion.InfDist
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
@@ -116,12 +118,17 @@ logarithmic cutoff route of the library's design for Proposition 3.26, and we do
 it follows the lemmas of Cieliebak–Eliashberg's proof step by step.
 
 In the same charts `TauCeti.norm_fderiv_add_logCutoff_mul_sub_sub_le` bounds the distance from the
-differential of `θ` to the convex combination with weight `β`; once `η` is small, this is at
-most `κ` times the lower bound on the differential of `φ`. Read through `Φ`, the chain rule
-multiplies the error by the norm of the differential of `e ∘ Φ`, and the differential of `φ` in
-the chart `e` is at most that of `φ ∘ Φ` times the norm of the differential of `Φ.symm ∘ e.symm`.
-Both norms are continuous at the centre of the chart, so the chart balls are taken where they are
-below their value there plus one, and `κ` is `η` divided by the product of these bounds.
+differential of `θ` to the convex combination with weight `β`; once the internal parameter `η`
+above is small, this is at most `κ` times the lower bound on the differential of `φ`. Read
+through `Φ`, the chain rule
+(`PartialDiffeomorph.fderiv_comp_eq_fderiv_comp_chartAt_symm_comp`) multiplies the error by the
+norm of the differential of `e ∘ Φ`, and the differential of `φ` in the chart `e` is at most
+that of `φ ∘ Φ` times the norm of the differential of `Φ.symm ∘ e.symm`
+(`PartialDiffeomorph.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp`). Both norms are continuous
+at the centre of the chart (`PartialDiffeomorph.continuousAt_fderiv_chartAt_comp_symm` and
+`PartialDiffeomorph.continuousAt_fderiv_symm_comp_chartAt_symm`), so the chart balls are taken
+where they are below their value there plus one, and `κ` is the given bound `η > 0` of the
+statement divided by the product of these bounds.
 
 ## References
 
@@ -646,48 +653,21 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
   have heR (x₀ : M) : chartAt E x₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M :=
     IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 two_ne_zero
       (IsManifold.chart_mem_maximalAtlas x₀)
-  have heR1 (x₀ : M) : chartAt E x₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 1 two_ne_zero
-      (IsManifold.chart_mem_maximalAtlas x₀)
-  have hΦ1 : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) 1 Φ Φ.source := Φ.contMDiffOn.of_le hn
-  have hΦs1 : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) 1 Φ.symm Φ.target := Φ.symm.contMDiffOn.of_le hn
-  have hΦc : ContinuousOn Φ Φ.source := hΦ1.continuousOn
-  have hΦsc : ContinuousOn Φ.symm Φ.target := hΦs1.continuousOn
-  have hleft {p : F} (hp : p ∈ Φ.source) : Φ.symm (Φ p) = p := Φ.toPartialEquiv.left_inv hp
-  have hright {x : M} (hx : x ∈ Φ.target) : Φ (Φ.symm x) = x := Φ.toPartialEquiv.right_inv hx
-  -- The two maps between `F` and the chart at `x₀`, and their differentiability.
-  have hT (x₀ : M) : ContDiffOn ℝ 1 (chartAt E x₀ ∘ Φ) (Φ.source ∩ Φ ⁻¹' (chartAt E x₀).source) :=
-    by simpa using hΦ1.contDiffOn_extChartAt_comp x₀
-  have hTo (x₀ : M) : IsOpen (Φ.source ∩ Φ ⁻¹' (chartAt E x₀).source) :=
-    hΦc.isOpen_inter_preimage Φ.open_source (chartAt E x₀).open_source
-  have hS (x₀ : M) : ContDiffOn ℝ 1 (Φ.symm ∘ (chartAt E x₀).symm)
-      ((chartAt E x₀).target ∩ (chartAt E x₀).symm ⁻¹' Φ.target) :=
-    hΦs1.contDiffOn_comp_symm_of_mem_maximalAtlas (heR1 x₀)
-  have hSo (x₀ : M) : IsOpen ((chartAt E x₀).target ∩ (chartAt E x₀).symm ⁻¹' Φ.target) :=
-    (chartAt E x₀).isOpen_inter_preimage_symm Φ.open_target
+  -- The derivatives of the readings of `Φ` and `Φ.symm` in the chart at `x₀`.
   set T : M → M → F →L[ℝ] E := fun x₀ x ↦ fderiv ℝ (chartAt E x₀ ∘ Φ) (Φ.symm x)
   set S : M → M → E →L[ℝ] F := fun x₀ x ↦
     fderiv ℝ (Φ.symm ∘ (chartAt E x₀).symm) (chartAt E x₀ x)
   -- Both are continuous at a point `x₀` of `Φ.target`, so bounded near it.
-  have hTc {x₀ : M} (hx₀ : x₀ ∈ Φ.target) : ContinuousAt (T x₀) x₀ := by
-    have hmem : Φ.symm x₀ ∈ Φ.source ∩ Φ ⁻¹' (chartAt E x₀).source :=
-      ⟨Φ.toPartialEquiv.map_target hx₀, by
-        rw [mem_preimage, hright hx₀]; exact mem_chart_source E x₀⟩
-    exact ((hT x₀).continuousOn_fderiv_of_isOpen (hTo x₀) le_rfl).continuousAt
-      ((hTo x₀).mem_nhds hmem) |>.comp (hΦsc.continuousAt (Φ.open_target.mem_nhds hx₀))
-  have hSc {x₀ : M} (hx₀ : x₀ ∈ Φ.target) : ContinuousAt (S x₀) x₀ := by
-    have hmem : chartAt E x₀ x₀ ∈ (chartAt E x₀).target ∩ (chartAt E x₀).symm ⁻¹' Φ.target :=
-      ⟨(chartAt E x₀).map_source (mem_chart_source E x₀), by
-        rw [mem_preimage, (chartAt E x₀).left_inv (mem_chart_source E x₀)]; exact hx₀⟩
-    exact ((hS x₀).continuousOn_fderiv_of_isOpen (hSo x₀) le_rfl).continuousAt
-      ((hSo x₀).mem_nhds hmem) |>.comp
-        ((chartAt E x₀).continuousAt (mem_chart_source E x₀))
   set G : M → Set M := fun x₀ ↦ {x | x ∈ Φ.target ∧ ‖T x₀ x‖ < ‖T x₀ x₀‖ + 1 ∧
     ‖S x₀ x‖ < ‖S x₀ x₀‖ + 1}
   have hG (x₀ : M) (hx₀ : x₀ ∈ ι '' K) : G x₀ ∈ 𝓝 x₀ := by
-    filter_upwards [Φ.open_target.mem_nhds (hKΦ hx₀),
-      (hTc (hKΦ hx₀)).norm.eventually_lt continuousAt_const (lt_add_one _),
-      (hSc (hKΦ hx₀)).norm.eventually_lt continuousAt_const (lt_add_one _)] with x h₁ h₂ h₃
+    have hx₀Φ := hKΦ hx₀
+    filter_upwards [Φ.open_target.mem_nhds hx₀Φ,
+      (Φ.continuousAt_fderiv_chartAt_comp_symm hn hx₀Φ (mem_chart_source E x₀)).norm.eventually_lt
+        continuousAt_const (lt_add_one _),
+      (Φ.continuousAt_fderiv_symm_comp_chartAt_symm hn hx₀Φ
+        (mem_chart_source E x₀)).norm.eventually_lt continuousAt_const (lt_add_one _)]
+      with x h₁ h₂ h₃
     exact ⟨h₁, h₂, h₃⟩
   set κ : M → ℝ := fun x₀ ↦ η / ((‖T x₀ x₀‖ + 1) * (‖S x₀ x₀‖ + 1))
   obtain ⟨V, W, hV, hW, hKV, hVW, hWUO, θ, hθ, hθV, hθW, hθs, hθb, hθc⟩ :=
@@ -698,64 +678,40 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_interpolate_norm_fderiv_comp
     ⟨⟨(hWUO hx).1.1, (hWUO hx).2⟩, (hWUO hx).1.2⟩
   refine ⟨V, W, hV, hW, hKV, hVW, hWUO', θ, hθ, hθV, hθW, hθs, hθb,
     fun x hx ↦ (hθc hcrit x hx).1, fun p hp ↦ ?_⟩
-  have hΦp : ContinuousAt Φ p := hΦc.continuousAt (Φ.open_source.mem_nhds hp)
+  have hΦp : ContMDiffAt 𝓘(ℝ, F) 𝓘(ℝ, E) 1 Φ p := (Φ.contMDiffAt hp).of_le hn
   by_cases hx : Φ p ∈ W
   swap
   · -- Off `W`, `θ ∘ Φ` agrees with `φ ∘ Φ` near `p`.
-    have heq : θ ∘ Φ =ᶠ[𝓝 p] φ ∘ Φ := hΦp.eventually (hθW _ hx)
+    have heq : θ ∘ Φ =ᶠ[𝓝 p] φ ∘ Φ := hΦp.continuousAt.eventually (hθW _ hx)
     refine ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩
     rw [heq.fderiv_eq]
     simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
     positivity
   obtain ⟨-, x₀, -, ⟨-, hTx, hSx⟩, hxs, t, ht, hbound⟩ := hθc hcrit _ hx
   set e := chartAt E x₀
-  set x := Φ p
   have hxO := (hWUO hx).2
-  have hpT : p ∈ Φ.source ∩ Φ ⁻¹' e.source := ⟨hp, hxs⟩
-  have hTd : DifferentiableAt ℝ (e ∘ Φ) p :=
-    ((hT x₀).contDiffAt ((hTo x₀).mem_nhds hpT)).differentiableAt one_ne_zero
   have hC2 {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x :=
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f (Φ p) :=
     (hf.contMDiffAt (hO.mem_nhds hxO)).of_le (by simp)
-  -- The chain rule through `e ∘ Φ`.
+  -- The chain rule through the reading `e ∘ Φ` of `Φ`.
   have hchain {f : M → ℝ} (hf : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ f O) :
-      fderiv ℝ (f ∘ Φ) p = (fderiv ℝ (f ∘ e.symm) (e x)).comp (fderiv ℝ (e ∘ Φ) p) := by
-    have hfd : DifferentiableAt ℝ (f ∘ e.symm) (e x) :=
-      ((hC2 hf).contDiffAt_comp_symm_of_mem_maximalAtlas (heR x₀) hxs).differentiableAt
-        (by simp)
-    have heq : f ∘ Φ =ᶠ[𝓝 p] (f ∘ e.symm) ∘ (e ∘ Φ) := by
-      filter_upwards [hΦp.preimage_mem_nhds (e.open_source.mem_nhds hxs)] with p' hp'
-      simp only [comp_apply, e.left_inv hp']
-    rw [heq.fderiv_eq]
-    exact fderiv_comp p hfd hTd
-  -- The differential of `φ` in the chart, through `Φ.symm ∘ e.symm`.
-  have hx' : e x ∈ e.target ∩ e.symm ⁻¹' Φ.target :=
-    ⟨e.map_source hxs, by rw [mem_preimage, e.left_inv hxs]; exact (hWUO' hx).2⟩
-  have hSd : DifferentiableAt ℝ (Φ.symm ∘ e.symm) (e x) :=
-    ((hS x₀).contDiffAt ((hSo x₀).mem_nhds hx')).differentiableAt one_ne_zero
-  have hφΦ : DifferentiableAt ℝ (φ ∘ Φ) p := by
-    have := ((hC2 hφ).of_le one_le_two).comp p (hΦ1.contMDiffAt (Φ.open_source.mem_nhds hp))
-    exact (contMDiffAt_iff_contDiffAt.1 this).differentiableAt one_ne_zero
-  have hback : fderiv ℝ (φ ∘ e.symm) (e x) = (fderiv ℝ (φ ∘ Φ) p).comp (S x₀ x) := by
-    have heq : φ ∘ e.symm =ᶠ[𝓝 (e x)] (φ ∘ Φ) ∘ (Φ.symm ∘ e.symm) := by
-      filter_upwards [(hSo x₀).mem_nhds hx'] with z hz
-      exact (congrArg φ (hright hz.2)).symm
-    have hpt : (Φ.symm ∘ e.symm) (e x) = p := by
-      simp only [comp_apply, e.left_inv hxs, x, hleft hp]
-    have h1 : HasFDerivAt (φ ∘ Φ) (fderiv ℝ (φ ∘ Φ) p) ((Φ.symm ∘ e.symm) (e x)) := by
-      rw [hpt]; exact hφΦ.hasFDerivAt
-    rw [heq.fderiv_eq]
-    exact (h1.comp (e x) hSd.hasFDerivAt).fderiv
+      fderiv ℝ (f ∘ Φ) p = (fderiv ℝ (f ∘ e.symm) (e (Φ p))).comp (fderiv ℝ (e ∘ Φ) p) :=
+    Φ.fderiv_comp_eq_fderiv_comp_chartAt_symm_comp hn hp hxs
+      (((hC2 hf).contDiffAt_comp_symm_of_mem_maximalAtlas (heR x₀) hxs).differentiableAt
+        (by simp))
+  have hφΦ : DifferentiableAt ℝ (φ ∘ Φ) p :=
+    (contMDiffAt_iff_contDiffAt.1 (((hC2 hφ).of_le one_le_two).comp p hΦp)).differentiableAt
+      one_ne_zero
   have hTx' : ‖fderiv ℝ (e ∘ Φ) p‖ ≤ ‖T x₀ x₀‖ + 1 := by
-    simpa only [T, x, hleft hp] using hTx.le
-  have hφe : ‖fderiv ℝ (φ ∘ e.symm) (e x)‖ ≤ ‖fderiv ℝ (φ ∘ Φ) p‖ * (‖S x₀ x₀‖ + 1) := by
-    rw [hback]
+    simpa only [T, Φ.left_inv hp] using hTx.le
+  have hφe : ‖fderiv ℝ (φ ∘ e.symm) (e (Φ p))‖ ≤ ‖fderiv ℝ (φ ∘ Φ) p‖ * (‖S x₀ x₀‖ + 1) := by
+    rw [Φ.fderiv_comp_chartAt_symm_eq_fderiv_comp_comp hn hp hxs hφΦ]
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul_of_nonneg_left hSx.le (norm_nonneg _))
   refine ⟨t, ht, ?_⟩
   have hsplit : fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p + t • fderiv ℝ (ψ ∘ Φ) p) =
-      (fderiv ℝ (θ ∘ e.symm) (e x) - ((1 - t) • fderiv ℝ (φ ∘ e.symm) (e x) +
-        t • fderiv ℝ (ψ ∘ e.symm) (e x))).comp (fderiv ℝ (e ∘ Φ) p) := by
+      (fderiv ℝ (θ ∘ e.symm) (e (Φ p)) - ((1 - t) • fderiv ℝ (φ ∘ e.symm) (e (Φ p)) +
+        t • fderiv ℝ (ψ ∘ e.symm) (e (Φ p)))).comp (fderiv ℝ (e ∘ Φ) p) := by
     rw [hchain hθ, hchain hφ, hchain hψ, ContinuousLinearMap.sub_comp,
       ContinuousLinearMap.add_comp, ContinuousLinearMap.smul_comp, ContinuousLinearMap.smul_comp]
   rw [hsplit]
