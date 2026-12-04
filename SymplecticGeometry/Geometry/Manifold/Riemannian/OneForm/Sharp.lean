@@ -29,9 +29,11 @@ equivalence between smooth one-forms and smooth vector fields.
 * `TauCeti.SmoothForm.inner_sharp_apply`: `g_x(a♯ x, v) = a_x(v)`.
 * `TauCeti.SmoothForm.sharp_add`, `TauCeti.SmoothForm.sharp_smul`: the sharp is `ℝ`-linear.
 * `TauCeti.SmoothForm.flat_sharp`, `TauCeti.SmoothForm.sharp_flat`: the flat of `a♯` is `a`, and
-  the sharp of `X♭` is `X`.
+  the sharp of `X♭` is `X`; `TauCeti.SmoothForm.sharp_flat_apply` and
+  `TauCeti.SmoothForm.metricDual_flat` state the latter pointwise, for a field given as a
+  function with a proof of its smoothness.
 * `TauCeti.SmoothForm.sharpEquiv`: the sharp as an `ℝ`-linear equivalence, with the flat as its
-  inverse.
+  inverse; in particular the sharp is injective (`TauCeti.SmoothForm.sharp_injective`).
 
 ## References
 
@@ -106,13 +108,28 @@ theorem flat_sharp (a : SmoothForm I M ℝ 1) : flat a.sharp a.sharp.contMDiff =
   degreeOneEquiv.injective <| ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦ by
     rw [degreeOneEquiv_flat_apply, inner_sharp_apply, degreeOneEquiv_apply_apply_vec]
 
+/-- The metric dual of the flat of a smooth vector field `X`, given as a function with a proof
+`hX` of its smoothness, takes the value `X x` at each point `x`. Since `sharp_apply` unfolds the
+sharp to the metric dual, this is the form in which `simp` proves `(flat X hX).sharp x = X x`. -/
+@[simp]
+theorem metricDual_flat (X : (x : M) → TangentSpace I x)
+    (hX : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, X x⟩ : TangentBundle I M))) (x : M) :
+    RoughForm.metricDual (flat X hX).val x = X x := by
+  rw [eq_comm, RoughForm.eq_metricDual_iff]
+  exact fun v ↦ (flat_apply x v).symm
+
+/-- At each point `x`, the sharp of the flat of a smooth vector field `X`, given as a function
+with a proof `hX` of its smoothness, takes the value `X x`. -/
+theorem sharp_flat_apply (X : (x : M) → TangentSpace I x)
+    (hX : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, X x⟩ : TangentBundle I M))) (x : M) :
+    (flat X hX).sharp x = X x := by
+  rw [sharp_apply, metricDual_flat]
+
 /-- The sharp of the flat of a smooth vector field `X` is `X`. -/
 @[simp]
 theorem sharp_flat (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     (flat X X.contMDiff).sharp = X :=
-  ContMDiffSection.ext fun x ↦ by
-    rw [sharp_apply, eq_comm, RoughForm.eq_metricDual_iff]
-    exact fun v ↦ (flat_apply x v).symm
+  ContMDiffSection.ext (sharp_flat_apply X X.contMDiff)
 
 /-- The sharp as an `ℝ`-linear equivalence from smooth real one-forms to smooth vector fields,
 whose inverse sends `X` to its flat. -/
@@ -134,6 +151,16 @@ theorem sharpEquiv_apply (a : SmoothForm I M ℝ 1) : sharpEquiv a = a.sharp :=
 theorem sharpEquiv_symm_apply (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     sharpEquiv.symm X = flat X X.contMDiff :=
   (rfl)
+
+/-- The sharp is injective: distinct one-forms have distinct sharps. -/
+theorem sharp_injective :
+    Function.Injective (sharp : SmoothForm I M ℝ 1 → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :=
+  sharpEquiv.injective
+
+/-- Two one-forms have the same sharp exactly when they are equal. -/
+@[simp]
+theorem sharp_inj {a b : SmoothForm I M ℝ 1} : a.sharp = b.sharp ↔ a = b :=
+  sharp_injective.eq_iff
 
 /-- The sharp of a finite sum of one-forms is the sum of their sharps. -/
 @[simp]
