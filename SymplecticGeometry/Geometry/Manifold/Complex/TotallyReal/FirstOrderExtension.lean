@@ -42,7 +42,7 @@ is holomorphic where `β = 1`.
   injective.
 
 The last step follows `TauCeti.exists_adaptedChart`, which inverts the adapted normal extension
-near one point, and the proof of `SymplecticGeometry.exists_isOpen_injOn_bijective_mfderiv` in
+near one point, and the proof of `MDifferentiableOn.exists_pos_injOn_of_near` in
 `SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.HolomorphicChart`, which passes from
 one point to a compact set by `Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn`.
 
@@ -50,7 +50,7 @@ one point to a compact set by `Set.InjOn.exists_isOpen_superset_isLocalDiffeomor
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   proof of Proposition 8.12.
-* D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, second edition,
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Exercise B.4.10.
 -/
 
