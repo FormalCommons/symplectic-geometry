@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
-import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Pullback
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 
@@ -79,8 +79,8 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   weak equation with its classical `∂̄` (Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), as a `1`-form. In a chart, the pullback
   of the classical `∂̄` is the conjugate Wirtinger derivative of the reading, since the inverse
-  chart is holomorphic (`SymplecticGeometry.mpullbackWithin_extChartAt_symm_dbarFunction_apply`,
-  from Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`), and the weak
+  chart is holomorphic
+  (`TauCeti.SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply`), and the weak
   equation is integration by parts
   (`TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`).
 * `SymplecticGeometry.weakDbarOne_weakDbar`: the range of `weakDbar` lies in the kernel of
@@ -611,28 +611,6 @@ variable [IsManifold 𝓘(ℂ, E) ∞ M] {Ω : Set M}
 local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
   IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
 
-omit [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] in
-/-- On a complex manifold, the pullback by the inverse of the preferred chart
-`φ = extChartAt 𝓘(ℝ, E) x` of the classical `∂̄u`, as a `1`-form, evaluated at `v`, is the
-conjugate Wirtinger derivative of the reading `u ∘ φ.symm` in the direction `v`, at every point
-of the chart target where `u` is differentiable. -/
-theorem mpullbackWithin_extChartAt_symm_dbarFunction_apply {u : M → ℂ} {x : M} {y : E}
-    (hy : y ∈ (extChartAt 𝓘(ℝ, E) x).target)
-    (hu : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℂ) u ((extChartAt 𝓘(ℝ, E) x).symm y)) (v : E) :
-    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
-        (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u p)) y ![v] =
-      conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) x).symm) y v := by
-  -- The inverse chart is holomorphic: `φ` is also the extended chart at `x` of the complex
-  -- manifold.
-  have hφ : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) (extChartAt 𝓘(ℝ, E) x).symm y :=
-    (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := x) y hy).mdifferentiableAt
-      ((isOpen_extChartAt_target x).mem_nhds hy)
-  rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hφ hu, mpullbackWithin_apply,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, modelWithCornersSelf_coe, range_id,
-    mfderivWithin_univ]
-  simp
-
 /-- **The weak `∂̄` of a `C¹` function is its classical `∂̄`.** On a complex manifold, a function
 `u : M → ℂ` that is `C¹` on an open set `Ω` satisfies the weak equation `∂̄u = f` on `Ω`, where
 `f` is the `1`-form whose value at `p` is the classical `∂̄u` at `p` (Tau Ceti's
@@ -657,8 +635,14 @@ theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
       (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u p)) y ![v])
-      (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D := fun y hy ↦
-    mpullbackWithin_extChartAt_symm_dbarFunction_apply hy.1
+      (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D := fun y hy ↦ by
+    -- The inverse chart is holomorphic: `φ` is also the extended chart at `x` of the complex
+    -- manifold.
+    have hφ : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) φ.symm y :=
+      (mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := x) y hy.1).mdifferentiableAt
+        ((isOpen_extChartAt_target x).mem_nhds hy.1)
+    rw [modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
+    exact SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply hφ
       ((hu.contMDiffAt (hΩ.mem_nhds hy.2)).mdifferentiableAt one_ne_zero) v
   have hcont : ContinuousOn (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D :=
     (hr.conjWirtingerDeriv_apply_of_isOpen (m := 0) hD (by simp) v).continuousOn

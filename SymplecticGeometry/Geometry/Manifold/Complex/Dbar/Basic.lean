@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
@@ -46,6 +47,11 @@ by a function in an extended chart of `M`, for the norms of a continuous Riemann
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
   counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
   the holomorphic map goes the other way.
+* `SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply`: on a complex
+  manifold, for `g : E' → M` holomorphic at `y` and `u` real differentiable at `g y`, the
+  pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
+  `conjWirtingerDeriv (u ∘ g) y v`: Tau Ceti's
+  `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, read through `TauCeti.mpullback`.
 * `SmoothAlmostComplexStructure.norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le`: for `g`
   holomorphic from a complex normed space into a complex manifold `M` with a Riemannian metric,
   with `‖dg z w‖ ≤ b * ‖w‖`, `‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖∂bar f (g z)‖ * b`. It is Tau
@@ -128,6 +134,21 @@ theorem dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt {h : M �
     (isPseudoholomorphicAt_ofComplexManifold_iff.2 hh) hG.mdifferentiableAt,
     ContinuousLinearMap.comp_apply]
   exact dbarFunction_ofComplexManifold_self_apply G (h x) _
+
+/-- On a complex manifold `M`, let `g : E' → M` be holomorphic at `y`, from a complex normed
+space, and `u : M → F` real differentiable at `g y`. Then the pullback by `g` of the classical
+`∂bar u`, viewed as a `1`-form, evaluated at `y` on `v`, is the conjugate Wirtinger derivative of
+`u ∘ g` at `y` in the direction `v`. -/
+theorem mpullback_ofSubsingleton_dbarFunction_apply {g : E' → M} {y : E'}
+    (hg : MDifferentiableAt 𝓘(ℂ, E') 𝓘(ℂ, E) g y) {u : M → F}
+    (hu : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) u (g y)) (v : E') :
+    mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) g
+        (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)
+          ((ofComplexManifold E M).dbarFunction u p)) y ![v] =
+      conjWirtingerDeriv (u ∘ g) y v := by
+  rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hg hu, mpullback_apply,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+  simp
 
 end ComplexManifold
 
