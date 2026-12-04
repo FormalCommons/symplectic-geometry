@@ -23,7 +23,8 @@ import TauCeti.Analysis.Normed.Operator.Prod
 * `ContinuousOn.clm_bilinearComp`: the pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
   of parameters in any topological space, is continuous on it. It is the continuous analogue of
-  Tau Ceti's `ContDiffOn.clm_bilinearComp`, with the same proof.
+  Tau Ceti's `ContDiffOn.clm_bilinearComp`, with the same proof. `Continuous.clm_bilinearComp`
+  is its form for families continuous everywhere.
 -/
 
 public section
@@ -81,6 +82,13 @@ theorem ContinuousOn.clm_bilinearComp {s : Set X} {B : X → F₁ →L[𝕜] F�
     (hB.clm_comp hL₁)).congr fun x _ ↦ ?_
   ext u v
   simp
+
+/-- The pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a continuous family of continuous bilinear
+maps along two continuous families of continuous linear maps is continuous. -/
+theorem Continuous.clm_bilinearComp {B : X → F₁ →L[𝕜] F₂ →L[𝕜] G} {L₁ : X → E₁ →L[𝕜] F₁}
+    {L₂ : X → E₂ →L[𝕜] F₂} (hB : Continuous B) (hL₁ : Continuous L₁) (hL₂ : Continuous L₂) :
+    Continuous fun x ↦ (B x).bilinearComp (L₁ x) (L₂ x) :=
+  continuousOn_univ.mp (hB.continuousOn.clm_bilinearComp hL₁.continuousOn hL₂.continuousOn)
 
 end BilinearComp
 
