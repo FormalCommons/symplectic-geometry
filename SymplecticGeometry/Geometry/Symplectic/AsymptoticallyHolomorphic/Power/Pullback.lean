@@ -286,20 +286,20 @@ theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnect
     (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![v] =
       ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
           f
-          ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (ManifoldTotalSpace.proj _ _ φ)
           (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1),
         (powerConnection α k).alongMap (IB'.prod (𝓡 1))
-          ((f : B' → B) ∘ fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          ((f : B' → B) ∘ ManifoldTotalSpace.proj _ _)
           (fun φ ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k)
             ℂ f
-            ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (ManifoldTotalSpace.proj _ _ φ)
             (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) φ v⟫_ℝ := by
   have hπ := (ManifoldTotalSpace.contMDiff_proj 1 _ _ IB' (𝓡 1) _).mdifferentiableAt one_ne_zero
     (x := φ)
   have key := pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f
     (α := α) (u := fun φ ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P)
       (F := PowerModel k) ℂ f
-      ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+      (ManifoldTotalSpace.proj _ _ φ)
       (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) hπ v
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
   rw [PowerBundle.sphereConnectionForm_apply, ← key]

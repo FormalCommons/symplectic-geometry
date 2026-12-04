@@ -68,7 +68,7 @@ unitary frames, at a frame `φ` in the direction of the fundamental vector field
 `circleLieGenerator`, is `i φ 1`. -/
 theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivative I F V)
     (φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)) :
-    cov.alongMap (I.prod (𝓡 1)) (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+    cov.alongMap (I.prod (𝓡 1)) (ManifoldTotalSpace.proj _ _)
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ
         (rightFundamentalVectorField (I.prod (𝓡 1)) circleLieGenerator φ) =
       Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1 := by
@@ -76,7 +76,7 @@ theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivativ
   rw [CovariantDerivative.alongMap_apply,
     PrincipalBundle.mfderiv_proj_rightFundamentalVectorField, map_zero, add_zero]
   set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)
-  set p := fun φ ↦ (h.symm φ).proj
+  set p := ManifoldTotalSpace.proj Circle (Fiber ℂ F V ℂ)
   set W : ∀ φ, V (p φ) := fun φ ↦ (h.symm φ).snd.frame 1
   set e := trivializationAt F V (p φ)
   have hc : MDifferentiableAt (I.prod (𝓡 1)) 𝓘(ℝ, F) (sectionCoord ℝ (F := F) p W (p φ)) φ :=
@@ -111,6 +111,6 @@ theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivativ
     ← rightFundamentalVectorField_apply] at hd
   rw [← hd, ContinuousLinearMap.comp_apply,
     e.symmL_continuousLinearMapAt (mem_baseSet_trivializationAt _ _ _)]
-  simp [← _root_.map_smul]
+  simp [← _root_.map_smul, h]
 
 end CovariantDerivative
