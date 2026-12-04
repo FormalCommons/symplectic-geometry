@@ -57,6 +57,8 @@ need no differentiability. The bound on the derivative is the case of order one 
 * `TauCeti.conjWirtingerDeriv_comp_apply_of_differentiableAt`: the chain rule
   `∂̄ (g ∘ D) z v = ∂̄ g (D z) (dD z v) - I • dg (D z) (I • ∂̄ D z v)` for `g` only real
   differentiable at `D z`.
+* `TauCeti.norm_conjWirtingerDeriv_comp_le_of_differentiableAt`: the bound it gives,
+  `‖∂̄ (g ∘ D) z‖ ≤ ‖∂̄ g (D z)‖ ‖dD z‖ + ‖dg (D z)‖ ‖∂̄ D z‖`.
 * `TauCeti.norm_conjWirtingerDeriv_le_of_fderiv_apply_eq`: conversely, a bound on `‖∂̄ g (D z)‖`
   by `‖∂̄ (g ∘ D) z‖` and `‖∂̄ D z‖`, when `dD z` has a right inverse `L`.
 * `OpenPartialHomeomorph.norm_conjWirtingerDeriv_comp_symm_le`: the case `g = h ∘ P.symm`,
@@ -221,6 +223,25 @@ theorem conjWirtingerDeriv_comp_apply_of_differentiableAt (hg : DifferentiableAt
     conjWirtingerDeriv_apply, fderiv_comp z hg hD, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, map_sub]
   module
+
+/-- **A bound on the conjugate Wirtinger derivative of a composition.** If `g` is real
+differentiable at `D z` and `D` at `z`, then
+`‖\bar∂(g ∘ D)(z)‖ ≤ ‖\bar∂g(D z)‖ ‖dD z‖ + ‖dg(D z)‖ ‖\bar∂D(z)‖`. -/
+theorem norm_conjWirtingerDeriv_comp_le_of_differentiableAt (hg : DifferentiableAt ℝ g (D z))
+    (hD : DifferentiableAt ℝ D z) :
+    ‖conjWirtingerDeriv (g ∘ D) z‖ ≤ ‖conjWirtingerDeriv g (D z)‖ * ‖fderiv ℝ D z‖ +
+      ‖fderiv ℝ g (D z)‖ * ‖conjWirtingerDeriv D z‖ := by
+  refine opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [conjWirtingerDeriv_comp_apply_of_differentiableAt hg hD]
+  calc _ ≤ ‖conjWirtingerDeriv g (D z) (fderiv ℝ D z v)‖ +
+        ‖fderiv ℝ g (D z) (Complex.I • conjWirtingerDeriv D z v)‖ := by
+        grw [norm_sub_le, norm_smul, Complex.norm_I, one_mul]
+    _ ≤ ‖conjWirtingerDeriv g (D z)‖ * (‖fderiv ℝ D z‖ * ‖v‖) +
+        ‖fderiv ℝ g (D z)‖ * (‖conjWirtingerDeriv D z‖ * ‖v‖) := by
+        grw [le_opNorm (conjWirtingerDeriv g (D z)), le_opNorm (fderiv ℝ D z),
+          le_opNorm (fderiv ℝ g (D z)), norm_smul, Complex.norm_I, one_mul,
+          le_opNorm (conjWirtingerDeriv D z)]
+    _ = _ := by ring
 
 /-- **The conjugate Wirtinger derivative of `g` read through a composition `g ∘ D`.** If `g` is
 real differentiable at `D z`, `D` at `z`, and `L` is a right inverse of the real derivative of

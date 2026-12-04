@@ -32,6 +32,9 @@ The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f 
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
+* `SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_apply_mfderiv_extChartAt_symm`:
+  the same identity on a complex manifold, for its almost complex structure and the inverse of
+  an extended chart, `∂bar f (dχ⁻¹ w) = conjWirtingerDeriv (f ∘ χ.symm) · w`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
   if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
 
@@ -83,6 +86,34 @@ theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
   rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
   exact ContinuousLinearMap.opNorm_nonneg _
 
+
+section ComplexManifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+  [IsManifold 𝓘(ℝ, E) ∞ M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+/-- On a complex manifold `M` modelled on `E`, let `χ` be the extended chart at `p` and `u` a point
+of its target. Then `∂bar f` at `χ.symm u`, for the almost complex structure of `M`, evaluated on
+the image `dχ⁻¹ w` of `w : E`, is the conjugate Wirtinger derivative of `f ∘ χ.symm` at `u` in the
+direction `w`. -/
+theorem dbarFunction_ofComplexManifold_apply_mfderiv_extChartAt_symm {p : M} {u : E}
+    (hu : u ∈ (extChartAt 𝓘(ℝ, E) p).target) (f : M → F) (w : E) :
+    (ofComplexManifold E M).dbarFunction f ((extChartAt 𝓘(ℝ, E) p).symm u)
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm u w) =
+      conjWirtingerDeriv (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) u w := by
+  -- `dχ⁻¹` turns multiplication by `i` into the almost complex structure.
+  have hJ := ofComplexManifold_apply_mfderivWithin_extChartAt_symm (v := w) hu
+  rw [modelWithCornersSelf_coe, Set.range_id, mfderivWithin_univ] at hJ
+  have hs : ⇑(extChartAt 𝓘(ℝ, E) p).symm = (chartAt E p).symm := by
+    ext; simp
+  have hu' : u ∈ (chartAt E p).target := by simpa using hu
+  have hd := fun v ↦ OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas
+    (𝕜 := ℝ) (n := ∞) (by simp) (IsManifold.chart_mem_maximalAtlas p) hu' f v
+  rw [conjWirtingerDeriv_apply, hs, hd, hd, ← hs, ← hJ, dbarFunction_apply, ← Complex.coe_smul]
+  norm_num
+
+end ComplexManifold
 end TauCeti.SmoothAlmostComplexStructure
 
 end
