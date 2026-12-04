@@ -82,7 +82,7 @@ through `a k` on an open set of times around stage `k` (`infiniteConcat_of_mem_I
 time step is constant near the ends of each stage. A function applied to it is the infinite
 concatenation of the function applied to the families and the end (`apply_infiniteConcat`).
 For a family of concatenations depending on a parameter, with times tending to `t`, these give
-the two cases of every locality argument: for `t < 1`, eventually one reparametrized stage
+the two cases of a locality argument: for `t < 1`, eventually one reparametrized stage
 (`exists_eventually_infiniteConcat_eq`), and for `t = 1`, eventually a value in every set that
 holds the end and the later stages (`eventually_infiniteConcat_mem`).
 
