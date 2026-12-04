@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # Families of linear maps in tangent coordinates
@@ -43,7 +44,10 @@ coordinates commutes with composing on the right with linear maps between model 
 coordinates stays so after composing on the right with a `Cⁿ` family of linear maps between model
 spaces (`ContMDiffAt.inTangentCoordinates_clm_comp`, a smooth counterpart of Tau Ceti's
 `ContinuousAt.inCoordinates_clm_comp`), and two such families give one on the product
-(`ContMDiffAt.inTangentCoordinates_clm_coprod`). Such a family that is
+(`ContMDiffAt.inTangentCoordinates_clm_coprod`). Composing such a family on the left with a
+family of endomorphisms of the tangent spaces is read as the composite of the two readings, near
+`x₀` (`inTangentCoordinates_comp`, from Tau Ceti's `ContinuousLinearMap.inCoordinates_comp`), so
+it is `Cⁿ` when both are (`ContMDiffAt.inTangentCoordinates_comp`). Such a family that is
 continuous as a map `X × G → TM` is continuous in tangent coordinates
 (`continuousAt_inTangentCoordinates_of_continuous`, from
 `Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp`). Conversely, a family that is
@@ -193,6 +197,36 @@ theorem _root_.ContMDiffAt.inTangentCoordinates_clm_coprod {n : WithTop ℕ∞}
       (inTangentCoordinates 𝓘(𝕜, G₁ × G₂) I f g (fun x ↦ (A x).coprod (B x)) x₀) x₀ := by
   rw [inTangentCoordinates_coprod I f₁ f₂ f g A B x₀]
   exact hA.clm_coprod hB
+
+/-- Read in tangent coordinates at `x₀`, the composite of a family of maps `A x : G → T_(g x) M`
+from a model space with a family of endomorphisms `Φ x` of `T_(g x) M` is, at each `x` with
+`g x` in the source of the chart at `g x₀`, the reading of `Φ` composed with that of `A`. -/
+theorem inTangentCoordinates_comp {G X : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+    (f : X → G) (g : X → M) (Φ : ∀ x, TangentSpace I (g x) →L[𝕜] TangentSpace I (g x))
+    (A : ∀ x, G →L[𝕜] TangentSpace I (g x)) {x₀ x : X} (hx : g x ∈ (chartAt H (g x₀)).source) :
+    inTangentCoordinates 𝓘(𝕜, G) I f g (fun x ↦ Φ x ∘L A x) x₀ x =
+      inTangentCoordinates I I g g Φ x₀ x ∘L inTangentCoordinates 𝓘(𝕜, G) I f g A x₀ x := by
+  simp only [inTangentCoordinates]
+  exact ContinuousLinearMap.inCoordinates_comp (V := TangentSpace 𝓘(𝕜, G)) (Φ x) (A x)
+    (by simpa using hx)
+
+/-- Let `Φ x` be endomorphisms of the tangent spaces `T_(g x) M` and `A x : G → T_(g x) M` maps
+from a model space, along a map `g : X → M` continuous at `x₀`. If `Φ` and `A` read in tangent
+coordinates are `Cⁿ` at `x₀`, then so is `x ↦ Φ x ∘ A x` read in tangent coordinates. -/
+theorem _root_.ContMDiffAt.inTangentCoordinates_comp {n : WithTop ℕ∞}
+    {G X EX HX : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup EX]
+    [NormedSpace 𝕜 EX] [TopologicalSpace HX] {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X]
+    [ChartedSpace HX X] {f : X → G} {g : X → M}
+    {Φ : ∀ x, TangentSpace I (g x) →L[𝕜] TangentSpace I (g x)}
+    {A : ∀ x, G →L[𝕜] TangentSpace I (g x)} {x₀ : X} (hg : ContinuousAt g x₀)
+    (hΦ : ContMDiffAt IX 𝓘(𝕜, E →L[𝕜] E) n (inTangentCoordinates I I g g Φ x₀) x₀)
+    (hA : ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n (inTangentCoordinates 𝓘(𝕜, G) I f g A x₀) x₀) :
+    ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n
+      (inTangentCoordinates 𝓘(𝕜, G) I f g (fun x ↦ Φ x ∘L A x) x₀) x₀ := by
+  refine (hΦ.clm_comp hA).congr_of_eventuallyEq ?_
+  filter_upwards [hg.preimage_mem_nhds
+    ((chartAt H (g x₀)).open_source.mem_nhds (mem_chart_source H (g x₀)))] with x hx
+  exact SymplecticGeometry.inTangentCoordinates_comp I f g Φ A hx
 
 /-- A family of maps `ϕ x` from a finite-dimensional normed space `G` into the tangent spaces
 `T_(g x) M`, continuous as a map `X × G → TM`, is continuous at `x₀` when read in the tangent
