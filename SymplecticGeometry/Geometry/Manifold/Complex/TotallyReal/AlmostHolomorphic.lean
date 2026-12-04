@@ -752,6 +752,61 @@ theorem _root_.ContMDiffOn.exists_almostHolomorphic_extension_of_mem
       exact hTB v
     _ = _ := by rw [mul_pow]; ring
 
+/-- Let `Ψ : ℂⁿ → E` be smooth, meeting the chart `e` at `p` at a real point `z₀`, with
+`‖∂̄ Ψ z‖ ≤ C₁ * ‖y‖ ^ (k + 1)` near `z₀`, and let `ρ₀` and `D : M → F` satisfy the hypotheses of
+`exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le`, with `D` of class `C^(k + 1)` at `p`,
+and both zero at `e⁻¹ (Ψ z)` for the real points `z` near `z₀`. Then near `z₀`,
+`D ∘ e⁻¹ ∘ Ψ` is differentiable and is `O(‖y‖ ^ (k + 1))`, and its derivative is `O(‖y‖ ^ k)`. -/
+private theorem exists_norm_comp_chartAt_symm_le_of_dbarFunction_le
+    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) {p : M} {k : ℕ}
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {D : M → F} {ρ₀ : M → ℝ} {C C₁ : ℝ}
+    (hD : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) (k + 1) D p) (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ₀ p)
+    (hρ0 : ∀ᶠ x in 𝓝 p, 0 ≤ ρ₀ x)
+    (hDbar : ∀ᶠ x in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v)
+    {Ψ : EuclideanSpace ℂ ι → E} (hΨ : ContDiff ℝ ∞ Ψ) {z₀ : EuclideanSpace ℂ ι}
+    (hΨz₀ : Ψ z₀ = chartAt E p p) (hz₀ : (complexEuclideanEquivRealProd ι z₀).2 = 0)
+    (hre : ∀ᶠ z in 𝓝 z₀, (complexEuclideanEquivRealProd ι z).2 = 0 →
+      ρ₀ ((chartAt E p).symm (Ψ z)) = 0 ∧ D ((chartAt E p).symm (Ψ z)) = 0)
+    (hΨbar : ∀ᶠ z in 𝓝 z₀,
+      ‖conjWirtingerDeriv Ψ z‖ ≤ C₁ * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ (k + 1)) :
+    ∃ U ∈ 𝓝 z₀, ∃ C', ∀ z ∈ U, DifferentiableAt ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z ∧
+      ‖D ((chartAt E p).symm (Ψ z))‖ ≤ C' * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ (k + 1) ∧
+      ‖fderiv ℝ (D ∘ (chartAt E p).symm ∘ Ψ) z‖ ≤
+        C' * ‖(complexEuclideanEquivRealProd ι z).2‖ ^ k := by
+  set e := chartAt E p
+  have he : e ∈ atlas E M := chart_mem_atlas E p
+  have hpe : p ∈ e.source := mem_chart_source E p
+  -- The `∂̄` bound on `D` read through `Ψ` in the chart.
+  have hχs : ((extChartAt 𝓘(ℝ, E) p).symm : E → M) = e.symm := by simp [e]
+  obtain ⟨C₂, hC₂⟩ := exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le g k.le_succ
+    (hD.of_le (by simp)) hρ hρ0 hDbar (by simp [hΨz₀, e]) (hΨ.contDiffAt.of_le (by simp)) hz₀
+    (hre.mono fun z hz hz0 ↦ hχs ▸ (hz hz0).1) hΨbar
+  rw [hχs] at hC₂
+  -- `D' = D ∘ e⁻¹ ∘ Ψ` vanishes to order `k + 1` at the real points near `z₀`.
+  set D' := D ∘ e.symm ∘ Ψ
+  have hes : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e.symm (e p) :=
+    (contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E))
+      (n := ∞) he)).contMDiffAt (e.open_target.mem_nhds (e.map_source hpe))
+  have hDe : ContDiffAt ℝ (k + 1) (D ∘ e.symm) (Ψ z₀) := by
+    rw [hΨz₀]
+    exact contMDiffAt_iff_contDiffAt.1 (hD.comp_of_eq (hes.of_le (by simp)) (e.left_inv hpe))
+  have hD' : ContDiffAt ℝ (k + 1) D' z₀ := by
+    simpa only [D', Function.comp_assoc] using hDe.comp z₀ (hΨ.contDiffAt.of_le (by simp))
+  obtain ⟨U₃, hU₃s, hU₃o, hz₀U₃⟩ := _root_.mem_nhds_iff.1
+    ((hD'.eventually (by simp)).and (hre.and hC₂))
+  obtain ⟨U', hU', C', hC'⟩ := exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le hU₃o
+    (fun z hz ↦ (hU₃s hz).1.contDiffWithinAt) (fun z hz hz0 ↦ ((hU₃s hz).2.1 hz0).2)
+    (fun z hz ↦ (hU₃s hz).2.2) (isCompact_singleton (x := z₀))
+    (singleton_subset_iff.2 hz₀U₃) (by simpa using hz₀)
+  rw [nhdsSet_singleton] at hU'
+  refine ⟨U₃ ∩ U', inter_mem (hU₃o.mem_nhds hz₀U₃) hU', C', fun z hz ↦
+    ⟨(hU₃s hz.1).1.differentiableAt (by simp), ?_, ?_⟩⟩
+  · have h := hC' z hz.2 0 (by omega)
+    rwa [norm_iteratedFDeriv_zero, Nat.sub_zero] at h
+  · have h := hC' z hz.2 1 (by omega)
+    rwa [norm_iteratedFDeriv_one, Nat.add_sub_cancel] at h
+
 /-- **Two almost holomorphic extensions along a totally real map differ to order `k + 1`.** Let
 `M`, `g`, `φ`, `x₀`, `k` and `ρ₀` be as in `ContMDiffOn.exists_almostHolomorphic_extension_of_mem`,
 and let `D : M → F` be `C^(k + 1)` at `φ x₀`, with `D (φ x) = 0` for `x` near `x₀` and
@@ -785,12 +840,9 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
       (f := fun _ ↦ (0 : ℂ)) contDiffOn_const (N := k + 1) (by omega) hρ hρ0 hρφ hpos
   set p := φ x₀
   set e := chartAt E p
-  have he : e ∈ atlas E M := chart_mem_atlas E p
-  have hpe : p ∈ e.source := mem_chart_source E p
   set q := EuclideanSpace.equiv ι ℝ
   set c₀ := complexEuclideanEquivRealProd ι
   set z₀ := c₀.symm (q.symm x₀, 0)
-  have hz₀re : (c₀ z₀).2 = 0 := by simp [z₀]
   -- At the real points near `z₀`, `e⁻¹ (L⁻¹ (Ψ z))` is a point of `φ` where `ρ₀` and `D` vanish.
   have hfst : Tendsto (fun z ↦ q (c₀ z).1) (𝓝 z₀) (𝓝 x₀) := by
     have h : q (c₀ z₀).1 = x₀ := by simp [z₀]
@@ -800,10 +852,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     filter_upwards [hSo.mem_nhds hz₀S, hfst.eventually (hρφ.and hDφ)] with z hzS hz0 hzre
     rw [hΨre z hzS hzre]
     exact hz0
-  -- The `∂̄` bound on `D` read through `L⁻¹ ∘ Ψ` in the chart.
-  have hχs : ((extChartAt 𝓘(ℝ, E) p).symm : E → M) = e.symm := by simp [e]
-  have hLΨ : ContDiff ℝ ∞ (fun z ↦ L.symm (Ψ z)) := (L.symm.contDiff.restrict_scalars ℝ).comp hΨ
-  have hLΨz₀ : L.symm (Ψ z₀) = e p := by rw [hΨz₀, ContinuousLinearEquiv.symm_apply_apply]
+  -- `∂̄ (L⁻¹ ∘ Ψ) = L⁻¹ ∘ ∂̄ Ψ`.
   have hΨbar : ∀ᶠ z in 𝓝 z₀, ‖conjWirtingerDeriv (fun z ↦ L.symm (Ψ z)) z‖ ≤
       ‖(L.symm : EuclideanSpace ℂ ι →L[ℂ] E)‖ * C₁ * ‖(c₀ z).2‖ ^ (k + 1) := by
     filter_upwards [hSo.mem_nhds hz₀S] with z hz
@@ -812,38 +861,22 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     simp only [ContinuousLinearEquiv.coe_coe] at h
     rw [h, mul_assoc]
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr; exact (hC₁ z hz).2.1)
-  obtain ⟨C₂, hC₂⟩ := exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le g k.le_succ
-    (hD.of_le (by simp)) hρ hρ0 hDbar (Ψ := fun z ↦ L.symm (Ψ z)) (z₀ := z₀)
-    (by simp [hLΨz₀, e]) (hLΨ.contDiffAt.of_le (by simp)) hz₀re
-    (hreal.mono fun z hz hz0 ↦ hχs ▸ (hz hz0).1) hΨbar
-  rw [hχs] at hC₂
-  -- `D' = D ∘ e⁻¹ ∘ L⁻¹ ∘ Ψ` vanishes to order `k + 1` at the real points near `z₀`.
+  -- So `D' = D ∘ e⁻¹ ∘ L⁻¹ ∘ Ψ` is `O(‖y‖ ^ (k + 1))` and `dD'` is `O(‖y‖ ^ k)` on `U₃`.
   set D' := D ∘ e.symm ∘ fun z ↦ L.symm (Ψ z)
-  have hes : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e.symm (e p) :=
-    (contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E))
-      (n := ∞) he)).contMDiffAt (e.open_target.mem_nhds (e.map_source hpe))
-  have hDe : ContDiffAt ℝ (k + 1) (D ∘ e.symm) (L.symm (Ψ z₀)) := by
-    rw [hLΨz₀]
-    exact contMDiffAt_iff_contDiffAt.1 (hD.comp_of_eq (hes.of_le (by simp)) (e.left_inv hpe))
-  have hD' : ContDiffAt ℝ (k + 1) D' z₀ := by
-    simpa only [D', Function.comp_assoc] using hDe.comp z₀ (hLΨ.contDiffAt.of_le (by simp))
-  obtain ⟨U₃, hU₃s, hU₃o, hz₀U₃⟩ := _root_.mem_nhds_iff.1
-    ((hD'.eventually (by simp)).and (hreal.and hC₂))
-  obtain ⟨U', hU', C', hC'⟩ := exists_norm_iteratedFDeriv_le_of_norm_conjWirtingerDeriv_le hU₃o
-    (fun z hz ↦ (hU₃s hz).1.contDiffWithinAt) (fun z hz hz0 ↦ ((hU₃s hz).2.1 hz0).2)
-    (fun z hz ↦ (hU₃s hz).2.2) (isCompact_singleton (x := z₀))
-    (singleton_subset_iff.2 hz₀U₃) (by simpa using hz₀re)
-  rw [nhdsSet_singleton] at hU'
-  -- On an open `V ∋ p`, `D = D' ∘ G`, with `G x` in `U₃ ∩ S ∩ U'`.
+  obtain ⟨U₃, hU₃, C', hC'⟩ := exists_norm_comp_chartAt_symm_le_of_dbarFunction_le g hD hρ hρ0
+    hDbar (Ψ := fun z ↦ L.symm (Ψ z)) ((L.symm.contDiff.restrict_scalars ℝ).comp hΨ)
+    (by rw [hΨz₀, ContinuousLinearEquiv.symm_apply_apply]) (by simp [z₀, c₀]) hreal hΨbar
+  -- On an open `V ∋ p`, `D = D' ∘ G`, with `G x` in `U₃ ∩ S`.
   obtain ⟨V, hVs, hVo, hpV⟩ := _root_.mem_nhds_iff.1 (hGe.and (hG.eventually_mem
-    (inter_mem (inter_mem (hU₃o.mem_nhds hz₀U₃) (hSo.mem_nhds hz₀S)) hU')))
+    (inter_mem hU₃ (hSo.mem_nhds hz₀S))))
   have hDG (x : M) (hx : x ∈ V) : D x = D' (G x) := by
     obtain ⟨⟨hxe, hΨG, -⟩, -⟩ := hVs hx
     simp [D', hΨG, e.left_inv hxe]
   refine ⟨V, hVo, hpV, C' ^ 2 * c⁻¹ ^ (k + 1) + C' ^ 2 * c⁻¹ ^ k * K, fun x hx ↦ ?_⟩
-  obtain ⟨⟨hxe, hΨG, hGd, hGK⟩, ⟨hzU₃, hzS⟩, hzU'⟩ := hVs hx
+  obtain ⟨⟨hxe, hΨG, hGd, hGK⟩, hzU₃, hzS⟩ := hVs hx
   set z := G x
   set t := ‖(c₀ z).2‖
+  obtain ⟨hD'd, hC'0, hC'1⟩ := hC' z hzU₃
   have hΨ'z : e.symm (L.symm (Ψ z)) = x := by simp [hΨG, e.left_inv hxe]
   have hcz : c * t ^ 2 ≤ ρ₀ x := hΨ'z ▸ (hC₁ z hzS).1
   have hρx : 0 ≤ ρ₀ x := (by positivity : 0 ≤ c * t ^ 2).trans hcz
@@ -852,15 +885,10 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     gcongr
     rw [le_inv_mul_iff₀ hc]
     exact hcz
-  have hC'0 := hC' z hzU' 0 (by omega)
-  have hC'1 := hC' z hzU' 1 (by omega)
-  rw [norm_iteratedFDeriv_zero] at hC'0
-  rw [norm_iteratedFDeriv_one, Nat.add_sub_cancel] at hC'1
-  simp only [Nat.sub_zero] at hC'0
   -- The bound on `D` itself.
   have h0 : ‖D x‖ ^ 2 ≤ C' ^ 2 * c⁻¹ ^ (k + 1) * ρ₀ x ^ (k + 1) := by
     calc ‖D x‖ ^ 2 ≤ (C' * t ^ (k + 1)) ^ 2 := by
-          rw [hDG x hx]; exact pow_le_pow_left₀ (norm_nonneg _) hC'0 2
+          rw [← hΨ'z]; exact pow_le_pow_left₀ (norm_nonneg _) hC'0 2
       _ = C' ^ 2 * (t ^ 2) ^ (k + 1) := by ring
       _ ≤ C' ^ 2 * (c⁻¹ ^ (k + 1) * ρ₀ x ^ (k + 1)) := by gcongr; exact htk _
       _ = _ := by ring
@@ -873,8 +901,7 @@ theorem _root_.ContMDiffOn.exists_norm_sq_le_mul_pow_of_dbarFunction_le
     · exact (g.pos x v hv).le
   have hmf : mvfderiv 𝓘(ℝ, E) D x v = fderiv ℝ D' z (mvfderiv 𝓘(ℝ, E) G x v) := by
     rw [Filter.EventuallyEq.mvfderiv_eq (Filter.eventually_of_mem (hVo.mem_nhds hx) hDG)]
-    exact TauCeti.mvfderiv_comp_apply_of_differentiableAt
-      ((hU₃s hzU₃).1.differentiableAt (by simp)) hGd v
+    exact TauCeti.mvfderiv_comp_apply_of_differentiableAt hD'd hGd v
   have h1 : ‖mvfderiv 𝓘(ℝ, E) D x v‖ ^ 2 ≤ C' ^ 2 * c⁻¹ ^ k * K * (ρ₀ x ^ k * g.inner x v v) := by
     rw [hmf]
     calc ‖fderiv ℝ D' z (mvfderiv 𝓘(ℝ, E) G x v)‖ ^ 2
