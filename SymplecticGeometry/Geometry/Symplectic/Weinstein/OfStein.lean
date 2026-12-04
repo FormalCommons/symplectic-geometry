@@ -686,13 +686,13 @@ theorem integrableModelComp_congr (hK : K.IsIntegrable) {f f' : M → ℝ}
     rw [integrableModelComp_apply, integrableModelComp_apply]
     exact h (integrableModelVal_mem hK p)
 
-/-- **A Stein structure on an open set.** Let `J` be an almost complex structure on the real
-manifold `M`, `σ` a two-form, `X` a vector field and `f` a function on `M`, and `O` an open set
-of `M`. Then `(J, σ, X, f)` is a Stein structure on `O` when `J` is integrable on `O`, so that
-`O` is a complex manifold `N` through `e : N → M` (`integrableModelVal`), `f` is smooth on `O`,
+/-- **A Stein structure on an open set.** For an almost complex structure `J` on the real
+manifold `M`, a two-form `σ`, a vector field `X` and a function `f` on `M`, and an open set `O`
+of `M`, `(J, σ, X, f)` is a Stein structure on `O` when `J` is integrable on `O`, so that `O`
+is a complex manifold `N` through `e : N → M` (`integrableModelVal`), `f` is smooth on `O`,
 and, writing `φ = f ∘ e`, `φ` is strictly plurisubharmonic on `N`, `σ` pulls back along `e` to
-`ω_φ = d(-dφ ∘ i)`, and `de` carries the Liouville field of `φ` (`dCLiouvilleField`) to `X`.
-On `O`, `(σ, X, f)` is then the structure of `IsSteinFunction.isWeinsteinStructure`. -/
+`ω_φ = d(-dφ ∘ i)`, the form of `IsSteinFunction.isWeinsteinStructure`, and `de` carries the
+Liouville field of `φ` (`dCLiouvilleField`) to `X`. -/
 structure IsSteinStructureOn (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
     (σ : SmoothTwoForm 𝓘(ℝ, E) M) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ)
     (O : Opens M) : Prop where
