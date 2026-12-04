@@ -17371,7 +17371,8 @@ The rows.
   `p ∈ interior K` such that for every `δ` with `|δ| < δ₀` there is a
   Weinstein homotopy `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `F t = f` off `K`, `F 1 =ᶠ[𝓝 p] fun x ↦ f x + δ`,
   `F t '' K ⊆ Ioo (f p - ε) (f p + ε)`, no critical point of `F t` in
-  `K` but `p`, and every regular value of `f` outside that interval
+  `K` but `p`, and that one only if it is a critical point of `f`, and
+  every regular value of `f` outside that interval
   regular for every `F t`: the conclusion of
   `exists_isWeinsteinHomotopy_function_eq_nhds` with `f + δ` in place
   of `f'`, which that lemma excludes by `hff'`. Proof: `F t = f + t δ β`

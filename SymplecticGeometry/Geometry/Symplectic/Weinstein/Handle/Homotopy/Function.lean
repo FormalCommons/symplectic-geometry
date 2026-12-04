@@ -112,8 +112,9 @@ Its differential differs from `df` by `t δ dβ`, which vanishes where `β = 1` 
 `SymplecticGeometry.exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le` keeps `X`
 gradient-like for `G t` once `|δ|` is small. At a critical point, `X` is then gradient-like for
 both `f` and `G t`, which passes the type of the critical point of `f` to `G t`
-(`TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul` at weight `1`, and
-`SymplecticGeometry.BirthDeathChart.nonempty_of_isGradientLikeAt`).
+(`TauCeti.IsManifoldNondegenerateCriticalPoint.of_isGradientLikeAt` and
+`SymplecticGeometry.BirthDeathChart.nonempty_of_isGradientLikeAt`). Every critical point of `G t`
+is thus a critical point of `f`, and in `K` it is `p`.
 
 For the reparametrization, each `(1 - s) • id + s • κ` is smooth with positive derivative, so
 `SymplecticGeometry.IsWeinsteinStructure.comp` makes each `(ω, X, F s)` a Weinstein structure,
@@ -228,8 +229,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhds [T2Space M]
 `ε > 0`. Then there are `δ₀ > 0` and a compact `K ⊆ U`, with `p` in its interior, such that for
 every `δ` with `|δ| < δ₀` there is a Weinstein homotopy `(ω, X, F t)` with the form and the field
 fixed, such that `F 0 = f`, `F t = f` outside `K`, `F 1 = f + δ` near `p`,
-`F t '' K ⊆ (f p - ε, f p + ε)`, no `F t` has a critical point in `K` other than `p`, and every
-regular value of `f` outside `(f p - ε, f p + ε)` is a regular value of every `F t`. -/
+`F t '' K ⊆ (f p - ε, f p + ε)`, every critical point of an `F t` in `K` is `p` and is a critical
+point of `f`, and every regular value of `f` outside `(f p - ε, f p + ε)` is a regular value of
+every `F t`. -/
 theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
     (hW : IsWeinsteinStructure ω X f) (p : M) {U : Set M} (hU : IsOpen U) (hpU : p ∈ U)
     {ε : ℝ} (hε : 0 < ε) :
@@ -237,7 +239,8 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
       ∃ F : unitInterval → M → ℝ, IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) F ∧
         F 0 = f ∧ (∀ t, ∀ x ∉ K, F t x = f x) ∧ F 1 =ᶠ[𝓝 p] (fun x ↦ f x + δ) ∧
         (∀ t, F t '' K ⊆ Ioo (f p - ε) (f p + ε)) ∧
-        (∀ t, ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (F t) → x = p) ∧
+        (∀ t, ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (F t) →
+          x = p ∧ x ∈ criticalPoints 𝓘(ℝ, E) f) ∧
         ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
           ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
@@ -342,11 +345,9 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
     have hXG := (hGgl t).isGradientLikeAt x
     rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
       (hcrit t hxc) with hnd | hφ
-    · have h := hnd.one_sub_smul_add_smul
+    · exact .inl (hnd.of_isGradientLikeAt
         (((hGs₁ t).contMDiffAt.contDiffAt_comp_extChartAt_symm).of_le (by simp)) (hXgl x) hXG
-        (hW.mdifferentiableAt_field x) zero_le_one le_rfl
-      rw [sub_self, zero_smul, zero_add, one_smul] at h
-      exact .inl h
+        (hW.mdifferentiableAt_field x))
     · exact .inr (hφ.some.nonempty_of_isGradientLikeAt
         (Eventually.of_forall fun y ↦ (hGs₁ t).contMDiffAt) (hXgl x) hXG
         ((hW.contMDiff_field x).of_le (by simp)))
@@ -366,7 +367,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
   obtain ⟨hGW, hreg⟩ := hW.isWeinsteinHomotopy_of_eqOn_compl
     (hW.contMDiff_field.comp contMDiff_snd) hGs hWt (isClosed_tsupport β) hGC bddAbove_Ioo himg
   refine ⟨G, hGW, ?_, fun t x hx ↦ hGoff t hx, ?_, himg, fun t x hx hxc ↦
-    (hKW₀ hx).2.1 (hcrit t hxc), hreg⟩
+    ⟨(hKW₀ hx).2.1 (hcrit t hxc), hcrit t hxc⟩, hreg⟩
   · funext x
     simp [hGapp]
   · filter_upwards [hβ1] with x hx
