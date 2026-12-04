@@ -236,11 +236,11 @@ private theorem exists_shell_subset_handle_subset
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨hsrc (mem_range_self y), by rw [mem_preimage, hval]; exact hSO ⟨y, hy, rfl⟩⟩
   obtain ⟨ε, hε, hεV⟩ := exists_setOfPred_shape_shell_subset
-    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage hV) (hdisc hsV) hγ₀
+    (Φ.isOpen_inter_preimage hV) (hdisc hsV) hγ₀
   obtain ⟨γ₁, hγ₁, hγ₁U⟩ := exists_setOfPred_shape_le_subset
-    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage hU) (hdisc hιU) hε.1
+    (Φ.isOpen_inter_preimage hU) (hdisc hιU) hε.1
   obtain ⟨γ₂, hγ₂, hγ₂φ⟩ := exists_setOfPred_shape_le_inter_setOfPred_shape_le_subset
-    (Φ.toOpenPartialHomeomorph.isOpen_inter_preimage (isOpen_lt continuous_const hφ))
+    (Φ.isOpen_inter_preimage (isOpen_lt continuous_const hφ))
     (r := 1 - ε) (by linarith [hε.2])
     (hdisc fun _ ⟨y, hy, hyx⟩ ↦ hyx ▸ hφpos y (by
       linarith [mem_closedBall_zero_iff.1 hy, hε.1])) hε.1

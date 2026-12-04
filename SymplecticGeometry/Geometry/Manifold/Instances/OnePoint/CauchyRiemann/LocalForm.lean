@@ -24,6 +24,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.MaximalAtlas
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Similarity.Weak
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
 import SymplecticGeometry.Topology.Connected.Clopen
@@ -317,7 +318,7 @@ theorem contDiffOn_twistOneDelBar_localFrame_apply_mfderiv_symm (J) (y : OnePoin
   have hψs : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ ψ.symm U := ψ.symm.contMDiffOn.mono inter_subset_left
   have hΦ := hω.comp hψs fun w hw ↦ hsource ▸ hw.2
   have hU : IsOpen U :=
-    ψ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm (chartAt ℂ y).open_source
+    ψ.isOpen_inter_preimage_symm (chartAt ℂ y).open_source
   have hv := hψs.contMDiffOn_totalSpaceMk_mfderiv_apply (m := ∞) (by simp) hU 1
   have h := hΦ.clm_bundle_apply hv
   rw [← contMDiffOn_iff_contDiffOn]
@@ -346,8 +347,9 @@ theorem exists_conjWirtingerDeriv_apply_one_eq_mul_of_mem_twistOneKernel
   set U := ψ.target ∩ ψ.symm ⁻¹' (chartAt ℂ y).source
   have hsource : (chartAt ℂ y).source = e.baseSet := (OnePoint.twistCore_localTriv_baseSet 1 y).symm
   have hU : IsOpen U :=
-    ψ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm (chartAt ℂ y).open_source
-  have hxU : ψ x ∈ U := ⟨ψ.map_source hx, by simpa [ψ.left_inv hx] using hxy⟩
+    ψ.isOpen_inter_preimage_symm (chartAt ℂ y).open_source
+  have hxU : ψ x ∈ U :=
+    ⟨ψ.map_source hx, by simpa [ψ.toPartialEquiv.left_inv hx] using hxy⟩
   have hsm := (mem_twistOneKernel_iff J).1 hs
   set φ : OnePoint ℂ → ℂ := fun p ↦ (e ⟨p, s p⟩).2
   have hφ : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ φ (chartAt ℂ y).source :=
@@ -610,9 +612,8 @@ theorem exists_ae_eq_exp_neg_mul_of_twistOneDelBarSobolev_eq_zero
             ((twistCoreAtlas 1).chart i (ψ.symm z))) =ᵐ[volume.restrict
               (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i)]
           fun z ↦ Complex.exp (-g z) * h z := by
-  have hO : IsOpen (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) := by
-    simpa [ψ.toOpenPartialHomeomorph_target] using
-      ψ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm ((twistCoreAtlas 1).isOpen_dom i)
+  have hO : IsOpen (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) :=
+    ψ.isOpen_inter_preimage_symm ((twistCoreAtlas 1).isOpen_dom i)
   obtain ⟨a, ha, hv⟩ := exists_hasWeakConjWirtingerDerivOn_mul_of_twistOneDelBarSobolev_eq_zero
     hJ hi hw hψ i (Ω := ⟨_, hO⟩) subset_rfl
   obtain ⟨g, hg, -, h, hh, hae⟩ := hv.exists_contDiffOn_differentiableOn_ae_eq_exp_neg_mul ha
@@ -646,10 +647,9 @@ theorem exists_contDiffOn_ae_eq_chartValueL_of_twistOneDelBarSobolev_eq_zero
   have hS : ContDiffOn ℝ ∞ S U :=
     (ψ.contDiffOn_chartAt_symm_trans ((twistCoreAtlas 1).center i)).mono hUS
   have hmaps : MapsTo S U (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) := fun z hz ↦ by
-    simpa [S, ψ.left_inv hz.2.1] using ⟨ψ.map_source hz.2.1, hz.2.2⟩
-  have hO : IsOpen (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) := by
-    simpa [ψ.toOpenPartialHomeomorph_target] using
-      ψ.toOpenPartialHomeomorph.isOpen_inter_preimage_symm ((twistCoreAtlas 1).isOpen_dom i)
+    simpa [S, ψ.toPartialEquiv.left_inv hz.2.1] using ⟨ψ.map_source hz.2.1, hz.2.2⟩
+  have hO : IsOpen (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) :=
+    ψ.isOpen_inter_preimage_symm ((twistCoreAtlas 1).isOpen_dom i)
   have hF : ContDiffOn ℝ ∞ (fun z ↦ Complex.exp (-g z) * h z)
       (ψ.target ∩ ψ.symm ⁻¹' (twistCoreAtlas 1).dom i) :=
     hg.neg.cexp.mul ((hh.contDiffOn hO).restrict_scalars ℝ)
@@ -666,7 +666,7 @@ theorem exists_contDiffOn_ae_eq_chartValueL_of_twistOneDelBarSobolev_eq_zero
     hmaps hae
   filter_upwards [hae', ae_restrict_mem hU.measurableSet] with z hz hzU
   have hφz : φ (ψ.symm (S z)) = z := by
-    simp [S, ψ.left_inv hzU.2.1, φ.right_inv hzU.1]
+    simp [S, ψ.toPartialEquiv.left_inv hzU.2.1, φ.right_inv hzU.1]
   rwa [hφz] at hz
 
 /-! ### Regularity of the kernel on Sobolev sections -/
