@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Topology.MetricSpace.Thickening
 public import SymplecticGeometry.Analysis.Complex.Pi
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
@@ -17,6 +19,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyCutoff
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import Mathlib.Topology.UniformSpace.HeineCantor
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.RealPoints
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Finrank
@@ -51,6 +54,11 @@ This file proves the next step: any map that is `C¹`-close enough to the inclus
 neighbourhood of a compact set `B` is injective on `B` and has maximal totally real tangent
 images for a field of linear maps `J` that is continuous at the real points of `B` and for which
 those real points are maximal totally real; how close depends only on `J` and `B`.
+
+Applied to the interpolated map, this gives an `ε > 0`, fixed by `J`, `B` and the bound `L`
+before `φ` is chosen, such that whenever `φ` is within `δ < ε` of the inclusion in value and
+derivative on the closed support of `c`, the interpolated map is injective and maximal totally
+real along `B`, within `δ` of the inclusion in value and within `(1 + L) * δ` in derivative.
 
 Finally, it gives the structure that a chart carries over from its model. Let `G` be a partial
 diffeomorphism from `V × V`, with its standard structure `(v, w) ↦ (-w, v)` (Tau Ceti's
@@ -119,6 +127,9 @@ maximal totally real at `re x`, since the differential of `h` carries it onto th
   injectivity is `SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`, the total
   reality Tau Ceti's `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn`, which
   perturbs the subspace and the linear structure together.
+* `SymplecticGeometry.exists_pos_forall_lineMap_piOfRealCLM_injOn_and_isMaximalTotallyReal`:
+  the same for the interpolated map, with `ε` chosen before `φ` and the `C¹` distance of the
+  interpolated map to the inclusion bounded by that of `φ`.
 * `SymplecticGeometry.contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product` and
   `SymplecticGeometry.exists_isIntegrable_eq_pushforwardEndomorphism_subtypeRestr_symm_product`:
   the pushforward of the standard structure by `G`, on `S`, is smooth and integrable on the
@@ -209,6 +220,57 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
       refine hJη ?_ (mem_image_of_mem A hx)
       rw [dist_eq_norm, norm_sub_rev]
       exact (hρB x hx).trans_le ((min_le_right _ _).trans (min_le_left _ _))
+
+/-- **The interpolated disc near the real points.** Let `B ⊆ ι → ℝ` be compact and `J` a field
+of real linear maps of `ι → ℂ`, continuous at the real points of `B`, for which the real points
+span a maximal totally real subspace there. Let `c : (ι → ℝ) → ℝ` be differentiable, with values
+in `[0, 1]` and derivative of norm at most `L`. Then there is `ε > 0` such that, for every
+`0 ≤ δ < ε` and every map `φ` that is differentiable at each point `x` of the closed support of
+`c`, with value within `δ` of `(x i : ℂ)ᵢ` and derivative within `δ` of the inclusion
+`Complex.piOfRealCLM ι` there, the interpolated map
+`ρ x = AffineMap.lineMap (Complex.piOfRealCLM ι x) (φ x) (c x)` is injective on `B`, has at each
+`x ∈ B` a tangent image maximal totally real for `J (ρ x)`, and satisfies, at every `x`,
+`‖ρ x - (x i : ℂ)ᵢ‖ ≤ δ` and `‖fderiv ℝ (fun y ↦ ρ y - (y i : ℂ)ᵢ) x‖ ≤ (1 + L) * δ`. -/
+theorem exists_pos_forall_lineMap_piOfRealCLM_injOn_and_isMaximalTotallyReal
+    {J : (ι → ℂ) → (ι → ℂ) →L[ℝ] ι → ℂ} {B : Set (ι → ℝ)} (hB : IsCompact B)
+    (hJc : ∀ x ∈ B, ContinuousAt J (Complex.piOfRealCLM ι x))
+    (hJ : ∀ x ∈ B, IsMaximalTotallyReal (J (Complex.piOfRealCLM ι x)).toLinearMap
+      (LinearMap.range (Complex.piOfRealCLM ι).toLinearMap))
+    {c : (ι → ℝ) → ℝ} {L : ℝ} (hc : Differentiable ℝ c) (hc₀ : ∀ x, 0 ≤ c x)
+    (hc₁ : ∀ x, c x ≤ 1) (hL : ∀ x, ‖fderiv ℝ c x‖ ≤ L) :
+    ∃ ε > 0, ∀ (φ : (ι → ℝ) → ι → ℂ) (δ : ℝ), 0 ≤ δ → δ < ε →
+      (∀ x ∈ tsupport c, DifferentiableAt ℝ φ x ∧
+        ‖fderiv ℝ φ x - Complex.piOfRealCLM ι‖ ≤ δ ∧ ‖φ x - Complex.piOfRealCLM ι x‖ ≤ δ) →
+      InjOn (fun x ↦ AffineMap.lineMap (Complex.piOfRealCLM ι x) (φ x) (c x)) B ∧
+      (∀ x ∈ B, IsMaximalTotallyReal
+        (J (AffineMap.lineMap (Complex.piOfRealCLM ι x) (φ x) (c x))).toLinearMap
+        (LinearMap.range (fderiv ℝ (fun y ↦
+          AffineMap.lineMap (Complex.piOfRealCLM ι y) (φ y) (c y)) x).toLinearMap)) ∧
+      (∀ x, ‖AffineMap.lineMap (Complex.piOfRealCLM ι x) (φ x) (c x) -
+        Complex.piOfRealCLM ι x‖ ≤ δ) ∧
+      ∀ x, ‖fderiv ℝ (fun y ↦ AffineMap.lineMap (Complex.piOfRealCLM ι y) (φ y) (c y) -
+        Complex.piOfRealCLM ι y) x‖ ≤ (1 + L) * δ := by
+  set A := Complex.piOfRealCLM ι
+  obtain ⟨ε₁, hε₁, hρ⟩ := exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM hB
+    isOpen_univ (subset_univ B) hJc hJ
+  have hL₀ : 0 ≤ L := (norm_nonneg _).trans (hL 0)
+  refine ⟨ε₁ / (1 + L), by positivity, fun φ δ hδ hδε hφ ↦ ?_⟩
+  set ρ := fun y ↦ AffineMap.lineMap (A y) (φ y) (c y)
+  have hlt : (1 + L) * δ < ε₁ := by
+    rw [lt_div_iff₀ (by positivity)] at hδε
+    linarith
+  have hρd (x : ι → ℝ) : DifferentiableAt ℝ ρ x :=
+    A.differentiableAt.lineMap_of_mem_tsupport (fun hx ↦ (hφ x hx).1) (hc x)
+  have hρ' (x : ι → ℝ) : ‖fderiv ℝ ρ x - A‖ ≤ (1 + L) * δ :=
+    norm_fderiv_lineMap_sub_le_of_mem_tsupport hδ A.hasFDerivAt (hc x) (hc₀ x) (hc₁ x) (hL x)
+      (hφ x)
+  have hρv (x : ι → ℝ) : ‖ρ x - A x‖ ≤ δ :=
+    norm_lineMap_sub_le_of_mem_tsupport hδ (hc₀ x) (hc₁ x) fun hx ↦ (hφ x hx).2.2
+  obtain ⟨hinj, hmax⟩ := hρ ρ (fderiv ℝ ρ) (fun x _ ↦ (hρd x).hasFDerivAt)
+    (fun x _ ↦ (hρ' x).trans_lt hlt) (fun x _ ↦ (hρv x).trans_lt (by nlinarith))
+  refine ⟨hinj, hmax, hρv, fun x ↦ ?_⟩
+  rw [fderiv_fun_sub (hρd x) A.differentiableAt, A.fderiv]
+  exact hρ' x
 
 /-! ### The pushforward of the standard structure by a chart into an open set -/
 
