@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Analysis.Normed.Module.Alternating.Curry
-public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
