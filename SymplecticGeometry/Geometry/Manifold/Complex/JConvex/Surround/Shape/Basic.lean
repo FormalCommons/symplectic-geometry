@@ -311,8 +311,7 @@ theorem isCompl_range_modelDisc_ker_modelDiscProj :
   · rw [Submodule.disjoint_def]
     rintro _ ⟨x, rfl⟩ hx
     simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, leftInverse_modelDiscProj x] at hx
-    rw [ContinuousLinearMap.coe_coe]
-    rw [hx, map_zero]
+    rw [ContinuousLinearMap.coe_coe, hx, map_zero]
   · rw [Submodule.codisjoint_iff_exists_add_eq]
     intro v
     refine ⟨modelDisc k m (modelDiscProj k m v), v - modelDisc k m (modelDiscProj k m v),

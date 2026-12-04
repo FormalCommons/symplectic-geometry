@@ -322,7 +322,7 @@ theorem re_leviForm_modelHandle_apply_self (a b : ℝ)
 
 /-- At a point `ι₀ y` of the core, the differential of the model handle function vanishes on the
 kernel of `π₀`, the vectors `n = (n₁, n₂)` whose first component has purely imaginary
-coordinates: there it is `v ↦ -2 a ∑ⱼ yⱼ Re v₁ⱼ`. -/
+coordinates, since there it only sees the real parts of those coordinates. -/
 theorem fderiv_modelHandle_modelDisc_apply_eq_zero (a b : ℝ) (y : EuclideanSpace ℝ (Fin k))
     {n : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
     (hn : n ∈ LinearMap.ker (modelDiscProj k m).toLinearMap) :
@@ -334,8 +334,8 @@ theorem fderiv_modelHandle_modelDisc_apply_eq_zero (a b : ℝ) (y : EuclideanSpa
 of `g ∘ (b t - a s)` pairs the tangent vector `ι₀ x` of the core with a vector `n` of the kernel
 of `π₀` to a purely imaginary number. By Tau Ceti's `TauCeti.leviForm_scalar_comp_apply`, it is
 `g'` times the Levi form of `b t - a s`, whose real part on `(ι₀ x, n)` is
-`(b - a) ∑ⱼ xⱼ Re n₁ⱼ / 2 = 0`, plus `g'' / 4` times the product of the conjugate of
-`∂(ι₀ x) = d(ι₀ x) - i d(i ι₀ x)` with `∂n = dn - i d(i n)`. The differential vanishes on `n`
+`(b - a) ∑ⱼ xⱼ Re n₁ⱼ / 2 = 0`, plus `g'' / 4` times the conjugate of `∂θ(ι₀ x)` times `∂θ(n)`,
+where `θ = b t - a s` and `∂θ(v) = dθ(v) - i dθ(i v)`. The differential vanishes on `n`
 and on `i ι₀ x` (`SymplecticGeometry.fderiv_modelHandle_modelDisc_apply_eq_zero`), so the first
 factor is real and the second purely imaginary. -/
 theorem re_leviForm_comp_modelHandle_modelDisc_apply_eq_zero {g : ℝ → ℝ} (a b : ℝ)
