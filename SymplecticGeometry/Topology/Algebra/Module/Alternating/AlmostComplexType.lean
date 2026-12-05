@@ -6,18 +6,25 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Topology
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.Algebra.Module.Alternating.AlmostComplexType
 
 /-!
-# Forms of a given type form a closed set
+# Forms of a given type
 
 For a continuous real-linear endomorphism `J` of `V`, the complex-valued `k`-forms on `V` of type
 `(p,q)` for `J` (Tau Ceti's `ContinuousAlternatingMap.IsOfType`) form a closed subset of
 `V [⋀^Fin k]→L[ℝ] F` (`ContinuousAlternatingMap.isClosed_setOf_isOfType`): the defining equation
 `J.alternatingDerivation ω = ((p - q) * I) • ω` is, at each family of vectors, an equation
 between continuous functions of `ω`.
--/
 
+For a complex basis `b` of a finite-dimensional complex normed space `E`, the file also defines
+the constant real `1`-form `Module.Basis.conjCoordForm b k`, `v ↦ conj (b.coord k (v 0))`, the
+conjugate of the `k`-th coordinate functional of `b`, and shows that it has type `(0,1)` for
+multiplication by `i` (`Module.Basis.isOfType_conjCoordForm`). It is the analogue on `E`, for one
+index, of Tau Ceti's `ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`, and of its lemma
+`ContinuousAlternatingMap.isOfType_conjCoordForm`.
+-/
 public section
 
 open Complex Function
@@ -45,3 +52,33 @@ theorem isClosed_setOf_isOfType (J : V →L[ℝ] V) (k p q : ℕ) :
     exact Set.eq_empty_of_forall_notMem fun ω h ↦ hpq h.add_eq
 
 end ContinuousAlternatingMap
+
+namespace Module.Basis
+
+open scoped ComplexConjugate
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type*}
+  (b : Module.Basis ι ℂ E) (k : ι)
+
+/-- The constant real `1`-form `v ↦ conj (b.coord k v)` on `E`, the conjugate of the `k`-th
+coordinate functional of the complex basis `b`: the analogue on `E`, for one index, of Tau Ceti's
+`ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`. -/
+noncomputable def conjCoordForm : E [⋀^Fin 1]→L[ℝ] ℂ :=
+  ContinuousAlternatingMap.ofSubsingleton ℝ E ℂ (0 : Fin 1)
+    (conjCLE.toContinuousLinearMap ∘L
+      (LinearMap.toContinuousLinearMap (b.coord k)).restrictScalars ℝ)
+
+/-- The value of `b.conjCoordForm k` on `v` is the conjugate of the `k`-th coordinate of `v 0`
+for `b`. -/
+@[simp]
+theorem conjCoordForm_apply (v : Fin 1 → E) : b.conjCoordForm k v = conj (b.coord k (v 0)) :=
+  ContinuousAlternatingMap.ofSubsingleton_apply_apply ℝ E ℂ (0 : Fin 1) _ v
+
+/-- The form `b.conjCoordForm k` has type `(0,1)` for multiplication by `i` on `E`. -/
+theorem isOfType_conjCoordForm :
+    (b.conjCoordForm k).IsOfType (I • ContinuousLinearMap.id ℝ E) 0 1 := by
+  rw [ContinuousAlternatingMap.isOfType_zero_one_iff]
+  intro v
+  simp
+
+end Module.Basis

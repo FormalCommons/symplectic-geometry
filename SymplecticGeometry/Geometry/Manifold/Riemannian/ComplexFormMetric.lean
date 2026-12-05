@@ -171,6 +171,20 @@ theorem continuous_totalSpaceMk_toWithHermitianGram_iff {X : Type*} [Topological
         (E := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) (p y) (s y)) :=
   Iff.rfl
 
+/-- A map into the total space of the bundle of complex-valued forms is `C^n` on a set exactly when
+it is `C^n` there into the total space of the copy: both carry the same manifold structure. -/
+theorem contMDiffOn_totalSpaceMk_toWithHermitianGram_iff {E' H' X : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace X] [ChartedSpace H' X] {n : WithTop ℕ∞}
+    {t : Set X} {p : X → M} {s : ∀ y, TangentSpace I (p y) [⋀^Fin k]→L[ℝ] ℂ} :
+    ContMDiffOn J (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) (E := WithHermitianGram I M k)
+          (p y) (toWithHermitianGram I M k (p y) (s y))) t ↔
+      ContMDiffOn J (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ)
+          (E := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) (p y) (s y)) t :=
+  Iff.rfl
+
 /-- The trivialization at `x₀` of the copy has the base set of the chart at `x₀`. -/
 @[simp]
 theorem trivializationAt_baseSet (x₀ : M) :
