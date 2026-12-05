@@ -13,6 +13,8 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.Distribution.Kernel
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.DifferentialForm.MixedPartial
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -720,7 +722,7 @@ theorem curvatureIn_eq_snd_sum_curvature
     have hbt := (extChartAt IB b₀).map_source hbs
     rw [hΦx]
     refine ContMDiffAt.mpullback_vectorField_preimage (n := 2) ?_
-      ((contMDiffOn_extChartAt_symm b₀).contMDiffAt ((isOpen_extChartAt_target b₀).mem_nhds hbt))
+      (contMDiffAt_extChartAt_symm hbt)
       (TauCeti.isInvertible_mfderiv_extChartAt_symm hbt) one_add_one_eq_two.le
     rwa [(extChartAt IB b₀).left_inv hbs]
   have hcurv := hD.mfderiv_curvature_of_related hD' hn hn' ((hproj x).of_le (by simp))
@@ -824,10 +826,9 @@ theorem SmoothTwoForm.IsVerticallyClosed.isVerticallyClosedOn_mpullback_patchMap
   have heq : proj ∘ ψ =ᶠ[𝓝 q] (extChartAt IB b₀).symm ∘ Prod.fst :=
     Filter.eventually_of_mem (hW.mem_nhds hq) fun z hz ↦
       (A.trivAt b').proj_patchMap ((A.trivAt b').mem_patchSet_iff.1 hz.1).2
+  have : IsManifold IB 1 B := .of_le (le_trans (by norm_num) hn)
   have hφ : MDifferentiableAt 𝓘(ℝ, EB) IB (extChartAt IB b₀).symm q.1 :=
-    ((contMDiffOn_extChartAt_symm (n := n) b₀).contMDiffAt
-      ((isOpen_extChartAt_target b₀).mem_nhds ((A.trivAt b').mem_patchSet_iff.1 hq.1).1)
-      ).mdifferentiableAt hn0
+    mdifferentiableAt_extChartAt_symm ((A.trivAt b').mem_patchSet_iff.1 hq.1).1
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hη ⊢
   rw [← mfderiv_comp_apply q ((hA.contMDiff_proj _).mdifferentiableAt hn0)
       ((hψ q hq).mdifferentiableAt hn0), heq.mfderiv_eq,
