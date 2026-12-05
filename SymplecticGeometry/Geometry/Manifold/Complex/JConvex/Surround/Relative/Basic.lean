@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The J-convex surrounding relative to a Stein germ
@@ -271,21 +272,20 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     ((image_mono sphere_subset_closedBall).trans hιD) hφ'1 hφ'φ 64
   -- The level `b = φ' (ι 0) * (1 - ρ ^ 2)` for a radius `ρ ∈ (1, r]` such that `ι` maps
   -- `ball 0 ρ` into the image of the part of the core inside `Φ.source`.
-  obtain ⟨δρ, hδρ, hδρsub⟩ := (isCompact_closedBall (0 : F) 1).exists_cthickening_subset_open
+  obtain ⟨ρ₀, hρ₀, hρ₀sub⟩ := IsOpen.exists_gt_closedBall_subset (x := (0 : F)) (r := 1)
     (R.chart.open_source.preimage ((modelDisc _ m).continuous.comp
       (R.reparam.symm.continuous.comp L.symm.continuous))) fun z hz ↦ by
       have hx : R.reparam.symm (L.symm z) ∈ closedBall 0 1 := by
         simpa [R.norm_reparam_symm_le_one_iff] using hz
       exact (hGsub (hcoreG (mem_image_of_mem _ hx))).1
-  rw [cthickening_closedBall hδρ.le zero_le_one] at hδρsub
-  set ρ := min (δρ + 1) r
-  have hρ1 : 1 < ρ := lt_min (by linarith) hr
+  set ρ := min ρ₀ r
+  have hρ1 : 1 < ρ := lt_min hρ₀ hr
   have hρsub : ∀ z : F, ‖z‖ < ρ → modelDisc _ m (R.reparam.symm (L.symm z)) ∈ R.chart.source :=
-    fun z hz ↦ hδρsub (mem_closedBall_zero_iff.2 (hz.le.trans (min_le_left _ _)))
+    fun z hz ↦ hρ₀sub (mem_closedBall_zero_iff.2 (hz.le.trans (min_le_left _ _)))
   set b := φ' (ι 0) * (1 - ρ ^ 2)
   have hb : b < 0 := mul_neg_of_pos_of_neg hφ'0 (by nlinarith)
   have hbr : φ' (ι 0) * (1 - r ^ 2) ≤ b :=
-    mul_le_mul_of_nonneg_left (by nlinarith [min_le_right (δρ + 1) r]) hφ'0.le
+    mul_le_mul_of_nonneg_left (by nlinarith [min_le_right ρ₀ r]) hφ'0.le
   -- On the closed disc, `0 ≤ φ'`.
   have hφ'disc : ∀ x ∈ ι '' closedBall 0 1, 0 ≤ φ' x := by
     rintro _ ⟨y, hy, rfl⟩

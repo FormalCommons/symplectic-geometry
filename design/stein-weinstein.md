@@ -16722,8 +16722,8 @@ function, becomes one by composing its parameter with a smooth clock
 smooth families, `SmoothFamily/Basic.lean`). A path that is only given
 near the sublevel is cut off with
 `IsSmoothFamily.exists_isSmoothFamily_eventuallyEq_nhdsSet`
-(`SmoothFamily/Cutoff.lean`), since the lemma reads it only on the open
-set `U` below.
+(`SmoothFamily/Cutoff.lean`), since the lemma reads it only on
+`{f ≤ c''}`.
 
 Notation, for `Λ : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1`:
 `λ s` is its slice `SmoothForm.mpullback (Prod.mk s) _ Λ`;
@@ -16792,11 +16792,10 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
 
   ```lean
   theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm
-      (hW : IsWeinsteinStructure ω X f) {U : Set M} (hU : IsOpen U)
-      {c' c'' C : ℝ} (hfU : f ⁻¹' Iic c'' ⊆ U)
+      (hW : IsWeinsteinStructure ω X f) {c' c'' C : ℝ}
       (hΛ : ∀ x, (λ 0).val x = RoughForm.interior X ω.val x)
-      (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, (SmoothTwoForm.flat (Ω s) x).IsInvertible)
-      (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, IsGradientLikeAt f (Y s) x)
+      (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Iic c'', (SmoothTwoForm.flat (Ω s) x).IsInvertible)
+      (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Iic c'', IsGradientLikeAt f (Y s) x)
       (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
       (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
         |mvfderiv 𝓘(ℝ, E) f x (Z s x)| ≤ C * mvfderiv 𝓘(ℝ, E) f x (Y s x))
@@ -16821,7 +16820,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   building issue writes them out or names them), and `t : unitInterval`
   is coerced to `ℝ` where a real number is expected.
 
-  Read: the path, given on a neighbourhood `U` of the sublevel
+  Read: the path, read only on the sublevel
   `{f ≤ c''}` and starting at the Liouville form `ι_X ω` of the given
   structure, has symplectic derivatives and gradient-like Liouville
   fields there, and the collar `{c' ≤ f ≤ c''}` holds no critical point;
@@ -16844,7 +16843,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   1. *Values.* On `{f ≤ c'}`, `ρ = t` and `g = 0`; on `{f ≥ c''}`,
      `ρ = 0` and `g = C t` (`sliceAlong_val`, `hΛ`). At `t = 0` the form
      is `λ 0 = ι_X ω`, whose derivative is `ω` (`hW.mextDeriv_interior`).
-     Off `U`, `f > c''`, so the path is read only on `U`.
+     The path is read only on `{f ≤ c''}`.
   2. *The derivative.* Row 19l1 and the Leibniz rule
      (`TauCeti.mextDeriv_fun_smul_apply`, as in `Liouville/Rescale.lean`)
      give `d (collarForm t) = exp g • (Ω ρ + τ df ∧ (μ ρ - C λ ρ))`, the
@@ -16854,10 +16853,10 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      expression `(dλ s) ^ n - n t χ' (C A s - B s)` of the route above
      up to the positive factor; the proof uses only the pointwise form of
      this identity, row 19l2.
-  3. *Nondegeneracy.* At each point of `U`, row 19l2 with `B = Ω ρ`,
+  3. *Nondegeneracy.* At each point of `{f ≤ c''}`, row 19l2 with `B = Ω ρ`,
      `a`, `b` and `w` as above: `1 + a w = 1 + τ (df (Z ρ) - C df (Y ρ))`,
      which is at least `1` by `hC`, as `τ ≤ 0` and `τ = 0` off the
-     collar. Off `U` the form is `exp (C t) ω`. The form is exact, hence
+     collar. Above `c''` the form is `exp (C t) ω`. The form is exact, hence
      closed, so it is symplectic.
   4. *The field.* The companion of row 19l2, with `y = Y ρ` and
      `u = τ H`, `H` the Hamiltonian field of `f` for `Ω ρ` (Tau Ceti's
@@ -16865,7 +16864,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      and `b y = μ ρ (Y ρ)` since `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`, gives
      `collarField_eq`: the field is
      `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H - τ df (Y ρ) • (Z ρ - C • Y ρ))`
-     on `U`, and `X` off `{f < c''}`. Its joint smoothness in `(t, x)`,
+     on `{f ≤ c''}`, and `X` off `{f < c''}`. Its joint smoothness in `(t, x)`,
      `contMDiffAt_collarField`, holds where the derivative is
      nondegenerate: the forms are a smooth family (step 6), so it follows
      from `IsSmoothFamily.contMDiffAt_liouvilleField`, the joint
