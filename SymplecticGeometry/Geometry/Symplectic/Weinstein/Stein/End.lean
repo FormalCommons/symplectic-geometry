@@ -82,7 +82,9 @@ hypotheses.
   (`SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_apply`), which
   is the rescaled field for `h = exp ∘ τ` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
 * `SymplecticGeometry.IsWeinsteinStructure.endFunction`: the end function `g = κ ∘ f ∘ T⁻¹`,
-  that is `κ ∘ f` carried from `{f < c}` to `M` by the diffeomorphism `T`.
+  that is `κ ∘ f` carried from `{f < c}` to `M` by the diffeomorphism `T`, so that it takes the
+  value `κ (f y)` at `T y`
+  (`SymplecticGeometry.IsWeinsteinStructure.endFunction_sublevelTimeChangeDiffeomorph`).
 * `SymplecticGeometry.IsWeinsteinStructure.contMDiff_endFunction`,
   `SymplecticGeometry.IsWeinsteinStructure.isProperMap_endFunction`,
   `SymplecticGeometry.IsWeinsteinStructure.bddBelow_range_endFunction`,
@@ -99,6 +101,11 @@ hypotheses.
   (`SymplecticGeometry.IsGradientLike.mpullback`).
 * `SymplecticGeometry.IsWeinsteinStructure.criticalPoints_endFunction`: the end function has the
   same critical points as `f`, the zeros of `X`.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinStructure_endFunction`: `(ω, X, g)` is a
+  Weinstein structure once `κ → ∞` at `c` from the left. The form and the field are those of
+  `(ω, X, f)`; `g` is generalized Morse
+  (`SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`) since its critical points lie
+  in the open set `{f < l}`, where `g = f`.
 * `SymplecticGeometry.IsWeinsteinStructure.isSteinStructureOn_top_endFunction`:
   if the Weinstein structure is also a Stein structure for `J` on an open set containing
   `{f < c}`, then, for `Ψ` the inverse of the time change followed by the inclusion of `{f < c}`,
@@ -506,6 +513,19 @@ theorem endFunction_def :
       fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) :=
   (rfl)
 
+theorem endFunction_apply (x : M) :
+    hW.endFunction hκ hκl hmono hκc hcrit x =
+      κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) :=
+  (rfl)
+
+/-- The end function takes the value `κ (f y)` at the image `T y` of a point `y` of `{f < c}`
+under the time change `T`. -/
+theorem endFunction_sublevelTimeChangeDiffeomorph
+    (y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    hW.endFunction hκ hκl hmono hκc hcrit
+        (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit y) = κ (f y) := by
+  rw [endFunction_apply, Diffeomorph.symm_apply_apply]
+
 /-- The end function is smooth. -/
 theorem contMDiff_endFunction :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (hW.endFunction hκ hκl hmono hκc hcrit) := by
@@ -530,7 +550,7 @@ theorem bddBelow_range_endFunction :
   obtain ⟨m, hm⟩ := hW.bddBelow
   refine ⟨m, ?_⟩
   rintro _ ⟨x, rfl⟩
-  rw [endFunction_def]
+  rw [endFunction_apply]
   exact (hm (mem_range_self _)).trans (le_apply_of_monotoneOn_deriv (hκ.differentiableOn
     (by simp)) hκl hmono ((Continuous.mem_sublevelOpens _).1
       ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x).property))
@@ -538,7 +558,7 @@ theorem bddBelow_range_endFunction :
 /-- The end function equals `f` on `{f ≤ l}`. -/
 theorem eqOn_endFunction : EqOn (hW.endFunction hκ hκl hmono hκc hcrit) f (f ⁻¹' Iic l) := by
   intro x (hx : f x ≤ l)
-  simp only [endFunction_def,
+  simp only [endFunction_apply,
     hW.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le hκ hκl hmono hκc hcrit hx, hκl _ hx]
 
 /-- The end function stays above `l` where `f` does: the time change is the identity on
@@ -551,7 +571,7 @@ theorem lt_endFunction {x : M} (hx : l < f x) : l < hW.endFunction hκ hκl hmon
     by_contra! hy
     rw [hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit _ hy] at hx'
     exact hy.not_gt hx'
-  simp only [endFunction_def]
+  rw [endFunction_apply]
   exact hly.trans_le (le_apply_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
     ((Continuous.mem_sublevelOpens _).1 (T.symm x).property))
 
@@ -614,6 +634,33 @@ theorem criticalPoints_endFunction :
     hW.isGradientLike.eq_zero_iff]
 
 end GradientLike
+
+/-! ### The Weinstein structure of the end function -/
+
+section Structure
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- **The end function is a Weinstein function for `(ω, X)`.** If moreover `κ → ∞` at `c` from
+the left, then `(ω, X, κ ∘ f ∘ T⁻¹)` is a Weinstein structure, for the time change
+`T = sublevelTimeChangeDiffeomorph` from `{f < c}` onto `M`. The function is smooth, proper and
+bounded below, `X` is gradient-like for it, and it is generalized Morse because its critical
+points are those of `f`, which lie in the open set `{f < l}`, where it equals `f`. -/
+theorem isWeinsteinStructure_endFunction (hκt : Tendsto κ (𝓝[<] c) atTop) :
+    IsWeinsteinStructure ω X (hW.endFunction hκ hκl hmono hκc hcrit) := by
+  refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
+    hW.isCompleteVectorField, hW.isProperMap_endFunction hκ hκl hmono hκc hcrit hκt,
+    hW.bddBelow_range_endFunction hκ hκl hmono hκc hcrit,
+    hW.isGeneralizedMorse.of_forall_eventuallyEq (s := ∅)
+      (hW.contMDiff_endFunction hκ hκl hmono hκc hcrit) (fun x _ hx ↦ ?_) (by simp),
+    hW.isGradientLike_endFunction hκ hκl hmono hκc hcrit⟩
+  -- A critical point lies in the open set `{f < l}`, on which the end function is `f`.
+  rw [hW.criticalPoints_endFunction hκ hκl hmono hκc hcrit] at hx
+  exact Filter.eventuallyEq_of_mem
+    ((isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous).mem_nhds (hcrit hx))
+    ((hW.eqOn_endFunction hκ hκl hmono hκc hcrit).mono fun _ hy ↦ le_of_lt hy)
+
+end Structure
 
 end IsWeinsteinStructure
 
@@ -684,7 +731,7 @@ theorem isSteinStructureOn_top_endFunction
   have hfield := hW.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField hκ hκl hmono hκc
     hcrit (Y := ⇑Y) hYX (h := ⇑h) hh
   refine h₃.congr (fun x _ ↦ ?_) (fun x _ ↦ ?_) (fun x _ ↦ ?_) fun x _ ↦ by
-    simp only [endFunction_def, Function.comp_apply, T]
+    simp only [endFunction_apply, Function.comp_apply, T]
   · rw [localPullback_comp T.symm.isLocalDiffeomorph hval]
   · rw [SmoothForm.coe_mpullback, ← hform, ← TauCeti.mpullback_comp
       (T.symm.contMDiff.mdifferentiable (by simp)) (T.contMDiff.mdifferentiable (by simp)),
