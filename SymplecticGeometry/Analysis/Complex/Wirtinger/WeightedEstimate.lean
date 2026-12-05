@@ -9,8 +9,8 @@ public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 
@@ -27,9 +27,10 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 ## Main results
 
-* `TauCeti.exists_norm_sum_sum_le_sqrt_of_linearIndependent`: the pointwise bound
-  `TauCeti.exists_norm_sum_sum_le_of_linearIndependent` of the lower-order integrand, written
-  with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}` and `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
+* `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent`: the
+  pointwise bound `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`
+  of the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}`
+  and `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`: there is
   `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
@@ -49,7 +50,7 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 public section
 
-open Complex ComplexConjugate MeasureTheory
+open Complex ComplexConjugate MeasureTheory SymplecticGeometry
 
 namespace TauCeti
 
@@ -60,31 +61,23 @@ section Pointwise
 variable [FiniteDimensional ℂ V]
 
 /-- **The pointwise bound for the lower-order terms, in `ℓ²` form.** In the setting of
-`TauCeti.exists_norm_sum_sum_le_of_linearIndependent`, with `rⱼₖ(z)` the integrand, without the
-factor `e^{-φ}`, of the lower-order term `Rⱼₖ`, there is `C ≥ 0`, depending only on `X` and `K`,
-such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
-`‖∑ⱼₖ rⱼₖ(z)‖ ≤ C |f(z)| (|f(z)| + ‖∑ⱼ δⱼ fⱼ z‖ + (∑ⱼₖ ‖∂̄ₖ fⱼ z‖²)^{1/2})`,
+`TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`, with
+`rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`, there is `C ≥ 0`,
+depending only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every
+`z ∈ K`, `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C |f(z)| (|f(z)| + ‖∑ⱼ δⱼ fⱼ z‖ + (∑ⱼₖ ‖∂̄ₖ fⱼ z‖²)^{1/2})`,
 where `|f(z)| = (∑ⱼ ‖fⱼ z‖²)^{1/2}`. -/
-theorem exists_norm_sum_sum_le_sqrt_of_linearIndependent {ι : Type*} [Fintype ι]
-    {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
+theorem exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent {ι : Type*}
+    [Fintype ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
     (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
     (hcard : Fintype.card ι = Module.finrank ℂ V) :
     ∃ C ≥ 0, ∀ (φ : V → ℝ) (f : ι → V → ℂ), ∀ z ∈ K,
-      ‖∑ j, ∑ k, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
-            conj (conjWirtingerDeriv (f k) z (X j z)) +
-          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-          conj (LinearMap.trace ℂ V
-            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
-            f j z * conj (f k z) -
-          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
-            conj (wirtingerDeriv (f k) z (X k z) -
-              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z))‖ ≤
+      ‖∑ j, ∑ k, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z‖ ≤
         C * √(∑ j, ‖f j z‖ ^ 2) * (√(∑ j, ‖f j z‖ ^ 2) +
           ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
             wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ +
           √(∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2)) := by
-  obtain ⟨C, hC, hpt⟩ := exists_norm_sum_sum_le_of_linearIndependent hX hK hli hcard
+  obtain ⟨C, hC, hpt⟩ :=
+    exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent hX hK hli hcard
   set n : ℝ := (Fintype.card ι : ℝ)
   refine ⟨C * (n + 1) ^ 3, by positivity, fun φ f z hz ↦ (hpt φ f z hz).trans ?_⟩
   set D := ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
@@ -161,54 +154,38 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
                 Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
-  obtain ⟨C, hC, hpt⟩ := exists_norm_sum_sum_le_sqrt_of_linearIndependent hX hK hli hcard
+  obtain ⟨C, hC, hpt⟩ :=
+    exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent hX hK hli hcard
   refine ⟨C, hC, fun φ hφ f hf hfK ↦ ?_⟩
   have hfc (j : ι) : HasCompactSupport (f j) := hK.of_isClosed_subset (isClosed_tsupport _) (hfK j)
-  set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
   set e : V → ℝ := fun z ↦ Real.exp (-φ z)
   set A : ι → ι → V → ℂ := fun j k z ↦ conjWirtingerDeriv (f j) z (X k z)
   set δ : ι → V → ℂ := fun k z ↦
-    wirtingerDeriv (f k) z (X k z) - wirtingerDeriv ψ z (X k z) * f k z
-  set r : ι → ι → V → ℂ := fun j k z ↦
-    conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
-        conj (conjWirtingerDeriv (f k) z (X j z)) +
-      f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-      conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-      conj (LinearMap.trace ℂ V
-        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) * f j z * conj (f k z) -
-      LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (δ k z)
+    wirtingerDeriv (f k) z (X k z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z
+  set r : ι → ι → V → ℂ := fun j k ↦ weightedPairingRemainder φ (X j) (X k) (f j) (f k)
   have hid := integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add (μ := μ) hX hφ hf hfc
   -- Regularity.
-  have hψ : ContDiff ℝ 1 ψ := (ofRealCLM.contDiff.comp hφ).of_le (by norm_num)
+  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
   have hf1 (j : ι) : ContDiff ℝ 1 (f j) := (hf j).of_le (by norm_num)
   have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
       Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
     (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (hZ.of_le (by norm_num))).continuous
-  have hcc {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
-    (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      (hZ.of_le (by norm_num))).continuous
-  have hV (j k : ι) : ContDiff ℝ 1 fun y ↦ conjWirtingerDeriv (X k) y (X j y) :=
-    (hX k).conjWirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 j)
   have hfc' (j : ι) : Continuous (f j) := (hf j).continuous
-  have hA (j k : ι) : Continuous (A j k) := hcc (hf1 j) (hX1 k)
+  have hA (j k : ι) : Continuous (A j k) :=
+    ((hf1 j).conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
+      ((hX1 k).of_le (by norm_num))).continuous
   have hδ (k : ι) : Continuous (δ k) :=
-    (hcw (hf1 k) (hX1 k)).sub ((hcw hψ (hX1 k)).mul (hfc' k))
-  have hr (j k : ι) : Continuous (r j k) := by
-    have h1 := ((hX1 k).continuous_trace_wirtingerDeriv le_rfl).star
-    have h2 := (hcc (hf1 k) (hV k j)).star
-    have h3 := hcc (hf1 j) (hV j k)
-    have h4 := ((hV j k).continuous_trace_wirtingerDeriv le_rfl).star
-    have h5 := (hX1 j).continuous_trace_wirtingerDeriv le_rfl
-    exact ((((h1.mul (hfc' j)).mul (hA k j).star).add ((hfc' j).mul h2)).add
-      (h3.mul (hfc' k).star)).add ((h4.mul (hfc' j)).mul (hfc' k).star) |>.sub
-      ((h5.mul (hfc' j)).mul (hδ k).star)
+    (hcw (hf1 k) (hX1 k)).sub ((hcw (ofRealCLM.contDiff.comp hφ1) (hX1 k)).mul (hfc' k))
+  have hr (j k : ι) : Continuous (r j k) :=
+    continuous_weightedPairingRemainder hφ1 (hX1 j) (hX k) (hf1 j) (hf1 k)
   have he : Continuous e := Real.continuous_exp.comp hφ.continuous.neg
   have he0 (z : V) : 0 ≤ e z := (Real.exp_pos _).le
   -- Everything below vanishes off `K`.
   have hK' {z : V} (hz : z ∉ K) (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
   have hf0 {z : V} (hz : z ∉ K) (j : ι) : f j z = 0 := image_eq_zero_of_notMem_tsupport (hK' hz j)
+  have hr0 {z : V} (hz : z ∉ K) (j k : ι) : r j k z = 0 :=
+    weightedPairingRemainder_eq_zero (hf0 hz j) (hf0 hz k)
   have hw0 {z : V} (hz : z ∉ K) (j : ι) : wirtingerDeriv (f j) z = 0 :=
     wirtingerDeriv_of_notMem_tsupport (hK' hz j)
   have hc0 {z : V} (hz : z ∉ K) (j : ι) : conjWirtingerDeriv (f j) z = 0 :=
@@ -239,7 +216,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   -- The lower-order terms, as one integral.
   have hri (j k : ι) : Integrable (fun z ↦ r j k z * (e z : ℂ)) μ :=
     ((hr j k).mul (continuous_ofReal.comp he)).integrable_of_hasCompactSupport
-      (HasCompactSupport.intro hK fun z hz ↦ by simp [r, δ, hf0 hz, hw0 hz, hc0 hz])
+      (HasCompactSupport.intro hK fun z hz ↦ by simp [hr0 hz])
   have hR : ∑ j, ∑ k, ∫ z, r j k z * (e z : ℂ) ∂μ =
       ∫ z, (∑ j, ∑ k, r j k z) * (e z : ℂ) ∂μ := by
     simp_rw [Finset.sum_mul]
@@ -254,7 +231,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
     gcongr
     by_cases hz : z ∈ K
     · exact hpt φ f z hz
-    · have h0 : ∑ j, ∑ k, r j k z = 0 := by simp [r, δ, hf0 hz, hw0 hz, hc0 hz]
+    · have h0 : ∑ j, ∑ k, r j k z = 0 := by simp [hr0 hz]
       simp [h0, hq0 z hz]
   -- Integrating, and Cauchy–Schwarz for each product.
   have hqq : Integrable (fun z ↦ q z * q z * e z) μ :=
