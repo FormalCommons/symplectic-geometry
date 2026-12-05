@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Analysis.Calculus.DefiningFunction
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -111,7 +112,7 @@ theorem exists_contMDiffAt_eventuallyEq_mul_of_eq_zero (hs : IsOpen s) (hx : x �
     ⟨mem_extChartAt_target x, by rwa [mem_preimage, extChartAt_to_inv]⟩
   have hc {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) m h s) :
       ContDiffOn ℝ (n + 1) (h ∘ (extChartAt I x).symm) t :=
-    (contMDiffOn_iff_contDiffOn.1 (hh.comp' (contMDiffOn_extChartAt_symm x))).of_le hmn
+    (hh.contDiffOn_comp_extChartAt_symm x).of_le hmn
   exact (hc hf).exists_contMDiffAt_eventuallyEq_mul_of_comp_extChartAt_symm ht hxt (hc hg) hfx
     hf' fun z hz ↦ hfg _ hz.2
 
