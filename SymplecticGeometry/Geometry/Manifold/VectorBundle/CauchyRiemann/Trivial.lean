@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Locality of `∂` and `∂̄` on functions, and `∂̄` of a glued sum
+# Locality of `∂` and `∂̄` on functions, `∂̄` of a glued sum, and `∂̄` of a real function
 
 For a smooth almost complex structure `j` on `M` and a function `f : M → F` into a complex normed
 space, Tau Ceti's operators `j.delFunction f x` and `j.dbarFunction f x` are the `(1,0)`- and
@@ -32,6 +32,16 @@ so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑
 * `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_fun_sum_ofReal_smul_le`: the
   pointwise bound on its norm that follows.
 
+For a real function `h` read as a complex one, the differential is that of `h` with values read
+in `ℂ` (`mvfderiv_ofReal_comp_apply`, the manifold form of Tau Ceti's
+`TauCeti.fderiv_ofReal_comp_apply`, whose proof it adapts), so
+`∂̄h` sends `v` to `(dh(v) + i dh(j v)) / 2`. Its real and imaginary parts are `dh / 2` and
+`dh ∘ j / 2`:
+
+* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofReal_apply`,
+* `TauCeti.SmoothAlmostComplexStructure.reCLM_comp_dbarFunction_ofReal`,
+* `TauCeti.SmoothAlmostComplexStructure.imCLM_comp_dbarFunction_ofReal`.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -41,6 +51,29 @@ so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑
 public section
 
 open scoped Topology ContDiff Manifold
+
+section OfReal
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The differential at `x` of a real function `h` read as a complex function is the
+differential of `h` with values read in `ℂ`. Both sides vanish where `h` is not
+differentiable. -/
+theorem mvfderiv_ofReal_comp_apply (h : M → ℝ) (x : M) (v : TangentSpace I x) :
+    mvfderiv I (fun y ↦ (h y : ℂ)) x v = mvfderiv I h x v := by
+  by_cases hh : MDifferentiableAt I 𝓘(ℝ) h x
+  · rw [show (fun y ↦ (h y : ℂ)) = Complex.ofRealCLM ∘ h from
+        funext fun y ↦ (Complex.ofRealCLM_apply (h y)).symm,
+      Complex.ofRealCLM.mvfderiv_comp_apply hh, Complex.ofRealCLM_apply]
+  · have hh' : ¬MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (h y : ℂ)) x := fun h' ↦
+      hh (by simpa [Function.comp_def] using Complex.reCLM.mdifferentiableAt.comp x h')
+    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
+      mfderiv_zero_of_not_mdifferentiableAt hh, mfderiv_zero_of_not_mdifferentiableAt hh',
+      zero_apply, zero_apply]
+    exact Complex.ofReal_zero.symm
+
+end OfReal
 
 namespace TauCeti.SmoothAlmostComplexStructure
 
@@ -125,6 +158,38 @@ theorem norm_dbarFunction_fun_sum_ofReal_smul_le {ι : Type*} {s : Finset ι} {�
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_) <;>
     simp [norm_smul]
+
+section OfReal
+
+/-- For a real function `h`, read as a complex function, `∂̄h` at `x`
+sends `v` to `(dh(v) + i dh(j v)) / 2`. -/
+theorem dbarFunction_ofReal_apply (h : M → ℝ) (x : M) (v : TangentSpace I x) :
+    j.dbarFunction (fun y ↦ (h y : ℂ)) x v =
+      (2⁻¹ : ℝ) • ((mvfderiv I h x v : ℂ) + Complex.I * mvfderiv I h x (j x v)) := by
+  rw [dbarFunction_apply, mvfderiv_ofReal_comp_apply, mvfderiv_ofReal_comp_apply, smul_eq_mul]
+
+/-- For a real function `h`, read as a complex function, the real part of
+`∂̄h` at `x` is `dh / 2`. -/
+theorem reCLM_comp_dbarFunction_ofReal (h : M → ℝ) (x : M) :
+    Complex.reCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) = (2⁻¹ : ℝ) • mvfderiv I h x := by
+  ext v
+  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply, Complex.reCLM_apply,
+    Complex.real_smul, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, smul_apply, smul_eq_mul]
+  ring
+
+/-- For a real function `h`, read as a complex function, the imaginary
+part of `∂̄h` at `x` is `dh ∘ j / 2`. -/
+theorem imCLM_comp_dbarFunction_ofReal (h : M → ℝ) (x : M) :
+    Complex.imCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) =
+      (2⁻¹ : ℝ) • (mvfderiv I h x).comp (j.toEndomorphism x) := by
+  ext v
+  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply, Complex.imCLM_apply,
+    Complex.real_smul, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_im,
+    Complex.I_re, Complex.I_im, smul_apply, smul_eq_mul]
+  ring
+
+end OfReal
 
 end TauCeti.SmoothAlmostComplexStructure
 
