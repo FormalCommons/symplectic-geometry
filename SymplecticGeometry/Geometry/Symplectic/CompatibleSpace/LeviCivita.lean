@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCu
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Bilinear
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
 
 /-!
@@ -329,8 +328,7 @@ theorem contMDiff_mvfderiv_compatibleCLM_apply
       ((⊤ : ℕ∞) : WithTop ℕ∞) (fun J' ↦ TotalSpace.mk' ω.compatibleModel J' (Y J'))) :
     ContMDiff 𝓘(ℝ, ω.compatibleModel) 𝓘(ℝ, V →L[ℝ] V) ((⊤ : ℕ∞) : WithTop ℕ∞)
       (fun J' : 𝒥 ↦ dι[ω] J' (Y J')) :=
-  ((contMDiff_compatibleCLM (ω := ω) (n := ((⊤ : ℕ∞) : WithTop ℕ∞))).contMDiff_mvfderiv_apply
-    (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by simp)).comp hY
+  (contMDiff_compatibleCLM (ω := ω) (n := ((⊤ : ℕ∞) : WithTop ℕ∞))).mvfderiv hY (by simp)
 
 end TauCeti.SymplecticForm
 
