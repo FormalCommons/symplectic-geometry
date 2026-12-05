@@ -848,6 +848,7 @@ theorem reparam_zero : D.reparam 0 = 0 := by
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- The chart sends the origin to the centre of the disc. -/
+@[simp]
 theorem chart_zero : D.chart 0 = ι 0 := by
   simpa using D.chart_modelDisc 0
 

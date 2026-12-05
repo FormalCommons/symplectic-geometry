@@ -89,7 +89,6 @@ sets `U` and `U₁`. Write `k = finrank ℝ F`. It consists of
 * a `RadialModelChart E m φ (ι ∘ isometryEquiv) C 8`: a radial reparametrization `reparam` of
   `ℝᵏ`, and a chart `chart` with `chart (modelDisc k m x) = ι (isometryEquiv (reparam x))`,
   holomorphic to order `8` along the core, with the further properties that structure lists. -/
-@[ext]
 structure SurroundChart (m : ℕ) (φ : M → ℝ) (ι : F → M) (C : Submodule ℂ E) where
   finrank_eq : Module.finrank ℂ E = Module.finrank ℝ F + m
   /-- The linear isometry `L : ℝᵏ ≃ F` through which the disc is read. -/
@@ -98,10 +97,25 @@ structure SurroundChart (m : ℕ) (φ : M → ℝ) (ι : F → M) (C : Submodule
   toRadialModelChart : RadialModelChart E m φ (ι ∘ isometryEquiv) C 8
 
 omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
+/-- Two charts of the surrounding near the disc are equal if they have the same linear isometry,
+radial factor, radial reparametrization and chart. -/
+@[ext]
+theorem SurroundChart.ext {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submodule ℂ E}
+    {D D' : SurroundChart E m φ ι C} (hL : D.isometryEquiv = D'.isometryEquiv)
+    (hτ : D.toRadialModelChart.radialFactor = D'.toRadialModelChart.radialFactor)
+    (hσ : D.toRadialModelChart.reparam = D'.toRadialModelChart.reparam)
+    (hΦ : D.toRadialModelChart.chart = D'.toRadialModelChart.chart) : D = D' := by
+  obtain ⟨_, L, R⟩ := D
+  obtain ⟨_, L', R'⟩ := D'
+  obtain rfl : L = L' := hL
+  obtain rfl : R = R' := RadialModelChart.ext hτ hσ hΦ
+  rfl
+
+omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
 /-- The chart sends the origin to the centre of the disc `ι`. -/
 theorem SurroundChart.chart_zero {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submodule ℂ E}
     (D : SurroundChart E m φ ι C) : D.toRadialModelChart.chart 0 = ι 0 := by
-  simpa using D.toRadialModelChart.chart_zero
+  simp
 
 omit [FiniteDimensional ℂ E] [T2Space M] [FiniteDimensional ℝ F] in
 /-- **The surrounding near the disc in given open sets.** Given the chart `D` of the surrounding

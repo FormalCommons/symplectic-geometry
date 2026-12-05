@@ -532,7 +532,7 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
         S.exists_norm_fderiv_level_comp_chart_sub_le
         S.exists_norm_fderiv_handleLevel_comp_chart_sub_le y (S.outer_subset hy).1.2 ν hν).2)
       (by linarith) ⟨by linarith, by linarith⟩
-      (by rwa [R.chart_zero, Function.comp_apply, map_zero])
+      (by simpa)
       (hf1.mdifferentiableAt one_ne_zero)
       (hhd _) (S.deriv_convexReparam_pos _) hA (2 * ε₀) hμ
   have hUφ : Disjoint U (criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iio 0) :=
