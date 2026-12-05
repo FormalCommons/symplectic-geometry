@@ -663,10 +663,13 @@ open set `U₁` (meant to contain `ι '' sphere 0 1`) and `η`, this bundles the
 `IsJOrthogonallyAttached.exists_modelSurround_implant` chosen for `U` and `U₁`. Write
 `Φ = D.chart`, `(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and
 `Ψst = modelHandle k m 1 64`.
-* The first interpolation: open sets `inner ⊆ outer ⊆ U ∩ U₁ ∩ Φ.target` with
-  `ι '' sphere 0 1 ⊆ inner`, and a smooth `level` equal to `modelLevel k m ∘ Φ.symm` on
-  `inner`, to `φ` near every point outside `outer`, between the two on `outer`, strictly
-  plurisubharmonic on `outer ∪ {level ≤ 0}` and without critical points on `outer`, whose
+* The first interpolation, a `ModelLevelInterpolation` for the disc `ι ∘ D.reparam`, the chart
+  `Φ` and the open set `U ∩ U₁`: open sets `inner ⊆ outer ⊆ U ∩ U₁ ∩ Φ.target` with
+  `(ι ∘ D.reparam) '' sphere 0 1 ⊆ inner` (this image is `ι '' sphere 0 1`, by
+  `RadialModelChart.image_sphere_comp_reparam`), and a smooth `level` equal to
+  `modelLevel k m ∘ Φ.symm` on `inner`, to `φ` near every point outside `outer`, between the
+  two on `outer`, strictly plurisubharmonic on `outer ∪ {level ≤ 0}` and without critical points
+  on `outer`, with `ι ∘ D.reparam` attached J-orthogonally to `{level ≤ 0}`, and whose
   derivative read through `Φ` is at every point of `Φ.source` within
   `η * ‖fderiv ℝ (φ ∘ Φ) p‖` of a convex combination of those of `φ ∘ Φ` and `modelLevel k m`.
 * The second interpolation: open sets `handleInner ⊆ handleOuter ⊆ inner ∩ Φ.target` with
@@ -684,29 +687,8 @@ open set `U₁` (meant to contain `ι '' sphere 0 1`) and `η`, this bundles the
   `convexReparam ∘ join` strictly plurisubharmonic on `{join ≤ 0}`. -/
 @[ext]
 structure ModelSurroundImplant {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
-    {C : Submodule ℂ E} (D : RadialModelChart E m φ ι C 8) (U U₁ : Set M) (η : ℝ) where
-  /-- The open set `V₀` near the sphere on which `θ` is the model level. -/
-  inner : Set M
-  /-- The open set `W₀` outside which `θ` is `φ`. -/
-  outer : Set M
-  isOpen_inner : IsOpen inner
-  isOpen_outer : IsOpen outer
-  image_sphere_subset_inner : ι '' sphere 0 1 ⊆ inner
-  inner_subset_outer : inner ⊆ outer
-  outer_subset : outer ⊆ U ∩ U₁ ∩ D.chart.target
-  /-- The first interpolated function `θ`, of `φ` and the model level. -/
-  level : M → ℝ
-  contMDiff_level : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ level
-  eqOn_level : EqOn level (modelLevel k m ∘ D.chart.symm) inner
-  level_eventuallyEq (x) : x ∉ outer → level =ᶠ[𝓝 x] φ
-  min_le_level (x) : x ∈ outer → min (φ x) (modelLevel k m (D.chart.symm x)) ≤ level x
-  level_le_max (x) : x ∈ outer → level x ≤ max (φ x) (modelLevel k m (D.chart.symm x))
-  isManifoldStrictlyPlurisubharmonicAt_level (x) : x ∈ outer ∪ {x | level x ≤ 0} →
-    IsManifoldStrictlyPlurisubharmonicAt E level x
-  mvfderiv_level_ne_zero (x) : x ∈ outer → mvfderiv 𝓘(ℝ, E) level x ≠ 0
-  exists_norm_fderiv_level_comp_chart_sub_le (p) : p ∈ D.chart.source → ∃ t ∈ Icc (0 : ℝ) 1,
-    ‖fderiv ℝ (level ∘ D.chart) p - ((1 - t) • fderiv ℝ (φ ∘ D.chart) p +
-      t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ D.chart) p‖
+    {C : Submodule ℂ E} (D : RadialModelChart E m φ ι C 8) (U U₁ : Set M) (η : ℝ) extends
+    ModelLevelInterpolation E φ (ι ∘ D.reparam) D.chart (U ∩ U₁) η where
   /-- The open set `V₁` near the sphere on which `θ'` is `1 + Ψst` through the chart. -/
   handleInner : Set M
   /-- The open set `W₁` outside which `θ'` is `θ`. -/
@@ -814,9 +796,9 @@ and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U
 * open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ U₁ ∩ Φ.target`, and a
   smooth `θ` equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`,
   between `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}`,
-  without critical points on `W₀`, and whose differential read through `Φ` is at every point
-  of `Φ.source` a convex combination of those of `φ ∘ Φ` and `modelLevel k m` up to
-  `η ‖d(φ ∘ Φ)‖`;
+  without critical points on `W₀`, with `ι ∘ σ` attached J-orthogonally to `{θ ≤ 0}`, and
+  whose differential read through `Φ` is at every point of `Φ.source` a convex combination of
+  those of `φ ∘ Φ` and `modelLevel k m` up to `η ‖d(φ ∘ Φ)‖`;
 * a smooth `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on `V₁ ⊇ ι '' sphere 0 1`, to `θ` near every
   point off `W₁ ⊆ V₀ ∩ Φ.target`, between the two everywhere, strictly plurisubharmonic
   without critical points on `W₁`, and whose differential read through `Φ` is at every point of
@@ -905,22 +887,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- Step 8: the reparametrization `h`.
   obtain ⟨hhd, hh0, hh1, hh2⟩ := contDiff_sub_comp_sub_one hg hg1 hg2
   exact ⟨{
-    inner := L.inner
-    outer := L.outer
-    isOpen_inner := L.isOpen_inner
-    isOpen_outer := L.isOpen_outer
-    image_sphere_subset_inner := hsph.symm.trans_subset L.image_sphere_subset_inner
-    inner_subset_outer := L.inner_subset_outer
-    outer_subset := L.outer_subset
-    level := L.level
-    contMDiff_level := L.contMDiff_level
-    eqOn_level := L.eqOn_level
-    level_eventuallyEq := L.level_eventuallyEq
-    min_le_level := L.min_le_level
-    level_le_max := L.level_le_max
-    isManifoldStrictlyPlurisubharmonicAt_level := L.isManifoldStrictlyPlurisubharmonicAt_level
-    mvfderiv_level_ne_zero := L.mvfderiv_level_ne_zero
-    exists_norm_fderiv_level_comp_chart_sub_le := L.exists_norm_fderiv_level_comp_chart_sub_le
+    toModelLevelInterpolation := L
     handleInner := V₁
     handleOuter := W₁
     isOpen_handleInner := hV₁

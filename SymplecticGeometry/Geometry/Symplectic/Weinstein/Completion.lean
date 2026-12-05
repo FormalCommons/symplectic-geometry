@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # The completion of a Weinstein domain
@@ -414,10 +414,8 @@ theorem exists_completion_function (hW : IsWeinsteinDomain σ Y f c) :
       fun p ↦ hm ⟨p, rfl⟩)⟩⟩
   · rw [completionFunction_completionEnd (q := (s, x)) hδ ⟨show -(2 * δ) < s by linarith, trivial⟩,
       endFunction_of_ge hδ0 (show -δ / 2 ≤ s by linarith)]
-  · refine isProperMap_iff_isCompact_preimage.2 ⟨hFc.continuous, fun K hK ↦ ?_⟩
-    obtain ⟨b, hb⟩ := hK.bddAbove
-    exact (hW.isCompact_preimage_Iic_completionFunction (half_pos ha0) hδ0 hδ b).of_isClosed_subset
-      (hK.isClosed.preimage hFc.continuous) fun z hz ↦ hb hz
+  · exact isProperMap_of_isCompact_preimage_Iic hFc.continuous
+      (hW.isCompact_preimage_Iic_completionFunction (half_pos ha0) hδ0 hδ)
 
 /-! ### The Weinstein structure of the completion -/
 
