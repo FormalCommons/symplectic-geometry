@@ -386,8 +386,7 @@ theorem dense_hasCompactSupport_contMDiff_weightedRestrict [IsLocallyFiniteMeasu
       u =ᵐ[weightedRestrict μ Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
         ContMDiff I 𝓘(ℝ, F) ∞ g} :=
   Lp.dense_hasCompactSupport_contMDiff_tsupport_subset I hp hΩ
-    (weightedRestrict_absolutelyContinuous
-      (by simp [Measure.restrict_apply hΩ.measurableSet.compl]))
+    (ae_weightedRestrict_mem hΩ.measurableSet)
     fun _ hK hKΩ ↦ weightedRestrict_lt_top_of_isCompact hΩ hψ hK hKΩ
 
 end WeightedDense
