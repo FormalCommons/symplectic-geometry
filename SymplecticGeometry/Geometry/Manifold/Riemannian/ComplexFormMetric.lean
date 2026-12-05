@@ -602,8 +602,14 @@ theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
 
 end Smooth
 
+end WithHermitianGram
+
+namespace WithHermitianGram
+
+-- Reopened without the continuity hypothesis on the tangent metric: here a `C^1` metric gives it.
+variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
 attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace in
-omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^1` Riemannian metric on a `C^2` manifold, the real inner product `re ⟪·, ·⟫` of the
 copy is `C^1`. This is the case `n = 1` of `instIsContMDiffRiemannianBundle`, which instance search
 does not find from `IsManifold I 2 M`. -/
