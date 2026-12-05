@@ -20,7 +20,7 @@ metric, `b` a complex basis of `E` indexed by a finite linear order `ι`, `p` a 
 extended chart at `p`, `U = SymplecticGeometry.unitaryCoframeDomain E p` and
 `ω' j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` the cut-off unitary frame of
 `(0,1)`-forms of `Dbar/UnitaryCoframe.lean`. At a point `z` of `D = φ '' U` write
-`X j z = ∑ l, unitaryCoframeDualCoeffAt b p j l z • b l` for the dual frame, read in the chart,
+`X j z = unitaryCoframeDualAt b p j z` for the dual frame, read in the chart,
 and, for a `1`-form `f`, `Fⱼ z = ⟪ω' j, f⟫ (φ.symm z)` for its coefficients.
 
 This file computes the reading in `φ` of `∂̄ f` on the pair `X j z, X k z`, for a smooth
@@ -90,15 +90,14 @@ local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘
 
 /-- The coefficients of `∂̄` in the unitary coframe of the chart at `p`: at a point `z` of the
 chart, `unitaryCoframeDbarCoeff b p j k m z` is the reading in the chart of `∂̄ (ω' m)` on the
-vectors `∑ l, unitaryCoframeDualCoeffAt b p j l z • b l` and
-`∑ l, unitaryCoframeDualCoeffAt b p k l z • b l` of the dual frame, where
+vectors `unitaryCoframeDualAt b p j z` and
+`unitaryCoframeDualAt b p k z` of the dual frame, where
 `ω' m = unitaryCoframeCutoffForm b p m`. -/
 def unitaryCoframeDbarCoeff (j k m : ι) (z : E) : ℂ :=
   mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
     ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar
       (unitaryCoframeCutoffForm b p m)).val (F := ℂ) (k := 2) z
-    ![∑ l, unitaryCoframeDualCoeffAt b p j l z • b l,
-      ∑ l, unitaryCoframeDualCoeffAt b p k l z • b l]
+    ![(unitaryCoframeDualAt b p j z : E), (unitaryCoframeDualAt b p k z : E)]
 
 /-- The definition of `unitaryCoframeDbarCoeff`. -/
 theorem unitaryCoframeDbarCoeff_def (j k m : ι) (z : E) :
@@ -106,14 +105,13 @@ theorem unitaryCoframeDbarCoeff_def (j k m : ι) (z : E) :
       mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar
           (unitaryCoframeCutoffForm b p m)).val (F := ℂ) (k := 2) z
-        ![∑ l, unitaryCoframeDualCoeffAt b p j l z • b l,
-          ∑ l, unitaryCoframeDualCoeffAt b p k l z • b l] :=
+        ![(unitaryCoframeDualAt b p j z : E), (unitaryCoframeDualAt b p k z : E)] :=
   (rfl)
 
 /-- **`∂̄` of a `(0,1)`-form on pairs of the dual unitary frame, read in a chart.** Let `f` be a
 smooth `1`-form of type `(0,1)` on `M`, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
 `ω' m = unitaryCoframeCutoffForm b p m`, `Fₘ z = ⟪ω' m, f⟫ (φ.symm z)`, and
-`X j z = ∑ l, unitaryCoframeDualCoeffAt b p j l z • b l`. At every `z ∈ φ '' U`, the reading in
+`X j z = unitaryCoframeDualAt b p j z`. At every `z ∈ φ '' U`, the reading in
 `φ` of `∂̄ f` on `X j z, X k z` is
 `∂̄_{X j z} Fₖ - ∂̄_{X k z} Fⱼ + ∑ m, unitaryCoframeDbarCoeff b p j k m z * Fₘ z`, the
 derivatives being conjugate Wirtinger derivatives at `z`. -/
@@ -123,18 +121,17 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (j k : ι) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val (F := ℂ) (k := 2) z
-        ![∑ l, unitaryCoframeDualCoeffAt b p j l z • b l,
-          ∑ l, unitaryCoframeDualCoeffAt b p k l z • b l] =
+        ![(unitaryCoframeDualAt b p j z : E), (unitaryCoframeDualAt b p k z : E)] =
       conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
           (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
           ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm y))
           (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
-          (∑ l, unitaryCoframeDualCoeffAt b p j l z • b l) -
+          (unitaryCoframeDualAt b p j z) -
         conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
           (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
           ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm y))
           (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
-          (∑ l, unitaryCoframeDualCoeffAt b p k l z • b l) +
+          (unitaryCoframeDualAt b p k z) +
         ∑ m, unitaryCoframeDbarCoeff b p j k m z *
           complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
             ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm z))
@@ -171,17 +168,17 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual
     refine Finset.sum_congr rfl fun m _ ↦ ?_
     rw [conjWirtingerDeriv_fun_mul (hFd m) (hRd m)]
     rfl
-  set v := ∑ l, unitaryCoframeDualCoeffAt b p j l z • b l
-  set w := ∑ l, unitaryCoframeDualCoeffAt b p k l z • b l
+  set v := unitaryCoframeDualAt b p j z
+  set w := unitaryCoframeDualAt b p k z
   have hpair (m : ι) : unitaryCoframeDbarCoeff b p j k m z =
       conjWirtingerDeriv (R m w) z v - conjWirtingerDeriv (R m v) z w :=
     SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair _ p hzt v w
   refine (congrArg₂ (· - ·) (hderiv v w) (hderiv w v)).trans ?_
   have hv (m : ι) : R m v z = if m = j then 1 else 0 :=
-    mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+    mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualAt
       b p hz j m
   have hw (m : ι) : R m w z = if m = k then 1 else 0 :=
-    mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+    mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualAt
       b p hz k m
   -- Read the right side through `F`.
   refine Eq.trans ?_ (show conjWirtingerDeriv (F k) z v - conjWirtingerDeriv (F j) z w +
@@ -201,19 +198,19 @@ theorem delBar_apply_mfderivWithin_unitaryCoframeDual {f : SmoothForm 𝓘(ℝ, 
     ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val
         ((extChartAt 𝓘(ℝ, E) p).symm z)
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ l, unitaryCoframeDualCoeffAt b p j l z • b l),
+            (unitaryCoframeDualAt b p j z : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ l, unitaryCoframeDualCoeffAt b p k l z • b l)] =
+            (unitaryCoframeDualAt b p k z : E)] =
       conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
           (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
           ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm y))
           (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
-          (∑ l, unitaryCoframeDualCoeffAt b p j l z • b l) -
+          (unitaryCoframeDualAt b p j z) -
         conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
           (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
           ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm y))
           (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
-          (∑ l, unitaryCoframeDualCoeffAt b p k l z • b l) +
+          (unitaryCoframeDualAt b p k z) +
         ∑ m, unitaryCoframeDbarCoeff b p j k m z *
           complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
             ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm z))
@@ -228,13 +225,11 @@ theorem delBar_apply_mfderivWithin_unitaryCoframeDual {f : SmoothForm 𝓘(ℝ, 
 `p`. -/
 theorem continuousOn_unitaryCoframeDbarCoeff (j k m : ι) :
     ContinuousOn (unitaryCoframeDbarCoeff b p j k m) (extChartAt 𝓘(ℝ, E) p).target := by
-  have hX (i : ι) : ContinuousOn (fun z ↦ ∑ l, unitaryCoframeDualCoeffAt b p i l z • b l)
+  have hv : ContinuousOn
+      (fun z ↦ ![(unitaryCoframeDualAt b p j z : E), (unitaryCoframeDualAt b p k z : E)])
       (extChartAt 𝓘(ℝ, E) p).target :=
-    continuousOn_finsetSum _ fun l _ ↦
-      (contDiffOn_unitaryCoframeDualCoeffAt b p i l).continuousOn.smul continuousOn_const
-  have hv : ContinuousOn (fun z ↦ ![∑ l, unitaryCoframeDualCoeffAt b p j l z • b l,
-      ∑ l, unitaryCoframeDualCoeffAt b p k l z • b l]) (extChartAt 𝓘(ℝ, E) p).target :=
-    continuousOn_pi.2 fun i ↦ by fin_cases i <;> simpa using hX _
+    continuousOn_pi.2 fun i ↦ by
+      fin_cases i <;> simpa using (contDiffOn_unitaryCoframeDualAt b p _).continuousOn
   exact ((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm
     ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar
       (unitaryCoframeCutoffForm b p m)) p).continuousOn.eval hv).congr
