@@ -407,6 +407,25 @@ theorem ofType_eq_zero_of_ae {ν : Measure M} (hμν : μ ≪ ν) {f : ofType J 
   exact (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm.injective
     (h₁.trans (h₂.trans (map_zero _).symm))
 
+/-- The product of a square-integrable form of type `(p,q)` for `μ` with a complex function that
+is almost everywhere strongly measurable and bounded `μ`-almost everywhere is again a
+square-integrable form of type `(p,q)` for `μ`. -/
+theorem exists_ofType_ae_eq_smul (f : ofType J p q μ) {η : M → ℂ} (hη : AEStronglyMeasurable η μ)
+    {B : ℝ} (hB : ∀ᵐ x ∂μ, ‖η x‖ ≤ B) :
+    ∃ g : ofType J p q μ, ∀ᵐ x ∂μ, g.val x = η x • f.val x := by
+  have hs := f.val.aestronglyMeasurableSection.smul hη
+  have hmem : MemLp (fun x ↦ ‖η x • f.val x‖) 2 μ := by
+    refine f.val.memLp_norm.of_le_mul (c := B) hs.aestronglyMeasurable_norm ?_
+    filter_upwards [hB] with x hx
+    rw [norm_norm, norm_norm, norm_smul]
+    exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
+  have h₁ := TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) hs hmem
+  refine ⟨⟨_, ?_⟩, h₁⟩
+  rw [mem_ofType_iff]
+  filter_upwards [h₁, mem_ofType_iff.1 f.property] with x hx hfx
+  rw [hx, map_smul]
+  exact hfx.smul (η x)
+
 variable {k : ℕ} {K : Set M}
 
 /-- The class `ofSmoothForm` of a smooth form of type `(p,q)` is a square-integrable form of
