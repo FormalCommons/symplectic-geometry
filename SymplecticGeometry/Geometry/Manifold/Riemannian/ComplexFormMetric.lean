@@ -195,6 +195,7 @@ omit [IsManifold I 1 M] in
 /-- On a `C^2` manifold, the copy is a `C^1` vector bundle. This is the case `n = 1` of
 `instContMDiffVectorBundle`, which instance search does not find from `IsManifold I 2 M`. -/
 instance instContMDiffVectorBundleOne [h : IsManifold I 2 M] :
+    haveI : IsManifold I 1 M := .of_le (n := 2) one_le_two
     ContMDiffVectorBundle 1 (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
   have : IsManifold I (1 + 1) M := h
   instContMDiffVectorBundle
@@ -601,7 +602,6 @@ theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
 
 end Smooth
 
-omit [IsManifold I 1 M] in
 /-- For a `C^1` Riemannian metric on a `C^2` manifold, the real inner product `re ⟪·, ·⟫` of the
 copy is `C^1`. This is the case `n = 1` of `instIsContMDiffRiemannianBundle`, which instance search
 does not find from `IsManifold I 2 M`. -/
