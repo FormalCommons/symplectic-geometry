@@ -69,8 +69,9 @@ continuous into the frame topology and no longer moving on the sets of an open c
 continuous, its end included (`ContMDiffSection.continuous_infiniteConcat`). Before time `1` it
 is locally one family composed with a continuous change of time; at time `1`, near a compact set
 covered by finitely many of the open sets, it eventually agrees with the start of one later
-family. This follows this library's proof of smoothness of maps,
-`ContMDiff.infiniteConcat`.
+family. Both cases come from `SymplecticGeometry.exists_eventually_infiniteConcat_eq` and
+`SymplecticGeometry.eventually_infiniteConcat_mem`, which the proof of smoothness of maps,
+`ContMDiff.infiniteConcat`, shares.
 
 ## Main definitions and results
 
@@ -656,15 +657,13 @@ theorem continuous_infiniteConcat {P : Type*} [TopologicalSpace P]
   refine continuous_iff_continuousAt.2 fun ⟨p, t⟩ ↦ ?_
   rcases lt_or_ge (t : ℝ) 1 with ht | ht
   · -- Before time `1`, near the stage `k` of `t`, the concatenation is `σ k` reparametrized.
-    obtain ⟨k, hk⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
+    obtain ⟨k, hk⟩ := exists_eventually_infiniteConcat_eq (a := fun q k s ↦ σ k (q.1, s))
+      (e := fun q : P × unitInterval ↦ ε q.1) (fun q m ↦ hseam m q.1)
+      (continuous_snd.tendsto (p, t)) ht
     have hc : Continuous fun q : P × unitInterval ↦
         (q.1, TauCeti.collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (q.2 : ℝ)))) :=
       continuous_fst.prodMk (TauCeti.continuous_collaredSmoothTransitionUnit.comp (by fun_prop))
-    refine ((hσ k).comp hc).continuousAt.congr ?_
-    filter_upwards [(continuous_snd.tendsto (p, t)).eventually
-      (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo (t := t) (k := k)
-        ⟨by linarith [hk.1], by linarith [hk.2]⟩)] with q hq
-    rw [Function.comp_apply, infiniteConcat_of_mem_Ioo (fun m ↦ hseam m q.1) hq]
+    exact ((hσ k).comp hc).continuousAt.congr (hk.mono fun q hq ↦ hq.symm)
   · -- At time `1`, near a compact set covered by `W 0, …, W N`, the concatenation is eventually
     -- the start of `σ (N + 1)`.
     obtain rfl : t = 1 := Subtype.ext (le_antisymm (unitInterval.le_one t) ht)
@@ -675,21 +674,23 @@ theorem continuous_infiniteConcat {P : Type*} [TopologicalSpace P]
       (isOpen_biUnion fun i _ ↦ hWo i).mem_nhdsSet.2 hS
     -- On `W i` with `i ≤ N`, every late value of the concatenation is `σ i (p, 1)` there, as is
     -- the start of `σ (N + 1)`.
-    have hlate : ∀ q : P × unitInterval, 2 ^ (N + 1) * (1 - (q.2 : ℝ)) ≤ 1 →
+    have hlate : ∀ q : P × unitInterval, (∀ s : Set Cₛ^n⟮I; F, V⟯,
+        (∀ m, N < m → ∀ t, σ m (q.1, t) ∈ s) → ε q.1 ∈ s →
+          infiniteConcat (fun k s ↦ σ k (q.1, s)) (ε q.1) q.2 ∈ s) →
         ∀ y ∈ ⋃ i ∈ S, W i,
           infiniteConcat (fun k s ↦ σ k (q.1, s)) (ε q.1) q.2 y = σ (N + 1) (q.1, 0) y := by
       intro q hq y hy
       obtain ⟨i, hi, hy⟩ := mem_iUnion₂.1 hy
       have hiN : i < N + 1 := Nat.lt_succ_of_le (Finset.le_sup (f := id) hi)
       rw [hσW i _ hiN _ y hy]
-      exact infiniteConcat_mem_of_le (s := {η : Cₛ^n⟮I; F, V⟯ | η y = σ i (q.1, 1) y})
-        (fun m hm s ↦ hσW i m (hiN.trans_le hm) _ y hy) (hε i q.1 y hy) hq
-    have hev : ∀ᶠ q : P × unitInterval in 𝓝 (p, 1), 2 ^ (N + 1) * (1 - (q.2 : ℝ)) < 1 :=
-      (continuous_snd.tendsto (p, 1)).eventually (unitInterval.eventually_two_pow_mul_one_sub_lt N)
+      exact hq {η : Cₛ^n⟮I; F, V⟯ | η y = σ i (q.1, 1) y}
+        (fun m hm s ↦ hσW i m (hiN.trans_le hm) _ y hy) (hε i q.1 y hy)
+    have hend := eventually_infiniteConcat_mem (a := fun q k s ↦ σ k (q.1, s))
+      (e := fun q ↦ ε q.1) (continuous_snd.tendsto (p, 1)) N
     exact ⟨fun q ↦ σ (N + 1) (q.1, 0), σ (N + 1) (p, 0),
       ((hσ (N + 1)).comp (continuous_fst.prodMk continuous_const)).continuousAt,
-      hWK.mono fun y hy ↦ hlate (p, 1) (by simp) y hy,
-      hev.mono fun q hq ↦ hWK.mono fun y hy ↦ hlate q hq.le y hy⟩
+      hWK.mono fun y hy ↦ hlate (p, 1) hend.self_of_nhds y hy,
+      hend.mono fun q hq ↦ hWK.mono fun y hy ↦ hlate q hq y hy⟩
 
 end Locality
 
