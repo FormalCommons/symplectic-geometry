@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Normed.Group.Basic
+import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
@@ -1020,16 +1021,13 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
   set S := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
   set F := fun x ↦ ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖
   have hf0 {x : M} (hx : x ∉ S) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
-  -- A function continuous on `Ω` and vanishing off `S` is integrable.
-  have hint {g : M → ℝ} (hg : ContinuousOn g Ω) (hg0 : ∀ x ∉ S, g x = 0) :
-      Integrable g (riemannianVolume I M) :=
-    ((hg.mono hfΩ).integrableOn_compact hf).integrable_of_forall_notMem_eq_zero hg0
   have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) Ω :=
     Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
   have hF : Continuous F := f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm
   have i1 : Integrable (fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-ψ x))
       (riemannianVolume I M) :=
-    hint (((J.contMDiffOn_dbarFormalAdjointFun hΩ (hψ.sub hσ) f).continuousOn.norm.pow 2).mul he)
+    (((J.contMDiffOn_dbarFormalAdjointFun hΩ (hψ.sub hσ) f).continuousOn.norm.pow 2).mul
+      he).integrable_of_forall_notMem_eq_zero hΩ hf.isCompact hfΩ
       fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
   -- Near `S` the derivative of `σ` is that of a global smooth function, whose norm is
   -- continuous.
@@ -1040,7 +1038,8 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
       TauCeti.Manifold.continuous_norm_mgradient (I := I) (hσ'.of_le (by simp))
   have i2' : Integrable (fun x ↦ ‖mvfderiv I σ' x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
       (riemannianVolume I M) :=
-    hint (((hσc.pow 2).mul (hF.pow 2)).continuousOn.mul he) fun x hx ↦ by simp [F, hf0 hx]
+    (((hσc.pow 2).mul (hF.pow 2)).continuousOn.mul he).integrable_of_forall_notMem_eq_zero hΩ
+      hf.isCompact hfΩ fun x hx ↦ by simp [F, hf0 hx]
   have i2 : Integrable (fun x ↦ ‖mvfderiv I σ x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
       (riemannianVolume I M) := by
     refine i2'.congr (ae_of_all _ fun x ↦ ?_)
