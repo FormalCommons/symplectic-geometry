@@ -19,6 +19,9 @@ the germ of `f` at `x` (`Filter.EventuallyEq.mvfderiv_eq`), so do both operators
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_congr_of_eventuallyEq`,
 * `TauCeti.SmoothAlmostComplexStructure.delFunction_congr_of_eventuallyEq`.
 
+In particular, `∂̄ f` vanishes off the closed support of `f`
+(`TauCeti.SmoothAlmostComplexStructure.dbarFunction_of_notMem_tsupport`).
+
 Together with Tau Ceti's Leibniz rule `dbarFunction_smul`, locality computes `∂̄` of a sum
 `∑ᵢ χᵢ Fᵢ` glued by real functions `χᵢ` whose sum is constant near `x`. Then `∑ᵢ ∂̄ χᵢ = 0` at `x`,
 so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑ᵢ (∂̄ χᵢ) ⊗ (Fᵢ - w)` at `x`:
@@ -86,6 +89,11 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 theorem dbarFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
     j.dbarFunction f x = j.dbarFunction g x := by
   rw [dbarFunction_eq_zeroOnePart, dbarFunction_eq_zeroOnePart, h.mvfderiv_eq]
+
+/-- `∂̄ f` vanishes at every point outside the closed support of `f`. -/
+theorem dbarFunction_of_notMem_tsupport (h : x ∉ tsupport f) : j.dbarFunction f x = 0 := by
+  rw [j.dbarFunction_congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 h),
+    dbarFunction_zero]
 
 /-- `∂ f` at `x` depends only on the germ of `f` at `x`. -/
 theorem delFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
