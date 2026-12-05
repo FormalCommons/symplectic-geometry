@@ -30,10 +30,11 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 ## Main results
 
-* `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent`: the
-  pointwise bound `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`
-  of the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}`
-  and `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
+* `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent`:
+  the pointwise bound
+  `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent` of
+  the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}` and
+  `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`: there is
   `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
@@ -57,9 +58,11 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 public section
 
-open Complex ComplexConjugate MeasureTheory SymplecticGeometry
+open Complex ComplexConjugate MeasureTheory
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
@@ -68,7 +71,7 @@ section Pointwise
 variable [FiniteDimensional ℂ V]
 
 /-- **The pointwise bound for the lower-order terms, in `ℓ²` form.** In the setting of
-`TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`, with
+`SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`, with
 `rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`, there is `C ≥ 0`,
 depending only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every
 `z ∈ K`, `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C |f(z)| (|f(z)| + ‖∑ⱼ δⱼ fⱼ z‖ + (∑ⱼₖ ‖∂̄ₖ fⱼ z‖²)^{1/2})`,
@@ -126,6 +129,14 @@ theorem exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependen
 
 end Pointwise
 
+end SymplecticGeometry
+
+namespace TauCeti
+
+open SymplecticGeometry
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
 section Estimate
 
 variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
@@ -167,15 +178,13 @@ private theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiff 
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
   have hf1 (j : ι) : ContDiff ℝ 1 (f j) := (hf j).of_le (by norm_num)
-  have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
-    (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (hZ.of_le (by norm_num))).continuous
   have hfc' (j : ι) : Continuous (f j) := (hf j).continuous
   have hA (j k : ι) : Continuous (A j k) :=
-    ((hf1 j).conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      ((hX1 k).of_le (by norm_num))).continuous
+    (hf1 j).continuous_conjWirtingerDeriv_apply_of_continuous (hX1 k).continuous
   have hδ (k : ι) : Continuous (δ k) :=
-    (hcw (hf1 k) (hX1 k)).sub ((hcw (ofRealCLM.contDiff.comp hφ1) (hX1 k)).mul (hfc' k))
+    ((hf1 k).continuous_wirtingerDeriv_apply_of_continuous (hX1 k).continuous).sub
+      (((ofRealCLM.contDiff.comp hφ1).continuous_wirtingerDeriv_apply_of_continuous
+        (hX1 k).continuous).mul (hfc' k))
   have hr (j k : ι) : Continuous (r j k) :=
     continuous_weightedPairingRemainder hφ1 (hX1 j) (hX k) (hf1 j) (hf1 k)
   have he : Continuous e := Real.continuous_exp.comp hφ.continuous.neg
