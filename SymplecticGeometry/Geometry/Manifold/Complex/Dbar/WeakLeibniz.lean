@@ -72,7 +72,7 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarFunction_apply
         u ((extChartAt 𝓘(ℝ, E) x).symm y) *
           conjWirtingerDeriv (η ∘ (extChartAt 𝓘(ℝ, E) x).symm) y v := by
   rw [←
-    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply
+    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_dbarRoughForm_apply
       x hy η v]
   simp only [mpullbackWithin_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul]

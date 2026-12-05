@@ -112,7 +112,7 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), as a `1`-form
   (`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`). In a chart, the pullback of this
   `1`-form is the conjugate Wirtinger derivative of the reading, since the inverse chart is
-  holomorphic (`mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply`, in the same
+  holomorphic (`mpullbackWithin_extChartAt_symm_dbarRoughForm_apply`, in the same
   namespace), and the weak equation is integration by parts
   (`TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`).
 * `SymplecticGeometry.weakDbarOne_weakDbar`: the range of `weakDbar` lies in the kernel of
@@ -1036,7 +1036,7 @@ theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u) y ![v])
       (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D := fun y hy ↦
-    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply
+    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_dbarRoughForm_apply
       x hy.1 u v
   have hcont : ContinuousOn (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D :=
     (hr.conjWirtingerDeriv_apply_of_isOpen (m := 0) hD (by simp) v).continuousOn
@@ -1279,6 +1279,7 @@ theorem mem_graph_weakDbar_ofSmoothForm_delBar (hΩ : IsOpen Ω)
   refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 <|
     (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
       ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂).1 ?_)
+  simp only [SmoothAlmostComplexStructure.dbarRoughForm_def]
   exact ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton
     (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ
 

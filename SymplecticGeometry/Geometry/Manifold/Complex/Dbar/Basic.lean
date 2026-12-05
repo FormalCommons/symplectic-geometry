@@ -60,7 +60,7 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
   counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
   the holomorphic map goes the other way.
-* `SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply`: on a complex
+* `SmoothAlmostComplexStructure.mpullback_dbarRoughForm_apply`: on a complex
   manifold, for `g : E' → M` holomorphic at `y` and `u` real differentiable at `g y`, the
   pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
   `conjWirtingerDeriv (u ∘ g) y v`: Tau Ceti's
@@ -188,7 +188,7 @@ theorem dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt {h : M �
 space, and `u : M → F` real differentiable at `g y`. Then the pullback by `g` of the classical
 `∂bar u`, viewed as a `1`-form, evaluated at `y` on `v`, is the conjugate Wirtinger derivative of
 `u ∘ g` at `y` in the direction `v`. -/
-theorem mpullback_ofSubsingleton_dbarFunction_apply {g : E' → M} {y : E'}
+theorem mpullback_dbarRoughForm_apply {g : E' → M} {y : E'}
     (hg : MDifferentiableAt 𝓘(ℂ, E') 𝓘(ℂ, E) g y) {u : M → F}
     (hu : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) u (g y)) (v : E') :
     mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) g ((ofComplexManifold E M).dbarRoughForm u) y ![v] =
@@ -226,7 +226,7 @@ theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : 
 a complex manifold `M`, `z` a point of its target and `u : M → F` any function. Then the pullback
 by `φ.symm` of `∂bar u`, viewed as a `1`-form, evaluated at `z` on `v`, is the conjugate
 Wirtinger derivative of `u ∘ φ.symm` at `z` in the direction `v`. -/
-theorem mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply (p : M) {z : E}
+theorem mpullbackWithin_extChartAt_symm_dbarRoughForm_apply (p : M) {z : E}
     (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) (u : M → F) (v : E) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E))
         ((ofComplexManifold E M).dbarRoughForm u) z ![v] =
