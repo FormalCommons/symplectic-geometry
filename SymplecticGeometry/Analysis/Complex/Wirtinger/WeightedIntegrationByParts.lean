@@ -53,10 +53,10 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   field `X`, a `C²` field `Y` and functions `u`, `w`, the first compactly supported,
   `∫ δ_X u * conj (δ_Y w) * e^{-φ}` equals
   `∫ (conj L(X, Y) * u * conj w + ∂̄_Y u * conj (∂̄_X w)) * e^{-φ}` plus the integral against
-  `e^{-φ}` of `TauCeti.weightedPairingRemainder`, lower-order terms whose coefficients are
-  holomorphic divergences of `X`, `Y` and `V₁ = ∂̄_X Y`. Integrate by parts along `X`, apply
-  the commutator along vector fields, then integrate by parts along `Y` to move `δ_Y` off
-  `∂̄_X w` and along `V₁` to move `δ_{V₁}` off `w`.
+  `e^{-φ}` of `SymplecticGeometry.weightedPairingRemainder`, lower-order terms whose
+  coefficients are holomorphic divergences of `X`, `Y` and `V₁ = ∂̄_X Y`. Integrate by parts
+  along `X`, apply the commutator along vector fields, then integrate by parts along `Y` to move
+  `δ_Y` off `∂̄_X w` and along `V₁` to move `δ_{V₁}` off `w`.
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: its case of
   constant fields `e`, `v`, where the lower-order terms vanish,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`.
@@ -66,7 +66,8 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}` equals
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} + Re ∑ⱼₖ Rⱼₖ`, with `ξ = ∑ⱼ fⱼ • X j` and `Rⱼₖ` the
   lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`, the
-  integral against `e^{-φ}` of `rⱼₖ = weightedPairingRemainder φ (X j) (X k) (f j) (f k)`. Apply the
+  integral against `e^{-φ}` of
+  `rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`. Apply the
   pairing identity to each pair `(j, k)` and sum; the sum over the pairs `j < k` comes from
   `Finset.sum_sum_lt_sub_swap_mul_star_sub_swap`, and the Levi term from
   `TauCeti.ofReal_re_leviForm_sum_smul_sum_smul`.
@@ -163,6 +164,14 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
 
 end Commutator
 
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
 section Remainder
 
 /-- **The lower-order integrand of the weighted pairing along vector fields.** For a real weight
@@ -202,6 +211,14 @@ theorem weightedPairingRemainder_const (φ : V → ℝ) (e v : V) (u w : V → �
   simp [weightedPairingRemainder_def]
 
 end Remainder
+
+end SymplecticGeometry
+
+namespace TauCeti
+
+open SymplecticGeometry
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
 section IntegrationByParts
 
@@ -498,7 +515,7 @@ where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z`, and `Rⱼₖ = ∫ r
 lower-order term of
 `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
 `u = fⱼ`, `w = fₖ` and the fields `X j`, `X k`, with integrand
-`rⱼₖ = weightedPairingRemainder φ (X j) (X k) (f j) (f k)`.
+`rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`.
 For constant fields every `Rⱼₖ` vanishes, which gives
 `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`. -/
 theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintype ι]
@@ -636,8 +653,8 @@ variable [FiniteDimensional ℂ V]
 elements as `finrank ℂ V`, and `K ⊆ V` a compact set at each point of which the vectors `X j z`
 are linearly independent, so form a basis of `V`. With `div Z` the complex trace of `∂Z`,
 `∂̄ₖ u = ∂̄u(·) (X k ·)` and `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u`, let
-`rⱼₖ(z) = weightedPairingRemainder φ (X j) (X k) (f j) (f k) z`, the integrand, without the
-factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
+`rⱼₖ(z) = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k) z`, the
+integrand, without the factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
 `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. Then there is `C ≥ 0`, depending
 only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
 `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C (∑ⱼ ‖fⱼ z‖) (∑ⱼ ‖fⱼ z‖ + ‖∑ⱼ δⱼ fⱼ z‖ + ∑ⱼₖ ‖∂̄ₖ fⱼ z‖)`.
