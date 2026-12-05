@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Measure.WithDensity
+import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -253,9 +254,9 @@ the integral of `exp (-ψ) • F` over `Ω`. -/
 theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (hψ : AEMeasurable ψ (μ.restrict Ω)) (F : M → G) :
     ∫ x, F x ∂weightedRestrict μ Ω ψ = ∫ x in Ω, Real.exp (-ψ x) • F x ∂μ := by
-  rw [weightedRestrict_def, integral_withDensity_eq_integral_toReal_smul₀ (by fun_prop)
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le]
+  rw [weightedRestrict_def]
+  exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
+    (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
 
 /-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
 is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
