@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Analysis.Normed.Group.NormSq
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
@@ -161,6 +162,8 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
   of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_mul_le`: its error term is
   at most `|∂̄h| |f|`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul`: hence
+  `|ϑ_ψ (h f)|² ≤ 2 (h² |ϑ_ψ f|² + (B |f|)²)` where `|∂̄h| ≤ B`.
 * `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_ofReal`:
   `⟪∂̄h, f⟫ = dh(A) - i dh(B)` pointwise, for a real function `h`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_weight_apply`: changing the
@@ -177,6 +180,8 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
   of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_delBar_sub_smul_le`: its error term is at most
   `|∂̄h| |f|`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_delBar_sq_le_of_val_eq_smul`: hence
+  `|∂̄(h f)|² ≤ 2 (h² |∂̄f|² + (B |f|)²)` where `|∂̄h| ≤ B`.
 * `exists_norm_delBar_sub_smul_le_of_isCompact`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: on a compact set, the error term is at most
   `K ‖dh‖ |f|` with `K` independent of `h` and `f`.
@@ -657,6 +662,27 @@ theorem norm_dbarFormalAdjointFun_sub_mul_le (ψ : M → ℝ) {Ω : Set M} (hΩ 
   rw [J.dbarFormalAdjointFun_of_val_eq_smul ψ hΩ hh hfΩ hg x, sub_sub_cancel_left, norm_neg]
   exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
 
+/-- The squared form of `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_mul_le`:
+for `g = h f` and `|∂̄h| ≤ B` at `x`, `|ϑ_ψ g|² ≤ 2 (h² |ϑ_ψ f|² + (B |f|)²)` at `x`, with the
+Hermitian Gram norms of forms. -/
+theorem norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ : IsOpen Ω)
+    {h : M → ℝ} (hh : MDifferentiableOn I 𝓘(ℝ) h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) {B : ℝ}
+    (hB : ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+        (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤ B) :
+    ‖J.dbarFormalAdjointFun ψ g x‖ ^ 2 ≤
+      2 * (h x ^ 2 * ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 +
+        (B * ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (f.val x)‖) ^ 2) := by
+  have := SymplecticGeometry.norm_sq_le_of_norm_le_of_norm_sub_le
+    (v := (h x : ℂ) * J.dbarFormalAdjointFun ψ f x)
+    (by rw [norm_mul, Complex.norm_real, Real.norm_eq_abs])
+    ((J.norm_dbarFormalAdjointFun_sub_mul_le ψ hΩ hh hfΩ hg x).trans
+      (mul_le_mul_of_nonneg_right hB (norm_nonneg _)))
+  rwa [mul_pow, sq_abs] at this
+
 /-- For a real function `h`, the Hermitian Gram norm of `∂̄h` at `x` is at most
 `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are operator
 norms for the Riemannian metric. -/
@@ -772,6 +798,28 @@ theorem norm_delBar_sub_smul_le [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h : 
         ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
   rw [J.delBar_val_of_val_eq_smul hΩ hh hfΩ hg x, add_sub_cancel_left]
   exact SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le x _ _
+
+/-- The squared form of `TauCeti.SmoothAlmostComplexStructure.norm_delBar_sub_smul_le`: for
+`g = h f` and `|∂̄h| ≤ B` at `x`, `|∂̄g|² ≤ 2 (h² |∂̄f|² + (B |f|)²)` at `x`, with the Hermitian
+Gram norms of forms. -/
+theorem norm_delBar_sq_le_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h : M → ℝ}
+    (hh : ContMDiffOn I 𝓘(ℝ) ∞ h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) {B : ℝ}
+    (hB : ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+        (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤ B) :
+    ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x ((J.delBar g).val x)‖ ^ 2 ≤
+      2 * (h x ^ 2 * ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x
+          ((J.delBar f).val x)‖ ^ 2 +
+        (B * ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (f.val x)‖) ^ 2) := by
+  have hd := (J.norm_delBar_sub_smul_le hΩ hh hfΩ hg x).trans
+    (mul_le_mul_of_nonneg_right hB (norm_nonneg _))
+  rw [map_sub] at hd
+  have := SymplecticGeometry.norm_sq_le_of_norm_le_of_norm_sub_le
+    (SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_real_smul x _ _).le hd
+  rwa [mul_pow, sq_abs] at this
 
 /-- On a compact set `L`, the cut-off error of `∂̄` is bounded by a fixed multiple of `|dh| |f|`:
 there is `K ≥ 0` such that, for every open `Ω`, every `h : M → ℝ` smooth on `Ω` and all smooth
