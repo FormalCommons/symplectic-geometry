@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import SymplecticGeometry.Analysis.Normed.Group.NormSq
+import TauCeti.Analysis.Normed.Group.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
@@ -676,12 +676,13 @@ theorem norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul (ψ : M → ℝ) {Ω : Se
       2 * (h x ^ 2 * ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 +
         (B * ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
           (f.val x)‖) ^ 2) := by
-  have := SymplecticGeometry.norm_sq_le_of_norm_le_of_norm_sub_le
-    (v := (h x : ℂ) * J.dbarFormalAdjointFun ψ f x)
-    (by rw [norm_mul, Complex.norm_real, Real.norm_eq_abs])
-    ((J.norm_dbarFormalAdjointFun_sub_mul_le ψ hΩ hh hfΩ hg x).trans
-      (mul_le_mul_of_nonneg_right hB (norm_nonneg _)))
-  rwa [mul_pow, sq_abs] at this
+  have hd := (J.norm_dbarFormalAdjointFun_sub_mul_le ψ hΩ hh hfΩ hg x).trans
+    (mul_le_mul_of_nonneg_right hB (norm_nonneg _))
+  have := TauCeti.norm_sub_sq_le_two_mul (J.dbarFormalAdjointFun ψ g x) 0
+    ((h x : ℂ) * J.dbarFormalAdjointFun ψ f x)
+  simp only [sub_zero, zero_sub, norm_neg] at this
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs] at this
+  linarith [pow_le_pow_left₀ (norm_nonneg _) hd 2]
 
 /-- For a real function `h`, the Hermitian Gram norm of `∂̄h` at `x` is at most
 `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are operator
@@ -817,9 +818,14 @@ theorem norm_delBar_sq_le_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen 
   have hd := (J.norm_delBar_sub_smul_le hΩ hh hfΩ hg x).trans
     (mul_le_mul_of_nonneg_right hB (norm_nonneg _))
   rw [map_sub] at hd
-  have := SymplecticGeometry.norm_sq_le_of_norm_le_of_norm_sub_le
-    (SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_real_smul x _ _).le hd
-  rwa [mul_pow, sq_abs] at this
+  have := TauCeti.norm_sub_sq_le_two_mul
+    (SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x ((J.delBar g).val x)) 0
+    (SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x
+      (h x • (J.delBar f).val x))
+  simp only [sub_zero, zero_sub, norm_neg] at this
+  rw [SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_real_smul, mul_pow,
+    sq_abs] at this
+  linarith [pow_le_pow_left₀ (norm_nonneg _) hd 2]
 
 /-- On a compact set `L`, the cut-off error of `∂̄` is bounded by a fixed multiple of `|dh| |f|`:
 there is `K ≥ 0` such that, for every open `Ω`, every `h : M → ℝ` smooth on `Ω` and all smooth
