@@ -25,7 +25,9 @@ derivative: `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_contDiff_profile`: the profile `Λ`.
+* `SymplecticGeometry.IsConvexProfile`: the properties of the profile, as named fields.
+* `SymplecticGeometry.IsConvexProfile.deriv_deriv_nonneg`: such a profile has `Λ'' ≥ 0`.
+* `SymplecticGeometry.exists_contDiff_profile`: the profile `Λ` exists.
 
 ## Construction
 
@@ -50,20 +52,49 @@ open scoped Topology Manifold ContDiff
 
 namespace SymplecticGeometry
 
-/-- A smooth profile `Λ` that vanishes together with its derivative up to `t₀`, is increasing
-after it, and satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` on all of `ℝ`, where `L` is any function
-bounded above on bounded intervals, hence `Λ'' ≥ 0`. It has `Λ' ≥ A` on `[b, ∞)`, hence
-`A * (t - b) ≤ Λ t` there, is nonnegative with nonnegative derivative, and satisfies
-`Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
+/-- `Λ : ℝ → ℝ` is a flat convex profile from `t₀`, with lower bound `L` for `Λ'' / Λ'` and slope
+`A` from `b` on: it is smooth, vanishes together with its derivative on `(-∞, t₀]`, is
+nonnegative with nonnegative derivative, has positive derivative after `t₀`, satisfies
+`max (L t) 0 * Λ' t ≤ Λ'' t` for every `t`, has `Λ' ≥ A` and `A * (t - b) ≤ Λ t` on `[b, ∞)`,
+and satisfies `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
+structure IsConvexProfile (t₀ b A : ℝ) (L Λ : ℝ → ℝ) : Prop where
+  /-- `Λ` is smooth. -/
+  contDiff : ContDiff ℝ ∞ Λ
+  /-- `Λ` vanishes on `(-∞, t₀]`. -/
+  eqOn_zero : EqOn Λ 0 (Iic t₀)
+  /-- `Λ'` vanishes on `(-∞, t₀]`. -/
+  eqOn_deriv_zero : EqOn (deriv Λ) 0 (Iic t₀)
+  /-- `Λ` is nonnegative. -/
+  nonneg (t : ℝ) : 0 ≤ Λ t
+  /-- `Λ'` is nonnegative. -/
+  deriv_nonneg (t : ℝ) : 0 ≤ deriv Λ t
+  /-- `Λ'` is positive after `t₀`. -/
+  deriv_pos {t : ℝ} (ht : t₀ < t) : 0 < deriv Λ t
+  /-- The bound `max (L t) 0 * Λ' t ≤ Λ'' t`, at every `t`. -/
+  max_mul_deriv_le (t : ℝ) : max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t
+  /-- `A ≤ Λ'` on `[b, ∞)`. -/
+  le_deriv {t : ℝ} (ht : b ≤ t) : A ≤ deriv Λ t
+  /-- `A * (t - b) ≤ Λ t` on `[b, ∞)`. -/
+  mul_sub_le {t : ℝ} (ht : b ≤ t) : A * (t - b) ≤ Λ t
+  /-- `Λ t ≤ (t - t₀) * Λ' t` after `t₀`. -/
+  le_sub_mul_deriv {t : ℝ} (ht : t₀ < t) : Λ t ≤ (t - t₀) * deriv Λ t
+
+namespace IsConvexProfile
+
+variable {t₀ b A : ℝ} {L Λ : ℝ → ℝ}
+
+/-- A flat convex profile is convex: `0 ≤ Λ''` everywhere. -/
+theorem deriv_deriv_nonneg (h : IsConvexProfile t₀ b A L Λ) (t : ℝ) :
+    0 ≤ deriv (deriv Λ) t :=
+  (mul_nonneg (le_max_right _ _) (h.deriv_nonneg t)).trans (h.max_mul_deriv_le t)
+
+end IsConvexProfile
+
+/-- For `t₀ < b`, any `A`, and any `L : ℝ → ℝ` bounded above on bounded intervals, there is a flat
+convex profile from `t₀` with lower bound `L` for `Λ'' / Λ'` and slope `A` from `b` on. -/
 theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ}
     (hL : ∀ c d, BddAbove (L '' Icc c d)) :
-    ∃ Λ : ℝ → ℝ, ContDiff ℝ ∞ Λ ∧ EqOn Λ 0 (Iic t₀) ∧ EqOn (deriv Λ) 0 (Iic t₀) ∧
-      (∀ t, 0 ≤ Λ t) ∧ (∀ t, 0 ≤ deriv Λ t) ∧
-      (∀ t, t₀ < t → 0 < deriv Λ t) ∧
-      (∀ t, max (L t) 0 * deriv Λ t ≤ deriv (deriv Λ) t) ∧
-      (∀ t, 0 ≤ deriv (deriv Λ) t) ∧
-      (∀ t, b ≤ t → A ≤ deriv Λ t) ∧ (∀ t, b ≤ t → A * (t - b) ≤ Λ t) ∧
-      ∀ t, t₀ < t → Λ t ≤ (t - t₀) * deriv Λ t := by
+    ∃ Λ : ℝ → ℝ, IsConvexProfile t₀ b A L Λ := by
   -- A smooth majorant `g` of `max L 0`, and its primitive `G` from `t₀`.
   obtain ⟨g, hg⟩ := exists_contMDiffMap_forall_lt 𝓘(ℝ) (f := fun t ↦ max (L t) 0) fun x ↦ by
     obtain ⟨c, hc⟩ := hL (x - 1) (x + 1)
@@ -127,9 +158,8 @@ theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → �
     rw [hderiv, (hD' t).deriv]
     nlinarith [(hg t).le, sq_nonneg (t - t₀)⁻¹, hDnn t]
   refine ⟨Λ, hΛs, fun t ht ↦ hΛ0 t ht, fun t ht ↦ (congrFun hderiv t).trans (hD0 t ht), hΛnn,
-    hΛ'nn, fun t ht ↦ hderiv ▸ hDpos t ht, hΛ'',
-    fun t ↦ (mul_nonneg (le_max_right _ _) (hΛ'nn t)).trans (hΛ'' t),
-    fun t ht ↦ hderiv ▸ hDA t ht, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+    hΛ'nn, fun ht ↦ hderiv ▸ hDpos _ ht, hΛ'', fun ht ↦ hderiv ▸ hDA _ ht, fun {t} ht ↦ ?_,
+    fun {t} ht ↦ ?_⟩
   -- `A * (t - b) ≤ Λ t - Λ b` on `[b, ∞)`, by the mean value inequality.
   · have := (convex_Ici b).mul_sub_le_image_sub_of_le_deriv hΛs.continuous.continuousOn
       (hΛs.differentiable (by simp)).differentiableOn
