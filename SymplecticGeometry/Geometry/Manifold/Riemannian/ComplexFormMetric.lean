@@ -56,8 +56,10 @@ by a constant times the Hermitian Gram norm of the form
 The fibres of the copy are also real inner product spaces, for the real part of the Hermitian
 Gram product (`SymplecticGeometry.WithHermitianGram.instInnerProductSpaceReal`), which is the
 real Gram product of the real parts plus that of the imaginary parts
-(`SymplecticGeometry.WithHermitianGram.real_inner_eq`). On a `C^(n+1)` manifold whose Riemannian
-metric is `C^n`, the copy is a `C^n` vector bundle and this real inner product is `C^n`
+(`SymplecticGeometry.WithHermitianGram.real_inner_eq`). On a `C^(n+1)` manifold, the copy is a
+`C^n` vector bundle with no metric needed
+(`SymplecticGeometry.WithHermitianGram.instContMDiffVectorBundle`), and if the Riemannian metric
+is `C^n`, this real inner product is `C^n`
 (`SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`): read in a
 trivialization, it is a sum of real Gram products of `C^n` sections of real forms, which Tau Ceti's
 `ContMDiffAt.alternatingFormInner_bundle` makes `C^n`. The proof follows that of Tau Ceti's
@@ -167,6 +169,21 @@ instance : FiberBundle (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
 instance : VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
   inferInstanceAs
     (VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- The copy is a real vector bundle, as the bundle of complex-valued forms is, for the real
+scalars obtained by restricting the complex ones. -/
+instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  inferInstanceAs
+    (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- On a `C^(n+1)` manifold, the copy is a `C^n` vector bundle, as the bundle of complex-valued
+forms is. -/
+instance instContMDiffVectorBundle {n : WithTop ℕ∞} [IsManifold I (n + 1) M] :
+    ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  inferInstanceAs (ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ)
+    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) I)
 
 variable (I M k) in
 /-- The identity of the fibre of the bundle of complex-valued forms over `x`, as a continuous
@@ -337,12 +354,6 @@ instance instInnerProductSpace (x : M) : InnerProductSpace ℂ (WithHermitianGra
   InnerProductSpace.ofCoreOfTopology (innerProductCore I M k x)
     (continuousAt_innerProductCore_inner_self x) (isVonNBounded_innerProductCore x)
 
-/-- The copy is a real vector bundle, as the bundle of complex-valued forms is, for the real
-scalars obtained by restricting the complex ones. -/
-instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
-  inferInstanceAs
-    (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
-
 /-- The fibres of the copy are real inner product spaces, for the real part of the Hermitian Gram
 product and the same norm. -/
 instance instInnerProductSpaceReal (x : M) :
@@ -484,14 +495,6 @@ theorem exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set
 section Smooth
 
 variable {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
-
-/-- The copy is a `C^n` vector bundle, as the bundle of complex-valued forms is. -/
-instance instContMDiffVectorBundle :
-    ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
-  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
-    TangentBundle.contMDiffVectorBundle
-  inferInstanceAs (ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ)
-    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) I)
 
 variable [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
 
