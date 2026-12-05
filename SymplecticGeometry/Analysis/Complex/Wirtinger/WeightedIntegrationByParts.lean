@@ -15,6 +15,8 @@ import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -39,6 +41,11 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   where `div X` is the complex trace of `∂X`. In a basis `b`, `X = ∑ₖ Xₖ • b k`; the previous
   result in the direction `b k`, applied to `u` and `conj Xₖ * w`, gives the `k`-th term, and
   `TauCeti.trace_wirtingerDeriv_eq_sum` sums the terms `∂_{b k} Xₖ` to `div X`.
+* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`: the same
+  identity when `φ`, `X`, `u`, `w` are only `C¹` on an open set `D` containing the compact
+  support of `u`. A smooth cutoff `χ` (Tau Ceti's `IsCompact.exists_contDiff_cutoff`), equal to
+  `1` near `tsupport u` and supported in `D`, turns `φ`, `X`, `w` into `C¹` data on `V`
+  (`ContDiffOn.contDiff_smul_of_tsupport_subset`) whose integrands agree with the old ones.
 * `TauCeti.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
   the commutator of `δ` and `∂̄` along two vector fields `X`, `Y` differentiable at `z`,
   `δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` with `L = TauCeti.leviForm φ z`,
@@ -373,6 +380,61 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul {u w : V �
   exact Finset.sum_congr rfl fun k _ ↦
     integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg hφ hu (hW k) (h.imp_right fun hw ↦
       hw.mul_left) (b k)
+
+/-- **Weighted integration by parts along a vector field, for data that is `C¹` on an open
+set.** Let `D ⊆ V` be open, let the weight `φ`, the vector field `X` and the functions `u`, `w`
+be of class `C¹` on `D`, and let `u` have compact support contained in `D`. Then, with the
+notation of `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`,
+`∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_{X} w) + (div X) * conj w) * e^{-φ}`, both
+integrals taken over all of `V`. Nothing is assumed of `φ`, `X`, `w` off `D`: both integrands
+vanish off `tsupport u`. -/
+theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn
+    {u w : V → ℂ} {φ : V → ℝ} {X : V → V} {D : Set V} (hD : IsOpen D)
+    (hφ : ContDiffOn ℝ 1 φ D) (hX : ContDiffOn ℝ 1 X D) (hu : ContDiffOn ℝ 1 u D)
+    (hw : ContDiffOn ℝ 1 w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
+    ∫ z, (wirtingerDeriv u z (X z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) *
+        conj (w z) * (Real.exp (-φ z) : ℂ) ∂μ =
+      -∫ z, u z * (conj (conjWirtingerDeriv w z (X z)) +
+        LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * (Real.exp (-φ z) : ℂ) ∂μ := by
+  -- Multiply `φ`, `X` and `w` by a cutoff `χ` that is `1` near `tsupport u`, with support in `D`.
+  obtain ⟨χ, hχ, -, hχ1, -, hχD⟩ := hcu.isCompact.exists_contDiff_cutoff hD huD
+  have hχ' : ContDiffOn ℝ 1 χ D := (hχ.of_le (by norm_num)).contDiffOn
+  have key := integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul (μ := μ)
+    (hφ.contDiff_smul_of_tsupport_subset hD hχ' hχD)
+    (hX.contDiff_smul_of_tsupport_subset hD hχ' hχD) (hu.contDiff_of_tsupport_subset hD huD)
+    (hw.contDiff_smul_of_tsupport_subset hD hχ' hχD) (.inl hcu)
+  -- Near a point of `tsupport u` the new data agree with the old, and so do their derivatives.
+  have hev {z : V} (hz : z ∈ tsupport u) : ∀ᶠ y in nhds z, χ y = 1 :=
+    mem_interior_iff_mem_nhds.1 (hχ1 hz)
+  have hφz {z : V} (hz : z ∈ tsupport u) :
+      wirtingerDeriv (fun y ↦ ((χ y • φ y : ℝ) : ℂ)) z = wirtingerDeriv (fun y ↦ (φ y : ℂ)) z :=
+    Filter.EventuallyEq.wirtingerDeriv_eq ((hev hz).mono fun y hy ↦ by simp [hy])
+  have hXz {z : V} (hz : z ∈ tsupport u) :
+      wirtingerDeriv (fun y ↦ χ y • X y) z = wirtingerDeriv X z :=
+    Filter.EventuallyEq.wirtingerDeriv_eq ((hev hz).mono fun y hy ↦ by simp [hy])
+  have hwz {z : V} (hz : z ∈ tsupport u) :
+      conjWirtingerDeriv (fun y ↦ χ y • w y) z = conjWirtingerDeriv w z :=
+    Filter.EventuallyEq.conjWirtingerDeriv_eq ((hev hz).mono fun y hy ↦ by simp [hy])
+  -- Off `tsupport u`, both integrands vanish.
+  have h₁ : (fun z ↦ (wirtingerDeriv u z (X z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) *
+      u z) * conj (w z) * (Real.exp (-φ z) : ℂ)) = fun z ↦
+      (wirtingerDeriv u z (χ z • X z) - wirtingerDeriv (fun y ↦ ((χ y • φ y : ℝ) : ℂ)) z
+        (χ z • X z) * u z) * conj (χ z • w z) * (Real.exp (-(χ z • φ z)) : ℂ) := by
+    ext z
+    by_cases hz : z ∈ tsupport u
+    · rw [hφz hz]; simp [(hev hz).self_of_nhds]
+    · simp [image_eq_zero_of_notMem_tsupport hz, wirtingerDeriv_of_notMem_tsupport hz]
+  have h₂ : (fun z ↦ u z * (conj (conjWirtingerDeriv w z (X z)) +
+      LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * (Real.exp (-φ z) : ℂ)) = fun z ↦
+      u z * (conj (conjWirtingerDeriv (fun y ↦ χ y • w y) z (χ z • X z)) +
+        LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ χ y • X y) z) * conj (χ z • w z)) *
+        (Real.exp (-(χ z • φ z)) : ℂ) := by
+    ext z
+    by_cases hz : z ∈ tsupport u
+    · rw [hXz hz, hwz hz]; simp [(hev hz).self_of_nhds]
+    · simp [image_eq_zero_of_notMem_tsupport hz]
+  rw [h₁, h₂]
+  exact key
 
 
 /-- **The weighted pairing of two twisted derivatives along vector fields.** Let `φ` be a real
