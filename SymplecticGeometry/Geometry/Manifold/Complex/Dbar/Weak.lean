@@ -259,6 +259,12 @@ theorem weightedRestrict_absolutelyContinuous : weightedRestrict μ Ω ψ ≪ μ
   rw [weightedRestrict_def]
   exact withDensity_absolutelyContinuous _ _
 
+/-- For `Ω` measurable, almost every point for the weighted measure lies in `Ω`: the analogue of
+`MeasureTheory.ae_restrict_mem`. -/
+theorem ae_weightedRestrict_mem (hΩ : MeasurableSet Ω) :
+    ∀ᵐ x ∂weightedRestrict μ Ω ψ, x ∈ Ω :=
+  weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ)
+
 /-- For `ψ` almost everywhere measurable on `Ω`, the integral of `F` for the weighted measure is
 the integral of `exp (-ψ) • F` over `Ω`. -/
 theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -380,8 +386,7 @@ theorem dense_hasCompactSupport_contMDiff_weightedRestrict [IsLocallyFiniteMeasu
       u =ᵐ[weightedRestrict μ Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
         ContMDiff I 𝓘(ℝ, F) ∞ g} :=
   Lp.dense_hasCompactSupport_contMDiff_tsupport_subset I hp hΩ
-    (weightedRestrict_absolutelyContinuous
-      (by simp [Measure.restrict_apply hΩ.measurableSet.compl]))
+    (ae_weightedRestrict_mem hΩ.measurableSet)
     fun _ hK hKΩ ↦ weightedRestrict_lt_top_of_isCompact hΩ hψ hK hKΩ
 
 end WeightedDense
@@ -1400,15 +1405,14 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   have hgraph := mem_graph_weakDbar_ofSmoothForm_delBar hΩ hψ₁m hψ₂m hGm.coeFn_toLp hGc hGs
     (measure_ne_top _ _)
   have hu := LinearPMap.mem_domain_of_mem_graph hgraph
-  have hΩae (ψ : M → ℝ) : ∀ᵐ x ∂weightedRestrict μ Ω ψ, x ∈ Ω :=
-    weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ.measurableSet)
   refine ⟨_, hu, ?_, ?_⟩
-  · filter_upwards [hGm.coeFn_toLp, hΩae ψ₁] with x h₁ h₂
+  · filter_upwards [hGm.coeFn_toLp, ae_weightedRestrict_mem hΩ.measurableSet] with x h₁ h₂
     rw [h₁]
     exact (hGF' h₂).eq_of_nhds
   rw [← (LinearPMap.image_iff hu).2 hgraph]
   filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
-    (μ := weightedRestrict μ Ω ψ₂) hGc hGs (measure_ne_top _ _), hΩae ψ₂] with x hx hxΩ v
+    (μ := weightedRestrict μ Ω ψ₂) hGc hGs (measure_ne_top _ _),
+    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ v
   rw [hx v, J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
 
 end Operators

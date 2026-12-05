@@ -233,8 +233,6 @@ theorem weakDbarOne_apply_of_isOfType [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   have := isFiniteMeasure_weightedRestrict hΩ.measurableSet hμΩ hψ₃b
   have hψ₂m : AEMeasurable ψ₂ (μ.restrict Ω) := hψ₂.aemeasurable hΩ.measurableSet
   have hψ₃m : AEMeasurable ψ₃ (μ.restrict Ω) := hψ₃.aemeasurable hΩ.measurableSet
-  have hΩae (ψ : M → ℝ) : ∀ᵐ x ∂weightedRestrict μ Ω ψ, x ∈ Ω :=
-    weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ.measurableSet)
   -- The class of `β`, and the pair of it and the class of `∂bar β` in the graph.
   let f : ComplexL2Form.ofType J 0 1 (weightedRestrict μ Ω ψ₂) :=
     ⟨ComplexL2Form.ofSmoothForm _ hβc (measure_ne_top _ _)
@@ -248,13 +246,13 @@ theorem weakDbarOne_apply_of_isOfType [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     (measure_ne_top _ _)
   have hu := LinearPMap.mem_domain_of_mem_graph hgraph
   refine ⟨f, hu, ?_, ?_⟩
-  · filter_upwards [hf, hΩae ψ₂] with x hx hxΩ
+  · filter_upwards [hf, ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
     rw [hx, (hβα hxΩ).self_of_nhds]
   rw [← (LinearPMap.image_iff hu).2 hgraph]
   filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (k := 0 + 2)
       (μ := weightedRestrict μ Ω ψ₃) hβc (measure_ne_top _ _)
         fun _ ↦ J.delBar_eq_zero_of_notMem_tsupport,
-    hΩae ψ₃] with x hx hxΩ
+    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
   rw [hx, J.delBar_congr_of_eventuallyEq (hβα hxΩ)]
 
 /-- For `Ω` open, a weight `ψ₂` almost everywhere measurable on `Ω` and a weight `ψ₃` continuous
