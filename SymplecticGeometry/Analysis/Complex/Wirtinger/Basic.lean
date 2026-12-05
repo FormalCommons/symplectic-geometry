@@ -551,7 +551,6 @@ theorem _root_.ContDiff.wirtingerDeriv_apply_of_contDiff {Z : V → V} (hg : Con
 
 /-- The conjugate Wirtinger derivative of a `C¹` map, evaluated along a continuous vector field
 `Z`, is continuous: Tau Ceti's `ContDiff.continuous_conjWirtingerDeriv_apply` along a field. -/
-@[fun_prop]
 theorem _root_.ContDiff.continuous_conjWirtingerDeriv_apply_of_continuous {Z : V → V}
     (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
     Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
@@ -559,7 +558,6 @@ theorem _root_.ContDiff.continuous_conjWirtingerDeriv_apply_of_continuous {Z : V
 
 /-- The Wirtinger derivative of a `C¹` map, evaluated along a continuous vector field `Z`, is
 continuous: Tau Ceti's `ContDiff.continuous_wirtingerDeriv_apply` along a field. -/
-@[fun_prop]
 theorem _root_.ContDiff.continuous_wirtingerDeriv_apply_of_continuous {Z : V → V}
     (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
     Continuous fun z ↦ wirtingerDeriv g z (Z z) :=

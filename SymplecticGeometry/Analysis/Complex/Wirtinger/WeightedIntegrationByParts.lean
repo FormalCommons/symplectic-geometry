@@ -227,7 +227,11 @@ theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u 
   have h₁ := hY.continuous_trace_wirtingerDeriv (by norm_num)
   have h₂ := hV₁.continuous_trace_wirtingerDeriv le_rfl
   have h₃ := hX.continuous_trace_wirtingerDeriv le_rfl
+  have h₄ := hw.continuous_wirtingerDeriv_apply_of_continuous hY.continuous
+  have h₅ := hw.continuous_conjWirtingerDeriv_apply_of_continuous
+    (hX.continuous_conjWirtingerDeriv_apply_of_continuous hY.continuous)
   have h₆ := hu.continuous_conjWirtingerDeriv_apply_of_continuous hV₁.continuous
+  have h₇ := hw.continuous_conjWirtingerDeriv_apply_of_continuous hX.continuous
   have h₈ := (ofRealCLM.contDiff.comp hφ).continuous_wirtingerDeriv_apply_of_continuous
     hY.continuous
   have hu' := hu.continuous
@@ -420,6 +424,15 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
   have hLc : Continuous L := hφ.continuous_leviForm_apply_of_continuous hX.continuous hY.continuous
   have hψ1 : ContDiff ℝ 1 ψ := hψ.of_le (by norm_num)
+  have huX := hu.continuous_wirtingerDeriv_apply_of_continuous hX.continuous
+  have hψX := hψ1.continuous_wirtingerDeriv_apply_of_continuous hX.continuous
+  have hDX := hD.continuous_conjWirtingerDeriv_apply_of_continuous hX.continuous
+  have huY := hu.continuous_conjWirtingerDeriv_apply_of_continuous hY.continuous
+  have huV := hu.continuous_conjWirtingerDeriv_apply_of_continuous hV₁.continuous
+  have hT : Continuous T := (hA.continuous_wirtingerDeriv_apply_of_continuous hY.continuous).sub
+    ((hψ1.continuous_wirtingerDeriv_apply_of_continuous hY.continuous).mul hA.continuous)
+  have hG : Continuous G := (hw1.continuous_wirtingerDeriv_apply_of_continuous hV₁.continuous).sub
+    ((hψ1.continuous_wirtingerDeriv_apply_of_continuous hV₁.continuous).mul hw1.continuous)
   have hdV := hdiv hV₁
   have hDc := hD.continuous
   have hAc := hA.continuous
