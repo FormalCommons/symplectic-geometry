@@ -18435,14 +18435,22 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   and its version with the symplectic form fixed (Theorem 17 and
   Corollary 18, on the compact domain by rows 27a–27d, through Moser's
   argument and *Moser isotopy*; the rescaling of Lemma 19 is then by a
-  constant, and the boundary as a level is 27e), give the complex manifold `N`, the diffeomorphism onto the
-  complement and the Stein function `φ`, with $\omega_\varphi$ the pullback
-  of `ω` and no critical point near `Z`.
+  constant, and the boundary as a level is 27e). Section C stops at the
+  compact domain, and the library takes the corrected Stein conclusion of
+  the `ERRATA.md` entry *Giroux's Section C stops at the compact domain*:
+  a complex manifold `N`, a diffeomorphism onto the complement, and a
+  smooth strictly plurisubharmonic `ψ < 0` on `N`, with the form of `ψ`
+  the pullback of `ω`, `ψ ⁻¹' Iic (-ε)` compact for every `ε > 0`, and
+  finitely many critical points, none near `Z`; and the Stein function
+  `-log (-ψ)` (`IsSteinFunction`), with the critical points of `ψ`.
+  With the Stein function `φ` of 27d and the level `c` of 27e, `N` is
+  the open sublevel `{φ < c}` and `ψ` is `φ - c` there.
 - `Basic.lean` (issue 28): the milestone,
   `exists_steinFunction_and_weinsteinDomain_compl`: for every large `k`,
   a degree-`k` hypersurface `Z` of part 64 with both conclusions: the
-  Stein conclusion of `Stein.lean`, the Stein function with finitely many
-  critical points; and a Weinstein domain `F` (`IsWeinsteinDomain`), a
+  corrected Stein conclusion of `Stein.lean`, with `ψ` and the Stein
+  function `-log (-ψ)`, which has finitely many critical points; and a
+  Weinstein domain `F` (`IsWeinsteinDomain`), a
   symplectomorphism of its interior onto the complement of `Z`, which
   extends continuously to `F` and maps `∂F` onto `Z` as the projection
   of the normal circle bundle (Tau Ceti's tubular neighbourhoods). Docstring
@@ -19979,10 +19987,10 @@ building issue corrects: the comparison function is
 `φ₃ = a φ₁ + b` with `b < 0`, so the bound must be
 `a < -b / δ` (the printed `a < b / δ` has no positive solution), and
 the function to smooth is `max φ₂ φ₃`, not `max φ₁ φ₂`; the design
-issue checks the rest. Whether row 27 needs this at all is for the
-design of the open complement (#14637) to say: 27d already gives the
-form on all of `W`, the field near `∂W`, and a proper Stein function
-around it.
+issue checks the rest. Row 27 needs it: the corrected Stein
+conclusion (`Stein.lean` above) takes `∂W` as the level `{φ = c}`
+of the Stein function, so that `φ - c` vanishes exactly on `∂W`; 27d
+alone does not give this.
 
 *Steps.*
 
@@ -19999,11 +20007,11 @@ around it.
 - 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
   completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
   300 lines.
-- 27e, this file: the design of the boundary as a regular level, if
-  #14637 finds that row 27 needs it.
+- 27e, this file: the design of the boundary as a regular level, which
+  row 27 needs.
 
 27b builds on 27a and row 19, 27c on 27b, 27d on 27c. Row 27 builds on
-27d.
+27d and 27e.
 
 ## What the part uses
 
@@ -20256,7 +20264,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
 | 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
 | 27e | Design: the boundary of the domain as a regular level (Corollary 18, Lemma 19) | this file | 27d | — |
-| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26, 27d | 450 |
+| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27d, 27e | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
 
