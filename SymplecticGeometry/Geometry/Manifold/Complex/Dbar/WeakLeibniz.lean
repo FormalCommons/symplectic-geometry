@@ -37,7 +37,7 @@ being Tau Ceti's `TauCeti.RoughForm.wedgeWith` for the multiplication of `ℂ`, 
 `(v, w)` to `∂̄η(v) f(w) - ∂̄η(w) f(v)`. In the chart, the equation for `f` is tested against
 `(η ∘ φ.symm) θ`, and the product rule is applied to each of the two terms `f(w) ∂̄θ(v)` and
 `f(v) ∂̄θ(w)` of the weak equation; the pullback of the wedge is read in the chart by
-`mpullbackWithin_extChartAt_symm_wedgeWith_ofSubsingleton_dbarFunction_apply`, in the namespace
+`mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply`, in the namespace
 `TauCeti.SmoothAlmostComplexStructure`.
 
 ## Main results
@@ -154,14 +154,12 @@ open SmoothAlmostComplexStructure in
 /-- In the chart at `x`, at a point `y` of the chart's target, the `2`-form `η h + ∂̄η ∧ f`
 reads on `(v, w)` as `η h (v, w) + ∂̄η(v) f(w) - ∂̄η(w) f(v)` read in the chart: `h` and `f` by
 their pullbacks and `∂̄η` by the conjugate Wirtinger derivative of `η ∘ φ.symm`. -/
-private theorem mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarFunction_apply (x : M)
+private theorem mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarRoughForm_apply (x : M)
     {y : E} (hy : y ∈ (extChartAt 𝓘(ℝ, E) x).target) (η : M → ℂ) (f : RoughForm 𝓘(ℝ, E) M ℂ 1)
     (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (v w : E) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
         ((fun p ↦ η p • h p) + RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
-          (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p) :
-            RoughForm 𝓘(ℝ, E) M ℂ 1) f) y ![v, w] =
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η) f) y ![v, w] =
       η ((extChartAt 𝓘(ℝ, E) x).symm y) *
           mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
             ![v, w] +
@@ -172,15 +170,16 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarFunction_
             mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y
               ![v]) := by
   rw [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
-    mpullbackWithin_extChartAt_symm_wedgeWith_ofSubsingleton_dbarFunction_apply
+    mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply
       x hy η f v w]
   simp only [mpullbackWithin_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
 
 /-- **The Leibniz rule for the weak `∂̄` of a `1`-form.** On a complex manifold, if `∂̄f = h`
 weakly on an open set `Ω` for a `1`-form `f` and a `2`-form `h`, and `η : M → ℂ` is smooth on
-`Ω`, then `∂̄(η f) = η h + ∂̄η ∧ f` weakly on `Ω`. Here `∂̄η` is the `1`-form whose value at `p`
-is the classical `∂̄η` at `p` (Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction`
-for the complex structure of `M`), and the wedge is Tau Ceti's `TauCeti.RoughForm.wedgeWith`
+`Ω`, then `∂̄(η f) = η h + ∂̄η ∧ f` weakly on `Ω`. Here `∂̄η` is the `1`-form
+`SmoothAlmostComplexStructure.dbarRoughForm`, whose value at `p` is the classical `∂̄η` at `p`
+(Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` for the complex structure of
+`M`), and the wedge is Tau Ceti's `TauCeti.RoughForm.wedgeWith`
 for the multiplication of `ℂ`, so that `(∂̄η ∧ f)(v, w) = ∂̄η(v) f(w) - ∂̄η(w) f(v)`. Nothing is
 assumed about `η` off `Ω`, nor about its boundedness on `Ω`. -/
 theorem HasWeakDbarOneOn.contMDiffOn_smul (hΩ : IsOpen Ω) {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
@@ -188,9 +187,7 @@ theorem HasWeakDbarOneOn.contMDiffOn_smul (hΩ : IsOpen Ω) {f : RoughForm 𝓘(
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) :
     HasWeakDbarOneOn Ω (fun p ↦ η p • f p) ((fun p ↦ η p • h p) +
       RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
-        (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p) :
-          RoughForm 𝓘(ℝ, E) M ℂ 1) f) := by
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η) f) := by
   rw [hasWeakDbarOneOn_def] at H ⊢
   intro x v w
   obtain ⟨hfv, hh, hw⟩ := H x v w
@@ -213,12 +210,10 @@ theorem HasWeakDbarOneOn.contMDiffOn_smul (hΩ : IsOpen Ω) {f : RoughForm 𝓘(
       smul_eq_mul, Function.comp_apply]
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
         ((fun p ↦ η p • h p) + RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
-          (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p) :
-            RoughForm 𝓘(ℝ, E) M ℂ 1) f) y ![v, w])
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η) f) y ![v, w])
       (fun y ↦ r y * mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) h y ![v, w] +
         (conjWirtingerDeriv r y v * F w y - conjWirtingerDeriv r y w * F v y)) D :=
-    fun y hy ↦ mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarFunction_apply x hy.1 η f h
+    fun y hy ↦ mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarRoughForm_apply x hy.1 η f h
       v w
   simp only [hpf]
   refine ⟨hfv.continuousOn_mul hr.continuousOn hD.isLocallyClosed,

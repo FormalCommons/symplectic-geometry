@@ -24,7 +24,8 @@ Pullback along a map `f` within a set `s` preserves the paired wedge
 bundle-valued pullback within a set, so this is Tau Ceti's
 `TauCeti.bundleMpullbackWithin_roughFormWedgeWith` for fixed coefficients; as that definition
 is not exposed, the proof reads both sides pointwise through `TauCeti.mpullbackWithin_apply` and
-`TauCeti.bundleMpullbackWithin_apply`.
+`TauCeti.bundleMpullbackWithin_apply`. The proof is that of Tau Ceti's
+`TauCeti.mpullback_wedgeWith`, with the set `s` in place of the whole space.
 
 ## Main results
 
