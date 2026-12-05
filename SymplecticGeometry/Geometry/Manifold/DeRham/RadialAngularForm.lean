@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
 public import TauCeti.Geometry.Manifold.DeRham.Circle
-import TauCeti.Analysis.Calculus.Deriv.Const
+import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import TauCeti.Analysis.InnerProductSpace.NormPow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Integral.PolarCoord
@@ -198,9 +198,8 @@ theorem tsupport_mextDeriv_radialAngularForm_subset (hβ : Differentiable ℝ β
     (fun z h ↦ ?_)
   refine ContinuousAlternatingMap.ext fun v ↦ ?_
   refine (mextDeriv_radialAngularForm_apply hβ ha hβa z v).trans ?_
-  rw [TauCeti.deriv_eq_zero_of_not_mem_Ioo
-    (fun t ht ↦ (hβa t ht).trans (hβa a le_rfl).symm) hβb _
-    fun h' ↦ h (Ioo_subset_Icc_self h'), zero_div, zero_mul]
+  rw [deriv_eq_zero_of_notMem_Ioo hβa hβb _ fun h' ↦ h (Ioo_subset_Icc_self h'), zero_div,
+    zero_mul]
   -- The zero alternating map, applied to vectors of the tangent space of `ℂ` at `z`.
   rfl
 
@@ -219,11 +218,7 @@ theorem integralTopForm_mextDeriv_radialAngularForm (hβ : ContDiff ℝ 1 β) (h
     integralTopForm Manifold.Orientation.complex
       (mextDeriv (radialAngularForm β)) = 2 * π := by
   have hβd : Differentiable ℝ β := hβ.differentiable (by simp)
-  have hab : a ≤ b := by
-    by_contra h
-    have := hβa b (not_le.1 h).le
-    rw [hβb b le_rfl] at this
-    exact one_ne_zero this
+  have hab : a ≤ b := (lt_of_forall_le_eq_of_forall_ge_eq zero_ne_one hβa hβb).le
   -- The form is smooth with compact support, hence integrable.
   have hint : IntegrableTopForm (mextDeriv (radialAngularForm β)) :=
     (isSmoothForm_mextDeriv (isSmoothForm_radialAngularForm (by simp) hβ ha hβa) (n := 0)
@@ -246,8 +241,7 @@ theorem integralTopForm_mextDeriv_radialAngularForm (hβ : ContDiff ℝ 1 β) (h
     field_simp
   have hderiv : ∫ t in Ioi (0 : ℝ), deriv β t = 1 := by
     rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
-      Ioc_subset_Ioi_self fun t ht ↦ TauCeti.deriv_eq_zero_of_not_mem_Ioo
-        (fun s hs ↦ (hβa s hs).trans (hβa a le_rfl).symm) hβb t
+      Ioc_subset_Ioi_self fun t ht ↦ deriv_eq_zero_of_notMem_Ioo hβa hβb t
         fun h ↦ ht.2 ⟨ht.1, h.2.le⟩,
       ← intervalIntegral.integral_of_le (ha.le.trans hab),
       intervalIntegral.integral_deriv_eq_sub (fun t _ ↦ hβd t)

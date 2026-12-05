@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Topology.ContinuousOn.CompactDomination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
-import TauCeti.Analysis.Calculus.Deriv.Const
+import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 
@@ -74,8 +74,8 @@ derivatives, their Liouville fields and `f` form a Weinstein homotopy.
 * `SymplecticGeometry.mextDeriv_collarForm_apply_of_eq_one` and
   `SymplecticGeometry.mextDeriv_collarForm_apply_of_eq_zero`: where moreover `χ' (f x) = 0`, it
   is `Ω t` at `x` where `χ (f x) = 1`, and `exp (C t) • Ω 0` where `χ (f x) = 0`. A cut-off
-  constant on `(-∞, c']` and on `[c'', ∞)` has `χ' = 0` off `(c', c'')`, by Tau Ceti's
-  `TauCeti.deriv_eq_zero_of_not_mem_Ioo`.
+  constant on `(-∞, c']` and on `[c'', ∞)` has `χ' = 0` off `(c', c'')`, by
+  `deriv_eq_zero_of_notMem_Ioo`.
 * `SymplecticGeometry.isInvertible_flat_mextDeriv_collarForm`: with `Y s` and `Z s` the Moser
   fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and cut-off `1`, the flat map of
   the exterior derivative at `x` is invertible where that of `Ω ρ` is and
@@ -775,8 +775,7 @@ theorem one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone
       (hC _ (unitInterval.mul_mem t.property (hχ.mem_Icc_of_eqOn_Iic_of_eqOn_Ici hχ₁ hχ₀ _)) x
         (Ioo_subset_Icc_self hx))
       (mul_nonpos_of_nonneg_of_nonpos t.property.1 hχ.deriv_nonpos)
-  · rw [deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ by rw [hχ₁ r hr, hχ₁ c' le_rfl]) hχ₀ _ hx,
-      mul_zero, zero_mul, add_zero]
+  · rw [deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ hx, mul_zero, zero_mul, add_zero]
 
 /-- **Nondegeneracy of the interpolated forms.** Let `(η, X, f)` be a Weinstein structure with
 `λ 0 = ι_X η`, and `Y s`, `Z s`, `C` and `χ` as in
@@ -803,8 +802,7 @@ theorem IsWeinsteinStructure.isNondegenerate_mextDeriv_collarForm
         (one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone Λ hC hχ hχ₁ hχ₀ t x)).ne'
   · -- Above `c''`, the form is a multiple of `d (λ 0) = η`.
     refine isInvertible_flat_mextDeriv_collarForm_of_mul_deriv_eq_zero Λ f χ C t ?_ (by
-      rw [deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ by rw [hχ₁ r hr, hχ₁ c' le_rfl]) hχ₀ _
-        fun h ↦ hx h.2.le, mul_zero])
+      rw [deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ hx h.2.le, mul_zero])
     rw [hχ₀ _ (not_le.1 hx).le, mul_zero, hW.mextDerivₗ_eq_of_val_eq_interior hΛ]
     exact hW.isSymplectic.isNondegenerate.isInvertible_flat x
 
@@ -818,8 +816,7 @@ theorem IsWeinsteinStructure.collarField_apply_of_le (hW : IsWeinsteinStructure 
     (hx : c'' ≤ f x) : collarField Λ f χ C t x = X x := by
   have hΩ₀ := hW.mextDerivₗ_eq_of_val_eq_interior hΛ
   exact collarField_apply_of_eq_zero Λ f χ C t (hχ₀ _ hx)
-    (deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ by rw [hχ₁ r hr, hχ₁ c' le_rfl]) hχ₀ _
-      fun h ↦ not_lt.2 hx h.2)
+    (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hx h.2)
     (by rw [hΩ₀]; exact hW.isSymplectic.isNondegenerate.isInvertible_flat x) (by rw [hΩ₀]) (hΛ x)
 
 /-- **Completeness of the field.** Under the hypotheses of
@@ -861,9 +858,8 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
     (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
     (t : unitInterval) : IsGradientLike f (collarField Λ f χ C t) := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
-  have hc : c' ≤ c'' := not_lt.1 fun h ↦ zero_ne_one ((hχ₀ c' h.le).symm.trans (hχ₁ c' le_rfl))
-  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 :=
-    deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ by rw [hχ₁ r hr, hχ₁ c' le_rfl]) hχ₀
+  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 := deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀
   refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Y t`.
@@ -951,9 +947,8 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm [T2Space M]
         (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • η.val x ∧
         collarField Λ f χ C t x = X x := by
   have hΩ₀ := hW.mextDerivₗ_eq_of_val_eq_interior hΛ
-  have hc : c' ≤ c'' := not_lt.1 fun h ↦ zero_ne_one ((hχ₀ c' h.le).symm.trans (hχ₁ c' le_rfl))
-  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 :=
-    deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ by rw [hχ₁ r hr, hχ₁ c' le_rfl]) hχ₀
+  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 := deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀
   refine ⟨⟨(isSmoothFamily_mextDeriv_collarForm Λ f χ C).comp _ contMDiff_subtypeVal_Icc,
       contMDiff_unitInterval_collarField Λ f χ C fun t ↦
         (hW.isNondegenerate_mextDeriv_collarForm Λ hΛ hnd hC hχ hχ₁ hχ₀ t).isInvertible_flat,
