@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Analysis.PSeries
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Basic
 

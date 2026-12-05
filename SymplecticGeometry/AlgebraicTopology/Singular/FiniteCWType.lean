@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import TauCeti.AlgebraicTopology.Singular.Basic
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.Topology.CWComplex.Classical.FiniteCWType
 import TauCeti.Algebra.Module.Primitive.Basic

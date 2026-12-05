@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
-public import Mathlib.Topology.Path
 
 public import TauCeti.Topology.Homotopy.AddCircle
 

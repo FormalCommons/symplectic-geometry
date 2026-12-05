@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.Deriv.Second
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
 

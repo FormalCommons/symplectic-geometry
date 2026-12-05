@@ -10,7 +10,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Integration by parts for the conjugate Wirtinger derivative

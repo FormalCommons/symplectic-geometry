@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
-public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Data.Sym.Card
 import SymplecticGeometry.Analysis.Complex.GaussianDel.PolynomialModel
 import SymplecticGeometry.Analysis.Complex.GaussianDel.RationalImage

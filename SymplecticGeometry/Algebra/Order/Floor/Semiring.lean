@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField
-public import TauCeti.Geometry.Lie.InvariantVectorField.Basic
-public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 public import TauCeti.Topology.Algebra.Group.Connected
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField

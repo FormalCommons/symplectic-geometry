@@ -5,12 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic
 public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Geometry.Symplectic.Complex.OrthonormalBasis
 public import TauCeti.Geometry.Symplectic.Finrank
-public import TauCeti.Geometry.Symplectic.SymplecticTransport
 
 /-!
 # Linear groups acting on complex structures

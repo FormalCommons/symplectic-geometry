@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.VectorBundle.Constructions
 public import TauCeti.Analysis.Normed.Module.ContinuousInverse
 public import TauCeti.Topology.VectorBundle.Contractible
 import TauCeti.Topology.VectorBundle.Hom

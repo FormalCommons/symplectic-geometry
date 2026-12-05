@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Instances.Matrix
 public import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Projective
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic

@@ -6,12 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
-public import Mathlib.Analysis.Convex.Star
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.Topology.NhdsSet
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.DifferentialForm.Gradient
-import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
 
 /-!
 # Global primitives that vanish on a compact set

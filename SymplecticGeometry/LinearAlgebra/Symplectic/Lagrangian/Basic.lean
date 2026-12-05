@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 

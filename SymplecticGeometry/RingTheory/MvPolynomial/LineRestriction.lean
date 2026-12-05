@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Card
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.Algebra.Polynomial.Roots
 import TauCeti.RingTheory.MvPolynomial.LineRestriction
 
 /-!

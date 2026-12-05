@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 public import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!

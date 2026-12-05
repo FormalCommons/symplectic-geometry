@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Group.Defs
-public import Mathlib.Topology.Compactness.Compact
 public import TauCeti.Topology.Algebra.ConstMulAction
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 import SymplecticGeometry.Topology.DiscreteSubset

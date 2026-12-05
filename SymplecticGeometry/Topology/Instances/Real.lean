@@ -5,15 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Basic.Countable.Defs
-public import Mathlib.Order.Filter.AtTopBot.Defs
-import Mathlib.Order.Filter.Cofinite
-import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Tactic.LinearCombination
 import TauCeti.Analysis.Contour.Crossing.Windows
 
 /-!

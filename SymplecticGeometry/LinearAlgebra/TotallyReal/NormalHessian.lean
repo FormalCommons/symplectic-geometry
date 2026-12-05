@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
-public import Mathlib.Analysis.Complex.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Topology.Algebra.Module.BilinearForm

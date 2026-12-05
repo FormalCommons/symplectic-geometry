@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic.Linarith
 
 /-!
 # Induction over the colour classes of a coloured finite set

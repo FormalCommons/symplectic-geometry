@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Algebra.CharP.Invertible
-import Mathlib.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.Basic
 import TauCeti.Analysis.Matrix.Normed
 

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Module.Alternating.Curry
 public import TauCeti.Analysis.Normed.Module.Alternating.Uncurry.Fin
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Topology.Algebra.Module.FiniteDimension

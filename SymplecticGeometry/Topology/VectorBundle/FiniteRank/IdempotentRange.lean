@@ -8,7 +8,6 @@ module
 public import Mathlib.CategoryTheory.Idempotents.Basic
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Range
 public import TauCeti.Analysis.Normed.Operator.IdempotentRange
-public import TauCeti.Topology.VectorBundle.FiniteRank.Biproduct
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 

@@ -6,11 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
-public import Mathlib.Topology.Algebra.Support
-public import Mathlib.Topology.MetricSpace.Thickening
-public import Mathlib.Topology.OpenPartialHomeomorph.Basic
-public import Mathlib.Topology.Sets.Opens
-import Mathlib.Geometry.Manifold.ContMDiff.Basic
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff

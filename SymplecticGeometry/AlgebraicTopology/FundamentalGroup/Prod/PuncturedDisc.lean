@@ -9,9 +9,7 @@ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.Topology.Homotopy.Product
 public import TauCeti.Topology.Homotopy.PuncturedStarConvex
 
-import Mathlib.Analysis.Convex.Contractible
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 
 /-!

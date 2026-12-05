@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 import TauCeti.MeasureTheory.Constructions.UnitInterval
 

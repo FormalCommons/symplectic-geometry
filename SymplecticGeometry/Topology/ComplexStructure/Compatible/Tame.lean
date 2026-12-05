@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Cayley.Contractible
-public import Mathlib.Topology.Homotopy.Equiv
 
 /-!
 # Tame complex structures

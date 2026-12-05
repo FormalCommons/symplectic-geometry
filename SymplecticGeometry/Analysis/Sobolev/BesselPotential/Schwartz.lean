@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.BesselPotential.Operator
-public import TauCeti.Analysis.Sobolev.BesselPotential.Schwartz
 
 /-!
 # Directional derivatives of Schwartz functions in `H^{s,p}`

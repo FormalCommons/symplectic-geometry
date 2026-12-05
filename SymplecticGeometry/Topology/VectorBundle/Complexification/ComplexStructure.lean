@@ -10,7 +10,6 @@ public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Topology.VectorBundle.Complexification
 public import TauCeti.Topology.VectorBundle.Conjugate
 import TauCeti.Topology.FiberBundle.Prod
-import TauCeti.Topology.VectorBundle.Hom
 import TauCeti.Topology.VectorBundle.Section
 
 /-!

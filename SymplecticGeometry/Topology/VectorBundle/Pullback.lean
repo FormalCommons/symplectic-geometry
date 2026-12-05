@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Topology.VectorBundle.Pullback
-public import Mathlib.Topology.VectorBundle.Hom
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Data.Bundle

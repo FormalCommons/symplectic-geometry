@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralKronecker
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 public import TauCeti.AlgebraicTopology.Cellular.ComplexProjective.Basic
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-public import TauCeti.AlgebraicTopology.Cohomology.UniversalCoefficient
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 
 /-!

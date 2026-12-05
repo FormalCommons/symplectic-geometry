@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
-public import Mathlib.Algebra.Lie.Classical
 import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Darboux
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticLieAlgebra
@@ -18,7 +17,6 @@ import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.SymplecticGroup.Connected
-public import Mathlib.Topology.Connected.PathConnected
 
 /-!
 # A symplectic basis adapted to the spectral splitting of a linear Liouville field

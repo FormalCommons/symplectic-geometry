@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
@@ -15,7 +13,6 @@ import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
 public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
-public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Cutoffs and reparametrizations built from the smooth transition function

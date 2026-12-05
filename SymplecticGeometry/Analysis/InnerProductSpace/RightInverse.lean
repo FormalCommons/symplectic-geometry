@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import TauCeti.Analysis.InnerProductSpace.Coercive
-import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
 # Bounded right inverses from a lower bound on the adjoint

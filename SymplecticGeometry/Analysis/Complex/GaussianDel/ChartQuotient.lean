@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ChartPolynomials
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.ClearedQuotient
-public import TauCeti.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Analysis.Complex.MvPolynomial.RealCoordinates

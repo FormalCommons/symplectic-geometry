@@ -5,15 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.ConnectedMap.Basic
 import SymplecticGeometry.Topology.UnitInterval
-import TauCeti.AlgebraicTopology.Homotopy.Relative.Skeleton
 import TauCeti.AlgebraicTopology.Singular.Homotopy.ConnectedMap
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
-import TauCeti.Topology.CWComplex.Classical.Skeleton.Compression
 
 /-!
 # Paths in a triangulated space compress into its skeleta; pieces of the `1`-skeleton

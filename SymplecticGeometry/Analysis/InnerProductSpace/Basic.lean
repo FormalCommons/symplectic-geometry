@@ -7,15 +7,11 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Module
 import TauCeti.Analysis.InnerProductSpace.Complex
 import TauCeti.Analysis.InnerProductSpace.LinearMap
 import TauCeti.Analysis.Normed.Module.Dual.Basic
 import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
-import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # Inner products: bounds on balls, complex scalars, quotients on a line

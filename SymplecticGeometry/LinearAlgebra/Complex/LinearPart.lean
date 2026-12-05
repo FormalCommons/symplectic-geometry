@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Module
 

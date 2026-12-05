@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoeffi
 public import TauCeti.Algebra.Homology.Monoidal.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Relative
 public import TauCeti.AlgebraicTopology.Cohomology.Cup.Relative
-public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Pairing
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.Pairing
 import SymplecticGeometry.AlgebraicTopology.Singular.AlexanderWhitney.RelativeCup

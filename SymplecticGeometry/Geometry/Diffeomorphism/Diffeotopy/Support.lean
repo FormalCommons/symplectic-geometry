@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Group
-public import Mathlib.Topology.MetricSpace.Lipschitz
 import TauCeti.Data.Set.Function
 
 /-!

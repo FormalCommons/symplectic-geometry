@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
 import TauCeti.Analysis.Complex.Wirtinger.Basic
-import TauCeti.LinearAlgebra.Complex.LinearPart
-import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
 # The `(0,1)`-projection of a complex structure on the plane, in Wirtinger form

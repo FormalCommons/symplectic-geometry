@@ -7,14 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 public import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
-public import TauCeti.Geometry.Manifold.Flow.Eulerian
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Algebra.BigOperators.List
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
-import TauCeti.Geometry.Manifold.Instances.Icc
 
 /-!
 # Isotopies over `ℝ` and diffeotopies

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cellular.ComplexProjective.Basic
-public import TauCeti.AlgebraicTopology.Singular.BettiNumber
 
 /-!
 # The Betti numbers of complex projective space

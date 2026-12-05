@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.MetricSpace.Thickening
-public import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 
 /-!

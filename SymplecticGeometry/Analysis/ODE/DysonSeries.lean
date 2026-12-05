@@ -5,12 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import TauCeti.Analysis.ODE.DysonSeries
-public import Mathlib.Analysis.Analytic.ChangeOrigin
-public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
 public import TauCeti.Analysis.Calculus.ContinuousMap.Local
 
 /-!

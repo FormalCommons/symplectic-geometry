@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Lie.Subgroup.OneParameter
 
-import TauCeti.Geometry.Lie.Exponential.Derivative.Basic
 
 /-!
 # Closed one-parameter subgroups

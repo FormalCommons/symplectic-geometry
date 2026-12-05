@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
-public import TauCeti.Analysis.Matrix.ContinuousBilinearForm
 public import TauCeti.Analysis.Matrix.Hermitian.Signature.Matrix
 public import TauCeti.Geometry.Symplectic.Lagrangian.Crossing
 public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
-import TauCeti.Analysis.Matrix.Hermitian.Signature.Crossing
 import SymplecticGeometry.Analysis.Calculus.Deriv.Matrix
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import SymplecticGeometry.Analysis.Calculus.Hadamard
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension

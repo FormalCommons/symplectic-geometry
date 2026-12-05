@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import Mathlib.Logic.Equiv.Set
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!

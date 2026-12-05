@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
-public import TauCeti.LinearAlgebra.TotallyReal.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
-import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 
 /-!

@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # Chern classes

@@ -7,12 +7,10 @@ module
 
 public import Mathlib.Topology.Connected.LocallyPathConnected
 
-import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
 import SymplecticGeometry.Analysis.Convex.PathConnected
 import SymplecticGeometry.Topology.Connected.Clopen
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.Homeomorph.SetCongr

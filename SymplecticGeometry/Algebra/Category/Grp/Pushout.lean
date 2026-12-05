@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Mathlib.GroupTheory.PushoutI
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Pushouts of groups

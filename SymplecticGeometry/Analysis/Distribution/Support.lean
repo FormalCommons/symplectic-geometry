@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Distribution.Support
-public import Mathlib.Analysis.Distribution.TemperedDistribution
 
 /-!
 # The support of the tempered distribution of an `Lᵖ` function

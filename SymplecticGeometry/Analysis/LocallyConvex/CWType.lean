@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.LocallyConvex
-public import Mathlib.Topology.Metrizable.Basic
 public import TauCeti.Topology.CWComplex.Classical.CWType
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Domination
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex

@@ -5,13 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Homotopy.Contractible
-public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.PathSpace.CollaredTrans
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
-import TauCeti.Topology.Homotopy.Homotopic.With
 
 /-!
 # Homotopies of loops with fixed and with free base point

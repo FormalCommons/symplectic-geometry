@@ -8,9 +8,6 @@ module
 public import TauCeti.AlgebraicTopology.Homotopy.Relative.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 import TauCeti.AlgebraicTopology.Homotopy.Relative.Deformation
-import TauCeti.AlgebraicTopology.Homotopy.Relative.Exact
-import TauCeti.Topology.Homotopy.HomotopyGroup.LoopSpace
-import TauCeti.Topology.Homotopy.HomotopyGroup.Map
 
 /-!
 # Trivial relative homotopy sets and weak homotopy equivalences

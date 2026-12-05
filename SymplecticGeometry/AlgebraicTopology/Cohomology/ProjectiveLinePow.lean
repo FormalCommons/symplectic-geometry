@@ -8,11 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Generator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Algebra.Module.IntSMul
-import SymplecticGeometry.AlgebraicTopology.Cohomology.EvenIntegralCohomology
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Sphere
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
-import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 
 /-!
 # The top product of first Chern classes on `(ℂP¹)ᵐ`

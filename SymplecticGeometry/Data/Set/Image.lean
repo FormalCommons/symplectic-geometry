@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Image
 public import Mathlib.Data.Set.Prod
 
 /-!

@@ -8,7 +8,6 @@ module
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.RCLike.Extend
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Sum
-import TauCeti.Analysis.Normed.Operator.Bilinear
 
 /-!
 # The difference rule and constants for the Levi form of functions

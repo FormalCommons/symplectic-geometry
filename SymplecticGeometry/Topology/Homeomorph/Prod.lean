@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Constructions.SumProd
-public import Mathlib.Topology.Homeomorph.Defs
 import SymplecticGeometry.Logic.Equiv.Prod
 
 /-!

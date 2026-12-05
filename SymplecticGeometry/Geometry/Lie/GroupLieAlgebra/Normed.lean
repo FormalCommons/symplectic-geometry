@@ -8,7 +8,6 @@ module
 public import Mathlib.Geometry.Manifold.GroupLieAlgebra
 import TauCeti.Geometry.Lie.Adjoint.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
-import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 import TauCeti.Topology.Algebra.Lie.Bracket
 
 /-!

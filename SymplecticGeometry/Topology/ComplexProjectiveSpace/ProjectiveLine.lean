@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import SymplecticGeometry.Topology.Sets.Annulus
 public import TauCeti.Topology.Algebra.Projectivization

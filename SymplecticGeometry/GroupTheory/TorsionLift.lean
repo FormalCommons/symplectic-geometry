@@ -6,11 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.GroupTheory.Torsion
-public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import Mathlib.GroupTheory.Finiteness
 import Mathlib.Algebra.EuclideanDomain.Int
-import Mathlib.Algebra.Module.Projective
-import Mathlib.Algebra.Module.Torsion.Free
 import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!

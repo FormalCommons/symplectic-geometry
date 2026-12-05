@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.FiberBundle.Basic
-public import Mathlib.Topology.Maps.Proper.Basic
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.Logic.Equiv.Prod
-import TauCeti.Topology.FiberBundle.Trivialization
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Constructions
 

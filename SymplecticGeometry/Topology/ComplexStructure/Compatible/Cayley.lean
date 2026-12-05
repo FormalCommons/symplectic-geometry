@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 public import TauCeti.Geometry.Symplectic.ExistsCompatible
-public import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
 

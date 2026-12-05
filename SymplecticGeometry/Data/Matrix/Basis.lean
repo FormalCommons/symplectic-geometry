@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Group.Pi.Units
-public import Mathlib.Data.Matrix.Basis
 public import TauCeti.LinearAlgebra.Matrix.Diagonal
 
 /-!
