@@ -1243,19 +1243,15 @@ private theorem IsWeinsteinHomotopy.isWeinsteinStructure_ite [T2Space M]
     (hH.contMDiff_ite hχ₁ hχ₀ he hV hfV hFV).comp (contMDiff_const.prodMk contMDiff_id)
   have hK : IsCompact (f ⁻¹' Iic c'') := hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c''
   have hmorse : IsGeneralizedMorse E G := by
-    refine isGeneralizedMorse_iff.2 ⟨hGt, fun x hx ↦ ?_⟩
+    refine .of_forall_exists_eventuallyEq hGt fun x hx ↦ ?_
     -- Near a critical point, `G t` is `Ft t` or `f`: the collar holds none.
-    obtain ⟨g, hg, hgx⟩ : ∃ g : M → ℝ, IsGeneralizedMorse E g ∧ G =ᶠ[𝓝 x] g := by
-      rcases lt_or_ge (f x) c' with h₁ | h₁
-      · exact ⟨_, (hH.isWeinsteinStructure t).isGeneralizedMorse, ite_eventuallyEq_of_lt t h₁⟩
-      rcases le_or_gt (f x) c'' with h₂ | h₂
-      · have : 0 < mvfderiv 𝓘(ℝ, E) G x (collarField Λ f χ C t x) :=
-          hH.mvfderiv_ite_collarField_pos Λ hΛ hcrit hC hχ hχ₁ hχ₀ he₀ hV hfV hFV t ⟨h₁, h₂⟩
-        simp [mem_criticalPoints.1 hx] at this
-      · exact ⟨_, hW.isGeneralizedMorse, ite_eventuallyEq_of_gt hχ₁ hχ₀ t h₂⟩
-    rcases (isGeneralizedMorse_iff.1 hg).2 x (hgx.mem_criticalPoints_iff.1 hx) with hnd | hbd
-    · exact .inl (hnd.congr_of_eventuallyEq hgx.symm)
-    · exact .inr (hbd.some.nonempty_of_eventuallyEq hgx.symm)
+    rcases lt_or_ge (f x) c' with h₁ | h₁
+    · exact ⟨_, (hH.isWeinsteinStructure t).isGeneralizedMorse, ite_eventuallyEq_of_lt t h₁⟩
+    rcases le_or_gt (f x) c'' with h₂ | h₂
+    · have : 0 < mvfderiv 𝓘(ℝ, E) G x (collarField Λ f χ C t x) :=
+        hH.mvfderiv_ite_collarField_pos Λ hΛ hcrit hC hχ hχ₁ hχ₀ he₀ hV hfV hFV t ⟨h₁, h₂⟩
+      simp [mem_criticalPoints.1 hx] at this
+    · exact ⟨_, hW.isGeneralizedMorse, ite_eventuallyEq_of_gt hχ₁ hχ₀ t h₂⟩
   refine ⟨⟨SmoothForm.isClosed_mextDerivₗ _, hn⟩, contMDiff_collarField Λ f χ C t hn,
     isLiouvilleVectorField_collarField Λ f χ C t hn,
     hW.isCompleteVectorField_collarField Λ (hΛ 0) hχ₁ hχ₀ t hn,
