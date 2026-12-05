@@ -335,8 +335,10 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       _ ≤ g (φ x) := hgmono.monotone (hδ₃₂.le.trans hφx)
   -- On the band `|S - φ'| < ε₀` inside `D'`, `|f| < δ₃`.
   have hfband : ∀ x ∈ closure D', |g (f x) - φ' x| < ε₀ → f x ∈ Ioo (-δ₃) δ₃ :=
-    fun x hx hxb ↦ mem_Ioo_of_abs_mul_sub_two_mul_sub_lt hhmono.monotone hA.le hAlo hAhi
-      ⟨hlo' x hx, hhi' x hx⟩ hxb
+    fun x hx hxb ↦ by
+      obtain ⟨h₁, h₂⟩ := abs_lt.1 hxb
+      exact ⟨hgmono.lt_iff_lt.1 (by linarith [hlo' x hx]),
+        hgmono.lt_iff_lt.1 (by linarith [hhi' x hx])⟩
   -- Near points off `U` where `φ < 0`, `ψ' = κ ∘ φ`.
   have hκφ : ∀ x ∉ U, φ x < 0 → ψ' =ᶠ[𝓝 x] κ ∘ φ := by
     intro x hxU hφx
@@ -350,9 +352,12 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     (hφ'D.continuousOn.mono fun x hx ↦ hD'D (subset_closure hx))
     (f := φ') (g := g ∘ f) hS.continuous.continuousOn
   -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h`.
-  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := fun y hy ↦ mul_sub_lt_of_convexOn_Icc
-    ((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').subset
-      (subset_univ _) (convex_Icc a₀ 0)) hh0 hε₀ hA.le hAa₀ hy
+  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := fun y hy ↦ by
+    have := (((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').subset
+      (subset_univ _) (convex_Icc a₀ 0)).smul hA.le).sub_id_lt_of_mem_Icc (c := ε₀)
+      (by simp only [smul_eq_mul]; linarith) (by simp [hh0, hε₀]) hy
+    simp only [smul_eq_mul] at this
+    linarith
   have hιV' : ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V' := by
     rintro x (⟨y, hy, rfl⟩ | ⟨hx, hxU⟩)
     · refine hV'sub ⟨hUD' (subset_closure (hιU (mem_image_of_mem _ hy))), ?_⟩
