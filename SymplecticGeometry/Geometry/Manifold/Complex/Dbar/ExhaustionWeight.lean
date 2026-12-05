@@ -23,6 +23,12 @@ bounds on such functions that the weights need.
 
 ## Main results
 
+* `SymplecticGeometry.closure_inter_preimage_Iic_sub_subset`,
+  `SymplecticGeometry.setOf_neg_log_sub_le_subset`: if `ρ < c` on `Ω` and `ρ = c` on
+  `frontier Ω`, each sublevel set `{x ∈ Ω | s x ≤ t}` lies in `closure Ω ∩ {ρ ≤ c - e^{-t}}`,
+  which is contained in `Ω`. That set is closed when `ρ` is continuous on `closure Ω`, and then
+  compact when `closure Ω` is (`LowerSemicontinuousOn.isCompact_inter_preimage_Iic`), so `s` is
+  an exhaustion of `Ω`.
 * `SymplecticGeometry.contMDiffOn_comp_neg_log_sub`: if `h` is `C^n` and `ρ` is `C^n` on a set
   `U` on which `ρ < c`, then `h ∘ s` is `C^n` on `U`.
 * `SymplecticGeometry.exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub`: on a complex
@@ -57,6 +63,34 @@ open Bundle Set
 open scoped Manifold ContDiff InnerProductSpace
 
 namespace SymplecticGeometry
+
+section Sublevel
+
+variable {M : Type*} [TopologicalSpace M] {ρ : M → ℝ} {c : ℝ}
+
+/-- If `ρ = c` on the frontier of `Ω`, then for `δ > 0` the points of `closure Ω` where
+`ρ ≤ c - δ` lie in `Ω`. -/
+theorem closure_inter_preimage_Iic_sub_subset {Ω : Set M} {δ : ℝ} (hδ : 0 < δ)
+    (hfr : ∀ x ∈ frontier Ω, ρ x = c) : closure Ω ∩ ρ ⁻¹' Iic (c - δ) ⊆ Ω := by
+  rintro x ⟨hxc, hxρ⟩
+  by_contra hxΩ
+  have := hfr x ⟨hxc, fun hxi ↦ hxΩ (interior_subset hxi)⟩
+  simp only [mem_preimage, mem_Iic] at hxρ
+  linarith
+
+/-- If `ρ < c` on `Ω`, the points of `Ω` where `s = -log (c - ρ)` is at most `t` are points of
+`closure Ω` where `ρ ≤ c - e^{-t}`. -/
+theorem setOf_neg_log_sub_le_subset {Ω : Set M} (hρc : ∀ x ∈ Ω, ρ x < c) (t : ℝ) :
+    {x ∈ Ω | -Real.log (c - ρ x) ≤ t} ⊆ closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-t)) := by
+  rintro x ⟨hxΩ, hxt⟩
+  refine ⟨subset_closure hxΩ, ?_⟩
+  have : Real.exp (-t) ≤ c - ρ x := by
+    rw [← Real.exp_log (sub_pos.2 (hρc x hxΩ))]
+    exact Real.exp_le_exp.2 (by linarith)
+  simp only [mem_preimage, mem_Iic]
+  linarith
+
+end Sublevel
 
 section Smooth
 

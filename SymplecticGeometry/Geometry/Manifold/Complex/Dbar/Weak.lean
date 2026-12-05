@@ -161,8 +161,10 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
   integrals over `Ω` against `exp (-ψ) • μ`.
-* `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`: compact subsets of `Ω` have finite
-  weighted measure.
+* `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
+  `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of `Ω` have
+  finite weighted measure, so continuous functions with compact support in `Ω` are in `Lᵖ`.
+  The second adapts the proof of Mathlib's `Continuous.memLp_of_hasCompactSupport`.
 * `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
   `μ Ω` is finite and the weight is bounded below on `Ω`.
 * `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
@@ -182,6 +184,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   `(p,q)` that vanishes off a compact set of finite measure has type `(p,q)`.
 * `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction`: the `ofSmoothForm`
   class of `∂̄g`, for `g` smooth with compact support, is represented by the function `∂̄g`.
+* `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton`: the
+  same, as an equality of `1`-forms.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
@@ -308,6 +312,17 @@ theorem weightedRestrict_lt_top_of_isCompact [IsLocallyFiniteMeasure μ] (hΩ : 
     _ < (∞ : ℝ≥0∞) := ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       ((measure_mono (inter_subset_left.trans inter_subset_left)).trans_lt hμU)
 
+/-- If `μ` is locally finite, a continuous function with compact support inside `Ω` is in `Lᵖ` of
+the weighted measure, for every `p`. Mathlib's `Continuous.memLp_of_hasCompactSupport` does not
+apply, since the weighted measure need not be finite on compact sets that leave `Ω`. -/
+theorem memLp_weightedRestrict_of_hasCompactSupport [IsLocallyFiniteMeasure μ] {G : Type*}
+    [NormedAddCommGroup G] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) {g : M → G}
+    (hg : Continuous g) (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) {p : ℝ≥0∞} :
+    MemLp g p (weightedRestrict μ Ω ψ) :=
+  (hg.memLp_top_of_hasCompactSupport hgc _).mono_exponent_of_measure_support_ne_top
+    (fun _ ↦ image_eq_zero_of_notMem_tsupport)
+    (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne le_top
+
 end WeightedMeasure
 
 section WeightedDense
@@ -418,6 +433,19 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSu
     fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩] with x hx v
   rw [hx, TauCeti.SmoothAlmostComplexStructure.delBar_apply_apply_eq_dbarFunction]
   exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
+
+/-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
+`∂̄g` is represented by the `1`-form `∂̄g`: at almost every point `x`, its value is the alternating
+map of one vector `v ↦ J.dbarFunction g x v`. -/
+theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton {g : M → ℂ}
+    (hgc : HasCompactSupport g) (hg : ContMDiff I 𝓘(ℝ, ℂ) ∞ g) (hgμ : μ (tsupport g) ≠ ⊤) :
+    ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M (0 + 1) x).symm
+          (ofSmoothForm μ hgc hgμ
+            (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) =
+        ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction g x) := by
+  filter_upwards [coeFn_ofSmoothForm_delBar_ofFunction hgc hg hgμ] with x hx
+  exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
 
 end ComplexL2Form
 
@@ -1251,9 +1279,8 @@ theorem mem_graph_weakDbar_ofSmoothForm_delBar (hΩ : IsOpen Ω)
   refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 <|
     (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
       ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂).1 ?_)
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
-    (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ] with x hx
-  exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
+  exact ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton
+    (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ
 
 /-- For `Ω` open, a weight `ψ₁` almost everywhere measurable on `Ω` and a weight `ψ₂` continuous
 on `Ω`, the class `u` of a smooth function `g` with compact support inside `Ω` lies in the domain
