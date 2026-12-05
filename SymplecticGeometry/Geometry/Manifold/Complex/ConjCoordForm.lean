@@ -79,8 +79,8 @@ namespace Module.Basis
 variable (b : Module.Basis ι ℂ E) (k : ι)
 
 /-- The constant real `1`-form `v ↦ conj (b.coord k v)` on `E`, the conjugate of the `k`-th
-coordinate functional of the complex basis `b`. For `E = ι → ℂ` and the standard basis, it is
-Tau Ceti's `ContinuousAlternatingMap.conjCoordForm ![k]`. -/
+coordinate functional of the complex basis `b`: the analogue on `E`, for one index, of Tau Ceti's
+`ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`. -/
 def conjCoordForm : E [⋀^Fin 1]→L[ℝ] ℂ :=
   ContinuousAlternatingMap.ofSubsingleton ℝ E ℂ (0 : Fin 1)
     (conjCLE.toContinuousLinearMap ∘L
