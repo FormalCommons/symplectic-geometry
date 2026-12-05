@@ -6,14 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
-import Mathlib.MeasureTheory.Function.L2Space
+import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakLeibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.MeasureTheory.Function.LpSection.Measurable
-import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 
 /-!
-# The domain of the weak `∂̄` is stable under smooth cut-offs
+# The domains of the weak `∂̄` operators are stable under smooth cut-offs
 
 Let `M` be a complex manifold with a continuous Riemannian metric and its volume `μ`, `Ω ⊆ M`
 open, `ψ₁`, `ψ₂` weights almost everywhere measurable on `Ω`, and
@@ -35,6 +34,17 @@ square-integrable `(0,1)`-forms for the weight `ψ₂`. The first is, since `η`
 second is, since `|u ∂̄η| = |u| |∂̄η|` pointwise, so that `|u ∂̄η|² e^{-ψ₂} ≤ C |u|² e^{-ψ₁}`,
 and since the section `∂̄η` is continuous on `Ω`, hence measurable there.
 
+The same holds one degree up, for the weak `∂̄` `S = SymplecticGeometry.weakDbarOne E Ω ψ₂ ψ₃`
+from `(0,1)`-forms of weight `ψ₂` to `(0,2)`-forms of weight `ψ₃`: if `|∂̄η|² e^{-ψ₃} ≤ C e^{-ψ₂}`
+on `Ω`, then for `f` in the domain of `S` the class of `η f` is in the domain of `S`, and
+`S (η f) = η S f + ∂̄η ∧ f`, the wedge being taken for the multiplication of `ℂ`. The weak
+equation is `SymplecticGeometry.HasWeakDbarOneOn.contMDiffOn_smul`, read through
+`SymplecticGeometry.mem_graph_weakDbarOne_iff`. The error term is controlled pointwise by the
+bound `|∂̄η ∧ f| ≤ |∂̄η| |f|` of the Gram determinant
+(`SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le`), and is measurable
+as the wedge of two measurable sections
+(`SymplecticGeometry.WithHermitianGram.aestronglyMeasurableSection_wedgeMul`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarRoughForm`: under the bound above, `u ∂̄η` is a
@@ -42,6 +52,13 @@ and since the section `∂̄η` is continuous on `Ω`, hence measurable there.
 * `SymplecticGeometry.mem_domain_weakDbar_of_ae_eq_mul`: the class of `η u` is in the domain of
   `T` when `u` is.
 * `SymplecticGeometry.weakDbar_apply_of_ae_eq_mul`: the Leibniz rule `T (η u) = η T u + u ∂̄η`.
+* `SymplecticGeometry.exists_ofType_ae_eq_wedgeWith_dbarRoughForm`: under the bound one degree
+  up, `∂̄η ∧ f` is a square-integrable `(0,2)`-form for the weight `ψ₃` whenever `f` is a
+  square-integrable `(0,1)`-form for `ψ₂`.
+* `SymplecticGeometry.mem_domain_weakDbarOne_of_ae_eq_smul`: the class of `η f` is in the domain
+  of `S` when `f` is.
+* `SymplecticGeometry.weakDbarOne_apply_of_ae_eq_smul`: the Leibniz rule
+  `S (η f) = η S f + ∂̄η ∧ f`.
 
 ## References
 
@@ -70,7 +87,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {Ω : Set M}
-  {ψ₁ ψ₂ : M → ℝ}
+  {ψ₁ ψ₂ ψ₃ : M → ℝ}
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **The error term of the Leibniz rule is square integrable.** Let `Ω` be open, `ψ₁`, `ψ₂`
@@ -105,27 +122,12 @@ theorem exists_ofType_ae_eq_smul_dbarRoughForm (hΩ : IsOpen Ω)
       (J.continuousOn_toWithHermitianGram_dbarRoughForm hΩ hη)).smul hum
   have hs := hs₀.mono_ac (weightedRestrict_absolutelyContinuous (ψ := ψ₂))
   -- Its norm is square integrable for the weight `ψ₂`, by the bound on `∂̄η`.
-  have hint {ψ : M → ℝ} (hψ : AEMeasurable ψ ν) {g : M → ℝ} :
-      Integrable g (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) ↔
-        Integrable (fun x ↦ Real.exp (-ψ x) • g x) ν := by
-    rw [weightedRestrict_def]
-    exact TauCeti.MeasureTheory.integrable_withDensity_ofReal_iff (by fun_prop)
-      (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
-  have hu2 : Integrable (fun x ↦ Real.exp (-ψ₁ x) • ‖u x‖ ^ 2) ν :=
-    (hint hψ₁).1 ((memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable u)).1 (Lp.memLp u))
   have hmem : MemLp (fun x ↦ ‖u x • d x‖) 2
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) := by
-    rw [memLp_two_iff_integrable_sq hs.aestronglyMeasurable_norm, hint hψ₂]
-    refine (hu2.const_mul C).mono' ((hψ₂.neg.exp).aestronglyMeasurable.smul
-      (hs₀.aestronglyMeasurable_norm.pow 2)) ?_
-    filter_upwards [ae_restrict_mem hΩ.measurableSet] with x hx
-    have h := mul_le_mul_of_nonneg_left (hC x hx) (sq_nonneg ‖u x‖)
-    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_pow, norm_norm, norm_smul]
-    simp only [smul_eq_mul]
-    calc Real.exp (-ψ₂ x) * (‖u x‖ * ‖d x‖) ^ 2
-        = ‖u x‖ ^ 2 * (‖d x‖ ^ 2 * Real.exp (-ψ₂ x)) := by ring
-      _ ≤ ‖u x‖ ^ 2 * (C * Real.exp (-ψ₁ x)) := h
-      _ = C * (Real.exp (-ψ₁ x) * ‖u x‖ ^ 2) := by ring
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) :=
+    memLp_two_weightedRestrict_of_norm_le_mul (a := fun x ↦ ‖d x‖) hψ₁ hψ₂
+      hs₀.aestronglyMeasurable_norm (Lp.memLp u)
+      (ae_of_all _ fun x ↦ by rw [norm_norm, norm_smul, mul_comm])
+      ((ae_restrict_mem hΩ.measurableSet).mono hC)
   have hF := TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) hs hmem
   refine ⟨⟨TauCeti.LpSection.mk _ hs hmem, ?_⟩, ?_⟩
   · rw [ComplexL2Form.mem_ofType_iff]
@@ -168,31 +170,17 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
   have hηm : AEStronglyMeasurable η (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) :=
     (hη.continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
       weightedRestrict_absolutelyContinuous
-  have hs := f.val.aestronglyMeasurableSection.smul hηm
-  have hmem : MemLp (fun x ↦ ‖η x • f.val x‖) 2
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) := by
-    refine f.val.memLp_norm.of_le_mul (c := B) hs.aestronglyMeasurable_norm ?_
-    filter_upwards [hΩae] with x hx
-    rw [norm_norm, norm_norm, norm_smul]
-    exact mul_le_mul_of_nonneg_right (hB x hx) (norm_nonneg _)
-  have h₁ := TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) hs hmem
-  have hmem₁ : TauCeti.LpSection.mk _ hs hmem ∈ ComplexL2Form.ofType J 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) := by
-    rw [ComplexL2Form.mem_ofType_iff]
-    filter_upwards [h₁, (ComplexL2Form.mem_ofType_iff).1 f.property] with x hx hfx
-    rw [hx, map_smul]
-    exact hfx.smul (η x)
+  obtain ⟨G₁, h₁⟩ := ComplexL2Form.exists_ofType_ae_eq_smul f hηm
+    (hΩae.mono fun x hx ↦ hB x hx)
   -- The class of the error term `u ∂̄η`, and the sum.
   obtain ⟨F, hF⟩ := exists_ofType_ae_eq_smul_dbarRoughForm hΩ hψ₁ hψ₂ hη hC u
   have hG : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
-      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-          ((⟨_, hmem₁⟩ + F : ComplexL2Form.ofType J 0 1 _).val x) =
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm ((G₁ + F).val x) =
         η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) +
           u x • J.dbarRoughForm η x := by
-    filter_upwards [TauCeti.LpSection.coeFn_add (TauCeti.LpSection.mk _ hs hmem) F.val, h₁, hF]
-      with x hadd hx hFx
+    filter_upwards [TauCeti.LpSection.coeFn_add G₁.val F.val, h₁, hF] with x hadd hx hFx
     rw [Submodule.coe_add, hadd, map_add, hx, hFx, map_smul]
-  refine ⟨⟨_, hmem₁⟩ + F, (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 (hL.congr_ae hΩ ?_ ?_), hG⟩
+  refine ⟨G₁ + F, (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 (hL.congr_ae hΩ ?_ ?_), hG⟩
   · exact (ae_weightedRestrict_iff hψ₁).1 hv
   · exact (ae_weightedRestrict_iff hψ₂).1 hG
 
@@ -239,6 +227,187 @@ theorem weakDbar_apply_of_ae_eq_mul (hΩ : IsOpen Ω)
           u x • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x := by
   obtain ⟨G, hG, hGae⟩ := exists_mem_graph_weakDbar_of_ae_eq_mul hΩ hψ₁ hψ₂ hη hB hC hu hv
   rw [← (LinearPMap.image_iff hv').2 hG]
+  exact hGae
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- **The error term of the Leibniz rule for `(0,1)`-forms is square integrable.** Let `Ω` be
+open, `ψ₂`, `ψ₃` weights almost everywhere measurable on `Ω`, and `η : M → ℂ` smooth on `Ω`,
+such that `|∂̄η|² e^{-ψ₃} ≤ C e^{-ψ₂}` on `Ω` for the Hermitian Gram norm. Then for every
+square-integrable `(0,1)`-form `f` for the weight `ψ₂`, the `2`-form `∂̄η ∧ f` is the
+representative of a square-integrable `(0,2)`-form for the weight `ψ₃`. -/
+theorem exists_ofType_ae_eq_wedgeWith_dbarRoughForm (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
+    (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {C : ℝ}
+    (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
+        Real.exp (-ψ₃ x) ≤ C * Real.exp (-ψ₂ x))
+    (f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) :
+    ∃ G : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃),
+      ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
+        (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm (G.val x) =
+          RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
+            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η)
+            (fun p ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) p).symm
+              (f.val p)) x := by
+  set d : ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1) x := fun x ↦
+    WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)
+  set ν := (riemannianVolume 𝓘(ℝ, E) M).restrict Ω
+  -- The section `∂̄η ∧ f` is measurable on `Ω`.
+  have hd : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) ν d :=
+    TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
+      (SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarRoughForm _ hΩ hη)
+  set w : ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1 + (0 + 1)) x := fun x ↦
+    WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1 + (0 + 1)) x
+      (((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (d x)).wedgeMul
+        ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x)))
+  have hs₀ : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1 + (0 + 1))]→L[ℝ] ℂ) ν w :=
+    WithHermitianGram.aestronglyMeasurableSection_wedgeMul hd
+      (f.val.aestronglyMeasurableSection.mono_ac (absolutelyContinuous_weightedRestrict hψ₂))
+  have hs := hs₀.mono_ac (weightedRestrict_absolutelyContinuous (ψ := ψ₃))
+  -- Its norm is square integrable for the weight `ψ₃`, by the bound on `∂̄η` and the bound
+  -- `|∂̄η ∧ f| ≤ |∂̄η| |f|`.
+  have hmem : MemLp (fun x ↦ ‖w x‖) 2
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
+    memLp_two_weightedRestrict_of_norm_le_mul (a := fun x ↦ ‖d x‖) hψ₂ hψ₃
+      hs₀.aestronglyMeasurable_norm f.val.memLp_norm
+      (ae_of_all _ fun x ↦ by
+        rw [norm_norm, norm_norm]
+        simpa only [ContinuousLinearEquiv.apply_symm_apply] using
+          WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le x
+            ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (d x))
+            ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x)))
+      ((ae_restrict_mem hΩ.measurableSet).mono hC)
+  have hG := TauCeti.LpSection.coeFn_mk (𝕜 := ℂ) (p := 2) hs hmem
+  refine ⟨⟨TauCeti.LpSection.mk _ hs hmem, ?_⟩, ?_⟩
+  · rw [ComplexL2Form.mem_ofType_iff]
+    filter_upwards [hG, weightedRestrict_absolutelyContinuous.ae_le
+      ((ae_weightedRestrict_iff hψ₂).1 (ComplexL2Form.mem_ofType_iff.1 f.property))] with x hx hfx
+    rw [hx, ContinuousLinearEquiv.symm_apply_apply, ContinuousLinearEquiv.symm_apply_apply]
+    exact (SmoothAlmostComplexStructure.isOfType_dbarRoughForm
+      (SmoothAlmostComplexStructure.ofComplexManifold E M) η x).wedgeMul hfx
+  · filter_upwards [hG] with x hx
+    rw [hx, ContinuousLinearEquiv.symm_apply_apply, ContinuousLinearEquiv.symm_apply_apply,
+      RoughForm.wedgeWith_apply', ContinuousAlternatingMap.wedgeMul_def]
+
+/-- The pair of the class `g` of `η f` and the class with representative `η ∂̄f + ∂̄η ∧ f` lies
+in the graph of the weak `∂̄` on `(0,1)`-forms: the common step of
+`mem_domain_weakDbarOne_of_ae_eq_smul` and `weakDbarOne_apply_of_ae_eq_smul`. -/
+private theorem exists_mem_graph_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
+    (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
+    (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
+        Real.exp (-ψ₃ x) ≤ C * Real.exp (-ψ₂ x))
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hf : f ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain)
+    {g : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hg : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      g.val x = η x • f.val x) :
+    ∃ G : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃),
+      (g, G) ∈ (weakDbarOne E Ω ψ₂ ψ₃).graph ∧
+      ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
+        (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm (G.val x) =
+          η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+              ((weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hf⟩).val x) +
+            RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
+              ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η)
+              (fun p ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) p).symm
+                (f.val p)) x := by
+  set h := weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hf⟩
+  -- The weak equation for `η f`, from the one for `f`.
+  have hL := ((mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).1
+    ((weakDbarOne E Ω ψ₂ ψ₃).mem_graph ⟨f, hf⟩)).contMDiffOn_smul hΩ hη
+  -- The class of `η h`.
+  have hΩae : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃, x ∈ Ω :=
+    weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ.measurableSet)
+  have hηm : AEStronglyMeasurable η (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
+    (hη.continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
+      weightedRestrict_absolutelyContinuous
+  obtain ⟨G₁, h₁⟩ := ComplexL2Form.exists_ofType_ae_eq_smul h hηm
+    (hΩae.mono fun x hx ↦ hB x hx)
+  -- The class of the error term `∂̄η ∧ f`, and the sum.
+  obtain ⟨F, hF⟩ := exists_ofType_ae_eq_wedgeWith_dbarRoughForm hΩ hψ₂ hψ₃ hη hC f
+  have hG : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm ((G₁ + F).val x) =
+        η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm (h.val x) +
+          RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
+            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η)
+            (fun p ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) p).symm
+              (f.val p)) x := by
+    filter_upwards [TauCeti.LpSection.coeFn_add G₁.val F.val, h₁, hF] with x hadd hx hFx
+    rw [Submodule.coe_add, hadd, map_add, hx, hFx, map_smul]
+  have hH : HasWeakDbarOneOn Ω
+      (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (g.val x))
+      (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+        ((G₁ + F).val x)) := by
+    refine hL.congr_ae hΩ ?_ ?_
+    · filter_upwards [(ae_weightedRestrict_iff hψ₂).1 hg] with x hx
+      rw [hx, map_smul]
+    · filter_upwards [(ae_weightedRestrict_iff hψ₃).1 hG] with x hx
+      rw [hx, Pi.add_apply]
+  exact ⟨_, (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2 hH, hG⟩
+
+/-- **The domain of the weak `∂̄` on `(0,1)`-forms is stable under smooth cut-offs.** Let `Ω`
+be open, `ψ₂`, `ψ₃` weights almost everywhere measurable on `Ω`, and `η : M → ℂ` smooth on
+`Ω`, with `|η| ≤ B` and `|∂̄η|² e^{-ψ₃} ≤ C e^{-ψ₂}` on `Ω` for the Hermitian Gram norm. If `f`
+is in the domain of the weak `∂̄` from `(0,1)`-forms of weight `ψ₂` to `(0,2)`-forms of weight
+`ψ₃`, then so is the class `g` of `η f`. -/
+theorem mem_domain_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
+    (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
+    (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
+        Real.exp (-ψ₃ x) ≤ C * Real.exp (-ψ₂ x))
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hf : f ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain)
+    {g : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hg : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      g.val x = η x • f.val x) :
+    g ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain :=
+  have ⟨_, hG, _⟩ := exists_mem_graph_weakDbarOne_of_ae_eq_smul hΩ hψ₂ hψ₃ hη hB hC hf hg
+  LinearPMap.mem_domain_of_mem_graph hG
+
+/-- **The Leibniz rule for the weak `∂̄` operator on `(0,1)`-forms.** Under the hypotheses of
+`mem_domain_weakDbarOne_of_ae_eq_smul`, the weak `∂̄` of the class `g` of `η f` is
+`η ∂̄f + ∂̄η ∧ f`: at almost every point, its value is `η` times that of `∂̄f`, plus the wedge,
+for the multiplication of `ℂ`, of the classical `∂̄η` with the value of `f`. -/
+theorem weakDbarOne_apply_of_ae_eq_smul (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
+    (hψ₃ : AEMeasurable ψ₃ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
+    (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
+    (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
+        Real.exp (-ψ₃ x) ≤ C * Real.exp (-ψ₂ x))
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hf : f ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain)
+    {g : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hg : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      g.val x = η x • f.val x)
+    (hg' : g ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain) :
+    ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+          ((weakDbarOne E Ω ψ₂ ψ₃ ⟨g, hg'⟩).val x) =
+        η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
+            ((weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hf⟩).val x) +
+          RoughForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ)
+            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η)
+            (fun p ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) p).symm
+              (f.val p)) x := by
+  obtain ⟨G, hG, hGae⟩ := exists_mem_graph_weakDbarOne_of_ae_eq_smul hΩ hψ₂ hψ₃ hη hB hC hf hg
+  rw [← (LinearPMap.image_iff hg').2 hG]
   exact hGae
 
 end Operators

@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
+import TauCeti.Topology.FiberBundle.Countable
 
 /-!
 # Square-integrable complex-valued differential forms
@@ -73,6 +74,8 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
   measurable on the chart image of `Ω`. It is the coordinate of the class in a trivialization of
   the atlas, and Haar measure on the chart image, carried to `M`, has at least the null sets of
   the volume (`TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`).
+* `SymplecticGeometry.WithHermitianGram.aestronglyMeasurableSection_wedgeMul`: the pointwise
+  wedge of two measurable sections of complex-valued forms is measurable.
 
 ## References
 
@@ -118,6 +121,41 @@ theorem coeFn_zero : ∀ᵐ x ∂μ, (0 : ComplexL2Form I M k μ) x = 0 :=
   TauCeti.LpSection.coeFn_zero
 
 end ComplexL2Form
+
+namespace WithHermitianGram
+
+/-- The wedge `α ∧ β` of two complex-valued forms, for the multiplication of `ℂ`, taken pointwise
+in the fibres carrying the Hermitian Gram product, is an almost everywhere strongly measurable
+section when `α` and `β` are. -/
+theorem aestronglyMeasurableSection_wedgeMul {l : ℕ} {μ : Measure M}
+    {α : ∀ x, WithHermitianGram I M k x} {β : ∀ x, WithHermitianGram I M l x}
+    (hα : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin k]→L[ℝ] ℂ) μ α)
+    (hβ : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin l]→L[ℝ] ℂ) μ β) :
+    TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (k + l)]→L[ℝ] ℂ) μ fun x ↦
+      toWithHermitianGram I M (k + l) x
+        (((toWithHermitianGram I M k x).symm (α x)).wedgeMul
+          ((toWithHermitianGram I M l x).symm (β x))) := by
+  cases isEmpty_or_nonempty M
+  · exact .of_isEmpty _
+  obtain ⟨p, hp⟩ := TauCeti.FiberBundle.exists_iUnion_baseSet_trivializationAt_eq_univ
+    (E [⋀^Fin (k + l)]→L[ℝ] ℂ) (WithHermitianGram I M (k + l)) (B := M)
+  refine (TauCeti.aestronglyMeasurableSection_iff_of_iUnion_baseSet_eq_univ _ hp).2 fun n ↦ ?_
+  have ha := hα.aestronglyMeasurable_coord
+    (trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) (p n))
+  have hb := hβ.aestronglyMeasurable_coord
+    (trivializationAt (E [⋀^Fin l]→L[ℝ] ℂ) (WithHermitianGram I M l) (p n))
+  simp only [trivializationAt_baseSet] at ha hb ⊢
+  -- In the trivialization at `p n`, the coordinates of `α ∧ β` are the wedge of those of `α`
+  -- and of `β`, and the wedge is a continuous bilinear map.
+  refine ((ContinuousAlternatingMap.pairedWedgeCLM
+    (ContinuousLinearMap.mul ℝ ℂ)).aestronglyMeasurable_comp₂ ha hb).congr (ae_of_all _ fun x ↦ ?_)
+  dsimp only
+  rw [trivializationAt_apply_snd, trivializationAt_apply_snd, trivializationAt_apply_snd,
+    ContinuousLinearEquiv.symm_apply_apply, ContinuousAlternatingMap.pairedWedgeCLM_apply,
+    ContinuousAlternatingMap.wedgeMul_def,
+    ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap]
+
+end WithHermitianGram
 
 end L2
 

@@ -25,6 +25,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Su
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Measure.WithDensity
 import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
+import TauCeti.MeasureTheory.Function.LpSection.LpSMul
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -161,7 +162,11 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 * `SymplecticGeometry.ae_weightedRestrict_iff`: almost everywhere for the weighted measure is
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
-  integrals over `Ω` against `exp (-ψ) • μ`.
+  integrals over `Ω` against `exp (-ψ) • μ`; `SymplecticGeometry.integrable_weightedRestrict_iff`
+  is the same for integrability.
+* `SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
+  `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
+  `s` for the weight `ψ'`.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
   `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of `Ω` have
   finite weighted measure, so continuous functions with compact support in `Ω` are in `Lᵖ`.
@@ -262,6 +267,40 @@ theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpac
   rw [weightedRestrict_def]
   exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
     (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
+
+/-- For `ψ` almost everywhere measurable on `Ω`, a function `g` is integrable for the weighted
+measure exactly when `exp (-ψ) • g` is integrable over `Ω`. -/
+theorem integrable_weightedRestrict_iff {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) {g : M → G} :
+    Integrable g (weightedRestrict μ Ω ψ) ↔
+      Integrable (fun x ↦ Real.exp (-ψ x) • g x) (μ.restrict Ω) := by
+  rw [weightedRestrict_def]
+  exact TauCeti.MeasureTheory.integrable_withDensity_ofReal_iff (by fun_prop)
+    (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
+
+/-- **Change of weight.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω`, and `s`, `t`
+functions with `‖s‖ ≤ a ‖t‖` and `a² exp (-ψ') ≤ C exp (-ψ)` at almost every point of `Ω`. If `t`
+is square integrable for the weight `ψ` and `s` is almost everywhere strongly measurable on `Ω`,
+then `s` is square integrable for the weight `ψ'`. -/
+theorem memLp_two_weightedRestrict_of_norm_le_mul {F G : Type*} [NormedAddCommGroup F]
+    [NormedAddCommGroup G] {ψ' : M → ℝ} (hψ : AEMeasurable ψ (μ.restrict Ω))
+    (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {s : M → F} {t : M → G} {a : M → ℝ} {C : ℝ}
+    (hs : AEStronglyMeasurable s (μ.restrict Ω)) (ht : MemLp t 2 (weightedRestrict μ Ω ψ))
+    (hst : ∀ᵐ x ∂μ.restrict Ω, ‖s x‖ ≤ a x * ‖t x‖)
+    (ha : ∀ᵐ x ∂μ.restrict Ω, a x ^ 2 * Real.exp (-ψ' x) ≤ C * Real.exp (-ψ x)) :
+    MemLp s 2 (weightedRestrict μ Ω ψ') := by
+  have ht2 := (integrable_weightedRestrict_iff hψ).1
+    ((memLp_two_iff_integrable_sq_norm ht.aestronglyMeasurable).1 ht)
+  rw [memLp_two_iff_integrable_sq_norm (hs.mono_ac weightedRestrict_absolutelyContinuous),
+    integrable_weightedRestrict_iff hψ']
+  refine (ht2.const_mul C).mono' (hψ'.neg.exp.aestronglyMeasurable.smul (hs.norm.pow 2)) ?_
+  filter_upwards [hst, ha] with x h₁ h₂
+  rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_pow, norm_norm, smul_eq_mul]
+  calc Real.exp (-ψ' x) * ‖s x‖ ^ 2
+      ≤ Real.exp (-ψ' x) * (a x * ‖t x‖) ^ 2 := by gcongr
+    _ = ‖t x‖ ^ 2 * (a x ^ 2 * Real.exp (-ψ' x)) := by ring
+    _ ≤ ‖t x‖ ^ 2 * (C * Real.exp (-ψ x)) := by gcongr
+    _ = C * (Real.exp (-ψ x) * ‖t x‖ ^ 2) := by ring
 
 /-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
 is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
@@ -406,6 +445,23 @@ theorem ofType_eq_zero_of_ae {ν : Measure M} (hμν : μ ≪ ν) {f : ofType J 
   rw [Submodule.coe_zero, h₃]
   exact (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm.injective
     (h₁.trans (h₂.trans (map_zero _).symm))
+
+/-- The product of a square-integrable form of type `(p,q)` for `μ` with a complex function that
+is almost everywhere strongly measurable and bounded `μ`-almost everywhere is again a
+square-integrable form of type `(p,q)` for `μ`. -/
+theorem exists_ofType_ae_eq_smul (f : ofType J p q μ) {η : M → ℂ} (hη : AEStronglyMeasurable η μ)
+    {B : ℝ} (hB : ∀ᵐ x ∂μ, ‖η x‖ ≤ B) :
+    ∃ g : ofType J p q μ, ∀ᵐ x ∂μ, g.val x = η x • f.val x := by
+  have hη' := memLp_top_of_bound hη B hB
+  have h₁ : ∀ᵐ x ∂μ, (hη'.toLp η • f.val) x = η x • f.val x := by
+    filter_upwards [TauCeti.LpSection.coeFn_lpSMul (hη'.toLp η) f.val, hη'.coeFn_toLp]
+      with x hx hηx
+    rw [hx, hηx]
+  refine ⟨⟨_, ?_⟩, h₁⟩
+  rw [mem_ofType_iff]
+  filter_upwards [h₁, mem_ofType_iff.1 f.property] with x hx hfx
+  rw [hx, map_smul]
+  exact hfx.smul (η x)
 
 variable {k : ℕ} {K : Set M}
 
