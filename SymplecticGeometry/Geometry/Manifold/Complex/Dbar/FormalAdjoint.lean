@@ -137,9 +137,9 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_smul`: `ϑ_ψ (c • f) = c • ϑ_ψ f` for
   every complex scalar `c`.
-* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction`: the
-  identity for the `1`-form of Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of
-  any function `u : M → ℂ`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarRoughForm`: the
+  identity for the rough `1`-form `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm` of any
+  function `u : M → ℂ`.
 * `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_delBar`: the same for `∂̄` of
   a smooth `0`-form, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`, which is the `∂̄`
   of `Geometry/Manifold/Complex/Dbar/Weak.lean`.
@@ -153,10 +153,10 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
   each open set on which `ψ` is smooth.
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun`: `ϑ_ψ f` is smooth when
   `ψ` is smooth on an open set containing the support of `f`.
-* `setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`, in the namespace
+* `setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: the identity on an open set `Ω`, for a weight `ψ` and a
   function `u` smooth only on `Ω`.
-* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_eq_conj`:
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarRoughForm_eq_conj`:
   `⟪∂̄u, f⟫ = conj (du(A) + i du(B))` pointwise, for the fields `A` and `B` of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_of_val_eq_smul`: the Leibniz rule
   `ϑ_ψ (h f) = h ϑ_ψ f - ⟪∂̄h, f⟫` for `h` differentiable on an open set containing the support
@@ -165,15 +165,15 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
   at most `|∂̄h| |f|`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul`: hence
   `|ϑ_ψ (h f)|² ≤ 2 (h² |ϑ_ψ f|² + (B |f|)²)` where `|∂̄h| ≤ B`.
-* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_ofReal`:
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarRoughForm_ofReal`:
   `⟪∂̄h, f⟫ = dh(A) - i dh(B)` pointwise, for a real function `h`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_weight_apply`: changing the
   weight `ψ` to `ψ - s` subtracts `ds(A) - i ds(B)` from `ϑ_ψ f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_of_val_eq_exp_smul`: the weight
   shift `ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)`.
-* `TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarFunction_ofReal_le`:
+* `TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarRoughForm_ofReal_le`:
   `|∂̄h| ≤ (1 + ‖J‖) / 2 · ‖dh‖` pointwise, for a real function `h`.
-* `exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact`, in the namespace
+* `exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: on a compact set, `|∂̄h| ≤ K ‖dh‖` with `K`
   independent of `h`.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_val_of_val_eq_smul`: the Leibniz rule
@@ -222,7 +222,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 pairing of `∂̄u` at `x` with a `1`-form `f` at `x` is `conj (du(A) + i du(B))`, for the tangent
 vectors `A = (X + J Y) / 2` and `B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the
 real and imaginary parts of `f`. -/
-theorem complexAlternatingFormInner_dbarFunction (u : M → ℂ) (x : M)
+theorem complexAlternatingFormInner_dbarRoughForm (u : M → ℂ) (x : M)
     (f : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℂ) :
     let X := (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
       (ContinuousAlternatingMap.toDual (reCLM.compContinuousAlternatingMap f))
@@ -254,7 +254,7 @@ theorem complexAlternatingFormInner_delBar (α : SmoothForm I M ℂ 0) (x : M)
       conj (mvfderiv I (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (X + J x Y)) +
         Complex.I * mvfderiv I (fun y ↦ α.val y 0) x ((2⁻¹ : ℝ) • (J x X - Y))) := by
   intro X Y
-  rw [← complexAlternatingFormInner_dbarFunction, dbarRoughForm_eq_delBar]
+  rw [← complexAlternatingFormInner_dbarRoughForm, dbarRoughForm_eq_delBar]
 
 end TauCeti.SmoothAlmostComplexStructure
 
@@ -522,13 +522,13 @@ theorem contMDiff_dbarFormalAdjointFun {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M �
 /-- The Hermitian pairing of `∂̄u` with a smooth complex `1`-form `f` at `x` is
 `conj (du(A) + i du(B))`, for the fields `A = J.dbarAdjointFieldRe f` and
 `B = J.dbarAdjointFieldIm f`. -/
-theorem complexAlternatingFormInner_dbarFunction_eq_conj (u : M → ℂ)
+theorem complexAlternatingFormInner_dbarRoughForm_eq_conj (u : M → ℂ)
     (f : SmoothForm I M ℂ 1) (x : M) :
     complexAlternatingFormInner (TangentSpace I x) 1
         (J.dbarRoughForm u x) (f.val x) =
       conj (mvfderiv I u x (J.dbarAdjointFieldRe f x) +
         Complex.I * mvfderiv I u x (J.dbarAdjointFieldIm f x)) := by
-  rw [complexAlternatingFormInner_dbarFunction, dbarAdjointFieldRe_apply,
+  rw [complexAlternatingFormInner_dbarRoughForm, dbarAdjointFieldRe_apply,
     dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply]
 
 /-- If `g = c f` at `x` for a real number `c`, then `A` of `g` is `c` times `A` of `f` at
@@ -554,13 +554,13 @@ theorem dbarAdjointFieldIm_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M 
 /-- For a real function `h`, the Hermitian pairing of `∂̄h` with a smooth complex `1`-form `f`
 at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
 `B = J.dbarAdjointFieldIm f`. -/
-theorem complexAlternatingFormInner_dbarFunction_ofReal (h : M → ℝ) (x : M)
+theorem complexAlternatingFormInner_dbarRoughForm_ofReal (h : M → ℝ) (x : M)
     (f : SmoothForm I M ℂ 1) :
     complexAlternatingFormInner (TangentSpace I x) 1
         (J.dbarRoughForm (fun y ↦ (h y : ℂ)) x) (f.val x) =
       (mvfderiv I h x (J.dbarAdjointFieldRe f x) : ℂ) -
         Complex.I * mvfderiv I h x (J.dbarAdjointFieldIm f x) := by
-  rw [complexAlternatingFormInner_dbarFunction_eq_conj, mvfderiv_ofReal_comp_apply,
+  rw [complexAlternatingFormInner_dbarRoughForm_eq_conj, mvfderiv_ofReal_comp_apply,
     mvfderiv_ofReal_comp_apply]
   simp only [map_add, map_mul, conj_ofReal, conj_I]
   ring
@@ -584,7 +584,7 @@ theorem dbarFormalAdjointFun_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ :
     have hB : (⇑(J.dbarAdjointFieldIm g) : (y : M) → TangentSpace I y) =
         h • ⇑(J.dbarAdjointFieldIm f) :=
       funext fun y ↦ J.dbarAdjointFieldIm_apply_of_val_eq_smul (hg y)
-    rw [J.complexAlternatingFormInner_dbarFunction_ofReal h x f, dbarFormalAdjointFun_def,
+    rw [J.complexAlternatingFormInner_dbarRoughForm_ofReal h x f, dbarFormalAdjointFun_def,
       dbarFormalAdjointFun_def, hA, hB,
       divergence_smul_function I h _ x hhx
         ((J.dbarAdjointFieldRe f).contMDiff.mdifferentiableAt (by simp)),
@@ -630,7 +630,7 @@ theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen �
   · have hsx : MDifferentiableAt I 𝓘(ℝ) s x := hs.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     have hψx : MDifferentiableAt I 𝓘(ℝ) ψ x := hψ.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     rw [J.dbarFormalAdjointFun_sub_weight_apply hψx hsx f,
-      J.complexAlternatingFormInner_dbarFunction_ofReal _ x f, mvfderiv_exp hsx]
+      J.complexAlternatingFormInner_dbarRoughForm_ofReal _ x f, mvfderiv_exp hsx]
     have h1 : (Real.exp (-s x) : ℂ) * Real.exp (s x) = 1 := by
       rw [← ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, ofReal_one]
     simp only [smul_apply, smul_eq_mul]
@@ -682,7 +682,7 @@ theorem norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul (ψ : M → ℝ) {Ω : Se
 /-- For a real function `h`, the Hermitian Gram norm of `∂̄h` at `x` is at most
 `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are operator
 norms for the Riemannian metric. -/
-theorem norm_toWithHermitianGram_dbarFunction_ofReal_le (h : M → ℝ) (x : M) :
+theorem norm_toWithHermitianGram_dbarRoughForm_ofReal_le (h : M → ℝ) (x : M) :
     ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
         (J.dbarRoughForm (fun y ↦ (h y : ℂ)) x)‖ ≤
       (1 + ‖J.toEndomorphism x‖) / 2 * ‖mvfderiv I h x‖ := by
@@ -710,7 +710,7 @@ theorem norm_toWithHermitianGram_dbarFunction_ofReal_le (h : M → ℝ) (x : M) 
 /-- On a compact set `L`, the Hermitian Gram norm of `∂̄h` is at most a fixed multiple `K` of the
 norm of `dh` for the Riemannian metric, at every point of `L` and for every `h : M → ℝ`. The
 constant does not depend on `h`. -/
-theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L : Set M}
+theorem exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact {L : Set M}
     (hL : IsCompact L) :
     ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ h : M → ℝ,
       ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
@@ -718,7 +718,7 @@ theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L :
   obtain ⟨C, hCL⟩ := hL.exists_bound_of_continuousOn_bundle (b := id)
     J.toEndomorphism.contMDiff.continuous.continuousOn
   refine ⟨(1 + max C 0) / 2, by positivity, fun x hx h ↦ ?_⟩
-  refine (J.norm_toWithHermitianGram_dbarFunction_ofReal_le h x).trans ?_
+  refine (J.norm_toWithHermitianGram_dbarRoughForm_ofReal_le h x).trans ?_
   gcongr
   exact (hCL x hx).trans (le_max_left C 0)
 
@@ -831,7 +831,7 @@ theorem exists_norm_delBar_sub_smul_le_of_isCompact [T2Space M] {L : Set M} (hL 
               ((J.delBar g).val x - h x • (J.delBar f).val x)‖ ≤
             K * ‖mvfderiv I h x‖ *
               ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
-  obtain ⟨K, hK0, hK⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
+  obtain ⟨K, hK0, hK⟩ := J.exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact hL
   exact ⟨K, hK0, fun hΩ _ hh _ _ hfΩ hg x hx ↦ (J.norm_delBar_sub_smul_le hΩ hh hfΩ hg x).trans
     (mul_le_mul_of_nonneg_right (hK x hx _) (norm_nonneg _))⟩
 
@@ -845,7 +845,7 @@ theorem norm_dbarFormalAdjointFun_sub_weight_sub_le {ψ σ : M → ℝ} {x : M}
           (J.dbarRoughForm (fun y ↦ (σ y : ℂ)) x)‖ *
         ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
   rw [J.dbarFormalAdjointFun_sub_weight_apply hψ hσ f, sub_sub_cancel_left, norm_neg,
-    ← J.complexAlternatingFormInner_dbarFunction_ofReal σ x f]
+    ← J.complexAlternatingFormInner_dbarRoughForm_ofReal σ x f]
   exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
 
 /-- On a compact set `L`, changing the weight `ψ` to `ψ - σ` moves `ϑ_ψ f` by at most a fixed
@@ -859,7 +859,7 @@ theorem exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact {L : Set
       ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
         K * ‖mvfderiv I σ x‖ *
           ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
-  obtain ⟨K, hK, hKL⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
+  obtain ⟨K, hK, hKL⟩ := J.exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact hL
   exact ⟨K, hK, fun x hx ψ σ hψ hσ f ↦ (J.norm_dbarFormalAdjointFun_sub_weight_sub_le hψ hσ f).trans
     (mul_le_mul_of_nonneg_right (hKL x hx σ) (norm_nonneg _))⟩
 
@@ -898,7 +898,7 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
         conj (mvfderiv I u x (A x) + Complex.I * mvfderiv I u x (B x)) := by
     rw [← dbarRoughForm_eq_delBar]
     simp only [SmoothForm.ofFunction_apply_zero]
-    exact J.complexAlternatingFormInner_dbarFunction_eq_conj u f x
+    exact J.complexAlternatingFormInner_dbarRoughForm_eq_conj u f x
   have hdA := integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w A hA
   have hdB := (integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w B hB).const_mul
     Complex.I
@@ -944,10 +944,10 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
 boundary with a smooth almost complex structure `J` and a smooth Riemannian metric with volume
 `dV`, let `Ω` be open, `ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact
 support in `Ω`. Then for every `u : M → ℂ` smooth on `Ω`,
-`∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dV = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dV`, where `∂̄u` is Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction` and the pairing is the Hermitian one,
+`∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dV = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dV`, where `∂̄u` is the rough `1`-form
+`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm` and the pairing is the Hermitian one,
 conjugate-linear in `∂̄u`. -/
-theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp {Ω : Set M} (hΩ : IsOpen Ω)
+theorem setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp {Ω : Set M} (hΩ : IsOpen Ω)
     {ψ : M → ℝ} (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm I M ℂ 1}
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) {u : M → ℂ}

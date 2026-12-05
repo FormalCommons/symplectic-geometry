@@ -149,7 +149,7 @@ derivative in the chart (`dbarFunction_ofComplexManifold_apply_mfderivWithin_ext
   frame.
 * `SymplecticGeometry.unitaryCoframeCutoffForm_spec`: these facts, together with those on the
   coefficients `a` and on the dual frame over `U` and its closure, in one statement.
-* `SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`:
+* `SymplecticGeometry.complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm`:
   `⟪∂bar u, α⟫` in the cut-off frame and the chart.
 
 ## References
@@ -1074,7 +1074,7 @@ every function `u : M → ℂ` and every complex `1`-form `α` at `x` of type `(
 Gram product, conjugate linear in its first argument, of `∂bar u x` with `α` is
 `∑ j, conj (∂̄_{X j} (u ∘ φ.symm) z) * ⟪ω' j x, α⟫`, where `∂̄_{X j}` is the conjugate Wirtinger
 derivative in the direction `X j`. -/
-theorem complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm {z : E}
+theorem complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (u : M → ℂ)
     {α : TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z) [⋀^Fin 1]→L[ℝ] ℂ}
     (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism

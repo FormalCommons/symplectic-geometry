@@ -41,7 +41,7 @@ by `N + 1`. On the right, `|ϑ_ψ (θⱼ f)|² ≤ 2 (θⱼ² |ϑ_ψ f|² + (B |
 `|∂̄(θⱼ f)|² ≤ 2 (θⱼ² |∂̄f|² + (B |f|)²)` where `|∂̄θⱼ| ≤ B`
 (`TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul` and
 `TauCeti.SmoothAlmostComplexStructure.norm_delBar_sq_le_of_val_eq_smul`), with `B` a multiple of
-a bound on `‖dθⱼ‖` (`exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact`), and
+a bound on `‖dθⱼ‖` (`exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact`), and
 these errors go into `A`.
 
 * `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`:
@@ -325,7 +325,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
     (Finset.single_le_sum (fun i _ ↦ hθ0 i x) hj).trans (hθ1 x)
   choose D _ hθD using fun j ↦ (hθc j).exists_pos_bound_norm_mvfderiv
     ((θ j).contMDiff.of_le (by simp))
-  obtain ⟨K, hK, hθK⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
+  obtain ⟨K, hK, hθK⟩ := J.exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact hL
   -- The constants: `a₀ ≤ aⱼ` for every `j`.
   set a₀ := (∑ j ∈ s, (a j)⁻¹ + 1)⁻¹
   have hsa : 0 ≤ ∑ j ∈ s, (a j)⁻¹ := Finset.sum_nonneg fun j _ ↦ (inv_pos.2 (ha j)).le

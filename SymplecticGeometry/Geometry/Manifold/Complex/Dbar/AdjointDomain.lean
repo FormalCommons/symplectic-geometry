@@ -50,10 +50,10 @@ For a smooth `θ` supported in `φ '' (U ∩ Ω)`, the conjugated identity of th
 over `φ '' (U ∩ Ω)`, where `κ` is the Riemannian Jacobian of `φ.symm`,
 `Fⱼ z = ⟪ω j, F⟫ (φ.symm z)` and `∂̄_v` is the conjugate Wirtinger derivative in the direction
 `v`. Its proof expands `⟪∂̄g, F⟫` in the coframe on `M`
-(`SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`),
+(`SymplecticGeometry.complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm`),
 at almost every point of `Ω`, where `F` has type `(0,1)`, before the change of variables
 `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`, as
-`SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt`
+`SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp_eq_extChartAt`
 does for smooth forms. So, in the sense of distributions on `φ '' (U ∩ Ω)`, the function
 `κ e^{-ψ₁ ∘ φ.symm} (T† F ∘ φ.symm)` is a first-order operator, with the vector fields `X j` as
 coefficients, applied to the functions `κ e^{-ψ₂ ∘ φ.symm} Fⱼ`.
@@ -298,7 +298,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
       have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target :=
         image_closure_unitaryCoframeDomain_subset_target p (image_mono subset_closure hz)
       rw [(extChartAt 𝓘(ℝ, E) p).right_inv hzt,
-        complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p hz g hy,
+        complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm b p hz g hy,
         hcw hzt]
     · rw [indicator_of_notMem hyU,
         SmoothAlmostComplexStructure.dbarRoughForm_of_notMem_tsupport _ fun h ↦ hyU (hgS h).1,

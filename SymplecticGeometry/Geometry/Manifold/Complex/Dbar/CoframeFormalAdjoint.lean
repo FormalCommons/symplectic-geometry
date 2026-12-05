@@ -32,7 +32,7 @@ basis of `E` indexed by a finite linear order `ι`, `p` a point, `φ` the extend
 
 This file reads in `φ` the two sides of the weighted formal adjoint identity
 `∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dμ = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dμ`
-(`setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp` in the namespace
+(`setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp` in the namespace
 `TauCeti.SmoothAlmostComplexStructure`)
 for a `1`-form `f` supported in `U`: each becomes an integral over `φ '' (U ∩ Ω)` for the Haar
 measure of `b'`, with density `κ`. On the left, `⟪∂̄u, f⟫` is moreover written in the frame as
@@ -44,7 +44,7 @@ Both readings are the library's change of variables
 vanish off the support of `f`; the second uses that `ϑ_ψ f` does
 (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero`). The frame expansion of the
 first integrand is
-`SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`.
+`SymplecticGeometry.complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm`.
 Neither reading needs `u` or `ψ` to be smooth.
 
 From the two readings, the file then computes `ϑ_ψ f` pointwise in the chart, for `ψ` smooth
@@ -65,7 +65,7 @@ target, which contains the compact set `φ '' closure U`.
 
 ## Main results
 
-* `SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt`:
+* `SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp_eq_extChartAt`:
   the reading in `φ` of `∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dμ`, in the unitary coframe.
 * `SymplecticGeometry.setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt`: the
   reading in `φ` of `∫_Ω conj u · ϑ_ψ f · e^{-ψ} dμ`.
@@ -142,7 +142,7 @@ Jacobian `κ` of `φ.symm` as density, of
 at `p`, `X j z = unitaryCoframeDualAt b p j z`, `∂̄_v` is the conjugate
 Wirtinger derivative in the direction `v`, and `Fⱼ z = ⟪ω j, f⟫ (φ.symm z)` for
 `ω j = unitaryCoframeCutoffForm b p j`. -/
-theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt {Ω : Set M}
+theorem setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp_eq_extChartAt {Ω : Set M}
     (hΩ : IsOpen Ω) (b' : Module.Basis ι' ℝ E) (ψ : M → ℝ) {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
     (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
     (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p) (u : M → ℂ) :
@@ -167,7 +167,7 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
     ((isOpen_unitaryCoframeDomain p).inter hΩ).measurableSet.image_extChartAt p
       (inter_subset_left.trans hsub)
   refine setIntegral_congr_fun hmeas fun z hz ↦ ?_
-  rw [complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p
+  rw [complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm b p
     (image_mono inter_subset_left hz) u ((SmoothForm.isOfType_iff_forall.1 hf).2 _)]
 
 /-- The holomorphic divergence of the `j`-th vector field `X j = unitaryCoframeDualAt b p j` of
@@ -326,10 +326,10 @@ private theorem integral_indicator_conj_mul_dbarFormalAdjointFun_mul_exp_eq {Ω 
   · have h0 : f.val (φ.symm y) = 0 := image_eq_zero_of_notMem_tsupport (hK0 hy)
     simp [F, h0]
   · have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
-      ).setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ
+      ).setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp hΩ hψ
       (hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain p (hfU.trans inter_subset_left))
       (hfU.trans inter_subset_right) hu.contMDiffOn
-    rw [setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt b p hΩ
+    rw [setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp_eq_extChartAt b p hΩ
         (Module.finBasis ℝ E) ψ hf (hfU.trans inter_subset_left) u,
       setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt p hΩ
         (Module.finBasis ℝ E) ψ (hfU.trans inter_subset_left) u, ← integral_indicator hDm,

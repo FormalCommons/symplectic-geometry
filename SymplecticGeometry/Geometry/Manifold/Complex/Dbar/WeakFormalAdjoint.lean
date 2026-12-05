@@ -29,8 +29,8 @@ This file shows that the identity
 
 `∫_Ω ⟪w, f⟫ e^{-ψ} dμ = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dμ`
 
-of
-`TauCeti.SmoothAlmostComplexStructure.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`,
+of `setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`,
 proved there for `w = ∂̄u` with `u` smooth on `Ω`, holds whenever `∂̄u = w` weakly on `Ω`
 (`SymplecticGeometry.HasWeakDbarOn`), and that both integrands are integrable on `Ω`.
 
@@ -248,7 +248,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
     (I := 𝓘(ℝ, E)) (c := x) (ofRealCLM.contDiff.comp hg₀) (hg₀c.comp_left ofReal_zero) hg₀t
   have h1 := hkey u₀ _ (hasWeakDbarOn_dbarFunction hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
   have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
-    ).setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ hf hfΩ'
+    ).setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp hΩ hψ hf hfΩ'
       hu₀.contMDiffOn
   have h3 : ∫ y in Ω, u₀ y * g y ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ z in D, u₀ (φ.symm z) * Φ z ∂b.addHaar := by
