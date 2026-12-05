@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.MeasureTheory.Function.L2Space
-import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.ChartPairing
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
@@ -415,10 +414,8 @@ theorem memLp_exp_sub_mul_dbarFormalAdjointFun (hΩ : IsOpen Ω) (hψ₁ : Conti
     ContinuousOn.continuous_of_tsupport_subset ((continuous_ofReal.comp_continuousOn
       (Real.continuous_exp.comp_continuousOn (hψ₁.sub hψ₂.continuousOn))).mul
         (J.contMDiff_dbarFormalAdjointFun hΩ hψ₂ hfΩ).continuous.continuousOn) hΩ (hts.trans hfΩ)
-  obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support (hf.mono' ((subset_tsupport _).trans hts))
-  exact memLp_of_norm_le_of_measure_support_ne_top hc.aestronglyMeasurable (ae_of_all _ hC)
-    (weightedRestrict_lt_top_of_isCompact hΩ hψ₁ hf hfΩ).ne
-    (fun _ hx ↦ image_eq_zero_of_notMem_tsupport (f := g) fun h ↦ hx (hts h)) 2
+  exact memLp_weightedRestrict_of_hasCompactSupport hΩ hψ₁ hc
+    (hf.mono' ((subset_tsupport _).trans hts)) (hts.trans hfΩ)
 
 variable [SecondCountableTopology M]
 
