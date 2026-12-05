@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.InnerProductSpace.AlternatingForm
+import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 
@@ -37,10 +38,12 @@ on nonzero forms (`SymplecticGeometry.re_complexAlternatingFormInner_self_pos`),
 not an instance, and can be installed on a copy of `V [⋀^Fin k]→L[ℝ] ℂ` without clashing with the
 operator norm of continuous alternating maps.
 
-The proof of `TauCeti.alternatingFormInner_one_eq_apply` adapts, to a single inner product space,
-the proofs of Tau Ceti's `TauCeti.SmoothForm.alternatingFormEquiv_rieszDual_degreeOneEquiv` and
-`TauCeti.SmoothForm.alternatingFormInner_eq_inner_rieszDual` for one-forms on a Riemannian
-manifold.
+`TauCeti.alternatingFormEquiv_ιMulti_toDual_symm` and `TauCeti.alternatingFormInner_one_eq_inner`
+adapt, to a single inner product space, Tau Ceti's
+`TauCeti.SmoothForm.alternatingFormEquiv_rieszDual_degreeOneEquiv` and
+`TauCeti.SmoothForm.alternatingFormInner_eq_inner_rieszDual` respectively, which are stated for
+one-forms on a Riemannian manifold. `TauCeti.alternatingFormInner_one_eq_apply` follows from the
+first of them.
 
 ## Main definitions
 
@@ -62,13 +65,14 @@ manifold.
 * `SymplecticGeometry.complexAlternatingFormInner_one_eq_conj`: hence, in degree one,
   `⟪ω, f⟫ = conj (ω X - i ω Y)` for the vectors `X` and `Y` metrically dual to the real and
   imaginary parts of `f`.
+* `TauCeti.alternatingFormEquiv_ιMulti_toDual_symm`,
+  `TauCeti.alternatingFormEquiv_ιMulti_two_toDual_symm`: a real `1`-form, and the wedge of two
+  of them, is the image under `TauCeti.alternatingFormEquiv` of the metrically dual vectors.
+* `TauCeti.alternatingFormInner_one_eq_inner`: in degree one, the Gram product of real forms is
+  the inner product of the metrically dual vectors.
 * `TauCeti.alternatingFormInner_wedge_wedge`: the Gram determinant
   `⟨a ∧ b, c ∧ d⟩ = ⟨a, c⟩ ⟨b, d⟩ - ⟨a, d⟩ ⟨b, c⟩` of wedges of real `1`-forms, read off from
   Tau Ceti's `exteriorPower.inner_ιMulti_two` through `TauCeti.alternatingFormEquiv`.
-* `Complex.reCLM_compContinuousAlternatingMap_wedgeMul`,
-  `Complex.imCLM_compContinuousAlternatingMap_wedgeMul`: the real and imaginary parts of the
-  wedge `ContinuousAlternatingMap.wedgeMul` of complex-valued forms, taken for the multiplication
-  of `ℂ`.
 * `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul`: the same Gram determinant
   for the Hermitian Gram product of wedges of complex `1`-forms, and
   `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal`: the wedges
@@ -78,6 +82,8 @@ manifold.
 
 * [P. Griffiths and J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
   Chapter 0, §6.
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
+  North-Holland, 1990, §5.2.
 -/
 
 public section
@@ -97,6 +103,18 @@ theorem alternatingFormEquiv_ιMulti_toDual_symm (β : V [⋀^Fin 1]→L[ℝ] �
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
   rw [alternatingFormEquiv_ιMulti_apply, Matrix.det_fin_one]
   simp [InnerProductSpace.toDual_symm_apply]
+
+/-- The wedge `β ∧ γ` of real `1`-forms is the `2`-form of the wedge of the vectors metrically
+dual to `β` and `γ`. -/
+theorem alternatingFormEquiv_ιMulti_two_toDual_symm (β γ : V [⋀^Fin 1]→L[ℝ] ℝ) :
+    alternatingFormEquiv V 2 (exteriorPower.ιMulti ℝ 2
+        ![(InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β),
+          (InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual γ)]) =
+      β.wedge γ := by
+  rw [alternatingFormEquiv_ιMulti_pair, alternatingFormEquiv_ιMulti_toDual_symm]
+  congr 1
+  ext v
+  simp
 
 /-- In degree one, the Gram product of real `1`-forms `α` and `β` is the value of `α` on the
 vector metrically dual to `β`. -/
@@ -123,47 +141,11 @@ theorem alternatingFormInner_wedge_wedge (a b c d : V [⋀^Fin 1]→L[ℝ] ℝ) 
     alternatingFormInner V 2 (a.wedge b) (c.wedge d) =
       alternatingFormInner V 1 a c * alternatingFormInner V 1 b d -
         alternatingFormInner V 1 a d * alternatingFormInner V 1 b c := by
-  have hpair (β γ : V [⋀^Fin 1]→L[ℝ] ℝ) : β.wedge γ = alternatingFormEquiv V 2
-      (exteriorPower.ιMulti ℝ 2
-        ![(InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β),
-          (InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual γ)]) := by
-    rw [alternatingFormEquiv_ιMulti_pair, alternatingFormEquiv_ιMulti_toDual_symm]
-    congr 1
-    ext v
-    simp
-  rw [hpair, hpair, alternatingFormInner_alternatingFormEquiv, exteriorPower.inner_ιMulti_two]
+  rw [← alternatingFormEquiv_ιMulti_two_toDual_symm, ← alternatingFormEquiv_ιMulti_two_toDual_symm,
+    alternatingFormInner_alternatingFormEquiv, exteriorPower.inner_ιMulti_two]
   simp only [alternatingFormInner_one_eq_inner]
 
 end TauCeti
-
-namespace Complex
-
-variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] {k l : ℕ}
-
-/-- The real part of the wedge `α ∧ β` of complex-valued forms is `Re α ∧ Re β - Im α ∧ Im β`. -/
-theorem reCLM_compContinuousAlternatingMap_wedgeMul (α : E [⋀^Fin k]→L[ℝ] ℂ)
-    (β : E [⋀^Fin l]→L[ℝ] ℂ) :
-    reCLM.compContinuousAlternatingMap (α.wedgeMul β) =
-      (reCLM.compContinuousAlternatingMap α).wedge (reCLM.compContinuousAlternatingMap β) -
-        (imCLM.compContinuousAlternatingMap α).wedge (imCLM.compContinuousAlternatingMap β) := by
-  ext v
-  simp [ContinuousAlternatingMap.wedgeMul_def, ContinuousAlternatingMap.wedge_def,
-    ContinuousAlternatingMap.pairedWedge_apply, Finset.mul_sum, ← Finset.sum_sub_distrib,
-    Units.smul_def, ← mul_sub]
-
-/-- The imaginary part of the wedge `α ∧ β` of complex-valued forms is
-`Re α ∧ Im β + Im α ∧ Re β`. -/
-theorem imCLM_compContinuousAlternatingMap_wedgeMul (α : E [⋀^Fin k]→L[ℝ] ℂ)
-    (β : E [⋀^Fin l]→L[ℝ] ℂ) :
-    imCLM.compContinuousAlternatingMap (α.wedgeMul β) =
-      (reCLM.compContinuousAlternatingMap α).wedge (imCLM.compContinuousAlternatingMap β) +
-        (imCLM.compContinuousAlternatingMap α).wedge (reCLM.compContinuousAlternatingMap β) := by
-  ext v
-  simp [ContinuousAlternatingMap.wedgeMul_def, ContinuousAlternatingMap.wedge_def,
-    ContinuousAlternatingMap.pairedWedge_apply, Finset.mul_sum, ← Finset.sum_add_distrib,
-    Units.smul_def, ← mul_add]
-
-end Complex
 
 namespace SymplecticGeometry
 
