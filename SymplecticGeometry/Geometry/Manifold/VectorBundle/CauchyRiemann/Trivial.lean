@@ -33,7 +33,8 @@ so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑
   pointwise bound on its norm that follows.
 
 For a real function `h` read as a complex one, the differential is that of `h` with values read
-in `ℂ` (`mvfderiv_ofReal_comp_apply`, from Tau Ceti's `ContinuousLinearMap.mvfderiv_comp_apply`), so
+in `ℂ` (`mvfderiv_ofReal_comp_apply`, the manifold form of Tau Ceti's
+`TauCeti.fderiv_ofReal_comp_apply`, whose proof it adapts), so
 `∂̄h` sends `v` to `(dh(v) + i dh(j v)) / 2`. Its real and imaginary parts are `dh / 2` and
 `dh ∘ j / 2`:
 
@@ -160,18 +161,16 @@ theorem norm_dbarFunction_fun_sum_ofReal_smul_le {ι : Type*} {s : Finset ι} {�
 
 section OfReal
 
-variable {h : M → ℝ}
-
 /-- For a real function `h`, read as a complex function, `∂̄h` at `x`
 sends `v` to `(dh(v) + i dh(j v)) / 2`. -/
-theorem dbarFunction_ofReal_apply (v : TangentSpace I x) :
+theorem dbarFunction_ofReal_apply (h : M → ℝ) (x : M) (v : TangentSpace I x) :
     j.dbarFunction (fun y ↦ (h y : ℂ)) x v =
       (2⁻¹ : ℝ) • ((mvfderiv I h x v : ℂ) + Complex.I * mvfderiv I h x (j x v)) := by
   rw [dbarFunction_apply, mvfderiv_ofReal_comp_apply, mvfderiv_ofReal_comp_apply, smul_eq_mul]
 
 /-- For a real function `h`, read as a complex function, the real part of
 `∂̄h` at `x` is `dh / 2`. -/
-theorem reCLM_comp_dbarFunction_ofReal :
+theorem reCLM_comp_dbarFunction_ofReal (h : M → ℝ) (x : M) :
     Complex.reCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) = (2⁻¹ : ℝ) • mvfderiv I h x := by
   ext v
   simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply, Complex.reCLM_apply,
@@ -181,7 +180,7 @@ theorem reCLM_comp_dbarFunction_ofReal :
 
 /-- For a real function `h`, read as a complex function, the imaginary
 part of `∂̄h` at `x` is `dh ∘ j / 2`. -/
-theorem imCLM_comp_dbarFunction_ofReal :
+theorem imCLM_comp_dbarFunction_ofReal (h : M → ℝ) (x : M) :
     Complex.imCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) =
       (2⁻¹ : ℝ) • (mvfderiv I h x).comp (j.toEndomorphism x) := by
   ext v

@@ -462,7 +462,7 @@ theorem dbarAdjointFieldIm_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M 
 /-- For a real function `h`, the Hermitian pairing of `∂̄h` with a smooth complex `1`-form `f`
 at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
 `B = J.dbarAdjointFieldIm f`. -/
-theorem complexAlternatingFormInner_dbarFunction_ofReal {h : M → ℝ} {x : M}
+theorem complexAlternatingFormInner_dbarFunction_ofReal (h : M → ℝ) (x : M)
     (f : SmoothForm I M ℂ 1) :
     complexAlternatingFormInner (TangentSpace I x) 1
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
@@ -494,7 +494,7 @@ theorem dbarFormalAdjointFun_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ :
     have hB : (⇑(J.dbarAdjointFieldIm g) : (y : M) → TangentSpace I y) =
         h • ⇑(J.dbarAdjointFieldIm f) :=
       funext fun y ↦ J.dbarAdjointFieldIm_apply_of_val_eq_smul (hg y)
-    rw [J.complexAlternatingFormInner_dbarFunction_ofReal f, dbarFormalAdjointFun_def,
+    rw [J.complexAlternatingFormInner_dbarFunction_ofReal h x f, dbarFormalAdjointFun_def,
       dbarFormalAdjointFun_def, hA, hB,
       divergence_smul_function I h _ x hhx
         ((J.dbarAdjointFieldRe f).contMDiff.mdifferentiableAt (by simp)),
@@ -540,7 +540,7 @@ theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen �
   · have hsx : MDifferentiableAt I 𝓘(ℝ) s x := hs.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     have hψx : MDifferentiableAt I 𝓘(ℝ) ψ x := hψ.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     rw [J.dbarFormalAdjointFun_sub_weight_apply hψx hsx f,
-      J.complexAlternatingFormInner_dbarFunction_ofReal f, mvfderiv_exp hsx]
+      J.complexAlternatingFormInner_dbarFunction_ofReal _ x f, mvfderiv_exp hsx]
     have h1 : (Real.exp (-s x) : ℂ) * Real.exp (s x) = 1 := by
       rw [← ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, ofReal_one]
     simp only [smul_apply, smul_eq_mul]
@@ -574,7 +574,7 @@ theorem norm_dbarFormalAdjointFun_sub_mul_le (ψ : M → ℝ) {Ω : Set M} (hΩ 
 /-- For a real function `h`, the Hermitian Gram norm of `∂̄h` at `x` is at most
 `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are operator
 norms for the Riemannian metric. -/
-theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M} :
+theorem norm_toWithHermitianGram_dbarFunction_ofReal_le (h : M → ℝ) (x : M) :
     ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
           (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤
@@ -611,7 +611,7 @@ theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L :
   obtain ⟨C, hCL⟩ := hL.exists_bound_of_continuousOn_bundle (b := id)
     J.toEndomorphism.contMDiff.continuous.continuousOn
   refine ⟨(1 + max C 0) / 2, by positivity, fun x hx h ↦ ?_⟩
-  refine J.norm_toWithHermitianGram_dbarFunction_ofReal_le.trans ?_
+  refine (J.norm_toWithHermitianGram_dbarFunction_ofReal_le h x).trans ?_
   gcongr
   exact (hCL x hx).trans (le_max_left C 0)
 
