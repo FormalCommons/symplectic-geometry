@@ -368,6 +368,7 @@ theorem real_inner_eq (x : M) (u v : WithHermitianGram I M k x) :
         (imCLM.compContinuousAlternatingMap u) (imCLM.compContinuousAlternatingMap v) := by
   rw [real_inner_eq_re_inner ℂ, inner_eq]
   exact re_complexAlternatingFormInner _ _
+
 /-- The squared norm of a form in the copy is the squared norm, for the real Gram metric
 `TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
 theorem norm_toWithHermitianGram_sq (x : M) (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
@@ -497,13 +498,8 @@ instance instIsContMDiffRiemannianBundle :
         (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℝ)
           (E := fun z : M ↦ TangentSpace I z [⋀^Fin k]→L[ℝ] ℝ) y
           (L.compContinuousAlternatingMap (e.symm y c))) x := by
-    have h : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
-        (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) (E := WithHermitianGram I M k) y
-          (e.symm y c)) x := by
-      rw [contMDiffAt_section_iff]
-      refine (contMDiffAt_const (c := c)).congr_of_eventuallyEq ?_
-      filter_upwards [e.open_baseSet.mem_nhds hx] with y hy
-      exact congr(Prod.snd $(e.apply_mk_symm hy c))
+    have h := (TauCeti.Manifold.contMDiffOn_symm_baseSet (I := I) (e := e) (n := n) c).contMDiffAt
+      (e.open_baseSet.mem_nhds hx)
     exact (Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial
       (F₁ := E) (V := TangentSpace I) (ι := Fin k) L).contMDiffAt.comp x h
   rw [contMDiffAt_hom_bundle]
@@ -518,6 +514,7 @@ instance instIsContMDiffRiemannianBundle :
     ↓reduceIte]
   exact real_inner_eq (I := I) y _ _
 
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` within `s` at `x` is `C^n` within `s` at `x`. -/
 theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
@@ -528,8 +525,24 @@ theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
       (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) s x) :
     ContMDiffWithinAt I 𝓘(ℝ, ℂ) n
       (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s x := by
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n)
+    (F := E) (V := fun x : M ↦ TangentSpace I x)
   simpa only [inner_eq] using hα.inner_bundle_complex hβ
 
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
+`C^n` at `x` is `C^n` at `x`. -/
+theorem _root_.ContMDiffAt.complexAlternatingFormInner_bundle
+    {α β : ∀ x, WithHermitianGram I M k x} {x : M}
+    (hα : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (α y)) x)
+    (hβ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) x) :
+    ContMDiffAt I 𝓘(ℝ, ℂ) n
+      (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) x :=
+  ContMDiffWithinAt.complexAlternatingFormInner_bundle hα hβ
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` on `s` is `C^n` on `s`. -/
 theorem _root_.ContMDiffOn.complexAlternatingFormInner_bundle
@@ -542,6 +555,7 @@ theorem _root_.ContMDiffOn.complexAlternatingFormInner_bundle
       (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s :=
   fun x hx ↦ (hα x hx).complexAlternatingFormInner_bundle (hβ x hx)
 
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two `C^n` sections of the copy
 is `C^n`. -/
 theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
@@ -590,8 +604,8 @@ theorem closure_setOf_toWithHermitianGram_ne_zero (α : SmoothForm I M ℂ k) :
 complex-valued forms is `C^n`. -/
 theorem _root_.TauCeti.IsSmoothForm.contMDiff_complexAlternatingFormInner
     [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {n : WithTop ℕ∞}
-    [IsManifold I (n + 1) M] [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
+    {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
+    [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
     {α β : RoughForm I M ℂ k} (hα : IsSmoothForm I n α) (hβ : IsSmoothForm I n β) :
     ContMDiff I 𝓘(ℝ, ℂ) n
       (fun x ↦ complexAlternatingFormInner (TangentSpace I x) k (α x) (β x)) :=
