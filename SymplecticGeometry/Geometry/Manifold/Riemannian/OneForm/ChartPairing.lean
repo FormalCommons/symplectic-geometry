@@ -43,7 +43,7 @@ integrable on `Ω`.
 The steps:
 
 * In degree one, `conj ⟪w, f⟫ = w(X) - i w(Y)` for the sharps `X` and `Y` of the real and
-  imaginary parts of `f` (`TauCeti.complexAlternatingFormInner_one_eq_conj` and
+  imaginary parts of `f` (`SymplecticGeometry.complexAlternatingFormInner_one_eq_conj` and
   `TauCeti.SmoothForm.sharp_mapCoeff_apply`).
 * At a point of the chart target, the value of a `1`-form on a vector field is its reading in the
   chart on the coordinate field, expanded in the basis `b`
@@ -91,10 +91,11 @@ parts of `f`. -/
 theorem TauCeti.SmoothForm.conj_complexAlternatingFormInner_one_eq_sub
     (f : SmoothForm 𝓘(ℝ, E) M ℂ 1)
     (y : M) (η : TangentSpace 𝓘(ℝ, E) y [⋀^Fin 1]→L[ℝ] ℂ) :
-    conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 η (f.val y)) =
+    conj (SymplecticGeometry.complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 η (f.val y)) =
       η ![SmoothForm.sharp (SmoothForm.mapCoeff reCLM f) y] -
         I * η ![SmoothForm.sharp (SmoothForm.mapCoeff imCLM f) y] := by
-  rw [complexAlternatingFormInner_one_eq_conj, conj_conj, SmoothForm.sharp_mapCoeff_apply,
+  rw [SymplecticGeometry.complexAlternatingFormInner_one_eq_conj, conj_conj,
+    SmoothForm.sharp_mapCoeff_apply,
     SmoothForm.sharp_mapCoeff_apply]
 
 namespace SymplecticGeometry

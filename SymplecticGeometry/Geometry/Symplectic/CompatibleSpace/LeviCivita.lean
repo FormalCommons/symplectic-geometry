@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Kahler
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Bilinear
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
@@ -286,9 +287,7 @@ theorem alongCurve_leviCivitaConnection_compatibleSpace {γ : ℝ → 𝒥}
   -- The ambient reading of `W`, a curve in `V →L[ℝ] V`, and its derivative.
   set g : ℝ → V →L[ℝ] V := fun r ↦ dι[ω] (γ r) (W r) with hg
   have hgd' : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, V →L[ℝ] V) g t :=
-    ((ContMDiffAt.contMDiffAt_mvfderiv_apply
-      (p := TotalSpace.mk' ω.compatibleModel (γ t) (W t)) hf (m := 1)
-        (by norm_num)).mdifferentiableAt one_ne_zero).comp t hW
+    MDifferentiableAt.mvfderiv_apply hf le_rfl hW
   have hgd : HasDerivAt g (deriv g t) t :=
     (mdifferentiableAt_iff_differentiableAt.1 hgd').hasDerivAt
   -- The velocity of `γ`, read in `V →L[ℝ] V`.

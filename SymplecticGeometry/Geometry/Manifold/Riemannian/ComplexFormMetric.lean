@@ -23,7 +23,8 @@ Let `M` be a manifold with a continuous Riemannian metric. The complex-valued `k
 `TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ` form a complex vector bundle over `M`, with model fibre
 `E [⋀^Fin k]→L[ℝ] ℂ` (`SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap`).
 Its fibres carry the operator norm, while their natural metric is the Hermitian Gram product
-`TauCeti.complexAlternatingFormInner`, the Hermitian extension of the Gram product of real forms.
+`SymplecticGeometry.complexAlternatingFormInner`, the Hermitian extension of the Gram product of
+real forms.
 
 `SymplecticGeometry.WithHermitianGram I M k` is a copy of the fibres of this bundle with the same
 topology, addition, action of `ℂ` and bundle structure, on which the Hermitian Gram product is
@@ -209,15 +210,15 @@ variable (I M k) in
 /-- The Hermitian Gram product on the fibre of the copy over `x`, as an inner product space
 structure. -/
 abbrev innerProductCore (x : M) : InnerProductSpace.Core ℂ (WithHermitianGram I M k x) :=
-  (TauCeti.isSymm_complexAlternatingFormInner (TangentSpace I x) k).innerProductCore
-    fun _ hω ↦ TauCeti.re_complexAlternatingFormInner_self_pos hω
+  (isSymm_complexAlternatingFormInner (TangentSpace I x) k).innerProductCore
+    fun _ hω ↦ re_complexAlternatingFormInner_self_pos hω
 
 omit [IsManifold I 1 M] in
 /-- The inner product of `innerProductCore` is the Hermitian Gram product. -/
 theorem innerProductCore_inner (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
     (innerProductCore I M k x).inner (toWithHermitianGram I M k x ω)
         (toWithHermitianGram I M k x η) =
-      TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
+      complexAlternatingFormInner (TangentSpace I x) k ω η :=
   LinearMap.IsSymm.innerProductCore_inner _ _ ω η
 
 variable [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -231,7 +232,7 @@ theorem innerProductCore_inner_self (x : M) (ω : TangentSpace I x [⋀^Fin k]�
           (reCLM.compContinuousAlternatingMap ω) +
         (TauCeti.formMetric I M k).inner x (imCLM.compContinuousAlternatingMap ω)
           (imCLM.compContinuousAlternatingMap ω) : ℝ) : ℂ) := by
-  simp only [innerProductCore_inner, TauCeti.complexAlternatingFormInner_self,
+  simp only [innerProductCore_inner, complexAlternatingFormInner_self,
     TauCeti.formMetric_inner]
 
 /-- The Hermitian Gram product of a form with itself is continuous at `0` in the topology of the
@@ -304,20 +305,20 @@ instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M 
 @[simp]
 theorem inner_toWithHermitianGram (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
     ⟪toWithHermitianGram I M k x ω, toWithHermitianGram I M k x η⟫_ℂ =
-      TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
+      complexAlternatingFormInner (TangentSpace I x) k ω η :=
   innerProductCore_inner x ω η
 
 /-- **Cauchy–Schwarz for the Hermitian Gram product**: `|⟪ω, η⟫| ≤ |ω| |η|`, with the norms of
 the copy. -/
 theorem norm_complexAlternatingFormInner_le (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
-    ‖TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η‖ ≤
+    ‖complexAlternatingFormInner (TangentSpace I x) k ω η‖ ≤
       ‖toWithHermitianGram I M k x ω‖ * ‖toWithHermitianGram I M k x η‖ := by
   rw [← inner_toWithHermitianGram]
   exact norm_inner_le_norm _ _
 
 /-- The inner product of two elements of the copy is their Hermitian Gram product. -/
 theorem inner_eq (x : M) (u v : WithHermitianGram I M k x) :
-    ⟪u, v⟫_ℂ = TauCeti.complexAlternatingFormInner (TangentSpace I x) k u v := by
+    ⟪u, v⟫_ℂ = complexAlternatingFormInner (TangentSpace I x) k u v := by
   have h := inner_toWithHermitianGram x ((toWithHermitianGram I M k x).symm u)
     ((toWithHermitianGram I M k x).symm v)
   rwa [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,

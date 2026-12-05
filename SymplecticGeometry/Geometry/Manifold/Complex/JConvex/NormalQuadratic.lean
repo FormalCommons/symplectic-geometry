@@ -864,14 +864,13 @@ theorem exists_dCLiouvilleField_add_eq [FiniteDimensional ℂ E] [T2Space M] {ι
   have hQ : ContDiffOn ℝ ∞ Q U :=
     (contDiffOn_normalHessian R).comp (hV.prodMk hΓ) fun s hs ↦ hV0 s hs
   obtain ⟨g, hg, -, hgy⟩ := h.exists_contMDiff_eventually_criticalHessian_eq_bilin_snd
-    (Q := Q) (by simp) le_rfl hU (h.tangentialCoord_def _ ▸ hxU) hQ
+    (Q := Q) (by simp) le_rfl hU hxU hQ
     fun s _ a b ↦ normalHessian_comm _ _ _ a b
   set q : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := ⟨g, hg⟩
   have hqg : (q : M → ℝ) = g := ContMDiffMap.coeFn_mk _ _
   refine ⟨q, ?_⟩
   filter_upwards [hdata, hgy, hR] with y ⟨hyU, hVy, hnv, hΓy⟩ ⟨hg0, hdg, hHg⟩ hRy
   rw [← hqg] at hg0 hdg hHg
-  simp only [← h.normalMap_apply, ← h.tangentialCoord_def] at hHg
   have hdq : mvfderiv 𝓘(ℝ, E) q (ι y) = 0 := mvfderiv_eq_zero_iff.2 hdg
   have hpsh := hRy q hHg
   refine ⟨hg0, hdq, hpsh, dCLiouvilleField_eq_of_forall hpsh fun w ↦ ?_⟩
