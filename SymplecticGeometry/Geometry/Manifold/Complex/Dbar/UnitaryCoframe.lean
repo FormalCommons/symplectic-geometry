@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
+import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -728,14 +729,15 @@ theorem linearIndependent_unitaryCoframeDualAt {z : E} (hz : z ∈ (extChartAt �
     LinearIndependent ℂ fun j ↦ unitaryCoframeDualAt b p j z := by
   have hx : (extChartAt 𝓘(ℝ, E) p).symm z ∈ (chartAt E p).source := by
     simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
-  -- The vectors are the rows of the conjugate transpose of the inverse coefficient matrix,
-  -- carried to `E` by the basis `b`.
-  have hD := Matrix.isUnit_conjTranspose _ |>.2
-    (Matrix.isUnit_nonsing_inv_iff.2 (isUnit_unitaryCoframeCoeffAt b p hx))
-  convert (Matrix.linearIndependent_rows_of_isUnit hD).map' b.equivFun.symm.toLinearMap
-    b.equivFun.symm.ker using 1
-  ext j
-  simp [unitaryCoframeDualAt_def, unitaryCoframeDualCoeffAt_def, Module.Basis.equivFun_symm_apply]
+  -- In the basis `b`, the coordinate matrix of these vectors is the conjugate transpose of the
+  -- inverse of the coefficient matrix of the unitary frame, which is invertible.
+  refine b.linearIndependent_of_det_ne_zero
+    (A := Matrix.conjTranspose (Matrix.of fun j k ↦
+      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm z))⁻¹)
+    (fun j ↦ by simp only [unitaryCoframeDualAt_def, unitaryCoframeDualCoeffAt_def]) ?_
+  rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det, Matrix.isUnit_conjTranspose,
+    Matrix.isUnit_nonsing_inv_iff]
+  exact isUnit_unitaryCoframeCoeffAt b p hx
 
 end Complex
 
