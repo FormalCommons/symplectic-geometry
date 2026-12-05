@@ -23,8 +23,8 @@ Let `V` be a finite-dimensional complex normed space with an additive Haar measu
 `X = (X j)` be vector fields, as many as `finrank ℂ V`, that are `C²` on an open set `D` and
 linearly independent at each point of a compact set `K ⊆ D`. For a real `C²` weight `φ` and `C²`
 functions `fⱼ` supported in `K`, the weighted identity
-`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add` along `X` holds up to lower-order
-terms. This file bounds them in `L²(e^{-φ} μ)` by `‖f‖` times
+`SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`
+along `X` holds up to lower-order terms. This file bounds them in `L²(e^{-φ} μ)` by `‖f‖` times
 `‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖`, with a constant that depends only on `X` and `K`, which
 turns the identity into the inequality behind Hörmander's estimate for a varying frame.
 
@@ -35,8 +35,8 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
   `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent` of
   the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}` and
   `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
-* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`: there is
-  `C ≥ 0`, chosen before `φ` and `f`, with
+* `SymplecticGeometry.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`:
+  there is `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
     + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖)`.
   For fields that are `C²` on all of `V`, the identity writes the difference of the two integrals
@@ -46,8 +46,9 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
   that is `1` on `K` and supported in `D`, which makes them `C²` on `V`
   (`ContDiffOn.contDiff_smul_of_tsupport_subset`) and changes no integrand, since these only see
   the fields at points of `K` or vanish.
-* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero`: the inequality
-  for the frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²` on `D` whose
+* `SymplecticGeometry.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero`:
+  the inequality for the frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²`
+  on `D` whose
   matrix is invertible at each point of `K`.
 
 ## References
@@ -129,20 +130,13 @@ theorem exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependen
 
 end Pointwise
 
-end SymplecticGeometry
-
-namespace TauCeti
-
-open SymplecticGeometry
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-
 section Estimate
 
 variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
   [μ.IsAddHaarMeasure]
 
-/-- The case of `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`
+/-- The case of
+`SymplecticGeometry.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`
 in which the vector fields `X j` are `C²` on all of `V`. -/
 private theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiff {ι : Type*}
     [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V}
@@ -352,7 +346,8 @@ is `C ≥ 0`, chosen before the weight and the functions, such that
 `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
   + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
 for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`, in the
-notation of `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`. -/
+notation of
+`SymplecticGeometry.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`. -/
 theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι : Type*}
     [Fintype ι] [LinearOrder ι] (b : Module.Basis ι ℂ V) {a : ι → ι → V → ℂ} {X : ι → V → V}
     {D : Set V} (hD : IsOpen D) (ha : ∀ j k, ContDiffOn ℝ 2 (a j k) D)
@@ -387,6 +382,6 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι :
 
 end Estimate
 
-end TauCeti
+end SymplecticGeometry
 
 end
