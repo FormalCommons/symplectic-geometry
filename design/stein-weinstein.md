@@ -16779,9 +16779,9 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   the form `x ↦ exp (C * t * (1 - χ (f x))) • (λ (t * χ (f x))).val x`
   (`SmoothForm.funSMulₗ` of that function on the `sliceAlong` of
   `t • χ ∘ f`), with `collarForm_apply`; and
-  `collarField Λ f χ C t x`, the inverse flat map of
-  `mextDerivₗ _ 1 (collarForm Λ f χ C t)` at `x` applied to the form at
-  `x`, as in `moserField` with no cut-off, with `collarField_def`. The
+  `collarField Λ f χ C t`, the Liouville field
+  `(collarForm Λ f χ C t).liouvilleField` (`Liouville/OfPrimitive.lean`),
+  with `collarField_def`. The
   main statement, for `M` Hausdorff and
   `hW : IsWeinsteinStructure ω X f`:
 
