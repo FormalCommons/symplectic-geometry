@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.VectorField.Regularity
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Topology.ContinuousOn.CompactDomination
 
 /-!
@@ -89,8 +89,8 @@ The exterior derivative is computed by the Leibniz rule for the product with a f
 `d (λ ∘ σ) = Ω ∘ σ + dσ ∧ μ ∘ σ` for the slice along a function
 (`SymplecticGeometry.IsSmoothFamily.mextDeriv_sliceAlong_apply`). The bound on `C` holds as
 `df (Y s)` is positive on the collar and both `df (Y s)` and `df (Z s)` are continuous in
-`(s, x)` there (`SymplecticGeometry.contMDiffAt_moserField` and Tau Ceti's
-`ContMDiffAt.contMDiffAt_mvfderiv_apply`), so that their ratio is bounded on the compact
+`(s, x)` there (`SymplecticGeometry.contMDiffAt_moserField` and
+`ContMDiffAt.continuousAt_mvfderiv_apply`), so that their ratio is bounded on the compact
 `[0, 1] × {c' ≤ f ≤ c''}`. The statements are pointwise,
 with hypotheses on `χ (f x)` and `χ' (f x)` at the point only, so that they apply on any part of
 `M` where the path is known. The proof of `SymplecticGeometry.interior_collarField` follows that
@@ -403,9 +403,7 @@ theorem exists_forall_abs_mvfderiv_le_mul
       ContinuousAt (fun q : ℝ × M ↦ mvfderiv 𝓘(ℝ, E) f q.2 (moserField σ β 1 q.1 q.2)) p := by
     have h1 := contMDiffAt_moserField σ β (ρ := 1) (p₀ := p) contMDiffAt_const
       fun _ ↦ hnd _ hp.1 _ hp.2
-    have h2 := ContMDiffAt.contMDiffAt_mvfderiv_apply (m := 0)
-      (p := (⟨p.2, moserField σ β 1 p.1 p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) hf.contMDiffAt le_rfl
-    exact (h2.comp p (h1.of_le (by simp))).continuousAt
+    exact hf.contMDiffAt.continuousAt_mvfderiv_apply (h1.of_le (by simp)) le_rfl
   -- `df (Y s) > 0` on the collar, which holds no critical point.
   have hpos (p : ℝ × M) (hp : p ∈ S) :
       0 < mvfderiv 𝓘(ℝ, E) f p.2 (moserField σ (-Λ) 1 p.1 p.2) :=
