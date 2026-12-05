@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
@@ -28,9 +27,9 @@ of `(0,1)`-forms, and spans the `(0,1)`-forms.
 Write `ω j` for `unitaryCoframeAt b p j` and `a j k x` for its coefficients in the coordinate
 forms, `SymplecticGeometry.unitaryCoframeCoeffAt b p j k x`: the value of `ω j x` on the
 preimage under the differential of the chart of the basis vector `b k`, so that
-`ω j x = ∑ k, a j k x • dz̄ₖ x`. The matrix `a x` is invertible at every point of the source, with
-left inverse the matrix whose entry in row `k` and column `j` is the Hermitian product
-`⟪ω j x, dz̄ₖ x⟫`. For a smooth metric, `y ↦ a j k ((extChartAt p).symm y)` is smooth on the
+`ω j x = ∑ k, a j k x • dz̄ₖ x`. At every point of the source, the matrix whose entry in row `k`
+and column `j` is the Hermitian product `⟪ω j x, dz̄ₖ x⟫` is a left inverse of `a x`, so `a x` is
+invertible. For a smooth metric, `y ↦ a j k ((extChartAt p).symm y)` is smooth on the
 chart target: it is the coordinate expression of the smooth form `ω j` evaluated on the constant
 vector `b k` (Tau Ceti's `TauCeti.RoughForm.contDiffOn_inChartAt_of_contMDiffOn`).
 
@@ -54,6 +53,8 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
 * `SymplecticGeometry.eq_sum_inner_smul_unitaryCoframeAt`: every `(0,1)`-form `α` at a point `x`
   of the source is `∑ j, ⟪ω j x, α⟫ • ω j x`.
 * `SymplecticGeometry.unitaryCoframeAt_eq_sum_smul`: `ω j x = ∑ k, a j k x • dz̄ₖ x`.
+* `SymplecticGeometry.inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt`: the
+  matrix of the products `⟪ω j x, dz̄ₖ x⟫`, with `k` indexing rows, is a left inverse of `a x`.
 * `SymplecticGeometry.isUnit_unitaryCoframeCoeffAt`: the matrix `a x` is invertible.
 * `SymplecticGeometry.contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm`: the coefficients are
   smooth in the chart.
@@ -245,14 +246,14 @@ theorem unitaryCoframeAt_eq_sum_smul {x : M} (hx : x ∈ (chartAt E p).source) (
   simp only [unitaryCoframeCoeffAt_def]
   exact eq_sum_smul_conjCoordFormAt b p hx (isOfType_unitaryCoframeAt b p hx j)
 
-/-- On the source of the chart at `p`, the matrix of the coefficients of the unitary frame in the
-coordinate forms is invertible: its left inverse is the matrix of the Hermitian Gram products
-`⟪ω j x, dz̄ₖ x⟫`. -/
-theorem isUnit_unitaryCoframeCoeffAt {x : M} (hx : x ∈ (chartAt E p).source) :
-    IsUnit (Matrix.of fun j k ↦ unitaryCoframeCoeffAt b p j k x) := by
-  refine (Matrix.isUnit_iff_isUnit_det _).2 (Matrix.isUnit_det_of_left_inverse
-    (B := Matrix.of fun k j ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
-      (unitaryCoframeAt b p j x) (conjCoordFormAt b p k x)) ?_)
+/-- On the source of the chart at `p`, the matrix whose entry in row `k` and column `j` is the
+Hermitian Gram product `⟪ω j x, dz̄ₖ x⟫` is a left inverse of the matrix of the coefficients of
+the unitary frame `ω` in the coordinate forms. -/
+theorem inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt {x : M}
+    (hx : x ∈ (chartAt E p).source) :
+    (Matrix.of fun k j ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
+        (unitaryCoframeAt b p j x) (conjCoordFormAt b p k x)) *
+      Matrix.of (fun j k ↦ unitaryCoframeCoeffAt b p j k x) = 1 := by
   ext k l
   -- Expand `dz̄ₖ x` in the frame and evaluate on the preimage of `b l`.
   have h := congrArg (fun α ↦ α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
@@ -263,6 +264,12 @@ theorem isUnit_unitaryCoframeCoeffAt {x : M} (hx : x ∈ (chartAt E p).source) :
     ← unitaryCoframeCoeffAt_def, smul_eq_mul] at h
   rw [Matrix.mul_apply, Matrix.one_apply]
   simpa only [Matrix.of_apply] using h.symm
+
+/-- On the source of the chart at `p`, the matrix of the coefficients of the unitary frame in the
+coordinate forms is invertible. -/
+theorem isUnit_unitaryCoframeCoeffAt {x : M} (hx : x ∈ (chartAt E p).source) :
+    IsUnit (Matrix.of fun j k ↦ unitaryCoframeCoeffAt b p j k x) :=
+  .of_mul_eq_one_right _ (inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt b p hx)
 
 end Complex
 
