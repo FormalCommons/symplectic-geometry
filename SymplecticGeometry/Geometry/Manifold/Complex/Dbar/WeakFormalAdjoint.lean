@@ -261,7 +261,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
           simp only [g, map_mul, conj_conj, conj_ofReal, mul_assoc]
       _ = _ := by
           rw [← h2, ← integral_conj]
-          simp only [map_mul, conj_ofReal]
+          simp only [map_mul, conj_ofReal, SmoothAlmostComplexStructure.dbarRoughForm_def]
   rw [(integrableOn_mul_conj_dbarFormalAdjointFun_mul_exp_iff_and_eq_chart hΩ x hfΩ u₀).2] at h3
   have hΦi := (hΦc.continuousOn.locallyIntegrableOn (μ := b.addHaar) hDm
     ).integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c hg₀D
