@@ -81,6 +81,8 @@ every `(u, w)` in the graph; Mathlib's `LinearPMap.mem_adjoint_domain_of_exists`
 * `SymplecticGeometry.mem_domain_adjoint_weakDbar`, `SymplecticGeometry.adjoint_weakDbar_apply`:
   a smooth compactly supported `(0,1)`-form lies in the domain of the adjoint of the weak `∂̄`,
   which sends it to the class of `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`.
+* `SymplecticGeometry.norm_adjoint_weakDbar_sq`: the squared norm of that image is
+  `∫_Ω |ϑ_{ψ₂} f|² e^{ψ₁ - 2 ψ₂} dμ`.
 
 ## References
 
@@ -517,6 +519,39 @@ theorem adjoint_weakDbar_apply (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω
     inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner hΩ hψ₁ hψ₂ hf hfΩ hF
       ((weakDbar E Ω ψ₁ ψ₂).mem_graph v)
   exact LinearPMap.adjoint_apply_eq hT _ key
+
+/-- **The norm of the Hilbert adjoint of the weak `∂̄` on a smooth compactly supported
+`(0,1)`-form.** Let `Ω` be open, `ψ₁` a weight continuous on `Ω`, `ψ₂` a weight smooth on `Ω`,
+and `F` a square-integrable `(0,1)`-form for the weight `ψ₂` represented by a smooth `1`-form `f`
+with compact support inside `Ω`. Then the squared norm of the image of `F` under the adjoint of
+`weakDbar E Ω ψ₁ ψ₂` is `∫_Ω |ϑ_{ψ₂} f|² e^{ψ₁ - 2 ψ₂} dμ`. -/
+theorem norm_adjoint_weakDbar_sq (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
+    (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x))
+    (hFT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain) :
+    ‖LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hFT⟩‖ ^ 2 =
+      ∫ x in Ω, ‖(SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ₂ f x‖ ^
+        2 * Real.exp (ψ₁ x - 2 * ψ₂ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  have hc := MemLp.coeFn_toLp (memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ)
+  rw [adjoint_weakDbar_apply hΩ hψ₁ hψ₂ hf hfΩ hF, ← inner_self_eq_norm_sq (𝕜 := ℂ),
+    L2.inner_def, integral_congr_ae (g := fun x ↦ ((‖(Real.exp (ψ₁ x - ψ₂ x) : ℂ) *
+      J.dbarFormalAdjointFun ψ₂ f x‖ ^ 2 : ℝ) : ℂ)) (hc.mono fun x hx ↦ by
+        rw [hx, inner_self_eq_norm_sq_to_K]; push_cast; rfl),
+    integral_complex_ofReal, RCLike.re_to_complex, Complex.ofReal_re,
+    integral_weightedRestrict (hψ₁.aemeasurable hΩ.measurableSet)]
+  refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
+  have hexp : Real.exp (-ψ₁ x) * Real.exp (ψ₁ x - ψ₂ x) ^ 2 = Real.exp (ψ₁ x - 2 * ψ₂ x) := by
+    rw [sq, ← Real.exp_add, ← Real.exp_add]
+    ring_nf
+  simp only [smul_eq_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (Real.exp_pos _), mul_pow]
+  linear_combination ‖J.dbarFormalAdjointFun ψ₂ f x‖ ^ 2 * hexp
 
 end Adjoint
 

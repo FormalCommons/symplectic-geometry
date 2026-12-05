@@ -46,6 +46,9 @@ classical one, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`.
   (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`) and does not change its `∂̄` on `Ω`
   (`TauCeti.SmoothAlmostComplexStructure.delBar_congr_of_eventuallyEq`). This is the proof of
   `SymplecticGeometry.weakDbar_apply_of_contMDiffOn` for functions, one degree up.
+* `SymplecticGeometry.norm_weakDbarOne_sq_of_isOfType`: for a smooth form `β` of type `(0,1)` that
+  vanishes off a compact subset of `Ω`, the squared norm of its image under `weakDbarOne` is
+  `∫_Ω |∂bar β|² e^{-ψ₃} dμ`.
 
 ## References
 
@@ -248,6 +251,36 @@ theorem weakDbarOne_apply_of_isOfType (hΩ : IsOpen Ω) (hΩc : IsCompact (closu
         fun _ ↦ J.delBar_eq_zero_of_notMem_of_isClosed hσc.isClosed hβ0,
     hΩae ψ₃] with x hx hxΩ
   exact hx.trans (J.delBar_congr_of_eventuallyEq (hβα hxΩ))
+
+/-- For `Ω` open, a weight `ψ₂` almost everywhere measurable on `Ω` and a weight `ψ₃` continuous
+on `Ω`, let `f` be a class of `(0,1)`-forms of weight `ψ₂` represented by a smooth `1`-form `β` of
+type `(0,1)` that vanishes off a compact subset of `Ω`. Then the squared norm of
+`weakDbarOne E Ω ψ₂ ψ₃ f` is `∫_Ω |∂bar β|² e^{-ψ₃} dμ`, for the Hermitian Gram norm of forms. -/
+theorem norm_weakDbarOne_sq_of_isOfType (hΩ : IsOpen Ω)
+    (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) (hψ₃ : ContinuousOn ψ₃ Ω)
+    {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    {β : SmoothForm 𝓘(ℝ, E) M ℂ 1}
+    (hf : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) = β.val x)
+    (hβJ : β.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1) {K : Set M}
+    (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hβ : ∀ x ∉ K, β.val x = 0)
+    (hfS : f ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain) :
+    ‖weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hfS⟩‖ ^ 2 =
+      ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x
+        (((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar β).val x)‖ ^ 2 *
+          Real.exp (-ψ₃ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
+  have hKμ := (weightedRestrict_lt_top_of_isCompact (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ hψ₃ hK
+    hKΩ).ne
+  have hψ₃m := hψ₃.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
+  rw [← (LinearPMap.image_iff hfS).2
+      (mem_graph_weakDbarOne_ofSmoothForm_delBar hΩ hψ₂ hψ₃m hf hβJ hK hKμ hβ),
+    ← Submodule.norm_coe, TauCeti.LpSection.norm_sq_eq_integral,
+    integral_congr_ae (g := fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x
+      (((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar β).val x)‖ ^ 2)
+      ((ComplexL2Form.coeFn_ofSmoothForm hK hKμ _).mono fun x hx ↦ congrArg (‖·‖ ^ 2) hx),
+    integral_weightedRestrict hψ₃m]
+  exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by rw [smul_eq_mul, mul_comm]
 
 end SymplecticGeometry
 
