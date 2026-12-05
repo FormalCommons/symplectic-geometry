@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-import TauCeti.Analysis.Calculus.ContDiff.Bounds
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
@@ -49,9 +49,9 @@ are `SymplecticGeometry.unitaryCoframeDualCoeffAt b p j k y`, and the vector `�
 is `SymplecticGeometry.unitaryCoframeDualAt b p j y`. The coefficients are smooth on the chart
 target by Cramer's rule, in the form of the library's `ContDiffOn.matrix_inv_apply`, and so
 are the vectors. On each compact subset of the target, the coefficients `a` and `c`, the dual
-vectors, and their iterated derivatives of bounded order are bounded, by Tau Ceti's
-`ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen` applied to each of these finitely many
-functions.
+vectors, and their iterated derivatives of bounded order are bounded, by the library's
+`ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite`, which bounds finitely many
+functions at once.
 
 The frame is only meaningful on the source of the chart. To get global forms, fix a smooth bump
 function `χ = SymplecticGeometry.unitaryCoframeCutoff E p` about `p` for the chart at `p`, and let
@@ -509,13 +509,11 @@ theorem exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_extChartAt_symm_le [Fin
     {K : Set E} (hK : IsCompact K) (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target) (m : ℕ) :
     ∃ C, ∀ j k, ∀ l ≤ m, ∀ y ∈ K, ‖iteratedFDeriv ℝ l (fun y ↦ unitaryCoframeCoeffAt b p j k
       ((extChartAt 𝓘(ℝ, E) p).symm y)) y‖ ≤ C := by
-  have := Fintype.ofFinite ι
-  choose C hC0 hC using fun q : ι × ι ↦
-    ((contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p q.1 q.2).of_le
-      (by exact_mod_cast le_top)).exists_nonneg_bound_iteratedFDeriv_of_isOpen (n := m)
-      (isOpen_extChartAt_target p) hK hKt
-  exact ⟨∑ q, C q, fun j k l hl y hy ↦ (hC (j, k) l hl y hy).trans
-    (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _))⟩
+  obtain ⟨C, -, hC⟩ := ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite
+    (u := fun (q : ι × ι) y ↦ unitaryCoframeCoeffAt b p q.1 q.2 ((extChartAt 𝓘(ℝ, E) p).symm y))
+    (n := m) (fun q ↦ (contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p q.1 q.2).of_le
+      (by exact_mod_cast le_top)) (isOpen_extChartAt_target p) hK hKt
+  exact ⟨C, fun j k ↦ hC (j, k)⟩
 
 /-- For a smooth Riemannian metric, the Hermitian Gram products `x ↦ ⟪ω j x, f x⟫` of the forms
 `ω j` of the unitary frame with a complex `1`-form `f` that is smooth on a subset `V` of the source
@@ -726,12 +724,11 @@ theorem exists_norm_iteratedFDeriv_unitaryCoframeDualCoeffAt_le {K : Set E} (hK 
     (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target) (m : ℕ) :
     ∃ C, ∀ j k, ∀ l ≤ m, ∀ y ∈ K,
       ‖iteratedFDeriv ℝ l (unitaryCoframeDualCoeffAt b p j k) y‖ ≤ C := by
-  choose C hC0 hC using fun q : ι × ι ↦
-    ((contDiffOn_unitaryCoframeDualCoeffAt b p q.1 q.2).of_le
-      (by exact_mod_cast le_top)).exists_nonneg_bound_iteratedFDeriv_of_isOpen (n := m)
-      (isOpen_extChartAt_target p) hK hKt
-  exact ⟨∑ q, C q, fun j k l hl y hy ↦ (hC (j, k) l hl y hy).trans
-    (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _))⟩
+  obtain ⟨C, -, hC⟩ := ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite
+    (u := fun q : ι × ι ↦ unitaryCoframeDualCoeffAt b p q.1 q.2) (n := m)
+    (fun q ↦ (contDiffOn_unitaryCoframeDualCoeffAt b p q.1 q.2).of_le
+      (by exact_mod_cast le_top)) (isOpen_extChartAt_target p) hK hKt
+  exact ⟨C, fun j k ↦ hC (j, k)⟩
 
 /-- For a smooth Riemannian metric, the vectors `unitaryCoframeDualAt b p j` of the frame dual to
 the unitary frame, read in the chart, are smooth on the target of the chart at `p`. -/
@@ -749,12 +746,10 @@ for all `j`. -/
 theorem exists_norm_iteratedFDeriv_unitaryCoframeDualAt_le {K : Set E} (hK : IsCompact K)
     (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target) (m : ℕ) :
     ∃ C, ∀ j, ∀ l ≤ m, ∀ y ∈ K, ‖iteratedFDeriv ℝ l (unitaryCoframeDualAt b p j) y‖ ≤ C := by
-  choose C hC0 hC using fun j : ι ↦
-    ((contDiffOn_unitaryCoframeDualAt b p j).of_le
-      (by exact_mod_cast le_top)).exists_nonneg_bound_iteratedFDeriv_of_isOpen (n := m)
-      (isOpen_extChartAt_target p) hK hKt
-  exact ⟨∑ j, C j, fun j l hl y hy ↦ (hC j l hl y hy).trans
-    (Finset.single_le_sum (fun j _ ↦ hC0 j) (Finset.mem_univ _))⟩
+  obtain ⟨C, -, hC⟩ := ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite (n := m)
+    (fun j ↦ (contDiffOn_unitaryCoframeDualAt b p j).of_le (by exact_mod_cast le_top))
+    (isOpen_extChartAt_target p) hK hKt
+  exact ⟨C, hC⟩
 
 end DualFrame
 
