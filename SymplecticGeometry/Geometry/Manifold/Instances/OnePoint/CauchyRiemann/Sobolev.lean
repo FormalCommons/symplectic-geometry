@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ZeroO
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Patching
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
+import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Normed.Operator.Compact.Estimate
 import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Rellich
@@ -108,8 +109,8 @@ does not apply to `D_J`, and the estimate is proved here.
   all these readings are smooth, the norms are the sums of the `L²` norms of the derivatives
   (`TauCeti.eLpNormWkp_eq_sum_eLpNorm_iteratedFDeriv`), and the estimate is proved for those
   sums. With `u` the reading of `s` and `χ'`
-  that of `χ`, a cutoff `ψ` equal to one near the support of `χ'` turns `χ' u` into a smooth
-  function `v` on the plane. On the chart image,
+  that of `χ`, Tau Ceti's `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact` extends `χ' u`
+  from the chart image to a smooth function `v` on the plane. On the chart image,
   `∂bar v + μ ∂v = (χ' / c₂) θ(1) + ((∂bar + μ ∂) χ' - (χ' / c₂) Z) u` for the reading `θ` of
   the `(0,1)`-part of `D_J s`, by Tau Ceti's product rules `TauCeti.conjWirtingerDeriv_smul_apply`
   and `TauCeti.wirtingerDeriv_smul_apply`. The estimate for `∂bar + μ ∂` in the plane,
@@ -488,7 +489,6 @@ private theorem exists_sum_eLpNorm_iteratedFDeriv_mul_le {W U T K : Set ℂ} (hW
   have hk : ((k : ℕ) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
   have hWU' : W ⊆ U := subset_closure.trans hWU
   have hWT' : W ⊆ T := subset_closure.trans hWT
-  obtain ⟨ψ, hψ, -, hψ1, hψc, hψW⟩ := hK.exists_contDiff_cutoff_eventuallyEq_one hW hKW
   -- The operator `P g = ∂bar g + μ ∂g`, and the coefficients `a`, `b` of
   -- `P (χ' u) = a θ(1) + b u` on `W`.
   set P : (ℂ → ℂ) → ℂ → ℂ := fun g z ↦
@@ -509,9 +509,9 @@ private theorem exists_sum_eLpNorm_iteratedFDeriv_mul_le {W U T K : Set ℂ} (hW
   have hb : ContDiffOn ℝ ∞ b t := (hP ht inter_subset_left (hχ'.mono inter_subset_right)).sub
     (((hχ'.mono inter_subset_right).mul hc₂i).mul (hZ.mono inter_subset_left))
   -- The constants: the estimate for `∂bar + μ ∂` in the plane, and the Leibniz rule.
-  obtain ⟨C₁, hC₁⟩ := exists_sum_eLpNorm_iteratedFDeriv_le_of_norm_le (F := ℂ) hψc hU
-    (hψW.trans hWU') hμ (m := m.toNNReal) (Real.toNNReal_lt_one.2 hm1)
-    (fun z hz ↦ (hmμ z (subset_closure (hψW hz))).trans (Real.le_coe_toNNReal m)) k
+  obtain ⟨C₁, hC₁⟩ := exists_sum_eLpNorm_iteratedFDeriv_le_of_norm_le (F := ℂ) hWc hU
+    hWU hμ (m := m.toNNReal) (Real.toNNReal_lt_one.2 hm1)
+    (fun z hz ↦ (hmμ z hz).trans (Real.le_coe_toNNReal m)) k
   obtain ⟨Cχ, hCχ⟩ := exists_eLpNorm_iteratedFDeriv_smul_le_of_isOpen (F := ℂ) volume
     one_le_two hW hT hWc subset_closure hWT (hχ'.of_le hk)
   obtain ⟨Ca, hCa⟩ := exists_eLpNorm_iteratedFDeriv_smul_le_of_isOpen (F := ℂ) volume
@@ -533,14 +533,14 @@ private theorem exists_sum_eLpNorm_iteratedFDeriv_mul_le {W U T K : Set ℂ} (hW
   -- The smooth function `v` on the plane, equal to `w = χ' u` on `W`.
   set w : ℂ → ℂ := fun z ↦ χ' z • u z
   have hw : ContDiffOn ℝ ∞ w W := (hχ'.mono hWT').smul hu
-  set v : ℂ → ℂ := fun z ↦ ψ z • w z
-  have hv : ContDiff ℝ ∞ v := hw.contDiff_smul_of_tsupport_subset hW hψ.contDiffOn hψW
-  have hvψ : tsupport v ⊆ tsupport ψ := tsupport_smul_subset_left _ _
-  have hvW : tsupport v ⊆ W := hvψ.trans hψW
+  obtain ⟨v, hv, -, hvW, hvs, hvw'⟩ := hw.exists_contDiff_eventuallyEq_on_isCompact hK hW hKW
+  have hvψ : tsupport v ⊆ closure W := hvW.trans subset_closure
   have hvw : EqOn v w W := fun z hz ↦ by
     by_cases hzK : z ∈ K
-    · simp only [v, (hψ1 z hzK).self_of_nhds, one_smul]
-    · simp only [v, w, hχK z hz hzK, zero_smul, smul_zero]
+    · exact (hvw' z hzK).self_of_nhds
+    · have hwz : w z = 0 := by simp [w, hχK z hz hzK]
+      rw [hwz]
+      exact Function.notMem_support.1 fun h ↦ hvs h hwz
   have hvol {f : ℂ → ℂ} (hf : tsupport f ⊆ W) (j : ℕ) :
       eLpNorm (iteratedFDeriv ℝ j f) 2 volume = eLpNorm (iteratedFDeriv ℝ j f) 2 ν := by
     rw [← eLpNorm_indicator_eq_eLpNorm_restrict hW.measurableSet.nullMeasurableSet,
