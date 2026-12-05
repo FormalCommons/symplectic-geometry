@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
+public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Topology
 public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
@@ -15,6 +17,10 @@ import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 import TauCeti.Analysis.InnerProductSpace.Comass
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
+import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
+import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.AlternatingForm
 
 /-!
 # The bundle of complex-valued forms with its Hermitian Gram metric
@@ -47,6 +53,24 @@ subset of the chart target, Tau Ceti's
 by a constant times the Hermitian Gram norm of the form
 (`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`).
 
+The fibres of the copy are also real inner product spaces, for the real part of the Hermitian
+Gram product (`SymplecticGeometry.WithHermitianGram.instInnerProductSpaceReal`), which is the
+real Gram product of the real parts plus that of the imaginary parts
+(`SymplecticGeometry.WithHermitianGram.real_inner_eq`). On a `C^(n+1)` manifold, the copy is a
+`C^n` vector bundle with no metric needed
+(`SymplecticGeometry.WithHermitianGram.instContMDiffVectorBundle`), and if the Riemannian metric
+is `C^n`, this real inner product is `C^n`
+(`SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`): read in a
+trivialization, it is a sum of real Gram products of `C^n` sections of real forms, which Tau Ceti's
+`ContMDiffAt.alternatingFormInner_bundle` makes `C^n`. The proof follows that of Tau Ceti's
+`TauCeti.alternatingFormRiemannianMetric`. The lemmas of
+`SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian` and
+`SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame`, such as Gram–Schmidt for
+the Hermitian products, then apply to the copy; in particular the Hermitian Gram product of two
+`C^n` sections of the copy is `C^n` (`ContMDiffWithinAt.complexAlternatingFormInner_bundle`),
+and so is that of two `C^n` complex-valued forms
+(`TauCeti.IsSmoothForm.contMDiff_complexAlternatingFormInner`).
+
 The copy, its instances and its transport map follow Tau Ceti's `TauCeti.WithFiberMetric` and
 `TauCeti.WithFiberMetric.toWithFiberMetric`, which do the same for a real continuous Riemannian
 metric. `TauCeti.SmoothForm.continuous_toWithHermitianGram` and
@@ -78,6 +102,12 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`:
   over a compact subset of a chart target, the pullbacks of forms by the inverse chart are
   bounded by a constant times their Hermitian Gram norm.
+
+* `SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`: for a `C^n`
+  Riemannian metric, the real inner product of the copy is `C^n`.
+* `ContMDiffWithinAt.complexAlternatingFormInner_bundle`, with its `ContMDiffOn` and `ContMDiff`
+  versions, and `TauCeti.IsSmoothForm.contMDiff_complexAlternatingFormInner`: the Hermitian Gram
+  product of `C^n` sections of the copy, or of `C^n` complex-valued forms, is `C^n`.
 
 ## References
 
@@ -139,6 +169,21 @@ instance : FiberBundle (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
 instance : VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
   inferInstanceAs
     (VectorBundle ℂ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- The copy is a real vector bundle, as the bundle of complex-valued forms is, for the real
+scalars obtained by restricting the complex ones. -/
+instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  inferInstanceAs
+    (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+
+/-- On a `C^(n+1)` manifold, the copy is a `C^n` vector bundle, as the bundle of complex-valued
+forms is. -/
+instance instContMDiffVectorBundle {n : WithTop ℕ∞} [IsManifold I (n + 1) M] :
+    ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  inferInstanceAs (ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ)
+    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) I)
 
 variable (I M k) in
 /-- The identity of the fibre of the bundle of complex-valued forms over `x`, as a continuous
@@ -309,11 +354,11 @@ instance instInnerProductSpace (x : M) : InnerProductSpace ℂ (WithHermitianGra
   InnerProductSpace.ofCoreOfTopology (innerProductCore I M k x)
     (continuousAt_innerProductCore_inner_self x) (isVonNBounded_innerProductCore x)
 
-/-- The copy is a real vector bundle, as the bundle of complex-valued forms is, for the real
-scalars obtained by restricting the complex ones. -/
-instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
-  inferInstanceAs
-    (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
+/-- The fibres of the copy are real inner product spaces, for the real part of the Hermitian Gram
+product and the same norm. -/
+instance instInnerProductSpaceReal (x : M) :
+    InnerProductSpace ℝ (WithHermitianGram I M k x) :=
+  InnerProductSpace.rclikeToReal ℂ _
 
 /-- The inner product of the copy is the Hermitian Gram product. -/
 @[simp]
@@ -337,6 +382,17 @@ theorem inner_eq (x : M) (u v : WithHermitianGram I M k x) :
     ((toWithHermitianGram I M k x).symm v)
   rwa [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
     toWithHermitianGram_symm_apply, toWithHermitianGram_symm_apply] at h
+
+/-- The real inner product of two elements of the copy, the real part of their Hermitian Gram
+product, is the sum of the real Gram products of their real parts and of their imaginary
+parts. -/
+theorem real_inner_eq (x : M) (u v : WithHermitianGram I M k x) :
+    ⟪u, v⟫_ℝ = TauCeti.alternatingFormInner (TangentSpace I x) k
+        (reCLM.compContinuousAlternatingMap u) (reCLM.compContinuousAlternatingMap v) +
+      TauCeti.alternatingFormInner (TangentSpace I x) k
+        (imCLM.compContinuousAlternatingMap u) (imCLM.compContinuousAlternatingMap v) := by
+  rw [real_inner_eq_re_inner ℂ, inner_eq]
+  exact re_complexAlternatingFormInner _ _
 
 /-- The squared norm of a form in the copy is the squared norm, for the real Gram metric
 `TauCeti.formMetric`, of its real part plus that of its imaginary part. -/
@@ -434,6 +490,103 @@ theorem exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set
         ContinuousAlternatingMap.le_opNorm _ _
     _ ≤ _ := by gcongr
 
+/-! ### Smoothness of the Hermitian Gram metric -/
+
+section Smooth
+
+variable {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
+
+variable [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
+
+/-- For a `C^n` Riemannian metric on a `C^(n+1)` manifold, the real inner product `re ⟪·, ·⟫` of
+the copy is `C^n`. -/
+instance instIsContMDiffRiemannianBundle :
+    IsContMDiffRiemannianBundle I n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) := by
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  refine ⟨⟨fun x ↦ innerSL ℝ (E := WithHermitianGram I M k x), fun x ↦ ?_,
+    fun _ v w ↦ (innerSL_apply_apply ℝ v w).symm⟩⟩
+  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
+  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt _ _ x
+  -- The real or imaginary part of the form that reads as a constant `c` in `e` is a `C^n`
+  -- section of the bundle of real forms near `x`.
+  have hsec (c : E [⋀^Fin k]→L[ℝ] ℂ) (L : ℂ →L[ℝ] ℝ) :
+      ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℝ)) n
+        (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℝ)
+          (E := fun z : M ↦ TangentSpace I z [⋀^Fin k]→L[ℝ] ℝ) y
+          (L.compContinuousAlternatingMap (e.symm y c))) x := by
+    have h := (TauCeti.Manifold.contMDiffOn_symm_baseSet (I := I) (e := e) (n := n) c).contMDiffAt
+      (e.open_baseSet.mem_nhds hx)
+    exact (Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial
+      (F₁ := E) (V := TangentSpace I) (ι := Fin k) L).contMDiffAt.comp x h
+  rw [contMDiffAt_hom_bundle]
+  refine ⟨contMDiffAt_id, TauCeti.contMDiffAt_clm_apply.2 fun u ↦
+    TauCeti.contMDiffAt_clm_apply.2 fun w ↦ ?_⟩
+  refine (((hsec u reCLM).alternatingFormInner_bundle (hsec w reCLM)).add
+    ((hsec u imCLM).alternatingFormInner_bundle (hsec w imCLM))).congr_of_eventuallyEq ?_
+  filter_upwards [e.open_baseSet.mem_nhds hx] with y hy
+  rw [inCoordinates_apply_eq₂ (F₃ := ℝ) (E₃ := fun _ : M ↦ ℝ) hy hy (by simp)]
+  simp only [e, Trivialization.linearMapAt_apply, Pi.add_apply, Trivial.trivialization_apply,
+    Trivial.fiberBundle_trivializationAt', Trivial.trivialization_baseSet, Set.mem_univ,
+    ↓reduceIte]
+  exact real_inner_eq (I := I) y _ _
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
+`C^n` within `s` at `x` is `C^n` within `s` at `x`. -/
+theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
+    {α β : ∀ x, WithHermitianGram I M k x} {s : Set M} {x : M}
+    (hα : ContMDiffWithinAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (α y)) s x)
+    (hβ : ContMDiffWithinAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) s x) :
+    ContMDiffWithinAt I 𝓘(ℝ, ℂ) n
+      (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s x := by
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n)
+    (F := E) (V := fun x : M ↦ TangentSpace I x)
+  simpa only [inner_eq] using hα.inner_bundle_complex hβ
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
+`C^n` at `x` is `C^n` at `x`. -/
+theorem _root_.ContMDiffAt.complexAlternatingFormInner_bundle
+    {α β : ∀ x, WithHermitianGram I M k x} {x : M}
+    (hα : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (α y)) x)
+    (hβ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) x) :
+    ContMDiffAt I 𝓘(ℝ, ℂ) n
+      (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) x :=
+  ContMDiffWithinAt.complexAlternatingFormInner_bundle hα hβ
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
+`C^n` on `s` is `C^n` on `s`. -/
+theorem _root_.ContMDiffOn.complexAlternatingFormInner_bundle
+    {α β : ∀ x, WithHermitianGram I M k x} {s : Set M}
+    (hα : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (α y)) s)
+    (hβ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) s) :
+    ContMDiffOn I 𝓘(ℝ, ℂ) n
+      (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s :=
+  fun x hx ↦ (hα x hx).complexAlternatingFormInner_bundle (hβ x hx)
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For a `C^n` Riemannian metric, the Hermitian Gram product of two `C^n` sections of the copy
+is `C^n`. -/
+theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
+    {α β : ∀ x, WithHermitianGram I M k x}
+    (hα : ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (α y)))
+    (hβ : ContMDiff I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] ℂ)) n
+      (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y))) :
+    ContMDiff I 𝓘(ℝ, ℂ) n
+      (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) :=
+  fun x ↦ (hα x).complexAlternatingFormInner_bundle (hβ x)
+
+end Smooth
+
 end WithHermitianGram
 
 end SymplecticGeometry
@@ -463,6 +616,17 @@ theorem closure_setOf_toWithHermitianGram_ne_zero (α : SmoothForm I M ℂ k) :
   -- The fibre of the bundle of forms at `x` is `E [⋀^Fin k]→L[ℝ] ℂ` with its own zero, so the
   -- nonzero locus is the support of `α` by definition.
   rfl
+
+/-- On a manifold with a `C^n` Riemannian metric, the Hermitian Gram product of two `C^n`
+complex-valued forms is `C^n`. -/
+theorem _root_.TauCeti.IsSmoothForm.contMDiff_complexAlternatingFormInner
+    [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
+    [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
+    {α β : RoughForm I M ℂ k} (hα : IsSmoothForm I n α) (hβ : IsSmoothForm I n β) :
+    ContMDiff I 𝓘(ℝ, ℂ) n
+      (fun x ↦ complexAlternatingFormInner (TangentSpace I x) k (α x) (β x)) :=
+  ContMDiff.complexAlternatingFormInner_bundle (α := α) (β := β) hα.contMDiff hβ.contMDiff
 
 end TauCeti.SmoothForm
 
