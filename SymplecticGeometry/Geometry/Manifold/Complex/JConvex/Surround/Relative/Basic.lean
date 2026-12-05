@@ -76,26 +76,84 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- Let `ψ = hh ∘ f` with `hh` strictly increasing, `hh 0 = 0` and `hh' > 0`, let every critical
-point `x` of `ψ` with `ψ x ≤ 0` be `p₀` or a critical point of `φ` near which `ψ = hh ∘ φ`, and
-let `f` have no critical value in `[0, a']`. Then for `δ ≤ a'`, every critical point `x` of `f`
-with `f x ≤ δ` is `p₀`, or a critical point of `φ` near which `f = φ`. -/
-private theorem eq_or_mem_criticalPoints_of_comp_of_le {E : Type*} [NormedAddCommGroup E]
+/-- Let `ψ = hh ∘ f` with `hh 0 = 0` and `hh' > 0`, and let every critical point `x` of `ψ` with
+`ψ x ≤ 0` be `p₀` or a critical point of `φ` near which `ψ = hh ∘ φ`. Then every critical point
+`x` of `f` with `f x < 0` is `p₀`, or a critical point of `φ` near which `f = φ`. -/
+private theorem eq_or_mem_criticalPoints_of_comp_of_neg {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {φ f : M → ℝ}
-    {hh : ℝ → ℝ} {p₀ : M} {a' δ : ℝ} (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
-    (hhmono : StrictMono hh) (hh0 : hh 0 = 0) (hh' : ∀ y, 0 < deriv hh y)
+    {hh : ℝ → ℝ} {p₀ : M} (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f) (hh0 : hh 0 = 0)
+    (hh' : ∀ y, 0 < deriv hh y)
     (hψcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) (hh ∘ f), (hh ∘ f) x ≤ 0 →
       x = p₀ ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ hh ∘ f =ᶠ[𝓝 x] hh ∘ φ)
-    (ha' : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∉ Icc 0 a') (hδ : δ ≤ a')
-    {x : M} (hx : x ∈ criticalPoints 𝓘(ℝ, E) f) (hxδ : f x ≤ δ) :
+    {x : M} (hx : x ∈ criticalPoints 𝓘(ℝ, E) f) (hneg : f x < 0) :
     x = p₀ ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := by
-  have hneg : f x < 0 := lt_of_not_ge fun h0 ↦ ha' x hx ⟨h0, hxδ.trans hδ⟩
+  have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
   rw [← mem_criticalPoints_scalar_comp_iff (hf x) (hh' _).ne'] at hx
   rcases hψcrit x hx (hh0 ▸ hhmono.monotone hneg.le) with h | ⟨hφx, hψx⟩
   · exact .inl h
   · refine .inr ⟨hφx, ?_⟩
     filter_upwards [hψx] with y hy
     exact hhmono.injective hy
+
+/-- The levels and open sets of steps 1 and 3 of the construction. Let `φ` be `C¹` with
+`{φ ≤ δ₀}` compact and no critical point in `{0 ≤ φ ≤ δ₀}`, let `φ'` be `C¹` on an open
+`D ⊇ {φ ≤ 0}` and equal to `φ` on `{φ ≤ 0}`, and let `K ⊆ D ∩ W` be compact with `φ ≥ 0` on `K`,
+`W` open. Then there are `δ₂ ∈ (0, δ₀)`, `δ₁ ∈ (0, δ₂)` such that `dφ` is not a nonpositive
+multiple of `dφ'` on `{|φ| ≤ δ₁}`, an open `D'` with compact closure in `D` that contains
+`{φ < δ₂}` and `K` and whose frontier lies in `{φ ≥ δ₂}`, and an open `U ⊇ K` with compact
+closure in `W ∩ D'` that misses the critical points of `φ` in `{φ ≤ δ₀}`. -/
+private theorem exists_levels_and_isOpen_subset {φ φ' : M → ℝ}
+    (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 φ) {δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hK : IsCompact (φ ⁻¹' Iic δ₀))
+    (hφc : ∀ x, φ x ∈ Icc 0 δ₀ → x ∉ criticalPoints 𝓘(ℝ, E) φ) {D : Set M} (hD : IsOpen D)
+    (hφD : φ ⁻¹' Iic 0 ⊆ D) (hφ'D : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 1 φ' D)
+    (hφ'φ : EqOn φ' φ (φ ⁻¹' Iic 0)) {K W : Set M} (hKc : IsCompact K) (hKD : K ⊆ D)
+    (hW : IsOpen W) (hKW : K ⊆ W) (hKφ : ∀ x ∈ K, 0 ≤ φ x) :
+    ∃ δ₂ ∈ Ioo 0 δ₀, ∃ δ₁, 0 < δ₁ ∧ δ₁ < δ₂ ∧
+      (∀ x, φ x ∈ Icc (-δ₁) δ₁ → ∀ μ : ℝ, 0 ≤ μ →
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x ≠ -μ • mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' x) ∧
+    ∃ D', IsOpen D' ∧ IsCompact (closure D') ∧ closure D' ⊆ D ∧ φ ⁻¹' Iio δ₂ ∪ K ⊆ D' ∧
+      frontier D' ⊆ φ ⁻¹' Ici δ₂ ∧
+    ∃ U, IsOpen U ∧ K ⊆ U ∧ IsCompact (closure U) ∧ closure U ⊆ W ∩ D' ∧
+      Disjoint (closure U) (criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iic δ₀) := by
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  obtain ⟨δ₂, hδ₂, hδ₂D, hδ₂K⟩ := exists_mem_Ioo_preimage_Iic_subset hφ.continuous hδ₀ hK hD hφD
+  obtain ⟨D', hD'o, hD'c, hD'D, hD'sub, hD'fr⟩ :=
+    exists_isOpen_preimage_Iio_union_subset hφ.continuous hδ₂K hD hδ₂D hKc hKD
+  obtain ⟨δ₁, hδ₁, hδ₁₂, -, hband₁⟩ := exists_pos_mfderiv_ne_neg_smul_of_eqOn hφ hφ'D hD hφD
+    hφ'φ hδ₀ hK (fun x hx ↦ hφc x ⟨hx.ge, hx.trans_le hδ₀.le⟩) hδ₂.1
+  set Z := criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iic δ₀
+  have hZ : IsClosed Z := (isClosed_criticalPoints hφ).inter (isClosed_Iic.preimage hφ.continuous)
+  have hKZ : K ⊆ Zᶜ := fun x hx hxZ ↦ hφc x ⟨hKφ x hx, hxZ.2⟩ hxZ.1
+  obtain ⟨U, hUo, hKU, hUW, hUc⟩ := exists_open_between_and_isCompact_closure hKc
+    ((hW.inter hD'o).inter hZ.isOpen_compl)
+    (subset_inter (subset_inter hKW (hD'sub.trans' subset_union_right)) hKZ)
+  exact ⟨δ₂, hδ₂, δ₁, hδ₁, hδ₁₂, hband₁, D', hD'o, hD'c, hD'D, hD'sub, hD'fr, U, hUo, hKU, hUc,
+    fun x hx ↦ (hUW hx).1, disjoint_left.2 fun x hx ↦ (hUW hx).2⟩
+
+omit [T2Space M] in
+/-- The level of step 5 of the construction. Let `f` be smooth with `{f ≤ δ₀}` compact, `δ₀ > 0`,
+and `0` a regular value, and let the smooth `ψ` be strictly plurisubharmonic on `{f ≤ 0}`. Then
+for every `b > 0` there is `δ'' ∈ (0, b)`, `δ'' ≤ δ₀`, with `{f ≤ δ''}` compact, `ψ` strictly
+plurisubharmonic on it, and every critical point of `f` in it in `{f < 0}`. -/
+private theorem exists_level_of_isRegularValue {f ψ : M → ℝ}
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) {δ₀ : ℝ}
+    (hδ₀ : 0 < δ₀) (hfδ₀ : IsCompact (f ⁻¹' Iic δ₀)) (hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0)
+    (hψs : ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) {b : ℝ} (hb : 0 < b) :
+    ∃ δ'', 0 < δ'' ∧ δ'' < b ∧ δ'' ≤ δ₀ ∧ IsCompact (f ⁻¹' Iic δ'') ∧
+      (∀ x, f x ≤ δ'' → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ δ'' → f x < 0 := by
+  obtain ⟨a', ha', ha'c⟩ := exists_mem_Ioc_forall_notMem_criticalPoints (hf.of_le (by simp))
+    hδ₀ (hfδ₀.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) fun x hx ↦ hx.2) hf0
+  obtain ⟨δs, hδs, hδsO, hδsK⟩ := exists_mem_Ioo_preimage_Iic_subset hf.continuous hδ₀ hfδ₀
+    (isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hψ.of_le (by simp))) fun x hx ↦ hψs x hx
+  have ha'' : min (b / 2) (min a' δs) ≤ a' := (min_le_right _ _).trans (min_le_left _ _)
+  have hs'' : min (b / 2) (min a' δs) ≤ δs := (min_le_right _ _).trans (min_le_right _ _)
+  exact ⟨min (b / 2) (min a' δs), lt_min (half_pos hb) (lt_min ha'.1 hδs.1),
+    (min_le_left _ _).trans_lt (half_lt_self hb), ha''.trans ha'.2,
+    hδsK.of_isClosed_subset (isClosed_Iic.preimage hf.continuous)
+      (preimage_mono (Iic_subset_Iic.2 hs'')),
+    fun x hx ↦ hδsO (show f x ≤ δs from hx.trans hs''),
+    fun x hx hxδ ↦ lt_of_not_ge fun h0 ↦ ha'c x hx ⟨h0, hxδ.trans ha''⟩⟩
 
 namespace IsJOrthogonallyAttached
 
@@ -163,7 +221,6 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       ∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ', ψ' x ≤ c₀ →
         x = ι 0 ∨ x ∉ U ∧ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ φ x < 0 ∧ ψ' =ᶠ[𝓝 x] κ ∘ φ := by
   classical
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   have hφ1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 φ := hφ.of_le (by simp)
   have hφ'1 : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 1 φ' D := hφ'D.of_le (by simp)
   have hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0 := by
@@ -175,19 +232,11 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   have hιD : ι '' closedBall 0 1 ⊆ D :=
     (image_mono (closedBall_subset_ball hr)).trans (subset_union_right.trans hDφ)
   -- On the closed disc, `0 ≤ φ`.
-  have hφι : ∀ y ∈ closedBall (0 : F) 1, 0 ≤ φ (ι y) := by
-    intro y hy
+  have hφι : ∀ x ∈ ι '' closedBall 0 1, 0 ≤ φ x := by
+    rintro _ ⟨y, hy, rfl⟩
     rcases (mem_closedBall_zero_iff.1 hy).lt_or_eq with hy | hy
     · exact (h.pos y hy).le
     · exact (h.eq_zero y hy).ge
-  -- Step 1: the levels `δ₂` and `δ₁` and the open set `D'`.
-  obtain ⟨δ₂, hδ₂, hδ₂D, hδ₂K⟩ := exists_mem_Ioo_preimage_Iic_subset hφ.continuous hδ₀ hK hD
-    (subset_union_left.trans hDφ)
-  obtain ⟨D', hD'o, hD'c, hD'D, hD'sub, hD'fr⟩ :=
-    exists_isOpen_preimage_Iio_union_subset hφ.continuous hδ₂K hD hδ₂D hιcb hιD
-  obtain ⟨δ₁, hδ₁, hδ₁₂, -, hband₁⟩ := exists_pos_mfderiv_ne_neg_smul_of_eqOn hφ1 hφ'1 hD
-    (subset_union_left.trans hDφ) hφ'φ hδ₀ hK
-    (fun x hx ↦ hφc x ⟨hx.ge, hx.trans_le hδ₀.le⟩) hδ₂.1
   -- Step 2: the chart along the disc.
   obtain ⟨m, -, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC, hφΦ, hU'⟩ :=
     h.exists_surround_comp_modelChart_symm hφ (fun x hx ↦ hφs x (hx.trans hδ₀.le)) hφ0 hι hιR
@@ -199,7 +248,7 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   have hΦ0 : Φ 0 = ι 0 := by
     have := hval 0
     rwa [map_zero, hσ0, map_zero] at this
-  -- Step 3: the open sets near the core and near the sphere, and `U`.
+  -- Step 3: the open sets near the core and near the sphere.
   obtain ⟨G, hGo, hcoreG, hGsub, hGΨ⟩ := hΦ.exists_isOpen_fderiv_ne_neg_smul_comp (by norm_num)
     (hτ.of_le (by simp)) hτpos hτ0 hστ
     (fun x hx ↦ by rw [← hσcb]; exact mem_image_of_mem σ hx) hval hΦC hD (hφ'D.of_le (by simp))
@@ -216,16 +265,12 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       rw [hσcb]
       simpa using hx
     exact ⟨modelDisc _ m z, hcoreG (mem_image_of_mem _ hz), by rw [hval, hzx]; simp⟩
-  set Z := criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iic δ₀
-  have hZ : IsClosed Z := (isClosed_criticalPoints hφ1).inter (isClosed_Iic.preimage hφ.continuous)
-  have hιZ : ι '' closedBall 0 1 ⊆ Zᶜ := by
-    rintro _ ⟨y, hy, rfl⟩ ⟨hc, hle⟩
-    exact hφc _ ⟨hφι y hy, hle⟩ hc
-  obtain ⟨U, hUo, hιU, hUW, hUc⟩ := exists_open_between_and_isCompact_closure hιcb
-    (((hU₀.inter hD'o).inter hΦGo).inter hZ.isOpen_compl)
-    (subset_inter (subset_inter (subset_inter hιU₀ (hD'sub.trans' subset_union_right)) hιG) hιZ)
-  have hUD' : closure U ⊆ D' := fun x hx ↦ (hUW hx).1.1.2
-  have hUZ : Disjoint (closure U) Z := disjoint_left.2 fun x hx ↦ (hUW hx).2
+  -- Steps 1 and 3: the levels `δ₂` and `δ₁`, and the open sets `D'` and `U`.
+  obtain ⟨δ₂, hδ₂, δ₁, hδ₁, hδ₁₂, hband₁, D', hD'o, hD'c, hD'D, hD'sub, hD'fr, U, hUo, hιU, hUc,
+      hUW, hUZ⟩ :=
+    exists_levels_and_isOpen_subset hφ1 hδ₀ hK hφc hD (subset_union_left.trans hDφ) hφ'1 hφ'φ
+      hιcb hιD (hU₀.inter hΦGo) (subset_inter hιU₀ hιG) hφι
+  have hUD' : closure U ⊆ D' := fun x hx ↦ (hUW hx).2
   -- Step 4: the surrounding for `U` and `Ns`.
   obtain ⟨hh, ψ, hhs, hh0, hh', hh'', hψ, hψφ, hψs, hψ0, hψdisc, -, -, -, -, -, -, -, -, hψcrit,
       -, f, hf, hψf, γ, -, -, hHU, Ψ, -, -, hΨX, hΨY, W₀, -, hW₀sub, θ, θ', -, -, -, hθ'φ,
@@ -244,27 +289,16 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       · exact .inl (subset_closure hxU)
       · exact .inr (show φ x ≤ δ₀ from (hfφ x hxU).eq_of_nhds ▸ hx)
   have hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 :=
-    IsRegularValue.of_scalar_comp (hf1.mdifferentiable one_ne_zero) (fun x ↦ (hh' _).ne')
+    IsRegularValue.of_scalar_comp (hf1.mdifferentiable one_ne_zero) (hh' 0).ne'
       (by rwa [hh0, ← hψf])
   -- Step 5: `ε₀ > 0`, any, and the level `δ''`.
   obtain ⟨ε₀, hε₀⟩ : ∃ ε₀ : ℝ, 0 < ε₀ := ⟨1, one_pos⟩
-  obtain ⟨a', ha', ha'c⟩ := exists_mem_Ioc_forall_notMem_criticalPoints hf1 hδ₀
-    (hfδ₀.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) fun x hx ↦ hx.2) hf0
-  have hψso : IsOpen {x | IsManifoldStrictlyPlurisubharmonicAt E ψ x} :=
-    isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hψ.of_le (by simp))
-  obtain ⟨δs, hδs, hδsO, hδsK⟩ := exists_mem_Ioo_preimage_Iic_subset hf.continuous hδ₀ hfδ₀ hψso
-    fun x (hx : f x ≤ 0) ↦ hψs x (by rw [hψf, Function.comp_apply, ← hh0]; exact hhmono.monotone hx)
-  set δ'' := min (min (δ₁ / 2) (c / 2)) (min a' δs)
-  have hδ''pos : 0 < δ'' := lt_min (lt_min (half_pos hδ₁) (half_pos hc)) (lt_min ha'.1 hδs.1)
-  have hδ''₁ : δ'' < δ₁ :=
-    (min_le_left _ _).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ₁))
-  have hδ''c : δ'' < c := (min_le_left _ _).trans_lt ((min_le_right _ _).trans_lt (half_lt_self hc))
-  have hδ''a' : δ'' ≤ a' := (min_le_right _ _).trans (min_le_left _ _)
-  have hδ''s : δ'' ≤ δs := (min_le_right _ _).trans (min_le_right _ _)
-  have hδ''₀ : δ'' ≤ δ₀ := hδ''a'.trans ha'.2
-  have hfδ'' : IsCompact (f ⁻¹' Iic δ'') :=
-    hδsK.of_isClosed_subset (isClosed_Iic.preimage hf.continuous)
-      (preimage_mono (Iic_subset_Iic.2 hδ''s))
+  obtain ⟨δ'', hδ''pos, hδ''b, hδ''₀, hfδ'', hψδ'', hfneg⟩ :=
+    exists_level_of_isRegularValue hf hψ hδ₀ hfδ₀ hf0
+      (fun x hx ↦ hψs x (by rw [hψf, Function.comp_apply, ← hh0]; exact hhmono.monotone hx))
+      (lt_min hδ₁ hc)
+  have hδ''₁ : δ'' < δ₁ := hδ''b.trans_le (min_le_left _ _)
+  have hδ''c : δ'' < c := hδ''b.trans_le (min_le_right _ _)
   -- Step 6: `δ₃` and `A`, with the bounds of `φ'` on the closure of `D'`.
   have hφ'cl : ContinuousOn φ' (closure D') := hφ'D.continuousOn.mono hD'D
   obtain ⟨lo, hlo⟩ := (hD'c.bddBelow_image hφ'cl)
@@ -300,14 +334,9 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       _ < g δ₃ := hAhi
       _ ≤ g (φ x) := hgmono.monotone (hδ₃₂.le.trans hφx)
   -- On the band `|S - φ'| < ε₀` inside `D'`, `|f| < δ₃`.
-  have hfband : ∀ x ∈ closure D', |g (f x) - φ' x| < ε₀ → f x ∈ Ioo (-δ₃) δ₃ := by
-    intro x hx hxb
-    obtain ⟨h₁, h₂⟩ := abs_lt.1 hxb
-    refine ⟨lt_of_not_ge fun hle ↦ ?_, lt_of_not_ge fun hle ↦ ?_⟩
-    · have := hgmono.monotone hle
-      linarith [hlo' x hx]
-    · have := hgmono.monotone hle
-      linarith [hhi' x hx]
+  have hfband : ∀ x ∈ closure D', |g (f x) - φ' x| < ε₀ → f x ∈ Ioo (-δ₃) δ₃ :=
+    fun x hx hxb ↦ mem_Ioo_of_abs_mul_sub_two_mul_sub_lt hhmono.monotone hA.le hAlo hAhi
+      ⟨hlo' x hx, hhi' x hx⟩ hxb
   -- Near points off `U` where `φ < 0`, `ψ' = κ ∘ φ`.
   have hκφ : ∀ x ∉ U, φ x < 0 → ψ' =ᶠ[𝓝 x] κ ∘ φ := by
     intro x hxU hφx
@@ -320,16 +349,10 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   obtain ⟨V', hV'o, hV'eq, hV'sub⟩ := exists_isOpen_eqOn_piecewise_smoothedMax_left hε₀ hD'o
     (hφ'D.continuousOn.mono fun x hx ↦ hD'D (subset_closure hx))
     (f := φ') (g := g ∘ f) hS.continuous.continuousOn
-  have hhc : ConvexOn ℝ univ hh :=
-    convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh''
-  -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h` between `a₀` and `0`.
-  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := by
-    intro y hy
-    have hcv := (((hhc.subset (subset_univ _) (convex_Icc a₀ 0)).smul hA.le).sub
-      (concaveOn_id (convex_Icc a₀ 0))).le_max_of_mem_Icc (left_mem_Icc.2 ha₀.le)
-      (right_mem_Icc.2 ha₀.le) hy
-    simp only [Pi.sub_apply, smul_eq_mul, id, le_max_iff, hh0] at hcv
-    rcases hcv with h | h <;> linarith
+  -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h`.
+  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := fun y hy ↦ mul_sub_lt_of_convexOn_Icc
+    ((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').subset
+      (subset_univ _) (convex_Icc a₀ 0)) hh0 hε₀ hA.le hAa₀ hy
   have hιV' : ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V' := by
     rintro x (⟨y, hy, rfl⟩ | ⟨hx, hxU⟩)
     · refine hV'sub ⟨hUD' (subset_closure (hιU (mem_image_of_mem _ hy))), ?_⟩
@@ -353,18 +376,20 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   have hψ'smooth : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ' :=
     contMDiff_piecewise_smoothedMax hε₀ hD hD'o hD'D hφ'D hS hfr
   have hι0 : ι 0 ∈ ι '' closedBall 0 1 := mem_image_of_mem _ (mem_closedBall_self zero_le_one)
-  have hc₀ : φ' (ι 0) < g δ'' := by
-    have := hhi' _ (subset_closure (hUD' (subset_closure (hιU hι0))))
+  -- On the disc, `φ' ≤ hi < g δ₃ < g δ''`.
+  have hιc : ∀ x ∈ ι '' closedBall 0 1, φ' x < g δ'' := fun x hx ↦ by
+    have := hhi' _ (subset_closure (hUD' (subset_closure (hιU hx))))
     have := hgmono (half_lt_self hδ''pos)
     linarith
+  have hc₀ : φ' (ι 0) < g δ'' := hιc _ hι0
   have hκ0 : κ 0 = 0 := hκid ⟨ha₀.le, le_rfl⟩
   have hκc : ∀ y < 0, κ y < g δ'' := fun y hy ↦
     ((strictMono_of_deriv_pos hκ') hy).trans_le (hκ0.trans_le (hφ'0.trans hc₀).le)
   have hp₀ : ψ' (ι 0) < g δ'' := by rw [hψ'V' (hιV' (.inl hι0))]; exact hc₀
   have hfc : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ δ'' →
       x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := fun x hx hxδ ↦
-    eq_or_mem_criticalPoints_of_comp_of_le (hf1.mdifferentiable one_ne_zero) hhmono hh0 hh'
-      (hψf ▸ hψcrit) ha'c hδ''a' hx hxδ
+    eq_or_mem_criticalPoints_of_comp_of_neg (hf1.mdifferentiable one_ne_zero) hh0 hh'
+      (hψf ▸ hψcrit) hx (hfneg x hx hxδ)
   have hφcδ : criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Icc 0 δ'' = ∅ :=
     eq_empty_iff_forall_notMem.2 fun x hx ↦ hφc x ⟨hx.2.1, hx.2.2.trans hδ''₀⟩ hx.1
   have hband : ∀ x ∈ D', x ≠ ι 0 → |g (f x) - φ' x| < ε₀ → ∀ μ : ℝ, 0 < μ →
@@ -383,7 +408,7 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       fun y (hy : φ y < 0) ↦ show φ y ≤ δ₀ from hy.le.trans hδ₀.le)
   have hφ'd : MDifferentiableOn 𝓘(ℝ, E) 𝓘(ℝ) φ' D := hφ'D.mdifferentiableOn (by simp)
   have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hf.mdifferentiable (by simp)
-  refine ⟨U, hUo, hUc, hιU, fun x hx ↦ show x ∈ U₀ ∩ D from ⟨(hUW (subset_closure hx)).1.1.1,
+  refine ⟨U, hUo, hUc, hιU, fun x hx ↦ show x ∈ U₀ ∩ D from ⟨(hUW (subset_closure hx)).1.1,
       hD'D (subset_closure (hUD' (subset_closure hx)))⟩, κ, hκs, hκ', hκ'', hκid, hκ0, ψ',
     hψ'smooth,
     g δ'', hc₀, V', hV'o, hψ'V', hιV', hκφ, fun x hx ↦ ?_,
@@ -396,13 +421,10 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       hD hD'o hD'D hφ'D (fun y hy ↦ hφ's y (hD'D (subset_closure hy))) hgmono hS
       (fun y hy ↦ ?_) hfr hx
     rw [hgS]
-    exact (hδsO (show f y ≤ δs from hy.trans hδ''s)).const_mul_add _ hA
+    exact (hψδ'' y hy).const_mul_add _ hA
   · rintro x (hx | ⟨hx, hxU⟩)
-    · rw [mem_ofPred_eq]
-      rw [hψ'V' (hιV' (.inl hx))]
-      have := hhi' _ (subset_closure (hUD' (subset_closure (hιU hx))))
-      have := hgmono (half_lt_self hδ''pos)
-      linarith
+    · rw [mem_ofPred_eq, hψ'V' (hιV' (.inl hx))]
+      exact hιc x hx
     · rw [mem_ofPred_eq]
       rcases (show φ x ≤ 0 from hx).lt_or_eq with hlt | heq
       · rw [(hκφ x hxU hlt).eq_of_nhds]

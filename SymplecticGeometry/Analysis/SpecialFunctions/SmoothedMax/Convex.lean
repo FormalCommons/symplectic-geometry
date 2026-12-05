@@ -29,6 +29,9 @@ For a function `g : ℝ → ℝ` and a width `δ > 0`, this file studies
 * `SymplecticGeometry.exists_pos_mul_lt_and_mul_sub_two_mul_lt`: for `h` strictly increasing
   with `h 0 = 0`, a factor `A > 0` that meets the hypothesis of the previous lemma and puts
   `A * h - 2 * ε₀` below a given `m - ε₀` at `-δ₃` and above a given `M + ε₀` at `δ₃`.
+* `SymplecticGeometry.mul_sub_lt_of_convexOn_Icc` and
+  `SymplecticGeometry.mem_Ioo_of_abs_mul_sub_two_mul_sub_lt`: what these bounds give for
+  `A * h - 2 * ε₀`, on `[a₀, 0]` and near the values in `[m, M]`.
 
 ## References
 
@@ -125,6 +128,33 @@ theorem exists_pos_mul_lt_and_mul_sub_two_mul_lt {h : ℝ → ℝ} (hh : StrictM
     (t₃.eventually (Filter.eventually_gt_atTop (M + 3 * ε₀)))))).exists
   simp only [id] at e₁ e₂ e₃
   exact ⟨A, hA, by linarith, by linarith, by linarith⟩
+
+/-- Let `h` be convex on `[a₀, 0]` with `h 0 = 0`, and let `ε₀ > 0` and `A ≥ 0` with
+`A * h a₀ < a₀ + ε₀`. Then `A * h y - ε₀ < y` for every `y ∈ [a₀, 0]`, so
+`A * h - 2 * ε₀` lies more than `ε₀` below the identity there. -/
+theorem mul_sub_lt_of_convexOn_Icc {h : ℝ → ℝ} {a₀ A ε₀ y : ℝ} (hh : ConvexOn ℝ (Icc a₀ 0) h)
+    (h0 : h 0 = 0) (hε₀ : 0 < ε₀) (hA : 0 ≤ A) (hAa₀ : A * h a₀ < a₀ + ε₀) (hy : y ∈ Icc a₀ 0) :
+    A * h y - ε₀ < y := by
+  have ha₀ := hy.1.trans hy.2
+  -- `A * h - id` is convex on `[a₀, 0]`, so it is below `ε₀` there as it is at both ends.
+  have hcv := ((hh.smul hA).sub (concaveOn_id (convex_Icc a₀ 0))).le_max_of_mem_Icc
+    (left_mem_Icc.2 ha₀) (right_mem_Icc.2 ha₀) hy
+  simp only [Pi.sub_apply, smul_eq_mul, id, le_max_iff, h0] at hcv
+  rcases hcv with h | h <;> linarith
+
+/-- Let `h` be monotone and `A ≥ 0`, with `A * h (-δ₃) - 2 * ε₀ < m - ε₀` and
+`M + ε₀ < A * h δ₃ - 2 * ε₀`. If `a ∈ [m, M]` and `|A * h t - 2 * ε₀ - a| < ε₀`, then
+`t ∈ (-δ₃, δ₃)`. -/
+theorem mem_Ioo_of_abs_mul_sub_two_mul_sub_lt {h : ℝ → ℝ} (hh : Monotone h)
+    {A ε₀ δ₃ m M a t : ℝ} (hA : 0 ≤ A) (hm : A * h (-δ₃) - 2 * ε₀ < m - ε₀)
+    (hM : M + ε₀ < A * h δ₃ - 2 * ε₀) (ha : a ∈ Icc m M) (ht : |A * h t - 2 * ε₀ - a| < ε₀) :
+    t ∈ Ioo (-δ₃) δ₃ := by
+  obtain ⟨h₁, h₂⟩ := abs_lt.1 ht
+  refine ⟨lt_of_not_ge fun hle ↦ ?_, lt_of_not_ge fun hle ↦ ?_⟩
+  · have := mul_le_mul_of_nonneg_left (hh hle) hA
+    linarith [ha.1]
+  · have := mul_le_mul_of_nonneg_left (hh hle) hA
+    linarith [ha.2]
 
 end SymplecticGeometry
 
