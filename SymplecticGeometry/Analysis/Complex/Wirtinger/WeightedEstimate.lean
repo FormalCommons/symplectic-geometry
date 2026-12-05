@@ -5,15 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Complex.LeviForm.Basic
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
