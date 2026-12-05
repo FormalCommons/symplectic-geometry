@@ -7,16 +7,19 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Specializations
+public import TauCeti.Topology.Algebra.Module.Alternating.Wedge.AlmostComplexType
 
 /-!
-# Real and imaginary parts of the wedge of complex-valued forms
+# The wedge of complex-valued forms: real and imaginary parts, and types
 
 Let `E` be a real seminormed space. Tau Ceti's `ContinuousAlternatingMap.wedgeMul` is the wedge
 `α ∧ β` of continuous alternating maps with values in a normed algebra, taken for its
 multiplication. For complex-valued forms `α : E [⋀^Fin k]→L[ℝ] ℂ` and `β : E [⋀^Fin l]→L[ℝ] ℂ`,
 this file splits `α ∧ β` into real and imaginary parts, writing `Re ω` for
 `Complex.reCLM.compContinuousAlternatingMap ω` and `Im ω` for
-`Complex.imCLM.compContinuousAlternatingMap ω`.
+`Complex.imCLM.compContinuousAlternatingMap ω`. It also shows that types `(p,q)` for a real
+endomorphism `J` of `E` add under this wedge, which is Tau Ceti's
+`ContinuousAlternatingMap.IsOfType.pairedWedge` for the multiplication of `ℂ`.
 
 ## Main results
 
@@ -24,6 +27,8 @@ this file splits `α ∧ β` into real and imaginary parts, writing `Re ω` for
   `Re (α ∧ β) = Re α ∧ Re β - Im α ∧ Im β`.
 * `Complex.imCLM_compContinuousAlternatingMap_wedgeMul`:
   `Im (α ∧ β) = Re α ∧ Im β + Im α ∧ Re β`.
+* `ContinuousAlternatingMap.IsOfType.wedgeMul`: if `α` has type `(p,q)` and `β` type `(p',q')`,
+  then `α ∧ β` has type `(p + p', q + q')`.
 -/
 
 public section
@@ -58,5 +63,19 @@ theorem imCLM_compContinuousAlternatingMap_wedgeMul (α : E [⋀^Fin k]→L[ℝ]
     Units.smul_def, ← mul_add]
 
 end Complex
+
+namespace ContinuousAlternatingMap
+
+variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] {k l : ℕ} {J : E →L[ℝ] E}
+  {p q p' q' : ℕ} {α : E [⋀^Fin k]→L[ℝ] ℂ} {β : E [⋀^Fin l]→L[ℝ] ℂ}
+
+/-- The wedge `α ∧ β` of complex-valued forms of types `(p,q)` and `(p',q')` for `J` has type
+`(p + p', q + q')`. -/
+theorem IsOfType.wedgeMul (hα : α.IsOfType J p q) (hβ : β.IsOfType J p' q') :
+    (α.wedgeMul β).IsOfType J (p + p') (q + q') := by
+  rw [wedgeMul_def]
+  exact hα.pairedWedge (fun c a b ↦ smul_mul_assoc c a b) (fun c a b ↦ mul_smul_comm c a b) hβ
+
+end ContinuousAlternatingMap
 
 end

@@ -7,9 +7,9 @@ module
 
 public import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Specializations
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
-import TauCeti.Topology.Algebra.Module.Alternating.Wedge.AlmostComplexType
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
+import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
@@ -95,17 +95,12 @@ theorem unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual {z : E}
     (unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z)
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
           (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E)] = if k = j then 1 else 0 := by
-  obtain ⟨x, hx, rfl⟩ := hz
-  have hxs : x ∈ (extChartAt 𝓘(ℝ, E) p).source := by
-    rw [extChartAt_source]
-    exact unitaryCoframeDomain_subset_source p hx
-  have hxU : (extChartAt 𝓘(ℝ, E) p).symm (extChartAt 𝓘(ℝ, E) p x) ∈
-      closure (unitaryCoframeDomain E p) := by
-    rw [(extChartAt 𝓘(ℝ, E) p).left_inv hxs]
-    exact subset_closure hx
-  rw [unitaryCoframeCutoffForm_apply_of_mem_closure b p hxU]
-  exact unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt b p
-    ((extChartAt 𝓘(ℝ, E) p).map_source hxs) j k
+  rw [← mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+    b p hz j k, mpullbackWithin_apply]
+  congr 1
+  ext i
+  fin_cases i
+  rfl
 
 /-- At a point `φ.symm z`, `z ∈ φ '' U`, the wedge `ω j ∧ ω k` of two forms of the cut-off
 unitary frame takes the pair `(Xₗ, Xₘ)` of dual vectors to `δⱼₗ δₖₘ - δⱼₘ δₖₗ`. -/
@@ -204,17 +199,15 @@ theorem eq_sum_wedgeMul_unitaryCoframeCutoffForm {z : E}
     rw [SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold] at hα
     exact hα
   have hW (j k : ι) : (W j k).IsOfType (Complex.I • ContinuousLinearMap.id ℝ E) 0 2 := by
-    simp only [W, ContinuousAlternatingMap.wedgeMul_def]
-    exact (isOfType_unitaryCoframeCutoffForm_val b p j _).pairedWedge
-      (fun c a b ↦ smul_mul_assoc c a b) (fun c a b ↦ mul_smul_comm c a b)
+    exact (isOfType_unitaryCoframeCutoffForm_val b p j _).wedgeMul
       (isOfType_unitaryCoframeCutoffForm_val b p k _)
   have hWv {j k l m : ι} (hjk : j < k) (hlm : l < m) :
       W j k ![X l, X m] = if j = l ∧ k = m then 1 else 0 :=
     wedgeMul_unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual_of_lt b p hz hjk hlm
   -- The `Xⱼ` are a complex basis of `E`.
   have hli := linearIndependent_mfderivWithin_unitaryCoframeDual b p hz
-  let bX : Module.Basis ι ℂ E := .mk hli
-    (hli.span_eq_top_of_card_eq_finrank' (Module.finrank_eq_card_basis b).symm).ge
+  let bX : Module.Basis ι ℂ E :=
+    basisOfLinearIndependentOfCardEqFinrank' _ hli (Module.finrank_eq_card_basis b).symm
   refine ContinuousAlternatingMap.IsOfType.eq_zero_of_forall_apply_basis_orderEmbOfFin bX
     (hA.sub (ContinuousAlternatingMap.IsOfType.sum rfl fun j _ ↦
       ContinuousAlternatingMap.IsOfType.sum rfl fun k _ ↦ (hW j k).smul (A ![X j, X k])))
@@ -224,7 +217,7 @@ theorem eq_sum_wedgeMul_unitaryCoframeCutoffForm {z : E}
   have hlm : l < m := (s.orderEmbOfFin hs).strictMono (by decide)
   have hv : (fun a ↦ bX (s.orderEmbOfFin hs a)) = ![X l, X m] := by
     ext a : 1
-    fin_cases a <;> exact Module.Basis.mk_apply _ _ _
+    fin_cases a <;> exact congrFun (coe_basisOfLinearIndependentOfCardEqFinrank' _ _ _) _
   rw [hv, ContinuousAlternatingMap.sub_apply, sub_eq_zero, ContinuousAlternatingMap.sum_apply]
   simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply]
   rw [Finset.sum_eq_single l, Finset.sum_eq_single m]
@@ -253,11 +246,7 @@ theorem norm_toWithHermitianGram_sq_eq_sum_apply_unitaryCoframeDual {z : E}
             (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
             (∑ m, unitaryCoframeDualCoeffAt b p k m z • b m : E)]‖ ^ 2 := by
-  have hxU : (extChartAt 𝓘(ℝ, E) p).symm z ∈ unitaryCoframeDomain E p := by
-    obtain ⟨y, hy, rfl⟩ := hz
-    rw [(extChartAt 𝓘(ℝ, E) p).left_inv (by
-      rw [extChartAt_source]; exact unitaryCoframeDomain_subset_source p hy)]
-    exact hy
+  have hxU := ((mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hz).2
   set x := (extChartAt 𝓘(ℝ, E) p).symm z
   -- The wedges `ω j ∧ ω k`, `j < k`, are orthonormal.
   have hω (i j : ι) : complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
