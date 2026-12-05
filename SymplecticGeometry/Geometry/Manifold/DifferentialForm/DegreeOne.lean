@@ -93,15 +93,14 @@ theorem apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) N F 1)
       ∑ j, b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j •
         mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (Set.range 𝓘(ℝ, E)) w z
           ![b j] := by
-  have hs : ⇑(extChartAt 𝓘(ℝ, E) x).symm = (chartAt E x).symm := by
-    rw [extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id]
   set ℓ := (ContinuousAlternatingMap.ofSubsingleton ℝ E F (0 : Fin 1)).symm (w.inChartAt x z)
   have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
       (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
     refine (mpullbackWithin_apply _ _ w z _).trans ((inChartAt_apply w x z ![v]).symm.trans ?_)
     rw [Matrix.vec_single_eq_const]
     exact (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply ..).symm
-  rw [← hs, VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv V hz,
+  rw [← extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
+    VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv V hz,
     apply_eq_inChartAt_mvfderiv w ((extChartAt 𝓘(ℝ, E) x).map_target hz),
     (extChartAt 𝓘(ℝ, E) x).right_inv hz]
   simp only [hW, Matrix.cons_val_fin_one]
