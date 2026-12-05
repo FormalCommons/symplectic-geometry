@@ -14,7 +14,9 @@ import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 An injective linear map out of a finite-dimensional normed space over a complete field is
 antilipschitz (`LinearMap.injective_iff_antilipschitz`). This file makes the constant uniform
 along a family: if `L : X → E →L[𝕜] F` is continuous on a compact set `K` and each `L x`,
-`x ∈ K`, is injective, then one constant works for every `x ∈ K`.
+`x ∈ K`, is injective, then one constant works for every `x ∈ K`. Applied to the frame maps
+`c ↦ ∑ l, c l • b l x` of a family of vectors that depend continuously on `x` and are linearly
+independent at every point of `K`, this bounds the coordinates in the frame uniformly on `K`.
 
 ## Main results
 
@@ -22,6 +24,11 @@ along a family: if `L : X → E →L[𝕜] F` is continuous on a compact set `K`
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
   `x ∈ K`, is `AntilipschitzWith C`.
+* `IsCompact.exists_norm_le_mul_norm_sum_smul_of_linearIndependent`: for a continuous family of
+  linearly independent vectors `b l x`, there is `C > 0` with `‖c‖ ≤ C * ‖∑ l, c l • b l x‖` for
+  every `x ∈ K` and every `c`.
+* `IsCompact.exists_sum_smul_eq_and_norm_le_of_linearIndependent`: if moreover the `b l x` form a
+  basis at each `x ∈ K`, every `v` has coordinates `c` in it with `‖c l‖ ≤ C * ‖v‖`.
 
 ## Implementation notes
 
@@ -60,6 +67,44 @@ theorem exists_antilipschitzWith_of_continuousOn (hK : IsCompact K)
   obtain ⟨C, hCpos, hC⟩ := hK.exists_norm_le_mul_norm_apply_of_continuousOn hL hinj
   exact ⟨C.toNNReal, Real.toNNReal_pos.2 hCpos, fun x hx ↦ (L x).antilipschitz_of_bound
     fun v ↦ by simpa [Real.coe_toNNReal _ hCpos.le] using hC x hx v⟩
+
+/-- **Uniform lower bound for a continuous frame.** If each `b l : X → F`, `l : ι`, is continuous
+on a compact set `K` and the vectors `b l x` are linearly independent for every `x ∈ K`, then one
+constant `C > 0` bounds every coefficient vector by its combination:
+`‖c‖ ≤ C * ‖∑ l, c l • b l x‖` for every `x ∈ K` and every `c : ι → 𝕜`. -/
+theorem exists_norm_le_mul_norm_sum_smul_of_linearIndependent {ι : Type*} [Fintype ι]
+    {b : ι → X → F} (hK : IsCompact K) (hb : ∀ l, ContinuousOn (b l) K)
+    (hli : ∀ x ∈ K, LinearIndependent 𝕜 fun l ↦ b l x) :
+    ∃ C > 0, ∀ x ∈ K, ∀ c : ι → 𝕜, ‖c‖ ≤ C * ‖∑ l, c l • b l x‖ := by
+  -- The frame map `c ↦ ∑ l, c l • b l x`, as a continuous linear map.
+  let L : X → (ι → 𝕜) →L[𝕜] F := fun x ↦
+    ∑ l, (ContinuousLinearMap.proj l : (ι → 𝕜) →L[𝕜] 𝕜).smulRight (b l x)
+  have hL : ∀ x c, L x c = ∑ l, c l • b l x := fun x c ↦ by simp [L]
+  have hcont : ContinuousOn L K := continuousOn_clm_apply.2 fun c ↦ by
+    simp_rw [hL]
+    exact continuousOn_finsetSum _ fun l _ ↦ continuousOn_const.smul (hb l)
+  obtain ⟨C, hC, h⟩ := hK.exists_norm_le_mul_norm_apply_of_continuousOn hcont
+    fun x hx c d hcd ↦ (hli x hx).fintypeLinearCombination_injective <| by
+      simpa [Fintype.linearCombination_apply, hL] using hcd
+  exact ⟨C, hC, fun x hx c ↦ hL x c ▸ h x hx c⟩
+
+/-- **Coordinates in a continuous frame are uniformly bounded on a compact set.** If each
+`b l : X → F`, `l : ι`, is continuous on a compact set `K`, and for every `x ∈ K` the vectors
+`b l x` are linearly independent and as many as `finrank 𝕜 F`, so form a basis of `F`, then there
+is `C > 0` such that, for every `x ∈ K`, every `v : F` is `∑ l, c l • b l x` for some `c` with
+`‖c l‖ ≤ C * ‖v‖` for every `l`. -/
+theorem exists_sum_smul_eq_and_norm_le_of_linearIndependent [FiniteDimensional 𝕜 F]
+    {ι : Type*} [Fintype ι] {b : ι → X → F} (hK : IsCompact K) (hb : ∀ l, ContinuousOn (b l) K)
+    (hli : ∀ x ∈ K, LinearIndependent 𝕜 fun l ↦ b l x)
+    (hcard : Fintype.card ι = Module.finrank 𝕜 F) :
+    ∃ C > 0, ∀ x ∈ K, ∀ v : F, ∃ c : ι → 𝕜, v = ∑ l, c l • b l x ∧ ∀ l, ‖c l‖ ≤ C * ‖v‖ := by
+  obtain ⟨C, hC, h⟩ := hK.exists_norm_le_mul_norm_sum_smul_of_linearIndependent hb hli
+  refine ⟨C, hC, fun x hx v ↦ ?_⟩
+  have hv : v ∈ Submodule.span 𝕜 (Set.range fun l ↦ b l x) := by
+    rw [(hli x hx).span_eq_top_of_card_eq_finrank' hcard]
+    exact Submodule.mem_top
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun 𝕜).1 hv
+  exact ⟨c, rfl, fun l ↦ (norm_le_pi_norm c l).trans (h x hx c)⟩
 
 end IsCompact
 
