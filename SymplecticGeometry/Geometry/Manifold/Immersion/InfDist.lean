@@ -153,7 +153,7 @@ private theorem exists_eventually_infDist_le_mul_norm_snd [I'.Boundaryless]
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
     (hy : ι y ∈ e.source) :
     ∃ K, ∀ᶠ z in 𝓝 (e (ι y)), Metric.infDist z (e '' (e.source ∩ range ι)) ≤
-      K * ‖(h.equiv.symm (h.codChart.extend 𝓘(ℝ, E) (e.symm z))).2‖ := by
+      K * ‖h.normalCoord (e.symm z)‖ := by
   obtain ⟨hslice, hφ⟩ := h.eventually_extend_symm_equiv_eq
   obtain ⟨hΘ, hΘeq⟩ := h.tendsto_equiv_symm_extend_symm hy
   have hLu₀ := h.equiv_domChart_extend_apply h.mem_domChart_source
@@ -202,7 +202,8 @@ private theorem exists_eventually_infDist_le_mul_norm_snd [I'.Boundaryless]
   rw [hTz] at hle
   rw [hTs]
   refine hle.trans (le_of_eq ?_)
-  rw [Prod.dist_eq, dist_self, dist_eq_norm, sub_zero, max_eq_right (norm_nonneg _)]
+  rw [normalCoord_def, Prod.dist_eq, dist_self, dist_eq_norm, sub_zero,
+    max_eq_right (norm_nonneg _)]
 
 variable [FiniteDimensional ℝ F]
 
@@ -266,6 +267,7 @@ theorem exists_eventually_infDist_sq_le_mul [I'.Boundaryless]
   filter_upwards [hK, hΘ.eventually hcb, hΘeq] with z hdist hgz hz
   rw [hgu₀, sub_zero] at hgz
   simp only [g, comp_apply, hz] at hgz
+  rw [normalCoord_def] at hdist
   calc Metric.infDist z (e '' (e.source ∩ range ι)) ^ 2
       ≤ (K * ‖(L.symm (ψ (e.symm z))).2‖) ^ 2 := pow_le_pow_left₀ Metric.infDist_nonneg hdist 2
     _ = K ^ 2 / c * (c * ‖(L.symm (ψ (e.symm z))).2‖ ^ 2) := by field_simp
