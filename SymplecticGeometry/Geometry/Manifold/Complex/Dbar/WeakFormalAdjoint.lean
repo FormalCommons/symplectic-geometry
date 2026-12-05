@@ -35,9 +35,10 @@ The proof works in the chart. Write `D = φ.target ∩ φ.symm ⁻¹' Ω` and `b
   `θ_j` with compact support in `D` that do not depend on `w`
   (`SymplecticGeometry.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`). The
   weak equation turns it into `∫_D (u ∘ φ.symm) Φ`, with `Φ = -∑ j, ∂̄θ_j (b j)` smooth.
-* The right side, read in the chart by the change of variables of Tau Ceti for the inverse chart
+* The right side, read in the chart by the change of variables through the inverse chart
   (`TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm`, in
-  `Geometry/Manifold/Riemannian/VolumeChart.lean`), is `∫_D (u ∘ φ.symm) Ψ`, where `Ψ`
+  `Geometry/Manifold/Riemannian/VolumeChart.lean`, from Tau Ceti's
+  `Module.Basis.setIntegral_riemannianVolume_image_of_injOn`), is `∫_D (u ∘ φ.symm) Ψ`, where `Ψ`
   is `conj (ϑ_ψ f) e^{-ψ}` read in the chart and multiplied by the Riemannian Jacobian of
   `φ.symm`.
 * For a smooth `u` with compact support in the chart, both sides agree by the smooth identity and
