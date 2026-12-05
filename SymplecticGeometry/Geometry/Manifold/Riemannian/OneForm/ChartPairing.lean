@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
+import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -52,8 +53,9 @@ The steps:
   smooth on the chart target (`ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`).
 * The inverse chart carries Haar measure on `D`, weighted by the Riemannian Jacobian
   `TauCeti.riemannianJacobian` of the inverse chart, to the volume on the image of `D`
-  (`Module.Basis.setIntegral_riemannianVolume_image_of_injOn` and
-  `Module.Basis.integrableOn_riemannianVolume_image_iff_of_injOn`), and this Jacobian is smooth
+  (`TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm` and
+  `TauCeti.integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm`, in
+  `Geometry/Manifold/Riemannian/VolumeChart.lean`), and this Jacobian is smooth
   on the chart target (`TauCeti.contDiffOn_riemannianJacobian`). The test function `θ_j` is the
   `j`-th coordinate of the coordinate field of `X - i Y`, times this Jacobian and the weight
   `e^{-ψ ∘ φ.symm}`, extended by zero off `D`.
@@ -247,32 +249,20 @@ theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum {Ω :
   set g : M → ℂ := fun y ↦
     conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y)) *
       Real.exp (-ψ y)
-  have hgS : ∀ y ∉ φ.symm '' D, g y = 0 := fun y hy ↦ by
-    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy
-      ⟨φ y, ⟨φ.map_source (hfΩ h).2, by simpa [φ.left_inv (hfΩ h).2] using (hfΩ h).1⟩,
-        φ.left_inv (hfΩ h).2⟩
+  have hgS : ∀ y ∈ Ω, y ∉ φ.source → g y = 0 := fun y _ hy ↦ by
+    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy (hfΩ h).2
     simp only [g, show f.val y = (0 : TangentSpace 𝓘(ℝ, E) y [⋀^Fin 1]→L[ℝ] ℂ) from
       image_eq_zero_of_notMem_tsupport hy', map_zero]
     simp
-  have hSΩ : φ.symm '' D ⊆ Ω := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hz.2
   have hint (j) : IntegrableOn (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
       w z ![b j] * θ j z) D b.addHaar := by
     simpa only [smul_eq_mul] using ((hw j).integrable_smul_right_of_hasCompactSupport
       (hθ j).1.continuous.continuousOn (hθ j).2.1 (hθ j).2.2).integrableOn
-  have hinj : InjOn φ.symm D := φ.symm.injOn.mono inter_subset_left
-  have hdiff : ∀ z ∈ D, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm z := fun z hz ↦ by
-    have h := mdifferentiableWithinAt_extChartAt_symm (I := 𝓘(ℝ, E)) hz.1
-    rwa [modelWithCornersSelf_coe, range_id, mdifferentiableWithinAt_univ] at h
   refine ⟨?_, ?_⟩
-  · refine IntegrableOn.of_forall_sdiff_eq_zero ?_ hΩ.measurableSet fun y hy ↦ hgS y hy.2
-    exact (b.integrableOn_riemannianVolume_image_iff_of_injOn rfl hDo.measurableSet hinj hdiff
-      g).2 (IntegrableOn.congr_fun (integrable_finsetSum Finset.univ fun j _ ↦ hint j)
+  · exact (integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm hΩ b x hgS).2
+      (IntegrableOn.congr_fun (integrable_finsetSum Finset.univ fun j _ ↦ hint j)
         (fun z hz ↦ (hpt w z hz).symm) hDo.measurableSet)
-  · rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ.measurableSet hSΩ
-        fun y hy ↦ hgS y hy.2,
-      b.setIntegral_riemannianVolume_image_of_injOn rfl hDo.measurableSet hinj hdiff g,
+  · rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x hgS,
       setIntegral_congr_fun hDo.measurableSet (hpt w)]
     exact integral_finsetSum _ fun j _ ↦ hint j
 
