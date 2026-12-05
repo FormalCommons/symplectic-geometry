@@ -28,6 +28,8 @@ one-form through `TauCeti.SmoothForm.degreeOneEquiv`. This file links the two de
 * `TauCeti.SmoothAlmostComplexStructure.ofSubsingleton_dbarFunction_eq_delBar`: for a smooth
   `0`-form `α`, `∂bar α` at `x` is `dbarFunction` of its function at `x`, as an alternating map
   of one vector.
+* `TauCeti.SmoothAlmostComplexStructure.isOfType_ofSubsingleton_dbarFunction`: for any `f`,
+  `dbarFunction` of `f` at `x`, as an alternating map of one vector, has type `(0,1)`.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_eq_degreeOneEquiv_symm_iff`: for a smooth function
   `f`, the one-form `∂bar f` is the one-form of `β` exactly when `dbarFunction` of `f` is `β x`
   at every point `x`.
@@ -88,6 +90,17 @@ theorem ofSubsingleton_dbarFunction_eq_delBar (α : SmoothForm I M F 0) (x : M) 
     rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ← degreeOneEquiv_delBar,
       SmoothForm.degreeOneEquiv_apply_apply]
     exact congrArg _ (funext fun i ↦ by rw [Fin.fin_one_eq_zero i])
+
+/-- The value of `∂bar_J f` at `x`, viewed as a complex `1`-form on the tangent space at `x`,
+has type `(0,1)` for `J`. -/
+theorem isOfType_ofSubsingleton_dbarFunction (J : SmoothAlmostComplexStructure I M) (f : M → F)
+    (x : M) :
+    (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
+      (J.dbarFunction f x)).IsOfType (J.toEndomorphism x) 0 1 :=
+  (ContinuousAlternatingMap.isOfType_zero_one_iff _).2 fun v ↦ by
+    simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one,
+      neg_smul]
+    exact J.dbarFunction_apply_almostComplex f x v
 
 /-- For a smooth function `f`, seen as a `0`-form, `∂bar f` is the one-form of a smooth section
 `β` of `x ↦ (T_x M →L[ℝ] F)` exactly when `∂bar` of the function `y ↦ f y` is `β x` at every

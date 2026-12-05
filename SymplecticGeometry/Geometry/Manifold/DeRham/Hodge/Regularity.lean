@@ -282,8 +282,7 @@ private theorem contDiffOn_volumeDensity (ψ : PartialDiffeomorph I 𝓘(ℝ, E)
     ContDiffOn ℝ ∞ (fun y ↦ (b.addHaar.addHaarScalarFactor volume : ℝ) *
       riemannianJacobian (I := I) b ψ.symm y) ψ.target :=
   contDiffOn_const.mul
-    (TauCeti.contDiffOn_riemannianJacobian b ψ.symm.contMDiffOn (by simp) ψ.open_target
-    fun y hy ↦ (ψ.symm.isInvertible_mfderiv (by simp) hy).injective)
+    (ψ.contDiffOn_riemannianJacobian_symm b (by simp))
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [CompactSpace M] [T2Space M]
   [IsContMDiffRiemannianBundle I ∞ E fun x : M ↦ TangentSpace I x] in

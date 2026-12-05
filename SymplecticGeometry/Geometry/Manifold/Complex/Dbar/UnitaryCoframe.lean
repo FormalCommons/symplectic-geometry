@@ -9,6 +9,10 @@ public import Mathlib.Geometry.Manifold.BumpFunction
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
+public import TauCeti.Analysis.Complex.Wirtinger.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
@@ -58,6 +62,13 @@ Hermitian Gram products with them.
 The smoothness of the frame is the Hermitian Gram–Schmidt step of
 `ContMDiffOn.gramSchmidtNormed_bundle_complex`, applied to the bundle
 `SymplecticGeometry.WithHermitianGram`, whose real inner product is smooth for a smooth metric.
+
+Last, for a function `u : M → ℂ` and a `(0,1)`-form `α` at a point `x = φ.symm z` of `U`, with
+`φ` the chart at `p`, the Hermitian Gram product `⟪∂bar u x, α⟫` is
+`∑ j, conj (∂̄_{X j} (u ∘ φ.symm) z) * ⟪ω' j x, α⟫`, where `ω'` is the cut-off frame and
+`X j = ∑ k, unitaryCoframeDualCoeffAt b p j k z • b k`. Indeed `∂bar u x` has type `(0,1)`, its
+coefficient along `ω j` is its value on the dual vector, and that value is a conjugate Wirtinger
+derivative in the chart (`dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm`).
 
 ## Main definitions
 
@@ -119,8 +130,15 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
 * `SymplecticGeometry.eq_sum_inner_smul_unitaryCoframeCutoffForm` and
   `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm`: expansion and
   Parseval's identity, at every point, for `(0,1)`-forms that vanish outside `U`.
+* `SymplecticGeometry.mpullbackWithin_extChartAt_symm_apply_eq_sum_unitaryCoframeCutoffForm` and
+  `mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt`:
+  read in the chart on the image of `U`, a `(0,1)`-form is the combination of the cut-off forms
+  with its Hermitian Gram products as coefficients, and the cut-off forms are dual to the dual
+  frame.
 * `SymplecticGeometry.unitaryCoframeCutoffForm_spec`: these facts, together with those on the
   coefficients `a` and on the dual frame over `U` and its closure, in one statement.
+* `SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`:
+  `⟪∂bar u, α⟫` in the cut-off frame and the chart.
 
 ## References
 
@@ -249,6 +267,23 @@ theorem image_extChartAt_unitaryCoframeDomain :
   refine ⟨(extChartAt 𝓘(ℝ, E) p).symm y, ⟨?_, ?_⟩, (extChartAt 𝓘(ℝ, E) p).right_inv hyt⟩
   · simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hyt
   · rwa [mem_preimage, (extChartAt 𝓘(ℝ, E) p).right_inv hyt]
+
+omit [FiniteDimensional ℂ E] in
+/-- The image of `unitaryCoframeDomain E p` under the chart at `p` is open. -/
+theorem isOpen_image_extChartAt_unitaryCoframeDomain :
+    IsOpen (extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) := by
+  rw [image_extChartAt_unitaryCoframeDomain]
+  exact isOpen_ball
+
+/-- A point lies in the image of `unitaryCoframeDomain E p` under the chart `φ` at `p` if and
+only if it lies in the target of `φ` and `φ.symm` takes it into `unitaryCoframeDomain E p`. -/
+theorem mem_image_extChartAt_unitaryCoframeDomain_iff {y : E} :
+    y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p ↔
+      y ∈ (extChartAt 𝓘(ℝ, E) p).target ∧
+        (extChartAt 𝓘(ℝ, E) p).symm y ∈ unitaryCoframeDomain E p := by
+  rw [(extChartAt 𝓘(ℝ, E) p).image_eq_target_inter_inv_preimage (by
+    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p),
+    mem_inter_iff, mem_preimage]
 
 variable [T2Space M]
 
@@ -772,6 +807,47 @@ theorem eq_sum_inner_smul_unitaryCoframeCutoffForm {f : RoughForm 𝓘(ℝ, E) M
     exact eq_sum_inner_smul_unitaryCoframeAt b p (unitaryCoframeDomain_subset_source p hx) hf
   · simp [hfU hx, ← inner_toWithHermitianGram]
 
+/-- **A `(0,1)`-form in the cut-off frame, read in the chart.** Let `f` be a complex `1`-form
+and `y` a point of `φ '' U`, `φ` being the chart at `p` and `U = unitaryCoframeDomain E p`, such
+that `f` has type `(0,1)` at `φ.symm y`. Then the reading of `f` in `φ` at `y` on `w` is
+`∑ m, Fₘ y * ω'_m(y)(w)`, where `Fₘ y = ⟪ω' m, f⟫ (φ.symm y)` and `ω'_m(y)(w)` is the reading
+of `ω' m = unitaryCoframeCutoffForm b p m` at `y` on `w`. -/
+theorem mpullbackWithin_extChartAt_symm_apply_eq_sum_unitaryCoframeCutoffForm
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} {y : E}
+    (hy : y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p)
+    (hf : (f ((extChartAt 𝓘(ℝ, E) p).symm y)).IsOfType
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+        ((extChartAt 𝓘(ℝ, E) p).symm y)) 0 1) (w : E) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f y ![w] =
+      ∑ m, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
+          ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm y))
+          (f ((extChartAt 𝓘(ℝ, E) p).symm y)) *
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
+          (unitaryCoframeCutoffForm b p m).val y ![w] := by
+  have hx := ((mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy).2
+  simp only [mpullbackWithin_apply]
+  conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeCutoffForm b p hf fun h ↦ absurd hx h]
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul]
+
+/-- **Duality for the cut-off frame, read in the chart.** At a point `y` of `φ '' U`, `φ` being
+the chart at `p` and `U = unitaryCoframeDomain E p`, the reading in `φ` of the `k`-th form of the
+cut-off frame on the vector `∑ l, unitaryCoframeDualCoeffAt b p j l y • b l` of the dual frame is
+`1` if `k = j` and `0` otherwise. -/
+theorem mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+    {y : E} (hy : y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (j k : ι) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
+        (unitaryCoframeCutoffForm b p k).val y
+        ![∑ l, unitaryCoframeDualCoeffAt b p j l y • b l] = if k = j then 1 else 0 := by
+  obtain ⟨hyt, hyU⟩ := (mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy
+  rw [mpullbackWithin_apply,
+    unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hyU),
+    ← unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt b p hyt j k]
+  congr 1
+  ext l
+  fin_cases l
+  rfl
+
 /-- **Parseval's identity** in the cut-off frame. Let `f` be a complex `1`-form on `M` and `x`
 a point of `M` at which `f` has type `(0,1)`, and at which `f` is zero if `x` lies outside
 `unitaryCoframeDomain E p`. Then the squared norm of `f x` for the Hermitian Gram product is
@@ -879,6 +955,62 @@ theorem unitaryCoframeCutoffForm_spec :
       (image_closure_unitaryCoframeDomain_subset_target p) m
     exact ⟨max C₁ C₂, fun j k l hl y hy ↦ ⟨(hC₁ j k l hl y hy).trans (le_max_left _ _),
       (hC₂ j k l hl y hy).trans (le_max_right _ _)⟩⟩
+
+open SmoothAlmostComplexStructure in
+/-- **`⟪∂bar u, α⟫` in the unitary frame.** Let `φ` be the extended chart at `p`, `z` a point
+of `φ '' unitaryCoframeDomain E p` and `x = φ.symm z`. Let `ω' j` be the cut-off frame and
+`X j = ∑ k, unitaryCoframeDualCoeffAt b p j k z • b k` the dual vectors read in the chart. For
+every function `u : M → ℂ` and every complex `1`-form `α` at `x` of type `(0,1)`, the Hermitian
+Gram product, conjugate linear in its first argument, of `∂bar u x` with `α` is
+`∑ j, conj (∂̄_{X j} (u ∘ φ.symm) z) * ⟪ω' j x, α⟫`, where `∂̄_{X j}` is the conjugate Wirtinger
+derivative in the direction `X j`. -/
+theorem complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm {z : E}
+    (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (u : M → ℂ)
+    {α : TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z) [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+      ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 1) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ
+          (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) ℂ (0 : Fin 1)
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u
+            ((extChartAt 𝓘(ℝ, E) p).symm z))) α =
+      ∑ j, conj (conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
+          (∑ k, unitaryCoframeDualCoeffAt b p j k z • b k)) *
+        complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+          ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z)) α := by
+  have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target :=
+    image_closure_unitaryCoframeDomain_subset_target p (image_mono subset_closure hz)
+  have hxU : (extChartAt 𝓘(ℝ, E) p).symm z ∈ unitaryCoframeDomain E p := by
+    obtain ⟨y, hyU, rfl⟩ := hz
+    rwa [(extChartAt 𝓘(ℝ, E) p).left_inv
+      (by simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p hyU)]
+  have hx := unitaryCoframeDomain_subset_source p hxU
+  simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hxU)]
+  -- The coefficient of `∂bar u` along `ω j` is its value on the `j`-th dual vector.
+  have hcoef (j : ι) : complexAlternatingFormInner
+      (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+      (unitaryCoframeAt b p j ((extChartAt 𝓘(ℝ, E) p).symm z))
+      (ContinuousAlternatingMap.ofSubsingleton ℝ
+          (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) ℂ (0 : Fin 1)
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u
+            ((extChartAt 𝓘(ℝ, E) p).symm z))) =
+      conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
+        (∑ k, unitaryCoframeDualCoeffAt b p j k z • b k) := by
+    have h := congrArg (fun γ ↦ γ ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
+        (range 𝓘(ℝ, E)) z (∑ k, unitaryCoframeDualCoeffAt b p j k z • b k : E)])
+      (eq_sum_inner_smul_unitaryCoframeAt b p hx
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).isOfType_ofSubsingleton_dbarFunction
+          u _))
+    simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+      unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt b p hzt, smul_eq_mul, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
+    rw [← h, ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one]
+    exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hzt u _
+  conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
+  rw [← inner_toWithHermitianGram, map_sum, inner_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [map_smul, inner_smul_right, ← hcoef, ← inner_toWithHermitianGram,
+    ← inner_toWithHermitianGram, inner_conj_symm, mul_comm]
 
 end Cutoff
 

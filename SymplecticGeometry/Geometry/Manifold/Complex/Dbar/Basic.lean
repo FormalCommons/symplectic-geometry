@@ -20,13 +20,13 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Opens.Basic
 /-!
 # `∂bar` read in a chart
 
-Let `J` be a smooth almost complex structure on a manifold `M`, and `ψ : M → ℂ` a partial
-diffeomorphism that is pseudoholomorphic from `J` to multiplication by `i` at every point of its
-source (`TauCeti.IsPseudoholomorphicAt`), as the
+Let `J` be a smooth almost complex structure on a manifold `M`, and `ψ : M → E'` a partial
+diffeomorphism into a complex normed space that is pseudoholomorphic from `J` to multiplication by
+`i` at every point of its source (`TauCeti.IsPseudoholomorphicAt`), as the
 isothermal charts of `TauCeti.SmoothAlmostComplexStructure.exists_isothermal_partialDiffeomorph`
-do. This file shows that the operator `∂bar_J` on functions (`dbarFunction`), evaluated on the
-preimage under `dψ` of a vector `z : ℂ`, is the conjugate Wirtinger derivative of the function
-read through `ψ⁻¹`, in the direction `z`. It uses Tau Ceti's
+and the charts of a complex manifold do. This file shows that the operator `∂bar_J` on functions
+(`dbarFunction`), evaluated on the preimage under `dψ` of a vector `z : E'`, is the conjugate
+Wirtinger derivative of the function read through `ψ⁻¹`, in the direction `z`. It uses Tau Ceti's
 `OpenPartialHomeomorph.MDifferentiable.isPseudoholomorphicAt_symm`, by which `ψ⁻¹` is
 pseudoholomorphic from `i` to `J`.
 
@@ -63,6 +63,10 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
   `conjWirtingerDeriv (u ∘ g) y v`: Tau Ceti's
   `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, read through `TauCeti.mpullback`.
+* `dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm`, in the same namespace:
+  on a complex manifold, for the extended chart `φ` at `p`, `z` in its target and any `u`,
+  `∂bar u (φ.symm z) (dφ⁻¹ v) = conjWirtingerDeriv (u ∘ φ.symm) z v`: the first result, for the
+  holomorphic chart restricted to its open target (`extChartPartialDiffeomorph`).
 * `SmoothAlmostComplexStructure.norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le`: for `g`
   holomorphic from a complex normed space into a complex manifold `M` with a Riemannian metric,
   with `‖dg z w‖ ≤ b * ‖w‖`, `‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖∂bar f (g z)‖ * b`. It is Tau
@@ -105,21 +109,22 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- Let `ψ` be a partial diffeomorphism from `M` to `ℂ` that is pseudoholomorphic from `J` to
-multiplication by `i` at every point of its source. At `w` in its target, `∂bar_J f` at
-`ψ.symm w`, evaluated on the preimage `dψ⁻¹ z` of `z : ℂ`, is the conjugate Wirtinger derivative
-of `f ∘ ψ.symm` at `w` in the direction `z`. -/
+/-- Let `ψ` be a partial diffeomorphism from `M` to a complex normed space `E'` that is
+pseudoholomorphic from `J` to multiplication by `i` at every point of its source. At `w` in its
+target, `∂bar_J f` at `ψ.symm w`, evaluated on the preimage `dψ⁻¹ z` of `z : E'`, is the
+conjugate Wirtinger derivative of `f ∘ ψ.symm` at `w` in the direction `z`. -/
 theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
-    (J : SmoothAlmostComplexStructure I M) {ψ : PartialDiffeomorph I 𝓘(ℝ, ℂ) M ℂ ∞}
-    (hψ : ∀ y ∈ ψ.source, IsPseudoholomorphicAt J (ofComplexManifold ℂ ℂ) ψ y)
-    {w : ℂ} (hw : w ∈ ψ.target) (f : M → F) (z : ℂ) :
-    J.dbarFunction f (ψ.symm w) (mfderiv 𝓘(ℝ, ℂ) I ψ.symm w z) =
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
+    (J : SmoothAlmostComplexStructure I M) {ψ : PartialDiffeomorph I 𝓘(ℝ, E') M E' ∞}
+    (hψ : ∀ y ∈ ψ.source, IsPseudoholomorphicAt J (ofComplexManifold E' E') ψ y)
+    {w : E'} (hw : w ∈ ψ.target) (f : M → F) (z : E') :
+    J.dbarFunction f (ψ.symm w) (mfderiv 𝓘(ℝ, E') I ψ.symm w z) =
       conjWirtingerDeriv (f ∘ ψ.symm) w z := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  set u := mfderiv 𝓘(ℝ, ℂ) I ψ.symm w z
+  set u := mfderiv 𝓘(ℝ, E') I ψ.symm w z
   -- `ψ⁻¹` is pseudoholomorphic from `i` to `J` at `w`.
-  have hJ : mfderiv 𝓘(ℝ, ℂ) I ψ.symm w (Complex.I • z) = J (ψ.symm w) u :=
-    (ofComplexManifold_apply (E := ℂ) w z).symm ▸
+  have hJ : mfderiv 𝓘(ℝ, E') I ψ.symm w (Complex.I • z) = J (ψ.symm w) u :=
+    (ofComplexManifold_apply (E := E') w z).symm ▸
       ((ψ.toOpenPartialHomeomorph_mdifferentiable hn).isPseudoholomorphicAt_symm hw
         (hψ _ (ψ.map_target hw))).mfderiv_apply_commute z
   rw [conjWirtingerDeriv_apply, ψ.fderiv_comp_symm_apply hn f hw,
@@ -172,6 +177,31 @@ theorem mpullback_ofSubsingleton_dbarFunction_apply {g : E' → M} {y : E'}
   rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hg hu, mpullback_apply,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply]
   simp
+
+/-- **`∂bar` read in an extended chart of a complex manifold.** Let `φ` be the extended chart at
+`p` of a complex manifold `M`, `z` a point of its target and `u : M → F` any function. Then
+`∂bar u` at `φ.symm z`, evaluated on the image of `v : E` under the differential of `φ.symm` at
+`z`, is the conjugate Wirtinger derivative of `u ∘ φ.symm` at `z` in the direction `v`. -/
+theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : M) {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) (u : M → F) (v : E) :
+    (ofComplexManifold E M).dbarFunction u ((extChartAt 𝓘(ℝ, E) p).symm z)
+        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z v) =
+      conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z v := by
+  set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
+  have hψs : ⇑ψ.symm = (extChartAt 𝓘(ℝ, E) p).symm :=
+    funext (extChartPartialDiffeomorph_symm_apply 𝓘(ℝ, E) ∞ p)
+  have hzψ : z ∈ ψ.target := by
+    rwa [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target p).interior_eq]
+  -- `ψ` is the holomorphic chart at `p`, so it is pseudoholomorphic on its source.
+  have hψ (y : M) (hy : y ∈ ψ.source) :
+      IsPseudoholomorphicAt (ofComplexManifold E M) (ofComplexManifold E E) ψ y := by
+    rw [extChartPartialDiffeomorph_source, extChartAt_source] at hy
+    rw [coe_extChartPartialDiffeomorph]
+    exact isPseudoholomorphicAt_ofComplexManifold_iff.2
+      (mdifferentiableAt_extChartAt (I := 𝓘(ℂ, E)) hy.1)
+  have h := (ofComplexManifold E M).dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv hψ hzψ u v
+  rw [ModelWithCorners.Boundaryless.range_eq_univ, mfderivWithin_univ]
+  rwa [hψs] at h
 
 end ComplexManifold
 
