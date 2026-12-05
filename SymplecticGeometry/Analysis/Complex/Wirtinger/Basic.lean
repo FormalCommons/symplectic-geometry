@@ -614,6 +614,36 @@ theorem _root_.ContDiff.continuous_trace_wirtingerDeriv {n : WithTop ℕ∞} {Z 
     Continuous fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z) :=
   continuous_trace.comp (hZ.continuous_wirtingerDeriv hn)
 
+/-- The Wirtinger derivative of a map of class `C¹` on an open set `s`, along a vector field
+continuous on `s`, is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_wirtingerDeriv_apply_of_isOpen {s : Set V} {Z : V → V}
+    (hg : ContDiffOn ℝ 1 g s) (hs : IsOpen s) (hZ : ContinuousOn Z s) :
+    ContinuousOn (fun y ↦ TauCeti.wirtingerDeriv g y (Z y)) s := fun y hy ↦
+  (((hg.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0) (by norm_num)).continuousAt.clm_apply
+    ((hZ y hy).continuousAt (hs.mem_nhds hy))).continuousWithinAt
+
+open ComplexConjugate in
+/-- The conjugate Wirtinger derivative of a complex function of class `C¹` on an open set `s`,
+along a vector field continuous on `s`, is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_conjWirtingerDeriv_apply_of_isOpen {s : Set V}
+    {Z : V → V} {f : V → ℂ} (hf : ContDiffOn ℝ 1 f s) (hs : IsOpen s) (hZ : ContinuousOn Z s) :
+    ContinuousOn (fun y ↦ TauCeti.conjWirtingerDeriv f y (Z y)) s := by
+  have hc : ⇑(Complex.conjCLE : ℂ ≃L[ℝ] ℂ) ∘ f = fun y ↦ conj (f y) :=
+    funext fun y ↦ Complex.conjCLE_apply (f y)
+  have h := ((Complex.conjCLE : ℂ ≃L[ℝ] ℂ).contDiff.comp_contDiffOn
+    hf).continuousOn_wirtingerDeriv_apply_of_isOpen hs hZ
+  rw [hc] at h
+  refine (Complex.continuous_conj.comp_continuousOn h).congr fun y _ ↦ ?_
+  rw [Function.comp_apply, wirtingerDeriv_conj_comp_apply, starRingEnd_self_apply]
+
+/-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `C¹` on an open
+set `s` is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_trace_wirtingerDeriv_of_isOpen {s : Set V} {Z : V → V}
+    (hZ : ContDiffOn ℝ 1 Z s) (hs : IsOpen s) :
+    ContinuousOn (fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z)) s := fun y hy ↦
+  (continuous_trace.continuousAt.comp ((hZ.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0)
+    (by norm_num)).continuousAt).continuousWithinAt
+
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
 differentiable at `x`. -/
 theorem _root_.ContDiffAt.differentiableAt_conjWirtingerDeriv (hg : ContDiffAt ℝ 2 g x) :

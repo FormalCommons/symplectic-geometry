@@ -159,6 +159,8 @@ def unitaryCoframeDualDiv (j : ι) (z : E) : ℂ :=
       (extChartAt 𝓘(ℝ, E) p).symm y) : ℂ)) z (unitaryCoframeDualAt b p j z) +
     LinearMap.trace ℂ E (wirtingerDeriv (unitaryCoframeDualAt b p j) z)
 
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [T2Space M] in
 /-- The definition of `unitaryCoframeDualDiv`. -/
 theorem unitaryCoframeDualDiv_def (j : ι) (z : E) :
     unitaryCoframeDualDiv b p j z =
@@ -168,58 +170,24 @@ theorem unitaryCoframeDualDiv_def (j : ι) (z : E) :
         LinearMap.trace ℂ E (wirtingerDeriv (unitaryCoframeDualAt b p j) z) :=
   (rfl)
 
-/-- The Wirtinger derivative of a map of class `C¹` on an open set, along a vector field
-continuous there, is continuous there. -/
-private theorem continuousOn_wirtingerDeriv_apply {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℂ W] {g : E → W} {Y : E → E} {s : Set E} (hs : IsOpen s)
-    (hg : ContDiffOn ℝ 1 g s) (hY : ContinuousOn Y s) :
-    ContinuousOn (fun y ↦ wirtingerDeriv g y (Y y)) s := fun y hy ↦
-  (((hg.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0) (by norm_num)).continuousAt.clm_apply
-    ((hY y hy).continuousAt (hs.mem_nhds hy))).continuousWithinAt
-
-/-- The conjugate Wirtinger derivative of a complex function of class `C¹` on an open set, along
-a vector field continuous there, is continuous there. -/
-private theorem continuousOn_conjWirtingerDeriv_apply {g : E → ℂ} {Y : E → E} {s : Set E}
-    (hs : IsOpen s) (hg : ContDiffOn ℝ 1 g s) (hY : ContinuousOn Y s) :
-    ContinuousOn (fun y ↦ conjWirtingerDeriv g y (Y y)) s := by
-  have h := continuousOn_wirtingerDeriv_apply hs
-    ((Complex.conjCLE : ℂ ≃L[ℝ] ℂ).contDiff.comp_contDiffOn hg) hY
-  refine (Complex.continuous_conj.comp_continuousOn h).congr fun y _ ↦ ?_
-  have hc : ⇑(Complex.conjCLE : ℂ ≃L[ℝ] ℂ) ∘ g = fun y ↦ conj (g y) :=
-    funext fun y ↦ Complex.conjCLE_apply (g y)
-  rw [Function.comp_apply, hc, wirtingerDeriv_conj_comp_apply, starRingEnd_self_apply]
-/-- The holomorphic divergence of a vector field of class `C¹` on an open set is continuous
-there. -/
-private theorem continuousOn_trace_wirtingerDeriv {Y : E → E} {s : Set E} (hs : IsOpen s)
-    (hY : ContDiffOn ℝ 1 Y s) :
-    ContinuousOn (fun y ↦ LinearMap.trace ℂ E (wirtingerDeriv Y y)) s := fun y hy ↦
-  (continuous_trace.continuousAt.comp ((hY.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0)
-    (by norm_num)).continuousAt).continuousWithinAt
-
-/-- The Riemannian Jacobian of the inverse chart is smooth on the chart target. -/
-private theorem contDiffOn_riemannianJacobian_finBasis :
-    ContDiffOn ℝ ∞ (riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
-      (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p).target :=
-  contDiffOn_riemannianJacobian_extChartAt_symm (n := ∞) (Module.finBasis ℝ E) p (by simp)
-
-/-- The logarithm of the Riemannian Jacobian of the inverse chart is smooth on the chart
-target. -/
-private theorem contDiffOn_log_riemannianJacobian :
-    ContDiffOn ℝ ∞ (fun y ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
-      (extChartAt 𝓘(ℝ, E) p).symm y) : ℂ)) (extChartAt 𝓘(ℝ, E) p).target :=
-  Complex.ofRealCLM.contDiff.comp_contDiffOn ((contDiffOn_riemannianJacobian_finBasis p).log
-    fun _ hy ↦ (riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm hy).injective).ne')
-
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [T2Space M] in
 /-- For a smooth Riemannian metric, the divergences `unitaryCoframeDualDiv b p j` are continuous
 on the target of the chart at `p`. -/
 theorem continuousOn_unitaryCoframeDualDiv (j : ι) :
     ContinuousOn (unitaryCoframeDualDiv b p j) (extChartAt 𝓘(ℝ, E) p).target := by
   have ho := isOpen_extChartAt_target (I := 𝓘(ℝ, E)) p
   have hX := (contDiffOn_unitaryCoframeDualAt b p j).of_le (m := 1) (by simp)
-  exact ((continuousOn_wirtingerDeriv_apply ho ((contDiffOn_log_riemannianJacobian p).of_le
-    (by simp)) hX.continuousOn).add (continuousOn_trace_wirtingerDeriv ho hX)).congr
+  have hL : ContDiffOn ℝ ∞ (fun y ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E))
+      (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm y) : ℂ)) (extChartAt 𝓘(ℝ, E) p).target :=
+    Complex.ofRealCLM.contDiff.comp_contDiffOn
+      (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
+        p (by simp))
+  exact (((hL.of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen ho
+    hX.continuousOn).add (hX.continuousOn_trace_wirtingerDeriv_of_isOpen ho)).congr
     fun z _ ↦ unitaryCoframeDualDiv_def b p j z
 
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] in
 /-- **The divergences of the dual frame are bounded.** For a smooth Riemannian metric, one
 constant bounds `‖unitaryCoframeDualDiv b p j z‖` for all `j` and all `z` in the chart image of
 `U = unitaryCoframeDomain E p`, whose closure is a compact subset of the chart source. -/
@@ -238,6 +206,8 @@ theorem exists_norm_unitaryCoframeDualDiv_le :
   exact ⟨∑ j, max (C j) 0, fun j z hz ↦ (hC j z (image_mono subset_closure hz)).trans
     ((le_max_left _ _).trans (Finset.single_le_sum (f := fun j ↦ max (C j) 0)
       (fun _ _ ↦ le_max_right _ _) (Finset.mem_univ j)))⟩
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [Fintype ι] in
 /-- For a smooth Riemannian metric, the coefficient `⟪ω j, f⟫` of a smooth complex `1`-form `f` on
 the `j`-th form `ω j = unitaryCoframeCutoffForm b p j` of the cut-off unitary coframe, read in the
 extended chart at `p`, is smooth on the chart target. -/
@@ -282,11 +252,11 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set φ := extChartAt 𝓘(ℝ, E) p
   set U := unitaryCoframeDomain E p
-  set D := φ '' (U ∩ Ω) with hD
+  set D := φ '' (U ∩ Ω)
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   set X := unitaryCoframeDualAt b p
   set F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1
-    ((unitaryCoframeCutoffForm b p j).val (φ.symm y)) (f.val (φ.symm y)) with hF
+    ((unitaryCoframeCutoffForm b p j).val (φ.symm y)) (f.val (φ.symm y))
   set ψ' : E → ℝ := fun y ↦ ψ (φ.symm y)
   set L : E → ℂ := fun y ↦ (Real.log (κ y) : ℂ)
   set Φ : E → ℝ := fun y ↦ ψ' y - Real.log (κ y)
@@ -304,7 +274,9 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   have hDs {y : E} (hy : y ∈ D) : φ.symm y ∈ U ∩ Ω := by
     obtain ⟨x, hx, rfl⟩ := hy
     rwa [φ.left_inv (hUs hx.1)]
-  have hκ : ContDiffOn ℝ ∞ κ φ.target := contDiffOn_riemannianJacobian_finBasis p
+  have hκ : ContDiffOn ℝ ∞ κ φ.target :=
+    contDiffOn_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E) p
+      (by simp)
   have hκpos {y : E} (hy : y ∈ φ.target) : 0 < κ y :=
     riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm hy).injective
   have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) φ.target :=
@@ -376,7 +348,9 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
       ((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn (by simp)).differentiableAt
         (hnD hy)
     have d₂ : DifferentiableAt ℝ L y :=
-      ((contDiffOn_log_riemannianJacobian p).differentiableOn (by simp)).differentiableAt
+      ((Complex.ofRealCLM.contDiff.comp_contDiffOn
+        (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E) p
+          (by simp))).differentiableOn (by simp)).differentiableAt
         ((isOpen_extChartAt_target p).mem_nhds (hDt hy))
     rw [h]
     exact wirtingerDeriv_sub d₁ d₂
@@ -433,8 +407,8 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   have hwc : ContinuousOn (fun y ↦ conj (w y)) D :=
     (Complex.continuous_conj.comp hw.continuous).continuousOn
   have hdw (j : ι) : ContinuousOn (fun y ↦ conj (conjWirtingerDeriv w y (X j y))) D :=
-    Complex.continuous_conj.comp_continuousOn (continuousOn_conjWirtingerDeriv_apply hDo
-      (hw.of_le (by simp)).contDiffOn ((hX j).continuousOn.mono hDt))
+    Complex.continuous_conj.comp_continuousOn ((hw.of_le (by simp)).contDiffOn
+      |>.continuousOn_conjWirtingerDeriv_apply_of_isOpen hDo ((hX j).continuousOn.mono hDt))
   have hAi : Integrable A (Module.finBasis ℝ E).addHaar := by
     refine hI A ?_ hg₀c hg₀D fun y hy ↦ ?_
     · refine ContinuousOn.congr (f := fun z ↦ κ z • (conj (u₀ (φ.symm z)) * H z * e z)) ?_
@@ -462,16 +436,17 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
       · exact indicator_of_notMem hyD _
   have hCi (j : ι) : Integrable (C j) (Module.finBasis ℝ E).addHaar := by
     refine hI (C j) ?_ hK hKD fun y hy ↦ ?_
-    · exact (((continuousOn_wirtingerDeriv_apply hDo ((hFh j).of_le (by simp))
-        ((hX j).continuousOn.mono hDt)).sub ((continuousOn_wirtingerDeriv_apply hDo
-          ((Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ).of_le (by simp))
-          ((hX j).continuousOn.mono hDt)).mul (hFhc j))).mul hwc).mul hEc
+    · exact (((((hFh j).of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo
+        ((hX j).continuousOn.mono hDt)).sub
+          ((((Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ).of_le
+            (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo
+              ((hX j).continuousOn.mono hDt)).mul (hFhc j))).mul hwc).mul hEc
     · have hy' : y ∉ tsupport (Fh j) := fun h ↦ hy (hFhts j h)
       simp [C, hFhK j y hy, wirtingerDeriv_of_notMem_tsupport hy']
   have hRi (j : ι) : Integrable (R j) (Module.finBasis ℝ E).addHaar := by
     refine hI (R j) ?_ hK hKD fun y hy ↦ ?_
-    · exact ((hFhc j).mul ((hdw j).add ((continuousOn_trace_wirtingerDeriv hDo
-        (((hX j).mono hDt).of_le (by simp))).mul hwc))).mul hEc
+    · exact ((hFhc j).mul ((hdw j).add (((((hX j).mono hDt).of_le
+        (by simp)).continuousOn_trace_wirtingerDeriv_of_isOpen hDo).mul hwc))).mul hEc
     · simp [R, hFhK j y hy]
   have hAB : ∫ y, A y ∂(Module.finBasis ℝ E).addHaar = ∫ y, B y ∂(Module.finBasis ℝ E).addHaar :=
     h2.symm
@@ -480,7 +455,8 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   calc _ = ∫ y, (A y - B y + ∑ j, (C j y + R j y)) ∂(Module.finBasis ℝ E).addHaar :=
         integral_congr_ae (Filter.Eventually.of_forall hpt)
     _ = 0 := by
-      rw [integral_add (f := fun y ↦ A y - B y) (hAi.sub hBi) hCR, integral_sub hAi hBi, hAB, sub_self, zero_add,
+      rw [integral_add (f := fun y ↦ A y - B y) (hAi.sub hBi) hCR, integral_sub hAi hBi, hAB,
+        sub_self, zero_add,
         integral_finsetSum (f := fun j y ↦ C j y + R j y) _ fun j _ ↦ (hCi j).add (hRi j)]
       refine Finset.sum_eq_zero fun j _ ↦ ?_
       rw [integral_add (hCi j) (hRi j), hflat j, neg_add_cancel]
@@ -521,15 +497,16 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set φ := extChartAt 𝓘(ℝ, E) p
   set U := unitaryCoframeDomain E p
-  set D := φ '' (U ∩ Ω) with hD
+  set D := φ '' (U ∩ Ω)
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   set X := unitaryCoframeDualAt b p
   set F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1
-    ((unitaryCoframeCutoffForm b p j).val (φ.symm y)) (f.val (φ.symm y)) with hF
+    ((unitaryCoframeCutoffForm b p j).val (φ.symm y)) (f.val (φ.symm y))
   set ψ' : E → ℝ := fun y ↦ ψ (φ.symm y)
   set H : E → ℂ := fun y ↦ J.dbarFormalAdjointFun ψ f (φ.symm y)
   set G : E → ℂ := fun y ↦ -∑ j, (wirtingerDeriv (F j) y (X j y) -
-    wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) - ∑ j, unitaryCoframeDualDiv b p j y * F j y
+    wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) -
+      ∑ j, unitaryCoframeDualDiv b p j y * F j y
   set e : E → ℂ := fun y ↦ (Real.exp (-ψ' y) : ℂ)
   have hUs : U ⊆ φ.source := by
     simpa only [U, φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
@@ -553,15 +530,17 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   -- `κ (H - G) e` is continuous on `D` and vanishes there against every test function.
   set Ψ : E → ℂ := fun y ↦ κ y • ((H y - G y) * e y)
   have hGc : ContinuousOn G D :=
-    (continuousOn_finsetSum _ fun j _ ↦ (continuousOn_wirtingerDeriv_apply hDo
-      ((hFs j).of_le (by simp)) (hXc j)).sub ((continuousOn_wirtingerDeriv_apply hDo
-        ((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').of_le (by simp)) (hXc j)).mul
-          (hFs j).continuousOn)).neg.sub (continuousOn_finsetSum _ fun j _ ↦
+    (continuousOn_finsetSum _ fun j _ ↦ (((hFs j).of_le
+      (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo (hXc j)).sub
+        ((((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').of_le
+          (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo (hXc j)).mul
+            (hFs j).continuousOn)).neg.sub (continuousOn_finsetSum _ fun j _ ↦
       ((continuousOn_unitaryCoframeDualDiv b p j).mono hDt).mul (hFs j).continuousOn)
   have hΨc : ContinuousOn Ψ D := by
     simp only [Ψ, Complex.real_smul]
     exact (Complex.continuous_ofReal.comp_continuousOn
-      ((contDiffOn_riemannianJacobian_finBasis p).continuousOn.mono hDt)).mul
+      ((contDiffOn_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E) p
+        (by simp)).continuousOn.mono hDt)).mul
       ((((J.contMDiff_dbarFormalAdjointFun hΩ hψ
         (hfU.trans inter_subset_right)).continuous.comp_continuousOn hsymmc).sub hGc).mul
         (Complex.continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
@@ -575,7 +554,7 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
     Complex.ofReal_ne_zero.2
       (riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm (hDt hz)).injective).ne'
   have hez : e z ≠ 0 := Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
-  simp only [Ψ, Pi.zero_apply, Complex.real_smul, mul_eq_zero, hez, or_false,
+  simp only [Ψ, Complex.real_smul, mul_eq_zero, hez, or_false,
     sub_eq_zero] at hΨz
   exact hΨz.resolve_left hκz
 

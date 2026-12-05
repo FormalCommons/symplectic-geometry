@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # The Riemannian volume read in charts
@@ -48,7 +49,8 @@ For the density in the chart:
 
 * `TauCeti.contDiffOn_riemannianJacobian_extChartAt_symm`: the Riemannian Jacobian of the inverse
   chart is of class `C^m` on the chart target when the metric is `C^m` and the manifold `C^n`,
-  for `m + 1 ≤ n`, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`.
+  for `m + 1 ≤ n`, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`; so is its logarithm
+  (`TauCeti.contDiffOn_log_riemannianJacobian_extChartAt_symm`).
 * `TauCeti.exists_le_riemannianJacobian_extChartAt_symm_le`: on the chart image of a compact
   subset of the chart source, it is bounded above and away from zero, by
   `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le` for the chart as a partial
@@ -214,6 +216,18 @@ theorem contDiffOn_riemannianJacobian_extChartAt_symm {m n : ℕ∞ω}
       (extChartAt I x).target :=
   contDiffOn_riemannianJacobian b (contMDiffOn_extChartAt_symm x) hmn
     (isOpen_extChartAt_target x) fun _ hy ↦ (isInvertible_mfderiv_extChartAt_symm hy).injective
+
+/-- The logarithm of the Riemannian Jacobian of the inverse of the preferred chart at `x`, in a
+basis `b` of the model, is of class `C^m` on the chart target when the manifold is `C^n` and the
+metric `C^m`, for `m + 1 ≤ n`: the Jacobian is positive there. -/
+theorem contDiffOn_log_riemannianJacobian_extChartAt_symm {m n : ℕ∞ω}
+    [IsManifold I n M]
+    [IsContMDiffRiemannianBundle I m E (fun x : M ↦ TangentSpace I x)]
+    (b : Module.Basis ι ℝ E) (x : M) (hmn : m + 1 ≤ n) :
+    ContDiffOn ℝ m (fun z ↦ Real.log (riemannianJacobian (I := I) b (extChartAt I x).symm z))
+      (extChartAt I x).target :=
+  (contDiffOn_riemannianJacobian_extChartAt_symm b x hmn).log fun _ hy ↦
+    (riemannianJacobian_pos b (isInvertible_mfderiv_extChartAt_symm hy).injective).ne'
 
 /-- On the chart image of a compact subset `K` of the source of the preferred chart at `x`, the
 Riemannian Jacobian of the inverse chart, in a basis `b` of the model, is bounded above and away
