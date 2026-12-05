@@ -137,10 +137,9 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
   followed by the isometric inclusion of the complex-antilinear operators into the real-linear
   ones; so the two derivatives have the same norm.
-* `TauCeti.wirtingerDeriv_conjWirtingerDeriv_apply_eq_add`: for `g` real `C²` at `x` and a vector
-  field `X` real differentiable there, `∂_v (\bar∂g(·) (X ·))(x)` is the derivative in the fixed
-  direction `X x` plus `\bar∂g(x) (\bar∂X(x) v)`, by Mathlib's `fderiv_clm_apply`; the
-  counterpart, for the antilinear `\bar∂g` under `∂`, of
+* `TauCeti.wirtingerDeriv_clmₛₗ_apply_apply`: the Leibniz rule
+  `∂(T u)(x) v = T x (\bar∂u(x) v) + ∂T(x) v (u x)` for a map `T` into complex-antilinear maps,
+  by Mathlib's `fderiv_clm_apply`; the counterpart, for `∂` and antilinear `T`, of
   `TauCeti.conjWirtingerDeriv_clm_apply_apply` in `Wirtinger/Coordinates.lean`.
 * `TauCeti.norm_conjWirtingerDeriv_le_add_norm_fderiv_sub` and
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv_le_add_norm_iteratedFDeriv_sub`: `\bar∂e₂`
@@ -764,25 +763,24 @@ section VaryingDirection
 
 variable {x : V}
 
-/-- **The Wirtinger derivative of `\bar∂g` along a vector field.** For `g` real `C²` at `x` and
-a vector field `X` real differentiable at `x`, differentiating `y ↦ \bar∂g(y) (X y)` along `v`
-gives the derivative in the fixed direction `X x`, plus `\bar∂g(x)` applied to the conjugate
-Wirtinger derivative `\bar∂X(x) v` of the field: since `\bar∂g(x)` is complex antilinear, the
-complex-linear part of `v ↦ \bar∂g(x) (DX(x) v)` sees only the antilinear part of `DX(x)`. -/
-theorem wirtingerDeriv_conjWirtingerDeriv_apply_eq_add {X : V → V} (hg : ContDiffAt ℝ 2 g x)
-    (hX : DifferentiableAt ℝ X x) (v : V) :
-    wirtingerDeriv (fun y ↦ conjWirtingerDeriv g y (X y)) x v =
-      wirtingerDeriv (fun y ↦ conjWirtingerDeriv g y (X x)) x v +
-        conjWirtingerDeriv g x (conjWirtingerDeriv X x v) := by
-  -- `y ↦ \bar∂g(y)` seen as a map into the real-linear operators
-  set ι : (V →L⋆[ℂ] W) →L[ℝ] V →L[ℝ] W :=
+/-- **The Leibniz rule for the Wirtinger derivative** of `y ↦ T y (u y)`, for a map `T` into
+complex-antilinear maps and a map `u`, both real differentiable at `x`:
+`∂(T u)(x) v = T x (\bar∂u(x) v) + ∂T(x) v (u x)`. Since `T x` is antilinear, the complex-linear
+part of `v ↦ T x (Du(x) v)` sees only the antilinear part `\bar∂u(x)` of `Du(x)`. -/
+theorem wirtingerDeriv_clmₛₗ_apply_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {T : V → E →L⋆[ℂ] W} {u : V → E} (hT : DifferentiableAt ℝ T x)
+    (hu : DifferentiableAt ℝ u x) (v : V) :
+    wirtingerDeriv (fun y ↦ T y (u y)) x v =
+      T x (conjWirtingerDeriv u x v) + wirtingerDeriv T x v (u x) := by
+  -- `y ↦ T y` seen as a map into the real-linear operators
+  set ι : (E →L⋆[ℂ] W) →L[ℝ] E →L[ℝ] W :=
     ContinuousLinearMap.restrictScalarsₛₗLI.toContinuousLinearMap
-  have hB : DifferentiableAt ℝ (fun y ↦ ι (conjWirtingerDeriv g y)) x :=
-    ι.differentiableAt.comp x hg.differentiableAt_conjWirtingerDeriv
-  have hι (L : V →L⋆[ℂ] W) (u : V) : ι L u = L u := by simp [ι]
+  have hι (L : E →L⋆[ℂ] W) (e : E) : ι L e = L e := by simp [ι]
+  have hB : DifferentiableAt ℝ (fun y ↦ ι (T y)) x := ι.differentiableAt.comp x hT
+  have hBf : fderiv ℝ (fun y ↦ ι (T y)) x = ι ∘L fderiv ℝ T x := ι.fderiv_comp_left hT
   simp only [← hι]
-  rw [wirtingerDeriv_apply, wirtingerDeriv_apply, fderiv_clm_apply hB hX,
-    fderiv_clm_apply hB (differentiableAt_const _), conjWirtingerDeriv_apply X]
+  rw [wirtingerDeriv_apply, fderiv_clm_apply hB hu, hBf, wirtingerDeriv_apply,
+    conjWirtingerDeriv_apply u]
   simp [hι, map_smulₛₗ, smul_sub, smul_add, map_ofNat]
   abel
 
