@@ -496,8 +496,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
     congr 2
     ring
   have hSn := norm_weakDbarOne_sq_of_isOfType hΩ (hφ₂.continuousOn.aemeasurable hΩ.measurableSet)
-    hψ.continuousOn (hF.mono fun x hx ↦ by rw [hx, ContinuousLinearEquiv.symm_apply_apply]) hf hKf
-    hKfΩ hf0 hS
+    hψ.continuousOn hF hf hKf hKfΩ hS
   -- Putting the pieces together.
   replace h1 : ∫ x in Ω, (a * t - A + a * l x) * q x * e x ∂μ ≤
       C * (∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * e x ∂μ +
