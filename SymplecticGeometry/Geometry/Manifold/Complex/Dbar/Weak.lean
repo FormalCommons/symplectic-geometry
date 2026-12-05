@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic

@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeTwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 

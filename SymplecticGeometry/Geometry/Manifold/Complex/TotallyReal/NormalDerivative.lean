@@ -97,8 +97,7 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
   have hγ : ContDiffOn ℝ ∞ (φ ∘ ι) U :=
     contMDiffOn_iff_contDiffOn.1 ((contMDiffOn_chart (I := 𝓘(ℝ, E))).comp hιc.contMDiffOn
       fun _ hx ↦ hx)
-  have hk : ContDiffOn ℝ ∞ (h ∘ φ.symm) φ.target :=
-    contMDiffOn_iff_contDiffOn.1 (hh.comp_contMDiffOn (contMDiffOn_chart_symm (I := 𝓘(ℝ, E))))
+  have hk : ContDiffOn ℝ ∞ (h ∘ φ.symm) φ.target := contDiffOn_comp_chartAt_symm hh (ι x₀)
   set jE : E →L[ℝ] E := Complex.I • ContinuousLinearMap.id ℝ E
   set N : F → F →L[ℝ] E := fun s ↦ jE ∘L fderiv ℝ (φ ∘ ι) s with hN_def
   have hN : ContDiffOn ℝ ∞ N U := contDiffOn_const.clm_comp (hγ.fderiv_of_isOpen hU (by simp))

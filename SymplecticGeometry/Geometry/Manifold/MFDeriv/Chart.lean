@@ -49,12 +49,6 @@ and `TangentBundle.mem_chart_source_iff`.
   the coordinate expression at the chart image of `y` is the differential at `y` precomposed
   with a tangent coordinate change; the boundaryless form of Tau Ceti's
   `TauCeti.fderivWithin_comp_extChartAt_symm`.
-* `ContMDiff.contDiffOn_comp_extChartAt_symm`: a `C^n` map into a normed space is `C^n` in every
-  chart.
-* `ContMDiffOn.contDiffOn_comp_extChartAt_symm`: a map into a normed space that is `C^n` on `s`
-  is `C^n` in every chart, on the points of the chart target that the inverse chart sends into `s`.
-* `ContMDiffOn.contDiffOn_extChartAt_comp`: a map from a normed space into a manifold, `C^n` on a
-  set, is `C^n` in every chart where its reading is defined.
 * `writtenInExtChartAt_model_space_left`: the reading of a map from a normed space in extended
   charts.
 * `MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt`: the differential of a map from a
@@ -88,7 +82,7 @@ and `TangentBundle.mem_chart_source_iff`.
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -136,30 +130,6 @@ theorem fderiv_comp_extChartAt_symm [I.Boundaryless] [IsManifold I 1 M]
     TauCeti.fderivWithin_comp_extChartAt_symm x hy]
 
 end SymplecticGeometry
-
-/-- A `C^n` map into a normed space is `C^n` in every chart: its coordinate expression
-`f ∘ (extChartAt I x).symm` is `C^n` on the target of the extended chart. -/
-theorem ContMDiff.contDiffOn_comp_extChartAt_symm {n : WithTop ℕ∞} [IsManifold I n M]
-    (hf : ContMDiff I 𝓘(𝕜, F) n f) (x : M) :
-    ContDiffOn 𝕜 n (f ∘ (extChartAt I x).symm) (extChartAt I x).target :=
-  contMDiffOn_iff_contDiffOn.mp (hf.comp_contMDiffOn (contMDiffOn_extChartAt_symm x))
-
-/-- A map into a normed space that is `C^n` on a set `s` is `C^n` in every chart: its coordinate
-expression `f ∘ (extChartAt I x).symm` is `C^n` on the points of the target of the extended chart
-that the inverse chart maps into `s`. -/
-theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm {n : WithTop ℕ∞} [IsManifold I n M]
-    {s : Set M} (hf : ContMDiffOn I 𝓘(𝕜, F) n f s) (x : M) :
-    ContDiffOn 𝕜 n (f ∘ (extChartAt I x).symm)
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' s) :=
-  contMDiffOn_iff_contDiffOn.mp (hf.comp' (contMDiffOn_extChartAt_symm x))
-
-/-- A map from a normed space into `M` that is `C^n` on a set `s` is `C^n` in every chart: its
-reading `extChartAt I x ∘ g` is `C^n` on the points of `s` that `g` maps into the source of the
-chart at `x`. -/
-theorem ContMDiffOn.contDiffOn_extChartAt_comp {n : WithTop ℕ∞} [IsManifold I n M] {g : F → M}
-    {s : Set F} (hg : ContMDiffOn 𝓘(𝕜, F) I n g s) (x : M) :
-    ContDiffOn 𝕜 n (extChartAt I x ∘ g) (s ∩ g ⁻¹' (chartAt H x).source) :=
-  (contMDiffOn_extChartAt.comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2).contDiffOn
 
 /-- The reading of a map `g` from a normed space into `M` in extended charts at `x` and at
 `g x` is `extChartAt I (g x) ∘ g`: the chart of the normed space is the identity. -/
