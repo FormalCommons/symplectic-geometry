@@ -37,8 +37,9 @@ The norm bounds specialize those for any `C¹` map with injective differentials
 (`ContMDiffOn.exists_norm_mfderiv_le_mul_norm`, `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`)
 to `ψ.symm`, whose differentials are invertible (Tau Ceti's
 `PartialDiffeomorph.isInvertible_mfderiv`). The Jacobian is positive where the differential is
-injective (`TauCeti.riemannianJacobian_pos`), and continuous
-(`TauCeti.continuousOn_riemannianJacobian`).
+injective (`TauCeti.riemannianJacobian_pos`), continuous
+(`TauCeti.continuousOn_riemannianJacobian`), and `C^m` for a `C^m` metric
+(`TauCeti.contDiffOn_riemannianJacobian`).
 
 ## Main definitions
 
@@ -73,6 +74,8 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
   of `ψ` on a compact subset of `ψ.source`.
 * `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le`: the Riemannian Jacobian of `ψ.symm`
   is bounded above and away from zero on a compact subset of `ψ.target`.
+* `PartialDiffeomorph.contDiffOn_riemannianJacobian_symm`: the Riemannian Jacobian of `ψ.symm`
+  is `C^m` on `ψ.target` when the metric is `C^m` and `ψ` is `C^n` with `m + 1 ≤ n`.
 
 ## References
 
@@ -361,6 +364,17 @@ theorem exists_le_riemannianJacobian_symm_le {ι : Type*} [Fintype ι] [Decidabl
   obtain ⟨y₀, hy₀, hmin⟩ := hK.exists_isMinOn hne hcont
   exact ⟨_, C, TauCeti.riemannianJacobian_pos b
     (ψ.symm.isInvertible_mfderiv hn (hKψ hy₀)).injective, fun y hy ↦ ⟨hmin hy, hle y hy⟩⟩
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- The Riemannian Jacobian of `ψ.symm`, in any basis of `E`, is of class `C^m` on `ψ.target`
+when `ψ` is a `C^n` partial diffeomorphism and the metric is `C^m`, for `m + 1 ≤ n`. -/
+theorem contDiffOn_riemannianJacobian_symm {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ∞ω}
+    [IsContMDiffRiemannianBundle I m E (fun x : M ↦ TangentSpace I x)]
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (b : Module.Basis ι ℝ E) (hmn : m + 1 ≤ n) :
+    ContDiffOn ℝ m (TauCeti.riemannianJacobian (I := I) b ψ.symm) ψ.target :=
+  have hn : n ≠ 0 := fun h ↦ by simp [h] at hmn
+  TauCeti.contDiffOn_riemannianJacobian b ψ.symm.contMDiffOn hmn ψ.open_target
+    fun _ hy ↦ (ψ.symm.isInvertible_mfderiv hn hy).injective
 
 end PartialDiffeomorph
 
