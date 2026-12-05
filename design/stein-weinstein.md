@@ -14138,7 +14138,7 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     same, since `σ`, the frame and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives
-    `D : ModelSurroundChart E m φ ι C`: `σ` and `Φ` as 14d19 does, and
+    `D : RadialModelChart E m φ ι C 8`: `σ` and `Φ` as 14d19 does, and
     then, for every open `U ⊇ ι '' closedBall 0 1` and every open
     `U₁ ⊇ ι '' sphere 0 1`, a `ModelSurroundImplant D U U₁ η`: the rest
     of its conclusions, with `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7
@@ -14875,7 +14875,8 @@ for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
 `β` of row 14h.
 
 *The statement (row 19h5).* In `Surround/Relative/Basic.lean`,
-`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`. Hypotheses:
+`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, whose statement
+row 19h6 extends in place. Hypotheses:
 
 - those of `exists_surround` for `φ` and `ι` (with `[FiniteDimensional ℂ E]`
   and `[T2Space M]`), with `φ` strictly plurisubharmonic on
@@ -15148,13 +15149,11 @@ of 14d19 and 14d20). The second-order comparison that *Comparison with
   such that `ι '' (closedBall 0 ρ)` lies in `Φ '' (Φ.source ∩ range
   (modelDisc k m))` through `L ∘ σ`; in step 3, `U` also has closure
   disjoint from the compact `K ∩ φ ⁻¹' Iic b`, which misses the disc, and
-  lies in `{φ̂ > a₂}`; in step 5, `ε₀ ≤ -a₂ / 2`; in step 6, with
-  `-c < 0` the maximum of `ψ` on the compact
-  `K ∩ closure U ∩ φ ⁻¹' Iic (-ε₀ / 2)` (negative by 14d20c, since
-  that set lies on the core beyond the sphere), `A` also satisfies
-  `-A * c - 2 * ε₀ < inf φ̂ - ε₀` over the closure of `D'`. Then
-  `S < φ̂ - ε₀` on `K ∩ closure U`: on its part in `{φ ≥ -ε₀ / 2}` since
-  `ψ ≤ 0` there, and on the rest by the choice of `A`; off `U` as in
+  lies in `{φ̂ > a₂}`; in step 5, `ε₀ = -a₂ / 2`; in step 6, with
+  `-c < 0` the maximum of `f₁` on the compact `K ∩ closure U`
+  (negative: that set lies on the disc or, by 14d20c, on the core
+  beyond the sphere), also `δ₃ ≤ c`. Then `S ≤ A * h (-δ₃) - 2 * ε₀ <
+  φ̂ - ε₀` on `K ∩ closure U` by the choice of `A`; off `U` as in
   19h5. That condition is open, so `V'` can be taken to contain `K`.
   The bound: on `U`, `ψ' ≥ φ̂ > a₂` (`le_smoothedMax_left`); off `U`,
   `ψ' = φ` on `{φ ≤ 0}`, and `ψ' ≥ S > -2 * ε₀ ≥ a₂` on `{φ > 0}`.
@@ -16862,13 +16861,14 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      and `b y = μ ρ (Y ρ)` since `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`, gives
      `collarField_eq`: the field is
      `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H - τ df (Y ρ) • (Z ρ - C • Y ρ))`
-     on `U`, and `X` off `{f < c''}`. This gives its joint smoothness in
-     `(t, x)`: `Y`, `Z` and `H` are `moserField`s of `mextDerivₗ _ 1 Λ`
-     (with `-Λ`, `-Λ.timeDeriv` and the pullback of `-df` along
-     `Prod.snd`), jointly smooth by `contMDiffAt_moserField`, composed
-     with `(t, x) ↦ (ρ, x)`. It is a Liouville field of the form by Tau
-     Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`, since it
-     is dual to the primitive (`collarField_def`, step 3).
+     on `U`, and `X` off `{f < c''}`. Its joint smoothness in `(t, x)`,
+     `contMDiffAt_collarField`, holds where the derivative is
+     nondegenerate: the forms are a smooth family (step 6), so it follows
+     from `IsSmoothFamily.contMDiffAt_liouvilleField`, the joint
+     smoothness of the Liouville fields of any smooth family of one-forms,
+     which `contMDiffAt_moserField` gives. It is a Liouville field of the
+     form by Tau Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`,
+     since it is dual to the primitive (`collarField_def`, step 3).
   5. *Gradient-like.* By the companion,
      `df (collarField t) = (1 + a w)⁻¹ df (Y ρ)`, which is positive on
      the collar. `isGradientLike_of_forall_isGradientLikeAt`: on the open
@@ -17438,9 +17438,9 @@ The rows.
   `a k (t, ·) = e` for all `t` and all `k` beyond some index, the map
   `fun q ↦ infiniteConcat (fun k s ↦ a k (s, q.2)) (e q.2) q.1` is `C^n`
   on `unitInterval × N`. Proof: before time `1` by
-  `infiniteConcat_eventuallyEq` and the smoothness of the reparametrized
-  stage, near time `1` since the map is `e` there
-  (`infiniteConcat_mem_of_le`). `IsSmoothFamily.infiniteConcat` is
+  `exists_eventually_infiniteConcat_eq` and the smoothness of the
+  reparametrized stage, near time `1` since the map is `e` there
+  (`eventually_infiniteConcat_mem`). `IsSmoothFamily.infiniteConcat` is
   derived from it through `isSmoothFamily_iff_contMDiff` and
   `apply_infiniteConcat`. 120 lines.
 - **Row 20d** (`Weinstein/InfiniteConcat.lean`). Gluing infinitely many
