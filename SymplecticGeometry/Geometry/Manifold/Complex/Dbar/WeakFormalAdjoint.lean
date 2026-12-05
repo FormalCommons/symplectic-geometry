@@ -205,7 +205,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
     have hsymm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) 1 φ.symm D :=
       ((contMDiffOn_extChartAt_symm (n := ∞) x).of_le (by simp)).mono inter_subset_left
     have hgc : ContinuousOn g Ω :=
-      ((SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun _ hΩ hψ hf
+      ((SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun _ hΩ hψ
         hfΩ').continuous.continuousOn.star).mul
         (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
           hψ.continuousOn.neg))
