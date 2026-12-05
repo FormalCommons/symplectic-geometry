@@ -26,6 +26,7 @@ import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Topology.Order.Compact
 
 /-!
 # Interpolating Liouville forms on a regular collar
@@ -1258,15 +1259,9 @@ private theorem IsWeinsteinHomotopy.isWeinsteinStructure_ite [T2Space M]
     hW.isProperMap.congr_cocompact hGt.continuous (mem_cocompact.2 ⟨_, hK, fun y hy ↦
       (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds⟩), ?_, hmorse,
     hH.isGradientLike_ite Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV t⟩
-  -- `G t` is bounded below on the compact `{f ≤ c''}`, and is `f` off it.
-  obtain ⟨m, hm⟩ := hW.bddBelow
-  obtain ⟨m', hm'⟩ := (hK.image hGt.continuous).bddBelow
-  refine ⟨min m m', ?_⟩
-  rintro _ ⟨y, rfl⟩
-  by_cases hy : f y ≤ c''
-  · exact (min_le_right _ _).trans (hm' ⟨y, hy, rfl⟩)
-  · rw [show G y = f y from (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds]
-    exact (min_le_left _ _).trans (hm ⟨y, rfl⟩)
+  -- `G t` is continuous on the compact `{f ≤ c''}`, and is `f` off it.
+  exact hW.bddBelow.range_of_eqOn_compl hK hGt.continuous.continuousOn fun y hy ↦
+    (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds
 
 /-- **Interpolating on a regular collar above a Weinstein homotopy.** Let
 `(ωt t, Xt t, Ft t)` be a Weinstein homotopy on a Hausdorff manifold `M` with `Ft 0 = f`, and `Λ`

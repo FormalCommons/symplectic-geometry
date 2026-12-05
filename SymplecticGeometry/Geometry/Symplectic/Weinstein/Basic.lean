@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Topology.Order.Compact
 import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
@@ -262,12 +263,7 @@ theorem of_eqOn_compl [T2Space M] (hW : IsWeinsteinStructure ω X f)
     hW.isGeneralizedMorse.of_eqOn_compl hK.isClosed hg hfg hcrit, hgY⟩
   · exact hW.isProperMap.congr_cocompact hg.continuous
       (Filter.eventuallyEq_of_mem hK.compl_mem_cocompact hfg)
-  · -- `g` is bounded below on `K` by continuity, and off `K` as `f` is.
-    refine ((hK.bddBelow_image hg.continuous.continuousOn).union hW.bddBelow).mono ?_
-    rintro _ ⟨x, rfl⟩
-    by_cases hxK : x ∈ K
-    · exact .inl ⟨x, hxK, rfl⟩
-    · exact .inr ⟨x, (hfg hxK).symm⟩
+  · exact hW.bddBelow.range_of_eqOn_compl hK hg.continuous.continuousOn hfg
 
 open scoped Topology in
 /-- **Changing the function on a compact set, by reparametrizations near the critical points.**
