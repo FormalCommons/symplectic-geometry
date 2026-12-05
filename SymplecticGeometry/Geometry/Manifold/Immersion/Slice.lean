@@ -18,7 +18,8 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 Let `f : M → N` be a `C^n` immersion at `x` with complement `F`, with normal-form charts `φ` on
 `M` and `ψ` on `N` and linear equivalence `L : E × F ≃ E''` (`h.domChart`, `h.codChart`,
 `h.equiv`). Read through `L⁻¹`, the extended chart `ψ` has an `E`-coordinate and an
-`F`-coordinate, the *normal coordinate* `p ↦ (L⁻¹ (ψ p)).2`, and `f` reads as `u ↦ (u, 0)` there
+`F`-coordinate, the *normal coordinate* `p ↦ (L⁻¹ (ψ p)).2`
+(`Manifold.IsImmersionAtOfComplement.normalCoord`), and `f` reads as `u ↦ (u, 0)` there
 (`Manifold.IsImmersionAtOfComplement.equiv_symm_codChart_extend_apply`).
 
 If `f` is moreover a topological embedding and `M` is boundaryless, then on a neighbourhood `V`
@@ -53,7 +54,8 @@ is `C²` at `s (f y')`, the critical Hessian there is the symmetrization of
 `(u, w) ↦ Q (s (f y')) (L⁻¹ (dψ u)).2 (L⁻¹ (dψ w)).2`, which is that form itself when
 `Q (s (f y'))` is symmetric. Since `y` vanishes at `f y'`, the derivative of `Q` along `s` drops
 out of the Hessian (`SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`). The statements
-write `s` as `Manifold.IsImmersionAtOfComplement.tangentialCoord` and `u ↦ (L⁻¹ (dψ u)).2` as
+write `s` as `Manifold.IsImmersionAtOfComplement.tangentialCoord`, `y` as
+`Manifold.IsImmersionAtOfComplement.normalCoord` and `u ↦ (L⁻¹ (dψ u)).2` as
 `Manifold.IsImmersionAtOfComplement.normalMap`, the names of `Immersion/Chart.lean`. When `F` is an
 inner product space and `Q` is constantly twice the inner product, the normal quadratic is the
 squared normal coordinate (`Manifold.IsImmersionAtOfComplement.norm_sq_snd_eq_bilin_snd`), and
@@ -136,44 +138,40 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- **The slice of an embedding.** Let `f` be a topological embedding of a boundaryless manifold
 which is an immersion at `x`. Then there is an open neighbourhood `V` of `f x` inside the source
 of the codomain chart, whose preimage lies in the source of the domain chart, on which a point
-lies in the image of `f` exactly when its `F`-coordinate `(h.equiv.symm (ψ p)).2` vanishes,
-`ψ` being the extended codomain chart. -/
+lies in the image of `f` exactly when its normal coordinate `h.normalCoord p`, the `F`-component
+of `h.equiv.symm (ψ p)` with `ψ` the extended codomain chart, vanishes. -/
 theorem exists_isOpen_mem_range_iff_snd_eq_zero [I.Boundaryless]
     (h : IsImmersionAtOfComplement F I J n f x) (hf : IsEmbedding f) :
     ∃ V : Set N, IsOpen V ∧ f x ∈ V ∧ V ⊆ h.codChart.source ∧ f ⁻¹' V ⊆ h.domChart.source ∧
-      ∀ p ∈ V, (p ∈ range f ↔ (h.equiv.symm (h.codChart.extend J p)).2 = 0) := by
+      ∀ p ∈ V, (p ∈ range f ↔ h.normalCoord p = 0) := by
   -- Because `f` is an embedding, an open set of `N` cuts `f '' h.domChart.source` out of the
   -- image.
   obtain ⟨O, hO, hOf⟩ := hf.isInducing.isOpen_iff.1 h.domChart.open_source
   have hmemO : ∀ y : M, f y ∈ O ↔ y ∈ h.domChart.source := fun y ↦ by rw [← hOf]; rfl
   -- The part of the codomain chart lying over the target of the domain chart.
-  have hU : IsOpen ((fun v : E × F ↦ I.symm v.1) ⁻¹' h.domChart.target) :=
-    h.domChart.open_target.preimage (I.continuous_symm.comp continuous_fst)
-  have hc : ContinuousOn (fun p ↦ h.equiv.symm (h.codChart.extend J p)) h.codChart.source := by
-    have := h.codChart.continuousOn_extend (I := J)
-    rw [h.codChart.extend_source] at this
-    exact h.equiv.symm.continuous.comp_continuousOn this
-  refine ⟨(h.codChart.source ∩ (fun p ↦ h.equiv.symm (h.codChart.extend J p)) ⁻¹'
-      ((fun v : E × F ↦ I.symm v.1) ⁻¹' h.domChart.target)) ∩ O,
-    (hc.isOpen_inter_preimage h.codChart.open_source hU).inter hO, ?_, fun p hp ↦ hp.1.1,
-    fun y hy ↦ (hmemO y).1 hy.2, fun p hp ↦ ⟨?_, fun hp0 ↦ ?_⟩⟩
+  have hU : IsOpen (I.symm ⁻¹' h.domChart.target) :=
+    h.domChart.open_target.preimage I.continuous_symm
+  refine ⟨(h.codChart.source ∩ h.tangentialCoord ⁻¹' (I.symm ⁻¹' h.domChart.target)) ∩ O,
+    (h.continuousOn_tangentialCoord.isOpen_inter_preimage h.codChart.open_source hU).inter hO, ?_,
+    fun p hp ↦ hp.1.1, fun y hy ↦ (hmemO y).1 hy.2, fun p hp ↦ ⟨?_, fun hp0 ↦ ?_⟩⟩
   · refine ⟨⟨h.mem_codChart_source, ?_⟩, (hmemO x).2 h.mem_domChart_source⟩
-    rw [mem_preimage, h.equiv_symm_codChart_extend_apply h.mem_domChart_source,
+    rw [mem_preimage, h.tangentialCoord_eq_domChart_extend h.mem_domChart_source,
       mem_preimage, OpenPartialHomeomorph.extend_coe, comp_apply, I.left_inv]
     exact h.domChart.map_source h.mem_domChart_source
   · rintro ⟨y, rfl⟩
-    rw [h.equiv_symm_codChart_extend_apply ((hmemO y).1 hp.2)]
+    exact h.normalCoord_eq_zero ((hmemO y).1 hp.2)
   · -- A point of the slice over the target of the domain chart is the image of a point of
     -- the domain chart's source.
-    have hmem : (h.equiv.symm (h.codChart.extend J p)).1 ∈ (h.domChart.extend I).target := by
+    have hmem : h.tangentialCoord p ∈ (h.domChart.extend I).target := by
       rw [h.domChart.extend_target, I.range_eq_univ, inter_univ]
       exact hp.1.2
     obtain ⟨hsrc, hext, -, -⟩ := h.mem_codChart_source_and_extend_eq hmem
-    refine ⟨(h.domChart.extend I).symm (h.equiv.symm (h.codChart.extend J p)).1,
+    refine ⟨(h.domChart.extend I).symm (h.tangentialCoord p),
       (h.codChart.extend J).injOn ?_ ?_ ?_⟩
     · rwa [h.codChart.extend_source]
     · rw [h.codChart.extend_source]; exact hp.1.1
-    · rw [hext, ← hp0, Prod.mk.eta, ContinuousLinearEquiv.apply_symm_apply]
+    · rw [hext, ← hp0, ← equiv_symm_codChart_extend_eq_prodMk,
+        ContinuousLinearEquiv.apply_symm_apply]
 
 end Slice
 
@@ -195,10 +193,9 @@ extended codomain chart, `L = h.equiv`, `s p = (L⁻¹ (ψ p)).1` and `Q` a fami
 the complement that is `C^n` on a set `U`, is `C^n` on the points of the source of `ψ` that `s`
 maps into `U`. For `U = univ`, it is `C^n` on the source of `ψ`. -/
 theorem contMDiffOn_bilin_snd {U : Set E} (hQ : ContDiffOn ℝ n Q U) :
-    ContMDiffOn J 𝓘(ℝ) n (fun p ↦ Q (h.tangentialCoord p)
-        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+    ContMDiffOn J 𝓘(ℝ) n (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2)
       (h.codChart.source ∩ h.tangentialCoord ⁻¹' U) := by
-  simp only [funext h.tangentialCoord_def]
+  simp only [funext h.tangentialCoord_def, funext h.normalCoord_def]
   have hc : ContDiffOn ℝ n (fun z ↦ Q (h.equiv.symm z).1 (h.equiv.symm z).2
       (h.equiv.symm z).2 / 2) ((fun z ↦ (h.equiv.symm z).1) ⁻¹' U) :=
     (((hQ.comp (contDiff_fst.comp h.equiv.symm.contDiff).contDiffOn fun _ hz ↦ hz).clm_apply
@@ -210,21 +207,19 @@ theorem contMDiffOn_bilin_snd {U : Set E} (hQ : ContDiffOn ℝ n Q U) :
 /-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` vanishes at the image
 `f y` of each point `y` of the domain chart's source. -/
 theorem bilin_snd_eq_zero {y : M} (hy : y ∈ h.domChart.source) :
-    Q (h.tangentialCoord (f y)) (h.equiv.symm (h.codChart.extend J (f y))).2
-      (h.equiv.symm (h.codChart.extend J (f y))).2 / 2 = 0 := by
-  rw [h.equiv_symm_codChart_extend_apply hy]
+    Q (h.tangentialCoord (f y)) (h.normalCoord (f y)) (h.normalCoord (f y)) / 2 = 0 := by
+  rw [h.normalCoord_eq_zero hy]
   simp
 
 /-- A normal quadratic `p ↦ ½ Q (L⁻¹ (ψ p)).1 (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2` is the composite of the
 extended codomain chart `ψ` with its coordinate expression
 `z ↦ (2⁻¹ • Q (L⁻¹ z).1) (L⁻¹ z).2 (L⁻¹ z).2`. -/
 theorem bilin_snd_eq_comp :
-    (fun p ↦ Q (h.tangentialCoord p)
-      (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) =
+    (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2) =
       (fun z ↦ ((2⁻¹ : ℝ) • Q (h.equiv.symm z).1) (h.equiv.symm z).2 (h.equiv.symm z).2) ∘
         h.codChart.extend J := by
   ext p
-  simp [tangentialCoord_def, div_eq_inv_mul]
+  simp [tangentialCoord_def, normalCoord_def, div_eq_inv_mul]
 
 /-- For `y` in the domain chart's source and `Q` continuous at `s (f y)`, where
 `s p = (L⁻¹ (ψ p)).1`, the coordinate expression `z ↦ (2⁻¹ • Q (L⁻¹ z).1) (L⁻¹ z).2 (L⁻¹ z).2`
@@ -249,8 +244,8 @@ of a normal quadratic `p ↦ ½ Q (s p) (L⁻¹ (ψ p)).2 (L⁻¹ (ψ p)).2`, `s
 is continuous at `s (f y)`. -/
 theorem mem_criticalPoints_bilin_snd (hn : 1 ≤ n) {y : M} (hy : y ∈ h.domChart.source)
     (hQ : ContinuousAt Q (h.tangentialCoord (f y))) :
-    f y ∈ criticalPoints J (fun p ↦ Q (h.tangentialCoord p)
-      (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) := by
+    f y ∈ criticalPoints J
+      (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2) := by
   have hψ := (h.codChart.contMDiffAt_extend h.codChart_mem_maximalAtlas
     (h.source_subset_preimage_source hy)).mdifferentiableAt (ENat.one_le_iff_ne_zero_withTop.1 hn)
   have hg := h.hasFDerivAt_bilin_snd_coord hy hQ
@@ -267,8 +262,7 @@ theorem criticalHessian_bilin_snd_apply [J.Boundaryless] (hn : 2 ≤ n) {y : M}
     (hy : y ∈ h.domChart.source)
     (hQ : ContDiffAt ℝ 2 Q (h.tangentialCoord (f y)))
     (u w : TangentSpace J (f y)) :
-    criticalHessian J (fun p ↦ Q (h.tangentialCoord p)
-        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+    criticalHessian J (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2)
         (f y) u w =
       (Q (h.tangentialCoord (f y)) (h.normalMap (f y) u) (h.normalMap (f y) w) +
         Q (h.tangentialCoord (f y)) (h.normalMap (f y) w) (h.normalMap (f y) u)) / 2 := by
@@ -288,8 +282,7 @@ theorem criticalHessian_bilin_snd_apply [J.Boundaryless] (hn : 2 ≤ n) {y : M}
   rw [h.bilin_snd_eq_comp, criticalHessian_comp_apply rfl
       ((hc.clm_apply hP).clm_apply hP).contMDiffAt
       ((h.codChart.contMDiffAt_extend h.codChart_mem_maximalAtlas
-        (h.source_subset_preimage_source hy)).of_le hn) hcrit, criticalHessian_modelSpace,
-]
+        (h.source_subset_preimage_source hy)).of_le hn) hcrit, criticalHessian_modelSpace]
   refine (SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero hc hP hP h0 h0 _ _).trans ?_
   rw [h.equiv.symm.hasFDerivAt.snd.fderiv]
   simp only [smul_apply, ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
@@ -305,8 +298,7 @@ theorem criticalHessian_bilin_snd_apply_of_symm [J.Boundaryless] (hn : 2 ≤ n) 
     (hQ : ContDiffAt ℝ 2 Q (h.tangentialCoord (f y)))
     (hQs : ∀ a b, Q (h.tangentialCoord (f y)) a b = Q (h.tangentialCoord (f y)) b a)
     (u w : TangentSpace J (f y)) :
-    criticalHessian J (fun p ↦ Q (h.tangentialCoord p)
-        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2)
+    criticalHessian J (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2)
         (f y) u w =
       Q (h.tangentialCoord (f y)) (h.normalMap (f y) u) (h.normalMap (f y) w) := by
   rw [h.criticalHessian_bilin_snd_apply hn hy hQ,
@@ -326,14 +318,12 @@ theorem exists_contMDiff_eventually_criticalHessian_eq_bilin_snd [FiniteDimensio
     (hU : IsOpen U) (hxU : h.tangentialCoord (f x) ∈ U)
     (hQ : ContDiffOn ℝ n Q U) (hQs : ∀ u ∈ U, ∀ a b, Q u a b = Q u b a) :
     ∃ g : N → ℝ, ContMDiff J 𝓘(ℝ) n g ∧
-      g =ᶠ[𝓝 (f x)] (fun p ↦ Q (h.tangentialCoord p)
-        (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2) ∧
+      g =ᶠ[𝓝 (f x)] (fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2) ∧
       ∀ᶠ y in 𝓝 x, g (f y) = 0 ∧
       mfderiv J 𝓘(ℝ) g (f y) = 0 ∧ ∀ u w : TangentSpace J (f y),
         criticalHessian J g (f y) u w =
           Q (h.tangentialCoord (f y)) (h.normalMap (f y) u) (h.normalMap (f y) w) := by
-  set P : N → ℝ := fun p ↦ Q (h.tangentialCoord p)
-    (h.equiv.symm (h.codChart.extend J p)).2 (h.equiv.symm (h.codChart.extend J p)).2 / 2
+  set P : N → ℝ := fun p ↦ Q (h.tangentialCoord p) (h.normalCoord p) (h.normalCoord p) / 2
   set S := h.codChart.source ∩ h.tangentialCoord ⁻¹' U
   have hSo : IsOpen S :=
     h.continuousOn_tangentialCoord.isOpen_inter_preimage h.codChart.open_source hU
@@ -372,36 +362,34 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {n : WithTop ℕ∞} {f : M → N} {x : M} (h : IsImmersionAtOfComplement F I J n f x) (e : F ≃L[ℝ] W)
 include h
 
-/-- The squared normal coordinate `‖e (h.equiv.symm (ψ p)).2‖²` of an immersion, `ψ` the extended
-codomain chart, vanishes exactly where the normal coordinate `(h.equiv.symm (ψ p)).2` does. -/
+/-- The squared normal coordinate `‖e (y p)‖²` of an immersion vanishes exactly where the normal
+coordinate `y p = (L⁻¹ (ψ p)).2` does, `ψ` being the extended codomain chart and `L = h.equiv`. -/
 theorem norm_sq_snd_eq_zero_iff (p : N) :
-    ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2 = 0 ↔
-      (h.equiv.symm (h.codChart.extend J p)).2 = 0 := by
+    ‖e (h.normalCoord p)‖ ^ 2 = 0 ↔ h.normalCoord p = 0 := by
   simp
 
 /-- On a set `V` where the image of `f` is the zero set of the normal coordinate, as given by
 `exists_isOpen_mem_range_iff_snd_eq_zero`, it is also the zero set of the squared normal
-coordinate `p ↦ ‖e (h.equiv.symm (ψ p)).2‖²`. -/
+coordinate `p ↦ ‖e (y p)‖²`, `y` the normal coordinate. -/
 theorem mem_range_iff_norm_sq_snd_eq_zero {V : Set N}
-    (hV : ∀ p ∈ V, (p ∈ range f ↔ (h.equiv.symm (h.codChart.extend J p)).2 = 0)) {p : N}
-    (hp : p ∈ V) : p ∈ range f ↔ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2 = 0 := by
+    (hV : ∀ p ∈ V, (p ∈ range f ↔ h.normalCoord p = 0)) {p : N}
+    (hp : p ∈ V) : p ∈ range f ↔ ‖e (h.normalCoord p)‖ ^ 2 = 0 := by
   rw [hV p hp, h.norm_sq_snd_eq_zero_iff e]
 
 /-- The squared normal coordinate `p ↦ ‖e (L⁻¹ (ψ p)).2‖²`, `ψ` the extended codomain chart and
 `L = h.equiv`, is the normal quadratic of the constant family `2 ⟪e ·, e ·⟫` of bilinear forms
 on the complement. -/
 theorem norm_sq_snd_eq_bilin_snd :
-    (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2) =
+    (fun p ↦ ‖e (h.normalCoord p)‖ ^ 2) =
       fun p ↦ ((2 : ℝ) • (innerSL ℝ : W →L[ℝ] W →L[ℝ] ℝ).bilinearComp (e : F →L[ℝ] W)
-        (e : F →L[ℝ] W)) (h.equiv.symm (h.codChart.extend J p)).2
-          (h.equiv.symm (h.codChart.extend J p)).2 / 2 := by
+        (e : F →L[ℝ] W)) (h.normalCoord p) (h.normalCoord p) / 2 := by
   ext p
   simp
 
-/-- The squared normal coordinate `p ↦ ‖e (h.equiv.symm (ψ p)).2‖²` of an immersion is `C^n` on
-the source of the codomain chart `ψ`. -/
+/-- The squared normal coordinate `p ↦ ‖e (y p)‖²` of an immersion, `y` the normal coordinate, is
+`C^n` on the source of the codomain chart. -/
 theorem contMDiffOn_norm_sq_snd :
-    ContMDiffOn J 𝓘(ℝ) n (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2)
+    ContMDiffOn J 𝓘(ℝ) n (fun p ↦ ‖e (h.normalCoord p)‖ ^ 2)
       h.codChart.source := by
   rw [h.norm_sq_snd_eq_bilin_snd e]
   exact (h.contMDiffOn_bilin_snd (Q := fun _ ↦ _) (U := univ) contDiff_const.contDiffOn).mono
@@ -411,9 +399,9 @@ theorem contMDiffOn_norm_sq_snd :
 normal coordinate, which takes its minimum `0` there. -/
 theorem mem_criticalPoints_norm_sq_snd [BoundarylessManifold J N] {y : M}
     (hy : y ∈ h.domChart.source) :
-    f y ∈ criticalPoints J (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2) :=
+    f y ∈ criticalPoints J (fun p ↦ ‖e (h.normalCoord p)‖ ^ 2) :=
   mem_criticalPoints_norm_sq_of_eq_zero
-    (by rw [h.equiv_symm_codChart_extend_apply hy, map_zero])
+    (by rw [h.normalCoord_eq_zero hy, map_zero])
     BoundarylessManifold.isInteriorPoint
 
 /-- **The Hessian of the squared normal coordinate.** For `n ≥ 2` and `y` in the domain chart's
@@ -421,13 +409,12 @@ source, the critical Hessian at `f y` of `p ↦ ‖e (L⁻¹ (ψ p)).2‖²`, `�
 and `L = h.equiv`, is `2 ⟪e (L⁻¹ (dψ u)).2, e (L⁻¹ (dψ w)).2⟫`. -/
 theorem criticalHessian_norm_sq_snd_apply [J.Boundaryless] (hn : 2 ≤ n) {y : M}
     (hy : y ∈ h.domChart.source) (u w : TangentSpace J (f y)) :
-    criticalHessian J (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2) (f y) u w =
-      2 * inner ℝ (e (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) u)).2)
-        (e (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) w)).2) := by
+    criticalHessian J (fun p ↦ ‖e (h.normalCoord p)‖ ^ 2) (f y) u w =
+      2 * inner ℝ (e (h.normalMap (f y) u)) (e (h.normalMap (f y) w)) := by
   rw [h.norm_sq_snd_eq_bilin_snd e,
     h.criticalHessian_bilin_snd_apply_of_symm (Q := fun _ ↦ _) hn hy contDiffAt_const
       (fun a b ↦ by simp [real_inner_comm]) u w]
-  simp [normalMap_apply]
+  simp
 
 /-- **Positivity of the Hessian off the tangent image.** For `n ≥ 2` and `y` in the domain chart's
 source, the critical Hessian at `f y` of the squared normal coordinate is positive on every
@@ -435,13 +422,11 @@ tangent vector that is not in the range of the derivative of `f` at `y`. -/
 theorem criticalHessian_norm_sq_snd_pos [J.Boundaryless] (hn : 2 ≤ n) {y : M}
     (hy : y ∈ h.domChart.source) {v : TangentSpace J (f y)}
     (hv : v ∉ LinearMap.range (mfderiv I J f y).toLinearMap) :
-    0 < criticalHessian J (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2) (f y) v v := by
+    0 < criticalHessian J (fun p ↦ ‖e (h.normalCoord p)‖ ^ 2) (f y) v v := by
   rw [h.criticalHessian_norm_sq_snd_apply e hn hy, real_inner_self_eq_norm_sq]
   have := (h.normalMap_eq_zero_iff
     (ENat.one_le_iff_ne_zero_withTop.1 (one_le_two.trans hn)) hy v).not.2 hv
-  rw [normalMap_apply] at this
-  have : e (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) v)).2 ≠ 0 := by
-    simpa using this
+  have : e (h.normalMap (f y) v) ≠ 0 := by simpa using this
   positivity
 
 end NormSq

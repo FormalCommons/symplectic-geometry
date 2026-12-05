@@ -25,9 +25,11 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
 
 * `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop`: the function `κ`.
 * `SymplecticGeometry.deriv_eq_one_of_forall_le_eq_self`,
-  `SymplecticGeometry.one_le_deriv_of_monotoneOn_deriv`, `SymplecticGeometry.monotoneOn_log_deriv`:
+  `SymplecticGeometry.one_le_deriv_of_monotoneOn_deriv`,
+  `SymplecticGeometry.le_apply_of_monotoneOn_deriv`, `SymplecticGeometry.monotoneOn_log_deriv`:
   for a reparametrization that is the identity on `(-∞, l]` with `κ'` nondecreasing on
-  `(-∞, c)`, `κ' = 1` on `(-∞, l]`, `κ' ≥ 1` and `log ∘ κ'` nondecreasing on `(-∞, c)`.
+  `(-∞, c)`, `κ' = 1` on `(-∞, l]`, and `κ' ≥ 1`, `t ≤ κ t` and `log ∘ κ'` nondecreasing on
+  `(-∞, c)`.
 * `SymplecticGeometry.lt_of_forall_le_eq_self_of_tendsto_deriv`: a `κ` differentiable on
   `(-∞, c)` and the identity on `(-∞, l]`, with `κ' → ∞` at `c` from the left, has `l < c`.
 
@@ -145,6 +147,20 @@ theorem one_le_deriv_of_monotoneOn_deriv {κ : ℝ → ℝ} {l c t : ℝ}
   rw [← deriv_eq_one_of_forall_le_eq_self (hκ.differentiableAt (Iio_mem_nhds hmin)) hκl
     (min_le_right t l)]
   exact hmono hmin ht (min_le_left t l)
+
+/-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
+on `(-∞, c)`, then `t ≤ κ t` on `(-∞, c)`. -/
+theorem le_apply_of_monotoneOn_deriv {κ : ℝ → ℝ} {l c t : ℝ}
+    (hκ : DifferentiableOn ℝ κ (Iio c)) (hκl : ∀ s ≤ l, κ s = s)
+    (hmono : MonotoneOn (deriv κ) (Iio c)) (ht : t < c) : t ≤ κ t := by
+  have hmin : min t l < c := (min_le_left t l).trans_lt ht
+  -- `κ' ≥ 1` on `(-∞, c)`, so `κ t - κ (min t l) ≥ t - min t l`, and `κ (min t l) = min t l`.
+  have := (convex_Iio c).mul_sub_le_image_sub_of_le_deriv hκ.continuousOn
+    (by rwa [interior_Iio]) (C := 1)
+    (fun s hs ↦ one_le_deriv_of_monotoneOn_deriv hκ hκl hmono (by rwa [interior_Iio] at hs))
+    _ hmin _ ht (min_le_left t l)
+  rw [hκl _ (min_le_right t l)] at this
+  linarith
 
 /-- If `κ` is differentiable on `(-∞, c)`, the identity on `(-∞, l]`, and `κ'` is nondecreasing
 on `(-∞, c)`, then `log ∘ κ'` is nondecreasing on `(-∞, c)`. -/
