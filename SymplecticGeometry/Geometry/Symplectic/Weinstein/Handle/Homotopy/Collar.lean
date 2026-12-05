@@ -21,9 +21,11 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Topology.ContinuousOn.CompactDomination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Order.Monotone.Basic
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Interpolating Liouville forms on a regular collar
@@ -127,6 +129,9 @@ derivatives, their Liouville fields and `f` form a Weinstein homotopy.
   `χ` equal to `1` below `c'` and to `0` above `c''`, and `C` with the bound on the collar, the
   factor of the nondegeneracy condition is at least `1` at every point and time in `[0, 1]`: by
   the bound on the collar, and as `χ' = 0` off it.
+* `SymplecticGeometry.mvfderiv_collarField_pos_of_antitone`: for such `χ` and `C`, with
+  `ρ = t χ (f x)`, `df` is positive on the field at `x` where it is positive on `Y ρ x` and the
+  flat map of `Ω ρ` is invertible at `x`, since then the factor is at least `1`.
 * `SymplecticGeometry.IsWeinsteinStructure.isNondegenerate_mextDeriv_collarForm`,
   `SymplecticGeometry.IsWeinsteinStructure.collarField_apply_of_le`,
   `SymplecticGeometry.IsWeinsteinStructure.isCompleteVectorField_collarField`,
@@ -138,10 +143,23 @@ derivatives, their Liouville fields and `f` form a Weinstein homotopy.
   multiple of `η` above), the field is `X` above `c''` and so complete, as `{f ≤ c''}` is
   compact, the field is gradient-like (it is `Y t` below `c'`, `X` above `c''`, and on the
   collar `df` of it is a positive multiple of `df (Y ρ)`), and these make a Weinstein structure.
+* `SymplecticGeometry.IsWeinsteinStructure.collarForm_zero_and_off_collar`: for such `(η, X, f)`
+  and `χ`, the exterior derivative and the field at `t = 0` are `η` and `X`; below `c'` the form,
+  its exterior derivative and the field are `λ t`, `Ω t` and `Y t`, and above `c''` they are
+  `exp (C t) • ι_X η`, `exp (C t) • η` and `X`.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_collarForm`: under the same
   hypotheses, the exterior derivatives of the interpolated forms, their fields and `f` form a
-  Weinstein homotopy. It starts at `(η, X, f)`, is the path below `c'` and
-  `(exp (C t) • η, X)` above `c''`.
+  Weinstein homotopy, with the values of
+  `SymplecticGeometry.IsWeinsteinStructure.collarForm_zero_and_off_collar`.
+* `SymplecticGeometry.IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm`: the same interpolation
+  above a Weinstein homotopy `(ωt t, Xt t, Ft t)` with `Ft 0 = f`, whose Liouville forms are the
+  slices of `Λ` and whose functions are `f + e t` near the collar, for a smooth `e ≤ 0`. The
+  path's forms are then nondegenerate everywhere, and its fields are the Moser fields `Y s`
+  (`SymplecticGeometry.moserField_neg_apply_of_val_eq_interior`). The functions of the new
+  homotopy are `Ft t` on `{f ≤ c'}` and `f + e t * χ ∘ f` elsewhere: on the collar their
+  derivative along the field is `(1 + e t χ' (f x))` times that of `f`, a positive multiple, and
+  above `c''` they are `f`, so that regular values of `f` above `c''` give the barrier
+  (`TauCeti.IsRegularValue.of_eqOn_compl`).
 
 ## Implementation notes
 
@@ -838,6 +856,25 @@ theorem IsWeinsteinStructure.isCompleteVectorField_collarField [T2Space M]
     (hW.isProperMap.isCompact_preimage isCompact_Icc) fun x hx ↦
       hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t (not_le.1 fun h ↦ hx ⟨hb ⟨x, rfl⟩, h⟩).le
 
+
+/-- **`df` is positive on the field, for an antitone cut-off.** With `Y s`, `Z s`, `C` and `χ` as
+in `SymplecticGeometry.one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone`, let
+`t ∈ [0, 1]` and `ρ = t χ (f x)`. If the flat map of `Ω ρ` is invertible at `x` and
+`0 < df (Y ρ x)`, then `0 < df (collarField Λ f χ C t x)`. -/
+theorem mvfderiv_collarField_pos_of_antitone
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (t : unitInterval) {x : M}
+    (hnd : (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 (SmoothForm.mpullback
+      (Prod.mk ((t : ℝ) * χ (f x))) (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hY : 0 < mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 (t * χ (f x)) x)) :
+    0 < mvfderiv 𝓘(ℝ, E) f x (collarField Λ f χ C t x) := by
+  have hfac := one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone Λ hC hχ hχ₁ hχ₀ t x
+  rw [mvfderiv_collarField Λ f χ C t hnd (zero_lt_one.trans_le hfac).ne']
+  exact mul_pos (inv_pos.2 (zero_lt_one.trans_le hfac)) hY
+
 /-- **The field is gradient-like.** Let `(η, X, f)` be a Weinstein structure on a Hausdorff
 manifold with `λ 0 = ι_X η`, and `Y s`, `Z s`, `C` and `χ` as in
 `SymplecticGeometry.one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone`. If for
@@ -860,25 +897,23 @@ theorem IsWeinsteinStructure.isGradientLike_collarField [T2Space M]
     (t : unitInterval) : IsGradientLike f (collarField Λ f χ C t) := by
   have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
   have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
-  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 := deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀
   refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
   rcases lt_or_ge (f x) c' with hx | hx
   · -- Below `c'`, the field is `Y t`.
     refine (hY t t.property x (hx.le.trans hc)).congr_field ?_
     filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
       using collarField_apply_of_eq_one Λ f χ C t (hχ₁ _ hy.le)
-        (hdχ _ fun h ↦ not_lt.2 hy.le h.1) (hnd _ t.property y (hy.le.trans hc))
+        (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hy.le h.1)
+        (hnd _ t.property y (hy.le.trans hc))
   rcases le_or_gt (f x) c'' with hx' | hx'
   · -- On the collar, `df` of the field is a positive multiple of `df (Y ρ)`.
-    have hfac := one_le_one_add_mul_mvfderiv_moserField_sub_of_antitone Λ hC hχ hχ₁ hχ₀ t x
     have hρ := unitInterval.mul_mem t.property (hχ.mem_Icc_of_eqOn_Iic_of_eqOn_Ici hχ₁ hχ₀ (f x))
-    refine isGradientLikeAt_of_mvfderiv_apply_pos (f.contMDiff.contMDiffAt.of_le (by simp))
+    exact isGradientLikeAt_of_mvfderiv_apply_pos (f.contMDiff.contMDiffAt.of_le (by simp))
       ((contMDiff_collarField Λ f χ C t (hW.isNondegenerate_mextDeriv_collarForm Λ hΛ hnd hC hχ
-        hχ₁ hχ₀ t)).contMDiffAt.of_le (by simp)) ?_
-    rw [mvfderiv_collarField Λ f χ C t (hnd _ hρ x hx') (zero_lt_one.trans_le hfac).ne']
-    exact mul_pos (inv_pos.2 (zero_lt_one.trans_le hfac))
-      ((hY _ hρ x hx').mvfderiv_apply_pos fun h ↦
-        eq_empty_iff_forall_notMem.1 hcrit x ⟨h, hx, hx'⟩)
+        hχ₁ hχ₀ t)).contMDiffAt.of_le (by simp))
+      (mvfderiv_collarField_pos_of_antitone Λ hC hχ hχ₁ hχ₀ t (hnd _ hρ x hx')
+        ((hY _ hρ x hx').mvfderiv_apply_pos fun h ↦
+          eq_empty_iff_forall_notMem.1 hcrit x ⟨h, hx, hx'⟩))
   · -- Above `c''`, the field is `X`.
     refine (hW.isGradientLike.isGradientLikeAt x).congr_field ?_
     filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx'] with y hy
@@ -908,6 +943,46 @@ theorem IsWeinsteinStructure.isWeinsteinStructure_collarForm [T2Space M]
     isLiouvilleVectorField_collarField Λ f χ C t hn,
     hW.isCompleteVectorField_collarField Λ hΛ hχ₁ hχ₀ t hn, hW.isProperMap, hW.bddBelow,
     hW.isGeneralizedMorse, hW.isGradientLike_collarField Λ hΛ hnd hY hcrit hC hχ hχ₁ hχ₀ t⟩
+
+/-- **The interpolated forms at `t = 0` and off the collar.** Let `(η, X, f)` be a Weinstein
+structure with `λ 0 = ι_X η`, let the flat map of `Ω s` be invertible on `{f ≤ c''}` for
+`s ∈ [0, 1]`, and let `χ` be equal to `1` on `(-∞, c']` and to `0` on `[c'', ∞)`. Then the
+exterior derivative of `SymplecticGeometry.collarForm Λ f χ C 0` is `η` and
+`SymplecticGeometry.collarField Λ f χ C 0` is `X`. For `t ∈ [0, 1]`, on `{f ≤ c'}` the form
+`SymplecticGeometry.collarForm Λ f χ C t`, its exterior derivative and the field are `λ t`,
+`Ω t` and `Y t`, and on `{f ≥ c''}` they are `exp (C t) • ι_X η`, `exp (C t) • η` and `X`. -/
+theorem IsWeinsteinStructure.collarForm_zero_and_off_collar (hW : IsWeinsteinStructure η X f)
+    (hΛ : ∀ x, (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ).val x =
+      RoughForm.interior X η.val x)
+    (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Iic c'', (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1
+      (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) :
+    mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C 0) = η ∧ collarField Λ f χ C 0 = X ∧
+      (∀ t : unitInterval, ∀ x, f x ≤ c' →
+        (collarForm Λ f χ C t).val x =
+          (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) Λ).val x ∧
+        (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = (mextDerivₗ 𝓘(ℝ, E) 1
+          (SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) Λ)).val x ∧
+        collarField Λ f χ C t x = moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 t x) ∧
+      ∀ t : unitInterval, ∀ x, c'' ≤ f x →
+        (collarForm Λ f χ C t).val x = Real.exp (C * t) • RoughForm.interior X η.val x ∧
+        (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • η.val x ∧
+        collarField Λ f χ C t x = X x := by
+  have hΩ₀ := hW.mextDerivₗ_eq_of_val_eq_interior hΛ
+  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  refine ⟨by rw [collarForm_zero, hΩ₀],
+    collarField_zero Λ f χ C (fun x ↦ by
+      rw [hΩ₀]; exact hW.isSymplectic.isNondegenerate.isInvertible_flat x) hΩ₀ hΛ,
+    fun t x hx ↦ ⟨collarForm_apply_of_eq_one Λ f χ C t (hχ₁ _ hx),
+      mextDeriv_collarForm_apply_of_eq_one Λ f χ C t (hχ₁ _ hx)
+        (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hx h.1),
+      collarField_apply_of_eq_one Λ f χ C t (hχ₁ _ hx)
+        (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hx h.1)
+        (hnd _ t.property x (hx.trans hc))⟩,
+    fun t x hx ↦ ⟨by rw [collarForm_apply_of_eq_zero Λ f χ C t (hχ₀ _ hx), hΛ], ?_,
+      hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t hx⟩⟩
+  rw [mextDeriv_collarForm_apply_of_eq_zero Λ f χ C t (hχ₀ _ hx)
+    (deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀ _ fun h ↦ not_lt.2 hx h.2), hΩ₀]
 
 /-- **Interpolating Liouville forms on a regular collar.** Let `(η, X, f)` be a Weinstein
 structure on a Hausdorff manifold `M` and `Λ` a one-form on `ℝ × M`, with slices `λ s`,
@@ -946,26 +1021,321 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm [T2Space M]
       ∀ t : unitInterval, ∀ x, c'' ≤ f x →
         (collarForm Λ f χ C t).val x = Real.exp (C * t) • RoughForm.interior X η.val x ∧
         (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • η.val x ∧
-        collarField Λ f χ C t x = X x := by
-  have hΩ₀ := hW.mextDerivₗ_eq_of_val_eq_interior hΛ
-  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
-  have hdχ : ∀ r ∉ Ioo c' c'', deriv χ r = 0 := deriv_eq_zero_of_notMem_Ioo hχ₁ hχ₀
-  refine ⟨⟨(isSmoothFamily_mextDeriv_collarForm Λ f χ C).comp _ contMDiff_subtypeVal_Icc,
+        collarField Λ f χ C t x = X x :=
+  ⟨⟨(isSmoothFamily_mextDeriv_collarForm Λ f χ C).comp _ contMDiff_subtypeVal_Icc,
       contMDiff_unitInterval_collarField Λ f χ C fun t ↦
         (hW.isNondegenerate_mextDeriv_collarForm Λ hΛ hnd hC hχ hχ₁ hχ₀ t).isInvertible_flat,
       hW.isGeneralizedMorse.contMDiff.comp contMDiff_snd,
       hW.isWeinsteinStructure_collarForm Λ hΛ hnd hY hcrit hC hχ hχ₁ hχ₀,
-      (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩, by rw [collarForm_zero, hΩ₀],
-    collarField_zero Λ f χ C (fun x ↦ by
-      rw [hΩ₀]; exact hW.isSymplectic.isNondegenerate.isInvertible_flat x) hΩ₀ hΛ,
-    fun t x hx ↦ ⟨collarForm_apply_of_eq_one Λ f χ C t (hχ₁ _ hx),
-      mextDeriv_collarForm_apply_of_eq_one Λ f χ C t (hχ₁ _ hx) (hdχ _ fun h ↦ not_lt.2 hx h.1),
-      collarField_apply_of_eq_one Λ f χ C t (hχ₁ _ hx) (hdχ _ fun h ↦ not_lt.2 hx h.1)
-        (hnd _ t.property x (hx.trans hc))⟩,
-    fun t x hx ↦ ⟨by rw [collarForm_apply_of_eq_zero Λ f χ C t (hχ₀ _ hx), hΛ], ?_,
-      hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t hx⟩⟩
-  rw [mextDeriv_collarForm_apply_of_eq_zero Λ f χ C t (hχ₀ _ hx) (hdχ _ fun h ↦ not_lt.2 hx h.2),
-    hΩ₀]
+      (IsWeinsteinHomotopy.refl hW).exists_isRegularBarrier⟩,
+    hW.collarForm_zero_and_off_collar Λ hΛ hnd hχ₁ hχ₀⟩
+
+variable {ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M}
+  {Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {Ft : unitInterval → M → ℝ}
+  {e : unitInterval → ℝ} {V : Set M}
+
+/-! The steps of `SymplecticGeometry.IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm`. Its
+functions are `G t = fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)`. -/
+
+/-- The exterior derivative of the slice of `Λ` at `s ∈ [0, 1]` is `ωt s`. -/
+private theorem IsWeinsteinHomotopy.mextDerivₗ_mpullback_eq (hH : IsWeinsteinHomotopy ωt Xt Ft)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : mextDerivₗ 𝓘(ℝ, E) 1
+      (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Λ) = ωt ⟨s, hs⟩ :=
+  (hH.isWeinsteinStructure ⟨s, hs⟩).mextDerivₗ_eq_of_val_eq_interior (hΛ ⟨s, hs⟩)
+
+/-- The flat map of the exterior derivative of each slice of `Λ` at `s ∈ [0, 1]` is invertible
+everywhere. -/
+private theorem IsWeinsteinHomotopy.isInvertible_flat_mextDerivₗ_mpullback
+    (hH : IsWeinsteinHomotopy ωt Xt Ft)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (x : M) :
+    (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 (SmoothForm.mpullback (Prod.mk s)
+      (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible := by
+  rw [hH.mextDerivₗ_mpullback_eq Λ hΛ hs]
+  exact (hH.isWeinsteinStructure _).isSymplectic.isNondegenerate.isInvertible_flat x
+
+/-- The Moser field `Y s` of `dΛ` with `-Λ` is the field `Xt s` of the homotopy. -/
+private theorem IsWeinsteinHomotopy.moserField_neg_eq (hH : IsWeinsteinHomotopy ωt Xt Ft)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (x : M) :
+    moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x = Xt ⟨s, hs⟩ x :=
+  moserField_neg_apply_of_val_eq_interior Λ Λ (hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x)
+    (by rw [hH.mextDerivₗ_mpullback_eq Λ hΛ hs]; exact hΛ ⟨s, hs⟩ x)
+
+/-- The exterior derivatives of the interpolated forms are nondegenerate. -/
+private theorem IsWeinsteinHomotopy.isNondegenerate_mextDeriv_collarForm
+    (hH : IsWeinsteinHomotopy ωt Xt Ft) (hF₀ : Ft 0 = f)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (t : unitInterval) :
+    SmoothTwoForm.IsNondegenerate (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)) :=
+  (hF₀ ▸ hH.isWeinsteinStructure 0).isNondegenerate_mextDeriv_collarForm Λ (hΛ 0)
+    (fun _ hs x _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x) hC hχ hχ₁ hχ₀ t
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- On `V`, and where `f > c'`, the function `G t` is `f + e t * χ ∘ f`. -/
+private theorem ite_eq_add_mul_of_mem (hχ₁ : ∀ r ≤ c', χ r = 1)
+    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) {x : M}
+    (hx : x ∈ V ∪ {y | c' < f y}) :
+    (if f x ≤ c' then Ft t x else f x + e t * χ (f x)) = f x + e t * χ (f x) := by
+  rcases hx with hx | hx
+  · split_ifs with h
+    · rw [hFV t x hx, hχ₁ _ h, mul_one]
+    · rfl
+  · simp only [not_le.2 (show c' < f x from hx), ↓reduceIte]
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+open scoped Topology in
+/-- Below `c'`, the function `G t` is `Ft t`. -/
+private theorem ite_eventuallyEq_of_lt (t : unitInterval) {x : M} (hx : f x < c') :
+    (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)) =ᶠ[𝓝 x] Ft t := by
+  filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
+  simp only [(show f y < c' from hy).le, ↓reduceIte]
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+open scoped Topology in
+/-- Above `c''`, the function `G t` is `f`. -/
+private theorem ite_eventuallyEq_of_gt (hχ₁ : ∀ r ≤ c', χ r = 1)
+    (hχ₀ : ∀ r, c'' ≤ r → χ r = 0) (t : unitInterval) {x : M} (hx : c'' < f x) :
+    (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)) =ᶠ[𝓝 x] f := by
+  filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx] with y hy
+  have hy : c'' < f y := hy
+  simp only [not_le.2 (((lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le).trans_lt hy),
+    ↓reduceIte, hχ₀ _ hy.le, mul_zero, add_zero]
+
+/-- The functions `G t` are jointly smooth in `(t, x)`: they are `Ft t` on the open set
+`{f < c'}`, and `f + e t * χ ∘ f` on the open set `V ∪ {f > c'}`. -/
+private theorem IsWeinsteinHomotopy.contMDiff_ite (hH : IsWeinsteinHomotopy ωt Xt Ft)
+    (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (he : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ e) (hV : IsOpen V) (hfV : f ⁻¹' Icc c' c'' ⊆ V)
+    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) :
+    ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞ fun p : unitInterval × M ↦
+      if f p.2 ≤ c' then Ft p.1 p.2 else f p.2 + e p.1 * χ (f p.2) := by
+  have hc : c' ≤ c'' := (lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le
+  intro p
+  rcases lt_or_ge (f p.2) c' with hp | hp
+  · refine (hH.contMDiff_function p).congr_of_eventuallyEq ?_
+    filter_upwards [(isOpen_lt (f.contMDiff.continuous.comp continuous_snd)
+      continuous_const).mem_nhds hp] with q hq
+    simp only [(show f q.2 < c' from hq).le, ↓reduceIte]
+  · have hpW : p.2 ∈ V ∪ {y | c' < f y} := by
+      rcases hp.lt_or_eq with hp | hp
+      · exact Or.inr hp
+      · exact Or.inl (hfV ⟨hp.le, hp ▸ hc⟩)
+    refine ContMDiffAt.congr_of_eventuallyEq (((f.contMDiff.comp contMDiff_snd).add
+      ((he.comp contMDiff_fst).mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))) p) ?_
+    filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds
+      ((hV.union (isOpen_lt continuous_const f.contMDiff.continuous)).mem_nhds hpW)]
+      with q hq using ite_eq_add_mul_of_mem hχ₁ hFV q.1 hq
+
+open scoped Topology in
+/-- On the collar, `d (G t)` is `(1 + e t χ' (f x)) • df`, with a factor at least `1`, and `df`
+is positive on the field, as `Y ρ = Xt ρ` is gradient-like for `Ft ρ = f + e ρ` near `x`. -/
+private theorem IsWeinsteinHomotopy.mvfderiv_ite_collarField_pos
+    (hH : IsWeinsteinHomotopy ωt Xt Ft)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (he₀ : ∀ t, e t ≤ 0) (hV : IsOpen V) (hfV : f ⁻¹' Icc c' c'' ⊆ V)
+    (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) {x : M}
+    (hx : f x ∈ Icc c' c'') :
+    0 < mvfderiv 𝓘(ℝ, E) (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)) x
+      (collarField Λ f χ C t x) := by
+  have hρ := unitInterval.mul_mem t.property (hχ.mem_Icc_of_eqOn_Iic_of_eqOn_Ici hχ₁ hχ₀ (f x))
+  have hxV := hfV hx
+  have hGx : (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)) =ᶠ[𝓝 x]
+      (fun r ↦ r + e t * χ r) ∘ f := by
+    filter_upwards [(hV.union (isOpen_lt continuous_const f.contMDiff.continuous)).mem_nhds
+      (Or.inl hxV)] with y hy using ite_eq_add_mul_of_mem hχ₁ hFV t hy
+  have hh : HasDerivAt (fun r ↦ r + e t * χ r) (1 + e t * deriv χ (f x)) (f x) :=
+    (hasDerivAt_id' _).add
+      (((contMDiff_iff_contDiff.1 χ.contMDiff).differentiable (by simp) _).hasDerivAt.const_mul
+        (e t))
+  have hdF : mvfderiv 𝓘(ℝ, E) (Ft ⟨_, hρ⟩) x = mvfderiv 𝓘(ℝ, E) f x := by
+    have hFx : Ft ⟨_, hρ⟩ =ᶠ[𝓝 x] fun y ↦ f y + e ⟨_, hρ⟩ := by
+      filter_upwards [hV.mem_nhds hxV] with y hy using hFV _ y hy
+    rw [hFx.mvfderiv_eq, mvfderiv_add_const]
+  have hXpos : 0 < mvfderiv 𝓘(ℝ, E) f x (Xt ⟨_, hρ⟩ x) := by
+    rw [← hdF]
+    refine ((hH.isWeinsteinStructure _).isGradientLike.isGradientLikeAt x).mvfderiv_apply_pos
+      fun h ↦ eq_empty_iff_forall_notMem.1 hcrit x ⟨?_, hx⟩
+    rw [mem_criticalPoints, ← hdF]
+    exact mem_criticalPoints.1 h
+  rw [hGx.mvfderiv_eq, mvfderiv_scalar_comp (f.contMDiff.mdifferentiableAt (by simp))
+    hh.differentiableAt, hh.deriv, smul_apply, smul_eq_mul]
+  have : 0 ≤ e t * deriv χ (f x) := mul_nonneg_of_nonpos_of_nonpos (he₀ t) hχ.deriv_nonpos
+  refine mul_pos (by linarith) (mvfderiv_collarField_pos_of_antitone Λ hC hχ hχ₁ hχ₀ t
+    (hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hρ x) ?_)
+  rwa [hH.moserField_neg_eq Λ hΛ hρ]
+
+/-- The field is gradient-like for `G t`: below `c'` they are `Xt t` and `Ft t`, above `c''`
+they are `Xt 0` and `f`, and on the collar by
+`SymplecticGeometry.IsWeinsteinHomotopy.mvfderiv_ite_collarField_pos`. -/
+private theorem IsWeinsteinHomotopy.isGradientLike_ite [T2Space M]
+    (hH : IsWeinsteinHomotopy ωt Xt Ft) (hF₀ : Ft 0 = f)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (he : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ e) (he₀ : ∀ t, e t ≤ 0) (hV : IsOpen V)
+    (hfV : f ⁻¹' Icc c' c'' ⊆ V) (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) :
+    IsGradientLike (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y))
+      (collarField Λ f χ C t) := by
+  have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
+  have : SigmaCompactSpace M := hW.isProperMap.sigmaCompactSpace
+  refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+  rcases lt_or_ge (f x) c' with hx | hx
+  · -- Below `c'`, the field is `Xt t`, gradient-like for `Ft t`.
+    refine (((hH.isWeinsteinStructure t).isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
+      (ite_eventuallyEq_of_lt t hx)).congr_field ?_
+    filter_upwards [(isOpen_lt f.contMDiff.continuous continuous_const).mem_nhds hx] with y hy
+    exact ((hW.collarForm_zero_and_off_collar Λ (hΛ 0)
+      (fun _ hs y _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs y) hχ₁ hχ₀).2.2.1 t y
+        (show f y < c' from hy).le).2.2.trans (hH.moserField_neg_eq Λ hΛ t.property y)
+  rcases le_or_gt (f x) c'' with hx' | hx'
+  · exact isGradientLikeAt_of_mvfderiv_apply_pos
+      (((hH.contMDiff_ite hχ₁ hχ₀ he hV hfV hFV).comp
+        (contMDiff_const.prodMk contMDiff_id)).contMDiffAt.of_le (by simp))
+      ((contMDiff_collarField Λ f χ C t (hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ
+        hχ₁ hχ₀ t)).contMDiffAt.of_le (by simp))
+      (hH.mvfderiv_ite_collarField_pos Λ hΛ hcrit hC hχ hχ₁ hχ₀ he₀ hV hfV hFV t ⟨hx, hx'⟩)
+  · -- Above `c''`, the field is `Xt 0` and the function `f`.
+    refine ((hW.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq
+      (ite_eventuallyEq_of_gt hχ₁ hχ₀ t hx')).congr_field ?_
+    filter_upwards [(isOpen_lt continuous_const f.contMDiff.continuous).mem_nhds hx'] with y hy
+      using hW.collarField_apply_of_le Λ (hΛ 0) hχ₁ hχ₀ t (show c'' < f y from hy).le
+
+open scoped Topology in
+/-- At each time, the exterior derivative of the interpolated form, its field and `G t` form a
+Weinstein structure. -/
+private theorem IsWeinsteinHomotopy.isWeinsteinStructure_ite [T2Space M]
+    (hH : IsWeinsteinHomotopy ωt Xt Ft) (hF₀ : Ft 0 = f)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (he : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ e) (he₀ : ∀ t, e t ≤ 0) (hV : IsOpen V)
+    (hfV : f ⁻¹' Icc c' c'' ⊆ V) (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t) (t : unitInterval) :
+    IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)) (collarField Λ f χ C t)
+      (fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)) := by
+  set G := fun y ↦ if f y ≤ c' then Ft t y else f y + e t * χ (f y)
+  have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
+  have hn := hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ hχ₁ hχ₀ t
+  have hGt : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ G :=
+    (hH.contMDiff_ite hχ₁ hχ₀ he hV hfV hFV).comp (contMDiff_const.prodMk contMDiff_id)
+  have hK : IsCompact (f ⁻¹' Iic c'') := hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c''
+  have hmorse : IsGeneralizedMorse E G := by
+    refine isGeneralizedMorse_iff.2 ⟨hGt, fun x hx ↦ ?_⟩
+    -- Near a critical point, `G t` is `Ft t` or `f`: the collar holds none.
+    obtain ⟨g, hg, hgx⟩ : ∃ g : M → ℝ, IsGeneralizedMorse E g ∧ G =ᶠ[𝓝 x] g := by
+      rcases lt_or_ge (f x) c' with h₁ | h₁
+      · exact ⟨_, (hH.isWeinsteinStructure t).isGeneralizedMorse, ite_eventuallyEq_of_lt t h₁⟩
+      rcases le_or_gt (f x) c'' with h₂ | h₂
+      · have : 0 < mvfderiv 𝓘(ℝ, E) G x (collarField Λ f χ C t x) :=
+          hH.mvfderiv_ite_collarField_pos Λ hΛ hcrit hC hχ hχ₁ hχ₀ he₀ hV hfV hFV t ⟨h₁, h₂⟩
+        simp [mem_criticalPoints.1 hx] at this
+      · exact ⟨_, hW.isGeneralizedMorse, ite_eventuallyEq_of_gt hχ₁ hχ₀ t h₂⟩
+    rcases (isGeneralizedMorse_iff.1 hg).2 x (hgx.mem_criticalPoints_iff.1 hx) with hnd | hbd
+    · exact .inl (hnd.congr_of_eventuallyEq hgx.symm)
+    · exact .inr (hbd.some.nonempty_of_eventuallyEq hgx.symm)
+  refine ⟨⟨SmoothForm.isClosed_mextDerivₗ _, hn⟩, contMDiff_collarField Λ f χ C t hn,
+    isLiouvilleVectorField_collarField Λ f χ C t hn,
+    hW.isCompleteVectorField_collarField Λ (hΛ 0) hχ₁ hχ₀ t hn,
+    hW.isProperMap.congr_cocompact hGt.continuous (mem_cocompact.2 ⟨_, hK, fun y hy ↦
+      (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds⟩), ?_, hmorse,
+    hH.isGradientLike_ite Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV t⟩
+  -- `G t` is bounded below on the compact `{f ≤ c''}`, and is `f` off it.
+  obtain ⟨m, hm⟩ := hW.bddBelow
+  obtain ⟨m', hm'⟩ := (hK.image hGt.continuous).bddBelow
+  refine ⟨min m m', ?_⟩
+  rintro _ ⟨y, rfl⟩
+  by_cases hy : f y ≤ c''
+  · exact (min_le_right _ _).trans (hm' ⟨y, hy, rfl⟩)
+  · rw [show G y = f y from (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds]
+    exact (min_le_left _ _).trans (hm ⟨y, rfl⟩)
+
+/-- **Interpolating on a regular collar above a Weinstein homotopy.** Let
+`(ωt t, Xt t, Ft t)` be a Weinstein homotopy on a Hausdorff manifold `M` with `Ft 0 = f`, and `Λ`
+a one-form on `ℝ × M` whose slices are its Liouville forms, `λ s = ι_{Xt s} ωt s` for
+`s ∈ [0, 1]`; write `Y s` and `Z s` for the Moser fields of `dΛ` with `-Λ` and `-Λ.timeDeriv`
+(cut-off `1`). Assume that the collar `{c' ≤ f ≤ c''}` holds no critical point of `f`, that
+`|df (Z s)| ≤ C df (Y s)` on it for `s ∈ [0, 1]`, and that on an open `V` around it the functions
+move by a constant, `Ft t = f + e t`, for a smooth `e ≤ 0`; and that `Ft t ≤ c'` on `{f ≤ c'}`.
+For an antitone smooth `χ` equal to `1` on `(-∞, c']` and to `0` on `[c'', ∞)`, the exterior
+derivatives of the forms `SymplecticGeometry.collarForm Λ f χ C t`, their Liouville fields
+`SymplecticGeometry.collarField Λ f χ C t` and the functions equal to `Ft t` on `{f ≤ c'}` and
+to `f + e t * χ ∘ f` elsewhere form a Weinstein homotopy over `t ∈ [0, 1]`. Its form and field
+at `t = 0` are `ωt 0` and `Xt 0`; on `{f ≤ c'}` the form, its exterior derivative and the field
+are `ι_{Xt t} ωt t`, `ωt t` and `Xt t`, and on `{f ≥ c''}` they are `exp (C t) • ι_{Xt 0} ωt 0`,
+`exp (C t) • ωt 0` and `Xt 0`. -/
+theorem IsWeinsteinHomotopy.isWeinsteinHomotopy_collarForm [T2Space M]
+    (hH : IsWeinsteinHomotopy ωt Xt Ft) (hF₀ : Ft 0 = f)
+    (hΛ : ∀ (s : unitInterval) (x : M), (SmoothForm.mpullback (Prod.mk (s : ℝ))
+      (contMDiff_const.prodMk contMDiff_id) Λ).val x = RoughForm.interior (Xt s) (ωt s).val x)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
+    (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
+      |mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ.timeDeriv) 1 s x)| ≤
+        C * mvfderiv 𝓘(ℝ, E) f x (moserField (mextDerivₗ _ 1 Λ) (-Λ) 1 s x))
+    (hχ : Antitone χ) (hχ₁ : ∀ r ≤ c', χ r = 1) (hχ₀ : ∀ r, c'' ≤ r → χ r = 0)
+    (he : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ e) (he₀ : ∀ t, e t ≤ 0) (hV : IsOpen V)
+    (hfV : f ⁻¹' Icc c' c'' ⊆ V) (hFV : ∀ t, ∀ x ∈ V, Ft t x = f x + e t)
+    (hFc' : ∀ t x, f x ≤ c' → Ft t x ≤ c') :
+    IsWeinsteinHomotopy (fun t ↦ mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t))
+        (fun t ↦ collarField Λ f χ C t)
+        (fun t x ↦ if f x ≤ c' then Ft t x else f x + e t * χ (f x)) ∧
+      mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C 0) = ωt 0 ∧ collarField Λ f χ C 0 = Xt 0 ∧
+      (∀ t : unitInterval, ∀ x, f x ≤ c' →
+        (collarForm Λ f χ C t).val x = RoughForm.interior (Xt t) (ωt t).val x ∧
+        (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = (ωt t).val x ∧
+        collarField Λ f χ C t x = Xt t x) ∧
+      ∀ t : unitInterval, ∀ x, c'' ≤ f x →
+        (collarForm Λ f χ C t).val x =
+          Real.exp (C * t) • RoughForm.interior (Xt 0) (ωt 0).val x ∧
+        (mextDerivₗ 𝓘(ℝ, E) 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) • (ωt 0).val x ∧
+        collarField Λ f χ C t x = Xt 0 x := by
+  have hW : IsWeinsteinStructure (ωt 0) (Xt 0) f := hF₀ ▸ hH.isWeinsteinStructure 0
+  obtain ⟨h₀, h₀', hlow, hhigh⟩ := hW.collarForm_zero_and_off_collar (C := C) Λ (hΛ 0)
+    (fun _ hs x _ ↦ hH.isInvertible_flat_mextDerivₗ_mpullback Λ hΛ hs x) hχ₁ hχ₀
+  -- The barrier: regular values of `f` above `c''`, where `G t = f`; `G t ≤ c''` below.
+  obtain ⟨b, hb, hb', hbc, hreg⟩ :=
+    hW.isGeneralizedMorse.exists_strictMono_isRegularValue_gt hW.isProperMap c''
+  have hGle (t : unitInterval) {x : M} (hx : f x ≤ c'') :
+      (if f x ≤ c' then Ft t x else f x + e t * χ (f x)) ≤ c'' := by
+    split_ifs with h
+    · exact (hFc' t x h).trans ((lt_of_forall_le_eq_of_forall_ge_eq one_ne_zero hχ₁ hχ₀).le)
+    · have : 0 ≤ χ (f x) := hχ₀ c'' le_rfl ▸ hχ hx
+      nlinarith [he₀ t]
+  refine ⟨⟨(isSmoothFamily_mextDeriv_collarForm Λ f χ C).comp _ contMDiff_subtypeVal_Icc,
+      contMDiff_unitInterval_collarField Λ f χ C fun t ↦
+        (hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ hχ₁ hχ₀ t).isInvertible_flat,
+      hH.contMDiff_ite hχ₁ hχ₀ he hV hfV hFV,
+      hH.isWeinsteinStructure_ite Λ hF₀ hΛ hcrit hC hχ hχ₁ hχ₀ he he₀ hV hfV hFV,
+      ⟨_, isRegularBarrier_const hb hb' fun k t ↦ (hreg k).of_eqOn_compl
+        (isClosed_Iic.preimage f.contMDiff.continuous)
+        (fun y hy ↦ (ite_eventuallyEq_of_gt hχ₁ hχ₀ t (not_le.1 hy)).eq_of_nhds)
+        fun ⟨y, hy, hyb⟩ ↦ (hbc k).not_ge (hyb ▸ hGle t hy)⟩⟩,
+    h₀, h₀', fun t x hx ↦ ?_, hhigh⟩
+  obtain ⟨h₁, h₂, h₃⟩ := hlow t x hx
+  exact ⟨h₁.trans (hΛ t x), h₂.trans (by rw [hH.mextDerivₗ_mpullback_eq Λ hΛ t.property]),
+    h₃.trans (hH.moserField_neg_eq Λ hΛ t.property x)⟩
 
 end Weinstein
 
