@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.LocalBasicEstimate
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import Mathlib.Algebra.Order.Chebyshev
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Smooth
 
 /-!
 # The basic estimate on a compact set, for one weight
@@ -365,6 +367,154 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
     (fun x hx ↦ (hθK x (hfL hx).1 (θ j)).trans (mul_le_mul_of_nonneg_left (hθD j x) hK))
     (hC j) (hest j Ω hΩ t ht χ hχ l hl0 hlL _ (hf.funSMulₗ _) hgU)
   linarith
+
+section ThreeWeights
+
+variable [SecondCountableTopology M] [MeasurableSpace E] [BorelSpace E]
+
+/-- **The basic estimate for compactly supported `(0,1)`-forms.** Let `M` be a complex manifold
+with a smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ` smooth on an
+open set `W ⊇ L` and strictly plurisubharmonic at every point of `L`. Then there are constants
+`a > 0`, `A ≥ 0` and `C ≥ 0` with the following property. Let `Ω ⊆ M` be open with `ρ` smooth on
+`Ω`, `t ≥ 0`, `χ` and `σ` smooth on `Ω`, and `l : M → ℝ` measurable and nonnegative on `Ω` with
+`l x * ⟪v, v⟫ ≤ Re L_χ(x)(v, v)` for all `x ∈ Ω` and all tangent vectors `v` at `x`, `L_χ` being
+the Levi form. Consider the weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`,
+the weak `∂̄` operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`, and a smooth
+`(0,1)`-form `f` whose support lies in `L ∩ Ω`, represented by `F` among the square-integrable
+`(0,1)`-forms of weight `φ₂`. If `F` lies in the domains of the Hilbert adjoint `T†` and of `S`
+(as it always does, by `SymplecticGeometry.mem_domain_adjoint_weakDbar` and
+`SymplecticGeometry.mem_domain_weakDbarOne_of_isOfType`), then
+`∫_Ω (a t - A + a l - C ‖dσ‖²) |f|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`, where the norms of forms
+are those of the Hermitian Gram products and `‖dσ‖` is the Riemannian norm of `dσ`. -/
+theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
+    (hL : IsCompact L) (hW : IsOpen W) (hLW : L ⊆ W) {ρ : M → ℝ}
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ L, IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
+    ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0,
+      ∀ Ω : Set M, IsOpen Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω → ∀ t : ℝ, 0 ≤ t →
+      ∀ χ σ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω →
+      ∀ l : M → ℝ, Measurable l → (∀ x ∈ Ω, 0 ≤ l x) →
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x, l x * ⟪v, v⟫ ≤ (manifoldLeviForm E χ x v v).re) →
+      ∀ f : SmoothForm 𝓘(ℝ, E) M ℂ 1,
+      f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1 →
+      tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ L ∩ Ω →
+      ∀ F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω (t • ρ + χ - σ)),
+      (∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω (t • ρ + χ - σ),
+        F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) →
+      ∀ (hT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ)
+          (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ))).domain)
+        (hS : F ∈ (weakDbarOne E Ω (t • ρ + χ - σ) (t • ρ + χ)).domain),
+      ∫ x in Ω, (a * t - A + a * l x - C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2) *
+          ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2 *
+          Real.exp (-(t • ρ + χ) x) ∂riemannianVolume 𝓘(ℝ, E) M ≤
+        C * (‖LinearPMap.adjoint (𝕜 := ℂ)
+              (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ)) ⟨F, hT⟩‖ ^ 2 +
+          ‖weakDbarOne E Ω (t • ρ + χ - σ) (t • ρ + χ) ⟨F, hS⟩‖ ^ 2) := by
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  obtain ⟨a, ha, A, hA, C, hC, hest⟩ :=
+    exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact hL hW hLW hρ hsp
+  obtain ⟨K, -, hKσ⟩ := J.exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact hL
+  refine ⟨a, ha, A, hA, 2 * (C + 1) * (1 + K ^ 2), by positivity,
+    fun Ω hΩ hρΩ t ht χ σ hχ hσ l hlm hl0 hlL f hf hfL F hF hT hS ↦ ?_⟩
+  set C' := 2 * (C + 1) * (1 + K ^ 2) with hC'
+  have hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (t • ρ + χ) Ω :=
+    (((contMDiffOn_const : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (fun _ : M ↦ t) Ω).mul hρΩ).congr
+      fun x _ ↦ by simp).add hχ
+  have h1 := hest Ω hΩ t ht χ hχ l hl0 hlL f hf hfL
+  generalize t • ρ + χ = ψ at F hF hT hS hψ h1 ⊢
+  have hφ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (ψ - σ) Ω := hψ.sub hσ
+  have hφ₁ : ContinuousOn (ψ - 2 • σ) Ω := hψ.continuousOn.sub (hσ.continuousOn.const_smul 2)
+  set Kf := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  have hKfΩ : Kf ⊆ Ω := fun x hx ↦ (hfL hx).2
+  have hKf : IsCompact Kf := hL.of_isClosed_subset (isClosed_tsupport _) fun x hx ↦ (hfL hx).1
+  have hf0 (x : M) (hx : x ∉ Kf) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
+  set q : M → ℝ := fun x ↦
+    ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2
+  set e : M → ℝ := fun x ↦ Real.exp (-ψ x)
+  -- Functions continuous on `Kf` and vanishing off it are integrable.
+  have hint {u : M → ℝ} (hu : ContinuousOn u Kf) (h0 : ∀ x ∉ Kf, u x = 0) :
+      IntegrableOn u Ω μ :=
+    ((integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff'.2 h0)).1
+      (hu.integrableOn_compact hKf)).integrableOn
+  have heK : ContinuousOn e Kf :=
+    (Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg).mono hKfΩ
+  have iq : IntegrableOn (fun x ↦ q x * e x) Ω μ :=
+    hint ((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow
+      2).continuousOn.mul heK) fun x hx ↦ by simp [q, hf0 x hx]
+  have iP₂ : IntegrableOn (fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x) Ω μ :=
+    hint ((((J.contMDiffOn_dbarFormalAdjointFun hΩ hφ₂ f).continuousOn.norm.pow 2).mono
+      hKfΩ).mul heK) fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
+  -- The term in `‖dσ‖²`, which is bounded on `Kf`.
+  obtain ⟨B, -, hσB⟩ := hKf.exists_pos_bound_norm_mvfderiv (I := 𝓘(ℝ, E)) (f := σ)
+    fun x hx ↦ (hσ.contMDiffAt (hΩ.mem_nhds (hKfΩ hx))).of_le (by simp)
+  set d : M → ℝ := fun x ↦ ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * (q x * e x)
+  have hd0 (x : M) : 0 ≤ d x := by positivity
+  by_cases hG : IntegrableOn (fun x ↦ (a * t - A + a * l x - C' * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2) *
+      q x * e x) Ω μ
+  swap
+  · rw [integral_undef hG]
+    positivity
+  -- As `l` is measurable and the left side is integrable, so is the term in `‖dσ‖²`.
+  have hHm : AEStronglyMeasurable (fun x ↦ (a * t - A + a * l x) * q x * e x) (μ.restrict Ω) :=
+    (((hlm.const_mul a).const_add (a * t - A)).aestronglyMeasurable.mul
+      iq.aestronglyMeasurable).congr (ae_of_all _ fun x ↦ by simp only [Pi.mul_apply]; ring)
+  have hdi : IntegrableOn d Ω μ := by
+    refine Integrable.mono' (iq.const_mul (B ^ 2))
+      (((hHm.sub hG.aestronglyMeasurable).const_mul C'⁻¹).congr
+        (ae_of_all _ fun x ↦ ?_)) (ae_of_all _ fun x ↦ ?_)
+    · have : C' ≠ 0 := by positivity
+      simp only [Pi.sub_apply, d]
+      field_simp
+      ring
+    · by_cases hx : x ∈ Kf
+      · rw [Real.norm_of_nonneg (hd0 x)]
+        exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (hσB x hx) 2)
+          (by positivity)
+      · simp [d, q, hf0 x hx]
+  have hHG : ∫ x in Ω, (a * t - A + a * l x) * q x * e x ∂μ =
+      ∫ x in Ω, (a * t - A + a * l x - C' * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2) * q x * e x ∂μ +
+        C' * ∫ x in Ω, d x ∂μ := by
+    rw [← integral_const_mul, ← integral_add hG (hdi.const_mul _)]
+    exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by simp only [d]; ring
+  -- Changing the weight of the formal adjoint from `ψ` to `ψ - σ`.
+  have hP : ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * e x ∂μ ≤
+      2 * ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x ∂μ +
+        2 * K ^ 2 * ∫ x in Ω, d x ∂μ :=
+    J.setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_sub_weight (fun x hx ↦
+      have hxΩ := hΩ.mem_nhds (hKfΩ hx)
+      hKσ x (hfL hx).1 ψ σ ((hψ.contMDiffAt hxΩ).mdifferentiableAt (by simp))
+        ((hσ.contMDiffAt hxΩ).mdifferentiableAt (by simp)) f) iP₂ hdi
+  -- The norms of `T† F` and `S F`; for the first, `φ₁ - 2 φ₂ = -ψ`.
+  have hTn : ‖LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω (ψ - 2 • σ) (ψ - σ)) ⟨F, hT⟩‖ ^ 2 =
+      ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x ∂μ := by
+    rw [norm_adjoint_weakDbar_sq hΩ hφ₁ hφ₂ hKf hKfΩ hF]
+    refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
+    simp only [e, Pi.sub_apply, Pi.smul_apply]
+    congr 2
+    ring
+  have hSn := norm_weakDbarOne_sq_of_isOfType hΩ (hφ₂.continuousOn.aemeasurable hΩ.measurableSet)
+    hψ.continuousOn (hF.mono fun x hx ↦ by rw [hx, ContinuousLinearEquiv.symm_apply_apply]) hf hKf
+    hKfΩ hf0 hS
+  -- Putting the pieces together.
+  replace h1 : ∫ x in Ω, (a * t - A + a * l x) * q x * e x ∂μ ≤
+      C * (∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * e x ∂μ +
+        ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x ((J.delBar f).val x)‖ ^ 2 *
+          e x ∂μ) := h1
+  rw [hTn, hSn]
+  have hD : 0 ≤ ∫ x in Ω, d x ∂μ := integral_nonneg hd0
+  have hP₂ : 0 ≤ ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x ∂μ :=
+    integral_nonneg fun x ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have hQ : 0 ≤ ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x
+      ((J.delBar f).val x)‖ ^ 2 * e x ∂μ :=
+    integral_nonneg fun x ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have k1 := mul_nonneg (show 0 ≤ C' - 2 * C * K ^ 2 by rw [hC']; nlinarith [sq_nonneg K]) hD
+  have k2 := mul_nonneg (show 0 ≤ C' - 2 * C by rw [hC']; nlinarith [sq_nonneg K]) hP₂
+  have k3 := mul_nonneg (show 0 ≤ C' - C by rw [hC']; nlinarith [sq_nonneg K]) hQ
+  nlinarith [mul_le_mul_of_nonneg_left hP hC]
+
+end ThreeWeights
 
 end SymplecticGeometry
 
