@@ -99,15 +99,14 @@ namespace SymplecticGeometry
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
--- Named, as is the instance below: the automatic names would be those of the same instances of
--- `Dbar/CoframeTwoForm.lean`, and `Dbar/CoframeIntegral.lean` imports both files.
-local instance instIsManifoldCoframeFormalAdjoint : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
+-- Named: the automatic name would be that of the same instance of `Dbar/CoframeTwoForm.lean`,
+-- and `Dbar/CoframeIntegral.lean` imports both files.
 local instance instIsContinuousRiemannianBundleCoframeFormalAdjoint :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle

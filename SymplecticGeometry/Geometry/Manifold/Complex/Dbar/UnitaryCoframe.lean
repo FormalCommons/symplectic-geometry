@@ -758,8 +758,7 @@ section DualFrame
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M] [Fintype ι]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
@@ -825,8 +824,7 @@ section Cutoff
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
