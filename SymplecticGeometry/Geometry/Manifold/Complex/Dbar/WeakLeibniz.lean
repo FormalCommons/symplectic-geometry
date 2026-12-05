@@ -74,7 +74,7 @@ omit [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] in
 /-- In the chart at `x`, at a point `y` of the chart's target, the `1`-form
 `η f + u ∂̄η` reads as `η f + u ∂̄η` read in the chart: `f` by its pullback and `∂̄η` by the
 conjugate Wirtinger derivative of `η ∘ φ.symm`. -/
-private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarFunction_apply (x : M) {y : E}
+private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarRoughForm_apply (x : M) {y : E}
     (hy : y ∈ (extChartAt 𝓘(ℝ, E) x).target) (u η : M → ℂ) (f : RoughForm 𝓘(ℝ, E) M ℂ 1)
     (v : E) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
@@ -92,9 +92,9 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarFunction_apply
 
 /-- **The Leibniz rule for the weak `∂̄`.** On a complex manifold, if `∂̄u = f` weakly on an open
 set `Ω` and `η : M → ℂ` is smooth on `Ω`, then `∂̄(η u) = η f + u ∂̄η` weakly on `Ω`, where `∂̄η`
-is the `1`-form whose value at `p` is the classical `∂̄η` at `p` (Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction` for the complex structure of `M`). Nothing is
-assumed about `η` off `Ω`, nor about its boundedness on `Ω`. -/
+is the `1`-form `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm η` for the complex structure
+of `M`, whose value at `p` is the classical `∂̄η` at `p`. Nothing is assumed about `η` off
+`Ω`, nor about its boundedness on `Ω`. -/
 theorem HasWeakDbarOn.contMDiffOn_mul (hΩ : IsOpen Ω) {u : M → ℂ}
     {f : RoughForm 𝓘(ℝ, E) M ℂ 1} (h : HasWeakDbarOn Ω u f) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) :
@@ -116,7 +116,7 @@ theorem HasWeakDbarOn.contMDiffOn_mul (hΩ : IsOpen Ω) {u : M → ℂ}
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α y ![v])
       (fun y ↦ (η ∘ φ.symm) y * mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) f y ![v] +
         u (φ.symm y) * conjWirtingerDeriv (η ∘ φ.symm) y v) D := fun y hy ↦
-    mpullbackWithin_extChartAt_symm_smul_add_smul_dbarFunction_apply x hy.1 u η f v
+    mpullbackWithin_extChartAt_symm_smul_add_smul_dbarRoughForm_apply x hy.1 u η f v
   refine ⟨hu.continuousOn_mul hr.continuousOn hD.isLocallyClosed,
     (locallyIntegrableOn_congr (ae_restrict_of_forall_mem hD.measurableSet hpull)).2
       ((hf.continuousOn_mul hr.continuousOn hD.isLocallyClosed).add
