@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Complex
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -199,9 +200,9 @@ theorem exists_lt_forall_neg [FiniteDimensional ℝ F] (h : IsJOrthogonallyAttac
   have hx : ‖x‖ = 1 := by simp [x, norm_smul, hy0]
   have hxy : ‖y‖ • x = y := by simp [x, smul_smul, hy0]
   -- Along the ray through `x`, `g` is strictly decreasing on `[1, ‖y‖]`.
-  have hderiv (t : ℝ) : HasDerivAt (g ∘ fun s : ℝ ↦ s • x) (fderiv ℝ g (t • x) x) t := by
-    simpa using (hgd (t • x)).hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_id t).smul_const x)
-  have hanti : StrictAntiOn (g ∘ fun s : ℝ ↦ s • x) (Icc 1 ‖y‖) := by
+  have hderiv (t : ℝ) : HasDerivAt (fun s : ℝ ↦ g (s • x)) (fderiv ℝ g (t • x) x) t :=
+    (hgd (t • x)).hasFDerivAt.hasDerivAt_comp_smul_const
+  have hanti : StrictAntiOn (fun s : ℝ ↦ g (s • x)) (Icc 1 ‖y‖) := by
     refine .of_forall_hasDerivAt_neg (convex_Icc _ _) fun t ht ↦ ⟨_, ?_, hderiv t⟩
     have hmem : (x, t) ∈ sphere (0 : F) 1 ×ˢ ball 1 δ := by
       refine ⟨by simpa using hx, ?_⟩
