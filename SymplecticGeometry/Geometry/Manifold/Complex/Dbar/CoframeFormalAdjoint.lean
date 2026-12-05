@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
-import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # The weighted formal adjoint of `∂̄` in the unitary coframe of a holomorphic chart
@@ -20,7 +19,7 @@ basis of `E` indexed by a finite linear order `ι`, `p` a point, `φ` the extend
 `U = SymplecticGeometry.unitaryCoframeDomain E p` and
 `ω j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` the cut-off unitary frame of
 `(0,1)`-forms of `Dbar/UnitaryCoframe.lean`. Write
-`X j z = ∑ k, unitaryCoframeDualCoeffAt b p j k z • b k` for the dual frame read in the chart,
+`X j z = unitaryCoframeDualAt b p j z` for the dual frame read in the chart,
 `κ = TauCeti.riemannianJacobian b' φ.symm` for a real basis `b'` of `E`, and, for a `1`-form `f`,
 `Fⱼ z = ⟪ω j, f⟫ (φ.symm z)` for its coefficients.
 
@@ -111,7 +110,7 @@ variable [T2Space M] [LinearOrder ι] [LocallyFiniteOrderBot ι] [Fintype ι]
 over `φ '' (U ∩ Ω)`, for the Haar measure of a real basis `b'` of `E` and with the Riemannian
 Jacobian `κ` of `φ.symm` as density, of
 `∑ j, conj (∂̄_{X j z} (u ∘ φ.symm)) * Fⱼ z * e^{-ψ (φ.symm z)}`, where `φ` is the extended chart
-at `p`, `X j z = ∑ k, unitaryCoframeDualCoeffAt b p j k z • b k`, `∂̄_v` is the conjugate
+at `p`, `X j z = unitaryCoframeDualAt b p j z`, `∂̄_v` is the conjugate
 Wirtinger derivative in the direction `v`, and `Fⱼ z = ⟪ω j, f⟫ (φ.symm z)` for
 `ω j = unitaryCoframeCutoffForm b p j`. -/
 theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt {Ω : Set M}
@@ -125,7 +124,7 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
       ∫ z in extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω),
         riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
           ((∑ j, conj (conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
-              (∑ k, unitaryCoframeDualCoeffAt b p j k z • b k)) *
+              (unitaryCoframeDualAt b p j z)) *
             complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
               ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z))
               (f.val ((extChartAt 𝓘(ℝ, E) p).symm z))) *
@@ -136,11 +135,9 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
     fun y _ hy ↦ by
       have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hy (hfU h)
       rw [h0, map_zero, zero_mul]]
-  have hmeas : MeasurableSet (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) := by
-    rw [(extChartAt 𝓘(ℝ, E) p).image_eq_target_inter_inv_preimage
-      (inter_subset_left.trans hsub)]
-    exact (isOpen_extChartAt_target_inter_preimage
-      ((isOpen_unitaryCoframeDomain p).inter hΩ) p).measurableSet
+  have hmeas : MeasurableSet (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
+    ((isOpen_unitaryCoframeDomain p).inter hΩ).measurableSet.image_extChartAt p
+      (inter_subset_left.trans hsub)
   refine setIntegral_congr_fun hmeas fun z hz ↦ ?_
   rw [complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p
     (image_mono inter_subset_left hz) u ((SmoothForm.isOfType_iff_forall.1 hf).2 _)]
