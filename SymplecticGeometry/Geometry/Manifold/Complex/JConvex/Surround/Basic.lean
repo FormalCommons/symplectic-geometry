@@ -31,9 +31,10 @@ proof does the assembly: the disc is read on `ℝᵏ`, `k = dim F`, through a li
 
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_critical` adds what the surrounding
 does to the critical points. Every critical point of `ψ` in `{ψ ≤ 0}` is either `ι 0` or a
-critical point of `φ` near which `ψ = h ∘ φ`, a conjunct of the chart theorem. Near `ι 0 = Φ 0`
-the function is `k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` with `k₁' > 0`, so `ι 0` is a nondegenerate
-critical point of index `k`, by
+critical point of `φ` near which `ψ = h ∘ φ`, a field of the `SymplecticGeometry.SurroundNearDisc`
+that the chart theorem gives. Near `ι 0 = Φ 0` the function is
+`k₁ ∘ modelHandle k m 1 64 ∘ Φ.symm` with `k₁' > 0`, so `ι 0` is a nondegenerate critical point
+of index `k`, by
 `SymplecticGeometry.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm`
 and `SymplecticGeometry.manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm`. On the disc,
 `ψ (ι (L (σ z))) = k₁ (-‖z‖ ^ 2)` (`SymplecticGeometry.modelHandle_modelDisc`), and the radial
@@ -103,11 +104,13 @@ theorem exists_surround {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
       IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ι '' closedBall 0 1 ⊆ {x | ψ x < 0} := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl
     (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
-  obtain ⟨_, -, _, _, _, _, -, -, -, -, -, -, -, -, -, -, hU'⟩ :=
+  obtain ⟨_, D, hU'⟩ :=
     hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
-  obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, -⟩ := hU' U hU hιU U hU
-    ((image_mono sphere_subset_closedBall).trans hιU)
-  exact ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc⟩
+  obtain ⟨S⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
+  exact ⟨S.convexReparam, S.contDiff_convexReparam, S.convexReparam_zero,
+    S.deriv_convexReparam_pos, S.iteratedDeriv_two_convexReparam_nonneg, S.surround,
+    S.contMDiff_surround, S.surround_eventuallyEq, S.isManifoldStrictlyPlurisubharmonicAt_surround,
+    S.isRegularValue_surround, S.image_closedBall_subset_surround_neg⟩
 
 /-- **The J-convex surrounding with one new critical point.** In the setting of
 `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround`, the function `ψ` and the convex
@@ -141,54 +144,65 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
       ∀ x : F, ‖x‖ = 1 → StrictAntiOn (fun t : ℝ ↦ ψ (ι (t • x))) (Icc 0 1) := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl
     (Submodule.span ℂ (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E))
-  obtain ⟨m, -, L, τ, σ, Φ, hτ, -, -, hστ, -, hσs, hval, hΦ, -, -, hU'⟩ :=
-    hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
-  obtain ⟨h, ψ, hc, h0, hd, hd2, hψ, hψφ, hψs, hreg, hdisc, O, hO, hιO, -, k₁, hk₁, hk₁', hψO,
-      hcrit, -⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
-  have hsrc := hΦ.range_modelDisc_subset_source
+  obtain ⟨m, D, hU'⟩ := hA.exists_surround_comp_modelChart_symm hφ hφs hφ0 hι hιR hC one_pos
+  obtain ⟨S⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
+  have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
   -- The centre of the disc is `Φ 0`, and near it `ψ = k₁ ∘ Ψst ∘ Φ.symm`.
-  have hΦ0 : Φ 0 = ι 0 := by simpa [hστ] using hval 0
+  have hΦ0 : D.chart 0 = ι 0 := by simpa [D.reparam_apply] using D.chart_modelDisc 0
   have h0src : (0 : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) ∈
-      Φ.source := hsrc ⟨0, map_zero _⟩
-  have hψ0 : ψ =ᶠ[𝓝 (Φ 0)] k₁ ∘ modelHandle _ m 1 64 ∘ Φ.symm :=
-    Filter.eventuallyEq_of_mem (hO.mem_nhds (hΦ0 ▸ hιO ⟨0, by simp, rfl⟩)) hψO
-  refine ⟨h, hc, h0, hd, hd2, ψ, hψ, hψφ, hψs, hreg, hdisc, hcrit, ?_, ?_, fun x hx ↦ ?_⟩
+      D.chart.source := hsrc ⟨0, map_zero _⟩
+  have hψ0 : S.surround =ᶠ[𝓝 (D.chart 0)]
+      S.handleReparam ∘ modelHandle _ m 1 64 ∘ D.chart.symm :=
+    Filter.eventuallyEq_of_mem
+      (S.isOpen_discNbhd.mem_nhds (hΦ0 ▸ S.image_closedBall_subset_discNbhd ⟨0, by simp, rfl⟩))
+      S.eqOn_surround
+  refine ⟨S.convexReparam, S.contDiff_convexReparam, S.convexReparam_zero,
+    S.deriv_convexReparam_pos, S.iteratedDeriv_two_convexReparam_nonneg, S.surround,
+    S.contMDiff_surround, S.surround_eventuallyEq, S.isManifoldStrictlyPlurisubharmonicAt_surround,
+    S.isRegularValue_surround, S.image_closedBall_subset_surround_neg,
+    S.eq_or_mem_criticalPoints_of_surround_nonpos, ?_, ?_, fun x hx ↦ ?_⟩
   · exact hΦ0 ▸ isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
-      (by simp) h0src one_pos (by norm_num) (hk₁.contDiffAt.of_le (by simp)) (hk₁' 0).ne' hψ0
+      (by simp) h0src one_pos (by norm_num)
+      (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0).ne' hψ0
   · exact hΦ0 ▸ manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm (by simp) h0src
-      one_pos (by norm_num) (hk₁.contDiffAt.of_le (by simp)) (hk₁' 0) hψ0
+      one_pos (by norm_num)
+      (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0) hψ0
   -- Along the radius through `x = L u`, `σ (s • u) = g s • u` with `g` strictly increasing on
   -- `[0, 1]`, `g 0 = 0` and `g 1 = 1`, and `ψ (ι (L (σ (s • u)))) = k₁ (-s ^ 2)`.
-  set u := L.symm x
+  set u := D.isometryEquiv.symm x
   have hu : ‖u‖ = 1 := by simpa [u] using hx
   have hu0 : u ≠ 0 := norm_ne_zero_iff.1 (by rw [hu]; exact one_ne_zero)
-  have hτu : τ u = 1 := smul_left_injective ℝ hu0 (show τ u • u = (1 : ℝ) • u by
-    rw [← hστ, hσs u hu, one_smul])
-  set g : ℝ → ℝ := fun s ↦ s * τ (s • u)
-  have hg : StrictMono g := strictMono_mul_apply_smul_of_injective hτ.continuous
-    (fun a b hab ↦ σ.injective (by simpa [hστ] using hab)) hu0 (hτu ▸ one_pos)
-  have hgψ : ∀ s ∈ Icc (0 : ℝ) 1, ψ (ι (g s • x)) = k₁ (-s ^ 2) := by
+  have hτu : D.radialFactor u = 1 := smul_left_injective ℝ hu0
+    (show D.radialFactor u • u = (1 : ℝ) • u by rw [← D.reparam_apply, D.reparam_eq_self u hu,
+      one_smul])
+  set g : ℝ → ℝ := fun s ↦ s * D.radialFactor (s • u)
+  have hg : StrictMono g := strictMono_mul_apply_smul_of_injective
+    D.contDiff_radialFactor.continuous
+    (fun a b hab ↦ D.reparam.injective (by simpa [D.reparam_apply] using hab)) hu0
+    (hτu ▸ one_pos)
+  have hgψ : ∀ s ∈ Icc (0 : ℝ) 1, S.surround (ι (g s • x)) = S.handleReparam (-s ^ 2) := by
     intro s hs
-    have hgs : ι (g s • x) = Φ (modelDisc _ m (s • u)) := by
-      rw [hval, hστ, smul_smul, mul_comm, ← map_smul, LinearIsometryEquiv.apply_symm_apply]
-    have hmem : ι (g s • x) ∈ O := hιO ⟨g s • x, by
+    have hgs : ι (g s • x) = D.chart (modelDisc _ m (s • u)) := by
+      rw [D.chart_modelDisc, D.reparam_apply, smul_smul, mul_comm, ← map_smul,
+        LinearIsometryEquiv.apply_symm_apply]
+    have hmem : ι (g s • x) ∈ S.discNbhd := S.image_closedBall_subset_discNbhd ⟨g s • x, by
       rw [mem_closedBall_zero_iff, norm_smul, hx, mul_one, Real.norm_of_nonneg
         ((hg.monotone hs.1).trans_eq' (by simp [g]))]
       exact (hg.monotone hs.2).trans_eq (by simp [g, hτu]), rfl⟩
-    have hl : Φ.symm (Φ (modelDisc _ m (s • u))) = modelDisc _ m (s • u) :=
-      Φ.left_inv (hsrc ⟨_, rfl⟩)
-    rw [hψO hmem, hgs]
+    have hl : D.chart.symm (D.chart (modelDisc _ m (s • u))) = modelDisc _ m (s • u) :=
+      D.chart.left_inv (hsrc ⟨_, rfl⟩)
+    rw [S.eqOn_surround hmem, hgs]
     simp only [Function.comp_apply]
     rw [hl, modelHandle_modelDisc, norm_smul, hu, mul_one, Real.norm_eq_abs, sq_abs, one_mul]
   have hgsurj : Icc (0 : ℝ) 1 ⊆ g '' Icc 0 1 := by
     simpa [g, hτu] using intermediate_value_Icc zero_le_one
-      (show ContinuousOn g (Icc 0 1) by have := hτ.continuous; fun_prop)
+      (show ContinuousOn g (Icc 0 1) by have := D.contDiff_radialFactor.continuous; fun_prop)
   intro t₁ ht₁ t₂ ht₂ ht
   obtain ⟨s₁, hs₁, rfl⟩ := hgsurj ht₁
   obtain ⟨s₂, hs₂, rfl⟩ := hgsurj ht₂
   have hs : s₁ < s₂ := hg.lt_iff_lt.1 ht
   simp only [hgψ s₁ hs₁, hgψ s₂ hs₂]
-  exact strictMono_of_deriv_pos hk₁' (by nlinarith [hs₁.1])
+  exact strictMono_of_deriv_pos S.deriv_handleReparam_pos (by nlinarith [hs₁.1])
 
 end IsJOrthogonallyAttached
 
