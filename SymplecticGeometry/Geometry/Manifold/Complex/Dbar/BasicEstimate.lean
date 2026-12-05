@@ -240,8 +240,7 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
     (J.delBar f)).norm_bundle_of_continuousFiberNorm.pow 2).continuousOn.mul
     he).integrable_of_forall_notMem_eq_zero (μ := riemannianVolume 𝓘(ℝ, E) M) hO hf hfO
       fun x hx ↦ by
-        simp [show (J.delBar f).val x = 0 from
-          image_eq_zero_of_notMem_tsupport fun h ↦ hx (J.tsupport_delBar_subset f h)]).integrableOn
+        simp [J.delBar_eq_zero_of_notMem_tsupport hx]).integrableOn
     (s := Ω)
   have hgK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) g.val ⊆
       tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
@@ -280,8 +279,7 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
     (fun x hx ↦ J.norm_delBar_sq_le_of_val_eq_smul isOpen_univ
       θ.contMDiff.contMDiffOn (subset_univ _) hg x (hB x hx))
     (fun x hx ↦ by
-      simp [show (J.delBar g).val x = 0 from
-        image_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK (J.tsupport_delBar_subset g h))]) hQ
+      simp [J.delBar_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK h)]) hQ
   refine le_of_eq_of_le (integral_congr_ae (ae_of_all _ fun x ↦ ?_))
     (hest.trans (mul_le_mul_of_nonneg_left ?_ hC))
   · simp only [hg, WithHermitianGram.norm_toWithHermitianGram_real_smul, mul_pow, sq_abs]

@@ -315,7 +315,7 @@ theorem
     image_eq_zero_of_notMem_tsupport hx
   have hdf0 {x : M} (hx : x ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
       (J.delBar f).val x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ hx (J.tsupport_delBar_subset f h)
+    J.delBar_eq_zero_of_notMem_tsupport hx
   rw [hΩΩ' fun x hx ↦ by simp [hf0 hx],
     hΩΩ' fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ hx],
     hΩΩ' fun x hx ↦ by simp [hdf0 hx]]
