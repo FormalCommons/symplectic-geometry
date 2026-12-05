@@ -110,6 +110,15 @@ the germ of the form there. The Gram determinant bounds the Hermitian Gram norm 
 (`SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le`), so
 `|∂̄g - h ∂̄f| ≤ |∂̄h| |f|` pointwise, and on a compact set `|∂̄g - h ∂̄f| ≤ K ‖dh‖ |f|`.
 
+Following Hörmander, §4.2, the formula for the change of weight and Cauchy–Schwarz bound the
+change `ϑ_{ψ - σ} f - ϑ_ψ f = -⟪∂̄σ, f⟫` by `K ‖dσ‖ |f|` on a compact set. Squaring, with
+`|a|² ≤ 2 |b|² + 2 |a - b|²`, and integrating against `e^{-ψ} dV` over an open set `Ω` gives
+`∫_Ω |ϑ_ψ f|² e^{-ψ} ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-ψ} + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-ψ}` for `f` with
+compact support in `Ω`. The integrands on the right are integrable: they are continuous on `Ω`
+and vanish off the support of `f`. For the factor `‖dσ‖`, replace `σ` near the support of `f`
+by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti's
+`TauCeti.Manifold.continuous_norm_mgradient`).
+
 ## Main definitions
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldRe`,
@@ -171,11 +180,21 @@ the germ of the form there. The Gram determinant bounds the Hermitian Gram norm 
 * `exists_norm_delBar_sub_smul_le_of_isCompact`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: on a compact set, the error term is at most
   `K ‖dh‖ |f|` with `K` independent of `h` and `f`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_weight_sub_le`:
+  `|ϑ_{ψ - σ} f - ϑ_ψ f| ≤ |∂̄σ| |f|` pointwise.
+* `exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: on a compact set,
+  `|ϑ_{ψ - σ} f - ϑ_ψ f| ≤ K ‖dσ‖ |f|` with `K` independent of `ψ`, `σ` and `f`.
+* `TauCeti.SmoothAlmostComplexStructure.setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le`:
+  the integrated form of such a pointwise bound on an open set `Ω`.
+* `exists_setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_isCompact`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: one constant `K` for both the pointwise and the
+  integrated bound, for forms supported in a compact set.
 
 ## References
 
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, §4.1 and §5.2.
+  North-Holland, 1990, §4.1, §4.2 and §5.2.
 -/
 
 public section
@@ -772,6 +791,35 @@ theorem exists_norm_delBar_sub_smul_le_of_isCompact [T2Space M] {L : Set M} (hL 
   exact ⟨K, hK0, fun hΩ _ hh _ _ hfΩ hg x hx ↦ (J.norm_delBar_sub_smul_le hΩ hh hfΩ hg x).trans
     (mul_le_mul_of_nonneg_right (hK x hx _) (norm_nonneg _))⟩
 
+/-- Changing the weight `ψ` to `ψ - σ`, for `ψ` and `σ` differentiable at `x`, moves `ϑ_ψ f` at
+`x` by at most `|∂̄σ| |f|`, with the Hermitian Gram norms of forms. -/
+theorem norm_dbarFormalAdjointFun_sub_weight_sub_le {ψ σ : M → ℝ} {x : M}
+    (hψ : MDifferentiableAt I 𝓘(ℝ) ψ x) (hσ : MDifferentiableAt I 𝓘(ℝ) σ x)
+    (f : SmoothForm I M ℂ 1) :
+    ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
+      ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+            (J.dbarFunction (fun y ↦ (σ y : ℂ)) x))‖ *
+        ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
+  rw [J.dbarFormalAdjointFun_sub_weight_apply hψ hσ f, sub_sub_cancel_left, norm_neg,
+    ← J.complexAlternatingFormInner_dbarFunction_ofReal σ x f]
+  exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
+
+/-- On a compact set `L`, changing the weight `ψ` to `ψ - σ` moves `ϑ_ψ f` by at most a fixed
+multiple `K` of `‖dσ‖ |f|`, at every point of `L` where `ψ` and `σ` are differentiable, with the
+Hermitian Gram norm of `f` and the Riemannian norm of `dσ`. The constant does not depend on `ψ`,
+`σ` or `f`. -/
+theorem exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact {L : Set M}
+    (hL : IsCompact L) :
+    ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ ψ σ : M → ℝ, MDifferentiableAt I 𝓘(ℝ) ψ x →
+      MDifferentiableAt I 𝓘(ℝ) σ x → ∀ f : SmoothForm I M ℂ 1,
+      ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
+        K * ‖mvfderiv I σ x‖ *
+          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
+  obtain ⟨K, hK, hKL⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
+  exact ⟨K, hK, fun x hx ψ σ hψ hσ f ↦ (J.norm_dbarFormalAdjointFun_sub_weight_sub_le hψ hσ f).trans
+    (mul_le_mul_of_nonneg_right (hKL x hx σ) (norm_nonneg _))⟩
+
 variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
 
 /-- **The weighted formal adjoint of `∂̄`.** On a manifold without boundary with a smooth almost
@@ -894,6 +942,113 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp {Ω : Set M
   · by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
     · rw [huu'.self_of_nhdsSet hx, hψψ'.self_of_nhdsSet hx]
     · rw [J.dbarFormalAdjointFun_eq_zero ψ hx, mul_zero, zero_mul, mul_zero, zero_mul]
+
+omit [I.Boundaryless] in
+/-- **Changing the weight of `ϑ_ψ`, integrated.** Let `Ω` be open, `ψ` and `σ` smooth on `Ω`, and
+`f` a smooth complex `1`-form with compact support in `Ω`. If
+`|ϑ_{ψ - σ} f - ϑ_ψ f| ≤ K ‖dσ‖ |f|` on the support of `f`, then
+`∫_Ω |ϑ_ψ f|² e^{-ψ} dV ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-ψ} dV + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-ψ} dV`, with
+the Hermitian Gram norm of `f` and the Riemannian norm of `dσ`. -/
+theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : IsOpen Ω)
+    {ψ σ : M → ℝ} (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) (hσ : ContMDiffOn I 𝓘(ℝ) ∞ σ Ω)
+    {f : SmoothForm I M ℂ 1} (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) {K : ℝ}
+    (hK : ∀ x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val,
+      ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
+        K * ‖mvfderiv I σ x‖ *
+          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖) :
+    ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * Real.exp (-ψ x) ∂riemannianVolume I M ≤
+      2 * ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-ψ x)
+          ∂riemannianVolume I M +
+        2 * K ^ 2 * ∫ x in Ω, ‖mvfderiv I σ x‖ ^ 2 *
+          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ ^ 2 *
+            Real.exp (-ψ x) ∂riemannianVolume I M := by
+  set S := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  set F := fun x ↦ ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖
+  have hf0 {x : M} (hx : x ∉ S) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
+  -- A function continuous on `Ω` and vanishing off `S` is integrable.
+  have hint {g : M → ℝ} (hg : ContinuousOn g Ω) (hg0 : ∀ x ∉ S, g x = 0) :
+      Integrable g (riemannianVolume I M) :=
+    ((hg.mono hfΩ).integrableOn_compact hf).integrable_of_forall_notMem_eq_zero hg0
+  have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) Ω :=
+    Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
+  have hF : Continuous F := f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm
+  have i1 : Integrable (fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-ψ x))
+      (riemannianVolume I M) :=
+    hint (((J.contMDiffOn_dbarFormalAdjointFun hΩ (hψ.sub hσ) f).continuousOn.norm.pow 2).mul he)
+      fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
+  -- Near `S` the derivative of `σ` is that of a global smooth function, whose norm is
+  -- continuous.
+  obtain ⟨σ', hσ', -, -, hσσ'⟩ := hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq
+    I hΩ hfΩ hσ
+  have hσc : Continuous fun x ↦ ‖mvfderiv I σ' x‖ := by
+    simpa only [TauCeti.Manifold.norm_mgradient_eq_norm_mvfderiv] using
+      TauCeti.Manifold.continuous_norm_mgradient (I := I) (hσ'.of_le (by simp))
+  have i2' : Integrable (fun x ↦ ‖mvfderiv I σ' x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
+      (riemannianVolume I M) :=
+    hint (((hσc.pow 2).mul (hF.pow 2)).continuousOn.mul he) fun x hx ↦ by simp [F, hf0 hx]
+  have i2 : Integrable (fun x ↦ ‖mvfderiv I σ x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
+      (riemannianVolume I M) := by
+    refine i2'.congr (ae_of_all _ fun x ↦ ?_)
+    by_cases hx : x ∈ S
+    · simp only [(hσσ'.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq]
+    · simp [F, hf0 hx]
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (i1.integrableOn.const_mul 2)
+    (i2.integrableOn.const_mul _)]
+  refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ by positivity)
+    ((i1.integrableOn.const_mul 2).add (i2.integrableOn.const_mul _)) (ae_of_all _ fun x ↦ ?_)
+  by_cases hx : x ∈ S
+  · set a := J.dbarFormalAdjointFun ψ f x
+    set b := J.dbarFormalAdjointFun (ψ - σ) f x
+    have h1 : ‖a‖ ≤ ‖b‖ + ‖b - a‖ := by
+      simpa using norm_sub_le b (b - a)
+    have h2 : ‖b - a‖ ^ 2 ≤ K ^ 2 * (‖mvfderiv I σ x‖ ^ 2 * F x ^ 2) := by
+      calc ‖b - a‖ ^ 2 ≤ (K * ‖mvfderiv I σ x‖ * F x) ^ 2 :=
+            pow_le_pow_left₀ (norm_nonneg _) (hK x hx) 2
+        _ = _ := by ring
+    have h3 : ‖a‖ ^ 2 ≤ 2 * ‖b‖ ^ 2 + 2 * (K ^ 2 * (‖mvfderiv I σ x‖ ^ 2 * F x ^ 2)) := by
+      nlinarith [norm_nonneg a, norm_nonneg b, norm_nonneg (b - a), sq_nonneg (‖b‖ - ‖b - a‖)]
+    have := mul_le_mul_of_nonneg_right h3 (Real.exp_pos (-ψ x)).le
+    nlinarith
+  · simp only [J.dbarFormalAdjointFun_eq_zero _ hx, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, zero_mul]
+    positivity
+
+omit [I.Boundaryless] in
+/-- **Changing the weight of `ϑ_ψ` costs `‖dσ‖ |f|`.** For a compact set `L`, there is `K ≥ 0`
+such that:
+* at every `x ∈ L` and for all `ψ`, `σ` differentiable at `x` and every smooth complex `1`-form
+  `f`, `|ϑ_{ψ - σ} f - ϑ_ψ f| ≤ K ‖dσ‖ |f|` at `x`;
+* for every open `Ω`, all `ψ`, `σ` smooth on `Ω` and every smooth complex `1`-form `f` with
+  support in `L ∩ Ω`,
+  `∫_Ω |ϑ_ψ f|² e^{-ψ} dV ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-ψ} dV + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-ψ} dV`.
+
+The norms of forms are the Hermitian Gram norms, that of `dσ` the Riemannian one. -/
+theorem exists_setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_isCompact {L : Set M}
+    (hL : IsCompact L) :
+    ∃ K, 0 ≤ K ∧ (∀ x ∈ L, ∀ ψ σ : M → ℝ, MDifferentiableAt I 𝓘(ℝ) ψ x →
+      MDifferentiableAt I 𝓘(ℝ) σ x → ∀ f : SmoothForm I M ℂ 1,
+      ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
+        K * ‖mvfderiv I σ x‖ *
+          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖) ∧
+      ∀ Ω : Set M, IsOpen Ω → ∀ ψ σ : M → ℝ, ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω →
+      ContMDiffOn I 𝓘(ℝ) ∞ σ Ω → ∀ f : SmoothForm I M ℂ 1,
+      tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ L ∩ Ω →
+      ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * Real.exp (-ψ x) ∂riemannianVolume I M ≤
+        2 * ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-ψ x)
+            ∂riemannianVolume I M +
+          2 * K ^ 2 * ∫ x in Ω, ‖mvfderiv I σ x‖ ^ 2 *
+            ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ ^ 2 *
+              Real.exp (-ψ x) ∂riemannianVolume I M := by
+  obtain ⟨K, hK, hKL⟩ := J.exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact hL
+  refine ⟨K, hK, hKL, fun Ω hΩ ψ σ hψ hσ f hfLΩ ↦ ?_⟩
+  have hfΩ := hfLΩ.trans Set.inter_subset_right
+  have hmd {g : M → ℝ} (hg : ContMDiffOn I 𝓘(ℝ) ∞ g Ω) {x : M} (hx : x ∈ Ω) :
+      MDifferentiableAt I 𝓘(ℝ) g x :=
+    (hg.contMDiffAt (hΩ.mem_nhds hx)).mdifferentiableAt (by simp)
+  exact J.setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le hΩ hψ hσ
+    (hL.of_isClosed_subset (isClosed_tsupport _) (hfLΩ.trans Set.inter_subset_left)) hfΩ
+    fun x hx ↦ hKL x (hfLΩ hx).1 ψ σ (hmd hψ (hfΩ hx)) (hmd hσ (hfΩ hx)) f
 
 end TauCeti.SmoothAlmostComplexStructure
 

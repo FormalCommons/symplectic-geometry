@@ -536,6 +536,13 @@ theorem exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (x : M) {K : Set
         ContinuousAlternatingMap.le_opNorm _ _
     _ ≤ _ := by gcongr
 
+end WithHermitianGram
+
+namespace WithHermitianGram
+
+-- Reopened without the continuity hypothesis on the tangent metric, which a `C^n` metric gives.
+variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
 /-! ### Smoothness of the Hermitian Gram metric -/
 
 section Smooth
@@ -545,9 +552,16 @@ variable {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
 variable [IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x)]
 
 /-- For a `C^n` Riemannian metric on a `C^(n+1)` manifold, the real inner product `re ⟪·, ·⟫` of
-the copy is `C^n`. -/
+the copy is `C^n`. The metric of the copy needs the tangent metric to be continuous, which a
+`C^n` metric is, by `IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle`. -/
 instance instIsContMDiffRiemannianBundle :
+    -- Instance search cannot find the continuity of the tangent metric from the `C^n` instance,
+    -- since `I` and `n` do not appear in its conclusion, so the statement supplies it.
+    letI := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n)
+      (F := E) (V := fun x : M ↦ TangentSpace I x)
     IsContMDiffRiemannianBundle I n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) := by
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n)
+    (F := E) (V := fun x : M ↦ TangentSpace I x)
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   refine ⟨⟨fun x ↦ innerSL ℝ (E := WithHermitianGram I M k x), fun x ↦ ?_,
@@ -577,7 +591,6 @@ instance instIsContMDiffRiemannianBundle :
     ↓reduceIte]
   exact real_inner_eq (I := I) y _ _
 
-omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` within `s` at `x` is `C^n` within `s` at `x`. -/
 theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
@@ -594,7 +607,6 @@ theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
     (F := E) (V := fun x : M ↦ TangentSpace I x)
   simpa only [inner_eq] using hα.inner_bundle_complex hβ
 
-omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` at `x` is `C^n` at `x`. -/
 theorem _root_.ContMDiffAt.complexAlternatingFormInner_bundle
@@ -607,7 +619,6 @@ theorem _root_.ContMDiffAt.complexAlternatingFormInner_bundle
       (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) x :=
   ContMDiffWithinAt.complexAlternatingFormInner_bundle hα hβ
 
-omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two sections of the copy that are
 `C^n` on `s` is `C^n` on `s`. -/
 theorem _root_.ContMDiffOn.complexAlternatingFormInner_bundle
@@ -620,7 +631,6 @@ theorem _root_.ContMDiffOn.complexAlternatingFormInner_bundle
       (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s :=
   fun x hx ↦ (hα x hx).complexAlternatingFormInner_bundle (hβ x hx)
 
-omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^n` Riemannian metric, the Hermitian Gram product of two `C^n` sections of the copy
 is `C^n`. -/
 theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
@@ -634,13 +644,6 @@ theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
   fun x ↦ (hα x).complexAlternatingFormInner_bundle (hβ x)
 
 end Smooth
-
-end WithHermitianGram
-
-namespace WithHermitianGram
-
--- Reopened without the continuity hypothesis on the tangent metric: here a `C^1` metric gives it.
-variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
 attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace in
 /-- For a `C^1` Riemannian metric on a `C^2` manifold, the real inner product `re ⟪·, ·⟫` of the
