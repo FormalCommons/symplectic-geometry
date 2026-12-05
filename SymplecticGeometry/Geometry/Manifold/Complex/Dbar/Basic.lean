@@ -203,6 +203,21 @@ theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : 
   rw [ModelWithCorners.Boundaryless.range_eq_univ, mfderivWithin_univ]
   rwa [hψs] at h
 
+/-- **The `1`-form `∂bar u` read in an extended chart.** Let `φ` be the extended chart at `p` of
+a complex manifold `M`, `z` a point of its target and `u : M → F` any function. Then the pullback
+by `φ.symm` of `∂bar u`, viewed as a `1`-form, evaluated at `z` on `v`, is the conjugate
+Wirtinger derivative of `u ∘ φ.symm` at `z` in the direction `v`. -/
+theorem mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply (p : M) {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) (u : M → F) (v : E) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E))
+        (fun q ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) q) F (0 : Fin 1)
+          ((ofComplexManifold E M).dbarFunction u q)) z ![v] =
+      conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z v := by
+  rw [mpullbackWithin_apply, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+  -- `![v] 0` is `v` by definition; `Matrix.cons_val_zero` does not rewrite it, as the vector is
+  -- typed through `TangentSpace`.
+  exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hz u v
+
 end ComplexManifold
 
 section Chart
