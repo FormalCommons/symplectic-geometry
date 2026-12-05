@@ -54,8 +54,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
   [MeasurableSpace M] [BorelSpace M]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
   {X : (x : M) → TangentSpace I x}
+
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- **Integration by parts along a compactly supported vector field**: for `C¹` functions `f` and
 `g` and a compactly supported `C¹` vector field `X` on a manifold without boundary,

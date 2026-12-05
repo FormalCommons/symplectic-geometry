@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Topology
 public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
 public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
@@ -601,6 +602,8 @@ theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
 
 end Smooth
 
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace in
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- For a `C^1` Riemannian metric on a `C^2` manifold, the real inner product `re ⟪·, ·⟫` of the
 copy is `C^1`. This is the case `n = 1` of `instIsContMDiffRiemannianBundle`, which instance search
 does not find from `IsManifold I 2 M`. -/
