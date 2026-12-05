@@ -63,8 +63,9 @@ hypotheses.
   `d(h λ)` and `X` back to the rescaled field `(h / (h + dh(X))) X`
   (`SymplecticGeometry.rescaledForm`, `SymplecticGeometry.rescaledField`). The first follows from
   the pullback of `λ`, as pullback commutes with `d`. For the second, the differential of the
-  time change sends `X x` to `(1 + dτ(X x)) X` at the image point, and
-  `1 + dτ(X) = (h + dh(X)) / h` since `τ = log h`.
+  time change sends `X x` to `(1 + dτ(X x)) X` at the image point
+  (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
+  `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
 
 ## References
 
@@ -347,56 +348,25 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
   funext x
   have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
   have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
-  -- `g = κ' ∘ f` is differentiable at `x`, and `1 ≤ g x`.
-  have hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ deriv κ (f z)) x :=
-    (((hκ.deriv_of_isOpen isOpen_Iio (by simp)).contMDiffOn.comp
-      hW.isGeneralizedMorse.contMDiff.contMDiffOn fun _ hz ↦ hz).contMDiffAt
-        ((isOpen_lt hW.isGeneralizedMorse.contMDiff.continuous continuous_const).mem_nhds
-          hxc)).mdifferentiableAt (by simp)
-  have hg1 : 1 ≤ deriv κ (f x) :=
-    one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono hxc
-  -- `dh(Y) = dg(X)` at `x`, and `dτ = g⁻¹ dg` for `τ = log ∘ g`.
-  have hdh : mvfderiv 𝓘(ℝ, E) h x (Y x) =
-      mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
-    rw [show h = (fun z ↦ deriv κ (f z)) ∘ Subtype.val from funext hh,
-      Manifold.mvfderiv_comp_subtype_val]
-    exact congrArg _ (hY x)
-  have hdτ : mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) =
-      (deriv κ (f x))⁻¹ * mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
-    rw [← Function.comp_def Real.log, mvfderiv_scalar_comp hg
-      (Real.differentiableAt_log (by linarith)), Real.deriv_log, smul_apply, smul_eq_mul]
-  -- The factor of the rescaled field times `1 + dτ(X)` is `1`.
-  have ha : h x / (h x + mvfderiv 𝓘(ℝ, E) h x (Y x)) *
-      (1 + mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x)) = 1 := by
-    have hpos := hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc
-    rw [hdτ] at hpos ⊢
-    rw [hdh, hh]
-    have : 0 < deriv κ (f x) + mvfderiv 𝓘(ℝ, E) (fun z ↦ deriv κ (f z)) x (X x) := by
-      have := mul_pos (zero_lt_one.trans_le hg1) hpos
-      rwa [mul_add, mul_one, ← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul] at this
-    field_simp
-  rw [VectorField.mpullback_apply_eq_iff
-    (((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).isLocalDiffeomorph x
-      ).isInvertible_mfderiv (by simp)), rescaledField_apply]
-  generalize h x / (h x + mvfderiv 𝓘(ℝ, E) h x (Y x)) = a at ha
   have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
     hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
-  have hdom := hW.isCompleteVectorField.mem_flowDomain (Real.log (deriv κ (f x))) x
-  rw [coe_sublevelTimeChangeDiffeomorph, Manifold.mfderiv_comp_subtype_val_apply,
-    Function.comp_apply, ← hW.flowOf_eq_flow]
-  -- `dτ(a X) X + a X = a (1 + dτ(X)) X = X`, which the flow carries to `X`.
-  have hX : mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (a • X x) • X x + a • X x =
-      X x := by
-    rw [map_smul, smul_eq_mul, ← add_smul]
-    conv_rhs => rw [← one_smul ℝ (X x)]
-    congr 1
-    linear_combination ha
-  calc mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ flowOf X (Real.log (deriv κ (f z))) z) x (a • Y x)
-      _ = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ flowOf X (Real.log (deriv κ (f z))) z) x
-          (a • X x) := congrArg _ (congrArg (a • ·) (hY x))
-      _ = X (flowOf X (Real.log (deriv κ (f x))) x) := by
-        rw [mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply hv hτ hdom, hX,
-          mfderiv_flowOf_apply_self hv hdom]
+  -- `h = exp ∘ τ` on `{f < c}`, for `τ = log (κ' ∘ f)`, since `κ' ≥ 1` there.
+  have hexp : h = Real.exp ∘ (fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val := funext fun y ↦ by
+    rw [hh, Function.comp_apply, Function.comp_apply, Real.exp_log (zero_lt_one.trans_le
+      (one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
+        ((Continuous.mem_sublevelOpens _).1 y.property)))]
+  have hd : mvfderiv 𝓘(ℝ, E) ((fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val) x (Y x) =
+      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) := by
+    rw [Manifold.mvfderiv_comp_subtype_val]
+    exact congrArg _ (hY x)
+  rw [hexp, rescaledField_exp_comp_apply _ (Manifold.mdifferentiableAt_comp_subtype_val_iff.2 hτ),
+    hd, VectorField.mpullback_apply_eq_iff
+      (((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).isLocalDiffeomorph x
+        ).isInvertible_mfderiv (by simp)), map_smul, coe_sublevelTimeChangeDiffeomorph,
+    Manifold.mfderiv_comp_subtype_val_apply, Function.comp_apply, ← hW.flowOf_eq_flow, hY,
+    mfderiv_flowOf_timeChange_apply_self hv hτ
+      (hW.isCompleteVectorField.mem_flowDomain (Real.log (deriv κ (f x))) x), smul_smul,
+    inv_mul_cancel₀ (hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc).ne', one_smul]
 
 end Rescaled
 
