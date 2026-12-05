@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
@@ -36,6 +37,13 @@ computation behind the basic `L²` estimate for `∂̄`.
   commutator `δᵥ (∂̄ₑ w) - ∂̄ₑ (δᵥ w) = L(e, v) w`, where `L = TauCeti.leviForm φ z` and
   `L(e, v) = ∂ᵥ ∂̄ₑ φ` (Tau Ceti's `TauCeti.conjWirtingerDeriv_wirtingerDeriv_eq_leviForm`); it
   rests on `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`.
+* `TauCeti.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
+  the same commutator along two vector fields `X`, `Y` differentiable at `z`,
+  `δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` with `V₁ = ∂̄Y(z) (X z)` and
+  `V₂ = ∂̄X(z) (Y z)`; the two extra terms come from differentiating the fields
+  (`TauCeti.wirtingerDeriv_conjWirtingerDeriv_apply_eq_add`,
+  `TauCeti.conjWirtingerDeriv_clm_apply_apply`). The derivatives of `φ` enter them
+  only through `δ`.
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: for two
   directions `e`, `v` and functions `u`, `w`, the first compactly supported,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`,
@@ -50,7 +58,7 @@ computation behind the basic `L²` estimate for `∂̄`.
 ## References
 
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, §4.2, (4.2.8) and (4.2.9).
+  North-Holland, 1990, §4.2, (4.2.8) and (4.2.9), and §5.2.
 -/
 
 public section
@@ -87,6 +95,47 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
   simp only [smul_eq_mul] at hm
   rw [hm, conjWirtingerDeriv_wirtingerDeriv_eq_leviForm hφ,
     wirtingerDeriv_conjWirtingerDeriv_comm hw]
+  ring
+
+/-- **The commutator of `∂̄` with the weighted derivative along vector fields.** Let `φ` be a
+real weight and `w` a function, both of class `C²` at `z`, and let `X`, `Y` be vector fields real
+differentiable at `z`. Write `δ_Y u = ∂_Y u - (∂_Y φ) u` and `∂̄_X u = ∂̄u(·) (X ·)`. Then
+`δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` at `z`, where
+`L = leviForm φ z`, the directions `V₁ = ∂̄Y(z) (X z)` and `V₂ = ∂̄X(z) (Y z)` are fixed, and
+`L(X, Y)` is evaluated at `X z`, `Y z`. For constant fields the last two terms vanish, and this is
+`wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul`. -/
+theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add
+    {w : V → ℂ} {φ : V → ℝ} {X Y : V → V} {z : V} (hw : ContDiffAt ℝ 2 w z)
+    (hφ : ContDiffAt ℝ 2 φ z) (hX : DifferentiableAt ℝ X z) (hY : DifferentiableAt ℝ Y z) :
+    (wirtingerDeriv (fun y ↦ conjWirtingerDeriv w y (X y)) z (Y z) -
+        wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y z) * conjWirtingerDeriv w z (X z)) -
+      conjWirtingerDeriv
+        (fun y ↦ wirtingerDeriv w y (Y y) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) y (Y y) * w y) z
+        (X z) =
+      leviForm φ z (X z) (Y z) * w z -
+        (wirtingerDeriv w z (conjWirtingerDeriv Y z (X z)) -
+          wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (conjWirtingerDeriv Y z (X z)) * w z) +
+        conjWirtingerDeriv w z (conjWirtingerDeriv X z (Y z)) := by
+  have hφc : ContDiffAt ℝ 2 (fun y ↦ (φ y : ℂ)) z := ofRealCLM.contDiff.contDiffAt.comp z hφ
+  have hT {g : V → ℂ} (hg : ContDiffAt ℝ 2 g z) : DifferentiableAt ℝ (wirtingerDeriv g) z :=
+    (hg.wirtingerDeriv (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hd {g : V → ℂ} (hg : ContDiffAt ℝ 2 g z) :
+      DifferentiableAt ℝ (fun y ↦ wirtingerDeriv g y (Y y)) z := by
+    have h := ((ContinuousLinearMap.restrictScalarsL ℂ V ℂ ℝ ℝ).differentiableAt.comp z
+      (hT hg)).clm_apply hY
+    simpa using h
+  have hw1 : DifferentiableAt ℝ w z := hw.differentiableAt (by norm_num)
+  have hm := conjWirtingerDeriv_smul_apply (hd hφc) hw1 (X z)
+  simp only [smul_eq_mul] at hm
+  -- Differentiating the fields gives the two first-order terms; the rest is the commutator in
+  -- the fixed directions `X z` and `Y z`.
+  rw [conjWirtingerDeriv_fun_sub (g₂ := fun y ↦ wirtingerDeriv (fun y ↦ (φ y : ℂ)) y (Y y) * w y)
+    (hd hw) ((hd hφc).mul hw1), sub_apply, hm,
+    wirtingerDeriv_conjWirtingerDeriv_apply_eq_add hw hX,
+    conjWirtingerDeriv_clm_apply_apply (hT hw) hY, conjWirtingerDeriv_clm_apply_apply (hT hφc) hY,
+    ← conjWirtingerDeriv_clm_apply_const_apply (hT hw),
+    ← conjWirtingerDeriv_clm_apply_const_apply (hT hφc),
+    conjWirtingerDeriv_wirtingerDeriv_eq_leviForm hφ, wirtingerDeriv_conjWirtingerDeriv_comm hw]
   ring
 
 end Commutator
