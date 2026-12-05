@@ -67,6 +67,16 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
 * `SymplecticGeometry.isOfType_unitaryCoframeAt`: they have type `(0,1)` there.
 * `SymplecticGeometry.eq_sum_inner_smul_unitaryCoframeAt`: every `(0,1)`-form `α` at a point `x`
   of the source is `∑ j, ⟪ω j x, α⟫ • ω j x`.
+* `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeAt` and
+  `SymplecticGeometry.complexAlternatingFormInner_self_eq_sum_unitaryCoframeAt`: Parseval's
+  identity, `|α|² = ∑ j, ‖⟪ω j x, α⟫‖²` for such `α`.
+* `SymplecticGeometry.contMDiffOn_inner_unitaryCoframeAt`: the coefficients `x ↦ ⟪ω j x, f x⟫`
+  of a form `f` smooth on a subset of the source are smooth there.
+* `SymplecticGeometry.contMDiffOn_sum_smul_unitaryCoframeAt`,
+  `SymplecticGeometry.isOfType_sum_smul_unitaryCoframeAt` and
+  `SymplecticGeometry.inner_unitaryCoframeAt_sum_smul`: conversely, for functions `c j` smooth on
+  a subset of the source, `∑ j, c j • ω j` is smooth there, of type `(0,1)`, and has the
+  coefficients `c j`.
 * `SymplecticGeometry.unitaryCoframeAt_eq_sum_smul`: `ω j x = ∑ k, a j k x • dz̄ₖ x`.
 * `SymplecticGeometry.inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt`: the
   matrix of the products `⟪ω j x, dz̄ₖ x⟫`, with `k` indexing rows, is a left inverse of `a x`.
@@ -171,6 +181,16 @@ theorem unitaryCoframeCoeffAt_def (j k : ι) (x : M) :
         (range 𝓘(ℝ, E)) (extChartAt 𝓘(ℝ, E) p x) (b k)] :=
   (rfl)
 
+/-- On the source of the chart at `p`, the Hermitian Gram product of the `i`-th form of the
+unitary frame `ω` with `∑ j, c j • ω j x` is `c i`. -/
+theorem inner_unitaryCoframeAt_sum_smul [Fintype ι] {x : M} (hx : x ∈ (chartAt E p).source)
+    (c : ι → ℂ) (i : ι) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 (unitaryCoframeAt b p i x)
+      (∑ j, c j • unitaryCoframeAt b p j x) = c i := by
+  rw [← inner_toWithHermitianGram, map_sum]
+  simp only [map_smul]
+  exact (orthonormal_unitaryCoframeAt b p hx).inner_right_fintype c i
+
 variable [Fintype ι]
 
 /-- The coefficients of the frame of vector fields dual to the unitary frame, read in the chart
@@ -259,6 +279,36 @@ theorem exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_extChartAt_symm_le [Fin
   exact ⟨∑ q, C q, fun j k l hl y hy ↦ (hC (j, k) l hl y hy).trans
     (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _))⟩
 
+/-- For a smooth Riemannian metric, the Hermitian Gram products `x ↦ ⟪ω j x, f x⟫` of the forms
+`ω j` of the unitary frame with a complex `1`-form `f` that is smooth on a subset `V` of the source
+of the chart at `p` are smooth on `V`. -/
+theorem contMDiffOn_inner_unitaryCoframeAt (j : ι) {f : RoughForm 𝓘(ℝ, E) M ℂ 1} {V : Set M}
+    (hf : ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] ℂ)) ∞
+      (fun x ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℂ)
+        (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ) x (f x)) V)
+    (hV : V ⊆ (chartAt E p).source) :
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (fun x ↦ complexAlternatingFormInner
+      (TangentSpace 𝓘(ℝ, E) x) 1 (unitaryCoframeAt b p j x) (f x)) V := by
+  simpa only [toWithHermitianGram_apply] using ContMDiffOn.complexAlternatingFormInner_bundle
+    (contMDiffOn_totalSpaceMk_toWithHermitianGram_iff.2
+      ((contMDiffOn_unitaryCoframeAt b p j).mono hV))
+    (contMDiffOn_totalSpaceMk_toWithHermitianGram_iff.2 hf)
+
+/-- For a smooth Riemannian metric and complex functions `c j` smooth on a subset `V` of the source
+of the chart at `p`, the complex `1`-form `x ↦ ∑ j, c j x • ω j x`, where `ω` is the unitary
+frame, is smooth on `V`. -/
+theorem contMDiffOn_sum_smul_unitaryCoframeAt [Fintype ι] {c : ι → M → ℂ} {V : Set M}
+    (hc : ∀ j, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (c j) V) (hV : V ⊆ (chartAt E p).source) :
+    ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E [⋀^Fin 1]→L[ℝ] ℂ)) ∞
+      (fun x ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℂ)
+        (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ) x
+        (∑ j, c j x • unitaryCoframeAt b p j x)) V := by
+  rw [← contMDiffOn_totalSpaceMk_toWithHermitianGram_iff]
+  simp only [map_sum, map_smul]
+  exact ContMDiffOn.sum_section fun j _ ↦ (hc j).smul_totalSpace
+    (contMDiffOn_totalSpaceMk_toWithHermitianGram_iff.2
+      ((contMDiffOn_unitaryCoframeAt b p j).mono hV))
+
 end Smooth
 
 section Complex
@@ -304,6 +354,41 @@ theorem eq_sum_inner_smul_unitaryCoframeAt {x : M} (hx : x ∈ (chartAt E p).sou
   refine (toWithHermitianGram 𝓘(ℝ, E) M 1 x).injective ?_
   simp only [map_sum, map_smul, hcoef]
   exact hc.symm
+
+/-- On the source of the chart at `p`, every combination `∑ j, c j • ω j x` of the forms of the
+unitary frame has type `(0,1)`. -/
+theorem isOfType_sum_smul_unitaryCoframeAt {x : M} (hx : x ∈ (chartAt E p).source)
+    (c : ι → ℂ) :
+    (∑ j, c j • unitaryCoframeAt b p j x).IsOfType
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1 :=
+  ContinuousAlternatingMap.IsOfType.sum rfl fun j _ ↦
+    (isOfType_unitaryCoframeAt b p hx j).smul (c j)
+
+/-- **Parseval's identity** in the unitary frame: on the source of the chart at `p`, the squared
+norm, for the Hermitian Gram product, of a complex `1`-form `α` at `x` of type `(0,1)` is the
+sum of the squared moduli of its coefficients `⟪ω j x, α⟫` in the unitary frame `ω`. -/
+theorem norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeAt {x : M}
+    (hx : x ∈ (chartAt E p).source) {α : TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1) :
+    ‖toWithHermitianGram 𝓘(ℝ, E) M 1 x α‖ ^ 2 =
+      ∑ j, ‖complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
+        (unitaryCoframeAt b p j x) α‖ ^ 2 := by
+  conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
+  simpa [map_sum, map_smul] using
+    (orthonormal_unitaryCoframeAt b p hx).orthogonalFamily.norm_sum _ Finset.univ
+
+/-- **Parseval's identity** in the unitary frame, for the Hermitian Gram product itself: on the
+source of the chart at `p`, for a complex `1`-form `α` at `x` of type `(0,1)`, `⟪α, α⟫` is the sum
+of the squared moduli of the coefficients `⟪ω j x, α⟫` of `α` in the unitary frame `ω`. -/
+theorem complexAlternatingFormInner_self_eq_sum_unitaryCoframeAt {x : M}
+    (hx : x ∈ (chartAt E p).source) {α : TangentSpace 𝓘(ℝ, E) x [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 α α =
+      ((∑ j, ‖complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
+        (unitaryCoframeAt b p j x) α‖ ^ 2 : ℝ) : ℂ) := by
+  rw [← inner_toWithHermitianGram, inner_self_eq_norm_sq_to_K,
+    ← norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeAt b p hx hα]
+  norm_cast
 
 /-- On the source of the chart at `p`, the `j`-th form of the unitary frame at `x` is
 `∑ k, unitaryCoframeCoeffAt b p j k x • dz̄ₖ x`. -/
