@@ -17991,8 +17991,9 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   basic estimate. For `L ⊆ M` compact and `ρ` smooth and strictly
   plurisubharmonic on a neighbourhood of `L`, there are `a > 0`, `A` and
   `C` such that for every open `Ω` on which `ρ` is smooth, every
-  `t ≥ 0`, all `χ` and `σ` smooth on `Ω`, every measurable `λ ≥ 0` on
-  `Ω` with `λ x * g.inner x v v ≤ (manifoldLeviForm E χ x v v).re`, and
+  `t ≥ 0`, all `χ` and `σ` smooth on `Ω`, every `λ ≥ 0` on `Ω` that is
+  almost everywhere measurable on `Ω`, with
+  `λ x * g.inner x v v ≤ (manifoldLeviForm E χ x v v).re`, and
   every smooth `(0,1)`-form `f` with compact support in `L ∩ Ω`, for the
   three weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and
   `φ₃ = t ρ + χ` of Hörmander's density lemma,

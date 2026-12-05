@@ -45,8 +45,8 @@ these errors go into `A`.
 
 * `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`:
   the same estimate for the three weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and
-  `φ₃ = t ρ + χ` of Hörmander's density argument, with `l` measurable, in terms of the weak
-  operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃` of
+  `φ₃ = t ρ + χ` of Hörmander's density argument, with `l` almost everywhere measurable on
+  `Ω`, in terms of the weak operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃` of
   `Geometry/Manifold/Complex/Dbar/Weak.lean`: for the class `F` of `f` of weight `φ₂`,
   `∫_Ω (a t - A + a l - C ‖dσ‖²) |f|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`.
 
@@ -393,13 +393,14 @@ variable [SecondCountableTopology M] [MeasurableSpace E] [BorelSpace E]
 with a smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ` smooth on an
 open set `W ⊇ L` and strictly plurisubharmonic at every point of `L`. Then there are constants
 `a > 0`, `A ≥ 0` and `C ≥ 0` with the following property. Let `Ω ⊆ M` be open with `ρ` smooth on
-`Ω`, `t ≥ 0`, `χ` and `σ` smooth on `Ω`, and `l : M → ℝ` measurable and nonnegative on `Ω` with
-`l x * ⟪v, v⟫ ≤ Re L_χ(x)(v, v)` for all `x ∈ Ω` and all tangent vectors `v` at `x`, `L_χ` being
-the Levi form. Consider the weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`,
-the weak `∂̄` operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`, and a smooth
-`(0,1)`-form `f` whose support lies in `L ∩ Ω`, represented by `F` among the square-integrable
-`(0,1)`-forms of weight `φ₂`. If `F` lies in the domains of the Hilbert adjoint `T†` and of `S`
-(as it always does, by `SymplecticGeometry.mem_domain_adjoint_weakDbar` and
+`Ω`, `t ≥ 0`, `χ` and `σ` smooth on `Ω`, and `l : M → ℝ` almost everywhere measurable on `Ω` and
+nonnegative on `Ω` with `l x * ⟪v, v⟫ ≤ Re L_χ(x)(v, v)` for all `x ∈ Ω` and all tangent vectors
+`v` at `x`, `L_χ` being the Levi form. Consider the weights `φ₁ = t ρ + χ - 2 σ`,
+`φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`, the weak `∂̄` operators `T = weakDbar E Ω φ₁ φ₂` and
+`S = weakDbarOne E Ω φ₂ φ₃`, and a smooth `(0,1)`-form `f` whose support lies in `L ∩ Ω`,
+represented by `F` among the square-integrable `(0,1)`-forms of weight `φ₂`. If `F` lies in the
+domains of the Hilbert adjoint `T†` and of `S` (as it always does, by
+`SymplecticGeometry.mem_domain_adjoint_weakDbar` and
 `SymplecticGeometry.mem_domain_weakDbarOne_of_isOfType`), then
 `∫_Ω (a t - A + a l - C ‖dσ‖²) |f|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`, where the norms of forms
 are those of the Hermitian Gram products and `‖dσ‖` is the Riemannian norm of `dσ`. -/
@@ -410,7 +411,8 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
     ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0,
       ∀ Ω : Set M, IsOpen Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω → ∀ t : ℝ, 0 ≤ t →
       ∀ χ σ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω →
-      ∀ l : M → ℝ, Measurable l → (∀ x ∈ Ω, 0 ≤ l x) →
+      ∀ l : M → ℝ, AEMeasurable l ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) →
+      (∀ x ∈ Ω, 0 ≤ l x) →
       (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x, l x * ⟪v, v⟫ ≤ (manifoldLeviForm E χ x v v).re) →
       ∀ f : SmoothForm 𝓘(ℝ, E) M ℂ 1,
       f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1 →
@@ -451,16 +453,11 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
   set q : M → ℝ := fun x ↦
     ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2
   set e : M → ℝ := fun x ↦ Real.exp (-ψ x)
-  -- Functions continuous on `Kf` and vanishing off it are integrable.
-  have hint {u : M → ℝ} (hu : ContinuousOn u Kf) (h0 : ∀ x ∉ Kf, u x = 0) :
-      IntegrableOn u Ω μ :=
-    ((integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff'.2 h0)).1
-      (hu.integrableOn_compact hKf)).integrableOn
-  have heK : ContinuousOn e Kf :=
-    (Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg).mono hKfΩ
+  have he : ContinuousOn e Ω := Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
   have iq : IntegrableOn (fun x ↦ q x * e x) Ω μ :=
-    hint ((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow
-      2).continuousOn.mul heK) fun x hx ↦ by simp [q, hf0 x hx]
+    (((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow
+      2).continuousOn.mul he).integrable_of_forall_notMem_eq_zero hΩ hKf hKfΩ
+        fun x hx ↦ by simp [hf0 x hx]).integrableOn
   -- The term in `‖dσ‖²`, which is bounded on `Kf`.
   obtain ⟨B, -, hσB⟩ := hKf.exists_pos_bound_norm_mvfderiv (I := 𝓘(ℝ, E)) (f := σ)
     fun x hx ↦ (hσ.contMDiffAt (hΩ.mem_nhds (hKfΩ hx))).of_le (by simp)
@@ -471,7 +468,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
   swap
   · rw [integral_undef hG]
     positivity
-  -- As `l` is measurable and the left side is integrable, so is the term in `‖dσ‖²`.
+  -- As `l` is a.e. measurable on `Ω` and the left side is integrable, so is the term in `‖dσ‖²`.
   have hHm : AEStronglyMeasurable (fun x ↦ (a * t - A + a * l x) * q x * e x) (μ.restrict Ω) :=
     (((hlm.const_mul a).const_add (a * t - A)).aestronglyMeasurable.mul
       iq.aestronglyMeasurable).congr (ae_of_all _ fun x ↦ by simp only [Pi.mul_apply]; ring)
