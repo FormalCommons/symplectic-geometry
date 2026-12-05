@@ -73,6 +73,9 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
 * `SymplecticGeometry.unitaryCoframeDualCoeffAt b p j k y`: the coefficients, in the basis `b`,
   of the frame of vectors dual to the unitary frame, read in the chart.
 * `SymplecticGeometry.unitaryCoframeCutoff E p`: a smooth bump function about `p` for the chart.
+* `SymplecticGeometry.unitaryCoframeDomainBump E p`: a smaller bump function about `p`, whose
+  support is `unitaryCoframeDomain E p`, so that the closure of that set and its compactness come
+  from Mathlib's lemmas on supports of bump functions.
 * `SymplecticGeometry.unitaryCoframeDomain E p`: an open neighbourhood of `p` with compact
   closure in the source of the chart, near whose closure the bump function is `1`.
 * `SymplecticGeometry.unitaryCoframeCutoffForm b p j`: the global smooth form `χ • ω j`.
@@ -163,6 +166,34 @@ def unitaryCoframeCutoff : SmoothBumpFunction 𝓘(ℝ, E) p :=
   Classical.arbitrary _
 
 variable (E) in
+/-- A smooth bump function about `p` for the chart at `p`, of outer radius half the inner radius
+of `unitaryCoframeCutoff E p` and of inner radius a quarter of it. Its support is
+`unitaryCoframeDomain E p`, so that Mathlib's API for supports of bump functions applies to that
+set. -/
+def unitaryCoframeDomainBump : SmoothBumpFunction 𝓘(ℝ, E) p where
+  rIn := (unitaryCoframeCutoff E p).rIn / 4
+  rOut := (unitaryCoframeCutoff E p).rIn / 2
+  rIn_pos := by linarith [(unitaryCoframeCutoff E p).rIn_pos]
+  rIn_lt_rOut := by linarith [(unitaryCoframeCutoff E p).rIn_pos]
+  closedBall_subset := (inter_subset_inter_left _ (closedBall_subset_closedBall (by
+    linarith [(unitaryCoframeCutoff E p).rIn_pos, (unitaryCoframeCutoff E p).rIn_lt_rOut]))).trans
+    (unitaryCoframeCutoff E p).closedBall_subset
+
+omit [FiniteDimensional ℂ E] in
+/-- The outer radius of `unitaryCoframeDomainBump E p` is half the inner radius of
+`unitaryCoframeCutoff E p`. -/
+theorem unitaryCoframeDomainBump_rOut :
+    (unitaryCoframeDomainBump E p).rOut = (unitaryCoframeCutoff E p).rIn / 2 :=
+  (rfl)
+
+omit [FiniteDimensional ℂ E] in
+/-- The inner radius of `unitaryCoframeDomainBump E p` is a quarter of the inner radius of
+`unitaryCoframeCutoff E p`. -/
+theorem unitaryCoframeDomainBump_rIn :
+    (unitaryCoframeDomainBump E p).rIn = (unitaryCoframeCutoff E p).rIn / 4 :=
+  (rfl)
+
+variable (E) in
 /-- The open neighbourhood of `p` on which the cut-off unitary frame is the unitary frame: the
 points of the source of the chart at `p` whose image under the chart lies in the open ball about
 the image of `p` of half the inner radius of `unitaryCoframeCutoff E p`. -/
@@ -178,30 +209,38 @@ theorem unitaryCoframeDomain_def :
   (rfl)
 
 omit [FiniteDimensional ℂ E] in
+/-- A point lies in `unitaryCoframeDomain E p` if and only if it lies in the source of the chart
+at `p` and its image under the chart lies in the open ball about the image of `p` of half the
+inner radius of `unitaryCoframeCutoff E p`. -/
+theorem mem_unitaryCoframeDomain {x : M} :
+    x ∈ unitaryCoframeDomain E p ↔ x ∈ (chartAt E p).source ∧
+      extChartAt 𝓘(ℝ, E) p x ∈
+        ball (extChartAt 𝓘(ℝ, E) p p) ((unitaryCoframeCutoff E p).rIn / 2) := by
+  rw [unitaryCoframeDomain_def, mem_inter_iff, mem_preimage]
+
+/-- The set `unitaryCoframeDomain E p` is the support of `unitaryCoframeDomainBump E p`. -/
+theorem unitaryCoframeDomain_eq_support :
+    unitaryCoframeDomain E p = Function.support (unitaryCoframeDomainBump E p) := by
+  rw [SmoothBumpFunction.support_eq_inter_preimage, unitaryCoframeDomainBump_rOut,
+    unitaryCoframeDomain_def]
+
+/-- The closure of `unitaryCoframeDomain E p` is the topological support of
+`unitaryCoframeDomainBump E p`. -/
+theorem closure_unitaryCoframeDomain :
+    closure (unitaryCoframeDomain E p) = tsupport (unitaryCoframeDomainBump E p) := by
+  rw [unitaryCoframeDomain_eq_support, tsupport]
+
 /-- The set `unitaryCoframeDomain E p` is open. -/
 theorem isOpen_unitaryCoframeDomain : IsOpen (unitaryCoframeDomain E p) :=
-  isOpen_extChartAt_preimage p isOpen_ball
+  unitaryCoframeDomain_eq_support (E := E) p ▸ (unitaryCoframeDomainBump E p).isOpen_support
 
-omit [FiniteDimensional ℂ E] in
 /-- The point `p` lies in `unitaryCoframeDomain E p`. -/
-theorem mem_unitaryCoframeDomain : p ∈ unitaryCoframeDomain E p :=
-  ⟨mem_chart_source E p, by simpa using half_pos (unitaryCoframeCutoff E p).rIn_pos⟩
+theorem mem_unitaryCoframeDomain_self : p ∈ unitaryCoframeDomain E p :=
+  unitaryCoframeDomain_eq_support (E := E) p ▸ (unitaryCoframeDomainBump E p).c_mem_support
 
-omit [FiniteDimensional ℂ E] in
 /-- The set `unitaryCoframeDomain E p` lies in the source of the chart at `p`. -/
 theorem unitaryCoframeDomain_subset_source : unitaryCoframeDomain E p ⊆ (chartAt E p).source :=
-  inter_subset_left
-
-omit [FiniteDimensional ℂ E] in
-/-- The closed ball of half the inner radius of `unitaryCoframeCutoff E p` about the image of `p`
-lies in the target of the chart at `p`. -/
-theorem closedBall_unitaryCoframeCutoff_subset_target :
-    closedBall (extChartAt 𝓘(ℝ, E) p p) ((unitaryCoframeCutoff E p).rIn / 2) ⊆
-      (extChartAt 𝓘(ℝ, E) p).target := by
-  intro y hy
-  refine (unitaryCoframeCutoff E p).closedBall_subset ⟨closedBall_subset_closedBall ?_ hy,
-    by simp⟩
-  linarith [(unitaryCoframeCutoff E p).rIn_pos, (unitaryCoframeCutoff E p).rIn_lt_rOut]
+  unitaryCoframeDomain_eq_support (E := E) p ▸ (unitaryCoframeDomainBump E p).support_subset_source
 
 omit [FiniteDimensional ℂ E] in
 /-- The image of `unitaryCoframeDomain E p` under the chart at `p` is the open ball of half the
@@ -211,40 +250,22 @@ theorem image_extChartAt_unitaryCoframeDomain :
       ball (extChartAt 𝓘(ℝ, E) p p) ((unitaryCoframeCutoff E p).rIn / 2) := by
   refine Subset.antisymm (image_subset_iff.2 inter_subset_right) fun y hy ↦ ?_
   have hyt : y ∈ (extChartAt 𝓘(ℝ, E) p).target :=
-    closedBall_unitaryCoframeCutoff_subset_target p (ball_subset_closedBall hy)
+    (unitaryCoframeDomainBump E p).closedBall_subset ⟨ball_subset_closedBall hy, by simp⟩
   refine ⟨(extChartAt 𝓘(ℝ, E) p).symm y, ⟨?_, ?_⟩, (extChartAt 𝓘(ℝ, E) p).right_inv hyt⟩
   · simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hyt
   · rwa [mem_preimage, (extChartAt 𝓘(ℝ, E) p).right_inv hyt]
 
 variable [T2Space M]
 
-/-- The closure of `unitaryCoframeDomain E p` lies in the image under the inverse chart of the
-closed ball of half the inner radius of `unitaryCoframeCutoff E p`. -/
-theorem closure_unitaryCoframeDomain_subset :
-    closure (unitaryCoframeDomain E p) ⊆ (extChartAt 𝓘(ℝ, E) p).symm ''
-      closedBall (extChartAt 𝓘(ℝ, E) p p) ((unitaryCoframeCutoff E p).rIn / 2) := by
-  have hK : IsCompact ((extChartAt 𝓘(ℝ, E) p).symm ''
-      closedBall (extChartAt 𝓘(ℝ, E) p p) ((unitaryCoframeCutoff E p).rIn / 2)) :=
-    (isCompact_closedBall _ _).image_of_continuousOn
-      ((continuousOn_extChartAt_symm p).mono (closedBall_unitaryCoframeCutoff_subset_target p))
-  exact closure_minimal (fun x hx ↦ ⟨extChartAt 𝓘(ℝ, E) p x, ball_subset_closedBall hx.2,
-    (extChartAt 𝓘(ℝ, E) p).left_inv (by simpa only [extChartAt_source] using hx.1)⟩)
-    hK.isClosed
-
 /-- The closure of `unitaryCoframeDomain E p` is compact. -/
 theorem isCompact_closure_unitaryCoframeDomain : IsCompact (closure (unitaryCoframeDomain E p)) :=
-  ((isCompact_closedBall _ _).image_of_continuousOn
-    ((continuousOn_extChartAt_symm p).mono
-      (closedBall_unitaryCoframeCutoff_subset_target p))).of_isClosed_subset isClosed_closure
-    (closure_unitaryCoframeDomain_subset p)
+  closure_unitaryCoframeDomain (E := E) p ▸ (unitaryCoframeDomainBump E p).hasCompactSupport
 
 /-- The closure of `unitaryCoframeDomain E p` lies in the source of the chart at `p`. -/
 theorem closure_unitaryCoframeDomain_subset_source :
-    closure (unitaryCoframeDomain E p) ⊆ (chartAt E p).source := by
-  refine (closure_unitaryCoframeDomain_subset p).trans ?_
-  rintro _ ⟨y, hy, rfl⟩
-  simpa only [extChartAt_source] using
-    (extChartAt 𝓘(ℝ, E) p).map_target (closedBall_unitaryCoframeCutoff_subset_target p hy)
+    closure (unitaryCoframeDomain E p) ⊆ (chartAt E p).source :=
+  closure_unitaryCoframeDomain (E := E) p ▸
+    (unitaryCoframeDomainBump E p).tsupport_subset_chartAt_source
 
 /-- The image under the chart at `p` of the closure of `unitaryCoframeDomain E p` lies in the
 chart target. -/
@@ -266,12 +287,14 @@ theorem isCompact_image_closure_unitaryCoframeDomain :
 the closure of `unitaryCoframeDomain E p`. -/
 theorem unitaryCoframeCutoff_eventuallyEq_one {x : M}
     (hx : x ∈ closure (unitaryCoframeDomain E p)) : unitaryCoframeCutoff E p =ᶠ[𝓝 x] 1 := by
-  obtain ⟨y, hy, rfl⟩ := closure_unitaryCoframeDomain_subset p hx
-  have hyt := closedBall_unitaryCoframeCutoff_subset_target p hy
+  rw [closure_unitaryCoframeDomain] at hx
+  obtain ⟨y, hy, rfl⟩ := (unitaryCoframeDomainBump E p).tsupport_subset_symm_image_closedBall hx
+  have hyt := (unitaryCoframeDomainBump E p).closedBall_subset hy
   refine (unitaryCoframeCutoff E p).eventuallyEq_one_of_dist_lt
     (by simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hyt) ?_
   rw [(extChartAt 𝓘(ℝ, E) p).right_inv hyt]
-  linarith [mem_closedBall.1 hy, (unitaryCoframeCutoff E p).rIn_pos]
+  linarith [mem_closedBall.1 hy.1, unitaryCoframeDomainBump_rOut (E := E) p,
+    (unitaryCoframeCutoff E p).rIn_pos]
 
 end Domain
 
@@ -687,6 +710,7 @@ def unitaryCoframeCutoffForm (j : ι) : SmoothForm 𝓘(ℝ, E) M ℂ 1 :=
   ⟨_, (isSmoothForm_unitaryCoframeCutoff_smul_unitaryCoframeAt b p j).mem_smoothBundleForms⟩
 
 /-- The value of `unitaryCoframeCutoffForm` at a point. -/
+@[simp]
 theorem unitaryCoframeCutoffForm_apply (j : ι) (x : M) :
     (unitaryCoframeCutoffForm b p j).val x =
       (unitaryCoframeCutoff E p x : ℂ) • unitaryCoframeAt b p j x :=
@@ -743,37 +767,38 @@ theorem orthonormal_unitaryCoframeCutoffForm {x : M} (hx : x ∈ unitaryCoframeD
 
 variable [Fintype ι]
 
-/-- **Expansion in the cut-off frame.** Let `f` be a complex `1`-form on `M` of type `(0,1)` at
-every point and zero outside `unitaryCoframeDomain E p`. Then at every point `x` of `M`,
-`f x = ∑ j, ⟪ω' j x, f x⟫ • ω' j x`, `ω'` being the cut-off frame. -/
+/-- **Expansion in the cut-off frame.** Let `f` be a complex `1`-form on `M` and `x` a point
+of `M` at which `f` has type `(0,1)`, and at which `f` is zero if `x` lies outside
+`unitaryCoframeDomain E p`. Then `f x = ∑ j, ⟪ω' j x, f x⟫ • ω' j x`, `ω'` being the cut-off
+frame. -/
 theorem eq_sum_inner_smul_unitaryCoframeCutoffForm {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
-    (hf : ∀ x, (f x).IsOfType
+    {x : M} (hf : (f x).IsOfType
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1)
-    (hfU : ∀ x ∉ unitaryCoframeDomain E p, f x = 0) (x : M) :
+    (hfU : x ∉ unitaryCoframeDomain E p → f x = 0) :
     f x = ∑ j, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
       ((unitaryCoframeCutoffForm b p j).val x) (f x) • (unitaryCoframeCutoffForm b p j).val x := by
   by_cases hx : x ∈ unitaryCoframeDomain E p
   · simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
-    exact eq_sum_inner_smul_unitaryCoframeAt b p (unitaryCoframeDomain_subset_source p hx) (hf x)
-  · simp [hfU x hx, ← inner_toWithHermitianGram]
+    exact eq_sum_inner_smul_unitaryCoframeAt b p (unitaryCoframeDomain_subset_source p hx) hf
+  · simp [hfU hx, ← inner_toWithHermitianGram]
 
-/-- **Parseval's identity** in the cut-off frame. Let `f` be a complex `1`-form on `M` of type
-`(0,1)` at every point and zero outside `unitaryCoframeDomain E p`. Then at every point `x` of
-`M`, the squared norm of `f x` for the Hermitian Gram product is `∑ j, ‖⟪ω' j x, f x⟫‖ ^ 2`,
-`ω'` being the cut-off frame. -/
+/-- **Parseval's identity** in the cut-off frame. Let `f` be a complex `1`-form on `M` and `x`
+a point of `M` at which `f` has type `(0,1)`, and at which `f` is zero if `x` lies outside
+`unitaryCoframeDomain E p`. Then the squared norm of `f x` for the Hermitian Gram product is
+`∑ j, ‖⟪ω' j x, f x⟫‖ ^ 2`, `ω'` being the cut-off frame. -/
 theorem norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm
     {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
-    (hf : ∀ x, (f x).IsOfType
+    {x : M} (hf : (f x).IsOfType
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1)
-    (hfU : ∀ x ∉ unitaryCoframeDomain E p, f x = 0) (x : M) :
+    (hfU : x ∉ unitaryCoframeDomain E p → f x = 0) :
     ‖toWithHermitianGram 𝓘(ℝ, E) M 1 x (f x)‖ ^ 2 =
       ∑ j, ‖complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
         ((unitaryCoframeCutoffForm b p j).val x) (f x)‖ ^ 2 := by
   by_cases hx : x ∈ unitaryCoframeDomain E p
   · simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
     exact norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeAt b p
-      (unitaryCoframeDomain_subset_source p hx) (hf x)
-  · simp [hfU x hx, ← inner_toWithHermitianGram]
+      (unitaryCoframeDomain_subset_source p hx) hf
+  · simp [hfU hx, ← inner_toWithHermitianGram]
 
 /-- **A global unitary frame of `(0,1)`-forms near a point.** On a complex manifold `M` with
 a smooth Riemannian metric, take a point `p`, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
@@ -836,7 +861,7 @@ theorem unitaryCoframeCutoffForm_spec :
   have hφU : extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p ⊆
       (extChartAt 𝓘(ℝ, E) p).target :=
     (image_mono subset_closure).trans (image_closure_unitaryCoframeDomain_subset_target p)
-  refine ⟨isOpen_unitaryCoframeDomain p, mem_unitaryCoframeDomain p,
+  refine ⟨isOpen_unitaryCoframeDomain p, mem_unitaryCoframeDomain_self p,
     isCompact_closure_unitaryCoframeDomain p, closure_unitaryCoframeDomain_subset_source p,
     (unitaryCoframeCutoff E p).contMDiff, (unitaryCoframeCutoff E p).tsupport_subset_chartAt_source,
     (unitaryCoframeCutoff E p).hasCompactSupport,
@@ -847,8 +872,8 @@ theorem unitaryCoframeCutoffForm_spec :
     fun j x hx ↦ ?_,
     fun j k ↦ (contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p j k).mono hφU, ?_, fun m ↦ ?_,
     fun f j ↦ contMDiff_inner_unitaryCoframeCutoffForm b p j f, fun f hf hfU x ↦
-      ⟨eq_sum_inner_smul_unitaryCoframeCutoffForm b p hf hfU x,
-        norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm b p hf hfU x⟩⟩
+      ⟨eq_sum_inner_smul_unitaryCoframeCutoffForm b p (hf x) (hfU x),
+        norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm b p (hf x) (hfU x)⟩⟩
   · simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
     exact eq_sum_inner_smul_unitaryCoframeAt b p (hU hx) hα
   · rw [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
