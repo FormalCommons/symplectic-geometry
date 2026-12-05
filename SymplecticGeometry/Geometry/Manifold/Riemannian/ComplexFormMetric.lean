@@ -105,6 +105,9 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 
 * `SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundle`: for a `C^n`
   Riemannian metric, the real inner product of the copy is `C^n`.
+  `SymplecticGeometry.WithHermitianGram.instIsContMDiffRiemannianBundleOne` gives the case
+  `n = 1` from `IsManifold I 2 M`, as `instContMDiffVectorBundleOne` does for the bundle, following
+  Mathlib's instance of `ContMDiffVectorBundle 1` on the tangent bundle of a `C^2` manifold.
 * `ContMDiffWithinAt.complexAlternatingFormInner_bundle`, with its `ContMDiffOn` and `ContMDiff`
   versions, and `TauCeti.IsSmoothForm.contMDiff_complexAlternatingFormInner`: the Hermitian Gram
   product of `C^n` sections of the copy, or of `C^n` complex-valued forms, is `C^n`.
@@ -176,14 +179,25 @@ instance : VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M 
   inferInstanceAs
     (VectorBundle ℝ (E [⋀^Fin k]→L[ℝ] ℂ) (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ))
 
+omit [IsManifold I 1 M] in
 /-- On a `C^(n+1)` manifold, the copy is a `C^n` vector bundle, as the bundle of complex-valued
 forms is. -/
 instance instContMDiffVectorBundle {n : WithTop ℕ∞} [IsManifold I (n + 1) M] :
+    haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
     ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
+  haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   inferInstanceAs (ContMDiffVectorBundle n (E [⋀^Fin k]→L[ℝ] ℂ)
     (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) I)
+
+omit [IsManifold I 1 M] in
+/-- On a `C^2` manifold, the copy is a `C^1` vector bundle. This is the case `n = 1` of
+`instContMDiffVectorBundle`, which instance search does not find from `IsManifold I 2 M`. -/
+instance instContMDiffVectorBundleOne [h : IsManifold I 2 M] :
+    ContMDiffVectorBundle 1 (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) I :=
+  have : IsManifold I (1 + 1) M := h
+  instContMDiffVectorBundle
 
 variable (I M k) in
 /-- The identity of the fibre of the bundle of complex-valued forms over `x`, as a continuous
@@ -586,6 +600,16 @@ theorem _root_.ContMDiff.complexAlternatingFormInner_bundle
   fun x ↦ (hα x).complexAlternatingFormInner_bundle (hβ x)
 
 end Smooth
+
+omit [IsManifold I 1 M] in
+/-- For a `C^1` Riemannian metric on a `C^2` manifold, the real inner product `re ⟪·, ·⟫` of the
+copy is `C^1`. This is the case `n = 1` of `instIsContMDiffRiemannianBundle`, which instance search
+does not find from `IsManifold I 2 M`. -/
+instance instIsContMDiffRiemannianBundleOne [h : IsManifold I 2 M]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] :
+    IsContMDiffRiemannianBundle I 1 (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) :=
+  have : IsManifold I (1 + 1) M := h
+  instIsContMDiffRiemannianBundle
 
 end WithHermitianGram
 
