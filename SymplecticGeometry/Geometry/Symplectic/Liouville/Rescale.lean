@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # Rescaling the primitive of a Liouville field
@@ -199,7 +198,7 @@ theorem rescaledField_one (X : (x : M) → TangentSpace I x) : rescaledField X 1
 theorem contMDiff_div_self_add_mvfderiv (hne : ∀ x, h x + mvfderiv I h x (X x) ≠ 0) :
     ContMDiff I 𝓘(ℝ, ℝ) ∞ fun x ↦ h x / (h x + mvfderiv I h x (X x)) :=
   h.contMDiff.div₀ (h.contMDiff.add
-    ((h.contMDiff.contMDiff_mvfderiv_apply (by simp)).comp X.contMDiff)) hne
+    (h.contMDiff.mvfderiv X.contMDiff (by simp))) hne
 
 /-- The rescaled field of smooth `X` and `h` is smooth where `h + dh(X)` vanishes nowhere. -/
 theorem contMDiff_rescaledField (hne : ∀ x, h x + mvfderiv I h x (X x) ≠ 0) :
@@ -323,7 +322,7 @@ theorem isCompleteVectorField_rescaledField_exp_comp [T2Space M] [BoundarylessMa
   have hY : rescaledField X (Real.exp ∘ f) = fun x ↦ (1 + mvfderiv I f x (X x))⁻¹ • X x :=
     funext fun x ↦ rescaledField_exp_comp_apply X (hfd x)
   have hc : ContMDiff I 𝓘(ℝ, ℝ) ∞ fun x ↦ (1 + mvfderiv I f x (X x))⁻¹ :=
-    (contMDiff_const.add ((hf.contMDiff_mvfderiv_apply (by simp)).comp hX)).inv₀
+    (contMDiff_const.add (hf.mvfderiv hX (by simp))).inv₀
       fun x ↦ (add_pos_of_pos_of_nonneg one_pos (hXf x)).ne'
   rw [hY]
   refine isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le
