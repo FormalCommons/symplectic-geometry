@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
+import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 
 /-!
@@ -42,6 +44,11 @@ smooth.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_eq_degreeOneEquiv_symm_iff`: for a smooth function
   `f`, the one-form `∂bar f` is the one-form of `β` exactly when `dbarFunction` of `f` is `β x`
   at every point `x`.
+* `TauCeti.SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarRoughForm`: for `f`
+  smooth on an open set `Ω`, `dbarRoughForm f`, read in the fibres carrying the Hermitian Gram
+  product, is continuous on `Ω`. Near each point of `Ω`,
+  `f` agrees with a globally smooth function, whose `∂bar` is a smooth form
+  (`TauCeti.SmoothForm.continuous_toWithHermitianGram`).
 
 ## References
 
@@ -146,5 +153,34 @@ theorem delBar_eq_degreeOneEquiv_symm_iff (f : SmoothForm I M F 0)
 end SmoothAlmostComplexStructure
 
 end TauCeti
+
+namespace TauCeti.SmoothAlmostComplexStructure
+
+open Bundle SymplecticGeometry Set
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M] (J : SmoothAlmostComplexStructure I M)
+
+/-- For `η : M → ℂ` smooth on an open set `Ω`, the `1`-form `∂̄η`, read in the fibres carrying the
+Hermitian Gram product, is a section continuous on `Ω`. -/
+theorem continuousOn_toWithHermitianGram_dbarRoughForm {Ω : Set M}
+    (hΩ : IsOpen Ω) {η : M → ℂ} (hη : ContMDiffOn I 𝓘(ℝ, ℂ) ∞ η Ω) :
+    ContinuousOn (fun x ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℂ) (E := WithHermitianGram I M 1) x
+      (WithHermitianGram.toWithHermitianGram I M 1 x (J.dbarRoughForm η x))) Ω := by
+  intro x hx
+  -- Near `x`, `η` agrees with a global smooth function `G`, whose `∂̄` is a smooth form.
+  obtain ⟨G, hG, -, -, hGη⟩ :=
+    (isCompact_singleton (x := x)).exists_contMDiff_hasCompactSupport_eventuallyEq I hΩ
+      (singleton_subset_iff.2 hx) hη
+  rw [nhdsSet_singleton] at hGη
+  let G' : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ := ⟨G, hG⟩
+  refine ((SmoothForm.continuous_toWithHermitianGram
+    (J.delBar (SmoothForm.ofFunction G'))).continuousAt.congr ?_).continuousWithinAt
+  filter_upwards [hGη.eventuallyEq_nhds] with y hy
+  rw [← dbarRoughForm_eq_delBar, SmoothForm.ofFunction_apply_zero G',
+    J.dbarRoughForm_congr_of_eventuallyEq (f := ⇑G') hy]
+
+end TauCeti.SmoothAlmostComplexStructure
 
 end
