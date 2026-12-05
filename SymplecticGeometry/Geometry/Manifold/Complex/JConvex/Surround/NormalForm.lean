@@ -885,8 +885,8 @@ omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- `RadialModelChart.image_closedBall_subset_image_chart` for a disc `ι ∘ L` read through a
 linear isometry equivalence `L : ℝᵏ ≃ F`: the chart maps a set containing the points
 `modelDisc k m z` of the core with `‖z‖ ≤ 1` onto a set containing `ι '' closedBall 0 1`. -/
-theorem image_closedBall_subset_image_chart_of_comp {F : Type*} [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
+theorem image_closedBall_subset_image_chart_of_comp {F : Type*} [SeminormedAddCommGroup F]
+    [NormedSpace ℝ F] {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
     (D : RadialModelChart E m φ (ι ∘ L) C N)
     {S : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))}
     (hS : ∀ z ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, modelDisc k m z ∈ S) :
