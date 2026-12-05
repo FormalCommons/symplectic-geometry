@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Star.Basic
+public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Abel
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Algebra.BigOperators.Finset.Pairs
@@ -26,6 +27,11 @@ As an application, for a square array `a` with entries in a ring with an involut
 the pairs `j < k` of `(a k j - a j k) * star (a k j - a j k)`, over `ℂ` the squared moduli of the
 entries of `aᵀ - a` above the diagonal, is `∑ⱼₖ a j k * star (a j k) - ∑ⱼₖ a j k * star (a k j)`
 (`Finset.sum_sum_lt_sub_swap_mul_star_sub_swap`).
+
+For a finite linear order `ι`, the iterated sum `∑ j, ∑ k with j < k, f j k` is also the sum of
+`f` over the subtype `{q : ι × ι // q.1 < q.2}` of increasing pairs
+(`Finset.sum_sum_filter_lt_eq_sum_subtype`), the index type of families such as the wedges
+`e j ∧ e k`, `j < k`, of a basis.
 -/
 
 public section
@@ -57,6 +63,16 @@ theorem sum_sum_lt_sub_swap_mul_star_sub_swap {ι R : Type*} [LinearOrder ι]
   refine sum_congr rfl fun j _ ↦ sum_congr rfl fun k _ ↦ ?_
   simp only [star_sub, mul_sub, sub_mul]
   abel
+
+/-- **The increasing pairs of a finite linear order as a subtype.** The iterated sum
+`∑ j, ∑ k with j < k, f j k` is the sum of `f` over the subtype of pairs `q` with
+`q.1 < q.2`. -/
+theorem sum_sum_filter_lt_eq_sum_subtype {ι M : Type*} [Fintype ι] [LinearOrder ι]
+    [AddCommMonoid M] (f : ι → ι → M) :
+    ∑ j, ∑ k with j < k, f j k = ∑ q : {q : ι × ι // q.1 < q.2}, f q.val.1 q.val.2 := by
+  rw [← sum_subtype (univ.filter fun q : ι × ι ↦ q.1 < q.2) (by simp) (fun q ↦ f q.1 q.2),
+    sum_filter, Fintype.sum_prod_type]
+  simp only [sum_filter]
 
 end Finset
 
