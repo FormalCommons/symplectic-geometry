@@ -19,8 +19,10 @@ rule for a difference, `L(f - g) = L f - L g` at a point where `f` and `g` are o
 `LinearMap.BilinForm.leviForm_sub` for bilinear forms, and the invariance of the Levi form under
 adding a constant on either side, `L(c + f) = L(f + c) = L f`, which needs no smoothness
 (`TauCeti.leviForm_const_add`, `TauCeti.leviForm_add_const`), or under subtracting one
-(`TauCeti.leviForm_sub_const`). At a zero `x` of `g`, the Levi diagonal of a product `f g` at a
-complex tangency `v` of `g` is `f(x) L g(x)(v, v)`
+(`TauCeti.leviForm_sub_const`). By Hermitian symmetry, the real part of the Levi diagonal on a
+linear combination `∑ⱼ cⱼ • vⱼ` is the double sum `∑ⱼₖ conj L(vⱼ, vₖ) cⱼ conj cₖ`
+(`TauCeti.ofReal_re_leviForm_sum_smul_sum_smul`). At a zero `x` of `g`, the Levi diagonal of a
+product `f g` at a complex tangency `v` of `g` is `f(x) L g(x)(v, v)`
 (`TauCeti.leviForm_mul_apply_self_of_eq_zero`), by Tau Ceti's product rule
 `TauCeti.leviForm_mul_apply`. It also bounds how much the real
 part of the Levi diagonal moves with the vector: for a continuous real bilinear form `B`, by `‖B‖`
@@ -65,6 +67,21 @@ theorem leviForm_add_const (f : V → ℝ) (c : ℝ) (x : V) :
 theorem leviForm_sub_const (f : V → ℝ) (c : ℝ) (x : V) :
     leviForm (fun y ↦ f y - c) x = leviForm f x := by
   simpa only [sub_eq_add_neg] using leviForm_add_const f (-c) x
+
+open ComplexConjugate in
+/-- **The Levi diagonal of a linear combination.** At a point where `f` is of class `C²`, the
+real part of the Levi form of `f` on `ξ = ∑ j ∈ s, c j • v j`, as a complex number, is the double
+sum `∑ j ∈ s, ∑ k ∈ s, conj L(v j, v k) * c j * conj (c k)`, where `L = leviForm f x`. -/
+theorem ofReal_re_leviForm_sum_smul_sum_smul (hf : ContDiffAt ℝ 2 f x) {ι : Type*}
+    (s : Finset ι) (c : ι → ℂ) (v : ι → V) :
+    ((leviForm f x (∑ j ∈ s, c j • v j) (∑ j ∈ s, c j • v j)).re : ℂ) =
+      ∑ j ∈ s, ∑ k ∈ s, conj (leviForm f x (v j) (v k)) * c j * conj (c k) := by
+  rw [leviForm_apply_self hf, Complex.ofReal_re, ← leviForm_apply_self hf]
+  have hs := (isSymm_leviForm hf (x := x)).eq
+  simp only [hs, map_sum, LinearMap.map_smulₛₗ, LinearMap.sum_apply, LinearMap.smul_apply,
+    smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+  ring
 
 /-- **The Levi diagonal of a product at a zero.** Let `f` and `g` be `C²` at `x` with
 `g x = 0`, and let `v` be a complex tangency of `g` at `x`: `dg_x v = 0` and `dg_x (i v) = 0`.

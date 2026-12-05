@@ -67,10 +67,10 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} + Re ∑ⱼₖ Rⱼₖ`, with `ξ = ∑ⱼ fⱼ • X j` and `Rⱼₖ` the
   lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`. Apply the
   pairing identity to each pair `(j, k)` and sum; the sum over the pairs `j < k` comes from
-  `Finset.sum_sum_eq_sum_sum_lt_add_swap`, the curried form of Tau Ceti's
-  `TauCeti.sum_univ_prod_eq_sum_lt_add_swap`.
-* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: its case of the constant fields of a
-  basis `b`, where every `Rⱼₖ` vanishes,
+  `Finset.sum_sum_lt_sub_swap_mul_star_sub_swap`, and the Levi term from
+  `TauCeti.ofReal_re_leviForm_sum_smul_sum_smul`.
+* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: its case of constant fields, given
+  by a family of vectors `b`, such as a basis, where every `Rⱼₖ` vanishes,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
   with `ξ = ∑ⱼ fⱼ • b j`.
 
@@ -556,24 +556,11 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
   have hr (z : V) : ∑ j, ∑ k, P j k z + Q z =
       ((((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
         ∑ j, ∑ k, ‖A j k z‖ ^ 2) * Real.exp (-φ z) : ℝ) : ℂ) := by
-    have hlevi : ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re : ℂ) =
-        ∑ j, ∑ k, conj (L j k z) * f j z * conj (f k z) := by
-      rw [leviForm_apply_self hφ.contDiffAt, ofReal_re, ← leviForm_apply_self hφ.contDiffAt]
-      have hs := (isSymm_leviForm hφ.contDiffAt (x := z)).eq
-      simp only [L, hs, map_sum, LinearMap.map_smulₛₗ, LinearMap.sum_apply, LinearMap.smul_apply,
-        smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-      ring
     have hQ : Q z = (∑ j, ∑ k, ((‖A j k z‖ ^ 2 : ℝ) : ℂ) -
         ∑ j, ∑ k, A j k z * conj (A k j z)) * E z := by
-      simp only [Q, ofReal_sum, hsq, ← Finset.sum_sub_distrib]
-      -- The summand vanishes on the diagonal, so its double sum folds onto the pairs `j < k`.
-      rw [Finset.sum_sum_eq_sum_sum_lt_add_swap _
-        (g := fun j k ↦ A j k z * conj (A j k z) - A j k z * conj (A k j z)) fun _ _ ↦ sub_self _]
-      congr 1
-      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [map_sub]; ring
-    rw [hQ, ofReal_mul, ofReal_add, hlevi, ofReal_sum]
+      simp only [Q, ofReal_sum, hsq, ← star_def,
+        Finset.sum_sum_lt_sub_swap_mul_star_sub_swap _ fun j k ↦ A j k z]
+    rw [hQ, ofReal_mul, ofReal_add, ofReal_re_leviForm_sum_smul_sum_smul hφ.contDiffAt, ofReal_sum]
     simp only [P, ofReal_sum, Finset.sum_add_distrib, Finset.sum_mul, sub_mul, add_mul]
     ring
   have hc : ((∫ z, (‖∑ j, D j z‖ ^ 2 + ∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) *
@@ -589,15 +576,17 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
   have h := congrArg re hc
   rwa [ofReal_re, add_re, ofReal_re] at h
 
-/-- **The weighted Kohn–Morrey–Hörmander identity.** Let `b` be a basis of `V`, indexed by a
-finite linear order, `φ` a real `C²` weight, and `f = (f j)` a `(0,1)`-form with `C²`
-compactly supported coefficients. Write `δⱼ u = ∂_{b j} u - (∂_{b j} φ) u` for the twisted
-derivative and `∂̄ₖ = ∂̄_{b k}`. Then, against `e^{-φ} μ`,
+/-- **The weighted Kohn–Morrey–Hörmander identity.** Let `b = (b j)` be a family of vectors of
+`V`, indexed by a finite linear order and not necessarily a basis, `φ` a real `C²` weight, and
+`f = (f j)` a family of `C²` compactly supported functions. Write
+`δⱼ u = ∂_{b j} u - (∂_{b j} φ) u` for the twisted derivative and `∂̄ₖ = ∂̄_{b k}`. Then, against
+`e^{-φ} μ`,
 `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
-where `L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • b j` is the vector with coordinates `fⱼ(z)`; in
-coordinates `L(ξ, ξ) = ∑ⱼₖ (∂ⱼ ∂̄ₖ φ) fⱼ conj fₖ`, and it is real. -/
+where `L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • b j`. For a basis `b`, `f` is a `(0,1)`-form with
+coefficients `fⱼ` and `ξ` the vector with coordinates `fⱼ(z)`. This is the case of constant
+fields of `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. -/
 theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι] [LinearOrder ι]
-    (b : Module.Basis ι ℂ V) {φ : V → ℝ} (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ}
+    (b : ι → V) {φ : V → ℝ} (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ}
     (hf : ∀ j, ContDiff ℝ 2 (f j)) (hfc : ∀ j, HasCompactSupport (f j)) :
     ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (b j) -
           wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (b j) * f j z)‖ ^ 2 +
