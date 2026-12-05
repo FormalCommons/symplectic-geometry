@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
@@ -52,8 +53,9 @@ hypotheses.
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph`: the time change, as a
   smooth diffeomorphism from `{f < c}` onto `M`, with its value
   (`SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply`).
-* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le`: it is the
-  identity on `{f ≤ l}`.
+* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le` and
+  `SymplecticGeometry.IsWeinsteinStructure.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le`:
+  it and its inverse are the identity on `{f ≤ l}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_log_deriv_comp_apply`: the time change
   pulls `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `{f < c}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm`
@@ -66,6 +68,15 @@ hypotheses.
   time change sends `X x` to `(1 + dτ(X x)) X` at the image point
   (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
   `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
+* `SymplecticGeometry.IsWeinsteinStructure.contMDiff_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.isProperMap_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.bddBelow_range_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.eqOn_comp_sublevelTimeChangeDiffeomorph_symm` and
+  `SymplecticGeometry.IsWeinsteinStructure.lt_comp_sublevelTimeChangeDiffeomorph_symm`: the
+  function `g = κ ∘ f`, carried from `{f < c}` to `M` by the diffeomorphism, is smooth, proper
+  once `κ → ∞` at `c` from the left (`IsProperMap.comp_of_tendsto_nhdsLT`), and bounded below;
+  it equals `f` on `{f ≤ l}`, and `l < g` where `l < f`, as `t ≤ κ t` on `(-∞, c)`
+  (`SymplecticGeometry.le_apply_of_monotoneOn_deriv`).
 
 ## References
 
@@ -254,6 +265,17 @@ theorem sublevelTimeChangeDiffeomorph_apply_of_le
       (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
+/-- The inverse of `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
+theorem coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le {x : M} (hx : f x ≤ l) :
+    ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x : M) = x := by
+  have hxc : f x < c := hx.trans_lt
+    (lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc)
+  have h := congrArg (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm
+    (hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit
+      ⟨x, (Continuous.mem_sublevelOpens _).2 hxc⟩ hx)
+  rw [Diffeomorph.symm_apply_apply] at h
+  rw [← h]
+
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the restriction to `{f < c}` of the time
 change `z ↦ Φ (log (κ' (f z))) z` of `M`. -/
 theorem coe_sublevelTimeChangeDiffeomorph :
@@ -369,6 +391,70 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
     inv_mul_cancel₀ (hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc).ne', one_smul]
 
 end Rescaled
+
+/-! ### The function `κ ∘ f` carried to `M` -/
+
+section EndFunction
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, is smooth. -/
+theorem contMDiff_comp_sublevelTimeChangeDiffeomorph_symm :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞)
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) :=
+  (hκ.contMDiffOn.comp_contMDiff (hW.isGeneralizedMorse.contMDiff.comp contMDiff_subtypeVal)
+    fun x ↦ hW.isGeneralizedMorse.contMDiff.continuous.mem_sublevelOpens.1 x.property).comp
+    (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.contMDiff
+
+/-- If moreover `κ → ∞` at `c` from the left, then the function `κ ∘ f` on `{f < c}`, carried to
+`M` by the time change `sublevelTimeChangeDiffeomorph`, is proper. -/
+theorem isProperMap_comp_sublevelTimeChangeDiffeomorph_symm (hκt : Tendsto κ (𝓝[<] c) atTop) :
+    IsProperMap
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  have h := hW.isProperMap.comp_of_tendsto_nhdsLT hW.bddBelow hκ.continuousOn hκt
+  -- The general lemma is stated on the subtype `f ⁻¹' Iio c`; `T.symm` lands in `{f < c}`.
+  rw [← Continuous.coe_sublevelOpens _ c] at h
+  exact h.comp
+    (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.toHomeomorph.isProperMap
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, is bounded below, as `f` is and `t ≤ κ t` on `(-∞, c)`. -/
+theorem bddBelow_range_comp_sublevelTimeChangeDiffeomorph_symm :
+    BddBelow (range
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) := by
+  obtain ⟨m, hm⟩ := hW.bddBelow
+  refine ⟨m, ?_⟩
+  rintro _ ⟨x, rfl⟩
+  exact (hm (mem_range_self _)).trans (le_apply_of_monotoneOn_deriv (hκ.differentiableOn
+    (by simp)) hκl hmono ((Continuous.mem_sublevelOpens _).1
+      ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x).property))
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, equals `f` on `{f ≤ l}`. -/
+theorem eqOn_comp_sublevelTimeChangeDiffeomorph_symm :
+    EqOn (fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) f
+      (f ⁻¹' Iic l) := by
+  intro x (hx : f x ≤ l)
+  simp only [hW.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le hκ hκl hmono hκc hcrit hx,
+    hκl _ hx]
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, stays above `l` where `f` does: the time change is the identity
+on `{f ≤ l}`, so it maps `{l < f < c}` onto `{l < f}`, and `t ≤ κ t` on `(-∞, c)`. -/
+theorem lt_comp_sublevelTimeChangeDiffeomorph_symm {x : M} (hx : l < f x) :
+    l < κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
+  have hx' := hx
+  rw [← T.apply_symm_apply x] at hx'
+  have hly : l < f (T.symm x) := by
+    by_contra! hy
+    rw [hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit _ hy] at hx'
+    exact hy.not_gt hx'
+  exact hly.trans_le (le_apply_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
+    ((Continuous.mem_sublevelOpens _).1 (T.symm x).property))
+
+end EndFunction
 
 end IsWeinsteinStructure
 
