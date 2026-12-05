@@ -158,6 +158,16 @@ theorem unitaryCoframeCoeffAt_def (j k : ι) (x : M) :
         (range 𝓘(ℝ, E)) (extChartAt 𝓘(ℝ, E) p x) (b k)] :=
   (rfl)
 
+/-- On the source of the chart at `p`, the Hermitian Gram product of the `i`-th form of the
+unitary frame `ω` with `∑ j, c j • ω j x` is `c i`. -/
+theorem inner_unitaryCoframeAt_sum_smul [Fintype ι] {x : M} (hx : x ∈ (chartAt E p).source)
+    (c : ι → ℂ) (i : ι) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 (unitaryCoframeAt b p i x)
+      (∑ j, c j • unitaryCoframeAt b p j x) = c i := by
+  rw [← inner_toWithHermitianGram, map_sum]
+  simp only [map_smul]
+  exact (orthonormal_unitaryCoframeAt b p hx).inner_right_fintype c i
+
 end Real
 
 section Smooth
@@ -279,16 +289,6 @@ theorem eq_sum_inner_smul_unitaryCoframeAt {x : M} (hx : x ∈ (chartAt E p).sou
   simp only [map_sum, map_smul, hcoef]
   exact hc.symm
 
-/-- On the source of the chart at `p`, the Hermitian Gram product of the `i`-th form of the
-unitary frame `ω` with `∑ j, c j • ω j x` is `c i`. -/
-theorem inner_unitaryCoframeAt_sum_smul {x : M} (hx : x ∈ (chartAt E p).source) (c : ι → ℂ)
-    (i : ι) :
-    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 (unitaryCoframeAt b p i x)
-      (∑ j, c j • unitaryCoframeAt b p j x) = c i := by
-  rw [← inner_toWithHermitianGram, map_sum]
-  simp only [map_smul]
-  exact (orthonormal_unitaryCoframeAt b p hx).inner_right_fintype c i
-
 /-- On the source of the chart at `p`, every combination `∑ j, c j • ω j x` of the forms of the
 unitary frame has type `(0,1)`. -/
 theorem isOfType_sum_smul_unitaryCoframeAt {x : M} (hx : x ∈ (chartAt E p).source)
@@ -307,15 +307,9 @@ theorem norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeAt {x : M}
     ‖toWithHermitianGram 𝓘(ℝ, E) M 1 x α‖ ^ 2 =
       ∑ j, ‖complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
         (unitaryCoframeAt b p j x) α‖ ^ 2 := by
-  have h : toWithHermitianGram 𝓘(ℝ, E) M 1 x α = ∑ j, complexAlternatingFormInner
-      (TangentSpace 𝓘(ℝ, E) x) 1 (unitaryCoframeAt b p j x) α •
-        toWithHermitianGram 𝓘(ℝ, E) M 1 x (unitaryCoframeAt b p j x) := by
-    conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
-    simp only [map_sum, map_smul]
-  rw [h, @norm_sq_eq_re_inner ℂ, (orthonormal_unitaryCoframeAt b p hx).inner_sum,
-    map_sum]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [RCLike.conj_mul, ← RCLike.ofReal_pow, RCLike.ofReal_re]
+  conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
+  simpa [map_sum, map_smul] using
+    (orthonormal_unitaryCoframeAt b p hx).orthogonalFamily.norm_sum _ Finset.univ
 
 /-- **Parseval's identity** in the unitary frame, for the Hermitian Gram product itself: on the
 source of the chart at `p`, for a complex `1`-form `α` at `x` of type `(0,1)`, `⟪α, α⟫` is the sum
