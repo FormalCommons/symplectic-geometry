@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Complex.TaylorExtension
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOnReal
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -400,8 +401,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_le_of_dbarFunction_le
   set χ := extChartAt 𝓘(ℝ, E) p
   set u₀ := χ p
   have hχs : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ χ.symm u₀ :=
-    (contMDiffOn_extChartAt_symm p).contMDiffAt
-      ((isOpen_extChartAt_target p).mem_nhds (mem_extChartAt_target p))
+    contMDiffAt_extChartAt_symm (mem_extChartAt_target p)
   have hχu₀ : χ.symm u₀ = p := extChartAt_to_inv p
   have hΨt : Tendsto Ψ (𝓝 z₀) (𝓝 u₀) := by
     have h := hΨ.continuousAt.tendsto; rwa [hΨz₀] at h

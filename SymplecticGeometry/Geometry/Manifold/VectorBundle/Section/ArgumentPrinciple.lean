@@ -237,7 +237,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (SymplecticGeometry.range_inclusion_preimage_Iio hg.continuous)
     (SymplecticGeometry.isCollared_inclusion_levelSet hg h0) hτ hτo'
     (t := fun x ↦ t x) ht' (hZ.preimage Subtype.val_injective.injOn)
-    (fun x hx ↦ ⟨⟨x, hZneg x hx⟩, rfl⟩) (u := u)
+    (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x hx)⟩, rfl⟩) (u := u)
     (fun z ↦ by
       rw [ht₂ ⟨z, SymplecticGeometry.mem_preimage_Ici_of_mem_sublevelBoundary
         (hg := hg.continuous) z.property⟩]
@@ -250,7 +250,8 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (fun y hy ↦ hZ.mem_toFinset.2 (by have := (Set.Finite.mem_toFinset _).1 hy; exact this))
     Subtype.val_injective.injOn (fun z hz ↦ ?_) (fun y _ ↦ ?_)
   · have hz' : t z = 0 := (Set.Finite.mem_toFinset _).1 hz
-    exact ⟨⟨z, hZneg z hz'⟩, (Set.Finite.mem_toFinset _).2 hz', rfl⟩
+    exact ⟨⟨z, hg.continuous.mem_sublevelOpens.2 (hZneg z hz')⟩,
+      (Set.Finite.mem_toFinset _).2 hz', rfl⟩
   refine sectionIndex_comap_eq_of_fiberwise oL hF oM _ hF
     (j := ⟨Subtype.val, continuous_subtypeVal⟩) _
     (φ := fun x ↦ ContinuousLinearEquiv.refl ℝ (L x)) ?_ (fun x ↦ ?_) _ ht (fun _ ↦ rfl) y
