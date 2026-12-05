@@ -16,6 +16,10 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 
 /-!
 # The end of a Weinstein manifold without critical points
@@ -82,6 +86,8 @@ open Filter Set TauCeti
 open scoped Manifold Topology
 
 namespace SymplecticGeometry
+
+section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
@@ -371,6 +377,85 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
 end Rescaled
 
 end IsWeinsteinStructure
+
+end Real
+
+/-! ### The Stein structure on the end -/
+
+section Stein
+
+open TopologicalSpace SmoothAlmostComplexStructure
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+  [T2Space M]
+  {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+namespace IsWeinsteinStructure
+
+variable (hW : IsWeinsteinStructure ω X f) {κ : ℝ → ℝ} {l c : ℝ}
+  (hκ : ContDiffOn ℝ (⊤ : ℕ∞) κ (Iio c)) (hκl : ∀ t ≤ l, κ t = t)
+  (hmono : MonotoneOn (deriv κ) (Iio c)) (hκc : Tendsto (deriv κ) (𝓝[<] c) atTop)
+  (hcrit : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l)
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- **The end is Stein for the pulled-back almost complex structure.** Let `(ω, X, f)` be a
+Weinstein structure on a Hausdorff manifold `M`, with all critical points in `{f < l}`, that is
+a Stein structure for `J` on an open set `O ⊇ {f < c}`, and let `κ` be smooth on `(-∞, c)` and
+the identity on `(-∞, l]`, with `κ'` nondecreasing on `(-∞, c)` and tending to `∞` at `c` from
+the left. Let `Φ : M → M` be the inverse of the time change `sublevelTimeChangeDiffeomorph` from
+`{f < c}` onto `M`, followed by the inclusion of `{f < c}`. Then `(Φ^* J, ω, X, κ ∘ f ∘ Φ)` is a
+Stein structure on all of `M`. -/
+theorem isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : Opens M}
+    (hS : IsSteinStructureOn J ω X f O) (hO : f ⁻¹' Iio c ⊆ O) :
+    IsSteinStructureOn
+      (localPullback (Diffeomorph.isLocalDiffeomorph_subtypeVal_comp
+        (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm) J)
+      ω X (κ ∘ f ∘ fun x ↦ ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x : M))
+      ⊤ := by
+  set Oc := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+  set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
+  have hval : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞) (Subtype.val : Oc → M) :=
+    TauCeti.isLocalDiffeomorph_subtype_val
+  have hfc (x : Oc) : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  -- Restrict the structure to `O_c = {f < c}`.
+  have h₁ := (hS.pullback hval).mono (O' := ⊤) fun x _ ↦ hO (hfc x)
+  obtain ⟨Y, hY⟩ : ∃ Y : Cₛ^(⊤ : ℕ∞)⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := Oc)⟯,
+      ⇑Y = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X :=
+    ⟨⟨_, VectorField.contMDiff_mpullback_subtypeVal hW.contMDiff_field.contMDiffOn⟩, rfl⟩
+  rw [← hY] at h₁
+  have hYX (x : Oc) : Y x = X x := by rw [hY, VectorField.mpullback_subtypeVal_apply]
+  -- Rescale it by `κ` on `O_c`, with `h = κ' ∘ f`.
+  have hκ' : ContDiffOn ℝ (⊤ : ℕ∞) (deriv κ) (Iio c) := hκ.deriv_of_isOpen isOpen_Iio (by simp)
+  obtain ⟨h, hh⟩ : ∃ h : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), Oc; ℝ⟯, ∀ x, h x = deriv κ (f x) :=
+    ⟨⟨fun x ↦ deriv κ (f x), (hκ'.contMDiffOn.comp
+      (hW.isGeneralizedMorse.contMDiff.contMDiffOn (s := f ⁻¹' Iio c)) fun _ hx ↦ hx).comp_contMDiff
+      contMDiff_subtypeVal hfc⟩, fun _ ↦ rfl⟩
+  -- `κ'' ≥ 0` on `(-∞, c)`, as `κ'` is nondecreasing there.
+  have hκ₂ (t : ℝ) (ht : t ∈ Iio c) : 0 ≤ iteratedDeriv 2 κ t := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, ← derivWithin_of_isOpen isOpen_Iio ht]
+    exact hmono.derivWithin_nonneg
+  have h₂ := h₁.rescale_comp isOpen_Iio (fun x _ ↦ hfc x) hκ
+    (fun t ht ↦ zero_lt_one.trans_le (one_le_deriv_of_monotoneOn_deriv
+      (hκ.differentiableOn (by simp)) hκl hmono ht)) hκ₂ fun x _ ↦ hh x
+  -- Pull it back to `M` along `T⁻¹`.
+  have h₃ := (h₂.pullback T.symm.isLocalDiffeomorph).mono (O' := ⊤) fun _ _ ↦ trivial
+  have hform := hW.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm hκ hκl hmono hκc hcrit
+    (σ := SmoothForm.mpullback Subtype.val hval.contMDiff ω) (SmoothForm.coe_mpullback _ _ _) hYX hh
+  have hfield := hW.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField hκ hκl hmono hκc
+    hcrit (Y := ⇑Y) hYX (h := ⇑h) hh
+  refine h₃.congr (fun x _ ↦ ?_) (fun x _ ↦ ?_) (fun x _ ↦ ?_) fun x _ ↦ rfl
+  · rw [localPullback_comp T.symm.isLocalDiffeomorph hval]
+  · rw [SmoothForm.coe_mpullback, ← hform, ← TauCeti.mpullback_comp
+      (T.symm.contMDiff.mdifferentiable (by simp)) (T.contMDiff.mdifferentiable (by simp)),
+      show ⇑T ∘ ⇑T.symm = id from funext T.apply_symm_apply, TauCeti.mpullback_id]
+  · rw [← hfield, VectorField.mpullback_symm_mpullback_apply T (by simp)]
+
+end IsWeinsteinStructure
+
+end Stein
 
 end SymplecticGeometry
 

@@ -36,7 +36,8 @@ Restricting a restriction is pulling back the restriction to the image
 (`TauCeti.SmoothAlmostComplexStructure.restrictOpen_restrictOpen`): for an open set `V` of an open
 set `W` of `X`, `(J.restrictOpen W).restrictOpen V` is the pullback of the restriction of `J` to
 the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorphism
-`TopologicalSpace.Opens.diffeomorphImageVal`.
+`TopologicalSpace.Opens.diffeomorphImageVal`. Pulling back along a composite of local
+diffeomorphisms is pulling back twice (`TauCeti.SmoothAlmostComplexStructure.localPullback_comp`).
 
 A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure
 `K` of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
@@ -127,6 +128,16 @@ theorem restrictOpen_restrictOpen (J : SmoothAlmostComplexStructure I X)
     funext (Opens.coe_diffeomorphImageVal_apply V)
   rw [hcomp]
   exact (isPseudoholomorphic_subtype_val J W).comp (isPseudoholomorphic_subtype_val _ V)
+
+/-- Pulling back along a composite `g ∘ f` of local diffeomorphisms is pulling back along `g` and
+then along `f`. -/
+theorem localPullback_comp {Z : Type*} [TopologicalSpace Z] [ChartedSpace H Z] [IsManifold I ∞ Z]
+    {f : Z → X} {g : X → Y} (hf : IsLocalDiffeomorph I I ∞ f) (hg : IsLocalDiffeomorph I I' ∞ g)
+    (hgf : IsLocalDiffeomorph I I' ∞ (g ∘ f))
+    (K : SmoothAlmostComplexStructure I' Y) :
+    localPullback hgf K = localPullback hf (localPullback hg K) :=
+  ((eq_localPullback_iff_isPseudoholomorphic _ _ _).2
+    ((isPseudoholomorphic_localPullback hg K).comp (isPseudoholomorphic_localPullback hf _))).symm
 
 end TauCeti.SmoothAlmostComplexStructure
 
