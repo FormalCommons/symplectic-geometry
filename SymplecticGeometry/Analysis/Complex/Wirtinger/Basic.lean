@@ -140,6 +140,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
   followed by the isometric inclusion of the complex-antilinear operators into the real-linear
   ones; so the two derivatives have the same norm.
+* `TauCeti.wirtingerDeriv_clmₛₗ_apply_apply`: the Leibniz rule
+  `∂(T u)(x) v = T x (\bar∂u(x) v) + ∂T(x) v (u x)` for a map `T` into complex-antilinear maps,
+  by Mathlib's `fderiv_clm_apply`; the counterpart, for `∂` and antilinear `T`, of
+  `TauCeti.conjWirtingerDeriv_clm_apply_apply` in `Wirtinger/Coordinates.lean`.
 * `TauCeti.norm_conjWirtingerDeriv_le_add_norm_fderiv_sub` and
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv_le_add_norm_iteratedFDeriv_sub`: `\bar∂e₂`
   and its derivative are bounded by those of `e₁` plus the first and second derivatives of
@@ -772,6 +776,33 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv (g : V → W) (x : V) :
   rw [fderiv_complexAntilinearPartL_fderiv, LinearIsometry.norm_toContinuousLinearMap_comp]
 
 end DerivAntilinearPart
+
+section VaryingDirection
+
+variable {x : V}
+
+/-- **The Leibniz rule for the Wirtinger derivative** of `y ↦ T y (u y)`, for a map `T` into
+complex-antilinear maps and a map `u`, both real differentiable at `x`:
+`∂(T u)(x) v = T x (\bar∂u(x) v) + ∂T(x) v (u x)`. Since `T x` is antilinear, the complex-linear
+part of `v ↦ T x (Du(x) v)` sees only the antilinear part `\bar∂u(x)` of `Du(x)`. -/
+theorem wirtingerDeriv_clmₛₗ_apply_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {T : V → E →L⋆[ℂ] W} {u : V → E} (hT : DifferentiableAt ℝ T x)
+    (hu : DifferentiableAt ℝ u x) (v : V) :
+    wirtingerDeriv (fun y ↦ T y (u y)) x v =
+      T x (conjWirtingerDeriv u x v) + wirtingerDeriv T x v (u x) := by
+  -- `y ↦ T y` seen as a map into the real-linear operators
+  set ι : (E →L⋆[ℂ] W) →L[ℝ] E →L[ℝ] W :=
+    ContinuousLinearMap.restrictScalarsₛₗLI.toContinuousLinearMap
+  have hι (L : E →L⋆[ℂ] W) (e : E) : ι L e = L e := by simp [ι]
+  have hB : DifferentiableAt ℝ (fun y ↦ ι (T y)) x := ι.differentiableAt.comp x hT
+  have hBf : fderiv ℝ (fun y ↦ ι (T y)) x = ι ∘L fderiv ℝ T x := ι.fderiv_comp_left hT
+  simp only [← hι]
+  rw [wirtingerDeriv_apply, fderiv_clm_apply hB hu, hBf, wirtingerDeriv_apply,
+    conjWirtingerDeriv_apply u]
+  simp [hι, map_smulₛₗ, smul_sub, smul_add, map_ofNat]
+  abel
+
+end VaryingDirection
 
 section Sub
 
