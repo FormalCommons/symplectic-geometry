@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
@@ -279,7 +280,7 @@ theorem MDifferentiableAt.isInvertible_fderivWithin_extChartAt_iff {g : M → M'
   obtain ⟨a, ha⟩ := isInvertible_mfderiv_extChartAt (I := I') hgz
   obtain ⟨b, hb⟩ := TauCeti.isInvertible_mfderiv_extChartAt_symm (I := I) (M := M) hz
   have hsymm : MDifferentiableAt 𝓘(𝕜, E) I (extChartAt I x).symm z :=
-    mdifferentiableAt_of_isInvertible_mfderiv ⟨b, hb⟩
+    mdifferentiableAt_extChartAt_symm hz
   have hy : MDifferentiableAt I' 𝓘(𝕜, E') (extChartAt I' y) ((g ∘ (extChartAt I x).symm) z) :=
     mdifferentiableAt_extChartAt (by rwa [← extChartAt_source (I := I')])
   -- Between normed spaces, `mfderiv` is `fderiv` up to the identifications of tangent spaces.

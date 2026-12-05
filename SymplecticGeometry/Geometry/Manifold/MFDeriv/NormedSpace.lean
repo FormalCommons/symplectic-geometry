@@ -39,6 +39,10 @@ hypothesis on the function. It is the form for subtraction of Tau Ceti's
 `TauCeti.mvfderiv_add_const`, from which it follows, and the manifold version of Mathlib's
 `fderiv_sub_const`.
 
+`mvfderiv_eq_mfderiv` says that for a map into a normed space, `mvfderiv` is `mfderiv` into
+the self model of the target, as continuous linear maps. It is Tau Ceti's pointwise
+`mvfderiv_apply_eq_mfderiv_apply`, stated for the whole map.
+
 `mvfderiv_mul_eq_zero_of_mem_tsupport_imp` says that `f * g` has zero differential at `x` when
 `g` vanishes to first order at `x` in case `x` lies in the closed support of `f`: by Mathlib's
 product rule `mvfderiv_mul` on that support, and because `f * g` vanishes near `x` off it.
@@ -137,6 +141,22 @@ theorem mvfderiv_sub_const (g : M → F) (c : F) (x : M) :
   exact TauCeti.mvfderiv_add_const g (-c) x
 
 end SubConst
+
+section ToMFDeriv
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- For a map `f` into a normed space `F`, its differential at `x` read in `F` is its manifold
+differential into `𝓘(𝕜, F)`, the tangent spaces of `F` being `F` itself. -/
+theorem mvfderiv_eq_mfderiv (f : M → F) (x : M) :
+    mvfderiv I f x = mfderiv I 𝓘(𝕜, F) f x :=
+  ContinuousLinearMap.ext (mvfderiv_apply_eq_mfderiv_apply f x)
+
+end ToMFDeriv
 
 section MulTsupport
 
