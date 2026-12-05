@@ -58,12 +58,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
--- Named: the automatic name is that of the same instance of other files of `Dbar/`, and a
--- file that imports several of them would see it twice.
-local instance instIsContinuousRiemannianBundleDualFrameMetric :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- **The metric against the dual unitary frame on a compact set.** On a compact subset `K` of the
 target of the chart `φ` at `p`, there are constants `0 < c ≤ c'` such that, for every `z ∈ K` and

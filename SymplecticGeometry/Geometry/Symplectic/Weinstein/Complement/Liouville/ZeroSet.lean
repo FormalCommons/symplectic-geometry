@@ -8,6 +8,7 @@ module
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.SmallCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The complement of the zero set of a section is a Liouville filling
@@ -193,7 +194,7 @@ theorem exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive (hk : k 
   -- and small.
   let _ := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
-    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
   obtain ⟨h, r₁, hr₁, -, hhU, hh, hbandr, hprim, hsmall⟩ :=
     exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk hα hασ hcurv
       (by exact hτ) (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))

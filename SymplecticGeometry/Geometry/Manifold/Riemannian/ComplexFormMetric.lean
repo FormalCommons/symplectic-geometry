@@ -579,6 +579,8 @@ theorem _root_.ContMDiffWithinAt.complexAlternatingFormInner_bundle
       (fun y ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] ℂ) y (β y)) s x) :
     ContMDiffWithinAt I 𝓘(ℝ, ℂ) n
       (fun y ↦ complexAlternatingFormInner (TangentSpace I y) k (α y) (β y)) s x := by
+  -- Not `isContinuousRiemannianBundle_tangentSpace`: the metric here is only `C^n`, `n`
+  -- possibly `0`, so no `C¹` instance is available.
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := n)
     (F := E) (V := fun x : M ↦ TangentSpace I x)
   simpa only [inner_eq] using hα.inner_bundle_complex hβ
