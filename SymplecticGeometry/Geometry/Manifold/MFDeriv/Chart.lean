@@ -51,6 +51,8 @@ and `TangentBundle.mem_chart_source_iff`.
   `TauCeti.fderivWithin_comp_extChartAt_symm`.
 * `ContMDiff.contDiffOn_comp_extChartAt_symm`: a `C^n` map into a normed space is `C^n` in every
   chart.
+* `ContMDiffOn.contDiffOn_comp_extChartAt_symm`: a map into a normed space that is `C^n` on `s`
+  is `C^n` in every chart, on the points of the chart target that the inverse chart sends into `s`.
 * `ContMDiffOn.contDiffOn_extChartAt_comp`: a map from a normed space into a manifold, `C^n` on a
   set, is `C^n` in every chart where its reading is defined.
 * `writtenInExtChartAt_model_space_left`: the reading of a map from a normed space in extended
