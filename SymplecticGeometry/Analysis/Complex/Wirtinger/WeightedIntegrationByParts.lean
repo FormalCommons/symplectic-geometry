@@ -52,11 +52,11 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`: for a `C¹`
   field `X`, a `C²` field `Y` and functions `u`, `w`, the first compactly supported,
   `∫ δ_X u * conj (δ_Y w) * e^{-φ}` equals
-  `∫ (conj L(X, Y) * u * conj w + ∂̄_Y u * conj (∂̄_X w)) * e^{-φ}` plus an integral of
-  lower-order terms whose coefficients are holomorphic divergences of `X`, `Y` and
-  `V₁ = ∂̄_X Y`. Integrate by parts along `X`, apply the commutator along vector fields, then
-  integrate by parts along `Y` to move `δ_Y` off `∂̄_X w` and along `V₁` to move `δ_{V₁}`
-  off `w`.
+  `∫ (conj L(X, Y) * u * conj w + ∂̄_Y u * conj (∂̄_X w)) * e^{-φ}` plus the integral against
+  `e^{-φ}` of `SymplecticGeometry.weightedPairingRemainder`, lower-order terms whose
+  coefficients are holomorphic divergences of `X`, `Y` and `V₁ = ∂̄_X Y`. Integrate by parts
+  along `X`, apply the commutator along vector fields, then integrate by parts along `Y` to move
+  `δ_Y` off `∂̄_X w` and along `V₁` to move `δ_{V₁}` off `w`.
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: its case of
   constant fields `e`, `v`, where the lower-order terms vanish,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`.
@@ -65,7 +65,9 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   `fⱼ`, with `δⱼ`, `∂̄ⱼ` taken along `X j`,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}` equals
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} + Re ∑ⱼₖ Rⱼₖ`, with `ξ = ∑ⱼ fⱼ • X j` and `Rⱼₖ` the
-  lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`. Apply the
+  lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`, the
+  integral against `e^{-φ}` of
+  `rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`. Apply the
   pairing identity to each pair `(j, k)` and sum; the sum over the pairs `j < k` comes from
   `Finset.sum_sum_lt_sub_swap_mul_star_sub_swap`, and the Levi term from
   `TauCeti.ofReal_re_leviForm_sum_smul_sum_smul`.
@@ -73,9 +75,10 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   by a family of vectors `b`, such as a basis, where every `Rⱼₖ` vanishes,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
   with `ξ = ∑ⱼ fⱼ • b j`.
-* `TauCeti.exists_norm_sum_sum_le_of_linearIndependent`: for `C²` fields `X j`, as many as
-  `finrank ℂ V`, that form a basis at each point of a compact set `K`, one constant `C`, chosen
-  before the weight and the functions, bounds the integrand of `∑ⱼₖ Rⱼₖ` at each `z ∈ K` by
+* `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`: for `C²`
+  fields `X j`, as many as `finrank ℂ V`, that form a basis at each point of a compact set
+  `K`, one constant `C`, chosen before the weight and the functions, bounds `∑ⱼₖ rⱼₖ` at
+  each `z ∈ K` by
   `C (∑ⱼ |fⱼ|) (∑ⱼ |fⱼ| + |∑ⱼ δⱼ fⱼ| + ∑ⱼₖ |∂̄ₖ fⱼ|)`. The coefficients `div X k`, `div V₁` and
   the directions `V₁`, `V₂` are continuous, so bounded on `K`; the derivatives along `V₁`, `V₂`
   are bounded through the frame by
@@ -160,6 +163,62 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
     (X := fun _ ↦ e) (Y := fun _ ↦ v) hw hφ (differentiableAt_const _) (differentiableAt_const _)
 
 end Commutator
+
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
+section Remainder
+
+/-- **The lower-order integrand of the weighted pairing along vector fields.** For a real weight
+`φ`, vector fields `X`, `Y` and functions `u`, `w` on `V`, write `div Z` for the complex trace of
+`∂Z`, `∂̄_Z f (z) = ∂̄f(z) (Z z)`, `δ_Y w = ∂_Y w - (∂_Y φ) w`, `V₁ = ∂̄_X Y` and `V₂ = ∂̄_Y X`.
+This is the function
+`conj (div Y) u conj (∂̄_X w) + u conj (∂̄_{V₂} w) + ∂̄_{V₁} u conj w + conj (div V₁) u conj w
+  - div X u conj (δ_Y w)`,
+whose integral against `e^{-φ} μ` is the lower-order term of
+`TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`. -/
+noncomputable def weightedPairingRemainder (φ : V → ℝ) (X Y : V → V) (u w : V → ℂ) (z : V) :
+    ℂ :=
+  conj (LinearMap.trace ℂ V (wirtingerDeriv Y z)) * u z * conj (conjWirtingerDeriv w z (X z)) +
+    u z * conj (conjWirtingerDeriv w z (conjWirtingerDeriv X z (Y z))) +
+    conjWirtingerDeriv u z (conjWirtingerDeriv Y z (X z)) * conj (w z) +
+    conj (LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ conjWirtingerDeriv Y y (X y)) z)) *
+      u z * conj (w z) -
+    LinearMap.trace ℂ V (wirtingerDeriv X z) * u z *
+      conj (wirtingerDeriv w z (Y z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y z) * w z)
+
+theorem weightedPairingRemainder_def (φ : V → ℝ) (X Y : V → V) (u w : V → ℂ) (z : V) :
+    weightedPairingRemainder φ X Y u w z =
+      conj (LinearMap.trace ℂ V (wirtingerDeriv Y z)) * u z *
+          conj (conjWirtingerDeriv w z (X z)) +
+        u z * conj (conjWirtingerDeriv w z (conjWirtingerDeriv X z (Y z))) +
+        conjWirtingerDeriv u z (conjWirtingerDeriv Y z (X z)) * conj (w z) +
+        conj (LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ conjWirtingerDeriv Y y (X y)) z)) *
+          u z * conj (w z) -
+        LinearMap.trace ℂ V (wirtingerDeriv X z) * u z *
+          conj (wirtingerDeriv w z (Y z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y z) * w z) :=
+  (rfl)
+
+/-- For constant vector fields the lower-order integrand vanishes. -/
+@[simp]
+theorem weightedPairingRemainder_const (φ : V → ℝ) (e v : V) (u w : V → ℂ) (z : V) :
+    weightedPairingRemainder φ (fun _ ↦ e) (fun _ ↦ v) u w z = 0 := by
+  simp [weightedPairingRemainder_def]
+
+end Remainder
+
+end SymplecticGeometry
+
+namespace TauCeti
+
+open SymplecticGeometry
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
 section IntegrationByParts
 
@@ -308,15 +367,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
       ∫ z, (conj (leviForm φ z (X z) (Y z)) * u z * conj (w z) +
         conjWirtingerDeriv u z (Y z) * conj (conjWirtingerDeriv w z (X z))) *
         (Real.exp (-φ z) : ℂ) ∂μ +
-      ∫ z, (conj (LinearMap.trace ℂ V (wirtingerDeriv Y z)) * u z *
-            conj (conjWirtingerDeriv w z (X z)) +
-          u z * conj (conjWirtingerDeriv w z (conjWirtingerDeriv X z (Y z))) +
-          conjWirtingerDeriv u z (conjWirtingerDeriv Y z (X z)) * conj (w z) +
-          conj (LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ conjWirtingerDeriv Y y (X y)) z)) *
-            u z * conj (w z) -
-          LinearMap.trace ℂ V (wirtingerDeriv X z) * u z *
-            conj (wirtingerDeriv w z (Y z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y z) * w z)) *
-        (Real.exp (-φ z) : ℂ) ∂μ := by
+      ∫ z, weightedPairingRemainder φ X Y u w z * (Real.exp (-φ z) : ℂ) ∂μ := by
   set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
   set E : V → ℂ := fun z ↦ (Real.exp (-φ z) : ℂ)
   set V₁ : V → V := fun z ↦ conjWirtingerDeriv Y z (X z)
@@ -414,6 +465,8 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
     linear_combination (u z * E z) * h
   have hMi : Integrable M μ := hI _ (by fun_prop) fun z hz ↦ by
     simp [M, (h0 hz 0).1, (h0 hz (Y z)).2.2]
+  have hR (z : V) : weightedPairingRemainder φ X Y u w z * (Real.exp (-φ z) : ℂ) = R z := by
+    rw [weightedPairingRemainder_def]
   have hRi : Integrable R μ := hI _ (by fun_prop) fun z hz ↦ by
     simp [R, (h0 hz 0).1, (h0 hz (V₁ z)).2.2]
   have hP₁i : Integrable P₁ μ := hI _ (by fun_prop) fun z hz ↦ by
@@ -431,8 +484,8 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
   calc _ = ∫ z, (M z + R z + (P₁ z - conj (P₂ z) - conj (P₃ z))) ∂μ :=
         integral_congr_ae (.of_forall key)
     _ = _ := by
-      rw [integral_add hMRi hPi',
-        integral_add hMi hRi, hPi, add_zero]
+      simp only [hR]
+      rw [integral_add hMRi hPi', integral_add hMi hRi, hPi, add_zero]
 
 /-- **The weighted pairing of two twisted derivatives.** Let `φ` be a real `C²` weight, `u` a
 compactly supported `C¹` function and `w` a `C²` function, and write `δₑ u = ∂ₑ u - (∂ₑ φ) u`.
@@ -458,12 +511,11 @@ functions. Write `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` for the twisted deri
 `∂̄ₖ u = ∂̄u(·) (X k ·)`. Then, against `e^{-φ} μ`,
 `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}
   + Re ∑ⱼₖ Rⱼₖ`,
-where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z`, and `Rⱼₖ` is the integral of lower-order terms
-of `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
-`u = fⱼ`, `w = fₖ` and the fields `X j`, `X k`: with `div Z` the complex trace of `∂Z`,
-`V₁ = ∂̄_{X j} (X k)` and `V₂ = ∂̄_{X k} (X j)`,
-`Rⱼₖ = ∫ (conj (div X k) fⱼ conj (∂̄ⱼ fₖ) + fⱼ conj (∂̄_{V₂} fₖ) + ∂̄_{V₁} fⱼ conj fₖ
-  + conj (div V₁) fⱼ conj fₖ - div X j fⱼ conj (δₖ fₖ)) e^{-φ}`.
+where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z`, and `Rⱼₖ = ∫ rⱼₖ e^{-φ}` is the
+lower-order term of
+`TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
+`u = fⱼ`, `w = fₖ` and the fields `X j`, `X k`, with integrand
+`rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`.
 For constant fields every `Rⱼₖ` vanishes, which gives
 `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`. -/
 theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintype ι]
@@ -477,16 +529,7 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
         Real.exp (-φ z) ∂μ =
       ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
         ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ +
-      (∑ j, ∑ k, ∫ z, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
-            conj (conjWirtingerDeriv (f k) z (X j z)) +
-          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-          conj (LinearMap.trace ℂ V
-            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
-            f j z * conj (f k z) -
-          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
-            conj (wirtingerDeriv (f k) z (X k z) -
-              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z)) *
+      (∑ j, ∑ k, ∫ z, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z *
         (Real.exp (-φ z) : ℂ) ∂μ).re := by
   set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
   set E : V → ℂ := fun z ↦ (Real.exp (-φ z) : ℂ)
@@ -494,13 +537,8 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
     wirtingerDeriv (f j) z (X j z) - wirtingerDeriv ψ z (X j z) * f j z
   set A : ι → ι → V → ℂ := fun j k z ↦ conjWirtingerDeriv (f j) z (X k z)
   set L : ι → ι → V → ℂ := fun j k z ↦ leviForm φ z (X j z) (X k z)
-  set R : ι → ι → ℂ := fun j k ↦ ∫ z, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) *
-        f j z * conj (conjWirtingerDeriv (f k) z (X j z)) +
-      f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-      conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-      conj (LinearMap.trace ℂ V
-        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) * f j z * conj (f k z) -
-      LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (D k z)) * E z ∂μ
+  set R : ι → ι → ℂ := fun j k ↦
+    ∫ z, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z * E z ∂μ
   -- Regularity.
   have hψ : ContDiff ℝ 2 ψ := ofRealCLM.contDiff.comp hφ
   have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
@@ -614,28 +652,20 @@ variable [FiniteDimensional ℂ V]
 `X = (X j)` be a family of `C²` vector fields on `V`, indexed by a finite type with as many
 elements as `finrank ℂ V`, and `K ⊆ V` a compact set at each point of which the vectors `X j z`
 are linearly independent, so form a basis of `V`. With `div Z` the complex trace of `∂Z`,
-`∂̄ₖ u = ∂̄u(·) (X k ·)` and `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u`, let `rⱼₖ(z)` be the integrand,
-without the factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
+`∂̄ₖ u = ∂̄u(·) (X k ·)` and `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u`, let
+`rⱼₖ(z) = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k) z`, the
+integrand, without the factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
 `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. Then there is `C ≥ 0`, depending
 only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
 `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C (∑ⱼ ‖fⱼ z‖) (∑ⱼ ‖fⱼ z‖ + ‖∑ⱼ δⱼ fⱼ z‖ + ∑ⱼₖ ‖∂̄ₖ fⱼ z‖)`.
 No regularity of `φ` or of the `fⱼ` is assumed: at `z` the terms are algebraic in the values
 there of `fⱼ`, `∂̄fⱼ` and `δₖ fₖ`. -/
-theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X : ι → V → V}
-    (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
+theorem exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent {ι : Type*}
+    [Fintype ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
     (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
     (hcard : Fintype.card ι = Module.finrank ℂ V) :
     ∃ C ≥ 0, ∀ (φ : V → ℝ) (f : ι → V → ℂ), ∀ z ∈ K,
-      ‖∑ j, ∑ k, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
-            conj (conjWirtingerDeriv (f k) z (X j z)) +
-          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-          conj (LinearMap.trace ℂ V
-            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
-            f j z * conj (f k z) -
-          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
-            conj (wirtingerDeriv (f k) z (X k z) -
-              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z))‖ ≤
+      ‖∑ j, ∑ k, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z‖ ≤
         C * (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ +
           ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
             wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ +
@@ -704,15 +734,13 @@ theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X
   have hdirT (k : ι) (v : V) (hv : ‖v‖ ≤ M) : ‖conjWirtingerDeriv (f k) z v‖ ≤ C₀ * M * T := by
     have h := hfr z hz (conjWirtingerDeriv (f k) z).toLinearMap v
     exact h.trans (by gcongr; exact hsumT k)
-  -- The first four terms, one pair `(j, k)` at a time.
+  -- Adding back the last term `t j k` leaves the first four terms, bounded one pair at a time.
+  set t : ι → ι → ℂ := fun j k ↦
+    LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (δ k)
   have hP (j k : ι) :
-      ‖conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
-            conj (conjWirtingerDeriv (f k) z (X j z)) +
-          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
-          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
-          conj (LinearMap.trace ℂ V
-            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
-            f j z * conj (f k z)‖ ≤ M * S * T + 2 * (C₀ * M * S * T) + M * S * S := by
+      ‖weightedPairingRemainder φ (X j) (X k) (f j) (f k) z + t j k‖ ≤
+        M * S * T + 2 * (C₀ * M * S * T) + M * S * S := by
+    rw [weightedPairingRemainder_def, sub_add_cancel]
     refine norm_add₄_le.trans ?_
     simp only [norm_mul, RCLike.norm_conj]
     have h1 : ‖LinearMap.trace ℂ V (wirtingerDeriv (X k) z)‖ * ‖f j z‖ *
@@ -734,7 +762,7 @@ theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X
       exacts [hdivVM hz j k, hfS j, hfS k]
     linarith
   -- The last term, whose coefficient does not depend on `k`, sums to a product.
-  have hQ : ∑ j, ∑ k, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (δ k) =
+  have hQ : ∑ j, ∑ k, t j k =
       (∑ j, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z) * conj (∑ k, δ k) := by
     rw [map_sum, Finset.sum_mul_sum]
   have hQn : ‖(∑ j, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z) * conj (∑ k, δ k)‖ ≤
@@ -745,8 +773,11 @@ theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X
     rw [norm_mul]
     gcongr
     exact hdivM hz j
-  simp only [Finset.sum_sub_distrib]
-  rw [hQ]
+  have hsplit : ∑ j, ∑ k, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z =
+      ∑ j, ∑ k, (weightedPairingRemainder φ (X j) (X k) (f j) (f k) z + t j k) -
+        ∑ j, ∑ k, t j k := by
+    simp only [← Finset.sum_sub_distrib, add_sub_cancel_right]
+  rw [hsplit, hQ]
   refine (norm_sub_le _ _).trans ((add_le_add ((norm_sum_le _ _).trans (Finset.sum_le_sum
     fun j _ ↦ (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ hP j k))) hQn).trans ?_)
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
