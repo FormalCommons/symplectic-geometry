@@ -35,6 +35,10 @@ import Mathlib.Topology.Maps.Proper.Basic
   a densely ordered index set, a neighbourhood of `⋂ ε ∈ (a, b), V ε` contains `V ε` for some `ε`
   arbitrarily close to `a` (`exists_mem_Ioo_subset_of_monotoneOn`). It applies Mathlib's
   `exists_subset_nhds_of_isCompact` to the family indexed by `(a, b)`, then monotonicity.
+* A function `g`, continuous on a compact set `K`, that agrees off `K` with a function `f` whose
+  range is bounded below (above), has its range bounded below (above)
+  (`BddBelow.range_of_eqOn_compl`, `BddAbove.range_of_eqOn_compl`). Its range lies in the union
+  of `g '' K`, bounded by Mathlib's `IsCompact.bddBelow_image`, and of the range of `f`.
 -/
 
 public section
@@ -111,5 +115,28 @@ theorem exists_mem_Ioo_subset_of_monotoneOn {α X : Type*} [LinearOrder α] [Den
   have hεε₁ : ε ≤ ε₁ := hε.2.le.trans (min_le_left _ _)
   exact ⟨ε, ⟨hε.1, hε.2.trans_le (min_le_right _ _)⟩,
     (hV ⟨hε.1, hεε₁.trans_lt hε₁.2⟩ hε₁ hεε₁).trans hε₁U⟩
+
+/-- Let `f` have range bounded below, in a linear order whose closed rays `Iic a` are closed. A
+function `g` that is continuous on a compact set `K` and equal to `f` off `K` also has range
+bounded below. -/
+theorem BddBelow.range_of_eqOn_compl {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [ClosedIicTopology α] {f g : X → α} {K : Set X}
+    (hf : BddBelow (range f)) (hK : IsCompact K) (hg : ContinuousOn g K) (hgf : EqOn g f Kᶜ) :
+    BddBelow (range g) := by
+  have : Nonempty α := ⟨hf.choose⟩
+  refine ((hK.bddBelow_image hg).union hf).mono ?_
+  rintro _ ⟨x, rfl⟩
+  by_cases hx : x ∈ K
+  · exact .inl ⟨x, hx, rfl⟩
+  · exact .inr ⟨x, (hgf hx).symm⟩
+
+/-- Let `f` have range bounded above, in a linear order whose closed rays `Ici a` are closed. A
+function `g` that is continuous on a compact set `K` and equal to `f` off `K` also has range
+bounded above. -/
+theorem BddAbove.range_of_eqOn_compl {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+    [TopologicalSpace α] [ClosedIciTopology α] {f g : X → α} {K : Set X}
+    (hf : BddAbove (range f)) (hK : IsCompact K) (hg : ContinuousOn g K) (hgf : EqOn g f Kᶜ) :
+    BddAbove (range g) :=
+  BddBelow.range_of_eqOn_compl (α := αᵒᵈ) hf hK hg hgf
 
 end
