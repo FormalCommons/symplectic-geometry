@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 import Mathlib.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Analysis.Convex.Jensen
 
 /-!
 # The smoothed maximum of the identity and a convex function
@@ -29,8 +30,6 @@ For a function `g : ℝ → ℝ` and a width `δ > 0`, this file studies
 * `SymplecticGeometry.exists_pos_mul_lt_and_mul_sub_two_mul_lt`: for `h` strictly increasing
   with `h 0 = 0`, a factor `A > 0` that meets the hypothesis of the previous lemma and puts
   `A * h - 2 * ε₀` below a given `m - ε₀` at `-δ₃` and above a given `M + ε₀` at `δ₃`.
-* `ConvexOn.sub_id_le_of_mem_Icc` and `ConvexOn.sub_id_lt_of_mem_Icc`: a function convex on
-  `[a, b]` that lies below the identity plus `c` at both ends does so on all of `[a, b]`.
 
 ## References
 
@@ -44,26 +43,6 @@ noncomputable section
 
 open Set
 
-variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] {g : 𝕜 → 𝕜}
-  {a b c y : 𝕜}
-
-/-- If `g` is convex on `[a, b]` with `g a - a ≤ c` and `g b - b ≤ c`, then `g y - y ≤ c` for
-every `y ∈ [a, b]`. -/
-theorem ConvexOn.sub_id_le_of_mem_Icc (hg : ConvexOn 𝕜 (Icc a b) g) (ha : g a - a ≤ c)
-    (hb : g b - b ≤ c) (hy : y ∈ Icc a b) : g y - y ≤ c := by
-  have hab := hy.1.trans hy.2
-  -- `g - id` is convex on `[a, b]`, so it is bounded by its values at the ends.
-  have h := (hg.sub (concaveOn_id (convex_Icc a b))).le_max_of_mem_Icc
-    (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) hy
-  simp only [Pi.sub_apply, id] at h
-  exact h.trans (max_le ha hb)
-
-/-- If `g` is convex on `[a, b]` with `g a - a < c` and `g b - b < c`, then `g y - y < c` for
-every `y ∈ [a, b]`. -/
-theorem ConvexOn.sub_id_lt_of_mem_Icc (hg : ConvexOn 𝕜 (Icc a b) g) (ha : g a - a < c)
-    (hb : g b - b < c) (hy : y ∈ Icc a b) : g y - y < c :=
-  (hg.sub_id_le_of_mem_Icc (le_max_left _ _) (le_max_right _ _) hy).trans_lt (max_lt ha hb)
-
 namespace SymplecticGeometry
 
 variable {δ : ℝ}
@@ -74,8 +53,10 @@ theorem eqOn_smoothedMax_id_of_convexOn (hδ : 0 < δ) {g : ℝ → ℝ} {a b : 
     (hg : ConvexOn ℝ (Icc a b) g) (ha : g a + δ ≤ a) (hb : g b + δ ≤ b) :
     EqOn (fun y ↦ smoothedMax δ y (g y)) id (Icc a b) := by
   intro y hy
+  have hab := hy.1.trans hy.2
   refine smoothedMax_eq_left hδ ?_
-  linarith [hg.sub_id_le_of_mem_Icc (c := -δ) (by linarith) (by linarith) hy]
+  linarith [hg.sub_id_le_of_mem_Icc (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) (c := -δ)
+    (by linarith) (by linarith) hy]
 
 /-- Let `g : ℝ → ℝ` be `Cⁿ`, `2 ≤ n`, convex, with `g' > 0` everywhere, and let `δ > 0` and
 `a`, `b` with `g a + δ ≤ a` and `g b + δ ≤ b`. Then `κ y = smoothedMax δ y (g y)` is `Cⁿ`, has

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.NearDisc
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Analysis.Convex.Jensen
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Convex
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Band
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Core
@@ -16,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Relative.Sp
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Manifold.RegularValue.LevelBand
+import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
@@ -353,8 +355,8 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     (f := φ') (g := g ∘ f) hS.continuous.continuousOn
   -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h`.
   have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := fun y hy ↦ by
-    have := (((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').subset
-      (subset_univ _) (convex_Icc a₀ 0)).smul hA.le).sub_id_lt_of_mem_Icc (c := ε₀)
+    have := ((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').smul
+      hA.le).sub_id_lt_of_mem_Icc (mem_univ _) (mem_univ _) (c := ε₀)
       (by simp only [smul_eq_mul]; linarith) (by simp [hh0, hε₀]) hy
     simp only [smul_eq_mul] at this
     linarith
