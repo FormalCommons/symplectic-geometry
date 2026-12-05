@@ -336,9 +336,6 @@ theorem exists_norm_unitaryCoframeDbarCoeff_le :
       ‖fderiv ℝ (fun y ↦ unitaryCoframeCoeffAt b p m l (φ.symm y)) z‖ ≤ C₁' := by
     rw [← norm_iteratedFDeriv_one]
     exact (hC₁ m l 1 le_rfl z hzK).trans (le_max_left _ _)
-  have h0 (c : ℂ) : conjWirtingerDeriv (fun _ : E ↦ c) z = 0 := by
-    ext u
-    simp
   have hDo : IsOpen (φ '' unitaryCoframeDomain E p) := by
     rw [image_extChartAt_unitaryCoframeDomain]
     exact Metric.isOpen_ball
@@ -360,7 +357,8 @@ theorem exists_norm_unitaryCoframeDbarCoeff_le :
     refine (norm_sum_le _ _).trans ?_
     rw [← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
     refine Finset.sum_le_sum fun l _ ↦ ?_
-    rw [conjWirtingerDeriv_fun_mul (hA l) (differentiableAt_const _), h0, smul_zero, zero_add,
+    rw [conjWirtingerDeriv_fun_mul (hA l) (differentiableAt_const _),
+      (differentiableAt_const (𝕜 := ℂ) _).conjWirtingerDeriv_eq_zero, smul_zero, zero_add,
       FunLike.coe_smul, Pi.smul_apply, norm_smul]
     have hcl : ‖c l‖ ≤ C₂' := by
       simp only [c, Complex.norm_conj, Module.Basis.coord_apply, Module.Basis.repr_sum_self]
