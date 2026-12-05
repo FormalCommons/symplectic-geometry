@@ -6,14 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Measure.AEMeasurable
 public import Mathlib.Topology.VectorBundle.Riemannian
+public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.MeasureTheory.Integral.IntegrableOn
+import SymplecticGeometry.Analysis.SpecialFunctions.ExhaustionWeightProfile
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionWeight
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
-# Cut-offs from the exhaustion `-log (c - ρ)`
+# Cut-offs and weights from the exhaustion `-log (c - ρ)`
 
 Let `Ω` be an open set with compact closure in a manifold with a continuous Riemannian metric,
 and `ρ` a smooth function near `closure Ω` with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`, so
@@ -23,19 +28,35 @@ differentials are bounded by a weight `e^{σ / 2}` that grows at least like `e^{
 Hörmander's proof of the existence theorem for `∂̄` on `Ω`, these cut-offs show that compactly
 supported forms are dense in the domain of the adjoint of `∂̄`.
 
+On a complex manifold, with `ρ` strictly plurisubharmonic on `closure Ω`, the file then puts
+these cut-offs together with the weights `σ = σ₀ ∘ s` and `χ = χ₀ ∘ s` of one level `N` of the
+exhaustion, which the basic estimate for `∂̄` (`Dbar/BasicEstimate.lean`) takes.
+
 ## Main results
 
 * `SymplecticGeometry.exists_cutoff_neg_log_sub`: there is a constant `B` such that for every
   `σ` and `R` with `2 s + B ≤ σ` on `{x ∈ Ω | R ≤ s x}` there are such cut-offs `η ν` with
   `‖dη ν (x)‖² ≤ e^{σ x}` on `Ω`, the norm taken with respect to the Riemannian metric.
+* `SymplecticGeometry.exists_weight_cutoff_neg_log_sub`: for `a > 0`, a constant `C` and a level
+  `N`, weights `σ`, `χ` smooth on `Ω` that vanish where `s ≤ N`, with `0 ≤ σ` and `2 σ ≤ χ`, a
+  function `l ≥ 0` below the Levi form of `χ` with `C ‖dσ‖² ≤ a l`, and cut-offs as above for
+  this `σ`.
 
 The cut-off is `η ν = θ (s - (R + ν))` on `Ω` and `0` off `Ω`, with
 `θ t = 1 - Real.smoothTransition t`, which is `1` for `t ≤ 0` and `0` for `t ≥ 1`. Its support
 lies in `closure Ω ∩ {ρ ≤ c - e^{-(R + ν + 1)}}` (`setOf_neg_log_sub_le_subset`), a closed set
-contained in `Ω` (`closure_inter_preimage_Iic_sub_subset`), so `η ν` is smooth by
+contained in `Ω` (`closure_inter_preimage_Iic_subset`), so `η ν` is smooth by
 `ContMDiffOn.contMDiff_indicator_of_isClosed`. On `Ω`,
 `‖d(θ ∘ (s - a))‖ ≤ |θ'| K e^{s}` by `exists_forall_norm_mvfderiv_comp_neg_log_sub_le`, and
 `θ'(s - a)` vanishes unless `a < s < a + 1`.
+
+For the weights, take `m > 0` with `m h'(s) eˢ ⟪v, v⟫ ≤ Re L_{h ∘ s}(v, v)` for monotone convex
+`h` (`exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub`), `K` with
+`‖d(h ∘ s)‖ ≤ |h'(s)| K eˢ` (`exists_forall_norm_mvfderiv_comp_neg_log_sub_le`), and the
+profiles `σ₀`, `χ₀` of `exists_contDiff_mul_deriv_sq_mul_exp_le_deriv` with
+`max C 0 K² / (a m) σ₀'² eˢ ≤ χ₀'` and `σ₀ ≥ 2 s + B` for large `s`, `B` being the constant of
+the cut-offs. Then `l = m χ₀'(s) eˢ` satisfies
+`C ‖dσ‖² ≤ max C 0 K² σ₀'(s)² e^{2s} ≤ a m χ₀'(s) eˢ = a l`.
 
 ## References
 
@@ -46,9 +67,11 @@ contained in `Ω` (`closure_inter_preimage_Iic_sub_subset`), so `η ν` is smoot
 public section
 
 open Bundle Filter Set Topology
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff InnerProductSpace
 
 namespace SymplecticGeometry
+
+section Cutoff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -115,7 +138,8 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
     -- off `{s < a + 1}` the profile vanishes, so the support lies in a closed subset of `Ω`
     set L := closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-(a + 1)))
     have hLc : IsClosed L := hρΩ.preimage_isClosed_of_isClosed isClosed_closure isClosed_Iic
-    have hLΩ : L ⊆ Ω := closure_inter_preimage_Iic_sub_subset (Real.exp_pos _) hfr
+    have hLΩ : L ⊆ Ω := closure_inter_preimage_Iic_subset (sub_lt_self _ (Real.exp_pos _))
+      fun x hx ↦ (hfr x hx).ge
     have hsuppL : Ω ∩ Function.support (θ a ∘ s) ⊆ L := fun x ⟨hxΩ, hx⟩ ↦
       setOf_neg_log_sub_le_subset hρc (a + 1) ⟨hxΩ, not_lt.1 fun h ↦
         hx (by simp [θ, Real.smoothTransition.one_of_one_le
@@ -147,6 +171,99 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
       have : (N : ℝ) ≤ ν := by exact_mod_cast hν
       linarith
     simp [indicator_of_mem hx, θ, Real.smoothTransition.zero_of_nonpos this]
+
+end Cutoff
+
+section Weight
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 2 M]
+  [IsManifold 𝓘(ℝ, E) 1 M] [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [MeasurableSpace M] [OpensMeasurableSpace M] {ρ : M → ℝ} {c : ℝ}
+
+open TauCeti
+
+/-- **Weights and cut-offs from the exhaustion `s = -log (c - ρ)`.** On a complex manifold with a
+continuous Riemannian metric, let `Ω` be open with compact closure, and `ρ` smooth on an open set
+`W ⊇ closure Ω`, strictly plurisubharmonic at every point of `closure Ω`, with `ρ < c` on `Ω` and
+`ρ = c` on `frontier Ω`. For every `a > 0`, every `C` and every level `N` there are functions
+`σ χ l : M → ℝ` and `η : ℕ → M → ℝ` such that
+* `σ` and `χ` are smooth on `Ω`, `σ ≥ 0` on `Ω`, and `σ = χ = 0` at the points of `Ω` where
+  `s ≤ N`;
+* `2 σ ≤ χ` on `Ω`, so that `e^{2σ - χ} ≤ 1` on `Ω`, with equality where `s ≤ N`;
+* `l` is almost everywhere measurable on `Ω` for every measure, nonnegative on `Ω`, bounded by the
+  Levi form of `χ` (`l x ⟪v, v⟫ ≤ Re L_χ(x)(v, v)`), and `C ‖dσ(x)‖² ≤ a l x` on `Ω`;
+* the `η ν` are smooth, with compact support in `Ω`, values in `[0, 1]` and
+  `‖dη ν (x)‖² ≤ e^{σ x}` on `Ω`, and `η ν x → 1` for every `x ∈ Ω`.
+
+Norms of differentials and the inner product are those of the Riemannian metric. -/
+theorem exists_weight_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω)
+    (hΩc : IsCompact (closure Ω)) (hW : IsOpen W) (hΩW : closure Ω ⊆ W)
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
+    (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) {a : ℝ} (ha : 0 < a) (C N : ℝ) :
+    ∃ (σ χ l : M → ℝ) (η : ℕ → M → ℝ),
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω ∧ ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω ∧
+      (∀ x ∈ Ω, 0 ≤ σ x) ∧
+      (∀ x ∈ Ω, -Real.log (c - ρ x) ≤ N → σ x = 0 ∧ χ x = 0) ∧
+      (∀ x ∈ Ω, 2 * σ x ≤ χ x) ∧
+      (∀ x ∈ Ω, Real.exp (2 * σ x - χ x) ≤ 1) ∧
+      (∀ x ∈ Ω, -Real.log (c - ρ x) ≤ N → Real.exp (2 * σ x - χ x) = 1) ∧
+      (∀ μ : MeasureTheory.Measure M, AEMeasurable l (μ.restrict Ω)) ∧
+      (∀ x ∈ Ω, 0 ≤ l x) ∧
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        l x * ⟪v, v⟫_ℝ ≤ (manifoldLeviForm E χ x v v).re) ∧
+      (∀ x ∈ Ω, C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 ≤ a * l x) ∧
+      (∀ ν, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (η ν) ∧ HasCompactSupport (η ν) ∧ tsupport (η ν) ⊆ Ω ∧
+        (∀ x, η ν x ∈ Icc 0 1) ∧
+        ∀ x ∈ Ω, ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖ ^ 2 ≤ Real.exp (σ x)) ∧
+      ∀ x ∈ Ω, Tendsto (fun ν ↦ η ν x) atTop (𝓝 1) := by
+  obtain ⟨B, hB⟩ := exists_cutoff_neg_log_sub hΩ hΩc hW hΩW hρ hρc hfr
+  obtain ⟨m, hm, hmL⟩ := exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub (c := c)
+    hΩc hW hΩW (hρ.of_le (by norm_num)) hsp
+  obtain ⟨K, -, hKL⟩ := exists_forall_norm_mvfderiv_comp_neg_log_sub_le (c := c) hΩc hW hΩW
+    (hρ.of_le (by norm_num))
+  set C' := max C 0
+  obtain ⟨σ₀, χ₀, R, hσ₀, hχ₀, hσ₀N, hχ₀N, hσ₀0, -, hσ₀R, hχ₀mono, hχ₀conv, hσχ, hσ'χ'⟩ :=
+    exists_contDiff_mul_deriv_sq_mul_exp_le_deriv N (C' * K ^ 2 / (a * m)) B
+  set s : M → ℝ := fun y ↦ -Real.log (c - ρ y)
+  set l : M → ℝ := fun x ↦ m * deriv χ₀ (s x) * Real.exp (s x)
+  obtain ⟨η, hη, hη1⟩ := hB (σ₀ ∘ s) R fun x _ hx ↦ hσ₀R _ hx
+  have hρΩ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω := hρ.mono (subset_closure.trans hΩW)
+  have hχ'0 (t : ℝ) : 0 ≤ deriv χ₀ t := hχ₀mono.deriv_nonneg
+  have hsc : ContinuousOn s Ω :=
+    (contMDiffOn_comp_neg_log_sub contDiff_id hρΩ hρc).continuousOn
+  refine ⟨σ₀ ∘ s, χ₀ ∘ s, l, η, contMDiffOn_comp_neg_log_sub hσ₀ hρΩ hρc,
+    contMDiffOn_comp_neg_log_sub hχ₀ hρΩ hρc, fun x _ ↦ hσ₀0 _,
+    fun x _ hx ↦ ⟨hσ₀N _ hx, hχ₀N _ hx⟩, fun x _ ↦ hσχ _,
+    fun x _ ↦ Real.exp_le_one_iff.2 (sub_nonpos.2 (hσχ (s x))),
+    fun x _ hx ↦ by
+      simp [hσ₀N (s x) hx, hχ₀N (s x) hx],
+    fun μ ↦ ?_, fun x _ ↦ mul_nonneg (mul_nonneg hm.le (hχ'0 _)) (Real.exp_pos _).le,
+    fun x hx v ↦ ?_, fun x hx ↦ ?_, hη, hη1⟩
+  · refine ContinuousOn.aemeasurable ?_ hΩ.measurableSet
+    exact (continuousOn_const.mul ((hχ₀.continuous_deriv (by simp)).comp_continuousOn hsc)).mul
+      (Real.continuous_exp.comp_continuousOn hsc)
+  · exact hmL χ₀ (hχ₀.of_le (by simp)) hχ₀mono hχ₀conv x (subset_closure hx) (hρc x hx) v
+  · -- `C ‖dσ‖² ≤ C' K² σ₀'(s)² e^{2s} = a m (C' K² / (a m)) σ₀'(s)² eˢ eˢ ≤ a m χ₀'(s) eˢ`
+    have hd := hKL σ₀ x (subset_closure hx) (hρc x hx) (hσ₀.differentiable (by simp) _)
+    have hd' : ‖mvfderiv 𝓘(ℝ, E) (σ₀ ∘ s) x‖ ^ 2 ≤
+        K ^ 2 * deriv σ₀ (s x) ^ 2 * Real.exp (s x) * Real.exp (s x) :=
+      calc ‖mvfderiv 𝓘(ℝ, E) (σ₀ ∘ s) x‖ ^ 2
+          ≤ (|deriv σ₀ (s x)| * K * Real.exp (s x)) ^ 2 := by gcongr
+        _ = _ := by rw [mul_pow, mul_pow, sq_abs]; ring
+    calc C * ‖mvfderiv 𝓘(ℝ, E) (σ₀ ∘ s) x‖ ^ 2
+        ≤ C' * (K ^ 2 * deriv σ₀ (s x) ^ 2 * Real.exp (s x) * Real.exp (s x)) :=
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)).trans
+            (mul_le_mul_of_nonneg_left hd' (le_max_right _ _))
+      _ = a * m * (C' * K ^ 2 / (a * m) * deriv σ₀ (s x) ^ 2 * Real.exp (s x)) *
+            Real.exp (s x) := by
+          field_simp
+      _ ≤ a * m * deriv χ₀ (s x) * Real.exp (s x) := by gcongr; exact hσ'χ' (s x)
+      _ = a * l x := by simp only [l]; ring
+
+end Weight
 
 end SymplecticGeometry
 

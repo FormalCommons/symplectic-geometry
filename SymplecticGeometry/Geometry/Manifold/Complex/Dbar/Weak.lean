@@ -17,6 +17,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
+import SymplecticGeometry.MeasureTheory.Function.LpSpace.Indicator
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
@@ -164,7 +165,6 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
   `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of `Ω` have
   finite weighted measure, so continuous functions with compact support in `Ω` are in `Lᵖ`.
-  The second adapts the proof of Mathlib's `Continuous.memLp_of_hasCompactSupport`.
 * `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
   `μ Ω` is finite and the weight is bounded below on `Ω`.
 * `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
@@ -319,9 +319,8 @@ theorem memLp_weightedRestrict_of_hasCompactSupport [IsLocallyFiniteMeasure μ] 
     [NormedAddCommGroup G] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) {g : M → G}
     (hg : Continuous g) (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) {p : ℝ≥0∞} :
     MemLp g p (weightedRestrict μ Ω ψ) :=
-  (hg.memLp_top_of_hasCompactSupport hgc _).mono_exponent_of_measure_support_ne_top
-    (fun _ ↦ image_eq_zero_of_notMem_tsupport)
-    (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne le_top
+  hg.memLp_of_hasCompactSupport_of_measure_tsupport_ne_top hgc
+    (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne
 
 end WeightedMeasure
 
