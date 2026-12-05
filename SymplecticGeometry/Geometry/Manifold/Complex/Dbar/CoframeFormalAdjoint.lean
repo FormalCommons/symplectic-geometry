@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 

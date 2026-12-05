@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!

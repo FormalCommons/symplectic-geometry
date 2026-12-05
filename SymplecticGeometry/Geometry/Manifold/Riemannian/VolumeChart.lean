@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariabl
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph

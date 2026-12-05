@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
 
