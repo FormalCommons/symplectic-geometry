@@ -12,7 +12,6 @@ import SymplecticGeometry.AlgebraicTopology.Singular.DisjointCircles
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HolomorphicZero
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import SymplecticGeometry.Analysis.Complex.RadialProjection
 import TauCeti.Topology.Circle.Normalize
 import TauCeti.Topology.Algebra.Support
 

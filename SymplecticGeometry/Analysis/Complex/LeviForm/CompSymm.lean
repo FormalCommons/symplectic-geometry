@@ -5,17 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
-import Mathlib.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.Hermitian
-import TauCeti.Analysis.Calculus.FDeriv.Equiv
-import TauCeti.Analysis.Calculus.SecondDerivative
-import TauCeti.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Normed.Module.RCLike.Basic
 
 /-!

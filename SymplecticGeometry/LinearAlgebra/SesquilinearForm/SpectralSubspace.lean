@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 import TauCeti.LinearAlgebra.SesquilinearForm.AdjointPair
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic

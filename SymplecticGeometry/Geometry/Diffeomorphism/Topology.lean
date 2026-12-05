@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Topology
-import Mathlib.Topology.Connected.LocallyConnected
-import Mathlib.Topology.Homeomorph.Lemmas
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Injective

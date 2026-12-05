@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.CompleteLattice.Finset
 
 /-!

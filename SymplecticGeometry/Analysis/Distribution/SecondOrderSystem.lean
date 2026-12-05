@@ -11,7 +11,6 @@ public import TauCeti.Analysis.Distribution.WaveFrontSet.Sobolev.SingularSupport
 import SymplecticGeometry.Analysis.Distribution.EllipticSystem
 import SymplecticGeometry.Analysis.Distribution.Smoothness
 import SymplecticGeometry.Analysis.Distribution.SmulLeft
-import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Basis
 import SymplecticGeometry.Analysis.Distribution.NegativeSobolev
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.LinearEquiv

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Analysis.Complex.Polydisc.HolomorphicApproximation

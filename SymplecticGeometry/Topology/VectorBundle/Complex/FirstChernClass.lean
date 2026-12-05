@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.Topology.VectorBundle.Determinant.Conjugate
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Conjugate
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 import SymplecticGeometry.Topology.ContinuousMap.Defs

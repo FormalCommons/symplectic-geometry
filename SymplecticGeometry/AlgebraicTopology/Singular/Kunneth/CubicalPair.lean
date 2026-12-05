@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Kunneth.Excisive
-public import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.CrossProduct
 import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
 
 /-!

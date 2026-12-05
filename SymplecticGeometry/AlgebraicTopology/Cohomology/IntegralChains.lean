@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.LinearCongr
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
-public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.RestrictScalars
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.CategoryTheory.Linear.Int
 import SymplecticGeometry.Algebra.Homology.Additive

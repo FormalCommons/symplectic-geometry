@@ -5,12 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Calculus.DifferentialForm.Basic
 public import TauCeti.Geometry.Lie.MaurerCartan
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
-public import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import Mathlib.Data.Fin.Tuple.Reflection
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 

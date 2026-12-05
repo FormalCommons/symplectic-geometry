@@ -9,9 +9,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CircleMap
 public import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 public import TauCeti.Topology.Homotopy.Path
 
-import Mathlib.Data.Int.Cast.Lemmas
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 
 /-!
 # The fundamental group of a punctured plane

@@ -7,9 +7,7 @@ module
 
 public import TauCeti.Analysis.Distribution.SmulLeft
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.Basic
 import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
-import TauCeti.Analysis.Distribution.TestFunction.SmulLeft
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 

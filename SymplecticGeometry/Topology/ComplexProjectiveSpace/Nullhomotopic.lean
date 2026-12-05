@@ -11,9 +11,7 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Basic
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.DiskBoundary
 import TauCeti.AlgebraicTopology.Sphere.PointedMap
-import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import TauCeti.Topology.ComplexProjectiveSpace.Hopf.Exact
-import TauCeti.Topology.Homotopy.HomotopyGroup.LoopSpace
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 

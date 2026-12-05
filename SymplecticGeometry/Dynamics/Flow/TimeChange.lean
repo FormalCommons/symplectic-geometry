@@ -8,7 +8,6 @@ module
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Order.IntermediateValue
 import TauCeti.Dynamics.Flow.Basic
 
 /-!

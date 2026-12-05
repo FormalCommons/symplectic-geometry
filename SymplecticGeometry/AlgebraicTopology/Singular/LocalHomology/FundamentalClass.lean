@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
-public import TauCeti.AlgebraicTopology.Singular.Coefficients.RestrictScalars
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Degree
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 import SymplecticGeometry.Algebra.Homology.Additive
 import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Coefficients
 

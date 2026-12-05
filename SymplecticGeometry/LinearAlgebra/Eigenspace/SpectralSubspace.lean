@@ -5,20 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Convex.Star
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TauCeti.LinearAlgebra.End.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
 import TauCeti.LinearAlgebra.Matrix.Transpose
 import TauCeti.RingTheory.Polynomial.ConjugationFactor
-import Mathlib.Analysis.Convex.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.ToLin
 

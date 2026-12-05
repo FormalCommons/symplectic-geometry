@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Algebra.Order.Group.Unbundled.Abs
 public import Mathlib.Order.Interval.Set.Defs
 
-import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

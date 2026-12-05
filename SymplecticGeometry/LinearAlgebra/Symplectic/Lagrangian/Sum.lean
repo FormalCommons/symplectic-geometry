@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Transverse
-public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Topology.Algebra.Matrix.Realify

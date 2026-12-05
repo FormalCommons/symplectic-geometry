@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices
 import TauCeti.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.LineReach

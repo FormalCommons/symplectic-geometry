@@ -9,8 +9,6 @@ public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.Homotopy.Contractible
 public import TauCeti.Topology.VectorBundle.Complement
 
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import TauCeti.Topology.FiberBundle.Prod
 import TauCeti.Topology.VectorBundle.Contractible
 
 /-!

@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Diffeomorphism.Topology
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Comp
-import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.WithSeminorms
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence

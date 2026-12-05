@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity

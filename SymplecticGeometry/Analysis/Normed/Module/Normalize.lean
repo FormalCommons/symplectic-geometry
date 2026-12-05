@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 import Mathlib.Topology.Instances.RealVectorSpace
-import Mathlib.Topology.Separation.Basic
 
 /-!
 # Normalizing a family of vectors near a point

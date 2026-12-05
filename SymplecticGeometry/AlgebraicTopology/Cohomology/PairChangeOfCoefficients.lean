@@ -6,12 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
-public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
-public import TauCeti.AlgebraicTopology.Cohomology.Relative
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
-public import TauCeti.CategoryTheory.Linear.Int
-import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
-import SymplecticGeometry.AlgebraicTopology.Cohomology.LinearCongr
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!

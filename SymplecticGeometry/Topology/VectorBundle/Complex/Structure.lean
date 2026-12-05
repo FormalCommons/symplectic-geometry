@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Topology.VectorBundle.Conjugate
 import SymplecticGeometry.Topology.VectorBundle.Coordinates

@@ -5,20 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Kernel
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.RatioMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Section.ScalarTopology
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
-import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
 # The uniformizing map of a tame almost complex structure on the sphere

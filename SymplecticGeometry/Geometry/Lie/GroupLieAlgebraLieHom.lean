@@ -8,7 +8,6 @@ module
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Lie.Functor
-import TauCeti.Geometry.Lie.AutomaticSmoothness
 import TauCeti.Geometry.Lie.Subgroup.Kernel
 import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 

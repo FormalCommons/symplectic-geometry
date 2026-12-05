@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Topology.Covering.Quotient
 import TauCeti.Analysis.Complex.Circle.Torsion
 
 /-!

@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.RCLike.Basic
-public import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 # Closed shells around a sphere

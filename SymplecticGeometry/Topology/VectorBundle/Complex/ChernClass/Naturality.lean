@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cohomology.Point
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty

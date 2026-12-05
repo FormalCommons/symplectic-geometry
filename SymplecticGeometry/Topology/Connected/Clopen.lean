@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Connected.Clopen
 public import Mathlib.Topology.Connected.LocallyPathConnected
-public import Mathlib.Topology.Order.Basic
 
 /-!
 # Preconnected sets and clopen sets

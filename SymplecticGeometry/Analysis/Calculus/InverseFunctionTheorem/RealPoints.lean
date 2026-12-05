@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Topology.MetricSpace.Thickening
 public import SymplecticGeometry.Analysis.Complex.Pi
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 

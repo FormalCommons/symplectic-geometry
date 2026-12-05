@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.FundamentalGroup.ComplSingleton
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Geometry.Manifold.HasGroupoid
 import SymplecticGeometry.Topology.Homeomorph.SubtypeCompl
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Topology.Homeomorph.SetCongr

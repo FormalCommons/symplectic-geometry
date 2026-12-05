@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Geometry.Lie.Subgroup.Unitary.UnitaryGroup
-import TauCeti.Geometry.Manifold.Instances.Unitary
 
 /-!
 # The linear action of the unitary group

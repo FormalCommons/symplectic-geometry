@@ -7,9 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Topology.PartitionOfUnity
-public import Mathlib.Topology.UrysohnsLemma
 public import TauCeti.Topology.VectorBundle.FiniteRank.Basic
-public import TauCeti.Topology.VectorBundle.Hom
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 
 /-!

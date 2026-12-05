@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Multiset
-public import Mathlib.Algebra.Divisibility.Hom
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Defs
 
 /-!

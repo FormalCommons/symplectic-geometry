@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.LocalAtTarget
-public import Mathlib.Topology.VectorBundle.Constructions
 public import TauCeti.Topology.Algebra.Projectivization
 public import TauCeti.Topology.FiberBundle.Proper
 public import TauCeti.Topology.FiberBundle.Pullback

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Projection
 public import TauCeti.LinearAlgebra.Orientation.Prod
 
 /-!

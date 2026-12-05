@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Analysis.Distribution.LinearEquiv
 public import TauCeti.Analysis.Distribution.SmulLeft
-public import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Analysis.Distribution.OfFun
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace

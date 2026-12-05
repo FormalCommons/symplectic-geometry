@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coordi
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 import SymplecticGeometry.Topology.Constructions.SumProd
-import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!

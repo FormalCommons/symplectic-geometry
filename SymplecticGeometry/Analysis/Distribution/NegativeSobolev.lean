@@ -6,11 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Distribution.WaveFrontSet.Sobolev.Tempered
-public import TauCeti.Analysis.Sobolev.BesselPotential.Schwartz
 import TauCeti.Analysis.Sobolev.BesselPotential.Duality
 import SymplecticGeometry.Analysis.Sobolev.BesselPotential.Schwartz
-import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
-import TauCeti.Analysis.Sobolev.BesselPotential.Inclusion
 import TauCeti.Analysis.Sobolev.BesselPotential.LineDeriv
 import TauCeti.Analysis.Sobolev.BesselPotential.Multiplication
 

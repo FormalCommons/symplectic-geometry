@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Linear.Basic
 public import TauCeti.Topology.VectorBundle.FiniteRank.Basic
 
 /-!

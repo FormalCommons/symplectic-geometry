@@ -6,9 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Exponentially weighted means of finitely many reals

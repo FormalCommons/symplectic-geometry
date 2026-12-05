@@ -5,16 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 public import TauCeti.Topology.Category.TopPair.ContinuousLinearEquiv
-public import Mathlib.LinearAlgebra.Orientation
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.LinearAlgebra.Orientation.Basic
-import TauCeti.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # Zero-dimensional local orientations under isomorphisms of pairs

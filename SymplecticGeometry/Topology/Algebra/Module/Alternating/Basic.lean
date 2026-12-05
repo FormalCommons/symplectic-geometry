@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Basic
-public import Mathlib.LinearAlgebra.Basis.Basic
 public import TauCeti.LinearAlgebra.Alternating.Curry
 public import Mathlib.LinearAlgebra.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Dimension.Finrank

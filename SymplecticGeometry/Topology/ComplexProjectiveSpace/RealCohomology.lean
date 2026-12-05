@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Algebra
 public import TauCeti.AlgebraicTopology.Cohomology.Basic
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Complex.Basic
 public import SymplecticGeometry.Topology.Algebra.Projectivization
 import SymplecticGeometry.Algebra.Category.ModuleCat.Injective

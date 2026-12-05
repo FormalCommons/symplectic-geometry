@@ -6,11 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Basic.Sign.Basic
-import Mathlib.Analysis.Normed.Operator.Prod
-import Mathlib.Topology.MetricSpace.Thickening
-import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.ContDiff.AddSumRangeSmulSub
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic

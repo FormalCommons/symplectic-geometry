@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Combination
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.LinearExtension
 
 /-!

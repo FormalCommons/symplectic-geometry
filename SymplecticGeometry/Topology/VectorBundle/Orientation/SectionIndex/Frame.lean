@@ -11,10 +11,6 @@ public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Trivial
 public import SymplecticGeometry.Topology.VectorBundle.Section
 public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
-public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.FiberBundle.Trivial
 

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 import SymplecticGeometry.Algebra.BigOperators.Module
 
 /-!

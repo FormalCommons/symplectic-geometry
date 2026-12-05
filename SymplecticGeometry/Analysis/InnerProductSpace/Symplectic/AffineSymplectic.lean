@@ -5,10 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
 public import TauCeti.Analysis.InnerProductSpace.Adjoint
-public import TauCeti.Geometry.Symplectic.Darboux.Basis
 public import TauCeti.LinearAlgebra.SesquilinearForm.IsometryGroup
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Adjoint

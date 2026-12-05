@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Equiv.Defs
 public import Mathlib.Data.Matrix.Block
 import TauCeti.Data.Matrix.Block
 

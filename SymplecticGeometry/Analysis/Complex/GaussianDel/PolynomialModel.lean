@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.Complex.Avoidance
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
 # The polynomial model of the Gaussian `(1,0)`-derivative

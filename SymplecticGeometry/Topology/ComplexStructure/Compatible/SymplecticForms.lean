@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.PolarComplexStructure.Smooth
 public import SymplecticGeometry.Topology.ComplexStructure.Orthogonal
 public import Mathlib.Topology.Homotopy.Affine
-public import Mathlib.Topology.Homotopy.Equiv
-public import TauCeti.Topology.Homotopy.DeformationRetract
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Cayley.Domain
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible

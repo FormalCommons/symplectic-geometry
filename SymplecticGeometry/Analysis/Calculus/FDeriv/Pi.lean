@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 

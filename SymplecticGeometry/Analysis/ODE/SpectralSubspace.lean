@@ -7,9 +7,6 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 public import TauCeti.Analysis.ODE.Linear
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic

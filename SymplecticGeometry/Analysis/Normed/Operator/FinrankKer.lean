@@ -7,10 +7,7 @@ module
 
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.Order.Filter.Basic
-public import Mathlib.Topology.ContinuousOn
 import Mathlib.Analysis.Normed.Module.Completion
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Fredholm.SemiFredholm
 
 /-!

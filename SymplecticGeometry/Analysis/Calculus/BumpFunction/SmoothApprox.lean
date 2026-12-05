@@ -10,7 +10,6 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.ContDiff.IsOpen
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.BumpFunction.DerivativeApproximation
 
 /-!

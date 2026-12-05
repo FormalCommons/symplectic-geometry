@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Symplectic.PolarCompatible
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.MaximalCompact
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
-public import TauCeti.Topology.Algebra.Group.Subgroup
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix

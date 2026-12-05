@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!

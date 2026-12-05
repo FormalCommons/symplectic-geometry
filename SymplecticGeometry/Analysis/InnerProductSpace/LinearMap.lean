@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
-public import Mathlib.LinearAlgebra.Transvection.Basic
 public import SymplecticGeometry.Topology.Algebra.Module.Dilatransvection
 import SymplecticGeometry.Analysis.Normed.Operator.Dilatransvection
 

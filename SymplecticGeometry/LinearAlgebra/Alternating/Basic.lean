@@ -8,7 +8,6 @@ module
 public import Mathlib.LinearAlgebra.Alternating.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.Tactic.FinCases
 
 /-!
 # Alternating maps of few vectors, on multiples of one vector, and on small submodules
