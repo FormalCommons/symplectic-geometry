@@ -9,6 +9,8 @@ public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
+import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
 # Norms of differentials, and uniform bounds on a compact set
@@ -35,6 +37,13 @@ It reads Tau Ceti's `IsCompact.exists_pos_bound_norm_mfderiv`, for the standard 
 through the comparison above. When `f` is `C¹` with compact support, its derivative vanishes off
 the support, so `HasCompactSupport.exists_pos_bound_norm_mvfderiv` bounds it on all of `M`.
 
+Combining the two bounds on the differential of the inverse of an extended chart, injective by
+Tau Ceti's `isInvertible_mfderiv_extChartAt_symm`, with the library's
+`IsCompact.exists_norm_le_mul_norm_sum_smul_of_linearIndependent`, the Riemannian metric read in
+a chart is comparable on a compact subset of the target, uniformly, with the sum of the squared
+moduli of the coefficients in any continuous family of linearly independent vectors of the model
+space.
+
 ## Main results
 
 * `norm_mfderiv_apply_eq_norm_mvfderiv_apply`: the norm of the differential of a function with
@@ -43,6 +52,10 @@ the support, so `HasCompactSupport.exists_pos_bound_norm_mvfderiv` bounds it on 
   a real inner product space is bounded on a compact set.
 * `HasCompactSupport.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with
   compact support and values in a real inner product space is bounded.
+* `IsCompact.exists_mul_sum_norm_sq_le_inner_mfderivWithin_extChartAt_symm_sum_smul`: on a compact
+  subset of the target of a chart, the squared Riemannian norm of `∑ j, F j • X j z`, carried by
+  the differential of the inverse chart, is comparable with `∑ j, ‖F j‖ ^ 2`, for a continuous
+  family of linearly independent vectors `X j z`.
 * `ContMDiffOn.exists_norm_mfderiv_le_mul_norm`: the differential of a `C¹` map is bounded on a
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
@@ -68,7 +81,7 @@ the support, so `HasCompactSupport.exists_pos_bound_norm_mvfderiv` bounds it on 
 public section
 
 open Bundle Set
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold RealInnerProductSpace
 
 section Norm
 
@@ -289,5 +302,87 @@ theorem HasCompactSupport.exists_pos_bound_norm_mvfderiv {f : M → F} (hf : Has
     exact hC.le
 
 end Compact
+
+section Frame
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
+  [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {ι : Type*} [Fintype ι]
+
+/-- **The metric against the coefficients in a frame read in a chart.** Let `X j` be finitely
+many maps from a compact subset `K` of the target of the extended chart `φ` at `p` to the model
+space `E`, continuous on `K` and linearly independent over `𝕜` at each point of `K`. Then there
+are constants `0 < c ≤ c'` such that, for every `z ∈ K` and every `F : ι → 𝕜`, the tangent vector
+`v` at `φ.symm z` that the differential of `φ.symm` gives from `∑ j, F j • X j z` satisfies
+`c * ∑ j, ‖F j‖ ^ 2 ≤ ⟪v, v⟫ ≤ c' * ∑ j, ‖F j‖ ^ 2` for the Riemannian metric. -/
+theorem IsCompact.exists_mul_sum_norm_sq_le_inner_mfderivWithin_extChartAt_symm_sum_smul
+    {K : Set E} (hK : IsCompact K) {p : M} (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target)
+    {X : ι → E → E} (hX : ∀ j, ContinuousOn (X j) K)
+    (hli : ∀ z ∈ K, LinearIndependent 𝕜 fun j ↦ X j z) :
+    ∃ c c' : ℝ, 0 < c ∧ c ≤ c' ∧ ∀ z ∈ K, ∀ F : ι → 𝕜,
+      c * ∑ j, ‖F j‖ ^ 2 ≤
+        ⟪mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+            (∑ j, F j • X j z : E),
+          mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+            (∑ j, F j • X j z : E)⟫ ∧
+      ⟪mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+            (∑ j, F j • X j z : E),
+          mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+            (∑ j, F j • X j z : E)⟫ ≤ c' * ∑ j, ‖F j‖ ^ 2 := by
+  set φ := extChartAt 𝓘(ℝ, E) p
+  -- Bounds for the frame map `F ↦ ∑ j, F j • X j z` on `K`.
+  obtain ⟨A, hA, hAK⟩ := hK.exists_norm_le_mul_norm_sum_smul_of_linearIndependent hX hli
+  obtain ⟨B, hBK⟩ := hK.exists_bound_of_continuousOn
+    (f := fun z ↦ ∑ j, ‖X j z‖) (continuousOn_finsetSum _ fun j _ ↦ (hX j).norm)
+  -- Bounds for the differential of `φ.symm` on `K`.
+  have hφ := contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) (n := 1) p
+  obtain ⟨d, hd, hdK⟩ := hφ.exists_pos_mul_norm_le_norm_mfderiv le_rfl
+    (isOpen_extChartAt_target p) hK hKt fun z hz ↦
+      (TauCeti.isInvertible_mfderiv_extChartAt_symm (hKt hz)).injective
+  obtain ⟨D, hDK⟩ := hφ.exists_norm_mfderiv_le_mul_norm le_rfl (isOpen_extChartAt_target p) hK hKt
+  -- The sup norm of `F` against `∑ j, ‖F j‖ ^ 2`.
+  have hsup (F : ι → 𝕜) : ‖F‖ ^ 2 ≤ ∑ j, ‖F j‖ ^ 2 := by
+    rw [← Real.sqrt_le_sqrt_iff (by positivity), Real.sqrt_sq (norm_nonneg _)]
+    refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun j ↦ Real.le_sqrt_of_sq_le ?_
+    exact Finset.single_le_sum (f := fun j ↦ ‖F j‖ ^ 2) (fun _ _ ↦ by positivity)
+      (Finset.mem_univ j)
+  have hsum (F : ι → 𝕜) : ∑ j, ‖F j‖ ^ 2 ≤ max (Fintype.card ι : ℝ) 1 * ‖F‖ ^ 2 := by
+    calc ∑ j, ‖F j‖ ^ 2 ≤ ∑ _j : ι, ‖F‖ ^ 2 := by gcongr with j; exact norm_le_pi_norm F j
+      _ = Fintype.card ι * ‖F‖ ^ 2 := by simp
+      _ ≤ _ := by gcongr; exact le_max_left _ _
+  set c := (d / A) ^ 2 / max (Fintype.card ι : ℝ) 1
+  set c' := (max D 0 * max B 0) ^ 2
+  refine ⟨c, max c' c, by positivity, le_max_right _ _, fun z hz F ↦ ?_⟩
+  rw [real_inner_self_eq_norm_sq, ModelWithCorners.range_eq_univ, mfderivWithin_univ]
+  set ξ := ∑ j, F j • X j z
+  constructor
+  · calc c * ∑ j, ‖F j‖ ^ 2 ≤ c * (max (Fintype.card ι : ℝ) 1 * ‖F‖ ^ 2) := by
+          gcongr; exact hsum F
+      _ = (d / A * ‖F‖) ^ 2 := by simp only [c]; field_simp
+      _ ≤ (d * ‖ξ‖) ^ 2 := by
+          refine pow_le_pow_left₀ (by positivity) ?_ 2
+          calc d / A * ‖F‖ ≤ d / A * (A * ‖ξ‖) := by gcongr; exact hAK z hz F
+            _ = d * ‖ξ‖ := by field_simp
+      _ ≤ _ := by gcongr; exact hdK z hz ξ
+  · have hξ : ‖ξ‖ ≤ max B 0 * ‖F‖ := by
+      calc ‖ξ‖ ≤ ∑ j, ‖F j‖ * ‖X j z‖ := (norm_sum_le _ _).trans (by simp [norm_smul])
+        _ ≤ ∑ j, ‖F‖ * ‖X j z‖ := by gcongr with j; exact norm_le_pi_norm F j
+        _ = ‖F‖ * ∑ j, ‖X j z‖ := by rw [Finset.mul_sum]
+        _ ≤ ‖F‖ * max B 0 := by
+          gcongr; exact (le_abs_self _).trans ((hBK z hz).trans (le_max_left _ _))
+        _ = _ := mul_comm _ _
+    calc ‖mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm z ξ‖ ^ 2 ≤ (max D 0 * ‖ξ‖) ^ 2 := by
+          gcongr
+          exact (hDK z hz ξ).trans (by gcongr; exact le_max_left _ _)
+      _ ≤ (max D 0 * (max B 0 * ‖F‖)) ^ 2 := by gcongr
+      _ = c' * ‖F‖ ^ 2 := by simp only [c']; ring
+      _ ≤ c' * ∑ j, ‖F j‖ ^ 2 := by gcongr; exact hsup F
+      _ ≤ _ := by gcongr; exact le_max_left _ _
+
+end Frame
 
 end
