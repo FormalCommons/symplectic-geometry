@@ -35,7 +35,7 @@ coordinate functionals of `b`; so at each such point they form a complex basis o
 Ceti's `contMDiffAt_mpullback_extChartAt`).
 
 ## Main definitions
-  real `1`-form `v ↦ conj (b.coord k v)` on `E`, of type `(0,1)` for multiplication by `i`.
+
 * `SymplecticGeometry.conjCoordFormAt b p k`: the form `dz̄ₖ` of the chart at `p` for `b`.
 
 ## Main results
