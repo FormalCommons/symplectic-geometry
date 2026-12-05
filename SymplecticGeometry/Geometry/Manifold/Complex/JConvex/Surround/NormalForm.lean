@@ -856,6 +856,12 @@ theorem NormalFormChart.reparam_eq_self {m : ℕ} {φ : M → ℝ} {ι : Euclide
     {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.reparam x = x := by
   rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
 
+/-- The disc `ι ∘ σ` of the normal form has the same boundary sphere as `ι`. -/
+theorem NormalFormChart.image_sphere_comp_reparam {m : ℕ} {φ : M → ℝ}
+    {ι : EuclideanSpace ℝ (Fin k) → M} {C : Submodule ℂ E} {O : Set M} {N : ℕ}
+    (D : NormalFormChart E m φ ι C O N) : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
+  image_congr fun _ hx ↦ congrArg ι (D.reparam_eq_self (by simpa using hx))
+
 variable (E) in
 /-- **The model level interpolated into a function in an open set.** For `φ : M → ℝ`, a disc
 `ι : ℝᵏ → M`, a chart `Φ` from `ℂᵏ × ℂᵐ` to `M`, an open set `U` and `η`, this bundles open sets
