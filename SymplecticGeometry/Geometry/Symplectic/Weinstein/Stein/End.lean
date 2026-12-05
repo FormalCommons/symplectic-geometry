@@ -87,7 +87,7 @@ hypotheses.
   the inverse of the time change gives `X` (`SymplecticGeometry.IsGradientLike.mpullback`).
 * `SymplecticGeometry.IsWeinsteinStructure.criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm`:
   that function has the same critical points as `f`, the zeros of `X`.
-* `IsWeinsteinStructure.isWeinsteinStructure_comp_sublevelTimeChangeDiffeomorph_symm`:
+* `SymplecticGeometry.IsWeinsteinStructure.comp_sublevelTimeChangeDiffeomorph_symm`:
   `(ω, X, g)` is a Weinstein structure once `κ → ∞` at `c` from the left. The form and the field
   are those of `(ω, X, f)`; `g` is generalized Morse
   (`SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`) since its critical points lie
@@ -561,7 +561,7 @@ the left, then `(ω, X, κ ∘ f ∘ T⁻¹)` is a Weinstein structure, for the 
 `T = sublevelTimeChangeDiffeomorph` from `{f < c}` onto `M`. The function is smooth, proper and
 bounded below, `X` is gradient-like for it, and it is generalized Morse because its critical
 points are those of `f`, which lie in the open set `{f < l}`, where it equals `f`. -/
-theorem isWeinsteinStructure_comp_sublevelTimeChangeDiffeomorph_symm
+theorem comp_sublevelTimeChangeDiffeomorph_symm
     (hκt : Tendsto κ (𝓝[<] c) atTop) :
     IsWeinsteinStructure ω X
       fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
