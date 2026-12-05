@@ -289,8 +289,8 @@ theorem of_eqOn_compl_of_eventuallyEq_comp [T2Space M] (hW : IsWeinsteinStructur
     have hcf : f x = c := hhm.injective <| by
       rw [hhid c hcab, ← hx, hgh.eq_of_nhds, Function.comp_apply]
     have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f :=
-      hW.isGradientLike.eq_zero_iff.1 (hWh.isGradientLike.eq_zero_iff.2
-        (hgh.mem_criticalPoints_iff.1 hxc))
+      (hWh.isGradientLike.criticalPoints_eq hW.isGradientLike).subset
+        (hgh.mem_criticalPoints_iff.1 hxc)
     exact (isRegularPoint_iff_notMem_criticalPoints.1 (hc.isRegularPoint hcf)) hxf
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein

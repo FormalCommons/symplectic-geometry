@@ -14146,12 +14146,16 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
-    `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
-    and `Φ`, with the properties that 14f lists and the condition at
+    `ι ∘ L`) and `0 < η`, and no `U`. It gives
+    `D : SurroundChart E m φ ι C`: `L`, and `σ` and `Φ` as a
+    `RadialModelChart E m φ (ι ∘ L) C 8`, with the properties that 14f
+    lists and the condition at
     the centre, and the agreement of `d(φ ∘ Φ)` with
     `d(modelLevel k m)` at the points `modelDisc k m x`, `‖x‖ = 1`.
-    Then, for every open `U ⊇ ι '' closedBall 0 1`, it
-    gives `h` and `ψ` with the conclusions of `exists_surround` for
+    Then, for every open `U ⊇ ι '' closedBall 0 1` and `U₁` as below,
+    it gives a
+    `SurroundNearDisc D U U₁ η`: `h` and `ψ` with the conclusions of
+    `exists_surround` for
     `U`, `O` and `k₁`, and the classification, as now. It also gives
     what 19h reads near the disc:
     a smooth `f` with `ψ = h ∘ f`; `γ ∈ Ioo 0 1` with

@@ -841,6 +841,18 @@ theorem reparam_eq_self {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.
   rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The radial reparametrization fixes the centre of the disc. -/
+@[simp]
+theorem reparam_zero : D.reparam 0 = 0 := by
+  rw [D.reparam_apply, smul_zero]
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The chart sends the origin to the centre of the disc. -/
+@[simp]
+theorem chart_zero : D.chart 0 = ι 0 := by
+  simpa using D.chart_modelDisc 0
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- The radial reparametrization maps the closed unit ball onto itself. -/
 theorem image_reparam_closedBall : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
   D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
