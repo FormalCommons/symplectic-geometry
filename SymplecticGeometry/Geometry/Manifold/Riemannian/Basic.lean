@@ -11,7 +11,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Norms of differentials, and uniform bounds on a compact set
@@ -44,8 +44,8 @@ Tau Ceti's `isInvertible_mfderiv_extChartAt_symm`, with the library's
 a chart is comparable on a compact subset of the target, uniformly, with the sum of the squared
 moduli of the coefficients in any continuous family of linearly independent vectors of the model
 space. The sum of the squared moduli is the square of the `L²` norm of the coefficients,
-which Tau Ceti's `PiLp.norm_sum_smul_le` and `PiLp.dist_le_sqrt_card_mul_dist_ofLp` compare
-with the combination and with the sup norm.
+which Tau Ceti's `PiLp.norm_sum_smul_le` compares with the combination, and the library's
+`PiLp.norm_le_sqrt_card_mul_of_norm_apply_le` with the sup norm.
 
 ## Main results
 
@@ -349,10 +349,9 @@ theorem IsCompact.exists_mul_sum_norm_sq_le_inner_mfderivWithin_extChartAt_symm_
   -- `∑ j, ‖F j‖ ^ 2` is the square of the `L²` norm of `F`, at most `card ι` times its sup norm.
   have hL2 (F : ι → 𝕜) : ‖WithLp.toLp 2 F‖ ^ 2 = ∑ j, ‖F j‖ ^ 2 := PiLp.norm_sq_eq_of_L2 _ _
   have hsum (F : ι → 𝕜) : ∑ j, ‖F j‖ ^ 2 ≤ max (Fintype.card ι : ℝ) 1 * ‖F‖ ^ 2 := by
-    have h := PiLp.dist_le_sqrt_card_mul_dist_ofLp (WithLp.toLp 2 F) 0
-    rw [dist_zero_right, WithLp.ofLp_zero, dist_zero_right, WithLp.ofLp_toLp] at h
     rw [← hL2]
-    calc ‖WithLp.toLp 2 F‖ ^ 2 ≤ (√(Fintype.card ι) * ‖F‖) ^ 2 := by gcongr
+    calc ‖WithLp.toLp 2 F‖ ^ 2 ≤ (√(Fintype.card ι) * ‖F‖) ^ 2 := by
+          gcongr; exact PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun j ↦ norm_le_pi_norm F j
       _ = Fintype.card ι * ‖F‖ ^ 2 := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
       _ ≤ _ := by gcongr; exact le_max_left _ _
   set c := (d / A) ^ 2 / max (Fintype.card ι : ℝ) 1
