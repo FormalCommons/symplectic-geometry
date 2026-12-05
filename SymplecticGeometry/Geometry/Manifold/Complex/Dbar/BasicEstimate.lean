@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import TauCeti.MeasureTheory.Integral.Bochner.Set
+import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -209,25 +210,23 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
           Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M) +
         4 * B ^ 2 * ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2 *
           Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M) := by
-  set K := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  have hψK : ContinuousOn ψ K := hψ.continuousOn.mono hfO
-  have heK : ContinuousOn (fun x ↦ Real.exp (-ψ x)) K :=
-    Real.continuous_exp.comp_continuousOn hψK.neg
-  -- Functions continuous on `K` and vanishing off it are integrable.
-  have hint {u : M → ℝ} (hu : ContinuousOn u K) (h0 : ∀ x ∉ K, u x = 0) :
-      IntegrableOn u Ω (riemannianVolume 𝓘(ℝ, E) M) :=
-    ((integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff'.2 h0)).1
-      (hu.integrableOn_compact hf)).integrableOn
-  have hP := hint ((((J.contMDiffOn_dbarFormalAdjointFun hO hψ f).continuousOn.norm.pow
-    2).mono hfO).mul heK) fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ hx]
-  have hQ := hint (((SmoothForm.continuous_toWithHermitianGram
-    (J.delBar f)).norm_bundle_of_continuousFiberNorm.pow 2).continuousOn.mul heK) fun x hx ↦ by
-      simp [show (J.delBar f).val x = 0 from
-        image_eq_zero_of_notMem_tsupport fun h ↦ hx (J.tsupport_delBar_subset f h)]
+  have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) O :=
+    Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
+  have hP := ((((J.contMDiffOn_dbarFormalAdjointFun hO hψ f).continuousOn.norm.pow 2).mul
+    he).integrable_of_forall_notMem_eq_zero (μ := riemannianVolume 𝓘(ℝ, E) M) hO hf hfO
+      fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ hx]).integrableOn (s := Ω)
+  have hQ := ((((SmoothForm.continuous_toWithHermitianGram
+    (J.delBar f)).norm_bundle_of_continuousFiberNorm.pow 2).continuousOn.mul
+    he).integrable_of_forall_notMem_eq_zero (μ := riemannianVolume 𝓘(ℝ, E) M) hO hf hfO
+      fun x hx ↦ by
+        simp [show (J.delBar f).val x = 0 from
+          image_eq_zero_of_notMem_tsupport fun h ↦ hx (J.tsupport_delBar_subset f h)]).integrableOn
+    (s := Ω)
   have hgK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) g.val ⊆
       tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
     rw [show g.val = fun x ↦ θ x • f.val x from funext hg]
     exact tsupport_smul_subset_right (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ θ x) f.val
+  set K := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
   -- Since `θ² ≤ 1`, a cut-off bound `u ≤ 2 (θ² r + (B |f|)²)` on the support of `f`, for a
   -- function `u` vanishing off it, gives `u e^{-ψ} ≤ 2 r e^{-ψ} + 2 B² |f|² e^{-ψ}` everywhere.
   have hcut {u r : M → ℝ} (hu0 : ∀ x, 0 ≤ u x) (hr : ∀ x, 0 ≤ r x)
@@ -328,13 +327,13 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
   set Kf := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
   have hKfO : Kf ⊆ Ω ∩ W := fun x hx ↦ ⟨(hfL hx).2, hLW (hfL hx).1⟩
   have hKf : IsCompact Kf := hL.of_isClosed_subset (isClosed_tsupport _) fun x hx ↦ (hfL hx).1
-  have hψK : ContinuousOn ψ Kf := hψ.continuousOn.mono hKfO
+  have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) (Ω ∩ W) :=
+    Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
   have iq : IntegrableOn (fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
       (f.val x)‖ ^ 2 * Real.exp (-ψ x)) Ω (riemannianVolume 𝓘(ℝ, E) M) :=
-    ((integrableOn_iff_integrable_of_support_subset (Function.support_subset_iff'.2 fun x hx ↦ by
-      simp [show f.val x = 0 from image_eq_zero_of_notMem_tsupport hx])).1
-      (((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow 2).continuousOn.mul
-        (Real.continuous_exp.comp_continuousOn hψK.neg)).integrableOn_compact hKf)).integrableOn
+    (((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow 2).continuousOn.mul
+      he).integrable_of_forall_notMem_eq_zero (hΩ.inter hW) hKf hKfO fun x hx ↦ by
+        simp [show f.val x = 0 from image_eq_zero_of_notMem_tsupport hx]).integrableOn
   refine setIntegral_le_of_forall_setIntegral_mul_sq_le hΩ.measurableSet
     (fun j _ ↦ (θ j).contMDiff.continuous.aestronglyMeasurable) (fun j _ ↦ hθ0 j) hθle
     (fun x hx ↦ hθL x (hfL (by_contra fun h ↦ hx (by

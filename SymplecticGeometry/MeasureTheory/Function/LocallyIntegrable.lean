@@ -27,6 +27,12 @@ over `s` differ by at most a bound of `‖g‖` times the integral of `‖a - b�
 family of such functions whose `L¹` distances on `tsupport g` are Lipschitz in a parameter pairs
 with `g` to a Lipschitz function of the parameter (`MeasureTheory.lipschitzWith_setIntegral_smul`),
 in the manner of Tau Ceti's `MeasureTheory.Integrable.lipschitzWith_integral_smul`.
+
+Last, a function continuous on an open set `U` and zero outside a compact `K ⊆ U` is integrable
+for every measure finite on compact sets (`ContinuousOn.integrable_of_forall_notMem_eq_zero`).
+It extends Tau Ceti's `Continuous.integrable_of_support_subset_isCompact` to such functions, and
+its proof adapts that one: the support is open here, so it is measurable without a separation
+axiom.
 -/
 
 public section
@@ -116,5 +122,28 @@ theorem locallyIntegrableOn_smul_measure_iff {X ε : Type*} [MeasurableSpace X]
     fun h ↦ h.smul_measure htop⟩
 
 end MeasureTheory
+
+section ContinuousOn
+
+open MeasureTheory
+
+/-- A function continuous on an open set `U` that vanishes off a compact set `K ⊆ U` is
+integrable for any measure finite on compact sets. No separation axiom is needed: the support of
+such a function is open. -/
+theorem ContinuousOn.integrable_of_forall_notMem_eq_zero {X E : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] [NormedAddCommGroup E] {μ : Measure X}
+    [IsFiniteMeasureOnCompacts μ] {g : X → E} {U K : Set X} (hU : IsOpen U)
+    (hg : ContinuousOn g U) (hK : IsCompact K) (hKU : K ⊆ U) (h0 : ∀ x ∉ K, g x = 0) :
+    Integrable g μ := by
+  have hs : Function.support g ⊆ K := fun x hx ↦ by_contra fun h ↦ hx (h0 x h)
+  have hsU : U ∩ g ⁻¹' {0}ᶜ = Function.support g :=
+    inter_eq_right.2 fun x hx ↦ hKU (hs hx)
+  have hmeas : MeasurableSet (Function.support g) :=
+    hsU ▸ (hg.isOpen_inter_preimage hU isOpen_compl_singleton).measurableSet
+  exact ((hg.mono hKU).integrableOn_of_subset_isCompact hK hmeas hs
+    ((measure_mono hs).trans_lt hK.measure_lt_top).ne).integrable_of_forall_notMem_eq_zero
+    fun _ hx ↦ Function.notMem_support.1 hx
+
+end ContinuousOn
 
 end

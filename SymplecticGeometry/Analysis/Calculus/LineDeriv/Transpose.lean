@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Comp
+import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import TauCeti.Analysis.Calculus.SecondDerivative
@@ -129,15 +130,6 @@ private theorem sum_fderiv_fderiv_smul_add_eq_transpose_apply {ι : Type*} [Fint
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   [μ.IsAddHaarMeasure] {U : Set E}
 
-omit [NormedSpace ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ E] in
-/-- A function continuous on `U` that vanishes off the support of `a`, compact and contained in
-`U`, is integrable. This is the integrability of the terms that the integrations by parts of
-this file split an integral into. -/
-private theorem integrable_of_continuousOn_of_eq_zero {G : Type*} [NormedAddCommGroup G]
-    {a : E → F} (hac : HasCompactSupport a) (haU : tsupport a ⊆ U) {h : E → G}
-    (hh : ContinuousOn h U) (hz : ∀ y ∉ tsupport a, h y = 0) : Integrable h μ :=
-  ((hh.mono haU).integrableOn_compact hac).integrable_of_forall_notMem_eq_zero hz
-
 /-- **Transposing a first-order term.** For `B`, `C¹` on an open set `U`, `w`, `C¹` on `U`, and `a`,
 `C¹` with compact support in `U`, `∫ w (B ∂_u a) = ∫ (-(∂_u w) ∘ B - w ∘ ∂_u B) a`. -/
 theorem integral_apply_apply_fderiv_eq_integral_neg_apply (hU : IsOpen U) {B : E → F →L[ℝ] F}
@@ -206,7 +198,7 @@ theorem integral_apply_eq_integral_transpose_apply {ι : Type*} [Fintype ι] (hU
             ContinuousLinearMap.id ℝ F - ∑ i, fderiv ℝ (B i) y (v i) + C y)) (a y) ∂μ := by
   have int (h : E → ℝ) (hh : ContinuousOn h U) (hz : ∀ y ∉ tsupport a, h y = 0) :
       Integrable h μ :=
-    integrable_of_continuousOn_of_eq_zero hac haU hh hz
+    hh.integrable_of_forall_notMem_eq_zero hU hac.isCompact haU hz
   -- Outside the support of `a`, `a` and its first two derivatives vanish.
   have h0 (y : E) (hy : y ∉ tsupport a) : a y = 0 := image_eq_zero_of_notMem_tsupport hy
   have h1 (y : E) (hy : y ∉ tsupport a) (u : E) : fderiv ℝ a y u = 0 := by
@@ -400,27 +392,29 @@ private theorem integral_mul_apply_eq_integral_sum_sum_neg_comp_add {ι : Type*}
       (Filter.Eventually.of_forall fun y ↦ by
         simp [w, Bt, g, mul_add, Finset.mul_sum, mul_left_comm])]
   have hT₁ (i : ι) : Integrable (fun y ↦ w y (B i y (g i y))) μ :=
-    integrable_of_continuousOn_of_eq_zero hac haU (hw.continuousOn.clm_apply ((hB i).clm_apply
-      (hg i).continuous.continuousOn)) fun y hy ↦ by simp [w, h0 y hy]
+    ContinuousOn.integrable_of_forall_notMem_eq_zero hU
+      (hw.continuousOn.clm_apply ((hB i).clm_apply (hg i).continuous.continuousOn))
+      hac.isCompact haU fun y hy ↦ by simp [w, h0 y hy]
   have hT₀ : Integrable (fun y ↦ w y (C y (a y))) μ :=
-    integrable_of_continuousOn_of_eq_zero hac haU
+    ContinuousOn.integrable_of_forall_notMem_eq_zero hU
       (hw.continuousOn.clm_apply (hC.clm_apply ha.continuous.continuousOn))
-      fun y hy ↦ by simp [w, h0 y hy]
+      hac.isCompact haU fun y hy ↦ by simp [w, h0 y hy]
   rw [integral_sum_sum_add_sum_add (fun i j y ↦ w y (Bt i j y (fderiv ℝ (g i) y (v j))))
     (fun i y ↦ w y (B i y (g i y))) (fun y ↦ w y (C y (a y)))
-    (fun i j ↦ integrable_of_continuousOn_of_eq_zero hac haU (hw.continuousOn.clm_apply
+    (fun i j ↦ ContinuousOn.integrable_of_forall_notMem_eq_zero hU (hw.continuousOn.clm_apply
       ((hBt i j).continuousOn.clm_apply
         ((hg i).continuous_fderiv_apply_const one_ne_zero _).continuousOn))
-      fun y hy ↦ by simp [w, h0 y hy]) hT₁ hT₀]
+      hac.isCompact haU fun y hy ↦ by simp [w, h0 y hy]) hT₁ hT₀]
   simp only [integral_apply_apply_fderiv_eq_integral_neg_apply (μ := μ) hU (hBt _ _) hw (hg _)
     (hac.fderiv_apply (𝕜 := ℝ) _) (hgU _)]
   rw [← integral_sum_sum_add_sum_add
     (fun i j y ↦ (-((fderiv ℝ w y (v j)).comp (Bt i j y) +
       (w y).comp (fderiv ℝ (Bt i j) y (v j)))) (g i y))
     (fun i y ↦ w y (B i y (g i y))) (fun y ↦ w y (C y (a y)))
-    (fun i j ↦ integrable_of_continuousOn_of_eq_zero hac haU
+    (fun i j ↦ ContinuousOn.integrable_of_forall_notMem_eq_zero hU
       ((((hdw j).clm_comp (hBt i j).continuousOn).add (hw.continuousOn.clm_comp (hdBt i j))).neg
-        |>.clm_apply (hg i).continuous.continuousOn) fun y hy ↦ by simp [h1 y hy]) hT₁ hT₀]
+        |>.clm_apply (hg i).continuous.continuousOn) hac.isCompact haU
+      fun y hy ↦ by simp [h1 y hy]) hT₁ hT₀]
 
 /-- The step of `exists_abs_integral_sum_mul_apply_le` for one term `ℓ (a y) * φ y (P a y)`. -/
 private theorem exists_abs_integral_mul_apply_le {ι : Type*} [Fintype ι] (hU : IsOpen U)
@@ -463,9 +457,9 @@ private theorem exists_abs_integral_mul_apply_le {ι : Type*} [Fintype ι] (hU :
   -- integral of `N ^ 2` is at most the square of the sum of the `L²` norms.
   set N : E → ℝ := fun y ↦ ‖a y‖ + ∑ i, ‖g i y‖
   have hNi : Integrable (fun y ↦ N y ^ 2) μ :=
-    integrable_of_continuousOn_of_eq_zero hac haU ((ha.continuous.norm.add
+    ContinuousOn.integrable_of_forall_notMem_eq_zero hU ((ha.continuous.norm.add
       (continuous_finsetSum _ fun i _ ↦ (hg i).continuous.norm)).pow 2).continuousOn
-      fun y hy ↦ by simp [N, h0 y hy, h1 y hy]
+      hac.isCompact haU fun y hy ↦ by simp [N, h0 y hy, h1 y hy]
   have hpt (y : E) : ‖∑ i, ∑ j, (-((fderiv ℝ (fun z ↦ ℓ (a z) • φ z) y (v j)).comp (Bt i j y) +
       (ℓ (a y) • φ y).comp (fderiv ℝ (Bt i j) y (v j)))) (g i y) +
       ∑ i, (ℓ (a y) • φ y) (B i y (g i y)) + (ℓ (a y) • φ y) (C y (a y))‖ ≤
@@ -527,10 +521,9 @@ theorem exists_abs_integral_sum_mul_apply_le {ι κ : Type*} [Fintype ι] [Finty
   have hint (q : κ) : Integrable (fun y ↦ ℓ q (a y) * φ q y
       (∑ i, ∑ j, A i j y • fderiv ℝ (fun z ↦ fderiv ℝ a z (v i)) y (v j) +
         ∑ i, B i y (fderiv ℝ a y (v i)) + C y (a y))) μ :=
-    (((((ℓ q).continuous.comp ha.continuous).continuousOn.mul
-      ((hφ q).continuousOn.clm_apply hPa)).mono haU).integrableOn_compact
-        hac).integrable_of_forall_notMem_eq_zero fun y hy ↦ by
-      simp [image_eq_zero_of_notMem_tsupport hy]
+    (((ℓ q).continuous.comp ha.continuous).continuousOn.mul
+      ((hφ q).continuousOn.clm_apply hPa)).integrable_of_forall_notMem_eq_zero hU hac.isCompact
+        haU fun y hy ↦ by simp [image_eq_zero_of_notMem_tsupport hy]
   rw [integral_finsetSum _ fun q _ ↦ hint q, Finset.sum_mul]
   exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun q _ ↦ hc q a ha haK)
 
