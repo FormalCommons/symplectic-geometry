@@ -267,6 +267,56 @@ theorem coe_sublevelTimeChangeDiffeomorph :
       (fun z ↦ hW.flow (Real.log (deriv κ (f z))) z) ∘ Subtype.val :=
   funext (hW.sublevelTimeChangeDiffeomorph_apply hκ hκl hmono hκc hcrit)
 
+/-- The diffeomorphism `sublevelTimeChangeDiffeomorph` has the identity as its differential at each
+point of `{f ≤ l}`: there the time `τ = log (κ' ∘ f)` vanishes, and so does its differential, as
+`τ` vanishes on `{f ≤ l}` and is differentiable. -/
+theorem mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le
+    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) (hx : f x ≤ l)
+    (w : TangentSpace 𝓘(ℝ, E) x) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) x w = w := by
+  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hlc : l < c :=
+    lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc
+  have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
+  have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
+    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
+  -- `log ∘ κ'` vanishes on `(-∞, l]`, where `κ' = 1`.
+  have hφ {t : ℝ} (ht : t ≤ l) : Real.log (deriv κ t) = 0 := by
+    rw [deriv_eq_one_of_forall_le_eq_self ((hκ.differentiableOn (by simp)).differentiableAt
+      (Iio_mem_nhds (ht.trans_lt hlc))) hκl ht, Real.log_one]
+  -- So its derivative vanishes at `f x ≤ l`, as it is differentiable there.
+  have hdφ : DifferentiableAt ℝ (fun t ↦ Real.log (deriv κ t)) (f x) :=
+    (((hκ.deriv_of_isOpen isOpen_Iio (by simp) : ContDiffOn ℝ (⊤ : ℕ∞) (deriv κ) (Iio c)
+      ).differentiableOn (by simp)).differentiableAt
+      (Iio_mem_nhds hxc)).log (by rw [deriv_eq_one_of_forall_le_eq_self
+        ((hκ.differentiableOn (by simp)).differentiableAt (Iio_mem_nhds hxc)) hκl hx]; simp)
+  have hd : deriv (fun t ↦ Real.log (deriv κ t)) (f x) = 0 := by
+    rw [← hdφ.derivWithin (uniqueDiffOn_Iic l _ hx),
+      derivWithin_congr (f := fun _ : ℝ ↦ (0 : ℝ)) (s := Iic l) (fun _ ht ↦ hφ ht) (hφ hx),
+      derivWithin_fun_const, Pi.zero_apply]
+  have hdτ (v : TangentSpace 𝓘(ℝ, E) (x : M)) :
+      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x v = 0 := by
+    rw [show (fun z ↦ Real.log (deriv κ (f z))) = (fun t ↦ Real.log (deriv κ t)) ∘ f from rfl,
+      mvfderiv_comp_apply_of_differentiableAt hdφ
+        (hW.isGeneralizedMorse.contMDiff.mdifferentiableAt (by simp)), fderiv_eq_smul_deriv, hd,
+      smul_zero]
+  -- The tangent spaces of `{f < c}` and of `M` at `x` are the same, so `w` is a vector of both.
+  suffices h : ∀ v : TangentSpace 𝓘(ℝ, E) (x : M),
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ flowOf X (Real.log (deriv κ (f z))) z) x v = v by
+    rw [coe_sublevelTimeChangeDiffeomorph, Manifold.mfderiv_comp_subtype_val_apply,
+      ← hW.flowOf_eq_flow]
+    exact h w
+  intro v
+  rw [mfderiv_flowOf_timeChange_apply hv hτ (hW.isCompleteVectorField.mem_flowDomain _ x), hdτ,
+    zero_smul, zero_add]
+  -- The time `τ x` is `0`, and the time-`0` map is the identity. The tangent spaces at `x` and at
+  -- its image are both `E`, so the differential is read as a map `E →L[ℝ] E`.
+  have h0 (t : ℝ) (ht : t = 0) (u : E) :
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X t) x : E →L[ℝ] E) u = u := by
+    rw [ht, show flowOf X 0 = id from funext (flowOf_zero X), mfderiv_id]
+    exact ContinuousLinearMap.id_apply _
+  exact h0 _ (hφ hx) v
+
 end Diffeomorph
 
 include hW hκ hκl hmono in
@@ -452,6 +502,43 @@ theorem isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm
       (T.symm.contMDiff.mdifferentiable (by simp)) (T.contMDiff.mdifferentiable (by simp)),
       show ⇑T ∘ ⇑T.symm = id from funext T.apply_symm_apply, TauCeti.mpullback_id]
   · rw [← hfield, VectorField.mpullback_symm_mpullback_apply T (by simp)]
+
+/-- The pulled-back almost complex structure of
+`isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm` agrees with `J` on `{f ≤ l}`:
+there `Φ`, the inverse of the time change followed by the inclusion of `{f < c}`, fixes the point
+and has the identity as its differential. -/
+theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) {x : M} (hx : f x ≤ l) :
+    (localPullback (Diffeomorph.isLocalDiffeomorph_subtypeVal_comp
+      (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm) J).toEndomorphism x =
+      J.toEndomorphism x := by
+  have hlc : l < c :=
+    lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc
+  set y : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c :=
+    ⟨x, (Continuous.mem_sublevelOpens _).2 (hx.trans_lt hlc)⟩
+  have hdT := hW.mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit y hx
+  have hTy : hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit y = x :=
+    hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit y hx
+  set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
+  have hq := Diffeomorph.isLocalDiffeomorph_subtypeVal_comp T.symm
+  have hqx : (T.symm x : M) = x := congrArg Subtype.val (T.symm_apply_eq.2 hTy.symm)
+  -- `Φ ∘ T` is the inclusion of `{f < c}`, and `dT = id` at `y`, so `dΦ = id` at `T y = x`.
+  have hdq (v : TangentSpace 𝓘(ℝ, E) y) :
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ (T.symm z : M)) (T y) v = v := by
+    have h := mfderiv_comp_apply (I' := 𝓘(ℝ, E)) y
+      ((hq.contMDiff (T y)).mdifferentiableAt (by simp))
+      ((T.contMDiff y).mdifferentiableAt (by simp)) v
+    rw [hdT,
+      show (fun z ↦ (T.symm z : M)) ∘ T = Subtype.val from funext fun z ↦ by simp,
+      Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
+      Manifold.tangentSpaceOpenEquiv_apply] at h
+    exact h.symm
+  rw [hTy] at hdq
+  replace hdq (v : TangentSpace 𝓘(ℝ, E) x) := hdq v
+  ext v
+  apply (hq.isInvertible_mfderiv (by simp) x).injective
+  rw [mfderiv_localPullback_apply, hdq, hdq]
+  exact J.apply_congr hqx _
 
 end IsWeinsteinStructure
 
