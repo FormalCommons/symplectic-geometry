@@ -93,6 +93,8 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`: the squared norm is that of
   the real part plus that of the imaginary part.
   `SymplecticGeometry.WithHermitianGram.norm_sq_eq` says the same for elements of the copy.
+* `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_real_smul`: the norm of a real
+  multiple `r • ω` is `|r|` times that of `ω`.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq`: in degree
   one, these are the squared operator norms of the real and imaginary parts, by Tau Ceti's
   `ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one`.
@@ -433,6 +435,13 @@ theorem norm_sq_eq (x : M) (u : WithHermitianGram I M k x) :
           (imCLM.compContinuousAlternatingMap u) := by
   have h := norm_toWithHermitianGram_sq x ((toWithHermitianGram I M k x).symm u)
   rwa [ContinuousLinearEquiv.apply_symm_apply, toWithHermitianGram_symm_apply] at h
+
+/-- The norm in the copy of a real multiple `r • ω` of a form `ω` is `|r|` times that of `ω`. -/
+theorem norm_toWithHermitianGram_real_smul (x : M) (r : ℝ)
+    (ω : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    ‖toWithHermitianGram I M k x (r • ω)‖ = |r| * ‖toWithHermitianGram I M k x ω‖ := by
+  rw [show r • ω = (r : ℂ) • ω from (Complex.coe_smul r ω).symm, map_smul, norm_smul,
+    Complex.norm_real, Real.norm_eq_abs]
 
 /-- In degree one, the squared norm in the copy of the `1`-form given by a real-linear map
 `ℓ : T_x M → ℂ` is `‖re ∘ ℓ‖ ^ 2 + ‖im ∘ ℓ‖ ^ 2`, with the operator norms for the Riemannian
