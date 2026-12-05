@@ -60,7 +60,8 @@ support. The identity holds for every compactly supported `1`-form, of type `(0,
 
 The formula defines `ϑ_ψ f` as a function for any weight `ψ : M → ℝ`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`), additive and real-homogeneous in
-`f`. It is smooth on every open set `Ω` on which `ψ` is smooth, since Tau Ceti's
+`f`, hence real-linear in `f` (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFunₗ`).
+It is smooth on every open set `Ω` on which `ψ` is smooth, since Tau Ceti's
 `ContMDiffOn.contMDiffOn_mvfderiv_apply` makes `dψ(A)` and `dψ(B)` smooth there; for a smooth
 weight it is smooth, and bundled as such it is
 `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`. It vanishes off the support of
@@ -96,6 +97,8 @@ multiple of `‖dh‖`.
   `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldIm`: the fields `A` and `B` of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`: the weighted formal adjoint
   `ϑ_ψ f` as a function, for any weight `ψ : M → ℝ`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFunₗ`: the same, as a real-linear map
+  in `f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`: the same, bundled as a smooth
   function, for a smooth weight.
 
@@ -347,6 +350,18 @@ theorem dbarFormalAdjointFun_smul (ψ : M → ℝ) (c : ℝ) (f : SmoothForm I M
 @[simp]
 theorem dbarFormalAdjointFun_zero (ψ : M → ℝ) : J.dbarFormalAdjointFun ψ 0 = 0 := by
   simpa using J.dbarFormalAdjointFun_smul ψ 0 0
+
+/-- The weighted formal adjoint `f ↦ ϑ_ψ f` of `∂̄`, for any weight `ψ : M → ℝ`, as a real-linear
+map from smooth complex `1`-forms to functions `M → ℂ`. -/
+def dbarFormalAdjointFunₗ (ψ : M → ℝ) : SmoothForm I M ℂ 1 →ₗ[ℝ] (M → ℂ) where
+  toFun := J.dbarFormalAdjointFun ψ
+  map_add' := J.dbarFormalAdjointFun_add ψ
+  map_smul' := J.dbarFormalAdjointFun_smul ψ
+
+@[simp]
+theorem dbarFormalAdjointFunₗ_apply (ψ : M → ℝ) (f : SmoothForm I M ℂ 1) :
+    J.dbarFormalAdjointFunₗ ψ f = J.dbarFormalAdjointFun ψ f :=
+  (rfl)
 
 /-- The weighted formal adjoint `ϑ_ψ f` of `∂̄`, for a smooth weight `ψ` and a complex `1`-form
 `f`: the function `J.dbarFormalAdjointFun ψ f`, which is smooth. With `A = J.dbarAdjointFieldRe f`
