@@ -43,6 +43,8 @@ compact support in the range of `f` has compact support
 * `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
   Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
   given neighbourhood of a point.
+* `TauCeti.SmoothForm.sum_funSMulₗ_eq_self`: if smooth functions `χ i` sum to `1` on the support
+  of a smooth form `φ`, then the forms `χ i • φ` sum to `φ`.
 -/
 
 public section
@@ -143,6 +145,27 @@ theorem IsSmoothForm.exists_eq_sum_tsupport_subset {G : Type*} [NormedAddCommGro
     fun i ↦ (tsupport_smul_subset_left _ _).trans ((hρ i).trans interior_subset), ?_⟩
   exact (φ.eq_sum_fun_smul (fun i : t ↦ ρ i) fun x hx ↦ by
     rw [← finsum_eq_sum_of_fintype]; exact ρ.sum_eq_one hx).trans (Finset.sum_fn _ _).symm
+
+section FunSMul
+
+open scoped ContDiff
+
+variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- If smooth functions `χ i` sum to `1` on the support of a smooth form `φ`, then the products
+`χ i • φ` sum to `φ`. -/
+theorem SmoothForm.sum_funSMulₗ_eq_self {ι : Type*} [Fintype ι] {k : ℕ}
+    (φ : SmoothForm I M F k) (χ : ι → C^∞⟮I, M; ℝ⟯)
+    (hχ : ∀ x ∈ _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) φ.val, ∑ i, χ i x = 1) :
+    ∑ i, SmoothForm.funSMulₗ (χ i) φ = φ := by
+  refine Subtype.ext ?_
+  rw [RoughForm.eq_sum_fun_smul φ.val (fun i ↦ χ i) hχ]
+  funext y
+  simp only [Submodule.coe_sum, Finset.sum_apply, SmoothForm.coe_funSMulₗ]
+
+end FunSMul
 
 end TauCeti
 
