@@ -52,7 +52,8 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
   its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point; and
   `SymplecticGeometry.bilinFormAt_mextDeriv_mpullback_moserField_neg`: for `σ = d Λ`, the
   one-form `-β` and cut-off `1`, the field pairs with `d Λ_t` as `β_t`, and
-  `SymplecticGeometry.mpullback_apply_moserField_neg_self`: hence `β_t` vanishes on it.
+  `SymplecticGeometry.mpullback_apply_moserField_neg_self`: hence `β_t` vanishes on it, and
+  `SymplecticGeometry.moserField_neg_apply_of_val_eq_interior`: it is `Y` where `β_t = ι_Y d Λ_t`.
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
@@ -242,6 +243,24 @@ theorem mpullback_apply_moserField_neg_self (Λ β : SmoothForm (J.prod I) (N ×
       ![moserField (mextDerivₗ _ 1 Λ) (-β) 1 t x] = 0 := by
   rw [← bilinFormAt_mextDeriv_mpullback_moserField_neg Λ β hx]
   exact (SmoothForm.isAlt_bilinFormAt _ x).self_eq_zero _
+
+/-- **The Moser field of an exterior derivative, from its dual vector field.** For one-forms `Λ`
+and `β` on `N × M`, where the flat map of `d Λ_t` is invertible at `x` and `β_t = ι_Y d Λ_t` at
+`x` for a vector field `Y`, the Moser field of `d Λ` with `-β` and cut-off `1` is `Y x` at `x`. -/
+theorem moserField_neg_apply_of_val_eq_interior (Λ β : SmoothForm (J.prod I) (N × M) ℝ 1)
+    {t : N} {x : M} {Y : (x : M) → TangentSpace I x}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible)
+    (hY : (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x =
+      RoughForm.interior Y (mextDerivₗ I 1
+        (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)).val x) :
+    moserField (mextDerivₗ _ 1 Λ) (-β) 1 t x = Y x := by
+  refine hx.injective (ContinuousLinearMap.ext fun v ↦ ?_)
+  have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ β hx v
+  rw [SmoothForm.bilinFormAt_apply] at h
+  rw [SmoothTwoForm.flat_apply, SmoothTwoForm.flat_apply, h, hY,
+    SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat]
+  simp
 
 /-- When the flat map of the slice `σ_t` at `x` is invertible at every point `(t, x)` of the
 support of `ρ`, the Moser field satisfies `ι_{X_t} σ_t = -ρ(t, ·) β_t` everywhere: off the

@@ -17144,7 +17144,7 @@ coming from the maintainer's comment.
   homotopy `hH : IsWeinsteinHomotopy ωt Xt Ft` starting at
   `(ω, X, f)` whose Liouville forms are the slices of `Λ`
   (`∀ s : unitInterval, ∀ x, (λ s).val x = RoughForm.interior (Xt s) (ωt s).val x`),
-  a smooth `e : unitInterval → ℝ` with `e 0 = 0` and `e ≤ 0`, an open
+  a smooth `e : unitInterval → ℝ` with `e ≤ 0`, an open
   `V ⊇ f ⁻¹' Icc c' c''` with `Ft t = f + e t` on `V`, and
   `Ft t x ≤ c'` wherever `f x ≤ c'`. Then `hnd` holds everywhere, and
   `hY` on `V`, as `Xt s` is gradient-like for `f + e s` there. Its
