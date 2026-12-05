@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Mathlib.MeasureTheory.Function.L2Space
+import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.ChartPairing
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
@@ -18,7 +21,7 @@ import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 
 /-!
-# The weighted formal adjoint identity for a weak `∂̄`
+# The weighted formal adjoint identity for a weak `∂̄`, and the adjoint of `weakDbar`
 
 Let `M` be a complex manifold with a smooth Riemannian metric and its volume `μ`, `Ω ⊆ M` open,
 `ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact support inside `Ω`.
@@ -58,6 +61,15 @@ finitely many smooth functions `χ_k`, each supported in `Ω` and the source of 
 `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_add`, so the chart case applied to
 each `χ_k f` gives the claims for `f`.
 
+As a consequence, for weights `ψ₁` continuous and `ψ₂` smooth on `Ω`, a square-integrable
+`(0,1)`-form `F` of weight `ψ₂` whose representative is such a form `f` lies in the domain of
+the Hilbert adjoint of `SymplecticGeometry.weakDbar E Ω ψ₁ ψ₂`, which sends it to the class of
+`e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`. Both weighted inner products are integrals over `Ω` against `μ`
+(`SymplecticGeometry.integral_weightedRestrict`), the densities combine as
+`e^{-ψ₁} e^{ψ₁ - ψ₂} = e^{-ψ₂}`, and the identity above, conjugated, gives `⟪g, u⟫ = ⟪F, w⟫` for
+every `(u, w)` in the graph; Mathlib's `LinearPMap.mem_adjoint_domain_of_exists` and
+`LinearPMap.adjoint_apply_eq` conclude.
+
 ## Main results
 
 * `SymplecticGeometry.HasWeakDbarOn.setIntegral_complexAlternatingFormInner_mul_exp`: the weighted
@@ -65,6 +77,9 @@ each `χ_k f` gives the claims for `f`.
 * `SymplecticGeometry.HasWeakDbarOn.integrableOn_complexAlternatingFormInner_mul_exp` and
   `SymplecticGeometry.HasWeakDbarOn.integrableOn_conj_mul_dbarFormalAdjointFun_mul_exp`: its two
   integrands are integrable on `Ω`.
+* `SymplecticGeometry.mem_domain_adjoint_weakDbar`, `SymplecticGeometry.adjoint_weakDbar_apply`:
+  a smooth compactly supported `(0,1)`-form lies in the domain of the adjoint of the weak `∂̄`,
+  which sends it to the class of `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`.
 
 ## References
 
@@ -380,6 +395,136 @@ theorem HasWeakDbarOn.setIntegral_complexAlternatingFormInner_mul_exp
         (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
         Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M :=
   (huw.formalAdjoint_aux_of_tsupport_subset hΩ hψ hf hfΩ).2.2
+
+section Adjoint
+
+variable {ψ₁ ψ₂ : M → ℝ}
+
+omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
+/-- For `Ω` open, a weight `ψ₁` continuous on `Ω`, a weight `ψ₂` smooth on `Ω` and a smooth
+complex `1`-form `f` with compact support inside `Ω`, the function `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f` is
+square integrable for the weighted measure of weight `ψ₁`. -/
+theorem memLp_exp_sub_mul_dbarFormalAdjointFun (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
+    (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
+    MemLp (fun x ↦ (Real.exp (ψ₁ x - ψ₂ x) : ℂ) *
+        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ₂ f x) 2
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) := by
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  set g : M → ℂ := fun x ↦ (Real.exp (ψ₁ x - ψ₂ x) : ℂ) * J.dbarFormalAdjointFun ψ₂ f x
+  have hts : tsupport g ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+    (tsupport_mul_subset_right).trans (J.tsupport_dbarFormalAdjointFun_subset ψ₂ f)
+  have hc : Continuous g :=
+    ContinuousOn.continuous_of_tsupport_subset ((continuous_ofReal.comp_continuousOn
+      (Real.continuous_exp.comp_continuousOn (hψ₁.sub hψ₂.continuousOn))).mul
+        (J.contMDiff_dbarFormalAdjointFun hΩ hψ₂ hfΩ).continuous.continuousOn) hΩ (hts.trans hfΩ)
+  obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support (hf.mono' ((subset_tsupport _).trans hts))
+  exact memLp_of_norm_le_of_measure_support_ne_top hc.aestronglyMeasurable (ae_of_all _ hC)
+    (weightedRestrict_lt_top_of_isCompact hΩ hψ₁ hf hfΩ).ne
+    (fun _ hx ↦ image_eq_zero_of_notMem_tsupport (f := g) fun h ↦ hx (hts h)) 2
+
+variable [SecondCountableTopology M]
+
+/-- Let `Ω` be open, `ψ₁` a weight continuous on `Ω`, `ψ₂` a weight smooth on `Ω`, and `F` a
+square-integrable `(0,1)`-form for the weight `ψ₂` represented by a smooth `1`-form `f` with
+compact support inside `Ω`. For every pair `(u, w)` in the graph of the weak `∂̄`
+`weakDbar E Ω ψ₁ ψ₂`, the pairing `⟪F, w⟫` for the weight `ψ₂` equals the pairing `⟪g, u⟫` for
+the weight `ψ₁`, where `g` is the class of `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`. -/
+theorem inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner (hΩ : IsOpen Ω)
+    (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x))
+    {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
+    {w : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (huw : (u, w) ∈ (weakDbar E Ω ψ₁ ψ₂).graph) :
+    inner ℂ ((memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).toLp _) u =
+      inner ℂ F w := by
+  have hψ₁m : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    hψ₁.aemeasurable hΩ.measurableSet
+  have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    hψ₂.continuousOn.aemeasurable hΩ.measurableSet
+  have hid := ((mem_graph_weakDbar_iff hΩ hψ₁m hψ₂m).1
+    huw).setIntegral_complexAlternatingFormInner_mul_exp hΩ hψ₂ hf hfΩ
+  have hL : inner ℂ ((memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).toLp _) u =
+      ∫ x in Ω, Real.exp (-ψ₁ x) • (conj ((Real.exp (ψ₁ x - ψ₂ x) : ℂ) *
+        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ₂ f x) * u x)
+        ∂riemannianVolume 𝓘(ℝ, E) M := by
+    rw [L2.inner_def, ← integral_weightedRestrict hψ₁m]
+    refine integral_congr_ae ?_
+    filter_upwards [(memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).coeFn_toLp]
+      with x hx
+    rw [hx, RCLike.inner_apply, mul_comm]
+  have hR : inner ℂ F w = ∫ x in Ω, Real.exp (-ψ₂ x) •
+      complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1 (f.val x)
+        ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (w.val x))
+        ∂riemannianVolume 𝓘(ℝ, E) M := by
+    rw [Submodule.coe_inner, LpSection.inner_def, ← integral_weightedRestrict hψ₂m]
+    refine integral_congr_ae ?_
+    filter_upwards [hF] with x hx
+    rw [hx, ← WithHermitianGram.inner_toWithHermitianGram, ContinuousLinearEquiv.apply_symm_apply]
+  rw [hL, hR, ← conj_conj (∫ x in Ω, Real.exp (-ψ₂ x) • _ ∂_), ← integral_conj]
+  simp only [real_smul, map_mul, conj_ofReal, conj_complexAlternatingFormInner]
+  simp only [mul_comm (Real.exp (-ψ₂ _) : ℂ)]
+  rw [hid, ← integral_conj]
+  refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
+  have he : (Real.exp (-ψ₁ x) : ℂ) * Real.exp (ψ₁ x - ψ₂ x) = Real.exp (-ψ₂ x) := by
+    rw [← ofReal_mul, ← Real.exp_add]
+    ring_nf
+  simp only [map_mul, conj_conj, conj_ofReal]
+  linear_combination
+    (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ₂ f x) *
+      u x) * he
+
+/-- **A smooth compactly supported `(0,1)`-form lies in the domain of the Hilbert adjoint of the
+weak `∂̄`.** Let `Ω` be open, `ψ₁` a weight continuous on `Ω`, `ψ₂` a weight smooth on `Ω`, and
+`F` a square-integrable `(0,1)`-form for the weight `ψ₂` represented by a smooth `1`-form `f`
+with compact support inside `Ω`. Then `F` lies in the domain of the adjoint of
+`weakDbar E Ω ψ₁ ψ₂`. -/
+theorem mem_domain_adjoint_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
+    (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) :
+    F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain :=
+  LinearPMap.mem_adjoint_domain_of_exists _ ⟨_, fun v ↦
+    inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner hΩ hψ₁ hψ₂ hf hfΩ hF
+      ((weakDbar E Ω ψ₁ ψ₂).mem_graph v)⟩
+
+/-- **The Hilbert adjoint of the weak `∂̄` on a smooth compactly supported `(0,1)`-form.** Let `Ω`
+be open, `ψ₁` a weight continuous on `Ω`, `ψ₂` a weight smooth on `Ω`, and `F` a
+square-integrable `(0,1)`-form for the weight `ψ₂` represented by a smooth `1`-form `f` with
+compact support inside `Ω`. Then the adjoint of `weakDbar E Ω ψ₁ ψ₂` sends `F` to the class of
+`e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`, where `ϑ_{ψ₂}` is the weighted formal adjoint
+`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun` for the complex structure of `M`. -/
+theorem adjoint_weakDbar_apply (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
+    (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) :
+    LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)
+        ⟨F, mem_domain_adjoint_weakDbar hΩ hψ₁ hψ₂ hf hfΩ hF⟩ =
+      (memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).toLp _ := by
+  have hT := dense_domain_weakDbar (E := E) hΩ hψ₁ hψ₂.continuousOn
+  have key : ∀ v : (weakDbar E Ω ψ₁ ψ₂).domain, inner ℂ
+      ((memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).toLp _) (v : Lp ℂ 2 _) =
+        inner ℂ F (weakDbar E Ω ψ₁ ψ₂ v) := fun v ↦
+    inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner hΩ hψ₁ hψ₂ hf hfΩ hF
+      ((weakDbar E Ω ψ₁ ψ₂).mem_graph v)
+  exact LinearPMap.adjoint_apply_eq hT _ key
+
+end Adjoint
 
 end SymplecticGeometry
 

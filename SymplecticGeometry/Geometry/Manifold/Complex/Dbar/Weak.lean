@@ -157,6 +157,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 
 * `SymplecticGeometry.ae_weightedRestrict_iff`: almost everywhere for the weighted measure is
   almost everywhere on `Ω` for `μ`.
+* `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
+  integrals over `Ω` against `exp (-ψ) • μ`.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`: compact subsets of `Ω` have finite
   weighted measure.
 * `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
@@ -245,6 +247,15 @@ theorem ae_weightedRestrict_iff (hψ : AEMeasurable ψ (μ.restrict Ω)) {P : M 
 theorem weightedRestrict_absolutelyContinuous : weightedRestrict μ Ω ψ ≪ μ.restrict Ω := by
   rw [weightedRestrict_def]
   exact withDensity_absolutelyContinuous _ _
+
+/-- For `ψ` almost everywhere measurable on `Ω`, the integral of `F` for the weighted measure is
+the integral of `exp (-ψ) • F` over `Ω`. -/
+theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) (F : M → G) :
+    ∫ x, F x ∂weightedRestrict μ Ω ψ = ∫ x in Ω, Real.exp (-ψ x) • F x ∂μ := by
+  rw [weightedRestrict_def, integral_withDensity_eq_integral_toReal_smul₀ (by fun_prop)
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
 /-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
 is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
