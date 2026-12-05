@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Normed.Group.Basic
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.WeightedBound
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
@@ -1047,26 +1048,21 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
     by_cases hx : x ∈ S
     · simp only [(hσσ'.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq]
     · simp [F, hf0 hx]
-  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (i1.integrableOn.const_mul 2)
-    (i2.integrableOn.const_mul _)]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ by positivity)
-    ((i1.integrableOn.const_mul 2).add (i2.integrableOn.const_mul _)) (ae_of_all _ fun x ↦ ?_)
-  by_cases hx : x ∈ S
-  · set a := J.dbarFormalAdjointFun ψ f x
-    set b := J.dbarFormalAdjointFun (ψ - σ) f x
-    have h1 : ‖a‖ ≤ ‖b‖ + ‖b - a‖ := by
-      simpa using norm_sub_le b (b - a)
-    have h2 : ‖b - a‖ ^ 2 ≤ K ^ 2 * (‖mvfderiv I σ x‖ ^ 2 * F x ^ 2) := by
-      calc ‖b - a‖ ^ 2 ≤ (K * ‖mvfderiv I σ x‖ * F x) ^ 2 :=
-            pow_le_pow_left₀ (norm_nonneg _) (hK x hx) 2
-        _ = _ := by ring
-    have h3 : ‖a‖ ^ 2 ≤ 2 * ‖b‖ ^ 2 + 2 * (K ^ 2 * (‖mvfderiv I σ x‖ ^ 2 * F x ^ 2)) := by
-      nlinarith [norm_nonneg a, norm_nonneg b, norm_nonneg (b - a), sq_nonneg (‖b‖ - ‖b - a‖)]
-    have := mul_le_mul_of_nonneg_right h3 (Real.exp_pos (-ψ x)).le
-    nlinarith
-  · simp only [J.dbarFormalAdjointFun_eq_zero _ hx, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_pow, zero_mul]
-    positivity
+  refine setIntegral_mul_le_add_of_le (s := S) (G := fun x ↦ ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2)
+    (R := fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2)
+    (S := fun x ↦ ‖mvfderiv I σ x‖ ^ 2 * F x ^ 2) (w := fun x ↦ Real.exp (-ψ x)) zero_le_two
+    (by positivity) (fun _ ↦ (Real.exp_pos _).le) (fun _ ↦ by positivity) (fun _ ↦ by positivity)
+    i1.integrableOn i2.integrableOn (fun _ _ ↦ by positivity) (fun x hx ↦ ?_)
+    fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
+  set a := J.dbarFormalAdjointFun ψ f x
+  set b := J.dbarFormalAdjointFun (ψ - σ) f x
+  have h1 : ‖a‖ ^ 2 ≤ 2 * (‖b - a‖ ^ 2 + ‖b‖ ^ 2) := by
+    simpa [norm_sub_rev a b] using TauCeti.norm_sub_sq_le_two_mul a 0 b
+  have h2 : ‖b - a‖ ^ 2 ≤ K ^ 2 * (‖mvfderiv I σ x‖ ^ 2 * F x ^ 2) := by
+    calc ‖b - a‖ ^ 2 ≤ (K * ‖mvfderiv I σ x‖ * F x) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) (hK x hx) 2
+      _ = _ := by ring
+  linarith
 
 omit [I.Boundaryless] in
 /-- **Changing the weight of `ϑ_ψ` costs `‖dσ‖ |f|`.** For a compact set `L`, there is `K ≥ 0`
