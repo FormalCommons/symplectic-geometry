@@ -924,9 +924,9 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
         (hι.contMDiff.mdifferentiableAt (by simp))
         (D.reparam.contMDiff.mdifferentiableAt (by simp)))
       D.chart D.chart_modelDisc D.isHolomorphicToOrderAlongCore_chart (by norm_num) L.isOpen_inner
-      (hsph ▸ L.image_sphere_subset_inner) L.contMDiff_level L.eqOn_level
+      L.image_sphere_subset_inner L.contMDiff_level L.eqOn_level
       (fun x hx ↦ L.mvfderiv_level_ne_zero x
-        (L.inner_subset_outer (L.image_sphere_subset_inner (hsph ▸ hx)))) hη
+        (L.inner_subset_outer (L.image_sphere_subset_inner hx))) hη
   replace hsV₁ : ι '' sphere 0 1 ⊆ V₁ := by rw [← hsph]; exact hsV₁
   -- Step 3: the constant `γ₀` of the function inside the bent hypersurface.
   obtain ⟨γ₀, hγ₀, hmodel⟩ :=
@@ -966,7 +966,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     outer := L.outer
     isOpen_inner := L.isOpen_inner
     isOpen_outer := L.isOpen_outer
-    image_sphere_subset_inner := L.image_sphere_subset_inner
+    image_sphere_subset_inner := hsph.symm.trans_subset L.image_sphere_subset_inner
     inner_subset_outer := L.inner_subset_outer
     outer_subset := L.outer_subset
     level := L.level

@@ -35,7 +35,7 @@ structure `J` and a Riemannian metric; for a complex manifold, `J` is
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`. For a `1`-form `f` at `x`, let `X`
 and `Y` be the tangent vectors metrically dual to the real and imaginary parts of `f`. Since
 `∂̄u(v) = (du(v) + i du(J v)) / 2`, the degree-one formula
-`TauCeti.complexAlternatingFormInner_one_eq_conj` gives
+`SymplecticGeometry.complexAlternatingFormInner_one_eq_conj` gives
 
 `⟪∂̄u x, f⟫ = conj (du(A) + i du(B))`, with `A = (X + J Y) / 2` and `B = (J X - Y) / 2`.
 
@@ -129,7 +129,8 @@ public section
 
 noncomputable section
 
-open Bundle Complex ComplexConjugate MeasureTheory TauCeti TauCeti.Manifold
+open Bundle Complex ComplexConjugate MeasureTheory SymplecticGeometry TauCeti
+open TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace TauCeti.SmoothAlmostComplexStructure
@@ -580,9 +581,9 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
   have hpt (x : M) : complexAlternatingFormInner (TangentSpace I x) 1
       ((J.delBar (SmoothForm.ofFunction u)).val x) (f.val x) =
         conj (mvfderiv I u x (A x) + Complex.I * mvfderiv I u x (B x)) := by
-    rw [complexAlternatingFormInner_delBar, SmoothForm.ofFunction_apply_zero,
-      dbarAdjointFieldRe_apply, dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply,
-      SmoothForm.sharp_mapCoeff_apply]
+    rw [← ofSubsingleton_dbarFunction_eq_delBar]
+    simp only [SmoothForm.ofFunction_apply_zero]
+    exact J.complexAlternatingFormInner_dbarFunction_eq_conj u f x
   have hdA := integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w A hA
   have hdB := (integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w B hB).const_mul
     Complex.I
