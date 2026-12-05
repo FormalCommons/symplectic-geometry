@@ -78,9 +78,11 @@ its values are values of the `a k` or `e` (`infiniteConcat_mem`), of the `a m` w
 `e` after stage `k` (`infiniteConcat_mem_of_le`), which holds near time `1` for each `k`
 (`unitInterval.eventually_two_pow_mul_one_sub_lt`). When consecutive families meet, it runs
 through `a k` on an open set of times around stage `k` (`infiniteConcat_of_mem_Ioo`,
-`infiniteConcat_eventuallyEq`, `unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo`), since the
-time step is constant near the ends of each stage. A function applied to it is the infinite
-concatenation of the function applied to the families and the end (`apply_infiniteConcat`).
+`unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo`), since the time step is constant near the
+ends of each stage; so a family of concatenations depending on a parameter, at times tending to
+a time of that set, is eventually stage `k` (`infiniteConcat_eventuallyEq`). A function applied to
+it is the infinite concatenation of the function applied to the families and the end
+(`apply_infiniteConcat`).
 For a family of concatenations depending on a parameter, with times tending to `t`, these give
 the two cases of a locality argument: for `t < 1`, eventually one reparametrized stage
 (`exists_eventually_infiniteConcat_eq`), and for `t = 1`, eventually a value in every set that
@@ -636,16 +638,19 @@ theorem infiniteConcat_of_mem_Ioo (hab : ∀ k, a (k + 1) 0 = a k 1) {k : ℕ}
       collaredSmoothTransitionUnit_eq_zero_of_le (by rw [hj]; linarith),
       collaredSmoothTransitionUnit_eq_one_of_ge (by linarith), hab]
 
-/-- **The infinite concatenation is locally one stage.** If consecutive families meet, then
-near each time `t` with `2 - 2 ^ (k + 1) * (1 - t) ∈ (-1 / 8, 9 / 8)`, in particular near each
-time of stage `k`, the infinite concatenation is `a k` reparametrized by the time step of
-stage `k`. -/
-theorem infiniteConcat_eventuallyEq (hab : ∀ k, a (k + 1) 0 = a k 1) {k : ℕ}
+/-- **A family of infinite concatenations is locally one stage.** Let `a x k` be families,
+each starting where the previous one ends, depending on a parameter `x`, and let the times `τ x`
+tend along `l` to a time `t` with `2 - 2 ^ (k + 1) * (1 - t) ∈ (-1 / 8, 9 / 8)`, such as a time
+of stage `k`. Then eventually along `l`, the concatenation of the `a x` ending at `e x`, at
+`τ x`, is `a x k` at the reparametrized time of stage `k`. -/
+theorem infiniteConcat_eventuallyEq {X : Type*} {l : Filter X}
+    {a : X → ℕ → unitInterval → α} {e : X → α} {τ : X → unitInterval} {k : ℕ}
+    (hab : ∀ x k, a x (k + 1) 0 = a x k 1) (hτ : Filter.Tendsto τ l (𝓝 t))
     (ht : 2 - 2 ^ (k + 1) * (1 - (t : ℝ)) ∈ Set.Ioo (-1 / 8) (9 / 8)) :
-    infiniteConcat a e =ᶠ[𝓝 t]
-      fun s ↦ a k (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (s : ℝ)))) :=
-  (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo ht).mono fun _ hs ↦
-    infiniteConcat_of_mem_Ioo hab hs
+    ∀ᶠ x in l, infiniteConcat (a x) (e x) (τ x) =
+      a x k (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (τ x : ℝ)))) :=
+  (hτ.eventually (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo ht)).mono fun x hx ↦
+    infiniteConcat_of_mem_Ioo (hab x) hx
 
 /-- **Every value of the infinite concatenation is a value of one of its families, or its end.**
 If every value of every `a k` lies in `s`, and `e` lies in `s`, then so does every value of
@@ -682,8 +687,7 @@ theorem exists_eventually_infiniteConcat_eq {X : Type*} {l : Filter X}
     ∃ k : ℕ, ∀ᶠ x in l, infiniteConcat (a x) (e x) (τ x) =
       a x k (collaredSmoothTransitionUnit (2 - 2 ^ (k + 1) * (1 - (τ x : ℝ)))) := by
   obtain ⟨k, hk⟩ := exists_mem_Ico_two_sub_two_pow_mul ht
-  exact ⟨k, (hτ.eventually (unitInterval.eventually_two_sub_two_pow_mul_mem_Ioo
-    ⟨by linarith [hk.1], by linarith [hk.2]⟩)).mono fun x hx ↦ infiniteConcat_of_mem_Ioo (hab x) hx⟩
+  exact ⟨k, infiniteConcat_eventuallyEq hab hτ ⟨by linarith [hk.1], by linarith [hk.2]⟩⟩
 
 /-- **Near time `1`, a family of infinite concatenations runs through its later stages.** Let
 the times `τ x` tend to `1` along `l`. Then for each stage `k`, eventually along `l`, the

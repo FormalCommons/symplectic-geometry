@@ -685,12 +685,12 @@ theorem continuous_infiniteConcat {P : Type*} [TopologicalSpace P]
       rw [hσW i _ hiN _ y hy]
       exact hq {η : Cₛ^n⟮I; F, V⟯ | η y = σ i (q.1, 1) y}
         (fun m hm s ↦ hσW i m (hiN.trans_le hm) _ y hy) (hε i q.1 y hy)
+    have hend := eventually_infiniteConcat_mem (a := fun q k s ↦ σ k (q.1, s))
+      (e := fun q ↦ ε q.1) (continuous_snd.tendsto (p, 1)) N
     exact ⟨fun q ↦ σ (N + 1) (q.1, 0), σ (N + 1) (p, 0),
       ((hσ (N + 1)).comp (continuous_fst.prodMk continuous_const)).continuousAt,
-      hWK.mono fun y hy ↦
-        hlate (p, 1) (fun _ ha he ↦ infiniteConcat_mem_of_le ha he (by simp)) y hy,
-      (eventually_infiniteConcat_mem (continuous_snd.tendsto (p, 1)) N).mono fun q hq ↦
-        hWK.mono fun y hy ↦ hlate q hq y hy⟩
+      hWK.mono fun y hy ↦ hlate (p, 1) hend.self_of_nhds y hy,
+      hend.mono fun q hq ↦ hWK.mono fun y hy ↦ hlate q hq y hy⟩
 
 end Locality
 
