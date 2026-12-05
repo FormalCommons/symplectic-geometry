@@ -38,6 +38,9 @@ set `W` of `X`, `(J.restrictOpen W).restrictOpen V` is the pullback of the restr
 the image of `V` in `X` (`TopologicalSpace.Opens.imageVal`) along the diffeomorphism
 `TopologicalSpace.Opens.diffeomorphImageVal`. Pulling back along a composite of local
 diffeomorphisms is pulling back twice (`TauCeti.SmoothAlmostComplexStructure.localPullback_comp`).
+A local diffeomorphism that fixes a point, with the identity as its differential there, pulls a
+structure back to one that agrees with it at that point
+(`TauCeti.SmoothAlmostComplexStructure.localPullback_toEndomorphism_of_mfderiv_eq_id`).
 
 A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure
 `K` of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
@@ -131,13 +134,26 @@ theorem restrictOpen_restrictOpen (J : SmoothAlmostComplexStructure I X)
 
 /-- Pulling back along a composite `g ∘ f` of local diffeomorphisms is pulling back along `g` and
 then along `f`. -/
-theorem localPullback_comp {Z : Type*} [TopologicalSpace Z] [ChartedSpace H Z] [IsManifold I ∞ Z]
-    {f : Z → X} {g : X → Y} (hf : IsLocalDiffeomorph I I ∞ f) (hg : IsLocalDiffeomorph I I' ∞ g)
-    (hgf : IsLocalDiffeomorph I I' ∞ (g ∘ f))
+theorem localPullback_comp {E'' H'' Z : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
+    [FiniteDimensional ℝ E''] [TopologicalSpace H''] {I'' : ModelWithCorners ℝ E'' H''}
+    [TopologicalSpace Z] [ChartedSpace H'' Z] [IsManifold I'' ∞ Z]
+    {f : Z → X} {g : X → Y} (hf : IsLocalDiffeomorph I'' I ∞ f) (hg : IsLocalDiffeomorph I I' ∞ g)
+    (hgf : IsLocalDiffeomorph I'' I' ∞ (g ∘ f))
     (K : SmoothAlmostComplexStructure I' Y) :
     localPullback hgf K = localPullback hf (localPullback hg K) :=
   ((eq_localPullback_iff_isPseudoholomorphic _ _ _).2
     ((isPseudoholomorphic_localPullback hg K).comp (isPseudoholomorphic_localPullback hf _))).symm
+
+/-- Let a local diffeomorphism `q : X → X` fix `x`, with the identity as its differential at `x`.
+Then the pullback of `J` along `q` agrees with `J` at `x`. -/
+theorem localPullback_toEndomorphism_of_mfderiv_eq_id {q : X → X}
+    (hq : IsLocalDiffeomorph I I ∞ q) (J : SmoothAlmostComplexStructure I X) {x : X}
+    (hqx : q x = x) (hdq : ∀ v : TangentSpace I x, mfderiv I I q x v = v) :
+    (localPullback hq J).toEndomorphism x = J.toEndomorphism x := by
+  ext v
+  apply (hq.isInvertible_mfderiv (by simp) x).injective
+  rw [mfderiv_localPullback_apply, hdq, hdq]
+  exact J.apply_congr hqx _
 
 end TauCeti.SmoothAlmostComplexStructure
 

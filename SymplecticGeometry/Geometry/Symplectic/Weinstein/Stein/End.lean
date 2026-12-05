@@ -32,6 +32,11 @@ on `(-∞, l]`, with `κ'` nondecreasing on `(-∞, c)` (that is, `κ` convex th
 put `τ = log (κ' ∘ f)`. This file shows that the time change `x ↦ Φ (τ x) x` is a smooth
 diffeomorphism from `O_c` onto `M`, the identity on `{f ≤ l}`, which pulls the Liouville form
 `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `O_c`, since `e ^ τ = κ' ∘ f`.
+When the Weinstein structure is also a Stein structure for an almost complex structure `J` on an
+open set containing `{f < c}`, it then shows that pulling `J` back along the inverse of this
+diffeomorphism gives a Stein structure on all of `M` with the same `ω` and `X` and the function
+`κ ∘ f` read through the inverse, and that the pulled-back structure agrees with `J` on
+`{f ≤ l}`.
 
 The diffeomorphism is `TauCeti.globalFlowTimeChangeOpensDiffeomorph`; this file checks its
 hypotheses.
@@ -72,16 +77,17 @@ hypotheses.
   time change sends `X x` to `(1 + dτ(X x)) X` at the image point
   (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
   `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
-* `IsWeinsteinStructure.isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm`:
+* `isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm`, in the namespace
+  `SymplecticGeometry.IsWeinsteinStructure`:
   if the Weinstein structure is also a Stein structure for `J` on an open set containing
-  `{f < c}`, then, for `Φ` the inverse of the time change followed by the inclusion of `{f < c}`,
-  `(Φ^* J, ω, X, κ ∘ f ∘ Φ)` is a Stein structure on all of `M`. The proof restricts the Stein
+  `{f < c}`, then, for `Ψ` the inverse of the time change followed by the inclusion of `{f < c}`,
+  `(Ψ^* J, ω, X, κ ∘ f ∘ Ψ)` is a Stein structure on all of `M`. The proof restricts the Stein
   structure to `{f < c}` (`SymplecticGeometry.IsSteinStructureOn.pullback`), rescales it there by
   `κ` (`SymplecticGeometry.IsSteinStructureOn.rescale_comp`), pulls the result back to `M` along
   the inverse of the time change, and recognizes `ω` and `X` in the pulled-back form and field by
   the two identities above.
-* `IsWeinsteinStructure.localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le`:
-  `Φ^* J` agrees with `J` on `{f ≤ l}`.
+* `localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le`, in the same namespace:
+  `Ψ^* J` agrees with `J` on `{f ≤ l}`.
 
 ## References
 
@@ -321,13 +327,8 @@ theorem mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le
   intro v
   rw [mfderiv_flowOf_timeChange_apply hv hτ (hW.isCompleteVectorField.mem_flowDomain _ x), hdτ,
     zero_smul, zero_add]
-  -- The time `τ x` is `0`, and the time-`0` map is the identity. The tangent spaces at `x` and at
-  -- its image are both `E`, so the differential is read as a map `E →L[ℝ] E`.
-  have h0 (t : ℝ) (ht : t = 0) (u : E) :
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X t) x : E →L[ℝ] E) u = u := by
-    rw [ht, show flowOf X 0 = id from funext (flowOf_zero X), mfderiv_id]
-    exact ContinuousLinearMap.id_apply _
-  exact h0 _ (hφ hx) v
+  -- The time `τ x` is `0`, and the time-`0` map is the identity.
+  exact (hφ hx).symm ▸ mfderiv_flowOf_zero_apply_eq_self X x v
 
 end Diffeomorph
 
@@ -466,8 +467,8 @@ include hW hκ hκl hmono hκc hcrit
 Weinstein structure on a Hausdorff manifold `M`, with all critical points in `{f < l}`, that is
 a Stein structure for `J` on an open set `O ⊇ {f < c}`, and let `κ` be smooth on `(-∞, c)` and
 the identity on `(-∞, l]`, with `κ'` nondecreasing on `(-∞, c)` and tending to `∞` at `c` from
-the left. Let `Φ : M → M` be the inverse of the time change `sublevelTimeChangeDiffeomorph` from
-`{f < c}` onto `M`, followed by the inclusion of `{f < c}`. Then `(Φ^* J, ω, X, κ ∘ f ∘ Φ)` is a
+the left. Let `Ψ : M → M` be the inverse of the time change `sublevelTimeChangeDiffeomorph` from
+`{f < c}` onto `M`, followed by the inclusion of `{f < c}`. Then `(Ψ^* J, ω, X, κ ∘ f ∘ Ψ)` is a
 Stein structure on all of `M`. -/
 theorem isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm
     {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : Opens M}
@@ -517,7 +518,7 @@ theorem isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm
 
 /-- The pulled-back almost complex structure of
 `isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm` agrees with `J` on `{f ≤ l}`:
-there `Φ`, the inverse of the time change followed by the inclusion of `{f < c}`, fixes the point
+there `Ψ`, the inverse of the time change followed by the inclusion of `{f < c}`, fixes the point
 and has the identity as its differential. -/
 theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
     (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) {x : M} (hx : f x ≤ l) :
@@ -534,7 +535,7 @@ theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
   set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
   have hq := Diffeomorph.isLocalDiffeomorph_subtypeVal_comp T.symm
   have hqx : (T.symm x : M) = x := congrArg Subtype.val (T.symm_apply_eq.2 hTy.symm)
-  -- `Φ ∘ T` is the inclusion of `{f < c}`, and `dT = id` at `y`, so `dΦ = id` at `T y = x`.
+  -- `Ψ ∘ T` is the inclusion of `{f < c}`, and `dT = id` at `y`, so `dΨ = id` at `T y = x`.
   have hdq (v : TangentSpace 𝓘(ℝ, E) y) :
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ (T.symm z : M)) (T y) v = v := by
     have h := mfderiv_comp_apply (I' := 𝓘(ℝ, E)) y
@@ -546,11 +547,9 @@ theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
       Manifold.tangentSpaceOpenEquiv_apply] at h
     exact h.symm
   rw [hTy] at hdq
-  replace hdq (v : TangentSpace 𝓘(ℝ, E) x) := hdq v
-  ext v
-  apply (hq.isInvertible_mfderiv (by simp) x).injective
-  rw [mfderiv_localPullback_apply, hdq, hdq]
-  exact J.apply_congr hqx _
+  -- The tangent spaces of `{f < c}` at `y` and of `M` at `x` are both `E`, so `hdq` applies to
+  -- the vectors tangent to `M` at `x`.
+  exact localPullback_toEndomorphism_of_mfderiv_eq_id hq J hqx fun v ↦ hdq v
 
 end IsWeinsteinStructure
 
