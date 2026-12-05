@@ -92,8 +92,11 @@ For `C^n` maps `a k : [0, 1] × N → N'`, `n ≤ ∞`, that meet at the seams a
 of `N` and from some `k` on, a fixed map `e`, the infinite concatenation of the curves
 `a k (·, y)` ending at `e y` is a `C^n` map on `[0, 1] × N` (`ContMDiff.infiniteConcat`). Its
 proof is local, by these two lemmas: before time `1` the map is locally a reparametrized stage,
-and near time `1` it is `e`. The library derives from it the smoothness of the infinite
-concatenation of families of forms, `SymplecticGeometry.IsSmoothFamily.infiniteConcat`.
+and near time `1` it is `e`. With no parameter, for `C^n` curves `a k : [0, 1] → N'` that meet at
+the seams and are the constant `e` from some `k` on, it gives that their infinite concatenation is
+`C^n` (`SymplecticGeometry.contMDiff_infiniteConcat`), by taking `N = [0, 1]` and restricting to
+the diagonal. The library derives from it the smoothness of the infinite concatenation of families
+of forms, `SymplecticGeometry.IsSmoothFamily.infiniteConcat`.
 -/
 
 public section
@@ -751,6 +754,23 @@ theorem ContMDiff.infiniteConcat {a : ℕ → unitInterval × N → N'} {e : N �
       continuous_snd.tendsto (1, y) |>.eventually hU] with q hq hqU
     rw [Set.mem_singleton_iff.1 (hq {e q.2} (fun k hk s ↦ hm k hk.le s q.2 hqU) rfl),
       Function.comp_apply, hm m le_rfl 0 q.2 hqU]
+
+open SymplecticGeometry in
+/-- **Smoothness of the infinite concatenation of curves.** Let `a k : [0, 1] → N'` be `C^n`
+curves, `n ≤ ∞`, each starting where the previous one ends, `a (k + 1) 0 = a k 1`, and constant
+at the point `e` from some index on. Then the infinite concatenation of the `a k` ending at `e`
+is `C^n`. -/
+theorem SymplecticGeometry.contMDiff_infiniteConcat {a : ℕ → unitInterval → N'} {e : N'}
+    (ha : ∀ k, ContMDiff (𝓡∂ 1) I' n (a k)) (hab : ∀ k, a (k + 1) 0 = a k 1)
+    (he : ∃ m, ∀ k ≥ m, ∀ t, a k t = e) (hn : n ≤ ∞) :
+    ContMDiff (𝓡∂ 1) I' n (infiniteConcat a e) := by
+  obtain ⟨m, hm⟩ := he
+  -- The curves as maps over the parameter space `[0, 1]`, restricted to the diagonal.
+  exact (ContMDiff.infiniteConcat (I := 𝓡∂ 1)
+    (a := fun k (q : unitInterval × unitInterval) ↦ a k q.1) (e := fun _ ↦ e)
+    (fun k ↦ (ha k).comp contMDiff_fst) (fun k _ ↦ hab k)
+    (fun _ ↦ ⟨Set.univ, Filter.univ_mem, m, fun k hk t _ _ ↦ hm k hk t⟩) hn).comp
+    (contMDiff_id.prodMk contMDiff_id)
 
 end InfiniteConcat
 
