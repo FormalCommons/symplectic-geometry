@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Algebra.BigOperators.Pairs
@@ -17,8 +15,6 @@ import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Weighted integration by parts for `(0,1)`-forms
