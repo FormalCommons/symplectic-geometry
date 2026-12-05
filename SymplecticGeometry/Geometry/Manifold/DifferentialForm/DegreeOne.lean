@@ -9,6 +9,8 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart
 import TauCeti.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -23,7 +25,10 @@ names the coefficient as `β_x(v)`.
 At a point `z` of the target of the preferred chart `φ = extChartAt 𝓘(ℝ, E) x`, the value of a
 one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
 coordinates in `b` of `V` read in the chart at `z`, times the value at `z` of the pullback of `w`
-by `φ.symm` on `b j` (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`).
+by `φ.symm` on `b j` (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`). It combines Tau Ceti's
+`TauCeti.RoughForm.apply_eq_inChartAt_mvfderiv`, which reads `w` in the chart, with
+`VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv`, which reads `V` there, and expands the
+coordinate field of `V` in `b`.
 
 Let `α` be a smooth one-form with values in a real normed space `F`, and `x ↦ (b x, V x)` a
 `C^n` map from a manifold into the tangent bundle, for some `n ≤ ∞`. Then `x ↦ α_{b x}(V x)`
@@ -88,44 +93,26 @@ theorem apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) N F 1)
       ∑ j, b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j •
         mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (Set.range 𝓘(ℝ, E)) w z
           ![b j] := by
-  set φ := extChartAt 𝓘(ℝ, E) x
-  set p := φ.symm z
-  set D := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (Set.range 𝓘(ℝ, E)) z
-  have hD : D = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm z := by
-    simp only [D, modelWithCornersSelf_coe, Set.range_id, mfderivWithin_univ]
-    congr
-  have hu : D (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) = V p := by
-    have hinv : D.IsInvertible := isInvertible_mfderivWithin_extChartAt_symm hz
-    rw [VectorField.mpullback, ← hD]
-    have hp : (chartAt E x).symm z = p := by
-      simp [p, φ]
-    rw [hp]
-    exact hinv.self_apply_inverse _
-  let ℓ : E →L[ℝ] F :=
-    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)).symm
-      (w p)).comp D
-  have hℓ (v : E) : ℓ v = w p ![D v] := by
-    conv_rhs => rw [← Equiv.apply_symm_apply
-      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)) (w p)]
-    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
-    -- `ℓ` is a composition of maps between tangent spaces of the model, which are `E`;
-    -- `ContinuousLinearMap.comp_apply` does not match through them.
-    rfl
-  have hW (v : E) :
-      mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
-    rw [hℓ, mpullbackWithin_apply]
-    congr 1
-    ext i
-    fin_cases i
-    -- The same: `![v] 0` and `![D v] 0` are `v` and `D v` in tangent spaces of the model.
-    rfl
-  have key : w p ![V p] =
-      ℓ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) :=
-    (congrArg (fun v ↦ w p ![v]) hu).symm.trans (hℓ _).symm
-  rw [key]
-  simp only [hW]
-  conv_lhs => rw [← b.sum_repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z)]
-  simp [map_sum, map_smul]
+  have hs : ⇑(extChartAt 𝓘(ℝ, E) x).symm = (chartAt E x).symm := by
+    rw [extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id]
+  set ℓ := (ContinuousAlternatingMap.ofSubsingleton ℝ E F (0 : Fin 1)).symm (w.inChartAt x z)
+  have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+      (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
+    refine (mpullbackWithin_apply _ _ w z _).trans ((inChartAt_apply w x z ![v]).symm.trans ?_)
+    rw [Matrix.vec_single_eq_const]
+    exact (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply ..).symm
+  rw [← hs, VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv V hz,
+    apply_eq_inChartAt_mvfderiv w ((extChartAt 𝓘(ℝ, E) x).map_target hz),
+    (extChartAt 𝓘(ℝ, E) x).right_inv hz]
+  simp only [hW, Matrix.cons_val_fin_one]
+  generalize mvfderiv 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x) ((extChartAt 𝓘(ℝ, E) x).symm z)
+    (V ((extChartAt 𝓘(ℝ, E) x).symm z)) = u
+  have hu : (w.inChartAt x z fun _ ↦ u) = ℓ u :=
+    (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply ..).symm
+  rw [hu]
+  conv_lhs => rw [← b.sum_repr u]
+  rw [map_sum]
+  simp only [map_smul]
 
 end Chart
 
