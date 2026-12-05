@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.UnitSlope
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
+import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.InnerProductSpace.NormPow
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -117,7 +118,8 @@ differential (`SymplecticGeometry.exists_modelChart`). Since `τ = 1` near `0`, 
 and `ι ∘ σ` have the same tangent image at `0`, so a complement `C` given for `ι` serves for
 the frame, and `dΦ 0` sends `0 × ℂᵐ` into `C`. None of `σ`, the frame and `Φ` depends on the
 open set `U ⊇ ι '' sphere 0 1` in which the change of `φ` is made, so the statement gives
-them first, bundled in `SymplecticGeometry.NormalFormChart`, and the rest for every such `U`,
+them first, bundled in `SymplecticGeometry.NormalFormChart` (which extends
+`SymplecticGeometry.RadialModelChart` by the frame), and the rest for every such `U`,
 bundled in `SymplecticGeometry.NormalFormLevel`, the case of
 `SymplecticGeometry.ModelLevelInterpolation` for `ι ∘ σ` and `Φ`. On the sphere, `φ` and
 `ψ = modelLevel k m ∘ Φ⁻¹` have the same 1-jet; by the chain rule through `Φ`
@@ -161,6 +163,9 @@ and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–El
 * `exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_const_add_modelHandle_comp_modelChart_symm`
   and `exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_modelChart_symm`:
   the same on an open set of `Φ.target` containing `Φ (ι₀ (sphere 0 1))`.
+* `SymplecticGeometry.RadialModelChart`: a radial reparametrization `σ` of a disc and a chart
+  `Φ` along `ι ∘ σ`, with `RadialModelChart.image_reparam_closedBall`: `σ` maps the closed
+  unit ball onto itself.
 * `SymplecticGeometry.NormalFormChart` and `SymplecticGeometry.NormalFormLevel`: the data of
   the normal form chosen before the open set `U` in which `φ` is changed, and that chosen for
   `U`.
@@ -789,40 +794,79 @@ variable {k : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 variable (E) in
-/-- **The chart of the normal form near the attaching sphere.** For `φ : M → ℝ` and a disc
-`ι : ℝᵏ → M`, a complex subspace `C` of `E`, an open set `O` of `M` and an order `N`, this
-bundles the data of `IsJOrthogonallyAttached.exists_normalForm` that does not depend on the open
-set in which `φ` is changed:
-* a radial reparametrization `reparam x = radialFactor x • x` of the disc, with
-  `radialFactor` smooth and positive, equal to `1` near `0` and on the unit sphere, and with
-  `0 < radialFactor x + d(radialFactor) x x`; it keeps the open unit ball, the radial derivative
-  of `φ` along `ι ∘ reparam` is `-2` on the sphere, and `ι ∘ reparam` is attached
-  J-orthogonally to `{φ ≤ 0}`;
-* a frame `frame x : ℂᵏ × ℂᵐ → T_(ι (reparam x)) M` along `ι ∘ reparam`, smooth in tangent
-  coordinates, invertible and complex linear, extending `d(ι ∘ reparam)` along the model disc,
-  and whose second factor lies in the kernel of `dφ` on the sphere;
-* a chart `chart` along `ι ∘ reparam` with target in `O`, with differential `frame x` at
-  `modelDisc k m x` and holomorphic to order `N` along the core, whose differential at `0`
-  sends `0 × ℂᵐ` into `C`, and such that `φ ∘ chart` has the derivative of `modelLevel k m` at
-  the points `modelDisc k m x` with `‖x‖ = 1`. -/
+/-- **A radially reparametrized disc with a model chart along it.** For `φ : M → ℝ`, a disc
+`ι : ℝᵏ → M`, a complex subspace `C` of `E` and an order `N`, this bundles
+* a radial reparametrization `reparam x = radialFactor x • x` of the disc, with `radialFactor`
+  smooth and positive, equal to `1` near `0` and on the unit sphere; it keeps the open unit
+  ball, and `ι ∘ reparam` is attached J-orthogonally to `{φ ≤ 0}`;
+* a chart `chart` with `chart (modelDisc k m x) = ι (reparam x)`, holomorphic to order `N` along
+  the core, whose differential at `0` sends `0 × ℂᵐ` into `C`, and such that `φ ∘ chart` has the
+  derivative of `modelLevel k m` at the points `modelDisc k m x` with `‖x‖ = 1`.
+
+`NormalFormChart` extends it, and the chart of
+`IsJOrthogonallyAttached.exists_modelSurround_implant` is its case `N = 8`. -/
 @[ext]
-structure NormalFormChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (Fin k) → M)
-    (C : Submodule ℂ E) (O : Set M) (N : ℕ) where
+structure RadialModelChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (Fin k) → M)
+    (C : Submodule ℂ E) (N : ℕ) where
   /-- The radial factor `τ` of the reparametrization `x ↦ τ x • x`. -/
   radialFactor : EuclideanSpace ℝ (Fin k) → ℝ
   contDiff_radialFactor : ContDiff ℝ ∞ radialFactor
   radialFactor_pos (x) : 0 < radialFactor x
   radialFactor_eventuallyEq_one : radialFactor =ᶠ[𝓝 0] 1
   radialFactor_eq_one (x) : ‖x‖ = 1 → radialFactor x = 1
-  radialFactor_add_fderiv_apply_self_pos (x) : 0 < radialFactor x + fderiv ℝ radialFactor x x
   /-- The radial reparametrization `σ` of the disc. -/
   reparam : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
     𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)
   reparam_apply (x) : reparam x = radialFactor x • x
   norm_reparam_lt_one_iff (x) : ‖reparam x‖ < 1 ↔ ‖x‖ < 1
+  isJOrthogonallyAttached : IsJOrthogonallyAttached E φ (ι ∘ reparam)
+  /-- The chart `Φ` along `ι ∘ σ`. -/
+  chart : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞
+  chart_modelDisc (x) : chart (modelDisc k m x) = (ι ∘ reparam) x
+  isHolomorphicToOrderAlongCore_chart : IsHolomorphicToOrderAlongCore N chart
+  mfderiv_chart_zero_zero_prod_mem (w) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) chart 0 (0, w) ∈ C
+  fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
+    fderiv ℝ (φ ∘ chart) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)
+
+namespace RadialModelChart
+
+variable {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M} {C : Submodule ℂ E} {N : ℕ}
+  (D : RadialModelChart E m φ ι C N)
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The radial reparametrization fixes every point of the unit sphere. -/
+theorem reparam_eq_self {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.reparam x = x := by
+  rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The radial reparametrization maps the closed unit ball onto itself. -/
+theorem image_reparam_closedBall : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
+  D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
+    fun _ hx ↦ D.reparam_eq_self (by simpa using hx)
+
+end RadialModelChart
+
+variable (E) in
+/-- **The chart of the normal form near the attaching sphere.** For `φ : M → ℝ` and a disc
+`ι : ℝᵏ → M`, a complex subspace `C` of `E`, an open set `O` of `M` and an order `N`, this
+bundles the data of `IsJOrthogonallyAttached.exists_normalForm` that does not depend on the open
+set in which `φ` is changed: a `RadialModelChart E m φ ι C N`, that is a radial
+reparametrization `reparam x = radialFactor x • x` of the disc and a chart `chart` along
+`ι ∘ reparam`, such that moreover
+* `0 < radialFactor x + d(radialFactor) x x`, and the radial derivative of `φ` along
+  `ι ∘ reparam` is `-2` on the sphere;
+* there is a frame `frame x : ℂᵏ × ℂᵐ → T_(ι (reparam x)) M` along `ι ∘ reparam`, smooth in
+  tangent coordinates, invertible and complex linear, extending `d(ι ∘ reparam)` along the model
+  disc, and whose second factor lies in the kernel of `dφ` on the sphere;
+* the chart has target in `O` and differential `frame x` at `modelDisc k m x`. -/
+@[ext]
+structure NormalFormChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (Fin k) → M)
+    (C : Submodule ℂ E) (O : Set M) (N : ℕ) extends RadialModelChart E m φ ι C N where
+  radialFactor_add_fderiv_apply_self_pos (x) : 0 < radialFactor x + fderiv ℝ radialFactor x x
   mvfderiv_mfderiv_apply_self_eq_neg_two (x) : ‖x‖ = 1 → mvfderiv 𝓘(ℝ, E) φ ((ι ∘ reparam) x)
     (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ reparam) x x) = -2
-  isJOrthogonallyAttached : IsJOrthogonallyAttached E φ (ι ∘ reparam)
   /-- The adapted frame `A` along `ι ∘ σ`. -/
   frame (x) : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) →L[ℝ]
     TangentSpace 𝓘(ℝ, E) ((ι ∘ reparam) x)
@@ -837,24 +881,9 @@ structure NormalFormChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (F
     mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ reparam) x
   mvfderiv_frame_zero_prod_eq_zero (x) : ‖x‖ = 1 →
     ∀ w, mvfderiv 𝓘(ℝ, E) φ ((ι ∘ reparam) x) (frame x (0, w)) = 0
-  /-- The chart `Φ` along `ι ∘ σ`. -/
-  chart : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-    𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞
   chart_target_subset : chart.target ⊆ O
-  chart_modelDisc (x) : chart (modelDisc k m x) = (ι ∘ reparam) x
   mfderiv_chart_modelDisc (x) : mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
     𝓘(ℝ, E) chart (modelDisc k m x) = frame x
-  isHolomorphicToOrderAlongCore_chart : IsHolomorphicToOrderAlongCore N chart
-  mfderiv_chart_zero_zero_prod_mem (w) :
-    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) chart 0 (0, w) ∈ C
-  fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
-    fderiv ℝ (φ ∘ chart) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)
-
-/-- The radial reparametrization of the normal form fixes every point of the unit sphere. -/
-theorem NormalFormChart.reparam_eq_self {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
-    {C : Submodule ℂ E} {O : Set M} {N : ℕ} (D : NormalFormChart E m φ ι C O N)
-    {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.reparam x = x := by
-  rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
 
 variable (E) in
 /-- **The model level interpolated into a function in an open set.** For `φ : M → ℝ`, a disc
@@ -890,7 +919,7 @@ structure ModelLevelInterpolation {m : ℕ} (φ : M → ℝ) (ι : EuclideanSpac
     IsManifoldStrictlyPlurisubharmonicAt E level x
   mvfderiv_level_ne_zero (x) : x ∈ outer → mvfderiv 𝓘(ℝ, E) level x ≠ 0
   isJOrthogonallyAttached_level : IsJOrthogonallyAttached E level ι
-  exists_norm_fderiv_comp_chart_sub_le (p) : p ∈ Φ.source → ∃ t ∈ Icc (0 : ℝ) 1,
+  exists_norm_fderiv_level_comp_chart_sub_le (p) : p ∈ Φ.source → ∃ t ∈ Icc (0 : ℝ) 1,
     ‖fderiv ℝ (level ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
       t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖
 
@@ -963,7 +992,8 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
               isManifoldStrictlyPlurisubharmonicAt_level := ?_
               mvfderiv_level_ne_zero _ hx := hx.elim
               isJOrthogonallyAttached_level := h
-              exists_norm_fderiv_comp_chart_sub_le p _ := ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩ }⟩
+              exists_norm_fderiv_level_comp_chart_sub_le p _ :=
+                ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩ }⟩
     · rintro x (hx | hx)
       exacts [hx.elim, hφs x hx]
     · simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
@@ -1038,7 +1068,7 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
             isManifoldStrictlyPlurisubharmonicAt_level := ?_
             mvfderiv_level_ne_zero := hθc
             isJOrthogonallyAttached_level := ?_
-            exists_norm_fderiv_comp_chart_sub_le p hp := ?_ }⟩
+            exists_norm_fderiv_level_comp_chart_sub_le p hp := ?_ }⟩
   · by_cases hx : x ∈ V₁
     · exact hθ.contMDiffAt (hV₁.mem_nhds hx)
     · exact (hφ x).congr_of_eventuallyEq (hθφ x fun hxW ↦ hx (hWUO hxW).1.2)

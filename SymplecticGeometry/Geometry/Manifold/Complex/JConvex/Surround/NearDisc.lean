@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
@@ -196,7 +195,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   obtain ⟨D, hU'⟩ := hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
   refine ⟨m, hdim, L, D.radialFactor, D.reparam, D.chart, D.contDiff_radialFactor,
     D.radialFactor_pos, D.radialFactor_eventuallyEq_one, D.reparam_apply,
-    D.norm_reparam_lt_one_iff, D.reparam_eq_self, D.chart_modelDisc,
+    D.norm_reparam_lt_one_iff, fun _ ↦ D.reparam_eq_self, D.chart_modelDisc,
     D.isHolomorphicToOrderAlongCore_chart, D.mfderiv_chart_zero_zero_prod_mem,
     D.fderiv_comp_chart_modelDisc, fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   have hLsph : (ι ∘ L) '' sphere 0 1 = ι '' sphere 0 1 := by
@@ -236,9 +235,6 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     fun p hp ↦ ⟨(hp.1.trans_le (min_le_left _ _)).le, hp.2.le⟩
   have hO'src : O' ⊆ D.chart.source := fun p hp ↦ I.outerWidth_handle_subset_source
     ⟨(hO'H hp).1.trans (by nlinarith [hγ.1, hγ'.1]), (hO'H hp).2.trans (by nlinarith [hγ.1, hγ'.1])⟩
-  have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
-    D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere
-      (by simpa using D.norm_reparam_lt_one_iff) fun x hx ↦ D.reparam_eq_self x (by simpa using hx)
   refine ⟨D.chart '' O', D.chart.toOpenPartialHomeomorph.isOpen_image_of_subset_source hO' hO'src,
     ?_, image_subset_iff.2 fun p hp ↦ D.chart.map_source (hO'src hp),
     fun y ↦ I.convexReparam (1 + e y), I.contDiff_convexReparam.comp (contDiff_const.add he),
@@ -253,9 +249,9 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     I.exists_norm_fderiv_handleLevel_comp_chart_sub_le, I.exists_join_eventuallyEq⟩
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨z, hz, hzx⟩ : L.symm x ∈ D.reparam '' closedBall 0 1 := by
-      rw [hσcb]
+      rw [D.image_reparam_closedBall]
       simpa using hx
-    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, hzx]; simp⟩
+    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, Function.comp_apply, hzx]; simp⟩
     have hz1 : ‖z‖ ≤ 1 := by simpa using hz
     simp only [O', mem_ofPred_eq, shape_modelDisc]
     exact ⟨lt_min (pow_pos hγ.1 2) ht₀, by nlinarith [norm_nonneg z, hγ.1]⟩
