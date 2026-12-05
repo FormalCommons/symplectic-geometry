@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.DifferentialForm.Gradient
 
 /-!
@@ -18,9 +18,11 @@ and `K ⊆ s` a compact set, star-convex about the same point. A closed form `ω
 on `s` that vanishes on `K` has a primitive near `K` that is defined and smooth on all of `E` and
 vanishes on `K` (`StarConvex.exists_contDiff_eqOn_zero_eventually_extDeriv_eq`).
 
-The primitive is Tau Ceti's Poincaré homotopy operator `TauCeti.poincareHomotopy x₀ ω`, multiplied
-by a smooth cutoff that is `1` near `K` and supported in `s`. It vanishes on `K` because every
-segment from `x₀` to a point of `K` lies in `K`, where `ω` vanishes.
+The primitive agrees near `K` with Tau Ceti's Poincaré homotopy operator
+`TauCeti.poincareHomotopy x₀ ω`, of which it is a smooth extension to `E`, given by Tau Ceti's
+`ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`. The homotopy operator vanishes on `K`
+because every segment from `x₀` to a point of `K` lies in `K`, where `ω` vanishes, and the
+extension vanishes wherever the homotopy operator does.
 
 In degree one, a closed `C^r` one-form `w` on `s`, with `1 ≤ r`, is the differential of a
 function `θ` that is `C^(r+1)` on `s`: `fderiv ℝ θ x (v 0) = w x v`
@@ -78,16 +80,12 @@ theorem exists_contDiff_eqOn_zero_eventually_extDeriv_eq {x₀ : E} {s K : Set E
   have hβK : EqOn β 0 K := fun x hx ↦ by
     rw [hβ, TauCeti.poincareHomotopy_congr (ω₂ := 0) fun y hy ↦ hωK (hKx₀.segment_subset hx hy),
       TauCeti.poincareHomotopy_zero, Pi.zero_apply]
-  obtain ⟨χ, hχ, -, hχK, -, hχs⟩ := hK.exists_contDiff_cutoff hso hKs
-  refine ⟨fun x ↦ χ x • β x,
-    (hs.contDiffOn_poincareHomotopy hso hω).contDiff_smul_of_tsupport_subset hso
-      (hχ.of_le (by exact_mod_cast le_top)).contDiffOn hχs,
-    fun x hx ↦ by simp [hβK hx], eventually_nhdsSet_iff_forall.2 fun x hx ↦ ?_⟩
-  filter_upwards [isOpen_interior.mem_nhds (hχK hx), hso.mem_nhds (hKs hx)] with y hy hys
-  have hαβ : (fun x ↦ χ x • β x) =ᶠ[𝓝 y] β := by
-    filter_upwards [isOpen_interior.mem_nhds hy] with z hz
-    rw [interior_subset hz, one_smul]
-  rw [hαβ.extDeriv_eq,
+  obtain ⟨α, hα, -, -, hαβ, hαe⟩ :=
+    (hs.contDiffOn_poincareHomotopy hso hω).exists_contDiff_eventuallyEq_on_isCompact hK hso hKs
+  refine ⟨α, hα, fun x hx ↦ Function.notMem_support.1 fun h ↦ hαβ h (hβK hx),
+    eventually_nhdsSet_iff_forall.2 fun x hx ↦ ?_⟩
+  filter_upwards [(hαe x hx).eventually_nhds, hso.mem_nhds (hKs hx)] with y hy hys
+  rw [EventuallyEq.extDeriv_eq hy,
     hs.extDeriv_poincareHomotopy hso (hω.of_le (by exact_mod_cast hr)) hclosed hys]
 
 end StarConvex
