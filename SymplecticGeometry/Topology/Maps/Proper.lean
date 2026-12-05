@@ -32,6 +32,9 @@ It follows that a continuous function into a linear order that lies above a prop
 bounded below is proper (`IsProperMap.of_le`), and so is its composition with a continuous map
 that tends to infinity at infinity (`IsProperMap.comp_of_tendsto_atTop`); and that a proper map
 bounded below on a nonempty space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
+The pointwise minimum of two proper maps into a linear order is proper (`IsProperMap.min`), with
+no bound below and no compact intervals needed: where the minimum lies in a compact set `K`, one
+of the two maps does.
 
 ## Closed images of half-lines
 
@@ -68,6 +71,20 @@ theorem IsProperMap.congr_cocompact [T2Space α] {f g : X → α} (hf : IsProper
   · have hc : Kᶜ ∈ 𝒰 := Ultrafilter.compl_mem_iff_notMem.2 hKU
     obtain ⟨x, -, hx⟩ := hf.2 (hy.congr' (Filter.eventually_of_mem hc fun z hz ↦ hKs hz))
     exact ⟨x, tendsto_nhds_unique ((hg.tendsto x).comp hx) hy, hx⟩
+
+/-- The pointwise minimum of two proper maps into a linear order with a closed order topology is
+proper. -/
+theorem IsProperMap.min [LinearOrder α] [OrderClosedTopology α] [CompactlyCoherentSpace α]
+    {f g : X → α} (hf : IsProperMap f) (hg : IsProperMap g) :
+    IsProperMap fun x ↦ min (f x) (g x) := by
+  -- Inside this proof `min` names this theorem, so the function is written with `Min.min`.
+  have hc : Continuous fun x ↦ Min.min (f x) (g x) := hf.continuous.min hg.continuous
+  refine isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K hK ↦ ?_⟩
+  refine ((hf.isCompact_preimage hK).union (hg.isCompact_preimage hK))
+    |>.of_isClosed_subset (hK.isClosed.preimage hc) fun x hx ↦ ?_
+  rcases min_choice (f x) (g x) with he | he
+  · exact Or.inl (by simpa [mem_preimage, he] using hx)
+  · exact Or.inr (by simpa [mem_preimage, he] using hx)
 
 section Preorder
 
