@@ -384,8 +384,8 @@ theorem collarField_eq_iff {x : M}
     {y : TangentSpace I x} :
     collarField Λ f χ C t x = y ↔ ∀ w, (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x ![y, w] =
       (collarForm Λ f χ C t).val x ![w] := by
-  rw [collarField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx]
-  simp only [SmoothBundleForm.eval₂_apply, SmoothForm.degreeOneEquiv_apply_apply_vec]
+  rw [collarField_def, SmoothForm.liouvilleField_eq_iff hx]
+  simp only [SmoothBundleForm.eval₂_apply]
 
 /-- Write `λ s` and `μ s` for the slices of `Λ` and of its time derivative at `s`, and `Y s`,
 `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and cut-off `1`.
