@@ -37,7 +37,7 @@ and since the section `∂̄η` is continuous on `Ω`, hence measurable there.
 
 ## Main results
 
-* `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarFunction`: under the bound above, `u ∂̄η` is a
+* `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarRoughForm`: under the bound above, `u ∂̄η` is a
   square-integrable `(0,1)`-form for the weight `ψ₂` whenever `u` is square integrable for `ψ₁`.
 * `SymplecticGeometry.mem_domain_weakDbar_of_ae_eq_mul`: the class of `η u` is in the domain of
   `T` when `u` is.
@@ -78,7 +78,7 @@ weights almost everywhere measurable on `Ω`, and `η : M → ℂ` smooth on `Ω
 `|∂̄η|² e^{-ψ₂} ≤ C e^{-ψ₁}` on `Ω` for the Hermitian Gram norm. Then for every `u` square
 integrable for the weight `ψ₁`, the `1`-form `u ∂̄η` is the representative of a square-integrable
 `(0,1)`-form for the weight `ψ₂`. -/
-theorem exists_ofType_ae_eq_smul_dbarFunction (hΩ : IsOpen Ω)
+theorem exists_ofType_ae_eq_smul_dbarRoughForm (hΩ : IsOpen Ω)
     (hψ₁ : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {C : ℝ}
@@ -185,7 +185,7 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
     rw [hx, map_smul]
     exact hfx.smul (η x)
   -- The class of the error term `u ∂̄η`, and the sum.
-  obtain ⟨F, hF⟩ := exists_ofType_ae_eq_smul_dbarFunction hΩ hψ₁ hψ₂ hη hC u
+  obtain ⟨F, hF⟩ := exists_ofType_ae_eq_smul_dbarRoughForm hΩ hψ₁ hψ₂ hη hC u
   have hG : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
       (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
           ((⟨_, hmem₁⟩ + F : ComplexL2Form.ofType J 0 1 _).val x) =
