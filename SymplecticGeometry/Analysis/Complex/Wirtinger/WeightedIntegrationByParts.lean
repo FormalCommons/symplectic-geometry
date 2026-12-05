@@ -32,21 +32,22 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
 
 ## Main results
 
-* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg`: weighted integration by parts,
-  `∫ δₑu * conj w * e^{-φ} = -∫ u * conj (∂̄ₑw) * e^{-φ}`. It applies
-  `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg` to `e^{-φ} u`, with the chain rule
-  `TauCeti.wirtingerDeriv_cexp_apply`.
-* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`: the same along a `C¹`
-  vector field `X`, `∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_X w) + div X * conj w) * e^{-φ}`,
+* `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg`:
+  weighted integration by parts, `∫ δₑu * conj w * e^{-φ} = -∫ u * conj (∂̄ₑw) * e^{-φ}`.
+  It applies `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg` to `e^{-φ} u`,
+  with the chain rule `TauCeti.wirtingerDeriv_cexp_apply`.
+* `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`:
+  the same along a `C¹` vector field `X`,
+  `∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_X w) + div X * conj w) * e^{-φ}`,
   where `div X` is the complex trace of `∂X`. In a basis `b`, `X = ∑ₖ Xₖ • b k`; the previous
   result in the direction `b k`, applied to `u` and `conj Xₖ * w`, gives the `k`-th term, and
   `TauCeti.trace_wirtingerDeriv_eq_sum` sums the terms `∂_{b k} Xₖ` to `div X`.
-* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`: the same
-  identity when `φ`, `X`, `u`, `w` are only `C¹` on an open set `D` containing the compact
-  support of `u`. A smooth cutoff `χ` (Tau Ceti's `IsCompact.exists_contDiff_cutoff`), equal to
-  `1` near `tsupport u` and supported in `D`, turns `φ`, `X`, `w` into `C¹` data on `V`
+* `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`:
+  the same identity when `φ`, `X`, `u`, `w` are only `C¹` on an open set `D` containing the
+  compact support of `u`. A smooth cutoff `χ` (Tau Ceti's `IsCompact.exists_contDiff_cutoff`),
+  equal to `1` near `tsupport u` and supported in `D`, turns `φ`, `X`, `w` into `C¹` data on `V`
   (`ContDiffOn.contDiff_smul_of_tsupport_subset`) whose integrands agree with the old ones.
-* `TauCeti.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
+* `wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
   the commutator of `δ` and `∂̄` along two vector fields `X`, `Y` differentiable at `z`,
   `δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` with `L = TauCeti.leviForm φ z`,
   `V₁ = ∂̄Y(z) (X z)` and `V₂ = ∂̄X(z) (Y z)`; the two extra terms come from differentiating the
@@ -54,22 +55,22 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   and the derivatives of `φ` enter them only through `δ`. The rest is the identity
   `L(e, v) = ∂ᵥ ∂̄ₑ φ` (Tau Ceti's `TauCeti.conjWirtingerDeriv_wirtingerDeriv_eq_leviForm`) and
   `TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`.
-* `TauCeti.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul`: its case of
-  constant fields, `δᵥ (∂̄ₑ w) - ∂̄ₑ (δᵥ w) = L(e, v) w`.
-* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`: for a `C¹`
-  field `X`, a `C²` field `Y` and functions `u`, `w`, the first compactly supported,
+* `SymplecticGeometry.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul`:
+  its case of constant fields, `δᵥ (∂̄ₑ w) - ∂̄ₑ (δᵥ w) = L(e, v) w`.
+* `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`:
+  for a `C¹` field `X`, a `C²` field `Y` and functions `u`, `w`, the first compactly supported,
   `∫ δ_X u * conj (δ_Y w) * e^{-φ}` equals
   `∫ (conj L(X, Y) * u * conj w + ∂̄_Y u * conj (∂̄_X w)) * e^{-φ}` plus the integral against
   `e^{-φ}` of `SymplecticGeometry.weightedPairingRemainder`, lower-order terms whose
   coefficients are holomorphic divergences of `X`, `Y` and `V₁ = ∂̄_X Y`. Integrate by parts
   along `X`, apply the commutator along vector fields, then integrate by parts along `Y` to move
   `δ_Y` off `∂̄_X w` and along `V₁` to move `δ_{V₁}` off `w`.
-* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: its case of
-  constant fields `e`, `v`, where the lower-order terms vanish,
+* `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`:
+  its case of constant fields `e`, `v`, where the lower-order terms vanish,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`.
-* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`: for a family `X = (X j)` of
-  `C²` vector fields indexed by a finite linear order and `C²` compactly supported functions
-  `fⱼ`, with `δⱼ`, `∂̄ⱼ` taken along `X j`,
+* `SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`:
+  for a family `X = (X j)` of `C²` vector fields indexed by a finite linear order and `C²`
+  compactly supported functions `fⱼ`, with `δⱼ`, `∂̄ⱼ` taken along `X j`,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}` equals
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} + Re ∑ⱼₖ Rⱼₖ`, with `ξ = ∑ⱼ fⱼ • X j` and `Rⱼₖ` the
   lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`, the
@@ -78,8 +79,9 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   pairing identity to each pair `(j, k)` and sum; the sum over the pairs `j < k` comes from
   `Finset.sum_sum_lt_sub_swap_mul_star_sub_swap`, and the Levi term from
   `TauCeti.ofReal_re_leviForm_sum_smul_sum_smul`.
-* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: its case of constant fields, given
-  by a family of vectors `b`, such as a basis, where every `Rⱼₖ` vanishes,
+* `SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`:
+  its case of constant fields, given by a family of vectors `b`, such as a basis,
+  where every `Rⱼₖ` vanishes,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
   with `ξ = ∑ⱼ fⱼ • b j`.
 * `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`: for
@@ -102,7 +104,9 @@ public section
 
 open Complex ComplexConjugate MeasureTheory
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
@@ -171,14 +175,6 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
 
 end Commutator
 
-end TauCeti
-
-namespace SymplecticGeometry
-
-open TauCeti
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-
 section Remainder
 
 /-- **The lower-order integrand of the weighted pairing along vector fields.** For a real weight
@@ -188,7 +184,7 @@ This is the function
 `conj (div Y) u conj (∂̄_X w) + u conj (∂̄_{V₂} w) + ∂̄_{V₁} u conj w + conj (div V₁) u conj w
   - div X u conj (δ_Y w)`,
 whose integral against `e^{-φ} μ` is the lower-order term of
-`TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`. -/
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add`. -/
 noncomputable def weightedPairingRemainder (φ : V → ℝ) (X Y : V → V) (u w : V → ℂ) (z : V) :
     ℂ :=
   conj (LinearMap.trace ℂ V (wirtingerDeriv Y z)) * u z * conj (conjWirtingerDeriv w z (X z)) +
@@ -248,14 +244,6 @@ theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u 
 
 end Remainder
 
-end SymplecticGeometry
-
-namespace TauCeti
-
-open SymplecticGeometry
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-
 section IntegrationByParts
 
 variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
@@ -302,7 +290,7 @@ Write `δ_X u = ∂_{X} u - (∂_{X} φ) u` for the twisted derivative along `X`
 `∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_{X} w) + (div X) * conj w) * e^{-φ}`, where
 `∂̄_{X} w (z) = ∂̄w(z) (X z)` and `div X (z)` is the complex trace of `∂X(z)`, the holomorphic
 divergence of `X`. For constant `X` this is
-`TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg`. -/
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg`. -/
 theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul {u w : V → ℂ}
     {φ : V → ℝ} {X : V → V} (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hu : ContDiff ℝ 1 u)
     (hw : ContDiff ℝ 1 w) (h : HasCompactSupport u ∨ HasCompactSupport w) :
@@ -384,7 +372,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul {u w : V �
 /-- **Weighted integration by parts along a vector field, for data that is `C¹` on an open
 set.** Let `D ⊆ V` be open, let the weight `φ`, the vector field `X` and the functions `u`, `w`
 be of class `C¹` on `D`, and let `u` have compact support contained in `D`. Then, with the
-notation of `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`,
+notation of `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`,
 `∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_{X} w) + (div X) * conj w) * e^{-φ}`, both
 integrals taken over all of `V`. Nothing is assumed of `φ`, `X`, `w` off `D`: both integrands
 vanish off `tsupport u`. -/
@@ -448,7 +436,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDif
 where `L(X, Y)` is `leviForm φ z (X z) (Y z)`. The coefficients of the second integral involve
 the first derivatives of `X`, `Y` and `V₁`, but no derivative of `φ` other than through `δ_Y`.
 For constant fields each of its terms vanishes, which leaves
-`TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`. -/
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`. -/
 theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {u w : V → ℂ}
     {φ : V → ℝ} {X Y : V → V} (hφ : ContDiff ℝ 2 φ) (hX : ContDiff ℝ 1 X) (hY : ContDiff ℝ 2 Y)
     (hu : ContDiff ℝ 1 u) (huc : HasCompactSupport u) (hw : ContDiff ℝ 2 w) :
@@ -600,11 +588,11 @@ functions. Write `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` for the twisted deri
   + Re ∑ⱼₖ Rⱼₖ`,
 where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z`, and `Rⱼₖ = ∫ rⱼₖ e^{-φ}` is the
 lower-order term of
-`TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
 `u = fⱼ`, `w = fₖ` and the fields `X j`, `X k`, with integrand
 `rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`.
 For constant fields every `Rⱼₖ` vanishes, which gives
-`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`. -/
+`SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`. -/
 theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintype ι]
     [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {φ : V → ℝ}
     (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ} (hf : ∀ j, ContDiff ℝ 2 (f j))
@@ -715,7 +703,7 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
 `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
 where `L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • b j`. For a basis `b`, `f` is a `(0,1)`-form with
 coefficients `fⱼ` and `ξ` the vector with coordinates `fⱼ(z)`. This is the case of constant
-fields of `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. -/
+fields of `SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. -/
 theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι] [LinearOrder ι]
     (b : ι → V) {φ : V → ℝ} (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ}
     (hf : ∀ j, ContDiff ℝ 2 (f j)) (hfc : ∀ j, HasCompactSupport (f j)) :
@@ -731,14 +719,6 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
 
 end IntegrationByParts
 
-end TauCeti
-
-namespace SymplecticGeometry
-
-open TauCeti
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-
 section LowerOrder
 
 variable [FiniteDimensional ℂ V]
@@ -750,8 +730,9 @@ are linearly independent, so form a basis of `V`. With `div Z` the complex trace
 `∂̄ₖ u = ∂̄u(·) (X k ·)` and `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u`, let
 `rⱼₖ(z) = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k) z`, the
 integrand, without the factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
-`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. Then there is `C ≥ 0`, depending
-only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
+`SymplecticGeometry.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`.
+Then there is `C ≥ 0`, depending only on `X` and `K`, such that for every weight `φ`,
+all functions `fⱼ` and every `z ∈ K`,
 `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C (∑ⱼ ‖fⱼ z‖) (∑ⱼ ‖fⱼ z‖ + ‖∑ⱼ δⱼ fⱼ z‖ + ∑ⱼₖ ‖∂̄ₖ fⱼ z‖)`.
 No regularity of `φ` or of the `fⱼ` is assumed: at `z` the terms are algebraic in the values
 there of `fⱼ`, `∂̄fⱼ` and `δₖ fₖ`. -/
