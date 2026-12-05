@@ -581,9 +581,9 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
   have hpt (x : M) : complexAlternatingFormInner (TangentSpace I x) 1
       ((J.delBar (SmoothForm.ofFunction u)).val x) (f.val x) =
         conj (mvfderiv I u x (A x) + Complex.I * mvfderiv I u x (B x)) := by
-    rw [complexAlternatingFormInner_delBar, SmoothForm.ofFunction_apply_zero,
-      dbarAdjointFieldRe_apply, dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply,
-      SmoothForm.sharp_mapCoeff_apply]
+    rw [← ofSubsingleton_dbarFunction_eq_delBar]
+    simp only [SmoothForm.ofFunction_apply_zero]
+    exact J.complexAlternatingFormInner_dbarFunction_eq_conj u f x
   have hdA := integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w A hA
   have hdB := (integrable_mvfderiv_complex_mul_of_hasCompactSupport_field u w B hB).const_mul
     Complex.I
