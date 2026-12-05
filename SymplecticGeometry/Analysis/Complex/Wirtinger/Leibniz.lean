@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Wirtinger.Weak
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
@@ -26,6 +27,19 @@ The proof follows that of Tau Ceti's `TauCeti.HasWeakLineDerivOn.contDiffOn_smul
 (`TauCeti/Analysis/Sobolev/Leibniz.lean`): the product of a test function and a factor smooth on
 `Ω` is a test function. Since the tests of `TauCeti.HasWeakConjWirtingerDerivOn` are real, the
 rule is first proved for a real factor and then applied to the real and imaginary parts of `c`.
+
+The same rule, tested against one function on an open set `D` of a finite-dimensional complex
+vector space, is an identity of integrals:
+
+* `MeasureTheory.LocallyIntegrableOn.integral_mul_conjWirtingerDeriv_mul`:
+  `∫_D w ∂̄_v(r θ) = ∫_D r w ∂̄_v θ + ∫_D w (∂̄_v r) θ` for `w` locally integrable on `D`, `r` of
+  class `C¹` on `D` and `θ` of class `C¹` with compact support in `D`;
+* `MeasureTheory.LocallyIntegrableOn.integrable_mul_conjWirtingerDeriv_mul`: the last integrand
+  is integrable on `D`.
+
+With Tau Ceti's `ContinuousLinearMap.contDiff_of_tsupport_subset_right`, which makes `r θ` a test
+function with compact support in `D` when `r` is smooth on `D`, they give the Leibniz rule for
+weak equations stated in charts.
 -/
 
 public section
@@ -126,5 +140,45 @@ theorem HasWeakConjWirtingerDerivOn.contDiffOn_smul (h : HasWeakConjWirtingerDer
     module
 
 end TauCeti
+
+namespace MeasureTheory.LocallyIntegrableOn
+
+open TauCeti
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+  [MeasurableSpace V] [OpensMeasurableSpace V] {ν : Measure V} {D : Set V} {w r θ : V → ℂ}
+
+/-- A function locally integrable on an open set `D`, times `(∂̄_v r) θ` for `r` of class `C¹` on
+`D` and `θ` continuous with compact support in `D`, is integrable on `D`. -/
+theorem integrable_mul_conjWirtingerDeriv_mul (hw : LocallyIntegrableOn w D ν) (hD : IsOpen D)
+    (hr : ContDiffOn ℝ 1 r D) (hθ : Continuous θ) (hθc : HasCompactSupport θ)
+    (hθD : tsupport θ ⊆ D) (v : V) :
+    Integrable (fun y ↦ w y * (conjWirtingerDeriv r y v * θ y)) (ν.restrict D) := by
+  have hsupp : tsupport (fun y ↦ conjWirtingerDeriv r y v * θ y) ⊆ D :=
+    (tsupport_mul_subset_right ..).trans hθD
+  exact (hw.integrable_smul_right_of_hasCompactSupport
+    (((hr.conjWirtingerDeriv_apply_of_isOpen (m := 0) hD (by simp) v).continuousOn.mul
+      hθ.continuousOn).mono hsupp) hθc.mul_left hsupp).restrict
+
+/-- **The Leibniz rule tested against a function.** On an open set `D`, for `w` locally integrable
+on `D`, `r` of class `C¹` on `D` and `θ` of class `C¹` with compact support in `D`,
+`∫_D w ∂̄_v(r θ) = ∫_D r w ∂̄_v θ + ∫_D w (∂̄_v r) θ`. -/
+theorem integral_mul_conjWirtingerDeriv_mul [LocallyCompactSpace V]
+    (hw : LocallyIntegrableOn w D ν) (hD : IsOpen D)
+    (hr : ContDiffOn ℝ 1 r D) (hθ : ContDiff ℝ 1 θ) (hθc : HasCompactSupport θ)
+    (hθD : tsupport θ ⊆ D) (v : V) :
+    ∫ y in D, w y * conjWirtingerDeriv (fun y ↦ r y * θ y) y v ∂ν =
+      ∫ y in D, r y * w y * conjWirtingerDeriv θ y v ∂ν +
+        ∫ y in D, w y * (conjWirtingerDeriv r y v * θ y) ∂ν := by
+  rw [← integral_add ((hw.continuousOn_mul hr.continuousOn hD.isLocallyClosed)
+    |>.integrable_mul_conjWirtingerDeriv hθ hθc hθD v)
+    (hw.integrable_mul_conjWirtingerDeriv_mul hD hr hθ.continuous hθc hθD v)]
+  refine setIntegral_congr_fun hD.measurableSet fun y hy ↦ ?_
+  rw [conjWirtingerDeriv_fun_mul ((hr.contDiffAt (hD.mem_nhds hy)).differentiableAt one_ne_zero)
+    (hθ.differentiable one_ne_zero y)]
+  simp only [add_apply, smul_apply, smul_eq_mul]
+  ring
+
+end MeasureTheory.LocallyIntegrableOn
 
 end
