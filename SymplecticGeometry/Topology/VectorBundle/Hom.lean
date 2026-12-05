@@ -27,9 +27,10 @@ are continuous at `x₀` by `ContinuousAt.clm_bundle_apply` and the continuity o
 
 When `E₁` is moreover a continuous real Riemannian bundle, the operator norm of a continuous
 section of the hom bundle is bounded on every compact subset of the base. The vectors that the
-section sends into the open unit ball form an open neighbourhood of the zero section, and over a
-compact set such a neighbourhood contains all vectors of norm at most some `r > 0`, by Tau Ceti's
-`IsCompact.exists_pos_forall_norm_le_subset_bundle`; the operator norm is then at most `1 / r`.
+section sends into the open unit ball make up an open set that meets each fibre in a set
+containing `0`. Over a compact set, such an open set contains every vector of norm at most some
+`r > 0`, by Tau Ceti's `IsCompact.exists_pos_forall_norm_le_subset_bundle`; the operator norm
+is then at most `1 / r`.
 
 ## Main results
 
@@ -127,8 +128,8 @@ theorem IsCompact.exists_forall_norm_le_bundle {K : Set B} (hK : IsCompact K)
     (hϕ : Continuous fun x ↦ TotalSpace.mk' (F₁ →L[ℝ] F₂)
       (E := fun y ↦ E₁ y →L[ℝ] E₂ y) x (ϕ x)) :
     ∃ C, 0 ≤ C ∧ ∀ x ∈ K, ‖ϕ x‖ ≤ C := by
-  -- The vectors that `ϕ` sends into the open unit ball form an open neighbourhood of the zero
-  -- section, which contains the vectors of norm at most some `r > 0` over `K`.
+  -- The vectors that `ϕ` sends into the open unit ball make up an open set containing the zero
+  -- vector of each fibre; over `K` it contains the vectors of norm at most some `r > 0`.
   have hcont : Continuous fun p : TotalSpace F₁ E₁ ↦ ‖ϕ p.proj p.snd‖ :=
     ((hϕ.comp (FiberBundle.continuous_proj F₁ E₁)).clm_bundle_apply
       (continuous_id.congr fun p ↦ (TotalSpace.eta p).symm)).norm_bundle_of_continuousFiberNorm
