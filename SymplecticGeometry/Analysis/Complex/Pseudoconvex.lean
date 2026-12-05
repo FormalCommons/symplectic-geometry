@@ -19,12 +19,6 @@ near `x`, and so does strict plurisubharmonicity:
 * `TauCeti.IsStronglyPseudoconvexAt.eventually`,
 * `TauCeti.IsStrictlyPlurisubharmonicAt.eventually`.
 
-Near a point where `f` is `C²` and strictly plurisubharmonic, the real part of its Levi form is
-at least `c * ‖v‖ ^ 2` for a single `c > 0`
-(`TauCeti.IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm`); this
-is the bound on a compact set below, on `{x}`, together with Tau Ceti's
-`TauCeti.abs_re_leviForm_apply_self_sub_le`.
-
 Both survive adding `t • g` for a function `g` that is `C²` at `x`, at all `(t, y)` near `(0, x)`,
 since the second derivative of `f + t • g` is jointly continuous there:
 
@@ -42,6 +36,12 @@ Since the first two derivatives of `f` are bounded on that set, the Levi form is
 `c * max ‖D²f z‖ ‖Df z‖ * ‖v‖ ^ 2` there:
 
 * `IsCompact.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt`.
+
+Near a point where `f` is `C²` and strictly plurisubharmonic, the real part of its Levi form is
+at least `c * ‖v‖ ^ 2` for a single `c > 0`
+(`TauCeti.IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm`); this
+is the bound on a compact set above, on `{x}`, together with Tau Ceti's
+`TauCeti.abs_re_leviForm_apply_self_sub_le`.
 
 Adding a constant to `f` does not change whether it is strictly plurisubharmonic, in any dimension
 (`TauCeti.isStrictlyPlurisubharmonicAt_const_add_iff`).
@@ -154,10 +154,9 @@ theorem IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_lev
     |>.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt
       (fun _ hz ↦ (Set.mem_singleton_iff.1 hz) ▸ hf) fun _ hz ↦ (Set.mem_singleton_iff.1 hz) ▸ h
   refine ⟨c / 2, half_pos hc, ?_⟩
-  -- `by exact` lets the topology of the space of bilinear maps unify with its normed one.
   filter_upwards [(tendsto_iff_norm_sub_tendsto_zero (f := fderiv ℝ (fderiv ℝ f))
     (b := fderiv ℝ (fderiv ℝ f) x) (a := 𝓝 x)).1
-      (by exact (hf.continuousAt_fderiv_fderiv le_rfl).tendsto) |>.eventually
+      (hf.continuousAt_fderiv_fderiv le_rfl).tendsto |>.eventually
       (gt_mem_nhds hc)] with y hy v
   have h₁ := (abs_le.1 (abs_re_leviForm_apply_self_sub_le f f x y v)).1
   have h₂ : ‖fderiv ℝ (fderiv ℝ f) y - fderiv ℝ (fderiv ℝ f) x‖ * ‖v‖ ^ 2 ≤ c * ‖v‖ ^ 2 := by
