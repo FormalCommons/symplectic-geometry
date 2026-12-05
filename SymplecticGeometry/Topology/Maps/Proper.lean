@@ -12,6 +12,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 
@@ -28,12 +29,19 @@ sublevel sets `f ⁻¹' Iic c` once its range is bounded below
 (`IsProperMap.isCompact_preimage_Iic`): such a sublevel set is the preimage of a closed interval.
 This is the step that makes a proper function bounded below an exhaustion function, as in Tau
 Ceti's `TauCeti.IsMorse.finite_criticalPoints_inter_preimage_Iic`, from whose proof it is taken.
-It follows that a continuous function into a linear order that lies above a proper function
-bounded below is proper (`IsProperMap.of_le`), and so is its composition with a continuous map
-that tends to infinity at infinity (`IsProperMap.comp_of_tendsto_atTop`), or, on the sublevel
-set `f ⁻¹' Iio c`, with a map continuous on `Iio c` that tends to infinity at `c` from the left
-(`IsProperMap.comp_of_tendsto_nhdsLT`); and that a proper map
-bounded below on a nonempty space attains its minimum (`IsProperMap.exists_isMinOn_of_bddBelow`).
+So such a map tends to infinity at infinity (`IsProperMap.tendsto_cocompact_atTop`), and
+attains its minimum on a nonempty space (`IsProperMap.exists_isMinOn_of_bddBelow`).
+
+Conversely, a continuous map into a linear order with a closed order topology is proper as soon
+as all its sublevel sets are compact (`isProperMap_of_isCompact_preimage_Iic`): an ultrafilter
+along which the map converges contains one of them. With no maximal element in the order, it is
+enough that the map tends to infinity at infinity (`isProperMap_of_tendsto_cocompact_atTop`).
+Neither needs the target to be compactly coherent. It follows that a continuous function into a
+linear order that lies above a proper function bounded below is proper (`IsProperMap.of_le`),
+and so is its composition with a continuous map that tends to infinity at infinity
+(`IsProperMap.comp_of_tendsto_atTop`), or, on the sublevel set `f ⁻¹' Iio c`, with a map
+continuous on `Iio c` that tends to infinity at `c` from the left
+(`IsProperMap.comp_of_tendsto_nhdsLT`).
 The pointwise minimum of two proper maps into a linear order is proper (`IsProperMap.min`), with
 no bound below and no compact intervals needed: where the minimum lies in a compact set `K`, one
 of the two maps does.
@@ -88,6 +96,31 @@ theorem IsProperMap.min [LinearOrder α] [OrderClosedTopology α] [CompactlyCohe
   · exact Or.inl (by simpa [mem_preimage, he] using hx)
   · exact Or.inr (by simpa [mem_preimage, he] using hx)
 
+section OrderClosedTopology
+
+variable [LinearOrder α] [OrderClosedTopology α]
+
+/-- A continuous map into a linear order with a closed order topology whose sublevel sets
+`g ⁻¹' Iic b` are all compact is proper. -/
+theorem isProperMap_of_isCompact_preimage_Iic {g : X → α} (hg : Continuous g)
+    (h : ∀ b, IsCompact (g ⁻¹' Iic b)) : IsProperMap g := by
+  refine isProperMap_iff_ultrafilter_of_t2.2 ⟨hg, fun 𝒰 y hy ↦ ?_⟩
+  -- Near `y` the map `g` is bounded above, so `𝒰` contains a compact sublevel set.
+  obtain ⟨b, hb⟩ := hy.isBoundedUnder_le
+  obtain ⟨x, -, hx⟩ := (h b).ultrafilter_le_nhds 𝒰 (Filter.le_principal_iff.2 hb)
+  exact ⟨x, hx⟩
+
+/-- A continuous map into a linear order with a closed order topology and no maximal element that
+tends to infinity at infinity is proper. -/
+theorem isProperMap_of_tendsto_cocompact_atTop [NoMaxOrder α] {g : X → α} (hg : Continuous g)
+    (ht : Filter.Tendsto g (Filter.cocompact X) Filter.atTop) : IsProperMap g :=
+  isProperMap_of_isCompact_preimage_Iic hg fun b ↦ by
+    obtain ⟨K, hK, hKs⟩ := Filter.mem_cocompact.1 (ht.eventually_gt_atTop b)
+    exact hK.of_isClosed_subset (isClosed_Iic.preimage hg) fun x hx ↦
+      by_contra fun hxK ↦ (hKs hxK).not_ge hx
+
+end OrderClosedTopology
+
 section Preorder
 
 variable [Preorder α] [CompactIccSpace α] {f : X → α}
@@ -104,91 +137,66 @@ theorem IsProperMap.isCompact_preimage_Iic (hp : IsProperMap f) (hbdd : BddBelow
 
 end Preorder
 
-section LinearOrder
+variable [LinearOrder α] [CompactIccSpace α]
 
-variable [LinearOrder α] [ClosedIicTopology α] [CompactIccSpace α]
+/-- A proper map into a linear order with compact closed intervals whose range is bounded below
+tends to infinity at infinity. -/
+theorem IsProperMap.tendsto_cocompact_atTop {f : X → α} (hf : IsProperMap f)
+    (hbdd : BddBelow (range f)) : Filter.Tendsto f (Filter.cocompact X) Filter.atTop :=
+  Filter.tendsto_atTop.2 fun c ↦ Filter.mem_of_superset
+    (hf.isCompact_preimage_Iic hbdd c).compl_mem_cocompact fun _ hx ↦ (not_le.1 hx).le
 
 /-- A proper map into a linear order with compact closed intervals, from a nonempty space, whose
 range is bounded below attains its minimum. -/
-theorem IsProperMap.exists_isMinOn_of_bddBelow [Nonempty X] {f : X → α} (hp : IsProperMap f)
-    (hbdd : BddBelow (range f)) : ∃ x, IsMinOn f univ x := by
-  obtain ⟨x₀⟩ := ‹Nonempty X›
-  obtain ⟨x, hx⟩ := hp.continuous.exists_forall_le' x₀ <|
-    Filter.mem_of_superset (hp.isCompact_preimage_Iic hbdd (f x₀)).compl_mem_cocompact
-      fun y hy ↦ (not_le.1 hy).le
+theorem IsProperMap.exists_isMinOn_of_bddBelow [ClosedIicTopology α] [Nonempty X] {f : X → α}
+    (hp : IsProperMap f) (hbdd : BddBelow (range f)) : ∃ x, IsMinOn f univ x := by
+  obtain ⟨x, hx⟩ := hp.continuous.exists_forall_le (hp.tendsto_cocompact_atTop hbdd)
   exact ⟨x, isMinOn_univ_iff.2 hx⟩
-
-end LinearOrder
-
-variable [LinearOrder α] [OrderTopology α] [CompactIccSpace α]
 
 /-- A continuous function into a linear order with compact closed intervals that lies above a
 proper function bounded below is proper. -/
-theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsProperMap f)
-    (hbdd : BddBelow (range f)) (hg : Continuous g) (hfg : ∀ x, f x ≤ g x) : IsProperMap g := by
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hg, fun K hK ↦ ?_⟩
-  rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
-  · simp
-  have : Nonempty α := ⟨k⟩
-  obtain ⟨b, hb⟩ := hK.bddAbove
-  exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
-    fun x hx ↦ (hfg x).trans (hb hx)
+theorem IsProperMap.of_le [OrderClosedTopology α] {f g : X → α} (hf : IsProperMap f)
+    (hbdd : BddBelow (range f)) (hg : Continuous g) (hfg : ∀ x, f x ≤ g x) : IsProperMap g :=
+  isProperMap_of_isCompact_preimage_Iic hg fun b ↦
+    (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (isClosed_Iic.preimage hg)
+      fun x hx ↦ (hfg x).trans hx
 
-omit [OrderTopology α] in
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
 below, stays proper after composition with a continuous `h` into a linear order that tends to
 infinity at infinity: `h ∘ f` is proper. No monotonicity of `h` is needed. -/
 theorem IsProperMap.comp_of_tendsto_atTop {β : Type*} [TopologicalSpace β] [LinearOrder β]
     [OrderClosedTopology β] [NoMaxOrder β] {f : X → α} {h : α → β}
     (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
-    (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsProperMap (h ∘ f) := by
-  refine isProperMap_iff_ultrafilter_of_t2.2 ⟨hh.comp hf.continuous, fun 𝒰 y hy ↦ ?_⟩
-  obtain ⟨x₀, -⟩ := 𝒰.nonempty_of_mem Filter.univ_mem
-  have : Nonempty α := ⟨f x₀⟩
-  obtain ⟨b, hb⟩ := exists_gt y
-  -- `h > b` from some `y₀` on, so `h ∘ f < b`, which holds near `𝒰`, forces `f ≤ y₀`.
-  obtain ⟨y₀, hy₀⟩ := Filter.eventually_atTop.1 (hht.eventually_gt_atTop b)
-  have hmem : f ⁻¹' Iic y₀ ∈ 𝒰 :=
-    Filter.mem_of_superset (hy (Iio_mem_nhds hb)) fun x hx ↦
-      le_of_not_ge fun hx' ↦ (hy₀ _ hx').not_gt hx
-  obtain ⟨x, -, hx⟩ :=
-    (hf.isCompact_preimage_Iic hbdd y₀).ultrafilter_le_nhds 𝒰 (Filter.le_principal_iff.2 hmem)
-  exact ⟨x, hx⟩
+    (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsProperMap (h ∘ f) :=
+  isProperMap_of_tendsto_cocompact_atTop (hh.comp hf.continuous)
+    (hht.comp (hf.tendsto_cocompact_atTop hbdd))
 
 /-- Let `f` be a proper map into a linear order with compact closed intervals, whose range is
 bounded below, and let `h` be continuous on `Iio c` and tend to infinity at `c` from the left.
 Then `x ↦ h (f x)`, on the sublevel set `f ⁻¹' Iio c`, is proper. -/
-theorem IsProperMap.comp_of_tendsto_nhdsLT {β : Type*} [TopologicalSpace β] [LinearOrder β]
-    [OrderClosedTopology β] [NoMaxOrder β] [CompactlyCoherentSpace β] {f : X → α} {h : α → β}
+theorem IsProperMap.comp_of_tendsto_nhdsLT [OrderTopology α] {β : Type*} [TopologicalSpace β]
+    [LinearOrder β] [OrderClosedTopology β] [NoMaxOrder β] {f : X → α} {h : α → β}
     {c : α} (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : ContinuousOn h (Iio c))
     (hht : Filter.Tendsto h (nhdsWithin c (Iio c)) Filter.atTop) :
     IsProperMap fun x : f ⁻¹' Iio c ↦ h (f x) := by
-  have hc : Continuous fun x : f ⁻¹' Iio c ↦ h (f x) :=
-    hh.comp_continuous (hf.continuous.comp continuous_subtypeVal) fun x ↦ x.property
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K hK ↦ ?_⟩
-  by_cases hc₀ : ∃ c₀, c₀ < c
-  swap
-  · -- `c` is the least element, so the sublevel set is empty.
-    have : IsEmpty (f ⁻¹' Iio c) := ⟨fun x ↦ hc₀ ⟨f x, x.property⟩⟩
-    exact Set.Finite.isCompact (Set.toFinite _)
-  obtain ⟨c₀, hc₀⟩ := hc₀
-  rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
-  · simp
-  have : Nonempty β := ⟨k⟩
-  obtain ⟨b, hb⟩ := hK.bddAbove
-  -- `h > b` on some `(c', c)`, so `h ∘ f` lands in `K ⊆ Iic b` only where `f ≤ c'`.
-  obtain ⟨c', hc'c, hc'⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hc₀).1
-    (hht.eventually_gt_atTop b)
-  have hcpt : IsCompact (((↑) : f ⁻¹' Iio c → X) ⁻¹' (f ⁻¹' Iic c')) :=
+  refine isProperMap_of_tendsto_cocompact_atTop
+    (hh.comp_continuous (hf.continuous.comp continuous_subtypeVal) fun x ↦ x.property)
+    (hht.comp ?_)
+  -- On the sublevel set, `f` tends to `c` from the left at infinity: for `a < c`, the part of
+  -- the sublevel set where `f ≤ a` is compact.
+  refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦
+    Filter.Eventually.of_forall fun x ↦ x.property.trans ha⟩,
+    Filter.Eventually.of_forall fun x ↦ x.property⟩
+  have hcpt : IsCompact (((↑) : f ⁻¹' Iio c → X) ⁻¹' (f ⁻¹' Iic a)) :=
     (Topology.IsInducing.subtypeVal.isCompact_preimage_iff fun x hx ↦
-      ⟨⟨x, lt_of_le_of_lt hx hc'c⟩, rfl⟩).2 (hf.isCompact_preimage_Iic hbdd c')
-  exact hcpt.of_isClosed_subset (hK.isClosed.preimage hc) fun x hx ↦
-    le_of_not_gt fun hx' ↦ (hc' ⟨hx', x.property⟩).not_ge (hb hx)
+      ⟨⟨x, lt_of_le_of_lt hx ha⟩, rfl⟩).2 (hf.isCompact_preimage_Iic hbdd a)
+  exact Filter.mem_of_superset hcpt.compl_mem_cocompact fun _ hx ↦ not_le.1 hx
 
 /-- A map `f` from a linear order with compact closed intervals into a Hausdorff compactly
 coherent space, continuous on the half-line `[a, ∞)` and tending to the cocompact filter at `+∞`,
 maps `[a, ∞)` onto a closed set. -/
-theorem Filter.Tendsto.isClosed_image_Ici [T2Space X] [CompactlyCoherentSpace X] {f : α → X}
+theorem Filter.Tendsto.isClosed_image_Ici [ClosedIciTopology α] [T2Space X]
+    [CompactlyCoherentSpace X] {f : α → X}
     (h : Filter.Tendsto f Filter.atTop (Filter.cocompact X)) (a : α)
     (hf : ContinuousOn f (Ici a)) : IsClosed (f '' Ici a) := by
   have : Nonempty α := ⟨a⟩
