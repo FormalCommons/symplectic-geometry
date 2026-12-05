@@ -153,22 +153,26 @@ theorem IsProperMap.comp_of_tendsto_atTop [CompactlyCoherentSpace α] [NoMaxOrde
 
 /-- Let `f` be a proper map into a linear order with compact closed intervals, whose range is
 bounded below, and let `h` be continuous on `Iio c` and tend to infinity at `c` from the left.
-Then `h ∘ f`, restricted to the sublevel set `s = f ⁻¹' Iio c`, is proper on `s`. -/
-theorem IsProperMap.comp_of_tendsto_nhdsLT [CompactlyCoherentSpace α] [NoMinOrder α] [NoMaxOrder α]
-    {f : X → α} {h : α → α} {c : α} {s : Set X} (hf : IsProperMap f) (hbdd : BddBelow (range f))
-    (hs : s = f ⁻¹' Iio c) (hh : ContinuousOn h (Iio c))
+Then `x ↦ h (f x)`, on the sublevel set `f ⁻¹' Iio c`, is proper. -/
+theorem IsProperMap.comp_of_tendsto_nhdsLT {β : Type*} [TopologicalSpace β] [LinearOrder β]
+    [OrderClosedTopology β] [NoMaxOrder β] [CompactlyCoherentSpace β] {f : X → α} {h : α → β}
+    {c : α} (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : ContinuousOn h (Iio c))
     (hht : Filter.Tendsto h (nhdsWithin c (Iio c)) Filter.atTop) :
-    IsProperMap fun x : s ↦ h (f x) := by
-  subst hs
+    IsProperMap fun x : f ⁻¹' Iio c ↦ h (f x) := by
   have hc : Continuous fun x : f ⁻¹' Iio c ↦ h (f x) :=
     hh.comp_continuous (hf.continuous.comp continuous_subtypeVal) fun x ↦ x.property
   refine isProperMap_iff_isCompact_preimage.2 ⟨hc, fun K hK ↦ ?_⟩
+  by_cases hc₀ : ∃ c₀, c₀ < c
+  swap
+  · -- `c` is the least element, so the sublevel set is empty.
+    have : IsEmpty (f ⁻¹' Iio c) := ⟨fun x ↦ hc₀ ⟨f x, x.property⟩⟩
+    exact Set.Finite.isCompact (Set.toFinite _)
+  obtain ⟨c₀, hc₀⟩ := hc₀
   rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
   · simp
-  have : Nonempty α := ⟨k⟩
+  have : Nonempty β := ⟨k⟩
   obtain ⟨b, hb⟩ := hK.bddAbove
   -- `h > b` on some `(c', c)`, so `h ∘ f` lands in `K ⊆ Iic b` only where `f ≤ c'`.
-  obtain ⟨c₀, hc₀⟩ := exists_lt c
   obtain ⟨c', hc'c, hc'⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hc₀).1
     (hht.eventually_gt_atTop b)
   have hcpt : IsCompact (((↑) : f ⁻¹' Iio c → X) ⁻¹' (f ⁻¹' Iic c')) :=

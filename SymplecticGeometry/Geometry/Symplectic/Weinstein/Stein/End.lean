@@ -53,8 +53,9 @@ hypotheses.
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph`: the time change, as a
   smooth diffeomorphism from `{f < c}` onto `M`, with its value
   (`SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply`).
-* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le`: it is the
-  identity on `{f ≤ l}`.
+* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le` and
+  `SymplecticGeometry.IsWeinsteinStructure.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le`:
+  it and its inverse are the identity on `{f ≤ l}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_log_deriv_comp_apply`: the time change
   pulls `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `{f < c}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm`
@@ -264,6 +265,17 @@ theorem sublevelTimeChangeDiffeomorph_apply_of_le
       (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
+/-- The inverse of `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
+theorem coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le {x : M} (hx : f x ≤ l) :
+    ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x : M) = x := by
+  have hxc : f x < c := hx.trans_lt
+    (lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc)
+  have h := congrArg (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm
+    (hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit
+      ⟨x, (Continuous.mem_sublevelOpens _).2 hxc⟩ hx)
+  rw [Diffeomorph.symm_apply_apply] at h
+  rw [← h]
+
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the restriction to `{f < c}` of the time
 change `z ↦ Φ (log (κ' (f z))) z` of `M`. -/
 theorem coe_sublevelTimeChangeDiffeomorph :
@@ -399,9 +411,11 @@ theorem contMDiff_comp_sublevelTimeChangeDiffeomorph_symm :
 `M` by the time change `sublevelTimeChangeDiffeomorph`, is proper. -/
 theorem isProperMap_comp_sublevelTimeChangeDiffeomorph_symm (hκt : Tendsto κ (𝓝[<] c) atTop) :
     IsProperMap
-      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) :=
-  (hW.isProperMap.comp_of_tendsto_nhdsLT hW.bddBelow (Continuous.coe_sublevelOpens _ c)
-    hκ.continuousOn hκt).comp
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  have h := hW.isProperMap.comp_of_tendsto_nhdsLT hW.bddBelow hκ.continuousOn hκt
+  -- The general lemma is stated on the subtype `f ⁻¹' Iio c`; `T.symm` lands in `{f < c}`.
+  rw [← Continuous.coe_sublevelOpens _ c] at h
+  exact h.comp
     (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.toHomeomorph.isProperMap
 
 /-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
@@ -422,14 +436,8 @@ theorem eqOn_comp_sublevelTimeChangeDiffeomorph_symm :
     EqOn (fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) f
       (f ⁻¹' Iic l) := by
   intro x (hx : f x ≤ l)
-  have hxc : f x < c := hx.trans_lt
-    (lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc)
-  have h := hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit
-    ⟨x, (Continuous.mem_sublevelOpens _).2 hxc⟩ hx
-  simp only at h
-  simp only
-  conv_lhs => rw [← h, Diffeomorph.symm_apply_apply]
-  exact hκl _ hx
+  simp only [hW.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le hκ hκl hmono hκc hcrit hx,
+    hκl _ hx]
 
 /-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
 `sublevelTimeChangeDiffeomorph`, stays above `l` where `f` does: the time change is the identity
