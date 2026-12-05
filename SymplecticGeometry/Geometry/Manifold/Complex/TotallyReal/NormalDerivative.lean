@@ -11,7 +11,6 @@ public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.NormalDerivative
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -98,8 +97,7 @@ theorem Manifold.IsSmoothEmbedding.exists_contMDiffOn_eq_zero_and_mvfderiv_toEnd
   have hγ : ContDiffOn ℝ ∞ (φ ∘ ι) U :=
     contMDiffOn_iff_contDiffOn.1 ((contMDiffOn_chart (I := 𝓘(ℝ, E))).comp hιc.contMDiffOn
       fun _ hx ↦ hx)
-  have hk : ContDiffOn ℝ ∞ (h ∘ φ.symm) φ.target := by
-    simpa using hh.contDiffOn_comp_extChartAt_symm (ι x₀)
+  have hk : ContDiffOn ℝ ∞ (h ∘ φ.symm) φ.target := contDiffOn_comp_chartAt_symm hh (ι x₀)
   set jE : E →L[ℝ] E := Complex.I • ContinuousLinearMap.id ℝ E
   set N : F → F →L[ℝ] E := fun s ↦ jE ∘L fderiv ℝ (φ ∘ ι) s with hN_def
   have hN : ContDiffOn ℝ ∞ N U := contDiffOn_const.clm_comp (hγ.fderiv_of_isOpen hU (by simp))
