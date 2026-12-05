@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionWeight
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -30,7 +31,9 @@ supported forms are dense in the domain of the adjoint of `∂̄`.
 
 The cut-off is `η ν = θ (s - (R + ν))` on `Ω` and `0` off `Ω`, with
 `θ t = 1 - Real.smoothTransition t`, which is `1` for `t ≤ 0` and `0` for `t ≥ 1`. Its support
-lies in `{ρ ≤ c - e^{-(R + ν + 1)}}`, whose closure in `closure Ω` misses `frontier Ω`. On `Ω`,
+lies in `closure Ω ∩ {ρ ≤ c - e^{-(R + ν + 1)}}` (`setOf_neg_log_sub_le_subset`), a closed set
+contained in `Ω` (`closure_inter_preimage_Iic_sub_subset`), so `η ν` is smooth by
+`ContMDiffOn.contMDiff_indicator_of_isClosed`. On `Ω`,
 `‖d(θ ∘ (s - a))‖ ≤ |θ'| K e^{s}` by `exists_forall_norm_mvfderiv_comp_neg_log_sub_le`, and
 `θ'(s - a)` vanishes unless `a < s < a + 1`.
 
@@ -52,6 +55,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {ρ : M → ℝ} {c : ℝ}
+/-- The pointwise step of the derivative bound: a number `N ≥ 0` bounded by
+`|θ'(t)| K e^t`, for the profile `θ = 1 - smoothTransition (· - a)`, satisfies
+`N² ≤ e^σ` as soon as `2 t + 2 log (1 + D K) ≤ σ` whenever `a < t`, where `D` bounds
+`|smoothTransition'|`. -/
+private theorem sq_le_exp_of_le_abs_deriv_mul {N K D a t σ : ℝ} (hN : 0 ≤ N) (hK : 0 ≤ K)
+    (hD : ∀ τ, ‖deriv Real.smoothTransition τ‖ ≤ D)
+    (hd : N ≤ |deriv (fun t ↦ 1 - Real.smoothTransition (t - a)) t| * K * Real.exp t)
+    (hσ : a < t → 2 * t + 2 * Real.log (1 + D * K) ≤ σ) : N ^ 2 ≤ Real.exp σ := by
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
+  rw [deriv_const_sub, abs_neg] at hd
+  by_cases ht : t ∈ Ioo a (a + 1)
+  · have h1 : N ≤ (1 + D * K) * Real.exp t := by
+      have hd' := Real.smoothTransition.abs_deriv_comp_sub_const_le hD a t
+      refine hd.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+      nlinarith [mul_le_mul_of_nonneg_right hd' hK]
+    calc N ^ 2 ≤ ((1 + D * K) * Real.exp t) ^ 2 := by gcongr
+      _ = Real.exp (2 * t + 2 * Real.log (1 + D * K)) := by
+          rw [two_mul, two_mul, Real.exp_add, Real.exp_add, Real.exp_add,
+            Real.exp_log (by positivity)]
+          ring
+      _ ≤ Real.exp σ := Real.exp_le_exp.2 (hσ ht.1)
+  · rw [Real.smoothTransition.deriv_comp_sub_const_of_notMem_Ioo ht, abs_zero, zero_mul,
+      zero_mul] at hd
+    rw [le_antisymm hd hN]
+    exact (zero_pow two_ne_zero).trans_le (Real.exp_pos _).le
+
 
 /-- **Cut-offs from the exhaustion `s = -log (c - ρ)`.** Let `Ω` be open with compact closure in
 a manifold with a continuous Riemannian metric, and `ρ` smooth on an open set `W ⊇ closure Ω`,
@@ -72,52 +101,34 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
   obtain ⟨K, hK, hKΩ⟩ := exists_forall_norm_mvfderiv_comp_neg_log_sub_le (c := c) hΩc hW hΩW
     (hρ.of_le (by norm_num))
   obtain ⟨D, hD⟩ := Real.smoothTransition.exists_forall_norm_deriv_le
-  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
   refine ⟨2 * Real.log (1 + D * K), fun σ R hσ ↦ ?_⟩
   set s : M → ℝ := fun y ↦ -Real.log (c - ρ y)
   -- the profile `θ (t - a)` with `θ = 1 - smoothTransition`
   set θ : ℝ → ℝ → ℝ := fun a t ↦ 1 - Real.smoothTransition (t - a)
   have hθ (a : ℝ) : ContDiff ℝ ∞ (θ a) :=
     contDiff_const.sub (Real.smoothTransition.contDiff.comp (contDiff_id.sub contDiff_const))
-  have hθ' (a t : ℝ) : deriv (θ a) t = -deriv (fun t ↦ Real.smoothTransition (t - a)) t :=
-    deriv_const_sub 1
   refine ⟨fun ν ↦ Ω.indicator (θ (R + ν) ∘ s), fun ν ↦ ?_, fun x hx ↦ ?_⟩
   · set a : ℝ := R + ν
     have hρΩ : ContinuousOn ρ (closure Ω) := (hρ.continuousOn).mono hΩW
     have hη (x : M) (hx : x ∈ Ω) : Ω.indicator (θ a ∘ s) =ᶠ[𝓝 x] θ a ∘ s :=
       eventually_of_mem (hΩ.mem_nhds hx) fun y hy ↦ indicator_of_mem hy _
-    -- the support lies in `{ρ ≤ c - e^{-(a + 1)}}`, whose closure misses `frontier Ω`
-    have hsupp : tsupport (Ω.indicator (θ a ∘ s)) ⊆
-        closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-(a + 1))) := by
-      refine closure_minimal (fun x hx ↦ ?_)
-        (hρΩ.preimage_isClosed_of_isClosed isClosed_closure isClosed_Iic)
-      have hxΩ : x ∈ Ω := by
-        by_contra h
-        exact hx (indicator_of_notMem h _)
-      refine ⟨subset_closure hxΩ, ?_⟩
+    -- off `{s < a + 1}` the profile vanishes, so the support lies in a closed subset of `Ω`
+    set L := closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-(a + 1)))
+    have hLc : IsClosed L := hρΩ.preimage_isClosed_of_isClosed isClosed_closure isClosed_Iic
+    have hLΩ : L ⊆ Ω := closure_inter_preimage_Iic_sub_subset (Real.exp_pos _) hfr
+    have hsuppL : Ω ∩ Function.support (θ a ∘ s) ⊆ L := fun x ⟨hxΩ, hx⟩ ↦
+      setOf_neg_log_sub_le_subset hρc (a + 1) ⟨hxΩ, not_lt.1 fun h ↦
+        hx (by simp [θ, Real.smoothTransition.one_of_one_le
+          (show 1 ≤ s x - a by simp only [s]; linarith)])⟩
+    have hsupp : tsupport (Ω.indicator (θ a ∘ s)) ⊆ L := closure_minimal (fun x hx ↦ by
+      have hxΩ : x ∈ Ω := by_contra fun h ↦ hx (indicator_of_notMem h _)
       rw [Function.mem_support, indicator_of_mem hxΩ] at hx
-      have hlt : s x - a < 1 := by
-        by_contra h
-        exact hx (by simp [θ, Real.smoothTransition.one_of_one_le (not_lt.1 h)])
-      have hpos : 0 < c - ρ x := sub_pos.2 (hρc x hxΩ)
-      have : Real.exp (-(a + 1)) ≤ c - ρ x := by
-        rw [← Real.exp_log hpos]
-        exact Real.exp_le_exp.2 (by simp only [s] at hlt; linarith)
-      simp only [mem_preimage, mem_Iic]
-      linarith
-    have htsupp : tsupport (Ω.indicator (θ a ∘ s)) ⊆ Ω := by
-      intro x hx
-      obtain ⟨hxc, hxρ⟩ := hsupp hx
-      by_contra hxΩ
-      have := hfr x (hΩ.frontier_eq ▸ ⟨hxc, hxΩ⟩)
-      simp only [mem_preimage, mem_Iic] at hxρ
-      linarith [Real.exp_pos (-(a + 1))]
+      exact hsuppL ⟨hxΩ, hx⟩) hLc
     have hsmooth : ContMDiffOn I 𝓘(ℝ) ∞ (θ a ∘ s) Ω :=
       contMDiffOn_comp_neg_log_sub (hθ a) (hρ.mono (subset_closure.trans hΩW)) hρc
-    refine ⟨contMDiff_of_tsupport fun x hx ↦ ?_, ?_, htsupp, fun x ↦ ?_, fun x hx ↦ ?_⟩
-    · exact ((hsmooth x (htsupp hx)).contMDiffAt (hΩ.mem_nhds (htsupp hx))).congr_of_eventuallyEq
-        (hη x (htsupp hx))
-    · exact hΩc.of_isClosed_subset (isClosed_tsupport _) fun x hx ↦ (hsupp hx).1
+    refine ⟨hsmooth.contMDiff_indicator_of_isClosed hΩ hLc hLΩ hsuppL,
+      (hρΩ.lowerSemicontinuousOn.isCompact_inter_preimage_Iic hΩc _).of_isClosed_subset
+        (isClosed_tsupport _) hsupp, hsupp.trans hLΩ, fun x ↦ ?_, fun x hx ↦ ?_⟩
     · dsimp only
       by_cases hxΩ : x ∈ Ω
       · rw [indicator_of_mem hxΩ]
@@ -126,28 +137,9 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
       · rw [indicator_of_notMem hxΩ]
         exact ⟨le_rfl, zero_le_one⟩
     · rw [(hη x hx).mvfderiv_eq]
-      have hd := hKΩ (θ a) x (subset_closure hx) (hρc x hx)
-        ((hθ a).differentiable (by simp) _)
-      rw [hθ', abs_neg] at hd
-      by_cases hs : s x ∈ Ioo a (a + 1)
-      · have hRs : R ≤ s x := by
-          have : (0 : ℝ) ≤ ν := ν.cast_nonneg
-          linarith [hs.1]
-        have h1 : ‖mvfderiv I (θ a ∘ s) x‖ ≤ (1 + D * K) * Real.exp (s x) := by
-          have hd' := Real.smoothTransition.abs_deriv_comp_sub_const_le hD a (s x)
-          refine hd.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
-          nlinarith [mul_le_mul_of_nonneg_right hd' hK]
-        calc ‖mvfderiv I (θ a ∘ s) x‖ ^ 2 ≤ ((1 + D * K) * Real.exp (s x)) ^ 2 := by
-              gcongr
-          _ = Real.exp (2 * s x + 2 * Real.log (1 + D * K)) := by
-              rw [two_mul, two_mul, Real.exp_add, Real.exp_add, Real.exp_add,
-                Real.exp_log (by positivity)]
-              ring
-          _ ≤ Real.exp (σ x) := Real.exp_le_exp.2 (hσ x hx hRs)
-      · rw [Real.smoothTransition.deriv_comp_sub_const_of_notMem_Ioo hs, abs_zero, zero_mul,
-          zero_mul] at hd
-        rw [le_antisymm hd (ContinuousLinearMap.opNorm_nonneg _)]
-        exact (zero_pow two_ne_zero).trans_le (Real.exp_pos _).le
+      refine sq_le_exp_of_le_abs_deriv_mul (ContinuousLinearMap.opNorm_nonneg _) hK hD
+        (hKΩ (θ a) x (subset_closure hx) (hρc x hx) ((hθ a).differentiable (by simp) _))
+        fun hs ↦ hσ x hx (by linarith [ν.cast_nonneg (α := ℝ)])
   · obtain ⟨N, hN⟩ := exists_nat_ge (s x - R)
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop N] with ν hν
