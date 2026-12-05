@@ -287,10 +287,8 @@ theorem of_eqOn_compl_of_eventuallyEq_comp [T2Space M] (hW : IsWeinsteinStructur
     (eqOn_refl _ _) hg hgX hgf₀ fun x _ hx ↦ ?_, fun c hc hcab ↦ ?_⟩
   · -- Near a critical point, `g` is the Weinstein function `h ∘ f`.
     obtain ⟨h, -, -, hWh, hgh⟩ := hcrit x hx
-    rcases hWh.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty
-      (hgh.mem_criticalPoints_iff.1 hx) with hnd | hφ
-    · exact .inl (hnd.congr_of_eventuallyEq hgh.symm)
-    · exact .inr (hφ.some.nonempty_of_eventuallyEq hgh.symm)
+    exact hWh.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq
+      hgh hx
   · -- A critical point of `g` with value `c` is one of `f` with value `h⁻¹ c = c`.
     rw [isRegularValue_iff_notMem_image_criticalPoints]
     rintro ⟨x, hxc, hx⟩
@@ -365,12 +363,9 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
     refine ⟨m - C, ?_⟩
     rintro _ ⟨x, rfl⟩
     linarith [hm (mem_range_self x), (abs_le.1 (hg x)).1]
-  · refine isGeneralizedMorse_iff.2 ⟨hgd, fun x hx ↦ ?_⟩
+  · refine .of_forall_exists_eventuallyEq hgd fun x _ ↦ ?_
     obtain ⟨Z, h, hZ, -, hgh⟩ := hloc x
-    rcases (isGeneralizedMorse_iff.1 hZ.isGeneralizedMorse).2 x
-      (hgh.mem_criticalPoints_iff.1 hx) with hnd | hbd
-    · exact .inl (hnd.congr_of_eventuallyEq hgh.symm)
-    · exact .inr (hbd.some.nonempty_of_eventuallyEq hgh.symm)
+    exact ⟨h, hZ.isGeneralizedMorse, hgh⟩
   · refine isGradientLike_iff_forall_isGradientLikeAt.2 fun x ↦ ?_
     obtain ⟨Z, h, hZ, hYZ, hgh⟩ := hloc x
     exact ((hZ.isGradientLike.isGradientLikeAt x).congr_of_eventuallyEq hgh).congr_field hYZ

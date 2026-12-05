@@ -10,7 +10,6 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic

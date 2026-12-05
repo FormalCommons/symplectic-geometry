@@ -144,8 +144,11 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   ones; so the two derivatives have the same norm.
 * `TauCeti.wirtingerDeriv_clmₛₗ_apply_apply`: the Leibniz rule
   `∂(T u)(x) v = T x (\bar∂u(x) v) + ∂T(x) v (u x)` for a map `T` into complex-antilinear maps,
-  by Mathlib's `fderiv_clm_apply`; the counterpart, for `∂` and antilinear `T`, of
-  `TauCeti.conjWirtingerDeriv_clm_apply_apply` in `Wirtinger/Coordinates.lean`.
+  by Mathlib's `fderiv_clm_apply`.
+* `TauCeti.conjWirtingerDeriv_clm_apply_apply`: its counterpart for `\bar∂` and a map `T` into
+  complex-linear maps, `\bar∂(T u)(x) v = T x (\bar∂u(x) v) + \bar∂T(x) v (u x)`.
+  `TauCeti.conjWirtingerDeriv_clm_apply_const_apply`, `\bar∂(y ↦ T y e)(x) v = \bar∂T(x) v e`, is
+  its case of a constant `u`.
 * `TauCeti.norm_conjWirtingerDeriv_le_add_norm_fderiv_sub` and
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv_le_add_norm_iteratedFDeriv_sub`: `\bar∂e₂`
   and its derivative are bounded by those of `e₁` plus the first and second derivatives of
@@ -822,6 +825,35 @@ theorem wirtingerDeriv_clmₛₗ_apply_apply {E : Type*} [NormedAddCommGroup E] 
   rw [wirtingerDeriv_apply, fderiv_clm_apply hB hu, hBf, wirtingerDeriv_apply,
     conjWirtingerDeriv_apply u]
   simp [hι, map_smulₛₗ, smul_sub, smul_add, map_ofNat]
+  abel
+
+/-- The conjugate Wirtinger derivative of `y ↦ T y e`, for a map `T` into complex-linear maps
+that is real differentiable at `x`, is that of `T` applied to `e`. -/
+theorem conjWirtingerDeriv_clm_apply_const_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {T : V → E →L[ℂ] W} (hT : DifferentiableAt ℝ T x) (e : E) (v : V) :
+    conjWirtingerDeriv (fun y ↦ T y e) x v = conjWirtingerDeriv T x v e := by
+  have h := (ContinuousLinearMap.apply ℂ W e).conjWirtingerDeriv_comp_left hT
+  simp only [ContinuousLinearMap.apply_apply] at h
+  rw [h, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
+
+/-- **The Leibniz rule for the conjugate Wirtinger derivative** of `y ↦ T y (u y)`, for a map `T`
+into complex-linear maps and a map `u`, both real differentiable at `x`:
+`\bar∂(T u)(x) v = T x (\bar∂u(x) v) + \bar∂T(x) v (u x)`. -/
+theorem conjWirtingerDeriv_clm_apply_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {T : V → E →L[ℂ] W} {u : V → E} (hT : DifferentiableAt ℝ T x)
+    (hu : DifferentiableAt ℝ u x) (v : V) :
+    conjWirtingerDeriv (fun y ↦ T y (u y)) x v =
+      T x (conjWirtingerDeriv u x v) + conjWirtingerDeriv T x v (u x) := by
+  -- the real derivative of `y ↦ T y (u y)` sees `T y` as a real-linear map
+  set R := ContinuousLinearMap.restrictScalarsL ℂ E W ℝ ℝ
+  have hR : DifferentiableAt ℝ (fun y ↦ R (T y)) x := R.differentiableAt.comp x hT
+  have hRf : fderiv ℝ (fun y ↦ R (T y)) x = R ∘L fderiv ℝ T x := R.fderiv_comp_left hT
+  rw [show (fun y ↦ T y (u y)) = fun y ↦ R (T y) (u y) from rfl,
+    conjWirtingerDeriv_apply, fderiv_clm_apply hR hu, hRf,
+    conjWirtingerDeriv_apply, conjWirtingerDeriv_apply]
+  simp only [ContinuousLinearMap.coe_restrict_scalarsL', add_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.coe_restrictScalars', ContinuousLinearMap.flip_apply, smul_add, map_add,
+    map_smul, smul_apply, R]
   abel
 
 end VaryingDirection
