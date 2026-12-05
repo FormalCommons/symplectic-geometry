@@ -46,17 +46,38 @@ first integrand is
 `SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`.
 Neither reading needs `u` or `ψ` to be smooth.
 
+From the two readings, the file then computes `ϑ_ψ f` pointwise in the chart, for `ψ` smooth
+on `Ω` and `f` of type `(0,1)` with compact support in `U ∩ Ω`:
+`ϑ_ψ f (φ.symm z) = -∑ j, δⱼ Fⱼ z - ∑ j, div_j z * Fⱼ z` on `φ '' (U ∩ Ω)`, where
+`δⱼ F = ∂_{X j} F - (∂_{X j} (ψ ∘ φ.symm)) F` and
+`div_j = SymplecticGeometry.unitaryCoframeDualDiv b p j`
+is `∂_{X j} log κ` plus the complex trace of `∂X j`, for `b' = Module.finBasis ℝ E`. Test
+both sides against a real test function `g₀` on `φ '' (U ∩ Ω)`, written as `u₀ ∘ φ.symm`
+(Tau Ceti's `TauCeti.Manifold.exists_contMDiff_comp_extChartAt_symm_eq`): the two readings
+agree, and the flat weighted integration by parts along each `X j`
+(`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`)
+for the weight `ψ ∘ φ.symm - log κ`, whose exponential carries the density `κ`, moves the
+derivative off `u₀`. Mathlib's `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` and
+continuity conclude, as in `Dbar/WeakFormalAdjoint.lean`. The coefficients `div_j` do not
+depend on `ψ` or `f`, and are bounded on `φ '' U` since they are continuous on the chart
+target, which contains the compact set `φ '' closure U`.
+
 ## Main results
 
 * `SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt`:
   the reading in `φ` of `∫_Ω ⟪∂̄u, f⟫ e^{-ψ} dμ`, in the unitary coframe.
 * `SymplecticGeometry.setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt`: the
   reading in `φ` of `∫_Ω conj u · ϑ_ψ f · e^{-ψ} dμ`.
+* `SymplecticGeometry.unitaryCoframeDualDiv`: the divergence of the dual frame vector `X j` in
+  the chart, for the volume of `M`, with `SymplecticGeometry.continuousOn_unitaryCoframeDualDiv`
+  and the bound `SymplecticGeometry.exists_norm_unitaryCoframeDualDiv_le`.
+* `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: the pointwise formula for
+  `ϑ_ψ f` in the unitary coframe.
 
 ## References
 
 * L. Hörmander, *An introduction to complex analysis in several variables*, 3rd ed.,
-  North-Holland, 1990, §5.2.
+  North-Holland, 1990, §4.1 and §5.2.
 -/
 
 public section
@@ -147,12 +168,13 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
   refine setIntegral_congr_fun hmeas fun z hz ↦ ?_
   rw [complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p
     (image_mono inter_subset_left hz) u ((SmoothForm.isOfType_iff_forall.1 hf).2 _)]
-/-- The divergence of the `j`-th vector field `X j = unitaryCoframeDualAt b p j` of the frame dual
-to the unitary coframe, read in the extended chart `φ` at `p`, for the volume of `M`: at a point
-`z` of the chart target, it is the derivative of `log κ` along `X j z` plus the complex trace of
+/-- The holomorphic divergence of the `j`-th vector field `X j = unitaryCoframeDualAt b p j` of
+the frame dual to the unitary coframe, read in the extended chart `φ` at `p`, for the density
+`κ` of the volume of `M` in the chart: at a point `z`, it is the Wirtinger derivative of
+`log κ` at `z` in the direction `X j z` plus the complex trace of the Wirtinger derivative
 `∂X j (z)`, where `κ` is the Riemannian Jacobian of `φ.symm` in the basis
-`Module.finBasis ℝ E` and both derivatives are Wirtinger derivatives. It is the coefficient
-that the volume of `M` adds to the weighted formal adjoint of `∂̄` in the unitary coframe
+`Module.finBasis ℝ E`. It is the coefficient of the zeroth-order term of the weighted formal
+adjoint of `∂̄` in the unitary coframe
 (`SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`). -/
 def unitaryCoframeDualDiv (j : ι) (z : E) : ℂ :=
   wirtingerDeriv (fun y ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
