@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
@@ -52,8 +53,9 @@ hypotheses.
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph`: the time change, as a
   smooth diffeomorphism from `{f < c}` onto `M`, with its value
   (`SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply`).
-* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le`: it is the
-  identity on `{f ≤ l}`.
+* `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le` and
+  `SymplecticGeometry.IsWeinsteinStructure.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le`:
+  it and its inverse are the identity on `{f ≤ l}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_log_deriv_comp_apply`: the time change
   pulls `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `{f < c}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm`
@@ -64,11 +66,22 @@ hypotheses.
   (`SymplecticGeometry.rescaledForm`, `SymplecticGeometry.rescaledField`). The first follows from
   the pullback of `λ`, as pullback commutes with `d`. For the second, the differential of the
   time change sends `X x` to `(1 + dτ(X x)) X` at the image point
-  (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
-  `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
+  (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), so the diffeomorphism pulls `X` back to
+  `(1 + dτ(X))⁻¹ X`
+  (`SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_apply`), which
+  is the rescaled field for `h = exp ∘ τ` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
+* `SymplecticGeometry.IsWeinsteinStructure.contMDiff_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.isProperMap_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.bddBelow_range_comp_sublevelTimeChangeDiffeomorph_symm`,
+  `SymplecticGeometry.IsWeinsteinStructure.eqOn_comp_sublevelTimeChangeDiffeomorph_symm` and
+  `SymplecticGeometry.IsWeinsteinStructure.lt_comp_sublevelTimeChangeDiffeomorph_symm`: the
+  function `g = κ ∘ f`, carried from `{f < c}` to `M` by the diffeomorphism, is smooth, proper
+  once `κ → ∞` at `c` from the left (`IsProperMap.comp_of_tendsto_nhdsLT`), and bounded below;
+  it equals `f` on `{f ≤ l}`, and `l < g` where `l < f`, as `t ≤ κ t` on `(-∞, c)`
+  (`SymplecticGeometry.le_apply_of_monotoneOn_deriv`).
 * `SymplecticGeometry.IsWeinsteinStructure.isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm`:
   `X` is gradient-like for `κ ∘ f` carried to `M` by the inverse of the time change. The
-  rescaled field is `(1 + dτ(X))⁻¹ X`, a positive multiple of `X` on `{f < c}`, so it is
+  pullback of `X` is `(1 + dτ(X))⁻¹ X`, a positive multiple of `X` on `{f < c}`, so it is
   gradient-like for `f` there (`SymplecticGeometry.IsGradientLike.smul`) and then for `κ ∘ f`
   (`SymplecticGeometry.IsGradientLike.comp_of_contDiffOn`, as `κ' ≥ 1`); pulling it back along
   the inverse of the time change gives `X` (`SymplecticGeometry.IsGradientLike.mpullback`).
@@ -262,6 +275,17 @@ theorem sublevelTimeChangeDiffeomorph_apply_of_le
       (Iio_mem_nhds (Continuous.mem_sublevelOpens _ |>.1 x.property))) hκl hx,
     Real.log_one, Flow.map_zero_apply]
 
+/-- The inverse of `sublevelTimeChangeDiffeomorph` is the identity on `{f ≤ l}`. -/
+theorem coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le {x : M} (hx : f x ≤ l) :
+    ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x : M) = x := by
+  have hxc : f x < c := hx.trans_lt
+    (lt_of_forall_le_eq_self_of_tendsto_deriv (hκ.differentiableOn (by simp)) hκl hκc)
+  have h := congrArg (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm
+    (hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit
+      ⟨x, (Continuous.mem_sublevelOpens _).2 hxc⟩ hx)
+  rw [Diffeomorph.symm_apply_apply] at h
+  rw [← h]
+
 /-- The diffeomorphism `sublevelTimeChangeDiffeomorph` is the restriction to `{f < c}` of the time
 change `z ↦ Φ (log (κ' (f z))) z` of `M`. -/
 theorem coe_sublevelTimeChangeDiffeomorph :
@@ -340,6 +364,33 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
     ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff.contMDiffAt.of_le
       (by simp)) (hα.contMDiff.contMDiffAt.of_le (by simp))
 
+/-- **The time change pulls `X` back to a positive multiple of `X`.** Let `Y` be the restriction
+of `X` to `O_c = {f < c}`, and `τ` that of `log (κ' ∘ f)`. Then the diffeomorphism
+`sublevelTimeChangeDiffeomorph : O_c → M` pulls `X` back to `(1 + dτ(Y))⁻¹ Y`. -/
+theorem mpullback_sublevelTimeChangeDiffeomorph_apply
+    (x : hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c) :
+    VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
+        (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) X x =
+      (1 + mvfderiv 𝓘(ℝ, E) ((fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val) x
+          (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X x))⁻¹ •
+        VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X x := by
+  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
+  have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
+    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
+  have hd : mvfderiv 𝓘(ℝ, E) ((fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val) x
+      (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X x) =
+      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) := by
+    rw [Manifold.mvfderiv_comp_subtype_val]
+    exact congrArg _ (VectorField.mpullback_subtypeVal_apply X x)
+  rw [hd, VectorField.mpullback_apply_eq_iff
+      (((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).isLocalDiffeomorph x
+        ).isInvertible_mfderiv (by simp)), map_smul, coe_sublevelTimeChangeDiffeomorph,
+    Manifold.mfderiv_comp_subtype_val_apply, Function.comp_apply, ← hW.flowOf_eq_flow,
+    VectorField.mpullback_subtypeVal_apply, mfderiv_flowOf_timeChange_apply_self hv hτ
+      (hW.isCompleteVectorField.mem_flowDomain (Real.log (deriv κ (f x))) x), smul_smul,
+    inv_mul_cancel₀ (hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc).ne', one_smul]
+
 /-- **The time change pulls `X` back to the rescaled field.** Let `Y` and `h` be the restrictions
 to `O_c = {f < c}` of `X` and of `κ' ∘ f`. Then the diffeomorphism
 `sublevelTimeChangeDiffeomorph : O_c → M` pulls `X` back to the rescaled field
@@ -353,30 +404,84 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
     VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
         (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit) X =
       rescaledField Y h := by
+  obtain rfl : Y = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val X :=
+    funext fun x ↦ (hY x).trans (VectorField.mpullback_subtypeVal_apply X x).symm
   funext x
-  have hxc : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
-  have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) := hW.contMDiff_field.of_le (by simp)
   have hτ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (fun z ↦ Real.log (deriv κ (f z))) x :=
-    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hxc
+    hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono ((Continuous.mem_sublevelOpens _).1 x.property)
   -- `h = exp ∘ τ` on `{f < c}`, for `τ = log (κ' ∘ f)`, since `κ' ≥ 1` there.
   have hexp : h = Real.exp ∘ (fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val := funext fun y ↦ by
     rw [hh, Function.comp_apply, Function.comp_apply, Real.exp_log (zero_lt_one.trans_le
       (one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
         ((Continuous.mem_sublevelOpens _).1 y.property)))]
-  have hd : mvfderiv 𝓘(ℝ, E) ((fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val) x (Y x) =
-      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) := by
-    rw [Manifold.mvfderiv_comp_subtype_val]
-    exact congrArg _ (hY x)
   rw [hexp, rescaledField_exp_comp_apply _ (Manifold.mdifferentiableAt_comp_subtype_val_iff.2 hτ),
-    hd, VectorField.mpullback_apply_eq_iff
-      (((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).isLocalDiffeomorph x
-        ).isInvertible_mfderiv (by simp)), map_smul, coe_sublevelTimeChangeDiffeomorph,
-    Manifold.mfderiv_comp_subtype_val_apply, Function.comp_apply, ← hW.flowOf_eq_flow, hY,
-    mfderiv_flowOf_timeChange_apply_self hv hτ
-      (hW.isCompleteVectorField.mem_flowDomain (Real.log (deriv κ (f x))) x), smul_smul,
-    inv_mul_cancel₀ (hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc).ne', one_smul]
+    mpullback_sublevelTimeChangeDiffeomorph_apply]
 
 end Rescaled
+
+/-! ### The function `κ ∘ f` carried to `M` -/
+
+section EndFunction
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, is smooth. -/
+theorem contMDiff_comp_sublevelTimeChangeDiffeomorph_symm :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞)
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) :=
+  (hκ.contMDiffOn.comp_contMDiff (hW.isGeneralizedMorse.contMDiff.comp contMDiff_subtypeVal)
+    fun x ↦ hW.isGeneralizedMorse.contMDiff.continuous.mem_sublevelOpens.1 x.property).comp
+    (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.contMDiff
+
+/-- If moreover `κ → ∞` at `c` from the left, then the function `κ ∘ f` on `{f < c}`, carried to
+`M` by the time change `sublevelTimeChangeDiffeomorph`, is proper. -/
+theorem isProperMap_comp_sublevelTimeChangeDiffeomorph_symm (hκt : Tendsto κ (𝓝[<] c) atTop) :
+    IsProperMap
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  have h := hW.isProperMap.comp_of_tendsto_nhdsLT hW.bddBelow hκ.continuousOn hκt
+  -- The general lemma is stated on the subtype `f ⁻¹' Iio c`; `T.symm` lands in `{f < c}`.
+  rw [← Continuous.coe_sublevelOpens _ c] at h
+  exact h.comp
+    (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm.toHomeomorph.isProperMap
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, is bounded below, as `f` is and `t ≤ κ t` on `(-∞, c)`. -/
+theorem bddBelow_range_comp_sublevelTimeChangeDiffeomorph_symm :
+    BddBelow (range
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) := by
+  obtain ⟨m, hm⟩ := hW.bddBelow
+  refine ⟨m, ?_⟩
+  rintro _ ⟨x, rfl⟩
+  exact (hm (mem_range_self _)).trans (le_apply_of_monotoneOn_deriv (hκ.differentiableOn
+    (by simp)) hκl hmono ((Continuous.mem_sublevelOpens _).1
+      ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x).property))
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, equals `f` on `{f ≤ l}`. -/
+theorem eqOn_comp_sublevelTimeChangeDiffeomorph_symm :
+    EqOn (fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) f
+      (f ⁻¹' Iic l) := by
+  intro x (hx : f x ≤ l)
+  simp only [hW.coe_sublevelTimeChangeDiffeomorph_symm_apply_of_le hκ hκl hmono hκc hcrit hx,
+    hκl _ hx]
+
+/-- The function `κ ∘ f` on `{f < c}`, carried to `M` by the time change
+`sublevelTimeChangeDiffeomorph`, stays above `l` where `f` does: the time change is the identity
+on `{f ≤ l}`, so it maps `{l < f < c}` onto `{l < f}`, and `t ≤ κ t` on `(-∞, c)`. -/
+theorem lt_comp_sublevelTimeChangeDiffeomorph_symm {x : M} (hx : l < f x) :
+    l < κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
+  have hx' := hx
+  rw [← T.apply_symm_apply x] at hx'
+  have hly : l < f (T.symm x) := by
+    by_contra! hy
+    rw [hW.sublevelTimeChangeDiffeomorph_apply_of_le hκ hκl hmono hκc hcrit _ hy] at hx'
+    exact hy.not_gt hx'
+  exact hly.trans_le (le_apply_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono
+    ((Continuous.mem_sublevelOpens _).1 (T.symm x).property))
+
+end EndFunction
 
 /-! ### The field `X` is gradient-like for the end function -/
 
@@ -406,24 +511,17 @@ theorem isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm :
   have hτ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) τ :=
     (hW.contMDiffOn_log_deriv_comp hκ hκl hmono).comp_contMDiff contMDiff_subtypeVal
       fun x ↦ x.property
-  have hdτ (x : O) : mvfderiv 𝓘(ℝ, E) τ x (Y x) =
-      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) := by
-    rw [Manifold.mvfderiv_comp_subtype_val]
-    exact congrArg _ (hY x)
   have hpos (x : O) : 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (Y x) := by
-    rw [hdτ]
+    rw [Manifold.mvfderiv_comp_subtype_val, hY]
     exact hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono (hO x)
   have hYs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y) :=
     VectorField.contMDiff_mpullback_subtypeVal hW.contMDiff_field.contMDiffOn
   have hcont : Continuous fun x ↦ (1 + mvfderiv 𝓘(ℝ, E) τ x (Y x))⁻¹ :=
     (continuous_const.add (hτ.mvfderiv hYs (by simp)).continuous).inv₀ fun x ↦ (hpos x).ne'
-  -- `T` pulls `X` back to the rescaled field, which is `(1 + dτ(Y))⁻¹ • Y`.
+  -- `T` pulls `X` back to `(1 + dτ(Y))⁻¹ • Y`.
   have hT : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) T X =
-      fun x ↦ (1 + mvfderiv 𝓘(ℝ, E) τ x (Y x))⁻¹ • Y x := by
-    rw [hW.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField hκ hκl hmono hκc hcrit hY
-      (h := fun x ↦ Real.exp (τ x)) fun x ↦ Real.exp_log (zero_lt_one.trans_le
-        (one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono (hO x)))]
-    exact funext fun x ↦ rescaledField_exp_comp_apply Y ((hτ x).mdifferentiableAt (by simp))
+      fun x ↦ (1 + mvfderiv 𝓘(ℝ, E) τ x (Y x))⁻¹ • Y x :=
+    funext <| hW.mpullback_sublevelTimeChangeDiffeomorph_apply hκ hκl hmono hκc hcrit
   have hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) (f ∘ Subtype.val : O → ℝ) :=
     (hW.isGeneralizedMorse.contMDiff.comp contMDiff_subtypeVal).mdifferentiable (by simp)
   have hκY : IsGradientLike (κ ∘ f ∘ Subtype.val) (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) T X) :=
