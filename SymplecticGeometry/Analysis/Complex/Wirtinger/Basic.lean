@@ -96,6 +96,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiff.conjWirtingerDeriv_apply` and `ContDiff.wirtingerDeriv_apply`: the Wirtinger
   derivatives of a `C^(m+1)` map, evaluated on a fixed vector, are `C^m`; the global forms of
   Tau Ceti's `ContDiffAt.conjWirtingerDeriv_apply` and `ContDiffAt.wirtingerDeriv_apply`.
+* `ContDiff.conjWirtingerDeriv_apply_of_contDiff`, `ContDiff.wirtingerDeriv_apply_of_contDiff`:
+  the same along a `C^m` vector field `Z`, for `z ↦ \bar∂g(z) (Z z)` and `z ↦ ∂g(z) (Z z)`.
 * `ContDiffAt.conjWirtingerDeriv`: for `g` of class `C^(m+1)` at `x`, the map `y ↦ \bar∂g(y)`
   into the complex-antilinear operators is `C^m` at `x`, not only its values on a fixed vector.
   `ContDiffAt.wirtingerDeriv` is the same for `y ↦ ∂g(y)`.
@@ -515,6 +517,26 @@ theorem _root_.ContDiff.conjWirtingerDeriv_apply (hg : ContDiff ℝ n g) (hmn : 
 theorem _root_.ContDiff.wirtingerDeriv_apply (hg : ContDiff ℝ n g) (hmn : m + 1 ≤ n) (v : V) :
     ContDiff ℝ m (fun z ↦ wirtingerDeriv g z v) :=
   contDiff_iff_contDiffAt.2 fun _ ↦ hg.contDiffAt.wirtingerDeriv_apply hmn v
+
+/-- The conjugate Wirtinger derivative of a `C^(m+1)` map, evaluated along a `C^m` vector field
+`Z`, is `C^m`. -/
+theorem _root_.ContDiff.conjWirtingerDeriv_apply_of_contDiff {Z : V → V} (hg : ContDiff ℝ n g)
+    (hmn : m + 1 ≤ n) (hZ : ContDiff ℝ m Z) :
+    ContDiff ℝ m (fun z ↦ conjWirtingerDeriv g z (Z z)) := by
+  have h {Z' : V → V} (hZ' : ContDiff ℝ m Z') : ContDiff ℝ m (fun z ↦ fderiv ℝ g z (Z' z)) :=
+    (hg.fderiv_right hmn).clm_apply hZ'
+  simp only [TauCeti.conjWirtingerDeriv_apply]
+  exact ((h hZ).add ((h (hZ.const_smul Complex.I)).const_smul Complex.I)).const_smul _
+
+/-- The Wirtinger derivative of a `C^(m+1)` map, evaluated along a `C^m` vector field `Z`, is
+`C^m`. -/
+theorem _root_.ContDiff.wirtingerDeriv_apply_of_contDiff {Z : V → V} (hg : ContDiff ℝ n g)
+    (hmn : m + 1 ≤ n) (hZ : ContDiff ℝ m Z) :
+    ContDiff ℝ m (fun z ↦ wirtingerDeriv g z (Z z)) := by
+  have h {Z' : V → V} (hZ' : ContDiff ℝ m Z') : ContDiff ℝ m (fun z ↦ fderiv ℝ g z (Z' z)) :=
+    (hg.fderiv_right hmn).clm_apply hZ'
+  simp only [TauCeti.wirtingerDeriv_apply]
+  exact ((h hZ).sub ((h (hZ.const_smul Complex.I)).const_smul Complex.I)).const_smul _
 
 end ContDiff
 
