@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import TauCeti.Analysis.Calculus.Deriv.Const
 
 /-!
 # Derivatives of functions constant on half-lines
@@ -15,7 +16,9 @@ positive order zero at `x`, with no regularity assumed: where it is differentiab
 is the one-sided one, that of a constant, and elsewhere `deriv` is zero by convention.
 
 For a function constant on `(-∞, a]` and on `[b, ∞)`, Tau Ceti's
-`TauCeti.deriv_eq_zero_of_not_mem_Ioo` gives a zero derivative outside `(a, b)`.
+`TauCeti.deriv_eq_zero_of_not_mem_Ioo` gives a zero derivative outside `(a, b)`;
+`deriv_eq_zero_of_eqOn_Iic_of_eqOn_Ici` states it with the two constant values given, as for a
+cut-off equal to `1` on `(-∞, a]` and to `0` on `[b, ∞)`.
 
 ## Main results
 
@@ -61,5 +64,15 @@ theorem iteratedDeriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddCommGro
     refine ih ?_
     filter_upwards [hd] with y hy
     rw [hy, hd.self_of_nhdsWithin Set.self_mem_Ici]
+
+/-- **A function constant on two half-lines has derivative zero off the interval between them.**
+If `f` is equal to `c` on `(-∞, a]` and to `d` on `[b, ∞)`, then `deriv f x = 0` for every
+`x ∉ (a, b)`. -/
+theorem deriv_eq_zero_of_eqOn_Iic_of_eqOn_Ici {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f : ℝ → F} {a b : ℝ} {c d : F} (hfa : Set.EqOn f (fun _ ↦ c) (Set.Iic a))
+    (hfb : Set.EqOn f (fun _ ↦ d) (Set.Ici b)) {x : ℝ} (hx : x ∉ Set.Ioo a b) :
+    deriv f x = 0 :=
+  TauCeti.deriv_eq_zero_of_not_mem_Ioo (fun _ hr ↦ (hfa hr).trans (hfa le_rfl).symm)
+    (fun _ hr ↦ hfb hr) x hx
 
 end
