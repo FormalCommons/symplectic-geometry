@@ -16,9 +16,9 @@ positive order zero at `x`, with no regularity assumed: where it is differentiab
 is the one-sided one, that of a constant, and elsewhere `deriv` is zero by convention.
 
 For a function constant on `(-∞, a]` and on `[b, ∞)`, Tau Ceti's
-`TauCeti.deriv_eq_zero_of_not_mem_Ioo` gives a zero derivative outside `(a, b)`;
-`deriv_eq_zero_of_eqOn_Iic_of_eqOn_Ici` states it with the two constant values given, as for a
-cut-off equal to `1` on `(-∞, a]` and to `0` on `[b, ∞)`.
+`TauCeti.deriv_eq_zero_of_not_mem_Ioo` gives a zero derivative outside `(a, b)`, with the value
+on `(-∞, a]` written as `μ a`; `deriv_eq_zero_of_notMem_Ioo` takes that value as given, as
+for a cut-off function.
 
 ## Main results
 
@@ -27,6 +27,8 @@ cut-off equal to `1` on `(-∞, a]` and to `0` on `[b, ∞)`.
 * `deriv_eq_zero_of_eventually_nhdsGE` and `iteratedDeriv_eq_zero_of_eventually_nhdsGE`: a
   function constant on `[x, x + δ)` has `deriv f x = 0` and `iteratedDeriv n f x = 0` for
   `n ≠ 0`.
+* `deriv_eq_zero_of_notMem_Ioo`: a function equal to `c` on `(-∞, a]` and to `c'` on `[b, ∞)`
+  has zero derivative outside `(a, b)`.
 -/
 
 public section
@@ -65,14 +67,12 @@ theorem iteratedDeriv_eq_zero_of_eventually_nhdsGE {F : Type*} [NormedAddCommGro
     filter_upwards [hd] with y hy
     rw [hy, hd.self_of_nhdsWithin Set.self_mem_Ici]
 
-/-- **A function constant on two half-lines has derivative zero off the interval between them.**
-If `f` is equal to `c` on `(-∞, a]` and to `d` on `[b, ∞)`, then `deriv f x = 0` for every
-`x ∉ (a, b)`. -/
-theorem deriv_eq_zero_of_eqOn_Iic_of_eqOn_Ici {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {f : ℝ → F} {a b : ℝ} {c d : F} (hfa : Set.EqOn f (fun _ ↦ c) (Set.Iic a))
-    (hfb : Set.EqOn f (fun _ ↦ d) (Set.Ici b)) {x : ℝ} (hx : x ∉ Set.Ioo a b) :
-    deriv f x = 0 :=
-  TauCeti.deriv_eq_zero_of_not_mem_Ioo (fun _ hr ↦ (hfa hr).trans (hfa le_rfl).symm)
-    (fun _ hr ↦ hfb hr) x hx
+/-- **A function constant on two half-lines has derivative zero outside the gap.** If `μ` is
+equal to `c` on `(-∞, a]` and to `c'` on `[b, ∞)`, then `deriv μ r = 0` for every `r ∉ (a, b)`.
+This is `TauCeti.deriv_eq_zero_of_not_mem_Ioo` with the lower value given as `c`. -/
+theorem deriv_eq_zero_of_notMem_Ioo {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {μ : ℝ → F} {a b : ℝ} {c c' : F} (hlow : ∀ r ≤ a, μ r = c) (hhigh : ∀ r, b ≤ r → μ r = c') :
+    ∀ r ∉ Set.Ioo a b, deriv μ r = 0 :=
+  TauCeti.deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ (hlow r hr).trans (hlow a le_rfl).symm) hhigh
 
 end

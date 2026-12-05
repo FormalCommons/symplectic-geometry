@@ -13582,7 +13582,7 @@ containing `ι '' closedBall 0 1`:
     - `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`;
     - every `x` with `f x ≤ 0` has `f =ᶠ[𝓝 x] θ'`, or `x ∈ Φ '' H γ` and
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
-    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι (σ 0)`,
+    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι 0`,
       or lies in `criticalPoints 𝓘(ℝ, E) φ` with `f =ᶠ[𝓝 x] φ`. Proof: by
       the previous item. Where `f = θ'` near `x`, `θ'` has no critical
       point on `W₁` and `θ` none on `W₀`, so off them
@@ -17507,7 +17507,7 @@ The rows.
 - **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
   points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
   for `hW` on a Hausdorff `M`, `hS : IsSteinStructureOn J ω X f O`,
-  `l` regular with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
+  `l` with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
   f ⁻¹' Iio l`, `a < l`, and `b` strictly increasing, tending to
   infinity, with `l < b 0`: a Weinstein homotopy with the form and the
   field fixed, fixed near `{f ≤ a}`, with a regular barrier `c` of its

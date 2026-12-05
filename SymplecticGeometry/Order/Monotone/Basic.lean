@@ -19,9 +19,7 @@ The dual forms bound the function above by `c`: an antitone function equal to `c
 (`Antitone.ge_of_eqOn_Iic`), and a monotone function equal to `c` on `[a, ∞)`
 (`Monotone.ge_of_eqOn_Ici`). Both follow from the first through `OrderDual`. An antitone
 function equal to `b` on `(-∞, a]` and to `c` on `[a', ∞)` thus takes its values in `[c, b]`
-(`Antitone.mem_Icc_of_eqOn_Iic_of_eqOn_Ici`), as a cut-off does in `[0, 1]`. Any function equal
-to `b` on `(-∞, a]` and to some `c ≠ b` on `[a', ∞)` has `a ≤ a'`
-(`le_of_eqOn_Iic_of_eqOn_Ici`).
+(`Antitone.mem_Icc_of_eqOn_Iic_of_eqOn_Ici`), as a cut-off does in `[0, 1]`.
 -/
 
 public section
@@ -54,12 +52,5 @@ theorem Antitone.mem_Icc_of_eqOn_Iic_of_eqOn_Ici {α β : Type*} [LinearOrder α
     {f : α → β} {a a' : α} {b c : β} (hf : Antitone f) (hfa : EqOn f (fun _ ↦ b) (Iic a))
     (hfa' : EqOn f (fun _ ↦ c) (Ici a')) (x : α) : f x ∈ Icc c b :=
   ⟨hf.dual_right.ge_of_eqOn_Ici (c := OrderDual.toDual c) hfa' x, hf.ge_of_eqOn_Iic hfa x⟩
-
-/-- A function on a linear order that is equal to `b` on `(-∞, a]` and to `c ≠ b` on `[a', ∞)`
-has `a ≤ a'`. -/
-theorem le_of_eqOn_Iic_of_eqOn_Ici {α β : Type*} [LinearOrder α] {f : α → β} {a a' : α}
-    {b c : β} (hbc : b ≠ c) (hfa : EqOn f (fun _ ↦ b) (Iic a))
-    (hfa' : EqOn f (fun _ ↦ c) (Ici a')) : a ≤ a' :=
-  not_lt.1 fun h ↦ hbc ((hfa (le_refl a)).symm.trans (hfa' h.le))
 
 end
