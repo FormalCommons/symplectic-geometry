@@ -25,7 +25,7 @@ bounds on such functions that the weights need.
 
 * `SymplecticGeometry.setOf_neg_log_sub_le_subset`: if `ρ < c` on `Ω`, each sublevel set
   `{x ∈ Ω | s x ≤ t}` lies in `closure Ω ∩ {ρ ≤ c - e^{-t}}`. When also `ρ = c` on
-  `frontier Ω`, that set is contained in `Ω` (`closure_inter_preimage_Iic_sub_subset`). It is
+  `frontier Ω`, that set is contained in `Ω` (`closure_inter_preimage_Iic_subset`). It is
   closed when `ρ` is continuous on `closure Ω`, and then compact when `closure Ω` is
   (`LowerSemicontinuousOn.isCompact_inter_preimage_Iic`), so `s` is an exhaustion of `Ω`.
 * `SymplecticGeometry.contMDiffOn_comp_neg_log_sub`: if `h` is `C^n` and `ρ` is `C^n` on a set
