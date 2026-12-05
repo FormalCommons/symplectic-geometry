@@ -22,6 +22,7 @@ import TauCeti.Topology.ContinuousOn.CompactDomination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import TauCeti.Topology.Maps.Proper.Basic
+import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 
 /-!

@@ -29,7 +29,6 @@ for a cut-off function.
   `n ≠ 0`.
 * `deriv_eq_zero_of_notMem_Ioo`: a function equal to `c` on `(-∞, a]` and to `c'` on `[b, ∞)`
   has zero derivative outside `(a, b)`.
-* `lt_of_forall_le_eq_of_forall_ge_eq`: if moreover `c ≠ c'`, then `a < b`.
 -/
 
 public section
@@ -75,11 +74,5 @@ theorem deriv_eq_zero_of_notMem_Ioo {F : Type*} [NormedAddCommGroup F] [NormedSp
     {μ : ℝ → F} {a b : ℝ} {c c' : F} (hlow : ∀ r ≤ a, μ r = c) (hhigh : ∀ r, b ≤ r → μ r = c') :
     ∀ r ∉ Set.Ioo a b, deriv μ r = 0 :=
   TauCeti.deriv_eq_zero_of_not_mem_Ioo (fun r hr ↦ (hlow r hr).trans (hlow a le_rfl).symm) hhigh
-
-/-- If `f` is equal to `c` on `(-∞, a]` and to `c'` on `[b, ∞)`, with `c ≠ c'`, then `a < b`. -/
-theorem lt_of_forall_le_eq_of_forall_ge_eq {α β : Type*} [LinearOrder α] {f : α → β}
-    {a b : α} {c c' : β} (hne : c ≠ c') (hlow : ∀ r ≤ a, f r = c)
-    (hhigh : ∀ r, b ≤ r → f r = c') : a < b :=
-  not_le.1 fun h ↦ hne ((hlow b h).symm.trans (hhigh b le_rfl))
 
 end
