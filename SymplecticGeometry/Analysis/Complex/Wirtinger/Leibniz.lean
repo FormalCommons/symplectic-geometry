@@ -28,8 +28,8 @@ The proof follows that of Tau Ceti's `TauCeti.HasWeakLineDerivOn.contDiffOn_smul
 `Ω` is a test function. Since the tests of `TauCeti.HasWeakConjWirtingerDerivOn` are real, the
 rule is first proved for a real factor and then applied to the real and imaginary parts of `c`.
 
-The same rule, tested against one function on an open set `D` of a finite-dimensional complex
-vector space, is an identity of integrals:
+The same rule, tested against one function on an open set `D` of a complex normed space, is an
+identity of integrals (the first lemma asks that the space be locally compact):
 
 * `MeasureTheory.LocallyIntegrableOn.integral_mul_conjWirtingerDeriv_mul`:
   `∫_D w ∂̄_v(r θ) = ∫_D r w ∂̄_v θ + ∫_D w (∂̄_v r) θ` for `w` locally integrable on `D`, `r` of
