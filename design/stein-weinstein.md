@@ -14138,7 +14138,7 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     same, since `σ`, the frame and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives
-    `D : ModelSurroundChart E m φ ι C`: `σ` and `Φ` as 14d19 does, and
+    `D : RadialModelChart E m φ ι C 8`: `σ` and `Φ` as 14d19 does, and
     then, for every open `U ⊇ ι '' closedBall 0 1` and every open
     `U₁ ⊇ ι '' sphere 0 1`, a `ModelSurroundImplant D U U₁ η`: the rest
     of its conclusions, with `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7
