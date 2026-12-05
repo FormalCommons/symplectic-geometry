@@ -134,22 +134,26 @@ theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsP
   exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
     fun x hx ↦ (hfg x).trans (hb hx)
 
+omit [OrderTopology α] in
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
-below, stays proper after composition with a continuous `h` that tends to infinity at infinity:
-`h ∘ f` is proper. No monotonicity of `h` is needed. -/
-theorem IsProperMap.comp_of_tendsto_atTop [CompactlyCoherentSpace α] [NoMaxOrder α] {f : X → α}
-    {h : α → α} (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
+below, stays proper after composition with a continuous `h` into a linear order that tends to
+infinity at infinity: `h ∘ f` is proper. No monotonicity of `h` is needed. -/
+theorem IsProperMap.comp_of_tendsto_atTop {β : Type*} [TopologicalSpace β] [LinearOrder β]
+    [OrderClosedTopology β] [NoMaxOrder β] {f : X → α} {h : α → β}
+    (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
     (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsProperMap (h ∘ f) := by
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hh.comp hf.continuous, fun K hK ↦ ?_⟩
-  rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
-  · simp
-  have : Nonempty α := ⟨k⟩
-  obtain ⟨b, hb⟩ := hK.bddAbove
-  -- `h > b` from some `y₀` on, so `h ∘ f` lands in `K ⊆ Iic b` only where `f < y₀`.
+  refine isProperMap_iff_ultrafilter_of_t2.2 ⟨hh.comp hf.continuous, fun 𝒰 y hy ↦ ?_⟩
+  obtain ⟨x₀, -⟩ := 𝒰.nonempty_of_mem Filter.univ_mem
+  have : Nonempty α := ⟨f x₀⟩
+  obtain ⟨b, hb⟩ := exists_gt y
+  -- `h > b` from some `y₀` on, so `h ∘ f < b`, which holds near `𝒰`, forces `f ≤ y₀`.
   obtain ⟨y₀, hy₀⟩ := Filter.eventually_atTop.1 (hht.eventually_gt_atTop b)
-  exact (hf.isCompact_preimage_Iic hbdd y₀).of_isClosed_subset
-    (hK.isClosed.preimage (hh.comp hf.continuous))
-    fun x hx ↦ le_of_not_ge fun hx' ↦ (hy₀ _ hx').not_ge (hb hx)
+  have hmem : f ⁻¹' Iic y₀ ∈ 𝒰 :=
+    Filter.mem_of_superset (hy (Iio_mem_nhds hb)) fun x hx ↦
+      le_of_not_ge fun hx' ↦ (hy₀ _ hx').not_gt hx
+  obtain ⟨x, -, hx⟩ :=
+    (hf.isCompact_preimage_Iic hbdd y₀).ultrafilter_le_nhds 𝒰 (Filter.le_principal_iff.2 hmem)
+  exact ⟨x, hx⟩
 
 /-- Let `f` be a proper map into a linear order with compact closed intervals, whose range is
 bounded below, and let `h` be continuous on `Iio c` and tend to infinity at `c` from the left.
