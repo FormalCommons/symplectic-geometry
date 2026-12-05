@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
