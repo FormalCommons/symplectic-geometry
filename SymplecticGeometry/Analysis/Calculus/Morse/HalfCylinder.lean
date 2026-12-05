@@ -32,7 +32,7 @@ every critical point of `f + μ` in `S` the Hessian of `f + μ` is positive on s
 
 `μ (t, y) = β ‖y‖ * Λ t`, where `β` is the radial cutoff of
 `exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv` (`1` up to `1/2`, `0` from `1`
-on, with `β'' ≥ K |β'|` near `1`) and `Λ` is the convex profile of `exists_contDiff_profile`
+on, with `β'' ≥ K |β'|` near `1`) and `Λ` is the convex profile of `exists_isConvexProfile`
 (`0` up to `-3/4`, `Λ'' ≥ L Λ'`, `Λ' ≥ A` from `-1/2` on, `Λ ≤ (t + 3/4) Λ'`). On the compact
 pieces `[-1, n] × closedBall 0 1` the Hessian of `f` is bounded by `C n`, and away from the box
 `(-1/2, 1/2) × ball 0 (1/2)` the size of the differential of `f` is at least `ε n > 0`.
@@ -202,7 +202,7 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     exact ⟨⌈t⌉₊, Nat.ceil_mono ht.2, (hL t).symm⟩
   -- The profile `Λ`.
   obtain ⟨Λ, hP⟩ :=
-    exists_contDiff_profile (t₀ := -3 / 4) (b := -1 / 2) (A := |C₁| + 1) (by norm_num) hLbdd
+    exists_isConvexProfile (t₀ := -3 / 4) (b := -1 / 2) (A := |C₁| + 1) (by norm_num) hLbdd
   -- The modification `μ`.
   have hβnear : β =ᶠ[𝓝 0] fun _ ↦ β 0 :=
     eventually_of_mem (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)) fun r hr ↦

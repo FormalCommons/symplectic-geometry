@@ -33,7 +33,7 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
 
 ## Construction
 
-Let `Λ` be the flat convex profile of `SymplecticGeometry.exists_contDiff_profile` at `0`, with
+Let `Λ` be the flat convex profile of `SymplecticGeometry.exists_isConvexProfile` at `0`, with
 `Λ' ≥ 1` on `[1, ∞)`, and `y t = (c - t)⁻¹ - (c - l)⁻¹`, which is increasing and convex on
 `(-∞, c)`, nonpositive on `(-∞, l]`, and tends to `+∞` at `c`. Then `κ t = t + Λ (y t)`, with
 `κ' t = 1 + Λ' (y t) * ((c - t)⁻¹) ^ 2` and
@@ -63,7 +63,7 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
       MonotoneOn (deriv κ) (Iio c) ∧ (∀ t < c, 0 ≤ iteratedDeriv 2 κ t) ∧
       Tendsto κ (𝓝[<] c) atTop ∧ Tendsto (deriv κ) (𝓝[<] c) atTop := by
   obtain ⟨Λ, hP⟩ :=
-    exists_contDiff_profile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
+    exists_isConvexProfile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
       fun _ _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; rfl⟩
   have hΛd : Differentiable ℝ Λ := hP.contDiff.differentiable (by simp)
   have hΛ'd : Differentiable ℝ (deriv Λ) :=

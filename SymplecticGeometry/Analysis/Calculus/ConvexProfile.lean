@@ -27,7 +27,7 @@ derivative: `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`.
 
 * `SymplecticGeometry.IsConvexProfile`: the properties of the profile, as named fields.
 * `SymplecticGeometry.IsConvexProfile.deriv_deriv_nonneg`: such a profile has `Λ'' ≥ 0`.
-* `SymplecticGeometry.exists_contDiff_profile`: the profile `Λ` exists.
+* `SymplecticGeometry.exists_isConvexProfile`: the profile `Λ` exists.
 
 ## Construction
 
@@ -52,11 +52,11 @@ open scoped Topology Manifold ContDiff
 
 namespace SymplecticGeometry
 
-/-- `Λ : ℝ → ℝ` is a flat convex profile from `t₀`, with lower bound `L` for `Λ'' / Λ'` and slope
-`A` from `b` on: it is smooth, vanishes together with its derivative on `(-∞, t₀]`, is
-nonnegative with nonnegative derivative, has positive derivative after `t₀`, satisfies
-`max (L t) 0 * Λ' t ≤ Λ'' t` for every `t`, has `Λ' ≥ A` and `A * (t - b) ≤ Λ t` on `[b, ∞)`,
-and satisfies `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
+/-- `Λ : ℝ → ℝ` is a flat convex profile from `t₀`, with lower bound `L` for `Λ'' / Λ'`
+after `t₀` and slope `A` from `b` on: it is smooth, vanishes together with its derivative on
+`(-∞, t₀]`, is nonnegative with nonnegative derivative, has positive derivative after `t₀`,
+satisfies `max (L t) 0 * Λ' t ≤ Λ'' t` for every `t`, has `Λ' ≥ A` and `A * (t - b) ≤ Λ t`
+on `[b, ∞)`, and satisfies `Λ t ≤ (t - t₀) * Λ' t` for `t > t₀`. -/
 structure IsConvexProfile (t₀ b A : ℝ) (L Λ : ℝ → ℝ) : Prop where
   /-- `Λ` is smooth. -/
   contDiff : ContDiff ℝ ∞ Λ
@@ -91,8 +91,9 @@ theorem deriv_deriv_nonneg (h : IsConvexProfile t₀ b A L Λ) (t : ℝ) :
 end IsConvexProfile
 
 /-- For `t₀ < b`, any `A`, and any `L : ℝ → ℝ` bounded above on bounded intervals, there is a flat
-convex profile from `t₀` with lower bound `L` for `Λ'' / Λ'` and slope `A` from `b` on. -/
-theorem exists_contDiff_profile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ}
+convex profile from `t₀` with lower bound `L` for `Λ'' / Λ'` after `t₀` and slope `A` from `b`
+on. -/
+theorem exists_isConvexProfile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ}
     (hL : ∀ c d, BddAbove (L '' Icc c d)) :
     ∃ Λ : ℝ → ℝ, IsConvexProfile t₀ b A L Λ := by
   -- A smooth majorant `g` of `max L 0`, and its primitive `G` from `t₀`.
