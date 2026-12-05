@@ -10,9 +10,10 @@ public import Mathlib.Topology.Semicontinuity.Defs
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.Semicontinuity.Basic
+import TauCeti.Topology.VectorBundle.Radius
 
 /-!
-# Lower semicontinuity of the operator norm of a section of a hom bundle
+# The operator norm of a section of a hom bundle
 
 Let `E₁` and `E₂` be vector bundles over `B`, over a densely normed field `𝕜`, whose fibres
 are normed spaces and whose fibre norms are continuous on the total spaces
@@ -24,6 +25,12 @@ through the trivialization of `E₁` at `b x₀`, to a continuous family of vect
 `b x` (`Bundle.Trivialization.continuousAt_totalSpaceMk_symm`), and `‖ϕ x (v x)‖` and `‖v x‖`
 are continuous at `x₀` by `ContinuousAt.clm_bundle_apply` and the continuity of the fibre norms.
 
+When `E₁` is moreover a continuous real Riemannian bundle, the operator norm of a continuous
+section of the hom bundle is bounded on every compact subset of the base. The vectors that the
+section sends into the open unit ball form an open neighbourhood of the zero section, and over a
+compact set such a neighbourhood contains all vectors of norm at most some `r > 0`, by Tau Ceti's
+`IsCompact.exists_pos_forall_norm_le_subset_bundle`; the operator norm is then at most `1 / r`.
+
 ## Main results
 
 * `ContinuousAt.lowerSemicontinuousAt_norm_bundle`: the operator norm of a family of fibre maps
@@ -32,6 +39,8 @@ are continuous at `x₀` by `ContinuousAt.clm_bundle_apply` and the continuity o
 * `IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle`: if no `ϕ x` vanishes on a compact set
   `K`, there is `m > 0` with `m ≤ ‖ϕ x‖` on a neighbourhood of `K`, by
   `IsCompact.exists_mem_nhdsSet_forall_lt_of_lowerSemicontinuous`.
+* `IsCompact.exists_forall_norm_le_bundle`: on a compact set, the operator norm of a continuous
+  section of the hom bundle out of a continuous Riemannian bundle is bounded.
 -/
 
 public section
@@ -97,3 +106,40 @@ theorem IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle {K : Set X} (hK : IsC
   let ⟨U, hU, m, hm, hmU⟩ := hK.exists_mem_nhdsSet_forall_lt_of_lowerSemicontinuous
     hϕ.lowerSemicontinuous_norm_bundle fun x hx ↦ norm_pos_iff.2 (h0 x hx)
   ⟨U, hU, m, hm, fun x hx ↦ (hmU x hx).le⟩
+
+section Bound
+
+variable {B : Type*} [TopologicalSpace B]
+  {F₁ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
+  {E₁ : B → Type*} [TopologicalSpace (TotalSpace F₁ E₁)] [∀ x, NormedAddCommGroup (E₁ x)]
+  [∀ x, InnerProductSpace ℝ (E₁ x)] [FiberBundle F₁ E₁] [VectorBundle ℝ F₁ E₁]
+  [IsContinuousRiemannianBundle F₁ E₁]
+  {F₂ : Type*} [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
+  {E₂ : B → Type*} [TopologicalSpace (TotalSpace F₂ E₂)] [∀ x, NormedAddCommGroup (E₂ x)]
+  [∀ x, NormedSpace ℝ (E₂ x)] [FiberBundle F₂ E₂] [VectorBundle ℝ F₂ E₂]
+  [TauCeti.ContinuousFiberNorm F₂ E₂]
+
+/-- For a continuous Riemannian bundle `E₁` and a bundle `E₂` with continuous fibre norms, the
+operator norm `‖ϕ x‖` of a continuous section `ϕ` of the hom bundle is bounded on a compact
+subset of the base. -/
+theorem IsCompact.exists_forall_norm_le_bundle {K : Set B} (hK : IsCompact K)
+    {ϕ : ∀ x, E₁ x →L[ℝ] E₂ x}
+    (hϕ : Continuous fun x ↦ TotalSpace.mk' (F₁ →L[ℝ] F₂)
+      (E := fun y ↦ E₁ y →L[ℝ] E₂ y) x (ϕ x)) :
+    ∃ C, 0 ≤ C ∧ ∀ x ∈ K, ‖ϕ x‖ ≤ C := by
+  -- The vectors that `ϕ` sends into the open unit ball form an open neighbourhood of the zero
+  -- section, which contains the vectors of norm at most some `r > 0` over `K`.
+  have hcont : Continuous fun p : TotalSpace F₁ E₁ ↦ ‖ϕ p.proj p.snd‖ :=
+    ((hϕ.comp (FiberBundle.continuous_proj F₁ E₁)).clm_bundle_apply
+      (continuous_id.congr fun p ↦ (TotalSpace.eta p).symm)).norm_bundle_of_continuousFiberNorm
+  obtain ⟨r, hr, hU⟩ := hK.exists_pos_forall_norm_le_subset_bundle
+    (U := {p | ‖ϕ p.proj p.snd‖ < 1}) (isOpen_lt hcont continuous_const) fun x _ ↦ by
+      simp [zeroSection]
+  refine ⟨r⁻¹, by positivity, fun x hx ↦ (ϕ x).opNorm_le_of_unit_norm (by positivity) ?_⟩
+  intro u hu
+  have h := hU x hx (r • u) (by rw [norm_smul, hu, Real.norm_of_nonneg hr.le, mul_one])
+  rw [Set.mem_ofPred_eq, map_smul, norm_smul, Real.norm_of_nonneg hr.le] at h
+  rw [show ‖ϕ x u‖ = r⁻¹ * (r * ‖ϕ x u‖) by field_simp]
+  exact mul_le_of_le_one_right (by positivity) h.le
+
+end Bound

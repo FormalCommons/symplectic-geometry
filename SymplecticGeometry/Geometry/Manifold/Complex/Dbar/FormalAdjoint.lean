@@ -20,6 +20,8 @@ import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Topology.VectorBundle.Hom
+import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 
 /-!
@@ -77,6 +79,12 @@ bound is stated with `|∂̄h|`. Changing the weight `ψ` to `ψ - s` adds `-(ds
 `ϑ_ψ f`; with `∂̄ e^s = e^s ∂̄s` the Leibniz rule turns this into the weight shift
 `ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)` (Hörmander, §4.1 and §5.2).
 
+For a real function `h`, the real and imaginary parts of `∂̄h` are `dh / 2` and `dh ∘ J / 2`,
+so `|∂̄h| ≤ (1 + ‖J‖) / 2 · ‖dh‖` pointwise, `‖J‖` being the operator norm of `J` for the
+metric. As `J` is continuous, `‖J‖` is bounded on a compact set (the library's
+`IsCompact.exists_forall_norm_le_bundle`), which bounds `|∂̄h|` there by a fixed multiple of
+`‖dh‖`.
+
 ## Main definitions
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldRe`,
@@ -118,6 +126,11 @@ bound is stated with `|∂̄h|`. Changing the weight `ψ` to `ψ - s` adds `-(ds
   weight `ψ` to `ψ - s` subtracts `ds(A) - i ds(B)` from `ϑ_ψ f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_of_val_eq_exp_smul`: the weight
   shift `ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarFunction_ofReal_le`:
+  `|∂̄h| ≤ (1 + ‖J‖) / 2 · ‖dh‖` pointwise, for a real function `h`.
+* `exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: on a compact set, `|∂̄h| ≤ K ‖dh‖` with `K`
+  independent of `h`.
 
 ## References
 
@@ -546,6 +559,83 @@ theorem norm_dbarFormalAdjointFun_sub_mul_le (ψ : M → ℝ) {Ω : Set M} (hΩ 
         ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
   rw [J.dbarFormalAdjointFun_of_val_eq_smul ψ hΩ hh hfΩ hg x, sub_sub_cancel_left, norm_neg]
   exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
+
+/-- For a real function `h` differentiable at `x`, the Hermitian Gram norm of `∂̄h` at `x` is at
+most `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are
+operator norms for the Riemannian metric. -/
+theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M}
+    (hh : MDifferentiableAt I 𝓘(ℝ) h x) :
+    ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤
+      (1 + ‖J.toEndomorphism x‖) / 2 * ‖mvfderiv I h x‖ := by
+  set ℓ := J.dbarFunction (fun y ↦ (h y : ℂ)) x with hℓ
+  -- The real and imaginary parts of `∂̄h` are `dh / 2` and `dh ∘ J / 2`.
+  have hofReal : (fun y ↦ (h y : ℂ)) = ofRealCLM ∘ h :=
+    funext fun y ↦ (ofRealCLM_apply (h y)).symm
+  have hre : reCLM.comp ℓ = (2⁻¹ : ℝ) • mvfderiv I h x := by
+    ext v
+    rw [ContinuousLinearMap.comp_apply, hℓ, hofReal, dbarFunction_apply,
+      ofRealCLM.mvfderiv_comp_apply hh, ofRealCLM.mvfderiv_comp_apply hh]
+    simp only [ofRealCLM_apply, smul_add, map_add, real_smul, smul_eq_mul]
+    simp only [reCLM_apply, smul_apply, mul_re, mul_im, ofReal_re, ofReal_im, I_re, I_im]
+    ring
+  have him : imCLM.comp ℓ = (2⁻¹ : ℝ) • (mvfderiv I h x).comp (J.toEndomorphism x) := by
+    ext v
+    rw [ContinuousLinearMap.comp_apply, hℓ, hofReal, dbarFunction_apply,
+      ofRealCLM.mvfderiv_comp_apply hh, ofRealCLM.mvfderiv_comp_apply hh]
+    simp only [ofRealCLM_apply, smul_add, map_add, real_smul, smul_eq_mul]
+    simp only [imCLM_apply, smul_apply, ContinuousLinearMap.comp_apply, mul_re, mul_im, ofReal_re,
+      ofReal_im, I_re, I_im]
+    ring
+  -- In degree one, the Gram norm of a real form is its operator norm.
+  have hsq (L : ℂ →L[ℝ] ℝ) : (formMetric I M 1).inner x
+      (L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ))
+      (L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)) =
+      ‖L.comp ℓ‖ ^ 2 := by
+    have hL : L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ) =
+        ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ (0 : Fin 1) (L.comp ℓ) := by
+      ext v
+      simp
+    rw [formMetric_inner, hL,
+      ← ContinuousAlternatingMap.norm_ofSubsingleton (𝕜 := ℝ) (ι := Fin 1) 0 (L.comp ℓ),
+      ← ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one,
+      Real.sq_sqrt (alternatingFormInner_self_nonneg _)]
+  have hre' : ‖reCLM.comp ℓ‖ ≤ 2⁻¹ * ‖mvfderiv I h x‖ := by
+    rw [hre]
+    exact (ContinuousLinearMap.opNorm_smul_le _ _).trans_eq (by norm_num)
+  have him' : ‖imCLM.comp ℓ‖ ≤ 2⁻¹ * (‖mvfderiv I h x‖ * ‖J.toEndomorphism x‖) := by
+    rw [him]
+    refine (ContinuousLinearMap.opNorm_smul_le _ _).trans ?_
+    rw [Real.norm_of_nonneg (by norm_num)]
+    gcongr
+    exact ContinuousLinearMap.opNorm_comp_le _ _
+  rw [← pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero,
+    SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq, hsq, hsq]
+  have h0 := norm_nonneg (reCLM.comp ℓ)
+  have h1 := norm_nonneg (imCLM.comp ℓ)
+  have h2 := norm_nonneg (mvfderiv I h x)
+  have h3 := norm_nonneg (J.toEndomorphism x)
+  nlinarith [mul_nonneg h2 h3, mul_le_mul hre' hre' h0 (by positivity),
+    mul_le_mul him' him' h1 (by positivity)]
+
+/-- On a compact set `L`, the Hermitian Gram norm of `∂̄h` is at most a fixed multiple `K` of the
+norm of `dh` for the Riemannian metric, at every point of `L` where `h : M → ℝ` is
+differentiable. The constant does not depend on `h`. -/
+theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L : Set M}
+    (hL : IsCompact L) :
+    ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ h : M → ℝ, MDifferentiableAt I 𝓘(ℝ) h x →
+      ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+            (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤ K * ‖mvfderiv I h x‖ := by
+  obtain ⟨C, hC, hCL⟩ := hL.exists_forall_norm_le_bundle J.toEndomorphism.contMDiff.continuous
+  refine ⟨(1 + C) / 2, by positivity, fun x hx h hh ↦ ?_⟩
+  refine (J.norm_toWithHermitianGram_dbarFunction_ofReal_le hh).trans ?_
+  gcongr
+  exact hCL x hx
 
 variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
 
