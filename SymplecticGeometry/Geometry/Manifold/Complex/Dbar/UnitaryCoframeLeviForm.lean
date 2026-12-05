@@ -52,13 +52,16 @@ variable [FiniteDimensional ℂ E] {ι : Type*} [Fintype ι] [LinearOrder ι]
   [LocallyFiniteOrderBot ι] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
+-- Named, as the next instance is: the automatic names are those of the same instances of other
+-- files of `Dbar/`, and a file that imports several of them would see them twice.
+local instance instIsManifoldUnitaryCoframeLeviForm : IsManifold 𝓘(ℝ, E) ∞ M :=
   IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+local instance instIsContinuousRiemannianBundleUnitaryCoframeLeviForm :
+    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
     (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
 
