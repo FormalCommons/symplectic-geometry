@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
@@ -23,9 +24,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 Let `V` be a finite-dimensional complex normed space with an additive Haar measure `μ`, and let
 `φ : V → ℝ` be a weight. Against the measure `e^{-φ} μ`, the formal adjoint of `∂̄ₑ` is `-δₑ`,
 where `δₑ u = ∂ₑ u - (∂ₑ φ) u = e^{φ} ∂ₑ (e^{-φ} u)` is the Wirtinger derivative twisted by the
-weight. This file proves that fact, computes the commutator of `δᵥ` with `∂̄ₑ`, and combines the
-two into Hörmander's identity for compactly supported `(0,1)`-forms with one weight, the flat
-computation behind the basic `L²` estimate for `∂̄`.
+weight. This file proves that fact, also along a vector field, computes the commutator of `δᵥ`
+with `∂̄ₑ`, and combines the two into Hörmander's identity for compactly supported `(0,1)`-forms
+with one weight, the flat computation behind the basic `L²` estimate for `∂̄`.
 
 ## Main results
 
@@ -33,6 +34,11 @@ computation behind the basic `L²` estimate for `∂̄`.
   `∫ δₑu * conj w * e^{-φ} = -∫ u * conj (∂̄ₑw) * e^{-φ}`. It applies
   `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg` to `e^{-φ} u`, with the chain rule
   `TauCeti.wirtingerDeriv_cexp_apply`.
+* `TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul`: the same along a `C¹`
+  vector field `X`, `∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_X w) + div X * conj w) * e^{-φ}`,
+  where `div X` is the complex trace of `∂X`. In a basis `b`, `X = ∑ₖ Xₖ • b k`; the previous
+  result in the direction `b k`, applied to `u` and `conj Xₖ * w`, gives the `k`-th term, and
+  `TauCeti.trace_wirtingerDeriv_eq_sum` sums the terms `∂_{b k} Xₖ` to `div X`.
 * `TauCeti.wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
   the commutator of `δ` and `∂̄` along two vector fields `X`, `Y` differentiable at `z`,
   `δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` with `L = TauCeti.leviForm φ z`,
@@ -46,7 +52,7 @@ computation behind the basic `L²` estimate for `∂̄`.
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: for two
   directions `e`, `v` and functions `u`, `w`, the first compactly supported,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`,
-  from the two results above.
+  from the first result and the commutator for constant fields.
 * `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: for a basis `b` of `V` indexed by a
   finite linear order and `C²` compactly supported coefficients `fⱼ`,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
@@ -57,7 +63,7 @@ computation behind the basic `L²` estimate for `∂̄`.
 ## References
 
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, §4.2, (4.2.8) and (4.2.9), and §5.2.
+  North-Holland, 1990, §4.2, (4.2.8) and (4.2.9), and §5.2 for vector fields.
 -/
 
 public section
@@ -171,6 +177,93 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg {u w : V → ℂ} {�
     ext z; rw [ofReal_exp, ofReal_neg]; ring
   rw [h₁, h₂]
   exact integral_wirtingerDeriv_apply_mul_conj_eq_neg hg hw h' e
+
+/-- **Weighted integration by parts along a vector field.** Let `φ` be a real `C¹` weight, `X` a
+`C¹` vector field on `V`, and `u`, `w` functions of class `C¹`, one of them compactly supported.
+Write `δ_X u = ∂_{X} u - (∂_{X} φ) u` for the twisted derivative along `X`, with
+`∂_{X} u (z) = ∂u(z) (X z)`. Then
+`∫ δ_X u * conj w * e^{-φ} = -∫ u * (conj (∂̄_{X} w) + (div X) * conj w) * e^{-φ}`, where
+`∂̄_{X} w (z) = ∂̄w(z) (X z)` and `div X (z)` is the complex trace of `∂X(z)`, the holomorphic
+divergence of `X`. For constant `X` this is
+`TauCeti.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg`. -/
+theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul {u w : V → ℂ}
+    {φ : V → ℝ} {X : V → V} (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hu : ContDiff ℝ 1 u)
+    (hw : ContDiff ℝ 1 w) (h : HasCompactSupport u ∨ HasCompactSupport w) :
+    ∫ z, (wirtingerDeriv u z (X z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) *
+        conj (w z) * (Real.exp (-φ z) : ℂ) ∂μ =
+      -∫ z, u z * (conj (conjWirtingerDeriv w z (X z)) +
+        LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * (Real.exp (-φ z) : ℂ) ∂μ := by
+  set b := Module.finBasis ℂ V
+  set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
+  set E : V → ℂ := fun z ↦ (Real.exp (-φ z) : ℂ)
+  -- The coordinates of `X` in the basis `b`, and the functions `conj Xₖ * w`.
+  set C : Fin (Module.finrank ℂ V) → V → ℂ := fun k y ↦ b.coord k (X y)
+  set W : Fin (Module.finrank ℂ V) → V → ℂ := fun k y ↦ conj (C k y) * w y
+  have hC (k) : ContDiff ℝ 1 (C k) :=
+    ((LinearMap.toContinuousLinearMap (b.coord k)).restrictScalars ℝ).contDiff.comp hX
+  have hcC (k) : ContDiff ℝ 1 (fun y ↦ conj (C k y)) := conjCLE.contDiff.comp (hC k)
+  have hW (k) : ContDiff ℝ 1 (W k) := (hcC k).mul hw
+  have hψ : ContDiff ℝ 1 ψ := ofRealCLM.contDiff.comp hφ
+  have hXz (z : V) : X z = ∑ k, C k z • b k := (b.sum_repr (X z)).symm
+  have hdW (k) (z : V) : conjWirtingerDeriv (W k) z (b k) =
+      conj (wirtingerDeriv (C k) z (b k)) * w z + conj (C k z) * conjWirtingerDeriv w z (b k) := by
+    have hm := conjWirtingerDeriv_smul_apply ((hcC k).differentiable one_ne_zero z)
+      (hw.differentiable one_ne_zero z) (b k)
+    simp only [smul_eq_mul] at hm
+    simp only [W, hm, conjWirtingerDeriv_conj_comp_apply]
+    ring
+  -- Continuity, and integrability from the compact support of `u` or of `w`.
+  have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
+  obtain ⟨K, hK, hKu⟩ : ∃ K, IsCompact K ∧
+      ((∀ z ∉ K, z ∉ tsupport u) ∨ (∀ z ∉ K, z ∉ tsupport w)) := by
+    rcases h with h | h
+    · exact ⟨_, h, .inl fun _ ↦ id⟩
+    · exact ⟨_, h, .inr fun _ ↦ id⟩
+  have hI (F : V → ℂ) (hF : Continuous F) (h0 : ∀ z, z ∉ K → F z = 0) : Integrable F μ :=
+    hF.integrable_of_hasCompactSupport (HasCompactSupport.intro hK h0)
+  set P : Fin (Module.finrank ℂ V) → V → ℂ := fun k z ↦
+    (wirtingerDeriv u z (b k) - wirtingerDeriv ψ z (b k) * u z) * conj (W k z) * E z
+  set Q : Fin (Module.finrank ℂ V) → V → ℂ := fun k z ↦
+    u z * conj (conjWirtingerDeriv (W k) z (b k)) * E z
+  have hPi (k) : Integrable (P k) μ := by
+    refine hI _ ?_ fun z hz ↦ ?_
+    · exact (((hu.continuous_wirtingerDeriv_apply _).sub
+        ((hψ.continuous_wirtingerDeriv_apply _).mul hu.continuous)).mul
+        (continuous_conj.comp (hW k).continuous)).mul hEc
+    · rcases hKu with h | h
+      · simp [P, image_eq_zero_of_notMem_tsupport (h z hz),
+          wirtingerDeriv_of_notMem_tsupport (h z hz)]
+      · simp [P, W, image_eq_zero_of_notMem_tsupport (h z hz)]
+  have hQi (k) : Integrable (Q k) μ := by
+    refine hI _ ?_ fun z hz ↦ ?_
+    · exact (hu.continuous.mul
+        (continuous_conj.comp ((hW k).continuous_conjWirtingerDeriv_apply _))).mul hEc
+    · rcases hKu with h | h
+      · simp [Q, image_eq_zero_of_notMem_tsupport (h z hz)]
+      · simp [Q, hdW, image_eq_zero_of_notMem_tsupport (h z hz),
+          conjWirtingerDeriv_of_notMem_tsupport (h z hz)]
+  have hl : (fun z ↦ (wirtingerDeriv u z (X z) - wirtingerDeriv ψ z (X z) * u z) *
+      conj (w z) * E z) = fun z ↦ ∑ k, P k z := by
+    ext z
+    simp only [P, W, hXz z, map_sum, map_smul, smul_eq_mul, map_mul, conj_conj,
+      Finset.sum_mul, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    ring
+  have hr : (fun z ↦ u z * (conj (conjWirtingerDeriv w z (X z)) +
+      LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * E z) =
+      fun z ↦ ∑ k, Q k z := by
+    ext z
+    rw [trace_wirtingerDeriv_eq_sum b (hX.differentiable one_ne_zero z)]
+    simp only [Q, hdW, hXz z, map_sum, map_smulₛₗ, smul_eq_mul, map_add, map_mul, conj_conj,
+      Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    ring
+  rw [hl, hr, integral_finsetSum _ fun k _ ↦ hPi k, integral_finsetSum _ fun k _ ↦ hQi k,
+    ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun k _ ↦
+    integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg hφ hu (hW k) (h.imp_right fun hw ↦
+      hw.mul_left) (b k)
+
 
 /-- **The weighted pairing of two twisted derivatives.** Let `φ` be a real `C²` weight, `u` a
 compactly supported `C¹` function and `w` a `C²` function, and write `δₑ u = ∂ₑ u - (∂ₑ φ) u`.
