@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # The Riemannian volume read in charts
@@ -51,6 +52,11 @@ For the density in the chart:
   chart is of class `C^m` on the chart target when the metric is `C^m` and the manifold `C^n`,
   for `m + 1 ≤ n`, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`; so is its logarithm
   (`TauCeti.contDiffOn_log_riemannianJacobian_extChartAt_symm`).
+* `TauCeti.exists_contDiff_eventuallyEq_sub_log_riemannianJacobian_extChartAt_symm`: for `ψ`
+  smooth on an open `Ω`, `φ` the preferred chart and `κ` the Riemannian Jacobian of `φ.symm`,
+  the function `ψ ∘ φ.symm - log κ` agrees near any compact subset of `φ.target ∩ φ.symm ⁻¹' Ω`
+  with a smooth function on the whole model, by the library's
+  `ContDiffOn.exists_contDiff_eventuallyEq_nhdsSet`.
 * `TauCeti.exists_le_riemannianJacobian_extChartAt_symm_le`: on the chart image of a compact
   subset of the chart source, it is bounded above and away from zero, by
   `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le` for the chart as a partial
@@ -68,7 +74,7 @@ measure in the chart, up to constants, as in the local `L²` estimates of Hörma
 public section
 
 open Bundle MeasureTheory Set
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold Topology
 
 namespace TauCeti
 
@@ -228,6 +234,28 @@ theorem contDiffOn_log_riemannianJacobian_extChartAt_symm {m n : ℕ∞ω}
       (extChartAt I x).target :=
   (contDiffOn_riemannianJacobian_extChartAt_symm b x hmn).log fun _ hy ↦
     (riemannianJacobian_pos b (isInvertible_mfderiv_extChartAt_symm hy).injective).ne'
+
+/-- **A weight on the model for the volume read in a chart.** Let `Ω ⊆ M` be open, `ψ` smooth on
+`Ω`, `φ` the preferred chart at `x` and `κ` the Riemannian Jacobian of `φ.symm` in a basis `b` of
+the model. For every compact subset `K` of `φ.target ∩ φ.symm ⁻¹' Ω`, there is a smooth
+`ψ' : E → ℝ` equal to `ψ ∘ φ.symm - log κ` on a neighbourhood of `K`. -/
+theorem exists_contDiff_eventuallyEq_sub_log_riemannianJacobian_extChartAt_symm
+    [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (b : Module.Basis ι ℝ E) (x : M) {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) {K : Set E} (hK : IsCompact K)
+    (hKΩ : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
+    ∃ ψ' : E → ℝ, ContDiff ℝ ∞ ψ' ∧ ψ' =ᶠ[𝓝ˢ K] fun z ↦ ψ ((extChartAt I x).symm z) -
+      Real.log (riemannianJacobian (I := I) b (extChartAt I x).symm z) := by
+  have hh : ContDiffOn ℝ ∞ (fun z ↦ ψ ((extChartAt I x).symm z) -
+      Real.log (riemannianJacobian (I := I) b (extChartAt I x).symm z))
+      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :=
+    (contMDiffOn_iff_contDiffOn.1 (hψ.comp ((contMDiffOn_extChartAt_symm x).mono
+        inter_subset_left) fun _ hz ↦ hz.2)).sub
+      ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) b x (by simp)).mono
+        inter_subset_left)
+  exact hh.exists_contDiff_eventuallyEq_nhdsSet (n := ⊤) hK
+    ((isOpen_extChartAt_target_inter_preimage hΩ x).mem_nhdsSet.2 hKΩ)
 
 /-- On the chart image of a compact subset `K` of the source of the preferred chart at `x`, the
 Riemannian Jacobian of the inverse chart, in a basis `b` of the model, is bounded above and away
