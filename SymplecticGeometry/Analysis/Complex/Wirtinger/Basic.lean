@@ -27,6 +27,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Complex.Wirtinger.Inverse
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
+import TauCeti.Topology.Algebra.Module.Trace
 
 /-!
 # Basic facts of Wirtinger calculus
@@ -101,6 +102,11 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiffAt.conjWirtingerDeriv`: for `g` of class `C^(m+1)` at `x`, the map `y ↦ \bar∂g(y)`
   into the complex-antilinear operators is `C^m` at `x`, not only its values on a fixed vector.
   `ContDiffAt.wirtingerDeriv` is the same for `y ↦ ∂g(y)`.
+* `ContDiff.continuous_wirtingerDeriv`: for `g` of class `Cⁿ`, `n ≥ 1`, the map `y ↦ ∂g(y)` is
+  continuous, as Mathlib's `ContDiff.continuous_fderiv` is for `fderiv`; and
+  `ContDiff.continuous_trace_wirtingerDeriv`: so is the holomorphic divergence
+  `z ↦ tr (∂Z(z))` of a
+  vector field `Z` of that class.
 * `ContDiffAt.differentiableAt_conjWirtingerDeriv`,
   `ContDiffAt.fderiv_conjWirtingerDeriv_apply_apply`: for `g` real `C²` at `x`, the map
   `y ↦ \bar∂g(y)` is differentiable at `x`, with derivative
@@ -570,6 +576,20 @@ theorem _root_.ContDiffAt.wirtingerDeriv {m n : WithTop ℕ∞} (hg : ContDiffAt
   rw [h]
   exact ContinuousLinearMap.complexLinearPartL.contDiff.contDiffAt.comp x
     (hg.fderiv_right hmn)
+
+/-- The Wirtinger derivative `y ↦ ∂g(y)` of a map of class `Cⁿ`, `n ≥ 1`, as a map into the
+complex-linear operators, is continuous: the analogue of Mathlib's `ContDiff.continuous_fderiv`. -/
+theorem _root_.ContDiff.continuous_wirtingerDeriv {n : WithTop ℕ∞} (hg : ContDiff ℝ n g)
+    (hn : 1 ≤ n) : Continuous (TauCeti.wirtingerDeriv g) :=
+  continuous_iff_continuousAt.2 fun _ ↦
+    (hg.contDiffAt.wirtingerDeriv (m := 0) (by simpa using hn)).continuousAt
+
+/-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `Cⁿ`, `n ≥ 1`, on a
+complex normed space, the complex trace of its Wirtinger derivative, is continuous. -/
+theorem _root_.ContDiff.continuous_trace_wirtingerDeriv {n : WithTop ℕ∞} {Z : V → V}
+    (hZ : ContDiff ℝ n Z) (hn : 1 ≤ n) :
+    Continuous fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z) :=
+  continuous_trace.comp (hZ.continuous_wirtingerDeriv hn)
 
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
 differentiable at `x`. -/

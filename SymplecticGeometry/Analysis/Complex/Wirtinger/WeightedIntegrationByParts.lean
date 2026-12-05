@@ -13,8 +13,8 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
-import TauCeti.Topology.Algebra.Module.Trace
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -73,6 +73,14 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   by a family of vectors `b`, such as a basis, where every `Rⱼₖ` vanishes,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
   with `ξ = ∑ⱼ fⱼ • b j`.
+* `TauCeti.exists_norm_sum_sum_le_of_linearIndependent`: for `C²` fields `X j`, as many as
+  `finrank ℂ V`, that form a basis at each point of a compact set `K`, one constant `C`, chosen
+  before the weight and the functions, bounds the integrand of `∑ⱼₖ Rⱼₖ` at each `z ∈ K` by
+  `C (∑ⱼ |fⱼ|) (∑ⱼ |fⱼ| + |∑ⱼ δⱼ fⱼ| + ∑ⱼₖ |∂̄ₖ fⱼ|)`. The coefficients `div X k`, `div V₁` and
+  the directions `V₁`, `V₂` are continuous, so bounded on `K`; the derivatives along `V₁`, `V₂`
+  are bounded through the frame by
+  `IsCompact.exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent`; and the terms with
+  `δₖ fₖ` sum to `(∑ⱼ div X j fⱼ) conj (∑ₖ δₖ fₖ)`.
 
 ## References
 
@@ -338,10 +346,8 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
     (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
       (hZ.of_le (by norm_num))).continuous
   have hdiv {Z : V → V} (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ LinearMap.trace ℂ V (wirtingerDeriv Z z) := by
-    have h : Continuous (wirtingerDeriv Z) := continuous_iff_continuousAt.2 fun _ ↦
-      (hZ.contDiffAt.wirtingerDeriv (m := 0) (by norm_num)).continuousAt
-    exact continuous_trace.comp h
+      Continuous fun z ↦ LinearMap.trace ℂ V (wirtingerDeriv Z z) :=
+    hZ.continuous_trace_wirtingerDeriv le_rfl
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
   have hLc : Continuous L := hφ.continuous_leviForm_apply_of_continuous hX.continuous hY.continuous
   have hT : Continuous T := (hcw hA hY1).sub ((hcw (hψ.of_le (by norm_num)) hY1).mul hA.continuous)
@@ -599,6 +605,167 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
     (X := fun j _ ↦ b j) (fun _ ↦ contDiff_const) hφ hf hfc
 
 end IntegrationByParts
+
+section LowerOrder
+
+variable [FiniteDimensional ℂ V]
+
+/-- **A pointwise bound for the lower-order terms of the weighted identity along a frame.** Let
+`X = (X j)` be a family of `C²` vector fields on `V`, indexed by a finite type with as many
+elements as `finrank ℂ V`, and `K ⊆ V` a compact set at each point of which the vectors `X j z`
+are linearly independent, so form a basis of `V`. With `div Z` the complex trace of `∂Z`,
+`∂̄ₖ u = ∂̄u(·) (X k ·)` and `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u`, let `rⱼₖ(z)` be the integrand,
+without the factor `e^{-φ}`, of the lower-order term `Rⱼₖ` of
+`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`. Then there is `C ≥ 0`, depending
+only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
+`‖∑ⱼₖ rⱼₖ(z)‖ ≤ C (∑ⱼ ‖fⱼ z‖) (∑ⱼ ‖fⱼ z‖ + ‖∑ⱼ δⱼ fⱼ z‖ + ∑ⱼₖ ‖∂̄ₖ fⱼ z‖)`.
+No regularity of `φ` or of the `fⱼ` is assumed: at `z` the terms are algebraic in the values
+there of `fⱼ`, `∂̄fⱼ` and `δₖ fₖ`. -/
+theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X : ι → V → V}
+    (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
+    (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hcard : Fintype.card ι = Module.finrank ℂ V) :
+    ∃ C ≥ 0, ∀ (φ : V → ℝ) (f : ι → V → ℂ), ∀ z ∈ K,
+      ‖∑ j, ∑ k, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
+            conj (conjWirtingerDeriv (f k) z (X j z)) +
+          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
+          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
+          conj (LinearMap.trace ℂ V
+            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
+            f j z * conj (f k z) -
+          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
+            conj (wirtingerDeriv (f k) z (X k z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z))‖ ≤
+        C * (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ +
+          ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ +
+          ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖) := by
+  -- The coefficients `div X k`, `V = ∂̄_{X j} X k` and `div V` are continuous, so bounded on `K`.
+  have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
+  have hV (j k : ι) : ContDiff ℝ 1 fun y ↦ conjWirtingerDeriv (X k) y (X j y) :=
+    (hX k).conjWirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 j)
+  set s : ι → ι → V → ℝ := fun j k z ↦ ‖LinearMap.trace ℂ V (wirtingerDeriv (X k) z)‖ +
+    ‖conjWirtingerDeriv (X k) z (X j z)‖ +
+    ‖LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)‖
+  have hs (j k : ι) (z : V) : 0 ≤ s j k z := by positivity
+  have hg : Continuous fun z ↦ ∑ j, ∑ k, s j k z :=
+    continuous_finsetSum _ fun j _ ↦ continuous_finsetSum _ fun k _ ↦
+      (((hX1 k).continuous_trace_wirtingerDeriv le_rfl).norm.add (hV j k).continuous.norm).add
+        ((hV j k).continuous_trace_wirtingerDeriv le_rfl).norm
+  obtain ⟨M₀, hM₀⟩ := hK.exists_bound_of_continuousOn hg.continuousOn
+  set M := max M₀ 0
+  have hM : 0 ≤ M := le_max_right _ _
+  have hsM {z : V} (hz : z ∈ K) (j k : ι) : s j k z ≤ M := by
+    refine ((Finset.single_le_sum (fun k _ ↦ hs j k z) (Finset.mem_univ k)).trans
+      (Finset.single_le_sum (fun j _ ↦ Finset.sum_nonneg fun k _ ↦ hs j k z)
+        (Finset.mem_univ j))).trans ?_
+    exact (Real.le_norm_self _).trans ((hM₀ z hz).trans (le_max_left _ _))
+  have hdivM {z : V} (hz : z ∈ K) (k : ι) :
+      ‖LinearMap.trace ℂ V (wirtingerDeriv (X k) z)‖ ≤ M := by
+    have := hsM hz k k
+    simp only [s] at this
+    linarith [norm_nonneg (conjWirtingerDeriv (X k) z (X k z)),
+      norm_nonneg (LinearMap.trace ℂ V
+        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X k y)) z))]
+  have hVM {z : V} (hz : z ∈ K) (j k : ι) : ‖conjWirtingerDeriv (X k) z (X j z)‖ ≤ M := by
+    have := hsM hz j k
+    simp only [s] at this
+    linarith [norm_nonneg (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)),
+      norm_nonneg (LinearMap.trace ℂ V
+        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z))]
+  have hdivVM {z : V} (hz : z ∈ K) (j k : ι) :
+      ‖LinearMap.trace ℂ V (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)‖ ≤
+        M := by
+    have := hsM hz j k
+    simp only [s] at this
+    linarith [norm_nonneg (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)),
+      norm_nonneg (conjWirtingerDeriv (X k) z (X j z))]
+  -- In the frame, `∂̄` in a direction `v` is at most `C₀ ‖v‖` times the sum of the `∂̄ₗ`.
+  obtain ⟨C₀, hC₀, hfr⟩ := hK.exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent
+    (G := ℂ) (fun l ↦ (hX l).continuous.continuousOn) hli hcard
+  set n : ℝ := (Fintype.card ι : ℝ)
+  refine ⟨(n * n + 1) * M * (1 + 2 * C₀), by positivity, fun φ f z hz ↦ ?_⟩
+  set S := ∑ j, ‖f j z‖
+  set T := ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖
+  set δ : ι → ℂ := fun k ↦
+    wirtingerDeriv (f k) z (X k z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z
+  set D := ‖∑ k, δ k‖
+  have hS0 : 0 ≤ S := by positivity
+  have hT0 : 0 ≤ T := by positivity
+  have hD0 : 0 ≤ D := norm_nonneg _
+  have hfS (j : ι) : ‖f j z‖ ≤ S :=
+    Finset.single_le_sum (fun j _ ↦ norm_nonneg (f j z)) (Finset.mem_univ j)
+  have hsumT (k : ι) : ∑ l, ‖conjWirtingerDeriv (f k) z (X l z)‖ ≤ T :=
+    Finset.single_le_sum (f := fun k ↦ ∑ l, ‖conjWirtingerDeriv (f k) z (X l z)‖)
+      (fun k _ ↦ by positivity) (Finset.mem_univ k)
+  have hLT (j k : ι) : ‖conjWirtingerDeriv (f k) z (X j z)‖ ≤ T :=
+    (Finset.single_le_sum (fun l _ ↦ norm_nonneg (conjWirtingerDeriv (f k) z (X l z)))
+      (Finset.mem_univ j)).trans (hsumT k)
+  have hdirT (k : ι) (v : V) (hv : ‖v‖ ≤ M) : ‖conjWirtingerDeriv (f k) z v‖ ≤ C₀ * M * T := by
+    have h := hfr z hz (conjWirtingerDeriv (f k) z).toLinearMap v
+    exact h.trans (by gcongr; exact hsumT k)
+  -- The first four terms, one pair `(j, k)` at a time.
+  have hP (j k : ι) :
+      ‖conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
+            conj (conjWirtingerDeriv (f k) z (X j z)) +
+          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
+          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
+          conj (LinearMap.trace ℂ V
+            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
+            f j z * conj (f k z)‖ ≤ M * S * T + 2 * (C₀ * M * S * T) + M * S * S := by
+    refine norm_add₄_le.trans ?_
+    simp only [norm_mul, RCLike.norm_conj]
+    have h1 : ‖LinearMap.trace ℂ V (wirtingerDeriv (X k) z)‖ * ‖f j z‖ *
+        ‖conjWirtingerDeriv (f k) z (X j z)‖ ≤ M * S * T := by
+      gcongr
+      exacts [hdivM hz k, hfS j, hLT j k]
+    have h2 : ‖f j z‖ * ‖conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))‖ ≤
+        S * (C₀ * M * T) := by
+      gcongr
+      exacts [hfS j, hdirT k _ (hVM hz k j)]
+    have h3 : ‖conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z))‖ * ‖f k z‖ ≤
+        C₀ * M * T * S := by
+      gcongr
+      exacts [hdirT j _ (hVM hz j k), hfS k]
+    have h4 : ‖LinearMap.trace ℂ V
+        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)‖ * ‖f j z‖ *
+          ‖f k z‖ ≤ M * S * S := by
+      gcongr
+      exacts [hdivVM hz j k, hfS j, hfS k]
+    linarith
+  -- The last term, whose coefficient does not depend on `k`, sums to a product.
+  have hQ : ∑ j, ∑ k, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (δ k) =
+      (∑ j, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z) * conj (∑ k, δ k) := by
+    rw [map_sum, Finset.sum_mul_sum]
+  have hQn : ‖(∑ j, LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z) * conj (∑ k, δ k)‖ ≤
+      M * S * D := by
+    rw [norm_mul, RCLike.norm_conj, Finset.mul_sum]
+    gcongr
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+    rw [norm_mul]
+    gcongr
+    exact hdivM hz j
+  simp only [Finset.sum_sub_distrib]
+  rw [hQ]
+  refine (norm_sub_le _ _).trans ((add_le_add ((norm_sum_le _ _).trans (Finset.sum_le_sum
+    fun j _ ↦ (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ hP j k))) hQn).trans ?_)
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  have hSS := mul_nonneg hS0 hS0
+  have hST := mul_nonneg hS0 hT0
+  have hSD := mul_nonneg hS0 hD0
+  have hMC := mul_nonneg hM hC₀.le
+  have key : n * (n * (M * S * T + 2 * (C₀ * M * S * T) + M * S * S)) + M * S * D ≤
+      (n * n + 1) * M * (1 + 2 * C₀) * S * (S + D + T) := by
+    nlinarith [mul_nonneg (mul_nonneg hn hn) (mul_nonneg hM hSS),
+      mul_nonneg (mul_nonneg hn hn) (mul_nonneg hMC hSS),
+      mul_nonneg (mul_nonneg hn hn) (mul_nonneg hMC hSD),
+      mul_nonneg (mul_nonneg hn hn) (mul_nonneg hM hSD),
+      mul_nonneg hMC hSS, mul_nonneg hMC hST, mul_nonneg hMC hSD,
+      mul_nonneg hM hSS, mul_nonneg hM hST]
+  linarith
+
+end LowerOrder
 
 end TauCeti
 

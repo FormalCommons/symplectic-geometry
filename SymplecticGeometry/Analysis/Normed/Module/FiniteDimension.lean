@@ -29,6 +29,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   every `x ∈ K` and every `c`.
 * `IsCompact.exists_sum_smul_eq_and_norm_le_of_linearIndependent`: if moreover the `b l x` form a
   basis at each `x ∈ K`, every `v` has coordinates `c` in it with `‖c l‖ ≤ C * ‖v‖`.
+* `IsCompact.exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent`: then every semilinear
+  map `L` out of `F` satisfies `‖L v‖ ≤ C * ‖v‖ * ∑ l, ‖L (b l x)‖` for every `x ∈ K`.
 
 ## Implementation notes
 
@@ -105,6 +107,28 @@ theorem exists_sum_smul_eq_and_norm_le_of_linearIndependent [FiniteDimensional �
     exact Submodule.mem_top
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun 𝕜).1 hv
   exact ⟨c, rfl, fun l ↦ (norm_le_pi_norm c l).trans (h x hx c)⟩
+
+/-- **Linear maps are controlled by their values on a continuous frame.** If each `b l : X → F`,
+`l : ι`, is continuous on a compact set `K`, and for every `x ∈ K` the vectors `b l x` are linearly
+independent and as many as `finrank 𝕜 F`, then there is `C > 0` such that, for every `x ∈ K`, every
+semilinear map `L : F →ₛₗ[σ] G` along an isometric `σ` and every `v : F`,
+`‖L v‖ ≤ C * ‖v‖ * ∑ l, ‖L (b l x)‖`. -/
+theorem exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent [FiniteDimensional 𝕜 F]
+    {G : Type*} [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
+    {ι : Type*} [Fintype ι] {b : ι → X → F} (hK : IsCompact K) (hb : ∀ l, ContinuousOn (b l) K)
+    (hli : ∀ x ∈ K, LinearIndependent 𝕜 fun l ↦ b l x)
+    (hcard : Fintype.card ι = Module.finrank 𝕜 F) :
+    ∃ C > 0, ∀ x ∈ K, ∀ {σ : 𝕜 →+* 𝕜} [RingHomIsometric σ] (L : F →ₛₗ[σ] G) (v : F),
+      ‖L v‖ ≤ C * ‖v‖ * ∑ l, ‖L (b l x)‖ := by
+  obtain ⟨C, hC, h⟩ := hK.exists_sum_smul_eq_and_norm_le_of_linearIndependent hb hli hcard
+  refine ⟨C, hC, fun x hx σ _ L v ↦ ?_⟩
+  obtain ⟨c, hv, hc⟩ := h x hx v
+  calc ‖L v‖ ≤ ∑ l, ‖c l‖ * ‖L (b l x)‖ := by
+        conv_lhs => rw [hv, map_sum]
+        refine (norm_sum_le _ _).trans_eq ?_
+        simp [norm_smul]
+    _ ≤ ∑ l, C * ‖v‖ * ‖L (b l x)‖ := by gcongr with l; exact hc l
+    _ = C * ‖v‖ * ∑ l, ‖L (b l x)‖ := by rw [Finset.mul_sum]
 
 end IsCompact
 
