@@ -109,6 +109,11 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `ContDiff.continuous_trace_wirtingerDeriv`: so is the holomorphic divergence
   `z ↦ tr (∂Z(z))` of a
   vector field `Z` of that class.
+* `ContDiffOn.continuousOn_wirtingerDeriv_apply_of_isOpen`,
+  `ContDiffOn.continuousOn_conjWirtingerDeriv_apply_of_isOpen` and
+  `ContDiffOn.continuousOn_trace_wirtingerDeriv_of_isOpen`: the local forms of the three previous
+  results, for `g` and `Z` of class `C¹` on an open set `s` (the field `Z` of the first two only
+  continuous on `s`), with continuity on `s` as conclusion.
 * `ContDiffAt.differentiableAt_conjWirtingerDeriv`,
   `ContDiffAt.fderiv_conjWirtingerDeriv_apply_apply`: for `g` real `C²` at `x`, the map
   `y ↦ \bar∂g(y)` is differentiable at `x`, with derivative
@@ -613,6 +618,32 @@ theorem _root_.ContDiff.continuous_trace_wirtingerDeriv {n : WithTop ℕ∞} {Z 
     (hZ : ContDiff ℝ n Z) (hn : 1 ≤ n) :
     Continuous fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z) :=
   continuous_trace.comp (hZ.continuous_wirtingerDeriv hn)
+
+/-- The Wirtinger derivative of a map of class `C¹` on an open set `s`, along a vector field
+continuous on `s`, is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_wirtingerDeriv_apply_of_isOpen {s : Set V} {Z : V → V}
+    (hg : ContDiffOn ℝ 1 g s) (hs : IsOpen s) (hZ : ContinuousOn Z s) :
+    ContinuousOn (fun y ↦ TauCeti.wirtingerDeriv g y (Z y)) s := fun y hy ↦
+  (((hg.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0) (by norm_num)).continuousAt.clm_apply
+    ((hZ y hy).continuousAt (hs.mem_nhds hy))).continuousWithinAt
+
+/-- The conjugate Wirtinger derivative of a map of class `C¹` on an open set `s`, along a vector
+field continuous on `s`, is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_conjWirtingerDeriv_apply_of_isOpen {s : Set V}
+    {Z : V → V} (hg : ContDiffOn ℝ 1 g s) (hs : IsOpen s) (hZ : ContinuousOn Z s) :
+    ContinuousOn (fun y ↦ TauCeti.conjWirtingerDeriv g y (Z y)) s := by
+  have h {Z' : V → V} (hZ' : ContinuousOn Z' s) : ContinuousOn (fun y ↦ fderiv ℝ g y (Z' y)) s :=
+    (hg.continuousOn_fderiv_of_isOpen hs le_rfl).clm_apply hZ'
+  simp only [TauCeti.conjWirtingerDeriv_apply]
+  exact ((h hZ).add ((h (hZ.const_smul Complex.I)).const_smul Complex.I)).const_smul _
+
+/-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `C¹` on an open
+set `s` is continuous on `s`. -/
+theorem _root_.ContDiffOn.continuousOn_trace_wirtingerDeriv_of_isOpen {s : Set V} {Z : V → V}
+    (hZ : ContDiffOn ℝ 1 Z s) (hs : IsOpen s) :
+    ContinuousOn (fun z ↦ LinearMap.trace ℂ V (TauCeti.wirtingerDeriv Z z)) s := fun y hy ↦
+  (continuous_trace.continuousAt.comp ((hZ.contDiffAt (hs.mem_nhds hy)).wirtingerDeriv (m := 0)
+    (by norm_num)).continuousAt).continuousWithinAt
 
 /-- For `g` real `C²` at `x`, the conjugate Wirtinger derivative `y ↦ \bar∂g(y)` is
 differentiable at `x`. -/
