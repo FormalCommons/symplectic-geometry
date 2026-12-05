@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Topolo
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Clutching
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Topology.Homeomorph.SetCongr
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # The clutched bundle over the double of a surface
@@ -142,11 +143,11 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
   have hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 := finrank_euclideanSpace_fin
   -- The first copy of the interior of `S` is the open set `{height < 0}`, and pulling the
   -- orientation of the double back along it gives `o`.
-  let U : TopologicalSpace.Opens c.Double :=
-    ⟨height c ⁻¹' Iio 0, isOpen_Iio.preimage (contMDiff_height c).continuous⟩
+  let U : TopologicalSpace.Opens c.Double := (contMDiff_height c).continuous.sublevelOpens 0
   let φ : (𝓡∂ 2).interior S ≃ₜ U :=
     (isOpenEmbedding_inlInterior c).isEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr (preimage_height_Iio c).symm)
+      (Homeomorph.setCongr ((preimage_height_Iio c).symm.trans
+        ((contMDiff_height c).continuous.coe_sublevelOpens 0).symm))
   have hφ (p : (𝓡∂ 2).interior S) :
       (φ p : c.Double) = inlInterior c p := by
     rw [Homeomorph.trans_apply, Homeomorph.setCongr_apply, IsEmbedding.toHomeomorph_apply_coe]
