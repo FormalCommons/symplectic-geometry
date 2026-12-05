@@ -8,17 +8,17 @@ module
 public import TauCeti.MeasureTheory.Function.LpSection.Measurable
 
 /-!
-# Measurable sections: absolutely continuous measures and continuity on an open set
+# Measurable sections: absolutely continuous measures and continuity on a measurable set
 
 Two facts about Tau Ceti's a.e.-strongly measurable sections of a vector bundle
 (`TauCeti.AEStronglyMeasurableSection`):
 
 * `TauCeti.AEStronglyMeasurableSection.mono_ac`: a section measurable for `μ` is measurable for
   every measure `ν ≪ μ`, as for functions (`MeasureTheory.AEStronglyMeasurable.mono_ac`);
-* `TauCeti.AEStronglyMeasurableSection.of_continuousOn`: a section continuous on an open set `U`,
-  as a map into the total space, is measurable for every measure restricted to `U`. Its proof
-  is that of Tau Ceti's `TauCeti.AEStronglyMeasurableSection.of_continuous`, on the base sets of
-  the charts intersected with `U`.
+* `TauCeti.AEStronglyMeasurableSection.of_continuousOn`: a section continuous on a measurable
+  set `U`, as a map into the total space, is measurable for every measure restricted to `U`.
+  Its proof is that of Tau Ceti's `TauCeti.AEStronglyMeasurableSection.of_continuous`, on the
+  base sets of the charts intersected with `U`.
 -/
 
 public section
@@ -37,16 +37,16 @@ theorem AEStronglyMeasurableSection.mono_ac (hs : AEStronglyMeasurableSection �
     (h : ν ≪ μ) : AEStronglyMeasurableSection 𝕜 F ν s :=
   .mk fun e _ ↦ (hs.aestronglyMeasurable_continuousLinearMapAt e).mono_ac (h.restrict _)
 
-/-- A section that is continuous on an open set `U`, as a map into the total space, is
+/-- A section that is continuous on a measurable set `U`, as a map into the total space, is
 a.e.-strongly measurable for every measure restricted to `U`. -/
 theorem AEStronglyMeasurableSection.of_continuousOn [OpensMeasurableSpace B]
-    [SecondCountableTopologyEither B F] {U : Set B} (hU : IsOpen U)
+    [SecondCountableTopologyEither B F] {U : Set B} (hU : MeasurableSet U)
     (hs : ContinuousOn (fun x ↦ TotalSpace.mk' F x (s x)) U) :
     AEStronglyMeasurableSection 𝕜 F (μ.restrict U) s :=
   .of_coord fun e _ ↦ by
     rw [Measure.restrict_restrict e.open_baseSet.measurableSet]
     exact (continuous_snd.comp_continuousOn (e.continuousOn.comp (hs.mono inter_subset_right)
       fun _ hx ↦ e.mem_source.2 hx.1)).aestronglyMeasurable
-        (e.open_baseSet.inter hU).measurableSet
+        (e.open_baseSet.measurableSet.inter hU)
 
 end TauCeti

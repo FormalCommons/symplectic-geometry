@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import Mathlib.MeasureTheory.Function.L2Space
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakLeibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
-import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.MeasureTheory.Function.LpSection.Measurable
 import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 
@@ -39,8 +37,6 @@ and since the section `∂̄η` is continuous on `Ω`, hence measurable there.
 
 ## Main results
 
-* `TauCeti.SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarFunction`:
-  for `η` smooth on an open set `Ω`, the `1`-form `∂̄η` is a section continuous on `Ω`.
 * `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarFunction`: under the bound above, `u ∂̄η` is a
   square-integrable `(0,1)`-form for the weight `ψ₂` whenever `u` is square integrable for `ψ₁`.
 * `SymplecticGeometry.mem_domain_weakDbar_of_ae_eq_mul`: the class of `η u` is in the domain of
@@ -60,37 +56,6 @@ noncomputable section
 
 open Bundle MeasureTheory Set TauCeti
 open scoped ContDiff Manifold
-
-namespace TauCeti.SmoothAlmostComplexStructure
-
-open SymplecticGeometry
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] [T2Space M] (J : SmoothAlmostComplexStructure I M)
-
-/-- For `η : M → ℂ` smooth on an open set `Ω`, the `1`-form `∂̄η`, read in the fibres carrying the
-Hermitian Gram product, is a section continuous on `Ω`. -/
-theorem continuousOn_toWithHermitianGram_dbarFunction {Ω : Set M}
-    (hΩ : IsOpen Ω) {η : M → ℂ} (hη : ContMDiffOn I 𝓘(ℝ, ℂ) ∞ η Ω) :
-    ContinuousOn (fun x ↦ TotalSpace.mk' (E [⋀^Fin 1]→L[ℝ] ℂ) (E := WithHermitianGram I M 1) x
-      (WithHermitianGram.toWithHermitianGram I M 1 x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
-          (J.dbarFunction η x)))) Ω := by
-  intro x hx
-  -- Near `x`, `η` agrees with a global smooth function `G`, whose `∂̄` is a smooth form.
-  obtain ⟨G, hG, -, -, hGη⟩ :=
-    (isCompact_singleton (x := x)).exists_contMDiff_hasCompactSupport_eventuallyEq I hΩ
-      (singleton_subset_iff.2 hx) hη
-  rw [nhdsSet_singleton] at hGη
-  let G' : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ := ⟨G, hG⟩
-  refine ((SmoothForm.continuous_toWithHermitianGram
-    (J.delBar (SmoothForm.ofFunction G'))).continuousAt.congr ?_).continuousWithinAt
-  filter_upwards [hGη.eventuallyEq_nhds] with y hy
-  rw [← ofSubsingleton_dbarFunction_eq_delBar, SmoothForm.ofFunction_apply_zero G',
-    J.dbarFunction_congr_of_eventuallyEq (f := ⇑G') hy]
-
-end TauCeti.SmoothAlmostComplexStructure
 
 namespace SymplecticGeometry
 
@@ -139,7 +104,7 @@ theorem exists_ofType_ae_eq_smul_dbarFunction (hΩ : IsOpen Ω)
     (Lp.aestronglyMeasurable u).mono_ac (absolutelyContinuous_weightedRestrict hψ₁)
   have hs₀ : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) ν
       fun x ↦ u x • d x :=
-    (TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ
+    (TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
       (J.continuousOn_toWithHermitianGram_dbarFunction hΩ hη)).smul hum
   have hs := hs₀.mono_ac (weightedRestrict_absolutelyContinuous (ψ := ψ₂))
   -- Its norm is square integrable for the weight `ψ₂`, by the bound on `∂̄η`.
