@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
-import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
 # Weighted integrals of a `(0,1)`-form read in the unitary coframe of a holomorphic chart
@@ -59,8 +58,8 @@ flat estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
   `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum` of
   `Dbar/CoframeFormalAdjoint.lean` writes `ϑ_ψ f ∘ φ.symm` with the weight `ψ ∘ φ.symm`; trading it
   for `ψ'` moves the `∂_{X j} log κ` part of `SymplecticGeometry.unitaryCoframeDualDiv b p j`
-  into the twisted derivatives `δⱼ`, and leaves `dⱼ`. The change of variables is
-  `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`.
+  into the twisted derivatives `δⱼ`, and leaves `dⱼ`. The change of weight is again
+  `TauCeti.setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp`, with `K = tsupport f`.
 
 A smooth `ψ'` on `E` of this kind, for `ψ` smooth on `Ω`, is given by
 `TauCeti.exists_contDiff_eventuallyEq_sub_log_riemannianJacobian_extChartAt_symm` of
@@ -366,55 +365,37 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_eq_integral_unitaryCofr
         ∂(Module.finBasis ℝ E).addHaar := by
   set φ := extChartAt 𝓘(ℝ, E) p
   set K := φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  set D := φ '' (unitaryCoframeDomain E p ∩ Ω)
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   have hfU' := hfU.trans inter_subset_left
-  have hsub : unitaryCoframeDomain E p ⊆ φ.source := by
-    simpa only [φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
-  have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
-  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
-  rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter hΩ
-      (Module.finBasis ℝ E) p hsub fun y _ hy ↦ by
-        rw [SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ fun h ↦ hy (hfU h).1]
-        simp]
-  refine (setIntegral_congr_fun hDo.measurableSet fun z hz ↦ ?_).trans
-    (setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ ?_)
-  swap
-  · have hzK : z ∉ K := fun h ↦ hz (image_mono hfU h)
-    simp [unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hzK,
-      wirtingerDeriv_unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hfU' hzK]
-  have hzt : z ∈ φ.target := hDt hz
-  by_cases hzK : z ∉ K
-  · have h0 : (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
-        (φ.symm z) = 0 := SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ
-      fun h ↦ hzK ⟨_, h, φ.right_inv hzt⟩
-    rw [h0]
-    simp [unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hzK,
-      wirtingerDeriv_unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hfU' hzK]
-  rw [not_not] at hzK
-  have hκ : 0 < κ z :=
-    riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm hzt).injective
+  have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ φ.source ∩ Ω :=
+    hfU.trans <| inter_subset_inter_left _ <| by
+      simpa only [φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
+  refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK
+    (fun z hz ↦ (hψ'.filter_mono (nhds_le_nhdsSet hz)).eq_of_nhds)
+    (fun y _ hy ↦ by
+      rw [SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ hy]
+      simp)
+    (fun z hzK ↦ by
+      simp [unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hzK,
+        wirtingerDeriv_unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hfU' hzK])
+    fun z hzK ↦ ?_
+  have hz : z ∈ φ '' (unitaryCoframeDomain E p ∩ Ω) := image_mono hfU hzK
+  have hzt : z ∈ φ.target := image_extChartAt_unitaryCoframeDomain_inter_subset_target p Ω hz
   -- Near `z`, `ψ'` is `ψ ∘ φ.symm - log κ`, so its derivative splits.
-  have hψ'z : ψ' =ᶠ[𝓝 z] fun y ↦ ψ (φ.symm y) - Real.log (κ y) :=
-    hψ'.filter_mono (nhds_le_nhdsSet hzK)
   have hdψ' : wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) z =
       wirtingerDeriv (fun y ↦ (ψ (φ.symm y) : ℂ)) z -
         wirtingerDeriv (fun y ↦ (Real.log (κ y) : ℂ)) z := by
     have hψc : (fun y ↦ (ψ' y : ℂ)) =ᶠ[𝓝 z]
         fun y ↦ ((ψ (φ.symm y) - Real.log (κ y) : ℝ) : ℂ) :=
-      hψ'z.mono fun y hy ↦ congrArg ((↑) : ℝ → ℂ) hy
+      (hψ'.filter_mono (nhds_le_nhdsSet hzK)).mono fun y hy ↦ congrArg ((↑) : ℝ → ℂ) hy
     exact hψc.wirtingerDeriv_eq.trans
       (wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian p hΩ hψ hz)
-  have hexp : κ z * Real.exp (-ψ (φ.symm z)) = Real.exp (-ψ' z) := by
-    rw [hψ'z.eq_of_nhds, show -(ψ (φ.symm z) - Real.log (κ z)) = Real.log (κ z) + -ψ (φ.symm z)
-      by ring, Real.exp_add, Real.exp_log hκ]
-  rw [dbarFormalAdjointFun_extChartAt_symm_eq_sum b p hΩ hψ hf hfU hz, smul_eq_mul, ← norm_neg,
-    ← hexp]
+  rw [dbarFormalAdjointFun_extChartAt_symm_eq_sum b p hΩ hψ hf hfU hz, ← norm_neg (-_ - _)]
   simp only [unitaryCoframeChartCoeff_of_mem b p hzt,
     wirtingerDeriv_unitaryCoframeChartCoeff_of_mem b p hzt, hdψ', unitaryCoframeDualDiv_def,
     sub_apply]
-  rw [neg_sub, sub_neg_eq_add, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, mul_left_comm]
-  congr 3
+  rw [neg_sub, sub_neg_eq_add, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  congr 2
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 end SymplecticGeometry
