@@ -8,8 +8,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
-import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.CompactBound
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
+import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.ContDiff.Matrix
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
@@ -43,7 +43,8 @@ by Cramer's rule, with Tau Ceti's `ContDiffOn.matrix_det` and `ContDiffOn.matrix
 proof is that of the library's `ContDiffOn.matrix_inv_apply`, which is stated for entries in the
 field of scalars, here for complex entries that are smooth over `ℝ`. On each compact subset of
 the target, the coefficients `a` and `c` and their iterated derivatives of bounded order are
-bounded (`IsCompact.exists_norm_iteratedFDeriv_le_of_contDiffOn`).
+bounded, by Tau Ceti's `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen` applied to each
+of the finitely many coefficients.
 
 The smoothness of the frame is the Hermitian Gram–Schmidt step of
 `ContMDiffOn.gramSchmidtNormed_bundle_complex`, applied to the bundle
@@ -76,9 +77,10 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
   to the unitary frame.
 * `SymplecticGeometry.contDiffOn_unitaryCoframeDualCoeffAt`: its coefficients are smooth on the
   chart target.
-* `SymplecticGeometry.exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_le`: the coefficients of
-  the frame and of its dual frame, with their derivatives up to any order, are bounded on compact
-  subsets of the chart target.
+* `SymplecticGeometry.exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_extChartAt_symm_le` and
+  `SymplecticGeometry.exists_norm_iteratedFDeriv_unitaryCoframeDualCoeffAt_le`: the coefficients
+  of the frame and of its dual frame, read in the chart, with their derivatives up to any order,
+  are bounded on compact subsets of the chart target.
 
 ## References
 
@@ -169,6 +171,32 @@ theorem unitaryCoframeCoeffAt_def (j k : ι) (x : M) :
         (range 𝓘(ℝ, E)) (extChartAt 𝓘(ℝ, E) p x) (b k)] :=
   (rfl)
 
+variable [Fintype ι]
+
+/-- The coefficients of the frame of vector fields dual to the unitary frame, read in the chart
+at `p`: at a point `y` of the chart target, `unitaryCoframeDualCoeffAt b p j k y` is the entry in
+row `j` and column `k` of the conjugate transpose of the inverse of the matrix
+`a = (unitaryCoframeCoeffAt b p j k ((extChartAt p).symm y))`. Since the coordinate forms are
+conjugate linear, the vectors `∑ m, unitaryCoframeDualCoeffAt b p j m y • b m` of `E` are then
+dual to the unitary frame (`unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt`). -/
+def unitaryCoframeDualCoeffAt (j k : ι) (y : E) : ℂ :=
+  Matrix.conjTranspose (Matrix.of fun j k ↦
+    unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ j k
+
+/-- The definition of `unitaryCoframeDualCoeffAt`. -/
+theorem unitaryCoframeDualCoeffAt_def (j k : ι) (y : E) :
+    unitaryCoframeDualCoeffAt b p j k y = Matrix.conjTranspose (Matrix.of fun j k ↦
+      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ j k :=
+  (rfl)
+
+/-- The conjugate of `unitaryCoframeDualCoeffAt b p j k y` is the entry in row `k` and column `j`
+of the inverse of the matrix of the coefficients of the unitary frame. -/
+theorem conj_unitaryCoframeDualCoeffAt (j k : ι) (y : E) :
+    conj (unitaryCoframeDualCoeffAt b p j k y) = (Matrix.of fun j k ↦
+      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ k j := by
+  rw [unitaryCoframeDualCoeffAt_def, Matrix.conjTranspose_apply]
+  exact star_star _
+
 end Real
 
 section Smooth
@@ -213,6 +241,23 @@ theorem contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm (j k : ι) :
   ext i
   fin_cases i
   simp
+
+/-- **Bounds on compact sets.** For a smooth Riemannian metric, on every compact subset `K` of
+the target of the chart at `p` and for every order `m`, one constant bounds the norms of the
+iterated derivatives of order at most `m` (the values themselves for order `0`) of the
+coefficients `y ↦ unitaryCoframeCoeffAt b p j k ((extChartAt p).symm y)` of the unitary frame
+read in the chart, at every point of `K` and for all `j` and `k`. -/
+theorem exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_extChartAt_symm_le [Finite ι]
+    {K : Set E} (hK : IsCompact K) (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target) (m : ℕ) :
+    ∃ C, ∀ j k, ∀ l ≤ m, ∀ y ∈ K, ‖iteratedFDeriv ℝ l (fun y ↦ unitaryCoframeCoeffAt b p j k
+      ((extChartAt 𝓘(ℝ, E) p).symm y)) y‖ ≤ C := by
+  have := Fintype.ofFinite ι
+  choose C hC0 hC using fun q : ι × ι ↦
+    ((contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p q.1 q.2).of_le
+      (by exact_mod_cast le_top)).exists_nonneg_bound_iteratedFDeriv_of_isOpen (n := m)
+      (isOpen_extChartAt_target p) hK hKt
+  exact ⟨∑ q, C q, fun j k l hl y hy ↦ (hC (j, k) l hl y hy).trans
+    (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _))⟩
 
 end Smooth
 
@@ -292,45 +337,6 @@ theorem isUnit_unitaryCoframeCoeffAt {x : M} (hx : x ∈ (chartAt E p).source) :
     IsUnit (Matrix.of fun j k ↦ unitaryCoframeCoeffAt b p j k x) :=
   .of_mul_eq_one_right _ (inner_unitaryCoframeAt_conjCoordFormAt_mul_unitaryCoframeCoeffAt b p hx)
 
-end Complex
-
-section DualFrame
-
-variable [IsManifold 𝓘(ℂ, E) ∞ M] [Fintype ι]
-
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
-
-variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-
-/-- The coefficients of the frame of vector fields dual to the unitary frame, read in the chart
-at `p`: at a point `y` of the chart target, `unitaryCoframeDualCoeffAt b p j k y` is the entry in
-row `j` and column `k` of the conjugate transpose of the inverse of the matrix
-`a = (unitaryCoframeCoeffAt b p j k ((extChartAt p).symm y))`. Since the coordinate forms are
-conjugate linear, the vectors `∑ m, unitaryCoframeDualCoeffAt b p j m y • b m` of `E` are then
-dual to the unitary frame (`unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt`). -/
-def unitaryCoframeDualCoeffAt (j k : ι) (y : E) : ℂ :=
-  Matrix.conjTranspose (Matrix.of fun j k ↦
-    unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ j k
-
-/-- The definition of `unitaryCoframeDualCoeffAt`. -/
-theorem unitaryCoframeDualCoeffAt_def (j k : ι) (y : E) :
-    unitaryCoframeDualCoeffAt b p j k y = Matrix.conjTranspose (Matrix.of fun j k ↦
-      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ j k :=
-  (rfl)
-
-/-- The conjugate of `unitaryCoframeDualCoeffAt b p j k y` is the entry in row `k` and column `j`
-of the inverse of the matrix of the coefficients of the unitary frame. -/
-theorem conj_unitaryCoframeDualCoeffAt (j k : ι) (y : E) :
-    conj (unitaryCoframeDualCoeffAt b p j k y) = (Matrix.of fun j k ↦
-      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ k j := by
-  rw [unitaryCoframeDualCoeffAt_def, Matrix.conjTranspose_apply]
-  exact star_star _
-
 /-- **Duality.** At a point `y` of the target of the chart at `p`, the `k`-th form of the unitary
 frame at `(extChartAt p).symm y` takes the preimage under the differential of the chart of the
 vector `∑ m, unitaryCoframeDualCoeffAt b p j m y • b m` to `1` if `k = j` and to `0`
@@ -357,6 +363,21 @@ theorem unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt {y : E}
   rw [Module.Basis.coord_apply, Module.Basis.repr_sum_self, conj_unitaryCoframeDualCoeffAt,
     smul_eq_mul, Matrix.of_apply]
 
+end Complex
+
+section DualFrame
+
+variable [IsManifold 𝓘(ℂ, E) ∞ M] [Fintype ι]
+
+local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
+  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+
+variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+
 /-- For a smooth Riemannian metric, the coefficients of the frame dual to the unitary frame are
 smooth on the target of the chart at `p`. -/
 theorem contDiffOn_unitaryCoframeDualCoeffAt (j k : ι) :
@@ -381,26 +402,18 @@ theorem contDiffOn_unitaryCoframeDualCoeffAt (j k : ι) :
 /-- **Bounds on compact sets.** For a smooth Riemannian metric, on every compact subset `K` of
 the target of the chart at `p` and for every order `m`, one constant bounds the norms of the
 iterated derivatives of order at most `m` (the values themselves for order `0`) of the
-coefficients `y ↦ unitaryCoframeCoeffAt b p j k ((extChartAt p).symm y)` of the unitary frame
-read in the chart and of the coefficients `unitaryCoframeDualCoeffAt b p j k` of its dual
-frame, at every point of `K` and for all `j` and `k`. -/
-theorem exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_le {K : Set E} (hK : IsCompact K)
+coefficients `unitaryCoframeDualCoeffAt b p j k` of the frame dual to the unitary frame, at every
+point of `K` and for all `j` and `k`. -/
+theorem exists_norm_iteratedFDeriv_unitaryCoframeDualCoeffAt_le {K : Set E} (hK : IsCompact K)
     (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target) (m : ℕ) :
     ∃ C, ∀ j k, ∀ l ≤ m, ∀ y ∈ K,
-      ‖iteratedFDeriv ℝ l (fun y ↦ unitaryCoframeCoeffAt b p j k
-        ((extChartAt 𝓘(ℝ, E) p).symm y)) y‖ ≤ C ∧
       ‖iteratedFDeriv ℝ l (unitaryCoframeDualCoeffAt b p j k) y‖ ≤ C := by
-  have hm : (m : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
-  obtain ⟨C₁, hC₁⟩ := hK.exists_norm_iteratedFDeriv_le_of_contDiffOn (f := fun q : ι × ι ↦
-      fun y ↦ unitaryCoframeCoeffAt b p q.1 q.2 ((extChartAt 𝓘(ℝ, E) p).symm y))
-    (isOpen_extChartAt_target p) hKt
-    (fun q ↦ contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p q.1 q.2) hm
-  obtain ⟨C₂, hC₂⟩ := hK.exists_norm_iteratedFDeriv_le_of_contDiffOn
-    (f := fun q : ι × ι ↦ unitaryCoframeDualCoeffAt b p q.1 q.2)
-    (isOpen_extChartAt_target p) hKt
-    (fun q ↦ contDiffOn_unitaryCoframeDualCoeffAt b p q.1 q.2) hm
-  exact ⟨max C₁ C₂, fun j k l hl y hy ↦ ⟨(hC₁ (j, k) l hl y hy).trans (le_max_left _ _),
-    (hC₂ (j, k) l hl y hy).trans (le_max_right _ _)⟩⟩
+  choose C hC0 hC using fun q : ι × ι ↦
+    ((contDiffOn_unitaryCoframeDualCoeffAt b p q.1 q.2).of_le
+      (by exact_mod_cast le_top)).exists_nonneg_bound_iteratedFDeriv_of_isOpen (n := m)
+      (isOpen_extChartAt_target p) hK hKt
+  exact ⟨∑ q, C q, fun j k l hl y hy ↦ (hC (j, k) l hl y hy).trans
+    (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _))⟩
 
 end DualFrame
 
