@@ -336,11 +336,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
   have hO'src : O' ⊆ D.chart.source := fun p hp ↦ I.outerWidth_handle_subset_source
     ⟨(hO'H hp).1.trans (by nlinarith [hγ.1, hγ'.1]), (hO'H hp).2.trans (by nlinarith [hγ.1, hγ'.1])⟩
   have hιO : ι '' closedBall 0 1 ⊆ D.chart '' O' := by
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨z, hz, hzx⟩ : L.symm x ∈ D.reparam '' closedBall 0 1 := by
-      rw [D.image_reparam_closedBall]
-      simpa using hx
-    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, Function.comp_apply, hzx]; simp⟩
+    refine D.image_closedBall_subset_image_chart_of_comp fun z hz ↦ ?_
     have hz1 : ‖z‖ ≤ 1 := by simpa using hz
     simp only [O', mem_ofPred_eq, shape_modelDisc]
     exact ⟨lt_min (pow_pos hγ.1 2) ht₀, by nlinarith [norm_nonneg z, hγ.1]⟩
@@ -369,7 +365,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     rw [mem_criticalPoints_scalar_comp_iff (I.contMDiff_join.mdifferentiable (by simp) x)
       (I.deriv_convexReparam_pos _).ne'] at hxc
     rcases I.eq_or_mem_criticalPoints_of_join_nonpos x hxc hfx with rfl | ⟨hxφ, hfφ'⟩
-    · simp [D.reparam_apply]
+    · simp
     · exact .inr ⟨hxφ, hfφ'.fun_comp I.convexReparam⟩
   -- `W₁ ⊆ V₀ ⊆ W₀`, so off `W₀` the function `θ'` is `θ`, which is `φ` there.
   have hθ'φ (x) (hx : x ∉ I.outer) : I.handleLevel =ᶠ[𝓝 x] φ :=

@@ -13582,7 +13582,7 @@ containing `ι '' closedBall 0 1`:
     - `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`;
     - every `x` with `f x ≤ 0` has `f =ᶠ[𝓝 x] θ'`, or `x ∈ Φ '' H γ` and
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
-    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι (σ 0)`,
+    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι 0`,
       or lies in `criticalPoints 𝓘(ℝ, E) φ` with `f =ᶠ[𝓝 x] φ`. Proof: by
       the previous item. Where `f = θ'` near `x`, `θ'` has no critical
       point on `W₁` and `θ` none on `W₀`, so off them
