@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
@@ -428,15 +429,13 @@ theorem integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn [IsFiniteMe
     Integrable (fun z ↦ (wirtingerDeriv u z (X z) -
       wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) * conj (w z) *
         (Real.exp (-φ z) : ℂ)) μ := by
-  refine (integrableOn_iff_integrable_of_support_subset fun z hz ↦ by_contra fun h ↦ hz ?_).1
-    (ContinuousOn.integrableOn_compact hcu ?_)
-  · simp [image_eq_zero_of_notMem_tsupport h, wirtingerDeriv_of_notMem_tsupport h]
-  · refine ContinuousOn.mono ?_ huD
-    exact (((hu.continuousOn_wirtingerDeriv_apply_of_isOpen hD hX).sub
-      (((ofRealCLM.contDiff.comp_contDiffOn hφ).continuousOn_wirtingerDeriv_apply_of_isOpen hD
-        hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw)).mul
-      (continuous_ofReal.comp_continuousOn
-        (Real.continuous_exp.comp_continuousOn hφ.continuousOn.neg))
+  exact ((((hu.continuousOn_wirtingerDeriv_apply_of_isOpen hD hX).sub
+    (((ofRealCLM.contDiff.comp_contDiffOn hφ).continuousOn_wirtingerDeriv_apply_of_isOpen hD
+      hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw)).mul
+    (continuous_ofReal.comp_continuousOn
+      (Real.continuous_exp.comp_continuousOn hφ.continuousOn.neg))
+    ).integrable_of_forall_notMem_eq_zero hD hcu.isCompact huD fun z h ↦ by
+      simp [image_eq_zero_of_notMem_tsupport h, wirtingerDeriv_of_notMem_tsupport h]
 
 omit [FiniteDimensional ℂ V] [μ.IsAddHaarMeasure] in
 /-- The right integrand of
@@ -450,15 +449,13 @@ theorem integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn
     (hw : ContDiffOn ℝ 1 w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
     Integrable (fun z ↦ u z * (conj (conjWirtingerDeriv w z (X z)) +
       LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * (Real.exp (-φ z) : ℂ)) μ := by
-  refine (integrableOn_iff_integrable_of_support_subset fun z hz ↦ by_contra fun h ↦ hz ?_).1
-    (ContinuousOn.integrableOn_compact hcu ?_)
-  · simp [image_eq_zero_of_notMem_tsupport h]
-  · refine ContinuousOn.mono ?_ huD
-    exact (hu.mul ((continuous_conj.comp_continuousOn
-      (hw.continuousOn_conjWirtingerDeriv_apply_of_isOpen hD hX.continuousOn)).add
-        ((hX.continuousOn_trace_wirtingerDeriv_of_isOpen hD).mul
-          (continuous_conj.comp_continuousOn hw.continuousOn)))).mul
-      (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn hφ.neg))
+  exact ((hu.mul ((continuous_conj.comp_continuousOn
+    (hw.continuousOn_conjWirtingerDeriv_apply_of_isOpen hD hX.continuousOn)).add
+      ((hX.continuousOn_trace_wirtingerDeriv_of_isOpen hD).mul
+        (continuous_conj.comp_continuousOn hw.continuousOn)))).mul
+    (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn hφ.neg))
+    ).integrable_of_forall_notMem_eq_zero hD hcu.isCompact huD fun z h ↦ by
+      simp [image_eq_zero_of_notMem_tsupport h]
 
 /-- **The weighted pairing of two twisted derivatives along vector fields.** Let `φ` be a real
 `C²` weight, `u` a compactly supported `C¹` function, `w` a `C²` function, `X` a `C¹` and `Y` a
