@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeTwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Riemannian.Basic
@@ -43,6 +44,13 @@ on `Fₘ`, the duality of the cut-off frame with the dual frame, read in the cha
 first-order terms, and where it falls on the frame it gives `e`. The coefficient `e` is
 continuous on the chart target, so it is bounded on the compact image of `closure U`.
 
+Since `∂̄ f` has type `(0,2)`, Parseval's identity for `(0,2)`-forms in the unitary coframe
+(`SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_apply_unitaryCoframeDual`,
+`Dbar/CoframeTwoForm.lean`) turns these values into the pointwise squared norm of `∂̄ f` for the
+Hermitian Gram product:
+
+`|∂̄ f (φ.symm z)|² = ∑ j < k, ‖∂̄_{X j z} Fₖ - ∂̄_{X k z} Fⱼ + ∑ m, e j k m z * Fₘ z‖²`.
+
 ## Main definitions
 
 * `SymplecticGeometry.unitaryCoframeDbarCoeff b p j k m z`: the reading in the chart of
@@ -53,6 +61,8 @@ continuous on the chart target, so it is bounded on the compact image of `closur
 * `SymplecticGeometry.mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual`: the
   identity above, and `SymplecticGeometry.delBar_apply_mfderivWithin_unitaryCoframeDual`, the
   same with `∂̄ f` evaluated at `φ.symm z` on the images of the vectors under `dφ.symm`.
+* `SymplecticGeometry.norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeDual`: the squared
+  pointwise norm of `∂̄ f` as the sum over `j < k` of the squared norms of these values.
 * `SymplecticGeometry.continuousOn_unitaryCoframeDbarCoeff`: `e` is continuous on the chart
   target.
 * `SymplecticGeometry.exists_norm_unitaryCoframeDbarCoeff_le`: `e` is bounded on `D`.
@@ -220,6 +230,40 @@ theorem delBar_apply_mfderivWithin_unitaryCoframeDual {f : SmoothForm 𝓘(ℝ, 
   congr 1
   ext i
   fin_cases i <;> rfl
+
+/-- **The pointwise norm of `∂̄` of a `(0,1)`-form in the unitary coframe.** Let `f` be a smooth
+`1`-form of type `(0,1)` on `M`, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
+`ω' m = unitaryCoframeCutoffForm b p m`, `Fₘ z = ⟪ω' m, f⟫ (φ.symm z)`, and
+`X j z = unitaryCoframeDualAt b p j z`. At every `z ∈ φ '' U`, the squared norm of `∂̄ f` at
+`φ.symm z`, for the Hermitian Gram product of `2`-forms, is
+`∑ j < k, ‖∂̄_{X j z} Fₖ - ∂̄_{X k z} Fⱼ + ∑ m, unitaryCoframeDbarCoeff b p j k m z * Fₘ z‖ ^ 2`,
+the derivatives being conjugate Wirtinger derivatives at `z`. -/
+theorem norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeDual
+    {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
+    (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1) {z : E}
+    (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) :
+    ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 ((extChartAt 𝓘(ℝ, E) p).symm z)
+        (((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val
+          ((extChartAt 𝓘(ℝ, E) p).symm z))‖ ^ 2 =
+      ∑ j, ∑ k with j < k,
+        ‖conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
+            (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
+            ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm y))
+            (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
+            (unitaryCoframeDualAt b p j z) -
+          conjWirtingerDeriv (fun y ↦ complexAlternatingFormInner
+            (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
+            ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm y))
+            (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) z
+            (unitaryCoframeDualAt b p k z) +
+          ∑ m, unitaryCoframeDbarCoeff b p j k m z *
+            complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+              ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm z))
+              (f.val ((extChartAt 𝓘(ℝ, E) p).symm z))‖ ^ 2 := by
+  rw [norm_toWithHermitianGram_sq_eq_sum_apply_unitaryCoframeDual b p hz
+    ((SmoothForm.isOfType_iff_forall.1 hf.delBar).2 _)]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [delBar_apply_mfderivWithin_unitaryCoframeDual b p hf hz j k]
 
 /-- The coefficients of `∂̄` in the unitary coframe are continuous on the target of the chart at
 `p`. -/
