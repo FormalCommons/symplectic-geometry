@@ -35,8 +35,9 @@ a smooth function `ψ'` that agrees with `φ'` near the disc and near `{a₀ ≤
 neighbourhood `U` of the disc, with a convex reparametrization `κ ∘ φ` of `φ` elsewhere below
 the level `0`, and that is strictly plurisubharmonic on a compact sublevel `{ψ' ≤ c₀}` with
 `c₀ > φ' (ι 0)` regular, whose critical points are `ι 0` and critical points of `φ`. Moreover
-`ψ' = φ'` near a given compact set `K ⊆ {a₀ ≤ φ ≤ 0}` whose part near the level `0` lies on the
-disc, and `ψ' ≥ a₂` wherever `φ ≥ a₂`, for a given level `a₂ ∈ (a₀, 0)`.
+`ψ' = φ'` near a given compact set `K ⊆ {a₀ ≤ φ ≤ 0}` whose points above the level
+`φ' (ι 0) * (1 - r ^ 2)` lie in `ι '' ball 0 r`, for a radius `r > 1` with `ι '' ball 0 r ⊆ D`
+on which `φ'` has the form above, and `ψ' ≥ a₂` wherever `φ ≥ a₂`, for a given level `a₂ ∈ (a₀, 0)`.
 
 The function `ψ'` is the smoothed maximum `smoothedMax ε₀ φ' S` on an open set `D'` with
 closure in `D`, and `S = A * ψ - 2 * ε₀` off `D'`, where `ψ = h ∘ f` is the J-convex surrounding
@@ -355,14 +356,9 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       have hσx : σ (σ.symm (L.symm z)) = L.symm z := σ.apply_symm_apply _
       have hx1 : 1 < ‖σ.symm (L.symm z)‖ := by
         by_contra hcon
-        rcases (not_lt.1 hcon).lt_or_eq with hlt | heq
-        · have := (hσball _).2 hlt
-          rw [hσx, LinearIsometryEquiv.norm_map] at this
-          linarith
-        · have := hσs _ heq
-          rw [hσx] at this
-          rw [← this, LinearIsometryEquiv.norm_map] at heq
-          linarith
+        have := hσcb ▸ mem_image_of_mem σ (mem_closedBall_zero_iff.2 (not_lt.1 hcon))
+        rw [hσx, mem_closedBall_zero_iff, LinearIsometryEquiv.norm_map] at this
+        linarith
       have hιz : Φ (modelDisc _ m (σ.symm (L.symm z))) = ι z := by
         rw [hval, hσx, L.apply_symm_apply]
       have := hψneg _ hx1 (hρsub z hzρ) (by
