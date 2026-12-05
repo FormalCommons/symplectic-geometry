@@ -320,26 +320,19 @@ private theorem HasWeakDbarOn.formalAdjoint_aux_of_tsupport_subset (huw : HasWea
     (U := fun x : M ↦ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source)
     (fun x ↦ hΩ.inter (isOpen_extChartAt_source x))
     fun y hy ↦ mem_iUnion.2 ⟨y, hfΩ hy, mem_extChartAt_source y⟩
-  rw [← f.sum_funSMulₗ_eq_self χ hsum]
-  refine Finset.sum_induction _ (fun g : SmoothForm 𝓘(ℝ, E) M ℂ 1 ↦
-    IntegrableOn (fun y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
-        (g.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
-    IntegrableOn (fun y ↦ conj (u y) * J.dbarFormalAdjointFun ψ g y * Real.exp (-ψ y)) Ω
-        (riemannianVolume 𝓘(ℝ, E) M) ∧
-    ∫ y in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (g.val y) *
-        Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
-      ∫ y in Ω, conj (u y) * J.dbarFormalAdjointFun ψ g y * Real.exp (-ψ y)
-        ∂riemannianVolume 𝓘(ℝ, E) M) (fun g h ⟨hg₁, hg₂, hg₃⟩ ⟨hh₁, hh₂, hh₃⟩ ↦ ?_) ?_
-    fun k _ ↦ huw.formalAdjoint_aux hΩ hψ (c k) ?_ ?_
-  · simp only [SmoothForm.add_toRoughForm, Pi.add_apply, map_add, add_mul,
-      J.dbarFormalAdjointFun_add, mul_add]
-    exact ⟨hg₁.add hh₁, hg₂.add hh₂, by rw [integral_add hg₁ hh₁, integral_add hg₂ hh₂, hg₃, hh₃]⟩
-  · simp
-  · rw [SmoothForm.coe_funSMulₗ]
-    exact hf.smul_left (f := ⇑(χ k))
-  · rw [SmoothForm.coe_funSMulₗ]
-    exact (tsupport_smul_subset_left (M := ℝ) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (χ k) f.val).trans
-      (hχ k)
+  have hk (k : Fin n) := huw.formalAdjoint_aux hΩ hψ (c k) (f := SmoothForm.funSMulₗ (χ k) f)
+    (by rw [SmoothForm.coe_funSMulₗ]; exact hf.smul_left (f := ⇑(χ k)))
+    (by
+      rw [SmoothForm.coe_funSMulₗ]
+      exact (tsupport_smul_subset_left (M := ℝ) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (χ k) f.val).trans
+        (hχ k))
+  rw [← f.sum_funSMulₗ_eq_self χ hsum, ← J.dbarFormalAdjointFunₗ_apply, map_sum]
+  simp only [Submodule.coe_sum, Finset.sum_apply, map_sum, Finset.sum_mul, Finset.mul_sum,
+    J.dbarFormalAdjointFunₗ_apply]
+  refine ⟨integrable_finsetSum _ fun k _ ↦ (hk k).1, integrable_finsetSum _ fun k _ ↦ (hk k).2.1,
+    ?_⟩
+  rw [integral_finsetSum _ fun k _ ↦ (hk k).1, integral_finsetSum _ fun k _ ↦ (hk k).2.1]
+  exact Finset.sum_congr rfl fun k _ ↦ (hk k).2.2
 
 /-- If `∂̄u = w` weakly on an open set `Ω` of a complex manifold with a smooth Riemannian metric,
 then for a weight `ψ` smooth on `Ω` and a smooth complex `1`-form `f` with compact support inside
