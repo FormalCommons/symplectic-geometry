@@ -165,13 +165,11 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
   have hL := ((mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).1
     ((weakDbar E Ω ψ₁ ψ₂).mem_graph ⟨u, hu⟩)).contMDiffOn_mul hΩ hη
   -- The class of `η f`.
-  have hΩae : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, x ∈ Ω :=
-    weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ.measurableSet)
   have hηm : AEStronglyMeasurable η (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂) :=
     (hη.continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
       weightedRestrict_absolutelyContinuous
   obtain ⟨G₁, h₁⟩ := ComplexL2Form.exists_ofType_ae_eq_smul f hηm
-    (hΩae.mono fun x hx ↦ hB x hx)
+    ((ae_weightedRestrict_mem hΩ.measurableSet).mono fun x hx ↦ hB x hx)
   -- The class of the error term `u ∂̄η`, and the sum.
   obtain ⟨F, hF⟩ := exists_ofType_ae_eq_smul_dbarRoughForm hΩ hψ₁ hψ₂ hη hC u
   have hG : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
@@ -326,13 +324,11 @@ private theorem exists_mem_graph_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
   have hL := ((mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).1
     ((weakDbarOne E Ω ψ₂ ψ₃).mem_graph ⟨f, hf⟩)).contMDiffOn_smul hΩ hη
   -- The class of `η h`.
-  have hΩae : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃, x ∈ Ω :=
-    weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ.measurableSet)
   have hηm : AEStronglyMeasurable η (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
     (hη.continuousOn.aestronglyMeasurable hΩ.measurableSet).mono_ac
       weightedRestrict_absolutelyContinuous
   obtain ⟨G₁, h₁⟩ := ComplexL2Form.exists_ofType_ae_eq_smul h hηm
-    (hΩae.mono fun x hx ↦ hB x hx)
+    ((ae_weightedRestrict_mem hΩ.measurableSet).mono fun x hx ↦ hB x hx)
   -- The class of the error term `∂̄η ∧ f`, and the sum.
   obtain ⟨F, hF⟩ := exists_ofType_ae_eq_wedgeWith_dbarRoughForm hΩ hψ₂ hψ₃ hη hC f
   have hG : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃,
