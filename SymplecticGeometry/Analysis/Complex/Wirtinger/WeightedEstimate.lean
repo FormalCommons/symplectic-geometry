@@ -11,8 +11,8 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 /-!
 # The weighted `L²` inequality along a frame of vector fields
@@ -27,14 +27,19 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 ## Main results
 
+* `TauCeti.exists_norm_sum_sum_le_sqrt_of_linearIndependent`: the pointwise bound
+  `TauCeti.exists_norm_sum_sum_le_of_linearIndependent` of the lower-order integrand, written
+  with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}` and `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`: there is
   `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
-    + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ⱼ fₖ - ∂̄ₖ fⱼ)_{j<k}‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖)`.
-  The identity writes the difference of the two integrals as `Re ∑ⱼₖ Rⱼₖ`; the pointwise bound
-  `TauCeti.exists_norm_sum_sum_le_of_linearIndependent` of its integrand, integrated over `K`,
-  and the Cauchy–Schwarz inequality `TauCeti.sq_integral_mul_le_integral_sq_mul_integral_sq` for
-  the measure `μ` and the functions multiplied by `e^{-φ/2}` bound `|∑ⱼₖ Rⱼₖ|`.
+    + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖)`.
+  The identity writes the difference of the two integrals as `Re ∑ⱼₖ Rⱼₖ`; the pointwise bound,
+  integrated over `K`, and the weighted Cauchy–Schwarz inequality
+  `MeasureTheory.integral_mul_mul_le_sqrt_mul_sqrt` bound `|∑ⱼₖ Rⱼₖ|`.
+* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent'`: the
+  weaker inequality in which the norm of `(∂̄ⱼ fₖ - ∂̄ₖ fⱼ)_{j<k}` is also added inside the
+  bracket.
 
 ## References
 
@@ -50,6 +55,77 @@ namespace TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
+section Pointwise
+
+variable [FiniteDimensional ℂ V]
+
+/-- **The pointwise bound for the lower-order terms, in `ℓ²` form.** In the setting of
+`TauCeti.exists_norm_sum_sum_le_of_linearIndependent`, with `rⱼₖ(z)` the integrand, without the
+factor `e^{-φ}`, of the lower-order term `Rⱼₖ`, there is `C ≥ 0`, depending only on `X` and `K`,
+such that for every weight `φ`, all functions `fⱼ` and every `z ∈ K`,
+`‖∑ⱼₖ rⱼₖ(z)‖ ≤ C |f(z)| (|f(z)| + ‖∑ⱼ δⱼ fⱼ z‖ + (∑ⱼₖ ‖∂̄ₖ fⱼ z‖²)^{1/2})`,
+where `|f(z)| = (∑ⱼ ‖fⱼ z‖²)^{1/2}`. -/
+theorem exists_norm_sum_sum_le_sqrt_of_linearIndependent {ι : Type*} [Fintype ι]
+    {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V} (hK : IsCompact K)
+    (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hcard : Fintype.card ι = Module.finrank ℂ V) :
+    ∃ C ≥ 0, ∀ (φ : V → ℝ) (f : ι → V → ℂ), ∀ z ∈ K,
+      ‖∑ j, ∑ k, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
+            conj (conjWirtingerDeriv (f k) z (X j z)) +
+          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
+          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
+          conj (LinearMap.trace ℂ V
+            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
+            f j z * conj (f k z) -
+          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
+            conj (wirtingerDeriv (f k) z (X k z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z))‖ ≤
+        C * √(∑ j, ‖f j z‖ ^ 2) * (√(∑ j, ‖f j z‖ ^ 2) +
+          ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ +
+          √(∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2)) := by
+  obtain ⟨C, hC, hpt⟩ := exists_norm_sum_sum_le_of_linearIndependent hX hK hli hcard
+  set n : ℝ := (Fintype.card ι : ℝ)
+  refine ⟨C * (n + 1) ^ 3, by positivity, fun φ f z hz ↦ (hpt φ f z hz).trans ?_⟩
+  set D := ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+    wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖
+  set A : ι → ι → ℂ := fun j k ↦ conjWirtingerDeriv (f j) z (X k z)
+  set q := √(∑ j, ‖f j z‖ ^ 2)
+  set t := √(∑ j, ∑ k, ‖A j k‖ ^ 2)
+  have hq0 : 0 ≤ q := Real.sqrt_nonneg _
+  have ht0 : 0 ≤ t := Real.sqrt_nonneg _
+  have hD0 : 0 ≤ D := norm_nonneg _
+  have hfq (j : ι) : ‖f j z‖ ≤ q :=
+    (Real.le_sqrt (norm_nonneg _) (by positivity)).mpr (Finset.single_le_sum
+      (f := fun j ↦ ‖f j z‖ ^ 2) (fun _ _ ↦ by positivity) (Finset.mem_univ j))
+  have hAt (j k : ι) : ‖A j k‖ ≤ t :=
+    (Real.le_sqrt (norm_nonneg _) (by positivity)).mpr
+      ((Finset.single_le_sum (f := fun k ↦ ‖A j k‖ ^ 2) (fun _ _ ↦ by positivity)
+        (Finset.mem_univ k)).trans (Finset.single_le_sum
+          (f := fun j ↦ ∑ k, ‖A j k‖ ^ 2) (fun _ _ ↦ by positivity) (Finset.mem_univ j)))
+  have hS : ∑ j, ‖f j z‖ ≤ n * q := by
+    simpa [n] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hfq j
+  have hT : ∑ j, ∑ k, ‖A j k‖ ≤ n * (n * t) := by
+    simpa [n] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦
+      Finset.sum_le_sum fun k (_ : k ∈ Finset.univ) ↦ hAt j k
+  have h1 : (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D + ∑ j, ∑ k, ‖A j k‖) ≤
+      n * q * (n * q + D + n * (n * t)) := by
+    gcongr
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  have hn1 : n ^ 2 ≤ (n + 1) ^ 3 := by nlinarith
+  have hn2 : n ≤ (n + 1) ^ 3 := by nlinarith
+  have hn3 : n ^ 3 ≤ (n + 1) ^ 3 := by gcongr; linarith
+  have h2 : n * q * (n * q + D + n * (n * t)) ≤ (n + 1) ^ 3 * (q * (q + D + t)) := by
+    nlinarith [mul_le_mul_of_nonneg_right hn1 (mul_nonneg hq0 hq0),
+      mul_le_mul_of_nonneg_right hn2 (mul_nonneg hq0 hD0),
+      mul_le_mul_of_nonneg_right hn3 (mul_nonneg hq0 ht0)]
+  calc C * (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D + ∑ j, ∑ k, ‖A j k‖)
+      = C * ((∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D + ∑ j, ∑ k, ‖A j k‖)) := by ring
+    _ ≤ C * ((n + 1) ^ 3 * (q * (q + D + t))) := mul_le_mul_of_nonneg_left (h1.trans h2) hC
+    _ = _ := by ring
+
+end Pointwise
+
 section Estimate
 
 variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
@@ -63,8 +139,7 @@ many elements as `finrank ℂ V`, and `K ⊆ V` a compact set at each point of w
 chosen before the weight and the functions, such that for every real `C²` weight `φ` and all
 `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`,
 `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
-  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}
-    + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`,
+  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`,
 where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z` and `‖f‖² = ∫ ∑ⱼ |fⱼ|² e^{-φ}`. -/
 theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent {ι : Type*}
     [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V}
@@ -84,14 +159,10 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
             √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
               wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
                 Real.exp (-φ z) ∂μ) +
-            √(∫ z, (∑ j, ∑ k with j < k,
-              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
-                Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
-  obtain ⟨C, hC, hpt⟩ := exists_norm_sum_sum_le_of_linearIndependent hX hK hli hcard
-  set n : ℝ := (Fintype.card ι : ℝ)
-  refine ⟨C * (n + 1) ^ 3, by positivity, fun φ hφ f hf hfK ↦ ?_⟩
+  obtain ⟨C, hC, hpt⟩ := exists_norm_sum_sum_le_sqrt_of_linearIndependent hX hK hli hcard
+  refine ⟨C, hC, fun φ hφ f hf hfK ↦ ?_⟩
   have hfc (j : ι) : HasCompactSupport (f j) := hK.of_isClosed_subset (isClosed_tsupport _) (hfK j)
   set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
   set e : V → ℝ := fun z ↦ Real.exp (-φ z)
@@ -156,7 +227,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   have hq0 (z : V) (hz : z ∉ K) : q z = 0 := by simp [q, hf0 hz]
   have hD0 (z : V) (hz : z ∉ K) : D z = 0 := by simp [D, δ, hf0 hz, hw0 hz]
   have ht0 (z : V) (hz : z ∉ K) : t z = 0 := by simp [t, A, hc0 hz]
-  -- Cauchy–Schwarz in `L²(e^{-φ} μ)`.
+  -- Cauchy–Schwarz in `L²(e^{-φ} μ)`, for functions that are continuous and vanish off `K`.
   have hCS {g h : V → ℝ} (hg : Continuous g) (hh : Continuous h) (hg0 : ∀ z ∉ K, g z = 0)
       (hh0 : ∀ z ∉ K, h z = 0) :
       ∫ z, g z * h z * e z ∂μ ≤ √(∫ z, g z ^ 2 * e z ∂μ) * √(∫ z, h z ^ 2 * e z ∂μ) := by
@@ -164,11 +235,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
         MemLp (fun z ↦ g z * √(e z)) 2 μ :=
       (hg.mul (Real.continuous_sqrt.comp he)).memLp_of_hasCompactSupport
         (HasCompactSupport.intro hK fun z hz ↦ by simp [hg0 z hz])
-    have hs := TauCeti.sq_integral_mul_le_integral_sq_mul_integral_sq (hm hg hg0) (hm hh hh0)
-    simp only [mul_pow, Real.sq_sqrt (he0 _), mul_mul_mul_comm _ (√(e _)),
-      Real.mul_self_sqrt (he0 _)] at hs
-    rw [← Real.sqrt_mul (integral_nonneg fun z ↦ mul_nonneg (sq_nonneg _) (he0 z))]
-    exact (le_abs_self _).trans (Real.abs_le_sqrt hs)
+    exact integral_mul_mul_le_sqrt_mul_sqrt (.of_forall he0) (hm hg hg0) (hm hh hh0)
   -- The lower-order terms, as one integral.
   have hri (j k : ι) : Integrable (fun z ↦ r j k z * (e z : ℂ)) μ :=
     ((hr j k).mul (continuous_ofReal.comp he)).integrable_of_hasCompactSupport
@@ -178,53 +245,17 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
     simp_rw [Finset.sum_mul]
     rw [integral_finsetSum _ fun j _ ↦ integrable_finsetSum _ fun k _ ↦ hri j k]
     exact Finset.sum_congr rfl fun j _ ↦ (integral_finsetSum _ fun k _ ↦ hri j k).symm
-  -- The pointwise bound, in terms of `q`, `D` and `t`.
-  set C' := C * (n + 1) ^ 3
-  set B : V → ℝ := fun z ↦ C' * (q z * q z * e z + q z * D z * e z + q z * t z * e z)
+  -- The pointwise bound, multiplied by the weight.
+  set B : V → ℝ := fun z ↦ C * (q z * q z * e z + q z * D z * e z + q z * t z * e z)
   have hpt' (z : V) : ‖(∑ j, ∑ k, r j k z) * (e z : ℂ)‖ ≤ B z := by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (he0 z)]
-    have hB : B z = C' * (q z * q z + q z * D z + q z * t z) * e z := by simp only [B]; ring
+    have hB : B z = C * q z * (q z + D z + t z) * e z := by simp only [B]; ring
     rw [hB]
     gcongr
     by_cases hz : z ∈ K
-    · refine (hpt φ f z hz).trans ?_
-      have hq0' : 0 ≤ q z := Real.sqrt_nonneg _
-      have ht0' : 0 ≤ t z := Real.sqrt_nonneg _
-      have hDz : 0 ≤ D z := norm_nonneg _
-      have hfq (j : ι) : ‖f j z‖ ≤ q z :=
-        (Real.le_sqrt (norm_nonneg _) (by positivity)).mpr (Finset.single_le_sum
-          (f := fun j ↦ ‖f j z‖ ^ 2) (fun _ _ ↦ by positivity) (Finset.mem_univ j))
-      have hAt (j k : ι) : ‖A j k z‖ ≤ t z :=
-        (Real.le_sqrt (norm_nonneg _) (by positivity)).mpr
-          ((Finset.single_le_sum (f := fun k ↦ ‖A j k z‖ ^ 2) (fun _ _ ↦ by positivity)
-            (Finset.mem_univ k)).trans (Finset.single_le_sum
-              (f := fun j ↦ ∑ k, ‖A j k z‖ ^ 2) (fun _ _ ↦ by positivity) (Finset.mem_univ j)))
-      have hS : ∑ j, ‖f j z‖ ≤ n * q z := by
-        simpa [n] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hfq j
-      have hT : ∑ j, ∑ k, ‖A j k z‖ ≤ n * (n * t z) := by
-        simpa [n] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦
-          Finset.sum_le_sum fun k (_ : k ∈ Finset.univ) ↦ hAt j k
-      have h1 : (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D z + ∑ j, ∑ k, ‖A j k z‖) ≤
-          n * q z * (n * q z + D z + n * (n * t z)) := by
-        gcongr
-      have hn : 0 ≤ n := Nat.cast_nonneg _
-      have hn1 : n ^ 2 ≤ (n + 1) ^ 3 := by nlinarith
-      have hn2 : n ≤ (n + 1) ^ 3 := by nlinarith
-      have hn3 : n ^ 3 ≤ (n + 1) ^ 3 := by gcongr; linarith
-      have h2 : n * q z * (n * q z + D z + n * (n * t z)) ≤
-          (n + 1) ^ 3 * (q z * q z + q z * D z + q z * t z) := by
-        nlinarith [mul_le_mul_of_nonneg_right hn1 (mul_nonneg hq0' hq0'),
-          mul_le_mul_of_nonneg_right hn2 (mul_nonneg hq0' hDz),
-          mul_le_mul_of_nonneg_right hn3 (mul_nonneg hq0' ht0')]
-      calc C * (∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D z + ∑ j, ∑ k, ‖A j k z‖)
-          = C * ((∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D z + ∑ j, ∑ k, ‖A j k z‖)) := by ring
-        _ ≤ C * ((n + 1) ^ 3 * (q z * q z + q z * D z + q z * t z)) :=
-          mul_le_mul_of_nonneg_left (h1.trans h2) hC
-        _ = _ := by ring
+    · exact hpt φ f z hz
     · have h0 : ∑ j, ∑ k, r j k z = 0 := by simp [r, δ, hf0 hz, hw0 hz, hc0 hz]
-      rw [h0, norm_zero]
-      have := hq0 z hz
-      simp [this]
+      simp [h0, hq0 z hz]
   -- Integrating, and Cauchy–Schwarz for each product.
   have hqq : Integrable (fun z ↦ q z * q z * e z) μ :=
     hI ((hq.mul hq).mul he) fun z hz ↦ by simp [hq0 z hz]
@@ -232,7 +263,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
     hI ((hq.mul hD).mul he) fun z hz ↦ by simp [hq0 z hz]
   have hqt : Integrable (fun z ↦ q z * t z * e z) μ :=
     hI ((hq.mul ht).mul he) fun z hz ↦ by simp [hq0 z hz]
-  have hBi : ∫ z, B z ∂μ = C' * (∫ z, q z * q z * e z ∂μ + ∫ z, q z * D z * e z ∂μ +
+  have hBi : ∫ z, B z ∂μ = C * (∫ z, q z * q z * e z ∂μ + ∫ z, q z * D z * e z ∂μ +
       ∫ z, q z * t z * e z ∂μ) := by
     simp only [B]
     rw [integral_const_mul, integral_add (f := fun z ↦ q z * q z * e z + q z * D z * e z)
@@ -249,25 +280,59 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   rw [hq2] at h1 h2 h3
   rw [ht2] at h3
   have hnorm : ‖∑ j, ∑ k, ∫ z, r j k z * (e z : ℂ) ∂μ‖ ≤ ∫ z, B z ∂μ := by
-    have hBint : Integrable B μ := ((hqq.add hqD).add hqt).const_mul C'
+    have hBint : Integrable B μ := ((hqq.add hqD).add hqt).const_mul C
     rw [hR]
     exact (norm_integral_le_integral_norm _).trans
       (integral_mono_of_nonneg (.of_forall fun z ↦ norm_nonneg _) hBint (.of_forall hpt'))
   have hre := (neg_le_abs (∑ j, ∑ k, ∫ z, r j k z * (e z : ℂ) ∂μ).re).trans
     (Complex.abs_re_le_norm _)
-  have hC'0 : 0 ≤ C' := by positivity
   have hfin : -(∑ j, ∑ k, ∫ z, r j k z * (e z : ℂ) ∂μ).re ≤
-      C' * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * e z ∂μ) * (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * e z ∂μ) +
-        √(∫ z, D z ^ 2 * e z ∂μ) +
-        √(∫ z, (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * e z ∂μ) +
-        √(∫ z, (∑ j, ∑ k, ‖A j k z‖ ^ 2) * e z ∂μ)) := by
+      C * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * e z ∂μ) * (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * e z ∂μ) +
+        √(∫ z, D z ^ 2 * e z ∂μ) + √(∫ z, (∑ j, ∑ k, ‖A j k z‖ ^ 2) * e z ∂μ)) := by
     refine hre.trans (hnorm.trans ?_)
     rw [hBi]
-    refine (mul_le_mul_of_nonneg_left ?_ hC'0).trans_eq (mul_assoc _ _ _).symm
-    nlinarith [mul_nonneg (Real.sqrt_nonneg (∫ z, (∑ j, ‖f j z‖ ^ 2) * e z ∂μ))
-      (Real.sqrt_nonneg (∫ z, (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * e z ∂μ))]
+    refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add h1 h2) h3) hC).trans_eq ?_
+    ring
   rw [hid, add_assoc]
   exact le_add_of_nonneg_right (neg_le_iff_add_nonneg'.mp hfin)
+
+/-- **The weighted inequality along a frame, with the antisymmetric part in the bracket.** The
+inequality `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`,
+weakened by adding `(∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}` inside the bracket: there is
+`C ≥ 0`, chosen before `φ` and `f`, such that
+`∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
+  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}
+    + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
+for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`. -/
+theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent' {ι : Type*}
+    [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V}
+    (hK : IsCompact K) (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hcard : Fintype.card ι = Module.finrank ℂ V) :
+    ∃ C ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ, (∀ j, ContDiff ℝ 2 (f j)) →
+      (∀ j, tsupport (f j) ⊆ K) →
+      ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
+          ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ ≤
+        ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 +
+          ∑ j, ∑ k with j < k,
+            ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+          Real.exp (-φ z) ∂μ +
+        C * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) *
+          (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) +
+            √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k with j < k,
+              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+              Real.exp (-φ z) ∂μ)) := by
+  obtain ⟨C, hC, h⟩ :=
+    exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent (μ := μ) hX hK hli
+      hcard
+  refine ⟨C, hC, fun φ hφ f hf hfK ↦ (h φ hφ f hf hfK).trans ?_⟩
+  gcongr _ + _ * (?_ + _)
+  exact le_add_of_nonneg_right (Real.sqrt_nonneg _)
 
 end Estimate
 
