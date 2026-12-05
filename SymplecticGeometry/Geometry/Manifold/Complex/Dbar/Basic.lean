@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -69,6 +71,10 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   on a complex manifold, for the extended chart `φ` at `p`, `z` in its target and any `u`,
   `∂bar u (φ.symm z) (dφ⁻¹ v) = conjWirtingerDeriv (u ∘ φ.symm) z v`: the first result, for the
   holomorphic chart restricted to its open target (`extChartPartialDiffeomorph`).
+* `mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply`, in the same namespace:
+  for the extended chart `φ` at `p`, the reading in `φ` of `∂bar u ∧ f`, for a complex `1`-form `f`,
+  on `(v, w)` is `∂̄_v (u ∘ φ.symm) f_φ(w) - ∂̄_w (u ∘ φ.symm) f_φ(v)`, by
+  `TauCeti.mpullbackWithin_wedgeWith` and `TauCeti.RoughForm.wedgeWith_apply_one_one`.
 * `SmoothAlmostComplexStructure.norm_conjWirtingerDeriv_comp_le_of_norm_mfderiv_le`: for `g`
   holomorphic from a complex normed space into a complex manifold `M` with a Riemannian metric,
   with `‖dg z w‖ ≤ b * ‖w‖`, `‖conjWirtingerDeriv (f ∘ g) z‖ ≤ ‖∂bar f (g z)‖ * b`. It is Tau
@@ -235,6 +241,30 @@ theorem mpullbackWithin_extChartAt_symm_dbarRoughForm_apply (p : M) {z : E}
   -- `![v] 0` is `v` by definition; `Matrix.cons_val_zero` does not rewrite it, as the vector is
   -- typed through `TangentSpace`.
   exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hz u v
+
+/-- **The `2`-form `∂bar u ∧ f` read in an extended chart.** Let `φ` be the extended chart at `p`
+of a complex manifold `M`, `z` a point of its target, `u : M → ℂ` any function and `f` a complex
+`1`-form. Then the pullback by `φ.symm` of `∂bar u ∧ f`, the wedge being
+`TauCeti.RoughForm.wedgeWith` for the multiplication of `ℂ`, evaluated at `z` on `(v, w)`, is
+`∂̄_v (u ∘ φ.symm) · f_φ(w) - ∂̄_w (u ∘ φ.symm) · f_φ(v)`, where `∂̄_v` is the conjugate
+Wirtinger derivative at `z` in the direction `v` and `f_φ` the pullback of `f` by `φ.symm` at
+`z`. -/
+theorem mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply (p : M) {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) (u : M → ℂ)
+    (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (v w : E) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E))
+        (((ofComplexManifold E M).dbarRoughForm u).wedgeWith (ContinuousLinearMap.mul ℝ ℂ) f) z
+          ![v, w] =
+      conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z v *
+          mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) f z
+            ![w] -
+        conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z w *
+          mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) f z
+            ![v] := by
+  rw [← mpullbackWithin_extChartAt_symm_dbarRoughForm_apply p hz u v,
+    ← mpullbackWithin_extChartAt_symm_dbarRoughForm_apply p hz u w,
+    mpullbackWithin_wedgeWith, RoughForm.wedgeWith_apply_one_one _ _ _ z v w]
+  simp only [ContinuousLinearMap.mul_apply']
 
 end ComplexManifold
 
