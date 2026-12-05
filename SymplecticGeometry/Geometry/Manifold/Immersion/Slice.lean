@@ -440,8 +440,9 @@ theorem criticalHessian_norm_sq_snd_pos [J.Boundaryless] (hn : 2 ≤ n) {y : M}
     (hv : v ∉ LinearMap.range (mfderiv I J f y).toLinearMap) :
     0 < criticalHessian J (fun p ↦ ‖e (h.equiv.symm (h.codChart.extend J p)).2‖ ^ 2) (f y) v v := by
   rw [h.criticalHessian_norm_sq_snd_apply e hn hy, real_inner_self_eq_norm_sq]
-  have := (h.snd_equiv_symm_mfderiv_extend_eq_zero_iff
+  have := (h.normalMap_eq_zero_iff
     (ENat.one_le_iff_ne_zero_withTop.1 (one_le_two.trans hn)) hy v).not.2 hv
+  rw [normalMap_apply] at this
   have : e (h.equiv.symm (mfderiv J 𝓘(ℝ, E'') (h.codChart.extend J) (f y) v)).2 ≠ 0 := by
     simpa using this
   positivity
