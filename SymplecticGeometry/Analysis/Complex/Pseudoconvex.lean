@@ -37,6 +37,12 @@ Since the first two derivatives of `f` are bounded on that set, the Levi form is
 
 * `IsCompact.exists_pos_mul_max_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt`.
 
+Near a point where `f` is `C²` and strictly plurisubharmonic, the real part of its Levi form is
+at least `c * ‖v‖ ^ 2` for a single `c > 0`
+(`TauCeti.IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm`); this
+is the bound on a compact set above, on `{x}`, together with Tau Ceti's
+`TauCeti.abs_re_leviForm_apply_self_sub_le`.
+
 Adding a constant to `f` does not change whether it is strictly plurisubharmonic, in any dimension
 (`TauCeti.isStrictlyPlurisubharmonicAt_const_add_iff`).
 
@@ -137,6 +143,25 @@ theorem _root_.IsCompact.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlur
     fun z hz v hv ↦ ?_
   rw [← leviForm_def]
   exact isStrictlyPlurisubharmonicAt_iff.1 (hfs z hz) v hv
+
+/-- **A uniform lower bound for the Levi form near a strictly plurisubharmonic point.** If `f` is
+`C²` and strictly plurisubharmonic at `x`, then there is `c > 0` with
+`c * ‖v‖ ^ 2 ≤ (leviForm f y v v).re` for all `y` near `x` and all vectors `v`. -/
+theorem IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm
+    (h : IsStrictlyPlurisubharmonicAt f x) (hf : ContDiffAt ℝ 2 f x) :
+    ∃ c > 0, ∀ᶠ y in 𝓝 x, ∀ v, c * ‖v‖ ^ 2 ≤ (leviForm f y v v).re := by
+  obtain ⟨c, hc, hcx⟩ := (isCompact_singleton (x := x))
+    |>.exists_pos_mul_sq_norm_le_re_leviForm_of_isStrictlyPlurisubharmonicAt
+      (fun _ hz ↦ (Set.mem_singleton_iff.1 hz) ▸ hf) fun _ hz ↦ (Set.mem_singleton_iff.1 hz) ▸ h
+  refine ⟨c / 2, half_pos hc, ?_⟩
+  filter_upwards [(tendsto_iff_norm_sub_tendsto_zero (f := fderiv ℝ (fderiv ℝ f))
+    (b := fderiv ℝ (fderiv ℝ f) x) (a := 𝓝 x)).1
+      (hf.continuousAt_fderiv_fderiv le_rfl).tendsto |>.eventually
+      (gt_mem_nhds hc)] with y hy v
+  have h₁ := (abs_le.1 (abs_re_leviForm_apply_self_sub_le f f x y v)).1
+  have h₂ : ‖fderiv ℝ (fderiv ℝ f) y - fderiv ℝ (fderiv ℝ f) x‖ * ‖v‖ ^ 2 ≤ c * ‖v‖ ^ 2 := by
+    gcongr
+  linarith [hcx x rfl v]
 
 /-- **A margin against the derivatives on compact sets.** If `f` is `C²` and strictly
 plurisubharmonic at every point of a compact set `K`, then there is `c > 0` with
