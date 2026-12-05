@@ -17507,7 +17507,7 @@ The rows.
 - **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
   points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
   for `hW` on a Hausdorff `M`, `hS : IsSteinStructureOn J ω X f O`,
-  `l` regular with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
+  `l` with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
   f ⁻¹' Iio l`, `a < l`, and `b` strictly increasing, tending to
   infinity, with `l < b 0`: a Weinstein homotopy with the form and the
   field fixed, fixed near `{f ≤ a}`, with a regular barrier `c` of its
