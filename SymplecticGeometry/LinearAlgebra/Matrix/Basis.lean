@@ -26,14 +26,14 @@ public section
 namespace Module.Basis
 
 variable {ι R M : Type*} [Fintype ι] [DecidableEq ι] [CommRing R] [IsDomain R]
-  [AddCommGroup M] [Module R M]
+  [AddCommMonoid M] [Module R M]
 
 /-- Vectors `v j = ∑ₖ A j k • b k`, whose coordinate matrix `A` in the basis `b` has a nonzero
 determinant, are linearly independent. -/
 theorem linearIndependent_of_det_ne_zero (b : Basis ι R M) {v : ι → M} {A : Matrix ι ι R}
     (hv : ∀ j, v j = ∑ k, A j k • b k) (hA : A.det ≠ 0) : LinearIndependent R v := by
-  convert (Matrix.linearIndependent_rows_of_det_ne_zero hA).map' b.equivFun.symm.toLinearMap
-    b.equivFun.symm.ker using 1
+  convert (Matrix.linearIndependent_rows_of_det_ne_zero hA).map_injOn
+    b.equivFun.symm.toLinearMap b.equivFun.symm.injective.injOn using 1
   funext j
   simp [hv j, b.equivFun_symm_apply]
 
