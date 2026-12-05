@@ -78,6 +78,10 @@ norm of the first.
   `(1 + Ψst) ∘ Φ.symm` on `V`, to `θ` near every point off `W`, between the two everywhere,
   and strictly plurisubharmonic and without critical points on `W`, if `θ` has no critical
   point on `ι '' sphere 0 1`, with a bound on the differential of `θ' ∘ Φ`.
+* `SymplecticGeometry.ModelSurroundChart` and `SymplecticGeometry.ModelSurroundImplant`: the
+  conclusion of `exists_modelSurround_implant`, split into the data chosen before the open sets
+  (`σ` and `Φ`) and the data chosen for given `U` and `U₁` (`θ`, `θ'`, the widths, `Ψ`, `g`,
+  `f` and `h`).
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant`: a smooth `f` equal
   to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with no critical
   points in `{f ≤ 0}` but `ι (σ 0)` and critical points of `φ` near which `f = φ`, equal to `θ'`
@@ -651,6 +655,184 @@ private theorem exists_join_modelSurround [T2Space M]
 
 end Steps
 
+section ModelSurroundData
+
+variable (E) in
+omit [FiniteDimensional ℂ E] [T2Space M] in
+/-- **The chart of the implanted model surrounding.** For `φ : M → ℝ`, a disc
+`ι : ℝᵏ → M` and a complex subspace `C` of `E`, this bundles the data of
+`IsJOrthogonallyAttached.exists_modelSurround_implant` that is chosen before the open sets `U`
+and `U₁`:
+* a radial factor `radialFactor`, smooth, positive and equal to `1` near `0`, and the
+  diffeomorphism `reparam x = radialFactor x • x` of `ℝᵏ`, which keeps the open unit ball, fixes
+  every point of the unit sphere, and makes `ι ∘ reparam` attached J-orthogonally to
+  `{φ ≤ 0}`;
+* a chart `chart` with `chart (modelDisc k m x) = ι (reparam x)`, holomorphic to order `8`
+  along the core, whose differential at `0` sends `0 × ℂᵐ` into `C`, and such that
+  `φ ∘ chart` has the derivative of `modelLevel k m` at the points `modelDisc k m x` with
+  `‖x‖ = 1`. -/
+@[ext]
+structure ModelSurroundChart (m : ℕ) (φ : M → ℝ) (ι : EuclideanSpace ℝ (Fin k) → M)
+    (C : Submodule ℂ E) where
+  /-- The radial factor `τ` of the reparametrization `x ↦ τ x • x`. -/
+  radialFactor : EuclideanSpace ℝ (Fin k) → ℝ
+  contDiff_radialFactor : ContDiff ℝ ∞ radialFactor
+  radialFactor_pos (x) : 0 < radialFactor x
+  radialFactor_eventuallyEq_one : radialFactor =ᶠ[𝓝 0] 1
+  /-- The radial reparametrization `σ` of the disc. -/
+  reparam : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
+    𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k)
+  reparam_apply (x) : reparam x = radialFactor x • x
+  norm_reparam_lt_one_iff (x) : ‖reparam x‖ < 1 ↔ ‖x‖ < 1
+  reparam_eq_self (x) : ‖x‖ = 1 → reparam x = x
+  isJOrthogonallyAttached : IsJOrthogonallyAttached E φ (ι ∘ reparam)
+  /-- The chart `Φ` along `ι ∘ σ`. -/
+  chart : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞
+  chart_modelDisc (x) : chart (modelDisc k m x) = ι (reparam x)
+  isHolomorphicToOrderAlongCore_chart : IsHolomorphicToOrderAlongCore 8 chart
+  mfderiv_chart_zero_zero_prod_mem (w) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) chart 0 (0, w) ∈ C
+  fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
+    fderiv ℝ (φ ∘ chart) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)
+
+omit [FiniteDimensional ℂ E] [T2Space M] in
+/-- **The implanted model surrounding in given open sets.** Given the chart `D` of the
+implanted model surrounding, an open set `U` (meant to contain `ι '' closedBall 0 1`), an
+open set `U₁` (meant to contain `ι '' sphere 0 1`) and `η`, this bundles the data of
+`IsJOrthogonallyAttached.exists_modelSurround_implant` chosen for `U` and `U₁`. Write
+`Φ = D.chart`, `(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and
+`Ψst = modelHandle k m 1 64`.
+* The first interpolation: open sets `inner ⊆ outer ⊆ U ∩ U₁ ∩ Φ.target` with
+  `ι '' sphere 0 1 ⊆ inner`, and a smooth `level` equal to `modelLevel k m ∘ Φ.symm` on
+  `inner`, to `φ` near every point outside `outer`, between the two on `outer`, strictly
+  plurisubharmonic on `outer ∪ {level ≤ 0}` and without critical points on `outer`, whose
+  derivative read through `Φ` is at every point of `Φ.source` within
+  `η * ‖fderiv ℝ (φ ∘ Φ) p‖` of a convex combination of those of `φ ∘ Φ` and `modelLevel k m`.
+* The second interpolation: open sets `handleInner ⊆ handleOuter ⊆ inner ∩ Φ.target` with
+  `ι '' sphere 0 1 ⊆ handleInner`, and a smooth `handleLevel` equal to `(1 + Ψst) ∘ Φ.symm`
+  on `handleInner`, to `level` near every point outside `handleOuter`, between the two
+  everywhere, strictly plurisubharmonic and without critical points on `handleOuter`, whose
+  derivative read through `Φ` is at every point of `Φ.source` within
+  `η * ‖fderiv ℝ (level ∘ Φ) p‖` of a convex combination of those of `level ∘ Φ` and `Ψst`.
+* The widths `0 < innerWidth < outerWidth < 1` of two handles, both inside `Φ.source` with
+  images under `Φ` inside `U`.
+* The function `handle` (`Ψ`) inside the bent hypersurface and the function `profile` (`g`),
+  as `exists_modelSurround_comp_modelChart_symm` gives them for `innerWidth`.
+* The join `join` (`f`) of `handleLevel` and `(1 + handle) ∘ Φ.symm`.
+* The reparametrization `convexReparam y = profile (y - 1) - profile (-1)`, with
+  `convexReparam ∘ join` strictly plurisubharmonic on `{join ≤ 0}`. -/
+@[ext]
+structure ModelSurroundImplant {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
+    {C : Submodule ℂ E} (D : ModelSurroundChart E m φ ι C) (U U₁ : Set M) (η : ℝ) where
+  /-- The open set `V₀` near the sphere on which `θ` is the model level. -/
+  inner : Set M
+  /-- The open set `W₀` outside which `θ` is `φ`. -/
+  outer : Set M
+  isOpen_inner : IsOpen inner
+  isOpen_outer : IsOpen outer
+  image_sphere_subset_inner : ι '' sphere 0 1 ⊆ inner
+  inner_subset_outer : inner ⊆ outer
+  outer_subset : outer ⊆ U ∩ U₁ ∩ D.chart.target
+  /-- The first interpolated function `θ`, of `φ` and the model level. -/
+  level : M → ℝ
+  contMDiff_level : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ level
+  eqOn_level : EqOn level (modelLevel k m ∘ D.chart.symm) inner
+  level_eventuallyEq (x) : x ∉ outer → level =ᶠ[𝓝 x] φ
+  min_le_level (x) : x ∈ outer → min (φ x) (modelLevel k m (D.chart.symm x)) ≤ level x
+  level_le_max (x) : x ∈ outer → level x ≤ max (φ x) (modelLevel k m (D.chart.symm x))
+  isManifoldStrictlyPlurisubharmonicAt_level (x) : x ∈ outer ∪ {x | level x ≤ 0} →
+    IsManifoldStrictlyPlurisubharmonicAt E level x
+  mvfderiv_level_ne_zero (x) : x ∈ outer → mvfderiv 𝓘(ℝ, E) level x ≠ 0
+  exists_norm_fderiv_level_comp_chart_sub_le (p) : p ∈ D.chart.source → ∃ t ∈ Icc (0 : ℝ) 1,
+    ‖fderiv ℝ (level ∘ D.chart) p - ((1 - t) • fderiv ℝ (φ ∘ D.chart) p +
+      t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ D.chart) p‖
+  /-- The open set `V₁` near the sphere on which `θ'` is `1 + Ψst` through the chart. -/
+  handleInner : Set M
+  /-- The open set `W₁` outside which `θ'` is `θ`. -/
+  handleOuter : Set M
+  isOpen_handleInner : IsOpen handleInner
+  isOpen_handleOuter : IsOpen handleOuter
+  image_sphere_subset_handleInner : ι '' sphere 0 1 ⊆ handleInner
+  handleInner_subset_handleOuter : handleInner ⊆ handleOuter
+  handleOuter_subset : handleOuter ⊆ inner ∩ D.chart.target
+  /-- The second interpolated function `θ'`, of `θ` and the model handle function. -/
+  handleLevel : M → ℝ
+  contMDiff_handleLevel : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ handleLevel
+  eqOn_handleLevel :
+    EqOn handleLevel ((fun p ↦ 1 + modelHandle k m 1 64 p) ∘ D.chart.symm) handleInner
+  handleLevel_eventuallyEq (x) : x ∉ handleOuter → handleLevel =ᶠ[𝓝 x] level
+  min_le_handleLevel (x) :
+    min (level x) (1 + modelHandle k m 1 64 (D.chart.symm x)) ≤ handleLevel x
+  handleLevel_le_max (x) :
+    handleLevel x ≤ max (level x) (1 + modelHandle k m 1 64 (D.chart.symm x))
+  isManifoldStrictlyPlurisubharmonicAt_handleLevel (x) : x ∈ handleOuter →
+    IsManifoldStrictlyPlurisubharmonicAt E handleLevel x
+  mvfderiv_handleLevel_ne_zero (x) : x ∈ handleOuter → mvfderiv 𝓘(ℝ, E) handleLevel x ≠ 0
+  exists_norm_fderiv_handleLevel_comp_chart_sub_le (p) : p ∈ D.chart.source →
+    ∃ t ∈ Icc (0 : ℝ) 1,
+      ‖fderiv ℝ (handleLevel ∘ D.chart) p - ((1 - t) • fderiv ℝ (level ∘ D.chart) p +
+        t • fderiv ℝ (modelHandle k m 1 64) p)‖ ≤ η * ‖fderiv ℝ (level ∘ D.chart) p‖
+  /-- The width `γ` of the handle on which the join is the model surrounding. -/
+  innerWidth : ℝ
+  /-- The width `γ'` of the handle outside which the join is `θ'`. -/
+  outerWidth : ℝ
+  innerWidth_mem : innerWidth ∈ Ioo (0 : ℝ) 1
+  outerWidth_mem : outerWidth ∈ Ioo innerWidth 1
+  outerWidth_handle_subset_source :
+    {p | (shape p).2 ≤ outerWidth ^ 2 ∧ (shape p).1 ≤ (1 + outerWidth) ^ 2} ⊆ D.chart.source
+  image_outerWidth_handle_subset :
+    D.chart '' {p | (shape p).2 ≤ outerWidth ^ 2 ∧ (shape p).1 ≤ (1 + outerWidth) ^ 2} ⊆ U
+  innerWidth_handle_subset_source :
+    {p | (shape p).2 ≤ innerWidth ^ 2 ∧ (shape p).1 ≤ (1 + innerWidth) ^ 2} ⊆ D.chart.source
+  image_innerWidth_handle_subset :
+    D.chart '' {p | (shape p).2 ≤ innerWidth ^ 2 ∧ (shape p).1 ≤ (1 + innerWidth) ^ 2} ⊆ U
+  /-- The function `Ψ` inside the bent hypersurface. -/
+  handle : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ
+  /-- The function `g` from which the reparametrization `h` is made. -/
+  profile : ℝ → ℝ
+  contDiff_handle : ContDiff ℝ ∞ handle
+  contDiff_profile : ContDiff ℝ ∞ profile
+  handle_eq_modelHandle (p) : (shape p).1 ≤ 4 →
+    innerWidth ^ 2 ≤ (shape p).2 ∨ (1 + innerWidth) ^ 2 ≤ (shape p).1 →
+    handle p = modelHandle k m 1 64 p
+  eq_zero_of_fderiv_handle_eq_zero (p) : (shape p).2 ≤ innerWidth ^ 2 →
+    (shape p).1 ≤ (1 + innerWidth) ^ 2 → handle p ≤ -1 → fderiv ℝ handle p = 0 → p = 0
+  fderiv_handle_modelDisc_modelDiscProj_nonpos (p) :
+    fderiv ℝ handle p (modelDisc k m (modelDiscProj k m p)) ≤ 0
+  fderiv_handle_sub_modelDisc_modelDiscProj_pos (p) : (shape p).1 ≤ 1 → 0 < (shape p).2 →
+    0 < fderiv ℝ handle p (p - modelDisc k m (modelDiscProj k m p))
+  exists_handle_eq_comp_modelHandle : ∃ e : ℝ → ℝ, ContDiff ℝ ∞ e ∧ (∀ y, 0 < deriv e y) ∧
+    ∃ t₀ > 0, ∀ p, (shape p).1 ≤ 4 → (shape p).2 < t₀ → handle p = e (modelHandle k m 1 64 p)
+  /-- The join `f` of `θ'` and `(1 + Ψ) ∘ Φ.symm`. -/
+  join : M → ℝ
+  contMDiff_join : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ join
+  join_eventuallyEq (x) :
+    x ∉ outer ∪ D.chart '' {p | (shape p).2 ≤ outerWidth ^ 2 ∧ (shape p).1 ≤ (1 + outerWidth) ^ 2} →
+    join =ᶠ[𝓝 x] φ
+  eqOn_join : EqOn join ((fun p ↦ 1 + handle p) ∘ D.chart.symm)
+    (D.chart '' {p | (shape p).2 ≤ innerWidth ^ 2 ∧ (shape p).1 ≤ (1 + innerWidth) ^ 2})
+  exists_join_eventuallyEq : ∃ c > 0, ∀ x, join x < c → join =ᶠ[𝓝 x] handleLevel ∨
+    x ∈ D.chart '' {p | (shape p).2 ≤ innerWidth ^ 2 ∧ (shape p).1 ≤ (1 + innerWidth) ^ 2} ∧
+      join =ᶠ[𝓝 x] (fun p ↦ 1 + handle p) ∘ D.chart.symm
+  eq_or_mem_criticalPoints_of_join_nonpos (x) : x ∈ criticalPoints 𝓘(ℝ, E) join → join x ≤ 0 →
+    x = ι (D.reparam 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ join =ᶠ[𝓝 x] φ
+  isRegularValue_join : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) join 0
+  image_closedBall_subset_join_neg : ι '' closedBall 0 1 ⊆ {x | join x < 0}
+  join_chart_modelDisc_neg (x) : 1 < ‖x‖ → modelDisc k m x ∈ D.chart.source →
+    φ (D.chart (modelDisc k m x)) < 0 → join (D.chart (modelDisc k m x)) < 0
+  /-- The convex reparametrization `h` of the join. -/
+  convexReparam : ℝ → ℝ
+  convexReparam_apply (y) : convexReparam y = profile (y - 1) - profile (-1)
+  convexReparam_zero : convexReparam 0 = 0
+  deriv_convexReparam_pos (y) : 0 < deriv convexReparam y
+  iteratedDeriv_two_convexReparam_nonneg (y) : 0 ≤ iteratedDeriv 2 convexReparam y
+  contDiff_convexReparam : ContDiff ℝ ∞ convexReparam
+  isManifoldStrictlyPlurisubharmonicAt_convexReparam_comp_join (x) : join x ≤ 0 →
+    IsManifoldStrictlyPlurisubharmonicAt E (convexReparam ∘ join) x
+
+end ModelSurroundData
+
 namespace IsJOrthogonallyAttached
 
 /-- **The model handle joined to the normal form near the attaching sphere.** Let `φ : M → ℝ` be
@@ -659,7 +841,7 @@ plurisubharmonic on `{φ ≤ 0}` and with `0` a regular value, and let `ι : ℝ
 embedding with totally real tangent images, attached J-orthogonally to `{φ ≤ 0}`. Let `C` be a
 complex complement of the complex span of the tangent image of `ι` at `0`. Write
 `(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`,
-and let `0 < η`. Then there are
+and let `0 < η`. Then there is `D : ModelSurroundChart E m φ ι C`, made of
 * a smooth `τ : ℝᵏ → ℝ`, positive and equal to `1` near `0`, and the diffeomorphism
   `σ x = τ x • x` of `ℝᵏ`, fixing the sphere and preserving the open unit ball, with
   `ι ∘ σ` attached J-orthogonally to `{φ ≤ 0}`;
@@ -668,7 +850,7 @@ and let `0 < η`. Then there are
   the same derivative at every point `modelDisc k m x` with `‖x‖ = 1`;
 
 and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U₁` containing
-`ι '' sphere 0 1`,
+`ι '' sphere 0 1`, a `ModelSurroundImplant D U U₁ η`, made of
 * open sets `V₀ ⊆ W₀` with `ι '' sphere 0 1 ⊆ V₀` and `W₀ ⊆ U ∩ U₁ ∩ Φ.target`, and a
   smooth `θ` equal to the model level through `Φ` on `V₀`, to `φ` near every point off `W₀`,
   between `φ` and the model level on `W₀`, strictly plurisubharmonic on `W₀ ∪ {θ ≤ 0}`,
@@ -704,113 +886,60 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     (hC : IsCompl (Submodule.span ℂ
       (range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ι 0) : Set E)) C)
     {η : ℝ} (hη : 0 < η) :
-    ∃ (τ : EuclideanSpace ℝ (Fin k) → ℝ)
-      (σ : EuclideanSpace ℝ (Fin k) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k)),
-        𝓘(ℝ, EuclideanSpace ℝ (Fin k))⟯ EuclideanSpace ℝ (Fin k))
-      (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-        𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞),
-      ContDiff ℝ ∞ τ ∧ (∀ x, 0 < τ x) ∧ τ =ᶠ[𝓝 0] 1 ∧ (∀ x, σ x = τ x • x) ∧
-      (∀ x, ‖σ x‖ < 1 ↔ ‖x‖ < 1) ∧ (∀ x, ‖x‖ = 1 → σ x = x) ∧
-      IsJOrthogonallyAttached E φ (ι ∘ σ) ∧
-      (∀ x, Φ (modelDisc k m x) = ι (σ x)) ∧
-      IsHolomorphicToOrderAlongCore 8 Φ ∧
-      (∀ w, mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E) Φ 0
-        (0, w) ∈ C) ∧
-      (∀ x, ‖x‖ = 1 →
-        fderiv ℝ (φ ∘ Φ) (modelDisc k m x) = fderiv ℝ (modelLevel k m) (modelDisc k m x)) ∧
-      ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
+    ∃ D : ModelSurroundChart E m φ ι C, ∀ U : Set M, IsOpen U → ι '' closedBall 0 1 ⊆ U →
       ∀ U₁ : Set M, IsOpen U₁ → ι '' sphere 0 1 ⊆ U₁ →
-      ∃ V₀ W₀ : Set M, IsOpen V₀ ∧ IsOpen W₀ ∧ ι '' sphere 0 1 ⊆ V₀ ∧ V₀ ⊆ W₀ ∧
-        W₀ ⊆ U ∩ U₁ ∩ Φ.target ∧
-      ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V₀ ∧
-        (∀ x ∉ W₀, θ =ᶠ[𝓝 x] φ) ∧
-        (∀ x ∈ W₀, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
-          θ x ≤ max (φ x) (modelLevel k m (Φ.symm x))) ∧
-        (∀ x ∈ W₀ ∪ {x | θ x ≤ 0}, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
-        (∀ x ∈ W₀, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧
-        (∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
-          ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
-            t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖) ∧
-      ∃ V₁ W₁ : Set M, IsOpen V₁ ∧ IsOpen W₁ ∧ ι '' sphere 0 1 ⊆ V₁ ∧ V₁ ⊆ W₁ ∧
-        W₁ ⊆ V₀ ∩ Φ.target ∧
-      ∃ θ' : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ' ∧
-        EqOn θ' ((fun p ↦ 1 + modelHandle k m 1 64 p) ∘ Φ.symm) V₁ ∧
-        (∀ x ∉ W₁, θ' =ᶠ[𝓝 x] θ) ∧
-        (∀ x, min (θ x) (1 + modelHandle k m 1 64 (Φ.symm x)) ≤ θ' x ∧
-          θ' x ≤ max (θ x) (1 + modelHandle k m 1 64 (Φ.symm x))) ∧
-        (∀ x ∈ W₁, IsManifoldStrictlyPlurisubharmonicAt E θ' x) ∧
-        (∀ x ∈ W₁, mvfderiv 𝓘(ℝ, E) θ' x ≠ 0) ∧
-        (∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
-          ‖fderiv ℝ (θ' ∘ Φ) p - ((1 - t) • fderiv ℝ (θ ∘ Φ) p +
-            t • fderiv ℝ (modelHandle k m 1 64) p)‖ ≤ η * ‖fderiv ℝ (θ ∘ Φ) p‖) ∧
-      ∃ γ ∈ Ioo (0 : ℝ) 1, ∃ γ' ∈ Ioo γ 1,
-        {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ Φ.source ∧
-        Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2} ⊆ U ∧
-        {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
-        Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ U ∧
-      ∃ (Ψ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ) (g : ℝ → ℝ),
-        ContDiff ℝ ∞ Ψ ∧ ContDiff ℝ ∞ g ∧
-        (∀ p, (shape p).1 ≤ 4 → γ ^ 2 ≤ (shape p).2 ∨ (1 + γ) ^ 2 ≤ (shape p).1 →
-          Ψ p = modelHandle k m 1 64 p) ∧
-        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → Ψ p ≤ -1 →
-          fderiv ℝ Ψ p = 0 → p = 0) ∧
-        (∀ p, fderiv ℝ Ψ p (modelDisc k m (modelDiscProj k m p)) ≤ 0) ∧
-        (∀ p, (shape p).1 ≤ 1 → 0 < (shape p).2 →
-          0 < fderiv ℝ Ψ p (p - modelDisc k m (modelDiscProj k m p))) ∧
-        (∃ e : ℝ → ℝ, ContDiff ℝ ∞ e ∧ (∀ y, 0 < deriv e y) ∧ ∃ t₀ > 0, ∀ p,
-          (shape p).1 ≤ 4 → (shape p).2 < t₀ → Ψ p = e (modelHandle k m 1 64 p)) ∧
-      ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f ∧
-        (∀ x ∉ W₀ ∪ Φ '' {p | (shape p).2 ≤ γ' ^ 2 ∧ (shape p).1 ≤ (1 + γ') ^ 2},
-          f =ᶠ[𝓝 x] φ) ∧
-        EqOn f ((fun p ↦ 1 + Ψ p) ∘ Φ.symm)
-          (Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2}) ∧
-        (∃ c > 0, ∀ x, f x < c → f =ᶠ[𝓝 x] θ' ∨
-          x ∈ Φ '' {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ∧
-            f =ᶠ[𝓝 x] (fun p ↦ 1 + Ψ p) ∘ Φ.symm) ∧
-        (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ 0 →
-          x = ι (σ 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ) ∧
-        IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 ∧ ι '' closedBall 0 1 ⊆ {x | f x < 0} ∧
-        (∀ x, 1 < ‖x‖ → modelDisc k m x ∈ Φ.source → φ (Φ (modelDisc k m x)) < 0 →
-          f (Φ (modelDisc k m x)) < 0) ∧
-      ∃ hh : ℝ → ℝ, (∀ y, hh y = g (y - 1) - g (-1)) ∧ hh 0 = 0 ∧ (∀ y, 0 < deriv hh y) ∧
-        (∀ y, 0 ≤ iteratedDeriv 2 hh y) ∧ ContDiff ℝ ∞ hh ∧
-        ∀ x, f x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E (hh ∘ f) x := by
+      Nonempty (ModelSurroundImplant D U U₁ η) := by
   -- Step 1: the normal form, with `N = 8`. The radial reparametrization, the frame and the chart
   -- come before `U`, which only the later steps use.
-  obtain ⟨τ, σ, hτ, hτpos, hτ0, hτ1, -, hσ, hball, -, h', A, -, -, -, -, -, Φ, -, hval, -, hΦ, hΦC,
-      hφΦ, hU'⟩ :=
+  obtain ⟨D, hU'⟩ :=
     h.exists_normalForm (N := 8) hφ hφs hι hιR hdim hC isOpen_univ (subset_univ _) (by norm_num) hη
-  have hσs (x : EuclideanSpace ℝ (Fin k)) (hx : ‖x‖ = 1) : σ x = x := by
-    rw [hσ, hτ1 x hx, one_smul]
-  refine ⟨τ, σ, Φ, hτ, hτpos, hτ0, hσ, hball, hσs, h', hval, hΦ, hΦC, hφΦ,
+  refine ⟨{ radialFactor := D.radialFactor
+            contDiff_radialFactor := D.contDiff_radialFactor
+            radialFactor_pos := D.radialFactor_pos
+            radialFactor_eventuallyEq_one := D.radialFactor_eventuallyEq_one
+            reparam := D.reparam
+            reparam_apply := D.reparam_apply
+            norm_reparam_lt_one_iff := D.norm_reparam_lt_one_iff
+            reparam_eq_self _ := D.reparam_eq_self
+            isJOrthogonallyAttached := D.isJOrthogonallyAttached
+            chart := D.chart
+            chart_modelDisc := D.chart_modelDisc
+            isHolomorphicToOrderAlongCore_chart := D.isHolomorphicToOrderAlongCore_chart
+            mfderiv_chart_zero_zero_prod_mem := D.mfderiv_chart_zero_zero_prod_mem
+            fderiv_comp_chart_modelDisc := D.fderiv_comp_chart_modelDisc },
     fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
-  obtain ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, -, hθη⟩ :=
-    hU' (U ∩ U₁) (hU.inter hU₁)
-      (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
-  have hsrc := hΦ.range_modelDisc_subset_source
-  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
-    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hball)
-      fun x hx ↦ hσs x (by simpa using hx)
-  have hsph : (ι ∘ σ) '' sphere 0 1 = ι '' sphere 0 1 :=
-    image_congr fun x hx ↦ congrArg ι (hσs x (by simpa using hx))
+  obtain ⟨L⟩ := hU' (U ∩ U₁) (hU.inter hU₁)
+    (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
+  have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
+  have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
+    D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
+      fun _ hx ↦ D.reparam_eq_self (by simpa using hx)
+  have hsph : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
+    image_congr fun _ hx ↦ congrArg ι (D.reparam_eq_self (by simpa using hx))
   -- Step 2: the second interpolation `θ'`.
   obtain ⟨V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η⟩ :=
     exists_interpolate_const_add_modelHandle_comp_symm (N := 8)
-      (isSmoothEmbedding_comp_diffeomorph σ hι)
-      (fun x _ ↦ (hιR (σ x)).range_mfderiv_comp (hι.contMDiff.mdifferentiableAt (by simp))
-        (σ.contMDiff.mdifferentiableAt (by simp)))
-      Φ hval hΦ (by norm_num) hV₀ (hsph ▸ hsV₀) hθ hθV₀
-      (fun x hx ↦ hθc x (hV₀W₀ (hsV₀ (hsph ▸ hx)))) hη
+      (isSmoothEmbedding_comp_diffeomorph D.reparam hι)
+      (fun x _ ↦ (hιR (D.reparam x)).range_mfderiv_comp
+        (hι.contMDiff.mdifferentiableAt (by simp))
+        (D.reparam.contMDiff.mdifferentiableAt (by simp)))
+      D.chart D.chart_modelDisc D.isHolomorphicToOrderAlongCore_chart (by norm_num) L.isOpen_inner
+      L.image_sphere_subset_inner L.contMDiff_level L.eqOn_level
+      (fun x hx ↦ L.mvfderiv_level_ne_zero x
+        (L.inner_subset_outer (L.image_sphere_subset_inner hx))) hη
   replace hsV₁ : ι '' sphere 0 1 ⊆ V₁ := by rw [← hsph]; exact hsV₁
   -- Step 3: the constant `γ₀` of the function inside the bent hypersurface.
-  obtain ⟨γ₀, hγ₀, hmodel⟩ := exists_modelSurround_comp_modelChart_symm Φ hΦ le_rfl
-  have hdisc (y : EuclideanSpace ℝ (Fin k)) : Φ (modelDisc k m y) = ι (σ y) := hval y
+  obtain ⟨γ₀, hγ₀, hmodel⟩ :=
+    exists_modelSurround_comp_modelChart_symm D.chart D.isHolomorphicToOrderAlongCore_chart le_rfl
+  have hdisc (y : EuclideanSpace ℝ (Fin k)) : D.chart (modelDisc k m y) = ι (D.reparam y) :=
+    D.chart_modelDisc y
   -- Steps 4 and 5: the shell of width `ε` lies in `V₁`, and the handle of width `γ'` in `U`,
   -- with `φ > 0` on its part with `s ≤ (1 - ε) ^ 2`.
   obtain ⟨ε, γ', hγ'0, hγ'ε, hεγ₀, hεV₁, hγ'U, hγ'φ⟩ :=
-    exists_shell_subset_handle_subset (ι' := ι ∘ σ) Φ hsrc hdisc hV₁ (hsph.trans_subset hsV₁) hU
-      (by rw [image_comp, hσcb]; exact hιU) hφ.continuous
-      (fun y hy ↦ h.pos (σ y) ((hball y).2 hy)) hγ₀.1 (hγ₀.2.trans (by norm_num))
+    exists_shell_subset_handle_subset (ι' := ι ∘ D.reparam) D.chart hsrc hdisc hV₁
+      (hsph.trans_subset hsV₁) hU (by rw [image_comp, hσcb]; exact hιU) hφ.continuous
+      (fun y hy ↦ h.pos (D.reparam y) ((D.norm_reparam_lt_one_iff y).2 hy)) hγ₀.1
+      (hγ₀.2.trans (by norm_num))
   have hε1 : ε < 1 := hεγ₀.trans_le (hγ₀.2.trans (by norm_num))
   -- Step 6: `Ψ` and `g` for `γ = γ' / 4`.
   set γ := γ' / 4 with hγdef
@@ -822,27 +951,86 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   -- Step 7: the join `f` of `θ'` and `(1 + Ψ) ∘ Φ.symm` along a cutoff between `H γ` and `H γ'`.
   obtain ⟨e, -, he', t₀, ht₀, hΨe⟩ := id he
   obtain ⟨f, hfsm, hfφ, hfΨ, hcasesc, hcrit, hf0, hfdisc, hcore, hcases⟩ :=
-    exists_join_modelSurround (ι' := ι ∘ σ) hsrc hdisc hφ0 hθφ hθc hV₁
-      (fun x hx ↦ hV₀W₀ (hW₁V₀ hx).1) hθ' hθ'V₁ hθ'θ hθ'c hγ0 hγγ' hγ'ε hε1 hεV₁
+    exists_join_modelSurround (ι' := ι ∘ D.reparam) hsrc hdisc hφ0 L.level_eventuallyEq
+      L.mvfderiv_level_ne_zero hV₁
+      (fun x hx ↦ L.inner_subset_outer (hW₁V₀ hx).1) hθ' hθ'V₁ hθ'θ hθ'c hγ0 hγγ' hγ'ε hε1 hεV₁
       (fun p hp ↦ (hγ'U hp).1)
-      (fun p hp hs ↦ pos_of_pos_of_shape_fst_lt_one hθφ (fun x hx ↦ (hθb x hx).1)
+      (fun p hp hs ↦ pos_of_pos_of_shape_fst_lt_one L.level_eventuallyEq L.min_le_level
         (fun x ↦ (hθ'b x).1) (hγ'U hp).1 (hs.trans_lt (by nlinarith)) (hγ'φ p hp hs))
-      hΨ hΨst hΨcrit hΨdisc (fun x hx ↦ (hθb x hx).2) (fun x ↦ (hθ'b x).2)
+      hΨ hΨst hΨcrit hΨdisc L.level_le_max (fun x ↦ (hθ'b x).2)
       (strictMono_of_deriv_pos he') ht₀ hΨe
   -- Step 8: the reparametrization `h`.
   obtain ⟨hhd, hh0, hh1, hh2⟩ := contDiff_sub_comp_sub_one hg hg1 hg2
-  refine ⟨V₀, W₀, hV₀, hW₀, hsV₀, hV₀W₀, hW₀U, θ, hθ, hθV₀, hθφ, hθb, hθs, hθc, hθη,
-    V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η,
-    γ, ⟨hγ0, by linarith⟩, γ', ⟨hγγ', by linarith⟩, fun p hp ↦ (hγ'U hp).1,
-    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2, fun p hp ↦ (hγU hp).1,
-    fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγU hp).2, Ψ, g, hΨ, hg, hΨst, hΨcrit, hΨX, hΨY, he, f, hfsm, hfφ,
-    hfΨ, hcasesc, hcrit, hf0, ?_, hcore, fun y ↦ g (y - 1) - g (-1), fun _ ↦ rfl, hh0, hh1, hh2,
-    hhd,
-    fun x hx ↦
+  exact ⟨{
+    inner := L.inner
+    outer := L.outer
+    isOpen_inner := L.isOpen_inner
+    isOpen_outer := L.isOpen_outer
+    image_sphere_subset_inner := hsph.symm.trans_subset L.image_sphere_subset_inner
+    inner_subset_outer := L.inner_subset_outer
+    outer_subset := L.outer_subset
+    level := L.level
+    contMDiff_level := L.contMDiff_level
+    eqOn_level := L.eqOn_level
+    level_eventuallyEq := L.level_eventuallyEq
+    min_le_level := L.min_le_level
+    level_le_max := L.level_le_max
+    isManifoldStrictlyPlurisubharmonicAt_level := L.isManifoldStrictlyPlurisubharmonicAt_level
+    mvfderiv_level_ne_zero := L.mvfderiv_level_ne_zero
+    exists_norm_fderiv_level_comp_chart_sub_le := L.exists_norm_fderiv_comp_chart_sub_le
+    handleInner := V₁
+    handleOuter := W₁
+    isOpen_handleInner := hV₁
+    isOpen_handleOuter := hW₁
+    image_sphere_subset_handleInner := hsV₁
+    handleInner_subset_handleOuter := hV₁W₁
+    handleOuter_subset := hW₁V₀
+    handleLevel := θ'
+    contMDiff_handleLevel := hθ'
+    eqOn_handleLevel := hθ'V₁
+    handleLevel_eventuallyEq := hθ'θ
+    min_le_handleLevel x := (hθ'b x).1
+    handleLevel_le_max x := (hθ'b x).2
+    isManifoldStrictlyPlurisubharmonicAt_handleLevel := hθ's
+    mvfderiv_handleLevel_ne_zero := hθ'c
+    exists_norm_fderiv_handleLevel_comp_chart_sub_le := hθ'η
+    innerWidth := γ
+    outerWidth := γ'
+    innerWidth_mem := ⟨hγ0, by linarith⟩
+    outerWidth_mem := ⟨hγγ', by linarith⟩
+    outerWidth_handle_subset_source p hp := (hγ'U hp).1
+    image_outerWidth_handle_subset := fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγ'U hp).2
+    innerWidth_handle_subset_source p hp := (hγU hp).1
+    image_innerWidth_handle_subset := fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hγU hp).2
+    handle := Ψ
+    profile := g
+    contDiff_handle := hΨ
+    contDiff_profile := hg
+    handle_eq_modelHandle := hΨst
+    eq_zero_of_fderiv_handle_eq_zero := hΨcrit
+    fderiv_handle_modelDisc_modelDiscProj_nonpos := hΨX
+    fderiv_handle_sub_modelDisc_modelDiscProj_pos := hΨY
+    exists_handle_eq_comp_modelHandle := he
+    join := f
+    contMDiff_join := hfsm
+    join_eventuallyEq := hfφ
+    eqOn_join := hfΨ
+    exists_join_eventuallyEq := hcasesc
+    eq_or_mem_criticalPoints_of_join_nonpos := hcrit
+    isRegularValue_join := hf0
+    image_closedBall_subset_join_neg := by simpa only [image_comp, hσcb] using hfdisc
+    join_chart_modelDisc_neg := hcore
+    convexReparam y := g (y - 1) - g (-1)
+    convexReparam_apply _ := rfl
+    convexReparam_zero := hh0
+    deriv_convexReparam_pos := hh1
+    iteratedDeriv_two_convexReparam_nonneg := hh2
+    contDiff_convexReparam := hhd
+    isManifoldStrictlyPlurisubharmonicAt_convexReparam_comp_join x hx :=
       isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq hhd (fun _ ↦ rfl) hh1 hh2 hθ'
-        (fun _ ↦ isManifoldStrictlyPlurisubharmonicAt_of_nonpos (fun x hx ↦ hθs x (.inr hx))
-          hθ'θ hθ's) hpsh hx (hcases x hx)⟩
-  simpa only [image_comp, hσcb] using hfdisc
+        (fun _ ↦ isManifoldStrictlyPlurisubharmonicAt_of_nonpos
+          (fun x hx ↦ L.isManifoldStrictlyPlurisubharmonicAt_level x (.inr hx)) hθ'θ hθ's)
+        hpsh hx (hcases x hx) }⟩
 
 end IsJOrthogonallyAttached
 

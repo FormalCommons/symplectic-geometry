@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart
 import TauCeti.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -18,6 +21,14 @@ If the kernel of a one-form `α` at `x` lies in that of `β`, and `α_x(v) = 1`,
 with no smoothness asked. It is derived from Tau Ceti's
 `Module.Dual.mem_span_singleton_of_ker_le_ker`, applied to the linear maps `α_x` and `β_x`, and
 names the coefficient as `β_x(v)`.
+
+At a point `z` of the target of the preferred chart `φ = extChartAt 𝓘(ℝ, E) x`, the value of a
+one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
+coordinates in `b` of `V` read in the chart at `z`, times the value at `z` of the pullback of `w`
+by `φ.symm` on `b j` (`TauCeti.RoughForm.apply_extChartAt_symm_eq_sum`). It combines Tau Ceti's
+`TauCeti.RoughForm.apply_eq_inChartAt_mvfderiv`, which reads `w` in the chart, with
+`VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv`, which reads `V` there, and expands the
+coordinate field of `V` in `b`.
 
 Let `α` be a smooth one-form with values in a real normed space `F`, and `x ↦ (b x, V x)` a
 `C^n` map from a manifold into the tangent bundle, for some `n ≤ ∞`. Then `x ↦ α_{b x}(V x)`
@@ -65,6 +76,44 @@ theorem apply_eq_smul_of_ker_le {α β : RoughForm I M ℝ 1} {x : M} {v : Tange
     simpa using (LinearMap.congr_fun hc w).symm
   ext w
   simp [h, hv]
+
+section Chart
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {N : Type*} [TopologicalSpace N]
+  [ChartedSpace E N] [IsManifold 𝓘(ℝ, E) 1 N]
+
+/-- At a point `z` of the target of the preferred chart `φ` at `x`, the value of an `F`-valued
+one-form `w` on a vector field `V` at `φ.symm z` is the sum, over a basis `b` of `E`, of the
+coordinates in `b` of the field `V` read in the chart at `z`, times the value at `z` of the
+pullback of `w` by `φ.symm` on `b j`. -/
+theorem apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) N F 1)
+    (V : (y : N) → TangentSpace 𝓘(ℝ, E) y) {x : N} {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) x).target) {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) :
+    w ((extChartAt 𝓘(ℝ, E) x).symm z) ![V ((extChartAt 𝓘(ℝ, E) x).symm z)] =
+      ∑ j, b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j •
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (Set.range 𝓘(ℝ, E)) w z
+          ![b j] := by
+  set ℓ := (ContinuousAlternatingMap.ofSubsingleton ℝ E F (0 : Fin 1)).symm (w.inChartAt x z)
+  have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
+      (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by
+    refine (mpullbackWithin_apply _ _ w z _).trans ((inChartAt_apply w x z ![v]).symm.trans ?_)
+    rw [Matrix.vec_single_eq_const]
+    exact (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply ..).symm
+  rw [← extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
+    VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv V hz,
+    apply_eq_inChartAt_mvfderiv w ((extChartAt 𝓘(ℝ, E) x).map_target hz),
+    (extChartAt 𝓘(ℝ, E) x).right_inv hz]
+  simp only [hW, Matrix.cons_val_fin_one]
+  generalize mvfderiv 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x) ((extChartAt 𝓘(ℝ, E) x).symm z)
+    (V ((extChartAt 𝓘(ℝ, E) x).symm z)) = u
+  have hu : (w.inChartAt x z fun _ ↦ u) = ℓ u :=
+    (ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply ..).symm
+  rw [hu]
+  conv_lhs => rw [← b.sum_repr u]
+  rw [map_sum]
+  simp only [map_smul]
+
+end Chart
 
 end TauCeti.RoughForm
 

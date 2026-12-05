@@ -30,7 +30,7 @@ every critical point of `f + μ` in `S` the Hessian of `f + μ` is positive on s
 
 `μ (t, y) = β ‖y‖ * Λ t`, where `β` is the radial cutoff of
 `exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv` (`1` up to `1/2`, `0` from `1`
-on, with `β'' ≥ K |β'|` near `1`) and `Λ` is the convex profile of `exists_contDiff_profile`
+on, with `β'' ≥ K |β'|` near `1`) and `Λ` is the convex profile of `exists_isConvexProfile`
 (`0` up to `-3/4`, `Λ'' ≥ L Λ'`, `Λ' ≥ A` from `-1/2` on, `Λ ≤ (t + 3/4) Λ'`). On the compact
 pieces `[-1, n] × closedBall 0 1` the Hessian of `f` is bounded by `C n`, and away from the box
 `(-1/2, 1/2) × ball 0 (1/2)` the size of the differential of `f` is at least `ε n > 0`.
@@ -110,8 +110,8 @@ private lemma hessian_pos_or {C ε B b₀ N M s t r p q Htt Hrr b b' b'' l l' l'
     (hb'0 : r ≤ 1 / 2 ∨ 1 ≤ r → b' = 0) (hr : r ≤ 1) (hb'B : |b'| ≤ B)
     (hb'' : 1 - s ≤ r → r < 1 → (C + 1) / (ε / 2) * |b'| ≤ b'')
     (hbs : r < 1 - s → b₀ ≤ b)
-    (hl0 : t ≤ -3 / 4 → l = 0) (hl'0 : t ≤ -3 / 4 → l' = 0)
-    (hl'' : -3 / 4 < t → M * l' ≤ l'') (hlle : -3 / 4 < t → l ≤ (t - -3 / 4) * l')
+    (hl0 : t ≤ -3 / 4 → l = 0) (hl'' : M * l' ≤ l'')
+    (hlle : -3 / 4 < t → l ≤ (t - -3 / 4) * l')
     (htN : t - -3 / 4 ≤ N)
     (hM1 : (C + 1) / (ε / 2) ≤ M) (hM2 : (C + 1) / (b₀ * (ε / (2 * B * N))) ≤ M) :
     0 < Htt + b * l'' ∨ (1 / 2 < r ∧ 0 < Hrr + l * b'') := by
@@ -122,18 +122,16 @@ private lemma hessian_pos_or {C ε B b₀ N M s t r p q Htt Hrr b b' b'' l l' l'
   have hCn : 0 < C + 1 := by linarith
   have hε2 : 0 < ε / 2 := half_pos hε
   -- Positivity along `(1, 0)` once `b l'` is bounded below suitably.
-  have hpos_t {X : ℝ} (htt : -3 / 4 < t) (hX : 0 < X) (hbl : X ≤ b * l')
+  have hpos_t {X : ℝ} (hX : 0 < X) (hbl : X ≤ b * l')
       (hcX : (C + 1) / X ≤ M) : 0 < Htt + b * l'' := by
     have h3 : M * (b * l') ≤ b * l'' := by
       rw [mul_left_comm]
-      exact mul_le_mul_of_nonneg_left (hl'' htt) hb
+      exact mul_le_mul_of_nonneg_left hl'' hb
     linarith [le_mul_of_div_le hCn hX hbl hcX]
   rw [hp, abs_neg, abs_of_nonneg (mul_nonneg hb hl')] at hεx
   by_cases hpε : ε / 2 ≤ b * l'
   · -- The `t`-derivative of `f` is large.
-    refine .inl (hpos_t (lt_of_not_ge fun h ↦ ?_) hε2 hpε hM1)
-    rw [hl'0 h, mul_zero] at hpε
-    linarith
+    exact .inl (hpos_t hε2 hpε hM1)
   rw [not_le] at hpε
   -- Otherwise the radial derivative of `f` is large.
   have hq2 : ε / 2 < l * |b'| := by linarith
@@ -155,7 +153,7 @@ private lemma hessian_pos_or {C ε B b₀ N M s t r p q Htt Hrr b b' b'' l l' l'
     linarith [hHrr hr12, le_mul_of_div_le hCn hε2 hq2.le le_rfl]
   · -- Further in, `b ≥ b₀` and `l' ≥ l / (t + 3/4)`: positive along `(1, 0)`.
     rw [not_le] at hrs
-    refine .inl (hpos_t htt (by positivity) ?_ hM2)
+    refine .inl (hpos_t (by positivity) ?_ hM2)
     have hl'ε : ε / (2 * B * N) ≤ l' := by
       have a1 := mul_le_mul_of_nonneg_right (hlle htt) hB.le
       have a2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right htN hl') hB.le
@@ -201,20 +199,20 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     rintro _ ⟨t, ht, rfl⟩
     exact ⟨⌈t⌉₊, Nat.ceil_mono ht.2, (hL t).symm⟩
   -- The profile `Λ`.
-  obtain ⟨Λ, hΛ, hΛ0, hΛ'zero, hΛnn, hΛ'nn, -, hΛ'', -, hΛ'A, -, hΛle⟩ :=
-    exists_contDiff_profile (t₀ := -3 / 4) (b := -1 / 2) (A := |C₁| + 1) (by norm_num) hLbdd
+  obtain ⟨Λ, hP⟩ :=
+    exists_isConvexProfile (t₀ := -3 / 4) (b := -1 / 2) (A := |C₁| + 1) (by norm_num) hLbdd
   -- The modification `μ`.
   have hβnear : β =ᶠ[𝓝 0] fun _ ↦ β 0 :=
     eventually_of_mem (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)) fun r hr ↦
       (hβ1 (le_of_lt hr)).trans (hβ1 (by norm_num : (0 : ℝ) ≤ 1 / 2)).symm
   have hg : ContDiff ℝ ∞ fun z : V ↦ β ‖z‖ := hβ.comp_norm_of_eventuallyEq_const hβnear
   set μ : ℝ × V → ℝ := fun x ↦ β ‖x.2‖ * Λ x.1
-  have hμ : ContDiff ℝ ∞ μ := (hg.comp contDiff_snd).mul (hΛ.comp contDiff_fst)
-  refine ⟨μ, hμ, fun x ↦ mul_nonneg (hβI _).1 (hΛnn _), ?_, ?_⟩
+  have hμ : ContDiff ℝ ∞ μ := (hg.comp contDiff_snd).mul (hP.contDiff.comp contDiff_fst)
+  refine ⟨μ, hμ, fun x ↦ mul_nonneg (hβI _).1 (hP.nonneg _), ?_, ?_⟩
   · refine (closure_minimal (fun x hx ↦ ?_) (isClosed_Ici.prod isClosed_closedBall)).trans
       (prod_mono (Ici_subset_Ici.2 (by norm_num : (-1 : ℝ) ≤ -3 / 4)) subset_rfl)
     obtain ⟨hx1, hx2⟩ := mul_ne_zero_iff.1 hx
-    refine ⟨le_of_not_gt fun h ↦ hx2 (hΛ0 (le_of_lt h)), mem_closedBall_zero_iff.2 ?_⟩
+    refine ⟨le_of_not_gt fun h ↦ hx2 (hP.eqOn_zero (le_of_lt h)), mem_closedBall_zero_iff.2 ?_⟩
     exact le_of_not_gt fun h ↦ hx1 (hβ0 (le_of_lt h))
   rintro ⟨t, y⟩ hcr ⟨ht, hy⟩
   rw [mem_Ici] at ht
@@ -230,10 +228,10 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
       add_apply, zero_apply] at this
     linarith
   have hg2 : ContDiffAt ℝ 2 (fun z : V ↦ β ‖z‖) y := hg.contDiffAt.of_le h2
-  have hΛ2 : ContDiffAt ℝ 2 Λ t := hΛ.contDiffAt.of_le h2
+  have hΛ2 : ContDiffAt ℝ 2 Λ t := hP.contDiff.contDiffAt.of_le h2
   have hμt : fderiv ℝ μ (t, y) (1, 0) = β ‖y‖ * deriv Λ t :=
     fderiv_comp_snd_mul_comp_fst_apply_one_zero (g := fun z : V ↦ β ‖z‖)
-      (hg.differentiable (by simp) y) (hΛ.differentiable (by simp) t)
+      (hg.differentiable (by simp) y) (hP.contDiff.differentiable (by simp) t)
   obtain ⟨n, hn⟩ : ∃ n : ℕ, n = ⌈t⌉₊ := ⟨_, rfl⟩
   have hxK : (t, y) ∈ Icc (-1) (n : ℝ) ×ˢ closedBall (0 : V) 1 :=
     ⟨⟨ht, hn ▸ Nat.le_ceil t⟩, mem_closedBall_zero_iff.2 hy⟩
@@ -243,19 +241,19 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     obtain ⟨⟨ht1, ht2⟩, hy2⟩ := hU
     have hb := hC₁ (t, y) ⟨⟨ht, ht2.le.trans (by norm_num)⟩, mem_closedBall_zero_iff.2 hy⟩
     rw [hcrv, hμt, hβ1 (mem_ball_zero_iff.1 hy2).le, Pi.one_apply, one_mul, norm_neg,
-      Real.norm_of_nonneg (hΛ'nn t)] at hb
-    linarith [hΛ'A t (by linarith [show -(1 / 2 : ℝ) < t from ht1]), le_abs_self C₁]
+      Real.norm_of_nonneg (hP.deriv_nonneg t)] at hb
+    linarith [hP.le_deriv (t := t) (by linarith [show -(1 / 2 : ℝ) < t from ht1]), le_abs_self C₁]
   -- Outside the box, the case analysis on numbers.
   -- The `y`-derivative of `f` is bounded by `Λ |β'|`.
   have hq : ‖(fderiv ℝ f (t, y)).comp (ContinuousLinearMap.inr ℝ ℝ V)‖ ≤
       Λ t * |deriv β ‖y‖| := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (hΛnn t) (abs_nonneg _))
+    refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (hP.nonneg t) (abs_nonneg _))
       fun v ↦ ?_
     rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply, hcrv,
       fderiv_comp_snd_mul_comp_fst_apply_zero_mk (g := fun z : V ↦ β ‖z‖)
-        (hg.differentiable (by simp) y) (hΛ.differentiable (by simp) t), norm_neg, norm_mul,
-      Real.norm_of_nonneg (hΛnn t), mul_assoc]
-    refine mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_of_opNorm_le _ ?_ v) (hΛnn t)
+        (hg.differentiable (by simp) y) (hP.contDiff.differentiable (by simp) t), norm_neg,
+      norm_mul, Real.norm_of_nonneg (hP.nonneg t), mul_assoc]
+    refine mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_of_opNorm_le _ ?_ v) (hP.nonneg t)
     exact (norm_fderiv_comp_norm_le β y).trans_eq (Real.norm_eq_abs _)
   -- The case analysis on numbers.
   have hLt : L t = max ((C n + 1) / (ε n / 2)) ((C n + 1) / D n) := by rw [hL t, ← hn]
@@ -266,10 +264,11 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     (hC0 n) (hε0 n) hB (hβpos _ (by linarith [hs0 n])) (by positivity)
     (hC n _ hxK (1, 0) (by simp))
     (fun h ↦ hC n _ hxK (0, ‖y‖⁻¹ • y) (by simp [norm_smul, (by linarith : ‖y‖ ≠ 0)]))
-    (hε n _ ⟨hxK, hU⟩) (by rw [hcrv, hμt]) hq (hβI _).1 (hΛnn t) (hΛ'nn t)
+    (hε n _ ⟨hxK, hU⟩) (by rw [hcrv, hμt]) hq (hβI _).1 (hP.nonneg t) (hP.deriv_nonneg t)
     (fun h ↦ h.elim (hβ'1 ·) (hβ'0 ·)) hy
     (hβB _ ⟨norm_nonneg _, hy⟩) (fun h1 h2 ↦ hsK n _ ⟨h1, h2⟩) (fun h ↦ hβanti h.le)
-    (fun h ↦ hΛ0 h) (fun h ↦ hΛ'zero h) (hΛ'' t) (hΛle t) (by linarith [hn ▸ Nat.le_ceil t])
+    (fun h ↦ hP.eqOn_zero h) (hP.max_mul_deriv_le t)
+    hP.le_sub_mul_deriv (by linarith [hn ▸ Nat.le_ceil t])
     (((le_max_left _ _).trans_eq hLt.symm).trans (le_max_left _ _)) hM2 with h | ⟨hy12, h⟩
   · refine ⟨(1, 0), ?_⟩
     rwa [hHess, fderiv_fderiv_comp_snd_mul_comp_fst_apply_mk_zero (g := fun z : V ↦ β ‖z‖)

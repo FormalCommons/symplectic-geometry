@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -289,12 +290,8 @@ as maps into the normed space `G`. -/
 theorem fderiv_comp_eq_of_mvfderiv_eq (Φ : PartialDiffeomorph 𝓘(𝕜, F) I F M n) (hn : n ≠ 0)
     {f g : M → G} {x : F} (hx : x ∈ Φ.source) (h : mvfderiv I f (Φ x) = mvfderiv I g (Φ x)) :
     fderiv 𝕜 (f ∘ Φ) x = fderiv 𝕜 (g ∘ Φ) x := by
-  refine Φ.fderiv_comp_eq_of_mfderiv_eq hn hx (ContinuousLinearMap.ext fun v ↦ ?_)
-  have hv := DFunLike.congr_fun h v
-  rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hv
-  -- `hv` is the goal read in `G`: the two sides of the goal lie in the tangent spaces of `G` at
-  -- `f (Φ x)` and at `g (Φ x)`, which are `G` by definition but differ syntactically.
-  exact hv
+  rw [mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv] at h
+  exact Φ.fderiv_comp_eq_of_mfderiv_eq hn hx h
 
 /-- `PartialDiffeomorph.fderiv_comp_symm` applied to a vector: for a partial diffeomorphism `Φ`
 from `M` into a normed space `F`, of nonzero regularity, `w` in its target and `u : F`, the

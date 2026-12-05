@@ -71,7 +71,8 @@ All names below are in the namespace `SymplecticGeometry`.
   `df(X) ≥ 0` everywhere, so `f` is monotone along every integral curve of `X` along which it is
   differentiable.
 * `IsGradientLike.smul`: `a • X` is gradient-like for a continuous positive `a`.
-* `IsGradientLike.comp`: `X` is gradient-like for `h ∘ f` when `h` is `C¹` with `h' > 0`.
+* `IsGradientLike.comp`: `X` is gradient-like for `h ∘ f` when `h` is `C¹` with `h' > 0`;
+  `IsGradientLike.comp_of_contDiffOn` only asks `h` to be `C¹` on an open set of values of `f`.
 * `IsGradientLike.mpullback`: the pull-back `VectorField.mpullback Φ X` of a gradient-like
   field along a smooth map `Φ` with invertible differential, such as a diffeomorphism, is
   gradient-like for `f ∘ Φ`.
@@ -367,17 +368,20 @@ theorem smul (hX : IsGradientLike f X) {a : M → ℝ} (ha : Continuous a) (ha�
       exact mul_le_mul_of_nonneg_left (h x) (ha₀ x).le
 
 /-- A field that is gradient-like for a differentiable `f` is gradient-like for `h ∘ f`, when `h`
-is `C¹` with positive derivative at every value of `f`. -/
-theorem comp (hX : IsGradientLike f X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f) {h : ℝ → ℝ}
-    (hh : ContDiff ℝ 1 h) (hh' : ∀ x, 0 < deriv h (f x)) : IsGradientLike (h ∘ f) X := by
+is `C¹` on an open set `s` that contains every value of `f`, with positive derivative at every
+value of `f`. -/
+theorem comp_of_contDiffOn (hX : IsGradientLike f X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f)
+    {h : ℝ → ℝ} {s : Set ℝ} (hs : IsOpen s) (hh : ContDiffOn ℝ 1 h s) (hfs : ∀ x, f x ∈ s)
+    (hh' : ∀ x, 0 < deriv h (f x)) : IsGradientLike (h ∘ f) X := by
   obtain ⟨g, δ, hδc, hδ, H⟩ := hX
   have hb : Continuous fun x ↦ deriv h (f x) :=
-    (hh.continuous_deriv le_rfl).comp hf.continuous
+    (hh.continuousOn_deriv_of_isOpen hs le_rfl).comp_continuous hf.continuous hfs
   refine ⟨g, fun x ↦ δ x * min (deriv h (f x)) (deriv h (f x))⁻¹,
     hδc.mul (hb.min (hb.inv₀ fun x ↦ (hh' x).ne')), fun x ↦ ?_, fun x ↦ ?_⟩
   · have := hh' x; have := hδ x; positivity
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hdiff : DifferentiableAt ℝ h (f x) := hh.differentiable one_ne_zero _
+  have hdiff : DifferentiableAt ℝ h (f x) :=
+    (hh.differentiableOn one_ne_zero).differentiableAt (hs.mem_nhds (hfs x))
   have hgrad := mgradient_comp_deriv (I := 𝓘(ℝ, E)) hdiff (hf x)
   set b := deriv h (f x)
   have hbx : 0 < b := hh' x
@@ -394,6 +398,12 @@ theorem comp (hX : IsGradientLike f X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(�
     _ ≤ b * mvfderiv 𝓘(ℝ, E) f x (X x) := by
       rw [mul_left_comm, add_comm (_ ^ 2)]
       exact mul_le_mul_of_nonneg_left (H x) hbx.le
+
+/-- A field that is gradient-like for a differentiable `f` is gradient-like for `h ∘ f`, when `h`
+is `C¹` with positive derivative at every value of `f`. -/
+theorem comp (hX : IsGradientLike f X) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f) {h : ℝ → ℝ}
+    (hh : ContDiff ℝ 1 h) (hh' : ∀ x, 0 < deriv h (f x)) : IsGradientLike (h ∘ f) X :=
+  hX.comp_of_contDiffOn hf isOpen_univ hh.contDiffOn (fun _ ↦ mem_univ _) hh'
 
 /-- **Gradient-like fields pull back along local diffeomorphisms.** If `X` is gradient-like for
 `f` on `M`, and `Φ : M' → M` is smooth with invertible differential at every point (for instance a
@@ -856,9 +866,7 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
   have hXX : ContinuousAt (fun y ↦ g.inner y (X y) (X y)) x :=
     g.toContinuousRiemannianMetric.continuousAt_inner (b := id) hX' hX'
   have hP : ContinuousAt (fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y)) x :=
-    (ContMDiffAt.comp (g := fun q : TangentBundle 𝓘(ℝ, E) M ↦ mvfderiv 𝓘(ℝ, E) f q.proj q.snd) x
-      (ContMDiffAt.contMDiffAt_mvfderiv_apply (p := (⟨x, X x⟩ : TangentBundle 𝓘(ℝ, E) M))
-        (m := 0) hf le_rfl) hX).continuousAt
+    (hf.mvfderiv hX le_rfl).continuousAt
   have hQ : ContinuousAt
       (fun y ↦ g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) x :=
     hXX.add (continuousAt_norm_sq_mgradient hf)

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Surface
 import SymplecticGeometry.Geometry.Manifold.RegularValue.StrictSublevel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # Symplectic frames over strict sublevel sets in a surface
@@ -102,11 +103,12 @@ theorem IsNondegenerate.exists_isSymplecticFrameOn_setOfPred_lt (hω : ω.IsNond
         (FiberBundle.mem_baseSet_trivializationAt' x)).symm
   let Φ (x : M) : StdSpace κ ≃L[ℝ] V x := if h : f x ≤ a then Ψ ⟨x, h⟩ else Φ₀ x
   -- On `{f < a}`, `Φ` is `Ψ`, read through the inclusion of `{f < a}` into `S`.
-  let U : Opens M := ⟨f ⁻¹' Iio a, isOpen_Iio.preimage hf.continuous⟩
-  have hUS : (U : Set M) ⊆ S := fun _ hx ↦ le_of_lt hx
-  exact ⟨Φ, hΨ.of_pullback_subtypeVal hUS
-    (TauCeti.contMDiff_codRestrict_scalarRegularSublevel hreg hn hm hf subset_rfl)
-    fun x hx ↦ dite_eq_left hx.le⟩
+  let U : Opens M := hf.continuous.sublevelOpens a
+  have hU : (U : Set M) = {x | f x < a} := hf.continuous.coe_sublevelOpens a
+  have hUS : (U : Set M) ⊆ S := fun _ hx ↦ (hf.continuous.mem_sublevelOpens.1 hx).le
+  refine ⟨Φ, hU ▸ hΨ.of_pullback_subtypeVal hUS
+    (TauCeti.contMDiff_codRestrict_scalarRegularSublevel hreg hn hm hf hU.subset)
+    fun x hx ↦ dite_eq_left (hf.continuous.mem_sublevelOpens.1 hx).le⟩
 
 end Bundle.ContMDiffTwoForm
 

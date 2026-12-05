@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
@@ -29,6 +30,9 @@ with positive derivative that tends to infinity at infinity, the functions
 `(1 - s) • f + s • (κ ∘ f)` join `f` to `κ ∘ f` by a Weinstein homotopy. Together with a
 rescaling by `exp ∘ f`, which gives the form and the field of the Stein structure of `exp ∘ f`
 when `f` is a Stein function, this lets a construction end at the function `exp ∘ f`.
+In the same way it joins two functions `f` and `g` of Weinstein structures with the same form and
+field by the straight line `(1 - s) • f + s • g`, when they agree on a sublevel `{f ≤ l}` and
+every critical point of `f` lies in `{f < l}`.
 
 ## Main declarations
 
@@ -42,6 +46,13 @@ when `f` is a Stein function, this lets a construction end at the function `exp 
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_comp_of_tendsto`: the homotopy
   from `f` to `κ ∘ f`, with the form and the field fixed, for an unbounded `κ`; the moved levels
   `(1 - s) v k + s κ (v k)` of regular values `v k` of `f` are a regular barrier of it.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_one_sub_mul_add_mul`: the
+  straight-line homotopy from `f` to `g`, with the form and the field fixed, when `f = g` on
+  `{f ≤ l}` and `f` has no critical point outside `{f < l}`; every strictly increasing sequence
+  tending to infinity whose terms exceed `l` is a time-independent regular barrier of it.
+  `SymplecticGeometry.exists_mem_nhdsSet_forall_one_sub_mul_add_mul_eq` and
+  `SymplecticGeometry.mapsTo_one_sub_mul_add_mul_preimage_Ioi` say that its functions equal `f`
+  near `{f ≤ a}` for `a < l`, and map `{f > a}` into `(a, ∞)` when `g > l` wherever `f > l`.
 * `SymplecticGeometry.isWeinsteinStructure_rescale_of_isCompleteVectorField`: the rescaling of a
   triple with every property of a Weinstein structure but completeness, when the rescaled field is
   complete; both results below and `rescale` are cases of it.
@@ -85,6 +96,15 @@ function from `φ` to `exp ∘ φ`, follow the maintainer's addendum to the prop
 of this repository,
 <https://github.com/FormalCommons/symplectic-geometry/issues/14209#issuecomment-7413654225>.
 
+For the straight line from `f` to `g`, `X` is gradient-like for each member by
+`SymplecticGeometry.IsGradientLike.one_sub_smul_add_smul`, so every member has the critical points
+of `f`, the zeros of `X` (`SymplecticGeometry.IsGradientLike.eq_zero_iff`). These lie in the open
+set `{f < l}`, where every member equals `f`, so each member is generalized Morse by
+`SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`, and takes no value above `l` at a
+critical point. Each member lies above `min f g` (`Convex.min_le_combo`), which is proper
+(`IsProperMap.min`), hence is bounded below and proper (`IsProperMap.of_le`). The joint smoothness
+in `(s, x)` is proved as for the reparametrization.
+
 For `h = exp ∘ f` the rescaled field is `(1 + df(X))⁻¹ X`, complete by
 `SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp` since `f` is proper. In a
 homotopy, the factor `(1 + df_t(X_t))⁻¹` is jointly smooth by Tau Ceti's
@@ -109,7 +129,7 @@ public section
 noncomputable section
 
 open Bundle Filter Set TauCeti
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -227,7 +247,7 @@ theorem isWeinsteinHomotopy_rescale [T2Space M] (hW : IsWeinsteinStructure ω X 
         h p.2 := h.contMDiff.comp contMDiff_snd
     have h₃ : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦
         mvfderiv 𝓘(ℝ, E) h p.2 (X p.2) :=
-      ((h.contMDiff.contMDiff_mvfderiv_apply (by simp)).comp X.contMDiff).comp contMDiff_snd
+      (h.contMDiff.mvfderiv X.contMDiff (by simp)).comp contMDiff_snd
     refine (contMDiff_const.sub h₁ |>.add (h₁.mul h₂)).div₀
       ((contMDiff_const.sub h₁ |>.add (h₁.mul h₂)).add (h₁.mul h₃)) fun p ↦ ?_
     have h₄ := hgpos p.1 p.2
@@ -323,9 +343,115 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hFs, hWs,
     ⟨_, hbar v hv hvt hvr⟩⟩, hbar⟩
 
+/-- **The straight-line homotopy between two functions with the same form and field.** Let
+`(ω, X, f)` and `(ω, X, g)` be Weinstein structures with `f = g` on `{f ≤ l}`, where every
+critical point of `f` lies in `{f < l}`. Then the functions `F s = (1 - s) • f + s • g`,
+`s ∈ [0, 1]`, form a Weinstein homotopy `(ω, X, F s)` with the form and the field fixed.
+Moreover, every strictly increasing sequence `b` that tends to infinity with `l < b 0` is a
+time-independent regular barrier of `F`. -/
+theorem isWeinsteinHomotopy_one_sub_mul_add_mul [T2Space M] (hf : IsWeinsteinStructure ω X f)
+    {g : M → ℝ} (hg : IsWeinsteinStructure ω X g) {l : ℝ} (hfg : EqOn f g (f ⁻¹' Iic l))
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X)
+        (fun (s : unitInterval) x ↦ (1 - s) * f x + s * g x) ∧
+      ∀ b : ℕ → ℝ, StrictMono b → Tendsto b atTop atTop → l < b 0 →
+        IsRegularBarrier E (fun (s : unitInterval) x ↦ (1 - s) * f x + s * g x)
+          fun k _ ↦ b k := by
+  have := hf.isProperMap.sigmaCompactSpace
+  set F : unitInterval → M → ℝ := fun s x ↦ (1 - s) * f x + s * g x with hF
+  have hfs := hf.isGeneralizedMorse.contMDiff
+  have hgs := hg.isGeneralizedMorse.contMDiff
+  have hFf (s : unitInterval) : EqOn (F s) f (f ⁻¹' Iic l) := fun x hx ↦ by
+    simp only [hF, ← hfg hx]
+    ring
+  -- `F s` lies above `min f g`.
+  have hmin (s : unitInterval) (x : M) : min (f x) (g x) ≤ F s x := by
+    simpa only [hF, smul_eq_mul] using
+      Convex.min_le_combo (f x) (g x) (unitInterval.one_sub_nonneg s)
+        (unitInterval.nonneg s) (sub_add_cancel 1 (s : ℝ))
+  have hGs (s : unitInterval) : IsGradientLike (F s) X := by
+    have : F s = (1 - (s : ℝ)) • f + (s : ℝ) • g := funext fun x ↦ by simp [hF]
+    rw [this]
+    exact hf.isGradientLike.one_sub_smul_add_smul hg.isGradientLike
+      (hfs.mdifferentiable (by simp)) (hgs.mdifferentiable (by simp)) s.property
+  -- Every `F s` has the critical points of `f`: both are the zeros of `X`.
+  have hcF (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (F s) ⊆ f ⁻¹' Iio l := fun x hx ↦
+    hcrit (hf.isGradientLike.eq_zero_iff.1 ((hGs s).eq_zero_iff.2 hx))
+  have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
+    contMDiff_subtypeVal_Icc
+  have hFj : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun q : unitInterval × M ↦ F q.1 q.2) := by
+    have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ (q.1 : ℝ) :=
+      hT.comp contMDiff_fst
+    exact ((contMDiff_const.sub ht).mul (hfs.comp contMDiff_snd)).add
+      (ht.mul (hgs.comp contMDiff_snd))
+  have hFs (s : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (F s) :=
+    (contMDiff_const.mul hfs).add (contMDiff_const.mul hgs)
+  have hWs (s : unitInterval) : IsWeinsteinStructure ω X (F s) := by
+    obtain ⟨a, ha⟩ := hf.bddBelow
+    obtain ⟨b, hb⟩ := hg.bddBelow
+    have hab : BddBelow (range fun x ↦ min (f x) (g x)) := ⟨min a b, forall_mem_range.2 fun x ↦
+      min_le_min (ha (mem_range_self x)) (hb (mem_range_self x))⟩
+    refine
+      { hf with
+        isProperMap := (hf.isProperMap.min hg.isProperMap).of_le hab (hFs s).continuous (hmin s)
+        bddBelow := ⟨min a b, forall_mem_range.2 fun x ↦
+          (min_le_min (ha (mem_range_self x)) (hb (mem_range_self x))).trans (hmin s x)⟩
+        isGeneralizedMorse := hf.isGeneralizedMorse.of_forall_eventuallyEq (s := ∅) (hFs s)
+          (fun x _ hx ↦ eventuallyEq_of_mem
+            ((isOpen_Iio.preimage hf.isProperMap.continuous).mem_nhds (hcF s hx))
+            fun y hy ↦ hFf s (le_of_lt hy))
+          fun x hx ↦ absurd hx (notMem_empty x)
+        isGradientLike := hGs s }
+  -- A value above `l` is not taken at a critical point of `F s`, where `F s = f < l`.
+  have hbar (b : ℕ → ℝ) (hb : StrictMono b) (hbt : Tendsto b atTop atTop) (hlb : l < b 0) :
+      IsRegularBarrier E F fun k _ ↦ b k :=
+    isRegularBarrier_const hb hbt fun k s ↦
+      isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, hx, hxk⟩ ↦ by
+        have hxl := hcF s hx
+        rw [hFf s (le_of_lt hxl)] at hxk
+        have := hb.monotone k.zero_le
+        simp only [mem_preimage, mem_Iio] at hxl
+        linarith
+  exact ⟨⟨isSmoothFamily_const ω, hf.contMDiff_field.comp contMDiff_snd, hFj, hWs,
+    ⟨_, hbar (fun k : ℕ ↦ l + 1 + k)
+      (strictMono_nat_of_lt_succ fun k ↦ by push_cast; linarith)
+      (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop) (by simp)⟩⟩, hbar⟩
+
 end Reparametrize
 
 end IsWeinsteinStructure
+
+section StraightLine
+
+variable {f g : M → ℝ} {l : ℝ}
+
+/-- If `f = g` on `{f ≤ l}` and `f` is continuous, then for `a < l` every combination
+`(1 - s) * f + s * g` equals `f` on a neighbourhood of `{f ≤ a}` that does not depend on `s`. -/
+theorem exists_mem_nhdsSet_forall_one_sub_mul_add_mul_eq (hf : Continuous f)
+    (hfg : EqOn f g (f ⁻¹' Iic l)) {a : ℝ} (ha : a < l) :
+    ∃ U ∈ 𝓝ˢ (f ⁻¹' Iic a), ∀ s : ℝ, ∀ x ∈ U, (1 - s) * f x + s * g x = f x :=
+  ⟨f ⁻¹' Iio l, (isOpen_Iio.preimage hf).mem_nhdsSet.2 fun _ hx ↦ lt_of_le_of_lt hx ha,
+    fun s x hx ↦ by rw [← hfg (le_of_lt hx)]; ring⟩
+
+omit [TopologicalSpace M] in
+/-- If `f = g` on `{f ≤ l}` and `g > l` wherever `f > l`, then for `a ≤ l` and `s ∈ [0, 1]` the
+combination `(1 - s) * f + s * g` maps `{f > a}` into `(a, ∞)`. -/
+theorem mapsTo_one_sub_mul_add_mul_preimage_Ioi (hfg : EqOn f g (f ⁻¹' Iic l))
+    (hlt : ∀ x, l < f x → l < g x) {a : ℝ} (ha : a ≤ l) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
+    MapsTo (fun x ↦ (1 - s) * f x + s * g x) (f ⁻¹' Ioi a) (Ioi a) := by
+  intro x hx
+  simp only [mem_preimage, mem_Ioi] at hx ⊢
+  rcases le_or_gt (f x) l with h | h
+  · rw [← hfg h]
+    linarith
+  · -- Both values exceed `l`, and the combination lies above the smaller one.
+    have hm : l < min (f x) (g x) := lt_min h (hlt x h)
+    exact ha.trans_lt (hm.trans_le
+      (by simpa only [smul_eq_mul] using
+        Convex.min_le_combo (f x) (g x) (sub_nonneg.2 hs.2) hs.1 (sub_add_cancel 1 s)))
+
+end StraightLine
 
 /-- **Rescaling a Weinstein homotopy by `exp ∘ f_t`.** Let `(ω_t, X_t, f_t)` be a Weinstein
 homotopy, and `h_t = exp ∘ f_t`. Rescaling each member by `h_t` gives a Weinstein homotopy, with

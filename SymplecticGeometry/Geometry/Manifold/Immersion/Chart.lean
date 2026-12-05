@@ -20,6 +20,10 @@ differentiating this identity gives `dψ ∘ df = L (·, 0) ∘ dφ` at every po
 The slice point `f (φ⁻¹ s)` over a coordinate `s` of `φ` is a `C^n` function of `s` on the target
 of `φ`.
 
+The *tangential coordinate* `p ↦ (L⁻¹ (ψ p)).1` and the *normal map* `u ↦ (L⁻¹ (dψ_p u)).2` at a
+point `p` of `N` read the slice chart `ψ` in the splitting `E × F`. Along `f`, the first is the
+domain chart and, for `n ≠ 0`, the kernel of the second is the range of `df`.
+
 The proof of the derivative identity follows Tau Ceti's
 `Manifold.IsSubmersionAtOfComplement.mfderiv_extend_comp_mfderiv`, in
 `TauCeti/Geometry/Manifold/Submersion/Basic.lean`, its analogue for submersions.
@@ -35,8 +39,14 @@ The proof of the derivative identity follows Tau Ceti's
   applied to a tangent vector.
 * `Manifold.IsImmersionAtOfComplement.contMDiffOn_comp_domChart_extend_symm`: the slice point over
   a coordinate of the domain chart depends smoothly on it.
-* `Manifold.IsImmersionAtOfComplement.snd_equiv_symm_mfderiv_extend_eq_zero_iff`: in these
-  charts, the range of the derivative of an immersion is the zero set of the `F`-component.
+* `Manifold.IsImmersionAtOfComplement.tangentialCoord` and
+  `Manifold.IsImmersionAtOfComplement.normalMap`: the tangential coordinate and the normal map of
+  the slice chart.
+* `Manifold.IsImmersionAtOfComplement.tangentialCoord_eq_domChart_extend`: along the immersion,
+  the tangential coordinate is the domain chart.
+* `Manifold.IsImmersionAtOfComplement.normalMap_eq_zero_iff` and
+  `Manifold.IsImmersionAtOfComplement.ker_normalMap`: along the immersion, the kernel of the
+  normal map is the range of the derivative.
 
 ## References
 
@@ -134,14 +144,59 @@ theorem contMDiffOn_comp_domChart_extend_symm :
     exact contMDiffOn_extend_symm h.domChart_mem_maximalAtlas
   · simpa using (h.domChart.extend I).map_target hs
 
-/-- **The tangent image of an immersion in its normal-form charts.** For `n ≠ 0` and `y` in the
-source of the domain chart, a tangent vector `v` at `f y` is in the range of the derivative of `f`
-exactly when the `F`-component of `L⁻¹ (dψ v)` vanishes, where `ψ` is the extended codomain chart
-and `L = h.equiv`. -/
-theorem snd_equiv_symm_mfderiv_extend_eq_zero_iff (hn : n ≠ 0) {y : M}
-    (hy : y ∈ h.domChart.source) (v : TangentSpace J (f y)) :
-    (h.equiv.symm (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f y) v)).2 = 0 ↔
-      v ∈ LinearMap.range (mfderiv I J f y).toLinearMap := by
+/-! ### The tangential coordinate and the normal map of the slice chart -/
+
+/-- The *tangential coordinate* of the slice chart of an immersion: the `E`-component
+`(L⁻¹ (ψ p)).1` of a point `p` of `N`, where `ψ` is the extended codomain chart and
+`L = h.equiv`. -/
+noncomputable def tangentialCoord (p : N) : E :=
+  (h.equiv.symm (h.codChart.extend J p)).1
+
+theorem tangentialCoord_def (p : N) :
+    h.tangentialCoord p = (h.equiv.symm (h.codChart.extend J p)).1 :=
+  (rfl)
+
+/-- The *normal map* of the slice chart of an immersion at a point `p` of `N`: the linear map
+`u ↦ (L⁻¹ (dψ_p u)).2` from the tangent space at `p` to the complement `F`, where `ψ` is the
+extended codomain chart and `L = h.equiv`. -/
+noncomputable def normalMap (p : N) : TangentSpace J p →L[𝕜] F :=
+  (ContinuousLinearMap.snd 𝕜 E F).comp
+    ((h.equiv.symm : E'' →L[𝕜] E × F).comp (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) p))
+
+theorem normalMap_def (p : N) :
+    h.normalMap p = (ContinuousLinearMap.snd 𝕜 E F).comp
+      ((h.equiv.symm : E'' →L[𝕜] E × F).comp (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) p)) :=
+  (rfl)
+
+theorem normalMap_apply (p : N) (u : TangentSpace J p) :
+    h.normalMap p u = (h.equiv.symm (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) p u)).2 :=
+  (rfl)
+
+/-- Along the immersion, the tangential coordinate of the slice chart is the extended domain
+chart: `s (f y) = φ y` for `y` in the source of `φ`. -/
+theorem tangentialCoord_eq_domChart_extend {y : M} (hy : y ∈ h.domChart.source) :
+    h.tangentialCoord (f y) = h.domChart.extend I y := by
+  rw [tangentialCoord_def, h.equiv_symm_codChart_extend_apply hy]
+
+/-- The tangential coordinate of the slice chart is `C^n` on the source of the codomain chart. -/
+theorem contMDiffOn_tangentialCoord :
+    ContMDiffOn J 𝓘(𝕜, E) n h.tangentialCoord h.codChart.source := by
+  have hc : ContDiff 𝕜 n fun z : E'' ↦ (h.equiv.symm z).1 :=
+    contDiff_fst.comp h.equiv.symm.contDiff
+  exact hc.contMDiff.comp_contMDiffOn (h.codChart.contMDiffOn_extend h.codChart_mem_maximalAtlas)
+
+/-- The tangential coordinate of the slice chart is continuous on the source of the codomain
+chart. -/
+theorem continuousOn_tangentialCoord : ContinuousOn h.tangentialCoord h.codChart.source :=
+  h.contMDiffOn_tangentialCoord.continuousOn
+
+/-- **The kernel of the normal map.** For `n ≠ 0` and `y` in the source of the domain chart, the
+normal map of the slice chart at `f y` vanishes on a tangent vector `v` exactly when `v` is in
+the range of the derivative of `f` at `y`. -/
+theorem normalMap_eq_zero_iff (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChart.source)
+    (v : TangentSpace J (f y)) :
+    h.normalMap (f y) v = 0 ↔ v ∈ LinearMap.range (mfderiv I J f y).toLinearMap := by
+  rw [normalMap_apply]
   have h1 : 1 ≤ n := ENat.one_le_iff_ne_zero_withTop.2 hn
   constructor
   · intro h0
@@ -160,5 +215,25 @@ theorem snd_equiv_symm_mfderiv_extend_eq_zero_iff (hn : n ≠ 0) {y : M}
     exact h.equiv.apply_symm_apply _
   · rintro ⟨w, rfl⟩
     rw [ContinuousLinearMap.coe_coe, h.equiv_symm_mfderiv_extend_mfderiv_apply hn hy]
+
+/-- For `n ≠ 0` and `y` in the source of the domain chart, the kernel of the normal map of the
+slice chart at `f y` is the range of the derivative of `f` at `y`. -/
+theorem ker_normalMap (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChart.source) :
+    LinearMap.ker (h.normalMap (f y)).toLinearMap =
+      LinearMap.range (mfderiv I J f y).toLinearMap := by
+  ext v
+  exact h.normalMap_eq_zero_iff hn hy v
+
+/-- For `n ≠ 0`, the normal map of the slice chart at `f y` kills the image of the derivative of
+`f` at a point `y` of the source of the domain chart. -/
+theorem normalMap_mfderiv_apply (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChart.source)
+    (v : TangentSpace I y) : h.normalMap (f y) (mfderiv I J f y v) = 0 :=
+  (h.normalMap_eq_zero_iff hn hy _).2 (LinearMap.mem_range_self _ v)
+
+/-- For `n ≠ 0` and `y` in the source of the domain chart, the normal map of the slice chart at
+`f y`, composed with the derivative of `f` at `y`, is zero. -/
+theorem normalMap_comp_mfderiv (hn : n ≠ 0) {y : M} (hy : y ∈ h.domChart.source) :
+    (h.normalMap (f y)).comp (mfderiv I J f y) = 0 :=
+  ContinuousLinearMap.ext (h.normalMap_mfderiv_apply hn hy)
 
 end Manifold.IsImmersionAtOfComplement

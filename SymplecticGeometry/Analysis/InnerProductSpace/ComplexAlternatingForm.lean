@@ -24,13 +24,15 @@ Mathlib's inner products are. On real forms it is the Gram product, and it is po
 
 The construction and its first lemmas follow Tau Ceti's
 `WithLp.instComplexificationInnerProductSpace`, which builds the same formula on the
-complexification of a real inner product space: `TauCeti.re_complexAlternatingFormInner`,
-`TauCeti.im_complexAlternatingFormInner` and `TauCeti.complexAlternatingFormInner_ofReal` follow
+complexification of a real inner product space:
+`SymplecticGeometry.re_complexAlternatingFormInner`,
+`SymplecticGeometry.im_complexAlternatingFormInner` and
+`SymplecticGeometry.complexAlternatingFormInner_ofReal` follow
 `WithLp.complexification_re_inner`, `WithLp.complexification_im_inner` and
 `WithLp.complexification_inner_toLp_ofReal`.
 
-The product is Hermitian (`TauCeti.isSymm_complexAlternatingFormInner`) and positive on nonzero
-forms (`TauCeti.re_complexAlternatingFormInner_self_pos`), so Tau Ceti's
+The product is Hermitian (`SymplecticGeometry.isSymm_complexAlternatingFormInner`) and positive
+on nonzero forms (`SymplecticGeometry.re_complexAlternatingFormInner_self_pos`), so Tau Ceti's
 `LinearMap.IsSymm.innerProductCore` turns it into an `InnerProductSpace.Core ℂ`. That structure is
 not an instance, and can be installed on a copy of `V [⋀^Fin k]→L[ℝ] ℂ` without clashing with the
 operator norm of continuous alternating maps.
@@ -42,21 +44,22 @@ manifold.
 
 ## Main definitions
 
-* `TauCeti.complexAlternatingFormInner`: the Hermitian Gram product, as a sesquilinear form.
+* `SymplecticGeometry.complexAlternatingFormInner`: the Hermitian Gram product, as a
+  sesquilinear form.
 
 ## Main results
 
-* `TauCeti.re_complexAlternatingFormInner`, `TauCeti.im_complexAlternatingFormInner`: its real
-  and imaginary parts.
-* `TauCeti.complexAlternatingFormInner_ofReal`: on real forms it is the Gram product.
-* `TauCeti.conj_complexAlternatingFormInner`, `TauCeti.isSymm_complexAlternatingFormInner`: it is
-  Hermitian.
-* `TauCeti.re_complexAlternatingFormInner_self_nonneg`,
-  `TauCeti.complexAlternatingFormInner_self_eq_zero`,
-  `TauCeti.re_complexAlternatingFormInner_self_pos`: it is positive definite.
+* `SymplecticGeometry.re_complexAlternatingFormInner`,
+  `SymplecticGeometry.im_complexAlternatingFormInner`: its real and imaginary parts.
+* `SymplecticGeometry.complexAlternatingFormInner_ofReal`: on real forms it is the Gram product.
+* `SymplecticGeometry.conj_complexAlternatingFormInner`,
+  `SymplecticGeometry.isSymm_complexAlternatingFormInner`: it is Hermitian.
+* `SymplecticGeometry.re_complexAlternatingFormInner_self_nonneg`,
+  `SymplecticGeometry.complexAlternatingFormInner_self_eq_zero`,
+  `SymplecticGeometry.re_complexAlternatingFormInner_self_pos`: it is positive definite.
 * `TauCeti.alternatingFormInner_one_eq_apply`: in degree one, the Gram product `⟨α, β⟩` of real
   forms is `α` evaluated on the vector metrically dual to `β`.
-* `TauCeti.complexAlternatingFormInner_one_eq_conj`: hence, in degree one,
+* `SymplecticGeometry.complexAlternatingFormInner_one_eq_conj`: hence, in degree one,
   `⟪ω, f⟫ = conj (ω X - i ω Y)` for the vectors `X` and `Y` metrically dual to the real and
   imaginary parts of `f`.
 
@@ -74,7 +77,26 @@ open ComplexConjugate
 
 namespace TauCeti
 
-open Complex
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- In degree one, the Gram product of real `1`-forms `α` and `β` is the value of `α` on the
+vector metrically dual to `β`. -/
+theorem alternatingFormInner_one_eq_apply (α β : V [⋀^Fin 1]→L[ℝ] ℝ) :
+    alternatingFormInner V 1 α β =
+      α ![(InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β)] := by
+  set X := (InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β)
+  have hβ : alternatingFormEquiv V 1 (exteriorPower.ιMulti ℝ 1 ![X]) = β := by
+    refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
+    rw [alternatingFormEquiv_ιMulti_apply, Matrix.det_fin_one]
+    simp [X, InnerProductSpace.toDual_symm_apply]
+  rw [alternatingFormInner_apply]
+  conv_lhs => rw [← hβ, LinearEquiv.symm_apply_apply, inner_alternatingFormEquiv_symm_ιMulti]
+
+end TauCeti
+
+namespace SymplecticGeometry
+
+open Complex TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   {k : ℕ}
@@ -194,20 +216,6 @@ variable (V k) in
 theorem isSymm_complexAlternatingFormInner : (complexAlternatingFormInner V k).IsSymm :=
   ⟨fun ω η ↦ conj_complexAlternatingFormInner η ω⟩
 
-
-/-- In degree one, the Gram product of real `1`-forms `α` and `β` is the value of `α` on the
-vector metrically dual to `β`. -/
-theorem alternatingFormInner_one_eq_apply (α β : V [⋀^Fin 1]→L[ℝ] ℝ) :
-    alternatingFormInner V 1 α β =
-      α ![(InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β)] := by
-  set X := (InnerProductSpace.toDual ℝ V).symm (ContinuousAlternatingMap.toDual β)
-  have hβ : alternatingFormEquiv V 1 (exteriorPower.ιMulti ℝ 1 ![X]) = β := by
-    refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
-    rw [alternatingFormEquiv_ιMulti_apply, Matrix.det_fin_one]
-    simp [X, InnerProductSpace.toDual_symm_apply]
-  rw [alternatingFormInner_apply]
-  conv_lhs => rw [← hβ, LinearEquiv.symm_apply_apply, inner_alternatingFormEquiv_symm_ιMulti]
-
 /-- In degree one, the Hermitian Gram product `⟪ω, f⟫` is `conj (ω X - i ω Y)`, where `X` and `Y`
 are the vectors metrically dual to the real and imaginary parts of `f`. -/
 theorem complexAlternatingFormInner_one_eq_conj (ω f : V [⋀^Fin 1]→L[ℝ] ℂ) :
@@ -221,4 +229,4 @@ theorem complexAlternatingFormInner_one_eq_conj (ω f : V [⋀^Fin 1]→L[ℝ] �
   · simp [alternatingFormInner_one_eq_apply]
     ring
 
-end TauCeti
+end SymplecticGeometry
