@@ -122,6 +122,11 @@ The smoothness of the frame is the Hermitian Gram–Schmidt step of
 * `SymplecticGeometry.eq_sum_inner_smul_unitaryCoframeCutoffForm` and
   `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm`: expansion and
   Parseval's identity, at every point, for `(0,1)`-forms that vanish outside `U`.
+* `SymplecticGeometry.mpullbackWithin_extChartAt_symm_apply_eq_sum_unitaryCoframeCutoffForm` and
+  `mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt`:
+  read in the chart on the image of `U`, a `(0,1)`-form is the combination of the cut-off forms
+  with its Hermitian Gram products as coefficients, and the cut-off forms are dual to the dual
+  frame.
 * `SymplecticGeometry.unitaryCoframeCutoffForm_spec`: these facts, together with those on the
   coefficients `a` and on the dual frame over `U` and its closure, in one statement.
 
@@ -252,6 +257,23 @@ theorem image_extChartAt_unitaryCoframeDomain :
   refine ⟨(extChartAt 𝓘(ℝ, E) p).symm y, ⟨?_, ?_⟩, (extChartAt 𝓘(ℝ, E) p).right_inv hyt⟩
   · simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hyt
   · rwa [mem_preimage, (extChartAt 𝓘(ℝ, E) p).right_inv hyt]
+
+omit [FiniteDimensional ℂ E] in
+/-- The image of `unitaryCoframeDomain E p` under the chart at `p` is open. -/
+theorem isOpen_image_extChartAt_unitaryCoframeDomain :
+    IsOpen (extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) := by
+  rw [image_extChartAt_unitaryCoframeDomain]
+  exact isOpen_ball
+
+/-- A point lies in the image of `unitaryCoframeDomain E p` under the chart `φ` at `p` if and
+only if it lies in the target of `φ` and `φ.symm` takes it into `unitaryCoframeDomain E p`. -/
+theorem mem_image_extChartAt_unitaryCoframeDomain_iff {y : E} :
+    y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p ↔
+      y ∈ (extChartAt 𝓘(ℝ, E) p).target ∧
+        (extChartAt 𝓘(ℝ, E) p).symm y ∈ unitaryCoframeDomain E p := by
+  rw [(extChartAt 𝓘(ℝ, E) p).image_eq_target_inter_inv_preimage (by
+    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p),
+    mem_inter_iff, mem_preimage]
 
 variable [T2Space M]
 
@@ -774,6 +796,47 @@ theorem eq_sum_inner_smul_unitaryCoframeCutoffForm {f : RoughForm 𝓘(ℝ, E) M
   · simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
     exact eq_sum_inner_smul_unitaryCoframeAt b p (unitaryCoframeDomain_subset_source p hx) hf
   · simp [hfU hx, ← inner_toWithHermitianGram]
+
+/-- **A `(0,1)`-form in the cut-off frame, read in the chart.** Let `f` be a complex `1`-form
+and `y` a point of `φ '' U`, `φ` being the chart at `p` and `U = unitaryCoframeDomain E p`, such
+that `f` has type `(0,1)` at `φ.symm y`. Then the reading of `f` in `φ` at `y` on `w` is
+`∑ m, Fₘ y * ω'_m(y)(w)`, where `Fₘ y = ⟪ω' m, f⟫ (φ.symm y)` and `ω'_m(y)(w)` is the reading
+of `ω' m = unitaryCoframeCutoffForm b p m` at `y` on `w`. -/
+theorem mpullbackWithin_extChartAt_symm_apply_eq_sum_unitaryCoframeCutoffForm
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} {y : E}
+    (hy : y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p)
+    (hf : (f ((extChartAt 𝓘(ℝ, E) p).symm y)).IsOfType
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+        ((extChartAt 𝓘(ℝ, E) p).symm y)) 0 1) (w : E) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f y ![w] =
+      ∑ m, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
+          ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm y))
+          (f ((extChartAt 𝓘(ℝ, E) p).symm y)) *
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
+          (unitaryCoframeCutoffForm b p m).val y ![w] := by
+  have hx := ((mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy).2
+  simp only [mpullbackWithin_apply]
+  conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeCutoffForm b p hf fun h ↦ absurd hx h]
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul]
+
+/-- **Duality for the cut-off frame, read in the chart.** At a point `y` of `φ '' U`, `φ` being
+the chart at `p` and `U = unitaryCoframeDomain E p`, the reading in `φ` of the `k`-th form of the
+cut-off frame on the vector `∑ l, unitaryCoframeDualCoeffAt b p j l y • b l` of the dual frame is
+`1` if `k = j` and `0` otherwise. -/
+theorem mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+    {y : E} (hy : y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (j k : ι) :
+    mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
+        (unitaryCoframeCutoffForm b p k).val y
+        ![∑ l, unitaryCoframeDualCoeffAt b p j l y • b l] = if k = j then 1 else 0 := by
+  obtain ⟨hyt, hyU⟩ := (mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy
+  rw [mpullbackWithin_apply,
+    unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hyU),
+    ← unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt b p hyt j k]
+  congr 1
+  ext l
+  fin_cases l
+  rfl
 
 /-- **Parseval's identity** in the cut-off frame. Let `f` be a complex `1`-form on `M` and `x`
 a point of `M` at which `f` has type `(0,1)`, and at which `f` is zero if `x` lies outside
