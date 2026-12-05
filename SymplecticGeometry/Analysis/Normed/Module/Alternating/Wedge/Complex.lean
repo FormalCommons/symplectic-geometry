@@ -11,7 +11,7 @@ public import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Specializations
 /-!
 # Real and imaginary parts of the wedge of complex-valued forms
 
-Let `E` be a real normed space. Tau Ceti's `ContinuousAlternatingMap.wedgeMul` is the wedge
+Let `E` be a real seminormed space. Tau Ceti's `ContinuousAlternatingMap.wedgeMul` is the wedge
 `α ∧ β` of continuous alternating maps with values in a normed algebra, taken for its
 multiplication. For complex-valued forms `α : E [⋀^Fin k]→L[ℝ] ℂ` and `β : E [⋀^Fin l]→L[ℝ] ℂ`,
 this file splits `α ∧ β` into real and imaginary parts, writing `Re ω` for
