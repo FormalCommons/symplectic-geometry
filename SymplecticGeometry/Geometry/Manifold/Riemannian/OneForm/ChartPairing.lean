@@ -56,9 +56,9 @@ The steps:
   (`TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm` and
   `TauCeti.integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm`, in
   `Geometry/Manifold/Riemannian/VolumeChart.lean`), and this Jacobian is smooth
-  on the chart target (`TauCeti.contDiffOn_riemannianJacobian`). The test function `θ_j` is the
-  `j`-th coordinate of the coordinate field of `X - i Y`, times this Jacobian and the weight
-  `e^{-ψ ∘ φ.symm}`, extended by zero off `D`.
+  on the chart target (`TauCeti.contDiffOn_riemannianJacobian_extChartAt_symm`). The test
+  function `θ_j` is the `j`-th coordinate of the coordinate field of `X - i Y`, times this
+  Jacobian and the weight `e^{-ψ ∘ φ.symm}`, extended by zero off `D`.
 
 ## Main results
 
@@ -178,12 +178,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
       using 1
     ext v
     simp
-  have hρ : ContDiffOn ℝ ∞ ρ φ.target := by
-    refine contDiffOn_riemannianJacobian b (contMDiffOn_extChartAt_symm x) hmn
-      (isOpen_extChartAt_target x) fun z hz ↦ ?_
-    have h := (isInvertible_mfderivWithin_extChartAt_symm hz)
-    rw [modelWithCornersSelf_coe, range_id, mfderivWithin_univ] at h
-    exact h.injective
+  have hρ : ContDiffOn ℝ ∞ ρ φ.target := contDiffOn_riemannianJacobian_extChartAt_symm b x hmn
   have hexp : ContDiffOn ℝ ∞ (fun z ↦ Real.exp (-ψ (φ.symm z))) D := by
     have h := hψ.comp ((contMDiffOn_extChartAt_symm x).mono inter_subset_left)
       fun z hz ↦ hz.2
