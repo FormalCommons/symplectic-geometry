@@ -24,6 +24,12 @@ conjugate of the `k`-th coordinate functional of `b`, and shows that it has type
 multiplication by `i` (`Module.Basis.isOfType_conjCoordForm`). It is the analogue on `E`, for one
 index, of Tau Ceti's `ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`, and of its lemma
 `ContinuousAlternatingMap.isOfType_conjCoordForm`.
+
+Finally, a form of type `(0,k)` for multiplication by `i` on `E` vanishes as soon as it vanishes on
+every increasing family of vectors of a complex basis of `E`
+(`ContinuousAlternatingMap.IsOfType.eq_zero_of_forall_apply_basis_orderEmbOfFin`). This is Tau
+Ceti's `ContinuousAlternatingMap.IsOfType.eq_zero_of_forall_apply_orderEmbOfFin`, stated there for
+the coordinate vectors of `ι → ℂ`, carried to `E` along the coordinate map of the basis.
 -/
 public section
 
@@ -82,3 +88,40 @@ theorem isOfType_conjCoordForm :
   simp
 
 end Module.Basis
+
+namespace ContinuousAlternatingMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι : Type*} [LinearOrder ι]
+  [Finite ι] {F : Type*} [AddCommGroup F] [Module ℂ F] [Module ℝ F] [IsScalarTower ℝ ℂ F]
+  [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousConstSMul ℂ F] {k : ℕ}
+
+/-- A form of type `(0,k)` for multiplication by `i` on a complex normed space `E` vanishes as
+soon as it vanishes on every increasing family `(v j₁, …, v j_k)`, `j₁ < ⋯ < j_k`, of vectors of a
+complex basis `v` of `E`. -/
+theorem IsOfType.eq_zero_of_forall_apply_basis_orderEmbOfFin (v : Module.Basis ι ℂ E)
+    {ω : E [⋀^Fin k]→L[ℝ] F} (h : ω.IsOfType (I • ContinuousLinearMap.id ℝ E) 0 k)
+    (h₀ : ∀ (s : Finset ι) (hs : s.card = k), ω (fun a ↦ v (s.orderEmbOfFin hs a)) = 0) :
+    ω = 0 := by
+  cases nonempty_fintype ι
+  classical
+  -- The inverse of the coordinate map of `v`, as a continuous real-linear map.
+  let e : (ι → ℂ) →L[ℝ] E :=
+    (v.equivFun.symm.toContinuousLinearEquiv : (ι → ℂ) →L[ℂ] E).restrictScalars ℝ
+  have he (w : ι → ℂ) : e w = v.equivFun.symm w := by simp [e]
+  have hω : (ω.compContinuousLinearMap e).IsOfType
+      (I • ContinuousLinearMap.id ℝ (ι → ℂ)) 0 k :=
+    h.compContinuousLinearMap fun w ↦ by
+      simp only [_root_.smul_apply, ContinuousLinearMap.id_apply, he, map_smul]
+  have h0 := hω.eq_zero_of_forall_apply_orderEmbOfFin fun s hs ↦ by
+    rw [compContinuousLinearMap_apply]
+    convert h₀ s hs using 2
+    funext a
+    simp [he]
+  ext u
+  have hu : u = e ∘ fun a ↦ v.equivFun (u a) := by
+    ext a : 1
+    simp [he]
+  rw [hu]
+  exact congrArg (· fun a ↦ v.equivFun (u a)) h0
+
+end ContinuousAlternatingMap
