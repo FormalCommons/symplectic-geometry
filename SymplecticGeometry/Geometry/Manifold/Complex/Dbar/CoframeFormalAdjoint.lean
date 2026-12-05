@@ -258,8 +258,8 @@ theorem wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian {Ω : Set
   have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
   have hψ' : ContDiffOn ℝ ∞ (fun z ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm z))
       (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
-    contMDiffOn_iff_contDiffOn.1 (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hz ↦
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2)
+    (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hz ↦
+      ⟨hDt hz, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2⟩
   simp only [Complex.ofReal_sub]
   exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
     (by simp)).differentiableAt
@@ -585,9 +585,8 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
   have hDm : MeasurableSet D := hDo.measurableSet
   have hsymmc : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
-  have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1
-    (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)
+  have hψ' : ContDiffOn ℝ ∞ ψ' D := (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hy ↦
+    ⟨hDt hy, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2⟩
   have hXc (j : ι) : ContinuousOn (X j) D :=
     (contDiffOn_unitaryCoframeDualAt b p j).continuousOn.mono hDt
   have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) D :=
