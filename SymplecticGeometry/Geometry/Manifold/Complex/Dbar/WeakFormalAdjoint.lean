@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 
 /-!
 # The weighted formal adjoint identity for a weak `∂̄`
@@ -319,12 +320,7 @@ private theorem HasWeakDbarOn.formalAdjoint_aux_of_tsupport_subset (huw : HasWea
     (U := fun x : M ↦ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source)
     (fun x ↦ hΩ.inter (isOpen_extChartAt_source x))
     fun y hy ↦ mem_iUnion.2 ⟨y, hfΩ hy, mem_extChartAt_source y⟩
-  have hf_eq : ∑ k, SmoothForm.funSMulₗ (χ k) f = f := by
-    refine Subtype.ext ?_
-    rw [RoughForm.eq_sum_fun_smul f.val (fun k ↦ χ k) hsum]
-    funext y
-    simp only [Submodule.coe_sum, Finset.sum_apply, SmoothForm.coe_funSMulₗ]
-  rw [← hf_eq]
+  rw [← f.sum_funSMulₗ_eq_self χ hsum]
   refine Finset.sum_induction _ (fun g : SmoothForm 𝓘(ℝ, E) M ℂ 1 ↦
     IntegrableOn (fun y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
         (g.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
@@ -338,9 +334,7 @@ private theorem HasWeakDbarOn.formalAdjoint_aux_of_tsupport_subset (huw : HasWea
   · simp only [SmoothForm.add_toRoughForm, Pi.add_apply, map_add, add_mul,
       J.dbarFormalAdjointFun_add, mul_add]
     exact ⟨hg₁.add hh₁, hg₂.add hh₂, by rw [integral_add hg₁ hh₁, integral_add hg₂ hh₂, hg₃, hh₃]⟩
-  · have h0 : J.dbarFormalAdjointFun ψ 0 = 0 := by
-      simpa using J.dbarFormalAdjointFun_smul ψ 0 0
-    simp [h0]
+  · simp
   · rw [SmoothForm.coe_funSMulₗ]
     exact hf.smul_left (f := ⇑(χ k))
   · rw [SmoothForm.coe_funSMulₗ]

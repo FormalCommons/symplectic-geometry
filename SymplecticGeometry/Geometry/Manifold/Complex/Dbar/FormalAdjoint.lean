@@ -328,6 +328,11 @@ theorem dbarFormalAdjointFun_smul (ψ : M → ℝ) (c : ℝ) (f : SmoothForm I M
   push_cast
   ring
 
+/-- `ϑ_ψ 0 = 0`, for any weight `ψ`. -/
+@[simp]
+theorem dbarFormalAdjointFun_zero (ψ : M → ℝ) : J.dbarFormalAdjointFun ψ 0 = 0 := by
+  simpa using J.dbarFormalAdjointFun_smul ψ 0 0
+
 /-- The weighted formal adjoint `ϑ_ψ f` of `∂̄`, for a smooth weight `ψ` and a complex `1`-form
 `f`: the function `J.dbarFormalAdjointFun ψ f`, which is smooth. With `A = J.dbarAdjointFieldRe f`
 and `B = J.dbarAdjointFieldIm f`, it is `(dψ(A) - div A) + i (div B - dψ(B))`. For `f` with
