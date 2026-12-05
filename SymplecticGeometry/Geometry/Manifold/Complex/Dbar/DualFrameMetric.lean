@@ -58,7 +58,10 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+-- Named: the automatic name is that of the same instance of other files of `Dbar/`, and a
+-- file that imports several of them would see it twice.
+local instance instIsContinuousRiemannianBundleDualFrameMetric :
+    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
     (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
 
