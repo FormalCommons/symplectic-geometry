@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariabl
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
@@ -249,8 +250,8 @@ theorem contDiffOn_sub_log_riemannianJacobian_extChartAt_symm {m n : ℕ∞ω}
     ContDiffOn ℝ m (fun z ↦ ψ ((extChartAt I x).symm z) -
       Real.log (riemannianJacobian (I := I) b (extChartAt I x).symm z))
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :=
-  (contMDiffOn_iff_contDiffOn.1 (hψ.comp (((contMDiffOn_extChartAt_symm x).of_le
-      (le_self_add.trans hmn)).mono inter_subset_left) fun _ hz ↦ hz.2)).sub
+  haveI : IsManifold I m M := .of_le (le_self_add.trans hmn)
+  (hψ.contDiffOn_comp_extChartAt_symm x).sub
     ((contDiffOn_log_riemannianJacobian_extChartAt_symm b x hmn).mono inter_subset_left)
 
 /-- **A weight on the model for the volume read in a chart.** Let `Ω ⊆ M` be open, `ψ` smooth on

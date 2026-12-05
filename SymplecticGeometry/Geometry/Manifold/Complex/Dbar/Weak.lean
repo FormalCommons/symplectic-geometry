@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -1003,9 +1004,7 @@ theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
   set D := φ.target ∩ φ.symm ⁻¹' Ω
   have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage (I := 𝓘(ℝ, E)) hΩ x
   -- The reading of `u` is `C¹` on the chart image of `Ω`.
-  have hr : ContDiffOn ℝ 1 (u ∘ φ.symm) D := by
-    refine contMDiffOn_iff_contDiffOn.1 (hu.comp ?_ fun y hy ↦ hy.2)
-    exact ((contMDiffOn_extChartAt_symm (n := ∞) x).of_le (by simp)).mono inter_subset_left
+  have hr : ContDiffOn ℝ 1 (u ∘ φ.symm) D := hu.contDiffOn_comp_extChartAt_symm x
   have hrD : ∀ y ∈ D, ContDiffAt ℝ 1 (u ∘ φ.symm) y := fun y hy ↦
     hr.contDiffAt (hD.mem_nhds hy)
   -- On the chart image of `Ω`, the pullback of `∂̄u` is the `∂̄` of the reading.

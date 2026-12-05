@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -89,9 +90,7 @@ theorem nonempty_birthDeathChart_of_ker_eq_span_singleton
   have huU : u ∈ U := ⟨mem_extChartAt_target x, by
     rw [mem_preimage, extChartAt_to_inv]
     exact hxs⟩
-  have hF : ContDiffOn ℝ ∞ F U :=
-    (hf.comp ((contMDiffOn_extChartAt_symm x).mono inter_subset_left)
-      fun _ hz ↦ hz.2).contDiffOn
+  have hF : ContDiffOn ℝ ∞ F U := hf.contDiffOn_comp_extChartAt_symm x
   -- The normal form in the model space.
   obtain ⟨m, σ, Φ, hm, hσ, huΦ, hΦu, hΦ, hΦsymm, hFΦ⟩ :=
     hF.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_sum_sq (hU.mem_nhds huU)

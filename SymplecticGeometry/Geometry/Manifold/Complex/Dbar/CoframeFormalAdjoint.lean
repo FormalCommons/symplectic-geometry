@@ -380,9 +380,8 @@ private theorem smul_dbarFormalAdjointFun_sub_sum_eq {Ω : Set M} (hΩ : IsOpen 
       indicator_of_mem hz _)
   have hΦw : wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y = wirtingerDeriv (fun z ↦ (ψ' z : ℂ)) y -
       wirtingerDeriv (fun z ↦ (Real.log (κ z) : ℂ)) y := by
-    have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1 (hψ.comp
-      ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hz ↦
-        (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2)
+    have hψ' : ContDiffOn ℝ ∞ ψ' D := (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hz ↦
+      ⟨hDt hz, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2⟩
     rw [show (fun z ↦ (Φ z : ℂ)) = fun z ↦ (ψ' z : ℂ) - (Real.log (κ z) : ℂ) from
       funext fun z ↦ Complex.ofReal_sub _ _]
     exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
@@ -548,9 +547,8 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
   have hDm : MeasurableSet D := hDo.measurableSet
   have hsymmc : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
-  have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1
-    (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)
+  have hψ' : ContDiffOn ℝ ∞ ψ' D := (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hy ↦
+    ⟨hDt hy, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2⟩
   have hXc (j : ι) : ContinuousOn (X j) D :=
     (contDiffOn_unitaryCoframeDualAt b p j).continuousOn.mono hDt
   have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) D :=

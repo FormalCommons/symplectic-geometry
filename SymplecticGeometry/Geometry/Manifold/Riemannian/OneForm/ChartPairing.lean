@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
@@ -174,10 +175,8 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
     ext v
     simp
   have hρ : ContDiffOn ℝ ∞ ρ φ.target := contDiffOn_riemannianJacobian_extChartAt_symm b x hmn
-  have hexp : ContDiffOn ℝ ∞ (fun z ↦ Real.exp (-ψ (φ.symm z))) D := by
-    have h := hψ.comp ((contMDiffOn_extChartAt_symm x).mono inter_subset_left)
-      fun z hz ↦ hz.2
-    exact (contMDiffOn_iff_contDiffOn.1 h).neg.exp
+  have hexp : ContDiffOn ℝ ∞ (fun z ↦ Real.exp (-ψ (φ.symm z))) D :=
+    (hψ.contDiffOn_comp_extChartAt_symm x).neg.exp
   have hΘ (j) : ContDiffOn ℝ ∞ (Θ j) D :=
     ((((hcoord j).comp_contDiffOn (hfield X)).sub (contDiffOn_const.mul
       ((hcoord j).comp_contDiffOn (hfield Y)))).mono inter_subset_left).mul

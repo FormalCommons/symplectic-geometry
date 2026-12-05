@@ -142,6 +142,15 @@ theorem ContMDiff.contDiffOn_comp_extChartAt_symm {n : WithTop ℕ∞} [IsManifo
     ContDiffOn 𝕜 n (f ∘ (extChartAt I x).symm) (extChartAt I x).target :=
   contMDiffOn_iff_contDiffOn.mp (hf.comp_contMDiffOn (contMDiffOn_extChartAt_symm x))
 
+/-- A map into a normed space that is `C^n` on a set `s` is `C^n` in every chart: its coordinate
+expression `f ∘ (extChartAt I x).symm` is `C^n` on the points of the target of the extended chart
+that the inverse chart maps into `s`. -/
+theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm {n : WithTop ℕ∞} [IsManifold I n M]
+    {s : Set M} (hf : ContMDiffOn I 𝓘(𝕜, F) n f s) (x : M) :
+    ContDiffOn 𝕜 n (f ∘ (extChartAt I x).symm)
+      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' s) :=
+  contMDiffOn_iff_contDiffOn.mp (hf.comp' (contMDiffOn_extChartAt_symm x))
+
 /-- A map from a normed space into `M` that is `C^n` on a set `s` is `C^n` in every chart: its
 reading `extChartAt I x ∘ g` is `C^n` on the points of `s` that `g` maps into the source of the
 chart at `x`. -/
