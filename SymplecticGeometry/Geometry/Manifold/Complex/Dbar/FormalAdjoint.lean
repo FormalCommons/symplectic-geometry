@@ -21,6 +21,8 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
 import SymplecticGeometry.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
+import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Leibniz
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -97,6 +99,17 @@ squared Gram norm of `∂̄h` is the sum of their squared operator norms
 `IsCompact.exists_bound_of_continuousOn_bundle`), which bounds `|∂̄h|` there by a fixed
 multiple of `‖dh‖`.
 
+The same cut-off error for `∂̄` itself on a smooth complex `1`-form `f` comes from Tau Ceti's
+Leibniz rule `TauCeti.SmoothAlmostComplexStructure.delBar_wedgeWith`. For `g = h f` with `h`
+smooth on an open set `Ω` containing the support of `f`, it gives `∂̄g = h ∂̄f + ∂̄h ∧ f` at every
+point, the wedge being taken for the multiplication of `ℂ`: near a point of the support, `h`
+agrees with a global smooth function (the library's
+`IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`), and `∂̄` at a point only depends on
+the germ of the form there. The Gram determinant bounds the Hermitian Gram norm of a wedge of two
+`1`-forms by the product of their norms
+(`SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le`), so
+`|∂̄g - h ∂̄f| ≤ |∂̄h| |f|` pointwise, and on a compact set `|∂̄g - h ∂̄f| ≤ K ‖dh‖ |f|`.
+
 Following Hörmander, §4.2, the formula for the change of weight and Cauchy–Schwarz bound the
 change `ϑ_{ψ - σ} f - ϑ_ψ f = -⟪∂̄σ, f⟫` by `K ‖dσ‖ |f|` on a compact set. Squaring, with
 `|a|² ≤ 2 |b|² + 2 |a - b|²`, and integrating against `e^{-ψ} dV` over an open set `Ω` gives
@@ -159,6 +172,14 @@ by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti'
 * `exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: on a compact set, `|∂̄h| ≤ K ‖dh‖` with `K`
   independent of `h`.
+* `TauCeti.SmoothAlmostComplexStructure.delBar_val_of_val_eq_smul`: the Leibniz rule
+  `∂̄ (h f) = h ∂̄f + ∂̄h ∧ f` for a real function `h` smooth on an open set containing the support
+  of `f`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_delBar_sub_smul_le`: its error term is at most
+  `|∂̄h| |f|`.
+* `exists_norm_delBar_sub_smul_le_of_isCompact`, in the namespace
+  `TauCeti.SmoothAlmostComplexStructure`: on a compact set, the error term is at most
+  `K ‖dh‖ |f|` with `K` independent of `h` and `f`.
 * `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_weight_sub_le`:
   `|ϑ_{ψ - σ} f - ϑ_ψ f| ≤ |∂̄σ| |f|` pointwise.
 * `exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact`, in the namespace
@@ -180,7 +201,7 @@ public section
 
 noncomputable section
 
-open Bundle Complex ComplexConjugate MeasureTheory SymplecticGeometry TauCeti
+open Bundle Complex ComplexConjugate MeasureTheory SymplecticGeometry TauCeti Topology
 open TauCeti.Manifold
 open scoped ContDiff Manifold
 
@@ -679,6 +700,96 @@ theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L :
   refine (J.norm_toWithHermitianGram_dbarFunction_ofReal_le h x).trans ?_
   gcongr
   exact (hCL x hx).trans (le_max_left C 0)
+
+omit [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
+/-- **The Leibniz rule for `∂̄` on a `1`-form multiplied by a real function.** Let `Ω` be open in
+a Hausdorff manifold, `h : M → ℝ` smooth on `Ω`, and `f`, `g` smooth complex `1`-forms with
+`g = h f`, the support of `f` lying in `Ω`. Then at every point `∂̄g = h ∂̄f + ∂̄h ∧ f`, where
+`∂̄h` is that of `h` read as a complex function and the wedge is taken for the multiplication
+of `ℂ`. -/
+theorem delBar_val_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h : M → ℝ}
+    (hh : ContMDiffOn I 𝓘(ℝ) ∞ h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) :
+    (J.delBar g).val x = h x • (J.delBar f).val x +
+      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+        (J.dbarFunction (fun y ↦ (h y : ℂ)) x)).wedgeMul
+        (f.val x : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℂ) := by
+  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  · -- Near `x`, `h` agrees with a global smooth function `h'`, and `g` with `h' ∧ f`.
+    obtain ⟨h', hh', -, -, hh'h⟩ :=
+      (isCompact_singleton (x := x)).exists_contMDiff_hasCompactSupport_eventuallyEq
+        I hΩ (Set.singleton_subset_iff.2 (hfΩ hx)) hh
+    rw [nhdsSet_singleton] at hh'h
+    let φ : SmoothForm I M ℂ 0 := SmoothForm.ofFunction
+      ⟨fun y ↦ (h' y : ℂ), ofRealCLM.contMDiff.comp hh'⟩
+    have hφ (y : M) : φ.val y 0 = h' y := congrFun (SmoothForm.ofFunction_apply_zero _) y
+    set G := SmoothForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ) φ f with hGdef
+    have hG (y : M) : G.val y = h' y • f.val y := by
+      refine ContinuousAlternatingMap.ext fun v ↦ ?_
+      rw [hGdef, SmoothForm.coe_wedgeWith, RoughForm.wedgeWith_apply_zero_left, hφ,
+        ContinuousLinearMap.mul_apply']
+      simp [Complex.real_smul]
+    have hgG : ∀ᶠ y in 𝓝 x, g.val y = G.val y := hh'h.mono fun y hy ↦ by rw [hg, hG, hy]
+    have hdφ : (J.delBar φ).val x = ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x)
+        ℂ (0 : Fin 1) (J.dbarFunction (fun y ↦ (h y : ℂ)) x) := by
+      rw [← ofSubsingleton_dbarFunction_eq_delBar, funext hφ]
+      exact congrArg _ (J.dbarFunction_congr_of_eventuallyEq
+        (hh'h.mono fun y hy ↦ by simp only [hy]))
+    have key := J.delBar_wedgeWith (μ := ContinuousLinearMap.mul ℝ ℂ)
+      (fun c a b ↦ by simp [mul_assoc]) (fun c a b ↦ by simp [mul_left_comm]) φ f
+    rw [J.delBar_congr_of_eventuallyEq hgG]
+    refine ContinuousAlternatingMap.ext fun v ↦ ?_
+    refine (congrArg (fun (η : SmoothForm I M ℂ (0 + 1 + 1)) ↦ η.val x v) key).trans ?_
+    simp only [pow_zero, one_smul, Submodule.coe_add, Pi.add_apply,
+      ContinuousAlternatingMap.add_apply, SmoothForm.cast_apply,
+      ContinuousAlternatingMap.smul_apply, SmoothForm.coe_wedgeWith, RoughForm.wedgeWith_apply',
+      hdφ]
+    rw [ContinuousAlternatingMap.pairedWedge_apply_zero_left,
+      ← ContinuousAlternatingMap.wedgeMul_def, hφ, hh'h.self_of_nhds, add_comm]
+    simp [Complex.real_smul]
+  · -- Off the support of `f`, both `f` and `g` vanish near `x`.
+    have hf : ∀ᶠ y in 𝓝 x, f.val y = 0 :=
+      ((isClosed_tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val).isOpen_compl.eventually_mem hx).mono
+        fun y hy ↦ image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) hy
+    rw [J.delBar_eq_zero_of_eventually_eq_zero hf,
+      J.delBar_eq_zero_of_eventually_eq_zero (hf.mono fun y hy ↦ by rw [hg, hy, smul_zero]),
+      hf.self_of_nhds, ContinuousAlternatingMap.wedgeMul_def,
+      ContinuousAlternatingMap.pairedWedge_zero_right, smul_zero, add_zero]
+
+/-- The error term of the Leibniz rule
+`TauCeti.SmoothAlmostComplexStructure.delBar_val_of_val_eq_smul` is bounded pointwise: for
+`g = h f`, `|∂̄g - h ∂̄f| ≤ |∂̄h| |f|`, with the Hermitian Gram norms of forms. -/
+theorem norm_delBar_sub_smul_le [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h : M → ℝ}
+    (hh : ContMDiffOn I 𝓘(ℝ) ∞ h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) :
+    ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x
+        ((J.delBar g).val x - h x • (J.delBar f).val x)‖ ≤
+      ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+            (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ *
+        ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
+  rw [J.delBar_val_of_val_eq_smul hΩ hh hfΩ hg x, add_sub_cancel_left]
+  exact SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le x _ _
+
+/-- On a compact set `L`, the cut-off error of `∂̄` is bounded by a fixed multiple of `|dh| |f|`:
+there is `K ≥ 0` such that, for every open `Ω`, every `h : M → ℝ` smooth on `Ω` and all smooth
+complex `1`-forms `f`, `g` with `g = h f` and the support of `f` in `Ω`,
+`|∂̄g - h ∂̄f| ≤ K ‖dh‖ |f|` at every point of `L`, with the Hermitian Gram norms of forms and the
+operator norm of `dh` for the Riemannian metric. The constant does not depend on `Ω`, `h`, `f`
+or `g`. -/
+theorem exists_norm_delBar_sub_smul_le_of_isCompact [T2Space M] {L : Set M} (hL : IsCompact L) :
+    ∃ K, 0 ≤ K ∧ ∀ {Ω : Set M}, IsOpen Ω → ∀ {h : M → ℝ}, ContMDiffOn I 𝓘(ℝ) ∞ h Ω →
+      ∀ {f g : SmoothForm I M ℂ 1}, tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω →
+        (∀ x, g.val x = h x • f.val x) → ∀ x ∈ L,
+          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 2 x
+              ((J.delBar g).val x - h x • (J.delBar f).val x)‖ ≤
+            K * ‖mvfderiv I h x‖ *
+              ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
+  obtain ⟨K, hK0, hK⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
+  exact ⟨K, hK0, fun hΩ _ hh _ _ hfΩ hg x hx ↦ (J.norm_delBar_sub_smul_le hΩ hh hfΩ hg x).trans
+    (mul_le_mul_of_nonneg_right (hK x hx _) (norm_nonneg _))⟩
 
 /-- Changing the weight `ψ` to `ψ - σ`, for `ψ` and `σ` differentiable at `x`, moves `ϑ_ψ f` at
 `x` by at most `|∂̄σ| |f|`, with the Hermitian Gram norms of forms. -/
