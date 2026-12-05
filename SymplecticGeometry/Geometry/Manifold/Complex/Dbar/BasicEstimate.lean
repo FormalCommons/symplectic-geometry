@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.WeightedBound
+import TauCeti.MeasureTheory.Integral.Bochner.Set
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -228,28 +228,40 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
       tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
     rw [show g.val = fun x ↦ θ x • f.val x from funext hg]
     exact tsupport_smul_subset_right (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ θ x) f.val
-  -- Since `θ² ≤ 1`, the pointwise cut-off bounds take the form that
-  -- `setIntegral_mul_le_add_of_le` integrates.
-  have hcut {x : M} {r u : ℝ} (hr : 0 ≤ r) (hu : u ≤ 2 * (θ x ^ 2 * r +
-      (B * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖) ^ 2)) :
-      u ≤ 2 * r + 2 * B ^ 2 *
-        ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2 := by
-    nlinarith [mul_le_of_le_one_left hr (hθ x)]
-  have h1 := setIntegral_mul_le_add_of_le (s := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
-    (w := fun x ↦ Real.exp (-ψ x)) zero_le_two (by positivity) (fun _ ↦ (Real.exp_pos _).le)
-    (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _) hP hqi (fun _ _ ↦ sq_nonneg _)
-    (fun x hx ↦ hcut (sq_nonneg _) (J.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul ψ
+  -- Since `θ² ≤ 1`, a cut-off bound `u ≤ 2 (θ² r + (B |f|)²)` on the support of `f`, for a
+  -- function `u` vanishing off it, gives `u e^{-ψ} ≤ 2 r e^{-ψ} + 2 B² |f|² e^{-ψ}` everywhere.
+  have hcut {u r : M → ℝ} (hu0 : ∀ x, 0 ≤ u x) (hr : ∀ x, 0 ≤ r x)
+      (hu : ∀ x ∈ K, u x ≤ 2 * (θ x ^ 2 * r x +
+        (B * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖) ^ 2))
+      (hu' : ∀ x ∉ K, u x = 0) (hri : IntegrableOn (fun x ↦ r x * Real.exp (-ψ x)) Ω
+        (riemannianVolume 𝓘(ℝ, E) M)) :
+      ∫ x in Ω, u x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M ≤
+        2 * ∫ x in Ω, r x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M +
+          2 * B ^ 2 * ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
+            (f.val x)‖ ^ 2 * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
+    have h := TauCeti.setIntegral_le_mul_add_mul_of_le
+      (μ := (riemannianVolume 𝓘(ℝ, E) M).restrict Ω) (f := fun x ↦ u x * Real.exp (-ψ x))
+      (c₁ := 2) (c₂ := 2 * B ^ 2) MeasurableSet.univ
+      (fun x _ ↦ mul_nonneg (hu0 x) (Real.exp_pos _).le) (integrableOn_univ.2 hri)
+      (integrableOn_univ.2 hqi) fun x _ ↦ ?_
+    · simpa only [Measure.restrict_univ] using h
+    have he := (Real.exp_pos (-ψ x)).le
+    by_cases hx : x ∈ K
+    · have := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hr x) (hθ x)) he
+      nlinarith [mul_le_mul_of_nonneg_right (hu x hx) he]
+    · rw [hu' x hx, zero_mul]
+      exact add_nonneg (mul_nonneg zero_le_two (mul_nonneg (hr x) he)) (by positivity)
+  have h1 := hcut (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _)
+    (fun x hx ↦ J.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul ψ
       isOpen_univ (θ.contMDiff.mdifferentiable (by simp)).mdifferentiableOn (subset_univ _) hg x
-      (hB x hx)))
-    fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgK h)]
-  have h2 := setIntegral_mul_le_add_of_le (s := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
-    (w := fun x ↦ Real.exp (-ψ x)) zero_le_two (by positivity) (fun _ ↦ (Real.exp_pos _).le)
-    (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _) hQ hqi (fun _ _ ↦ sq_nonneg _)
-    (fun x hx ↦ hcut (sq_nonneg _) (J.norm_delBar_sq_le_of_val_eq_smul isOpen_univ
-      θ.contMDiff.contMDiffOn (subset_univ _) hg x (hB x hx)))
-    fun x hx ↦ by
+      (hB x hx))
+    (fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgK h)]) hP
+  have h2 := hcut (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _)
+    (fun x hx ↦ J.norm_delBar_sq_le_of_val_eq_smul isOpen_univ
+      θ.contMDiff.contMDiffOn (subset_univ _) hg x (hB x hx))
+    (fun x hx ↦ by
       simp [show (J.delBar g).val x = 0 from
-        image_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK (J.tsupport_delBar_subset g h))]
+        image_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK (J.tsupport_delBar_subset g h))]) hQ
   refine le_of_eq_of_le (integral_congr_ae (ae_of_all _ fun x ↦ ?_))
     (hest.trans (mul_le_mul_of_nonneg_left ?_ hC))
   · simp only [hg, WithHermitianGram.norm_toWithHermitianGram_real_smul, mul_pow, sq_abs]
