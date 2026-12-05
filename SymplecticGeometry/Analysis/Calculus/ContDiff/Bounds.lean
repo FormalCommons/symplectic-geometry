@@ -6,9 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import TauCeti.Analysis.Calculus.ContDiff.Bounds
 
 /-!
-# Bounds on iterated derivatives of `L ∘ f` from a pointwise bound on `L`
+# Bounds on iterated derivatives
+
+This file collects bounds on iterated derivatives that Mathlib and Tau Ceti do not state.
 
 Mathlib's `ContinuousLinearMap.norm_iteratedFDerivWithin_comp_left` and
 `ContinuousLinearMap.norm_iteratedFDeriv_comp_left` bound the iterated derivatives of `L ∘ f`, for
@@ -18,6 +21,13 @@ bounds with a constant `C ≥ 0` such that `‖L y‖ ≤ C * ‖y‖` for all `
 `ContinuousLinearMap.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le`. The hypothesis never
 mentions the norm of `F →L[𝕜] G`, which is useful when `F` and `G` are themselves spaces of
 continuous linear maps, where Lean may fail to find the instance for that norm.
+
+It also states `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite`: on a compact
+subset of an open set, one constant bounds the iterated derivatives of bounded order of each map
+of a finite family that is `C^n` on the open set. It applies Tau Ceti's
+`ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen` to each map and sums the constants, as
+Tau Ceti's `exists_forall_norm_iteratedFDeriv_le_of_isCompact` does for maps `C^n` on the whole
+space.
 -/
 
 public section
@@ -53,5 +63,17 @@ theorem norm_iteratedFDeriv_comp_left_le_of_forall_norm_le (L : F →L[𝕜] G) 
     exact L.opNorm_le_bound hC hL
 
 end ContinuousLinearMap
+
+/-- On a compact subset `K` of an open set `s`, one nonnegative constant bounds the norms of the
+iterated derivatives of order at most `n` of every map `u a` of a finite family of maps that are
+`C^n` on `s`, at every point of `K`. -/
+theorem ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite {α : Type*} [Finite α]
+    {u : α → E → F} {s K : Set E} {n : ℕ} (hu : ∀ a, ContDiffOn 𝕜 n (u a) s) (hs : IsOpen s)
+    (hK : IsCompact K) (hKs : K ⊆ s) :
+    ∃ A, 0 ≤ A ∧ ∀ a, ∀ i ≤ n, ∀ z ∈ K, ‖iteratedFDeriv 𝕜 i (u a) z‖ ≤ A := by
+  have := Fintype.ofFinite α
+  choose A hA0 hA using fun a ↦ (hu a).exists_nonneg_bound_iteratedFDeriv_of_isOpen hs hK hKs
+  exact ⟨∑ a, A a, Finset.sum_nonneg fun a _ ↦ hA0 a, fun a i hi z hz ↦
+    (hA a i hi z hz).trans (Finset.single_le_sum (fun a _ ↦ hA0 a) (Finset.mem_univ a))⟩
 
 end
