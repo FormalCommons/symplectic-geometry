@@ -9,7 +9,6 @@ public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Analysis.InnerProductSpace.SymmetricKernel
 import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
 import SymplecticGeometry.Analysis.Complex.QuotientDel.Bounds
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Topology.MetricSpace.Thickening
