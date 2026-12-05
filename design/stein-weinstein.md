@@ -19889,16 +19889,13 @@ of `(κ 1)⁻¹ • (g ∘ Φ 1)` with the form `Φ_1^* σ 1 = ω`.
 the form of a Stein function `a φ`, `a > 0`, is `a • ω_φ`, with the
 same Liouville field, for every `a > 0`, below one too. This is
 `IsSteinStructureOn.rescale_comp` (row 20g) for `κ = fun s ↦ a * s`,
-with `rescaledForm σ X (const a) = a • σ` and
-`rescaledField X (const a) = X` for a Liouville `X`; 27c states it as
-`IsSteinStructureOn.const_smul` (in `Stein/Union.lean`, next to
-`rescale_comp`):
-`IsSteinStructureOn J σ X f O → 0 < a → σ.IsClosed →
-IsLiouvilleVectorField σ.val X → IsSteinStructureOn J (a • σ) X (a • f) O`,
-the last two hypotheses because the rescaled form is `a • d(ι_X σ)` on
-all of `M`; and `IsWeinsteinStructure.const_smul` (`Weinstein/Basic.lean`):
-a Weinstein structure stays one when its form and its function are
-multiplied by the same `a > 0`, the field fixed. The
+at the constant `a` (`rescaledForm_smul` and `rescaledForm_one` give
+`a • σ` for a Liouville field of a closed `σ`, and `rescaledField`
+at a constant is `X`, by the computation of `rescaledField_one`); on the Weinstein side it is
+`IsWeinsteinStructure.rescale` at the constant `a` with
+`IsWeinsteinStructure.comp` for `fun s ↦ a * s`. 27c uses these as
+they are and adds no lemma for the constant case unless it needs it
+twice. The
 non-constant `w` of Giroux's Lemma 19 is not needed for this
 statement.
 
@@ -19924,7 +19921,8 @@ that no critical point is created, so the statement claims none.
 `𝓡∂ (n + 1)`, the completion is over `𝓡 (n + 1)`; for a complex `E`
 with `finrank ℝ E = n + 1`, it is remodelled on `E` by a real linear
 equivalence of the model spaces, with Tau Ceti's
-`Diffeomorph.chartedSpaceComp`, `Diffeomorph.isManifold_chartedSpaceComp`
+`Homeomorph.chartedSpaceComp` (of the diffeomorphism as a homeomorphism),
+`Diffeomorph.isManifold_chartedSpaceComp`
 and `Diffeomorph.chartedSpaceCompDiffeomorph`
 (`Geometry/Manifold/ModelTransport/Diffeomorph.lean`), which keep the
 smooth maps. 27c on the remodelled completion, with `F` and the level
@@ -19994,11 +19992,8 @@ around it.
   row 20 takes `U = univ`. 80 lines.
 - 27b, `Weinstein/Stein/FiniteType.lean`: the first statement above.
   400 lines.
-- 27c, `Weinstein/Stein/FiniteType.lean` and `Stein/Union.lean`:
-  `IsSteinStructureOn.const_smul` and `IsWeinsteinStructure.const_smul`,
-  with `rescaledForm` and
-  `rescaledField` at a constant if `Liouville/Rescale.lean` lacks them,
-  and the second statement above. 300 lines.
+- 27c, `Weinstein/Stein/FiniteType.lean`: the second statement above.
+  300 lines.
 - 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
   completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
   300 lines.
@@ -20256,7 +20251,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
 | 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
 | 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
-| 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean`, `Stein/Union.lean`, `Weinstein/Basic.lean` | 27b | 300 |
+| 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
 | 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
 | 27e | Design: the boundary of the domain as a regular level (Corollary 18, Lemma 19) | this file | 27d | — |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26, 27d | 450 |
