@@ -509,11 +509,9 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     refine hW.of_eqOn_compl hβc isCompact_empty hW.contMDiff_field hW.isLiouvilleVectorField
       (eqOn_refl _ _) (hGs.comp (contMDiff_const.prodMk contMDiff_id)) (hGgl t)
       (hGC t) fun x hx hxc ↦ ?_
-    obtain ⟨hfc, hGf⟩ := hcrit t x hx hxc
-    rcases hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty hfc with
-      hnd | hφ
-    · exact .inl (hnd.congr_of_eventuallyEq hGf.symm)
-    · exact .inr (hφ.some.nonempty_of_eventuallyEq hGf.symm)
+    obtain ⟨-, hGf⟩ := hcrit t x hx hxc
+    exact hW.isGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq
+      hGf hxc
   -- On the support of `β`, `G t` stays within `ε / 2` of `f`, which stays within `ε / 2` of `S`.
   have himg (t : unitInterval) : G t '' tsupport β ⊆ thickening ε S := by
     rintro _ ⟨x, hx, rfl⟩

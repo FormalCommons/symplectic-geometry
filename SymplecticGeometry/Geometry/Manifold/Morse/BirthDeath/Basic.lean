@@ -70,6 +70,11 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_notMem`,
   `IsGeneralizedMorse.comp`, `IsGeneralizedMorse.comp_isLocalDiffeomorph` and its
   special case `IsGeneralizedMorse.comp_diffeomorph`.
+* `IsGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq`: a
+  critical point of a function that agrees near it with a generalized Morse function is
+  nondegenerate or a birth–death centre. `IsGeneralizedMorse.of_forall_exists_eventuallyEq`: a
+  smooth function that agrees near each of its critical points with some generalized Morse
+  function, which may change from point to point, is generalized Morse.
 * `IsGeneralizedMorse.of_forall_eventuallyEq` and its special case
   `IsGeneralizedMorse.of_eqOn_compl`: a smooth function that agrees with a generalized
   Morse function near its critical points outside a set, or off a closed set, and whose other
@@ -872,6 +877,26 @@ theorem comp [IsManifold 𝓘(ℝ, E) ∞ M] (hf : IsGeneralizedMorse E f) {h : 
   · exact .inl (hnd.scalar_comp (hh.contDiffAt.of_le (by simp)) (hpos x).ne')
   · exact .inr ⟨hbd.some.comp hh (hpos x)⟩
 
+/-- A critical point of a function `g` that agrees near it with a generalized Morse function `f`
+is a nondegenerate critical point of `g` or the centre of a birth–death chart of `g`. -/
+theorem isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq
+    (hf : IsGeneralizedMorse E f) {g : M → ℝ} (hgf : g =ᶠ[𝓝 x] f)
+    (hx : x ∈ criticalPoints 𝓘(ℝ, E) g) :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ∨ Nonempty (BirthDeathChart E g x) := by
+  rcases hf.2 x (hgf.mem_criticalPoints_iff.1 hx) with hnd | hφ
+  · exact .inl (hnd.congr_of_eventuallyEq hgf.symm)
+  · exact .inr (hφ.some.nonempty_of_eventuallyEq hgf.symm)
+
+/-- **Generalized Morse functions from local ones.** A smooth function that agrees near each of
+its critical points with some generalized Morse function, which may depend on the point, is a
+generalized Morse function. -/
+theorem of_forall_exists_eventuallyEq {g : M → ℝ} (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g)
+    (h : ∀ x ∈ criticalPoints 𝓘(ℝ, E) g, ∃ f : M → ℝ, IsGeneralizedMorse E f ∧ g =ᶠ[𝓝 x] f) :
+    IsGeneralizedMorse E g := by
+  refine ⟨hg, fun x hx ↦ ?_⟩
+  obtain ⟨f, hf, hgf⟩ := h x hx
+  exact hf.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq hgf hx
+
 /-- **Changing a generalized Morse function.** Let `f` be a generalized Morse function and `g` a
 smooth function. If `g` agrees with `f` near each critical point of `g` outside a set `s`, and
 each critical point of `g` in `s` is nondegenerate or a birth–death centre, then `g` is a
@@ -885,10 +910,7 @@ theorem of_forall_eventuallyEq (hf : IsGeneralizedMorse E f) {g : M → ℝ} {s 
   refine ⟨hg, fun x hx ↦ ?_⟩
   by_cases hxs : x ∈ s
   · exact hcrit x hxs hx
-  · have hgf := hfg x hxs hx
-    rcases hf.2 x (hgf.mem_criticalPoints_iff.1 hx) with hnd | hφ
-    · exact .inl (hnd.congr_of_eventuallyEq hgf.symm)
-    · exact .inr (hφ.some.nonempty_of_eventuallyEq hgf.symm)
+  · exact hf.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq (hfg x hxs hx) hx
 
 /-- **Changing a generalized Morse function off a closed set.** If `f` is a generalized Morse
 function, `K` is closed, and the smooth function `g` equals `f` off `K`, then `g` is a generalized
