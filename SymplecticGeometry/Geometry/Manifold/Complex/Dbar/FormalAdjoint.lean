@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
 import SymplecticGeometry.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -620,9 +621,7 @@ theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen �
     rw [J.dbarFormalAdjointFun_eq_zero _ hx, J.dbarFormalAdjointFun_eq_zero _ hx, hf0, map_zero]
     simp
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- The error term of the Leibniz rule
 `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_of_val_eq_smul` is bounded pointwise:

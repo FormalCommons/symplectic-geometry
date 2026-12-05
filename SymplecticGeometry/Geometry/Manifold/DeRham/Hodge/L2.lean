@@ -24,6 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Restriction
 import TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
 import TauCeti.MeasureTheory.Integral.ContinuousMap
 import TauCeti.Topology.Algebra.Support
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The Hilbert space of `L²` differential forms
@@ -181,14 +182,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {m k : ℕ}
 
-/-- The Riemannian volume measure, and the bounds for a chart on a compact set, need only a
-continuous metric. -/
-local instance SymplecticGeometry.instIsContinuousRiemannianBundleTangentSpace
-    [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+-- The Riemannian volume measure, and the bounds for a chart on a compact set, need only a
+-- continuous metric.
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 namespace TauCeti.SmoothForm
 
