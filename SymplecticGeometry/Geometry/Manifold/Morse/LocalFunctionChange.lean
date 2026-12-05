@@ -151,7 +151,7 @@ theorem IsGradientLike.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smu
     constructor <;> linarith
   · -- A critical point of `F t` is a zero of `X`, hence a critical point of `f`.
     rintro t _ ⟨z, hz, rfl⟩ hcz
-    exact (hδ' z (hrδ hz)).2.2 (hX.eq_zero_iff.1 ((hFX t).eq_zero_iff.2 hcz))
+    exact (hδ' z (hrδ hz)).2.2 (((hFX t).criticalPoints_eq hX).subset hcz)
 
 end SymplecticGeometry
 

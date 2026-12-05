@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
@@ -308,10 +309,9 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   have hmono (s : unitInterval) : StrictMono (h s) := strictMono_of_deriv_pos (hderiv s)
   -- `h s` lies above `min id κ`, so it tends to infinity, uniformly in `s`.
   have hmin (s : unitInterval) (y : ℝ) : min y (κ y) ≤ h s y := by
-    have := unitInterval.nonneg s
-    have := unitInterval.le_one s
-    simp only [hh]
-    nlinarith [min_le_left y (κ y), min_le_right y (κ y)]
+    simpa only [hh, smul_eq_mul] using
+      Convex.min_le_combo y (κ y) (unitInterval.one_sub_nonneg s) (unitInterval.nonneg s)
+        (sub_add_cancel 1 (s : ℝ))
   have htmin : Tendsto (fun y ↦ min y (κ y)) atTop atTop := tendsto_atTop.2 fun b ↦
     ((eventually_ge_atTop b).and (hκt.eventually_ge_atTop b)).mono fun _ hy ↦ le_min hy.1 hy.2
   have hWs (s : unitInterval) : IsWeinsteinStructure ω X (h s ∘ f) :=
@@ -319,12 +319,8 @@ theorem isWeinsteinHomotopy_comp_of_tendsto (hW : IsWeinsteinStructure ω X f) {
   have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
     contMDiff_subtypeVal_Icc
   have hFs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
-      (fun q : unitInterval × M ↦ h q.1 (f q.2)) := by
-    have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ (q.1 : ℝ) :=
-      hT.comp contMDiff_fst
-    have hfx : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ f q.2 :=
-      hf.comp contMDiff_snd
-    exact ((contMDiff_const.sub ht).mul hfx).add (ht.mul (hκ.contMDiff.comp hfx))
+      (fun q : unitInterval × M ↦ h q.1 (f q.2)) :=
+    contMDiff_one_sub_mul_add_mul hf (hκ.contMDiff.comp hf)
   -- The moved levels `h s (v k)` of regular values `v k` of `f` are a regular barrier.
   have hbar (v : ℕ → ℝ) (hv : StrictMono v) (hvt : Tendsto v atTop atTop)
       (hvr : ∀ k, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (v k)) :
@@ -376,17 +372,12 @@ theorem isWeinsteinHomotopy_one_sub_mul_add_mul [T2Space M] (hf : IsWeinsteinStr
       (hfs.mdifferentiable (by simp)) (hgs.mdifferentiable (by simp)) s.property
   -- Every `F s` has the critical points of `f`: both are the zeros of `X`.
   have hcF (s : unitInterval) : criticalPoints 𝓘(ℝ, E) (F s) ⊆ f ⁻¹' Iio l := fun x hx ↦
-    hcrit (hf.isGradientLike.eq_zero_iff.1 ((hGs s).eq_zero_iff.2 hx))
-  have hT : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) fun t : unitInterval ↦ (t : ℝ) :=
-    contMDiff_subtypeVal_Icc
+    hcrit (((hGs s).criticalPoints_eq hf.isGradientLike).subset hx)
   have hFj : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
-      (fun q : unitInterval × M ↦ F q.1 q.2) := by
-    have ht : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun q : unitInterval × M ↦ (q.1 : ℝ) :=
-      hT.comp contMDiff_fst
-    exact ((contMDiff_const.sub ht).mul (hfs.comp contMDiff_snd)).add
-      (ht.mul (hgs.comp contMDiff_snd))
+      (fun q : unitInterval × M ↦ F q.1 q.2) :=
+    contMDiff_one_sub_mul_add_mul hfs hgs
   have hFs (s : unitInterval) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (F s) :=
-    (contMDiff_const.mul hfs).add (contMDiff_const.mul hgs)
+    hFj.comp (contMDiff_const.prodMk contMDiff_id)
   have hWs (s : unitInterval) : IsWeinsteinStructure ω X (F s) := by
     obtain ⟨a, ha⟩ := hf.bddBelow
     obtain ⟨b, hb⟩ := hg.bddBelow

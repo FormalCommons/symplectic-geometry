@@ -63,7 +63,9 @@ All names below are in the namespace `SymplecticGeometry`.
   `mvfderiv_apply_pos_of_mul_le`), and near a point where `X` is
   gradient-like (`IsGradientLikeAt.eq_zero_iff`), where also `df(X) ≥ 0`, positive off the
   critical points (`IsGradientLikeAt.mvfderiv_apply_nonneg`, `_pos`), hence wherever `X` does
-  not vanish (`IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero`).
+  not vanish (`IsGradientLikeAt.mvfderiv_apply_pos_of_ne_zero`). So two functions with a common
+  gradient-like field have the same critical points, near a point
+  (`IsGradientLikeAt.mem_criticalPoints_iff`) and globally (`IsGradientLike.criticalPoints_eq`).
 * `IsGradientLike.strictMonoOn_comp`, `IsGradientLike.strictMono_comp`: `f`
   increases strictly along an integral curve of `X`, on a convex set of times or on all of `ℝ`,
   that meets no critical point.
@@ -592,6 +594,13 @@ theorem IsGradientLikeAt.eq_zero_iff {x : M} (h : IsGradientLikeAt f X x) :
   exact eq_zero_iff_mem_criticalPoints_of_mul_le g.toRiemannianMetric hc
     (hg x (mem_of_mem_nhds hU))
 
+/-- If `X` is gradient-like near `x` both for `f` and for `g`, then `x` is a critical point of `f`
+exactly when it is one of `g`: both say that `X x = 0`. -/
+theorem IsGradientLikeAt.mem_criticalPoints_iff {g : M → ℝ} {x : M} (hf : IsGradientLikeAt f X x)
+    (hg : IsGradientLikeAt g X x) :
+    x ∈ criticalPoints 𝓘(ℝ, E) f ↔ x ∈ criticalPoints 𝓘(ℝ, E) g :=
+  hf.eq_zero_iff.symm.trans hg.eq_zero_iff
+
 /-- If `X` is gradient-like for `f` near `x` and `x` is not a critical point of `f`, then
 `df_x (X x) > 0`. -/
 theorem IsGradientLikeAt.mvfderiv_apply_pos {x : M} (h : IsGradientLikeAt f X x)
@@ -757,6 +766,12 @@ theorem IsGradientLike.isGradientLikeAt (hX : IsGradientLike f X) (x : M) :
     half_pos (hδ x), fun y hy ↦ ?_⟩
   refine (mul_le_mul_of_nonneg_right (le_of_lt hy) ?_).trans (h y)
   exact add_nonneg (g.toRiemannianMetric.inner_self_nonneg y (X y)) (sq_nonneg _)
+
+/-- Two functions with a common gradient-like field have the same critical points: the zeros of
+the field. -/
+theorem IsGradientLike.criticalPoints_eq {g : M → ℝ} (hf : IsGradientLike f X)
+    (hg : IsGradientLike g X) : criticalPoints 𝓘(ℝ, E) f = criticalPoints 𝓘(ℝ, E) g :=
+  Set.ext fun x ↦ (hf.isGradientLikeAt x).mem_criticalPoints_iff (hg.isGradientLikeAt x)
 
 /-- **The local criterion through a local diffeomorphism.** Let `X'` be gradient-like for `f'`
 near `y` in `M'`, and let `Φ : M' → M` be a smooth local diffeomorphism at `y` such that
