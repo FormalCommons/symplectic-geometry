@@ -15,7 +15,6 @@ import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
-import TauCeti.Topology.Algebra.Module.Trace
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -79,9 +78,9 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   before the weight and the functions, bounds the integrand of `∑ⱼₖ Rⱼₖ` at each `z ∈ K` by
   `C (∑ⱼ |fⱼ|) (∑ⱼ |fⱼ| + |∑ⱼ δⱼ fⱼ| + ∑ⱼₖ |∂̄ₖ fⱼ|)`. The coefficients `div X k`, `div V₁` and
   the directions `V₁`, `V₂` are continuous, so bounded on `K`; the derivatives along `V₁`, `V₂`
-  are written in the frame with
-  `IsCompact.exists_sum_smul_eq_and_norm_le_of_linearIndependent`; and the terms with `δₖ fₖ`
-  sum to `(∑ⱼ div X j fⱼ) conj (∑ₖ δₖ fₖ)`.
+  are bounded through the frame by
+  `IsCompact.exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent`; and the terms with
+  `δₖ fₖ` sum to `(∑ⱼ div X j fⱼ) conj (∑ₖ δₖ fₖ)`.
 
 ## References
 
@@ -161,15 +160,6 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
     (X := fun _ ↦ e) (Y := fun _ ↦ v) hw hφ (differentiableAt_const _) (differentiableAt_const _)
 
 end Commutator
-
-/-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `Cⁿ`, `n ≥ 1`, on a
-complex normed space, the complex trace of its Wirtinger derivative, is continuous. -/
-theorem _root_.ContDiff.continuous_trace_wirtingerDeriv {n : WithTop ℕ∞} {Z : V → V}
-    (hZ : ContDiff ℝ n Z) (hn : 1 ≤ n) :
-    Continuous fun z ↦ LinearMap.trace ℂ V (wirtingerDeriv Z z) := by
-  have h : Continuous (wirtingerDeriv Z) := continuous_iff_continuousAt.2 fun _ ↦
-    (hZ.contDiffAt.wirtingerDeriv (m := 0) (by simpa using hn)).continuousAt
-  exact continuous_trace.comp h
 
 section IntegrationByParts
 
@@ -690,20 +680,9 @@ theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X
     simp only [s] at this
     linarith [norm_nonneg (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)),
       norm_nonneg (conjWirtingerDeriv (X k) z (X j z))]
-  -- In the frame, `∂̄` in any direction `v` is a combination of the `∂̄ₗ` with coefficients of
-  -- size at most `C₀ ‖v‖`.
-  obtain ⟨C₀, hC₀, hfr⟩ := hK.exists_sum_smul_eq_and_norm_le_of_linearIndependent
-    (fun l ↦ (hX l).continuous.continuousOn) hli hcard
-  have hdir {z : V} (hz : z ∈ K) (u : V → ℂ) (v : V) :
-      ‖conjWirtingerDeriv u z v‖ ≤ C₀ * ‖v‖ * ∑ l, ‖conjWirtingerDeriv u z (X l z)‖ := by
-    obtain ⟨c, hv, hc⟩ := hfr z hz v
-    conv_lhs => rw [hv, map_sum]
-    refine (norm_sum_le _ _).trans ?_
-    rw [Finset.mul_sum]
-    gcongr with l
-    rw [map_smulₛₗ, norm_smul, RCLike.norm_conj]
-    gcongr
-    exact hc l
+  -- In the frame, `∂̄` in a direction `v` is at most `C₀ ‖v‖` times the sum of the `∂̄ₗ`.
+  obtain ⟨C₀, hC₀, hfr⟩ := hK.exists_norm_apply_le_mul_sum_norm_apply_of_linearIndependent
+    (G := ℂ) (fun l ↦ (hX l).continuous.continuousOn) hli hcard
   set n : ℝ := (Fintype.card ι : ℝ)
   refine ⟨(n * n + 1) * M * (1 + 2 * C₀), by positivity, fun φ f z hz ↦ ?_⟩
   set S := ∑ j, ‖f j z‖
@@ -722,8 +701,9 @@ theorem exists_norm_sum_sum_le_of_linearIndependent {ι : Type*} [Fintype ι] {X
   have hLT (j k : ι) : ‖conjWirtingerDeriv (f k) z (X j z)‖ ≤ T :=
     (Finset.single_le_sum (fun l _ ↦ norm_nonneg (conjWirtingerDeriv (f k) z (X l z)))
       (Finset.mem_univ j)).trans (hsumT k)
-  have hdirT (k : ι) (v : V) (hv : ‖v‖ ≤ M) : ‖conjWirtingerDeriv (f k) z v‖ ≤ C₀ * M * T :=
-    (hdir hz (f k) v).trans (by gcongr; exact hsumT k)
+  have hdirT (k : ι) (v : V) (hv : ‖v‖ ≤ M) : ‖conjWirtingerDeriv (f k) z v‖ ≤ C₀ * M * T := by
+    have h := hfr z hz (conjWirtingerDeriv (f k) z).toLinearMap v
+    exact h.trans (by gcongr; exact hsumT k)
   -- The first four terms, one pair `(j, k)` at a time.
   have hP (j k : ι) :
       ‖conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
