@@ -333,7 +333,7 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
   -- A critical point of `G t` is a zero of `X`, so a critical point of `f`.
   have hcrit (t : unitInterval) {x : M} (hxc : x ∈ criticalPoints 𝓘(ℝ, E) (G t)) :
       x ∈ criticalPoints 𝓘(ℝ, E) f :=
-    (hXgl x).eq_zero_iff.1 (((hGgl t).isGradientLikeAt x).eq_zero_iff.2 hxc)
+    (((hGgl t).isGradientLikeAt x).mem_criticalPoints_iff (hXgl x)).1 hxc
   -- Each `(ω, X, G t)` is a Weinstein structure: at a critical point, `X` is gradient-like for
   -- both `f` and `G t`, so the type of the critical point of `f` passes to `G t`.
   have hWt (t : unitInterval) : IsWeinsteinStructure ω X (G t) := by
@@ -498,8 +498,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
       x ∈ criticalPoints 𝓘(ℝ, E) f ∧ G t =ᶠ[𝓝 x] f := by
     have hxW := hβW hx
     have hfc : x ∈ criticalPoints 𝓘(ℝ, E) f :=
-      ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff).1
-        (((hGgl t).isGradientLikeAt x).eq_zero_iff.2 hxc)
+      ((hGgl t).criticalPoints_eq hW.isGradientLike).subset hxc
     exact ⟨hfc, hGeq t (.inr ⟨hxW.2.1, hxW.1.1.2.resolve_left (not_not.2 hfc)⟩)⟩
   have hGs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun q : unitInterval × M ↦ G q.1 q.2) :=
