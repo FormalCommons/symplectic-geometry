@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Leibniz
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -79,19 +79,14 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_smul_dbarFunction_apply
     (v : E) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
         (fun p ↦ η p • f p +
-          u p • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p)) y ![v] =
+          u p • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η p) y ![v] =
       η ((extChartAt 𝓘(ℝ, E) x).symm y) *
           mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] +
         u ((extChartAt 𝓘(ℝ, E) x).symm y) *
           conjWirtingerDeriv (η ∘ (extChartAt 𝓘(ℝ, E) x).symm) y v := by
-  have hd : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E))
-      (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p)) y ![v] =
-      conjWirtingerDeriv (η ∘ (extChartAt 𝓘(ℝ, E) x).symm) y v :=
-    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply
-      x hy η v
-  rw [← hd]
+  rw [←
+    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_dbarRoughForm_apply
+      x hy η v]
   simp only [mpullbackWithin_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul]
 
@@ -104,13 +99,11 @@ theorem HasWeakDbarOn.contMDiffOn_mul (hΩ : IsOpen Ω) {u : M → ℂ}
     {f : RoughForm 𝓘(ℝ, E) M ℂ 1} (h : HasWeakDbarOn Ω u f) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) :
     HasWeakDbarOn Ω (fun p ↦ η p * u p) fun p ↦ η p • f p +
-      u p • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p) := by
+      u p • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η p := by
   rw [hasWeakDbarOn_def] at h ⊢
   intro x v
   set α : RoughForm 𝓘(ℝ, E) M ℂ 1 := fun p ↦ η p • f p +
-    u p • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η p)
+    u p • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η p
   obtain ⟨hu, hf, hw⟩ := h x v
   set φ := extChartAt 𝓘(ℝ, E) x
   set D := φ.target ∩ φ.symm ⁻¹' Ω
