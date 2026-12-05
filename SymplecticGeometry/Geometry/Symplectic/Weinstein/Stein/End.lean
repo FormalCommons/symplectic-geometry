@@ -98,6 +98,11 @@ hypotheses.
   the inverse of the time change gives `X` (`SymplecticGeometry.IsGradientLike.mpullback`).
 * `SymplecticGeometry.IsWeinsteinStructure.criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm`:
   that function has the same critical points as `f`, the zeros of `X`.
+* `SymplecticGeometry.IsWeinsteinStructure.comp_sublevelTimeChangeDiffeomorph_symm`:
+  `(ω, X, g)` is a Weinstein structure once `κ → ∞` at `c` from the left. The form and the field
+  are those of `(ω, X, f)`; `g` is generalized Morse
+  (`SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`) since its critical points lie
+  in the open set `{f < l}`, where `g = f`.
 * `isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm`, in the namespace
   `SymplecticGeometry.IsWeinsteinStructure`:
   if the Weinstein structure is also a Stein structure for `J` on an open set containing
@@ -614,6 +619,38 @@ theorem criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm :
     hcrit).eq_zero_iff, hW.isGradientLike.eq_zero_iff]
 
 end GradientLike
+
+/-! ### The Weinstein structure of the end function -/
+
+section Structure
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- **The end function is a Weinstein function for `(ω, X)`.** If moreover `κ → ∞` at `c` from
+the left, then `(ω, X, κ ∘ f ∘ T⁻¹)` is a Weinstein structure, for the time change
+`T = sublevelTimeChangeDiffeomorph` from `{f < c}` onto `M`. The function is smooth, proper and
+bounded below, `X` is gradient-like for it, and it is generalized Morse because its critical
+points are those of `f`, which lie in the open set `{f < l}`, where it equals `f`. -/
+theorem comp_sublevelTimeChangeDiffeomorph_symm
+    (hκt : Tendsto κ (𝓝[<] c) atTop) :
+    IsWeinsteinStructure ω X
+      fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x)) := by
+  refine ⟨hW.isSymplectic, hW.contMDiff_field, hW.isLiouvilleVectorField,
+    hW.isCompleteVectorField,
+    hW.isProperMap_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit hκt,
+    hW.bddBelow_range_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit,
+    hW.isGeneralizedMorse.of_forall_eventuallyEq (s := ∅)
+      (hW.contMDiff_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit)
+      (fun x _ hx ↦ ?_) (by simp),
+    hW.isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit⟩
+  -- A critical point lies in the open set `{f < l}`, on which the end function is `f`.
+  rw [hW.criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit] at hx
+  exact Filter.eventuallyEq_of_mem
+    ((isOpen_Iio.preimage hW.isGeneralizedMorse.contMDiff.continuous).mem_nhds (hcrit hx))
+    ((hW.eqOn_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit).mono
+      fun _ hy ↦ le_of_lt hy)
+
+end Structure
 
 end IsWeinsteinStructure
 
