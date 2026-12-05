@@ -59,7 +59,8 @@ diffeomorphism from `U` onto `M`.
   gives its value.
 * `TauCeti.mfderiv_flowOf_timeChange_apply` and
   `TauCeti.mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply`: the differential of the time
-  change of the maximal flow at a point, in two forms.
+  change of the maximal flow at a point, in two forms, and
+  `TauCeti.mfderiv_flowOf_timeChange_apply_self`: its value on `v x`.
 * `TauCeti.mpullback_flowOf_timeChange_apply`: at a point, the time change of the maximal flow
   pulls a one-form that vanishes on `v` back as the fixed-time map does.
 * `TauCeti.one_add_mvfderiv_const_smul_pos`: the hypothesis `1 + dτ(v) > 0` passes to `c • τ` for
@@ -126,6 +127,16 @@ theorem mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply {x : M}
     mdifferentiableAt_id hx w
   -- `id z` reduces to `z`, so `h` is then the goal.
   rwa [mfderiv_id, ContinuousLinearMap.id_apply] at h
+
+/-- If `τ` is differentiable at `x` and `φ_{τ x} x` is defined, the differential at `x` of the
+time change `z ↦ φ (τ z) z` sends `v x` to `(1 + dτ(v x)) • v (φ_{τ x} x)`. -/
+theorem mfderiv_flowOf_timeChange_apply_self {x : M} (hτ : MDifferentiableAt I 𝓘(ℝ) τ x)
+    (hx : (τ x, x) ∈ flowDomain v) :
+    mfderiv I I (fun z ↦ flowOf v (τ z) z) x (v x) =
+      (1 + mvfderiv I τ x (v x)) • v (flowOf v (τ x) x) := by
+  rw [mfderiv_flowOf_timeChange_apply_eq_mfderiv_flowOf_apply hv hτ hx,
+    show mvfderiv I τ x (v x) • v x + v x = (1 + mvfderiv I τ x (v x)) • v x by module,
+    map_smul, mfderiv_flowOf_apply_self hv hx]
 
 /-- **The pullback by a time change.** Let `φ` be the maximal flow of a `C¹` vector field `v`,
 `τ` differentiable at `x` with `φ_{τ x} x` defined, and `α` a one-form vanishing on `v` at the
