@@ -42,7 +42,7 @@ theorem injOn_of_hasFDerivAt_of_norm_sub_ofReal_le {f : (ι → ℝ) → ι → 
     {f' : (ι → ℝ) → (ι → ℝ) →L[ℝ] ι → ℂ} {K : Set (ι → ℝ)} {δ : ℝ}
     (hf : ∀ x ∈ thickening δ K, HasFDerivAt f (f' x) x)
     (hf' : ∀ x ∈ thickening δ K, ‖f' x - Complex.piOfRealCLM ι‖ ≤ 1 / 2)
-    (hfK : ∀ x ∈ K, ‖f x - fun i ↦ (x i : ℂ)‖ < δ / 2) : InjOn f K := by
+    (hfK : ∀ x ∈ K, ‖f x - Complex.piOfRealCLM ι x‖ < δ / 2) : InjOn f K := by
   set A := Complex.piOfRealCLM ι
   set R := Complex.piReCLM ι
   have hRA : LeftInverse R A := fun x ↦ by
@@ -63,8 +63,8 @@ theorem injOn_of_hasFDerivAt_of_norm_sub_ofReal_le {f : (ι → ℝ) → ι → 
       rw [dist_eq_norm, ← map_sub, Complex.norm_piOfRealCLM_apply]
     have h2 : ‖A y - A x‖ < δ := by
       have : A y - A x = (f x - A x) - (f y - A y) := by rw [hxy]; abel
-      rw [this, Complex.piOfRealCLM_apply, Complex.piOfRealCLM_apply]
-      calc _ ≤ ‖f x - fun i ↦ (x i : ℂ)‖ + ‖f y - fun i ↦ (y i : ℂ)‖ := norm_sub_le _ _
+      rw [this]
+      calc _ ≤ ‖f x - A x‖ + ‖f y - A y‖ := norm_sub_le _ _
         _ < δ / 2 + δ / 2 := add_lt_add (hfK x hx) (hfK y hy)
         _ = δ := add_halves δ
     linarith
