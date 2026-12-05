@@ -18,8 +18,9 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Radial rescalings `x ↦ τ x • x` as diffeomorphisms
 
 Let `F` be a real normed space and `τ : F → ℝ` differentiable with `0 < τ x + dτ_x x` for every
-`x`. The derivative of `s ↦ s * τ (s • u)` at `s` is `τ y + dτ_y y` for `y = s • u`, so this
-function is strictly increasing on every line through `0`
+`x`. The derivative of `s ↦ s * τ (s • u)` at `s` is `τ y + dτ_y y` for `y = s • u`
+(`SymplecticGeometry.hasDerivAt_mul_apply_smul`), so this function is strictly increasing on every
+line through `0`
 (`SymplecticGeometry.strictMono_mul_apply_smul`). Hence `τ` is positive
 (`SymplecticGeometry.pos_of_forall_add_fderiv_pos`), the map `σ x = τ x • x` sends each ray from
 `0` into itself, and it is injective there. If `τ = 1` outside some ball, the intermediate value
@@ -81,20 +82,23 @@ open scoped Manifold ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {τ : F → ℝ}
 
+/-- If `τ` is differentiable at `y = s • u`, the derivative of `s ↦ s * τ (s • u)` at `s` is
+`τ y + dτ_y y`. -/
+theorem hasDerivAt_mul_apply_smul {u : F} {s : ℝ} (hτ : DifferentiableAt ℝ τ (s • u)) :
+    HasDerivAt (fun s : ℝ ↦ s * τ (s • u)) (τ (s • u) + fderiv ℝ τ (s • u) (s • u)) s := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ s • u) u s := by
+    simpa using (hasDerivAt_id s).smul_const u
+  have h2 : HasDerivAt (fun s : ℝ ↦ τ (s • u)) (fderiv ℝ τ (s • u) u) s :=
+    hτ.hasFDerivAt.comp_hasDerivAt s h1
+  convert (hasDerivAt_id' s).mul h2 using 1
+  simp [map_smul]
+
 /-- If `0 < τ y + dτ_y y` for every `y`, then for each `u` the function `s ↦ s * τ (s • u)` is
 strictly increasing: its derivative at `s` is `τ y + dτ_y y` with `y = s • u`. -/
 theorem strictMono_mul_apply_smul (hτ : Differentiable ℝ τ)
     (hd : ∀ x, 0 < τ x + fderiv ℝ τ x x) (u : F) :
-    StrictMono fun s : ℝ ↦ s * τ (s • u) := by
-  have hder (s : ℝ) : HasDerivAt (fun s : ℝ ↦ s * τ (s • u))
-      (τ (s • u) + fderiv ℝ τ (s • u) (s • u)) s := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ s • u) u s := by
-      simpa using (hasDerivAt_id s).smul_const u
-    have h2 : HasDerivAt (fun s : ℝ ↦ τ (s • u)) (fderiv ℝ τ (s • u) u) s :=
-      (hτ (s • u)).hasFDerivAt.comp_hasDerivAt s h1
-    convert (hasDerivAt_id' s).mul h2 using 1
-    simp [map_smul]
-  exact strictMono_of_hasDerivAt_pos hder fun _ ↦ hd _
+    StrictMono fun s : ℝ ↦ s * τ (s • u) :=
+  strictMono_of_hasDerivAt_pos (fun _ ↦ hasDerivAt_mul_apply_smul (hτ _)) fun _ ↦ hd _
 
 /-- If `τ` is differentiable and `0 < τ y + dτ_y y` for every `y`, then `τ` is positive. -/
 theorem pos_of_forall_add_fderiv_pos (hτ : Differentiable ℝ τ)
@@ -211,12 +215,7 @@ theorem add_fderiv_apply_self_pos_of_injective {x : F} (hτ : Continuous τ)
   rcases eq_or_ne x 0 with rfl | hx
   · simpa using hpos
   have hder : HasDerivAt (fun s : ℝ ↦ s * τ (s • x)) (τ x + fderiv ℝ τ x x) 1 := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ s • x) x 1 := by
-      simpa using (hasDerivAt_id (1 : ℝ)).smul_const x
-    have h2 : HasDerivAt (fun s : ℝ ↦ τ (s • x)) (fderiv ℝ τ x x) 1 :=
-      (by simpa using hτx.hasFDerivAt : HasFDerivAt τ (fderiv ℝ τ x) ((1 : ℝ) • x))
-        |>.comp_hasDerivAt (1 : ℝ) h1
-    convert (hasDerivAt_id' (1 : ℝ)).mul h2 using 1; simp
+    simpa using hasDerivAt_mul_apply_smul (u := x) (s := 1) (by rwa [one_smul])
   have hle : 0 ≤ τ x + fderiv ℝ τ x x := hder.deriv ▸
     (strictMono_mul_apply_smul_of_injective hτ hinj hx hpos).monotone.deriv_nonneg
   refine hle.lt_of_ne fun h ↦ hx (hdinj ?_)
