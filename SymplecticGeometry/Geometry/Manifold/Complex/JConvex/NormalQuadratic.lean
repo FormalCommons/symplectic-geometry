@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Analysis.InnerProductSpace.NormalHessian
-public import Mathlib.Geometry.Manifold.Immersion
 public import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure

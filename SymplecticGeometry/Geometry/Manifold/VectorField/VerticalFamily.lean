@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.Flow.Parametric
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import SymplecticGeometry.Geometry.Manifold.VectorField.ModelChart
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.Geometry.Manifold.VectorField.Normalized
 

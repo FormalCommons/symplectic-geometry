@@ -8,12 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
-import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 

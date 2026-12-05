@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.LinearAlgebra.Symplectic.LiouvilleSpectrum
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
-public import TauCeti.Geometry.Symplectic.Orientation
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support

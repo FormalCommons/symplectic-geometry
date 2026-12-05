@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart

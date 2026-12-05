@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
-public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
 public import SymplecticGeometry.Topology.Algebra.Module.Alternating.Topology
 public import SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap
@@ -20,7 +18,6 @@ import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.AlternatingForm
 
 /-!
 # The bundle of complex-valued forms with its Hermitian Gram metric

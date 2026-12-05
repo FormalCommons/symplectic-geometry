@@ -10,10 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.Morse.ConvexCombination
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalFunctionChange
-import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
-import TauCeti.Geometry.Manifold.Riemannian.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Cutoff
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
