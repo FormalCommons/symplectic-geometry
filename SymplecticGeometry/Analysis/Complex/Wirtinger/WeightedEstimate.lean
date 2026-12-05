@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
+import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
@@ -44,6 +45,16 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
   the inequality for the frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²`
   on `D` whose
   matrix is invertible at each point of `K`.
+* `SymplecticGeometry.exists_integral_leviForm_mul_exp_le_of_det_ne_zero`: for the same frame
+  and complex functions `dⱼ` and `e j k m` continuous on `D`, there are `C, A ≥ 0`, chosen
+  before `φ` and `f`, with
+  `∫ Re L(ξ, ξ) e^{-φ} ≤ C (‖∑ⱼ δⱼ fⱼ + ∑ⱼ dⱼ fⱼ‖²
+    + ∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ + ∑ₘ e j k m fₘ|² e^{-φ})
+    + A ‖f‖²`.
+  Bounding `d` and `e` on `K` gives `‖∑ⱼ δⱼ fⱼ‖² ≤ 2 ‖∑ⱼ δⱼ fⱼ + ∑ⱼ dⱼ fⱼ‖² + c ‖f‖²`, and the
+  same for the antisymmetric terms; the error terms of the previous inequality are absorbed by
+  `2 x y ≤ x² + y²` (`SymplecticGeometry.le_add_add_mul_sq_of_add_sq_le`), the part with
+  `∑ⱼₖ |∂̄ₖ fⱼ|²` by the same term on the left.
 
 ## References
 
@@ -60,6 +71,41 @@ namespace SymplecticGeometry
 open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
+/-- The integrands of the weighted inequality see the fields only at points of `K`: if
+`Y j = X j` on `K` and the `f j` are supported in `K`, the vector `ξ`, the terms `δⱼ fⱼ` and
+the derivatives `∂̄ₖ fⱼ` are the same along `X` and along `Y`. -/
+private theorem frame_terms_eq_of_eqOn {ι : Type*} [Fintype ι] {X Y : ι → V → V} {K : Set V}
+    (hYX : ∀ {z}, z ∈ K → ∀ j, Y j z = X j z) (φ : V → ℝ) {f : ι → V → ℂ}
+    (hfK : ∀ j, tsupport (f j) ⊆ K) (z : V) :
+    ∑ j, f j z • Y j z = ∑ j, f j z • X j z ∧
+      (∀ j, wirtingerDeriv (f j) z (Y j z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y j z) * f j z =
+        wirtingerDeriv (f j) z (X j z) - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z) ∧
+      ∀ j k, conjWirtingerDeriv (f j) z (Y k z) = conjWirtingerDeriv (f j) z (X k z) := by
+  by_cases hz : z ∈ K
+  · simp only [hYX hz, implies_true, and_self]
+  have hK' (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
+  simp [image_eq_zero_of_notMem_tsupport (hK' _), wirtingerDeriv_of_notMem_tsupport (hK' _),
+    conjWirtingerDeriv_of_notMem_tsupport (hK' _)]
+
+/-- The frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²` on `D`, is `C²`
+on `D`. -/
+private theorem contDiffOn_frame {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ V)
+    {a : ι → ι → V → ℂ} {X : ι → V → V} {D : Set V} (ha : ∀ j k, ContDiffOn ℝ 2 (a j k) D)
+    (hXa : ∀ j, ∀ z ∈ D, X j z = ∑ k, a j k z • b k) (j : ι) : ContDiffOn ℝ 2 (X j) D :=
+  (ContDiffOn.sum fun k _ ↦ (ha j k).smul contDiffOn_const).congr fun z hz ↦ hXa j z hz
+
+/-- The frame `X j = ∑ₖ a j k • b k` of a basis `b` is linearly independent at a point where
+the matrix `(a j k z)ⱼₖ` is invertible. -/
+private theorem linearIndependent_frame_of_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℂ V) {a : ι → ι → V → ℂ} {X : ι → V → V} {z : V}
+    (hXa : ∀ j, X j z = ∑ k, a j k z • b k) (hdet : (Matrix.of fun j k ↦ a j k z).det ≠ 0) :
+    LinearIndependent ℂ fun j ↦ X j z := by
+  have hrow := Matrix.linearIndependent_rows_of_det_ne_zero hdet
+  have := hrow.map' b.equivFun.symm.toLinearMap b.equivFun.symm.ker
+  convert this using 1
+  funext j
+  simp [hXa j, b.equivFun_symm_apply]
 
 section Pointwise
 
@@ -121,6 +167,18 @@ theorem exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependen
       = C * ((∑ j, ‖f j z‖) * (∑ j, ‖f j z‖ + D + ∑ j, ∑ k, ‖A j k‖)) := by ring
     _ ≤ C * ((n + 1) ^ 3 * (q * (q + D + t))) := mul_le_mul_of_nonneg_left (h1.trans h2) hC
     _ = _ := by ring
+
+/-- Vector fields that are `C²` on an open set `D` agree on a compact set `K ⊆ D` with vector
+fields that are `C²` on all of `V`: their products with a smooth cutoff that is `1` on `K`
+and supported in `D`. -/
+private theorem exists_contDiff_eq_of_contDiffOn {ι : Type*} {X : ι → V → V} {D : Set V}
+    (hD : IsOpen D) (hX : ∀ j, ContDiffOn ℝ 2 (X j) D) {K : Set V} (hK : IsCompact K)
+    (hKD : K ⊆ D) :
+    ∃ Y : ι → V → V, (∀ j, ContDiff ℝ 2 (Y j)) ∧ ∀ {z}, z ∈ K → ∀ j, Y j z = X j z := by
+  obtain ⟨χ, hχ, -, hχ1, -, hχD⟩ := hK.exists_contDiff_cutoff hD hKD
+  refine ⟨fun j z ↦ χ z • X j z, fun j ↦ ?_, fun {z} hz j ↦ ?_⟩
+  · exact (hX j).contDiff_smul_of_tsupport_subset hD (hχ.of_le (by norm_num)).contDiffOn hχD
+  · simp [show χ z = 1 from interior_subset (hχ1 hz)]
 
 end Pointwise
 
@@ -300,36 +358,14 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
                 Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
-  obtain ⟨χ, hχ, -, hχ1, -, hχD⟩ := hK.exists_contDiff_cutoff hD hKD
-  set Y : ι → V → V := fun j z ↦ χ z • X j z
-  have hY (j : ι) : ContDiff ℝ 2 (Y j) :=
-    (hX j).contDiff_smul_of_tsupport_subset hD (hχ.of_le (by norm_num)).contDiffOn hχD
-  have hYK {z : V} (hz : z ∈ K) (j : ι) : Y j z = X j z := by
-    simp [Y, show χ z = 1 from interior_subset (hχ1 hz)]
+  obtain ⟨Y, hY, hYK⟩ := exists_contDiff_eq_of_contDiffOn hD hX hK hKD
   obtain ⟨C, hC, h⟩ :=
     exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiff (μ := μ) hY hK
       (fun z hz ↦ by simpa [hYK hz] using hli z hz) hcard
   refine ⟨C, hC, fun φ hφ f hf hfK ↦ ?_⟩
-  have hK' {z : V} (hz : z ∉ K) (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
-  have key (z : V) (hz : z ∉ K) (j : ι) : f j z = 0 ∧ wirtingerDeriv (f j) z = 0 ∧
-      conjWirtingerDeriv (f j) z = 0 :=
-    ⟨image_eq_zero_of_notMem_tsupport (hK' hz j), wirtingerDeriv_of_notMem_tsupport (hK' hz j),
-      conjWirtingerDeriv_of_notMem_tsupport (hK' hz j)⟩
-  have hξ (z : V) : ∑ j, f j z • Y j z = ∑ j, f j z • X j z := by
-    by_cases hz : z ∈ K
-    · simp only [hYK hz]
-    · simp [fun j ↦ (key z hz j).1]
-  have hδ (z : V) (j : ι) : wirtingerDeriv (f j) z (Y j z) -
-      wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y j z) * f j z = wirtingerDeriv (f j) z (X j z) -
-      wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z := by
-    by_cases hz : z ∈ K
-    · simp only [hYK hz]
-    · simp [(key z hz j).1, (key z hz j).2.1]
-  have hc (z : V) (j k : ι) : conjWirtingerDeriv (f j) z (Y k z) =
-      conjWirtingerDeriv (f j) z (X k z) := by
-    by_cases hz : z ∈ K
-    · simp only [hYK hz]
-    · simp [(key z hz j).2.2]
+  have hξ (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).1
+  have hδ (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).2.1
+  have hc (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).2.2
   simpa only [hξ, hδ, hc] using h φ hφ f hf hfK
 
 /-- **The weighted inequality for a frame given by its coefficients.** Let `b` be a basis of `V`
@@ -363,18 +399,244 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι :
                 Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
-  refine exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent hD (fun j ↦ ?_)
-    hK hKD (fun z hz ↦ ?_) (Module.finrank_eq_card_basis b).symm
-  · have : ContDiffOn ℝ 2 (fun z ↦ ∑ k, a j k z • b k) D :=
-      ContDiffOn.sum fun k _ ↦ (ha j k).smul contDiffOn_const
-    exact this.congr fun z hz ↦ hXa j z hz
-  · have hrow := Matrix.linearIndependent_rows_of_det_ne_zero (hdet z hz)
-    have := hrow.map' b.equivFun.symm.toLinearMap b.equivFun.symm.ker
-    convert this using 1
-    funext j
-    simp [hXa j z (hKD hz), b.equivFun_symm_apply]
+  exact exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent hD
+    (contDiffOn_frame b ha hXa) hK hKD
+    (fun z hz ↦ linearIndependent_frame_of_det_ne_zero b (fun j ↦ hXa j z (hKD hz)) (hdet z hz))
+    (Module.finrank_eq_card_basis b).symm
 
 end Estimate
+
+/-- **Absorbing the error terms.** If `I + t² ≤ p² + Q + c x (x + p + t)`, then
+`I ≤ (3/2) p² + Q + (c + c²) x²`: the products `c x p` and `c x t` are bounded by
+`p² / 2 + c² x² / 2` and `t² + c² x² / 4`. -/
+theorem le_add_add_mul_sq_of_add_sq_le {I Q c x p t : ℝ}
+    (h : I + t ^ 2 ≤ p ^ 2 + Q + c * x * (x + p + t)) :
+    I ≤ 3 / 2 * p ^ 2 + Q + (c + c ^ 2) * x ^ 2 := by
+  nlinarith [sq_nonneg (p - c * x), sq_nonneg (t - c * x / 2)]
+
+section Perturbed
+
+variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
+  [μ.IsAddHaarMeasure]
+
+/-- The case of
+`SymplecticGeometry.exists_integral_leviForm_mul_exp_le_of_det_ne_zero` in which the vector
+fields `X j` are `C²` on all of `V` and linearly independent at each point of `K`. -/
+private theorem exists_integral_leviForm_mul_exp_le_of_contDiff {ι : Type*}
+    [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {D : Set V}
+    (hD : IsOpen D) {K : Set V} (hK : IsCompact K) (hKD : K ⊆ D)
+    (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hcard : Fintype.card ι = Module.finrank ℂ V) {d : ι → V → ℂ}
+    (hd : ∀ j, ContinuousOn (d j) D) {e : ι → ι → ι → V → ℂ}
+    (he : ∀ j k m, ContinuousOn (e j k m) D) :
+    ∃ C ≥ 0, ∃ A ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ,
+      (∀ j, ContDiff ℝ 2 (f j)) → (∀ j, tsupport (f j) ⊆ K) →
+      ∫ z, (leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re * Real.exp (-φ z) ∂μ ≤
+        C * (∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z) + ∑ j, d j z * f j z‖ ^ 2 *
+            Real.exp (-φ z) ∂μ +
+          ∫ z, (∑ j, ∑ k with j < k, ‖conjWirtingerDeriv (f k) z (X j z) -
+              conjWirtingerDeriv (f j) z (X k z) + ∑ m, e j k m z * f m z‖ ^ 2) *
+            Real.exp (-φ z) ∂μ) +
+        A * ∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ := by
+  obtain ⟨C, hC, h⟩ := exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
+    (μ := μ) isOpen_univ (fun j ↦ (hX j).contDiffOn) hK (Set.subset_univ K) hli hcard
+  -- One bound `B` for all the coefficients `d j` and `e j k m` on `K`.
+  obtain ⟨cd, hcd⟩ := hK.exists_bound_of_continuousOn
+    ((continuousOn_pi.2 hd).mono hKD : ContinuousOn (fun z j ↦ d j z) K)
+  obtain ⟨ce, hce⟩ := hK.exists_bound_of_continuousOn
+    ((continuousOn_pi.2 fun j ↦ continuousOn_pi.2 fun k ↦ continuousOn_pi.2 (he j k)).mono hKD :
+      ContinuousOn (fun z j k m ↦ e j k m z) K)
+  set B : ℝ := max cd ce
+  have hdB (j : ι) {z : V} (hz : z ∈ K) : ‖d j z‖ ≤ B :=
+    ((norm_le_pi_norm (fun j ↦ d j z) j).trans (hcd z hz)).trans (le_max_left _ _)
+  have heB (j k m : ι) {z : V} (hz : z ∈ K) : ‖e j k m z‖ ≤ B :=
+    (((norm_le_pi_norm (fun m ↦ e j k m z) m).trans <|
+      (norm_le_pi_norm (fun k m ↦ e j k m z) k).trans <|
+        norm_le_pi_norm (fun j k m ↦ e j k m z) j).trans (hce z hz)).trans (le_max_right _ _)
+  set n : ℝ := (Fintype.card ι : ℝ)
+  refine ⟨3, by norm_num, 3 * (B ^ 2 * n) + 2 * (B ^ 2 * n ^ 3) + (C + C ^ 2), by positivity,
+    fun φ hφ f hf hfK ↦ ?_⟩
+  set w : V → ℝ := fun z ↦ Real.exp (-φ z)
+  have hw : Continuous w := Real.continuous_exp.comp hφ.continuous.neg
+  have hw0 (z : V) : 0 ≤ w z := (Real.exp_pos _).le
+  set δ : V → ℂ := fun z ↦ ∑ j, (wirtingerDeriv (f j) z (X j z) -
+    wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)
+  set A : ι → ι → V → ℂ := fun j k z ↦ conjWirtingerDeriv (f j) z (X k z)
+  set Δd : V → ℂ := fun z ↦ ∑ j, d j z * f j z
+  set Δe : ι → ι → V → ℂ := fun j k z ↦ ∑ m, e j k m z * f m z
+  set N : V → ℝ := fun z ↦ ∑ j, ‖f j z‖ ^ 2
+  -- Regularity, and vanishing off `K`.
+  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
+  have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
+  have hf1 (j : ι) : ContDiff ℝ 1 (f j) := (hf j).of_le (by norm_num)
+  have hfc (j : ι) : Continuous (f j) := (hf j).continuous
+  have hK' {z : V} (hz : z ∉ K) (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
+  have hf0 {z : V} (hz : z ∉ K) (j : ι) : f j z = 0 := image_eq_zero_of_notMem_tsupport (hK' hz j)
+  have hwd0 {z : V} (hz : z ∉ K) (j : ι) : wirtingerDeriv (f j) z = 0 :=
+    wirtingerDeriv_of_notMem_tsupport (hK' hz j)
+  have hc0 {z : V} (hz : z ∉ K) (j : ι) : conjWirtingerDeriv (f j) z = 0 :=
+    conjWirtingerDeriv_of_notMem_tsupport (hK' hz j)
+  have hI {F : V → ℝ} (hF : Continuous F) (h0 : ∀ z ∉ K, F z = 0) : Integrable F μ :=
+    hF.integrable_of_hasCompactSupport (HasCompactSupport.intro hK h0)
+  have hA (j k : ι) : Continuous (A j k) :=
+    (hf1 j).continuous_conjWirtingerDeriv_apply_of_continuous (hX1 k).continuous
+  have hδ : Continuous δ := continuous_finsetSum _ fun k _ ↦
+    ((hf1 k).continuous_wirtingerDeriv_apply_of_continuous (hX1 k).continuous).sub
+      (((ofRealCLM.contDiff.comp hφ1).continuous_wirtingerDeriv_apply_of_continuous
+        (hX1 k).continuous).mul (hfc k))
+  have hdf (m : ι) {c : V → ℂ} (hc : ContinuousOn c D) : Continuous fun z ↦ c z * f m z :=
+    (hc.mul (hfc m).continuousOn).continuous_of_tsupport_subset hD
+      (tsupport_mul_subset_right.trans ((hfK m).trans hKD))
+  have hΔd : Continuous Δd := continuous_finsetSum _ fun j _ ↦ hdf j (hd j)
+  have hΔe (j k : ι) : Continuous (Δe j k) :=
+    continuous_finsetSum _ fun m _ ↦ hdf m (he j k m)
+  have hN : Continuous N := continuous_finsetSum _ fun j _ ↦ (hfc j).norm.pow 2
+  have hξ : Continuous fun z ↦ ∑ j, f j z • X j z :=
+    continuous_finsetSum _ fun j _ ↦ (hfc j).smul (hX j).continuous
+  -- The integrands.
+  have iL : Integrable (fun z ↦
+      (leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re * w z) μ :=
+    hI ((Complex.continuous_re.comp (hφ.continuous_leviForm_apply_of_continuous hξ hξ)).mul hw)
+      fun z hz ↦ by simp [hf0 hz]
+  have iT : Integrable (fun z ↦ (∑ j, ∑ k, ‖A j k z‖ ^ 2) * w z) μ :=
+    hI ((continuous_finsetSum _ fun j _ ↦ continuous_finsetSum _ fun k _ ↦
+      (hA j k).norm.pow 2).mul hw) fun z hz ↦ by simp [A, hc0 hz]
+  have iP : Integrable (fun z ↦ ‖δ z‖ ^ 2 * w z) μ :=
+    hI ((hδ.norm.pow 2).mul hw) fun z hz ↦ by simp [δ, hf0 hz, hwd0 hz]
+  have iQ : Integrable (fun z ↦ (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * w z) μ :=
+    hI ((continuous_finsetSum _ fun j _ ↦ continuous_finsetSum _ fun k _ ↦
+      ((hA k j).sub (hA j k)).norm.pow 2).mul hw) fun z hz ↦ by simp [A, hc0 hz]
+  have iP' : Integrable (fun z ↦ ‖δ z + Δd z‖ ^ 2 * w z) μ :=
+    hI (((hδ.add hΔd).norm.pow 2).mul hw) fun z hz ↦ by simp [δ, Δd, hf0 hz, hwd0 hz]
+  have iQ' : Integrable
+      (fun z ↦ (∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2) * w z) μ :=
+    hI ((continuous_finsetSum _ fun j _ ↦ continuous_finsetSum _ fun k _ ↦
+      (((hA k j).sub (hA j k)).add (hΔe j k)).norm.pow 2).mul hw)
+      fun z hz ↦ by simp [A, Δe, hc0 hz, hf0 hz]
+  have iN : Integrable (fun z ↦ N z * w z) μ :=
+    hI (hN.mul hw) fun z hz ↦ by simp [N, hf0 hz]
+  -- The pointwise bounds for the perturbations.
+  have hpert {c : ι → V → ℂ} (hc : ∀ j, ∀ z ∈ K, ‖c j z‖ ≤ B) (z : V) :
+      ‖∑ j, c j z * f j z‖ ^ 2 ≤ B ^ 2 * n * N z := by
+    by_cases hz : z ∈ K
+    swap
+    · simp [N, hf0 hz]
+    have hc2 : ∑ j, ‖c j z‖ ^ 2 ≤ B ^ 2 * n := by
+      simpa [n, mul_comm] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦
+        pow_le_pow_left₀ (norm_nonneg _) (hc j z hz) 2
+    calc ‖∑ j, c j z * f j z‖ ^ 2 ≤ (∑ j, ‖c j z‖ * ‖f j z‖) ^ 2 := by
+          gcongr; exact (norm_sum_le _ _).trans_eq (by simp only [norm_mul])
+      _ ≤ (∑ j, ‖c j z‖ ^ 2) * N z := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
+      _ ≤ B ^ 2 * n * N z := by gcongr
+  have hsq (a b : ℂ) : ‖a‖ ^ 2 ≤ 2 * ‖a + b‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
+    have h1 := norm_sub_le (a + b) b
+    rw [add_sub_cancel_right] at h1
+    linarith [(pow_le_pow_left₀ (norm_nonneg _) h1 2).trans add_sq_le]
+  have hPt (z : V) : ‖δ z‖ ^ 2 * w z ≤
+      2 * (‖δ z + Δd z‖ ^ 2 * w z) + 2 * (B ^ 2 * n) * (N z * w z) := by
+    have h1 : ‖δ z‖ ^ 2 ≤ 2 * ‖δ z + Δd z‖ ^ 2 + 2 * (B ^ 2 * n * N z) := by
+      have h2 : ‖Δd z‖ ^ 2 ≤ B ^ 2 * n * N z := hpert hdB z
+      linarith [hsq (δ z) (Δd z)]
+    calc ‖δ z‖ ^ 2 * w z ≤ (2 * ‖δ z + Δd z‖ ^ 2 + 2 * (B ^ 2 * n * N z)) * w z :=
+          mul_le_mul_of_nonneg_right h1 (hw0 z)
+      _ = _ := by ring
+  have hQt (z : V) : (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * w z ≤
+      2 * ((∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2) * w z) +
+        2 * (B ^ 2 * n ^ 3) * (N z * w z) := by
+    have hpairs : ∑ j : ι, ∑ k with j < k, B ^ 2 * n * N z ≤ n ^ 2 * (B ^ 2 * n * N z) := by
+      have h0 : 0 ≤ B ^ 2 * n * N z := by positivity
+      calc ∑ j : ι, ∑ k with j < k, B ^ 2 * n * N z
+          ≤ ∑ _j : ι, ∑ _k : ι, B ^ 2 * n * N z := Finset.sum_le_sum fun j _ ↦
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ h0
+        _ = _ := by simp [n]; ring
+    have h1 : ∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2 ≤
+        ∑ j, ∑ k with j < k, (2 * ‖A k j z - A j k z + Δe j k z‖ ^ 2 +
+          2 * (B ^ 2 * n * N z)) :=
+      Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun k _ ↦
+        (hsq _ (Δe j k z)).trans (by gcongr; exact hpert (heB j k) z)
+    have h2 : ∑ j, ∑ k with j < k, (2 * ‖A k j z - A j k z + Δe j k z‖ ^ 2 +
+          2 * (B ^ 2 * n * N z)) = 2 * ∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2 +
+        2 * ∑ j : ι, ∑ k with j < k, B ^ 2 * n * N z := by
+      simp only [Finset.sum_add_distrib, Finset.mul_sum]
+    calc (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * w z
+        ≤ (2 * ∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2 +
+            2 * (n ^ 2 * (B ^ 2 * n * N z))) * w z :=
+          mul_le_mul_of_nonneg_right (by linarith) (hw0 z)
+      _ = _ := by ring
+  -- Integrating the pointwise bounds.
+  have hP : ∫ z, ‖δ z‖ ^ 2 * w z ∂μ ≤ 2 * ∫ z, ‖δ z + Δd z‖ ^ 2 * w z ∂μ +
+      2 * (B ^ 2 * n) * ∫ z, N z * w z ∂μ := by
+    rw [← integral_const_mul, ← integral_const_mul,
+      ← integral_add (iP'.const_mul _) (iN.const_mul _)]
+    exact integral_mono iP ((iP'.const_mul _).add (iN.const_mul _)) hPt
+  have hQ : ∫ z, (∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) * w z ∂μ ≤
+      2 * ∫ z, (∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2) * w z ∂μ +
+        2 * (B ^ 2 * n ^ 3) * ∫ z, N z * w z ∂μ := by
+    rw [← integral_const_mul, ← integral_const_mul,
+      ← integral_add (iQ'.const_mul _) (iN.const_mul _)]
+    exact integral_mono iQ ((iQ'.const_mul _).add (iN.const_mul _)) hQt
+  -- The inequality with lower-order errors, and the absorption.
+  have h0 := h φ hφ f hf hfK
+  simp only [add_mul] at h0
+  rw [integral_add iL iT, integral_add iP iQ] at h0
+  have hN0 : 0 ≤ ∫ z, N z * w z ∂μ := integral_nonneg fun z ↦ mul_nonneg (by positivity) (hw0 z)
+  have hP0 : 0 ≤ ∫ z, ‖δ z‖ ^ 2 * w z ∂μ :=
+    integral_nonneg fun z ↦ mul_nonneg (by positivity) (hw0 z)
+  have hT0 : 0 ≤ ∫ z, (∑ j, ∑ k, ‖A j k z‖ ^ 2) * w z ∂μ :=
+    integral_nonneg fun z ↦ mul_nonneg (by positivity) (hw0 z)
+  have habs := le_add_add_mul_sq_of_add_sq_le (x := √(∫ z, N z * w z ∂μ))
+    (p := √(∫ z, ‖δ z‖ ^ 2 * w z ∂μ)) (t := √(∫ z, (∑ j, ∑ k, ‖A j k z‖ ^ 2) * w z ∂μ))
+    (by rw [Real.sq_sqrt hP0, Real.sq_sqrt hT0]; exact h0)
+  rw [Real.sq_sqrt hP0, Real.sq_sqrt hN0] at habs
+  have hPQ0 : 0 ≤ ∫ z, (∑ j, ∑ k with j < k, ‖A k j z - A j k z + Δe j k z‖ ^ 2) * w z ∂μ :=
+    integral_nonneg fun z ↦ mul_nonneg (by positivity) (hw0 z)
+  linarith
+
+/-- **The weighted inequality for a frame, with zeroth-order perturbations.** Let `b` be a basis
+of `V` indexed by a finite linear order, `D ⊆ V` open, `a j k` complex functions that are `C²`
+on `D`, and let the vector fields `X j` satisfy `X j z = ∑ₖ a j k z • b k` for `z ∈ D`. Let
+`K ⊆ D` be compact, with the matrix `(a j k z)ⱼₖ` invertible at each point of `K`, and let
+`d j` and `e j k m` be complex functions continuous on `D`. Write
+`δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` and `∂̄ₖ u = ∂̄u(·) (X k ·)`. Then there are `C ≥ 0` and
+`A ≥ 0`, chosen before the weight and the functions, such that
+`∫ Re L(ξ, ξ) e^{-φ} ≤ C (∫ |∑ⱼ δⱼ fⱼ + ∑ⱼ dⱼ fⱼ|² e^{-φ}
+    + ∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ + ∑ₘ e j k m fₘ|² e^{-φ}) + A ∫ ∑ⱼ |fⱼ|² e^{-φ}`
+for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`, where
+`L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • X j z`. -/
+theorem exists_integral_leviForm_mul_exp_le_of_det_ne_zero {ι : Type*}
+    [Fintype ι] [LinearOrder ι] (b : Module.Basis ι ℂ V) {a : ι → ι → V → ℂ} {X : ι → V → V}
+    {D : Set V} (hD : IsOpen D) (ha : ∀ j k, ContDiffOn ℝ 2 (a j k) D)
+    (hXa : ∀ j, ∀ z ∈ D, X j z = ∑ k, a j k z • b k) {K : Set V} (hK : IsCompact K)
+    (hKD : K ⊆ D) (hdet : ∀ z ∈ K, (Matrix.of fun j k ↦ a j k z).det ≠ 0) {d : ι → V → ℂ}
+    (hd : ∀ j, ContinuousOn (d j) D) {e : ι → ι → ι → V → ℂ}
+    (he : ∀ j k m, ContinuousOn (e j k m) D) :
+    ∃ C ≥ 0, ∃ A ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ,
+      (∀ j, ContDiff ℝ 2 (f j)) → (∀ j, tsupport (f j) ⊆ K) →
+      ∫ z, (leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re * Real.exp (-φ z) ∂μ ≤
+        C * (∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z) + ∑ j, d j z * f j z‖ ^ 2 *
+            Real.exp (-φ z) ∂μ +
+          ∫ z, (∑ j, ∑ k with j < k, ‖conjWirtingerDeriv (f k) z (X j z) -
+              conjWirtingerDeriv (f j) z (X k z) + ∑ m, e j k m z * f m z‖ ^ 2) *
+            Real.exp (-φ z) ∂μ) +
+        A * ∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ := by
+  -- The fields `Y j = χ • X j` for a cutoff `χ` that is `1` on `K` are `C²` on `V`, and agree
+  -- with `X j` on `K`, where the `f j` live.
+  have hX := contDiffOn_frame b ha hXa
+  obtain ⟨Y, hY, hYK⟩ := exists_contDiff_eq_of_contDiffOn hD hX hK hKD
+  have hli (z : V) (hz : z ∈ K) : LinearIndependent ℂ fun j ↦ Y j z :=
+    linearIndependent_frame_of_det_ne_zero b (fun j ↦ (hYK hz j).trans (hXa j z (hKD hz)))
+      (hdet z hz)
+  obtain ⟨C, hC, A, hA, h⟩ := exists_integral_leviForm_mul_exp_le_of_contDiff (μ := μ) hY hD hK
+    hKD hli (Module.finrank_eq_card_basis b).symm hd he
+  refine ⟨C, hC, A, hA, fun φ hφ f hf hfK ↦ ?_⟩
+  have hξ (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).1
+  have hδ (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).2.1
+  have hc (z : V) := (frame_terms_eq_of_eqOn hYK φ hfK z).2.2
+  simpa only [hξ, hδ, hc] using h φ hφ f hf hfK
+
+end Perturbed
 
 end SymplecticGeometry
 
