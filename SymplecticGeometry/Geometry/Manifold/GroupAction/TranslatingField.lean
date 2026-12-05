@@ -103,11 +103,7 @@ theorem exists_invariant_vectorField_mfderiv_eq_one {f : M → ℝ} (hf : ContMD
   -- The open invariant set `U` where the differential does not vanish.
   set U := {x : M | q x ≠ 0}
   have hKU : K ⊆ U := fun x hx hqx ↦ hKf x hx <| by
-    have h0 : mvfderiv I f x = 0 :=
-      mgradient_eq_zero_iff.1 (by simpa [q] using hqx)
-    ext v
-    rw [← mvfderiv_apply_eq_mfderiv_apply, h0]
-    rfl
+    exact mvfderiv_eq_zero_iff.1 (mgradient_eq_zero_iff.1 (by simpa [q] using hqx))
   obtain ⟨ρ, W, hρ, -, hρinv, hW, hKW, hWinv, hρW, hρc, hρU⟩ :=
     hK.exists_invariant_contMDiff_eq_one (I := I) J (G := G)
       (isOpen_ne_fun hq.continuous continuous_const)

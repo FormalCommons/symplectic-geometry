@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Sublevel
 import SymplecticGeometry.Analysis.Normed.Module.NegSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -91,12 +92,8 @@ theorem eventually_mfderiv_ne_neg_smul (hφ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ)
       (continuousAt_extChartAt x)
   have hab : fderiv ℝ (φ ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) =
       fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) := by
-    rw [← mvfderiv_eq_fderiv_comp_extChartAt_symm, ← mvfderiv_eq_fderiv_comp_extChartAt_symm]
-    ext v
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply, heq]
-    -- The two sides read the same value in the tangent spaces of `ℝ` at `φ x` and at `φ' x`,
-    -- both of which are `ℝ` itself.
-    rfl
+    rw [← mvfderiv_eq_fderiv_comp_extChartAt_symm, ← mvfderiv_eq_fderiv_comp_extChartAt_symm,
+      mvfderiv_eq_mfderiv, mvfderiv_eq_mfderiv, heq]
   have hb : fderiv ℝ (φ' ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) ≠ 0 :=
     mt mfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm.2 (heq ▸ hx)
   have hlt := (hφc.sub hφ'c).norm.eventually_lt hφ'c.norm (by

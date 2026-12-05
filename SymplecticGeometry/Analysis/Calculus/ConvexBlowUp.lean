@@ -35,7 +35,7 @@ and `κ ∘ f` blows up at the boundary of the sublevel `{f < c}`.
 
 ## Construction
 
-Let `Λ` be the flat convex profile of `SymplecticGeometry.exists_contDiff_profile` at `0`, with
+Let `Λ` be the flat convex profile of `SymplecticGeometry.exists_isConvexProfile` at `0`, with
 `Λ' ≥ 1` on `[1, ∞)`, and `y t = (c - t)⁻¹ - (c - l)⁻¹`, which is increasing and convex on
 `(-∞, c)`, nonpositive on `(-∞, l]`, and tends to `+∞` at `c`. Then `κ t = t + Λ (y t)`, with
 `κ' t = 1 + Λ' (y t) * ((c - t)⁻¹) ^ 2` and
@@ -64,11 +64,12 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
       (∀ t < c, 1 ≤ deriv κ t) ∧ (∀ t < c, 0 < deriv κ t) ∧
       MonotoneOn (deriv κ) (Iio c) ∧ (∀ t < c, 0 ≤ iteratedDeriv 2 κ t) ∧
       Tendsto κ (𝓝[<] c) atTop ∧ Tendsto (deriv κ) (𝓝[<] c) atTop := by
-  obtain ⟨Λ, hΛ, hΛ0, -, -, hΛ'nn, -, -, hΛ''nn, hΛ'1, hΛge, -⟩ :=
-    exists_contDiff_profile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
+  obtain ⟨Λ, hP⟩ :=
+    exists_isConvexProfile (t₀ := 0) (b := 1) (A := 1) one_pos (L := 0)
       fun _ _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; rfl⟩
-  have hΛd : Differentiable ℝ Λ := hΛ.differentiable (by simp)
-  have hΛ'd : Differentiable ℝ (deriv Λ) := (hΛ.iterate_deriv 1).differentiable (by simp)
+  have hΛd : Differentiable ℝ Λ := hP.contDiff.differentiable (by simp)
+  have hΛ'd : Differentiable ℝ (deriv Λ) :=
+    (hP.contDiff.iterate_deriv 1).differentiable (by simp)
   set y : ℝ → ℝ := fun t ↦ (c - t)⁻¹ - (c - l)⁻¹ with hy_def
   set D : ℝ → ℝ := fun t ↦ 1 + deriv Λ (y t) * (c - t)⁻¹ ^ 2
   have hg : ∀ t < c, HasDerivAt (fun x ↦ (c - x)⁻¹) ((c - t)⁻¹ ^ 2) t := fun t ht ↦ by
@@ -83,23 +84,24 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
   have hD'nn : ∀ t < c, 0 ≤ deriv D t := fun t ht ↦ by
     have hpos : 0 < (c - t)⁻¹ := inv_pos.2 (sub_pos.2 ht)
     rw [(hD t ht).deriv]
-    exact add_nonneg (mul_nonneg (mul_nonneg (hΛ''nn _) (sq_nonneg _)) (sq_nonneg _))
-      (mul_nonneg (hΛ'nn _) (mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hpos.le _))
-        (sq_nonneg _)))
+    exact add_nonneg
+      (mul_nonneg (mul_nonneg (hP.deriv_deriv_nonneg _) (sq_nonneg _)) (sq_nonneg _))
+      (mul_nonneg (hP.deriv_nonneg _)
+        (mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg hpos.le _)) (sq_nonneg _)))
   have hderiv : EqOn (deriv fun t ↦ t + Λ (y t)) D (Iio c) := fun t ht ↦ (hκ t ht).deriv
   have hD1 : ∀ t < c, 1 ≤ D t := fun t _ ↦
-    le_add_of_nonneg_right (mul_nonneg (hΛ'nn _) (sq_nonneg _))
+    le_add_of_nonneg_right (mul_nonneg (hP.deriv_nonneg _) (sq_nonneg _))
   have hinv : Tendsto (fun t ↦ (c - t)⁻¹) (𝓝[<] c) atTop := by
     simpa using TauCeti.tendsto_inv_pow_sub_nhdsLT (a := c) one_ne_zero
   have hyT : Tendsto y (𝓝[<] c) atTop := by
     simpa [hy_def, sub_eq_add_neg] using hinv.atTop_add (tendsto_const_nhds (x := -(c - l)⁻¹))
   have hy1 : ∀ᶠ t in 𝓝[<] c, 1 ≤ y t := hyT.eventually_ge_atTop 1
-  refine ⟨fun t ↦ t + Λ (y t), contDiffOn_id.add (hΛ.comp_contDiffOn
+  refine ⟨fun t ↦ t + Λ (y t), contDiffOn_id.add (hP.contDiff.comp_contDiffOn
     (((contDiffOn_const.sub contDiffOn_id).inv fun t ht ↦ sub_ne_zero.2 (ne_of_gt ht)).sub
       contDiffOn_const)), fun t ht ↦ ?_, fun t ht ↦ hderiv ht ▸ hD1 t ht,
     fun t ht ↦ hderiv ht ▸ zero_lt_one.trans_le (hD1 t ht), ?_, fun t ht ↦ ?_, ?_, ?_⟩
   · have : y t ≤ 0 := sub_nonpos.2 (inv_anti₀ (sub_pos.2 hlc) (by linarith))
-    simp [hΛ0 (mem_Iic.2 this)]
+    simp [hP.eqOn_zero (mem_Iic.2 this)]
   · refine MonotoneOn.congr ?_ hderiv.symm
     exact TauCeti.monotoneOn_of_hasDerivAt_nonneg (convex_Iio c) hD fun t ht ↦
       (hD t (interior_subset ht)).deriv ▸ hD'nn t (interior_subset ht)
@@ -110,12 +112,13 @@ theorem exists_contDiffOn_Iio_tendsto_atTop {l c : ℝ} (hlc : l < c) :
   · have hlow : Tendsto (fun t ↦ t + (y t + -1)) (𝓝[<] c) atTop :=
       (tendsto_id.mono_left nhdsWithin_le_nhds).add_atTop
         (hyT.atTop_add (tendsto_const_nhds (x := -1)))
-    exact tendsto_atTop_mono' _ (hy1.mono fun t ht ↦ by dsimp only; linarith [hΛge _ ht]) hlow
+    exact tendsto_atTop_mono' _
+      (hy1.mono fun t ht ↦ by dsimp only; linarith [hP.mul_sub_le ht]) hlow
   · refine tendsto_atTop_mono' _ ((hy1.and self_mem_nhdsWithin).mono fun t ⟨ht, htc⟩ ↦ ?_)
       ((tendsto_pow_atTop two_ne_zero).comp hinv)
     rw [hderiv htc]
     exact le_add_of_nonneg_of_le zero_le_one
-      (le_mul_of_one_le_left (sq_nonneg _) (hΛ'1 _ ht))
+      (le_mul_of_one_le_left (sq_nonneg _) (hP.le_deriv ht))
 
 /-! ### Reparametrizations that are the identity below a level -/
 
