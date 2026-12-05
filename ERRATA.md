@@ -160,6 +160,67 @@ Each entry has this form:
   `exists_isWeinsteinDomain_compl_zeroSet`.
 - **Issue:** #12634.
 
+### Giroux's Section C stops at the compact domain
+
+- **Where:** [Giroux2017], Section C (Theorem 17, Corollary 18, Lemma 19)
+  and the sentence after Theorem 2 that derives Theorem 1 from it and
+  [CieliebakEliashberg2012], for *Stein and Weinstein complements of
+  Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Error:** Section C opens with "Here we derive Theorem 1 from Theorem 2"
+  and ends with the proof of Lemma 19. What it proves is Corollary 18: on
+  the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex
+  structure $J$ and a $J$-convex Morse function $\varphi\colon F\to
+  \mathbb{R}_{\le 0}$ with $\partial F=\{\varphi=0\}$ regular and
+  $d\lambda=dd^J\varphi$. Theorem 1 asks for an *exhausting* function on
+  $V\setminus W\cong\operatorname{int}F$, and no step gets from one to the
+  other. The direct step fails:
+  - with $J$ kept on $\operatorname{int}F$, a proper $\phi$ bounded below
+    with $dd^J\phi=d\lambda$ would make $\phi-\varphi$ pluriharmonic and
+    tend to $+\infty$ at $\partial F$, so it would have an interior minimum
+    and be constant on a component, which is absurd;
+  - more generally, no plurisubharmonic exhaustion $\phi$ of
+    $\operatorname{int}F$ for this $J$ has finite Monge–Ampère mass. With
+    $\varphi\ge -m$ and $v=A(\varphi+m+1)$, the set $\{\phi<v\}$ is
+    relatively compact and contains $\{\phi<A\}$, and the comparison
+    principle of Bedford and Taylor (Acta Math. 149, 1982) gives
+    $\int_{\{\phi<v\}}(dd^J\phi)^n\ge
+    A^n\int_{\{\phi<v\}}(dd^J\varphi)^n$, which grows without bound with
+    $A$. Since $\int_{V\setminus W}\omega^n$ is finite, the complex
+    structure of Theorem 1 cannot be biholomorphic to the restriction of a
+    complex structure on a compact Stein domain to its interior.
+- **Unresolved:** the routes tried, and where each failed.
+  - *The interior of $F$ with the structure of Corollary 18*, or with the
+    pulled-back structure of row 20h of `design/stein-weinstein.md`: ruled
+    out by the two arguments above.
+  - *The Stein completion $(\hat F,J,\varphi)$ with $\phi=h\circ\varphi$.*
+    The Liouville field of $-d\phi\circ J$ is a positive multiple of that
+    of $-d\varphi\circ J$, so along each of its orbits the form is
+    $h'(\varphi)e^t\alpha$ in the collar coordinate $t$ of the complete
+    field. With $h'$ bounded below the volume is infinite. With $h'\to 0$,
+    strict convexity of $h\circ\varphi$ asks $-h''/h'$ to stay below the
+    inverse of the largest $|\nabla\varphi|^2$ on each level, properness
+    asks $\int h'=\infty$, and the end must match the collar of
+    $\operatorname{int}F$ (next point). Together these point to
+    $\varphi=e^{t+o(1)}$, with $\log\varphi$ asymptotically
+    plurisubharmonic and $d^J\log\varphi$ tending to a contact form: a
+    parabolic end. A translation-invariant end of that kind is integrable
+    only when the Reeb flow of the boundary preserves its CR structure,
+    which the normal circle bundle of a non-Kähler $W$ need not do, and no
+    other construction of such an end was found.
+  - *Matching the end.* Even with a finite-volume end, the Liouville
+    manifold obtained is the interior of a star-shaped domain
+    $\{s<S(x)\}$ in the symplectization of $\partial F$, while
+    $\operatorname{int}F$ is $\{s<\text{const}\}$. Such interiors need not
+    be symplectomorphic for equal volume (open ellipsoids and balls differ
+    in Gromov width), so Moser's argument on the open manifold needs $S$
+    constant, which the route above does not give.
+  - *Literature.* The parts of [CieliebakEliashberg2012] that Section C
+    cites (Theorem 13.5) and its chapters on Stein completions treat
+    complete Liouville fields; no published statement was found that gives
+    a Stein structure with a finite-volume form on the interior of a
+    Weinstein domain, or a parabolic end for a non-Sasakian boundary.
+- **Issue:** #14637.
+
 ### Sign of the canonical class term in the genus of the regular fibres
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
