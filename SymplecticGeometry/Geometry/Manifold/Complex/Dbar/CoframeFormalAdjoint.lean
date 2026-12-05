@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
@@ -168,6 +168,7 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
   refine setIntegral_congr_fun hmeas fun z hz ↦ ?_
   rw [complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p
     (image_mono inter_subset_left hz) u ((SmoothForm.isOfType_iff_forall.1 hf).2 _)]
+
 /-- The holomorphic divergence of the `j`-th vector field `X j = unitaryCoframeDualAt b p j` of
 the frame dual to the unitary coframe, read in the extended chart `φ` at `p`, for the density
 `κ` of the volume of `M` in the chart: at a point `z`, it is the Wirtinger derivative of
@@ -216,32 +217,200 @@ constant bounds `‖unitaryCoframeDualDiv b p j z‖` for all `j` and all `z` in
 theorem exists_norm_unitaryCoframeDualDiv_le :
     ∃ C, ∀ j, ∀ z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p,
       ‖unitaryCoframeDualDiv b p j z‖ ≤ C := by
-  have hsub : closure (unitaryCoframeDomain E p) ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
-    simpa only [extChartAt_source] using closure_unitaryCoframeDomain_subset_source p
-  have hK : IsCompact (extChartAt 𝓘(ℝ, E) p '' closure (unitaryCoframeDomain E p)) :=
-    (isCompact_closure_unitaryCoframeDomain p).image_of_continuousOn
-      ((continuousOn_extChartAt p).mono hsub)
-  have hKt : extChartAt 𝓘(ℝ, E) p '' closure (unitaryCoframeDomain E p) ⊆
-      (extChartAt 𝓘(ℝ, E) p).target := (extChartAt 𝓘(ℝ, E) p).mapsTo.mono_left hsub |>.image_subset
-  choose C hC using fun j ↦ hK.exists_bound_of_continuousOn
-    ((continuousOn_unitaryCoframeDualDiv b p j).mono hKt)
-  exact ⟨∑ j, max (C j) 0, fun j z hz ↦ (hC j z (image_mono subset_closure hz)).trans
-    ((le_max_left _ _).trans (Finset.single_le_sum (f := fun j ↦ max (C j) 0)
-      (fun _ _ ↦ le_max_right _ _) (Finset.mem_univ j)))⟩
+  choose C hC using fun j ↦ (isCompact_image_closure_unitaryCoframeDomain (E := E) p
+    ).exists_bound_of_continuousOn ((continuousOn_unitaryCoframeDualDiv b p j).mono
+      (image_closure_unitaryCoframeDomain_subset_target p))
+  obtain ⟨C', hC'⟩ := Finite.exists_le C
+  exact ⟨C', fun j z hz ↦ (hC j z (image_mono subset_closure hz)).trans (hC' j)⟩
+
+/-- A step of `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: for `u` smooth,
+the two readings in the chart of the weighted formal adjoint identity, written as integrals over
+`E` of functions cut off outside `D = φ '' (U ∩ Ω)`, are equal, and both integrands are
+integrable, since they are continuous on `D` and vanish off the compact set `φ '' tsupport f`. -/
+private theorem integral_indicator_conj_mul_dbarFormalAdjointFun_mul_exp_eq {Ω : Set M}
+    (hΩ : IsOpen Ω) {ψ : M → ℝ} (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω)
+    {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
+    (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
+    (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p ∩ Ω)
+    {u : M → ℂ} (hu : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ u) :
+    let φ := extChartAt 𝓘(ℝ, E) p
+    let D := φ '' (unitaryCoframeDomain E p ∩ Ω)
+    let κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
+    let F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner
+      (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1 ((unitaryCoframeCutoffForm b p j).val (φ.symm y))
+      (f.val (φ.symm y))
+    let e : E → ℂ := fun y ↦ (Real.exp (-ψ (φ.symm y)) : ℂ)
+    let A : E → ℂ := D.indicator fun z ↦ κ z • (conj (u (φ.symm z)) *
+      (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f (φ.symm z) *
+        e z)
+    let B : E → ℂ := D.indicator fun z ↦ κ z • ((∑ j, conj (conjWirtingerDeriv (u ∘ φ.symm) z
+      (unitaryCoframeDualAt b p j z)) * F j z) * e z)
+    Integrable A (Module.finBasis ℝ E).addHaar ∧ Integrable B (Module.finBasis ℝ E).addHaar ∧
+      ∫ y, A y ∂(Module.finBasis ℝ E).addHaar = ∫ y, B y ∂(Module.finBasis ℝ E).addHaar := by
+  intro φ D κ F e A B
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hDm : MeasurableSet D :=
+    (isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).measurableSet
+  have hDs := mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω
+  have hK := isCompact_image_extChartAt_tsupport_of_subset_unitaryCoframeDomain p
+    (hfU.trans inter_subset_left)
+  have hKD : φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ D := image_mono hfU
+  have hK0 {y : E} (hy : y ∈ D \ φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
+      φ.symm y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+    fun h ↦ hy.2 ⟨_, h, φ.right_inv (hDt hy.1)⟩
+  -- The factors `κ`, `e` and `φ.symm` are continuous on `D`.
+  have hsymm : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
+  have hκe : ContinuousOn (fun z ↦ (κ z : ℂ)) D :=
+    Complex.continuous_ofReal.comp_continuousOn ((contDiffOn_riemannianJacobian_extChartAt_symm
+      (m := ∞) (n := ∞) (Module.finBasis ℝ E) p (by simp)).continuousOn.mono hDt)
+  have he : ContinuousOn e D := Complex.continuous_ofReal.comp_continuousOn
+    (Real.continuous_exp.comp_continuousOn (hψ.continuousOn.comp hsymm fun _ hy ↦ (hDs hy).2).neg)
+  refine ⟨(integrable_indicator_iff hDm).2 (.of_forall_sdiff_eq_zero
+    (ContinuousOn.integrableOn_compact hK (ContinuousOn.mono ?_ hKD)) hDm fun y hy ↦ ?_),
+    (integrable_indicator_iff hDm).2 (.of_forall_sdiff_eq_zero
+    (ContinuousOn.integrableOn_compact hK (ContinuousOn.mono ?_ hKD)) hDm fun y hy ↦ ?_), ?_⟩
+  · simp only [Complex.real_smul]
+    exact hκe.mul ((((Complex.continuous_conj.comp hu.continuous).comp_continuousOn hsymm).mul
+      (((SmoothAlmostComplexStructure.ofComplexManifold E M).contMDiff_dbarFormalAdjointFun hΩ
+        hψ (hfU.trans inter_subset_right)).continuous.comp_continuousOn hsymm)).mul he)
+  · rw [SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ (hK0 hy), mul_zero,
+      zero_mul, smul_zero]
+  · simp only [Complex.real_smul]
+    refine hκe.mul ((continuousOn_finsetSum _ fun j _ ↦ ?_).mul he)
+    exact ((Complex.continuous_conj.comp_continuousOn
+      (((hu.contDiffOn_comp_extChartAt_symm p).of_le (by simp)
+        ).continuousOn_conjWirtingerDeriv_apply_of_isOpen (isOpen_extChartAt_target p)
+          (contDiffOn_unitaryCoframeDualAt b p j).continuousOn)).mono hDt).mul
+      ((((unitaryCoframeCutoffForm b p j).isSmoothForm.contMDiff_complexAlternatingFormInner
+        f.isSmoothForm).contDiffOn_comp_extChartAt_symm p).continuousOn.mono hDt)
+  · have h0 : f.val (φ.symm y) = 0 := image_eq_zero_of_notMem_tsupport (hK0 hy)
+    simp [F, h0]
+  · have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
+      ).setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ
+      (hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain p (hfU.trans inter_subset_left))
+      (hfU.trans inter_subset_right) hu.contMDiffOn
+    rw [setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt b p hΩ
+        (Module.finBasis ℝ E) ψ hf (hfU.trans inter_subset_left) u,
+      setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt p hΩ
+        (Module.finBasis ℝ E) ψ (hfU.trans inter_subset_left) u, ← integral_indicator hDm,
+      ← integral_indicator hDm] at h2
+    exact h2.symm
+
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
   [Fintype ι] in
-/-- For a smooth Riemannian metric, the coefficient `⟪ω j, f⟫` of a smooth complex `1`-form `f` on
-the `j`-th form `ω j = unitaryCoframeCutoffForm b p j` of the cut-off unitary coframe, read in the
-extended chart at `p`, is smooth on the chart target. -/
-theorem contDiffOn_complexAlternatingFormInner_unitaryCoframeCutoffForm_extChartAt_symm (j : ι)
-    (f : SmoothForm 𝓘(ℝ, E) M ℂ 1) :
-    ContDiffOn ℝ ∞ (fun y ↦ complexAlternatingFormInner
-      (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm y)) 1
-      ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm y))
-      (f.val ((extChartAt 𝓘(ℝ, E) p).symm y))) (extChartAt 𝓘(ℝ, E) p).target :=
-  contMDiffOn_iff_contDiffOn.1
-    (((unitaryCoframeCutoffForm b p j).isSmoothForm.contMDiff_complexAlternatingFormInner
-      f.isSmoothForm).comp_contMDiffOn (contMDiffOn_extChartAt_symm p))
+/-- A step of `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: the coefficient
+`Fⱼ` of a `1`-form `f` supported in `U ∩ Ω`, cut off outside `D = φ '' (U ∩ Ω)`, is smooth on
+`D` and has compact support inside `D`, namely inside `φ '' tsupport f`. -/
+private theorem contDiffOn_indicator_complexAlternatingFormInner {Ω : Set M}
+    {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
+    (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p ∩ Ω) (j : ι) :
+    let φ := extChartAt 𝓘(ℝ, E) p
+    let D := φ '' (unitaryCoframeDomain E p ∩ Ω)
+    let Fh : E → ℂ := D.indicator fun y ↦ complexAlternatingFormInner
+      (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1 ((unitaryCoframeCutoffForm b p j).val (φ.symm y))
+      (f.val (φ.symm y))
+    ContDiffOn ℝ ∞ Fh D ∧ HasCompactSupport Fh ∧ tsupport Fh ⊆ D := by
+  intro φ D Fh
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hK := isCompact_image_extChartAt_tsupport_of_subset_unitaryCoframeDomain p
+    (hfU.trans inter_subset_left)
+  have h0 (y : E) (hy : y ∉ φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) : Fh y = 0 := by
+    by_cases hyD : y ∈ D
+    · have h0 : f.val (φ.symm y) = 0 :=
+        image_eq_zero_of_notMem_tsupport fun h ↦ hy ⟨_, h, φ.right_inv (hDt hyD)⟩
+      simp only [Fh, indicator_of_mem hyD, h0, map_zero]
+    · exact indicator_of_notMem hyD _
+  have hts : tsupport Fh ⊆ φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
+    closure_minimal (Function.support_subset_iff'.2 h0) hK.isClosed
+  exact ⟨((((unitaryCoframeCutoffForm b p j).isSmoothForm.contMDiff_complexAlternatingFormInner
+      f.isSmoothForm).contDiffOn_comp_extChartAt_symm p).mono hDt).congr
+      fun _ hy ↦ indicator_of_mem hy _,
+    hK.of_isClosed_subset (isClosed_tsupport _) hts, hts.trans (image_mono hfU)⟩
+
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] in
+/-- A step of `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: pointwise, the
+integrand tested against `g₀ = u ∘ φ.symm` is the difference of the two readings of the
+weighted formal adjoint identity plus the sum over `j` of the two sides of the flat integration
+by parts along `X j` for the weight `Φ = ψ ∘ φ.symm - log κ`, whose exponential is `κ e^{-ψ}`. -/
+private theorem smul_dbarFormalAdjointFun_sub_sum_eq {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (f : SmoothForm 𝓘(ℝ, E) M ℂ 1) {g₀ : E → ℝ}
+    (hg₀D : tsupport g₀ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) {u : M → ℂ}
+    (hu : ∀ z ∈ (extChartAt 𝓘(ℝ, E) p).target, u ((extChartAt 𝓘(ℝ, E) p).symm z) = g₀ z)
+    (y : E) :
+    let φ := extChartAt 𝓘(ℝ, E) p
+    let D := φ '' (unitaryCoframeDomain E p ∩ Ω)
+    let κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
+    let X := unitaryCoframeDualAt b p
+    let F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner
+      (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1 ((unitaryCoframeCutoffForm b p j).val (φ.symm y))
+      (f.val (φ.symm y))
+    let ψ' : E → ℝ := fun y ↦ ψ (φ.symm y)
+    let Φ : E → ℝ := fun y ↦ ψ' y - Real.log (κ y)
+    let w : E → ℂ := fun y ↦ (g₀ y : ℂ)
+    let H : E → ℂ := fun y ↦
+      (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f (φ.symm y)
+    let e : E → ℂ := fun y ↦ (Real.exp (-ψ' y) : ℂ)
+    g₀ y • (κ y • ((H y - (-∑ j, (wirtingerDeriv (F j) y (X j y) -
+        wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) -
+        ∑ j, unitaryCoframeDualDiv b p j y * F j y)) * e y)) =
+      D.indicator (fun z ↦ κ z • (conj (u (φ.symm z)) * H z * e z)) y -
+        D.indicator (fun z ↦ κ z • ((∑ j, conj (conjWirtingerDeriv (u ∘ φ.symm) z (X j z)) *
+          F j z) * e z)) y +
+        ∑ j, ((wirtingerDeriv (D.indicator (F j)) y (X j y) -
+            wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y (X j y) * D.indicator (F j) y) * conj (w y) *
+              (Real.exp (-Φ y) : ℂ) +
+          D.indicator (F j) y * (conj (conjWirtingerDeriv w y (X j y)) +
+            LinearMap.trace ℂ E (wirtingerDeriv (X j) y) * conj (w y)) *
+              (Real.exp (-Φ y) : ℂ)) := by
+  intro φ D κ X F ψ' Φ w H e
+  by_cases hy : y ∉ D
+  · have hg : g₀ y = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hy (hg₀D h)
+    simp [hg, indicator_of_notMem hy, w]
+  rw [not_not] at hy
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
+  have hκ : 0 < κ y :=
+    riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm (hDt hy)).injective
+  -- Derivatives at `y` only see the data near `y`, where `u ∘ φ.symm = w` and `F j` is not cut.
+  have hn : D ∈ nhds y := hDo.mem_nhds hy
+  have huw : conjWirtingerDeriv (u ∘ φ.symm) y = conjWirtingerDeriv w y :=
+    Filter.EventuallyEq.conjWirtingerDeriv_eq (Filter.mem_of_superset hn fun z hz ↦ hu z (hDt hz))
+  have hFw (j : ι) : wirtingerDeriv (D.indicator (F j)) y = wirtingerDeriv (F j) y :=
+    Filter.EventuallyEq.wirtingerDeriv_eq (Filter.mem_of_superset hn fun _ hz ↦
+      indicator_of_mem hz _)
+  have hΦw : wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y = wirtingerDeriv (fun z ↦ (ψ' z : ℂ)) y -
+      wirtingerDeriv (fun z ↦ (Real.log (κ z) : ℂ)) y := by
+    have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1 (hψ.comp
+      ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hz ↦
+        (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2)
+    rw [show (fun z ↦ (Φ z : ℂ)) = fun z ↦ (ψ' z : ℂ) - (Real.log (κ z) : ℂ) from
+      funext fun z ↦ Complex.ofReal_sub _ _]
+    exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
+      (by simp)).differentiableAt hn) (((Complex.ofRealCLM.contDiff.comp_contDiffOn
+        (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
+          (Module.finBasis ℝ E) p (by simp))).differentiableOn (by simp)).differentiableAt
+        ((isOpen_extChartAt_target p).mem_nhds (hDt hy)))
+  have hexp : (Real.exp (-Φ y) : ℂ) = κ y * e y := by
+    rw [show -Φ y = Real.log (κ y) + -ψ' y by simp only [Φ]; ring, Real.exp_add,
+      Real.exp_log hκ, Complex.ofReal_mul]
+  have hu' : conj (u (φ.symm y)) = g₀ y := by rw [hu y (hDt hy), Complex.conj_ofReal]
+  have hterm (j : ι) : (wirtingerDeriv (D.indicator (F j)) y (X j y) -
+        wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y (X j y) * D.indicator (F j) y) * conj (w y) *
+          (Real.exp (-Φ y) : ℂ) +
+      D.indicator (F j) y * (conj (conjWirtingerDeriv w y (X j y)) +
+        LinearMap.trace ℂ E (wirtingerDeriv (X j) y) * conj (w y)) * (Real.exp (-Φ y) : ℂ) =
+      g₀ y * κ y * e y * (wirtingerDeriv (F j) y (X j y) -
+          wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) +
+        g₀ y * κ y * e y * (unitaryCoframeDualDiv b p j y * F j y) +
+        κ y * e y * (conj (conjWirtingerDeriv w y (X j y)) * F j y) := by
+    simp only [indicator_of_mem hy, hFw, hΦw, hexp, unitaryCoframeDualDiv_def, w,
+      Complex.conj_ofReal, sub_apply]
+    ring
+  rw [Finset.sum_congr rfl fun j _ ↦ hterm j]
+  simp only [indicator_of_mem hy, huw, hu', Complex.real_smul, Finset.sum_add_distrib,
+    ← Finset.mul_sum]
+  ring
+
 /-- The pointwise formula for `ϑ_ψ f` in the unitary coframe, tested against a real test
 function `g₀` supported in `D = φ '' (U ∩ Ω)` and weighted by `κ e^{-ψ}`: both readings in the
 chart of the weighted formal adjoint identity, for a function `u₀` with `u₀ ∘ φ.symm = g₀`, and
@@ -249,7 +418,6 @@ the flat integration by parts along each `X j` for the weight `ψ ∘ φ.symm - 
 private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} (hΩ : IsOpen Ω)
     {ψ : M → ℝ} (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
     (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
-    (hfc : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p ∩ Ω)
     {g₀ : E → ℝ} (hg₀ : ContDiff ℝ ∞ g₀) (hg₀c : HasCompactSupport g₀)
     (hg₀D : tsupport g₀ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
@@ -271,220 +439,68 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
               ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm y))
               (f.val ((extChartAt 𝓘(ℝ, E) p).symm y)))) *
         Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm y)))) ∂(Module.finBasis ℝ E).addHaar = 0 := by
-  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set φ := extChartAt 𝓘(ℝ, E) p
-  set U := unitaryCoframeDomain E p
-  set D := φ '' (U ∩ Ω)
+  set D := φ '' (unitaryCoframeDomain E p ∩ Ω)
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   set X := unitaryCoframeDualAt b p
   set F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1
     ((unitaryCoframeCutoffForm b p j).val (φ.symm y)) (f.val (φ.symm y))
-  set ψ' : E → ℝ := fun y ↦ ψ (φ.symm y)
-  set L : E → ℂ := fun y ↦ (Real.log (κ y) : ℂ)
-  set Φ : E → ℝ := fun y ↦ ψ' y - Real.log (κ y)
-  set Fh : ι → E → ℂ := fun j ↦ D.indicator (F j)
+  set Φ : E → ℝ := fun y ↦ ψ (φ.symm y) - Real.log (κ y)
   set w : E → ℂ := fun y ↦ (g₀ y : ℂ)
-  -- The chart image `D` of `U ∩ Ω`, and the smoothness of the data on it.
-  have hUs : U ⊆ φ.source := by
-    simpa only [U, φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
-  have hDt : D ⊆ φ.target := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact φ.map_source (hUs hx.1)
-  have hDo : IsOpen D :=
-    ((isOpen_unitaryCoframeDomain p).inter hΩ).image_extChartAt p (inter_subset_left.trans hUs)
-  have hDm : MeasurableSet D := hDo.measurableSet
-  have hDs {y : E} (hy : y ∈ D) : φ.symm y ∈ U ∩ Ω := by
-    obtain ⟨x, hx, rfl⟩ := hy
-    rwa [φ.left_inv (hUs hx.1)]
-  have hκ : ContDiffOn ℝ ∞ κ φ.target :=
-    contDiffOn_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E) p
-      (by simp)
-  have hκpos {y : E} (hy : y ∈ φ.target) : 0 < κ y :=
-    riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm hy).injective
-  have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) φ.target :=
-    contDiffOn_complexAlternatingFormInner_unitaryCoframeCutoffForm_extChartAt_symm b p j f
-  have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1
-    (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦ (hDs hy).2)
-  have hΦ : ContDiffOn ℝ ∞ Φ D :=
-    hψ'.sub ((hκ.mono hDt).log fun _ hy ↦ (hκpos (hDt hy)).ne')
-  have hX (j : ι) : ContDiffOn ℝ ∞ (X j) φ.target := contDiffOn_unitaryCoframeDualAt b p j
-  -- `Fh j` is `F j` cut off outside `D`; its support lies in the compact set `φ '' tsupport f`.
-  have hK : IsCompact (φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :=
-    hfc.isCompact.image_of_continuousOn ((continuousOn_extChartAt p).mono
-      (hfU.trans (inter_subset_left.trans hUs)))
-  have hKD : φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ D := image_mono hfU
-  have hFhD (j : ι) : EqOn (Fh j) (F j) D := fun _ hy ↦ indicator_of_mem hy _
-  have hFhK (j : ι) (y : E) (hy : y ∉ φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
-      Fh j y = 0 := by
-    by_cases hyD : y ∈ D
-    · rw [hFhD j hyD]
-      have h0 : f.val (φ.symm y) = 0 :=
-        image_eq_zero_of_notMem_tsupport fun h ↦ hy ⟨_, h, φ.right_inv (hDt hyD)⟩
-      simp only [F, h0, map_zero]
-    · exact indicator_of_notMem hyD _
-  have hFhts (j : ι) : tsupport (Fh j) ⊆ φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
-    closure_minimal (fun y hy ↦ by_contra fun h ↦ hy (hFhK j y h)) hK.isClosed
-  have hFh (j : ι) : ContDiffOn ℝ ∞ (Fh j) D := ((hFs j).mono hDt).congr (hFhD j)
-  -- A function `u₀` on `M` that reads `g₀` in the chart.
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
+  have hΦ : ContDiffOn ℝ 1 Φ D := (contMDiffOn_iff_contDiffOn.1 (hψ.comp
+    ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
+      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)).sub
+    ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
+      p (by simp)).mono hDt) |>.of_le (by simp)
+  have hX (j : ι) : ContDiffOn ℝ 1 (X j) D :=
+    ((contDiffOn_unitaryCoframeDualAt b p j).mono hDt).of_le (by simp)
   have hw : ContDiff ℝ ∞ w := Complex.ofRealCLM.contDiff.comp hg₀
-  have hwt : tsupport w ⊆ φ.target :=
-    (tsupport_comp_subset Complex.ofReal_zero g₀).trans (hg₀D.trans hDt)
+  -- A function `u₀` on `M` that reads `g₀` in the chart.
   obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
-    (I := 𝓘(ℝ, E)) (c := p) hw (hg₀c.comp_left Complex.ofReal_zero) hwt
-  -- The weighted formal adjoint identity for `u₀` and `f`, read in the chart.
-  have h2 := J.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ hfc
-    (hfU.trans inter_subset_right) hu₀.contMDiffOn
-  rw [setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt b p hΩ
-      (Module.finBasis ℝ E) ψ hf (hfU.trans inter_subset_left) u₀,
-    setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt p hΩ (Module.finBasis ℝ E) ψ
-      (hfU.trans inter_subset_left) u₀, ← integral_indicator hDm,
-    ← integral_indicator hDm] at h2
-  set H : E → ℂ := fun y ↦ J.dbarFormalAdjointFun ψ f (φ.symm y)
-  set e : E → ℂ := fun y ↦ (Real.exp (-ψ' y) : ℂ)
-  set A : E → ℂ := D.indicator fun z ↦ κ z • (conj (u₀ (φ.symm z)) * H z * e z)
-  set B : E → ℂ := D.indicator fun z ↦
-    κ z • ((∑ j, conj (conjWirtingerDeriv (u₀ ∘ φ.symm) z (X j z)) * F j z) * e z)
-  set C : ι → E → ℂ := fun j z ↦ (wirtingerDeriv (Fh j) z (X j z) -
-    wirtingerDeriv (fun y ↦ (Φ y : ℂ)) z (X j z) * Fh j z) * conj (w z) * (Real.exp (-Φ z) : ℂ)
-  set R : ι → E → ℂ := fun j z ↦ Fh j z * (conj (conjWirtingerDeriv w z (X j z)) +
+    (I := 𝓘(ℝ, E)) (c := p) hw (hg₀c.comp_left Complex.ofReal_zero)
+    ((tsupport_comp_subset Complex.ofReal_zero g₀).trans (hg₀D.trans hDt))
+  obtain ⟨hAi, hBi, hAB⟩ :=
+    integral_indicator_conj_mul_dbarFormalAdjointFun_mul_exp_eq b p hΩ hψ hf hfU hu₀
+  have hFh := contDiffOn_indicator_complexAlternatingFormInner b p hfU
+  set A : E → ℂ := D.indicator fun z ↦ κ z • (conj (u₀ (φ.symm z)) *
+    (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f (φ.symm z) *
+      (Real.exp (-ψ (φ.symm z)) : ℂ))
+  set B : E → ℂ := D.indicator fun z ↦ κ z • ((∑ j, conj (conjWirtingerDeriv (u₀ ∘ φ.symm) z
+    (X j z)) * F j z) * (Real.exp (-ψ (φ.symm z)) : ℂ))
+  -- The two sides of the flat integration by parts along `X j`, for the weight `Φ`.
+  set C : ι → E → ℂ := fun j z ↦ (wirtingerDeriv (D.indicator (F j)) z (X j z) -
+    wirtingerDeriv (fun y ↦ (Φ y : ℂ)) z (X j z) * D.indicator (F j) z) * conj (w z) *
+      (Real.exp (-Φ z) : ℂ)
+  set R : ι → E → ℂ := fun j z ↦ D.indicator (F j) z * (conj (conjWirtingerDeriv w z (X j z)) +
     LinearMap.trace ℂ E (wirtingerDeriv (X j) z) * conj (w z)) * (Real.exp (-Φ z) : ℂ)
-  -- The flat integration by parts along `X j`, for the weight `Φ = ψ' - log κ`.
+  have hCi (j : ι) : Integrable (C j) (Module.finBasis ℝ E).addHaar :=
+    integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn hDo hΦ (hX j).continuousOn
+      ((hFh j).1.of_le (by simp)) (hw.of_le (by simp)).contDiffOn (hFh j).2.1 (hFh j).2.2
+  have hRi (j : ι) : Integrable (R j) (Module.finBasis ℝ E).addHaar :=
+    integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn hDo hΦ.continuousOn
+      (hX j) (hFh j).1.continuousOn (hw.of_le (by simp)).contDiffOn (hFh j).2.1 (hFh j).2.2
   have hflat (j : ι) : ∫ z, C j z ∂(Module.finBasis ℝ E).addHaar =
       -∫ z, R j z ∂(Module.finBasis ℝ E).addHaar :=
-    integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn hDo
-      (hΦ.of_le (by simp)) (((hX j).mono hDt).of_le (by simp)) ((hFh j).of_le (by simp))
-      (hw.of_le (by simp)).contDiffOn
-      (HasCompactSupport.intro hK (hFhK j)) ((hFhts j).trans hKD)
-  -- Derivatives at points of `D` only see the data near them.
-  have hnD {y : E} (hy : y ∈ D) : D ∈ nhds y := hDo.mem_nhds hy
-  have hu₀w {y : E} (hy : y ∈ D) : conjWirtingerDeriv (u₀ ∘ φ.symm) y = conjWirtingerDeriv w y :=
-    Filter.EventuallyEq.conjWirtingerDeriv_eq (Filter.mem_of_superset (hnD hy)
-      fun z hz ↦ hu₀φ z (hDt hz))
-  have hFhw (j : ι) {y : E} (hy : y ∈ D) : wirtingerDeriv (Fh j) y = wirtingerDeriv (F j) y :=
-    Filter.EventuallyEq.wirtingerDeriv_eq (Filter.mem_of_superset (hnD hy) (hFhD j))
-  have hΦw {y : E} (hy : y ∈ D) : wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y =
-      wirtingerDeriv (fun z ↦ (ψ' z : ℂ)) y - wirtingerDeriv L y := by
-    have h : (fun z ↦ (Φ z : ℂ)) = (fun z ↦ (ψ' z : ℂ)) - L :=
-      funext fun z ↦ by simp only [Φ, L, Pi.sub_apply, Complex.ofReal_sub]
-    have d₁ : DifferentiableAt ℝ (fun z ↦ (ψ' z : ℂ)) y :=
-      ((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn (by simp)).differentiableAt
-        (hnD hy)
-    have d₂ : DifferentiableAt ℝ L y :=
-      ((Complex.ofRealCLM.contDiff.comp_contDiffOn
-        (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E) p
-          (by simp))).differentiableOn (by simp)).differentiableAt
-        ((isOpen_extChartAt_target p).mem_nhds (hDt hy))
-    rw [h]
-    exact wirtingerDeriv_sub d₁ d₂
-  have hexp {y : E} (hy : y ∈ D) : (Real.exp (-Φ y) : ℂ) = κ y * e y := by
-    have h : Real.exp (-Φ y) = κ y * Real.exp (-ψ' y) := by
-      rw [show -Φ y = Real.log (κ y) + -ψ' y by simp only [Φ]; ring, Real.exp_add,
-        Real.exp_log (hκpos (hDt hy))]
-    simp only [e, h, Complex.ofReal_mul]
-  have hg₀0 {y : E} (hy : y ∉ D) : g₀ y = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ hy (hg₀D h)
-  -- The integrand is `A - B + ∑ j, (C j + R j)`.
-  have hpt (y : E) : g₀ y • (κ y • ((H y - (-∑ j, (wirtingerDeriv (F j) y (X j y) -
-        wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) -
-        ∑ j, unitaryCoframeDualDiv b p j y * F j y)) * e y)) =
-      A y - B y + ∑ j, (C j y + R j y) := by
-    by_cases hy : y ∈ D
-    · have hsum : ∑ j, (C j y + R j y) =
-          (g₀ y * κ y * e y) * ∑ j, (wirtingerDeriv (F j) y (X j y) -
-            wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) +
-          (g₀ y * κ y * e y) * ∑ j, unitaryCoframeDualDiv b p j y * F j y +
-          κ y * e y * ∑ j, conj (conjWirtingerDeriv w y (X j y)) * F j y := by
-        rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
-          ← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        have hdiv : unitaryCoframeDualDiv b p j y = wirtingerDeriv L y (X j y) +
-            LinearMap.trace ℂ E (wirtingerDeriv (X j) y) := unitaryCoframeDualDiv_def b p j y
-        simp only [C, R, hFhD j hy, hFhw j hy, hΦw hy, hexp hy, hdiv, w, Complex.conj_ofReal,
-          sub_apply]
-        ring
-      rw [hsum]
-      have hu : conj (u₀ (φ.symm y)) = g₀ y := by
-        rw [hu₀φ y (hDt hy), Complex.conj_ofReal]
-      simp only [A, B, indicator_of_mem hy, hu₀w hy, hu, Complex.real_smul]
-      ring
-    · have hFh0 (j : ι) : Fh j y = 0 := indicator_of_notMem hy _
-      simp [A, B, C, R, hg₀0 hy, hFh0, indicator_of_notMem hy, w]
-  -- Integrability: each piece is continuous on `D` and vanishes off a compact subset of `D`.
-  have hI (P : E → ℂ) (hP : ContinuousOn P D) {K' : Set E} (hK' : IsCompact K') (hK'D : K' ⊆ D)
-      (h0 : ∀ y ∉ K', P y = 0) : Integrable P (Module.finBasis ℝ E).addHaar :=
-    (hP.continuous_of_tsupport_subset hDo ((closure_minimal
-      (Function.support_subset_iff'.2 h0) hK'.isClosed).trans hK'D)).integrable_of_hasCompactSupport
-      (HasCompactSupport.intro hK' h0)
-  have hsymmc : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
-  have hκc : ContinuousOn (fun y ↦ (κ y : ℂ)) D :=
-    Complex.continuous_ofReal.comp_continuousOn (hκ.continuousOn.mono hDt)
-  have hec : ContinuousOn e D :=
-    Complex.continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
-      hψ'.continuousOn.neg)
-  have hEc : ContinuousOn (fun y ↦ (Real.exp (-Φ y) : ℂ)) D :=
-    Complex.continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
-      hΦ.continuousOn.neg)
-  have hFc (j : ι) : ContinuousOn (F j) D := (hFs j).continuousOn.mono hDt
-  have hFhc (j : ι) : ContinuousOn (Fh j) D := (hFh j).continuousOn
-  have hwc : ContinuousOn (fun y ↦ conj (w y)) D :=
-    (Complex.continuous_conj.comp hw.continuous).continuousOn
-  have hdw (j : ι) : ContinuousOn (fun y ↦ conj (conjWirtingerDeriv w y (X j y))) D :=
-    Complex.continuous_conj.comp_continuousOn ((hw.of_le (by simp)).contDiffOn
-      |>.continuousOn_conjWirtingerDeriv_apply_of_isOpen hDo ((hX j).continuousOn.mono hDt))
-  have hAi : Integrable A (Module.finBasis ℝ E).addHaar := by
-    refine hI A ?_ hg₀c hg₀D fun y hy ↦ ?_
-    · refine ContinuousOn.congr (f := fun z ↦ κ z • (conj (u₀ (φ.symm z)) * H z * e z)) ?_
-        fun z hz ↦ indicator_of_mem hz _
-      simp only [Complex.real_smul]
-      exact hκc.mul (((Complex.continuous_conj.comp hu₀.continuous).comp_continuousOn
-        hsymmc).mul (((J.contMDiff_dbarFormalAdjointFun hΩ hψ
-          (hfU.trans inter_subset_right)).continuous.comp_continuousOn hsymmc)) |>.mul hec)
-    · by_cases hyD : y ∈ D
-      · have hu : u₀ (φ.symm y) = 0 := by
-          rw [hu₀φ y (hDt hyD)]
-          simp [w, image_eq_zero_of_notMem_tsupport hy]
-        simp [A, indicator_of_mem hyD, hu]
-      · exact indicator_of_notMem hyD _
-  have hBi : Integrable B (Module.finBasis ℝ E).addHaar := by
-    refine hI B ?_ hK hKD fun y hy ↦ ?_
-    · refine ContinuousOn.congr (f := fun z ↦
-        κ z • ((∑ j, conj (conjWirtingerDeriv w z (X j z)) * F j z) * e z)) ?_
-        fun z hz ↦ by simp only [B, indicator_of_mem hz, hu₀w hz]
-      simp only [Complex.real_smul]
-      exact hκc.mul ((continuousOn_finsetSum _ fun j _ ↦ (hdw j).mul (hFc j)).mul hec)
-    · by_cases hyD : y ∈ D
-      · have h0 (j : ι) : F j y = 0 := (hFhD j hyD).symm.trans (hFhK j y hy)
-        simp [B, indicator_of_mem hyD, h0]
-      · exact indicator_of_notMem hyD _
-  have hCi (j : ι) : Integrable (C j) (Module.finBasis ℝ E).addHaar := by
-    refine hI (C j) ?_ hK hKD fun y hy ↦ ?_
-    · exact (((((hFh j).of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo
-        ((hX j).continuousOn.mono hDt)).sub
-          ((((Complex.ofRealCLM.contDiff.comp_contDiffOn hΦ).of_le
-            (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo
-              ((hX j).continuousOn.mono hDt)).mul (hFhc j))).mul hwc).mul hEc
-    · have hy' : y ∉ tsupport (Fh j) := fun h ↦ hy (hFhts j h)
-      simp [C, hFhK j y hy, wirtingerDeriv_of_notMem_tsupport hy']
-  have hRi (j : ι) : Integrable (R j) (Module.finBasis ℝ E).addHaar := by
-    refine hI (R j) ?_ hK hKD fun y hy ↦ ?_
-    · exact ((hFhc j).mul ((hdw j).add (((((hX j).mono hDt).of_le
-        (by simp)).continuousOn_trace_wirtingerDeriv_of_isOpen hDo).mul hwc))).mul hEc
-    · simp [R, hFhK j y hy]
-  have hAB : ∫ y, A y ∂(Module.finBasis ℝ E).addHaar = ∫ y, B y ∂(Module.finBasis ℝ E).addHaar :=
-    h2.symm
+    integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn hDo hΦ (hX j)
+      ((hFh j).1.of_le (by simp)) (hw.of_le (by simp)).contDiffOn (hFh j).2.1 (hFh j).2.2
   have hCR : Integrable (fun y ↦ ∑ j, (C j y + R j y)) (Module.finBasis ℝ E).addHaar :=
     integrable_finsetSum _ fun j _ ↦ (hCi j).add (hRi j)
   calc _ = ∫ y, (A y - B y + ∑ j, (C j y + R j y)) ∂(Module.finBasis ℝ E).addHaar :=
-        integral_congr_ae (Filter.Eventually.of_forall hpt)
+        integral_congr_ae (Filter.Eventually.of_forall
+          (smul_dbarFormalAdjointFun_sub_sum_eq b p hΩ hψ f hg₀D hu₀φ))
     _ = 0 := by
       rw [integral_add (f := fun y ↦ A y - B y) (hAi.sub hBi) hCR, integral_sub hAi hBi, hAB,
         sub_self, zero_add,
         integral_finsetSum (f := fun j y ↦ C j y + R j y) _ fun j _ ↦ (hCi j).add (hRi j)]
-      refine Finset.sum_eq_zero fun j _ ↦ ?_
-      rw [integral_add (hCi j) (hRi j), hflat j, neg_add_cancel]
+      exact Finset.sum_eq_zero fun j _ ↦ by
+        rw [integral_add (hCi j) (hRi j), hflat j, neg_add_cancel]
+
 /-- **The weighted formal adjoint of `∂̄` in the unitary coframe of a holomorphic chart.** Let
 `Ω ⊆ M` be open, `ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form of type `(0,1)`
-with compact support contained in `U ∩ Ω`, where `U = unitaryCoframeDomain E p`. Write `φ` for
+with support contained in `U ∩ Ω`, where `U = unitaryCoframeDomain E p` (so that the support of
+`f` is compact). Write `φ` for
 the extended chart at `p`, `X j = unitaryCoframeDualAt b p j` for the frame dual to the unitary
 coframe and `Fⱼ = ⟪ω j, f⟫ ∘ φ.symm` for the coefficients of `f` in the cut-off unitary coframe
 `ω j = unitaryCoframeCutoffForm b p j`, read in the chart. Then at every point `z` of
@@ -498,7 +514,6 @@ conjugation. -/
 theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
     (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
     (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
-    (hfc : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p ∩ Ω) {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
@@ -518,8 +533,7 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
             (f.val ((extChartAt 𝓘(ℝ, E) p).symm z)) := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set φ := extChartAt 𝓘(ℝ, E) p
-  set U := unitaryCoframeDomain E p
-  set D := φ '' (U ∩ Ω)
+  set D := φ '' (unitaryCoframeDomain E p ∩ Ω)
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   set X := unitaryCoframeDualAt b p
   set F : ι → E → ℂ := fun j y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) (φ.symm y)) 1
@@ -530,25 +544,18 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
     wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) y (X j y) * F j y) -
       ∑ j, unitaryCoframeDualDiv b p j y * F j y
   set e : E → ℂ := fun y ↦ (Real.exp (-ψ' y) : ℂ)
-  have hUs : U ⊆ φ.source := by
-    simpa only [U, φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
-  have hDt : D ⊆ φ.target := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact φ.map_source (hUs hx.1)
-  have hDo : IsOpen D :=
-    ((isOpen_unitaryCoframeDomain p).inter hΩ).image_extChartAt p (inter_subset_left.trans hUs)
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
   have hDm : MeasurableSet D := hDo.measurableSet
-  have hDs {y : E} (hy : y ∈ D) : φ.symm y ∈ U ∩ Ω := by
-    obtain ⟨x, hx, rfl⟩ := hy
-    rwa [φ.left_inv (hUs hx.1)]
   have hsymmc : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
   have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1
-    (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦ (hDs hy).2)
+    (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
+      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)
   have hXc (j : ι) : ContinuousOn (X j) D :=
     (contDiffOn_unitaryCoframeDualAt b p j).continuousOn.mono hDt
   have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) D :=
-    (contDiffOn_complexAlternatingFormInner_unitaryCoframeCutoffForm_extChartAt_symm b p j f).mono
-      hDt
+    (((unitaryCoframeCutoffForm b p j).isSmoothForm.contMDiff_complexAlternatingFormInner
+      f.isSmoothForm).contDiffOn_comp_extChartAt_symm p).mono hDt
   -- `κ (H - G) e` is continuous on `D` and vanishes there against every test function.
   set Ψ : E → ℂ := fun y ↦ κ y • ((H y - G y) * e y)
   have hGc : ContinuousOn G D :=
@@ -569,7 +576,7 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
           hψ'.continuousOn.neg)))
   have h0 := hDo.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := (Module.finBasis ℝ E).addHaar)
     (hΨc.locallyIntegrableOn hDm) fun g hg hgc hgD ↦
-      integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero b p hΩ hψ hf hfc hfU hg hgc hgD
+      integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero b p hΩ hψ hf hfU hg hgc hgD
   have hΨz := Measure.eqOn_open_of_ae_eq ((ae_restrict_iff' hDm).2 h0) hDo hΨc
     continuousOn_const hz
   have hκz : (κ z : ℂ) ≠ 0 :=

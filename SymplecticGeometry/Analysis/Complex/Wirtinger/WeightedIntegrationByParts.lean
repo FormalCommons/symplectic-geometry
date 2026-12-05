@@ -47,6 +47,9 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   compact support of `u`. A smooth cutoff `χ` (Tau Ceti's `IsCompact.exists_contDiff_cutoff`),
   equal to `1` near `tsupport u` and supported in `D`, turns `φ`, `X`, `w` into `C¹` data on `V`
   (`ContDiffOn.contDiff_smul_of_tsupport_subset`) whose integrands agree with the old ones.
+  `SymplecticGeometry.integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn` and
+  `SymplecticGeometry.integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn`
+  say that its two integrands are integrable, for a measure finite on compact sets.
 * `wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul_sub_add`:
   the commutator of `δ` and `∂̄` along two vector fields `X`, `Y` differentiable at `z`,
   `δ_Y (∂̄_X w) - ∂̄_X (δ_Y w) = L(X, Y) w - δ_{V₁} w + ∂̄_{V₂} w` with `L = TauCeti.leviForm φ z`,
@@ -423,6 +426,50 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDif
     · simp [image_eq_zero_of_notMem_tsupport hz]
   rw [h₁, h₂]
   exact key
+
+omit [FiniteDimensional ℂ V] [μ.IsAddHaarMeasure] in
+/-- The left integrand of
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`,
+`δ_X u * conj w * e^{-φ}`, is integrable for a measure finite on compact sets, when `φ`, `u` and
+`w` are `C¹` and `X` continuous on an open set `D` containing the compact support of `u`. -/
+theorem integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn [IsFiniteMeasureOnCompacts μ]
+    {u w : V → ℂ} {φ : V → ℝ} {X : V → V} {D : Set V} (hD : IsOpen D)
+    (hφ : ContDiffOn ℝ 1 φ D) (hX : ContinuousOn X D) (hu : ContDiffOn ℝ 1 u D)
+    (hw : ContDiffOn ℝ 1 w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
+    Integrable (fun z ↦ (wirtingerDeriv u z (X z) -
+      wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) * conj (w z) *
+        (Real.exp (-φ z) : ℂ)) μ := by
+  refine (integrableOn_iff_integrable_of_support_subset fun z hz ↦ by_contra fun h ↦ hz ?_).1
+    (ContinuousOn.integrableOn_compact hcu ?_)
+  · simp [image_eq_zero_of_notMem_tsupport h, wirtingerDeriv_of_notMem_tsupport h]
+  · refine ContinuousOn.mono ?_ huD
+    exact (((hu.continuousOn_wirtingerDeriv_apply_of_isOpen hD hX).sub
+      (((ofRealCLM.contDiff.comp_contDiffOn hφ).continuousOn_wirtingerDeriv_apply_of_isOpen hD
+        hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw.continuousOn)).mul
+      (continuous_ofReal.comp_continuousOn
+        (Real.continuous_exp.comp_continuousOn hφ.continuousOn.neg))
+
+omit [FiniteDimensional ℂ V] [μ.IsAddHaarMeasure] in
+/-- The right integrand of
+`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`,
+`u * (conj (∂̄_X w) + div X * conj w) * e^{-φ}`, is integrable for a measure finite on compact
+sets, when `φ`, `X` and `w` are `C¹` and `u` continuous on an open set `D` containing the
+compact support of `u`. -/
+theorem integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn
+    [IsFiniteMeasureOnCompacts μ] {u w : V → ℂ} {φ : V → ℝ} {X : V → V} {D : Set V}
+    (hD : IsOpen D) (hφ : ContinuousOn φ D) (hX : ContDiffOn ℝ 1 X D) (hu : ContinuousOn u D)
+    (hw : ContDiffOn ℝ 1 w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
+    Integrable (fun z ↦ u z * (conj (conjWirtingerDeriv w z (X z)) +
+      LinearMap.trace ℂ V (wirtingerDeriv X z) * conj (w z)) * (Real.exp (-φ z) : ℂ)) μ := by
+  refine (integrableOn_iff_integrable_of_support_subset fun z hz ↦ by_contra fun h ↦ hz ?_).1
+    (ContinuousOn.integrableOn_compact hcu ?_)
+  · simp [image_eq_zero_of_notMem_tsupport h]
+  · refine ContinuousOn.mono ?_ huD
+    exact (hu.mul ((continuous_conj.comp_continuousOn
+      (hw.continuousOn_conjWirtingerDeriv_apply_of_isOpen hD hX.continuousOn)).add
+        ((hX.continuousOn_trace_wirtingerDeriv_of_isOpen hD).mul
+          (continuous_conj.comp_continuousOn hw.continuousOn)))).mul
+      (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn hφ.neg))
 
 
 /-- **The weighted pairing of two twisted derivatives along vector fields.** Let `φ` be a real

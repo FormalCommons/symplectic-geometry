@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # A unitary frame of `(0,1)`-forms on the source of a holomorphic chart
@@ -291,6 +292,30 @@ theorem mem_image_extChartAt_unitaryCoframeDomain_iff {y : E} :
     simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p),
     mem_inter_iff, mem_preimage]
 
+/-- The image of `unitaryCoframeDomain E p ∩ Ω` under the extended chart at `p` lies in the chart
+target. -/
+theorem image_extChartAt_unitaryCoframeDomain_inter_subset_target (Ω : Set M) :
+    extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω) ⊆ (extChartAt 𝓘(ℝ, E) p).target :=
+  ((extChartAt 𝓘(ℝ, E) p).mapsTo.mono_left (inter_subset_left.trans (by
+    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p))).image_subset
+
+/-- For `Ω` open, the image of `unitaryCoframeDomain E p ∩ Ω` under the extended chart at `p` is
+open. -/
+theorem isOpen_image_extChartAt_unitaryCoframeDomain_inter {Ω : Set M} (hΩ : IsOpen Ω) :
+    IsOpen (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
+  ((isOpen_unitaryCoframeDomain (E := E) p).inter hΩ).image_extChartAt p
+    (inter_subset_left.trans (by
+    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p))
+
+/-- The inverse of the extended chart at `p` maps the chart image of
+`unitaryCoframeDomain E p ∩ Ω` back into `unitaryCoframeDomain E p ∩ Ω`. -/
+theorem mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (Ω : Set M) :
+    MapsTo (extChartAt 𝓘(ℝ, E) p).symm (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω))
+      (unitaryCoframeDomain E p ∩ Ω) := by
+  rintro _ ⟨x, hx, rfl⟩
+  rwa [(extChartAt 𝓘(ℝ, E) p).left_inv (by
+    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p hx.1)]
+
 variable [T2Space M]
 
 /-- The closure of `unitaryCoframeDomain E p` is compact. -/
@@ -318,6 +343,21 @@ theorem isCompact_image_closure_unitaryCoframeDomain :
   (isCompact_closure_unitaryCoframeDomain p).image_of_continuousOn
     ((continuousOn_extChartAt p).mono (by
       simpa only [extChartAt_source] using closure_unitaryCoframeDomain_subset_source p))
+
+/-- A function whose support lies in `unitaryCoframeDomain E p` has compact support. -/
+theorem hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain {β : Type*} [Zero β]
+    {g : M → β} (hg : tsupport g ⊆ unitaryCoframeDomain E p) : HasCompactSupport g :=
+  (isCompact_closure_unitaryCoframeDomain p).of_isClosed_subset (isClosed_tsupport _)
+    (hg.trans subset_closure)
+
+/-- The image under the chart at `p` of the support of a function supported in
+`unitaryCoframeDomain E p` is compact. -/
+theorem isCompact_image_extChartAt_tsupport_of_subset_unitaryCoframeDomain {β : Type*} [Zero β]
+    {g : M → β} (hg : tsupport g ⊆ unitaryCoframeDomain E p) :
+    IsCompact (extChartAt 𝓘(ℝ, E) p '' tsupport g) :=
+  (hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain p hg).isCompact.image_of_continuousOn
+    ((continuousOn_extChartAt p).mono (hg.trans (by
+      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p)))
 
 /-- The cut-off function `unitaryCoframeCutoff E p` is `1` on a neighbourhood of each point of
 the closure of `unitaryCoframeDomain E p`. -/
