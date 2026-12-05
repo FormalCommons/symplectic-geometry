@@ -32,6 +32,8 @@ pseudoholomorphic from `i` to `J`.
 
 The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` at a point `a` where
 `∂_J f` (`delFunction`) vanishes, for a Riemannian metric on `M` that gives the operator norms.
+It names the rough `1`-form `∂bar_J f` whose value at each point is `dbarFunction`, seen as an
+alternating map of one vector (`dbarRoughForm`), and reads it in charts below.
 
 On a complex manifold `M`, with its own almost complex structure, it reads a bound on `∂bar f`
 by a function in an extended chart of `M`, for the norms of a continuous Riemannian metric.
@@ -58,7 +60,7 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
   counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
   the holomorphic map goes the other way.
-* `SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply`: on a complex
+* `SmoothAlmostComplexStructure.mpullback_dbarRoughForm_apply`: on a complex
   manifold, for `g : E' → M` holomorphic at `y` and `u` real differentiable at `g y`, the
   pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
   `conjWirtingerDeriv (u ∘ g) y v`: Tau Ceti's
@@ -141,6 +143,25 @@ theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
   rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
   exact ContinuousLinearMap.opNorm_nonneg _
 
+/-- The `1`-form `∂bar_J f`: at each point `x`, the value at `x` of
+`TauCeti.SmoothAlmostComplexStructure.dbarFunction`, viewed as an alternating map of one tangent
+vector. -/
+noncomputable def dbarRoughForm (J : SmoothAlmostComplexStructure I M) (f : M → F) :
+    RoughForm I M F 1 :=
+  fun x ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
+    (J.dbarFunction f x)
+
+theorem dbarRoughForm_def (J : SmoothAlmostComplexStructure I M) (f : M → F) :
+    J.dbarRoughForm f = fun x ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F
+      (0 : Fin 1) (J.dbarFunction f x) := (rfl)
+
+/-- The `1`-form `∂bar_J f` at `x`, evaluated on the one tangent vector `v 0`, is
+`∂bar_J f x (v 0)`. -/
+@[simp]
+theorem dbarRoughForm_apply (J : SmoothAlmostComplexStructure I M) (f : M → F) (x : M)
+    (v : Fin 1 → TangentSpace I x) : J.dbarRoughForm f x v = J.dbarFunction f x (v 0) := by
+  rw [dbarRoughForm_def, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+
 section ComplexManifold
 
 open scoped TauCeti.ComplexManifold
@@ -167,15 +188,13 @@ theorem dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt {h : M �
 space, and `u : M → F` real differentiable at `g y`. Then the pullback by `g` of the classical
 `∂bar u`, viewed as a `1`-form, evaluated at `y` on `v`, is the conjugate Wirtinger derivative of
 `u ∘ g` at `y` in the direction `v`. -/
-theorem mpullback_ofSubsingleton_dbarFunction_apply {g : E' → M} {y : E'}
+theorem mpullback_dbarRoughForm_apply {g : E' → M} {y : E'}
     (hg : MDifferentiableAt 𝓘(ℂ, E') 𝓘(ℂ, E) g y) {u : M → F}
     (hu : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) u (g y)) (v : E') :
-    mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) g
-        (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) F (0 : Fin 1)
-          ((ofComplexManifold E M).dbarFunction u p)) y ![v] =
+    mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) g ((ofComplexManifold E M).dbarRoughForm u) y ![v] =
       conjWirtingerDeriv (u ∘ g) y v := by
   rw [conjWirtingerDeriv_comp_apply_of_mdifferentiableAt hg hu, mpullback_apply,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+    dbarRoughForm_apply]
   simp
 
 /-- **`∂bar` read in an extended chart of a complex manifold.** Let `φ` be the extended chart at
@@ -207,13 +226,12 @@ theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : 
 a complex manifold `M`, `z` a point of its target and `u : M → F` any function. Then the pullback
 by `φ.symm` of `∂bar u`, viewed as a `1`-form, evaluated at `z` on `v`, is the conjugate
 Wirtinger derivative of `u ∘ φ.symm` at `z` in the direction `v`. -/
-theorem mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply (p : M) {z : E}
+theorem mpullbackWithin_extChartAt_symm_dbarRoughForm_apply (p : M) {z : E}
     (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) (u : M → F) (v : E) :
     mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E))
-        (fun q ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) q) F (0 : Fin 1)
-          ((ofComplexManifold E M).dbarFunction u q)) z ![v] =
+        ((ofComplexManifold E M).dbarRoughForm u) z ![v] =
       conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z v := by
-  rw [mpullbackWithin_apply, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
+  rw [mpullbackWithin_apply, dbarRoughForm_apply]
   -- `![v] 0` is `v` by definition; `Matrix.cons_val_zero` does not rewrite it, as the vector is
   -- typed through `TangentSpace`.
   exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hz u v
