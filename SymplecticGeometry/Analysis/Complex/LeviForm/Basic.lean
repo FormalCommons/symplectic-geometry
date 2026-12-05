@@ -28,7 +28,8 @@ part of the Levi diagonal moves with the vector: for a continuous real bilinear 
 function, by its second derivative (`TauCeti.abs_re_leviForm_apply_self_sub_apply_self_le`).
 Finally, for `f` of class `C²`, the Levi form on fixed vectors is a continuous function of the
 point (`ContDiff.continuous_leviForm_apply`), the global form of Tau Ceti's pointwise
-`ContinuousAt.leviForm_apply`.
+`ContinuousAt.leviForm_apply`, and so is the Levi form evaluated along two continuous vector
+fields (`ContDiff.continuous_leviForm_apply_of_continuous`).
 -/
 
 public section
@@ -110,6 +111,28 @@ theorem _root_.ContDiff.continuous_leviForm_apply (hf : ContDiff ℝ 2 f) (v w :
   continuous_iff_continuousAt.2 fun _ ↦
     ((hf.fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0) (by norm_num)).continuous
       |>.continuousAt.leviForm_apply v w
+
+/-- For `f` of class `C²` and continuous vector fields `X`, `Y`, the Levi form of `f` at `y`
+evaluated on `X y` and `Y y` is a continuous function of `y`. -/
+theorem _root_.ContDiff.continuous_leviForm_apply_of_continuous (hf : ContDiff ℝ 2 f)
+    {X Y : V → V} (hX : Continuous X) (hY : Continuous Y) :
+    Continuous fun y ↦ leviForm f y (X y) (Y y) := by
+  have h2 : Continuous (fderiv ℝ (fderiv ℝ f)) :=
+    ((hf.fderiv_right (m := 1) (by norm_num)).fderiv_right (m := 0) (by norm_num)).continuous
+  have hD {X' Y' : V → V} (hX' : Continuous X') (hY' : Continuous Y') :
+      Continuous fun y ↦ fderiv ℝ (fderiv ℝ f) y (X' y) (Y' y) :=
+    (h2.clm_apply hX').clm_apply hY'
+  have hIX : Continuous fun y ↦ Complex.I • X y := hX.const_smul _
+  have hIY : Continuous fun y ↦ Complex.I • Y y := hY.const_smul _
+  have hre : Continuous fun y ↦ (leviForm f y (X y) (Y y)).re := by
+    simp only [re_leviForm_apply]
+    exact ((hD hX hY).add (hD hIX hIY)).div_const _
+  have him : Continuous fun y ↦ (leviForm f y (X y) (Y y)).im := by
+    simp only [im_leviForm_apply]
+    exact ((hD hIX hY).sub (hD hX hIY)).div_const _
+  simpa only [Function.comp_def, Pi.add_def, Complex.re_add_im] using
+    (Complex.continuous_ofReal.comp hre).add
+      ((Complex.continuous_ofReal.comp him).mul_const Complex.I)
 
 end TauCeti
 
