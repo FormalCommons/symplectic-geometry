@@ -100,8 +100,12 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiffAt.conjWirtingerDeriv`: for `g` of class `C^(m+1)` at `x`, the map `y ↦ \bar∂g(y)`
   into the complex-antilinear operators is `C^m` at `x`, not only its values on a fixed vector.
   `ContDiffAt.wirtingerDeriv` is the same for `y ↦ ∂g(y)`.
-* `ContDiff.continuous_wirtingerDeriv`: for `g` of class `Cⁿ`, `n ≥ 1`, the map `y ↦ ∂g(y)` is
-  continuous, as Mathlib's `ContDiff.continuous_fderiv` is for `fderiv`; and
+* `ContDiff.continuous_conjWirtingerDeriv_apply_of_continuous`,
+  `ContDiff.continuous_wirtingerDeriv_apply_of_continuous`: for `g` of class `C¹` and a continuous
+  vector field `Z`, the maps `z ↦ \bar∂g(z) (Z z)` and `z ↦ ∂g(z) (Z z)` are continuous.
+* `ContDiff.continuous_wirtingerDeriv`, `ContDiff.continuous_conjWirtingerDeriv`: for `g` of
+  class `Cⁿ`, `n ≥ 1`, the maps `y ↦ ∂g(y)` and `y ↦ \bar∂g(y)` are continuous, as Mathlib's
+  `ContDiff.continuous_fderiv` is for `fderiv`; and
   `ContDiff.continuous_trace_wirtingerDeriv`: so is the holomorphic divergence
   `z ↦ tr (∂Z(z))` of a
   vector field `Z` of that class.
@@ -545,6 +549,22 @@ theorem _root_.ContDiff.wirtingerDeriv_apply_of_contDiff {Z : V → V} (hg : Con
   simp only [TauCeti.wirtingerDeriv_apply]
   exact ((h hZ).sub ((h (hZ.const_smul Complex.I)).const_smul Complex.I)).const_smul _
 
+/-- The conjugate Wirtinger derivative of a `C¹` map, evaluated along a continuous vector field
+`Z`, is continuous: Tau Ceti's `ContDiff.continuous_conjWirtingerDeriv_apply` along a field. -/
+@[fun_prop]
+theorem _root_.ContDiff.continuous_conjWirtingerDeriv_apply_of_continuous {Z : V → V}
+    (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
+    Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
+  (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (contDiff_zero.2 hZ)).continuous
+
+/-- The Wirtinger derivative of a `C¹` map, evaluated along a continuous vector field `Z`, is
+continuous: Tau Ceti's `ContDiff.continuous_wirtingerDeriv_apply` along a field. -/
+@[fun_prop]
+theorem _root_.ContDiff.continuous_wirtingerDeriv_apply_of_continuous {Z : V → V}
+    (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
+    Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
+  (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (contDiff_zero.2 hZ)).continuous
+
 end ContDiff
 
 section DerivConj
@@ -581,6 +601,13 @@ theorem _root_.ContDiff.continuous_wirtingerDeriv {n : WithTop ℕ∞} (hg : Con
     (hn : 1 ≤ n) : Continuous (TauCeti.wirtingerDeriv g) :=
   continuous_iff_continuousAt.2 fun _ ↦
     (hg.contDiffAt.wirtingerDeriv (m := 0) (by simpa using hn)).continuousAt
+
+/-- The conjugate Wirtinger derivative `y ↦ \bar∂g(y)` of a map of class `Cⁿ`, `n ≥ 1`, as a map
+into the complex-antilinear operators, is continuous. -/
+theorem _root_.ContDiff.continuous_conjWirtingerDeriv {n : WithTop ℕ∞} (hg : ContDiff ℝ n g)
+    (hn : 1 ≤ n) : Continuous (TauCeti.conjWirtingerDeriv g) :=
+  continuous_iff_continuousAt.2 fun _ ↦
+    (hg.contDiffAt.conjWirtingerDeriv (m := 0) (by simpa using hn)).continuousAt
 
 /-- The holomorphic divergence `z ↦ tr (∂Z(z))` of a vector field `Z` of class `Cⁿ`, `n ≥ 1`, on a
 complex normed space, the complex trace of its Wirtinger derivative, is continuous. -/

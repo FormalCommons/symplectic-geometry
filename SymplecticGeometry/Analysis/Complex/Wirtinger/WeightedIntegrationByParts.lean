@@ -75,8 +75,8 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
   by a family of vectors `b`, such as a basis, where every `Rⱼₖ` vanishes,
   `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
   with `ξ = ∑ⱼ fⱼ • b j`.
-* `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`: for `C²`
-  fields `X j`, as many as `finrank ℂ V`, that form a basis at each point of a compact set
+* `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`: for
+  `C²` fields `X j`, as many as `finrank ℂ V`, that form a basis at each point of a compact set
   `K`, one constant `C`, chosen before the weight and the functions, bounds `∑ⱼₖ rⱼₖ` at
   each `z ∈ K` by
   `C (∑ⱼ |fⱼ|) (∑ⱼ |fⱼ| + |∑ⱼ δⱼ fⱼ| + ∑ⱼₖ |∂̄ₖ fⱼ|)`. The coefficients `div X k`, `div V₁` and
@@ -222,22 +222,14 @@ theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u 
     (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hY : ContDiff ℝ 2 Y)
     (hu : ContDiff ℝ 1 u) (hw : ContDiff ℝ 1 w) :
     Continuous (weightedPairingRemainder φ X Y u w) := by
-  have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
-      Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
-    (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (contDiff_zero.2 hZ)).continuous
-  have hcc {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
-      Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
-    (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      (contDiff_zero.2 hZ)).continuous
   have hV₁ : ContDiff ℝ 1 fun y ↦ conjWirtingerDeriv Y y (X y) :=
     hY.conjWirtingerDeriv_apply_of_contDiff (by norm_num) hX
   have h₁ := hY.continuous_trace_wirtingerDeriv (by norm_num)
   have h₂ := hV₁.continuous_trace_wirtingerDeriv le_rfl
   have h₃ := hX.continuous_trace_wirtingerDeriv le_rfl
-  have h₅ := hcc hw (hX.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-    (contDiff_zero.2 hY.continuous)).continuous
-  have h₆ := hcc hu hV₁.continuous
-  have h₈ := hcw (ofRealCLM.contDiff.comp hφ) hY.continuous
+  have h₆ := hu.continuous_conjWirtingerDeriv_apply_of_continuous hV₁.continuous
+  have h₈ := (ofRealCLM.contDiff.comp hφ).continuous_wirtingerDeriv_apply_of_continuous
+    hY.continuous
   have hu' := hu.continuous
   have hw' := hw.continuous
   simp only [funext (weightedPairingRemainder_def φ X Y u w)]
@@ -422,25 +414,12 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
   have hA : ContDiff ℝ 1 A := hw.conjWirtingerDeriv_apply_of_contDiff (by norm_num) hX
   have hD : ContDiff ℝ 1 D := (hw.wirtingerDeriv_apply_of_contDiff (by norm_num) hY1).sub
     ((hψ.wirtingerDeriv_apply_of_contDiff (by norm_num) hY1).mul hw1)
-  have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
-    (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (hZ.of_le (by norm_num))).continuous
-  have hcc {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
-    (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      (hZ.of_le (by norm_num))).continuous
   have hdiv {Z : V → V} (hZ : ContDiff ℝ 1 Z) :
       Continuous fun z ↦ LinearMap.trace ℂ V (wirtingerDeriv Z z) :=
     hZ.continuous_trace_wirtingerDeriv le_rfl
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
   have hLc : Continuous L := hφ.continuous_leviForm_apply_of_continuous hX.continuous hY.continuous
-  have hT : Continuous T := (hcw hA hY1).sub ((hcw (hψ.of_le (by norm_num)) hY1).mul hA.continuous)
-  have hG : Continuous G :=
-    (hcw hw1 hV₁).sub ((hcw (hψ.of_le (by norm_num)) hV₁).mul hw1.continuous)
-  have hB : Continuous B := (hw.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-    (hX.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      (hY.of_le (by norm_num)))).continuous
-  have huV : Continuous fun z ↦ conjWirtingerDeriv u z (V₁ z) := hcc hu hV₁
+  have hψ1 : ContDiff ℝ 1 ψ := hψ.of_le (by norm_num)
   have hdV := hdiv hV₁
   have hDc := hD.continuous
   have hAc := hA.continuous
@@ -454,7 +433,6 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
       u z = 0 ∧ wirtingerDeriv u z v = 0 ∧ conjWirtingerDeriv u z v = 0 :=
     ⟨image_eq_zero_of_notMem_tsupport hz, by simp [wirtingerDeriv_of_notMem_tsupport hz],
       by simp [conjWirtingerDeriv_of_notMem_tsupport hz]⟩
-  have hψX : Continuous fun z ↦ wirtingerDeriv ψ z (X z) := hcw (hψ.of_le (by norm_num)) hX
   -- Integration by parts along `X` against `δ_Y w`, along `Y` against `∂̄_X w` and along `V₁`
   -- against `w`, each written as the vanishing of an integral `∫ P`.
   have hP {a b : V → ℂ} (ha : Integrable a μ) (hb : Integrable b μ)
@@ -500,7 +478,8 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
     simp [M, (h0 hz 0).1, (h0 hz (Y z)).2.2]
   have hR (z : V) : weightedPairingRemainder φ X Y u w z * (Real.exp (-φ z) : ℂ) = R z := by
     rw [weightedPairingRemainder_def]
-  have hRi : Integrable R μ := hI _ (by fun_prop) fun z hz ↦ by
+  have hRi : Integrable R μ :=
+    hI _ (((continuous_weightedPairingRemainder hφ1 hX hY hu hw1).mul hEc).congr hR) fun z hz ↦ by
     simp [R, (h0 hz 0).1, (h0 hz (V₁ z)).2.2]
   have hP₁i : Integrable P₁ μ := hI _ (by fun_prop) fun z hz ↦ by
     simp [P₁, (h0 hz (X z)).1, (h0 hz (X z)).2.1]
@@ -677,6 +656,14 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
 
 end IntegrationByParts
 
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
 section LowerOrder
 
 variable [FiniteDimensional ℂ V]
@@ -831,6 +818,6 @@ theorem exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent {ι
 
 end LowerOrder
 
-end TauCeti
+end SymplecticGeometry
 
 end

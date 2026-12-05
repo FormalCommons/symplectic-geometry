@@ -27,10 +27,11 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 ## Main results
 
-* `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent`: the
-  pointwise bound `TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`
-  of the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}`
-  and `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
+* `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependent`:
+  the pointwise bound
+  `SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent` of
+  the lower-order integrand, written with the pointwise `ℓ²` norms `|f| = (∑ⱼ |fⱼ|²)^{1/2}` and
+  `(∑ⱼₖ |∂̄ₖ fⱼ|²)^{1/2}`.
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`: there is
   `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
@@ -50,9 +51,11 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 
 public section
 
-open Complex ComplexConjugate MeasureTheory SymplecticGeometry
+open Complex ComplexConjugate MeasureTheory
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
@@ -61,7 +64,7 @@ section Pointwise
 variable [FiniteDimensional ℂ V]
 
 /-- **The pointwise bound for the lower-order terms, in `ℓ²` form.** In the setting of
-`TauCeti.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`, with
+`SymplecticGeometry.exists_norm_sum_sum_weightedPairingRemainder_le_of_linearIndependent`, with
 `rⱼₖ = SymplecticGeometry.weightedPairingRemainder φ (X j) (X k) (f j) (f k)`, there is `C ≥ 0`,
 depending only on `X` and `K`, such that for every weight `φ`, all functions `fⱼ` and every
 `z ∈ K`, `‖∑ⱼₖ rⱼₖ(z)‖ ≤ C |f(z)| (|f(z)| + ‖∑ⱼ δⱼ fⱼ z‖ + (∑ⱼₖ ‖∂̄ₖ fⱼ z‖²)^{1/2})`,
@@ -118,6 +121,14 @@ theorem exists_norm_sum_sum_weightedPairingRemainder_le_sqrt_of_linearIndependen
     _ = _ := by ring
 
 end Pointwise
+
+end SymplecticGeometry
+
+namespace TauCeti
+
+open SymplecticGeometry
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
 section Estimate
 
