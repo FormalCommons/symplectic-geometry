@@ -108,10 +108,10 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   everywhere for the Riemannian volume is almost everywhere in the charts
   (`TauCeti.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`, from Tau
   Ceti's `TauCeti.ae_riemannianVolume` and `TauCeti.Manifold.ae_iff_of_isAddHaarMeasure`).
-* `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: a function that is `C¹` on `Ω` satisfies the
-  weak equation with its classical `∂̄` (Tau Ceti's
-  `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), as a `1`-form
-  (`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`). In a chart, the pullback of this
+* `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: a function that is `C¹` on `Ω` satisfies the
+  weak equation with its classical `∂̄`, the `1`-form
+  `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`, whose value at a point is Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction` there. In a chart, the pullback of this
   `1`-form is the conjugate Wirtinger derivative of the reading, since the inverse chart is
   holomorphic (`mpullbackWithin_extChartAt_symm_dbarRoughForm_apply`, in the same
   namespace), and the weak equation is integration by parts
@@ -128,7 +128,7 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   `(0,1)` that vanishes off `tsupport g`
   (`TauCeti.SmoothAlmostComplexStructure.delBar_ofFunction_eq_zero_of_notMem_tsupport`), so it
   has a class `SymplecticGeometry.ComplexL2Form.ofSmoothForm` among the weighted `(0,1)`-forms;
-  the weak equation is `SymplecticGeometry.hasWeakDbarOn_dbarFunction`. The next two results
+  the weak equation is `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`. The next two results
   both build their classes this way.
 * `SymplecticGeometry.dense_domain_weakDbar`: for weights continuous on `Ω`, `weakDbar` is densely
   defined. The class of a smooth function `g` with compact support inside `Ω` lies in its domain
@@ -188,8 +188,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   same, as an equality of `1`-forms.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
-* `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: the weak `∂̄` of a `C¹` function is its
-  classical `∂̄`.
+* `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: the weak `∂̄` of a `C¹` function is its
+  classical `∂̄`, the `1`-form `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`.
 * `SymplecticGeometry.weakDbarOne_weakDbar`: `∂̄ ∂̄ = 0` for the weak operators.
 * `SymplecticGeometry.mem_graph_weakDbar_ofSmoothForm_delBar`: `weakDbar` sends the class of a
   smooth compactly supported function to the `ofSmoothForm` class of its classical `∂̄`.
@@ -1016,10 +1016,10 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 /-- **The weak `∂̄` of a `C¹` function is its classical `∂̄`.** On a complex manifold, a function
 `u : M → ℂ` that is `C¹` on an open set `Ω` satisfies the weak equation `∂̄u = f` on `Ω`, where
-`f` is the `1`-form whose value at `p` is the classical `∂̄u` at `p` (Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction` for the complex structure of `M`). Nothing is
-assumed about `u` off `Ω`, nor about its integrability on `Ω`. -/
-theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
+`f` is the `1`-form `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm u` for the complex
+structure of `M`, whose value at `p` is the classical `∂̄u` at `p`. Nothing is assumed about `u`
+off `Ω`, nor about its integrability on `Ω`. -/
+theorem hasWeakDbarOn_dbarRoughForm (hΩ : IsOpen Ω) {u : M → ℂ}
     (hu : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) 1 u Ω) :
     HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u) := by
   intro x v
@@ -1275,7 +1275,7 @@ theorem mem_graph_weakDbar_ofSmoothForm_delBar (hΩ : IsOpen Ω)
       ComplexL2Form.ofSmoothForm_mem_ofType _ _ _
         (SmoothForm.isOfType_zero_zero _ _).delBar⟩) ∈ (weakDbar E Ω ψ₁ ψ₂).graph := by
   refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 <|
-    (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
+    (hasWeakDbarOn_dbarRoughForm hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
       ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂).1 ?_)
   exact ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
     (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ

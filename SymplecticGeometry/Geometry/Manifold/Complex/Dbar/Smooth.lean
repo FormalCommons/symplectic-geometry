@@ -29,7 +29,7 @@ classical one, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`.
   (`TauCeti.SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair`), and each of the two
   terms is integrated by parts against the test function
   (`TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`). This follows the proof
-  of `SymplecticGeometry.hasWeakDbarOn_dbarFunction` for functions, which integrates by parts
+  of `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm` for functions, which integrates by parts
   once.
 * `SymplecticGeometry.mem_graph_weakDbarOne_ofSmoothForm_delBar`: for `Ω` open, a smooth form of
   type `(0,1)` with compact support of finite measure for the second weight, paired with the

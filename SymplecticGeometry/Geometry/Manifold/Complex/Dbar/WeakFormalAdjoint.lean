@@ -49,7 +49,7 @@ The proof first treats a form `f` whose support also lies in the source of a pre
   is `conj (ϑ_ψ f) e^{-ψ}` read in the chart and multiplied by the Riemannian Jacobian of
   `φ.symm`.
 * For a smooth `u` with compact support in the chart, both sides agree by the smooth identity and
-  `SymplecticGeometry.hasWeakDbarOn_dbarFunction`. Every real test function on `D` is such a `u`
+  `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`. Every real test function on `D` is such a `u`
   read in the chart (`TauCeti.Manifold.exists_contMDiff_comp_extChartAt_symm_eq`), so
   `Φ = Ψ` almost everywhere on `D` (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), and
   the identity follows for every `u`.
@@ -246,7 +246,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
     (tsupport_comp_subset ofReal_zero g₀).trans (hg₀D.trans inter_subset_left)
   obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
     (I := 𝓘(ℝ, E)) (c := x) (ofRealCLM.contDiff.comp hg₀) (hg₀c.comp_left ofReal_zero) hg₀t
-  have h1 := hkey u₀ _ (hasWeakDbarOn_dbarFunction hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
+  have h1 := hkey u₀ _ (hasWeakDbarOn_dbarRoughForm hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
   have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
     ).setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp hΩ hψ hf hfΩ'
       hu₀.contMDiffOn
