@@ -22,7 +22,11 @@ Ceti's `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`, whose a
 `IsCompact.exists_forall_le'` it follows.
 
 If a continuous `f` is at least `c` on the frontier of a set `W`, then `f = c` on the frontier of
-`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`).
+`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`). If a function `ρ` to a preorder is at least
+`c` on the frontier of a set `Ω`, then every point of `closure Ω` with `ρ ≤ b`, `b < c`, lies in
+`Ω` (`closure_inter_preimage_Iic_subset`); this needs no continuity. Its argument is the core of
+Tau Ceti's `TauCeti.exists_isCompact_inter_preimage_Ici_subset_subset`, without the proper metric
+space and the boundedness that lemma assumes.
 
 Let `f` be continuous on a locally compact regular space, with `{f ≤ c}` compact inside an open
 set `D`. Then every compact `K ⊆ D` lies, together with `{f < c}`, in an open set with compact
@@ -72,6 +76,13 @@ theorem frontier_inter_setOf_lt_subset {X α : Type*} [TopologicalSpace X] [Line
   obtain ⟨hx, hx'⟩ | ⟨-, hx'⟩ := frontier_inter_subset W {x | ρ x < c} hx
   · exact le_antisymm (closure_lt_subset_le hρ continuous_const hx') (h x hx)
   · exact frontier_lt_subset_eq hρ continuous_const hx'
+
+/-- If `c ≤ ρ` on the frontier of `Ω` and `b < c`, then the points of `closure Ω` where `ρ ≤ b`
+lie in `Ω`. -/
+theorem closure_inter_preimage_Iic_subset {X α : Type*} [TopologicalSpace X] [Preorder α]
+    {Ω : Set X} {ρ : X → α} {b c : α} (hbc : b < c) (hfr : ∀ x ∈ frontier Ω, c ≤ ρ x) :
+    closure Ω ∩ ρ ⁻¹' Iic b ⊆ Ω := fun x ⟨hxc, hxρ⟩ ↦ by_contra fun hxΩ ↦
+  (hbc.trans_le (hfr x ⟨hxc, fun hxi ↦ hxΩ (interior_subset hxi)⟩)).not_ge hxρ
 
 /-- Let `f : X → α` be a continuous map from a locally compact regular space to a linear order
 with the order-closed topology, with `{f ≤ c}` compact and contained in an open set `D`, and let

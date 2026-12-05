@@ -10,6 +10,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionWeight
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
+import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -32,7 +33,7 @@ supported forms are dense in the domain of the adjoint of `∂̄`.
 The cut-off is `η ν = θ (s - (R + ν))` on `Ω` and `0` off `Ω`, with
 `θ t = 1 - Real.smoothTransition t`, which is `1` for `t ≤ 0` and `0` for `t ≥ 1`. Its support
 lies in `closure Ω ∩ {ρ ≤ c - e^{-(R + ν + 1)}}` (`setOf_neg_log_sub_le_subset`), a closed set
-contained in `Ω` (`closure_inter_preimage_Iic_sub_subset`), so `η ν` is smooth by
+contained in `Ω` (`closure_inter_preimage_Iic_subset`), so `η ν` is smooth by
 `ContMDiffOn.contMDiff_indicator_of_isClosed`. On `Ω`,
 `‖d(θ ∘ (s - a))‖ ≤ |θ'| K e^{s}` by `exists_forall_norm_mvfderiv_comp_neg_log_sub_le`, and
 `θ'(s - a)` vanishes unless `a < s < a + 1`.
@@ -115,7 +116,8 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
     -- off `{s < a + 1}` the profile vanishes, so the support lies in a closed subset of `Ω`
     set L := closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-(a + 1)))
     have hLc : IsClosed L := hρΩ.preimage_isClosed_of_isClosed isClosed_closure isClosed_Iic
-    have hLΩ : L ⊆ Ω := closure_inter_preimage_Iic_sub_subset (Real.exp_pos _) hfr
+    have hLΩ : L ⊆ Ω := closure_inter_preimage_Iic_subset (sub_lt_self _ (Real.exp_pos _))
+      fun x hx ↦ (hfr x hx).ge
     have hsuppL : Ω ∩ Function.support (θ a ∘ s) ⊆ L := fun x ⟨hxΩ, hx⟩ ↦
       setOf_neg_log_sub_le_subset hρc (a + 1) ⟨hxΩ, not_lt.1 fun h ↦
         hx (by simp [θ, Real.smoothTransition.one_of_one_le
