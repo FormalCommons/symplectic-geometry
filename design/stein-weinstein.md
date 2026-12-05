@@ -15616,8 +15616,8 @@ hyperbolic.
 **The Lean form of attachment: route (b).** The converse never builds a
 new manifold. Cieliebak–Eliashberg's proof of Theorem 13.9 works inside
 the given Weinstein manifold, one elementary cobordism after another, and
-Giroux's Section C applies issue 21 to the complement, which is also
-given. So the attachment is stated in the setting of `Cobordism.lean`, as
+Giroux's Section C, in rows 27a–27d, applies the steps of issue 19
+inside the completion of the domain, which is also given. So the attachment is stated in the setting of `Cobordism.lean`, as
 regions of one boundaryless `M`. Route (a), a gluing by `GluedAlong`, is
 not taken. It would need a Weinstein structure carried across the glued
 region, a contact neighbourhood theorem for isotropic spheres and a
@@ -18430,9 +18430,10 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   domain `F`. *Giroux's Proposition 13* below gives the statements and
   the steps.
 - `Stein.lean` (issue 27): Section C: Cieliebak–Eliashberg's theorem
-  (issue 21), its version with the symplectic form fixed (Corollary 18,
-  through Moser's argument and *Moser isotopy*), and the rescaling of
-  Lemma 19, give the complex manifold `N`, the diffeomorphism onto the
+  and its version with the symplectic form fixed (Theorem 17 and
+  Corollary 18, on the compact domain by rows 27a–27d, through Moser's
+  argument and *Moser isotopy*; the rescaling of Lemma 19 is then by a
+  constant, and the boundary as a level is 27e), give the complex manifold `N`, the diffeomorphism onto the
   complement and the Stein function `φ`, with $\omega_\varphi$ the pullback
   of `ω` and no critical point near `Z`.
 - `Basic.lean` (issue 28): the milestone,
@@ -19768,6 +19769,240 @@ replacement $-\|s\|^2$ is not smooth on the compactification. The route
 above closes both, through 26a, 26c and the function of 26f; `ERRATA.md`
 records it.
 
+#### Giroux's Theorem 17, Corollary 18 and Lemma 19 on the compact domain (#14636)
+
+Source: [Giroux2017], Section C, Theorem 17 (the case of a domain of
+[CieliebakEliashberg2012], Theorem 13.5), Corollary 18 and Lemma 19,
+read in the arXiv version (arXiv:1803.05929). Giroux takes from Theorem 17 a complex
+structure and a path of Liouville forms on the domain whose fields stay
+gradient-like for one fixed function, ending at the form $d^c$ of a
+convex function of that function; Gray's theorem makes the kernels of
+the forms along the boundary agree, a positive function rescales them
+so that the forms agree there, Lemma 19 changes the Stein function so
+that its $d^c$ along the boundary is the rescaled one, and Moser's
+argument relative to the boundary ends the proof. The route here does
+not follow this: the library's step across one critical level (row 19)
+already keeps the field and the function fixed, and multiplies the
+form by a constant, above a level below the top of the domain, which
+removes Gray's theorem and the boundary from Moser's argument.
+
+*From rows 18–21 to a sublevel.* Row 21 is not used: its homotopy is
+an infinite one (row 20), with the completeness repair of row 20e, and
+its conclusion locates no sublevel. The domain `W` has finitely many
+critical points (`IsWeinsteinDomain.finite_criticalPoints`), all in its
+interior, and so does the Weinstein structure of its completion
+(`IsWeinsteinDomain.exists_isWeinsteinStructure_completion`, row 6),
+whose function is `c + ε (eˢ - 1)` on the end and has no critical
+point on `{F ≥ c}`. So the route needs only finitely many steps of
+row 19, for a Weinstein structure all of whose critical points lie
+below a level `c`, and it is stated in that generality, on a
+boundaryless `M` over `𝓘(ℝ, E)`, `E` a finite-dimensional complex
+normed space, as rows 19 and 20 are. Used as they are stated:
+row 18g (`exists_isWeinsteinHomotopy_isMorse`, with `U = f ⁻¹' Iio c'`
+for a `c' < c` above every critical value), row 19
+(`exists_isWeinsteinHomotopy_isSteinStructureOn_sublevel` and the
+corollary of *The barriers*), the gluing
+`IsWeinsteinHomotopy.exists_fin_of_isRegularValue` and
+`.trans_of_isRegularValue` (row 7), `isSteinStructureOn_bot` (row 20g),
+and from row 20h only its end, the built
+`IsWeinsteinStructure.isSteinStructureOn_top_endFunction` and
+`isWeinsteinStructure_endFunction` (`Stein/End.lean`), not the
+homotopy. Rows 20b–20f and 21 are not used, nor row 20h's homotopy:
+with finitely many steps no field can lose completeness, and the
+function of the end is never joined back to `f`. Row 20b is used
+through a variant that keeps the function fixed off an open set
+holding the critical points (27a below): as stated, it moves the
+function by less than `ε` everywhere, also near the top level, which
+the steps below must keep.
+
+*The steps (27b).* As in *The induction over sublevels*, with its
+*Levels fixed in advance*, *The steps* and *Barriers*, cut at `N`:
+row 18g with `U = f ⁻¹' Iio c'`, then 27a with the same `U`, give `f₀`
+Morse with distinct critical values, equal to `f`, with `X` and `ω`,
+on `{f ≥ c'}`; its critical points `p 1, …, p N`, by value, lie in
+`{f < c'}`. Step `k` applies row 19 at `p k`, with `b` a regular value
+in the gap after `f₀ (p k)` for `k < N` and `b = c` for `k = N`; `c` is
+a regular value of the function of every step, since `f₀ = f` near
+`{f = c}` and the steps do not move it. For `k = 1` the Stein open set
+is `⊥`. After step `N` no level needs to slide. Facts 1–5 of that
+subsection hold as they are; with `c₁ = max c' c''_N < c`, every
+structure of the glued homotopy is, on `{f ≥ c₁}`, a positive multiple
+`κ t • ω` of `ω` with the field `X` and the function `f`. The factor
+`κ t` is a product of the factors `exp (C t)` of the steps, read
+through the reparametrizations of the gluing; it is smooth in `t`, as
+the value of the smooth family of forms at a point of `{f > c₁}` and
+two vectors on which `ω` does not vanish, divided by the value of `ω`
+there. Where no such point exists (`{f > c₁}` empty, or `E` trivial)
+take `κ = 1`; the statement then holds for any `κ`.
+
+```lean
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
+    [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
+    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
+      (κ : unitInterval → ℝ) (c₁ : ℝ),
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₁ < c ∧
+      ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
+      (∀ t x, c₁ ≤ f x →
+        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      ∃ (l : ℝ) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O : Opens M),
+        l < c₁ ∧ ft 1 ⁻¹' Iio l ⊆ O ∧
+        criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l ∧
+        IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O
+```
+
+The last line is fact (a) of *The comparison inside the handle* for
+step `N`: a level `l` just above `d 1` whose open sublevel lies in the
+Stein open set and holds every critical point; `l < c₁` since
+`d 1 ≤ m < c''_N`. `N = 0` only for an empty `M`, since a proper function bounded below
+has a minimum, which is a critical point; then the constant homotopy
+and `O = ⊤` do.
+
+*The form fixed (27c): Theorem 17 and Moser's argument.* Put
+`σ t = (κ t)⁻¹ • ωt t` and `β t = (κ t)⁻¹ • ι_{Xt t} (ωt t) - ι_X ω`.
+Every `σ t` is symplectic, `σ 0 = ω`, and `dβ t = σ t - ω` by
+`IsWeinsteinStructure.mextDeriv_interior` for both structures. On
+`{f ≥ c₁}`, `β t = 0`, since there `Xt t = X` and `ωt t = κ t • ω`.
+The family `β` is smooth by `IsSmoothFamily.interiorₗ`
+(`DifferentialForm/SmoothFamily/Basic.lean`) and the smoothness of `κ`.
+So `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_isSmoothFamily`
+(`Moser/Stability.lean`), with the compact `K = f ⁻¹' Iic c₁` (`f` is
+proper), gives a diffeotopy `Φ`, the identity off `K`, with
+`Φ_t^* σ t = ω`. No boundary condition enters: the forms agree, with
+their primitives, on all of `{f ≥ c₁}`, which holds the boundary of
+the domain and the end of the completion. For the end of the
+structure, `isSteinStructureOn_top_endFunction` with the `l` above
+as the level where the reparametrization `κ` of the time change blows
+up, and `κ` the identity below a level under `l` and above the
+critical values, gives `J'` with
+`IsSteinStructureOn J' (ωt 1) (Xt 1) g ⊤`, `g` the end function, a
+proper Weinstein function for `(ωt 1, Xt 1)`
+(`isWeinsteinStructure_endFunction`) with the critical points of
+`ft 1` (`criticalPoints_endFunction`). Pulling back along `Φ 1`
+(`IsSteinStructureOn.pullback`, `IsWeinsteinStructure.pullback`) and
+dividing the form and the function by the constant `κ 1` gives the Stein structure
+of `(κ 1)⁻¹ • (g ∘ Φ 1)` with the form `Φ_1^* σ 1 = ω`.
+
+*Lemma 19 at a constant.* The boundary factor is the constant `κ 1`:
+the form of a Stein function `a φ`, `a > 0`, is `a • ω_φ`, with the
+same Liouville field, for every `a > 0`, below one too. This is
+`IsSteinStructureOn.rescale_comp` (row 20g) for `κ = fun s ↦ a * s`,
+at the constant `a` (`rescaledForm_smul` and `rescaledForm_one` give
+`a • σ` for a Liouville field of a closed `σ`, and `rescaledField`
+at a constant is `X`, by the computation of `rescaledField_one`); on the Weinstein side it is
+`IsWeinsteinStructure.rescale` at the constant `a` with
+`IsWeinsteinStructure.comp` for `fun s ↦ a * s`. 27c uses these as
+they are and adds no lemma for the constant case unless it needs it
+twice. The
+non-constant `w` of Giroux's Lemma 19 is not needed for this
+statement.
+
+```lean
+theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset
+    [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
+    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
+    ∃ (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
+      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
+      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
+      (∀ x, c₁ ≤ f x → X' x = X x) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁
+```
+
+The form is `ω` itself, on all of `M`; the field is `X` on
+`{f ≥ c₁}`, since `Φ 1` is the identity on the open set off `K`; the
+critical points are those of `ft 1` moved by `(Φ 1)⁻¹`, which maps `K`
+onto itself. `φ` is not `f` near `{f = c}`: the end function changes
+it above `l`. They need not be nondegenerate: row 19 promises only
+that no critical point is created, so the statement claims none.
+
+*The domain (27d).* For `hW : IsWeinsteinDomain σW Y f c` on `W` over
+`𝓡∂ (n + 1)`, the completion is over `𝓡 (n + 1)`; for a complex `E`
+with `finrank ℝ E = n + 1`, it is remodelled on `E` by a real linear
+equivalence of the model spaces, with Tau Ceti's
+`Homeomorph.chartedSpaceComp` (of the diffeomorphism as a homeomorphism),
+`Diffeomorph.isManifold_chartedSpaceComp`
+and `Diffeomorph.chartedSpaceCompDiffeomorph`
+(`Geometry/Manifold/ModelTransport/Diffeomorph.lean`), which keep the
+smooth maps. 27c on the remodelled completion, with `F` and the level
+`c`, and the complex manifold of the integrable structure (row 19f1),
+as in row 21, give, in `Weinstein/Stein/Domain.lean`, with `ω_φ` the
+form of `IsSteinFunction.isWeinsteinStructure`:
+
+```lean
+theorem IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq
+    (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (ι : W → N)
+      (hι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ ι) (φ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯),
+      Injective ι ∧ IsSteinFunction E φ ∧
+      IsWeinsteinStructure ω_φ (dCLiouvilleField φ) φ ∧
+      SmoothForm.mpullback ι hι ω_φ = σW ∧
+      (∀ᶠ p in 𝓝ˢ ((𝓡∂ (n + 1)).boundary W),
+        mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) ι p (Y p) = dCLiouvilleField φ (ι p)) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ ι '' (𝓡∂ (n + 1)).interior W
+```
+
+`ι` is `toCompletion` read in `N`; the pullback of the completion's
+form is `σW` (`mpullback_toCompletion_completionForm`), and its field
+is `Y` on `W` (`mfderiv_toCompletion_apply`); `F ≥ c₁` near `∂W`, as
+`F = c` there. In odd real dimension no such `E` exists and the
+statement is vacuous. `ω_φ` and the field of `φ` are equal to `σW` and
+`Y` on `W`, so the Liouville forms agree near `∂W`: the pullback of
+$d^c\varphi$ is $\iota_Y\sigma_W$ there, and on all of `W` the two
+forms differ by an exact form. `φ` is proper on `N`, so `N` is a Stein
+manifold of finite type in which `W` sits with its form; `∂W` is
+transverse to the Liouville field of `φ`, but it is not a level of
+`φ`.
+
+*The boundary as a level (27e, design).* Giroux's Corollary 18 also
+makes `∂W` the regular top level of the Stein function. Here this
+fails for the `J` above: a hypersurface transverse to the Liouville
+field of a Stein structure need not be `J`-convex (in `ℂ²` with
+`|z|²`, a star-shaped hypersurface need not be pseudoconvex), and a
+regular level of a strictly plurisubharmonic function is. Giroux gets
+it from Theorem 17, whose path keeps one function gradient-like, so
+that its boundary level stays one of the end function. In the library
+it needs one of: a form of row 19 whose marked level `m` is prescribed
+and near which the field and the form stay those of the input (the
+choice of `m` in step 1 of *The comparison inside the handle* is free
+in `(f p, b)`, but the collar of row 19l3 lies above it); or the
+domain `{φ ≤ v}` for a level in the end, compared with `W` along the
+flow of `Y`, Lemma 19 with a non-constant `w`, and Moser's argument
+relative to the boundary with primitives equal at the points of `∂W`.
+For the second, the proof of Lemma 19 as printed has two slips that a
+building issue corrects: the comparison function is
+`φ₃ = a φ₁ + b` with `b < 0`, so the bound must be
+`a < -b / δ` (the printed `a < b / δ` has no positive solution), and
+the function to smooth is `max φ₂ φ₃`, not `max φ₁ φ₂`; the design
+issue checks the rest. Whether row 27 needs this at all is for the
+design of the open complement (#14637) to say: 27d already gives the
+form on all of `W`, the field near `∂W`, and a proper Stein function
+around it.
+
+*Steps.*
+
+- 27a, `Handle/Homotopy/CriticalValue.lean` (refactor of row 20b):
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`
+  takes an open `U ⊇ criticalPoints 𝓘(ℝ, E) f` and adds
+  `∀ t, ∀ x ∉ U, F t x = f x`; its proof passes `U` to
+  `exists_isOpen_pairwise_disjoint_window`, as row 18g does, and
+  row 20 takes `U = univ`. 80 lines.
+- 27b, `Weinstein/Stein/FiniteType.lean`: the first statement above.
+  400 lines.
+- 27c, `Weinstein/Stein/FiniteType.lean`: the second statement above.
+  300 lines.
+- 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
+  completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
+  300 lines.
+- 27e, this file: the design of the boundary as a regular level, if
+  #14637 finds that row 27 needs it.
+
+27b builds on 27a and row 19, 27c on 27b, 27d on 27c. Row 27 builds on
+27d.
+
 ## What the part uses
 
 - *Liouville structures* (merged): `IsStrongFilling`, `fillingContactForm`,
@@ -20014,7 +20249,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 300 |
 | 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
 | 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
-| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26 | 450 |
+| 27a | Refactor: distinct critical values, fixed off an open set holding the critical points | `Handle/Homotopy/CriticalValue.lean` | — | 80 |
+| 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
+| 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
+| 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
+| 27e | Design: the boundary of the domain as a regular level (Corollary 18, Lemma 19) | this file | 27d | — |
+| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26, 27d | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
 
