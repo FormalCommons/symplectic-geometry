@@ -134,16 +134,22 @@ theorem IsProperMap.of_le [CompactlyCoherentSpace α] {f g : X → α} (hf : IsP
   exact (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (hK.isClosed.preimage hg)
     fun x hx ↦ (hfg x).trans (hb hx)
 
+omit [OrderTopology α] in
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
-below, stays proper after composition with a continuous `h` that tends to infinity at infinity:
-`h ∘ f` is proper. No monotonicity of `h` is needed. -/
-theorem IsProperMap.comp_of_tendsto_atTop [CompactlyCoherentSpace α] [NoMaxOrder α] {f : X → α}
-    {h : α → α} (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
+below, stays proper after composition with a continuous `h` into a linear order that tends to
+infinity at infinity: `h ∘ f` is proper. No monotonicity of `h` is needed. -/
+theorem IsProperMap.comp_of_tendsto_atTop {β : Type*} [TopologicalSpace β] [LinearOrder β]
+    [OrderClosedTopology β] [NoMaxOrder β] [CompactlyCoherentSpace β] {f : X → α} {h : α → β}
+    (hf : IsProperMap f) (hbdd : BddBelow (range f)) (hh : Continuous h)
     (hht : Filter.Tendsto h Filter.atTop Filter.atTop) : IsProperMap (h ∘ f) := by
   refine isProperMap_iff_isCompact_preimage.2 ⟨hh.comp hf.continuous, fun K hK ↦ ?_⟩
+  rcases isEmpty_or_nonempty α with hα | hα
+  · -- Then `X` is empty too, and so is every preimage.
+    have : IsEmpty X := ⟨fun x ↦ hα.false (f x)⟩
+    exact Set.Finite.isCompact (Set.toFinite _)
   rcases K.eq_empty_or_nonempty with rfl | ⟨k, -⟩
   · simp
-  have : Nonempty α := ⟨k⟩
+  have : Nonempty β := ⟨k⟩
   obtain ⟨b, hb⟩ := hK.bddAbove
   -- `h > b` from some `y₀` on, so `h ∘ f` lands in `K ⊆ Iic b` only where `f < y₀`.
   obtain ⟨y₀, hy₀⟩ := Filter.eventually_atTop.1 (hht.eventually_gt_atTop b)
