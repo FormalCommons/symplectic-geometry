@@ -148,7 +148,7 @@ theorem exists_verticalField_mvfderiv_lt_zero
       (fun q ↦ (⟨q, V p q⟩ : TangentBundle (𝓘(ℝ).prod I) (ℝ × M))) :=
     TauCeti.contMDiff_verticalField ((hYs p).comp contMDiff_snd)
   have hcont (p : L) : Continuous fun q ↦ mvfderiv (𝓘(ℝ).prod I) G q (V p q) :=
-    ((hG.contMDiff_mvfderiv_apply (by simp)).comp (hVs p)).continuous
+    (hG.mvfderiv (hVs p) (by simp)).continuous
   -- Near each point `p` of `L`, inside `O`, `G` decreases along `V p`.
   set U : L → Set (ℝ × M) := fun p ↦ O ∩ {q | mvfderiv (𝓘(ℝ).prod I) G q (V p q) < 0}
   have hUo (p : L) : IsOpen (U p) := hO.inter (isOpen_lt (hcont p) continuous_const)

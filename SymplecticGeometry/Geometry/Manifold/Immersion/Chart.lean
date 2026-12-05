@@ -20,9 +20,11 @@ differentiating this identity gives `dψ ∘ df = L (·, 0) ∘ dφ` at every po
 The slice point `f (φ⁻¹ s)` over a coordinate `s` of `φ` is a `C^n` function of `s` on the target
 of `φ`.
 
-The *tangential coordinate* `p ↦ (L⁻¹ (ψ p)).1` and the *normal map* `u ↦ (L⁻¹ (dψ_p u)).2` at a
-point `p` of `N` read the slice chart `ψ` in the splitting `E × F`. Along `f`, the first is the
-domain chart and, for `n ≠ 0`, the kernel of the second is the range of `df`.
+The *tangential coordinate* `p ↦ (L⁻¹ (ψ p)).1`, the *normal coordinate* `p ↦ (L⁻¹ (ψ p)).2`
+and the *normal map* `u ↦ (L⁻¹ (dψ_p u)).2` at a point `p` of `N` read the slice chart `ψ` in the
+splitting `E × F`; for `n ≠ 0`, the normal map is the derivative of the normal coordinate. Along
+`f`, the tangential coordinate is the domain chart, the normal coordinate vanishes and, for
+`n ≠ 0`, the kernel of the normal map is the range of `df`.
 
 The proof of the derivative identity follows Tau Ceti's
 `Manifold.IsSubmersionAtOfComplement.mfderiv_extend_comp_mfderiv`, in
@@ -42,8 +44,12 @@ The proof of the derivative identity follows Tau Ceti's
 * `Manifold.IsImmersionAtOfComplement.tangentialCoord` and
   `Manifold.IsImmersionAtOfComplement.normalMap`: the tangential coordinate and the normal map of
   the slice chart.
-* `Manifold.IsImmersionAtOfComplement.tangentialCoord_eq_domChart_extend`: along the immersion,
-  the tangential coordinate is the domain chart.
+* `Manifold.IsImmersionAtOfComplement.normalCoord`: the normal coordinate of the slice chart.
+* `Manifold.IsImmersionAtOfComplement.tangentialCoord_eq_domChart_extend` and
+  `Manifold.IsImmersionAtOfComplement.normalCoord_eq_zero`: along the immersion, the tangential
+  coordinate is the domain chart and the normal coordinate vanishes.
+* `Manifold.IsImmersionAtOfComplement.hasMFDerivAt_normalCoord`: the normal map is the derivative
+  of the normal coordinate.
 * `Manifold.IsImmersionAtOfComplement.normalMap_eq_zero_iff` and
   `Manifold.IsImmersionAtOfComplement.ker_normalMap`: along the immersion, the kernel of the
   normal map is the range of the derivative.
@@ -156,6 +162,22 @@ theorem tangentialCoord_def (p : N) :
     h.tangentialCoord p = (h.equiv.symm (h.codChart.extend J p)).1 :=
   (rfl)
 
+/-- The *normal coordinate* of the slice chart of an immersion: the `F`-component
+`(L⁻¹ (ψ p)).2` of a point `p` of `N`, where `ψ` is the extended codomain chart and
+`L = h.equiv`. -/
+noncomputable def normalCoord (p : N) : F :=
+  (h.equiv.symm (h.codChart.extend J p)).2
+
+theorem normalCoord_def (p : N) :
+    h.normalCoord p = (h.equiv.symm (h.codChart.extend J p)).2 :=
+  (rfl)
+
+/-- The slice chart, read through `L⁻¹`, has the tangential coordinate and the normal coordinate
+as its components. -/
+theorem equiv_symm_codChart_extend_eq_prodMk (p : N) :
+    h.equiv.symm (h.codChart.extend J p) = (h.tangentialCoord p, h.normalCoord p) := by
+  rw [tangentialCoord_def, normalCoord_def]
+
 /-- The *normal map* of the slice chart of an immersion at a point `p` of `N`: the linear map
 `u ↦ (L⁻¹ (dψ_p u)).2` from the tangent space at `p` to the complement `F`, where `ψ` is the
 extended codomain chart and `L = h.equiv`. -/
@@ -189,6 +211,31 @@ theorem contMDiffOn_tangentialCoord :
 chart. -/
 theorem continuousOn_tangentialCoord : ContinuousOn h.tangentialCoord h.codChart.source :=
   h.contMDiffOn_tangentialCoord.continuousOn
+
+/-- Along the immersion, the normal coordinate of the slice chart vanishes at `f y` for `y` in
+the source of the domain chart. -/
+theorem normalCoord_eq_zero {y : M} (hy : y ∈ h.domChart.source) : h.normalCoord (f y) = 0 := by
+  rw [normalCoord_def, h.equiv_symm_codChart_extend_apply hy]
+
+/-- The normal coordinate of the slice chart is `C^n` on the source of the codomain chart. -/
+theorem contMDiffOn_normalCoord :
+    ContMDiffOn J 𝓘(𝕜, F) n h.normalCoord h.codChart.source := by
+  have hc : ContDiff 𝕜 n fun z : E'' ↦ (h.equiv.symm z).2 :=
+    contDiff_snd.comp h.equiv.symm.contDiff
+  exact hc.contMDiff.comp_contMDiffOn (h.codChart.contMDiffOn_extend h.codChart_mem_maximalAtlas)
+
+/-- The normal coordinate of the slice chart is continuous on the source of the codomain chart. -/
+theorem continuousOn_normalCoord : ContinuousOn h.normalCoord h.codChart.source :=
+  h.contMDiffOn_normalCoord.continuousOn
+
+/-- For `n ≠ 0`, the normal map of the slice chart at a point `p` of the source of the codomain
+chart is the derivative of the normal coordinate at `p`. -/
+theorem hasMFDerivAt_normalCoord (hn : n ≠ 0) {p : N} (hp : p ∈ h.codChart.source) :
+    HasMFDerivAt J 𝓘(𝕜, F) h.normalCoord p (h.normalMap p) := by
+  have hψ := ((h.codChart.contMDiffAt_extend h.codChart_mem_maximalAtlas hp).mdifferentiableAt
+    hn).hasMFDerivAt
+  rw [normalMap_def]
+  exact h.equiv.symm.hasFDerivAt.snd.hasMFDerivAt.comp p hψ
 
 /-- **The kernel of the normal map.** For `n ≠ 0` and `y` in the source of the domain chart, the
 normal map of the slice chart at `f y` vanishes on a tangent vector `v` exactly when `v` is in

@@ -569,7 +569,7 @@ theorem exists_le_flow_apply_notMem_of_isCompact {p x : M} {K : Set M} (hK : IsC
   set B := K ∩ f ⁻¹' Iic b
   have hB : IsCompact B := hK.inter_right (isClosed_Iic.preimage hf.continuous)
   have hcont : Continuous fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y) :=
-    (hf.contMDiff_mvfderiv_apply (m := 0) (by simp)).continuous.comp hW.contMDiff_field.continuous
+    (hf.mvfderiv hW.contMDiff_field (by simp)).continuous
   obtain ⟨y₀, hy₀, hmin⟩ := hB.exists_isMinOn ⟨_, h T le_rfl, le_rfl⟩ hcont.continuousOn
   have hpos (y : M) (hy : y ∈ B) : 0 < mvfderiv 𝓘(ℝ, E) f y (X y) := by
     refine hW.isGradientLike.mvfderiv_apply_pos fun h0 ↦

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # Integral curves cross a band of descent in bounded time
@@ -164,7 +163,7 @@ theorem exists_forall_isMIntegralCurve_apply_lt [IsManifold I 1 M]
     rcases (f ⁻¹' Icc a b).eq_empty_or_nonempty with he | hne
     · exact ⟨1, one_pos, fun y ha hb ↦ (he.subset (mem_preimage.2 ⟨ha, hb⟩)).elim⟩
     have hcont : Continuous fun y ↦ mvfderiv I f y (v y) :=
-      (hf.contMDiff_mvfderiv_apply (m := 0) (by simp)).continuous.comp hv
+      (hf.mvfderiv (contMDiff_zero_iff.2 hv) (by simp)).continuous
     obtain ⟨y₀, hy₀, hmax⟩ := hcompact.exists_isMaxOn hne hcont.continuousOn
     refine ⟨_, neg_pos.2 (hneg y₀ hy₀.1 hy₀.2), fun y ha hb ↦ ?_⟩
     rw [neg_neg]

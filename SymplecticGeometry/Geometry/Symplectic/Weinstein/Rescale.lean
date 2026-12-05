@@ -247,7 +247,7 @@ theorem isWeinsteinHomotopy_rescale [T2Space M] (hW : IsWeinsteinStructure ω X 
         h p.2 := h.contMDiff.comp contMDiff_snd
     have h₃ : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦
         mvfderiv 𝓘(ℝ, E) h p.2 (X p.2) :=
-      ((h.contMDiff.contMDiff_mvfderiv_apply (by simp)).comp X.contMDiff).comp contMDiff_snd
+      (h.contMDiff.mvfderiv X.contMDiff (by simp)).comp contMDiff_snd
     refine (contMDiff_const.sub h₁ |>.add (h₁.mul h₂)).div₀
       ((contMDiff_const.sub h₁ |>.add (h₁.mul h₂)).add (h₁.mul h₃)) fun p ↦ ?_
     have h₄ := hgpos p.1 p.2
