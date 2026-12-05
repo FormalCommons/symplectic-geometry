@@ -9,10 +9,12 @@ public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
 # The weighted `L²` inequality along a frame of vector fields
@@ -41,6 +43,14 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent'`: the
   weaker inequality in which the norm of `(∂̄ⱼ fₖ - ∂̄ₖ fⱼ)_{j<k}` is also added inside the
   bracket.
+* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn`: the same
+  inequality for fields that are only `C²` on an open neighbourhood `D` of `K`, by multiplying
+  them with a smooth cutoff (`IsCompact.exists_contDiff_cutoff`) that is `1` on `K` and
+  supported in `D`, which makes them `C²` on `V`
+  (`ContDiffOn.contDiff_smul_of_tsupport_subset`).
+* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero`: the inequality
+  for the frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²` on `D` whose
+  matrix is invertible at each point of `K`.
 
 ## References
 
@@ -310,6 +320,114 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   refine ⟨C, hC, fun φ hφ f hf hfK ↦ (h φ hφ f hf hfK).trans ?_⟩
   gcongr _ + _ * (?_ + _)
   exact le_add_of_nonneg_right (Real.sqrt_nonneg _)
+
+/-- **The weighted inequality along a frame that is `C²` near `K`.** The inequality
+`TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent'` holds as
+well when the vector fields `X j` are only `C²` on an open set `D ⊇ K`: there is `C ≥ 0`, chosen
+before `φ` and `f`, such that the inequality holds for every real `C²` weight `φ` and all `C²`
+functions `fⱼ` with `tsupport fⱼ ⊆ K`. The integrands only see the values of `X` at points of
+`K`, or vanish, so the fields may be replaced by their product with a smooth cutoff that is `1`
+on `K` and supported in `D`. -/
+theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn {ι : Type*}
+    [Fintype ι] [LinearOrder ι] {X : ι → V → V} {D : Set V} (hD : IsOpen D)
+    (hX : ∀ j, ContDiffOn ℝ 2 (X j) D) {K : Set V}
+    (hK : IsCompact K) (hKD : K ⊆ D) (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hcard : Fintype.card ι = Module.finrank ℂ V) :
+    ∃ C ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ, (∀ j, ContDiff ℝ 2 (f j)) →
+      (∀ j, tsupport (f j) ⊆ K) →
+      ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
+          ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ ≤
+        ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 +
+          ∑ j, ∑ k with j < k,
+            ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+          Real.exp (-φ z) ∂μ +
+        C * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) *
+          (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) +
+            √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k with j < k,
+              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+              Real.exp (-φ z) ∂μ)) := by
+  obtain ⟨χ, hχ, -, hχ1, -, hχD⟩ := hK.exists_contDiff_cutoff hD hKD
+  set Y : ι → V → V := fun j z ↦ χ z • X j z
+  have hY (j : ι) : ContDiff ℝ 2 (Y j) :=
+    (hX j).contDiff_smul_of_tsupport_subset hD (hχ.of_le (by norm_num)).contDiffOn hχD
+  have hYK {z : V} (hz : z ∈ K) (j : ι) : Y j z = X j z := by
+    simp [Y, show χ z = 1 from interior_subset (hχ1 hz)]
+  obtain ⟨C, hC, h⟩ :=
+    exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent' (μ := μ) hY hK
+      (fun z hz ↦ by simpa [hYK hz] using hli z hz) hcard
+  refine ⟨C, hC, fun φ hφ f hf hfK ↦ ?_⟩
+  have hK' {z : V} (hz : z ∉ K) (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
+  have key (z : V) (hz : z ∉ K) (j : ι) : f j z = 0 ∧ wirtingerDeriv (f j) z = 0 ∧
+      conjWirtingerDeriv (f j) z = 0 :=
+    ⟨image_eq_zero_of_notMem_tsupport (hK' hz j), wirtingerDeriv_of_notMem_tsupport (hK' hz j),
+      conjWirtingerDeriv_of_notMem_tsupport (hK' hz j)⟩
+  have hξ (z : V) : ∑ j, f j z • Y j z = ∑ j, f j z • X j z := by
+    by_cases hz : z ∈ K
+    · simp only [hYK hz]
+    · simp [fun j ↦ (key z hz j).1]
+  have hδ (z : V) (j : ι) : wirtingerDeriv (f j) z (Y j z) -
+      wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (Y j z) * f j z = wirtingerDeriv (f j) z (X j z) -
+      wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z := by
+    by_cases hz : z ∈ K
+    · simp only [hYK hz]
+    · simp [(key z hz j).1, (key z hz j).2.1]
+  have hc (z : V) (j k : ι) : conjWirtingerDeriv (f j) z (Y k z) =
+      conjWirtingerDeriv (f j) z (X k z) := by
+    by_cases hz : z ∈ K
+    · simp only [hYK hz]
+    · simp [(key z hz j).2.2]
+  simpa only [hξ, hδ, hc] using h φ hφ f hf hfK
+
+/-- **The weighted inequality for a frame given by its coefficients.** Let `b` be a basis of `V`
+indexed by a finite linear order, `D ⊆ V` open, and `a j k` complex functions that are `C²` on
+`D`, and let the vector fields `X j` satisfy `X j z = ∑ₖ a j k z • b k` for `z ∈ D`. If
+`K ⊆ D` is compact and the matrix `(a j k z)ⱼₖ` is invertible at each point of `K`, then there
+is `C ≥ 0`, chosen before the weight and the functions, such that
+`∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
+  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}
+    + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
+for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`, in the
+notation of `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`. -/
+theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι : Type*}
+    [Fintype ι] [LinearOrder ι] (b : Module.Basis ι ℂ V) {a : ι → ι → V → ℂ} {X : ι → V → V}
+    {D : Set V} (hD : IsOpen D) (ha : ∀ j k, ContDiffOn ℝ 2 (a j k) D)
+    (hXa : ∀ j, ∀ z ∈ D, X j z = ∑ k, a j k z • b k) {K : Set V} (hK : IsCompact K)
+    (hKD : K ⊆ D) (hdet : ∀ z ∈ K, (Matrix.of fun j k ↦ a j k z).det ≠ 0) :
+    ∃ C ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ, (∀ j, ContDiff ℝ 2 (f j)) →
+      (∀ j, tsupport (f j) ⊆ K) →
+      ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
+          ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ ≤
+        ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 +
+          ∑ j, ∑ k with j < k,
+            ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+          Real.exp (-φ z) ∂μ +
+        C * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) *
+          (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) +
+            √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k with j < k,
+              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+                Real.exp (-φ z) ∂μ) +
+            √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
+              Real.exp (-φ z) ∂μ)) := by
+  refine exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn hD (fun j ↦ ?_) hK hKD
+    (fun z hz ↦ ?_) (Module.finrank_eq_card_basis b).symm
+  · have : ContDiffOn ℝ 2 (fun z ↦ ∑ k, a j k z • b k) D :=
+      ContDiffOn.sum fun k _ ↦ (ha j k).smul contDiffOn_const
+    exact this.congr fun z hz ↦ hXa j z hz
+  · have hrow := Matrix.linearIndependent_rows_of_det_ne_zero (hdet z hz)
+    have := hrow.map' b.equivFun.symm.toLinearMap b.equivFun.symm.ker
+    convert this using 1
+    funext j
+    simp [hXa j z (hKD hz), b.equivFun_symm_apply]
 
 end Estimate
 
