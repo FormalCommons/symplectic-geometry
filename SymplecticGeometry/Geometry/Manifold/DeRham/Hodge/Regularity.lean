@@ -21,7 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
-public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Regularity of weak solutions of `Δu = f`

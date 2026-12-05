@@ -19,7 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
-public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The weighted formal adjoint identity for a weak `∂̄`, and the adjoint of `weakDbar`

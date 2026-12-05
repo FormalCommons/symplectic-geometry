@@ -99,8 +99,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 give the `C¹` hypothesis from a `C²`, `C^∞` or analytic metric.
 
 This is Tau Ceti's `IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle` for the tangent
-bundle. It is not a global instance, since the smoothness does not appear in its conclusion:
-files install it with `attribute [local instance]`. -/
+bundle, with `n := 1`. It adapts Tau Ceti's private `isContinuousRiemannianBundle` in
+`TauCeti/Geometry/Manifold/Morse/Lojasiewicz/Retraction.lean`, made public. Files install it with
+`attribute [local instance]` rather than as a global instance: installed as an instance in
+`Complex/Dbar/WeakFormalAdjoint.lean`, it makes elaborating the proof of `adjoint_weakDbar_apply`
+run out of heartbeats, and a global instance would install it there and in every other file that
+imports this one. -/
 theorem IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
