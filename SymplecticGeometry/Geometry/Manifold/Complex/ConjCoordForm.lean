@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
-public import TauCeti.Topology.Algebra.Module.Alternating.AlmostComplexType
+public import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Chart
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
@@ -35,8 +35,7 @@ coordinate functionals of `b`; so at each such point they form a complex basis o
 Ceti's `contMDiffAt_mpullback_extChartAt`).
 
 ## Main definitions
-
-* `Module.Basis.conjCoordForm b k`: the constant real `1`-form `v ↦ conj (b.coord k v)` on `E`.
+  real `1`-form `v ↦ conj (b.coord k v)` on `E`, of type `(0,1)` for multiplication by `i`.
 * `SymplecticGeometry.conjCoordFormAt b p k`: the form `dz̄ₖ` of the chart at `p` for `b`.
 
 ## Main results
@@ -73,26 +72,6 @@ open Bundle Complex Set TauCeti
 open scoped Manifold ContDiff ComplexConjugate TauCeti.ComplexManifold
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type*}
-
-namespace Module.Basis
-
-variable (b : Module.Basis ι ℂ E) (k : ι)
-
-/-- The constant real `1`-form `v ↦ conj (b.coord k v)` on `E`, the conjugate of the `k`-th
-coordinate functional of the complex basis `b`: the analogue on `E`, for one index, of Tau Ceti's
-`ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`. -/
-def conjCoordForm : E [⋀^Fin 1]→L[ℝ] ℂ :=
-  ContinuousAlternatingMap.ofSubsingleton ℝ E ℂ (0 : Fin 1)
-    (conjCLE.toContinuousLinearMap ∘L
-      (LinearMap.toContinuousLinearMap (b.coord k)).restrictScalars ℝ)
-
-/-- The value of `b.conjCoordForm k` on `v` is the conjugate of the `k`-th coordinate of `v 0`
-for `b`. -/
-@[simp]
-theorem conjCoordForm_apply (v : Fin 1 → E) : b.conjCoordForm k v = conj (b.coord k (v 0)) :=
-  ContinuousAlternatingMap.ofSubsingleton_apply_apply ℝ E ℂ (0 : Fin 1) _ v
-
-end Module.Basis
 
 namespace SymplecticGeometry
 
@@ -191,18 +170,15 @@ of `M`: since the chart is holomorphic, `dz̄ₖ (J v) = -i • dz̄ₖ v`. -/
 theorem isOfType_conjCoordFormAt {x : M} (hx : x ∈ (chartAt E p).source) :
     (conjCoordFormAt b p k x).IsOfType
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism x) 0 1 := by
-  rw [ContinuousAlternatingMap.isOfType_zero_one_iff]
-  intro v
-  have h := mfderiv_chart_toEndomorphism_ofComplexManifold
-    (IsManifold.chart_mem_maximalAtlas (n := 1) p) hx v
-  rw [conjCoordFormAt_apply, conjCoordFormAt_apply]
-  simp only [Matrix.cons_val_fin_one]
-  rw [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp, h]
-  -- The tangent spaces are `E` only by definition, so the computation is done in `E`.
-  have hI (w : E) : conj (b.coord k ((I • ContinuousLinearMap.id ℝ E) w)) =
-      -I • conj (b.coord k w) := by
-    simp
-  exact hI _
+  -- At `x`, `dz̄ₖ` is the constant form `b.conjCoordForm k` composed with the chart's
+  -- differential, which intertwines the complex structure of `M` with multiplication by `i`.
+  have h := mpullback_apply_eq_compContinuousLinearMapCLM (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E))
+    (extChartAt 𝓘(ℝ, E) p) (fun _ ↦ b.conjCoordForm k : RoughForm 𝓘(ℝ, E) E ℂ 1) x
+  rw [conjCoordFormAt_def, h]
+  -- `compContinuousLinearMapCLM f` applied to a form is by definition its composite with `f`.
+  exact (b.isOfType_conjCoordForm k).compContinuousLinearMap fun w ↦
+    (mfderiv_chart_toEndomorphism_ofComplexManifold
+      (IsManifold.chart_mem_maximalAtlas (n := 1) p) hx w).symm
 
 /-- On the source of the chart at `p`, every complex `1`-form `α` at `x` of type `(0,1)` for the
 complex structure of `M` is `∑ k, α ![wₖ] • dz̄ₖ x`, where `wₖ` is the preimage of the basis vector
