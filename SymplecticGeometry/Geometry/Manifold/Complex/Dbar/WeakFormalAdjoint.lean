@@ -131,6 +131,123 @@ private theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_c
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [(hasWeakDbarOn_def.1 h x (b j)).2.2 (θ j) (hθ j).1 (hθ j).2.1 (hθ j).2.2, neg_neg]
 
+omit [T2Space M] in
+/-- The right side of the identity, read in the chart: for a form `f` supported in the chart at
+`x`, the function `u · conj (ϑ_ψ f) e^{-ψ}` is integrable on `Ω` exactly when its reading through
+the inverse chart, weighted by the Riemannian Jacobian, is integrable on the chart image `D` of
+`Ω`, and then the two integrals agree. -/
+private theorem integrableOn_mul_conj_dbarFormalAdjointFun_mul_exp_iff_and_eq_chart
+    (hΩ : IsOpen Ω) (x : M)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source)
+    (u : M → ℂ) :
+    (IntegrableOn (fun y ↦ u y *
+        (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
+          Real.exp (-ψ y))) Ω (riemannianVolume 𝓘(ℝ, E) M) ↔
+      IntegrableOn (fun z ↦ u ((extChartAt 𝓘(ℝ, E) x).symm z) *
+          riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) x).symm z •
+            (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
+              ((extChartAt 𝓘(ℝ, E) x).symm z)) *
+              Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) x).symm z))))
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar) ∧
+    ∫ y in Ω, u y *
+        (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
+          Real.exp (-ψ y)) ∂riemannianVolume 𝓘(ℝ, E) M =
+      ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+        u ((extChartAt 𝓘(ℝ, E) x).symm z) *
+          riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) x).symm z •
+            (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
+              ((extChartAt 𝓘(ℝ, E) x).symm z)) *
+              Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) x).symm z))) ∂(Module.finBasis ℝ E).addHaar := by
+  set φ := extChartAt 𝓘(ℝ, E) x
+  set b := Module.finBasis ℝ E
+  set g : M → ℂ := fun y ↦
+    conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
+      Real.exp (-ψ y)
+  have hugS : ∀ y ∈ Ω, y ∉ φ.source → u y * g y = 0 := fun y _ hy ↦ by
+    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy (hfΩ h).2
+    simp [g, SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ hy']
+  have hi := integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm hΩ b x hugS
+  have he := setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x hugS
+  simp only [← mul_smul_comm] at hi he
+  exact ⟨hi, he⟩
+
+/-- The function `Φ` of `exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart`
+is, almost everywhere on the chart image `D` of `Ω`, the reading through the inverse chart of
+`conj (ϑ_ψ f) e^{-ψ}`, weighted by the Riemannian Jacobian: both sides agree when tested against
+every smooth `u` with compact support in the chart. -/
+private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart
+    (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source)
+    {Φ : E → ℂ} (hΦc : Continuous Φ) (hkey : ∀ (u : M → ℂ) (w : RoughForm 𝓘(ℝ, E) M ℂ 1),
+      HasWeakDbarOn Ω u w →
+      ∫ y in Ω, conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y)) *
+          Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
+        ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+          u ((extChartAt 𝓘(ℝ, E) x).symm z) * Φ z ∂(Module.finBasis ℝ E).addHaar) :
+    ∀ᵐ z ∂(Module.finBasis ℝ E).addHaar,
+      z ∈ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω →
+      Φ z = riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) x).symm z •
+        (conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f
+          ((extChartAt 𝓘(ℝ, E) x).symm z)) * Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) x).symm z))) := by
+  set φ := extChartAt 𝓘(ℝ, E) x
+  set b := Module.finBasis ℝ E
+  set D := φ.target ∩ φ.symm ⁻¹' Ω
+  have hDo : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ x
+  have hDm : MeasurableSet D := hDo.measurableSet
+  have hfΩ' : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω := hfΩ.trans inter_subset_left
+  set g : M → ℂ := fun y ↦
+    conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
+      Real.exp (-ψ y)
+  set Ψ : E → ℂ := fun z ↦ riemannianJacobian (I := 𝓘(ℝ, E)) b φ.symm z • g (φ.symm z)
+  have hΨli : LocallyIntegrableOn Ψ D b.addHaar := by
+    have hsymm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) 1 φ.symm D :=
+      ((contMDiffOn_extChartAt_symm (n := ∞) x).of_le (by simp)).mono inter_subset_left
+    have hgc : ContinuousOn g Ω :=
+      ((SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun _ hΩ hψ hf
+        hfΩ').continuous.continuousOn.star).mul
+        (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
+          hψ.continuousOn.neg))
+    exact ((continuousOn_riemannianJacobian b hsymm hDo).smul
+      (hgc.comp (hsymm.continuousOn) fun z hz ↦ hz.2)).locallyIntegrableOn hDm
+  have h0 := hDo.ae_eq_zero_of_integral_contDiff_smul_eq_zero
+    ((hΦc.continuousOn.locallyIntegrableOn hDm).sub hΨli) fun g₀ hg₀ hg₀c hg₀D ↦ ?_
+  · filter_upwards [h0] with z hz hzD using sub_eq_zero.1 (hz hzD)
+  have hg₀t : tsupport (fun z ↦ (g₀ z : ℂ)) ⊆ φ.target :=
+    (tsupport_comp_subset ofReal_zero g₀).trans (hg₀D.trans inter_subset_left)
+  obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
+    (I := 𝓘(ℝ, E)) (c := x) (ofRealCLM.contDiff.comp hg₀) (hg₀c.comp_left ofReal_zero) hg₀t
+  have h1 := hkey u₀ _ (hasWeakDbarOn_dbarFunction hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
+  have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
+    ).setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ hf hfΩ'
+      hu₀.contMDiffOn
+  have h3 : ∫ y in Ω, u₀ y * g y ∂riemannianVolume 𝓘(ℝ, E) M =
+      ∫ z in D, u₀ (φ.symm z) * Φ z ∂b.addHaar := by
+    rw [← h1]
+    calc ∫ y in Ω, u₀ y * g y ∂riemannianVolume 𝓘(ℝ, E) M = conj (∫ y in Ω, conj (u₀ y) *
+          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
+          Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M) := by
+          rw [← integral_conj]
+          simp only [g, map_mul, conj_conj, conj_ofReal, mul_assoc]
+      _ = _ := by
+          rw [← h2, ← integral_conj]
+          simp only [map_mul, conj_ofReal]
+  rw [(integrableOn_mul_conj_dbarFormalAdjointFun_mul_exp_iff_and_eq_chart hΩ x hfΩ u₀).2] at h3
+  have hΦi := (hΦc.continuousOn.locallyIntegrableOn (μ := b.addHaar) hDm
+    ).integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c hg₀D
+  have hΨi := hΨli.integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c
+    hg₀D
+  have hoff (F : E → ℂ) : ∀ z ∉ D, g₀ z • F z = 0 := fun z hz ↦ by
+    rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hg₀D h), zero_smul]
+  have hD (F : E → ℂ) :
+      ∫ z in D, u₀ (φ.symm z) * F z ∂b.addHaar = ∫ z, g₀ z • F z ∂b.addHaar := by
+    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (hoff F)]
+    refine setIntegral_congr_fun hDm fun z hz ↦ ?_
+    rw [hu₀φ z hz.1, Function.comp_apply, ofRealCLM_apply, real_smul]
+  simp only [Pi.sub_apply, smul_sub]
+  rw [integral_sub hΦi hΨi, ← hD Φ, ← hD Ψ, h3, sub_self]
+
 /-- The two integrability statements and the identity, proved together. -/
 private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
     (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
@@ -146,106 +263,28 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
       ∫ y in Ω, conj (u y) *
         (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
         Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M := by
-  set μ := riemannianVolume 𝓘(ℝ, E) M
-  set φ := extChartAt 𝓘(ℝ, E) x
-  set b := Module.finBasis ℝ E
-  set D := φ.target ∩ φ.symm ⁻¹' Ω
-  have hDo : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ x
-  have hDm : MeasurableSet D := hDo.measurableSet
-  have hfΩ' : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω := hfΩ.trans inter_subset_left
+  have hDm : MeasurableSet ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) :=
+    (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet
   obtain ⟨Φ, hΦc, hkey⟩ :=
     exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart hΩ hψ x hf hfΩ
-  -- The other side, read in the chart.
-  set g : M → ℂ := fun y ↦
-    conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
-      Real.exp (-ψ y)
-  set ρ := riemannianJacobian (I := 𝓘(ℝ, E)) b φ.symm
-  set Ψ : E → ℂ := fun z ↦ ρ z • g (φ.symm z)
-  have hugS (u : M → ℂ) : ∀ y ∈ Ω, y ∉ φ.source → u y * g y = 0 := fun y _ hy ↦ by
-    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy (hfΩ h).2
-    simp [g, SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ hy']
-  -- The change of variables through `φ.symm`, for `u g`.
-  have hugΨ (u : M → ℂ) (z : E) : ρ z • (u (φ.symm z) * g (φ.symm z)) = u (φ.symm z) * Ψ z :=
-    mul_smul_comm _ _ _ |>.symm
-  have hcov (u : M → ℂ) :
-      (IntegrableOn (fun y ↦ u y * g y) Ω μ ↔
-        IntegrableOn (fun z ↦ u (φ.symm z) * Ψ z) D b.addHaar) ∧
-      ∫ y in Ω, u y * g y ∂μ = ∫ z in D, u (φ.symm z) * Ψ z ∂b.addHaar := by
-    have hi : (IntegrableOn (fun y ↦ u y * g y) Ω μ ↔
-        IntegrableOn (fun z ↦ ρ z • (u (φ.symm z) * g (φ.symm z))) D b.addHaar) :=
-      integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm hΩ b x (hugS u)
-    have he : ∫ y in Ω, u y * g y ∂μ =
-        ∫ z in D, ρ z • (u (φ.symm z) * g (φ.symm z)) ∂b.addHaar :=
-      setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x (hugS u)
-    simp only [hugΨ] at hi he
-    exact ⟨hi, he⟩
-  have hΨc : ContinuousOn Ψ D := by
-    have hsymm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) 1 φ.symm D :=
-      ((contMDiffOn_extChartAt_symm (n := ∞) x).of_le (by simp)).mono inter_subset_left
-    have hgc : ContinuousOn g Ω :=
-      ((SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun _ hΩ hψ hf
-        hfΩ').continuous.continuousOn.star).mul
-        (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
-          hψ.continuousOn.neg))
-    exact ((continuousOn_riemannianJacobian b hsymm hDo).smul
-      (hgc.comp (hsymm.continuousOn) fun z hz ↦ hz.2))
-  have hΨli : LocallyIntegrableOn Ψ D b.addHaar := hΨc.locallyIntegrableOn hDm
-  -- `Φ` and `Ψ` agree almost everywhere on `D`, by testing against smooth `u`.
-  have hae : ∀ᵐ z ∂b.addHaar, z ∈ D → Φ z = Ψ z := by
-    have h0 := hDo.ae_eq_zero_of_integral_contDiff_smul_eq_zero
-      ((hΦc.continuousOn.locallyIntegrableOn hDm).sub hΨli) fun g₀ hg₀ hg₀c hg₀D ↦ ?_
-    · filter_upwards [h0] with z hz hzD using sub_eq_zero.1 (hz hzD)
-    have hg₀t : tsupport (fun z ↦ (g₀ z : ℂ)) ⊆ φ.target :=
-      (tsupport_comp_subset ofReal_zero g₀).trans (hg₀D.trans inter_subset_left)
-    obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
-      (I := 𝓘(ℝ, E)) (c := x) (ofRealCLM.contDiff.comp hg₀) (hg₀c.comp_left ofReal_zero) hg₀t
-    obtain ⟨-, -, h1⟩ := hkey u₀ _ (hasWeakDbarOn_dbarFunction hΩ (hu₀.contMDiffOn.of_le
-      (by norm_cast)))
-    have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
-      ).setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp hΩ hψ hf hfΩ'
-        hu₀.contMDiffOn
-    have h3 : ∫ y in Ω, u₀ y * g y ∂μ = ∫ z in D, u₀ (φ.symm z) * Φ z ∂b.addHaar := by
-      rw [← h1]
-      calc ∫ y in Ω, u₀ y * g y ∂μ = conj (∫ y in Ω, conj (u₀ y) *
-            (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
-            Real.exp (-ψ y) ∂μ) := by
-            rw [← integral_conj]
-            simp only [g, map_mul, conj_conj, conj_ofReal, mul_assoc]
-        _ = _ := by
-            rw [← h2, ← integral_conj]
-            simp only [map_mul, conj_ofReal]
-    rw [(hcov u₀).2] at h3
-    have hΦi := (hΦc.continuousOn.locallyIntegrableOn (μ := b.addHaar) hDm
-      ).integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c hg₀D
-    have hΨi := hΨli.integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c
-      hg₀D
-    have hoff (F : E → ℂ) : ∀ z ∉ D, g₀ z • F z = 0 := fun z hz ↦ by
-      rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hg₀D h), zero_smul]
-    have hD (F : E → ℂ) :
-        ∫ z in D, u₀ (φ.symm z) * F z ∂b.addHaar = ∫ z, g₀ z • F z ∂b.addHaar := by
-      rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (hoff F)]
-      refine setIntegral_congr_fun hDm fun z hz ↦ ?_
-      rw [hu₀φ z hz.1, Function.comp_apply, ofRealCLM_apply, real_smul]
-    simp only [Pi.sub_apply, smul_sub]
-    rw [integral_sub hΦi hΨi, ← hD Φ, ← hD Ψ, h3, sub_self]
-  -- The identity for `u`.
+  have hae := ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart hΩ hψ x hf
+    hfΩ hΦc fun u w h ↦ (hkey u w h).2.2
   obtain ⟨hiΦ, hI, hE⟩ := hkey u w huw
-  have hEΨ : ∫ z in D, u (φ.symm z) * Φ z ∂b.addHaar = ∫ z in D, u (φ.symm z) * Ψ z ∂b.addHaar :=
-    setIntegral_congr_ae hDm (hae.mono fun z hz hzD ↦ congrArg (u (φ.symm z) * ·) (hz hzD))
-  have hiΨ : IntegrableOn (fun z ↦ u (φ.symm z) * Ψ z) D b.addHaar :=
-    hiΦ.congr_fun_ae ((ae_restrict_iff' hDm).2
-      (hae.mono fun z hz hzD ↦ congrArg (u (φ.symm z) * ·) (hz hzD)))
-  obtain ⟨hcovI, hcovE⟩ := hcov u
-  have hug : IntegrableOn (fun y ↦ u y * g y) Ω μ := hcovI.2 hiΨ
-  have hconj (F : M → ℂ) (hF : IntegrableOn F Ω μ) : IntegrableOn (fun y ↦ conj (F y)) Ω μ :=
+  obtain ⟨hcovI, hcovE⟩ := integrableOn_mul_conj_dbarFormalAdjointFun_mul_exp_iff_and_eq_chart
+    (ψ := ψ) hΩ x hfΩ u
+  rw [setIntegral_congr_ae hDm (hae.mono fun z hz hzD ↦ congrArg (_ * ·) (hz hzD))] at hE
+  have hug := hcovI.2 (hiΦ.congr_fun_ae ((ae_restrict_iff' hDm).2
+    (hae.mono fun z hz hzD ↦ congrArg (_ * ·) (hz hzD))))
+  have hconj (F : M → ℂ) (hF : IntegrableOn F Ω (riemannianVolume 𝓘(ℝ, E) M)) :
+      IntegrableOn (fun y ↦ conj (F y)) Ω (riemannianVolume 𝓘(ℝ, E) M) :=
     Complex.conjCLE.toContinuousLinearMap.integrable_comp hF
   refine ⟨?_, ?_, ?_⟩
   · simpa only [map_mul, conj_conj, conj_ofReal] using hconj _ hI
-  · simpa only [g, map_mul, conj_conj, conj_ofReal, mul_assoc] using hconj _ hug
-  · rw [← conj_conj (∫ y in Ω, _ ∂μ), ← integral_conj]
+  · simpa only [map_mul, conj_conj, conj_ofReal, mul_assoc] using hconj _ hug
+  · rw [← conj_conj (∫ y in Ω, _ ∂riemannianVolume 𝓘(ℝ, E) M), ← integral_conj]
     simp only [map_mul, conj_ofReal]
-    rw [hE, hEΨ, ← hcovE, ← integral_conj]
-    simp only [g, map_mul, conj_conj, conj_ofReal, mul_assoc]
+    rw [hE, ← hcovE, ← integral_conj]
+    simp only [map_mul, conj_conj, conj_ofReal, mul_assoc]
 
 /-- If `∂̄u = w` weakly on an open set `Ω` of a complex manifold with a smooth Riemannian metric,
 then for a weight `ψ` smooth on `Ω` and a smooth complex `1`-form `f` with compact support inside
