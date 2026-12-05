@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
@@ -42,9 +43,9 @@ proof that the path is a Weinstein homotopy is built on these.
 * `SymplecticGeometry.collarForm Λ f χ C t`: the one-form above, the product of the function
   `x ↦ exp (C t (1 - χ (f x)))` (`TauCeti.SmoothForm.funSMulₗ`) with the slice of the path
   along `x ↦ t χ (f x)` (`SymplecticGeometry.IsSmoothFamily.sliceAlong`).
-* `SymplecticGeometry.collarField Λ f χ C t`: at each `x`, the inverse flat map of its exterior
-  derivative at `x` applied to its value at `x`, as `SymplecticGeometry.moserField` is with no
-  cut-off.
+* `SymplecticGeometry.collarField Λ f χ C t`: the Liouville field of that form
+  (`TauCeti.SmoothForm.liouvilleField`), at each `x` the inverse flat map of its exterior
+  derivative at `x` applied to its value at `x`.
 
 ## Main results
 
@@ -93,8 +94,8 @@ The exterior derivative is computed by the Leibniz rule for the product with a f
 `ContMDiffAt.contMDiffAt_mvfderiv_apply`), so that their ratio is bounded on the compact
 `[0, 1] × {c' ≤ f ≤ c''}`. The statements are pointwise,
 with hypotheses on `χ (f x)` and `χ' (f x)` at the point only, so that they apply on any part of
-`M` where the path is known. The proof of `SymplecticGeometry.interior_collarField` follows that
-of `SymplecticGeometry.interior_moserField` (`Moser/Field.lean`).
+`M` where the path is known. `SymplecticGeometry.interior_collarField` is the case of
+`TauCeti.SmoothForm.interior_liouvilleField_apply` for the interpolated form.
 
 ## References
 
@@ -270,21 +271,18 @@ theorem isSmoothFamily_mextDeriv_collarForm :
     IsSmoothFamily 𝓘(ℝ, ℝ) fun t ↦ mextDerivₗ I 1 (collarForm Λ f χ C t) :=
   (isSmoothFamily_collarForm Λ f χ C).mextDeriv
 
-/-- **The Liouville field of the interpolated form.** At `x`, the inverse of the flat map
-`v ↦ ι_v d (collarForm Λ f χ C t)` at `x` applied to the value of
-`SymplecticGeometry.collarForm Λ f χ C t` at `x`; where the flat map is invertible it is the
-vector `X` with `ι_X d (collarForm t) = collarForm t` at `x`
-(`SymplecticGeometry.interior_collarField`). Where the flat map is not invertible,
-`ContinuousLinearMap.inverse` gives `0`. -/
+/-- **The Liouville field of the interpolated form.** The Liouville field
+`TauCeti.SmoothForm.liouvilleField` of `SymplecticGeometry.collarForm Λ f χ C t`: at `x`, the
+inverse of the flat map `v ↦ ι_v d (collarForm Λ f χ C t)` at `x` applied to the value of the
+form at `x`. Where the flat map is invertible it is the vector `X` with
+`ι_X d (collarForm t) = collarForm t` at `x` (`SymplecticGeometry.interior_collarField`); where
+it is not, it is `0`. -/
 def collarField (x : M) : TangentSpace I x :=
-  (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).inverse
-    (SmoothForm.degreeOneEquiv (collarForm Λ f χ C t) x)
+  (collarForm Λ f χ C t).liouvilleField x
 
-/-- The definition of `SymplecticGeometry.collarField`. -/
-theorem collarField_def (x : M) :
-    collarField Λ f χ C t x =
-      (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).inverse
-        (SmoothForm.degreeOneEquiv (collarForm Λ f χ C t) x) :=
+/-- The definition of `SymplecticGeometry.collarField`: it is the Liouville field of
+`SymplecticGeometry.collarForm Λ f χ C t`. -/
+theorem collarField_def : collarField Λ f χ C t = (collarForm Λ f χ C t).liouvilleField :=
   (rfl)
 
 /-- **The field is dual to the form.** Where the flat map of the exterior derivative of
@@ -295,14 +293,7 @@ theorem interior_collarField {x : M}
     (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).IsInvertible) :
     RoughForm.interior (collarField Λ f χ C t) (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
       (collarForm Λ f χ C t).val x := by
-  rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat, collarField_def,
-    hx.self_apply_inverse]
-  ext w
-  simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply,
-    SmoothForm.degreeOneEquiv_apply_apply]
-  congr 1
-  funext i
-  rw [Fin.fin_one_eq_zero i]
+  rw [collarField_def, SmoothForm.interior_liouvilleField_apply hx]
 
 /-- **Nondegeneracy of the interpolated form.** Write `ρ = t χ (f x)`, `τ = t χ' (f x)`, and
 `Y s`, `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and
