@@ -369,16 +369,15 @@ theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedActio
     ((h.discreteTopology_stabilizer_iff_of_moment_eq_zero hμ hgm hq).1 ‹_›)
   have hcont : Continuous (kempfNessFunction C μ q) :=
     (contMDiff_kempfNessFunction C μ q hμ.toIsMomentMap.contMDiff_of_neg).continuous
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hcont, fun K hK ↦ ?_⟩
-  obtain ⟨L, hL⟩ := hK.bddAbove
-  -- The preimage of `K` lies in the image under `C.polar` of `closedBall 0 (L / c + 1) × G`.
+  refine isProperMap_of_isCompact_preimage_Iic hcont fun L ↦ ?_
+  -- The sublevel set at `L` lies in the image under `C.polar` of `closedBall 0 (L / c + 1) × G`.
   refine (((isCompact_closedBall (0 : E) (L / c + 1)).prod isCompact_univ).image
-    C.polar.continuous).of_isClosed_subset (hK.isClosed.preimage hcont) fun g hg ↦
+    C.polar.continuous).of_isClosed_subset (isClosed_Iic.preimage hcont) fun g hg ↦
       ⟨C.polar.symm g, ⟨?_, mem_univ _⟩, C.polar.apply_symm_apply g⟩
   have hgrow := mul_norm_sub_one_le_kempfNessFunction C μ q h hμ hgm hq hc0.le hc
     (C.polar.symm g).1 (C.polar.symm g).2
   rw [C.expI_mul_toHom_polar_symm] at hgrow
-  have hle : ‖(C.polar.symm g).1‖ - 1 ≤ L / c := (le_div_iff₀' hc0).2 (hgrow.trans (hL hg))
+  have hle : ‖(C.polar.symm g).1‖ - 1 ≤ L / c := (le_div_iff₀' hc0).2 (hgrow.trans hg)
   rw [mem_closedBall_zero_iff]
   linarith
 

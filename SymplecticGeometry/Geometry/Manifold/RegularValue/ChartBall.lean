@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 
 /-!
@@ -69,12 +70,11 @@ private theorem exists_contDiff_eq_norm_sub_sq_sub {U : Set E} (hU : IsOpen U)
     ∃ φ : E → ℝ, ∃ ρ' > ρ, ContDiff ℝ ∞ φ ∧
       (∀ y, ‖y - c‖ < ρ' → φ y = ‖y - c‖ ^ 2 - ρ ^ 2) ∧ (∀ y, ρ < ‖y - c‖ → 0 < φ y) ∧
       HasCompactSupport (fun y ↦ φ y - 1) ∧ tsupport (fun y ↦ φ y - 1) ⊆ U := by
-  obtain ⟨δ, hδ, hδc⟩ := (isCompact_closedBall c ρ).exists_cthickening_subset_open hU hc
-  rw [cthickening_closedBall hδ.le hρ.le] at hδc
-  let β : ContDiffBump c := ⟨ρ + δ / 2, δ + ρ, by positivity, by linarith⟩
+  obtain ⟨ρ₁, hρ₁, hρ₁U⟩ := hU.exists_gt_closedBall_subset hc
+  let β : ContDiffBump c := ⟨(ρ + ρ₁) / 2, ρ₁, by linarith, by linarith⟩
   have hpos {y : E} (hy : ρ < ‖y - c‖) : 0 < ‖y - c‖ ^ 2 - ρ ^ 2 :=
     sub_pos.2 (pow_lt_pow_left₀ hy hρ.le two_ne_zero)
-  refine ⟨fun y ↦ 1 + β y * (‖y - c‖ ^ 2 - ρ ^ 2 - 1), ρ + δ / 2, by linarith,
+  refine ⟨fun y ↦ 1 + β y * (‖y - c‖ ^ 2 - ρ ^ 2 - 1), (ρ + ρ₁) / 2, by linarith,
     contDiff_const.add (β.contDiff.mul ((((contDiff_id.sub contDiff_const).norm_sq ℝ).sub
       contDiff_const).sub contDiff_const)), fun y hy ↦ ?_, fun y hy ↦ ?_, ?_, ?_⟩
   · beta_reduce
@@ -89,7 +89,7 @@ private theorem exists_contDiff_eq_norm_sub_sq_sub {U : Set E} (hU : IsOpen U)
   · simp_rw [add_sub_cancel_left]
     exact β.hasCompactSupport.mul_right
   · simp_rw [add_sub_cancel_left]
-    exact tsupport_mul_subset_left.trans (β.tsupport_eq ▸ hδc)
+    exact tsupport_mul_subset_left.trans (β.tsupport_eq ▸ hρ₁U)
 
 /-- **A closed ball in a chart is a regular sublevel set.** Let `e` be a chart of the smooth
 maximal atlas of a Hausdorff manifold modelled on a finite-dimensional inner product space `E`,
