@@ -14,6 +14,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Topology.VectorBundle.Riemannian.WithFiberMetric
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
+import TauCeti.Analysis.InnerProductSpace.Comass
 
 /-!
 # The bundle of complex-valued forms with its Hermitian Gram metric
@@ -69,6 +70,9 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`: the squared norm is that of
   the real part plus that of the imaginary part.
   `SymplecticGeometry.WithHermitianGram.norm_sq_eq` says the same for elements of the copy.
+* `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq`: in degree
+  one, these are the squared operator norms of the real and imaginary parts, by Tau Ceti's
+  `ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one`.
 * `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
 * `SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`:
   over a compact subset of a chart target, the pullbacks of forms by the inverse chart are
@@ -340,6 +344,30 @@ theorem norm_sq_eq (x : M) (u : WithHermitianGram I M k x) :
           (imCLM.compContinuousAlternatingMap u) := by
   have h := norm_toWithHermitianGram_sq x ((toWithHermitianGram I M k x).symm u)
   rwa [ContinuousLinearEquiv.apply_symm_apply, toWithHermitianGram_symm_apply] at h
+
+/-- In degree one, the squared norm in the copy of the `1`-form given by a real-linear map
+`ℓ : T_x M → ℂ` is `‖re ∘ ℓ‖ ^ 2 + ‖im ∘ ℓ‖ ^ 2`, with the operator norms for the Riemannian
+metric. -/
+theorem norm_toWithHermitianGram_ofSubsingleton_sq (x : M) (ℓ : TangentSpace I x →L[ℝ] ℂ) :
+    ‖toWithHermitianGram I M 1 x
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)‖ ^ 2 =
+      ‖reCLM.comp ℓ‖ ^ 2 + ‖imCLM.comp ℓ‖ ^ 2 := by
+  have hsq (L : ℂ →L[ℝ] ℝ) : (TauCeti.formMetric I M 1).inner x
+      (L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ))
+      (L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)) =
+      ‖L.comp ℓ‖ ^ 2 := by
+    have hL : L.compContinuousAlternatingMap
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ) =
+        ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ (0 : Fin 1) (L.comp ℓ) := by
+      ext v
+      simp
+    rw [TauCeti.formMetric_inner, hL,
+      ← ContinuousAlternatingMap.norm_ofSubsingleton (𝕜 := ℝ) (ι := Fin 1) 0 (L.comp ℓ),
+      ← ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one,
+      Real.sq_sqrt (TauCeti.alternatingFormInner_self_nonneg _)]
+  rw [norm_toWithHermitianGram_sq, hsq, hsq]
 
 /-- The fibre norm of the copy is continuous on the total space: it is the square root of the
 sum of the squared real Gram norms of the real and imaginary parts, which are continuous. -/
