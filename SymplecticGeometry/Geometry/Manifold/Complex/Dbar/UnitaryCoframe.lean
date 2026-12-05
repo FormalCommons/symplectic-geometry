@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
-import TauCeti.Analysis.Calculus.ContDiff.Matrix
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
 /-!
@@ -39,12 +39,10 @@ Since `dz̄ₖ` is conjugate linear on tangent vectors, the vectors `∑ m, c j 
 to `x` by the differential of the inverse chart, are dual to the frame `ω` exactly when the
 matrix `c` is the conjugate transpose of `(a x)⁻¹`. These coefficients `c`, read in the chart,
 are `SymplecticGeometry.unitaryCoframeDualCoeffAt b p j k y`. They are smooth on the chart target
-by Cramer's rule, with Tau Ceti's `ContDiffOn.matrix_det` and `ContDiffOn.matrix_adjugate`: the
-proof is that of the library's `ContDiffOn.matrix_inv_apply`, which is stated for entries in the
-field of scalars, here for complex entries that are smooth over `ℝ`. On each compact subset of
-the target, the coefficients `a` and `c` and their iterated derivatives of bounded order are
-bounded, by Tau Ceti's `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen` applied to each
-of the finitely many coefficients.
+by Cramer's rule, in the form of the library's `ContDiffOn.matrix_inv_apply`. On each compact
+subset of the target, the coefficients `a` and `c` and their iterated derivatives of bounded
+order are bounded, by Tau Ceti's `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen`
+applied to each of the finitely many coefficients.
 
 The smoothness of the frame is the Hermitian Gram–Schmidt step of
 `ContMDiffOn.gramSchmidtNormed_bundle_complex`, applied to the bundle
@@ -475,13 +473,8 @@ theorem contDiffOn_unitaryCoframeDualCoeffAt (j k : ι) :
       unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y)) i l)
       (extChartAt 𝓘(ℝ, E) p).target :=
     contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm b p i l
-  -- Cramer's rule: the inverse is the adjugate divided by the determinant.
-  have hinv : ContDiffOn ℝ ∞ (fun y ↦ (Matrix.of fun j k ↦
-      unitaryCoframeCoeffAt b p j k ((extChartAt 𝓘(ℝ, E) p).symm y))⁻¹ k j)
-      (extChartAt 𝓘(ℝ, E) p).target := by
-    simp_rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
-    exact ((ContDiffOn.matrix_det hM).inv hdet).mul (ContDiffOn.matrix_adjugate hM k j)
-  refine (Complex.conjCLE.restrictScalars ℝ).contDiff.comp_contDiffOn hinv |>.congr fun y _ ↦ ?_
+  refine (Complex.conjCLE.restrictScalars ℝ).contDiff.comp_contDiffOn
+    (ContDiffOn.matrix_inv_apply hM hdet k j) |>.congr fun y _ ↦ ?_
   simp [unitaryCoframeDualCoeffAt_def, Matrix.conjTranspose_apply]
 
 /-- **Bounds on compact sets.** For a smooth Riemannian metric, on every compact subset `K` of
