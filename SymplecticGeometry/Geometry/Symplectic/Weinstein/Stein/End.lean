@@ -66,6 +66,14 @@ hypotheses.
   time change sends `X x` to `(1 + dτ(X x)) X` at the image point
   (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
   `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
+* `SymplecticGeometry.IsWeinsteinStructure.isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm`:
+  `X` is gradient-like for `κ ∘ f` carried to `M` by the inverse of the time change. The
+  rescaled field is `(1 + dτ(X))⁻¹ X`, a positive multiple of `X` on `{f < c}`, so it is
+  gradient-like for `f` there (`SymplecticGeometry.IsGradientLike.smul`) and then for `κ ∘ f`
+  (`SymplecticGeometry.IsGradientLike.comp_of_contDiffOn`, as `κ' ≥ 1`); pulling it back along
+  the inverse of the time change gives `X` (`SymplecticGeometry.IsGradientLike.mpullback`).
+* `SymplecticGeometry.IsWeinsteinStructure.criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm`:
+  that function has the same critical points as `f`, the zeros of `X`.
 
 ## References
 
@@ -369,6 +377,75 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField
     inv_mul_cancel₀ (hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono hxc).ne', one_smul]
 
 end Rescaled
+
+/-! ### The field `X` is gradient-like for the end function -/
+
+section GradientLike
+
+include hW hκ hκl hmono hκc hcrit
+
+/-- **`X` is gradient-like for the end function.** The function `κ ∘ f` on `O_c = {f < c}`,
+carried to `M` by the time change `T = sublevelTimeChangeDiffeomorph : O_c → M`, has `X` as a
+gradient-like field. Indeed `T` pulls `X` back to the rescaled field of the restriction of `X`
+to `O_c`, which is a positive multiple of that restriction, hence gradient-like for `f`, and so
+for `κ ∘ f`, as `κ' ≥ 1` below `c`. -/
+theorem isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm :
+    IsGradientLike
+      (fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) X := by
+  set O := hW.isGeneralizedMorse.contMDiff.continuous.sublevelOpens c
+  set T := hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit
+  have hO (x : O) : f x < c := (Continuous.mem_sublevelOpens _).1 x.property
+  set Y := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Subtype.val : O → M) X
+  have hY (x : O) : Y x = X x := VectorField.mpullback_subtypeVal_apply X x
+  -- The restriction `Y` of `X` to `O_c` is gradient-like for `f`.
+  have hYg : IsGradientLike (f ∘ Subtype.val) Y :=
+    hW.isGradientLike.mpullback contMDiff_subtypeVal fun x ↦
+      (isLocalDiffeomorph_subtype_val (n := 1) x).isInvertible_mfderiv one_ne_zero
+  -- The time `τ = log (κ' ∘ f)` on `O_c`, and the factor `(1 + dτ(Y))⁻¹` of the rescaled field.
+  set τ : O → ℝ := (fun z ↦ Real.log (deriv κ (f z))) ∘ Subtype.val
+  have hτ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) τ :=
+    (hW.contMDiffOn_log_deriv_comp hκ hκl hmono).comp_contMDiff contMDiff_subtypeVal
+      fun x ↦ x.property
+  have hdτ (x : O) : mvfderiv 𝓘(ℝ, E) τ x (Y x) =
+      mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x (X x) := by
+    rw [Manifold.mvfderiv_comp_subtype_val]
+    exact congrArg _ (hY x)
+  have hpos (x : O) : 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (Y x) := by
+    rw [hdτ]
+    exact hW.one_add_mvfderiv_log_deriv_comp_pos hκ hκl hmono (hO x)
+  have hYs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% Y) :=
+    VectorField.contMDiff_mpullback_subtypeVal hW.contMDiff_field.contMDiffOn
+  have hcont : Continuous fun x ↦ (1 + mvfderiv 𝓘(ℝ, E) τ x (Y x))⁻¹ :=
+    (continuous_const.add (hτ.mvfderiv hYs (by simp)).continuous).inv₀ fun x ↦ (hpos x).ne'
+  -- `T` pulls `X` back to the rescaled field, which is `(1 + dτ(Y))⁻¹ • Y`.
+  have hT : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) T X =
+      fun x ↦ (1 + mvfderiv 𝓘(ℝ, E) τ x (Y x))⁻¹ • Y x := by
+    rw [hW.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField hκ hκl hmono hκc hcrit hY
+      (h := fun x ↦ Real.exp (τ x)) fun x ↦ Real.exp_log (zero_lt_one.trans_le
+        (one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono (hO x)))]
+    exact funext fun x ↦ rescaledField_exp_comp_apply Y ((hτ x).mdifferentiableAt (by simp))
+  have hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) (f ∘ Subtype.val : O → ℝ) :=
+    (hW.isGeneralizedMorse.contMDiff.comp contMDiff_subtypeVal).mdifferentiable (by simp)
+  have hκY : IsGradientLike (κ ∘ f ∘ Subtype.val) (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) T X) :=
+    hT ▸ (hYg.smul hcont fun x ↦ inv_pos.2 (hpos x)).comp_of_contDiffOn hf isOpen_Iio
+      (hκ.of_le (by simp)) hO fun x ↦ zero_lt_one.trans_le
+        (one_le_deriv_of_monotoneOn_deriv (hκ.differentiableOn (by simp)) hκl hmono (hO x))
+  -- Pull back along `T⁻¹`.
+  have := hκY.mpullback T.symm.contMDiff fun x ↦ T.symm.isInvertible_mfderiv (by simp)
+  rw [VectorField.mpullback_symm_mpullback T (by simp)] at this
+  simpa only [Function.comp_def] using this
+
+/-- The end function `κ ∘ f ∘ T⁻¹`, for the time change `T = sublevelTimeChangeDiffeomorph`, has
+the same critical points as `f`: both are the zeros of `X`. -/
+theorem criticalPoints_comp_sublevelTimeChangeDiffeomorph_symm :
+    criticalPoints 𝓘(ℝ, E)
+        (fun x ↦ κ (f ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).symm x))) =
+      criticalPoints 𝓘(ℝ, E) f := by
+  ext x
+  rw [← (hW.isGradientLike_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc
+    hcrit).eq_zero_iff, hW.isGradientLike.eq_zero_iff]
+
+end GradientLike
 
 end IsWeinsteinStructure
 
