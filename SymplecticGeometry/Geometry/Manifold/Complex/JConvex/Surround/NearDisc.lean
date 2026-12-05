@@ -123,6 +123,23 @@ structure SurroundChart (m : ℕ) (φ : M → ℝ) (ι : F → M) (C : Submodule
   fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
     fderiv ℝ (φ ∘ chart) (modelDisc _ m x) = fderiv ℝ (modelLevel _ m) (modelDisc _ m x)
 
+namespace SurroundChart
+
+variable {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submodule ℂ E} (D : SurroundChart E m φ ι C)
+
+omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
+/-- The radial reparametrization fixes the centre of the disc. -/
+@[simp]
+theorem reparam_zero : D.reparam 0 = 0 := by
+  rw [D.reparam_apply, smul_zero]
+
+omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
+/-- The chart sends the origin to the centre of the disc. -/
+theorem chart_zero : D.chart 0 = ι 0 := by
+  simpa using D.chart_modelDisc 0
+
+end SurroundChart
+
 omit [FiniteDimensional ℂ E] [T2Space M] [FiniteDimensional ℝ F] in
 /-- **The surrounding near the disc in given open sets.** Given the chart `D` of the surrounding
 near the disc, an open set `U` (meant to contain `ι '' closedBall 0 1`), an open set `U₁`
@@ -189,9 +206,9 @@ structure SurroundNearDisc {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submod
   /-- The width `γ` of the handle on which the join is read through the chart. -/
   width : ℝ
   width_mem : width ∈ Ioo (0 : ℝ) 1
-  handle_subset_source :
+  width_handle_subset_source :
     {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆ D.chart.source
-  image_handle_subset :
+  image_width_handle_subset :
     D.chart '' {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆ U
   /-- The function `Ψ` inside the bent hypersurface. -/
   handle : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m) → ℝ
@@ -419,8 +436,8 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     surround_eq := rfl
     width := γ
     width_mem := hγ
-    handle_subset_source := I.innerWidth_handle_subset_source
-    image_handle_subset := I.image_innerWidth_handle_subset
+    width_handle_subset_source := I.innerWidth_handle_subset_source
+    image_width_handle_subset := I.image_innerWidth_handle_subset
     handle := I.handle
     contDiff_handle := I.contDiff_handle
     eqOn_join := I.eqOn_join

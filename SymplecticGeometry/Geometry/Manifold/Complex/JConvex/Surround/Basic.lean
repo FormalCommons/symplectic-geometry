@@ -148,24 +148,26 @@ theorem exists_surround_critical {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ, E) 
   obtain ⟨S⟩ := hU' U hU hιU U hU ((image_mono sphere_subset_closedBall).trans hιU)
   have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
   -- The centre of the disc is `Φ 0`, and near it `ψ = k₁ ∘ Ψst ∘ Φ.symm`.
-  have hΦ0 : D.chart 0 = ι 0 := by simpa [D.reparam_apply] using D.chart_modelDisc 0
   have h0src : (0 : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) ∈
       D.chart.source := hsrc ⟨0, map_zero _⟩
   have hψ0 : S.surround =ᶠ[𝓝 (D.chart 0)]
       S.handleReparam ∘ modelHandle _ m 1 64 ∘ D.chart.symm :=
     Filter.eventuallyEq_of_mem
-      (S.isOpen_discNbhd.mem_nhds (hΦ0 ▸ S.image_closedBall_subset_discNbhd ⟨0, by simp, rfl⟩))
+      (S.isOpen_discNbhd.mem_nhds
+        (D.chart_zero ▸ S.image_closedBall_subset_discNbhd ⟨0, by simp, rfl⟩))
       S.eqOn_surround
   refine ⟨S.convexReparam, S.contDiff_convexReparam, S.convexReparam_zero,
     S.deriv_convexReparam_pos, S.iteratedDeriv_two_convexReparam_nonneg, S.surround,
     S.contMDiff_surround, S.surround_eventuallyEq, S.isManifoldStrictlyPlurisubharmonicAt_surround,
     S.isRegularValue_surround, S.image_closedBall_subset_surround_neg,
     S.eq_or_mem_criticalPoints_of_surround_nonpos, ?_, ?_, fun x hx ↦ ?_⟩
-  · exact hΦ0 ▸ isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
+  · exact D.chart_zero ▸
+      isManifoldNondegenerateCriticalPoint_of_eventuallyEq_comp_modelHandle_comp_symm
       (by simp) h0src one_pos (by norm_num)
       (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0).ne' hψ0
-  · exact hΦ0 ▸ manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm (by simp) h0src
-      one_pos (by norm_num)
+  · exact D.chart_zero ▸
+      manifoldMorseIndex_of_eventuallyEq_comp_modelHandle_comp_symm (by simp) h0src one_pos
+      (by norm_num)
       (S.contDiff_handleReparam.contDiffAt.of_le (by simp)) (S.deriv_handleReparam_pos 0) hψ0
   -- Along the radius through `x = L u`, `σ (s • u) = g s • u` with `g` strictly increasing on
   -- `[0, 1]`, `g 0 = 0` and `g 1 = 1`, and `ψ (ι (L (σ (s • u)))) = k₁ (-s ^ 2)`.

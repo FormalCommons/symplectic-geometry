@@ -246,10 +246,6 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   have hσcb : P.reparam '' closedBall 0 1 = closedBall 0 1 :=
     P.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using P.norm_reparam_lt_one_iff)
       fun x hx ↦ P.reparam_eq_self x (by simpa using hx)
-  have hσ0 : P.reparam 0 = 0 := by rw [P.reparam_apply, smul_zero]
-  have hΦ0 : P.chart 0 = ι 0 := by
-    have := P.chart_modelDisc 0
-    rwa [map_zero, hσ0, map_zero] at this
   -- Step 3: the open sets near the core and near the sphere.
   obtain ⟨G, hGo, hcoreG, hGsub, hGΨ⟩ :=
     P.isHolomorphicToOrderAlongCore_chart.exists_isOpen_fderiv_ne_neg_smul_comp (by norm_num)
@@ -415,14 +411,15 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     obtain ⟨h₁, h₂⟩ := hfband x (subset_closure hx) hxb
     have hδ₃'' : δ₃ < δ'' := half_lt_self hδ''pos
     exact mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm hcf S.handleLevel_eventuallyEq
-      hband₁ (S.image_handle_subset.trans fun y hy ↦ (hUW (subset_closure hy)).1.2)
+      hband₁ (S.image_width_handle_subset.trans fun y hy ↦ (hUW (subset_closure hy)).1.2)
       (hGsub.trans inter_subset_left)
       (hGΨ S.handle S.fderiv_handle_modelDisc_modelDiscProj_nonpos
         S.fderiv_handle_sub_modelDisc_modelDiscProj_pos)
       (fun y hy ν hν ↦ (hNs (1 / 8) le_rfl S.level S.handleLevel
         S.exists_norm_fderiv_level_comp_chart_sub_le
         S.exists_norm_fderiv_handleLevel_comp_chart_sub_le y (S.outer_subset hy).1.2 ν hν).2)
-      (by linarith) ⟨by linarith, by linarith⟩ (by rwa [hΦ0]) (hf1.mdifferentiableAt one_ne_zero)
+      (by linarith) ⟨by linarith, by linarith⟩ (by rwa [P.chart_zero])
+      (hf1.mdifferentiableAt one_ne_zero)
       (hhd _) (S.deriv_convexReparam_pos _) hA (2 * ε₀) hμ
   have hUφ : Disjoint U (criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iio 0) :=
     (hUZ.mono_left subset_closure).mono_right (inter_subset_inter_right _
