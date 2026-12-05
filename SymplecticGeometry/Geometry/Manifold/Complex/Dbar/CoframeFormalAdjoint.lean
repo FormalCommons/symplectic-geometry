@@ -147,8 +147,7 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
     (hf : f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
     (hfU : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ unitaryCoframeDomain E p) (u : M → ℂ) :
     ∫ x in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u x)) (f.val x) *
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u x) (f.val x) *
         Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ z in extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω),
         riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •

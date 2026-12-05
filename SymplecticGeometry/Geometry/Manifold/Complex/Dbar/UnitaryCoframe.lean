@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
@@ -1080,10 +1080,8 @@ theorem complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm
     (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
       ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 1) :
     complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
-        (ContinuousAlternatingMap.ofSubsingleton ℝ
-          (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u
-            ((extChartAt 𝓘(ℝ, E) p).symm z))) α =
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u
+          ((extChartAt 𝓘(ℝ, E) p).symm z)) α =
       ∑ j, conj (conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
           (unitaryCoframeDualAt b p j z)) *
         complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
@@ -1100,21 +1098,19 @@ theorem complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm
   have hcoef (j : ι) : complexAlternatingFormInner
       (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
       (unitaryCoframeAt b p j ((extChartAt 𝓘(ℝ, E) p).symm z))
-      (ContinuousAlternatingMap.ofSubsingleton ℝ
-          (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u
-            ((extChartAt 𝓘(ℝ, E) p).symm z))) =
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u
+        ((extChartAt 𝓘(ℝ, E) p).symm z)) =
       conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z
         (unitaryCoframeDualAt b p j z) := by
     have h := congrArg (fun γ ↦ γ ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
         (range 𝓘(ℝ, E)) z (unitaryCoframeDualAt b p j z : E)])
       (eq_sum_inner_smul_unitaryCoframeAt b p hx
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).isOfType_ofSubsingleton_dbarFunction
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).isOfType_dbarRoughForm
           u _))
     simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
       unitaryCoframeAt_apply_unitaryCoframeDualAt b p hzt, smul_eq_mul, mul_ite, mul_one,
       mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
-    rw [← h, ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one]
+    rw [← h, SmoothAlmostComplexStructure.dbarRoughForm_apply, Matrix.cons_val_fin_one]
     exact dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hzt u _
   conv_lhs => rw [eq_sum_inner_smul_unitaryCoframeAt b p hx hα]
   rw [← inner_toWithHermitianGram, map_sum, inner_sum]

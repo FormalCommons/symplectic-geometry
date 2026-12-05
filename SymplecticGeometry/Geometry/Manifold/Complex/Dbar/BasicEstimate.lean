@@ -213,8 +213,7 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
     (θ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (hθ : ∀ x, θ x ^ 2 ≤ 1) (hg : ∀ x, g.val x = θ x • f.val x)
     {B : ℝ} (hB : ∀ x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val,
       ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          (J.dbarFunction (fun y ↦ (θ y : ℂ)) x))‖ ≤ B)
+        (J.dbarRoughForm (fun y ↦ (θ y : ℂ)) x)‖ ≤ B)
     {w : M → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hest : ∫ x in Ω, w x * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (g.val x)‖ ^ 2 *
         Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M ≤

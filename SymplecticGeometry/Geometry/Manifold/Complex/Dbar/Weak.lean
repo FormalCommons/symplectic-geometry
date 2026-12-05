@@ -184,7 +184,7 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   `(p,q)` that vanishes off a compact set of finite measure has type `(p,q)`.
 * `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction`: the `ofSmoothForm`
   class of `∂̄g`, for `g` smooth with compact support, is represented by the function `∂̄g`.
-* `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton`: the
+* `SymplecticGeometry.ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm`: the
   same, as an equality of `1`-forms.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
@@ -437,13 +437,12 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSu
 /-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
 `∂̄g` is represented by the `1`-form `∂̄g`: at almost every point `x`, its value is the alternating
 map of one vector `v ↦ J.dbarFunction g x v`. -/
-theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton {g : M → ℂ}
+theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm {g : M → ℂ}
     (hgc : HasCompactSupport g) (hg : ContMDiff I 𝓘(ℝ, ℂ) ∞ g) (hgμ : μ (tsupport g) ≠ ⊤) :
     ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M (0 + 1) x).symm
           (ofSmoothForm μ hgc hgμ
             (fun _ ↦ J.delBar_ofFunction_eq_zero_of_notMem_tsupport ⟨g, hg⟩) x) =
-        ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
-          (J.dbarFunction g x) := by
+        J.dbarRoughForm g x := by
   filter_upwards [coeFn_ofSmoothForm_delBar_ofFunction hgc hg hgμ] with x hx
   exact ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
 
@@ -1279,8 +1278,7 @@ theorem mem_graph_weakDbar_ofSmoothForm_delBar (hΩ : IsOpen Ω)
   refine (mem_graph_weakDbar_iff hΩ hψ₁ hψ₂).2 <|
     (hasWeakDbarOn_dbarFunction hΩ (hg.contMDiffOn.of_le (by simp))).congr_ae hΩ
       ((ae_weightedRestrict_iff hψ₁).1 hug) ((ae_weightedRestrict_iff hψ₂).1 ?_)
-  simp only [SmoothAlmostComplexStructure.dbarRoughForm_def]
-  exact ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton
+  exact ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
     (μ := weightedRestrict _ Ω ψ₂) (J := .ofComplexManifold E M) hgc hg hgμ
 
 /-- For `Ω` open, a weight `ψ₁` almost everywhere measurable on `Ω` and a weight `ψ₂` continuous
