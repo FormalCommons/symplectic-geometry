@@ -86,9 +86,8 @@ theorem delBar_eq_zero_of_notMem_tsupport {φ : SmoothForm I M F k} {x : M}
 /-- `∂bar` of the `0`-form of a smooth function `f` vanishes off the topological support of `f`. -/
 theorem delBar_ofFunction_eq_zero_of_notMem_tsupport (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) {x : M}
     (hx : x ∉ tsupport f) : (J.delBar (SmoothForm.ofFunction f)).val x = 0 :=
-  image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (0 + 1)]→L[ℝ] F) fun h ↦ hx <| by
-    simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using
-      J.tsupport_delBar_subset (SmoothForm.ofFunction f) h
+  J.delBar_eq_zero_of_notMem_tsupport <| by
+    simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using hx
 
 /-- `∂bar φ` vanishes at a point `x` near which `φ` vanishes. -/
 theorem delBar_eq_zero_of_eventually_eq_zero {φ : SmoothForm I M F k} {x : M}
