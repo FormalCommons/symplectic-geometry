@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.ChartPairing
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
@@ -113,19 +114,10 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
     exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum hΩ hψ x hf hfΩ
   -- The `∂̄` of the test functions, evaluated on the basis vectors.
   set dθ : Fin (Module.finrank ℝ E) → E → ℂ := fun j z ↦ conjWirtingerDeriv (θ j) z (b j)
-  have hdθ (j) : Continuous (dθ j) ∧ HasCompactSupport (dθ j) ∧ tsupport (dθ j) ⊆ D := by
-    have hdθ' : dθ j = (fun L : E →L[ℝ] ℂ ↦ ContinuousLinearMap.complexAntilinearPartL L (b j)) ∘
-        fderiv ℝ (θ j) := funext fun z ↦
-        conjWirtingerDeriv_apply_eq_complexAntilinearPartL (θ j) z (b j)
-    have h0 : (fun L : E →L[ℝ] ℂ ↦ ContinuousLinearMap.complexAntilinearPartL L (b j)) 0 = 0 := by
-      simp
-    rw [hdθ']
-    refine ⟨((ContinuousLinearMap.complexAntilinearPartL).continuous.clm_apply
-      continuous_const).comp ((hθ j).1.continuous_fderiv (by simp)),
-      ((hθ j).2.1.fderiv (𝕜 := ℝ)).comp_left h0, ?_⟩
-    exact (tsupport_comp_subset h0 _).trans ((tsupport_fderiv_subset ℝ).trans (hθ j).2.2)
+  have hθ1 (j) : ContDiff ℝ 1 (θ j) := (hθ j).1.of_le (by norm_cast)
+  have hdθ (j) : Continuous (dθ j) := (hθ1 j).continuous_conjWirtingerDeriv_apply (b j)
   set Φ : E → ℂ := fun z ↦ -∑ j, dθ j z
-  have hΦc : Continuous Φ := (continuous_finsetSum _ fun j _ ↦ (hdθ j).1).neg
+  have hΦc : Continuous Φ := (continuous_finsetSum _ fun j _ ↦ hdθ j).neg
   -- The weak equation turns the chart reading of the pairing into an integral against `Φ`.
   have hkey (u : M → ℂ) (w : RoughForm 𝓘(ℝ, E) M ℂ 1) (h : HasWeakDbarOn Ω u w) :
       IntegrableOn (fun z ↦ u (φ.symm z) * Φ z) D b.addHaar ∧
@@ -135,9 +127,8 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
           Real.exp (-ψ y) ∂μ = ∫ z in D, u (φ.symm z) * Φ z ∂b.addHaar := by
     have hu : LocallyIntegrableOn (fun z ↦ u (φ.symm z)) D b.addHaar :=
       (hasWeakDbarOn_def.1 h x 0).1
-    have hi (j) : IntegrableOn (fun z ↦ u (φ.symm z) * dθ j z) D b.addHaar := by
-      simpa only [smul_eq_mul] using (hu.integrable_smul_right_of_hasCompactSupport
-        (hdθ j).1.continuousOn (hdθ j).2.1 (hdθ j).2.2).integrableOn
+    have hi (j) : IntegrableOn (fun z ↦ u (φ.symm z) * dθ j z) D b.addHaar :=
+      hu.integrable_mul_conjWirtingerDeriv (hθ1 j) (hθ j).2.1 (hθ j).2.2 (b j)
     obtain ⟨hI, hE⟩ := hpair w fun j ↦ (hasWeakDbarOn_def.1 h x (b j)).2.1
     simp only [Φ, mul_neg, Finset.mul_sum]
     refine ⟨(integrable_finsetSum _ fun j _ ↦ hi j).neg, hI, ?_⟩
