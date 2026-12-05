@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Normed.Operator.NormedSpace
 import Mathlib.Tactic.Positivity
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # Norm bounds from a lower bound on a real functional
@@ -94,8 +95,8 @@ theorem mul_le_apply_add_of_le {F : Type*} [FunLike F E ℝ] [LinearMapClass F �
     (he : -(‖e‖ * Z) ≤ φ e) (he' : c * ‖e‖ ^ 2 + ‖e‖ * Z ≤ c / 2 * Z ^ 2) :
     c / 2 * (‖x + e‖ ^ 2 + Z ^ 2) ≤ φ (x + e) := by
   -- The error costs at most half of the constant.
-  have hn : ‖x + e‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖e‖ ^ 2) :=
-    (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x e) 2).trans (add_sq_le ..)
+  have hn : ‖x + e‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖e‖ ^ 2) := by
+    simpa using TauCeti.norm_sub_sq_le_two_mul x (-e) 0
   rw [map_add]
   nlinarith [mul_le_mul_of_nonneg_left hn hc]
 

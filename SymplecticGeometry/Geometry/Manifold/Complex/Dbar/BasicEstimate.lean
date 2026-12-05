@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import TauCeti.MeasureTheory.Integral.Bochner.Set
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import Mathlib.Algebra.Order.Chebyshev
@@ -175,39 +176,6 @@ private theorem setIntegral_le_of_forall_setIntegral_mul_sq_le {α ι : Type*} [
     exact Finset.sum_congr rfl fun j _ ↦ by ring
   linarith
 
-omit [T2Space M] in
-/-- The integrated cut-off step. Let `f` be a smooth `1`-form, `θ² ≤ 1`, and `G`, `R`
-nonnegative, with `G = 0` off the support of `f` and `G ≤ 2 (θ² R + (c |f|)²)` on it. If
-`R e^{-ψ}` and `|f|² e^{-ψ}` are integrable on `Ω`, then
-`∫_Ω G e^{-ψ} ≤ 2 ∫_Ω R e^{-ψ} + 2 c² ∫_Ω |f|² e^{-ψ}`. -/
-private theorem setIntegral_mul_exp_le_of_le_sq_mul_add {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
-    {ψ : M → ℝ} {Ω : Set M} {θ G R : M → ℝ} {c : ℝ}
-    (hqi : IntegrableOn (fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
-      (f.val x)‖ ^ 2 * Real.exp (-ψ x)) Ω (riemannianVolume 𝓘(ℝ, E) M))
-    (hθ : ∀ x, θ x ^ 2 ≤ 1) (hG0 : ∀ x, 0 ≤ G x) (hR0 : ∀ x, 0 ≤ R x)
-    (hRi : IntegrableOn (fun x ↦ R x * Real.exp (-ψ x)) Ω (riemannianVolume 𝓘(ℝ, E) M))
-    (hG : ∀ x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val,
-      G x ≤ 2 * (θ x ^ 2 * R x +
-        (c * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖) ^ 2))
-    (hG' : ∀ x ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val, G x = 0) :
-    ∫ x in Ω, G x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M ≤
-      2 * ∫ x in Ω, R x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M +
-        2 * c ^ 2 * ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2 *
-          Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
-  rw [← integral_const_mul, ← integral_const_mul,
-    ← integral_add (hRi.const_mul 2) (hqi.const_mul _)]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ mul_nonneg (hG0 x) (Real.exp_pos _).le)
-    ((hRi.const_mul 2).add (hqi.const_mul _)) (ae_of_all _ fun x ↦ ?_)
-  have he := (Real.exp_pos (-ψ x)).le
-  have hRe := mul_nonneg (hR0 x) he
-  dsimp only
-  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  · have h1 := mul_le_mul_of_nonneg_right (hG x hx) he
-    have h2 := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hR0 x) (hθ x)) he
-    linear_combination h1 + 2 * h2
-  · rw [hG' x hx, zero_mul]
-    positivity
-
 /-- One piece of the gluing. Let `f` be a smooth `1`-form with compact support, `ψ` smooth on an
 open set `O` containing that support, `θ` smooth with `θ² ≤ 1` and `|∂̄θ| ≤ B` on the support of
 `f`, and `g = θ f`. If `∫_Ω w |g|² e^{-ψ} ≤ C (∫_Ω |ϑ_ψ g|² e^{-ψ} + ∫_Ω |∂̄g|² e^{-ψ})` with
@@ -258,17 +226,41 @@ private theorem setIntegral_mul_sq_mul_le_of_val_eq_smul
       tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
     rw [show g.val = fun x ↦ θ x • f.val x from funext hg]
     exact tsupport_smul_subset_right (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ θ x) f.val
-  have h1 := setIntegral_mul_exp_le_of_le_sq_mul_add hqi hθ (fun _ ↦ sq_nonneg _)
-    (fun _ ↦ sq_nonneg _) hP (fun x hx ↦ J.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul ψ
+  set K := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  -- Since `θ² ≤ 1`, a cut-off bound `u ≤ 2 (θ² r + (B |f|)²)` on the support of `f`, for a
+  -- function `u` vanishing off it, gives `u e^{-ψ} ≤ 2 r e^{-ψ} + 2 B² |f|² e^{-ψ}` everywhere.
+  have hcut {u r : M → ℝ} (hu0 : ∀ x, 0 ≤ u x) (hr : ∀ x, 0 ≤ r x)
+      (hu : ∀ x ∈ K, u x ≤ 2 * (θ x ^ 2 * r x +
+        (B * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖) ^ 2))
+      (hu' : ∀ x ∉ K, u x = 0) (hri : IntegrableOn (fun x ↦ r x * Real.exp (-ψ x)) Ω
+        (riemannianVolume 𝓘(ℝ, E) M)) :
+      ∫ x in Ω, u x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M ≤
+        2 * ∫ x in Ω, r x * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M +
+          2 * B ^ 2 * ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
+            (f.val x)‖ ^ 2 * Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
+    have h := TauCeti.setIntegral_le_mul_add_mul_of_le
+      (μ := (riemannianVolume 𝓘(ℝ, E) M).restrict Ω) (f := fun x ↦ u x * Real.exp (-ψ x))
+      (c₁ := 2) (c₂ := 2 * B ^ 2) MeasurableSet.univ
+      (fun x _ ↦ mul_nonneg (hu0 x) (Real.exp_pos _).le) (integrableOn_univ.2 hri)
+      (integrableOn_univ.2 hqi) fun x _ ↦ ?_
+    · simpa only [Measure.restrict_univ] using h
+    have he := (Real.exp_pos (-ψ x)).le
+    by_cases hx : x ∈ K
+    · have := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hr x) (hθ x)) he
+      nlinarith [mul_le_mul_of_nonneg_right (hu x hx) he]
+    · rw [hu' x hx, zero_mul]
+      exact add_nonneg (mul_nonneg zero_le_two (mul_nonneg (hr x) he)) (by positivity)
+  have h1 := hcut (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _)
+    (fun x hx ↦ J.norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul ψ
       isOpen_univ (θ.contMDiff.mdifferentiable (by simp)).mdifferentiableOn (subset_univ _) hg x
       (hB x hx))
-    fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgK h)]
-  have h2 := setIntegral_mul_exp_le_of_le_sq_mul_add hqi hθ (fun _ ↦ sq_nonneg _)
-    (fun _ ↦ sq_nonneg _) hQ (fun x hx ↦ J.norm_delBar_sq_le_of_val_eq_smul isOpen_univ
+    (fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgK h)]) hP
+  have h2 := hcut (fun _ ↦ sq_nonneg _) (fun _ ↦ sq_nonneg _)
+    (fun x hx ↦ J.norm_delBar_sq_le_of_val_eq_smul isOpen_univ
       θ.contMDiff.contMDiffOn (subset_univ _) hg x (hB x hx))
-    fun x hx ↦ by
+    (fun x hx ↦ by
       simp [show (J.delBar g).val x = 0 from
-        image_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK (J.tsupport_delBar_subset g h))]
+        image_eq_zero_of_notMem_tsupport fun h ↦ hx (hgK (J.tsupport_delBar_subset g h))]) hQ
   refine le_of_eq_of_le (integral_congr_ae (ae_of_all _ fun x ↦ ?_))
     (hest.trans (mul_le_mul_of_nonneg_left ?_ hC))
   · simp only [hg, WithHermitianGram.norm_toWithHermitianGram_real_smul, mul_pow, sq_abs]
