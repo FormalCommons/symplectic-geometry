@@ -60,6 +60,9 @@ the inclusions into `ℝ` are affine.
 On the unit interval, the derivative of left multiplication `s ↦ T s` sends the unit vector at
 `t` to `T` times the unit vector at `T t` (`unitInterval.mfderiv_mul_left_one`).
 
+For `C^n` functions `u v : M → ℝ`, the straight line `(s, p) ↦ (1 - s) u p + s v p` between them
+is `C^n` on `[0, 1] × M`, ends included (`contMDiff_one_sub_mul_add_mul`).
+
 Tau Ceti's stationary-time gluing `ContMDiff.glue_collaredHalves`, of maps on `M × [0, 1]`, also
 holds for maps on `[0, 1] × M` (`ContMDiff.glue_collaredHalves_left`). The concatenation of two
 families `a b : [0, 1] → α` with these time maps is `SymplecticGeometry.collaredConcat a b`; it
@@ -387,6 +390,24 @@ theorem mfderiv_mul_left_one (T t : unitInterval) :
     (mfderiv_subtypeVal_Icc_smul_one t T)
 
 end unitInterval
+
+section StraightLine
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- For `C^n` functions `u v : M → ℝ`, the straight line `(s, p) ↦ (1 - s) u p + s v p` from `u`
+to `v` is `C^n` on `[0, 1] × M`, ends included. -/
+theorem contMDiff_one_sub_mul_add_mul {u v : M → ℝ} (hu : ContMDiff I 𝓘(ℝ) n u)
+    (hv : ContMDiff I 𝓘(ℝ) n v) :
+    ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) n
+      fun q : unitInterval × M ↦ (1 - (q.1 : ℝ)) * u q.2 + q.1 * v q.2 := by
+  have ht : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) n fun q : unitInterval × M ↦ (q.1 : ℝ) :=
+    contMDiff_subtypeVal_Icc.comp contMDiff_fst
+  exact ((contMDiff_const.sub ht).mul (hu.comp contMDiff_snd)).add
+    (ht.mul (hv.comp contMDiff_snd))
+
+end StraightLine
 
 section Glue
 

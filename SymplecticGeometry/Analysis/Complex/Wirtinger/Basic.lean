@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
@@ -14,6 +16,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -49,6 +52,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContinuousLinearMap.wirtingerDeriv_comp_left`: `∂(L ∘ g) = L ∘ ∂g` for a continuous
   complex-linear `L`, the analogue of Tau Ceti's `ContinuousLinearMap.conjWirtingerDeriv_comp_left`
   and derived from `TauCeti.wirtingerDeriv_comp` as that one is from Tau Ceti's chain rule.
+* `TauCeti.trace_wirtingerDeriv_eq_sum`: for `X : V → V` and a basis `b`, the complex trace of
+  `∂X(x)` is `∑ₖ ∂(b.coord k ∘ X)(x) (b k)`.
 * `TauCeti.wirtingerDeriv_comp_smul`, `TauCeti.conjWirtingerDeriv_comp_smul`: after a complex
   dilation, `∂(g (c ·))(x) = c ∂g(c x)` and `\bar∂(g (c ·))(x) = conj c \bar∂g(c x)`, for every
   `g`. The proofs are those of Tau Ceti's `TauCeti.wirtingerDeriv_comp_mul_left` and
@@ -209,6 +214,21 @@ theorem _root_.ContinuousLinearMap.wirtingerDeriv_comp_left {X : Type*} [NormedA
     [NormedSpace ℂ X] (L : W →L[ℂ] X) {x : V} (hg : DifferentiableAt ℝ g x) :
     wirtingerDeriv (fun y ↦ L (g y)) x = L.comp (wirtingerDeriv g x) := by
   rw [← Function.comp_def, wirtingerDeriv_comp L.differentiableAt hg, L.fderiv]
+
+/-- **The trace of `∂X` in a basis.** For a map `X : V → V` that is real differentiable at `x`
+and a basis `b` of `V`, the complex trace of `∂X(x)`, the holomorphic divergence of `X`, is
+`∑ₖ ∂Xₖ(x) (b k)`, where `Xₖ = b.coord k ∘ X` are the coordinates of `X`. -/
+theorem trace_wirtingerDeriv_eq_sum [FiniteDimensional ℂ V] {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℂ V) {X : V → V} {x : V} (hX : DifferentiableAt ℝ X x) :
+    LinearMap.trace ℂ V (wirtingerDeriv X x) =
+      ∑ k, wirtingerDeriv (fun y ↦ b.coord k (X y)) x (b k) := by
+  classical
+  rw [LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have h := (LinearMap.toContinuousLinearMap (b.coord k)).wirtingerDeriv_comp_left hX
+  simp only [LinearMap.coe_toContinuousLinearMap'] at h
+  rw [h]
+  simp [LinearMap.toMatrix_apply]
 
 /-- **The Wirtinger derivative after a complex dilation**: `∂(g (c ·))(x) = c ∂g(c x)`, for
 every `g`. -/

@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The J-convex surrounding relative to a Stein germ
@@ -34,12 +35,15 @@ critical Hessian is negative along the disc and positive across it, and equal to
 a smooth function `ψ'` that agrees with `φ'` near the disc and near `{a₀ ≤ φ ≤ 0}` off a
 neighbourhood `U` of the disc, with a convex reparametrization `κ ∘ φ` of `φ` elsewhere below
 the level `0`, and that is strictly plurisubharmonic on a compact sublevel `{ψ' ≤ c₀}` with
-`c₀ > φ' (ι 0)` regular, whose critical points are `ι 0` and critical points of `φ`.
+`c₀ > φ' (ι 0)` regular, whose critical points are `ι 0` and critical points of `φ`. Moreover
+`ψ' = φ'` near a given compact set `K ⊆ {a₀ ≤ φ ≤ 0}` whose points above the level
+`φ' (ι 0) * (1 - r ^ 2)` lie in `ι '' ball 0 r`, for a radius `r > 1` with `ι '' ball 0 r ⊆ D`
+on which `φ'` has the form above, and `ψ' ≥ a₂` wherever `φ ≥ a₂`, for a given level `a₂ ∈ (a₀, 0)`.
 
 The function `ψ'` is the smoothed maximum `smoothedMax ε₀ φ' S` on an open set `D'` with
 closure in `D`, and `S = A * ψ - 2 * ε₀` off `D'`, where `ψ = h ∘ f` is the J-convex surrounding
 of `SymplecticGeometry.IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm` and `A` is
-large. The steps are those of `design/stein-weinstein.md`, row 19h5:
+large. The steps are those of `design/stein-weinstein.md`, rows 19h5 and 19h6:
 
 * the band `{|φ| ≤ δ₁}` on which `dφ` is not a nonpositive multiple of `dφ'`
   (`SymplecticGeometry.exists_pos_mfderiv_ne_neg_smul_of_eqOn`), and the open set `D'`
@@ -47,8 +51,10 @@ large. The steps are those of `design/stein-weinstein.md`, row 19h5:
 * the chart `Φ` along the disc, then the open sets near the core
   (`SymplecticGeometry.IsHolomorphicToOrderAlongCore.exists_isOpen_fderiv_ne_neg_smul_comp`) and
   near the sphere (`SymplecticGeometry.exists_isOpen_mfderiv_ne_neg_smul_of_near_segments`) on
-  which the differentials of `f` and `φ'` are not opposite, which give `U`;
-* the surrounding `ψ`, the levels `δ''` and `δ₃`, and `A`
+  which the differentials of `f` and `φ'` are not opposite, which give `U`; the closure of `U`
+  also misses the points of `K` in `{φ ≤ φ' (ι 0) * (1 - ρ ^ 2)}` for a radius `ρ > 1`, so that
+  its points in `K` lie on the disc or on the core beyond the sphere, where `f < 0`;
+* the surrounding `ψ`, `ε₀ = -a₂ / 2`, the levels `δ''` and `δ₃ ≤ -f` on `K ∩ closure U`, and `A`
   (`SymplecticGeometry.exists_pos_mul_lt_and_mul_sub_two_mul_lt`), with the profile
   `κ y = smoothedMax ε₀ y (A * h y - 2 * ε₀)` (`SymplecticGeometry.smoothedMax_id_mul_sub_two_mul`);
 * the properties of the glued function: smoothness
@@ -170,15 +176,18 @@ strengthen the hypotheses of `SymplecticGeometry.IsJOrthogonallyAttached.exists_
 `0 < φ' (ι 0)`. Let `ι 0` be a critical point of `φ'`, and `C` a complex complement of the
 complex span of the tangent image `T` of `ι` at `0` such that the critical Hessian of `φ'` at
 `ι 0` is negative definite on `T`, positive definite on the real span `N` of `i • T` and `C`,
-and zero on `T × N`. Let `a₀ < 0` and `U₀` be an open set containing `ι '' closedBall 0 1`.
+and zero on `T × N`. Let `a₀ < a₂ < 0`, let `K ⊆ {a₀ ≤ φ ≤ 0}` be compact with every point `y`
+of `K` where `φ' (ι 0) * (1 - r ^ 2) < φ y` in `ι '' ball 0 r`, and let `U₀` be an open set
+containing `ι '' closedBall 0 1`.
 
 Then there are an open `U` with compact closure, `ι '' closedBall 0 1 ⊆ U ⊆ U₀ ∩ D`, a smooth
 `κ : ℝ → ℝ` with `κ' > 0`, `κ'' ≥ 0`, `κ = id` on `[a₀, 0]` and so `κ 0 = 0`, a smooth
 `ψ' : M → ℝ`, a level `c₀ > φ' (ι 0)` and an open `V'` such that:
 
 * `ψ' = φ'` on `V'`, which contains `ι '' closedBall 0 1` and the points of `{a₀ ≤ φ ≤ 0}` off
-  `U`;
+  `U`, and `K`;
 * `ψ' = κ ∘ φ` near every point off `U` where `φ < 0`;
+* `a₂ ≤ ψ'` wherever `a₂ ≤ φ`;
 * `ψ'` is strictly plurisubharmonic at every point of `{ψ' ≤ c₀}`, which is compact, `c₀` is a
   regular value of `ψ'`, and `{ψ' < c₀}` contains the disc and the points of `{φ ≤ 0}` off `U`;
 * every critical point `x` of `ψ'` with `ψ' x ≤ c₀` is `ι 0`, or lies off `U` and is a
@@ -209,20 +218,23 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       ∀ w ∈ Submodule.span ℝ
         (Complex.I • (range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) : Set E) ∪ (C : Set E)),
         criticalHessian 𝓘(ℝ, E) φ' (ι 0) v w = 0)
-    {a₀ : ℝ} (ha₀ : a₀ < 0) {U₀ : Set M} (hU₀ : IsOpen U₀) (hιU₀ : ι '' closedBall 0 1 ⊆ U₀) :
+    {a₀ a₂ : ℝ} (ha₂ : a₂ ∈ Ioo a₀ 0) {K : Set M} (hKc : IsCompact K) (hKφ : K ⊆ φ ⁻¹' Icc a₀ 0)
+    (hKι : ∀ y ∈ K, φ' (ι 0) * (1 - r ^ 2) < φ y → y ∈ ι '' ball 0 r)
+    {U₀ : Set M} (hU₀ : IsOpen U₀) (hιU₀ : ι '' closedBall 0 1 ⊆ U₀) :
     ∃ U : Set M, IsOpen U ∧ IsCompact (closure U) ∧ ι '' closedBall 0 1 ⊆ U ∧ U ⊆ U₀ ∩ D ∧
     ∃ κ : ℝ → ℝ, ContDiff ℝ ∞ κ ∧ (∀ y, 0 < deriv κ y) ∧ (∀ y, 0 ≤ iteratedDeriv 2 κ y) ∧
       EqOn κ id (Icc a₀ 0) ∧ κ 0 = 0 ∧
     ∃ ψ' : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ' ∧
     ∃ c₀ : ℝ, φ' (ι 0) < c₀ ∧
     ∃ V' : Set M, IsOpen V' ∧ EqOn ψ' φ' V' ∧ ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V' ∧
-      (∀ x ∉ U, φ x < 0 → ψ' =ᶠ[𝓝 x] κ ∘ φ) ∧
+      K ⊆ V' ∧ (∀ x ∉ U, φ x < 0 → ψ' =ᶠ[𝓝 x] κ ∘ φ) ∧ (∀ x, a₂ ≤ φ x → a₂ ≤ ψ' x) ∧
       (∀ x, ψ' x ≤ c₀ → IsManifoldStrictlyPlurisubharmonicAt E ψ' x) ∧
       IsCompact {x | ψ' x ≤ c₀} ∧ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ' c₀ ∧
       ι '' closedBall 0 1 ∪ (φ ⁻¹' Iic 0 \ U) ⊆ {x | ψ' x < c₀} ∧
       ∀ x ∈ criticalPoints 𝓘(ℝ, E) ψ', ψ' x ≤ c₀ →
         x = ι 0 ∨ x ∉ U ∧ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ φ x < 0 ∧ ψ' =ᶠ[𝓝 x] κ ∘ φ := by
   classical
+  have ha₀ : a₀ < 0 := ha₂.1.trans ha₂.2
   have hφ1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 φ := hφ.of_le (by simp)
   have hφ'1 : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 1 φ' D := hφ'D.of_le (by simp)
   have hφ0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0 := by
@@ -240,64 +252,122 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     · exact (h.pos y hy).le
     · exact (h.eq_zero y hy).ge
   -- Step 2: the chart along the disc.
-  obtain ⟨m, -, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC, hφΦ, hU'⟩ :=
+  obtain ⟨m, ⟨_, L, R⟩, hU'⟩ :=
     h.exists_surround_comp_modelChart_symm hφ (fun x hx ↦ hφs x (hx.trans hδ₀.le)) hφ0 hι hιR
       hC (η := 1 / 8) (by norm_num)
-  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
-    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hσball)
-      fun x hx ↦ hσs x (by simpa using hx)
-  have hσ0 : σ 0 = 0 := by rw [hστ, smul_zero]
-  have hΦ0 : Φ 0 = ι 0 := by
-    have := hval 0
-    rwa [map_zero, hσ0, map_zero] at this
   -- Step 3: the open sets near the core and near the sphere.
-  obtain ⟨G, hGo, hcoreG, hGsub, hGΨ⟩ := hΦ.exists_isOpen_fderiv_ne_neg_smul_comp (by norm_num)
-    (hτ.of_le (by simp)) hτpos hτ0 hστ
-    (fun x hx ↦ by rw [← hσcb]; exact mem_image_of_mem σ hx) hval hΦC hD (hφ'D.of_le (by simp))
+  obtain ⟨G, hGo, hcoreG, hGsub, hGΨ⟩ :=
+    R.isHolomorphicToOrderAlongCore_chart.exists_isOpen_fderiv_ne_neg_smul_comp (by norm_num)
+    (R.contDiff_radialFactor.of_le (by simp)) R.radialFactor_pos R.radialFactor_eventuallyEq_one
+    R.reparam_apply
+    (fun x hx ↦ by rw [← R.image_reparam_closedBall]; exact mem_image_of_mem R.reparam hx)
+    R.chart_modelDisc R.mfderiv_chart_zero_zero_prod_mem hD (hφ'D.of_le (by simp))
     hr (subset_union_right.trans hDφ) hφ'ι hφ'0 hcrit hT hNpos hTN
   obtain ⟨Ns, hNso, hsphNs, -, hNs⟩ := exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
-    h.eq_zero hφ1 (fun x hx ↦ by rw [hval, hσs x hx]) (fun x _ ↦
-      hΦ.range_modelDisc_subset_source ⟨x, rfl⟩) hφΦ hD
+    h.eq_zero hφ1
+    (fun x hx ↦ by
+      rw [R.chart_modelDisc, Function.comp_apply, R.reparam_eq_self hx, Function.comp_apply])
+    (fun x _ ↦ R.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source ⟨x, rfl⟩)
+    R.fderiv_comp_chart_modelDisc hD
     ((image_mono sphere_subset_closedBall).trans hιD) hφ'1 hφ'φ 64
-  have hΦGo : IsOpen (Φ '' G) :=
-    Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hGo (hGsub.trans inter_subset_left)
-  have hιG : ι '' closedBall 0 1 ⊆ Φ '' G := by
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨z, hz, hzx⟩ : L.symm x ∈ σ '' closedBall 0 1 := by
-      rw [hσcb]
-      simpa using hx
-    exact ⟨modelDisc _ m z, hcoreG (mem_image_of_mem _ hz), by rw [hval, hzx]; simp⟩
+  -- The level `b = φ' (ι 0) * (1 - ρ ^ 2)` for a radius `ρ ∈ (1, r]` such that `ι` maps
+  -- `ball 0 ρ` into the image of the part of the core inside `Φ.source`.
+  obtain ⟨ρ₀, hρ₀, hρ₀sub⟩ := IsOpen.exists_gt_closedBall_subset (x := (0 : F)) (r := 1)
+    (R.chart.open_source.preimage ((modelDisc _ m).continuous.comp
+      (R.reparam.symm.continuous.comp L.symm.continuous))) fun z hz ↦ by
+      have hx : R.reparam.symm (L.symm z) ∈ closedBall 0 1 := by
+        simpa [R.norm_reparam_symm_le_one_iff] using hz
+      exact (hGsub (hcoreG (mem_image_of_mem _ hx))).1
+  set ρ := min ρ₀ r
+  have hρ1 : 1 < ρ := lt_min hρ₀ hr
+  have hρsub : ∀ z : F, ‖z‖ < ρ → modelDisc _ m (R.reparam.symm (L.symm z)) ∈ R.chart.source :=
+    fun z hz ↦ hρ₀sub (mem_closedBall_zero_iff.2 (hz.le.trans (min_le_left _ _)))
+  set b := φ' (ι 0) * (1 - ρ ^ 2)
+  have hb : b < 0 := mul_neg_of_pos_of_neg hφ'0 (by nlinarith)
+  have hbr : φ' (ι 0) * (1 - r ^ 2) ≤ b :=
+    mul_le_mul_of_nonneg_left (by nlinarith [min_le_right ρ₀ r]) hφ'0.le
+  -- On the closed disc, `0 ≤ φ'`.
+  have hφ'disc : ∀ x ∈ ι '' closedBall 0 1, 0 ≤ φ' x := by
+    rintro _ ⟨y, hy, rfl⟩
+    rw [hφ'ι y (closedBall_subset_ball hr hy)]
+    have : ‖y‖ ≤ 1 := mem_closedBall_zero_iff.1 hy
+    exact mul_nonneg hφ'0.le (by nlinarith [norm_nonneg y])
+  set Kb := K ∩ φ ⁻¹' Iic b
+  have hKb : IsClosed Kb := hKc.isClosed.inter (isClosed_Iic.preimage hφ.continuous)
+  have hDa₂ : IsOpen (D ∩ φ' ⁻¹' Ioi a₂) := hφ'D.continuousOn.isOpen_inter_preimage hD isOpen_Ioi
+  have hιW : ι '' closedBall 0 1 ⊆ (D ∩ φ' ⁻¹' Ioi a₂) ∩ Kbᶜ := fun x hx ↦
+    ⟨⟨hιD hx, ha₂.2.trans_le (hφ'disc x hx)⟩, fun hxK ↦ (hb.trans_le (hφι x hx)).not_ge hxK.2⟩
+  have hΦGo : IsOpen (R.chart '' G) :=
+    R.chart.toOpenPartialHomeomorph.isOpen_image_of_subset_source hGo
+      (hGsub.trans inter_subset_left)
+  have hιG : ι '' closedBall 0 1 ⊆ R.chart '' G :=
+    R.image_closedBall_subset_image_chart_of_comp fun z hz ↦ hcoreG (mem_image_of_mem _ hz)
   -- Steps 1 and 3: the levels `δ₂` and `δ₁`, and the open sets `D'` and `U`.
   obtain ⟨δ₂, hδ₂, δ₁, hδ₁, hδ₁₂, hband₁, D', hD'o, hD'c, hD'D, hD'sub, hD'fr, U, hUo, hιU, hUc,
       hUW, hUZ⟩ :=
     exists_levels_and_isOpen_subset hφ1 hδ₀ hK hφc hD (subset_union_left.trans hDφ) hφ'1 hφ'φ
-      hιcb hιD (hU₀.inter hΦGo) (subset_inter hιU₀ hιG) hφι
+      hιcb hιD ((hU₀.inter hΦGo).inter (hDa₂.inter hKb.isOpen_compl))
+      (subset_inter (subset_inter hιU₀ hιG) hιW) hφι
   have hUD' : closure U ⊆ D' := fun x hx ↦ (hUW hx).2
   -- Step 4: the surrounding for `U` and `Ns`.
-  obtain ⟨hh, ψ, hhs, hh0, hh', hh'', hψ, hψφ, hψs, hψ0, hψdisc, -, -, -, -, -, -, -, -, hψcrit,
-      -, f, hf, hψf, γ, -, -, hHU, Ψ, -, -, hΨX, hΨY, W₀, -, hW₀sub, θ, θ', -, -, -, hθ'φ,
-      hθη, hθ'η, c, hc, hcf⟩ :=
-    hU' U hUo hιU Ns hNso hsphNs
-  have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
-  have hhd : Differentiable ℝ hh := hhs.differentiable (by simp)
-  have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by simp)
+  obtain ⟨S⟩ := hU' U hUo hιU Ns hNso hsphNs
+  obtain ⟨c, hc, hcf⟩ := S.exists_join_eventuallyEq
+  have hhmono : StrictMono S.convexReparam := strictMono_of_deriv_pos S.deriv_convexReparam_pos
+  have hhd : Differentiable ℝ S.convexReparam := S.contDiff_convexReparam.differentiable (by simp)
+  have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 S.join := S.contMDiff_join.of_le (by simp)
   -- Off `U`, `f = φ` near every point.
-  have hfφ : ∀ x ∉ U, f =ᶠ[𝓝 x] φ := fun x hx ↦ by
-    filter_upwards [hψφ x hx] with y hy
-    exact hhmono.injective (by simpa [hψf] using hy)
-  have hfδ₀ : IsCompact (f ⁻¹' Iic δ₀) :=
-    (hUc.union hK).of_isClosed_subset (isClosed_Iic.preimage hf.continuous) fun x hx ↦ by
-      by_cases hxU : x ∈ U
-      · exact .inl (subset_closure hxU)
-      · exact .inr (show φ x ≤ δ₀ from (hfφ x hxU).eq_of_nhds ▸ hx)
-  have hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f 0 :=
-    IsRegularValue.of_scalar_comp (hf1.mdifferentiable one_ne_zero) (hh' 0).ne'
-      (by rwa [hh0, ← hψf])
-  -- Step 5: `ε₀ > 0`, any, and the level `δ''`.
-  obtain ⟨ε₀, hε₀⟩ : ∃ ε₀ : ℝ, 0 < ε₀ := ⟨1, one_pos⟩
+  have hfφ : ∀ x ∉ U, S.join =ᶠ[𝓝 x] φ := fun x hx ↦ by
+    filter_upwards [S.surround_eventuallyEq x hx] with y hy
+    exact hhmono.injective (by simpa [S.surround_eq] using hy)
+  have hfδ₀ : IsCompact (S.join ⁻¹' Iic δ₀) :=
+    (hUc.union hK).of_isClosed_subset (isClosed_Iic.preimage S.contMDiff_join.continuous)
+      fun x hx ↦ by
+        by_cases hxU : x ∈ U
+        · exact .inl (subset_closure hxU)
+        · exact .inr (show φ x ≤ δ₀ from (hfφ x hxU).eq_of_nhds ▸ hx)
+  have hf0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) S.join 0 :=
+    IsRegularValue.of_scalar_comp (hf1.mdifferentiable one_ne_zero)
+      (S.deriv_convexReparam_pos 0).ne'
+      (by rw [S.convexReparam_zero, ← S.surround_eq]; exact S.isRegularValue_surround)
+  -- On the points of `K` in the closure of `U`, which lie in `{φ > b}` and so on the disc or on
+  -- the core beyond the sphere, `f < 0`.
+  have hfK : ∀ y ∈ K ∩ closure U, S.join y < 0 := by
+    rintro y ⟨hyK, hyU⟩
+    have hyb : b < φ y := lt_of_not_ge fun hle ↦ (hUW hyU).1.2.2 ⟨hyK, hle⟩
+    have hy0 : φ y ≤ 0 := (hKφ hyK).2
+    have hψy : S.surround y < 0 := by
+      obtain ⟨z, hz, rfl⟩ := hKι y hyK (hbr.trans_lt hyb)
+      have hφz : φ (ι z) = φ' (ι 0) * (1 - ‖z‖ ^ 2) := by
+        rw [← hφ'φ hy0, hφ'ι z hz]
+      rcases le_or_gt ‖z‖ 1 with hz1 | hz1
+      · exact S.image_closedBall_subset_surround_neg
+          (mem_image_of_mem ι (mem_closedBall_zero_iff.2 hz1))
+      have hzρ : ‖z‖ < ρ := by
+        by_contra hcon
+        have : φ' (ι 0) * (1 - ‖z‖ ^ 2) ≤ b :=
+          mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg z]) hφ'0.le
+        linarith
+      have hσx : R.reparam (R.reparam.symm (L.symm z)) = L.symm z := R.reparam.apply_symm_apply _
+      have hx1 : 1 < ‖R.reparam.symm (L.symm z)‖ := by
+        rwa [← not_le, R.norm_reparam_symm_le_one_iff, LinearIsometryEquiv.norm_map, not_le]
+      have hιz : R.chart (modelDisc _ m (R.reparam.symm (L.symm z))) = ι z := by
+        rw [R.chart_modelDisc, Function.comp_apply, hσx, Function.comp_apply, L.apply_symm_apply]
+      have := S.surround_chart_modelDisc_neg _ hx1 (hρsub z hzρ) (by
+        rw [hιz, hφz]
+        exact mul_neg_of_pos_of_neg hφ'0 (by nlinarith))
+      rwa [hιz] at this
+    rw [S.surround_eq, Function.comp_apply, ← S.convexReparam_zero] at hψy
+    exact hhmono.lt_iff_lt.1 hψy
+  obtain ⟨cK, hcK, hcKf⟩ := (hKc.inter_right isClosed_closure).exists_forall_le'
+    S.contMDiff_join.continuous.neg.continuousOn (a := 0) fun y hy ↦ neg_pos.2 (hfK y hy)
+  -- Step 5: `ε₀ = -a₂ / 2`, and the level `δ''`.
+  obtain ⟨ε₀, hε₀, hε₀a₂⟩ : ∃ ε₀ : ℝ, 0 < ε₀ ∧ a₂ = -2 * ε₀ :=
+    ⟨-a₂ / 2, by linarith [ha₂.2], by ring⟩
   obtain ⟨δ'', hδ''pos, hδ''b, hδ''₀, hfδ'', hψδ'', hfneg⟩ :=
-    exists_level_of_isRegularValue hf hψ hδ₀ hfδ₀ hf0
-      (fun x hx ↦ hψs x (by rw [hψf, Function.comp_apply, ← hh0]; exact hhmono.monotone hx))
+    exists_level_of_isRegularValue S.contMDiff_join S.contMDiff_surround hδ₀ hfδ₀ hf0
+      (fun x hx ↦ S.isManifoldStrictlyPlurisubharmonicAt_surround x (by
+        rw [S.surround_eq, Function.comp_apply, ← S.convexReparam_zero]
+        exact hhmono.monotone hx))
       (lt_min hδ₁ hc)
   have hδ''₁ : δ'' < δ₁ := hδ''b.trans_le (min_le_left _ _)
   have hδ''c : δ'' < c := hδ''b.trans_le (min_le_right _ _)
@@ -307,27 +377,30 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   obtain ⟨hi, hhi⟩ := (hD'c.bddAbove_image hφ'cl)
   have hlo' : ∀ x ∈ closure D', lo ≤ φ' x := fun x hx ↦ hlo (mem_image_of_mem _ hx)
   have hhi' : ∀ x ∈ closure D', φ' x ≤ hi := fun x hx ↦ hhi (mem_image_of_mem _ hx)
-  set δ₃ := δ'' / 2
-  have hδ₃ : 0 < δ₃ := half_pos hδ''pos
+  set δ₃ := min (δ'' / 2) cK
+  have hδ₃ : 0 < δ₃ := lt_min (half_pos hδ''pos) hcK
+  have hδ₃'' : δ₃ < δ'' := (min_le_left _ _).trans_lt (half_lt_self hδ''pos)
   obtain ⟨A, hA, hAa₀, hAlo, hAhi⟩ :=
-    exists_pos_mul_lt_and_mul_sub_two_mul_lt hhmono hh0 ha₀ hδ₃ ε₀ lo hi
-  set g : ℝ → ℝ := fun t ↦ A * hh t - 2 * ε₀
+    exists_pos_mul_lt_and_mul_sub_two_mul_lt hhmono S.convexReparam_zero ha₀ hδ₃ ε₀ lo hi
+  set g : ℝ → ℝ := fun t ↦ A * S.convexReparam t - 2 * ε₀
   have hgmono : StrictMono g := (hhmono.const_mul hA).add_const _
   have hgd : ∀ t, deriv g t ≠ 0 := fun t ↦ by
     simp only [g]
     rw [deriv_sub_const, deriv_const_mul _ (hhd t)]
-    exact (mul_pos hA (hh' t)).ne'
-  have hgS : g ∘ f = fun y ↦ A * ψ y + -(2 * ε₀) := by
-    ext y; simp [g, hψf, sub_eq_add_neg]
-  have hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (g ∘ f) := by
-    rw [hgS]; exact (contMDiff_const.mul hψ).add contMDiff_const
-  obtain ⟨hκs, hκ', hκ'', hκid⟩ := smoothedMax_id_mul_sub_two_mul hhs (by simp) hh0 hh' hh''
+    exact (mul_pos hA (S.deriv_convexReparam_pos t)).ne'
+  have hgS : g ∘ S.join = fun y ↦ A * S.surround y + -(2 * ε₀) := by
+    ext y; simp [g, S.surround_eq, sub_eq_add_neg]
+  have hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (g ∘ S.join) := by
+    rw [hgS]; exact (contMDiff_const.mul S.contMDiff_surround).add contMDiff_const
+  obtain ⟨hκs, hκ', hκ'', hκid⟩ :=
+    smoothedMax_id_mul_sub_two_mul S.contDiff_convexReparam (by simp) S.convexReparam_zero
+      S.deriv_convexReparam_pos S.iteratedDeriv_two_convexReparam_nonneg
     hε₀ hA hAa₀.le
-  set κ : ℝ → ℝ := fun y ↦ smoothedMax ε₀ y (A * hh y - 2 * ε₀)
-  set ψ' := D'.piecewise (fun y ↦ smoothedMax ε₀ (φ' y) (g (f y))) (g ∘ f)
-  have hδ₃₂ : δ₃ < δ₂ := (half_lt_self hδ''pos).trans (hδ''₁.trans hδ₁₂)
+  set κ : ℝ → ℝ := fun y ↦ smoothedMax ε₀ y (A * S.convexReparam y - 2 * ε₀)
+  set ψ' := D'.piecewise (fun y ↦ smoothedMax ε₀ (φ' y) (g (S.join y))) (g ∘ S.join)
+  have hδ₃₂ : δ₃ < δ₂ := hδ₃''.trans (hδ''₁.trans hδ₁₂)
   -- On the frontier of `D'`, which misses the closure of `U`, `S = g ∘ φ > φ' + ε₀`.
-  have hfr : ∀ x ∈ frontier D', φ' x + ε₀ < g (f x) := by
+  have hfr : ∀ x ∈ frontier D', φ' x + ε₀ < g (S.join x) := by
     intro x hx
     have hxU : x ∉ U := fun hxU ↦ (hD'o.frontier_eq ▸ hx).2 (hUD' (subset_closure hxU))
     have hφx : δ₂ ≤ φ x := hD'fr hx
@@ -336,7 +409,7 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
       _ < g δ₃ := hAhi
       _ ≤ g (φ x) := hgmono.monotone (hδ₃₂.le.trans hφx)
   -- On the band `|S - φ'| < ε₀` inside `D'`, `|f| < δ₃`.
-  have hfband : ∀ x ∈ closure D', |g (f x) - φ' x| < ε₀ → f x ∈ Ioo (-δ₃) δ₃ :=
+  have hfband : ∀ x ∈ closure D', |g (S.join x) - φ' x| < ε₀ → S.join x ∈ Ioo (-δ₃) δ₃ :=
     fun x hx hxb ↦ by
       obtain ⟨h₁, h₂⟩ := abs_lt.1 hxb
       exact ⟨hgmono.lt_iff_lt.1 (by linarith [hlo' x hx]),
@@ -352,33 +425,67 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   -- The open set `V'` on which `ψ' = φ'`.
   obtain ⟨V', hV'o, hV'eq, hV'sub⟩ := exists_isOpen_eqOn_piecewise_smoothedMax_left hε₀ hD'o
     (hφ'D.continuousOn.mono fun x hx ↦ hD'D (subset_closure hx))
-    (f := φ') (g := g ∘ f) hS.continuous.continuousOn
+    (f := φ') (g := g ∘ S.join) hS.continuous.continuousOn
   -- On `[a₀, 0]`, `A * h y - ε₀ < y`, by convexity of `h`.
-  have hAy : ∀ y ∈ Icc a₀ 0, A * hh y - ε₀ < y := fun y hy ↦ by
-    have := ((convexOn_univ_of_iteratedDeriv_two_nonneg (hhs.of_le (by simp)) hh'').smul
-      hA.le).sub_id_lt_of_mem_Icc (mem_univ _) (mem_univ _) (c := ε₀)
-      (by simp only [smul_eq_mul]; linarith) (by simp [hh0, hε₀]) hy
+  have hAy : ∀ y ∈ Icc a₀ 0, A * S.convexReparam y - ε₀ < y := fun y hy ↦ by
+    have := ((convexOn_univ_of_iteratedDeriv_two_nonneg (S.contDiff_convexReparam.of_le (by simp))
+      S.iteratedDeriv_two_convexReparam_nonneg).smul hA.le).sub_id_lt_of_mem_Icc (mem_univ _)
+      (mem_univ _) (c := ε₀)
+      (by simp only [smul_eq_mul]; linarith) (by simp [S.convexReparam_zero, hε₀]) hy
     simp only [smul_eq_mul] at this
     linarith
   have hιV' : ι '' closedBall 0 1 ∪ (φ ⁻¹' Icc a₀ 0 \ U) ⊆ V' := by
     rintro x (⟨y, hy, rfl⟩ | ⟨hx, hxU⟩)
     · refine hV'sub ⟨hUD' (subset_closure (hιU (mem_image_of_mem _ hy))), ?_⟩
-      have hfx : f (ι y) < 0 := by
-        have := hψdisc (mem_image_of_mem _ hy)
-        rw [mem_ofPred_eq, hψf, Function.comp_apply, ← hh0] at this
+      have hfx : S.join (ι y) < 0 := by
+        have := S.image_closedBall_subset_surround_neg (mem_image_of_mem _ hy)
+        rw [mem_ofPred_eq, S.surround_eq, Function.comp_apply, ← S.convexReparam_zero] at this
         exact hhmono.lt_iff_lt.1 this
-      have hφ'y : 0 ≤ φ' (ι y) := by
-        rw [hφ'ι y (closedBall_subset_ball hr hy)]
-        have : ‖y‖ ≤ 1 := mem_closedBall_zero_iff.1 hy
-        exact mul_nonneg hφ'0.le (by nlinarith [norm_nonneg y])
-      have : g (f (ι y)) < g 0 := hgmono hfx
-      simp only [Function.comp_apply, g, hh0] at this ⊢
+      have hφ'y : 0 ≤ φ' (ι y) := hφ'disc _ (mem_image_of_mem _ hy)
+      have : g (S.join (ι y)) < g 0 := hgmono hfx
+      simp only [Function.comp_apply, g, S.convexReparam_zero] at this ⊢
       linarith
     · have hxD' : x ∈ D' := hD'sub (.inl (show φ x < δ₂ from hx.2.trans_lt hδ₂.1))
       refine hV'sub ⟨hxD', ?_⟩
       simp only [Function.comp_apply, g, (hfφ x hxU).eq_of_nhds, hφ'φ (show φ x ≤ 0 from hx.2)]
       linarith [hAy _ hx]
   have hψ'V' : EqOn ψ' φ' V' := hV'eq
+  -- `K ⊆ V'`: on `K ∩ U`, `f ≤ -δ₃`, so `S < φ' - ε₀`.
+  have hKV' : K ⊆ V' := by
+    intro y hyK
+    by_cases hyU : y ∈ U
+    · have hyD' : y ∈ D' := hUD' (subset_closure hyU)
+      refine hV'sub ⟨hyD', ?_⟩
+      have hfy : S.join y ≤ -δ₃ := by
+        have : δ₃ ≤ cK := min_le_right _ _
+        have hy := hcKf y ⟨hyK, subset_closure hyU⟩
+        rw [Pi.neg_apply] at hy
+        linarith
+      have h₁ : g (S.join y) ≤ g (-δ₃) := hgmono.monotone hfy
+      simp only [Function.comp_apply]
+      linarith [hlo' y (subset_closure hyD')]
+    · exact hιV' (.inr ⟨hKφ hyK, hyU⟩)
+  -- The bound `a₂ ≤ ψ'` on `{a₂ ≤ φ}`.
+  have hbound : ∀ x, a₂ ≤ φ x → a₂ ≤ ψ' x := by
+    intro x hx
+    by_cases hxU : x ∈ U
+    · have hxD' : x ∈ D' := hUD' (subset_closure hxU)
+      have h₁ : a₂ < φ' x := (hUW (subset_closure hxU)).1.2.1.2
+      have h₂ : φ' x ≤ ψ' x := by
+        simp only [ψ', piecewise_eq_of_mem _ _ _ hxD']
+        exact le_smoothedMax_left hε₀ _ _
+      linarith
+    rcases le_or_gt (φ x) 0 with h0 | h0
+    · rw [hψ'V' (hιV' (.inr ⟨⟨ha₂.1.le.trans hx, h0⟩, hxU⟩)), hφ'φ h0]
+      exact hx
+    · have h₁ : g (S.join x) ≤ ψ' x :=
+        le_piecewise_smoothedMax_right (f := φ') (g := g ∘ S.join) (s := D') hε₀ x
+      have h₂ : g 0 < g (S.join x) := by
+        rw [(hfφ x hxU).eq_of_nhds]
+        exact hgmono h0
+      have h₃ : g 0 = A * S.convexReparam 0 - 2 * ε₀ := rfl
+      rw [S.convexReparam_zero] at h₃
+      linarith
   -- The level `c₀ = g δ''` and the hypotheses of the lemmas on the glued function.
   have hψ'smooth : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ' :=
     contMDiff_piecewise_smoothedMax hε₀ hD hD'o hD'D hφ'D hS hfr
@@ -386,39 +493,45 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   -- On the disc, `φ' ≤ hi < g δ₃ < g δ''`.
   have hιc : ∀ x ∈ ι '' closedBall 0 1, φ' x < g δ'' := fun x hx ↦ by
     have := hhi' _ (subset_closure (hUD' (subset_closure (hιU hx))))
-    have := hgmono (half_lt_self hδ''pos)
+    have := hgmono hδ₃''
     linarith
   have hc₀ : φ' (ι 0) < g δ'' := hιc _ hι0
   have hκ0 : κ 0 = 0 := hκid ⟨ha₀.le, le_rfl⟩
   have hκc : ∀ y < 0, κ y < g δ'' := fun y hy ↦
     ((strictMono_of_deriv_pos hκ') hy).trans_le (hκ0.trans_le (hφ'0.trans hc₀).le)
   have hp₀ : ψ' (ι 0) < g δ'' := by rw [hψ'V' (hιV' (.inl hι0))]; exact hc₀
-  have hfc : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ≤ δ'' →
-      x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ f =ᶠ[𝓝 x] φ := fun x hx hxδ ↦
-    eq_or_mem_criticalPoints_of_comp_of_neg (hf1.mdifferentiable one_ne_zero) hh0 hh'
-      (hψf ▸ hψcrit) hx (hfneg x hx hxδ)
+  have hfc : ∀ x ∈ criticalPoints 𝓘(ℝ, E) S.join, S.join x ≤ δ'' →
+      x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ S.join =ᶠ[𝓝 x] φ := fun x hx hxδ ↦
+    eq_or_mem_criticalPoints_of_comp_of_neg (hf1.mdifferentiable one_ne_zero) S.convexReparam_zero
+      S.deriv_convexReparam_pos
+      (S.surround_eq ▸ S.eq_or_mem_criticalPoints_of_surround_nonpos) hx (hfneg x hx hxδ)
   have hφcδ : criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Icc 0 δ'' = ∅ :=
     eq_empty_iff_forall_notMem.2 fun x hx ↦ hφc x ⟨hx.2.1, hx.2.2.trans hδ''₀⟩ hx.1
-  have hband : ∀ x ∈ D', x ≠ ι 0 → |g (f x) - φ' x| < ε₀ → ∀ μ : ℝ, 0 < μ →
-      mvfderiv 𝓘(ℝ, E) (g ∘ f) x ≠ -μ • mvfderiv 𝓘(ℝ, E) φ' x := by
+  have hband : ∀ x ∈ D', x ≠ ι 0 → |g (S.join x) - φ' x| < ε₀ → ∀ μ : ℝ, 0 < μ →
+      mvfderiv 𝓘(ℝ, E) (g ∘ S.join) x ≠ -μ • mvfderiv 𝓘(ℝ, E) φ' x := by
     intro x hx hx0 hxb μ hμ
     obtain ⟨h₁, h₂⟩ := hfband x (subset_closure hx) hxb
-    have hδ₃'' : δ₃ < δ'' := half_lt_self hδ''pos
-    exact mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm hcf hθ'φ hband₁
-      (hHU.trans fun y hy ↦ (hUW (subset_closure hy)).1.2) (hGsub.trans inter_subset_left)
-      (hGΨ Ψ hΨX hΨY)
-      (fun y hy ν hν ↦ (hNs (1 / 8) le_rfl θ θ' hθη hθ'η y (hW₀sub hy).1.2 ν hν).2)
-      (by linarith) ⟨by linarith, by linarith⟩ (by rwa [hΦ0]) (hf1.mdifferentiableAt one_ne_zero)
-      (hhd _) (hh' _) hA (2 * ε₀) hμ
+    exact mvfderiv_comp_ne_neg_smul_of_eventuallyEq_or_comp_symm hcf S.handleLevel_eventuallyEq
+      hband₁ (S.image_width_handle_subset.trans fun y hy ↦ (hUW (subset_closure hy)).1.1.2)
+      (hGsub.trans inter_subset_left)
+      (hGΨ S.handle S.fderiv_handle_modelDisc_modelDiscProj_nonpos
+        S.fderiv_handle_sub_modelDisc_modelDiscProj_pos)
+      (fun y hy ν hν ↦ (hNs (1 / 8) le_rfl S.level S.handleLevel
+        S.exists_norm_fderiv_level_comp_chart_sub_le
+        S.exists_norm_fderiv_handleLevel_comp_chart_sub_le y (S.outer_subset hy).1.2 ν hν).2)
+      (by linarith) ⟨by linarith, by linarith⟩
+      (by simpa)
+      (hf1.mdifferentiableAt one_ne_zero)
+      (hhd _) (S.deriv_convexReparam_pos _) hA (2 * ε₀) hμ
   have hUφ : Disjoint U (criticalPoints 𝓘(ℝ, E) φ ∩ φ ⁻¹' Iio 0) :=
     (hUZ.mono_left subset_closure).mono_right (inter_subset_inter_right _
       fun y (hy : φ y < 0) ↦ show φ y ≤ δ₀ from hy.le.trans hδ₀.le)
   have hφ'd : MDifferentiableOn 𝓘(ℝ, E) 𝓘(ℝ) φ' D := hφ'D.mdifferentiableOn (by simp)
-  have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hf.mdifferentiable (by simp)
-  refine ⟨U, hUo, hUc, hιU, fun x hx ↦ show x ∈ U₀ ∩ D from ⟨(hUW (subset_closure hx)).1.1,
+  have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) S.join := S.contMDiff_join.mdifferentiable (by simp)
+  refine ⟨U, hUo, hUc, hιU, fun x hx ↦ show x ∈ U₀ ∩ D from ⟨(hUW (subset_closure hx)).1.1.1,
       hD'D (subset_closure (hUD' (subset_closure hx)))⟩, κ, hκs, hκ', hκ'', hκid, hκ0, ψ',
     hψ'smooth,
-    g δ'', hc₀, V', hV'o, hψ'V', hιV', hκφ, fun x hx ↦ ?_,
+    g δ'', hc₀, V', hV'o, hψ'V', hιV', hKV', hκφ, hbound, fun x hx ↦ ?_,
     isCompact_piecewise_smoothedMax_comp_le hε₀ hgmono hψ'smooth.continuous hfδ'',
     isRegularValue_piecewise_smoothedMax hε₀ hD hD'o hD'D hφ.continuous hφ'd hfd hgmono hgd hfr
       hφ'φ hφ'c hfc hφcδ hband hUφ hκφ hp₀ hκc, ?_, fun x hx hxc ↦

@@ -13582,7 +13582,7 @@ containing `ι '' closedBall 0 1`:
     - `f = (1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`;
     - every `x` with `f x ≤ 0` has `f =ᶠ[𝓝 x] θ'`, or `x ∈ Φ '' H γ` and
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
-    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι (σ 0)`,
+    - every `x ∈ criticalPoints 𝓘(ℝ, E) f` with `f x ≤ 0` is `ι 0`,
       or lies in `criticalPoints 𝓘(ℝ, E) φ` with `f =ᶠ[𝓝 x] φ`. Proof: by
       the previous item. Where `f = θ'` near `x`, `θ'` has no critical
       point on `W₁` and `θ` none on `W₀`, so off them
@@ -14138,7 +14138,7 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     same, since `σ`, the frame and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
     takes `C`, `hC` and `η`, and no `U`. It gives
-    `D : ModelSurroundChart E m φ ι C`: `σ` and `Φ` as 14d19 does, and
+    `D : RadialModelChart E m φ ι C 8`: `σ` and `Φ` as 14d19 does, and
     then, for every open `U ⊇ ι '' closedBall 0 1` and every open
     `U₁ ⊇ ι '' sphere 0 1`, a `ModelSurroundImplant D U U₁ η`: the rest
     of its conclusions, with `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7
@@ -14146,12 +14146,16 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
-    `ι ∘ L`) and `0 < η`, and no `U`. It gives `L`, `σ`
-    and `Φ`, with the properties that 14f lists and the condition at
+    `ι ∘ L`) and `0 < η`, and no `U`. It gives
+    `D : SurroundChart E m φ ι C`: `L`, and `σ` and `Φ` as a
+    `RadialModelChart E m φ (ι ∘ L) C 8`, with the properties that 14f
+    lists and the condition at
     the centre, and the agreement of `d(φ ∘ Φ)` with
     `d(modelLevel k m)` at the points `modelDisc k m x`, `‖x‖ = 1`.
-    Then, for every open `U ⊇ ι '' closedBall 0 1`, it
-    gives `h` and `ψ` with the conclusions of `exists_surround` for
+    Then, for every open `U ⊇ ι '' closedBall 0 1` and `U₁` as below,
+    it gives a
+    `SurroundNearDisc D U U₁ η`: `h` and `ψ` with the conclusions of
+    `exists_surround` for
     `U`, `O` and `k₁`, and the classification, as now. It also gives
     what 19h reads near the disc:
     a smooth `f` with `ψ = h ∘ f`; `γ ∈ Ioo 0 1` with
@@ -14875,7 +14879,8 @@ for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
 `β` of row 14h.
 
 *The statement (row 19h5).* In `Surround/Relative/Basic.lean`,
-`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`. Hypotheses:
+`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, whose statement
+row 19h6 extends in place. Hypotheses:
 
 - those of `exists_surround` for `φ` and `ι` (with `[FiniteDimensional ℂ E]`
   and `[T2Space M]`), with `φ` strictly plurisubharmonic on
@@ -15148,13 +15153,11 @@ of 14d19 and 14d20). The second-order comparison that *Comparison with
   such that `ι '' (closedBall 0 ρ)` lies in `Φ '' (Φ.source ∩ range
   (modelDisc k m))` through `L ∘ σ`; in step 3, `U` also has closure
   disjoint from the compact `K ∩ φ ⁻¹' Iic b`, which misses the disc, and
-  lies in `{φ̂ > a₂}`; in step 5, `ε₀ ≤ -a₂ / 2`; in step 6, with
-  `-c < 0` the maximum of `ψ` on the compact
-  `K ∩ closure U ∩ φ ⁻¹' Iic (-ε₀ / 2)` (negative by 14d20c, since
-  that set lies on the core beyond the sphere), `A` also satisfies
-  `-A * c - 2 * ε₀ < inf φ̂ - ε₀` over the closure of `D'`. Then
-  `S < φ̂ - ε₀` on `K ∩ closure U`: on its part in `{φ ≥ -ε₀ / 2}` since
-  `ψ ≤ 0` there, and on the rest by the choice of `A`; off `U` as in
+  lies in `{φ̂ > a₂}`; in step 5, `ε₀ = -a₂ / 2`; in step 6, with
+  `-c < 0` the maximum of `f₁` on the compact `K ∩ closure U`
+  (negative: that set lies on the disc or, by 14d20c, on the core
+  beyond the sphere), also `δ₃ ≤ c`. Then `S ≤ A * h (-δ₃) - 2 * ε₀ <
+  φ̂ - ε₀` on `K ∩ closure U` by the choice of `A`; off `U` as in
   19h5. That condition is open, so `V'` can be taken to contain `K`.
   The bound: on `U`, `ψ' ≥ φ̂ > a₂` (`le_smoothedMax_left`); off `U`,
   `ψ' = φ` on `{φ ≤ 0}`, and `ψ' ≥ S > -2 * ε₀ ≥ a₂` on `{φ > 0}`.
@@ -16719,8 +16722,8 @@ function, becomes one by composing its parameter with a smooth clock
 smooth families, `SmoothFamily/Basic.lean`). A path that is only given
 near the sublevel is cut off with
 `IsSmoothFamily.exists_isSmoothFamily_eventuallyEq_nhdsSet`
-(`SmoothFamily/Cutoff.lean`), since the lemma reads it only on the open
-set `U` below.
+(`SmoothFamily/Cutoff.lean`), since the lemma reads it only on
+`{f ≤ c''}`.
 
 Notation, for `Λ : SmoothForm (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) (ℝ × M) ℝ 1`:
 `λ s` is its slice `SmoothForm.mpullback (Prod.mk s) _ Λ`;
@@ -16789,11 +16792,10 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
 
   ```lean
   theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm
-      (hW : IsWeinsteinStructure ω X f) {U : Set M} (hU : IsOpen U)
-      {c' c'' C : ℝ} (hfU : f ⁻¹' Iic c'' ⊆ U)
+      (hW : IsWeinsteinStructure ω X f) {c' c'' C : ℝ}
       (hΛ : ∀ x, (λ 0).val x = RoughForm.interior X ω.val x)
-      (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, (SmoothTwoForm.flat (Ω s) x).IsInvertible)
-      (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, IsGradientLikeAt f (Y s) x)
+      (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Iic c'', (SmoothTwoForm.flat (Ω s) x).IsInvertible)
+      (hY : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Iic c'', IsGradientLikeAt f (Y s) x)
       (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc c' c'' = ∅)
       (hC : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ f ⁻¹' Icc c' c'',
         |mvfderiv 𝓘(ℝ, E) f x (Z s x)| ≤ C * mvfderiv 𝓘(ℝ, E) f x (Y s x))
@@ -16818,7 +16820,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   building issue writes them out or names them), and `t : unitInterval`
   is coerced to `ℝ` where a real number is expected.
 
-  Read: the path, given on a neighbourhood `U` of the sublevel
+  Read: the path, read only on the sublevel
   `{f ≤ c''}` and starting at the Liouville form `ι_X ω` of the given
   structure, has symplectic derivatives and gradient-like Liouville
   fields there, and the collar `{c' ≤ f ≤ c''}` holds no critical point;
@@ -16841,7 +16843,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
   1. *Values.* On `{f ≤ c'}`, `ρ = t` and `g = 0`; on `{f ≥ c''}`,
      `ρ = 0` and `g = C t` (`sliceAlong_val`, `hΛ`). At `t = 0` the form
      is `λ 0 = ι_X ω`, whose derivative is `ω` (`hW.mextDeriv_interior`).
-     Off `U`, `f > c''`, so the path is read only on `U`.
+     The path is read only on `{f ≤ c''}`.
   2. *The derivative.* Row 19l1 and the Leibniz rule
      (`TauCeti.mextDeriv_fun_smul_apply`, as in `Liouville/Rescale.lean`)
      give `d (collarForm t) = exp g • (Ω ρ + τ df ∧ (μ ρ - C λ ρ))`, the
@@ -16851,10 +16853,10 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      expression `(dλ s) ^ n - n t χ' (C A s - B s)` of the route above
      up to the positive factor; the proof uses only the pointwise form of
      this identity, row 19l2.
-  3. *Nondegeneracy.* At each point of `U`, row 19l2 with `B = Ω ρ`,
+  3. *Nondegeneracy.* At each point of `{f ≤ c''}`, row 19l2 with `B = Ω ρ`,
      `a`, `b` and `w` as above: `1 + a w = 1 + τ (df (Z ρ) - C df (Y ρ))`,
      which is at least `1` by `hC`, as `τ ≤ 0` and `τ = 0` off the
-     collar. Off `U` the form is `exp (C t) ω`. The form is exact, hence
+     collar. Above `c''` the form is `exp (C t) ω`. The form is exact, hence
      closed, so it is symplectic.
   4. *The field.* The companion of row 19l2, with `y = Y ρ` and
      `u = τ H`, `H` the Hamiltonian field of `f` for `Ω ρ` (Tau Ceti's
@@ -16862,13 +16864,14 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      and `b y = μ ρ (Y ρ)` since `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`, gives
      `collarField_eq`: the field is
      `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H - τ df (Y ρ) • (Z ρ - C • Y ρ))`
-     on `U`, and `X` off `{f < c''}`. This gives its joint smoothness in
-     `(t, x)`: `Y`, `Z` and `H` are `moserField`s of `mextDerivₗ _ 1 Λ`
-     (with `-Λ`, `-Λ.timeDeriv` and the pullback of `-df` along
-     `Prod.snd`), jointly smooth by `contMDiffAt_moserField`, composed
-     with `(t, x) ↦ (ρ, x)`. It is a Liouville field of the form by Tau
-     Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`, since it
-     is dual to the primitive (`collarField_def`, step 3).
+     on `{f ≤ c''}`, and `X` off `{f < c''}`. Its joint smoothness in `(t, x)`,
+     `contMDiffAt_collarField`, holds where the derivative is
+     nondegenerate: the forms are a smooth family (step 6), so it follows
+     from `IsSmoothFamily.contMDiffAt_liouvilleField`, the joint
+     smoothness of the Liouville fields of any smooth family of one-forms,
+     which `contMDiffAt_moserField` gives. It is a Liouville field of the
+     form by Tau Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`,
+     since it is dual to the primitive (`collarField_def`, step 3).
   5. *Gradient-like.* By the companion,
      `df (collarField t) = (1 + a w)⁻¹ df (Y ρ)`, which is positive on
      the collar. `isGradientLike_of_forall_isGradientLikeAt`: on the open
@@ -17504,7 +17507,7 @@ The rows.
 - **Row 20h** (`Weinstein/Stein/End.lean`). The end without critical
   points. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
   for `hW` on a Hausdorff `M`, `hS : IsSteinStructureOn J ω X f O`,
-  `l` regular with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
+  `l` with `f ⁻¹' Iic l ⊆ O`, `criticalPoints 𝓘(ℝ, E) f ⊆
   f ⁻¹' Iio l`, `a < l`, and `b` strictly increasing, tending to
   infinity, with `l < b 0`: a Weinstein homotopy with the form and the
   field fixed, fixed near `{f ≤ a}`, with a regular barrier `c` of its

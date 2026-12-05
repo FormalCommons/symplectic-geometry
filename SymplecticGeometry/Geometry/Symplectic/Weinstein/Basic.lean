@@ -47,7 +47,9 @@ results that need it take.
 
 * `SymplecticGeometry.IsWeinsteinStructure`: the predicate on a triple `(ω, X, f)`, with
   `SymplecticGeometry.isWeinsteinStructure_iff`.
-* `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`.
+* `SymplecticGeometry.IsWeinsteinStructure.mextDeriv_interior`: `d(ι_X ω) = ω`; and
+  `SymplecticGeometry.IsWeinsteinStructure.mextDerivₗ_eq_of_val_eq_interior`: the same for a
+  smooth one-form equal to `ι_X ω` at every point.
 * `SymplecticGeometry.IsWeinsteinStructure.comp`: `(ω, X, h ∘ f)` is a Weinstein structure for a
   smooth `h` with `h' > 0` on the values of `f`, as long as `h ∘ f` stays proper and bounded
   below.
@@ -208,6 +210,13 @@ theorem mextDeriv_interior (hW : IsWeinsteinStructure ω X f) :
     ((SmoothForm.isClosed_def _).1 hW.isSymplectic.isClosed)).1
     hW.isLiouvilleVectorField
 
+/-- For a Weinstein structure `(ω, X, f)`, a smooth one-form equal to `ι_X ω` at every point is
+a primitive of `ω`: its exterior derivative is `ω`. -/
+theorem mextDerivₗ_eq_of_val_eq_interior (hW : IsWeinsteinStructure ω X f)
+    {α : SmoothForm 𝓘(ℝ, E) M ℝ 1} (hα : ∀ x, α.val x = RoughForm.interior X ω.val x) :
+    mextDerivₗ 𝓘(ℝ, E) 1 α = ω :=
+  Subtype.ext <| by rw [mextDerivₗ_apply, funext hα, hW.mextDeriv_interior]
+
 /-- Reparametrizing the function of a Weinstein structure `(ω, X, f)` by a smooth `h : ℝ → ℝ`
 with `h' > 0` at every value of `f` gives a Weinstein structure `(ω, X, h ∘ f)`, as long as
 `h ∘ f` is proper and bounded below. -/
@@ -289,8 +298,8 @@ theorem of_eqOn_compl_of_eventuallyEq_comp [T2Space M] (hW : IsWeinsteinStructur
     have hcf : f x = c := hhm.injective <| by
       rw [hhid c hcab, ← hx, hgh.eq_of_nhds, Function.comp_apply]
     have hxf : x ∈ criticalPoints 𝓘(ℝ, E) f :=
-      hW.isGradientLike.eq_zero_iff.1 (hWh.isGradientLike.eq_zero_iff.2
-        (hgh.mem_criticalPoints_iff.1 hxc))
+      (hWh.isGradientLike.criticalPoints_eq hW.isGradientLike).subset
+        (hgh.mem_criticalPoints_iff.1 hxc)
     exact (isRegularPoint_iff_notMem_criticalPoints.1 (hc.isRegularPoint hcf)) hxf
 
 /-- **Weinstein structures pull back along diffeomorphisms.** If `(ω, X, f)` is a Weinstein

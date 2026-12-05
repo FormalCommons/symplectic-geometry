@@ -102,11 +102,10 @@ theorem IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul {p : M}
   set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p
   set B := fderiv ℝ (fderiv ℝ (f ∘ φ.symm)) (φ p)
   set B' := fderiv ℝ (fderiv ℝ (g ∘ φ.symm)) (φ p)
-  -- At the critical point `p` of `f`, the inequality for `f` forces `X p = 0`.
-  have hX₀ : X p = 0 :=
-    hXf.eq_zero_iff.2 hf.mem_criticalPoints
-  -- Then the inequality for `g` at `p` makes `p` a critical point of `g`.
-  have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g := hXg.eq_zero_iff.1 hX₀
+  -- At the critical point `p` of `f`, the inequality for `f` forces `X p = 0`, and then the
+  -- inequality for `g` makes `p` a critical point of `g`.
+  have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g :=
+    (hXf.mem_criticalPoints_iff hXg).1 hf.mem_criticalPoints
   obtain ⟨c, hc, hcB⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv hXf
     hf.mem_criticalPoints hf'.contDiffAt hXp (A := A) rfl
   obtain ⟨c', hc', hcB'⟩ := exists_pos_mul_norm_sq_add_norm_sq_le_fderiv_fderiv hXg hgp hg hXp
@@ -180,7 +179,7 @@ theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathCha
   obtain ⟨e, -, -, hkerF, h3F⟩ := (nonempty_birthDeathChart_iff hf).1 ⟨φ⟩
   have hfp := φ.mem_criticalPoints
   -- `p` is a critical point of `g`, since `X` vanishes there.
-  have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g := hXg.eq_zero_iff.1 (hXf.eq_zero_iff.2 hfp)
+  have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g := (hXf.mem_criticalPoints_iff hXg).1 hfp
   have hF : ContDiffAt ℝ 4 (f ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=
     hf.self_of_nhds.contDiffAt_comp_extChartAt_symm.of_le (by norm_num)
   have hG : ContDiffAt ℝ 4 (g ∘ (extChartAt 𝓘(ℝ, E) p).symm) (extChartAt 𝓘(ℝ, E) p p) :=

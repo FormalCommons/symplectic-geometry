@@ -866,7 +866,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub [
       (hp'.contDiffAt.hasFDerivAt_fderiv le_rfl) hp'.fderiv_eq_zero hX hc hcB
   -- `X p = 0`, so `p` is a critical point of `f`.
   have hpc : p ∈ criticalPoints 𝓘(ℝ, E) f :=
-    hW.isGradientLike.eq_zero_iff.1 (hXf'.eq_zero_iff.2 hpf'.mem_criticalPoints)
+    (hXf'.mem_criticalPoints_iff (hW.isGradientLike.isGradientLikeAt p)).1 hpf'.mem_criticalPoints
   -- Step 1: the function, with the field `X` fixed.
   obtain ⟨K, hK, hKV, -, F, hFW, hF0, hFK, hF1, hFim, hFcrit, hFreg⟩ :=
     hW.exists_isWeinsteinHomotopy_function_eq_nhds hpc V.isOpen hpV (hf'.mono hVU) hXf' hff' hε
