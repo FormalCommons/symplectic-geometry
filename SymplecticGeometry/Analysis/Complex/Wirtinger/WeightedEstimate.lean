@@ -179,15 +179,13 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
   have hf1 (j : ι) : ContDiff ℝ 1 (f j) := (hf j).of_le (by norm_num)
-  have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : ContDiff ℝ 1 Z) :
-      Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
-    (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (hZ.of_le (by norm_num))).continuous
   have hfc' (j : ι) : Continuous (f j) := (hf j).continuous
   have hA (j k : ι) : Continuous (A j k) :=
-    ((hf1 j).conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
-      ((hX1 k).of_le (by norm_num))).continuous
+    (hf1 j).continuous_conjWirtingerDeriv_apply_of_continuous (hX1 k).continuous
   have hδ (k : ι) : Continuous (δ k) :=
-    (hcw (hf1 k) (hX1 k)).sub ((hcw (ofRealCLM.contDiff.comp hφ1) (hX1 k)).mul (hfc' k))
+    ((hf1 k).continuous_wirtingerDeriv_apply_of_continuous (hX1 k).continuous).sub
+      (((ofRealCLM.contDiff.comp hφ1).continuous_wirtingerDeriv_apply_of_continuous
+        (hX1 k).continuous).mul (hfc' k))
   have hr (j k : ι) : Continuous (r j k) :=
     continuous_weightedPairingRemainder hφ1 (hX1 j) (hX k) (hf1 j) (hf1 k)
   have he : Continuous e := Real.continuous_exp.comp hφ.continuous.neg
