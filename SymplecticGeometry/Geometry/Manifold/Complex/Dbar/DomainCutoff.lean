@@ -83,28 +83,26 @@ theorem exists_ofType_ae_eq_smul_dbarFunction (hΩ : IsOpen Ω)
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {C : ℝ}
     (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x))‖ ^ 2 *
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
         Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x))
     (u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) :
     ∃ F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂),
       ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
         (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x) =
-          u x • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x) := by
+          u x • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set d : ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1) x := fun x ↦
     WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-        (J.dbarFunction η x))
+      (J.dbarRoughForm η x)
   set ν := (riemannianVolume 𝓘(ℝ, E) M).restrict Ω
   -- The section `u ∂̄η` is measurable on `Ω`.
   have hum : AEStronglyMeasurable (⇑u) ν :=
     (Lp.aestronglyMeasurable u).mono_ac (absolutelyContinuous_weightedRestrict hψ₁)
   have hs₀ : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) ν
-      fun x ↦ u x • d x :=
-    (TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
+      fun x ↦ u x • d x := by
+    simp only [d, SmoothAlmostComplexStructure.dbarRoughForm_def]
+    exact (TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
       (J.continuousOn_toWithHermitianGram_dbarFunction hΩ hη)).smul hum
   have hs := hs₀.mono_ac (weightedRestrict_absolutelyContinuous (ψ := ψ₂))
   -- Its norm is square integrable for the weight `ψ₂`, by the bound on `∂̄η`.
@@ -133,7 +131,8 @@ theorem exists_ofType_ae_eq_smul_dbarFunction (hΩ : IsOpen Ω)
   refine ⟨⟨TauCeti.LpSection.mk _ hs hmem, ?_⟩, ?_⟩
   · rw [ComplexL2Form.mem_ofType_iff]
     filter_upwards [hF] with x hx
-    rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply]
+    rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply,
+      SmoothAlmostComplexStructure.dbarRoughForm_def]
     exact (SmoothAlmostComplexStructure.isOfType_ofSubsingleton_dbarFunction J η x).smul (u x)
   · filter_upwards [hF] with x hx
     rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply]
@@ -146,8 +145,7 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
     (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x))‖ ^ 2 *
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
         Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x))
     {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
     (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain)
@@ -160,9 +158,7 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
         (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (G.val x) =
           η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
               ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) +
-            u x • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ
-              (0 : Fin 1)
-                ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x) := by
+            u x • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set f := weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩
   -- The weak equation for `η u`, from the one for `u`.
@@ -194,8 +190,7 @@ private theorem exists_mem_graph_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
       (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
           ((⟨_, hmem₁⟩ + F : ComplexL2Form.ofType J 0 1 _).val x) =
         η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (f.val x) +
-          u x • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ
-            (0 : Fin 1) (J.dbarFunction η x) := by
+          u x • J.dbarRoughForm η x := by
     filter_upwards [TauCeti.LpSection.coeFn_add (TauCeti.LpSection.mk _ hs hmem) F.val, h₁, hF]
       with x hadd hx hFx
     rw [Submodule.coe_add, hadd, map_add, hx, hFx, map_smul]
@@ -212,8 +207,7 @@ theorem mem_domain_weakDbar_of_ae_eq_mul (hΩ : IsOpen Ω)
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
     (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x))‖ ^ 2 *
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
         Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x))
     {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
     (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain)
@@ -232,8 +226,7 @@ theorem weakDbar_apply_of_ae_eq_mul (hΩ : IsOpen Ω)
     (hψ₂ : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω)) {η : M → ℂ}
     (hη : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω) {B : ℝ} (hB : ∀ x ∈ Ω, ‖η x‖ ≤ B) {C : ℝ}
     (hC : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x))‖ ^ 2 *
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x)‖ ^ 2 *
         Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x))
     {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
     (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain)
@@ -245,9 +238,7 @@ theorem weakDbar_apply_of_ae_eq_mul (hΩ : IsOpen Ω)
           ((weakDbar E Ω ψ₁ ψ₂ ⟨v, hv'⟩).val x) =
         η x • (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
             ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) +
-          u x • ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ
-            (0 : Fin 1)
-              ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction η x) := by
+          u x • (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm η x := by
   obtain ⟨G, hG, hGae⟩ := exists_mem_graph_weakDbar_of_ae_eq_mul hΩ hψ₁ hψ₂ hη hB hC hu hv
   rw [← (LinearPMap.image_iff hv').2 hG]
   exact hGae
