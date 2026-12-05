@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.AEMeasurable
 public import Mathlib.Topology.VectorBundle.Riemannian
-public import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviBound
+public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import SymplecticGeometry.Analysis.SpecialFunctions.ExhaustionWeightProfile
