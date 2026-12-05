@@ -183,12 +183,12 @@ Each entry has this form:
     and be constant on a component, which is absurd;
   - more generally, no plurisubharmonic exhaustion $\phi$ of
     $\operatorname{int}F$ for this $J$ has finite Monge–Ampère mass. With
-    $\varphi\ge -m$ and $v=A(\varphi+m+1)$, the set $\{\phi<v\}$ is
+    $\varphi\ge -a$ and $w=A(\varphi+a+1)$, the set $\{\phi<w\}$ is
     relatively compact and contains $\{\phi<A\}$, and the comparison
     principle of E. Bedford and B. A. Taylor (*A new capacity for
     plurisubharmonic functions*, Acta Math. 149, 1982) gives
-    $\int_{\{\phi<v\}}(dd^J\phi)^n\ge
-    A^n\int_{\{\phi<v\}}(dd^J\varphi)^n$, which grows without bound with
+    $\int_{\{\phi<w\}}(dd^J\phi)^n\ge
+    A^n\int_{\{\phi<w\}}(dd^J\varphi)^n$, which grows without bound with
     $A$. Since $\int_{V\setminus W}\omega^n$ is finite, the complex
     structure of Theorem 1 cannot be biholomorphic to the restriction of a
     complex structure on a compact Stein domain to its interior.
@@ -197,11 +197,12 @@ Each entry has this form:
     pulled-back structure of row 20h of `design/stein-weinstein.md`: ruled
     out by the two arguments above.
   - *The Stein completion $(\hat F,J,\hat\varphi)$ with a reparametrized
-    potential.* With $h'$ bounded below, $h\circ\hat\varphi$ has infinite
-    volume. Suppose instead that on the end $[0,\infty)\times\partial F$
-    one has $\hat\varphi=e^t$ and $d^J\hat\varphi=e^t\alpha$, with $\alpha$
-    the contact form of $\partial F$, and write $J\partial_t=R+v$, with $R$
-    the Reeb field and $v$ in $\ker\alpha$. Then $\psi=g(t)$ with $g'=m$
+    potential.* With $\phi=k\circ\hat\varphi$ and $k'$ bounded below,
+    $\phi$ has infinite volume. Suppose instead that on the end
+    $[0,\infty)\times\partial F$ one has $\hat\varphi=e^t$ and
+    $d^J\hat\varphi=e^t\alpha$, with $\alpha$ the contact form of
+    $\partial F$, and write $J\partial_t=R+v$, with $R$ the Reeb field and
+    $v$ in $\ker\alpha$. Then $\psi=g(t)$ with $g'=m$
     increasing to $1$ has $d^J\psi=m(t)\alpha$, so its end is a collar
     $\{m(0)\le r<1\}\times\partial F$ with the form $d(r\alpha)$: finite
     volume, the collar of a domain $\{r<\text{const}\}$, and $\psi$ proper
@@ -213,20 +214,20 @@ Each entry has this form:
     the end, with $v\to 0$, the limit would be a CR structure on
     $\partial F$ invariant under the Reeb flow, which is the circle action
     of the normal circle bundle of $W$, so it would give a complex
-    structure on $W$ for which $\omega|_W$ is Kähler. For non-Kähler $W$
-    such an end must therefore degenerate, with $J$ on $\ker\alpha$
-    degenerating as $t\to\infty$, and no construction of one was found.
+    structure on $W$ for which $\omega|_W$ is Kähler. For non-Kähler $W$,
+    $J$ therefore has no such limit on the end, and no end with the
+    integrability condition was constructed.
   - *The Kähler case.* If $\omega|_W$ is Kähler for some complex structure
     on $W$, as always holds when $\dim V=4$, an end with the form fixed
-    exists: take a Hermitian metric $h$ on the normal bundle of $W$ whose
-    curvature is the suitable multiple of $\omega|_W$; then
-    $-c\log|v|_h^2+\varepsilon|v|_h^2$ is strictly plurisubharmonic on a
-    punctured neighbourhood of the zero section, and the symplectic
-    neighbourhood theorem identifies its form with $\omega$ near $W$. This
-    model end has no star-shaped mismatch (next point). The route fails at
-    the gluing: the compact rest $V\setminus U$ needs a Stein structure
-    with $\omega=dd^J\phi$ that agrees with the model on a collar of its
-    *top* boundary, that is, a $J$-convex collar
+    exists: take a Hermitian metric $H$ on the normal bundle of $W$ whose
+    curvature is the suitable multiple of $\omega|_W$; then, with $\xi$ the
+    fibre coordinate, $-c\log|\xi|_H^2+\varepsilon|\xi|_H^2$ is strictly
+    plurisubharmonic on a punctured neighbourhood of the zero section, and
+    the symplectic neighbourhood theorem identifies its form with $\omega$
+    near $W$. This model end has no star-shaped mismatch (next point). The
+    route fails at the gluing: the compact rest $V\setminus U$ needs a
+    Stein structure with $\omega=dd^J\phi$ that agrees with the model on a
+    collar of its *top* boundary, that is, a $J$-convex collar
     $[0,1]\times\partial F$ with $J$ given at both ends.
     [CieliebakEliashberg2012, Theorem 13.5] prescribes $J$ only near the
     bottom of a cobordism, and Corollary 18 controls only $d^J\varphi$
@@ -238,12 +239,12 @@ Each entry has this form:
     $\{s<\text{const}\}$. Such interiors need not be symplectomorphic for
     equal volume (open ellipsoids and balls differ in Gromov width), so
     Moser's argument on the open manifold needs $S$ constant.
-  - *Two functions instead of one (not adopted).* Once $\partial F$ is a
-    regular level $\{\varphi=c\}$ (row 27e of `design/stein-weinstein.md`),
-    $\psi=\varphi-c$ is bounded on $\operatorname{int}F$ with
-    $\omega=dd^J\psi$, and $u=-\log(-\psi)$ is a strictly
-    $J$-plurisubharmonic exhaustion with the same critical points as
-    $\psi$, since $dd^Ju=dd^J\psi/(-\psi)+d\psi\wedge d^J\psi/\psi^2$. This
+  - *Two functions instead of one (not adopted).* Since $\partial F$ is the
+    regular level $\{\varphi=0\}$ (Corollary 18), $\varphi$ is bounded on
+    $\operatorname{int}F$ with $\omega=dd^J\varphi$, and
+    $u=-\log(-\varphi)$ is a strictly $J$-plurisubharmonic exhaustion with
+    the same critical points as $\varphi$, since
+    $dd^Ju=dd^J\varphi/(-\varphi)+d\varphi\wedge d^J\varphi/\varphi^2$. This
     proves a weaker statement, in which the exhausting function and the
     potential of $\omega$ are different functions. It is not adopted: the
     milestone asks for one function that is both, and the milestone may
