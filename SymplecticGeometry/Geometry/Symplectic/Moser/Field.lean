@@ -51,7 +51,8 @@ that flow result: `IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`
   the identity `ι_{X_t} σ_t = -ρ(t, ·) β_t`, and `SymplecticGeometry.bilinFormAt_moserField`:
   its form `σ_t (X_t(x), v) = -ρ(t, x) β_t(x)(v)` at one point; and
   `SymplecticGeometry.bilinFormAt_mextDeriv_mpullback_moserField_neg`: for `σ = d Λ`, the
-  one-form `-β` and cut-off `1`, the field pairs with `d Λ_t` as `β_t`.
+  one-form `-β` and cut-off `1`, the field pairs with `d Λ_t` as `β_t`, and
+  `SymplecticGeometry.mpullback_apply_moserField_neg_self`: hence `β_t` vanishes on it.
 * `SymplecticGeometry.mfderiv_moserField`: a diffeomorphism preserving the slices of `σ` and `β`
   and the cutoff carries the Moser field to itself.
 * `SymplecticGeometry.exists_isCompact_moserField_eq_zero`: for a cutoff with compact support,
@@ -230,6 +231,17 @@ theorem bilinFormAt_mextDeriv_mpullback_moserField_neg (Λ β : SmoothForm (J.pr
   rw [SmoothForm.mextDerivₗ_mpullback] at hx ⊢
   rw [bilinFormAt_moserField _ _ _ hx]
   simp
+
+/-- **The slice of `β` vanishes on the Moser field.** Where the flat map of `d Λ_t` at `x` is
+invertible, the slice `β_t` at `x` vanishes on the Moser field of `d Λ` with `-β` and cut-off
+`1`, as `β_t(x)(X_t(x)) = d Λ_t (X_t(x), X_t(x))` and `d Λ_t` is alternating. -/
+theorem mpullback_apply_moserField_neg_self (Λ β : SmoothForm (J.prod I) (N × M) ℝ 1)
+    {t : N} {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I 1
+      (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)) x).IsInvertible) :
+    (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) β).val x
+      ![moserField (mextDerivₗ _ 1 Λ) (-β) 1 t x] = 0 := by
+  rw [← bilinFormAt_mextDeriv_mpullback_moserField_neg Λ β hx]
+  exact (SmoothForm.isAlt_bilinFormAt _ x).self_eq_zero _
 
 /-- When the flat map of the slice `σ_t` at `x` is invertible at every point `(t, x)` of the
 support of `ρ`, the Moser field satisfies `ι_{X_t} σ_t = -ρ(t, ·) β_t` everywhere: off the
