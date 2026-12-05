@@ -13,7 +13,6 @@ import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Symplectic.Complex.ImInner
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
-import TauCeti.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # The Liouville lift of a vector field on the core of the handle

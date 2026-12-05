@@ -7,13 +7,10 @@ module
 
 public import SymplecticGeometry.Topology.Order.Sublevel
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment

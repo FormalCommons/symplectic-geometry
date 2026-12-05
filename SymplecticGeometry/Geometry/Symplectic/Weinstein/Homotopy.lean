@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Topology.LocallyFinite
 import SymplecticGeometry.Topology.Instances.Real
 
 /-!

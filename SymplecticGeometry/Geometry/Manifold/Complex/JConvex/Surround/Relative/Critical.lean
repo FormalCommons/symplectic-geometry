@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 

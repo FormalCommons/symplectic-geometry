@@ -18,8 +18,6 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorField.Constant
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
