@@ -315,10 +315,8 @@ theorem mextDeriv_collarForm_apply_of_eq_one {x : M} (hx : χ (f x) = 1)
     (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
       (mextDerivₗ I 1
         (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
-  ext u
-  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
-    hx']
-  simp only [sub_self, sub_zero, mul_zero, zero_mul, mul_one, Real.exp_zero, one_mul, add_zero]
+  simpa [hx] using mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t (x := x)
+    (by simp [hx'])
 
 /-- Where `χ (f x) = 0` and `χ' (f x) = 0`, the exterior derivative of
 `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of `exp (C t) • λ 0`. -/
@@ -327,11 +325,8 @@ theorem mextDeriv_collarForm_apply_of_eq_zero {x : M} (hx : χ (f x) = 0)
     (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) •
       (mextDerivₗ I 1
         (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
-  ext u
-  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
-    hx']
-  simp only [sub_zero, mul_zero, zero_mul, mul_one, add_zero,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  simpa [hx] using mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t (x := x)
+    (by simp [hx'])
 
 /-- The interpolated forms `SymplecticGeometry.collarForm Λ f χ C t` are a smooth family in
 `t`. -/
@@ -579,9 +574,8 @@ theorem collarField_eq_moserField_of_mul_deriv_eq_zero {x : M}
     (isInvertible_flat_mextDeriv_collarForm_of_mul_deriv_eq_zero Λ f χ C t hΩ hτ)).2 fun w ↦ ?_
   have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ Λ hΩ w
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h
-  rw [mextDeriv_collarForm_apply, collarForm_apply, hτ, h, ContinuousAlternatingMap.smul_apply,
-    smul_eq_mul]
-  ring
+  rw [mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t hτ, collarForm_apply,
+    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, h, smul_eq_mul]
 
 /-- Where `χ (f x) = 1`, `χ' (f x) = 0` and the flat map of `Ω t = d (λ t)` at `x` is
 invertible, `SymplecticGeometry.collarField Λ f χ C t x` is `Y t x`, for `Y s` the Moser field
