@@ -29,6 +29,12 @@ and any coefficient bundle `W`, and asks no regularity of the bundles themselves
 The proof reads the map in the fibre coordinates of the trivializations at a point, where it is
 Tau Ceti's `ContinuousAlternatingMap.compContinuousLinearMapCLM`, a `C^n` map of the model spaces.
 
+For trivial coefficient bundles `F` and `G` and a continuous linear map `L : F →L[𝕜] G`, the map
+`α ↦ L ∘ α` between the total spaces of the bundles of continuous alternating maps into `F` and
+into `G` is `C^n`
+(`Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial`), as it is
+continuous by `Bundle.ContinuousAlternatingMap.continuous_compContinuousAlternatingMap_trivial`.
+
 A section of the bundle of continuous alternating maps that reads as a constant in the
 trivializations at each point, on the common base set of the trivializations at that point, is
 `C^n` (`SymplecticGeometry.contMDiff_continuousAlternatingMap_bundle_of_inCoordinates_eq_const`).
@@ -323,5 +329,34 @@ theorem FiberBundle.trivializationAt_continuousAlternatingMap_model_space_apply_
   exact ContinuousAlternatingMap.compContinuousLinearMap_apply _ _ _
 
 end ModelSpace
+
+section Coefficients
+
+variable {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)]
+  [∀ x, TopologicalSpace (V x)] [TopologicalSpace (TotalSpace F₁ V)]
+  [FiberBundle F₁ V] [VectorBundle 𝕜 F₁ V] {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- Composing the values of continuous alternating maps into the trivial bundle `F` with a
+continuous linear map `L : F →L[𝕜] G` is a `C^n` map between the total spaces of the bundles of
+continuous alternating maps into `F` and into `G`. -/
+theorem Bundle.ContinuousAlternatingMap.contMDiff_compContinuousAlternatingMap_trivial
+    {n : WithTop ℕ∞} (L : F →L[𝕜] G) :
+    ContMDiff (I.prod 𝓘(𝕜, F₁ [⋀^ι]→L[𝕜] F)) (I.prod 𝓘(𝕜, F₁ [⋀^ι]→L[𝕜] G)) n
+      fun z : TotalSpace (F₁ [⋀^ι]→L[𝕜] F) (fun x ↦ V x [⋀^ι]→L[𝕜] Trivial M F x) ↦
+        TotalSpace.mk' (F₁ [⋀^ι]→L[𝕜] G) (E := fun x ↦ V x [⋀^ι]→L[𝕜] Trivial M G x) z.proj
+          (L.compContinuousAlternatingMap z.snd) := by
+  intro z₀
+  rw [contMDiffAt_continuousAlternatingMap_bundle]
+  refine ⟨(contMDiff_proj _).contMDiffAt, ?_⟩
+  have h := ((contMDiffAt_continuousAlternatingMap_bundle (F₁ := F₁) (F₂ := F)
+    (E₁ := V) (E₂ := Trivial M F) (ι := ι) (IB := I) (n := n) (x₀ := z₀) id).1
+    contMDiffAt_id).2
+  refine ((ContinuousLinearMap.compContinuousAlternatingMapCLM 𝕜 F₁ F G ι L).contMDiff
+    |>.contMDiffAt.comp z₀ h).congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦ ?_)
+  ext v
+  simp [ContinuousAlternatingMap.inCoordinates, Trivial.fiberBundle_trivializationAt',
+    Trivial.continuousLinearMapAt_trivialization]
+
+end Coefficients
 
 end
