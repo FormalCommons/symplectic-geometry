@@ -14137,10 +14137,12 @@ the frame and `Φ` are chosen after it. Here `Φ` comes first.
     and `θ` with the conclusions of 14d19 and 14d20a. The proof is the
     same, since `σ`, the frame and `Φ` never used `U`.
   - `IsJOrthogonallyAttached.exists_modelSurround_implant` (14d20)
-    takes `C`, `hC` and `η`, and no `U`. It gives `σ` and `Φ` as 14d19
-    does, and then, for every open `U ⊇ ι '' closedBall 0 1` and every
-    open `U₁ ⊇ ι '' sphere 0 1`, the rest of its conclusions, with
-    `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7 run after `U`, as now.
+    takes `C`, `hC` and `η`, and no `U`. It gives
+    `D : ModelSurroundChart E m φ ι C`: `σ` and `Φ` as 14d19 does, and
+    then, for every open `U ⊇ ι '' closedBall 0 1` and every open
+    `U₁ ⊇ ι '' sphere 0 1`, a `ModelSurroundImplant D U U₁ η`: the rest
+    of its conclusions, with `W₀ ⊆ U ∩ U₁ ∩ Φ.target`. Its steps 2–7
+    run after `U`, as now.
     Among the properties of `Ψ` it keeps are the two signs of 14d8g.
   - `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm`
     (14f) takes `C`, `hC` for `ι` (whose tangent image at `0` is that of
