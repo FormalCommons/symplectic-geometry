@@ -12,6 +12,8 @@ import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Topology.VectorBundle.Hom
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
 # Norms of differentials, and uniform bounds on a compact set
@@ -37,6 +39,11 @@ Riemannian metric, `IsCompact.exists_pos_bound_norm_mvfderiv` bounds `‖mvfderi
 It reads Tau Ceti's `IsCompact.exists_pos_bound_norm_mfderiv`, for the standard metric on `F`,
 through the comparison above. When `f` is `C¹` with compact support, its derivative vanishes off
 the support, so `HasCompactSupport.exists_pos_bound_norm_mvfderiv` bounds it on all of `M`.
+For `f` that is `C¹` on all of `M`, `ContMDiff.lowerSemicontinuous_norm_mvfderiv` shows that
+`x ↦ ‖mvfderiv I f x‖` is lower semicontinuous: the derivative is a continuous section of the
+bundle of maps from the tangent spaces to `F` (Tau Ceti's
+`ContMDiff.contMDiff_totalSpaceMk_mvfderiv`), and the operator norm of such a section is lower
+semicontinuous (the library's `Continuous.lowerSemicontinuous_norm_bundle`).
 
 Combining the two bounds on the differential of the inverse of an extended chart, injective by
 Tau Ceti's `isInvertible_mfderiv_extChartAt_symm`, with the library's
@@ -55,6 +62,8 @@ which Tau Ceti's `PiLp.norm_sum_smul_le` compares with the combination, and the 
   a real inner product space is bounded on a compact set.
 * `HasCompactSupport.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with
   compact support and values in a real inner product space is bounded.
+* `ContMDiff.lowerSemicontinuous_norm_mvfderiv`: the norm of the derivative of a `C¹` function
+  with values in a real inner product space is lower semicontinuous.
 * `ContMDiffOn.exists_norm_mfderiv_le_mul_norm`: the differential of a `C¹` map is bounded on a
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
@@ -303,6 +312,15 @@ theorem HasCompactSupport.exists_pos_bound_norm_mvfderiv {f : M → F} (hf : Has
   · exact hfC x hx
   · rw [mvfderiv_of_notMem_tsupport hx, ContinuousLinearMap.opNorm_zero]
     exact hC.le
+
+/-- The pointwise norm `‖mvfderiv I f x‖` of the derivative of a `C¹` function `f` with values in
+a real inner product space, for the Riemannian norm on the tangent spaces of the source, is lower
+semicontinuous. -/
+theorem ContMDiff.lowerSemicontinuous_norm_mvfderiv {f : M → F}
+    (hf : ContMDiff I 𝓘(ℝ, F) 1 f) :
+    LowerSemicontinuous fun x ↦ ‖mvfderiv I f x‖ :=
+  Continuous.lowerSemicontinuous_norm_bundle (E₂ := Bundle.Trivial M F)
+    (hf.contMDiff_totalSpaceMk_mvfderiv (n := 0)).continuous
 
 end Compact
 

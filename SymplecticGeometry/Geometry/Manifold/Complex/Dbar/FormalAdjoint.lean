@@ -97,15 +97,15 @@ squared Gram norm of `∂̄h` is the sum of their squared operator norms
 `IsCompact.exists_bound_of_continuousOn_bundle`), which bounds `|∂̄h|` there by a fixed
 multiple of `‖dh‖`.
 
-Together with the formula for the change of weight and Cauchy–Schwarz, this bounds the change
-`ϑ_{ψ - σ} f - ϑ_ψ f = -⟪∂̄σ, f⟫` by `K ‖dσ‖ |f|` on a compact set. Squaring, with
+Following Hörmander, §4.2, the formula for the change of weight and Cauchy–Schwarz bound the
+change `ϑ_{ψ - σ} f - ϑ_ψ f = -⟪∂̄σ, f⟫` by `K ‖dσ‖ |f|` on a compact set. Squaring, with
 `|a|² ≤ 2 |b|² + 2 |a - b|²`, and integrating against `e^{-ψ} dV` over an open set `Ω` gives
 `∫_Ω |ϑ_ψ f|² e^{-ψ} ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-ψ} + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-ψ}` for `f` with
 compact support in `Ω`. The integrands on the right are integrable: they are continuous on `Ω`
 and vanish off the support of `f`, except for `‖dσ‖`, which near the support of `f` is the norm
 of the derivative of a smooth function with compact support, bounded (the library's
 `HasCompactSupport.exists_pos_bound_norm_mvfderiv`) and lower semicontinuous (the library's
-`Continuous.lowerSemicontinuous_norm_bundle`), hence measurable.
+`ContMDiff.lowerSemicontinuous_norm_mvfderiv`), hence measurable.
 
 ## Main definitions
 
@@ -174,7 +174,7 @@ of the derivative of a smooth function with compact support, bounded (the librar
 ## References
 
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, §4.1 and §5.2.
+  North-Holland, 1990, §4.1, §4.2 and §5.2.
 -/
 
 public section
@@ -860,11 +860,8 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
   have hf0 {x : M} (hx : x ∉ S) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
   -- A function continuous on `Ω` and vanishing off `S` is integrable.
   have hint {g : M → ℝ} (hg : ContinuousOn g Ω) (hg0 : ∀ x ∉ S, g x = 0) :
-      Integrable g (riemannianVolume I M) := by
-    have hgS : tsupport g ⊆ S :=
-      closure_minimal (fun x hx ↦ by_contra fun h ↦ hx (hg0 x h)) (isClosed_tsupport _)
-    exact (hg.continuous_of_tsupport_subset hΩ (hgS.trans hfΩ)).integrable_of_hasCompactSupport
-      (hf.of_isClosed_subset (isClosed_tsupport _) hgS)
+      Integrable g (riemannianVolume I M) :=
+    ((hg.mono hfΩ).integrableOn_compact hf).integrable_of_forall_notMem_eq_zero hg0
   have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) Ω :=
     Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
   have hF : Continuous F := f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm
@@ -874,15 +871,14 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
       fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
   have iG : Integrable (fun x ↦ F x ^ 2 * Real.exp (-ψ x)) (riemannianVolume I M) :=
     hint ((hF.continuousOn.pow 2).mul he) fun x hx ↦ by simp [F, hf0 hx]
-  -- Off `S` the derivative of `σ` is that of a global smooth function, which is bounded and
+  -- Near `S` the derivative of `σ` is that of a global smooth function, which is bounded and
   -- has a lower semicontinuous norm.
   obtain ⟨σ', hσ', hσ'c, -, hσσ'⟩ := hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq
     I hΩ hfΩ hσ
   obtain ⟨C, -, hC⟩ :=
     HasCompactSupport.exists_pos_bound_norm_mvfderiv hσ'c (hσ'.of_le (by simp))
   have hσm : Measurable fun x ↦ ‖mvfderiv I σ' x‖ :=
-    (Continuous.lowerSemicontinuous_norm_bundle (E₂ := Bundle.Trivial M ℝ)
-      (hσ'.contMDiff_totalSpaceMk_mvfderiv (n := ∞)).continuous).measurable
+    (hσ'.of_le (by simp)).lowerSemicontinuous_norm_mvfderiv.measurable
   have i2' : Integrable (fun x ↦ ‖mvfderiv I σ' x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
       (riemannianVolume I M) := by
     refine (iG.const_mul (C ^ 2)).mono'
