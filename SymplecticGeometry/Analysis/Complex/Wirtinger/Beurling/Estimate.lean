@@ -8,7 +8,7 @@ module
 public import TauCeti.Analysis.Complex.Wirtinger.Beurling.Cauchy
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Complex.Wirtinger.Lp
 import TauCeti.Analysis.Sobolev.Mollification.Basic
 import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
@@ -54,8 +54,9 @@ almost everywhere then changes `∂̄` by a term of norm at most `m ‖∂̄v‖
   partial derivatives `∂₁v` and `∂_I v`, rewrites `∂̄ + μ ∂` of them by the commutator
   `TauCeti.conjWirtingerDeriv_fderiv_apply_add_smul_wirtingerDeriv`, bounds its lower-order term
   by `TauCeti.exists_eLpNorm_iteratedFDeriv_fderiv_smul_wirtingerDeriv_le`, and returns to `v`
-  by `ContDiff.eLpNorm_iteratedFDeriv_succ_le_add_fderiv_apply_one_I`. A cutoff reduces it to a
-  coefficient smooth on the whole plane.
+  by `ContDiff.eLpNorm_iteratedFDeriv_succ_le_add_fderiv_apply_one_I`. Tau Ceti's
+  `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact` reduces it to a coefficient smooth on the
+  whole plane.
 
 The absorption step is `MeasureTheory.one_sub_mul_eLpNorm_le_eLpNorm_add_smul`, and the passage
 to the limit `MeasureTheory.eLpNorm_le_eLpNorm_of_tendsto`, with Tau Ceti's
@@ -378,12 +379,10 @@ theorem exists_sum_eLpNorm_iteratedFDeriv_le_of_norm_le {K U : Set ℂ} (hK : Is
         C * (∑ j ∈ Finset.range (k + 1), eLpNorm (iteratedFDeriv ℝ j
             (fun z ↦ conjWirtingerDeriv v z 1 + μ z • wirtingerDeriv v z 1)) 2 volume +
           ∑ j ∈ Finset.range (k + 1), eLpNorm (iteratedFDeriv ℝ j v) 2 volume) := by
-  -- Replace `μ` by `ρ = χ μ`, smooth on the plane and equal to `μ` on `K`.
-  obtain ⟨χ, hχ, -, hχ1, -, hχU⟩ := hK.exists_contDiff_cutoff_eventuallyEq_one hU hKU
-  set ρ : ℂ → ℂ := fun z ↦ χ z • μ z
-  have hρK (z : ℂ) (hz : z ∈ K) : ρ z = μ z := by simp [ρ, (hχ1 z hz).self_of_nhds]
-  obtain ⟨C, hC⟩ := exists_sum_eLpNorm_iteratedFDeriv_le_of_contDiff (F := F) (μ := ρ) hK
-    (hμ.contDiff_smul_of_tsupport_subset hU hχ.contDiffOn hχU) hm
+  -- Replace `μ` by a function `ρ`, smooth on the plane and equal to `μ` near `K`.
+  obtain ⟨ρ, hρ, -, -, -, hρμ⟩ := hμ.exists_contDiff_eventuallyEq_on_isCompact hK hU hKU
+  have hρK (z : ℂ) (hz : z ∈ K) : ρ z = μ z := (hρμ z hz).self_of_nhds
+  obtain ⟨C, hC⟩ := exists_sum_eLpNorm_iteratedFDeriv_le_of_contDiff (F := F) (μ := ρ) hK hρ hm
     (fun z hz ↦ by rw [hρK z hz]; exact hμK z hz) k
   refine ⟨C, fun v hv hvK ↦ ?_⟩
   -- Since `∂v` vanishes off the support of `v`, `∂̄v + ρ ∂v = ∂̄v + μ ∂v`.
