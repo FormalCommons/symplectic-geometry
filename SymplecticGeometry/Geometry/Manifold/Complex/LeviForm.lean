@@ -71,6 +71,9 @@ the complex coordinate change of tangent spaces from the chart at `p` to the cha
 (`SymplecticGeometry.mfderiv_chartAt_symm_eq_tangentCoordChange` and Tau Ceti's
 `TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply`), so the statement is
 Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`.
+With the difference rule `TauCeti.leviForm_sub`, `TauCeti.leviForm_comp_extChartAt_symm_sub_apply`
+does the same for `y ↦ u (φ.symm y) - g y`, with `g : E → ℝ` of class `C²` at `z`: its Levi
+form at `z` is that of `u`, so carried over, minus that of `g`.
 
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
@@ -372,6 +375,30 @@ theorem leviForm_comp_extChartAt_symm_apply [IsManifold 𝓘(ℂ, E) 2 M] {p : M
     rfl
   rw [hD, hD, extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id,
     manifoldLeviForm_tangentCoordChange hx (by simpa using hu), (chartAt E p).right_inv hzt]
+
+/-- **The Levi form in the chart at `p`, less a function on `E`.** Let `φ = extChartAt 𝓘(ℝ, E) p`
+and let `z` lie in its target. For a real function `u` on `M` that is `C²` at `φ.symm z` and a
+real function `g` on `E` that is `C²` at `z`, the Levi form of `y ↦ u (φ.symm y) - g y` at `z` on
+`w` and `w'` is the Levi form of `u` at `φ.symm z` on the images of `w` and `w'` under the real
+differential of `φ.symm` at `z`, minus the Levi form of `g` at `z` on `w` and `w'`. -/
+theorem leviForm_comp_extChartAt_symm_sub_apply [IsManifold 𝓘(ℂ, E) 2 M] {p : M} {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) {u : M → ℝ}
+    (hu : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 u ((extChartAt 𝓘(ℝ, E) p).symm z)) {g : E → ℝ}
+    (hg : ContDiffAt ℝ 2 g z) (w w' : E) :
+    leviForm (fun y ↦ u ((extChartAt 𝓘(ℝ, E) p).symm y) - g y) z w w' =
+      manifoldLeviForm E u ((extChartAt 𝓘(ℝ, E) p).symm z)
+          (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z w)
+          (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z
+            w') -
+        leviForm g z w w' := by
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.restrictScalars ℝ ‹_›
+  have hcomp : ContDiffAt ℝ 2 (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z :=
+    hu.contDiffAt_comp_extChartAt_symm_of_mem_target hz
+  have hfun : (fun y ↦ u ((extChartAt 𝓘(ℝ, E) p).symm y) - g y) =
+      u ∘ (extChartAt 𝓘(ℝ, E) p).symm - g := by
+    ext; simp
+  rw [hfun, leviForm_sub hcomp hg, LinearMap.sub_apply, LinearMap.sub_apply,
+    leviForm_comp_extChartAt_symm_apply hz hu]
 
 end Chart
 

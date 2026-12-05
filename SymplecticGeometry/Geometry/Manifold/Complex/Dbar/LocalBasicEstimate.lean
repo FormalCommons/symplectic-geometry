@@ -38,7 +38,7 @@ Hörmander's basic estimate for smooth `(0,1)`-forms supported near a point `p`,
   `l x ⟪v, v⟫ ≤ Re L_χ(x)(v, v)`, and every smooth `(0,1)`-form `f` with support in `U ∩ Ω`, the
   weight `ψ = t ρ + χ` satisfies
   `∫_Ω (a t - A + a l) |f|² e^{-ψ} dμ ≤ C (∫_Ω |ϑ_ψ f|² e^{-ψ} dμ + ∫_Ω |∂̄f|² e^{-ψ} dμ)`.
-  This is the first result for `m = min a₀ 1 (t + l)` on a neighbourhood of `p` where the Levi
+  This is the first result for `m = min a₀ 1 * (t + l)` on a neighbourhood of `p` where the Levi
   form of `ρ` is at least `a₀ ⟪·, ·⟫`
   (`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`).
 
@@ -51,7 +51,7 @@ chart image of the closure of `U₀`, bounds the integral of `Re L_{ψ'}(ξ, ξ)
 `ξ = ∑ⱼ Fⱼ Xⱼ` and the dual frame `Xⱼ`, by `C` times the right side plus a multiple of
 `∫ ∑ⱼ |Fⱼ|² e^{-ψ'}`. The Levi form of `ψ'` on `ξ` is that of `ψ` on the image `v` of `ξ` under the
 differential of `φ.symm`, minus that of `log κ`
-(`SymplecticGeometry.leviForm_comp_extChartAt_symm_sub_log_riemannianJacobian_apply`); the first
+(`TauCeti.leviForm_comp_extChartAt_symm_sub_apply`); the first
 is at least `m ⟪v, v⟫ ≥ c m ∑ⱼ |Fⱼ|²`
 (`SymplecticGeometry.exists_mul_sum_norm_sq_le_inner_mfderivWithin_sum_smul_unitaryCoframeDualAt`),
 and the second is at most `B ∑ⱼ |Fⱼ|²`
@@ -59,8 +59,6 @@ and the second is at most `B ∑ⱼ |Fⱼ|²`
 
 ## Main results
 
-* `SymplecticGeometry.leviForm_comp_extChartAt_symm_sub_log_riemannianJacobian_apply`: the Levi
-  form of `ψ ∘ φ.symm - log κ`.
 * `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_of_mul_inner_le`: the estimate
   near `p` for a weight whose Levi form is bounded below by a given function.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_setIntegral_mul_norm_sq_mul_exp_le`: the
@@ -91,42 +89,6 @@ local instance instIsManifoldLocalBasicEstimate : IsManifold 𝓘(ℝ, E) ∞ M 
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-
-/-- **The Levi form of a weight read in a chart, with the volume density.** Let `φ` be the chart
-at `p`, `κ` the Riemannian Jacobian of `φ.symm` for the basis `Module.finBasis ℝ E`, and `ψ`
-smooth on an open set `Ω`. At each `z ∈ φ.target ∩ φ.symm ⁻¹' Ω`, the Levi form of
-`ψ ∘ φ.symm - log κ` at `z` on `w` and `w'` is the Levi form of `ψ` at `φ.symm z` on the images of
-`w` and `w'` under the differential of `φ.symm` at `z`, minus the Levi form of `log κ` at `z` on
-`w` and `w'`. -/
-theorem leviForm_comp_extChartAt_symm_sub_log_riemannianJacobian_apply (p : M) {Ω : Set M}
-    (hΩ : IsOpen Ω) {ψ : M → ℝ} (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {z : E}
-    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) (w w' : E) :
-    leviForm (fun y ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm y) - Real.log (riemannianJacobian
-        (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm y)) z w w' =
-      manifoldLeviForm E ψ ((extChartAt 𝓘(ℝ, E) p).symm z)
-          (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z w)
-          (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z w') -
-        leviForm (fun y ↦ Real.log (riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
-          (extChartAt 𝓘(ℝ, E) p).symm y)) z w w' := by
-  have : FiniteDimensional ℝ E := .complexToReal E
-  set φ := extChartAt 𝓘(ℝ, E) p
-  set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
-  have hlog : ContDiffAt ℝ 2 (fun y ↦ Real.log (κ y)) z :=
-    ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (I := 𝓘(ℝ, E))
-      (M := M) (Module.finBasis ℝ E) p (by simp)).contDiffAt
-      ((isOpen_extChartAt_target p).mem_nhds hz.1)).of_le (by simp)
-  have hsub : ContDiffAt ℝ 2 (fun y ↦ ψ (φ.symm y) - Real.log (κ y)) z :=
-    ((contDiffOn_sub_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
-      (Module.finBasis ℝ E) p hψ (by simp)).contDiffAt
-      ((isOpen_extChartAt_target_inter_preimage hΩ p).mem_nhds hz)).of_le (by simp)
-  have hcomp : ContDiffAt ℝ 2 (ψ ∘ φ.symm) z :=
-    (hsub.add hlog).congr_of_eventuallyEq (Eventually.of_forall fun y ↦ by simp)
-  -- The weight is the difference `ψ ∘ φ.symm - log κ` of functions on `E`.
-  have hL : leviForm (fun y ↦ ψ (φ.symm y) - Real.log (κ y)) z =
-      leviForm (ψ ∘ φ.symm) z - leviForm (fun y ↦ Real.log (κ y)) z :=
-    leviForm_sub hcomp hlog
-  rw [hL, LinearMap.sub_apply, LinearMap.sub_apply, leviForm_comp_extChartAt_symm_apply hz.1
-    ((hψ.contMDiffAt (hΩ.mem_nhds hz.2)).of_le (by norm_num))]
 
 local instance instIsContinuousRiemannianBundleLocalBasicEstimate :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
@@ -251,9 +213,15 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_mul_inner_le (p : M) :
     have hBz := (abs_le.1 (hB z hzU₀ fun j ↦ F j z)).2
     have hmv := hmL (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) z
       (∑ j, F j z • unitaryCoframeDualAt b p j z : E))
+    have hzΩ := hKΩ hz
+    have hlog : ContDiffAt ℝ 2 (fun y ↦ Real.log (riemannianJacobian (I := 𝓘(ℝ, E))
+        (Module.finBasis ℝ E) φ.symm y)) z :=
+      ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (I := 𝓘(ℝ, E))
+        (M := M) (Module.finBasis ℝ E) p (by simp)).contDiffAt
+        ((isOpen_extChartAt_target p).mem_nhds hzΩ.1)).of_le (by simp)
     rw [leviForm_congr_of_eventuallyEq (hψ'.filter_mono (nhds_le_nhdsSet hz)),
-      leviForm_comp_extChartAt_symm_sub_log_riemannianJacobian_apply p hΩ hψ (hKΩ hz),
-      Complex.sub_re]
+      leviForm_comp_extChartAt_symm_sub_apply hzΩ.1
+        ((hψ.contMDiffAt (hΩ.mem_nhds hzΩ.2)).of_le (by norm_num)) hlog, Complex.sub_re]
     have hN : 0 ≤ ∑ j, ‖F j z‖ ^ 2 := by positivity
     have h1 := mul_le_mul_of_nonneg_left hcv hm0
     have h2 := mul_le_mul_of_nonneg_right (le_abs_self B) hN
@@ -275,26 +243,6 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_mul_inner_le (p : M) :
     exact mul_nonneg hC (add_nonneg (integral_nonneg fun z ↦ by positivity)
       (integral_nonneg fun z ↦ by positivity))
 
-end SymplecticGeometry
-
-namespace TauCeti
-
-open SymplecticGeometry
-
--- Named: the automatic names would be those of the same instances above and in other files.
-local instance instIsManifoldLocalBasicEstimate' : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
-
-variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-  [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-
-local instance instIsContinuousRiemannianBundleLocalBasicEstimate' :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-
-variable [T2Space M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
-
 /-- **The basic estimate near a point, for one weight.** Let `M` be a complex manifold with a
 smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, and let `ρ` be smooth on an open set `W ∋ p`
 and strictly plurisubharmonic at `p`. Then there are an open `U ∋ p` and constants `a > 0`,
@@ -305,7 +253,8 @@ tangent vectors `v` at `x`, `L_χ` being the Levi form. Let `ψ = t • ρ + χ`
 `∫_Ω (a t - A + a l) |f|² e^{-ψ} dμ ≤ C (∫_Ω |ϑ_ψ f|² e^{-ψ} dμ + ∫_Ω |∂̄f|² e^{-ψ} dμ)`, where
 `ϑ_ψ` is the formal adjoint of `∂̄` for the weight `ψ` and the norms of forms are those of the
 Hermitian Gram products. -/
-theorem IsManifoldStrictlyPlurisubharmonicAt.exists_setIntegral_mul_norm_sq_mul_exp_le
+theorem
+    _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_setIntegral_mul_norm_sq_mul_exp_le
     {p : M} {ρ : M → ℝ} (hsp : IsManifoldStrictlyPlurisubharmonicAt E ρ p) {W : Set M}
     (hW : IsOpen W) (hpW : p ∈ W) (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W) :
     ∃ U : Set M, IsOpen U ∧ p ∈ U ∧ ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0,
@@ -379,6 +328,6 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.exists_setIntegral_mul_norm_sq_mul_
   refine le_of_eq_of_le (setIntegral_congr_fun hΩ'.measurableSet fun x _ ↦ ?_) h
   ring
 
-end TauCeti
+end SymplecticGeometry
 
 end
