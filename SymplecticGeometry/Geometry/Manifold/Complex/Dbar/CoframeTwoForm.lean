@@ -22,9 +22,9 @@ smooth Riemannian metric, `b` a complex basis of `E` indexed by a finite linear 
 E p`, `ω j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` for the cut-off unitary frame of
 `(0,1)`-forms, and, at a point `z` of `φ '' U`, `Xⱼ` for the tangent vector at `φ.symm z` that the
 differential of `φ.symm` gives to the vector
-`∑ m, SymplecticGeometry.unitaryCoframeDualCoeffAt b p j m z • b m` of `E`.
+`SymplecticGeometry.unitaryCoframeDualAt b p j z` of `E`.
 The vectors `Xⱼ` are dual to the forms `ω k` at `φ.symm z`
-(`SymplecticGeometry.unitaryCoframeAt_apply_unitaryCoframeDualCoeffAt`).
+(`SymplecticGeometry.unitaryCoframeAt_apply_unitaryCoframeDualAt`).
 
 This file is the degree-two analogue of the expansion and Parseval's identity of
 `Dbar/UnitaryCoframe.lean`. At `x = φ.symm z`, the vectors `Xⱼ` are a complex basis of the
@@ -89,13 +89,13 @@ local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘
 variable [T2Space M] [Fintype ι]
 
 /-- At a point `φ.symm z`, `z ∈ φ '' U`, the `k`-th form of the cut-off unitary frame takes the
-vector `Xⱼ` given by the dual coefficients to `1` if `k = j` and to `0` otherwise. -/
+vector `Xⱼ` of the dual frame to `1` if `k = j` and to `0` otherwise. -/
 theorem unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (j k : ι) :
     (unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z)
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-          (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E)] = if k = j then 1 else 0 := by
-  rw [← mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualCoeffAt
+          (unitaryCoframeDualAt b p j z : E)] = if k = j then 1 else 0 := by
+  rw [← mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualAt
     b p hz j k, mpullbackWithin_apply]
   congr 1
   ext i
@@ -109,9 +109,9 @@ theorem wedgeMul_unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual
     ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z)).wedgeMul
         ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z))
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ n, unitaryCoframeDualCoeffAt b p l n z • b n : E),
+            (unitaryCoframeDualAt b p l z : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ n, unitaryCoframeDualCoeffAt b p m n z • b n : E)] =
+            (unitaryCoframeDualAt b p m z : E)] =
       (if j = l ∧ k = m then 1 else 0) - (if j = m ∧ k = l then 1 else 0) := by
   rw [ContinuousAlternatingMap.wedgeMul_apply_one_one]
   simp only [unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual b p hz]
@@ -126,9 +126,9 @@ theorem wedgeMul_unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual
     ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z)).wedgeMul
         ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z))
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ n, unitaryCoframeDualCoeffAt b p l n z • b n : E),
+            (unitaryCoframeDualAt b p l z : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ n, unitaryCoframeDualCoeffAt b p m n z • b n : E)] =
+            (unitaryCoframeDualAt b p m z : E)] =
       if j = l ∧ k = m then 1 else 0 := by
   have h : ¬(j = m ∧ k = l) := fun h ↦ lt_asymm (h.1 ▸ h.2 ▸ hjk) hlm
   rw [wedgeMul_unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual b p hz]
@@ -143,13 +143,13 @@ theorem isOfType_unitaryCoframeCutoffForm_val (j : ι) (x : M) :
   have h := (isOfType_unitaryCoframeCutoffForm b p j).apply x
   rwa [SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold] at h
 
-/-- At a point `φ.symm z`, `z ∈ φ '' U`, the vectors `Xⱼ` of `E` given by the dual coefficients
+/-- At a point `φ.symm z`, `z ∈ φ '' U`, the vectors `Xⱼ` of `E` of the dual frame
 are complex linearly independent. -/
 theorem linearIndependent_mfderivWithin_unitaryCoframeDual {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) :
     LinearIndependent (M := E) ℂ (fun j ↦ mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
       (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-        (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E) : ι → E) := by
+        (unitaryCoframeDualAt b p j z : E) : ι → E) := by
   -- The conjugates of the forms `ω k` are complex linear, and dual to the `Xⱼ`.
   let α (k : ι) : E [⋀^Fin 1]→L[ℝ] ℂ :=
     (unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z)
@@ -163,7 +163,7 @@ theorem linearIndependent_mfderivWithin_unitaryCoframeDual {z : E}
             (isOfType_unitaryCoframeCutoffForm_val b p k _) c w
         rw [h, smul_eq_mul, map_mul, Complex.conj_conj, RingHom.id_apply, smul_eq_mul] }
   have hev (k j : ι) : ev k (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-      (range 𝓘(ℝ, E)) z (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E)) =
+      (range 𝓘(ℝ, E)) z (unitaryCoframeDualAt b p j z : E)) =
         if k = j then 1 else 0 := by
     refine (congrArg conj
       (unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual b p hz j k)).trans ?_
@@ -182,14 +182,14 @@ theorem eq_sum_wedgeMul_unitaryCoframeCutoffForm {z : E}
       ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 2) :
     α = ∑ j, ∑ k with j < k,
       α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E),
+            (unitaryCoframeDualAt b p j z : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ m, unitaryCoframeDualCoeffAt b p k m z • b m : E)] •
+            (unitaryCoframeDualAt b p k z : E)] •
         ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z)).wedgeMul
           ((unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z)) := by
   -- Work with forms on `E`, which is the tangent space at `φ.symm z` and is a complex space.
   set X : ι → E := fun j ↦ mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-    (range 𝓘(ℝ, E)) z (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E)
+    (range 𝓘(ℝ, E)) z (unitaryCoframeDualAt b p j z : E)
   let A : E [⋀^Fin 2]→L[ℝ] ℂ := α
   let W (j k : ι) : E [⋀^Fin 2]→L[ℝ] ℂ :=
     ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z)).wedgeMul
@@ -243,9 +243,9 @@ theorem norm_toWithHermitianGram_sq_eq_sum_apply_unitaryCoframeDual {z : E}
     ‖toWithHermitianGram 𝓘(ℝ, E) M 2 ((extChartAt 𝓘(ℝ, E) p).symm z) α‖ ^ 2 =
       ∑ j, ∑ k with j < k,
         ‖α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ m, unitaryCoframeDualCoeffAt b p j m z • b m : E),
+            (unitaryCoframeDualAt b p j z : E),
           mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-            (∑ m, unitaryCoframeDualCoeffAt b p k m z • b m : E)]‖ ^ 2 := by
+            (unitaryCoframeDualAt b p k z : E)]‖ ^ 2 := by
   have hxU := ((mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hz).2
   set x := (extChartAt 𝓘(ℝ, E) p).symm z
   -- The wedges `ω j ∧ ω k`, `j < k`, are orthonormal.

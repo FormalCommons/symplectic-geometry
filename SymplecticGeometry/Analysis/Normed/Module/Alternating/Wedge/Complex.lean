@@ -18,8 +18,8 @@ multiplication. For complex-valued forms `α : E [⋀^Fin k]→L[ℝ] ℂ` and `
 this file splits `α ∧ β` into real and imaginary parts, writing `Re ω` for
 `Complex.reCLM.compContinuousAlternatingMap ω` and `Im ω` for
 `Complex.imCLM.compContinuousAlternatingMap ω`. It also shows that types `(p,q)` for a real
-endomorphism `J` of `E` add under this wedge, which is Tau Ceti's
-`ContinuousAlternatingMap.IsOfType.pairedWedge` for the multiplication of `ℂ`.
+endomorphism `J` of `E` add under the wedge of forms valued in any normed `ℂ`-algebra, which is
+Tau Ceti's `ContinuousAlternatingMap.IsOfType.pairedWedge` for the multiplication of the algebra.
 
 ## Main results
 
@@ -67,10 +67,11 @@ end Complex
 namespace ContinuousAlternatingMap
 
 variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] {k l : ℕ} {J : E →L[ℝ] E}
-  {p q p' q' : ℕ} {α : E [⋀^Fin k]→L[ℝ] ℂ} {β : E [⋀^Fin l]→L[ℝ] ℂ}
+  {p q p' q' : ℕ} {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {α : E [⋀^Fin k]→L[ℝ] A}
+  {β : E [⋀^Fin l]→L[ℝ] A}
 
-/-- The wedge `α ∧ β` of complex-valued forms of types `(p,q)` and `(p',q')` for `J` has type
-`(p + p', q + q')`. -/
+/-- The wedge `α ∧ β` of forms valued in a normed `ℂ`-algebra, of types `(p,q)` and `(p',q')`
+for `J`, has type `(p + p', q + q')`. -/
 theorem IsOfType.wedgeMul (hα : α.IsOfType J p q) (hβ : β.IsOfType J p' q') :
     (α.wedgeMul β).IsOfType J (p + p') (q + q') := by
   rw [wedgeMul_def]
