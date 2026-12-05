@@ -16,7 +16,6 @@ public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
@@ -103,10 +102,9 @@ change `ϑ_{ψ - σ} f - ϑ_ψ f = -⟪∂̄σ, f⟫` by `K ‖dσ‖ |f|` on a 
 `|a|² ≤ 2 |b|² + 2 |a - b|²`, and integrating against `e^{-ψ} dV` over an open set `Ω` gives
 `∫_Ω |ϑ_ψ f|² e^{-ψ} ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-ψ} + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-ψ}` for `f` with
 compact support in `Ω`. The integrands on the right are integrable: they are continuous on `Ω`
-and vanish off the support of `f`, except for `‖dσ‖`, which near the support of `f` is the norm
-of the derivative of a smooth function with compact support, bounded (the library's
-`HasCompactSupport.exists_pos_bound_norm_mvfderiv`) and lower semicontinuous (the library's
-`ContMDiff.lowerSemicontinuous_norm_mvfderiv`), hence measurable.
+and vanish off the support of `f`. For the factor `‖dσ‖`, replace `σ` near the support of `f`
+by a smooth function on `M`: the norm of its derivative is continuous (Tau Ceti's
+`TauCeti.Manifold.continuous_norm_mgradient`).
 
 ## Main definitions
 
@@ -868,24 +866,16 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le {Ω : Set M} (hΩ : 
       (riemannianVolume I M) :=
     hint (((J.contMDiffOn_dbarFormalAdjointFun hΩ (hψ.sub hσ) f).continuousOn.norm.pow 2).mul he)
       fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
-  have iG : Integrable (fun x ↦ F x ^ 2 * Real.exp (-ψ x)) (riemannianVolume I M) :=
-    hint ((hF.continuousOn.pow 2).mul he) fun x hx ↦ by simp [F, hf0 hx]
-  -- Near `S` the derivative of `σ` is that of a global smooth function, which is bounded and
-  -- has a lower semicontinuous norm.
-  obtain ⟨σ', hσ', hσ'c, -, hσσ'⟩ := hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq
+  -- Near `S` the derivative of `σ` is that of a global smooth function, whose norm is
+  -- continuous.
+  obtain ⟨σ', hσ', -, -, hσσ'⟩ := hf.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq
     I hΩ hfΩ hσ
-  obtain ⟨C, -, hC⟩ :=
-    HasCompactSupport.exists_pos_bound_norm_mvfderiv hσ'c (hσ'.of_le (by simp))
-  have hσm : Measurable fun x ↦ ‖mvfderiv I σ' x‖ :=
-    (hσ'.of_le (by simp)).lowerSemicontinuous_norm_mvfderiv.measurable
+  have hσc : Continuous fun x ↦ ‖mvfderiv I σ' x‖ := by
+    simpa only [TauCeti.Manifold.norm_mgradient_eq_norm_mvfderiv] using
+      TauCeti.Manifold.continuous_norm_mgradient (I := I) (hσ'.of_le (by simp))
   have i2' : Integrable (fun x ↦ ‖mvfderiv I σ' x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
-      (riemannianVolume I M) := by
-    refine (iG.const_mul (C ^ 2)).mono'
-      ((hσm.pow_const 2).aestronglyMeasurable.mul iG.aestronglyMeasurable |>.congr
-        (ae_of_all _ fun x ↦ (mul_assoc _ _ _).symm)) (ae_of_all _ fun x ↦ ?_)
-    rw [Real.norm_of_nonneg (by positivity), mul_assoc]
-    gcongr
-    exact hC x
+      (riemannianVolume I M) :=
+    hint (((hσc.pow 2).mul (hF.pow 2)).continuousOn.mul he) fun x hx ↦ by simp [F, hf0 hx]
   have i2 : Integrable (fun x ↦ ‖mvfderiv I σ x‖ ^ 2 * F x ^ 2 * Real.exp (-ψ x))
       (riemannianVolume I M) := by
     refine i2'.congr (ae_of_all _ fun x ↦ ?_)
