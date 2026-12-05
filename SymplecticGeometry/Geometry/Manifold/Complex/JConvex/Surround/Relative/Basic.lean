@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import SymplecticGeometry.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # The J-convex surrounding relative to a Stein germ
@@ -271,24 +272,20 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     ((image_mono sphere_subset_closedBall).trans hιD) hφ'1 hφ'φ 64
   -- The level `b = φ' (ι 0) * (1 - ρ ^ 2)` for a radius `ρ ∈ (1, r]` such that `ι` maps
   -- `ball 0 ρ` into the image of the part of the core inside `Φ.source`.
-  obtain ⟨δρ, hδρ, hδρsub⟩ := (isCompact_closedBall (0 : F) 1).exists_cthickening_subset_open
+  obtain ⟨ρ₀, hρ₀, hρ₀sub⟩ := IsOpen.exists_gt_closedBall_subset (x := (0 : F)) (r := 1)
     (R.chart.open_source.preimage ((modelDisc _ m).continuous.comp
       (R.reparam.symm.continuous.comp L.symm.continuous))) fun z hz ↦ by
-      obtain ⟨x, hx, hxz⟩ : L.symm z ∈ R.reparam '' closedBall 0 1 := by
-        rw [R.image_reparam_closedBall]
-        simpa using hz
-      have : R.reparam.symm (L.symm z) = x := by rw [← hxz, R.reparam.symm_apply_apply]
-      rw [mem_preimage, Function.comp_apply, Function.comp_apply, this]
+      have hx : R.reparam.symm (L.symm z) ∈ closedBall 0 1 := by
+        simpa [R.norm_reparam_symm_le_one_iff] using hz
       exact (hGsub (hcoreG (mem_image_of_mem _ hx))).1
-  rw [cthickening_closedBall hδρ.le zero_le_one] at hδρsub
-  set ρ := min (δρ + 1) r
-  have hρ1 : 1 < ρ := lt_min (by linarith) hr
+  set ρ := min ρ₀ r
+  have hρ1 : 1 < ρ := lt_min hρ₀ hr
   have hρsub : ∀ z : F, ‖z‖ < ρ → modelDisc _ m (R.reparam.symm (L.symm z)) ∈ R.chart.source :=
-    fun z hz ↦ hδρsub (mem_closedBall_zero_iff.2 (hz.le.trans (min_le_left _ _)))
+    fun z hz ↦ hρ₀sub (mem_closedBall_zero_iff.2 (hz.le.trans (min_le_left _ _)))
   set b := φ' (ι 0) * (1 - ρ ^ 2)
   have hb : b < 0 := mul_neg_of_pos_of_neg hφ'0 (by nlinarith)
   have hbr : φ' (ι 0) * (1 - r ^ 2) ≤ b :=
-    mul_le_mul_of_nonneg_left (by nlinarith [min_le_right (δρ + 1) r]) hφ'0.le
+    mul_le_mul_of_nonneg_left (by nlinarith [min_le_right ρ₀ r]) hφ'0.le
   -- On the closed disc, `0 ≤ φ'`.
   have hφ'disc : ∀ x ∈ ι '' closedBall 0 1, 0 ≤ φ' x := by
     rintro _ ⟨y, hy, rfl⟩
@@ -303,13 +300,8 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
   have hΦGo : IsOpen (R.chart '' G) :=
     R.chart.toOpenPartialHomeomorph.isOpen_image_of_subset_source hGo
       (hGsub.trans inter_subset_left)
-  have hιG : ι '' closedBall 0 1 ⊆ R.chart '' G := by
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨z, hz, hzx⟩ : L.symm x ∈ R.reparam '' closedBall 0 1 := by
-      rw [R.image_reparam_closedBall]
-      simpa using hx
-    exact ⟨modelDisc _ m z, hcoreG (mem_image_of_mem _ hz),
-      by rw [R.chart_modelDisc, Function.comp_apply, hzx]; simp⟩
+  have hιG : ι '' closedBall 0 1 ⊆ R.chart '' G :=
+    R.image_closedBall_subset_image_chart_of_comp fun z hz ↦ hcoreG (mem_image_of_mem _ hz)
   -- Steps 1 and 3: the levels `δ₂` and `δ₁`, and the open sets `D'` and `U`.
   obtain ⟨δ₂, hδ₂, δ₁, hδ₁, hδ₁₂, hband₁, D', hD'o, hD'c, hD'D, hD'sub, hD'fr, U, hUo, hιU, hUc,
       hUW, hUZ⟩ :=
@@ -357,11 +349,7 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
         linarith
       have hσx : R.reparam (R.reparam.symm (L.symm z)) = L.symm z := R.reparam.apply_symm_apply _
       have hx1 : 1 < ‖R.reparam.symm (L.symm z)‖ := by
-        by_contra hcon
-        have := R.image_reparam_closedBall ▸
-          mem_image_of_mem R.reparam (mem_closedBall_zero_iff.2 (not_lt.1 hcon))
-        rw [hσx, mem_closedBall_zero_iff, LinearIsometryEquiv.norm_map] at this
-        linarith
+        rwa [← not_le, R.norm_reparam_symm_le_one_iff, LinearIsometryEquiv.norm_map, not_le]
       have hιz : R.chart (modelDisc _ m (R.reparam.symm (L.symm z))) = ι z := by
         rw [R.chart_modelDisc, Function.comp_apply, hσx, Function.comp_apply, L.apply_symm_apply]
       have := S.surround_chart_modelDisc_neg _ hx1 (hρsub z hzρ) (by
