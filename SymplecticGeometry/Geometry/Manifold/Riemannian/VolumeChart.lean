@@ -11,6 +11,8 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
 # The Riemannian volume read in charts
@@ -39,12 +41,33 @@ the Riemannian volume with those of the atlas, and `Manifold.ae_iff_of_isAddHaar
   the Haar measure of a basis. They are Tau Ceti's
   `Module.Basis.integrableOn_riemannianVolume_image_iff_of_injOn` and
   `Module.Basis.setIntegral_riemannianVolume_image_of_injOn` for the inverse chart.
+* `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`: the same for a
+  function that vanishes on `Ω` off a subset `U` of the chart source, with the integral in the
+  chart taken over the chart image of `U ∩ Ω`.
+
+For the density in the chart:
+
+* `TauCeti.contDiffOn_riemannianJacobian_extChartAt_symm`: the Riemannian Jacobian of the inverse
+  chart is of class `C^m` on the chart target when the metric is `C^m` and the manifold `C^n`,
+  for `m + 1 ≤ n`, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`.
+* `TauCeti.exists_le_riemannianJacobian_extChartAt_symm_le`: on the chart image of a compact
+  subset of the chart source, it is bounded above and away from zero, by
+  `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le` for the chart as a partial
+  diffeomorphism.
+
+With these, the Riemannian volume on a relatively compact chart domain compares with Lebesgue
+measure in the chart, up to constants, as in the local `L²` estimates of Hörmander, §5.2.
+
+## References
+
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
+  North-Holland, 1990, §5.2.
 -/
 
 public section
 
 open Bundle MeasureTheory Set
-open scoped Manifold
+open scoped ContDiff Manifold
 
 namespace TauCeti
 
@@ -152,7 +175,67 @@ theorem setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm (hΩ : IsOpe
     setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ.measurableSet inter_subset_left
       fun y hy ↦ hh y hy.1 fun hs ↦ hy.2 ⟨hy.1, hs⟩]
 
+/-- For a function `h` that vanishes on an open set `Ω` off a subset `U` of the source of the
+preferred chart `φ = extChartAt I x`, the integral of `h` over `Ω` for the Riemannian volume is the
+integral over `φ '' (U ∩ Ω)`, for the Haar measure of a basis `b`, of `h ∘ φ.symm` weighted by the
+Riemannian Jacobian of `φ.symm`. -/
+theorem setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter (hΩ : IsOpen Ω)
+    (b : Module.Basis ι ℝ E) (x : M) {U : Set M} (hU : U ⊆ (extChartAt I x).source) {h : M → G}
+    (hh : ∀ y ∈ Ω, y ∉ U → h y = 0) :
+    ∫ y in Ω, h y ∂riemannianVolume I M =
+      ∫ z in extChartAt I x '' (U ∩ Ω),
+        riemannianJacobian (I := I) b (extChartAt I x).symm z •
+          h ((extChartAt I x).symm z) ∂b.addHaar := by
+  rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x
+      fun y hy hs ↦ hh y hy fun hyU ↦ hs (hU hyU),
+    (extChartAt I x).image_eq_target_inter_inv_preimage (inter_subset_left.trans hU)]
+  refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
+    (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x).measurableSet
+    (inter_subset_inter_right _ (preimage_mono inter_subset_right)) fun z hz ↦ ?_
+  rw [hh _ hz.1.2 fun hzU ↦ hz.2 ⟨hz.1.1, hzU, hz.1.2⟩, smul_zero]
+
 end ChartChangeOfVariables
+
+section Jacobian
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type*}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The Riemannian Jacobian of the inverse of the preferred chart at `x`, in a basis `b` of the
+model, is of class `C^m` on the chart target when the manifold is `C^n` and the metric `C^m`, for
+`m + 1 ≤ n`. -/
+theorem contDiffOn_riemannianJacobian_extChartAt_symm {m n : ℕ∞ω}
+    [IsManifold I n M]
+    [IsContMDiffRiemannianBundle I m E (fun x : M ↦ TangentSpace I x)]
+    (b : Module.Basis ι ℝ E) (x : M) (hmn : m + 1 ≤ n) :
+    ContDiffOn ℝ m (riemannianJacobian (I := I) b (extChartAt I x).symm)
+      (extChartAt I x).target :=
+  contDiffOn_riemannianJacobian b (contMDiffOn_extChartAt_symm x) hmn
+    (isOpen_extChartAt_target x) fun _ hy ↦ (isInvertible_mfderiv_extChartAt_symm hy).injective
+
+/-- On the chart image of a compact subset `K` of the source of the preferred chart at `x`, the
+Riemannian Jacobian of the inverse chart, in a basis `b` of the model, is bounded above and away
+from zero. -/
+theorem exists_le_riemannianJacobian_extChartAt_symm_le
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (b : Module.Basis ι ℝ E) (x : M) {K : Set M} (hK : IsCompact K)
+    (hKx : K ⊆ (extChartAt I x).source) :
+    ∃ c C, 0 < c ∧ ∀ z ∈ extChartAt I x '' K,
+      c ≤ riemannianJacobian (I := I) b (extChartAt I x).symm z ∧
+        riemannianJacobian (I := I) b (extChartAt I x).symm z ≤ C := by
+  set ψ := extChartPartialDiffeomorph I 1 x
+  have hKt : extChartAt I x '' K ⊆ ψ.target := by
+    rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target x).interior_eq]
+    exact ((extChartAt I x).mapsTo.mono_left hKx).image_subset
+  have hψ : ⇑ψ.symm = (extChartAt I x).symm :=
+    funext (extChartPartialDiffeomorph_symm_apply I 1 x)
+  simpa only [hψ] using ψ.exists_le_riemannianJacobian_symm_le one_ne_zero b
+    (hK.image_of_continuousOn ((continuousOn_extChartAt x).mono hKx)) hKt
+
+end Jacobian
 
 end TauCeti
 
