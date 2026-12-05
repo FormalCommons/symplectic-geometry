@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
 import TauCeti.Analysis.Calculus.Taylor.Integral
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # Removing a birth–death zero in a chart: the linearization and the removing family
@@ -280,17 +281,17 @@ private theorem mul_le_fderiv_normalForm_add_smul_apply_add_smul_of_le (hc : 0 <
       calc ‖y‖ = ‖v₀ + (y - v₀)‖ := by rw [add_sub_cancel]
         _ ≤ ‖v₀‖ + ε := (norm_add_le _ _).trans (by gcongr)
         _ ≤ ‖v₀‖ + 1 := by gcongr
-    have hn : ‖v + (s * l) • y‖ ≤ ‖v‖ + s * l * (‖v₀‖ + 1) := by
-      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+    have hn : ‖(s * l) • y‖ ≤ s * l * (‖v₀‖ + 1) := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hs hl.le)]
       gcongr
-    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2,
-      add_sq_le (a := ‖v‖) (b := s * l * (‖v₀‖ + 1))]
+    have := TauCeti.norm_sub_sq_le_two_mul v (-((s * l) • y)) 0
+    simp only [sub_neg_eq_add, sub_zero, norm_neg] at this
+    linarith [pow_le_pow_left₀ (norm_nonneg _) hn 2]
   · -- The bound `‖DN_s z‖² ≤ 2 ‖DN z‖² + 2 s² ‖μ‖²`.
-    have hn : ‖D + s • μ‖ ≤ ‖D‖ + s * ‖μ‖ := by
-      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
-    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2, add_sq_le (a := ‖D‖) (b := s * ‖μ‖)]
+    have hn : ‖s • μ‖ = s * ‖μ‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
+    have := TauCeti.norm_sub_sq_le_two_mul D (-(s • μ)) 0
+    simp only [sub_neg_eq_add, sub_zero, norm_neg, hn] at this
+    linarith
 
 /-- **The removing family stays gradient-like.** Let `φ` be a birth–death chart with normal form
 `N`, and `v₀ = L⁻¹ (Pi.single i₀ 1)` its cubic coordinate vector. Let `V : E → E` be `C²` at `0`
