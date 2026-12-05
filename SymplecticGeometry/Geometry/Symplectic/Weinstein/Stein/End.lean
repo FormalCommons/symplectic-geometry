@@ -58,6 +58,8 @@ hypotheses.
   (`SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply`).
 * `SymplecticGeometry.IsWeinsteinStructure.sublevelTimeChangeDiffeomorph_apply_of_le`: it is the
   identity on `{f ≤ l}`.
+* `SymplecticGeometry.IsWeinsteinStructure.mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le`: its
+  differential is the identity at each point of `{f ≤ l}`, where `τ` and `dτ` vanish.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_log_deriv_comp_apply`: the time change
   pulls `λ = ι_X ω` back to `(κ' ∘ f) • λ` on `{f < c}`.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm`
@@ -70,6 +72,16 @@ hypotheses.
   time change sends `X x` to `(1 + dτ(X x)) X` at the image point
   (`TauCeti.mfderiv_flowOf_timeChange_apply_self`), and rescaling by `h = exp ∘ τ` gives
   `(1 + dτ(X))⁻¹ X` (`SymplecticGeometry.rescaledField_exp_comp_apply`).
+* `IsWeinsteinStructure.isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm`:
+  if the Weinstein structure is also a Stein structure for `J` on an open set containing
+  `{f < c}`, then, for `Φ` the inverse of the time change followed by the inclusion of `{f < c}`,
+  `(Φ^* J, ω, X, κ ∘ f ∘ Φ)` is a Stein structure on all of `M`. The proof restricts the Stein
+  structure to `{f < c}` (`SymplecticGeometry.IsSteinStructureOn.pullback`), rescales it there by
+  `κ` (`SymplecticGeometry.IsSteinStructureOn.rescale_comp`), pulls the result back to `M` along
+  the inverse of the time change, and recognizes `ω` and `X` in the pulled-back form and field by
+  the two identities above.
+* `IsWeinsteinStructure.localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le`:
+  `Φ^* J` agrees with `J` on `{f ≤ l}`.
 
 ## References
 
