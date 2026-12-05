@@ -20,10 +20,11 @@ import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 # The weighted `L²` inequality along a frame of vector fields
 
 Let `V` be a finite-dimensional complex normed space with an additive Haar measure `μ`, and let
-`X = (X j)` be `C²` vector fields, as many as `finrank ℂ V`, that are linearly independent at each
-point of a compact set `K`. For a real `C²` weight `φ` and `C²` functions `fⱼ` supported in `K`,
-the weighted identity `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add` along `X`
-holds up to lower-order terms. This file bounds them in `L²(e^{-φ} μ)` by `‖f‖` times
+`X = (X j)` be vector fields, as many as `finrank ℂ V`, that are `C²` on an open set `D` and
+linearly independent at each point of a compact set `K ⊆ D`. For a real `C²` weight `φ` and `C²`
+functions `fⱼ` supported in `K`, the weighted identity
+`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add` along `X` holds up to lower-order
+terms. This file bounds them in `L²(e^{-φ} μ)` by `‖f‖` times
 `‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖`, with a constant that depends only on `X` and `K`, which
 turns the identity into the inequality behind Hörmander's estimate for a varying frame.
 
@@ -37,17 +38,13 @@ turns the identity into the inequality behind Hörmander's estimate for a varyin
   `C ≥ 0`, chosen before `φ` and `f`, with
   `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
     + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + ‖(∂̄ₖ fⱼ)ⱼₖ‖)`.
-  The identity writes the difference of the two integrals as `Re ∑ⱼₖ Rⱼₖ`; the pointwise bound,
-  integrated over `K`, and the weighted Cauchy–Schwarz inequality
-  `MeasureTheory.integral_mul_mul_le_sqrt_mul_sqrt` bound `|∑ⱼₖ Rⱼₖ|`.
-* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent'`: the
-  weaker inequality in which the norm of `(∂̄ⱼ fₖ - ∂̄ₖ fⱼ)_{j<k}` is also added inside the
-  bracket.
-* `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn`: the same
-  inequality for fields that are only `C²` on an open neighbourhood `D` of `K`, by multiplying
-  them with a smooth cutoff (`IsCompact.exists_contDiff_cutoff`) that is `1` on `K` and
-  supported in `D`, which makes them `C²` on `V`
-  (`ContDiffOn.contDiff_smul_of_tsupport_subset`).
+  For fields that are `C²` on all of `V`, the identity writes the difference of the two integrals
+  as `Re ∑ⱼₖ Rⱼₖ`; the pointwise bound, integrated over `K`, and the weighted Cauchy–Schwarz
+  inequality `MeasureTheory.integral_mul_mul_le_sqrt_mul_sqrt` bound `|∑ⱼₖ Rⱼₖ|`. Fields that
+  are only `C²` on `D` are first multiplied by a smooth cutoff (`IsCompact.exists_contDiff_cutoff`)
+  that is `1` on `K` and supported in `D`, which makes them `C²` on `V`
+  (`ContDiffOn.contDiff_smul_of_tsupport_subset`) and changes no integrand, since these only see
+  the fields at points of `K` or vanish.
 * `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero`: the inequality
   for the frame `X j = ∑ₖ a j k • b k` of a basis `b`, with coefficients `C²` on `D` whose
   matrix is invertible at each point of `K`.
@@ -134,17 +131,9 @@ section Estimate
 variable [FiniteDimensional ℂ V] [MeasurableSpace V] [BorelSpace V] {μ : Measure V}
   [μ.IsAddHaarMeasure]
 
-/-- **The weighted inequality along a frame of vector fields, with lower-order errors.** Let
-`X = (X j)` be a family of `C²` vector fields on `V`, indexed by a finite linear order with as
-many elements as `finrank ℂ V`, and `K ⊆ V` a compact set at each point of which the vectors
-`X j z` are linearly independent. Write `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` and
-`∂̄ₖ u = ∂̄u(·) (X k ·)`, and let `‖g‖` be the norm of `L²(e^{-φ} μ)`. Then there is `C ≥ 0`,
-chosen before the weight and the functions, such that for every real `C²` weight `φ` and all
-`C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`,
-`∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
-  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`,
-where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z` and `‖f‖² = ∫ ∑ⱼ |fⱼ|² e^{-φ}`. -/
-theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent {ι : Type*}
+/-- The case of `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`
+in which the vector fields `X j` are `C²` on all of `V`. -/
+private theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiff {ι : Type*}
     [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V}
     (hK : IsCompact K) (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
     (hcard : Fintype.card ι = Module.finrank ℂ V) :
@@ -283,55 +272,20 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent
   rw [hid, add_assoc]
   exact le_add_of_nonneg_right (neg_le_iff_add_nonneg'.mp hfin)
 
-/-- **The weighted inequality along a frame, with the antisymmetric part in the bracket.** The
-inequality `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`,
-weakened by adding `(∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}` inside the bracket: there is
-`C ≥ 0`, chosen before `φ` and `f`, such that
+/-- **The weighted inequality along a frame of vector fields, with lower-order errors.** Let
+`X = (X j)` be a family of vector fields on `V`, indexed by a finite linear order with as many
+elements as `finrank ℂ V`, that are `C²` on an open set `D`, and let `K ⊆ D` be a compact set at
+each point of which the vectors `X j z` are linearly independent. Write
+`δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` and `∂̄ₖ u = ∂̄u(·) (X k ·)`, and let `‖g‖` be the norm of
+`L²(e^{-φ} μ)`. Then there is `C ≥ 0`, chosen before the weight and the functions, such that for
+every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`,
 `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
-  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}
-    + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
-for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`. -/
-theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent' {ι : Type*}
-    [Fintype ι] [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {K : Set V}
-    (hK : IsCompact K) (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
-    (hcard : Fintype.card ι = Module.finrank ℂ V) :
-    ∃ C ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ, (∀ j, ContDiff ℝ 2 (f j)) →
-      (∀ j, tsupport (f j) ⊆ K) →
-      ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
-          ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ ≤
-        ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (X j z) -
-            wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 +
-          ∑ j, ∑ k with j < k,
-            ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
-          Real.exp (-φ z) ∂μ +
-        C * √(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) *
-          (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) +
-            √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
-              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
-                Real.exp (-φ z) ∂μ) +
-            √(∫ z, (∑ j, ∑ k with j < k,
-              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
-                Real.exp (-φ z) ∂μ) +
-            √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
-              Real.exp (-φ z) ∂μ)) := by
-  obtain ⟨C, hC, h⟩ :=
-    exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent (μ := μ) hX hK hli
-      hcard
-  refine ⟨C, hC, fun φ hφ f hf hfK ↦ (h φ hφ f hf hfK).trans ?_⟩
-  gcongr _ + _ * (?_ + _)
-  exact le_add_of_nonneg_right (Real.sqrt_nonneg _)
-
-/-- **The weighted inequality along a frame that is `C²` near `K`.** The inequality
-`TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent'` holds as
-well when the vector fields `X j` are only `C²` on an open set `D ⊇ K`: there is `C ≥ 0`, chosen
-before `φ` and `f`, such that the inequality holds for every real `C²` weight `φ` and all `C²`
-functions `fⱼ` with `tsupport fⱼ ⊆ K`. The integrands only see the values of `X` at points of
-`K`, or vanish, so the fields may be replaced by their product with a smooth cutoff that is `1`
-on `K` and supported in `D`. -/
-theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn {ι : Type*}
+  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`,
+where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z` and `‖f‖² = ∫ ∑ⱼ |fⱼ|² e^{-φ}`. -/
+theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent {ι : Type*}
     [Fintype ι] [LinearOrder ι] {X : ι → V → V} {D : Set V} (hD : IsOpen D)
-    (hX : ∀ j, ContDiffOn ℝ 2 (X j) D) {K : Set V}
-    (hK : IsCompact K) (hKD : K ⊆ D) (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
+    (hX : ∀ j, ContDiffOn ℝ 2 (X j) D) {K : Set V} (hK : IsCompact K) (hKD : K ⊆ D)
+    (hli : ∀ z ∈ K, LinearIndependent ℂ fun j ↦ X j z)
     (hcard : Fintype.card ι = Module.finrank ℂ V) :
     ∃ C ≥ 0, ∀ φ : V → ℝ, ContDiff ℝ 2 φ → ∀ f : ι → V → ℂ, (∀ j, ContDiff ℝ 2 (f j)) →
       (∀ j, tsupport (f j) ⊆ K) →
@@ -346,9 +300,6 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn {ι : 
           (√(∫ z, (∑ j, ‖f j z‖ ^ 2) * Real.exp (-φ z) ∂μ) +
             √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
               wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
-                Real.exp (-φ z) ∂μ) +
-            √(∫ z, (∑ j, ∑ k with j < k,
-              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
                 Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
@@ -359,7 +310,7 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn {ι : 
   have hYK {z : V} (hz : z ∈ K) (j : ι) : Y j z = X j z := by
     simp [Y, show χ z = 1 from interior_subset (hχ1 hz)]
   obtain ⟨C, hC, h⟩ :=
-    exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent' (μ := μ) hY hK
+    exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiff (μ := μ) hY hK
       (fun z hz ↦ by simpa [hYK hz] using hli z hz) hcard
   refine ⟨C, hC, fun φ hφ f hf hfK ↦ ?_⟩
   have hK' {z : V} (hz : z ∉ K) (j : ι) : z ∉ tsupport (f j) := fun hm ↦ hz (hfK j hm)
@@ -390,8 +341,7 @@ indexed by a finite linear order, `D ⊆ V` open, and `a j k` complex functions 
 `K ⊆ D` is compact and the matrix `(a j k z)ⱼₖ` is invertible at each point of `K`, then there
 is `C ≥ 0`, chosen before the weight and the functions, such that
 `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} ≤ ∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}
-  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|² e^{-φ})^{1/2}
-    + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
+  + C ‖f‖ (‖f‖ + ‖∑ⱼ δⱼ fⱼ‖ + (∫ ∑ⱼₖ |∂̄ₖ fⱼ|² e^{-φ})^{1/2})`
 for every real `C²` weight `φ` and all `C²` functions `fⱼ` with `tsupport fⱼ ⊆ K`, in the
 notation of `TauCeti.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`. -/
 theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι : Type*}
@@ -413,13 +363,10 @@ theorem exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_det_ne_zero {ι :
             √(∫ z, ‖∑ j, (wirtingerDeriv (f j) z (X j z) -
               wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 *
                 Real.exp (-φ z) ∂μ) +
-            √(∫ z, (∑ j, ∑ k with j < k,
-              ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
-                Real.exp (-φ z) ∂μ) +
             √(∫ z, (∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
               Real.exp (-φ z) ∂μ)) := by
-  refine exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_contDiffOn hD (fun j ↦ ?_) hK hKD
-    (fun z hz ↦ ?_) (Module.finrank_eq_card_basis b).symm
+  refine exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent hD (fun j ↦ ?_)
+    hK hKD (fun z hz ↦ ?_) (Module.finrank_eq_card_basis b).symm
   · have : ContDiffOn ℝ 2 (fun z ↦ ∑ k, a j k z • b k) D :=
       ContDiffOn.sum fun k _ ↦ (ha j k).smul contDiffOn_const
     exact this.congr fun z hz ↦ hXa j z hz
