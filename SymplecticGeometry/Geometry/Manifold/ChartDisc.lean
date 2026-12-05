@@ -8,6 +8,8 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!
@@ -245,9 +247,7 @@ variable [IsManifold I ∞ M]
 theorem contMDiff_chartDisc [I.Boundaryless]
     (h : ∀ z, chartDiscCoord I b w₁ w₂ r z ∈ (extChartAt I b).target) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ (chartDisc I b w₁ w₂ r) := fun z ↦
-  ((contMDiffOn_extChartAt_symm b).contMDiffAt
-    ((isOpen_extChartAt_target b).mem_nhds (h z))).comp z
-    contDiff_chartDiscCoord.contMDiff.contMDiffAt
+  (contMDiffAt_extChartAt_symm (h z)).comp z contDiff_chartDiscCoord.contMDiff.contMDiffAt
 
 /-- On a set `S` of radii for which the discs in the chart lie in the target of the chart, the
 disc is smooth jointly in the radius and the point. -/
@@ -257,8 +257,8 @@ theorem contMDiffOn_chartDisc_uncurry [I.Boundaryless] {S : Set ℝ}
       (S ×ˢ univ) := by
   refine contMDiffOn_prod_modelWithCornersSelf_iff.2 fun p hp ↦ ?_
   simp only [chartDisc_def]
-  exact (((contMDiffOn_extChartAt_symm b).contMDiffAt ((isOpen_extChartAt_target b).mem_nhds
-    (h _ hp.1 _))).comp p (contDiff_chartDiscCoord_uncurry.contMDiff p)).contMDiffWithinAt
+  exact ((contMDiffAt_extChartAt_symm (h _ hp.1 _)).comp p
+    (contDiff_chartDiscCoord_uncurry.contMDiff p)).contMDiffWithinAt
 
 /-- **The disc is a smooth disc.** Where the disc in the chart lies in the target of the chart,
 the disc is a smooth disc of Tau Ceti with centre `b`, bounding its loop at `s = 1`. -/
@@ -301,8 +301,7 @@ theorem mfderiv_chartDisc_apply [I.Boundaryless] {z : ℝ × ℝ}
       mfderiv 𝓘(ℝ, E) I (extChartAt I b).symm (chartDiscCoord I b w₁ w₂ r z)
         (fderiv ℝ (chartDiscCoord I b w₁ w₂ r) z v) := by
   have hsymm : MDifferentiableAt 𝓘(ℝ, E) I (extChartAt I b).symm (chartDiscCoord I b w₁ w₂ r z) :=
-    ((contMDiffOn_extChartAt_symm (n := ∞) b).contMDiffAt
-      ((isOpen_extChartAt_target b).mem_nhds hz)).mdifferentiableAt (by simp)
+    mdifferentiableAt_extChartAt_symm hz
   have hc : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, E) (chartDiscCoord I b w₁ w₂ r) z :=
     (contDiff_chartDiscCoord.differentiable (by simp) z).mdifferentiableAt
   have h : chartDisc I b w₁ w₂ r = (extChartAt I b).symm ∘ chartDiscCoord I b w₁ w₂ r :=
