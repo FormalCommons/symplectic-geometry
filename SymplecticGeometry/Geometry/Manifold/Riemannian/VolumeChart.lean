@@ -48,7 +48,8 @@ the Riemannian volume with those of the atlas, and `Manifold.ae_iff_of_isAddHaar
 For the density in the chart:
 
 * `TauCeti.contDiffOn_riemannianJacobian_extChartAt_symm`: the Riemannian Jacobian of the inverse
-  chart is smooth on the chart target, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`.
+  chart is of class `C^m` on the chart target when the metric is `C^m` and the manifold `C^n`,
+  for `m + 1 ≤ n`, by Tau Ceti's `TauCeti.contDiffOn_riemannianJacobian`.
 * `TauCeti.exists_le_riemannianJacobian_extChartAt_symm_le`: on the chart image of a compact
   subset of the chart source, it is bounded above and away from zero, by
   `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le` for the chart as a partial
