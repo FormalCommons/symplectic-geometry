@@ -9,8 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
-import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
-import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
@@ -31,17 +30,18 @@ estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
 * the coefficients `Fⱼ = SymplecticGeometry.unitaryCoframeChartCoeff b p f j`, equal to
   `⟪ω j, f⟫ ∘ φ.symm` on the chart target and to `0` off it. They are smooth on `E`, with support
   in the compact set `φ '' tsupport f`, since they are smooth on the open chart target and vanish
-  on the open complement of that compact subset of the target;
-* a smooth weight `ψ'` on `E` equal to `ψ ∘ φ.symm - log κ` near a given compact subset `K` of the
-  open set `φ.target ∩ φ.symm ⁻¹' Ω`, on which that function is smooth. This is the library's
-  `ContDiffOn.exists_contDiff_eventuallyEq_nhdsSet`, a cut-off argument like the one in the proof
-  of `SymplecticGeometry.exists_integral_leviForm_add_sum_norm_sq_mul_exp_le_of_linearIndependent`;
+  there off that compact subset of the target (Tau Ceti's
+  `ContDiffOn.contDiff_indicator_of_isClosed`);
 * `∫_Ω |f|² e^{-ψ} dμ = ∫ (∑ⱼ ‖Fⱼ‖²) e^{-ψ'}` for every `ψ'` that agrees with
   `ψ ∘ φ.symm - log κ` on `φ '' tsupport f`. This is the change of variables
   `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`, after which
   `κ e^{-ψ ∘ φ.symm} = e^{-ψ'}` on `φ '' tsupport f`, and Parseval's identity in the cut-off frame,
   `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm`. Both
   integrands vanish off `φ '' tsupport f`.
+
+A smooth `ψ'` on `E` of this kind, for `ψ` smooth on `Ω`, is given by
+`TauCeti.exists_contDiff_eventuallyEq_sub_log_riemannianJacobian_extChartAt_symm` of
+`Riemannian/VolumeChart.lean`, applied to the compact set `K = φ '' tsupport f`.
 
 ## Main definitions
 
@@ -54,8 +54,6 @@ estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
 * `SymplecticGeometry.tsupport_unitaryCoframeChartCoeff_subset` and
   `SymplecticGeometry.hasCompactSupport_unitaryCoframeChartCoeff`: their supports lie in the
   compact set `φ '' tsupport f`.
-* `SymplecticGeometry.exists_contDiff_eventuallyEq_sub_log_riemannianJacobian`: a smooth weight on
-  `E` that agrees with `ψ ∘ φ.symm - log κ` near a compact set.
 * `SymplecticGeometry.setIntegral_norm_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCoeff`: the
   weighted `L²` norm of `f` as an integral over `E`.
 
@@ -88,26 +86,6 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
     (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-
-/-- **A weight on all of `E` for the volume read in a chart.** Let `Ω ⊆ M` be open, `ψ` smooth on
-`Ω`, `φ` the extended chart at `p` and `κ` the Riemannian Jacobian of `φ.symm` for a real basis
-`b'` of `E`. For every compact subset `K` of `φ.target ∩ φ.symm ⁻¹' Ω`, there is a smooth
-`ψ' : E → ℝ` equal to `ψ ∘ φ.symm - log κ` on a neighbourhood of `K`. -/
-theorem exists_contDiff_eventuallyEq_sub_log_riemannianJacobian {ι' : Type*} [Fintype ι']
-    [DecidableEq ι'] (b' : Module.Basis ι' ℝ E) {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
-    (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {K : Set E} (hK : IsCompact K)
-    (hKΩ : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
-    ∃ ψ' : E → ℝ, ContDiff ℝ ∞ ψ' ∧ ψ' =ᶠ[𝓝ˢ K] fun z ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm z) -
-      Real.log (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z) := by
-  set D := (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω
-  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ p
-  have hh : ContDiffOn ℝ ∞ (fun z ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm z) -
-      Real.log (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z)) D :=
-    (contMDiffOn_iff_contDiffOn.1 (hψ.comp ((contMDiffOn_extChartAt_symm p).mono
-        inter_subset_left) fun _ hz ↦ hz.2)).sub
-      ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) b' p (by simp)).mono
-        inter_subset_left)
-  exact hh.exists_contDiff_eventuallyEq_nhdsSet (n := ⊤) hK (hD.mem_nhdsSet.2 hKΩ)
 
 variable [T2Space M] [LinearOrder ι] [LocallyFiniteOrderBot ι]
 
@@ -185,16 +163,12 @@ theorem contDiff_unitaryCoframeChartCoeff {f : SmoothForm 𝓘(ℝ, E) M ℂ 1}
       (extChartAt 𝓘(ℝ, E) p).target :=
     (image_mono (subset_inter hfU (subset_univ _))).trans
       (image_extChartAt_unitaryCoframeDomain_inter_subset_target p univ)
-  refine contDiff_iff_contDiffAt.2 fun z ↦ ?_
-  by_cases hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target
-  · exact (((contMDiff_inner_unitaryCoframeCutoffForm b p j f).contDiffOn_comp_extChartAt_symm
-      p).congr fun y hy ↦ unitaryCoframeChartCoeff_of_mem b p hy j).contDiffAt
-      ((isOpen_extChartAt_target p).mem_nhds hz)
-  · refine (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq ?_
-    have hzK : z ∉ extChartAt 𝓘(ℝ, E) p '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
-      fun h ↦ hz (hKt h)
-    filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hzK] with y hy
-    exact unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hy j
+  rw [unitaryCoframeChartCoeff_def]
+  refine ((contMDiff_inner_unitaryCoframeCutoffForm b p j f).contDiffOn_comp_extChartAt_symm
+    p).contDiff_indicator_of_isClosed (isOpen_extChartAt_target p) hK.isClosed hKt
+    fun z ⟨hz, hne⟩ ↦ by_contra fun hzK ↦ hne ?_
+  rw [Function.comp_apply, ← unitaryCoframeChartCoeff_of_mem b p hz j]
+  exact unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hzK j
 
 variable [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
   [Fintype ι]
