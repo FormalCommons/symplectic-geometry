@@ -396,7 +396,7 @@ theorem contMDiffAt_collarField [FiniteDimensional ℝ E] {p : ℝ × M}
     (hp : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C p.1)) p.2).IsInvertible) :
     ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun q : ℝ × M ↦ (⟨q.2, collarField Λ f χ C q.1 q.2⟩ : TangentBundle I M)) p := by
-  simp_rw [collarField_def, ← SmoothForm.liouvilleField_def]
+  simp_rw [collarField_def]
   exact (isSmoothFamily_collarForm Λ f χ C).contMDiffAt_liouvilleField hp
 
 /-- Write `λ s` and `μ s` for the slices of `Λ` and of its time derivative at `s`, and `Y s`,
