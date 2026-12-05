@@ -6,32 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
-public import TauCeti.Geometry.Manifold.Complex.LeviForm
+public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
-import Mathlib.Geometry.Manifold.MFDeriv.Tangent
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Levi forms in the dual unitary frame of a holomorphic chart
 
-Let `M` be a complex manifold modelled on a finite-dimensional complex normed space `E`, let
-`φ = extChartAt 𝓘(ℝ, E) p` be the chart at a point `p`, and for `z` in its target let
-`v = dφ⁻¹(z) w` be the tangent vector at `φ.symm z` that the vector `w : E` gives through the
-real differential of the inverse chart.
-
-* `TauCeti.leviForm_comp_extChartAt_symm_apply`: for a real function `u` that is `C²` at
-  `φ.symm z`, the Levi form of the coordinate expression `u ∘ φ.symm` at `z`, on `w` and `w'`, is
-  the Levi form of `u` at `φ.symm z` on `dφ⁻¹(z) w` and `dφ⁻¹(z) w'`. This is Tau Ceti's
-  `TauCeti.manifoldLeviForm_tangentCoordChange` once the real differential of `φ.symm` is
-  identified with the complex coordinate change of tangent spaces from the chart at `p` to the
-  chart at `φ.symm z`.
-
-Now let `M` carry a smooth Riemannian metric, `b` be a complex basis of `E`, `X j` the vectors
-`SymplecticGeometry.unitaryCoframeDualAt b p j` of the frame dual to the unitary coframe, read in
-the chart, and `κ` the Riemannian Jacobian of `φ.symm` in the basis `Module.finBasis ℝ E`.
+Let `M` be a complex manifold modelled on a finite-dimensional complex normed space `E` and
+carrying a smooth Riemannian metric, let `φ = extChartAt 𝓘(ℝ, E) p` be the chart at a point `p`,
+`b` a complex basis of `E`, `X j` the vectors `SymplecticGeometry.unitaryCoframeDualAt b p j` of
+the frame dual to the unitary coframe, read in the chart, and `κ` the Riemannian Jacobian of
+`φ.symm` in the basis `Module.finBasis ℝ E`.
 
 * `SymplecticGeometry.exists_abs_re_leviForm_log_riemannianJacobian_sum_smul_le`: on every
   compact subset `K` of the chart target, one constant `B` gives
@@ -53,49 +40,11 @@ public section
 
 noncomputable section
 
-open Bundle Function Set TauCeti
+open Bundle Set TauCeti
 open scoped Manifold ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-namespace TauCeti
-
-/-- **The Levi form in the chart at `p`.** Let `φ = extChartAt 𝓘(ℝ, E) p` and let `z` lie in its
-target. For a real function `u` that is `C²` at `φ.symm z`, the Levi form of `u ∘ φ.symm` at `z`
-on `w` and `w'` is the Levi form of `u` at `φ.symm z` on the images of `w` and `w'` under the real
-differential of `φ.symm` at `z`. -/
-theorem leviForm_comp_extChartAt_symm_apply [IsManifold 𝓘(ℂ, E) 2 M] {p : M} {z : E}
-    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) {u : M → ℝ}
-    (hu : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 u ((extChartAt 𝓘(ℝ, E) p).symm z)) (w w' : E) :
-    leviForm (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z w w' =
-      manifoldLeviForm E u ((extChartAt 𝓘(ℝ, E) p).symm z)
-        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z w)
-        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z w') := by
-  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.restrictScalars ℝ ‹_›
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := 2) (by norm_num)
-  have : IsManifold 𝓘(ℂ, E) 1 M := IsManifold.of_le (n := 2) (by norm_num)
-  set x := (extChartAt 𝓘(ℝ, E) p).symm z
-  have hx : x ∈ (chartAt E p).source := by
-    simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
-  have hxz : chartAt E p x = z := (extChartAt 𝓘(ℝ, E) p).right_inv hz
-  -- The real differential of `φ.symm` at `z` is the complex coordinate change from the chart at
-  -- `p` to the chart at `x`: it is inverse to the differential of the chart at `p`.
-  have hD (v : E) : mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-      (range 𝓘(ℝ, E)) z v = tangentCoordChange 𝓘(ℂ, E) p x x v := by
-    have h : tangentCoordChange 𝓘(ℝ, E) x p x
-        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z v) = v := by
-      have h := DFunLike.congr_fun (mfderiv_extChartAt_comp_mfderivWithin_extChartAt_symm hz) v
-      rwa [extChartAt_coe, modelWithCornersSelf_coe, id_comp,
-        mfderiv_chartAt_eq_tangentCoordChange hx] at h
-    rw [← tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ
-      ⟨hx, mem_chart_source E x⟩]
-    exact (tangentCoordChange_tangentCoordChange (I := 𝓘(ℝ, E)) (mem_extChartAt_source x)
-      (by rwa [extChartAt_source]) _).symm.trans (congrArg _ h)
-  rw [hD, hD, manifoldLeviForm_tangentCoordChange hx hu, hxz, extChartAt_coe_symm,
-    modelWithCornersSelf_coe_symm, comp_id]
-
-end TauCeti
 
 namespace SymplecticGeometry
 
