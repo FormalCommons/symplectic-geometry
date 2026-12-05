@@ -775,9 +775,9 @@ theorem norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm
       (unitaryCoframeDomain_subset_source p hx) (hf x)
   · simp [hfU x hx, ← inner_toWithHermitianGram]
 
-/-- **A global unitary frame of `(0,1)`-forms near a point.** Let `M` be a complex manifold with
-a smooth Riemannian metric, `p` a point, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
-`χ = unitaryCoframeCutoff E p` and `ω' j = unitaryCoframeCutoffForm b p j`, and let `a` be the
+/-- **A global unitary frame of `(0,1)`-forms near a point.** On a complex manifold `M` with
+a smooth Riemannian metric, take a point `p`, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
+`χ = unitaryCoframeCutoff E p`, `ω' j = unitaryCoframeCutoffForm b p j`, and let `a` be the
 coefficients `unitaryCoframeCoeffAt b p` of the unitary frame `ω` in the coordinate forms
 `dz̄ₖ`. Then:
 * `U` is an open neighbourhood of `p` whose closure is compact and lies in the source of `φ`;
