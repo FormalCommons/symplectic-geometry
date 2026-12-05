@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import TauCeti.Analysis.Calculus.ContDiff.Bounds

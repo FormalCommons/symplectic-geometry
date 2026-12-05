@@ -49,8 +49,6 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
-* `TauCeti.SmoothAlmostComplexStructure.isOfType_ofSubsingleton_dbarFunction`: `∂bar_J f x`,
-  viewed as a `1`-form, has type `(0,1)` for `J`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
   if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
 * `SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`:
@@ -133,17 +131,6 @@ theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
     ψ.fderiv_comp_symm_apply hn f hw, hJ, dbarFunction_apply, ← Complex.coe_smul]
   norm_num
   rfl
-
-/-- The value of `∂bar_J f` at `x`, viewed as a complex `1`-form on the tangent space at `x`,
-has type `(0,1)` for `J`. -/
-theorem isOfType_ofSubsingleton_dbarFunction (J : SmoothAlmostComplexStructure I M) (f : M → F)
-    (x : M) :
-    (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
-      (J.dbarFunction f x)).IsOfType (J.toEndomorphism x) 0 1 :=
-  (ContinuousAlternatingMap.isOfType_zero_one_iff _).2 fun v ↦ by
-    simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_fin_one,
-      neg_smul]
-    exact J.dbarFunction_apply_almostComplex f x v
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- At a point `a` where `∂_J f` vanishes, `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`:
