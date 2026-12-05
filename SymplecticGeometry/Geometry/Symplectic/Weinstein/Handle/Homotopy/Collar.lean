@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
@@ -102,9 +103,9 @@ proof that the path is a Weinstein homotopy is built on these.
   `SymplecticGeometry.isSmoothFamily_mextDeriv_collarForm`: the forms and their exterior
   derivatives are smooth families in `t`.
 * `SymplecticGeometry.contMDiffAt_collarField`: the field is jointly smooth in `(t, x)` at each
-  point where the flat map of the exterior derivative is invertible, as it is the Moser field,
-  with cut-off `1`, of the forms on `ℝ × M` whose slices are the exterior derivatives and the
-  negatives of the interpolated forms (`SymplecticGeometry.contMDiffAt_moserField`).
+  point where the flat map of the exterior derivative is invertible, as it is the Liouville field
+  of the interpolated form, a smooth family
+  (`SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`).
 * `SymplecticGeometry.exists_forall_abs_mvfderiv_le_mul`: the constant `C`. Let `Y s` and `Z s`
   be the Moser fields of `dΛ` with `-Λ` and `-Λ.timeDeriv` (cut-off `1`), so that
   `ι_{Y s} Ω s = λ s` and `ι_{Z s} Ω s = μ s` where `Ω s` is nondegenerate. For a proper `f`
@@ -409,15 +410,8 @@ theorem contMDiffAt_collarField [FiniteDimensional ℝ E] {p : ℝ × M}
     (hp : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C p.1)) p.2).IsInvertible) :
     ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun q : ℝ × M ↦ (⟨q.2, collarField Λ f χ C q.1 q.2⟩ : TangentBundle I M)) p := by
-  obtain ⟨β, hβ⟩ := isSmoothFamily_def.1 (isSmoothFamily_collarForm (I := I) Λ f χ C)
-  obtain ⟨σ, hσ⟩ := isSmoothFamily_def.1 (isSmoothFamily_mextDeriv_collarForm (I := I) Λ f χ C)
-  -- The field is the Moser field, with no cut-off, of the forms on `ℝ × M` whose slices are the
-  -- exterior derivatives of the interpolated forms and the negatives of these forms.
-  have h (q : ℝ × M) : collarField Λ f χ C q.1 q.2 = moserField σ (-β) 1 q.1 q.2 := by
-    rw [collarField_def, moserField_def, hσ]
-    simp only [Pi.one_apply, map_neg, hβ, ContMDiffSection.coe_neg, Pi.neg_apply, neg_neg, one_smul]
-  simp_rw [h]
-  exact contMDiffAt_moserField σ (-β) contMDiffAt_const fun _ ↦ by rwa [hσ]
+  simp_rw [collarField_def, ← SmoothForm.liouvilleField_def]
+  exact (isSmoothFamily_collarForm Λ f χ C).contMDiffAt_liouvilleField hp
 
 /-- Write `λ s` and `μ s` for the slices of `Λ` and of its time derivative at `s`, and `Y s`,
 `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and cut-off `1`.
