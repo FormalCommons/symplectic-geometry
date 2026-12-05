@@ -227,40 +227,32 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 /-- The real-linear map sending a complex `1`-form `f` to the real vector field
 `A = (X + J Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts of `f`.
 The pairing `⟪∂̄u, f⟫` is the conjugate of `du(A) + i du(B)`, with `B = J.dbarAdjointFieldIm f`. -/
-def dbarAdjointFieldRe : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ where
-  toFun f := (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
-    J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp)
-  map_add' f g := by
-    simp only [map_add, SmoothForm.sharp_add]
-    rw [← smul_add, add_add_add_comm]
-  map_smul' c f := by
-    simp only [map_smul, SmoothForm.sharp_smul, RingHom.id_apply]
-    rw [← smul_add, smul_comm]
+def dbarAdjointFieldRe : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+  (2⁻¹ : ℝ) • (SmoothForm.sharpEquiv.toLinearMap ∘ₗ SmoothForm.mapCoeff reCLM +
+    J.toEndomorphism.applyLinearMap ∘ₗ SmoothForm.sharpEquiv.toLinearMap ∘ₗ
+      SmoothForm.mapCoeff imCLM)
 
 /-- The field `A` of `f` is `(X + J Y) / 2`, as a smooth vector field. -/
 theorem dbarAdjointFieldRe_def (f : SmoothForm I M ℂ 1) :
     J.dbarAdjointFieldRe f = (2⁻¹ : ℝ) • ((SmoothForm.mapCoeff reCLM f).sharp +
-      J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp) :=
-  (rfl)
+      J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff imCLM f).sharp) := by
+  simp only [dbarAdjointFieldRe, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, SmoothForm.sharpEquiv_apply]
 
 /-- The real-linear map sending a complex `1`-form `f` to the real vector field
 `B = (J X - Y) / 2`, where `X` and `Y` are metrically dual to the real and imaginary parts
 of `f`. -/
-def dbarAdjointFieldIm : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ where
-  toFun f := (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap (SmoothForm.mapCoeff reCLM f).sharp -
-    (SmoothForm.mapCoeff imCLM f).sharp)
-  map_add' f g := by
-    simp only [map_add, SmoothForm.sharp_add]
-    rw [← smul_add, add_sub_add_comm]
-  map_smul' c f := by
-    simp only [map_smul, SmoothForm.sharp_smul, RingHom.id_apply]
-    rw [← smul_sub, smul_comm]
+def dbarAdjointFieldIm : SmoothForm I M ℂ 1 →ₗ[ℝ] Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯ :=
+  (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap ∘ₗ SmoothForm.sharpEquiv.toLinearMap ∘ₗ
+      SmoothForm.mapCoeff reCLM -
+    SmoothForm.sharpEquiv.toLinearMap ∘ₗ SmoothForm.mapCoeff imCLM)
 
 /-- The field `B` of `f` is `(J X - Y) / 2`, as a smooth vector field. -/
 theorem dbarAdjointFieldIm_def (f : SmoothForm I M ℂ 1) :
     J.dbarAdjointFieldIm f = (2⁻¹ : ℝ) • (J.toEndomorphism.applyLinearMap
-      (SmoothForm.mapCoeff reCLM f).sharp - (SmoothForm.mapCoeff imCLM f).sharp) :=
-  (rfl)
+      (SmoothForm.mapCoeff reCLM f).sharp - (SmoothForm.mapCoeff imCLM f).sharp) := by
+  simp only [dbarAdjointFieldIm, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, SmoothForm.sharpEquiv_apply]
 
 /-- The value of `A` at `x` is `(X x + J (Y x)) / 2`. -/
 theorem dbarAdjointFieldRe_apply (f : SmoothForm I M ℂ 1) (x : M) :
