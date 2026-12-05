@@ -71,6 +71,75 @@ attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBun
 
 variable [T2Space M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
+/-- The pointwise step of the gluing: if `0 ≤ θⱼ ≤ 1` and `∑ⱼ θⱼ = 1` over `s`, `0 < a₀ ≤ aⱼ`,
+`0 ≤ Aⱼ` and `0 ≤ T`, then `a₀ / (N + 1) * T - ∑ⱼ Aⱼ ≤ ∑ⱼ (aⱼ T - Aⱼ) θⱼ²`, for `N` the
+cardinality of `s`. -/
+private theorem div_card_add_one_mul_sub_sum_le_sum_mul_sq {ι : Type*} {s : Finset ι}
+    {θ a A : ι → ℝ} {a₀ T : ℝ} (hθ0 : ∀ j ∈ s, 0 ≤ θ j) (hθ1 : ∀ j ∈ s, θ j ≤ 1)
+    (hθ : ∑ j ∈ s, θ j = 1) (ha₀ : 0 < a₀) (ha : ∀ j ∈ s, a₀ ≤ a j) (hA : ∀ j ∈ s, 0 ≤ A j)
+    (hT : 0 ≤ T) :
+    a₀ / ((s.card : ℝ) + 1) * T - ∑ j ∈ s, A j ≤ ∑ j ∈ s, (a j * T - A j) * θ j ^ 2 := by
+  set S := ∑ j ∈ s, θ j ^ 2
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ sq_nonneg _
+  -- By the Cauchy–Schwarz inequality, `1 = (∑ⱼ θⱼ)² ≤ N ∑ⱼ θⱼ²`.
+  have hS1 : 1 ≤ S * ((s.card : ℝ) + 1) := by
+    have := sq_sum_le_card_mul_sum_sq (s := s) (f := θ)
+    rw [hθ, one_pow] at this
+    rw [mul_add, mul_one, mul_comm]
+    linarith
+  have ha' : a₀ / ((s.card : ℝ) + 1) ≤ a₀ * S := by
+    rw [div_le_iff₀ (by positivity), mul_assoc]
+    simpa using mul_le_mul_of_nonneg_left hS1 ha₀.le
+  have hSa : a₀ * S ≤ ∑ j ∈ s, a j * θ j ^ 2 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_right (ha j hj) (sq_nonneg _)
+  have hSA : ∑ j ∈ s, A j * θ j ^ 2 ≤ ∑ j ∈ s, A j := Finset.sum_le_sum fun j hj ↦
+    mul_le_of_le_one_right (hA j hj) (pow_le_one₀ (hθ0 j hj) (hθ1 j hj))
+  have hsum : ∑ j ∈ s, (a j * T - A j) * θ j ^ 2 =
+      T * ∑ j ∈ s, a j * θ j ^ 2 - ∑ j ∈ s, A j * θ j ^ 2 := by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [hsum]
+  nlinarith [mul_le_mul_of_nonneg_left (ha'.trans hSa) hT]
+
+omit [T2Space M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] in
+/-- The Hermitian Gram norm of a real multiple `r • v` of a form `v` is `|r|` times that of `v`. -/
+private theorem norm_toWithHermitianGram_real_smul {k : ℕ} (x : M) (r : ℝ)
+    (v : TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] ℂ) :
+    ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M k x (r • v)‖ =
+      |r| * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M k x v‖ := by
+  rw [show r • v = (r : ℂ) • v from (Complex.coe_smul r v).symm, map_smul, norm_smul,
+    Complex.norm_real, Real.norm_eq_abs]
+
+/-- If `0 ≤ u ≤ |c| v + B`, then `u² ≤ 2 c² v² + 2 B²`. -/
+private theorem sq_le_of_le_abs_mul_add {u v c B : ℝ} (hu : 0 ≤ u) (h : u ≤ |c| * v + B) :
+    u ^ 2 ≤ 2 * (c ^ 2 * v ^ 2) + 2 * B ^ 2 := by
+  have := (pow_le_pow_left₀ hu h 2).trans add_sq_le
+  rw [mul_pow, sq_abs] at this
+  linarith
+
+omit [T2Space M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] in
+/-- For `g = h f`, with `h` smooth and `|∂̄h| ≤ B` at `x`, the weighted formal adjoint satisfies
+`|ϑ_ψ g|² ≤ 2 h² |ϑ_ψ f|² + 2 (B |f|)²` at `x`. -/
+private theorem norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul
+    (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (ψ : M → ℝ) (h : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+    {f g : SmoothForm 𝓘(ℝ, E) M ℂ 1} (hg : ∀ x, g.val x = h x • f.val x) (x : M) {B : ℝ}
+    (hB : ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x
+      (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
+        (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤ B) :
+    ‖J.dbarFormalAdjointFun ψ g x‖ ^ 2 ≤
+      2 * (h x ^ 2 * ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2) +
+        2 * (B * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖) ^ 2 := by
+  refine sq_le_of_le_abs_mul_add (norm_nonneg _) ?_
+  have h1 := J.norm_dbarFormalAdjointFun_sub_mul_le ψ isOpen_univ
+    (h.contMDiff.mdifferentiable (by simp)).mdifferentiableOn (subset_univ _) hg x
+  have h2 := mul_le_mul_of_nonneg_right hB
+    (norm_nonneg (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)))
+  have h3 := norm_sub_norm_le (J.dbarFormalAdjointFun ψ g x)
+    ((h x : ℂ) * J.dbarFormalAdjointFun ψ f x)
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs] at h3
+  linarith
+
 /-- **The basic estimate on a compact set, for one weight.** Let `M` be a complex manifold with a
 smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ` smooth on an open
 set `W ⊇ L` and strictly plurisubharmonic at every point of `L`. Then there are constants
@@ -111,7 +180,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
     fun x hx ↦ ⟨⟨x, hx⟩, hpU _, hLW hx⟩
   have hθle (j : L) (hj : j ∈ s) (x : M) : θ j x ≤ 1 :=
     (Finset.single_le_sum (fun i _ ↦ hθ0 i x) hj).trans (hθ1 x)
-  choose D _hD hθD using fun j ↦ (hθc j).exists_pos_bound_norm_mvfderiv
+  choose D _ hθD using fun j ↦ (hθc j).exists_pos_bound_norm_mvfderiv
     ((θ j).contMDiff.of_le (by simp))
   obtain ⟨K₁, hK₁, hθK₁⟩ := J.exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact hL
   obtain ⟨K₂, hK₂, hθK₂⟩ := J.exists_norm_delBar_sub_smul_le_of_isCompact hL
@@ -170,12 +239,6 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
   have iQ (j : L) : Integrable (fun x ↦ θ j x ^ 2 * Q x * e x) μ :=
     hint (((hθc' j).continuousOn.mul hQc.continuousOn).mul hec) fun x hx ↦ by simp [hQ0 hx]
   have he0 (x : M) : 0 ≤ e x := (Real.exp_pos _).le
-  -- The norm of a real multiple of a form.
-  have hsm (k : ℕ) (x : M) (r : ℝ) (v : TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] ℂ) :
-      ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M k x (r • v)‖ =
-        |r| * ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M k x v‖ := by
-    rw [show r • v = (r : ℂ) • v from (Complex.coe_smul r v).symm, map_smul, norm_smul,
-      Complex.norm_real, Real.norm_eq_abs]
   -- The integrals for each `θⱼ f`.
   set g : L → SmoothForm 𝓘(ℝ, E) M ℂ 1 := fun j ↦ SmoothForm.funSMulₗ (θ j) f
   have hg (j : L) (x : M) : (g j).val x = θ j x • f.val x :=
@@ -189,38 +252,22 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
       rw [show (g j).val = fun x ↦ θ j x • f.val x from funext (hg j)]
       exact tsupport_smul_subset_left (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ θ j x) f.val
     exact ⟨(hθU j (hθx hx)).1, (hfL (hgK j hx)).2⟩
-  have hθd (j : L) : MDifferentiableOn 𝓘(ℝ, E) 𝓘(ℝ) (θ j) univ :=
-    ((θ j).contMDiff.mdifferentiable (by simp)).mdifferentiableOn
   have hloc (j : L) : ∫ x in Ω, (a j * t - A j + a j * l x) * (θ j x ^ 2 * q x) * e x ∂μ ≤
       C j * (∫ x in Ω, ‖J.dbarFormalAdjointFun ψ (g j) x‖ ^ 2 * e x ∂μ +
         ∫ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x ((J.delBar (g j)).val x)‖
           ^ 2 * e x ∂μ) := by
     refine le_of_eq_of_le (setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_)
       (hest j Ω hΩ t ht χ hχ l hl0 hlL (g j) (hf.funSMulₗ _) (hgU j))
-    simp only [q, e, ψ, hg, hsm, mul_pow, sq_abs]
+    simp only [q, e, ψ, hg, norm_toWithHermitianGram_real_smul, mul_pow, sq_abs]
   have hϑ (j : L) (hj : j ∈ s) :
       ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ (g j) x‖ ^ 2 * e x ∂μ ≤
         2 * ∫ x in Ω, P x * e x ∂μ + 2 * (K₁ * D j) ^ 2 * ∫ x in Ω, q x * e x ∂μ := by
     have hpt (x : M) : ‖J.dbarFormalAdjointFun ψ (g j) x‖ ^ 2 * e x ≤
         2 * (θ j x ^ 2 * P x * e x) + 2 * (K₁ * D j) ^ 2 * (q x * e x) := by
       by_cases hx : x ∈ Kf
-      · have h1 := J.norm_dbarFormalAdjointFun_sub_mul_le ψ isOpen_univ (hθd j) (subset_univ _)
-          (hg j) x
-        have h2 := (hθK₁ x (hKfL hx) (θ j)).trans
-          (mul_le_mul_of_nonneg_left (hθD j x) hK₁)
-        have h3 := norm_sub_norm_le (J.dbarFormalAdjointFun ψ (g j) x)
-          ((θ j x : ℂ) * J.dbarFormalAdjointFun ψ f x)
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs] at h3
-        have hn : 0 ≤ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ :=
-          norm_nonneg _
-        have h2' := mul_le_mul_of_nonneg_right h2 hn
-        set n := ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖
-        have h4 : ‖J.dbarFormalAdjointFun ψ (g j) x‖ ≤
-            |θ j x| * ‖J.dbarFormalAdjointFun ψ f x‖ + K₁ * D j * n := by
-          linarith
-        have h5 := (pow_le_pow_left₀ (norm_nonneg _) h4 2).trans add_sq_le
-        simp only [mul_pow, sq_abs] at h5
-        have h6 := mul_le_mul_of_nonneg_right h5 (he0 x)
+      · have h6 := mul_le_mul_of_nonneg_right
+          (norm_dbarFormalAdjointFun_sq_le_of_val_eq_smul J ψ (θ j) (hg j) x
+            ((hθK₁ x (hKfL hx) (θ j)).trans (mul_le_mul_of_nonneg_left (hθD j x) hK₁))) (he0 x)
         simp only [P, q]
         linear_combination h6
       · rw [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgK j h)]
@@ -250,23 +297,15 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
         ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x ((J.delBar (g j)).val x)‖ ^ 2 *
           e x ≤ 2 * (θ j x ^ 2 * Q x * e x) + 2 * (K₂ * D j) ^ 2 * (q x * e x) := by
       by_cases hx : x ∈ Kf
-      · have h1 := hθK₂ isOpen_univ (θ j).contMDiff.contMDiffOn (subset_univ _) (hg j) x
-          (hKfL hx)
+      · have h1 := (hθK₂ isOpen_univ (θ j).contMDiff.contMDiffOn (subset_univ _) (hg j) x
+          (hKfL hx)).trans (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (hθD j x) hK₂) (norm_nonneg _))
         have h3 := norm_add_le (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x
-          ((J.delBar (g j)).val x - θ j x • (J.delBar f).val x))
-          (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x (θ j x • (J.delBar f).val x))
-        rw [← map_add, sub_add_cancel, hsm] at h3
-        have hn : 0 ≤ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ :=
-          norm_nonneg _
-        have h2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hθD j x) hK₂) hn
-        set n := ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖
-        set m := ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x ((J.delBar f).val x)‖
-        have h4 : ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x ((J.delBar (g j)).val x)‖
-            ≤ |θ j x| * m + K₂ * D j * n := by
-          linarith
-        have h5 := (pow_le_pow_left₀ (norm_nonneg _) h4 2).trans add_sq_le
-        simp only [mul_pow, sq_abs] at h5
-        have h6 := mul_le_mul_of_nonneg_right h5 (he0 x)
+          (θ j x • (J.delBar f).val x)) (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x
+            ((J.delBar (g j)).val x - θ j x • (J.delBar f).val x))
+        rw [← map_add, add_sub_cancel, norm_toWithHermitianGram_real_smul] at h3
+        have h6 := mul_le_mul_of_nonneg_right
+          (sq_le_of_le_abs_mul_add (norm_nonneg _) (h3.trans (add_le_add le_rfl h1))) (he0 x)
         simp only [Q, q]
         linear_combination h6
       · have h0 : (J.delBar (g j)).val x = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
@@ -333,35 +372,15 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact {L W : Set M} (hL
     by_cases hxK : x ∈ Kf
     swap
     · simp [hq0 hxK]
-    have hxL := hKfL hxK
-    set S := ∑ j ∈ s, θ j x ^ 2
-    have hS0 : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ sq_nonneg _
-    have hS1 : 1 ≤ N * S := by
-      have := sq_sum_le_card_mul_sum_sq (s := s) (f := fun j ↦ θ j x)
-      rw [hθL x hxL, one_pow] at this
-      exact this
-    have hT : 0 ≤ t + l x := add_nonneg ht (hl0 x hx)
-    have ha' : a' ≤ a₀ * S := by
-      have hS1' : 1 ≤ S * (N + 1) := by rw [mul_add, mul_one, mul_comm]; linarith
-      rw [div_le_iff₀ hN1, mul_assoc]
-      simpa using mul_le_mul_of_nonneg_left hS1' ha₀.le
-    have hSa : a₀ * S ≤ ∑ j ∈ s, a j * θ j x ^ 2 := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_right (ha₀j j hj) (sq_nonneg _)
-    have hSA : ∑ j ∈ s, A j * θ j x ^ 2 ≤ ∑ j ∈ s, A j := Finset.sum_le_sum fun j hj ↦
-      mul_le_of_le_one_right (hA j) (pow_le_one₀ (hθ0 j x) (hθle j hj x))
-    have hsum : ∑ j ∈ s, (a j * t - A j + a j * l x) * (θ j x ^ 2 * q x) * e x =
-        ((t + l x) * ∑ j ∈ s, a j * θ j x ^ 2 - ∑ j ∈ s, A j * θ j x ^ 2) * (q x * e x) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun j _ ↦ by ring
-    have hk : (t + l x) * a' - ∑ j ∈ s, A j ≤
-        (t + l x) * ∑ j ∈ s, a j * θ j x ^ 2 - ∑ j ∈ s, A j * θ j x ^ 2 := by
-      linarith [mul_le_mul_of_nonneg_left (ha'.trans hSa) hT]
+    have hk := div_card_add_one_mul_sub_sum_le_sum_mul_sq (fun j _ ↦ hθ0 j x)
+      (fun j hj ↦ hθle j hj x) (hθL x (hKfL hxK)) ha₀ ha₀j (fun j _ ↦ hA j)
+      (add_nonneg ht (hl0 x hx))
     have hqe : 0 ≤ q x * e x := mul_nonneg (by simp only [q]; positivity) (he0 x)
     have := mul_le_mul_of_nonneg_right hk hqe
-    rw [hsum]
-    simp only [A', Finset.sum_add_distrib] at this ⊢
-    linear_combination this
+    rw [Finset.sum_mul] at this
+    simp only [A', a', N, Finset.sum_add_distrib]
+    refine le_of_le_of_eq (le_of_eq_of_le ?_ this) (Finset.sum_congr rfl fun j _ ↦ by ring)
+    ring
   have h1 : ∫ x in Ω, (a' * t - A' + a' * l x) * q x * e x ∂μ + (∑ j ∈ s, C j * Er j) * Iq =
       ∫ x in Ω, ((a' * t - A' + a' * l x) * q x * e x +
         (∑ j ∈ s, C j * Er j) * (q x * e x)) ∂μ := by
