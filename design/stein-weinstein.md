@@ -17413,8 +17413,10 @@ The rows.
 - **Row 20b** (`Handle/Homotopy/CriticalValue.lean`). Distinct critical
   values. `IsWeinsteinStructure.exists_isWeinsteinHomotopy_injOn_criticalPoints`:
   for `hW` on a Hausdorff `M`, `b` strictly increasing, tending to
-  infinity, each `b k` regular for `f`, and `ε > 0`, a Weinstein homotopy
-  `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `|F t x - f x| < ε`, each
+  infinity, each `b k` regular for `f`, an open `U` with
+  `criticalPoints 𝓘(ℝ, E) f ⊆ U`, and `ε > 0`, a Weinstein homotopy
+  `(fun _ ↦ ω, fun _ ↦ X, F)` with `F 0 = f`, `∀ t, ∀ x ∉ U, F t x = f x`,
+  `|F t x - f x| < ε`, each
   `b k` regular for every `F t`, every critical point of `F t` one of
   `f`, `IsMorse 𝓘(ℝ, E) f → IsMorse 𝓘(ℝ, E) (F 1)`, and
   `InjOn (F 1) (criticalPoints 𝓘(ℝ, E) (F 1))`. Proof as for 18g: the
