@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.ChartPairing
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
-import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
+import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 /-!
@@ -35,8 +35,9 @@ The proof works in the chart. Write `D = φ.target ∩ φ.symm ⁻¹' Ω` and `b
   `θ_j` with compact support in `D` that do not depend on `w`
   (`SymplecticGeometry.exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum`). The
   weak equation turns it into `∫_D (u ∘ φ.symm) Φ`, with `Φ = -∑ j, ∂̄θ_j (b j)` smooth.
-* The right side, read in the chart by the change of variables of Tau Ceti
-  (`Module.Basis.setIntegral_riemannianVolume_image_of_injOn`), is `∫_D (u ∘ φ.symm) Ψ`, where `Ψ`
+* The right side, read in the chart by the change of variables of Tau Ceti for the inverse chart
+  (`TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm`, in
+  `Geometry/Manifold/Riemannian/VolumeChart.lean`), is `∫_D (u ∘ φ.symm) Ψ`, where `Ψ`
   is `conj (ϑ_ψ f) e^{-ψ}` read in the chart and multiplied by the Riemannian Jacobian of
   `φ.symm`.
 * For a smooth `u` with compact support in the chart, both sides agree by the smooth identity and
@@ -88,6 +89,47 @@ local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘
 variable {Ω : Set M} {ψ : M → ℝ} {f : SmoothForm 𝓘(ℝ, E) M ℂ 1} {u : M → ℂ}
   {w : RoughForm 𝓘(ℝ, E) M ℂ 1}
 
+omit [T2Space M] in
+/-- The weak equation, read in the chart: for a form `f` supported in the chart at `x`, there is a
+continuous `Φ` on the model such that whenever `∂̄u = w` weakly on `Ω`, the weighted pairing
+`conj ⟪w, f⟫ e^{-ψ}` is integrable on `Ω` with integral `∫_D (u ∘ φ.symm) Φ` over the chart image
+`D` of `Ω`, and `(u ∘ φ.symm) Φ` is integrable on `D`. -/
+private theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart
+    (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source) :
+    ∃ Φ : E → ℂ, Continuous Φ ∧ ∀ (u : M → ℂ) (w : RoughForm 𝓘(ℝ, E) M ℂ 1),
+      HasWeakDbarOn Ω u w →
+      IntegrableOn (fun z ↦ u ((extChartAt 𝓘(ℝ, E) x).symm z) * Φ z)
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
+        (Module.finBasis ℝ E).addHaar ∧
+      IntegrableOn (fun y ↦ conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
+        (f.val y)) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
+      ∫ y in Ω, conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y)) *
+          Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
+        ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+          u ((extChartAt 𝓘(ℝ, E) x).symm z) * Φ z ∂(Module.finBasis ℝ E).addHaar := by
+  set φ := extChartAt 𝓘(ℝ, E) x
+  set b := Module.finBasis ℝ E
+  set D := φ.target ∩ φ.symm ⁻¹' Ω
+  obtain ⟨θ, hθ, hpair⟩ :=
+    exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum hΩ hψ x hf hfΩ
+  -- The `∂̄` of the test functions, evaluated on the basis vectors.
+  set dθ : Fin (Module.finrank ℝ E) → E → ℂ := fun j z ↦ conjWirtingerDeriv (θ j) z (b j)
+  have hθ1 (j) : ContDiff ℝ 1 (θ j) := (hθ j).1.of_le (by norm_cast)
+  have hdθ (j) : Continuous (dθ j) := (hθ1 j).continuous_conjWirtingerDeriv_apply (b j)
+  refine ⟨fun z ↦ -∑ j, dθ j z, (continuous_finsetSum _ fun j _ ↦ hdθ j).neg, fun u w h ↦ ?_⟩
+  have hu : LocallyIntegrableOn (fun z ↦ u (φ.symm z)) D b.addHaar :=
+    (hasWeakDbarOn_def.1 h x 0).1
+  have hi (j) : IntegrableOn (fun z ↦ u (φ.symm z) * dθ j z) D b.addHaar :=
+    hu.integrable_mul_conjWirtingerDeriv (hθ1 j) (hθ j).2.1 (hθ j).2.2 (b j)
+  obtain ⟨hI, hE⟩ := hpair w fun j ↦ (hasWeakDbarOn_def.1 h x (b j)).2.1
+  simp only [mul_neg, Finset.mul_sum]
+  refine ⟨(integrable_finsetSum _ fun j _ ↦ hi j).neg, hI, ?_⟩
+  rw [hE, integral_neg, integral_finsetSum _ fun j _ ↦ hi j, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [(hasWeakDbarOn_def.1 h x (b j)).2.2 (θ j) (hθ j).1 (hθ j).2.1 (hθ j).2.2, neg_neg]
+
 /-- The two integrability statements and the identity, proved together. -/
 private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
     (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
@@ -110,63 +152,32 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
   have hDo : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ x
   have hDm : MeasurableSet D := hDo.measurableSet
   have hfΩ' : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω := hfΩ.trans inter_subset_left
-  obtain ⟨θ, hθ, hpair⟩ :=
-    exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum hΩ hψ x hf hfΩ
-  -- The `∂̄` of the test functions, evaluated on the basis vectors.
-  set dθ : Fin (Module.finrank ℝ E) → E → ℂ := fun j z ↦ conjWirtingerDeriv (θ j) z (b j)
-  have hθ1 (j) : ContDiff ℝ 1 (θ j) := (hθ j).1.of_le (by norm_cast)
-  have hdθ (j) : Continuous (dθ j) := (hθ1 j).continuous_conjWirtingerDeriv_apply (b j)
-  set Φ : E → ℂ := fun z ↦ -∑ j, dθ j z
-  have hΦc : Continuous Φ := (continuous_finsetSum _ fun j _ ↦ hdθ j).neg
-  -- The weak equation turns the chart reading of the pairing into an integral against `Φ`.
-  have hkey (u : M → ℂ) (w : RoughForm 𝓘(ℝ, E) M ℂ 1) (h : HasWeakDbarOn Ω u w) :
-      IntegrableOn (fun z ↦ u (φ.symm z) * Φ z) D b.addHaar ∧
-      IntegrableOn (fun y ↦ conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
-        (f.val y)) * Real.exp (-ψ y)) Ω μ ∧
-      ∫ y in Ω, conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y)) *
-          Real.exp (-ψ y) ∂μ = ∫ z in D, u (φ.symm z) * Φ z ∂b.addHaar := by
-    have hu : LocallyIntegrableOn (fun z ↦ u (φ.symm z)) D b.addHaar :=
-      (hasWeakDbarOn_def.1 h x 0).1
-    have hi (j) : IntegrableOn (fun z ↦ u (φ.symm z) * dθ j z) D b.addHaar :=
-      hu.integrable_mul_conjWirtingerDeriv (hθ1 j) (hθ j).2.1 (hθ j).2.2 (b j)
-    obtain ⟨hI, hE⟩ := hpair w fun j ↦ (hasWeakDbarOn_def.1 h x (b j)).2.1
-    simp only [Φ, mul_neg, Finset.mul_sum]
-    refine ⟨(integrable_finsetSum _ fun j _ ↦ hi j).neg, hI, ?_⟩
-    rw [hE, integral_neg, integral_finsetSum _ fun j _ ↦ hi j, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [(hasWeakDbarOn_def.1 h x (b j)).2.2 (θ j) (hθ j).1 (hθ j).2.1 (hθ j).2.2, neg_neg]
+  obtain ⟨Φ, hΦc, hkey⟩ :=
+    exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_chart hΩ hψ x hf hfΩ
   -- The other side, read in the chart.
   set g : M → ℂ := fun y ↦
     conj ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y) *
       Real.exp (-ψ y)
   set ρ := riemannianJacobian (I := 𝓘(ℝ, E)) b φ.symm
   set Ψ : E → ℂ := fun z ↦ ρ z • g (φ.symm z)
-  have hgS : ∀ y ∉ φ.symm '' D, g y = 0 := fun y hy ↦ by
-    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy
-      ⟨φ y, ⟨φ.map_source (hfΩ h).2, by simpa [φ.left_inv (hfΩ h).2] using (hfΩ h).1⟩,
-        φ.left_inv (hfΩ h).2⟩
+  have hugS (u : M → ℂ) : ∀ y ∈ Ω, y ∉ φ.source → u y * g y = 0 := fun y _ hy ↦ by
+    have hy' : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := fun h ↦ hy (hfΩ h).2
     simp [g, SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ hy']
-  have hSΩ : φ.symm '' D ⊆ Ω := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hz.2
-  have hinj : InjOn φ.symm D := φ.symm.injOn.mono inter_subset_left
-  have hdiff : ∀ z ∈ D, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm z := fun z hz ↦ by
-    have h := mdifferentiableWithinAt_extChartAt_symm (I := 𝓘(ℝ, E)) hz.1
-    rwa [modelWithCornersSelf_coe, range_id, mdifferentiableWithinAt_univ] at h
-  have hcov (h : M → ℂ) (hh : ∀ y ∉ φ.symm '' D, h y = 0) :
-      (IntegrableOn (fun z ↦ ρ z • h (φ.symm z)) D b.addHaar → IntegrableOn h Ω μ) ∧
-      ∫ y in Ω, h y ∂μ = ∫ z in D, ρ z • h (φ.symm z) ∂b.addHaar := by
-    refine ⟨fun hi ↦ ?_, ?_⟩
-    · exact IntegrableOn.of_forall_sdiff_eq_zero
-        ((b.integrableOn_riemannianVolume_image_iff_of_injOn rfl hDm hinj hdiff h).2 hi)
-        hΩ.measurableSet fun y hy ↦ hh y hy.2
-    · rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ.measurableSet hSΩ
-        fun y hy ↦ hh y hy.2]
-      exact b.setIntegral_riemannianVolume_image_of_injOn rfl hDm hinj hdiff h
-  have hugS (u : M → ℂ) : ∀ y ∉ φ.symm '' D, u y * g y = 0 := fun y hy ↦ by
-    rw [hgS y hy, mul_zero]
+  -- The change of variables through `φ.symm`, for `u g`.
   have hugΨ (u : M → ℂ) (z : E) : ρ z • (u (φ.symm z) * g (φ.symm z)) = u (φ.symm z) * Ψ z :=
     mul_smul_comm _ _ _ |>.symm
+  have hcov (u : M → ℂ) :
+      (IntegrableOn (fun y ↦ u y * g y) Ω μ ↔
+        IntegrableOn (fun z ↦ u (φ.symm z) * Ψ z) D b.addHaar) ∧
+      ∫ y in Ω, u y * g y ∂μ = ∫ z in D, u (φ.symm z) * Ψ z ∂b.addHaar := by
+    have hi : (IntegrableOn (fun y ↦ u y * g y) Ω μ ↔
+        IntegrableOn (fun z ↦ ρ z • (u (φ.symm z) * g (φ.symm z))) D b.addHaar) :=
+      integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm hΩ b x (hugS u)
+    have he : ∫ y in Ω, u y * g y ∂μ =
+        ∫ z in D, ρ z • (u (φ.symm z) * g (φ.symm z)) ∂b.addHaar :=
+      setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x (hugS u)
+    simp only [hugΨ] at hi he
+    exact ⟨hi, he⟩
   have hΨc : ContinuousOn Ψ D := by
     have hsymm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) 1 φ.symm D :=
       ((contMDiffOn_extChartAt_symm (n := ∞) x).of_le (by simp)).mono inter_subset_left
@@ -201,9 +212,8 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
             simp only [g, map_mul, conj_conj, conj_ofReal, mul_assoc]
         _ = _ := by
             rw [← h2, ← integral_conj]
-            simp only [map_mul, conj_ofReal, μ]
-    rw [(hcov _ (hugS u₀)).2] at h3
-    simp only [hugΨ] at h3
+            simp only [map_mul, conj_ofReal]
+    rw [(hcov u₀).2] at h3
     have hΦi := (hΦc.continuousOn.locallyIntegrableOn (μ := b.addHaar) hDm
       ).integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c hg₀D
     have hΨi := hΨli.integrable_smul_left_of_hasCompactSupport hg₀.continuous.continuousOn hg₀c
@@ -224,9 +234,8 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
   have hiΨ : IntegrableOn (fun z ↦ u (φ.symm z) * Ψ z) D b.addHaar :=
     hiΦ.congr_fun_ae ((ae_restrict_iff' hDm).2
       (hae.mono fun z hz hzD ↦ congrArg (u (φ.symm z) * ·) (hz hzD)))
-  obtain ⟨hcovI, hcovE⟩ := hcov _ (hugS u)
-  simp only [hugΨ] at hcovI hcovE
-  have hug : IntegrableOn (fun y ↦ u y * g y) Ω μ := hcovI hiΨ
+  obtain ⟨hcovI, hcovE⟩ := hcov u
+  have hug : IntegrableOn (fun y ↦ u y * g y) Ω μ := hcovI.2 hiΨ
   have hconj (F : M → ℂ) (hF : IntegrableOn F Ω μ) : IntegrableOn (fun y ↦ conj (F y)) Ω μ :=
     Complex.conjCLE.toContinuousLinearMap.integrable_comp hF
   refine ⟨?_, ?_, ?_⟩

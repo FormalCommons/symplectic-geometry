@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 
 /-!
@@ -28,6 +30,15 @@ inverse of a preferred chart.
 
 The last two rest on Tau Ceti's `TauCeti.ae_riemannianVolume`, which identifies the null sets of
 the Riemannian volume with those of the atlas, and `Manifold.ae_iff_of_isAddHaarMeasure`.
+
+* `TauCeti.integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm` and
+  `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm`: for a function that
+  vanishes on `Ω` off the source of the preferred chart at `x`, integrability on `Ω` and the
+  integral over `Ω` for the Riemannian volume are those of its reading through the inverse
+  chart on the chart image of `Ω`, weighted by the Riemannian Jacobian of the inverse chart, for
+  the Haar measure of a basis. They are Tau Ceti's
+  `Module.Basis.integrableOn_riemannianVolume_image_iff_of_injOn` and
+  `Module.Basis.setIntegral_riemannianVolume_image_of_injOn` for the inverse chart.
 -/
 
 public section
@@ -92,6 +103,55 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous (ν : Measure E)
     (measure_eq_zero_iff_ae_notMem.1 h0) x
 
 end ChartAE
+
+section ChartChangeOfVariables
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M] {Ω : Set M}
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {ι : Type*} [Fintype ι] [DecidableEq ι] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+/-- For a function `h` that vanishes on an open set `Ω` off the source of the preferred chart at
+`x`, integrability on `Ω` for the Riemannian volume is integrability on the chart image of `Ω`,
+for the Haar measure of a basis `b`, of `h ∘ φ.symm` weighted by the Riemannian Jacobian of
+`φ.symm`, where `φ = extChartAt 𝓘(ℝ, E) x`. -/
+theorem integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm (hΩ : IsOpen Ω)
+    (b : Module.Basis ι ℝ E) (x : M) {h : M → G}
+    (hh : ∀ y ∈ Ω, y ∉ (extChartAt 𝓘(ℝ, E) x).source → h y = 0) :
+    IntegrableOn h Ω (riemannianVolume 𝓘(ℝ, E) M) ↔
+      IntegrableOn (fun z ↦ riemannianJacobian (I := 𝓘(ℝ, E)) b (extChartAt 𝓘(ℝ, E) x).symm z •
+          h ((extChartAt 𝓘(ℝ, E) x).symm z))
+        ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) b.addHaar := by
+  have hD := (isOpen_extChartAt_target_inter_preimage (I := 𝓘(ℝ, E)) hΩ x).measurableSet
+  rw [← b.integrableOn_riemannianVolume_image_iff_of_injOn rfl hD
+    ((extChartAt 𝓘(ℝ, E) x).symm.injOn.mono inter_subset_left)
+    (fun z hz ↦ mdifferentiableAt_extChartAt_symm hz.1) h, image_inter_preimage,
+    PartialEquiv.symm_image_target_eq_source, inter_comm]
+  exact ⟨fun hi ↦ hi.mono_set inter_subset_left, fun hi ↦
+    hi.of_forall_sdiff_eq_zero hΩ.measurableSet fun y hy ↦ hh y hy.1 fun hs ↦ hy.2 ⟨hy.1, hs⟩⟩
+
+/-- For a function `h` that vanishes on an open set `Ω` off the source of the preferred chart at
+`x`, the integral of `h` over `Ω` for the Riemannian volume is the integral over the chart image
+of `Ω`, for the Haar measure of a basis `b`, of `h ∘ φ.symm` weighted by the Riemannian Jacobian
+of `φ.symm`, where `φ = extChartAt 𝓘(ℝ, E) x`. -/
+theorem setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm (hΩ : IsOpen Ω)
+    (b : Module.Basis ι ℝ E) (x : M) {h : M → G}
+    (hh : ∀ y ∈ Ω, y ∉ (extChartAt 𝓘(ℝ, E) x).source → h y = 0) :
+    ∫ y in Ω, h y ∂riemannianVolume 𝓘(ℝ, E) M =
+      ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
+        riemannianJacobian (I := 𝓘(ℝ, E)) b (extChartAt 𝓘(ℝ, E) x).symm z •
+          h ((extChartAt 𝓘(ℝ, E) x).symm z) ∂b.addHaar := by
+  have hD := (isOpen_extChartAt_target_inter_preimage (I := 𝓘(ℝ, E)) hΩ x).measurableSet
+  rw [← b.setIntegral_riemannianVolume_image_of_injOn rfl hD
+    ((extChartAt 𝓘(ℝ, E) x).symm.injOn.mono inter_subset_left)
+    (fun z hz ↦ mdifferentiableAt_extChartAt_symm hz.1) h, image_inter_preimage,
+    PartialEquiv.symm_image_target_eq_source, inter_comm,
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ.measurableSet inter_subset_left
+      fun y hy ↦ hh y hy.1 fun hs ↦ hy.2 ⟨hy.1, hs⟩]
+
+end ChartChangeOfVariables
 
 end TauCeti
 
