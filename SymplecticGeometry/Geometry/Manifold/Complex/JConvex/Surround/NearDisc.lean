@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Implant
 
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
@@ -87,65 +86,29 @@ complex subspace `C` of `E`, this bundles the data of
 sets `U` and `U₁`. Write `k = finrank ℝ F`. It consists of
 * the identity `finrank ℂ E = k + m`;
 * a linear isometry equivalence `isometryEquiv : ℝᵏ ≃ F`;
-* a radial factor `radialFactor`, smooth, positive and equal to `1` near `0`, and the
-  diffeomorphism `reparam x = radialFactor x • x` of `ℝᵏ`, which keeps the open unit ball and
-  fixes every point of the unit sphere;
-* a chart `chart` with `chart (modelDisc k m x) = ι (isometryEquiv (reparam x))`, holomorphic
-  to order `8` along the core, whose differential at `0` sends `0 × ℂᵐ` into `C`, and such that
-  `φ ∘ chart` has the derivative of `modelLevel k m` at the points `modelDisc k m x` with
-  `‖x‖ = 1`. -/
+* a `RadialModelChart E m φ (ι ∘ isometryEquiv) C 8`: a radial reparametrization `reparam` of
+  `ℝᵏ`, and a chart `chart` with `chart (modelDisc k m x) = ι (isometryEquiv (reparam x))`,
+  holomorphic to order `8` along the core, with the further properties that structure lists. -/
 @[ext]
 structure SurroundChart (m : ℕ) (φ : M → ℝ) (ι : F → M) (C : Submodule ℂ E) where
   finrank_eq : Module.finrank ℂ E = Module.finrank ℝ F + m
   /-- The linear isometry `L : ℝᵏ ≃ F` through which the disc is read. -/
   isometryEquiv : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₗᵢ[ℝ] F
-  /-- The radial factor `τ` of the reparametrization `x ↦ τ x • x`. -/
-  radialFactor : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) → ℝ
-  contDiff_radialFactor : ContDiff ℝ ∞ radialFactor
-  radialFactor_pos (x) : 0 < radialFactor x
-  radialFactor_eventuallyEq_one : radialFactor =ᶠ[𝓝 0] 1
-  /-- The radial reparametrization `σ` of the disc. -/
-  reparam : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ
-    (Fin (Module.finrank ℝ F))), 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F)))⟯
-    EuclideanSpace ℝ (Fin (Module.finrank ℝ F))
-  reparam_apply (x) : reparam x = radialFactor x • x
-  norm_reparam_lt_one_iff (x) : ‖reparam x‖ < 1 ↔ ‖x‖ < 1
-  reparam_eq_self (x) : ‖x‖ = 1 → reparam x = x
-  /-- The chart `Φ` along `ι ∘ L ∘ σ`. -/
-  chart : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) ×
-    EuclideanSpace ℂ (Fin m)) 𝓘(ℝ, E)
-    (EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) M ∞
-  chart_modelDisc (x) : chart (modelDisc _ m x) = ι (isometryEquiv (reparam x))
-  isHolomorphicToOrderAlongCore_chart : IsHolomorphicToOrderAlongCore 8 chart
-  mfderiv_chart_zero_zero_prod_mem (w) :
-    mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) chart 0 (0, w) ∈ C
-  fderiv_comp_chart_modelDisc (x) : ‖x‖ = 1 →
-    fderiv ℝ (φ ∘ chart) (modelDisc _ m x) = fderiv ℝ (modelLevel _ m) (modelDisc _ m x)
-
-namespace SurroundChart
-
-variable {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submodule ℂ E} (D : SurroundChart E m φ ι C)
+  /-- The radial reparametrization `σ` of `ι ∘ L` and the chart `Φ` along `ι ∘ L ∘ σ`. -/
+  toRadialModelChart : RadialModelChart E m φ (ι ∘ isometryEquiv) C 8
 
 omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
-/-- The radial reparametrization fixes the centre of the disc. -/
-@[simp]
-theorem reparam_zero : D.reparam 0 = 0 := by
-  rw [D.reparam_apply, smul_zero]
-
-omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M] [FiniteDimensional ℝ F] in
-/-- The chart sends the origin to the centre of the disc. -/
-theorem chart_zero : D.chart 0 = ι 0 := by
-  simpa using D.chart_modelDisc 0
-
-end SurroundChart
+/-- The chart sends the origin to the centre of the disc `ι`. -/
+theorem SurroundChart.chart_zero {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submodule ℂ E}
+    (D : SurroundChart E m φ ι C) : D.toRadialModelChart.chart 0 = ι 0 := by
+  simpa using D.toRadialModelChart.chart_zero
 
 omit [FiniteDimensional ℂ E] [T2Space M] [FiniteDimensional ℝ F] in
 /-- **The surrounding near the disc in given open sets.** Given the chart `D` of the surrounding
 near the disc, an open set `U` (meant to contain `ι '' closedBall 0 1`), an open set `U₁`
 (meant to contain `ι '' sphere 0 1`) and `η`, this bundles the data of
 `IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm` chosen for `U` and `U₁`. Write
-`k = finrank ℝ F`, `Φ = D.chart`, `(s, t) = shape p`,
+`k = finrank ℝ F`, `Φ = D.toRadialModelChart.chart`, `(s, t) = shape p`,
 `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and `Ψst = modelHandle k m 1 64`.
 * A smooth `convexReparam` (`h`) with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, and a smooth
   `surround` (`ψ`) equal to `h ∘ φ` near every point outside `U`, strictly plurisubharmonic
@@ -187,18 +150,19 @@ structure SurroundNearDisc {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submod
   discNbhd : Set M
   isOpen_discNbhd : IsOpen discNbhd
   image_closedBall_subset_discNbhd : ι '' closedBall 0 1 ⊆ discNbhd
-  discNbhd_subset_target : discNbhd ⊆ D.chart.target
+  discNbhd_subset_target : discNbhd ⊆ D.toRadialModelChart.chart.target
   /-- The reparametrization `k₁` of the model handle function that `ψ` is on `O`. -/
   handleReparam : ℝ → ℝ
   contDiff_handleReparam : ContDiff ℝ ∞ handleReparam
   deriv_handleReparam_pos (y) : 0 < deriv handleReparam y
-  eqOn_surround :
-    EqOn surround (handleReparam ∘ modelHandle _ m 1 64 ∘ D.chart.symm) discNbhd
+  eqOn_surround : EqOn surround
+    (handleReparam ∘ modelHandle _ m 1 64 ∘ D.toRadialModelChart.chart.symm) discNbhd
   eq_or_mem_criticalPoints_of_surround_nonpos (x) : x ∈ criticalPoints 𝓘(ℝ, E) surround →
     surround x ≤ 0 →
     x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ surround =ᶠ[𝓝 x] convexReparam ∘ φ
-  surround_chart_modelDisc_neg (x) : 1 < ‖x‖ → modelDisc _ m x ∈ D.chart.source →
-    φ (D.chart (modelDisc _ m x)) < 0 → surround (D.chart (modelDisc _ m x)) < 0
+  surround_chart_modelDisc_neg (x) : 1 < ‖x‖ → modelDisc _ m x ∈ D.toRadialModelChart.chart.source →
+    φ (D.toRadialModelChart.chart (modelDisc _ m x)) < 0 →
+    surround (D.toRadialModelChart.chart (modelDisc _ m x)) < 0
   /-- The join `f` with `ψ = h ∘ f`. -/
   join : M → ℝ
   contMDiff_join : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ join
@@ -206,15 +170,17 @@ structure SurroundNearDisc {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submod
   /-- The width `γ` of the handle on which the join is read through the chart. -/
   width : ℝ
   width_mem : width ∈ Ioo (0 : ℝ) 1
-  width_handle_subset_source :
-    {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆ D.chart.source
+  width_handle_subset_source : {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆
+    D.toRadialModelChart.chart.source
   image_width_handle_subset :
-    D.chart '' {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆ U
+    D.toRadialModelChart.chart '' {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ⊆
+      U
   /-- The function `Ψ` inside the bent hypersurface. -/
   handle : EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m) → ℝ
   contDiff_handle : ContDiff ℝ ∞ handle
-  eqOn_join : EqOn join ((fun p ↦ 1 + handle p) ∘ D.chart.symm)
-    (D.chart '' {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2})
+  eqOn_join : EqOn join ((fun p ↦ 1 + handle p) ∘ D.toRadialModelChart.chart.symm)
+    (D.toRadialModelChart.chart ''
+      {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2})
   fderiv_handle_modelDisc_modelDiscProj_nonpos (p) :
     fderiv ℝ handle p (modelDisc _ m (modelDiscProj _ m p)) ≤ 0
   fderiv_handle_sub_modelDisc_modelDiscProj_pos (p) : (shape p).1 ≤ 1 → 0 < (shape p).2 →
@@ -222,7 +188,7 @@ structure SurroundNearDisc {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submod
   /-- The open set `W₀` outside which `θ` and `θ'` are `φ`. -/
   outer : Set M
   isOpen_outer : IsOpen outer
-  outer_subset : outer ⊆ U ∩ U₁ ∩ D.chart.target
+  outer_subset : outer ⊆ U ∩ U₁ ∩ D.toRadialModelChart.chart.target
   /-- The first interpolated function `θ`, of `φ` and the model level. -/
   level : M → ℝ
   /-- The second interpolated function `θ'`, of `θ` and the model handle function. -/
@@ -231,16 +197,20 @@ structure SurroundNearDisc {m : ℕ} {φ : M → ℝ} {ι : F → M} {C : Submod
   contMDiff_handleLevel : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ handleLevel
   level_eventuallyEq (x) : x ∉ outer → level =ᶠ[𝓝 x] φ
   handleLevel_eventuallyEq (x) : x ∉ outer → handleLevel =ᶠ[𝓝 x] φ
-  exists_norm_fderiv_level_comp_chart_sub_le (p) : p ∈ D.chart.source → ∃ t ∈ Icc (0 : ℝ) 1,
-    ‖fderiv ℝ (level ∘ D.chart) p - ((1 - t) • fderiv ℝ (φ ∘ D.chart) p +
-      t • fderiv ℝ (modelLevel _ m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ D.chart) p‖
-  exists_norm_fderiv_handleLevel_comp_chart_sub_le (p) : p ∈ D.chart.source →
+  exists_norm_fderiv_level_comp_chart_sub_le (p) : p ∈ D.toRadialModelChart.chart.source →
+    ∃ t ∈ Icc (0 : ℝ) 1, ‖fderiv ℝ (level ∘ D.toRadialModelChart.chart) p -
+      ((1 - t) • fderiv ℝ (φ ∘ D.toRadialModelChart.chart) p + t • fderiv ℝ (modelLevel _ m) p)‖ ≤
+        η * ‖fderiv ℝ (φ ∘ D.toRadialModelChart.chart) p‖
+  exists_norm_fderiv_handleLevel_comp_chart_sub_le (p) : p ∈ D.toRadialModelChart.chart.source →
     ∃ t ∈ Icc (0 : ℝ) 1,
-      ‖fderiv ℝ (handleLevel ∘ D.chart) p - ((1 - t) • fderiv ℝ (level ∘ D.chart) p +
-        t • fderiv ℝ (modelHandle _ m 1 64) p)‖ ≤ η * ‖fderiv ℝ (level ∘ D.chart) p‖
+      ‖fderiv ℝ (handleLevel ∘ D.toRadialModelChart.chart) p -
+        ((1 - t) • fderiv ℝ (level ∘ D.toRadialModelChart.chart) p +
+          t • fderiv ℝ (modelHandle _ m 1 64) p)‖ ≤
+          η * ‖fderiv ℝ (level ∘ D.toRadialModelChart.chart) p‖
   exists_join_eventuallyEq : ∃ c > 0, ∀ x, join x < c → join =ᶠ[𝓝 x] handleLevel ∨
-    x ∈ D.chart '' {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ∧
-      join =ᶠ[𝓝 x] (fun p ↦ 1 + handle p) ∘ D.chart.symm
+    x ∈ D.toRadialModelChart.chart ''
+      {p | (shape p).2 ≤ width ^ 2 ∧ (shape p).1 ≤ (1 + width) ^ 2} ∧
+      join =ᶠ[𝓝 x] (fun p ↦ 1 + handle p) ∘ D.toRadialModelChart.chart.symm
 
 end SurroundData
 
@@ -253,9 +223,10 @@ write `(s, t) = shape p`, `H γ = {p | t ≤ γ ^ 2 ∧ s ≤ (1 + γ) ^ 2}` and
 `Ψst = modelHandle k m 1 64`.
 Then there are `m` and `D : SurroundChart E m φ ι C`, made of
 
-* `finrank ℂ E = k + m`, a linear isometry equivalence `L : ℝᵏ ≃ F`, a diffeomorphism
-  `σ x = τ x • x` of `ℝᵏ`, for a smooth positive `τ` equal to `1` near `0`, that fixes
-  `sphere 0 1` and keeps points in the open ball and out of it, and a chart
+* `finrank ℂ E = k + m`, a linear isometry equivalence `L : ℝᵏ ≃ F`, and a
+  `RadialModelChart E m φ (ι ∘ L) C 8`: a diffeomorphism `σ x = τ x • x` of `ℝᵏ`, for a
+  smooth positive `τ` equal to `1` near `0` and on `sphere 0 1`, that keeps points in the
+  open ball and out of it and such that `ι ∘ L ∘ σ` is attached J-orthogonally, and a chart
   `Φ : ℂᵏ × ℂᵐ → M`, holomorphic to order `8` along the core, with
   `Φ ∘ modelDisc k m = ι ∘ L ∘ σ`, whose differential at `0` maps `0 × ℂᵐ` into `C`, and such
   that `φ ∘ Φ` and `modelLevel k m` have the same derivative at every point `modelDisc k m x`
@@ -313,22 +284,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       L.map_zero] at h
     exact congrArg SetLike.coe h
   obtain ⟨D, hU'⟩ := hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
-  refine ⟨m, { finrank_eq := hdim
-               isometryEquiv := L
-               radialFactor := D.radialFactor
-               contDiff_radialFactor := D.contDiff_radialFactor
-               radialFactor_pos := D.radialFactor_pos
-               radialFactor_eventuallyEq_one := D.radialFactor_eventuallyEq_one
-               reparam := D.reparam
-               reparam_apply := D.reparam_apply
-               norm_reparam_lt_one_iff := D.norm_reparam_lt_one_iff
-               reparam_eq_self := D.reparam_eq_self
-               chart := D.chart
-               chart_modelDisc := D.chart_modelDisc
-               isHolomorphicToOrderAlongCore_chart := D.isHolomorphicToOrderAlongCore_chart
-               mfderiv_chart_zero_zero_prod_mem := D.mfderiv_chart_zero_zero_prod_mem
-               fderiv_comp_chart_modelDisc := D.fderiv_comp_chart_modelDisc },
-    fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
+  refine ⟨m, ⟨hdim, L, D⟩, fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   have hLsph : (ι ∘ L) '' sphere 0 1 = ι '' sphere 0 1 := by
     rw [image_comp, LinearIsometryEquiv.image_sphere, map_zero]
   obtain ⟨I⟩ := hU' U hU (hLball ▸ hιU) U₁ hU₁ (hLsph ▸ hιU₁)
@@ -365,15 +321,12 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     fun p hp ↦ ⟨(hp.1.trans_le (min_le_left _ _)).le, hp.2.le⟩
   have hO'src : O' ⊆ D.chart.source := fun p hp ↦ I.outerWidth_handle_subset_source
     ⟨(hO'H hp).1.trans (by nlinarith [hγ.1, hγ'.1]), (hO'H hp).2.trans (by nlinarith [hγ.1, hγ'.1])⟩
-  have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
-    D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere
-      (by simpa using D.norm_reparam_lt_one_iff) fun x hx ↦ D.reparam_eq_self x (by simpa using hx)
   have hιO : ι '' closedBall 0 1 ⊆ D.chart '' O' := by
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨z, hz, hzx⟩ : L.symm x ∈ D.reparam '' closedBall 0 1 := by
-      rw [hσcb]
+      rw [D.image_reparam_closedBall]
       simpa using hx
-    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, hzx]; simp⟩
+    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, Function.comp_apply, hzx]; simp⟩
     have hz1 : ‖z‖ ≤ 1 := by simpa using hz
     simp only [O', mem_ofPred_eq, shape_modelDisc]
     exact ⟨lt_min (pow_pos hγ.1 2) ht₀, by nlinarith [norm_nonneg z, hγ.1]⟩
