@@ -118,7 +118,8 @@ and `ι ∘ σ` have the same tangent image at `0`, so a complement `C` given fo
 the frame, and `dΦ 0` sends `0 × ℂᵐ` into `C`. None of `σ`, the frame and `Φ` depends on the
 open set `U ⊇ ι '' sphere 0 1` in which the change of `φ` is made, so the statement gives
 them first, bundled in `SymplecticGeometry.NormalFormChart`, and the rest for every such `U`,
-bundled in `SymplecticGeometry.NormalFormLevel`. On the sphere, `φ` and
+bundled in `SymplecticGeometry.NormalFormLevel`, the case of
+`SymplecticGeometry.ModelLevelInterpolation` for `ι ∘ σ` and `Φ`. On the sphere, `φ` and
 `ψ = modelLevel k m ∘ Φ⁻¹` have the same 1-jet; by the chain rule through `Φ`
 (`PartialDiffeomorph.fderiv_comp`), `φ ∘ Φ` then has the derivative of the model level at the
 points of the core over the sphere, which the statement gives with `Φ`. Both are strictly
@@ -163,6 +164,9 @@ and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–El
 * `SymplecticGeometry.NormalFormChart` and `SymplecticGeometry.NormalFormLevel`: the data of
   the normal form chosen before the open set `U` in which `φ` is changed, and that chosen for
   `U`.
+* `SymplecticGeometry.ModelLevelInterpolation`: the model level read through a chart `Φ`,
+  interpolated into `φ` near the sphere of a disc, as the interpolation step gives it for any
+  disc and chart; `NormalFormLevel` is its case for the disc and chart of a `NormalFormChart`.
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_normalForm`: after a radial
   reparametrization of the disc and in a chart along it, `φ` is changed near the attaching
   sphere into a function `θ` that is the model level near the sphere, stays strictly
@@ -852,18 +856,19 @@ theorem NormalFormChart.reparam_eq_self {m : ℕ} {φ : M → ℝ} {ι : Euclide
     {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) : D.reparam x = x := by
   rw [D.reparam_apply, D.radialFactor_eq_one x hx, one_smul]
 
-/-- **The interpolated level of the normal form in an open set.** Given the chart `D` of the
-normal form, an open set `U` and `η`, this bundles the data of
-`IsJOrthogonallyAttached.exists_normalForm` chosen for `U`: open sets `V ⊆ W ⊆ U ∩ D.chart.target`
-with `ι '' sphere 0 1 ⊆ V`, and a smooth `θ : M → ℝ` equal to `modelLevel k m ∘ D.chart.symm` on
-`V`, to `φ` near every point outside `W`, between the two on `W`, strictly plurisubharmonic on
-`W ∪ {θ ≤ 0}`, without critical points in `W`, such that `ι ∘ D.reparam` is attached
-J-orthogonally to `{θ ≤ 0}`, and such that at every `p ∈ D.chart.source` the derivative of
-`θ ∘ D.chart` is within `η * ‖fderiv ℝ (φ ∘ D.chart) p‖` of a convex combination of those of
-`φ ∘ D.chart` and `modelLevel k m`. -/
+variable (E) in
+/-- **The model level interpolated into a function in an open set.** For `φ : M → ℝ`, a disc
+`ι : ℝᵏ → M`, a chart `Φ` from `ℂᵏ × ℂᵐ` to `M`, an open set `U` and `η`, this bundles open sets
+`V ⊆ W ⊆ U ∩ Φ.target` with `ι '' sphere 0 1 ⊆ V`, and a smooth `θ : M → ℝ` equal to
+`modelLevel k m ∘ Φ.symm` on `V`, to `φ` near every point outside `W`, between the two on `W`,
+strictly plurisubharmonic on `W ∪ {θ ≤ 0}`, without critical points in `W`, such that `ι` is
+attached J-orthogonally to `{θ ≤ 0}`, and such that at every `p ∈ Φ.source` the derivative of
+`θ ∘ Φ` is within `η * ‖fderiv ℝ (φ ∘ Φ) p‖` of a convex combination of those of `φ ∘ Φ` and
+`modelLevel k m`. -/
 @[ext]
-structure NormalFormLevel {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
-    {C : Submodule ℂ E} {O : Set M} {N : ℕ} (D : NormalFormChart E m φ ι C O N) (U : Set M)
+structure ModelLevelInterpolation {m : ℕ} (φ : M → ℝ) (ι : EuclideanSpace ℝ (Fin k) → M)
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞) (U : Set M)
     (η : ℝ) where
   /-- The open set `V` near the sphere on which `θ` is the model level. -/
   inner : Set M
@@ -873,21 +878,30 @@ structure NormalFormLevel {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (F
   isOpen_outer : IsOpen outer
   image_sphere_subset_inner : ι '' sphere 0 1 ⊆ inner
   inner_subset_outer : inner ⊆ outer
-  outer_subset : outer ⊆ U ∩ D.chart.target
+  outer_subset : outer ⊆ U ∩ Φ.target
   /-- The interpolated function `θ`. -/
   level : M → ℝ
   contMDiff_level : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ level
-  eqOn_level : EqOn level (modelLevel k m ∘ D.chart.symm) inner
+  eqOn_level : EqOn level (modelLevel k m ∘ Φ.symm) inner
   level_eventuallyEq (x) : x ∉ outer → level =ᶠ[𝓝 x] φ
-  min_le_level (x) : x ∈ outer → min (φ x) (modelLevel k m (D.chart.symm x)) ≤ level x
-  level_le_max (x) : x ∈ outer → level x ≤ max (φ x) (modelLevel k m (D.chart.symm x))
+  min_le_level (x) : x ∈ outer → min (φ x) (modelLevel k m (Φ.symm x)) ≤ level x
+  level_le_max (x) : x ∈ outer → level x ≤ max (φ x) (modelLevel k m (Φ.symm x))
   isManifoldStrictlyPlurisubharmonicAt_level (x) : x ∈ outer ∪ {x | level x ≤ 0} →
     IsManifoldStrictlyPlurisubharmonicAt E level x
   mvfderiv_level_ne_zero (x) : x ∈ outer → mvfderiv 𝓘(ℝ, E) level x ≠ 0
-  isJOrthogonallyAttached_level : IsJOrthogonallyAttached E level (ι ∘ D.reparam)
-  exists_norm_fderiv_comp_chart_sub_le (p) : p ∈ D.chart.source → ∃ t ∈ Icc (0 : ℝ) 1,
-    ‖fderiv ℝ (level ∘ D.chart) p - ((1 - t) • fderiv ℝ (φ ∘ D.chart) p +
-      t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ D.chart) p‖
+  isJOrthogonallyAttached_level : IsJOrthogonallyAttached E level ι
+  exists_norm_fderiv_comp_chart_sub_le (p) : p ∈ Φ.source → ∃ t ∈ Icc (0 : ℝ) 1,
+    ‖fderiv ℝ (level ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
+      t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖
+
+/-- **The interpolated level of the normal form in an open set.** Given the chart `D` of the
+normal form, an open set `U` and `η`, the data of `IsJOrthogonallyAttached.exists_normalForm`
+chosen for `U`: a `ModelLevelInterpolation` for the disc `ι ∘ D.reparam` and the chart
+`D.chart`. -/
+abbrev NormalFormLevel {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace ℝ (Fin k) → M}
+    {C : Submodule ℂ E} {O : Set M} {N : ℕ} (D : NormalFormChart E m φ ι C O N) (U : Set M)
+    (η : ℝ) :=
+  ModelLevelInterpolation E φ (ι ∘ D.reparam) D.chart U η
 
 end NormalFormData
 
@@ -928,23 +942,28 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
       (modelDisc k m x) = A x)
     (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : 2 ≤ N)
     {U : Set M} (hU : IsOpen U) (hιU : ι '' sphere 0 1 ⊆ U) {η : ℝ} (hη : 0 < η) :
-    ∃ V W : Set M, IsOpen V ∧ IsOpen W ∧ ι '' sphere 0 1 ⊆ V ∧ V ⊆ W ∧ W ⊆ U ∩ Φ.target ∧
-      ∃ θ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ θ ∧ EqOn θ (modelLevel k m ∘ Φ.symm) V ∧
-        (∀ x ∉ W, θ =ᶠ[𝓝 x] φ) ∧
-        (∀ x ∈ W, min (φ x) (modelLevel k m (Φ.symm x)) ≤ θ x ∧
-          θ x ≤ max (φ x) (modelLevel k m (Φ.symm x))) ∧
-        (∀ x ∈ W ∪ {x | θ x ≤ 0}, IsManifoldStrictlyPlurisubharmonicAt E θ x) ∧
-        (∀ x ∈ W, mvfderiv 𝓘(ℝ, E) θ x ≠ 0) ∧ IsJOrthogonallyAttached E θ ι ∧
-        ∀ p ∈ Φ.source, ∃ t ∈ Icc (0 : ℝ) 1,
-          ‖fderiv ℝ (θ ∘ Φ) p - ((1 - t) • fderiv ℝ (φ ∘ Φ) p +
-            t • fderiv ℝ (modelLevel k m) p)‖ ≤ η * ‖fderiv ℝ (φ ∘ Φ) p‖ := by
+    Nonempty (ModelLevelInterpolation E φ ι Φ U η) := by
   -- For `k = 0` the sphere is empty, and `θ = φ`.
   obtain _ | j := k
   · have hs : sphere (0 : EuclideanSpace ℝ (Fin 0)) 1 = ∅ :=
       eq_empty_of_forall_notMem fun x hx ↦ by simp [Subsingleton.elim x 0] at hx
-    refine ⟨∅, ∅, isOpen_empty, isOpen_empty, by simp [hs], subset_rfl, empty_subset _, φ, hφ,
-      eqOn_empty _ _, fun _ _ ↦ EventuallyEq.rfl, fun _ hx ↦ hx.elim, ?_, fun _ hx ↦ hx.elim, h,
-      fun p _ ↦ ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩⟩
+    refine ⟨{ inner := ∅
+              outer := ∅
+              isOpen_inner := isOpen_empty
+              isOpen_outer := isOpen_empty
+              image_sphere_subset_inner := by simp [hs]
+              inner_subset_outer := subset_rfl
+              outer_subset := empty_subset _
+              level := φ
+              contMDiff_level := hφ
+              eqOn_level := eqOn_empty _ _
+              level_eventuallyEq _ _ := EventuallyEq.rfl
+              min_le_level _ hx := hx.elim
+              level_le_max _ hx := hx.elim
+              isManifoldStrictlyPlurisubharmonicAt_level := ?_
+              mvfderiv_level_ne_zero _ hx := hx.elim
+              isJOrthogonallyAttached_level := h
+              exists_norm_fderiv_comp_chart_sub_le p _ := ⟨0, left_mem_Icc.2 zero_le_one, ?_⟩ }⟩
     · rintro x (hx | hx)
       exacts [hx.elim, hφs x hx]
     · simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
@@ -1003,8 +1022,23 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
   have hmodel := isJOrthogonallyAttached_modelLevel_comp_symm (by simp) Φ
     (fun _ ⟨x, _, hx⟩ ↦ hx ▸ hsrc (mem_range_self x)) fun x _ v ↦ by rw [hd x]; exact hAI x v
   rw [show Φ ∘ modelDisc (j + 1) m = ι from funext hval] at hmodel
-  refine ⟨V, W, hV, hW, hKV, hVW, fun x hx ↦ ⟨(hWUO hx).1.1, (hWUO hx).2⟩, θ,
-    fun x ↦ ?_, hθψ, hθφ, fun x _ ↦ hθb x, ?_, hθc, ?_, fun p hp ↦ ?_⟩
+  refine ⟨{ inner := V
+            outer := W
+            isOpen_inner := hV
+            isOpen_outer := hW
+            image_sphere_subset_inner := hKV
+            inner_subset_outer := hVW
+            outer_subset _ hx := ⟨(hWUO hx).1.1, (hWUO hx).2⟩
+            level := θ
+            contMDiff_level := fun x ↦ ?_
+            eqOn_level := hθψ
+            level_eventuallyEq := hθφ
+            min_le_level x _ := (hθb x).1
+            level_le_max x _ := (hθb x).2
+            isManifoldStrictlyPlurisubharmonicAt_level := ?_
+            mvfderiv_level_ne_zero := hθc
+            isJOrthogonallyAttached_level := ?_
+            exists_norm_fderiv_comp_chart_sub_le p hp := ?_ }⟩
   · by_cases hx : x ∈ V₁
     · exact hθ.contMDiffAt (hV₁.mem_nhds hx)
     · exact (hφ x).congr_of_eventuallyEq (hθφ x fun hxW ↦ hx (hWUO hxW).1.2)
@@ -1131,26 +1165,8 @@ theorem exists_normalForm (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ)
             isHolomorphicToOrderAlongCore_chart := hΦ
             mfderiv_chart_zero_zero_prod_mem := hΦC
             fderiv_comp_chart_modelDisc := hφΦ }, fun U hU hιU ↦ ?_⟩
-  obtain ⟨V, W, hV, hW, hKV, hVW, hWUΦ, θ, hθ, hθV, hθφ, hθb, hθs, hθc, hθι, hθη⟩ :=
-    exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
-      (hsph ▸ hιU) hη
-  exact ⟨{ inner := V
-           outer := W
-           isOpen_inner := hV
-           isOpen_outer := hW
-           image_sphere_subset_inner := hsph ▸ hKV
-           inner_subset_outer := hVW
-           outer_subset := hWUΦ
-           level := θ
-           contMDiff_level := hθ
-           eqOn_level := hθV
-           level_eventuallyEq := hθφ
-           min_le_level x hx := (hθb x hx).1
-           level_le_max x hx := (hθb x hx).2
-           isManifoldStrictlyPlurisubharmonicAt_level := hθs
-           mvfderiv_level_ne_zero := hθc
-           isJOrthogonallyAttached_level := hθι
-           exists_norm_fderiv_comp_chart_sub_le := hθη }⟩
+  exact exists_interpolate_modelLevel hι' hιR' hφ hφs h' hrad hAI' hAd hA0 Φ hval hd hΦ hN hU
+    (hsph ▸ hιU) hη
 
 end IsJOrthogonallyAttached
 
