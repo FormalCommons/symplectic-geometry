@@ -102,8 +102,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

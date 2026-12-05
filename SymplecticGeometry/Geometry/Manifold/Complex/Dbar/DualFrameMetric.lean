@@ -54,13 +54,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
 
 namespace SymplecticGeometry
 
--- Named, as the next instance is: the automatic names are those of the same instances of other
--- files of `Dbar/`, and a file that imports several of them would see them twice.
-local instance instIsManifoldDualFrameMetric : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
+-- Named: the automatic name is that of the same instance of other files of `Dbar/`, and a
+-- file that imports several of them would see it twice.
 local instance instIsContinuousRiemannianBundleDualFrameMetric :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle

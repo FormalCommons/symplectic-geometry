@@ -129,9 +129,10 @@ derivative in the chart (`dbarFunction_ofComplexManifold_apply_mfderivWithin_ext
 * `SymplecticGeometry.exists_norm_iteratedFDeriv_unitaryCoframeDualAt_le`: so are the vectors of
   the dual frame.
 * `SymplecticGeometry.isCompact_closure_unitaryCoframeDomain`,
-  `SymplecticGeometry.closure_unitaryCoframeDomain_subset_source` and
+  `SymplecticGeometry.closure_unitaryCoframeDomain_subset_source`,
+  `SymplecticGeometry.closure_unitaryCoframeDomain_subset_extChartAt_source` and
   `SymplecticGeometry.unitaryCoframeCutoff_eventuallyEq_one`: the closure of `U` is compact and
-  lies in the source, and `χ` is `1` near it.
+  lies in the source of the chart and of the extended chart, and `χ` is `1` near it.
 * `SymplecticGeometry.isOfType_unitaryCoframeCutoffForm` and
   `SymplecticGeometry.unitaryCoframeCutoffForm_apply_of_mem_closure`: the cut-off forms have type
   `(0,1)` and agree with the unitary frame on the closure of `U`.
@@ -265,6 +266,17 @@ theorem mem_unitaryCoframeDomain_self : p ∈ unitaryCoframeDomain E p :=
 theorem unitaryCoframeDomain_subset_source : unitaryCoframeDomain E p ⊆ (chartAt E p).source :=
   unitaryCoframeDomain_eq_support (E := E) p ▸ (unitaryCoframeDomainBump E p).support_subset_source
 
+/-- The set `unitaryCoframeDomain E p` lies in the source of the extended chart at `p`. -/
+theorem unitaryCoframeDomain_subset_extChartAt_source :
+    unitaryCoframeDomain E p ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
+  simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+
+/-- The intersection `unitaryCoframeDomain E p ∩ Ω` lies in the intersection of `Ω` with the
+source of the extended chart at `p`. -/
+theorem unitaryCoframeDomain_inter_subset_extChartAt_source_inter (Ω : Set M) :
+    unitaryCoframeDomain E p ∩ Ω ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
+  inter_subset_inter_left _ (unitaryCoframeDomain_subset_extChartAt_source p)
+
 omit [FiniteDimensional ℂ E] in
 /-- The image of `unitaryCoframeDomain E p` under the chart at `p` is the open ball of half the
 inner radius of `unitaryCoframeCutoff E p` about the image of `p`. -/
@@ -291,24 +303,23 @@ theorem mem_image_extChartAt_unitaryCoframeDomain_iff {y : E} :
     y ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p ↔
       y ∈ (extChartAt 𝓘(ℝ, E) p).target ∧
         (extChartAt 𝓘(ℝ, E) p).symm y ∈ unitaryCoframeDomain E p := by
-  rw [(extChartAt 𝓘(ℝ, E) p).image_eq_target_inter_inv_preimage (by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p),
+  rw [(extChartAt 𝓘(ℝ, E) p).image_eq_target_inter_inv_preimage
+    (unitaryCoframeDomain_subset_extChartAt_source p),
     mem_inter_iff, mem_preimage]
 
 /-- The image of `unitaryCoframeDomain E p ∩ Ω` under the extended chart at `p` lies in the chart
 target. -/
 theorem image_extChartAt_unitaryCoframeDomain_inter_subset_target (Ω : Set M) :
     extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω) ⊆ (extChartAt 𝓘(ℝ, E) p).target :=
-  ((extChartAt 𝓘(ℝ, E) p).mapsTo.mono_left (inter_subset_left.trans (by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p))).image_subset
+  ((extChartAt 𝓘(ℝ, E) p).mapsTo.mono_left
+    (inter_subset_left.trans (unitaryCoframeDomain_subset_extChartAt_source p))).image_subset
 
 /-- For `Ω` open, the image of `unitaryCoframeDomain E p ∩ Ω` under the extended chart at `p` is
 open. -/
 theorem isOpen_image_extChartAt_unitaryCoframeDomain_inter {Ω : Set M} (hΩ : IsOpen Ω) :
     IsOpen (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
   ((isOpen_unitaryCoframeDomain (E := E) p).inter hΩ).image_extChartAt p
-    (inter_subset_left.trans (by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p))
+    (inter_subset_left.trans (unitaryCoframeDomain_subset_extChartAt_source p))
 
 /-- The inverse of the extended chart at `p` maps the chart image of
 `unitaryCoframeDomain E p ∩ Ω` back into `unitaryCoframeDomain E p ∩ Ω`. -/
@@ -316,8 +327,7 @@ theorem mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (Ω : Set M) :
     MapsTo (extChartAt 𝓘(ℝ, E) p).symm (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω))
       (unitaryCoframeDomain E p ∩ Ω) := by
   rintro _ ⟨x, hx, rfl⟩
-  rwa [(extChartAt 𝓘(ℝ, E) p).left_inv (by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p hx.1)]
+  rwa [(extChartAt 𝓘(ℝ, E) p).left_inv (unitaryCoframeDomain_subset_extChartAt_source p hx.1)]
 
 variable [T2Space M]
 
@@ -331,6 +341,11 @@ theorem closure_unitaryCoframeDomain_subset_source :
   closure_unitaryCoframeDomain (E := E) p ▸
     (unitaryCoframeDomainBump E p).tsupport_subset_chartAt_source
 
+/-- The closure of `unitaryCoframeDomain E p` lies in the source of the extended chart at `p`. -/
+theorem closure_unitaryCoframeDomain_subset_extChartAt_source :
+    closure (unitaryCoframeDomain E p) ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
+  simpa only [extChartAt_source] using closure_unitaryCoframeDomain_subset_source p
+
 /-- The image under the chart at `p` of the closure of `unitaryCoframeDomain E p` lies in the
 chart target. -/
 theorem image_closure_unitaryCoframeDomain_subset_target :
@@ -338,14 +353,13 @@ theorem image_closure_unitaryCoframeDomain_subset_target :
       (extChartAt 𝓘(ℝ, E) p).target := by
   rintro _ ⟨x, hx, rfl⟩
   exact (extChartAt 𝓘(ℝ, E) p).map_source
-    (by simpa only [extChartAt_source] using closure_unitaryCoframeDomain_subset_source p hx)
+    (closure_unitaryCoframeDomain_subset_extChartAt_source p hx)
 
 /-- The image under the chart at `p` of the closure of `unitaryCoframeDomain E p` is compact. -/
 theorem isCompact_image_closure_unitaryCoframeDomain :
     IsCompact (extChartAt 𝓘(ℝ, E) p '' closure (unitaryCoframeDomain E p)) :=
   (isCompact_closure_unitaryCoframeDomain p).image_of_continuousOn
-    ((continuousOn_extChartAt p).mono (by
-      simpa only [extChartAt_source] using closure_unitaryCoframeDomain_subset_source p))
+    ((continuousOn_extChartAt p).mono (closure_unitaryCoframeDomain_subset_extChartAt_source p))
 
 /-- A function whose support lies in `unitaryCoframeDomain E p` has compact support. -/
 theorem hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain {β : Type*} [Zero β]
@@ -359,8 +373,7 @@ theorem isCompact_image_extChartAt_tsupport_of_subset_unitaryCoframeDomain {β :
     {g : M → β} (hg : tsupport g ⊆ unitaryCoframeDomain E p) :
     IsCompact (extChartAt 𝓘(ℝ, E) p '' tsupport g) :=
   (hasCompactSupport_of_tsupport_subset_unitaryCoframeDomain p hg).isCompact.image_of_continuousOn
-    ((continuousOn_extChartAt p).mono (hg.trans (by
-      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p)))
+    ((continuousOn_extChartAt p).mono (hg.trans (unitaryCoframeDomain_subset_extChartAt_source p)))
 
 /-- The cut-off function `unitaryCoframeCutoff E p` is `1` on a neighbourhood of each point of
 the closure of `unitaryCoframeDomain E p`. -/
@@ -745,8 +758,7 @@ section DualFrame
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M] [Fintype ι]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
@@ -812,8 +824,7 @@ section Cutoff
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
@@ -1049,7 +1060,7 @@ theorem unitaryCoframeCutoffForm_spec :
   · rw [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hx)]
     exact unitaryCoframeAt_eq_sum_smul b p (hU hx) j
   · rintro _ ⟨x, hx, rfl⟩
-    rw [(extChartAt 𝓘(ℝ, E) p).left_inv (by simpa only [extChartAt_source] using hU hx)]
+    rw [(extChartAt 𝓘(ℝ, E) p).left_inv (unitaryCoframeDomain_subset_extChartAt_source p hx)]
     exact isUnit_unitaryCoframeCoeffAt b p (hU hx)
   · obtain ⟨C₁, hC₁⟩ := exists_norm_iteratedFDeriv_unitaryCoframeCoeffAt_extChartAt_symm_le b p
       (isCompact_image_closure_unitaryCoframeDomain p)
@@ -1087,7 +1098,7 @@ theorem complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm
   have hxU : (extChartAt 𝓘(ℝ, E) p).symm z ∈ unitaryCoframeDomain E p := by
     obtain ⟨y, hyU, rfl⟩ := hz
     rwa [(extChartAt 𝓘(ℝ, E) p).left_inv
-      (by simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p hyU)]
+      (unitaryCoframeDomain_subset_extChartAt_source p hyU)]
   have hx := unitaryCoframeDomain_subset_source p hxU
   simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hxU)]
   -- The coefficient of `∂bar u` along `ω j` is its value on the `j`-th dual vector.
