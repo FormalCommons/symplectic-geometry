@@ -46,6 +46,9 @@ classical one, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`.
   (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`) and does not change its `∂̄` on `Ω`
   (`TauCeti.SmoothAlmostComplexStructure.delBar_congr_of_eventuallyEq`). This is the proof of
   `SymplecticGeometry.weakDbar_apply_of_contMDiffOn` for functions, one degree up.
+* `SymplecticGeometry.norm_weakDbarOne_sq_of_isOfType`: for a smooth form `β` of type `(0,1)` that
+  vanishes off a compact subset of `Ω`, the squared norm of its image under `weakDbarOne` is
+  `∫_Ω |∂bar β|² e^{-ψ₃} dμ`.
 
 ## References
 

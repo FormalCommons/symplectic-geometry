@@ -874,43 +874,6 @@ theorem exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact {L : Set
   exact ⟨K, hK, fun x hx ψ σ hψ hσ f ↦ (J.norm_dbarFormalAdjointFun_sub_weight_sub_le hψ hσ f).trans
     (mul_le_mul_of_nonneg_right (hKL x hx σ) (norm_nonneg _))⟩
 
-/-- The integrated form of changing the weight of `ϑ_ψ`: if, at every point of the support of
-`f`, changing the weight `ψ` to `ψ - σ` moves `ϑ_ψ f` by at most `K ‖dσ‖ |f|`, then for every
-measure `μ` and every function `φ`,
-`∫_Ω |ϑ_ψ f|² e^{-φ} dμ ≤ 2 ∫_Ω |ϑ_{ψ - σ} f|² e^{-φ} dμ + 2 K² ∫_Ω ‖dσ‖² |f|² e^{-φ} dμ`,
-provided the two integrands on the right are integrable on `Ω`. -/
-theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_sub_weight [MeasurableSpace M]
-    {μ : MeasureTheory.Measure M} {Ω : Set M} {ψ σ φ : M → ℝ} {f : SmoothForm I M ℂ 1} {K : ℝ}
-    (hK : ∀ x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val,
-      ‖J.dbarFormalAdjointFun (ψ - σ) f x - J.dbarFormalAdjointFun ψ f x‖ ≤
-        K * ‖mvfderiv I σ x‖ *
-          ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖)
-    (hP : IntegrableOn (fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-φ x)) Ω μ)
-    (hd : IntegrableOn (fun x ↦ ‖mvfderiv I σ x‖ ^ 2 *
-      (‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ ^ 2 *
-        Real.exp (-φ x))) Ω μ) :
-    ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * Real.exp (-φ x) ∂μ ≤
-      2 * ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * Real.exp (-φ x) ∂μ +
-        2 * K ^ 2 * ∫ x in Ω, ‖mvfderiv I σ x‖ ^ 2 *
-          (‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ ^ 2 *
-            Real.exp (-φ x)) ∂μ := by
-  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (hP.const_mul 2) (hd.const_mul _)]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ by positivity)
-    ((hP.const_mul 2).add (hd.const_mul _)) (ae_of_all _ fun x ↦ ?_)
-  dsimp only
-  have he := (Real.exp_pos (-φ x)).le
-  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  · -- `|ϑ_ψ f| ≤ |ϑ_{ψ - σ} f| + K ‖dσ‖ |f|`, and `(u + v)² ≤ 2 u² + 2 v²`.
-    have h := (norm_le_norm_add_norm_sub' (J.dbarFormalAdjointFun ψ f x)
-      (J.dbarFormalAdjointFun (ψ - σ) f x)).trans
-        (add_le_add le_rfl ((norm_sub_rev _ _).le.trans (hK x hx)))
-    have h2 := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) h 2) he
-    nlinarith [mul_nonneg (sq_nonneg (‖J.dbarFormalAdjointFun (ψ - σ) f x‖ -
-      K * ‖mvfderiv I σ x‖ *
-        ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖)) he]
-  · rw [J.dbarFormalAdjointFun_eq_zero ψ hx, norm_zero, zero_pow two_ne_zero, zero_mul]
-    positivity
-
 variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
 
 /-- **The weighted formal adjoint of `∂̄`.** On a manifold without boundary with a smooth almost

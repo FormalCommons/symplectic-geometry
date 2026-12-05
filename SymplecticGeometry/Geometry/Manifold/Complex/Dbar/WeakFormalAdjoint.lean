@@ -81,6 +81,8 @@ every `(u, w)` in the graph; Mathlib's `LinearPMap.mem_adjoint_domain_of_exists`
 * `SymplecticGeometry.mem_domain_adjoint_weakDbar`, `SymplecticGeometry.adjoint_weakDbar_apply`:
   a smooth compactly supported `(0,1)`-form lies in the domain of the adjoint of the weak `∂̄`,
   which sends it to the class of `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`.
+* `SymplecticGeometry.norm_adjoint_weakDbar_sq`: the squared norm of that image is
+  `∫_Ω |ϑ_{ψ₂} f|² e^{ψ₁ - 2 ψ₂} dμ`.
 
 ## References
 

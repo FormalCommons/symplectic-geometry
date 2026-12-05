@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.Chebyshev
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Smooth
 
 /-!
-# The basic estimate on a compact set, for one weight
+# The basic estimate for compactly supported `(0,1)`-forms
 
 Let `M` be a complex manifold modelled on a finite-dimensional complex normed space `E`, with a
 smooth Riemannian metric `⟪·, ·⟫` on its real tangent spaces and its volume `μ`. This file glues
@@ -42,15 +42,34 @@ by `N + 1`. On the right, `|ϑ_ψ (θⱼ f)|² ≤ 2 (θⱼ² |ϑ_ψ f|² + (B |
 a bound on `‖dθⱼ‖` (`exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact`), and
 these errors go into `A`.
 
+* `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`:
+  the same estimate for the three weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and
+  `φ₃ = t ρ + χ` of Hörmander's density argument, with `l` measurable, in terms of the weak
+  operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃` of
+  `Geometry/Manifold/Complex/Dbar/Weak.lean`: for the class `F` of `f` of weight `φ₂`,
+  `∫_Ω (a t - A + a l - C ‖dσ‖²) |f|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`.
+
+For the second, the first is applied with `ψ = φ₃`. Changing the weight of `ϑ` from `φ₃` to
+`φ₂ = φ₃ - σ` costs `2 K² ∫_Ω ‖dσ‖² |f|² e^{-φ₃} dμ`
+(`exists_setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_isCompact`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`), which goes into the term in `‖dσ‖²`. Since
+`φ₁ - 2 φ₂ = -φ₃`, `‖T† F‖²` is `∫_Ω |ϑ_{φ₂} f|² e^{-φ₃} dμ`
+(`SymplecticGeometry.norm_adjoint_weakDbar_sq`), and `‖S F‖²` is `∫_Ω |∂̄f|² e^{-φ₃} dμ`
+(`SymplecticGeometry.norm_weakDbarOne_sq_of_isOfType`). The measurability of `l` makes the term
+in `‖dσ‖²` integrable whenever the left side is.
+
 ## Main results
 
 * `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact`: the basic estimate
   for one weight, for forms supported in a fixed compact set.
+* `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`: the
+  basic estimate for compactly supported `(0,1)`-forms, for the three weights and the weak
+  operators.
 
 ## References
 
 * L. Hörmander, *An introduction to complex analysis in several variables*, 3rd ed.,
-  North-Holland, 1990, §5.2.
+  North-Holland, 1990, §4.2 and §5.2.
 -/
 
 public section
@@ -415,7 +434,8 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
   set μ := riemannianVolume 𝓘(ℝ, E) M
   obtain ⟨a, ha, A, hA, C, hC, hest⟩ :=
     exists_setIntegral_mul_norm_sq_mul_exp_le_of_isCompact hL hW hLW hρ hsp
-  obtain ⟨K, -, hKσ⟩ := J.exists_norm_dbarFormalAdjointFun_sub_weight_sub_le_of_isCompact hL
+  obtain ⟨K, -, -, hKσ⟩ :=
+    J.exists_setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_isCompact hL
   refine ⟨a, ha, A, hA, 2 * (C + 1) * (1 + K ^ 2), by positivity,
     fun Ω hΩ hρΩ t ht χ σ hχ hσ l hlm hl0 hlL f hf hfL F hF hT hS ↦ ?_⟩
   set C' := 2 * (C + 1) * (1 + K ^ 2) with hC'
@@ -443,13 +463,10 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
   have iq : IntegrableOn (fun x ↦ q x * e x) Ω μ :=
     hint ((f.continuous_toWithHermitianGram.norm_bundle_of_continuousFiberNorm.pow
       2).continuousOn.mul heK) fun x hx ↦ by simp [q, hf0 x hx]
-  have iP₂ : IntegrableOn (fun x ↦ ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x) Ω μ :=
-    hint ((((J.contMDiffOn_dbarFormalAdjointFun hΩ hφ₂ f).continuousOn.norm.pow 2).mono
-      hKfΩ).mul heK) fun x hx ↦ by simp [J.dbarFormalAdjointFun_eq_zero _ hx]
   -- The term in `‖dσ‖²`, which is bounded on `Kf`.
   obtain ⟨B, -, hσB⟩ := hKf.exists_pos_bound_norm_mvfderiv (I := 𝓘(ℝ, E)) (f := σ)
     fun x hx ↦ (hσ.contMDiffAt (hΩ.mem_nhds (hKfΩ hx))).of_le (by simp)
-  set d : M → ℝ := fun x ↦ ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * (q x * e x)
+  set d : M → ℝ := fun x ↦ ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * q x * e x
   have hd0 (x : M) : 0 ≤ d x := by positivity
   by_cases hG : IntegrableOn (fun x ↦ (a * t - A + a * l x - C' * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2) *
       q x * e x) Ω μ
@@ -469,7 +486,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
       field_simp
       ring
     · by_cases hx : x ∈ Kf
-      · rw [Real.norm_of_nonneg (hd0 x)]
+      · rw [Real.norm_of_nonneg (hd0 x), show d x = _ * (q x * e x) from mul_assoc _ _ _]
         exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) (hσB x hx) 2)
           (by positivity)
       · simp [d, q, hf0 x hx]
@@ -482,10 +499,7 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
   have hP : ∫ x in Ω, ‖J.dbarFormalAdjointFun ψ f x‖ ^ 2 * e x ∂μ ≤
       2 * ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x ∂μ +
         2 * K ^ 2 * ∫ x in Ω, d x ∂μ :=
-    J.setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_le_of_sub_weight (fun x hx ↦
-      have hxΩ := hΩ.mem_nhds (hKfΩ hx)
-      hKσ x (hfL hx).1 ψ σ ((hψ.contMDiffAt hxΩ).mdifferentiableAt (by simp))
-        ((hσ.contMDiffAt hxΩ).mdifferentiableAt (by simp)) f) iP₂ hdi
+    hKσ Ω hΩ ψ σ hψ hσ f hfL
   -- The norms of `T† F` and `S F`; for the first, `φ₁ - 2 φ₂ = -ψ`.
   have hTn : ‖LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω (ψ - 2 • σ) (ψ - σ)) ⟨F, hT⟩‖ ^ 2 =
       ∫ x in Ω, ‖J.dbarFormalAdjointFun (ψ - σ) f x‖ ^ 2 * e x ∂μ := by

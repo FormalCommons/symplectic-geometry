@@ -17990,15 +17990,16 @@ Hermitian or Kähler: a change of metric changes the constants only, as
 - `Geometry/Manifold/Complex/Dbar/BasicEstimate.lean` (issue 19e3): the
   basic estimate. For `L ⊆ M` compact and `ρ` smooth and strictly
   plurisubharmonic on a neighbourhood of `L`, there are `a > 0`, `A` and
-  `C` such that for every open `Ω`, every `t ≥ 0`, all `χ` and `σ`
-  smooth on `Ω` with `χ` plurisubharmonic on `Ω`, and every smooth
-  `(0,1)`-form `f` with compact support in `L ∩ Ω`, for the three
-  weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`
-  of Hörmander's density lemma,
-  `∫ (a t - A + a λ_χ - C ‖dσ‖_g ^ 2) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
-  for `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`. Here
-  `λ_χ x ≥ 0` is the least value of `(manifoldLeviForm χ x v v).re` over
-  `g.inner x v v = 1`: the Levi form of `χ` stays on the left, since
+  `C` such that for every open `Ω` on which `ρ` is smooth, every
+  `t ≥ 0`, all `χ` and `σ` smooth on `Ω`, every measurable `λ ≥ 0` on
+  `Ω` with `λ x * g.inner x v v ≤ (manifoldLeviForm E χ x v v).re`, and
+  every smooth `(0,1)`-form `f` with compact support in `L ∩ Ω`, for the
+  three weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and
+  `φ₃ = t ρ + χ` of Hörmander's density lemma,
+  `∫ (a t - A + a λ - C ‖dσ‖_g ^ 2) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`
+  for `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`, `f`
+  standing for its class of weight `φ₂`. The Levi form of `χ` stays on
+  the left, through `λ`, since
   it is what absorbs `‖dσ‖_g ^ 2`, which 19e4 needs unbounded on `Ω`.
   Proof: on such `f`,
   `T† f` is the formal adjoint of `∂̄` for these weights (integration by
@@ -18034,7 +18035,8 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   tends to `∞` at `frontier Ω`. Fix a level `N`. Both `σ` and `χ` are
   functions of `s = -log (c - ρ)`: `σ ≥ 0` vanishes on `{s < N}`, and
   `χ` is convex, increasing, `0` on `{s < N}`, at least `2 σ`, and
-  grows fast enough that `a λ_χ ≥ C ‖dσ‖_g ^ 2` on `Ω`. Then
+  grows fast enough that `a λ ≥ C ‖dσ‖_g ^ 2` on `Ω` for a `λ` as in
+  19e3. Then
   `w = e^{2σ - χ}` has `w ≤ 1` on `Ω` and `w = 1` on `{s < N}`, and
   19e3 leaves `∫ (a t - A) |f|² e^{-φ₃} dμ ≤ C (‖T† f‖² + ‖S f‖²)`.
   Let `g = ∂̄ F₀`, which lies in `ker S`. As
