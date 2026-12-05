@@ -21,6 +21,8 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 
 /-!
 # The end of a Weinstein manifold without critical points
@@ -37,7 +39,8 @@ When the Weinstein structure is also a Stein structure for an almost complex str
 open set containing `{f < c}`, it then shows that pulling `J` back along the inverse of this
 diffeomorphism gives a Stein structure on all of `M` with the same `ω` and `X` and the function
 `κ ∘ f` read through the inverse, and that the pulled-back structure agrees with `J` on
-`{f ≤ l}`.
+`{f ≤ l}`. Finally, the straight line from `f` to that function, with `ω` and `X` fixed, is a
+Weinstein homotopy that ends at a Stein structure on all of `M`.
 
 The diffeomorphism is `TauCeti.globalFlowTimeChangeOpensDiffeomorph`; this file checks its
 hypotheses.
@@ -117,6 +120,15 @@ hypotheses.
   `mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledField`.
 * `localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le`, in the same namespace:
   `Ψ^* J` agrees with `J` on `{f ≤ l}`.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top`:
+  for a Weinstein structure that is Stein for `J` near `{f ≤ l}`, with every critical point in
+  `{f < l}`, a Weinstein homotopy with the form and the field fixed, from `f` to a function that
+  is Stein on all of `M` for an almost complex structure equal to `J` near `{f ≤ a}`, `a < l`.
+  It takes a level `c > l` with `{f ≤ c}` inside the Stein region, the reparametrization `κ` of
+  `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop` for a level `l'` between `l` and `c`,
+  and the straight-line homotopy
+  `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_one_sub_mul_add_mul` from `f` to
+  the function `κ ∘ f ∘ Ψ` above, whose time-independent barrier is the given sequence `b`.
 
 ## References
 
@@ -775,6 +787,62 @@ theorem localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le
   exact localPullback_toEndomorphism_of_mfderiv_eq_id hq J hqx fun v ↦ hdq v
 
 end IsWeinsteinStructure
+
+/-! ### The homotopy to a Stein structure on all of `M` -/
+
+/-- **The end without critical points.** Let `(ω, X, f)` be a Weinstein structure on a Hausdorff
+manifold `M` that is a Stein structure for `J` on an open set `O`, let `l` be a level with
+`{f ≤ l} ⊆ O` such that every critical point of `f` lies in `{f < l}`, let `a < l`, and let `b`
+be a strictly increasing sequence tending to infinity with `l < b 0`. Then there is a Weinstein
+homotopy `ft` from `f`, with the form `ω` and the field `X` fixed, such that
+* every `ft t` equals `f` on a neighbourhood of `{f ≤ a}` that does not depend on `t`;
+* every `ft t` maps `{f > a}` into `(a, ∞)`;
+* `ft` has a regular barrier `c` with `c k 0 = b k` and `a < c k t`;
+* `(J', ω, X, ft 1)` is a Stein structure on all of `M` for an almost complex structure `J'` that
+  agrees with `J` on an open set containing `{f ≤ a}`. -/
+theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
+    (hW : IsWeinsteinStructure ω X f) {J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M} {O : Opens M}
+    (hS : IsSteinStructureOn J ω X f O) {l : ℝ} (hlO : f ⁻¹' Iic l ⊆ O)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l) {a : ℝ} (ha : a < l) {b : ℕ → ℝ}
+    (hb : StrictMono b) (hbt : Tendsto b atTop atTop) (hlb : l < b 0) :
+    ∃ ft : unitInterval → M → ℝ,
+      IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) ft ∧ ft 0 = f ∧
+      (∃ U ∈ 𝓝ˢ (f ⁻¹' Iic a), ∀ t, ∀ x ∈ U, ft t x = f x) ∧
+      (∀ t, MapsTo (ft t) (f ⁻¹' Ioi a) (Ioi a)) ∧
+      (∃ c : ℕ → unitInterval → ℝ, IsRegularBarrier E ft c ∧ (∀ k, c k 0 = b k) ∧
+        ∀ k t, a < c k t) ∧
+      ∃ J' : SmoothAlmostComplexStructure 𝓘(ℝ, E) M, IsSteinStructureOn J' ω X (ft 1) ⊤ ∧
+        ∃ G : Opens M, f ⁻¹' Iic a ⊆ G ∧ ∀ x ∈ G, J'.toEndomorphism x = J.toEndomorphism x := by
+  have hf := hW.isGeneralizedMorse.contMDiff.continuous
+  -- A level `c > l` with `{f ≤ c} ⊆ O`, and a level `l'` above `l` and below `c` and `b 0`.
+  obtain ⟨c, ⟨hlc, -⟩, hcO, -⟩ := exists_mem_Ioo_preimage_Iic_subset hf (lt_add_one l)
+    (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _) O.isOpen hlO
+  obtain ⟨l', hll', hl'⟩ := exists_between (lt_min hlc hlb)
+  have hl'c : l' < c := hl'.trans_le (min_le_left _ _)
+  have hl'b : l' < b 0 := hl'.trans_le (min_le_right _ _)
+  have hcrit' : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio l' := fun x hx ↦
+    (show f x < l from hcrit hx).trans hll'
+  -- The convex reparametrization `κ`, the identity on `(-∞, l']`, blowing up at `c`.
+  obtain ⟨κ, hκ, hκl, -, -, hmono, -, hκt, hκc⟩ := exists_contDiffOn_Iio_tendsto_atTop hl'c
+  have hg := hW.comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit' hκt
+  have hfg := (hW.eqOn_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit').symm
+  obtain ⟨hH, hbar⟩ := hW.isWeinsteinHomotopy_one_sub_mul_add_mul hg hfg hcrit'
+  obtain ⟨U, hU, hUf⟩ := exists_mem_nhdsSet_forall_one_sub_mul_add_mul_eq hf hfg (ha.trans hll')
+  refine ⟨_, hH, funext fun x ↦ by simp, ⟨U, hU, fun t ↦ hUf t⟩, fun t ↦
+    mapsTo_one_sub_mul_add_mul_preimage_Ioi hfg
+      (fun x ↦ hW.lt_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit')
+      (ha.trans hll').le t.property,
+    ⟨fun k _ ↦ b k, hbar b hb hbt hl'b, fun _ ↦ rfl, fun k _ ↦
+      (ha.trans hll').trans (hl'b.trans_le (hb.monotone k.zero_le))⟩, _, ?_,
+    hf.sublevelOpens l', fun x (hx : f x ≤ a) ↦ (Continuous.mem_sublevelOpens _).2
+      (hx.trans_lt (ha.trans hll')), fun x hx ↦
+      hW.localPullback_sublevelTimeChangeDiffeomorph_symm_toEndomorphism_of_le hκ hκl hmono hκc
+        hcrit' J ((Continuous.mem_sublevelOpens _).1 hx).le⟩
+  -- At time `1` the function is the end function, which is Stein on `⊤` for the pulled-back
+  -- almost complex structure.
+  simp only [Set.Icc.coe_one, sub_self, zero_mul, one_mul, zero_add]
+  exact hW.isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit'
+    hS fun x (hx : f x < c) ↦ hcO hx.le
 
 end Stein
 
