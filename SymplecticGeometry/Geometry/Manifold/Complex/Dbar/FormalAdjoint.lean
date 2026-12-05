@@ -5,17 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
+public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
-import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
@@ -68,6 +67,16 @@ with them near the support of `f` (the library's
 `IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`, a product with a cut-off) changes
 neither side, and the identity follows on `Ω` from the global one.
 
+Since the fields `A` and `B` are real-linear in `f` pointwise, multiplying `f` by a real function
+`h` multiplies them by `h`, and the product rule `div (h X) = h div X + dh(X)` for the divergence
+(`TauCeti.Manifold.divergence_smul_function`) gives the Leibniz rule
+`ϑ_ψ (h f) = h ϑ_ψ f - ⟪∂̄h, f⟫`, the last term being `dh(A) - i dh(B)`. By Cauchy–Schwarz for
+the Hermitian Gram product, the error term is at most `|∂̄h| |f|` pointwise. As the metric need
+not be `J`-invariant, `|∂̄h|` is not bounded by a fixed multiple of `|dh|` in general, so the
+bound is stated with `|∂̄h|`. Changing the weight `ψ` to `ψ - s` adds `-(ds(A) - i ds(B))` to
+`ϑ_ψ f`; with `∂̄ e^s = e^s ∂̄s` the Leibniz rule turns this into the weight shift
+`ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)` (Hörmander, §4.1 and §5.2).
+
 ## Main definitions
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarAdjointFieldRe`,
@@ -96,11 +105,24 @@ neither side, and the identity follows on `Ω` from the global one.
 * `setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`, in the namespace
   `TauCeti.SmoothAlmostComplexStructure`: the identity on an open set `Ω`, for a weight `ψ` and a
   function `u` smooth only on `Ω`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_eq_conj`:
+  `⟪∂̄u, f⟫ = conj (du(A) + i du(B))` pointwise, for the fields `A` and `B` of `f`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_of_val_eq_smul`: the Leibniz rule
+  `ϑ_ψ (h f) = h ϑ_ψ f - ⟪∂̄h, f⟫` for `h` differentiable on an open set containing the support
+  of `f`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_dbarFormalAdjointFun_sub_mul_le`: its error term is
+  at most `|∂̄h| |f|`.
+* `TauCeti.SmoothAlmostComplexStructure.complexAlternatingFormInner_dbarFunction_ofReal`:
+  `⟪∂̄h, f⟫ = dh(A) - i dh(B)` pointwise, for a real function `h`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_weight_apply`: changing the
+  weight `ψ` to `ψ - s` subtracts `ds(A) - i ds(B)` from `ϑ_ψ f`.
+* `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_sub_of_val_eq_exp_smul`: the weight
+  shift `ϑ_{ψ - s} f = e^{-s} ϑ_ψ (e^s f)`.
 
 ## References
 
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, §4.1.
+  North-Holland, 1990, §4.1 and §5.2.
 -/
 
 public section
@@ -377,11 +399,155 @@ theorem contMDiff_dbarFormalAdjointFun [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω
   rw [← J.dbarFormalAdjointFun_congr hψψ', ← hΨ, ← coe_dbarFormalAdjoint]
   exact (J.dbarFormalAdjoint Ψ f).contMDiff
 
-variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
+/-- The Hermitian pairing of `∂̄u` with a smooth complex `1`-form `f` at `x` is
+`conj (du(A) + i du(B))`, for the fields `A = J.dbarAdjointFieldRe f` and
+`B = J.dbarAdjointFieldIm f`. -/
+theorem complexAlternatingFormInner_dbarFunction_eq_conj (u : M → ℂ)
+    (f : SmoothForm I M ℂ 1) (x : M) :
+    complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction u x)) (f.val x) =
+      conj (mvfderiv I u x (J.dbarAdjointFieldRe f x) +
+        Complex.I * mvfderiv I u x (J.dbarAdjointFieldIm f x)) := by
+  rw [complexAlternatingFormInner_dbarFunction, dbarAdjointFieldRe_apply,
+    dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply]
+
+/-- If `g = c f` at `x` for a real number `c`, then `A` of `g` is `c` times `A` of `f` at
+`x`. -/
+theorem dbarAdjointFieldRe_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M ℂ 1}
+    {x : M} (hg : g.val x = c • f.val x) :
+    J.dbarAdjointFieldRe g x = c • J.dbarAdjointFieldRe f x := by
+  rw [dbarAdjointFieldRe_apply, dbarAdjointFieldRe_apply, SmoothForm.sharp_mapCoeff_apply,
+    SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
+    SmoothForm.sharp_mapCoeff_apply, hg]
+  simp [smul_comm c]
+
+/-- If `g = c f` at `x` for a real number `c`, then `B` of `g` is `c` times `B` of `f` at
+`x`. -/
+theorem dbarAdjointFieldIm_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M ℂ 1}
+    {x : M} (hg : g.val x = c • f.val x) :
+    J.dbarAdjointFieldIm g x = c • J.dbarAdjointFieldIm f x := by
+  rw [dbarAdjointFieldIm_apply, dbarAdjointFieldIm_apply, SmoothForm.sharp_mapCoeff_apply,
+    SmoothForm.sharp_mapCoeff_apply, SmoothForm.sharp_mapCoeff_apply,
+    SmoothForm.sharp_mapCoeff_apply, hg]
+  simp [smul_comm c, smul_sub]
+
+/-- For a real function `h` differentiable at `x`, the Hermitian pairing of `∂̄h` with a smooth
+complex `1`-form `f` at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
+`B = J.dbarAdjointFieldIm f`. -/
+theorem complexAlternatingFormInner_dbarFunction_ofReal {h : M → ℝ} {x : M}
+    (hh : MDifferentiableAt I 𝓘(ℝ) h x) (f : SmoothForm I M ℂ 1) :
+    complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction (fun y ↦ (h y : ℂ)) x)) (f.val x) =
+      (mvfderiv I h x (J.dbarAdjointFieldRe f x) : ℂ) -
+        Complex.I * mvfderiv I h x (J.dbarAdjointFieldIm f x) := by
+  rw [complexAlternatingFormInner_dbarFunction_eq_conj,
+    show (fun y ↦ (h y : ℂ)) = ofRealCLM ∘ h from funext fun y ↦ (ofRealCLM_apply (h y)).symm,
+    ofRealCLM.mvfderiv_comp_apply hh, ofRealCLM.mvfderiv_comp_apply hh]
+  simp only [ofRealCLM_apply, map_add, map_mul, conj_ofReal, conj_I]
+  ring
+
+/-- **The Leibniz rule for the weighted formal adjoint of `∂̄`.** Let `Ω` be open, `h : M → ℝ`
+differentiable on `Ω`, and `f`, `g` smooth complex `1`-forms with `g = h f`, the support of `f`
+lying in `Ω`. Then for any weight `ψ`, `ϑ_ψ g = h ϑ_ψ f - ⟪∂̄h, f⟫` at every point, where `∂̄h` is
+that of `h` read as a complex function and the pairing is the Hermitian one. -/
+theorem dbarFormalAdjointFun_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ : IsOpen Ω)
+    {h : M → ℝ} (hh : MDifferentiableOn I 𝓘(ℝ) h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) :
+    J.dbarFormalAdjointFun ψ g x = h x * J.dbarFormalAdjointFun ψ f x -
+      complexAlternatingFormInner (TangentSpace I x) 1
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+          (J.dbarFunction (fun y ↦ (h y : ℂ)) x)) (f.val x) := by
+  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  · have hhx : MDifferentiableAt I 𝓘(ℝ) h x := hh.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
+    have hA : (⇑(J.dbarAdjointFieldRe g) : (y : M) → TangentSpace I y) =
+        h • ⇑(J.dbarAdjointFieldRe f) :=
+      funext fun y ↦ J.dbarAdjointFieldRe_apply_of_val_eq_smul (hg y)
+    have hB : (⇑(J.dbarAdjointFieldIm g) : (y : M) → TangentSpace I y) =
+        h • ⇑(J.dbarAdjointFieldIm f) :=
+      funext fun y ↦ J.dbarAdjointFieldIm_apply_of_val_eq_smul (hg y)
+    rw [J.complexAlternatingFormInner_dbarFunction_ofReal hhx f, dbarFormalAdjointFun_def,
+      dbarFormalAdjointFun_def, hA, hB,
+      divergence_smul_function I h _ x hhx
+        ((J.dbarAdjointFieldRe f).contMDiff.mdifferentiableAt (by simp)),
+      divergence_smul_function I h _ x hhx
+        ((J.dbarAdjointFieldIm f).contMDiff.mdifferentiableAt (by simp))]
+    simp only [Pi.smul_apply', map_smul, smul_eq_mul]
+    push_cast
+    ring
+  · have hf0 : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
+    have hgf : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) g.val ⊆
+        tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val := by
+      rw [show g.val = fun x ↦ h x • f.val x from funext hg]
+      exact tsupport_smul_subset_right (X := M) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (fun x ↦ h x) f.val
+    rw [J.dbarFormalAdjointFun_eq_zero ψ fun h ↦ hx (hgf h), J.dbarFormalAdjointFun_eq_zero ψ hx,
+      hf0, map_zero, mul_zero, sub_zero]
+
+/-- Changing the weight `ψ` to `ψ - s`, for `ψ` and `s` differentiable at `x`, subtracts
+`ds(A) - i ds(B)` from `ϑ_ψ f` at `x`, for the fields `A = J.dbarAdjointFieldRe f` and
+`B = J.dbarAdjointFieldIm f`. -/
+theorem dbarFormalAdjointFun_sub_weight_apply {ψ s : M → ℝ} {x : M}
+    (hψ : MDifferentiableAt I 𝓘(ℝ) ψ x) (hs : MDifferentiableAt I 𝓘(ℝ) s x)
+    (f : SmoothForm I M ℂ 1) :
+    J.dbarFormalAdjointFun (ψ - s) f x = J.dbarFormalAdjointFun ψ f x -
+      ((mvfderiv I s x (J.dbarAdjointFieldRe f x) : ℂ) -
+        Complex.I * mvfderiv I s x (J.dbarAdjointFieldIm f x)) := by
+  rw [dbarFormalAdjointFun_def, dbarFormalAdjointFun_def, mvfderiv_sub hψ hs]
+  simp only [sub_apply]
+  push_cast
+  ring
+
+/-- **The weight shift for the weighted formal adjoint of `∂̄`.** Let `Ω` be open, `ψ` and
+`s : M → ℝ` differentiable on `Ω`, and `f`, `g` smooth complex `1`-forms with `g = e^s f`, the
+support of `f` lying in `Ω`. Then `ϑ_{ψ - s} f = e^{-s} ϑ_ψ g` at every point. -/
+theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen Ω) {ψ s : M → ℝ}
+    (hψ : MDifferentiableOn I 𝓘(ℝ) ψ Ω) (hs : MDifferentiableOn I 𝓘(ℝ) s Ω)
+    {f g : SmoothForm I M ℂ 1} (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = Real.exp (s x) • f.val x) (x : M) :
+    J.dbarFormalAdjointFun (ψ - s) f x = Real.exp (-s x) * J.dbarFormalAdjointFun ψ g x := by
+  have he : MDifferentiableOn I 𝓘(ℝ) (fun y ↦ Real.exp (s y)) Ω := fun y hy ↦
+    Real.differentiable_exp.differentiableAt.comp_mdifferentiableWithinAt (hs y hy)
+  rw [J.dbarFormalAdjointFun_of_val_eq_smul ψ hΩ he hfΩ hg x]
+  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  · have hsx : MDifferentiableAt I 𝓘(ℝ) s x := hs.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
+    have hψx : MDifferentiableAt I 𝓘(ℝ) ψ x := hψ.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
+    have hex : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ Real.exp (s y)) x :=
+      he.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
+    rw [J.dbarFormalAdjointFun_sub_weight_apply hψx hsx f,
+      J.complexAlternatingFormInner_dbarFunction_ofReal hex f, mvfderiv_exp hsx]
+    have h1 : (Real.exp (-s x) : ℂ) * Real.exp (s x) = 1 := by
+      rw [← ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, ofReal_one]
+    simp only [smul_apply, smul_eq_mul]
+    push_cast at h1 ⊢
+    linear_combination (-(J.dbarFormalAdjointFun ψ f x -
+      ((mvfderiv I s x (J.dbarAdjointFieldRe f x) : ℂ) -
+        Complex.I * mvfderiv I s x (J.dbarAdjointFieldIm f x)))) * h1
+  · have hf0 : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
+    rw [J.dbarFormalAdjointFun_eq_zero _ hx, J.dbarFormalAdjointFun_eq_zero _ hx, hf0, map_zero]
+    simp
 
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
     (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+
+/-- The error term of the Leibniz rule
+`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_of_val_eq_smul` is bounded pointwise:
+for `g = h f`, `|ϑ_ψ g - h ϑ_ψ f| ≤ |∂̄h| |f|`, with the Hermitian Gram norms of forms. -/
+theorem norm_dbarFormalAdjointFun_sub_mul_le (ψ : M → ℝ) {Ω : Set M} (hΩ : IsOpen Ω)
+    {h : M → ℝ} (hh : MDifferentiableOn I 𝓘(ℝ) h Ω) {f g : SmoothForm I M ℂ 1}
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
+    (hg : ∀ x, g.val x = h x • f.val x) (x : M) :
+    ‖J.dbarFormalAdjointFun ψ g x - h x * J.dbarFormalAdjointFun ψ f x‖ ≤
+      ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
+          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
+            (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ *
+        ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x (f.val x)‖ := by
+  rw [J.dbarFormalAdjointFun_of_val_eq_smul ψ hΩ hh hfΩ hg x, sub_sub_cancel_left, norm_neg]
+  exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
+
+variable [I.Boundaryless] [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
 
 /-- **The weighted formal adjoint of `∂̄`.** On a manifold without boundary with a smooth almost
 complex structure `J` and a smooth Riemannian metric with volume `dV`, for a smooth weight `ψ`, a

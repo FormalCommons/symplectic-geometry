@@ -64,6 +64,8 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.inner_toWithHermitianGram`: the inner product of the copy
   is the Hermitian Gram product.
   `SymplecticGeometry.WithHermitianGram.inner_eq` says the same for elements of the copy.
+* `SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le`: the Hermitian Gram
+  product is bounded by the product of the norms of the copy.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_sq`: the squared norm is that of
   the real part plus that of the imaginary part.
   `SymplecticGeometry.WithHermitianGram.norm_sq_eq` says the same for elements of the copy.
@@ -300,6 +302,14 @@ theorem inner_toWithHermitianGram (x : M) (ω η : TangentSpace I x [⋀^Fin k]�
     ⟪toWithHermitianGram I M k x ω, toWithHermitianGram I M k x η⟫_ℂ =
       TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η :=
   innerProductCore_inner x ω η
+
+/-- **Cauchy–Schwarz for the Hermitian Gram product**: `|⟪ω, η⟫| ≤ |ω| |η|`, with the norms of
+the copy. -/
+theorem norm_complexAlternatingFormInner_le (x : M) (ω η : TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ) :
+    ‖TauCeti.complexAlternatingFormInner (TangentSpace I x) k ω η‖ ≤
+      ‖toWithHermitianGram I M k x ω‖ * ‖toWithHermitianGram I M k x η‖ := by
+  rw [← inner_toWithHermitianGram]
+  exact norm_inner_le_norm _ _
 
 /-- The inner product of two elements of the copy is their Hermitian Gram product. -/
 theorem inner_eq (x : M) (u v : WithHermitianGram I M k x) :
