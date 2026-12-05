@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
-public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.SlowDescent
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange

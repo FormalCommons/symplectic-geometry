@@ -5,16 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Flow.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Interior
-public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 
 /-!

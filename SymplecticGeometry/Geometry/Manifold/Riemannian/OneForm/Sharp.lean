@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Flat
 public import TauCeti.Geometry.Manifold.Riemannian.OneForm.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
-public import TauCeti.Analysis.Normed.Module.Alternating.Curry
 
 /-!
 # The smooth vector field metrically dual to a smooth one-form

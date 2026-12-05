@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Maps.Proper.Basic
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
-public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
-public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-public import TauCeti.Geometry.Manifold.RegularValue
-import Mathlib.Topology.Order.Compact
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 import SymplecticGeometry.Geometry.Manifold.VectorField.VerticalFamily
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow

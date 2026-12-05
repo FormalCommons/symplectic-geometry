@@ -5,16 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Geometry.Manifold.BumpFunction
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
-import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
-import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
 /-!
 # A unitary frame of `(0,1)`-forms on the source of a holomorphic chart

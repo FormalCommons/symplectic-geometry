@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Analysis.Complex.Pi
 import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation

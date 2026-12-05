@@ -5,24 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Topology.ContinuousOn.CompactDomination
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Analysis.Calculus.Deriv.EventuallyConst
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.Maps.Proper

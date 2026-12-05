@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Manifold.VectorField.Derivation
 import SymplecticGeometry.Geometry.Manifold.VectorField.ComplexDerivation
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
-import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Integration by parts along a compactly supported vector field
