@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
+import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
@@ -36,6 +38,11 @@ When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`,
   only vector with this property.
 * `TauCeti.SmoothForm.interior_liouvilleField_apply`: `ι_X dα = α` at such a point.
 * `TauCeti.SmoothForm.contMDiffAt_liouvilleField`: the field is smooth at such a point.
+* `SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`: for a smooth family `α` of
+  one-forms over a manifold `N`, the map `(t, x) ↦ (α t).liouvilleField x` is smooth at each
+  point where the flat map of `d (α t)` at `x` is invertible, since it is the Moser field, with
+  cut-off `1`, of the forms on `N × M` whose slices are `d (α t)` and `-α t`
+  (`SymplecticGeometry.contMDiffAt_moserField`).
 * `TauCeti.SmoothForm.liouvilleField_eq_interiorEquiv_symm`,
   `TauCeti.SmoothForm.interior_liouvilleField`, `TauCeti.SmoothForm.contMDiff_liouvilleField`
   and `TauCeti.SmoothForm.isLiouvilleVectorField_liouvilleField`: for `dα` nondegenerate, the
@@ -155,5 +162,36 @@ theorem isLiouvilleVectorField_liouvilleField
   rw [← mextDerivₗ_apply, interior_liouvilleField hα]
 
 end TauCeti.SmoothForm
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E H M EN HN N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold J ∞ N]
+
+/-- **Joint smoothness of the Liouville fields of a smooth family.** For a smooth family `α` of
+one-forms on `M` over `N`, the map `(t, x) ↦ (α t).liouvilleField x`, into the tangent bundle,
+is smooth at each point `(t, x)` of `N × M` where the flat map of `d (α t)` at `x` is
+invertible. -/
+theorem IsSmoothFamily.contMDiffAt_liouvilleField {α : N → SmoothForm I M ℝ 1}
+    (hα : IsSmoothFamily J α) {p : N × M}
+    (hp : (SmoothTwoForm.flat (mextDerivₗ I 1 (α p.1)) p.2).IsInvertible) :
+    ContMDiffAt (J.prod I) I.tangent ∞
+      (fun q : N × M ↦ (⟨q.2, (α q.1).liouvilleField q.2⟩ : TangentBundle I M)) p := by
+  obtain ⟨β, hβ⟩ := isSmoothFamily_def.1 hα
+  obtain ⟨σ, hσ⟩ := isSmoothFamily_def.1 hα.mextDeriv
+  -- The field is the Moser field, with no cut-off, of the forms on `N × M` whose slices are
+  -- the exterior derivatives of the forms of the family and the negatives of these forms.
+  have h (q : N × M) : (α q.1).liouvilleField q.2 = moserField σ (-β) 1 q.1 q.2 := by
+    rw [SmoothForm.liouvilleField_def, moserField_def, hσ]
+    simp only [Pi.one_apply, map_neg, hβ, ContMDiffSection.coe_neg, Pi.neg_apply, neg_neg,
+      one_smul]
+  simp_rw [h]
+  exact contMDiffAt_moserField σ (-β) contMDiffAt_const fun _ ↦ by rwa [hσ]
+
+end SymplecticGeometry
 
 end

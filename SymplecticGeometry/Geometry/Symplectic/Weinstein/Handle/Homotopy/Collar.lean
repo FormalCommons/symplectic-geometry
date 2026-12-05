@@ -35,8 +35,9 @@ For a cut-off equal to `1` below a level `c'` and to `0` above a level `c''` of 
 `λ t` on `{f ≤ c'}` and `exp (C t) • λ 0` on `{f ≥ c''}`; on the collar
 `{c' ≤ f ≤ c''}` it interpolates between the two. This file gives its values, its exterior
 derivative and its smoothness in `t`. It defines the Liouville field of that derivative, the
-field dual to the form under it, and shows the derivative nondegenerate at each point where
-`Ω ρ` is and a scalar factor does not vanish. It bounds `C` on a compact collar; the
+field dual to the form under it, smooth in `(t, x)` where that derivative is nondegenerate, and
+shows the derivative nondegenerate at each point where `Ω ρ` is and a scalar factor does not
+vanish. It bounds `C` on a compact collar; the
 proof that the path is a Weinstein homotopy is built on these.
 
 ## Main definitions
@@ -101,6 +102,10 @@ proof that the path is a Weinstein homotopy is built on these.
 * `SymplecticGeometry.isSmoothFamily_collarForm` and
   `SymplecticGeometry.isSmoothFamily_mextDeriv_collarForm`: the forms and their exterior
   derivatives are smooth families in `t`.
+* `SymplecticGeometry.contMDiffAt_collarField`: the field is jointly smooth in `(t, x)` at each
+  point where the flat map of the exterior derivative is invertible, as it is the Liouville field
+  of the interpolated form, a smooth family
+  (`SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`).
 * `SymplecticGeometry.exists_forall_abs_mvfderiv_le_mul`: the constant `C`. Let `Y s` and `Z s`
   be the Moser fields of `dΛ` with `-Λ` and `-Λ.timeDeriv` (cut-off `1`), so that
   `ι_{Y s} Ω s = λ s` and `ι_{Z s} Ω s = μ s` where `Ω s` is nondegenerate. For a proper `f`
@@ -381,6 +386,17 @@ theorem collarField_eq_iff {x : M}
       (collarForm Λ f χ C t).val x ![w] := by
   rw [collarField_def, SmoothForm.liouvilleField_eq_iff hx]
   simp only [SmoothBundleForm.eval₂_apply]
+
+/-- **Joint smoothness of the Liouville field of the interpolated form.** The map
+`(t, x) ↦ SymplecticGeometry.collarField Λ f χ C t x`, into the tangent bundle, is smooth at
+each point `(t, x)` of `ℝ × M` where the flat map of the exterior derivative of
+`SymplecticGeometry.collarForm Λ f χ C t` at `x` is invertible. -/
+theorem contMDiffAt_collarField [FiniteDimensional ℝ E] {p : ℝ × M}
+    (hp : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C p.1)) p.2).IsInvertible) :
+    ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent ∞
+      (fun q : ℝ × M ↦ (⟨q.2, collarField Λ f χ C q.1 q.2⟩ : TangentBundle I M)) p := by
+  simp_rw [collarField_def]
+  exact (isSmoothFamily_collarForm Λ f χ C).contMDiffAt_liouvilleField hp
 
 /-- Write `λ s` and `μ s` for the slices of `Λ` and of its time derivative at `s`, and `Y s`,
 `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and cut-off `1`.

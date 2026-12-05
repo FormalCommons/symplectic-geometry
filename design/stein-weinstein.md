@@ -16862,13 +16862,14 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
      and `b y = μ ρ (Y ρ)` since `λ ρ (Y ρ) = Ω ρ (Y ρ, Y ρ) = 0`, gives
      `collarField_eq`: the field is
      `Y ρ + (1 + a w)⁻¹ • (τ μ ρ (Y ρ) • H - τ df (Y ρ) • (Z ρ - C • Y ρ))`
-     on `U`, and `X` off `{f < c''}`. This gives its joint smoothness in
-     `(t, x)`: `Y`, `Z` and `H` are `moserField`s of `mextDerivₗ _ 1 Λ`
-     (with `-Λ`, `-Λ.timeDeriv` and the pullback of `-df` along
-     `Prod.snd`), jointly smooth by `contMDiffAt_moserField`, composed
-     with `(t, x) ↦ (ρ, x)`. It is a Liouville field of the form by Tau
-     Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`, since it
-     is dual to the primitive (`collarField_def`, step 3).
+     on `U`, and `X` off `{f < c''}`. Its joint smoothness in `(t, x)`,
+     `contMDiffAt_collarField`, holds where the derivative is
+     nondegenerate: the forms are a smooth family (step 6), so it follows
+     from `IsSmoothFamily.contMDiffAt_liouvilleField`, the joint
+     smoothness of the Liouville fields of any smooth family of one-forms,
+     which `contMDiffAt_moserField` gives. It is a Liouville field of the
+     form by Tau Ceti's `isLiouvilleVectorField_mextDeriv_of_interior_eq`,
+     since it is dual to the primitive (`collarField_def`, step 3).
   5. *Gradient-like.* By the companion,
      `df (collarField t) = (1 + a w)⁻¹ df (Y ρ)`, which is positive on
      the collar. `isGradientLike_of_forall_isGradientLikeAt`: on the open
