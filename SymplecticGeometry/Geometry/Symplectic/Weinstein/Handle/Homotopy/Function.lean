@@ -252,8 +252,8 @@ theorem exists_isWeinsteinHomotopy_add_const_eq_nhds [T2Space M]
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
     (F := E) (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E))
-    (n := (⊤ : ℕ∞)) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    (I := 𝓘(ℝ, E)) (M := M)
   -- An open `W₀ ∋ p` inside `U`, with no critical point of `f` but `p`, on which `f` stays
   -- within `ε / 2` of `f p`.
   have hfp : f p ∈ Ioo (f p - ε / 2) (f p + ε / 2) := by constructor <;> linarith
@@ -403,8 +403,8 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
     (F := E) (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E))
-    (n := (⊤ : ℕ∞)) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    (I := 𝓘(ℝ, E)) (M := M)
   -- Near `K`, `X` stays gradient-like for small perturbations of convex combinations of `f`, `f'`.
   obtain ⟨V, hV, hKV, δ, hδ, hgl⟩ := exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le
     g hK hO (fun x _ ↦ hW.isGradientLike.isGradientLikeAt x) hf'X

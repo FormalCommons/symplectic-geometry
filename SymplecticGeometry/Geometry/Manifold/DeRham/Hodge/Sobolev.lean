@@ -26,6 +26,7 @@ import TauCeti.Analysis.Sobolev.BesselPotential.Rellich.Basic
 import TauCeti.MeasureTheory.Function.Lp.FiniteDimensional
 import TauCeti.MeasureTheory.Measure.Haar.Unique
 import SymplecticGeometry.Analysis.Distribution.LinearEquiv
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The Hodge `H¹` space of differential forms
@@ -364,10 +365,8 @@ theorem abs_inner_friedrichsInclusion_ofSmooth_hodgeLaplacian_le (u : H1Form o h
 
 section DegreeZero
 
-/-- Tau Ceti's Riemannian volume measure and Sobolev space `H¹(M)` ask for a continuous metric. -/
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+-- Tau Ceti's Riemannian volume measure and Sobolev space `H¹(M)` ask for a continuous metric.
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable [I.Boundaryless] [MeasurableSpace M] [BorelSpace M] {hl : 0 + l = m}
 

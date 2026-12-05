@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Manifold.VectorField.Derivation
 import SymplecticGeometry.Geometry.Manifold.VectorField.ComplexDerivation
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Integration by parts along a compactly supported vector field
@@ -90,9 +91,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
   [MeasurableSpace M] [BorelSpace M]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 omit [I.Boundaryless] [T2Space M] in
 /-- For a complex-valued smooth function `u`, a real smooth function `g` and a compactly
