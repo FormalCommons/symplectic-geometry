@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.MeasureTheory.Function.L2Space
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
-import TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
@@ -130,11 +129,8 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
     hψ₁.aemeasurable hΩ.measurableSet
   have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ₂.aemeasurable hΩ.measurableSet
-  obtain ⟨C, hC⟩ := hg.continuous.bounded_above_of_compact_support hgc
   have hgm : MemLp g 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
-    memLp_of_norm_le_of_measure_support_ne_top hg.continuous.aestronglyMeasurable
-      (ae_of_all _ hC) (weightedRestrict_lt_top_of_isCompact hΩ hψ₁ hgc hgΩ).ne
-      (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) 2
+    memLp_weightedRestrict_of_hasCompactSupport hΩ hψ₁ hg.continuous hgc hgΩ
   have hgμ := (weightedRestrict_lt_top_of_isCompact (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ hψ₂
     hgc hgΩ).ne
   have hgraph := mem_graph_weakDbar_ofSmoothForm_delBar hΩ hψ₁m hψ₂m hgm.coeFn_toLp hgc hg hgμ
@@ -154,15 +150,8 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
     ring
   · refine integral_congr_ae ?_
     filter_upwards [(ae_weightedRestrict_iff hψ₂m).1
-      (ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
-        (J := .ofComplexManifold E M) hgc hg hgμ)] with x hx
-    have hw : (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-        (ComplexL2Form.ofSmoothForm _ hgc hgμ (fun _ ↦
-          SmoothAlmostComplexStructure.delBar_ofFunction_eq_zero_of_notMem_tsupport
-            (SmoothAlmostComplexStructure.ofComplexManifold E M) ⟨g, hg⟩) x) =
-        ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction g x) :=
-      ContinuousAlternatingMap.ext_fin_one fun v ↦ by simpa using hx v
+      (ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton
+        (J := .ofComplexManifold E M) hgc hg hgμ)] with x hw
     rw [real_smul, mul_comm, ← hw, ← WithHermitianGram.inner_toWithHermitianGram,
       ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
 
