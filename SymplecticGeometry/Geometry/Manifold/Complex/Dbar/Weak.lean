@@ -164,6 +164,7 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 * `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
   `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of `Ω` have
   finite weighted measure, so continuous functions with compact support in `Ω` are in `Lᵖ`.
+  The second adapts the proof of Mathlib's `Continuous.memLp_of_hasCompactSupport`.
 * `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
   `μ Ω` is finite and the weight is bounded below on `Ω`.
 * `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
