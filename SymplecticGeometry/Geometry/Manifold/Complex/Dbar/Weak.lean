@@ -435,8 +435,8 @@ theorem coeFn_ofSmoothForm_delBar_ofFunction {g : M → ℂ} (hgc : HasCompactSu
   exact congrArg (fun f ↦ J.dbarFunction f x v) (TauCeti.SmoothForm.ofFunction_apply_zero _)
 
 /-- For a smooth function `g` with compact support of finite measure, the class `ofSmoothForm` of
-`∂̄g` is represented by the `1`-form `∂̄g`: at almost every point `x`, its value is the alternating
-map of one vector `v ↦ J.dbarFunction g x v`. -/
+`∂̄g` is represented by the `1`-form `∂̄g`: at almost every point `x`, its value is
+`J.dbarRoughForm g x`, the alternating map of one vector `v ↦ J.dbarFunction g x (v 0)`. -/
 theorem coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm {g : M → ℂ}
     (hgc : HasCompactSupport g) (hg : ContMDiff I 𝓘(ℝ, ℂ) ∞ g) (hgμ : μ (tsupport g) ≠ ⊤) :
     ∀ᵐ x ∂μ, (WithHermitianGram.toWithHermitianGram I M (0 + 1) x).symm
