@@ -9,7 +9,6 @@ public import Mathlib.Geometry.Manifold.BumpFunction
 public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.ConjCoordForm
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexFormMetric
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
