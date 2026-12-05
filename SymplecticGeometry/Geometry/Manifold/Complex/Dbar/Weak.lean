@@ -13,7 +13,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
@@ -109,11 +109,11 @@ linear maps between these spaces, for an open set `Ω` and weights `ψ₁`, `ψ�
   Ceti's `TauCeti.ae_riemannianVolume` and `TauCeti.Manifold.ae_iff_of_isAddHaarMeasure`).
 * `SymplecticGeometry.hasWeakDbarOn_dbarFunction`: a function that is `C¹` on `Ω` satisfies the
   weak equation with its classical `∂̄` (Tau Ceti's
-  `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), as a `1`-form. In a chart, the pullback
-  of the classical `∂̄` is the conjugate Wirtinger derivative of the reading, since the inverse
-  chart is holomorphic
-  (`TauCeti.SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply`), and the weak
-  equation is integration by parts
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), as a `1`-form
+  (`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`). In a chart, the pullback of this
+  `1`-form is the conjugate Wirtinger derivative of the reading, since the inverse chart is
+  holomorphic (`mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply`, in the same
+  namespace), and the weak equation is integration by parts
   (`TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`).
 * `SymplecticGeometry.weakDbarOne_weakDbar`: the range of `weakDbar` lies in the kernel of
   `weakDbarOne`. Tested against `θ`, the equation for `∂̄f = 0` is the equation for `∂̄u = f`
@@ -995,9 +995,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 assumed about `u` off `Ω`, nor about its integrability on `Ω`. -/
 theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
     (hu : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) 1 u Ω) :
-    HasWeakDbarOn Ω u fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-      (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u p) := by
+    HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u) := by
   intro x v
   set φ := extChartAt 𝓘(ℝ, E) x
   set D := φ.target ∩ φ.symm ⁻¹' Ω
@@ -1008,16 +1006,10 @@ theorem hasWeakDbarOn_dbarFunction (hΩ : IsOpen Ω) {u : M → ℂ}
     hr.contDiffAt (hD.mem_nhds hy)
   -- On the chart image of `Ω`, the pullback of `∂̄u` is the `∂̄` of the reading.
   have hpull : EqOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
-      (fun p ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) p) ℂ (0 : Fin 1)
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction u p)) y ![v])
-      (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D := fun y hy ↦ by
-    -- The inverse chart is holomorphic: `φ` is also the extended chart at `x` of the complex
-    -- manifold.
-    have hφ : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) φ.symm y :=
-      mdifferentiableAt_extChartAt_symm hy.1
-    rw [modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
-    exact SmoothAlmostComplexStructure.mpullback_ofSubsingleton_dbarFunction_apply hφ
-      ((hu.contMDiffAt (hΩ.mem_nhds hy.2)).mdifferentiableAt one_ne_zero) v
+      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm u) y ![v])
+      (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D := fun y hy ↦
+    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply
+      x hy.1 u v
   have hcont : ContinuousOn (fun y ↦ conjWirtingerDeriv (u ∘ φ.symm) y v) D :=
     (hr.conjWirtingerDeriv_apply_of_isOpen (m := 0) hD (by simp) v).continuousOn
   refine ⟨hr.continuousOn.locallyIntegrableOn hD.measurableSet,
