@@ -51,7 +51,7 @@ flat estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
   `SymplecticGeometry.norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeDual` of
   `Dbar/CoframeExpansion.lean` holds with `Fⱼ` in place of those readings. The same change of
   weight then compares the two integrals, since `∂̄f` vanishes off the support of `f`
-  (`TauCeti.SmoothAlmostComplexStructure.tsupport_delBar_subset`).
+  (`TauCeti.SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_tsupport`).
 * for `ψ` smooth on `Ω` and `ψ'` equal to `ψ ∘ φ.symm - log κ` on a neighbourhood of
   `φ '' tsupport f`, `∫_Ω |ϑ_ψ f|² e^{-ψ} dμ = ∫ |∑ⱼ δⱼ Fⱼ + ∑ⱼ dⱼ Fⱼ|² e^{-ψ'}`, where
   `δⱼ F = ∂_{X j} F - (∂_{X j} ψ') F` for `X j = SymplecticGeometry.unitaryCoframeDualAt b p j`
@@ -316,10 +316,7 @@ theorem setIntegral_norm_delBar_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCo
   have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
     hfU.trans (unitaryCoframeDomain_inter_subset_extChartAt_source_inter p Ω)
   refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK hψ'
-    (fun y _ hy ↦ by
-      have h0 : (J.delBar f).val y = 0 :=
-        image_eq_zero_of_notMem_tsupport fun h ↦ hy (J.tsupport_delBar_subset f h)
-      simp [h0])
+    (fun y _ hy ↦ by simp [J.delBar_eq_zero_of_notMem_tsupport hy])
     (fun z hz ↦ ?_) fun z hz ↦
       (norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeChartCoeff b p hf
         (image_mono (fun _ hy ↦ (hfU hy).1) hz)).symm
