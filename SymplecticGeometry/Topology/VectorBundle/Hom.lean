@@ -121,7 +121,7 @@ variable {B : Type*} [TopologicalSpace B]
 
 /-- For a continuous Riemannian bundle `E₁` and a bundle `E₂` with continuous fibre norms, the
 operator norm `‖ϕ x‖` of a continuous section `ϕ` of the hom bundle is bounded on a compact
-subset of the base. -/
+subset `K` of the base: there is `C ≥ 0` with `‖ϕ x‖ ≤ C` for every `x ∈ K`. -/
 theorem IsCompact.exists_forall_norm_le_bundle {K : Set B} (hK : IsCompact K)
     {ϕ : ∀ x, E₁ x →L[ℝ] E₂ x}
     (hϕ : Continuous fun x ↦ TotalSpace.mk' (F₁ →L[ℝ] F₂)
