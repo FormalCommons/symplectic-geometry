@@ -14,13 +14,15 @@ import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 
 /-!
-# The weighted formal adjoint identity for a weak `∂̄`, for a form supported in a chart
+# The weighted formal adjoint identity for a weak `∂̄`
 
 Let `M` be a complex manifold with a smooth Riemannian metric and its volume `μ`, `Ω ⊆ M` open,
-`ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact support inside `Ω` and
-the source of a preferred chart `φ = extChartAt 𝓘(ℝ, E) x`. This file shows that the identity
+`ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact support inside `Ω`.
+This file shows that the identity
 
 `∫_Ω ⟪w, f⟫ e^{-ψ} dμ = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dμ`
 
@@ -29,7 +31,9 @@ of
 proved there for `w = ∂̄u` with `u` smooth on `Ω`, holds whenever `∂̄u = w` weakly on `Ω`
 (`SymplecticGeometry.HasWeakDbarOn`), and that both integrands are integrable on `Ω`.
 
-The proof works in the chart. Write `D = φ.target ∩ φ.symm ⁻¹' Ω` and `b = Module.finBasis ℝ E`.
+The proof first treats a form `f` whose support also lies in the source of a preferred chart
+`φ = extChartAt 𝓘(ℝ, E) x`, and works in that chart. Write `D = φ.target ∩ φ.symm ⁻¹' Ω` and
+`b = Module.finBasis ℝ E`.
 
 * The weighted pairing with `f` is a sum `∑ j, ∫_D (φ.symm^* w)(b j) θ_j` against test functions
   `θ_j` with compact support in `D` that do not depend on `w`
@@ -47,10 +51,17 @@ The proof works in the chart. Write `D = φ.target ∩ φ.symm ⁻¹' Ω` and `b
   `Φ = Ψ` almost everywhere on `D` (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), and
   the identity follows for every `u`.
 
+For a general `f`, Tau Ceti's `IsCompact.exists_finite_smooth_sum_eq_one_subordinate` gives
+finitely many smooth functions `χ_k`, each supported in `Ω` and the source of one chart, with
+`∑ k, χ_k = 1` on the support of `f`, so that `f = ∑ k, χ_k f`
+(`TauCeti.RoughForm.eq_sum_fun_smul`). The two integrands are additive in `f`, the right one by
+`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun_add`, so the chart case applied to
+each `χ_k f` gives the claims for `f`.
+
 ## Main results
 
 * `SymplecticGeometry.HasWeakDbarOn.setIntegral_complexAlternatingFormInner_mul_exp`: the weighted
-  formal adjoint identity for a weak `∂̄` and a form supported in a chart.
+  formal adjoint identity for a weak `∂̄` and a form with compact support in `Ω`.
 * `SymplecticGeometry.HasWeakDbarOn.integrableOn_complexAlternatingFormInner_mul_exp` and
   `SymplecticGeometry.HasWeakDbarOn.integrableOn_conj_mul_dbarFormalAdjointFun_mul_exp`: its two
   integrands are integrable on `Ω`.
@@ -248,7 +259,8 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
   simp only [Pi.sub_apply, smul_sub]
   rw [integral_sub hΦi hΨi, ← hD Φ, ← hD Ψ, h3, sub_self]
 
-/-- The two integrability statements and the identity, proved together. -/
+/-- The two integrability statements and the identity, proved together, for a form supported in
+the source of the chart at `x`. -/
 private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
     (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
@@ -286,48 +298,88 @@ private theorem HasWeakDbarOn.formalAdjoint_aux (huw : HasWeakDbarOn Ω u w)
     rw [hE, ← hcovE, ← integral_conj]
     simp only [map_mul, conj_conj, conj_ofReal, mul_assoc]
 
-/-- If `∂̄u = w` weakly on an open set `Ω` of a complex manifold with a smooth Riemannian metric,
-then for a weight `ψ` smooth on `Ω` and a smooth complex `1`-form `f` with compact support inside
-`Ω` and the source of the chart at `x`, the weighted pairing `⟪w, f⟫ e^{-ψ}` is integrable on `Ω`
-for the Riemannian volume. -/
-theorem HasWeakDbarOn.integrableOn_complexAlternatingFormInner_mul_exp
-    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
+/-- The two integrability statements and the identity, for a form with compact support in `Ω`.
+A finite smooth partition of unity on the support of `f` cuts it into pieces supported in charts,
+for which they are `HasWeakDbarOn.formalAdjoint_aux`, and all three are additive in the form. -/
+private theorem HasWeakDbarOn.formalAdjoint_aux_of_tsupport_subset (huw : HasWeakDbarOn Ω u w)
+    (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω)
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
-    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source) :
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
     IntegrableOn (fun y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
-      (f.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) :=
-  (huw.formalAdjoint_aux hΩ hψ x hf hfΩ).1
+        (f.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
+    IntegrableOn (fun y ↦ conj (u y) *
+        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
+        Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
+    ∫ y in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y) *
+        Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
+      ∫ y in Ω, conj (u y) *
+        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
+        Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M := by
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  obtain ⟨n, χ, c, hχ, hsum⟩ := hf.exists_finite_smooth_sum_eq_one_subordinate 𝓘(ℝ, E)
+    (U := fun x : M ↦ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source)
+    (fun x ↦ hΩ.inter (isOpen_extChartAt_source x))
+    fun y hy ↦ mem_iUnion.2 ⟨y, hfΩ hy, mem_extChartAt_source y⟩
+  rw [← f.sum_funSMulₗ_eq_self χ hsum]
+  refine Finset.sum_induction _ (fun g : SmoothForm 𝓘(ℝ, E) M ℂ 1 ↦
+    IntegrableOn (fun y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
+        (g.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) ∧
+    IntegrableOn (fun y ↦ conj (u y) * J.dbarFormalAdjointFun ψ g y * Real.exp (-ψ y)) Ω
+        (riemannianVolume 𝓘(ℝ, E) M) ∧
+    ∫ y in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (g.val y) *
+        Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
+      ∫ y in Ω, conj (u y) * J.dbarFormalAdjointFun ψ g y * Real.exp (-ψ y)
+        ∂riemannianVolume 𝓘(ℝ, E) M) (fun g h ⟨hg₁, hg₂, hg₃⟩ ⟨hh₁, hh₂, hh₃⟩ ↦ ?_) ?_
+    fun k _ ↦ huw.formalAdjoint_aux hΩ hψ (c k) ?_ ?_
+  · simp only [SmoothForm.add_toRoughForm, Pi.add_apply, map_add, add_mul,
+      J.dbarFormalAdjointFun_add, mul_add]
+    exact ⟨hg₁.add hh₁, hg₂.add hh₂, by rw [integral_add hg₁ hh₁, integral_add hg₂ hh₂, hg₃, hh₃]⟩
+  · simp
+  · rw [SmoothForm.coe_funSMulₗ]
+    exact hf.smul_left (f := ⇑(χ k))
+  · rw [SmoothForm.coe_funSMulₗ]
+    exact (tsupport_smul_subset_left (M := ℝ) (α := E [⋀^Fin 1]→L[ℝ] ℂ) (χ k) f.val).trans
+      (hχ k)
 
 /-- If `∂̄u = w` weakly on an open set `Ω` of a complex manifold with a smooth Riemannian metric,
 then for a weight `ψ` smooth on `Ω` and a smooth complex `1`-form `f` with compact support inside
-`Ω` and the source of the chart at `x`, the function `conj u · ϑ_ψ f · e^{-ψ}` is integrable on
-`Ω` for the Riemannian volume. -/
-theorem HasWeakDbarOn.integrableOn_conj_mul_dbarFormalAdjointFun_mul_exp
-    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
+`Ω`, the weighted pairing `⟪w, f⟫ e^{-ψ}` is integrable on `Ω` for the Riemannian volume. -/
+theorem HasWeakDbarOn.integrableOn_complexAlternatingFormInner_mul_exp
+    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω)
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
-    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source) :
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
+    IntegrableOn (fun y ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y)
+      (f.val y) * Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) :=
+  (huw.formalAdjoint_aux_of_tsupport_subset hΩ hψ hf hfΩ).1
+
+/-- If `∂̄u = w` weakly on an open set `Ω` of a complex manifold with a smooth Riemannian metric,
+then for a weight `ψ` smooth on `Ω` and a smooth complex `1`-form `f` with compact support inside
+`Ω`, the function `conj u · ϑ_ψ f · e^{-ψ}` is integrable on `Ω` for the Riemannian volume. -/
+theorem HasWeakDbarOn.integrableOn_conj_mul_dbarFormalAdjointFun_mul_exp
+    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω)
+    (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
     IntegrableOn (fun y ↦ conj (u y) *
       (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
       Real.exp (-ψ y)) Ω (riemannianVolume 𝓘(ℝ, E) M) :=
-  (huw.formalAdjoint_aux hΩ hψ x hf hfΩ).2.1
+  (huw.formalAdjoint_aux_of_tsupport_subset hΩ hψ hf hfΩ).2.1
 
-/-- **The weighted formal adjoint identity for a weak `∂̄`**, for a form supported in a chart. Let
-`M` be a complex manifold with a smooth Riemannian metric and its volume `dV`, `Ω` an open set,
-`ψ` a weight smooth on `Ω`, and `f` a smooth complex `1`-form with compact support inside `Ω` and
-the source of the chart at `x`. If `∂̄u = w` weakly on `Ω`, then
+/-- **The weighted formal adjoint identity for a weak `∂̄`.** Let `M` be a complex manifold with a
+smooth Riemannian metric and its volume `dV`, `Ω` an open set, `ψ` a weight smooth on `Ω`, and
+`f` a smooth complex `1`-form with compact support inside `Ω`. If `∂̄u = w` weakly on `Ω`, then
 `∫_Ω ⟪w, f⟫ e^{-ψ} dV = ∫_Ω conj u · ϑ_ψ f · e^{-ψ} dV`, where `ϑ_ψ f` is the weighted formal
 adjoint `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun` for the complex structure of
 `M`. -/
 theorem HasWeakDbarOn.setIntegral_complexAlternatingFormInner_mul_exp
-    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) (x : M)
+    (huw : HasWeakDbarOn Ω u w) (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω)
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
-    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω ∩ (extChartAt 𝓘(ℝ, E) x).source) :
+    (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
     ∫ y in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y) *
         Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ y in Ω, conj (u y) *
         (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ f y *
         Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M :=
-  (huw.formalAdjoint_aux hΩ hψ x hf hfΩ).2.2
+  (huw.formalAdjoint_aux_of_tsupport_subset hΩ hψ hf hfΩ).2.2
 
 end SymplecticGeometry
 
