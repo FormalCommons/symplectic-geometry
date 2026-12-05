@@ -477,7 +477,7 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
     LinearMap.trace ℂ E (wirtingerDeriv (X j) z) * conj (w z)) * (Real.exp (-Φ z) : ℂ)
   have hCi (j : ι) : Integrable (C j) (Module.finBasis ℝ E).addHaar :=
     integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn hDo hΦ (hX j).continuousOn
-      ((hFh j).1.of_le (by simp)) (hw.of_le (by simp)).contDiffOn (hFh j).2.1 (hFh j).2.2
+      ((hFh j).1.of_le (by simp)) hw.continuous.continuousOn (hFh j).2.1 (hFh j).2.2
   have hRi (j : ι) : Integrable (R j) (Module.finBasis ℝ E).addHaar :=
     integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn hDo hΦ.continuousOn
       (hX j) (hFh j).1.continuousOn (hw.of_le (by simp)).contDiffOn (hFh j).2.1 (hFh j).2.2

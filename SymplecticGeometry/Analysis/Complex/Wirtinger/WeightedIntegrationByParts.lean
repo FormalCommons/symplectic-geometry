@@ -430,12 +430,12 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDif
 omit [FiniteDimensional ℂ V] [μ.IsAddHaarMeasure] in
 /-- The left integrand of
 `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`,
-`δ_X u * conj w * e^{-φ}`, is integrable for a measure finite on compact sets, when `φ`, `u` and
-`w` are `C¹` and `X` continuous on an open set `D` containing the compact support of `u`. -/
+`δ_X u * conj w * e^{-φ}`, is integrable for a measure finite on compact sets, when `φ` and `u`
+are `C¹` and `w` and `X` continuous on an open set `D` containing the compact support of `u`. -/
 theorem integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn [IsFiniteMeasureOnCompacts μ]
     {u w : V → ℂ} {φ : V → ℝ} {X : V → V} {D : Set V} (hD : IsOpen D)
     (hφ : ContDiffOn ℝ 1 φ D) (hX : ContinuousOn X D) (hu : ContDiffOn ℝ 1 u D)
-    (hw : ContDiffOn ℝ 1 w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
+    (hw : ContinuousOn w D) (hcu : HasCompactSupport u) (huD : tsupport u ⊆ D) :
     Integrable (fun z ↦ (wirtingerDeriv u z (X z) -
       wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) * conj (w z) *
         (Real.exp (-φ z) : ℂ)) μ := by
@@ -445,7 +445,7 @@ theorem integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn [IsFiniteMe
   · refine ContinuousOn.mono ?_ huD
     exact (((hu.continuousOn_wirtingerDeriv_apply_of_isOpen hD hX).sub
       (((ofRealCLM.contDiff.comp_contDiffOn hφ).continuousOn_wirtingerDeriv_apply_of_isOpen hD
-        hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw.continuousOn)).mul
+        hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw)).mul
       (continuous_ofReal.comp_continuousOn
         (Real.continuous_exp.comp_continuousOn hφ.continuousOn.neg))
 
@@ -453,7 +453,7 @@ omit [FiniteDimensional ℂ V] [μ.IsAddHaarMeasure] in
 /-- The right integrand of
 `SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`,
 `u * (conj (∂̄_X w) + div X * conj w) * e^{-φ}`, is integrable for a measure finite on compact
-sets, when `φ`, `X` and `w` are `C¹` and `u` continuous on an open set `D` containing the
+sets, when `X` and `w` are `C¹` and `φ` and `u` continuous on an open set `D` containing the
 compact support of `u`. -/
 theorem integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn
     [IsFiniteMeasureOnCompacts μ] {u w : V → ℂ} {φ : V → ℝ} {X : V → V} {D : Set V}
@@ -470,7 +470,6 @@ theorem integrable_mul_conj_conjWirtingerDeriv_add_trace_mul_exp_of_contDiffOn
         ((hX.continuousOn_trace_wirtingerDeriv_of_isOpen hD).mul
           (continuous_conj.comp_continuousOn hw.continuousOn)))).mul
       (continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn hφ.neg))
-
 
 /-- **The weighted pairing of two twisted derivatives along vector fields.** Let `φ` be a real
 `C²` weight, `u` a compactly supported `C¹` function, `w` a `C²` function, `X` a `C¹` and `Y` a
