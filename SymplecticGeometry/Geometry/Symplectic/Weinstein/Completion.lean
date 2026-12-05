@@ -37,7 +37,7 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
 
 ## Implementation notes
 
-The derivative `df(Y)` is continuous (`TauCeti.ContMDiff.contMDiff_mvfderiv_apply`) and positive
+The derivative `df(Y)` is continuous (`ContMDiff.mvfderiv`) and positive
 on the compact boundary, so it is greater than some `a > 0` on the image of `[-2δ, 0] × ∂W`
 under the collar map `Φ`, for a small `δ`: the inclusion of the compact `W` in its completion is
 a closed embedding, and the tube lemma `IsCompact.eventually_forall_of_forall_eventually` applies
@@ -327,8 +327,7 @@ private theorem exists_lt_mvfderiv (hW : IsWeinsteinDomain σ Y f c) :
         (Y (hW.isStrongFilling.collarFlow (s, x))) := by
   set h := hW.isStrongFilling
   have hD : Continuous fun p ↦ mvfderiv (𝓡∂ (n + 1)) f p (Y p) :=
-    (hW.contMDiff.contMDiff_mvfderiv_apply (m := 0) (by simp)).continuous.comp
-      h.isOutwardPointingField.contMDiff.continuous
+    (hW.contMDiff.mvfderiv h.isOutwardPointingField.contMDiff (by simp)).continuous
   -- A positive lower bound on the compact boundary.
   obtain ⟨b, hb, hbx⟩ := isCompact_univ.exists_forall_le'
     (hD.comp continuous_subtypeVal).continuousOn (a := 0) fun x _ ↦ hW.mvfderiv_pos x.val x.property

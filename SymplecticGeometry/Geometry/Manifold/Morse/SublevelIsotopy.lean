@@ -94,10 +94,7 @@ theorem exists_timeDependentVectorField_mvfderiv_timeDependentSuspensionField_eq
     contMDiff_timeDependentSuspensionField (X := fun _ _ ↦ (0 : TangentSpace I _))
       (contMDiff_tangentBundle_mk_zero contMDiff_snd)
   set a : ℝ × M → ℝ := fun p ↦ mvfderiv (𝓘(ℝ).prod I) Φ p (Z₀ p)
-  have h1 : ContMDiff (𝓘(ℝ).prod I).tangent 𝓘(ℝ) ∞
-      (fun p : TangentBundle (𝓘(ℝ).prod I) (ℝ × M) ↦ mvfderiv (𝓘(ℝ).prod I) Φ p.proj p.snd) :=
-    hΦ.contMDiff_mvfderiv_apply (m := ∞) (by simp)
-  have ha : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) ∞ a := h1.comp hZ₀s
+  have ha : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) ∞ a := hΦ.mvfderiv hZ₀s (by simp)
   -- The field `X t = -(∂ₜ Φ) • W t`.
   set X : ℝ → (x : M) → TangentSpace I x := fun t x ↦ -(a (t, x) • W t x) with hX_def
   have hXv (q : ℝ × M) : verticalField 𝓘(ℝ) X q = -(a q • verticalField 𝓘(ℝ) W q) := by
