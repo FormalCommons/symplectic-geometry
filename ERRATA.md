@@ -166,6 +166,9 @@ Each entry has this form:
   and the sentence after Theorem 2 that derives Theorem 1 from it and
   [CieliebakEliashberg2012], for *Stein and Weinstein complements of
   Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+  Below, $V$ and $W$ are Giroux's names for the closed symplectic manifold
+  and the hypersurface, the milestone's $M$ and $Z$; this $W$ is not the
+  Weinstein domain that `design/stein-weinstein.md` calls `W`.
 - **Error:** Section C opens with "Here we derive Theorem 1 from Theorem 2"
   and ends with the proof of Lemma 19. What it proves is Corollary 18: on
   the compact Weinstein domain $(F,\lambda)$ of Theorem 2, a complex
@@ -182,7 +185,8 @@ Each entry has this form:
     $\operatorname{int}F$ for this $J$ has finite Monge–Ampère mass. With
     $\varphi\ge -m$ and $v=A(\varphi+m+1)$, the set $\{\phi<v\}$ is
     relatively compact and contains $\{\phi<A\}$, and the comparison
-    principle of Bedford and Taylor (Acta Math. 149, 1982) gives
+    principle of E. Bedford and B. A. Taylor (*A new capacity for
+    plurisubharmonic functions*, Acta Math. 149, 1982) gives
     $\int_{\{\phi<v\}}(dd^J\phi)^n\ge
     A^n\int_{\{\phi<v\}}(dd^J\varphi)^n$, which grows without bound with
     $A$. Since $\int_{V\setminus W}\omega^n$ is finite, the complex
@@ -192,33 +196,65 @@ Each entry has this form:
   - *The interior of $F$ with the structure of Corollary 18*, or with the
     pulled-back structure of row 20h of `design/stein-weinstein.md`: ruled
     out by the two arguments above.
-  - *The Stein completion $(\hat F,J,\varphi)$ with $\phi=h\circ\varphi$.*
-    The Liouville field of $-d\phi\circ J$ is a positive multiple of that
-    of $-d\varphi\circ J$, so along each of its orbits the form is
-    $h'(\varphi)e^t\alpha$ in the collar coordinate $t$ of the complete
-    field. With $h'$ bounded below the volume is infinite. With $h'\to 0$,
-    strict convexity of $h\circ\varphi$ asks $-h''/h'$ to stay below the
-    inverse of the largest $|\nabla\varphi|^2$ on each level, properness
-    asks $\int h'=\infty$, and the end must match the collar of
-    $\operatorname{int}F$ (next point). Together these point to
-    $\varphi=e^{t+o(1)}$, with $\log\varphi$ asymptotically
-    plurisubharmonic and $d^J\log\varphi$ tending to a contact form: a
-    parabolic end. A translation-invariant end of that kind is integrable
-    only when the Reeb flow of the boundary preserves its CR structure,
-    which the normal circle bundle of a non-Kähler $W$ need not do, and no
-    other construction of such an end was found.
-  - *Matching the end.* Even with a finite-volume end, the Liouville
-    manifold obtained is the interior of a star-shaped domain
-    $\{s<S(x)\}$ in the symplectization of $\partial F$, while
-    $\operatorname{int}F$ is $\{s<\text{const}\}$. Such interiors need not
-    be symplectomorphic for equal volume (open ellipsoids and balls differ
-    in Gromov width), so Moser's argument on the open manifold needs $S$
-    constant, which the route above does not give.
+  - *The Stein completion $(\hat F,J,\hat\varphi)$ with a reparametrized
+    potential.* With $h'$ bounded below, $h\circ\hat\varphi$ has infinite
+    volume. Suppose instead that on the end $[0,\infty)\times\partial F$
+    one has $\hat\varphi=e^t$ and $d^J\hat\varphi=e^t\alpha$, with $\alpha$
+    the contact form of $\partial F$, and write $J\partial_t=R+v$, with $R$
+    the Reeb field and $v$ in $\ker\alpha$. Then $\psi=g(t)$ with $g'=m$
+    increasing to $1$ has $d^J\psi=m(t)\alpha$, so its end is a collar
+    $\{m(0)\le r<1\}\times\partial F$ with the form $d(r\alpha)$: finite
+    volume, the collar of a domain $\{r<\text{const}\}$, and $\psi$ proper
+    since $\int m=\infty$. By Cauchy–Schwarz, $\psi$ is strictly
+    plurisubharmonic when $m'>m|v|^2$, the norm on $\ker\alpha$ being that
+    of $d\alpha(\cdot,J\cdot)$. Such an $m$ exists when
+    $\int_0^\infty\sup_{\partial F}|v|^2\,dt<\infty$, and no Stein
+    completion with that property was found. If $J$ had a $C^1$ limit on
+    the end, with $v\to 0$, the limit would be a CR structure on
+    $\partial F$ invariant under the Reeb flow, which is the circle action
+    of the normal circle bundle of $W$, so it would give a complex
+    structure on $W$ for which $\omega|_W$ is Kähler. For non-Kähler $W$
+    such an end must therefore degenerate, with $J$ on $\ker\alpha$
+    degenerating as $t\to\infty$, and no construction of one was found.
+  - *The Kähler case.* If $\omega|_W$ is Kähler for some complex structure
+    on $W$, as always holds when $\dim V=4$, an end with the form fixed
+    exists: take a Hermitian metric $h$ on the normal bundle of $W$ whose
+    curvature is the suitable multiple of $\omega|_W$; then
+    $-c\log|v|_h^2+\varepsilon|v|_h^2$ is strictly plurisubharmonic on a
+    punctured neighbourhood of the zero section, and the symplectic
+    neighbourhood theorem identifies its form with $\omega$ near $W$. This
+    model end has no star-shaped mismatch (next point). The route fails at
+    the gluing: the compact rest $V\setminus U$ needs a Stein structure
+    with $\omega=dd^J\phi$ that agrees with the model on a collar of its
+    *top* boundary, that is, a $J$-convex collar
+    $[0,1]\times\partial F$ with $J$ given at both ends.
+    [CieliebakEliashberg2012, Theorem 13.5] prescribes $J$ only near the
+    bottom of a cobordism, and Corollary 18 controls only $d^J\varphi$
+    along $\partial F$, not $J$. No result giving such a two-sided collar
+    was found, and no obstruction to one.
+  - *Matching the end.* An end with finite volume that is not of the form
+    above gives the interior of a star-shaped domain $\{s<S(x)\}$ in the
+    symplectization of $\partial F$, while $\operatorname{int}F$ is
+    $\{s<\text{const}\}$. Such interiors need not be symplectomorphic for
+    equal volume (open ellipsoids and balls differ in Gromov width), so
+    Moser's argument on the open manifold needs $S$ constant.
+  - *Two functions instead of one (not adopted).* Once $\partial F$ is a
+    regular level $\{\varphi=c\}$ (row 27e of `design/stein-weinstein.md`),
+    $\psi=\varphi-c$ is bounded on $\operatorname{int}F$ with
+    $\omega=dd^J\psi$, and $u=-\log(-\psi)$ is a strictly
+    $J$-plurisubharmonic exhaustion with the same critical points as
+    $\psi$, since $dd^Ju=dd^J\psi/(-\psi)+d\psi\wedge d^J\psi/\psi^2$. This
+    proves a weaker statement, in which the exhausting function and the
+    potential of $\omega$ are different functions. It is not adopted: the
+    milestone asks for one function that is both, and the milestone may
+    still hold as stated, for instance in the Kähler case above if the
+    collar exists.
   - *Literature.* The parts of [CieliebakEliashberg2012] that Section C
     cites (Theorem 13.5) and its chapters on Stein completions treat
     complete Liouville fields; no published statement was found that gives
     a Stein structure with a finite-volume form on the interior of a
-    Weinstein domain, or a parabolic end for a non-Sasakian boundary.
+    Weinstein domain, an end with the integrability condition above, or a
+    $J$-convex collar with $J$ prescribed at both ends.
 - **Issue:** #14637.
 
 ### Sign of the canonical class term in the genus of the regular fibres
