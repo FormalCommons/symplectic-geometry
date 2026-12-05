@@ -59,11 +59,12 @@ support. The identity holds for every compactly supported `1`-form, of type `(0,
 
 The formula defines `ϑ_ψ f` as a function for any weight `ψ : M → ℝ`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`), additive and real-homogeneous in
-`f`; for a smooth weight it is smooth, and bundled as such it is
+`f`. It is smooth on every open set `Ω` on which `ψ` is smooth, since Tau Ceti's
+`ContMDiffOn.contMDiffOn_mvfderiv_apply` makes `dψ(A)` and `dψ(B)` smooth there; for a smooth
+weight it is smooth, and bundled as such it is
 `TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjoint`. It vanishes off the support of
-`f` and depends only on `ψ` near that support. Hence it is smooth whenever `ψ` is smooth on an
-open set containing the support of `f`: there Tau Ceti's `ContMDiffOn.contMDiffOn_mvfderiv_apply`
-makes `dψ(A)` and `dψ(B)` smooth, and near any other point `ϑ_ψ f` vanishes.
+`f` and depends only on `ψ` near that support. Hence it is smooth on all of `M` whenever `ψ` is
+smooth on an open set containing the support of `f` (Mathlib's `contMDiff_of_tsupport`).
 When `ψ` and `u` are smooth only on an open set `Ω` containing the compact support of `f`,
 replacing them by global smooth functions that agree with them near the support of `f` (the
 library's `IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq`, a product with a
@@ -102,6 +103,8 @@ bound is stated with `|∂̄h|`. Changing the weight `ψ` to `ψ - s` adds `-(ds
   the support of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.integral_complexAlternatingFormInner_delBar_mul_exp`: the
   weighted formal adjoint identity.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiffOn_dbarFormalAdjointFun`: `ϑ_ψ f` is smooth on
+  each open set on which `ψ` is smooth.
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_dbarFormalAdjointFun`: `ϑ_ψ f` is smooth when
   `ψ` is smooth on an open set containing the support of `f`.
 * `setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp`, in the namespace
@@ -283,6 +286,25 @@ theorem dbarFormalAdjointFun_def (ψ : M → ℝ) (f : SmoothForm I M ℂ 1) (x 
           mvfderiv I ψ x (J.dbarAdjointFieldIm f x)) :=
   (rfl)
 
+/-- If the weight `ψ` is smooth on an open set `Ω`, then so is `ϑ_ψ f`, for every smooth
+complex `1`-form `f`. -/
+theorem contMDiffOn_dbarFormalAdjointFun {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) (f : SmoothForm I M ℂ 1) :
+    ContMDiffOn I 𝓘(ℝ, ℂ) ∞ (J.dbarFormalAdjointFun ψ f) Ω := by
+  have h {g : M → ℝ} (hg : ContMDiffOn I 𝓘(ℝ) ∞ g Ω) :
+      ContMDiffOn I 𝓘(ℝ, ℂ) ∞ (fun y ↦ (g y : ℂ)) Ω :=
+    ofRealCLM.contMDiff.comp_contMDiffOn hg
+  have hd (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
+      ContMDiffOn I 𝓘(ℝ) ∞ (fun y ↦ mvfderiv I ψ y (X y)) Ω :=
+    hψ.contMDiffOn_mvfderiv_apply hΩ X.contMDiff.contMDiffOn (by simp)
+  have hdiv (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :=
+    h X.contMDiff_divergence.contMDiffOn
+  set A := J.dbarAdjointFieldRe f
+  set B := J.dbarAdjointFieldIm f
+  refine (((h (hd A)).sub (hdiv A)).add ((contMDiffOn_const (c := Complex.I)).mul
+    ((hdiv B).sub (h (hd B))))).congr fun y _ ↦ ?_
+  simp only [dbarFormalAdjointFun_def, Pi.add_apply, Pi.mul_apply, A, B]
+
 /-- `ϑ_ψ f` is additive in `f`, for any weight `ψ`. -/
 theorem dbarFormalAdjointFun_add (ψ : M → ℝ) (f g : SmoothForm I M ℂ 1) :
     J.dbarFormalAdjointFun ψ (f + g) =
@@ -311,16 +333,8 @@ and `B = J.dbarAdjointFieldIm f`, it is `(dψ(A) - div A) + i (div B - dψ(B))`.
 compact support it satisfies `∫ ⟪∂̄u, f⟫ e^{-ψ} dV = ∫ conj u · ϑ_ψ f · e^{-ψ} dV`
 (`TauCeti.SmoothAlmostComplexStructure.integral_complexAlternatingFormInner_delBar_mul_exp`). -/
 def dbarFormalAdjoint (ψ : C^∞⟮I, M; ℝ⟯) (f : SmoothForm I M ℂ 1) : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ :=
-  ⟨J.dbarFormalAdjointFun ψ f, by
-    have h (g : C^∞⟮I, M; ℝ⟯) : ContMDiff I 𝓘(ℝ, ℂ) ∞ fun x ↦ (g x : ℂ) :=
-      ofRealCLM.contMDiff.comp g.contMDiff
-    refine (((h (vectorFieldDerivation (J.dbarAdjointFieldRe f) ψ)).sub
-      (h (smoothDivergence I M (J.dbarAdjointFieldRe f)))).add
-        ((contMDiff_const (c := Complex.I)).mul
-          ((h (smoothDivergence I M (J.dbarAdjointFieldIm f))).sub
-            (h (vectorFieldDerivation (J.dbarAdjointFieldIm f) ψ))))).congr fun x ↦ ?_
-    simp only [dbarFormalAdjointFun_def, ContMDiffSection.vectorFieldDerivation_apply_apply,
-      smoothDivergence_apply, Pi.add_apply, Pi.mul_apply]⟩
+  ⟨J.dbarFormalAdjointFun ψ f,
+    contMDiffOn_univ.1 (J.contMDiffOn_dbarFormalAdjointFun isOpen_univ ψ.contMDiff.contMDiffOn f)⟩
 
 /-- For a smooth weight `ψ`, the smooth function `J.dbarFormalAdjoint ψ f` is the function
 `J.dbarFormalAdjointFun ψ f`. -/
@@ -392,25 +406,9 @@ smooth on all of `M`. -/
 theorem contMDiff_dbarFormalAdjointFun {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
     (hψ : ContMDiffOn I 𝓘(ℝ) ∞ ψ Ω) {f : SmoothForm I M ℂ 1}
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
-    ContMDiff I 𝓘(ℝ, ℂ) ∞ (J.dbarFormalAdjointFun ψ f) := by
-  intro x
-  by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  · have h {g : M → ℝ} (hg : ContMDiffOn I 𝓘(ℝ) ∞ g Ω) :
-        ContMDiffOn I 𝓘(ℝ, ℂ) ∞ (fun y ↦ (g y : ℂ)) Ω :=
-      ofRealCLM.contMDiff.comp_contMDiffOn hg
-    have hd (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
-        ContMDiffOn I 𝓘(ℝ) ∞ (fun y ↦ mvfderiv I ψ y (X y)) Ω :=
-      hψ.contMDiffOn_mvfderiv_apply hΩ X.contMDiff.contMDiffOn (by simp)
-    have hdiv (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :=
-      h X.contMDiff_divergence.contMDiffOn
-    set A := J.dbarAdjointFieldRe f
-    set B := J.dbarAdjointFieldIm f
-    refine ((((h (hd A)).sub (hdiv A)).add ((contMDiffOn_const (c := Complex.I)).mul
-      ((hdiv B).sub (h (hd B))))).congr fun y _ ↦ ?_).contMDiffAt (hΩ.mem_nhds (hfΩ hx))
-    simp only [dbarFormalAdjointFun_def, Pi.add_apply, Pi.mul_apply, A, B]
-  · refine (contMDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq ?_
-    filter_upwards [(isClosed_tsupport _).isOpen_compl.mem_nhds hx] with y hy
-    exact J.dbarFormalAdjointFun_eq_zero ψ hy
+    ContMDiff I 𝓘(ℝ, ℂ) ∞ (J.dbarFormalAdjointFun ψ f) :=
+  contMDiff_of_tsupport fun _ hx ↦ (J.contMDiffOn_dbarFormalAdjointFun hΩ hψ f).contMDiffAt
+    (hΩ.mem_nhds (hfΩ (J.tsupport_dbarFormalAdjointFun_subset ψ f hx)))
 
 /-- The Hermitian pairing of `∂̄u` with a smooth complex `1`-form `f` at `x` is
 `conj (du(A) + i du(B))`, for the fields `A = J.dbarAdjointFieldRe f` and
