@@ -449,11 +449,11 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   set w : E → ℂ := fun y ↦ (g₀ y : ℂ)
   have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
   have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
-  have hΦ : ContDiffOn ℝ 1 Φ D := (contMDiffOn_iff_contDiffOn.1 (hψ.comp
-    ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)).sub
-    ((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
-      p (by simp)).mono hDt) |>.of_le (by simp)
+  have hΦ : ContDiffOn ℝ 1 Φ D :=
+    ((contDiffOn_sub_log_riemannianJacobian_extChartAt_symm (n := ∞) (Module.finBasis ℝ E) p hψ
+      (by simp)).mono fun _ hy ↦ ⟨hDt hy,
+        mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy |>.2⟩).of_le
+      (by simp)
   have hX (j : ι) : ContDiffOn ℝ 1 (X j) D :=
     ((contDiffOn_unitaryCoframeDualAt b p j).mono hDt).of_le (by simp)
   have hw : ContDiff ℝ ∞ w := Complex.ofRealCLM.contDiff.comp hg₀
