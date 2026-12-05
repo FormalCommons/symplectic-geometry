@@ -38,8 +38,9 @@ one-form through `TauCeti.SmoothForm.degreeOneEquiv`. This file links the two de
   at every point `x`.
 * `TauCeti.SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarFunction`: for `f`
   smooth on an open set `Ω`, `dbarFunction` of `f`, as an alternating map of one vector read in
-  the fibres carrying the Hermitian Gram product, is continuous on `Ω`. Near each point of `Ω`, `f` agrees with a globally smooth function, whose `∂bar` is a
-  smooth form (`TauCeti.SmoothForm.continuous_toWithHermitianGram`).
+  the fibres carrying the Hermitian Gram product, is continuous on `Ω`. Near each point of `Ω`,
+  `f` agrees with a globally smooth function, whose `∂bar` is a smooth form
+  (`TauCeti.SmoothForm.continuous_toWithHermitianGram`).
 
 ## References
 
