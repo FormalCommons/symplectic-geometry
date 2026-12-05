@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
@@ -18,15 +19,14 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Radial rescalings `x ↦ τ x • x` as diffeomorphisms
 
 Let `F` be a real normed space and `τ : F → ℝ` differentiable with `0 < τ x + dτ_x x` for every
-`x`. The derivative of `s ↦ s * τ (s • u)` at `s` is `τ y + dτ_y y` for `y = s • u`
-(`SymplecticGeometry.hasDerivAt_mul_apply_smul`), so this function is strictly increasing on every
-line through `0`
-(`SymplecticGeometry.strictMono_mul_apply_smul`). Hence `τ` is positive
-(`SymplecticGeometry.pos_of_forall_add_fderiv_pos`), the map `σ x = τ x • x` sends each ray from
-`0` into itself, and it is injective there. If `τ = 1` outside some ball, the intermediate value
-theorem on each ray shows that `σ` is onto. Its differential `v ↦ τ x • v + dτ_x v • x` is
-injective: a vector `v` in its kernel satisfies `dτ_x v * (τ x + dτ_x x) = 0`, so `dτ_x v = 0` and
-then `v = 0`.
+`x`. Then `s ↦ s * τ (s • u)` is strictly increasing on every line through `0`, and `τ` is
+positive (`SymplecticGeometry.strictMono_mul_apply_smul` and
+`SymplecticGeometry.pos_of_forall_add_fderiv_pos`, in
+`SymplecticGeometry/Analysis/Calculus/FDeriv/Ray.lean`). Hence the map `σ x = τ x • x` sends each
+ray from `0` into itself, and it is injective there. If `τ = 1` outside some ball, the
+intermediate value theorem on each ray shows that `σ` is onto. Its differential
+`v ↦ τ x • v + dτ_x v • x` is injective: a vector `v` in its kernel satisfies
+`dτ_x v * (τ x + dτ_x x) = 0`, so `dτ_x v = 0` and then `v = 0`.
 
 The differential itself is `SymplecticGeometry.hasFDerivAt_smul_self`, and
 `SymplecticGeometry.mfderiv_radialSmulDiffeomorph_apply` states it for the diffeomorphism.
@@ -81,29 +81,6 @@ open Set Metric
 open scoped Manifold ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {τ : F → ℝ}
-
-/-- If `τ` is differentiable at `y = s • u`, the derivative of `s ↦ s * τ (s • u)` at `s` is
-`τ y + dτ_y y`. -/
-theorem hasDerivAt_mul_apply_smul {u : F} {s : ℝ} (hτ : DifferentiableAt ℝ τ (s • u)) :
-    HasDerivAt (fun s : ℝ ↦ s * τ (s • u)) (τ (s • u) + fderiv ℝ τ (s • u) (s • u)) s := by
-  have h1 : HasDerivAt (fun s : ℝ ↦ s • u) u s := by
-    simpa using (hasDerivAt_id s).smul_const u
-  have h2 : HasDerivAt (fun s : ℝ ↦ τ (s • u)) (fderiv ℝ τ (s • u) u) s :=
-    hτ.hasFDerivAt.comp_hasDerivAt s h1
-  convert (hasDerivAt_id' s).mul h2 using 1
-  simp [map_smul]
-
-/-- If `0 < τ y + dτ_y y` for every `y`, then for each `u` the function `s ↦ s * τ (s • u)` is
-strictly increasing: its derivative at `s` is `τ y + dτ_y y` with `y = s • u`. -/
-theorem strictMono_mul_apply_smul (hτ : Differentiable ℝ τ)
-    (hd : ∀ x, 0 < τ x + fderiv ℝ τ x x) (u : F) :
-    StrictMono fun s : ℝ ↦ s * τ (s • u) :=
-  strictMono_of_hasDerivAt_pos (fun _ ↦ hasDerivAt_mul_apply_smul (hτ _)) fun _ ↦ hd _
-
-/-- If `τ` is differentiable and `0 < τ y + dτ_y y` for every `y`, then `τ` is positive. -/
-theorem pos_of_forall_add_fderiv_pos (hτ : Differentiable ℝ τ)
-    (hd : ∀ x, 0 < τ x + fderiv ℝ τ x x) (x : F) : 0 < τ x := by
-  simpa using strictMono_mul_apply_smul hτ hd x zero_lt_one
 
 /-- If `τ` is differentiable and `0 < τ y + dτ_y y` for every `y`, then `x ↦ τ x • x` is
 injective. -/

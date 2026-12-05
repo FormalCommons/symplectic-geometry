@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Ray
 import TauCeti.Analysis.InnerProductSpace.Normalize
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
@@ -186,8 +187,7 @@ theorem one_add_fderiv_apply_self_pos
   have hc' : HasFDerivAt θ (fderiv ℝ θ c) ((1 : ℝ) • c) := by
     rw [one_smul]
     exact hc.hasFDerivAt
-  have h1 := hc'.comp_hasDerivAt (1 : ℝ) ((hasDerivAt_id (1 : ℝ)).smul_const c)
-  simp only [one_smul] at h1
+  have h1 := hc'.hasDerivAt_comp_smul_const
   have h := h1.add (by simpa using Real.hasDerivAt_log one_ne_zero)
   rw [add_comm, h.unique hdd]
   exact hd
