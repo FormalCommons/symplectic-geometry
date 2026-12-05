@@ -193,33 +193,40 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
     rw [ContinuousLinearEquiv.coe_toDiffeomorph, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       L.map_zero] at h
     exact congrArg SetLike.coe h
-  obtain ⟨τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, -, hval, hΦ, hΦC, hφΦ, hU'⟩ :=
-    hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
-  refine ⟨m, hdim, L, τ, σ, Φ, hτ, hτpos, hτ0, hστ, hσball, hσs, hval, hΦ, hΦC, hφΦ,
-    fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
+  obtain ⟨D, hU'⟩ := hLA.exists_modelSurround_implant hφ hφs hφ0 hL hLR hdim (hrange ▸ hC) hη
+  refine ⟨m, hdim, L, D.radialFactor, D.reparam, D.chart, D.contDiff_radialFactor,
+    D.radialFactor_pos, D.radialFactor_eventuallyEq_one, D.reparam_apply,
+    D.norm_reparam_lt_one_iff, D.reparam_eq_self, D.chart_modelDisc,
+    D.isHolomorphicToOrderAlongCore_chart, D.mfderiv_chart_zero_zero_prod_mem,
+    D.fderiv_comp_chart_modelDisc, fun U hU hιU U₁ hU₁ hιU₁ ↦ ?_⟩
   have hLsph : (ι ∘ L) '' sphere 0 1 = ι '' sphere 0 1 := by
     rw [image_comp, LinearIsometryEquiv.image_sphere, map_zero]
-  obtain ⟨V₀, W₀, -, hW₀, -, hV₀W₀, hW₀U, θ, hθ, -, hθφ, -, -, -, hθη, V₁, W₁, -, -, -, -, hW₁V₀,
-      θ', hθ', -, hθ'θ, -, -, -, hθ'η, γ, hγ, γ', hγ', hHsrc, hHU, hHsrcγ, hHUγ, Ψ, g, hΨ, -, -,
-      -, hΨX, hΨY, ⟨e, he, he', t₀, ht₀, hΨe⟩, f, hf, hfφ, hfΨ, hfc, hfcrit, hf0, hfdisc, hfcore,
-      hh, -, hh0, hh', hh'', hhs, hhf⟩ :=
-    hU' U hU (hLball ▸ hιU) U₁ hU₁ (hLsph ▸ hιU₁)
-  replace hfdisc : ι '' closedBall 0 1 ⊆ {x | f x < 0} := hLball ▸ hfdisc
-  have hhmono : StrictMono hh := strictMono_of_deriv_pos hh'
+  obtain ⟨I⟩ := hU' U hU (hLball ▸ hιU) U₁ hU₁ (hLsph ▸ hιU₁)
+  have hfdisc : ι '' closedBall 0 1 ⊆ {x | I.join x < 0} :=
+    hLball ▸ I.image_closedBall_subset_join_neg
+  have hhmono : StrictMono I.convexReparam := strictMono_of_deriv_pos I.deriv_convexReparam_pos
+  have hh0 := I.convexReparam_zero
+  have hγ := I.innerWidth_mem
+  have hγ' := I.outerWidth_mem
   -- Step 3: the checks.
-  refine ⟨hh, hh ∘ f, hhs, hh0, hh', hh'', hhs.comp_contMDiff hf, fun x hx ↦ ?_,
-    fun x hx ↦ hhf x ?_, ?_, fun x hx ↦ ?_, ?_⟩
-  · refine (hfφ x fun hx' ↦ hx ?_).fun_comp hh
+  refine ⟨I.convexReparam, I.convexReparam ∘ I.join, I.contDiff_convexReparam, hh0,
+    I.deriv_convexReparam_pos, I.iteratedDeriv_two_convexReparam_nonneg,
+    I.contDiff_convexReparam.comp_contMDiff I.contMDiff_join, fun x hx ↦ ?_,
+    fun x hx ↦ I.isManifoldStrictlyPlurisubharmonicAt_convexReparam_comp_join x ?_, ?_,
+    fun x hx ↦ ?_, ?_⟩
+  · refine (I.join_eventuallyEq x fun hx' ↦ hx ?_).fun_comp I.convexReparam
     rcases hx' with hx' | hx'
-    · exact (hW₀U hx').1.1
-    · exact hHU hx'
+    · exact (I.outer_subset hx').1.1
+    · exact I.image_outerWidth_handle_subset hx'
   · rwa [Function.comp_apply, ← hh0, hhmono.le_iff_le] at hx
   · simpa [hh0] using
-      IsRegularValue.scalar_comp (hf.mdifferentiable (by simp)) hhmono.injective
-        (fun x ↦ (hh' _).ne') hf0
+      IsRegularValue.scalar_comp (I.contMDiff_join.mdifferentiable (by simp)) hhmono.injective
+        (fun x ↦ (I.deriv_convexReparam_pos _).ne') I.isRegularValue_join
   · exact hh0 ▸ hhmono (hfdisc hx)
   -- The neighbourhood `O` of the disc, the image of the open part of the handle `H γ` where
   -- `t < t₀`, and the reparametrization `k₁`.
+  obtain ⟨e, he, he', t₀, ht₀, hΨe⟩ := I.exists_handle_eq_comp_modelHandle
+  set γ := I.innerWidth
   set O' : Set (EuclideanSpace ℂ (Fin (Module.finrank ℝ F)) × EuclideanSpace ℂ (Fin m)) :=
     {p | (shape p).2 < min (γ ^ 2) t₀ ∧ (shape p).1 < (1 + γ) ^ 2}
   have hO' : IsOpen O' :=
@@ -227,45 +234,54 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       (isOpen_lt (continuous_fst.comp continuous_shape) continuous_const)
   have hO'H : O' ⊆ {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} :=
     fun p hp ↦ ⟨(hp.1.trans_le (min_le_left _ _)).le, hp.2.le⟩
-  have hO'src : O' ⊆ Φ.source := fun p hp ↦ hHsrc
+  have hO'src : O' ⊆ D.chart.source := fun p hp ↦ I.outerWidth_handle_subset_source
     ⟨(hO'H hp).1.trans (by nlinarith [hγ.1, hγ'.1]), (hO'H hp).2.trans (by nlinarith [hγ.1, hγ'.1])⟩
-  have hσcb : σ '' closedBall 0 1 = closedBall 0 1 :=
-    σ.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using hσball)
-      fun x hx ↦ hσs x (by simpa using hx)
-  refine ⟨Φ '' O', Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hO' hO'src, ?_,
-    image_subset_iff.2 fun p hp ↦ Φ.map_source (hO'src hp), fun y ↦ hh (1 + e y),
-    hhs.comp (contDiff_const.add he), fun y ↦ ?_, ?_, fun x hxc hx ↦ ?_,
-    fun x hx hxs hφx ↦ hh0 ▸ hhmono (hfcore x hx hxs hφx),
-    f, hf, rfl, γ, hγ, hHsrcγ, hHUγ, Ψ, hΨ, hfΨ, hΨX, hΨY, W₀, hW₀, hW₀U, θ, θ', hθ, hθ', hθφ,
-    fun x hx ↦ ?_, hθη, hθ'η, hfc⟩
+  have hσcb : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
+    D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere
+      (by simpa using D.norm_reparam_lt_one_iff) fun x hx ↦ D.reparam_eq_self x (by simpa using hx)
+  refine ⟨D.chart '' O', D.chart.toOpenPartialHomeomorph.isOpen_image_of_subset_source hO' hO'src,
+    ?_, image_subset_iff.2 fun p hp ↦ D.chart.map_source (hO'src hp),
+    fun y ↦ I.convexReparam (1 + e y), I.contDiff_convexReparam.comp (contDiff_const.add he),
+    fun y ↦ ?_, ?_, fun x hxc hx ↦ ?_,
+    fun x hx hxs hφx ↦ hh0 ▸ hhmono (I.join_chart_modelDisc_neg x hx hxs hφx),
+    I.join, I.contMDiff_join, rfl, γ, hγ, I.innerWidth_handle_subset_source,
+    I.image_innerWidth_handle_subset, I.handle, I.contDiff_handle, I.eqOn_join,
+    I.fderiv_handle_modelDisc_modelDiscProj_nonpos, I.fderiv_handle_sub_modelDisc_modelDiscProj_pos,
+    I.outer, I.isOpen_outer, I.outer_subset, I.level, I.handleLevel, I.contMDiff_level,
+    I.contMDiff_handleLevel, I.level_eventuallyEq, fun x hx ↦ ?_,
+    I.exists_norm_fderiv_level_comp_chart_sub_le,
+    I.exists_norm_fderiv_handleLevel_comp_chart_sub_le, I.exists_join_eventuallyEq⟩
   · rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨z, hz, hzx⟩ : L.symm x ∈ σ '' closedBall 0 1 := by
+    obtain ⟨z, hz, hzx⟩ : L.symm x ∈ D.reparam '' closedBall 0 1 := by
       rw [hσcb]
       simpa using hx
-    refine ⟨modelDisc _ m z, ?_, by rw [hval, hzx]; simp⟩
+    refine ⟨modelDisc _ m z, ?_, by rw [D.chart_modelDisc, hzx]; simp⟩
     have hz1 : ‖z‖ ≤ 1 := by simpa using hz
     simp only [O', mem_ofPred_eq, shape_modelDisc]
     exact ⟨lt_min (pow_pos hγ.1 2) ht₀, by nlinarith [norm_nonneg z, hγ.1]⟩
-  · have hd := (hhs.differentiable (by simp) (1 + e y)).hasDerivAt.comp y
+  · have hd := (I.contDiff_convexReparam.differentiable (by simp) (1 + e y)).hasDerivAt.comp y
       ((he.differentiable (by simp) y).hasDerivAt.const_add 1)
     simp only [Function.comp_def] at hd
     rw [hd.deriv]
-    exact mul_pos (hh' _) (he' y)
+    exact mul_pos (I.deriv_convexReparam_pos _) (he' y)
   · rintro _ ⟨p, hp, rfl⟩
     have hpt : (shape p).2 < min (γ ^ 2) t₀ := hp.1
     have hps : (shape p).1 < (1 + γ) ^ 2 := hp.2
-    have hl : Φ.symm (Φ p) = p := Φ.left_inv (hO'src hp)
-    have hfp : f (Φ p) = 1 + Ψ p := by rw [hfΨ ⟨p, hO'H hp, rfl⟩, Function.comp_apply, hl]
+    have hl : D.chart.symm (D.chart p) = p := D.chart.left_inv (hO'src hp)
+    have hfp : I.join (D.chart p) = 1 + I.handle p := by
+      rw [I.eqOn_join ⟨p, hO'H hp, rfl⟩, Function.comp_apply, hl]
     simp only [Function.comp_apply]
     rw [hfp, hl, hΨe p (by nlinarith [hγ.1, hγ.2]) (hpt.trans_le (min_le_right _ _))]
   · -- The critical points in `{ψ ≤ 0}` are those of `f` in `{f ≤ 0}`.
-    have hfx : f x ≤ 0 := by rwa [Function.comp_apply, ← hh0, hhmono.le_iff_le] at hx
-    rw [mem_criticalPoints_scalar_comp_iff (hf.mdifferentiable (by simp) x) (hh' _).ne'] at hxc
-    rcases hfcrit x hxc hfx with rfl | ⟨hxφ, hfφ'⟩
-    · simp [hστ]
-    · exact .inr ⟨hxφ, hfφ'.fun_comp hh⟩
+    have hfx : I.join x ≤ 0 := by rwa [Function.comp_apply, ← hh0, hhmono.le_iff_le] at hx
+    rw [mem_criticalPoints_scalar_comp_iff (I.contMDiff_join.mdifferentiable (by simp) x)
+      (I.deriv_convexReparam_pos _).ne'] at hxc
+    rcases I.eq_or_mem_criticalPoints_of_join_nonpos x hxc hfx with rfl | ⟨hxφ, hfφ'⟩
+    · simp [D.reparam_apply]
+    · exact .inr ⟨hxφ, hfφ'.fun_comp I.convexReparam⟩
   · -- `W₁ ⊆ V₀ ⊆ W₀`, so off `W₀` the function `θ'` is `θ`, which is `φ` there.
-    exact (hθ'θ x fun hx₁ ↦ hx (hV₀W₀ (hW₁V₀ hx₁).1)).trans (hθφ x hx)
+    exact (I.handleLevel_eventuallyEq x fun hx₁ ↦
+      hx (I.inner_subset_outer (I.handleOuter_subset hx₁).1)).trans (I.level_eventuallyEq x hx)
 
 end SymplecticGeometry
 

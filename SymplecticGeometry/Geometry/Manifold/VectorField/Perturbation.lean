@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.VectorField.Regularity
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 
 /-!
 # Derivatives along perturbed vector fields
@@ -47,8 +47,7 @@ theorem IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M
       {V : (x : M) → TangentSpace 𝓘(ℝ, E) x}
       (hV : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 0 (T% V)) :
       Continuous fun q : ℝ × M ↦ mvfderiv 𝓘(ℝ, E) g q.2 (V q.2) :=
-    ((hg.contMDiff_mvfderiv_apply (m := 0) le_rfl).continuous.comp hV.continuous).comp
-      continuous_snd
+    (hg.mvfderiv hV le_rfl).continuous.comp continuous_snd
   -- `d(f + s h) (X + (s l) Z)`, expanded linearly in `s`.
   let F := fun q : ℝ × M ↦
     mvfderiv 𝓘(ℝ, E) f q.2 (X q.2) + q.1 * (l * mvfderiv 𝓘(ℝ, E) f q.2 (Z q.2) +

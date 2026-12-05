@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Graph
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
@@ -43,9 +44,9 @@ proof that the path is a Weinstein homotopy is built on these.
 * `SymplecticGeometry.collarForm Λ f χ C t`: the one-form above, the product of the function
   `x ↦ exp (C t (1 - χ (f x)))` (`TauCeti.SmoothForm.funSMulₗ`) with the slice of the path
   along `x ↦ t χ (f x)` (`SymplecticGeometry.IsSmoothFamily.sliceAlong`).
-* `SymplecticGeometry.collarField Λ f χ C t`: at each `x`, the inverse flat map of its exterior
-  derivative at `x` applied to its value at `x`, as `SymplecticGeometry.moserField` is with no
-  cut-off.
+* `SymplecticGeometry.collarField Λ f χ C t`: the Liouville field of that form
+  (`TauCeti.SmoothForm.liouvilleField`), at each `x` the inverse flat map of its exterior
+  derivative at `x` applied to its value at `x`.
 
 ## Main results
 
@@ -119,8 +120,8 @@ The exterior derivative is computed by the Leibniz rule for the product with a f
 `ContMDiffAt.continuousAt_mvfderiv_apply`), so that their ratio is bounded on the compact
 `[0, 1] × {c' ≤ f ≤ c''}`. The statements are pointwise,
 with hypotheses on `χ (f x)` and `χ' (f x)` at the point only, so that they apply on any part of
-`M` where the path is known. The proof of `SymplecticGeometry.interior_collarField` follows that
-of `SymplecticGeometry.interior_moserField` (`Moser/Field.lean`).
+`M` where the path is known. `SymplecticGeometry.interior_collarField` is the case of
+`TauCeti.SmoothForm.interior_liouvilleField_apply` for the interpolated form.
 
 ## References
 
@@ -315,10 +316,8 @@ theorem mextDeriv_collarForm_apply_of_eq_one {x : M} (hx : χ (f x) = 1)
     (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
       (mextDerivₗ I 1
         (SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
-  ext u
-  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
-    hx']
-  simp only [sub_self, sub_zero, mul_zero, zero_mul, mul_one, Real.exp_zero, one_mul, add_zero]
+  simpa [hx] using mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t (x := x)
+    (by simp [hx'])
 
 /-- Where `χ (f x) = 0` and `χ' (f x) = 0`, the exterior derivative of
 `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of `exp (C t) • λ 0`. -/
@@ -327,11 +326,8 @@ theorem mextDeriv_collarForm_apply_of_eq_zero {x : M} (hx : χ (f x) = 0)
     (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x = Real.exp (C * t) •
       (mextDerivₗ I 1
         (SmoothForm.mpullback (Prod.mk 0) (contMDiff_const.prodMk contMDiff_id) Λ)).val x := by
-  ext u
-  rw [show u = ![u 0, u 1] from (FinVec.etaExpand_eq u).symm, mextDeriv_collarForm_apply, hx,
-    hx']
-  simp only [sub_zero, mul_zero, zero_mul, mul_one, add_zero,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  simpa [hx] using mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t (x := x)
+    (by simp [hx'])
 
 /-- The interpolated forms `SymplecticGeometry.collarForm Λ f χ C t` are a smooth family in
 `t`. -/
@@ -350,21 +346,18 @@ theorem isSmoothFamily_mextDeriv_collarForm :
     IsSmoothFamily 𝓘(ℝ, ℝ) fun t ↦ mextDerivₗ I 1 (collarForm Λ f χ C t) :=
   (isSmoothFamily_collarForm Λ f χ C).mextDeriv
 
-/-- **The Liouville field of the interpolated form.** At `x`, the inverse of the flat map
-`v ↦ ι_v d (collarForm Λ f χ C t)` at `x` applied to the value of
-`SymplecticGeometry.collarForm Λ f χ C t` at `x`; where the flat map is invertible it is the
-vector `X` with `ι_X d (collarForm t) = collarForm t` at `x`
-(`SymplecticGeometry.interior_collarField`). Where the flat map is not invertible,
-`ContinuousLinearMap.inverse` gives `0`. -/
+/-- **The Liouville field of the interpolated form.** The Liouville field
+`TauCeti.SmoothForm.liouvilleField` of `SymplecticGeometry.collarForm Λ f χ C t`: at `x`, the
+inverse of the flat map `v ↦ ι_v d (collarForm Λ f χ C t)` at `x` applied to the value of the
+form at `x`. Where the flat map is invertible it is the vector `X` with
+`ι_X d (collarForm t) = collarForm t` at `x` (`SymplecticGeometry.interior_collarField`); where
+it is not, it is `0`. -/
 def collarField (x : M) : TangentSpace I x :=
-  (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).inverse
-    (SmoothForm.degreeOneEquiv (collarForm Λ f χ C t) x)
+  (collarForm Λ f χ C t).liouvilleField x
 
-/-- The definition of `SymplecticGeometry.collarField`. -/
-theorem collarField_def (x : M) :
-    collarField Λ f χ C t x =
-      (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).inverse
-        (SmoothForm.degreeOneEquiv (collarForm Λ f χ C t) x) :=
+/-- The definition of `SymplecticGeometry.collarField`: it is the Liouville field of
+`SymplecticGeometry.collarForm Λ f χ C t`. -/
+theorem collarField_def : collarField Λ f χ C t = (collarForm Λ f χ C t).liouvilleField :=
   (rfl)
 
 /-- **The field is dual to the form.** Where the flat map of the exterior derivative of
@@ -375,14 +368,7 @@ theorem interior_collarField {x : M}
     (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 (collarForm Λ f χ C t)) x).IsInvertible) :
     RoughForm.interior (collarField Λ f χ C t) (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x =
       (collarForm Λ f χ C t).val x := by
-  rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat, collarField_def,
-    hx.self_apply_inverse]
-  ext w
-  simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply,
-    SmoothForm.degreeOneEquiv_apply_apply]
-  congr 1
-  funext i
-  rw [Fin.fin_one_eq_zero i]
+  rw [collarField_def, SmoothForm.interior_liouvilleField_apply hx]
 
 /-- **The field is the vector dual to the form.** Where the flat map of the exterior derivative
 of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is invertible,
@@ -393,8 +379,8 @@ theorem collarField_eq_iff {x : M}
     {y : TangentSpace I x} :
     collarField Λ f χ C t x = y ↔ ∀ w, (mextDerivₗ I 1 (collarForm Λ f χ C t)).val x ![y, w] =
       (collarForm Λ f χ C t).val x ![w] := by
-  rw [collarField_def, SmoothTwoForm.flat_inverse_apply_eq_iff hx]
-  simp only [SmoothBundleForm.eval₂_apply, SmoothForm.degreeOneEquiv_apply_apply_vec]
+  rw [collarField_def, SmoothForm.liouvilleField_eq_iff hx]
+  simp only [SmoothBundleForm.eval₂_apply]
 
 /-- Write `λ s` and `μ s` for the slices of `Λ` and of its time derivative at `s`, and `Y s`,
 `Z s` for the Moser fields of `mextDerivₗ _ 1 Λ` with `-Λ` and `-Λ.timeDeriv` and cut-off `1`.
@@ -579,9 +565,8 @@ theorem collarField_eq_moserField_of_mul_deriv_eq_zero {x : M}
     (isInvertible_flat_mextDeriv_collarForm_of_mul_deriv_eq_zero Λ f χ C t hΩ hτ)).2 fun w ↦ ?_
   have h := bilinFormAt_mextDeriv_mpullback_moserField_neg Λ Λ hΩ w
   rw [SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply] at h
-  rw [mextDeriv_collarForm_apply, collarForm_apply, hτ, h, ContinuousAlternatingMap.smul_apply,
-    smul_eq_mul]
-  ring
+  rw [mextDeriv_collarForm_apply_of_mul_deriv_eq_zero Λ f χ C t hτ, collarForm_apply,
+    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, h, smul_eq_mul]
 
 /-- Where `χ (f x) = 1`, `χ' (f x) = 0` and the flat map of `Ω t = d (λ t)` at `x` is
 invertible, `SymplecticGeometry.collarField Λ f χ C t x` is `Y t x`, for `Y s` the Moser field
