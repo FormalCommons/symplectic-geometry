@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
@@ -52,8 +53,7 @@ variable [FiniteDimensional ℂ E] {ι : Type*} [Fintype ι] [LinearOrder ι]
   [LocallyFiniteOrderBot ι] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] IsManifold.restrictScalars_real
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

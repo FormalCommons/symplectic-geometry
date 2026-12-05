@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
@@ -102,8 +103,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] IsManifold.restrictScalars_real
 
 variable [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

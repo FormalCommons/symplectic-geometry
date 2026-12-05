@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
@@ -66,8 +67,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(ℂ, E) ∞ M] {Ω : Set M}
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] IsManifold.restrictScalars_real
 
 /-- **The weak `∂̄` of a smooth `1`-form is its classical `∂̄`.** On a complex manifold, a smooth
 `1`-form `α` satisfies the weak equation `∂̄α = h` on every open set `Ω`, where `h` is Tau Ceti's
