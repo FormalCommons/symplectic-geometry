@@ -857,8 +857,7 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
   obtain ⟨L⟩ := hU' (U ∩ U₁) (hU.inter hU₁)
     (subset_inter ((image_mono sphere_subset_closedBall).trans hιU) hιU₁)
   have hsrc := D.isHolomorphicToOrderAlongCore_chart.range_modelDisc_subset_source
-  have hsph : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
-    image_congr fun _ hx ↦ congrArg ι (D.reparam_eq_self (by simpa using hx))
+  have hsph := D.image_sphere_comp_reparam
   -- Step 2: the second interpolation `θ'`.
   obtain ⟨V₁, W₁, hV₁, hW₁, hsV₁, hV₁W₁, hW₁V₀, θ', hθ', hθ'V₁, hθ'θ, hθ'b, hθ's, hθ'c, hθ'η⟩ :=
     exists_interpolate_const_add_modelHandle_comp_symm (N := 8)

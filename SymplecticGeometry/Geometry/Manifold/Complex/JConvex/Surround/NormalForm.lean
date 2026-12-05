@@ -846,6 +846,11 @@ theorem image_reparam_closedBall : D.reparam '' closedBall 0 1 = closedBall 0 1 
   D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
     fun _ hx ↦ D.reparam_eq_self (by simpa using hx)
 
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The disc `ι ∘ σ` has the same boundary sphere as `ι`. -/
+theorem image_sphere_comp_reparam : (ι ∘ D.reparam) '' sphere 0 1 = ι '' sphere 0 1 :=
+  image_congr fun _ hx ↦ congrArg ι (D.reparam_eq_self (by simpa using hx))
+
 end RadialModelChart
 
 variable (E) in
