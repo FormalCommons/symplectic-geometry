@@ -29,7 +29,7 @@ The proof follows that of Tau Ceti's `TauCeti.HasWeakLineDerivOn.contDiffOn_smul
 rule is first proved for a real factor and then applied to the real and imaginary parts of `c`.
 
 The same rule, tested against one function on an open set `D` of a complex normed space, is an
-identity of integrals (the first lemma asks that the space be locally compact):
+identity of integrals:
 
 * `MeasureTheory.LocallyIntegrableOn.integral_mul_conjWirtingerDeriv_mul`:
   `∫_D w ∂̄_v(r θ) = ∫_D r w ∂̄_v θ + ∫_D w (∂̄_v r) θ` for `w` locally integrable on `D`, `r` of
@@ -163,15 +163,22 @@ theorem integrable_mul_conjWirtingerDeriv_mul (hw : LocallyIntegrableOn w D ν) 
 /-- **The Leibniz rule tested against a function.** On an open set `D`, for `w` locally integrable
 on `D`, `r` of class `C¹` on `D` and `θ` of class `C¹` with compact support in `D`,
 `∫_D w ∂̄_v(r θ) = ∫_D r w ∂̄_v θ + ∫_D w (∂̄_v r) θ`. -/
-theorem integral_mul_conjWirtingerDeriv_mul [LocallyCompactSpace V]
-    (hw : LocallyIntegrableOn w D ν) (hD : IsOpen D)
+theorem integral_mul_conjWirtingerDeriv_mul (hw : LocallyIntegrableOn w D ν) (hD : IsOpen D)
     (hr : ContDiffOn ℝ 1 r D) (hθ : ContDiff ℝ 1 θ) (hθc : HasCompactSupport θ)
     (hθD : tsupport θ ⊆ D) (v : V) :
     ∫ y in D, w y * conjWirtingerDeriv (fun y ↦ r y * θ y) y v ∂ν =
       ∫ y in D, r y * w y * conjWirtingerDeriv θ y v ∂ν +
         ∫ y in D, w y * (conjWirtingerDeriv r y v * θ y) ∂ν := by
-  rw [← integral_add ((hw.continuousOn_mul hr.continuousOn hD.isLocallyClosed)
-    |>.integrable_mul_conjWirtingerDeriv hθ hθc hθD v)
+  have hsupp : tsupport (fun y ↦ r y * conjWirtingerDeriv θ y v) ⊆ D :=
+    (tsupport_mul_subset_right ..).trans ((tsupport_conjWirtingerDeriv_apply_subset ..).trans hθD)
+  have hint : Integrable (fun y ↦ r y * w y * conjWirtingerDeriv θ y v) (ν.restrict D) := by
+    refine ((hw.integrable_smul_right_of_hasCompactSupport
+      ((hr.continuousOn.mul (hθ.continuous_conjWirtingerDeriv_apply v).continuousOn).mono hsupp)
+      (hθc.conjWirtingerDeriv_apply v).mul_left hsupp).restrict).congr
+      (Eventually.of_forall fun y ↦ ?_)
+    simp only [smul_eq_mul, Pi.mul_apply]
+    ring
+  rw [← integral_add hint
     (hw.integrable_mul_conjWirtingerDeriv_mul hD hr hθ.continuous hθc hθD v)]
   refine setIntegral_congr_fun hD.measurableSet fun y hy ↦ ?_
   rw [conjWirtingerDeriv_fun_mul ((hr.contDiffAt (hD.mem_nhds hy)).differentiableAt one_ne_zero)
