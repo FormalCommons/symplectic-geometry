@@ -14875,7 +14875,8 @@ for `a₀ < 0` it is below `-ε₀` on `Icc a₀ 0` once
 `β` of row 14h.
 
 *The statement (row 19h5).* In `Surround/Relative/Basic.lean`,
-`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`. Hypotheses:
+`IsJOrthogonallyAttached.exists_surround_eqOn_steinGerm`, whose statement
+row 19h6 extends in place. Hypotheses:
 
 - those of `exists_surround` for `φ` and `ι` (with `[FiniteDimensional ℂ E]`
   and `[T2Space M]`), with `φ` strictly plurisubharmonic on
@@ -15148,13 +15149,11 @@ of 14d19 and 14d20). The second-order comparison that *Comparison with
   such that `ι '' (closedBall 0 ρ)` lies in `Φ '' (Φ.source ∩ range
   (modelDisc k m))` through `L ∘ σ`; in step 3, `U` also has closure
   disjoint from the compact `K ∩ φ ⁻¹' Iic b`, which misses the disc, and
-  lies in `{φ̂ > a₂}`; in step 5, `ε₀ ≤ -a₂ / 2`; in step 6, with
-  `-c < 0` the maximum of `ψ` on the compact
-  `K ∩ closure U ∩ φ ⁻¹' Iic (-ε₀ / 2)` (negative by 14d20c, since
-  that set lies on the core beyond the sphere), `A` also satisfies
-  `-A * c - 2 * ε₀ < inf φ̂ - ε₀` over the closure of `D'`. Then
-  `S < φ̂ - ε₀` on `K ∩ closure U`: on its part in `{φ ≥ -ε₀ / 2}` since
-  `ψ ≤ 0` there, and on the rest by the choice of `A`; off `U` as in
+  lies in `{φ̂ > a₂}`; in step 5, `ε₀ = -a₂ / 2`; in step 6, with
+  `-c < 0` the maximum of `f₁` on the compact `K ∩ closure U`
+  (negative: that set lies on the disc or, by 14d20c, on the core
+  beyond the sphere), also `δ₃ ≤ c`. Then `S ≤ A * h (-δ₃) - 2 * ε₀ <
+  φ̂ - ε₀` on `K ∩ closure U` by the choice of `A`; off `U` as in
   19h5. That condition is open, so `V'` can be taken to contain `K`.
   The bound: on `U`, `ψ' ≥ φ̂ > a₂` (`le_smoothedMax_left`); off `U`,
   `ψ' = φ` on `{φ ≤ 0}`, and `ψ' ≥ S > -2 * ε₀ ≥ a₂` on `{φ > 0}`.
