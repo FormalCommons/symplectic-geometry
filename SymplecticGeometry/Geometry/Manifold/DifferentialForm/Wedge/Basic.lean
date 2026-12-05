@@ -20,10 +20,11 @@ wedge at a point depends only on the values of its factors there
 
 Pullback along a map `f` within a set `s` preserves the paired wedge
 `TauCeti.RoughForm.wedgeWith μ` of fixed-coefficient rough forms
-(`TauCeti.mpullbackWithin_wedgeWith`). Tau Ceti states this for the pullback without a set
-(`TauCeti.mpullback_wedgeWith`) and for the bundle-valued pullback within a set
-(`TauCeti.bundleMpullbackWithin_roughFormWedgeWith`); the proof is that of
-`TauCeti.mpullback_wedgeWith`, with `s` in place of the whole space.
+(`TauCeti.mpullbackWithin_wedgeWith`). Tau Ceti defines `TauCeti.mpullbackWithin` as the
+bundle-valued pullback within a set, so this is Tau Ceti's
+`TauCeti.bundleMpullbackWithin_roughFormWedgeWith` for fixed coefficients; as that definition
+is not exposed, the proof reads both sides pointwise through `TauCeti.mpullbackWithin_apply` and
+`TauCeti.bundleMpullbackWithin_apply`.
 
 ## Main results
 
@@ -82,6 +83,8 @@ theorem mpullbackWithin_wedgeWith (μ : F₁ →L[ℝ] F₂ →L[ℝ] F₃) (f :
     (φ : RoughForm I M F₁ k) (ψ : RoughForm I M F₂ l) :
     mpullbackWithin I' I f s (φ.wedgeWith μ ψ) =
       (mpullbackWithin I' I f s φ).wedgeWith μ (mpullbackWithin I' I f s ψ) := by
+  -- `mpullbackWithin` is `bundleMpullbackWithin`, but Tau Ceti does not expose that definition,
+  -- so the two pullbacks are compared pointwise, by their evaluation lemmas.
   ext x v
   have hφ : mpullbackWithin I' I f s φ x = bundleMpullbackWithin I' I f s φ x := by
     ext w

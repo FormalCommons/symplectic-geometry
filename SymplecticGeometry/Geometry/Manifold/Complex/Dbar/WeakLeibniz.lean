@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Leibniz
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
@@ -37,8 +36,9 @@ The same holds one degree up: if a `1`-form `f` satisfies the weak equation `∂
 being Tau Ceti's `TauCeti.RoughForm.wedgeWith` for the multiplication of `ℂ`, which takes
 `(v, w)` to `∂̄η(v) f(w) - ∂̄η(w) f(v)`. In the chart, the equation for `f` is tested against
 `(η ∘ φ.symm) θ`, and the product rule is applied to each of the two terms `f(w) ∂̄θ(v)` and
-`f(v) ∂̄θ(w)` of the weak equation; the pullback of the wedge is evaluated by
-`TauCeti.mpullbackWithin_wedgeWith` and `TauCeti.RoughForm.wedgeWith_apply_one_one`.
+`f(v) ∂̄θ(w)` of the weak equation; the pullback of the wedge is read in the chart by
+`mpullbackWithin_extChartAt_symm_wedgeWith_ofSubsingleton_dbarFunction_apply`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`.
 
 ## Main results
 
@@ -157,6 +157,7 @@ theorem HasWeakDbarOn.contMDiffOn_mul (hΩ : IsOpen Ω) {u : M → ℂ}
   linear_combination hw' - hL
 
 omit [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] in
+open SmoothAlmostComplexStructure in
 /-- In the chart at `x`, at a point `y` of the chart's target, the `2`-form `η h + ∂̄η ∧ f`
 reads on `(v, w)` as `η h (v, w) + ∂̄η(v) f(w) - ∂̄η(w) f(v)` read in the chart: `h` and `f` by
 their pullbacks and `∂̄η` by the conjugate Wirtinger derivative of `η ∘ φ.symm`. -/
@@ -177,14 +178,10 @@ private theorem mpullbackWithin_extChartAt_symm_smul_add_wedgeWith_dbarFunction_
           conjWirtingerDeriv (η ∘ (extChartAt 𝓘(ℝ, E) x).symm) y w *
             mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y
               ![v]) := by
-  have hd (u : E) :=
-    SmoothAlmostComplexStructure.mpullbackWithin_extChartAt_symm_ofSubsingleton_dbarFunction_apply
-      x hy η u
-  rw [← hd v, ← hd w]
   rw [mpullbackWithin_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
-    mpullbackWithin_wedgeWith, RoughForm.wedgeWith_apply_one_one _ _ _ y v w]
-  simp only [mpullbackWithin_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
-    ContinuousLinearMap.mul_apply']
+    mpullbackWithin_extChartAt_symm_wedgeWith_ofSubsingleton_dbarFunction_apply
+      x hy η f v w]
+  simp only [mpullbackWithin_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
 
 /-- **The Leibniz rule for the weak `∂̄` of a `1`-form.** On a complex manifold, if `∂̄f = h`
 weakly on an open set `Ω` for a `1`-form `f` and a `2`-form `h`, and `η : M → ℂ` is smooth on
