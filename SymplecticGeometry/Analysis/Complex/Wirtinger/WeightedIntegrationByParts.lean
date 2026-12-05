@@ -218,8 +218,8 @@ theorem weightedPairingRemainder_eq_zero {φ : V → ℝ} {X Y : V → V} {u w :
 
 /-- For a `C¹` weight `φ`, a `C¹` field `X`, a `C²` field `Y` and `C¹` functions `u`, `w`, the
 lower-order integrand is continuous. -/
-theorem continuous_weightedPairingRemainder [FiniteDimensional ℂ V] {φ : V → ℝ} {X Y : V → V}
-    {u w : V → ℂ} (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hY : ContDiff ℝ 2 Y)
+theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u w : V → ℂ}
+    (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hY : ContDiff ℝ 2 Y)
     (hu : ContDiff ℝ 1 u) (hw : ContDiff ℝ 1 w) :
     Continuous (weightedPairingRemainder φ X Y u w) := by
   have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
