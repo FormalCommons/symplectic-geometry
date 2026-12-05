@@ -17,7 +17,8 @@ logarithm is usually composed with positive quantities such as squared norms.
 
 It also treats `u ↦ √(log (u / δ))` for `δ > 0`, which vanishes at `δ`: it is continuous on
 `[δ, ∞)` (`Real.continuousOn_sqrt_log_div`), and its derivative at `u > δ` is
-`1 / (2 u √(log (u / δ)))` (`Real.hasDerivAt_sqrt_log_div`).
+`1 / (2 u √(log (u / δ)))` (`Real.hasDerivAt_sqrt_log_div`). Finally, the derivative of
+`r ↦ -log (c - r)` at `r < c` is `(c - r)⁻¹` (`Real.hasDerivAt_neg_log_sub`).
 -/
 
 public section
@@ -47,6 +48,11 @@ theorem hasDerivAt_sqrt_log_div (hδ : 0 < δ) {u : ℝ} (hu : δ < u) :
   have h := (((hasDerivAt_id' u).div_const δ).log (div_pos hu₀ hδ).ne').sqrt hL.ne'
   convert h using 1
   field_simp
+
+/-- For `r < c`, the derivative of `r ↦ -log (c - r)` at `r` is `(c - r)⁻¹`. -/
+theorem hasDerivAt_neg_log_sub {c r : ℝ} (hr : r < c) :
+    HasDerivAt (fun r ↦ -log (c - r)) (c - r)⁻¹ r :=
+  (((hasDerivAt_id' r).const_sub c).log (sub_ne_zero.2 hr.ne')).neg.congr_deriv (by simp [neg_div])
 
 end Real
 
