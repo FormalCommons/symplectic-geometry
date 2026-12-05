@@ -165,7 +165,8 @@ and `θ = φ`. This is Steps 2–4 of the proof of Theorem 8.5 of Cieliebak–El
   the same on an open set of `Φ.target` containing `Φ (ι₀ (sphere 0 1))`.
 * `SymplecticGeometry.RadialModelChart`: a radial reparametrization `σ` of a disc and a chart
   `Φ` along `ι ∘ σ`, with `RadialModelChart.image_reparam_closedBall`: `σ` maps the closed
-  unit ball onto itself.
+  unit ball onto itself, and `RadialModelChart.image_closedBall_subset_image_chart`: `Φ` maps
+  every set containing the closed unit ball of the core onto a set containing the closed disc.
 * `SymplecticGeometry.NormalFormChart` and `SymplecticGeometry.NormalFormLevel`: the data of
   the normal form chosen before the open set `U` in which `φ` is changed, and that chosen for
   `U`.
@@ -857,6 +858,41 @@ omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 theorem image_reparam_closedBall : D.reparam '' closedBall 0 1 = closedBall 0 1 :=
   D.reparam.toEquiv.image_closedBall_eq_of_eqOn_sphere (by simpa using D.norm_reparam_lt_one_iff)
     fun _ hx ↦ D.reparam_eq_self (by simpa using hx)
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The inverse of the radial reparametrization keeps the closed unit ball and its complement. -/
+theorem norm_reparam_symm_le_one_iff (x : EuclideanSpace ℝ (Fin k)) :
+    ‖D.reparam.symm x‖ ≤ 1 ↔ ‖x‖ ≤ 1 := by
+  have h : D.reparam (D.reparam.symm x) ∈ D.reparam '' closedBall 0 1 ↔
+      D.reparam.symm x ∈ closedBall 0 1 :=
+    D.reparam.injective.mem_set_image
+  rw [D.image_reparam_closedBall, D.reparam.apply_symm_apply] at h
+  simpa only [mem_closedBall_zero_iff] using h.symm
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The chart maps a set containing the points `modelDisc k m z` of the core with `‖z‖ ≤ 1` onto
+a set containing the closed disc `ι '' closedBall 0 1`. -/
+theorem image_closedBall_subset_image_chart
+    {S : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))}
+    (hS : ∀ z ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, modelDisc k m z ∈ S) :
+    ι '' closedBall 0 1 ⊆ D.chart '' S := by
+  rintro _ ⟨x, hx, rfl⟩
+  refine ⟨modelDisc k m (D.reparam.symm x), hS _ ?_, ?_⟩
+  · simpa only [mem_closedBall_zero_iff, D.norm_reparam_symm_le_one_iff] using hx
+  · rw [D.chart_modelDisc, Function.comp_apply, D.reparam.apply_symm_apply]
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- `RadialModelChart.image_closedBall_subset_image_chart` for a disc `ι ∘ L` read through a
+linear isometry equivalence `L : ℝᵏ ≃ F`: the chart maps a set containing the points
+`modelDisc k m z` of the core with `‖z‖ ≤ 1` onto a set containing `ι '' closedBall 0 1`. -/
+theorem image_closedBall_subset_image_chart_of_comp {F : Type*} [SeminormedAddCommGroup F]
+    [NormedSpace ℝ F] {ι : F → M} {L : EuclideanSpace ℝ (Fin k) ≃ₗᵢ[ℝ] F}
+    (D : RadialModelChart E m φ (ι ∘ L) C N)
+    {S : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))}
+    (hS : ∀ z ∈ closedBall (0 : EuclideanSpace ℝ (Fin k)) 1, modelDisc k m z ∈ S) :
+    ι '' closedBall 0 1 ⊆ D.chart '' S := by
+  have h := D.image_closedBall_subset_image_chart hS
+  rwa [image_comp, L.image_closedBall, map_zero] at h
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- The disc `ι ∘ σ` has the same boundary sphere as `ι`. -/
