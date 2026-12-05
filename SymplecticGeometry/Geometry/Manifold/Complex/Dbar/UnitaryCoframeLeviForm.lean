@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import Mathlib.Algebra.Order.Chebyshev
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Levi forms in the dual unitary frame of a holomorphic chart
@@ -58,9 +59,7 @@ local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- **The Levi form of the volume density is bounded on the dual frame.** Let `κ` be the
 Riemannian Jacobian of the inverse of the chart at `p`, in the basis `Module.finBasis ℝ E`, and

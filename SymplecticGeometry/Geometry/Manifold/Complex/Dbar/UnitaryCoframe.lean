@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # A unitary frame of `(0,1)`-forms on the source of a holomorphic chart
@@ -501,9 +502,7 @@ section Smooth
 variable [IsManifold 𝓘(ℝ, E) ∞ M]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- For a smooth Riemannian metric, the forms of the unitary frame are smooth sections of the
 bundle of complex `1`-forms over the source of the chart at `p`. -/
@@ -750,9 +749,7 @@ local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- For a smooth Riemannian metric, the coefficients of the frame dual to the unitary frame are
 smooth on the target of the chart at `p`. -/
@@ -817,9 +814,7 @@ local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable [T2Space M]
 

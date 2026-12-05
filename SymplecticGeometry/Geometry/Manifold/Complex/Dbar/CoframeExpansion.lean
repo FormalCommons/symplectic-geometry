@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeTwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # `∂̄` of a `(0,1)`-form in the unitary coframe of a holomorphic chart
@@ -94,9 +95,7 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [T2Space M] [LinearOrder ι] [LocallyFiniteOrderBot ι] [Fintype ι]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- The coefficients of `∂̄` in the unitary coframe of the chart at `p`: at a point `z` of the
 chart, `unitaryCoframeDbarCoeff b p j k m z` is the reading in the chart of `∂̄ (ω' m)` on the

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Forms of type `(0,2)` in the unitary coframe of a holomorphic chart
@@ -79,9 +80,7 @@ local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable [T2Space M] [Fintype ι]
 

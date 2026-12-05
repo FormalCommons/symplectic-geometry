@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Regularity of weak solutions of `Δu = f`
@@ -109,12 +110,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {m k l : ℕ}
 
-/-- The Riemannian volume measure needs only a continuous metric. -/
-local instance [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+-- The Riemannian volume measure needs only a continuous metric.
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-! ### Weak solutions -/
 

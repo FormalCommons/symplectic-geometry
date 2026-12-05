@@ -17,6 +17,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The weighted pairing with a one-form supported in a chart, read in the chart
@@ -198,9 +199,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
 
 variable [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
-local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- **The weighted pairing with a `1`-form supported in a chart, in the chart.** Let `M` be a
 manifold modelled on `E` with a smooth Riemannian metric and its volume `μ`, `Ω ⊆ M` open, `ψ` a

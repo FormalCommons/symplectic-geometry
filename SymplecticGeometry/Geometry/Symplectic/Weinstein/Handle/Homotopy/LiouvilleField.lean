@@ -390,8 +390,8 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
   -- The metric of a compatible almost complex structure, for which `‖X_φ‖ = ‖dφ‖`.
   obtain ⟨J, hJ⟩ := hωn.exists_compatible
   let := hJ.riemannianBundle
-  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
-    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    (I := 𝓘(ℝ, E)) (M := M)
   -- Along `Δ`, small perturbations of convex combinations of `X` and `Y'` stay gradient-like.
   obtain ⟨V₃, hV₃, hΔV₃, ε, hε, hgl⟩ :=
     exists_isOpen_forall_isGradientLikeAt_one_sub_smul_add_smul_add hΔc hO₁ hJ.metric

@@ -28,6 +28,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorp
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Gradient-like vector fields
@@ -875,8 +876,8 @@ theorem exists_nhds_mul_le_of_mvfderiv_apply_pos
       ∀ y ∈ U, c * (g.inner y (X y) (X y) + ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2) ≤
         mvfderiv 𝓘(ℝ, E) f y (X y) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := ∞)
-    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    (I := 𝓘(ℝ, E)) (M := M)
   have hX' := hX.continuousAt
   have hXX : ContinuousAt (fun y ↦ g.inner y (X y) (X y)) x :=
     g.toContinuousRiemannianMetric.continuousAt_inner (b := id) hX' hX'
@@ -1308,8 +1309,8 @@ private theorem exists_isOpen_forall_isGradientLikeAt_add_of_notMem_criticalPoin
       g.toContinuousRiemannianMetric hKc
   simp only [ContMDiffRiemannianMetric.toContinuousRiemannianMetric_inner] at hgC
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g'.toRiemannianMetric⟩
-  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := ∞)
-    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  have := IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
+    (I := 𝓘(ℝ, E)) (M := M)
   -- The squared norm of the gradient for `g'` is positive at `y`, and continuous there.
   have hGy : 0 < ‖mgradient 𝓘(ℝ, E) f y‖ ^ 2 := by
     rw [sq_pos_iff, norm_ne_zero_iff, Ne, mgradient_eq_zero_iff]

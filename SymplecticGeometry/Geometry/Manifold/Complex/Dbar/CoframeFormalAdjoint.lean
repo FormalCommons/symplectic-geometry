@@ -15,6 +15,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The weighted formal adjoint of `∂̄` in the unitary coframe of a holomorphic chart
@@ -108,10 +109,7 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
-local instance instIsContinuousRiemannianBundleCoframeFormalAdjoint :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 /-- **The weighted adjoint side of `∂̄`, read in a holomorphic chart.** Let `Ω` be open, `ψ` any
 weight and `f` a smooth complex `1`-form whose support lies in `U = unitaryCoframeDomain E p`.

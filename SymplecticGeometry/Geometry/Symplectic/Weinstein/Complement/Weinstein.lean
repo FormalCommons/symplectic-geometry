@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -122,7 +123,7 @@ theorem exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive
           mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
-    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+    IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
   -- Step 1: `‖∂ s‖ ≥ m > 0` on a neighbourhood `U` of the zero set.
   obtain ⟨U, hU, m, hm, hmU⟩ := exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection
     (J := J) hα hs (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)

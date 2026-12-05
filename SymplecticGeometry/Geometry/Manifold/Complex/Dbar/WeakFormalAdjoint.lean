@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The weighted formal adjoint identity for a weak `∂̄`, and the adjoint of `weakDbar`
@@ -109,9 +110,10 @@ variable [T2Space M] [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
+-- An instance rather than `attribute [local instance]`: with the attribute, elaborating the proof
+-- of `adjoint_weakDbar_apply` runs out of heartbeats.
 local instance : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable {Ω : Set M} {ψ : M → ℝ} {f : SmoothForm 𝓘(ℝ, E) M ℂ 1} {u : M → ℂ}
   {w : RoughForm 𝓘(ℝ, E) M ℂ 1}

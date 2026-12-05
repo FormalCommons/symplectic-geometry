@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # Weighted integrals of a `(0,1)`-form read in the unitary coframe of a holomorphic chart
@@ -114,12 +115,7 @@ local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
--- Named: the automatic name would be that of the same instance of `Dbar/CoframeTwoForm.lean`,
--- which this file imports through `Dbar/CoframeExpansion.lean`.
-local instance instIsContinuousRiemannianBundleCoframeIntegral :
-    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
-    (IB := 𝓘(ℝ, E)) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+attribute [local instance] IsContMDiffRiemannianBundle.isContinuousRiemannianBundle_tangentSpace
 
 variable [T2Space M] [LinearOrder ι] [LocallyFiniteOrderBot ι]
 
