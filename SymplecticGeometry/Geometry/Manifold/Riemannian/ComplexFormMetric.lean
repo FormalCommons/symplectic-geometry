@@ -95,6 +95,8 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq`: in degree
   one, these are the squared operator norms of the real and imaginary parts, by Tau Ceti's
   `ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one`.
+* `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le`: the norm of the
+  wedge of two `1`-forms is at most the product of their norms.
 * `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
 * `SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`:
   over a compact subset of a chart target, the pullbacks of forms by the inverse chart are
@@ -120,7 +122,7 @@ public section
 noncomputable section
 
 open Bundle Complex
-open scoped InnerProductSpace Manifold
+open scoped ComplexConjugate InnerProductSpace Manifold
 
 namespace SymplecticGeometry
 
@@ -451,6 +453,29 @@ theorem norm_toWithHermitianGram_ofSubsingleton_sq (x : M) (ℓ : TangentSpace I
       ← ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one,
       Real.sq_sqrt (TauCeti.alternatingFormInner_self_nonneg _)]
   rw [norm_toWithHermitianGram_sq, hsq, hsq]
+
+/-- The Hermitian Gram norm of the wedge `α ∧ β` of two complex `1`-forms, taken for the
+multiplication of `ℂ`, is at most `|α| |β|`: by the Gram determinant
+`SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul`, its square is
+`|α|² |β|² - |⟪α, β⟫|²`. -/
+theorem norm_toWithHermitianGram_wedgeMul_le (x : M)
+    (α β : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℂ) :
+    ‖toWithHermitianGram I M 2 x (α.wedgeMul β)‖ ≤
+      ‖toWithHermitianGram I M 1 x α‖ * ‖toWithHermitianGram I M 1 x β‖ := by
+  set a := toWithHermitianGram I M 1 x α
+  set b := toWithHermitianGram I M 1 x β
+  have hab : ⟪b, a⟫_ℂ = conj ⟪a, b⟫_ℂ := (inner_conj_symm b a).symm
+  have hsq : ‖toWithHermitianGram I M 2 x (α.wedgeMul β)‖ ^ 2 =
+      ‖a‖ ^ 2 * ‖b‖ ^ 2 - ‖⟪a, b⟫_ℂ‖ ^ 2 := by
+    rw [@norm_sq_eq_re_inner ℂ, inner_toWithHermitianGram,
+      complexAlternatingFormInner_wedgeMul_wedgeMul, ← inner_toWithHermitianGram,
+      ← inner_toWithHermitianGram, ← inner_toWithHermitianGram, ← inner_toWithHermitianGram,
+      inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hab, mul_conj,
+      ← Complex.sq_norm]
+    simp only [RCLike.re_to_complex, sub_re, ofReal_re]
+    norm_cast
+  rw [← pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero, hsq, mul_pow]
+  nlinarith [sq_nonneg ‖⟪a, b⟫_ℂ‖]
 
 /-- The fibre norm of the copy is continuous on the total space: it is the square root of the
 sum of the squared real Gram norms of the real and imaginary parts, which are continuous. -/
