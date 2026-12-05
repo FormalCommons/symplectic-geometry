@@ -29,7 +29,8 @@ For a smooth `i`-invariant real metric `g` on a complex vector bundle `V`, Tau C
 `g.complexInnerProductSpace hI` of two smooth maps into the total space is smooth. This file states
 the same fact for a complex bundle whose fibres already carry a Hermitian product and a real inner
 product for the same norm, the real one `C^n` (`IsContMDiffRiemannianBundle`), within a set at a
-point (`ContMDiffWithinAt.inner_bundle_complex`) and on a set (`ContMDiffOn.inner_bundle_complex`).
+point (`ContMDiffWithinAt.inner_bundle_complex`), at a point (`ContMDiffAt.inner_bundle_complex`),
+on a set (`ContMDiffOn.inner_bundle_complex`) and everywhere (`ContMDiff.inner_bundle_complex`).
 The proof adapts that of Tau Ceti's `contMDiff_hermitianPairing`: the Hermitian product is
 `⟪v, w⟫_ℝ + i ⟪i v, w⟫_ℝ`, by polarization (Tau Ceti's `TauCeti.inner_real_eq_re_inner` and
 `TauCeti.im_inner_eq_real_inner_I_smul`), and both terms are smooth by Mathlib's
@@ -170,6 +171,16 @@ theorem ContMDiffWithinAt.inner_bundle_complex [IsContMDiffRiemannianBundle IB n
 
 /-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product
 for the same norm, with the real inner product `C^n`, the Hermitian product of two maps into the
+total space over a common base map is `C^n` at a point where both maps are. -/
+theorem ContMDiffAt.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
+    {b : M → B} {v w : ∀ m, V (b m)} {x : M}
+    (hv : ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, v m⟩ : TotalSpace F V)) x)
+    (hw : ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, w m⟩ : TotalSpace F V)) x) :
+    ContMDiffAt IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) x :=
+  ContMDiffWithinAt.inner_bundle_complex hv hw
+
+/-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product
+for the same norm, with the real inner product `C^n`, the Hermitian product of two maps into the
 total space over a common base map is `C^n` on a set where both maps are. -/
 theorem ContMDiffOn.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
     {b : M → B} {v w : ∀ m, V (b m)} {s : Set M}
@@ -177,5 +188,15 @@ theorem ContMDiffOn.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
     (hw : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, w m⟩ : TotalSpace F V)) s) :
     ContMDiffOn IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) s :=
   fun x hx ↦ (hv x hx).inner_bundle_complex (hw x hx)
+
+/-- On a complex vector bundle whose fibres carry a Hermitian product and a real inner product
+for the same norm, with the real inner product `C^n`, the Hermitian product of two `C^n` maps
+into the total space over a common base map is `C^n`. -/
+theorem ContMDiff.inner_bundle_complex [IsContMDiffRiemannianBundle IB n F V]
+    {b : M → B} {v w : ∀ m, V (b m)}
+    (hv : ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, v m⟩ : TotalSpace F V)))
+    (hw : ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, w m⟩ : TotalSpace F V))) :
+    ContMDiff IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) :=
+  fun x ↦ (hv x).inner_bundle_complex (hw x)
 
 end GivenInstances
