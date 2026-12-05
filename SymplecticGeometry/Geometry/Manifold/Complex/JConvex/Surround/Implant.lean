@@ -83,7 +83,7 @@ norm of the first.
   widths, `Ψ`, `g`, `f` and `h`).
 * `SymplecticGeometry.IsJOrthogonallyAttached.exists_modelSurround_implant`: a smooth `f` equal
   to `φ` off `W₀ ∪ Φ '' H γ'` and to `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, with no critical
-  points in `{f ≤ 0}` but `ι (σ 0)` and critical points of `φ` near which `f = φ`, equal to `θ'`
+  points in `{f ≤ 0}` but `ι 0` and critical points of `φ` near which `f = φ`, equal to `θ'`
   or to the model near every point of `{f < c}` for some `c > 0`, with `0` a regular value and
   the disc in `{f < 0}`, negative at the points of the core beyond the sphere where `φ < 0`,
   and `h y = g (y - 1) - g (-1)` with `h ∘ f` strictly plurisubharmonic on `{f ≤ 0}`.
@@ -758,7 +758,7 @@ structure ModelSurroundImplant {m : ℕ} {φ : M → ℝ} {ι : EuclideanSpace �
     x ∈ D.chart '' {p | (shape p).2 ≤ innerWidth ^ 2 ∧ (shape p).1 ≤ (1 + innerWidth) ^ 2} ∧
       join =ᶠ[𝓝 x] (fun p ↦ 1 + handle p) ∘ D.chart.symm
   eq_or_mem_criticalPoints_of_join_nonpos (x) : x ∈ criticalPoints 𝓘(ℝ, E) join → join x ≤ 0 →
-    x = ι (D.reparam 0) ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ join =ᶠ[𝓝 x] φ
+    x = ι 0 ∨ x ∈ criticalPoints 𝓘(ℝ, E) φ ∧ join =ᶠ[𝓝 x] φ
   isRegularValue_join : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) join 0
   image_closedBall_subset_join_neg : ι '' closedBall 0 1 ⊆ {x | join x < 0}
   join_chart_modelDisc_neg (x) : 1 < ‖x‖ → modelDisc k m x ∈ D.chart.source →
@@ -812,7 +812,7 @@ and then, for every open `U` containing `ι '' closedBall 0 1` and every open `U
 * a smooth `f : M → ℝ` equal to `φ` near every point off `W₀ ∪ Φ '' H γ'` and to
   `(1 + Ψ) ∘ Φ.symm` on `Φ '' H γ`, equal, for some `c > 0`, near every point of `{f < c}` to
   `θ'` or, at the points of `Φ '' H γ`, to `(1 + Ψ) ∘ Φ.symm`, whose critical points in
-  `{f ≤ 0}` are `ι (σ 0)` and critical points of `φ` near which `f = φ`, with `0` a regular
+  `{f ≤ 0}` are `ι 0` and critical points of `φ` near which `f = φ`, with `0` a regular
   value, `ι '' closedBall 0 1 ⊆ {f < 0}`, and `f < 0` at the points `Φ (modelDisc k m x)` of the
   core with `1 < ‖x‖` and `modelDisc k m x ∈ Φ.source` at which `φ < 0`;
 * the function `h y = g (y - 1) - g (-1)`, smooth with `h 0 = 0`, `h' > 0` and `h'' ≥ 0`, such
@@ -926,7 +926,8 @@ theorem exists_modelSurround_implant {φ : M → ℝ} (hφ : ContMDiff 𝓘(ℝ,
     join_eventuallyEq := hfφ
     eqOn_join := hfΨ
     exists_join_eventuallyEq := hcasesc
-    eq_or_mem_criticalPoints_of_join_nonpos := hcrit
+    eq_or_mem_criticalPoints_of_join_nonpos x hxc hx :=
+      (hcrit x hxc hx).imp_left fun h ↦ h.trans (by simp)
     isRegularValue_join := hf0
     image_closedBall_subset_join_neg := by
       simpa only [image_comp, D.image_reparam_closedBall] using hfdisc

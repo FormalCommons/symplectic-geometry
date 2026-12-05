@@ -20,7 +20,8 @@ the first two facts for the exterior derivative and for pullback,
 `TauCeti.SmoothForm.complexificationEquiv_baseChange_mpullback`; here they hold for an arbitrary
 real-linear map.
 
-It also records that a complex form is determined by its real and imaginary parts.
+It also records that a complex form is determined by its real and imaginary parts, and gives the
+real and imaginary parts of a complex multiple of a complex form.
 
 ## Main definitions
 
@@ -39,6 +40,8 @@ It also records that a complex form is determined by its real and imaginary part
 * `TauCeti.SmoothForm.ext_iff_realPart_imaginaryPart`: a complex form is determined by its real
   and imaginary parts; `TauCeti.SmoothForm.eq_zero_iff_realPart_imaginaryPart` is the case of
   zero.
+* `TauCeti.SmoothForm.mapCoeff_reCLM_smul`, `TauCeti.SmoothForm.mapCoeff_imCLM_smul`: the real
+  and imaginary parts of `c • φ`, for `c : ℂ`.
 -/
 
 public section
@@ -66,6 +69,24 @@ theorem mapCoeff_reCLM_mapCoeff_ofRealCLM (α : SmoothForm I M ℝ k) :
 theorem mapCoeff_imCLM_mapCoeff_ofRealCLM (α : SmoothForm I M ℝ k) :
     mapCoeff Complex.imCLM (mapCoeff Complex.ofRealCLM α) = 0 := by
   simpa using imaginaryPart_ofReal_add_I_smul_ofReal α 0
+
+/-- The real part of `c • φ`, for a complex scalar `c` and a complex form `φ`, is
+`c.re • Re φ - c.im • Im φ`. -/
+@[simp]
+theorem mapCoeff_reCLM_smul (c : ℂ) (φ : SmoothForm I M ℂ k) :
+    mapCoeff Complex.reCLM (c • φ) =
+      c.re • mapCoeff Complex.reCLM φ - c.im • mapCoeff Complex.imCLM φ := by
+  ext x v
+  simp [RoughForm.mapCoeff_apply]
+
+/-- The imaginary part of `c • φ`, for a complex scalar `c` and a complex form `φ`, is
+`c.re • Im φ + c.im • Re φ`. -/
+@[simp]
+theorem mapCoeff_imCLM_smul (c : ℂ) (φ : SmoothForm I M ℂ k) :
+    mapCoeff Complex.imCLM (c • φ) =
+      c.re • mapCoeff Complex.imCLM φ + c.im • mapCoeff Complex.reCLM φ := by
+  ext x v
+  simp [RoughForm.mapCoeff_apply]
 
 /-- A complex form is determined by its real and imaginary parts. -/
 theorem ext_iff_realPart_imaginaryPart (φ ψ : SmoothForm I M ℂ k) :
