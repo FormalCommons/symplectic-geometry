@@ -41,8 +41,8 @@ For a cut-off equal to `1` below a level `c'` and to `0` above a level `c''` of 
 derivative and its smoothness in `t`. It defines the Liouville field of that derivative, the
 field dual to the form under it, smooth in `(t, x)` where that derivative is nondegenerate, and
 shows the derivative nondegenerate at each point where `Ω ρ` is and a scalar factor does not
-vanish. It bounds `C` on a compact collar; the
-proof that the path is a Weinstein homotopy is built on these.
+vanish. It bounds `C` on a compact collar, and shows that for an antitone cut-off the exterior
+derivatives, their Liouville fields and `f` form a Weinstein homotopy.
 
 ## Main definitions
 
@@ -116,6 +116,15 @@ proof that the path is a Weinstein homotopy is built on these.
   whose collar `{c' ≤ f ≤ c''}` holds no critical point, with `Ω s` nondegenerate and `Y s`
   gradient-like for `f` on the collar for `s ∈ [0, 1]`, there is `C₀` with
   `|df (Z s)| ≤ C df (Y s)` on the collar for all `s ∈ [0, 1]` and `C ≥ C₀`.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_collarForm`: for a Weinstein
+  structure `(η, X, f)` with `λ 0 = ι_X η`, with `Ω s` nondegenerate and `Y s` gradient-like
+  for `f` on a set containing `{f ≤ c''}`, no critical point on the collar, the bound for `C`,
+  and an antitone `χ` equal to `1` below `c'` and to `0` above `c''`, the exterior
+  derivatives of the interpolated forms, their fields and `f` form a Weinstein homotopy. It
+  starts at `(η, X, f)`, is the path below `c'` and `(exp (C t) • η, X)` above `c''`. The
+  factor of the nondegeneracy condition is at least `1` on the collar by the bound, and `1` off
+  it, where `χ' = 0`; the field is gradient-like on the collar since `df` of it is a positive
+  multiple of `df (Y ρ)`, and it is `X` off the compact set `{f ≤ c''}`, hence complete.
 
 ## Implementation notes
 

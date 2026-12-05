@@ -16788,7 +16788,7 @@ contracting `df ∧ (Ω s) ^ n = 0` with `Y s` and with `Z s` gives
 
   ```lean
   theorem IsWeinsteinStructure.isWeinsteinHomotopy_collarForm
-      (hW : IsWeinsteinStructure ω X f) {U : Set M} (hU : IsOpen U)
+      (hW : IsWeinsteinStructure ω X f) {U : Set M}
       {c' c'' C : ℝ} (hfU : f ⁻¹' Iic c'' ⊆ U)
       (hΛ : ∀ x, (λ 0).val x = RoughForm.interior X ω.val x)
       (hnd : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ U, (SmoothTwoForm.flat (Ω s) x).IsInvertible)
