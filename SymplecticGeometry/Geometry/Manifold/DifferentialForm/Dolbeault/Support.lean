@@ -24,6 +24,8 @@ of a compactly supported form is compactly supported
   the support of `φ`.
 * `TauCeti.SmoothAlmostComplexStructure.isCompact_tsupport_delBar`: `∂bar` preserves compact
   support.
+* `TauCeti.SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_tsupport`: `∂bar φ` vanishes
+  off the support of `φ`.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_ofFunction_eq_zero_of_notMem_tsupport`: `∂bar`
   of the `0`-form of a smooth function vanishes off the support of the function.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_eq_zero_of_eventually_eq_zero`: `∂bar φ` vanishes
@@ -75,21 +77,23 @@ theorem isCompact_tsupport_delBar {φ : SmoothForm I M F k}
   hφ.of_isClosed_subset (isClosed_tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) _)
     (J.tsupport_delBar_subset φ)
 
+/-- `∂bar φ` vanishes off the topological support of `φ`. -/
+theorem delBar_eq_zero_of_notMem_tsupport {φ : SmoothForm I M F k} {x : M}
+    (hx : x ∉ _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) φ.val) : (J.delBar φ).val x = 0 :=
+  image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) fun h ↦
+    hx (J.tsupport_delBar_subset φ h)
+
 /-- `∂bar` of the `0`-form of a smooth function `f` vanishes off the topological support of `f`. -/
 theorem delBar_ofFunction_eq_zero_of_notMem_tsupport (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) {x : M}
     (hx : x ∉ tsupport f) : (J.delBar (SmoothForm.ofFunction f)).val x = 0 :=
-  image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (0 + 1)]→L[ℝ] F) fun h ↦ hx <| by
-    simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using
-      J.tsupport_delBar_subset (SmoothForm.ofFunction f) h
+  J.delBar_eq_zero_of_notMem_tsupport <| by
+    simpa [SmoothForm.coe_ofFunction f, RoughForm.tsupport_ofFunction] using hx
 
 /-- `∂bar φ` vanishes at a point `x` near which `φ` vanishes. -/
 theorem delBar_eq_zero_of_eventually_eq_zero {φ : SmoothForm I M F k} {x : M}
-    (h : ∀ᶠ y in 𝓝 x, φ.val y = 0) : (J.delBar φ).val x = 0 := by
-  have hx : x ∉ _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] F) φ.val :=
-    -- The zero of the fibre is that of the alternating maps, up to the bundle synonym.
-    notMem_tsupport_iff_eventuallyEq.2 (h.mono fun _ hy ↦ hy)
-  exact image_eq_zero_of_notMem_tsupport (α := E [⋀^Fin (k + 1)]→L[ℝ] F) fun h' ↦
-    hx (J.tsupport_delBar_subset φ h')
+    (h : ∀ᶠ y in 𝓝 x, φ.val y = 0) : (J.delBar φ).val x = 0 :=
+  -- The zero of the fibre is that of the alternating maps, up to the bundle synonym.
+  J.delBar_eq_zero_of_notMem_tsupport (notMem_tsupport_iff_eventuallyEq.2 (h.mono fun _ hy ↦ hy))
 
 /-- `∂bar φ` vanishes off a closed set `K` off which `φ` vanishes. -/
 theorem delBar_eq_zero_of_notMem_of_isClosed {φ : SmoothForm I M F k} {K : Set M}

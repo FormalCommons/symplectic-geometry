@@ -162,16 +162,14 @@ theorem mem_graph_weakDbarOne_ofSmoothForm_delBar (hΩ : IsOpen Ω)
     (hβμ : weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃
       (tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) β.val) ≠ ⊤) :
     (f, ⟨ComplexL2Form.ofSmoothForm (k := 0 + 2) _ hβ hβμ fun _ ↦
-        SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_of_isClosed _ (isClosed_tsupport _)
-          fun _ ↦ image_eq_zero_of_notMem_tsupport,
+        SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_tsupport _,
       ComplexL2Form.ofSmoothForm_mem_ofType _ _ _ hβJ.delBar⟩) ∈
       (weakDbarOne E Ω ψ₂ ψ₃).graph := by
   refine (mem_graph_weakDbarOne_iff hΩ hψ₂ hψ₃).2 <| (hasWeakDbarOneOn_delBar hΩ β).congr_ae hΩ
     ((ae_weightedRestrict_iff hψ₂).1 (hf.mono fun x hx ↦ by
       rw [hx, ContinuousLinearEquiv.symm_apply_apply])) ((ae_weightedRestrict_iff hψ₃).1 ?_)
   exact ComplexL2Form.coeFn_symm_ofSmoothForm (k := 0 + 2) (μ := weightedRestrict _ Ω ψ₃) hβ hβμ
-    fun _ ↦ SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_of_isClosed _
-      (isClosed_tsupport _) fun _ ↦ image_eq_zero_of_notMem_tsupport
+    fun _ ↦ SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_tsupport _
 
 /-- For `Ω` open, a weight `ψ₂` almost everywhere measurable on `Ω` and a weight `ψ₃` continuous
 on `Ω`, a class `f` of `(0,1)`-forms of weight `ψ₂` represented by a smooth `1`-form of type
@@ -255,8 +253,7 @@ theorem weakDbarOne_apply_of_isOfType [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   rw [← (LinearPMap.image_iff hu).2 hgraph]
   filter_upwards [ComplexL2Form.coeFn_ofSmoothForm (k := 0 + 2)
       (μ := weightedRestrict μ Ω ψ₃) hβc (measure_ne_top _ _)
-        fun _ ↦ J.delBar_eq_zero_of_notMem_of_isClosed (isClosed_tsupport _)
-          fun _ ↦ image_eq_zero_of_notMem_tsupport,
+        fun _ ↦ J.delBar_eq_zero_of_notMem_tsupport,
     hΩae ψ₃] with x hx hxΩ
   rw [hx, J.delBar_congr_of_eventuallyEq (hβα hxΩ)]
 
