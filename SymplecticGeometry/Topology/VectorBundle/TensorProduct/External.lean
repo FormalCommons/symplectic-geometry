@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.ExternalTensor.Basic
-public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 
 /-!
 # External tensor products of vector bundles

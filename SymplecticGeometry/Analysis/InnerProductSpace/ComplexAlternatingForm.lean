@@ -8,7 +8,6 @@ module
 public import TauCeti.Analysis.InnerProductSpace.AlternatingForm
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
-public import TauCeti.Analysis.Normed.Module.Alternating.Curry
 
 /-!
 # The Hermitian Gram inner product of complex-valued forms

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Cellular.Dimension
 public import TauCeti.AlgebraicTopology.Cohomology.ConnectedMap
-public import TauCeti.AlgebraicTopology.Homotopy.Relative.Skeleton
 public import TauCeti.Topology.CWComplex.Abstract.CellAttachment
 public import TauCeti.Topology.CWComplex.Classical.Extension
 public import TauCeti.Topology.CWComplex.Classical.RelativeCWComplex

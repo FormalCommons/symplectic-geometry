@@ -6,11 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
-public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
-public import TauCeti.Topology.Algebra.Module.ComplexSmulI
-public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Complex.Module

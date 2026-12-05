@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.PartitionOfUnity
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
 # Partitions of unity subordinate to balls

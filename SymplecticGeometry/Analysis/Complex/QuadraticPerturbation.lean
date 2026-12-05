@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Data.Finset.Sym
-public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Holomorphic quadratic polynomials parametrized by their coefficients

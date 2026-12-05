@@ -8,7 +8,6 @@ module
 public import TauCeti.Analysis.InnerProductSpace.HodgeStar.Kahler.Basic
 public import TauCeti.Analysis.Normed.Module.Alternating.Wedge.ContinuousLinearMap
 public import TauCeti.Analysis.InnerProductSpace.HodgeStar.AlternatingForm
-public import Mathlib.Analysis.Normed.Module.Alternating.Uncurry.Fin
 import SymplecticGeometry.Analysis.InnerProductSpace.HodgeStar.AlternatingForm
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Uncurry

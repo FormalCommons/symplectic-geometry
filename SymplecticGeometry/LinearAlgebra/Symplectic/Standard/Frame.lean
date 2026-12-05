@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Connected
 import SymplecticGeometry.Geometry.Symplectic.LinearMoser

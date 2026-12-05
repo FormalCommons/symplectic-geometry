@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.MeasureTheory.Integral.CircleAverage
 import SymplecticGeometry.MeasureTheory.Integral.Average
 

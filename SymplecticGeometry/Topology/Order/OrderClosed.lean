@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Order.OrderClosed
 
 /-!

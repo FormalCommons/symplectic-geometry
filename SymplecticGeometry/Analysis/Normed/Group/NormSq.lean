@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Strict sublevel sets of a multiple of the squared norm

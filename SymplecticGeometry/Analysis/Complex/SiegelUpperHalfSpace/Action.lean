@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
-public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 public import Mathlib.Analysis.Matrix.Normed
 public import TauCeti.GroupTheory.GroupAction.Transitive
-public import Mathlib.LinearAlgebra.SymplecticGroup
 public import TauCeti.LinearAlgebra.Matrix.Realify
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
 import TauCeti.Analysis.Calculus.FDeriv.Inv
@@ -17,8 +15,6 @@ import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Data.Matrix.Block
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
-import TauCeti.LinearAlgebra.Matrix.OfReal
-import TauCeti.LinearAlgebra.SymplecticGroup
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.OfReal
 import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric

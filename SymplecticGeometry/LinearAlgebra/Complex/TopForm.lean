@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.Geometry.Symplectic.Complex.TwoDim
 
 /-!

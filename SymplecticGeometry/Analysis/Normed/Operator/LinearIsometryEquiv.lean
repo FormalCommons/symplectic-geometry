@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 public import TauCeti.Analysis.Normed.Operator.LinearIsometryEquiv.Prod
 
 /-!

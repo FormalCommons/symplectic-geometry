@@ -5,14 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import SymplecticGeometry.LinearAlgebra.QuadraticForm.Signature
 public import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Coefficients
-public import TauCeti.AlgebraicTopology.Singular.BettiNumber
 
-import TauCeti.AlgebraicTopology.Cohomology.UniversalCoefficient.Field
-import TauCeti.LinearAlgebra.QuadraticForm.Radical
-import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # Consequences of Poincaré duality over a field

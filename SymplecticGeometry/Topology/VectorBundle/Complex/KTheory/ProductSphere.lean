@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.GrothendieckGroup.Monoidal.Basic
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.LaurentClutching
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.IdempotentRange
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.RieszProjection
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Biproduct
-import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Clutching
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.LaurentApproximation
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.NearbyClutching
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.HomotopyInvariance
@@ -18,7 +15,6 @@ import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.LinearClutching
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.PolynomialClutching
 import Mathlib.Topology.Separation.CompletelyRegular
-import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial
 
 /-!
 # Bundles over `X × ℂP¹`: clutchings, the lines `L m`, linear clutchings, generators of `K`

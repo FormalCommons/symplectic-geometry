@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import TauCeti.Geometry.Lie.Exponential.Units.Compatibility
 public import TauCeti.Geometry.Lie.Functor
-public import TauCeti.Geometry.Lie.Interior
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 
 /-!

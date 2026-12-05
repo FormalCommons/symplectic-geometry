@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.FiberBundle.Pullback
 public import TauCeti.Topology.VectorBundle.Core.Congr
 public import TauCeti.Topology.VectorBundle.FiniteRank.Pullback
-public import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 

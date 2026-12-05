@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
 public import TauCeti.Analysis.Calculus.FDeriv.NormalSegment
 
 import TauCeti.Analysis.Calculus.FDeriv.Prod

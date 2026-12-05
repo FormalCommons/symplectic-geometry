@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Degrees
 public import TauCeti.Analysis.Complex.Euclidean.Space
 import Mathlib.Algebra.MvPolynomial.CommRing
 import TauCeti.Algebra.MvPolynomial.Degrees

@@ -5,12 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Direction

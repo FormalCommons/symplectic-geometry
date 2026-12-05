@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Contact.Gray
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Contact.Family
 public import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Transports
@@ -15,13 +14,10 @@ import SymplecticGeometry.Geometry.Contact.Hamiltonian
 import SymplecticGeometry.Geometry.Contact.Moser
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Opens
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 
 /-!
 # The Gray vector field, the Gray isotopy and Gray stability

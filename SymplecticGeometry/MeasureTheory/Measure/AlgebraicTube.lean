@@ -5,13 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import SymplecticGeometry.Analysis.Complex.MvPolynomial.LogAverage
-import Mathlib.Analysis.Convex.Mul
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.MeasureTheory.Integral.Average
 import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.LineSlice

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.PolarCompatible
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 

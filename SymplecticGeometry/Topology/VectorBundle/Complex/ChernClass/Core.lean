@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
-public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.OfBundle
 public import TauCeti.Topology.VectorBundle.FiniteRank.Monoidal
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Tensor

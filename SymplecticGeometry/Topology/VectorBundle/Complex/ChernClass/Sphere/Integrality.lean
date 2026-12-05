@@ -7,12 +7,10 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ProjectiveLinePow
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Collapse
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Sphere.Basic
-import SymplecticGeometry.Topology.VectorBundle.Complex.KTheory.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.KTheory.ProjectiveLinePow
 
 /-!

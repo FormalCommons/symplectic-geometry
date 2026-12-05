@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Biproduct
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Tensor
-public import TauCeti.Topology.VectorBundle.FiniteRank.Monoidal
 public import TauCeti.Topology.VectorBundle.FiniteRank.Glue.OpenCover
 public import Mathlib.Topology.Compactness.Paracompact
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic

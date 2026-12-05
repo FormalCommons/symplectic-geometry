@@ -6,11 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Order.Monotone.Defs
-public import Mathlib.Topology.Algebra.Support
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # A bump that rises quickly and descends slowly

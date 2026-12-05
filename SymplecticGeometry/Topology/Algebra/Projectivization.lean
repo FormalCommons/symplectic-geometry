@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Algebra.Field
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import Mathlib.Topology.Algebra.Projectivization
 public import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 public import TauCeti.Topology.Algebra.Projectivization
 

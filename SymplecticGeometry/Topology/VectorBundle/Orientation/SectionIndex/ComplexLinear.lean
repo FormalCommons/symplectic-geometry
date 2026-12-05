@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientatio
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Basic
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Derivative
-import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import TauCeti.Topology.Algebra.Module.Determinant
 
 /-!

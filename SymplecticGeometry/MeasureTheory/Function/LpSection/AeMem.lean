@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.MeasureTheory.Function.LpSection.Basic
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
 # `Lᵖ` sections with values in closed subsets of the fibres

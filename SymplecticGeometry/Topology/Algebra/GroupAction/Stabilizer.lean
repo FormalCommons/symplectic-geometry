@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.GroupTheory.GroupAction.Basic
-public import Mathlib.Topology.Algebra.Monoid.Defs
-public import Mathlib.Topology.Constructions
 public import TauCeti.Topology.Algebra.Group.Connected
 import TauCeti.Topology.Algebra.ConstMulAction
 

@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Topology.FiberBundle.Constructions
 public import TauCeti.Topology.VectorBundle.Section
 public import TauCeti.Topology.VectorBundle.Smul

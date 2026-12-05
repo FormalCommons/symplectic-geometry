@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.BesselPotential.Duality
-import Mathlib.Analysis.Normed.Operator.Extend
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.Analysis.Sobolev.BesselPotential.Postcomp
 

@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Operator norms of maps with the same pointwise norms through a third map

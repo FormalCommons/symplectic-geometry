@@ -8,7 +8,6 @@ module
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Defs.Filter
 import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Neighborhoods
 
 /-!
 # Locally eventually constant sequences and their eventual value

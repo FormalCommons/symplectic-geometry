@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Topology.VectorBundle.Determinant
 import TauCeti.Topology.FiberBundle.Pullback
-import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Trivializations of the determinant line from arbitrary linear trivializations

@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.Calculus.LeftInverseAlong
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import TauCeti.Analysis.Normed.Operator.Splitting.RangeComplement
 
 /-!
 # Derivative of a left inverse along a fixed projection

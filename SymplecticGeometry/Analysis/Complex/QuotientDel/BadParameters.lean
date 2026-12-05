@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
-public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.LeftInverse
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.ContDiff.WithLp

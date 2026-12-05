@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Unitary
-public import TauCeti.LinearAlgebra.Matrix.Realify
 
 /-!
 # Realification and reindexing

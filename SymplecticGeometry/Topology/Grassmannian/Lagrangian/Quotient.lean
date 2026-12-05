@@ -5,12 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import TauCeti.Analysis.InnerProductSpace.Projection.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Basic
 public import TauCeti.Topology.Algebra.GroupAction.Transitive
-public import TauCeti.Topology.Algebra.UnitaryGroup
 public import TauCeti.Topology.Homeomorph.Quotient
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
 

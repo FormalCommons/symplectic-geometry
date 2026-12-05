@@ -6,13 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Maps.Proper.Basic
-public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Order.LiminfLimsup
 import TauCeti.Topology.Maps.Proper.CompactlyGenerated
 
 /-!

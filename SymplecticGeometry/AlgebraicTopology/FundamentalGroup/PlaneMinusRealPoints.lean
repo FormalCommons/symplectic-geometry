@@ -5,25 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.GroupTheory.FreeGroup.Basic
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CircleMap
 public import TauCeti.Topology.Homotopy.Path
 
 import Mathlib.Analysis.Complex.Convex
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Topology.MetricSpace.HausdorffDistance
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
-import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.Analysis.SpecialFunctions.Complex.CircleMap
-import TauCeti.CategoryTheory.Groupoid.SingleObj
 import TauCeti.LinearAlgebra.Complex.Finrank
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
-import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
 import TauCeti.AlgebraicTopology.FundamentalGroup.VanKampen.Basic
 import TauCeti.AlgebraicTopology.LocalCoefficient.Representation

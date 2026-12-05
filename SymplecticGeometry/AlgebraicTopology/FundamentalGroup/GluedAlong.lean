@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Gluing.Pair
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv

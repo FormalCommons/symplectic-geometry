@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Complex.Orientation
-import Mathlib.Analysis.InnerProductSpace.TwoDim
 import TauCeti.Analysis.InnerProductSpace.OrientedJacobian
 
 /-!

@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.VectorBundle.Hom
-public import Mathlib.Topology.Semicontinuity.Defs
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import TauCeti.Topology.FiberBundle.Trivialization
 import SymplecticGeometry.Topology.Semicontinuity.Basic

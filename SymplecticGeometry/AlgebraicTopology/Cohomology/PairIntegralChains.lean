@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
-public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
-public import TauCeti.AlgebraicTopology.Cohomology.Relative
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeClass
 import SymplecticGeometry.Algebra.Homology.Additive
 

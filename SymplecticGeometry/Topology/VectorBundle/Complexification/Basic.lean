@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Complexification
-public import TauCeti.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.Algebra.Module.Complexification
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import SymplecticGeometry.Topology.VectorBundle.ModelEquiv

@@ -8,15 +8,8 @@ module
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Radial.Cone
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Frame
-public import SymplecticGeometry.Topology.VectorBundle.Section
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Winding
-public import TauCeti.Analysis.Complex.Circle.Basic
 public import TauCeti.Topology.Circle.Normalize
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
-public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-public import TauCeti.Analysis.Normed.Module.Ball.Radial.Cone
-public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
-public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The local index of a section extended radially into a coordinate disc

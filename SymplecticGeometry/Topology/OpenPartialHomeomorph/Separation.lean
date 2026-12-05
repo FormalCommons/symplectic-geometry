@@ -8,8 +8,6 @@ module
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 import Mathlib.Topology.OpenPartialHomeomorph.Continuity
-import Mathlib.Order.Filter.Bases.Finite
-import Mathlib.Topology.Separation.Hausdorff
 
 /-!
 # Disjoint balls about finitely many chart centres

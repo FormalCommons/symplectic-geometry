@@ -6,12 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.Circle
-public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
-public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Torus.FirstHomology
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 public import TauCeti.CategoryTheory.Preadditive.NSMul
-public import TauCeti.Topology.Homotopy.Homotopic.With
 
 /-!
 # Circle-valued maps on first singular homology

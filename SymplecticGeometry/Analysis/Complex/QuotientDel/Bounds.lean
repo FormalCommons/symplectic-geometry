@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import Mathlib.Analysis.Normed.Operator.Prod
 import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates

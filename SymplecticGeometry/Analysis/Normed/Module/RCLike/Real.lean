@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.RCLike.Real
-public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Inequalities on a closed ball from the open ball
