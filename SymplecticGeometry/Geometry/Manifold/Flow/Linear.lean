@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.ODE.Linear
-public import TauCeti.Geometry.Manifold.Flow.Basic
-public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!

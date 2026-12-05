@@ -9,19 +9,12 @@ public import SymplecticGeometry.Data.ENat.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Tautological
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
-public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
-public import TauCeti.AlgebraicTopology.Cohomology.Kronecker
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
-public import TauCeti.Topology.VectorBundle.Orientation.Comap
-public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
-import TauCeti.LinearAlgebra.Complex.Orientation
-import TauCeti.Topology.VectorBundle.Orientation.FiberwiseEquiv
 
 /-!
 # The exceptional class of a blowup

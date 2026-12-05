@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
-public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 
 /-!
@@ -27,6 +25,9 @@ one-form through `TauCeti.SmoothForm.degreeOneEquiv`. This file links the two de
   a smooth section `β`.
 * `TauCeti.SmoothAlmostComplexStructure.degreeOneEquiv_delBar`: for a smooth function `f`, the
   section of `∂bar f` at `x` is `TauCeti.SmoothAlmostComplexStructure.dbarFunction` of `f` at `x`.
+* `TauCeti.SmoothAlmostComplexStructure.ofSubsingleton_dbarFunction_eq_delBar`: for a smooth
+  `0`-form `α`, `∂bar α` at `x` is `dbarFunction` of its function at `x`, as an alternating map
+  of one vector.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_eq_degreeOneEquiv_symm_iff`: for a smooth function
   `f`, the one-form `∂bar f` is the one-form of `β` exactly when `dbarFunction` of `f` is `β x`
   at every point `x`.
@@ -76,6 +77,17 @@ theorem degreeOneEquiv_delBar (f : SmoothForm I M F 0) (x : M) :
     SmoothForm.degreeOneEquiv (J.delBar f) x = J.dbarFunction (fun y ↦ f.val y 0) x := by
   ext v
   simp [delBar_apply_apply_eq_dbarFunction]
+
+/-- For a smooth `0`-form `α`, the `1`-form `∂bar α` at `x` is
+`TauCeti.SmoothAlmostComplexStructure.dbarFunction` at `x` of the function of `α`, seen as an
+alternating map of one vector. -/
+theorem ofSubsingleton_dbarFunction_eq_delBar (α : SmoothForm I M F 0) (x : M) :
+    ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
+        (J.dbarFunction (fun y ↦ α.val y 0) x) = (J.delBar α).val x :=
+  ContinuousAlternatingMap.ext fun v ↦ by
+    rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ← degreeOneEquiv_delBar,
+      SmoothForm.degreeOneEquiv_apply_apply]
+    exact congrArg _ (funext fun i ↦ by rw [Fin.fin_one_eq_zero i])
 
 /-- For a smooth function `f`, seen as a `0`-form, `∂bar f` is the one-form of a smooth section
 `β` of `x ↦ (T_x M →L[ℝ] F)` exactly when `∂bar` of the function `y ↦ f y` is `β x` at every

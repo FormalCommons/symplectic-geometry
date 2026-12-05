@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.RegularValue
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Topology
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!

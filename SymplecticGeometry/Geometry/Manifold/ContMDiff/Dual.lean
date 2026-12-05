@@ -5,9 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 public import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace

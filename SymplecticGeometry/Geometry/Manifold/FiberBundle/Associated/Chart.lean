@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
-public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 
 /-!

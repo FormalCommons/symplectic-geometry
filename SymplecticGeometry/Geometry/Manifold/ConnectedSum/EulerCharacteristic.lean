@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Neck
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.MayerVietoris
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Sphere
 import TauCeti.Geometry.Manifold.Morse.CWModel.Puncture
-import TauCeti.Topology.Homotopy.PuncturedStarConvex
 
 /-!
 # The Euler characteristic of a connected sum

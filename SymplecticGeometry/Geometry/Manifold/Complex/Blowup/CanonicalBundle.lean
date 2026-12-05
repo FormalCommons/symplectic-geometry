@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Chart.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Hypersurface.LineBundle
-public import TauCeti.Analysis.Normed.Module.Alternating.TopDegree
 public import TauCeti.Geometry.Manifold.VectorBundle.Cotangent.Canonical
 public import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 public import TauCeti.Topology.Algebra.Module.FiniteDimension
@@ -17,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.TopDegree
 import SymplecticGeometry.Topology.Algebra.Module.TensorProduct
 import TauCeti.LinearAlgebra.TensorProduct.Separation
-import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.TensorProduct
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Canonical

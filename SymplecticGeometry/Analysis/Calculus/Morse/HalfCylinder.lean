@@ -201,7 +201,7 @@ theorem exists_nonneg_halfCylinder_hessian_pos {f : ℝ × V → ℝ} (hf : Cont
     rintro _ ⟨t, ht, rfl⟩
     exact ⟨⌈t⌉₊, Nat.ceil_mono ht.2, (hL t).symm⟩
   -- The profile `Λ`.
-  obtain ⟨Λ, hΛ, hΛ0, hΛ'zero, hΛnn, hΛ'nn, -, hΛ'', hΛ'A, hΛle⟩ :=
+  obtain ⟨Λ, hΛ, hΛ0, hΛ'zero, hΛnn, hΛ'nn, -, hΛ'', -, hΛ'A, -, hΛle⟩ :=
     exists_contDiff_profile (t₀ := -3 / 4) (b := -1 / 2) (A := |C₁| + 1) (by norm_num) hLbdd
   -- The modification `μ`.
   have hβnear : β =ᶠ[𝓝 0] fun _ ↦ β 0 :=

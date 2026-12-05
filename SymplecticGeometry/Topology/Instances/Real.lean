@@ -25,11 +25,16 @@ of the real line, there is a point `c i` in each of them, with `c` injective. It
 taken in pairwise disjoint dense sets: the point of the `i`-th interval lies in `ℚ + n • √2`,
 for `n` the number of `i` in an injection of the index type into `ℕ`. Two such sets for
 different `n` are disjoint since `√2` is irrational (`irrational_sqrt_two`).
+
+`Filter.Tendsto.exists_pos_forall_notMem_Ioo`: a real `x` that is no term of a sequence
+`b : ℕ → ℝ` tending to infinity is the center of an interval `(x - w, x + w)`, `0 < w ≤ ε`, that
+contains no term of `b`. Only finitely many terms lie below `x + 1`, and these keep a positive
+distance from `x`.
 -/
 
 public section
 
-open Set Function
+open Set Function Filter
 
 /-- For a finite set `A` of reals and `a < b`, there are `x` and `ρ > 0` such that the ball
 `Metric.ball x ρ` lies in `Ioo (a + ρ) (b - ρ)` and each of its points is more than `ρ` away from
@@ -51,6 +56,24 @@ theorem Set.Finite.exists_ball_subset_Ioo_forall_lt_abs_sub {A : Set ℝ} (hA : 
     have h2 : |x - z| ≤ |x - y| + |y - z| := abs_sub_le x y z
     rw [abs_sub_comm x y, abs_sub_comm y z] at h2
     linarith
+
+/-- If `b : ℕ → ℝ` tends to infinity and `x` is no term of `b`, then for every `ε > 0` there is
+`w ∈ (0, ε]` such that no term of `b` lies in `(x - w, x + w)`. -/
+theorem Filter.Tendsto.exists_pos_forall_notMem_Ioo {b : ℕ → ℝ} (hb : Tendsto b atTop atTop)
+    {x : ℝ} (hx : x ∉ range b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ w > 0, w ≤ ε ∧ ∀ k, b k ∉ Ioo (x - w) (x + w) := by
+  have hfin : (b '' {k | b k ≤ x + 1}).Finite :=
+    ((eventually_cofinite.1 ((Nat.cofinite_eq_atTop ▸ hb).eventually_gt_atTop (x + 1))).subset
+      fun _ hk ↦ not_lt.2 hk).image b
+  obtain ⟨δ, hδ, hδs⟩ := Metric.isOpen_iff.1 hfin.isClosed.isOpen_compl x
+    fun ⟨k, _, hk⟩ ↦ hx ⟨k, hk⟩
+  refine ⟨min (min δ 1) ε, by positivity, min_le_right _ _, fun k hk ↦ ?_⟩
+  have h₁ := min_le_left (min δ 1) ε
+  have h₂ := min_le_left δ 1
+  have h₃ := min_le_right δ 1
+  refine hδs ?_ ⟨k, (by linarith [hk.2] : b k ≤ x + 1), rfl⟩
+  rw [Metric.mem_ball, Real.dist_eq, abs_sub_lt_iff]
+  constructor <;> linarith [hk.1, hk.2]
 
 namespace Real
 

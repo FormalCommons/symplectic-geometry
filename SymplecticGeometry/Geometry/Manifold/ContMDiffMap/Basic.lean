@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
-public import Mathlib.Geometry.Manifold.ContMDiffMap
 
 /-!
 # Basic lemmas on bundled `C^n` maps

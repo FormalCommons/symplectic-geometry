@@ -126,10 +126,7 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
       ((hφ'D.contMDiffAt (hD.mem_nhds hp.2)).mdifferentiableAt one_ne_zero) hreg (by
         intro y hy
         exact hφ'φ (by simpa [hΦK hx] using hy))
-    rw [Φ.fderiv_comp (by simp) φ' hp.1, Φ.fderiv_comp (by simp) φ hp.1]
-    -- The tangent spaces of `ℝ` at the two values are not syntactically equal, so the equality
-    -- of differentials on `M` is applied pointwise.
-    exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _
+    exact Φ.fderiv_comp_eq_of_mfderiv_eq (by simp) hp.1 heq
   have hK0 : ∀ p ∈ K, fderiv ℝ (φ' ∘ Φ) p ≠ 0 := by
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_sphere_zero_iff_norm] at hx
@@ -179,11 +176,8 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
   -- An equality of differentials on `M` gives one through `Φ`, by the chain rule.
   have hcomp {g : M → ℝ}
       (hne : fderiv ℝ (g ∘ Φ) p ≠ -μ • fderiv ℝ (φ' ∘ Φ) p) :
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g (Φ p) ≠ -μ • mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' (Φ p) := by
-    intro heq
-    apply hne
-    rw [Φ.fderiv_comp (by simp) g hpO.1, Φ.fderiv_comp (by simp) φ' hpO.1]
-    exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun heq _
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g (Φ p) ≠ -μ • mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' (Φ p) :=
+    fun heq ↦ hne (Φ.fderiv_comp_eq_smul_of_mfderiv_eq_smul (by simp) hpO.1 heq)
   exact ⟨hcomp h₁, hcomp h₂⟩
 
 end SymplecticGeometry

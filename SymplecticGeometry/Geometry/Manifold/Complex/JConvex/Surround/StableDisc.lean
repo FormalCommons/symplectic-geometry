@@ -8,14 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
 
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Tangent
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Topology.MetricSpace.Ball
-import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 

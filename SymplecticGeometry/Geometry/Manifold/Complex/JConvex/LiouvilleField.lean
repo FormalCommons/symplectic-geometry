@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.Algebra.SmoothFunctions
 
 /-!
 # The Liouville field of a sum that changes only to second order

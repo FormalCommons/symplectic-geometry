@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
-public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 
 /-!

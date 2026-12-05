@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The hypersurface surrounding the model disc
