@@ -210,6 +210,39 @@ theorem weightedPairingRemainder_const (φ : V → ℝ) (e v : V) (u w : V → �
     weightedPairingRemainder φ (fun _ ↦ e) (fun _ ↦ v) u w z = 0 := by
   simp [weightedPairingRemainder_def]
 
+/-- The lower-order integrand vanishes at a point where both functions vanish: each of its terms
+has the factor `u z` or `conj (w z)`. -/
+theorem weightedPairingRemainder_eq_zero {φ : V → ℝ} {X Y : V → V} {u w : V → ℂ} {z : V}
+    (hu : u z = 0) (hw : w z = 0) : weightedPairingRemainder φ X Y u w z = 0 := by
+  simp [weightedPairingRemainder_def, hu, hw]
+
+/-- For a `C¹` weight `φ`, a `C¹` field `X`, a `C²` field `Y` and `C¹` functions `u`, `w`, the
+lower-order integrand is continuous. -/
+theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u w : V → ℂ}
+    (hφ : ContDiff ℝ 1 φ) (hX : ContDiff ℝ 1 X) (hY : ContDiff ℝ 2 Y)
+    (hu : ContDiff ℝ 1 u) (hw : ContDiff ℝ 1 w) :
+    Continuous (weightedPairingRemainder φ X Y u w) := by
+  have hcw {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
+      Continuous fun z ↦ wirtingerDeriv g z (Z z) :=
+    (hg.wirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num) (contDiff_zero.2 hZ)).continuous
+  have hcc {g : V → ℂ} {Z : V → V} (hg : ContDiff ℝ 1 g) (hZ : Continuous Z) :
+      Continuous fun z ↦ conjWirtingerDeriv g z (Z z) :=
+    (hg.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
+      (contDiff_zero.2 hZ)).continuous
+  have hV₁ : ContDiff ℝ 1 fun y ↦ conjWirtingerDeriv Y y (X y) :=
+    hY.conjWirtingerDeriv_apply_of_contDiff (by norm_num) hX
+  have h₁ := hY.continuous_trace_wirtingerDeriv (by norm_num)
+  have h₂ := hV₁.continuous_trace_wirtingerDeriv le_rfl
+  have h₃ := hX.continuous_trace_wirtingerDeriv le_rfl
+  have h₅ := hcc hw (hX.conjWirtingerDeriv_apply_of_contDiff (m := 0) (by norm_num)
+    (contDiff_zero.2 hY.continuous)).continuous
+  have h₆ := hcc hu hV₁.continuous
+  have h₈ := hcw (ofRealCLM.contDiff.comp hφ) hY.continuous
+  have hu' := hu.continuous
+  have hw' := hw.continuous
+  simp only [funext (weightedPairingRemainder_def φ X Y u w)]
+  fun_prop
+
 end Remainder
 
 end SymplecticGeometry
