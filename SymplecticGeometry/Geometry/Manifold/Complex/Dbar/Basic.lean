@@ -25,9 +25,8 @@ diffeomorphism into a complex normed space that is pseudoholomorphic from `J` to
 `i` at every point of its source (`TauCeti.IsPseudoholomorphicAt`), as the
 isothermal charts of `TauCeti.SmoothAlmostComplexStructure.exists_isothermal_partialDiffeomorph`
 and the charts of a complex manifold do. This file shows that the operator `∂bar_J` on functions
-(`dbarFunction`), evaluated on the
-preimage under `dψ` of a vector `z : E'`, is the conjugate Wirtinger derivative of the function
-read through `ψ⁻¹`, in the direction `z`. It uses Tau Ceti's
+(`dbarFunction`), evaluated on the preimage under `dψ` of a vector `z : E'`, is the conjugate
+Wirtinger derivative of the function read through `ψ⁻¹`, in the direction `z`. It uses Tau Ceti's
 `OpenPartialHomeomorph.MDifferentiable.isPseudoholomorphicAt_symm`, by which `ψ⁻¹` is
 pseudoholomorphic from `i` to `J`.
 
