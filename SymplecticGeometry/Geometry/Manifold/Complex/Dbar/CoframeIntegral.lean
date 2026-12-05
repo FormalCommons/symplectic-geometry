@@ -68,8 +68,6 @@ A smooth `ψ'` on `E` of this kind, for `ψ` smooth on `Ω`, is given by
   weighted `L²` norm of `f` as an integral over `E`.
 * `SymplecticGeometry.wirtingerDeriv_unitaryCoframeChartCoeff_of_mem`: on the chart target, the
   Wirtinger derivative of `Fⱼ` is that of `⟪ω j, f⟫ ∘ φ.symm`.
-* `SymplecticGeometry.continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt`: the trace terms
-  `dⱼ` are continuous on the chart target.
 * `setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_eq_integral_unitaryCoframeChartCoeff`:
   the weighted `L²` norm of `ϑ_ψ f` as an integral over `E`.
 
@@ -211,16 +209,6 @@ theorem wirtingerDeriv_unitaryCoframeChartCoeff_eq_zero_of_notMem_image
 
 variable [Fintype ι]
 
-omit [T2Space M] in
-/-- The trace terms `z ↦ tr_ℂ (∂X j)(z)` of the dual frame `X j = unitaryCoframeDualAt b p j`,
-the zeroth-order coefficients of `ϑ_ψ` in the unitary coframe once the weight carries `log κ`,
-are continuous on the target of the chart at `p`. -/
-theorem continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt (j : ι) :
-    ContinuousOn (fun z ↦ LinearMap.trace ℂ E (wirtingerDeriv (unitaryCoframeDualAt b p j) z))
-      (extChartAt 𝓘(ℝ, E) p).target :=
-  ((contDiffOn_unitaryCoframeDualAt b p j).of_le (m := 1) (by simp))
-    |>.continuousOn_trace_wirtingerDeriv_of_isOpen (isOpen_extChartAt_target p)
-
 variable [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
 /-- **The weighted `L²` norm of a `(0,1)`-form, read in the unitary coframe of a chart.** Let
@@ -336,18 +324,11 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_eq_integral_unitaryCofr
   have hdψ' : wirtingerDeriv (fun y ↦ (ψ' y : ℂ)) z =
       wirtingerDeriv (fun y ↦ (ψ (φ.symm y) : ℂ)) z -
         wirtingerDeriv (fun y ↦ (Real.log (κ y) : ℂ)) z := by
-    have hψs : ContDiffOn ℝ ∞ (fun y ↦ ψ (φ.symm y)) D := contMDiffOn_iff_contDiffOn.1
-      (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hy ↦
-        (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2)
     have hψc : (fun y ↦ (ψ' y : ℂ)) =ᶠ[𝓝 z]
-        fun y ↦ (ψ (φ.symm y) : ℂ) - (Real.log (κ y) : ℂ) :=
-      hψ'z.mono fun y hy ↦ by simp only [hy, Complex.ofReal_sub]
-    rw [hψc.wirtingerDeriv_eq]
-    exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψs).differentiableOn
-      (by simp)).differentiableAt (hDo.mem_nhds hz)) (((Complex.ofRealCLM.contDiff.comp_contDiffOn
-        (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
-          (Module.finBasis ℝ E) p (by simp))).differentiableOn (by simp)).differentiableAt
-        ((isOpen_extChartAt_target p).mem_nhds hzt))
+        fun y ↦ ((ψ (φ.symm y) - Real.log (κ y) : ℝ) : ℂ) :=
+      hψ'z.mono fun y hy ↦ congrArg ((↑) : ℝ → ℂ) hy
+    exact hψc.wirtingerDeriv_eq.trans
+      (wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian p hΩ hψ hz)
   have hexp : κ z * Real.exp (-ψ (φ.symm z)) = Real.exp (-ψ' z) := by
     rw [hψ'z.eq_of_nhds, show -(ψ (φ.symm z) - Real.log (κ z)) = Real.log (κ z) + -ψ (φ.symm z)
       by ring, Real.exp_add, Real.exp_log hκ]

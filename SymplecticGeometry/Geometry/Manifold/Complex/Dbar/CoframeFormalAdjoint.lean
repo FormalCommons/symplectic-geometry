@@ -71,6 +71,10 @@ target, which contains the compact set `φ '' closure U`.
 * `SymplecticGeometry.unitaryCoframeDualDiv`: the divergence of the dual frame vector `X j` in
   the chart, for the volume of `M`, with `SymplecticGeometry.continuousOn_unitaryCoframeDualDiv`
   and the bound `SymplecticGeometry.exists_norm_unitaryCoframeDualDiv_le`.
+* `SymplecticGeometry.continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt`: the trace part of
+  `SymplecticGeometry.unitaryCoframeDualDiv` is continuous on the chart target.
+* `SymplecticGeometry.wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian`: the
+  Wirtinger derivative of the weight `ψ ∘ φ.symm - log κ` splits on `φ '' (U ∩ Ω)`.
 * `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: the pointwise formula for
   `ϑ_ψ f` in the unitary coframe.
 
@@ -195,19 +199,29 @@ theorem unitaryCoframeDualDiv_def (j : ι) (z : E) :
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
   [T2Space M] in
+/-- The complex traces `z ↦ tr_ℂ (∂X j)(z)` of the Wirtinger derivatives of the dual frame
+`X j = unitaryCoframeDualAt b p j`, the second summand of `unitaryCoframeDualDiv b p j`, are
+continuous on the target of the chart at `p`. -/
+theorem continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt (j : ι) :
+    ContinuousOn (fun z ↦ LinearMap.trace ℂ E (wirtingerDeriv (unitaryCoframeDualAt b p j) z))
+      (extChartAt 𝓘(ℝ, E) p).target :=
+  ((contDiffOn_unitaryCoframeDualAt b p j).of_le (m := 1) (by simp))
+    |>.continuousOn_trace_wirtingerDeriv_of_isOpen (isOpen_extChartAt_target p)
+
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [T2Space M] in
 /-- For a smooth Riemannian metric, the divergences `unitaryCoframeDualDiv b p j` are continuous
 on the target of the chart at `p`. -/
 theorem continuousOn_unitaryCoframeDualDiv (j : ι) :
     ContinuousOn (unitaryCoframeDualDiv b p j) (extChartAt 𝓘(ℝ, E) p).target := by
-  have ho := isOpen_extChartAt_target (I := 𝓘(ℝ, E)) p
-  have hX := (contDiffOn_unitaryCoframeDualAt b p j).of_le (m := 1) (by simp)
   have hL : ContDiffOn ℝ ∞ (fun y ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E))
       (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm y) : ℂ)) (extChartAt 𝓘(ℝ, E) p).target :=
     Complex.ofRealCLM.contDiff.comp_contDiffOn
       (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
         p (by simp))
-  exact (((hL.of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen ho
-    hX.continuousOn).add (hX.continuousOn_trace_wirtingerDeriv_of_isOpen ho)).congr
+  exact (((hL.of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen
+    (isOpen_extChartAt_target p) (contDiffOn_unitaryCoframeDualAt b p j).continuousOn).add
+    (continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt b p j)).congr
     fun z _ ↦ unitaryCoframeDualDiv_def b p j z
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] in
@@ -222,6 +236,35 @@ theorem exists_norm_unitaryCoframeDualDiv_le :
       (image_closure_unitaryCoframeDomain_subset_target p))
   obtain ⟨C', hC'⟩ := Finite.exists_le C
   exact ⟨C', fun j z hz ↦ (hC j z (image_mono subset_closure hz)).trans (hC' j)⟩
+
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [T2Space M] in
+/-- For a weight `ψ` smooth on an open set `Ω`, the Wirtinger derivative of
+`ψ ∘ φ.symm - log κ` at a point of `φ '' (U ∩ Ω)` is that of `ψ ∘ φ.symm` minus that of `log κ`,
+where `φ` is the extended chart at `p`, `U = unitaryCoframeDomain E p` and `κ` is the Riemannian
+Jacobian of `φ.symm` for `Module.finBasis ℝ E`. -/
+theorem wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian {Ω : Set M}
+    (hΩ : IsOpen Ω) {ψ : M → ℝ} (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {y : E}
+    (hy : y ∈ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
+    wirtingerDeriv (fun z ↦ ((ψ ((extChartAt 𝓘(ℝ, E) p).symm z) - Real.log
+        (riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm z) :
+          ℝ) : ℂ)) y =
+      wirtingerDeriv (fun z ↦ (ψ ((extChartAt 𝓘(ℝ, E) p).symm z) : ℂ)) y -
+        wirtingerDeriv (fun z ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E))
+          (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm z) : ℂ)) y := by
+  have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
+  have hψ' : ContDiffOn ℝ ∞ (fun z ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm z))
+      (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
+    contMDiffOn_iff_contDiffOn.1 (hψ.comp ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hz ↦
+      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2)
+  simp only [Complex.ofReal_sub]
+  exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
+    (by simp)).differentiableAt
+      ((isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).mem_nhds hy))
+    (((Complex.ofRealCLM.contDiff.comp_contDiffOn
+      (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
+        (Module.finBasis ℝ E) p (by simp))).differentiableOn (by simp)).differentiableAt
+      ((isOpen_extChartAt_target p).mem_nhds (hDt hy)))
 
 /-- A step of `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: for `u` smooth,
 the two readings in the chart of the weighted formal adjoint identity, written as integrals over
@@ -379,17 +422,8 @@ private theorem smul_dbarFormalAdjointFun_sub_sum_eq {Ω : Set M} (hΩ : IsOpen 
     Filter.EventuallyEq.wirtingerDeriv_eq (Filter.mem_of_superset hn fun _ hz ↦
       indicator_of_mem hz _)
   have hΦw : wirtingerDeriv (fun z ↦ (Φ z : ℂ)) y = wirtingerDeriv (fun z ↦ (ψ' z : ℂ)) y -
-      wirtingerDeriv (fun z ↦ (Real.log (κ z) : ℂ)) y := by
-    have hψ' : ContDiffOn ℝ ∞ ψ' D := contMDiffOn_iff_contDiffOn.1 (hψ.comp
-      ((contMDiffOn_extChartAt_symm p).mono hDt) fun _ hz ↦
-        (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2)
-    rw [show (fun z ↦ (Φ z : ℂ)) = fun z ↦ (ψ' z : ℂ) - (Real.log (κ z) : ℂ) from
-      funext fun z ↦ Complex.ofReal_sub _ _]
-    exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
-      (by simp)).differentiableAt hn) (((Complex.ofRealCLM.contDiff.comp_contDiffOn
-        (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
-          (Module.finBasis ℝ E) p (by simp))).differentiableOn (by simp)).differentiableAt
-        ((isOpen_extChartAt_target p).mem_nhds (hDt hy)))
+      wirtingerDeriv (fun z ↦ (Real.log (κ z) : ℂ)) y :=
+    wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian p hΩ hψ hy
   have hexp : (Real.exp (-Φ y) : ℂ) = κ y * e y := by
     rw [show -Φ y = Real.log (κ y) + -ψ' y by simp only [Φ]; ring, Real.exp_add,
       Real.exp_log hκ, Complex.ofReal_mul]
