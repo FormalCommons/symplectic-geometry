@@ -22,7 +22,9 @@ Ceti's `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`, whose a
 `IsCompact.exists_forall_le'` it follows.
 
 If a continuous `f` is at least `c` on the frontier of a set `W`, then `f = c` on the frontier of
-`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`).
+`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`). If a function `ρ` to an ordered additive group
+equals `c` on the frontier of a set `Ω`, then every point of `closure Ω` with `ρ ≤ c - δ`, `δ > 0`,
+lies in `Ω` (`closure_inter_preimage_Iic_sub_subset`); this needs no continuity.
 
 Let `f` be continuous on a locally compact regular space, with `{f ≤ c}` compact inside an open
 set `D`. Then every compact `K ⊆ D` lies, together with `{f < c}`, in an open set with compact
@@ -72,6 +74,16 @@ theorem frontier_inter_setOf_lt_subset {X α : Type*} [TopologicalSpace X] [Line
   obtain ⟨hx, hx'⟩ | ⟨-, hx'⟩ := frontier_inter_subset W {x | ρ x < c} hx
   · exact le_antisymm (closure_lt_subset_le hρ continuous_const hx') (h x hx)
   · exact frontier_lt_subset_eq hρ continuous_const hx'
+
+/-- If `ρ = c` on the frontier of `Ω`, then for `δ > 0` the points of `closure Ω` where
+`ρ ≤ c - δ` lie in `Ω`. -/
+theorem closure_inter_preimage_Iic_sub_subset {X α : Type*} [TopologicalSpace X]
+    [AddCommGroup α] [PartialOrder α] [IsOrderedAddMonoid α] {Ω : Set X} {ρ : X → α} {c δ : α}
+    (hδ : 0 < δ) (hfr : ∀ x ∈ frontier Ω, ρ x = c) : closure Ω ∩ ρ ⁻¹' Iic (c - δ) ⊆ Ω := by
+  rintro x ⟨hxc, hxρ : ρ x ≤ c - δ⟩
+  by_contra hxΩ
+  rw [hfr x ⟨hxc, fun hxi ↦ hxΩ (interior_subset hxi)⟩] at hxρ
+  exact (sub_lt_self c hδ).not_ge hxρ
 
 /-- Let `f : X → α` be a continuous map from a locally compact regular space to a linear order
 with the order-closed topology, with `{f ≤ c}` compact and contained in an open set `D`, and let
