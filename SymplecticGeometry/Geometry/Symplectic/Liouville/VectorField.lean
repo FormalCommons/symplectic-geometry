@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
@@ -550,26 +551,25 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
       SmoothForm.eval₂_mpullback_subtypeVal,
       SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
     exact (congrFun ContinuousAlternatingMap.coe_zero _).symm
-  -- A ball `B` of radius `δ + 1` that `ι` maps into `U`, and the restriction of `ι` to `B`, as a
+  -- A ball `B` of radius `ρ₀ > 1` that `ι` maps into `U`, and the restriction of `ι` to `B`, as a
   -- smooth embedding into `U`.
-  obtain ⟨δ, hδ, hδU⟩ := (isCompact_closedBall (0 : F) 1).exists_thickening_subset_open
-    (U.isOpen.preimage hι.contMDiff.continuous) (image_subset_iff.1 hΔ)
-  rw [thickening_closedBall hδ zero_le_one] at hδU
-  set B : Opens F := ⟨ball 0 (δ + 1), isOpen_ball⟩
+  obtain ⟨ρ₀, hρ₀, hρ₀U⟩ := (U.isOpen.preimage hι.contMDiff.continuous).exists_gt_closedBall_subset
+    (image_subset_iff.1 hΔ)
+  set B : Opens F := ⟨ball 0 ρ₀, isOpen_ball⟩
   let ι' : SmoothEmbedding 𝓘(ℝ, F) I ∞ B N :=
     (SmoothEmbedding.ofIsSmoothEmbedding ι hι).compLocalDiffeomorph (Subtype.val : B → F)
       isLocalDiffeomorph_subtype_val Topology.IsEmbedding.subtypeVal
   have hι' (z : B) : ι' z = ι z := by
     rw [SmoothEmbedding.compLocalDiffeomorph_apply, SmoothEmbedding.ofIsSmoothEmbedding_apply]
-  have hBU (z : B) : ι' z ∈ U := hι' z ▸ hδU z.property
+  have hBU (z : B) : ι' z ∈ U := hι' z ▸ hρ₀U (ball_subset_closedBall z.property)
   let j := ι'.codRestrict U hBU
   have hj (z : F) (hz : z ∈ closedBall (0 : F) 1) :
-      j ⟨z, closedBall_subset_ball (by linarith) hz⟩ = ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩ :=
+      j ⟨z, closedBall_subset_ball hρ₀ hz⟩ = ⟨ι z, hΔ ⟨z, hz, rfl⟩⟩ :=
     Subtype.ext ((SmoothEmbedding.val_codRestrict_apply ι' U hBU _).trans (hι' _))
   -- `θ` vanishes along the disc, so it has a primitive near the disc that vanishes on it.
   obtain ⟨W, hW, hjW, g, hgs, hdg, hg0⟩ :=
     j.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex
-      ((convex_ball (0 : F) (δ + 1)).starConvex (mem_ball_self (by linarith)))
+      ((convex_ball (0 : F) ρ₀).starConvex (mem_ball_self (by linarith)))
       ((convex_closedBall (0 : F) 1).starConvex (mem_closedBall_self zero_le_one)) hθ
       fun z hz ↦ hθ0 _ (by rw [hj z hz]; exact hXΔ (ι z) ⟨z, hz, rfl⟩)
   refine ⟨W, hW, fun z hz ↦ hj z hz ▸ hjW ⟨_, rfl⟩, g, hgs, fun z hz ↦ hj z hz ▸ hg0 _ hz,
