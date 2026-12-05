@@ -45,6 +45,11 @@ the Riemannian volume with those of the atlas, and `Manifold.ae_iff_of_isAddHaar
 * `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`: the same for a
   function that vanishes on `Ω` off a subset `U` of the chart source, with the integral in the
   chart taken over the chart image of `U ∩ Ω`.
+* `TauCeti.setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp`: for weights `ψ` on `M`
+  and `ψ'` on the model with `ψ' = ψ ∘ φ.symm - log κ` on the chart image of a set `K`, `κ` being
+  the Riemannian Jacobian of `φ.symm`, the integral of `g e^{-ψ}` over `Ω` is that of `G e^{-ψ'}`
+  over the model, for `g` vanishing off `K` and `G` equal to `g ∘ φ.symm` on `φ '' K` and to `0`
+  elsewhere.
 
 For the density in the chart:
 
@@ -200,6 +205,43 @@ theorem setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter (hΩ 
     (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x).measurableSet
     (inter_subset_inter_right _ (preimage_mono inter_subset_right)) fun z hz ↦ ?_
   rw [hh _ hz.1.2 fun hzU ↦ hz.2 ⟨hz.1.1, hzU, hz.1.2⟩, smul_zero]
+
+/-- **The change of weight for the volume read in a chart.** Let `Ω ⊆ M` be open, `φ` the
+preferred chart at `x`, `κ` the Riemannian Jacobian of `φ.symm` in a basis `b` of the model, and
+`K ⊆ φ.source ∩ Ω`. Let `ψ : M → ℝ` and `ψ' : E → ℝ` with `ψ' = ψ ∘ φ.symm - log κ` on `φ '' K`.
+If `g : M → ℝ` vanishes on `Ω` off `K`, and `G : E → ℝ` vanishes off `φ '' K` and equals
+`g ∘ φ.symm` on `φ '' K`, then `∫_Ω g e^{-ψ}` for the Riemannian volume is `∫_E G e^{-ψ'}` for the
+Haar measure of `b`. -/
+theorem setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp (hΩ : IsOpen Ω)
+    (b : Module.Basis ι ℝ E) (x : M) {K : Set M} (hK : K ⊆ (extChartAt I x).source ∩ Ω)
+    {ψ : M → ℝ} {ψ' : E → ℝ} (hψ' : ∀ z ∈ extChartAt I x '' K,
+      ψ' z = ψ ((extChartAt I x).symm z) -
+        Real.log (riemannianJacobian (I := I) b (extChartAt I x).symm z))
+    {g : M → ℝ} (hg : ∀ y ∈ Ω, y ∉ K → g y = 0) {G : E → ℝ}
+    (hG : ∀ z ∉ extChartAt I x '' K, G z = 0)
+    (hgG : ∀ z ∈ extChartAt I x '' K, G z = g ((extChartAt I x).symm z)) :
+    ∫ y in Ω, g y * Real.exp (-ψ y) ∂riemannianVolume I M =
+      ∫ z, G z * Real.exp (-ψ' z) ∂b.addHaar := by
+  set D := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω
+  have hKD : extChartAt I x '' K ⊆ D := by
+    rintro _ ⟨y, hy, rfl⟩
+    exact ⟨(extChartAt I x).map_source (hK hy).1, by
+      rw [mem_preimage, (extChartAt I x).left_inv (hK hy).1]; exact (hK hy).2⟩
+  rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x
+      fun y hy hs ↦ by rw [hg y hy fun hyK ↦ hs (hK hyK).1, zero_mul],
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := D)
+      (f := fun z ↦ G z * Real.exp (-ψ' z)) fun z hz ↦ by rw [hG z fun h ↦ hz (hKD h), zero_mul]]
+  refine setIntegral_congr_fun (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet
+    fun z hz ↦ ?_
+  rw [smul_eq_mul]
+  by_cases hzK : z ∈ extChartAt I x '' K
+  · have hκ := riemannianJacobian_pos (I := I) b
+      (isInvertible_mfderiv_extChartAt_symm hz.1).injective
+    rw [hgG z hzK, hψ' z hzK, show ∀ a c : ℝ, -(a - c) = c + -a from fun _ _ ↦ by ring,
+      Real.exp_add, Real.exp_log hκ]
+    ring
+  · rw [hG z hzK, hg _ hz.2 fun h ↦ hzK ⟨_, h, (extChartAt I x).right_inv hz.1⟩]
+    simp
 
 end ChartChangeOfVariables
 

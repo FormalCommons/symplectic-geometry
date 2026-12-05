@@ -36,10 +36,10 @@ them:
   there off that compact subset of the target (Tau Ceti's
   `ContDiffOn.contDiff_indicator_of_isClosed`);
 * `∫_Ω |f|² e^{-ψ} dμ = ∫ (∑ⱼ ‖Fⱼ‖²) e^{-ψ'}` for every `ψ'` that agrees with
-  `ψ ∘ φ.symm - log κ` on `φ '' tsupport f`. This is the change of variables
-  `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`, after which
-  `κ e^{-ψ ∘ φ.symm} = e^{-ψ'}` on `φ '' tsupport f`, and Parseval's identity in the cut-off frame,
-  `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm`. Both
+  `ψ ∘ φ.symm - log κ` on `φ '' tsupport f`. This is the change of weight
+  `TauCeti.setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp` of
+  `Riemannian/VolumeChart.lean`, with `K = tsupport f`, and Parseval's identity in the cut-off
+  frame, `SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm`. Both
   integrands vanish off `φ '' tsupport f`.
 * for `f` of type `(0,1)` and the same `ψ'`,
   `∫_Ω |∂̄f|² e^{-ψ} dμ = ∫ (∑_{j<k} ‖∂̄_{X j} Fₖ - ∂̄_{X k} Fⱼ + ∑ₘ e j k m · Fₘ‖²) e^{-ψ'}`,
@@ -48,8 +48,8 @@ them:
   `e = SymplecticGeometry.unitaryCoframeDbarCoeff b p`. Near each point of the chart target,
   `Fⱼ` agrees with `⟪ω j, f⟫ ∘ φ.symm`, so the pointwise identity
   `SymplecticGeometry.norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeDual` of
-  `Dbar/CoframeExpansion.lean` holds with `Fⱼ` in place of those readings. The two integrals
-  are then compared as for the `L²` norm, since `∂̄f` vanishes off the support of `f`
+  `Dbar/CoframeExpansion.lean` holds with `Fⱼ` in place of those readings. The same change of
+  weight then compares the two integrals, since `∂̄f` vanishes off the support of `f`
   (`TauCeti.SmoothAlmostComplexStructure.tsupport_delBar_subset`).
 
 A smooth `ψ'` on `E` of this kind, for `ψ` smooth on `Ω`, is given by
@@ -239,36 +239,21 @@ theorem setIntegral_norm_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCoeff {Ω
         Real.exp (-ψ x) ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ z, (∑ j, ‖unitaryCoframeChartCoeff b p f j z‖ ^ 2) * Real.exp (-ψ' z)
         ∂(Module.finBasis ℝ E).addHaar := by
-  set D := extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)
-  have hsub : unitaryCoframeDomain E p ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
-  have hDm : MeasurableSet D :=
-    (isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).measurableSet
-  rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter hΩ
-      (Module.finBasis ℝ E) p hsub fun y _ hy ↦ by
-        have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hy (hfU h).1
-        simp [h0],
-    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := D)
-      (f := fun z ↦ (∑ j, ‖unitaryCoframeChartCoeff b p f j z‖ ^ 2) * Real.exp (-ψ' z))
-      fun z hz ↦ by
-        simp [unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p fun h ↦ hz (image_mono hfU h)]]
-  refine setIntegral_congr_fun hDm fun z hz ↦ ?_
+  have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
+    hfU.trans <| inter_subset_inter_left _ <| by
+      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+  refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK hψ'
+    (fun y _ hy ↦ by
+      have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport hy
+      simp [h0])
+    (fun z hz ↦ by simp [unitaryCoframeChartCoeff_eq_zero_of_notMem_image b p hz])
+    fun z hz ↦ ?_
   have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target :=
-    image_extChartAt_unitaryCoframeDomain_inter_subset_target p Ω hz
-  rw [smul_eq_mul, norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm b p
+    (extChartAt 𝓘(ℝ, E) p).mapsTo.image_subset (image_mono (fun _ hy ↦ (hK hy).1) hz)
+  rw [norm_toWithHermitianGram_sq_eq_sum_unitaryCoframeCutoffForm b p
     ((SmoothForm.isOfType_iff_forall.1 hf).2 _)
     fun h ↦ image_eq_zero_of_notMem_tsupport fun h' ↦ h (hfU h').1]
   simp only [unitaryCoframeChartCoeff_of_mem b p hzt]
-  by_cases hzK : z ∈ extChartAt 𝓘(ℝ, E) p '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  · have hκ := riemannianJacobian_pos (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
-      (isInvertible_mfderiv_extChartAt_symm hzt).injective
-    rw [hψ' z hzK, show ∀ a c : ℝ, -(a - c) = c + -a from fun _ _ ↦ by ring, Real.exp_add,
-      Real.exp_log hκ]
-    ring
-  · have h0 : f.val ((extChartAt 𝓘(ℝ, E) p).symm z) = 0 :=
-      image_eq_zero_of_notMem_tsupport fun h ↦ hzK ⟨_, h, (extChartAt 𝓘(ℝ, E) p).right_inv hzt⟩
-    simp only [h0, map_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, Finset.sum_const_zero, zero_mul, mul_zero]
 
 /-- **The weighted `L²` norm of `∂̄` of a `(0,1)`-form, read in the unitary coframe of a chart.**
 Let `Ω ⊆ M` be open, `ψ` any weight, and `f` a smooth `(0,1)`-form whose support lies in
@@ -297,46 +282,21 @@ theorem setIntegral_norm_delBar_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCo
             ∑ m, unitaryCoframeDbarCoeff b p j k m z * unitaryCoframeChartCoeff b p f m z‖ ^ 2) *
           Real.exp (-ψ' z) ∂(Module.finBasis ℝ E).addHaar := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
-  set K := extChartAt 𝓘(ℝ, E) p '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-  set D := extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)
-  set S : E → ℝ := fun z ↦ ∑ j, ∑ k with j < k,
-    ‖conjWirtingerDeriv (unitaryCoframeChartCoeff b p f k) z (unitaryCoframeDualAt b p j z) -
-      conjWirtingerDeriv (unitaryCoframeChartCoeff b p f j) z (unitaryCoframeDualAt b p k z) +
-      ∑ m, unitaryCoframeDbarCoeff b p j k m z * unitaryCoframeChartCoeff b p f m z‖ ^ 2
-  have hsub : unitaryCoframeDomain E p ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
-  have hDm : MeasurableSet D :=
-    (isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).measurableSet
-  -- `∂̄ f` vanishes off the support of `f`.
-  have hdf {y : M} (hy : y ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) :
-      (J.delBar f).val y = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ hy (J.tsupport_delBar_subset f h)
-  -- The integrand on `E` vanishes off the chart image `K` of the support of `f`.
-  have hS0 {z : E} (hz : z ∉ K) : S z = 0 := by
-    have hF (j : ι) : z ∉ tsupport (unitaryCoframeChartCoeff b p f j) := fun h ↦
-      hz (tsupport_unitaryCoframeChartCoeff_subset b p (hfU.trans inter_subset_left) j h)
-    simp [S, conjWirtingerDeriv_of_notMem_tsupport (hF _), image_eq_zero_of_notMem_tsupport (hF _)]
-  rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter hΩ
-      (Module.finBasis ℝ E) p hsub fun y _ hy ↦ by simp [hdf fun h ↦ hy (hfU h).1],
-    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := D)
-      (f := fun z ↦ S z * Real.exp (-ψ' z))
-      fun z hz ↦ by rw [hS0 fun h ↦ hz (image_mono hfU h), zero_mul]]
-  refine setIntegral_congr_fun hDm fun z hz ↦ ?_
-  have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target :=
-    image_extChartAt_unitaryCoframeDomain_inter_subset_target p Ω hz
-  rw [smul_eq_mul]
-  by_cases hzK : z ∈ K
-  · have hSz : S z = _ :=
+  have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
+    hfU.trans <| inter_subset_inter_left _ <| by
+      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+  refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK hψ'
+    (fun y _ hy ↦ by
+      have h0 : (J.delBar f).val y = 0 :=
+        image_eq_zero_of_notMem_tsupport fun h ↦ hy (J.tsupport_delBar_subset f h)
+      simp [h0])
+    (fun z hz ↦ ?_) fun z hz ↦
       (norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeChartCoeff b p hf
-        (image_mono inter_subset_left hz)).symm
-    have hκ := riemannianJacobian_pos (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E)
-      (isInvertible_mfderiv_extChartAt_symm hzt).injective
-    rw [← hSz, hψ' z hzK, show ∀ a c : ℝ, -(a - c) = c + -a from fun _ _ ↦ by ring,
-      Real.exp_add, Real.exp_log hκ]
-    ring
-  · rw [hS0 hzK, hdf fun h ↦ hzK ⟨_, h, (extChartAt 𝓘(ℝ, E) p).right_inv hzt⟩]
-    simp only [map_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      zero_mul, mul_zero]
+        (image_mono (fun _ hy ↦ (hfU hy).1) hz)).symm
+  -- The integrand on `E` vanishes off the chart image of the support of `f`.
+  have hF (j : ι) : z ∉ tsupport (unitaryCoframeChartCoeff b p f j) := fun h ↦
+    hz (tsupport_unitaryCoframeChartCoeff_subset b p (hfU.trans inter_subset_left) j h)
+  simp [conjWirtingerDeriv_of_notMem_tsupport (hF _), image_eq_zero_of_notMem_tsupport (hF _)]
 
 end SymplecticGeometry
 
