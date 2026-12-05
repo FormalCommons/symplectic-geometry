@@ -108,8 +108,7 @@ namespace SymplecticGeometry
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -273,8 +272,7 @@ theorem setIntegral_norm_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCoeff {Ω
       ∫ z, (∑ j, ‖unitaryCoframeChartCoeff b p f j z‖ ^ 2) * Real.exp (-ψ' z)
         ∂(Module.finBasis ℝ E).addHaar := by
   have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
-    hfU.trans <| inter_subset_inter_left _ <| by
-      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+    hfU.trans (unitaryCoframeDomain_inter_subset_extChartAt_source_inter p Ω)
   refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK hψ'
     (fun y _ hy ↦ by
       have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport hy
@@ -316,8 +314,7 @@ theorem setIntegral_norm_delBar_sq_mul_exp_eq_integral_sum_unitaryCoframeChartCo
           Real.exp (-ψ' z) ∂(Module.finBasis ℝ E).addHaar := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ (extChartAt 𝓘(ℝ, E) p).source ∩ Ω :=
-    hfU.trans <| inter_subset_inter_left _ <| by
-      simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+    hfU.trans (unitaryCoframeDomain_inter_subset_extChartAt_source_inter p Ω)
   refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK hψ'
     (fun y _ hy ↦ by
       have h0 : (J.delBar f).val y = 0 :=
@@ -364,8 +361,7 @@ theorem setIntegral_norm_sq_dbarFormalAdjointFun_mul_exp_eq_integral_unitaryCofr
   set κ : E → ℝ := riemannianJacobian (I := 𝓘(ℝ, E)) (Module.finBasis ℝ E) φ.symm
   have hfU' := hfU.trans inter_subset_left
   have hK : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ φ.source ∩ Ω :=
-    hfU.trans <| inter_subset_inter_left _ <| by
-      simpa only [φ, extChartAt_source] using unitaryCoframeDomain_subset_source p
+    hfU.trans (unitaryCoframeDomain_inter_subset_extChartAt_source_inter p Ω)
   refine setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp hΩ _ p hK
     (fun z hz ↦ (hψ'.filter_mono (nhds_le_nhdsSet hz)).eq_of_nhds)
     (fun y _ hy ↦ by

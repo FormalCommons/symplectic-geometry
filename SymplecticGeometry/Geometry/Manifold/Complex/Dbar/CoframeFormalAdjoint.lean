@@ -100,10 +100,7 @@ namespace SymplecticGeometry
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
--- Named, as is the instance below: the automatic names would be those of the same instances of
--- `Dbar/CoframeTwoForm.lean`, and `Dbar/CoframeIntegral.lean` imports both files.
-local instance instIsManifoldCoframeFormalAdjoint : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -129,7 +126,7 @@ theorem setIntegral_conj_mul_dbarFormalAdjointFun_mul_exp_eq_extChartAt {Ω : Se
               ((extChartAt 𝓘(ℝ, E) p).symm z) *
             Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z))) ∂b'.addHaar :=
   setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter hΩ b' p
-    (by simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p)
+    (unitaryCoframeDomain_subset_extChartAt_source p)
     fun _ _ hy ↦ by
       rw [SmoothAlmostComplexStructure.dbarFormalAdjointFun_eq_zero _ ψ fun h ↦ hy (hfU h),
         mul_zero, zero_mul]
@@ -161,8 +158,8 @@ theorem setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChart
               ((unitaryCoframeCutoffForm b p j).val ((extChartAt 𝓘(ℝ, E) p).symm z))
               (f.val ((extChartAt 𝓘(ℝ, E) p).symm z))) *
             Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z))) ∂b'.addHaar := by
-  have hsub : unitaryCoframeDomain E p ⊆ (extChartAt 𝓘(ℝ, E) p).source := by
-    simpa only [extChartAt_source] using unitaryCoframeDomain_subset_source p
+  have hsub : unitaryCoframeDomain E p ⊆ (extChartAt 𝓘(ℝ, E) p).source :=
+    unitaryCoframeDomain_subset_extChartAt_source p
   rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter hΩ b' p hsub
     fun y _ hy ↦ by
       have h0 : f.val y = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hy (hfU h)

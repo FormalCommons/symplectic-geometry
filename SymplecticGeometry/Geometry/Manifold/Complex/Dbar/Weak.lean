@@ -986,8 +986,7 @@ section Classical
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M] {Ω : Set M}
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 /-- **The weak `∂̄` of a `C¹` function is its classical `∂̄`.** On a complex manifold, a function
 `u : M → ℂ` that is `C¹` on an open set `Ω` satisfies the weak equation `∂̄u = f` on `Ω`, where
@@ -1042,8 +1041,7 @@ section Operators
 
 variable [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

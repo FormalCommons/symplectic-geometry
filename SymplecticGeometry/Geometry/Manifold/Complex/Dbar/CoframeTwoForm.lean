@@ -75,8 +75,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] (b : Module.Basis �
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] [LinearOrder ι]
   [LocallyFiniteOrderBot ι] [IsManifold 𝓘(ℂ, E) ∞ M]
 
-local instance : IsManifold 𝓘(ℝ, E) ∞ M :=
-  IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
