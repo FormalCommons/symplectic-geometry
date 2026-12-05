@@ -9,6 +9,8 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Singleton
+import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 
 /-!
 # The Levi form on a complex manifold: its diagonal, and positivity near a point
@@ -61,6 +63,14 @@ By `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`, if `u ∘ g` is stric
 plurisubharmonic at `x` and the complex derivative of `g` at `x` is surjective, then `u` is
 strictly plurisubharmonic at `g x`: the converse of Tau Ceti's
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`.
+
+By `TauCeti.leviForm_comp_extChartAt_symm_apply`, for the chart `φ = extChartAt 𝓘(ℝ, E) p` and
+`z` in its target, the Levi form of `u ∘ φ.symm` at `z` is that of `u` at `φ.symm z`, taken on
+the images of its arguments under the real differential of `φ.symm` at `z`. That differential is
+the complex coordinate change of tangent spaces from the chart at `p` to the chart at `φ.symm z`
+(`SymplecticGeometry.mfderiv_chartAt_symm_eq_tangentCoordChange` and Tau Ceti's
+`TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply`), so the statement is
+Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`.
 
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
@@ -326,6 +336,44 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.of_comp
   exact congrArg Complex.re (manifoldLeviForm_comp_apply hu hg v v)
 
 end Comp
+
+section Chart
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- **The Levi form in the chart at `p`.** Let `φ = extChartAt 𝓘(ℝ, E) p` and let `z` lie in its
+target. For a real function `u` that is `C²` at `φ.symm z`, the Levi form of `u ∘ φ.symm` at `z`
+on `w` and `w'` is the Levi form of `u` at `φ.symm z` on the images of `w` and `w'` under the real
+differential of `φ.symm` at `z`. -/
+theorem leviForm_comp_extChartAt_symm_apply [IsManifold 𝓘(ℂ, E) 2 M] {p : M} {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) {u : M → ℝ}
+    (hu : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 u ((extChartAt 𝓘(ℝ, E) p).symm z)) (w w' : E) :
+    leviForm (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z w w' =
+      manifoldLeviForm E u ((extChartAt 𝓘(ℝ, E) p).symm z)
+        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z w)
+        (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (Set.range 𝓘(ℝ, E)) z
+          w') := by
+  have : IsManifold 𝓘(ℝ, E) 1 M :=
+    (IsManifold.restrictScalars ℝ ‹_›).of_le (n := 2) (by norm_num)
+  have hzt : z ∈ (chartAt E p).target := by simpa using hz
+  have hx : (chartAt E p).symm z ∈ (chartAt E p).source := (chartAt E p).map_target hzt
+  -- The real differential of `φ.symm` at `z` is the complex coordinate change from the chart at
+  -- `p` to the chart at `φ.symm z`.
+  have hD (v : E) : mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
+      (Set.range 𝓘(ℝ, E)) z v =
+        tangentCoordChange 𝓘(ℂ, E) p ((chartAt E p).symm z) ((chartAt E p).symm z) v := by
+    rw [← tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ
+      ⟨hx, mem_chart_source E _⟩, modelWithCornersSelf_coe, Set.range_id, mfderivWithin_univ,
+      extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id,
+      SymplecticGeometry.mfderiv_chartAt_symm_eq_tangentCoordChange hzt]
+    -- The two sides differ only in the instances on `TangentSpace 𝓘(ℝ, E) _`, which are those of
+    -- `E` by definition.
+    rfl
+  rw [hD, hD, extChartAt_coe_symm, modelWithCornersSelf_coe_symm, Function.comp_id,
+    manifoldLeviForm_tangentCoordChange hx (by simpa using hu), (chartAt E p).right_inv hzt]
+
+end Chart
 
 end TauCeti
 
