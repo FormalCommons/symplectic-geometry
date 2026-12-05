@@ -50,10 +50,10 @@ For a smooth `θ` supported in `φ '' (U ∩ Ω)`, the conjugated identity of th
 over `φ '' (U ∩ Ω)`, where `κ` is the Riemannian Jacobian of `φ.symm`,
 `Fⱼ z = ⟪ω j, F⟫ (φ.symm z)` and `∂̄_v` is the conjugate Wirtinger derivative in the direction
 `v`. Its proof expands `⟪∂̄g, F⟫` in the coframe on `M`
-(`SymplecticGeometry.complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm`),
+(`SymplecticGeometry.complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm`),
 at almost every point of `Ω`, where `F` has type `(0,1)`, before the change of variables
 `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_image_inter`, as
-`SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarFunction_mul_exp_eq_extChartAt`
+`SymplecticGeometry.setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp_eq_extChartAt`
 does for smooth forms. So, in the sense of distributions on `φ '' (U ∩ Ω)`, the function
 `κ e^{-ψ₁ ∘ φ.symm} (T† F ∘ φ.symm)` is a first-order operator, with the vector fields `X j` as
 coefficients, applied to the functions `κ e^{-ψ₂ ∘ φ.symm} Fⱼ`.
@@ -122,8 +122,7 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
         Real.exp (-ψ₁ x) ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ x in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
           ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x))
-          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) x) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction g x)) *
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm g x) *
         Real.exp (-ψ₂ x) ∂riemannianVolume 𝓘(ℝ, E) M := by
   have hψ₁m : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ₁.aemeasurable hΩ.measurableSet
@@ -150,7 +149,7 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
     ring
   · refine integral_congr_ae ?_
     filter_upwards [(ae_weightedRestrict_iff hψ₂m).1
-      (ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_ofSubsingleton
+      (ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
         (J := .ofComplexManifold E M) hgc hg hgμ)] with x hw
     rw [real_smul, mul_comm, ← hw, ← WithHermitianGram.inner_toWithHermitianGram,
       ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
@@ -181,10 +180,8 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
           (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) x).symm z)) 1
               ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1)
                 ((extChartAt 𝓘(ℝ, E) x).symm z)).symm (F.val ((extChartAt 𝓘(ℝ, E) x).symm z)))
-              (ContinuousAlternatingMap.ofSubsingleton ℝ
-                (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) x).symm z)) ℂ (0 : Fin 1)
-                ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction
-                  (θ ∘ extChartAt 𝓘(ℝ, E) x) ((extChartAt 𝓘(ℝ, E) x).symm z))) *
+              ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
+                (θ ∘ extChartAt 𝓘(ℝ, E) x) ((extChartAt 𝓘(ℝ, E) x).symm z)) *
             Real.exp (-ψ₂ ((extChartAt 𝓘(ℝ, E) x).symm z))) ∂b.addHaar := by
   obtain ⟨g, hg, hgc, hgs, hgφ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
     (I := 𝓘(ℝ, E)) (c := x) hθ hθc (hθD.trans inter_subset_left)
@@ -200,8 +197,8 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
   rw [setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x fun y _ hy ↦ by
       rw [image_eq_zero_of_notMem_tsupport (hg0 hy), mul_zero, zero_mul],
     setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm hΩ b x fun y _ hy ↦ by
-      rw [SmoothAlmostComplexStructure.dbarFunction_of_notMem_tsupport _ (hg0 hy),
-        ContinuousAlternatingMap.ofSubsingleton_zero, map_zero, zero_mul]] at h
+      rw [SmoothAlmostComplexStructure.dbarRoughForm_of_notMem_tsupport _ (hg0 hy),
+        map_zero, zero_mul]] at h
   convert h using 1
   · refine setIntegral_congr_fun (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet
       fun z hz ↦ ?_
@@ -214,7 +211,7 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
         ((extChartAt 𝓘(ℝ, E) x).map_target hz.1)] with y hy
       rw [Function.comp_apply, ← hgφ _ ((extChartAt 𝓘(ℝ, E) x).map_source hy),
         (extChartAt 𝓘(ℝ, E) x).left_inv hy]
-    rw [SmoothAlmostComplexStructure.dbarFunction_congr_of_eventuallyEq _ hev]
+    rw [SmoothAlmostComplexStructure.dbarRoughForm_congr_of_eventuallyEq _ hev]
 
 -- The side with `T† F` comes second: with the sides the other way round, elaborating the
 -- statement runs out of heartbeats.
@@ -280,8 +277,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
   have hψ₂m := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
   have hae : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω,
       complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1
-          (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace 𝓘(ℝ, E) y) ℂ (0 : Fin 1)
-            ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction g y))
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm g y)
           ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) y).symm (F.val y)) *
         (Real.exp (-ψ₂ y) : ℂ) =
       (unitaryCoframeDomain E p).indicator (fun y ↦
@@ -302,11 +298,11 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
       have hzt : z ∈ (extChartAt 𝓘(ℝ, E) p).target :=
         image_closure_unitaryCoframeDomain_subset_target p (image_mono subset_closure hz)
       rw [(extChartAt 𝓘(ℝ, E) p).right_inv hzt,
-        complexAlternatingFormInner_dbarFunction_eq_sum_unitaryCoframeCutoffForm b p hz g hy,
+        complexAlternatingFormInner_dbarRoughForm_eq_sum_unitaryCoframeCutoffForm b p hz g hy,
         hcw hzt]
     · rw [indicator_of_notMem hyU,
-        SmoothAlmostComplexStructure.dbarFunction_of_notMem_tsupport _ fun h ↦ hyU (hgS h).1,
-        ContinuousAlternatingMap.ofSubsingleton_zero, map_zero, LinearMap.zero_apply, zero_mul]
+        SmoothAlmostComplexStructure.dbarRoughForm_of_notMem_tsupport _ fun h ↦ hyU (hgS h).1,
+        map_zero, LinearMap.zero_apply, zero_mul]
   rw [integral_congr_ae hae] at h
   have hmeas : MeasurableSet (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
     (isOpen_image_extChartAt_unitaryCoframeDomain_inter p hΩ).measurableSet

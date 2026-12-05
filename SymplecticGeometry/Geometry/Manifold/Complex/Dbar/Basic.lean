@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -34,8 +34,8 @@ pseudoholomorphic from `i` to `J`.
 
 The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` at a point `a` where
 `∂_J f` (`delFunction`) vanishes, for a Riemannian metric on `M` that gives the operator norms.
-It names the rough `1`-form `∂bar_J f` whose value at each point is `dbarFunction`, seen as an
-alternating map of one vector (`dbarRoughForm`), and reads it in charts below.
+It reads the rough `1`-form `∂bar_J f` (`dbarRoughForm`, from
+`SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne`) in charts below.
 
 On a complex manifold `M`, with its own almost complex structure, it reads a bound on `∂bar f`
 by a function in an extended chart of `M`, for the norms of a continuous Riemannian metric.
@@ -148,25 +148,6 @@ theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
     (κ : ℝ) : κ * ‖J.delFunction f a‖ ≤ ‖J.dbarFunction f a‖ := by
   rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
   exact ContinuousLinearMap.opNorm_nonneg _
-
-/-- The `1`-form `∂bar_J f`: at each point `x`, the value at `x` of
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction`, viewed as an alternating map of one tangent
-vector. -/
-noncomputable def dbarRoughForm (J : SmoothAlmostComplexStructure I M) (f : M → F) :
-    RoughForm I M F 1 :=
-  fun x ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F (0 : Fin 1)
-    (J.dbarFunction f x)
-
-theorem dbarRoughForm_def (J : SmoothAlmostComplexStructure I M) (f : M → F) :
-    J.dbarRoughForm f = fun x ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) F
-      (0 : Fin 1) (J.dbarFunction f x) := (rfl)
-
-/-- The `1`-form `∂bar_J f` at `x`, evaluated on the one tangent vector `v 0`, is
-`∂bar_J f x (v 0)`. -/
-@[simp]
-theorem dbarRoughForm_apply (J : SmoothAlmostComplexStructure I M) (f : M → F) (x : M)
-    (v : Fin 1 → TangentSpace I x) : J.dbarRoughForm f x v = J.dbarFunction f x (v 0) := by
-  rw [dbarRoughForm_def, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
 
 section ComplexManifold
 
