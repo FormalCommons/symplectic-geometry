@@ -101,9 +101,8 @@ theorem exists_ofType_ae_eq_smul_dbarRoughForm (hΩ : IsOpen Ω)
     (Lp.aestronglyMeasurable u).mono_ac (absolutelyContinuous_weightedRestrict hψ₁)
   have hs₀ : TauCeti.AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ) ν
       fun x ↦ u x • d x := by
-    simp only [d, SmoothAlmostComplexStructure.dbarRoughForm_def]
     exact (TauCeti.AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
-      (J.continuousOn_toWithHermitianGram_dbarFunction hΩ hη)).smul hum
+      (J.continuousOn_toWithHermitianGram_dbarRoughForm hΩ hη)).smul hum
   have hs := hs₀.mono_ac (weightedRestrict_absolutelyContinuous (ψ := ψ₂))
   -- Its norm is square integrable for the weight `ψ₂`, by the bound on `∂̄η`.
   have hint {ψ : M → ℝ} (hψ : AEMeasurable ψ ν) {g : M → ℝ} :
@@ -131,9 +130,8 @@ theorem exists_ofType_ae_eq_smul_dbarRoughForm (hΩ : IsOpen Ω)
   refine ⟨⟨TauCeti.LpSection.mk _ hs hmem, ?_⟩, ?_⟩
   · rw [ComplexL2Form.mem_ofType_iff]
     filter_upwards [hF] with x hx
-    rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply,
-      SmoothAlmostComplexStructure.dbarRoughForm_def]
-    exact (SmoothAlmostComplexStructure.isOfType_ofSubsingleton_dbarFunction J η x).smul (u x)
+    rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply]
+    exact (SmoothAlmostComplexStructure.isOfType_dbarRoughForm J η x).smul (u x)
   · filter_upwards [hF] with x hx
     rw [hx, map_smul, ContinuousLinearEquiv.symm_apply_apply]
 
