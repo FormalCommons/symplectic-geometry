@@ -6,11 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
-public import Mathlib.MeasureTheory.Function.LocallyIntegrable
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
@@ -18,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
-import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 

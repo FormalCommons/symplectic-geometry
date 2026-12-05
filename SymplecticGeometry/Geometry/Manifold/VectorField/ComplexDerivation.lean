@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorField.ComplexDerivation
-import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 
 /-!
 # Complexified vector field derivations as directional derivatives

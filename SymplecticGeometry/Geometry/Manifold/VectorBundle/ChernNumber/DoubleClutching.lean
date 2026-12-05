@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Topolo
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Clutching
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Topology.Homeomorph.SetCongr
-import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # The clutched bundle over the double of a surface

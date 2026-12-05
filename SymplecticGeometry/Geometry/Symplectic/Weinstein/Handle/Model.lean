@@ -7,9 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Flow.Linear
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField

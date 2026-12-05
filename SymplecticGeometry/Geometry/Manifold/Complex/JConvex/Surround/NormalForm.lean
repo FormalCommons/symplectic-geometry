@@ -26,7 +26,6 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.InnerProductSpace.NormPow
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Morse.Sphere.Restriction
 import TauCeti.Topology.OpenPartialHomeomorph.Composition
