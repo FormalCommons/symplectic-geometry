@@ -116,6 +116,8 @@ derivative in the chart (`dbarFunction_ofComplexManifold_apply_mfderivWithin_ext
   smooth in the chart.
 * `SymplecticGeometry.unitaryCoframeAt_apply_unitaryCoframeDualAt`: the dual frame is dual
   to the unitary frame.
+* `SymplecticGeometry.linearIndependent_unitaryCoframeDualAt`: its vectors are linearly
+  independent at every point of the chart target.
 * `SymplecticGeometry.contDiffOn_unitaryCoframeDualCoeffAt` and
   `SymplecticGeometry.contDiffOn_unitaryCoframeDualAt`: its coefficients and its vectors are
   smooth on the chart target.
@@ -719,6 +721,21 @@ theorem unitaryCoframeAt_apply_unitaryCoframeDualAt {y : E}
   refine (congrArg (_ • ·) (hd l _)).trans ?_
   rw [Module.Basis.coord_apply, repr_unitaryCoframeDualAt, conj_unitaryCoframeDualCoeffAt,
     smul_eq_mul, Matrix.of_apply]
+
+/-- At every point `z` of the target of the chart at `p`, the vectors `unitaryCoframeDualAt b p j z`
+of the frame dual to the unitary frame, read in the chart, are linearly independent over `ℂ`. -/
+theorem linearIndependent_unitaryCoframeDualAt {z : E} (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) :
+    LinearIndependent ℂ fun j ↦ unitaryCoframeDualAt b p j z := by
+  have hx : (extChartAt 𝓘(ℝ, E) p).symm z ∈ (chartAt E p).source := by
+    simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
+  -- The vectors are the rows of the conjugate transpose of the inverse coefficient matrix,
+  -- carried to `E` by the basis `b`.
+  have hD := Matrix.isUnit_conjTranspose _ |>.2
+    (Matrix.isUnit_nonsing_inv_iff.2 (isUnit_unitaryCoframeCoeffAt b p hx))
+  convert (Matrix.linearIndependent_rows_of_isUnit hD).map' b.equivFun.symm.toLinearMap
+    b.equivFun.symm.ker using 1
+  ext j
+  simp [unitaryCoframeDualAt_def, unitaryCoframeDualCoeffAt_def, Module.Basis.equivFun_symm_apply]
 
 end Complex
 
