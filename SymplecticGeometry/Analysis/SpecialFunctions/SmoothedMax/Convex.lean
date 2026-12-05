@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 import Mathlib.Analysis.Convex.Deriv
 import SymplecticGeometry.Analysis.Convex.Deriv
+import SymplecticGeometry.Analysis.Convex.Jensen
 
 /-!
 # The smoothed maximum of the identity and a convex function
@@ -52,13 +53,10 @@ theorem eqOn_smoothedMax_id_of_convexOn (hδ : 0 < δ) {g : ℝ → ℝ} {a b : 
     (hg : ConvexOn ℝ (Icc a b) g) (ha : g a + δ ≤ a) (hb : g b + δ ≤ b) :
     EqOn (fun y ↦ smoothedMax δ y (g y)) id (Icc a b) := by
   intro y hy
-  refine smoothedMax_eq_left hδ ?_
-  -- `g - id` is convex on `[a, b]`, so it is at most `-δ` there as it is at both ends.
   have hab := hy.1.trans hy.2
-  have h := (hg.sub (concaveOn_id (convex_Icc a b))).le_max_of_mem_Icc
-    (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) hy
-  simp only [Pi.sub_apply, id, le_max_iff] at h
-  rcases h with h | h <;> linarith
+  refine smoothedMax_eq_left hδ ?_
+  linarith [hg.sub_id_le_of_mem_Icc (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) (c := -δ)
+    (by linarith) (by linarith) hy]
 
 /-- Let `g : ℝ → ℝ` be `Cⁿ`, `2 ≤ n`, convex, with `g' > 0` everywhere, and let `δ > 0` and
 `a`, `b` with `g a + δ ≤ a` and `g b + δ ≤ b`. Then `κ y = smoothedMax δ y (g y)` is `Cⁿ`, has
