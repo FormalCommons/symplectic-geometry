@@ -448,18 +448,18 @@ theorem dbarAdjointFieldIm_apply_of_val_eq_smul {c : ℝ} {f g : SmoothForm I M 
     SmoothForm.sharp_mapCoeff_apply, hg]
   simp [smul_comm c, smul_sub]
 
-/-- For a real function `h` differentiable at `x`, the Hermitian pairing of `∂̄h` with a smooth
-complex `1`-form `f` at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
+/-- For a real function `h`, the Hermitian pairing of `∂̄h` with a smooth complex `1`-form `f`
+at `x` is `dh(A) - i dh(B)`, for the fields `A = J.dbarAdjointFieldRe f` and
 `B = J.dbarAdjointFieldIm f`. -/
 theorem complexAlternatingFormInner_dbarFunction_ofReal {h : M → ℝ} {x : M}
-    (hh : MDifferentiableAt I 𝓘(ℝ) h x) (f : SmoothForm I M ℂ 1) :
+    (f : SmoothForm I M ℂ 1) :
     complexAlternatingFormInner (TangentSpace I x) 1
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
           (J.dbarFunction (fun y ↦ (h y : ℂ)) x)) (f.val x) =
       (mvfderiv I h x (J.dbarAdjointFieldRe f x) : ℂ) -
         Complex.I * mvfderiv I h x (J.dbarAdjointFieldIm f x) := by
-  rw [complexAlternatingFormInner_dbarFunction_eq_conj, mvfderiv_ofReal_apply hh,
-    mvfderiv_ofReal_apply hh]
+  rw [complexAlternatingFormInner_dbarFunction_eq_conj, mvfderiv_ofReal_comp_apply,
+    mvfderiv_ofReal_comp_apply]
   simp only [map_add, map_mul, conj_ofReal, conj_I]
   ring
 
@@ -483,7 +483,7 @@ theorem dbarFormalAdjointFun_of_val_eq_smul (ψ : M → ℝ) {Ω : Set M} (hΩ :
     have hB : (⇑(J.dbarAdjointFieldIm g) : (y : M) → TangentSpace I y) =
         h • ⇑(J.dbarAdjointFieldIm f) :=
       funext fun y ↦ J.dbarAdjointFieldIm_apply_of_val_eq_smul (hg y)
-    rw [J.complexAlternatingFormInner_dbarFunction_ofReal hhx f, dbarFormalAdjointFun_def,
+    rw [J.complexAlternatingFormInner_dbarFunction_ofReal f, dbarFormalAdjointFun_def,
       dbarFormalAdjointFun_def, hA, hB,
       divergence_smul_function I h _ x hhx
         ((J.dbarAdjointFieldRe f).contMDiff.mdifferentiableAt (by simp)),
@@ -528,10 +528,8 @@ theorem dbarFormalAdjointFun_sub_of_val_eq_exp_smul {Ω : Set M} (hΩ : IsOpen �
   by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
   · have hsx : MDifferentiableAt I 𝓘(ℝ) s x := hs.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     have hψx : MDifferentiableAt I 𝓘(ℝ) ψ x := hψ.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
-    have hex : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ Real.exp (s y)) x :=
-      he.mdifferentiableAt (hΩ.mem_nhds (hfΩ hx))
     rw [J.dbarFormalAdjointFun_sub_weight_apply hψx hsx f,
-      J.complexAlternatingFormInner_dbarFunction_ofReal hex f, mvfderiv_exp hsx]
+      J.complexAlternatingFormInner_dbarFunction_ofReal f, mvfderiv_exp hsx]
     have h1 : (Real.exp (-s x) : ℂ) * Real.exp (s x) = 1 := by
       rw [← ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, ofReal_one]
     simp only [smul_apply, smul_eq_mul]
@@ -562,11 +560,10 @@ theorem norm_dbarFormalAdjointFun_sub_mul_le (ψ : M → ℝ) {Ω : Set M} (hΩ 
   rw [J.dbarFormalAdjointFun_of_val_eq_smul ψ hΩ hh hfΩ hg x, sub_sub_cancel_left, norm_neg]
   exact SymplecticGeometry.WithHermitianGram.norm_complexAlternatingFormInner_le x _ _
 
-/-- For a real function `h` differentiable at `x`, the Hermitian Gram norm of `∂̄h` at `x` is at
-most `(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are
-operator norms for the Riemannian metric. -/
-theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M}
-    (hh : MDifferentiableAt I 𝓘(ℝ) h x) :
+/-- For a real function `h`, the Hermitian Gram norm of `∂̄h` at `x` is at most
+`(1 + ‖J x‖) / 2` times the norm of `dh` at `x`, where both `‖J x‖` and `‖dh‖` are operator
+norms for the Riemannian metric. -/
+theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M} :
     ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
           (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤
@@ -574,10 +571,10 @@ theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M}
   set ℓ := J.dbarFunction (fun y ↦ (h y : ℂ)) x
   -- The real and imaginary parts of `∂̄h` are `dh / 2` and `dh ∘ J / 2`.
   have hre : ‖reCLM.comp ℓ‖ ≤ 2⁻¹ * ‖mvfderiv I h x‖ := by
-    rw [J.reCLM_comp_dbarFunction_ofReal hh]
+    rw [J.reCLM_comp_dbarFunction_ofReal]
     exact (ContinuousLinearMap.opNorm_smul_le _ _).trans_eq (by norm_num)
   have him : ‖imCLM.comp ℓ‖ ≤ 2⁻¹ * (‖mvfderiv I h x‖ * ‖J.toEndomorphism x‖) := by
-    rw [J.imCLM_comp_dbarFunction_ofReal hh]
+    rw [J.imCLM_comp_dbarFunction_ofReal]
     refine (ContinuousLinearMap.opNorm_smul_le _ _).trans ?_
     rw [Real.norm_of_nonneg (by norm_num)]
     gcongr
@@ -592,18 +589,18 @@ theorem norm_toWithHermitianGram_dbarFunction_ofReal_le {h : M → ℝ} {x : M}
     mul_le_mul him him h1 (by positivity)]
 
 /-- On a compact set `L`, the Hermitian Gram norm of `∂̄h` is at most a fixed multiple `K` of the
-norm of `dh` for the Riemannian metric, at every point of `L` where `h : M → ℝ` is
-differentiable. The constant does not depend on `h`. -/
+norm of `dh` for the Riemannian metric, at every point of `L` and for every `h : M → ℝ`. The
+constant does not depend on `h`. -/
 theorem exists_norm_toWithHermitianGram_dbarFunction_ofReal_le_of_isCompact {L : Set M}
     (hL : IsCompact L) :
-    ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ h : M → ℝ, MDifferentiableAt I 𝓘(ℝ) h x →
+    ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ h : M → ℝ,
       ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
           (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1)
             (J.dbarFunction (fun y ↦ (h y : ℂ)) x))‖ ≤ K * ‖mvfderiv I h x‖ := by
   obtain ⟨C, hCL⟩ := hL.exists_bound_of_continuousOn_bundle (b := id)
     J.toEndomorphism.contMDiff.continuous.continuousOn
-  refine ⟨(1 + max C 0) / 2, by positivity, fun x hx h hh ↦ ?_⟩
-  refine (J.norm_toWithHermitianGram_dbarFunction_ofReal_le hh).trans ?_
+  refine ⟨(1 + max C 0) / 2, by positivity, fun x hx h ↦ ?_⟩
+  refine J.norm_toWithHermitianGram_dbarFunction_ofReal_le.trans ?_
   gcongr
   exact (hCL x hx).trans (le_max_left C 0)
 

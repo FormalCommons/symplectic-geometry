@@ -33,7 +33,7 @@ so for every `w : F`, `∂̄ (∑ᵢ χᵢ Fᵢ) = ∑ᵢ χᵢ ∂̄ Fᵢ + ∑
   pointwise bound on its norm that follows.
 
 For a real function `h` read as a complex one, the differential is that of `h` with values read
-in `ℂ` (`mvfderiv_ofReal_apply`, from Tau Ceti's `ContinuousLinearMap.mvfderiv_comp_apply`), so
+in `ℂ` (`mvfderiv_ofReal_comp_apply`, from Tau Ceti's `ContinuousLinearMap.mvfderiv_comp_apply`), so
 `∂̄h` sends `v` to `(dh(v) + i dh(j v)) / 2`. Its real and imaginary parts are `dh / 2` and
 `dh ∘ j / 2`:
 
@@ -56,13 +56,21 @@ section OfReal
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- The differential at `x` of a real function `h` differentiable at `x`, with `h` read as a
-complex function, is the differential of `h` with values read in `ℂ`. -/
-theorem mvfderiv_ofReal_apply {h : M → ℝ} {x : M} (hh : MDifferentiableAt I 𝓘(ℝ) h x)
-    (v : TangentSpace I x) : mvfderiv I (fun y ↦ (h y : ℂ)) x v = mvfderiv I h x v := by
-  rw [show (fun y ↦ (h y : ℂ)) = Complex.ofRealCLM ∘ h from
-      funext fun y ↦ (Complex.ofRealCLM_apply (h y)).symm,
-    Complex.ofRealCLM.mvfderiv_comp_apply hh, Complex.ofRealCLM_apply]
+/-- The differential at `x` of a real function `h` read as a complex function is the
+differential of `h` with values read in `ℂ`. Both sides vanish where `h` is not
+differentiable. -/
+theorem mvfderiv_ofReal_comp_apply (h : M → ℝ) (x : M) (v : TangentSpace I x) :
+    mvfderiv I (fun y ↦ (h y : ℂ)) x v = mvfderiv I h x v := by
+  by_cases hh : MDifferentiableAt I 𝓘(ℝ) h x
+  · rw [show (fun y ↦ (h y : ℂ)) = Complex.ofRealCLM ∘ h from
+        funext fun y ↦ (Complex.ofRealCLM_apply (h y)).symm,
+      Complex.ofRealCLM.mvfderiv_comp_apply hh, Complex.ofRealCLM_apply]
+  · have hh' : ¬MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (h y : ℂ)) x := fun h' ↦
+      hh (by simpa [Function.comp_def] using Complex.reCLM.mdifferentiableAt.comp x h')
+    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
+      mfderiv_zero_of_not_mdifferentiableAt hh, mfderiv_zero_of_not_mdifferentiableAt hh',
+      zero_apply, zero_apply]
+    exact Complex.ofReal_zero.symm
 
 end OfReal
 
@@ -154,30 +162,30 @@ section OfReal
 
 variable {h : M → ℝ}
 
-/-- For a real function `h` differentiable at `x`, read as a complex function, `∂̄h` at `x`
+/-- For a real function `h`, read as a complex function, `∂̄h` at `x`
 sends `v` to `(dh(v) + i dh(j v)) / 2`. -/
-theorem dbarFunction_ofReal_apply (hh : MDifferentiableAt I 𝓘(ℝ) h x) (v : TangentSpace I x) :
+theorem dbarFunction_ofReal_apply (v : TangentSpace I x) :
     j.dbarFunction (fun y ↦ (h y : ℂ)) x v =
       (2⁻¹ : ℝ) • ((mvfderiv I h x v : ℂ) + Complex.I * mvfderiv I h x (j x v)) := by
-  rw [dbarFunction_apply, mvfderiv_ofReal_apply hh, mvfderiv_ofReal_apply hh, smul_eq_mul]
+  rw [dbarFunction_apply, mvfderiv_ofReal_comp_apply, mvfderiv_ofReal_comp_apply, smul_eq_mul]
 
-/-- For a real function `h` differentiable at `x`, read as a complex function, the real part of
+/-- For a real function `h`, read as a complex function, the real part of
 `∂̄h` at `x` is `dh / 2`. -/
-theorem reCLM_comp_dbarFunction_ofReal (hh : MDifferentiableAt I 𝓘(ℝ) h x) :
+theorem reCLM_comp_dbarFunction_ofReal :
     Complex.reCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) = (2⁻¹ : ℝ) • mvfderiv I h x := by
   ext v
-  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply hh, Complex.reCLM_apply,
+  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply, Complex.reCLM_apply,
     Complex.real_smul, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, smul_apply, smul_eq_mul]
   ring
 
-/-- For a real function `h` differentiable at `x`, read as a complex function, the imaginary
+/-- For a real function `h`, read as a complex function, the imaginary
 part of `∂̄h` at `x` is `dh ∘ j / 2`. -/
-theorem imCLM_comp_dbarFunction_ofReal (hh : MDifferentiableAt I 𝓘(ℝ) h x) :
+theorem imCLM_comp_dbarFunction_ofReal :
     Complex.imCLM.comp (j.dbarFunction (fun y ↦ (h y : ℂ)) x) =
       (2⁻¹ : ℝ) • (mvfderiv I h x).comp (j.toEndomorphism x) := by
   ext v
-  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply hh, Complex.imCLM_apply,
+  simp only [ContinuousLinearMap.comp_apply, j.dbarFunction_ofReal_apply, Complex.imCLM_apply,
     Complex.real_smul, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_im,
     Complex.I_re, Complex.I_im, smul_apply, smul_eq_mul]
   ring
