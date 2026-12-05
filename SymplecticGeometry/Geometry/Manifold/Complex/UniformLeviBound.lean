@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
+import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 
 /-!
@@ -106,17 +107,15 @@ theorem _root_.IsCompact.exists_pos_forall_mul_inner_le_re_manifoldLeviForm {L :
     (hsp : ∀ p ∈ L, IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
     ∃ a > 0, ∀ x ∈ L, ∀ w : TangentSpace 𝓘(ℝ, E) x,
       a * ⟪w, w⟫_ℝ ≤ (manifoldLeviForm E ρ x w w).re := by
-  refine hL.induction_on (p := fun S ↦ ∃ a > 0, ∀ x ∈ S, ∀ w : TangentSpace 𝓘(ℝ, E) x,
-      a * ⟪w, w⟫_ℝ ≤ (manifoldLeviForm E ρ x w w).re)
-    ⟨1, one_pos, by simp⟩ (fun S T hST ⟨a, ha, hT⟩ ↦ ⟨a, ha, fun x hx ↦ hT x (hST hx)⟩)
-    (fun S T ⟨a, ha, hS⟩ ⟨b, hb, hT⟩ ↦ ⟨min a b, lt_min ha hb, fun x hx w ↦ ?_⟩) fun p hp ↦ ?_
-  · rcases hx with hx | hx
-    · exact (mul_le_mul_of_nonneg_right (min_le_left a b) real_inner_self_nonneg).trans
-        (hS x hx w)
-    · exact (mul_le_mul_of_nonneg_right (min_le_right a b) real_inner_self_nonneg).trans
-        (hT x hx w)
-  · obtain ⟨a, ha, h⟩ := (hsp p hp).exists_pos_eventually_mul_inner_le (hρ p hp)
-    exact ⟨_, mem_nhdsWithin_of_mem_nhds h, a, ha, fun x hx ↦ hx⟩
+  obtain ⟨⟨a, ha⟩, h⟩ := hL.exists_forall_of_forall_exists_eventually (α := Set.Ioi (0 : ℝ))
+    (r := (· ≥ ·)) (p := fun a x ↦ ∀ w : TangentSpace 𝓘(ℝ, E) x,
+      (a : ℝ) * ⟪w, w⟫_ℝ ≤ (manifoldLeviForm E ρ x w w).re)
+    (fun a b hab _ h w ↦ (mul_le_mul_of_nonneg_right (show (b : ℝ) ≤ a from hab)
+      real_inner_self_nonneg).trans (h w))
+    fun p hp ↦ by
+      obtain ⟨a, ha, h⟩ := (hsp p hp).exists_pos_eventually_mul_inner_le (hρ p hp)
+      exact ⟨⟨a, ha⟩, mem_nhdsWithin_of_mem_nhds h⟩
+  exact ⟨a, ha, h⟩
 
 end TauCeti
 

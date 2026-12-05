@@ -36,7 +36,8 @@ bounds on such functions that the weights need.
   `x ∈ L` with `ρ x < c`.
 
 For the Levi form, `s = f ∘ ρ` with `f r = -log (c - r)`, which has `f' r = (c - r)⁻¹ > 0` and
-`f'' r = (c - r)⁻² ≥ 0` for `r < c`. Tau Ceti's composition rule
+`f'' r = (c - r)⁻² ≥ 0` for `r < c` (`Real.contDiffAt_neg_log_sub`,
+`Real.iteratedDeriv_two_neg_log_sub`). Tau Ceti's composition rule
 `TauCeti.le_re_manifoldLeviForm_scalar_comp_apply_self` gives `Re L_s ≥ f'(ρ) Re L_ρ`, and
 applied again to `h`, whose second derivative is nonnegative by convexity, `Re L_{h ∘ s} ≥
 h'(s) Re L_s`. The lower bound `Re L_ρ ≥ m ⟪·, ·⟫` on `L` is
@@ -69,8 +70,7 @@ theorem contMDiffOn_comp_neg_log_sub {n : WithTop ℕ∞} {U : Set M} {h : ℝ �
     (hh : ContDiff ℝ n h) (hρ : ContMDiffOn I 𝓘(ℝ) n ρ U) (hρc : ∀ x ∈ U, ρ x < c) :
     ContMDiffOn I 𝓘(ℝ) n (h ∘ fun x ↦ -Real.log (c - ρ x)) U := fun x hx ↦
   hh.contDiffAt.comp_contMDiffWithinAt (x := x)
-    (((Real.contDiffAt_log.2 (sub_ne_zero.2 (hρc x hx).ne')).comp _
-      (contDiffAt_const.sub contDiffAt_id)).neg.comp_contMDiffWithinAt (hρ x hx))
+    ((Real.contDiffAt_neg_log_sub (hρc x hx)).comp_contMDiffWithinAt (hρ x hx))
 
 end Smooth
 
@@ -143,15 +143,9 @@ theorem exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub {L W : Set
   refine ⟨m, hm, fun h hh hmono hconv x hx hxc v ↦ ?_⟩
   set f : ℝ → ℝ := fun r ↦ -Real.log (c - r)
   have hpos : 0 < c - ρ x := sub_pos.2 hxc
-  have hf : ContDiffAt ℝ 2 f (ρ x) :=
-    ((Real.contDiffAt_log.2 hpos.ne').comp _ (contDiffAt_const.sub contDiffAt_id)).neg
-  -- `f'' ≥ 0` below `c`, since `f' = (c - ·)⁻¹` there.
+  have hf : ContDiffAt ℝ 2 f (ρ x) := Real.contDiffAt_neg_log_sub hxc
   have hf₂ : 0 ≤ iteratedDeriv 2 f (ρ x) := by
-    have hderiv : deriv f =ᶠ[nhds (ρ x)] fun r ↦ (c - r)⁻¹ :=
-      Filter.eventually_of_mem (Iio_mem_nhds hxc) fun r hr ↦ (Real.hasDerivAt_neg_log_sub hr).deriv
-    have hd : HasDerivAt (fun r ↦ (c - r)⁻¹) (-(-1) / (c - ρ x) ^ 2) (ρ x) :=
-      ((hasDerivAt_id' (ρ x)).const_sub c).inv hpos.ne'
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv.deriv_eq, hd.deriv, neg_neg]
+    rw [Real.iteratedDeriv_two_neg_log_sub hxc]
     positivity
   -- `h'' ≥ 0` by convexity.
   have hh₂ : 0 ≤ iteratedDeriv 2 h (-Real.log (c - ρ x)) := by
