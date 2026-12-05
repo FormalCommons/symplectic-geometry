@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.IteratedFDeriv
 public import TauCeti.Analysis.Calculus.IteratedFDeriv.Lp
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FDerivApply
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # Partial derivatives and the operator `∂̄ + μ ∂`
@@ -148,16 +148,13 @@ theorem exists_eLpNorm_iteratedFDeriv_fderiv_smul_wirtingerDeriv_le (ν : Measur
     ∃ C : ℝ≥0, ∀ v : ℂ → F, ContDiff ℝ (k + 1 : ℕ) v → tsupport v ⊆ K → ∀ j ≤ k,
       eLpNorm (iteratedFDeriv ℝ j (fun z ↦ fderiv ℝ μ z a • wirtingerDeriv v z 1)) p ν ≤
         C * ∑ i ∈ Finset.range (k + 2), eLpNorm (iteratedFDeriv ℝ i v) p ν := by
-  -- Replace `μ` by `ρ = χ μ`, smooth with compact support and equal to `μ` near `K`.
-  obtain ⟨χ, hχ, -, hχ1, hχc, hχU⟩ := hK.exists_contDiff_cutoff_eventuallyEq_one hU hKU
-  set ρ : ℂ → ℂ := fun z ↦ χ z • μ z
-  have hρ : ContDiff ℝ (k + 1 : ℕ) ρ :=
-    hμ.contDiff_smul_of_tsupport_subset hU (hχ.of_le (by simp)).contDiffOn hχU
+  -- Replace `μ` by a function `ρ`, smooth with compact support and equal to `μ` near `K`.
+  obtain ⟨ρ, hρ, hρc, -, -, hρμ⟩ := hμ.exists_contDiff_eventuallyEq_on_isCompact hK hU hKU
   set g : ℂ → ℂ := fun z ↦ fderiv ℝ ρ z a
   have hg : ContDiff ℝ k g :=
     (hρ.fderiv_right (m := k) le_rfl).clm_apply contDiff_const
   have hgc : HasCompactSupport g :=
-    (hχc.mono fun _ hz ↦ left_ne_zero_of_smul hz : HasCompactSupport ρ).fderiv_apply (𝕜 := ℝ) a
+    hρc.fderiv_apply (𝕜 := ℝ) a
   set B : ℂ →L[ℝ] F →L[ℝ] F := lsmul ℝ ℂ
   set M : ℝ≥0∞ := ∑ i ∈ Finset.range (k + 1), eLpNorm (iteratedFDeriv ℝ i g) (∞ : ℝ≥0∞) ν
   have hM : M ≠ ⊤ := ENNReal.sum_ne_top.2 fun i hi ↦
@@ -173,8 +170,7 @@ theorem exists_eLpNorm_iteratedFDeriv_fderiv_smul_wirtingerDeriv_le (ν : Measur
       fun z ↦ B (g z) (wirtingerDeriv v z 1) := by
     funext z
     by_cases hz : z ∈ tsupport v
-    · have h : ρ =ᶠ[𝓝 z] μ := (hχ1 z (hvK hz)).mono fun y hy ↦ by simp [ρ, hy]
-      simp [B, g, h.fderiv_eq]
+    · simp [B, g, (hρμ z (hvK hz)).fderiv_eq]
     · simp [wirtingerDeriv_of_notMem_tsupport hz]
   have hw : ContDiff ℝ k (fun z ↦ wirtingerDeriv v z 1) :=
     hv.wirtingerDeriv_apply (by norm_cast) 1
