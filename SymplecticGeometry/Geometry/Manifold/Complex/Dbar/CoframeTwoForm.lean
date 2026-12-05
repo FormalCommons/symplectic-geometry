@@ -5,12 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Specializations
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 import SymplecticGeometry.Algebra.BigOperators.Pairs
-import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
