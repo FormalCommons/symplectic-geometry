@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
+import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 
 /-!
@@ -18,7 +19,9 @@ continuous Riemannian metric `⟪·, ·⟫` on its real tangent spaces. If `ρ :
 and strictly plurisubharmonic at `p`, then the real part of its Levi form is bounded below by a
 fixed positive multiple of the metric near `p`: there is `a > 0` with
 `a ⟪w, w⟫ ≤ Re L_ρ(x)(w, w)` for all `x` near `p` and all tangent vectors `w` at `x`
-(`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`).
+(`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`). If `ρ` is
+`C²` and strictly plurisubharmonic at every point of a compact set `L`, one `a > 0` serves for all
+of `L` (`IsCompact.exists_pos_forall_mul_inner_le_re_manifoldLeviForm`).
 
 The proof works in the chart `c` at `p`. There the Levi form at `x` is the Levi form of
 `ρ ∘ c.symm` at `c x`, on tangent vectors read through the tangent coordinate change
@@ -94,6 +97,25 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le
   calc a₀ / C ^ 2 * ‖w‖ ^ 2 ≤ a₀ / C ^ 2 * (C * ‖u‖) ^ 2 := by gcongr
     _ = a₀ * ‖u‖ ^ 2 := by field_simp
     _ ≤ _ := hL
+
+/-- **A uniform lower bound for the Levi form on a compact set.** On a complex manifold with a
+continuous Riemannian metric on its real tangent spaces, if `ρ` is real `C²` and strictly
+plurisubharmonic at every point of a compact set `L`, then there is `a > 0` such that
+`a ⟪w, w⟫ ≤ Re L_ρ(x)(w, w)` for all `x ∈ L` and all tangent vectors `w` at `x`. -/
+theorem _root_.IsCompact.exists_pos_forall_mul_inner_le_re_manifoldLeviForm {L : Set M}
+    (hL : IsCompact L) (hρ : ∀ p ∈ L, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ p)
+    (hsp : ∀ p ∈ L, IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
+    ∃ a > 0, ∀ x ∈ L, ∀ w : TangentSpace 𝓘(ℝ, E) x,
+      a * ⟪w, w⟫_ℝ ≤ (manifoldLeviForm E ρ x w w).re := by
+  obtain ⟨⟨a, ha⟩, h⟩ := hL.exists_forall_of_forall_exists_eventually (α := Set.Ioi (0 : ℝ))
+    (r := (· ≥ ·)) (p := fun a x ↦ ∀ w : TangentSpace 𝓘(ℝ, E) x,
+      (a : ℝ) * ⟪w, w⟫_ℝ ≤ (manifoldLeviForm E ρ x w w).re)
+    (fun a b hab _ h w ↦ (mul_le_mul_of_nonneg_right (show (b : ℝ) ≤ a from hab)
+      real_inner_self_nonneg).trans (h w))
+    fun p hp ↦ by
+      obtain ⟨a, ha, h⟩ := (hsp p hp).exists_pos_eventually_mul_inner_le (hρ p hp)
+      exact ⟨⟨a, ha⟩, mem_nhdsWithin_of_mem_nhds h⟩
+  exact ⟨a, ha, h⟩
 
 end TauCeti
 
