@@ -824,14 +824,13 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
     (show f x < l from hcrit hx).trans hll'
   -- The convex reparametrization `κ`, the identity on `(-∞, l']`, blowing up at `c`.
   obtain ⟨κ, hκ, hκl, -, -, hmono, -, hκt, hκc⟩ := exists_contDiffOn_Iio_tendsto_atTop hl'c
-  have hg := hW.comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit' hκt
-  have hfg := (hW.eqOn_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit').symm
+  have hg := hW.isWeinsteinStructure_endFunction hκ hκl hmono hκc hcrit' hκt
+  have hfg := (hW.eqOn_endFunction hκ hκl hmono hκc hcrit').symm
   obtain ⟨hH, hbar⟩ := hW.isWeinsteinHomotopy_one_sub_mul_add_mul hg hfg hcrit'
   obtain ⟨U, hU, hUf⟩ := exists_mem_nhdsSet_forall_one_sub_mul_add_mul_eq hf hfg (ha.trans hll')
   refine ⟨_, hH, funext fun x ↦ by simp, ⟨U, hU, fun t ↦ hUf t⟩, fun t ↦
     mapsTo_one_sub_mul_add_mul_preimage_Ioi hfg
-      (fun x ↦ hW.lt_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit')
-      (ha.trans hll').le t.property,
+      (fun x ↦ hW.lt_endFunction hκ hκl hmono hκc hcrit') (ha.trans hll').le t.property,
     ⟨fun k _ ↦ b k, hbar b hb hbt hl'b, fun _ ↦ rfl, fun k _ ↦
       (ha.trans hll').trans (hl'b.trans_le (hb.monotone k.zero_le))⟩, _, ?_,
     hf.sublevelOpens l', fun x (hx : f x ≤ a) ↦ (Continuous.mem_sublevelOpens _).2
@@ -841,7 +840,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
   -- At time `1` the function is the end function, which is Stein on `⊤` for the pulled-back
   -- almost complex structure.
   simp only [Set.Icc.coe_one, sub_self, zero_mul, one_mul, zero_add]
-  exact hW.isSteinStructureOn_top_comp_sublevelTimeChangeDiffeomorph_symm hκ hκl hmono hκc hcrit'
+  exact hW.isSteinStructureOn_top_endFunction hκ hκl hmono hκc hcrit'
     hS fun x (hx : f x < c) ↦ hcO hx.le
 
 end Stein
