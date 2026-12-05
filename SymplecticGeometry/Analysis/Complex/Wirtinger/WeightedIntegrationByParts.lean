@@ -60,12 +60,19 @@ with one weight, the flat computation behind the basic `L²` estimate for `∂̄
 * `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq`: its case of
   constant fields `e`, `v`, where the lower-order terms vanish,
   `∫ δₑu * conj (δᵥw) * e^{-φ} = ∫ (conj L(e, v) * u * conj w + ∂̄ᵥu * conj (∂̄ₑw)) * e^{-φ}`.
-* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: for a basis `b` of `V` indexed by a
-  finite linear order and `C²` compactly supported coefficients `fⱼ`,
-  `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
-  with `ξ = ∑ⱼ fⱼ • b j`. The sum over the pairs `j < k` comes from
+* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add`: for a family `X = (X j)` of
+  `C²` vector fields indexed by a finite linear order and `C²` compactly supported functions
+  `fⱼ`, with `δⱼ`, `∂̄ⱼ` taken along `X j`,
+  `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ}` equals
+  `∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ} + Re ∑ⱼₖ Rⱼₖ`, with `ξ = ∑ⱼ fⱼ • X j` and `Rⱼₖ` the
+  lower-order integral of the pairing identity for `fⱼ`, `fₖ` along `X j`, `X k`. Apply the
+  pairing identity to each pair `(j, k)` and sum; the sum over the pairs `j < k` comes from
   `Finset.sum_sum_eq_sum_sum_lt_add_swap`, the curried form of Tau Ceti's
   `TauCeti.sum_univ_prod_eq_sum_lt_add_swap`.
+* `TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`: its case of the constant fields of a
+  basis `b`, where every `Rⱼₖ` vanishes,
+  `∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
+  with `ξ = ∑ⱼ fⱼ • b j`.
 
 ## References
 
@@ -438,36 +445,68 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq {u w 
   simpa using integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add (μ := μ)
     (X := fun _ ↦ e) (Y := fun _ ↦ v) hφ contDiff_const contDiff_const hu huc hw
 
-/-- **The weighted Kohn–Morrey–Hörmander identity.** Let `b` be a basis of `V`, indexed by a
-finite linear order, `φ` a real `C²` weight, and `f = (f j)` a `(0,1)`-form with `C²`
-compactly supported coefficients. Write `δⱼ u = ∂_{b j} u - (∂_{b j} φ) u` for the twisted
-derivative and `∂̄ₖ = ∂̄_{b k}`. Then, against `e^{-φ} μ`,
-`∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
-where `L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • b j` is the vector with coordinates `fⱼ(z)`; in
-coordinates `L(ξ, ξ) = ∑ⱼₖ (∂ⱼ ∂̄ₖ φ) fⱼ conj fₖ`, and it is real. -/
-theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι] [LinearOrder ι]
-    (b : Module.Basis ι ℂ V) {φ : V → ℝ} (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ}
-    (hf : ∀ j, ContDiff ℝ 2 (f j)) (hfc : ∀ j, HasCompactSupport (f j)) :
-    ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (b j) -
-          wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (b j) * f j z)‖ ^ 2 +
+/-- **The weighted Kohn–Morrey–Hörmander identity for a family of vector fields.** Let
+`X = (X j)` be a family of `C²` vector fields on `V`, indexed by a finite linear order and not
+necessarily a frame, `φ` a real `C²` weight, and `f = (f j)` a family of `C²` compactly supported
+functions. Write `δⱼ u = ∂_{X j} u - (∂_{X j} φ) u` for the twisted derivative along `X j` and
+`∂̄ₖ u = ∂̄u(·) (X k ·)`. Then, against `e^{-φ} μ`,
+`∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}
+  + Re ∑ⱼₖ Rⱼₖ`,
+where `L = leviForm φ z`, `ξ = ∑ⱼ fⱼ(z) • X j z`, and `Rⱼₖ` is the integral of lower-order terms
+of `TauCeti.integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add` for
+`u = fⱼ`, `w = fₖ` and the fields `X j`, `X k`: with `div Z` the complex trace of `∂Z`,
+`V₁ = ∂̄_{X j} (X k)` and `V₂ = ∂̄_{X k} (X j)`,
+`Rⱼₖ = ∫ (conj (div X k) fⱼ conj (∂̄ⱼ fₖ) + fⱼ conj (∂̄_{V₂} fₖ) + ∂̄_{V₁} fⱼ conj fₖ
+  + conj (div V₁) fⱼ conj fₖ - div X j fⱼ conj (δₖ fₖ)) e^{-φ}`.
+For constant fields every `Rⱼₖ` vanishes, which gives
+`TauCeti.integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq`. -/
+theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintype ι]
+    [LinearOrder ι] {X : ι → V → V} (hX : ∀ j, ContDiff ℝ 2 (X j)) {φ : V → ℝ}
+    (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ} (hf : ∀ j, ContDiff ℝ 2 (f j))
+    (hfc : ∀ j, HasCompactSupport (f j)) :
+    ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (X j z) -
+          wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X j z) * f j z)‖ ^ 2 +
         ∑ j, ∑ k with j < k,
-          ‖conjWirtingerDeriv (f k) z (b j) - conjWirtingerDeriv (f j) z (b k)‖ ^ 2) *
+          ‖conjWirtingerDeriv (f k) z (X j z) - conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) *
         Real.exp (-φ z) ∂μ =
-      ∫ z, ((leviForm φ z (∑ j, f j z • b j) (∑ j, f j z • b j)).re +
-        ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (b k)‖ ^ 2) * Real.exp (-φ z) ∂μ := by
+      ∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
+        ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (X k z)‖ ^ 2) * Real.exp (-φ z) ∂μ +
+      (∑ j, ∑ k, ∫ z, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) * f j z *
+            conj (conjWirtingerDeriv (f k) z (X j z)) +
+          f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
+          conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
+          conj (LinearMap.trace ℂ V
+            (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) *
+            f j z * conj (f k z) -
+          LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z *
+            conj (wirtingerDeriv (f k) z (X k z) -
+              wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X k z) * f k z)) *
+        (Real.exp (-φ z) : ℂ) ∂μ).re := by
   set ψ : V → ℂ := fun y ↦ (φ y : ℂ)
   set E : V → ℂ := fun z ↦ (Real.exp (-φ z) : ℂ)
-  set D : ι → V → ℂ := fun j z ↦ wirtingerDeriv (f j) z (b j) - wirtingerDeriv ψ z (b j) * f j z
-  set A : ι → ι → V → ℂ := fun j k z ↦ conjWirtingerDeriv (f j) z (b k)
-  set L : ι → ι → V → ℂ := fun j k z ↦ leviForm φ z (b j) (b k)
+  set D : ι → V → ℂ := fun j z ↦
+    wirtingerDeriv (f j) z (X j z) - wirtingerDeriv ψ z (X j z) * f j z
+  set A : ι → ι → V → ℂ := fun j k z ↦ conjWirtingerDeriv (f j) z (X k z)
+  set L : ι → ι → V → ℂ := fun j k z ↦ leviForm φ z (X j z) (X k z)
+  set R : ι → ι → ℂ := fun j k ↦ ∫ z, (conj (LinearMap.trace ℂ V (wirtingerDeriv (X k) z)) *
+        f j z * conj (conjWirtingerDeriv (f k) z (X j z)) +
+      f j z * conj (conjWirtingerDeriv (f k) z (conjWirtingerDeriv (X j) z (X k z))) +
+      conjWirtingerDeriv (f j) z (conjWirtingerDeriv (X k) z (X j z)) * conj (f k z) +
+      conj (LinearMap.trace ℂ V
+        (wirtingerDeriv (fun y ↦ conjWirtingerDeriv (X k) y (X j y)) z)) * f j z * conj (f k z) -
+      LinearMap.trace ℂ V (wirtingerDeriv (X j) z) * f j z * conj (D k z)) * E z ∂μ
   -- Regularity.
   have hψ : ContDiff ℝ 2 ψ := ofRealCLM.contDiff.comp hφ
-  have hA (j k : ι) : ContDiff ℝ 1 (A j k) := (hf j).conjWirtingerDeriv_apply (by norm_num) _
+  have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
+  have hA (j k : ι) : ContDiff ℝ 1 (A j k) :=
+    (hf j).conjWirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 k)
   have hD (k : ι) : ContDiff ℝ 1 (D k) :=
-    ((hf k).wirtingerDeriv_apply (by norm_num) _).sub
-      ((hψ.wirtingerDeriv_apply (by norm_num) _).mul ((hf k).of_le (by norm_num)))
+    ((hf k).wirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 k)).sub
+      ((hψ.wirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 k)).mul
+        ((hf k).of_le (by norm_num)))
   have hEc : Continuous E := continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
-  have hLc (j k : ι) : Continuous (L j k) := hφ.continuous_leviForm_apply _ _
+  have hLc (j k : ι) : Continuous (L j k) :=
+    hφ.continuous_leviForm_apply_of_continuous (hX j).continuous (hX k).continuous
   -- Everything below vanishes off the union of the supports of the `f j`.
   have hI (F : V → ℂ) (hF : Continuous F) (h0 : ∀ z, (∀ j, z ∉ tsupport (f j)) → F z = 0) :
       Integrable F μ :=
@@ -477,17 +516,17 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
       f j z = 0 ∧ wirtingerDeriv (f j) z v = 0 ∧ conjWirtingerDeriv (f j) z v = 0 :=
     ⟨image_eq_zero_of_notMem_tsupport (hz j), by simp [wirtingerDeriv_of_notMem_tsupport (hz j)],
       by simp [conjWirtingerDeriv_of_notMem_tsupport (hz j)]⟩
-  -- The integrand of `∫ δⱼ fⱼ conj (δₖ fₖ) e^{-φ}` after integrating by parts twice.
+  -- The leading integrand of `∫ δⱼ fⱼ conj (δₖ fₖ) e^{-φ}` after integrating by parts.
   set P : ι → ι → V → ℂ := fun j k z ↦
     (conj (L j k z) * f j z * conj (f k z) + A j k z * conj (A k j z)) * E z
   have hPi (j k : ι) : Integrable (P j k) μ :=
-    hI _ (by fun_prop) fun z hz ↦ by simp [P, A, (hv z hz j 0).1, (hv z hz j (b k)).2.2]
-  have hstep (j k : ι) : ∫ z, D j z * conj (D k z) * E z ∂μ = ∫ z, P j k z ∂μ :=
-    integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq hφ
-      ((hf j).of_le (by norm_num)) (hfc j) (hf k) (b j) (b k)
+    hI _ (by fun_prop) fun z hz ↦ by simp [P, A, (hv z hz j 0).1, (hv z hz j (X k z)).2.2]
+  have hstep (j k : ι) : ∫ z, D j z * conj (D k z) * E z ∂μ = ∫ z, P j k z ∂μ + R j k :=
+    integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add hφ (hX1 j) (hX k)
+      ((hf j).of_le (by norm_num)) (hfc j) (hf k)
   -- Summing over `j` and `k`.
   have hDi (j k : ι) : Integrable (fun z ↦ D j z * conj (D k z) * E z) μ :=
-    hI _ (by fun_prop) fun z hz ↦ by simp [D, (hv z hz j (b j)).1, (hv z hz j (b j)).2.1]
+    hI _ (by fun_prop) fun z hz ↦ by simp [D, (hv z hz j (X j z)).1, (hv z hz j (X j z)).2.1]
   have hDs (j : ι) : Integrable (fun z ↦ ∑ k, D j z * conj (D k z) * E z) μ :=
     integrable_finsetSum _ fun k _ ↦ hDi j k
   have hPs (j : ι) : Integrable (fun z ↦ ∑ k, P j k z) μ :=
@@ -496,10 +535,13 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
     integrable_finsetSum _ fun j _ ↦ hDs j
   have hPss : Integrable (fun z ↦ ∑ j, ∑ k, P j k z) μ :=
     integrable_finsetSum _ fun j _ ↦ hPs j
-  have hS : ∫ z, ∑ j, ∑ k, D j z * conj (D k z) * E z ∂μ = ∫ z, ∑ j, ∑ k, P j k z ∂μ := by
-    rw [integral_finsetSum _ fun j _ ↦ hDs j, integral_finsetSum _ fun j _ ↦ hPs j]
+  have hS : ∫ z, ∑ j, ∑ k, D j z * conj (D k z) * E z ∂μ =
+      ∫ z, ∑ j, ∑ k, P j k z ∂μ + ∑ j, ∑ k, R j k := by
+    rw [integral_finsetSum _ fun j _ ↦ hDs j, integral_finsetSum _ fun j _ ↦ hPs j,
+      ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [integral_finsetSum _ fun k _ ↦ hDi j k, integral_finsetSum _ fun k _ ↦ hPi j k]
+    rw [integral_finsetSum _ fun k _ ↦ hDi j k, integral_finsetSum _ fun k _ ↦ hPi j k,
+      ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ ↦ hstep j k
   set Q : V → ℂ := fun z ↦ ((∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2 : ℝ) : ℂ) * E z
   have hQi : Integrable Q μ :=
@@ -510,11 +552,11 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
       Real.exp (-φ z) : ℝ) : ℂ) = ∑ j, ∑ k, D j z * conj (D k z) * E z + Q z := by
     rw [ofReal_mul, ofReal_add, hsq, map_sum, Finset.sum_mul_sum, add_mul]
     simp only [Q, E, Finset.sum_mul]
-  -- The right side, pointwise.
+  -- The leading terms of the right side, pointwise.
   have hr (z : V) : ∑ j, ∑ k, P j k z + Q z =
-      ((((leviForm φ z (∑ j, f j z • b j) (∑ j, f j z • b j)).re +
+      ((((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
         ∑ j, ∑ k, ‖A j k z‖ ^ 2) * Real.exp (-φ z) : ℝ) : ℂ) := by
-    have hlevi : ((leviForm φ z (∑ j, f j z • b j) (∑ j, f j z • b j)).re : ℂ) =
+    have hlevi : ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re : ℂ) =
         ∑ j, ∑ k, conj (L j k z) * f j z * conj (f k z) := by
       rw [leviForm_apply_self hφ.contDiffAt, ofReal_re, ← leviForm_apply_self hφ.contDiffAt]
       have hs := (isSymm_leviForm hφ.contDiffAt (x := z)).eq
@@ -534,13 +576,38 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι
     rw [hQ, ofReal_mul, ofReal_add, hlevi, ofReal_sum]
     simp only [P, ofReal_sum, Finset.sum_add_distrib, Finset.sum_mul, sub_mul, add_mul]
     ring
-  apply ofReal_injective
-  rw [← integral_complex_ofReal, ← integral_complex_ofReal]
-  calc _ = ∫ z, (∑ j, ∑ k, D j z * conj (D k z) * E z + Q z) ∂μ :=
-        integral_congr_ae (.of_forall hl)
-    _ = ∫ z, (∑ j, ∑ k, P j k z + Q z) ∂μ := by
-        rw [integral_add hDss hQi, integral_add hPss hQi, hS]
-    _ = _ := integral_congr_ae (.of_forall hr)
+  have hc : ((∫ z, (‖∑ j, D j z‖ ^ 2 + ∑ j, ∑ k with j < k, ‖A k j z - A j k z‖ ^ 2) *
+      Real.exp (-φ z) ∂μ : ℝ) : ℂ) =
+      ((∫ z, ((leviForm φ z (∑ j, f j z • X j z) (∑ j, f j z • X j z)).re +
+        ∑ j, ∑ k, ‖A j k z‖ ^ 2) * Real.exp (-φ z) ∂μ : ℝ) : ℂ) + ∑ j, ∑ k, R j k := by
+    rw [← integral_complex_ofReal, ← integral_complex_ofReal]
+    calc _ = ∫ z, (∑ j, ∑ k, D j z * conj (D k z) * E z + Q z) ∂μ :=
+          integral_congr_ae (.of_forall hl)
+      _ = ∫ z, (∑ j, ∑ k, P j k z + Q z) ∂μ + ∑ j, ∑ k, R j k := by
+          rw [integral_add hDss hQi, integral_add hPss hQi, hS]; ring
+      _ = _ := by rw [integral_congr_ae (.of_forall hr)]
+  have h := congrArg re hc
+  rwa [ofReal_re, add_re, ofReal_re] at h
+
+/-- **The weighted Kohn–Morrey–Hörmander identity.** Let `b` be a basis of `V`, indexed by a
+finite linear order, `φ` a real `C²` weight, and `f = (f j)` a `(0,1)`-form with `C²`
+compactly supported coefficients. Write `δⱼ u = ∂_{b j} u - (∂_{b j} φ) u` for the twisted
+derivative and `∂̄ₖ = ∂̄_{b k}`. Then, against `e^{-φ} μ`,
+`∫ (|∑ⱼ δⱼ fⱼ|² + ∑_{j<k} |∂̄ⱼ fₖ - ∂̄ₖ fⱼ|²) e^{-φ} = ∫ (Re L(ξ, ξ) + ∑ⱼₖ |∂̄ₖ fⱼ|²) e^{-φ}`,
+where `L = leviForm φ z` and `ξ = ∑ⱼ fⱼ(z) • b j` is the vector with coordinates `fⱼ(z)`; in
+coordinates `L(ξ, ξ) = ∑ⱼₖ (∂ⱼ ∂̄ₖ φ) fⱼ conj fₖ`, and it is real. -/
+theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (b : Module.Basis ι ℂ V) {φ : V → ℝ} (hφ : ContDiff ℝ 2 φ) {f : ι → V → ℂ}
+    (hf : ∀ j, ContDiff ℝ 2 (f j)) (hfc : ∀ j, HasCompactSupport (f j)) :
+    ∫ z, (‖∑ j, (wirtingerDeriv (f j) z (b j) -
+          wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (b j) * f j z)‖ ^ 2 +
+        ∑ j, ∑ k with j < k,
+          ‖conjWirtingerDeriv (f k) z (b j) - conjWirtingerDeriv (f j) z (b k)‖ ^ 2) *
+        Real.exp (-φ z) ∂μ =
+      ∫ z, ((leviForm φ z (∑ j, f j z • b j) (∑ j, f j z • b j)).re +
+        ∑ j, ∑ k, ‖conjWirtingerDeriv (f j) z (b k)‖ ^ 2) * Real.exp (-φ z) ∂μ := by
+  simpa using integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add (μ := μ)
+    (X := fun j _ ↦ b j) (fun _ ↦ contDiff_const) hφ hf hfc
 
 end IntegrationByParts
 
