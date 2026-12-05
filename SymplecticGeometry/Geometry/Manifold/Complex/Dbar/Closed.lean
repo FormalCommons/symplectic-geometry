@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import Mathlib.Topology.Algebra.Module.LinearPMap
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -204,7 +203,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(ℂ, E) ∞ M]
 
-attribute [local instance] IsManifold.restrictScalars_real
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

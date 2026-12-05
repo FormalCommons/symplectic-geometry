@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
@@ -75,7 +74,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] (b : Module.Basis �
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] [LinearOrder ι]
   [LocallyFiniteOrderBot ι] [IsManifold 𝓘(ℂ, E) ∞ M]
 
-attribute [local instance] IsManifold.restrictScalars_real
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 

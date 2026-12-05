@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.IsManifold.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeExpansion
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeFormalAdjoint
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
@@ -109,7 +108,7 @@ namespace SymplecticGeometry
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   (b : Module.Basis ι ℂ E) (p : M)
 
-attribute [local instance] IsManifold.restrictScalars_real
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
