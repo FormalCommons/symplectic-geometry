@@ -100,20 +100,18 @@ theorem exists_lintegral_weightedRestrict_le_mul_setLIntegral_comp_extChartAt_sy
         fun y hy ↦ (hKD hy).2))
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hw
   refine ⟨ENNReal.ofReal B, ENNReal.ofReal_ne_top, fun g hg ↦ ?_⟩
+  rw [lintegral_weightedRestrict_eq_lintegral_indicator hΩ.measurableSet
+    (hψ.aemeasurable hΩ.measurableSet)]
   set G : M → ℝ≥0∞ := Ω.indicator fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)) * g p
-  have hG : ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ =
-      ∫⁻ p, G p ∂riemannianVolume I M := by
-    rw [lintegral_weightedRestrict (hψ.aemeasurable hΩ.measurableSet),
-      lintegral_indicator hΩ.measurableSet]
   have hGK : Function.support G ⊆ φ.symm '' K := fun p hp ↦ by
     by_contra hpK
     refine hp ?_
     by_cases hpΩ : p ∈ Ω
     · simp only [G, indicator_of_mem hpΩ, hg p hpΩ hpK, mul_zero]
     · exact indicator_of_notMem hpΩ _
-  calc ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ
-      = ∫⁻ p in φ.symm '' K, G p ∂riemannianVolume I M := by
-        rw [hG, setLIntegral_eq_of_support_subset hGK]
+  calc ∫⁻ p, G p ∂riemannianVolume I M
+      = ∫⁻ p in φ.symm '' K, G p ∂riemannianVolume I M :=
+        (setLIntegral_eq_of_support_subset hGK).symm
     _ = ∫⁻ y in K, ENNReal.ofReal (κ y) * G (φ.symm y) ∂b'.addHaar :=
         b'.setLIntegral_riemannianVolume_image_of_injOn rfl hK.isClosed.measurableSet
           (φ.symm.injOn.mono fun y hy ↦ (hKD hy).1)

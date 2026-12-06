@@ -447,8 +447,8 @@ theorem integrable_smul_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ₁ : ContinuousO
         (Real.continuous_exp.comp_continuousOn
           (hψ₁.comp ((continuousOn_extChartAt_symm p).mono inter_subset_left)
             fun _ hz ↦ hz.2).neg)
-  have hu := (locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp u) hΩ hψ₁
-    p).of_isAddHaarMeasure b'.addHaar
+  have hu := locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp u) hΩ hψ₁
+    p b'.addHaar
   have hψκ : tsupport (fun z ↦ ψ z * κ z) ⊆ tsupport ψ := tsupport_mul_subset_left
   refine Integrable.prodMk ?_ ((h.locallyIntegrableOn_coordFrameReading₂ hΩ hψ₃ b p
     b'.addHaar).integrable_smul_left_of_hasCompactSupport hψ.continuousOn hψc hψS)
