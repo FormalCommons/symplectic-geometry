@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameForm
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameFormalAdjoint
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.Form
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.System
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
@@ -22,10 +22,10 @@ of `E`, `w = Complex.basisOneI.smulTower b` the real directions, and `ψ₁`, `�
 on `Ω` and `ψ₂` a weight smooth on `Ω`. Write `T = weakDbar E Ω ψ₁ ψ₂`,
 `S = weakDbarOne E Ω ψ₂ ψ₃`, and `a = weakDbarChartCoeff b p b' ψ₂`,
 `b₀ = weakDbarChartZeroCoeff b p b' ψ₂` for the coefficients of the chart system of
-`Dbar/CoordFrameSystem.lean`.
+`Dbar/CoordFrame/System.lean`.
 
 Given a smooth coefficient vector `g : E → ι → ℂ` with compact support in `φ '' (U ∩ Ω)`, the
-smooth `(0,1)`-form `f = SymplecticGeometry.coordFrameForm b p g` of `Dbar/CoordFrameForm.lean`
+smooth `(0,1)`-form `f = SymplecticGeometry.coordFrameForm b p g` of `Dbar/CoordFrame/Form.lean`
 has readings `g` on the coordinate vectors. This file shows that its class `F` lies in the
 domains of `T†` and of `S`, and that the right side `weakDbarChartRhs b p b' ψ₁ (T† F) (S F)'`
 of the chart system is, at almost every point `z` of `φ '' (U ∩ Ω)`, the left side
