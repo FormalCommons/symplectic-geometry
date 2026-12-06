@@ -19,6 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
+import Mathlib.Analysis.Complex.OperatorNorm
 
 /-!
 # The bundle of complex-valued forms with its Hermitian Gram metric
@@ -102,6 +103,10 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq`: in degree
   one, these are the squared operator norms of the real and imaginary parts, by Tau Ceti's
   `ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one`.
+* `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq_le` and
+  `norm_toWithHermitianGram_ofSubsingleton_sq_le_of_norm_apply_sq_le`, in the same namespace:
+  hence the squared norm of the `1`-form of `ℓ` is at most `2 ‖ℓ‖ ^ 2`, and at most `2 B` when
+  `‖ℓ v‖ ^ 2 ≤ B ‖v‖ ^ 2` for every `v`.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_sq`: the squared norm
   of the wedge of two `1`-forms is their Gram determinant, by
   `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul`.
@@ -474,6 +479,32 @@ theorem norm_toWithHermitianGram_ofSubsingleton_sq (x : M) (ℓ : TangentSpace I
       ← ContinuousAlternatingMap.sqrt_alternatingFormInner_self_one,
       Real.sq_sqrt (TauCeti.alternatingFormInner_self_nonneg _)]
   rw [norm_toWithHermitianGram_sq, hsq, hsq]
+
+/-- In degree one, the squared norm in the copy of the `1`-form given by a real-linear map
+`ℓ : T_x M → ℂ` is at most `2 * ‖ℓ‖ ^ 2`, the operator norm being that of the Riemannian
+metric. -/
+theorem norm_toWithHermitianGram_ofSubsingleton_sq_le (x : M) (ℓ : TangentSpace I x →L[ℝ] ℂ) :
+    ‖toWithHermitianGram I M 1 x
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)‖ ^ 2 ≤
+      2 * ‖ℓ‖ ^ 2 := by
+  have h {L : ℂ →L[ℝ] ℝ} (hL : ‖L‖ = 1) : ‖L.comp ℓ‖ ^ 2 ≤ ‖ℓ‖ ^ 2 := by
+    gcongr
+    exact (L.opNorm_comp_le ℓ).trans (by rw [hL, one_mul])
+  rw [norm_toWithHermitianGram_ofSubsingleton_sq]
+  linarith [h reCLM_norm, h imCLM_norm]
+
+/-- In degree one, if a real-linear map `ℓ : T_x M → ℂ` satisfies `‖ℓ v‖ ^ 2 ≤ B * ‖v‖ ^ 2` for
+every tangent vector `v`, with `0 ≤ B` and the norm of the Riemannian metric, then the squared
+norm in the copy of the `1`-form given by `ℓ` is at most `2 * B`. -/
+theorem norm_toWithHermitianGram_ofSubsingleton_sq_le_of_norm_apply_sq_le (x : M)
+    (ℓ : TangentSpace I x →L[ℝ] ℂ) {B : ℝ} (hB : 0 ≤ B)
+    (h : ∀ v : TangentSpace I x, ‖ℓ v‖ ^ 2 ≤ B * ‖v‖ ^ 2) :
+    ‖toWithHermitianGram I M 1 x
+        (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)‖ ^ 2 ≤
+      2 * B := by
+  have hsq := pow_le_pow_left₀ (norm_nonneg ℓ) (ℓ.opNorm_le_sqrt_of_forall_sq_norm_le h) 2
+  rw [Real.sq_sqrt hB] at hsq
+  linarith [norm_toWithHermitianGram_ofSubsingleton_sq_le x ℓ]
 
 /-- The squared Hermitian Gram norm of the wedge `α ∧ β` of two complex `1`-forms, taken for
 the multiplication of `ℂ`, is the Gram determinant `|α|² |β|² - |⟪α, β⟫|²`. -/
