@@ -130,18 +130,8 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
         (fun y ↦ conj (η n y)) x)
   -- The weight of the error term, bounded independently of `n`.
   set a : M → ℝ := fun x ↦ √(max C 0 * Real.exp (ψ₁ x - ψ₂ x))
-  have hda (n : ι) {x : M} (hx : x ∈ Ω) : Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ ≤ a x := by
-    refine Real.le_sqrt_of_sq_le ?_
-    calc (Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖) ^ 2
-        = ‖d n x‖ ^ 2 * Real.exp (-ψ₂ x) * Real.exp (2 * ψ₁ x - ψ₂ x) := by
-          rw [mul_pow, mul_assoc, ← Real.exp_add, ← Real.exp_natCast_mul]
-          ring_nf
-      _ ≤ max C 0 * Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) :=
-          mul_le_mul_of_nonneg_right ((hC n x hx).trans (mul_le_mul_of_nonneg_right
-            (le_max_left C 0) (Real.exp_pos _).le)) (Real.exp_pos _).le
-      _ = max C 0 * Real.exp (ψ₁ x - ψ₂ x) := by
-          rw [mul_assoc, ← Real.exp_add]
-          ring_nf
+  have hda (n : ι) {x : M} (hx : x ∈ Ω) : Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ ≤ a x :=
+    exp_sub_mul_norm_dbarRoughForm_le_sqrt (hC n x hx)
   set b : M → ℝ := fun x ↦ (|B| + 1) * ‖G x‖ + a x * ‖F.val x‖
   have hb : MemLp b 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
     ((Lp.memLp G).norm.const_mul _).add (memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul
