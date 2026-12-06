@@ -68,7 +68,8 @@ holds for maps on `[0, 1] × M` (`ContMDiff.glue_collaredHalves_left`). The conc
 families `a b : [0, 1] → α` with these time maps is `SymplecticGeometry.collaredConcat a b`; it
 starts where `a` starts and ends where `b` ends (`collaredConcat_zero`, `collaredConcat_one`), and
 it is `C^n` when `a` and `b` are and meet at the seam (`ContMDiff.collaredConcat`). Its values
-are values of `a` or of `b` (`exists_collaredConcat_eq`), and it is constant when both families
+are values of `a` or of `b` (`exists_collaredConcat_eq`), so it stays in any set that contains
+both families (`collaredConcat_mem`), and it is constant when both families
 are the same constant (`collaredConcat_const`). Two such
 concatenations give a smooth path in the square `[0, 1] × [0, 1]` from `(0, 0)` to `(1, 0)` that
 stays on the three other sides (`unitInterval.exists_contMDiff_path_sq_boundary`).
@@ -469,6 +470,13 @@ theorem exists_collaredConcat_eq (a b : unitInterval → α) (t : unitInterval) 
   rw [collaredConcat_def]
   split_ifs
   exacts [.inl ⟨_, rfl⟩, .inr ⟨_, rfl⟩]
+
+/-- If every value of both families lies in a set `s`, so does every value of their
+concatenation. -/
+theorem collaredConcat_mem {α : Type*} {a b : unitInterval → α} {s : Set α}
+    (ha : ∀ t, a t ∈ s) (hb : ∀ t, b t ∈ s) (t : unitInterval) : collaredConcat a b t ∈ s := by
+  obtain ⟨r, hr⟩ | ⟨r, hr⟩ := exists_collaredConcat_eq a b t <;> rw [hr]
+  exacts [ha r, hb r]
 
 end SymplecticGeometry
 

@@ -746,23 +746,24 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
   refine ⟨_, hF, by simp, fun t x hx ↦ ?_, fun t x hx ↦ ?_, ⟨f ⁻¹' Icc a b ∪ K,
     (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩, ?_, ?_,
     hFreg⟩
-  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
-    · exact hF₁f s x (.inl hx)
-    · have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith
-      simp [hG, hkR (hfR hxa), hθf hxa, hκa (show f x ∈ Iic a from hx)]
-  · obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
-    · exact hcomb hx (hκfa hx) s.prop
-    · by_cases hxR : x ∈ R
-      · rw [hGθ s hxR]
-        exact hcomb (hκfa hx) (haθ x hxR hx) (hβsI s _)
-      · simpa [hG, hk, indicator_of_notMem hxR] using hκfa hx
+  · refine collaredConcat_mem (s := {g : M → ℝ | g x = f x}) (fun s ↦ hF₁f s x (.inl hx))
+      (fun s ↦ ?_) t
+    have hxa : x ∈ f ⁻¹' Iio a' := show f x < a' by linarith
+    simp [hG, hkR (hfR hxa), hθf hxa, hκa (show f x ∈ Iic a from hx)]
+  · refine collaredConcat_mem (s := {g : M → ℝ | a < g x}) (fun s ↦ hcomb hx (hκfa hx) s.prop)
+      (fun s ↦ ?_) t
+    rw [mem_ofPred_eq]
+    by_cases hxR : x ∈ R
+    · rw [hGθ s hxR]
+      exact hcomb (hκfa hx) (haθ x hxR hx) (hβsI s _)
+    · simpa [hG, hk, indicator_of_notMem hxR] using hκfa hx
   · simp only [mem_compl_iff, mem_union, mem_preimage, mem_Icc, not_or, not_and_or,
       not_le] at hx
     have hfab : f x ≤ a ∨ b ≤ f x := hx.1.imp le_of_lt le_of_lt
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq _ G t <;> rw [hs]
-    · exact hF₁f s x hfab
-    · rw [hGK s hx.2]
-      exact hfab.elim (fun h ↦ hκa h) fun h ↦ hκb h
+    refine collaredConcat_mem (s := {g : M → ℝ | g x = f x}) (fun s ↦ hF₁f s x hfab)
+      (fun s ↦ ?_) t
+    rw [mem_ofPred_eq, hGK s hx.2]
+    exact hfab.elim (fun h ↦ hκa h) fun h ↦ hκb h
   · rw [collaredConcat_one]
     have hV : IsOpen {x ∈ R | θ x < d₁} := hθ.continuousOn.isOpen_inter_preimage hR isOpen_Iio
     filter_upwards [hV.mem_nhdsSet.2 fun x hx ↦ ⟨hx.1, hx.2.trans_lt hd₁⟩] with x hx
