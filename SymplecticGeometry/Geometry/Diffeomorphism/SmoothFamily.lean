@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import TauCeti.Geometry.Diffeomorphism.Group
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 
 /-!
 # Families of self-diffeomorphisms that are jointly smooth on a set
