@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointDomain
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 
 /-!
 # The adjoint of the weak `∂̄` on rough forms, in the coordinate frame of a chart
@@ -168,18 +169,16 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq
       (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)) hae
   refine integral_congr_ae ?_
   filter_upwards [haeD, ae_restrict_mem hDm] with z hz hzD
+  -- Here `![b k]` is a vector of `E`, not of a tangent space, so `simp` does not match it with
+  -- `mpullbackWithin_apply_one`; the lemma is stated in this form first.
   have hpb (k : ι) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
       (range 𝓘(ℝ, E)) (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
         (F.val x)) z ![b k] =
       (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1)
         ((extChartAt 𝓘(ℝ, E) p).symm z)).symm (F.val ((extChartAt 𝓘(ℝ, E) p).symm z))
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-          (b k)] := by
-    rw [mpullbackWithin_apply]
-    congr 1
-    ext i
-    fin_cases i
-    rfl
+          (b k)] :=
+    mpullbackWithin_apply_one _ _ _ _ _
   simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure (hmaps hzD).1)]
   simp only [complexAlternatingFormInner_unitaryCoframeAt_eq_sum b p (hDt hzD) hz, hpb,
     unitaryCoframeDualAt_def, map_sum, map_smulₛₗ, weakDbarAdjointCoordCoeff_def,

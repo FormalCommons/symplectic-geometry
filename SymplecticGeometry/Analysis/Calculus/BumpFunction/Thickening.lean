@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Convolution
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.BumpFunction.Basic
@@ -29,7 +30,8 @@ The cut-off is the mollification of the clamped distance
 outer radius `δ / 2`. The mollification keeps the Lipschitz constant
 (Tau Ceti's `LipschitzWith.normed_convolution`), the values in `[0, 1]`
 (`ContDiffBump.normed_convolution_mem_Icc`), and moves the level sets by at most the radius
-(`ContDiffBump.normed_convolution_eq_right`, `ContDiffBump.tsupport_normed_convolution_subset`).
+(`ContDiffBump.normed_convolution_eq_right`,
+`ContDiffBump.tsupport_normed_convolution_subset_cthickening`).
 
 Averaging these cut-offs over many scales gives one whose derivative is small against the distance
 to `K`: for `r, η > 0` there is a smooth `β` with values in `[0, 1]`, equal to `1` on a closed
@@ -116,12 +118,12 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
           linarith
         exact hy (by simp [g, min_eq_right (this.trans zero_le_one), max_eq_left this])
       exact (TauCeti.mem_cthickening_iff_infDist_le hK (by positivity)).2 hlt.le
-    rw [show 3 * δ = δ / 2 + 5 / 2 * δ by ring]
-    refine ρ.tsupport_normed_convolution_subset.trans ?_
-    rintro _ ⟨a, ha, y, hy, rfl⟩
-    refine cthickening_cthickening_subset (by positivity) (by positivity) K
-      (mem_cthickening_of_dist_le _ y _ _ (hsupp hy) ?_)
-    simpa [dist_eq_norm, ρ] using ha
+    have hρ : ρ.rOut = δ / 2 := TauCeti.ballBump_rOut 0 hδ
+    rw [show 3 * δ = δ / 2 + 5 / 2 * δ by ring, ← hρ]
+    refine (ρ.tsupport_normed_convolution_subset_cthickening (μ := μ) (K := tsupport g)
+      (ae_of_all _ fun _ ↦ image_eq_zero_of_notMem_tsupport)).trans ?_
+    exact (cthickening_subset_of_subset _ hsupp).trans
+      (cthickening_cthickening_subset ρ.rOut_pos.le (by positivity) K)
   · exact (norm_fderiv_le_of_lipschitz ℝ (hg.normed_convolution ρ (μ := μ)) (x₀ := x)).trans_eq
       (by rw [one_div]; exact NNReal.coe_mk _ _)
 
