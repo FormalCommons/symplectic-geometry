@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import SymplecticGeometry.Geometry.Manifold.Flow.CollarExtension
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
-import SymplecticGeometry.Topology.Compactness.Compact
+import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
 
@@ -33,8 +33,9 @@ less than `1` along the Liouville fields on `K`
 `w r + d(w r)(Z r) = w r (1 + dg_r(Z r)) > 0` for the Liouville field `Z r` of `Λ r`, and
 `TauCeti.SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ` gives the nondegeneracy at
 each point of `K`. The fields `Z r` are jointly smooth on `[0, 1] × U`, where `U` is the open set
-of points at which every `d(Λ r)` is nondegenerate (the tube lemma for the compact parameter
-space).
+of points at which every `d(Λ r)` is nondegenerate
+(`SymplecticGeometry.IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat`). The function `w r`
+is Tau Ceti's bundled exponential `ContMDiffMap.expMul (g r) 1`.
 
 ## Main results
 
@@ -81,21 +82,15 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
       ∀ r x, ρ x ≤ 0 →
         ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (w r) (Λ r))).bilinFormAt x).Nondegenerate := by
   -- The open set `U ⊇ K` of points at which every `d(Λ r)` has an invertible flat map.
-  obtain ⟨σ, hσ⟩ := isSmoothFamily_def.1 hΛ.mextDeriv
-  have hW := SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk σ
-  simp_rw [hσ] at hW
-  set U : Set M := {x | ∀ r ∈ (univ : Set unitInterval),
-    (x, r) ∈ Prod.swap ⁻¹' {p : unitInterval × M |
-      (SmoothTwoForm.flat (mextDerivₗ I 1 (Λ p.1)) p.2).IsInvertible}}
-  have hU : IsOpen U := isCompact_univ.isOpen_setOfPred_forall_prodMk_mem
-    (continuous_swap.isOpen_preimage _ hW)
-  have hKU : ρ ⁻¹' Iic 0 ⊆ U := fun x hx r _ ↦
+  set U : Set M := {x | ∀ r, (SmoothTwoForm.flat (mextDerivₗ I 1 (Λ r)) x).IsInvertible}
+  have hU : IsOpen U := hΛ.mextDeriv.isOpen_setOf_forall_isInvertible_flat
+  have hKU : ρ ⁻¹' Iic 0 ⊆ U := fun x hx r ↦
     SmoothTwoForm.isInvertible_flat_iff.2 (hnd r x hx)
   -- The Liouville fields are jointly smooth on `unitInterval × U`.
   have hZ : ContMDiffOn ((𝓡∂ 1).prod I) I.tangent ∞
       (fun q : unitInterval × M ↦ (⟨q.2, (Λ q.1).liouvilleField q.2⟩ : TangentBundle I M))
       (univ ×ˢ U) := fun q hq ↦
-    (hΛ.contMDiffAt_liouvilleField (hq.2 q.1 trivial)).contMDiffWithinAt
+    (hΛ.contMDiffAt_liouvilleField (hq.2 q.1)).contMDiffWithinAt
   -- Extend `-log μ` off the level with derivative less than `1` along the fields.
   obtain ⟨g, hg, hgeq, hgd, hg0⟩ := exists_contMDiffMap_family_eq_abs_mvfderiv_lt hK hU hKU hZ
     hout (f := fun r x ↦ -Real.log (μ r x)) (hμ.log fun p ↦ (hμpos p.1 p.2).ne').neg one_pos
@@ -103,10 +98,9 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
     rw [hgeq r x hx, Real.exp_neg, Real.exp_log (hμpos r x), inv_mul_cancel₀ (hμpos r x).ne']
   have hg₀ {r : unitInterval} (hr : μ r = 1) (x : M) : g r x = 0 :=
     hg0 r (fun y _ ↦ by simp [hr]) x
-  set w : unitInterval → C^∞⟮I, M; ℝ⟯ := fun r ↦
-    ⟨fun x ↦ Real.exp (g r x), Real.contDiff_exp.contMDiff.comp (g r).contMDiff⟩
+  set w : unitInterval → C^∞⟮I, M; ℝ⟯ := fun r ↦ ContMDiffMap.expMul (g r) 1
   have hw (r : unitInterval) (x : M) : w r x = Real.exp (g r x) := by
-    rw [ContMDiffMap.coeFn_mk]
+    simp [w]
   refine ⟨w, (Real.contDiff_exp.contMDiff.comp hg).congr fun p ↦ hw p.1 p.2,
     fun r x ↦ hw r x ▸ Real.exp_pos _,
     ContMDiffMap.ext fun x ↦ by simp [hw, hg₀ hμ₀], ContMDiffMap.ext fun x ↦ by simp [hw, hg₀ hμ₁],
@@ -114,7 +108,7 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
   · rw [congrFun (SmoothForm.coe_funSMulₗ (w r) (Λ r)) x, hΛμ r x hx, smul_smul, hw, hgμ r x hx,
       one_smul]
   · refine SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ (hnd r x hx)
-      (Real.exp_pos _).ne' ?_
+      (hw r x ▸ Real.exp_pos (g r x)).ne' ?_
     have hwr : ⇑(w r) = fun y ↦ Real.exp (g r y) := funext (hw r)
     rw [hwr, mvfderiv_exp ((g r).contMDiff.mdifferentiableAt (by simp)),
       smul_apply, smul_eq_mul, ← mul_one_add]
