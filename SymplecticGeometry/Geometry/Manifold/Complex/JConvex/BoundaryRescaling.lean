@@ -8,7 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
@@ -27,22 +27,26 @@ critical point in `K` other than those of `φ`
 This is Lemma 19 of [Giroux2017], corrected as `ERRATA.md` records.
 
 The construction. Put `F = w (φ - v)`. Its Levi form is positive on the complex tangencies of
-`{φ = v}`, so by `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact` there is
+`{φ = v}`, so by `exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul` there is
 `C > 0` for which `φ₂ = F (1 + C F)` is strictly plurisubharmonic at the points of the level;
 there `dφ₂ = w dφ`. (Giroux takes `(w + C (φ - v)) (φ - v)`; the variant used here has the same
-properties near the level and reduces the Levi-form estimate to that lemma.) Choose a collar
-`{v - δ ≤ φ ≤ v}` on which `φ₂` is strictly plurisubharmonic, `1 + C F > 0`, and `φ₂` and `φ`
-increase along the Liouville field `X` of `φ`. Then `φ₂ ≤ 2 b < 0` on `{φ = v - δ}` for some
-`b`, and `φ₃ = a (φ - v) + b` with `a = -b / (2 δ)` lies above `φ₂` there and below it on
-`{φ = v}`. The function `ψ` is the smoothed maximum of `φ₂` and `φ₃` on `{φ > v - δ}`, glued
-to `φ₃` below (`SymplecticGeometry.contMDiff_piecewise_smoothedMax`). Its critical points in
-`K` are those of `φ₃`, since `dφ₂(X)` and `dφ₃(X)` are positive on the collar
+properties near the level and reduces the Levi-form estimate to
+`exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`, with `g t = t (1 + C t)`.)
+Choose a collar `{v - δ ≤ φ ≤ v}` on which `φ₂` is strictly plurisubharmonic, `1 + C F > 0`,
+and `φ₂` and `φ` increase along the Liouville field `X` of `φ`. Then `φ₂ ≤ 2 b < 0` on
+`{φ = v - δ}` for some `b`, and `φ₃ = a (φ - v) + b` with `a = -b / (2 δ)` lies above `φ₂`
+there and below it on `{φ = v}`. The function `ψ` is the smoothed maximum of `φ₂` and `φ₃` on
+`{φ > v - δ}`, glued to `φ₃` below (`SymplecticGeometry.contMDiff_piecewise_smoothedMax`). Its
+critical points in `K` are those of `φ₃`, since `dφ₂(X)` and `dφ₃(X)` are positive on the collar
 (`SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`).
 
 ## Main declarations
 
 * `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`: the
   function `ψ` above.
+* `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul`: a function
+  vanishing on a compact set `K`, with Levi form positive on the complex tangencies of its
+  level there, becomes strictly plurisubharmonic on `K` as `F (1 + C F)` for some `C > 0`.
 
 ## References
 
@@ -62,6 +66,33 @@ open TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- **Making a defining function strictly plurisubharmonic along a compact piece of its zero
+level.** Let `K` be compact, and `F` be `C²` at the points of `K`, vanish on `K`, and have Levi
+form positive on the complex tangencies of its level at each point of `K`. Then there is `C > 0`
+such that `F (1 + C F)` is strictly plurisubharmonic at every point of `K`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul [IsManifold 𝓘(ℂ, E) 2 M]
+    {F : M → ℝ} {K : Set M} (hK : IsCompact K) (hF : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 F x)
+    (hF0 : ∀ x ∈ K, F x = 0) (hL : ∀ x ∈ K, IsManifoldLeviPosLevelAt E F x) :
+    ∃ C > 0, ∀ x ∈ K, IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ F y * (1 + C * F y)) x := by
+  obtain ⟨C₀, hC₀, hC₀g⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK hF hL
+  -- With `g t = t (1 + C t)`, `g' (0) = 1` and `g'' = 2 C ≥ C₀`.
+  set C : ℝ := C₀ / 2 + 1 with hC
+  set g : ℝ → ℝ := fun t ↦ t * (1 + C * t) with hg
+  have hgd (t : ℝ) : HasDerivAt g (1 + 2 * C * t) t := by
+    have := (hasDerivAt_id' t).mul (((hasDerivAt_id' t).const_mul C).const_add 1)
+    convert this using 1
+    ring
+  have hg' : deriv g = fun t ↦ 1 + 2 * C * t := funext fun t ↦ (hgd t).deriv
+  have hg'' (t : ℝ) : iteratedDeriv 2 g t = 2 * C := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hg']
+    simp
+  have hFimg {t : ℝ} (ht : t ∈ F '' K) : t = 0 := by
+    obtain ⟨x, hx, rfl⟩ := ht
+    exact hF0 x hx
+  exact ⟨C, by positivity, hC₀g g (fun _ _ ↦ (by fun_prop : ContDiff ℝ 2 g).contDiffAt)
+    (fun t ht ↦ by simp [hg', hFimg ht]) (fun t ht ↦ by rw [hg'', hg', hFimg ht, hC]; linarith)⟩
 
 /-- **Rescaling a strictly plurisubharmonic function along a regular level.** Let `φ` be a smooth
 function on a complex manifold, strictly plurisubharmonic on an open set `U` containing the
@@ -91,10 +122,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   -- A continuous function negative on a compact set is bounded there by a negative number.
   have hbound {S : Set M} (hS : IsCompact S) {f : M → ℝ} (hf : Continuous f)
       (h : ∀ x ∈ S, f x < 0) : ∃ m < 0, ∀ x ∈ S, f x ≤ m := by
-    rcases S.eq_empty_or_nonempty with rfl | hne
-    · exact ⟨-1, by norm_num, by simp⟩
-    · obtain ⟨x₀, hx₀, hmax⟩ := hS.exists_isMaxOn hne hf.continuousOn
-      exact ⟨f x₀, h x₀ hx₀, fun x hx ↦ hmax hx⟩
+    obtain ⟨m, hm, hfm⟩ := hS.exists_forall_le' hf.neg.continuousOn (a := 0)
+      fun x hx ↦ neg_pos.2 (h x hx)
+    exact ⟨-m, neg_neg_of_pos hm, fun x hx ↦ le_neg_of_le_neg (hfm x hx)⟩
   -- The level `L₀ = {φ = v}` is compact.
   have hL₀ : IsCompact (φ ⁻¹' {v}) :=
     hK.of_isClosed_subset (isClosed_singleton.preimage hφs.continuous) fun x hx ↦ le_of_eq hx
@@ -108,33 +138,15 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     rw [mvfderiv_fun_mul_apply' (hmd hws x) (hmd hφv x), mvfderiv_sub_const, hx]
     ring
   -- `F` has positive Levi form on the complex tangencies of its level at the points of `L₀`, so
-  -- `φ₂ = F (1 + C F)` is strictly plurisubharmonic there for `C` large.
+  -- `φ₂ = F (1 + C F)` is strictly plurisubharmonic there for some `C > 0`.
   have hFL : ∀ x ∈ φ ⁻¹' {v}, IsManifoldLeviPosLevelAt E F x := fun x hx ↦
     (isManifoldLeviPosLevelAt_mul_iff_of_eq_zero (a := w) (f := fun y ↦ φ y - v)
       ((hφv x).of_le (by simp)) ((hws x).of_le (by simp)) (by simp [show φ x = v from hx])
       (hw x)).2 ((isManifoldLeviPosLevelAt_sub_const_iff v).2
         (hφ x (hKU (le_of_eq hx))).isManifoldLeviPosLevelAt)
-  obtain ⟨C₀, hC₀, hC₀g⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hL₀
-    (fun x _ ↦ (hFs x).of_le (by simp)) hFL
-  set C : ℝ := C₀ / 2 + 1 with hC
-  set g : ℝ → ℝ := fun t ↦ t * (1 + C * t) with hg
-  have hgd (t : ℝ) : HasDerivAt g (1 + 2 * C * t) t := by
-    have := (hasDerivAt_id' t).mul (((hasDerivAt_id' t).const_mul C).const_add 1)
-    convert this using 1
-    ring
-  have hg' : deriv g = fun t ↦ 1 + 2 * C * t := funext fun t ↦ (hgd t).deriv
-  have hg'' (t : ℝ) : iteratedDeriv 2 g t = 2 * C := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hg']
-    have := ((hasDerivAt_id' t).const_mul (2 * C)).const_add 1
-    simp
-  have hgs : ContDiff ℝ 2 g := by fun_prop
-  have hFimg {t : ℝ} (ht : t ∈ F '' (φ ⁻¹' {v})) : t = 0 := by
-    obtain ⟨x, hx, rfl⟩ := ht
-    exact hF0 hx
+  obtain ⟨C, hCpos, hφ₂L⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul hL₀
+    (fun x _ ↦ (hFs x).of_le (by simp)) (fun x hx ↦ hF0 hx) hFL
   set φ₂ : M → ℝ := fun y ↦ F y * (1 + C * F y) with hφ₂
-  have hφ₂L : ∀ x ∈ φ ⁻¹' {v}, IsManifoldStrictlyPlurisubharmonicAt E φ₂ x :=
-    hC₀g g (fun _ _ ↦ hgs.contDiffAt) (fun t ht ↦ by simp [hg', hFimg ht])
-      (fun t ht ↦ by rw [hg'', hg', hFimg ht]; linarith)
   have hφ₂s : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ₂ :=
     hFs.mul (contMDiff_const.add (contMDiff_const.mul hFs))
   have hdφ₂ {x : M} (hx : φ x = v) (u : TangentSpace 𝓘(ℝ, E) x) :
