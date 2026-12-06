@@ -56,7 +56,9 @@ chart at `x` is the pullback of `α` along the inverse chart, within the model r
 (`TauCeti.RoughForm.inChartAt_eq_mpullbackWithin`). On a boundaryless model this reading of a
 smooth form is smooth on the chart target, which is open
 (`TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`), by Tau Ceti's
-`TauCeti.IsSmoothForm.contDiffOn_inChartAt_interior_target`.
+`TauCeti.IsSmoothForm.contDiffOn_inChartAt_interior_target`. Evaluated on fixed vectors of the
+model space, it gives smooth functions on the chart target
+(`TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply`).
 
 Finally, the smooth `F`-valued `0`-forms are the smooth `F`-valued functions:
 `TauCeti.SmoothForm.ofFunctionEquiv` is the linear equivalence that sends a function `f` to
@@ -93,6 +95,8 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
   pullback along the inverse chart within the model range.
 * `TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm`: on a boundaryless model, a
   smooth form read in the extended chart at `x` is smooth on the chart target.
+* `TauCeti.SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply`: the same reading,
+  evaluated on fixed vectors of the model space, is a smooth function on the chart target.
 * `TauCeti.SmoothForm.ofFunctionEquiv`, with `ofFunctionEquiv_apply`,
   `coe_ofFunctionEquiv_symm` and `ofFunctionEquiv_symm_apply`.
 * `TauCeti.SmoothForm.ofFunction_zero`, `TauCeti.SmoothForm.ofFunction_add`,
@@ -366,6 +370,18 @@ theorem contDiffOn_mpullbackWithin_extChartAt_symm [I.Boundaryless] [IsManifold 
   have : IsManifold I (∞ + 1) M := .of_le (n := ∞) (by simp)
   have h := α.isSmoothForm.contDiffOn_inChartAt_interior_target x
   rwa [(isOpen_extChartAt_target x).interior_eq, RoughForm.inChartAt_eq_mpullbackWithin] at h
+
+/-- On a smooth manifold with a boundaryless model, the reading of a smooth `k`-form in the
+extended chart at `x`, evaluated on fixed vectors `v` of the model space, is a smooth function on
+the chart target. -/
+theorem contDiffOn_mpullbackWithin_extChartAt_symm_apply [I.Boundaryless] [IsManifold I ∞ M]
+    (α : SmoothForm I M F k) (x : M) (v : Fin k → E) :
+    ContDiffOn ℝ ∞
+      (fun y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I) α.val (F := F) (k := k)
+        y v)
+      (extChartAt I x).target :=
+  (ContinuousAlternatingMap.apply ℝ E F v).contDiff.comp_contDiffOn
+    (contDiffOn_mpullbackWithin_extChartAt_symm α x)
 
 end ChartReading
 
