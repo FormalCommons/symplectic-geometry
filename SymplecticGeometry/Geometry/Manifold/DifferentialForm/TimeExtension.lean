@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
-import TauCeti.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 
 /-!
@@ -89,8 +88,8 @@ public section
 
 noncomputable section
 
-open Bundle Set Filter
-open scoped Manifold Topology ContDiff
+open Bundle Set
+open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothForm
 
@@ -107,13 +106,12 @@ private theorem contMDiff_timeExtend_slice (Ω : SmoothForm ((𝓡∂ 1).prod I)
         SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
           (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x) :
           RoughForm I M F k)) := by
-  rw [← contMDiffOn_univ, ← univ_prod_univ]
-  refine ((contMDiff_mpullback_prodMk Ω).contMDiffOn.totalSpaceMk_timeExtend
+  refine ((contMDiff_mpullback_prodMk Ω).totalSpaceMk_timeExtend
       (V := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) (Z := fun s x ↦
         (mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Ω).val x) (Z' := fun s x ↦
       SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
         (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x))
-      isOpen_univ fun x₀ x _ t ↦ ?_).congr fun q _ ↦ SymplecticGeometry.sliceSection_apply _ q
+      fun x₀ x _ t ↦ ?_).congr fun q ↦ SymplecticGeometry.sliceSection_apply _ q
   -- At `x`, the coordinates precompose with the inverse tangent trivialization at `x`, which
   -- does not depend on the time. The fibres are read as the model fibre.
   set L : E →L[ℝ] E := (trivializationAt E (TangentSpace I) x₀).symmL ℝ x
