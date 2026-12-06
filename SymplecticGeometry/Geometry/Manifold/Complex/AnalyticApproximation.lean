@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Analysis.Analytic.HeatApproximation
@@ -20,7 +21,6 @@ import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
-import TauCeti.LinearAlgebra.TotallyReal.Finrank
 import TauCeti.Topology.MetricSpace.Lebesgue
 
 /-!
@@ -30,9 +30,9 @@ Let `M` be a Hausdorff, second countable complex manifold of complex dimension `
 `φ : ℝⁿ → M` smooth and injective on an open set `U`, with maximal totally real tangent images.
 Closeness of maps into `M` is measured, as for a basic neighbourhood of `φ` in the compact-open
 `C¹` topology, in finitely many holomorphic charts `e j` on compact sets `C j ⊆ U` that `φ` maps
-into their sources. This file approximates `φ` within any `ε` in this sense by a map `ψ` that is
-real analytic on an open set containing every `C j`, injective on their union, and still has
-maximal totally real tangent images there (`ContMDiffOn.exists_contMDiffOn_omega_near`).
+into their sources (`SymplecticGeometry.C1CloseInCharts`). This file approximates `φ` within any
+`ε` in this sense by a map `ψ` that is real analytic on an open set containing every `C j`,
+injective on their union, and still has maximal totally real tangent images there (`ContMDiffOn.exists_contMDiffOn_omega_near`).
 
 ## The argument
 
@@ -53,8 +53,8 @@ compact.
   (`IsCompact.exists_pos_forall_differentiableAt_comp_and_norm_sub_le`).
 * Total reality of `ψ` on the union of the `C j` is its stability under `C¹`-small changes
   (`ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`); it holds near that union since it is
-  an open condition
-  (`TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`).
+  an open condition in half the dimension (`TauCeti.ContMDiffAlmostComplexStructure`'s
+  `eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq`).
   `T`, being close to the inclusion of the real points, is injective on `K`
   (`SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`).
 
@@ -174,30 +174,6 @@ private theorem exists_pos_near_comp {g : (ι → ℂ) → M} {W : Set (ι → �
   · rw [((hφa x hx).fun_comp e).fderiv_eq, ← comp_assoc, ← comp_assoc]
     exact h1.trans_lt (half_lt_self hε)
 
-omit [FiniteDimensional ℂ E] in
-/-- If `ψ : ℝⁿ → M` is `C¹` at the points of `K`, where its tangent images are maximal totally
-real, with `n` the complex dimension of `M`, then its tangent images are maximal totally real at
-the points of an open set containing `K`. -/
-private theorem exists_isOpen_isMaximalTotallyReal (hcard : Fintype.card ι = finrank ℂ E)
-    {ψ : (ι → ℝ) → M} {K : Set (ι → ℝ)} (hψ : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) 1 ψ x)
-    (htr : ∀ x ∈ K, IsMaximalTotallyReal
-      ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x).toLinearMap)) :
-    ∃ O, IsOpen O ∧ K ⊆ O ∧ ∀ x ∈ O, IsMaximalTotallyReal
-      ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x).toLinearMap) := by
-  -- the tangent spaces are the model spaces `ι → ℝ` and `E`
-  have h2 : 2 * finrank ℝ (ι → ℝ) = finrank ℝ E := by
-    rw [finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm]
-  have hinj (x) (hx : x ∈ K) : Injective (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x) :=
-    (htr x hx).injective_of_two_mul_finrank_eq (AlmostComplexStructure.injective_domRestrict _ _)
-      h2
-  have hev := ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
-    ((ofComplexManifold E M).toContMDiff 1) hψ hinj
-    (by rwa [toContMDiff_almostComplexStructureAt])
-  rw [toContMDiff_almostComplexStructureAt] at hev
-  exact mem_nhdsSet_iff_exists.1 hev
-
 /-- A map `G : M → ℂⁿ`, holomorphic and injective on an open `V'` with bijective differential at
 its points, maps `V'` onto an open set, on which the inverse of `G` on `V'` is real analytic. -/
 private theorem isOpen_image_and_contMDiffOn_invFunOn [Nonempty M] {G : M → ι → ℂ} {V' : Set M}
@@ -220,7 +196,7 @@ sets that `φ` maps into the sources of the `e j`. For every `ε > 0` there are 
 containing every `C j` and a map `ψ`, real analytic on `U'` with maximal totally real tangent
 images at the points of `U'`, and injective on the union of the `C j`, such that at every
 point `x` of each `C j`, `ψ x` lies in the source of `e j`, and `e j ∘ ψ` and its derivative at
-`x` are within `ε` of `e j ∘ φ` and its derivative. -/
+`x` are within `ε` of `e j ∘ φ` and its derivative (`C1CloseInCharts`). -/
 theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopology M]
     (hcard : Fintype.card ι = finrank ℂ E) {φ : (ι → ℝ) → M} {U : Set (ι → ℝ)} (hU : IsOpen U)
     (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ∞ φ U) (hinj : InjOn φ U)
@@ -232,8 +208,7 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
     (hφe : ∀ j, MapsTo φ (C j) (e j).source) {ε : ℝ} (hε : 0 < ε) :
     ∃ U', IsOpen U' ∧ U' ⊆ U ∧ (⋃ j, C j) ⊆ U' ∧ ∃ ψ : (ι → ℝ) → M,
       ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U' ∧ InjOn ψ (⋃ j, C j) ∧
-      (∀ j, ∀ x ∈ C j, ψ x ∈ (e j).source ∧ ‖e j (ψ x) - e j (φ x)‖ < ε ∧
-        ‖fderiv ℝ (e j ∘ ψ) x - fderiv ℝ (e j ∘ φ) x‖ < ε) ∧
+      C1CloseInCharts ℝ e C ε φ ψ ∧
       ∀ x ∈ U', IsMaximalTotallyReal
         ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
         (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x).toLinearMap) := by
@@ -245,7 +220,7 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   · have hC0 (j) : C j = ∅ := subset_empty_iff.1 (hK0 ▸ hCK j)
     refine ⟨∅, isOpen_empty, empty_subset _, hK0.le, φ, contMDiffOn_empty, ?_, ?_, ?_⟩
     · rw [hK0]; exact injOn_empty _
-    · intro j x hx; simp [hC0 j] at hx
+    · exact c1CloseInCharts_def.2 fun j x hx ↦ by simp [hC0 j] at hx
     · intro x hx; exact absurd hx (notMem_empty x)
   have : Nonempty M := ⟨φ x₀⟩
   -- compact neighbourhoods `K ⊆ interior K'`, `K' ⊆ interior K''`, `K'' ⊆ U`
@@ -328,9 +303,10 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
     hgω.comp (contMDiffOn_iff_contDiffOn.2
       ((hTa.contDiffOn uniqueDiffOn_univ).mono (subset_univ _)))
       fun x hx ↦ hTW (interior_subset hx)
-  have hclose (j) := hηj j T (fun x _ ↦ hTd x)
-    (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).1.trans_le (hη₁η₀.trans (hη₀le j)))
-    (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).2.trans_le (hη₁η₀.trans (hη₀le j)))
+  have hclose : C1CloseInCharts ℝ e C ε₀ φ (g ∘ T) :=
+    c1CloseInCharts_def.2 fun j ↦ hηj j T (fun x _ ↦ hTd x)
+      (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).1.trans_le (hη₁η₀.trans (hη₀le j)))
+      (fun x hx ↦ (hT x (interior_subset (hCK' j hx))).2.trans_le (hη₁η₀.trans (hη₀le j)))
   -- `T` is injective on `K`, being close to the inclusion of the real points
   have hTinj : InjOn T K := by
     refine injOn_of_hasFDerivAt_of_norm_sub_ofReal_le (δ := δ) (fun u _ ↦ (hTd u).hasFDerivAt)
@@ -349,19 +325,23 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
     have := hstab (g ∘ T)
       (fun j x hx ↦ (hψ.mdifferentiableOn (by simp) x (hCK' j hx)).mdifferentiableAt
         (isOpen_interior.mem_nhds (hCK' j hx)))
-      (fun j x hx ↦ (hclose j x hx).1) fun j x hx ↦ (hclose j x hx).2.2.trans_le hε₀ε₁
+      (hclose.mono hε₀ε₁)
     intro x hx
     obtain ⟨j, hj⟩ := mem_iUnion.1 hx
     exact this j x hj
-  obtain ⟨O, hOo, hKO, hO⟩ := exists_isOpen_isMaximalTotallyReal hcard (fun x hx ↦
-    ((hψ x (hKK' hx)).contMDiffAt (isOpen_interior.mem_nhds (hKK' hx))).of_le (by simp)) hψK
+  have hev := open ContMDiffAlmostComplexStructure in
+    eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq
+    ((ofComplexManifold E M).toContMDiff 1)
+    (by rw [finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm])
+    (fun x hx ↦ ((hψ x (hKK' hx)).contMDiffAt (isOpen_interior.mem_nhds (hKK' hx))).of_le
+      (by simp)) (by rwa [toContMDiff_almostComplexStructureAt])
+  rw [toContMDiff_almostComplexStructureAt] at hev
+  obtain ⟨O, hOo, hKO, hO⟩ := mem_nhdsSet_iff_exists.1 hev
   refine ⟨interior K' ∩ O, isOpen_interior.inter hOo, inter_subset_left.trans
     (interior_subset.trans hK'U), subset_inter hKK' hKO, g ∘ T, hψ.mono inter_subset_left,
-    fun x hx y hy hxy ↦ hTinj hx hy ?_, fun j x hx ↦ ?_, fun x hx ↦ hO x hx.2⟩
-  · rw [← hGg _ (hTW (interior_subset (hKK' hx))), ← hGg _ (hTW (interior_subset (hKK' hy)))]
-    exact congrArg G hxy
-  · obtain ⟨h1, h2, h3⟩ := hclose j x hx
-    exact ⟨h1, h2.trans_le hε₀ε, h3.trans_le hε₀ε⟩
+    fun x hx y hy hxy ↦ hTinj hx hy ?_, hclose.mono hε₀ε, fun x hx ↦ hO hx.2⟩
+  rw [← hGg _ (hTW (interior_subset (hKK' hx))), ← hGg _ (hTW (interior_subset (hKK' hy)))]
+  exact congrArg G hxy
 
 end SymplecticGeometry
 

@@ -17735,8 +17735,9 @@ applies 19d4. Issues 19d1 and 19d2 are local and do not take it.
 
 *`C^1`-closeness.* Closeness of maps into `M` is measured in finitely
 many holomorphic charts given in advance, which is how a basic
-neighbourhood of `φ` in the compact-open `C^1` topology is described;
-there is no new definition. The data are a finite type `J`, charts
+neighbourhood of `φ` in the compact-open `C^1` topology is described,
+by the predicate `SymplecticGeometry.C1CloseInCharts ℝ e C ε φ ψ` of
+`Geometry/Manifold/C1CloseInCharts.lean`. The data are a finite type `J`, charts
 `e : J → OpenPartialHomeomorph M E` with `e j ∈ atlas E M`, and compact
 sets `C : J → Set (ι → ℝ)` with `C j ⊆ U` and `φ '' C j ⊆ (e j).source`.
 Then `ψ` is `C^1`-close to `φ` within `ε` along `(e, C)` when, for each
@@ -17762,9 +17763,8 @@ complex structure read in each is multiplication by `Complex.I`.
   `Module.finrank_fintype_fun_eq_card`):
   if `φ` is `C^1` on `U` with maximal totally real tangent images at the
   points of `⋃ j, C j`, there is `ε > 0` such that every `ψ` that is
-  differentiable at the points of each `C j`, maps `C j` into
-  `(e j).source`, and has `fderiv ℝ (e j ∘ ψ)` within `ε` of
-  `fderiv ℝ (e j ∘ φ)` on `C j` has maximal
+  differentiable at the points of each `C j` and satisfies
+  `C1CloseInCharts ℝ e C ε φ ψ` has maximal
   totally real tangent images at the points of `⋃ j, C j`. Proof: on each
   `C j`, apply Tau Ceti's linear
   `TauCeti.exists_pos_isMaximalTotallyReal_range_of_continuousOn` with
@@ -17808,7 +17808,7 @@ complex structure read in each is multiplication by `Complex.I`.
   `(e, C)` as above and `ε > 0`. There are an open `U' ⊆ U` containing
   `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
   `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` injective on `⋃ j, C j`,
-  `C^1`-close to `φ` within `ε` along `(e, C)`, and with maximal totally
+  `C1CloseInCharts ℝ e C ε φ ψ`, and with maximal totally
   real tangent images at the points of `U'`. Proof: with `K = ⋃ j, C j`, take compact
   `K' ⊆ K'' ⊆ U` with `K ⊆ interior K'` and `K' ⊆ interior K''`. Issue
   19d4 applied to each coordinate `x ↦ (x i : ℂ)` on `K''`, with the `ε`
@@ -17824,7 +17824,8 @@ complex structure read in each is multiplication by `Complex.I`.
   `(G ∘ φ) '' C j` turns closeness of `T` into closeness of `ψ`. Total
   reality on `⋃ j, C j` is issue 19d1; it then holds on an open set
   around it, since it is an open condition
-  (`eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv` of 19d1). This
+  (`eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq`
+  of 19d1). This
   is the form of Theorem 5.53 that #13649 uses. Expected size: 250 lines.
 
 - `Geometry/Manifold/Complex/TotallyReal/HolomorphicApproximation.lean`
