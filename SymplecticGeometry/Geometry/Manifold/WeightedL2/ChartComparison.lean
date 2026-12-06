@@ -9,6 +9,7 @@ public import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Data.ENNReal.Inv
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
@@ -347,26 +348,18 @@ theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {p : ℝ≥0∞} 
         C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ :=
     exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict (V := V) p hΩ hψ x μ hK hKD
-  have hexp : 0 ≤ 1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal := by
-    rcases eq_or_ne p ⊤ with rfl | hp'
-    · simp
-    · rw [ENNReal.toReal_one, sub_nonneg]
-      exact one_div_le_one_div_of_le zero_lt_one
-        (by simpa using ENNReal.toReal_mono hp' hp)
-  have hK' : μ.restrict K univ ≠ ⊤ := by
-    rw [Measure.restrict_apply_univ]
-    exact hK.measure_lt_top.ne
-  refine ⟨μ.restrict K univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) * C,
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hexp hK') hC, fun f ↦ ?_⟩
+  refine ⟨μ K ^ (1 - 1 / p.toReal) * C, ENNReal.mul_ne_top
+    (ENNReal.rpow_ne_top_of_nonneg (ENNReal.one_sub_one_div_toReal_nonneg hp)
+      hK.measure_lt_top.ne) hC, fun f ↦ ?_⟩
   calc eLpNorm (fun y ↦ f ((extChartAt I x).symm y)) 1 (μ.restrict K)
       ≤ eLpNorm (fun y ↦ f ((extChartAt I x).symm y)) p (μ.restrict K) *
           μ.restrict K univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) :=
         eLpNorm_le_eLpNorm_mul_rpow_measure_univ_of_pos hp zero_lt_one
-    _ ≤ C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) *
-          μ.restrict K univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) := by
+    _ ≤ μ K ^ (1 - 1 / p.toReal) * C *
+          eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
+        rw [Measure.restrict_apply_univ, ENNReal.toReal_one, div_one, mul_comm, mul_assoc]
         gcongr
         exact hle f
-    _ = _ := by ring
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, for `p < ∞`, the `Lᵖ` norm
 for the weighted measure on `Ω` of a function that vanishes almost everywhere off the image of `K`
