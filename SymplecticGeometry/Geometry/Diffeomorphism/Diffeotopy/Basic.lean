@@ -107,14 +107,9 @@ theorem apply_mem_iff_of_forall_mem_frontier (Φ : Diffeotopy J n M) {K : Set M}
 itself at every time. -/
 theorem image_timeSlice_eq_of_forall_mem_frontier (Φ : Diffeotopy J n M) {K : Set M}
     (hK : ∀ t, ∀ x ∈ frontier K, Φ (t, x) = x) (t : unitInterval) :
-    Φ.timeSlice t '' K = K := by
-  refine Subset.antisymm (image_subset_iff.2 fun x hx ↦ ?_) fun y hy ↦
-    ⟨(Φ.timeSlice t).symm y, ?_, Diffeomorph.apply_symm_apply _ y⟩
-  · rw [mem_preimage, timeSlice_apply]
-    exact (Φ.apply_mem_iff_of_forall_mem_frontier hK (t, x)).2 hx
-  · have h := Φ.apply_mem_iff_of_forall_mem_frontier hK (t, (Φ.timeSlice t).symm y)
-    rw [← timeSlice_apply, Diffeomorph.apply_symm_apply] at h
-    exact h.1 hy
+    Φ.timeSlice t '' K = K :=
+  ((Set.preimage_eq_iff_eq_image (Φ.timeSlice t).toEquiv.bijective).1 (Set.ext fun x ↦ by
+    simpa [timeSlice_apply] using Φ.apply_mem_iff_of_forall_mem_frontier hK (t, x))).symm
 
 /-- The time-`t` slice of a diffeotopy is the slice at `t` of its total diffeomorphism. -/
 theorem timeSlice_eq_slice (Φ : Diffeotopy J n M) (t : unitInterval) :

@@ -524,20 +524,15 @@ theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
   set B := SmoothForm.timeExtend Ω
   set σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × N) ℝ 2 :=
     SmoothForm.mpullback Prod.snd contMDiff_snd (τ 0) + mextDerivₗ (𝓘(ℝ, ℝ).prod I) 1 B with hσ
-  have hσc : σ.IsClosed := (hτ.mpullback _ _).add (SmoothForm.isClosed_mextDerivₗ _)
-  have hσI (t : unitInterval) :
-      SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) σ = τ t := by
-    have h : mextDerivₗ I 1 (β t) = τ t - τ 0 := Subtype.ext (by rw [mextDerivₗ_apply, hdβ])
-    rw [hσ, map_add, SmoothForm.mpullback_prodMk_mpullback_snd,
-      ← SmoothForm.mextDerivₗ_mpullback, SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice,
-      SmoothForm.timeExtendSlice_coe, hΩ, h, add_sub_cancel]
-  -- Its time derivative is `d (∂_t B)`, by Cartan's formula.
+  obtain ⟨hσc, hσI⟩ : σ.IsClosed ∧ ∀ t : unitInterval,
+      SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) σ = τ t :=
+    SmoothForm.isClosed_mpullback_snd_add_mextDerivₗ_timeExtend_and_mpullback_prodMk_eq hτ hΩ hdβ
+  -- Its time derivative is `d (∂_t B)`.
   have hσγ : σ.timeDeriv = mextDerivₗ (𝓘(ℝ, ℝ).prod I) 1 B.timeDeriv := by
     rw [← SmoothForm.mextDerivₗ_timeInterior hσc, hσ, SmoothForm.timeInterior_add,
       SmoothForm.timeInterior_mpullback_snd, zero_add,
-      SmoothForm.timeDeriv_eq_timeInterior_mextDerivₗ_add B, map_add,
-      (SmoothForm.isClosed_iff_mextDerivₗ_eq_zero _).1 (SmoothForm.isClosed_mextDerivₗ _),
-      add_zero]
+      SmoothForm.mextDerivₗ_timeInterior (SmoothForm.isClosed_mextDerivₗ B),
+      SmoothForm.timeDeriv_mextDerivₗ]
   -- The slices of `∂_t B` vanish on the frontier of `K`, where all slices of `B` vanish.
   have hγK (s : ℝ) (x : N) (hx : x ∈ frontier K) :
       (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id)
