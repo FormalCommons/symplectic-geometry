@@ -140,9 +140,9 @@ For maps that are embeddings only near a compact set:
   `SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood`, `φ` is a
   smooth embedding of an open `W ⊇ K`, to which the compact case for embeddings applies.
 * `ContMDiffOn.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isMaximalTotallyReal`:
-  the case of a map from a real vector space of the complex dimension of `M` with maximal totally
-  real tangent images, whose differentials are then injective
-  (`TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`).
+  the case of a map from a boundaryless manifold modelled on a real space of the complex
+  dimension of `M`, with maximal totally real tangent images, whose differentials are then
+  injective (`TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`).
 
 ## References
 
@@ -705,7 +705,7 @@ theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isMaximalTotall
   hφ.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact hU hK hKU hinj
     (fun x hx ↦ IsMaximalTotallyReal.injective_of_two_mul_finrank_eq (htr x hx)
       (AlmostComplexStructure.injective_domRestrict _ _)
-      -- The tangent spaces of `F` and of `E` are `F` and `E` by definition.
+      -- The tangent spaces of `P` and of `M` are `F` and `E` by definition.
       (show 2 * finrank ℝ F = finrank ℝ E by rw [hF, finrank_real_of_complex, mul_comm]))
     fun x hx ↦ (htr x hx).isTotallyReal
 
