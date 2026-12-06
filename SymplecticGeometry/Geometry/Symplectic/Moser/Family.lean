@@ -536,15 +536,10 @@ theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
   -- The slices of `∂_t B` vanish on the frontier of `K`, where all slices of `B` vanish.
   have hγK (s : ℝ) (x : N) (hx : x ∈ frontier K) :
       (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id)
-        B.timeDeriv).val x = 0 := by
-    have hB (u : ℝ) :
-        (SmoothForm.mpullback (Prod.mk u) (contMDiff_const.prodMk contMDiff_id) B).val x = 0 := by
-      rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice,
-        SmoothForm.coe_timeExtendSlice]
-      exact timeExtend_eq_zero (F := E [⋀^Fin 1]→L[ℝ] ℝ) (fun t ↦ by rw [hΩ]; exact hβK t x hx) u
-    have h := SmoothForm.hasDerivAt_mpullback_prodMk_timeDeriv B s x
-    simp only [hB] at h
-    exact h.unique (hasDerivAt_const s 0)
+        B.timeDeriv).val x = 0 :=
+    SmoothForm.mpullback_prodMk_timeDeriv_apply_eq_zero (fun u ↦ by
+      rw [SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
+      exact SmoothForm.timeExtendSlice_apply_eq_zero (fun t ↦ by rw [hΩ]; exact hβK t x hx) u) s
   obtain ⟨Φ, -, hΦ0, U, -, hKU, hΦU⟩ :=
     SmoothForm.exists_diffeotopy_mpullback_apply_eq_of_timeDeriv σ
       (fun t _ ↦ hσc.mpullback _ _) B.timeDeriv hK
