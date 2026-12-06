@@ -15646,7 +15646,7 @@ theorem IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq
       (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (X x)) ∧
       ∃ Ψ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
         (∀ x, Ψ x = hW.isWeinsteinStructure.flow (τ x) x) ∧
-        Ψ '' {x | g x ≤ 0} = {x | f x ≤ b}
+        Ψ '' {x | g x ≤ 0} = {x | f x ≤ b} ∧ Ψ '' {x | g x = 0} = {x | f x = b}
 ```
 
 So any sublevel `{g ≤ 0}` with `X` pointing out along its boundary, that
