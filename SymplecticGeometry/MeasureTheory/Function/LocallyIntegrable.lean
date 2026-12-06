@@ -18,7 +18,8 @@ subset, of Mathlib's `MeasureTheory.locallyIntegrable_map_homeomorph`, whose pro
 
 It also shows that multiplying the measure by a nonzero finite constant does not change local
 integrability (`MeasureTheory.locallyIntegrableOn_smul_measure_iff`), the local form of Mathlib's
-`MeasureTheory.integrable_smul_measure`.
+`MeasureTheory.integrable_smul_measure`. On a union of open sets, local integrability is local
+integrability on each of them (`MeasureTheory.locallyIntegrableOn_iUnion_of_isOpen`).
 
 Finally, it bounds the pairing of functions locally integrable on `s` with a scalar function `g`
 of compact support inside `s`, continuous on its support: the integrals of `g • a` and `g • b`
@@ -120,6 +121,17 @@ theorem locallyIntegrableOn_smul_measure_iff {X ε : Type*} [MeasurableSpace X]
     simpa [smul_smul, ENNReal.inv_mul_cancel h0 htop] using
       h.smul_measure (ENNReal.inv_ne_top.2 h0),
     fun h ↦ h.smul_measure htop⟩
+
+/-- A function is locally integrable on a union of open sets if and only if it is on each of
+them. -/
+theorem locallyIntegrableOn_iUnion_of_isOpen {X ε ι : Type*} [MeasurableSpace X]
+    [TopologicalSpace X] [TopologicalSpace ε] [ContinuousENorm ε] {μ : Measure X} {f : X → ε}
+    {s : ι → Set X} (hs : ∀ i, IsOpen (s i)) :
+    LocallyIntegrableOn f (⋃ i, s i) μ ↔ ∀ i, LocallyIntegrableOn f (s i) μ := by
+  refine ⟨fun h i ↦ h.mono_set (subset_iUnion s i), fun h y hy ↦ ?_⟩
+  obtain ⟨i, hi⟩ := mem_iUnion.1 hy
+  rw [(isOpen_iUnion hs).nhdsWithin_eq hy, ← (hs i).nhdsWithin_eq hi]
+  exact h i y hi
 
 end MeasureTheory
 

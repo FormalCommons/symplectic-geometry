@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 
 /-!
 # The weak `∂̄` operators are closed

@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Integration by parts for the conjugate Wirtinger derivative
@@ -27,6 +28,8 @@ function.
 * `TauCeti.integral_wirtingerDeriv_apply_mul_conj_eq_neg`: the conjugate statement for `∂`,
   `∫ ∂ₑg * conj w = -∫ g * conj (∂̄ₑw)` for `C¹` functions `g`, `w`, one of them compactly
   supported, through Tau Ceti's `TauCeti.conjWirtingerDeriv_conj_comp_apply`.
+* `TauCeti.setIntegral_mul_conjWirtingerDeriv_eq_neg_iff`: for `θ` supported in `D`, the equation
+  `∫_D g ∂̄θ(e) = -∫_D h θ` holds if and only if it holds with integrals over the whole space.
 
 The proof of the first applies Tau Ceti's
 `TauCeti.integral_bilinear_fderiv_right_eq_neg_left_of_hasCompactSupport`
@@ -113,6 +116,19 @@ theorem integral_wirtingerDeriv_apply_mul_conj_eq_neg {E : Type*} [NormedAddComm
         congr 1; ext z; simp [conjWirtingerDeriv_conj_comp_apply, mul_comm]
     _ = -∫ z, g z * conj (conjWirtingerDeriv w z e) ∂μ := by
         rw [integral_conj, key, map_neg, ← integral_conj]; simp
+
+/-- For a test function `θ` supported in `D`, the equation `∫_D g ∂̄θ(e) = -∫_D h θ` holds if and
+only if the same equation with both integrals over the whole space does, since both integrands
+vanish off the support of `θ`. -/
+theorem setIntegral_mul_conjWirtingerDeriv_eq_neg_iff {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [MeasurableSpace E] {μ : Measure E} {D : Set E} {g h θ : E → ℂ}
+    (hD : tsupport θ ⊆ D) (e : E) :
+    (∫ z in D, g z * conjWirtingerDeriv θ z e ∂μ = -∫ z in D, h z * θ z ∂μ) ↔
+      ∫ z, g z * conjWirtingerDeriv θ z e ∂μ = -∫ z, h z * θ z ∂μ := by
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+      simp [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hz (hD h)],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+      rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hD h), mul_zero]]
 
 end TauCeti
 
