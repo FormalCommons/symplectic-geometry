@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.FormSystem
 import SymplecticGeometry.Analysis.Sobolev.Mollification.Local
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ChartRhsNorm
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.RhsNorm
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.L2Norm
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Support
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
@@ -41,7 +41,7 @@ The proof works in the chart. The readings `G` of `F` on the coordinate vectors 
 `fₙ = SymplecticGeometry.coordFrameForm b p gₙ`, whose `T†` and `S` are read off the system by
 `SymplecticGeometry.ae_weakDbarChartRhs_eq_sum_weakDbarChartCoeff_add`. On the compact set
 `K ∪ K'`, convergence in the weighted spaces is equivalent to `L²` convergence of the chart
-readings (`Dbar/CoordFrame/L2Norm.lean`, `Dbar/ChartRhsNorm.lean`); the support lemmas of
+readings (`Dbar/CoordFrame/L2Norm.lean`, `Dbar/CoordFrame/RhsNorm.lean`); the support lemmas of
 `Dbar/Support.lean` show that `T†` and `S` of all these classes vanish off `φ.symm '' (K ∪ K')`.
 
 ## Main results
