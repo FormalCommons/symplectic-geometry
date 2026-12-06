@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariabl
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
@@ -324,7 +325,7 @@ theorem exists_le_riemannianJacobian_extChartAt_symm_le
         riemannianJacobian (I := I) b (extChartAt I x).symm z ≤ C := by
   set ψ := extChartPartialDiffeomorph I 1 x
   have hKt : extChartAt I x '' K ⊆ ψ.target := by
-    rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target x).interior_eq]
+    rw [extChartPartialDiffeomorph_target_of_boundaryless]
     exact ((extChartAt I x).mapsTo.mono_left hKx).image_subset
   have hψ : ⇑ψ.symm = (extChartAt I x).symm :=
     funext (extChartPartialDiffeomorph_symm_apply I 1 x)

@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -196,8 +197,7 @@ theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : 
   set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
   have hψs : ⇑ψ.symm = (extChartAt 𝓘(ℝ, E) p).symm :=
     funext (extChartPartialDiffeomorph_symm_apply 𝓘(ℝ, E) ∞ p)
-  have hzψ : z ∈ ψ.target := by
-    rwa [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target p).interior_eq]
+  have hzψ : z ∈ ψ.target := (extChartPartialDiffeomorph_target_of_boundaryless 𝓘(ℝ, E) ∞ p).ge hz
   -- `ψ` is the holomorphic chart at `p`, so it is pseudoholomorphic on its source.
   have hψ (y : M) (hy : y ∈ ψ.source) :
       IsPseudoholomorphicAt (ofComplexManifold E M) (ofComplexManifold E E) ψ y := by
@@ -307,7 +307,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   obtain ⟨r, hr, hrB⟩ := Metric.eventually_nhds_iff_ball.1 hev
   set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
   have hBψ : Metric.closedBall u₀ (r / 2) ⊆ ψ.target := fun u hu ↦ by
-    rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target p).interior_eq]
+    rw [extChartPartialDiffeomorph_target_of_boundaryless]
     exact (hrB u (Metric.closedBall_subset_ball (by linarith) hu)).1
   -- `dχ⁻¹` is bounded by `B₁` on the ball, for the norm of `g`.
   obtain ⟨_, B₁, _, hB₁⟩ := ψ.exists_mul_norm_le_norm_mfderiv_symm_le (by simp)

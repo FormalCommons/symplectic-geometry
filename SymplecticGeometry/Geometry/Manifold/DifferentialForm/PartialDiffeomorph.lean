@@ -360,9 +360,11 @@ theorem extendByZeroAlong_add (b : D → D [⋀^Fin k]→L[ℝ] F) :
   exact congrArg (ψ.source.piecewise · (0 : RoughForm I M F k))
     (mpullback_add (I := I) (I' := 𝓘(ℝ, D)) ψ (a : RoughForm 𝓘(ℝ, D) D F k) b)
 
-/-- Extension by zero along `ψ` commutes with multiplication by a real constant. -/
+/-- Extension by zero along `ψ` commutes with multiplication by a constant, for any scalars that
+act continuously on the coefficient space and commute with the real action. -/
 @[simp]
-theorem extendByZeroAlong_smul (c : ℝ) :
+theorem extendByZeroAlong_smul {S : Type*} [Monoid S] [DistribMulAction S F]
+    [ContinuousConstSMul S F] [SMulCommClass ℝ S F] (c : S) :
     extendByZeroAlong ψ (c • a) = (c • extendByZeroAlong ψ a : RoughForm I M F k) := by
   classical
   rw [extendByZeroAlong_def, extendByZeroAlong_def, ← Set.piecewise_smul, smul_zero]
@@ -487,8 +489,10 @@ theorem SmoothForm.extendByZeroAlong_add (ha : ContDiff ℝ ∞ a) (hac : HasCom
       SmoothForm.extendByZeroAlong ψ a ha hac has + SmoothForm.extendByZeroAlong ψ b hb hbc hbs :=
   Subtype.ext (RoughForm.extendByZeroAlong_add a b)
 
-/-- Extension by zero along `ψ` of smooth forms commutes with multiplication by a real constant. -/
-theorem SmoothForm.extendByZeroAlong_smul (c : ℝ) (ha : ContDiff ℝ ∞ a)
+/-- Extension by zero along `ψ` of smooth forms commutes with multiplication by a constant, for
+any scalars that act continuously on the coefficient space and commute with the real action. -/
+theorem SmoothForm.extendByZeroAlong_smul {S : Type*} [Monoid S] [DistribMulAction S F]
+    [ContinuousConstSMul S F] [SMulCommClass ℝ S F] (c : S) (ha : ContDiff ℝ ∞ a)
     (hac : HasCompactSupport a) (has : tsupport a ⊆ ψ.target) (hca : ContDiff ℝ ∞ (c • a))
     (hcac : HasCompactSupport (c • a)) (hcas : tsupport (c • a) ⊆ ψ.target) :
     SmoothForm.extendByZeroAlong ψ (c • a) hca hcac hcas =
