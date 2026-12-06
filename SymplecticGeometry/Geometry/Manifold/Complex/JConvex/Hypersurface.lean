@@ -85,7 +85,10 @@ of `f '' K`, with `0 < g'` and `C g' ≤ g''` there. The real part of the Levi f
 Ceti's `IsCompact.exists_forall_of_forall_exists_eventually` gives one constant for all of `K`.
 On a finite-dimensional complex normed space, the same holds for the strict plurisubharmonicity
 of complex vector spaces
-(`SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`).
+(`SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`). Taking
+`g t = t (1 + C t)`: if `F` also vanishes on `K`, then `F (1 + C F)` is strictly
+plurisubharmonic on `K` for some `C > 0`
+(`SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul`).
 
 Read through a smooth partial diffeomorphism `Φ` from a real normed space, this gives a convex
 function of a defining function near a compact piece of its zero level
@@ -439,6 +442,33 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_exp_comp_symm_of_isCompact
   refine ⟨C + 1, hA, τ, hτ, fun p hp hpτ ↦ ?_⟩
   have := interior_subset (hτO p hp p (by simpa using hpτ) (by simpa using hτ.le)).2
   simpa [hgdef] using this
+
+/-- **Making a defining function strictly plurisubharmonic along a compact piece of its zero
+level.** Let `K` be compact, and `F` be `C²` at the points of `K`, vanish on `K`, and have Levi
+form positive on the complex tangencies of its level at each point of `K`. Then there is `C > 0`
+such that `F (1 + C F)` is strictly plurisubharmonic at every point of `K`. -/
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul [FiniteDimensional ℂ E]
+    [IsManifold 𝓘(ℂ, E) 2 M] {F : M → ℝ} {K : Set M} (hK : IsCompact K)
+    (hF : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 F x)
+    (hF0 : ∀ x ∈ K, F x = 0) (hL : ∀ x ∈ K, IsManifoldLeviPosLevelAt E F x) :
+    ∃ C > 0, ∀ x ∈ K, IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ F y * (1 + C * F y)) x := by
+  obtain ⟨C₀, hC₀, hC₀g⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK hF hL
+  -- With `g t = t (1 + C t)`, `g' (0) = 1` and `g'' = 2 C ≥ C₀`.
+  set C : ℝ := C₀ / 2 + 1 with hC
+  set g : ℝ → ℝ := fun t ↦ t * (1 + C * t) with hg
+  have hgd (t : ℝ) : HasDerivAt g (1 + 2 * C * t) t := by
+    have := (hasDerivAt_id' t).mul (((hasDerivAt_id' t).const_mul C).const_add 1)
+    convert this using 1
+    ring
+  have hg' : deriv g = fun t ↦ 1 + 2 * C * t := funext fun t ↦ (hgd t).deriv
+  have hg'' (t : ℝ) : iteratedDeriv 2 g t = 2 * C := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hg']
+    simp
+  have hFimg {t : ℝ} (ht : t ∈ F '' K) : t = 0 := by
+    obtain ⟨x, hx, rfl⟩ := ht
+    exact hF0 x hx
+  exact ⟨C, by positivity, hC₀g g (fun _ _ ↦ (by fun_prop : ContDiff ℝ 2 g).contDiffAt)
+    (fun t ht ↦ by simp [hg', hFimg ht]) (fun t ht ↦ by rw [hg'', hg', hFimg ht, hC]; linarith)⟩
 
 /-- **Convex reparametrizations on a compact subset of a complex vector space.** Let `K` be a
 compact subset of a finite-dimensional complex normed space `V`, and `f : V → ℝ` be `C²` at each

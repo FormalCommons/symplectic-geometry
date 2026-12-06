@@ -8,12 +8,15 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+import SymplecticGeometry.Topology.Order.Compact
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
 # A strictly plurisubharmonic function with a prescribed differential along a regular level
@@ -27,10 +30,11 @@ critical point in `K` other than those of `φ`
 This is Lemma 19 of [Giroux2017], corrected as `ERRATA.md` records.
 
 The construction. Put `F = w (φ - v)`. Its Levi form is positive on the complex tangencies of
-`{φ = v}`, so by `exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul` there is
-`C > 0` for which `φ₂ = F (1 + C F)` is strictly plurisubharmonic at the points of the level;
-there `dφ₂ = w dφ`. (Giroux takes `(w + C (φ - v)) (φ - v)`; the variant used here has the same
-properties near the level and reduces the Levi-form estimate to
+`{φ = v}`, so by `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul`
+(`JConvex/Hypersurface.lean`) there is `C > 0` for which `φ₂ = F (1 + C F)` is strictly
+plurisubharmonic at the points of the level; there `dφ₂ = w dφ`. (Giroux takes
+`(w + C (φ - v)) (φ - v)`; the variant used here has the same properties near the level and
+reduces the Levi-form estimate to
 `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`, with `g t = t (1 + C t)`.)
 Choose a collar `{v - δ ≤ φ ≤ v}` on which `φ₂` is strictly plurisubharmonic, `1 + C F > 0`,
 and `φ₂` and `φ` increase along the Liouville field `X` of `φ`. Then `φ₂ ≤ 2 b < 0` on
@@ -44,9 +48,6 @@ critical points in `K` are those of `φ₃`, since `dφ₂(X)` and `dφ₃(X)` a
 
 * `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`: the
   function `ψ` above.
-* `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul`: a function
-  vanishing on a compact set `K`, with Levi form positive on the complex tangencies of its
-  level there, becomes strictly plurisubharmonic on `K` as `F (1 + C F)` for some `C > 0`.
 
 ## References
 
@@ -66,33 +67,6 @@ open TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
-
-omit [IsManifold 𝓘(ℂ, E) ∞ M] in
-/-- **Making a defining function strictly plurisubharmonic along a compact piece of its zero
-level.** Let `K` be compact, and `F` be `C²` at the points of `K`, vanish on `K`, and have Levi
-form positive on the complex tangencies of its level at each point of `K`. Then there is `C > 0`
-such that `F (1 + C F)` is strictly plurisubharmonic at every point of `K`. -/
-theorem exists_isManifoldStrictlyPlurisubharmonicAt_mul_one_add_mul [IsManifold 𝓘(ℂ, E) 2 M]
-    {F : M → ℝ} {K : Set M} (hK : IsCompact K) (hF : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 F x)
-    (hF0 : ∀ x ∈ K, F x = 0) (hL : ∀ x ∈ K, IsManifoldLeviPosLevelAt E F x) :
-    ∃ C > 0, ∀ x ∈ K, IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ F y * (1 + C * F y)) x := by
-  obtain ⟨C₀, hC₀, hC₀g⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact hK hF hL
-  -- With `g t = t (1 + C t)`, `g' (0) = 1` and `g'' = 2 C ≥ C₀`.
-  set C : ℝ := C₀ / 2 + 1 with hC
-  set g : ℝ → ℝ := fun t ↦ t * (1 + C * t) with hg
-  have hgd (t : ℝ) : HasDerivAt g (1 + 2 * C * t) t := by
-    have := (hasDerivAt_id' t).mul (((hasDerivAt_id' t).const_mul C).const_add 1)
-    convert this using 1
-    ring
-  have hg' : deriv g = fun t ↦ 1 + 2 * C * t := funext fun t ↦ (hgd t).deriv
-  have hg'' (t : ℝ) : iteratedDeriv 2 g t = 2 * C := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hg']
-    simp
-  have hFimg {t : ℝ} (ht : t ∈ F '' K) : t = 0 := by
-    obtain ⟨x, hx, rfl⟩ := ht
-    exact hF0 x hx
-  exact ⟨C, by positivity, hC₀g g (fun _ _ ↦ (by fun_prop : ContDiff ℝ 2 g).contDiffAt)
-    (fun t ht ↦ by simp [hg', hFimg ht]) (fun t ht ↦ by rw [hg'', hg', hFimg ht, hC]; linarith)⟩
 
 /-- **Rescaling a strictly plurisubharmonic function along a regular level.** Let `φ` be a smooth
 function on a complex manifold, strictly plurisubharmonic on an open set `U` containing the
@@ -119,12 +93,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   have hws : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ w := w.contMDiff
   have hmd {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f :=
     hf.mdifferentiable (by simp)
-  -- A continuous function negative on a compact set is bounded there by a negative number.
-  have hbound {S : Set M} (hS : IsCompact S) {f : M → ℝ} (hf : Continuous f)
-      (h : ∀ x ∈ S, f x < 0) : ∃ m < 0, ∀ x ∈ S, f x ≤ m := by
-    obtain ⟨m, hm, hfm⟩ := hS.exists_forall_le' hf.neg.continuousOn (a := 0)
-      fun x hx ↦ neg_pos.2 (h x hx)
-    exact ⟨-m, neg_neg_of_pos hm, fun x hx ↦ le_neg_of_le_neg (hfm x hx)⟩
   -- The level `L₀ = {φ = v}` is compact.
   have hL₀ : IsCompact (φ ⁻¹' {v}) :=
     hK.of_isClosed_subset (isClosed_singleton.preimage hφs.continuous) fun x hx ↦ le_of_eq hx
@@ -185,36 +153,41 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     rw [hdφ₂ hx]
     exact mul_pos (hw x) hpos
   -- A collar `{v - δ ≤ φ ≤ v}` inside `O`.
-  obtain ⟨m, hm, hmK⟩ := hbound (hK.diff hOo) (f := fun y ↦ φ y - v)
-    (hφs.continuous.sub continuous_const) fun y ⟨hyK, hyO⟩ ↦ by
-      have hy : φ y ≤ v := hyK
-      have : φ y ≠ v := fun h ↦ hyO (hL₀O h)
-      linarith [lt_of_le_of_ne hy this]
-  set δ : ℝ := -m / 2 with hδ
-  have hδpos : 0 < δ := by linarith
+  obtain ⟨β, hβ, hβK⟩ := hK.exists_pos_forall_le_abs_sub_of_mem_nhdsSet
+    hφs.continuous.continuousOn continuousOn_const (hOo.mem_nhdsSet.2 fun x hx ↦ hL₀O hx.2)
+  set δ : ℝ := β / 2 with hδ
+  have hδpos : 0 < δ := by positivity
   have hcollar {y : M} (h1 : v - δ ≤ φ y) (h2 : φ y ≤ v) : y ∈ O := by
     by_contra hyO
-    have := hmK y ⟨h2, hyO⟩
+    have := hβK y ⟨h2, hyO⟩
+    rw [abs_of_nonpos (by linarith)] at this
     linarith
   -- `φ₂ ≤ 2 b < 0` on `{φ = v - δ}`.
   have hφ₂neg {y : M} (h1 : v - δ ≤ φ y) (h2 : φ y < v) : φ₂ y < 0 := by
     have hFy : F y < 0 := mul_neg_of_pos_of_neg (hw y) (by linarith)
     exact mul_neg_of_neg_of_pos hFy (hcollar h1 h2.le).2.2.1
-  obtain ⟨m₂, hm₂, hm₂S⟩ := hbound
+  obtain ⟨η, hη, hηS⟩ := IsCompact.exists_pos_forall_add_le_of_forall_lt
     (hK.of_isClosed_subset (isClosed_singleton.preimage hφs.continuous)
       (fun y (hy : φ y = v - δ) ↦ show φ y ≤ v by linarith))
-    hφ₂s.continuous fun y (hy : φ y = v - δ) ↦ hφ₂neg hy.ge (by linarith)
-  set b : ℝ := m₂ / 2 with hb
+    hφ₂s.continuous.continuousOn continuousOn_const
+    fun y (hy : φ y = v - δ) ↦ hφ₂neg hy.ge (by linarith)
+  set b : ℝ := -η / 2 with hb
   have hbneg : b < 0 := by linarith
   set a : ℝ := -b / (2 * δ) with ha
   have hapos : 0 < a := div_pos (by linarith) (by positivity)
   have haδ : a * δ = -b / 2 := by rw [ha]; field_simp
-  set φ₃ : M → ℝ := fun y ↦ a * (φ y - v) + b with hφ₃
-  have hφ₃s : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ₃ := (contMDiff_const.mul hφv).add contMDiff_const
+  -- `φ₃ = g₃ ∘ φ` for the affine `g₃ t = a (t - v) + b`, of slope `a > 0`.
+  set g₃ : ℝ → ℝ := fun t ↦ a * (t - v) + b
+  have hg₃d (t : ℝ) : HasDerivAt g₃ a t := by
+    convert (((hasDerivAt_id' t).sub_const v).const_mul a).add_const b using 1
+    ring
+  set φ₃ : M → ℝ := g₃ ∘ φ with hφ₃
+  have hφ₃y (y : M) : φ₃ y = a * (φ y - v) + b := by rw [hφ₃, Function.comp_apply]
+  have hφ₃s : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ₃ :=
+    (contDiff_const.mul (contDiff_id.sub contDiff_const)).add contDiff_const
+      |>.comp_contMDiff hφs
   have hdφ₃ (y : M) : mvfderiv 𝓘(ℝ, E) φ₃ y = a • mvfderiv 𝓘(ℝ, E) φ y := by
-    rw [hφ₃, mvfderiv_add_const]
-    rw [show (fun y ↦ a * (φ y - v)) = fun y ↦ a • (φ y - v) from rfl,
-      mvfderiv_const_smul (hmd hφv y), mvfderiv_sub_const]
+    rw [hφ₃, mvfderiv_scalar_comp (hmd hφs y) (hg₃d _).differentiableAt, (hg₃d _).deriv]
   set ε : ℝ := -b / 4 with hε
   have hεpos : 0 < ε := by linarith
   -- The domain `D' = {φ > v - δ}` of the smoothed maximum, and its frontier.
@@ -223,8 +196,8 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   have hfr : ∀ y ∈ frontier D', φ₂ y + ε < φ₃ y := fun y hy ↦ by
     have hy' : φ y = v - δ := by
       simpa using hφs.continuous.frontier_preimage_subset (Ioi (v - δ)) hy
-    have h2 := hm₂S y hy'
-    have h3 : φ₃ y = a * (-δ) + b := by simp [hφ₃, hy']
+    have h2 := hηS y hy'
+    have h3 : φ₃ y = a * (-δ) + b := by rw [hφ₃y, hy']; ring
     rw [h3]
     nlinarith
   set ψf : M → ℝ := D'.piecewise (fun y ↦ smoothedMax ε (φ₂ y) (φ₃ y)) φ₃ with hψf
@@ -238,7 +211,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (fun z _ ↦ hφ₃s.continuous.continuousAt) hfr hy
   -- The sign of `ψ`.
   have hlev {y : M} (hy : φ y = v) : φ₃ y + ε ≤ φ₂ y := by
-    simp only [hφ₃, hφ₂, hF0 hy, hy]
+    simp only [hφ₃y, hφ₂, hF0 hy, hy]
     linarith
   have hpos {y : M} (hy : v < φ y) : 0 < ψf y := by
     have hyD : y ∈ D' := show v - δ < φ y by linarith
@@ -252,7 +225,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   have hneg {y : M} (hy : φ y < v) : ψf y < 0 := by
     have h3 : φ₃ y < b := by
       have := mul_neg_of_pos_of_neg hapos (show φ y - v < 0 by linarith)
-      simp only [hφ₃]
+      rw [hφ₃y]
       linarith
     by_cases hyD : y ∈ D'
     · rw [hψf, piecewise_eq_of_mem _ _ _ hyD]
@@ -267,11 +240,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       linarith
   -- Strict plurisubharmonicity on `K`.
   have hφ₃psh {y : M} (hy : y ∈ U) : IsManifoldStrictlyPlurisubharmonicAt E φ₃ y := by
-    have h := (hφ y hy).scalar_comp (φ := fun t ↦ a * (t - v) + b) (by fun_prop)
-      ((hφs y).of_le (by simp)) (by simp [hapos]) (by
-        rw [iteratedDeriv_succ, iteratedDeriv_one]
-        simp)
-    exact h
+    convert (hφ y hy).const_mul_add (b - a * v) hapos using 2 with z
+    rw [hφ₃y]
+    ring
   have hψK {y : M} (hy : φ y ≤ v) : IsManifoldStrictlyPlurisubharmonicAt E ψf y := by
     by_cases hyD : y ∈ D'
     · have hyO := hcollar (le_of_lt hyD) hy
@@ -299,9 +270,8 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     rw [hdφ₂ hy, smul_apply, smul_eq_mul]
   · rintro y ⟨hyc, hy⟩
     have hy : φ y ≤ v := hy
-    have hcrit₃ (h : y ∈ criticalPoints 𝓘(ℝ, E) φ₃) : y ∈ criticalPoints 𝓘(ℝ, E) φ := by
-      rw [mem_criticalPoints, hdφ₃] at h
-      exact mem_criticalPoints.2 ((smul_eq_zero.1 h).resolve_left hapos.ne')
+    have hcrit₃ (h : y ∈ criticalPoints 𝓘(ℝ, E) φ₃) : y ∈ criticalPoints 𝓘(ℝ, E) φ :=
+      (mem_criticalPoints_scalar_comp_iff (hmd hφs y) ((hg₃d _).deriv.trans_ne hapos.ne')).1 h
     rcases mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax hεpos isOpen_univ
       hD'o (subset_univ _) (hmd hφ₂s).mdifferentiableOn (hmd hφ₃s) hfr hyc with
       ⟨-, -, h⟩ | ⟨hyD, ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, μ, hμ, h⟩⟩
