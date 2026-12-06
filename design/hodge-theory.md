@@ -784,7 +784,7 @@ was found, so `ERRATA.md` needs no entry.
   (merged): `PartialDiffeomorph.mpullback_symm_mpullback_apply`, only in
   the proof of `mpullback_symm_extendByZeroAlong`.
 - *Smooth families*,
-  `Geometry/Manifold/DifferentialForm/Pullback/Smooth.lean` (merged):
+  `Geometry/Manifold/DifferentialForm/Pullback/Basic.lean` (merged):
   `TauCeti.mpullback_apply_eq_compContinuousLinearMap`, which this part adds
   there, only in the proofs of `L2.lean`.
 - *Nijenhuis tensor*, `Geometry/Symplectic/Manifold/AlmostComplex/Chart.lean`
