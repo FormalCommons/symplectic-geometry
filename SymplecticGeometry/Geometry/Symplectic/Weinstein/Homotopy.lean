@@ -224,10 +224,8 @@ protected theorem trans {f' : unitInterval → M → ℝ} {c' : ℕ → unitInte
     split_ifs
     exacts [hc.strictMono _, hc'.strictMono _]
   eventually_le C := by
-    filter_upwards [hc.eventually_le C, hc'.eventually_le C] with k hk hk' t
-    rw [collaredConcat_def]
-    split_ifs
-    exacts [hk _, hk' _]
+    filter_upwards [hc.eventually_le C, hc'.eventually_le C] with k hk hk' t using
+      collaredConcat_mem (s := Set.Ici C) hk hk' t
   isRegularValue k t := by
     simp only [collaredConcat_def]
     split_ifs
