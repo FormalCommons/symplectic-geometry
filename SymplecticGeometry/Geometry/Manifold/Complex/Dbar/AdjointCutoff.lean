@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.MeasureTheory.Function.L2Space
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainCutoff
 import SymplecticGeometry.MeasureTheory.Function.LpSection.Measurable
 
@@ -45,9 +46,6 @@ and `SymplecticGeometry.adjoint_weakDbar_apply` of `Dbar/WeakFormalAdjoint.lean`
 
 ## Main results
 
-* `SymplecticGeometry.exp_sub_mul_norm_dbarRoughForm_le_sqrt`: the pointwise bound
-  `e^{ψ₁ - ψ₂} |∂̄ζ| ≤ √(max C 0 · e^{ψ₁ - ψ₂})` that `|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}` gives; it
-  does not depend on `ζ`, which makes it a dominating function along cut-offs.
 * `SymplecticGeometry.memLp_exp_sub_mul_inner_dbarRoughForm`: for `ζ` smooth on `Ω` with
   `|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}`, the error term `e^{ψ₁ - ψ₂} ⟪∂̄ζ, F⟫` is square integrable for
   the weight `ψ₁`, for every square-integrable `(0,1)`-form `F` of weight `ψ₂`.
@@ -82,33 +80,6 @@ variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {Ω : Set M}
   {ψ₁ ψ₂ : M → ℝ}
-
-omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M]
-  [SecondCountableTopology M] [T2Space M] in
-/-- **The pointwise bound behind the error term.** If `ζ : M → ℂ` satisfies
-`|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}` at `x` for the Hermitian Gram norm, then
-`e^{ψ₁ - ψ₂} |∂̄ζ| ≤ √(max C 0 · e^{ψ₁ - ψ₂})` at `x`. The right side does not depend on `ζ`. -/
-theorem exp_sub_mul_norm_dbarRoughForm_le_sqrt {ζ : M → ℂ} {C : ℝ} {x : M}
-    (hC : ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ^ 2 *
-        Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x)) :
-    Real.exp (ψ₁ x - ψ₂ x) *
-        ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ≤
-      √(max C 0 * Real.exp (ψ₁ x - ψ₂ x)) := by
-  set c := ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-    ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖
-  refine Real.le_sqrt_of_sq_le ?_
-  calc (Real.exp (ψ₁ x - ψ₂ x) * c) ^ 2
-      = c ^ 2 * Real.exp (-ψ₂ x) * Real.exp (2 * ψ₁ x - ψ₂ x) := by
-        rw [mul_pow, mul_assoc, ← Real.exp_add, ← Real.exp_natCast_mul]
-        ring_nf
-    _ ≤ max C 0 * Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) :=
-        mul_le_mul_of_nonneg_right (hC.trans (mul_le_mul_of_nonneg_right
-          (le_max_left C 0) (Real.exp_pos _).le)) (Real.exp_pos _).le
-    _ = max C 0 * Real.exp (ψ₁ x - ψ₂ x) := by
-        rw [mul_assoc, ← Real.exp_add]
-        ring_nf
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **The error term of the adjoint under a cut-off is square integrable.** Let `Ω` be open,
@@ -154,7 +125,8 @@ theorem memLp_exp_sub_mul_inner_dbarRoughForm (hΩ : IsOpen Ω)
           ‖F.val x‖) := by gcongr; exact norm_inner_le_norm _ _
     _ ≤ _ := by
       rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (exp_sub_mul_norm_dbarRoughForm_le_sqrt (hC x hx))
+      exact mul_le_mul_of_nonneg_right
+        (Real.exp_sub_mul_le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le (hC x hx))
         (norm_nonneg _)
 
 /-- The pairing that characterizes `T† (η F)`: for `F` in the domain of the adjoint `T†` of the

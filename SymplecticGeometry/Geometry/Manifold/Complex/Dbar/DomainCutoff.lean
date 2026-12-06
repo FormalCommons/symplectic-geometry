@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakLeibniz
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
@@ -489,10 +490,6 @@ theorem tendsto_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
     (hg' ν)
   have hΩ₃ : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃, x ∈ Ω :=
     ae_weightedRestrict_mem hΩ.measurableSet
-  have hd₂ (ν : ℕ) {x : M} (hx : x ∈ Ω) : d ν x ^ 2 ≤ C * Real.exp (ψ₃ x - ψ₂ x) := by
-    have h := mul_le_mul_of_nonneg_right (hC ν x hx) (Real.exp_pos (ψ₃ x)).le
-    rwa [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one, mul_assoc,
-      ← Real.exp_add, neg_add_eq_sub] at h
   -- The term `|∂̄(η ν)| |f|` is at most `a |f|`, which is square integrable for the weight `ψ₃`.
   have ha : MemLp (fun x ↦ a x * ‖f.val x‖) 2
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
@@ -513,8 +510,8 @@ theorem tendsto_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
   · filter_upwards [hpt ν, hΩ₃] with x hx hxΩ
     refine (hle ν x hx).trans ?_
     have h₁ : ‖η ν x - 1‖ ≤ B + 1 := (norm_sub_le _ _).trans (by simpa using hB ν x hxΩ)
-    have h₂ : d ν x ≤ a x := Real.le_sqrt_of_sq_le ((hd₂ ν hxΩ).trans
-      (mul_le_mul_of_nonneg_right (le_max_left C 0) (Real.exp_pos _).le))
+    have h₂ : d ν x ≤ a x :=
+      Real.le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le (hC ν x hxΩ)
     gcongr
   · filter_upwards [ae_all_iff.2 hpt, hΩ₃] with x hx hxΩ
     have hlim : Tendsto (fun ν ↦ ‖η ν x - 1‖ * ‖u.val x‖ + d ν x * ‖f.val x‖) atTop (𝓝 0) := by
