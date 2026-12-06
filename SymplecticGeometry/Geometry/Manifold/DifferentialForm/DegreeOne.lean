@@ -19,7 +19,9 @@ import TauCeti.LinearAlgebra.Dual.Lemmas
 The pullback within a set `s` of a one-form `α` by `f`, at `x` on a single vector `v`, is
 `α_{f x}` on the derivative of `f` within `s` at `x` applied to `v`
 (`TauCeti.mpullbackWithin_apply_one`). This is Tau Ceti's `TauCeti.mpullback_apply_one`, with
-the same proof, for the derivative within a set.
+the same proof, for the derivative within a set. Its analogue for a two-form on a pair of vectors
+is `TauCeti.mpullbackWithin_apply_pair`, which adapts Tau Ceti's `TauCeti.mpullback_apply_pair`
+in the same way.
 
 If the kernel of a one-form `α` at `x` lies in that of `β`, and `α_x(v) = 1`, then
 `β_x = β_x(v) α_x` (`TauCeti.RoughForm.apply_eq_smul_of_ker_le`). This holds for rough forms,
@@ -85,6 +87,18 @@ theorem mpullbackWithin_apply_one (f : M → M') (s : Set M) (α : RoughForm I' 
   funext i
   fin_cases i
   rfl
+
+/-- The pullback within `s` of a two-form `α` by `f`, evaluated at `x` on a pair of tangent
+vectors `a, b`, is `α` at `f x` evaluated on the derivatives of `f` within `s` at `x`
+applied to `a` and `b`. -/
+theorem mpullbackWithin_apply_pair (f : M → M') (s : Set M) (α : RoughForm I' M' F 2) (x : M)
+    (a b : TangentSpace I x) :
+    mpullbackWithin I I' f s α x ![a, b] =
+      α (f x) ![mfderivWithin I I' f s x a, mfderivWithin I I' f s x b] := by
+  rw [mpullbackWithin_apply]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
 
 end Pullback
 
