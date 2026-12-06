@@ -133,6 +133,7 @@ theorem sumConjCoordForm_apply (z : E) (v : Fin 1 → E) :
   simp [sumConjCoordForm_def]
 
 /-- The value of `b.sumConjCoordForm g` at `z` on the basis vector `b k` is `g z k`. -/
+@[simp high]
 theorem sumConjCoordForm_apply_basis (z : E) (k : ι) : b.sumConjCoordForm g z ![b k] = g z k := by
   classical
   rw [sumConjCoordForm_apply, Finset.sum_eq_single k]
