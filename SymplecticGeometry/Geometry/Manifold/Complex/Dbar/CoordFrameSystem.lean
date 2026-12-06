@@ -21,7 +21,8 @@ Let `M` be a complex manifold with a smooth Riemannian metric and its volume, `�
 `T†` and of `S`, this file writes the two equations `T† F = u` and `S F = h` in the chart
 `φ = extChartAt 𝓘(ℝ, E) p` as one real first-order system in the sense of distributions, for the
 vector `G z = (Gₖ z)ₖ` of the readings `Gₖ z` of `F` on the coordinate vectors `b k` of a complex
-basis `b` of `E` (`SymplecticGeometry.coordFrameReading`, from `Dbar/AdjointCoordFrame.lean`).
+basis `b` of `E` (`TauCeti.RoughForm.coordFrameReading`, in
+`DifferentialForm/CoordFrameReading.lean`).
 
 The real directions are the vectors `w (s, m) = c s • b m` of the real basis
 `Complex.basisOneI.smulTower b`, where `c = Complex.basisOneI`, so `c 0 = 1` and `c 1 = I`. For a
@@ -37,15 +38,13 @@ the coefficients that the general weak form
 `H` (`SymplecticGeometry.weakDbarChartRhs`) has first component
 `κ (T† F ∘ φ.symm) e^{-ψ₁ ∘ φ.symm}`, `κ` the Riemannian Jacobian of `φ.symm`, and second
 component the readings `(S F)(b i, b l)` of `S F` in the chart
-(`SymplecticGeometry.coordFrameReading₂`). The weak identity has the form of the hypothesis of
+(`TauCeti.RoughForm.coordFrameReading₂`). The weak identity has the form of the hypothesis of
 Friedrichs' lemma on an open set,
 `SymplecticGeometry.exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub`
 (`Analysis/Sobolev/Mollification/Local.lean`).
 
 ## Main definitions
 
-* `SymplecticGeometry.coordFrameReading₂ b p h`: the readings of a `2`-form `h` on the pairs
-  `(b i, b l)` of coordinate vectors in the chart at `p`, as `coordFrameReading` reads a `1`-form.
 * `SymplecticGeometry.weakDbarChartCoeff b p b' ψ`: the first-order coefficients `a`.
 * `SymplecticGeometry.weakDbarChartZeroCoeff b p b' ψ`: the zeroth-order coefficient `b₀`.
 * `SymplecticGeometry.weakDbarChartRhs b p b' ψ u h`: the right side `H`.
@@ -92,20 +91,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {ι ι' : Type*} (b : Module.Basis ι ℂ E) (p : M)
 
-/-- The readings of a `2`-form `h` in the chart `φ = extChartAt 𝓘(ℝ, E) p` on pairs of coordinate
-vectors: at `z`, the matrix whose entry `(i, l)` is the pullback of `h` by `φ.symm` at `z`
-evaluated on the pair `(b i, b l)`. -/
-def coordFrameReading₂ (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (z : E) : ι → ι → ℂ := fun i l ↦
-  mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) h z ![b i, b l]
-
-/-- The entry `(i, l)` of `coordFrameReading₂ b p h z` is the reading of `h` on `(b i, b l)`. -/
-@[simp]
-theorem coordFrameReading₂_apply (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (z : E) (i l : ι) :
-    coordFrameReading₂ b p h z i l =
-      mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) h z
-        ![b i, b l] :=
-  (rfl)
-
 section Rhs
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] [Fintype ι'] [DecidableEq ι']
@@ -120,14 +105,14 @@ def weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E
     ℂ × (ι → ι → ℂ) :=
   (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
       (u ((extChartAt 𝓘(ℝ, E) p).symm z) * Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z))),
-    coordFrameReading₂ b p h z)
+    RoughForm.coordFrameReading₂ b p h z)
 
 /-- The definition of `weakDbarChartRhs`. -/
 theorem weakDbarChartRhs_def (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (z : E) :
     weakDbarChartRhs b p b' ψ u h z =
       (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
           (u ((extChartAt 𝓘(ℝ, E) p).symm z) * Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z))),
-        coordFrameReading₂ b p h z) :=
+        RoughForm.coordFrameReading₂ b p h z) :=
   (rfl)
 
 /-- The first component of `weakDbarChartRhs b p b' ψ u h z` is
@@ -143,7 +128,7 @@ theorem fst_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm �
 pairs of coordinate vectors. -/
 @[simp]
 theorem snd_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (z : E) :
-    (weakDbarChartRhs b p b' ψ u h z).2 = coordFrameReading₂ b p h z :=
+    (weakDbarChartRhs b p b' ψ u h z).2 = RoughForm.coordFrameReading₂ b p h z :=
   (rfl)
 
 end Rhs
@@ -285,15 +270,15 @@ theorem snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar
     (ψ : M → ℝ) (f : SmoothForm 𝓘(ℝ, E) M ℂ 1) {z : E}
     (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) :
     (∑ j, weakDbarChartCoeff b p b' ψ j z
-          (fderiv ℝ (coordFrameReading b p f.val) z (Complex.basisOneI.smulTower b j)) +
-        weakDbarChartZeroCoeff b p b' ψ z (coordFrameReading b p f.val z)).2 =
-      coordFrameReading₂ b p
+          (fderiv ℝ (RoughForm.coordFrameReading b p f.val) z (Complex.basisOneI.smulTower b j)) +
+        weakDbarChartZeroCoeff b p b' ψ z (RoughForm.coordFrameReading b p f.val z)).2 =
+      RoughForm.coordFrameReading₂ b p
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val z := by
-  set G := coordFrameReading b p f.val
+  set G := RoughForm.coordFrameReading b p f.val
   -- The reading of `f` on a constant vector `b k` is the entry `k` of `G`.
   have hGk (k : ι) : (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
       (range 𝓘(ℝ, E)) f.val (F := ℂ) (k := 1) y ![b k]) = fun y ↦ G y k :=
-    funext fun y ↦ (coordFrameReading_apply b p f.val y k).symm
+    funext fun y ↦ (RoughForm.coordFrameReading_apply_eq_mpullbackWithin b p f.val y k).symm
   have hG : DifferentiableAt ℝ G z := by
     have hd := ((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm f p).contDiffAt
       ((isOpen_extChartAt_target p).mem_nhds hz)).differentiableAt (by simp)
@@ -301,7 +286,8 @@ theorem snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar
     rw [← hGk]
     exact (ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).differentiableAt.comp z hd
   ext i l
-  rw [Prod.snd_add, snd_weakDbarChartZeroCoeff_apply, add_zero, coordFrameReading₂_apply,
+  rw [Prod.snd_add, snd_weakDbarChartZeroCoeff_apply, add_zero,
+    RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin,
     SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair f p hz, hGk, hGk,
     snd_sum_weakDbarChartCoeff_apply]
   simp [conjWirtingerDeriv_apply, fderiv_apply hG, Module.Basis.smulTower_apply]
@@ -319,27 +305,29 @@ theorem HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq
     (hψS : tsupport ψ ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
     (i l : ι) :
     -∫ z, ∑ j, fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) •
-        (weakDbarChartCoeff b p b' ψ₂ j z (coordFrameReading b p f z)).2 i l ∂b'.addHaar =
-      ∫ z, ψ z • coordFrameReading₂ b p h z i l ∂b'.addHaar := by
+        (weakDbarChartCoeff b p b' ψ₂ j z (RoughForm.coordFrameReading b p f z)).2 i l ∂b'.addHaar =
+      ∫ z, ψ z • RoughForm.coordFrameReading₂ b p h z i l ∂b'.addHaar := by
   have h2 := hfh.integral_sub_eq_neg_integral p (b i) (b l) b'.addHaar
     (θ := fun z ↦ (ψ z : ℂ)) (ofRealCLM.contDiff.comp hψ) (hψc.comp_left ofReal_zero)
     ((tsupport_comp_subset ofReal_zero ψ).trans hψS)
-  rw [← neg_neg (∫ z, ψ z • coordFrameReading₂ b p h z i l ∂b'.addHaar)]
+  rw [← neg_neg (∫ z, ψ z • RoughForm.coordFrameReading₂ b p h z i l ∂b'.addHaar)]
   convert congrArg Neg.neg h2 using 2
   · refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
     have hd := hψ.differentiable (by simp) z
     have hs := snd_sum_weakDbarChartCoeff_apply b p b' ψ₂ z
-      (fun j ↦ fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) • coordFrameReading b p f z) i l
+      (fun j ↦ fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) •
+        RoughForm.coordFrameReading b p f z) i l
     simp only [Prod.snd_sum, Finset.sum_apply, map_smul, Prod.smul_snd, Pi.smul_apply] at hs
     beta_reduce
     rw [hs]
     simp only [conjWirtingerDeriv_ofReal_comp_apply_eq_lineDeriv hd, hd.lineDeriv_eq_fderiv,
-      Module.Basis.smulTower_apply, coe_basisOneI, coordFrameReading_apply,
+      Module.Basis.smulTower_apply, coe_basisOneI,
+      RoughForm.coordFrameReading_apply_eq_mpullbackWithin,
       Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, Complex.real_smul]
     ring
   · congr 1
     refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
-    simp only [coordFrameReading₂_apply, Complex.real_smul]
+    simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin, Complex.real_smul]
     ring
 
 variable [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M]
@@ -352,13 +340,13 @@ inverse chart maps into `Ω`. -/
 theorem locallyIntegrableOn_coordFrameReading {ψ : M → ℝ} (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
     (f : ComplexL2Form 𝓘(ℝ, E) M 1 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
     (μ : Measure E) [μ.IsAddHaarMeasure] :
-    LocallyIntegrableOn (coordFrameReading b p
+    LocallyIntegrableOn (RoughForm.coordFrameReading b p
         (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x).symm (f x)))
       ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) μ := by
   refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
   rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ p).isLocallyClosed]
   refine fun K hKS hK ↦ Integrable.of_eval fun k ↦ ?_
-  simp only [coordFrameReading_apply]
+  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin]
   exact (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ f p
     ![b k]).integrableOn_compact_subset hKS hK
 
@@ -371,14 +359,15 @@ theorem locallyIntegrableOn_coordFrameReading₂ {ψ : M → ℝ} (hΩ : IsOpen 
     (hψ : ContinuousOn ψ Ω)
     (h : ComplexL2Form 𝓘(ℝ, E) M 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
     (μ : Measure E) [μ.IsAddHaarMeasure] :
-    LocallyIntegrableOn (coordFrameReading₂ b p
+    LocallyIntegrableOn (RoughForm.coordFrameReading₂ b p
         (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x).symm (h x)))
       ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) μ := by
   refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
   rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ p).isLocallyClosed]
-  exact fun K hKS hK ↦ Integrable.of_eval fun i ↦ Integrable.of_eval fun l ↦
-    (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ h p
-      ![b i, b l]).integrableOn_compact_subset hKS hK
+  refine fun K hKS hK ↦ Integrable.of_eval fun i ↦ Integrable.of_eval fun l ↦ ?_
+  simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin]
+  exact (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ h p
+    ![b i, b l]).integrableOn_compact_subset hKS hK
 
 omit [LinearOrder ι] [LocallyFiniteOrderBot ι] in
 /-- For weights `ψ₁`, `ψ₃` continuous on an open set `Ω`, a square-integrable `u` of weight `ψ₁`
@@ -429,7 +418,7 @@ theorem neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq (hΩ : IsOpen Ω)
     (hψ : ContDiff ℝ ∞ ψ)
     (hψU : tsupport ψ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     -∫ z, ∑ j, fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) •
-        (weakDbarChartCoeff b p b' ψ₂ j z (coordFrameReading b p
+        (weakDbarChartCoeff b p b' ψ₂ j z (RoughForm.coordFrameReading b p
           (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
             (F.val x)) z)).1 ∂b'.addHaar =
       ∫ z, ψ z • (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
@@ -450,7 +439,8 @@ theorem neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq (hΩ : IsOpen Ω)
       have hd := hψ.differentiable (by simp) z
       simp only [conjWirtingerDeriv_ofReal_comp_apply_eq_lineDeriv hd, hd.lineDeriv_eq_fderiv,
         weakDbarChartCoeff_apply, Module.Basis.smulTower_apply, coe_basisOneI,
-        Fintype.sum_prod_type, Fin.sum_univ_two, coordFrameReading_apply, Finset.mul_sum,
+        Fintype.sum_prod_type, Fin.sum_univ_two,
+        RoughForm.coordFrameReading_apply_eq_mpullbackWithin, Finset.mul_sum,
         ← Finset.sum_add_distrib, Finset.smul_sum, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun m _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, map_add, map_mul,
@@ -488,14 +478,14 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
     (hψc : HasCompactSupport ψ)
     (hψU : tsupport ψ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     -∑ j, ∫ z, (fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) •
-          weakDbarChartCoeff b p b' ψ₂ j z (coordFrameReading b p
+          weakDbarChartCoeff b p b' ψ₂ j z (RoughForm.coordFrameReading b p
             (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
               (F.val x)) z) +
         ψ z • fderiv ℝ (weakDbarChartCoeff b p b' ψ₂ j) z (Complex.basisOneI.smulTower b j)
-          (coordFrameReading b p
+          (RoughForm.coordFrameReading b p
             (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
               (F.val x)) z)) ∂b'.addHaar +
-      ∫ z, ψ z • weakDbarChartZeroCoeff b p b' ψ₂ z (coordFrameReading b p
+      ∫ z, ψ z • weakDbarChartZeroCoeff b p b' ψ₂ z (RoughForm.coordFrameReading b p
           (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
             (F.val x)) z) ∂b'.addHaar =
     ∫ z, ψ z • weakDbarChartRhs b p b' ψ₁
@@ -503,7 +493,7 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
           Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)))
         (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
           ((weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hFS⟩).val x)) z ∂b'.addHaar := by
-  set G := coordFrameReading b p
+  set G := RoughForm.coordFrameReading b p
     (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x))
     with hGdef
   set S' := (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω
