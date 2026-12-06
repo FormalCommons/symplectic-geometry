@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
+import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
@@ -130,6 +131,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   same, as an equality of `1`-forms.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
+* `SymplecticGeometry.HasWeakDbarOn.mono`, `SymplecticGeometry.hasWeakDbarOn_iUnion`: the weak
+  equation `∂̄u = f` restricts to smaller sets and passes to directed unions of open sets.
 * `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
   `∂̄f = h` in a chart, for any Haar measure and as integrals over the whole model.
 * `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: the weak `∂̄` of a `C¹` function is its
@@ -471,6 +474,40 @@ theorem hasWeakDbarOn_zero : HasWeakDbarOn Ω (0 : M → ℂ) (0 : RoughForm �
   exact ⟨integrableOn_zero.locallyIntegrableOn, integrableOn_zero.locallyIntegrableOn,
     fun _ _ _ _ ↦ trivial⟩
 
+/-- The weak equation `∂̄u = f` on `Ω` restricts to any subset of `Ω`. -/
+theorem HasWeakDbarOn.mono {Ω' : Set M} {u : M → ℂ} {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
+    (h : HasWeakDbarOn Ω u f) (hΩ' : Ω' ⊆ Ω) : HasWeakDbarOn Ω' u f := by
+  intro x v
+  obtain ⟨h₁, h₂, h₃⟩ := h x v
+  have hD := inter_subset_inter_right (extChartAt 𝓘(ℝ, E) x).target
+    (preimage_mono (f := (extChartAt 𝓘(ℝ, E) x).symm) hΩ')
+  refine ⟨h₁.mono_set hD, h₂.mono_set hD, fun θ hθ hθc hθD ↦ ?_⟩
+  exact (setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hθD v).2
+    ((setIntegral_mul_conjWirtingerDeriv_eq_neg_iff (hθD.trans hD) v).1 (h₃ θ hθ hθc
+      (hθD.trans hD)))
+
+/-- The weak equation `∂̄u = f` on each set of a directed family of open sets gives it on their
+union: local integrability is a local property, and the compact support of a test function in
+the chart image of the union lies in the chart image of one of the sets. -/
+theorem hasWeakDbarOn_iUnion {ι : Type*} [Nonempty ι] {Ω' : ι → Set M} {u : M → ℂ}
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} (hd : Directed (· ⊆ ·) Ω') (ho : ∀ i, IsOpen (Ω' i))
+    (h : ∀ i, HasWeakDbarOn (Ω' i) u f) : HasWeakDbarOn (⋃ i, Ω' i) u f := by
+  intro x v
+  set φ := extChartAt 𝓘(ℝ, E) x
+  have hDo (i : ι) : IsOpen (φ.target ∩ φ.symm ⁻¹' Ω' i) :=
+    isOpen_extChartAt_target_inter_preimage (ho i) x
+  have hD : φ.target ∩ φ.symm ⁻¹' ⋃ i, Ω' i = ⋃ i, φ.target ∩ φ.symm ⁻¹' Ω' i := by
+    rw [preimage_iUnion, inter_iUnion]
+  rw [hD]
+  refine ⟨(locallyIntegrableOn_iUnion_of_isOpen hDo).2 fun i ↦ (h i x v).1,
+    (locallyIntegrableOn_iUnion_of_isOpen hDo).2 fun i ↦ (h i x v).2.1,
+    fun θ hθ hθc hθD ↦ ?_⟩
+  obtain ⟨i, hi⟩ := hθc.isCompact.elim_directed_cover _ hDo hθD
+    fun i j ↦ (hd i j).imp fun _ hk ↦ ⟨inter_subset_inter_right _ (preimage_mono hk.1),
+      inter_subset_inter_right _ (preimage_mono hk.2)⟩
+  exact (setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hθD v).2
+    ((setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hi v).1 ((h i x v).2.2 θ hθ hθc hi))
+
 /-- The weak equation `∂̄f = h` for `1`-forms is additive. -/
 theorem HasWeakDbarOneOn.add {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
     {h₁ h₂ : RoughForm 𝓘(ℝ, E) M ℂ 2} (H₁ : HasWeakDbarOneOn Ω f₁ h₁)
@@ -689,13 +726,9 @@ theorem hasWeakDbarOn_dbarRoughForm (hΩ : IsOpen Ω) {u : M → ℂ}
     (hr.conjWirtingerDeriv_apply_of_isOpen (m := 0) hD (by simp) v).continuousOn
   refine ⟨hr.continuousOn.locallyIntegrableOn hD.measurableSet,
     (hcont.congr hpull).locallyIntegrableOn hD.measurableSet, fun θ hθ hθc hθD ↦ ?_⟩
+  rw [setIntegral_congr_fun hD.measurableSet fun y hy ↦ congrArg (· * θ y) (hpull hy)]
   -- Both integrands vanish off the support of `θ`, which lies in `D`.
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-      rw [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hy (hθD h), zero_apply,
-        mul_zero],
-    setIntegral_congr_fun hD.measurableSet fun y hy ↦ congrArg (· * θ y) (hpull hy),
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-      rw [image_eq_zero_of_notMem_tsupport fun h ↦ hy (hθD h), mul_zero]]
+  refine (setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hθD v).2 ?_
   refine (integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul (v := u ∘ φ.symm)
     (fun y hy ↦ hrD y (hθD hy)) (hθ.of_le (by simp)) hθc v).trans ?_
   simp_rw [mul_comm (θ _)]
