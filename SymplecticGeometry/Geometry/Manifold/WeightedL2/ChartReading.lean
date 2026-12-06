@@ -597,11 +597,9 @@ theorem coordFrameReading_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn 
         (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) =ᵐ[μ.restrict
           ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)]
       K.indicator (RoughForm.coordFrameReading b x
-        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) := by
-  filter_upwards [ae_restrict_coordFrameReading_eq_zero b x μ hΩ hψ hKt hf] with z hz
-  by_cases hzK : z ∈ K
-  · rw [indicator_of_mem hzK]
-  · rw [indicator_of_notMem hzK, hz hzK]
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) :=
+  (ae_restrict_coordFrameReading_eq_zero b x μ hΩ hψ hKt hf).mono fun _ hz ↦
+    (indicator_apply_eq_self.2 hz).symm
 
 /-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. The readings
 `RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
@@ -616,11 +614,9 @@ theorem coordFrameReading₂_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : Continuous
         (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) =ᵐ[μ.restrict
           ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)]
       K.indicator (RoughForm.coordFrameReading₂ b x
-        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) := by
-  filter_upwards [ae_restrict_coordFrameReading₂_eq_zero b x μ hΩ hψ hKt hh] with z hz
-  by_cases hzK : z ∈ K
-  · rw [indicator_of_mem hzK]
-  · rw [indicator_of_notMem hzK, hz hzK]
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) :=
+  (ae_restrict_coordFrameReading₂_eq_zero b x μ hΩ hψ hKt hh).mono fun _ hz ↦
+    (indicator_apply_eq_self.2 hz).symm
 
 /-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `x`,
 and `D` a set between `K` and the chart image of `Ω`. The readings
