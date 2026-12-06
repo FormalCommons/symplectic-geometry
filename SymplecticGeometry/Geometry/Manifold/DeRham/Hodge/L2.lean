@@ -24,6 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Restriction
 import TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
 import TauCeti.MeasureTheory.Integral.ContinuousMap
 import TauCeti.Topology.Algebra.Support
+import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -781,8 +782,8 @@ theorem exists_lintegral_enorm_localize_sq_le
   obtain ⟨B, hB, hpt⟩ := exists_norm_localize_apply_sq_le (k := k) ψ b hχc hK hχ
   set s := μ.addHaarScalarFactor b.addHaar
   refine ⟨s * B, by positivity, fun α ↦ ?_⟩
-  rw [Measure.isAddLeftInvariant_eq_smul μ b.addHaar, lintegral_smul_measure, ENNReal.smul_def,
-    smul_eq_mul, mul_assoc, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal]
+  rw [Measure.lintegral_eq_addHaarScalarFactor_mul μ b.addHaar, mul_assoc,
+    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal]
   gcongr
   exact lintegral_enorm_localize_sq_le_addHaar ψ b hB α (hpt α)
 
@@ -995,9 +996,8 @@ private theorem exists_ofReal_norm_ofSmooth_extendByZeroAlong_sq_le
     _ ≤ ∫⁻ y, ENNReal.ofReal B' * ‖a y‖ₑ ^ 2 ∂b.addHaar := setLIntegral_le_lintegral _ _
     _ = ENNReal.ofReal (s * B') * ∫⁻ y, ‖a y‖ₑ ^ 2 ∂volume := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          Measure.isAddLeftInvariant_eq_smul b.addHaar volume, lintegral_smul_measure,
-          ENNReal.smul_def, smul_eq_mul, ENNReal.ofReal_mul (q := B') s.coe_nonneg,
-          ENNReal.ofReal_coe_nnreal]
+          Measure.lintegral_eq_addHaarScalarFactor_mul b.addHaar volume,
+          ENNReal.ofReal_mul (q := B') s.coe_nonneg, ENNReal.ofReal_coe_nnreal]
         ring
 
 /-- **Extension by zero along a chart is bounded in `L²`.** For a chart `ψ` and a compact set
