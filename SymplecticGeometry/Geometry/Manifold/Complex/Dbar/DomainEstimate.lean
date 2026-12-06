@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.BasicEstimate
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoffTendsto
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff.Tendsto
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Density
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainCutoff
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity

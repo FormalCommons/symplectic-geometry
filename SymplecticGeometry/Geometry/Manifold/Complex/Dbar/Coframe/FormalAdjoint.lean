@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
@@ -25,7 +25,7 @@ its volume `μ`, `J = TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M
 basis of `E` indexed by a finite linear order `ι`, `p` a point, `φ` the extended chart at `p`,
 `U = SymplecticGeometry.unitaryCoframeDomain E p` and
 `ω j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` the cut-off unitary frame of
-`(0,1)`-forms of `Dbar/UnitaryCoframe.lean`. Write
+`(0,1)`-forms of `Dbar/Coframe/Basic.lean`. Write
 `X j z = unitaryCoframeDualAt b p j z` for the dual frame read in the chart,
 `κ = TauCeti.riemannianJacobian b' φ.symm` for a real basis `b'` of `E`, and, for a `1`-form `f`,
 `Fⱼ z = ⟪ω j, f⟫ (φ.symm z)` for its coefficients.

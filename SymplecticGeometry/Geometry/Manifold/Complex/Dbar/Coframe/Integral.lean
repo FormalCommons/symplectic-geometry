@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeExpansion
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeFormalAdjoint
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Expansion
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.FormalAdjoint
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
@@ -23,7 +23,7 @@ Let `M` be a complex manifold modelled on a finite-dimensional `E`, with a smoot
 metric and its volume `μ`, `b` a complex basis of `E` indexed by a finite linear order `ι`, `p`
 a point, `φ` the extended chart at `p`, `U = SymplecticGeometry.unitaryCoframeDomain E p`,
 `ω j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` the cut-off unitary frame of
-`(0,1)`-forms of `Dbar/UnitaryCoframe.lean`, and `κ` the Riemannian Jacobian of `φ.symm` for
+`(0,1)`-forms of `Dbar/Coframe/Basic.lean`, and `κ` the Riemannian Jacobian of `φ.symm` for
 the real basis `Module.finBasis ℝ E` of `E`. Let `Ω ⊆ M` be open, `ψ` a weight and `f` a
 smooth `(0,1)`-form with `tsupport f ⊆ U ∩ Ω`.
 
@@ -49,7 +49,7 @@ flat estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
   `e = SymplecticGeometry.unitaryCoframeDbarCoeff b p`. Near each point of the chart target,
   `Fⱼ` agrees with `⟪ω j, f⟫ ∘ φ.symm`, so the pointwise identity
   `SymplecticGeometry.norm_toWithHermitianGram_delBar_sq_eq_sum_unitaryCoframeDual` of
-  `Dbar/CoframeExpansion.lean` holds with `Fⱼ` in place of those readings. The same change of
+  `Dbar/Coframe/Expansion.lean` holds with `Fⱼ` in place of those readings. The same change of
   weight then compares the two integrals, since `∂̄f` vanishes off the support of `f`
   (`TauCeti.SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_tsupport`).
 * for `ψ` smooth on `Ω` and `ψ'` equal to `ψ ∘ φ.symm - log κ` on a neighbourhood of
@@ -57,7 +57,7 @@ flat estimates of `Analysis/Complex/Wirtinger/WeightedEstimate.lean` need them:
   `δⱼ F = ∂_{X j} F - (∂_{X j} ψ') F` for `X j = SymplecticGeometry.unitaryCoframeDualAt b p j`
   and `dⱼ = tr_ℂ (∂X j)`. On `φ '' (U ∩ Ω)`, the pointwise formula
   `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum` of
-  `Dbar/CoframeFormalAdjoint.lean` writes `ϑ_ψ f ∘ φ.symm` with the weight `ψ ∘ φ.symm`; trading it
+  `Dbar/Coframe/FormalAdjoint.lean` writes `ϑ_ψ f ∘ φ.symm` with the weight `ψ ∘ φ.symm`; trading it
   for `ψ'` moves the `∂_{X j} log κ` part of `SymplecticGeometry.unitaryCoframeDualDiv b p j`
   into the twisted derivatives `δⱼ`, and leaves `dⱼ`. The change of weight is again
   `TauCeti.setIntegral_riemannianVolume_mul_exp_eq_integral_mul_exp`, with `K = tsupport f`.

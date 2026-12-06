@@ -5,12 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeIntegral
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Integral
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DualFrameMetric
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframeLeviForm
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviBound
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
@@ -43,7 +43,7 @@ Hörmander's basic estimate for smooth `(0,1)`-forms supported near a point `p`,
   (`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`).
 
 For the first result, let `φ` be the chart at `p` and `κ` the Riemannian Jacobian of `φ.symm`.
-The three integrals are those of `Dbar/CoframeIntegral.lean`, over `E`, for the coefficients
+The three integrals are those of `Dbar/Coframe/Integral.lean`, over `E`, for the coefficients
 `Fⱼ` of `f` in the cut-off unitary frame and a smooth weight `ψ'` on `E` equal to
 `ψ ∘ φ.symm - log κ` near the chart image of the support of `f`. The flat inequality
 `SymplecticGeometry.exists_integral_leviForm_mul_exp_le_of_linearIndependent`, on the compact

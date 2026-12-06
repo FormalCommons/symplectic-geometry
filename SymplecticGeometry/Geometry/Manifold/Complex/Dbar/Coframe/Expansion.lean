@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeTwoForm
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.TwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -22,7 +22,7 @@ Let `M` be a complex manifold modelled on a finite-dimensional `E`, with a smoot
 metric, `b` a complex basis of `E` indexed by a finite linear order `ι`, `p` a point, `φ` the
 extended chart at `p`, `U = SymplecticGeometry.unitaryCoframeDomain E p` and
 `ω' j = SymplecticGeometry.unitaryCoframeCutoffForm b p j` the cut-off unitary frame of
-`(0,1)`-forms of `Dbar/UnitaryCoframe.lean`. At a point `z` of `D = φ '' U` write
+`(0,1)`-forms of `Dbar/Coframe/Basic.lean`. At a point `z` of `D = φ '' U` write
 `X j z = unitaryCoframeDualAt b p j z` for the dual frame, read in the chart,
 and, for a `1`-form `f`, `Fⱼ z = ⟪ω' j, f⟫ (φ.symm z)` for its coefficients.
 
@@ -48,7 +48,7 @@ continuous on the chart target, so it is bounded on the compact image of `closur
 
 Since `∂̄ f` has type `(0,2)`, Parseval's identity for `(0,2)`-forms in the unitary coframe
 (`SymplecticGeometry.norm_toWithHermitianGram_sq_eq_sum_apply_unitaryCoframeDual`,
-`Dbar/CoframeTwoForm.lean`) turns these values into the pointwise squared norm of `∂̄ f` for the
+`Dbar/Coframe/TwoForm.lean`) turns these values into the pointwise squared norm of `∂̄ f` for the
 Hermitian Gram product:
 
 `|∂̄ f (φ.symm z)|² = ∑ j < k, ‖∂̄_{X j z} Fₖ - ∂̄_{X k z} Fⱼ + ∑ m, e j k m z * Fₘ z‖²`.
