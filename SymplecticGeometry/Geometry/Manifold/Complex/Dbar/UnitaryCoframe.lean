@@ -18,6 +18,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -556,11 +557,8 @@ theorem contDiffOn_unitaryCoframeCoeffAt_extChartAt_symm (j k : ι) :
   refine ((ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).contDiff.comp_contDiffOn
     (h.mono ht)).congr fun y hy ↦ ?_
   rw [unitaryCoframeCoeffAt_def, (extChartAt 𝓘(ℝ, E) p).right_inv hy, Function.comp_apply,
-    ContinuousAlternatingMap.apply_apply, RoughForm.inChartAt_apply]
-  congr 1
-  ext i
-  fin_cases i
-  simp
+    ContinuousAlternatingMap.apply_apply, ← RoughForm.coordFrameReading_apply]
+  exact (RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin b p _ y k).symm
 
 /-- **Bounds on compact sets.** For a smooth Riemannian metric, on every compact subset `K` of
 the target of the chart at `p` and for every order `m`, one constant bounds the norms of the

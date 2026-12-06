@@ -7,8 +7,12 @@ module
 
 public import Mathlib.Topology.Algebra.Module.LinearPMap
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # The weak `∂̄` operators are closed
@@ -35,6 +39,14 @@ which follow from the comparison of measures and the `L¹` norm bounds of `Weak.
 weak equation defines a closed subset of the product, and the closure of the graph stays
 in the graph.
 
+The readings `TauCeti.RoughForm.coordFrameReading` and `TauCeti.RoughForm.coordFrameReading₂` of
+a class of square-integrable `1`- or `2`-forms, on a finite family of vectors of the model, are
+locally integrable on the chart image of `Ω` for any Haar measure
+(`ComplexL2Form.locallyIntegrableOn_coordFrameReading`,
+`ComplexL2Form.locallyIntegrableOn_coordFrameReading₂`), since each entry is a value of the
+pullback that `ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm` of `Weak.lean`
+controls.
+
 ## Main results
 
 * `SymplecticGeometry.exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub`,
@@ -43,6 +55,9 @@ in the graph.
 * `SymplecticGeometry.exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul`,
   `ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`:
   pairings of chart readings with test functions are Lipschitz in the class.
+* `ComplexL2Form.locallyIntegrableOn_coordFrameReading`,
+  `ComplexL2Form.locallyIntegrableOn_coordFrameReading₂`: the readings of square-integrable
+  forms on a family of vectors are locally integrable on the chart image of `Ω`.
 * `SymplecticGeometry.isClosed_weakDbar`, `SymplecticGeometry.isClosed_weakDbarOne`: the weak
   operators are closed.
 
@@ -192,6 +207,40 @@ theorem exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul (h�
       (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
     (fun f ↦ f.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x v)
     hg.continuousOn hgc hgD hB fun f f' ↦ hC f f' v
+
+/-- For a weight `ψ` continuous on an open set `Ω`, the readings
+`RoughForm.coordFrameReading b x` in the chart at `x` of (a representative of) a class `f` of
+square-integrable `1`-forms for the weighted measure are locally integrable, for any Haar measure,
+on the chart image of `Ω`. -/
+theorem locallyIntegrableOn_coordFrameReading (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (f : ComplexL2Form I M 1 (weightedRestrict (riemannianVolume I M) Ω ψ)) {ι : Type*}
+    [Fintype ι] (b : ι → E) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    LocallyIntegrableOn (RoughForm.coordFrameReading b x
+        fun p ↦ (WithHermitianGram.toWithHermitianGram I M 1 p).symm (f p))
+      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) μ := by
+  refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
+  rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ x).isLocallyClosed]
+  refine fun K hKS hK ↦ Integrable.of_eval fun k ↦ ?_
+  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin]
+  exact (f.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x
+    ![b k]).integrableOn_compact_subset hKS hK
+
+/-- For a weight `ψ` continuous on an open set `Ω`, the readings
+`RoughForm.coordFrameReading₂ b x` in the chart at `x` of (a representative of) a class `h` of
+square-integrable `2`-forms for the weighted measure are locally integrable, for any Haar measure,
+on the chart image of `Ω`. -/
+theorem locallyIntegrableOn_coordFrameReading₂ (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (h : ComplexL2Form I M 2 (weightedRestrict (riemannianVolume I M) Ω ψ)) {ι : Type*}
+    [Fintype ι] (b : ι → E) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    LocallyIntegrableOn (RoughForm.coordFrameReading₂ b x
+        fun p ↦ (WithHermitianGram.toWithHermitianGram I M 2 p).symm (h p))
+      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) μ := by
+  refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
+  rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ x).isLocallyClosed]
+  refine fun K hKS hK ↦ Integrable.of_eval fun i ↦ Integrable.of_eval fun l ↦ ?_
+  simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin]
+  exact (h.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ x
+    ![b i, b l]).integrableOn_compact_subset hKS hK
 
 end ComplexL2Form
 
