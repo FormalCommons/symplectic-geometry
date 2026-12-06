@@ -9,7 +9,10 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
 /-!
-# Compact tails of a function in `Lᵖ`
+# `Lᵖ` seminorms of cut-off functions
+
+The `Lᵖ` seminorm of `f` cut off to a null-measurable set `s` is at most that of `f` over any
+larger set `t` (`MeasureTheory.eLpNorm_indicator_le_eLpNorm_restrict_of_subset`).
 
 A function in `Lᵖ`, `p < ∞`, that vanishes almost everywhere off a σ-compact set `s` has
 arbitrarily small `Lᵖ` seminorm off some compact subset of `s`
@@ -30,6 +33,15 @@ open Filter Set
 open scoped ENNReal Topology
 
 namespace MeasureTheory
+
+/-- The `Lᵖ` seminorm of `f` cut off to a null-measurable set `s` is at most the `Lᵖ` seminorm of
+`f` with respect to `μ` restricted to any set `t ⊇ s`. -/
+theorem eLpNorm_indicator_le_eLpNorm_restrict_of_subset {α ε : Type*} {m : MeasurableSpace α}
+    {μ : Measure α} {p : ℝ≥0∞} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f : α → ε}
+    {s t : Set α} (hs : NullMeasurableSet s μ) (hst : s ⊆ t) :
+    eLpNorm (s.indicator f) p μ ≤ eLpNorm f p (μ.restrict t) := by
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs]
+  exact eLpNorm_mono_measure _ (Measure.restrict_mono hst le_rfl)
 
 variable {α β : Type*} [MeasurableSpace α] [TopologicalSpace α] [T2Space α]
   [OpensMeasurableSpace α] {μ : Measure α} {p : ℝ≥0∞} [NormedAddCommGroup β]

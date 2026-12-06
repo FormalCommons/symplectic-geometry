@@ -12,8 +12,9 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameL2Norm
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Support
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
-import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Prod
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Indicator
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
+import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -47,8 +48,8 @@ readings (`Dbar/CoordFrameL2Norm.lean`, `Dbar/ChartRhsNorm.lean`); the support l
 
 * `SymplecticGeometry.exists_tendsto_eLpNorm_sum_weakDbarChartCoeff_add_sub`: the mollified
   chart readings, in the chart.
-* `SymplecticGeometry.exists_smoothForm_tendsto_of_ae_eq_zero`: the joint approximation by
-  smooth `(0,1)`-forms with compact support in `U ∩ Ω`.
+* `SymplecticGeometry.exists_smoothForm_tendsto_of_ae_eq_zero_off_extChartAt_symm_image`: the
+  joint approximation by smooth `(0,1)`-forms with compact support in `U ∩ Ω`.
 
 ## References
 
@@ -196,7 +197,7 @@ weight `ψ₂`, in the domains of the Hilbert adjoint `T†` of `T = weakDbar E 
 `K ⊆ φ '' (U ∩ Ω)`. Then there are smooth `(0,1)`-forms `fₙ` with compact support in `U ∩ Ω`,
 and classes `Fₙ` in the domains of `T†` and of `S` represented by them, such that `Fₙ → F`,
 `T† Fₙ → T† F` and `S Fₙ → S F`. -/
-theorem exists_smoothForm_tendsto_of_ae_eq_zero (hΩ : IsOpen Ω)
+theorem exists_smoothForm_tendsto_of_ae_eq_zero_off_extChartAt_symm_image (hΩ : IsOpen Ω)
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω) (hψ₃ : ContinuousOn ψ₃ Ω)
     {K : Set E} (hK : IsCompact K)
     (hKD : K ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω))
@@ -286,8 +287,9 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero (hΩ : IsOpen Ω)
         hψ₂.continuousOn hL hLS (fun n ↦ (Fₙ n).property) F.property hFₙ0 hF0L]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgF (fun _ ↦ bot_le)
       fun n ↦ ?_
-    rw [← indicator_sub', eLpNorm_indicator_eq_eLpNorm_restrict hL.measurableSet.nullMeasurableSet]
-    exact (eLpNorm_mono_measure _ (Measure.restrict_mono hLD le_rfl)).trans
+    rw [← indicator_sub']
+    exact (eLpNorm_indicator_le_eLpNorm_restrict_of_subset hL.measurableSet.nullMeasurableSet
+      hLD).trans
       ((eLpNorm_congr_ae ((hRₙ n).sub hR)).trans_le
         (eLpNorm_mono_measure _ Measure.restrict_le_self))
   · rw [tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub b p b' hΩ hψ₁ hL hLS
@@ -299,11 +301,13 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero (hΩ : IsOpen Ω)
         hF0L)]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgT (fun _ ↦ bot_le)
       fun n ↦ ?_
-    rw [← indicator_sub', eLpNorm_indicator_eq_eLpNorm_restrict hL.measurableSet.nullMeasurableSet]
-    refine (eLpNorm_mono_measure _ (Measure.restrict_mono hLD le_rfl)).trans
-      (le_of_eq_of_le (eLpNorm_congr_ae ((hrhs n).mono fun z hz ↦ ?_)) (eLpNorm_fst_le _))
-    rw [Pi.sub_apply, Pi.sub_apply, ← hz, Prod.fst_sub, fst_weakDbarChartRhs, fst_weakDbarChartRhs,
-      fst_weakDbarChartRhs]
+    rw [← indicator_sub']
+    refine (eLpNorm_indicator_le_eLpNorm_restrict_of_subset hL.measurableSet.nullMeasurableSet
+      hLD).trans (le_of_eq_of_le (eLpNorm_congr_ae ((hrhs n).mono fun z hz ↦ ?_))
+        (((ContinuousLinearMap.fst ℂ _ _).eLpNorm_comp_le).trans (mul_le_of_le_one_left' ?_)))
+    · rw [ContinuousLinearMap.coe_fst', Pi.sub_apply, Pi.sub_apply, ← hz, Prod.fst_sub,
+        fst_weakDbarChartRhs, fst_weakDbarChartRhs, fst_weakDbarChartRhs]
+    · simp [eNorm_eq_nnNorm, ← NNReal.coe_le_one]
   · rw [tendsto_subtype_rng,
       ComplexL2Form.tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading₂_sub b p b'.addHaar hΩ
         hψ₃ hL hLS (fun n ↦ (weakDbarOne E Ω ψ₂ ψ₃ ⟨Fₙ n, hFₙS n⟩).property)
@@ -313,10 +317,13 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero (hΩ : IsOpen Ω)
         (weakDbarOne_ae_eq_zero_of_ae_eq_zero hΩ hψ₂.continuousOn hψ₃ hLc.isOpen_compl hFS hF0L)]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgT (fun _ ↦ bot_le)
       fun n ↦ ?_
-    rw [← indicator_sub', eLpNorm_indicator_eq_eLpNorm_restrict hL.measurableSet.nullMeasurableSet]
-    refine (eLpNorm_mono_measure _ (Measure.restrict_mono hLD le_rfl)).trans
-      (le_of_eq_of_le (eLpNorm_congr_ae ((hrhs n).mono fun z hz ↦ ?_)) (eLpNorm_snd_le _))
-    rw [Pi.sub_apply, Pi.sub_apply, ← hz, Prod.snd_sub, snd_weakDbarChartRhs, snd_weakDbarChartRhs]
+    rw [← indicator_sub']
+    refine (eLpNorm_indicator_le_eLpNorm_restrict_of_subset hL.measurableSet.nullMeasurableSet
+      hLD).trans (le_of_eq_of_le (eLpNorm_congr_ae ((hrhs n).mono fun z hz ↦ ?_))
+        (((ContinuousLinearMap.snd ℂ _ _).eLpNorm_comp_le).trans (mul_le_of_le_one_left' ?_)))
+    · rw [ContinuousLinearMap.coe_snd', Pi.sub_apply, Pi.sub_apply, ← hz, Prod.snd_sub,
+        snd_weakDbarChartRhs, snd_weakDbarChartRhs]
+    · simpa [eNorm_eq_nnNorm, ← NNReal.coe_le_one] using ContinuousLinearMap.norm_snd_le ℂ _ _
 
 end SymplecticGeometry
 
