@@ -6,18 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Weak
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Weak
+import SymplecticGeometry.Geometry.Manifold.NullSet
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Chart
-import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 
 /-!
 # Weyl's lemma for `∂̄` on a complex manifold
 
-Let `M` be a complex manifold modelled on a finite-dimensional complex space `E`, and `Ω ⊆ M`
-open. This file shows that a function `u : M → ℂ` whose weak `∂̄` vanishes on `Ω`
+Let `M` be a manifold modelled on a finite-dimensional complex space `E`, and `Ω ⊆ M` open.
+Only a `C¹` atlas for the underlying real structure is assumed; holomorphy is read in its charts.
+This file shows that a function `u : M → ℂ` whose weak `∂̄` vanishes on `Ω`
 (`SymplecticGeometry.HasWeakDbarOn Ω u 0`) agrees almost everywhere on `Ω` with a function
 holomorphic on `Ω`. Almost everywhere is meant chartwise, for Tau Ceti's filter
 `TauCeti.Manifold.ae`, and so, on a manifold with a continuous Riemannian metric, for its volume
@@ -25,8 +26,6 @@ holomorphic on `Ω`. Almost everywhere is meant chartwise, for Tau Ceti's filter
 
 ## Main results
 
-* `TauCeti.Manifold.ae_imp_of_ae_extChartAt_symm`: a property that holds at the preimage of almost
-  every point of the target of a preferred chart holds almost everywhere on the chart's source.
 * `SymplecticGeometry.HasWeakDbarOn.exists_differentiableOn_extChartAt_ae_eq`: the reading of `u`
   in a preferred chart agrees almost everywhere on the chart image of `Ω` with a function
   holomorphic there.
@@ -44,8 +43,11 @@ gives a holomorphic function `G x` on the chart image of `Ω` that agrees almost
 the reading of `u`. Read on `M`, the functions `G x ∘ φ x` and `G y ∘ φ y` of two charts are
 continuous on the overlap of their sources inside `Ω` and agree with `u`, hence with each other,
 almost everywhere there; as the complement of a null set is dense, they agree on the whole
-overlap. So `p ↦ G p (φ p p)` agrees near each point `x` of `Ω` with `G x ∘ φ x`, which is
-holomorphic, and it agrees with `u` almost everywhere in every chart.
+overlap (`TauCeti.Manifold.eqOn_of_ae_imp`). So `p ↦ G p (φ p p)` agrees near each point `x` of
+`Ω` with `G x ∘ φ x`, which is holomorphic, and it agrees with `u` almost everywhere in every
+chart. This gluing adapts the proof of Tau Ceti's
+`IsLindelof.exists_ae_eq_and_eqOn_of_forall_ae_eq_continuousOn`, with its measure replaced
+by the filter `TauCeti.Manifold.ae`.
 
 ## References
 
@@ -58,34 +60,8 @@ holomorphic, and it agrees with `u` almost everywhere in every chart.
 public section
 
 open Bundle Filter MeasureTheory Set
-open scoped ContDiff Manifold Topology TauCeti.ComplexManifold
+open scoped ContDiff Manifold Topology
 
-namespace TauCeti.Manifold
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-
-/-- A property that holds at the preimage of almost every point of the target of the preferred
-chart at `x`, for an additive Haar measure on the model, holds almost everywhere on the source of
-that chart. -/
-theorem ae_imp_of_ae_extChartAt_symm [IsManifold I 1 M] (μ : Measure E) [μ.IsAddHaarMeasure]
-    {x : M} {p : M → Prop}
-    (h : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target → p ((extChartAt I x).symm y)) :
-    ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → p q := by
-  rw [ae_iff]
-  have hsub : {q | ¬(q ∈ (extChartAt I x).source → p q)} ⊆ (chartAt H x).source :=
-    fun q hq ↦ by
-      rw [← extChartAt_source (I := I)]
-      exact (not_imp.1 hq).1
-  refine isNullSet_of_measure_extend_image_eq_zero hsub (IsManifold.chart_mem_maximalAtlas x) μ
-    (measure_mono_null ?_ (MeasureTheory.ae_iff.1 h))
-  rintro _ ⟨q, hq, rfl⟩
-  obtain ⟨hqs, hpq⟩ := not_imp.1 hq
-  refine not_imp.2 ⟨(extChartAt I x).map_source hqs, ?_⟩
-  rwa [← extChartAt, (extChartAt I x).left_inv hqs]
-
-end TauCeti.Manifold
 
 namespace SymplecticGeometry
 
@@ -113,10 +89,10 @@ theorem HasWeakDbarOn.exists_differentiableOn_extChartAt_ae_eq
   simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
     integral_zero, neg_zero] at this
   rwa [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-    simp [conjWirtingerDeriv_apply, fderiv_of_notMem_tsupport (𝕜 := ℝ) fun h ↦ hy (hθD h)]]
+    simp [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hy (hθD h)]]
     at this
 
-variable [IsManifold 𝓘(ℂ, E) 1 M]
+variable [IsManifold 𝓘(ℝ, E) 1 M]
 
 /-- **Weyl's lemma for `∂̄` on a complex manifold.** If the weak `∂̄` of `u` vanishes on an open set
 `Ω`, then `u` agrees almost everywhere on `Ω`, chartwise, with a function holomorphic on `Ω`. -/
@@ -147,17 +123,11 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
   have hglue (x y : M) : EqOn (fun q ↦ G x (extChartAt 𝓘(ℝ, E) x q))
       (fun q ↦ G y (extChartAt 𝓘(ℝ, E) y q))
       ((extChartAt 𝓘(ℝ, E) x).source ∩ Ω ∩ (extChartAt 𝓘(ℝ, E) y).source) := by
-    have hS : IsOpen ((extChartAt 𝓘(ℝ, E) x).source ∩ Ω ∩ (extChartAt 𝓘(ℝ, E) y).source) :=
-      ((isOpen_extChartAt_source x).inter hΩ).inter (isOpen_extChartAt_source y)
-    have hA : {q | q ∈ (extChartAt 𝓘(ℝ, E) x).source ∩ Ω ∩ (extChartAt 𝓘(ℝ, E) y).source →
-        G x (extChartAt 𝓘(ℝ, E) x q) = G y (extChartAt 𝓘(ℝ, E) y q)} ∈
-        Manifold.ae 𝓘(ℝ, E) M := by
-      filter_upwards [hae x, hae y] with q hx hy hq
-      rw [← hx hq.1.1 hq.1.2, ← hy hq.2 hq.1.2]
-    refine EqOn.of_subset_closure ?_ ((hcont x).mono inter_subset_left)
-      ((hcont y).mono fun q hq ↦ ⟨hq.2, hq.1.2⟩) inter_subset_left
-      ((Manifold.dense_of_mem_ae hA).open_subset_closure_inter hS)
-    exact fun q hq ↦ hq.2 hq.1
+    refine Manifold.eqOn_of_ae_imp (I := 𝓘(ℝ, E))
+      (((isOpen_extChartAt_source x).inter hΩ).inter (isOpen_extChartAt_source y))
+      ((hcont x).mono inter_subset_left) ((hcont y).mono fun q hq ↦ ⟨hq.2, hq.1.2⟩) ?_
+    filter_upwards [hae x, hae y] with q hx hy hq
+    rw [← hx hq.1.1 hq.1.2, ← hy hq.2 hq.1.2]
   have hloc (x : M) {q : M} (hq : q ∈ (extChartAt 𝓘(ℝ, E) x).source) (hqΩ : q ∈ Ω) :
       G q (extChartAt 𝓘(ℝ, E) q q) = G x (extChartAt 𝓘(ℝ, E) x q) :=
     (hglue x q ⟨⟨hq, hqΩ⟩, mem_extChartAt_source q⟩).symm
@@ -174,8 +144,13 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
       rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
         ModelWithCorners.extChartAt_restrictScalars]
     have hd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) (fun q ↦ G x (extChartAt 𝓘(ℝ, E) x q)) x := by
-      rw [hφ] at hGx ⊢
-      exact hGx.comp_mdifferentiableAt (mdifferentiableAt_extChartAt (mem_chart_source E x))
+      rw [mdifferentiableAt_iff]
+      refine ⟨hGx.continuousAt.comp (continuousAt_extChartAt x), ?_⟩
+      simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, ← hφ, PartialEquiv.refl_coe,
+        modelWithCornersSelf_coe, range_id, differentiableWithinAt_univ]
+      refine hGx.congr_of_eventuallyEq ?_
+      filter_upwards [extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) x] with y hy
+      simpa using congrArg (G x) ((extChartAt 𝓘(ℝ, E) x).right_inv hy)
     exact (hd.congr_of_eventuallyEq hev).mdifferentiableWithinAt
   · -- In each chart, the glued function is the local solution, which agrees with `u`.
     rw [Manifold.ae_iff_of_isAddHaarMeasure (Module.finBasis ℝ E).addHaar]

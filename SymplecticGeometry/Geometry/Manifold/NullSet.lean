@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+public import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.Sard.Basic
+import TauCeti.MeasureTheory.Measure.PartialEquiv
 
 /-!
 # Discrete sets and curves are null in a manifold
@@ -25,6 +27,12 @@ neither on a discrete set nor on countably many differentiable curves form a den
   dense.
 * `SymplecticGeometry.dense_compl_iUnion_range_addCircle`: if `1 < finrank ℝ E`, the complement
   of the union of the ranges of countably many differentiable loops `AddCircle p → M` is dense.
+* `TauCeti.Manifold.ae_of_ae_extend`: a property that holds, in a chart of the `C¹` maximal atlas,
+  at the preimage of almost every point of the chart target holds almost everywhere on the chart
+  source, for Tau Ceti's filter `TauCeti.Manifold.ae`; this is the converse of Tau Ceti's
+  `TauCeti.Manifold.ae_extend_of_ae`.
+* `TauCeti.Manifold.eqOn_of_ae_imp`: two maps that are continuous on an open set and agree almost
+  everywhere on it agree on all of it, the local form of Tau Ceti's `TauCeti.Manifold.eq_of_ae_eq`.
 
 The curves are null by Tau Ceti's `MDifferentiable.isNullSet_range_of_finrank_lt_finrank`, and
 the complement of a null set is dense by `TauCeti.IsNullSet.dense_compl`.
@@ -53,6 +61,45 @@ theorem IsDiscrete.isNullSet [Nontrivial E] [MeasurableSpace E] [BorelSpace E] {
   · exact (hus.symm.subset (mem_singleton x)).1
   · rw [inter_comm, hus]
     exact (countable_singleton x).isNullSet
+
+namespace TauCeti.Manifold
+
+/-- A property that holds, in a chart `e` of the `C¹` maximal atlas, at the preimage of almost
+every point of the chart target, for an additive Haar measure on the model, holds almost everywhere
+on the source of `e`. -/
+theorem ae_of_ae_extend [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M]
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M)
+    (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure] {p : M → Prop}
+    (h : ∀ᵐ y ∂μ, y ∈ (e.extend I).target → p ((e.extend I).symm y)) :
+    ∀ᶠ q in ae I M, q ∈ e.source → p q := by
+  have := (PartialEquiv.measure_image_setOf_not_inter_source_eq_zero_iff _ μ).2 h
+  rw [e.extend_source] at this
+  have := isNullSet_of_measure_extend_image_eq_zero inter_subset_right he μ this
+  rw [ae_iff]
+  convert this using 1
+  ext
+  simp [and_comm]
+
+/-- A property that holds at the preimage of almost every point of the target of the preferred
+chart at `x`, for an additive Haar measure on the model, holds almost everywhere on the source of
+that chart. -/
+theorem ae_imp_of_ae_extChartAt_symm [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M]
+    (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure] {x : M} {p : M → Prop}
+    (h : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target → p ((extChartAt I x).symm y)) :
+    ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → p q := by
+  rw [extChartAt_source]
+  exact ae_of_ae_extend (IsManifold.chart_mem_maximalAtlas x) μ h
+
+/-- With a finite-dimensional model, two maps to a Hausdorff space that are continuous on an open
+set `s` and agree almost everywhere on `s` agree on `s`. -/
+theorem eqOn_of_ae_imp [MeasurableSpace E] [BorelSpace E] {Y : Type*} [TopologicalSpace Y]
+    [T2Space Y] {s : Set M} {f g : M → Y} (hs : IsOpen s) (hf : ContinuousOn f s)
+    (hg : ContinuousOn g s) (h : ∀ᶠ q in ae I M, q ∈ s → f q = g q) : EqOn f g s :=
+  EqOn.of_subset_closure (s := {q | q ∈ s → f q = g q} ∩ s) (fun _ hq ↦ hq.1 hq.2) hf hg
+    inter_subset_right
+    (by rw [inter_comm]; exact (dense_of_mem_ae h).open_subset_closure_inter hs)
+
+end TauCeti.Manifold
 
 namespace SymplecticGeometry
 
