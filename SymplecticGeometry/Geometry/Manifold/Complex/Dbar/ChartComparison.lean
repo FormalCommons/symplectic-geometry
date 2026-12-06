@@ -14,27 +14,24 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 
 Let `M` carry a continuous Riemannian metric with volume `riemannianVolume I M`, let `Ω ⊆ M` be
 open, `ψ` continuous on `Ω`, `φ = extChartAt I x` a preferred chart and `K` a compact subset of
-`φ.target ∩ φ.symm ⁻¹' Ω`. This file compares, in both directions and for the Haar measure of any
-real basis `b'` of the model, integrals for the weighted measure
-`SymplecticGeometry.weightedRestrict (riemannianVolume I M) Ω ψ` with integrals over `K` of
-readings through `φ.symm`. Both results are in the namespace `SymplecticGeometry`.
+`φ.target ∩ φ.symm ⁻¹' Ω`. This file bounds, for the Haar measure of any real basis `b'` of the
+model, integrals for the weighted measure
+`SymplecticGeometry.weightedRestrict (riemannianVolume I M) Ω ψ` by integrals over `K` of
+readings through `φ.symm`.
 
-* `exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`:
-  `∫_K g ∘ φ.symm ∂b'.addHaar` is at most a constant multiple of the weighted integral of
-  `g ≥ 0`. This is
-  `SymplecticGeometry.exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`,
-  stated there for the Haar measure of `Module.finBasis ℝ E`, carried to `b'.addHaar`, a constant
-  multiple of it (`MeasureTheory.Measure.isAddLeftInvariant_eq_smul`).
-* `exists_lintegral_weightedRestrict_le_mul_setLIntegral_comp_extChartAt_symm`:
-  conversely, for `g ≥ 0` vanishing on `Ω` off `φ.symm '' K`, the weighted integral of `g` is at
+* `SymplecticGeometry.exists_lintegral_weightedRestrict_le_mul_setLIntegral_comp_extChartAt_symm`:
+  for `g ≥ 0` vanishing on `Ω` off `φ.symm '' K`, the weighted integral of `g` is at
   most a constant multiple of `∫_K g ∘ φ.symm ∂b'.addHaar`. By Tau Ceti's change of variables
   `Module.Basis.setLIntegral_riemannianVolume_image_of_injOn` for `φ.symm` on `K`, the weighted
   integral is the integral over `K` of `g ∘ φ.symm` against `κ e^{-ψ ∘ φ.symm}`, `κ` the
   Riemannian Jacobian of `φ.symm` in `b'`; this density is continuous on `K`
   (`TauCeti.continuousOn_riemannianJacobian`), hence bounded.
 
-Together they compare weighted `L²` norms on `Ω` of functions and forms vanishing off `φ.symm '' K`
-with the `L²` norms of their chart readings, as in the local estimates of Hörmander, §5.2.
+Together with the reverse bound, in the namespace `SymplecticGeometry`,
+`exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`
+of `SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak`, this compares weighted `L²` norms on
+`Ω` of functions and forms vanishing off `φ.symm '' K` with the `L²` norms of their chart readings,
+as in the local estimates of Hörmander, §5.2.
 
 ## References
 
@@ -56,25 +53,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
   {x : M} {K : Set E} {ι : Type*} [Fintype ι]
-
-/-- On a compact subset `K` of the chart image of an open set `Ω`, the integral over `K`, for the
-Haar measure of a basis `b'` of the model, of a function `g ≥ 0` read in the preferred chart at
-`x` is at most a constant multiple, independent of `g`, of its integral for the weighted measure
-on `Ω`. -/
-theorem exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
-    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
-      ∫⁻ y in K, g ((extChartAt I x).symm y) ∂b'.addHaar ≤
-        C * ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
-  obtain ⟨C, hC, hle⟩ :=
-    exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x hK hKD
-  set c := b'.addHaar.addHaarScalarFactor (Module.finBasis ℝ E).addHaar
-  refine ⟨c * C, ENNReal.mul_ne_top ENNReal.coe_ne_top hC, fun g ↦ ?_⟩
-  rw [Measure.isAddLeftInvariant_eq_smul b'.addHaar (Module.finBasis ℝ E).addHaar,
-    Measure.restrict_smul, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, mul_assoc]
-  gcongr
-  exact hle g
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, the integral for the weighted
 measure on `Ω` of a function `g ≥ 0` that vanishes on `Ω` off the image of `K` under the inverse
