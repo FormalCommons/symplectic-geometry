@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
+import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Weak
 import SymplecticGeometry.Geometry.Manifold.NullSet
 import TauCeti.Geometry.Manifold.Measure.Atlas
@@ -86,12 +87,9 @@ theorem HasWeakDbarOn.exists_differentiableOn_extChartAt_ae_eq
   refine exists_differentiableOn_ae_eq_of_integral_mul_conjWirtingerDeriv_apply_eq_zero
     (isOpen_extChartAt_target_inter_preimage hΩ x) (hasWeakDbarOn_def.1 h x 0).1
     fun v θ hθ hθc hθD ↦ ?_
-  have := (hasWeakDbarOn_def.1 h x v).2.2 θ hθ hθc hθD
-  simp only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
-    integral_zero, neg_zero] at this
-  rwa [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
-    simp [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hy (hθD h)]]
-    at this
+  simpa only [mpullbackWithin_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, zero_mul,
+    integral_zero, neg_zero] using (setIntegral_mul_conjWirtingerDeriv_eq_neg_iff hθD v).1
+    ((hasWeakDbarOn_def.1 h x v).2.2 θ hθ hθc hθD)
 
 variable [IsManifold 𝓘(ℝ, E) 1 M]
 
