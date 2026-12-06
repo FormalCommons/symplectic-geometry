@@ -71,7 +71,8 @@ theorem isClosed_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (h�
   refine isClosed_of_closure_subset fun p hp ↦ ?_
   rw [SetLike.mem_coe, mem_graph_weakDbar_iff hΩ hm₁ hm₂, hasWeakDbarOn_def]
   intro x v
-  refine ⟨locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp p.1) hΩ hψ₁ x,
+  refine ⟨locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp p.1) hΩ hψ₁ x
+    (Module.finBasis ℝ E).addHaar,
     p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v],
     fun θ hθ hθc hθD ↦ ?_⟩
   have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
