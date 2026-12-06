@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainEstimate
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearPMap.Hormander
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Closed
 import TauCeti.MeasureTheory.Integral.MeanInequalities
@@ -122,39 +122,48 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
             ∂riemannianVolume 𝓘(ℝ, E) M := by
   set T := weakDbar E Ω φ₁ φ₂
   set S := weakDbarOne E Ω φ₂ φ₃
-  have hφ₁m : AEMeasurable φ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) := hφ₁.aemeasurable hΩ.measurableSet
-  have hφ₂m : AEMeasurable φ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) := hφ₂.aemeasurable hΩ.measurableSet
-  have := (LinearPMap.IsClosed.isClosed_ker (isClosed_weakDbarOne (E := E) hΩ hφ₂ hφ₃)).completeSpace_coe
-  set I := ∫⁻ x in Ω, ‖g.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₁ x)) ∂riemannianVolume 𝓘(ℝ, E) M
+  have hφ₁m : AEMeasurable φ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    hφ₁.aemeasurable hΩ.measurableSet
+  have hφ₂m : AEMeasurable φ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    hφ₂.aemeasurable hΩ.measurableSet
+  have :=
+    (LinearPMap.IsClosed.isClosed_ker (isClosed_weakDbarOne (E := E) hΩ hφ₂ hφ₃)).completeSpace_coe
+  set I := ∫⁻ x in Ω, ‖g.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₁ x))
+    ∂riemannianVolume 𝓘(ℝ, E) M
   set K := Real.sqrt (C / κ * I.toReal)
   -- The weights `e^{φ₂ - φ₁}` and `e^{φ₂ - φ₃}`, whose product is `1` on `Ω`.
   have hwm (φ : M → ℝ) (hφc : ContinuousOn φ Ω) : AEMeasurable
-      (fun x ↦ ENNReal.ofReal (Real.exp (φ₂ x - φ x))) ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) :=
+      (fun x ↦ ENNReal.ofReal (Real.exp (φ₂ x - φ x)))
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) :=
     ((Real.continuous_exp.comp_continuousOn (hφ₂.sub hφc)).aemeasurable
       hΩ.measurableSet).ennreal_ofReal.mono_ac weightedRestrict_absolutelyContinuous
   have hint (φ : M → ℝ) (G : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold
       E M) 0 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂)) :
-      ∫⁻ x, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (φ₂ x - φ x)) ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂ =
-        ∫⁻ x in Ω, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ x)) ∂riemannianVolume 𝓘(ℝ, E) M := by
+      ∫⁻ x, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (φ₂ x - φ x))
+          ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂ =
+        ∫⁻ x in Ω, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ x))
+          ∂riemannianVolume 𝓘(ℝ, E) M := by
     rw [lintegral_weightedRestrict hφ₂m]
     refine setLIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
     rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
     congr 3
     ring
-  have key (f : (LinearPMap.adjoint (𝕜 := ℂ) T).domain) (hf : f.1 ∈ S.ker) :
-      ‖⟪g, f.1⟫_ℂ‖ ≤ K * ‖LinearPMap.adjoint (𝕜 := ℂ) T f‖ := by
+  have key (f : (LinearPMap.adjoint (𝕜 := ℂ) T).domain) (hf : f.val ∈ S.ker) :
+      ‖⟪g, f.val⟫_ℂ‖ ≤ K * ‖LinearPMap.adjoint (𝕜 := ℂ) T f‖ := by
     obtain ⟨f', hff', hf'0⟩ := LinearPMap.mem_ker_iff.1 hf
-    have hS : f.1 ∈ S.domain := hff' ▸ f'.2
+    have hS : f.val ∈ S.domain := hff' ▸ f'.property
     have hS0 : S ⟨f, hS⟩ = 0 := by
       convert hf'0
     set Y := ‖LinearPMap.adjoint (𝕜 := ℂ) T f‖
     -- The estimate for `f`, in which `S f = 0`.
-    have hJ : ∫⁻ x in Ω, ‖f.1.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₃ x)) ∂riemannianVolume 𝓘(ℝ, E) M ≤
+    have hJ : ∫⁻ x in Ω, ‖f.val.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₃ x))
+        ∂riemannianVolume 𝓘(ℝ, E) M ≤
         ENNReal.ofReal (C / κ * Y ^ 2) := by
-      have h := hest f f.2 hS
+      have h := hest f f.property hS
       rw [hS0, norm_zero] at h
       calc _ = ENNReal.ofReal κ⁻¹ * (ENNReal.ofReal κ *
-            ∫⁻ x in Ω, ‖f.1.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₃ x)) ∂riemannianVolume 𝓘(ℝ, E) M) := by
+            ∫⁻ x in Ω, ‖f.val.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₃ x))
+              ∂riemannianVolume 𝓘(ℝ, E) M) := by
             rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hκ.le), inv_mul_cancel₀ hκ.ne',
               ENNReal.ofReal_one, one_mul]
         _ ≤ ENNReal.ofReal κ⁻¹ * ENNReal.ofReal (C * (Y ^ 2 + 0 ^ 2)) := by gcongr
@@ -163,26 +172,29 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
             congr 1
             ring
     -- Cauchy–Schwarz for the weighted measure of weight `φ₂`.
-    have hCS : ‖⟪g, f.1⟫_ℂ‖ₑ ^ 2 ≤ I * ENNReal.ofReal (C / κ * Y ^ 2) := by
-      have h1 : ‖⟪g, f.1⟫_ℂ‖ₑ ≤
-          ∫⁻ x, ‖g.val x‖ₑ * ‖f.1.val x‖ₑ ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂ := by
+    have hCS : ‖⟪g, f.val⟫_ℂ‖ₑ ^ 2 ≤ I * ENNReal.ofReal (C / κ * Y ^ 2) := by
+      have h1 : ‖⟪g, f.val⟫_ℂ‖ₑ ≤
+          ∫⁻ x, ‖g.val x‖ₑ * ‖f.val.val x‖ₑ
+            ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂ := by
         rw [Submodule.coe_inner, LpSection.inner_def]
         exact (eNorm_integral_le_lintegral_eNorm _).trans
           (lintegral_mono fun x ↦ eNorm_inner_le_eNorm _ _)
       have hm (G : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-          ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂)) (φ : M → ℝ) (hφc : ContinuousOn φ Ω) :
+          ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂)) (φ : M → ℝ)
+          (hφc : ContinuousOn φ Ω) :
           AEMeasurable (fun x ↦ ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (φ₂ x - φ x)))
             ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) := by
         simp_rw [← ofReal_norm]
         exact (G.val.aestronglyMeasurable_norm.aemeasurable.ennreal_ofReal.pow_const 2).mul
           (hwm φ hφc)
-      have h2 := sq_lintegral_le (h := fun x ↦ ‖g.val x‖ₑ * ‖f.1.val x‖ₑ) (hm g φ₁ hφ₁)
+      have h2 := sq_lintegral_le (h := fun x ↦ ‖g.val x‖ₑ * ‖f.val.val x‖ₑ) (hm g φ₁ hφ₁)
         (hm f φ₃ hφ₃) ((ae_weightedRestrict_mem hΩ.measurableSet).mono fun x hx ↦ by
           rw [mul_mul_mul_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
             show φ₂ x - φ₁ x + (φ₂ x - φ₃ x) = 0 by linarith [hφ x hx], Real.exp_zero,
             ENNReal.ofReal_one, mul_one, mul_pow])
       rw [hint φ₁ g, hint φ₃ f] at h2
-      calc _ ≤ (∫⁻ x, ‖g.val x‖ₑ * ‖f.1.val x‖ₑ ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) ^ 2 := by gcongr
+      calc _ ≤ (∫⁻ x, ‖g.val x‖ₑ * ‖f.val.val x‖ₑ
+            ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) ^ 2 := by gcongr
         _ ≤ _ := h2.trans (by gcongr)
     have hK : 0 ≤ K * Y := mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) hK two_ne_zero).1 <|
@@ -200,14 +212,14 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
   have hV := weakDbarOne_weakDbar (E := E) (ψ₃ := φ₃) hΩ hφ₁m hφ₂m
   obtain ⟨u, hu, hnorm⟩ := LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem
     (T := T) (V := S.ker) hTc hd hV (Real.sqrt_nonneg _) hg key
-  refine ⟨u, u.2, hu, ?_⟩
-  have hu2 : ∫⁻ x in Ω, ‖u.1 x‖ₑ ^ 2 *
-      ENNReal.ofReal (Real.exp (-φ₁ x)) ∂riemannianVolume 𝓘(ℝ, E) M = ‖u.1‖ₑ ^ 2 := by
+  refine ⟨u, u.property, hu, ?_⟩
+  have hu2 : ∫⁻ x in Ω, ‖u.val x‖ₑ ^ 2 *
+      ENNReal.ofReal (Real.exp (-φ₁ x)) ∂riemannianVolume 𝓘(ℝ, E) M = ‖u.val‖ₑ ^ 2 := by
     rw [Lp.eNorm_def, eLpNorm_two_sq_eq_lintegral (Lp.aestronglyMeasurable _),
       lintegral_weightedRestrict hφ₁m]
     simp only [mul_comm]
   rw [hu2]
-  calc ‖u.1‖ₑ ^ 2 ≤ ENNReal.ofReal K ^ 2 := by
+  calc ‖u.val‖ₑ ^ 2 ≤ ENNReal.ofReal K ^ 2 := by
         rw [← ofReal_norm]
         gcongr
     _ = _ := by
@@ -285,9 +297,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
   have hest' := hest Ω hΩ subset_closure t ht χ σ hχ hσ habs η (fun ν ↦ (hη ν).1.contMDiffOn)
     (fun ν ↦ (hη ν).2.2.1) (fun ν ↦ (hη ν).2.2.2.1) (fun ν ↦ (hη ν).2.2.2.2) hη1 hdη0
   clear hest
-  set φ₁ : M → ℝ := t • ρ + χ - 2 • σ with hφ₁
-  set φ₂ : M → ℝ := t • ρ + χ - σ with hφ₂
-  set φ₃ : M → ℝ := t • ρ + χ with hφ₃
+  set φ₁ : M → ℝ := t • ρ + χ - 2 • σ
+  set φ₂ : M → ℝ := t • ρ + χ - σ
+  set φ₃ : M → ℝ := t • ρ + χ
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   -- The weights are continuous and bounded below on `Ω`.
   have hρΩ : ContinuousOn ρ Ω := hρ.continuousOn.mono (subset_closure.trans hΩW)
@@ -304,7 +316,7 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
     linarith [hρm x hx, h2σ x hx]⟩
   have hφ₂b : BddBelow (φ₂ '' Ω) := ⟨t * m₀, by
     rintro _ ⟨x, hx, rfl⟩
-    simp only [φ₂, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, two_nsmul, smul_eq_mul]
+    simp only [φ₂, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     linarith [hρm x hx, h2σ x hx, hσ0 x hx]⟩
   have hφ₁m : AEMeasurable φ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hφ₁c.aemeasurable hΩ.measurableSet
@@ -356,7 +368,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
     (hest' F hT hS).trans (ENNReal.ofReal_le_ofReal
       (mul_le_mul_of_nonneg_right (by linarith) (by positivity)))
   obtain ⟨u, hu, hTu, hb⟩ := exists_weakDbar_eq_of_mem_ker_weakDbarOne hΩ hφ₁c hφ₂c hφ₃c
-    (fun x _ ↦ by simp only [φ₁, φ₂, φ₃, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, two_nsmul, smul_eq_mul]; ring)
+    (fun x _ ↦ by
+      simp only [φ₁, φ₂, φ₃, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, two_nsmul, smul_eq_mul]
+      ring)
     hκ (by positivity) hest''
     (weakDbarOne_weakDbar hΩ hφ₁m hφ₂m (LinearMap.mem_range_self _ _)) (hIg ▸ hfin)
   refine ⟨u, hu, ?_, ?_⟩
