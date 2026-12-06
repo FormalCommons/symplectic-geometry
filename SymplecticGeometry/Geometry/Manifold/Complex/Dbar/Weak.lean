@@ -453,6 +453,15 @@ theorem isClosed_ofType : IsClosed (ofType J p q μ : Set (ComplexL2Form I M (p 
 instance : CompleteSpace (ofType J p q μ) :=
   (isClosed_ofType J p q μ).completeSpace_coe
 
+-- Stated through `InnerProductSpace`, so that the type of an operator into `ofType J p q μ`, such
+-- as `weakDbar`, carries the module structure that `LinearPMap.adjoint` builds. With
+-- `Submodule.module` there, elaborating terms built from `LinearPMap.adjoint (weakDbar …)` ran
+-- out of heartbeats.
+/-- The `ℂ`-module structure of `ofType J p q μ`, as the one its inner product space structure
+induces. It agrees with `Submodule.module` by unfolding instances. -/
+instance instModuleOfType : Module ℂ (ofType J p q μ) :=
+  InnerProductSpace.toNormedSpace.toModule
+
 /-- A square-integrable form of type `(p,q)` for `μ` is zero if its values agree `μ`-almost
 everywhere with those of a rough form `f'` that vanishes `ν`-almost everywhere, for a measure `ν`
 with `μ ≪ ν`. -/

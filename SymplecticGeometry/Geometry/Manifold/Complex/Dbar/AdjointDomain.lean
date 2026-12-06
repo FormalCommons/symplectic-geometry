@@ -134,11 +134,7 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
     hgc hgΩ).ne
   have hgraph := mem_graph_weakDbar_ofSmoothForm_delBar hΩ hψ₁m hψ₂m hgm.coeFn_toLp hgc hg hgμ
   have hu := LinearPMap.mem_domain_of_mem_graph hgraph
-  -- The spaces are given explicitly: otherwise unifying them runs out of heartbeats.
-  have key := LinearPMap.adjoint_isFormalAdjoint (𝕜 := ℂ)
-    (E := Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
-    (F := ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (T := weakDbar E Ω ψ₁ ψ₂)
+  have key := LinearPMap.adjoint_isFormalAdjoint (T := weakDbar E Ω ψ₁ ψ₂)
     (dense_domain_weakDbar hΩ hψ₁ hψ₂) ⟨F, hF⟩ ⟨_, hu⟩
   rw [← (LinearPMap.image_iff hu).2 hgraph, L2.inner_def, integral_weightedRestrict hψ₁m,
     Submodule.coe_inner, LpSection.inner_def, integral_weightedRestrict hψ₂m] at key
@@ -213,8 +209,6 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
         (extChartAt 𝓘(ℝ, E) x).left_inv hy]
     rw [SmoothAlmostComplexStructure.dbarRoughForm_congr_of_eventuallyEq _ hev]
 
--- The side with `T† F` comes second: with the sides the other way round, elaborating the
--- statement runs out of heartbeats.
 /-- **The adjoint of the weak `∂̄` in the unitary coframe of a holomorphic chart.** Let `Ω` be
 open, `ψ₁`, `ψ₂` weights continuous on `Ω`, `F` a square-integrable `(0,1)`-form of weight `ψ₂`
 in the domain of the Hilbert adjoint `T†` of `T = weakDbar E Ω ψ₁ ψ₂`, `φ` the extended chart at
