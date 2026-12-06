@@ -18,6 +18,8 @@ import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
+import TauCeti.LinearAlgebra.TotallyReal.Finrank
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -49,7 +51,8 @@ compact.
   `ψ` to `φ = g ∘ G ∘ φ`.
 * Total reality of `ψ` is its stability under `C¹`-small changes
   (`ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`), and `T`, being close to the inclusion of
-  the real points, is injective on `K` (`SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`).
+  the real points, is injective on `K`
+  (`SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`).
 
 ## References
 
@@ -139,19 +142,19 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
       ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U' ∧ InjOn ψ (⋃ j, C j) ∧
       (∀ j, ∀ x ∈ C j, ψ x ∈ (e j).source ∧ ‖e j (ψ x) - e j (φ x)‖ < ε ∧
         ‖fderiv ℝ (e j ∘ ψ) x - fderiv ℝ (e j ∘ φ) x‖ < ε) ∧
-      ∀ x ∈ ⋃ j, C j, IsMaximalTotallyReal
+      ∀ x ∈ U', IsMaximalTotallyReal
         ((ofComplexManifold E M).almostComplexStructureAt (ψ x)).toLinearMap
         (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ψ x).toLinearMap) := by
   set K := ⋃ j, C j
   have hK : IsCompact K := isCompact_iUnion hC
   have hKU : K ⊆ U := iUnion_subset hCU
   have hCK (j) : C j ⊆ K := subset_iUnion C j
-  rcases K.eq_empty_or_nonempty with hK0 | ⟨x₀, hx₀⟩
+  rcases K.eq_empty_or_nonempty with hK0 | ⟨x₀, -⟩
   · have hC0 (j) : C j = ∅ := subset_empty_iff.1 (hK0 ▸ hCK j)
     refine ⟨∅, isOpen_empty, empty_subset _, hK0.le, φ, contMDiffOn_empty, ?_, ?_, ?_⟩
     · rw [hK0]; exact injOn_empty _
     · intro j x hx; simp [hC0 j] at hx
-    · intro x hx; rw [hK0] at hx; exact absurd hx (notMem_empty x)
+    · intro x hx; exact absurd hx (notMem_empty x)
   have : Nonempty M := ⟨φ x₀⟩
   -- compact neighbourhoods `K ⊆ interior K'`, `K' ⊆ interior K''`, `K'' ⊆ U`
   obtain ⟨K'', hK''c, hKK'', hK''U⟩ := exists_compact_between hK hU hKU
@@ -172,12 +175,14 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   have hσ : 0 < σ := by positivity
   obtain ⟨V, hVo, hφV, G, hG, hGφ⟩ := exists_pi_near_piOfRealCLM hU hφ hK''U hσ fun i ↦
     hφ.exists_mdifferentiableOn_near hcard hU hinj hK''c hK''U (fun x hx ↦ htr x (hK''U hx))
-      (f := fun x ↦ (x i : ℂ)) ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : ι ↦ ℝ) i)).contDiffOn)
+      (f := fun x ↦ (x i : ℂ))
+      ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : ι ↦ ℝ) i)).contDiffOn)
       (half_pos hσ)
   obtain ⟨V', hV'o, hφV', hV'V, hGinj, hGbij⟩ := hchart G V hVo hφV hG fun x hx ↦
     ⟨(hGφ x hx).1.trans_le (min_le_left _ _), (hGφ x hx).2.trans_le (min_le_left _ _)⟩
   have hloc : IsLocalDiffeomorphOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) ω G V' := fun y ↦
-    hG.isLocalDiffeomorphAt_of_bijective_mfderiv (hVo.mem_nhds (hV'V y.2)) (hGbij y y.2)
+    hG.isLocalDiffeomorphAt_of_bijective_mfderiv (hVo.mem_nhds (hV'V y.property))
+      (hGbij y y.property)
   -- its inverse `g`, real analytic on `W = G '' V'`
   set W := G '' V'
   have hWo : IsOpen W := hloc.isLocalHomeomorphOn.isOpen_image hV'o
@@ -211,7 +216,80 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
       ∀ x ∈ C j, ‖T x - a x‖ < η → ‖fderiv ℝ T x - fderiv ℝ a x‖ < η →
         g (T x) ∈ (e j).source ∧ ‖e j (g (T x)) - e j (φ x)‖ < ε₀ ∧
         ‖fderiv ℝ (e j ∘ (g ∘ T)) x - fderiv ℝ (e j ∘ φ) x‖ < ε₀ := by
-    sorry
+    set Wj := W ∩ g ⁻¹' (e j).source
+    have hWj : IsOpen Wj := hgω.continuousOn.isOpen_inter_preimage hWo (e j).open_source
+    set h := e j ∘ g
+    have hh : ContDiffOn ℝ 1 h Wj := contMDiffOn_iff_contDiffOn.1 <|
+      (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1)
+        (he j))).comp ((hgω.of_le le_top).mono inter_subset_left) fun _ hy ↦ hy.2
+    have hCj : C j ⊆ K' := (hCK' j).trans interior_subset
+    have hgaφ (x) (hx : x ∈ K') : g (a x) = φ x := hgG _ (hφV' ⟨x, hx, rfl⟩)
+    have hQj : a '' C j ⊆ Wj := by
+      rintro _ ⟨x, hx, rfl⟩
+      refine ⟨haW (hCj hx), ?_⟩
+      rw [mem_preimage, hgaφ x (hCj hx)]
+      exact hφe j hx
+    have hacj : ContinuousOn a (C j) := hac.mono hCj
+    have hhc : ContinuousOn (fderiv ℝ h) Wj := hh.continuousOn_fderiv_of_isOpen hWj le_rfl
+    obtain ⟨rj, hrj, hrjW⟩ := ((hC j).image_of_continuousOn hacj).exists_thickening_subset_open
+      hWj hQj
+    obtain ⟨δ₁, hδ₁, hδ₁h⟩ := (hC j).exists_pos_forall_norm_sub_le hacj (Φ := fun q ↦ h q.2)
+      (fun p hp ↦ ContinuousAt.comp (g := h) (f := Prod.snd) (x := (p, a p))
+        (hh.continuousOn.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
+      (half_pos hε₀)
+    obtain ⟨δ₂, hδ₂, hδ₂h⟩ := (hC j).exists_pos_forall_norm_sub_le hacj
+      (Φ := fun q ↦ fderiv ℝ h q.2)
+      (fun p hp ↦ ContinuousAt.comp (g := fderiv ℝ h) (f := Prod.snd) (x := (p, a p))
+        (hhc.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
+      (show 0 < ε₀ / 8 by positivity)
+    obtain ⟨A, hA⟩ := (hC j).exists_bound_of_continuousOn (f := fun x ↦ fderiv ℝ h (a x))
+      (hhc.comp hacj fun x hx ↦ hQj ⟨x, hx, rfl⟩)
+    refine ⟨min (min δ₁ δ₂) (min rj (min 1 (ε₀ / (4 * (|A| + 1))))), by positivity,
+      fun T hT x hx hTx hDTx ↦ ?_⟩
+    have hx' : x ∈ K' := hCj hx
+    have hTxW : T x ∈ Wj := hrjW <| mem_thickening_iff.2
+      ⟨a x, ⟨x, hx, rfl⟩, by
+        rw [dist_eq_norm]
+        exact hTx.trans_le ((min_le_right _ _).trans (min_le_left _ _))⟩
+    have hd1 : ‖T x - a x‖ ≤ δ₁ := hTx.le.trans ((min_le_left _ _).trans (min_le_left _ _))
+    have hd2 : ‖T x - a x‖ ≤ δ₂ := hTx.le.trans ((min_le_left _ _).trans (min_le_right _ _))
+    have hDT1 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ 1 :=
+      hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+    have hDT2 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ ε₀ / (4 * (|A| + 1)) :=
+      hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+    refine ⟨hTxW.2, ?_, ?_⟩
+    · rw [← hgaφ x hx']
+      exact (hδ₁h x hx _ hd1).trans_lt (half_lt_self hε₀)
+    -- `e j ∘ φ` is `h ∘ a` near `x`, and `e j ∘ (g ∘ T)` is `h ∘ T`
+    have hφa : e j ∘ φ =ᶠ[𝓝 x] h ∘ a := by
+      filter_upwards [isOpen_interior.mem_nhds (hCK' j hx)] with u hu
+      simp only [comp_apply, h, a, hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)]
+    have hdh (y) (hy : y ∈ Wj) : DifferentiableAt ℝ h y :=
+      (hh.differentiableOn one_ne_zero y hy).differentiableAt (hWj.mem_nhds hy)
+    rw [hφa.fderiv_eq, ← comp_assoc, fderiv_comp x (hdh _ hTxW) (hT x),
+      fderiv_comp x (hdh _ (hQj ⟨x, hx, rfl⟩)) (hda x hx')]
+    have hsplit : fderiv ℝ h (T x) ∘L fderiv ℝ T x - fderiv ℝ h (a x) ∘L fderiv ℝ a x =
+        (fderiv ℝ h (T x) - fderiv ℝ h (a x)) ∘L fderiv ℝ T x +
+          fderiv ℝ h (a x) ∘L (fderiv ℝ T x - fderiv ℝ a x) := by
+      simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
+      abel
+    have hincl := Complex.norm_piOfRealCLM_le (ι := ι)
+    have hDT : ‖fderiv ℝ T x‖ ≤ 3 := by
+      have := norm_le_insert' (fderiv ℝ T x) (fderiv ℝ a x)
+      have := norm_le_insert' (fderiv ℝ a x) (Complex.piOfRealCLM ι)
+      linarith [hDa x hx']
+    have h1 := hδ₂h x hx _ hd2
+    have h2 : ‖fderiv ℝ h (a x)‖ ≤ |A| := (hA x hx).trans (le_abs_self A)
+    have h3 : |A| * (ε₀ / (4 * (|A| + 1))) ≤ ε₀ / 4 := by
+      rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith
+    rw [hsplit]
+    calc _ ≤ ‖fderiv ℝ h (T x) - fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x‖ +
+          ‖fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x - fderiv ℝ a x‖ :=
+          (norm_add_le _ _).trans (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
+            (ContinuousLinearMap.opNorm_comp_le _ _))
+      _ ≤ ε₀ / 8 * 3 + |A| * (ε₀ / (4 * (|A| + 1))) := by gcongr
+      _ < ε₀ := by linarith
   choose η hη hηj using hchartj
   obtain ⟨η₀, hη₀, hη₀le⟩ : ∃ η₀ > 0, ∀ j, η₀ ≤ η j := by
     rcases isEmpty_or_nonempty J with hJ | hJ
@@ -228,7 +306,8 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
       rw [dist_eq_norm]
       exact (hT x hx).1.trans_le ((min_le_right _ _).trans (min_le_left _ _))⟩
   have hψ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω (g ∘ T) (interior K') :=
-    hgω.comp (contMDiffOn_iff_contDiffOn.2 ((hTa.contDiffOn uniqueDiffOn_univ).mono (subset_univ _)))
+    hgω.comp (contMDiffOn_iff_contDiffOn.2
+      ((hTa.contDiffOn uniqueDiffOn_univ).mono (subset_univ _)))
       fun x hx ↦ hTW (interior_subset hx)
   have hclose (j) (x) (hx : x ∈ C j) := hηj j T hTd x hx
     ((hT x (interior_subset (hCK' j hx))).1.trans_le ((min_le_left _ _).trans (hη₀le j)))
@@ -251,13 +330,11 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
         (hGφ x (interior_subset (hK'K'' hx'))).1.trans_le
           ((min_le_right _ _).trans (min_le_right _ _))
       linarith [norm_sub_le_norm_sub_add_norm_sub (T x) (a x) (Complex.piOfRealCLM ι x)]
-  refine ⟨interior K', isOpen_interior, interior_subset.trans hK'U, hKK', g ∘ T, hψ,
-    fun x hx y hy hxy ↦ hTinj hx hy ?_, fun j x hx ↦ ?_, ?_⟩
-  · rw [← hGg _ (hTW (interior_subset (hKK' hx))), ← hGg _ (hTW (interior_subset (hKK' hy)))]
-    exact congrArg G hxy
-  · obtain ⟨h1, h2, h3⟩ := hclose j x hx
-    exact ⟨h1, h2.trans_le (min_le_left _ _), h3.trans_le (min_le_left _ _)⟩
-  · have := hstab (g ∘ T)
+  -- total reality on `K`, by stability, and then near `K`, since it is an open condition
+  have hψK : ∀ x ∈ K, IsMaximalTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt ((g ∘ T) x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) (g ∘ T) x).toLinearMap) := by
+    have := hstab (g ∘ T)
       (fun j x hx ↦ (hψ.mdifferentiableOn (by simp) x (hCK' j hx)).mdifferentiableAt
         (isOpen_interior.mem_nhds (hCK' j hx)))
       (fun j x hx ↦ (hclose j x hx).1) fun j x hx ↦ (hclose j x hx).2.2.trans_le
@@ -265,6 +342,30 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
     intro x hx
     obtain ⟨j, hj⟩ := mem_iUnion.1 hx
     exact this j x hj
+  have hψ1 (x) (hx : x ∈ K) : ContMDiffAt 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) 1 (g ∘ T) x :=
+    ((hψ x (hKK' hx)).contMDiffAt (isOpen_interior.mem_nhds (hKK' hx))).of_le (by simp)
+  have hψinj (x) (hx : x ∈ K) : Injective (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) (g ∘ T) x) := by
+    have h := hψK x hx
+    rw [almostComplexStructureAt_toLinearMap] at h
+    exact IsMaximalTotallyReal.injective_of_two_mul_finrank_eq h
+      (((ofComplexManifold E M).injective _).comp Subtype.val_injective)
+      (by
+        have h2 : 2 * finrank ℝ (ι → ℝ) = finrank ℝ E := by
+          rw [finrank_fintype_fun_eq_card, hcard, finrank_real_of_complex, mul_comm]
+        -- the tangent spaces are the model spaces `ι → ℝ` and `E`
+        exact h2)
+  have hev := ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv
+    ((ofComplexManifold E M).toContMDiff 1) hψ1 hψinj
+    (by rwa [toContMDiff_almostComplexStructureAt])
+  rw [toContMDiff_almostComplexStructureAt] at hev
+  obtain ⟨O, hOo, hKO, hO⟩ := mem_nhdsSet_iff_exists.1 hev
+  refine ⟨interior K' ∩ O, isOpen_interior.inter hOo, inter_subset_left.trans
+    (interior_subset.trans hK'U), subset_inter hKK' hKO, g ∘ T, hψ.mono inter_subset_left,
+    fun x hx y hy hxy ↦ hTinj hx hy ?_, fun j x hx ↦ ?_, fun x hx ↦ hO hx.2⟩
+  · rw [← hGg _ (hTW (interior_subset (hKK' hx))), ← hGg _ (hTW (interior_subset (hKK' hy)))]
+    exact congrArg G hxy
+  · obtain ⟨h1, h2, h3⟩ := hclose j x hx
+    exact ⟨h1, h2.trans_le (min_le_left _ _), h3.trans_le (min_le_left _ _)⟩
 
 end SymplecticGeometry
 
