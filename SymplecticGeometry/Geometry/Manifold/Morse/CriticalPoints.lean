@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Jet
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Jet
 import SymplecticGeometry.Topology.DiscreteSubset
 
@@ -36,6 +38,10 @@ A function with no critical point in `f ⁻¹' t` has none in `f ⁻¹' s` for `
 
 By the chain rule, if `φ y` is a critical point of `f` and `f` and `φ` are differentiable there,
 then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
+
+A differentiable real function `g` with no zero has the same critical points as `-log ∘ g`
+(`TauCeti.criticalPoints_neg_log_comp`), by Tau Ceti's `TauCeti.mem_criticalPoints_scalar_comp_iff`,
+since the derivative `-1/s` of `s ↦ -log s` vanishes nowhere.
 
 On a boundaryless manifold, criticality at the point over `z` in the target of an extended chart
 is the vanishing of the first chart jet `ContMDiffMap.chartIteratedFDeriv g a 1` at `z`
@@ -91,6 +97,15 @@ theorem mem_criticalPoints_comp {E' H' M' : Type*} [NormedAddCommGroup E'] [Norm
     y ∈ criticalPoints I' (f ∘ φ) := by
   rw [mem_criticalPoints_iff_mfderiv_eq_zero] at hcrit ⊢
   rw [mfderiv_comp y hf hφ, hcrit, ContinuousLinearMap.zero_comp]
+
+omit [IsManifold I 1 M] in
+/-- If `g` is differentiable and has no zero, then `y ↦ -log (g y)` has the same critical points
+as `g`. -/
+theorem criticalPoints_neg_log_comp {g : M → ℝ} (hg : MDifferentiable I 𝓘(ℝ) g)
+    (hg₀ : ∀ x, g x ≠ 0) :
+    criticalPoints I (fun y ↦ -Real.log (g y)) = criticalPoints I g :=
+  Set.ext fun x ↦ mem_criticalPoints_scalar_comp_iff (φ := fun t ↦ -Real.log t) (hg x)
+    (by simpa [Real.deriv_log] using hg₀ x)
 
 section Chart
 
