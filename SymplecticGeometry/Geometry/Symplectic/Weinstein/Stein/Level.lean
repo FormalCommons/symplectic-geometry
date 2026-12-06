@@ -53,8 +53,8 @@ function.
   form of the family has nondegenerate differential at `x`, since `(1 - s) φ + s ψ` is strictly
   plurisubharmonic at `Ψ x` and the pullback along a local diffeomorphism keeps nondegeneracy.
 * `SymplecticGeometry.mvfderiv_liouvilleField_mpullbackDCSegment_pos`: if moreover `Ψ` maps
-  `{ρ ≤ 0}` into `{φ ≤ v}` and `ρ ⁻¹' {0}` into `φ ⁻¹' {v}`, where `dφ ≠ 0` and `dψ = w dφ` with
-  `w > 0`, then at each `x` with `ρ x = 0` and `dρ ≠ 0` the Liouville field of every form of the
+  `{ρ ≤ 0}` into `{φ ≤ v}`, and `x` has `ρ x = 0`, `dρ ≠ 0` at `x`, `φ (Ψ x) = v`, and at `Ψ x`
+  `dφ ≠ 0` and `dψ = w dφ` with `w > 0`, then at `x` the Liouville field of every form of the
   family is positive for `dρ`. `Ψ` sends it to the Liouville field `X_g` of
   `g = (1 - s) (φ - v) + s ψ` (`TauCeti.SmoothForm.mfderiv_liouvilleField_mpullback`),
   `dg(X_g) > 0` (`SymplecticGeometry.mvfderiv_dCLiouvilleField_pos`) and `dg` is a positive
@@ -184,20 +184,19 @@ section Transverse
 variable [FiniteDimensional ℂ E] {φ ψ}
 
 /-- **The Liouville fields of the family leave the domain through its boundary.** Let `Ψ` carry
-`{ρ ≤ 0}` into `{φ ≤ v}` and `ρ ⁻¹' {0}` into `φ ⁻¹' {v}`, on which `dφ ≠ 0` and
-`dψ = w dφ` with `w > 0`. At a point `x` with `ρ x = 0` and `dρ ≠ 0` there, where `Ψ` has
-invertible differential and `φ`, `ψ` are strictly plurisubharmonic at `Ψ x`, the Liouville field
-of every form `Ψ^* ((1 - s) λ_φ + s λ_ψ)` of the family is positive for `dρ` at `x`. -/
+`{ρ ≤ 0}` into `{φ ≤ v}`, and let `x` be a point with `ρ x = 0` and `dρ ≠ 0` at `x`, where `Ψ`
+has invertible differential and `φ (Ψ x) = v`. If at `Ψ x` we have `dφ ≠ 0`, `dψ = w dφ` for
+some `w > 0`, and `φ`, `ψ` strictly plurisubharmonic, then the Liouville field of every form
+`Ψ^* ((1 - s) λ_φ + s λ_ψ)` of the family is positive for `dρ` at `x`. -/
 theorem mvfderiv_liouvilleField_mpullbackDCSegment_pos {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {v : ℝ}
-    {w : M → ℝ} (hΨK : Ψ '' (ρ ⁻¹' Iic 0) ⊆ φ ⁻¹' Iic v) (hΨL : Ψ '' (ρ ⁻¹' {0}) ⊆ φ ⁻¹' {v})
-    (hc : ∀ y, φ y = v → mvfderiv 𝓘(ℝ, E) φ y ≠ 0)
-    (hψw : ∀ y, φ y = v → mvfderiv 𝓘(ℝ, E) ψ y = w y • mvfderiv 𝓘(ℝ, E) φ y)
-    (hw : ∀ y, φ y = v → 0 < w y) {x : M} (hx : ρ x = 0) (hρ : mvfderiv 𝓘(ℝ, E) ρ x ≠ 0)
+    (hΨK : Ψ '' (ρ ⁻¹' Iic 0) ⊆ φ ⁻¹' Iic v) {x : M} (hx : ρ x = 0) (hΨx : φ (Ψ x) = v)
+    (hc : mvfderiv 𝓘(ℝ, E) φ (Ψ x) ≠ 0) {w : ℝ} (hw : 0 < w)
+    (hψw : mvfderiv 𝓘(ℝ, E) ψ (Ψ x) = w • mvfderiv 𝓘(ℝ, E) φ (Ψ x))
+    (hρ : mvfderiv 𝓘(ℝ, E) ρ x ≠ 0)
     (hdΨ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
     (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
     (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
     0 < mvfderiv 𝓘(ℝ, E) ρ x ((mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField x) := by
-  have hΨx : φ (Ψ x) = v := hΨL (mem_image_of_mem Ψ hx)
   set g := (1 - (s : ℝ)) • (φ - ContMDiffMap.const v) + (s : ℝ) • ψ
   have hg : IsManifoldStrictlyPlurisubharmonicAt E g (Ψ x) :=
     isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ v s
@@ -207,24 +206,24 @@ theorem mvfderiv_liouvilleField_mpullbackDCSegment_pos {ρ : C^∞⟮𝓘(ℝ, E
       dCLiouvilleField g (Ψ x) := by
     rw [mpullbackDCSegment_eq hΨ φ ψ v s, SmoothForm.mfderiv_liouvilleField_mpullback hΨ hdΨ hα,
       dCLiouvilleField_def]
-  -- On the level of `φ`, `dg = c dφ` with `c = (1 - s) + s w > 0`.
-  set c := 1 - (s : ℝ) + s * w (Ψ x)
+  -- At `Ψ x`, `dg = c dφ` with `c = (1 - s) + s w > 0`.
+  set c := 1 - (s : ℝ) + s * w
   have hdg : mvfderiv 𝓘(ℝ, E) g (Ψ x) = c • mvfderiv 𝓘(ℝ, E) φ (Ψ x) := by
     have hv : ⇑(ContMDiffMap.const v : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) = fun _ ↦ v :=
       funext (ContMDiffMap.const_apply v)
     rw [← ContMDiffMap.mvfderivCLM_apply (I := 𝓘(ℝ, E)) (n := ∞) (by simp)]
     simp only [g, c, map_add, map_smul, map_sub, ContMDiffMap.mvfderivCLM_apply,
-      hv, mvfderiv_const, sub_zero, hψw _ hΨx, smul_smul, ← add_smul]
+      hv, mvfderiv_const, sub_zero, hψw, smul_smul, ← add_smul]
   have hc0 : 0 < c := by
     obtain hs | hs := (unitInterval.le_one s).lt_or_eq
     · exact add_pos_of_pos_of_nonneg (sub_pos.2 hs)
-        (mul_nonneg (unitInterval.nonneg s) (hw _ hΨx).le)
-    · simp [c, hs, hw _ hΨx]
+        (mul_nonneg (unitInterval.nonneg s) hw.le)
+    · simp [c, hs, hw]
   -- So `X_g ≠ 0` at `Ψ x`, and `dφ (X_g) > 0` there.
   have hX0 : dCLiouvilleField g (Ψ x) ≠ 0 := fun h ↦ by
     have h' := mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero hα h
     rw [hdg, smul_eq_zero] at h'
-    exact h'.elim hc0.ne' (hc _ hΨx)
+    exact h'.elim hc0.ne' hc
   have hpos := mvfderiv_dCLiouvilleField_pos hg hX0
   rw [hdg, smul_apply, smul_eq_mul] at hpos
   have hφX := pos_of_mul_pos_right hpos hc0.le
