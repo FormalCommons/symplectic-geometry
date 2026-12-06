@@ -65,7 +65,7 @@ As a consequence, for weights `ψ₁` continuous and `ψ₂` smooth on `Ω`, a s
 `(0,1)`-form `F` of weight `ψ₂` whose representative is such a form `f` lies in the domain of
 the Hilbert adjoint of `SymplecticGeometry.weakDbar E Ω ψ₁ ψ₂`, which sends it to the class of
 `e^{ψ₁ - ψ₂} ϑ_{ψ₂} f`. Both weighted inner products are integrals over `Ω` against `μ`
-(`SymplecticGeometry.integral_weightedRestrict`), the densities combine as
+(`MeasureTheory.integral_weightedRestrict`), the densities combine as
 `e^{-ψ₁} e^{ψ₁ - ψ₂} = e^{-ψ₂}`, and the identity above, conjugated, gives `⟪g, u⟫ = ⟪F, w⟫` for
 every `(u, w)` in the graph; Mathlib's `LinearPMap.mem_adjoint_domain_of_exists` and
 `LinearPMap.adjoint_apply_eq` conclude.
@@ -408,7 +408,7 @@ theorem memLp_exp_sub_mul_dbarFormalAdjointFun (hΩ : IsOpen Ω) (hψ₁ : Conti
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω) :
     MemLp (fun x ↦ (Real.exp (ψ₁ x - ψ₂ x) : ℂ) *
         (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFormalAdjointFun ψ₂ f x) 2
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) := by
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁) := by
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set g : M → ℂ := fun x ↦ (Real.exp (ψ₁ x - ψ₂ x) : ℂ) * J.dbarFormalAdjointFun ψ₂ f x
   have hts : tsupport g ⊆ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
@@ -432,12 +432,12 @@ theorem inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner (hΩ : IsOpen Ω)
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hF : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
       F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x))
-    {u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)}
+    {u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)}
     {w : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (huw : (u, w) ∈ (weakDbar E Ω ψ₁ ψ₂).graph) :
     inner ℂ ((memLp_exp_sub_mul_dbarFormalAdjointFun hΩ hψ₁ hψ₂ hf hfΩ).toLp _) u =
       inner ℂ F w := by
@@ -487,8 +487,8 @@ theorem mem_domain_adjoint_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ�
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hF : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
       F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) :
     F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain :=
   LinearPMap.mem_adjoint_domain_of_exists _ ⟨_, fun v ↦
@@ -506,8 +506,8 @@ theorem adjoint_weakDbar_apply (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hF : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
       F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) :
     LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)
         ⟨F, mem_domain_adjoint_weakDbar hΩ hψ₁ hψ₂ hf hfΩ hF⟩ =
@@ -530,8 +530,8 @@ theorem norm_adjoint_weakDbar_sq (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ 
     (hf : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
     (hfΩ : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hF : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
       F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x))
     (hFT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain) :
     ‖LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hFT⟩‖ ^ 2 =
