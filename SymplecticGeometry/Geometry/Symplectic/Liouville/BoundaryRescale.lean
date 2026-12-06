@@ -8,11 +8,11 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import SymplecticGeometry.Geometry.Manifold.Flow.CollarExtension
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Log
-import TauCeti.Geometry.Manifold.MFDeriv.Exp
 
 /-!
 # Rescaling a path of Liouville forms so that they agree along a boundary
@@ -109,9 +109,7 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
       one_smul]
   · refine SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ (hnd r x hx)
       (hw r x ▸ Real.exp_pos (g r x)).ne' ?_
-    have hwr : ⇑(w r) = fun y ↦ Real.exp (g r y) := funext (hw r)
-    rw [hwr, mvfderiv_exp ((g r).contMDiff.mdifferentiableAt (by simp)),
-      smul_apply, smul_eq_mul, ← mul_one_add]
+    rw [ContMDiffMap.expMul_add_mvfderiv_expMul (g r) (by simp) 1 x, one_mul, one_mul]
     exact (mul_pos (Real.exp_pos _) (by linarith [(abs_lt.1 (hgd r x hx)).1])).ne'
 
 end SymplecticGeometry
