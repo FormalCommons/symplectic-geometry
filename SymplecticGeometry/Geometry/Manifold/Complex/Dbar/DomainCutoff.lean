@@ -49,9 +49,9 @@ as the wedge of two measurable sections
 The same pointwise bound gives `|S (η f) - η S f| ≤ |∂̄η| |f|`. For cut-offs `η ν` bounded by one
 `B`, satisfying the bound above with one `C`, with `η ν → 1` and `|∂̄(η ν)| → 0` pointwise on
 `Ω`, it follows that `S (η ν f) → S f`. The fibre distance is at most
-`(B + 1) |S f| + e^{(ψ₃ - ψ₂)/2} √C |f|`, a function square integrable for the weight `ψ₃` by
-`SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`, so that dominated convergence
-(`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
+`(B + 1) |S f| + e^{(ψ₃ - ψ₂)/2} √(max C 0) |f|`, a function square integrable for the weight
+`ψ₃` by `SymplecticGeometry.memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul`, so that dominated
+convergence (`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
 
 ## Main results
 
