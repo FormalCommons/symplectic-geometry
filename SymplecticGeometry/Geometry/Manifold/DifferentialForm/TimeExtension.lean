@@ -8,11 +8,13 @@ module
 public import TauCeti.Geometry.Manifold.MFDeriv.Prod
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
 import TauCeti.Topology.FiberBundle.Trivialization
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 
 /-!
 # Time extension of forms
@@ -47,6 +49,10 @@ homeomorphism `iccHomeoI a b`, extended, and carried back to `M × ℝ`.
 
 * `TauCeti.SmoothForm.mpullback_prodMk_timeExtend`: the slice of `timeExtend Ω` at a time
   `t ∈ [0, 1]` is the slice of `Ω` at `t`.
+* `TauCeti.SmoothForm.isClosed_mpullback_snd_add_mextDerivₗ_timeExtend_and_mpullback_prodMk_eq`:
+  if `τ_0` is closed and the slices `β_t` of `Ω` satisfy `dβ_t = τ_t - τ_0`, the form
+  `pr_M^* τ_0 + d (timeExtend Ω)` on `ℝ × M` is closed and its slices at the times of `[0, 1]`
+  are the `τ_t`.
 * `TauCeti.SmoothForm.timeExtendSlice_mpullback_prodMap`,
   `TauCeti.SmoothForm.timeExtend_mpullback_prodMap`: the time extension commutes with pullback
   along `Prod.map id g` for a smooth map `g` of the space factor.
@@ -248,6 +254,37 @@ theorem mpullback_prodMk_timeExtend (t : unitInterval) :
     mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) (timeExtend Ω) =
       mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Ω := by
   rw [mpullback_prodMk_timeExtend_eq_timeExtendSlice, timeExtendSlice_coe]
+
+/-- The slice at a time `s : ℝ` of the form `pr_M^* α + d (timeExtend Ω)` on `ℝ × M` is
+`α + d (timeExtendSlice Ω s)`. -/
+theorem mpullback_prodMk_mpullback_snd_add_mextDerivₗ_timeExtend (α : SmoothForm I M F (k + 1))
+    (s : ℝ) :
+    mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id)
+        (mpullback Prod.snd contMDiff_snd α + mextDerivₗ (𝓘(ℝ, ℝ).prod I) k (timeExtend Ω)) =
+      α + mextDerivₗ I k (timeExtendSlice Ω s) := by
+  rw [map_add, mpullback_prodMk_mpullback_snd, ← mextDerivₗ_mpullback,
+    mpullback_prodMk_timeExtend_eq_timeExtendSlice]
+
+variable {Ω} in
+/-- Let `τ_t`, `t ∈ [0, 1]`, be `(k + 1)`-forms on `M` with `τ_0` closed, and let `Ω` be a
+`k`-form on `unitInterval × M` whose slices `β_t` satisfy `dβ_t = τ_t - τ_0`. Then the form
+`pr_M^* τ_0 + d (timeExtend Ω)` on `ℝ × M` is closed, and its slice at each `t ∈ [0, 1]` is
+`τ_t`. -/
+theorem isClosed_mpullback_snd_add_mextDerivₗ_timeExtend_and_mpullback_prodMk_eq
+    {τ : unitInterval → SmoothForm I M F (k + 1)} (hτ : (τ 0).IsClosed)
+    {β : unitInterval → SmoothForm I M F k}
+    (hΩ : ∀ t, mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Ω = β t)
+    (hdβ : ∀ t, mextDeriv (β t).val = (τ t - τ 0).val) :
+    (mpullback Prod.snd contMDiff_snd (τ 0) +
+        mextDerivₗ (𝓘(ℝ, ℝ).prod I) k (timeExtend Ω)).IsClosed ∧
+      ∀ t : unitInterval, mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id)
+        (mpullback Prod.snd contMDiff_snd (τ 0) +
+          mextDerivₗ (𝓘(ℝ, ℝ).prod I) k (timeExtend Ω)) = τ t := by
+  refine ⟨(hτ.mpullback _ _).add (isClosed_mextDerivₗ _), fun t ↦ ?_⟩
+  have h : mextDerivₗ I k (β t) = τ t - τ 0 := Subtype.ext (by rw [mextDerivₗ_apply, hdβ])
+  rw [mpullback_prodMk_mpullback_snd_add_mextDerivₗ_timeExtend, timeExtendSlice_coe, hΩ, h,
+    add_sub_cancel]
+
 
 section Naturality
 
