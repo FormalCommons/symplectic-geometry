@@ -167,9 +167,7 @@ theorem exists_path_normalizedBlowupForm (hψ₁ : IsNormalizedBallEmbedding hN 
   refine ⟨collaredConcat τ₁ τ₂, hτ₁.glue_collaredHalves hτ₂ hmid, fun t ↦ ?_,
     (collaredConcat_zero τ₁ τ₂).trans (hτ₁0 0 Set.Icc.coe_zero),
     (collaredConcat_one τ₁ τ₂).trans (hτ₂0 1 (by simp))⟩
-  rcases le_or_gt (t : ℝ) (1 / 2) with h | h
-  · exact collaredConcat_of_le h ▸ hτ₁s _
-  · exact collaredConcat_of_lt h ▸ hτ₂s _
+  exact collaredConcat_mem (s := {σ | SmoothTwoForm.IsSymplectic σ}) hτ₁s hτ₂s t
 
 /-- **Equal weights give equal classes.** Let `M` be Hausdorff, second countable and σ-compact,
 `σ` symplectic, and `ψ₁`, `ψ₂` normalized ball embeddings, for the same normalization, of weights
