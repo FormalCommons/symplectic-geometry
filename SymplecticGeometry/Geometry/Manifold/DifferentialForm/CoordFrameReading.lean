@@ -194,9 +194,8 @@ open scoped ContDiff
 theorem contDiffOn_coordFrameReading [I.Boundaryless] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
     (b : ι → E) (p : M) (f : SmoothForm I M F 1) :
     ContDiffOn ℝ ∞ (RoughForm.coordFrameReading b p f.val) (extChartAt I p).target :=
-  contDiffOn_pi.2 fun k ↦ ((ContinuousAlternatingMap.apply ℝ E F ![b k]).contDiff.comp_contDiffOn
-    (contDiffOn_mpullbackWithin_extChartAt_symm f p)).congr
-      fun y _ ↦ RoughForm.coordFrameReading_apply_eq_mpullbackWithin b p f.val y k
+  contDiffOn_pi.2 fun k ↦ (contDiffOn_mpullbackWithin_extChartAt_symm_apply f p ![b k]).congr
+    fun y _ ↦ RoughForm.coordFrameReading_apply_eq_mpullbackWithin b p f.val y k
 
 end TauCeti.SmoothForm
 
