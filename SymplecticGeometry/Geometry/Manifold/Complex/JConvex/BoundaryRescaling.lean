@@ -40,7 +40,9 @@ Choose a collar `{v - δ ≤ φ ≤ v}` on which `φ₂` is strictly plurisubhar
 and `φ₂` and `φ` increase along the Liouville field `X` of `φ`. Then `φ₂ ≤ 2 b < 0` on
 `{φ = v - δ}` for some `b`, and `φ₃ = a (φ - v) + b` with `a = -b / (2 δ)` lies above `φ₂`
 there and below it on `{φ = v}`. The function `ψ` is the smoothed maximum of `φ₂` and `φ₃` on
-`{φ > v - δ}`, glued to `φ₃` below (`SymplecticGeometry.contMDiff_piecewise_smoothedMax`). Its
+`{φ > v - δ}`, glued to `φ₃` below (`SymplecticGeometry.contMDiff_piecewise_smoothedMax`), and
+is strictly plurisubharmonic on `K`
+(`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`). Its
 critical points in `K` are those of `φ₃`, since `dφ₂(X)` and `dφ₃(X)` are positive on the collar
 (`SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`).
 
@@ -206,9 +208,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       hφ₃s hfr
   have hψD' {y : M} (hy : y ∈ D') : ψf =ᶠ[𝓝 y] fun y ↦ smoothedMax ε (φ₂ y) (φ₃ y) :=
     (piecewise_eqOn _ _ _).eventuallyEq_of_mem (hD'o.mem_nhds hy)
-  have hψD'c {y : M} (hy : y ∉ D') : ψf =ᶠ[𝓝 y] φ₃ :=
-    piecewise_smoothedMax_eventuallyEq_right hεpos (fun z _ ↦ hφ₂s.continuous.continuousAt)
-      (fun z _ ↦ hφ₃s.continuous.continuousAt) hfr hy
   -- The sign of `ψ`.
   have hlev {y : M} (hy : φ y = v) : φ₃ y + ε ≤ φ₂ y := by
     simp only [hφ₃y, hφ₂, hF0 hy, hy]
@@ -243,12 +242,10 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     convert (hφ y hy).const_mul_add (b - a * v) hapos using 2 with z
     rw [hφ₃y]
     ring
-  have hψK {y : M} (hy : φ y ≤ v) : IsManifoldStrictlyPlurisubharmonicAt E ψf y := by
-    by_cases hyD : y ∈ D'
-    · have hyO := hcollar (le_of_lt hyD) hy
-      exact (hyO.2.1.smoothedMax hεpos.le (hφ₃psh hyO.1) ((hφ₂s y).of_le (by simp))
-        ((hφ₃s y).of_le (by simp))).congr_of_eventuallyEq (hψD' hyD)
-    · exact (hφ₃psh (hKU hy)).congr_of_eventuallyEq (hψD'c hyD)
+  have hψK {y : M} (hy : φ y ≤ v) : IsManifoldStrictlyPlurisubharmonicAt E ψf y :=
+    isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax (n := ⊤) (by simp) hεpos
+      isOpen_univ hD'o (subset_univ _) hφ₂s.contMDiffOn hφ₃s hfr
+      (fun hyD ↦ (hcollar (le_of_lt hyD) hy).2.1) (hφ₃psh (hKU hy))
   refine ⟨⟨ψf, hψs⟩, {y | IsManifoldStrictlyPlurisubharmonicAt E ψf y},
     isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hψs.of_le (by simp)),
     fun y hy ↦ hψK hy, fun y hy ↦ hy, fun y ↦ ?_, fun y ↦ ?_, fun y hy ↦ ?_, ?_⟩
