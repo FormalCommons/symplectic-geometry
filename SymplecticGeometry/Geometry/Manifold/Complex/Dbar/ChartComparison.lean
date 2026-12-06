@@ -16,7 +16,7 @@ import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 
 Let `M` carry a continuous Riemannian metric with volume `riemannianVolume I M`, let `Ω ⊆ M` be
 open, `ψ` continuous on `Ω`, `φ = extChartAt I x` a preferred chart and `K` a compact subset of
-`φ.target ∩ φ.symm ⁻¹' Ω`. This file bounds, for the Haar measure of any real basis `b'` of the
+`φ.target ∩ φ.symm ⁻¹' Ω`. This file bounds, for the Haar measure of a real basis `b'` of the
 model, integrals for the weighted measure
 `SymplecticGeometry.weightedRestrict (riemannianVolume I M) Ω ψ` by integrals over `K` of
 readings through `φ.symm`.
@@ -31,11 +31,12 @@ readings through `φ.symm`.
 * `SymplecticGeometry.exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le`: on `K`, this
   density is also bounded away from zero.
 
-Together with the reverse bound, in the namespace `SymplecticGeometry`,
-`exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`
-of `SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak`, this compares `Lᵖ` norms, `p < ∞`,
-for the weighted measure with `Lᵖ` norms for `b'.addHaar` of readings in the chart, as in the
-local estimates of Hörmander, §5.2:
+Together with the comparison of measures
+`SymplecticGeometry.exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict`
+of `SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak`, which holds for any additive Haar
+measure `μ` of the model, this compares `Lᵖ` norms for the weighted measure with `Lᵖ` norms for
+`μ` (or, where the Riemannian Jacobian enters, for `b'.addHaar`) of readings in the chart, as in
+the local estimates of Hörmander, §5.2:
 
 * `SymplecticGeometry.map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict`: a Haar
   measure on `K`, carried to `M` by `φ.symm`, is absolutely continuous with respect to the
@@ -47,9 +48,10 @@ local estimates of Hörmander, §5.2:
 * `SymplecticGeometry.exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict`,
   `SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm`: the
   `Lᵖ` norm on `K` of `f ∘ φ.symm` and the weighted `Lᵖ` norm of `f` agree up to constants, the
-  second bound for `f` vanishing almost everywhere off `φ.symm '' K`. Their proofs follow Tau
-  Ceti's `TauCeti.exists_eLpNorm_le_mul_eLpNorm_comp_extChartAt_symm`, there for the Riemannian
-  volume itself.
+  first bound for every `p`, the second for `p < ∞` and `f` vanishing almost everywhere off
+  `φ.symm '' K`. Their proofs follow Tau Ceti's
+  `TauCeti.exists_eLpNorm_le_mul_eLpNorm_comp_extChartAt_symm`, there for the Riemannian volume
+  itself.
 * `SymplecticGeometry.exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le`,
   `SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le`: a function `F` on
   `M` and a function `G` on the model with `‖G‖ ≤ A ‖F ∘ φ.symm‖`, resp.
@@ -171,60 +173,55 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict (ν :
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, a property that holds almost
 everywhere for the weighted measure on `Ω` holds, read through the inverse of the preferred chart
-at `x`, at almost every point of `K` for the Haar measure of any basis `b'` of the model. -/
+at `x`, at almost every point of `K` for any additive Haar measure `μ` on the model. -/
 theorem ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E) (hK : IsCompact K)
+    (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) {P : M → Prop}
     (hP : ∀ᵐ y ∂weightedRestrict (riemannianVolume I M) Ω ψ, P y) :
-    ∀ᵐ z ∂b'.addHaar.restrict K, P ((extChartAt I x).symm z) :=
-  ae_of_ae_map (aemeasurable_extChartAt_symm_restrict b'.addHaar x hK.isClosed.measurableSet
+    ∀ᵐ z ∂μ.restrict K, P ((extChartAt I x).symm z) :=
+  ae_of_ae_map (aemeasurable_extChartAt_symm_restrict μ x hK.isClosed.measurableSet
       fun _ hy ↦ (hKD hy).1)
-    ((map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict b'.addHaar hΩ hψ x hK
+    ((map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict μ hΩ hψ x hK
       hKD).ae_le hP)
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, the reading through the inverse
 of the preferred chart at `x` of a function that is almost everywhere strongly measurable for the
-weighted measure on `Ω` is almost everywhere strongly measurable on `K`, for the Haar measure of
-any basis `b'` of the model. -/
+weighted measure on `Ω` is almost everywhere strongly measurable on `K`, for any additive Haar
+measure `μ` on the model. -/
 theorem aestronglyMeasurable_comp_extChartAt_symm_restrict {X : Type*} [TopologicalSpace X]
     {f : M → X} (hf : AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ))
-    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    AEStronglyMeasurable (fun z ↦ f ((extChartAt I x).symm z)) (b'.addHaar.restrict K) :=
-  (hf.mono_ac (map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict b'.addHaar hΩ
-    hψ x hK hKD)).comp_aemeasurable (aemeasurable_extChartAt_symm_restrict b'.addHaar x
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure]
+    (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
+    AEStronglyMeasurable (fun z ↦ f ((extChartAt I x).symm z)) (μ.restrict K) :=
+  (hf.mono_ac (map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict μ hΩ
+    hψ x hK hKD)).comp_aemeasurable (aemeasurable_extChartAt_symm_restrict μ x
       hK.isClosed.measurableSet fun _ hy ↦ (hKD hy).1)
 
-/-- On a compact subset `K` of the chart image of an open set `Ω`, for `p < ∞`, the `Lᵖ` norm
-on `K`, for the Haar measure of a basis `b'` of the model, of the reading of a function through
-the inverse of the preferred chart at `x` is at most a constant multiple, independent of the
+/-- On a compact subset `K` of the chart image of an open set `Ω`, for any `p`, the `Lᵖ` norm
+on `K`, for an additive Haar measure `μ` on the model, of the reading of a function through the
+inverse of the preferred chart at `x` is at most a constant multiple, independent of the
 function, of its `Lᵖ` norm for the weighted measure on `Ω`. -/
-theorem exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict {p : ℝ≥0∞}
-    (hp : p ≠ ⊤) (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E)
+theorem exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict (p : ℝ≥0∞)
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure]
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : M → V,
-      eLpNorm (fun z ↦ f ((extChartAt I x).symm z)) p (b'.addHaar.restrict K) ≤
+      eLpNorm (fun z ↦ f ((extChartAt I x).symm z)) p (μ.restrict K) ≤
         C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ :=
-    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x
-      b'.addHaar hK hKD
+    exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x μ hK hKD
   -- Use `C + 1`, which is positive, so that the bound also holds when the right side is infinite.
   have hC1 : C + 1 ≠ ⊤ := ENNReal.add_ne_top.2 ⟨hC, ENNReal.one_ne_top⟩
-  have hC1pos : 0 < (C + 1).toReal := ENNReal.toReal_pos (by simp) hC1
-  refine ⟨ENNReal.ofReal ((C + 1).toReal ^ (1 / p.toReal)), ENNReal.ofReal_ne_top, fun f ↦ ?_⟩
+  refine ⟨(C + 1) ^ (1 / p).toReal, ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC1,
+    fun f ↦ ?_⟩
   by_cases hf : AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ)
   swap
   · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top]
     · exact le_top
-    · exact (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos hC1pos _)).ne'
-  have hfK := aestronglyMeasurable_comp_extChartAt_symm_restrict hf hΩ hψ x b' hK hKD
-  rcases eq_or_ne p 0 with rfl | hp0
-  · rw [eLpNorm_exponent_zero hfK]
-    exact zero_le
-  refine eLpNorm_le_eLpNorm_of_lintegral_rpow_le (by positivity) hp hfK ?_
-  rw [← Real.rpow_mul hC1pos.le, one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne',
-    Real.rpow_one, ENNReal.ofReal_toReal hC1]
-  exact (hle fun y ↦ ‖f y‖ₑ ^ p.toReal).trans (by gcongr; exact le_self_add)
+    · exact (ENNReal.rpow_pos (by simp) hC1).ne'
+  rw [← Function.comp_def, ← eLpNorm_map_measure
+    (hf.mono_ac (Measure.absolutelyContinuous_of_le_smul hle))
+    (aemeasurable_extChartAt_symm_restrict μ x hK.isClosed.measurableSet fun _ hy ↦ (hKD hy).1)]
+  exact eLpNorm_le_of_measure_le_smul (hle.trans (by gcongr; exact le_self_add))
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, for `p < ∞`, the `Lᵖ` norm
 for the weighted measure on `Ω` of a function that vanishes almost everywhere off the image of `K`
@@ -265,27 +262,27 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm {p :
   exact hle g fun y _ hy ↦ indicator_of_notMem hy _
 
 /-- **Comparison of `Lᵖ` norms through a chart, from pointwise bounds.** Let `K` be a compact
-subset of the chart image of an open set `Ω` under the preferred chart `φ` at `x`, and
-`p < ∞`. There is a constant `C` such that for every real `A`, every function `F` on `M` and
-every almost everywhere strongly measurable function `G` on the model vanishing off `K`, with
-`‖G z‖ ≤ A ‖F (φ.symm z)‖` at almost every `z ∈ K` for the Haar measure of a basis `b'`, the
-`Lᵖ` norm of `G` for that Haar measure is at most `A C` times the `Lᵖ` norm of `F` for the
+subset of the chart image of an open set `Ω` under the preferred chart `φ` at `x`, `μ` an
+additive Haar measure on the model and `p` any exponent. There is a constant `C` such that for
+every real `A`, every function `F` on `M` and every `μ`-almost everywhere strongly measurable
+function `G` on the model vanishing off `K`, with `‖G z‖ ≤ A ‖F (φ.symm z)‖` at `μ`-almost
+every `z ∈ K`, the `Lᵖ` norm of `G` for `μ` is at most `A C` times the `Lᵖ` norm of `F` for the
 weighted measure on `Ω`. -/
-theorem exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le {p : ℝ≥0∞}
-    (hp : p ≠ ⊤) (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E)
+theorem exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (p : ℝ≥0∞)
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure]
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (A : ℝ) (F : M → V) (G : E → W),
-      AEStronglyMeasurable G b'.addHaar → (∀ z ∉ K, G z = 0) →
-      (∀ᵐ z ∂b'.addHaar, z ∈ K → ‖G z‖ ≤ A * ‖F ((extChartAt I x).symm z)‖) →
-      eLpNorm G p b'.addHaar ≤
+      AEStronglyMeasurable G μ → (∀ z ∉ K, G z = 0) →
+      (∀ᵐ z ∂μ, z ∈ K → ‖G z‖ ≤ A * ‖F ((extChartAt I x).symm z)‖) →
+      eLpNorm G p μ ≤
         ENNReal.ofReal A * C * eLpNorm F p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict
-    (V := V) hp hΩ hψ x b' hK hKD
+    (V := V) p hΩ hψ x μ hK hKD
   refine ⟨C, hC, fun A F G hG hG0 hFG ↦ ?_⟩
   rw [← eLpNorm_restrict_eq_of_support_subset hG (Function.support_subset_iff'.2 hG0), mul_assoc]
-  calc eLpNorm G p (b'.addHaar.restrict K)
+  calc eLpNorm G p (μ.restrict K)
       ≤ ENNReal.ofReal A *
-          eLpNorm (fun z ↦ F ((extChartAt I x).symm z)) p (b'.addHaar.restrict K) :=
+          eLpNorm (fun z ↦ F ((extChartAt I x).symm z)) p (μ.restrict K) :=
         eLpNorm_le_mul_eLpNorm_of_ae_le_mul hG.restrict
           ((ae_restrict_iff' hK.measurableSet).2 hFG) p
     _ ≤ _ := by
@@ -318,7 +315,7 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le {p : ℝ≥0∞}
     _ ≤ C * (ENNReal.ofReal A * eLpNorm G p (b'.addHaar.restrict K)) := by
         gcongr
         exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-          (aestronglyMeasurable_comp_extChartAt_symm_restrict hF hΩ hψ x b' hK hKD)
+          (aestronglyMeasurable_comp_extChartAt_symm_restrict hF hΩ hψ x b'.addHaar hK hKD)
           ((ae_restrict_iff' hK.measurableSet).2 hFG) p
     _ ≤ C * (ENNReal.ofReal A * eLpNorm G p b'.addHaar) := by
         gcongr

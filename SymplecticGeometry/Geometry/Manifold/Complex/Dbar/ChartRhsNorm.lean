@@ -78,7 +78,7 @@ theorem aestronglyMeasurable_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω)
     Complex.continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
       (hψ.neg.comp ((continuousOn_extChartAt_symm p).mono hKt) fun z hz ↦ (hKD hz).2))
   exact (hκ.aestronglyMeasurable hK.measurableSet).smul
-    ((aestronglyMeasurable_comp_extChartAt_symm_restrict hu hΩ hψ p b' hK hKD).mul
+    ((aestronglyMeasurable_comp_extChartAt_symm_restrict hu hΩ hψ p b'.addHaar hK hKD).mul
       (hw.aestronglyMeasurable hK.measurableSet))
 
 /-- On a compact subset `K` of the chart image of `Ω`, the `L²` norm, for the Haar measure of
@@ -91,7 +91,7 @@ theorem exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (hΩ : IsOp
       eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar ≤
         C * eLpNorm u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (V := ℂ)
-    (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
+    (W := ℂ) 2 hΩ hψ p b'.addHaar hK hKD
   obtain ⟨m, B, -, hmB⟩ :=
     exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le p b' hψ hK hKD
   -- Add `1` to the constant, so that the bound also holds when the right side is infinite.
