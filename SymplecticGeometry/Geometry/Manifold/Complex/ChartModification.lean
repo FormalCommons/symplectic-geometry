@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import TauCeti.Topology.Sets.OpenCover
 
 /-!
@@ -27,8 +25,8 @@ The structure `J'` is glued (`TauCeti.SmoothAlmostComplexStructure.glue`) from t
 `K` on the target of `G`, the pullback of `K` along `G⁻¹`, and the restriction of `J` to the
 complement of `G '' Z₁`, which agree on the overlap by
 `TauCeti.SmoothAlmostComplexStructure.agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm`.
-Integrability on the image of an open set `O₁` uses, around each point, a chart `ψ` of `N`
-inside `O₁` in which `K` is constant, read on `M` as `ψ ∘ G⁻¹`.
+Integrability on the image of an open set `O₁` is
+`TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_of_subset_image`.
 
 This is how a structure built in a chart, in the construction of an integrable structure near a
 totally real disc after [CieliebakEliashberg2012], Proposition 8.12, is carried back to the
@@ -53,37 +51,6 @@ variable {EN HN N E H M : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-
-omit [FiniteDimensional ℝ E] in
-/-- **The pushforward of an integrable structure is integrable on the image of an open set.** Let
-`G` be a partial diffeomorphism from `N` to `M`, and `J` a structure on `M` for which the
-differential of `G` is complex linear from `K` at every point of the source. If the restriction
-of `K` to an open set `O₁` is integrable, then so is the restriction of `J` to every open set of
-`M` inside `G '' (O₁ ∩ G.source)`. -/
-theorem isIntegrable_restrictOpen_of_subset_image (G : PartialDiffeomorph IN I N M ∞)
-    {J : SmoothAlmostComplexStructure I M} {K : SmoothAlmostComplexStructure IN N}
-    (hJ : ∀ z ∈ G.source, ∀ v : TangentSpace IN z,
-      mfderiv IN I G z (K z v) = J (G z) (mfderiv IN I G z v))
-    {O₁ : Opens N} (hK : (K.restrictOpen O₁).IsIntegrable) {O : Opens M}
-    (hO : (O : Set M) ⊆ G '' (O₁ ∩ G.source)) :
-    (J.restrictOpen O).IsIntegrable := by
-  have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
-  refine J.isIntegrable_restrictOpen_of_forall_exists_partialDiffeomorph (G := EN)
-    fun y hy ↦ ?_
-  obtain ⟨z, ⟨hzO, hzG⟩, rfl⟩ := hO hy
-  obtain ⟨ψ, J₀, hzψ, -, hψ⟩ := hK.exists_partialDiffeomorph_of_restrictOpen hzO
-  -- The chart `ψ ∘ G⁻¹`, in which `J` is `J₀`.
-  refine ⟨G.symm.trans ψ, J₀, ?_, fun w hw u ↦ ?_⟩
-  · rw [PartialDiffeomorph.trans_source]
-    exact ⟨G.map_source hzG, by simpa [G.left_inv hzG] using hzψ⟩
-  rw [PartialDiffeomorph.trans_source] at hw
-  obtain ⟨hwG, hwψ⟩ := hw
-  obtain ⟨x, hx, rfl⟩ : ∃ x ∈ G.source, G x = w := ⟨G.symm w, G.map_target hwG, G.right_inv hwG⟩
-  have hxψ : x ∈ ψ.source := by simpa [G.left_inv hx] using hwψ
-  obtain ⟨v, rfl⟩ := (G.isInvertible_mfderiv hn hx).surjective u
-  rw [← hJ x hx, G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ,
-    G.mfderiv_symm_trans_apply_mfderiv_apply ψ hn hx hxψ]
-  exact hψ x hxψ v
 
 /-- **A structure changed in a chart, carried back to the manifold.** Let `G` be a partial
 diffeomorphism from `N` to a Hausdorff manifold `M`, `J` a structure on `M` and `K` one on `N`,
@@ -138,7 +105,7 @@ theorem exists_eq_pushforward_of_isCompact [T2Space M] (G : PartialDiffeomorph I
     · exact Or.inr hy
   · exact (hJ.restrictOpen_of_le inf_le_left).restrictOpen_of_eqOn fun y hy v ↦
       (hoff y hy.2 v).symm
-  · exact isIntegrable_restrictOpen_of_subset_image G hpush hKO subset_rfl
+  · exact isIntegrable_restrictOpen_of_subset_image G (fun z hz ↦ hpush z hz.1) hKO subset_rfl
 
 end TauCeti.SmoothAlmostComplexStructure
 
