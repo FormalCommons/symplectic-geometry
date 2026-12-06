@@ -21,13 +21,15 @@ exhaustion of `Ω`, and the weights of
 Hörmander's existence theorem for `∂̄` on `Ω` are functions `h ∘ s` of it. This file proves the
 bounds on such functions that the weights need.
 
+That `s` is an exhaustion is not proved here: each sublevel set `{x ∈ Ω | s x ≤ t}` lies in
+`closure Ω ∩ {ρ ≤ c - e^{-t}}` (`SymplecticGeometry.setOf_neg_log_sub_le_subset`, in
+`SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv`). When also `ρ = c` on `frontier Ω`,
+that set is contained in `Ω` (`closure_inter_preimage_Iic_subset`). It is closed when `ρ` is
+continuous on `closure Ω`, and then compact when `closure Ω` is
+(`LowerSemicontinuousOn.isCompact_inter_preimage_Iic`).
+
 ## Main results
 
-* `SymplecticGeometry.setOf_neg_log_sub_le_subset`: if `ρ < c` on `Ω`, each sublevel set
-  `{x ∈ Ω | s x ≤ t}` lies in `closure Ω ∩ {ρ ≤ c - e^{-t}}`. When also `ρ = c` on
-  `frontier Ω`, that set is contained in `Ω` (`closure_inter_preimage_Iic_subset`). It is
-  closed when `ρ` is continuous on `closure Ω`, and then compact when `closure Ω` is
-  (`LowerSemicontinuousOn.isCompact_inter_preimage_Iic`), so `s` is an exhaustion of `Ω`.
 * `SymplecticGeometry.contMDiffOn_comp_neg_log_sub`: if `h` is `C^n` and `ρ` is `C^n` on a set
   `U` on which `ρ < c`, then `h ∘ s` is `C^n` on `U`.
 * `SymplecticGeometry.exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub`: on a complex
@@ -62,24 +64,6 @@ open Bundle Set
 open scoped Manifold ContDiff InnerProductSpace
 
 namespace SymplecticGeometry
-
-section Sublevel
-
-variable {M : Type*} [TopologicalSpace M] {ρ : M → ℝ} {c : ℝ}
-
-/-- If `ρ < c` on `Ω`, the points of `Ω` where `s = -log (c - ρ)` is at most `t` are points of
-`closure Ω` where `ρ ≤ c - e^{-t}`. -/
-theorem setOf_neg_log_sub_le_subset {Ω : Set M} (hρc : ∀ x ∈ Ω, ρ x < c) (t : ℝ) :
-    {x ∈ Ω | -Real.log (c - ρ x) ≤ t} ⊆ closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-t)) := by
-  rintro x ⟨hxΩ, hxt⟩
-  refine ⟨subset_closure hxΩ, ?_⟩
-  have : Real.exp (-t) ≤ c - ρ x := by
-    rw [← Real.exp_log (sub_pos.2 (hρc x hxΩ))]
-    exact Real.exp_le_exp.2 (by linarith)
-  simp only [mem_preimage, mem_Iic]
-  linarith
-
-end Sublevel
 
 section Smooth
 
