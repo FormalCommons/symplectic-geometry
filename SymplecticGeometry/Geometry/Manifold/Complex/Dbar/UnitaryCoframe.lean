@@ -17,7 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!

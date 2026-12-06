@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff
+import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.MeasureTheory.Function.LpSection.DominatedConvergence
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
@@ -131,7 +132,7 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
   -- The weight of the error term, bounded independently of `n`.
   set a : M → ℝ := fun x ↦ √(max C 0 * Real.exp (ψ₁ x - ψ₂ x))
   have hda (n : ι) {x : M} (hx : x ∈ Ω) : Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ ≤ a x :=
-    exp_sub_mul_norm_dbarRoughForm_le_sqrt (hC n x hx)
+    Real.exp_sub_mul_le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le (hC n x hx)
   set b : M → ℝ := fun x ↦ (|B| + 1) * ‖G x‖ + a x * ‖F.val x‖
   have hb : MemLp b 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
     ((Lp.memLp G).norm.const_mul _).add (memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul
