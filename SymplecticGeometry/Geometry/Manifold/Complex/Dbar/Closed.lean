@@ -11,6 +11,8 @@ import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
+import Mathlib.MeasureTheory.Function.L2Space
+import TauCeti.Analysis.InnerProductSpace.Projection.Minimal
 
 /-!
 # The weak `∂̄` operators are closed
@@ -31,7 +33,12 @@ Lipschitz function of the class
 of the product, and the closure of the graph stays in the graph. The same argument, for a fixed
 right-hand side `f` and test functions supported in the chart images of a subset of `Ω`, shows
 that the solutions of `∂̄u = f` form a closed subset of the weighted `L²` space; they form a
-convex set by the linearity of the weak equation.
+convex set by the linearity of the weak equation. Hence, for open sets `Ω_0 ⊆ Ω_1 ⊆ ⋯` in `Ω`,
+the classes of norm at most `R` that solve `∂̄u = f` on `Ω_m` form a decreasing sequence of
+closed bounded convex sets; when each is nonempty they have a common point
+(`TauCeti.nonempty_iInter_of_antitone_isClosed_convex`), a solution on the union
+(`SymplecticGeometry.hasWeakDbarOn_iUnion`). This takes the place of the weak limit of a
+subsequence in Hörmander's existence argument.
 
 ## Main results
 
@@ -41,6 +48,8 @@ convex set by the linearity of the weak equation.
   `SymplecticGeometry.convex_setOfPred_hasWeakDbarOn`: the classes in the weighted `L²` space on
   `Ω` that solve `∂̄u = f` weakly on a subset `Ω'` of `Ω` form a closed set, which is convex
   when `Ω'` is open.
+* `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`: bounded solutions on increasing open
+  subsets of `Ω` give one, with the same bound, on their union.
 
 ## References
 
@@ -197,6 +206,34 @@ theorem convex_setOfPred_hasWeakDbarOn {ψ : M → ℝ}
     simp only [Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
       ContinuousAlternatingMap.smul_apply, smul_eq_mul, ← add_mul, ← Complex.ofReal_add, hab,
       Complex.ofReal_one, one_mul]
+
+/-- **Solutions on increasing open sets with a common bound.** Let `Ω` be open, `ψ` continuous
+on `Ω`, and `Ω' 0 ⊆ Ω' 1 ⊆ ⋯` open subsets of `Ω`. If for every `m` some class of norm at most
+`R` in the weighted `L²` space of weight `ψ` on `Ω` solves `∂̄u = f` weakly on `Ω' m`, then some
+class of norm at most `R` solves it on `⋃ m, Ω' m`. -/
+theorem exists_norm_le_hasWeakDbarOn_iUnion (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContinuousOn ψ Ω) {Ω' : ℕ → Set M} (hmono : Monotone Ω') (ho : ∀ m, IsOpen (Ω' m))
+    (hsub : ∀ m, Ω' m ⊆ Ω) (f : RoughForm 𝓘(ℝ, E) M ℂ 1) {R : ℝ}
+    (h : ∀ m, ∃ v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
+      ‖v‖ ≤ R ∧ HasWeakDbarOn (Ω' m) v f) :
+    ∃ v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ),
+      ‖v‖ ≤ R ∧ HasWeakDbarOn (⋃ m, Ω' m) v f := by
+  -- The bounded solution sets on the `Ω' m` are nested, closed and convex, so they meet.
+  let : InnerProductSpace ℝ (Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)) :=
+    InnerProductSpace.rclikeToReal ℂ _
+  obtain ⟨v, hv⟩ := nonempty_iInter_of_antitone_isClosed_convex
+    (K := fun m ↦ Metric.closedBall 0 R ∩
+      {v : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) | HasWeakDbarOn (Ω' m) v f})
+    (fun m m' hm ↦ inter_subset_inter_right _ fun v hv ↦ HasWeakDbarOn.mono hv (hmono hm))
+    (fun m ↦ (h m).imp fun v hv ↦ ⟨mem_closedBall_zero_iff.2 hv.1, hv.2⟩)
+    (fun m ↦ Metric.isClosed_closedBall.inter
+      (isClosed_setOfPred_hasWeakDbarOn hΩ hψ (hsub m) f))
+    (fun m ↦ (convex_closedBall _ _).inter
+      (convex_setOfPred_hasWeakDbarOn (hψ.aemeasurable hΩ.measurableSet) (ho m) (hsub m) f))
+    (Metric.isBounded_closedBall.subset inter_subset_left)
+  have hvm (m : ℕ) := mem_iInter.1 hv m
+  exact ⟨v, mem_closedBall_zero_iff.1 (hvm 0).1,
+    hasWeakDbarOn_iUnion hmono.directed_le ho fun m ↦ (hvm m).2⟩
 
 end WeakDbar
 
