@@ -17798,13 +17798,14 @@ complex structure read in each is multiplication by `Complex.I`.
   Expected size: 250 lines.
 
   Issue 19d3, the approximation theorem.
-  `ContMDiffOn.exists_contMDiffOn_omega_near`: let `φ` be smooth on `U`,
+  `ContMDiffOn.exists_contMDiffOn_omega_near`: for `M` also
+  `[SecondCountableTopology M]` as in 19d4, let `φ` be smooth on `U`,
   injective on `U`, with maximal totally real tangent images on `U`,
   `(e, C)` as above and `ε > 0`. There are an open `U' ⊆ U` containing
   `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
-  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` `C^1`-close to `φ` within
-  `ε` along `(e, C)`, and maximal totally real tangent images of `ψ` at the
-  points of `⋃ j, C j`. Proof: with `K = ⋃ j, C j`, take compact
+  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` injective on `⋃ j, C j`,
+  `C^1`-close to `φ` within `ε` along `(e, C)`, and with maximal totally
+  real tangent images at the points of `U'`. Proof: with `K = ⋃ j, C j`, take compact
   `K' ⊆ K'' ⊆ U` with `K ⊆ interior K'` and `K' ⊆ interior K''`. Issue
   19d4 applied to each coordinate `x ↦ (x i : ℂ)` on `K''`, with the `ε`
   that 19d2 gives for `(K', K'')`, yields `G` as in 19d2, a biholomorphism

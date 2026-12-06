@@ -49,9 +49,11 @@ compact.
   close in `C¹` to `G ∘ φ` on `K'`, and `ψ = g ∘ T`. Uniform continuity of `e j ∘ g` and of its
   derivative near the compact `(G ∘ φ) '' C j` turns the closeness of `T` to `G ∘ φ` into that of
   `ψ` to `φ = g ∘ G ∘ φ`.
-* Total reality of `ψ` is its stability under `C¹`-small changes
-  (`ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`), and `T`, being close to the inclusion of
-  the real points, is injective on `K`
+* Total reality of `ψ` on the union of the `C j` is its stability under `C¹`-small changes
+  (`ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near`); it holds near that union since it is
+  an open condition
+  (`TauCeti.ContMDiffAlmostComplexStructure.eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv`).
+  `T`, being close to the inclusion of the real points, is injective on `K`
   (`SymplecticGeometry.injOn_of_hasFDerivAt_of_norm_sub_ofReal_le`).
 
 ## References
@@ -74,9 +76,9 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
 omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] in
 /-- The coordinates of a map into `ι → ℂ` holomorphic near `φ '' K`, each `C¹`-close along `φ` on
-`K` to the corresponding coordinate `x ↦ (x i : ℂ)` of the real points within `σ`, assemble into a
-map holomorphic near `φ '' K` that is `C¹`-close along `φ` within `σ` to the inclusion of the real
-points. -/
+`K` to the corresponding coordinate `x ↦ (x i : ℂ)` of the real points within `σ / 2`, assemble
+into a map holomorphic near `φ '' K` that is `C¹`-close along `φ` within `σ` to the inclusion of
+the real points. -/
 private theorem exists_pi_near_piOfRealCLM {φ : (ι → ℝ) → M} {K U : Set (ι → ℝ)}
     (hU : IsOpen U) (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ∞ φ U) (hKU : K ⊆ U) {σ : ℝ}
     (hσ : 0 < σ)
@@ -117,6 +119,90 @@ private theorem exists_pi_near_piOfRealCLM {φ : (ι → ℝ) → M} {K U : Set 
       (mul_le_mul_of_nonneg_right (hFK i x hx).2.le (norm_nonneg v)))
     rw [hfi] at this
     simpa [hfd, Complex.piOfRealCLM_apply] using this
+
+omit [FiniteDimensional ℂ E] in
+/-- Let `g : (ι → ℂ) → M` be `C¹` on an open `W`, `e` a holomorphic chart, and `a` a map
+differentiable at the points of a compact `C`, with values in `W` there, derivative at most `B`
+in norm, and `φ = g ∘ a` near each point of `C`, where `φ` maps `C` into the source of `e`. For
+every `ε > 0` there is `η > 0` such that, for every differentiable `T` within `η` of `a` in value
+and derivative at a point `x` of `C`, `g (T x)` lies in the source of `e`, and `e ∘ g ∘ T` and its
+derivative at `x` are within `ε` of `e ∘ φ` and its derivative. -/
+private theorem exists_pos_near_comp {g : (ι → ℂ) → M} {W : Set (ι → ℂ)} (hWo : IsOpen W)
+    (hg : ContMDiffOn 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) 1 g W) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ atlas E M) {φ : (ι → ℝ) → M} {a : (ι → ℝ) → ι → ℂ} {C : Set (ι → ℝ)}
+    (hC : IsCompact C) (hac : ContinuousOn a C) (hda : ∀ x ∈ C, DifferentiableAt ℝ a x)
+    {B : ℝ} (hB : 0 ≤ B) (hDa : ∀ x ∈ C, ‖fderiv ℝ a x‖ ≤ B) (haW : MapsTo a C W)
+    (hφa : ∀ x ∈ C, φ =ᶠ[𝓝 x] g ∘ a) (hφe : MapsTo φ C e.source) {ε : ℝ} (hε : 0 < ε) :
+    ∃ η > 0, ∀ T : (ι → ℝ) → ι → ℂ, Differentiable ℝ T →
+      ∀ x ∈ C, ‖T x - a x‖ < η → ‖fderiv ℝ T x - fderiv ℝ a x‖ < η →
+        g (T x) ∈ e.source ∧ ‖e (g (T x)) - e (φ x)‖ < ε ∧
+        ‖fderiv ℝ (e ∘ (g ∘ T)) x - fderiv ℝ (e ∘ φ) x‖ < ε := by
+  set Wj := W ∩ g ⁻¹' e.source
+  have hWj : IsOpen Wj := hg.continuousOn.isOpen_inter_preimage hWo e.open_source
+  set h := e ∘ g
+  have hh : ContDiffOn ℝ 1 h Wj := contMDiffOn_iff_contDiffOn.1 <|
+    (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1)
+      he)).comp (hg.mono inter_subset_left) fun _ hy ↦ hy.2
+  have hgaφ (x) (hx : x ∈ C) : g (a x) = φ x := ((hφa x hx).eq_of_nhds).symm
+  have hQj : a '' C ⊆ Wj := by
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨haW hx, ?_⟩
+    rw [mem_preimage, hgaφ x hx]
+    exact hφe hx
+  have hhc : ContinuousOn (fderiv ℝ h) Wj := hh.continuousOn_fderiv_of_isOpen hWj le_rfl
+  obtain ⟨rj, hrj, hrjW⟩ := (hC.image_of_continuousOn hac).exists_thickening_subset_open
+    hWj hQj
+  obtain ⟨δ₁, hδ₁, hδ₁h⟩ := hC.exists_pos_forall_norm_sub_le hac (Φ := fun q ↦ h q.2)
+    (fun p hp ↦ ContinuousAt.comp (g := h) (f := Prod.snd) (x := (p, a p))
+      (hh.continuousOn.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
+    (half_pos hε)
+  obtain ⟨δ₂, hδ₂, hδ₂h⟩ := hC.exists_pos_forall_norm_sub_le hac
+    (Φ := fun q ↦ fderiv ℝ h q.2)
+    (fun p hp ↦ ContinuousAt.comp (g := fderiv ℝ h) (f := Prod.snd) (x := (p, a p))
+      (hhc.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
+    (show 0 < ε / (4 * (B + 1)) by positivity)
+  obtain ⟨A, hA⟩ := hC.exists_bound_of_continuousOn (f := fun x ↦ fderiv ℝ h (a x))
+    (hhc.comp hac fun x hx ↦ hQj ⟨x, hx, rfl⟩)
+  refine ⟨min (min δ₁ δ₂) (min rj (min 1 (ε / (4 * (|A| + 1))))), by positivity,
+    fun T hT x hx hTx hDTx ↦ ?_⟩
+  have hTxW : T x ∈ Wj := hrjW <| mem_thickening_iff.2
+    ⟨a x, ⟨x, hx, rfl⟩, by
+      rw [dist_eq_norm]
+      exact hTx.trans_le ((min_le_right _ _).trans (min_le_left _ _))⟩
+  have hd1 : ‖T x - a x‖ ≤ δ₁ := hTx.le.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hd2 : ‖T x - a x‖ ≤ δ₂ := hTx.le.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hDT1 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ 1 :=
+    hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hDT2 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ ε / (4 * (|A| + 1)) :=
+    hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  refine ⟨hTxW.2, ?_, ?_⟩
+  · rw [← hgaφ x hx]
+    exact (hδ₁h x hx _ hd1).trans_lt (half_lt_self hε)
+  -- `e ∘ φ` is `h ∘ a` near `x`, and `e ∘ (g ∘ T)` is `h ∘ T`
+  have hdh (y) (hy : y ∈ Wj) : DifferentiableAt ℝ h y :=
+    (hh.differentiableOn one_ne_zero y hy).differentiableAt (hWj.mem_nhds hy)
+  rw [((hφa x hx).fun_comp e).fderiv_eq, ← comp_assoc, ← comp_assoc,
+    fderiv_comp x (hdh _ hTxW) (hT x), fderiv_comp x (hdh _ (hQj ⟨x, hx, rfl⟩)) (hda x hx)]
+  have hsplit : fderiv ℝ h (T x) ∘L fderiv ℝ T x - fderiv ℝ h (a x) ∘L fderiv ℝ a x =
+      (fderiv ℝ h (T x) - fderiv ℝ h (a x)) ∘L fderiv ℝ T x +
+        fderiv ℝ h (a x) ∘L (fderiv ℝ T x - fderiv ℝ a x) := by
+    simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
+    abel
+  have hDT : ‖fderiv ℝ T x‖ ≤ B + 1 := by
+    linarith [norm_le_insert' (fderiv ℝ T x) (fderiv ℝ a x), hDa x hx]
+  have h1 := hδ₂h x hx _ hd2
+  have h2 : ‖fderiv ℝ h (a x)‖ ≤ |A| := (hA x hx).trans (le_abs_self A)
+  have h3 : |A| * (ε / (4 * (|A| + 1))) ≤ ε / 4 := by
+    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [abs_nonneg A]
+  have h4 : ε / (4 * (B + 1)) * (B + 1) = ε / 4 := by field_simp
+  rw [hsplit]
+  calc _ ≤ ‖fderiv ℝ h (T x) - fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x‖ +
+        ‖fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x - fderiv ℝ a x‖ :=
+        (norm_add_le _ _).trans (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
+          (ContinuousLinearMap.opNorm_comp_le _ _))
+    _ ≤ ε / (4 * (B + 1)) * (B + 1) + |A| * (ε / (4 * (|A| + 1))) := by gcongr
+    _ < ε := by linarith
 
 variable [T2Space M]
 
@@ -212,84 +298,18 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   obtain ⟨r, hr, hrW⟩ := (hK'c.image_of_continuousOn hac).exists_thickening_subset_open hWo
     (image_subset_iff.2 haW)
   -- in each chart, the closeness of `T` to `a` gives that of `g ∘ T` to `φ`
-  have hchartj (j : J) : ∃ η > 0, ∀ T : (ι → ℝ) → ι → ℂ, Differentiable ℝ T →
-      ∀ x ∈ C j, ‖T x - a x‖ < η → ‖fderiv ℝ T x - fderiv ℝ a x‖ < η →
-        g (T x) ∈ (e j).source ∧ ‖e j (g (T x)) - e j (φ x)‖ < ε₀ ∧
-        ‖fderiv ℝ (e j ∘ (g ∘ T)) x - fderiv ℝ (e j ∘ φ) x‖ < ε₀ := by
-    set Wj := W ∩ g ⁻¹' (e j).source
-    have hWj : IsOpen Wj := hgω.continuousOn.isOpen_inter_preimage hWo (e j).open_source
-    set h := e j ∘ g
-    have hh : ContDiffOn ℝ 1 h Wj := contMDiffOn_iff_contDiffOn.1 <|
-      (contMDiffOn_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E)) (n := 1)
-        (he j))).comp ((hgω.of_le le_top).mono inter_subset_left) fun _ hy ↦ hy.2
-    have hCj : C j ⊆ K' := (hCK' j).trans interior_subset
-    have hgaφ (x) (hx : x ∈ K') : g (a x) = φ x := hgG _ (hφV' ⟨x, hx, rfl⟩)
-    have hQj : a '' C j ⊆ Wj := by
-      rintro _ ⟨x, hx, rfl⟩
-      refine ⟨haW (hCj hx), ?_⟩
-      rw [mem_preimage, hgaφ x (hCj hx)]
-      exact hφe j hx
-    have hacj : ContinuousOn a (C j) := hac.mono hCj
-    have hhc : ContinuousOn (fderiv ℝ h) Wj := hh.continuousOn_fderiv_of_isOpen hWj le_rfl
-    obtain ⟨rj, hrj, hrjW⟩ := ((hC j).image_of_continuousOn hacj).exists_thickening_subset_open
-      hWj hQj
-    obtain ⟨δ₁, hδ₁, hδ₁h⟩ := (hC j).exists_pos_forall_norm_sub_le hacj (Φ := fun q ↦ h q.2)
-      (fun p hp ↦ ContinuousAt.comp (g := h) (f := Prod.snd) (x := (p, a p))
-        (hh.continuousOn.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
-      (half_pos hε₀)
-    obtain ⟨δ₂, hδ₂, hδ₂h⟩ := (hC j).exists_pos_forall_norm_sub_le hacj
-      (Φ := fun q ↦ fderiv ℝ h q.2)
-      (fun p hp ↦ ContinuousAt.comp (g := fderiv ℝ h) (f := Prod.snd) (x := (p, a p))
-        (hhc.continuousAt (hWj.mem_nhds (hQj ⟨p, hp, rfl⟩))) continuousAt_snd)
-      (show 0 < ε₀ / 8 by positivity)
-    obtain ⟨A, hA⟩ := (hC j).exists_bound_of_continuousOn (f := fun x ↦ fderiv ℝ h (a x))
-      (hhc.comp hacj fun x hx ↦ hQj ⟨x, hx, rfl⟩)
-    refine ⟨min (min δ₁ δ₂) (min rj (min 1 (ε₀ / (4 * (|A| + 1))))), by positivity,
-      fun T hT x hx hTx hDTx ↦ ?_⟩
-    have hx' : x ∈ K' := hCj hx
-    have hTxW : T x ∈ Wj := hrjW <| mem_thickening_iff.2
-      ⟨a x, ⟨x, hx, rfl⟩, by
-        rw [dist_eq_norm]
-        exact hTx.trans_le ((min_le_right _ _).trans (min_le_left _ _))⟩
-    have hd1 : ‖T x - a x‖ ≤ δ₁ := hTx.le.trans ((min_le_left _ _).trans (min_le_left _ _))
-    have hd2 : ‖T x - a x‖ ≤ δ₂ := hTx.le.trans ((min_le_left _ _).trans (min_le_right _ _))
-    have hDT1 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ 1 :=
-      hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
-    have hDT2 : ‖fderiv ℝ T x - fderiv ℝ a x‖ ≤ ε₀ / (4 * (|A| + 1)) :=
-      hDTx.le.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
-    refine ⟨hTxW.2, ?_, ?_⟩
-    · rw [← hgaφ x hx']
-      exact (hδ₁h x hx _ hd1).trans_lt (half_lt_self hε₀)
-    -- `e j ∘ φ` is `h ∘ a` near `x`, and `e j ∘ (g ∘ T)` is `h ∘ T`
-    have hφa : e j ∘ φ =ᶠ[𝓝 x] h ∘ a := by
+  have hchartj (j : J) := exists_pos_near_comp hWo (hgω.of_le le_top) (he j) (hC j)
+    (hac.mono ((hCK' j).trans interior_subset))
+    (fun x hx ↦ hda x (interior_subset (hCK' j hx))) (by norm_num : (0 : ℝ) ≤ 2)
+    (fun x hx ↦ by
+      have hx' := interior_subset (hCK' j hx)
+      linarith [norm_le_insert' (fderiv ℝ a x) (Complex.piOfRealCLM ι), hDa x hx',
+        Complex.norm_piOfRealCLM_le (ι := ι)])
+    (haW.mono_left ((hCK' j).trans interior_subset))
+    (fun x hx ↦ by
       filter_upwards [isOpen_interior.mem_nhds (hCK' j hx)] with u hu
-      simp only [comp_apply, h, a, hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)]
-    have hdh (y) (hy : y ∈ Wj) : DifferentiableAt ℝ h y :=
-      (hh.differentiableOn one_ne_zero y hy).differentiableAt (hWj.mem_nhds hy)
-    rw [hφa.fderiv_eq, ← comp_assoc, fderiv_comp x (hdh _ hTxW) (hT x),
-      fderiv_comp x (hdh _ (hQj ⟨x, hx, rfl⟩)) (hda x hx')]
-    have hsplit : fderiv ℝ h (T x) ∘L fderiv ℝ T x - fderiv ℝ h (a x) ∘L fderiv ℝ a x =
-        (fderiv ℝ h (T x) - fderiv ℝ h (a x)) ∘L fderiv ℝ T x +
-          fderiv ℝ h (a x) ∘L (fderiv ℝ T x - fderiv ℝ a x) := by
-      simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
-      abel
-    have hincl := Complex.norm_piOfRealCLM_le (ι := ι)
-    have hDT : ‖fderiv ℝ T x‖ ≤ 3 := by
-      have := norm_le_insert' (fderiv ℝ T x) (fderiv ℝ a x)
-      have := norm_le_insert' (fderiv ℝ a x) (Complex.piOfRealCLM ι)
-      linarith [hDa x hx']
-    have h1 := hδ₂h x hx _ hd2
-    have h2 : ‖fderiv ℝ h (a x)‖ ≤ |A| := (hA x hx).trans (le_abs_self A)
-    have h3 : |A| * (ε₀ / (4 * (|A| + 1))) ≤ ε₀ / 4 := by
-      rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    rw [hsplit]
-    calc _ ≤ ‖fderiv ℝ h (T x) - fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x‖ +
-          ‖fderiv ℝ h (a x)‖ * ‖fderiv ℝ T x - fderiv ℝ a x‖ :=
-          (norm_add_le _ _).trans (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
-            (ContinuousLinearMap.opNorm_comp_le _ _))
-      _ ≤ ε₀ / 8 * 3 + |A| * (ε₀ / (4 * (|A| + 1))) := by gcongr
-      _ < ε₀ := by linarith
+      exact (hgG _ (hφV' ⟨u, interior_subset hu, rfl⟩)).symm)
+    (hφe j) hε₀
   choose η hη hηj using hchartj
   obtain ⟨η₀, hη₀, hη₀le⟩ : ∃ η₀ > 0, ∀ j, η₀ ≤ η j := by
     rcases isEmpty_or_nonempty J with hJ | hJ
