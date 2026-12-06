@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
+public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 
 /-!
@@ -41,6 +42,9 @@ first interval variable to one smooth on `ℝ × (unitInterval × N)`.
   at every time.
 * `ContMDiffOn.timeExtend`, `ContMDiff.timeExtend`: the extension of a smooth map is smooth, on
   any manifold `M`, with or without boundary.
+* `ContMDiffOn.totalSpaceMk_timeExtend`: a family over `ℝ` of sections of a smooth vector
+  bundle, whose coordinates in the trivialization at each point of `M` are the time extensions
+  of those of a family over `unitInterval`, is smooth on `univ ×ˢ U` when that family is.
 * `ContMDiffOn.contDiffOn_timeExtend`: on a normed space, the same smoothness as `ContDiffOn`.
 * `Continuous.exists_Icc_prod_extChartAt`: for a continuous `f : unitInterval × M → N`, a
   neighbourhood `[a, b] × U` of a point, read in the chart at a point of `M`, that `f` maps into
@@ -190,6 +194,38 @@ theorem _root_.ContMDiffOn.timeExtend [IsManifold I ∞ M] {f : unitInterval × 
   refine ((hext.comp hφ hφV).mono inter_subset_right).congr ?_
   intro p hp
   simp only [timeExtend_def, Function.comp_apply, g, φ.left_inv hp.2.2.1]
+
+/-- Let `V` be a smooth vector bundle over `M` with model fibre `G`, `Z` a family of sections
+of `V` over `unitInterval` and `Z'` a family over `ℝ`. Suppose that over the base set of each
+trivialization `trivializationAt G V x₀`, the coordinates of `Z'` are the time extensions of those
+of `Z`. If `(r, x) ↦ Z r x` is smooth, as a map to the total space, on `univ ×ˢ U` for an open
+`U`, then so is `(t, x) ↦ Z' t x`. The manifold `M` may have boundary. -/
+theorem _root_.ContMDiffOn.totalSpaceMk_timeExtend [IsManifold I ∞ M] {V : M → Type*}
+    [TopologicalSpace (Bundle.TotalSpace G V)] [∀ x, AddCommMonoid (V x)] [∀ x, Module ℝ (V x)]
+    [∀ x, TopologicalSpace (V x)] [FiberBundle G V] [VectorBundle ℝ G V]
+    [ContMDiffVectorBundle ∞ G V I] {Z : unitInterval → Π x, V x} {Z' : ℝ → Π x, V x}
+    {U : Set M} (hU : IsOpen U)
+    (hZ' : ∀ x₀ x, x ∈ (trivializationAt G V x₀).baseSet → ∀ t : ℝ,
+      (trivializationAt G V x₀ ⟨x, Z' t x⟩).2 =
+        timeExtend (fun q : unitInterval × M ↦ (trivializationAt G V x₀ ⟨q.2, Z q.1 q.2⟩).2)
+          (t, x))
+    (hZ : ContMDiffOn ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, G)) ∞
+      (fun q : unitInterval × M ↦ Bundle.TotalSpace.mk' G q.2 (Z q.1 q.2)) (univ ×ˢ U)) :
+    ContMDiffOn (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, G)) ∞
+      (fun p : ℝ × M ↦ Bundle.TotalSpace.mk' G p.2 (Z' p.1 p.2)) (univ ×ˢ U) := by
+  refine contMDiffOn_of_locally_contMDiffOn fun z hz ↦ ?_
+  set e := trivializationAt G V z.2
+  set W := U ∩ e.baseSet
+  have hW : IsOpen W := hU.inter e.open_baseSet
+  -- The coordinates of `Z` in `e` are smooth over `W`, hence so is their extension, which are
+  -- the coordinates of `Z'`.
+  have hg := ((e.contMDiffOn_iff fun q (hq : q ∈ univ ×ˢ W) ↦ e.mem_source.mpr hq.2.2).mp
+      (hZ.mono (prod_mono subset_rfl inter_subset_left))).2.timeExtend hW
+  refine ⟨univ ×ˢ W, isOpen_univ.prod hW,
+    ⟨trivial, hz.2, FiberBundle.mem_baseSet_trivializationAt' z.2⟩, ContMDiffOn.mono ?_
+      inter_subset_right⟩
+  exact (e.contMDiffOn_iff fun p (hp : p ∈ univ ×ˢ W) ↦ e.mem_source.mpr hp.2.2).mpr
+    ⟨contMDiffOn_snd, hg.congr fun p hp ↦ hZ' z.2 p.2 hp.2.2 p.1⟩
 
 /-- On a real normed space `E`, the time extension of a map that is smooth on `univ ×ˢ U`, for
 an open `U`, is `C^∞` on `univ ×ˢ U ⊆ ℝ × E` in the sense of `ContDiffOn`. -/
