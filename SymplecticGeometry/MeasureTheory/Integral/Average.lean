@@ -19,6 +19,10 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 * `MeasureTheory.sub_setAverage_le_of_setLAverage_ofReal_sub_le`: if a real function `u` is
   integrable on a set `s` of finite positive measure, then a bound
   `⨍⁻ x in s, ofReal (K - u x) ∂μ ≤ ofReal L`, with `0 ≤ L`, gives `K - ⨍ x in s, u x ∂μ ≤ L`.
+* `MeasureTheory.setAverage_norm_sq_le_of_norm_sub_le`: if `u` is within `ε` of `f` on a
+  measurable set `s`, and `‖f‖ ^ 2` is integrable on `s`, then the average of `‖u‖ ^ 2` over `s`
+  is at most twice that of `‖f‖ ^ 2` plus `2 * ε ^ 2`, by Tau Ceti's
+  `TauCeti.MeasureTheory.integral_sq_le_two_mul_integral_sq_add`.
 
 The last two lemmas pass from the lower average of `ofReal (K - u)` over `s`, an extended
 nonnegative quantity, to the Bochner average of `u` over `s`. When `u ≤ K` almost everywhere on
@@ -64,6 +68,30 @@ theorem sub_setAverage_le_of_setLAverage_ofReal_sub_le
   rw [setLAverage_eq'] at h
   exact (ENNReal.ofReal_le_ofReal_iff hL).1
     (TauCeti.MeasureTheory.ofReal_integral_le_lintegral_ofReal.trans h)
+
+/-- If `u` is within `ε` of `f` on a measurable set `s`, and `‖f‖ ^ 2` is integrable on `s`,
+then the average of `‖u‖ ^ 2` over `s` is at most twice that of `‖f‖ ^ 2` plus `2 * ε ^ 2`. -/
+theorem setAverage_norm_sq_le_of_norm_sub_le {F : Type*} [NormedAddCommGroup F]
+    {μ : Measure α} {s : Set α} {u f : α → F} {ε : ℝ} (hs : MeasurableSet s)
+    (hf : IntegrableOn (fun z ↦ ‖f z‖ ^ 2) s μ) (huf : ∀ z ∈ s, ‖u z - f z‖ ≤ ε) :
+    ⨍ z in s, ‖u z‖ ^ 2 ∂μ ≤ 2 * ⨍ z in s, ‖f z‖ ^ 2 ∂μ + 2 * ε ^ 2 := by
+  by_cases hμ : μ s = 0 ∨ μ s = ∞
+  · -- Both averages vanish by convention.
+    have h0 : μ.real s = 0 := by rcases hμ with hμ | hμ <;> simp [measureReal_def, hμ]
+    rw [setAverage_eq, setAverage_eq, h0, inv_zero, zero_smul, zero_smul]
+    positivity
+  obtain ⟨h0, htop⟩ := not_or.1 hμ
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.2 htop
+  have hpos : 0 < μ.real s := ENNReal.toReal_pos h0 htop
+  have key := TauCeti.MeasureTheory.integral_sq_le_two_mul_integral_sq_add
+    (u := fun z ↦ ‖f z‖) (g := fun z ↦ ‖u z‖) (W := ε) hf
+    ((ae_restrict_iff' hs).2 (Filter.Eventually.of_forall fun z hz ↦
+      (abs_norm_sub_norm_le (f z) (u z)).trans (norm_sub_rev (u z) (f z) ▸ huf z hz)))
+  rw [measureReal_restrict_apply_univ] at key
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
+  calc (μ.real s)⁻¹ * ∫ z in s, ‖u z‖ ^ 2 ∂μ
+      ≤ (μ.real s)⁻¹ * (2 * ∫ z in s, ‖f z‖ ^ 2 ∂μ + 2 * ε ^ 2 * μ.real s) := by gcongr
+    _ = _ := by field_simp
 
 end MeasureTheory
 
