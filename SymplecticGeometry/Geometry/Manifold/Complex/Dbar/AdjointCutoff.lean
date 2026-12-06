@@ -210,10 +210,7 @@ private theorem exists_inner_eq_inner_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω)
     filter_upwards [hTu', hA, hR, LpSection.coeFn_add A.val R.val] with x h₁ h₂ h₃ h₄
     rw [Submodule.coe_add, h₄, ← (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1)
       x).symm.injective.eq_iff, map_add, h₁, h₂, h₃, map_smul]
-  have hformal := LinearPMap.adjoint_isFormalAdjoint (𝕜 := ℂ)
-    (E := Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
-    (F := ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (T := weakDbar E Ω ψ₁ ψ₂)
+  have hformal := LinearPMap.adjoint_isFormalAdjoint (T := weakDbar E Ω ψ₁ ψ₂)
     (dense_domain_weakDbar hΩ hψ₁ hψ₂) ⟨F, hF⟩ ⟨_, hu'⟩
   -- The three pairings.
   have h₁ : ⟪hW₁m.toLp _,
@@ -272,12 +269,7 @@ theorem mem_domain_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Co
     v ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain :=
   have ⟨W, _, hW⟩ :=
     exists_inner_eq_inner_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ hη hB hC hF hv
-  -- The spaces are given explicitly: otherwise unifying them runs out of heartbeats.
-  LinearPMap.mem_adjoint_domain_of_exists (𝕜 := ℂ)
-    (E := Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
-    (F := ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (T := weakDbar E Ω ψ₁ ψ₂) _
-    ⟨W, hW⟩
+  LinearPMap.mem_adjoint_domain_of_exists _ ⟨W, hW⟩
 
 /-- **The adjoint of the weak `∂̄` on a product with a smooth cut-off.** Under the hypotheses of
 `mem_domain_adjoint_weakDbar_of_ae_eq_smul`, the Hilbert adjoint `T†` of `T = weakDbar E Ω ψ₁ ψ₂`
@@ -307,12 +299,8 @@ theorem adjoint_weakDbar_apply_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Continu
             (fun y ↦ conj (η y)) x), F.val x⟫_ℂ := by
   obtain ⟨W, hWae, hW⟩ :=
     exists_inner_eq_inner_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ hη hB hC hF hv
-  -- The spaces are given explicitly: otherwise unifying them runs out of heartbeats.
-  rw [LinearPMap.adjoint_apply_eq (𝕜 := ℂ)
-    (E := Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
-    (F := ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (T := weakDbar E Ω ψ₁ ψ₂)
-    (dense_domain_weakDbar hΩ hψ₁ hψ₂) ⟨v, hv'⟩ hW]
+  rw [LinearPMap.adjoint_apply_eq (T := weakDbar E Ω ψ₁ ψ₂) (dense_domain_weakDbar hΩ hψ₁ hψ₂)
+    ⟨v, hv'⟩ hW]
   exact hWae
 
 /-- **The pointwise bound of the error term.** Under the hypotheses of
@@ -333,18 +321,16 @@ theorem norm_adjoint_weakDbar_sub_mul_le (hΩ : IsOpen Ω) (hψ₁ : ContinuousO
     (hv : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, v.val x = η x • F.val x)
     (hv' : v ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain) :
     ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁,
-      -- Stated with `≥`, and each value given its type: with the side of the adjoint read
-      -- first, checking the statement runs out of heartbeats.
-      Real.exp (ψ₁ x - ψ₂ x) *
+      ‖(LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨v, hv'⟩ :
+          Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x -
+        η x * (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
+          Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x‖ ≤
+        Real.exp (ψ₁ x - ψ₂ x) *
           ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
             ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
-              (fun y ↦ conj (η y)) x)‖ * ‖F.val x‖ ≥
-        ‖((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨v, hv'⟩ :
-          Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x : ℂ) -
-        η x * ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-          Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x : ℂ)‖ := by
+              (fun y ↦ conj (η y)) x)‖ * ‖F.val x‖ := by
   filter_upwards [adjoint_weakDbar_apply_of_ae_eq_smul hΩ hψ₁ hψ₂ hη hB hC hF hv hv'] with x hx
-  rw [ge_iff_le, hx, sub_sub_cancel_left, norm_neg, norm_mul, Complex.norm_real,
+  rw [hx, sub_sub_cancel_left, norm_neg, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (Real.exp_pos _).le, mul_assoc]
   gcongr
   exact norm_inner_le_norm _ _
