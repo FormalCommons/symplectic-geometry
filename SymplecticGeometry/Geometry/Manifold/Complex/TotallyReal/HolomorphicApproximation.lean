@@ -71,7 +71,7 @@ attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 omit [FiniteDimensional ℂ E] in
 /-- The bound on `∂̄ F₀` given by `ContMDiffOn.exists_almostHolomorphic_extension`, in the form
 that `exists_mdifferentiableOn_lintegral_sub_le` takes: the factor `4` accounts for the `2⁻¹` of
-`dbarFunction_apply`, and `ρ₀` is replaced by a larger `ρ`. -/
+`norm_dbarFunction_apply`, and `ρ₀` is replaced by a larger `ρ`. -/
 private theorem norm_mvfderiv_add_sq_le
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
@@ -83,7 +83,7 @@ private theorem norm_mvfderiv_add_sq_le
     ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x
         (ofComplexManifold E M x v)‖ ^ 2 ≤ 4 * max C 0 * ρ x ^ k * ‖v‖ ^ 2 := by
   have h := hC x hx v
-  rw [dbarFunction_apply, norm_smul, mul_pow, norm_inv, Real.norm_ofNat, hg] at h
+  rw [norm_dbarFunction_apply, mul_pow, hg] at h
   have hk : ρ₀ x ^ k ≤ ρ x ^ k := pow_le_pow_left₀ h0 hle k
   have h' : C * ρ₀ x ^ k ≤ max C 0 * ρ x ^ k :=
     mul_le_mul (le_max_left C 0) hk (pow_nonneg h0 k) (le_max_right _ _)
