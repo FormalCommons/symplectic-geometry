@@ -126,6 +126,12 @@ theorem dbarRoughForm_of_notMem_tsupport (J : SmoothAlmostComplexStructure I M) 
     {x : M} (hx : x ∉ tsupport f) : J.dbarRoughForm f x = 0 :=
   ContinuousAlternatingMap.ext fun v ↦ by simp [J.dbarFunction_of_notMem_tsupport hx]
 
+/-- Where `f` is locally constant, the `1`-form `∂bar_J f` vanishes. -/
+theorem dbarRoughForm_of_eventuallyEq_const (J : SmoothAlmostComplexStructure I M) {f : M → F}
+    {x : M} {c : F} (h : f =ᶠ[nhds x] fun _ ↦ c) : J.dbarRoughForm f x = 0 :=
+  ContinuousAlternatingMap.ext fun v ↦ by
+    simp [J.dbarRoughForm_congr_of_eventuallyEq h, J.dbarFunction_const]
+
 /-- For a smooth `0`-form `α`, the `1`-form `∂bar_J` of the function of `α` is the underlying
 rough form of `∂bar α`. -/
 theorem dbarRoughForm_eq_delBar (α : SmoothForm I M F 0) :
