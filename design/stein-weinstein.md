@@ -20233,7 +20233,108 @@ with the interior of `W`, and `ψ` there.
   200 lines.
 
 27b builds on 27a and row 19, 27c on 27b, 27d on 27c. 27e4 builds on
-27e1, 27e2 and 27e3, 27e5 on 27d and 27e4. Row 27 builds on 27e5.
+27e1, 27e2 and 27e3, 27e5 on 27d and 27e4.
+
+*The open complement (27f, 27g, 27).* Row 27 restricts 27e5 to the
+interior of the domain, carries it to the complement of `Z` by row 26,
+and composes with `s ↦ -log (-s)`, as the proof in the `ERRATA.md`
+entry *Giroux's Section C stops at the compact domain* does.
+
+- 27f, `Geometry/Manifold/Complex/Plurisubharmonic.lean`, next to
+  `IsSteinFunction.comp`, which needs `h` smooth on all of `ℝ` and so
+  does not apply to `s ↦ -log (-s)`:
+
+  ```lean
+  theorem isSteinFunction_neg_log_neg {ψ : M → ℝ}
+      (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) (hneg : ∀ x, ψ x < 0)
+      (hpsh : ∀ x, IsManifoldStrictlyPlurisubharmonicAt E ψ x)
+      (hK : ∀ ε > 0, IsCompact (ψ ⁻¹' Iic (-ε))) :
+      IsSteinFunction E fun x ↦ -Real.log (-ψ x)
+  ```
+
+  Strict plurisubharmonicity is pointwise, by Tau Ceti's
+  `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp` at `ψ x` for
+  `s ↦ -log (-s)`, whose first and second derivatives `-1/s` and
+  `1/s²` are positive on `s < 0`. The sublevel `{-log (-ψ) ≤ a}` is
+  `ψ ⁻¹' Iic (-exp (-a))`, compact by `hK`, which gives properness
+  (`isProperMap_iff_isCompact_preimage`) and the lower bound. In
+  `Geometry/Manifold/MFDeriv/Log.lean`, next to
+  `mvfderiv_neg_log_comp`, from which it follows:
+
+  ```lean
+  theorem criticalPoints_neg_log_comp (hg : MDifferentiable I 𝓘(ℝ) g)
+      (hg₀ : ∀ x, g x ≠ 0) :
+      criticalPoints I (fun y ↦ -Real.log (g y)) = criticalPoints I g
+  ```
+
+  The exhaustion `-log (c - ρ)` that 19e4 puts on the domain `Ω`
+  of 19e7 is the case `ψ = ρ - c` on `Ω`, and may use it. 100 lines.
+- 27g, `Weinstein/Stein/Domain.lean`, after 27e5: the interior of a
+  Weinstein domain with a negative potential of its form. Write `σW°`
+  for the pullback of `σW` to `(𝓡∂ (n + 1)).interior W`, as in row 26.
+
+  ```lean
+  theorem IsWeinsteinDomain.exists_diffeomorph_interior_mpullback_eq
+      (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
+      [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
+      ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+        (_ : IsManifold 𝓘(ℂ, E) ∞ N) (ψ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯)
+        (e : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), 𝓘(ℝ, E)⟯ N),
+        (∀ p, ψ p < 0) ∧ (∀ p, IsManifoldStrictlyPlurisubharmonicAt E ψ p) ∧
+        (∀ ε > 0, IsCompact (ψ ⁻¹' Iic (-ε))) ∧
+        SmoothForm.mpullback e e.contMDiff ω_ψ = σW° ∧
+        (criticalPoints 𝓘(ℝ, E) ψ).Finite ∧
+        ∃ ε > 0, criticalPoints 𝓘(ℝ, E) ψ ⊆ ψ ⁻¹' Iic (-ε)
+  ```
+
+  `N` is the open sublevel `ψ₀.continuous.sublevelOpens 0`
+  (`Topology/Order/Sublevel.lean`) of the manifold of 27e5, with
+  `ψ₀` its function, and `ψ` is `ψ₀` there. `ι` maps the interior of
+  `W` into it, since `ι` is injective and maps `∂W` onto `ψ₀ ⁻¹' {0}`,
+  and onto it, since its range is `ψ₀ ⁻¹' Iic 0`. The form of `ψ` is
+  the pullback of `ω_ψ₀` along the inclusion, by
+  `four_smul_potentialForm` and `mpullback_potentialForm` with Tau Ceti's
+  `isPseudoholomorphic_ofComplexManifold_subtype_val`, so the
+  restriction of `ι` pulls it back to `σW°`. Then
+  `IsSymplecticMap.isLocalDiffeomorphAt` (`σW°` is nondegenerate and
+  the dimensions agree) and Mathlib's
+  `IsLocalDiffeomorph.diffeomorphOfBijective` give `e`. `ψ ⁻¹' Iic (-ε)`
+  is a closed subset of the compact image of `W`, inside `N`. The
+  critical points of `ψ` are those of `ψ₀` in `N` (Tau Ceti's
+  `IsLocalDiffeomorph.criticalPoints_comp` with
+  `isLocalDiffeomorph_subtype_val`), which are finite by
+  27e5, and a finite set of negative values has a negative maximum.
+  250 lines.
+- 27, `Complement/Stein.lean`: with the hypotheses of
+  `exists_isWeinsteinDomain_compl_zeroSet` (row 26) and a complex `F`
+  with `finrank ℝ F = n + 1`, writing `σ°` for the pullback of `σ` to
+  `nonzeroOpens hs`:
+
+  ```lean
+  theorem exists_isSteinFunction_compl_zeroSet … :
+      ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace F N)
+        (_ : IsManifold 𝓘(ℂ, F) ∞ N) (ψ : C^∞⟮𝓘(ℝ, F), N; ℝ⟯)
+        (e : N ≃ₘ⟮𝓘(ℝ, F), I⟯ nonzeroOpens hs),
+        (∀ p, ψ p < 0) ∧ (∀ p, IsManifoldStrictlyPlurisubharmonicAt F ψ p) ∧
+        (∀ ε > 0, IsCompact (ψ ⁻¹' Iic (-ε))) ∧
+        SmoothForm.mpullback e e.contMDiff σ° = ω_ψ ∧
+        (criticalPoints 𝓘(ℝ, F) ψ).Finite ∧
+        (∃ ε > 0, criticalPoints 𝓘(ℝ, F) ψ ⊆ ψ ⁻¹' Iic (-ε)) ∧
+        IsSteinFunction F (fun p ↦ -Real.log (-ψ p)) ∧
+        criticalPoints 𝓘(ℝ, F) (fun p ↦ -Real.log (-ψ p)) =
+          criticalPoints 𝓘(ℝ, F) ψ
+  ```
+
+  `e` is the inverse of the diffeomorphism of 27g followed by the `Ψ`
+  of row 26; the forms match since `Ψ` is symplectic from `σW°` to
+  `σ°` (Tau Ceti's `isSymplecticMap_iff_mpullback_eq`), and the last two
+  conjuncts are 27f. The conjunct with `ε` is how "no critical point
+  near `Z`" is stated: the complement of the compact
+  `e '' (ψ ⁻¹' Iic (-ε))` in `M` is an open set around `Z` that holds
+  none. `ψ` is not proper, so it is stated as a smooth function and
+  not as an `IsSteinFunction`. 200 lines.
+
+27g builds on 27e5; row 27 builds on 26, 27f and 27g.
 
 ## What the part uses
 
@@ -20249,7 +20350,7 @@ with the interior of `W`, and `ψ` there.
   `chartCutoff` and their bounds in `Lefschetz/Perturbation/CriticalPoint/`,
   and `Lefschetz/Perturbation/DisjointBalls.lean`.
 - *Smooth families*: smooth families of forms, fields and functions, in
-  `Homotopy.lean`; *Moser isotopy*, in `Complement/Stein.lean`;
+  `Homotopy.lean`; *Moser isotopy*, in `Stein/FiniteType.lean` (27c);
   *Hamiltonian flows*, in `Complement/Skeleton.lean`.
 - The library: `dC_mapCoeff_ofReal` and
   `del_delBar_mapCoeff_ofReal_ofComplexManifold`
@@ -20490,7 +20591,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27e3 | Moser's argument mapping a compact set onto itself, with primitives vanishing on its frontier | `Moser/Family.lean` | — | 200 |
 | 27e4 | A compact domain of a Stein manifold as a sublevel, with its form | `Stein/Level.lean` | 27e1, 27e2, 27e3 | 400 |
 | 27e5 | The boundary of the Weinstein domain as a regular level | `Stein/Domain.lean` | 27d, 27e4 | 200 |
-| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27e5 | 450 |
+| 27f | The Stein function `-log (-ψ)` of a negative strictly plurisubharmonic function | `Complex/Plurisubharmonic.lean`, `MFDeriv/Log.lean` | — | 100 |
+| 27g | The interior of a Weinstein domain with a negative potential of its form | `Stein/Domain.lean` | 27e5 | 250 |
+| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
 
