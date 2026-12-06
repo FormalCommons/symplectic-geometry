@@ -59,6 +59,9 @@ For `Lᵖ` norms, with `μ` any additive Haar measure on the model:
   `SymplecticGeometry.aestronglyMeasurable_comp_extChartAt_symm_restrict`: what holds almost
   everywhere for the weighted measure holds, read through `φ.symm`, almost everywhere on `K`; in
   particular readings of almost everywhere strongly measurable functions are measurable on `K`.
+  For second countable `M`,
+  `SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict` reads such a property at
+  almost every point of the whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, without `K`.
 * `SymplecticGeometry.exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict`,
   `SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm`: the
   `Lᵖ` norm on `K` of `f ∘ φ.symm` and the weighted `Lᵖ` norm of `f` agree up to constants, the
@@ -469,6 +472,31 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le {p : ℝ≥0∞}
 
 
 end ChartComparison
+
+section ChartAE
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
+
+/-- A property that holds almost everywhere for the weighted measure on an open set `Ω` holds, read
+through the inverse of the preferred chart at `x`, at almost every point of the chart image
+`(extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω` of `Ω`, for any additive Haar measure `μ`
+on the model. -/
+theorem ae_comp_extChartAt_symm_of_ae_weightedRestrict
+    (hΩ : IsOpen Ω) (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) (x : M)
+    (μ : Measure E) [μ.IsAddHaarMeasure] {P : M → Prop}
+    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ, P y) :
+    ∀ᵐ z ∂μ, z ∈ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω →
+      P ((extChartAt I x).symm z) :=
+  (ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1
+    ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm μ hΩ).1
+      ((ae_weightedRestrict_iff hψ).1 hP) x)
+
+end ChartAE
 
 end SymplecticGeometry
 
