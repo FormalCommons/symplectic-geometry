@@ -7,8 +7,10 @@ module
 
 public import TauCeti.Analysis.Sobolev.Mollification.Friedrichs
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Friedrichs' lemma on an open set
@@ -44,9 +46,6 @@ on `D`.
 * `SymplecticGeometry.weak_eq_smul_cutoff_of_weak_eq_on`: a cut-off `χ` that is `1` near `K` and
   supported in `D` turns the weak equation on `D` into one on all of `E`, with coefficients
   `χ aⱼ` and right-hand side `χ f - (χ b) g`.
-* `ContDiffBump.tsupport_normed_convolution_subset_cthickening`: the convolution of a function
-  that vanishes almost everywhere off a compact `K` with a normalized bump of outer radius `r` is
-  supported in the closed `r`-thickening of `K`.
 
 ## References
 
@@ -66,26 +65,6 @@ open scoped Convolution ENNReal NNReal
 variable {E F F' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F'] [NormedSpace ℝ F']
-
-namespace ContDiffBump
-
-/-- If `g` vanishes almost everywhere off a compact set `K`, then the convolution of `g` with the
-normalized bump `ρ` is supported in the closed `ρ.rOut`-thickening of `K`. -/
-theorem tsupport_normed_convolution_subset_cthickening [μ.IsAddHaarMeasure]
-    (ρ : ContDiffBump (0 : E)) {K : Set E} (hK : IsCompact K) {g : E → F}
-    (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) :
-    tsupport (ρ.normed μ ⋆[lsmul ℝ ℝ, μ] g) ⊆ cthickening ρ.rOut K := by
-  have hgi : g =ᵐ[μ] K.indicator g := by
-    filter_upwards [hgK] with y hy
-    by_cases hyK : y ∈ K
-    · simp [hyK]
-    · simp [hyK, hy hyK]
-  rw [convolution_congr _ (EventuallyEq.refl _ (ρ.normed μ)) hgi]
-  refine ρ.tsupport_normed_convolution_subset.trans ?_
-  refine (add_subset_add_left (closure_minimal support_indicator_subset hK.isClosed)).trans ?_
-  rw [hK.closedBall_zero_add ρ.rOut_pos.le]
-
-end ContDiffBump
 
 namespace SymplecticGeometry
 
@@ -158,11 +137,9 @@ theorem weak_eq_smul_cutoff_of_weak_eq_on {D K : Set E} {g : E → F}
     · rw [(hψ'K hyK).fderiv_eq, (haK j hyK).fderiv_eq, (hψ'K hyK).eq_of_nhds,
         (haK j hyK).eq_of_nhds]
     · simp [hy hyK]
-  have hint₁ : Integrable (fun y ↦ ψ' y • f y) μ := by
-    have hc : IsCompact (tsupport ψ') := hψc.mul_left
-    exact ((hfl.integrableOn_compact_subset hψ't hc).continuousOn_smul
-      (hχ.continuous.mul hψ.continuous).continuousOn hc).integrable_of_forall_notMem_eq_zero
-      fun y hy ↦ smul_eq_zero_of_left (image_eq_zero_of_notMem_tsupport hy) _
+  have hint₁ : Integrable (fun y ↦ ψ' y • f y) μ :=
+    hfl.integrable_smul_left_of_hasCompactSupport (hχ.continuous.mul hψ.continuous).continuousOn
+      hψc.mul_left hψ't
   have hint₂ : Integrable (fun y ↦ ψ y • (χ y • b y) (g y)) μ :=
     hbg.integrable_smul_left_of_hasCompactSupport hψ.continuous hψc
   have hR₂ : ∫ y, ψ y • (χ y • b y) (g y) ∂μ = ∫ y, ψ' y • b y (g y) ∂μ := by
@@ -282,7 +259,7 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub [μ.IsAdd
   set u : ι → E → F := fun i ↦ (φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g
   have hsupp : ∀ᶠ i in l, tsupport (u i) ⊆ K' := by
     filter_upwards [hφ.eventually (gt_mem_nhds (half_pos hδ))] with i hi
-    exact ((φ i).tsupport_normed_convolution_subset_cthickening hK hgK).trans
+    exact ((φ i).tsupport_normed_convolution_subset_cthickening hgK).trans
       (cthickening_mono hi.le K)
   have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) :=
     (φ i).contDiff_normed_convolution (hg.locallyIntegrable Fact.out)
