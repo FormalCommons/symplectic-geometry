@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameFormSystem
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.FormSystem
 import SymplecticGeometry.Analysis.Sobolev.Mollification.Local
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ChartRhsNorm
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameL2Norm
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.L2Norm
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Support
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
@@ -31,7 +31,7 @@ smooth `(0,1)`-forms `fₙ` with compact support in `U ∩ Ω` whose classes `F�
 with `Fₙ → F`, `T† Fₙ → T† F` and `S Fₙ → S F`.
 
 The proof works in the chart. The readings `G` of `F` on the coordinate vectors of a complex basis
-`b` of `E` satisfy the first-order system of `Dbar/CoordFrameSystem.lean` on `D`
+`b` of `E` satisfy the first-order system of `Dbar/CoordFrame/System.lean` on `D`
 (`SymplecticGeometry.neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq`), with right side
 `weakDbarChartRhs b p b' ψ₁ (T† F) (S F)`. Friedrichs' lemma on an open set,
 `SymplecticGeometry.exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub`, applied to
@@ -41,7 +41,7 @@ The proof works in the chart. The readings `G` of `F` on the coordinate vectors 
 `fₙ = SymplecticGeometry.coordFrameForm b p gₙ`, whose `T†` and `S` are read off the system by
 `SymplecticGeometry.ae_weakDbarChartRhs_eq_sum_weakDbarChartCoeff_add`. On the compact set
 `K ∪ K'`, convergence in the weighted spaces is equivalent to `L²` convergence of the chart
-readings (`Dbar/CoordFrameL2Norm.lean`, `Dbar/ChartRhsNorm.lean`); the support lemmas of
+readings (`Dbar/CoordFrame/L2Norm.lean`, `Dbar/ChartRhsNorm.lean`); the support lemmas of
 `Dbar/Support.lean` show that `T†` and `S` of all these classes vanish off `φ.symm '' (K ∪ K')`.
 
 ## Main results

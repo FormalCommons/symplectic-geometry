@@ -60,7 +60,7 @@ a square-integrable class, cut off to a compact subset `K` of the chart image of
 square-integrable, with `L²` norm at most a constant times the norm of the class
 (`ComplexL2Form.exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm`). The converse bound
 for forms of type `(0,k)` on a complex manifold is in
-`Geometry/Manifold/Complex/Dbar/CoordFrameL2Norm.lean`.
+`Geometry/Manifold/Complex/Dbar/CoordFrame/L2Norm.lean`.
 
 When the class vanishes almost everywhere off `φ.symm '' K`, its readings vanish almost
 everywhere on the chart image of `Ω` off `K`
