@@ -583,9 +583,9 @@ theorem mpullback_subtypeVal_stableHamiltonianModel_neg_mextDerivₗ (α : Smoot
     rw [mpullback_mpullback_of_comp_eq hΨ contMDiff_snd contMDiff_subtypeVal contMDiff_snd rfl,
       map_neg, map_neg]
   -- The pullback of `eˢ (-α)` is `-(1 + r) α`, since `exp (log (1 + r)) = 1 + r`.
-  set e : C^∞⟮𝓘(ℝ).prod I, ℝ × M; ℝ⟯ :=
-    ⟨fun p ↦ Real.exp p.1, Real.contDiff_exp.contMDiff.comp contMDiff_fst⟩ with he
-  have he_apply : ∀ p, e p = Real.exp p.1 := fun p ↦ by rw [he, ContMDiffMap.coeFn_mk]
+  set e : C^∞⟮𝓘(ℝ).prod I, ℝ × M; ℝ⟯ := ContMDiffMap.expMul ContMDiffMap.fst 1
+  have he_apply : ∀ p, e p = Real.exp p.1 := fun p ↦ by
+    rw [ContMDiffMap.expMul_apply, ContMDiffMap.fst_apply, one_mul]
   have hcomp : e.comp ⟨_, hΨ⟩ =
       (1 + ContMDiffMap.fst : C^∞⟮𝓘(ℝ).prod I, ℝ × M; ℝ⟯).comp
         ⟨Subtype.val, contMDiff_subtypeVal⟩ := by
