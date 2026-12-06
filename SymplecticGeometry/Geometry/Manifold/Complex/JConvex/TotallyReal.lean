@@ -17,6 +17,8 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 import SymplecticGeometry.Geometry.Contact.Pullback
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Algebra.Order.BigOperators.Ring.Finset
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+import TauCeti.LinearAlgebra.TotallyReal.Finrank
 
 /-!
 # Totally real submanifolds and J-convex functions
@@ -127,6 +129,19 @@ between the dimensions:
 In both global proofs the glued function vanishes exactly where the local ones do, by
 `Finset.sum_mul_eq_zero_iff_of_forall_ne_zero`, and it is strictly plurisubharmonic near the
 image by `SymplecticGeometry.setOfPred_isManifoldStrictlyPlurisubharmonicAt_mem_nhdsSet_image`.
+
+For maps that are embeddings only near a compact set:
+
+* `ContMDiffOn.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact`: the compact case
+  for a map `φ` that is only smooth on an open set `U`, injective on a compact `K ⊆ U`, with
+  injective totally real differentials at the points of `K`; then `ρ` vanishes along `φ` near
+  each point of `K`. By `TauCeti.exists_isOpen_isSmoothEmbedding_of_injOn`, of
+  `SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood`, `φ` is a
+  smooth embedding of an open `W ⊇ K`, to which the compact case for embeddings applies.
+* `ContMDiffOn.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isMaximalTotallyReal`:
+  the case of a map from a real vector space of the complex dimension of `M` with maximal totally
+  real tangent images, whose differentials are then injective
+  (`TauCeti.IsMaximalTotallyReal.injective_of_two_mul_finrank_eq`).
 
 ## References
 
@@ -600,5 +615,99 @@ theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isClosed_range
     (h.isSmoothEmbedding.of_le hk) hℓ hclosed h.isTotallyReal_range_mfderiv
 
 end TauCeti.IsTotallyRealEmbedding
+
+/-! ### Squared distance near a map that is an embedding near a compact set -/
+
+namespace ContMDiffOn
+
+open TauCeti TauCeti.SmoothAlmostComplexStructure
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
+
+/-- **A nonnegative function strictly plurisubharmonic near the image of a compact set under a
+totally real map.** Let `φ : P → M` be smooth on an open set `U` of a manifold without boundary,
+from a finite-dimensional model, into a Hausdorff complex manifold, and let `K ⊆ U` be compact,
+with `φ` injective on `K` and, at each point of `K`, with injective differential whose image is
+totally real for the complex structure of `M`. Then there are a nonnegative smooth `ρ : M → ℝ`
+and an open set `V ⊇ φ '' K` such that `ρ` is strictly plurisubharmonic on `V`, vanishes along
+`φ` near each point of `K`, and at each point `φ x` with `x ∈ K` has critical Hessian positive on
+every vector outside the tangent image of `φ` at `x`. -/
+theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact
+    {F H' P : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'} [I'.Boundaryless] [TopologicalSpace P]
+    [T2Space P] [ChartedSpace H' P] [IsManifold I' ∞ P] {φ : P → M} {U : Set P}
+    (hφ : ContMDiffOn I' 𝓘(ℝ, E) ∞ φ U) (hU : IsOpen U) {K : Set P} (hK : IsCompact K)
+    (hKU : K ⊆ U) (hinj : InjOn φ K)
+    (himm : ∀ x ∈ K, Function.Injective (mfderiv I' 𝓘(ℝ, E) φ x))
+    (htr : ∀ x ∈ K, IsTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt (φ x)).toLinearMap
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap)) :
+    ∃ ρ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ ∧ (∀ y, 0 ≤ ρ y) ∧
+      ∃ V : Set M, IsOpen V ∧ φ '' K ⊆ V ∧
+        (∀ y ∈ V, IsManifoldStrictlyPlurisubharmonicAt E ρ y) ∧
+        (∀ x ∈ K, ∀ᶠ x' in 𝓝 x, ρ (φ x') = 0) ∧
+        ∀ x ∈ K, ∀ w ∉ LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap,
+          0 < criticalHessian 𝓘(ℝ, E) ρ (φ x) w w := by
+  -- `φ` is a smooth embedding of an open `W ⊇ K`; work with its restriction `ι` to `W`.
+  obtain ⟨W, hKW, -, hW⟩ := exists_isOpen_isSmoothEmbedding_of_injOn hU hφ hK hKU hinj himm
+  set ι : W → M := fun x ↦ φ x
+  set K' : Set W := Subtype.val ⁻¹' K
+  have hKK' : Subtype.val '' K' = K :=
+    image_preimage_eq_of_subset fun x hx ↦ ⟨⟨x, hKW hx⟩, rfl⟩
+  have hK' : IsCompact K' := Subtype.isCompact_iff.2 (hKK' ▸ hK)
+  have himK' : ι '' K' = φ '' K := by
+    rw [← hKK', image_image]
+  -- The differentials of `ι` are those of `φ`, through the identification of tangent spaces.
+  have hrange (x : W) : LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι x).toLinearMap =
+      LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap := by
+    ext w
+    simp only [LinearMap.mem_range, ContinuousLinearMap.coe_coe]
+    exact exists_congr fun v ↦ by rw [show ι = φ ∘ Subtype.val from rfl,
+      Manifold.mfderiv_comp_subtype_val_apply]
+  obtain ⟨ρ, hρs, hρ0, V, hVo, hKV, hρV, hpsh, hpos⟩ :=
+    hW.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact (n := ⊤) (by simp)
+      hK' fun x hx ↦ by
+        rw [hrange, ← almostComplexStructureAt_toLinearMap]
+        exact htr x hx
+  refine ⟨ρ, hρs, hρ0, V, hVo, himK' ▸ hKV, hpsh, fun x hx ↦ ?_, fun x hx w hw ↦
+    hpos ⟨x, hKW hx⟩ hx w (by rwa [hrange])⟩
+  -- Near `x`, the points `x'` lie in `W` with `φ x' ∈ V`, so `ρ (φ x') = 0`.
+  have hxV : φ x ∈ V := hKV ⟨⟨x, hKW hx⟩, hx, rfl⟩
+  have hcont : ContinuousAt φ x := hφ.continuousOn.continuousAt (hU.mem_nhds (hKU hx))
+  filter_upwards [W.isOpen.mem_nhds (hKW hx), hcont.preimage_mem_nhds (hVo.mem_nhds hxV)]
+    with x' hx'W hx'V
+  exact (hρV _ hx'V).2 (mem_range_self (⟨x', hx'W⟩ : W))
+
+/-- **A nonnegative function strictly plurisubharmonic near the image of a compact set under a
+maximal totally real map.** Let `φ : F → M` be smooth on an open set `U` of a finite-dimensional
+real space whose dimension is the complex dimension of the Hausdorff complex manifold `M`, and
+let `K ⊆ U` be compact, with `φ` injective on `K` and maximal totally real tangent images at the
+points of `K`. Then there are a nonnegative smooth `ρ : M → ℝ` and an open set `V ⊇ φ '' K` such
+that `ρ` is strictly plurisubharmonic on `V`, vanishes along `φ` near each point of `K`, and at
+each point `φ x` with `x ∈ K` has critical Hessian positive on every vector outside the tangent
+image of `φ` at `x`. -/
+theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isMaximalTotallyReal
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hF : finrank ℝ F = finrank ℂ E) {φ : F → M} {U : Set F}
+    (hφ : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ φ U) (hU : IsOpen U) {K : Set F} (hK : IsCompact K)
+    (hKU : K ⊆ U) (hinj : InjOn φ K)
+    (htr : ∀ x ∈ K, IsMaximalTotallyReal
+      ((ofComplexManifold E M).almostComplexStructureAt (φ x)).toLinearMap
+      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap)) :
+    ∃ ρ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ ∧ (∀ y, 0 ≤ ρ y) ∧
+      ∃ V : Set M, IsOpen V ∧ φ '' K ⊆ V ∧
+        (∀ y ∈ V, IsManifoldStrictlyPlurisubharmonicAt E ρ y) ∧
+        (∀ x ∈ K, ∀ᶠ x' in 𝓝 x, ρ (φ x') = 0) ∧
+        ∀ x ∈ K, ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap,
+          0 < criticalHessian 𝓘(ℝ, E) ρ (φ x) w w :=
+  hφ.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact hU hK hKU hinj
+    (fun x hx ↦ IsMaximalTotallyReal.injective_of_two_mul_finrank_eq (htr x hx)
+      (AlmostComplexStructure.injective_domRestrict _ _)
+      -- The tangent spaces of `F` and of `E` are `F` and `E` by definition.
+      (show 2 * finrank ℝ F = finrank ℝ E by rw [hF, finrank_real_of_complex, mul_comm]))
+    fun x hx ↦ (htr x hx).isTotallyReal
+
+end ContMDiffOn
 
 end
