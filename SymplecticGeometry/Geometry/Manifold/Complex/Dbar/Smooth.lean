@@ -85,13 +85,13 @@ theorem hasWeakDbarOneOn_delBar (hΩ : IsOpen Ω) (α : SmoothForm 𝓘(ℝ, E) 
   -- The readings of `α` and of `∂bar α`, evaluated on fixed vectors, are smooth on `D`.
   have ha (u : E) : ContDiffOn ℝ ∞ (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm
       (range 𝓘(ℝ, E)) α.val (F := ℂ) (k := 1) y ![u]) D :=
-    ((ContinuousAlternatingMap.apply ℝ E ℂ ![u]).contDiff.comp_contDiffOn
-      (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm α x)).mono inter_subset_left
+    (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply α x ![u]).mono
+      inter_subset_left
   have hb : ContDiffOn ℝ ∞ (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm
       (range 𝓘(ℝ, E)) ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar α).val
         (F := ℂ) (k := 2) y ![v, w]) D :=
-    ((ContinuousAlternatingMap.apply ℝ E ℂ ![v, w]).contDiff.comp_contDiffOn
-      (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm _ x)).mono inter_subset_left
+    (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply _ x ![v, w]).mono
+      inter_subset_left
   have hda (u u' : E) : ContinuousOn (fun y ↦ conjWirtingerDeriv (fun z ↦
       mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val (F := ℂ) (k := 1) z ![u])
         y u') D :=

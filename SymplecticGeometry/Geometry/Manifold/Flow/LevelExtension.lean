@@ -13,7 +13,7 @@ import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Dynamics.Flow.Invariant
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Stable
-import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
@@ -179,9 +179,7 @@ theorem exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level
       (∀ x, |mvfderiv I g x (v x)| < ε) ∧
       ∀ S : Set M, IsInvariant Φ S → (∀ x ∈ S, G x = 0 → f x = 0) → ∀ x ∈ S, g x = 0 := by
   have hv1 : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)) := hv.of_le (by simp)
-  have hcurve (x : M) : IsMIntegralCurve (fun t ↦ Φ t x) v := by
-    have h := isMIntegralCurve_globalFlow hv1 hcomplete x
-    rwa [← flowOf_eq_globalFlow hv1 hcomplete, hΦ] at h
+  have hcurve := isMIntegralCurve_flow_of_flowOf_eq hv1 hcomplete hΦ
   have huniq (y : M) (hy : y ∈ O) : {t | G (Φ t y) = 0}.Subsingleton :=
     subsingleton_setOf_flow_apply_eq_of_isInvariant hv1 hcomplete hΦ
       (hG.mdifferentiable (by simp)) hOinv hGv hy

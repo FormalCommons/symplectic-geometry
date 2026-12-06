@@ -316,11 +316,7 @@ theorem isSteinFunction_neg_log_neg {ψ : M → ℝ}
   have hsub (a : ℝ) : IsCompact ((fun x ↦ -Real.log (-ψ x)) ⁻¹' Iic a) := by
     refine (hK _ (Real.exp_pos (-a))).of_isClosed_subset
       (isClosed_Iic.preimage hsmooth.continuous) fun x hx ↦ ?_
-    have : Real.exp (-a) ≤ -ψ x := by
-      rw [← Real.exp_log (neg_pos.2 (hneg x))]
-      exact Real.exp_le_exp.2 (by simp only [mem_preimage, mem_Iic] at hx; linarith)
-    simp only [mem_preimage, mem_Iic]
-    linarith
+    simpa using (Real.neg_log_sub_le_iff (c := 0) (hneg x)).1 (by simpa using hx)
   refine ⟨hsmooth, isProperMap_of_isCompact_preimage_Iic hsmooth.continuous hsub, ?_, fun x ↦ ?_⟩
   · -- A continuous function with compact sublevel sets attains its minimum.
     rcases isEmpty_or_nonempty M with _ | ⟨⟨x₀⟩⟩
