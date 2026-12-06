@@ -30,9 +30,10 @@ Both are the cases `N = 1` and `N = 0` of the bound for functions vanishing to a
 
 A consequence for a real function `f ≥ 0` that is `C²` on an open set `s` and vanishes on a
 compact set `P ⊆ s`: its derivative vanishes on `P`, since each point of `P` is a minimum, so
-there are `r > 0` and `C` with `f z ≤ C * ‖z - p‖ ^ 2` whenever `p ∈ P` and `‖z - p‖ < r`
-(`IsCompact.exists_pos_le_mul_norm_sub_sq_of_nonneg`). This is a uniform version, over `p ∈ P`,
-of Tau Ceti's `exists_abs_sub_le_mul_norm_sub_sq` at a critical point.
+there are `r > 0` and `C > 0` with `f z ≤ C * ‖z - p‖ ^ 2` whenever `p ∈ P` and
+`‖z - p‖ < r` (`IsCompact.exists_pos_le_mul_norm_sub_sq_of_nonneg`). This is a uniform
+version, over `p ∈ P`, of Tau Ceti's `ContDiffAt.exists_abs_sub_le_mul_norm_sub_sq`
+at a critical point.
 
 This is the calculus behind the Taylor bounds near a totally real submanifold in the proof of
 Proposition 3.26 of Cieliebak–Eliashberg, where `Z` is the image of the submanifold in a chart.
@@ -86,12 +87,12 @@ theorem IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mu
 
 /-- **A nonnegative `C²` function is quadratically small near a compact set of its zeros,
 uniformly.** Let `f` be `C²` and nonnegative on an open set `s` of a finite-dimensional real
-normed space, and let `P ⊆ s` be a compact set on which `f` vanishes. There are `r > 0` and `C`
-such that `f z ≤ C * ‖z - p‖ ^ 2` for every `p ∈ P` and every `z` with `‖z - p‖ < r`. -/
+normed space, and let `P ⊆ s` be a compact set on which `f` vanishes. There are `r > 0` and
+`C > 0` such that `f z ≤ C * ‖z - p‖ ^ 2` for every `p ∈ P` and every `z` with `‖z - p‖ < r`. -/
 theorem IsCompact.exists_pos_le_mul_norm_sub_sq_of_nonneg
     {f : E → ℝ} {P s : Set E} (hP : IsCompact P) (hs : IsOpen s) (hPs : P ⊆ s)
     (hf : ContDiffOn ℝ 2 f s) (hf0 : ∀ x ∈ s, 0 ≤ f x) (hfP : ∀ p ∈ P, f p = 0) :
-    ∃ r > 0, ∃ C, ∀ p ∈ P, ∀ z, ‖z - p‖ < r → f z ≤ C * ‖z - p‖ ^ 2 := by
+    ∃ r > 0, ∃ C > 0, ∀ p ∈ P, ∀ z, ‖z - p‖ < r → f z ≤ C * ‖z - p‖ ^ 2 := by
   have hf1 : ∀ p ∈ P ∩ s, fderiv ℝ f p = 0 := fun p hp ↦
     IsLocalMin.fderiv_eq_zero <| Filter.mem_of_superset (hs.mem_nhds hp.2) fun y hy ↦ by
       simpa [hfP p hp.1] using hf0 y hy
@@ -99,13 +100,13 @@ theorem IsCompact.exists_pos_le_mul_norm_sub_sq_of_nonneg
     hP.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist subset_rfl hs hPs
       hf (fun p hp ↦ hfP p hp.1) hf1
   obtain ⟨r, hr, hrA⟩ := (hasBasis_nhdsSet_thickening hP).eventually_iff.1 hA
-  refine ⟨r, hr, max A 0, fun p hp z hz ↦ ?_⟩
+  refine ⟨r, hr, max A 1, by positivity, fun p hp z hz ↦ ?_⟩
   have hzP : z ∈ thickening r P :=
     ball_subset_thickening hp r (by rwa [mem_ball, dist_eq_norm])
   calc f z ≤ ‖f z‖ := Real.le_norm_self _
     _ ≤ A * infDist z P ^ 2 := (hrA hzP).1
-    _ ≤ max A 0 * infDist z P ^ 2 := by gcongr; exact le_max_left _ _
-    _ ≤ max A 0 * ‖z - p‖ ^ 2 := by
+    _ ≤ max A 1 * infDist z P ^ 2 := by gcongr; exact le_max_left _ _
+    _ ≤ max A 1 * ‖z - p‖ ^ 2 := by
       gcongr
       · exact infDist_nonneg
       · rw [← dist_eq_norm]; exact infDist_le_dist_of_mem hp
