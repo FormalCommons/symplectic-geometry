@@ -10,10 +10,12 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibniz
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
+import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!
 # Rescaling the primitive of a Liouville field
@@ -31,8 +33,6 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
 
 ## Main declarations
 
-* `TauCeti.SmoothForm.bilinFormAt_mextDerivₗ_funSMulₗ`: the Leibniz rule
-  `d(h α)(v, w) = dh(v) α(w) - dh(w) α(v) + h dα(v, w)` for a smooth one-form `α`.
 * `TauCeti.SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq`: if `dα`
   is nondegenerate at `x`, `ι_X dα = α` at `x`, and neither `h x` nor `h x + dh_x(X)` is zero,
   then `d(h α)` is nondegenerate at `x`.
@@ -65,12 +65,12 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
 The field `X` and the function `h` are bundled smooth objects, so that `h • ι_X σ` is a smooth
 one-form (Tau Ceti's `TauCeti.SmoothForm.funSMulₗ` and `TauCeti.SmoothTwoForm.interiorₗ`), and the
 rescaled form is its exterior derivative `TauCeti.mextDerivₗ`. No Weinstein structure is needed:
-only the Liouville condition enters. Nondegeneracy is proved one point at a time, on the kernel:
-if `ι_X dα = α` at `x` and `ι_v d(h α) = 0`, evaluating on `X` gives `(h + dh(X)) α(v) = 0`, so
-`α(v) = 0`; then `ι_v dα = -(dh(v) / h) α`, so `v` is a multiple of `X` by nondegeneracy of `dα`
-at `x`, and evaluating `dh` on it gives `dh(v) = 0`, hence `v = 0`. For a Liouville field `X`
-of a closed form `σ`, the one-form `α = ι_X σ` has `dα = σ`, which gives the global statement.
-The Leibniz rule is Tau Ceti's `TauCeti.mextDeriv_fun_smul_apply`.
+only the Liouville condition enters. Nondegeneracy is proved one point at a time: at `x`, the
+Leibniz rule `SmoothForm.bilinFormAt_mextDerivₗ_funSMulₗ_apply` writes `d(h α)` as
+`h B + dh ⊗ α - α ⊗ dh` with `B = dα`, and `ι_X dα = α` makes `(h x)⁻¹ X` dual to `α` under
+`h B`, so the library's `LinearMap.BilinForm.IsAlt.nondegenerate_add_linMulLin_sub` applies.
+For a Liouville field `X` of a closed form `σ`, the one-form `α = ι_X σ` has `dα = σ`, which
+gives the global statement.
 
 Along the field rescaled by `exp ∘ f`, the function `f` changes at the rate
 `df(X) / (1 + df(X)) ∈ [0, 1)`, so with `f` proper the field is complete by Tau Ceti's
@@ -97,20 +97,13 @@ open scoped Manifold ContDiff
 namespace TauCeti.SmoothForm
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  {α : SmoothForm I M ℝ 1} {h : C^∞⟮I, M; ℝ⟯} {x : M}
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
 
 /-! ### Rescaling a one-form at a point -/
 
-/-- **The Leibniz rule for `d(h α)` at a point.** For a smooth one-form `α` and a smooth function
-`h`, `d(h α)(v, w) = dh(v) α(w) - dh(w) α(v) + h dα(v, w)`. -/
-theorem bilinFormAt_mextDerivₗ_funSMulₗ (h : C^∞⟮I, M; ℝ⟯) (α : SmoothForm I M ℝ 1) (x : M)
-    (v w : TangentSpace I x) :
-    (mextDerivₗ I 1 (funSMulₗ h α)).bilinFormAt x v w =
-      mvfderiv I h x v * α.val x ![w] - mvfderiv I h x w * α.val x ![v] +
-        h x * (mextDerivₗ I 1 α).bilinFormAt x v w := by
-  rw [← mextDeriv_eq_bilinFormAt, ← mextDeriv_eq_bilinFormAt, coe_funSMulₗ,
-    mextDeriv_fun_smul_apply (h.contMDiff.mdifferentiableAt (by simp)) (α.mdifferentiableAt x)]
+section
+
+variable [IsManifold I 2 M] {α : SmoothForm I M ℝ 1} {h : C^∞⟮I, M; ℝ⟯} {x : M}
 
 /-- **Nondegeneracy of a rescaled one-form at a point.** Let `α` be a smooth one-form whose
 exterior derivative is nondegenerate at `x`, and let `X` be a vector at `x` with `ι_X dα = α`
@@ -120,40 +113,33 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq {X :
     (hX : ∀ w, (mextDerivₗ I 1 α).bilinFormAt x X w = α.val x ![w])
     (hh : h x ≠ 0) (hne : h x + mvfderiv I h x X ≠ 0) :
     ((mextDerivₗ I 1 (funSMulₗ h α)).bilinFormAt x).Nondegenerate := by
-  refine (isAlt_bilinFormAt _ x).isRefl.nondegenerate_iff_separatingLeft.2 fun v hv ↦ ?_
   set B := (mextDerivₗ I 1 α).bilinFormAt x
-  set a := mvfderiv I h x v
-  set b := mvfderiv I h x X
-  have hB : B.IsAlt := isAlt_bilinFormAt _ x
-  -- `d(h α)` at `x`, through the bilinear form `B` of `dα`.
-  have hR (w : TangentSpace I x) :
-      (mextDerivₗ I 1 (funSMulₗ h α)).bilinFormAt x v w =
-        a * B X w - mvfderiv I h x w * B X v + h x * B v w := by
-    rw [bilinFormAt_mextDerivₗ_funSMulₗ, hX, hX]
-  -- Evaluating on `X` gives `(h + dh(X)) α(v) = 0`.
-  have hlam : B X v = 0 := by
-    have h₁ := hR X
-    rw [hv, hB.self_eq_zero X, ← LinearMap.IsAlt.neg hB X v] at h₁
-    exact (mul_eq_zero.1 (by linear_combination h₁)).resolve_left hne
-  -- Then `ι_v dα = -(dh(v) / h) α`, so `v + (dh(v) / h) X` is in the kernel of `dα`.
-  have hker : v + (a / h x) • X = 0 := by
-    refine hnd.1 _ fun w ↦ ?_
-    have hw := hR w
-    rw [hv, hlam] at hw
-    rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-    field_simp
-    linear_combination -hw
-  -- Evaluating `dh` on `v = -(dh(v) / h) X` gives `dh(v) (h + dh(X)) = 0`, so `dh(v) = 0`.
-  have hv' : v = -(a / h x) • X := by rw [neg_smul, eq_neg_iff_add_eq_zero, hker]
-  have ha : a = 0 := by
-    have h₂ : a = -(a / h x) * b := by
-      conv_lhs => rw [show a = mvfderiv I h x v from rfl, hv']
-      rw [map_smul, smul_eq_mul]
-    have h₃ : a * (h x + b) = 0 := by
-      field_simp at h₂
-      linear_combination h₂
-    exact (mul_eq_zero.1 h₃).resolve_right hne
-  rw [hv', ha, zero_div, neg_zero, zero_smul]
+  set a : TangentSpace I x →ₗ[ℝ] ℝ := (mvfderiv I h x).toLinearMap
+  set b : TangentSpace I x →ₗ[ℝ] ℝ := (degreeOneEquiv α x).toLinearMap
+  have hB : (h x • B).IsAlt := fun v ↦ by
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, (isAlt_bilinFormAt _ x).self_eq_zero,
+      smul_zero]
+  -- `(h x)⁻¹ X` is dual to `α` under `h x • B`.
+  have hw (v : TangentSpace I x) : (h x • B) ((h x)⁻¹ • X) v = b v := by
+    rw [map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply, hX,
+      smul_smul, inv_mul_cancel₀ hh, one_smul]
+    simp [b]
+  have haw : 1 + a ((h x)⁻¹ • X) ≠ 0 := by
+    rw [map_smul, smul_eq_mul, inv_mul_eq_div, one_add_div hh]
+    exact div_ne_zero (by simpa [a] using hne) hh
+  convert hB.nondegenerate_add_linMulLin_sub
+    ((TauCeti.BilinForm.nondegenerate_smul_iff (IsRegular.of_ne_zero hh)).2 hnd) hw haw using 1
+  refine LinearMap.ext₂ fun v w ↦ ?_
+  simp only [bilinFormAt_mextDerivₗ_funSMulₗ_apply, LinearMap.sub_apply, LinearMap.add_apply,
+    LinearMap.smul_apply, LinearMap.BilinForm.linMulLin_apply, smul_eq_mul, a, b,
+    ContinuousLinearMap.coe_coe, degreeOneEquiv_apply_apply_vec]
+  ring
+
+end
+
+section
+
+variable [IsManifold I ∞ M] {α : SmoothForm I M ℝ 1} {h : C^∞⟮I, M; ℝ⟯} {x : M}
 
 /-- **Nondegeneracy of a rescaled one-form at a point, through its Liouville field.** On a
 finite-dimensional manifold, if `dα` is nondegenerate at `x`, `h x ≠ 0` and
@@ -166,6 +152,8 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ [FiniteDimensional ℝ
   nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq hnd (fun w ↦ by
     rw [bilinFormAt_apply, eval₂_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)])
     hh hne
+
+end
 
 end TauCeti.SmoothForm
 
@@ -212,7 +200,8 @@ theorem rescaledForm_apply (σ : SmoothTwoForm I M) (X : Cₛ^∞⟮I; E, Tangen
       mvfderiv I h x v * σ.val x ![X x, w] - mvfderiv I h x w * σ.val x ![X x, v] +
         h x * mextDeriv (RoughForm.interior X σ.val) x ![v, w] := by
   rw [← SmoothBundleForm.eval₂_apply, ← SmoothForm.bilinFormAt_apply, rescaledForm_def,
-    SmoothForm.bilinFormAt_mextDerivₗ_funSMulₗ, ← SmoothForm.mextDeriv_eq_bilinFormAt,
+    SmoothForm.bilinFormAt_mextDerivₗ_funSMulₗ_apply,
+    ← SmoothForm.mextDeriv_eq_bilinFormAt,
     SmoothTwoForm.coe_interiorₗ, RoughForm.interior_apply, RoughForm.interior_apply]
 
 /-- **The rescaled form of a Liouville field.** If `X` is a Liouville field of a closed form `σ`
