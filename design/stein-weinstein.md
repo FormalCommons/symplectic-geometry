@@ -20257,7 +20257,7 @@ entry *Giroux's Section C stops at the compact domain* does.
   `s ↦ -log (-s)`, whose first and second derivatives `-1/s` and
   `1/s²` are positive on `s < 0`. The sublevel `{-log (-ψ) ≤ a}` is
   `ψ ⁻¹' Iic (-exp (-a))`, compact by `hK`, which gives properness
-  (`isProperMap_iff_isCompact_preimage`) and the lower bound. In
+  (`isProperMap_of_isCompact_preimage_Iic`) and the lower bound. In
   `Geometry/Manifold/MFDeriv/Log.lean`, next to
   `mvfderiv_neg_log_comp`, from which it follows:
 
