@@ -121,13 +121,13 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   have hfΩ := hfU.trans inter_subset_right
   have hKμ := (weightedRestrict_lt_top_of_isCompact hΩ hψ.continuousOn hfc hfΩ
     (μ := riemannianVolume 𝓘(ℝ, E) M)).ne
-  let F : ComplexL2Form.ofType J 0 1 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) :=
+  let F : ComplexL2Form.ofType J 0 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) :=
     ⟨ComplexL2Form.ofSmoothForm _ hfc hKμ fun _ ↦ image_eq_zero_of_notMem_tsupport,
       ComplexL2Form.ofSmoothForm_mem_ofType (p := 0) (q := 1) _ _ _ hfJ⟩
-  have hF : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+  have hF : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
       F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x) :=
     ComplexL2Form.coeFn_ofSmoothForm hfc hKμ _
-  have hFs : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+  have hFs : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
       (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x) = f.val x :=
     ComplexL2Form.coeFn_symm_ofSmoothForm hfc hKμ _
   have h1 := neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq b p b' hΩ hψ.continuousOn
@@ -137,7 +137,7 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   have hψm : AEMeasurable ψ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ.continuousOn.aemeasurable hΩ.measurableSet
   have hchart {P : M → Prop}
-      (h : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ, P x) :
+      (h : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, P x) :
       ∀ᵐ y ∂b'.addHaar, y ∈ S' → P (φ.symm y) :=
     (ae_restrict_iff' hS'm).1
       ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm (I := 𝓘(ℝ, E))

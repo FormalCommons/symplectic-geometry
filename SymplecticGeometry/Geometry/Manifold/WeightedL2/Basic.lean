@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 
 For a locally finite measure `μ` on a finite-dimensional manifold, an open set `Ω` and a weight
 `ψ` continuous on `Ω`, smooth functions with compact support in `Ω` are dense in the `Lᵖ` spaces,
-`1 ≤ p < ∞`, of the weighted measure `SymplecticGeometry.weightedRestrict μ Ω ψ` of
+`1 ≤ p < ∞`, of the weighted measure `μ.weightedRestrict Ω ψ` of
 `MeasureTheory/Measure/WeightedRestrict.lean`.
 
 The comparison of the weighted measure of a Riemannian volume with Haar measure in the charts is
@@ -52,11 +52,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- On a finite-dimensional Hausdorff second-countable manifold with a locally finite measure `μ`,
 for `Ω` open, `ψ` continuous on `Ω` and `1 ≤ p < ∞`, the classes of smooth functions with compact
-support inside `Ω` are dense in the weighted space `Lp F p (weightedRestrict μ Ω ψ)`. -/
+support inside `Ω` are dense in the weighted space `Lp F p (μ.weightedRestrict Ω ψ)`. -/
 theorem dense_hasCompactSupport_contMDiff_weightedRestrict [IsLocallyFiniteMeasure μ]
     (hp : p ≠ ⊤) [Fact (1 ≤ p)] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) :
-    Dense {u : Lp F p (weightedRestrict μ Ω ψ) | ∃ g : M → F,
-      u =ᵐ[weightedRestrict μ Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
+    Dense {u : Lp F p (μ.weightedRestrict Ω ψ) | ∃ g : M → F,
+      u =ᵐ[μ.weightedRestrict Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
         ContMDiff I 𝓘(ℝ, F) ∞ g} :=
   Lp.dense_hasCompactSupport_contMDiff_tsupport_subset I hp hΩ
     (ae_weightedRestrict_mem hΩ.measurableSet)

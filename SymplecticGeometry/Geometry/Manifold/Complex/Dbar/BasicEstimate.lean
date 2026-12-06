@@ -407,8 +407,8 @@ theorem exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {
       f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1 →
       tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ L ∩ Ω →
       ∀ F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω (t • ρ + χ - σ)),
-      (∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω (t • ρ + χ - σ),
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - σ)),
+      (∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - σ),
         F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) →
       ∀ (hT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ)
           (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ))).domain)

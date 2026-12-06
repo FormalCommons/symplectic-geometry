@@ -15,7 +15,8 @@ import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 # Weighted measures on a set
 
 For a measure `μ`, a set `Ω` and a weight `ψ : M → ℝ`, the weighted measure
-`SymplecticGeometry.weightedRestrict μ Ω ψ` is `μ` restricted to `Ω`, with density `exp (-ψ)`.
+`μ.weightedRestrict Ω ψ` (`MeasureTheory.Measure.weightedRestrict`) is `μ` restricted to `Ω`,
+with density `exp (-ψ)`.
 Its `Lᵖ` spaces are the weighted `Lᵖ` spaces of Hörmander's `L²` theory.
 
 The density of smooth compactly supported functions in these spaces, on a manifold, is in
@@ -23,25 +24,25 @@ The density of smooth compactly supported functions in these spaces, on a manifo
 
 ## Main definitions
 
-* `SymplecticGeometry.weightedRestrict μ Ω ψ`: the measure `exp (-ψ) • μ` restricted to `Ω`.
+* `MeasureTheory.Measure.weightedRestrict μ Ω ψ`: the measure `exp (-ψ) • μ` restricted to `Ω`.
 
 ## Main results
 
-* `SymplecticGeometry.ae_weightedRestrict_iff`: almost everywhere for the weighted measure is
+* `MeasureTheory.ae_weightedRestrict_iff`: almost everywhere for the weighted measure is
   almost everywhere on `Ω` for `μ`.
-* `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
-  integrals over `Ω` against `exp (-ψ) • μ`; `SymplecticGeometry.integrable_weightedRestrict_iff`
-  is the same for integrability and `SymplecticGeometry.lintegral_weightedRestrict` for lower
+* `MeasureTheory.integral_weightedRestrict`: integrals for the weighted measure are
+  integrals over `Ω` against `exp (-ψ) • μ`; `MeasureTheory.integrable_weightedRestrict_iff`
+  is the same for integrability and `MeasureTheory.lintegral_weightedRestrict` for lower
   Lebesgue integrals, also as integrals for `μ` of an indicator
-  (`SymplecticGeometry.lintegral_weightedRestrict_eq_lintegral_indicator`).
-* `SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
+  (`MeasureTheory.lintegral_weightedRestrict_eq_lintegral_indicator`).
+* `MeasureTheory.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
   `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
   `s` for the weight `ψ'`.
-* `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
-  `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of an open
+* `MeasureTheory.weightedRestrict_lt_top_of_isCompact`,
+  `MeasureTheory.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of an open
   set `Ω` have finite weighted measure, so continuous functions with compact support in `Ω` are
   in `Lᵖ`.
-* `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
+* `MeasureTheory.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
   `μ Ω` is finite and the weight is bounded below on `Ω`, by Tau Ceti's
   `MeasureTheory.isFiniteMeasure_withDensity_ofReal_exp`.
 
@@ -58,10 +59,12 @@ noncomputable section
 open MeasureTheory Set
 open scoped ENNReal
 
-namespace SymplecticGeometry
+namespace MeasureTheory
 
 variable {M : Type*} [MeasurableSpace M] {μ : Measure M} {Ω s : Set M}
   {ψ : M → ℝ}
+
+namespace Measure
 
 /-- The measure `μ` restricted to `Ω`, with density `exp (-ψ)`: the measure of the weighted `L²`
 spaces on `Ω` with weight `ψ`. -/
@@ -69,47 +72,49 @@ def weightedRestrict (μ : Measure M) (Ω : Set M) (ψ : M → ℝ) : Measure M 
   (μ.restrict Ω).withDensity fun x ↦ ENNReal.ofReal (Real.exp (-ψ x))
 
 theorem weightedRestrict_def (μ : Measure M) (Ω : Set M) (ψ : M → ℝ) :
-    weightedRestrict μ Ω ψ =
+    μ.weightedRestrict Ω ψ =
       (μ.restrict Ω).withDensity fun x ↦ ENNReal.ofReal (Real.exp (-ψ x)) :=
   (rfl)
 
+end Measure
+
 /-- The weighted measure of a measurable set `s` is the integral of `exp (-ψ)` over `s ∩ Ω`. -/
 theorem weightedRestrict_apply (hs : MeasurableSet s) :
-    weightedRestrict μ Ω ψ s = ∫⁻ x in s ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
-  rw [weightedRestrict_def, withDensity_apply _ hs, Measure.restrict_restrict hs]
+    μ.weightedRestrict Ω ψ s = ∫⁻ x in s ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
+  rw [Measure.weightedRestrict_def, withDensity_apply _ hs, Measure.restrict_restrict hs]
 
 /-- For `Ω` measurable and `ψ` almost everywhere measurable on `Ω`, a set is null for the weighted
 measure exactly when its part in `Ω` is null for `μ`. -/
 theorem weightedRestrict_apply_eq_zero_iff (hΩ : MeasurableSet Ω)
     (hψ : AEMeasurable ψ (μ.restrict Ω)) :
-    weightedRestrict μ Ω ψ s = 0 ↔ μ (s ∩ Ω) = 0 := by
-  rw [weightedRestrict_def, withDensity_apply_eq_zero' (by fun_prop)]
+    μ.weightedRestrict Ω ψ s = 0 ↔ μ (s ∩ Ω) = 0 := by
+  rw [Measure.weightedRestrict_def, withDensity_apply_eq_zero' (by fun_prop)]
   simp [Real.exp_pos, Measure.restrict_apply' hΩ]
 
 /-- For `ψ` almost everywhere measurable on `Ω`, a property holds almost everywhere for the
 weighted measure exactly when it holds at almost every point of `Ω` for `μ`. -/
 theorem ae_weightedRestrict_iff (hψ : AEMeasurable ψ (μ.restrict Ω)) {P : M → Prop} :
-    (∀ᵐ x ∂weightedRestrict μ Ω ψ, P x) ↔ ∀ᵐ x ∂μ.restrict Ω, P x := by
-  rw [weightedRestrict_def, ae_withDensity_iff' (by fun_prop)]
+    (∀ᵐ x ∂μ.weightedRestrict Ω ψ, P x) ↔ ∀ᵐ x ∂μ.restrict Ω, P x := by
+  rw [Measure.weightedRestrict_def, ae_withDensity_iff' (by fun_prop)]
   simp [Real.exp_pos]
 
 /-- The weighted measure is absolutely continuous with respect to `μ` restricted to `Ω`. -/
-theorem weightedRestrict_absolutelyContinuous : weightedRestrict μ Ω ψ ≪ μ.restrict Ω := by
-  rw [weightedRestrict_def]
+theorem weightedRestrict_absolutelyContinuous : μ.weightedRestrict Ω ψ ≪ μ.restrict Ω := by
+  rw [Measure.weightedRestrict_def]
   exact withDensity_absolutelyContinuous _ _
 
 /-- For `Ω` measurable, almost every point for the weighted measure lies in `Ω`: the analogue of
 `MeasureTheory.ae_restrict_mem`. -/
 theorem ae_weightedRestrict_mem (hΩ : MeasurableSet Ω) :
-    ∀ᵐ x ∂weightedRestrict μ Ω ψ, x ∈ Ω :=
+    ∀ᵐ x ∂μ.weightedRestrict Ω ψ, x ∈ Ω :=
   weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ)
 
 /-- For `ψ` almost everywhere measurable on `Ω`, the integral of `F` for the weighted measure is
 the integral of `exp (-ψ) • F` over `Ω`. -/
 theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (hψ : AEMeasurable ψ (μ.restrict Ω)) (F : M → G) :
-    ∫ x, F x ∂weightedRestrict μ Ω ψ = ∫ x in Ω, Real.exp (-ψ x) • F x ∂μ := by
-  rw [weightedRestrict_def]
+    ∫ x, F x ∂μ.weightedRestrict Ω ψ = ∫ x in Ω, Real.exp (-ψ x) • F x ∂μ := by
+  rw [Measure.weightedRestrict_def]
   exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
     (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
 
@@ -117,9 +122,9 @@ theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpac
 weighted measure is the integral of `exp (-ψ) * f` over `Ω`. The function `f` need not be
 measurable. -/
 theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f : M → ℝ≥0∞) :
-    ∫⁻ x, f x ∂weightedRestrict μ Ω ψ =
+    ∫⁻ x, f x ∂μ.weightedRestrict Ω ψ =
       ∫⁻ x in Ω, ENNReal.ofReal (Real.exp (-ψ x)) * f x ∂μ := by
-  rw [weightedRestrict_def]
+  rw [Measure.weightedRestrict_def]
   exact lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ (by fun_prop)
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f
 
@@ -128,7 +133,7 @@ theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f :
 `Ω`. The function `f` need not be measurable. -/
 theorem lintegral_weightedRestrict_eq_lintegral_indicator (hΩ : MeasurableSet Ω)
     (hψ : AEMeasurable ψ (μ.restrict Ω)) (f : M → ℝ≥0∞) :
-    ∫⁻ x, f x ∂weightedRestrict μ Ω ψ =
+    ∫⁻ x, f x ∂μ.weightedRestrict Ω ψ =
       ∫⁻ x, Ω.indicator (fun x ↦ ENNReal.ofReal (Real.exp (-ψ x)) * f x) x ∂μ := by
   rw [lintegral_weightedRestrict hψ, lintegral_indicator hΩ]
 
@@ -136,9 +141,9 @@ theorem lintegral_weightedRestrict_eq_lintegral_indicator (hΩ : MeasurableSet �
 measure exactly when `exp (-ψ) • g` is integrable over `Ω`. -/
 theorem integrable_weightedRestrict_iff {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (hψ : AEMeasurable ψ (μ.restrict Ω)) {g : M → G} :
-    Integrable g (weightedRestrict μ Ω ψ) ↔
+    Integrable g (μ.weightedRestrict Ω ψ) ↔
       Integrable (fun x ↦ Real.exp (-ψ x) • g x) (μ.restrict Ω) := by
-  rw [weightedRestrict_def]
+  rw [Measure.weightedRestrict_def]
   exact TauCeti.MeasureTheory.integrable_withDensity_ofReal_iff (by fun_prop)
     (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
 
@@ -149,10 +154,10 @@ then `s` is square integrable for the weight `ψ'`. -/
 theorem memLp_two_weightedRestrict_of_norm_le_mul {F G : Type*} [NormedAddCommGroup F]
     [NormedAddCommGroup G] {ψ' : M → ℝ} (hψ : AEMeasurable ψ (μ.restrict Ω))
     (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {s : M → F} {t : M → G} {a : M → ℝ} {C : ℝ}
-    (hs : AEStronglyMeasurable s (μ.restrict Ω)) (ht : MemLp t 2 (weightedRestrict μ Ω ψ))
+    (hs : AEStronglyMeasurable s (μ.restrict Ω)) (ht : MemLp t 2 (μ.weightedRestrict Ω ψ))
     (hst : ∀ᵐ x ∂μ.restrict Ω, ‖s x‖ ≤ a x * ‖t x‖)
     (ha : ∀ᵐ x ∂μ.restrict Ω, a x ^ 2 * Real.exp (-ψ' x) ≤ C * Real.exp (-ψ x)) :
-    MemLp s 2 (weightedRestrict μ Ω ψ') := by
+    MemLp s 2 (μ.weightedRestrict Ω ψ') := by
   have ht2 := (integrable_weightedRestrict_iff hψ).1
     ((memLp_two_iff_integrable_sq_norm ht.aestronglyMeasurable).1 ht)
   rw [memLp_two_iff_integrable_sq_norm (hs.mono_ac weightedRestrict_absolutelyContinuous),
@@ -169,17 +174,17 @@ theorem memLp_two_weightedRestrict_of_norm_le_mul {F G : Type*} [NormedAddCommGr
 /-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
 is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
 theorem isFiniteMeasure_weightedRestrict (hΩ : MeasurableSet Ω) (hμΩ : μ Ω ≠ (∞ : ℝ≥0∞))
-    (hψ : BddBelow (ψ '' Ω)) : IsFiniteMeasure (weightedRestrict μ Ω ψ) := by
+    (hψ : BddBelow (ψ '' Ω)) : IsFiniteMeasure (μ.weightedRestrict Ω ψ) := by
   have : Fact (μ Ω < (∞ : ℝ≥0∞)) := ⟨hμΩ.lt_top⟩
   obtain ⟨C, hC⟩ := hψ
-  rw [weightedRestrict_def]
+  rw [Measure.weightedRestrict_def]
   exact isFiniteMeasure_withDensity_ofReal_exp (M := -C)
     ((ae_restrict_mem hΩ).mono fun x hx ↦ neg_le_neg (hC (mem_image_of_mem ψ hx)))
 
 /-- For `ψ` almost everywhere measurable on `Ω`, `μ` restricted to `Ω` is absolutely continuous
 with respect to the weighted measure: both have the same null sets. -/
 theorem absolutelyContinuous_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) :
-    μ.restrict Ω ≪ weightedRestrict μ Ω ψ :=
+    μ.restrict Ω ≪ μ.weightedRestrict Ω ψ :=
   Measure.ae_le_iff_absolutelyContinuous.1 fun _ hs ↦ (ae_weightedRestrict_iff hψ).1 hs
 
 /-- **Change of weight by a factor.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω` and
@@ -187,8 +192,8 @@ theorem absolutelyContinuous_weightedRestrict (hψ : AEMeasurable ψ (μ.restric
 integrable for the weight `ψ'`. -/
 theorem memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul {ψ' : M → ℝ}
     (hψ : AEMeasurable ψ (μ.restrict Ω)) (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {f : M → ℝ}
-    (hf : MemLp f 2 (weightedRestrict μ Ω ψ)) {c : ℝ} (hc : 0 ≤ c) :
-    MemLp (fun x ↦ √(c * Real.exp (ψ' x - ψ x)) * f x) 2 (weightedRestrict μ Ω ψ') := by
+    (hf : MemLp f 2 (μ.weightedRestrict Ω ψ)) {c : ℝ} (hc : 0 ≤ c) :
+    MemLp (fun x ↦ √(c * Real.exp (ψ' x - ψ x)) * f x) 2 (μ.weightedRestrict Ω ψ') := by
   refine memLp_two_weightedRestrict_of_norm_le_mul (a := fun x ↦ √(c * Real.exp (ψ' x - ψ x)))
     (C := c) hψ hψ' ?_ hf (ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
   · exact ((hψ'.sub hψ).exp.const_mul c).sqrt.aestronglyMeasurable.mul
@@ -204,7 +209,7 @@ variable [TopologicalSpace M]
 subset of `Ω`. -/
 theorem weightedRestrict_pos_of_isOpen [μ.IsOpenPosMeasure] (hΩ : MeasurableSet Ω)
     (hψ : AEMeasurable ψ (μ.restrict Ω)) {U : Set M} (hU : IsOpen U) (hne : U.Nonempty)
-    (hUΩ : U ⊆ Ω) : 0 < weightedRestrict μ Ω ψ U := by
+    (hUΩ : U ⊆ Ω) : 0 < μ.weightedRestrict Ω ψ U := by
   rw [pos_iff_ne_zero, Ne, weightedRestrict_apply_eq_zero_iff hΩ hψ, inter_eq_left.2 hUΩ]
   exact hU.measure_ne_zero μ hne
 
@@ -214,14 +219,14 @@ variable [OpensMeasurableSpace M]
 `exp (-ψ)` is bounded on a neighbourhood of finite measure of it. -/
 theorem weightedRestrict_lt_top_of_isCompact [IsLocallyFiniteMeasure μ] (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) {K : Set M} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
-    weightedRestrict μ Ω ψ K < (∞ : ℝ≥0∞) := by
+    μ.weightedRestrict Ω ψ K < (∞ : ℝ≥0∞) := by
   obtain ⟨C, hC⟩ := hK.bddAbove_image (hψ.neg.mono hKΩ)
   obtain ⟨U, hKU, hU, hμU⟩ := hK.exists_open_superset_measure_lt_top μ
   set W := U ∩ (Ω ∩ (fun x ↦ -ψ x) ⁻¹' Iio (C + 1))
   have hW : IsOpen W := hU.inter (hψ.neg.isOpen_inter_preimage hΩ isOpen_Iio)
   have hKW : K ⊆ W := fun x hx ↦
     ⟨hKU hx, hKΩ hx, (hC (mem_image_of_mem _ hx)).trans_lt (lt_add_one C)⟩
-  calc weightedRestrict μ Ω ψ K ≤ weightedRestrict μ Ω ψ W := measure_mono hKW
+  calc μ.weightedRestrict Ω ψ K ≤ μ.weightedRestrict Ω ψ W := measure_mono hKW
     _ = ∫⁻ x in W ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ :=
       weightedRestrict_apply hW.measurableSet
     _ ≤ ∫⁻ _ in W ∩ Ω, ENNReal.ofReal (Real.exp (C + 1)) ∂μ :=
@@ -237,10 +242,10 @@ apply, since the weighted measure need not be finite on compact sets that leave 
 theorem memLp_weightedRestrict_of_hasCompactSupport [IsLocallyFiniteMeasure μ] {G : Type*}
     [NormedAddCommGroup G] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) {g : M → G}
     (hg : Continuous g) (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) {p : ℝ≥0∞} :
-    MemLp g p (weightedRestrict μ Ω ψ) :=
+    MemLp g p (μ.weightedRestrict Ω ψ) :=
   hg.memLp_of_hasCompactSupport_of_measure_tsupport_ne_top hgc
     (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne
 
-end SymplecticGeometry
+end MeasureTheory
 
 end

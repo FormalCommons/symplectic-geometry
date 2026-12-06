@@ -62,7 +62,7 @@ is almost everywhere strongly measurable for the Haar measure of `b'`. -/
 theorem aestronglyMeasurable_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
-    {u : M → ℂ} (hu : AEStronglyMeasurable u (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
+    {u : M → ℂ} (hu : AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
     (h : RoughForm 𝓘(ℝ, E) M ℂ 2) :
     AEStronglyMeasurable (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1)
       b'.addHaar := by
@@ -88,7 +88,7 @@ theorem exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (hΩ : IsOp
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2),
       eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar ≤
-        C * eLpNorm u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) := by
+        C * eLpNorm u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (V := ℂ)
     (W := ℂ) 2 hΩ hψ p b'.addHaar hK hKD
   obtain ⟨m, B, -, hmB⟩ :=
@@ -97,7 +97,7 @@ theorem exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (hΩ : IsOp
   refine ⟨ENNReal.ofReal B * C + 1,
     ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, ENNReal.one_ne_top⟩,
     fun u h ↦ ?_⟩
-  by_cases hu : AEStronglyMeasurable u (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)
+  by_cases hu : AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)
   swap
   · rw [eLpNorm_of_not_aestronglyMeasurable hu, ENNReal.mul_top (by simp)]
     exact le_top
@@ -115,10 +115,10 @@ theorem exists_eLpNorm_le_mul_eLpNorm_indicator_fst_weakDbarChartRhs (hΩ : IsOp
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2),
-      AEStronglyMeasurable u (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ,
+      AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) →
+      (∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
         y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u y = 0) →
-      eLpNorm u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) ≤
+      eLpNorm u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) ≤
         C * eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le (V := ℂ)
     (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
@@ -135,7 +135,7 @@ the Haar measure of `b'`. -/
 theorem memLp_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
     (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
-    {u : M → ℂ} (hu : MemLp u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
+    {u : M → ℂ} (hu : MemLp u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
     (h : RoughForm 𝓘(ℝ, E) M ℂ 2) :
     MemLp (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ :=
