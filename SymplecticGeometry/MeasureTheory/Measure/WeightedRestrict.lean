@@ -79,6 +79,7 @@ theorem weightedRestrict_def (μ : Measure M) (Ω : Set M) (ψ : M → ℝ) :
 end Measure
 
 /-- The weighted measure of a measurable set `s` is the integral of `exp (-ψ)` over `s ∩ Ω`. -/
+@[simp]
 theorem weightedRestrict_apply (hs : MeasurableSet s) :
     μ.weightedRestrict Ω ψ s = ∫⁻ x in s ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
   rw [Measure.weightedRestrict_def, withDensity_apply _ hs, Measure.restrict_restrict hs]
@@ -184,8 +185,9 @@ theorem isFiniteMeasure_weightedRestrict (hΩ : MeasurableSet Ω) (hμΩ : μ Ω
 /-- For `ψ` almost everywhere measurable on `Ω`, `μ` restricted to `Ω` is absolutely continuous
 with respect to the weighted measure: both have the same null sets. -/
 theorem absolutelyContinuous_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) :
-    μ.restrict Ω ≪ μ.weightedRestrict Ω ψ :=
-  Measure.ae_le_iff_absolutelyContinuous.1 fun _ hs ↦ (ae_weightedRestrict_iff hψ).1 hs
+    μ.restrict Ω ≪ μ.weightedRestrict Ω ψ := by
+  rw [Measure.weightedRestrict_def]
+  exact absolutelyContinuous_withDensity_ofReal (by fun_prop) (ae_of_all _ fun _ ↦ Real.exp_pos _)
 
 /-- **Change of weight by a factor.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω` and
 `0 ≤ c`. If `f` is square integrable for the weight `ψ`, then `√(c exp (ψ' - ψ)) f` is square
