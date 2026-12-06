@@ -56,8 +56,8 @@ applies to `SymplecticGeometry.IsWeinsteinStructure.flow` after a rewrite with
 `SymplecticGeometry.IsWeinsteinStructure.flow_def`. The scaling of `ι_X ω` is the case of a
 constant time of `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`: a
 time change `z ↦ φ_{τ z} z` pulls `ι_X ω` back to `e^τ ι_X ω` at each point where `τ` is
-differentiable, by Tau Ceti's
-`TauCeti.mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq`. With them,
+differentiable, by `TauCeti.mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq`
+(`Liouville/TimeChange.lean`). With them,
 `Flow.mpullback_eq_zero_of_mpullback_eq_exp_smul` shows that a map into the stable set along
 which the derivative of the flow, read in the chart at `p`, stays bounded for all large times
 pulls both forms back to zero. A map `γ` into the stable set of `p`, differentiable at `y`, has
