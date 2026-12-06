@@ -13,8 +13,11 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 For a smooth almost complex structure `j` on `M` and a function `f : M → F` into a complex normed
 space, Tau Ceti's operators `j.delFunction f x` and `j.dbarFunction f x` are the `(1,0)`- and
-`(0,1)`-parts of the differential `mvfderiv I f x`. Since the differential at `x` depends only on
-the germ of `f` at `x` (`Filter.EventuallyEq.mvfderiv_eq`), so do both operators:
+`(0,1)`-parts of the differential `mvfderiv I f x`. Taking norms in Tau Ceti's
+`dbarFunction_apply` gives `‖∂̄ f x v‖ = 2⁻¹ * ‖df_x v + i df_x (j v)‖`
+(`TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_apply`). Since the differential at
+`x` depends only on the germ of `f` at `x` (`Filter.EventuallyEq.mvfderiv_eq`), so do both
+operators:
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_congr_of_eventuallyEq`,
 * `TauCeti.SmoothAlmostComplexStructure.delFunction_congr_of_eventuallyEq`.
@@ -84,6 +87,11 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   (j : SmoothAlmostComplexStructure I M)
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {f g : M → F} {x : M}
+
+/-- The norm of `∂̄ f x v` is half the norm of `df_x v + i df_x (j v)`. -/
+theorem norm_dbarFunction_apply (v : TangentSpace I x) :
+    ‖j.dbarFunction f x v‖ = 2⁻¹ * ‖mvfderiv I f x v + Complex.I • mvfderiv I f x (j x v)‖ := by
+  rw [dbarFunction_apply, norm_smul, norm_inv, Real.norm_ofNat]
 
 /-- `∂̄ f` at `x` depends only on the germ of `f` at `x`. -/
 theorem dbarFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
