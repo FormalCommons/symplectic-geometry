@@ -20023,8 +20023,8 @@ in `ERRATA.md`. Lemma 19 also claims that the new function is Morse
 and a reparametrization of `φ₁` up to a diffeomorphism; neither is
 used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
-with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
-and `_of_lt` (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
+with `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.smoothedMax` at each point
+(`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
 with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
 critical points are those of `φ₃`, by
 `mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
@@ -20135,7 +20135,7 @@ conclusion holds at the points of the set. In `Moser/Family.lean`:
 
 ```lean
 theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
-    {τ : unitInterval → SmoothTwoForm I M} (hτ : ∀ t, (τ t).IsClosed)
+    {τ : unitInterval → SmoothTwoForm I M} (hτ : (τ 0).IsClosed)
     {β : unitInterval → SmoothForm I M ℝ 1} (hβ : IsSmoothFamily (𝓡∂ 1) β)
     (hdβ : ∀ t, mextDeriv (β t).val = (τ t - τ 0).val)
     {K : Set M} (hK : IsCompact K)

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
+import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 
 /-!
 # The Leibniz rule for the paired wedge of a zero-form and a one-form
@@ -23,6 +24,10 @@ For a continuous bilinear pairing `μ : F₁ →L[ℝ] F₂ →L[ℝ] F₃`, an 
   and `1`, with the tuples of tangent vectors that it reindexes by `Fin.cast` written as
   `![v, w]`.
 * `TauCeti.SmoothForm.mextDeriv_wedgeWith_zero_one_apply`: the same for smooth forms.
+* `TauCeti.SmoothForm.bilinFormAt_mextDerivₗ_funSMulₗ_apply`: the case of a smooth function `h`
+  times a smooth real one-form `α`, through the bilinear forms of the two-forms at `x`:
+  `d(h α)(v, w) = dh(v) α(w) - dh(w) α(v) + h dα(v, w)`. It is Tau Ceti's
+  `TauCeti.mextDeriv_fun_smul_apply` for bundled smooth forms.
 
 The proof follows the one of Tau Ceti's `TauCeti.mextDeriv_fun_smul_apply`, which is the case of
 real-valued forms paired by multiplication: it first rewrites the reindexed tuples to `![v, w]`
@@ -82,5 +87,22 @@ theorem mextDeriv_wedgeWith_zero_one_apply (μ : F₁ →L[ℝ] F₂ →L[ℝ] F
 end SmoothForm
 
 end TauCeti
+
+namespace TauCeti.SmoothForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+
+/-- **The Leibniz rule for `d(h α)` at a point.** For a smooth one-form `α` and a smooth function
+`h`, `d(h α)(v, w) = dh(v) α(w) - dh(w) α(v) + h dα(v, w)`. -/
+theorem bilinFormAt_mextDerivₗ_funSMulₗ_apply (h : C^∞⟮I, M; ℝ⟯) (α : SmoothForm I M ℝ 1) (x : M)
+    (v w : TangentSpace I x) :
+    (mextDerivₗ I 1 (funSMulₗ h α)).bilinFormAt x v w =
+      mvfderiv I h x v * α.val x ![w] - mvfderiv I h x w * α.val x ![v] +
+        h x * (mextDerivₗ I 1 α).bilinFormAt x v w := by
+  rw [← mextDeriv_eq_bilinFormAt, ← mextDeriv_eq_bilinFormAt, coe_funSMulₗ,
+    mextDeriv_fun_smul_apply (h.contMDiff.mdifferentiableAt (by simp)) (α.mdifferentiableAt x)]
+
+end TauCeti.SmoothForm
 
 end

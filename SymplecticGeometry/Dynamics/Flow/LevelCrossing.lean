@@ -24,6 +24,14 @@ The proof is that of Tau Ceti's `Flow.eq_levelCrossingTime_iff`
 (`TauCeti/Dynamics/Flow/LevelCrossing.lean`), which gets the uniqueness from `f` being strictly
 decreasing along the orbit; here the uniqueness is the hypothesis.
 
+On such an orbit, a point of the level has crossing time `0`
+(`Flow.levelCrossingTime_eq_zero_of_subsingleton`), flowing for the time `t` lowers the crossing
+time by `t` (`Flow.levelCrossingTime_flow_of_subsingleton`), and so every point of the orbit reaches
+the level at the same point (`Flow.flow_levelCrossingTime_flow_of_subsingleton`). These adapt the
+proofs of Tau Ceti's `Flow.levelCrossingTime_flow` and `Flow.flow_levelCrossingTime_flow`, again
+with the uniqueness as the hypothesis in place of strict monotonicity. The points whose orbits meet
+a level form an invariant set (`Flow.isInvariant_setOf_exists_apply_eq`).
+
 If instead `f` is monotone along the orbit of `x` and `f x < c`, the crossing time is
 nonnegative (`Flow.levelCrossingTime_nonneg_of_monotone`): the orbit lies below the level at
 every negative time, and the convention gives `0` when it never meets the level.
@@ -32,6 +40,12 @@ every negative time, and the convention gives `0` when it never meets the level.
 
 * `Flow.levelCrossingTime_eq_of_subsingleton`: on an orbit that meets the level at most once,
   the crossing time is the time at which it meets it.
+* `Flow.levelCrossingTime_eq_zero_of_subsingleton`,
+  `Flow.levelCrossingTime_flow_of_subsingleton`,
+  `Flow.flow_levelCrossingTime_flow_of_subsingleton`: on such an orbit a point of the level has
+  crossing time `0`, the crossing time decreases at unit speed, and the crossing point is
+  constant.
+* `Flow.isInvariant_setOf_exists_apply_eq`: the orbits that meet a level form an invariant set.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
@@ -49,6 +63,44 @@ theorem levelCrossingTime_eq_of_subsingleton {X : Type*} [TopologicalSpace X] {�
     {f : X → ℝ} {c t : ℝ} {x : X} (hsub : {s | f (φ s x) = c}.Subsingleton)
     (ht : f (φ t x) = c) : levelCrossingTime φ f c x = t :=
   hsub (apply_flow_levelCrossingTime ⟨t, ht⟩) ht
+
+/-- **A point on a level met once has crossing time zero.** If `f x = c` and the orbit of `x`
+under `φ` lies on the level `{f = c}` at no other time, then `Flow.levelCrossingTime φ f c x = 0`.
+-/
+theorem levelCrossingTime_eq_zero_of_subsingleton {X : Type*} [TopologicalSpace X]
+    {φ : Flow ℝ X} {f : X → ℝ} {c : ℝ} {x : X} (hsub : {s | f (φ s x) = c}.Subsingleton)
+    (hx : f x = c) : levelCrossingTime φ f c x = 0 :=
+  levelCrossingTime_eq_of_subsingleton hsub (by rwa [map_zero_apply])
+
+/-- **The points whose orbits meet a level form an invariant set.** -/
+theorem isInvariant_setOf_exists_apply_eq {X : Type*} [TopologicalSpace X] (φ : Flow ℝ X)
+    (f : X → ℝ) (c : ℝ) : IsInvariant φ {x | ∃ t, f (φ t x) = c} := fun t _ ⟨s, hs⟩ ↦
+  ⟨s - t, by rwa [← φ.map_add, sub_add_cancel]⟩
+
+/-- **Flowing lowers the crossing time by the time flowed, on an orbit met once.** If the orbit
+of `x` under `φ` meets the level `{f = c}`, and at only one time, then
+`Flow.levelCrossingTime φ f c (φ t x) = Flow.levelCrossingTime φ f c x - t`. Unlike
+`Flow.levelCrossingTime_flow`, this does not ask `f` to be strictly decreasing along the orbit. -/
+theorem levelCrossingTime_flow_of_subsingleton {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X}
+    {f : X → ℝ} {c : ℝ} {x : X} (hsub : {s | f (φ s x) = c}.Subsingleton)
+    (h : ∃ t, f (φ t x) = c) (t : ℝ) :
+    levelCrossingTime φ f c (φ t x) = levelCrossingTime φ f c x - t := by
+  have hsub' : {s | f (φ s (φ t x)) = c}.Subsingleton := fun a ha b hb ↦ by
+    simp only [Set.mem_ofPred_eq, ← φ.map_add] at ha hb
+    simpa using hsub ha hb
+  refine levelCrossingTime_eq_of_subsingleton hsub' ?_
+  rw [← φ.map_add, sub_add_cancel]
+  exact apply_flow_levelCrossingTime h
+
+/-- **The crossing point is constant along an orbit met once.** If the orbit of `x` under `φ`
+meets the level `{f = c}`, and at only one time, then every point `φ t x` of that orbit reaches
+the level at the same point as `x`. Unlike `Flow.flow_levelCrossingTime_flow`, this does not ask
+`f` to be strictly decreasing along the orbit. -/
+theorem flow_levelCrossingTime_flow_of_subsingleton {X : Type*} [TopologicalSpace X]
+    {φ : Flow ℝ X} {f : X → ℝ} {c : ℝ} {x : X} (hsub : {s | f (φ s x) = c}.Subsingleton)
+    (h : ∃ t, f (φ t x) = c) (t : ℝ) :
+    φ (levelCrossingTime φ f c (φ t x)) (φ t x) = φ (levelCrossingTime φ f c x) x := by
+  rw [levelCrossingTime_flow_of_subsingleton hsub h, ← φ.map_add, sub_add_cancel]
 
 /-- **Crossing times depend only on the times spent on the level.** If the orbit of `y` under `ψ`
 lies on the level `{g = d}` exactly at the times at which the orbit of `x` under `φ` lies on the
