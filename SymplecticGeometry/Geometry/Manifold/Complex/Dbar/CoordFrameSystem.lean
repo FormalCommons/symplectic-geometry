@@ -59,8 +59,6 @@ Friedrichs' lemma on an open set,
   `SymplecticGeometry.locallyIntegrableOn_coordFrameReading₂`,
   `SymplecticGeometry.integrable_smul_weakDbarChartRhs`: the readings of square-integrable forms
   are locally integrable on the chart image of `Ω`, and so is `H` against a test function.
-* `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
-  `∂̄f = h` in a chart, for any Haar measure and as integrals over the whole model.
 * `SymplecticGeometry.neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq`,
   `SymplecticGeometry.HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq`:
   the two components of the system, for a real test function.
@@ -115,37 +113,6 @@ theorem coordFrameReading₂_apply (h : RoughForm 𝓘(ℝ, E) M ℂ 2) (z : E) 
       mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) h z
         ![b i, b l] :=
   (rfl)
-
-section HasWeakDbarOneOn
-
-variable [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]
-
-/-- The weak equation `∂̄f = h` on `Ω`, read in the chart at `x`, for any Haar measure `μ` on the
-model and as integrals over the whole model: for a smooth `θ : E → ℂ` with compact support in
-the chart image `D` of `Ω`, `∫ (f'(w) ∂̄θ(v) - f'(v) ∂̄θ(w)) ∂μ = -∫ h'(v, w) θ ∂μ`, where `f'`
-and `h'` are the pullbacks of `f` and `h` by the inverse chart. -/
-theorem HasWeakDbarOneOn.integral_sub_eq_neg_integral {Ω : Set M}
-    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} {h : RoughForm 𝓘(ℝ, E) M ℂ 2} (hfh : HasWeakDbarOneOn Ω f h)
-    (x : M) (v w : E) (μ : Measure E) [μ.IsAddHaarMeasure] {θ : E → ℂ} (hθ : ContDiff ℝ ∞ θ)
-    (hθc : HasCompactSupport θ)
-    (hθS : tsupport θ ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) :
-    ∫ y, (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![w] *
-          conjWirtingerDeriv θ y v -
-        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] *
-          conjWirtingerDeriv θ y w) ∂μ =
-      -∫ y, mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
-          ![v, w] * θ y ∂μ := by
-  have h2 := (hasWeakDbarOneOn_def.1 hfh x v w).2.2 θ hθ hθc hθS
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
-    setIntegral_eq_integral_of_forall_compl_eq_zero] at h2
-  · rw [Measure.isAddLeftInvariant_eq_smul μ (Module.finBasis ℝ E).addHaar,
-      integral_smul_nnreal_measure, integral_smul_nnreal_measure, h2, smul_neg]
-  · intro y hy
-    rw [image_eq_zero_of_notMem_tsupport fun h ↦ hy (hθS h), mul_zero]
-  · intro y hy
-    simp [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hy (hθS h)]
-
-end HasWeakDbarOneOn
 
 section Rhs
 
