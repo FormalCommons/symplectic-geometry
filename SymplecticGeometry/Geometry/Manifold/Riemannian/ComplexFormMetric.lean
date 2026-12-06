@@ -502,10 +502,7 @@ theorem norm_toWithHermitianGram_ofSubsingleton_sq_le_of_norm_apply_sq_le (x : M
     ‖toWithHermitianGram I M 1 x
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℂ (0 : Fin 1) ℓ)‖ ^ 2 ≤
       2 * B := by
-  have hℓ : ‖ℓ‖ ≤ √B := ℓ.opNorm_le_bound (Real.sqrt_nonneg B) fun v ↦ by
-    rw [← Real.sqrt_sq (norm_nonneg (ℓ v)), ← Real.sqrt_sq (norm_nonneg v), ← Real.sqrt_mul hB]
-    exact Real.sqrt_le_sqrt (h v)
-  have hsq := pow_le_pow_left₀ (norm_nonneg ℓ) hℓ 2
+  have hsq := pow_le_pow_left₀ (norm_nonneg ℓ) (ℓ.opNorm_le_sqrt_of_forall_sq_norm_le h) 2
   rw [Real.sq_sqrt hB] at hsq
   linarith [norm_toWithHermitianGram_ofSubsingleton_sq_le x ℓ]
 
