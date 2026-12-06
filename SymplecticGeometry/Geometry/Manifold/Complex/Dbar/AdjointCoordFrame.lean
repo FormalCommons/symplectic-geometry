@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointDomain
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 
 /-!
 # The adjoint of the weak `∂̄` on rough forms, in the coordinate frame of a chart

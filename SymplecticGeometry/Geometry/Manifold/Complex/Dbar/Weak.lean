@@ -193,6 +193,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   same, as an equality of `1`-forms.
 * `SymplecticGeometry.mem_graph_weakDbar_iff`, `SymplecticGeometry.mem_graph_weakDbarOne_iff`:
   the graphs of the weak operators.
+* `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
+  `∂̄f = h` in a chart, for any Haar measure and as integrals over the whole model.
 * `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: the weak `∂̄` of a `C¹` function is its
   classical `∂̄`, the `1`-form `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`.
 * `SymplecticGeometry.weakDbarOne_weakDbar`: `∂̄ ∂̄ = 0` for the weak operators.
@@ -865,6 +867,31 @@ theorem hasWeakDbarOneOn_def {Ω : Set M} {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
             mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
               ![v, w] * θ y ∂(Module.finBasis ℝ E).addHaar :=
   Iff.rfl
+
+/-- The weak equation `∂̄f = h` on `Ω`, read in the chart at `x`, for any Haar measure `μ` on the
+model and as integrals over the whole model: for a smooth `θ : E → ℂ` with compact support in
+the chart image `D` of `Ω`, `∫ (f'(w) ∂̄θ(v) - f'(v) ∂̄θ(w)) ∂μ = -∫ h'(v, w) θ ∂μ`, where `f'`
+and `h'` are the pullbacks of `f` and `h` by the inverse chart. -/
+theorem HasWeakDbarOneOn.integral_sub_eq_neg_integral {Ω : Set M}
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} {h : RoughForm 𝓘(ℝ, E) M ℂ 2} (hfh : HasWeakDbarOneOn Ω f h)
+    (x : M) (v w : E) (μ : Measure E) [μ.IsAddHaarMeasure] {θ : E → ℂ} (hθ : ContDiff ℝ ∞ θ)
+    (hθc : HasCompactSupport θ)
+    (hθS : tsupport θ ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) :
+    ∫ y, (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![w] *
+          conjWirtingerDeriv θ y v -
+        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) f y ![v] *
+          conjWirtingerDeriv θ y w) ∂μ =
+      -∫ y, mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) h y
+          ![v, w] * θ y ∂μ := by
+  have h2 := (hasWeakDbarOneOn_def.1 hfh x v w).2.2 θ hθ hθc hθS
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
+    setIntegral_eq_integral_of_forall_compl_eq_zero] at h2
+  · rw [Measure.isAddLeftInvariant_eq_smul μ (Module.finBasis ℝ E).addHaar,
+      integral_smul_nnreal_measure, integral_smul_nnreal_measure, h2, smul_neg]
+  · intro y hy
+    rw [image_eq_zero_of_notMem_tsupport fun h ↦ hy (hθS h), mul_zero]
+  · intro y hy
+    simp [conjWirtingerDeriv_of_notMem_tsupport fun h ↦ hy (hθS h)]
 
 /-! ### Closure properties of the weak equations -/
 
