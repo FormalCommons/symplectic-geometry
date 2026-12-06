@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -987,13 +988,9 @@ theorem mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCo
         (unitaryCoframeCutoffForm b p k).val y
         ![(unitaryCoframeDualAt b p j y : E)] = if k = j then 1 else 0 := by
   obtain ⟨hyt, hyU⟩ := (mem_image_extChartAt_unitaryCoframeDomain_iff p).1 hy
-  rw [mpullbackWithin_apply,
-    unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hyU),
-    ← unitaryCoframeAt_apply_unitaryCoframeDualAt b p hyt j k]
-  congr 1
-  ext l
-  fin_cases l
-  rfl
+  refine (mpullbackWithin_apply_one _ _ _ y _).trans ?_
+  rw [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure hyU)]
+  exact unitaryCoframeAt_apply_unitaryCoframeDualAt b p hyt j k
 
 /-- **Parseval's identity** in the cut-off frame. Let `f` be a complex `1`-form on `M` and `x`
 a point of `M` at which `f` has type `(0,1)`, and at which `f` is zero if `x` lies outside
