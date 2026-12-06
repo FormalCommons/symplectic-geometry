@@ -205,10 +205,7 @@ theorem ae_weakDbarChartRhs_eq_sum_weakDbarChartCoeff_add (hΩ : IsOpen Ω)
     rw [mul_right_comm, he, mul_comm]
   · rw [snd_weakDbarChartRhs, snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar b p b'
       ψ₂ f hzt]
-    ext i l
-    rw [RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin,
-      RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin]
-    rw [hzS (hDS hzD)]
+    exact RoughForm.coordFrameReading₂_congr b p (hzS (hDS hzD))
 
 end SymplecticGeometry
 
