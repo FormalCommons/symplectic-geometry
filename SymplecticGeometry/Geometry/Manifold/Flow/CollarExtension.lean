@@ -10,15 +10,9 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 import Mathlib.Geometry.Manifold.Algebra.Structures
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
-import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelExtension
 import SymplecticGeometry.Geometry.Manifold.VectorField.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.VectorField.VerticalFamily
-import TauCeti.Geometry.Manifold.Flow.Complete
-import TauCeti.Geometry.Manifold.Flow.Parametric
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
@@ -72,9 +66,10 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [T2Space M] [IsManifold I ∞ M] [BoundarylessManifold I M]
 
 /-- **Extending a family of functions along the collar of an outward-pointing family of
-fields.** Let `ρ` be a smooth function on a boundaryless manifold `M` with compact sublevel
-`K = ρ ⁻¹' Iic 0`, and let `Z r`, for `r ∈ unitInterval`, be vector fields on `M`, jointly smooth
-on `unitInterval × U` for an open `U ⊇ K`, with `dρ (Z r) > 0` on the level `{ρ = 0}`. For every
+fields.** Let `ρ` be a smooth function on a Hausdorff boundaryless manifold `M`, modelled on a
+finite-dimensional space, with compact sublevel `K = ρ ⁻¹' Iic 0`, and let `Z r`, for
+`r ∈ unitInterval`, be vector fields on `M`, jointly smooth on `unitInterval × U` for an open
+`U ⊇ K`, with `dρ (Z r) > 0` on the level `{ρ = 0}`. For every
 jointly smooth family `f r` of functions on `M` there is a jointly smooth family `g r` of smooth
 functions such that
 * `g r = f r` on the level `{ρ = 0}`;
@@ -138,8 +133,7 @@ theorem exists_contMDiffMap_family_eq_abs_mvfderiv_lt_one
   have hGV (z : ℝ × M) : mvfderiv (𝓘(ℝ).prod I) G z (V z) = mvfderiv I ρ z.2 (Y z.1 z.2) :=
     mvfderiv_comp_snd_verticalField
   have hcont : Continuous fun z : ℝ × M ↦ mvfderiv (𝓘(ℝ).prod I) G z (V z) :=
-    continuous_snd.comp ((tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ)).continuous.comp
-      ((hG.continuous_tangentMap (by simp)).comp hV.continuous))
+    (hG.mvfderiv hV (by simp)).continuous
   -- The open set `A ⊇ [0, 1]` of times at which `V` points out of `ℝ × K`.
   set A : Set ℝ := {t | ∀ x ∈ ρ ⁻¹' {(0 : ℝ)}, 0 < mvfderiv (𝓘(ℝ).prod I) G (t, x) (V (t, x))}
   have hA : IsOpen A := isOpen_iff_mem_nhds.2 fun t ht ↦
