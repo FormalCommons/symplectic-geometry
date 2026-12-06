@@ -169,9 +169,8 @@ theorem exists_diffeotopy_mpullback_eq_of_isSmoothFamily {τ : unitInterval → 
   obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.mp hβ
   -- Step 1: the slices `B_s` of the time extension of `Ω` vanish outside `K`, and so do their
   -- exterior derivatives, since `K` is closed.
-  have hBK (s : ℝ) (x : M) (hx : x ∉ K) : (Ω.timeExtendSlice s).val x = 0 := by
-    rw [SmoothForm.coe_timeExtendSlice]
-    exact timeExtend_eq_zero (F := E [⋀^Fin 1]→L[ℝ] ℝ) (fun t ↦ by rw [hΩ]; exact hβK t x hx) s
+  have hBK (s : ℝ) (x : M) (hx : x ∉ K) : (Ω.timeExtendSlice s).val x = 0 :=
+    SmoothForm.timeExtendSlice_apply_eq_zero (fun t ↦ by rw [hΩ]; exact hβK t x hx) s
   have hdBK (s : ℝ) (x : M) (hx : x ∉ K) : (mextDerivₗ I 1 (Ω.timeExtendSlice s)).val x = 0 := by
     rw [mextDerivₗ_apply, mextDeriv_apply_eq_zero_of_eventuallyEq_zero
       (Filter.eventually_of_mem (hK.isClosed.isOpen_compl.mem_nhds hx) fun y hy ↦ hBK s y hy)]
