@@ -453,6 +453,20 @@ theorem HasWeakDbarOn.const_smul {u : M → ℂ} {f : RoughForm 𝓘(ℝ, E) M �
   refine ⟨a.smul c, b.smul c, fun θ hθ hθc hθD ↦ ?_⟩
   simp only [mul_assoc, integral_const_mul, hc θ hθ hθc hθD, mul_neg]
 
+/-- If `∂̄u = f` weakly, then `∂̄(-u) = -f` weakly. -/
+theorem HasWeakDbarOn.neg {u : M → ℂ} {f : RoughForm 𝓘(ℝ, E) M ℂ 1}
+    (h : HasWeakDbarOn Ω u f) : HasWeakDbarOn Ω (-u) (-f) := by
+  -- `simp` does not rewrite `(-1 : ℂ) • f` on rough forms, so `neg_one_smul` is applied by hand.
+  rw [← neg_one_smul ℂ u, ← neg_one_smul ℂ f]
+  exact h.const_smul (-1)
+
+/-- The weak equation `∂̄u = f` respects subtraction. -/
+theorem HasWeakDbarOn.sub {u₁ u₂ : M → ℂ} {f₁ f₂ : RoughForm 𝓘(ℝ, E) M ℂ 1}
+    (h₁ : HasWeakDbarOn Ω u₁ f₁) (h₂ : HasWeakDbarOn Ω u₂ f₂) :
+    HasWeakDbarOn Ω (u₁ - u₂) (f₁ - f₂) := by
+  rw [sub_eq_add_neg u₁, sub_eq_add_neg f₁]
+  exact h₁.add h₂.neg
+
 /-- The weak equation `∂̄ 0 = 0`. -/
 theorem hasWeakDbarOn_zero : HasWeakDbarOn Ω (0 : M → ℂ) (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) := by
   intro x v
