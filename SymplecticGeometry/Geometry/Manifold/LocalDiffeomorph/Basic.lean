@@ -63,6 +63,8 @@ target of `Λ`, not only at `x`.
   the bijection gives.
 * `TauCeti.extChartPartialDiffeomorph_target_of_boundaryless`: on a manifold without boundary,
   the extended chart restricted to the interior of its target keeps its whole target.
+* `TauCeti.extChartPartialDiffeomorph_source_of_boundaryless`: likewise, it keeps its whole
+  source.
 * `IsLocalDiffeomorph.coe_image`, `IsLocalDiffeomorph.mem_image_iff`: the open image of a local
   diffeomorphism, Mathlib's `IsLocalDiffeomorph.image`, is its range, as a set and pointwise.
   Mathlib states this only for the underlying carrier, as `IsLocalDiffeomorph.image_coe`.
@@ -271,6 +273,15 @@ interior of its target, keeps its whole target. -/
 theorem extChartPartialDiffeomorph_target_of_boundaryless [I.Boundaryless] (x : M) :
     (extChartPartialDiffeomorph I n x).target = (extChartAt I x).target := by
   rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target x).interior_eq]
+
+variable (I n) in
+/-- On a manifold whose model has no boundary, the extended chart at `x`, restricted to the
+interior of its target, keeps its whole source. -/
+theorem extChartPartialDiffeomorph_source_of_boundaryless [I.Boundaryless] (x : M) :
+    (extChartPartialDiffeomorph I n x).source = (extChartAt I x).source := by
+  rw [extChartPartialDiffeomorph_source, (isOpen_extChartAt_target x).interior_eq,
+    inter_eq_left]
+  exact (extChartAt I x).source_subset_preimage_target
 
 end TauCeti
 
