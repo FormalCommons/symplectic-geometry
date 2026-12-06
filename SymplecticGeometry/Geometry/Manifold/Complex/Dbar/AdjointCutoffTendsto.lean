@@ -112,19 +112,19 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
           (fun y ↦ conj (η n y)) x)‖) l (𝓝 0))
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
     {v : ι → ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hv : ∀ n, ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hv : ∀ n, ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
       (v n).val x = η n x • F.val x) :
     Tendsto (fun n ↦ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)
         ⟨v n, mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη n) (hB n) (hC n) hF
-          (hv n)⟩ : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))) l
+          (hv n)⟩ : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))) l
       (𝓝 (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-        Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))) := by
+        Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))) := by
   set G := (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-    Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
+    Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
   set d : ι → ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1) x := fun n x ↦
     WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
       ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm
@@ -134,7 +134,7 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
   have hda (n : ι) {x : M} (hx : x ∈ Ω) : Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ ≤ a x :=
     Real.exp_sub_mul_le_sqrt_max_mul_exp_sub_of_sq_mul_exp_neg_le (hC n x hx)
   set b : M → ℝ := fun x ↦ (|B| + 1) * ‖G x‖ + a x * ‖F.val x‖
-  have hb : MemLp b 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
+  have hb : MemLp b 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁) :=
     ((Lp.memLp G).norm.const_mul _).add (memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul
       (hψ₂.aemeasurable hΩ.measurableSet) (hψ₁.aemeasurable hΩ.measurableSet)
       F.val.memLp_norm (le_max_right C 0))

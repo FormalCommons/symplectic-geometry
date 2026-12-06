@@ -19,8 +19,8 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 Let `M` be a manifold with a continuous Riemannian metric and its volume, `Ω` an open subset and
 `ψ` a weight continuous on `Ω`. This file collects what is known about the readings, in a
 preferred chart `φ = extChartAt I x`, of classes in the weighted spaces
-`Lp F p (weightedRestrict (riemannianVolume I M) Ω ψ)` and
-`ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ)` of
+`Lp F p ((riemannianVolume I M).weightedRestrict Ω ψ)` and
+`ComplexL2Form I M k ((riemannianVolume I M).weightedRestrict Ω ψ)` of
 `MeasureTheory/Measure/WeightedRestrict.lean` and
 `Geometry/Manifold/Riemannian/ComplexL2Form.lean`.
 
@@ -99,7 +99,7 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
     [NormedAddCommGroup F] [LindelofSpace M] {K : Set E} {p : ℝ≥0∞} [Fact (1 ≤ p)] (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ, ∀ u u' : Lp F p (weightedRestrict (riemannianVolume I M) Ω ψ),
+    ∃ C : ℝ, ∀ u u' : Lp F p ((riemannianVolume I M).weightedRestrict Ω ψ),
       ∫ y in K, ‖u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y)‖ ∂μ ≤
         C * ‖u - u'‖ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := F) (p := p)
@@ -123,7 +123,7 @@ theorem exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul [LindelofSpace
     [Fact (1 ≤ p)] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E)
     [μ.IsAddHaarMeasure] {g : E → ℂ} (hg : Continuous g) (hgc : HasCompactSupport g)
     (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ K, LipschitzWith K fun u : Lp ℂ p (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
+    ∃ K, LipschitzWith K fun u : Lp ℂ p ((riemannianVolume I M).weightedRestrict Ω ψ) ↦
       ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
         u ((extChartAt I x).symm y) * g y ∂μ := by
   obtain ⟨C, hC⟩ := exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub (F := ℂ)
@@ -145,7 +145,7 @@ the inverse chart evaluated on `v`, is locally integrable on the chart image of 
 additive Haar measure `μ` on the model. -/
 theorem locallyIntegrableOn_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω)
-    (f : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ)) (x : M)
+    (f : ComplexL2Form I M k ((riemannianVolume I M).weightedRestrict Ω ψ)) (x : M)
     (v : Fin k → E) (μ : Measure E) [μ.IsAddHaarMeasure] :
     LocallyIntegrableOn (fun y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
         (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
@@ -173,14 +173,14 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] {K : Set E}
     (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ, ∀ (f g : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ))
+    ∃ C : ℝ, ∀ (f g : ComplexL2Form I M k ((riemannianVolume I M).weightedRestrict Ω ψ))
       (v : Fin k → E),
       ∫ y in K, ‖mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
             (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v -
           mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
             (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (g p)) y v‖ ∂μ ≤
         C * (∏ i, ‖v i‖) * ‖f - g‖ := by
-  set ν := weightedRestrict (riemannianVolume I M) Ω ψ
+  set ν := (riemannianVolume I M).weightedRestrict Ω ψ
   obtain ⟨C₁, hC₁⟩ := WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le
     (k := k) x hK fun y hy ↦ (hKD hy).1
   obtain ⟨C₂, hC₂, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := ℝ)
@@ -224,7 +224,7 @@ theorem exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul (h�
     {g : E → ℂ} (hg : Continuous g) (hgc : HasCompactSupport g)
     (hgD : tsupport g ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ K, LipschitzWith K
-      fun f : ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ) ↦
+      fun f : ComplexL2Form I M k ((riemannianVolume I M).weightedRestrict Ω ψ) ↦
         ∫ y in (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω,
           mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
             (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v * g y ∂μ := by
@@ -243,7 +243,7 @@ theorem exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul (h�
 square-integrable `1`-forms for the weighted measure are locally integrable, for any Haar measure,
 on the chart image of `Ω`. -/
 theorem locallyIntegrableOn_coordFrameReading (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    (f : ComplexL2Form I M 1 (weightedRestrict (riemannianVolume I M) Ω ψ)) {ι : Type*}
+    (f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) {ι : Type*}
     [Fintype ι] (b : ι → E) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] :
     LocallyIntegrableOn (RoughForm.coordFrameReading b x
         fun p ↦ (WithHermitianGram.toWithHermitianGram I M 1 p).symm (f p))
@@ -259,7 +259,7 @@ theorem locallyIntegrableOn_coordFrameReading (hΩ : IsOpen Ω) (hψ : Continuou
 square-integrable `2`-forms for the weighted measure are locally integrable, for any Haar measure,
 on the chart image of `Ω`. -/
 theorem locallyIntegrableOn_coordFrameReading₂ (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    (h : ComplexL2Form I M 2 (weightedRestrict (riemannianVolume I M) Ω ψ)) {ι : Type*}
+    (h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) {ι : Type*}
     [Fintype ι] (b : ι → E) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] :
     LocallyIntegrableOn (RoughForm.coordFrameReading₂ b x
         fun p ↦ (WithHermitianGram.toWithHermitianGram I M 2 p).symm (h p))

@@ -32,7 +32,7 @@ computes `T† F` itself (`SymplecticGeometry.adjoint_weakDbar_apply`).
 A smooth `g` with compact support in `Ω` is in the domain of `T`, with `T g` the class of the
 classical `∂̄g` (`SymplecticGeometry.mem_graph_weakDbar_ofSmoothForm_delBar`), so Mathlib's
 `LinearPMap.adjoint_isFormalAdjoint` gives `⟪T† F, g⟫ = ⟪F, T g⟫`; both weighted inner products
-are integrals over `Ω` (`SymplecticGeometry.integral_weightedRestrict`).
+are integrals over `Ω` (`MeasureTheory.integral_weightedRestrict`).
 
 In the extended chart `φ = extChartAt 𝓘(ℝ, E) x` at any point `x`, write
 `D = φ.target ∩ φ.symm ⁻¹' Ω`. A smooth `θ : E → ℂ` with compact support in `D` is `g ∘ φ.symm`
@@ -113,12 +113,12 @@ the first slot. -/
 theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
     (hψ₂ : ContinuousOn ψ₂ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
     {g : M → ℂ} (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω)
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ g) :
     ∫ x in Ω, conj ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-        Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x) * g x *
+        Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)) x) * g x *
         Real.exp (-ψ₁ x) ∂riemannianVolume 𝓘(ℝ, E) M =
       ∫ x in Ω, complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) x) 1
           ((WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x))
@@ -128,7 +128,7 @@ theorem setIntegral_conj_adjoint_weakDbar_mul_exp (hΩ : IsOpen Ω) (hψ₁ : Co
     hψ₁.aemeasurable hΩ.measurableSet
   have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     hψ₂.aemeasurable hΩ.measurableSet
-  have hgm : MemLp g 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
+  have hgm : MemLp g 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁) :=
     memLp_weightedRestrict_of_hasCompactSupport hΩ hψ₁ hg.continuous hgc hgΩ
   have hgμ := (weightedRestrict_lt_top_of_isCompact (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ hψ₂
     hgc hgΩ).ne
@@ -161,14 +161,14 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
     [Fintype ι] [DecidableEq ι]
     (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain) (x : M)
     (b : Module.Basis ι ℝ E) {θ : E → ℂ} (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ)
     (hθD : tsupport θ ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) :
     ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
         riemannianJacobian (I := 𝓘(ℝ, E)) b (extChartAt 𝓘(ℝ, E) x).symm z •
           (conj ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-              Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
+              Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
                 ((extChartAt 𝓘(ℝ, E) x).symm z)) * θ z *
             Real.exp (-ψ₁ ((extChartAt 𝓘(ℝ, E) x).symm z))) ∂b.addHaar =
       ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
@@ -225,7 +225,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
     {ι ι' : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι] [Fintype ι] [Fintype ι']
     [DecidableEq ι'] (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
     (b : Module.Basis ι ℂ E) (p : M) (b' : Module.Basis ι' ℝ E) {θ : E → ℂ}
     (hθ : ContDiff ℝ ∞ θ)
@@ -243,7 +243,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
       ∫ z in extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω),
         riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
           (((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-              Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
+              Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
                 ((extChartAt 𝓘(ℝ, E) p).symm z) : ℂ) * conj (θ z) *
             Real.exp (-ψ₁ ((extChartAt 𝓘(ℝ, E) p).symm z))) ∂b'.addHaar := by
   have hsub := unitaryCoframeDomain_subset_extChartAt_source (E := E) p
