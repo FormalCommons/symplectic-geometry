@@ -751,6 +751,50 @@ theorem linearIndependent_unitaryCoframeDualAt {z : E} (hz : z ∈ (extChartAt �
     Matrix.isUnit_nonsing_inv_iff]
   exact isUnit_unitaryCoframeCoeffAt b p hx
 
+/-- **Coefficients of a `(0,1)`-form in the unitary frame.** Let `z` be a point of the target of
+the chart `φ` at `p`, and `α` a complex `1`-form at `φ.symm z` of type `(0,1)`. Then the Hermitian
+Gram product of the `j`-th form of the unitary frame with `α` is
+`∑ k, conj (unitaryCoframeDualCoeffAt b p j k z) * α (dφ⁻¹ (b k))`. -/
+theorem complexAlternatingFormInner_unitaryCoframeAt_eq_sum {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target)
+    {α : TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z) [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+      ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 1) (j : ι) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+        (unitaryCoframeAt b p j ((extChartAt 𝓘(ℝ, E) p).symm z)) α =
+      ∑ k, conj (unitaryCoframeDualCoeffAt b p j k z) *
+        α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+          (b k)] := by
+  have hx : (extChartAt 𝓘(ℝ, E) p).symm z ∈ (chartAt E p).source := by
+    simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
+  have hxz : extChartAt 𝓘(ℝ, E) p ((extChartAt 𝓘(ℝ, E) p).symm z) = z :=
+    (extChartAt 𝓘(ℝ, E) p).right_inv hz
+  -- Expand `α` in the unitary frame and evaluate on the coordinate vectors.
+  have hG (k : ι) : α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
+      (range 𝓘(ℝ, E)) z (b k)] = ∑ i,
+        complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+          (unitaryCoframeAt b p i ((extChartAt 𝓘(ℝ, E) p).symm z)) α *
+        unitaryCoframeCoeffAt b p i k ((extChartAt 𝓘(ℝ, E) p).symm z) := by
+    have h := congrArg (fun β ↦ β ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
+      (range 𝓘(ℝ, E)) z (b k)]) (eq_sum_inner_smul_unitaryCoframeAt b p hx hα)
+    simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+      smul_eq_mul] at h
+    rw [h]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [unitaryCoframeCoeffAt_def, hxz]
+  -- What remains is linear algebra: `c = (Aᵀ)⁻¹ (Aᵀ c)` for the invertible matrix `A`.
+  have key (a : ι → ι → ℂ) (hA : IsUnit (Matrix.of a).det) (c : ι → ℂ) :
+      c j = ∑ k, (Matrix.of a)⁻¹ k j * ∑ i, c i * a i k := by
+    have h := congrFun (show Matrix.vecMul (Matrix.vecMul c (Matrix.of a)) (Matrix.of a)⁻¹ = c by
+      rw [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hA, Matrix.vecMul_one]) j
+    simp only [Matrix.vecMul, dotProduct, Matrix.of_apply] at h
+    conv_lhs => rw [← h]
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  simp only [hG, conj_unitaryCoframeDualCoeffAt]
+  exact key _ ((Matrix.isUnit_iff_isUnit_det _).1 (isUnit_unitaryCoframeCoeffAt b p hx))
+    (fun i ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+      (unitaryCoframeAt b p i ((extChartAt 𝓘(ℝ, E) p).symm z)) α)
+
 end Complex
 
 section DualFrame
