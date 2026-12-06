@@ -33,7 +33,8 @@ neighbourhood `K'` of `K` and supported in `D`, turns `aⱼ` and `b` into the gl
 on `E` is replaced by `χ ψ`, which is supported in `D` and agrees with `ψ` near `K`, where `g`
 lives; the right-hand side becomes `χ f - (χ b) g`. Testing the weak equation against functions
 supported in `D \ K` shows that `f` vanishes almost everywhere there
-(`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), so that `χ f = f` on `D`.
+(`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), so that `χ f = f` almost everywhere
+on `D`.
 
 ## Main results
 
