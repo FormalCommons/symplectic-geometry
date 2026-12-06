@@ -26,9 +26,9 @@ along the levels, as in Hörmander's existence theorem.
   `κ ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)` on the domains of `T†` and `S`, with `κ > 0`, then
   every `g` in the kernel of `S` with `∫_Ω |g|² e^{-φ₁} dμ < ∞` is `T u` for some `u` with
   `∫_Ω |u|² e^{-φ₁} dμ ≤ C / κ ∫_Ω |g|² e^{-φ₁} dμ`.
-* `SymplecticGeometry.exists_weakDbar_eq_dbarFunction_lintegral_le`: on a domain `Ω` with compact
+* `SymplecticGeometry.exists_weakDbar_eq_dbarRoughForm_lintegral_le`: on a domain `Ω` with compact
   closure, with `ρ` smooth near `closure Ω` and strictly plurisubharmonic on it, `ρ < c` on `Ω` and
-  `ρ = c` on `frontier Ω`, there are `a > 0`, `A ≥ 0` and `C ≥ 0` such that for every level `N`
+  `ρ = c` on `frontier Ω`, there are `a > 0`, `A ≥ 0` and `C > 0` such that for every level `N`
   of the exhaustion `s = -log (c - ρ)` there are weights `σ`, `χ` vanishing where `s ≤ N`, with
   `0 ≤ σ` and `2 σ ≤ χ`, for which, with `w = e^{2σ - χ}`, every `F₀` smooth near `closure Ω` and
   every `t ≥ 0` with `a t > A` give `u` in the domain of `T = weakDbar E Ω φ₁ φ₂` with
@@ -70,7 +70,7 @@ right-hand side is infinite, `F₀` itself is a solution
 
 * `SymplecticGeometry.exists_weakDbar_eq_of_mem_ker_weakDbarOne`: the solution of `T u = g` for
   `g` in the kernel of `S`, from the basic estimate.
-* `SymplecticGeometry.exists_weakDbar_eq_dbarFunction_lintegral_le`: the solution of
+* `SymplecticGeometry.exists_weakDbar_eq_dbarRoughForm_lintegral_le`: the solution of
   `∂̄ u = ∂̄ F₀` for one level of the exhaustion.
 * `SymplecticGeometry.exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`: the weighted solution
   of `∂̄ u = ∂̄ F₀` on `Ω`.
@@ -228,26 +228,22 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
           ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hgfin]
 
 omit [T2Space M] in
-/-- If `u` lies in the domain of `T = weakDbar E Ω φ₁ φ₂` and, at almost every point, the value
-of `T u` on `v` is `∂̄F₀ (v)` (`TauCeti.SmoothAlmostComplexStructure.dbarFunction`), then `u`
-solves `∂̄u = ∂̄F₀` weakly on `Ω`, with `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm` for
-`∂̄F₀`. -/
+/-- If `u` lies in the domain of `T = weakDbar E Ω φ₁ φ₂` and `T u = ∂̄F₀`, that is, at almost
+every point the value of `T u` is the `1`-form `∂̄F₀`
+(`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`), then `u` solves `∂̄u = ∂̄F₀` weakly
+on `Ω`. -/
 theorem hasWeakDbarOn_dbarRoughForm_of_weakDbar_eq {Ω : Set M} (hΩ : IsOpen Ω) {φ₁ φ₂ : M → ℝ}
     (hφ₁ : AEMeasurable φ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
     (hφ₂ : AEMeasurable φ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
     {u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₁)}
     (hu : u ∈ (weakDbar E Ω φ₁ φ₂).domain) {F₀ : M → ℂ}
     (hTu : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂,
-      ∀ v : TangentSpace 𝓘(ℝ, E) x,
       (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-          ((weakDbar E Ω φ₁ φ₂ ⟨u, hu⟩).val x) ![v] =
-        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F₀ x v) :
-    HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀) := by
-  refine ((mem_graph_weakDbar_iff hΩ hφ₁ hφ₂).1
-    (LinearPMap.mem_graph _ ⟨u, hu⟩)).congr_ae hΩ (ae_of_all _ fun _ ↦ rfl) ?_
-  refine (ae_weightedRestrict_iff hφ₂).1 (hTu.mono fun x hx ↦ ?_)
-  refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
-  rw [SmoothAlmostComplexStructure.dbarRoughForm_apply, hx w, Matrix.cons_val_zero]
+          ((weakDbar E Ω φ₁ φ₂ ⟨u, hu⟩).val x) =
+        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x) :
+    HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀) :=
+  ((mem_graph_weakDbar_iff hΩ hφ₁ hφ₂).1 (LinearPMap.mem_graph _ ⟨u, hu⟩)).congr_ae hΩ
+    (ae_of_all _ fun _ ↦ rfl) ((ae_weightedRestrict_iff hφ₂).1 (hTu.mono fun _ hx ↦ hx.symm))
 
 end Kernel
 section Level
@@ -265,20 +261,20 @@ variable [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M]
 a complex manifold with a smooth Riemannian metric and its volume `μ`, `Ω` open with compact
 closure, and `ρ` smooth on an open set `W ⊇ closure Ω`, strictly plurisubharmonic at every point
 of `closure Ω`, with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There are `a > 0`, `A ≥ 0` and
-`C ≥ 0` such that for every level `N` of the exhaustion `s = -log (c - ρ)` of `Ω` there are
+`C > 0` such that for every level `N` of the exhaustion `s = -log (c - ρ)` of `Ω` there are
 `σ`, `χ` smooth on `Ω`, with `0 ≤ σ` and `2 σ ≤ χ` on `Ω` and `σ = χ = 0` where `s ≤ N`, with
 the following property. Let `w = e^{2σ - χ}`, `t ≥ 0` with `A < a t`, and `F₀` smooth on an open
 set `U ⊇ closure Ω`. Then some `u` in the domain of `T = weakDbar E Ω φ₁ φ₂`, for
 `φ₁ = t ρ + χ - 2 σ` and `φ₂ = t ρ + χ - σ`, has `T u = ∂̄F₀` (at almost every point, the value
-of `T u` on `v` is `∂̄F₀ (v)`, `TauCeti.SmoothAlmostComplexStructure.dbarFunction`), and
+of `T u` is the `1`-form `∂̄F₀`, `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`), and
 `∫_Ω |u|² w e^{-tρ} dμ ≤ C / (a t - A) ∫_Ω |∂̄F₀|² w e^{-tρ} dμ`, the integrals being lower
 Lebesgue integrals and `|∂̄F₀|` the Hermitian Gram norm. -/
-theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpen Ω)
+theorem exists_weakDbar_eq_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : IsOpen Ω)
     (hΩc : IsCompact (closure Ω)) (hW : IsOpen W) (hΩW : closure Ω ⊆ W) {ρ : M → ℝ} {c : ℝ}
     (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
     (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
     (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
-    ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0, ∀ N : ℝ, ∃ σ χ : M → ℝ,
+    ∃ a > 0, ∃ A ≥ 0, ∃ C > 0, ∀ N : ℝ, ∃ σ χ : M → ℝ,
       ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω ∧ ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω ∧
       (∀ x ∈ Ω, 0 ≤ σ x) ∧ (∀ x ∈ Ω, 2 * σ x ≤ χ x) ∧
       (∀ x ∈ Ω, -Real.log (c - ρ x) ≤ N → σ x = 0 ∧ χ x = 0) ∧
@@ -287,10 +283,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
       ∃ (u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - 2 • σ)))
         (hu : u ∈ (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ)).domain),
         (∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - σ),
-          ∀ v : TangentSpace 𝓘(ℝ, E) x,
           (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-              ((weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ) ⟨u, hu⟩).val x) ![v] =
-            (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F₀ x v) ∧
+              ((weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ) ⟨u, hu⟩).val x) =
+            (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x) ∧
         ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
             ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M ≤
           ENNReal.ofReal (C / (a * t - A)) *
@@ -357,11 +352,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
   set β := weakDbar E Ω φ₁ φ₂ ⟨u₀, hu₀⟩
   have hβeq : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω,
       β.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-        (J.dbarRoughForm F₀ x) := (ae_weightedRestrict_iff hφ₂m).1 <| hval.mono fun x hx ↦ by
-    rw [← ContinuousLinearEquiv.symm_apply_eq]
-    ext v
-    rw [J.dbarRoughForm_apply, ← hx (v 0)]
-    exact congrArg _ (funext fun i ↦ by fin_cases i; rfl)
+        (J.dbarRoughForm F₀ x) :=
+    (ae_weightedRestrict_iff hφ₂m).1 <|
+      hval.mono fun _ hx ↦ (ContinuousLinearEquiv.symm_apply_eq _).1 hx
   set Ig := ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
       (J.dbarRoughForm F₀ x)‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
       ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M
@@ -426,16 +419,14 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
                 ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x)‖ₑ ^ 2 *
               ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M := by
   obtain ⟨a, ha, A, hA, C, hC, hlev⟩ :=
-    exists_weakDbar_eq_dbarFunction_lintegral_le hΩ hΩc hW hΩW hρ hsp hρc hfr
-  refine ⟨a, ha, A, hA, C + 1, by positivity, fun t ht hat U hU hΩU F₀ hF₀ ↦ ?_⟩
+    exists_weakDbar_eq_dbarRoughForm_lintegral_le hΩ hΩc hW hΩW hρ hsp hρc hfr
+  refine ⟨a, ha, A, hA, C, hC, fun t ht hat U hU hΩU F₀ hF₀ ↦ ?_⟩
   set μ := riemannianVolume 𝓘(ℝ, E) M
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set f := J.dbarRoughForm F₀
   set Ig := ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f x)‖ₑ ^ 2 *
     ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ
   have hκ : 0 < a * t - A := sub_pos.2 hat
-  have hcoef : ENNReal.ofReal (C / (a * t - A)) ≤ ENNReal.ofReal ((C + 1) / (a * t - A)) :=
-    ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (by linarith) hκ.le)
   -- If the right side is infinite, `F₀` itself is a solution.
   by_cases hfin : Ig = (∞ : ℝ≥0∞)
   · refine ⟨F₀, hasWeakDbarOn_dbarRoughForm hΩ
@@ -503,7 +494,7 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
     (fun m ↦ inter_subset_left) f hlevel
   refine ⟨v, hv.mono hΩ'u.ge, ?_⟩
   rw [hnorm]
-  exact ((hR v).1 hvR).trans (mul_le_mul_of_nonneg_right hcoef zero_le)
+  exact (hR v).1 hvR
 
 end Level
 

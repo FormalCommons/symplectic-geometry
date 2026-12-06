@@ -994,8 +994,8 @@ closure in a complex manifold with a continuous Riemannian metric, let the weigh
 continuous and bounded below on `Ω`, and let `F` be smooth on an open set `U ⊇ closure Ω`. Then
 the class `u` of `F` in the weighted `L²` space of weight `ψ₁` lies in the domain of
 `weakDbar E Ω ψ₁ ψ₂`, and `weakDbar` sends it to the class of the classical `∂̄F`: at almost
-every point `x`, its value on `v` is `∂̄F x (v)` (Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction`). -/
+every point `x`, its value is the `1`-form `∂̄F x`
+(`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`). -/
 theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCompact (closure Ω))
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₁b : BddBelow (ψ₁ '' Ω)) (hψ₂ : ContinuousOn ψ₂ Ω)
     (hψ₂b : BddBelow (ψ₂ '' Ω)) {U : Set M} (hU : IsOpen U) (hΩU : closure Ω ⊆ U) {F : M → ℂ}
@@ -1003,10 +1003,10 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     ∃ (u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
       (hu : u ∈ (weakDbar E Ω ψ₁ ψ₂).domain),
       u =ᵐ[(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁] F ∧
-      ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+      ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
         (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-            ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) ![v] =
-          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F x v := by
+            ((weakDbar E Ω ψ₁ ψ₂ ⟨u, hu⟩).val x) =
+          (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F x := by
   set μ := riemannianVolume 𝓘(ℝ, E) M
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   -- A smooth function `G` with compact support, equal to `F` near `closure Ω`.
@@ -1031,10 +1031,10 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
     rw [h₁]
     exact (hGF' h₂).eq_of_nhds
   rw [← (LinearPMap.image_iff hu).2 hgraph]
-  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction
-    (μ := μ.weightedRestrict Ω ψ₂) hGc hGs (measure_ne_top _ _),
-    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ v
-  rw [hx v, J.dbarFunction_congr_of_eventuallyEq (hGF' hxΩ)]
+  filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
+    (μ := μ.weightedRestrict Ω ψ₂) (J := J) hGc hGs (measure_ne_top _ _),
+    ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
+  rw [hx, J.dbarRoughForm_congr_of_eventuallyEq (hGF' hxΩ)]
 
 end Operators
 
