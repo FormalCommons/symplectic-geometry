@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.WithDensity
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.Indicator
