@@ -56,6 +56,8 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
   derivative, for a reparametrization `c` of time,
   `ι_t^* ∂_t ((c × f)^* α) = c'(t) f^* ι_{c t}^* ∂_t α`; the case `c = id` is Tau Ceti's
   `TauCeti.SmoothForm.mpullback_prodMk_timeDeriv_mpullback_prodMap`.
+* `TauCeti.SmoothForm.mpullback_prodMk_timeDeriv_apply_eq_zero`: the slices of `∂_t α` vanish at
+  a point where all slices of `α` vanish.
 * `TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_lineMapFamily_eq_mextDeriv`: if
   `dβ = σ₁ - σ₀`, the slices of the time derivative of `σ₀ + c(t) (σ₁ - σ₀)` are `d (c'(t) β)`.
 * `TauCeti.SmoothForm.timeInterior`: the contraction `ι_{∂_t} σ` with the time field.
@@ -287,6 +289,17 @@ theorem mpullback_prodMk_timeDeriv_mpullback_prodMap' {c : ℝ → ℝ}
   · rw [map_smul, ContinuousAlternatingMap.compContinuousLinearMapCLM_apply]
     -- The two functions differ only by `Function.comp` and `id`, which unfold.
     exact Iff.rfl
+
+/-- If every slice of a form `α` on `ℝ × M` vanishes at `x`, then so does every slice of its time
+derivative `∂_t α`. -/
+theorem mpullback_prodMk_timeDeriv_apply_eq_zero {α : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F k}
+    {x : M} (h : ∀ u : ℝ,
+      (mpullback (Prod.mk u) (contMDiff_const.prodMk contMDiff_id) α).val x = 0) (t : ℝ) :
+    (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α.timeDeriv).val x = 0 := by
+  -- The slice of `∂_t α` at `x` is the velocity of the constant function `0`.
+  have h' := α.hasDerivAt_mpullback_prodMk_timeDeriv t x
+  simp only [h] at h'
+  exact h'.unique (hasDerivAt_const t 0)
 
 end TauCeti.SmoothForm
 
