@@ -45,6 +45,8 @@ The density of smooth compactly supported functions in these spaces, on a manifo
 * `MeasureTheory.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
   `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
   `s` for the weight `ψ'`.
+* `MeasureTheory.Lp.exists_ae_eq_indicator_weightedRestrict`: the truncation of a class for the
+  weight `φ` to a set where `φ = ψ` is a class for the weight `ψ`, with no larger norm.
 * `MeasureTheory.weightedRestrict_lt_top_of_isCompact`,
   `MeasureTheory.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of an open
   set `Ω` have finite weighted measure, so continuous functions with compact support in `Ω` are
@@ -241,6 +243,32 @@ theorem memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul {ψ' : M → ℝ}
   · refine le_of_eq ?_
     rw [Real.sq_sqrt (by positivity), mul_assoc, ← Real.exp_add]
     ring_nf
+
+/-- **Truncation to a set where two weights agree.** Let `φ`, `ψ` be almost everywhere
+measurable on `Ω`, and `s` a measurable set on which `φ = ψ`. For `u` in the weighted `L²`
+space of weight `φ` on `Ω`, the truncation `s.indicator u` agrees almost everywhere on `Ω` with
+some `v` in the weighted `L²` space of weight `ψ` on `Ω`, and
+`∫_Ω ‖v‖² e^{-ψ} dμ ≤ ∫_Ω ‖u‖² e^{-φ} dμ`. -/
+theorem Lp.exists_ae_eq_indicator_weightedRestrict {G : Type*} [NormedAddCommGroup G]
+    {φ : M → ℝ} (hφ : AEMeasurable φ (μ.restrict Ω)) (hψ : AEMeasurable ψ (μ.restrict Ω))
+    (hs : MeasurableSet s) (hφψ : ∀ x ∈ s, φ x = ψ x) (u : Lp G 2 (μ.weightedRestrict Ω φ)) :
+    ∃ v : Lp G 2 (μ.weightedRestrict Ω ψ), (∀ᵐ x ∂μ.restrict Ω, v x = s.indicator u x) ∧
+      ∫⁻ x in Ω, ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x)) ∂μ ≤
+        ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ x)) ∂μ := by
+  have hmem : MemLp (s.indicator u) 2 (μ.weightedRestrict Ω ψ) := by
+    refine memLp_two_weightedRestrict_of_norm_le_mul (a := s.indicator 1) (C := 1) hφ hψ
+      (((Lp.aestronglyMeasurable u).mono_ac (absolutelyContinuous_weightedRestrict hφ)).indicator
+        hs) (Lp.memLp u) (ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
+    · by_cases hx : x ∈ s <;> simp [hx]
+    · by_cases hx : x ∈ s
+      · simp [hx, hφψ x hx]
+      · simp [hx, (Real.exp_pos _).le]
+  have hv := (ae_weightedRestrict_iff hψ).1 hmem.coeFn_toLp
+  refine ⟨hmem.toLp, hv, lintegral_mono_ae (hv.mono fun x hx ↦ ?_)⟩
+  rw [hx]
+  by_cases hxs : x ∈ s
+  · simp [hxs, hφψ x hxs]
+  · simp [hxs]
 
 variable [TopologicalSpace M]
 
