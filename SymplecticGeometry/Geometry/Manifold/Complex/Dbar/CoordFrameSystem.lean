@@ -433,8 +433,8 @@ and a class `h` of square-integrable `2`-forms of weight `ψ₃`, the right side
 continuous real `ψ` with compact support in the chart image of `Ω`, is integrable for the Haar
 measure of `b'`. -/
 theorem integrable_smul_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
-    (hψ₃ : ContinuousOn ψ₃ Ω) (u : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
-    (h : ComplexL2Form 𝓘(ℝ, E) M 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃))
+    (hψ₃ : ContinuousOn ψ₃ Ω) (u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
+    (h : ComplexL2Form 𝓘(ℝ, E) M 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₃))
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ)
     (hψS : tsupport ψ ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     Integrable (fun z ↦ ψ z • weakDbarChartRhs b p b' ψ₁ u
@@ -470,7 +470,7 @@ of `φ.symm` for `b'`. -/
 theorem neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq (hΩ : IsOpen Ω)
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain) {ψ : E → ℝ}
     (hψ : ContDiff ℝ ∞ ψ)
     (hψU : tsupport ψ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
@@ -480,7 +480,7 @@ theorem neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq (hΩ : IsOpen Ω)
             (F.val x)) z)).1 ∂b'.addHaar =
       ∫ z, ψ z • (riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
           (((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-              Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
+              Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
                 ((extChartAt 𝓘(ℝ, E) p).symm z) : ℂ) *
             Real.exp (-ψ₁ ((extChartAt 𝓘(ℝ, E) p).symm z)))) ∂b'.addHaar := by
   have hθK : tsupport (fun z ↦ (ψ z : ℂ)) ⊆ tsupport ψ := tsupport_comp_subset ofReal_zero ψ
@@ -529,7 +529,7 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ₂ Ω)
     (hψ₃ : ContinuousOn ψ₃ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
     (hFS : F ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain) {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hψc : HasCompactSupport ψ)
@@ -547,7 +547,7 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
             (F.val x)) z) ∂b'.addHaar =
     ∫ z, ψ z • weakDbarChartRhs b p b' ψ₁
         ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-          Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)))
+          Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)))
         (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 2) x).symm
           ((weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hFS⟩).val x)) z ∂b'.addHaar := by
   set G := RoughForm.coordFrameReading b p
@@ -576,7 +576,7 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
         (by simp)).clm_apply continuousOn_const).mono hKS')
   have hH := integrable_smul_weakDbarChartRhs b p b' hΩ hψ₁ hψ₃
     ((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-      Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)))
+      Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)))
     (weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hFS⟩).val hψ.continuous hψc hKS'
   -- The terms with the derivatives of the coefficients cancel the zeroth-order term.
   rw [Finset.sum_congr rfl fun j _ ↦ integral_add (hX j) (hY j), Finset.sum_add_distrib,

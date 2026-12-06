@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 
 /-!
@@ -18,6 +19,8 @@ Evaluation of a composite `g.comp ⟨f, hf⟩` of bundled `C^n` maps whose inner
 the anonymous constructor (`ContMDiffMap.comp_mk_apply`). Such a term has the bare subtype
 `{ f // ContMDiff I I' n f }` as the type of its inner map, so neither `ContMDiffMap.comp_apply`
 nor `ContMDiffMap.coeFn_mk` rewrites it, and `simp` needs this lemma to evaluate it.
+
+Tau Ceti's `e^{t f}` at `t = 0` is the constant function `1` (`ContMDiffMap.expMul_zero`).
 
 The file has the name of Tau Ceti's `Geometry/Manifold/ContMDiffMap/Basic.lean`, which evaluates
 other bundled `C^n` maps pointwise, so that the two can join.
@@ -54,6 +57,20 @@ anonymous constructor, takes the value `g (f x)` at `x`. -/
 theorem comp_mk_apply (g : C^n⟮I', M'; I'', M''⟯) (f : M → M') (hf : ContMDiff I I' n f)
     (x : M) : (g.comp ⟨f, hf⟩) x = g (f x) :=
   rfl
+
+section Exp
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {n : WithTop ℕ∞}
+
+/-- At `t = 0`, `e^{t f}` is the constant function `1`. -/
+@[simp]
+theorem expMul_zero (f : C^n⟮I, M; ℝ⟯) : expMul f 0 = 1 := by
+  ext x
+  simp
+
+end Exp
 
 end ContMDiffMap
 

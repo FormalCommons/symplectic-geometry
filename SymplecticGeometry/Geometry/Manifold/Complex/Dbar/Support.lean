@@ -80,32 +80,32 @@ almost everywhere, for the weight `ψ`, where `η = 1`; in proving this one may 
 private theorem ae_imp_of_forall_cutoff (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω) {ψ : M → ℝ}
     (hψ : ContinuousOn ψ Ω) {U : Set M} (hU : IsOpen U)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
-    (hFU : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, x ∈ U → F.val x = 0)
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
+    (hFU : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂, x ∈ U → F.val x = 0)
     {p : M → Prop}
     (h : ∀ η : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ η Ω → (∀ y ∈ Ω, ‖η y‖ ≤ 1) →
       (fun y ↦ conj (η y)) = η → IsCompact (tsupport η) → tsupport η ⊆ U ∩ Ω →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+      (∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
         (0 : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-          (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)).val y = η y • F.val y) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ, y ∈ U → F.val y = 0) →
-      ∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ, η y = 1 → p y) :
-    ∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ, y ∈ U → p y := by
+          ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)).val y = η y • F.val y) →
+      (∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, y ∈ U → F.val y = 0) →
+      ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, η y = 1 → p y) :
+    ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ, y ∈ U → p y := by
   have : FiniteDimensional ℝ E := .complexToReal E
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   have hFU' := (ae_weightedRestrict_iff (hψ.aemeasurable hΩ.measurableSet)).2
     ((ae_weightedRestrict_iff (hψ₂.aemeasurable hΩ.measurableSet)).1 hFU)
   have hp : ∀ L, IsCompact L → Disjoint L (U ∩ Ω)ᶜ →
-      ∀ᵐ y ∂(weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ).restrict L, p y := by
+      ∀ᵐ y ∂((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ).restrict L, p y := by
     intro L hL hLs
     obtain ⟨σ, hσ, hσ1, hσc, hσU, hσI⟩ := hL.exists_contMDiff_one_nhds_tsupport_subset 𝓘(ℝ, E)
       (hU.inter hΩ) (subset_compl_iff_disjoint_right.2 hLs |>.trans (compl_compl _).subset)
     set η : M → ℂ := fun y ↦ (σ y : ℂ)
     have hts : tsupport η = tsupport σ := by
       simp only [tsupport, Function.support, η, ne_eq, Complex.ofReal_eq_zero]
-    have hv : ∀ᵐ y ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂,
+    have hv : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂,
         (0 : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-          (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)).val y = η y • F.val y := by
+          ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)).val y = η y • F.val y := by
       filter_upwards [hFU, ComplexL2Form.coeFn_zero 𝓘(ℝ, E) M (0 + 1) _] with y hy h0
       rw [ZeroMemClass.coe_zero, h0]
       by_cases hyU : y ∈ U
@@ -126,18 +126,19 @@ continuous on `Ω`. If `F` is in the domain of the Hilbert adjoint `T†` of
 theorem adjoint_weakDbar_ae_eq_zero_of_ae_eq_zero (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
     (hψ₂ : ContinuousOn ψ₂ Ω) {U : Set M} (hU : IsOpen U)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hF : F ∈ (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)).domain)
-    (hFU : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, x ∈ U → F.val x = 0) :
-    ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁, x ∈ U →
+    (hFU : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂, x ∈ U → F.val x = 0) :
+    ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁, x ∈ U →
       (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
-        Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁)) x = 0 := by
+        Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁)) x = 0 := by
   refine ae_imp_of_forall_cutoff hΩ hψ₂ hψ₁ hU hFU fun η hη hηB hηc hηK hηU hv hFU' ↦ ?_
   obtain ⟨C, hC⟩ := exists_norm_dbarRoughForm_sq_mul_exp_le hΩ hψ₁ hψ₂ hη hηK
     (hηU.trans inter_subset_right)
   have key := adjoint_weakDbar_apply_of_ae_eq_smul hΩ hψ₁ hψ₂ hη hηB (C := C)
     (by rw [hηc]; exact hC) hF hv (Submodule.zero_mem _)
-  filter_upwards [key, hFU', Lp.coeFn_zero ℂ 2 (weightedRestrict _ Ω ψ₁)] with y hy hyF h0 hy1
+  filter_upwards [key, hFU', Lp.coeFn_zero ℂ 2 (Measure.weightedRestrict _ Ω ψ₁)]
+    with y hy hyF h0 hy1
   rw [(Submodule.mk_eq_zero _ _).2 rfl, LinearPMap.map_zero, h0, Pi.zero_apply, hy1, one_mul,
     eq_comm, sub_eq_zero, hηc] at hy
   rw [hy]
@@ -152,10 +153,10 @@ everywhere on `U`, then so does `S f`. -/
 theorem weakDbarOne_ae_eq_zero_of_ae_eq_zero (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
     (hψ₃ : ContinuousOn ψ₃ Ω) {U : Set M} (hU : IsOpen U)
     {f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)}
     (hf : f ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain)
-    (hfU : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂, x ∈ U → f.val x = 0) :
-    ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃, x ∈ U →
+    (hfU : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂, x ∈ U → f.val x = 0) :
+    ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₃, x ∈ U →
       (weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hf⟩).val x = 0 := by
   refine ae_imp_of_forall_cutoff hΩ hψ₂ hψ₃ hU hfU fun η hη hηB _ hηK hηU hv hfU' ↦ ?_
   obtain ⟨C, hC⟩ := exists_norm_dbarRoughForm_sq_mul_exp_le hΩ hψ₂ hψ₃ hη hηK

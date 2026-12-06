@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 Let `M` carry a continuous Riemannian metric with volume `riemannianVolume I M`, let `Ω ⊆ M` be
 open, `ψ` continuous on `Ω`, `φ = extChartAt I x` a preferred chart and `K` a compact subset of
 `φ.target ∩ φ.symm ⁻¹' Ω`. This file compares integrals for the weighted measure
-`SymplecticGeometry.weightedRestrict (riemannianVolume I M) Ω ψ` with integrals over `K` of
+`(riemannianVolume I M).weightedRestrict Ω ψ` with integrals over `K` of
 readings through `φ.symm`, for Haar measure on the model, in both directions.
 
 * `exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`, in the
@@ -105,7 +105,7 @@ theorem exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weight
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
       ∫⁻ y in K, g ((extChartAt I x).symm y) ∂μ ≤
-        C * ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
+        C * ∫⁻ p, g p ∂(riemannianVolume I M).weightedRestrict Ω ψ := by
   -- Tau Ceti's chart comparison is stated for the Borel σ-algebra `borel E`.
   obtain rfl : ‹MeasurableSpace E› = borel E := BorelSpace.measurable_eq
   let _ : MeasurableSpace E := borel E
@@ -157,7 +157,7 @@ theorem exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict (hΩ : IsOp
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map (extChartAt I x).symm ≤
-      C • weightedRestrict (riemannianVolume I M) Ω ψ := by
+      C • (riemannianVolume I M).weightedRestrict Ω ψ := by
   obtain ⟨C, hC, hle⟩ :=
     exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x
       μ hK hKD
@@ -173,7 +173,7 @@ the preferred chart at `x` integrable, for an additive Haar measure `μ` on the 
 compact subset of the chart image of `Ω`. -/
 theorem integrableOn_comp_extChartAt_symm_of_memLp {F : Type*} [NormedAddCommGroup F]
     {p : ℝ≥0∞} (hp : 1 ≤ p) {f : M → F}
-    (hf : MemLp f p (weightedRestrict (riemannianVolume I M) Ω ψ)) (hΩ : IsOpen Ω)
+    (hf : MemLp f p ((riemannianVolume I M).weightedRestrict Ω ψ)) (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     IntegrableOn (fun y ↦ f ((extChartAt I x).symm y)) K μ := by
@@ -190,7 +190,7 @@ every preferred chart locally integrable on the chart image of `Ω`, for an addi
 `μ` on the model. -/
 theorem locallyIntegrableOn_comp_extChartAt_symm_of_memLp {F : Type*} [NormedAddCommGroup F]
     {p : ℝ≥0∞} (hp : 1 ≤ p) {f : M → F}
-    (hf : MemLp f p (weightedRestrict (riemannianVolume I M) Ω ψ)) (hΩ : IsOpen Ω)
+    (hf : MemLp f p ((riemannianVolume I M).weightedRestrict Ω ψ)) (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] :
     LocallyIntegrableOn (fun y ↦ f ((extChartAt I x).symm y))
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) μ :=
@@ -207,9 +207,9 @@ theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {F : Type*}
     (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : M → F,
-      AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ) →
+      AEStronglyMeasurable f ((riemannianVolume I M).weightedRestrict Ω ψ) →
       eLpNorm (fun y ↦ f ((extChartAt I x).symm y)) 1 (μ.restrict K) ≤
-        C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
+        C * eLpNorm f p ((riemannianVolume I M).weightedRestrict Ω ψ) := by
   obtain ⟨C, hC, hle⟩ :=
     exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x μ hK hKD
   set ν := (μ.restrict K).map (extChartAt I x).symm
@@ -233,7 +233,7 @@ theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {F : Type*}
       = eLpNorm f 1 ν := (eLpNorm_map_measure hfν hm).symm
     _ ≤ eLpNorm f p ν * ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) :=
         eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hfν
-    _ ≤ C ^ (1 / p).toReal * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) *
+    _ ≤ C ^ (1 / p).toReal * eLpNorm f p ((riemannianVolume I M).weightedRestrict Ω ψ) *
           ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) := by
         gcongr
         exact eLpNorm_le_of_measure_le_smul hle
@@ -249,7 +249,7 @@ theorem exists_lintegral_weightedRestrict_le_mul_setLIntegral_comp_extChartAt_sy
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
       (∀ y ∈ Ω, y ∉ (extChartAt I x).symm '' K → g y = 0) →
-      ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ ≤
+      ∫⁻ p, g p ∂(riemannianVolume I M).weightedRestrict Ω ψ ≤
         C * ∫⁻ y in K, g ((extChartAt I x).symm y) ∂b'.addHaar := by
   classical
   set φ := extChartAt I x
@@ -329,7 +329,7 @@ continuous with respect to the weighted measure on `Ω`. -/
 theorem map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict (ν : Measure E)
     [ν.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    (ν.restrict K).map (extChartAt I x).symm ≪ weightedRestrict (riemannianVolume I M) Ω ψ := by
+    (ν.restrict K).map (extChartAt I x).symm ≪ (riemannianVolume I M).weightedRestrict Ω ψ := by
   obtain ⟨C, -, hle⟩ :=
     exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x ν hK hKD
   exact Measure.absolutelyContinuous_of_le_smul hle
@@ -340,7 +340,7 @@ at `x`, at almost every point of `K` for any additive Haar measure `μ` on the m
 theorem ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict (hΩ : IsOpen Ω)
     (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) {P : M → Prop}
-    (hP : ∀ᵐ y ∂weightedRestrict (riemannianVolume I M) Ω ψ, P y) :
+    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ, P y) :
     ∀ᵐ z ∂μ.restrict K, P ((extChartAt I x).symm z) :=
   ae_of_ae_map (aemeasurable_extChartAt_symm_restrict μ x hK.isClosed.measurableSet
       fun _ hy ↦ (hKD hy).1)
@@ -352,7 +352,7 @@ of the preferred chart at `x` of a function that is almost everywhere strongly m
 weighted measure on `Ω` is almost everywhere strongly measurable on `K`, for any additive Haar
 measure `μ` on the model. -/
 theorem aestronglyMeasurable_comp_extChartAt_symm_restrict {X : Type*} [TopologicalSpace X]
-    {f : M → X} (hf : AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ))
+    {f : M → X} (hf : AEStronglyMeasurable f ((riemannianVolume I M).weightedRestrict Ω ψ))
     (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure]
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     AEStronglyMeasurable (fun z ↦ f ((extChartAt I x).symm z)) (μ.restrict K) :=
@@ -369,7 +369,7 @@ theorem exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict (p :
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : M → V,
       eLpNorm (fun z ↦ f ((extChartAt I x).symm z)) p (μ.restrict K) ≤
-        C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
+        C * eLpNorm f p ((riemannianVolume I M).weightedRestrict Ω ψ) := by
   obtain ⟨C, hC, hle⟩ :=
     exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x μ hK hKD
   exact ⟨C ^ (1 / p).toReal, ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC,
@@ -385,10 +385,10 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm {p :
     (hp : p ≠ ⊤) (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E)
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : M → V,
-      AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume I M) Ω ψ,
+      AEStronglyMeasurable f ((riemannianVolume I M).weightedRestrict Ω ψ) →
+      (∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ,
         y ∉ (extChartAt I x).symm '' K → f y = 0) →
-      eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) ≤
+      eLpNorm f p ((riemannianVolume I M).weightedRestrict Ω ψ) ≤
         C * eLpNorm (fun z ↦ f ((extChartAt I x).symm z)) p (b'.addHaar.restrict K) := by
   obtain ⟨C, hC, hle⟩ :=
     exists_lintegral_weightedRestrict_le_mul_setLIntegral_comp_extChartAt_symm hΩ hψ x b' hK hKD
@@ -400,8 +400,8 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm {p :
   -- Replace `‖f‖ₑ ^ p` by its restriction `g` to the image of `K`, which vanishes everywhere off
   -- that image, as the comparison of measures asks.
   set g : M → ℝ≥0∞ := ((extChartAt I x).symm '' K).indicator fun y ↦ ‖f y‖ₑ ^ p.toReal
-  have hfg : ∫⁻ y, ‖f y‖ₑ ^ p.toReal ∂weightedRestrict (riemannianVolume I M) Ω ψ =
-      ∫⁻ y, g y ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
+  have hfg : ∫⁻ y, ‖f y‖ₑ ^ p.toReal ∂(riemannianVolume I M).weightedRestrict Ω ψ =
+      ∫⁻ y, g y ∂(riemannianVolume I M).weightedRestrict Ω ψ := by
     refine lintegral_congr_ae (hf0.mono fun y hy ↦ ?_)
     by_cases hyK : y ∈ (extChartAt I x).symm '' K
     · simp only [g, indicator_of_mem hyK]
@@ -428,7 +428,7 @@ theorem exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (p : ℝ≥0∞)
       AEStronglyMeasurable G μ → (∀ z ∉ K, G z = 0) →
       (∀ᵐ z ∂μ, z ∈ K → ‖G z‖ ≤ A * ‖F ((extChartAt I x).symm z)‖) →
       eLpNorm G p μ ≤
-        ENNReal.ofReal A * C * eLpNorm F p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
+        ENNReal.ofReal A * C * eLpNorm F p ((riemannianVolume I M).weightedRestrict Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict
     (V := V) p hΩ hψ x μ hK hKD
   refine ⟨C, hC, fun A F G hG hG0 hFG ↦ ?_⟩
@@ -453,16 +453,16 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le {p : ℝ≥0∞}
     (hp : p ≠ ⊤) (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (b' : Module.Basis ι ℝ E)
     (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (A : ℝ) (F : M → V) (G : E → W),
-      AEStronglyMeasurable F (weightedRestrict (riemannianVolume I M) Ω ψ) →
-      (∀ᵐ y ∂weightedRestrict (riemannianVolume I M) Ω ψ,
+      AEStronglyMeasurable F ((riemannianVolume I M).weightedRestrict Ω ψ) →
+      (∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ,
         y ∉ (extChartAt I x).symm '' K → F y = 0) →
       (∀ᵐ z ∂b'.addHaar, z ∈ K → ‖F ((extChartAt I x).symm z)‖ ≤ A * ‖G z‖) →
-      eLpNorm F p (weightedRestrict (riemannianVolume I M) Ω ψ) ≤
+      eLpNorm F p ((riemannianVolume I M).weightedRestrict Ω ψ) ≤
         ENNReal.ofReal A * C * eLpNorm G p b'.addHaar := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm
     (V := V) hp hΩ hψ x b' hK hKD
   refine ⟨C, hC, fun A F G hF hF0 hFG ↦ ?_⟩
-  calc eLpNorm F p (weightedRestrict (riemannianVolume I M) Ω ψ)
+  calc eLpNorm F p ((riemannianVolume I M).weightedRestrict Ω ψ)
       ≤ C * eLpNorm (fun z ↦ F ((extChartAt I x).symm z)) p (b'.addHaar.restrict K) :=
         hle F hF hF0
     _ ≤ C * (ENNReal.ofReal A * eLpNorm G p (b'.addHaar.restrict K)) := by
