@@ -138,6 +138,18 @@ theorem snd_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm �
     (weakDbarChartRhs b p b' ψ u h z).2 = RoughForm.coordFrameReading₂ b p h z :=
   (rfl)
 
+/-- The norm of the first component of `weakDbarChartRhs b p b' ψ u h z` is
+`κ z e^{-ψ (φ.symm z)} ‖u (φ.symm z)‖`, for `κ` the Riemannian Jacobian of the inverse chart
+`φ.symm` in the real basis `b'`. -/
+theorem norm_fst_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2)
+    (z : E) :
+    ‖(weakDbarChartRhs b p b' ψ u h z).1‖ =
+      riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z *
+        Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z)) * ‖u ((extChartAt 𝓘(ℝ, E) p).symm z)‖ := by
+  rw [fst_weakDbarChartRhs, norm_smul, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (riemannianJacobian_nonneg b' _ z), Real.norm_of_nonneg (Real.exp_pos _).le]
+  ring
+
 end Rhs
 
 variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]

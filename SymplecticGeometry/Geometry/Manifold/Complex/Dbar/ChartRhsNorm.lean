@@ -25,8 +25,6 @@ vanishes almost everywhere off `φ.symm '' K`.
 
 ## Main results
 
-* `SymplecticGeometry.norm_fst_weakDbarChartRhs`: the norm of the first component is
-  `κ e^{-ψ ∘ φ.symm} ‖u ∘ φ.symm‖`.
 * `SymplecticGeometry.aestronglyMeasurable_indicator_fst_weakDbarChartRhs`: for `u` almost
   everywhere strongly measurable for the weighted measure, the first component cut off to `K` is
   almost everywhere strongly measurable for Haar measure.
@@ -53,18 +51,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {M : Type*} [Top
   [ChartedSpace E M] [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   {ι ι' : Type*} [Fintype ι'] [DecidableEq ι'] (b : Module.Basis ι ℂ E) (p : M)
   (b' : Module.Basis ι' ℝ E)
-
-/-- The norm of the first component of `weakDbarChartRhs b p b' ψ u h z` is
-`κ z e^{-ψ (φ.symm z)} ‖u (φ.symm z)‖`, for `κ` the Riemannian Jacobian of the inverse chart
-`φ.symm` in the real basis `b'`. -/
-theorem norm_fst_weakDbarChartRhs (ψ : M → ℝ) (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2)
-    (z : E) :
-    ‖(weakDbarChartRhs b p b' ψ u h z).1‖ =
-      riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z *
-        Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z)) * ‖u ((extChartAt 𝓘(ℝ, E) p).symm z)‖ := by
-  rw [fst_weakDbarChartRhs, norm_smul, norm_mul, Complex.norm_real,
-    Real.norm_of_nonneg (riemannianJacobian_nonneg b' _ z), Real.norm_of_nonneg (Real.exp_pos _).le]
-  ring
 
 variable [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E] [IsManifold 𝓘(ℝ, E) 1 M]
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
@@ -102,17 +88,23 @@ theorem exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (hΩ : IsOp
     (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (u : M → ℂ) (h : RoughForm 𝓘(ℝ, E) M ℂ 2),
-      AEStronglyMeasurable u (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) →
       eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar ≤
         C * eLpNorm u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_le_mul_eLpNorm_weightedRestrict_of_ae_le (V := ℂ)
-    (W := ℂ) two_ne_zero ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
+    (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
   obtain ⟨m, B, -, hmB⟩ :=
     exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le p b' hψ hK hKD
-  refine ⟨ENNReal.ofReal B * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC,
-    fun u h hu ↦ hle B u _ hu
-      (aestronglyMeasurable_indicator_fst_weakDbarChartRhs b p b' hΩ hψ hK hKD hu h)
-      (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)⟩
+  -- Add `1` to the constant, so that the bound also holds when the right side is infinite.
+  refine ⟨ENNReal.ofReal B * C + 1,
+    ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, ENNReal.one_ne_top⟩,
+    fun u h ↦ ?_⟩
+  by_cases hu : AEStronglyMeasurable u (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hu, ENNReal.mul_top (by simp)]
+    exact le_top
+  refine (hle B u _ (aestronglyMeasurable_indicator_fst_weakDbarChartRhs b p b' hΩ hψ hK hKD hu h)
+      (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)).trans
+    (by gcongr; exact le_self_add)
   rw [indicator_of_mem hz, norm_fst_weakDbarChartRhs]
   exact mul_le_mul_of_nonneg_right (hmB z hz).2 (norm_nonneg _)
 
@@ -130,7 +122,7 @@ theorem exists_eLpNorm_le_mul_eLpNorm_indicator_fst_weakDbarChartRhs (hΩ : IsOp
       eLpNorm u 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ) ≤
         C * eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le (V := ℂ)
-    (W := ℂ) two_ne_zero ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
+    (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
   obtain ⟨m, B, hm, hmB⟩ :=
     exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le p b' hψ hK hKD
   refine ⟨ENNReal.ofReal m⁻¹ * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC,
@@ -149,7 +141,7 @@ theorem memLp_indicator_fst_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ : Continuous
     MemLp (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ :=
     exists_eLpNorm_indicator_fst_weakDbarChartRhs_le_mul_eLpNorm (ψ := ψ) b p b' hΩ hψ hK hKD
-  exact memLp_iff.2 ((hle u h hu.aestronglyMeasurable).trans_lt
+  exact memLp_iff.2 ((hle u h).trans_lt
     (ENNReal.mul_lt_top hC.lt_top (memLp_iff.1 hu)))
 
 end SymplecticGeometry
