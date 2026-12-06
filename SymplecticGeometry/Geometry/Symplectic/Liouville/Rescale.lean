@@ -169,9 +169,8 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ [FiniteDimensional ℝ
     (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate) (hh : h x ≠ 0)
     (hne : h x + mvfderiv I h x (liouvilleField α x) ≠ 0) :
     ((mextDerivₗ I 1 (funSMulₗ h α)).bilinFormAt x).Nondegenerate :=
-  nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq hnd (fun w ↦ by
-    rw [bilinFormAt_apply, eval₂_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)])
-    hh hne
+  nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq hnd
+    (bilinFormAt_mextDerivₗ_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)) hh hne
 
 /-- **The Liouville field of a rescaled one-form at a point.** On a finite-dimensional manifold,
 if `dα` is nondegenerate at `x`, `h x ≠ 0` and `h x + dh_x(X_x) ≠ 0` for the Liouville field
@@ -182,14 +181,12 @@ theorem liouvilleField_funSMulₗ [FiniteDimensional ℝ E]
     (hne : h x + mvfderiv I h x (liouvilleField α x) ≠ 0) :
     (funSMulₗ h α).liouvilleField x =
       (h x / (h x + mvfderiv I h x (liouvilleField α x))) • liouvilleField α x := by
-  have hX (w : TangentSpace I x) :
-      (mextDerivₗ I 1 α).bilinFormAt x (liouvilleField α x) w = α.val x ![w] := by
-    rw [bilinFormAt_apply, eval₂_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)]
   rw [liouvilleField_eq_iff (SmoothTwoForm.isInvertible_flat_iff.2
-    (nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq hnd hX hh hne))]
+    (nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ hnd hh hne))]
   intro w
   rw [← bilinFormAt_apply]
-  exact bilinFormAt_mextDerivₗ_funSMulₗ_smul_apply_of_bilinFormAt_eq hX hne w
+  exact bilinFormAt_mextDerivₗ_funSMulₗ_smul_apply_of_bilinFormAt_eq
+    (bilinFormAt_mextDerivₗ_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)) hne w
 
 end
 
