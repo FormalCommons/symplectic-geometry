@@ -99,7 +99,7 @@ argument of each.
 
 * [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012], Chapter VIII.
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, Chapter IV.
+  North-Holland, 1990, Chapter IV and §5.2.
 -/
 
 public section
