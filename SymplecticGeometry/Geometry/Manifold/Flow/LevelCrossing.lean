@@ -8,7 +8,7 @@ module
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.Parametric
-import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
@@ -232,9 +232,7 @@ theorem subsingleton_setOf_flow_apply_eq_of_isInvariant
     (hΦ : flowOf v = ⇑Φ) (hg : MDifferentiable I 𝓘(ℝ) g) {O : Set M} (hOinv : IsInvariant Φ O)
     (hgv : ∀ y ∈ O, g y = c → 0 < mvfderiv I g y (v y)) {y : M} (hy : y ∈ O) :
     {t | g (Φ t y) = c}.Subsingleton := by
-  have hcurve : IsMIntegralCurve (fun t ↦ Φ t y) v := by
-    have h := isMIntegralCurve_globalFlow hv hcomplete y
-    rwa [← flowOf_eq_globalFlow hv hcomplete, hΦ] at h
+  have hcurve := isMIntegralCurve_flow_of_flowOf_eq hv hcomplete hΦ y
   exact hcurve.subsingleton_setOfPred_apply_eq_of_mvfderiv_pos (f := g)
     (hg.continuous.comp hcurve.continuous) fun t ht ↦ ⟨hg _, hgv _ (hOinv t hy) ht⟩
 
@@ -246,10 +244,8 @@ theorem isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant
     (hΦ : flowOf v = ⇑Φ) (hg : MDifferentiable I 𝓘(ℝ) g) {O : Set M} (hO : IsOpen O)
     (hOinv : IsInvariant Φ O) (hgv : ∀ y ∈ O, g y = c → 0 < mvfderiv I g y (v y)) :
     IsOpen (O ∩ {x | ∃ t, g (Φ t x) = c}) := by
-  have hcurve (x : M) : IsMIntegralCurve (fun t ↦ Φ t x) v := by
-    have h := isMIntegralCurve_globalFlow hv hcomplete x
-    rwa [← flowOf_eq_globalFlow hv hcomplete, hΦ] at h
-  exact isOpen_inter_setOf_exists_flow_apply_eq hO hOinv hcurve hg.continuous
+  exact isOpen_inter_setOf_exists_flow_apply_eq hO hOinv
+    (isMIntegralCurve_flow_of_flowOf_eq hv hcomplete hΦ) hg.continuous
     fun x hx hxc ↦ ⟨hg x, hgv x hx hxc⟩
 
 /-- **Orbits cross an upward level at most once.** Let `v` be a complete `C¹` field with flow
