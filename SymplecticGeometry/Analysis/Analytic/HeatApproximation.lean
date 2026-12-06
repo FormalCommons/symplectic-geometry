@@ -40,6 +40,8 @@ approximation step in the proof of Theorem 5.53 of Cieliebak–Eliashberg.
 * `ContDiffOn.exists_analyticOnNhd_near`: the approximation for a map that is `C^r` on an open
   set containing `K`.
 * `ContDiff.exists_analyticOnNhd_near`: the same for a map that is `C^r` on the whole space.
+* `ContDiffOn.exists_analyticOnNhd_pi_near`: the `C¹` case on `ι → ℝ`, with its sup norm, in terms
+  of values and first derivatives.
 
 ## References
 

@@ -211,8 +211,8 @@ countable complex manifold whose complex dimension is `n = Fintype.card ι`, and
 smooth and injective on an open set `U`, with maximal totally real tangent images at the points of
 `U`. Let `e j`, for `j` in a finite type, be holomorphic charts of `M`, and `C j ⊆ U` compact
 sets that `φ` maps into the sources of the `e j`. For every `ε > 0` there are an open `U' ⊆ U`
-containing every `C j` and a map `ψ`, real analytic on `U'` and injective on the union of the
-`C j`, with maximal totally real tangent images at the points of that union, such that at every
+containing every `C j` and a map `ψ`, real analytic on `U'` with maximal totally real tangent
+images at the points of `U'`, and injective on the union of the `C j`, such that at every
 point `x` of each `C j`, `ψ x` lies in the source of `e j`, and `e j ∘ ψ` and its derivative at
 `x` are within `ε` of `e j ∘ φ` and its derivative. -/
 theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopology M]
