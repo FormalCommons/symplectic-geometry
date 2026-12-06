@@ -137,10 +137,9 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
 
 ## Implementation notes
 
-The definitions and lemmas follow those of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.flow`,
-which names the flow of an adapted pseudo-gradient in the same way. Tau Ceti's pseudo-gradients
-decrease the function, while a Weinstein field increases it; the bound on the stable set is
-therefore `TauCeti.Flow.le_of_mem_stableSet_of_antitone` applied to `-f`. A critical point is a
+Tau Ceti's pseudo-gradients decrease the function, while a Weinstein field increases it; the
+bound on the stable set is therefore `TauCeti.Flow.le_of_mem_stableSet_of_antitone` applied to
+`-f`. A critical point is a
 rest point, so by `Flow.eq_of_mem_stableSet` it lies on no stable set but its own; the orbit of
 a point `x ≠ p` of the stable set of `p` thus meets no critical point, and
 `IsGradientLike.strictMono_comp` makes the bound strict. The confinement near a
