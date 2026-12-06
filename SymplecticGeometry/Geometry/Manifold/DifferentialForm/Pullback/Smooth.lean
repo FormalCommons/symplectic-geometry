@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 
 /-!
-# Pullback of forms: values, `d`, cut-offs, smoothness, negation, exactness, constant maps, slices
+# Pullback of forms: values, `d`, cut-offs, smoothness, exactness, constant maps, slices
 
 With Tau Ceti's locality and naturality of the exterior derivative, the value of a pullback at a
 point (`TauCeti.mpullback_apply_eq_compContinuousLinearMap` of `Pullback/Basic.lean`) gives `dθ`
@@ -23,9 +23,6 @@ For a boundaryless source model, Tau Ceti's
 `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero`, that a pullback keeps a zero
 first jet in charts, reads with `HasFDerivAt`
 (`TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`).
-On a basis `c` of the tangent space at `x`, the pullback takes the value of `φ (f x)` on the
-image of `c` under the differential, when that is given as a linear equivalence
-(`TauCeti.mpullback_apply_basis_map`).
 With naturality alone, when `f` maps `s` into `t`, a form that is exact on a neighbourhood of `t`
 pulls back to one that is exact on a neighbourhood of `s`
 (`TauCeti.SmoothForm.exists_mem_nhdsSet_mextDerivₗ_mpullback_eq`).
@@ -47,9 +44,8 @@ Let `g : M → M'` be `C^n` on an open set `u`, and `f : M → ℝ` a `C^m` func
 (`TauCeti.isSmoothForm_fun_smul_mpullback`, a step of the proof of Tau Ceti's
 `TauCeti.isSmoothForm_sum_finsupport_smul_mpullback` stated on its own, at any order).
 
-Pulling a form back commutes with negation (`TauCeti.mpullback_neg`), as Tau Ceti's
-`TauCeti.mpullback_sub` says for subtraction. So a diffeomorphism preserves `-σ` exactly when it
-preserves `σ` (`TauCeti.SmoothForm.diffeomorphStabilizer_neg`).
+A diffeomorphism preserves `-σ` exactly when it preserves `σ`
+(`TauCeti.SmoothForm.diffeomorphStabilizer_neg`).
 
 By Tau Ceti's naturality `TauCeti.mpullback_mextDeriv_ofFunction_apply`, and
 `TauCeti.mextDeriv_ofFunction_sub_apply` of `DifferentialForm/ExtDeriv.lean`, if `α = β + dg` at
@@ -83,13 +79,10 @@ under translation by `c`, so is the pullback along `u` of every form
 
 ## Main results
 
-* `Filter.EventuallyEq.mpullback_apply_eq_self`, and its smooth case
-  `TauCeti.SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id`: pulling back along a map that
-  is the identity near `x` does not change the value of a form at `x`.
+* `TauCeti.SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id`: pulling back along a smooth
+  map that is the identity near `x` does not change the value of a smooth form at `x`.
 * `TauCeti.SmoothForm.mpullback_eq_self_of_eq_id`: pulling a smooth form back along a smooth
   map equal to the identity gives the form back.
-* `TauCeti.mpullback_apply_basis_map`: the pullback at `x` on a basis `c` is `φ (f x)` on the
-  image of `c` under the differential, when that is a linear equivalence.
 * `TauCeti.mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`: if a smooth form agrees near `x` with
   `f^* α`, its exterior derivative at `x` is `dα` at `f x` composed with `mfderiv f x`.
 * `TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`: for a boundaryless source model,
@@ -104,7 +97,6 @@ under translation by `c`, so is the pullback along `u` of every form
   map that preserves `ρ`, if the form is so where `ρ` does not vanish.
 * `TauCeti.isSmoothForm_fun_smul_mpullback`: a `C^m` function times the pullback of a `C^m` form
   along a map that is `C^(m+1)` on an open set containing the function's support is a `C^m` form.
-* `TauCeti.mpullback_neg`: the pullback of `-φ` is minus the pullback of `φ`.
 * `TauCeti.SmoothForm.mpullback_eq_iff`: an equation `f^* φ = ψ` of smooth forms is the same
   equation of their underlying rough forms; `TauCeti.SmoothForm.mpullback_eq_mpullback_iff` does
   the same for an equation `f^* φ = g^* ψ` of two pullbacks.
@@ -149,25 +141,6 @@ variable {E H M E' H' M' F : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-
-/-- A map that is the identity near `x` pulls every form back to a form with the same value at
-`x`. -/
-theorem _root_.Filter.EventuallyEq.mpullback_apply_eq_self {f : M → M} {x : M}
-    (h : f =ᶠ[𝓝 x] id) (φ : RoughForm I M F k) : mpullback I I f φ x = φ x := by
-  rw [h.mpullback_eq, mpullback_id]
-
-/-- The pullback `f^* φ` at `x`, evaluated on a basis `c` of the tangent space at `x`, is `φ` at
-`f x` evaluated on the image of `c` under a linear equivalence `e` whose underlying map is the
-differential of `f` at `x`. -/
-theorem mpullback_apply_basis_map {f : M → M'} {x : M}
-    {e : TangentSpace I x ≃L[ℝ] TangentSpace I' (f x)}
-    (he : (e : TangentSpace I x →L[ℝ] TangentSpace I' (f x)) = mfderiv I I' f x)
-    (φ : RoughForm I' M' F k) (c : Module.Basis (Fin k) ℝ (TangentSpace I x)) :
-    mpullback I I' f φ x c = φ (f x) (c.map e.toLinearEquiv) := by
-  rw [mpullback_apply]
-  congr 1
-  funext i
-  simp [← he]
 
 /-- If a smooth form `θ` on `M` agrees near `x` with the pullback `f^* α` of a smooth form `α` on
 `M'` along a map `f` that is `C²` at `x`, then the exterior derivative `dθ` at `x` is `dα` at `f x`
@@ -218,14 +191,6 @@ theorem isSmoothForm_fun_smul_mpullback [IsManifold I 1 M] [IsManifold I' 1 M']
   rw [isSmoothForm_def]
   exact ContMDiffOn.smul_section_of_tsupport hf.contMDiffOn hu hfu fun x hx ↦
     ((hφ.contMDiff (g x)).mpullback_form (hg x hx) hmn).contMDiffWithinAt
-
-/-- Pullback commutes with negation. -/
-@[simp]
-theorem mpullback_neg (f : M → M') (φ : RoughForm I' M' F k) :
-    mpullback I I' f (-φ) = -mpullback I I' f φ := by
-  funext x
-  ext v
-  simp [mpullback_apply]
 
 /-- Let `f : M → M` be differentiable at `x`, and `g : M → F` at `x` and at `f x`, and let the
 one-forms `α` and `β` satisfy `α = β + dg` at `x` and at `f x`. Then at `x`,
