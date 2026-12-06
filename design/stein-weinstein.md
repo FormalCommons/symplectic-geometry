@@ -18438,16 +18438,16 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   and its version with the symplectic form fixed (Theorem 17 and
   Corollary 18, on the compact domain by rows 27a–27d, through Moser's
   argument and *Moser isotopy*; the rescaling of Lemma 19 is then by a
-  constant, and the boundary as a level is 27e). Section C stops at the
-  compact domain, and the library takes the corrected Stein conclusion of
+  constant, and the boundary as a level is 27e1–27e5). Section C stops
+  at the compact domain, and the library takes the corrected Stein conclusion of
   the `ERRATA.md` entry *Giroux's Section C stops at the compact domain*:
   a complex manifold `N`, a diffeomorphism onto the complement, and a
   smooth strictly plurisubharmonic `ψ < 0` on `N`, with the form of `ψ`
   the pullback of `ω`, `ψ ⁻¹' Iic (-ε)` compact for every `ε > 0`, and
   finitely many critical points, none near `Z`; and the Stein function
   `-log (-ψ)` (`IsSteinFunction`), with the critical points of `ψ`.
-  With the Stein function `φ` of 27d and the level `c` of 27e, `N` is
-  the open sublevel `{φ < c}` and `ψ` is `φ - c` there.
+  With the function `ψ` of 27e5, `N` is the open sublevel `{ψ < 0}`
+  and `ψ` is that function there.
 - `Basic.lean` (issue 28): the milestone,
   `exists_steinFunction_and_weinsteinDomain_compl`: for every large `k`,
   a degree-`k` hypersurface `Z` of part 64 with both conclusions: the
@@ -19920,13 +19920,15 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
       (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
       IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
       (∀ x, c₁ ≤ f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
+      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite)
 ```
 
 The form is `ω` itself, on all of `M`; the field is `X` on
 `{f ≥ c₁}`, since `Φ 1` is the identity on the open set off `K`; the
 critical points are those of `ft 1` moved by `(Φ 1)⁻¹`, which maps `K`
-onto itself. `φ` is not `f` near `{f = c}`: the end function changes
+onto itself, so they are finite when those of `f` are (27b: no step
+creates one). `φ` is not `f` near `{f = c}`: the end function changes
 it above `l`. They need not be nondegenerate: row 19 promises only
 that no critical point is created, so the statement claims none.
 
@@ -19970,30 +19972,237 @@ manifold of finite type in which `W` sits with its form; `∂W` is
 transverse to the Liouville field of `φ`, but it is not a level of
 `φ`.
 
-*The boundary as a level (27e, design).* Giroux's Corollary 18 also
+*The boundary as a level (27e).* Giroux's Corollary 18 also
 makes `∂W` the regular top level of the Stein function. Here this
 fails for the `J` above: a hypersurface transverse to the Liouville
 field of a Stein structure need not be `J`-convex (in `ℂ²` with
 `|z|²`, a star-shaped hypersurface need not be pseudoconvex), and a
 regular level of a strictly plurisubharmonic function is. Giroux gets
 it from Theorem 17, whose path keeps one function gradient-like, so
-that its boundary level stays one of the end function. In the library
-it needs one of: a form of row 19 whose marked level `m` is prescribed
-and near which the field and the form stay those of the input (the
-choice of `m` in step 1 of *The comparison inside the handle* is free
-in `(f p, b)`, but the collar of row 19l3 lies above it); or the
-domain `{φ ≤ v}` for a level in the end, compared with `W` along the
-flow of `Y`, Lemma 19 with a non-constant `w`, and Moser's argument
-relative to the boundary with primitives equal at the points of `∂W`.
-For the second, the proof of Lemma 19 as printed has two slips that a
-building issue corrects: the comparison function is
-`φ₃ = a φ₁ + b` with `b < 0`, so the bound must be
-`a < -b / δ` (the printed `a < b / δ` has no positive solution), and
-the function to smooth is `max φ₂ φ₃`, not `max φ₁ φ₂`; the design
-issue checks the rest. Row 27 needs it: the corrected Stein
-conclusion (`Stein.lean` above) takes `∂W` as the level `{φ = c}`
-of the Stein function, so that `φ - c` vanishes exactly on `∂W`; 27d
-alone does not give this.
+that its boundary level stays one of the end function. Row 27 needs
+it: the corrected Stein conclusion (`Stein.lean` above) asks for a
+function that is negative exactly on the interior of the domain, and
+27d alone does not give one.
+
+Row 19 is left as it is. Keeping `{f = c}` as a level of the Stein
+function would ask row 19 for an integrable `J` near `{f = c}` for
+which the levels of the input function are convex, with the input
+form: nothing in rows 19–20 builds one, since row 19 keeps the input
+structure only on the collar of row 19l3, above the level where its
+function stops being Stein. The route below changes the domain and the
+function instead, as Giroux's proof of Corollary 18 does, but it needs
+neither Theorem 17 nor Gray's theorem: 27d already gives the form
+`σW` on all of `W`.
+
+Notation, on a complex manifold `M` modelled on `E`: for a smooth
+`φ`, `λ_φ = -dφ ∘ J` and `ω_φ = dλ_φ` (in Lean `ω_φ` is
+`mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+(mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))`, as in 27d), and
+`X_φ = dCLiouvilleField φ`. Where `φ` is strictly plurisubharmonic,
+`ι_{X_φ} ω_φ = λ_φ` and `dφ (X_φ) > 0` off the critical points
+(`interior_dCLiouvilleField`, `mvfderiv_dCLiouvilleField_pos`).
+
+*Lemma 19, corrected (27e1).* [Giroux2017], Lemma 19, read in
+arXiv:1803.05929v1: for `φ₁ = φ - v`, a positive `w`, and a large
+constant `C`, the function `φ₂ = (w + C φ₁) φ₁` has
+`dφ₂ = w dφ₁` at the points of `{φ₁ = 0}`, and is strictly
+plurisubharmonic near that level: there its Levi form is
+`w L_φ` plus terms in `∂w` and `∂φ₁` that the term
+`2 C |∂φ₁ (ξ)|²` absorbs, by the Cauchy–Schwarz inequality with
+the lower bound of `L_φ` on the compact level. Take `δ > 0` so small
+that on the collar `{-δ ≤ φ₁ ≤ 0}` the function `φ₂` is strictly
+plurisubharmonic, `dφ₂ (X_φ) > 0`, `w + C φ₁ > 0`, and `φ` has no
+critical point; then `b = (1 / 2) sup {φ₂ x | φ₁ x = -δ}` is
+negative. The comparison function is `φ₃ = a φ₁ + b` with
+`0 < a < -b / δ`: then `φ₃ > 2 b ≥ φ₂` on `{φ₁ = -δ}` and
+`φ₃ = b < 0 = φ₂` on `{φ₁ = 0}`. The function to smooth is
+`max φ₂ φ₃`. The arXiv text writes `max (φ₁, φ₂)` there, which is
+a slip; the building issue checks the printed form of the bound on
+`a` (no positive `a` is below `b / δ`, as `b < 0`) and records both
+in `ERRATA.md`. Lemma 19 also claims that the new function is Morse
+and a reparametrization of `φ₁` up to a diffeomorphism; neither is
+used here, and the statement below claims neither. The smoothing is
+the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
+with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
+and `_of_lt` (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
+with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
+critical points are those of `φ₃`, by
+`mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
+(`Geometry/Manifold/SmoothedMax.lean`), since in the collar `dφ₂`
+and `dφ₃` are both positive on `X_φ`. Outside `{φ ≤ v}` the function
+is at least `φ₂ > 0`; inside it is negative for a small smoothing
+width. In
+`Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
+
+```lean
+theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
+    {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {v : ℝ} (hK : IsCompact (φ ⁻¹' Iic v))
+    {U : Set M} (hU : IsOpen U) (hKU : φ ⁻¹' Iic v ⊆ U)
+    (hφ : ∀ x ∈ U, IsManifoldStrictlyPlurisubharmonicAt E φ x)
+    (hv : ∀ x, φ x = v → x ∉ criticalPoints 𝓘(ℝ, E) φ)
+    {w : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hw : ∀ x, 0 < w x) :
+    ∃ (ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (U' : Set M), IsOpen U' ∧ φ ⁻¹' Iic v ⊆ U' ∧
+      (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
+      (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
+      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ
+```
+
+Since `ψ` and `φ - v` share the level `{φ = v}`, the equality of
+differentials there gives `λ_ψ = w λ_φ` at its points, as covectors
+on the whole tangent space.
+
+*The comparison of the domains.* On a complex manifold `M` with a
+Stein function `φ` whose `(ω_φ, X_φ, φ)` is a Weinstein structure
+(27d gives both), let `K = ρ ⁻¹' Iic 0` be compact for a smooth `ρ`
+with `dρ (X_φ) > 0` on `{ρ = 0}` and every critical point of `φ` in
+`{ρ < 0}`. Take `v` above `φ` on `K`; it is a regular value. Forward
+trajectories of `X_φ` that start in `{ρ ≥ 0}` stay there, so the
+stable sets of the critical points lie in `{ρ < 0}`, and
+`exists_diffeomorph_image_sublevel_eq` (`Handle/Attachment.lean`),
+for the cobordism of `φ` between a level below its minimum and `v`,
+with `g = ρ`, gives a smooth `τ ≥ 0` with compact support and a
+diffeomorphism `Ψ x = Fl_{τ x} x` of `M`, `Fl` the flow of `X_φ`,
+with `Ψ '' K = V := φ ⁻¹' Iic v`. As `L_{X_φ} λ_φ = λ_φ` and
+`λ_φ (X_φ) = 0`, `Ψ^* λ_φ = e^τ λ_φ` at every point. The forms
+`d(e^{t τ} λ_φ)`, `t ∈ [0, 1]`, are symplectic by
+`isNondegenerate_rescaledForm`: `1 + t dτ (X_φ)` is a convex
+combination of `1` and `1 + dτ (X_φ)`, the factor by which `Ψ`
+stretches the trajectories, which is positive since `Ψ` is a
+diffeomorphism equal to the identity off a compact set (no component
+of `M` is compact, as `φ` is strictly plurisubharmonic).
+
+Apply 27e1 with `w = e^{-τ ∘ Ψ⁻¹}`. Then at the points of `∂K`,
+`Ψ^* λ_ψ = e^{-τ} e^τ λ_φ = λ_φ`. On `V` the forms
+`λ_s = (1 - s) λ_φ + s λ_ψ` are `λ` of the strictly
+plurisubharmonic `(1 - s) (φ - v) + s ψ`, so `dλ_s` is
+symplectic near `V` and the field of `λ_s` points out of `V`. The
+path of primitives on a neighbourhood of `K`: first `e^{t τ} λ_φ`,
+then `Ψ^* λ_s`, run with the clock `Real.smoothTransition` so that
+the family is smooth. All are Liouville forms of symplectic forms
+on `K` whose fields point out of `K`, and at the points of `∂K` each
+is `μ λ_φ` for a positive function `μ`, equal to `1` at both ends.
+
+*Giroux's rescaling (27e2).* The proof of Corollary 18 multiplies
+such a path by positive functions `w_r` with `w_r μ_r = 1` on the
+boundary and `1 + Z_r (log w_r) > 0` for the field `Z_r` of the
+`r`-th form: `d(w λ) = w (dλ + d log w ∧ λ)` has top power
+`w ^ n (1 + Z (log w)) (dλ) ^ n`, so it stays symplectic (the
+library's `rescaledForm` and `isNondegenerate_rescaledForm`,
+`Liouville/Rescale.lean`, pointwise). Giroux says only that such
+`w_r` are easy to find. A construction: the backward flow of `Z_r`
+from `∂K` stays in `K` and embeds `∂K × (-∞, 0]`, since `Z_r` points
+out; with `H` a bound for `log μ_r` and a cutoff `β` of the flow
+time `s`, `0 ≤ β' ≤ 2`, equal to `1` near `0` and to `0` below
+`-1`, put `log w_r = -(log μ_r ∘ π_r) β (s / (2 H + 1))` on the
+collar and `0` inside, `π_r` the projection to `∂K` along `Z_r`.
+Then `Z_r (log w_r) ≥ -2 H / (2 H + 1) > -1`, and `w_0 = w_1 = 1`
+since `μ_0 = μ_1 = 1`. The family of flows is smooth in `r` as one
+flow on `unitInterval × M`. In
+`Geometry/Symplectic/Liouville/BoundaryRescale.lean`, with
+`SmoothForm.liouvilleField` of `Liouville/OfPrimitive.lean`:
+
+```lean
+theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
+    {Λ : unitInterval → SmoothForm I M ℝ 1} (hΛ : IsSmoothFamily (𝓡∂ 1) Λ)
+    {ρ : C^∞⟮I, M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
+    (hnd : ∀ r x, ρ x ≤ 0 → ((mextDerivₗ I 1 (Λ r)).bilinFormAt x).Nondegenerate)
+    (hout : ∀ r x, ρ x = 0 → 0 < mvfderiv I ρ x ((Λ r).liouvilleField x))
+    {μ : unitInterval → M → ℝ} (hμ : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (uncurry μ))
+    (hμpos : ∀ r x, 0 < μ r x) (hμ₀ : μ 0 = 1) (hμ₁ : μ 1 = 1)
+    (hΛμ : ∀ r x, ρ x = 0 → (Λ r).val x = μ r x • (Λ 0).val x) :
+    ∃ w : unitInterval → C^∞⟮I, M; ℝ⟯,
+      ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ (fun p : unitInterval × M ↦ w p.1 p.2) ∧
+      (∀ r x, 0 < w r x) ∧ w 0 = 1 ∧ w 1 = 1 ∧
+      (∀ r x, ρ x = 0 → w r x * μ r x = 1) ∧
+      ∀ r x, ρ x ≤ 0 →
+        ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (w r) (Λ r))).bilinFormAt x).Nondegenerate
+```
+
+The family `r ↦ SmoothForm.funSMulₗ (w r) (Λ r)` is then smooth, the
+lemma that 27e4 needs for 27e3.
+
+*Moser's argument fixing the boundary (27e3).* The rescaled path
+`e_r = w_r Λ_r` agrees with `λ_φ` at the points of `∂K`, as covectors
+on the whole tangent space. So the Moser field, with
+`ι_{X_r} de_r = -∂_r e_r`, vanishes on `∂K`; its flow fixes `∂K`
+and maps `K` onto itself, and a cut-off equal to `1` near `K` changes
+nothing along the trajectories that start in `K`. This adapts
+`TauCeti.SmoothForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_timeDeriv`
+(`Moser/Family.lean`), where the primitive vanishes on all of the
+compact set; here it vanishes only on its frontier, and the
+conclusion holds at the points of the set. In `Moser/Family.lean`:
+
+```lean
+theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
+    {τ : unitInterval → SmoothTwoForm I M} (hτ : ∀ t, (τ t).IsClosed)
+    {β : unitInterval → SmoothForm I M ℝ 1} (hβ : IsSmoothFamily (𝓡∂ 1) β)
+    (hdβ : ∀ t, mextDeriv (β t).val = (τ t - τ 0).val)
+    {K : Set M} (hK : IsCompact K)
+    (hnd : ∀ t, ∀ x ∈ K, ((τ t).bilinFormAt x).Nondegenerate)
+    (hβK : ∀ t, ∀ x ∈ frontier K, (β t).val x = 0) :
+    ∃ Φ : Diffeotopy I ∞ M, (∀ t, ∀ x ∈ frontier K, Φ (t, x) = x) ∧
+      (∀ t, Φ.timeSlice t '' K = K) ∧
+      ∀ t, ∀ x ∈ K,
+        (SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff (τ t)).val x =
+          (τ 0).val x
+```
+
+*The level (27e4).* With `τ_r = de_r` and `β_r = e_r - e_0`,
+27e3 gives `Φ`, and `Θ = Ψ ∘ Φ_1` maps `K` onto `V = ψ ⁻¹' Iic 0` and
+`∂K` onto `{ψ = 0}`, with `Θ^* ω_ψ = ω_φ` on `K`, since
+`e_0 = λ_φ` and `e_1 = Ψ^* λ_ψ`. In `Weinstein/Stein/Level.lean`:
+
+```lean
+theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq
+    [T2Space M] {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hφ : IsSteinFunction E φ)
+    (hW : IsWeinsteinStructure ω_φ (dCLiouvilleField φ) φ)
+    {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
+    (hρ : ∀ x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x (dCLiouvilleField φ x))
+    (hc : criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0) :
+    ∃ (ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (Θ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M),
+      Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
+      (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
+      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      ∀ x, ρ x ≤ 0 →
+        (SmoothForm.mpullback Θ Θ.contMDiff ω_ψ).val x = ω_φ.val x
+```
+
+`ψ` need not be proper on `M`, and the statement does not ask it to
+be: row 27 uses it only on `{ψ < 0}`.
+
+*The domain (27e5).* In `Weinstein/Stein/Domain.lean`, by the steps
+of 27d up to the complex manifold `N` with the Stein function `φ`,
+then 27e4 with `ρ` the function `F - c` of the completion read in
+`N`: `dF` is positive on the field there, which is `Y` near `∂W`, and
+the critical points of `φ` lie in `{F < c₁}`. The pullback of `ω_ψ`
+is `σW`, since that of `ω_φ` is (27d). The critical points of `ψ` in
+`ψ ⁻¹' Iic 0` are among those of `φ`, which are finite: for this, 27c
+also states that `φ` has finitely many critical points when `f` has,
+as its proof gives (they are the images under `(Φ 1)⁻¹` of those of
+`ft 1`, which lie among those of `f`), and `W` has finitely many
+(`IsWeinsteinDomain.finite_criticalPoints`), the end none. If 27d is
+merged by then, 27e5 shares its steps through a lemma of
+`Domain.lean` rather than repeating them.
+
+```lean
+theorem IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq
+    (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (ι : W → N)
+      (hι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ ι) (ψ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯),
+      Injective ι ∧ range ι = ψ ⁻¹' Iic 0 ∧
+      ι '' (𝓡∂ (n + 1)).boundary W = ψ ⁻¹' {0} ∧
+      (∀ p, ψ p ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ p) ∧
+      (∀ p, ψ p = 0 → p ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
+      SmoothForm.mpullback ι hι ω_ψ = σW ∧
+      (criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0).Finite
+```
+
+Row 27 takes the open set `{ψ < 0}` of `N`, which `ι` identifies
+with the interior of `W`, and `ψ` there.
 
 *Steps.*
 
@@ -20010,11 +20219,21 @@ alone does not give this.
 - 27d, `Weinstein/Stein/Domain.lean`: the remodelling of the
   completion and `IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`.
   300 lines.
-- 27e, this file: the design of the boundary as a regular level, which
-  row 27 needs.
+- 27e1, `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
+  Lemma 19, corrected, with its `ERRATA.md` entry. 250 lines.
+- 27e2, `Geometry/Symplectic/Liouville/BoundaryRescale.lean`: the
+  rescaling of a path of Liouville forms along the boundary. 350 lines.
+- 27e3, `Moser/Family.lean`: Moser's argument mapping a compact set onto
+  itself. 200 lines.
+- 27e4, `Weinstein/Stein/Level.lean`: the comparison of the domains,
+  the path, and `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`.
+  400 lines.
+- 27e5, `Weinstein/Stein/Domain.lean`:
+  `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`.
+  200 lines.
 
-27b builds on 27a and row 19, 27c on 27b, 27d on 27c. Row 27 builds on
-27d and 27e.
+27b builds on 27a and row 19, 27c on 27b, 27d on 27c. 27e4 builds on
+27e1, 27e2 and 27e3, 27e5 on 27d and 27e4. Row 27 builds on 27e5.
 
 ## What the part uses
 
@@ -20266,8 +20485,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27b | Finitely many steps across critical levels, below a level that holds every critical point | `Stein/FiniteType.lean` | 19, 27a | 400 |
 | 27c | A Stein structure with the form fixed on a Weinstein manifold of finite type | `Stein/FiniteType.lean` | 27b | 300 |
 | 27d | A Weinstein domain in a Stein manifold with its form | `Stein/Domain.lean` | 27c | 300 |
-| 27e | Design: the boundary of the domain as a regular level (Corollary 18, Lemma 19) | this file | 27d | — |
-| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27d, 27e | 450 |
+| 27e1 | Lemma 19, corrected: a strictly plurisubharmonic function with a prescribed differential along a regular level | `Complex/JConvex/BoundaryRescaling.lean` | — | 250 |
+| 27e2 | Rescaling a path of Liouville forms so that they agree along the boundary | `Liouville/BoundaryRescale.lean` | — | 350 |
+| 27e3 | Moser's argument mapping a compact set onto itself, with primitives vanishing on its frontier | `Moser/Family.lean` | — | 200 |
+| 27e4 | A compact domain of a Stein manifold as a sublevel, with its form | `Stein/Level.lean` | 27e1, 27e2, 27e3 | 400 |
+| 27e5 | The boundary of the Weinstein domain as a regular level | `Stein/Domain.lean` | 27d, 27e4 | 200 |
+| 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27e5 | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
 
