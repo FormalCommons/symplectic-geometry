@@ -45,6 +45,11 @@ function.
   `SymplecticGeometry.isSmoothFamily_mpullbackDCSegment` (it is a smooth family) and its endpoints
   `SymplecticGeometry.mpullbackDCSegment_zero` (`Ψ^* λ_φ`) and
   `SymplecticGeometry.mpullbackDCSegment_one` (`Ψ^* λ_ψ`).
+* `SymplecticGeometry.mpullbackDCSegment_val_eq_smul_of_eq_zero`: on `ρ ⁻¹' {0}`, when `Ψ` maps
+  it into `φ ⁻¹' {v}` and `dψ = e^{-τ ∘ Ψ⁻¹} dφ` there, the family at `s` is
+  `((1 - s) e^τ + s) λ_φ`. It uses that `λ_ψ` at a point depends only on `dψ` there
+  (`covectorComplexStructure_mextDerivₗ_ofFunction_val_eq_smul`, `Dolbeault/Potential.lean`)
+  and that a pullback at `x` depends only on the form at `Ψ x` (`TauCeti.mpullback_apply_congr`).
 
 ## References
 
@@ -117,6 +122,38 @@ theorem mpullbackDCSegment_one :
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) := by
   simp [mpullbackDCSegment_def]
+
+/-- **The family along the zero level of `ρ`.** Suppose that `Ψ^* λ_φ = e^τ λ_φ` at every point,
+that `Ψ` maps `ρ ⁻¹' {0}` into the level `φ ⁻¹' {v}`, and that `dψ = w dφ` along that level, with
+`w (Ψ x) = e^{-τ x}`. Then at every `x` with `ρ x = 0` the family at `s` is
+`((1 - s) e^{τ x} + s) λ_φ`, since there `Ψ^* λ_ψ = λ_φ`. -/
+theorem mpullbackDCSegment_val_eq_smul_of_eq_zero {τ ρ w : M → ℝ} {v : ℝ}
+    (hΨφ : ∀ x, (SmoothForm.mpullback Ψ hΨ ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x =
+      Real.exp (τ x) • ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x)
+    (hΨρ : Ψ '' (ρ ⁻¹' {0}) ⊆ φ ⁻¹' {v})
+    (hψ : ∀ y, φ y = v → mvfderiv 𝓘(ℝ, E) ψ y = w y • mvfderiv 𝓘(ℝ, E) φ y)
+    (hw : ∀ x, w (Ψ x) = Real.exp (-τ x)) (s : unitInterval) {x : M} (hx : ρ x = 0) :
+    (mpullbackDCSegment Ψ hΨ φ ψ s).val x =
+      ((1 - (s : ℝ)) * Real.exp (τ x) + s) • ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
+  set lφ := (ofComplexManifold E M).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))
+  set lψ := (ofComplexManifold E M).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))
+  -- At `Ψ x`, on the level of `φ`, `λ_ψ = e^{-τ x} λ_φ`, so `Ψ^* λ_ψ = λ_φ` at `x`.
+  have hlψ : lψ.val (Ψ x) = (Real.exp (-τ x) • lφ.val) (Ψ x) := by
+    rw [Pi.smul_apply, ← hw]
+    exact covectorComplexStructure_mextDerivₗ_ofFunction_val_eq_smul
+      (hψ _ (hΨρ (mem_image_of_mem Ψ hx)))
+  have hΨψ : (SmoothForm.mpullback Ψ hΨ lψ).val x = lφ.val x := by
+    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply_congr hlψ, TauCeti.mpullback_smul,
+      Pi.smul_apply, ← SmoothForm.coe_mpullback Ψ hΨ, hΨφ, smul_smul, ← Real.exp_add,
+      neg_add_cancel, Real.exp_zero, one_smul]
+  rw [mpullbackDCSegment_def, map_add, map_smul, map_smul, Submodule.coe_add, Pi.add_apply,
+    Submodule.coe_smul, Submodule.coe_smul, Pi.smul_apply, Pi.smul_apply, hΨφ, hΨψ, smul_smul,
+    add_smul]
 
 variable [FiniteDimensional ℂ E] [T2Space M]
 
