@@ -56,6 +56,12 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
 * `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
   if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
+* `TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarRoughForm_sq_le`: if
+  `‖df_x v + i df_x (J v)‖ ^ 2 ≤ B ‖v‖ ^ 2` for every `v`, with `0 ≤ B`, then the squared
+  Hermitian Gram norm of `∂bar_J f` at `x` is at most `B / 2`. Here `∂bar_J f x` is half of
+  `v ↦ df_x v + i df_x (J v)`, and
+  `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq_le` bounds the
+  squared Gram norm of a complex `1`-form by twice its squared operator norm.
 * `SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt`:
   on a complex manifold, for `h` holomorphic at `x` with values in a complex normed space,
   `∂bar (G ∘ h) x v = conjWirtingerDeriv G (h x) (dh_x v)`; for instance for a holomorphic
@@ -149,6 +155,25 @@ theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
     (κ : ℝ) : κ * ‖J.delFunction f a‖ ≤ ‖J.dbarFunction f a‖ := by
   rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
   exact ContinuousLinearMap.opNorm_nonneg _
+
+variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+open SymplecticGeometry WithHermitianGram in
+/-- If `f : M → ℂ` satisfies `‖df_x v + i df_x (J v)‖ ^ 2 ≤ B * ‖v‖ ^ 2` for every tangent vector
+`v` at `x`, with `0 ≤ B` and the norm of a Riemannian metric, then the squared Hermitian Gram norm
+of the `1`-form `∂bar_J f` at `x` is at most `B / 2`. -/
+theorem norm_toWithHermitianGram_dbarRoughForm_sq_le (J : SmoothAlmostComplexStructure I M)
+    {f : M → ℂ} {x : M} {B : ℝ} (hB : 0 ≤ B)
+    (h : ∀ v : TangentSpace I x,
+      ‖mvfderiv I f x v + Complex.I • mvfderiv I f x (J x v)‖ ^ 2 ≤ B * ‖v‖ ^ 2) :
+    ‖toWithHermitianGram I M 1 x (J.dbarRoughForm f x)‖ ^ 2 ≤ B / 2 := by
+  -- `∂bar_J f x v` is half of `df_x v + i df_x (J v)`.
+  have hl := norm_toWithHermitianGram_ofSubsingleton_sq_le_of_norm_apply_sq_le x
+    (J.dbarFunction f x) (B := B / 4) (by positivity) fun v ↦ by
+      rw [dbarFunction_apply, norm_smul, mul_pow, norm_inv, Real.norm_ofNat]
+      linarith [h v]
+  rw [dbarRoughForm_def]
+  linarith
 
 section ComplexManifold
 
