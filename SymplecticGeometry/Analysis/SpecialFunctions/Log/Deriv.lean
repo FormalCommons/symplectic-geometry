@@ -21,6 +21,11 @@ It also treats `u ↦ √(log (u / δ))` for `δ > 0`, which vanishes at `δ`: i
 `C^n` at every `r < c` (`Real.contDiffAt_neg_log_sub`), with derivative `(c - r)⁻¹`
 (`Real.hasDerivAt_neg_log_sub`) and second derivative `((c - r) ^ 2)⁻¹`
 (`Real.iteratedDeriv_two_neg_log_sub`) there.
+
+Its sublevel sets are half-lines: for `r < c`, `-log (c - r) ≤ t` iff `r ≤ c - e^{-t}`
+(`Real.neg_log_sub_le_iff`). Composed with a function `ρ < c` on a set `Ω` of a topological
+space, this puts each sublevel set `{x ∈ Ω | -log (c - ρ x) ≤ t}` in
+`closure Ω ∩ {ρ ≤ c - e^{-t}}` (`SymplecticGeometry.setOf_neg_log_sub_le_subset`).
 -/
 
 public section
@@ -70,6 +75,23 @@ theorem iteratedDeriv_two_neg_log_sub {c r : ℝ} (hr : r < c) :
     ((hasDerivAt_id' r).const_sub c).inv (sub_ne_zero.2 hr.ne')
   rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv.deriv_eq, hd.deriv, neg_neg, one_div]
 
+/-- For `r < c`, `-log (c - r) ≤ t` if and only if `r ≤ c - exp (-t)`. -/
+theorem neg_log_sub_le_iff {c r t : ℝ} (hr : r < c) : -log (c - r) ≤ t ↔ r ≤ c - exp (-t) := by
+  rw [neg_le, le_log_iff_exp_le (sub_pos.2 hr), le_sub_comm]
+
 end Real
+
+namespace SymplecticGeometry
+
+open Set
+
+/-- If `ρ < c` on `Ω`, the points of `Ω` where `-log (c - ρ)` is at most `t` are points of
+`closure Ω` where `ρ ≤ c - e^{-t}`. -/
+theorem setOf_neg_log_sub_le_subset {M : Type*} [TopologicalSpace M] {ρ : M → ℝ} {c : ℝ}
+    {Ω : Set M} (hρc : ∀ x ∈ Ω, ρ x < c) (t : ℝ) :
+    {x ∈ Ω | -Real.log (c - ρ x) ≤ t} ⊆ closure Ω ∩ ρ ⁻¹' Iic (c - Real.exp (-t)) :=
+  fun x ⟨hxΩ, hxt⟩ ↦ ⟨subset_closure hxΩ, (Real.neg_log_sub_le_iff (hρc x hxΩ)).1 hxt⟩
+
+end SymplecticGeometry
 
 end
