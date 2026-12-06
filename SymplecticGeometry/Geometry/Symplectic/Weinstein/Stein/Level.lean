@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 
 /-!
 # A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
@@ -23,9 +22,9 @@ a time change `Ψ x = Φ (τ x) x` along the flow `Φ` of `X_φ`, carrying `ρ �
 The move is
 `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`
 (`Weinstein/Handle/Attachment.lean`), for `g = ρ` and `b = v`. The pullback is the time-change
-formula `TauCeti.mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq`
-(`Liouville/TimeChange.lean`), since `ι_{X_φ} ω_φ = λ_φ`
-(`SymplecticGeometry.interior_dCLiouvilleField`) and `dλ_φ = ω_φ`.
+formula `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`
+(`Weinstein/Handle/StableDisc.lean`), since `ι_{X_φ} ω_φ = λ_φ`
+(`SymplecticGeometry.interior_dCLiouvilleField`).
 
 This is the first step of Giroux's proof of Corollary 18 [Giroux2017], which makes the boundary of
 a Weinstein domain inside a Stein manifold a regular level of a strictly plurisubharmonic
@@ -88,10 +87,8 @@ theorem exists_diffeomorph_image_sublevel_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ
   have hl : RoughForm.interior (dCLiouvilleField φ) (mextDerivₗ 𝓘(ℝ, E) 1 lφ).val = lφ.val :=
     interior_dCLiouvilleField φ hW.isSymplectic.isNondegenerate
   have hΨf : ⇑Ψ = fun z ↦ hW.flow (τ z) z := funext hΨ
-  rw [hΨf, flow_def, ← hl]
-  exact mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq _
-    (hl ▸ lφ.contMDiff.mdifferentiable (by simp)) hW.mextDeriv_interior rfl _
-    (hτ.mdifferentiableAt (by simp))
+  rw [hΨf, ← hl]
+  exact hW.mpullback_flow_timeChange_apply (hτ.mdifferentiableAt (by simp))
 
 end IsWeinsteinStructure
 

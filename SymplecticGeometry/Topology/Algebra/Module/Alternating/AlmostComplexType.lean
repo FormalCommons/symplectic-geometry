@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Topology
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.Algebra.Module.Alternating.AlmostComplexType
 import Mathlib.Analysis.Normed.Operator.Basic
@@ -24,7 +25,10 @@ the constant real `1`-form `Module.Basis.conjCoordForm b k`, `v ↦ conj (b.coor
 conjugate of the `k`-th coordinate functional of `b`, and shows that it has type `(0,1)` for
 multiplication by `i` (`Module.Basis.isOfType_conjCoordForm`). It is the analogue on `E`, for one
 index, of Tau Ceti's `ContinuousAlternatingMap.conjCoordForm` on `ι → ℂ`, and of its lemma
-`ContinuousAlternatingMap.isOfType_conjCoordForm`.
+`ContinuousAlternatingMap.isOfType_conjCoordForm`. For a family of coefficients `g : E → ι → ℂ`,
+the flat form `Module.Basis.sumConjCoordForm b g`, `z ↦ ∑ k, g z k • b.conjCoordForm k`, that is
+`∑ k, gₖ dz̄ₖ`, has type `(0,1)` at every point, takes the value `g z k` on `b k`, is as smooth and
+as compactly supported as `g`, and is complex linear in `g`.
 
 Finally, a form of type `(0,k)` for multiplication by `i` on `E` vanishes as soon as it vanishes on
 every increasing family of vectors of a complex basis of `E`
@@ -39,6 +43,11 @@ Ceti's `ContinuousAlternatingMap.IsOfType.apply_eq_sum_prod_conj_smul`, written 
 vectors of `ι → ℂ`, carried out for a basis of `E`. Hence these values bound the form: there is
 `C`, depending only on `b` and `k`, with `‖α v‖ ≤ C * (∑ f, ‖α (b ∘ f)‖) * ∏ a, ‖v a‖`
 (`ContinuousAlternatingMap.IsOfType.exists_norm_apply_le_sum_norm_apply_basis`).
+
+## References
+
+* L. Hörmander, *An introduction to complex analysis in several variables*, 3rd ed.,
+  North-Holland, 1990, §5.2.
 -/
 public section
 
@@ -95,6 +104,75 @@ theorem isOfType_conjCoordForm :
   rw [ContinuousAlternatingMap.isOfType_zero_one_iff]
   intro v
   simp
+
+end Module.Basis
+
+/-! ### Combinations of the conjugate coordinate forms -/
+
+namespace Module.Basis
+
+open scoped ComplexConjugate
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type*}
+  [Fintype ι] (b : Module.Basis ι ℂ E) (g : E → ι → ℂ)
+
+/-- The flat `1`-form `∑ k, g k dz̄ₖ` on `E`: at `z`, the combination of the conjugate coordinate
+forms `b.conjCoordForm k` with the coefficients `g z k`. -/
+noncomputable def sumConjCoordForm (z : E) : E [⋀^Fin 1]→L[ℝ] ℂ :=
+  ∑ k, g z k • b.conjCoordForm k
+
+/-- The definition of `Module.Basis.sumConjCoordForm`. -/
+theorem sumConjCoordForm_def (z : E) :
+    b.sumConjCoordForm g z = ∑ k, g z k • b.conjCoordForm k :=
+  (rfl)
+
+/-- The value of `b.sumConjCoordForm g` at `z` on `v` is `∑ k, g z k * conj (b.coord k (v 0))`. -/
+@[simp]
+theorem sumConjCoordForm_apply (z : E) (v : Fin 1 → E) :
+    b.sumConjCoordForm g z v = ∑ k, g z k * conj (b.coord k (v 0)) := by
+  simp [sumConjCoordForm_def]
+
+/-- The value of `b.sumConjCoordForm g` at `z` on the basis vector `b k` is `g z k`. -/
+@[simp high]
+theorem sumConjCoordForm_apply_basis (z : E) (k : ι) : b.sumConjCoordForm g z ![b k] = g z k := by
+  classical
+  rw [sumConjCoordForm_apply, Finset.sum_eq_single k]
+  · simp
+  · intro j _ hj
+    simp [Module.Basis.coord_apply, Ne.symm hj]
+  · simp
+
+/-- At every point, `b.sumConjCoordForm g` has type `(0,1)` for multiplication by `i`. -/
+theorem isOfType_sumConjCoordForm (z : E) :
+    (b.sumConjCoordForm g z).IsOfType (I • ContinuousLinearMap.id ℝ E) 0 1 :=
+  ContinuousAlternatingMap.IsOfType.sum rfl fun k _ ↦ (b.isOfType_conjCoordForm k).smul _
+
+/-- The flat form `b.sumConjCoordForm g` is as smooth as `g`. -/
+theorem contDiff_sumConjCoordForm {n : WithTop ℕ∞} (hg : ContDiff ℝ n g) :
+    ContDiff ℝ n (b.sumConjCoordForm g) := by
+  rw [funext (b.sumConjCoordForm_def g)]
+  exact ContDiff.sum fun k _ ↦ (contDiff_pi.1 hg k).smul_const _
+
+/-- The flat form `b.sumConjCoordForm g` is supported in the support of `g`. -/
+theorem tsupport_sumConjCoordForm_subset : tsupport (b.sumConjCoordForm g) ⊆ tsupport g :=
+  closure_mono fun z hz h ↦ hz (by ext v; simp [h])
+
+/-- If `g` has compact support, so does `b.sumConjCoordForm g`. -/
+theorem hasCompactSupport_sumConjCoordForm (hg : HasCompactSupport g) :
+    HasCompactSupport (b.sumConjCoordForm g) :=
+  hg.mono' ((subset_tsupport _).trans (b.tsupport_sumConjCoordForm_subset g))
+
+/-- The flat form `b.sumConjCoordForm g` is additive in `g`. -/
+theorem sumConjCoordForm_add (g' : E → ι → ℂ) :
+    b.sumConjCoordForm (g + g') = b.sumConjCoordForm g + b.sumConjCoordForm g' := by
+  ext z v
+  simp [add_mul, Finset.sum_add_distrib]
+
+/-- The flat form `b.sumConjCoordForm g` is complex linear in `g`. -/
+theorem sumConjCoordForm_smul (c : ℂ) :
+    b.sumConjCoordForm (c • g) = c • b.sumConjCoordForm g := by
+  ext z v
+  simp [Finset.mul_sum, mul_assoc]
 
 end Module.Basis
 

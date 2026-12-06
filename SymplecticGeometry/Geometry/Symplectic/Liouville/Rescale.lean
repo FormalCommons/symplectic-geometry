@@ -38,6 +38,8 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
   then `d(h α)` is nondegenerate at `x`.
 * `TauCeti.SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ`: the same in finite
   dimension, with `X` the Liouville field `TauCeti.SmoothForm.liouvilleField` of `α`.
+* `TauCeti.SmoothForm.liouvilleField_funSMulₗ`: under the same hypotheses, the Liouville field of
+  `h α` at `x` is `(h x / (h x + dh_x(X_x))) • X_x`.
 * `SymplecticGeometry.rescaledForm`: the two-form `d(h ι_X σ)`, with `rescaledForm_def` and the
   pointwise formula `rescaledForm_apply`.
 * `SymplecticGeometry.rescaledField`: the field `x ↦ (h x / (h x + dh_x (X x))) • X x`, with
@@ -150,6 +152,30 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ [FiniteDimensional ℝ
   nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq hnd (fun w ↦ by
     rw [bilinFormAt_apply, eval₂_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)])
     hh hne
+
+/-- **The Liouville field of a rescaled one-form at a point.** On a finite-dimensional manifold,
+if `dα` is nondegenerate at `x`, `h x ≠ 0` and `h x + dh_x(X_x) ≠ 0` for the Liouville field
+`X = α.liouvilleField`, then the Liouville field of `h α` at `x` is
+`(h x / (h x + dh_x(X_x))) • X_x`. -/
+theorem liouvilleField_funSMulₗ [FiniteDimensional ℝ E]
+    (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate) (hh : h x ≠ 0)
+    (hne : h x + mvfderiv I h x (liouvilleField α x) ≠ 0) :
+    (funSMulₗ h α).liouvilleField x =
+      (h x / (h x + mvfderiv I h x (liouvilleField α x))) • liouvilleField α x := by
+  rw [liouvilleField_eq_iff (SmoothTwoForm.isInvertible_flat_iff.2
+    (nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ hnd hh hne))]
+  intro w
+  set X := liouvilleField α x
+  -- `dα(X, v) = α(v)` for every `v`, and so `α(X) = dα(X, X) = 0`.
+  have hX (v : TangentSpace I x) : (mextDerivₗ I 1 α).bilinFormAt x X v = α.val x ![v] := by
+    rw [bilinFormAt_apply, eval₂_liouvilleField (SmoothTwoForm.isInvertible_flat_iff.2 hnd)]
+  have hXX (c : ℝ) : α.val x ![c • X] = 0 := by
+    rw [← hX, map_smul, isAlt_bilinFormAt _ x X, smul_zero]
+  rw [← bilinFormAt_apply, bilinFormAt_mextDerivₗ_funSMulₗ_apply, hXX, map_smul, map_smul,
+    LinearMap.smul_apply, hX, coe_funSMulₗ, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
+    smul_eq_mul]
+  field_simp
+  ring
 
 end
 
