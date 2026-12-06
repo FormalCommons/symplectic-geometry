@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearPMap.Hormander
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Closed
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.MeasureTheory.Integral.MeanInequalities
 import TauCeti.Topology.Algebra.Module.LinearPMap.Basic
 
