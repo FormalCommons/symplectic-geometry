@@ -553,13 +553,7 @@ its form.** Let `φ` be a Stein function whose data `(ω_φ, X_φ, φ)`, with `�
 there are a smooth `ψ`, strictly plurisubharmonic on `{ψ ≤ 0}`, with no critical point on
 `ψ ⁻¹' {0}` and each critical point in `{ψ ≤ 0}` a critical point of `φ`, and a diffeomorphism
 `Θ` of `M` that carries `{ρ ≤ 0}` onto `{ψ ≤ 0}` and `ρ ⁻¹' {0}` onto `ψ ⁻¹' {0}`, such that
-`Θ^* ω_ψ = ω_φ` at every point of `{ρ ≤ 0}`.
-
-`Θ = Ψ ∘ Φ₁`, for the time change `Ψ` and the path of primitives of
-`IsWeinsteinStructure.exists_diffeomorph_isSmoothFamily_mpullback`, rescaled along `ρ ⁻¹' {0}` by
-`exists_funSMulₗ_eq_along_of_isSmoothFamily`, and `Φ` the diffeotopy that Moser's argument
-`SmoothTwoForm.exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily` gives for the
-rescaled path. -/
+`Θ^* ω_ψ = ω_φ` at every point of `{ρ ≤ 0}`. -/
 theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     (hφ : IsSteinFunction E φ)
     (hW : IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1
@@ -579,6 +573,11 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))))).val x =
           (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x := by
+  -- `Θ = Ψ ∘ Φ₁`, for the time change `Ψ` and the path of primitives of
+  -- `IsWeinsteinStructure.exists_diffeomorph_isSmoothFamily_mpullback`, rescaled along
+  -- `ρ ⁻¹' {0}` by `exists_funSMulₗ_eq_along_of_isSmoothFamily`, and `Φ` the diffeotopy that
+  -- Moser's argument `SmoothTwoForm.exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily`
+  -- gives for the rescaled path.
   -- A value `v` above `φ` on the compact set `{ρ ≤ 0}`.
   obtain ⟨b, hb⟩ := (hK.image φ.contMDiff.continuous).bddAbove
   have hv (x : M) (hx : ρ x ≤ 0) : φ x < b + 1 :=
@@ -625,9 +624,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
   · -- `Θ^* ω_ψ = Φ₁^* (d (Ψ^* λ_ψ)) = Φ₁^* (d (w_1 Λ_1))`, which is `d (w_0 Λ_0) = ω_φ` on `K`.
     have h := hΦ 1 x hx
     rw [he1, hΛ1, he0, hΛ0] at h
-    rw [SmoothForm.mpullback_congr _ (Ψ.contMDiff.comp (Φ.timeSlice 1).contMDiff) hΘc,
-      SmoothForm.mpullback_comp _ _ (Φ.timeSlice 1).contMDiff Ψ.contMDiff, LinearMap.comp_apply,
-      ← SmoothForm.mextDerivₗ_mpullback _ Ψ.contMDiff]
+    rw [SmoothForm.mpullback_trans, ← SmoothForm.mextDerivₗ_mpullback _ Ψ.contMDiff]
     exact h
 
 end SymplecticGeometry
