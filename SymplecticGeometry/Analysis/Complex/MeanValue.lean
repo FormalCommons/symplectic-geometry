@@ -35,6 +35,12 @@ are the polydiscs `∏ i, ball (c i) r`, and `μ` may be Lebesgue measure `volum
   of `f` over `ball c r` is close to `h c`.
 * `DiffContOnCl.norm_fderiv_sq_le_setAverage_ball`: the Cauchy estimate in `L²`,
   `‖fderiv ℂ h c‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ`.
+* `DiffContOnCl.norm_sub_sq_le_setAverage_ball_of_norm_sub_affine_le`,
+  `DiffContOnCl.norm_fderiv_sub_sq_le_setAverage_ball_of_norm_sub_affine_le`: if `F₀` is within
+  `B * r ^ 2` of an affine map `z ↦ F₀ c + L (z - c)` on `ball c r`, then `h c - F₀ c` and
+  `fderiv ℂ h c - L` are bounded by the average of `‖h - F₀‖ ^ 2` over `ball c r` and
+  `B ^ 2 * r ^ 4`, through the two estimates above for the holomorphic `h` minus the affine map
+  (`ContinuousOn.setAverage_norm_sub_affine_sq_ball_le`).
 
 ## The argument
 
@@ -202,5 +208,99 @@ theorem DiffContOnCl.norm_fderiv_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h 
         rw [div_pow, mul_pow, Real.sq_sqrt (by positivity)]
         field_simp
         ring
+
+omit [NormedSpace ℂ F] [CompleteSpace F] in
+/-- **`L²` closeness to a nearby function.** If `u` is continuous on `closedBall c r`, `‖f‖ ^ 2` is
+integrable on `ball c r`, and `u` is within `ε` of `f` on `ball c r`, with `0 < r`, then the
+average of `‖u‖ ^ 2` over `ball c r` is at most twice that of `‖f‖ ^ 2` plus `2 * ε ^ 2`. -/
+theorem ContinuousOn.setAverage_norm_sq_ball_le_of_norm_sub_le {u f : V → F} {ε : ℝ}
+    (hu : ContinuousOn u (closedBall c r)) (hr : 0 < r)
+    (hf : IntegrableOn (fun z ↦ ‖f z‖ ^ 2) (ball c r) μ)
+    (huf : ∀ z ∈ ball c r, ‖u z - f z‖ ≤ ε) :
+    ⨍ z in ball c r, ‖u z‖ ^ 2 ∂μ ≤ 2 * ⨍ z in ball c r, ‖f z‖ ^ 2 ∂μ + 2 * ε ^ 2 := by
+  have : ProperSpace V := FiniteDimensional.proper ℂ V
+  have hfin : μ (ball c r) ≠ ⊤ := measure_ball_lt_top.ne
+  have hpos : 0 < μ.real (ball c r) := measureReal_ball_pos μ c hr
+  have hui : IntegrableOn (fun z ↦ ‖u z‖ ^ 2) (ball c r) μ :=
+    ((hu.norm.pow 2).integrableOn_compact (isCompact_closedBall c r)).mono_set
+      ball_subset_closedBall
+  have hint : ∫ z in ball c r, ‖u z‖ ^ 2 ∂μ ≤
+      ∫ z in ball c r, (2 * ‖f z‖ ^ 2 + 2 * ε ^ 2) ∂μ := by
+    refine setIntegral_mono_on hui ((hf.const_mul 2).add (integrableOn_const hfin))
+      measurableSet_ball fun z hz ↦ ?_
+    have h1 : ‖u z‖ ^ 2 ≤ (‖f z‖ + ‖u z - f z‖) ^ 2 := by
+      gcongr
+      exact norm_le_norm_add_norm_sub' (u z) (f z)
+    have h2 : ‖u z - f z‖ ^ 2 ≤ ε ^ 2 := by gcongr; exact huf z hz
+    linarith [add_sq_le (a := ‖f z‖) (b := ‖u z - f z‖)]
+  rw [integral_add (hf.const_mul 2) (integrableOn_const hfin), integral_const_mul,
+    setIntegral_const, smul_eq_mul] at hint
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
+  calc (μ.real (ball c r))⁻¹ * ∫ z in ball c r, ‖u z‖ ^ 2 ∂μ
+      ≤ (μ.real (ball c r))⁻¹ *
+          (2 * ∫ z in ball c r, ‖f z‖ ^ 2 ∂μ + μ.real (ball c r) * (2 * ε ^ 2)) := by gcongr
+    _ = _ := by field_simp
+
+section Affine
+
+variable {F₀ : V → F} {L : V →L[ℂ] F} {B : ℝ}
+
+omit [CompleteSpace F] in
+/-- **`L²` distance to the affine part of an almost affine function.** Let `h` be continuous on
+`closedBall c r`, with `0 < r`, and let `F₀` be within `B * r ^ 2` of the affine map
+`z ↦ F₀ c + L (z - c)` on `ball c r`, with `‖h - F₀‖ ^ 2` integrable there. Then the average of
+`‖h z - (F₀ c + L (z - c))‖ ^ 2` over `ball c r` is at most twice that of `‖h - F₀‖ ^ 2` plus
+`2 * B ^ 2 * r ^ 4`. -/
+theorem ContinuousOn.setAverage_norm_sub_affine_sq_ball_le (hh : ContinuousOn h (closedBall c r))
+    (hr : 0 < r) (hB : ∀ z ∈ ball c r, ‖F₀ z - F₀ c - L (z - c)‖ ≤ B * r ^ 2)
+    (hi : IntegrableOn (fun z ↦ ‖h z - F₀ z‖ ^ 2) (ball c r) μ) :
+    ⨍ z in ball c r, ‖h z - (F₀ c + L (z - c))‖ ^ 2 ∂μ ≤
+      2 * ⨍ z in ball c r, ‖h z - F₀ z‖ ^ 2 ∂μ + 2 * B ^ 2 * r ^ 4 := by
+  have hP : ContinuousOn (fun z ↦ h z - (F₀ c + L (z - c))) (closedBall c r) :=
+    hh.sub (by fun_prop)
+  have := hP.setAverage_norm_sq_ball_le_of_norm_sub_le hr hi
+    fun z hz ↦ by convert hB z hz using 2; abel
+  rwa [mul_pow, ← pow_mul, ← mul_assoc] at this
+
+/-- **Comparison with an almost affine function at the centre.** Let `h` be complex
+differentiable on `ball c r` and continuous on its closure, with `0 < r`, and let `F₀` be within
+`B * r ^ 2` of the affine map `z ↦ F₀ c + L (z - c)` on `ball c r`, with `‖h - F₀‖ ^ 2`
+integrable there. Then `‖h c - F₀ c‖ ^ 2` is at most twice the average of `‖h - F₀‖ ^ 2` over
+`ball c r` plus `2 * B ^ 2 * r ^ 4`. -/
+theorem DiffContOnCl.norm_sub_sq_le_setAverage_ball_of_norm_sub_affine_le
+    (hh : DiffContOnCl ℂ h (ball c r)) (hr : 0 < r)
+    (hB : ∀ z ∈ ball c r, ‖F₀ z - F₀ c - L (z - c)‖ ≤ B * r ^ 2)
+    (hi : IntegrableOn (fun z ↦ ‖h z - F₀ z‖ ^ 2) (ball c r) μ) :
+    ‖h c - F₀ c‖ ^ 2 ≤ 2 * ⨍ z in ball c r, ‖h z - F₀ z‖ ^ 2 ∂μ + 2 * B ^ 2 * r ^ 4 := by
+  -- `h` minus the affine map is holomorphic, and equals `h c - F₀ c` at `c`.
+  have hP : DiffContOnCl ℂ (fun z ↦ h z - (F₀ c + L (z - c))) (ball c r) :=
+    hh.sub ((L.differentiable.comp (differentiable_id.sub_const c)).const_add (F₀ c)).diffContOnCl
+  simpa using (hP.norm_sq_le_setAverage_ball (μ := μ) hr).trans
+    (hh.continuousOn_ball.setAverage_norm_sub_affine_sq_ball_le hr hB hi)
+
+/-- **Comparison of derivatives with an almost affine function.** Let `h` be complex
+differentiable on `ball c r` and continuous on its closure, with `0 < r`, and let `F₀` be within
+`B * r ^ 2` of the affine map `z ↦ F₀ c + L (z - c)` on `ball c r`, with `‖h - F₀‖ ^ 2`
+integrable there. Then `‖fderiv ℂ h c - L‖ ^ 2` is at most `16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2`
+times twice the average of `‖h - F₀‖ ^ 2` over `ball c r` plus `2 * B ^ 2 * r ^ 4`. -/
+theorem DiffContOnCl.norm_fderiv_sub_sq_le_setAverage_ball_of_norm_sub_affine_le
+    (hh : DiffContOnCl ℂ h (ball c r)) (hr : 0 < r)
+    (hB : ∀ z ∈ ball c r, ‖F₀ z - F₀ c - L (z - c)‖ ≤ B * r ^ 2)
+    (hi : IntegrableOn (fun z ↦ ‖h z - F₀ z‖ ^ 2) (ball c r) μ) :
+    ‖fderiv ℂ h c - L‖ ^ 2 ≤ 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 *
+      (2 * ⨍ z in ball c r, ‖h z - F₀ z‖ ^ 2 ∂μ + 2 * B ^ 2 * r ^ 4) := by
+  -- `h` minus the affine map is holomorphic, with derivative `fderiv ℂ h c - L` at `c`.
+  have hP : DiffContOnCl ℂ (fun z ↦ h z - (F₀ c + L (z - c))) (ball c r) :=
+    hh.sub ((L.differentiable.comp (differentiable_id.sub_const c)).const_add (F₀ c)).diffContOnCl
+  have hd : HasFDerivAt (fun z ↦ h z - (F₀ c + L (z - c))) (fderiv ℂ h c - L) c := by
+    simp only [map_sub]
+    exact (hh.differentiableAt isOpen_ball (mem_ball_self hr)).hasFDerivAt.sub
+      ((L.hasFDerivAt.sub_const (L c)).const_add (F₀ c))
+  rw [← hd.fderiv]
+  refine (hP.norm_fderiv_sq_le_setAverage_ball (μ := μ) hr).trans ?_
+  gcongr
+  exact hh.continuousOn_ball.setAverage_norm_sub_affine_sq_ball_le hr hB hi
+
+end Affine
 
 end
