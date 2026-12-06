@@ -15,6 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
+import SymplecticGeometry.Geometry.Symplectic.Liouville.BoundaryRescale
+import SymplecticGeometry.Geometry.Symplectic.Moser.Family
 
 /-!
 # A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
@@ -30,7 +32,9 @@ the family `s ↦ Ψ^* ((1 - s) λ_φ + s λ_ψ)` over `[0, 1]`, which joins `Ψ
 second half of the path of primitives. Preceded by the first half `t ↦ e^{t τ} λ_φ`, it gives a
 smooth path of Liouville forms from `λ_φ` to `Ψ^* λ_ψ` that has every property that the boundary
 rescaling `SymplecticGeometry.exists_funSMulₗ_eq_along_of_isSmoothFamily`
-(`Liouville/BoundaryRescale.lean`) asks of its input.
+(`Liouville/BoundaryRescale.lean`) asks of its input. When `φ` is a Stein function and `{ρ ≤ 0}` is
+compact, rescaling that path and applying Moser's argument to it give a function `ψ` and a
+diffeomorphism `Θ` of `M` carrying `{ρ ≤ 0}` onto `{ψ ≤ 0}` with `Θ^* ω_ψ = ω_φ` there.
 
 The move is
 `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`
@@ -41,7 +45,10 @@ formula `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply
 
 This is the first step of Giroux's proof of Corollary 18 [Giroux2017], which makes the boundary of
 a Weinstein domain inside a Stein manifold a regular level of a strictly plurisubharmonic
-function.
+function. The last step, the diffeomorphism `Θ`, follows that proof: it composes the time change
+with the time-one map of the diffeotopy of
+`TauCeti.SmoothTwoForm.exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily`
+(`Moser/Family.lean`), applied to the path after the boundary rescaling.
 
 ## Main results
 
@@ -89,6 +96,14 @@ function.
   (`SymplecticGeometry.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expMul_of_one_add_pos`,
   `SymplecticGeometry.liouvilleField_funSMulₗ_expMul_of_one_add_pos`), with the family
   `mpullbackDCSegment`, and the factors `e^{t τ}` and `(1 - s) e^τ + s` in the same way.
+* `SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`: for a Stein
+  function `φ` as above and `{ρ ≤ 0}` compact, a smooth `ψ`, strictly plurisubharmonic on
+  `{ψ ≤ 0}`, regular on `ψ ⁻¹' {0}`, with its critical points in `{ψ ≤ 0}` among those of `φ`,
+  and a diffeomorphism `Θ = Ψ ∘ Φ₁` of `M` with `Θ '' {ρ ≤ 0} = {ψ ≤ 0}`,
+  `Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0}` and `Θ^* ω_ψ = ω_φ` on `{ρ ≤ 0}`. `Φ` is the diffeotopy of
+  Moser's argument for the path of the previous item after
+  `SymplecticGeometry.exists_funSMulₗ_eq_along_of_isSmoothFamily` has rescaled it so that it is
+  `λ_φ` along `ρ ⁻¹' {0}`.
 
 ## References
 
@@ -530,6 +545,90 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
       exact hval _ x hx
 
 end IsWeinsteinStructure
+
+/-- **A compact domain transverse to the Liouville field of a Stein function is a sublevel, with
+its form.** Let `φ` be a Stein function whose data `(ω_φ, X_φ, φ)`, with `λ_φ = -dφ ∘ J`,
+`ω_φ = dλ_φ` and `X_φ = dCLiouvilleField φ`, form a Weinstein structure, and let `ρ` be smooth with
+`{ρ ≤ 0}` compact, `0 < dρ(X_φ)` on `ρ ⁻¹' {0}` and every critical point of `φ` in `{ρ < 0}`. Then
+there are a smooth `ψ`, strictly plurisubharmonic on `{ψ ≤ 0}`, with no critical point on
+`ψ ⁻¹' {0}` and each critical point in `{ψ ≤ 0}` a critical point of `φ`, and a diffeomorphism
+`Θ` of `M` that carries `{ρ ≤ 0}` onto `{ψ ≤ 0}` and `ρ ⁻¹' {0}` onto `ψ ⁻¹' {0}`, such that
+`Θ^* ω_ψ = ω_φ` at every point of `{ρ ≤ 0}`.
+
+`Θ = Ψ ∘ Φ₁`, for the time change `Ψ` and the path of primitives of
+`IsWeinsteinStructure.exists_diffeomorph_isSmoothFamily_mpullback`, rescaled along `ρ ⁻¹' {0}` by
+`exists_funSMulₗ_eq_along_of_isSmoothFamily`, and `Φ` the diffeotopy that Moser's argument
+`SmoothTwoForm.exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily` gives for the
+rescaled path. -/
+theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hφ : IsSteinFunction E φ)
+    (hW : IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) (dCLiouvilleField φ) φ)
+    {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
+    (hρ : ∀ x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x (dCLiouvilleField φ x))
+    (hc : criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0) :
+    ∃ (ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (Θ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M),
+      Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
+      (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+      (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
+      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      ∀ x, ρ x ≤ 0 →
+        (SmoothForm.mpullback Θ Θ.contMDiff (mextDerivₗ 𝓘(ℝ, E) 1
+          ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))))).val x =
+          (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x := by
+  -- A value `v` above `φ` on the compact set `{ρ ≤ 0}`.
+  obtain ⟨b, hb⟩ := (hK.image φ.contMDiff.continuous).bddAbove
+  have hv (x : M) (hx : ρ x ≤ 0) : φ x < b + 1 :=
+    (hb (mem_image_of_mem φ hx)).trans_lt (lt_add_one b)
+  obtain ⟨τ, -, -, -, -, Ψ, -, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, Λ, μ, hΛ, hΛ0, hΛ1, hnd,
+    hout, hμ, hμpos, hμ0, hμ1, hΛμ⟩ :=
+    hW.exists_diffeomorph_isSmoothFamily_mpullback hK hρ hc hv isOpen_univ (subset_univ _)
+      fun x _ ↦ hφ.isStrictlyPlurisubharmonic x
+  -- Rescale the path so that it is `λ_φ` along `ρ ⁻¹' {0}`.
+  obtain ⟨w, hw, -, hw0, hw1, -, hwK, hwnd⟩ :=
+    exists_funSMulₗ_eq_along_of_isSmoothFamily hΛ hK hnd hout hμ hμpos hμ0 hμ1
+      fun r x hx ↦ by rw [hΛ0]; exact hΛμ r x hx
+  have he0 : SmoothForm.funSMulₗ (w 0) (Λ 0) = Λ 0 := by rw [hw0, SmoothForm.funSMulₗ_one]
+  have he1 : SmoothForm.funSMulₗ (w 1) (Λ 1) = Λ 1 := by rw [hw1, SmoothForm.funSMulₗ_one]
+  have hfr : frontier (ρ ⁻¹' Iic 0) = ρ ⁻¹' {0} :=
+    frontier_setOf_le_eq_of_mvfderiv_pos (I := 𝓘(ℝ, E)) ρ.contMDiff.continuous hρ
+  -- Moser's argument for the path `d (w_r Λ_r)`: it fixes `ρ ⁻¹' {0}` and maps `{ρ ≤ 0}` onto
+  -- itself.
+  obtain ⟨Φ, hΦfix, hΦK, hΦ⟩ :=
+    SmoothTwoForm.exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
+    (τ := fun r ↦ mextDerivₗ 𝓘(ℝ, E) 1 (SmoothForm.funSMulₗ (w r) (Λ r)))
+    (β := fun r ↦ SmoothForm.funSMulₗ (w r) (Λ r) - SmoothForm.funSMulₗ (w 0) (Λ 0))
+    (SmoothForm.isClosed_mextDerivₗ _)
+    ((hΛ.funSMul_family w hw).sub (isSmoothFamily_const _))
+    (fun t ↦ by rw [← mextDerivₗ_apply, map_sub]) hK (fun t x hx ↦ hwnd t x hx)
+    (fun t x hx ↦ by
+      rw [hfr] at hx
+      rw [Submodule.coe_sub, Pi.sub_apply, he0, hwK t x hx, sub_self])
+  set Θ := (Φ.timeSlice 1).trans Ψ
+  have hΘc : ⇑Θ = Ψ ∘ Φ.timeSlice 1 := Diffeomorph.coe_trans _ _
+  refine ⟨ψ, Θ, ?_, ?_, fun x hx ↦ hψ x ((hψK x).1 hx), fun x hx hcx ↦ ?_,
+    fun x hx ↦ hψc ⟨hx.1, (hψK x).1 hx.2⟩, fun x hx ↦ ?_⟩
+  · rw [hΘc, image_comp, hΦK, hΨK]
+    exact Set.ext fun x ↦ (hψK x).symm
+  · rw [hΘc, image_comp, ← hfr,
+      image_congr fun x hx ↦ (Φ.timeSlice_apply 1 x).trans (hΦfix 1 x hx), image_id', hfr, hΨL]
+    exact Set.ext fun x ↦ (hψL x).symm
+  · -- Along `ψ ⁻¹' {0} = φ ⁻¹' {v}`, `dψ` is a positive multiple of `dφ`, which does not vanish.
+    have hφx : φ x = b + 1 := (hψL x).1 hx
+    refine (hv x (hc ?_).le).ne hφx
+    rw [mem_criticalPoints] at hcx ⊢
+    rw [hψw x hφx] at hcx
+    exact (smul_eq_zero.1 hcx).resolve_left (Real.exp_pos _).ne'
+  · -- `Θ^* ω_ψ = Φ₁^* (d (Ψ^* λ_ψ)) = Φ₁^* (d (w_1 Λ_1))`, which is `d (w_0 Λ_0) = ω_φ` on `K`.
+    have h := hΦ 1 x hx
+    rw [he1, hΛ1, he0, hΛ0] at h
+    rw [SmoothForm.mpullback_congr _ (Ψ.contMDiff.comp (Φ.timeSlice 1).contMDiff) hΘc,
+      SmoothForm.mpullback_comp _ _ (Φ.timeSlice 1).contMDiff Ψ.contMDiff, LinearMap.comp_apply,
+      ← SmoothForm.mextDerivₗ_mpullback _ Ψ.contMDiff]
+    exact h
 
 end SymplecticGeometry
 
