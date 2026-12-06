@@ -116,9 +116,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_of_bilinFormAt_eq {X :
   set B := (mextDerivₗ I 1 α).bilinFormAt x
   set a : TangentSpace I x →ₗ[ℝ] ℝ := (mvfderiv I h x).toLinearMap
   set b : TangentSpace I x →ₗ[ℝ] ℝ := (degreeOneEquiv α x).toLinearMap
-  have hB : (h x • B).IsAlt := fun v ↦ by
-    rw [LinearMap.smul_apply, LinearMap.smul_apply, (isAlt_bilinFormAt _ x).self_eq_zero,
-      smul_zero]
+  have hB : (h x • B).IsAlt := (isAlt_bilinFormAt _ x).smul (h x)
   -- `(h x)⁻¹ X` is dual to `α` under `h x • B`.
   have hw (v : TangentSpace I x) : (h x • B) ((h x)⁻¹ • X) v = b v := by
     rw [map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply, hX,
