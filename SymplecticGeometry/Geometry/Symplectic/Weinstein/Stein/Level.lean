@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import Mathlib.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.BoundaryRescaling
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -65,6 +66,12 @@ function.
   `dg(X_g) > 0` (`SymplecticGeometry.mvfderiv_dCLiouvilleField_pos`) and `dg` is a positive
   multiple of `dφ` there, so `d(φ ∘ Ψ)` is positive on it, and
   `MDifferentiableAt.mvfderiv_pos_of_pos_of_eventually_le_imp_le` compares `ρ` with `φ ∘ Ψ`.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_mpullbackDCSegment`: when moreover
+  `{ρ ≤ 0}` is compact and `φ` is strictly plurisubharmonic near `{φ ≤ v}`, the time change `Ψ`
+  together with the function `ψ` of
+  `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` for the weight
+  `e^{-τ ∘ Ψ⁻¹}`, such that the family has nondegenerate differentials on `{ρ ≤ 0}` and, along
+  `ρ ⁻¹' {0}`, Liouville fields positive for `dρ` and the value `((1 - s) e^τ + s) λ_φ`.
 
 ## References
 
@@ -316,6 +323,77 @@ theorem exists_diffeomorph_image_sublevel_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ
   have hΨf : ⇑Ψ = fun z ↦ hW.flow (τ z) z := funext hΨ
   rw [hΨf, ← hl]
   exact hW.mpullback_flow_timeChange_apply (hτ.mdifferentiableAt (by simp))
+
+/-- **The pulled-back segment from `λ_φ` to `λ_ψ` along the time change.** In the setting of
+`IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_mpullback_eq`, let `{ρ ≤ 0}` be compact
+and `φ` strictly plurisubharmonic on an open set `U` containing `{φ ≤ v}`. Then there are `τ` and
+`Ψ` as in that theorem, and a smooth `ψ`, strictly plurisubharmonic on `{φ ≤ v}`, with
+`{ψ ≤ 0} = {φ ≤ v}`, `{ψ = 0} = {φ = v}`, `dψ = e^{-τ ∘ Ψ⁻¹} dφ` along `φ ⁻¹' {v}`, and each of
+its critical points in `{φ ≤ v}` a critical point of `φ`, such that for every `s ∈ [0, 1]` the
+form `Ψ^* ((1 - s) λ_φ + s λ_ψ)` of `mpullbackDCSegment` has nondegenerate differential at every
+point of `{ρ ≤ 0}`, and at every point `x` of `ρ ⁻¹' {0}` has Liouville field positive for `dρ`
+and equals `((1 - s) e^{τ x} + s) λ_φ`. -/
+theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hW : IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) (dCLiouvilleField φ) φ)
+    {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
+    (hρ : ∀ x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x (dCLiouvilleField φ x))
+    (hc : criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0) {v : ℝ} (hv : ∀ x, ρ x ≤ 0 → φ x < v)
+    {U : Set M} (hU : IsOpen U) (hKU : φ ⁻¹' Iic v ⊆ U)
+    (hφ : ∀ x ∈ U, IsManifoldStrictlyPlurisubharmonicAt E φ x) :
+    ∃ τ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) τ ∧ (∀ x, 0 ≤ τ x) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (dCLiouvilleField φ x)) ∧
+      ∃ Ψ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
+        (∀ x, Ψ x = hW.flow (τ x) x) ∧
+        Ψ '' (ρ ⁻¹' Iic 0) = φ ⁻¹' Iic v ∧ Ψ '' (ρ ⁻¹' {0}) = φ ⁻¹' {v} ∧
+        (∀ x, mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ
+            ((ofComplexManifold E M).covectorComplexStructure
+              (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x =
+          Real.exp (τ x) • ((ofComplexManifold E M).covectorComplexStructure
+            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x) ∧
+        ∃ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯,
+          (∀ x, φ x ≤ v → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+          (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
+          (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
+            Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
+          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+          (∀ s x, ρ x ≤ 0 → ((mextDerivₗ 𝓘(ℝ, E) 1
+            (mpullbackDCSegment Ψ Ψ.contMDiff φ ψ s)).bilinFormAt x).Nondegenerate) ∧
+          (∀ s x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x
+            ((mpullbackDCSegment Ψ Ψ.contMDiff φ ψ s).liouvilleField x)) ∧
+          ∀ s x, ρ x = 0 → (mpullbackDCSegment Ψ Ψ.contMDiff φ ψ s).val x =
+            ((1 - (s : ℝ)) * Real.exp (τ x) + s) •
+              ((ofComplexManifold E M).covectorComplexStructure
+                (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
+  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ⟩ :=
+    hW.exists_diffeomorph_image_sublevel_eq_mpullback_eq hρ hc hv
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ?_⟩
+  -- The weight `w = e^{-τ ∘ Ψ⁻¹}`, smooth and positive.
+  let w : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ :=
+    ⟨fun x ↦ Real.exp (-τ (Ψ.symm x)),
+      Real.contDiff_exp.comp_contMDiff (hτ.comp Ψ.symm.contMDiff).neg⟩
+  have hwΨ (x : M) : w (Ψ x) = Real.exp (-τ x) := by
+    simp [w]
+  have hKv : IsCompact (φ ⁻¹' Iic v) := hΨK ▸ hK.image Ψ.continuous
+  have hvc (x : M) (hx : φ x = v) : x ∉ criticalPoints 𝓘(ℝ, E) φ := fun hcx ↦
+    (hv x (hc hcx).le).ne hx
+  obtain ⟨ψ, U', -, hKU', hψ, hψK, hψL, hψw, hψc⟩ :=
+    exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul hKv hU hKU hφ hvc
+      (w := w) fun x ↦ Real.exp_pos _
+  refine ⟨ψ, fun x hx ↦ hψ x (hKU' hx), hψK, hψL, hψw, hψc, fun s x hx ↦ ?_, fun s x hx ↦ ?_,
+    fun s x hx ↦ ?_⟩
+  · have hx' : Ψ x ∈ φ ⁻¹' Iic v := hΨK ▸ mem_image_of_mem Ψ hx
+    exact nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment Ψ.contMDiff
+      (Ψ.isInvertible_mfderiv (by simp)) (hφ _ (hKU hx')) (hψ _ (hKU' hx')) s
+  · have hx' : φ (Ψ x) = v := (hΨL ▸ mem_image_of_mem Ψ hx : Ψ x ∈ φ ⁻¹' {v})
+    have hxK : Ψ x ∈ φ ⁻¹' Iic v := le_of_eq hx'
+    exact mvfderiv_liouvilleField_mpullbackDCSegment_pos Ψ.contMDiff hΨK.subset hx hx'
+      (fun h ↦ hvc _ hx' (mem_criticalPoints.2 h)) (Real.exp_pos (-τ x))
+      (by rw [hψw _ hx', hwΨ]) (fun h ↦ (hρ x hx).ne' (by simp [h]))
+      (Ψ.isInvertible_mfderiv (by simp)) (hφ _ (hKU hxK)) (hψ _ (hKU' hxK)) s
+  · exact mpullbackDCSegment_val_eq_smul_of_eq_zero Ψ.contMDiff φ ψ
+      (fun y ↦ by rw [SmoothForm.coe_mpullback]; exact hΨφ y) hΨL.subset hψw hwΨ s hx
 
 end IsWeinsteinStructure
 
