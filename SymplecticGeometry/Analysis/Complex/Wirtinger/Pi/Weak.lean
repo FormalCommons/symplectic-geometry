@@ -10,7 +10,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import TauCeti.Analysis.Distribution.TestFunction.Integral
 import SymplecticGeometry.Analysis.Complex.MeanValue
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Mollification
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
@@ -44,10 +44,10 @@ is tested in each coordinate direction `Pi.single j 1` separately.
 The `C¹` case is the several-variable form of the forward direction of Tau Ceti's
 `TauCeti.hasWeakConjWirtingerDerivOn_zero_iff_of_contDiffOn`
 (`TauCeti/Analysis/Complex/Wirtinger/Weak.lean`), and its proof follows the same steps: the weak
-and the classical derivative agree almost everywhere by the fundamental lemma of the calculus of
-variations, hence everywhere on `U` by continuity, and the vanishing of the classical
-derivatives characterizes complex differentiability. The integration by parts is
-`TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`.
+and the classical derivative agree on `U` by the fundamental lemma of the calculus of variations
+for continuous functions (Tau Ceti's `IsOpen.eqOn_zero_of_integral_contDiff_smul_eq_zero`), and
+the vanishing of the classical derivatives characterizes complex differentiability. The
+integration by parts is `TauCeti.integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul`.
 
 The general case adapts the proof of Tau Ceti's Weyl lemma for weakly harmonic functions,
 `TauCeti.WeaklyHarmonicOn.exists_harmonicOnNhd_ae_eq`
@@ -92,22 +92,19 @@ theorem differentiableOn_of_integral_mul_conjWirtingerDeriv_eq_zero {ι : Type*}
   refine (((differentiableAt_iff_forall_conjWirtingerDeriv_apply_single_eq_zero
     ((hvU z hz).differentiableAt one_ne_zero)).2 fun j ↦ ?_).differentiableWithinAt)
   -- The classical derivative `g` along the `j`-th coordinate is continuous on `U` and vanishes
-  -- in the sense of distributions, hence almost everywhere on `U`, hence on `U`.
+  -- in the sense of distributions, hence on `U`.
   set g : (ι → ℂ) → ℂ := fun z ↦ conjWirtingerDeriv v z (Pi.single j 1) with hg_def
   have hg : ContinuousOn g U := fun z hz ↦
     ((hvU z hz).conjWirtingerDeriv_apply (m := 0) (by simp) _).continuousAt.continuousWithinAt
-  have hae := hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := μ)
-    (hg.locallyIntegrableOn hU.measurableSet) fun φ hφ hφc hφU ↦ by
-      have hθ : ContDiff ℝ ∞ (fun z ↦ (φ z : ℂ)) := ofRealCLM.contDiff.comp hφ
-      have hθU : tsupport (fun z ↦ (φ z : ℂ)) ⊆ U :=
-        (tsupport_comp_subset ofReal_zero φ).trans hφU
-      have hibp := integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul (μ := μ)
-        (fun x hx ↦ hvU x (hθU hx)) (hθ.of_le (by simp))
-        (hφc.comp_left (g := ((↑) : ℝ → ℂ)) ofReal_zero) (Pi.single j 1)
-      rw [h j _ hθ (hφc.comp_left ofReal_zero) hθU, zero_eq_neg] at hibp
-      simpa [hg_def, Complex.real_smul] using hibp
-  exact Measure.eqOn_open_of_ae_eq (μ := μ) ((ae_restrict_iff' hU.measurableSet).2 hae) hU hg
-    continuousOn_const hz
+  refine hU.eqOn_zero_of_integral_contDiff_smul_eq_zero (μ := μ) hg (fun φ hφ hφc hφU ↦ ?_) hz
+  have hθ : ContDiff ℝ ∞ (fun z ↦ (φ z : ℂ)) := ofRealCLM.contDiff.comp hφ
+  have hθU : tsupport (fun z ↦ (φ z : ℂ)) ⊆ U :=
+    (tsupport_comp_subset ofReal_zero φ).trans hφU
+  have hibp := integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul (μ := μ)
+    (fun x hx ↦ hvU x (hθU hx)) (hθ.of_le (by simp))
+    (hφc.comp_left (g := ((↑) : ℝ → ℂ)) ofReal_zero) (Pi.single j 1)
+  rw [h j _ hθ (hφc.comp_left ofReal_zero) hθU, zero_eq_neg] at hibp
+  simpa [hg_def, Complex.real_smul] using hibp
 
 section Weyl
 

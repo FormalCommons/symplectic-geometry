@@ -112,9 +112,8 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
   set w := Complex.basisOneI.smulTower b
   set G := RoughForm.coordFrameReading b p f.val with hGdef
   have hS'm : MeasurableSet S' := (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet
-  have hgS : tsupport g ⊆ S' := fun z hz ↦
-    ⟨image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω (hgD hz),
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω (hgD hz)).2⟩
+  have hgS : tsupport g ⊆ S' :=
+    hgD.trans (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   -- The class `F` of `f`, and the image of `F` under the adjoint.
   have hfc : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val :=
     (isCompact_closure_unitaryCoframeDomain (E := E) p).of_isClosed_subset (isClosed_tsupport _)
@@ -208,9 +207,7 @@ theorem fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun
   set D := φ '' (unitaryCoframeDomain E p ∩ Ω)
   set S' := φ.target ∩ φ.symm ⁻¹' Ω
   have hDo : IsOpen D := isOpen_image_extChartAt_unitaryCoframeDomain_inter p hΩ
-  have hDS : D ⊆ S' := fun z hz ↦
-    ⟨image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω hz,
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2⟩
+  have hDS : D ⊆ S' := image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω
   have hS'm : MeasurableSet S' := (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet
   -- Both sides are continuous on `S'`.
   have hLc := (continuousOn_sum_weakDbarChartCoeff_add b p b' hΩ hψ

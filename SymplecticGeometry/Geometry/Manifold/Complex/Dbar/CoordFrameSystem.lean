@@ -579,9 +579,8 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
     with hGdef
   set S' := (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω
   have hS'o : IsOpen S' := isOpen_extChartAt_target_inter_preimage hΩ p
-  have hKS' : tsupport ψ ⊆ S' := fun z hz ↦
-    ⟨image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω (hψU hz),
-      (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω (hψU hz)).2⟩
+  have hKS' : tsupport ψ ⊆ S' :=
+    hψU.trans (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   have hG : LocallyIntegrableOn G S' b'.addHaar :=
     locallyIntegrableOn_coordFrameReading b p hΩ hψ₂.continuousOn F.val b'.addHaar
   have hdψK (v : E) : tsupport (fun z ↦ fderiv ℝ ψ z v) ⊆ S' :=

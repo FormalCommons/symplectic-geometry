@@ -167,8 +167,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq
       ((ae_weightedRestrict_iff hψ₂m).1 (ComplexL2Form.mem_ofType_iff.1 F.property)) p)
   have haeD := ae_restrict_of_ae_restrict_of_subset
     (s := extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω))
-    (fun z hz ↦ (⟨hDt hz, (hmaps hz).2⟩ : z ∈ (extChartAt 𝓘(ℝ, E) p).target ∩
-      (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)) hae
+    (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω) hae
   refine integral_congr_ae ?_
   filter_upwards [haeD, ae_restrict_mem hDm] with z hz hzD
   simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure (hmaps hzD).1)]
