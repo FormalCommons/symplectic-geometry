@@ -751,6 +751,43 @@ theorem linearIndependent_unitaryCoframeDualAt {z : E} (hz : z ∈ (extChartAt �
     Matrix.isUnit_nonsing_inv_iff]
   exact isUnit_unitaryCoframeCoeffAt b p hx
 
+/-- **Coefficients of a `(0,1)`-form in the unitary frame.** Let `z` be a point of the target of
+the chart `φ` at `p`, and `α` a complex `1`-form at `φ.symm z` of type `(0,1)`. Then the Hermitian
+Gram product of the `j`-th form of the unitary frame with `α` is
+`∑ k, conj (unitaryCoframeDualCoeffAt b p j k z) * α (dφ⁻¹ (b k))`. -/
+theorem complexAlternatingFormInner_unitaryCoframeAt_eq_sum {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target)
+    {α : TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z) [⋀^Fin 1]→L[ℝ] ℂ}
+    (hα : α.IsOfType ((SmoothAlmostComplexStructure.ofComplexManifold E M).toEndomorphism
+      ((extChartAt 𝓘(ℝ, E) p).symm z)) 0 1) (j : ι) :
+    complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
+        (unitaryCoframeAt b p j ((extChartAt 𝓘(ℝ, E) p).symm z)) α =
+      ∑ k, conj (unitaryCoframeDualCoeffAt b p j k z) *
+        α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+          (b k)] := by
+  have hx : (extChartAt 𝓘(ℝ, E) p).symm z ∈ (chartAt E p).source := by
+    simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
+  have hxz : extChartAt 𝓘(ℝ, E) p ((extChartAt 𝓘(ℝ, E) p).symm z) = z :=
+    (extChartAt 𝓘(ℝ, E) p).right_inv hz
+  -- Evaluate both expansions of `α` on the preimage `w` of the dual vector `X j`.
+  set w := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+    (unitaryCoframeDualAt b p j z : E)
+  -- In the unitary frame, duality picks out the `j`-th coefficient.
+  have h₁ := congrArg (fun β ↦ β ![w]) (eq_sum_inner_smul_unitaryCoframeAt b p hx hα)
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul, w, unitaryCoframeAt_apply_unitaryCoframeDualAt b p hz, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h₁
+  -- In the frame `dz̄ₖ`, the coefficients of `X j` in `b` appear.
+  have h₂ := congrArg (fun β ↦ β ![w]) (eq_sum_smul_conjCoordFormAt b p hx hα)
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul] at h₂
+  rw [← h₁, h₂]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have h := conjCoordFormAt_apply_mfderivWithin_extChartAt_symm b p k hx
+    (unitaryCoframeDualAt b p j z)
+  rw [hxz, Module.Basis.coord_apply, repr_unitaryCoframeDualAt] at h
+  rw [h, mul_comm, hxz]
+
 end Complex
 
 section DualFrame
