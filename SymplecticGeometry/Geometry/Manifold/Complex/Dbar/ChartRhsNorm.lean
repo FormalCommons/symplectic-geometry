@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
+import SymplecticGeometry.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Weighted `L²` norms of functions against the first component of the chart right side
@@ -178,10 +179,9 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub (hΩ : Is
     exact congrArg K.indicator (funext fun z ↦ (fst_weakDbarChartRhs_sub b p b' ψ _ _ h z).symm)
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
   simp_rw [hsub]
-  refine ⟨fun hl ↦ tendsto_nhds_bot_mono'
-    (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₁)) fun n ↦ h₁ _ h,
-    fun hl ↦ tendsto_nhds_bot_mono' (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₂))
-    fun n ↦ h₂ _ h ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) ?_⟩
+  refine ENNReal.tendsto_nhds_zero_iff_of_le_const_mul hC₂ hC₁
+    (.of_forall fun n ↦ h₂ _ h ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) ?_)
+    (.of_forall fun n ↦ h₁ _ h)
   filter_upwards [hu n, hu₀] with y hy hy₀ hyK
   simp [hy hyK, hy₀ hyK]
 

@@ -50,6 +50,8 @@ form at `φ.symm z` on the images of the vectors `b k` under the derivative of `
   on the chart target.
 * `TauCeti.RoughForm.coordFrameReading_add`, `TauCeti.RoughForm.coordFrameReading_smul` and their
   neighbours: the readings are linear in the form.
+* `TauCeti.RoughForm.coordFrameReading_congr`, `TauCeti.RoughForm.coordFrameReading₂_congr`: the
+  readings at `z` depend only on the value of the form at `φ.symm z`.
 
 ## References
 
@@ -124,6 +126,27 @@ theorem coordFrameReading_smul {S : Type*} [Monoid S] [DistribMulAction S F]
   ext z k
   simp
 
+@[simp]
+theorem coordFrameReading_neg (f : RoughForm I M F 1) :
+    coordFrameReading b p (-f) = -coordFrameReading b p f := by
+  ext z k
+  simp
+
+@[simp]
+theorem coordFrameReading_sub (f g : RoughForm I M F 1) :
+    coordFrameReading b p (f - g) = coordFrameReading b p f - coordFrameReading b p g := by
+  ext z k
+  simp
+
+/-- The readings of a `1`-form at a point `z` of the model depend only on its value at
+`φ.symm z`, for `φ = extChartAt I p`. -/
+theorem coordFrameReading_congr {f g : RoughForm I M F 1} {z : E}
+    (h : f ((extChartAt I p).symm z) = g ((extChartAt I p).symm z)) :
+    coordFrameReading b p f z = coordFrameReading b p g z := by
+  ext k
+  rw [coordFrameReading_apply_eq_apply_mfderivWithin,
+    coordFrameReading_apply_eq_apply_mfderivWithin, h]
+
 /-! ### Two-forms on pairs of vectors of a family -/
 
 /-- The readings of a `2`-form `h` in the extended chart at `p` on pairs of vectors of a family
@@ -178,6 +201,27 @@ theorem coordFrameReading₂_smul {S : Type*} [Monoid S] [DistribMulAction S F]
     coordFrameReading₂ b p (c • h) = c • coordFrameReading₂ b p h := by
   ext z i l
   simp
+
+@[simp]
+theorem coordFrameReading₂_neg (h : RoughForm I M F 2) :
+    coordFrameReading₂ b p (-h) = -coordFrameReading₂ b p h := by
+  ext z i l
+  simp
+
+@[simp]
+theorem coordFrameReading₂_sub (h h' : RoughForm I M F 2) :
+    coordFrameReading₂ b p (h - h') = coordFrameReading₂ b p h - coordFrameReading₂ b p h' := by
+  ext z i l
+  simp
+
+/-- The readings of a `2`-form at a point `z` of the model depend only on its value at
+`φ.symm z`, for `φ = extChartAt I p`. -/
+theorem coordFrameReading₂_congr {h h' : RoughForm I M F 2} {z : E}
+    (hh : h ((extChartAt I p).symm z) = h' ((extChartAt I p).symm z)) :
+    coordFrameReading₂ b p h z = coordFrameReading₂ b p h' z := by
+  ext i l
+  rw [coordFrameReading₂_apply_eq_apply_mfderivWithin,
+    coordFrameReading₂_apply_eq_apply_mfderivWithin, hh]
 
 end TauCeti.RoughForm
 
