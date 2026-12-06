@@ -45,8 +45,9 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   there by Tau Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`.
 * `TauCeti.antitone_comp_globalFlow`: if `df(v) ≤ 0` everywhere for a complete field `v`, then
   `f` is antitone along each orbit of its flow, by Tau Ceti's `IsMIntegralCurve.antitone_comp`.
-* `TauCeti.isMIntegralCurve_flow_of_flowOf_eq`: if a flow `Φ` is the maximal flow of a complete
-  `C¹` field `v`, its orbits are integral curves of `v`, by Tau Ceti's
+* `TauCeti.isMIntegralCurve_flowOf`, `TauCeti.isMIntegralCurve_flow_of_flowOf_eq`: the
+  trajectories of the maximal flow of a complete `C¹` field `v`, and so the orbits of a flow
+  `Φ` equal to it, are integral curves of `v` at all times, by Tau Ceti's
   `TauCeti.isMIntegralCurveOn_flowOf` and `IsCompleteVectorField.mem_flowDomain`. The model
   space need not be complete.
 * `TauCeti.eventuallyEq_flowOf_sub_of_isMIntegralCurveOn`,
@@ -230,18 +231,26 @@ theorem antitone_comp_globalFlow [CompleteSpace E] [T2Space M] [IsManifold I 1 M
     Antitone fun t ↦ f (globalFlow v hv hcomplete t x) :=
   (isMIntegralCurve_globalFlow hv hcomplete x).antitone_comp (fun _ ↦ hf _) fun _ ↦ hvf _
 
-/-- If a flow `Φ` is the maximal flow of a complete `C¹` vector field `v`, then each orbit
-`t ↦ Φ t x` is an integral curve of `v`. This is Tau Ceti's `TauCeti.isMIntegralCurveOn_flowOf`,
+/-- For a complete `C¹` vector field `v`, each trajectory `t ↦ φ_t x` of its maximal flow is an
+integral curve of `v` at all times. This is Tau Ceti's `TauCeti.isMIntegralCurveOn_flowOf`,
 whose set of times is all of `ℝ` by `IsCompleteVectorField.mem_flowDomain`. -/
+theorem isMIntegralCurve_flowOf [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+    (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hcomplete : IsCompleteVectorField v) (x : M) :
+    IsMIntegralCurve (fun t ↦ flowOf v t x) v := by
+  have h := isMIntegralCurveOn_flowOf hv x
+  simp only [hcomplete.mem_flowDomain, Set.ofPred_true] at h
+  exact isMIntegralCurve_iff_isMIntegralCurveOn.2 h
+
+/-- If a flow `Φ` is the maximal flow of a complete `C¹` vector field `v`, then each orbit
+`t ↦ Φ t x` is an integral curve of `v`, by `TauCeti.isMIntegralCurve_flowOf`. -/
 theorem isMIntegralCurve_flow_of_flowOf_eq [T2Space M] [IsManifold I 1 M]
     [BoundarylessManifold I M]
     (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
     (hcomplete : IsCompleteVectorField v) {Φ : Flow ℝ M} (hΦ : flowOf v = ⇑Φ) (x : M) :
     IsMIntegralCurve (fun t ↦ Φ t x) v := by
-  have h := isMIntegralCurveOn_flowOf hv x
-  simp only [hcomplete.mem_flowDomain, Set.ofPred_true] at h
   rw [← hΦ]
-  exact isMIntegralCurve_iff_isMIntegralCurveOn.2 h
+  exact isMIntegralCurve_flowOf hv hcomplete x
 
 /-- If the lines `t ↦ Φ (t, s)` of `Φ : ℝ × S → M` are integral curves of the `C¹` field `v` on
 `(a, b)` and `t₀, t ∈ (a, b)`, then near `(t, s)` the map `Φ` is the maximal flow of `v` out of the
