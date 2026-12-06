@@ -165,9 +165,8 @@ theorem integral_smul_fst_sum_weakDbarChartCoeff_add_eq_dbarFormalAdjointFun (h�
     · have hG' : RoughForm.coordFrameReading b p (fun x ↦
           (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x)) y =
           G y := by
-        funext k
-        rw [hGdef, RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin,
-          RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hy hyS]
+        rw [hGdef]
+        exact RoughForm.coordFrameReading_congr b p (hy hyS)
       rw [hG']
     · simp [fderiv_of_notMem_tsupport ℝ fun h ↦ hyS (hgS h)]
   · -- The image of `F` under the adjoint is `ϑ_ψ f` at almost every point of `S'`.
