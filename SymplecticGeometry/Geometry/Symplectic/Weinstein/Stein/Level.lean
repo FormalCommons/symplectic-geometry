@@ -83,8 +83,11 @@ function.
   `{ρ ≤ 0}` and, along `ρ ⁻¹' {0}`, the Liouville field of `Λ r` is positive for `dρ` and
   `Λ r = μ r • λ_φ`. It concatenates, by `SymplecticGeometry.collaredConcat`
   (`IsSmoothFamily.glue_collaredHalves`, `ContMDiff.glue_collaredHalves_left`), the path
-  `e^{t τ} λ_φ` of `Liouville/Rescale.lean` (`SymplecticGeometry.isSmoothFamily_funSMulₗ_expMul`,
-  `SymplecticGeometry.liouvilleField_funSMulₗ_expMul_of_one_add_pos`) with the family
+  `e^{t τ} λ_φ`, a smooth family by `SymplecticGeometry.isSmoothFamily_funSMulₗ_expMul` of
+  `DifferentialForm/SmoothFamily/Basic.lean`, whose differentials and Liouville fields
+  `Liouville/Rescale.lean` controls
+  (`SymplecticGeometry.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expMul_of_one_add_pos`,
+  `SymplecticGeometry.liouvilleField_funSMulₗ_expMul_of_one_add_pos`), with the family
   `mpullbackDCSegment`, and the factors `e^{t τ}` and `(1 - s) e^τ + s` in the same way.
 
 ## References
