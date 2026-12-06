@@ -12,12 +12,17 @@ import TauCeti.Geometry.Manifold.Sard.Basic
 import TauCeti.MeasureTheory.Measure.PartialEquiv
 
 /-!
-# Discrete sets and curves are null in a manifold
+# Null sets and chartwise almost everywhere in a manifold
 
 On a manifold whose model space `E` is finite-dimensional, Tau Ceti's `TauCeti.IsNullSet` says
 that a set has measure zero in every chart. This file shows that a discrete set is null when `E`
 is nontrivial, and deduces that the points of a manifold of dimension greater than one that lie
 neither on a discrete set nor on countably many differentiable curves form a dense set.
+
+It also reads Tau Ceti's filter `TauCeti.Manifold.ae`, of complements of null sets, in a single
+chart: a property that holds at the preimage of almost every point of a chart target holds
+almost everywhere on the chart source. Finally, two maps continuous on an open set that agree
+almost everywhere on it agree at every point of it.
 
 ## Main results
 

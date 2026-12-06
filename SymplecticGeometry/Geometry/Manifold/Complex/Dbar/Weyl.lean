@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Weak
 import SymplecticGeometry.Geometry.Manifold.NullSet
 import TauCeti.Geometry.Manifold.Measure.Atlas
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Chart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
@@ -144,10 +145,7 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
       rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
         ModelWithCorners.extChartAt_restrictScalars]
     have hd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) (fun q ↦ G x (extChartAt 𝓘(ℝ, E) x q)) x := by
-      rw [mdifferentiableAt_iff]
-      refine ⟨hGx.continuousAt.comp (continuousAt_extChartAt x), ?_⟩
-      simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, ← hφ, PartialEquiv.refl_coe,
-        modelWithCornersSelf_coe, range_id, differentiableWithinAt_univ]
+      rw [mdifferentiableAt_iff_differentiableAt_comp_extChartAt_symm, ← hφ]
       refine hGx.congr_of_eventuallyEq ?_
       filter_upwards [extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) x] with y hy
       simpa using congrArg (G x) ((extChartAt 𝓘(ℝ, E) x).right_inv hy)
