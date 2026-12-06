@@ -64,6 +64,7 @@ which goes the other way, from a form on `J × M` to its pullback to `ℝ × M` 
 * `TauCeti.SmoothForm.timeDeriv_eq_timeInterior_mextDerivₗ_add`: Cartan's formula
   `∂_t σ = ι_{∂_t} dσ + d (ι_{∂_t} σ)`.
 * `TauCeti.SmoothForm.mextDerivₗ_timeInterior`: `d (ι_{∂_t} σ) = ∂_t σ` for closed `σ`.
+* `TauCeti.SmoothForm.timeDeriv_mextDerivₗ`: `∂_t (dB) = d (∂_t B)`.
 * `TauCeti.SmoothForm.mpullback_prodMk_mlieDerivForm_eq_mextDeriv_timeInterior`: its slices,
   `ι_t^* L_{∂_t} σ = d (ι_t^* ι_{∂_t} σ)` for closed `σ`.
 * `TauCeti.SmoothForm.mpullback_prodMk_timeDeriv_apply_one`: for a one-form `Λ`, the slice of
@@ -203,6 +204,14 @@ theorem mextDerivₗ_timeInterior {σ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ 
     mextDerivₗ (𝓘(ℝ, ℝ).prod I) k σ.timeInterior = σ.timeDeriv := by
   rw [timeDeriv_eq_timeInterior_mextDerivₗ_add, (isClosed_iff_mextDerivₗ_eq_zero σ).1 hσ,
     timeInterior_zero, zero_add]
+
+/-- The time derivative of a smooth form on `ℝ × M` commutes with the exterior derivative:
+`∂_t (dB) = d (∂_t B)`. -/
+theorem timeDeriv_mextDerivₗ (B : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) F (k + 1)) :
+    (mextDerivₗ _ (k + 1) B).timeDeriv = mextDerivₗ _ (k + 1) B.timeDeriv := by
+  rw [← mextDerivₗ_timeInterior (isClosed_mextDerivₗ B),
+    timeDeriv_eq_timeInterior_mextDerivₗ_add B, map_add,
+    (isClosed_iff_mextDerivₗ_eq_zero _).1 (isClosed_mextDerivₗ _), add_zero]
 
 /-- For a closed form `σ` on `ℝ × M`, the slice at time `t` of the time derivative
 `L_{∂_t} σ` is the exterior derivative of the slice of `ι_{∂_t} σ`:
