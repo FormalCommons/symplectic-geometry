@@ -20023,8 +20023,8 @@ in `ERRATA.md`. Lemma 19 also claims that the new function is Morse
 and a reparametrization of `φ₁` up to a diffeomorphism; neither is
 used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
-with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
-and `_of_lt` (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
+with `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.smoothedMax` at each point
+(`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
 with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
 critical points are those of `φ₃`, by
 `mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
