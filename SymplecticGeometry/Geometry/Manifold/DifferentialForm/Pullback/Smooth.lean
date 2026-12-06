@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
@@ -14,25 +15,17 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 /-!
 # Pullback of forms: values, `d`, cut-offs, smoothness, negation, exactness, constant maps, slices
 
-At a point `x`, the pullback of a form `φ` along `f` is the value of `φ` at `f x` composed with
-the differential of `f` at `x` (`TauCeti.mpullback_apply_eq_compContinuousLinearMap`). The
-statement is on the tangent spaces, so that Mathlib's bound
-`ContinuousAlternatingMap.norm_compContinuousLinearMap_le` applies with their norms, such as
-Riemannian ones. Tau Ceti's `TauCeti.mpullback_apply_eq_compContinuousLinearMapCLM` states the
-same equality on the model spaces.
-So two maps with the same value and the same differential at `x` pull every form back to the
-same value at `x` (`TauCeti.mpullback_apply_eq_of_mfderiv_eq`). With Tau Ceti's locality and
-naturality of the exterior derivative, it gives `dθ` at `x` for a smooth form `θ` that agrees
-near `x` with a pullback (`TauCeti.mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`).
+With Tau Ceti's locality and naturality of the exterior derivative, the value of a pullback at a
+point (`TauCeti.mpullback_apply_eq_compContinuousLinearMap` of `Pullback/Basic.lean`) gives `dθ`
+at `x` for a smooth form `θ` that agrees near `x` with a pullback
+(`TauCeti.mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`).
 For a boundaryless source model, Tau Ceti's
 `TauCeti.hasFDerivWithinAt_inChartAt_mpullback_of_apply_eq_zero`, that a pullback keeps a zero
 first jet in charts, reads with `HasFDerivAt`
 (`TauCeti.hasFDerivAt_inChartAt_mpullback_of_apply_eq_zero`).
 On a basis `c` of the tangent space at `x`, the pullback takes the value of `φ (f x)` on the
 image of `c` under the differential, when that is given as a linear equivalence
-(`TauCeti.mpullback_apply_basis_map`). On three vectors `![u, v, w]`, the pullback of a three-form
-is the form on their images under the differential (`TauCeti.mpullback_apply_triple`), as Tau
-Ceti's `TauCeti.mpullback_apply_pair` says for two-forms.
+(`TauCeti.mpullback_apply_basis_map`).
 With naturality alone, when `f` maps `s` into `t`, a form that is exact on a neighbourhood of `t`
 pulls back to one that is exact on a neighbourhood of `s`
 (`TauCeti.SmoothForm.exists_mem_nhdsSet_mextDerivₗ_mpullback_eq`).
@@ -90,12 +83,6 @@ under translation by `c`, so is the pullback along `u` of every form
 
 ## Main results
 
-* `TauCeti.mpullback_apply_eq_compContinuousLinearMap`: the pullback at `x` is
-  `(φ (f x)).compContinuousLinearMap (mfderiv I I' f x)`.
-* `TauCeti.mpullback_apply_triple`: the pullback of a three-form at `x` on `![u, v, w]` is the
-  form at `f x` on the images of `u`, `v`, `w` under the differential.
-* `TauCeti.mpullback_apply_eq_of_mfderiv_eq`: the pullback at `x` depends only on the value and
-  the differential of the map at `x`.
 * `Filter.EventuallyEq.mpullback_apply_eq_self`, and its smooth case
   `TauCeti.SmoothForm.mpullback_apply_eq_self_of_eventuallyEq_id`: pulling back along a map that
   is the identity near `x` does not change the value of a form at `x`.
@@ -162,33 +149,6 @@ variable {E H M E' H' M' F : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-
-/-- At a point `x`, the pullback of `φ` along `f` is `φ (f x)` composed with the differential of
-`f` at `x`, as an alternating map on the tangent space at `x`. -/
-theorem mpullback_apply_eq_compContinuousLinearMap (f : M → M') (φ : RoughForm I' M' F k)
-    (x : M) :
-    mpullback I I' f φ x = (φ (f x)).compContinuousLinearMap (mfderiv I I' f x) :=
-  ContinuousAlternatingMap.ext fun v ↦ mpullback_apply f φ x v
-
-/-- The pullback of a three-form at `x`, evaluated on three tangent vectors, is the form at `f x`
-evaluated on their images under the differential of `f` at `x`; Tau Ceti's
-`TauCeti.mpullback_apply_pair` is the same statement for two-forms. -/
-theorem mpullback_apply_triple (f : M → M') (φ : RoughForm I' M' F 3) (x : M)
-    (u v w : TangentSpace I x) :
-    mpullback I I' f φ x ![u, v, w] =
-      φ (f x) ![mfderiv I I' f x u, mfderiv I I' f x v, mfderiv I I' f x w] := by
-  rw [mpullback_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-/-- Two maps with the same value and the same differential at `x` pull a form back to the same
-value at `x`. -/
-theorem mpullback_apply_eq_of_mfderiv_eq {f g : M → M'} {x : M} (h : f x = g x)
-    (hd : mfderiv I I' f x = mfderiv I I' g x) (φ : RoughForm I' M' F k) :
-    mpullback I I' f φ x = mpullback I I' g φ x := by
-  rw [mpullback_apply_eq_compContinuousLinearMap, mpullback_apply_eq_compContinuousLinearMap, hd,
-    h]
 
 /-- A map that is the identity near `x` pulls every form back to a form with the same value at
 `x`. -/
