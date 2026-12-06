@@ -48,6 +48,9 @@ In the namespace `TauCeti.SmoothAlmostComplexStructure`:
 * `covectorComplexStructure_funSMulₗ`: `a ↦ -a ∘ J` commutes with multiplication by smooth
   functions, the degree-one case of the library's
   `ContMDiffSection.realAlternatingDerivation_funSMulₗ`.
+* `covectorComplexStructure_val_eq_smul_of_val_eq_smul`,
+  `covectorComplexStructure_mextDerivₗ_ofFunction_val_eq_smul`: `a ↦ -a ∘ J` acts pointwise, so
+  where `dψ = c dφ` at a point, `-dψ ∘ J = c (-dφ ∘ J)` there.
 * `covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul`: `-df ∘ J` is linear
   in `f` and vanishes on constants, so that of `a (φ - v) + b ψ` is
   `a (-dφ ∘ J) + b (-dψ ∘ J)`.
@@ -167,6 +170,26 @@ theorem covectorComplexStructure_funSMulₗ (g : C^∞⟮I, M; ℝ⟯) (a : Smoo
       SmoothForm.funSMulₗ g (J.covectorComplexStructure a) := by
   rw [covectorComplexStructure_apply, covectorComplexStructure_apply,
     ContMDiffSection.realAlternatingDerivation_funSMulₗ, map_neg]
+
+/-- The almost complex structure `a ↦ -a ∘ J` on real one-forms acts pointwise: where `a` is
+`c` times `b` at `x`, `-a ∘ J` is `c` times `-b ∘ J` at `x`. -/
+theorem covectorComplexStructure_val_eq_smul_of_val_eq_smul {a b : SmoothForm I M ℝ 1} {x : M}
+    {c : ℝ} (h : a.val x = c • b.val x) :
+    (J.covectorComplexStructure a).val x = c • (J.covectorComplexStructure b).val x := by
+  ext v
+  rw [ContinuousAlternatingMap.smul_apply, covectorComplexStructure_apply_vec,
+    covectorComplexStructure_apply_vec, h, ContinuousAlternatingMap.smul_apply, smul_neg]
+
+/-- **The primitive `-df ∘ J` at a point depends only on `df` there.** If `dψ = c dφ` at `x`,
+then `-dψ ∘ J = c (-dφ ∘ J)` at `x`. -/
+theorem covectorComplexStructure_mextDerivₗ_ofFunction_val_eq_smul
+    {φ ψ : C^∞⟮I, M; ℝ⟯} {x : M} {c : ℝ} (h : mvfderiv I ψ x = c • mvfderiv I φ x) :
+    (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction ψ))).val x =
+      c • (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction φ))).val x := by
+  refine covectorComplexStructure_val_eq_smul_of_val_eq_smul ?_
+  ext v
+  rw [ContinuousAlternatingMap.smul_apply, SmoothForm.mextDerivₗ_ofFunction_apply,
+    SmoothForm.mextDerivₗ_ofFunction_apply, h, smul_apply]
 
 /-- **The primitive `-df ∘ J` of an affine combination.** The one-form `-df ∘ J` depends linearly
 on `f` and vanishes on constants, so that of `a (φ - v) + b ψ` is `a (-dφ ∘ J) + b (-dψ ∘ J)`. -/
