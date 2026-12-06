@@ -9,8 +9,10 @@ public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibniz
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -61,6 +63,17 @@ it needs `dα` to be nondegenerate only at that point, with `ι_X dα = α` ther
   `(1 + df(X))⁻¹ • X`.
 * `SymplecticGeometry.isCompleteVectorField_rescaledField_exp_comp`: for a smooth proper `f` with
   `df(X) ≥ 0`, that field is complete, whether or not `X` is.
+* `SymplecticGeometry.expSMul`: the smooth function `x ↦ exp (t * f x)`, with `expSMul_apply`,
+  `expSMul_zero` and the derivative `mvfderiv_expSMul_apply`.
+* `SymplecticGeometry.isSmoothFamily_funSMulₗ_expSMul`: the forms `exp (t f) α`,
+  `t ∈ [0, 1]`, form a smooth family; by `expSMul_zero` and `TauCeti.SmoothForm.funSMulₗ_one`
+  it starts at `α`, and it ends at `exp f α`.
+* `SymplecticGeometry.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expSMul` and
+  `liouvilleField_funSMulₗ_expSMul`: where `dα` is nondegenerate and `1 + t df(X) ≠ 0`,
+  `d(exp (t f) α)` is nondegenerate and its Liouville field is `(1 + t df(X))⁻¹ • X`, for the
+  Liouville field `X` of `α`. The variants `..._of_mem_unitInterval` and
+  `one_add_mul_mvfderiv_liouvilleField_pos` take `t ∈ [0, 1]` and `0 < 1 + df(X)` instead, which
+  makes the factor positive.
 
 ## Implementation notes
 
@@ -78,6 +91,10 @@ Along the field rescaled by `exp ∘ f`, the function `f` changes at the rate
 `df(X) / (1 + df(X)) ∈ [0, 1)`, so with `f` proper the field is complete by Tau Ceti's
 `TauCeti.isCompleteVectorField_of_isProperMap_of_abs_mvfderiv_le`; the argument is that of
 `SymplecticGeometry.isCompleteVectorField_dCLiouvilleField_exp_comp`.
+
+For the path `t ↦ exp (t f) α`, the factor `h = exp (t f)` has `h + dh(X) = h (1 + t df(X))`,
+so the pointwise results for `h α` apply wherever `1 + t df(X) ≠ 0`; for `t ∈ [0, 1]` this
+follows from `0 < 1 + df(X)` by `TauCeti.one_add_mvfderiv_const_smul_pos`.
 
 ## References
 
@@ -399,6 +416,116 @@ theorem isCompleteVectorField_rescaledField_exp_comp [T2Space M] [BoundarylessMa
   have h₀ := hXf x
   rw [map_smul, smul_eq_mul, abs_of_nonneg (by positivity), inv_mul_le_iff₀ (by positivity)]
   linarith
+
+/-! ### The path of exponential rescalings -/
+
+section ExpSMul
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- The smooth function `x ↦ exp (t * f x)`, the exponential of `t • f`. -/
+def expSMul (f : C^∞⟮I, M; ℝ⟯) (t : ℝ) : C^∞⟮I, M; ℝ⟯ :=
+  ⟨fun x ↦ Real.exp (t * f x), Real.contDiff_exp.contMDiff.comp (contMDiff_const.mul f.contMDiff)⟩
+
+omit [IsManifold I ∞ M] in
+/-- The value of `exp (t f)` at a point. -/
+@[simp]
+theorem expSMul_apply (f : C^∞⟮I, M; ℝ⟯) (t : ℝ) (x : M) :
+    expSMul f t x = Real.exp (t * f x) :=
+  (rfl)
+
+omit [IsManifold I ∞ M] in
+/-- At `t = 0`, `exp (t f)` is the constant function `1`. -/
+@[simp]
+theorem expSMul_zero (f : C^∞⟮I, M; ℝ⟯) : expSMul f 0 = 1 := by
+  ext x
+  simp
+
+omit [IsManifold I ∞ M] in
+/-- The derivative of `exp (t f)`: `d(exp (t f))_x(v) = exp (t f x) * (t * df_x(v))`. -/
+theorem mvfderiv_expSMul_apply (f : C^∞⟮I, M; ℝ⟯) (t : ℝ) (x : M) (v : TangentSpace I x) :
+    mvfderiv I (expSMul f t) x v = Real.exp (t * f x) * (t * mvfderiv I f x v) := by
+  have hf : MDifferentiableAt I 𝓘(ℝ) f x := f.contMDiff.mdifferentiableAt (by simp)
+  have he : ⇑(expSMul f t) = fun y ↦ Real.exp (t • f y) := funext fun y ↦ expSMul_apply f t y
+  rw [he, mvfderiv_exp (g := fun y ↦ t • f y) (hf.const_smul t), mvfderiv_const_smul hf t,
+    smul_apply, smul_apply, smul_eq_mul]
+  -- The remaining `•` is that of `ℝ` on a tangent space of `ℝ`, which is multiplication.
+  exact congrArg (Real.exp (t * f x) * ·) (smul_eq_mul _ _)
+
+omit [IsManifold I ∞ M] in
+/-- `exp (t f) + d(exp (t f))(v) = exp (t f) (1 + t df(v))`. -/
+theorem expSMul_add_mvfderiv_expSMul (f : C^∞⟮I, M; ℝ⟯) (t : ℝ) (x : M)
+    (v : TangentSpace I x) :
+    expSMul f t x + mvfderiv I (expSMul f t) x v =
+      Real.exp (t * f x) * (1 + t * mvfderiv I f x v) := by
+  rw [expSMul_apply, mvfderiv_expSMul_apply]
+  ring
+
+/-- **The path of exponential rescalings is smooth.** For a smooth form `α` and a smooth
+function `f`, the forms `exp (t f) α`, `t ∈ [0, 1]`, form a smooth family. -/
+theorem isSmoothFamily_funSMulₗ_expSMul (f : C^∞⟮I, M; ℝ⟯) (α : SmoothForm I M F k) :
+    IsSmoothFamily (𝓡∂ 1) fun t : unitInterval ↦ SmoothForm.funSMulₗ (expSMul f t) α :=
+  (isSmoothFamily_const α).funSMul_family _
+    (Real.contDiff_exp.contMDiff.comp
+      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul (f.contMDiff.comp contMDiff_snd)))
+
+variable [FiniteDimensional ℝ E] {α : SmoothForm I M ℝ 1} {f : C^∞⟮I, M; ℝ⟯} {x : M} {t : ℝ}
+
+/-- **Nondegeneracy along the path of exponential rescalings.** If `dα` is nondegenerate at `x`
+and `1 + t df_x(X_x) ≠ 0` for the Liouville field `X` of `α`, then `d(exp (t f) α)` is
+nondegenerate at `x`. -/
+theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expSMul
+    (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate)
+    (hne : 1 + t * mvfderiv I f x (α.liouvilleField x) ≠ 0) :
+    ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (expSMul f t) α)).bilinFormAt x).Nondegenerate :=
+  SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ hnd (Real.exp_pos _).ne'
+    (by rw [expSMul_add_mvfderiv_expSMul]; exact mul_ne_zero (Real.exp_pos _).ne' hne)
+
+/-- **The Liouville field along the path of exponential rescalings.** If `dα` is nondegenerate at
+`x` and `1 + t df_x(X_x) ≠ 0` for the Liouville field `X` of `α`, then the Liouville field of
+`exp (t f) α` at `x` is `(1 + t df_x(X_x))⁻¹ • X_x`. -/
+theorem liouvilleField_funSMulₗ_expSMul
+    (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate)
+    (hne : 1 + t * mvfderiv I f x (α.liouvilleField x) ≠ 0) :
+    (SmoothForm.funSMulₗ (expSMul f t) α).liouvilleField x =
+      (1 + t * mvfderiv I f x (α.liouvilleField x))⁻¹ • α.liouvilleField x := by
+  have he := expSMul_add_mvfderiv_expSMul f t x (α.liouvilleField x)
+  rw [SmoothForm.liouvilleField_funSMulₗ hnd (Real.exp_pos _).ne'
+    (by rw [he]; exact mul_ne_zero (Real.exp_pos _).ne' hne), he, expSMul_apply,
+    div_mul_cancel_left₀ (Real.exp_pos _).ne']
+
+omit [FiniteDimensional ℝ E] in
+/-- If `0 < 1 + df_x(X_x)` for the Liouville field `X` of `α`, then `0 < 1 + t df_x(X_x)` for
+every `t ∈ [0, 1]`. -/
+theorem one_add_mul_mvfderiv_liouvilleField_pos (t : unitInterval)
+    (hpos : 0 < 1 + mvfderiv I f x (α.liouvilleField x)) :
+    0 < 1 + t * mvfderiv I f x (α.liouvilleField x) := by
+  have h := TauCeti.one_add_mvfderiv_const_smul_pos (v := α.liouvilleField) (τ := f) t.property hpos
+  rwa [mvfderiv_const_smul_field, smul_apply, smul_eq_mul] at h
+
+/-- **Nondegeneracy along the path `exp (t f) α`, `t ∈ [0, 1]`.** If `dα` is nondegenerate at `x`
+and `0 < 1 + df_x(X_x)` for the Liouville field `X` of `α`, then `d(exp (t f) α)` is
+nondegenerate at `x` for every `t ∈ [0, 1]`. -/
+theorem nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expSMul_of_mem_unitInterval
+    (t : unitInterval) (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate)
+    (hpos : 0 < 1 + mvfderiv I f x (α.liouvilleField x)) :
+    ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (expSMul f t) α)).bilinFormAt x).Nondegenerate :=
+  nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expSMul hnd
+    (one_add_mul_mvfderiv_liouvilleField_pos t hpos).ne'
+
+/-- **The Liouville field along the path `exp (t f) α`, `t ∈ [0, 1]`.** If `dα` is nondegenerate
+at `x` and `0 < 1 + df_x(X_x)` for the Liouville field `X` of `α`, then for every `t ∈ [0, 1]`
+the Liouville field of `exp (t f) α` at `x` is `c • X_x` with `c = (1 + t df_x(X_x))⁻¹ > 0`. -/
+theorem liouvilleField_funSMulₗ_expSMul_of_mem_unitInterval (t : unitInterval)
+    (hnd : ((mextDerivₗ I 1 α).bilinFormAt x).Nondegenerate)
+    (hpos : 0 < 1 + mvfderiv I f x (α.liouvilleField x)) :
+    0 < (1 + t * mvfderiv I f x (α.liouvilleField x))⁻¹ ∧
+      (SmoothForm.funSMulₗ (expSMul f t) α).liouvilleField x =
+        (1 + t * mvfderiv I f x (α.liouvilleField x))⁻¹ • α.liouvilleField x :=
+  ⟨inv_pos.2 (one_add_mul_mvfderiv_liouvilleField_pos t hpos),
+    liouvilleField_funSMulₗ_expSMul hnd (one_add_mul_mvfderiv_liouvilleField_pos t hpos).ne'⟩
+
+end ExpSMul
 
 end SymplecticGeometry
 
