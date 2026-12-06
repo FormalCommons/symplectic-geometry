@@ -45,6 +45,9 @@ and `SymplecticGeometry.adjoint_weakDbar_apply` of `Dbar/WeakFormalAdjoint.lean`
 
 ## Main results
 
+* `SymplecticGeometry.exp_sub_mul_norm_dbarRoughForm_le_sqrt`: the pointwise bound
+  `e^{ψ₁ - ψ₂} |∂̄ζ| ≤ √(max C 0 · e^{ψ₁ - ψ₂})` that `|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}` gives; it
+  does not depend on `ζ`, which makes it a dominating function along cut-offs.
 * `SymplecticGeometry.memLp_exp_sub_mul_inner_dbarRoughForm`: for `ζ` smooth on `Ω` with
   `|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}`, the error term `e^{ψ₁ - ψ₂} ⟪∂̄ζ, F⟫` is square integrable for
   the weight `ψ₁`, for every square-integrable `(0,1)`-form `F` of weight `ψ₂`.
@@ -80,6 +83,33 @@ variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {Ω : Set M}
   {ψ₁ ψ₂ : M → ℝ}
 
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M]
+  [SecondCountableTopology M] [T2Space M] in
+/-- **The pointwise bound behind the error term.** If `ζ : M → ℂ` satisfies
+`|∂̄ζ|² e^{-ψ₂} ≤ C e^{-ψ₁}` at `x` for the Hermitian Gram norm, then
+`e^{ψ₁ - ψ₂} |∂̄ζ| ≤ √(max C 0 · e^{ψ₁ - ψ₂})` at `x`. The right side does not depend on `ζ`. -/
+theorem exp_sub_mul_norm_dbarRoughForm_le_sqrt {ζ : M → ℂ} {C : ℝ} {x : M}
+    (hC : ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ^ 2 *
+        Real.exp (-ψ₂ x) ≤ C * Real.exp (-ψ₁ x)) :
+    Real.exp (ψ₁ x - ψ₂ x) *
+        ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ≤
+      √(max C 0 * Real.exp (ψ₁ x - ψ₂ x)) := by
+  set c := ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+    ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖
+  refine Real.le_sqrt_of_sq_le ?_
+  calc (Real.exp (ψ₁ x - ψ₂ x) * c) ^ 2
+      = c ^ 2 * Real.exp (-ψ₂ x) * Real.exp (2 * ψ₁ x - ψ₂ x) := by
+        rw [mul_pow, mul_assoc, ← Real.exp_add, ← Real.exp_natCast_mul]
+        ring_nf
+    _ ≤ max C 0 * Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) :=
+        mul_le_mul_of_nonneg_right (hC.trans (mul_le_mul_of_nonneg_right
+          (le_max_left C 0) (Real.exp_pos _).le)) (Real.exp_pos _).le
+    _ = max C 0 * Real.exp (ψ₁ x - ψ₂ x) := by
+        rw [mul_assoc, ← Real.exp_add]
+        ring_nf
+
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **The error term of the adjoint under a cut-off is square integrable.** Let `Ω` be open,
 `ψ₁`, `ψ₂` weights almost everywhere measurable on `Ω`, and `ζ : M → ℂ` smooth on `Ω`, such that
@@ -100,11 +130,10 @@ theorem memLp_exp_sub_mul_inner_dbarRoughForm (hΩ : IsOpen Ω)
           ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x),
           F.val x⟫_ℂ) 2
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) := by
-  let d : ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1) x := fun x ↦
-    WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
-      ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)
   have hd : AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ)
-      ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) d :=
+      ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) fun x ↦
+        WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x) :=
     AEStronglyMeasurableSection.of_continuousOn hΩ.measurableSet
       (SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarRoughForm _ hΩ hζ)
   have hFm : AEStronglyMeasurableSection ℂ (E [⋀^Fin (0 + 1)]→L[ℝ] ℂ)
@@ -113,27 +142,20 @@ theorem memLp_exp_sub_mul_inner_dbarRoughForm (hΩ : IsOpen Ω)
   have hexp : AEStronglyMeasurable (fun x ↦ (Real.exp (ψ₁ x - ψ₂ x) : ℂ))
       ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
     (Complex.measurable_ofReal.comp_aemeasurable (hψ₁.sub hψ₂).exp).aestronglyMeasurable
-  refine memLp_two_weightedRestrict_of_norm_le_mul
-    (a := fun x ↦ Real.exp (ψ₁ x - ψ₂ x) * ‖d x‖) (C := C) hψ₂ hψ₁
-    (hexp.mul (hd.aestronglyMeasurable_inner hFm)) F.val.memLp_norm (ae_of_all _ fun x ↦ ?_)
-    ((ae_restrict_mem hΩ.measurableSet).mono fun x hx ↦ ?_)
-  · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, norm_norm,
-      mul_assoc]
-    gcongr
-    exact norm_inner_le_norm _ _
-  · have he : Real.exp (ψ₁ x - ψ₂ x) ^ 2 * Real.exp (-ψ₁ x) =
-        Real.exp (-ψ₂ x) * Real.exp (ψ₁ x - ψ₂ x) := by
-      rw [sq, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
-      ring_nf
-    have he' : Real.exp (-ψ₁ x) * Real.exp (ψ₁ x - ψ₂ x) = Real.exp (-ψ₂ x) := by
-      rw [← Real.exp_add]
-      ring_nf
-    calc (Real.exp (ψ₁ x - ψ₂ x) * ‖d x‖) ^ 2 * Real.exp (-ψ₁ x)
-        = ‖d x‖ ^ 2 * Real.exp (-ψ₂ x) * Real.exp (ψ₁ x - ψ₂ x) := by
-          rw [mul_pow, mul_comm (Real.exp _ ^ 2), mul_assoc, he, mul_assoc]
-      _ ≤ C * Real.exp (-ψ₁ x) * Real.exp (ψ₁ x - ψ₂ x) :=
-          mul_le_mul_of_nonneg_right (hC x hx) (Real.exp_pos _).le
-      _ = C * Real.exp (-ψ₂ x) := by rw [mul_assoc, he']
+  refine (memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul hψ₂ hψ₁ F.val.memLp_norm
+    (le_max_right C 0)).of_le ((hexp.mul (hd.aestronglyMeasurable_inner hFm)).mono_ac
+      weightedRestrict_absolutelyContinuous)
+    ((ae_weightedRestrict_mem hΩ.measurableSet).mono fun x hx ↦ ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_eq_abs,
+    abs_of_nonneg (by positivity)]
+  calc _ ≤ Real.exp (ψ₁ x - ψ₂ x) *
+        (‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+          ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ *
+          ‖F.val x‖) := by gcongr; exact norm_inner_le_norm _ _
+    _ ≤ _ := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (exp_sub_mul_norm_dbarRoughForm_le_sqrt (hC x hx))
+        (norm_nonneg _)
 
 /-- The pairing that characterizes `T† (η F)`: for `F` in the domain of the adjoint `T†` of the
 weak `∂̄` and `v` the class of `η F`, there is a class `W` with representative
