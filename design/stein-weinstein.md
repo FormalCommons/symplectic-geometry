@@ -15643,6 +15643,7 @@ theorem IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq
       (∀ x, f x ≤ a → τ x = 0) ∧
       (∀ x ∈ ⋃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b,
         hW.isWeinsteinStructure.flow.stableSet p, τ x = 0) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (X x)) ∧
       ∃ Ψ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
         (∀ x, Ψ x = hW.isWeinsteinStructure.flow (τ x) x) ∧
         Ψ '' {x | g x ≤ 0} = {x | f x ≤ b}
