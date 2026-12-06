@@ -105,9 +105,8 @@ smooth on the target of the chart at `p`. -/
 theorem contDiffOn_coordFrameReading {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ E) (p : M)
     (α : SmoothForm 𝓘(ℝ, E) M ℂ 1) :
     ContDiffOn ℝ ∞ (coordFrameReading b p α.val) (extChartAt 𝓘(ℝ, E) p).target :=
-  contDiffOn_pi.2 fun k ↦ ((ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).contDiff.comp_contDiffOn
-    (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm α p)).congr
-      fun y _ ↦ coordFrameReading_apply b p α.val y k
+  contDiffOn_pi.2 fun k ↦ (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply α p
+    ![b k]).congr fun y _ ↦ coordFrameReading_apply b p α.val y k
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

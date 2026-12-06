@@ -169,9 +169,8 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual
       (((contMDiff_inner_unitaryCoframeCutoffForm b p m f).contDiffOn_comp_extChartAt_symm
         p).contDiffAt hzn).differentiableAt (by simp)
     have hRd (m : ι) : DifferentiableAt ℝ (R m w) z :=
-      (ContinuousAlternatingMap.apply ℝ E ℂ ![w]).differentiableAt.comp z
-        (((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm (unitaryCoframeCutoffForm b p m)
-          p).contDiffAt hzn).differentiableAt (by simp))
+      ((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm_apply
+        (unitaryCoframeCutoffForm b p m) p ![w]).contDiffAt hzn).differentiableAt (by simp)
     rw [heq.conjWirtingerDeriv_eq, conjWirtingerDeriv_fun_sum (g := fun m y ↦ F m y * R m w y)
       fun m _ ↦ (hFd m).mul (hRd m), FunLike.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun m _ ↦ ?_

@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import SymplecticGeometry.Analysis.SpecialFunctions.ExhaustionWeightProfile
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionWeight
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Topology.Order.Sublevel
