@@ -1,0 +1,276 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+import SymplecticGeometry.Analysis.Complex.WeightedMeanValue
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
+import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
+
+/-!
+# Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold
+
+Let `M` be a complex manifold modelled on a finite-dimensional complex space `E` of complex
+dimension `n`, with a continuous Riemannian metric and its volume `μ`. Let `P` be a subset
+of `M`, `F₀` and `ρ ≥ 0` be `C²` near `P`, with `∂̄ F₀ = 0` and `ρ = 0` on `P`, and let `γ` be
+a `C¹` map from a real normed space with `γ '' K ⊆ P` for a compact `K`. For `t` large, if `H`
+is holomorphic on an open `Ω ⊇ P`, `a ≥ 0` and `∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ a`, then at every
+point of `K` the squares of `|H - F₀|` at `γ x` and of the norm of the derivative of
+`(H - F₀) ∘ γ` at `x` are at most `A (t ^ n a + t⁻²)` and `A (t ^ (n + 1) a + t⁻¹)`, for a
+constant `A` that depends neither on `t`, nor on `H`, nor on the point
+(`IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_comp_sub_sq_le_of_setLIntegral_le`).
+
+Bounding the derivative along `γ` rather than on `M` avoids measuring tangent vectors of `M` in
+charts that change from point to point.
+
+## The argument
+
+Near each point of `K`, read everything in the preferred chart `e` at its image under `γ`. On a
+compact neighbourhood of the image of a piece of `K` in the chart, the chart density is
+bounded below, so the integral there of the chart reading of
+`|F₀ - H|² e^{-tρ}` is at most a constant, independent of `t`, times the integral on `Ω`
+(`exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`).
+In the chart, `∂̄ F₀ = 0` on `P` makes the real derivative of `F₀ ∘ e.symm` complex linear
+(`conjWirtingerDeriv_comp_extChartAt_symm_eq_zero`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`),
+and the one-chart estimate
+`IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le` applies. The chain
+rule through `e ∘ γ`, whose derivative is bounded on the piece, gives the bound along `γ`, and
+finitely many pieces cover `K`.
+
+## References
+
+* R. Harvey, R. O. Wells, *Holomorphic approximation and hyperfunction theory on a `C¹` totally
+  real submanifold of a complex manifold*, Math. Ann. 197 (1972).
+* L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, §2.2.
+-/
+
+public section
+
+open Bundle MeasureTheory Metric Module Set TauCeti TauCeti.SmoothAlmostComplexStructure
+  SymplecticGeometry Filter
+open scoped ENNReal Manifold ContDiff Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+attribute [local instance] TauCeti.ComplexManifold.isManifold_real
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [LindelofSpace M] [MeasurableSpace M] [BorelSpace M]
+  {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+/-- The arithmetic that absorbs the constant `c` of the chart comparison and a bound `b' ≥ 1` on
+`b`, the square of a chart derivative, into the constant of the estimate. -/
+private theorem mul_add_le_max_mul {A c b b' a u v : ℝ} (hc : 0 ≤ c) (hb : 0 ≤ b) (hbb : b ≤ b')
+    (ha : 0 ≤ a) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    A * (u * (c * a) + v) * b ≤ max A 0 * max 1 c * b' * (u * a + v) := by
+  have hX : 0 ≤ u * (c * a) + v := by positivity
+  have h1 : u * (c * a) + v ≤ max 1 c * (u * a + v) := by
+    nlinarith [le_max_left 1 c, le_max_right 1 c, mul_nonneg hu ha]
+  calc A * (u * (c * a) + v) * b ≤ max A 0 * (u * (c * a) + v) * b' := by
+        have h0 : 0 ≤ max A 0 * (u * (c * a) + v) := mul_nonneg (le_max_right _ _) hX
+        exact mul_le_mul (mul_le_mul_of_nonneg_right (le_max_left _ _) hX) hbb hb h0
+    _ ≤ max A 0 * (max 1 c * (u * a + v)) * b' := by
+        have : 0 ≤ max A 0 := le_max_right _ _
+        have : 0 ≤ b' := hb.trans hbb
+        gcongr
+    _ = max A 0 * max 1 c * b' * (u * a + v) := by ring
+/-- The estimate near one point `x₀` of `K`: it holds on `K ∩ closedBall x₀ r` for some `r > 0`,
+read in the preferred chart at `γ x₀`. -/
+private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpen Ω)
+    (hPW : P ⊆ W) (hPΩ : P ⊆ Ω) {F₀ : M → ℂ} (hF₀ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) 2 F₀ W)
+    (hF₀P : ∀ p ∈ P, (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F₀ p = 0)
+    {ρ : M → ℝ} (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ W) (hρ0 : ∀ x ∈ W, 0 ≤ ρ x)
+    (hρP : ∀ p ∈ P, ρ p = 0) {U : Set X} (hU : IsOpen U) {γ : X → M}
+    (hγ : ContMDiffOn 𝓘(ℝ, X) 𝓘(ℝ, E) 1 γ U) {K : Set X} (hK : IsCompact K) (hKU : K ⊆ U)
+    (hKP : γ '' K ⊆ P) {x₀ : X} (hx₀ : x₀ ∈ K) :
+    ∃ r > 0, ∃ A t₀ : ℝ, ∀ t ≥ t₀, ∀ H : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω →
+      ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ K ∩ closedBall x₀ r,
+        ‖H (γ x) - F₀ (γ x)‖ ^ 2 ≤ A * (t ^ finrank ℂ E * a + t⁻¹ ^ 2) ∧
+        ‖fderiv ℝ (H ∘ γ) x - fderiv ℝ (F₀ ∘ γ) x‖ ^ 2 ≤
+          A * (t ^ (finrank ℂ E + 1) * a + t⁻¹) := by
+  have heC : extChartAt 𝓘(ℂ, E) (γ x₀) = extChartAt 𝓘(ℝ, E) (γ x₀) := by
+    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
+      ModelWithCorners.extChartAt_restrictScalars]
+  set e := extChartAt 𝓘(ℝ, E) (γ x₀)
+  -- The open set of `X` where `γ` is `C¹` and lands in the source of `e`.
+  set U' := U ∩ γ ⁻¹' (chartAt E (γ x₀)).source
+  have hU' : IsOpen U' :=
+    hγ.continuousOn.isOpen_inter_preimage hU (chartAt E (γ x₀)).open_source
+  obtain ⟨r, hr, hrU'⟩ := nhds_basis_closedBall.mem_iff.1
+    (hU'.mem_nhds ⟨hKU hx₀, mem_chart_source E (γ x₀)⟩)
+  set K₁ := K ∩ closedBall x₀ r
+  have hK₁ : IsCompact K₁ := hK.inter_right isClosed_closedBall
+  have hK₁U' : K₁ ⊆ U' := inter_subset_right.trans hrU'
+  set g := e ∘ γ
+  have hg : ContDiffOn ℝ 1 g U' := hγ.contDiffOn_extChartAt_comp (γ x₀)
+  have hsrc {x : X} (hx : x ∈ U') : γ x ∈ e.source := by
+    rw [extChartAt_source]; exact hx.2
+  have hgsymm {x : X} (hx : x ∈ U') : e.symm (g x) = γ x := e.left_inv (hsrc hx)
+  -- The image `Q` of the piece in the chart, and an open `s ⊇ Q` with compact closure in `D`.
+  set Q := g '' K₁
+  have hQ : IsCompact Q := hK₁.image_of_continuousOn (hg.continuousOn.mono hK₁U')
+  set D := e.target ∩ e.symm ⁻¹' (Ω ∩ W)
+  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage (hΩ.inter hW) (γ x₀)
+  have hQD : Q ⊆ D := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hP : γ x ∈ P := hKP ⟨x, hx.1, rfl⟩
+    refine ⟨e.map_source (hsrc (hK₁U' hx)), ?_⟩
+    rw [mem_preimage, hgsymm (hK₁U' hx)]
+    exact ⟨hPΩ hP, hPW hP⟩
+  obtain ⟨L, hL, hQL, hLD⟩ := exists_compact_between hQ hD hQD
+  set s := interior L
+  have hs : IsOpen s := isOpen_interior
+  have hsD : s ⊆ D := interior_subset.trans hLD
+  have hsW : s ⊆ e.target ∩ e.symm ⁻¹' W := fun y hy ↦ ⟨(hsD hy).1, (hsD hy).2.2⟩
+  -- The chart comparison on `L`, for the weight `0`.
+  obtain ⟨C, hC, hCle⟩ :=
+    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
+      (I := 𝓘(ℝ, E)) hΩ (continuousOn_const (c := (0 : ℝ))) (γ x₀) Measure.addHaar hL
+      fun y hy ↦ ⟨(hLD hy).1, (hLD hy).2.1⟩
+  -- The one-chart estimate.
+  set F₀' := F₀ ∘ e.symm
+  have hF₀' : ContDiffOn ℝ 2 F₀' s := (hF₀.contDiffOn_comp_extChartAt_symm (γ x₀)).mono hsW
+  have hρ' : ContDiffOn ℝ 2 (ρ ∘ e.symm) s := (hρ.contDiffOn_comp_extChartAt_symm (γ x₀)).mono hsW
+  have hF₀Q : ∀ z ∈ Q, ∃ L : E →L[ℂ] ℂ, fderiv ℝ F₀' z = L.restrictScalars ℝ := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hzs : g x ∈ s := hQL ⟨x, hx, rfl⟩
+    have hdiff : DifferentiableAt ℝ F₀' (g x) :=
+      (hF₀'.contDiffAt (hs.mem_nhds hzs)).differentiableAt (by norm_num)
+    have hcw : conjWirtingerDeriv F₀' (g x) = 0 :=
+      conjWirtingerDeriv_comp_extChartAt_symm_eq_zero (γ x₀) (hsD hzs).1
+        (by rw [hgsymm (hK₁U' hx)]; exact hF₀P _ (hKP ⟨x, hx.1, rfl⟩))
+    exact ⟨fderiv ℂ F₀' (g x),
+      ((differentiableAt_iff_conjWirtingerDeriv_eq_zero hdiff).2 hcw).fderiv_restrictScalars ℝ⟩
+  obtain ⟨A, t₀, hAt⟩ := hQ.exists_norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le
+    (μ := Measure.addHaar) hs hQL hF₀' hF₀Q hρ' (fun y hy ↦ hρ0 _ (hsW hy).2)
+    (by rintro _ ⟨x, hx, rfl⟩; simpa [hgsymm (hK₁U' hx)] using hρP _ (hKP ⟨x, hx.1, rfl⟩))
+  -- A bound on the derivative of `g` on the piece.
+  obtain ⟨B, hB⟩ := hK₁.exists_bound_of_continuousOn
+    ((hg.continuousOn_fderiv_of_isOpen hU' le_rfl).mono hK₁U')
+  set c := C.toReal
+  have hc : 0 ≤ c := ENNReal.toReal_nonneg
+  refine ⟨r, hr, max A 0 * max 1 c * max 1 (max B 0 ^ 2), max t₀ 0,
+    fun t ht H hH a ha hint x hx ↦ ?_⟩
+  have ht₀ : t₀ ≤ t := (le_max_left _ _).trans ht
+  have ht0 : 0 ≤ t := (le_max_right _ _).trans ht
+  set H' := H ∘ e.symm
+  have hH' : DifferentiableOn ℂ H' s := by
+    have h := mdifferentiableOn_iff_differentiableOn.1 (hH.comp
+      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := γ x₀)).mono inter_subset_left)
+      fun z hz ↦ hz.2)
+    rw [heC] at h
+    exact h.mono fun y hy ↦ ⟨(hsD hy).1, (hsD hy).2.1⟩
+  have hint' : ∫⁻ y in s, ‖H' y - F₀' y‖ₑ ^ 2 *
+      ENNReal.ofReal (Real.exp (-(t * (ρ ∘ e.symm) y))) ∂Measure.addHaar ≤
+      ENNReal.ofReal (c * a) := by
+    calc _ ≤ ∫⁻ y in L, ‖H' y - F₀' y‖ₑ ^ 2 *
+          ENNReal.ofReal (Real.exp (-(t * (ρ ∘ e.symm) y))) ∂Measure.addHaar :=
+          lintegral_mono_set interior_subset
+      _ ≤ C * ∫⁻ p in Ω, ‖F₀ p - H p‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ p)))
+          ∂riemannianVolume 𝓘(ℝ, E) M := by
+          refine (hCle fun p ↦ ‖F₀ p - H p‖ₑ ^ 2 *
+            ENNReal.ofReal (Real.exp (-(t * ρ p)))).trans_eq' ?_ |>.trans_eq ?_
+          · simp [H', F₀', e, eNorm_sub_rev]
+          · simp [Measure.weightedRestrict_def]
+      _ ≤ C * ENNReal.ofReal a := by gcongr
+      _ = ENNReal.ofReal (c * a) := by rw [ENNReal.ofReal_mul hc, ENNReal.ofReal_toReal hC]
+  have hxU' : x ∈ U' := hK₁U' hx
+  have hzs : g x ∈ s := hQL ⟨x, hx, rfl⟩
+  obtain ⟨hval, hder⟩ := hAt t ht₀ H' hH' (c * a) (mul_nonneg hc ha) hint' (g x) ⟨x, hx, rfl⟩
+  have hgx : DifferentiableAt ℝ g x :=
+    (hg.contDiffAt (hU'.mem_nhds hxU')).differentiableAt one_ne_zero
+  -- Read along `γ` through the chart.
+  have hcomp (f : M → ℂ) (hf : DifferentiableAt ℝ (f ∘ e.symm) (g x)) :
+      fderiv ℝ (f ∘ γ) x = (fderiv ℝ (f ∘ e.symm) (g x)).comp (fderiv ℝ g x) := by
+    have heq : f ∘ γ =ᶠ[𝓝 x] (f ∘ e.symm) ∘ g :=
+      Filter.eventuallyEq_of_mem (hU'.mem_nhds hxU') fun y hy ↦ by
+        simp only [Function.comp_apply]; rw [hgsymm hy]
+    rw [heq.fderiv_eq, fderiv_comp x hf hgx]
+  have hB' : ‖fderiv ℝ g x‖ ^ 2 ≤ max B 0 ^ 2 := by
+    gcongr; exact (hB x hx).trans (le_max_left _ _)
+  have hu : 0 ≤ t ^ finrank ℂ E := pow_nonneg ht0 _
+  have hu' : 0 ≤ t ^ (finrank ℂ E + 1) := pow_nonneg ht0 _
+  refine ⟨?_, ?_⟩
+  · rw [← hgsymm hxU']
+    calc _ ≤ A * (t ^ finrank ℂ E * (c * a) + t⁻¹ ^ 2) * 1 := by rw [mul_one]; exact hval
+      _ ≤ _ := mul_add_le_max_mul hc zero_le_one (le_max_left _ _) ha hu (by positivity)
+  · rw [hcomp H ((hH'.differentiableAt (hs.mem_nhds hzs)).restrictScalars ℝ),
+      hcomp F₀ ((hF₀'.contDiffAt (hs.mem_nhds hzs)).differentiableAt (by norm_num)),
+      ← ContinuousLinearMap.sub_comp]
+    calc _ ≤ (‖fderiv ℝ H' (g x) - fderiv ℝ F₀' (g x)‖ * ‖fderiv ℝ g x‖) ^ 2 := by
+          gcongr; exact ContinuousLinearMap.opNorm_comp_le _ _
+      _ = ‖fderiv ℝ H' (g x) - fderiv ℝ F₀' (g x)‖ ^ 2 * ‖fderiv ℝ g x‖ ^ 2 := by ring
+      _ ≤ A * (t ^ (finrank ℂ E + 1) * (c * a) + t⁻¹) * max B 0 ^ 2 :=
+          mul_le_mul hder hB' (sq_nonneg _) ((sq_nonneg _).trans hder)
+      _ ≤ _ := mul_add_le_max_mul hc (sq_nonneg _) (le_max_right _ _) ha hu' (by positivity)
+
+/-- **Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold.** Let
+`M` be a complex manifold modelled on a finite-dimensional complex space `E`, with a continuous
+Riemannian metric and its volume `μ`, and `n = finrank ℂ E`. Let `P ⊆ M`, `W ⊇ P` and `Ω ⊇ P`
+open, `F₀ : M → ℂ` `C²` on `W` with `∂̄ F₀ = 0` at the points of `P`, and `ρ : M → ℝ`
+`C²` on `W`, nonnegative on `W` and zero on `P`. Let `γ` be a `C¹` map on an open set `U` of a
+real normed space, and `K ⊆ U` compact with `γ '' K ⊆ P`. Then there are `A`
+and `t₀` such that for every `t ≥ t₀`, every `H` holomorphic on `Ω` and every `a ≥ 0` with
+`∫_Ω ‖F₀ - H‖² e^{-tρ} dμ ≤ a`, at every `x ∈ K`, `‖H (γ x) - F₀ (γ x)‖ ^ 2` is at most
+`A * (t ^ n * a + t⁻¹ ^ 2)` and the squared norm of the difference of the real derivatives of
+`H ∘ γ` and `F₀ ∘ γ` at `x` is at most `A * (t ^ (n + 1) * a + t⁻¹)`. -/
+theorem IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_comp_sub_sq_le_of_setLIntegral_le
+    {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpen Ω) (hPW : P ⊆ W) (hPΩ : P ⊆ Ω)
+    {F₀ : M → ℂ} (hF₀ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) 2 F₀ W)
+    (hF₀P : ∀ p ∈ P, (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarFunction F₀ p = 0)
+    {ρ : M → ℝ} (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ W) (hρ0 : ∀ x ∈ W, 0 ≤ ρ x)
+    (hρP : ∀ p ∈ P, ρ p = 0) {U : Set X} (hU : IsOpen U) {γ : X → M}
+    (hγ : ContMDiffOn 𝓘(ℝ, X) 𝓘(ℝ, E) 1 γ U) {K : Set X} (hK : IsCompact K) (hKU : K ⊆ U)
+    (hKP : γ '' K ⊆ P) :
+    ∃ A t₀ : ℝ, ∀ t ≥ t₀, ∀ H : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω →
+      ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ K,
+        ‖H (γ x) - F₀ (γ x)‖ ^ 2 ≤ A * (t ^ finrank ℂ E * a + t⁻¹ ^ 2) ∧
+        ‖fderiv ℝ (H ∘ γ) x - fderiv ℝ (F₀ ∘ γ) x‖ ^ 2 ≤
+          A * (t ^ (finrank ℂ E + 1) * a + t⁻¹) := by
+  refine hK.induction_on (p := fun S ↦ ∃ A t₀ : ℝ, ∀ t ≥ t₀, ∀ H : M → ℂ,
+      MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω → ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ S,
+        ‖H (γ x) - F₀ (γ x)‖ ^ 2 ≤ A * (t ^ finrank ℂ E * a + t⁻¹ ^ 2) ∧
+        ‖fderiv ℝ (H ∘ γ) x - fderiv ℝ (F₀ ∘ γ) x‖ ^ 2 ≤
+          A * (t ^ (finrank ℂ E + 1) * a + t⁻¹))
+    ⟨0, 0, by simp⟩ ?_ ?_ ?_
+  · rintro S T hST ⟨A, t₀, h⟩
+    exact ⟨A, t₀, fun t ht H hH a ha hint x hx ↦ h t ht H hH a ha hint x (hST hx)⟩
+  · rintro S T ⟨A₁, t₁, h₁⟩ ⟨A₂, t₂, h₂⟩
+    refine ⟨max A₁ A₂, max (max t₁ t₂) 0, fun t ht H hH a ha hint x hx ↦ ?_⟩
+    have ht0 : 0 ≤ t := (le_max_right _ _).trans ht
+    have htt : max t₁ t₂ ≤ t := (le_max_left _ _).trans ht
+    rcases hx with hx | hx
+    · obtain ⟨h₁v, h₁d⟩ := h₁ t ((le_max_left _ _).trans htt) H hH a ha hint x hx
+      exact ⟨h₁v.trans (by gcongr; exact le_max_left _ _),
+        h₁d.trans (by gcongr; exact le_max_left _ _)⟩
+    · obtain ⟨h₂v, h₂d⟩ := h₂ t ((le_max_right _ _).trans htt) H hH a ha hint x hx
+      exact ⟨h₂v.trans (by gcongr; exact le_max_right _ _),
+        h₂d.trans (by gcongr; exact le_max_right _ _)⟩
+  · intro x₀ hx₀
+    obtain ⟨r, hr, hbd⟩ := exists_bounds_near hW hΩ hPW hPΩ hF₀ hF₀P hρ hρ0 hρP hU hγ hK hKU
+      hKP hx₀
+    exact ⟨K ∩ closedBall x₀ r, inter_mem_nhdsWithin K (closedBall_mem_nhds x₀ hr), hbd⟩
