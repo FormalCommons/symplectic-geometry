@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 public import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 public import TauCeti.Geometry.Manifold.DifferentialForm.Vertical
+public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
@@ -84,6 +85,8 @@ Families live on `N × M`, the parameter first. A form on `M × N` is turned aro
   one-forms on `ℝ` on the unit vector are jointly continuous in the parameter and the point.
 * `SymplecticGeometry.IsSmoothFamily.ext_on`: two smooth families that agree on a dense set of
   parameters are equal.
+* `SymplecticGeometry.isSmoothFamily_funSMulₗ_expMul`: the forms `e^{t f} α`, `t ∈ [0, 1]`, form a
+  smooth family.
 * `SymplecticGeometry.isSmoothFamily_mpullback_prodMk`: the slices of a form on `N × M` are a
   smooth family.
 * `SymplecticGeometry.isSmoothFamily_const` and the closure lemmas `IsSmoothFamily.add`, `.neg`,
@@ -489,6 +492,16 @@ theorem isSmoothFamily_iff_contDiff_val {L : Type*} [NormedAddCommGroup L] [Norm
 the projection `N × M → M`. -/
 theorem isSmoothFamily_const (α : SmoothForm I M F k) : IsSmoothFamily J (fun _ : N ↦ α) :=
   ⟨_, fun t ↦ SmoothForm.mpullback_prodMk_mpullback_snd α t⟩
+
+/-- For a smooth form `α` and a smooth function `f`, the forms `e^{t f} α`, `t ∈ [0, 1]`, form a
+smooth family. -/
+theorem isSmoothFamily_funSMulₗ_expMul (f : C^∞⟮I, M; ℝ⟯) (α : SmoothForm I M F k) :
+    IsSmoothFamily (𝓡∂ 1) fun t : unitInterval ↦
+      SmoothForm.funSMulₗ (ContMDiffMap.expMul f t) α :=
+  (isSmoothFamily_const α).funSMul_family _ <| by
+    simp only [ContMDiffMap.expMul_apply]
+    exact Real.contDiff_exp.contMDiff.comp
+      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul (f.contMDiff.comp contMDiff_snd))
 
 /-- The slices `t ↦ Ω (t, ·)` of a smooth form `Ω` on `N × M` form a smooth family. -/
 theorem isSmoothFamily_mpullback_prodMk (Ω : SmoothForm (J.prod I) (N × M) F k) :

@@ -87,7 +87,7 @@ theorem isClosed_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (h�
   have hc := (hK₁.continuous.comp continuous_fst).add
     ((hK₂.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp continuous_snd)
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂))))).comp continuous_snd)
   refine eq_neg_of_add_eq_zero_left (closure_minimal (fun q hq ↦ ?_)
     (isClosed_eq hc continuous_const) hp)
   rw [SetLike.mem_coe, mem_graph_weakDbar_iff hΩ hm₁ hm₂, hasWeakDbarOn_def] at hq
@@ -104,7 +104,7 @@ theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
   rw [SetLike.mem_coe, mem_graph_weakDbarOne_iff hΩ hm₂ hm₃, hasWeakDbarOneOn_def]
   intro x v w
   have hA (f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (v : E) :=
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂)) (v : E) :=
     f.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v]
   refine ⟨hA p.1 v, p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₃ x ![v, w],
     fun θ hθ hθc hθD ↦ ?_⟩
@@ -116,17 +116,17 @@ theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
       ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).choose_spec.continuous.comp
       (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂))))).comp
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₂))))).comp
       (continuous_fst (Y := ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)))
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₃)))
   obtain ⟨K, hK⟩ :=
     ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₃ x
       ![v, w] hθ.continuous hθc hθD
   have hc := ((hL v w).sub (hL w v)).add
     ((hK.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
-        (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃))))).comp continuous_snd)
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₃))))).comp continuous_snd)
   refine (integral_sub ((hA p.1 w).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD v)
     ((hA p.1 v).integrable_mul_conjWirtingerDeriv hθ₁ hθc hθD w)).trans
       (eq_neg_of_add_eq_zero_left (closure_minimal (fun q hq ↦ ?_)
