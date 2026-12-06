@@ -333,6 +333,14 @@ theorem mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (Ω : Set M) :
   rintro _ ⟨x, hx, rfl⟩
   rwa [(extChartAt 𝓘(ℝ, E) p).left_inv (unitaryCoframeDomain_subset_extChartAt_source p hx.1)]
 
+/-- The image of `unitaryCoframeDomain E p ∩ Ω` under the extended chart `φ` at `p` lies in
+`φ.target ∩ φ.symm ⁻¹' Ω`, the chart-side domain of `Ω`. -/
+theorem image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage (Ω : Set M) :
+    extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω) ⊆
+      (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω := fun _ hy ↦
+  ⟨image_extChartAt_unitaryCoframeDomain_inter_subset_target p Ω hy,
+    (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter p Ω hy).2⟩
+
 variable [T2Space M]
 
 /-- The closure of `unitaryCoframeDomain E p` is compact. -/
