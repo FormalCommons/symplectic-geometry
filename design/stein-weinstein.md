@@ -17967,7 +17967,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   spaces and the weak `∂̄`. For `Ω ⊆ M` open and a continuous weight
   `ψ`, `μ_ψ = (μ.restrict Ω).withDensity (fun x ↦ ENNReal.ofReal (exp (-ψ x)))`
   (`weightedRestrict`, defined with its API in
-  `Geometry/Manifold/WeightedL2/Basic.lean`);
+  `MeasureTheory/Measure/WeightedRestrict.lean`);
   functions are `Lp ℂ 2 μ_ψ`, and `(0,1)`- and `(0,2)`-forms are the
   closed subspaces of forms of type `(0,1)` and `(0,2)` (Tau Ceti's
   `ContinuousAlternatingMap.IsOfType` at each point) in the `TauCeti.LpSection` of

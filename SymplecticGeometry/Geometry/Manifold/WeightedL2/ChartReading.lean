@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
+public import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
@@ -22,7 +22,8 @@ Let `M` be a manifold with a continuous Riemannian metric and its volume, `Ω` a
 preferred chart `φ = extChartAt I x`, of classes in the weighted spaces
 `Lp F p (weightedRestrict (riemannianVolume I M) Ω ψ)` and
 `ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ)` of
-`Geometry/Manifold/WeightedL2/Basic.lean` and `Geometry/Manifold/Riemannian/ComplexL2Form.lean`.
+`MeasureTheory/Measure/WeightedRestrict.lean` and
+`Geometry/Manifold/Riemannian/ComplexL2Form.lean`.
 
 A class `f` of square-integrable `k`-forms is read on vectors `v` of the model through the
 pullback `y ↦ (φ⁻¹)^* f (y) (v)` by the inverse chart. Over a compact subset of the chart image
@@ -100,10 +101,10 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
       ∫ y in K, ‖u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y)‖
           ∂(Module.finBasis ℝ E).addHaar ≤ C * ‖u - u'‖ := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := F) (p := p)
-    Fact.out hΩ hψ x hK hKD
+    Fact.out hΩ hψ x (Module.finBasis ℝ E).addHaar hK hKD
   refine ⟨C.toReal, fun u u' ↦ ?_⟩
   have hi := integrableOn_comp_extChartAt_symm_of_memLp Fact.out
-    ((Lp.memLp u).sub (Lp.memLp u')) hΩ hψ x hK hKD
+    ((Lp.memLp u).sub (Lp.memLp u')) hΩ hψ x (Module.finBasis ℝ E).addHaar hK hKD
   rw [← dist_eq_norm, Lp.dist_def, ← ENNReal.toReal_mul]
   calc _ = (eLpNorm (fun y ↦ (⇑u - ⇑u') ((extChartAt I x).symm y)) 1
           ((Module.finBasis ℝ E).addHaar.restrict K)).toReal :=
@@ -129,7 +130,8 @@ theorem exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul [LindelofSpace
   refine ⟨(B * C).toNNReal, ?_⟩
   simpa only [smul_eq_mul, mul_comm (g _)] using lipschitzWith_setIntegral_smul
     (R := fun u y ↦ u ((extChartAt I x).symm y))
-    (fun u ↦ locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u) hΩ hψ x)
+    (fun u ↦ locallyIntegrableOn_comp_extChartAt_symm_of_memLp Fact.out (Lp.memLp u) hΩ hψ x
+      (Module.finBasis ℝ E).addHaar)
     hg.continuousOn hgc hgD hB hC
 
 namespace ComplexL2Form
@@ -152,8 +154,8 @@ theorem locallyIntegrableOn_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω)
     fun K hKD hK ↦ ?_
   obtain ⟨C, hC⟩ := WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le
     (k := k) x hK fun y hy ↦ (hKD hy).1
-  have hn := (integrableOn_comp_extChartAt_symm_of_memLp one_le_two f.memLp_norm hΩ hψ x hK
-    hKD).const_mul (C * ∏ i, ‖v i‖)
+  have hn := (integrableOn_comp_extChartAt_symm_of_memLp one_le_two f.memLp_norm hΩ hψ x
+    (Module.finBasis ℝ E).addHaar hK hKD).const_mul (C * ∏ i, ‖v i‖)
   refine hn.mono' ((f.aestronglyMeasurable_mpullbackWithin_extChartAt_symm hΩ
     (absolutelyContinuous_weightedRestrict (hψ.aemeasurable hΩ.measurableSet)) x v).mono_set
       hKD) ?_
@@ -179,7 +181,7 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
   obtain ⟨C₁, hC₁⟩ := WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le
     (k := k) x hK fun y hy ↦ (hKD hy).1
   obtain ⟨C₂, hC₂, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := ℝ)
-    (p := 2) one_le_two hΩ hψ x hK hKD
+    (p := 2) one_le_two hΩ hψ x (Module.finBasis ℝ E).addHaar hK hKD
   refine ⟨C₁ * C₂.toReal, fun f g v ↦ ?_⟩
   -- The pointwise distance of the representatives, a real function in `L²(ν)`.
   set h : M → ℝ := fun p ↦ ‖f p - g p‖
@@ -187,7 +189,8 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
     g.aestronglyMeasurableSection g.memLp_norm
   have hhn : eLpNorm h 2 ν = eLpNorm (fun p ↦ ‖(f - g) p‖) 2 ν :=
     eLpNorm_congr_ae (by filter_upwards [LpSection.coeFn_sub f g] with p hp; rw [hp])
-  have hi := integrableOn_comp_extChartAt_symm_of_memLp one_le_two hh hΩ hψ x hK hKD
+  have hi := integrableOn_comp_extChartAt_symm_of_memLp one_le_two hh hΩ hψ x
+    (Module.finBasis ℝ E).addHaar hK hKD
   calc _ ≤ ∫ y in K, C₁ * (∏ i, ‖v i‖) * ‖h ((extChartAt I x).symm y)‖
           ∂(Module.finBasis ℝ E).addHaar := by
         refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _)

@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
-public import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
+public import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
@@ -30,7 +31,7 @@ This file sets up the Hilbert spaces on which the weak `∂̄` operator of `L²`
 open set `Ω` of a manifold with a measure `μ` (on a complex manifold, the Riemannian volume of a
 smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`. Square-integrable functions are
 `MeasureTheory.Lp ℂ 2 (weightedRestrict μ Ω ψ)`, for the weighted measure
-`SymplecticGeometry.weightedRestrict μ Ω ψ` of `Geometry/Manifold/WeightedL2/Basic.lean`.
+`SymplecticGeometry.weightedRestrict μ Ω ψ` of `MeasureTheory/Measure/WeightedRestrict.lean`.
 
 For a smooth almost complex structure `J` (on a complex manifold `M`, the structure
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`), the square-integrable forms of
