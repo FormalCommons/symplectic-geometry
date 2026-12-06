@@ -324,6 +324,22 @@ theorem absolutelyContinuous_weightedRestrict (hψ : AEMeasurable ψ (μ.restric
     μ.restrict Ω ≪ weightedRestrict μ Ω ψ :=
   Measure.ae_le_iff_absolutelyContinuous.1 fun _ hs ↦ (ae_weightedRestrict_iff hψ).1 hs
 
+/-- **Change of weight by a factor.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω` and
+`0 ≤ c`. If `f` is square integrable for the weight `ψ`, then `√(c exp (ψ' - ψ)) f` is square
+integrable for the weight `ψ'`. -/
+theorem memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul {ψ' : M → ℝ}
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {f : M → ℝ}
+    (hf : MemLp f 2 (weightedRestrict μ Ω ψ)) {c : ℝ} (hc : 0 ≤ c) :
+    MemLp (fun x ↦ √(c * Real.exp (ψ' x - ψ x)) * f x) 2 (weightedRestrict μ Ω ψ') := by
+  refine memLp_two_weightedRestrict_of_norm_le_mul (a := fun x ↦ √(c * Real.exp (ψ' x - ψ x)))
+    (C := c) hψ hψ' ?_ hf (ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
+  · exact ((hψ'.sub hψ).exp.const_mul c).sqrt.aestronglyMeasurable.mul
+      (hf.aestronglyMeasurable.mono_ac (absolutelyContinuous_weightedRestrict hψ))
+  · rw [norm_mul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  · refine le_of_eq ?_
+    rw [Real.sq_sqrt (by positivity), mul_assoc, ← Real.exp_add]
+    ring_nf
+
 variable [TopologicalSpace M]
 
 /-- If `μ` charges every nonempty open set, the weighted measure charges every nonempty open
