@@ -102,7 +102,7 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
     ∃ C : ℝ, ∀ u u' : Lp F p ((riemannianVolume I M).weightedRestrict Ω ψ),
       ∫ y in K, ‖u ((extChartAt I x).symm y) - u' ((extChartAt I x).symm y)‖ ∂μ ≤
         C * ‖u - u'‖ := by
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := F) (p := p)
+  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (V := F) (p := p)
     Fact.out hΩ hψ x μ hK hKD
   refine ⟨C.toReal, fun u u' ↦ ?_⟩
   have hi := integrableOn_comp_extChartAt_symm_of_memLp Fact.out
@@ -113,7 +113,7 @@ theorem exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub {F : Type*
           (congrArg _ (eLpNorm_one_eq_lintegral_eNorm hi.1).symm)
     _ ≤ _ := ENNReal.toReal_mono
           (ENNReal.mul_ne_top hC (by rw [← Lp.edist_def]; exact edist_ne_top u u'))
-          (hle _ ((Lp.aestronglyMeasurable u).sub (Lp.aestronglyMeasurable u')))
+          (hle _)
 
 /-- For a continuous `g : E → ℂ` with compact support inside the chart image `D` of an open set
 `Ω` in the preferred chart at `x`, the integral over `D` of the reading of `u` times `g` is
@@ -183,7 +183,7 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
   set ν := (riemannianVolume I M).weightedRestrict Ω ψ
   obtain ⟨C₁, hC₁⟩ := WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le
     (k := k) x hK fun y hy ↦ (hKD hy).1
-  obtain ⟨C₂, hC₂, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (F := ℝ)
+  obtain ⟨C₂, hC₂, hle⟩ := exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm (V := ℝ)
     (p := 2) one_le_two hΩ hψ x μ hK hKD
   refine ⟨C₁ * C₂.toReal, fun f g v ↦ ?_⟩
   -- The pointwise distance of the representatives, a real function in `L²(ν)`.
@@ -210,7 +210,7 @@ theorem exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub
     _ ≤ C₁ * (∏ i, ‖v i‖) * (C₂ * eLpNorm h 2 ν).toReal := by
         gcongr
         · exact ENNReal.mul_ne_top hC₂ hh.eLpNorm_ne_top
-        · exact hle h hh.aestronglyMeasurable
+        · exact hle h
     _ = _ := by
         rw [ENNReal.toReal_mul, hhn, ← LpSection.norm_def]
         ring
