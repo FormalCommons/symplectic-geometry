@@ -18,6 +18,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Analysis.Complex.MeanValue
+import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.OpenPos
@@ -52,7 +53,8 @@ bounds. This is the pointwise step of the approximation argument of Harvey and W
 The step on one ball is
 `DiffContOnCl.norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le`: it takes any weight
 `e^{-w}` with `w ≤ C` on the ball. Its first step, which bounds the unweighted integral by `e^C`
-times the weighted one, is `MeasureTheory.setIntegral_norm_sq_le_exp_mul_of_setLIntegral_le`.
+times the weighted one, is `MeasureTheory.setIntegral_norm_sq_le_exp_mul_of_setLIntegral_le`, in
+`MeasureTheory/Measure/WeightedRestrict.lean`.
 
 ## References
 
@@ -69,37 +71,6 @@ open scoped ENNReal
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
-
-/-- **An unweighted `L²` bound from a weighted one.** If `w ≤ C` on a measurable set `S`, so that
-the weight `e^{-w}` is at least `e^{-C}` there, and the integral of `‖g‖ₑ ^ 2 * e^{-w}` over `S`
-is at most `a ≥ 0`, then the integral of `‖g‖ ^ 2` over `S` is at most `e^C * a`. -/
-theorem MeasureTheory.setIntegral_norm_sq_le_exp_mul_of_setLIntegral_le {α G : Type*}
-    [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G] {g : α → G} {w : α → ℝ}
-    {S : Set α} {C a : ℝ} (hS : MeasurableSet S) (ha : 0 ≤ a) (hw : ∀ y ∈ S, w y ≤ C)
-    (hint : ∫⁻ y in S, ‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y)) ∂ν ≤ ENNReal.ofReal a) :
-    ∫ y in S, ‖g y‖ ^ 2 ∂ν ≤ Real.exp C * a := by
-  by_cases hi : IntegrableOn (fun y ↦ ‖g y‖ ^ 2) S ν
-  swap
-  · rw [integral_undef hi]
-    positivity
-  have hpt : ∀ y ∈ S, ‖g y‖ₑ ^ 2 ≤ ENNReal.ofReal (Real.exp C) *
-      (‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y))) := fun y hy ↦ by
-    rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
-    refine le_mul_of_one_le_right' ?_
-    rw [ENNReal.one_le_ofReal, Real.one_le_exp_iff]
-    linarith [hw y hy]
-  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_integral_eq_lintegral_ofReal hi
-    (ae_of_all _ fun _ ↦ sq_nonneg _), ENNReal.ofReal_mul (Real.exp_pos _).le]
-  calc ∫⁻ y in S, ENNReal.ofReal (‖g y‖ ^ 2) ∂ν
-      = ∫⁻ y in S, ‖g y‖ₑ ^ 2 ∂ν := by
-        congr 1; ext y; rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-    _ ≤ ∫⁻ y in S, ENNReal.ofReal (Real.exp C) *
-          (‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y))) ∂ν :=
-        setLIntegral_mono' hS hpt
-    _ = ENNReal.ofReal (Real.exp C) *
-          ∫⁻ y in S, ‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y)) ∂ν :=
-        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-    _ ≤ ENNReal.ofReal (Real.exp C) * ENNReal.ofReal a := by gcongr
 
 /-- **Pointwise bounds on one ball from a weighted `L²` bound.** Let `H` be complex differentiable
 on `ball z r` and continuous on its closure, with `0 < r`, let `F₀` be continuous on

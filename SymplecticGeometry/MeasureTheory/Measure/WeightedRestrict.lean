@@ -11,6 +11,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Measure.WithDensity
 import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Weighted measures on a set
@@ -54,6 +55,8 @@ The density of smooth compactly supported functions in these spaces, on a manifo
 * `MeasureTheory.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
   `μ Ω` is finite and the weight is bounded below on `Ω`, by Tau Ceti's
   `MeasureTheory.isFiniteMeasure_withDensity_ofReal_exp`.
+* `MeasureTheory.setIntegral_norm_sq_le_exp_mul_of_setLIntegral_le`: if `w ≤ C` on a set, the
+  integral of `‖g‖ ^ 2` over it is at most `e^C` times that of `‖g‖ ^ 2 e^{-w}`.
 
 ## References
 
@@ -312,6 +315,33 @@ theorem memLp_weightedRestrict_of_hasCompactSupport [IsLocallyFiniteMeasure μ] 
     MemLp g p (μ.weightedRestrict Ω ψ) :=
   hg.memLp_of_hasCompactSupport_of_measure_tsupport_ne_top hgc
     (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne
+
+/-- **An unweighted `L²` bound from a weighted one.** If `w ≤ C` on a measurable set `S`, so that
+the weight `e^{-w}` is at least `e^{-C}` there, and the integral of `‖g‖ₑ ^ 2 * e^{-w}` over `S`
+is at most `a ≥ 0`, then the integral of `‖g‖ ^ 2` over `S` is at most `e^C * a`. -/
+theorem setIntegral_norm_sq_le_exp_mul_of_setLIntegral_le {α G : Type*}
+    [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G] {g : α → G} {w : α → ℝ}
+    {S : Set α} {C a : ℝ} (hS : MeasurableSet S) (ha : 0 ≤ a) (hw : ∀ y ∈ S, w y ≤ C)
+    (hint : ∫⁻ y in S, ‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y)) ∂ν ≤ ENNReal.ofReal a) :
+    ∫ y in S, ‖g y‖ ^ 2 ∂ν ≤ Real.exp C * a := by
+  have hpt : ∀ y ∈ S, ENNReal.ofReal (‖g y‖ ^ 2) ≤ ENNReal.ofReal (Real.exp C) *
+      (‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y))) := fun y hy ↦ by
+    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, mul_left_comm,
+      ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
+    refine le_mul_of_one_le_right' ?_
+    rw [ENNReal.one_le_ofReal, Real.one_le_exp_iff]
+    linarith [hw y hy]
+  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ENNReal.ofReal_mul (Real.exp_pos _).le]
+  calc ENNReal.ofReal (∫ y in S, ‖g y‖ ^ 2 ∂ν)
+      ≤ ∫⁻ y in S, ENNReal.ofReal (‖g y‖ ^ 2) ∂ν :=
+        TauCeti.MeasureTheory.ofReal_integral_le_lintegral_ofReal
+    _ ≤ ∫⁻ y in S, ENNReal.ofReal (Real.exp C) *
+          (‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y))) ∂ν :=
+        setLIntegral_mono' hS hpt
+    _ = ENNReal.ofReal (Real.exp C) *
+          ∫⁻ y in S, ‖g y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-w y)) ∂ν :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ ≤ ENNReal.ofReal (Real.exp C) * ENNReal.ofReal a := by gcongr
 
 end MeasureTheory
 
