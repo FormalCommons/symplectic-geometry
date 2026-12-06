@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Uniqueness
 
 /-!
@@ -17,7 +19,8 @@ This file compares the orbits and stable sets of the flows of two vector fields 
 manifold where the fields agree. For complete `C¹` fields `v` and `w` on a boundaryless manifold,
 with global flows `φ` and `ψ` (`TauCeti.globalFlow`), it compares these flows. It also compares
 any two flows `Φ` and `Ψ` whose orbits are integral curves of fields `Y` and `X`, with `X` of
-class `C¹`, when `Y = X` only near part of an open set.
+class `C¹`, when `Y = X` only near part of an open set. Last, it bounds the stable sets of a
+flow by a level that its field crosses upwards.
 
 ## Main results
 
@@ -33,6 +36,9 @@ class `C¹`, when `Y = X` only near part of an open set.
 * `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq`: the same for any integral curve
   `γ` of `Y` that tends to `q` and stays in `K` for `t ≥ 0`, in place of a `Φ`-orbit. It applies
   to an orbit of a flow on an open subset, carried to the manifold.
+* `Flow.stableSet_subset_setOf_lt`: if the orbits of `Φ` are integral curves of `v` and
+  `0 < dg(v)` on the level `g ⁻¹' {c}`, then the stable set of a point of `{g < c}` lies in
+  `{g < c}`, since forward orbits that start in `{c ≤ g}` stay there.
 
 ## Implementation notes
 
@@ -176,6 +182,30 @@ theorem mem_stableSet_of_eventuallyEq
     x ∈ Ψ.stableSet q := by
   simpa only [map_zero_apply] using hΦ.apply_zero_mem_stableSet_of_eventuallyEq hX hΨ hO hYX
     hq hΨq (mem_stableSet.1 hx) hxK
+
+end Flow
+
+namespace Flow
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **Stable sets of points of `{g < c}` lie in `{g < c}`.** Let `Φ` be a flow whose orbits are
+integral curves of a vector field `v`, and `g` a differentiable function with `dg(v) > 0` at the
+points of `g ⁻¹' {c}`. Then forward orbits that start in `{c ≤ g}` stay there, so the stable set
+of a point `p` with `g p < c` lies in `{g < c}`. -/
+theorem stableSet_subset_setOf_lt {Φ : Flow ℝ M} {v : (x : M) → TangentSpace I x}
+    (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) v) {g : M → ℝ}
+    (hg : MDifferentiable I 𝓘(ℝ) g) {c : ℝ} (hgv : ∀ x, g x = c → 0 < mvfderiv I g x (v x))
+    {p : M} (hp : g p < c) :
+    Φ.stableSet p ⊆ {x | g x < c} := by
+  intro x hx
+  refine mem_ofPred.2 (lt_of_not_ge fun hcx ↦ hp.not_ge ?_)
+  refine ge_of_tendsto ((hg.continuous.tendsto p).comp (mem_stableSet.1 hx))
+    ((eventually_gt_atTop 0).mono fun t ht ↦ ?_)
+  refine (IsMIntegralCurve.lt_apply_of_le_apply (hΦ x) (hg.continuous.comp (hΦ x).continuous)
+    (fun s hs ↦ ⟨hg _, hgv _ hs⟩) (s := 0) ?_ ht).le
+  simpa only [Function.comp_apply, map_zero_apply] using hcx
 
 end Flow
 

@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 
 /-!
-# A compact domain of a Stein manifold as a sublevel of the Stein function
+# A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
 
 Let `M` be a complex manifold modelled on `E` and `φ` a smooth function on `M` whose Liouville
 data `(ω_φ, X_φ, φ)` form a Weinstein structure, where `λ_φ = -dφ ∘ J`, `ω_φ = dλ_φ` and
@@ -81,13 +81,7 @@ theorem exists_diffeomorph_image_sublevel_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ
             (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
   obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL⟩ :=
     hW.exists_diffeomorph_image_sublevel_eq_image_level_eq (g := ρ) ρ.contMDiff hρ hc hv
-  have hIic (h : M → ℝ) (c : ℝ) : h ⁻¹' Iic c = {x | h x ≤ c} := by
-    ext
-    simp
-  have hsing (h : M → ℝ) (c : ℝ) : h ⁻¹' {c} = {x | h x = c} := by
-    ext
-    simp
-  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, by rwa [hIic, hIic], by rwa [hsing, hsing], fun x ↦ ?_⟩
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, fun x ↦ ?_⟩
   set lφ := (ofComplexManifold E M).covectorComplexStructure
     (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))
   -- `λ_φ = ι_{X_φ} ω_φ`, so the time-change formula applies to it.
