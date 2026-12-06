@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
 # Weighted `L²` norms of functions against the first component of the chart right side
@@ -36,6 +38,17 @@ off to `K` agree up to a constant factor, when `u` vanishes almost everywhere of
   square-integrable functions vanishing almost everywhere off `φ.symm '' K`, convergence in the
   weighted `L²` space is equivalent to `L²` convergence, for Haar measure, of these cut-off first
   components. It applies the two comparisons to differences.
+* `SymplecticGeometry.ae_restrict_fst_weakDbarChartRhs_eq_zero`,
+  `SymplecticGeometry.fst_weakDbarChartRhs_ae_eq_indicator`,
+  `SymplecticGeometry.memLp_restrict_fst_weakDbarChartRhs`: for `u` vanishing almost everywhere
+  off `φ.symm '' K`, the first component vanishes almost everywhere on the chart image of `Ω` off
+  `K`, by `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image`, so it equals
+  its cut-off to `K` there and, for `u` square-integrable, is square-integrable on every set `D`
+  between `K` and the chart image of `Ω`.
+* `SymplecticGeometry.memLp_restrict_weakDbarChartRhs`: for `u` and a class `h` of `2`-forms,
+  both square-integrable and vanishing almost everywhere off `φ.symm '' K`, the whole right side
+  is square-integrable on such a `D`, its second component by
+  `SymplecticGeometry.ComplexL2Form.memLp_restrict_coordFrameReading₂`.
 
 ## References
 
@@ -184,6 +197,81 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub (hΩ : Is
     fun n ↦ h₂ _ h ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) ?_⟩
   filter_upwards [hu n, hu₀] with y hy hy₀ hyK
   simp [hy hyK, hy₀ hyK]
+
+section VanishingOffCompact
+
+variable [SecondCountableTopology M]
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `p`. For `u` vanishing almost
+everywhere off `φ.symm '' K` for the weighted measure, the first component of the chart right side
+vanishes at almost every point of the chart image of `Ω` off `K`, for any additive Haar measure
+`μ`. -/
+theorem ae_restrict_fst_weakDbarChartRhs_eq_zero (μ : Measure E) [μ.IsAddHaarMeasure]
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target)
+    {u : M → ℂ} (hu : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u y = 0)
+    (h : RoughForm 𝓘(ℝ, E) M ℂ 2) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω),
+      z ∉ K → (weakDbarChartRhs b p b' ψ u h z).1 = 0 :=
+  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ (hψ.aemeasurable hΩ.measurableSet) p
+    μ hKt hu).mono fun z hz hzK ↦ by
+    rw [fst_weakDbarChartRhs, hz hzK, zero_mul, smul_zero]
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `p`. For `u` vanishing almost
+everywhere off `φ.symm '' K` for the weighted measure, the first component of the chart right side
+agrees almost everywhere on the chart image of `Ω`, for any additive Haar measure `μ`, with its
+cut-off to `K`. -/
+theorem fst_weakDbarChartRhs_ae_eq_indicator (μ : Measure E) [μ.IsAddHaarMeasure]
+    (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (hKt : K ⊆ (extChartAt 𝓘(ℝ, E) p).target)
+    {u : M → ℂ} (hu : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u y = 0)
+    (h : RoughForm 𝓘(ℝ, E) M ℂ 2) :
+    (fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) =ᵐ[μ.restrict
+        ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)]
+      K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1 := by
+  filter_upwards [ae_restrict_fst_weakDbarChartRhs_eq_zero b p b' μ hΩ hψ hKt hu h] with z hz
+  by_cases hzK : z ∈ K
+  · rw [indicator_of_mem hzK]
+  · rw [indicator_of_notMem hzK, hz hzK]
+
+/-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `p`,
+and `D` a set between `K` and the chart image of `Ω`. For `u` square-integrable for the weighted
+measure and vanishing almost everywhere off `φ.symm '' K`, the first component of the chart right
+side is square-integrable on `D` for the Haar measure of `b'`. -/
+theorem memLp_restrict_fst_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) {D : Set E} (hKD : K ⊆ D)
+    (hD : D ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
+    {u : M → ℂ} (hu : MemLp u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hu0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u y = 0)
+    (h : RoughForm 𝓘(ℝ, E) M ℂ 2) :
+    MemLp (fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 (b'.addHaar.restrict D) :=
+  ((memLp_indicator_fst_weakDbarChartRhs b p b' hΩ hψ hK (hKD.trans hD) hu h).restrict D).ae_eq
+    (Filter.EventuallyEq.symm (ae_restrict_of_ae_restrict_of_subset hD
+      (fst_weakDbarChartRhs_ae_eq_indicator b p b' _ hΩ hψ (fun _ hz ↦ (hD (hKD hz)).1) hu0 h)))
+
+/-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `p`,
+and `D` a set between `K` and the chart image of `Ω`. For `u` a square-integrable function and
+`h` a class of square-integrable `2`-forms for the weighted measure, both vanishing almost
+everywhere off `φ.symm '' K`, the chart right side of `u` and `h` is square-integrable on `D` for
+the Haar measure of `b'`. -/
+theorem memLp_restrict_weakDbarChartRhs [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) {D : Set E} (hKD : K ⊆ D)
+    (hD : D ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
+    {u : M → ℂ} (hu : MemLp u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hu0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → u y = 0)
+    {h : ComplexL2Form 𝓘(ℝ, E) M 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    (hh0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → h y = 0) :
+    MemLp (weakDbarChartRhs b p b' ψ u
+      fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (h q)) 2
+      (b'.addHaar.restrict D) := by
+  refine memLp_prod_iff.2 ⟨memLp_restrict_fst_weakDbarChartRhs b p b' hΩ hψ hK hKD hD hu hu0 _, ?_⟩
+  simp only [snd_weakDbarChartRhs]
+  exact ComplexL2Form.memLp_restrict_coordFrameReading₂ b p _ hΩ hψ hK hKD hD hh0
+
+end VanishingOffCompact
 
 end SymplecticGeometry
 

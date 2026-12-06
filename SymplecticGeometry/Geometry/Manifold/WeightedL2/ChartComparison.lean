@@ -59,6 +59,14 @@ For `Lᵖ` norms, with `μ` any additive Haar measure on the model:
   `SymplecticGeometry.aestronglyMeasurable_comp_extChartAt_symm_restrict`: what holds almost
   everywhere for the weighted measure holds, read through `φ.symm`, almost everywhere on `K`; in
   particular readings of almost everywhere strongly measurable functions are measurable on `K`.
+* `SymplecticGeometry.ae_restrict_target_inter_comp_extChartAt_symm_of_ae_weightedRestrict`: on
+  the whole chart image of `Ω`, with `M` second countable, what holds almost everywhere for the
+  weighted measure holds through `φ.symm` almost everywhere, since the weight is positive
+  (`MeasureTheory.ae_weightedRestrict_iff`) and by
+  `TauCeti.ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm`. Hence
+  `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image`: for `K` in the chart
+  target, a property that holds almost everywhere off `φ.symm '' K` holds at `φ.symm z` for
+  almost every `z` of the chart image of `Ω` off `K`, as `φ.symm` is injective on the target.
 * `SymplecticGeometry.exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict`,
   `SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm`: the
   `Lᵖ` norm on `K` of `f ∘ φ.symm` and the weighted `Lᵖ` norm of `f` agree up to constants, the
@@ -311,6 +319,37 @@ theorem ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict (hΩ : IsOpen Ω
       fun _ hy ↦ (hKD hy).1)
     ((map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict μ hΩ hψ x hK
       hKD).ae_le hP)
+
+/-- A property that holds almost everywhere for the weighted measure on an open set `Ω` holds,
+read through the inverse of the preferred chart at `x`, at almost every point of the chart image
+of `Ω` for any additive Haar measure `μ` on the model. -/
+theorem ae_restrict_target_inter_comp_extChartAt_symm_of_ae_weightedRestrict
+    [SecondCountableTopology M] (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) (x : M) (μ : Measure E)
+    [μ.IsAddHaarMeasure] {P : M → Prop}
+    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ, P y) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
+      P ((extChartAt I x).symm z) :=
+  (ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm μ hΩ).1
+    ((ae_weightedRestrict_iff hψ).1 hP) x
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. A property that holds
+almost everywhere off `φ.symm '' K` for the weighted measure on an open set `Ω` holds at
+`φ.symm z` for almost every `z` of the chart image of `Ω` off `K`, for any additive Haar measure
+`μ` on the model. -/
+theorem ae_restrict_comp_extChartAt_symm_of_ae_notMem_image [SecondCountableTopology M]
+    (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) (x : M) (μ : Measure E)
+    [μ.IsAddHaarMeasure] (hKt : K ⊆ (extChartAt I x).target) {P : M → Prop}
+    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt I x).symm '' K → P y) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
+      z ∉ K → P ((extChartAt I x).symm z) := by
+  filter_upwards [ae_restrict_target_inter_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ
+    hP, ae_restrict_mem (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet]
+    with z hz hzS hzK
+  refine hz fun ⟨k, hk, hkz⟩ ↦ hzK ?_
+  rwa [← (extChartAt I x).symm.injOn (by simpa using hKt hk) (by simpa using hzS.1) hkz]
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, the reading through the inverse
 of the preferred chart at `x` of a function that is almost everywhere strongly measurable for the

@@ -62,6 +62,13 @@ square-integrable, with `L²` norm at most a constant times the norm of the clas
 for forms of type `(0,k)` on a complex manifold is in
 `Geometry/Manifold/Complex/Dbar/CoordFrameL2Norm.lean`.
 
+When the class vanishes almost everywhere off `φ.symm '' K`, its readings vanish almost
+everywhere on the chart image of `Ω` off `K`
+(`SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image` of
+`ChartComparison.lean`, since each reading at `z` only depends on the form at `φ.symm z`). So
+they agree there with their cut-off to `K`, and are square-integrable on any set between `K`
+and the chart image of `Ω`.
+
 The statements about integrals hold for any additive Haar measure `μ` on the model, an explicit
 argument of each.
 
@@ -94,6 +101,12 @@ argument of each.
 * `ComplexL2Form.indicator_coordFrameReading_sub_ae_eq`,
   `ComplexL2Form.indicator_coordFrameReading₂_sub_ae_eq`: up to a null set, the reading on `K`
   of a difference of classes is the difference of their readings.
+* `ComplexL2Form.ae_restrict_coordFrameReading_eq_zero`,
+  `ComplexL2Form.coordFrameReading_ae_eq_indicator`,
+  `ComplexL2Form.memLp_restrict_coordFrameReading`, and their analogues for `2`-forms: for a
+  class vanishing almost everywhere off `φ.symm '' K`, its readings vanish almost everywhere off
+  `K` on the chart image of `Ω`, equal their cut-off to `K` there, and are square-integrable on
+  every set between `K` and the chart image of `Ω`.
 
 ## References
 
@@ -533,6 +546,115 @@ theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Contin
       ContinuousAlternatingMap.sub_apply]
   · simp [indicator_of_notMem hzK]
 
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. If a class `f` of
+square-integrable `1`-forms for the weighted measure vanishes almost everywhere off `φ.symm '' K`,
+then its readings `RoughForm.coordFrameReading b x` vanish at almost every point of the chart
+image of `Ω` off `K`, for any additive Haar measure. -/
+theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hKt : K ⊆ (extChartAt I x).target)
+    {f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hf : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → f q = 0) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω), z ∉ K →
+      RoughForm.coordFrameReading b x
+        (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) z = 0 :=
+  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ (hψ.aemeasurable hΩ.measurableSet) x
+    μ hKt hf).mono fun z hz hzK ↦ by
+    ext k
+    rw [Pi.zero_apply, RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hz hzK, map_zero,
+      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. If a class `h` of
+square-integrable `2`-forms for the weighted measure vanishes almost everywhere off `φ.symm '' K`,
+then its readings `RoughForm.coordFrameReading₂ b x` vanish at almost every point of the chart
+image of `Ω` off `K`, for any additive Haar measure. -/
+theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hKt : K ⊆ (extChartAt I x).target)
+    {h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hh : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → h q = 0) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω), z ∉ K →
+      RoughForm.coordFrameReading₂ b x
+        (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) z = 0 :=
+  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ (hψ.aemeasurable hΩ.measurableSet) x
+    μ hKt hh).mono fun z hz hzK ↦ by
+    ext i l
+    rw [Pi.zero_apply, Pi.zero_apply,
+      RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin, hz hzK, map_zero,
+      ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. The readings
+`RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted
+measure that vanishes almost everywhere off `φ.symm '' K` agree almost everywhere on the chart
+image of `Ω`, for any additive Haar measure, with their cut-off to `K`. -/
+theorem coordFrameReading_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hKt : K ⊆ (extChartAt I x).target)
+    {f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hf : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → f q = 0) :
+    RoughForm.coordFrameReading b x
+        (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) =ᵐ[μ.restrict
+          ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)]
+      K.indicator (RoughForm.coordFrameReading b x
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) := by
+  filter_upwards [ae_restrict_coordFrameReading_eq_zero b x μ hΩ hψ hKt hf] with z hz
+  by_cases hzK : z ∈ K
+  · rw [indicator_of_mem hzK]
+  · rw [indicator_of_notMem hzK, hz hzK]
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. The readings
+`RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
+measure that vanishes almost everywhere off `φ.symm '' K` agree almost everywhere on the chart
+image of `Ω`, for any additive Haar measure, with their cut-off to `K`. -/
+theorem coordFrameReading₂_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hKt : K ⊆ (extChartAt I x).target)
+    {h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hh : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → h q = 0) :
+    RoughForm.coordFrameReading₂ b x
+        (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) =ᵐ[μ.restrict
+          ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)]
+      K.indicator (RoughForm.coordFrameReading₂ b x
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) := by
+  filter_upwards [ae_restrict_coordFrameReading₂_eq_zero b x μ hΩ hψ hKt hh] with z hz
+  by_cases hzK : z ∈ K
+  · rw [indicator_of_mem hzK]
+  · rw [indicator_of_notMem hzK, hz hzK]
+
+/-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `x`,
+and `D` a set between `K` and the chart image of `Ω`. The readings
+`RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted
+measure that vanishes almost everywhere off `φ.symm '' K` are square-integrable on `D` for any
+additive Haar measure. -/
+theorem memLp_restrict_coordFrameReading [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) {D : Set E} (hKD : K ⊆ D)
+    (hD : D ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    {f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hf : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → f q = 0) :
+    MemLp (RoughForm.coordFrameReading b x
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) 2 (μ.restrict D) :=
+  ((memLp_indicator_coordFrameReading b x μ hΩ hψ hK (hKD.trans hD) f).restrict D).ae_eq
+    (Filter.EventuallyEq.symm (ae_restrict_of_ae_restrict_of_subset hD
+      (coordFrameReading_ae_eq_indicator b x μ hΩ hψ (fun _ hz ↦ (hD (hKD hz)).1) hf)))
+
+/-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `x`,
+and `D` a set between `K` and the chart image of `Ω`. The readings
+`RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
+measure that vanishes almost everywhere off `φ.symm '' K` are square-integrable on `D` for any
+additive Haar measure. -/
+theorem memLp_restrict_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) {D : Set E} (hKD : K ⊆ D)
+    (hD : D ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    {h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)}
+    (hh : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      q ∉ (extChartAt I x).symm '' K → h q = 0) :
+    MemLp (RoughForm.coordFrameReading₂ b x
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) 2 (μ.restrict D) :=
+  ((memLp_indicator_coordFrameReading₂ b x μ hΩ hψ hK (hKD.trans hD) h).restrict D).ae_eq
+    (Filter.EventuallyEq.symm (ae_restrict_of_ae_restrict_of_subset hD
+      (coordFrameReading₂_ae_eq_indicator b x μ hΩ hψ (fun _ hz ↦ (hD (hKD hz)).1) hh)))
 end CoordFrameReadingL2
 
 end ComplexL2Form
