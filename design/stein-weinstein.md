@@ -20257,9 +20257,9 @@ entry *Giroux's Section C stops at the compact domain* does.
   `s ↦ -log (-s)`, whose first and second derivatives `-1/s` and
   `1/s²` are positive on `s < 0`. The sublevel `{-log (-ψ) ≤ a}` is
   `ψ ⁻¹' Iic (-exp (-a))`, compact by `hK`, which gives properness
-  (`isProperMap_iff_isCompact_preimage`) and the lower bound. In
-  `Geometry/Manifold/MFDeriv/Log.lean`, next to
-  `mvfderiv_neg_log_comp`, from which it follows:
+  (`isProperMap_of_isCompact_preimage_Iic`) and the lower bound. In
+  `Geometry/Manifold/Morse/CriticalPoints.lean`, by Tau Ceti's
+  `mem_criticalPoints_scalar_comp_iff`:
 
   ```lean
   theorem criticalPoints_neg_log_comp (hg : MDifferentiable I 𝓘(ℝ) g)
@@ -20591,7 +20591,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 27e3 | Moser's argument mapping a compact set onto itself, with primitives vanishing on its frontier | `Moser/Family.lean` | — | 200 |
 | 27e4 | A compact domain of a Stein manifold as a sublevel, with its form | `Stein/Level.lean` | 27e1, 27e2, 27e3 | 400 |
 | 27e5 | The boundary of the Weinstein domain as a regular level | `Stein/Domain.lean` | 27d, 27e4 | 200 |
-| 27f | The Stein function `-log (-ψ)` of a negative strictly plurisubharmonic function | `Complex/Plurisubharmonic.lean`, `MFDeriv/Log.lean` | — | 100 |
+| 27f | The Stein function `-log (-ψ)` of a negative strictly plurisubharmonic function | `Complex/Plurisubharmonic.lean`, `Morse/CriticalPoints.lean` | — | 100 |
 | 27g | The interior of a Weinstein domain with a negative potential of its form | `Stein/Domain.lean` | 27e5 | 250 |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 26, 27f, 27g | 200 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
