@@ -67,11 +67,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   {J : TauCeti.SmoothAlmostComplexStructure I M} {p q : ℕ} {μ : Measure M}
 
-/-- **Cut-offs of a square-integrable form converge to it.** Let `η n` be complex functions,
-indexed by a countable type, with `|η n| ≤ K` almost everywhere eventually along a countably
-generated filter `l`, and `η n x → 1` for almost every `x`. If `v n` is a square-integrable form
-of type `(p,q)` equal almost everywhere to `η n • f`, then `v n → f`. -/
-theorem ComplexL2Form.tendsto_ofType_of_ae_eq_smul {ι : Type*} [Countable ι] {l : Filter ι}
+/-- **Cut-offs of a square-integrable form converge to it.** Let `η n` be complex functions with
+`|η n| ≤ K` almost everywhere eventually along a countably generated filter `l`, and `η n x → 1`
+for almost every `x`. If `v n` is a square-integrable form of type `(p,q)` equal almost everywhere
+to `η n • f`, then `v n → f`. -/
+theorem ComplexL2Form.tendsto_ofType_of_ae_eq_smul {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {η : ι → M → ℂ} {K : ℝ} (hK : ∀ᶠ n in l, ∀ᵐ x ∂μ, ‖η n x‖ ≤ K)
     (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ η n x) l (𝓝 1)) (f : ComplexL2Form.ofType J p q μ)
     {v : ι → ComplexL2Form.ofType J p q μ} (hv : ∀ n, ∀ᵐ x ∂μ, (v n).val x = η n x • f.val x) :
@@ -93,14 +93,14 @@ variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   {ψ₁ ψ₂ : M → ℝ}
 
 /-- **The adjoint of the weak `∂̄` is continuous along cut-offs.** Let `Ω` be open, `ψ₁`, `ψ₂`
-weights continuous on `Ω`, and `η n : M → ℂ` smooth on `Ω`, indexed by a countable type, with
-`|η n| ≤ B` and `|∂̄η̄_n|² e^{-ψ₂} ≤ C e^{-ψ₁}` on `Ω` for the Hermitian Gram norm, where
-`η̄_n = conj ∘ η n`, and such that `η n x → 1` and `|∂̄η̄_n x| → 0` along a countably generated
-filter, at every `x ∈ Ω`. If `F` is in the domain of the Hilbert adjoint `T†` of
-`weakDbar E Ω ψ₁ ψ₂` and `v n` is the class of `η n F`, which is in that domain by
-`mem_domain_adjoint_weakDbar_of_ae_eq_smul`, then `T† (v n) → T† F`. -/
+weights continuous on `Ω`, and `η n : M → ℂ` smooth on `Ω` with `|η n| ≤ B` and
+`|∂̄η̄_n|² e^{-ψ₂} ≤ C e^{-ψ₁}` on `Ω` for the Hermitian Gram norm, where `η̄_n = conj ∘ η n`, and
+such that `η n x → 1` and `|∂̄η̄_n x| → 0` along a countably generated filter, at every `x ∈ Ω`.
+If `F` is in the domain of the Hilbert adjoint `T†` of `weakDbar E Ω ψ₁ ψ₂` and `v n` is the
+class of `η n F`, which is in that domain by `mem_domain_adjoint_weakDbar_of_ae_eq_smul`, then
+`T† (v n) → T† F`. -/
 theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω)
-    (hψ₂ : ContinuousOn ψ₂ Ω) {ι : Type*} [Countable ι] {l : Filter ι} [l.IsCountablyGenerated]
+    (hψ₂ : ContinuousOn ψ₂ Ω) {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {η : ι → M → ℂ} (hη : ∀ n, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (η n) Ω) {B : ℝ}
     (hB : ∀ n, ∀ x ∈ Ω, ‖η n x‖ ≤ B) {C : ℝ}
     (hC : ∀ n, ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
@@ -122,10 +122,6 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
           (hv n)⟩ : Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))) l
       (𝓝 (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
         Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))) := by
-  have hψ₁m : AEMeasurable ψ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
-    hψ₁.aemeasurable hΩ.measurableSet
-  have hψ₂m : AEMeasurable ψ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
-    hψ₂.aemeasurable hΩ.measurableSet
   set G := (LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
     Lp ℂ 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁))
   set d : ι → ∀ x : M, WithHermitianGram 𝓘(ℝ, E) M (0 + 1) x := fun n x ↦
@@ -135,62 +131,47 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
   -- The weight of the error term, bounded independently of `n`.
   set a : M → ℝ := fun x ↦ √(max C 0 * Real.exp (ψ₁ x - ψ₂ x))
   have hda (n : ι) {x : M} (hx : x ∈ Ω) : Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ ≤ a x := by
-    have e₁ : Real.exp (ψ₁ x - ψ₂ x) ^ 2 = Real.exp (-ψ₂ x) * Real.exp (2 * ψ₁ x - ψ₂ x) := by
-      rw [sq, ← Real.exp_add, ← Real.exp_add]
-      ring_nf
-    have e₂ : Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) = Real.exp (ψ₁ x - ψ₂ x) := by
-      rw [← Real.exp_add]
-      ring_nf
     refine Real.le_sqrt_of_sq_le ?_
     calc (Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖) ^ 2
         = ‖d n x‖ ^ 2 * Real.exp (-ψ₂ x) * Real.exp (2 * ψ₁ x - ψ₂ x) := by
-          rw [mul_pow, e₁]
-          ring
-      _ ≤ C * Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) :=
-          mul_le_mul_of_nonneg_right (hC n x hx) (Real.exp_pos _).le
-      _ = C * Real.exp (ψ₁ x - ψ₂ x) := by rw [mul_assoc, e₂]
-      _ ≤ max C 0 * Real.exp (ψ₁ x - ψ₂ x) := by gcongr; exact le_max_left _ _
+          rw [mul_pow, mul_assoc, ← Real.exp_add, ← Real.exp_natCast_mul]
+          ring_nf
+      _ ≤ max C 0 * Real.exp (-ψ₁ x) * Real.exp (2 * ψ₁ x - ψ₂ x) :=
+          mul_le_mul_of_nonneg_right ((hC n x hx).trans (mul_le_mul_of_nonneg_right
+            (le_max_left C 0) (Real.exp_pos _).le)) (Real.exp_pos _).le
+      _ = max C 0 * Real.exp (ψ₁ x - ψ₂ x) := by
+          rw [mul_assoc, ← Real.exp_add]
+          ring_nf
   set b : M → ℝ := fun x ↦ (|B| + 1) * ‖G x‖ + a x * ‖F.val x‖
-  have hb : MemLp b 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) := by
-    refine ((Lp.memLp G).norm.const_mul _).add
-      (memLp_two_weightedRestrict_of_norm_le_mul (a := a) (C := max C 0) hψ₂m hψ₁m ?_
-        F.val.memLp_norm (ae_of_all _ fun x ↦ ?_)
-        (ae_of_all _ fun x ↦ ?_))
-    · exact (((hψ₁m.sub hψ₂m).exp.const_mul (max C 0)).sqrt.aestronglyMeasurable).mul
-        (F.val.aestronglyMeasurable_norm.mono_ac (absolutelyContinuous_weightedRestrict hψ₂m))
-    · rw [norm_mul, norm_norm, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-    · refine le_of_eq ?_
-      rw [Real.sq_sqrt (by positivity), mul_assoc, ← Real.exp_add]
-      ring_nf
-  have hT (n : ι) := adjoint_weakDbar_apply_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη n) (hB n) (hC n) hF
-    (hv n) (mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη n) (hB n) (hC n) hF (hv n))
+  have hb : MemLp b 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₁) :=
+    ((Lp.memLp G).norm.const_mul _).add (memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul
+      (hψ₂.aemeasurable hΩ.measurableSet) (hψ₁.aemeasurable hΩ.measurableSet)
+      F.val.memLp_norm (le_max_right C 0))
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-  refine tendsto_eLpNorm_sub_of_ae_tendsto (C := 1) ENNReal.ofNat_ne_top
-    (.of_forall fun n ↦ Lp.aestronglyMeasurable _) hb (.of_forall fun n ↦ ?_) ?_
-  · filter_upwards [hT n, ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
-    rw [ENNReal.coe_one, one_mul, hx]
+  -- Along a sequence `u`, the a.e. identities for all `u n` hold together.
+  refine tendsto_of_seq_tendsto fun u hu ↦ tendsto_eLpNorm_sub_of_ae_tendsto (C := 1)
+    ENNReal.ofNat_ne_top (.of_forall fun n ↦ Lp.aestronglyMeasurable _) hb
+    (.of_forall fun n ↦ ?_) ?_
+  · filter_upwards [norm_adjoint_weakDbar_sub_mul_le hΩ hψ₁ hψ₂ (hη (u n)) (hB (u n)) (hC (u n))
+      hF (hv (u n)) (mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη (u n)) (hB (u n))
+        (hC (u n)) hF (hv (u n))), ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
+    rw [ENNReal.coe_one, one_mul]
     refine eNorm_le_iff_norm_le.2 (le_trans ?_ (Real.le_norm_self _))
-    calc ‖η n x * G x - (Real.exp (ψ₁ x - ψ₂ x) : ℂ) * ⟪d n x, F.val x⟫_ℂ - G x‖
-        ≤ ‖η n x - 1‖ * ‖G x‖ + Real.exp (ψ₁ x - ψ₂ x) * ‖d n x‖ * ‖F.val x‖ := by
-          rw [show η n x * G x - (Real.exp (ψ₁ x - ψ₂ x) : ℂ) * ⟪d n x, F.val x⟫_ℂ - G x =
-            (η n x - 1) * G x - (Real.exp (ψ₁ x - ψ₂ x) : ℂ) * ⟪d n x, F.val x⟫_ℂ by ring,
-            ← norm_mul]
-          refine (norm_sub_le _ _).trans (add_le_add_right ?_ _)
-          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, mul_assoc]
-          gcongr
-          exact norm_inner_le_norm _ _
-      _ ≤ (|B| + 1) * ‖G x‖ + a x * ‖F.val x‖ := by
-          gcongr
-          · exact (norm_sub_le _ _).trans (by
-              rw [norm_one]
-              gcongr
-              exact (hB n x hxΩ).trans (le_abs_self B))
-          · exact hda n hxΩ
-  · filter_upwards [ae_all_iff.2 hT, ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
-    have hinner : Tendsto (fun n ↦ ⟪d n x, F.val x⟫_ℂ) l (𝓝 0) :=
+    refine (norm_sub_le_norm_sub_add_norm_sub _ (η (u n) x * G x) _).trans ?_
+    rw [← sub_one_mul, norm_mul, add_comm]
+    refine add_le_add (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans ?_) (norm_nonneg _))
+      (hx.le.trans (mul_le_mul_of_nonneg_right (hda (u n) hxΩ) (norm_nonneg _)))
+    rw [norm_one]
+    gcongr
+    exact (hB (u n) x hxΩ).trans (le_abs_self B)
+  · have hT (n : ℕ) := adjoint_weakDbar_apply_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη (u n)) (hB (u n))
+      (hC (u n)) hF (hv (u n)) (mem_domain_adjoint_weakDbar_of_ae_eq_smul hΩ hψ₁ hψ₂ (hη (u n))
+        (hB (u n)) (hC (u n)) hF (hv (u n)))
+    filter_upwards [ae_all_iff.2 hT, ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
+    have hinner : Tendsto (fun n ↦ ⟪d (u n) x, F.val x⟫_ℂ) atTop (𝓝 0) :=
       squeeze_zero_norm (fun n ↦ norm_inner_le_norm _ _)
-        (by simpa using (hdη x hxΩ).mul_const ‖F.val x‖)
-    simpa [hx] using ((hη₁ x hxΩ).mul_const (G x)).sub (hinner.const_mul _)
+        (by simpa using ((hdη x hxΩ).comp hu).mul_const ‖F.val x‖)
+    simpa [hx] using (((hη₁ x hxΩ).comp hu).mul_const (G x)).sub (hinner.const_mul _)
 
 end SymplecticGeometry
 

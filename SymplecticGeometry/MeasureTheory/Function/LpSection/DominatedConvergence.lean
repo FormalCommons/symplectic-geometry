@@ -59,25 +59,27 @@ theorem tendsto_of_ae_tendsto (hp : p ≠ ∞) {ι : Type*} {l : Filter ι} [l.I
   rw [norm_def, eLpNorm_congr_ae (hsub n)]
 
 /-- **Cut-offs converge to the identity in `Lᵖ(E, μ)`.** For a finite exponent, let `η n` be
-scalar functions, indexed by a countable type, with `‖η n x‖ ≤ K` almost everywhere, eventually
-along a countably generated filter `l`, and `η n x → 1` for almost every `x`. If `v n` is the
-class of `η n • f`, then `v n → f` in `Lᵖ(E, μ)`. -/
-theorem tendsto_of_ae_eq_smul (hp : p ≠ ∞) {ι : Type*} [Countable ι] {l : Filter ι}
-    [l.IsCountablyGenerated] {η : ι → B → 𝕜} {K : ℝ} (hK : ∀ᶠ n in l, ∀ᵐ x ∂μ, ‖η n x‖ ≤ K)
+scalar functions with `‖η n x‖ ≤ K` almost everywhere, eventually along a countably generated
+filter `l`, and `η n x → 1` for almost every `x`. If `v n` is the class of `η n • f`, then
+`v n → f` in `Lᵖ(E, μ)`. -/
+theorem tendsto_of_ae_eq_smul (hp : p ≠ ∞) {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
+    {η : ι → B → 𝕜} {K : ℝ} (hK : ∀ᶠ n in l, ∀ᵐ x ∂μ, ‖η n x‖ ≤ K)
     (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ η n x) l (𝓝 1)) (f : LpSection 𝕜 F E p μ)
     {v : ι → LpSection 𝕜 F E p μ} (hv : ∀ n, ∀ᵐ x ∂μ, v n x = η n x • f x) :
     Tendsto v l (𝓝 f) := by
-  refine tendsto_of_ae_tendsto hp (b := fun x ↦ (K + 1) * ‖f x‖)
-    (f.memLp_norm.const_mul _) (hK.mono fun n hn ↦ ?_) ?_
-  · filter_upwards [hn, hv n] with x hx hvx
-    calc ‖v n x - f x‖ ≤ ‖η n x‖ * ‖f x‖ + ‖f x‖ := by
-          rw [hvx, ← norm_smul]
+  -- Along a sequence `u`, the a.e. identities `hv (u n)` hold together for all `n`.
+  refine tendsto_of_seq_tendsto fun u hu ↦ tendsto_of_ae_tendsto hp
+    (b := fun x ↦ (K + 1) * ‖f x‖) (f.memLp_norm.const_mul _)
+    ((hu.eventually hK).mono fun n hn ↦ ?_) ?_
+  · filter_upwards [hn, hv (u n)] with x hx hvx
+    calc ‖(v ∘ u) n x - f x‖ ≤ ‖η (u n) x‖ * ‖f x‖ + ‖f x‖ := by
+          rw [Function.comp_apply, hvx, ← norm_smul]
           exact norm_sub_le _ _
       _ ≤ (K + 1) * ‖f x‖ := by
           rw [add_mul, one_mul]
           gcongr
-  · filter_upwards [hlim, ae_all_iff.2 hv] with x hx hvx
-    simpa [hvx] using hx.smul_const (f x)
+  · filter_upwards [hlim, ae_all_iff.2 fun n ↦ hv (u n)] with x hx hvx
+    simpa [hvx] using (hx.comp hu).smul_const (f x)
 
 end TauCeti.LpSection
 
