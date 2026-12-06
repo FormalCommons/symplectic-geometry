@@ -165,13 +165,9 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict (ν :
     [ν.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M) (hK : IsCompact K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
     (ν.restrict K).map (extChartAt I x).symm ≪ weightedRestrict (riemannianVolume I M) Ω ψ := by
-  obtain ⟨C, -, hle⟩ := exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
-  have hm (ν' : Measure E) := aemeasurable_extChartAt_symm_restrict ν' x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
-  refine Measure.AbsolutelyContinuous.mk fun s hs h0 ↦ ?_
-  have h0' := Measure.absolutelyContinuous_of_le_smul hle h0
-  rw [Measure.map_apply_of_aemeasurable (hm _) hs] at h0' ⊢
-  exact (Measure.absolutelyContinuous_isAddHaarMeasure ν _).restrict K h0'
+  obtain ⟨C, -, hle⟩ :=
+    exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x ν hK hKD
+  exact Measure.absolutelyContinuous_of_le_smul hle
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, a property that holds almost
 everywhere for the weighted measure on `Ω` holds, read through the inverse of the preferred chart
@@ -211,7 +207,7 @@ theorem exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict {p :
         C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
   obtain ⟨C, hC, hle⟩ :=
     exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x
-      b' hK hKD
+      b'.addHaar hK hKD
   -- Use `C + 1`, which is positive, so that the bound also holds when the right side is infinite.
   have hC1 : C + 1 ≠ ⊤ := ENNReal.add_ne_top.2 ⟨hC, ENNReal.one_ne_top⟩
   have hC1pos : 0 < (C + 1).toReal := ENNReal.toReal_pos (by simp) hC1
