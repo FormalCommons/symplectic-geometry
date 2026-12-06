@@ -23,7 +23,8 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 Let `Ω` be an open set with compact closure in a manifold with a continuous Riemannian metric,
 and `ρ` a smooth function near `closure Ω` with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`, so
 that `s = -log (c - ρ)` is an exhaustion of `Ω`. This file builds smooth functions `η ν` with
-compact support in `Ω`, values in `[0, 1]`, tending to `1` at every point of `Ω`, whose
+compact support in `Ω`, values in `[0, 1]`, equal to `1` near any given point of `Ω` for all
+large `ν` (so that they tend to `1` there and their differentials eventually vanish), whose
 differentials are bounded by a weight `e^{σ / 2}` that grows at least like `e^{s}`. In
 Hörmander's proof of the existence theorem for `∂̄` on `Ω`, these cut-offs show that compactly
 supported forms are dense in the domain of the adjoint of `∂̄`.
@@ -48,7 +49,9 @@ lies in `closure Ω ∩ {ρ ≤ c - e^{-(R + ν + 1)}}` (`setOf_neg_log_sub_le_s
 contained in `Ω` (`closure_inter_preimage_Iic_subset`), so `η ν` is smooth by
 `ContMDiffOn.contMDiff_indicator_of_isClosed`. On `Ω`,
 `‖d(θ ∘ (s - a))‖ ≤ |θ'| K e^{s}` by `exists_forall_norm_mvfderiv_comp_neg_log_sub_le`, and
-`θ'(s - a)` vanishes unless `a < s < a + 1`.
+`θ'(s - a)` vanishes unless `a < s < a + 1`. Since `s` is continuous on `Ω` and `η ν = 1` where
+`s ≤ R + ν`, each point `x` of `Ω` has a neighbourhood on which `η ν = 1` once
+`s x + 1 ≤ R + ν`.
 
 For the weights, take `m > 0` with `m h'(s) eˢ ⟪v, v⟫ ≤ Re L_{h ∘ s}(v, v)` for monotone convex
 `h` (`exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub`), `K` with
@@ -110,7 +113,8 @@ a manifold with a continuous Riemannian metric, and `ρ` smooth on an open set `
 with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There is `B` such that, for every `σ : M → ℝ`
 and `R : ℝ` with `2 s x + B ≤ σ x` at every `x ∈ Ω` with `R ≤ s x`, there are functions
 `η ν : M → ℝ`, smooth on `M`, with compact support contained in `Ω` and values in `[0, 1]`, with
-`‖dη ν (x)‖² ≤ e^{σ x}` for `x ∈ Ω`, and with `η ν x → 1` as `ν → ∞` for every `x ∈ Ω`. -/
+`‖dη ν (x)‖² ≤ e^{σ x}` for `x ∈ Ω`. Moreover, for every `x ∈ Ω`, for all large `ν` the
+function `η ν` equals `1` on a neighbourhood of `x`; in particular `η ν x → 1` as `ν → ∞`. -/
 theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCompact (closure Ω))
     (hW : IsOpen W) (hΩW : closure Ω ⊆ W) (hρ : ContMDiffOn I 𝓘(ℝ) ∞ ρ W)
     (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
@@ -120,6 +124,7 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
         (∀ ν, ContMDiff I 𝓘(ℝ) ∞ (η ν) ∧ HasCompactSupport (η ν) ∧ tsupport (η ν) ⊆ Ω ∧
           (∀ x, η ν x ∈ Icc 0 1) ∧
           ∀ x ∈ Ω, ‖mvfderiv I (η ν) x‖ ^ 2 ≤ Real.exp (σ x)) ∧
+        (∀ x ∈ Ω, ∀ᶠ ν in atTop, η ν =ᶠ[𝓝 x] 1) ∧
         ∀ x ∈ Ω, Tendsto (fun ν ↦ η ν x) atTop (𝓝 1) := by
   obtain ⟨K, hK, hKΩ⟩ := exists_forall_norm_mvfderiv_comp_neg_log_sub_le (c := c) hΩc hW hΩW
     (hρ.of_le (by norm_num))
@@ -130,7 +135,21 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
   set θ : ℝ → ℝ → ℝ := fun a t ↦ 1 - Real.smoothTransition (t - a)
   have hθ (a : ℝ) : ContDiff ℝ ∞ (θ a) :=
     contDiff_const.sub (Real.smoothTransition.contDiff.comp (contDiff_id.sub contDiff_const))
-  refine ⟨fun ν ↦ Ω.indicator (θ (R + ν) ∘ s), fun ν ↦ ?_, fun x hx ↦ ?_⟩
+  -- near `x ∈ Ω`, `s < s x + 1`, so `η ν = 1` there as soon as `s x + 1 ≤ R + ν`
+  have hflat (x : M) (hx : x ∈ Ω) :
+      ∀ᶠ ν : ℕ in atTop, Ω.indicator (θ (R + ν) ∘ s) =ᶠ[𝓝 x] 1 := by
+    have hsx : ContinuousAt s x :=
+      ((continuousAt_const.sub ((hρ.continuousOn).continuousAt
+        (hW.mem_nhds (hΩW (subset_closure hx))))).log (sub_pos.2 (hρc x hx)).ne').neg
+    obtain ⟨N, hN⟩ := exists_nat_ge (s x + 1 - R)
+    filter_upwards [eventually_ge_atTop N] with ν hν
+    filter_upwards [hΩ.mem_nhds hx, hsx.eventually (gt_mem_nhds (lt_add_one (s x)))]
+      with y hy hsy
+    have : (N : ℝ) ≤ ν := by exact_mod_cast hν
+    simp [indicator_of_mem hy, θ, Real.smoothTransition.zero_of_nonpos
+      (show s y - (R + ν) ≤ 0 by linarith)]
+  refine ⟨fun ν ↦ Ω.indicator (θ (R + ν) ∘ s), fun ν ↦ ?_, hflat, fun x hx ↦
+    tendsto_nhds_of_eventually_eq ((hflat x hx).mono fun ν h ↦ h.eq_of_nhds)⟩
   · set a : ℝ := R + ν
     have hρΩ : ContinuousOn ρ (closure Ω) := (hρ.continuousOn).mono hΩW
     have hη (x : M) (hx : x ∈ Ω) : Ω.indicator (θ a ∘ s) =ᶠ[𝓝 x] θ a ∘ s :=
@@ -164,13 +183,6 @@ theorem exists_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω) (hΩc : IsCom
       refine sq_le_exp_of_le_abs_deriv_mul (ContinuousLinearMap.opNorm_nonneg _) hK hD
         (hKΩ (θ a) x (subset_closure hx) (hρc x hx) ((hθ a).differentiable (by simp) _))
         fun hs ↦ hσ x hx (by linarith [ν.cast_nonneg (α := ℝ)])
-  · obtain ⟨N, hN⟩ := exists_nat_ge (s x - R)
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop N] with ν hν
-    have : s x - (R + ν) ≤ 0 := by
-      have : (N : ℝ) ≤ ν := by exact_mod_cast hν
-      linarith
-    simp [indicator_of_mem hx, θ, Real.smoothTransition.zero_of_nonpos this]
 
 end Cutoff
 
@@ -195,7 +207,8 @@ continuous Riemannian metric, let `Ω` be open with compact closure, and `ρ` sm
 * `l` is almost everywhere measurable on `Ω` for every measure, nonnegative on `Ω`, bounded by the
   Levi form of `χ` (`l x ⟪v, v⟫ ≤ Re L_χ(x)(v, v)`), and `C ‖dσ(x)‖² ≤ a l x` on `Ω`;
 * the `η ν` are smooth, with compact support in `Ω`, values in `[0, 1]` and
-  `‖dη ν (x)‖² ≤ e^{σ x}` on `Ω`, and `η ν x → 1` for every `x ∈ Ω`.
+  `‖dη ν (x)‖² ≤ e^{σ x}` on `Ω`; for every `x ∈ Ω`, `η ν` equals `1` near `x` for all
+  large `ν`, so that `η ν x → 1`.
 
 Norms of differentials and the inner product are those of the Riemannian metric. -/
 theorem exists_weight_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω)
@@ -218,6 +231,7 @@ theorem exists_weight_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω)
       (∀ ν, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (η ν) ∧ HasCompactSupport (η ν) ∧ tsupport (η ν) ⊆ Ω ∧
         (∀ x, η ν x ∈ Icc 0 1) ∧
         ∀ x ∈ Ω, ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖ ^ 2 ≤ Real.exp (σ x)) ∧
+      (∀ x ∈ Ω, ∀ᶠ ν in atTop, η ν =ᶠ[𝓝 x] 1) ∧
       ∀ x ∈ Ω, Tendsto (fun ν ↦ η ν x) atTop (𝓝 1) := by
   obtain ⟨B, hB⟩ := exists_cutoff_neg_log_sub hΩ hΩc hW hΩW hρ hρc hfr
   obtain ⟨m, hm, hmL⟩ := exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub (c := c)
@@ -229,7 +243,7 @@ theorem exists_weight_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω)
     exists_contDiff_mul_deriv_sq_mul_exp_le_deriv N (C' * K ^ 2 / (a * m)) B
   set s : M → ℝ := fun y ↦ -Real.log (c - ρ y)
   set l : M → ℝ := fun x ↦ m * deriv χ₀ (s x) * Real.exp (s x)
-  obtain ⟨η, hη, hη1⟩ := hB (σ₀ ∘ s) R fun x _ hx ↦ hσ₀R _ hx
+  obtain ⟨η, hη, hηflat, hη1⟩ := hB (σ₀ ∘ s) R fun x _ hx ↦ hσ₀R _ hx
   have hρΩ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω := hρ.mono (subset_closure.trans hΩW)
   have hχ'0 (t : ℝ) : 0 ≤ deriv χ₀ t := hχ₀mono.deriv_nonneg
   have hsc : ContinuousOn s Ω :=
@@ -241,7 +255,7 @@ theorem exists_weight_cutoff_neg_log_sub {Ω W : Set M} (hΩ : IsOpen Ω)
     fun x _ hx ↦ by
       simp [hσ₀N (s x) hx, hχ₀N (s x) hx],
     fun μ ↦ ?_, fun x _ ↦ mul_nonneg (mul_nonneg hm.le (hχ'0 _)) (Real.exp_pos _).le,
-    fun x hx v ↦ ?_, fun x hx ↦ ?_, hη, hη1⟩
+    fun x hx v ↦ ?_, fun x hx ↦ ?_, hη, hηflat, hη1⟩
   · refine ContinuousOn.aemeasurable ?_ hΩ.measurableSet
     exact (continuousOn_const.mul ((hχ₀.continuous_deriv (by simp)).comp_continuousOn hsc)).mul
       (Real.continuous_exp.comp_continuousOn hsc)
