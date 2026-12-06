@@ -218,10 +218,9 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   have hKU : K ⊆ U := iUnion_subset hCU
   have hCK (j) : C j ⊆ K := subset_iUnion C j
   rcases K.eq_empty_or_nonempty with hK0 | ⟨x₀, -⟩
-  · have hC0 (j) : C j = ∅ := subset_empty_iff.1 (hK0 ▸ hCK j)
-    refine ⟨∅, isOpen_empty, empty_subset _, hK0.le, φ, contMDiffOn_empty, ?_, ?_, ?_⟩
+  · refine ⟨∅, isOpen_empty, empty_subset _, hK0.le, φ, contMDiffOn_empty, ?_, ?_, ?_⟩
     · rw [hK0]; exact injOn_empty _
-    · exact c1CloseInCharts_def.2 fun j x hx ↦ by simp [hC0 j] at hx
+    · exact .refl hφe hε
     · intro x hx; exact absurd hx (notMem_empty x)
   have : Nonempty M := ⟨φ x₀⟩
   -- compact neighbourhoods `K ⊆ interior K'`, `K' ⊆ interior K''`, `K'' ⊆ U`

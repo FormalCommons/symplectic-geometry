@@ -19,10 +19,13 @@ structure on `M`), and `C k` subsets of `F`. The map `ψ` is `C¹`-close to `φ`
 in the source of `e k`, and `e k ∘ ψ` and its derivative at `x` are within `ε` of `e k ∘ φ` and
 its derivative.
 
-When the `C k` are compact, `φ` maps each into the source of `e k`, and `κ` is finite, the maps
-`ψ` that are `C¹`-close to `φ` within `ε` for some `ε > 0` along a fixed `(e, C)` are the members
-of the basic neighbourhoods of `φ` that the stability and approximation theorems for totally real
-maps into a complex manifold are stated with. A fixed `ε` describes such a neighbourhood because
+The predicate does not ask that `ψ` be differentiable: `fderiv` is `0` where a map is not
+differentiable, so a map such as `|·|` on `ℝ` is close to `0` along `{0}` within every `ε > 0`.
+Among the maps `ψ` with each `e k ∘ ψ` differentiable at the points of `C k`, and when the
+`C k` are compact, `φ` maps each into the source of `e k`, and `κ` is finite, those that are
+close to `φ` within some `ε > 0` along a fixed `(e, C)` are the members of the basic
+neighbourhoods of `φ` that the stability and approximation theorems for totally real maps into a
+complex manifold are stated with. A fixed `ε` describes such a neighbourhood because
 the charts are fixed in advance; with `chartAt` at each point instead, neither the sizes of the
 chart sources nor the derivatives of the chart maps need be uniform.
 
@@ -54,7 +57,9 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 /-- The map `ψ : F → M` is `C¹`-close to `φ` within `ε` along the partial homeomorphisms
 `e k : M → E` and the sets `C k ⊆ F`: at every point `x` of each `C k`, `ψ x` lies in the source
 of `e k`, and `‖e k (ψ x) - e k (φ x)‖ < ε` and
-`‖fderiv 𝕜 (e k ∘ ψ) x - fderiv 𝕜 (e k ∘ φ) x‖ < ε`. -/
+`‖fderiv 𝕜 (e k ∘ ψ) x - fderiv 𝕜 (e k ∘ φ) x‖ < ε`. It does not include differentiability of
+`e k ∘ ψ`, whose `fderiv` is `0` where it is not differentiable; only among maps `ψ` with
+`e k ∘ ψ` differentiable at the points of `C k` does it describe a basic `C¹` neighbourhood. -/
 def C1CloseInCharts (e : κ → OpenPartialHomeomorph M E) (C : κ → Set F) (ε : ℝ)
     (φ ψ : F → M) : Prop :=
   ∀ k, ∀ x ∈ C k, ψ x ∈ (e k).source ∧ ‖e k (ψ x) - e k (φ x)‖ < ε ∧

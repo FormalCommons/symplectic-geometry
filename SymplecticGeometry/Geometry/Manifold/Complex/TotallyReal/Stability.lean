@@ -310,15 +310,9 @@ theorem eventually_isMaximalTotallyReal_range_mfderiv_of_two_mul_finrank_eq
     (h : IsMaximalTotallyReal (J.almostComplexStructureAt (f x₀)).toLinearMap
       (LinearMap.range (mfderiv I' I f x₀).toLinearMap)) :
     ∀ᶠ x in 𝓝 x₀, IsMaximalTotallyReal (J.almostComplexStructureAt (f x)).toLinearMap
-      (LinearMap.range (mfderiv I' I f x).toLinearMap) := by
-  refine J.eventually_isMaximalTotallyReal_range_mfderiv hf ?_ h
-  by_cases hE : FiniteDimensional ℝ E
-  · exact h.injective_of_two_mul_finrank_eq (AlmostComplexStructure.injective_domRestrict _ _)
-      hdim
-  -- Otherwise `finrank ℝ E = 0`, so `F` is trivial.
-  rw [finrank_of_not_finite hE, mul_eq_zero, or_iff_right two_ne_zero,
-    finrank_zero_iff] at hdim
-  exact fun u v _ ↦ Subsingleton.elim (α := F) u v
+      (LinearMap.range (mfderiv I' I f x).toLinearMap) :=
+  J.eventually_isMaximalTotallyReal_range_mfderiv hf
+    (h.injective_of_two_mul_finrank_eq (AlmostComplexStructure.injective_domRestrict _ _) hdim) h
 
 /-- **Maximal total reality of tangent images holds near a set where it holds, in half the
 dimension.** Let `J` be a continuous almost complex structure on `M` and `f : N → M` a map that
