@@ -55,12 +55,11 @@ For `Lᵖ` norms, with `μ` any additive Haar measure on the model:
 * `SymplecticGeometry.map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict`: a Haar
   measure on `K`, carried to `M` by `φ.symm`, is absolutely continuous with respect to the
   weighted measure. Hence
-  `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict` and
-  `SymplecticGeometry.aestronglyMeasurable_comp_extChartAt_symm_restrict`: what holds almost
-  everywhere for the weighted measure holds, read through `φ.symm`, almost everywhere on `K`; in
-  particular readings of almost everywhere strongly measurable functions are measurable on `K`.
-  `SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict` reads such a property at
-  almost every point of the whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, without `K`. Hence
+  `SymplecticGeometry.aestronglyMeasurable_comp_extChartAt_symm_restrict`: readings through
+  `φ.symm` of almost everywhere strongly measurable functions are measurable on `K`.
+  `SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict`: what holds almost
+  everywhere for the weighted measure holds, read through `φ.symm`, at almost every point of the
+  whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, so in particular almost everywhere on `K`. Hence
   `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image`: for `K` in the chart
   target, a property that holds almost everywhere off `φ.symm '' K` holds at `φ.symm z` for
   almost every `z` of the chart image of `Ω` off `K`, as `φ.symm` is injective on the target.
@@ -303,19 +302,6 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict (ν :
   obtain ⟨C, -, hle⟩ :=
     exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x ν hK hKD
   exact Measure.absolutelyContinuous_of_le_smul hle
-
-/-- On a compact subset `K` of the chart image of an open set `Ω`, a property that holds almost
-everywhere for the weighted measure on `Ω` holds, read through the inverse of the preferred chart
-at `x`, at almost every point of `K` for any additive Haar measure `μ` on the model. -/
-theorem ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) {P : M → Prop}
-    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ, P y) :
-    ∀ᵐ z ∂μ.restrict K, P ((extChartAt I x).symm z) :=
-  ae_of_ae_map (aemeasurable_extChartAt_symm_restrict μ x hK.isClosed.measurableSet
-      fun _ hy ↦ (hKD hy).1)
-    ((map_restrict_extChartAt_symm_absolutelyContinuous_weightedRestrict μ hΩ hψ x hK
-      hKD).ae_le hP)
 
 /-- On a compact subset `K` of the chart image of an open set `Ω`, the reading through the inverse
 of the preferred chart at `x` of a function that is almost everywhere strongly measurable for the

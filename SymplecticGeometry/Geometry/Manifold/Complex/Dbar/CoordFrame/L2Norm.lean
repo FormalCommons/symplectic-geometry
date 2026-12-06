@@ -33,7 +33,7 @@ The bound follows from the comparison of `Lᵖ` norms through a chart from point
 (`SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le`), applied to the
 fibre norm of the class, with the pointwise bounds of `Dbar/CoordFrame/Norm.lean`. The type of the
 form, which holds almost everywhere for `w`, is carried to almost every point of `K` by
-`SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict`.
+`SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict`.
 
 ## Main results
 
@@ -100,9 +100,9 @@ theorem exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading (hΩ : IsOpen Ω
   rw [LpSection.eNorm_def]
   refine hle A (fun q ↦ ‖f q‖) _ f.aestronglyMeasurable_norm
     (hf0.mono fun y hy hyK ↦ by simp [hy hyK]) ?_
-  filter_upwards [(ae_restrict_iff' hK.measurableSet).1
-    (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ p μ hK hKD
-      (mem_ofType_iff.1 hf))] with z hzt hz
+  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ
+    (hψ.aemeasurable hΩ.measurableSet) p μ (mem_ofType_iff.1 hf)).mono
+      fun _ hP hz ↦ hP (hKD hz)] with z hzt hz
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 q).symm (f q))
     (hzt hz)
@@ -132,9 +132,9 @@ theorem exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (hΩ : IsOpen
   rw [LpSection.eNorm_def]
   refine hle A (fun q ↦ ‖h q‖) _ h.aestronglyMeasurable_norm
     (hh0.mono fun y hy hyK ↦ by simp [hy hyK]) ?_
-  filter_upwards [(ae_restrict_iff' hK.measurableSet).1
-    (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ p μ hK hKD
-      (mem_ofType_iff.1 hh))] with z hzt hz
+  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ
+    (hψ.aemeasurable hΩ.measurableSet) p μ (mem_ofType_iff.1 hh)).mono
+      fun _ hP hz ↦ hP (hKD hz)] with z hzt hz
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (h q))
     (hzt hz)
@@ -171,7 +171,7 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading_sub (hΩ : IsOpe
     exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading (ψ := ψ) b p μ hΩ hψ hK hKD
   rw [tendsto_iff_edist_tendsto_0]
   simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
-    (indicator_coordFrameReading_sub_ae_eq b p μ hΩ hψ hK hKD (F _) f)]
+    (indicator_coordFrameReading_sub_ae_eq b p μ hΩ hψ hKD (F _) f)]
   refine ENNReal.tendsto_nhds_zero_iff_of_le_const_mul hC₂ hC₁
     (.of_forall fun n ↦ h₂ _ (sub_mem (hF n) hf) ?_) (.of_forall fun n ↦ h₁ _)
   filter_upwards [hF0 n, hf0, LpSection.coeFn_sub (F n) f] with y hy hy₀ hsub hyK
@@ -208,7 +208,7 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading₂_sub (hΩ : Is
     exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (ψ := ψ) b p μ hΩ hψ hK hKD
   rw [tendsto_iff_edist_tendsto_0]
   simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
-    (indicator_coordFrameReading₂_sub_ae_eq b p μ hΩ hψ hK hKD (H _) h)]
+    (indicator_coordFrameReading₂_sub_ae_eq b p μ hΩ hψ hKD (H _) h)]
   refine ENNReal.tendsto_nhds_zero_iff_of_le_const_mul hC₂ hC₁
     (.of_forall fun n ↦ h₂ _ (sub_mem (hH n) hh) ?_) (.of_forall fun n ↦ h₁ _)
   filter_upwards [hH0 n, hh0, LpSection.coeFn_sub (H n) h] with y hy hy₀ hsub hyK
