@@ -221,6 +221,17 @@ theorem weakDbarChartCoeff_apply (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) (g :
   · simp only [weakDbarChartCoeff_def]
     split_ifs <;> simp_all [Prod.snd_sum, -coe_basisOneI]
 
+/-- The second component of `∑ j, weakDbarChartCoeff b p b' ψ j z (v j)` at `(i, l)`, for
+`v : Fin 2 × ι → ι → ℂ`: it is `½ (v (0, i) l + I v (1, i) l) - ½ (v (0, l) i + I v (1, l) i)`. -/
+theorem snd_sum_weakDbarChartCoeff_apply (ψ : M → ℝ) (z : E) (v : Fin 2 × ι → ι → ℂ) (i l : ι) :
+    (∑ j, weakDbarChartCoeff b p b' ψ j z (v j)).2 i l =
+      2⁻¹ * (v (0, i) l + I * v (1, i) l) - 2⁻¹ * (v (0, l) i + I * v (1, l) i) := by
+  simp only [Prod.snd_add, Pi.add_apply, Prod.snd_sum, Finset.sum_apply, weakDbarChartCoeff_apply,
+    coe_basisOneI, Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one, mul_sub, mul_ite, mul_zero, Finset.sum_sub_distrib, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+  ring
+
 /-- For a weight `ψ` smooth on `Ω`, the coefficients `weakDbarChartCoeff b p b' ψ j` are smooth on
 the part of the target of the chart at `p` that the inverse chart maps into `Ω`. -/
 theorem contDiffOn_weakDbarChartCoeff {Ω : Set M} {ψ : M → ℝ}
@@ -304,15 +315,9 @@ theorem snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar
     funext fun y ↦ (coordFrameReading_apply b p f.val y k).symm
   ext i l
   rw [Prod.snd_add, snd_weakDbarChartZeroCoeff_apply, add_zero, coordFrameReading₂_apply,
-    SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair f p hz, hGk, hGk]
-  simp only [conjWirtingerDeriv_apply, fderiv_apply hG, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.proj_apply, weakDbarChartCoeff_apply, Module.Basis.smulTower_apply,
-    coe_basisOneI, Fintype.sum_prod_type, Fin.sum_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, mul_sub, mul_ite, mul_zero,
-    smul_eq_mul, Prod.snd_add, Prod.snd_sum]
-  simp only [Pi.add_apply, Finset.sum_apply, Finset.sum_sub_distrib,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  ring
+    SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair f p hz, hGk, hGk,
+    snd_sum_weakDbarChartCoeff_apply]
+  simp [conjWirtingerDeriv_apply, fderiv_apply hG, Module.Basis.smulTower_apply]
 
 variable [MeasurableSpace E] [BorelSpace E] {Ω : Set M} {ψ₁ ψ₂ ψ₃ : M → ℝ}
 
@@ -336,12 +341,14 @@ theorem HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq
   convert congrArg Neg.neg h2 using 2
   · refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
     have hd := hψ.differentiable (by simp) z
+    have hs := snd_sum_weakDbarChartCoeff_apply b p b' ψ₂ z
+      (fun j ↦ fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) • coordFrameReading b p f z) i l
+    simp only [Prod.snd_sum, Finset.sum_apply, map_smul, Prod.smul_snd, Pi.smul_apply] at hs
+    beta_reduce
+    rw [hs]
     simp only [conjWirtingerDeriv_ofReal_comp_apply_eq_lineDeriv hd, hd.lineDeriv_eq_fderiv,
-      weakDbarChartCoeff_apply, Module.Basis.smulTower_apply, coe_basisOneI,
-      Fintype.sum_prod_type, Fin.sum_univ_two, coordFrameReading_apply]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, mul_sub, smul_sub,
-      mul_ite, mul_zero, smul_ite, smul_zero, Finset.sum_sub_distrib,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, Complex.real_smul]
+      Module.Basis.smulTower_apply, coe_basisOneI, coordFrameReading_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, Complex.real_smul]
     ring
   · congr 1
     refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
