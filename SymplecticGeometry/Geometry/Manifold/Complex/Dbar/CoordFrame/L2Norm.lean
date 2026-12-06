@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameNorm
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.Norm
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import SymplecticGeometry.MeasureTheory.Function.LpSection.Basic
@@ -31,7 +31,7 @@ The reverse bound, which needs no complex structure, is in
 
 The bound follows from the comparison of `Lᵖ` norms through a chart from pointwise bounds
 (`SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le`), applied to the
-fibre norm of the class, with the pointwise bounds of `Dbar/CoordFrameNorm.lean`. The type of the
+fibre norm of the class, with the pointwise bounds of `Dbar/CoordFrame/Norm.lean`. The type of the
 form, which holds almost everywhere for `w`, is carried to almost every point of `K` by
 `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict`.
 

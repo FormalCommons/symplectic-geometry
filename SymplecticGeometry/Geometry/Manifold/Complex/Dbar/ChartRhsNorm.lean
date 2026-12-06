@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.System
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import Mathlib.MeasureTheory.SpecificCodomains.Pi

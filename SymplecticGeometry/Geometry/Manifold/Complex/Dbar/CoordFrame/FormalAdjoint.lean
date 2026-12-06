@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameSystem
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.System
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.FormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.WeakFormalAdjoint
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
@@ -21,7 +21,7 @@ Let `M` be a complex manifold with a smooth Riemannian metric, `Ω ⊆ M` open, 
 on `Ω`, `φ = extChartAt 𝓘(ℝ, E) p`, `U = unitaryCoframeDomain E p`, `b` a complex and `b'` a real
 basis of `E`, `w = Complex.basisOneI.smulTower b` the real directions, and
 `a = weakDbarChartCoeff b p b' ψ`, `b₀ = weakDbarChartZeroCoeff b p b' ψ` the coefficients of the
-chart system of `Dbar/CoordFrameSystem.lean`. This file shows that on a smooth `(0,1)`-form `f`
+chart system of `Dbar/CoordFrame/System.lean`. This file shows that on a smooth `(0,1)`-form `f`
 supported in `U ∩ Ω`, with readings `G = RoughForm.coordFrameReading b p f` on the coordinate
 vectors, the first component of the system computes the weighted formal adjoint `ϑ_ψ f`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFormalAdjointFun`): at every `z ∈ φ '' (U ∩ Ω)`,
