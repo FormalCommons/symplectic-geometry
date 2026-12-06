@@ -16,19 +16,19 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 /-!
 # The Gram norm of a `(0,k)`-covector against its readings on coordinate vectors
 
-Let `φ = extChartAt I p` be the extended chart at a point `p` of a manifold `M` with a
-continuous Riemannian metric, and `K` a compact subset of the target of `φ`. This file compares,
-uniformly for `z ∈ K`, the Hermitian Gram norm of a complex covector at `φ.symm z` with its values
-on the images of vectors `b k` of the model under the differential of `φ.symm`, which for `1`-
-and `2`-forms are the readings `TauCeti.RoughForm.coordFrameReading` and
+Let `M` be a complex manifold modelled on `E` with a continuous Riemannian metric,
+`φ = extChartAt 𝓘(ℝ, E) p` the extended chart at a point `p`, `b` a complex basis of `E` and
+`K` a compact subset of the target of `φ`. This file bounds, uniformly for `z ∈ K`, the
+Hermitian Gram norm of a complex covector of type `(0,k)` at `φ.symm z` by a constant times its
+values on the images of vectors of `b` under the differential of `φ.symm`, which for `1`- and
+`2`-forms are the readings `TauCeti.RoughForm.coordFrameReading` and
 `TauCeti.RoughForm.coordFrameReading₂` (`DifferentialForm/CoordFrameReading.lean`).
 
-One direction holds for every form, on any manifold and for any finite family `b`: the readings
-are bounded by a constant times the Gram norm. This is
-`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`.
+The reverse bound holds for every form, on any manifold and for any finite family `b`; it is
+`SymplecticGeometry.exists_norm_coordFrameReading_le_norm_toWithHermitianGram` in
+`Geometry/Manifold/WeightedL2/ChartReading.lean`.
 
-For the other direction `M` is a complex manifold modelled on `E`, `b` is a complex basis of
-`E`, and the form must have type `(0,k)`. The differential of `φ.symm` is complex linear (Tau
+Here the type `(0,k)` is needed. The differential of `φ.symm` is complex linear (Tau
 Ceti's `mfderivWithin_extChartAt_symm_smul`), so the pullback of the form to `E` has type `(0,k)`
 on `E`, and is bounded by its values on families of vectors of `b`
 (`ContinuousAlternatingMap.IsOfType.exists_norm_apply_le_sum_norm_apply_basis`). The Gram norm
@@ -39,9 +39,6 @@ These are the pointwise comparisons behind the local `L²` estimates of Hörmand
 
 ## Main results
 
-* `SymplecticGeometry.exists_norm_coordFrameReading_le_norm_toWithHermitianGram`,
-  `SymplecticGeometry.exists_norm_coordFrameReading₂_le_norm_toWithHermitianGram`: the readings
-  of every `1`-form (resp. `2`-form) are bounded by a constant times its Gram norm, on `K`.
 * `SymplecticGeometry.exists_norm_toWithHermitianGram_le_norm_coordFrameReading`,
   `SymplecticGeometry.exists_norm_toWithHermitianGram_le_norm_coordFrameReading₂`: the Gram norm
   of a form of type `(0,1)` (resp. `(0,2)`) is bounded by a constant times its readings, on `K`.
@@ -60,77 +57,6 @@ open scoped Manifold ContDiff
 namespace SymplecticGeometry
 
 open TauCeti WithHermitianGram
-
-section Readings
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I 1 M] {ι : Type*} [Fintype ι] (b : ι → E) (p : M)
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-
-/-- **The readings of a `1`-form against its Gram norm.** Let `φ` be the chart at `p` and `K` a
-compact subset of its target. There is a constant `C` such that, for every `z ∈ K` and every rough
-`1`-form `f`, the readings `RoughForm.coordFrameReading b p f z` of `f` on the vectors `b k` have
-norm at most `C` times the Hermitian Gram norm of `f` at `φ.symm z`. -/
-theorem exists_norm_coordFrameReading_le_norm_toWithHermitianGram {K : Set E}
-    (hK : IsCompact K) (hKt : K ⊆ (extChartAt I p).target) :
-    ∃ C : ℝ, ∀ z ∈ K, ∀ f : RoughForm I M ℂ 1,
-      ‖RoughForm.coordFrameReading b p f z‖ ≤
-        C * ‖toWithHermitianGram I M 1 ((extChartAt I p).symm z)
-          (f ((extChartAt I p).symm z))‖ := by
-  obtain ⟨C, hC⟩ := exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (k := 1) (M := M) p hK
-    hKt
-  refine ⟨C * ∑ l, ‖b l‖, fun z hz f ↦ (pi_norm_le_iff_of_nonneg (by positivity)).2 fun l ↦ ?_⟩
-  have h := hC z hz (toWithHermitianGram I M 1 _ (f ((extChartAt I p).symm z)))
-    ![b l]
-  rw [ContinuousLinearEquiv.symm_apply_apply] at h
-  rw [RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin]
-  have hl : ‖b l‖ ≤ ∑ l, ‖b l‖ :=
-    Finset.single_le_sum (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ l)
-  calc _ ≤ C * ‖toWithHermitianGram I M 1 _ (f ((extChartAt I p).symm z))‖ *
-        ∏ i, ‖![b l] i‖ := by
-        convert h using 3
-        ext i
-        fin_cases i
-        rfl
-    _ ≤ _ := by
-        rw [Fin.prod_univ_one, Matrix.cons_val_zero, mul_right_comm]
-        gcongr
-
-/-- **The readings of a `2`-form against its Gram norm.** Let `φ` be the chart at `p` and `K` a
-compact subset of its target. There is a constant `C` such that, for every `z ∈ K` and every rough
-`2`-form `h`, the readings `RoughForm.coordFrameReading₂ b p h z` of `h` on the pairs of vectors
-`(b i, b l)` have norm at most `C` times the Hermitian Gram norm of `h` at `φ.symm z`. -/
-theorem exists_norm_coordFrameReading₂_le_norm_toWithHermitianGram {K : Set E}
-    (hK : IsCompact K) (hKt : K ⊆ (extChartAt I p).target) :
-    ∃ C : ℝ, ∀ z ∈ K, ∀ h : RoughForm I M ℂ 2,
-      ‖RoughForm.coordFrameReading₂ b p h z‖ ≤
-        C * ‖toWithHermitianGram I M 2 ((extChartAt I p).symm z)
-          (h ((extChartAt I p).symm z))‖ := by
-  obtain ⟨C, hC⟩ := exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le (k := 2) (M := M) p hK
-    hKt
-  refine ⟨C * (∑ l, ‖b l‖) ^ 2, fun z hz h ↦ (pi_norm_le_iff_of_nonneg (by positivity)).2
-    fun i ↦ (pi_norm_le_iff_of_nonneg (by positivity)).2 fun l ↦ ?_⟩
-  have h' := hC z hz (toWithHermitianGram I M 2 _ (h ((extChartAt I p).symm z)))
-    ![b i, b l]
-  rw [ContinuousLinearEquiv.symm_apply_apply] at h'
-  rw [RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin]
-  have hl (l : ι) : ‖b l‖ ≤ ∑ l, ‖b l‖ :=
-    Finset.single_le_sum (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ l)
-  calc _ ≤ C * ‖toWithHermitianGram I M 2 _ (h ((extChartAt I p).symm z))‖ *
-        ∏ j, ‖![b i, b l] j‖ := by
-        convert h' using 3
-        ext j
-        fin_cases j <;> rfl
-    _ ≤ _ := by
-        rw [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_zero,
-          mul_right_comm, sq]
-        gcongr
-        · exact hl i
-        · exact hl l
-
-end Readings
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type*}
   [Fintype ι] {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]

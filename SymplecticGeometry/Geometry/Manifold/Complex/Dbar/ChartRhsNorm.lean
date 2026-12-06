@@ -125,7 +125,7 @@ theorem exists_eLpNorm_le_mul_eLpNorm_indicator_fst_weakDbarChartRhs (hΩ : IsOp
       eLpNorm u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ) ≤
         C * eLpNorm (K.indicator fun z ↦ (weakDbarChartRhs b p b' ψ u h z).1) 2 b'.addHaar := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le (V := ℂ)
-    (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b' hK hKD
+    (W := ℂ) (p := 2) ENNReal.ofNat_ne_top hΩ hψ p b'.addHaar hK hKD
   obtain ⟨m, B, hm, hmB⟩ :=
     exists_pos_le_riemannianJacobian_extChartAt_symm_mul_exp_le p b' hψ hK hKD
   refine ⟨ENNReal.ofReal m⁻¹ * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC,
