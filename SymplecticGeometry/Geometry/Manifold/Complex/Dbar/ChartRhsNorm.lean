@@ -198,10 +198,6 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_fst_weakDbarChartRhs_sub (hΩ : Is
   filter_upwards [hu n, hu₀] with y hy hy₀ hyK
   simp [hy hyK, hy₀ hyK]
 
-section VanishingOffCompact
-
-variable [SecondCountableTopology M]
-
 /-- Let `K` be a subset of the target of the preferred chart `φ` at `p`. For `u` vanishing almost
 everywhere off `φ.symm '' K` for the weighted measure, the first component of the chart right side
 vanishes at almost every point of the chart image of `Ω` off `K`, for any additive Haar measure
@@ -254,9 +250,9 @@ and `D` a set between `K` and the chart image of `Ω`. For `u` a square-integrab
 vanishing almost everywhere off `φ.symm '' K` for its weighted measure, the chart right side
 `weakDbarChartRhs b p b' ψ₁ u h'`, `h'` a representative of `h`, is square-integrable on `D` for
 the Haar measure of `b'`. -/
-theorem memLp_restrict_weakDbarChartRhs [Fintype ι] {ψ₁ ψ₃ : M → ℝ} (hΩ : IsOpen Ω)
-    (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₃ : ContinuousOn ψ₃ Ω) (hK : IsCompact K) {D : Set E}
-    (hKD : K ⊆ D)
+theorem memLp_restrict_weakDbarChartRhs [SecondCountableTopology M] [Fintype ι] {ψ₁ ψ₃ : M → ℝ}
+    (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₃ : ContinuousOn ψ₃ Ω) (hK : IsCompact K)
+    {D : Set E} (hKD : K ⊆ D)
     (hD : D ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
     {u : M → ℂ} (hu : MemLp u 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁))
     (hu0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ₁,
@@ -271,8 +267,6 @@ theorem memLp_restrict_weakDbarChartRhs [Fintype ι] {ψ₁ ψ₃ : M → ℝ} (
     ⟨memLp_restrict_fst_weakDbarChartRhs b p b' hΩ hψ₁ hK hKD hD hu hu0 _, ?_⟩
   simp only [snd_weakDbarChartRhs]
   exact ComplexL2Form.memLp_restrict_coordFrameReading₂ b p _ hΩ hψ₃ hK hKD hD hh0
-
-end VanishingOffCompact
 
 end SymplecticGeometry
 

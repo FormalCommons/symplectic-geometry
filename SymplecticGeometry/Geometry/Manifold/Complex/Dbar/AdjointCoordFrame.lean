@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointDomain
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
@@ -162,14 +163,11 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq
     (isOpen_image_extChartAt_unitaryCoframeDomain_inter p hΩ).measurableSet
   -- Almost everywhere on `φ '' (U ∩ Ω)`, `F` has type `(0,1)` at `φ.symm z`.
   have hψ₂m := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
-  have hae := ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm
-    (I := 𝓘(ℝ, E)) b'.addHaar hΩ).1
-      ((ae_weightedRestrict_iff hψ₂m).1 (ComplexL2Form.mem_ofType_iff.1 F.property)) p)
-  have haeD := ae_restrict_of_ae_restrict_of_subset
-    (s := extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω))
-    (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω) hae
+  have hae := ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ₂m p b'.addHaar
+    (ComplexL2Form.mem_ofType_iff.1 F.property)
   refine integral_congr_ae ?_
-  filter_upwards [haeD, ae_restrict_mem hDm] with z hz hzD
+  filter_upwards [ae_restrict_of_ae hae, ae_restrict_mem hDm] with z hz' hzD
+  have hz := hz' (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω hzD)
   simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure (hmaps hzD).1)]
   simp only [complexAlternatingFormInner_unitaryCoframeAt_eq_sum b p (hDt hzD) hz,
     RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin,

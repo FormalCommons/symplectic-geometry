@@ -59,7 +59,6 @@ For `Lᵖ` norms, with `μ` any additive Haar measure on the model:
   `SymplecticGeometry.aestronglyMeasurable_comp_extChartAt_symm_restrict`: what holds almost
   everywhere for the weighted measure holds, read through `φ.symm`, almost everywhere on `K`; in
   particular readings of almost everywhere strongly measurable functions are measurable on `K`.
-  For second countable `M`,
   `SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict` reads such a property at
   almost every point of the whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, without `K`. Hence
   `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image`: for `K` in the chart
@@ -473,18 +472,6 @@ theorem exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_of_ae_le {p : ℝ≥0∞}
         exact Measure.restrict_le_self
     _ = _ := by ring
 
-
-end ChartComparison
-
-section ChartAE
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [I.Boundaryless] {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
-
 /-- A property that holds almost everywhere for the weighted measure on an open set `Ω` holds, read
 through the inverse of the preferred chart at `x`, at almost every point of the chart image
 `(extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω` of `Ω`, for any additive Haar measure `μ`
@@ -503,7 +490,7 @@ theorem ae_comp_extChartAt_symm_of_ae_weightedRestrict
 almost everywhere off `φ.symm '' K` for the weighted measure on an open set `Ω` holds at
 `φ.symm z` for almost every `z` of the chart image of `Ω` off `K`, for any additive Haar measure
 `μ` on the model. -/
-theorem ae_restrict_comp_extChartAt_symm_of_ae_notMem_image {K : Set E} (hΩ : IsOpen Ω)
+theorem ae_restrict_comp_extChartAt_symm_of_ae_notMem_image (hΩ : IsOpen Ω)
     (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) (x : M) (μ : Measure E)
     [μ.IsAddHaarMeasure] (hKt : K ⊆ (extChartAt I x).target) {P : M → Prop}
     (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ,
@@ -515,7 +502,7 @@ theorem ae_restrict_comp_extChartAt_symm_of_ae_notMem_image {K : Set E} (hΩ : I
   refine hz hzS fun ⟨k, hk, hkz⟩ ↦ hzK ?_
   rwa [← (extChartAt I x).symm.injOn (by simpa using hKt hk) (by simpa using hzS.1) hkz]
 
-end ChartAE
+end ChartComparison
 
 end SymplecticGeometry
 
