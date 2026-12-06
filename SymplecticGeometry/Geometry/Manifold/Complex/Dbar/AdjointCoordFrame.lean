@@ -21,7 +21,8 @@ Let `M` be a complex manifold with a smooth Riemannian metric and its volume, `�
 file reads the same identity in the coordinate frame of the chart, where the weak equation
 `∂̄F = H` for `(0,1)`-forms is stated (`SymplecticGeometry.HasWeakDbarOneOn`): the unknowns are
 the values `Gₖ z = F (φ.symm z) (dφ⁻¹ (b k))` of `F` on the coordinate vectors, that is the
-pullbacks `mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) F z ![b k]`.
+pullbacks `mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) F z ![b k]`, which make up the
+vector `SymplecticGeometry.coordFrameReading b p F z`.
 
 Two pointwise facts make the change of frame. Write `a` for the matrix of coefficients of the
 unitary frame in the coordinate forms and `d = unitaryCoframeDualCoeffAt b p`, the conjugate
@@ -38,6 +39,8 @@ frame `X j = ∑ m, d j m • b m`. Collecting terms gives the coefficients
 
 ## Main definitions
 
+* `SymplecticGeometry.coordFrameReading b p f`: the readings `f(dφ⁻¹ (b k))` of a `1`-form `f`
+  on the coordinate vectors, in the chart at `p`.
 * `SymplecticGeometry.weakDbarAdjointCoordCoeff b p b' ψ m k`: the coefficient `A m k` above.
 
 ## Main results
@@ -67,8 +70,29 @@ namespace SymplecticGeometry
 
 open TauCeti
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+section Reading
+
+variable {ι : Type*} (b : Module.Basis ι ℂ E) (p : M)
+
+/-- The readings of a `1`-form `f` in the chart `φ = extChartAt 𝓘(ℝ, E) p` on the coordinate
+vectors: at `z`, the vector whose entry `k` is the pullback of `f` by `φ.symm` at `z` evaluated on
+the basis vector `b k`. -/
+def coordFrameReading (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) : ι → ℂ := fun k ↦
+  mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f z ![b k]
+
+/-- The entry `k` of `coordFrameReading b p f z` is the reading of `f` on `b k`. -/
+@[simp]
+theorem coordFrameReading_apply (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) (k : ι) :
+    coordFrameReading b p f z k =
+      mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f z ![b k] :=
+  (rfl)
+
+end Reading
+
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 attribute [local instance] TauCeti.ComplexManifold.isManifold_real
 
@@ -127,8 +151,9 @@ variable [T2Space M] [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace
 open, `ψ₁`, `ψ₂` weights continuous on `Ω`, `F` a square-integrable `(0,1)`-form of weight `ψ₂`
 in the domain of the Hilbert adjoint `T†` of `T = weakDbar E Ω ψ₁ ψ₂`, `φ` the extended chart at
 `p`, `U = unitaryCoframeDomain E p`, `b` a complex basis of `E`, `b'` a real basis of `E` and `κ`
-the Riemannian Jacobian of `φ.symm` for `b'`. Write `Gₖ z` for the pullback of (a representative
-of) `F` by `φ.symm` at `z` on `b k`, and `A = weakDbarAdjointCoordCoeff b p b' ψ₂`. Then for
+the Riemannian Jacobian of `φ.symm` for `b'`. Write `Gₖ z = coordFrameReading b p F' z k` for the
+reading on `b k` of a representative `F'` of `F`, the pullback of `F'` by `φ.symm` at `z`
+evaluated on `b k`, and `A = weakDbarAdjointCoordCoeff b p b' ψ₂`. Then for
 every smooth `θ : E → ℂ` with support inside `φ '' (U ∩ Ω)`, the integral over `φ '' (U ∩ Ω)` for
 the Haar measure of `b'` of `∑ m, ∑ k, conj (∂̄_{b m} θ) A m k Gₖ` equals that of
 `κ · (T† F ∘ φ.symm) conj θ e^{-ψ₁ ∘ φ.symm}`, where `∂̄_v` is the conjugate Wirtinger derivative
@@ -143,9 +168,9 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq
     (hθU : tsupport θ ⊆ extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :
     ∫ z in extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω),
         ∑ m, ∑ k, conj (conjWirtingerDeriv θ z (b m)) * weakDbarAdjointCoordCoeff b p b' ψ₂ m k z *
-          mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E))
+          coordFrameReading b p
             (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-              (F.val x)) z ![b k] ∂b'.addHaar =
+              (F.val x)) z k ∂b'.addHaar =
       ∫ z in extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω),
         riemannianJacobian (I := 𝓘(ℝ, E)) b' (extChartAt 𝓘(ℝ, E) p).symm z •
           (((LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hF⟩ :
@@ -180,7 +205,8 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq
           (b k)] :=
     mpullbackWithin_apply_one _ _ _ _ _
   simp only [unitaryCoframeCutoffForm_apply_of_mem_closure b p (subset_closure (hmaps hzD).1)]
-  simp only [complexAlternatingFormInner_unitaryCoframeAt_eq_sum b p (hDt hzD) hz, hpb,
+  simp only [complexAlternatingFormInner_unitaryCoframeAt_eq_sum b p (hDt hzD) hz,
+    coordFrameReading_apply, hpb,
     unitaryCoframeDualAt_def, map_sum, map_smulₛₗ, weakDbarAdjointCoordCoeff_def,
     Complex.real_smul, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   -- Both sides are triple sums over the same indices, in different orders.

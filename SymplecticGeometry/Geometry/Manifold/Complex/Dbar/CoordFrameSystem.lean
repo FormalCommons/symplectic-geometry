@@ -21,7 +21,7 @@ Let `M` be a complex manifold with a smooth Riemannian metric and its volume, `�
 `T†` and of `S`, this file writes the two equations `T† F = u` and `S F = h` in the chart
 `φ = extChartAt 𝓘(ℝ, E) p` as one real first-order system in the sense of distributions, for the
 vector `G z = (Gₖ z)ₖ` of the readings `Gₖ z` of `F` on the coordinate vectors `b k` of a complex
-basis `b` of `E` (`SymplecticGeometry.coordFrameReading`).
+basis `b` of `E` (`SymplecticGeometry.coordFrameReading`, from `Dbar/AdjointCoordFrame.lean`).
 
 The real directions are the vectors `w (s, m) = c s • b m` of the real basis
 `Complex.basisOneI.smulTower b`, where `c = Complex.basisOneI`, so `c 0 = 1` and `c 1 = I`. For a
@@ -44,9 +44,8 @@ Friedrichs' lemma on an open set,
 
 ## Main definitions
 
-* `SymplecticGeometry.coordFrameReading b p f`, `SymplecticGeometry.coordFrameReading₂ b p h`: the
-  readings of a `1`-form `f` on the coordinate vectors `b k`, and of a `2`-form `h` on the pairs
-  `(b i, b l)`, in the chart at `p`.
+* `SymplecticGeometry.coordFrameReading₂ b p h`: the readings of a `2`-form `h` on the pairs
+  `(b i, b l)` of coordinate vectors in the chart at `p`, as `coordFrameReading` reads a `1`-form.
 * `SymplecticGeometry.weakDbarChartCoeff b p b' ψ`: the first-order coefficients `a`.
 * `SymplecticGeometry.weakDbarChartZeroCoeff b p b' ψ`: the zeroth-order coefficient `b₀`.
 * `SymplecticGeometry.weakDbarChartRhs b p b' ψ u h`: the right side `H`.
@@ -92,19 +91,6 @@ open TauCeti
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {ι ι' : Type*} (b : Module.Basis ι ℂ E) (p : M)
-
-/-- The readings of a `1`-form `f` in the chart `φ = extChartAt 𝓘(ℝ, E) p` on the coordinate
-vectors: at `z`, the vector whose entry `k` is the pullback of `f` by `φ.symm` at `z` evaluated on
-the basis vector `b k`. -/
-def coordFrameReading (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) : ι → ℂ := fun k ↦
-  mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f z ![b k]
-
-/-- The entry `k` of `coordFrameReading b p f z` is the reading of `f` on `b k`. -/
-@[simp]
-theorem coordFrameReading_apply (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) (k : ι) :
-    coordFrameReading b p f z k =
-      mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f z ![b k] :=
-  (rfl)
 
 /-- The readings of a `2`-form `h` in the chart `φ = extChartAt 𝓘(ℝ, E) p` on pairs of coordinate
 vectors: at `z`, the matrix whose entry `(i, l)` is the pullback of `h` by `φ.symm` at `z`
@@ -370,9 +356,10 @@ theorem locallyIntegrableOn_coordFrameReading {ψ : M → ℝ} (hΩ : IsOpen Ω)
       ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) μ := by
   refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
   rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ p).isLocallyClosed]
-  exact fun K hKS hK ↦ Integrable.of_eval fun k ↦
-    (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ f p
-      ![b k]).integrableOn_compact_subset hKS hK
+  refine fun K hKS hK ↦ Integrable.of_eval fun k ↦ ?_
+  simp only [coordFrameReading_apply]
+  exact (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ f p
+    ![b k]).integrableOn_compact_subset hKS hK
 
 omit [LinearOrder ι] [LocallyFiniteOrderBot ι] in
 /-- For a weight `ψ` continuous on an open set `Ω`, the readings `coordFrameReading₂ b p h` of

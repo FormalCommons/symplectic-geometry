@@ -20135,7 +20135,7 @@ conclusion holds at the points of the set. In `Moser/Family.lean`:
 
 ```lean
 theorem exists_diffeotopy_image_eq_mpullback_eq_of_isSmoothFamily
-    {τ : unitInterval → SmoothTwoForm I M} (hτ : ∀ t, (τ t).IsClosed)
+    {τ : unitInterval → SmoothTwoForm I M} (hτ : (τ 0).IsClosed)
     {β : unitInterval → SmoothForm I M ℝ 1} (hβ : IsSmoothFamily (𝓡∂ 1) β)
     (hdβ : ∀ t, mextDeriv (β t).val = (τ t - τ 0).val)
     {K : Set M} (hK : IsCompact K)

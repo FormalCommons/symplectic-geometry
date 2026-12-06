@@ -180,16 +180,13 @@ theorem exists_diffeotopy_mpullback_eq_of_isSmoothFamily {τ : unitInterval → 
   set ρ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 2 :=
     SmoothForm.mpullback Prod.snd contMDiff_snd (τ 0) +
       mextDerivₗ (𝓘(ℝ, ℝ).prod I) 1 (SmoothForm.timeExtend Ω) with hρ
-  have hρc : ρ.IsClosed :=
-    ((hτ 0).isClosed.mpullback _ _).add (SmoothForm.isClosed_mextDerivₗ _)
+  obtain ⟨hρc, hρI⟩ : ρ.IsClosed ∧ ∀ t : unitInterval,
+      SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) ρ = τ t :=
+    SmoothForm.isClosed_mpullback_snd_add_mextDerivₗ_timeExtend_and_mpullback_prodMk_eq
+      (hτ 0).isClosed hΩ hdβ
   have hρs (s : ℝ) : SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) ρ =
-      τ 0 + mextDerivₗ I 1 (Ω.timeExtendSlice s) := by
-    rw [hρ, map_add, SmoothForm.mpullback_prodMk_mpullback_snd, ← SmoothForm.mextDerivₗ_mpullback,
-      SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
-  have hρI (t : unitInterval) :
-      SmoothForm.mpullback (Prod.mk (t : ℝ)) (contMDiff_const.prodMk contMDiff_id) ρ = τ t := by
-    have h : mextDerivₗ I 1 (β t) = τ t - τ 0 := Subtype.ext (by rw [mextDerivₗ_apply, hdβ])
-    rw [hρs, SmoothForm.timeExtendSlice_coe, hΩ, h, add_sub_cancel]
+      τ 0 + mextDerivₗ I 1 (Ω.timeExtendSlice s) :=
+    SmoothForm.mpullback_prodMk_mpullback_snd_add_mextDerivₗ_timeExtend Ω (τ 0) s
   have hρK (s : ℝ) (x : M) (hx : x ∉ K) :
       (SmoothForm.mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) ρ).val x =
         (τ 0).val x := by
