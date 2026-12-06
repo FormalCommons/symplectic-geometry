@@ -290,15 +290,16 @@ theorem snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar
       coordFrameReading₂ b p
         ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val z := by
   set G := coordFrameReading b p f.val
-  have hG : DifferentiableAt ℝ G z := by
-    have hd := ((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm f p).contDiffAt
-      ((isOpen_extChartAt_target p).mem_nhds hz)).differentiableAt (by simp)
-    exact differentiableAt_pi.2 fun k ↦
-      (ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).differentiableAt.comp z hd
   -- The reading of `f` on a constant vector `b k` is the entry `k` of `G`.
   have hGk (k : ι) : (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
       (range 𝓘(ℝ, E)) f.val (F := ℂ) (k := 1) y ![b k]) = fun y ↦ G y k :=
     funext fun y ↦ (coordFrameReading_apply b p f.val y k).symm
+  have hG : DifferentiableAt ℝ G z := by
+    have hd := ((SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm f p).contDiffAt
+      ((isOpen_extChartAt_target p).mem_nhds hz)).differentiableAt (by simp)
+    refine differentiableAt_pi.2 fun k ↦ ?_
+    rw [← hGk]
+    exact (ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).differentiableAt.comp z hd
   ext i l
   rw [Prod.snd_add, snd_weakDbarChartZeroCoeff_apply, add_zero, coordFrameReading₂_apply,
     SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair f p hz, hGk, hGk,
