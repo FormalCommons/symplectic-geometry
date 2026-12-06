@@ -38,6 +38,8 @@ of complex-valued forms, and describes the range of Tau Ceti's type projections.
   commutes with the real derivation, its complexification commutes with the complex one.
 * `TauCeti.SmoothForm.IsOfType.funSMulₗ`: multiplying by a smooth real function preserves the
   type of a form.
+* `TauCeti.SmoothForm.IsOfType.sum`: a finite sum of forms of type `(p,q)` has type `(p,q)`.
+  Its proof is that of Tau Ceti's pointwise `ContinuousAlternatingMap.IsOfType.sum`.
 * `TauCeti.SmoothAlmostComplexStructure.mem_range_typeProjection_iff`: the range of the
   type-`(p,q)` projection is the forms of type `(p,q)`.
 * `TauCeti.SmoothAlmostComplexStructure.typeProjection_eq_aeval`: the type projection is a
@@ -153,6 +155,17 @@ theorem IsOfType.funSMulₗ [IsManifold I ∞ M] {F : Type*} [NormedAddCommGroup
   rw [ContMDiffSection.alternatingDerivation_funSMulₗ, (isOfType_iff.1 h).2]
   ext x v
   simp [coe_funSMulₗ, smul_comm (g x)]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- A finite sum of smooth forms of type `(p,q)` has type `(p,q)`, provided `p + q = k` (which
+covers the empty sum). -/
+theorem IsOfType.sum [IsManifold I ∞ M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    {J : SmoothAlmostComplexStructure I M} {p q : ℕ} {ι : Type*} {s : Finset ι}
+    {φ : ι → SmoothForm I M F k} (hpq : p + q = k) (h : ∀ i ∈ s, (φ i).IsOfType J p q) :
+    (∑ i ∈ s, φ i).IsOfType J p q :=
+  isOfType_iff.2 ⟨hpq, by
+    rw [_root_.map_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i hi ↦ (isOfType_iff.1 (h i hi)).2⟩
 
 end TauCeti.SmoothForm
 
