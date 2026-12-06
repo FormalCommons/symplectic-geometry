@@ -37,7 +37,9 @@ The density of smooth compactly supported functions in these spaces, on a manifo
   Lebesgue integrals, also as integrals for `μ` of an indicator
   (`MeasureTheory.lintegral_weightedRestrict_eq_lintegral_indicator`).
 * `MeasureTheory.lintegral_mul_exp_sub_weightedRestrict`: the lower integral of `f e^{ψ - φ}` for
-  the weight `ψ` is the integral of `f e^{-φ}` over `Ω`.
+  the weight `ψ` is the integral of `f e^{-φ}` over `Ω`. The factor `e^{ψ - φ}` is almost
+  everywhere measurable for that weight
+  (`MeasureTheory.aemeasurable_ofReal_exp_sub_weightedRestrict`).
 * `MeasureTheory.Lp.eNorm_sq_weightedRestrict`: the square of the weighted `L²` norm is the
   integral of `‖u‖² e^{-ψ}` over `Ω`.
 * `MeasureTheory.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
@@ -146,6 +148,14 @@ theorem lintegral_mul_exp_sub_weightedRestrict (hψ : AEMeasurable ψ (μ.restri
   rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
   congr 3
   ring
+
+/-- For `ψ` and `φ` almost everywhere measurable on `Ω`, the factor `exp (ψ - φ)` that turns the
+weight `ψ` into `φ` in `MeasureTheory.lintegral_mul_exp_sub_weightedRestrict` is almost everywhere
+measurable for the weighted measure of weight `ψ`. -/
+theorem aemeasurable_ofReal_exp_sub_weightedRestrict {φ : M → ℝ}
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) (hφ : AEMeasurable φ (μ.restrict Ω)) :
+    AEMeasurable (fun x ↦ ENNReal.ofReal (Real.exp (ψ x - φ x))) (μ.weightedRestrict Ω ψ) :=
+  (hψ.sub hφ).exp.ennreal_ofReal.mono_ac weightedRestrict_absolutelyContinuous
 
 /-- For `ψ` almost everywhere measurable on `Ω`, the square of the norm of `u` in `L²` of the
 weighted measure is the integral of `‖u‖² exp (-ψ)` over `Ω`. -/

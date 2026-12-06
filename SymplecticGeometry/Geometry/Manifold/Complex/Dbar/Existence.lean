@@ -134,8 +134,7 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
   have hwm (φ : M → ℝ) (hφc : ContinuousOn φ Ω) : AEMeasurable
       (fun x ↦ ENNReal.ofReal (Real.exp (φ₂ x - φ x)))
       ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) :=
-    ((Real.continuous_exp.comp_continuousOn (hφ₂.sub hφc)).aemeasurable
-      hΩ.measurableSet).ennreal_ofReal.mono_ac weightedRestrict_absolutelyContinuous
+    aemeasurable_ofReal_exp_sub_weightedRestrict hφ₂m (hφc.aemeasurable hΩ.measurableSet)
   have key (f : (LinearPMap.adjoint (𝕜 := ℂ) T).domain) (hf : f.val ∈ S.ker) :
       ‖⟪g, f.val⟫_ℂ‖ ≤ K * ‖LinearPMap.adjoint (𝕜 := ℂ) T f‖ := by
     obtain ⟨f', hff', hf'0⟩ := LinearPMap.mem_ker_iff.1 hf
