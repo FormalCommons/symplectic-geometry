@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoframeTwoForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -222,12 +223,9 @@ theorem delBar_apply_mfderivWithin_unitaryCoframeDual {f : SmoothForm 𝓘(ℝ, 
         ∑ m, unitaryCoframeDbarCoeff b p j k m z *
           complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
             ((unitaryCoframeCutoffForm b p m).val ((extChartAt 𝓘(ℝ, E) p).symm z))
-            (f.val ((extChartAt 𝓘(ℝ, E) p).symm z)) := by
-  rw [← mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual b p hf hz j k,
-    mpullbackWithin_apply]
-  congr 1
-  ext i
-  fin_cases i <;> rfl
+            (f.val ((extChartAt 𝓘(ℝ, E) p).symm z)) :=
+  (mpullbackWithin_apply_pair _ _ _ z _ _).symm.trans
+    (mpullbackWithin_extChartAt_symm_delBar_apply_unitaryCoframeDual b p hf hz j k)
 
 /-- **The pointwise norm of `∂̄` of a `(0,1)`-form in the unitary coframe.** Let `f` be a smooth
 `1`-form of type `(0,1)` on `M`, `φ` the chart at `p`, `U = unitaryCoframeDomain E p`,
