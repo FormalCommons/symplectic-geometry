@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.Family
 public import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Basic
 public import SymplecticGeometry.LinearAlgebra.BilinearForm.Pullback
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -63,6 +64,9 @@ point thus gives one `K₀` such that `τ + K f^* β` is nondegenerate on all of
 * `TauCeti.SmoothTwoForm.exists_forall_ge_forall_nondegenerate_add_smul_comp`: for compact `M`
   and `β` nondegenerate along `f`, if these forms are nondegenerate at `s = 0` at every point,
   then `τ + K f^* β` is nondegenerate at every point for all large `K`.
+* `SymplecticGeometry.IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat`: for a smooth family
+  of two-forms over a compact manifold, the set of points at which every member of the family
+  has an invertible flat map is open.
 
 The proofs of `isOpen_setOfPred_isInvertible_flat_mpullback_prodMk` and
 `isOpen_setOfPred_forall_mem_Icc_nondegenerate` follow Tau Ceti's private
@@ -316,5 +320,29 @@ end PullbackProd
 end SmoothTwoForm
 
 end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E H M EN HN N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold J ∞ N]
+
+/-- **Invertibility of the flat maps of a whole family is an open condition on the point.** For
+a smooth family `σ` of two-forms on `M` over a compact manifold `N`, the set of points `x` of `M`
+at which every `σ t` has an invertible flat map `T_x M → T_x^* M` is open. The model space of
+`M` is assumed complete. -/
+theorem IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat [CompleteSpace E] [CompactSpace N]
+    {σ : N → SmoothTwoForm I M} (hσ : IsSmoothFamily J σ) :
+    IsOpen {x : M | ∀ t, (SmoothTwoForm.flat (σ t) x).IsInvertible} := by
+  obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.1 hσ
+  have hW := SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_mpullback_prodMk Ω
+  simp_rw [hΩ] at hW
+  -- the tube lemma for the compact parameter space `N`
+  exact isOpen_forall_prodMk_mem continuous_id (continuous_swap.isOpen_preimage _ hW)
+
+end SymplecticGeometry
 
 end

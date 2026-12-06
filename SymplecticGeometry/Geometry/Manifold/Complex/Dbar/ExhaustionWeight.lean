@@ -22,10 +22,11 @@ Hörmander's existence theorem for `∂̄` on `Ω` are functions `h ∘ s` of it
 bounds on such functions that the weights need.
 
 That `s` is an exhaustion is not proved here: each sublevel set `{x ∈ Ω | s x ≤ t}` lies in
-`closure Ω ∩ {ρ ≤ c - e^{-t}}` (`SymplecticGeometry.setOf_neg_log_sub_le_subset`, in
-`SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv`). When also `ρ = c` on `frontier Ω`,
-that set is contained in `Ω` (`closure_inter_preimage_Iic_subset`). It is closed when `ρ` is
-continuous on `closure Ω`, and then compact when `closure Ω` is
+`closure Ω ∩ {ρ ≤ c - e^{-t}}`, since `-log (c - r) ≤ t` iff `r ≤ c - e^{-t}` for `r < c`
+(`Real.neg_log_sub_le_iff`, in `SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv`).
+When also `ρ = c` on `frontier Ω`, that set is contained in `Ω`
+(`closure_inter_preimage_Iic_subset`). It is closed when `ρ` is continuous on `closure Ω`, and
+then compact when `closure Ω` is
 (`LowerSemicontinuousOn.isCompact_inter_preimage_Iic`).
 
 ## Main results
