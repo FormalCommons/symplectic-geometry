@@ -251,8 +251,8 @@ theorem exists_interior_velocity_eq (hσ : SmoothTwoForm.IsSymplectic σ)
   -- `X` vanishes off `L`, so its suspension is complete.
   have hXL (u : ℝ) (y : M) (hy : y ∉ L) : X u y = 0 := by
     rw [hXdef, SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply_eq_zero_iff,
-      SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice, SmoothForm.coe_timeExtendSlice]
-    exact SymplecticGeometry.timeExtend_eq_zero (F := E [⋀^Fin 1]→L[ℝ] ℝ) (fun s ↦ hΩL s y hy) u
+      SmoothForm.mpullback_prodMk_timeExtend_eq_timeExtendSlice]
+    exact SmoothForm.timeExtendSlice_apply_eq_zero (fun s ↦ hΩL s y hy) u
   have hc := isCompleteVectorField_timeDependentSuspensionField (hX.of_le (by simp)) hL hXL
   set Φ := timeDependentFlowDiffeotopy le_top hX hc
   have hvel (t : unitInterval) : Φ.velocity t = X t :=
