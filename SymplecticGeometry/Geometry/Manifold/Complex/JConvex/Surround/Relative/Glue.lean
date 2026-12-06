@@ -22,8 +22,8 @@ gluing (`SymplecticGeometry.isCompact_piecewise_smoothedMax_le` and
 * `SymplecticGeometry.isCompact_piecewise_smoothedMax_comp_le`: if `ψ'` is continuous and
   `f ⁻¹' Iic δ` is compact, then so is `{ψ' ≤ g δ}`;
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_comp`: if `φ` is
-  strictly plurisubharmonic on `D'` and `g ∘ f` at the points of `{f ≤ δ}`, then `ψ'` is
-  strictly plurisubharmonic at every point of `{ψ' ≤ g δ}`.
+  strictly plurisubharmonic at the points of `{ψ' ≤ g δ}` in `D'` and `g ∘ f` at the points of
+  `{f ≤ δ}`, then `ψ'` is strictly plurisubharmonic at every point of `{ψ' ≤ g δ}`.
 
 That `ψ'` is smooth is `SymplecticGeometry.contMDiff_piecewise_smoothedMax`, and that it agrees
 with `φ` on an open set containing the points of `D'` where `g ∘ f + ε₀ < φ` is
@@ -60,23 +60,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {n : ℕ∞} {φ f : M → ℝ} {g : ℝ → ℝ} {D D' : Set M} [∀ y, Decidable (y ∈ D')] {ε₀ δ : ℝ}
 
-/-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D` and strictly plurisubharmonic on an open
-`D'` with closure in `D`. Let `g` be strictly increasing, let `g ∘ f` be `C^n` and strictly
-plurisubharmonic at the points where `f ≤ δ`, and let `φ + ε₀ < g ∘ f` on the frontier of `D'`,
-with `ε₀ > 0`. Then the function equal to `smoothedMax ε₀ φ (g ∘ f)` on `D'` and to `g ∘ f` off
-`D'` is strictly plurisubharmonic at every point where it is at most `g δ`. -/
+/-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D`, and `D'` be open with closure in `D`. Let `g`
+be strictly increasing, let `g ∘ f` be `C^n` and strictly plurisubharmonic at the points where
+`f ≤ δ`, and let `φ + ε₀ < g ∘ f` on the frontier of `D'`, with `ε₀ > 0`. Then the function equal
+to `smoothedMax ε₀ φ (g ∘ f)` on `D'` and to `g ∘ f` off `D'` is strictly plurisubharmonic at
+every point `x` where it is at most `g δ` and at which `φ` is strictly plurisubharmonic if
+`x ∈ D'`. -/
 theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_comp
     (hn : 2 ≤ n) (hε₀ : 0 < ε₀) (hD : IsOpen D) (hD' : IsOpen D')
     (hDD' : closure D' ⊆ D) (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) n φ D)
-    (hφD : ∀ x ∈ D', IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hg : StrictMono g) (hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n (g ∘ f))
     (hSf : ∀ x, f x ≤ δ → IsManifoldStrictlyPlurisubharmonicAt E (g ∘ f) x)
     (hfr : ∀ x ∈ frontier D', φ x + ε₀ < g (f x)) {x : M}
+    (hφD : x ∈ D' → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hx : D'.piecewise (fun y ↦ smoothedMax ε₀ (φ y) (g (f y))) (g ∘ f) x ≤ g δ) :
     IsManifoldStrictlyPlurisubharmonicAt E
       (D'.piecewise (fun y ↦ smoothedMax ε₀ (φ y) (g (f y))) (g ∘ f)) x :=
-  isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le hn hε₀ hD hD' hDD' hφ hφD hS
-    hfr (fun y hy ↦ hSf y (hg.le_iff_le.1 hy)) hx
+  isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le hn hε₀ hD hD' hDD' hφ hS
+    hfr (fun y hy ↦ hSf y (hg.le_iff_le.1 hy)) hφD hx
 
 end SymplecticGeometry
 
