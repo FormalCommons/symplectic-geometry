@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AdaptedChart
 import SymplecticGeometry.Geometry.Manifold.Immersion.Slice
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Contact.Pullback
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 import SymplecticGeometry.Algebra.Order.BigOperators.Ring.Finset
@@ -660,11 +661,8 @@ theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact
     rw [← hKK', image_image]
   -- The differentials of `ι` are those of `φ`, through the identification of tangent spaces.
   have hrange (x : W) : LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι x).toLinearMap =
-      LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap := by
-    ext w
-    simp only [LinearMap.mem_range, ContinuousLinearMap.coe_coe]
-    exact exists_congr fun v ↦ by rw [show ι = φ ∘ Subtype.val from rfl,
-      Manifold.mfderiv_comp_subtype_val_apply]
+      LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap :=
+    Manifold.range_mfderiv_comp_subtype_val x
   obtain ⟨ρ, hρs, hρ0, V, hVo, hKV, hρV, hpsh, hpos⟩ :=
     hW.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact (n := ⊤) (by simp)
       hK' fun x hx ↦ by
@@ -680,26 +678,29 @@ theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact
   exact (hρV _ hx'V).2 (mem_range_self (⟨x', hx'W⟩ : W))
 
 /-- **A nonnegative function strictly plurisubharmonic near the image of a compact set under a
-maximal totally real map.** Let `φ : F → M` be smooth on an open set `U` of a finite-dimensional
-real space whose dimension is the complex dimension of the Hausdorff complex manifold `M`, and
-let `K ⊆ U` be compact, with `φ` injective on `K` and maximal totally real tangent images at the
-points of `K`. Then there are a nonnegative smooth `ρ : M → ℝ` and an open set `V ⊇ φ '' K` such
-that `ρ` is strictly plurisubharmonic on `V`, vanishes along `φ` near each point of `K`, and at
-each point `φ x` with `x ∈ K` has critical Hessian positive on every vector outside the tangent
-image of `φ` at `x`. -/
+maximal totally real map.** Let `φ : P → M` be smooth on an open set `U` of a Hausdorff
+manifold without boundary, modelled on a finite-dimensional real space whose dimension is the
+complex dimension of the Hausdorff complex manifold `M`, and let `K ⊆ U` be compact, with `φ`
+injective on `K` and maximal totally real tangent images at the points of `K`. Then there are a
+nonnegative smooth `ρ : M → ℝ` and an open set `V ⊇ φ '' K` such that `ρ` is strictly
+plurisubharmonic on `V`, vanishes along `φ` near each point of `K`, and at each point `φ x`
+with `x ∈ K` has critical Hessian positive on every vector outside the tangent image of `φ` at
+`x`. -/
 theorem exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isMaximalTotallyReal
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    (hF : finrank ℝ F = finrank ℂ E) {φ : F → M} {U : Set F}
-    (hφ : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ φ U) (hU : IsOpen U) {K : Set F} (hK : IsCompact K)
+    {F H' P : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [TopologicalSpace H'] {I' : ModelWithCorners ℝ F H'} [I'.Boundaryless] [TopologicalSpace P]
+    [T2Space P] [ChartedSpace H' P] [IsManifold I' ∞ P]
+    (hF : finrank ℝ F = finrank ℂ E) {φ : P → M} {U : Set P}
+    (hφ : ContMDiffOn I' 𝓘(ℝ, E) ∞ φ U) (hU : IsOpen U) {K : Set P} (hK : IsCompact K)
     (hKU : K ⊆ U) (hinj : InjOn φ K)
     (htr : ∀ x ∈ K, IsMaximalTotallyReal
       ((ofComplexManifold E M).almostComplexStructureAt (φ x)).toLinearMap
-      (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap)) :
+      (LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap)) :
     ∃ ρ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ ∧ (∀ y, 0 ≤ ρ y) ∧
       ∃ V : Set M, IsOpen V ∧ φ '' K ⊆ V ∧
         (∀ y ∈ V, IsManifoldStrictlyPlurisubharmonicAt E ρ y) ∧
         (∀ x ∈ K, ∀ᶠ x' in 𝓝 x, ρ (φ x') = 0) ∧
-        ∀ x ∈ K, ∀ w ∉ LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) φ x).toLinearMap,
+        ∀ x ∈ K, ∀ w ∉ LinearMap.range (mfderiv I' 𝓘(ℝ, E) φ x).toLinearMap,
           0 < criticalHessian 𝓘(ℝ, E) ρ (φ x) w w :=
   hφ.exists_contMDiff_isManifoldStrictlyPlurisubharmonicAt_of_isCompact hU hK hKU hinj
     (fun x hx ↦ IsMaximalTotallyReal.injective_of_two_mul_finrank_eq (htr x hx)
