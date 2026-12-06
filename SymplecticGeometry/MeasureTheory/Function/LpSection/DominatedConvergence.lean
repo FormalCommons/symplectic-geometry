@@ -36,8 +36,8 @@ variable {𝕜 B F : Type*} [RCLike 𝕜] [TopologicalSpace B] [MeasurableSpace 
   [VectorBundle 𝕜 F E] [ContinuousFiberNorm F E] [Fact (1 ≤ p)]
 
 /-- **Dominated convergence in `Lᵖ(E, μ)`.** For a finite exponent, if `f n x → g x` for almost
-every `x` and, eventually along `l`, `‖f n x - g x‖ ≤ b x` almost everywhere for one function `b`
-in `Lᵖ(μ)`, then `f n → g` in `Lᵖ(E, μ)`. -/
+every `x` and, eventually along a countably generated filter `l`, `‖f n x - g x‖ ≤ b x` almost
+everywhere for one function `b` in `Lᵖ(μ)`, then `f n → g` in `Lᵖ(E, μ)`. -/
 theorem tendsto_of_ae_tendsto (hp : p ≠ ∞) {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {f : ι → LpSection 𝕜 F E p μ} {g : LpSection 𝕜 F E p μ} {b : B → ℝ} (hb : MemLp b p μ)
     (hbound : ∀ᶠ n in l, ∀ᵐ x ∂μ, ‖f n x - g x‖ ≤ b x)

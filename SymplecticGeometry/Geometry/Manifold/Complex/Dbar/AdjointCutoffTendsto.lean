@@ -26,9 +26,10 @@ The first statement holds for any class of forms
 (`SymplecticGeometry.ComplexL2Form.tendsto_ofType_of_ae_eq_smul`), by dominated convergence with
 the bound `(B + 1) |F|`. For the second, `SymplecticGeometry.adjoint_weakDbar_apply_of_ae_eq_smul`
 gives `T† (v ν) - T† F = (η ν - 1) T† F - e^{ψ₁ - ψ₂} ⟪∂̄η̄_ν, F⟫`. Both terms tend to `0` at every
-point of `Ω`, and their norms are bounded by `(B + 1) |T† F| + √C e^{(ψ₁ - ψ₂) / 2} |F|`, which is
-square integrable for the weight `ψ₁` and does not depend on `ν`. Dominated convergence
-(Tau Ceti's `TauCeti.tendsto_eLpNorm_sub_of_ae_tendsto`) concludes.
+point of `Ω`, and their norms are bounded by
+`(|B| + 1) |T† F| + √C e^{(ψ₁ - ψ₂) / 2} |F|`, which is square integrable for the weight `ψ₁` and
+does not depend on `ν`. Dominated convergence (Tau Ceti's
+`TauCeti.tendsto_eLpNorm_sub_of_ae_tendsto`) concludes.
 
 The pointwise convergence `∂̄η̄_ν → 0` cannot be dropped: a uniform bound on `∂̄η̄_ν` with
 `η ν → 1` does not make the error term tend to `0` in `L²`, for cut-offs whose gradients
