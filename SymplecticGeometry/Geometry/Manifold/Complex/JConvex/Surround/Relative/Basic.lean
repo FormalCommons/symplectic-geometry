@@ -538,8 +538,8 @@ theorem exists_surround_eqOn_steinGerm {φ : M → ℝ} (hφ : ContMDiff 𝓘(�
     eq_or_mem_criticalPoints_of_mem_criticalPoints_piecewise_smoothedMax hε₀ hD hD'o hD'D
       hφ.continuous hφ'd hfd hgmono hgd hfr hφ'φ hφ'c hfc hφcδ hband hUφ hκφ hx hxc⟩
   · refine isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_comp (n := ⊤) (by simp) hε₀
-      hD hD'o hD'D hφ'D (fun y hy ↦ hφ's y (hD'D (subset_closure hy))) hgmono hS
-      (fun y hy ↦ ?_) hfr hx
+      hD hD'o hD'D hφ'D hgmono hS (fun y hy ↦ ?_) hfr
+      (fun hx' ↦ hφ's x (hD'D (subset_closure hx'))) hx
     rw [hgS]
     exact (hψδ'' y hy).const_mul_add _ hA
   · rintro x (hx | ⟨hx, hxU⟩)

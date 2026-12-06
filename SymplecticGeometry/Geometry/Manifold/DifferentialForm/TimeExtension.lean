@@ -53,6 +53,8 @@ homeomorphism `iccHomeoI a b`, extended, and carried back to `M × ℝ`.
   if `τ_0` is closed and the slices `β_t` of `Ω` satisfy `dβ_t = τ_t - τ_0`, the form
   `pr_M^* τ_0 + d (timeExtend Ω)` on `ℝ × M` is closed and its slices at the times of `[0, 1]`
   are the `τ_t`.
+* `TauCeti.SmoothForm.timeExtendSlice_apply_eq_zero`: the slices of `timeExtend Ω` vanish at a
+  point where all slices of `Ω` vanish.
 * `TauCeti.SmoothForm.timeExtendSlice_mpullback_prodMap`,
   `TauCeti.SmoothForm.timeExtend_mpullback_prodMap`: the time extension commutes with pullback
   along `Prod.map id g` for a smooth map `g` of the space factor.
@@ -160,6 +162,14 @@ theorem timeExtendSlice_coe (t : unitInterval) :
   Subtype.ext <| funext fun x ↦ by
     rw [coe_timeExtendSlice]
     exact SymplecticGeometry.timeExtend_apply_coe (F := E [⋀^Fin k]→L[ℝ] F) _ t x
+
+/-- If every slice of `Ω` vanishes at `x`, then so does every slice of its time extension. -/
+theorem timeExtendSlice_apply_eq_zero {Ω : SmoothForm ((𝓡∂ 1).prod I) (unitInterval × M) F k}
+    {x : M} (h : ∀ t : unitInterval,
+      (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) Ω).val x = 0) (s : ℝ) :
+    (timeExtendSlice Ω s).val x = 0 := by
+  rw [coe_timeExtendSlice]
+  exact SymplecticGeometry.timeExtend_eq_zero (F := E [⋀^Fin k]→L[ℝ] F) h s
 
 /-- The slices of the time extension are additive in the form. -/
 @[simp]

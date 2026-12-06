@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointDomain
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # The adjoint of the weak `∂̄` on rough forms, in the coordinate frame of a chart
@@ -45,6 +46,8 @@ frame `X j = ∑ m, d j m • b m`. Collecting terms gives the coefficients
 
 ## Main results
 
+* `SymplecticGeometry.contDiffOn_coordFrameReading`: the readings of a smooth `1`-form are smooth
+  on the chart target.
 * `SymplecticGeometry.contDiffOn_weakDbarAdjointCoordCoeff`: for a weight smooth on `Ω`, the
   coefficients are smooth on the chart image of `Ω`.
 * `setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq_adjoint_weakDbar`:
@@ -95,6 +98,16 @@ end Reading
 variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 attribute [local instance] TauCeti.ComplexManifold.isManifold_real
+
+omit [FiniteDimensional ℂ E] in
+/-- The readings `coordFrameReading b p α` of a smooth `1`-form `α` on the coordinate vectors are
+smooth on the target of the chart at `p`. -/
+theorem contDiffOn_coordFrameReading {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ E) (p : M)
+    (α : SmoothForm 𝓘(ℝ, E) M ℂ 1) :
+    ContDiffOn ℝ ∞ (coordFrameReading b p α.val) (extChartAt 𝓘(ℝ, E) p).target :=
+  contDiffOn_pi.2 fun k ↦ ((ContinuousAlternatingMap.apply ℝ E ℂ ![b k]).contDiff.comp_contDiffOn
+    (SmoothForm.contDiffOn_mpullbackWithin_extChartAt_symm α p)).congr
+      fun y _ ↦ coordFrameReading_apply b p α.val y k
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

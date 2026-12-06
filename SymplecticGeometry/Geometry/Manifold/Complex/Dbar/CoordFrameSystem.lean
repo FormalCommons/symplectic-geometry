@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCoordFram
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
+import TauCeti.Analysis.Sobolev.WeakDeriv.IntegrationByParts
 
 /-!
 # The adjoint of the weak `∂̄` and the weak `∂̄` on `(0,1)`-forms as one first-order system
@@ -54,6 +56,16 @@ Friedrichs' lemma on an open set,
 * `SymplecticGeometry.contDiffOn_weakDbarChartCoeff`,
   `SymplecticGeometry.continuousOn_weakDbarChartZeroCoeff`: for a weight smooth on `Ω`, the
   coefficients `a` are smooth, and `b₀` is continuous, on the chart image of `Ω`.
+* `SymplecticGeometry.continuousOn_sum_weakDbarChartCoeff_add`: for a `C¹` vector `G`, the left side
+  `∑ j, a j (∂_{w j} G) + b₀ G` of the system is continuous on the chart image of `Ω`.
+* `SymplecticGeometry.neg_integral_sum_fderiv_smul_weakDbarChartCoeff_eq_integral_smul`: for a
+  `C¹` vector `G`, integration by parts in each direction `w j` turns
+  `-∫ ∑ j, ∂_{w j} g • a j G` into `∫ g • (∑ j, a j (∂_{w j} G) + b₀ G)`.
+* `SymplecticGeometry.snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar`:
+  for a smooth `1`-form `f`, the second component of the system applied to its readings
+  `G = coordFrameReading b p f`, `(∑ j, a j (∂_{w j} G) + b₀ G).2`, is pointwise the matrix of
+  readings of `∂̄ f` on pairs of coordinate vectors; `b₀` contributes nothing to it
+  (`SymplecticGeometry.snd_weakDbarChartZeroCoeff_apply`).
 * `SymplecticGeometry.locallyIntegrableOn_coordFrameReading`,
   `SymplecticGeometry.locallyIntegrableOn_coordFrameReading₂`,
   `SymplecticGeometry.integrable_smul_weakDbarChartRhs`: the readings of square-integrable forms
@@ -201,6 +213,17 @@ theorem weakDbarChartCoeff_apply (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) (g :
   · simp only [weakDbarChartCoeff_def]
     split_ifs <;> simp_all [Prod.snd_sum, -coe_basisOneI]
 
+/-- The second component of `∑ j, weakDbarChartCoeff b p b' ψ j z (v j)` at `(i, l)`, for
+`v : Fin 2 × ι → ι → ℂ`: it is `½ (v (0, i) l + I v (1, i) l) - ½ (v (0, l) i + I v (1, l) i)`. -/
+theorem snd_sum_weakDbarChartCoeff_apply (ψ : M → ℝ) (z : E) (v : Fin 2 × ι → ι → ℂ) (i l : ι) :
+    (∑ j, weakDbarChartCoeff b p b' ψ j z (v j)).2 i l =
+      2⁻¹ * (v (0, i) l + I * v (1, i) l) - 2⁻¹ * (v (0, l) i + I * v (1, l) i) := by
+  simp only [Prod.snd_add, Pi.add_apply, Prod.snd_sum, Finset.sum_apply, weakDbarChartCoeff_apply,
+    coe_basisOneI, Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one, mul_sub, mul_ite, mul_zero, Finset.sum_sub_distrib, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+  ring
+
 /-- For a weight `ψ` smooth on `Ω`, the coefficients `weakDbarChartCoeff b p b' ψ j` are smooth on
 the part of the target of the chart at `p` that the inverse chart maps into `Ω`. -/
 theorem contDiffOn_weakDbarChartCoeff {Ω : Set M} {ψ : M → ℝ}
@@ -236,7 +259,134 @@ theorem continuousOn_weakDbarChartZeroCoeff {Ω : Set M} {ψ : M → ℝ}
     ((contDiffOn_weakDbarChartCoeff b p b' hψ j).continuousOn_fderiv_of_isOpen
       (isOpen_extChartAt_target_inter_preimage hΩ p) (by simp)).clm_apply continuousOn_const
 
+/-- For a weight `ψ` smooth on an open set `Ω` and a `C¹` map `G : E → ι → ℂ` on the part
+`S'` of the target of the chart at `p` that the inverse chart maps into `Ω`, the left side
+`∑ j, a j (∂_{w j} G) + b₀ G` of the chart system, for `w = Complex.basisOneI.smulTower b`,
+`a = weakDbarChartCoeff b p b' ψ` and `b₀ = weakDbarChartZeroCoeff b p b' ψ`, is continuous on
+`S'`. -/
+theorem continuousOn_sum_weakDbarChartCoeff_add {Ω : Set M} {ψ : M → ℝ} (hΩ : IsOpen Ω)
+    (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {G : E → ι → ℂ}
+    (hG : ContDiffOn ℝ 1 G
+      ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)) :
+    ContinuousOn (fun y ↦ ∑ j, weakDbarChartCoeff b p b' ψ j y
+        (fderiv ℝ G y (Complex.basisOneI.smulTower b j)) + weakDbarChartZeroCoeff b p b' ψ y (G y))
+      ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :=
+  (continuousOn_finsetSum _ fun j _ ↦
+    (contDiffOn_weakDbarChartCoeff b p b' hψ j).continuousOn.clm_apply
+      ((hG.continuousOn_fderiv_of_isOpen (isOpen_extChartAt_target_inter_preimage hΩ p)
+        le_rfl).clm_apply continuousOn_const)).add
+    ((continuousOn_weakDbarChartZeroCoeff b p b' hΩ hψ).clm_apply hG.continuousOn)
+
+/-- The second component of the zeroth-order coefficient `weakDbarChartZeroCoeff b p b' ψ z`
+vanishes: the second components of the first-order coefficients `weakDbarChartCoeff b p b' ψ j`
+do not depend on the point, so the second components of their derivatives vanish. -/
+@[simp]
+theorem snd_weakDbarChartZeroCoeff_apply (ψ : M → ℝ) (z : E) (g : ι → ℂ) :
+    (weakDbarChartZeroCoeff b p b' ψ z g).2 = 0 := by
+  let S := ContinuousLinearMap.compL ℝ (ι → ℂ) (ℂ × (ι → ι → ℂ)) (ι → ι → ℂ)
+    (ContinuousLinearMap.snd ℝ ℂ (ι → ι → ℂ))
+  have hS (j : Fin 2 × ι) (v : E) : S (fderiv ℝ (weakDbarChartCoeff b p b' ψ j) z v) = 0 := by
+    by_cases hd : DifferentiableAt ℝ (weakDbarChartCoeff b p b' ψ j) z
+    · have hc : S ∘ weakDbarChartCoeff b p b' ψ j =
+          fun _ ↦ S (weakDbarChartCoeff b p b' ψ j z) := by
+        ext y g i l
+        simp [S]
+      have := (S.hasFDerivAt.comp z hd.hasFDerivAt).fderiv
+      rw [hc, fderiv_const_apply] at this
+      rw [← ContinuousLinearMap.comp_apply, ← this, zero_apply]
+    · simp [fderiv_zero_of_not_differentiableAt hd]
+  simp only [weakDbarChartZeroCoeff_def, FunLike.coe_sum, Finset.sum_apply, Prod.snd_sum]
+  exact Finset.sum_eq_zero fun j _ ↦ congrArg (· g) (hS j _)
+
+/-- **`∂̄` of a smooth `1`-form in the coordinate frame.** Let `f` be a smooth `1`-form on the
+complex manifold `M`, `G = coordFrameReading b p f` its readings on the coordinate vectors `b k`
+in the chart `φ = extChartAt 𝓘(ℝ, E) p`, and `w = Complex.basisOneI.smulTower b` the real
+directions. At every point `z` of the chart target, the second component of the chart system
+applied to `G`, `∑ j, a j z (∂_{w j} G z) + b₀ z (G z)` with `a = weakDbarChartCoeff b p b' ψ` and
+`b₀ = weakDbarChartZeroCoeff b p b' ψ`, is the matrix `coordFrameReading₂ b p (∂̄ f) z` of
+readings of `∂̄ f` on pairs of coordinate vectors, for every weight `ψ`. -/
+theorem snd_sum_weakDbarChartCoeff_add_eq_coordFrameReading₂_delBar
+    (ψ : M → ℝ) (f : SmoothForm 𝓘(ℝ, E) M ℂ 1) {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) :
+    (∑ j, weakDbarChartCoeff b p b' ψ j z
+          (fderiv ℝ (coordFrameReading b p f.val) z (Complex.basisOneI.smulTower b j)) +
+        weakDbarChartZeroCoeff b p b' ψ z (coordFrameReading b p f.val z)).2 =
+      coordFrameReading₂ b p
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).delBar f).val z := by
+  set G := coordFrameReading b p f.val
+  -- The reading of `f` on a constant vector `b k` is the entry `k` of `G`.
+  have hGk (k : ι) : (fun y ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
+      (range 𝓘(ℝ, E)) f.val (F := ℂ) (k := 1) y ![b k]) = fun y ↦ G y k :=
+    funext fun y ↦ (coordFrameReading_apply b p f.val y k).symm
+  have hG : DifferentiableAt ℝ G z :=
+    ((contDiffOn_coordFrameReading b p f).contDiffAt
+      ((isOpen_extChartAt_target p).mem_nhds hz)).differentiableAt (by simp)
+  ext i l
+  rw [Prod.snd_add, snd_weakDbarChartZeroCoeff_apply, add_zero, coordFrameReading₂_apply,
+    SmoothForm.mpullbackWithin_extChartAt_symm_delBar_apply_pair f p hz, hGk, hGk,
+    snd_sum_weakDbarChartCoeff_apply]
+  simp [conjWirtingerDeriv_apply, fderiv_apply hG, Module.Basis.smulTower_apply]
+
 variable [MeasurableSpace E] [BorelSpace E] {Ω : Set M} {ψ₁ ψ₂ ψ₃ : M → ℝ}
+
+/-- **Integration by parts in the chart system.** Let `Ω` be open, `ψ` a weight smooth on `Ω`,
+and `G : E → ι → ℂ` a `C¹` map on the part `S'` of the target of the chart `φ` at `p` that
+`φ.symm` maps into `Ω`. Write `w = Complex.basisOneI.smulTower b`,
+`a = weakDbarChartCoeff b p b' ψ` and `b₀ = weakDbarChartZeroCoeff b p b' ψ`. Then for every
+`C¹` real `g` with compact support in `S'`, for the Haar measure of `b'`,
+`-∫ ∑ j, ∂_{w j} g • a j G = ∫ g • (∑ j, a j (∂_{w j} G) + b₀ G)`. -/
+theorem neg_integral_sum_fderiv_smul_weakDbarChartCoeff_eq_integral_smul {ψ : M → ℝ}
+    (hΩ : IsOpen Ω) (hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ Ω) {G : E → ι → ℂ}
+    (hG : ContDiffOn ℝ 1 G
+      ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)) {g : E → ℝ}
+    (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g)
+    (hgS : tsupport g ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :
+    -∫ y, ∑ j, fderiv ℝ g y (Complex.basisOneI.smulTower b j) •
+        weakDbarChartCoeff b p b' ψ j y (G y) ∂b'.addHaar =
+      ∫ y, g y • (∑ j, weakDbarChartCoeff b p b' ψ j y
+          (fderiv ℝ G y (Complex.basisOneI.smulTower b j)) +
+        weakDbarChartZeroCoeff b p b' ψ y (G y)) ∂b'.addHaar := by
+  set S' := (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω
+  set w := Complex.basisOneI.smulTower b with hwdef
+  have hS'o : IsOpen S' := isOpen_extChartAt_target_inter_preimage hΩ p
+  have hS'm : MeasurableSet S' := hS'o.measurableSet
+  have ha (j : Fin 2 × ι) := contDiffOn_weakDbarChartCoeff b p b' hψ j
+  have hk (j : Fin 2 × ι) : ContDiffOn ℝ 1 (fun y ↦ weakDbarChartCoeff b p b' ψ j y (G y)) S' :=
+    ((ha j).of_le (by simp)).clm_apply hG
+  have hk' (j : Fin 2 × ι) : ContinuousOn
+      (fun y ↦ fderiv ℝ (fun y ↦ weakDbarChartCoeff b p b' ψ j y (G y)) y (w j)) S' :=
+    ((hk j).continuousOn_fderiv_of_isOpen hS'o le_rfl).clm_apply continuousOn_const
+  -- On `S'`, the derivative of `a j y (G y)` along `w j` is `a j (∂_{w j} G) + (∂_{w j} a j) G`.
+  have hderiv (j : Fin 2 × ι) {y : E} (hy : y ∈ S') :
+      fderiv ℝ (fun y ↦ weakDbarChartCoeff b p b' ψ j y (G y)) y (w j) =
+        weakDbarChartCoeff b p b' ψ j y (fderiv ℝ G y (w j)) +
+          fderiv ℝ (weakDbarChartCoeff b p b' ψ j) y (w j) (G y) := by
+    have hn : S' ∈ 𝓝 y := hS'o.mem_nhds hy
+    rw [fderiv_clm_apply (((ha j).contDiffAt hn).differentiableAt (by simp))
+      ((hG.contDiffAt hn).differentiableAt one_ne_zero)]
+    simp only [add_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.flip_apply]
+  have hint (j : Fin 2 × ι) : Integrable (fun y ↦ fderiv ℝ g y (w j) •
+      weakDbarChartCoeff b p b' ψ j y (G y)) b'.addHaar :=
+    ((hk j).continuousOn.locallyIntegrableOn hS'm).integrable_smul_left_of_hasCompactSupport
+      ((hg.continuous_fderiv one_ne_zero).clm_apply continuous_const).continuousOn
+      (hgc.fderiv_apply (𝕜 := ℝ) _) ((tsupport_fderiv_apply_subset ℝ _).trans hgS)
+  have hint' (j : Fin 2 × ι) : Integrable (fun y ↦ g y •
+      fderiv ℝ (fun y ↦ weakDbarChartCoeff b p b' ψ j y (G y)) y (w j)) b'.addHaar :=
+    ((hk' j).locallyIntegrableOn hS'm).integrable_smul_left_of_hasCompactSupport
+      hg.continuous.continuousOn hgc hgS
+  -- Integration by parts in each direction `w j`.
+  rw [integral_finsetSum _ fun j _ ↦ hint j, ← Finset.sum_neg_distrib,
+    Finset.sum_congr rfl fun j _ ↦ neg_eq_iff_eq_neg.2
+      ((hasWeakFDerivOn_iff.1 ((hk j).hasWeakFDerivOn_fderiv
+        (μ := b'.addHaar) (Ω := ⟨S', hS'o⟩)) (w j)).integral_fderiv_smul_eq_neg_integral_smul
+          hg hgc hgS),
+    ← integral_finsetSum _ fun j _ ↦ hint' j]
+  refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+  by_cases hy : y ∈ S'
+  · simp only [hderiv _ hy, weakDbarChartZeroCoeff_def, FunLike.coe_sum, Finset.sum_apply,
+      Finset.sum_add_distrib, Finset.smul_sum, smul_add, ← hwdef]
+  · simp [image_eq_zero_of_notMem_tsupport fun h ↦ hy (hgS h)]
 
 /-- The second component of the chart system: if `∂̄f = h` weakly on `Ω`, then for every smooth
 real `ψ` with compact support in the chart image of `Ω`, every pair `(i, l)` and the Haar measure
@@ -258,12 +408,14 @@ theorem HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq
   convert congrArg Neg.neg h2 using 2
   · refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
     have hd := hψ.differentiable (by simp) z
+    have hs := snd_sum_weakDbarChartCoeff_apply b p b' ψ₂ z
+      (fun j ↦ fderiv ℝ ψ z (Complex.basisOneI.smulTower b j) • coordFrameReading b p f z) i l
+    simp only [Prod.snd_sum, Finset.sum_apply, map_smul, Prod.smul_snd, Pi.smul_apply] at hs
+    beta_reduce
+    rw [hs]
     simp only [conjWirtingerDeriv_ofReal_comp_apply_eq_lineDeriv hd, hd.lineDeriv_eq_fderiv,
-      weakDbarChartCoeff_apply, Module.Basis.smulTower_apply, coe_basisOneI,
-      Fintype.sum_prod_type, Fin.sum_univ_two, coordFrameReading_apply]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, mul_sub, smul_sub,
-      mul_ite, mul_zero, smul_ite, smul_zero, Finset.sum_sub_distrib,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, Complex.real_smul]
+      Module.Basis.smulTower_apply, coe_basisOneI, coordFrameReading_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, one_smul, Complex.real_smul]
     ring
   · congr 1
     refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
