@@ -219,8 +219,7 @@ theorem collarForm_apply (x : M) :
         Λ).val x := by
   rw [collarForm_def]
   refine (congrFun (SmoothForm.coe_funSMulₗ _ _) x).trans ?_
-  rw [ContMDiffMap.expMul_apply, ContMDiffMap.coe_sub, ContMDiffMap.coe_one, Pi.sub_apply,
-    Pi.one_apply, ContMDiffMap.comp_apply, IsSmoothFamily.sliceAlong_val]
+  simp [IsSmoothFamily.sliceAlong_val]
 
 /-- Where `χ (f x) = 1`, the value of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of
 the slice `λ t`. -/
