@@ -160,7 +160,7 @@ theorem tendsto_adjoint_weakDbar_of_ae_eq_smul (hΩ : IsOpen Ω) (hψ₁ : Conti
     refine (norm_sub_le_norm_sub_add_norm_sub _ (η (u n) x * G x) _).trans ?_
     rw [← sub_one_mul, norm_mul, add_comm]
     refine add_le_add (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans ?_) (norm_nonneg _))
-      (hx.le.trans (mul_le_mul_of_nonneg_right (hda (u n) hxΩ) (norm_nonneg _)))
+      (hx.trans (mul_le_mul_of_nonneg_right (hda (u n) hxΩ) (norm_nonneg _)))
     rw [norm_one]
     gcongr
     exact (hB (u n) x hxΩ).trans (le_abs_self B)
