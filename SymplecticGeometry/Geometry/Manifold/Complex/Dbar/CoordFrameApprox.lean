@@ -138,7 +138,8 @@ theorem exists_tendsto_eLpNorm_sum_weakDbarChartCoeff_add_sub (hΩ : IsOpen Ω)
   -- On the chart image of `Ω`, the readings agree almost everywhere with their cut-off to `K`.
   have hGK : ∀ᵐ z ∂b'.addHaar, z ∈ S' → G z = K.indicator G z :=
     (ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ p).measurableSet).1
-      (ComplexL2Form.coordFrameReading_ae_eq_indicator b p b'.addHaar hΩ hψ₂.continuousOn
+      (ComplexL2Form.coordFrameReading_ae_eq_indicator b p b'.addHaar hΩ
+        (hψ₂.continuousOn.aemeasurable hΩ.measurableSet)
         (fun z hz ↦ (hKS hz).1) hF0)
   -- The weak identity of the system for the readings cut off to `K`, from that for `G`.
   have hweak (ψ : E → ℝ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hψc : HasCompactSupport ψ)
@@ -271,7 +272,8 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero_off_extChartAt_symm_image (hΩ :
       K.indicator (RoughForm.coordFrameReading b p (fun x ↦
         (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm (F.val x))) :=
     ae_restrict_of_ae_restrict_of_subset hDS
-      (ComplexL2Form.coordFrameReading_ae_eq_indicator b p b'.addHaar hΩ hψ₂.continuousOn
+      (ComplexL2Form.coordFrameReading_ae_eq_indicator b p b'.addHaar hΩ
+        (hψ₂.continuousOn.aemeasurable hΩ.measurableSet)
         (fun z hz ↦ (hDS (hKD hz)).1) hF0)
   -- The right side of the chart system for `Fₙ` is the left side on `gₙ`, almost everywhere on `D`.
   have hrhs (n : ℕ) := (ae_restrict_iff' hDm).2
