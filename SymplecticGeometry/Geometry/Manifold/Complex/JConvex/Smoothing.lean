@@ -45,11 +45,11 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax` and
   `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_lt`: the
   function equal to `smoothedMax δ φ S` on an open set `D'` and to `S` off it is strictly
-  plurisubharmonic where `S` is, if `φ` is so on `D'`, and at the points of `D'` where `φ` is so
-  and exceeds `S` by more than `δ`.
+  plurisubharmonic at a point where `S` is and, if the point lies in `D'`, `φ` is too, and at
+  the points of `D'` where `φ` is so and exceeds `S` by more than `δ`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le`: if
-  moreover `S` is strictly plurisubharmonic on `{S ≤ c}`, that glued function is so on its own
-  sublevel set `{· ≤ c}`.
+  moreover `S` is strictly plurisubharmonic on `{S ≤ c}`, that glued function is so at each point
+  of its own sublevel set `{· ≤ c}` at which, if the point lies in `D'`, `φ` is so.
 
 ## References
 
@@ -203,21 +203,22 @@ This section says where it is strictly plurisubharmonic. -/
 variable {n : ℕ∞} {φ S : M → ℝ} {D D' : Set M} {δ : ℝ} [∀ y, Decidable (y ∈ D')]
 
 /-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D` and `S` be `C^n`, let `D'` be open with
-closure in `D`, let `φ` be strictly plurisubharmonic on `D'`, and suppose that `φ + δ < S` on
-the frontier of `D'`, with `δ > 0`. Then the function equal to `smoothedMax δ φ S` on `D'`
-and to `S` off `D'` is strictly plurisubharmonic at every point at which `S` is. -/
+closure in `D`, and suppose that `φ + δ < S` on the frontier of `D'`, with `δ > 0`. Let `x` be
+a point at which `S` is strictly plurisubharmonic, and at which `φ` is too if `x ∈ D'`. Then the
+function equal to `smoothedMax δ φ S` on `D'` and to `S` off `D'` is strictly plurisubharmonic
+at `x`. -/
 theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax (hn : 2 ≤ n) (hδ : 0 < δ)
     (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D)
     (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) n φ D)
-    (hφD : ∀ x ∈ D', IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n S) (hfr : ∀ x ∈ frontier D', φ x + δ < S x) {x : M}
+    (hφD : x ∈ D' → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hSx : IsManifoldStrictlyPlurisubharmonicAt E S x) :
     IsManifoldStrictlyPlurisubharmonicAt E
       (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) x := by
   have hn' : (2 : WithTop ℕ∞) ≤ n := WithTop.coe_le_coe.2 hn
   by_cases hx : x ∈ D'
   · have hxD := hDD' (subset_closure hx)
-    exact ((hφD x hx).smoothedMax hδ.le hSx
+    exact ((hφD hx).smoothedMax hδ.le hSx
       ((hφ.contMDiffAt (hD.mem_nhds hxD)).of_le hn') ((hS x).of_le hn')).congr_of_eventuallyEq
       ((piecewise_eqOn _ _ _).eventuallyEq_of_mem (hD'.mem_nhds hx))
   · exact hSx.congr_of_eventuallyEq (piecewise_smoothedMax_eventuallyEq_right hδ
@@ -225,20 +226,20 @@ theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax (hn : 2 ≤ n
       (fun y _ ↦ (hS y).continuousAt) hfr hx)
 
 /-- Let `φ` be `C^n` (`n ≥ 2`) on an open set `D` and `S` be `C^n`, let `D'` be open with
-closure in `D`, let `φ` be strictly plurisubharmonic on `D'`, and suppose that `φ + δ < S` on
-the frontier of `D'`, with `δ > 0`. If `S` is strictly plurisubharmonic at every point where
-`S ≤ c`, then the function equal to `smoothedMax δ φ S` on `D'` and to `S` off `D'` is strictly
-plurisubharmonic at every point where it is at most `c`. -/
+closure in `D`, and suppose that `φ + δ < S` on the frontier of `D'`, with `δ > 0`. Let `S` be
+strictly plurisubharmonic at every point where `S ≤ c`. Then the function equal to
+`smoothedMax δ φ S` on `D'` and to `S` off `D'` is strictly plurisubharmonic at every point `x`
+where it is at most `c` and at which `φ` is strictly plurisubharmonic if `x ∈ D'`. -/
 theorem isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax_of_le (hn : 2 ≤ n)
     (hδ : 0 < δ) (hD : IsOpen D) (hD' : IsOpen D') (hDD' : closure D' ⊆ D)
     (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) n φ D)
-    (hφD : ∀ x ∈ D', IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hS : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n S) (hfr : ∀ x ∈ frontier D', φ x + δ < S x) {c : ℝ}
     (hSc : ∀ x, S x ≤ c → IsManifoldStrictlyPlurisubharmonicAt E S x) {x : M}
+    (hφD : x ∈ D' → IsManifoldStrictlyPlurisubharmonicAt E φ x)
     (hx : D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S x ≤ c) :
     IsManifoldStrictlyPlurisubharmonicAt E
       (D'.piecewise (fun y ↦ smoothedMax δ (φ y) (S y)) S) x :=
-  isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax hn hδ hD hD' hDD' hφ hφD hS hfr
+  isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax hn hδ hD hD' hDD' hφ hS hfr hφD
     (hSc x ((le_piecewise_smoothedMax_right hδ x).trans hx))
 
 /-- Let `D'` be open and `δ > 0`, and let `x ∈ D'` be a point at which `φ` and `S` are
