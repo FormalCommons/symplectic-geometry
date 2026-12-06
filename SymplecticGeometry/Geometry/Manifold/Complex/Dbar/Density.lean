@@ -5,9 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrameApprox
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.Approx
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainCutoff
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
+import SymplecticGeometry.LinearAlgebra.LinearPMap
+import SymplecticGeometry.Topology.Algebra.Support
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
 /-!
@@ -26,7 +29,7 @@ to the domains of `T†` and `S`.
 
 The proof glues the one-chart statement
 `SymplecticGeometry.exists_smoothForm_tendsto_of_ae_eq_zero_off_extChartAt_symm_image` of
-`Dbar/CoordFrameApprox.lean`. Tau Ceti's `IsCompact.exists_finset_contMDiff_sum_eq_one` gives
+`Dbar/CoordFrame/Approx.lean`. Tau Ceti's `IsCompact.exists_finset_contMDiff_sum_eq_one` gives
 finitely many points `pᵢ ∈ K` and smooth functions `ρᵢ ≥ 0`, each with compact support in the
 chart piece `unitaryCoframeDomain E pᵢ ∩ Ω`, with `∑ ᵢ ρᵢ ≤ 1` everywhere and `∑ ᵢ ρᵢ = 1` on
 `K`. The classes `vᵢ` of `ρᵢ F` lie in both domains by the cut-off lemmas
@@ -166,45 +169,23 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero_off_isCompact (hΩ : IsOpen Ω)
       rw [show (∑ i : s, (Complex.ofReal ∘ ⇑(ρ i)) x) = 1 by
         simp only [Function.comp_apply]; exact_mod_cast h1, one_smul]
     · rw [h₃ hxK, smul_zero]
-  -- `T†` and `S` of a finite sum.
-  have hTsum {x : s → _} (hx : ∀ i, x i ∈ (LinearPMap.adjoint (𝕜 := ℂ)
-      (weakDbar E Ω ψ₁ ψ₂)).domain) :
-      LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂)
-          ⟨∑ i, x i, Submodule.sum_mem _ fun i _ ↦ hx i⟩ =
-        ∑ i, LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨x i, hx i⟩ := by
-    simp_rw [← LinearPMap.toFun_eq_coe]
-    rw [← map_sum]
-    exact congrArg _ (Subtype.ext (by simp))
-  have hSsum {x : s → _} (hx : ∀ i, x i ∈ (weakDbarOne E Ω ψ₂ ψ₃).domain) :
-      weakDbarOne E Ω ψ₂ ψ₃ ⟨∑ i, x i, Submodule.sum_mem _ fun i _ ↦ hx i⟩ =
-        ∑ i, weakDbarOne E Ω ψ₂ ψ₃ ⟨x i, hx i⟩ := by
-    simp_rw [← LinearPMap.toFun_eq_coe]
-    rw [← map_sum]
-    exact congrArg _ (Subtype.ext (by simp))
   have hFT' : LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨F, hFT⟩ =
       ∑ i, LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω ψ₁ ψ₂) ⟨v i, hvT i⟩ := by
-    rw [← hTsum hvT]
+    rw [← LinearPMap.map_sum _ _ hvT]
     exact congrArg _ (Subtype.ext hsum.symm)
   have hFS' : weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hFS⟩ = ∑ i, weakDbarOne E Ω ψ₂ ψ₃ ⟨v i, hvS i⟩ := by
-    rw [← hSsum hvS]
+    rw [← LinearPMap.map_sum _ _ hvS]
     exact congrArg _ (Subtype.ext hsum.symm)
   -- The sums of the approximations.
   have hval (n : ℕ) : (∑ i, g i n).val = ∑ i, (g i n).val := Submodule.coe_sum _ _ _
-  have hts (n : ℕ) : tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) (∑ i, g i n).val ⊆
-      ⋃ i ∈ Finset.univ, tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) (g i n).val := by
-    rw [hval, Finset.sum_fn]
-    refine closure_minimal ((Finset.support_sum _ _).trans ?_)
-      (isClosed_biUnion_finset fun i _ ↦ isClosed_tsupport _)
-    exact iUnion₂_mono fun i _ ↦ subset_tsupport _
   refine ⟨fun n ↦ ∑ i, g i n, fun n ↦ ∑ i, G i n,
     fun n ↦ Submodule.sum_mem _ fun i _ ↦ hGT i n, fun n ↦ Submodule.sum_mem _ fun i _ ↦ hGS i n,
-    fun n ↦ Finset.sum_induction _
-      (fun φ : SmoothForm 𝓘(ℝ, E) M ℂ 1 ↦
-        φ.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1)
-      (fun _ _ ha hb ↦ ha.add hb) (SmoothForm.isOfType_zero_iff.2 rfl) fun i _ ↦ hgJ i n,
-    fun n ↦ (Finset.isCompact_biUnion _ fun i _ ↦ hgc i n).of_isClosed_subset
-      (isClosed_tsupport _) (hts n),
-    fun n ↦ (hts n).trans (iUnion₂_subset fun i _ ↦ (hgs i n).trans inter_subset_right),
+    fun n ↦ SmoothForm.IsOfType.sum rfl fun i _ ↦ hgJ i n,
+    fun n ↦ by rw [hval]; exact HasCompactSupport.finset_sum fun i _ ↦ hgc i n,
+    fun n ↦ by
+      rw [hval]
+      exact (tsupport_finset_sum_subset _ _).trans
+        (iUnion₂_subset fun i _ ↦ (hgs i n).trans inter_subset_right),
     fun n ↦ ?_, ?_, ?_, ?_⟩
   · filter_upwards [TauCeti.LpSection.coeFn_sum Finset.univ fun i ↦ (G i n).val,
       ae_all_iff.2 fun i ↦ hGg i n] with x h₁ h₂
@@ -212,9 +193,9 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero_off_isCompact (hΩ : IsOpen Ω)
       Finset.sum_apply]
   · rw [← hsum]
     exact tendsto_finsetSum _ fun i _ ↦ hG i
-  · simp_rw [hTsum fun i ↦ hGT i _, hFT']
+  · simp_rw [LinearPMap.map_sum _ _ fun i ↦ hGT i _, hFT']
     exact tendsto_finsetSum _ fun i _ ↦ hGT' i
-  · simp_rw [hSsum fun i ↦ hGS i _, hFS']
+  · simp_rw [LinearPMap.map_sum _ _ fun i ↦ hGS i _, hFS']
     exact tendsto_finsetSum _ fun i _ ↦ hGS' i
 
 end SymplecticGeometry
