@@ -72,11 +72,11 @@ variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The common step of `adjoint_weakDbar_ae_eq_zero_of_ae_eq_zero` and
 `weakDbarOne_ae_eq_zero_of_ae_eq_zero`. Let `U` be open and `F` a `(0,1)`-form of weight `ψ₂`
-vanishing almost everywhere on `U`. If a property `p` holds almost everywhere, for the weight
-`ψ`, where some cut-off `η` equals `1`, for every smooth real `η` with `0 ≤ η ≤ 1` whose support
-is a compact subset of `U ∩ Ω`, then `p` holds almost everywhere on `U`. The cut-off `η` comes
-with the facts that the class `0` represents `η F`, and that `F` vanishes on `U` for the weight
-`ψ`. -/
+vanishing almost everywhere on `U`. Suppose that, for every real-valued `η : M → ℂ` smooth on
+`Ω`, with `|η| ≤ 1` on `Ω` and with support a compact subset of `U ∩ Ω`, a property `p` holds
+almost everywhere, for the weight `ψ`, where `η = 1`; in proving this one may use that the class
+`0` represents `η F` and that `F` vanishes almost everywhere on `U` for the weight `ψ`. Then
+`p` holds almost everywhere on `U` for the weight `ψ`. -/
 private theorem ae_imp_of_forall_cutoff (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω) {ψ : M → ℝ}
     (hψ : ContinuousOn ψ Ω) {U : Set M} (hU : IsOpen U)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
