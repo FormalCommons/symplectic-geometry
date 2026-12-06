@@ -61,7 +61,10 @@ For `Lᵖ` norms, with `μ` any additive Haar measure on the model:
   particular readings of almost everywhere strongly measurable functions are measurable on `K`.
   For second countable `M`,
   `SymplecticGeometry.ae_comp_extChartAt_symm_of_ae_weightedRestrict` reads such a property at
-  almost every point of the whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, without `K`.
+  almost every point of the whole chart image `φ.target ∩ φ.symm ⁻¹' Ω`, without `K`. Hence
+  `SymplecticGeometry.ae_restrict_comp_extChartAt_symm_of_ae_notMem_image`: for `K` in the chart
+  target, a property that holds almost everywhere off `φ.symm '' K` holds at `φ.symm z` for
+  almost every `z` of the chart image of `Ω` off `K`, as `φ.symm` is injective on the target.
 * `SymplecticGeometry.exists_eLpNorm_comp_extChartAt_symm_le_mul_eLpNorm_weightedRestrict`,
   `SymplecticGeometry.exists_eLpNorm_weightedRestrict_le_mul_eLpNorm_comp_extChartAt_symm`: the
   `Lᵖ` norm on `K` of `f ∘ φ.symm` and the weighted `Lᵖ` norm of `f` agree up to constants, the
@@ -495,6 +498,22 @@ theorem ae_comp_extChartAt_symm_of_ae_weightedRestrict
   (ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1
     ((ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm μ hΩ).1
       ((ae_weightedRestrict_iff hψ).1 hP) x)
+
+/-- Let `K` be a subset of the target of the preferred chart `φ` at `x`. A property that holds
+almost everywhere off `φ.symm '' K` for the weighted measure on an open set `Ω` holds at
+`φ.symm z` for almost every `z` of the chart image of `Ω` off `K`, for any additive Haar measure
+`μ` on the model. -/
+theorem ae_restrict_comp_extChartAt_symm_of_ae_notMem_image {K : Set E} (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) (x : M) (μ : Measure E)
+    [μ.IsAddHaarMeasure] (hKt : K ⊆ (extChartAt I x).target) {P : M → Prop}
+    (hP : ∀ᵐ y ∂(riemannianVolume I M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt I x).symm '' K → P y) :
+    ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
+      z ∉ K → P ((extChartAt I x).symm z) := by
+  rw [ae_restrict_iff' (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet]
+  filter_upwards [ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ hP] with z hz hzS hzK
+  refine hz hzS fun ⟨k, hk, hkz⟩ ↦ hzK ?_
+  rwa [← (extChartAt I x).symm.injOn (by simpa using hKt hk) (by simpa using hzS.1) hkz]
 
 end ChartAE
 
