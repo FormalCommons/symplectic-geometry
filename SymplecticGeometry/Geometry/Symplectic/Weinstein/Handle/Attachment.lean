@@ -70,9 +70,10 @@ The move itself changes time along each orbit through `g ⁻¹' {0}` by a functi
 and it vanishes on `{f ≤ a}` when `δ` is the margin of `exists_pos_forall_lt_flow_apply`. It
 vanishes on the stable sets in `K` too: they are invariant under `Φ` and lie in `{g < 0}`, so no
 orbit through them meets `g ⁻¹' {0}`.
-In the terms of `Geometry/Manifold/Flow/LevelFlowOut.lean`, `τ` is the weighted flow-out
-`Flow.levelFlowOut Φ g univ T μ` of `T` from the level `g ⁻¹' {0}`, and its support, smoothness
-and derivative along `X` come from the lemmas there.
+In the terms of `SymplecticGeometry.Dynamics.Flow.LevelFlowOut`, `τ` is the weighted flow-out
+`Flow.levelFlowOut Φ g univ T μ` of `T` from the level `g ⁻¹' {0}`, and its support comes from the
+lemmas there; its smoothness and its derivative along `X` come from those of
+`SymplecticGeometry.Geometry.Manifold.Flow.LevelFlowOut`.
 When `μ` has compact support, so does `τ`: its support lies in the compact set of points `Φ s y`
 with `s` in `tsupport μ` and `y` on `g ⁻¹' {0}`, which is inside the open set of orbits crossing
 `g ⁻¹' {0}`. There `τ` is built from the smooth crossing times and crossing point of fact (4), and

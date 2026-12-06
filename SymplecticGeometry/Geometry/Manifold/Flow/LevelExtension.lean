@@ -28,8 +28,9 @@ of `O` meets the level at most once; on the open, invariant set `W` of points of
 meets it, let `s = Flow.levelCrossingTime Φ G 0` be the crossing time and `π y = Φ (s y) y` the
 point reached. Take a smooth bump `β` on `ℝ` with `β = 1` near `0` and support in `(-1, 1)`, a
 constant `c > 0`, and put `g = (f ∘ π) · β (-s / c)` on `W` and `g = 0` off `W`: this is the
-weighted flow-out `Flow.levelFlowOut Φ G O f (β (· / c))` of `LevelFlowOut.lean`. Its support lies
-in the compact flow-out `⋃_{|t| ≤ c} Φ t '' (tsupport f ∩ G ⁻¹' {0})`, which is inside `W`, where
+weighted flow-out `Flow.levelFlowOut Φ G O f (β (· / c))` of
+`SymplecticGeometry.Dynamics.Flow.LevelFlowOut`. Its support lies in the compact flow-out
+`⋃_{|t| ≤ c} Φ t '' (tsupport f ∩ G ⁻¹' {0})`, which is inside `W`, where
 `s` and `π` are smooth, so `g` is smooth on `M` (`TauCeti.contMDiff_levelFlowOut`). Along an orbit
 `π` is constant and `s` decreases at unit speed, so the derivative of `g` along `v` is
 `(f ∘ π) · β' (-s / c) / c` (`TauCeti.mvfderiv_levelFlowOut`), which is small once `c` is large.
