@@ -143,6 +143,7 @@ private theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_c
   set D := φ.target ∩ φ.symm ⁻¹' Ω
   obtain ⟨θ, hθ, hpair⟩ :=
     exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum hΩ hψ x hf hfΩ
+  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin] at hpair
   -- The `∂̄` of the test functions, evaluated on the basis vectors.
   set dθ : Fin (Module.finrank ℝ E) → E → ℂ := fun j z ↦ conjWirtingerDeriv (θ j) z (b j)
   have hθ1 (j) : ContDiff ℝ 1 (θ j) := (hθ j).1.of_le (by norm_cast)

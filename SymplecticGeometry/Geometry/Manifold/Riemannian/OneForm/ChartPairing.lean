@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.ComplexAlternatingForm
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.Sharp
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -120,8 +121,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
               (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) x).symm z)) 1
               (w ((extChartAt 𝓘(ℝ, E) x).symm z)) (f.val ((extChartAt 𝓘(ℝ, E) x).symm z))) *
               Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) x).symm z))) =
-          ∑ j, mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) w z
-            ![Module.finBasis ℝ E j] * θ j z := by
+          ∑ j, RoughForm.coordFrameReading (Module.finBasis ℝ E) x w z j * θ j z := by
   set φ := extChartAt 𝓘(ℝ, E) x
   set b := Module.finBasis ℝ E
   set D := φ.target ∩ φ.symm ⁻¹' Ω
@@ -217,8 +217,8 @@ theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum {Ω :
       (∀ j, ContDiff ℝ ∞ (θ j) ∧ HasCompactSupport (θ j) ∧
         tsupport (θ j) ⊆ (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω) ∧
       ∀ w : RoughForm 𝓘(ℝ, E) M ℂ 1,
-        (∀ j, LocallyIntegrableOn (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
-            (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) w z ![Module.finBasis ℝ E j])
+        (∀ j, LocallyIntegrableOn (fun z ↦
+            RoughForm.coordFrameReading (Module.finBasis ℝ E) x w z j)
           ((extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω)
           (Module.finBasis ℝ E).addHaar) →
         IntegrableOn (fun y ↦ conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1
@@ -226,8 +226,8 @@ theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum {Ω :
         ∫ y in Ω, conj (complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) y) 1 (w y) (f.val y)) *
             Real.exp (-ψ y) ∂riemannianVolume 𝓘(ℝ, E) M =
           ∑ j, ∫ z in (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' Ω,
-            mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (range 𝓘(ℝ, E)) w z
-              ![Module.finBasis ℝ E j] * θ j z ∂(Module.finBasis ℝ E).addHaar := by
+            RoughForm.coordFrameReading (Module.finBasis ℝ E) x w z j * θ j z
+              ∂(Module.finBasis ℝ E).addHaar := by
   obtain ⟨θ, hθ, hpt⟩ := exists_chart_testFunctions hΩ hψ x hf hfΩ
   refine ⟨θ, hθ, fun w hw ↦ ?_⟩
   set φ := extChartAt 𝓘(ℝ, E) x
@@ -242,8 +242,8 @@ theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_sum {Ω :
     simp only [g, show f.val y = (0 : TangentSpace 𝓘(ℝ, E) y [⋀^Fin 1]→L[ℝ] ℂ) from
       image_eq_zero_of_notMem_tsupport hy', map_zero]
     simp
-  have hint (j) : IntegrableOn (fun z ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E))
-      w z ![b j] * θ j z) D b.addHaar := by
+  have hint (j) : IntegrableOn (fun z ↦ RoughForm.coordFrameReading b x w z j * θ j z)
+      D b.addHaar := by
     simpa only [smul_eq_mul] using ((hw j).integrable_smul_right_of_hasCompactSupport
       (hθ j).1.continuous.continuousOn (hθ j).2.1 (hθ j).2.2).integrableOn
   refine ⟨?_, ?_⟩
