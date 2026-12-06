@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCoordFrame
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.CoordFrame.Adjoint
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -32,7 +32,7 @@ real test function `ψ` the conjugate Wirtinger derivative in the direction `b m
 `∂̄_{b m} ψ = ½ ∑ s, c s ∂_{w (s, m)} ψ`. The coefficients `a (s, m) z` are real-linear maps from
 `ι → ℂ` to `ℂ × (ι → ι → ℂ)`: their first component is `-½ conj (c s) ∑ k, A m k z Gₖ`, with the
 coefficients `A = weakDbarAdjointCoordCoeff b p b' ψ₂` of the adjoint in the coordinate frame
-(`Dbar/AdjointCoordFrame.lean`), and their second component, at `(i, l)`, is the constant
+(`Dbar/CoordFrame/Adjoint.lean`), and their second component, at `(i, l)`, is the constant
 `½ c s (δ_{m i} G_l - δ_{m l} G_i)`, the coefficient of the weak equation `HasWeakDbarOneOn` on
 the pair `(b i, b l)`. The zeroth-order coefficient `b₀ = ∑ⱼ ∂_{wⱼ} aⱼ` absorbs the derivatives of
 the coefficients that the general weak form
