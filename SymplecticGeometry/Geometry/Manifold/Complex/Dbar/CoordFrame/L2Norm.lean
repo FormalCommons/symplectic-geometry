@@ -171,7 +171,8 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading_sub (hΩ : IsOpe
     exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading (ψ := ψ) b p μ hΩ hψ hK hKD
   rw [tendsto_iff_edist_tendsto_0]
   simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
-    (indicator_coordFrameReading_sub_ae_eq b p μ hΩ hψ hKD (F _) f)]
+    (indicator_coordFrameReading_sub_ae_eq b p μ hΩ (hψ.aemeasurable hΩ.measurableSet) hKD
+      (F _) f)]
   refine ENNReal.tendsto_nhds_zero_iff_of_le_const_mul hC₂ hC₁
     (.of_forall fun n ↦ h₂ _ (sub_mem (hF n) hf) ?_) (.of_forall fun n ↦ h₁ _)
   filter_upwards [hF0 n, hf0, LpSection.coeFn_sub (F n) f] with y hy hy₀ hsub hyK
@@ -208,7 +209,8 @@ theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading₂_sub (hΩ : Is
     exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (ψ := ψ) b p μ hΩ hψ hK hKD
   rw [tendsto_iff_edist_tendsto_0]
   simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
-    (indicator_coordFrameReading₂_sub_ae_eq b p μ hΩ hψ hKD (H _) h)]
+    (indicator_coordFrameReading₂_sub_ae_eq b p μ hΩ (hψ.aemeasurable hΩ.measurableSet) hKD
+      (H _) h)]
   refine ENNReal.tendsto_nhds_zero_iff_of_le_const_mul hC₂ hC₁
     (.of_forall fun n ↦ h₂ _ (sub_mem (hH n) hh) ?_) (.of_forall fun n ↦ h₁ _)
   filter_upwards [hH0 n, hh0, LpSection.coeFn_sub (H n) h] with y hy hy₀ hsub hyK

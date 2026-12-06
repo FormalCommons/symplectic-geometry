@@ -503,7 +503,8 @@ theorem memLp_indicator_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ
 `RoughForm.coordFrameReading b x` of the difference `f - g` of two classes of square-integrable
 `1`-forms for the weighted measure, cut off to `K`, agree almost everywhere, for any additive
 Haar measure, with the difference of the readings of `f` and of `g`, cut off to `K`. -/
-theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
     (f g : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     K.indicator (RoughForm.coordFrameReading b x
@@ -512,8 +513,8 @@ theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Continuou
           fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) -
         K.indicator (RoughForm.coordFrameReading b x
           fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (g q)) := by
-  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ
-    (hψ.aemeasurable hΩ.measurableSet) x μ (LpSection.coeFn_sub f g)).mono
+  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ
+    (LpSection.coeFn_sub f g)).mono
       fun _ hP hz ↦ hP (hKD hz)] with z hz
   by_cases hzK : z ∈ K
   · rw [Pi.sub_apply, indicator_of_mem hzK, indicator_of_mem hzK, indicator_of_mem hzK,
@@ -526,7 +527,8 @@ theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Continuou
 square-integrable `2`-forms for the weighted measure, cut off to `K`, agree almost everywhere, for
 any additive Haar measure, with the difference of the readings of `h` and of `h'`, cut off to
 `K`. -/
-theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
     (h h' : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     K.indicator (RoughForm.coordFrameReading₂ b x
@@ -535,8 +537,8 @@ theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Contin
           fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) -
         K.indicator (RoughForm.coordFrameReading₂ b x
           fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h' q)) := by
-  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ
-    (hψ.aemeasurable hΩ.measurableSet) x μ (LpSection.coeFn_sub h h')).mono
+  filter_upwards [(ae_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ
+    (LpSection.coeFn_sub h h')).mono
       fun _ hP hz ↦ hP (hKD hz)] with z hz
   by_cases hzK : z ∈ K
   · rw [Pi.sub_apply, indicator_of_mem hzK, indicator_of_mem hzK, indicator_of_mem hzK,
@@ -549,7 +551,8 @@ theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Contin
 square-integrable `1`-forms for the weighted measure vanishes almost everywhere off `φ.symm '' K`,
 then its readings `RoughForm.coordFrameReading b x` vanish at almost every point of the chart
 image of `Ω` off `K`, for any additive Haar measure. -/
-theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKt : K ⊆ (extChartAt I x).target)
     {f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)}
     (hf : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
@@ -557,7 +560,7 @@ theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω) (hψ : Continuou
     ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω), z ∉ K →
       RoughForm.coordFrameReading b x
         (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) z = 0 :=
-  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ (hψ.aemeasurable hΩ.measurableSet) x
+  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ hψ x
     μ hKt hf).mono fun z hz hzK ↦ by
     ext k
     rw [Pi.zero_apply, RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hz hzK, map_zero,
@@ -567,7 +570,8 @@ theorem ae_restrict_coordFrameReading_eq_zero (hΩ : IsOpen Ω) (hψ : Continuou
 square-integrable `2`-forms for the weighted measure vanishes almost everywhere off `φ.symm '' K`,
 then its readings `RoughForm.coordFrameReading₂ b x` vanish at almost every point of the chart
 image of `Ω` off `K`, for any additive Haar measure. -/
-theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKt : K ⊆ (extChartAt I x).target)
     {h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)}
     (hh : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
@@ -575,7 +579,7 @@ theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω) (hψ : Contin
     ∀ᵐ z ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω), z ∉ K →
       RoughForm.coordFrameReading₂ b x
         (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) z = 0 :=
-  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ (hψ.aemeasurable hΩ.measurableSet) x
+  (ae_restrict_comp_extChartAt_symm_of_ae_notMem_image hΩ hψ x
     μ hKt hh).mono fun z hz hzK ↦ by
     ext i l
     rw [Pi.zero_apply, Pi.zero_apply,
@@ -586,7 +590,8 @@ theorem ae_restrict_coordFrameReading₂_eq_zero (hΩ : IsOpen Ω) (hψ : Contin
 `RoughForm.coordFrameReading b x` of a class of square-integrable `1`-forms for the weighted
 measure that vanishes almost everywhere off `φ.symm '' K` agree almost everywhere on the chart
 image of `Ω`, for any additive Haar measure, with their cut-off to `K`. -/
-theorem coordFrameReading_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem coordFrameReading_ae_eq_indicator (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKt : K ⊆ (extChartAt I x).target)
     {f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)}
     (hf : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
@@ -603,7 +608,8 @@ theorem coordFrameReading_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn 
 `RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
 measure that vanishes almost everywhere off `φ.symm '' K` agree almost everywhere on the chart
 image of `Ω`, for any additive Haar measure, with their cut-off to `K`. -/
-theorem coordFrameReading₂_ae_eq_indicator (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+theorem coordFrameReading₂_ae_eq_indicator (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω))
     (hKt : K ⊆ (extChartAt I x).target)
     {h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)}
     (hh : ∀ᵐ q ∂(riemannianVolume I M).weightedRestrict Ω ψ,
@@ -631,7 +637,8 @@ theorem memLp_restrict_coordFrameReading [Fintype ι] (hΩ : IsOpen Ω) (hψ : C
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) 2 (μ.restrict D) :=
   ((memLp_indicator_coordFrameReading b x μ hΩ hψ hK (hKD.trans hD) f).restrict D).ae_eq
     (Filter.EventuallyEq.symm (ae_restrict_of_ae_restrict_of_subset hD
-      (coordFrameReading_ae_eq_indicator b x μ hΩ hψ (fun _ hz ↦ (hD (hKD hz)).1) hf)))
+      (coordFrameReading_ae_eq_indicator b x μ hΩ (hψ.aemeasurable hΩ.measurableSet)
+        (fun _ hz ↦ (hD (hKD hz)).1) hf)))
 
 /-- Let `K` be a compact subset of the chart image of `Ω` under the preferred chart `φ` at `x`,
 and `D` a set between `K` and the chart image of `Ω`. The readings
@@ -648,7 +655,8 @@ theorem memLp_restrict_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ 
       fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) 2 (μ.restrict D) :=
   ((memLp_indicator_coordFrameReading₂ b x μ hΩ hψ hK (hKD.trans hD) h).restrict D).ae_eq
     (Filter.EventuallyEq.symm (ae_restrict_of_ae_restrict_of_subset hD
-      (coordFrameReading₂_ae_eq_indicator b x μ hΩ hψ (fun _ hz ↦ (hD (hKD hz)).1) hh)))
+      (coordFrameReading₂_ae_eq_indicator b x μ hΩ (hψ.aemeasurable hΩ.measurableSet)
+        (fun _ hz ↦ (hD (hKD hz)).1) hh)))
 end CoordFrameReadingL2
 
 end ComplexL2Form
