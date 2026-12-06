@@ -72,7 +72,8 @@ and the chart image of `Ω`.
 The statements about integrals hold for any additive Haar measure `μ` on the model, an explicit
 argument of each.
 
-The bounds, the local integrability and the square-integrability above take `ψ` continuous on `Ω`,
+The pointwise bounds of readings by the Gram norm involve no weight. The `L¹` and `L²` norm
+bounds, the local integrability and the square-integrability above take `ψ` continuous on `Ω`,
 since they compare the weighted measure with Haar measure on compact sets. The results on
 measurability and on almost everywhere equalities need less: `ψ` almost everywhere measurable for
 the volume restricted to `Ω`, which makes that restricted volume absolutely continuous with respect
