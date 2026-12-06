@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
+public import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
@@ -20,16 +22,16 @@ Let `M` be a manifold with a continuous Riemannian metric and its volume, `Ω` a
 preferred chart `φ = extChartAt I x`, of classes in the weighted spaces
 `Lp F p (weightedRestrict (riemannianVolume I M) Ω ψ)` and
 `ComplexL2Form I M k (weightedRestrict (riemannianVolume I M) Ω ψ)` of
-`Geometry/Manifold/Complex/Dbar/Weak.lean`. None of it involves `∂̄`.
+`Geometry/Manifold/WeightedL2/Basic.lean` and `Geometry/Manifold/Riemannian/ComplexL2Form.lean`.
 
 A class `f` of square-integrable `k`-forms is read on vectors `v` of the model through the
 pullback `y ↦ (φ⁻¹)^* f (y) (v)` by the inverse chart. Over a compact subset of the chart image
 of `Ω`, this reading is bounded by a constant multiple of the Hermitian Gram norm of `f`
 (`SymplecticGeometry.WithHermitianGram.exists_norm_symm_apply_mfderivWithin_extChartAt_symm_le`),
 and it is measurable there (`ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`).
-With the comparison of Haar measure and the weighted measure on compact sets of `Weak.lean`
-(`SymplecticGeometry.integrableOn_comp_extChartAt_symm_of_memLp`), the reading is locally
-integrable on the chart image of `Ω`
+With the comparison of Haar measure and the weighted measure on compact sets of
+`ChartComparison.lean` (`SymplecticGeometry.integrableOn_comp_extChartAt_symm_of_memLp`), the
+reading is locally integrable on the chart image of `Ω`
 (`ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`). So are the entries
 `TauCeti.RoughForm.coordFrameReading` and `TauCeti.RoughForm.coordFrameReading₂` of `1`- and
 `2`-forms on a finite family of vectors, for any Haar measure
@@ -40,8 +42,8 @@ On a compact set, the coordinate `L¹` distance between the readings of two weig
 or of two forms on fixed vectors, is at most a constant multiple of their distance in the
 weighted space (`SymplecticGeometry.exists_integral_norm_comp_extChartAt_symm_sub_le_mul_norm_sub`,
 `ComplexL2Form.exists_integral_norm_mpullbackWithin_extChartAt_symm_sub_le_mul_norm_sub`), by the
-`L¹` norm bounds of `Weak.lean`. Hence the integral of a reading against a continuous function
-with compact support in the chart image of `Ω` is Lipschitz in the class
+`L¹` norm bounds of `ChartComparison.lean`. Hence the integral of a reading against a continuous
+function with compact support in the chart image of `Ω` is Lipschitz in the class
 (`SymplecticGeometry.exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul`,
 `ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`), by
 `MeasureTheory.lipschitzWith_setIntegral_smul`. This is what makes the weak `∂̄` operators closed,

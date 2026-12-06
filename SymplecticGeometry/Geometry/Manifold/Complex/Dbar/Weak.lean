@@ -6,25 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.ComplexL2Form
+public import SymplecticGeometry.Geometry.Manifold.WeightedL2.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.MeasureTheory.Function.LpSection.AeMem
-import SymplecticGeometry.MeasureTheory.Function.LpSpace.Indicator
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.AlmostComplexType
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
-import TauCeti.MeasureTheory.Measure.WithDensity
-import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
 import TauCeti.MeasureTheory.Function.LpSection.LpSMul
 
 /-!
@@ -32,52 +28,24 @@ import TauCeti.MeasureTheory.Function.LpSection.LpSMul
 
 This file sets up the Hilbert spaces on which the weak `∂̄` operator of `L²` theory acts, on an
 open set `Ω` of a manifold with a measure `μ` (on a complex manifold, the Riemannian volume of a
-smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`.
+smooth metric) and a weight `ψ : M → ℝ` continuous on `Ω`. Square-integrable functions are
+`MeasureTheory.Lp ℂ 2 (weightedRestrict μ Ω ψ)`, for the weighted measure
+`SymplecticGeometry.weightedRestrict μ Ω ψ` of `Geometry/Manifold/WeightedL2/Basic.lean`.
 
-* The weighted measure `SymplecticGeometry.weightedRestrict μ Ω ψ` is `μ` restricted to `Ω`, with
-  density `exp (-ψ)`. It has the null sets of `μ.restrict Ω`
-  (`SymplecticGeometry.weightedRestrict_apply_eq_zero_iff`,
-  `SymplecticGeometry.ae_weightedRestrict_iff`), charges every nonempty open subset of `Ω` when
-  `μ` charges nonempty open sets (`SymplecticGeometry.weightedRestrict_pos_of_isOpen`), is
-  finite on compact subsets of `Ω` when `μ` is locally finite
-  (`SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`), and is finite when `μ Ω` is
-  finite and `ψ` is bounded below on `Ω` (`SymplecticGeometry.isFiniteMeasure_weightedRestrict`,
-  from Tau Ceti's `MeasureTheory.isFiniteMeasure_withDensity_ofReal_exp`).
-* Square-integrable functions for this measure are `MeasureTheory.Lp ℂ 2 (weightedRestrict μ Ω ψ)`.
-  On a finite-dimensional Hausdorff second-countable manifold, for `μ` locally finite and
-  `1 ≤ p < ∞`, the classes of smooth functions with compact support inside `Ω` are dense in
-  `Lp F p (weightedRestrict μ Ω ψ)`
-  (`SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`), by the density of
-  `MeasureTheory.Lp.dense_hasCompactSupport_contMDiff_tsupport_subset` for measures finite on the
-  compact subsets of an open set.
-* For a smooth almost complex structure `J` (on a complex manifold `M`, the structure
-  `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`), the square-integrable forms of
-  type `(p,q)` for a measure `μ` form the closed subspace
-  `SymplecticGeometry.ComplexL2Form.ofType J p q μ` of the space
-  `SymplecticGeometry.ComplexL2Form I M (p + q) μ` of square-integrable complex-valued
-  `(p + q)`-forms: the classes whose values have type `(p,q)` at almost every point
-  (Tau Ceti's `ContinuousAlternatingMap.IsOfType`). The `(0,1)`- and `(0,2)`-forms of `L²` theory
-  are `ComplexL2Form.ofType J 0 1 μ` and `ComplexL2Form.ofType J 0 2 μ` for the weighted measure.
-  A compactly supported smooth form of type `(p,q)` has its class there
-  (`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`). For the
-  weighted measure, which need not be finite on every compact subset of `M`, a smooth form that
-  vanishes off a compact set of finite measure, such as a compact subset of `Ω`, has a class
-  `SymplecticGeometry.ComplexL2Form.ofSmoothForm`, of type `(p,q)` when the form is
-  (`SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`).
-
-On a manifold with a continuous Riemannian metric and its volume, weighted functions can be read
-in the preferred charts. On a compact subset `K` of the chart image of `Ω`, both the chart
-density of the volume (Tau Ceti's `TauCeti.setLIntegral_comp_extChartAt_symm_le_mul_lintegral`)
-and the weight are bounded below by positive constants, so Haar measure on `K`, carried to `M` by
-the inverse chart, is at most a constant multiple of the weighted measure
-(`SymplecticGeometry.exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict`). Hence the
-chart readings of weighted `Lᵖ` functions, `1 ≤ p`, are locally integrable on the chart image of
-`Ω` (`SymplecticGeometry.locallyIntegrableOn_comp_extChartAt_symm_of_memLp`), with `L¹` norms
-on `K` bounded by a constant multiple of the weighted `Lᵖ` norm
-(`SymplecticGeometry.exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm`). This is what lets
-weak equations in the charts pass to limits in the weighted spaces, in
-`Geometry/Manifold/Complex/Dbar/Closed.lean`. Square-integrable forms read in the charts are
-treated in the same way in `Geometry/Manifold/Complex/Dbar/ChartReading.lean`.
+For a smooth almost complex structure `J` (on a complex manifold `M`, the structure
+`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`), the square-integrable forms of
+type `(p,q)` for a measure `μ` form the closed subspace
+`SymplecticGeometry.ComplexL2Form.ofType J p q μ` of the space
+`SymplecticGeometry.ComplexL2Form I M (p + q) μ` of square-integrable complex-valued
+`(p + q)`-forms: the classes whose values have type `(p,q)` at almost every point
+(Tau Ceti's `ContinuousAlternatingMap.IsOfType`). The `(0,1)`- and `(0,2)`-forms of `L²` theory
+are `ComplexL2Form.ofType J 0 1 μ` and `ComplexL2Form.ofType J 0 2 μ` for the weighted measure.
+A compactly supported smooth form of type `(p,q)` has its class there
+(`SymplecticGeometry.complexCompactlySupportedForms.toComplexL2Form_mem_ofType`). For the
+weighted measure, which need not be finite on every compact subset of `M`, a smooth form that
+vanishes off a compact set of finite measure, such as a compact subset of `Ω`, has a class
+`SymplecticGeometry.ComplexL2Form.ofSmoothForm`, of type `(p,q)` when the form is
+(`SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`).
 
 On a complex manifold `M` modelled on `E`, with a continuous Riemannian metric and its volume
 `TauCeti.riemannianVolume 𝓘(ℝ, E) M`, the file then defines the weak `∂̄` operators as partial
@@ -143,7 +111,6 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 
 ## Main definitions
 
-* `SymplecticGeometry.weightedRestrict μ Ω ψ`: the measure `exp (-ψ) • μ` restricted to `Ω`.
 * `SymplecticGeometry.ComplexL2Form.ofType J p q μ`: the square-integrable forms of type `(p,q)`.
 * `SymplecticGeometry.HasWeakDbarOn`, `SymplecticGeometry.HasWeakDbarOneOn`: the weak equations
   `∂̄u = f` and `∂̄f = h` in the charts.
@@ -151,29 +118,6 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
 
 ## Main results
 
-* `SymplecticGeometry.ae_weightedRestrict_iff`: almost everywhere for the weighted measure is
-  almost everywhere on `Ω` for `μ`.
-* `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
-  integrals over `Ω` against `exp (-ψ) • μ`; `SymplecticGeometry.integrable_weightedRestrict_iff`
-  is the same for integrability and `SymplecticGeometry.lintegral_weightedRestrict` for lower
-  Lebesgue integrals.
-* `SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
-  `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
-  `s` for the weight `ψ'`.
-* `SymplecticGeometry.weightedRestrict_lt_top_of_isCompact`,
-  `SymplecticGeometry.memLp_weightedRestrict_of_hasCompactSupport`: compact subsets of `Ω` have
-  finite weighted measure, so continuous functions with compact support in `Ω` are in `Lᵖ`.
-* `SymplecticGeometry.isFiniteMeasure_weightedRestrict`: the weighted measure is finite when
-  `μ Ω` is finite and the weight is bounded below on `Ω`.
-* `SymplecticGeometry.dense_hasCompactSupport_contMDiff_weightedRestrict`: smooth functions with
-  compact support in `Ω` are dense in the weighted `Lᵖ` spaces.
-* `exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`,
-  `SymplecticGeometry.exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict`: on compact
-  subsets of the chart images of `Ω`, Haar measure is controlled by the weighted measure.
-* `SymplecticGeometry.integrableOn_comp_extChartAt_symm_of_memLp`,
-  `SymplecticGeometry.locallyIntegrableOn_comp_extChartAt_symm_of_memLp`,
-  `SymplecticGeometry.exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm`: weighted
-  `Lᵖ` functions read in a chart are locally integrable, with `L¹` bounds on compact sets.
 * `SymplecticGeometry.ComplexL2Form.isClosed_ofType`: the forms of type `(p,q)` form a closed
   subspace, hence a Hilbert space.
 * `SymplecticGeometry.ComplexL2Form.ofSmoothForm_mem_ofType`: the class of a smooth form of type
@@ -211,204 +155,6 @@ open Bundle MeasureTheory Set
 open scoped ContDiff ENNReal Manifold Topology
 
 namespace SymplecticGeometry
-
-section WeightedMeasure
-
-variable {M : Type*} [MeasurableSpace M] {μ : Measure M} {Ω s : Set M}
-  {ψ : M → ℝ}
-
-/-- The measure `μ` restricted to `Ω`, with density `exp (-ψ)`: the measure of the weighted `L²`
-spaces on `Ω` with weight `ψ`. -/
-def weightedRestrict (μ : Measure M) (Ω : Set M) (ψ : M → ℝ) : Measure M :=
-  (μ.restrict Ω).withDensity fun x ↦ ENNReal.ofReal (Real.exp (-ψ x))
-
-theorem weightedRestrict_def (μ : Measure M) (Ω : Set M) (ψ : M → ℝ) :
-    weightedRestrict μ Ω ψ =
-      (μ.restrict Ω).withDensity fun x ↦ ENNReal.ofReal (Real.exp (-ψ x)) :=
-  (rfl)
-
-/-- The weighted measure of a measurable set `s` is the integral of `exp (-ψ)` over `s ∩ Ω`. -/
-theorem weightedRestrict_apply (hs : MeasurableSet s) :
-    weightedRestrict μ Ω ψ s = ∫⁻ x in s ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
-  rw [weightedRestrict_def, withDensity_apply _ hs, Measure.restrict_restrict hs]
-
-/-- For `Ω` measurable and `ψ` almost everywhere measurable on `Ω`, a set is null for the weighted
-measure exactly when its part in `Ω` is null for `μ`. -/
-theorem weightedRestrict_apply_eq_zero_iff (hΩ : MeasurableSet Ω)
-    (hψ : AEMeasurable ψ (μ.restrict Ω)) :
-    weightedRestrict μ Ω ψ s = 0 ↔ μ (s ∩ Ω) = 0 := by
-  rw [weightedRestrict_def, withDensity_apply_eq_zero' (by fun_prop)]
-  simp [Real.exp_pos, Measure.restrict_apply' hΩ]
-
-/-- For `ψ` almost everywhere measurable on `Ω`, a property holds almost everywhere for the
-weighted measure exactly when it holds at almost every point of `Ω` for `μ`. -/
-theorem ae_weightedRestrict_iff (hψ : AEMeasurable ψ (μ.restrict Ω)) {P : M → Prop} :
-    (∀ᵐ x ∂weightedRestrict μ Ω ψ, P x) ↔ ∀ᵐ x ∂μ.restrict Ω, P x := by
-  rw [weightedRestrict_def, ae_withDensity_iff' (by fun_prop)]
-  simp [Real.exp_pos]
-
-/-- The weighted measure is absolutely continuous with respect to `μ` restricted to `Ω`. -/
-theorem weightedRestrict_absolutelyContinuous : weightedRestrict μ Ω ψ ≪ μ.restrict Ω := by
-  rw [weightedRestrict_def]
-  exact withDensity_absolutelyContinuous _ _
-
-/-- For `Ω` measurable, almost every point for the weighted measure lies in `Ω`: the analogue of
-`MeasureTheory.ae_restrict_mem`. -/
-theorem ae_weightedRestrict_mem (hΩ : MeasurableSet Ω) :
-    ∀ᵐ x ∂weightedRestrict μ Ω ψ, x ∈ Ω :=
-  weightedRestrict_absolutelyContinuous.ae_le (ae_restrict_mem hΩ)
-
-/-- For `ψ` almost everywhere measurable on `Ω`, the integral of `F` for the weighted measure is
-the integral of `exp (-ψ) • F` over `Ω`. -/
-theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-    (hψ : AEMeasurable ψ (μ.restrict Ω)) (F : M → G) :
-    ∫ x, F x ∂weightedRestrict μ Ω ψ = ∫ x in Ω, Real.exp (-ψ x) • F x ∂μ := by
-  rw [weightedRestrict_def]
-  exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
-    (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
-
-/-- For `ψ` almost everywhere measurable on `Ω`, the lower Lebesgue integral of `f ≥ 0` for the
-weighted measure is the integral of `exp (-ψ) * f` over `Ω`. The function `f` need not be
-measurable. -/
-theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f : M → ℝ≥0∞) :
-    ∫⁻ x, f x ∂weightedRestrict μ Ω ψ =
-      ∫⁻ x in Ω, ENNReal.ofReal (Real.exp (-ψ x)) * f x ∂μ := by
-  rw [weightedRestrict_def]
-  exact lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ (by fun_prop)
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f
-
-/-- For `ψ` almost everywhere measurable on `Ω`, a function `g` is integrable for the weighted
-measure exactly when `exp (-ψ) • g` is integrable over `Ω`. -/
-theorem integrable_weightedRestrict_iff {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-    (hψ : AEMeasurable ψ (μ.restrict Ω)) {g : M → G} :
-    Integrable g (weightedRestrict μ Ω ψ) ↔
-      Integrable (fun x ↦ Real.exp (-ψ x) • g x) (μ.restrict Ω) := by
-  rw [weightedRestrict_def]
-  exact TauCeti.MeasureTheory.integrable_withDensity_ofReal_iff (by fun_prop)
-    (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
-
-/-- **Change of weight.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω`, and `s`, `t`
-functions with `‖s‖ ≤ a ‖t‖` and `a² exp (-ψ') ≤ C exp (-ψ)` at almost every point of `Ω`. If `t`
-is square integrable for the weight `ψ` and `s` is almost everywhere strongly measurable on `Ω`,
-then `s` is square integrable for the weight `ψ'`. -/
-theorem memLp_two_weightedRestrict_of_norm_le_mul {F G : Type*} [NormedAddCommGroup F]
-    [NormedAddCommGroup G] {ψ' : M → ℝ} (hψ : AEMeasurable ψ (μ.restrict Ω))
-    (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {s : M → F} {t : M → G} {a : M → ℝ} {C : ℝ}
-    (hs : AEStronglyMeasurable s (μ.restrict Ω)) (ht : MemLp t 2 (weightedRestrict μ Ω ψ))
-    (hst : ∀ᵐ x ∂μ.restrict Ω, ‖s x‖ ≤ a x * ‖t x‖)
-    (ha : ∀ᵐ x ∂μ.restrict Ω, a x ^ 2 * Real.exp (-ψ' x) ≤ C * Real.exp (-ψ x)) :
-    MemLp s 2 (weightedRestrict μ Ω ψ') := by
-  have ht2 := (integrable_weightedRestrict_iff hψ).1
-    ((memLp_two_iff_integrable_sq_norm ht.aestronglyMeasurable).1 ht)
-  rw [memLp_two_iff_integrable_sq_norm (hs.mono_ac weightedRestrict_absolutelyContinuous),
-    integrable_weightedRestrict_iff hψ']
-  refine (ht2.const_mul C).mono' (hψ'.neg.exp.aestronglyMeasurable.smul (hs.norm.pow 2)) ?_
-  filter_upwards [hst, ha] with x h₁ h₂
-  rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_pow, norm_norm, smul_eq_mul]
-  calc Real.exp (-ψ' x) * ‖s x‖ ^ 2
-      ≤ Real.exp (-ψ' x) * (a x * ‖t x‖) ^ 2 := by gcongr
-    _ = ‖t x‖ ^ 2 * (a x ^ 2 * Real.exp (-ψ' x)) := by ring
-    _ ≤ ‖t x‖ ^ 2 * (C * Real.exp (-ψ x)) := by gcongr
-    _ = C * (Real.exp (-ψ x) * ‖t x‖ ^ 2) := by ring
-
-/-- If `Ω` is measurable with finite measure and `ψ` is bounded below on `Ω`, the weighted measure
-is finite: its density `exp (-ψ)` is bounded on `Ω`. -/
-theorem isFiniteMeasure_weightedRestrict (hΩ : MeasurableSet Ω) (hμΩ : μ Ω ≠ (∞ : ℝ≥0∞))
-    (hψ : BddBelow (ψ '' Ω)) : IsFiniteMeasure (weightedRestrict μ Ω ψ) := by
-  have : Fact (μ Ω < (∞ : ℝ≥0∞)) := ⟨hμΩ.lt_top⟩
-  obtain ⟨C, hC⟩ := hψ
-  rw [weightedRestrict_def]
-  exact isFiniteMeasure_withDensity_ofReal_exp (M := -C)
-    ((ae_restrict_mem hΩ).mono fun x hx ↦ neg_le_neg (hC (mem_image_of_mem ψ hx)))
-
-/-- For `ψ` almost everywhere measurable on `Ω`, `μ` restricted to `Ω` is absolutely continuous
-with respect to the weighted measure: both have the same null sets. -/
-theorem absolutelyContinuous_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) :
-    μ.restrict Ω ≪ weightedRestrict μ Ω ψ :=
-  Measure.ae_le_iff_absolutelyContinuous.1 fun _ hs ↦ (ae_weightedRestrict_iff hψ).1 hs
-
-/-- **Change of weight by a factor.** Let `ψ`, `ψ'` be almost everywhere measurable on `Ω` and
-`0 ≤ c`. If `f` is square integrable for the weight `ψ`, then `√(c exp (ψ' - ψ)) f` is square
-integrable for the weight `ψ'`. -/
-theorem memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul {ψ' : M → ℝ}
-    (hψ : AEMeasurable ψ (μ.restrict Ω)) (hψ' : AEMeasurable ψ' (μ.restrict Ω)) {f : M → ℝ}
-    (hf : MemLp f 2 (weightedRestrict μ Ω ψ)) {c : ℝ} (hc : 0 ≤ c) :
-    MemLp (fun x ↦ √(c * Real.exp (ψ' x - ψ x)) * f x) 2 (weightedRestrict μ Ω ψ') := by
-  refine memLp_two_weightedRestrict_of_norm_le_mul (a := fun x ↦ √(c * Real.exp (ψ' x - ψ x)))
-    (C := c) hψ hψ' ?_ hf (ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
-  · exact ((hψ'.sub hψ).exp.const_mul c).sqrt.aestronglyMeasurable.mul
-      (hf.aestronglyMeasurable.mono_ac (absolutelyContinuous_weightedRestrict hψ))
-  · rw [norm_mul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-  · refine le_of_eq ?_
-    rw [Real.sq_sqrt (by positivity), mul_assoc, ← Real.exp_add]
-    ring_nf
-
-variable [TopologicalSpace M]
-
-/-- If `μ` charges every nonempty open set, the weighted measure charges every nonempty open
-subset of `Ω`. -/
-theorem weightedRestrict_pos_of_isOpen [μ.IsOpenPosMeasure] (hΩ : MeasurableSet Ω)
-    (hψ : AEMeasurable ψ (μ.restrict Ω)) {U : Set M} (hU : IsOpen U) (hne : U.Nonempty)
-    (hUΩ : U ⊆ Ω) : 0 < weightedRestrict μ Ω ψ U := by
-  rw [pos_iff_ne_zero, Ne, weightedRestrict_apply_eq_zero_iff hΩ hψ, inter_eq_left.2 hUΩ]
-  exact hU.measure_ne_zero μ hne
-
-variable [OpensMeasurableSpace M]
-
-/-- If `μ` is locally finite, every compact subset of `Ω` has finite weighted measure: the weight
-`exp (-ψ)` is bounded on a neighbourhood of finite measure of it. -/
-theorem weightedRestrict_lt_top_of_isCompact [IsLocallyFiniteMeasure μ] (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) {K : Set M} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
-    weightedRestrict μ Ω ψ K < (∞ : ℝ≥0∞) := by
-  obtain ⟨C, hC⟩ := hK.bddAbove_image (hψ.neg.mono hKΩ)
-  obtain ⟨U, hKU, hU, hμU⟩ := hK.exists_open_superset_measure_lt_top μ
-  set W := U ∩ (Ω ∩ (fun x ↦ -ψ x) ⁻¹' Iio (C + 1))
-  have hW : IsOpen W := hU.inter (hψ.neg.isOpen_inter_preimage hΩ isOpen_Iio)
-  have hKW : K ⊆ W := fun x hx ↦
-    ⟨hKU hx, hKΩ hx, (hC (mem_image_of_mem _ hx)).trans_lt (lt_add_one C)⟩
-  calc weightedRestrict μ Ω ψ K ≤ weightedRestrict μ Ω ψ W := measure_mono hKW
-    _ = ∫⁻ x in W ∩ Ω, ENNReal.ofReal (Real.exp (-ψ x)) ∂μ :=
-      weightedRestrict_apply hW.measurableSet
-    _ ≤ ∫⁻ _ in W ∩ Ω, ENNReal.ofReal (Real.exp (C + 1)) ∂μ :=
-      setLIntegral_mono measurable_const fun x hx ↦
-        ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 hx.1.2.2.le)
-    _ = ENNReal.ofReal (Real.exp (C + 1)) * μ (W ∩ Ω) := setLIntegral_const _ _
-    _ < (∞ : ℝ≥0∞) := ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      ((measure_mono (inter_subset_left.trans inter_subset_left)).trans_lt hμU)
-
-/-- If `μ` is locally finite, a continuous function with compact support inside `Ω` is in `Lᵖ` of
-the weighted measure, for every `p`. Mathlib's `Continuous.memLp_of_hasCompactSupport` does not
-apply, since the weighted measure need not be finite on compact sets that leave `Ω`. -/
-theorem memLp_weightedRestrict_of_hasCompactSupport [IsLocallyFiniteMeasure μ] {G : Type*}
-    [NormedAddCommGroup G] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) {g : M → G}
-    (hg : Continuous g) (hgc : HasCompactSupport g) (hgΩ : tsupport g ⊆ Ω) {p : ℝ≥0∞} :
-    MemLp g p (weightedRestrict μ Ω ψ) :=
-  hg.memLp_of_hasCompactSupport_of_measure_tsupport_ne_top hgc
-    (weightedRestrict_lt_top_of_isCompact hΩ hψ hgc hgΩ).ne
-
-end WeightedMeasure
-
-section WeightedDense
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SecondCountableTopology M]
-  [MeasurableSpace M] [BorelSpace M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {μ : Measure M} {Ω : Set M} {ψ : M → ℝ} {p : ℝ≥0∞}
-
-/-- On a finite-dimensional Hausdorff second-countable manifold with a locally finite measure `μ`,
-for `Ω` open, `ψ` continuous on `Ω` and `1 ≤ p < ∞`, the classes of smooth functions with compact
-support inside `Ω` are dense in the weighted space `Lp F p (weightedRestrict μ Ω ψ)`. -/
-theorem dense_hasCompactSupport_contMDiff_weightedRestrict [IsLocallyFiniteMeasure μ]
-    (hp : p ≠ ⊤) [Fact (1 ≤ p)] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) :
-    Dense {u : Lp F p (weightedRestrict μ Ω ψ) | ∃ g : M → F,
-      u =ᵐ[weightedRestrict μ Ω ψ] g ∧ HasCompactSupport g ∧ tsupport g ⊆ Ω ∧
-        ContMDiff I 𝓘(ℝ, F) ∞ g} :=
-  Lp.dense_hasCompactSupport_contMDiff_tsupport_subset I hp hΩ
-    (ae_weightedRestrict_mem hΩ.measurableSet)
-    fun _ hK hKΩ ↦ weightedRestrict_lt_top_of_isCompact hΩ hψ hK hKΩ
-
-end WeightedDense
 
 section OfType
 
@@ -554,169 +300,6 @@ end complexCompactlySupportedForms
 end OfType
 
 open TauCeti
-
-/-! ### Weighted `Lᵖ` functions read in a chart
-
-On a compact subset `K` of the chart image of `Ω`, the chart density of the Riemannian volume and
-the weight `exp (-ψ)` are bounded below by positive constants, so Haar measure on `K`, carried to
-`M` by the inverse chart, is at most a constant multiple of the weighted measure. Hence the chart
-readings of weighted `Lᵖ` functions, `1 ≤ p`, are locally integrable on the chart image of `Ω`,
-with `L¹` norms on `K` bounded by a constant multiple of the weighted `Lᵖ` norm. -/
-
-section ChartComparison
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [I.Boundaryless] {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {Ω : Set M} {ψ : M → ℝ}
-  {x : M} {K : Set E}
-
-/-- On a compact subset `K` of the chart image of an open set `Ω`, the integral over `K`, for the
-Haar measure of a basis `b'` of the model, of a function `g ≥ 0` read in the preferred chart at
-`x` is at most a constant multiple, independent of `g`, of its integral for the weighted measure
-on `Ω`. -/
-theorem exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
-    {ι : Type*} [Fintype ι] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω) (x : M)
-    (b' : Module.Basis ι ℝ E) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : M → ℝ≥0∞,
-      ∫⁻ y in K, g ((extChartAt I x).symm y) ∂b'.addHaar ≤
-        C * ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ := by
-  -- Tau Ceti's chart comparison is stated for the Borel σ-algebra `borel E`.
-  obtain rfl : ‹MeasurableSpace E› = borel E := BorelSpace.measurable_eq
-  let _ : MeasurableSpace E := borel E
-  set φ := extChartAt I x
-  obtain ⟨L, hL, hKL, hLD⟩ :=
-    exists_compact_between hK (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x) hKD
-  -- On `L`, the chart density is at least `m₁ > 0` and the weight at least `m₂ > 0`.
-  obtain ⟨m₁, hm₁, hρ⟩ := hL.exists_forall_le'
-    ((continuousOn_chartVolumeDensity_extChartAt_symm (I := I) x).mono fun y hy ↦ (hLD hy).1)
-    fun y hy ↦ chartVolumeDensity_pos x (by
-      rw [TangentBundle.trivializationAt_baseSet]
-      exact extChartAt_symm_mem_chart_source (hLD hy).1)
-  obtain ⟨m₂, hm₂, hw⟩ := hL.exists_forall_le' (a := 0)
-    (f := fun y ↦ Real.exp (-ψ (φ.symm y))) (Real.continuous_exp.comp_continuousOn
-      (hψ.neg.comp ((continuousOn_extChartAt_symm x).mono fun y hy ↦ (hLD hy).1)
-        fun y hy ↦ (hLD hy).2)) fun y _ ↦ Real.exp_pos _
-  -- `b'.addHaar` is a constant multiple `c` of `(Module.finBasis ℝ E).addHaar`.
-  set c := b'.addHaar.addHaarScalarFactor (Module.finBasis ℝ E).addHaar
-  refine ⟨c * (ENNReal.ofReal m₂⁻¹ * ENNReal.ofReal m₁⁻¹), by finiteness, fun g ↦ ?_⟩
-  set G : M → ℝ≥0∞ := Ω.indicator fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)) * g p
-  have hG : ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ =
-      ∫⁻ p, G p ∂riemannianVolume I M := by
-    rw [lintegral_weightedRestrict (hψ.aemeasurable hΩ.measurableSet),
-      lintegral_indicator hΩ.measurableSet]
-  rw [Measure.isAddLeftInvariant_eq_smul b'.addHaar (Module.finBasis ℝ E).addHaar,
-    Measure.restrict_smul, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, mul_assoc]
-  gcongr
-  calc ∫⁻ y in K, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar
-      ≤ ∫⁻ y in interior L, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := lintegral_mono_set hKL
-    _ ≤ ∫⁻ y in interior L, ENNReal.ofReal m₂⁻¹ * G (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := by
-        refine setLIntegral_mono' isOpen_interior.measurableSet fun y hy ↦ ?_
-        have hy := interior_subset hy
-        rw [show G (φ.symm y) = ENNReal.ofReal (Real.exp (-ψ (φ.symm y))) * g (φ.symm y) from
-          indicator_of_mem (s := Ω) (show φ.symm y ∈ Ω from (hLD hy).2) _,
-          ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-        refine le_mul_of_one_le_left bot_le (ENNReal.one_le_ofReal.2 ?_)
-        rw [inv_mul_eq_div, one_le_div hm₂]
-        exact hw y hy
-    _ = ENNReal.ofReal m₂⁻¹ * ∫⁻ y in interior L, G (φ.symm y) ∂(Module.finBasis ℝ E).addHaar :=
-        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-    _ ≤ ENNReal.ofReal m₂⁻¹ * (ENNReal.ofReal m₁⁻¹ * ∫⁻ p, G p ∂riemannianVolume I M) := by
-        gcongr
-        exact setLIntegral_comp_extChartAt_symm_le_mul_lintegral x isOpen_interior
-          (fun y hy ↦ (hLD (interior_subset hy)).1) hm₁ (fun y hy ↦ hρ y (interior_subset hy)) G
-    _ = _ := by rw [hG, mul_assoc]
-
-/-- Haar measure on a compact subset `K` of the chart image of an open set `Ω`, carried to `M` by
-the inverse of the preferred chart at `x`, is at most a constant multiple of the weighted measure
-on `Ω`. -/
-theorem exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ((Module.finBasis ℝ E).addHaar.restrict K).map (extChartAt I x).symm ≤
-      C • weightedRestrict (riemannianVolume I M) Ω ψ := by
-  obtain ⟨C, hC, hle⟩ :=
-    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict hΩ hψ x
-      (Module.finBasis ℝ E) hK hKD
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
-  refine ⟨C, hC, Measure.le_iff.2 fun s hs ↦ ?_⟩
-  rw [← lintegral_indicator_one hs, lintegral_map' (measurable_one.indicator hs).aemeasurable hm,
-    smul_apply, smul_eq_mul, ← lintegral_indicator_one hs]
-  exact hle _
-
-/-- A function of `Lᵖ`, `1 ≤ p`, for the weighted measure on an open set `Ω` has its reading in
-the preferred chart at `x` integrable on every compact subset of the chart image of `Ω`. -/
-theorem integrableOn_comp_extChartAt_symm_of_memLp {F : Type*} [NormedAddCommGroup F]
-    {p : ℝ≥0∞} (hp : 1 ≤ p) {f : M → F}
-    (hf : MemLp f p (weightedRestrict (riemannianVolume I M) Ω ψ)) (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) (hK : IsCompact K)
-    (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    IntegrableOn (fun y ↦ f ((extChartAt I x).symm y)) K (Module.finBasis ℝ E).addHaar := by
-  obtain ⟨C, hC, hle⟩ := exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
-  have : IsFiniteMeasure ((Module.finBasis ℝ E).addHaar.restrict K) :=
-    isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
-  have hf' := (hf.of_measure_le_smul hC hle).integrable hp
-  exact (integrable_map_measure hf'.aestronglyMeasurable hm).1 hf'
-
-/-- A function of `Lᵖ`, `1 ≤ p`, for the weighted measure on an open set `Ω` has its reading in
-every preferred chart locally integrable on the chart image of `Ω`, for Haar measure. -/
-theorem locallyIntegrableOn_comp_extChartAt_symm_of_memLp {F : Type*} [NormedAddCommGroup F]
-    {p : ℝ≥0∞} (hp : 1 ≤ p) {f : M → F}
-    (hf : MemLp f p (weightedRestrict (riemannianVolume I M) Ω ψ)) (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω) (x : M) :
-    LocallyIntegrableOn (fun y ↦ f ((extChartAt I x).symm y))
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) (Module.finBasis ℝ E).addHaar :=
-  (locallyIntegrableOn_iff
-    (isOpen_extChartAt_target_inter_preimage (I := I) hΩ x).isLocallyClosed).2
-    fun _ hKD hK ↦ integrableOn_comp_extChartAt_symm_of_memLp hp hf hΩ hψ x hK hKD
-
-/-- On a compact subset `K` of the chart image of an open set `Ω`, the `L¹` norm of the reading
-in the preferred chart at `x` of a function is at most a constant multiple, independent of the
-function, of its `Lᵖ` norm for the weighted measure on `Ω`, for `1 ≤ p`. -/
-theorem exists_eLpNorm_one_comp_extChartAt_symm_le_mul_eLpNorm {F : Type*}
-    [NormedAddCommGroup F] {p : ℝ≥0∞} (hp : 1 ≤ p) (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    (x : M) (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : M → F,
-      AEStronglyMeasurable f (weightedRestrict (riemannianVolume I M) Ω ψ) →
-      eLpNorm (fun y ↦ f ((extChartAt I x).symm y)) 1
-          ((Module.finBasis ℝ E).addHaar.restrict K) ≤
-        C * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) := by
-  obtain ⟨C, hC, hle⟩ := exists_map_restrict_extChartAt_symm_le_smul_weightedRestrict hΩ hψ x hK hKD
-  set ν := ((Module.finBasis ℝ E).addHaar.restrict K).map (extChartAt I x).symm
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hK.isClosed.measurableSet fun y hy ↦ (hKD hy).1
-  have hν : ν univ ≠ ⊤ := by
-    rw [Measure.map_apply_of_aemeasurable hm MeasurableSet.univ, preimage_univ,
-      Measure.restrict_apply_univ]
-    exact hK.measure_lt_top.ne
-  have hexp : 0 ≤ 1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal := by
-    rcases eq_or_ne p ⊤ with rfl | hp'
-    · simp
-    · rw [ENNReal.toReal_one, sub_nonneg]
-      exact one_div_le_one_div_of_le zero_lt_one
-        (by simpa using ENNReal.toReal_mono hp' hp)
-  refine ⟨ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) * C ^ (1 / p).toReal,
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hexp hν)
-      (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC), fun f hf ↦ ?_⟩
-  have hfν : AEStronglyMeasurable f ν := hf.mono_ac (Measure.absolutelyContinuous_of_le_smul hle)
-  calc eLpNorm (fun y ↦ f ((extChartAt I x).symm y)) 1
-        ((Module.finBasis ℝ E).addHaar.restrict K)
-      = eLpNorm f 1 ν := (eLpNorm_map_measure hfν hm).symm
-    _ ≤ eLpNorm f p ν * ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) :=
-        eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hfν
-    _ ≤ C ^ (1 / p).toReal * eLpNorm f p (weightedRestrict (riemannianVolume I M) Ω ψ) *
-          ν univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) := by
-        gcongr
-        exact eLpNorm_le_of_measure_le_smul hle
-    _ = _ := by ring
-
-end ChartComparison
 
 section WeakDbar
 

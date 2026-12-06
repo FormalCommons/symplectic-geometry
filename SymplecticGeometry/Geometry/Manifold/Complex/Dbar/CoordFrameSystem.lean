@@ -9,10 +9,10 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCoordFram
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Sobolev.WeakDeriv.IntegrationByParts
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ChartReading
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 
 /-!
 # The adjoint of the weak `∂̄` and the weak `∂̄` on `(0,1)`-forms as one first-order system
@@ -69,7 +69,7 @@ Friedrichs' lemma on an open set,
 * `SymplecticGeometry.integrable_smul_weakDbarChartRhs`: the right side `H` of the system against
   a test function is integrable, by
   `SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_coordFrameReading₂`
-  (in `ChartReading.lean`).
+  (in `Geometry/Manifold/WeightedL2/ChartReading.lean`).
 * `SymplecticGeometry.neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq`,
   `SymplecticGeometry.HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq`:
   the two components of the system, for a real test function.

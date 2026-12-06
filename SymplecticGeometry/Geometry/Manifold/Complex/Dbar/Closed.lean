@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Topology.Algebra.Module.LinearPMap
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ChartReading
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
+import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 
 /-!
@@ -25,7 +26,7 @@ The local integrability holds for every class, and each integral in a weak equat
 Lipschitz function of the class
 (`SymplecticGeometry.exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul`,
 `ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`), both from
-`Geometry/Manifold/Complex/Dbar/ChartReading.lean`. So each weak equation defines a closed subset
+`Geometry/Manifold/WeightedL2/ChartReading.lean`. So each weak equation defines a closed subset
 of the product, and the closure of the graph stays in the graph.
 
 ## Main results
