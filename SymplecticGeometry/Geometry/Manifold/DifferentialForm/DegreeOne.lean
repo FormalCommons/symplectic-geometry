@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
@@ -91,8 +92,8 @@ theorem apply_extChartAt_symm_eq_sum (w : RoughForm 𝓘(ℝ, E) N F 1)
     (hz : z ∈ (extChartAt 𝓘(ℝ, E) x).target) {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) :
     w ((extChartAt 𝓘(ℝ, E) x).symm z) ![V ((extChartAt 𝓘(ℝ, E) x).symm z)] =
       ∑ j, b.repr (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x).symm V z) j •
-        mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm (Set.range 𝓘(ℝ, E)) w z
-          ![b j] := by
+        coordFrameReading b x w z j := by
+  simp only [coordFrameReading_apply_eq_mpullbackWithin]
   set ℓ := (ContinuousAlternatingMap.ofSubsingleton ℝ E F (0 : Fin 1)).symm (w.inChartAt x z)
   have hW (v : E) : mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x).symm
       (Set.range 𝓘(ℝ, E)) w z ![v] = ℓ v := by

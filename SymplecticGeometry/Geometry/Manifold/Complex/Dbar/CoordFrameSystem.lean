@@ -65,10 +65,10 @@ Friedrichs' lemma on an open set,
   `G = RoughForm.coordFrameReading b p f`, `(∑ j, a j (∂_{w j} G) + b₀ G).2`, is pointwise the
   matrix of readings of `∂̄ f` on pairs of coordinate vectors; `b₀` contributes nothing to it
   (`SymplecticGeometry.snd_weakDbarChartZeroCoeff_apply`).
-* `SymplecticGeometry.locallyIntegrableOn_coordFrameReading`,
-  `SymplecticGeometry.locallyIntegrableOn_coordFrameReading₂`,
-  `SymplecticGeometry.integrable_smul_weakDbarChartRhs`: the readings of square-integrable forms
-  are locally integrable on the chart image of `Ω`, and so is `H` against a test function.
+* `SymplecticGeometry.integrable_smul_weakDbarChartRhs`: `H` is integrable against a test
+  function, by the local integrability of readings of square-integrable forms
+  (`SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_coordFrameReading` and
+  `SymplecticGeometry.ComplexL2Form.locallyIntegrableOn_coordFrameReading₂` of `Dbar/Weak.lean`).
 * `SymplecticGeometry.neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq`,
   `SymplecticGeometry.HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq`:
   the two components of the system, for a real test function.
@@ -414,43 +414,6 @@ theorem HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq
 variable [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M]
 
 omit [LinearOrder ι] [LocallyFiniteOrderBot ι] in
-/-- For a weight `ψ` continuous on an open set `Ω`, the readings
-`RoughForm.coordFrameReading b p f` of (a representative of) a class `f` of square-integrable
-`1`-forms for the weighted measure are locally integrable, for any Haar measure, on the part of the
-target of the chart at `p` that the inverse chart maps into `Ω`. -/
-theorem locallyIntegrableOn_coordFrameReading {ψ : M → ℝ} (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    (f : ComplexL2Form 𝓘(ℝ, E) M 1 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
-    (μ : Measure E) [μ.IsAddHaarMeasure] :
-    LocallyIntegrableOn (RoughForm.coordFrameReading b p
-        (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x).symm (f x)))
-      ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) μ := by
-  refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
-  rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ p).isLocallyClosed]
-  refine fun K hKS hK ↦ Integrable.of_eval fun k ↦ ?_
-  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin]
-  exact (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ f p
-    ![b k]).integrableOn_compact_subset hKS hK
-
-omit [LinearOrder ι] [LocallyFiniteOrderBot ι] in
-/-- For a weight `ψ` continuous on an open set `Ω`, the readings
-`RoughForm.coordFrameReading₂ b p h` of (a representative of) a class `h` of square-integrable
-`2`-forms for the weighted measure are locally integrable, for any Haar measure, on the part of the
-target of the chart at `p` that the inverse chart maps into `Ω`. -/
-theorem locallyIntegrableOn_coordFrameReading₂ {ψ : M → ℝ} (hΩ : IsOpen Ω)
-    (hψ : ContinuousOn ψ Ω)
-    (h : ComplexL2Form 𝓘(ℝ, E) M 2 (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ))
-    (μ : Measure E) [μ.IsAddHaarMeasure] :
-    LocallyIntegrableOn (RoughForm.coordFrameReading₂ b p
-        (fun x ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 x).symm (h x)))
-      ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) μ := by
-  refine LocallyIntegrableOn.of_isAddHaarMeasure (μ := (Module.finBasis ℝ E).addHaar) _ ?_
-  rw [locallyIntegrableOn_iff (isOpen_extChartAt_target_inter_preimage hΩ p).isLocallyClosed]
-  refine fun K hKS hK ↦ Integrable.of_eval fun i ↦ Integrable.of_eval fun l ↦ ?_
-  simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin]
-  exact (ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ h p
-    ![b i, b l]).integrableOn_compact_subset hKS hK
-
-omit [LinearOrder ι] [LocallyFiniteOrderBot ι] in
 /-- For weights `ψ₁`, `ψ₃` continuous on an open set `Ω`, a square-integrable `u` of weight `ψ₁`
 and a class `h` of square-integrable `2`-forms of weight `ψ₃`, the right side
 `weakDbarChartRhs b p b' ψ₁ u h'` of the chart system, `h'` a representative of `h`, times a
@@ -474,7 +437,7 @@ theorem integrable_smul_weakDbarChartRhs (hΩ : IsOpen Ω) (hψ₁ : ContinuousO
   have hu := (locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp u) hΩ hψ₁
     p).of_isAddHaarMeasure b'.addHaar
   have hψκ : tsupport (fun z ↦ ψ z * κ z) ⊆ tsupport ψ := tsupport_mul_subset_left
-  refine Integrable.prodMk ?_ ((locallyIntegrableOn_coordFrameReading₂ b p hΩ hψ₃ h
+  refine Integrable.prodMk ?_ ((ComplexL2Form.locallyIntegrableOn_coordFrameReading₂ b p hΩ hψ₃ h
     b'.addHaar).integrable_smul_left_of_hasCompactSupport hψ.continuousOn hψc hψS)
   refine (hu.integrable_smul_left_of_hasCompactSupport
     ((hψ.continuousOn.mul (hκ.mono hψS)).mono hψκ) hψc.mul_right (hψκ.trans hψS)).congr
@@ -582,7 +545,7 @@ theorem neg_sum_integral_add_integral_weakDbarChartZeroCoeff_eq (hΩ : IsOpen Ω
   have hKS' : tsupport ψ ⊆ S' :=
     hψU.trans (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   have hG : LocallyIntegrableOn G S' b'.addHaar :=
-    locallyIntegrableOn_coordFrameReading b p hΩ hψ₂.continuousOn F.val b'.addHaar
+    ComplexL2Form.locallyIntegrableOn_coordFrameReading b p hΩ hψ₂.continuousOn F.val b'.addHaar
   have hdψK (v : E) : tsupport (fun z ↦ fderiv ℝ ψ z v) ⊆ S' :=
     (tsupport_fderiv_apply_subset ℝ v).trans hKS'
   -- Integrability of each term.
