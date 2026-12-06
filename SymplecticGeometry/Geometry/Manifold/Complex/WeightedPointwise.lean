@@ -22,10 +22,10 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 # Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold
 
 Let `M` be a complex manifold modelled on a finite-dimensional complex space `E` of complex
-dimension `n`, with a continuous Riemannian metric and its volume `μ`. Let `P ⊆ M` be compact,
-`F₀` and `ρ ≥ 0` be `C²` near `P`, with `∂̄ F₀ = 0` and `ρ = 0` on `P`, and let `γ` be a `C¹` map
-from a real normed space with `γ '' K ⊆ P` for a compact `K`. For `t` large,
-if `H` is holomorphic on an open `Ω ⊇ P` and `∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ a`, then at every
+dimension `n`, with a continuous Riemannian metric and its volume `μ`. Let `P` be a subset
+of `M`, `F₀` and `ρ ≥ 0` be `C²` near `P`, with `∂̄ F₀ = 0` and `ρ = 0` on `P`, and let `γ` be
+a `C¹` map from a real normed space with `γ '' K ⊆ P` for a compact `K`. For `t` large, if `H`
+is holomorphic on an open `Ω ⊇ P`, `a ≥ 0` and `∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ a`, then at every
 point of `K` the squares of `|H - F₀|` at `γ x` and of the norm of the derivative of
 `(H - F₀) ∘ γ` at `x` are at most `A (t ^ n a + t⁻²)` and `A (t ^ (n + 1) a + t⁻¹)`, for a
 constant `A` that depends neither on `t`, nor on `H`, nor on the point
@@ -42,7 +42,7 @@ bounded below, so the integral there of the chart reading of
 `|F₀ - H|² e^{-tρ}` is at most a constant, independent of `t`, times the integral on `Ω`
 (`exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`).
 In the chart, `∂̄ F₀ = 0` on `P` makes the real derivative of `F₀ ∘ e.symm` complex linear
-(`dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm`, in the namespace
+(`conjWirtingerDeriv_comp_extChartAt_symm_eq_zero`, in the namespace
 `TauCeti.SmoothAlmostComplexStructure`),
 and the one-chart estimate
 `IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le` applies. The chain
@@ -154,12 +154,9 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
     have hzs : g x ∈ s := hQL ⟨x, hx, rfl⟩
     have hdiff : DifferentiableAt ℝ F₀' (g x) :=
       (hF₀'.contDiffAt (hs.mem_nhds hzs)).differentiableAt (by norm_num)
-    have hcw : conjWirtingerDeriv F₀' (g x) = 0 := by
-      ext v
-      have h := dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm
-        (γ x₀) (hsD hzs).1 F₀ v
-      rw [hgsymm (hK₁U' hx), hF₀P _ (hKP ⟨x, hx.1, rfl⟩)] at h
-      simpa [F₀', e] using h.symm
+    have hcw : conjWirtingerDeriv F₀' (g x) = 0 :=
+      conjWirtingerDeriv_comp_extChartAt_symm_eq_zero (γ x₀) (hsD hzs).1
+        (by rw [hgsymm (hK₁U' hx)]; exact hF₀P _ (hKP ⟨x, hx.1, rfl⟩))
     exact ⟨fderiv ℂ F₀' (g x),
       ((differentiableAt_iff_conjWirtingerDeriv_eq_zero hdiff).2 hcw).fderiv_restrictScalars ℝ⟩
   obtain ⟨A, t₀, hAt⟩ := hQ.exists_norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le
@@ -227,8 +224,8 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
 
 /-- **Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold.** Let
 `M` be a complex manifold modelled on a finite-dimensional complex space `E`, with a continuous
-Riemannian metric and its volume `μ`, and `n = finrank ℂ E`. Let `P ⊆ M` be compact, `W ⊇ P` and
-`Ω ⊇ P` open, `F₀ : M → ℂ` `C²` on `W` with `∂̄ F₀ = 0` at the points of `P`, and `ρ : M → ℝ`
+Riemannian metric and its volume `μ`, and `n = finrank ℂ E`. Let `P ⊆ M`, `W ⊇ P` and `Ω ⊇ P`
+open, `F₀ : M → ℂ` `C²` on `W` with `∂̄ F₀ = 0` at the points of `P`, and `ρ : M → ℝ`
 `C²` on `W`, nonnegative on `W` and zero on `P`. Let `γ` be a `C¹` map on an open set `U` of a
 real normed space, and `K ⊆ U` compact with `γ '' K ⊆ P`. Then there are `A`
 and `t₀` such that for every `t ≥ t₀`, every `H` holomorphic on `Ω` and every `a ≥ 0` with

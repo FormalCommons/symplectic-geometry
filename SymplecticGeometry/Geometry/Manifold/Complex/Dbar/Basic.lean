@@ -234,6 +234,17 @@ theorem dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm (p : 
   rw [ModelWithCorners.Boundaryless.range_eq_univ, mfderivWithin_univ]
   rwa [hψs] at h
 
+/-- Let `φ` be the extended chart at `p` of a complex manifold `M` and `z` a point of its target.
+If `∂bar u` vanishes at `φ.symm z`, then the conjugate Wirtinger derivative of `u ∘ φ.symm`
+vanishes at `z`. -/
+theorem conjWirtingerDeriv_comp_extChartAt_symm_eq_zero (p : M) {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, E) p).target) {u : M → F}
+    (hu : (ofComplexManifold E M).dbarFunction u ((extChartAt 𝓘(ℝ, E) p).symm z) = 0) :
+    conjWirtingerDeriv (u ∘ (extChartAt 𝓘(ℝ, E) p).symm) z = 0 := by
+  ext v
+  rw [← dbarFunction_ofComplexManifold_apply_mfderivWithin_extChartAt_symm p hz u v, hu,
+    zero_apply, zero_apply]
+
 /-- **The `1`-form `∂bar u` read in an extended chart.** Let `φ` be the extended chart at `p` of
 a complex manifold `M`, `z` a point of its target and `u : M → F` any function. Then the pullback
 by `φ.symm` of `∂bar u`, viewed as a `1`-form, evaluated at `z` on `v`, is the conjugate
