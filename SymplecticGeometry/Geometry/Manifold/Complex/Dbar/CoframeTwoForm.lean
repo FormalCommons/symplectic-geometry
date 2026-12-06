@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -89,13 +90,9 @@ theorem unitaryCoframeCutoffForm_apply_mfderivWithin_unitaryCoframeDual {z : E}
     (hz : z ∈ extChartAt 𝓘(ℝ, E) p '' unitaryCoframeDomain E p) (j k : ι) :
     (unitaryCoframeCutoffForm b p k).val ((extChartAt 𝓘(ℝ, E) p).symm z)
         ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
-          (unitaryCoframeDualAt b p j z : E)] = if k = j then 1 else 0 := by
-  rw [← mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualAt
-    b p hz j k, mpullbackWithin_apply]
-  congr 1
-  ext i
-  fin_cases i
-  rfl
+          (unitaryCoframeDualAt b p j z : E)] = if k = j then 1 else 0 :=
+  (mpullbackWithin_apply_one _ _ _ z _).symm.trans
+    (mpullbackWithin_extChartAt_symm_unitaryCoframeCutoffForm_apply_unitaryCoframeDualAt b p hz j k)
 
 /-- At a point `φ.symm z`, `z ∈ φ '' U`, the wedge `ω j ∧ ω k` of two forms of the cut-off
 unitary frame takes the pair `(Xₗ, Xₘ)` of dual vectors to `δⱼₗ δₖₘ - δⱼₘ δₖₗ`. -/
