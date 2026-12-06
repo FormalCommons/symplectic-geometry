@@ -769,31 +769,24 @@ theorem complexAlternatingFormInner_unitaryCoframeAt_eq_sum {z : E}
     simpa only [extChartAt_source] using (extChartAt 𝓘(ℝ, E) p).map_target hz
   have hxz : extChartAt 𝓘(ℝ, E) p ((extChartAt 𝓘(ℝ, E) p).symm z) = z :=
     (extChartAt 𝓘(ℝ, E) p).right_inv hz
-  -- Expand `α` in the unitary frame and evaluate on the coordinate vectors.
-  have hG (k : ι) : α ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-      (range 𝓘(ℝ, E)) z (b k)] = ∑ i,
-        complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
-          (unitaryCoframeAt b p i ((extChartAt 𝓘(ℝ, E) p).symm z)) α *
-        unitaryCoframeCoeffAt b p i k ((extChartAt 𝓘(ℝ, E) p).symm z) := by
-    have h := congrArg (fun β ↦ β ![mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm
-      (range 𝓘(ℝ, E)) z (b k)]) (eq_sum_inner_smul_unitaryCoframeAt b p hx hα)
-    simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
-      smul_eq_mul] at h
-    rw [h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [unitaryCoframeCoeffAt_def, hxz]
-  -- What remains is linear algebra: `c = (Aᵀ)⁻¹ (Aᵀ c)` for the invertible matrix `A`.
-  have key (a : ι → ι → ℂ) (hA : IsUnit (Matrix.of a).det) (c : ι → ℂ) :
-      c j = ∑ k, (Matrix.of a)⁻¹ k j * ∑ i, c i * a i k := by
-    have h := congrFun (show Matrix.vecMul (Matrix.vecMul c (Matrix.of a)) (Matrix.of a)⁻¹ = c by
-      rw [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hA, Matrix.vecMul_one]) j
-    simp only [Matrix.vecMul, dotProduct, Matrix.of_apply] at h
-    conv_lhs => rw [← h]
-    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  simp only [hG, conj_unitaryCoframeDualCoeffAt]
-  exact key _ ((Matrix.isUnit_iff_isUnit_det _).1 (isUnit_unitaryCoframeCoeffAt b p hx))
-    (fun i ↦ complexAlternatingFormInner (TangentSpace 𝓘(ℝ, E) ((extChartAt 𝓘(ℝ, E) p).symm z)) 1
-      (unitaryCoframeAt b p i ((extChartAt 𝓘(ℝ, E) p).symm z)) α)
+  -- Evaluate both expansions of `α` on the preimage `w` of the dual vector `X j`.
+  set w := mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) z
+    (unitaryCoframeDualAt b p j z : E)
+  -- In the unitary frame, duality picks out the `j`-th coefficient.
+  have h₁ := congrArg (fun β ↦ β ![w]) (eq_sum_inner_smul_unitaryCoframeAt b p hx hα)
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul, w, unitaryCoframeAt_apply_unitaryCoframeDualAt b p hz, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h₁
+  -- In the frame `dz̄ₖ`, the coefficients of `X j` in `b` appear.
+  have h₂ := congrArg (fun β ↦ β ![w]) (eq_sum_smul_conjCoordFormAt b p hx hα)
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply,
+    smul_eq_mul] at h₂
+  rw [← h₁, h₂]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have h := conjCoordFormAt_apply_mfderivWithin_extChartAt_symm b p k hx
+    (unitaryCoframeDualAt b p j z)
+  rw [hxz, Module.Basis.coord_apply, repr_unitaryCoframeDualAt] at h
+  rw [h, mul_comm, hxz]
 
 end Complex
 

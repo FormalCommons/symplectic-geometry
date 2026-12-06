@@ -43,8 +43,8 @@ frame `X j = ∑ m, d j m • b m`. Collecting terms gives the coefficients
 
 * `SymplecticGeometry.contDiffOn_weakDbarAdjointCoordCoeff`: for a weight smooth on `Ω`, the
   coefficients are smooth on the chart image of `Ω`.
-* `SymplecticGeometry.setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff`: for
-  `F` in the domain of `T†` and a smooth `θ` supported in `φ '' (U ∩ Ω)`, with
+* `setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq_adjoint_weakDbar`:
+  for `F` in the domain of `T†` and a smooth `θ` supported in `φ '' (U ∩ Ω)`, with
   `U = unitaryCoframeDomain E p`,
   `∫ ∑ m, ∑ k, conj (∂̄_{b m} θ) A m k Gₖ = ∫ κ (T† F ∘ φ.symm) conj θ e^{-ψ₁ ∘ φ.symm}` over
   `φ '' (U ∩ Ω)`.
@@ -132,7 +132,8 @@ every smooth `θ : E → ℂ` with support inside `φ '' (U ∩ Ω)`, the integr
 the Haar measure of `b'` of `∑ m, ∑ k, conj (∂̄_{b m} θ) A m k Gₖ` equals that of
 `κ · (T† F ∘ φ.symm) conj θ e^{-ψ₁ ∘ φ.symm}`, where `∂̄_v` is the conjugate Wirtinger derivative
 in the direction `v`. -/
-theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff (hΩ : IsOpen Ω)
+theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq_adjoint_weakDbar
+    (hΩ : IsOpen Ω)
     (hψ₁ : ContinuousOn ψ₁ Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
     {F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)}
