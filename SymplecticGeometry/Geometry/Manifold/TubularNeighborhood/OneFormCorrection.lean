@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.VectorBundlePoincare
 import TauCeti.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 
