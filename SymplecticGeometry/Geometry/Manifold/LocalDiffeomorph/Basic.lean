@@ -61,6 +61,8 @@ target of `Λ`, not only at `x`.
   Ceti's holomorphic `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv` to real `C^n`
   maps, applying Tau Ceti's `TauCeti.isLocalDiffeomorphAt_of_mfderiv_eq` to the equivalence that
   the bijection gives.
+* `TauCeti.extChartPartialDiffeomorph_target_of_boundaryless`: on a manifold without boundary,
+  the extended chart restricted to the interior of its target keeps its whole target.
 * `IsLocalDiffeomorph.coe_image`, `IsLocalDiffeomorph.mem_image_iff`: the open image of a local
   diffeomorphism, Mathlib's `IsLocalDiffeomorph.image`, is its range, as a set and pointwise.
   Mathlib states this only for the underlying carrier, as `IsLocalDiffeomorph.image_coe`.
@@ -262,6 +264,13 @@ theorem isLocalDiffeomorphAt_of_bijective_mfderiv [FiniteDimensional 𝕂 E]
   exact isLocalDiffeomorphAt_of_mfderiv_eq hf hs hx hIx hn
     (e := (LinearEquiv.ofBijective (mfderiv I J f x).toLinearMap hbij).toContinuousLinearEquiv)
     (by ext; simp)
+
+variable (I n) in
+/-- On a manifold whose model has no boundary, the extended chart at `x`, restricted to the
+interior of its target, keeps its whole target. -/
+theorem extChartPartialDiffeomorph_target_of_boundaryless [I.Boundaryless] (x : M) :
+    (extChartPartialDiffeomorph I n x).target = (extChartAt I x).target := by
+  rw [extChartPartialDiffeomorph_target, (isOpen_extChartAt_target x).interior_eq]
 
 end TauCeti
 
