@@ -18,8 +18,8 @@ import SymplecticGeometry.MeasureTheory.Function.LpSection.Basic
 # Weighted functions and square-integrable forms read in a chart
 
 Let `M` be a manifold with a continuous Riemannian metric and its volume, `Ω` an open subset and
-`ψ` a weight continuous on `Ω`. This file collects what is known about the readings, in a
-preferred chart `φ = extChartAt I x`, of classes in the weighted spaces
+`ψ` a weight. This file collects what is known about the readings, in a preferred chart
+`φ = extChartAt I x`, of classes in the weighted spaces
 `Lp F p ((riemannianVolume I M).weightedRestrict Ω ψ)` and
 `ComplexL2Form I M k ((riemannianVolume I M).weightedRestrict Ω ψ)` of
 `MeasureTheory/Measure/WeightedRestrict.lean` and
@@ -71,6 +71,16 @@ and the chart image of `Ω`.
 
 The statements about integrals hold for any additive Haar measure `μ` on the model, an explicit
 argument of each.
+
+The bounds, the local integrability and the square-integrability above take `ψ` continuous on `Ω`,
+since they compare the weighted measure with Haar measure on compact sets. The results on
+measurability and on almost everywhere equalities need less: `ψ` almost everywhere measurable for
+the volume restricted to `Ω`, which makes that restricted volume absolutely continuous with respect
+to the weighted measure (`SymplecticGeometry.absolutelyContinuous_weightedRestrict`). These are
+`ComplexL2Form.aestronglyMeasurable_indicator_coordFrameReading`,
+`ComplexL2Form.indicator_coordFrameReading_sub_ae_eq`,
+`ComplexL2Form.ae_restrict_coordFrameReading_eq_zero`,
+`ComplexL2Form.coordFrameReading_ae_eq_indicator`, and their analogues for `2`-forms.
 
 ## Main results
 
@@ -318,30 +328,34 @@ theorem locallyIntegrableOn_coordFrameReading₂ (hΩ : IsOpen Ω) (hψ : Contin
 measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
 measure. -/
 theorem aestronglyMeasurable_indicator_coordFrameReading {ι : Type*} [Finite ι] (b : ι → E)
-    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    {K : Set E} (hK : MeasurableSet K)
+    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) {K : Set E} (hK : MeasurableSet K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
     (f : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading b x
-      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) μ :=
-  have := Fintype.ofFinite ι
-  (aestronglyMeasurable_indicator_iff hK).2
-    ((f.locallyIntegrableOn_coordFrameReading hΩ hψ b x μ).aestronglyMeasurable.mono_set hKD)
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))) μ := by
+  refine (aestronglyMeasurable_indicator_iff hK).2 (AEMeasurable.aestronglyMeasurable ?_)
+  refine (aemeasurable_pi_iff.2 fun k ↦ ?_).mono_set hKD
+  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin]
+  exact (f.aestronglyMeasurable_mpullbackWithin_extChartAt_symm hΩ
+    (absolutelyContinuous_weightedRestrict hψ) x ![b k] μ).aemeasurable
 
 /-- On a measurable subset `K` of the chart image of `Ω`, the readings
 `RoughForm.coordFrameReading₂ b x` of a class of square-integrable `2`-forms for the weighted
 measure, cut off to `K`, are almost everywhere strongly measurable for any additive Haar
 measure. -/
 theorem aestronglyMeasurable_indicator_coordFrameReading₂ {ι : Type*} [Finite ι] (b : ι → E)
-    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
-    {K : Set E} (hK : MeasurableSet K)
+    (x : M) (μ : Measure E) [μ.IsAddHaarMeasure] (hΩ : IsOpen Ω)
+    (hψ : AEMeasurable ψ ((riemannianVolume I M).restrict Ω)) {K : Set E} (hK : MeasurableSet K)
     (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
     (h : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
     AEStronglyMeasurable (K.indicator (RoughForm.coordFrameReading₂ b x
-      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) μ :=
-  have := Fintype.ofFinite ι
-  (aestronglyMeasurable_indicator_iff hK).2
-    ((h.locallyIntegrableOn_coordFrameReading₂ hΩ hψ b x μ).aestronglyMeasurable.mono_set hKD)
+      fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))) μ := by
+  refine (aestronglyMeasurable_indicator_iff hK).2 (AEMeasurable.aestronglyMeasurable ?_)
+  refine (aemeasurable_pi_iff.2 fun i ↦ aemeasurable_pi_iff.2 fun l ↦ ?_).mono_set hKD
+  simp only [RoughForm.coordFrameReading₂_apply_eq_mpullbackWithin]
+  exact (h.aestronglyMeasurable_mpullbackWithin_extChartAt_symm hΩ
+    (absolutelyContinuous_weightedRestrict hψ) x ![b i, b l] μ).aemeasurable
 
 end ComplexL2Form
 
@@ -448,8 +462,9 @@ theorem exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm [Fintype ι] (h�
     exists_norm_coordFrameReading_le_norm_toWithHermitianGram b x hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun f ↦ ?_⟩
   rw [LpSection.eNorm_def]
-  refine hle A (fun q ↦ ‖f q‖) _ (aestronglyMeasurable_indicator_coordFrameReading b x μ hΩ hψ
-    hK.measurableSet hKD f) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
+  refine hle A (fun q ↦ ‖f q‖) _ (aestronglyMeasurable_indicator_coordFrameReading b x μ hΩ
+    (hψ.aemeasurable hΩ.measurableSet) hK.measurableSet hKD f)
+    (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q))
   rwa [ContinuousLinearEquiv.apply_symm_apply] at this
@@ -470,8 +485,9 @@ theorem exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm [Fintype ι] 
     exists_norm_coordFrameReading₂_le_norm_toWithHermitianGram b x hK fun z hz ↦ (hKD hz).1
   refine ⟨ENNReal.ofReal A * C, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun h ↦ ?_⟩
   rw [LpSection.eNorm_def]
-  refine hle A (fun q ↦ ‖h q‖) _ (aestronglyMeasurable_indicator_coordFrameReading₂ b x μ hΩ hψ
-    hK.measurableSet hKD h) (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
+  refine hle A (fun q ↦ ‖h q‖) _ (aestronglyMeasurable_indicator_coordFrameReading₂ b x μ hΩ
+    (hψ.aemeasurable hΩ.measurableSet) hK.measurableSet hKD h)
+    (fun z hz ↦ indicator_of_notMem hz _) (ae_of_all _ fun z hz ↦ ?_)
   rw [indicator_of_mem hz, norm_norm]
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q))
   rwa [ContinuousLinearEquiv.apply_symm_apply] at this
