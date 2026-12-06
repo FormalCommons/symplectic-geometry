@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearPMap.Hormander
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Closed
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weyl
 import TauCeti.MeasureTheory.Integral.MeanInequalities
 import TauCeti.Topology.Algebra.Module.LinearPMap.Basic
 
@@ -19,7 +20,8 @@ Let `M` be a complex manifold with a Riemannian metric and its volume `μ`, `Ω 
 `T = weakDbar E Ω φ₁ φ₂`, `S = weakDbarOne E Ω φ₂ φ₃` the weak `∂̄` operators between the
 weighted `L²` spaces of weights `φ₁`, `φ₂`, `φ₃` with `2 φ₂ = φ₁ + φ₃` on `Ω`. This file solves
 `T u = g` with an `L²` bound for each level of an exhaustion of `Ω`, and then passes to the limit
-along the levels, as in Hörmander's existence theorem.
+along the levels, as in Hörmander's existence theorem. With Weyl's lemma, this approximates a
+smooth `F₀` in weighted `L²` by functions holomorphic on `Ω`.
 
 * `SymplecticGeometry.exists_weakDbar_eq_of_mem_ker_weakDbarOne`: if
   `κ ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)` on the domains of `T†` and `S`, with `κ > 0`, then
@@ -37,6 +39,10 @@ along the levels, as in Hörmander's existence theorem.
   second result, there are `a > 0`, `A ≥ 0` and `C > 0` such that every such `F₀` and `t` give
   `u : M → ℂ` with `∂̄u = ∂̄F₀` weakly on `Ω` (`SymplecticGeometry.HasWeakDbarOn`) and
   `∫_Ω |u|² e^{-tρ} dμ ≤ C / (a t - A) ∫_Ω |∂̄F₀|² e^{-tρ} dμ`.
+* `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le`: under the same hypotheses,
+  there are `A` and `C` such that for `t > A` and `F₀` as above, with
+  `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x ‖v‖ ^ 2` on `Ω`, some `H` holomorphic on `Ω` has
+  `∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ C / (t - A) ∫_Ω b e^{-tρ} dμ`.
 
 For the first, write `⟪g, f⟫_{φ₂} = ∫_Ω ⟪g, f⟫ e^{-φ₂} dμ` and `e^{-φ₂} = e^{-φ₁ / 2} e^{-φ₃ / 2}`;
 the Cauchy–Schwarz inequality for lower integrals (`MeasureTheory.sq_lintegral_le`) and the
@@ -55,7 +61,7 @@ is the `g` of the first result; `φ₁ = 2 φ₂ - φ₃` gives `e^{-φ₁} = w 
 `∫_Ω |∂̄F₀|² w e^{-tρ} dμ` is infinite the class of `F₀` itself is a solution, as the constant is
 taken positive.
 
-For the last, take `Ω_m = Ω ∩ {s < m}`, open sets increasing to `Ω`. On `Ω_N` the weights of
+For the third, take `Ω_m = Ω ∩ {s < m}`, open sets increasing to `Ω`. On `Ω_N` the weights of
 level `N` are those of `t ρ`, and `w ≤ 1` on `Ω`, so the solution of level `N` truncated to
 `Ω_N` lies in the weighted `L²` space of weight `t ρ` on `Ω`, with norm at most the square root
 of the right-hand side (`MeasureTheory.Lp.exists_ae_eq_indicator_weightedRestrict`), and solves
@@ -65,6 +71,12 @@ Bounded solutions on the increasing open sets `Ω_N` give one on their union `Ω
 right-hand side is infinite, `F₀` itself is a solution
 (`SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`).
 
+For the fourth, take the `u` of the third. `F₀ - u` has weak `∂̄` zero on `Ω`, so Weyl's lemma
+(`SymplecticGeometry.HasWeakDbarOn.exists_mdifferentiableOn_ae_eq`) gives `H` holomorphic on `Ω`
+and equal to `F₀ - u` almost everywhere there. The squared Gram norm of `∂̄F₀` is at most half
+of `b` (`TauCeti.SmoothAlmostComplexStructure.norm_toWithHermitianGram_dbarRoughForm_sq_le`),
+and `C / (a t - A) = (C / a) / (t - A / a)`.
+
 ## Main results
 
 * `SymplecticGeometry.exists_weakDbar_eq_of_mem_ker_weakDbarOne`: the solution of `T u = g` for
@@ -73,6 +85,8 @@ right-hand side is infinite, `F₀` itself is a solution
   `∂̄ u = ∂̄ F₀` for one level of the exhaustion.
 * `SymplecticGeometry.exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`: the weighted solution
   of `∂̄ u = ∂̄ F₀` on `Ω`.
+* `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le`: the weighted `L²`
+  approximation of `F₀` by a function holomorphic on `Ω`.
 
 ## References
 
@@ -476,6 +490,81 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
   refine ⟨v, hv.mono hΩ'u.ge, ?_⟩
   rw [hnorm]
   exact (hR v).1 hvR
+
+/-- **Weighted `L²` approximation by holomorphic functions on `Ω`.** Let `M` be a complex
+manifold with a smooth Riemannian metric and its volume `μ`, `Ω` open with compact closure, and
+`ρ` smooth on an open set `W ⊇ closure Ω`, strictly plurisubharmonic at every point of
+`closure Ω`, with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There are `A` and `C` with the
+following property. Let `t > A`, `F₀ : M → ℂ` smooth on an open set `U ⊇ closure Ω`, and
+`b : M → ℝ` with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x ‖v‖ ^ 2` for every `x ∈ Ω` and every tangent
+vector `v` at `x`, where `J` is the complex structure of `M` and `‖v‖` the norm of the metric.
+Then some `H : M → ℂ`, holomorphic on `Ω`, satisfies
+`∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ C / (t - A) ∫_Ω b e^{-tρ} dμ`, the integrals being lower Lebesgue
+integrals. -/
+theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen Ω)
+    (hΩc : IsCompact (closure Ω)) (hW : IsOpen W) (hΩW : closure Ω ⊆ W) {ρ : M → ℝ} {c : ℝ}
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
+    (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
+    ∃ A C : ℝ, ∀ t : ℝ, A < t → ∀ U : Set M, IsOpen U → closure Ω ⊆ U →
+      ∀ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U → ∀ b : M → ℝ,
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x
+            (SmoothAlmostComplexStructure.ofComplexManifold E M x v)‖ ^ 2 ≤ b x * ‖v‖ ^ 2) →
+      ∃ H : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω ∧
+        ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+            ∂riemannianVolume 𝓘(ℝ, E) M ≤
+          ENNReal.ofReal (C / (t - A)) *
+            ∫⁻ x in Ω, ENNReal.ofReal (b x * Real.exp (-(t * ρ x)))
+              ∂riemannianVolume 𝓘(ℝ, E) M := by
+  obtain ⟨a, ha, A, hA, C, hC, hsol⟩ :=
+    exists_hasWeakDbarOn_dbarRoughForm_lintegral_le hΩ hΩc hW hΩW hρ hsp hρc hfr
+  refine ⟨A / a, C / (2 * a), fun t ht U hU hΩU F₀ hF₀ b hb ↦ ?_⟩
+  have hat : A < a * t := (div_lt_iff₀' ha).1 ht
+  obtain ⟨u, hu, hle⟩ := hsol t ((div_nonneg hA ha.le).trans ht.le) hat U hU hΩU F₀ hF₀
+  -- `F₀ - u` has weak `∂̄` zero on `Ω`, so Weyl's lemma gives `H`.
+  have h0 : HasWeakDbarOn Ω (F₀ - u) (0 : RoughForm 𝓘(ℝ, E) M ℂ 1) := by
+    have h := (hasWeakDbarOn_dbarRoughForm hΩ ((hF₀.mono (subset_closure.trans hΩU)).of_le
+      (by simp))).add (hu.const_smul (-1))
+    convert h using 1
+    · simp [sub_eq_add_neg]
+    · ext x : 1
+      simp
+  obtain ⟨H, hH, hae⟩ := h0.exists_mdifferentiableOn_ae_eq hΩ
+  refine ⟨H, hH, ?_⟩
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  set J := SmoothAlmostComplexStructure.ofComplexManifold E M
+  have hlhs : ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ =
+      ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂μ := by
+    refine lintegral_congr_ae (hae.mono fun x hx ↦ ?_)
+    simp only [← hx, Pi.sub_apply, sub_sub_cancel]
+  -- Pointwise, `|∂̄F₀|² e^{-tρ}` is at most half of `b e^{-tρ}`.
+  have hpt : ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+      (J.dbarRoughForm F₀ x)‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x))) ≤
+        ENNReal.ofReal (1 / 2) * ENNReal.ofReal (b x * Real.exp (-(t * ρ x))) := by
+    intro x hx
+    set G := WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (J.dbarRoughForm F₀ x)
+    have hG : ‖G‖ ^ 2 ≤ max (b x) 0 / 2 :=
+      J.norm_toWithHermitianGram_dbarRoughForm_sq_le (le_max_right (b x) 0)
+        fun v ↦ (hb x hx v).trans (by gcongr; exact le_max_left _ _)
+    rw [← ENNReal.ofReal_mul (by norm_num), ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
+      ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_le_ofReal_iff']
+    have he := Real.exp_pos (-(t * ρ x))
+    rcases le_total (b x) 0 with h | h
+    · rw [max_eq_right h] at hG
+      exact Or.inr (mul_nonpos_of_nonpos_of_nonneg (by linarith) he.le)
+    · rw [max_eq_left h] at hG
+      exact Or.inl (by nlinarith)
+  rw [hlhs]
+  refine hle.trans ?_
+  calc _ ≤ ENNReal.ofReal (C / (a * t - A)) * ∫⁻ x in Ω,
+        ENNReal.ofReal (1 / 2) * ENNReal.ofReal (b x * Real.exp (-(t * ρ x))) ∂μ :=
+      mul_le_mul_of_nonneg_left (setLIntegral_mono' hΩ.measurableSet hpt) zero_le
+    _ = _ := by
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
+        ← ENNReal.ofReal_mul (div_nonneg hC.le (sub_pos.2 hat).le)]
+      congr 2
+      field_simp
 
 end Level
 
