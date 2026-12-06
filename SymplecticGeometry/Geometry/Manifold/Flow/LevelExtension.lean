@@ -10,7 +10,9 @@ public import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.Geometry.Manifold.Algebra.Structures
+import SymplecticGeometry.Dynamics.Flow.Invariant
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
@@ -80,7 +82,7 @@ private theorem contMDiff_indicator_flowOut
   have hn : (1 : ℕ∞) ≤ ⊤ := le_top
   set s := Flow.levelCrossingTime Φ G 0
   set W := O ∩ {x | ∃ t, G (Φ t x) = 0}
-  have hWinv : IsInvariant Φ W := Flow.isInvariant_inter_setOf_exists_apply_eq hOinv G 0
+  have hWinv : IsInvariant Φ W := hOinv.inter (Flow.isInvariant_setOf_exists_apply_eq Φ G 0)
   have hWopen : IsOpen W := isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant
     (hv.of_le (by simp)) hcomplete hΦ (hG.mdifferentiable (by simp)) hO hOinv hGv
   have hsmooth : ContMDiffOn I 𝓘(ℝ) ∞ (fun y ↦ f (Φ (s y) y) * β (s y)) W :=
@@ -121,13 +123,13 @@ private theorem indicator_flowOut_flow {O : Set M} (hOinv : IsInvariant Φ O) {G
       (O ∩ {x | ∃ t, G (Φ t x) = 0}).indicator
         (fun y ↦ f (Φ (Flow.levelCrossingTime Φ G 0 y) y)) x *
         β (Flow.levelCrossingTime Φ G 0 x - t) := by
-  have hWinv := Flow.isInvariant_inter_setOf_exists_apply_eq hOinv G 0
+  have hWinv := hOinv.inter (Flow.isInvariant_setOf_exists_apply_eq Φ G 0)
   by_cases hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}
   · rw [indicator_of_mem (hWinv t hx), indicator_of_mem hx,
       Flow.flow_levelCrossingTime_flow_of_subsingleton (huniq x hx.1) hx.2,
       Flow.levelCrossingTime_flow_of_subsingleton (huniq x hx.1) hx.2]
-  · have hxt : Φ t x ∉ O ∩ {x | ∃ t, G (Φ t x) = 0} := fun h ↦ hx <| by
-      simpa [← Φ.map_add] using hWinv (-t) h
+  · have hxt : Φ t x ∉ O ∩ {x | ∃ t, G (Φ t x) = 0} := by
+      rwa [hWinv.flow_apply_mem_iff]
     rw [indicator_of_notMem hxt, indicator_of_notMem hx, zero_mul]
 
 omit [CompleteSpace E] [T2Space M] [IsManifold I ∞ M] [BoundarylessManifold I M] in
