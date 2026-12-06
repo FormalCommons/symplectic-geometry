@@ -619,8 +619,8 @@ theorem integral_alternatingFormInner_eq_integral_formInnerInChart [MeasurableSp
         simpa using ψ.symm.setIntegral_riemannianVolume_eq hn b g
     _ = ∫ y in ψ.target, s * riemannianJacobian (I := I) b ψ.symm y *
           ψ.formInnerInChart y (α.localize ψ θ y) (β.localize ψ θ y) := by
-        rw [Measure.isAddLeftInvariant_eq_smul b.addHaar volume, Measure.restrict_smul,
-          integral_smul_nnreal_measure, NNReal.smul_def, smul_eq_mul, ← integral_const_mul]
+        rw [Measure.setIntegral_eq_addHaarScalarFactor_smul b.addHaar volume, NNReal.smul_def,
+          smul_eq_mul, ← integral_const_mul]
         refine setIntegral_congr_fun ψ.open_target.measurableSet fun y hy ↦ ?_
         simp only [hpt y hy, smul_eq_mul, s]
         ring
