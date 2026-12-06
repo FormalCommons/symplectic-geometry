@@ -35,7 +35,7 @@ With the comparison of Haar measure and the weighted measure on compact sets of
 reading is locally integrable on the chart image of `Ω`
 (`ComplexL2Form.locallyIntegrableOn_mpullbackWithin_extChartAt_symm`). So are the entries
 `TauCeti.RoughForm.coordFrameReading` and `TauCeti.RoughForm.coordFrameReading₂` of `1`- and
-`2`-forms on a finite family of vectors, for any Haar measure
+`2`-forms on a finite family of vectors
 (`ComplexL2Form.locallyIntegrableOn_coordFrameReading`,
 `ComplexL2Form.locallyIntegrableOn_coordFrameReading₂`), each entry being such a reading.
 
@@ -49,6 +49,8 @@ function with compact support in the chart image of `Ω` is Lipschitz in the cla
 `ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul`), by
 `MeasureTheory.lipschitzWith_setIntegral_smul`. This is what makes the weak `∂̄` operators closed,
 in `Geometry/Manifold/Complex/Dbar/Closed.lean`.
+
+The statements hold for any additive Haar measure `μ` on the model, an explicit argument of each.
 
 ## Main results
 
