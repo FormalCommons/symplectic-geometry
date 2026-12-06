@@ -17807,22 +17807,25 @@ complex structure read in each is multiplication by `Complex.I`.
   injective on `U`, with maximal totally real tangent images on `U`,
   `(e, C)` as above and `ε > 0`. There are an open `U' ⊆ U` containing
   `⋃ j, C j` and `ψ : (ι → ℝ) → M` with
-  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` `C^1`-close to `φ` within
-  `ε` along `(e, C)`, and maximal totally real tangent images of `ψ` at the
-  points of `⋃ j, C j`. Proof: with `K = ⋃ j, C j`, take compact
+  `ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ω ψ U'`, `ψ` injective on `⋃ j, C j`,
+  `C^1`-close to `φ` within `ε` along `(e, C)`, and with maximal totally
+  real tangent images at the points of `U'`. Proof: with `K = ⋃ j, C j`, take compact
   `K' ⊆ K'' ⊆ U` with `K ⊆ interior K'` and `K' ⊆ interior K''`. Issue
   19d4 applied to each coordinate `x ↦ (x i : ℂ)` on `K''`, with the `ε`
   that 19d2 gives for `(K', K'')`, yields `G` as in 19d2, a biholomorphism
   of `V' ⊇ φ '' K'` onto an open set containing the compact
-  `(G ∘ φ) '' K'`; issue 19a (through
-  `EuclideanSpace.equiv`) gives an analytic `T`, `C^1`-close to `G ∘ φ` on
-  `K'` and with values in `G '' V'` there; `G⁻¹` is holomorphic, hence
-  `C^ω` (Tau Ceti's `DifferentiableOn.analyticOnNhd_of_finiteDimensional`
-  in charts), so `ψ = G⁻¹ ∘ T` is `C^ω` on the interior of `K'`; and
+  `(G ∘ φ) '' K'`; issue 19a (read on `ι → ℝ` through a
+  continuous linear equivalence with a Euclidean space) gives an analytic
+  `T`, `C^1`-close to `G ∘ φ` on `K'` and with values in `G '' V'` there;
+  `G⁻¹` is holomorphic, hence `C^ω` (Tau Ceti's
+  `IsLocalDiffeomorphOn.contMDiffOn_invFunOn`), so `ψ = G⁻¹ ∘ T` is `C^ω`
+  on the interior of `K'`; and
   uniform continuity of `G⁻¹` and of the derivatives of `e j ∘ G⁻¹` near
   `(G ∘ φ) '' C j` turns closeness of `T` into closeness of `ψ`. Total
-  reality is issue 19d1. This is the form of Theorem 5.53 that #13649
-  uses. Expected size: 250 lines.
+  reality on `⋃ j, C j` is issue 19d1; it then holds on an open set
+  around it, since it is an open condition
+  (`eventually_nhdsSet_isMaximalTotallyReal_range_mfderiv` of 19d1). This
+  is the form of Theorem 5.53 that #13649 uses. Expected size: 250 lines.
 
 - `Geometry/Manifold/Complex/TotallyReal/HolomorphicApproximation.lean`
   (issue 19d4): holomorphic approximation on a totally real set.
