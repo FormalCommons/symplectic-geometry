@@ -10,6 +10,7 @@ import SymplecticGeometry.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Measure.WithDensity
 import TauCeti.MeasureTheory.Integral.Bochner.WithDensity
+import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 
 /-!
 # Weighted measures on a set
@@ -35,6 +36,10 @@ The density of smooth compactly supported functions in these spaces, on a manifo
   is the same for integrability and `MeasureTheory.lintegral_weightedRestrict` for lower
   Lebesgue integrals, also as integrals for `μ` of an indicator
   (`MeasureTheory.lintegral_weightedRestrict_eq_lintegral_indicator`).
+* `MeasureTheory.lintegral_mul_exp_sub_weightedRestrict`: the lower integral of `f e^{ψ - φ}` for
+  the weight `ψ` is the integral of `f e^{-φ}` over `Ω`.
+* `MeasureTheory.Lp.eNorm_sq_weightedRestrict`: the square of the weighted `L²` norm is the
+  integral of `‖u‖² e^{-ψ}` over `Ω`.
 * `MeasureTheory.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
   `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
   `s` for the weight `ψ'`.
@@ -128,6 +133,28 @@ theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f :
   rw [Measure.weightedRestrict_def]
   exact lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ (by fun_prop)
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f
+
+/-- **Change of weight in a lower integral.** For `ψ` almost everywhere measurable on `Ω`, the
+lower Lebesgue integral of `f * exp (ψ - φ)` for the weighted measure of weight `ψ` is the integral
+of `f * exp (-φ)` over `Ω`. The function `f` need not be measurable. -/
+theorem lintegral_mul_exp_sub_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω))
+    (φ : M → ℝ) (f : M → ℝ≥0∞) :
+    ∫⁻ x, f x * ENNReal.ofReal (Real.exp (ψ x - φ x)) ∂μ.weightedRestrict Ω ψ =
+      ∫⁻ x in Ω, f x * ENNReal.ofReal (Real.exp (-φ x)) ∂μ := by
+  rw [lintegral_weightedRestrict hψ]
+  refine lintegral_congr fun x ↦ ?_
+  rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
+  congr 3
+  ring
+
+/-- For `ψ` almost everywhere measurable on `Ω`, the square of the norm of `u` in `L²` of the
+weighted measure is the integral of `‖u‖² exp (-ψ)` over `Ω`. -/
+theorem Lp.eNorm_sq_weightedRestrict {G : Type*} [NormedAddCommGroup G]
+    (hψ : AEMeasurable ψ (μ.restrict Ω)) (u : Lp G 2 (μ.weightedRestrict Ω ψ)) :
+    ‖u‖ₑ ^ 2 = ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x)) ∂μ := by
+  rw [Lp.eNorm_def, TauCeti.eLpNorm_two_sq_eq_lintegral (Lp.aestronglyMeasurable _),
+    lintegral_weightedRestrict hψ]
+  exact lintegral_congr fun x ↦ mul_comm _ _
 
 /-- For `Ω` measurable and `ψ` almost everywhere measurable on `Ω`, the lower Lebesgue integral of
 `f ≥ 0` for the weighted measure is the integral for `μ` of `exp (-ψ) * f` extended by zero off

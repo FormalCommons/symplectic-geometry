@@ -137,17 +137,6 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
       ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) :=
     ((Real.continuous_exp.comp_continuousOn (hφ₂.sub hφc)).aemeasurable
       hΩ.measurableSet).ennreal_ofReal.mono_ac weightedRestrict_absolutelyContinuous
-  have hint (φ : M → ℝ) (G : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold
-      E M) 0 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂)) :
-      ∫⁻ x, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (φ₂ x - φ x))
-          ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂ =
-        ∫⁻ x in Ω, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ x))
-          ∂riemannianVolume 𝓘(ℝ, E) M := by
-    rw [lintegral_weightedRestrict hφ₂m]
-    refine setLIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
-    rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
-    congr 3
-    ring
   have key (f : (LinearPMap.adjoint (𝕜 := ℂ) T).domain) (hf : f.val ∈ S.ker) :
       ‖⟪g, f.val⟫_ℂ‖ ≤ K * ‖LinearPMap.adjoint (𝕜 := ℂ) T f‖ := by
     obtain ⟨f', hff', hf'0⟩ := LinearPMap.mem_ker_iff.1 hf
@@ -192,7 +181,8 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
           rw [mul_mul_mul_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
             show φ₂ x - φ₁ x + (φ₂ x - φ₃ x) = 0 by linarith [hφ x hx], Real.exp_zero,
             ENNReal.ofReal_one, mul_one, mul_pow])
-      rw [hint φ₁ g, hint φ₃ f] at h2
+      rw [lintegral_mul_exp_sub_weightedRestrict hφ₂m φ₁,
+        lintegral_mul_exp_sub_weightedRestrict hφ₂m φ₃] at h2
       calc _ ≤ (∫⁻ x, ‖g.val x‖ₑ * ‖f.val.val x‖ₑ
             ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂) ^ 2 := by gcongr
         _ ≤ _ := h2.trans (by gcongr)
@@ -213,12 +203,7 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
   obtain ⟨u, hu, hnorm⟩ := LinearPMap.exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem
     (T := T) (V := S.ker) hTc hd hV (Real.sqrt_nonneg _) hg key
   refine ⟨u, u.property, hu, ?_⟩
-  have hu2 : ∫⁻ x in Ω, ‖u.val x‖ₑ ^ 2 *
-      ENNReal.ofReal (Real.exp (-φ₁ x)) ∂riemannianVolume 𝓘(ℝ, E) M = ‖u.val‖ₑ ^ 2 := by
-    rw [Lp.eNorm_def, eLpNorm_two_sq_eq_lintegral (Lp.aestronglyMeasurable _),
-      lintegral_weightedRestrict hφ₁m]
-    simp only [mul_comm]
-  rw [hu2]
+  rw [← Lp.eNorm_sq_weightedRestrict hφ₁m]
   calc ‖u.val‖ₑ ^ 2 ≤ ENNReal.ofReal K ^ 2 := by
         rw [← ofReal_norm]
         gcongr
