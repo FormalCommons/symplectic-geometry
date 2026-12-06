@@ -152,7 +152,10 @@ private theorem exists_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq_c
     (hasWeakDbarOn_def.1 h x 0).1
   have hi (j) : IntegrableOn (fun z ↦ u (φ.symm z) * dθ j z) D b.addHaar :=
     hu.integrable_mul_conjWirtingerDeriv (hθ1 j) (hθ j).2.1 (hθ j).2.2 (b j)
-  obtain ⟨hI, hE⟩ := hpair w fun j ↦ (hasWeakDbarOn_def.1 h x (b j)).2.1
+  obtain ⟨hI, hE⟩ := hpair w fun j ↦ by
+    simpa only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin] using
+      (hasWeakDbarOn_def.1 h x (b j)).2.1
+  simp only [RoughForm.coordFrameReading_apply_eq_mpullbackWithin] at hE
   simp only [mul_neg, Finset.mul_sum]
   refine ⟨(integrable_finsetSum _ fun j _ ↦ hi j).neg, hI, ?_⟩
   rw [hE, integral_neg, integral_finsetSum _ fun j _ ↦ hi j, ← Finset.sum_neg_distrib]
