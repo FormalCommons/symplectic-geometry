@@ -8,6 +8,7 @@ module
 public import TauCeti.Analysis.Sobolev.Mollification.Friedrichs
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Geometry.Manifold.PartitionOfUnity
+import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
 
 /-!
@@ -250,16 +251,13 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub {p : ℝ�
     · simp [hyK, hy hyK]
   have hsupp : ∀ᶠ i in l, tsupport (u i) ⊆ K' := by
     filter_upwards [hφ.eventually (gt_mem_nhds (by positivity : 0 < δ / 4))] with i hi
-    have h1 : Function.support (u i) ⊆ thickening (φ i).rOut K := by
-      simp only [u]
-      rw [convolution_congr _ (EventuallyEq.refl _ ((φ i).normed μ)) hgi]
-      refine (support_convolution_subset _).trans ?_
-      rw [(φ i).support_normed_eq, ball_add_zero]
-      exact thickening_subset_of_subset _ support_indicator_subset
-    exact (closure_mono h1).trans ((closure_thickening_subset_cthickening _ _).trans
-      (cthickening_mono hi.le K))
-  have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) :=
-    (φ i).hasCompactSupport_normed.contDiff_convolution_left _ (φ i).contDiff_normed hg1
+    simp only [u]
+    rw [convolution_congr _ (EventuallyEq.refl _ ((φ i).normed μ)) hgi]
+    refine (φ i).tsupport_normed_convolution_subset.trans ?_
+    refine (add_subset_add_left (closure_minimal support_indicator_subset hK.isClosed)).trans ?_
+    rw [hK.closedBall_zero_add (φ i).rOut_pos.le]
+    exact cthickening_mono hi.le K
+  have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) := (φ i).contDiff_normed_convolution hg1
   refine ⟨K', hK.cthickening, (cthickening_mono (by linarith) K).trans hδD, hu, hsupp,
     TauCeti.tendsto_eLpNorm_normed_convolution_sub hp hφ hg, ?_⟩
   -- On `D`, the error is that of the global system plus `χ b (ρᵢ ⋆ g - g)`.
