@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameReading
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
-import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
