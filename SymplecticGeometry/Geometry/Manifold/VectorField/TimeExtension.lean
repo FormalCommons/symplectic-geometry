@@ -34,6 +34,8 @@ instead of forms.
 
 * `SymplecticGeometry.timeExtendVectorField_coe`: the extension agrees with the family at the
   times of `unitInterval`.
+* `SymplecticGeometry.timeExtendVectorField_congr`: the extension at a point depends only on
+  the values of the family at that point.
 * `SymplecticGeometry.timeExtendVectorField_eq_zero`: the extension vanishes at a point where
   the family vanishes at every time.
 * `ContMDiffOn.timeExtendVectorField`, `ContMDiff.timeExtendVectorField`: the extension of a
@@ -71,6 +73,13 @@ theorem timeExtendVectorField_def (Z : unitInterval → Π x : M, TangentSpace I
 theorem timeExtendVectorField_coe (Z : unitInterval → Π x : M, TangentSpace I x)
     (t : unitInterval) (x : M) : timeExtendVectorField Z t x = Z t x := by
   exact timeExtend_apply_coe (F := E) _ t x
+
+/-- The extension of a family of vector fields at a point depends only on the values of the family
+at that point: two families that agree at `x` at every time have the same extension at `x`. -/
+theorem timeExtendVectorField_congr {Z Y : unitInterval → Π x : M, TangentSpace I x} {x : M}
+    (h : ∀ s, Z s x = Y s x) (t : ℝ) :
+    timeExtendVectorField Z t x = timeExtendVectorField Y t x :=
+  timeExtend_congr (F := E) h t
 
 /-- The extension of a family of vector fields vanishes at every time at a point where the family
 vanishes at every time. -/
