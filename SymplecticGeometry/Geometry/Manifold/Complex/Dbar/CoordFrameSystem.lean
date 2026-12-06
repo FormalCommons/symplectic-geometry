@@ -34,6 +34,9 @@ the weak equation `HasWeakDbarOneOn` on the pair `(b i, b l)`. The zeroth-order 
 `-∑ⱼ ∫ (∂_{wⱼ} ψ • aⱼ G + ψ • (∂_{wⱼ} aⱼ) G) + ∫ ψ • b₀ G = ∫ ψ • H` contains. The right side
 `H` has first component `κ (T† F ∘ φ.symm) e^{-ψ₁ ∘ φ.symm}`, `κ` the Riemannian Jacobian of
 `φ.symm`, and second component the readings `(S F)(b i, b l)` of `S F` in the chart.
+The weak identity has the form of the hypothesis of Friedrichs' lemma on an open set,
+`SymplecticGeometry.exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub`
+(`Analysis/Sobolev/Mollification/Local.lean`).
 
 ## Main definitions
 
@@ -79,6 +82,7 @@ the basis vector `b k`. -/
 def coordFrameReading (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) : ι → ℂ := fun k ↦
   mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) p).symm (range 𝓘(ℝ, E)) f z ![b k]
 
+/-- The entry `k` of `coordFrameReading b p f z` is the reading of `f` on `b k`. -/
 @[simp]
 theorem coordFrameReading_apply (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) (k : ι) :
     coordFrameReading b p f z k =
@@ -89,6 +93,7 @@ theorem coordFrameReading_apply (f : RoughForm 𝓘(ℝ, E) M ℂ 1) (z : E) (k 
 `j = (1, m)`. -/
 def weakDbarChartDir (j : Fin 2 × ι) : E := I ^ (j.1 : ℕ) • b j.2
 
+/-- The definition of `weakDbarChartDir`. -/
 theorem weakDbarChartDir_def (j : Fin 2 × ι) : weakDbarChartDir b j = I ^ (j.1 : ℕ) • b j.2 :=
   (rfl)
 
@@ -121,6 +126,7 @@ def weakDbarChartCoeff (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) :
         (if j.2 = i then ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℂ) l else 0) -
           if j.2 = l then ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℂ) i else 0)
 
+/-- The definition of `weakDbarChartCoeff`. -/
 theorem weakDbarChartCoeff_def (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) :
     weakDbarChartCoeff b p b' ψ j z =
       ∑ k, (-(2 : ℂ)⁻¹ * conj (I ^ (j.1 : ℕ)) * weakDbarAdjointCoordCoeff b p b' ψ j.2 k z) •
@@ -132,6 +138,9 @@ theorem weakDbarChartCoeff_def (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) :
               if j.2 = l then ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℂ) i else 0) :=
   (rfl)
 
+/-- The value of `weakDbarChartCoeff b p b' ψ (s, m) z` on `g : ι → ℂ`: its first component is
+`-½ conj (I ^ s) ∑ k, A m k z * g k`, for `A = weakDbarAdjointCoordCoeff b p b' ψ`, and its second
+component at `(i, l)` is `½ I ^ s (δ_{m i} g l - δ_{m l} g i)`. -/
 theorem weakDbarChartCoeff_apply (ψ : M → ℝ) (j : Fin 2 × ι) (z : E) (g : ι → ℂ) :
     weakDbarChartCoeff b p b' ψ j z g =
       (-(2 : ℂ)⁻¹ * conj (I ^ (j.1 : ℕ)) * ∑ k, weakDbarAdjointCoordCoeff b p b' ψ j.2 k z * g k,
@@ -158,6 +167,7 @@ derivatives `∂_{w j} a j` of the first-order coefficients `a = weakDbarChartCo
 def weakDbarChartZeroCoeff (ψ : M → ℝ) (z : E) : (ι → ℂ) →L[ℝ] ℂ × (ι → ι → ℂ) :=
   ∑ j, fderiv ℝ (weakDbarChartCoeff b p b' ψ j) z (weakDbarChartDir b j)
 
+/-- The definition of `weakDbarChartZeroCoeff`. -/
 theorem weakDbarChartZeroCoeff_def (ψ : M → ℝ) (z : E) :
     weakDbarChartZeroCoeff b p b' ψ z =
       ∑ j, fderiv ℝ (weakDbarChartCoeff b p b' ψ j) z (weakDbarChartDir b j) :=
