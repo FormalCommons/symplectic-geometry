@@ -37,8 +37,8 @@ charts that change from point to point.
 ## The argument
 
 Near each point of `K`, read everything in the preferred chart `e` at its image under `γ`. On a
-compact neighbourhood of the image of a piece of `K` in the chart, the chart density and the
-weight `1` are bounded below, so the integral there of the chart reading of
+compact neighbourhood of the image of a piece of `K` in the chart, the chart density is
+bounded below, so the integral there of the chart reading of
 `|F₀ - H|² e^{-tρ}` is at most a constant, independent of `t`, times the integral on `Ω`
 (`exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict`).
 In the chart, `∂̄ F₀ = 0` on `P` makes the real derivative of `F₀ ∘ e.symm` complex linear
