@@ -13,6 +13,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.BoundaryRescaling
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 
 /-!
 # A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
@@ -25,7 +27,10 @@ value above `φ` on `{ρ ≤ 0}`. This file moves the domain `{ρ ≤ 0}` onto t
 a time change `Ψ x = Φ (τ x) x` along the flow `Φ` of `X_φ`, carrying `ρ ⁻¹' {0}` onto the level
 `φ ⁻¹' {v}`, and computes `Ψ^* λ_φ = e^τ λ_φ`. For a second smooth function `ψ`, it also defines
 the family `s ↦ Ψ^* ((1 - s) λ_φ + s λ_ψ)` over `[0, 1]`, which joins `Ψ^* λ_φ` to `Ψ^* λ_ψ`: the
-second half of the path of primitives, on which the later steps of the same argument rely.
+second half of the path of primitives. Preceded by the first half `t ↦ e^{t τ} λ_φ`, it gives a
+smooth path of Liouville forms from `λ_φ` to `Ψ^* λ_ψ` that has every property that the boundary
+rescaling `SymplecticGeometry.exists_funSMulₗ_eq_along_of_isSmoothFamily`
+(`Liouville/BoundaryRescale.lean`) asks of its input.
 
 The move is
 `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`
@@ -72,6 +77,15 @@ function.
   `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` for the weight
   `e^{-τ ∘ Ψ⁻¹}`, such that the family has nondegenerate differentials on `{ρ ≤ 0}` and, along
   `ρ ⁻¹' {0}`, Liouville fields positive for `dρ` and the value `((1 - s) e^τ + s) λ_φ`.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_isSmoothFamily_mpullback`: in the
+  same setting, a smooth family `Λ` over `[0, 1]` from `λ_φ` to `Ψ^* λ_ψ` and a smooth positive
+  `μ` on `[0, 1] × M`, equal to `1` at both ends, such that every `d (Λ r)` is nondegenerate on
+  `{ρ ≤ 0}` and, along `ρ ⁻¹' {0}`, the Liouville field of `Λ r` is positive for `dρ` and
+  `Λ r = μ r • λ_φ`. It concatenates, by `SymplecticGeometry.collaredConcat`
+  (`IsSmoothFamily.glue_collaredHalves`, `ContMDiff.glue_collaredHalves_left`), the path
+  `e^{t τ} λ_φ` of `Liouville/Rescale.lean` (`SymplecticGeometry.isSmoothFamily_funSMulₗ_expMul`,
+  `SymplecticGeometry.liouvilleField_funSMulₗ_expMul_of_one_add_pos`) with the family
+  `mpullbackDCSegment`, and the factors `e^{t τ}` and `(1 - s) e^τ + s` in the same way.
 
 ## References
 
@@ -394,6 +408,123 @@ theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ
       (Ψ.isInvertible_mfderiv (by simp)) (hφ _ (hKU hxK)) (hψ _ (hKU' hxK)) s
   · exact mpullbackDCSegment_val_eq_smul_of_eq_zero Ψ.contMDiff φ ψ
       (fun y ↦ by rw [SmoothForm.coe_mpullback]; exact hΨφ y) hΨL.subset hψw hwΨ s hx
+
+/-- **The path of primitives from `λ_φ` to the pulled-back `λ_ψ`.** In the setting of
+`IsWeinsteinStructure.exists_diffeomorph_mpullbackDCSegment`, there are `τ`, `Ψ` and `ψ` with the
+properties stated there other than the formula for `Ψ^* λ_φ` and the clauses on the segment, a
+smooth family `Λ` of one-forms over `[0, 1]` from `λ_φ` to `Ψ^* λ_ψ`, and a smooth positive
+function `μ` on `[0, 1] × M` with `μ 0 = μ 1 = 1`, such that every `d (Λ r)` is nondegenerate on
+`{ρ ≤ 0}` and, at every point `x` of `ρ ⁻¹' {0}`, the Liouville field of `Λ r` is positive for
+`dρ` and `Λ r = μ r x • λ_φ`. The family runs through `e^{t τ} λ_φ`, `t ∈ [0, 1]`, and then
+through `Ψ^* ((1 - s) λ_φ + s λ_ψ)`, `s ∈ [0, 1]`, concatenated by `collaredConcat`. -/
+theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
+    (hW : IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) (dCLiouvilleField φ) φ)
+    {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hK : IsCompact (ρ ⁻¹' Iic 0))
+    (hρ : ∀ x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x (dCLiouvilleField φ x))
+    (hc : criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0) {v : ℝ} (hv : ∀ x, ρ x ≤ 0 → φ x < v)
+    {U : Set M} (hU : IsOpen U) (hKU : φ ⁻¹' Iic v ⊆ U)
+    (hφ : ∀ x ∈ U, IsManifoldStrictlyPlurisubharmonicAt E φ x) :
+    ∃ τ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) τ ∧ (∀ x, 0 ≤ τ x) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (dCLiouvilleField φ x)) ∧
+      ∃ Ψ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
+        (∀ x, Ψ x = hW.flow (τ x) x) ∧
+        Ψ '' (ρ ⁻¹' Iic 0) = φ ⁻¹' Iic v ∧ Ψ '' (ρ ⁻¹' {0}) = φ ⁻¹' {v} ∧
+        ∃ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯,
+          (∀ x, φ x ≤ v → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
+          (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
+          (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
+            Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
+          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+          ∃ (Λ : unitInterval → SmoothForm 𝓘(ℝ, E) M ℝ 1) (μ : unitInterval → M → ℝ),
+            IsSmoothFamily (𝓡∂ 1) Λ ∧
+            Λ 0 = (ofComplexManifold E M).covectorComplexStructure
+              (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) ∧
+            Λ 1 = SmoothForm.mpullback Ψ Ψ.contMDiff
+              ((ofComplexManifold E M).covectorComplexStructure
+                (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) ∧
+            (∀ r x, ρ x ≤ 0 → ((mextDerivₗ 𝓘(ℝ, E) 1 (Λ r)).bilinFormAt x).Nondegenerate) ∧
+            (∀ r x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x ((Λ r).liouvilleField x)) ∧
+            ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞ (Function.uncurry μ) ∧
+            (∀ r x, 0 < μ r x) ∧ μ 0 = 1 ∧ μ 1 = 1 ∧
+            ∀ r x, ρ x = 0 → (Λ r).val x = μ r x •
+              ((ofComplexManifold E M).covectorComplexStructure
+                (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
+  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ψ, hψ, hψK, hψL, hψw, hψc, hnd, hout,
+    hval⟩ := hW.exists_diffeomorph_mpullbackDCSegment hK hρ hc hv hU hKU hφ
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, ?_⟩
+  set lφ := (ofComplexManifold E M).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))
+  obtain ⟨τ', hτ'⟩ : ∃ τ' : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, ⇑τ' = τ := ⟨⟨τ, hτ⟩, rfl⟩
+  have hX : lφ.liouvilleField = dCLiouvilleField φ := (dCLiouvilleField_def φ).symm
+  -- The first half `e^{t τ} λ_φ`, the second half `Ψ^* ((1 - s) λ_φ + s λ_ψ)`, and their factors
+  -- along `ρ ⁻¹' {0}`.
+  set A : unitInterval → SmoothForm 𝓘(ℝ, E) M ℝ 1 :=
+    fun t ↦ SmoothForm.funSMulₗ (ContMDiffMap.expMul τ' t) lφ with hA
+  set B := mpullbackDCSegment Ψ Ψ.contMDiff φ ψ with hB
+  set f : unitInterval × M → ℝ := fun q ↦ ContMDiffMap.expMul τ' q.1 q.2
+  set g : unitInterval × M → ℝ := fun q ↦ (1 - (q.1 : ℝ)) * Real.exp (τ q.2) + q.1 * 1
+  have hAval (t : unitInterval) (x : M) : (A t).val x = f (t, x) • lφ.val x := by
+    rw [hA, SmoothForm.coe_funSMulₗ]
+  have hAB : A 1 = B 0 := by
+    refine SmoothBundleForm.ext fun x w ↦ ?_
+    rw [hAval, hB, mpullbackDCSegment_zero, SmoothForm.coe_mpullback, hΨφ x]
+    simp [f, hτ']
+  have hfg (x : M) : f (1, x) = g (0, x) := by
+    simp [f, g, hτ']
+  -- `dλ_φ` is nondegenerate, and `0 < 1 + dτ(X_φ)` everywhere.
+  have hnd₀ (x : M) : ((mextDerivₗ 𝓘(ℝ, E) 1 lφ).bilinFormAt x).Nondegenerate :=
+    hW.isSymplectic.isNondegenerate.nondegenerate_bilinFormAt x
+  have hpos' (x : M) : 0 < 1 + mvfderiv 𝓘(ℝ, E) τ' x (lφ.liouvilleField x) := by
+    rw [hτ', hX]
+    exact hpos x
+  -- A property of every form of both halves holds along the concatenation.
+  have hΛ (P : SmoothForm 𝓘(ℝ, E) M ℝ 1 → Prop) (hPA : ∀ t, P (A t)) (hPB : ∀ s, P (B s))
+      (r : unitInterval) : P (collaredConcat A B r) := by
+    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq A B r <;> rw [hs]
+    exacts [hPA s, hPB s]
+  refine ⟨collaredConcat A B, fun r x ↦ collaredConcat (fun t ↦ f (t, x)) (fun t ↦ g (t, x)) r,
+    IsSmoothFamily.glue_collaredHalves (isSmoothFamily_funSMulₗ_expMul τ' lφ)
+      (hB ▸ isSmoothFamily_mpullbackDCSegment Ψ.contMDiff φ ψ) hAB, ?_, ?_,
+    fun r x hx ↦ hΛ (fun β ↦ ((mextDerivₗ 𝓘(ℝ, E) 1 β).bilinFormAt x).Nondegenerate)
+      (fun t ↦ nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ_expMul_of_one_add_pos t (hnd₀ x)
+        (hpos' x)) (fun s ↦ hnd s x hx) r,
+    fun r x hx ↦ hΛ (fun β ↦ 0 < mvfderiv 𝓘(ℝ, E) ρ x (β.liouvilleField x)) (fun t ↦ ?_)
+      (fun s ↦ hout s x hx) r,
+    ?_, fun r x ↦ ?_, ?_, ?_, fun r x hx ↦ ?_⟩
+  · simp [A]
+  · simp [hB]
+  · -- The Liouville field of `e^{t τ} λ_φ` is a positive multiple of `X_φ`.
+    rw [liouvilleField_funSMulₗ_expMul_of_one_add_pos t (hnd₀ x) (hpos' x), map_smul,
+      smul_eq_mul]
+    exact mul_pos (inv_pos.2 (one_add_mul_mvfderiv_liouvilleField_pos t (hpos' x)))
+      (by rw [hX]; exact hρ x hx)
+  · rw [Function.uncurry_def]
+    exact ContMDiff.glue_collaredHalves_left
+      (ContMDiffMap.contMDiff_expMul_apply contMDiff_subtypeVal_Icc τ')
+      (contMDiff_one_sub_mul_add_mul (Real.contDiff_exp.comp_contMDiff hτ) contMDiff_const)
+      hfg le_rfl
+  · dsimp only
+    obtain ⟨s, hs⟩ | ⟨s, hs⟩ :=
+      exists_collaredConcat_eq (fun t ↦ f (t, x)) (fun t ↦ g (t, x)) r <;> rw [hs]
+    · simp only [f, ContMDiffMap.expMul_apply]
+      exact Real.exp_pos _
+    · -- `(1 - s) e^τ + s ≥ (1 - s) + s = 1`, since `τ ≥ 0`.
+      have h1 := Real.one_le_exp (hτ0 x)
+      have hs1 := unitInterval.le_one s
+      simp only [g, mul_one]
+      nlinarith
+  · funext x
+    simp [f, hτ']
+  · funext x
+    simp [g]
+  · dsimp only
+    rw [collaredConcat_def, collaredConcat_def]
+    split_ifs
+    · exact hAval _ x
+    · simp only [g, mul_one]
+      exact hval _ x hx
 
 end IsWeinsteinStructure
 
