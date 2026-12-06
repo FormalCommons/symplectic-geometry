@@ -10,13 +10,17 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.Prod
+import TauCeti.Topology.Frontier
 
 /-!
 # Basic facts about diffeotopies
 
 For a diffeotopy `φ_t`, `t ∈ [0, 1]`, of a manifold `M` (`TauCeti.Diffeotopy`), of any smoothness,
 `φ_t x` lies in the connected component of `x`, since `t ↦ φ_t x` is a path from `x`
-(`TauCeti.Diffeotopy.connectedComponent_apply`).
+(`TauCeti.Diffeotopy.connectedComponent_apply`). For the same reason, a diffeotopy that fixes
+the frontier of a set `K` at all times maps `K` onto itself at every time: a path from a point of
+`K` to a point outside meets the frontier, and the points of the frontier do not move
+(`TauCeti.Diffeotopy.image_timeSlice_eq_of_forall_mem_frontier`).
 
 A diffeomorphism `Ψ` of `[0, 1] × M` that preserves the time coordinate need not be the identity
 at time zero, but composing it with `id × Ψ_0⁻¹`, for its time-zero slice `Ψ_0`, gives the
@@ -44,6 +48,8 @@ for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models, with the sa
 ## Main results
 
 * `TauCeti.Diffeotopy.connectedComponent_apply`: `φ_t x` lies in the connected component of `x`.
+* `TauCeti.Diffeotopy.image_timeSlice_eq_of_forall_mem_frontier`: a diffeotopy fixing the
+  frontier of `K` maps `K` onto itself at every time.
 * `TauCeti.Diffeotopy.timeSlice_eq_slice`: `Φ.timeSlice t` is the slice at `t` of the total
   diffeomorphism of `Φ` (`Diffeomorph.slice`).
 * `TauCeti.Diffeotopy.timeSlice_subtype`, `TauCeti.Diffeotopy.final_subtype`: the time slices
@@ -69,6 +75,41 @@ theorem connectedComponent_apply (Φ : Diffeotopy J n M) (p : unitInterval × M)
   have hsub := (isPreconnected_univ.image _ hc.continuousOn).subset_connectedComponent
     ⟨0, mem_univ _, Φ.apply_zero p.2⟩
   exact (connectedComponent_eq (hsub ⟨p.1, mem_univ _, rfl⟩)).symm
+
+/-- A diffeotopy that fixes every point of the frontier of a set `K` at all times keeps every
+other point on its side of `K`: `φ_t x ∈ K` if and only if `x ∈ K`. -/
+theorem apply_mem_iff_of_forall_mem_frontier (Φ : Diffeotopy J n M) {K : Set M}
+    (hK : ∀ t, ∀ x ∈ frontier K, Φ (t, x) = x) (p : unitInterval × M) :
+    Φ p ∈ K ↔ p.2 ∈ K := by
+  obtain ⟨t, x⟩ := p
+  -- If the path `s ↦ φ_s x`, `s ∈ [0, t]`, meets `K` and its complement, it meets the frontier
+  -- of `K` at some `φ_s x = z`; then `φ_s z = z`, so `x = z` is fixed at all times.
+  by_contra h
+  have hc : Continuous fun s : unitInterval ↦ Φ (s, x) := Φ.contMDiff.continuous.curry_left
+  have hpc : IsPreconnected ((fun s ↦ Φ (s, x)) '' Icc 0 t) :=
+    isPreconnected_Icc.image _ hc.continuousOn
+  have h0 : Φ (0, x) ∈ (fun s ↦ Φ (s, x)) '' Icc 0 t := ⟨0, ⟨le_rfl, t.property.1⟩, rfl⟩
+  have h1 : Φ (t, x) ∈ (fun s ↦ Φ (s, x)) '' Icc 0 t := ⟨t, ⟨t.property.1, le_rfl⟩, rfl⟩
+  rw [Φ.apply_zero] at h0
+  obtain ⟨_, ⟨s, -, rfl⟩, hs⟩ : ((fun s ↦ Φ (s, x)) '' Icc 0 t ∩ frontier K).Nonempty := by
+    by_cases hx : x ∈ K
+    · exact hpc.inter_frontier_nonempty ⟨x, h0, hx⟩ ⟨_, h1, fun h' ↦ h (iff_of_true h' hx)⟩
+    · exact hpc.inter_frontier_nonempty ⟨_, h1, by_contra fun h' ↦ h (iff_of_false h' hx)⟩
+        ⟨x, h0, hx⟩
+  have hinj : Function.Injective fun y ↦ Φ (s, y) := fun a b hab ↦
+    (Φ.timeSlice s).injective (show Φ.timeSlice s a = Φ.timeSlice s b by
+      rw [timeSlice_apply, timeSlice_apply]; exact hab)
+  have hx : x = Φ (s, x) := hinj (hK s _ hs).symm
+  rw [hx, hK t _ hs] at h
+  exact h Iff.rfl
+
+/-- A diffeotopy that fixes every point of the frontier of a set `K` at all times maps `K` onto
+itself at every time. -/
+theorem image_timeSlice_eq_of_forall_mem_frontier (Φ : Diffeotopy J n M) {K : Set M}
+    (hK : ∀ t, ∀ x ∈ frontier K, Φ (t, x) = x) (t : unitInterval) :
+    Φ.timeSlice t '' K = K :=
+  ((Set.preimage_eq_iff_eq_image (Φ.timeSlice t).toEquiv.bijective).1 (Set.ext fun x ↦ by
+    simpa [timeSlice_apply] using Φ.apply_mem_iff_of_forall_mem_frontier hK (t, x))).symm
 
 /-- The time-`t` slice of a diffeotopy is the slice at `t` of its total diffeomorphism. -/
 theorem timeSlice_eq_slice (Φ : Diffeotopy J n M) (t : unitInterval) :

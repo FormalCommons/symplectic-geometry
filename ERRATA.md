@@ -160,6 +160,35 @@ Each entry has this form:
   `exists_isWeinsteinDomain_compl_zeroSet`.
 - **Issue:** #12634.
 
+### Giroux's Lemma 19 smooths the wrong maximum
+
+- **Where:** [Giroux2017], proof of Lemma 19 (arXiv:1803.05929v1), used
+  for *Stein and Weinstein complements of Donaldson hypersurfaces* in
+  `atlas/constructing-symplectic-manifolds.md` through Corollary 18.
+- **Error:** the proof builds $\phi_2=(w+c\phi_1)\phi_1$ and
+  $\phi_3=a\phi_1+b$, and has three slips there. It takes
+  "$b := \tfrac12 \sup \{\phi_2(x) \mid \phi(x) = -\delta\}$", where the
+  level of $\phi_1$, not of the function $\phi$ being built, is meant. It
+  asks for "$a < \frac b \delta$": since $\phi_2<0$ on
+  $\{\phi_1=-\delta\}$, $b<0$, so no positive $a$, which the
+  $J$-convexity of $\phi_3$ needs, satisfies this. And it smooths
+  "$\max (\phi_1,\phi_2)$", which is not $\phi_2$ near $\partial F$ and
+  so does not have the differential $w\,d\phi_1$ there; the function to
+  smooth is $\max(\phi_2,\phi_3)$. The statement also claims that the new
+  function is Morse and equivalent to $\phi_1$, which the proof does not
+  address and nothing downstream uses.
+- **Fix:** `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`
+  (`Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`) takes
+  $b$ from the level $\{\phi_1=-\delta\}$, $0<a<-b/\delta$ (precisely
+  $a=-b/(2\delta)$), and the smoothed maximum of $\phi_2$ and $\phi_3$. It
+  claims that $\psi$ is strictly plurisubharmonic near the sublevel, with
+  the same sublevel and level as $\phi_1$, the prescribed differential
+  along the level, and no critical points in the sublevel but those of
+  $\phi_1$; it does not claim the Morse property or the equivalence. For
+  the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
+  $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
+- **Issue:** #14761.
+
 ### Giroux's Section C stops at the compact domain
 
 - **Where:** [Giroux2017], Section C (Theorem 17, Corollary 18, Lemma 19)
