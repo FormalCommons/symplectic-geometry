@@ -20,10 +20,11 @@ facts about convergence in Mathlib's `Lᵖ` spaces to Tau Ceti's spaces
   subsequence that converges at almost every point, as for functions (Mathlib's
   `MeasureTheory.TendstoInMeasure.exists_seq_tendsto_ae`, through
   `MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm`).
-* `TauCeti.LpSection.lintegral_enorm_pow_mul_le_of_tendsto`: weighted integrals
+* `TauCeti.LpSection.lintegral_enorm_pow_mul_le_liminf_of_tendsto`: weighted integrals
   `∫⁻ ‖f x‖ₑ ^ q * w x ∂μ` are lower semicontinuous along limits in `Lᵖ`, for any weight `w`, even
   one for which these integrals are not continuous in the `Lᵖ` norm. This is Fatou's lemma
-  (`MeasureTheory.lintegral_liminf_le'`) along the subsequence above.
+  (`MeasureTheory.lintegral_liminf_le'`) along a sequence of indices that realizes the lower
+  limit, refined to the subsequence above.
 -/
 
 public section
@@ -56,30 +57,32 @@ theorem exists_seq_strictMono_ae_tendsto {f : ℕ → LpSection 𝕜 F E p μ} {
     (by simpa only [sub_zero] using h)).exists_seq_tendsto_ae
   exact ⟨ns, hns, hae.mono fun x hx ↦ tendsto_iff_norm_sub_tendsto_zero.2 hx⟩
 
-/-- **Fatou's lemma along a limit in `Lᵖ`.** Let `f n → g` in `Lᵖ`, `w` an almost everywhere
-measurable weight, and `c n → c₀` with `∫⁻ ‖f n x‖ₑ ^ q * w x ∂μ ≤ c n` for every `n`. Then
-`∫⁻ ‖g x‖ₑ ^ q * w x ∂μ ≤ c₀`. -/
-theorem lintegral_enorm_pow_mul_le_of_tendsto {f : ℕ → LpSection 𝕜 F E p μ}
+/-- **Fatou's lemma along a limit in `Lᵖ`.** If `f n → g` in `Lᵖ` and `w` is an almost everywhere
+measurable weight, then `∫⁻ ‖g x‖ₑ ^ q * w x ∂μ` is at most the lower limit of the integrals
+`∫⁻ ‖f n x‖ₑ ^ q * w x ∂μ`. -/
+theorem lintegral_enorm_pow_mul_le_liminf_of_tendsto {f : ℕ → LpSection 𝕜 F E p μ}
     {g : LpSection 𝕜 F E p μ} (hf : Tendsto f atTop (𝓝 g)) (q : ℕ) {w : B → ℝ≥0∞}
-    (hw : AEMeasurable w μ) {c : ℕ → ℝ≥0∞} {c₀ : ℝ≥0∞} (hc : Tendsto c atTop (𝓝 c₀))
-    (hle : ∀ n, ∫⁻ x, ‖f n x‖ₑ ^ q * w x ∂μ ≤ c n) :
-    ∫⁻ x, ‖g x‖ₑ ^ q * w x ∂μ ≤ c₀ := by
-  obtain ⟨ns, hns, hae⟩ := exists_seq_strictMono_ae_tendsto hf
+    (hw : AEMeasurable w μ) :
+    ∫⁻ x, ‖g x‖ₑ ^ q * w x ∂μ ≤ liminf (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ q * w x ∂μ) atTop := by
+  -- A sequence of indices along which the integrals tend to their lower limit, and then a
+  -- subsequence of it along which the sections converge almost everywhere.
+  obtain ⟨ms, hms, hms'⟩ := exists_seq_tendsto_liminf (f := atTop)
+    (u := fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ q * w x ∂μ)
+  obtain ⟨ns, hns, hae⟩ := exists_seq_strictMono_ae_tendsto (hf.comp hms')
   have hm (n : ℕ) : AEMeasurable (fun x ↦ ‖f n x‖ₑ ^ q * w x) μ := by
     simp_rw [← ofReal_norm]
     exact ((f n).aestronglyMeasurable_norm.aemeasurable.ennreal_ofReal.pow_const q).mul hw
   calc ∫⁻ x, ‖g x‖ₑ ^ q * w x ∂μ
-      ≤ ∫⁻ x, liminf (fun i ↦ ‖f (ns i) x‖ₑ ^ q * w x) atTop ∂μ := by
+      ≤ ∫⁻ x, liminf (fun i ↦ ‖f (ms (ns i)) x‖ₑ ^ q * w x) atTop ∂μ := by
         refine lintegral_mono_ae (hae.mono fun x hx ↦ ?_)
         by_cases h0 : ‖g x‖ₑ ^ q = 0
         · rw [h0, zero_mul]
           exact zero_le
         · exact (ENNReal.Tendsto.mul_const (((ENNReal.continuous_pow q).tendsto _).comp
             hx.eNorm) (Or.inl h0)).liminf_eq.ge
-    _ ≤ liminf (fun i ↦ ∫⁻ x, ‖f (ns i) x‖ₑ ^ q * w x ∂μ) atTop :=
-        lintegral_liminf_le' fun i ↦ hm (ns i)
-    _ ≤ liminf (fun i ↦ c (ns i)) atTop := liminf_le_liminf (.of_forall fun i ↦ hle (ns i))
-    _ = c₀ := (hc.comp hns.tendsto_atTop).liminf_eq
+    _ ≤ liminf (fun i ↦ ∫⁻ x, ‖f (ms (ns i)) x‖ₑ ^ q * w x ∂μ) atTop :=
+        lintegral_liminf_le' fun i ↦ hm (ms (ns i))
+    _ = _ := (hms.comp hns.tendsto_atTop).liminf_eq
 
 end TauCeti.LpSection
 

@@ -25,16 +25,17 @@ and `ρ` smooth near `L` and strictly plurisubharmonic at every point of `L`. Fo
 `SymplecticGeometry.exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add` of
 `Dbar/BasicEstimate.lean` holds for smooth `(0,1)`-forms with compact support. This file extends
 it to every class `F` in the domains of the Hilbert adjoint `T†` and of `S`, provided that the
-term in `‖dσ‖²` is absorbed by the Levi form of `χ` and that `Ω` has cut-offs `η ν` whose
-differentials are bounded by `e^{σ / 2}`:
+term in `‖dσ‖²` is absorbed by the Levi form of `χ`, `C ‖dσ‖² ⟪v, v⟫ ≤ a Re L_χ(v, v)`, and that
+`Ω` has cut-offs `η ν` whose differentials are bounded by `e^{σ / 2}`:
 `(a t - A) ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`.
 
 The proof is Hörmander's density argument, in three steps.
 
-* For smooth forms `f` with compact support in `Ω`, apply the estimate of `Dbar/BasicEstimate.lean`
-  with `min l (C / a ‖dσ'‖²)` in place of `l`, where `σ'` is a global smooth function equal to `σ`
-  near the support of `f`. On the support of `f` this function is `C / a ‖dσ‖²`, so the term in
-  `‖dσ‖²` cancels; it is almost everywhere measurable on `Ω` since `l` is.
+* For smooth forms `f` with support in `L ∩ Ω`, apply the estimate of `Dbar/BasicEstimate.lean`
+  with `l` equal to `C / a ‖dσ'‖²` on the support of `f` and to `0` off it, where `σ'` is a global
+  smooth function equal to `σ` near the support of `f`. Then `l` is measurable, and the term in
+  `‖dσ‖²` cancels on the support of `f`
+  (`SymplecticGeometry.exists_mul_setIntegral_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`).
 * For classes vanishing off a compact subset of `Ω`, approximate jointly in the graph norms of
   `T†` and `S` by smooth forms
   (`SymplecticGeometry.exists_smoothForm_tendsto_of_ae_eq_zero_off_isCompact`).
@@ -45,14 +46,16 @@ The proof is Hörmander's density argument, in three steps.
   `SymplecticGeometry.tendsto_weakDbarOne_of_ae_eq_smul`).
 
 In the last two steps the weight `e^{-σ}` relating the norms for `φ₂` and `φ₃` need not be
-bounded, so the left side passes to the limit by Fatou's lemma along an almost everywhere
-convergent subsequence (`TauCeti.LpSection.lintegral_enorm_pow_mul_le_of_tendsto`), and is stated
-as a lower Lebesgue integral.
+bounded, so the left side passes to the limit by Fatou's lemma
+(`TauCeti.LpSection.lintegral_enorm_pow_mul_le_liminf_of_tendsto`), and is stated as a lower
+Lebesgue integral.
 
 ## Main results
 
 * `SymplecticGeometry.exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul`: cut-offs by
   real functions converge in the graph norms of `T†` and `S` at once.
+* `SymplecticGeometry.exists_mul_setIntegral_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add`: the
+  basic estimate for smooth forms with support in `L ∩ Ω`, with the term in `‖dσ‖²` absorbed.
 * `SymplecticGeometry.exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add`: the basic estimate
   on the domains of `T†` and `S`.
 
@@ -157,19 +160,99 @@ theorem exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul {Ω : Set M} (
     tendsto_weakDbarOne_of_ae_eq_smul hΩ hψ₂m hψ₃m hηcs (fun ν x _ ↦ hηB ν x) hη1' hdη hCS hS hv
       hvS⟩
 
+/-- **The basic estimate for smooth forms, with the gradient term absorbed.** Let `M` be a complex
+manifold with a smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ`
+smooth on an open set `W ⊇ L` and strictly plurisubharmonic at every point of `L`. Then there are
+constants `a > 0`, `A ≥ 0` and `C ≥ 0` with the following property. Let `Ω` be open with `ρ`
+smooth on `Ω`, `t ≥ 0`, and `χ` and `σ` smooth on `Ω` with
+`C ‖dσ‖² ⟪v, v⟫ ≤ a Re L_χ(x)(v, v)` for every tangent vector `v` at `x ∈ Ω` (`L_χ` being the
+Levi form). Consider the weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`, and
+the weak operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`. Then for every smooth
+`(0,1)`-form `f` with support in `L ∩ Ω`, whose class `F` lies in the domains of the Hilbert
+adjoint `T†` and of `S`, `(a t - A) ∫_Ω |f|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`, `|f|` being the
+Hermitian Gram norm. -/
+theorem exists_mul_setIntegral_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
+    (hL : IsCompact L) (hW : IsOpen W) (hLW : L ⊆ W) {ρ : M → ℝ}
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ L, IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
+    ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0,
+      ∀ Ω : Set M, IsOpen Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω → ∀ t : ℝ, 0 ≤ t →
+      ∀ χ σ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω →
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * ⟪v, v⟫ ≤ a * (manifoldLeviForm E χ x v v).re) →
+      ∀ f : SmoothForm 𝓘(ℝ, E) M ℂ 1,
+      f.IsOfType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1 →
+      tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ L ∩ Ω →
+      ∀ F : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+        ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - σ)),
+      (∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω (t • ρ + χ - σ),
+        F.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) →
+      ∀ (hT : F ∈ (LinearPMap.adjoint (𝕜 := ℂ)
+          (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ))).domain)
+        (hS : F ∈ (weakDbarOne E Ω (t • ρ + χ - σ) (t • ρ + χ)).domain),
+      (a * t - A) * ∫ x in Ω,
+          ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2 *
+          Real.exp (-(t • ρ + χ) x) ∂riemannianVolume 𝓘(ℝ, E) M ≤
+        C * (‖LinearPMap.adjoint (𝕜 := ℂ)
+              (weakDbar E Ω (t • ρ + χ - 2 • σ) (t • ρ + χ - σ)) ⟨F, hT⟩‖ ^ 2 +
+          ‖weakDbarOne E Ω (t • ρ + χ - σ) (t • ρ + χ) ⟨F, hS⟩‖ ^ 2) := by
+  obtain ⟨a, ha, A, hA, C, hC, hest⟩ :=
+    exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add hL hW hLW hρ hsp
+  refine ⟨a, ha, A, hA, C, hC,
+    fun Ω hΩ hρΩ t ht χ σ hχ hσ hσL f hf hfL F hF hT hS ↦ ?_⟩
+  set Kf := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
+  have hKfΩ : Kf ⊆ Ω := fun x hx ↦ (hfL hx).2
+  have hKf : IsCompact Kf := hL.of_isClosed_subset (isClosed_tsupport _) fun x hx ↦ (hfL hx).1
+  have hf0 (x : M) (hx : x ∉ Kf) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
+  -- A global smooth function equal to `σ` near the support of `f`.
+  obtain ⟨σ', hσ', -, -, hσσ'⟩ := hKf.exists_contMDiff_hasCompactSupport_eventuallyEq
+    𝓘(ℝ, E) hΩ hKfΩ hσ
+  have hdσ (x : M) (hx : x ∈ Kf) : mvfderiv 𝓘(ℝ, E) σ' x = mvfderiv 𝓘(ℝ, E) σ x :=
+    (hσσ'.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq
+  have hσc : Continuous fun x ↦ ‖mvfderiv 𝓘(ℝ, E) σ' x‖ := by
+    simpa only [TauCeti.Manifold.norm_mgradient_eq_norm_mvfderiv] using
+      TauCeti.Manifold.continuous_norm_mgradient (I := 𝓘(ℝ, E)) (hσ'.of_le (by simp))
+  -- The estimate of `Dbar/BasicEstimate.lean` with `l = C / a ‖dσ‖²` on the support of `f` and
+  -- `l = 0` off it, for which the coefficient `a l - C ‖dσ‖²` vanishes on the support of `f`.
+  set l : M → ℝ := Kf.indicator fun x ↦ C / a * ‖mvfderiv 𝓘(ℝ, E) σ' x‖ ^ 2
+  have hlm : AEMeasurable l ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+    (((hσc.pow 2).const_mul _).measurable.indicator
+      (isClosed_tsupport _).measurableSet).aemeasurable
+  have hl0 (x : M) (_ : x ∈ Ω) : 0 ≤ l x := indicator_nonneg (fun _ _ ↦ by positivity) x
+  have hlL (x : M) (hx : x ∈ Ω) (v : TangentSpace 𝓘(ℝ, E) x) :
+      l x * ⟪v, v⟫ ≤ (manifoldLeviForm E χ x v v).re := by
+    have h := hσL x hx v
+    by_cases hxK : x ∈ Kf
+    · simp only [l, indicator_of_mem hxK, hdσ x hxK]
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_le_iff₀ ha]
+      linarith
+    · simp only [l, indicator_of_notMem hxK, zero_mul]
+      have h0 : 0 ≤ C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * ⟪v, v⟫ :=
+        mul_nonneg (by positivity) real_inner_self_nonneg
+      exact (mul_nonneg_iff_of_pos_left ha).1 (h0.trans h)
+  rw [← integral_const_mul]
+  refine (setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_).trans_le
+    (hest Ω hΩ hρΩ t ht χ σ hχ hσ l hlm hl0 hlL f hf hfL F hF hT hS)
+  by_cases hxK : x ∈ Kf
+  · have : a * l x = C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 := by
+      simp only [l, indicator_of_mem hxK, hdσ x hxK]
+      field_simp
+    rw [this]
+    ring
+  · simp [hf0 x hxK]
+
 /-- **The basic estimate on the domains of `T†` and `S`.** Let `M` be a complex manifold with a
 smooth Riemannian metric `⟪·, ·⟫` and its volume `μ`, `L ⊆ M` compact, and `ρ` smooth on an open
 set `W ⊇ L` and strictly plurisubharmonic at every point of `L`. Then there are constants `a > 0`,
-`A ≥ 0` and `C ≥ 0` with the following property. Let `Ω ⊆ L` be open, `t ≥ 0`, `χ` and `σ`
-smooth on `Ω`, and `l : M → ℝ` almost everywhere measurable on `Ω`, nonnegative on `Ω`, with
-`l x * ⟪v, v⟫ ≤ Re L_χ(x)(v, v)` for every tangent vector `v` at `x ∈ Ω` (`L_χ` being the Levi
-form) and `C ‖dσ‖² ≤ a l` on `Ω`. Let `η ν` be functions smooth on `Ω`, with compact support in
-`Ω` and values in `[0, 1]`, with `‖dη ν‖² ≤ e^σ` on `Ω`, and with `η ν x → 1` and `dη ν x → 0`
-at every `x ∈ Ω`. Consider the weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and
-`φ₃ = t ρ + χ`, and the weak operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`.
-Then every square-integrable `(0,1)`-form `F` of weight `φ₂` in the domains of the Hilbert adjoint
-`T†` and of `S` satisfies `(a t - A) ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`, the integral
-being a lower Lebesgue integral and `|F|` the Hermitian Gram norm. -/
+`A ≥ 0` and `C ≥ 0` with the following property. Let `Ω ⊆ L` be open, `t ≥ 0`, and `χ` and `σ`
+smooth on `Ω` with `C ‖dσ‖² ⟪v, v⟫ ≤ a Re L_χ(x)(v, v)` for every tangent vector `v` at `x ∈ Ω`
+(`L_χ` being the Levi form). Let `η ν` be functions smooth on `Ω`, with support in `Ω` and values
+in `[0, 1]`, with `‖dη ν‖² ≤ e^σ` on `Ω`, and with `η ν x → 1` and `dη ν x → 0` at every
+`x ∈ Ω`. Consider the weights `φ₁ = t ρ + χ - 2 σ`, `φ₂ = t ρ + χ - σ` and `φ₃ = t ρ + χ`, and
+the weak operators `T = weakDbar E Ω φ₁ φ₂` and `S = weakDbarOne E Ω φ₂ φ₃`. Then every
+square-integrable `(0,1)`-form `F` of weight `φ₂` in the domains of the Hilbert adjoint `T†` and of
+`S` satisfies `(a t - A) ∫_Ω |F|² e^{-φ₃} dμ ≤ C (‖T† F‖² + ‖S F‖²)`, the integral being a lower
+Lebesgue integral and `|F|` the Hermitian Gram norm. -/
 theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
     (hL : IsCompact L) (hW : IsOpen W) (hLW : L ⊆ W) {ρ : M → ℝ}
     (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
@@ -177,13 +260,10 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
     ∃ a > 0, ∃ A ≥ 0, ∃ C ≥ 0,
       ∀ Ω : Set M, IsOpen Ω → Ω ⊆ L → ∀ t : ℝ, 0 ≤ t →
       ∀ χ σ : M → ℝ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ χ Ω → ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ σ Ω →
-      ∀ l : M → ℝ, AEMeasurable l ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) →
-      (∀ x ∈ Ω, 0 ≤ l x) →
-      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x, l x * ⟪v, v⟫ ≤ (manifoldLeviForm E χ x v v).re) →
-      (∀ x ∈ Ω, C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 ≤ a * l x) →
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 * ⟪v, v⟫ ≤ a * (manifoldLeviForm E χ x v v).re) →
       ∀ η : ℕ → M → ℝ, (∀ ν, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (η ν) Ω) →
-      (∀ ν, IsCompact (tsupport (η ν))) → (∀ ν, tsupport (η ν) ⊆ Ω) →
-      (∀ ν x, η ν x ∈ Icc 0 1) →
+      (∀ ν, tsupport (η ν) ⊆ Ω) → (∀ ν x, η ν x ∈ Icc 0 1) →
       (∀ ν, ∀ x ∈ Ω, ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖ ^ 2 ≤ Real.exp (σ x)) →
       (∀ x ∈ Ω, Tendsto (fun ν ↦ η ν x) atTop (𝓝 1)) →
       (∀ x ∈ Ω, Tendsto (fun ν ↦ ‖mvfderiv 𝓘(ℝ, E) (η ν) x‖) atTop (𝓝 0)) →
@@ -201,15 +281,15 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
   set J := SmoothAlmostComplexStructure.ofComplexManifold E M
   set μ := riemannianVolume 𝓘(ℝ, E) M
   obtain ⟨a, ha, A, hA, C, hC, hest⟩ :=
-    exists_setIntegral_mul_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add hL hW hLW hρ hsp
+    exists_mul_setIntegral_norm_sq_mul_exp_le_norm_adjoint_weakDbar_sq_add hL hW hLW hρ hsp
   obtain ⟨K, -, hK⟩ := J.exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact hL
-  refine ⟨a, ha, A, hA, C, hC, fun Ω hΩ hΩL t ht χ σ hχ hσ l hlm hl0 hlL hlσ η hη hηc hηΩ hη01
-    hdη hη1 hdη0 F hT hS ↦ ?_⟩
+  refine ⟨a, ha, A, hA, C, hC, fun Ω hΩ hΩL t ht χ σ hχ hσ hσL η hη hηΩ hη01 hdη hη1 hdη0 F hT
+    hS ↦ ?_⟩
   have hρΩ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ Ω := hρ.mono (hΩL.trans hLW)
   have hψ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (t • ρ + χ) Ω :=
     (((contMDiffOn_const : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ (fun _ : M ↦ t) Ω).mul hρΩ).congr
       fun x _ ↦ by simp).add hχ
-  have hest' := hest Ω hΩ hρΩ t ht χ σ hχ hσ
+  have hest' := hest Ω hΩ hρΩ t ht χ σ hχ hσ hσL
   clear hest
   -- If `a t - A ≤ 0` there is nothing to prove.
   rcases le_or_gt (a * t - A) 0 with hκ | hκ
@@ -242,7 +322,7 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
       G ∈ S.domain → Prop := fun G hGT hGS ↦
     ∫⁻ x, ‖G.val x‖ₑ ^ 2 * w x ∂μ.weightedRestrict Ω (ψ - σ) ≤
       ENNReal.ofReal (C / κ * (‖T ⟨G, hGT⟩‖ ^ 2 + ‖S ⟨G, hGS⟩‖ ^ 2))
-  -- The claim passes to limits in both graph norms.
+  -- The claim passes to limits in both graph norms, by Fatou's lemma.
   have hlim (G : ComplexL2Form.ofType J 0 1 (μ.weightedRestrict Ω (ψ - σ))) (hGT : G ∈ T.domain)
       (hGS : G ∈ S.domain) (Gₙ : ℕ → ComplexL2Form.ofType J 0 1 (μ.weightedRestrict Ω (ψ - σ)))
       (hGₙT : ∀ n, Gₙ n ∈ T.domain) (hGₙS : ∀ n, Gₙ n ∈ S.domain)
@@ -250,8 +330,9 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
       (h₂ : Tendsto (fun n ↦ T ⟨Gₙ n, hGₙT n⟩) atTop (𝓝 (T ⟨G, hGT⟩)))
       (h₃ : Tendsto (fun n ↦ S ⟨Gₙ n, hGₙS n⟩) atTop (𝓝 (S ⟨G, hGS⟩))) :
       P G hGT hGS :=
-    LpSection.lintegral_enorm_pow_mul_le_of_tendsto (tendsto_subtype_rng.1 h₁) 2 hw
-      (ENNReal.tendsto_ofReal (((h₂.norm.pow 2).add (h₃.norm.pow 2)).const_mul _)) hP
+    (LpSection.lintegral_enorm_pow_mul_le_liminf_of_tendsto (tendsto_subtype_rng.1 h₁) 2
+      hw).trans ((liminf_le_liminf (.of_forall hP)).trans_eq (ENNReal.tendsto_ofReal
+        (((h₂.norm.pow 2).add (h₃.norm.pow 2)).const_mul _)).liminf_eq)
   -- Step 1: smooth forms with compact support in `Ω`.
   have hsmooth (f : SmoothForm 𝓘(ℝ, E) M ℂ 1) (hfJ : f.IsOfType J 0 1)
       (hfc : HasCompactSupport (β := E [⋀^Fin 1]→L[ℝ] ℂ) f.val)
@@ -261,43 +342,13 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
       (hGf : ∀ᵐ x ∂μ.weightedRestrict Ω (ψ - σ),
         G.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x (f.val x)) :
       P G hGT hGS := by
-    set Kf := tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
-    have hf0 (x : M) (hx : x ∉ Kf) : f.val x = 0 := image_eq_zero_of_notMem_tsupport hx
-    -- A global smooth function equal to `σ` near the support of `f`.
-    obtain ⟨σ', hσ', -, -, hσσ'⟩ := hfc.isCompact.exists_contMDiff_hasCompactSupport_eventuallyEq
-      𝓘(ℝ, E) hΩ hfΩ hσ
-    have hdσ (x : M) (hx : x ∈ Kf) : mvfderiv 𝓘(ℝ, E) σ' x = mvfderiv 𝓘(ℝ, E) σ x :=
-      (hσσ'.filter_mono (nhds_le_nhdsSet hx)).mvfderiv_eq
-    have hσc : Continuous fun x ↦ ‖mvfderiv 𝓘(ℝ, E) σ' x‖ := by
-      simpa only [TauCeti.Manifold.norm_mgradient_eq_norm_mvfderiv] using
-        TauCeti.Manifold.continuous_norm_mgradient (I := 𝓘(ℝ, E)) (hσ'.of_le (by simp))
-    set l' : M → ℝ := fun x ↦ min (l x) (C / a * ‖mvfderiv 𝓘(ℝ, E) σ' x‖ ^ 2)
-    have h1 := hest' l' (hlm.min ((hσc.pow 2).const_mul _).aemeasurable)
-      (fun x hx ↦ le_min (hl0 x hx) (by positivity))
-      (fun x hx v ↦ (mul_le_mul_of_nonneg_right (min_le_left _ _)
-        real_inner_self_nonneg).trans (hlL x hx v))
-      f hfJ (fun x hx ↦ ⟨hΩL (hfΩ hx), hfΩ hx⟩) G hGf hGT hGS
+    have hf0 (x : M) (hx : x ∉ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val) : f.val x = 0 :=
+      image_eq_zero_of_notMem_tsupport hx
     set q : M → ℝ := fun x ↦
       ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 x (f.val x)‖ ^ 2
-    -- The term in `‖dσ‖²` cancels.
-    have h2 : ∫ x in Ω, (a * t - A + a * l' x - C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2) * q x *
-          Real.exp (-ψ x) ∂μ = ∫ x in Ω, κ * (q x * Real.exp (-ψ x)) ∂μ := by
-      refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
-      by_cases hxK : x ∈ Kf
-      · have : a * l' x = C * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 := by
-          rw [show l' x = C / a * ‖mvfderiv 𝓘(ℝ, E) σ x‖ ^ 2 by
-            simp only [l', hdσ x hxK]
-            exact min_eq_right ((div_mul_eq_mul_div _ _ _).trans_le
-              ((div_le_iff₀' ha).2 (hlσ x hx)))]
-          field_simp
-        simp only [κ]
-        rw [this]
-        ring
-      · simp [q, hf0 x hxK]
-    have h3 : κ * ∫ x in Ω, q x * Real.exp (-ψ x) ∂μ ≤
-        C * (‖T ⟨G, hGT⟩‖ ^ 2 + ‖S ⟨G, hGS⟩‖ ^ 2) := by
-      rw [← integral_const_mul, ← h2]
-      exact h1
+    have h1 : κ * ∫ x in Ω, q x * Real.exp (-ψ x) ∂μ ≤
+        C * (‖T ⟨G, hGT⟩‖ ^ 2 + ‖S ⟨G, hGS⟩‖ ^ 2) :=
+      hest' f hfJ (fun x hx ↦ ⟨hΩL (hfΩ hx), hfΩ hx⟩) G hGf hGT hGS
     have he : ContinuousOn (fun x ↦ Real.exp (-ψ x)) Ω :=
       Real.continuous_exp.comp_continuousOn hψ.continuousOn.neg
     have iq : IntegrableOn (fun x ↦ q x * Real.exp (-ψ x)) Ω μ :=
@@ -361,7 +412,8 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
       hψ.continuousOn hη hη01 hCT hCS hη1 (fun x hx ↦ squeeze_zero (fun _ ↦ norm_nonneg _)
         (fun ν ↦ hd ν x hx) (by simpa using (hdη0 x hx).const_mul K)) hT hS
   have hP (ν : ℕ) : P (v ν) (hvT ν) (hvS ν) := by
-    refine hcpt _ _ _ (hηc ν) (hηΩ ν) ((hv ν).mono fun x hx hxK ↦ ?_)
+    refine hcpt _ _ _ (hL.of_isClosed_subset (isClosed_tsupport _) ((hηΩ ν).trans hΩL)) (hηΩ ν)
+      ((hv ν).mono fun x hx hxK ↦ ?_)
     rw [hx]
     simp [image_eq_zero_of_notMem_tsupport hxK]
   have hPF : P F hT hS := hlim F hT hS v hvT hvS hP h₁ h₂ h₃
