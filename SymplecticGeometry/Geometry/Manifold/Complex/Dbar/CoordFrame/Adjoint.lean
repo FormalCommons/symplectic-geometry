@@ -29,7 +29,7 @@ unitary frame in the coordinate forms and `d = unitaryCoframeDualCoeffAt b p`, t
 transpose of `a⁻¹`. At a point where a `1`-form `α` has type `(0,1)`, its coefficients in the
 unitary frame are `⟪ω j, α⟫ = ∑ k, conj (d j k) α(dφ⁻¹ (b k))`
 (`SymplecticGeometry.complexAlternatingFormInner_unitaryCoframeAt_eq_sum`, in
-`Dbar/UnitaryCoframe.lean`), since
+`Dbar/Coframe/Basic.lean`), since
 `α(dφ⁻¹ (b k)) = ∑ j, ⟪ω j, α⟫ a j k`. And the conjugate Wirtinger derivative is conjugate
 linear in its direction, so `conj (∂̄_{X j} θ) = ∑ m, d j m conj (∂̄_{b m} θ)` for the dual
 frame `X j = ∑ m, d j m • b m`. Collecting terms gives the coefficients

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -43,7 +43,7 @@ integrals over `D` for the Haar measure of a real basis of `E`, with the Riemann
 The `∂̄` that appears there is that of `θ ∘ φ` at points of the chart's source.
 
 To read it through `θ` itself, take `p : M`, `U = unitaryCoframeDomain E p`, the cut-off unitary
-coframe `ω j = unitaryCoframeCutoffForm b p j` of `Dbar/UnitaryCoframe.lean` for a complex basis
+coframe `ω j = unitaryCoframeCutoffForm b p j` of `Dbar/Coframe/Basic.lean` for a complex basis
 `b` of `E`, and `X j z = unitaryCoframeDualAt b p j z` its dual frame read in the chart `φ` at `p`.
 For a smooth `θ` supported in `φ '' (U ∩ Ω)`, the conjugated identity of the first theorem reads
 `∫ κ ∑ j conj (∂̄_{X j z} θ) Fⱼ e^{-ψ₂ ∘ φ.symm} = ∫ κ (T† F ∘ φ.symm) conj θ e^{-ψ₁ ∘ φ.symm}`
