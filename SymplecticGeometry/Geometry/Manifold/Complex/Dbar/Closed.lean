@@ -74,16 +74,17 @@ theorem isClosed_weakDbar (hΩ : IsOpen Ω) (hψ₁ : ContinuousOn ψ₁ Ω) (h�
   intro x v
   refine ⟨locallyIntegrableOn_comp_extChartAt_symm_of_memLp one_le_two (Lp.memLp p.1) hΩ hψ₁ x
     (Module.finBasis ℝ E).addHaar,
-    p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v],
+    p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v]
+      (Module.finBasis ℝ E).addHaar,
     fun θ hθ hθc hθD ↦ ?_⟩
   have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
   -- Both sides of the weak equation are Lipschitz, hence continuous, in the class.
   obtain ⟨K₁, hK₁⟩ := exists_lipschitzWith_setIntegral_comp_extChartAt_symm_mul (p := 2) hΩ hψ₁ x
-    (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
-    ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)
+    (Module.finBasis ℝ E).addHaar (hθ₁.continuous_conjWirtingerDeriv_apply v)
+    (hθc.conjWirtingerDeriv_apply v) ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)
   obtain ⟨K₂, hK₂⟩ :=
     ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
-      ![v] hθ.continuous hθc hθD
+      (Module.finBasis ℝ E).addHaar ![v] hθ.continuous hθc hθD
   have hc := (hK₁.continuous.comp continuous_fst).add
     ((hK₂.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
@@ -106,13 +107,15 @@ theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
   have hA (f : ComplexL2Form.ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
       (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₂)) (v : E) :=
     f.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₂ x ![v]
-  refine ⟨hA p.1 v, p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₃ x ![v, w],
-    fun θ hθ hθc hθD ↦ ?_⟩
+      (Module.finBasis ℝ E).addHaar
+  refine ⟨hA p.1 v, p.2.val.locallyIntegrableOn_mpullbackWithin_extChartAt_symm hΩ hψ₃ x ![v, w]
+    (Module.finBasis ℝ E).addHaar, fun θ hθ hθc hθD ↦ ?_⟩
   have hθ₁ : ContDiff ℝ 1 θ := hθ.of_le (by simp)
   -- Each integral in the weak equation is Lipschitz, hence continuous, in the class.
   have hL (v w : E) :=
     ((ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₂ x
-      ![w] (hθ₁.continuous_conjWirtingerDeriv_apply v) (hθc.conjWirtingerDeriv_apply v)
+      (Module.finBasis ℝ E).addHaar ![w] (hθ₁.continuous_conjWirtingerDeriv_apply v)
+      (hθc.conjWirtingerDeriv_apply v)
       ((tsupport_conjWirtingerDeriv_apply_subset θ v).trans hθD)).choose_spec.continuous.comp
       (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
@@ -122,7 +125,7 @@ theorem isClosed_weakDbarOne (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn ψ₂ Ω)
         (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃)))
   obtain ⟨K, hK⟩ :=
     ComplexL2Form.exists_lipschitzWith_setIntegral_mpullbackWithin_extChartAt_symm_mul hΩ hψ₃ x
-      ![v, w] hθ.continuous hθc hθD
+      (Module.finBasis ℝ E).addHaar ![v, w] hθ.continuous hθc hθD
   have hc := ((hL v w).sub (hL w v)).add
     ((hK.continuous.comp (continuous_subtypeVal (p := (· ∈ ComplexL2Form.ofType
         (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2

@@ -71,9 +71,10 @@ Riemannian volume. The complex-linearity of the classes follows `ContMDiffSectio
 * `SymplecticGeometry.ComplexL2Form.aestronglyMeasurable_mpullbackWithin_extChartAt_symm`: for a
   measure `ν` for which the Riemannian volume restricted to an open set `Ω` is absolutely
   continuous, a class read in a preferred chart, through the pullback by the inverse chart, is
-  measurable on the chart image of `Ω`. It is the coordinate of the class in a trivialization of
-  the atlas, and Haar measure on the chart image, carried to `M`, has at least the null sets of
-  the volume (`TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`).
+  measurable on the chart image of `Ω`, for any additive Haar measure on the model. It is the
+  coordinate of the class in a trivialization of the atlas, and Haar measure on the chart image,
+  carried to `M`, has at least the null sets of the volume
+  (`TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`).
 * `SymplecticGeometry.WithHermitianGram.aestronglyMeasurableSection_wedgeMul`: the pointwise
   wedge of two measurable sections of complex-valued forms is measurable.
 
@@ -173,28 +174,24 @@ open Set TauCeti
 /-- For a measure `ν` on `M` for which the Riemannian volume restricted to an open set `Ω` is
 absolutely continuous, the reading of a class of `ComplexL2Form I M k ν` in the preferred chart at
 `x`, the pullback of a representative by the inverse chart evaluated on `v`, is almost everywhere
-strongly measurable on the chart image of `Ω` for Haar measure. -/
+strongly measurable on the chart image of `Ω` for any additive Haar measure `μ` on the model. -/
 theorem aestronglyMeasurable_mpullbackWithin_extChartAt_symm (hΩ : IsOpen Ω) {ν : Measure M}
     (hν : (riemannianVolume I M).restrict Ω ≪ ν) (f : ComplexL2Form I M k ν) (x : M)
-    (v : Fin k → E) :
+    (v : Fin k → E) (μ : Measure E) [μ.IsAddHaarMeasure] :
     AEStronglyMeasurable (fun y ↦ mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I)
         (fun p ↦ (WithHermitianGram.toWithHermitianGram I M k p).symm (f p)) y v)
-      ((Module.finBasis ℝ E).addHaar.restrict
-        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)) := by
+      (μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)) := by
   set φ := extChartAt I x
   set e := trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x
   have hD := isOpen_extChartAt_target_inter_preimage (I := I) hΩ x
-  have hm := aemeasurable_extChartAt_symm_restrict (Module.finBasis ℝ E).addHaar x
-    hD.measurableSet inter_subset_left
+  have hm := aemeasurable_extChartAt_symm_restrict μ x hD.measurableSet inter_subset_left
   have hbase : ∀ y ∈ φ.target, φ.symm y ∈ e.baseSet := fun y hy ↦ by
     rw [WithHermitianGram.trivializationAt_baseSet]
     exact extChartAt_symm_mem_chart_source hy
   -- Haar measure on the chart image, carried to `M`, lives on the base set of `e` and has at
   -- least the null sets of `ν` there.
-  have hac : ((Module.finBasis ℝ E).addHaar.restrict (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm ≪
-      ν.restrict e.baseSet := by
-    have hmem : ∀ᵐ p ∂((Module.finBasis ℝ E).addHaar.restrict
-        (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm, p ∈ e.baseSet := by
+  have hac : (μ.restrict (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm ≪ ν.restrict e.baseSet := by
+    have hmem : ∀ᵐ p ∂(μ.restrict (φ.target ∩ φ.symm ⁻¹' Ω)).map φ.symm, p ∈ e.baseSet := by
       refine (ae_map_iff hm e.open_baseSet.measurableSet).2 ?_
       filter_upwards [ae_restrict_mem hD.measurableSet] with y hy using hbase y hy.1
     rw [← Measure.restrict_eq_self_of_ae_mem hmem]
