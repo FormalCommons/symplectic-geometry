@@ -14,6 +14,8 @@ import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.TrappedOrbit
+import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
+import TauCeti.Geometry.Manifold.VectorField.Transverse
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -131,6 +133,14 @@ time that varies from orbit to orbit and with critical points inside `{g < 0}`.
 * `SymplecticGeometry.IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq`: for a Weinstein
   cobordism, a diffeomorphism `x ↦ Φ (τ x) x`, fixing `{f ≤ a}` and the stable sets in `K`,
   carries `{g ≤ 0}` onto `{f ≤ b}`, for a time `τ` with `0 < 1 + dτ(X)`.
+* `SymplecticGeometry.IsWeinsteinStructure.stableSet_subset_setOf_lt`: if `0 < dg(X)` on
+  `g ⁻¹' {c}`, the stable set of a point of `{g < c}` lies in `{g < c}`, since forward orbits
+  from `{c ≤ g}` stay there.
+* `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`:
+  the same move for a Weinstein structure whose critical points all lie in `{g < 0}`, taking the
+  cobordism from a level below the range of `f` to `b`; it also carries `g ⁻¹' {0}` onto
+  `f ⁻¹' {b}`, as both are frontiers of the sublevels
+  (`TauCeti.frontier_setOf_le_eq_of_mvfderiv_pos`, `TauCeti.IsRegularValue.frontier_setOfPred_le`).
 
 ## References
 
@@ -604,6 +614,71 @@ theorem exists_diffeomorph_image_sublevel_eq (hW : IsWeinsteinCobordism ω X f a
       (fun y hy ↦ hgb y hy.le) (hτ.mdifferentiable (by simp)) hpos hμ0 hx
 
 end IsWeinsteinCobordism
+
+namespace IsWeinsteinStructure
+
+variable (hW : IsWeinsteinStructure ω X f) {g : M → ℝ}
+include hW
+
+/-- **Stable sets of points of `{g < c}` lie in `{g < c}`.** If `dg(X) > 0` at the points of
+`g ⁻¹' {c}`, for the field `X` of a Weinstein structure with flow `Φ` and a differentiable `g`,
+then forward orbits that start in `{c ≤ g}` stay there, so the stable set of a point `p` with
+`g p < c` lies in `{g < c}`. -/
+theorem stableSet_subset_setOf_lt (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g) {c : ℝ}
+    (hgX : ∀ x, g x = c → 0 < mvfderiv 𝓘(ℝ, E) g x (X x)) {p : M} (hp : g p < c) :
+    hW.flow.stableSet p ⊆ {x | g x < c} := by
+  intro x hx
+  refine mem_ofPred.2 (lt_of_not_ge fun hcx ↦ hp.not_ge ?_)
+  have hγ : Continuous fun t ↦ hW.flow t x := (hW.isMIntegralCurve_flow x).continuous
+  refine ge_of_tendsto ((hg.continuous.tendsto p).comp (Flow.mem_stableSet.1 hx))
+    ((eventually_gt_atTop 0).mono fun t ht ↦ ?_)
+  refine (IsMIntegralCurve.lt_apply_of_le_apply (hW.isMIntegralCurve_flow x)
+    (hg.continuous.comp hγ) (fun s hs ↦ ⟨hg _, hgX _ hs⟩) (s := 0) ?_ ht).le
+  simpa only [Function.comp_apply, Flow.map_zero_apply] using hcx
+
+/-- **A domain transverse to the flow around the critical points is moved onto a sublevel.**
+Let `(ω, X, f)` be a Weinstein structure with flow `Φ`, and let `g` be a smooth function such that
+`X` points out of `{g ≤ 0}` along `g ⁻¹' {0}` (`0 < dg(X)` there), every critical point of `f`
+lies in `{g < 0}`, and `f < b` on `{g ≤ 0}`. Then there are a smooth, nonnegative, compactly
+supported `τ` with `0 < 1 + dτ(X)` everywhere and a diffeomorphism `Ψ x = Φ (τ x) x` of `M` that
+carries `{g ≤ 0}` onto `{f ≤ b}` and `g ⁻¹' {0}` onto `f ⁻¹' {b}`. -/
+theorem exists_diffeomorph_image_sublevel_eq_image_level_eq
+    (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g)
+    (hgX : ∀ x, g x = 0 → 0 < mvfderiv 𝓘(ℝ, E) g x (X x))
+    (hc : criticalPoints 𝓘(ℝ, E) f ⊆ {x | g x < 0}) {b : ℝ}
+    (hgb : ∀ x, g x ≤ 0 → f x < b) :
+    ∃ τ : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) τ ∧ (∀ x, 0 ≤ τ x) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (X x)) ∧
+      ∃ Ψ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
+        (∀ x, Ψ x = hW.flow (τ x) x) ∧
+        Ψ '' {x | g x ≤ 0} = {x | f x ≤ b} ∧ Ψ '' {x | g x = 0} = {x | f x = b} := by
+  have hgd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g := hg.mdifferentiable (by simp)
+  -- `b` is a regular value, as the critical points lie in `{g < 0}`, where `f < b`.
+  have hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b :=
+    isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, hx, hxb⟩ ↦
+      (hgb x (hc hx).le).ne hxb
+  -- The cobordism between a level `a` below the range of `f` and `b`.
+  obtain ⟨m, hm⟩ := hW.bddBelow
+  have hfa (x : M) : min m b - 1 < f x := by
+    linarith [min_le_left m b, hm (mem_range_self x)]
+  have hC : IsWeinsteinCobordism ω X f (min m b - 1) b :=
+    ⟨hW, by linarith [min_le_right m b],
+      isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, _, hxa⟩ ↦ (hfa x).ne' hxa, hb⟩
+  have hK : {x | f x ≤ min m b - 1} ∪ ⋃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc (min m b - 1) b,
+      hC.isWeinsteinStructure.flow.stableSet p ⊆ {x | g x < 0} := by
+    rintro x (hx | hx)
+    · exact ((hfa x).not_ge hx).elim
+    · obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.1 hx
+      exact hW.stableSet_subset_setOf_lt hgd hgX (hc hp.1) hxp
+  obtain ⟨τ, hτ, hτ0, -, -, hτc, hpos, Ψ, hΨ, hΨK⟩ :=
+    hC.exists_diffeomorph_image_sublevel_eq hg hgX hK hgb
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, ?_⟩
+  -- The levels are the frontiers of the sublevels, and `Ψ` is a homeomorphism.
+  rw [← frontier_setOf_le_eq_of_mvfderiv_pos (I := 𝓘(ℝ, E)) hg.continuous hgX,
+    ← hb.frontier_setOfPred_le hW.isGeneralizedMorse.contMDiff.continuous, ← hΨK]
+  exact Ψ.toHomeomorph.image_frontier _
+
+end IsWeinsteinStructure
 
 end SymplecticGeometry
 
