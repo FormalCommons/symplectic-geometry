@@ -59,7 +59,7 @@ For the last, take `Ω_m = Ω ∩ {s < m}`, open sets increasing to `Ω`. On `Ω
 level `N` are those of `t ρ`, and `w ≤ 1` on `Ω`, so the solution of level `N` truncated to
 `Ω_N` lies in the weighted `L²` space of weight `t ρ` on `Ω`, with norm at most the square root
 of the right-hand side (`MeasureTheory.Lp.exists_ae_eq_indicator_weightedRestrict`), and solves
-the weak equation on `Ω_N` (`SymplecticGeometry.hasWeakDbarOn_dbarRoughForm_of_weakDbar_eq`).
+the weak equation on `Ω_N` (`SymplecticGeometry.hasWeakDbarOn_of_weakDbar_eq`).
 Bounded solutions on the increasing open sets `Ω_N` give one on their union `Ω`, by
 `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion` of `Dbar/Closed.lean`. When the
 right-hand side is infinite, `F₀` itself is a solution
@@ -225,24 +225,6 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
         rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _),
           Real.sq_sqrt (mul_nonneg (div_nonneg hC hκ.le) ENNReal.toReal_nonneg),
           ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hgfin]
-
-omit [T2Space M] in
-/-- If `u` lies in the domain of `T = weakDbar E Ω φ₁ φ₂` and `T u = ∂̄F₀`, that is, at almost
-every point the value of `T u` is the `1`-form `∂̄F₀`
-(`TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`), then `u` solves `∂̄u = ∂̄F₀` weakly
-on `Ω`. -/
-theorem hasWeakDbarOn_dbarRoughForm_of_weakDbar_eq {Ω : Set M} (hΩ : IsOpen Ω) {φ₁ φ₂ : M → ℝ}
-    (hφ₁ : AEMeasurable φ₁ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
-    (hφ₂ : AEMeasurable φ₂ ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω))
-    {u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₁)}
-    (hu : u ∈ (weakDbar E Ω φ₁ φ₂).domain) {F₀ : M → ℂ}
-    (hTu : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₂,
-      (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x).symm
-          ((weakDbar E Ω φ₁ φ₂ ⟨u, hu⟩).val x) =
-        (SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x) :
-    HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀) :=
-  ((mem_graph_weakDbar_iff hΩ hφ₁ hφ₂).1 (LinearPMap.mem_graph _ ⟨u, hu⟩)).congr_ae hΩ
-    (ae_of_all _ fun _ ↦ rfl) ((ae_weightedRestrict_iff hφ₂).1 (hTu.mono fun _ hx ↦ hx.symm))
 
 end Kernel
 section Level
@@ -474,8 +456,8 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
       (hΩ'o N).measurableSet (fun x hx ↦ by
         obtain ⟨h₁, h₂⟩ := hN x hx.1 hx.2.le
         simp [ψ, h₁, h₂]) u
-    refine ⟨v, (hR v).2 ?_, ((hasWeakDbarOn_dbarRoughForm_of_weakDbar_eq hΩ hφ₁m hφ₂m hu
-      hTu).mono inter_subset_left).congr_ae (hΩ'o N) ?_ (ae_of_all _ fun _ ↦ rfl)⟩
+    refine ⟨v, (hR v).2 ?_, ((hasWeakDbarOn_of_weakDbar_eq hΩ hφ₁m hφ₂m hu hTu).mono
+      inter_subset_left).congr_ae (hΩ'o N) ?_ (ae_of_all _ fun _ ↦ rfl)⟩
     · rw [← hnorm]
       refine (hvb.trans_eq (setLIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_)).trans
         (hb.trans (mul_le_mul_of_nonneg_left
