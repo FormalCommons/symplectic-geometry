@@ -160,9 +160,7 @@ theorem mfderiv_liouvilleField_mpullback (hf : ContMDiff I I' ∞ f)
     mfderiv I I' f x ((mpullback f hf α).liouvilleField x) = α.liouvilleField (f x) := by
   have hα' := (isInvertible_flat_mextDerivₗ_mpullback_iff hf hdf α).2 hα
   refine ((liouvilleField_eq_iff hα).2 fun w ↦ ?_).symm
-  obtain ⟨e, he⟩ := hdf
-  obtain ⟨u, rfl⟩ : ∃ u, mfderiv I I' f x u = w :=
-    ⟨e.symm w, by rw [← he, ContinuousLinearEquiv.coe_coe, e.apply_symm_apply]⟩
+  obtain ⟨u, rfl⟩ := hdf.surjective w
   rw [← eval₂_mpullback f hf, ← mextDerivₗ_mpullback f hf, eval₂_liouvilleField hα',
     mpullback_apply_one]
 
