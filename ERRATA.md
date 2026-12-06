@@ -205,15 +205,16 @@ Each entry has this form:
   $J$-plurisubharmonic function with the critical points of $\psi$, so
   $(V\setminus W,J)$ is still a Stein manifold of finite type; the page
   asks for $u$ and $\psi$ to be the same function.
-  - *Proof.* By rows 27d and 27e of `design/stein-weinstein.md`, which do
+  - *Proof.* By rows 27d and 27e5 of `design/stein-weinstein.md`, which do
     Corollary 18 in the library, the Weinstein domain $F$ of Theorem 2
-    embeds in a complex manifold $N$ with a Stein function $\varphi$ whose
-    form pulls back to that of $F$, with $F=\{\varphi\le c\}$, $\partial
-    F=\{\varphi=c\}$ a regular level, and the finitely many critical
-    points of $\varphi$ in $\operatorname{int}F$. Put $\psi=\varphi-c$ on
-    $\operatorname{int}F=\{\varphi<c\}$, carried to $V\setminus W$ by the
+    embeds in a complex manifold $N$ with a function $\psi$, strictly
+    plurisubharmonic near $F$, whose form pulls back to that of $F$, with
+    $F=\{\psi\le 0\}$, $\partial F=\{\psi=0\}$ a regular level, and
+    finitely many critical points of $\psi$ in $F$, all in
+    $\operatorname{int}F$. Take $\psi$ on
+    $\operatorname{int}F=\{\psi<0\}$, carried to $V\setminus W$ by the
     symplectomorphism of Theorem 2. Since $F$ is compact,
-    $\{\psi\le-\varepsilon\}=\{\varphi\le c-\varepsilon\}$ is compact and
+    $\{\psi\le-\varepsilon\}$, closed in $F$, is compact and
     holds every critical point once $\varepsilon$ is small, so none lies
     near $W$, and $\psi$ is bounded below. With $h(s)=-\log(-s)$ on
     $s<0$, $h'=-1/s>0$ and $h''=1/s^2>0$, so $u=h\circ\psi$ is strictly
