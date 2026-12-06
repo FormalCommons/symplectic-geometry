@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import Mathlib.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
@@ -51,6 +52,14 @@ function.
   where `Ψ` has invertible differential and `φ`, `ψ` are strictly plurisubharmonic at `Ψ x`, every
   form of the family has nondegenerate differential at `x`, since `(1 - s) φ + s ψ` is strictly
   plurisubharmonic at `Ψ x` and the pullback along a local diffeomorphism keeps nondegeneracy.
+* `SymplecticGeometry.mvfderiv_liouvilleField_mpullbackDCSegment_pos`: if moreover `Ψ` maps
+  `{ρ ≤ 0}` into `{φ ≤ v}`, and `x` has `ρ x = 0`, `dρ ≠ 0` at `x`, `φ (Ψ x) = v`, and at `Ψ x`
+  `dφ ≠ 0` and `dψ = w dφ` with `w > 0`, then at `x` the Liouville field of every form of the
+  family is positive for `dρ`. `Ψ` sends it to the Liouville field `X_g` of
+  `g = (1 - s) (φ - v) + s ψ` (`TauCeti.SmoothForm.mfderiv_liouvilleField_mpullback`),
+  `dg(X_g) > 0` (`SymplecticGeometry.mvfderiv_dCLiouvilleField_pos`) and `dg` is a positive
+  multiple of `dφ` there, so `d(φ ∘ Ψ)` is positive on it, and
+  `MDifferentiableAt.mvfderiv_pos_of_pos_of_eventually_le_imp_le` compares `ρ` with `φ ∘ Ψ`.
 
 ## References
 
@@ -128,6 +137,22 @@ section Nondegenerate
 
 variable [FiniteDimensional ℂ E] {φ ψ} {x : M}
 
+omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The function `(1 - s) (φ - v) + s ψ`, whose `λ` gives the family at `s`, is strictly
+plurisubharmonic wherever `φ` and `ψ` are. -/
+private theorem isManifoldStrictlyPlurisubharmonicAt_segment {y : M}
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ y)
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ y) (v : ℝ) (s : unitInterval) :
+    IsManifoldStrictlyPlurisubharmonicAt E
+      ⇑((1 - (s : ℝ)) • (φ - ContMDiffMap.const v) + (s : ℝ) • ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) y := by
+  convert hφ.mul_add_mul_add hψ (φ.contMDiff.contMDiffAt.of_le (by simp))
+    (ψ.contMDiff.contMDiffAt.of_le (by simp)) (sub_nonneg.2 (unitInterval.le_one s))
+    (unitInterval.nonneg s) (by simp) (-((1 - s) * v)) using 1
+  ext z
+  simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_smul, ContMDiffMap.coe_sub, Pi.add_apply,
+    Pi.smul_apply, Pi.sub_apply, ContMDiffMap.const_apply, smul_eq_mul]
+  ring
+
 /-- **The family has nondegenerate differentials where `φ` and `ψ` are strictly plurisubharmonic.**
 If the differential of `Ψ` at `x` is invertible and `φ` and `ψ` are strictly plurisubharmonic at
 `Ψ x`, then for every `s ∈ [0, 1]` the flat map of `d (Ψ^* ((1 - s) λ_φ + s λ_ψ))` at `x` is
@@ -137,24 +162,9 @@ theorem isInvertible_flat_mextDerivₗ_mpullbackDCSegment
     (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
     (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
     (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s)) x).IsInvertible := by
-  -- At the endpoints a coefficient vanishes, and `0 • ψ` is not strictly plurisubharmonic.
-  obtain rfl | hs0 := eq_or_ne s 0
-  · rw [mpullbackDCSegment_zero, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
-    exact isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ
-  obtain rfl | hs1 := eq_or_ne s 1
-  · rw [mpullbackDCSegment_one, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
-    exact isInvertible_flat_mextDerivₗ_covectorComplexStructure hψ
   rw [mpullbackDCSegment_eq hΨ φ ψ 0, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
-  refine isInvertible_flat_mextDerivₗ_covectorComplexStructure ?_
-  -- For `0 < s < 1`, both terms of `(1 - s) φ + s ψ` are strictly plurisubharmonic at `Ψ x`.
-  have hs : (0 : ℝ) < s := unitInterval.pos_iff_ne_zero.2 hs0
-  have hs' : 0 < 1 - (s : ℝ) := sub_pos.2 (unitInterval.lt_one_iff_ne_one.2 hs1)
-  have h := (hφ.const_mul_add 0 hs').add (hψ.const_mul_add 0 hs)
-    ((contMDiffAt_const.mul φ.contMDiff.contMDiffAt).add contMDiffAt_const |>.of_le (by simp))
-    ((contMDiffAt_const.mul ψ.contMDiff.contMDiffAt).add contMDiffAt_const |>.of_le (by simp))
-  convert h using 1
-  ext y
-  simp
+  exact isInvertible_flat_mextDerivₗ_covectorComplexStructure
+    (isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ 0 s)
 
 /-- If the differential of `Ψ` at `x` is invertible and `φ` and `ψ` are strictly
 plurisubharmonic at `Ψ x`, then for every `s ∈ [0, 1]` the two-form
@@ -168,6 +178,68 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment
     (isInvertible_flat_mextDerivₗ_mpullbackDCSegment hΨ hdΨ hφ hψ s)
 
 end Nondegenerate
+
+section Transverse
+
+variable [FiniteDimensional ℂ E] {φ ψ}
+
+/-- **The Liouville fields of the family leave the domain through its boundary.** Let `Ψ` carry
+`{ρ ≤ 0}` into `{φ ≤ v}`, and let `x` be a point with `ρ x = 0` and `dρ ≠ 0` at `x`, where `Ψ`
+has invertible differential and `φ (Ψ x) = v`. If at `Ψ x` we have `dφ ≠ 0`, `dψ = w dφ` for
+some `w > 0`, and `φ`, `ψ` strictly plurisubharmonic, then the Liouville field of every form
+`Ψ^* ((1 - s) λ_φ + s λ_ψ)` of the family is positive for `dρ` at `x`. -/
+theorem mvfderiv_liouvilleField_mpullbackDCSegment_pos {ρ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {v : ℝ}
+    (hΨK : Ψ '' (ρ ⁻¹' Iic 0) ⊆ φ ⁻¹' Iic v) {x : M} (hx : ρ x = 0) (hΨx : φ (Ψ x) = v)
+    (hc : mvfderiv 𝓘(ℝ, E) φ (Ψ x) ≠ 0) {w : ℝ} (hw : 0 < w)
+    (hψw : mvfderiv 𝓘(ℝ, E) ψ (Ψ x) = w • mvfderiv 𝓘(ℝ, E) φ (Ψ x))
+    (hρ : mvfderiv 𝓘(ℝ, E) ρ x ≠ 0)
+    (hdΨ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
+    0 < mvfderiv 𝓘(ℝ, E) ρ x ((mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField x) := by
+  set g := (1 - (s : ℝ)) • (φ - ContMDiffMap.const v) + (s : ℝ) • ψ
+  have hg : IsManifoldStrictlyPlurisubharmonicAt E g (Ψ x) :=
+    isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ v s
+  have hα := isInvertible_flat_mextDerivₗ_covectorComplexStructure hg
+  -- `Ψ` sends the field of the family at `x` to the field `X_g` of `g` at `Ψ x`.
+  have hX : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x ((mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField x) =
+      dCLiouvilleField g (Ψ x) := by
+    rw [mpullbackDCSegment_eq hΨ φ ψ v s, SmoothForm.mfderiv_liouvilleField_mpullback hΨ hdΨ hα,
+      dCLiouvilleField_def]
+  -- At `Ψ x`, `dg = c dφ` with `c = (1 - s) + s w > 0`.
+  set c := 1 - (s : ℝ) + s * w
+  have hdg : mvfderiv 𝓘(ℝ, E) g (Ψ x) = c • mvfderiv 𝓘(ℝ, E) φ (Ψ x) := by
+    have hv : ⇑(ContMDiffMap.const v : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) = fun _ ↦ v :=
+      funext (ContMDiffMap.const_apply v)
+    rw [← ContMDiffMap.mvfderivCLM_apply (I := 𝓘(ℝ, E)) (n := ∞) (by simp)]
+    simp only [g, c, map_add, map_smul, map_sub, ContMDiffMap.mvfderivCLM_apply,
+      hv, mvfderiv_const, sub_zero, hψw, smul_smul, ← add_smul]
+  have hc0 : 0 < c := by
+    obtain hs | hs := (unitInterval.le_one s).lt_or_eq
+    · exact add_pos_of_pos_of_nonneg (sub_pos.2 hs)
+        (mul_nonneg (unitInterval.nonneg s) hw.le)
+    · simp [c, hs, hw]
+  -- So `X_g ≠ 0` at `Ψ x`, and `dφ (X_g) > 0` there.
+  have hX0 : dCLiouvilleField g (Ψ x) ≠ 0 := fun h ↦ by
+    have h' := mvfderiv_eq_zero_of_dCLiouvilleField_eq_zero hα h
+    rw [hdg, smul_eq_zero] at h'
+    exact h'.elim hc0.ne' hc
+  have hpos := mvfderiv_dCLiouvilleField_pos hg hX0
+  rw [hdg, smul_apply, smul_eq_mul] at hpos
+  have hφX := pos_of_mul_pos_right hpos hc0.le
+  -- Compare `ρ` with `φ ∘ Ψ`, which is at most `v` where `ρ ≤ 0`.
+  have hΨd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x := hΨ.mdifferentiableAt (by simp)
+  have hφd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (Ψ x) := φ.contMDiff.mdifferentiableAt (by simp)
+  have hρd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) ρ x := ρ.contMDiff.mdifferentiableAt (by simp)
+  refine hρd.mvfderiv_pos_of_pos_of_eventually_le_imp_le (hφd.comp x hΨd) hρ
+    (Filter.Eventually.of_forall fun y hy ↦ ?_) ?_
+  · rw [hx] at hy
+    rw [Function.comp_apply, Function.comp_apply, hΨx]
+    exact hΨK (mem_image_of_mem Ψ hy)
+  · rw [mvfderiv_comp_apply x hφd hΨd, hX]
+    exact hφX
+
+end Transverse
 
 variable [FiniteDimensional ℂ E] [T2Space M]
 
