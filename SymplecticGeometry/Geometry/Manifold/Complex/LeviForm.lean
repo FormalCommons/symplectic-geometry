@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
+import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
@@ -57,7 +58,10 @@ Adding a constant to `f`, on either side, or subtracting one, does not change it
 `TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`. With Tau Ceti's
 `TauCeti.manifoldLeviForm_smul` this gives
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.const_mul_add`: `A * f + c` is strictly
-plurisubharmonic wherever `f` is, for `A > 0`.
+plurisubharmonic wherever `f` is, for `A > 0`, and with Tau Ceti's
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.add` it gives
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.mul_add_mul_add`: `a * f + b * g + c` is strictly
+plurisubharmonic wherever `f` and `g` are, for `a, b ≥ 0` not both zero.
 
 By `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.of_comp`, if `u ∘ g` is strictly
 plurisubharmonic at `x` and the complex derivative of `g` at `x` is surjective, then `u` is
@@ -172,6 +176,28 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.const_mul_add {f : M → ℝ} {x : 
     rw [Pi.smul_apply, smul_eq_mul]
   rw [hf, manifoldLeviForm_add_const, manifoldLeviForm_smul]
   simpa using mul_pos hA (h v hv)
+
+/-- **Nonnegative combinations of strictly plurisubharmonic functions.** If `f` and `g` are of
+class `C²` and strictly plurisubharmonic at `x`, then so is `a * f + b * g + c` for all `a, b ≥ 0`
+with `0 < a + b` and every constant `c`. -/
+theorem IsManifoldStrictlyPlurisubharmonicAt.mul_add_mul_add {f g : M → ℝ} {x : M}
+    (hf : IsManifoldStrictlyPlurisubharmonicAt E f x)
+    (hg : IsManifoldStrictlyPlurisubharmonicAt E g x) (hf' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
+    (hg' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 g x) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : 0 < a + b) (c : ℝ) :
+    IsManifoldStrictlyPlurisubharmonicAt E (fun y ↦ a * f y + b * g y + c) x := by
+  -- A vanishing coefficient leaves one term, since `0 * g` is not strictly plurisubharmonic.
+  obtain rfl | ha := ha.eq_or_lt
+  · simpa using hg.const_mul_add c (by simpa using hab)
+  obtain rfl | hb := hb.eq_or_lt
+  · simpa using hf.const_mul_add c ha
+  have h := (hf.const_mul_add c ha).add (hg.const_mul_add 0 hb)
+    ((contMDiffAt_const.mul hf').add contMDiffAt_const) ((contMDiffAt_const.mul hg').add
+      contMDiffAt_const)
+  convert h using 1
+  ext y
+  simp only [Pi.add_apply]
+  ring
 
 end Const
 
