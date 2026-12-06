@@ -34,7 +34,8 @@ When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`,
   unchanged.
 * `TauCeti.SmoothForm.eval₂_liouvilleField` and `TauCeti.SmoothForm.liouvilleField_eq_iff`: at a
   point where the flat map of `dα` is invertible, `dα(X, w) = α(w)` for every `w`, and `X` is the
-  only vector with this property.
+  only vector with this property. `TauCeti.SmoothForm.bilinFormAt_mextDerivₗ_liouvilleField`
+  states the first through the bilinear form of `dα` at the point.
 * `TauCeti.SmoothForm.interior_liouvilleField_apply`: `ι_X dα = α` at such a point.
 * `TauCeti.SmoothForm.contMDiffAt_liouvilleField`: the field is smooth at such a point.
 * `TauCeti.SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff` and
@@ -102,6 +103,13 @@ theorem eval₂_liouvilleField {x : M} (hx : (SmoothTwoForm.flat (mextDerivₗ I
     SmoothBundleForm.eval₂ (mextDerivₗ I 1 α) x (α.liouvilleField x) w = α.val x ![w] := by
   rw [liouvilleField_def, SmoothTwoForm.eval₂_flat_inverse_apply hx,
     degreeOneEquiv_apply_apply_vec]
+
+/-- At a point `x` where the flat map of `dα` is invertible, the bilinear form of `dα` at `x`
+satisfies `dα(X, w) = α(w)` for the Liouville field `X` of `α`. -/
+theorem bilinFormAt_mextDerivₗ_liouvilleField {x : M}
+    (hx : (SmoothTwoForm.flat (mextDerivₗ I 1 α) x).IsInvertible) (w : TangentSpace I x) :
+    (mextDerivₗ I 1 α).bilinFormAt x (α.liouvilleField x) w = α.val x ![w] := by
+  rw [bilinFormAt_apply, eval₂_liouvilleField hx]
 
 /-- At a point where the flat map of `dα` is invertible, the Liouville field of `α` is the only
 vector `v` with `dα(v, w) = α(w)` for every `w`. -/

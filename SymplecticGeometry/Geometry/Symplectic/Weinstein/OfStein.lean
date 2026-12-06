@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -481,10 +480,6 @@ theorem dCLiouvilleField_comp_eq_rescaledField {g g' g'' : ℝ → ℝ} {ψ a : 
     {X : Cₛ^∞⟮𝓘(ℝ, E); E, TangentSpace 𝓘(ℝ, E) (M := M)⟯} (hX : ⇑X = dCLiouvilleField φ) :
     dCLiouvilleField ψ = rescaledField X a := by
   have hnd := (isKahler_mextDerivₗ_covectorComplexStructure hφ).isNondegenerate
-  have hL : IsLiouvilleVectorField (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val X :=
-    hX ▸ isLiouvilleVectorField_dCLiouvilleField hnd
   -- `a + da(X) = g'(φ) + g''(φ) dφ(X) > 0`, as `dφ(X) ≥ 0`.
   have hne (x : M) : a x + mvfderiv 𝓘(ℝ, E) a x (X x) ≠ 0 := by
     have hd := (isGradientLike_dCLiouvilleField hφ).mvfderiv_apply_nonneg x
@@ -493,17 +488,15 @@ theorem dCLiouvilleField_comp_eq_rescaledField {g g' g'' : ℝ → ℝ} {ψ a : 
       (hg' x).hasFDerivAt.fderiv, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul,
       Function.comp_apply, hX]
     exact (add_pos_of_pos_of_nonneg (hg'₀ x) (mul_nonneg hd (hg''₀ x))).ne'
-  have hω := rescaledForm_dCLiouvilleField_comp hψ ha hg hnd hX
-  have hY := interior_rescaledField_rescaledForm (SmoothForm.isClosed_mextDerivₗ _) hL hne
-  rw [funSMulₗ_interiorₗ_dCLiouvilleField_comp hψ ha hg hnd hX, hω] at hY
-  have hndψ := hω ▸ isNondegenerate_rescaledForm (SmoothForm.isClosed_mextDerivₗ _) hnd hL
-    (fun x ↦ (ha x ▸ hg'₀ x).ne') hne
-  -- Both fields contract `ω_ψ` to `λ_ψ`.
   funext x
-  rw [dCLiouvilleField_def, SmoothForm.liouvilleField_eq_interiorEquiv_symm hndψ,
-    SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply_eq_iff]
-  intro w
-  rw [SmoothBundleForm.eval₂_apply, ← hY, RoughForm.interior_apply]
+  have hl := covectorComplexStructure_mextDerivₗ_ofFunction_comp_of_hasDerivAt
+    (J := ofComplexManifold E M) (g' := a) hψ fun y ↦ ha y ▸ hg y
+  have hXx : X x = SmoothForm.liouvilleField ((ofComplexManifold E M).covectorComplexStructure
+      (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) x := by
+    rw [hX, dCLiouvilleField_def]
+  rw [dCLiouvilleField_def, hl, rescaledField_apply, hXx]
+  exact SmoothForm.liouvilleField_funSMulₗ (hnd.nondegenerate_bilinFormAt x)
+    (ha x ▸ hg'₀ x).ne' (hXx ▸ hne x)
 
 /-- **The Liouville field of `exp ∘ φ` moves `φ` at a bounded rate.** If `φ` is strictly
 plurisubharmonic at every point and `ψ = exp ∘ φ`, then
