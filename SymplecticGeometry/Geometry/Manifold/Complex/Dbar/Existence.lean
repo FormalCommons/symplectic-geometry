@@ -332,9 +332,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
   -- The class of `F₀` and its weak `∂̄`, the class of `∂̄F₀`.
   obtain ⟨u₀, hu₀, -, hval⟩ :=
     weakDbar_apply_of_contMDiffOn hΩ hΩc hφ₁c hφ₁b hφ₂c hφ₂b hU hΩU hF₀
-  set g := weakDbar E Ω φ₁ φ₂ ⟨u₀, hu₀⟩
-  have hgeq : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω,
-      g.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+  set β := weakDbar E Ω φ₁ φ₂ ⟨u₀, hu₀⟩
+  have hβeq : ∀ᵐ x ∂(riemannianVolume 𝓘(ℝ, E) M).restrict Ω,
+      β.val x = WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
         (J.dbarRoughForm F₀ x) := (ae_weightedRestrict_iff hφ₂m).1 <| hval.mono fun x hx ↦ by
     rw [← ContinuousLinearEquiv.symm_apply_eq]
     ext v
@@ -343,9 +343,9 @@ theorem exists_weakDbar_eq_dbarFunction_lintegral_le {Ω W : Set M} (hΩ : IsOpe
   set Ig := ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
       (J.dbarRoughForm F₀ x)‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
       ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M
-  have hIg : ∫⁻ x in Ω, ‖g.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₁ x))
+  have hIg : ∫⁻ x in Ω, ‖β.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ₁ x))
       ∂riemannianVolume 𝓘(ℝ, E) M = Ig :=
-    lintegral_congr_ae (hgeq.mono fun x hx ↦ by dsimp only; rw [hx, hw, mul_assoc])
+    lintegral_congr_ae (hβeq.mono fun x hx ↦ by dsimp only; rw [hx, hw, mul_assoc])
   have hlhs (u : Lp ℂ 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω φ₁)) :
       ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (2 * σ x - χ x)) *
         ENNReal.ofReal (Real.exp (-(t * ρ x))) ∂riemannianVolume 𝓘(ℝ, E) M =
