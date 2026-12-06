@@ -91,6 +91,9 @@ argument of each.
   `ComplexL2Form.memLp_indicator_coordFrameReading₂`: the readings of square-integrable classes,
   cut off to a compact subset of the chart image of `Ω`, are square-integrable, with `L²` norm
   bounded by a constant times the norm of the class.
+* `ComplexL2Form.indicator_coordFrameReading_sub_ae_eq`,
+  `ComplexL2Form.indicator_coordFrameReading₂_sub_ae_eq`: up to a null set, the reading on `K`
+  of a difference of classes is the difference of their readings.
 
 ## References
 
@@ -482,6 +485,53 @@ theorem memLp_indicator_coordFrameReading₂ [Fintype ι] (hΩ : IsOpen Ω) (hψ
   obtain ⟨C, hC, hle⟩ :=
     exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm b x μ hΩ hψ hK hKD
   exact memLp_iff.2 ((hle h).trans_lt (ENNReal.mul_lt_top hC.lt_top eNorm_lt_top))
+
+/-- On a compact subset `K` of the chart image of `Ω`, the readings
+`RoughForm.coordFrameReading b x` of the difference `f - g` of two classes of square-integrable
+`1`-forms for the weighted measure, cut off to `K`, agree almost everywhere, for any additive
+Haar measure, with the difference of the readings of `f` and of `g`, cut off to `K`. -/
+theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    (f g : ComplexL2Form I M 1 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
+    K.indicator (RoughForm.coordFrameReading b x
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm ((f - g) q)) =ᵐ[μ]
+      K.indicator (RoughForm.coordFrameReading b x
+          fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (f q)) -
+        K.indicator (RoughForm.coordFrameReading b x
+          fun q ↦ (WithHermitianGram.toWithHermitianGram I M 1 q).symm (g q)) := by
+  filter_upwards [(ae_restrict_iff' hK.measurableSet).1
+    (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ hK hKD
+      (LpSection.coeFn_sub f g))] with z hz
+  by_cases hzK : z ∈ K
+  · ext k
+    simp only [indicator_of_mem hzK, Pi.sub_apply,
+      RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hz hzK, map_sub,
+      ContinuousAlternatingMap.sub_apply]
+  · simp [indicator_of_notMem hzK]
+
+/-- On a compact subset `K` of the chart image of `Ω`, the readings
+`RoughForm.coordFrameReading₂ b x` of the difference `h - h'` of two classes of
+square-integrable `2`-forms for the weighted measure, cut off to `K`, agree almost everywhere, for
+any additive Haar measure, with the difference of the readings of `h` and of `h'`, cut off to
+`K`. -/
+theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : ContinuousOn ψ Ω)
+    (hK : IsCompact K) (hKD : K ⊆ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω)
+    (h h' : ComplexL2Form I M 2 ((riemannianVolume I M).weightedRestrict Ω ψ)) :
+    K.indicator (RoughForm.coordFrameReading₂ b x
+        fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm ((h - h') q)) =ᵐ[μ]
+      K.indicator (RoughForm.coordFrameReading₂ b x
+          fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h q)) -
+        K.indicator (RoughForm.coordFrameReading₂ b x
+          fun q ↦ (WithHermitianGram.toWithHermitianGram I M 2 q).symm (h' q)) := by
+  filter_upwards [(ae_restrict_iff' hK.measurableSet).1
+    (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ hK hKD
+      (LpSection.coeFn_sub h h'))] with z hz
+  by_cases hzK : z ∈ K
+  · ext i l
+    simp only [indicator_of_mem hzK, Pi.sub_apply,
+      RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin, hz hzK, map_sub,
+      ContinuousAlternatingMap.sub_apply]
+  · simp [indicator_of_notMem hzK]
 
 end CoordFrameReadingL2
 

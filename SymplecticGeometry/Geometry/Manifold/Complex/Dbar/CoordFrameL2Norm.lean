@@ -40,6 +40,13 @@ form, which holds almost everywhere for `w`, is carried to almost every point of
   `SymplecticGeometry.ComplexL2Form.exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂`:
   the norm of a class of type `(0,1)` (resp. `(0,2)`) vanishing off `φ.symm '' K` is bounded by a
   constant times the `L²` norm of its readings on `K`.
+* `SymplecticGeometry.ComplexL2Form.tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading_sub`,
+  `SymplecticGeometry.ComplexL2Form.tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading₂_sub`:
+  for classes of type `(0,1)` (resp. `(0,2)`) vanishing off `φ.symm '' K`, convergence in the
+  weighted space is equivalent to `L²` convergence of their readings on `K`, by the two bounds
+  applied to differences
+  (with `SymplecticGeometry.ComplexL2Form.indicator_coordFrameReading_sub_ae_eq` of
+  `ChartReading.lean`).
 
 ## References
 
@@ -131,6 +138,84 @@ theorem exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (hΩ : IsOpen
   have := hA z hz (fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (h q))
     (hzt hz)
   rwa [ContinuousLinearEquiv.apply_symm_apply] at this
+
+/-- On a compact subset `K` of the chart image of `Ω` under the preferred chart `φ` at `p`, let
+`F` be a family of classes of square-integrable `(0,1)`-forms for the weighted measure and `f`
+another, all vanishing almost everywhere off `φ.symm '' K`. Then `F` tends to `f` along a filter
+`l` if and only if their readings `RoughForm.coordFrameReading b p` in the complex basis `b`, cut
+off to `K`, converge in `L²` for the additive Haar measure `μ`. -/
+theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading_sub (hΩ : IsOpen Ω)
+    (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
+    (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
+    {α : Type*} {l : Filter α}
+    {F : α → ComplexL2Form 𝓘(ℝ, E) M 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    {f : ComplexL2Form 𝓘(ℝ, E) M 1 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    (hF : ∀ n, F n ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hf : f ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 1
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hF0 : ∀ n, ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → F n y = 0)
+    (hf0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → f y = 0) :
+    Filter.Tendsto F l (nhds f) ↔ Filter.Tendsto (fun n ↦
+      eLpNorm (K.indicator (RoughForm.coordFrameReading b p
+          fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 q).symm (F n q)) -
+        K.indicator (RoughForm.coordFrameReading b p
+          fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 1 q).symm (f q)))
+        2 μ) l (nhds 0) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_indicator_coordFrameReading_le_mul_eNorm (ψ := ψ) b p
+    μ hΩ hψ hK hKD
+  obtain ⟨C₂, hC₂, h₂⟩ :=
+    exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading (ψ := ψ) b p μ hΩ hψ hK hKD
+  rw [tendsto_iff_edist_tendsto_0]
+  simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
+    (indicator_coordFrameReading_sub_ae_eq b p μ hΩ hψ hK hKD (F _) f)]
+  refine ⟨fun hl ↦ tendsto_nhds_bot_mono'
+    (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₁)) fun n ↦ h₁ _,
+    fun hl ↦ tendsto_nhds_bot_mono' (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₂))
+    fun n ↦ h₂ _ (sub_mem (hF n) hf) ?_⟩
+  filter_upwards [hF0 n, hf0, LpSection.coeFn_sub (F n) f] with y hy hy₀ hsub hyK
+  rw [hsub, hy hyK, hy₀ hyK, sub_zero]
+
+/-- On a compact subset `K` of the chart image of `Ω` under the preferred chart `φ` at `p`, let
+`H` be a family of classes of square-integrable `(0,2)`-forms for the weighted measure and `h`
+another, all vanishing almost everywhere off `φ.symm '' K`. Then `H` tends to `h` along a filter
+`l` if and only if their readings `RoughForm.coordFrameReading₂ b p` in the complex basis `b`, cut
+off to `K`, converge in `L²` for the additive Haar measure `μ`. -/
+theorem tendsto_iff_tendsto_eLpNorm_indicator_coordFrameReading₂_sub (hΩ : IsOpen Ω)
+    (hψ : ContinuousOn ψ Ω) (hK : IsCompact K)
+    (hKD : K ⊆ (extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω)
+    {α : Type*} {l : Filter α}
+    {H : α → ComplexL2Form 𝓘(ℝ, E) M 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    {h : ComplexL2Form 𝓘(ℝ, E) M 2 ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ)}
+    (hH : ∀ n, H n ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hh : h ∈ ofType (SmoothAlmostComplexStructure.ofComplexManifold E M) 0 2
+      ((riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ))
+    (hH0 : ∀ n, ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → H n y = 0)
+    (hh0 : ∀ᵐ y ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω ψ,
+      y ∉ (extChartAt 𝓘(ℝ, E) p).symm '' K → h y = 0) :
+    Filter.Tendsto H l (nhds h) ↔ Filter.Tendsto (fun n ↦
+      eLpNorm (K.indicator (RoughForm.coordFrameReading₂ b p
+          fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (H n q)) -
+        K.indicator (RoughForm.coordFrameReading₂ b p
+          fun q ↦ (WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M 2 q).symm (h q)))
+        2 μ) l (nhds 0) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_eLpNorm_indicator_coordFrameReading₂_le_mul_eNorm (ψ := ψ) b p
+    μ hΩ hψ hK hKD
+  obtain ⟨C₂, hC₂, h₂⟩ :=
+    exists_eNorm_le_mul_eLpNorm_indicator_coordFrameReading₂ (ψ := ψ) b p μ hΩ hψ hK hKD
+  rw [tendsto_iff_edist_tendsto_0]
+  simp_rw [eDist_eq_eNorm_sub, ← eLpNorm_congr_ae
+    (indicator_coordFrameReading₂_sub_ae_eq b p μ hΩ hψ hK hKD (H _) h)]
+  refine ⟨fun hl ↦ tendsto_nhds_bot_mono'
+    (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₁)) fun n ↦ h₁ _,
+    fun hl ↦ tendsto_nhds_bot_mono' (by simpa using ENNReal.Tendsto.const_mul hl (.inr hC₂))
+    fun n ↦ h₂ _ (sub_mem (hH n) hh) ?_⟩
+  filter_upwards [hH0 n, hh0, LpSection.coeFn_sub (H n) h] with y hy hy₀ hsub hyK
+  rw [hsub, hy hyK, hy₀ hyK, sub_zero]
 
 end Complex
 
