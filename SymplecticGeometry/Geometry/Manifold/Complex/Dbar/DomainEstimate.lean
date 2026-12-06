@@ -304,19 +304,14 @@ theorem exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add {L W : Set M}
   set T := LinearPMap.adjoint (𝕜 := ℂ) (weakDbar E Ω (ψ - 2 • σ) (ψ - σ))
   set S := weakDbarOne E Ω (ψ - σ) ψ
   -- The left side, as an integral for the weighted measure of `F`.
-  set w : M → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (Real.exp (-σ x))
+  set w : M → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (Real.exp ((ψ - σ) x - ψ x))
   have hw : AEMeasurable w (μ.weightedRestrict Ω (ψ - σ)) :=
-    ((Real.continuous_exp.comp_continuousOn hσ.continuousOn.neg).aemeasurable
-      hΩ.measurableSet).ennreal_ofReal.mono_ac weightedRestrict_absolutelyContinuous
+    aemeasurable_ofReal_exp_sub_weightedRestrict hφ₂m
+      (hψ.continuousOn.aemeasurable hΩ.measurableSet)
   have hlhs (G : ComplexL2Form.ofType J 0 1 (μ.weightedRestrict Ω (ψ - σ))) :
       ∫⁻ x in Ω, ‖G.val x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x)) ∂μ =
-        ∫⁻ x, ‖G.val x‖ₑ ^ 2 * w x ∂μ.weightedRestrict Ω (ψ - σ) := by
-    rw [lintegral_weightedRestrict hφ₂m]
-    refine setLIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
-    rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
-    congr 3
-    simp only [Pi.sub_apply]
-    ring
+        ∫⁻ x, ‖G.val x‖ₑ ^ 2 * w x ∂μ.weightedRestrict Ω (ψ - σ) :=
+    (lintegral_mul_exp_sub_weightedRestrict hφ₂m ψ _).symm
   -- The claim for a class `G`, with the constant divided by `κ`.
   set P : ∀ G : ComplexL2Form.ofType J 0 1 (μ.weightedRestrict Ω (ψ - σ)), G ∈ T.domain →
       G ∈ S.domain → Prop := fun G hGT hGS ↦
