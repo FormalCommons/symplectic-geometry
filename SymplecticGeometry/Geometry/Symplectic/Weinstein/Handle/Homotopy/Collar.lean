@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
@@ -196,10 +197,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 (`SymplecticGeometry.collarForm_apply`). -/
 def collarForm (Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (f : C^∞⟮I, M; ℝ⟯)
     (χ : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯) (C t : ℝ) : SmoothForm I M ℝ 1 :=
-  SmoothForm.funSMulₗ
-    (⟨fun x ↦ Real.exp (C * t * (1 - χ (f x))), Real.contDiff_exp.comp_contMDiff
-      (contMDiff_const.mul (contMDiff_const.sub (χ.contMDiff.comp f.contMDiff)))⟩ :
-        C^∞⟮I, M; ℝ⟯)
+  SmoothForm.funSMulₗ (ContMDiffMap.expMul (1 - χ.comp f) (C * t))
     ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun x ↦ t * χ (f x))
       (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff)))
 
@@ -208,10 +206,7 @@ variable (Λ : SmoothForm (𝓘(ℝ, ℝ).prod I) (ℝ × M) ℝ 1) (f : C^∞�
 
 /-- The definition of `SymplecticGeometry.collarForm`. -/
 theorem collarForm_def :
-    collarForm Λ f χ C t = SmoothForm.funSMulₗ
-      (⟨fun x ↦ Real.exp (C * t * (1 - χ (f x))), Real.contDiff_exp.comp_contMDiff
-        (contMDiff_const.mul (contMDiff_const.sub (χ.contMDiff.comp f.contMDiff)))⟩ :
-          C^∞⟮I, M; ℝ⟯)
+    collarForm Λ f χ C t = SmoothForm.funSMulₗ (ContMDiffMap.expMul (1 - χ.comp f) (C * t))
       ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong (fun x ↦ t * χ (f x))
         (contMDiff_const.mul (χ.contMDiff.comp f.contMDiff))) :=
   (rfl)
@@ -224,7 +219,7 @@ theorem collarForm_apply (x : M) :
         Λ).val x := by
   rw [collarForm_def]
   refine (congrFun (SmoothForm.coe_funSMulₗ _ _) x).trans ?_
-  rw [ContMDiffMap.coeFn_mk, IsSmoothFamily.sliceAlong_val]
+  simp [IsSmoothFamily.sliceAlong_val]
 
 /-- Where `χ (f x) = 1`, the value of `SymplecticGeometry.collarForm Λ f χ C t` at `x` is that of
 the slice `λ t`. -/
@@ -385,9 +380,10 @@ theorem isSmoothFamily_collarForm :
   simp_rw [collarForm_def]
   exact ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong_family
     (σ := fun p : ℝ × M ↦ p.1 * χ (f p.2))
-    (contMDiff_fst.mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))).funSMul_family _
-    (Real.contDiff_exp.comp_contMDiff ((contMDiff_const.mul contMDiff_fst).mul
-      (contMDiff_const.sub (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))))
+    (contMDiff_fst.mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))).funSMul_family _ <| by
+      simp only [ContMDiffMap.expMul_apply]
+      exact Real.contDiff_exp.contMDiff.comp
+        ((contMDiff_const.mul contMDiff_fst).mul ((1 - χ.comp f).contMDiff.comp contMDiff_snd))
 
 /-- The exterior derivatives of the interpolated forms `SymplecticGeometry.collarForm Λ f χ C t`
 are a smooth family in `t`. -/

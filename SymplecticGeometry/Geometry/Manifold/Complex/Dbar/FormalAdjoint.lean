@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hom
 import TauCeti.Geometry.Manifold.DifferentialOperator.LaplaceType.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Exp
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
@@ -879,15 +880,13 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
       ∫ x, conj (u x) * J.dbarFormalAdjoint ψ f x * Real.exp (-ψ x) ∂riemannianVolume I M := by
   let A := J.dbarAdjointFieldRe f
   let B := J.dbarAdjointFieldIm f
-  let w : C^∞⟮I, M; ℝ⟯ := ⟨fun x ↦ Real.exp (-ψ x), Real.contDiff_exp.contMDiff.comp
-    ψ.contMDiff.neg⟩
+  let w : C^∞⟮I, M; ℝ⟯ := ContMDiffMap.expMul ψ (-1)
+  have hwx (x : M) : w x = Real.exp (-ψ x) := by
+    rw [ContMDiffMap.expMul_apply, neg_one_mul]
   have hw (x : M) (v : TangentSpace I x) :
       mvfderiv I w x v = -(w x * mvfderiv I ψ x v) := by
-    have hψ : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ -ψ y) x :=
-      (ψ.contMDiff.mdifferentiableAt (by simp)).neg
-    have hn : (fun y ↦ -ψ y) = -⇑ψ := rfl
-    rw [ContMDiffMap.coeFn_mk, mvfderiv_exp hψ, _root_.smul_apply, smul_eq_mul, hn, mvfderiv_neg]
-    exact mul_neg _ _
+    rw [ContMDiffMap.mvfderiv_expMul_apply ψ (by simp), ContMDiffMap.expMul_apply]
+    ring
   have hA : HasCompactSupport (β := E) A :=
     hf.of_isClosed_subset (isClosed_tsupport _) (J.tsupport_dbarAdjointFieldRe_subset f)
   have hB : HasCompactSupport (β := E) B :=
@@ -932,13 +931,11 @@ theorem integral_complexAlternatingFormInner_delBar_mul_exp (ψ : C^∞⟮I, M; 
   calc _ = ∫ x, conj ((mvfderiv I u x (A x) + Complex.I * mvfderiv I u x (B x)) * w x)
         ∂riemannianVolume I M := by
         congr 1 with x
-        rw [hpt, map_mul, conj_ofReal]
-        rfl
+        rw [hpt, map_mul, conj_ofReal, hwx]
     _ = _ := by
       rw [integral_conj, key, ← integral_conj]
       congr 1 with x
-      simp only [map_mul, conj_conj, conj_ofReal]
-      rfl
+      simp only [map_mul, conj_conj, conj_ofReal, hwx]
 
 /-- **The weighted formal adjoint of `∂̄` on an open set.** On a Hausdorff manifold without
 boundary with a smooth almost complex structure `J` and a smooth Riemannian metric with volume
