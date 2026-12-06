@@ -32,7 +32,8 @@ Closeness of maps into `M` is measured, as for a basic neighbourhood of `φ` in 
 `C¹` topology, in finitely many holomorphic charts `e j` on compact sets `C j ⊆ U` that `φ` maps
 into their sources (`SymplecticGeometry.C1CloseInCharts`). This file approximates `φ` within any
 `ε` in this sense by a map `ψ` that is real analytic on an open set containing every `C j`,
-injective on their union, and still has maximal totally real tangent images there (`ContMDiffOn.exists_contMDiffOn_omega_near`).
+injective on their union, and still has maximal totally real tangent images there
+(`ContMDiffOn.exists_contMDiffOn_omega_near`).
 
 ## The argument
 
