@@ -56,6 +56,8 @@ convergence (`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
 
 ## Main results
 
+* `SymplecticGeometry.exists_norm_dbarRoughForm_sq_mul_exp_le`: for weights continuous on `Ω`,
+  the bound above holds whenever `η` is smooth on `Ω` and its support is a compact subset of `Ω`.
 * `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarRoughForm`: under the bound above, `u ∂̄η` is a
   square-integrable `(0,1)`-form for the weight `ψ₂` whenever `u` is square integrable for `ψ₁`.
 * `SymplecticGeometry.mem_domain_weakDbar_of_ae_eq_mul`: the class of `η u` is in the domain of
@@ -101,6 +103,40 @@ variable [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {Ω : Set M}
   {ψ₁ ψ₂ ψ₃ : M → ℝ}
+
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M]
+  [SecondCountableTopology M] in
+/-- **Compactly supported functions satisfy the bound of the cut-off lemmas.** Let `Ω` be open,
+`ψ`, `ψ'` continuous on `Ω`, and `ζ : M → ℂ` smooth on `Ω`, with `tsupport ζ` a compact subset
+of `Ω`. Then there is `C` with `|∂̄ζ|² e^{-ψ'} ≤ C e^{-ψ}` on `Ω`, for the Hermitian Gram norm. -/
+theorem exists_norm_dbarRoughForm_sq_mul_exp_le (hΩ : IsOpen Ω) {ψ ψ' : M → ℝ}
+    (hψ : ContinuousOn ψ Ω) (hψ' : ContinuousOn ψ' Ω) {ζ : M → ℂ}
+    (hζ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ ζ Ω) (hζc : IsCompact (tsupport ζ))
+    (hζΩ : tsupport ζ ⊆ Ω) :
+    ∃ C, ∀ x ∈ Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ^ 2 *
+        Real.exp (-ψ' x) ≤ C * Real.exp (-ψ x) := by
+  set g : M → ℝ := fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+    ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm ζ x)‖ ^ 2 *
+    Real.exp (ψ x - ψ' x)
+  have hg : ContinuousOn g (tsupport ζ) :=
+    ((((SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarRoughForm _ hΩ
+      hζ).norm_bundle_of_continuousFiberNorm).pow 2).mul
+      (Real.continuous_exp.comp_continuousOn (hψ.sub hψ'))).mono hζΩ
+  obtain ⟨C, hC⟩ := hζc.bddAbove_image hg
+  refine ⟨max C 0, fun x _ ↦ ?_⟩
+  by_cases hxs : x ∈ tsupport ζ
+  · calc _ = g x * Real.exp (-ψ x) := by
+          simp only [g]
+          rw [mul_assoc, ← Real.exp_add]
+          ring_nf
+      _ ≤ _ := by
+          gcongr
+          exact (mem_upperBounds.1 hC _ (mem_image_of_mem g hxs)).trans (le_max_left _ _)
+  · rw [SmoothAlmostComplexStructure.dbarRoughForm_of_notMem_tsupport _ hxs, map_zero,
+      norm_zero]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul]
+    positivity
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **The error term of the Leibniz rule is square integrable.** Let `Ω` be open, `ψ₁`, `ψ₂`
