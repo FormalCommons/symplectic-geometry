@@ -130,7 +130,7 @@ time that varies from orbit to orbit and with critical points inside `{g < 0}`.
   `x ↦ Φ (τ x) x` maps `{g ≤ 0}` into `{f ≤ b}` and `{0 < g}` into `{b < f}`.
 * `SymplecticGeometry.IsWeinsteinCobordism.exists_diffeomorph_image_sublevel_eq`: for a Weinstein
   cobordism, a diffeomorphism `x ↦ Φ (τ x) x`, fixing `{f ≤ a}` and the stable sets in `K`,
-  carries `{g ≤ 0}` onto `{f ≤ b}`.
+  carries `{g ≤ 0}` onto `{f ≤ b}`, for a time `τ` with `0 < 1 + dτ(X)`.
 
 ## References
 
@@ -541,8 +541,9 @@ function such that `X` points out of `{g ≤ 0}` along `g ⁻¹' {0}` (`0 < dg(X
 `{g ≤ 0}` lies in `{f < b}`, and `{g < 0}` contains `{f ≤ a}` and the stable sets of the critical
 points of `f` in `f ⁻¹' Icc a b`. Then there are a smooth compactly supported function `τ ≥ 0`,
 vanishing on `{f ≤ a}` and on the stable sets of the critical points of `f` in `f ⁻¹' Icc a b`,
-and a diffeomorphism `Ψ` of `M` with `Ψ x = Φ (τ x) x`, that carries `{g ≤ 0}` onto `{f ≤ b}`.
-So `Ψ` fixes `{f ≤ a}` and each of these stable sets pointwise. -/
+with `0 < 1 + dτ(X)` everywhere, and a diffeomorphism `Ψ` of `M` with `Ψ x = Φ (τ x) x`, that
+carries `{g ≤ 0}` onto `{f ≤ b}`. So `Ψ` fixes `{f ≤ a}` and each of these stable sets
+pointwise. -/
 theorem exists_diffeomorph_image_sublevel_eq (hW : IsWeinsteinCobordism ω X f a b) {g : M → ℝ}
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g)
     (hgX : ∀ x, g x = 0 → 0 < mvfderiv 𝓘(ℝ, E) g x (X x))
@@ -553,6 +554,7 @@ theorem exists_diffeomorph_image_sublevel_eq (hW : IsWeinsteinCobordism ω X f a
       (∀ x, f x ≤ a → τ x = 0) ∧
       (∀ x ∈ ⋃ p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b,
         hW.isWeinsteinStructure.flow.stableSet p, τ x = 0) ∧ HasCompactSupport τ ∧
+      (∀ x, 0 < 1 + mvfderiv 𝓘(ℝ, E) τ x (X x)) ∧
       ∃ Ψ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M,
         (∀ x, Ψ x = hW.isWeinsteinStructure.flow (τ x) x) ∧
         Ψ '' {x | g x ≤ 0} = {x | f x ≤ b} := by
@@ -587,7 +589,7 @@ theorem exists_diffeomorph_image_sublevel_eq (hW : IsWeinsteinCobordism ω X f a
       (fun y hy ↦ (hK (subset_union_right (mem_biUnion hp hy))).ne) hxp
   refine ⟨hS.attachmentTime g b μ, hτ,
     hS.attachmentTime_nonneg (fun y hy ↦ hgb y hy.le) fun s ↦ (hμI s).1,
-    fun x hx ↦ hS.attachmentTime_eq_zero_of_le hδa hμδ hx, hτK, hτc, Ψ, hΨ, ?_⟩
+    fun x hx ↦ hS.attachmentTime_eq_zero_of_le hδa hμδ hx, hτK, hτc, hpos, Ψ, hΨ, ?_⟩
   -- `Ψ` maps `{g ≤ 0}` into `{f ≤ b}` and `{0 < g}` into `{b < f}`, and it is a bijection.
   ext z
   constructor
