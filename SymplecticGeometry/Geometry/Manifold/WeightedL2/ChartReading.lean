@@ -503,10 +503,9 @@ theorem indicator_coordFrameReading_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Continuou
     (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ hK hKD
       (LpSection.coeFn_sub f g))] with z hz
   by_cases hzK : z ∈ K
-  · ext k
-    simp only [indicator_of_mem hzK, Pi.sub_apply,
-      RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin, hz hzK, map_sub,
-      ContinuousAlternatingMap.sub_apply]
+  · rw [Pi.sub_apply, indicator_of_mem hzK, indicator_of_mem hzK, indicator_of_mem hzK,
+      ← Pi.sub_apply, ← RoughForm.coordFrameReading_sub]
+    exact RoughForm.coordFrameReading_congr b x (by rw [Pi.sub_apply, hz hzK, map_sub])
   · simp [indicator_of_notMem hzK]
 
 /-- On a compact subset `K` of the chart image of `Ω`, the readings
@@ -527,10 +526,9 @@ theorem indicator_coordFrameReading₂_sub_ae_eq (hΩ : IsOpen Ω) (hψ : Contin
     (ae_restrict_comp_extChartAt_symm_of_ae_weightedRestrict hΩ hψ x μ hK hKD
       (LpSection.coeFn_sub h h'))] with z hz
   by_cases hzK : z ∈ K
-  · ext i l
-    simp only [indicator_of_mem hzK, Pi.sub_apply,
-      RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin, hz hzK, map_sub,
-      ContinuousAlternatingMap.sub_apply]
+  · rw [Pi.sub_apply, indicator_of_mem hzK, indicator_of_mem hzK, indicator_of_mem hzK,
+      ← Pi.sub_apply, ← RoughForm.coordFrameReading₂_sub]
+    exact RoughForm.coordFrameReading₂_congr b x (by rw [Pi.sub_apply, hz hzK, map_sub])
   · simp [indicator_of_notMem hzK]
 
 end CoordFrameReadingL2
