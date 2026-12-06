@@ -17,6 +17,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
+import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -498,10 +499,8 @@ smooth family. -/
 theorem isSmoothFamily_funSMulₗ_expMul (f : C^∞⟮I, M; ℝ⟯) (α : SmoothForm I M F k) :
     IsSmoothFamily (𝓡∂ 1) fun t : unitInterval ↦
       SmoothForm.funSMulₗ (ContMDiffMap.expMul f t) α :=
-  (isSmoothFamily_const α).funSMul_family _ <| by
-    simp only [ContMDiffMap.expMul_apply]
-    exact Real.contDiff_exp.contMDiff.comp
-      ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul (f.contMDiff.comp contMDiff_snd))
+  (isSmoothFamily_const α).funSMul_family _ <|
+    ContMDiffMap.contMDiff_expMul_apply contMDiff_subtypeVal_Icc f
 
 /-- The slices `t ↦ Ω (t, ·)` of a smooth form `Ω` on `N × M` form a smooth family. -/
 theorem isSmoothFamily_mpullback_prodMk (Ω : SmoothForm (J.prod I) (N × M) F k) :
