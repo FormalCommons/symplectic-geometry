@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Flow.LevelFlowOut
+public import SymplecticGeometry.Dynamics.Flow.LevelFlowOut
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.SlowDescent
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Flow.LevelFlowOut
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
@@ -403,17 +404,12 @@ theorem contMDiff_attachmentTime (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b
     (hgb : ∀ y, g y = 0 → ∃ t, f (hW.flow t y) = b)
     (hμ : ContDiff ℝ (⊤ : ℕ∞) μ) (hμc : HasCompactSupport μ) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) (hW.attachmentTime g b μ) := by
-  -- The time to `f ⁻¹' {b}` is smooth on the open set of orbits that meet that level, which
-  -- contains `g ⁻¹' {0}`.
-  have hf := hW.isGeneralizedMorse.contMDiff
-  have hU : IsOpen {x | ∃ t, f (hW.flow t x) = b} :=
-    isOpen_setOf_exists_flow_apply_eq hW.isMIntegralCurve_flow hf.continuous fun x hx ↦
-      ⟨hf.mdifferentiableAt (by simp), hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hx⟩
   rw [attachmentTime_def]
   exact _root_.TauCeti.contMDiff_levelFlowOut le_top hW.contMDiff_field hW.isCompleteVectorField
     hW.flowOf_eq_flow hg isOpen_univ (fun _ _ _ ↦ trivial) (fun x _ ↦ hgX x)
-    (fun x _ hx ↦ (hW.contMDiffOn_levelCrossingTime_of_isRegularValue hb).contMDiffAt
-      (hU.mem_nhds (hgb x hx)))
+    (fun x _ hx ↦ _root_.TauCeti.contMDiffAt_levelCrossingTime_of_mvfderiv_pos le_top
+      hW.contMDiff_field hW.isCompleteVectorField hW.flowOf_eq_flow hW.isGeneralizedMorse.contMDiff
+      (fun _ hy ↦ hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hy) (hgb x hx))
     (hgc.inter_left (isClosed_tsupport _)) (subset_univ _) hμ hμc
 
 /-- **The time change of the attachment moves forward along each orbit.** Let `g` be
@@ -434,7 +430,7 @@ theorem one_add_mvfderiv_attachmentTime_pos (hg : MDifferentiable 𝓘(ℝ, E) �
   rw [_root_.TauCeti.mvfderiv_levelFlowOut (fun _ _ _ ↦ trivial)
     (fun y _ ↦ _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
       (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX y)
-    (hW.isMIntegralCurve_flow x) hd hμ]
+    (hW.isMIntegralCurve_flow x) hd (hμ _)]
   by_cases h : x ∈ univ ∩ {x | ∃ t, g (hW.flow t x) = 0}
   swap
   · rw [Flow.levelFlowOut_of_notMem h]

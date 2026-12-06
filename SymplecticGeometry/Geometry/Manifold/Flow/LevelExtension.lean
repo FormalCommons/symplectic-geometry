@@ -98,11 +98,8 @@ theorem exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level
   set w : ℝ → ℝ := fun r ↦ β (r / c) with hw_def
   have hw : ContDiff ℝ ∞ w := β.contDiff.comp (contDiff_id.div_const c)
   have hwc : HasCompactSupport w := by
-    refine HasCompactSupport.intro (isCompact_Icc (a := -c) (b := c)) fun r hr ↦ ?_
-    by_contra h0
-    have hr' : r / c ∈ Metric.ball (0 : ℝ) 1 := β.support_eq ▸ h0
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_div, abs_of_pos hc, div_lt_one hc] at hr'
-    exact hr (abs_le.1 hr'.le)
+    simpa [hw_def, smul_eq_mul, div_eq_inv_mul] using
+      β.hasCompactSupport.comp_smul (inv_ne_zero hc.ne')
   have hwd (r : ℝ) : HasDerivAt w (deriv β (r / c) * (1 / c)) r :=
     (((β.contDiff (n := 1)).differentiable one_ne_zero _).hasDerivAt).comp _
       ((hasDerivAt_id _).div_const c)
@@ -118,7 +115,7 @@ theorem exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level
     rw [β.one_of_mem_closedBall (Metric.mem_closedBall_self β.rIn_pos.le), mul_one]
   · -- The derivative along `v` is `f (π x) · β' (-s x / c) / c`.
     rw [ContMDiffMap.coeFn_mk, mvfderiv_levelFlowOut hOinv huniq (hcurve x)
-      (hg₀.mdifferentiableAt (by simp)) fun r ↦ (hwd r).differentiableAt]
+      (hg₀.mdifferentiableAt (by simp)) (hwd _).differentiableAt]
     by_cases hxW : x ∈ W
     swap
     · rw [Flow.levelFlowOut_of_notMem hxW, abs_zero]

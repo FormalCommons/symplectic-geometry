@@ -5,48 +5,33 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.Flow.LevelFlowOut
 public import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Dynamics.Flow.Invariant
-import SymplecticGeometry.Dynamics.Flow.LevelCrossing
-import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
-# The weighted flow-out of a function from a level crossed upwards
+# Smoothness of the weighted flow-out of a function from a level crossed upwards
 
-Let `Φ` be a flow on `M`, `G : M → ℝ`, `O` a set invariant under `Φ`, `f : M → ℝ` and
-`β : ℝ → ℝ`. On a point `x` of `O` whose orbit meets the level `{G = 0}`, at the time
-`s = Flow.levelCrossingTime Φ G 0 x` and the point `π x = Φ s x`, the function
-`Flow.levelFlowOut Φ G O f β` is `f (π x) * β (-s)`, and it is `0` elsewhere. Thus
-`x = Φ (-s) (π x)`, and the weight is taken at the time of `x` along the orbit of its crossing
-point: when the orbits of `O` meet the level at most once, the function is `f y * β t` at
-`Φ t y`, for `y` on the level in `O` (`Flow.levelFlowOut_flow_apply_of_mem`).
+The weighted flow-out `Flow.levelFlowOut Φ G O f β` of
+`SymplecticGeometry.Dynamics.Flow.LevelFlowOut` is `f (Φ s x) * β (-s)` at a point `x` of `O`
+whose orbit meets the level `{G = 0}`, with `s = Flow.levelCrossingTime Φ G 0 x`, and `0`
+elsewhere. This file treats it for the flow `Φ` of a complete smooth field `v` crossing the level
+upwards in an open invariant set `O`.
 
-Its support lies in the image of `Function.support β ×ˢ (Function.support f ∩ G ⁻¹' {0})` under
-`(t, y) ↦ Φ t y`, so it has compact support when `β` does and `tsupport f` meets the level in a
-compact set. For the flow of a complete smooth field `v` crossing the level upwards in an open
-invariant set `O`, the crossing time and the crossing point are smooth on the open set of points
-of `O` whose orbits meet the level (`TauCeti.contMDiffOn_levelCrossingTime_of_isInvariant`,
-`TauCeti.contMDiffOn_flow_levelCrossingTime_of_isInvariant`). When that compact set lies in `O`,
-the closed support lies there too, so the flow-out is smooth on `M`
-(`TauCeti.contMDiff_levelFlowOut`, by Mathlib's `contMDiff_of_tsupport`); only the smoothness of
-`f` near the level in `O` is used. Along an orbit the crossing point is constant and the time
-shifts, so the derivative along `v` is the flow-out of `f` with weight `deriv β`
+There the crossing time and the crossing point are smooth on the open set of points of `O` whose
+orbits meet the level (`TauCeti.contMDiffOn_levelCrossingTime_of_isInvariant`,
+`TauCeti.contMDiffOn_flow_levelCrossingTime_of_isInvariant`). When `tsupport f` meets the level in
+a compact subset of `O`, the closed support of the flow-out lies in that open set, so the flow-out
+is smooth on `M` (`TauCeti.contMDiff_levelFlowOut`, by Mathlib's `contMDiff_of_tsupport`); only
+the smoothness of `f` near the level in `O` is used. Along an orbit the crossing point is constant
+and the time shifts, so the derivative along `v` is the flow-out of `f` with weight `deriv β`
 (`TauCeti.mvfderiv_levelFlowOut`).
-
-## Main definitions
-
-* `Flow.levelFlowOut`: the weighted flow-out of `f` from the level `{G = 0}` inside `O`.
 
 ## Main results
 
-* `Flow.levelFlowOut_flow_apply`, `Flow.levelFlowOut_flow_apply_of_mem`: its values along an
-  orbit.
-* `Flow.support_levelFlowOut_subset`, `Flow.tsupport_levelFlowOut_subset`,
-  `Flow.hasCompactSupport_levelFlowOut`: its support lies in the flow-out of the part of the level
-  where `f` is nonzero, for the times where `β` is nonzero.
-* `TauCeti.contMDiff_levelFlowOut`: it is smooth.
+* `TauCeti.contMDiff_levelFlowOut`: the weighted flow-out is smooth.
 * `TauCeti.mvfderiv_levelFlowOut`: its derivative along the field.
 -/
 
@@ -54,97 +39,6 @@ public section
 
 open Function Set
 open scoped ContDiff Manifold Topology
-
-namespace Flow
-
-variable {M : Type*} [TopologicalSpace M] {Φ : Flow ℝ M} {G : M → ℝ} {O : Set M} {f : M → ℝ}
-  {β : ℝ → ℝ} {x : M}
-
-variable (Φ G O f β) in
-/-- **The weighted flow-out from a level.** For a flow `Φ`, a function `G`, a set `O`, a function
-`f` and a weight `β : ℝ → ℝ`, the function that is `f (Φ s x) * β (-s)` at a point `x` of `O`
-whose orbit meets the level `{G = 0}`, with `s = Flow.levelCrossingTime Φ G 0 x`, and `0`
-elsewhere: the value of `f` where the orbit crosses the level, times the weight at the time of `x`
-along the orbit of that point. -/
-noncomputable def levelFlowOut : M → ℝ :=
-  (O ∩ {x | ∃ t, G (Φ t x) = 0}).indicator fun x ↦
-    f (Φ (levelCrossingTime Φ G 0 x) x) * β (-levelCrossingTime Φ G 0 x)
-
-variable (Φ G O f β) in
-/-- The definition of `Flow.levelFlowOut`. -/
-theorem levelFlowOut_def : levelFlowOut Φ G O f β = (O ∩ {x | ∃ t, G (Φ t x) = 0}).indicator
-    fun x ↦ f (Φ (levelCrossingTime Φ G 0 x) x) * β (-levelCrossingTime Φ G 0 x) :=
-  (rfl)
-
-/-- The weighted flow-out at a point of `O` whose orbit meets the level `{G = 0}`. -/
-theorem levelFlowOut_of_mem (hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}) :
-    levelFlowOut Φ G O f β x =
-      f (Φ (levelCrossingTime Φ G 0 x) x) * β (-levelCrossingTime Φ G 0 x) := by
-  rw [levelFlowOut_def, indicator_of_mem hx]
-
-/-- The weighted flow-out vanishes off the points of `O` whose orbits meet the level `{G = 0}`. -/
-theorem levelFlowOut_of_notMem (hx : x ∉ O ∩ {x | ∃ t, G (Φ t x) = 0}) :
-    levelFlowOut Φ G O f β x = 0 := by
-  rw [levelFlowOut_def, indicator_of_notMem hx]
-
-/-- **The weighted flow-out along an orbit.** If `O` is invariant and the orbits of its points
-meet the level `{G = 0}` at most once, then the weighted flow-out at `Φ t x` is the weighted
-flow-out at `x` with the weight shifted by `t`. -/
-theorem levelFlowOut_flow_apply (hOinv : IsInvariant Φ O)
-    (huniq : ∀ y ∈ O, {t | G (Φ t y) = 0}.Subsingleton) (t : ℝ) (x : M) :
-    levelFlowOut Φ G O f β (Φ t x) = levelFlowOut Φ G O f (fun r ↦ β (t + r)) x := by
-  have hWinv := hOinv.inter (isInvariant_setOf_exists_apply_eq Φ G 0)
-  by_cases hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}
-  · rw [levelFlowOut_of_mem (hWinv t hx), levelFlowOut_of_mem hx,
-      flow_levelCrossingTime_flow_of_subsingleton (huniq x hx.1) hx.2,
-      levelCrossingTime_flow_of_subsingleton (huniq x hx.1) hx.2, neg_sub, sub_eq_add_neg]
-  · rw [levelFlowOut_of_notMem (by rwa [hWinv.flow_apply_mem_iff]), levelFlowOut_of_notMem hx]
-
-/-- **The weighted flow-out along the orbit of a point of the level.** If `O` is invariant and the
-orbits of its points meet the level `{G = 0}` at most once, then for `y` on the level in `O` the
-weighted flow-out at `Φ t y` is `f y * β t`. -/
-theorem levelFlowOut_flow_apply_of_mem (hOinv : IsInvariant Φ O)
-    (huniq : ∀ y ∈ O, {t | G (Φ t y) = 0}.Subsingleton) {y : M} (hyO : y ∈ O) (hy : G y = 0)
-    (t : ℝ) : levelFlowOut Φ G O f β (Φ t y) = f y * β t := by
-  rw [levelFlowOut_flow_apply hOinv huniq, levelFlowOut_of_mem ⟨hyO, 0, by rwa [map_zero_apply]⟩,
-    levelCrossingTime_eq_zero_of_subsingleton (huniq y hyO) hy, map_zero_apply, neg_zero,
-    add_zero]
-
-/-- **The support of the weighted flow-out.** A point where `Flow.levelFlowOut Φ G O f β` does not
-vanish is `Φ t y` for a point `y` of the level `{G = 0}` with `f y ≠ 0` and a time `t` with
-`β t ≠ 0`. -/
-theorem support_levelFlowOut_subset :
-    support (levelFlowOut Φ G O f β) ⊆
-      (fun p : ℝ × M ↦ Φ p.1 p.2) '' (support β ×ˢ (support f ∩ G ⁻¹' {0})) := by
-  intro x hx
-  have hxW : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0} := by
-    by_contra h
-    exact hx (levelFlowOut_of_notMem h)
-  rw [mem_support, levelFlowOut_of_mem hxW] at hx
-  obtain ⟨hf0, hβ0⟩ := mul_ne_zero_iff.1 hx
-  exact ⟨(-levelCrossingTime Φ G 0 x, Φ (levelCrossingTime Φ G 0 x) x),
-    ⟨hβ0, hf0, apply_flow_levelCrossingTime hxW.2⟩, map_neg_apply_map _ _ _⟩
-
-/-- **The closed support of the weighted flow-out.** If `β` has compact support and
-`tsupport f ∩ G ⁻¹' {0}` is compact, then the closed support of `Flow.levelFlowOut Φ G O f β` lies
-in the image of the compact set `tsupport β ×ˢ (tsupport f ∩ G ⁻¹' {0})` under
-`(t, y) ↦ Φ t y`. -/
-theorem tsupport_levelFlowOut_subset [T2Space M] (hβ : HasCompactSupport β)
-    (hK : IsCompact (tsupport f ∩ G ⁻¹' {0})) :
-    tsupport (levelFlowOut Φ G O f β) ⊆
-      (fun p : ℝ × M ↦ Φ p.1 p.2) '' (tsupport β ×ˢ (tsupport f ∩ G ⁻¹' {0})) :=
-  closure_minimal (support_levelFlowOut_subset.trans (image_mono
-      (prod_mono (subset_tsupport β) (inter_subset_inter_left _ (subset_tsupport f)))))
-    ((hβ.isCompact.prod hK).image (Φ.continuous continuous_fst continuous_snd)).isClosed
-
-/-- **The weighted flow-out has compact support**, if `β` has compact support and
-`tsupport f ∩ G ⁻¹' {0}` is compact. -/
-theorem hasCompactSupport_levelFlowOut [T2Space M] (hβ : HasCompactSupport β)
-    (hK : IsCompact (tsupport f ∩ G ⁻¹' {0})) : HasCompactSupport (levelFlowOut Φ G O f β) :=
-  ((hβ.isCompact.prod hK).image (Φ.continuous continuous_fst continuous_snd)).of_isClosed_subset
-    (isClosed_tsupport _) (tsupport_levelFlowOut_subset hβ hK)
-
-end Flow
 
 namespace TauCeti
 
@@ -190,13 +84,14 @@ theorem contMDiff_levelFlowOut {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
 omit [CompleteSpace E] [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- **The derivative of the weighted flow-out along the field.** Let `O` be invariant under `Φ`,
 with orbits that meet the level `{G = 0}` at most once, and let the orbit of `x` be an integral
-curve of `v`. If the weighted flow-out is differentiable at `x` and `β` is differentiable, then
-its derivative along `v` at `x` is the weighted flow-out with the weight `deriv β`. -/
+curve of `v`. If the weighted flow-out is differentiable at `x` and `β` is differentiable at
+minus the crossing time `Flow.levelCrossingTime Φ G 0 x`, then its derivative along `v` at `x` is
+the weighted flow-out with the weight `deriv β`. -/
 theorem mvfderiv_levelFlowOut (hOinv : IsInvariant Φ O)
     (huniq : ∀ y ∈ O, {t | G (Φ t y) = 0}.Subsingleton) {x : M}
     (hcurve : IsMIntegralCurve (fun t ↦ Φ t x) v)
     (hd : MDifferentiableAt I 𝓘(ℝ) (Flow.levelFlowOut Φ G O f β) x)
-    (hβ : Differentiable ℝ β) :
+    (hβ : DifferentiableAt ℝ β (-Flow.levelCrossingTime Φ G 0 x)) :
     mvfderiv I (Flow.levelFlowOut Φ G O f β) x (v x) = Flow.levelFlowOut Φ G O f (deriv β) x := by
   have hcomp : Flow.levelFlowOut Φ G O f β ∘ (fun t ↦ Φ t x) =
       fun t ↦ Flow.levelFlowOut Φ G O f (fun r ↦ β (t + r)) x :=
@@ -208,7 +103,8 @@ theorem mvfderiv_levelFlowOut (hOinv : IsInvariant Φ O)
   refine h.unique ?_
   by_cases hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}
   · simp only [Flow.levelFlowOut_of_mem hx]
-    have h' := ((hβ (0 + -Flow.levelCrossingTime Φ G 0 x)).hasDerivAt.comp_add_const 0
+    rw [← zero_add (-Flow.levelCrossingTime Φ G 0 x)] at hβ
+    have h' := (hβ.hasDerivAt.comp_add_const 0
       (-Flow.levelCrossingTime Φ G 0 x)).const_mul (f (Φ (Flow.levelCrossingTime Φ G 0 x) x))
     rwa [zero_add] at h'
   · simp only [Flow.levelFlowOut_of_notMem hx]
