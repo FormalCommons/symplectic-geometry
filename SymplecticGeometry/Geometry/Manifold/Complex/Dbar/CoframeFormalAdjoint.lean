@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariabl
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import TauCeti.Analysis.Distribution.TestFunction.Integral
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -58,8 +58,8 @@ both sides against a real test function `g₀` on `φ '' (U ∩ Ω)`, written as
 agree, and the flat weighted integration by parts along each `X j`
 (`SymplecticGeometry.integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul_of_contDiffOn`)
 for the weight `ψ ∘ φ.symm - log κ`, whose exponential carries the density `κ`, moves the
-derivative off `u₀`. Mathlib's `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` and
-continuity conclude, as in `Dbar/WeakFormalAdjoint.lean`. The coefficients `div_j` do not
+derivative off `u₀`. Tau Ceti's `IsOpen.eqOn_zero_of_integral_contDiff_smul_eq_zero` concludes,
+since both sides are continuous. The coefficients `div_j` do not
 depend on `ψ` or `f`, and are bounded on `φ '' U` since they are continuous on the chart
 target, which contains the compact set `φ '' closure U`.
 
@@ -252,8 +252,8 @@ theorem wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian {Ω : Set
   have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
   have hψ' : ContDiffOn ℝ ∞ (fun z ↦ ψ ((extChartAt 𝓘(ℝ, E) p).symm z))
       (extChartAt 𝓘(ℝ, E) p '' (unitaryCoframeDomain E p ∩ Ω)) :=
-    (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hz ↦
-      ⟨hDt hz, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hz).2⟩
+    (hψ.contDiffOn_comp_extChartAt_symm p).mono
+      (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   simp only [Complex.ofReal_sub]
   exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
     (by simp)).differentiableAt
@@ -291,7 +291,7 @@ private theorem integral_indicator_conj_mul_dbarFormalAdjointFun_mul_exp_eq {Ω 
   have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
   have hDm : MeasurableSet D :=
     (isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).measurableSet
-  have hDs := mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω
+  have hDs := image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage (E := E) p Ω
   have hK := isCompact_image_extChartAt_tsupport_of_subset_unitaryCoframeDomain p
     (hfU.trans inter_subset_left)
   have hKD : φ '' tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val ⊆ D := image_mono hfU
@@ -482,8 +482,8 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
   have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
   have hΦ : ContDiffOn ℝ 1 Φ D :=
     ((contDiffOn_sub_log_riemannianJacobian_extChartAt_symm (n := ∞) (Module.finBasis ℝ E) p hψ
-      (by simp)).mono fun _ hy ↦ ⟨hDt hy,
-        mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy |>.2⟩).of_le
+      (by simp)).mono
+        (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)).of_le
       (by simp)
   have hX (j : ι) : ContDiffOn ℝ 1 (X j) D :=
     ((contDiffOn_unitaryCoframeDualAt b p j).mono hDt).of_le (by simp)
@@ -577,10 +577,10 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   set e : E → ℂ := fun y ↦ (Real.exp (-ψ' y) : ℂ)
   have hDt := image_extChartAt_unitaryCoframeDomain_inter_subset_target (E := E) p Ω
   have hDo := isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ
-  have hDm : MeasurableSet D := hDo.measurableSet
   have hsymmc : ContinuousOn φ.symm D := (continuousOn_extChartAt_symm p).mono hDt
-  have hψ' : ContDiffOn ℝ ∞ ψ' D := (hψ.contDiffOn_comp_extChartAt_symm p).mono fun _ hy ↦
-    ⟨hDt hy, (mapsTo_extChartAt_symm_image_unitaryCoframeDomain_inter (E := E) p Ω hy).2⟩
+  have hψ' : ContDiffOn ℝ ∞ ψ' D :=
+    (hψ.contDiffOn_comp_extChartAt_symm p).mono
+      (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   have hXc (j : ι) : ContinuousOn (X j) D :=
     (contDiffOn_unitaryCoframeDualAt b p j).continuousOn.mono hDt
   have hFs (j : ι) : ContDiffOn ℝ ∞ (F j) D :=
@@ -604,16 +604,14 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
         (hfU.trans inter_subset_right)).continuous.comp_continuousOn hsymmc).sub hGc).mul
         (Complex.continuous_ofReal.comp_continuousOn (Real.continuous_exp.comp_continuousOn
           hψ'.continuousOn.neg)))
-  have h0 := hDo.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := (Module.finBasis ℝ E).addHaar)
-    (hΨc.locallyIntegrableOn hDm) fun g hg hgc hgD ↦
-      integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero b p hΩ hψ hf hfU hg hgc hgD
-  have hΨz := Measure.eqOn_open_of_ae_eq ((ae_restrict_iff' hDm).2 h0) hDo hΨc
-    continuousOn_const hz
+  have hΨz := hDo.eqOn_zero_of_integral_contDiff_smul_eq_zero
+    (μ := (Module.finBasis ℝ E).addHaar) hΨc (fun g hg hgc hgD ↦
+      integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero b p hΩ hψ hf hfU hg hgc hgD) hz
   have hκz : (κ z : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.2
       (riemannianJacobian_pos _ (isInvertible_mfderiv_extChartAt_symm (hDt hz)).injective).ne'
   have hez : e z ≠ 0 := Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
-  simp only [Ψ, Complex.real_smul, mul_eq_zero, hez, or_false,
+  simp only [Ψ, Pi.zero_apply, Complex.real_smul, mul_eq_zero, hez, or_false,
     sub_eq_zero] at hΨz
   exact hΨz.resolve_left hκz
 

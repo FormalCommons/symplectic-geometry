@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
-import TauCeti.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 
 /-!
@@ -89,8 +88,8 @@ public section
 
 noncomputable section
 
-open Bundle Set Filter
-open scoped Manifold Topology ContDiff
+open Bundle Set
+open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothForm
 
@@ -107,35 +106,25 @@ private theorem contMDiff_timeExtend_slice (Ω : SmoothForm ((𝓡∂ 1).prod I)
         SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
           (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x) :
           RoughForm I M F k)) := by
-  set g : unitInterval × M → E [⋀^Fin k]→L[ℝ] F := fun q ↦
-    (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2
-  have hS : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
-      (fun q : unitInterval × M ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F)
-        (E := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) q.2 (g q)) :=
-    contMDiff_mpullback_prodMk Ω
-  intro p₀
-  set e := trivializationAt (E [⋀^Fin k]→L[ℝ] F)
-    (fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) p₀.2
-  -- The coordinates of the slices of `Ω` in `e` are smooth over the base set of `e`, hence so
-  -- is their time extension.
-  have hh := ((e.contMDiffOn_iff (s := univ ×ˢ e.baseSet) fun q hq ↦
-    e.mem_source.mpr hq.2).mp hS.contMDiffOn).2.timeExtend e.open_baseSet
-  have hU : univ ×ˢ e.baseSet ∈ 𝓝 p₀ :=
-    prod_mem_nhds univ_mem
-      (FiberBundle.eventually_mem_baseSet_trivializationAt _ _ p₀.2 : ∀ᶠ y in 𝓝 p₀.2, y ∈ e.baseSet)
-  refine SymplecticGeometry.contMDiffAt_sliceSection_iff.mpr ?_
-  refine (hh.contMDiffAt hU).congr_of_eventuallyEq (Eventually.of_forall fun q ↦ ?_)
-  -- At `q`, both sides precompose with the inverse tangent trivialization at `q.2`, which
+  refine ((contMDiff_mpullback_prodMk Ω).totalSpaceMk_timeExtend
+      (V := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) (Z := fun s x ↦
+        (mpullback (Prod.mk s) (contMDiff_const.prodMk contMDiff_id) Ω).val x) (Z' := fun s x ↦
+      SymplecticGeometry.timeExtend (F := E [⋀^Fin k]→L[ℝ] F) (fun q : unitInterval × M ↦
+        (mpullback (Prod.mk q.1) (contMDiff_const.prodMk contMDiff_id) Ω).val q.2) (s, x))
+      fun x₀ x _ t ↦ ?_).congr fun q ↦ SymplecticGeometry.sliceSection_apply _ q
+  -- At `x`, the coordinates precompose with the inverse tangent trivialization at `x`, which
   -- does not depend on the time. The fibres are read as the model fibre.
-  let L : M → E →L[ℝ] E := (trivializationAt E (TangentSpace I) p₀.2).symmL ℝ
-  have he : ∀ (y : M) (φ : E [⋀^Fin k]→L[ℝ] F),
-      (e ⟨y, φ⟩).2 = φ.compContinuousLinearMap (L y) := fun y φ ↦
+  set L : E →L[ℝ] E := (trivializationAt E (TangentSpace I) x₀).symmL ℝ x
+  have he (φ : E [⋀^Fin k]→L[ℝ] F) : (trivializationAt (E [⋀^Fin k]→L[ℝ] F)
+      (fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) x₀ ⟨x, φ⟩).2 =
+        φ.compContinuousLinearMap L :=
     FiberBundle.trivializationAt_continuousAlternatingMap_apply_snd (𝕜 := ℝ) (F₁ := E)
-      (V := TangentSpace I) (F := F) (ι := Fin k) p₀.2 (x := y) φ
-  refine (congrArg (fun z ↦ (e z).2) (SymplecticGeometry.sliceSection_apply _ q)).trans ?_
-  refine (he q.2 (SymplecticGeometry.timeExtend g q)).trans ?_
-  refine ((ContinuousAlternatingMap.compContinuousLinearMapₗ (L q.2)).map_timeExtend g q).trans ?_
-  exact SymplecticGeometry.timeExtend_congr (fun s ↦ (he q.2 (g (s, q.2))).symm) q.1
+      (V := TangentSpace I) (F := F) (ι := Fin k) x₀ (x := x) φ
+  refine (he _).trans ?_
+  refine ((ContinuousAlternatingMap.compContinuousLinearMapₗ (ι := Fin k) (N := F) L).map_timeExtend
+    _ (t, x)).trans ?_
+  exact SymplecticGeometry.timeExtend_congr (fun s ↦ (he _).symm) t
+
 variable (Ω Θ : SmoothForm ((𝓡∂ 1).prod I) (unitInterval × M) F k)
 
 /-- The slice at time `s : ℝ` of the time extension of a smooth form `Ω` on `unitInterval × M`:
