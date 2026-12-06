@@ -49,9 +49,9 @@ as the wedge of two measurable sections
 The same pointwise bound gives `|S (η f) - η S f| ≤ |∂̄η| |f|`. For cut-offs `η ν` bounded by one
 `B`, satisfying the bound above with one `C`, with `η ν → 1` and `|∂̄(η ν)| → 0` pointwise on
 `Ω`, it follows that `S (η ν f) → S f`. The fibre distance is at most
-`(B + 1) |S f| + e^{(ψ₃ - ψ₂)/2} √C |f|`, a function square integrable for the weight `ψ₃` by
-`SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`, so that dominated convergence
-(`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
+`(B + 1) |S f| + e^{(ψ₃ - ψ₂)/2} √(max C 0) |f|`, a function square integrable for the weight
+`ψ₃` by `SymplecticGeometry.memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul`, so that dominated
+convergence (`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
 
 ## Main results
 
@@ -484,7 +484,7 @@ theorem tendsto_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
   set u := weakDbarOne E Ω ψ₂ ψ₃ ⟨f, hf⟩
   set d := fun ν x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
     ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm (η ν) x)‖
-  set a := fun x ↦ √(C * Real.exp (ψ₃ x - ψ₂ x))
+  set a := fun x ↦ √(max C 0 * Real.exp (ψ₃ x - ψ₂ x))
   have hpt := fun ν ↦ norm_weakDbarOne_sub_smul_le hΩ hψ₂ hψ₃ (hη ν) (hB ν) (hC ν) hf (hg ν)
     (hg' ν)
   have hΩ₃ : ∀ᵐ x ∂weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃, x ∈ Ω :=
@@ -495,15 +495,8 @@ theorem tendsto_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
       ← Real.exp_add, neg_add_eq_sub] at h
   -- The term `|∂̄(η ν)| |f|` is at most `a |f|`, which is square integrable for the weight `ψ₃`.
   have ha : MemLp (fun x ↦ a x * ‖f.val x‖) 2
-      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) := by
-    refine memLp_two_weightedRestrict_of_norm_le_mul hψ₂ hψ₃ (C := C) (a := a)
-      ((((hψ₃.sub hψ₂).exp.const_mul C).sqrt.aestronglyMeasurable).mul
-        (f.val.aestronglyMeasurable_norm.mono_ac (absolutelyContinuous_weightedRestrict hψ₂)))
-      f.val.memLp_norm (ae_of_all _ fun x ↦ ?_)
-      ((ae_restrict_mem hΩ.measurableSet).mono fun x hx ↦ ?_)
-    · rw [norm_mul, norm_norm, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-    · rw [Real.sq_sqrt ((sq_nonneg _).trans (hd₂ 0 hx)), mul_assoc, ← Real.exp_add,
-        sub_add_eq_add_sub, add_neg_cancel, zero_sub]
+      (weightedRestrict (riemannianVolume 𝓘(ℝ, E) M) Ω ψ₃) :=
+    memLp_two_weightedRestrict_sqrt_mul_exp_sub_mul hψ₂ hψ₃ f.val.memLp_norm (le_max_right C 0)
   -- Pointwise, `|S (g ν) - S f| ≤ |η ν - 1| |S f| + |∂̄(η ν)| |f|`.
   have hle (ν : ℕ) (x : M)
       (hx : ‖(weakDbarOne E Ω ψ₂ ψ₃ ⟨g ν, hg' ν⟩).val x - η ν x • u.val x‖ ≤
@@ -520,7 +513,8 @@ theorem tendsto_weakDbarOne_of_ae_eq_smul (hΩ : IsOpen Ω)
   · filter_upwards [hpt ν, hΩ₃] with x hx hxΩ
     refine (hle ν x hx).trans ?_
     have h₁ : ‖η ν x - 1‖ ≤ B + 1 := (norm_sub_le _ _).trans (by simpa using hB ν x hxΩ)
-    have h₂ : d ν x ≤ a x := Real.le_sqrt_of_sq_le (hd₂ ν hxΩ)
+    have h₂ : d ν x ≤ a x := Real.le_sqrt_of_sq_le ((hd₂ ν hxΩ).trans
+      (mul_le_mul_of_nonneg_right (le_max_left C 0) (Real.exp_pos _).le))
     gcongr
   · filter_upwards [ae_all_iff.2 hpt, hΩ₃] with x hx hxΩ
     have hlim : Tendsto (fun ν ↦ ‖η ν x - 1‖ * ‖u.val x‖ + d ν x * ‖f.val x‖) atTop (𝓝 0) := by
