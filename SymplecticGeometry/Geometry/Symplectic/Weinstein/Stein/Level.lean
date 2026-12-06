@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import Mathlib.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
@@ -45,6 +46,11 @@ function.
   `SymplecticGeometry.isSmoothFamily_mpullbackDCSegment` (it is a smooth family) and its endpoints
   `SymplecticGeometry.mpullbackDCSegment_zero` (`Ψ^* λ_φ`) and
   `SymplecticGeometry.mpullbackDCSegment_one` (`Ψ^* λ_ψ`).
+* `SymplecticGeometry.isInvertible_flat_mextDerivₗ_mpullbackDCSegment` and
+  `SymplecticGeometry.nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment`: at a point `x`
+  where `Ψ` has invertible differential and `φ`, `ψ` are strictly plurisubharmonic at `Ψ x`, every
+  form of the family has nondegenerate differential at `x`, since `(1 - s) φ + s ψ` is strictly
+  plurisubharmonic at `Ψ x` and the pullback along a local diffeomorphism keeps nondegeneracy.
 
 ## References
 
@@ -117,6 +123,51 @@ theorem mpullbackDCSegment_one :
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) := by
   simp [mpullbackDCSegment_def]
+
+section Nondegenerate
+
+variable [FiniteDimensional ℂ E] {φ ψ} {x : M}
+
+/-- **The family has nondegenerate differentials where `φ` and `ψ` are strictly plurisubharmonic.**
+If the differential of `Ψ` at `x` is invertible and `φ` and `ψ` are strictly plurisubharmonic at
+`Ψ x`, then for every `s ∈ [0, 1]` the flat map of `d (Ψ^* ((1 - s) λ_φ + s λ_ψ))` at `x` is
+invertible. -/
+theorem isInvertible_flat_mextDerivₗ_mpullbackDCSegment
+    (hdΨ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
+    (SmoothTwoForm.flat (mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s)) x).IsInvertible := by
+  -- At the endpoints a coefficient vanishes, and `0 • ψ` is not strictly plurisubharmonic.
+  obtain rfl | hs0 := eq_or_ne s 0
+  · rw [mpullbackDCSegment_zero, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
+    exact isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ
+  obtain rfl | hs1 := eq_or_ne s 1
+  · rw [mpullbackDCSegment_one, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
+    exact isInvertible_flat_mextDerivₗ_covectorComplexStructure hψ
+  rw [mpullbackDCSegment_eq hΨ φ ψ 0, SmoothForm.isInvertible_flat_mextDerivₗ_mpullback_iff hΨ hdΨ]
+  refine isInvertible_flat_mextDerivₗ_covectorComplexStructure ?_
+  -- For `0 < s < 1`, both terms of `(1 - s) φ + s ψ` are strictly plurisubharmonic at `Ψ x`.
+  have hs : (0 : ℝ) < s := unitInterval.pos_iff_ne_zero.2 hs0
+  have hs' : 0 < 1 - (s : ℝ) := sub_pos.2 (unitInterval.lt_one_iff_ne_one.2 hs1)
+  have h := (hφ.const_mul_add 0 hs').add (hψ.const_mul_add 0 hs)
+    ((contMDiffAt_const.mul φ.contMDiff.contMDiffAt).add contMDiffAt_const |>.of_le (by simp))
+    ((contMDiffAt_const.mul ψ.contMDiff.contMDiffAt).add contMDiffAt_const |>.of_le (by simp))
+  convert h using 1
+  ext y
+  simp
+
+/-- If the differential of `Ψ` at `x` is invertible and `φ` and `ψ` are strictly
+plurisubharmonic at `Ψ x`, then for every `s ∈ [0, 1]` the two-form
+`d (Ψ^* ((1 - s) λ_φ + s λ_ψ))` is nondegenerate at `x`. -/
+theorem nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment
+    (hdΨ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
+    ((mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s)).bilinFormAt x).Nondegenerate :=
+  SmoothTwoForm.isInvertible_flat_iff.1
+    (isInvertible_flat_mextDerivₗ_mpullbackDCSegment hΨ hdΨ hφ hψ s)
+
+end Nondegenerate
 
 variable [FiniteDimensional ℂ E] [T2Space M]
 
