@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
+public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
@@ -15,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 Let `M` be a manifold modelled on `I`, with model vector space `E`, `p` a point of `M`, and
 `φ = extChartAt I p` the extended chart at `p`. Tau Ceti's `TauCeti.RoughForm.inChartAt` gives the
 coordinate expression `α.inChartAt p` of a form `α` in `φ`, a form on `E`. Given a family `b` of
-vectors of `E`, here the vectors of a basis, this file reads a `1`-form `f` on the vectors `b k`,
+vectors of `E`, such as the vectors of a basis, this file reads a `1`-form `f` on the vectors `b k`,
 and a `2`-form `h` on the pairs `(b i, b l)`:
 
 * `TauCeti.RoughForm.coordFrameReading b p f z k = f.inChartAt p z ![b k]`;
@@ -27,7 +28,8 @@ that pullback (`TauCeti.RoughForm.coordFrameReading_apply_eq_mpullbackWithin`), 
 form at `φ.symm z` on the images of the vectors `b k` under the derivative of `φ.symm`
 (`TauCeti.RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin`, by
 `TauCeti.mpullbackWithin_apply_one`; and the same for pairs, by
-`TauCeti.mpullbackWithin_apply_pair`).
+`TauCeti.mpullbackWithin_apply_pair`). On a manifold without boundary, the readings of a smooth
+`1`-form are smooth on the chart target (`TauCeti.SmoothForm.contDiffOn_coordFrameReading`).
 
 ## Main definitions
 
@@ -44,6 +46,8 @@ form at `φ.symm z` on the images of the vectors `b k` under the derivative of `
 * `TauCeti.RoughForm.coordFrameReading_apply_eq_apply_mfderivWithin`,
   `TauCeti.RoughForm.coordFrameReading₂_apply_eq_apply_mfderivWithin`: the readings as values of
   the form at `φ.symm z`.
+* `TauCeti.SmoothForm.contDiffOn_coordFrameReading`: the readings of a smooth `1`-form are smooth
+  on the chart target.
 * `TauCeti.RoughForm.coordFrameReading_add`, `TauCeti.RoughForm.coordFrameReading_smul` and their
   neighbours: the readings are linear in the form.
 
@@ -65,13 +69,13 @@ namespace TauCeti.RoughForm
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   [TopologicalSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ E H}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {ι 𝕜 : Type*} [Semiring 𝕜] [Module 𝕜 E] (b : Module.Basis ι 𝕜 E) (p : M)
+  {ι : Type*} (b : ι → E) (p : M)
 
-/-! ### One-forms on the vectors of a basis -/
+/-! ### One-forms on a family of vectors -/
 
-/-- The readings of a `1`-form `f` in the extended chart at `p` on the vectors of a basis `b` of
-the model space: at a point `z` of the model, the vector whose entry `k` is the coordinate
-expression `f.inChartAt p` of `f` at `z` evaluated on `b k`. -/
+/-- The readings of a `1`-form `f` in the extended chart at `p` on a family `b` of vectors of the
+model space: at a point `z` of the model, the vector whose entry `k` is the coordinate expression
+`f.inChartAt p` of `f` at `z` evaluated on `b k`. -/
 def coordFrameReading (f : RoughForm I M F 1) (z : E) : ι → F := fun k ↦
   f.inChartAt p z ![b k]
 
@@ -120,11 +124,11 @@ theorem coordFrameReading_smul {S : Type*} [Monoid S] [DistribMulAction S F]
   ext z k
   simp
 
-/-! ### Two-forms on pairs of vectors of a basis -/
+/-! ### Two-forms on pairs of vectors of a family -/
 
-/-- The readings of a `2`-form `h` in the extended chart at `p` on pairs of vectors of a basis
-`b` of the model space: at a point `z` of the model, the matrix whose entry `(i, l)` is the
-coordinate expression `h.inChartAt p` of `h` at `z` evaluated on the pair `(b i, b l)`. -/
+/-- The readings of a `2`-form `h` in the extended chart at `p` on pairs of vectors of a family
+`b` of vectors of the model space: at a point `z` of the model, the matrix whose entry `(i, l)` is
+the coordinate expression `h.inChartAt p` of `h` at `z` evaluated on the pair `(b i, b l)`. -/
 def coordFrameReading₂ (h : RoughForm I M F 2) (z : E) : ι → ι → F := fun i l ↦
   h.inChartAt p z ![b i, b l]
 
@@ -176,5 +180,24 @@ theorem coordFrameReading₂_smul {S : Type*} [Monoid S] [DistribMulAction S F]
   simp
 
 end TauCeti.RoughForm
+
+namespace TauCeti.SmoothForm
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  [TopologicalSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ E H}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+open scoped ContDiff
+
+/-- On a manifold without boundary, the readings `RoughForm.coordFrameReading b p f` of a smooth
+`1`-form `f` on a finite family `b` are smooth on the target of the extended chart at `p`. -/
+theorem contDiffOn_coordFrameReading [I.Boundaryless] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+    (b : ι → E) (p : M) (f : SmoothForm I M F 1) :
+    ContDiffOn ℝ ∞ (RoughForm.coordFrameReading b p f.val) (extChartAt I p).target :=
+  contDiffOn_pi.2 fun k ↦ ((ContinuousAlternatingMap.apply ℝ E F ![b k]).contDiff.comp_contDiffOn
+    (contDiffOn_mpullbackWithin_extChartAt_symm f p)).congr
+      fun y _ ↦ RoughForm.coordFrameReading_apply_eq_mpullbackWithin b p f.val y k
+
+end TauCeti.SmoothForm
 
 end

@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
 
 /-!
@@ -58,6 +59,9 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
 * `SymplecticGeometry.IsSteinFunction.comp`: `h ∘ φ` is a Stein function for a smooth
   `h : ℝ → ℝ` with `h' > 0` and `h'' ≥ 0`.
 * `SymplecticGeometry.IsSteinFunction.exp_comp`: `exp ∘ φ` is a Stein function when `φ` is.
+* `SymplecticGeometry.isSteinFunction_neg_log_neg`: `-log (-ψ)` is a Stein function when `ψ` is
+  smooth, negative and strictly plurisubharmonic, with compact sets `{ψ ≤ -ε}` for `ε > 0`. Here
+  `IsSteinFunction.comp` does not apply, since `s ↦ -log (-s)` is smooth only on `s < 0`.
 * `SymplecticGeometry.IsSteinFunction.exists_isMorse`: a Stein function on a Hausdorff manifold
   is `C⁰`-close to a Stein Morse function, by Tau Ceti's
   `exists_isMorse_isProperMap_bddBelow_isManifoldStrictlyPlurisubharmonicAt`.
@@ -291,6 +295,49 @@ omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 theorem exp_comp (hφ : IsSteinFunction E φ) : IsSteinFunction E (Real.exp ∘ φ) :=
   hφ.comp Real.contDiff_exp (fun t ↦ by simp [Real.exp_pos]) fun t ↦ by
     simp [(Real.exp_pos t).le]
+
+end IsSteinFunction
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- Let `ψ` be a smooth negative function, strictly plurisubharmonic at every point, whose sets
+`{ψ ≤ -ε}` are compact for every `ε > 0`. Then `-log (-ψ)` is a Stein function. -/
+theorem isSteinFunction_neg_log_neg {ψ : M → ℝ}
+    (hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ) (hneg : ∀ x, ψ x < 0)
+    (hpsh : ∀ x, IsManifoldStrictlyPlurisubharmonicAt E ψ x)
+    (hK : ∀ ε > 0, IsCompact (ψ ⁻¹' Iic (-ε))) :
+    IsSteinFunction E fun x ↦ -Real.log (-ψ x) := by
+  -- The function is `h ∘ ψ` for `h s = -log (0 - s)`, smooth and convex increasing on `s < 0`.
+  have hcomp : (fun x ↦ -Real.log (-ψ x)) = (fun s ↦ -Real.log (0 - s)) ∘ ψ := by
+    ext x; simp
+  have hsmooth : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ fun x ↦ -Real.log (-ψ x) := by
+    rw [hcomp]
+    exact fun x ↦ (Real.contDiffAt_neg_log_sub (hneg x)).comp_contMDiffAt (hψ x)
+  -- Each sublevel set `{-log (-ψ) ≤ a}` lies in the compact set `{ψ ≤ -exp (-a)}`.
+  have hsub (a : ℝ) : IsCompact ((fun x ↦ -Real.log (-ψ x)) ⁻¹' Iic a) := by
+    refine (hK _ (Real.exp_pos (-a))).of_isClosed_subset
+      (isClosed_Iic.preimage hsmooth.continuous) fun x hx ↦ ?_
+    have : Real.exp (-a) ≤ -ψ x := by
+      rw [← Real.exp_log (neg_pos.2 (hneg x))]
+      exact Real.exp_le_exp.2 (by simp only [mem_preimage, mem_Iic] at hx; linarith)
+    simp only [mem_preimage, mem_Iic]
+    linarith
+  refine ⟨hsmooth, isProperMap_of_isCompact_preimage_Iic hsmooth.continuous hsub, ?_, fun x ↦ ?_⟩
+  · -- A continuous function with compact sublevel sets attains its minimum.
+    rcases isEmpty_or_nonempty M with _ | ⟨⟨x₀⟩⟩
+    · simp
+    obtain ⟨x, hx⟩ := hsmooth.continuous.exists_forall_le' x₀ <|
+      Filter.mem_of_superset (hsub _).compl_mem_cocompact fun y hy ↦ (not_le.1 hy).le
+    exact ⟨_, forall_mem_range.2 hx⟩
+  · have h₁ : 0 < deriv (fun s ↦ -Real.log (0 - s)) (ψ x) := by
+      rw [(Real.hasDerivAt_neg_log_sub (hneg x)).deriv]
+      exact inv_pos.2 (sub_pos.2 (hneg x))
+    rw [hcomp]
+    exact (hpsh x).scalar_comp (Real.contDiffAt_neg_log_sub (hneg x)) ((hψ x).of_le (by simp)) h₁
+      (by rw [Real.iteratedDeriv_two_neg_log_sub (hneg x)]; positivity)
+
+namespace IsSteinFunction
+
+variable {φ : M → ℝ}
 
 /-- **Morse perturbation of a Stein function.** On a Hausdorff complex manifold, every Stein
 function `φ` is within `C⁰` distance `1` of a Stein Morse function whose critical points have
