@@ -23,7 +23,7 @@ The move is
 `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`
 (`Weinstein/Handle/Attachment.lean`), for `g = ρ` and `b = v`. The pullback is the time-change
 formula `SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`
-(`Weinstein/Handle/StableDisc.lean`), since `ι_{X_φ} ω_φ = λ_φ`
+(`Weinstein/Flow.lean`), since `ι_{X_φ} ω_φ = λ_φ`
 (`SymplecticGeometry.interior_dCLiouvilleField`).
 
 This is the first step of Giroux's proof of Corollary 18 [Giroux2017], which makes the boundary of
