@@ -163,7 +163,8 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   almost everywhere on `Ω` for `μ`.
 * `SymplecticGeometry.integral_weightedRestrict`: integrals for the weighted measure are
   integrals over `Ω` against `exp (-ψ) • μ`; `SymplecticGeometry.integrable_weightedRestrict_iff`
-  is the same for integrability.
+  is the same for integrability and `SymplecticGeometry.lintegral_weightedRestrict` for lower
+  Lebesgue integrals.
 * `SymplecticGeometry.memLp_two_weightedRestrict_of_norm_le_mul`: a pointwise bound
   `‖s‖² e^{-ψ'} ≤ C ‖t‖² e^{-ψ}` on `Ω` carries square integrability of `t` for the weight `ψ` to
   `s` for the weight `ψ'`.
@@ -275,6 +276,16 @@ theorem integral_weightedRestrict {G : Type*} [NormedAddCommGroup G] [NormedSpac
   rw [weightedRestrict_def]
   exact TauCeti.MeasureTheory.integral_withDensity_ofReal (by fun_prop)
     (ae_of_all _ fun _ ↦ (Real.exp_pos _).le) F
+
+/-- For `ψ` almost everywhere measurable on `Ω`, the lower Lebesgue integral of `f ≥ 0` for the
+weighted measure is the integral of `exp (-ψ) * f` over `Ω`. The function `f` need not be
+measurable. -/
+theorem lintegral_weightedRestrict (hψ : AEMeasurable ψ (μ.restrict Ω)) (f : M → ℝ≥0∞) :
+    ∫⁻ x, f x ∂weightedRestrict μ Ω ψ =
+      ∫⁻ x in Ω, ENNReal.ofReal (Real.exp (-ψ x)) * f x ∂μ := by
+  rw [weightedRestrict_def]
+  exact lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ (by fun_prop)
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f
 
 /-- For `ψ` almost everywhere measurable on `Ω`, a function `g` is integrable for the weighted
 measure exactly when `exp (-ψ) • g` is integrable over `Ω`. -/
@@ -602,13 +613,8 @@ theorem exists_setLIntegral_comp_extChartAt_symm_le_mul_lintegral_weightedRestri
   set G : M → ℝ≥0∞ := Ω.indicator fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)) * g p
   have hG : ∫⁻ p, g p ∂weightedRestrict (riemannianVolume I M) Ω ψ =
       ∫⁻ p, G p ∂riemannianVolume I M := by
-    have hw : AEMeasurable (fun p ↦ ENNReal.ofReal (Real.exp (-ψ p)))
-        ((riemannianVolume I M).restrict Ω) :=
-      ENNReal.measurable_ofReal.comp_aemeasurable
-        ((Real.continuous_exp.comp_continuousOn hψ.neg).aemeasurable hΩ.measurableSet)
-    rw [weightedRestrict_def, lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ hw
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), lintegral_indicator hΩ.measurableSet]
-    rfl
+    rw [lintegral_weightedRestrict (hψ.aemeasurable hΩ.measurableSet),
+      lintegral_indicator hΩ.measurableSet]
   calc ∫⁻ y in K, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar
       ≤ ∫⁻ y in interior L, g (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := lintegral_mono_set hKL
     _ ≤ ∫⁻ y in interior L, ENNReal.ofReal m₂⁻¹ * G (φ.symm y) ∂(Module.finBasis ℝ E).addHaar := by
