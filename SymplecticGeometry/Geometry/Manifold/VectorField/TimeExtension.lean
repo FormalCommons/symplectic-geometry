@@ -21,9 +21,7 @@ The main result is that the extension keeps joint smoothness: if `(r, x) ↦ (x,
 on `univ ×ˢ U` for an open `U ⊆ M`, then so is `(t, x) ↦ (x, timeExtendVectorField Z t x)`, on
 `univ ×ˢ U ⊆ ℝ × M`. Read in a tangent trivialization of `M`, which does not involve the time, the
 coordinates of the extension are the time extension `SymplecticGeometry.timeExtend` of those of
-`Z`, which are smooth by `ContMDiffOn.timeExtend`. This is the argument by which the library's
-`TauCeti.SmoothForm.timeExtendSlice` is shown to be smooth, for sections of the tangent bundle
-instead of forms.
+`Z`, so `ContMDiffOn.totalSpaceMk_timeExtend` applies.
 
 ## Main definitions
 
@@ -122,29 +120,15 @@ theorem ContMDiffOn.timeExtendVectorField {Z : unitInterval → Π x : M, Tangen
       (fun q : unitInterval × M ↦ (⟨q.2, Z q.1 q.2⟩ : TangentBundle I M)) (univ ×ˢ U)) :
     ContMDiffOn (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun p : ℝ × M ↦ (⟨p.2, timeExtendVectorField Z p.1 p.2⟩ : TangentBundle I M))
-      (univ ×ˢ U) := by
-  refine contMDiffOn_of_locally_contMDiffOn fun z hz ↦ ?_
-  set e := trivializationAt E (TangentSpace I) z.2
-  set V := U ∩ e.baseSet
-  have hV : IsOpen V := hU.inter e.open_baseSet
-  -- The coordinates of `Z` in `e` are smooth over `V`, hence so is their extension.
-  set g : unitInterval × M → E := fun q ↦ (e ⟨q.2, Z q.1 q.2⟩).2
-  have hg : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, E) ∞ (SymplecticGeometry.timeExtend g)
-      (univ ×ˢ V) :=
-    ((e.contMDiffOn_iff fun q (hq : q ∈ univ ×ˢ V) ↦ e.mem_source.mpr hq.2.2).mp
-      (hZ.mono (prod_mono subset_rfl inter_subset_left))).2.timeExtend hV
-  refine ⟨univ ×ˢ V, isOpen_univ.prod hV,
-    ⟨trivial, hz.2, FiberBundle.mem_baseSet_trivializationAt' z.2⟩, ContMDiffOn.mono ?_
-      inter_subset_right⟩
-  refine (e.contMDiffOn_iff fun p (hp : p ∈ univ ×ˢ V) ↦ e.mem_source.mpr hp.2.2).mpr
-    ⟨contMDiffOn_snd, hg.congr fun p hp ↦ ?_⟩
-  -- At `p`, the coordinates are read through the linear map `e.linearMapAt ℝ p.2`, which does
-  -- not depend on the time.
-  have hL (v : TangentSpace I p.2) : (e ⟨p.2, v⟩).2 = e.linearMapAt ℝ p.2 v := by
-    rw [e.coe_linearMapAt_of_mem hp.2.2]
-  refine (hL _).trans ?_
-  exact (LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ p.2) _ (p.1, p.2)).trans
-    (timeExtend_congr (fun s ↦ (hL (Z s p.2)).symm) p.1)
+      (univ ×ˢ U) :=
+  hZ.totalSpaceMk_timeExtend hU fun x₀ x hx t ↦ by
+    -- At `x`, the coordinates are read through the linear map `e.linearMapAt ℝ x`, which does
+    -- not depend on the time.
+    set e := trivializationAt E (TangentSpace I) x₀
+    have hL (v : TangentSpace I x) : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v := by
+      rw [e.coe_linearMapAt_of_mem hx]
+    exact (hL _).trans <| (LinearMap.map_timeExtend (F := E) (G := E) (e.linearMapAt ℝ x) _
+      (t, x)).trans (timeExtend_congr (fun s ↦ (hL (Z s x)).symm) t)
 
 /-- The extension `timeExtendVectorField Z` over `ℝ` of a jointly smooth family `Z` of vector
 fields over `unitInterval` is jointly smooth. The manifold `M` may have boundary. -/
