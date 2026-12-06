@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
-import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
@@ -393,11 +392,7 @@ theorem mpullback_flow_log_deriv_comp_apply {x : M} (hx : f x < c) :
     mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z ↦ hW.flow (Real.log (deriv κ (f z))) z)
         (RoughForm.interior X ω.val) x =
       deriv κ (f x) • RoughForm.interior X ω.val x := by
-  have hα : IsSmoothForm 𝓘(ℝ, E) (⊤ : ℕ∞) (RoughForm.interior X ω.val) :=
-    (ω.isSmoothForm.of_le (by simp)).interior hW.contMDiff_field
-  rw [flow_def, mpullback_globalFlow_timeChange_apply_eq_exp_smul_of_interior_eq _
-    (hα.contMDiff.mdifferentiable (by simp)) hW.mextDeriv_interior rfl _
-    (hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hx),
+  rw [hW.mpullback_flow_timeChange_apply (hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hx),
     Real.exp_log (zero_lt_one.trans_le (one_le_deriv hκ hκl hmono hx))]
 
 /-! ### The time change carries the rescaled data on `{f < c}` to `(ω, X)` -/
