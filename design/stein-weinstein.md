@@ -17821,8 +17821,9 @@ complex structure read in each is multiplication by `Complex.I`.
 
 - `Geometry/Manifold/Complex/TotallyReal/HolomorphicApproximation.lean`
   (issue 19d4): holomorphic approximation on a totally real set.
-  `ContMDiffOn.exists_mdifferentiableOn_near`: for `φ` as in 19d3,
-  `f : (ι → ℝ) → ℂ` smooth on `U`, `K ⊆ U` compact and `ε > 0`, there are
+  `ContMDiffOn.exists_mdifferentiableOn_near`: for `M` also
+  `[SecondCountableTopology M]`, `φ` as in 19d3, `f : (ι → ℝ) → ℂ`
+  smooth on `U`, `K ⊆ U` compact and `ε > 0`, there are
   an open `V ⊇ φ '' K` and `F : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)`
   on `V`, with `‖F (φ x) - f x‖ < ε` and
   `‖fderiv ℝ (F ∘ φ) x - fderiv ℝ f x‖ < ε` for `x ∈ K`. The route of
