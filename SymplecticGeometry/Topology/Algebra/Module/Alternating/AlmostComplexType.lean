@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Algebra.Module.Alternating.Topology
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.Algebra.Module.Alternating.AlmostComplexType
+import Mathlib.Analysis.Normed.Operator.Basic
 
 /-!
 # Forms of a given type
@@ -30,6 +31,14 @@ every increasing family of vectors of a complex basis of `E`
 (`ContinuousAlternatingMap.IsOfType.eq_zero_of_forall_apply_basis_orderEmbOfFin`). This is Tau
 Ceti's `ContinuousAlternatingMap.IsOfType.eq_zero_of_forall_apply_orderEmbOfFin`, stated there for
 the coordinate vectors of `ι → ℂ`, carried to `E` along the coordinate map of the basis.
+
+Such a form is also the sum of its values on families of vectors of a finite complex basis `b`,
+weighted by conjugated coordinates
+(`ContinuousAlternatingMap.IsOfType.apply_eq_sum_prod_conj_smul_basis`). The proof is that of Tau
+Ceti's `ContinuousAlternatingMap.IsOfType.apply_eq_sum_prod_conj_smul`, written for the coordinate
+vectors of `ι → ℂ`, carried out for a basis of `E`. Hence these values bound the form: there is
+`C`, depending only on `b` and `k`, with `‖α v‖ ≤ C * (∑ f, ‖α (b ∘ f)‖) * ∏ a, ‖v a‖`
+(`ContinuousAlternatingMap.IsOfType.exists_norm_apply_le_sum_norm_apply_basis`).
 -/
 public section
 
@@ -123,5 +132,64 @@ theorem IsOfType.eq_zero_of_forall_apply_basis_orderEmbOfFin (v : Module.Basis �
     simp [he]
   rw [hu]
   exact congrArg (· fun a ↦ v.equivFun (u a)) h0
+
+end ContinuousAlternatingMap
+
+namespace ContinuousAlternatingMap
+
+open scoped ComplexConjugate
+
+section Basis
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι : Type*} [Fintype ι] {k : ℕ}
+
+/-- A form of type `(0,k)` for multiplication by `i` on a complex vector space with a finite
+complex basis `b` is determined by its values on families of vectors of `b`: its value on `v` is
+the sum, over all families `f` of indices, of its value on `b ∘ f`, weighted by the product of
+the conjugates of the coordinates `b.repr (v a) (f a)`. -/
+theorem IsOfType.apply_eq_sum_prod_conj_smul_basis {F : Type*} [AddCommGroup F] [Module ℂ F]
+    [Module ℝ F] [IsScalarTower ℝ ℂ F] [TopologicalSpace F] [IsTopologicalAddGroup F]
+    [ContinuousConstSMul ℂ F] (b : Module.Basis ι ℂ E)
+    {α : E [⋀^Fin k]→L[ℝ] F} (h : α.IsOfType (I • ContinuousLinearMap.id ℝ E) 0 k)
+    (v : Fin k → E) :
+    α v = ∑ f : Fin k → ι, (∏ a, conj (b.repr (v a) (f a))) • α fun a ↦ b (f a) := by
+  have hv : v = fun a ↦ ∑ j, b.repr (v a) j • b j := by
+    ext a : 1
+    exact (b.sum_repr (v a)).symm
+  calc α v = α fun a ↦ ∑ j, b.repr (v a) j • b j := congrArg α hv
+    _ = ∑ f : Fin k → ι, α fun a ↦ b.repr (v a) (f a) • b (f a) :=
+      α.toMultilinearMap.map_sum _
+    _ = _ := Finset.sum_congr rfl fun f _ ↦ h.map_smul_univ_conj _ _
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+/-- A form of type `(0,k)` for multiplication by `i` on a complex normed space `E` with a finite
+complex basis `b` is bounded by its values on the families of vectors of `b`: there is a constant
+`C`, depending only on `b` and `k`, such that `‖α v‖ ≤ C * (∑ f, ‖α (b ∘ f)‖) * ∏ a, ‖v a‖` for
+every such form `α` and all vectors `v a`. -/
+theorem IsOfType.exists_norm_apply_le_sum_norm_apply_basis (b : Module.Basis ι ℂ E) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ α : E [⋀^Fin k]→L[ℝ] F,
+      α.IsOfType (I • ContinuousLinearMap.id ℝ E) 0 k → ∀ v : Fin k → E,
+        ‖α v‖ ≤ C * (∑ f : Fin k → ι, ‖α (fun a ↦ b (f a))‖) * ∏ a, ‖v a‖ := by
+  classical
+  have : FiniteDimensional ℂ E := b.finiteDimensional_of_finite
+  -- The coordinate map of `b`, as a continuous linear map, bounds every coordinate.
+  let L : E →L[ℂ] ι → ℂ := LinearMap.toContinuousLinearMap b.equivFun.toLinearMap
+  have hL (w : E) (j : ι) : ‖b.repr w j‖ ≤ ‖L‖ * ‖w‖ :=
+    (norm_le_pi_norm (L w) j).trans (L.le_opNorm w)
+  refine ⟨‖L‖ ^ k, by positivity, fun α h v ↦ ?_⟩
+  rw [h.apply_eq_sum_prod_conj_smul_basis b, mul_assoc, mul_comm (∑ f : Fin k → ι, _),
+    ← mul_assoc, Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun f _ ↦ ?_)
+  rw [norm_smul, norm_prod]
+  gcongr
+  calc ∏ a, ‖conj (b.repr (v a) (f a))‖ ≤ ∏ a, ‖L‖ * ‖v a‖ := by
+        gcongr with a
+        rw [Complex.norm_conj]
+        exact hL _ _
+    _ = ‖L‖ ^ k * ∏ a, ‖v a‖ := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+end Basis
 
 end ContinuousAlternatingMap
