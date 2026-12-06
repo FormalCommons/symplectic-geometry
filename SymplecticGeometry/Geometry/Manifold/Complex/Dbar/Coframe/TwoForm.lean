@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.UnitaryCoframe
+public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Coframe.Basic
 import SymplecticGeometry.Algebra.BigOperators.Pairs
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import TauCeti.Geometry.Manifold.Riemannian.Basic
@@ -26,7 +26,7 @@ The vectors `Xⱼ` are dual to the forms `ω k` at `φ.symm z`
 (`SymplecticGeometry.unitaryCoframeAt_apply_unitaryCoframeDualAt`).
 
 This file is the degree-two analogue of the expansion and Parseval's identity of
-`Dbar/UnitaryCoframe.lean`. At `x = φ.symm z`, the vectors `Xⱼ` are a complex basis of the
+`Dbar/Coframe/Basic.lean`. At `x = φ.symm z`, the vectors `Xⱼ` are a complex basis of the
 tangent space, since the conjugates of the `ω k x` are complex linear functionals dual to them.
 A complex `2`-form of type `(0,2)` is conjugate linear in each argument, so it is determined by
 its values on the pairs `(Xⱼ, Xₖ)`, `j < k`

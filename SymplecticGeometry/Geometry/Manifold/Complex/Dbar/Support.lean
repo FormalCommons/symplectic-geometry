@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.MeasureTheory.Function.L2Space
-import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainCutoff
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.MeasureTheory.Measure.LocallyNull
@@ -29,7 +29,7 @@ The proof follows Hörmander's use of cut-offs in §4.1. Let `L ⊆ U ∩ Ω` be
 smooth real cut-off `η` equal to `1` near `L`, whose support is a compact subset of `U ∩ Ω`
 (`IsCompact.exists_contMDiff_one_nhds_tsupport_subset`). Then `η F = 0` almost everywhere, and
 `∂̄η` vanishes off `U`, where `F` lives. The cut-off formulas
-`SymplecticGeometry.adjoint_weakDbar_apply_of_ae_eq_smul` (`Dbar/AdjointCutoff.lean`) and
+`SymplecticGeometry.adjoint_weakDbar_apply_of_ae_eq_smul` (`Dbar/AdjointCutoff/Basic.lean`) and
 `SymplecticGeometry.weakDbarOne_apply_of_ae_eq_smul` (`Dbar/DomainCutoff.lean`), applied to the
 class `0` of `η F`, give `η T† F = 0` and `η S F = 0` almost everywhere, since their error terms
 pair `∂̄η` with `F`. So both vanish almost everywhere on `L`. As `M` is locally compact and
