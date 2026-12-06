@@ -170,7 +170,7 @@ theorem norm_toWithHermitianGram_dbarRoughForm_sq_le (J : SmoothAlmostComplexStr
   -- `∂bar_J f x v` is half of `df_x v + i df_x (J v)`.
   have hl := norm_toWithHermitianGram_ofSubsingleton_sq_le_of_norm_apply_sq_le x
     (J.dbarFunction f x) (B := B / 4) (by positivity) fun v ↦ by
-      rw [dbarFunction_apply, norm_smul, mul_pow, norm_inv, Real.norm_ofNat]
+      rw [norm_dbarFunction_apply, mul_pow]
       linarith [h v]
   rw [dbarRoughForm_def]
   linarith
