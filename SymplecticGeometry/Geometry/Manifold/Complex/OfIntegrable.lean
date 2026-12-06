@@ -147,6 +147,15 @@ theorem homeomorph_apply (p : J.IntegrableModel hJ) : homeomorph hJ p = p.toMode
 theorem homeomorph_symm_apply (x : M) : (homeomorph hJ).symm x = ofModel x :=
   (rfl)
 
+/-- The complex manifold of `J` is Hausdorff if `M` is. -/
+instance instT2Space [T2Space M] : T2Space (J.IntegrableModel hJ) :=
+  (homeomorph hJ).symm.t2Space
+
+/-- The complex manifold of `J` is second countable if `M` is. -/
+instance instSecondCountableTopology [SecondCountableTopology M] :
+    SecondCountableTopology (J.IntegrableModel hJ) :=
+  (homeomorph hJ).secondCountableTopology
+
 variable [FiniteDimensional ℂ E]
 
 /-- The complex manifold of `J` is charted by the charts of the smooth maximal atlas of `M`
