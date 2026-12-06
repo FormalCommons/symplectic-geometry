@@ -7,6 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+import Mathlib.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 
 /-!
 # A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
@@ -35,6 +39,13 @@ function.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_mpullback_eq`:
   the time change `Ψ`, with `0 < 1 + dτ(X_φ)`, `Ψ '' {ρ ≤ 0} = {φ ≤ v}`,
   `Ψ '' (ρ ⁻¹' {0}) = φ ⁻¹' {v}` and `Ψ^* λ_φ = e^τ λ_φ` at every point.
+* `SymplecticGeometry.covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul`:
+  the one-form `λ` of `a (φ - v) + b ψ` is `a λ_φ + b λ_ψ`.
+* `SymplecticGeometry.mpullbackDCSegment`: for a smooth map `Ψ`, the family
+  `s ↦ Ψ^* ((1 - s) λ_φ + s λ_ψ)` over `s ∈ [0, 1]`, with
+  `SymplecticGeometry.isSmoothFamily_mpullbackDCSegment` (it is a smooth family) and its endpoints
+  `SymplecticGeometry.mpullbackDCSegment_zero` (`Ψ^* λ_φ`) and
+  `SymplecticGeometry.mpullbackDCSegment_one` (`Ψ^* λ_ψ`).
 
 ## References
 
@@ -50,8 +61,79 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- **The one-form of an affine combination.** The one-form `λ_f = -df ∘ J` depends linearly on
+`f` and vanishes on constants, so that of `a (φ - v) + b ψ` is `a λ_φ + b λ_ψ`. -/
+theorem covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul
+    (φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (a b v : ℝ) :
+    (ofComplexManifold E M).covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0
+        (SmoothForm.ofFunction (a • (φ - ContMDiffMap.const v) + b • ψ))) =
+      a • (ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) +
+        b • (ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)) := by
+  rw [SmoothForm.ofFunction_add, SmoothForm.ofFunction_smul, SmoothForm.ofFunction_smul,
+    SmoothForm.ofFunction_sub, map_add, map_smul, map_smul, map_sub, mextDerivₗ_ofFunction_const,
+    sub_zero, AlmostComplexStructure.apply_add, AlmostComplexStructure.apply_smul,
+    AlmostComplexStructure.apply_smul]
+
+/-- The family `s ↦ Ψ^* ((1 - s) λ_φ + s λ_ψ)` of one-forms over `s ∈ [0, 1]`, for a smooth map
+`Ψ` of `M` and smooth functions `φ` and `ψ`, where `λ_f = -df ∘ J`: the pullback along `Ψ` of the
+segment from `λ_φ` to `λ_ψ`. -/
+noncomputable def mpullbackDCSegment (Ψ : M → M) (hΨ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ Ψ)
+    (φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (s : unitInterval) : SmoothForm 𝓘(ℝ, E) M ℝ 1 :=
+  SmoothForm.mpullback Ψ hΨ
+    ((1 - (s : ℝ)) • (ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) +
+      (s : ℝ) • (ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))
+
+variable {Ψ : M → M} (hΨ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ Ψ) (φ ψ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯)
+
+theorem mpullbackDCSegment_def (s : unitInterval) :
+    mpullbackDCSegment Ψ hΨ φ ψ s = SmoothForm.mpullback Ψ hΨ
+      ((1 - (s : ℝ)) • (ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)) +
+        (s : ℝ) • (ofComplexManifold E M).covectorComplexStructure
+          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) :=
+  (rfl)
+
+/-- At `s`, the family is the pullback along `Ψ` of the one-form `λ` of
+`(1 - s) (φ - v) + s ψ`, for every constant `v`. -/
+theorem mpullbackDCSegment_eq (v : ℝ) (s : unitInterval) :
+    mpullbackDCSegment Ψ hΨ φ ψ s = SmoothForm.mpullback Ψ hΨ
+      ((ofComplexManifold E M).covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0
+        (SmoothForm.ofFunction ((1 - (s : ℝ)) • (φ - ContMDiffMap.const v) + (s : ℝ) • ψ)))) := by
+  rw [covectorComplexStructure_mextDerivₗ_ofFunction_smul_sub_const_add_smul,
+    mpullbackDCSegment_def]
+
+/-- The family `s ↦ Ψ^* ((1 - s) λ_φ + s λ_ψ)` is a smooth family over `[0, 1]`. -/
+theorem isSmoothFamily_mpullbackDCSegment :
+    IsSmoothFamily (𝓡∂ 1) (mpullbackDCSegment Ψ hΨ φ ψ) := by
+  have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (fun s : unitInterval ↦ (s : ℝ)) := contMDiff_subtypeVal_Icc
+  rw [show mpullbackDCSegment Ψ hΨ φ ψ = _ from funext (mpullbackDCSegment_def hΨ φ ψ)]
+  exact (((isSmoothFamily_const _).fun_smul (contMDiff_const.sub hs)).add
+    ((isSmoothFamily_const _).fun_smul hs)).mpullback Ψ hΨ
+
+/-- At `s = 0` the family is `Ψ^* λ_φ`. -/
+@[simp]
+theorem mpullbackDCSegment_zero :
+    mpullbackDCSegment Ψ hΨ φ ψ 0 = SmoothForm.mpullback Ψ hΨ
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) := by
+  simp [mpullbackDCSegment_def]
+
+/-- At `s = 1` the family is `Ψ^* λ_ψ`. -/
+@[simp]
+theorem mpullbackDCSegment_one :
+    mpullbackDCSegment Ψ hΨ φ ψ 1 = SmoothForm.mpullback Ψ hΨ
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ))) := by
+  simp [mpullbackDCSegment_def]
+
+variable [FiniteDimensional ℂ E] [T2Space M]
 
 namespace IsWeinsteinStructure
 
