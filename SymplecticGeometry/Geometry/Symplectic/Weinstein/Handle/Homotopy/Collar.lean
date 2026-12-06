@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.OfPrimitive
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
@@ -380,10 +381,8 @@ theorem isSmoothFamily_collarForm :
   simp_rw [collarForm_def]
   exact ((isSmoothFamily_mpullback_prodMk Λ).sliceAlong_family
     (σ := fun p : ℝ × M ↦ p.1 * χ (f p.2))
-    (contMDiff_fst.mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))).funSMul_family _ <| by
-      simp only [ContMDiffMap.expMul_apply]
-      exact Real.contDiff_exp.contMDiff.comp
-        ((contMDiff_const.mul contMDiff_fst).mul ((1 - χ.comp f).contMDiff.comp contMDiff_snd))
+    (contMDiff_fst.mul (χ.contMDiff.comp (f.contMDiff.comp contMDiff_snd)))).funSMul_family _ <|
+      ContMDiffMap.contMDiff_expMul_apply (contMDiff_const.mul contMDiff_id) (1 - χ.comp f)
 
 /-- The exterior derivatives of the interpolated forms `SymplecticGeometry.collarForm Λ f χ C t`
 are a smooth family in `t`. -/
